@@ -16,7 +16,12 @@ use sha2::{Digest, Sha256};
 use crate::Error;
 
 const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
-const PREFIX: &str = "ibis.form.";
+pub(crate) const PREFIX: &str = "ibis.form.";
+
+/// Whether `id` can be a form field's ID: ASCII letters, digits, `.`, `_` and `-`.
+pub(crate) fn valid_field_id(id: &str) -> bool {
+    !id.is_empty() && id.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+}
 
 fn child<'a, 'input>(node: Node<'a, 'input>, name: &str) -> Option<Node<'a, 'input>> {
     node.children().find(|n| n.has_tag_name((W, name)))
@@ -267,6 +272,115 @@ fn same_form(definition: &Value, data: &Value) -> bool {
         && *form == data["form"]
 }
 
+/// Rows that repeat (#270): in the definition, `"repeats": {"items": {"fields": {"name": "text", "price": {"type": "number"}}, "maxItems": 50}}`; in the template one table
+/// row (`w:tr`) holds the plain-text fields tagged `ibis.form.items.name`, `ibis.form.items.price` (the group's name, a dot, the field's name); in the record
+/// `"data": {"items": [{"name": "..", "price": ".."}, ...]}`. The row is written once for each item of the array (none: the row goes), each copy's fields tagged
+/// `items.<n>.name` and so on (n from 0), and the definition and the record are widened to the same fields, so the rest of [`fill`] does not know of the repeat.
+/// The group's fields are in no other row and none are left out of an item.
+fn expand_repeats(xml: &mut String, definition: &Value, data: &Value) -> Result<(Value, Value), Error> {
+    let mut definition = definition.clone();
+    let mut data = data.clone();
+    let Some(repeats) = definition.get("repeats").and_then(Value::as_object).cloned() else {
+        return Ok((definition, data));
+    };
+    definition.as_object_mut().expect("an object").remove("repeats");
+    for (group, spec) in repeats {
+        if group.is_empty() || !group.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-')) {
+            return Err(Error::new(format!("Invalid repeat name: {group}")));
+        }
+        let field_defs = spec["fields"].as_object().filter(|f| !f.is_empty()).ok_or_else(|| Error::new(format!("Repeat {group} has no fields")))?;
+        let items = data["data"][&group].as_array().cloned().ok_or_else(|| Error::new(format!("Record has no list for repeat {group}")))?;
+        if let Some(max) = spec["maxItems"].as_u64()
+            && items.len() as u64 > max
+        {
+            return Err(Error::new(format!("Repeat {group} has {} items, more than maxItems {max}", items.len())));
+        }
+        let wanted: BTreeSet<&str> = field_defs.keys().map(String::as_str).collect();
+        for (n, item) in items.iter().enumerate() {
+            let have: BTreeSet<&str> = item.as_object().ok_or_else(|| Error::new(format!("Item {n} of repeat {group} is not an object")))?.keys().map(String::as_str).collect();
+            if have != wanted {
+                return Err(Error::new(format!("Item {n} of repeat {group} must have the fields of its definition")));
+            }
+        }
+        let prefix = format!("{PREFIX}{group}.");
+        // The one row that holds the group's fields.
+        let document = Document::parse(xml).map_err(|e| Error::new(e.to_string()))?;
+        let mut rows: Vec<Node> = Vec::new();
+        for sdt in document.descendants().filter(|n| n.has_tag_name((W, "sdt"))) {
+            let tag = child(sdt, "sdtPr").and_then(|p| child(p, "tag")).and_then(|t| t.attribute((W, "val")));
+            if tag.is_some_and(|t| t.starts_with(&prefix)) {
+                let row = sdt.ancestors().find(|n| n.has_tag_name((W, "tr"))).ok_or_else(|| Error::new(format!("The fields of repeat {group} are not in a table row")))?;
+                if !rows.contains(&row) {
+                    rows.push(row);
+                }
+            }
+        }
+        let [row] = rows.as_slice() else { return Err(Error::new(format!("Repeat {group} must be in exactly one table row"))) };
+        let row_xml = xml[row.range()].to_owned();
+        for k in field_defs.keys() {
+            if !row_xml.contains(&format!("w:val=\"{prefix}{k}\"")) {
+                return Err(Error::new(format!("Repeat {group}: the row has no field {k}")));
+            }
+        }
+        let range = row.range();
+        let mut copies = String::new();
+        for n in 0..items.len() {
+            let mut copy = row_xml.clone();
+            for k in field_defs.keys() {
+                copy = copy.replace(&format!("w:val=\"{prefix}{k}\""), &format!("w:val=\"{prefix}{n}.{k}\""));
+            }
+            copies.push_str(&copy);
+        }
+        xml.replace_range(range, &copies);
+        let fields = definition["fields"].as_object_mut().ok_or_else(|| Error::new("Missing field definitions"))?;
+        let values = data["data"].as_object_mut().ok_or_else(|| Error::new("Missing record data"))?;
+        values.remove(&group);
+        for (n, item) in items.iter().enumerate() {
+            for (k, field_spec) in field_defs {
+                fields.insert(format!("{group}.{n}.{k}"), field_spec.clone());
+                values.insert(format!("{group}.{n}.{k}"), item[k].clone());
+            }
+        }
+    }
+    Ok((definition, data))
+}
+
+/// A form definition for a template (#270; the screen's 「定義を作る」 and `docx_form make-definition`): every tagged field a `"text"` field, the form's ID and version 1, and
+/// the digest of the template, so that [`fill`] takes the template and a record of its fields at once. The types, `maxChars` and `repeats` are written by hand afterwards.
+pub fn make_definition(bytes: &[u8], form_id: &str) -> Result<Value, Error> {
+    if form_id.is_empty() || !form_id.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-')) {
+        return Err(Error::new("Invalid form ID"));
+    }
+    let fields: serde_json::Map<String, Value> = inspect(bytes)?.into_keys().map(|id| (id, Value::from("text"))).collect();
+    Ok(serde_json::json!({
+        "form": {"id": form_id, "version": 1},
+        "fields": fields,
+        "templateSha256": format!("{:x}", Sha256::digest(bytes)),
+    }))
+}
+
+/// [`make_definition`] as the JSON text of a file.
+pub fn make_definition_json(bytes: &[u8], form_id: &str) -> Result<Vec<u8>, Error> {
+    serde_json::to_vec_pretty(&make_definition(bytes, form_id)?).map_err(|e| Error::new(e.to_string()))
+}
+
+/// The fields of a Markdown template as they will be in the DOCX it makes (`{{form:ID}}`: a plain-text content control tagged `ibis.form.ID`, #270, masanork's design).
+pub fn inspect_markdown(bytes: &[u8]) -> Result<BTreeMap<String, usize>, Error> {
+    inspect(&crate::markdown::import_markdown_to_docx_bytes(bytes)?)
+}
+
+/// Fill a Markdown template (the definition's `markdownTemplateSha256` is the digest of the Markdown file; `templateSha256` may stay for the DOCX one) from a record: the
+/// Markdown is made into the DOCX and that is filled, as [`fill`] does a DOCX.
+pub fn fill_markdown(markdown: &[u8], definition: &Value, data: &Value) -> Result<Vec<u8>, Error> {
+    if definition["markdownTemplateSha256"].as_str() != Some(format!("{:x}", Sha256::digest(markdown)).as_str()) {
+        return Err(Error::new("Markdown template does not match the form definition"));
+    }
+    let docx = crate::markdown::import_markdown_to_docx_bytes(markdown)?;
+    let mut definition = definition.clone();
+    definition["templateSha256"] = Value::from(format!("{:x}", Sha256::digest(&docx)));
+    fill(&docx, &definition, data)
+}
+
 /// Merge a text form definition and versioned record into DOCX.
 pub fn fill(bytes: &[u8], definition: &Value, data: &Value) -> Result<Vec<u8>, Error> {
     if !same_form(definition, data) {
@@ -281,6 +395,8 @@ pub fn fill(bytes: &[u8], definition: &Value, data: &Value) -> Result<Vec<u8>, E
         ));
     }
     let (archive, mut xml) = package(bytes)?;
+    let (definition, data) = expand_repeats(&mut xml, definition, data)?;
+    let (definition, data) = (&definition, &data);
     let document = Document::parse(&xml).map_err(|e| Error::new(e.to_string()))?;
     let fields = fields(&document)?;
     let specs = field_specs(definition)?;
@@ -295,6 +411,7 @@ pub fn fill(bytes: &[u8], definition: &Value, data: &Value) -> Result<Vec<u8>, E
             "Template, definition and record must have the same field IDs",
         ));
     }
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut replacements = Vec::with_capacity(fields.len());
     for Field {
         id,

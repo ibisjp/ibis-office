@@ -19,7 +19,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use crate::chrome::{MenuEntry, MenuItem, TEXT};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::palette::rgb;
 
 /// Tiles in a row.
@@ -66,6 +66,7 @@ fn columns_of(item: &MenuItem) -> usize {
 }
 
 /// How wide a menu with a row of `n` tiles of the default width is at least.
+#[cfg(test)]
 pub(crate) fn row_width(n: usize) -> f32 {
     n.max(1) as f32 * TILE_WIDTH + POPUP_EXTRA_WIDTH
 }
@@ -78,6 +79,7 @@ pub(crate) fn row_width_of(items: &[MenuItem]) -> f32 {
 
 /// `entries` with every run of items that have a picture made into rows of [`COLUMNS`] tiles (or the items' own `tile_columns`) (separators inside
 /// such a run are dropped: the grid is one block).
+// limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
 pub(crate) fn group_tiles(entries: Vec<MenuEntry>) -> Vec<MenuEntry> {
     let is_tile = |entry: &MenuEntry| matches!(entry, MenuEntry::Item(item) if item.thumb.is_some());
     let mut out: Vec<MenuEntry> = Vec::with_capacity(entries.len());
@@ -111,76 +113,78 @@ pub(crate) fn group_tiles(entries: Vec<MenuEntry>) -> Vec<MenuEntry> {
 }
 
 /// The row of tiles `items` (at most [`COLUMNS`]) as an item of a popup menu.
-pub(crate) fn tile_row(items: &[MenuItem], editor: &WeakEntity<SlideEditor>) -> PopupMenuItem {
+///
+/// Which tile a finger or the pointer is on is the foundation's hit test (gpui): each tile is an element of its own, with its own press, click and hover colours, so a touch down, move and up, a click and a hover
+/// all come to the same tile and nothing here computes a tile from a point or a number. The one number kept is the tile the arrow keys are on (`key_tile`), shown only while the last input was the keyboard,
+/// and chosen by Enter (the row's confirm, which a pointer's click on a tile leaves to the tile).
+pub(crate) fn tile_row(items: &[MenuItem], editor: &WeakEntity<BaseEditor>) -> PopupMenuItem {
     let items: Rc<Vec<MenuItem>> = Rc::new(items.to_vec());
-    // The tile the row is on: the one under the pointer, or the one the arrow keys moved to.
-    let active: Rc<Cell<usize>> = Rc::new(Cell::new(0));
-    let by_pointer: Rc<Cell<bool>> = Rc::new(Cell::new(false));
+    let key_tile: Rc<Cell<usize>> = Rc::new(Cell::new(0));
     let was_selected: Rc<Cell<bool>> = Rc::new(Cell::new(false));
     let row = {
-        let (key_active, key_count) = (active.clone(), items.len());
-        let (items, active, by_pointer, was_selected, editor) = (items.clone(), active.clone(), by_pointer.clone(), was_selected.clone(), editor.clone());
+        let (key_active, key_count) = (key_tile.clone(), items.len());
+        let (items, key_tile, was_selected, editor) = (items.clone(), key_tile.clone(), was_selected.clone(), editor.clone());
         PopupMenuItem::element_with_selection(move |selected, window, cx| {
-            // A row the keys come to starts at its first tile; one the pointer comes to, at the tile under it.
+            // A row the keys come to starts at its first tile.
             if !selected {
                 was_selected.set(false);
-                by_pointer.set(false);
-            } else if !was_selected.replace(true) && !by_pointer.get() {
-                active.set(0);
+            } else if !was_selected.replace(true) {
+                key_tile.set(0);
             }
             let count = items.len();
             let blank_width = items.first().map_or(TILE_WIDTH, tile_width_of);
             let blank_height = tile_height_for(blank_width);
-            let current = active.get().min(count.saturating_sub(1));
+            let current = key_tile.get().min(count.saturating_sub(1));
+            let by_keys = selected && window.last_input_was_keyboard();
             let mut tiles = h_flex().w_full().items_start();
             for (index, item) in items.iter().enumerate() {
-                let is_current = selected && current == index && item.enabled();
-                tiles = tiles.child(tile(item, index, is_current, &active, &by_pointer, &editor, cx));
+                tiles = tiles.child(tile(item, by_keys && current == index, &editor, cx));
             }
             for index in count..items.first().map_or(COLUMNS, columns_of) {
-                // A blank in the last row: the pointer there chooses nothing.
-                let (active, by_pointer) = (active.clone(), by_pointer.clone());
-                tiles = tiles.child(div().id(SharedString::from(format!("menu-tile-blank-{index}"))).w(px(blank_width)).h(px(blank_height)).on_hover(move |hovered, _, _| {
-                    if *hovered {
-                        active.set(index);
-                        by_pointer.set(true);
-                    }
-                }));
+                // A blank in the last row: nothing to choose.
+                tiles = tiles.child(div().id(SharedString::from(format!("menu-tile-blank-{index}"))).w(px(blank_width)).h(px(blank_height)));
             }
-            let _ = window;
             div().relative().w_full().child(tiles)
         })
         .hoverable(false)
         // The left and right arrows move between the tiles of the selected row; the left arrow in the first column
         // is left to the menu (it closes the submenu), and the right arrow in the last column does nothing.
         .on_horizontal_key({
-            let (active, count) = (key_active, key_count);
+            let (key_tile, count) = (key_active, key_count);
             move |right, window, _| {
-                let now = active.get().min(count.saturating_sub(1));
+                let now = key_tile.get().min(count.saturating_sub(1));
                 let next = match (right, now) {
                     (true, n) if n + 1 < count => n + 1,
                     (false, n) if n > 0 => n - 1,
                     _ => return right,
                 };
-                active.set(next);
+                key_tile.set(next);
                 window.refresh();
                 true
             }
         })
     };
-    // Enter, and a click on a tile: the tile the row is on (the popup runs this, then closes the menu).
-    let (items, active, editor) = (items, active, editor.clone());
+    // Enter: the tile the arrow keys are on (the popup runs this, then closes the menu). A click of the pointer or a finger is the tile's own (its `on_click`), and the popup's confirm after it only closes the menu.
+    let (items, key_tile, editor) = (items, key_tile, editor.clone());
     row.on_click(move |_, window, cx| {
-        let Some(handler) = items.get(active.get()).filter(|item| item.enabled()).and_then(|item| item.handler.clone()) else { return };
-        editor.update(cx, |this, cx| {
-            this.ruler_settings_open = false;
-            crate::chrome::dispatch(&handler, this, window, cx)
-        }).ok();
+        if !window.last_input_was_keyboard() {
+            return;
+        }
+        let Some(handler) = items.get(key_tile.get()).filter(|item| item.enabled()).and_then(|item| item.handler.clone()) else { return };
+        run(&handler, &editor, window, cx);
     })
 }
 
-/// One tile: the picture over the name.
-fn tile(item: &MenuItem, index: usize, current: bool, active: &Rc<Cell<usize>>, by_pointer: &Rc<Cell<bool>>, editor: &WeakEntity<SlideEditor>, cx: &mut App) -> impl IntoElement {
+/// Runs a tile's command (as the menu's other items run theirs).
+fn run(handler: &crate::chrome::Handler, editor: &WeakEntity<BaseEditor>, window: &mut Window, cx: &mut App) {
+    editor.update(cx, |this, cx| {
+        this.ruler_settings_open = false;
+        crate::chrome::dispatch(handler, this, window, cx)
+    }).ok();
+}
+
+/// One tile: the picture over the name. It has its own hit area: the hover colour, the pressed colour (a finger down or the button down, the colour a pressed button has) and the click are its own.
+fn tile(item: &MenuItem, by_keys: bool, editor: &WeakEntity<BaseEditor>, cx: &mut App) -> impl IntoElement {
     let enabled = item.enabled();
     let (tile_width, tile_height) = (tile_width_of(item), tile_height_for(tile_width_of(item)));
     let (thumb_width, thumb_height) = (tile_width - 2.0 * TILE_PADDING, (tile_width - 2.0 * TILE_PADDING) * 3.0 / 4.0);
@@ -189,9 +193,10 @@ fn tile(item: &MenuItem, index: usize, current: bool, active: &Rc<Cell<usize>>, 
         (Some(thumb), Some(editor)) => thumb(editor.read(cx), thumb_width),
         _ => div().into_any_element(),
     };
-    let (active, by_pointer) = (active.clone(), by_pointer.clone());
     let tooltip = label.clone();
-    let accent = cx.theme().tokens.accent;
+    let (accent, pressed_color) = (cx.theme().tokens.accent, cx.theme().tokens.button_active);
+    let handler = item.handler.clone();
+    let editor = editor.clone();
     let tile = v_flex()
         .id(SharedString::from(format!("menu-item-{}", item.id)))
         .w(px(tile_width))
@@ -199,13 +204,16 @@ fn tile(item: &MenuItem, index: usize, current: bool, active: &Rc<Cell<usize>>, 
         .p(px(TILE_PADDING))
         .gap(px(LABEL_GAP))
         .rounded(px(4.))
-        .when(current, |d| d.bg(accent))
+        .when(by_keys && enabled, |d| d.bg(accent))
         .when(!enabled, |d| d.opacity(0.45))
-        .on_hover(move |hovered, _, _| {
-            if *hovered {
-                active.set(index);
-                by_pointer.set(true);
-            }
+        .when(enabled, |d| {
+            d.hover(move |style| style.bg(accent))
+                .active(move |style| style.bg(pressed_color))
+                .on_click(move |_, window, cx| {
+                    if let Some(handler) = &handler {
+                        run(handler, &editor, window, cx);
+                    }
+                })
         })
         .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(tooltip.clone()).build(window, cx))
         .child(
@@ -223,7 +231,7 @@ fn tile(item: &MenuItem, index: usize, current: bool, active: &Rc<Cell<usize>>, 
         )
         .child(div().h(px(LABEL_HEIGHT)).overflow_hidden().text_size(px(12.)).line_height(px(15.)).text_color(rgb(TEXT)).child(label));
     // The scenarios find a tile by its item's id, as they find a line.
-    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
     let tile = {
         let id = SharedString::from(format!("menu-item-{}", item.id));
         crate::scenario::button_probe::observe_control(tile, id.into())
@@ -234,6 +242,18 @@ fn tile(item: &MenuItem, index: usize, current: bool, active: &Rc<Cell<usize>>, 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The tile a finger or the pointer is on is the foundation's hit test: this file decides the tile from no point, no bounds and no number of a press, a hover or a "pressed" mark. (The one number is the tile of the arrow keys.)
+    #[core::prelude::v1::test]
+    fn the_tile_pressed_is_not_computed_from_a_point_or_a_number() {
+        let source = include_str!("menu_tiles.rs");
+        let code = source.split("\n#[cfg(test)]\nmod tests").next().unwrap_or(source);
+        let code: String = code.lines().filter(|line| !line.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n");
+        for forbidden in ["on_mouse_down", "on_hover", "pressed.set", "pressed:", "by_pointer", "event.position", ".position", "Bounds", "contains("] {
+            assert!(!code.contains(forbidden), "menu_tiles.rs computes the tile from `{forbidden}`: a tile is an element with its own hover, active and click");
+        }
+        assert!(code.contains(".active(") && code.contains(".hover(") && code.contains(".on_click("), "a tile has its own hover, active and click");
+    }
 
     fn tile_item(id: &'static str) -> MenuEntry {
         MenuItem::new(id, id).on(|_, _, _| {}).thumb(|_, _| div().into_any_element()).into()

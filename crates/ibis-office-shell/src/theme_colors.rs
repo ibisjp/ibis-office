@@ -5,7 +5,7 @@
 use gpui_kit::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::component::{h_flex,v_flex};
-use crate::{chrome, editor::SlideEditor, format::with_format, i18n::text};
+use crate::{chrome, editor::BaseEditor, format::with_format, i18n::text};
 use ibis_doc_model::Rgb;
 
 #[derive(Default)]
@@ -15,7 +15,7 @@ pub struct ThemeColorsUi {
 }
 /// The label column of the custom colour editor is 1.6 times the usual width (2026-11-04 user).
 const COLOR_LABEL_SCALE:f32=1.6;
-impl SlideEditor {
+impl BaseEditor {
     fn reopen_theme_colors(&mut self, w:&mut Window,cx:&mut Context<Self>) {
         with_format!(self, theme_panel_open(self, w, cx));
     }

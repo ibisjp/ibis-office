@@ -393,6 +393,7 @@ fn date_window(name: &str, args: &[&str]) -> Option<(String, DateFilter)> {
 /// A row condition: comparisons joined by `and` / `or` (brackets as in M: `and` before `or`), `not`, a list of values the column is in
 /// (`List.Contains({1, 2}, [a])`), a part of a date compared (`Date.Year([d]) = 2024`), a window of dates.
 pub(super) fn cond_expr(s: &str) -> Option<Cond> {
+    let _depth = crate::depth::Depth::enter()?;
     let s = s.trim();
     // Brackets round the whole are kept (`Cond::Group`): Excel writes the checkboxes' choices so.
     if let Some(inner) = outer_parens(s) {
@@ -1066,6 +1067,7 @@ pub fn m_to_query(code: &str, base: &Query) -> Result<Query, CodeError> {
                 | ("Ibis.DelimitedSource()", Source::Delimited { .. })
                 | ("Ibis.ParquetFolderSource()", Source::ParquetFolder { .. })
                 | ("Ibis.SqliteSource()", Source::Sqlite { .. })
+                | ("Ibis.SqlSource()", Source::Sql { .. })
                 | ("Ibis.AvroSource()", Source::Avro { .. })
                 | ("Ibis.ArrowIpcSource()", Source::ArrowIpc { .. })
             ) {

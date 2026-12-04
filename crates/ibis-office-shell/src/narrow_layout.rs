@@ -12,13 +12,13 @@
 //!   bar), and a black shadow at each end that has more to scroll to ([`edge_shadows`]) says so. The toolbar's pill (its rounded
 //!   ends included) scrolls with its buttons. With a mouse the bars fold as they did (the ︙ and the ▾).
 //!
-//! The scroll positions are in the window's editor (`SlideEditor::menu_bar_scroll`, `toolbar_scroll`). That a device is a touch
-//! device is `SlideEditor::is_touch_device`: always on iOS and Android, and in the other systems (the Web version in a phone's
+//! The scroll positions are in the window's editor (`BaseEditor::menu_bar_scroll`, `toolbar_scroll`). That a device is a touch
+//! device is `BaseEditor::is_touch_device`: always on iOS and Android, and in the other systems (the Web version in a phone's
 //! browser, a touch screen of a PC) from the first touch of the window (`TouchSessionEvent`, `gesture.rs`).
 
 use gpui_kit::*;
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 
 /// The window is narrow under this width (points, the viewport's).
 pub const NARROW_LAYOUT_WIDTH: f32 = 720.0;
@@ -33,13 +33,27 @@ pub fn is_narrow(window: &Window) -> bool {
     f32::from(window.viewport_size().width) < NARROW_LAYOUT_WIDTH
 }
 
-/// Whether the menu bar and the toolbar are at the bottom of the window: it is narrow and on a touch device (K0077).
-pub fn bars_at_bottom(editor: &SlideEditor, window: &Window) -> bool {
-    is_narrow(window) && editor.is_touch_device()
+/// Whether the menu bar and the toolbar (and the formula bar and the status bar with them) are at the bottom of the window: it is narrow **and the machine has a touch input** (K0131, the
+/// user's decision of 2026-12-01). The machine, not what is in use now: a phone with a mouse or a precise stylus keeps its bars, and a swipe or a hover cannot move them (the answer does not
+/// look at `touch_mode::now`, nor at the mouse or finger a window has seen); a desktop window dragged narrow with a mouse alone keeps its bars on top (the pointer is at the top). The machine
+/// has touch (`touch_mode::device_has_touch`): iOS and Android always; Windows by `GetSystemMetrics(SM_DIGITIZER)`; macOS never; Linux by its input devices; the browser by
+/// `navigator.maxTouchPoints`. The setting `app.input.touch-mode` = `touch` also says so (the user's own word that this machine is used with fingers; `mouse` or `auto` leave it to the machine).
+/// `editor` is kept for the callers' sake.
+pub fn bars_at_bottom(_editor: &BaseEditor, window: &Window) -> bool {
+    is_narrow(window) && has_touch_input()
+}
+
+/// Whether the machine has a touch input, for the bars (see [`bars_at_bottom`]).
+fn has_touch_input() -> bool {
+    crate::mobile_os::is_mobile_os() || ibis_office_base::touch_mode::setting() == ibis_office_base::touch_mode::Setting::Touch || ibis_office_base::touch_mode::device_has_touch()
 }
 
 /// The slide show's button when it is round (its play icon alone, no ▾): its height is its width (`title_buttons.rs` of the presentation).
 pub const SLIDESHOW_ROUND_WIDTH: f32 = 30.0;
+/// The width of the slide show's round button now (K0113 D).
+pub fn slideshow_round_width() -> f32 {
+    ibis_office_base::touch_mode::control_size(SLIDESHOW_ROUND_WIDTH)
+}
 /// The gap between the slide show's button and its neighbour in the title row.
 pub const SLIDESHOW_GAP: f32 = 8.0;
 /// What the pill of the slide show's button is wide before it has been drawn once (afterwards the width it was drawn with is used).
@@ -65,10 +79,51 @@ pub fn slide_list_fits(body: f32, pane: f32, divider: f32) -> bool {
     body - pane - divider >= 2.0 * pane
 }
 
-impl SlideEditor {
-    /// Whether the window is on a touch device (see the module docs).
+impl BaseEditor {
+    /// Whether the window is used with fingers (K0113): the one value, from the system, the setting and the use of this window (`ibis_office_base::touch_mode`).
     pub fn is_touch_device(&self) -> bool {
-        cfg!(any(target_os = "ios", target_os = "android")) || self.touch_seen
+        ibis_office_base::touch_mode::now()
+    }
+
+    /// For the scenarios: a finger has been lifted on the window (`true`) or not (`false`): the window's record and the application's value.
+    pub fn set_touch_seen(&mut self, seen: bool) {
+        use ibis_office_base::touch_mode::{Evidence, note_evidence};
+        self.touch_seen = seen;
+        note_evidence(if seen { Evidence::Finger } else if self.mouse_seen { Evidence::Mouse } else { Evidence::None });
+    }
+
+    /// What the use of this window says: a mouse since the last finger, a finger lifted, or nothing yet.
+    pub fn touch_evidence(&self) -> ibis_office_base::touch_mode::Evidence {
+        use ibis_office_base::touch_mode::Evidence;
+        if self.touch_seen {
+            Evidence::Finger
+        } else if self.mouse_seen {
+            Evidence::Mouse
+        } else {
+            Evidence::None
+        }
+    }
+
+    /// Whether a mouse event that comes now is a finger's: a finger is down, or was a moment ago (the half second after it: a touch screen's promoted mouse events).
+    pub(crate) fn finger_press(&self) -> bool {
+        const AFTER_A_FINGER: std::time::Duration = std::time::Duration::from_millis(500);
+        self.touch_down || self.last_touch_at.is_some_and(|at| at.elapsed() < AFTER_A_FINGER)
+    }
+
+    /// A mouse was used in this window (K0131: the hover, a move with no button pressed, or a right click; not the wheel): the value of `touch_mode` turns to mouse (the sizes of the
+    /// controls). Not while a finger is down (`touch_down`: the mouse events a finger makes are its own, however long it is down: a slow flick made the window a mouse's under the finger),
+    /// and not the half second after one (a touch screen's promoted mouse events, on the systems whose layer does not say they are a finger's). Where the bars are (the bottom of a narrow
+    /// window) does not depend on this value: `bars_at_bottom` is the width alone.
+    pub(crate) fn note_mouse_used(&mut self, cx: &mut Context<Self>) {
+        if self.finger_press() {
+            return;
+        }
+        if self.touch_seen || !self.mouse_seen {
+            self.touch_seen = false;
+            self.mouse_seen = true;
+            ibis_office_base::touch_mode::note_evidence(ibis_office_base::touch_mode::Evidence::Mouse);
+            cx.notify();
+        }
     }
 
     /// Whether the menu bar and the toolbar scroll sideways in place of folding: a narrow window of a touch device.

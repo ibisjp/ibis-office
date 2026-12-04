@@ -10,7 +10,7 @@ pub(crate) struct FontSizeControl {
     pub smaller: Option<Handler>,
     pub larger: Option<Handler>,
     pub index: usize,
-    pub editor: WeakEntity<SlideEditor>,
+    pub editor: WeakEntity<BaseEditor>,
 }
 impl RenderOnce for FontSizeControl {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {

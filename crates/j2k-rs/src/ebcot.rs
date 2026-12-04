@@ -56,7 +56,9 @@ pub fn encode_codeblock(
     }
 
     let mut max_abs = 0u32;
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut mags = Vec::with_capacity(width * height);
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut signs = Vec::with_capacity(width * height);
     for &c in coeffs {
         let a = c.unsigned_abs();
@@ -78,6 +80,7 @@ pub fn encode_codeblock(
     let active_bits = 32 - max_abs.leading_zeros();
     let zero_bitplanes = mb.saturating_sub(active_bits);
 
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut state = vec![0u8; width * height];
     let mut mq = MqEncoder::new();
     let mut ctxs = default_contexts();

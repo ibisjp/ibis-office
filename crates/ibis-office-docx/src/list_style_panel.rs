@@ -12,7 +12,7 @@ use gpui_kit::*;
 use ibis_doc_model::{FlowAlign, ListLevel, ListSuffix, ParaFormat, RunFormat};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -33,7 +33,7 @@ pub(crate) struct ListStyleState {
 }
 
 impl ListStyleState {
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<SlideEditor>) -> Self {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
         let name = cx.new(|cx| InputState::new(window, cx).placeholder("docx.list.define-style.name-placeholder"));
         name.update(cx, |i, cx| i.set_value(&crate::shell::i18n::text("docx.list-style.default-name"), window, cx));
 
@@ -69,7 +69,7 @@ impl ListStyleState {
 }
 
 #[ibis_office_macros::editor_ext(ListStylePanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// Open the "Define New List Style" sidebar panel.
     pub fn open_define_list_style_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
@@ -195,20 +195,13 @@ impl SlideEditor {
                             }))
                     ),
             )
-            .child(
-                v_flex()
-                    .gap_1()
-                    .child(div().font_weight(FontWeight::BOLD).child(text("docx.list.define-style.format").to_string()))
-                    .child(
-                        {
-                            use crate::shell::chrome::{MenuItem,MenuEntry};
-                            let current=self.doc_state().unwrap().list_style.as_ref().unwrap().format_idx;
-                            let labels=super::list_formats::LIBRARY.iter().take(6).map(|(_,label,_,_)|if label.starts_with("fix."){text(label)}else{(*label).into()}).collect::<Vec<SharedString>>();
-                            let entries=labels.iter().enumerate().map(|(idx,label)|MenuEntry::from(MenuItem::new("docx.list.format-choice",label.clone()).on(move |e,_,cx|{if let Some(ls)=e.doc_state_mut().and_then(|s|s.list_style.as_mut()){ls.format_idx=idx;}cx.notify();}))).collect();
-                            crate::shell::chrome::Dropdown::from_entries("list-style-format",labels.get(current).cloned().unwrap_or_default(),entries,true,0,&cx.weak_entity()).into_any_element()
-                        }
-                    ),
-            )
+            .child({
+                use crate::shell::chrome::{MenuItem,MenuEntry};
+                let current=self.doc_state().unwrap().list_style.as_ref().unwrap().format_idx;
+                let labels=super::list_formats::LIBRARY.iter().take(6).map(|(_,label,_,_)|if label.starts_with("fix."){text(label)}else{(*label).into()}).collect::<Vec<SharedString>>();
+                let entries=labels.iter().enumerate().map(|(idx,label)|MenuEntry::from(MenuItem::new("docx.list.format-choice",label.clone()).on(move |e,_,cx|{if let Some(ls)=e.doc_state_mut().and_then(|s|s.list_style.as_mut()){ls.format_idx=idx;}cx.notify();}))).collect();
+                crate::shell::chrome::dropdown_row(text("docx.list.define-style.format").to_string(), crate::shell::chrome::Dropdown::from_entries("list-style-format",labels.get(current).cloned().unwrap_or_default(),entries,true,0,&cx.weak_entity()))
+            })
             .child(
                 h_flex()
                     .gap_2()
@@ -242,7 +235,7 @@ impl SlideEditor {
                             .child({
                                 let state = self.doc_state().unwrap();
                                 let ls = state.list_style.as_ref().unwrap();
-                                crate::shell::chrome::text_field(&ls.start).full_width().spinner("list-style-start", crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0, 32767.0).integer_only(), cx, |_, _, _, _| {})
+                                crate::shell::chrome::text_field(&ls.start).full_width().spinner("list-style-start", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(0.0, 32767.0).integer_only(), cx, |_, _, _, _| {})
                             })
                     )
             )
@@ -345,7 +338,7 @@ impl SlideEditor {
                             .child({
                                 let state = self.doc_state().unwrap();
                                 let ls = state.list_style.as_ref().unwrap();
-                                crate::shell::chrome::text_field(&ls.indent_left).spinner("list-style-indent-left", crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0, 1584.0), cx, |_, _, _, _| {}).unit("pt", px(24.))
+                                crate::shell::chrome::text_field(&ls.indent_left).spinner("list-style-indent-left", crate::shell::chrome::SpinnerSpec::new(1.0, 6).range(0.0, 1584.0), cx, |_, _, _, _| {}).unit("pt", px(24.))
                             })
                     )
                     .child(
@@ -356,7 +349,7 @@ impl SlideEditor {
                             .child({
                                 let state = self.doc_state().unwrap();
                                 let ls = state.list_style.as_ref().unwrap();
-                                crate::shell::chrome::text_field(&ls.indent_hanging).spinner("list-style-indent-hanging", crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0, 1584.0), cx, |_, _, _, _| {}).unit("pt", px(24.))
+                                crate::shell::chrome::text_field(&ls.indent_hanging).spinner("list-style-indent-hanging", crate::shell::chrome::SpinnerSpec::new(1.0, 6).range(0.0, 1584.0), cx, |_, _, _, _| {}).unit("pt", px(24.))
                             })
                     )
             )

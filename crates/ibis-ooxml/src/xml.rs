@@ -142,6 +142,11 @@ impl Document {
         };
         let text = std::str::from_utf8(input)
             .map_err(|e| ParseError { offset: e.valid_up_to(), message: "UTF-8 ではありません".into() })?;
+        // Every tree of this crate comes from here (or is built by a program in small steps), and what walks a tree (`deep_clone`, `import`, the canonical form of a signature, the readers) follows its
+        // nest with calls: a part nested deeper than `MAX_ELEMENT_NESTING` is not made into a tree (GitHub issues #350, #351).
+        if crate::nesting::element_nesting_exceeds(text.as_bytes(), crate::nesting::MAX_ELEMENT_NESTING) {
+            return Err(ParseError { offset: 0, message: format!("要素の入れ子が {} を超えています", crate::nesting::MAX_ELEMENT_NESTING) }); // i18n-ok
+        }
         Parser { input: text, pos: 0, doc: Self { nodes: vec![Node { parent: None, children: Vec::new(), data: Data::Document }], bom } }.run()
     }
 
@@ -482,6 +487,7 @@ impl Document {
 
     /// A detached copy of `id` and its descendants (they keep their source
     /// text, so an unchanged copy is written as the original was).
+    // limit-ok: the tree is one `parse` made (nested at most `MAX_ELEMENT_NESTING` deep) or a program built in steps
     pub fn deep_clone(&mut self, id: NodeId) -> NodeId {
         let data = self.node(id).data.clone();
         let copy = self.push(data);
@@ -494,6 +500,7 @@ impl Document {
     }
 
     /// Copy `id` of `other` (with its descendants) into this document, detached.
+    // limit-ok: the tree is one `parse` made (nested at most `MAX_ELEMENT_NESTING` deep) or a program built in steps
     pub fn import(&mut self, other: &Document, id: NodeId) -> NodeId {
         let copy = self.push(other.node(id).data.clone());
         for &child in other.children(id) {
@@ -518,6 +525,7 @@ impl Document {
     }
 
     fn write(&self, regenerate: bool) -> Vec<u8> {
+        // limit-ok: one for each node of a tree that is in memory
         let mut out = String::with_capacity(self.nodes.len() * 16);
         if self.bom {
             out.push('\u{feff}');
@@ -861,6 +869,7 @@ impl Parser<'_> {
         if !raw.contains(['&', '\r']) && !(attribute && raw.contains(['\t', '\n'])) {
             return Ok(raw.to_string());
         }
+        // limit-ok: the text read, a slice of the part in memory
         let mut out = String::with_capacity(raw.len());
         let mut rest = raw;
         while let Some(c) = rest.chars().next() {

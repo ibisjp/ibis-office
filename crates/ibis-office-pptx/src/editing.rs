@@ -12,8 +12,7 @@ use ibis_doc_model::{
 };
 
 use super::State;
-use super::interaction;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 
 // The shape and picture items that every format uses are in `shell/shape_items.rs`; the old names stay here.
 pub(crate) use crate::shell::shape_items::*;
@@ -138,6 +137,7 @@ pub(crate) enum VideoStylePreset {
 
 /// ワードアート・文字変形のプリセット (ECMA-376 a:prstTxWarp)
 pub(crate) const TEXT_WARP_PRESETS: &[(&str, &str, &str)] = &[
+    ("textPlain", "pptx.text.warp.plain", ""),
     ("textArchUp", "pptx.text.warp.arch-up", ""),
     ("textArchDown", "pptx.text.warp.arch-down", ""),
     ("textCircle", "pptx.text.warp.circle", "pptx.common.circle"),
@@ -192,8 +192,11 @@ pub(crate) enum BorderPlacement {
     DiagonalUp,
 }
 
+/// The least a column is dragged to (PowerPoint 365: a column border dragged as far as it goes leaves 16.4 pt: two cell margins of 7.2 pt and 2 pt; P2).
+pub(crate) const MIN_COLUMN_EMU: i64 = 2 * 91_440 + 25_400;
+
 #[ibis_office_macros::editor_ext(Editing)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn pptx(&self) -> Option<&State> {
         self.format_state::<State>()
     }
@@ -208,7 +211,7 @@ impl SlideEditor {
             if let Some(drag) = self.shape_edit.drag.take() {
                 match drag {
                     super::slide_view::Drag::Band { before, .. } => {
-                        self.shape_edit.selection = before;
+                        self.set_selection(before);
                     }
                     super::slide_view::Drag::Text { .. } => {
                         if let Some(edit) = self.shape_edit.edit.as_mut() {
@@ -260,13 +263,13 @@ impl SlideEditor {
     }
 
     pub(crate) fn pptx_tool(&self) -> Tool {
-        self.shape_edit.tool
+        self.tool
     }
 
     pub(crate) fn set_pptx_tool(&mut self, tool: Tool, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
         if self.is_presentation() {
-            self.shape_edit.tool = tool;
+            self.tool = tool;
             self.shape_edit.drag = None;
         }
         if tool != Tool::Select {
@@ -869,6 +872,11 @@ impl SlideEditor {
 
     /// Copy the first targeted character's resolved, editable formatting.
     pub(crate) fn copy_character_format(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // A shape selected (no text being edited): its look is copied too, fill, outline and effects (PowerPoint's 書式のコピー/貼り付け with a shape).
+        if self.is_presentation() && self.text_editing().is_none() {
+            let look = self.selected_shapes().first().and_then(|s| if let ShapeKind::Auto(a) = &s.kind { Some(ibis_doc_model::AutoShape { text: None, geometry: ibis_doc_model::Geometry::Rect, ..a.clone() }) } else { None });
+            self.shape_edit.shape_format_copy = look;
+        }
         let targets = self.text_targets(window, cx);
         let Some(&(shape, start, _)) = targets.first() else { return };
         let body = if self.text_editing().is_some_and(|e| e.shape == shape) { self.edited_body() } else { self.slide().shape(shape).and_then(|s| s.text_body()) };
@@ -902,13 +910,37 @@ impl SlideEditor {
     }
 
     pub(crate) fn paste_character_format(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let from = self.document.undo_len();
+        self.paste_look_and_character_format(window, cx);
+        // The look of the shape and the format of its text are one step to undo.
+        self.document.merge_undo_since(from);
+    }
+
+    fn paste_look_and_character_format(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.is_presentation() && self.text_editing().is_none() && let Some(look) = self.shape_edit.shape_format_copy.clone() {
+            let slide = self.current_slide;
+            let commands: Vec<Command> = self.selected_shapes().into_iter().filter_map(|s| {
+                let ShapeKind::Auto(a) = &s.kind else { return None };
+                let mut changed = a.clone();
+                changed.fill = look.fill.clone();
+                changed.stroke = look.stroke.clone();
+                changed.shadow = look.shadow.clone();
+                changed.glow = look.glow.clone();
+                changed.inner_shadow = look.inner_shadow.clone();
+                changed.soft_edge = look.soft_edge;
+                changed.reflection = look.reflection.clone();
+                changed.bevel = look.bevel.clone();
+                (changed != *a).then(|| Command::SetShapeKind { slide, shape: s.id, kind: Box::new(ShapeKind::Auto(changed)) })
+            }).collect();
+            if !commands.is_empty() { self.run(commands, cx); }
+        }
         if let Some(format) = self.shape_edit.character_format_copy.clone().filter(|_| self.is_presentation()) {
             self.format_characters(window, cx, format);
         }
     }
 
     pub(crate) fn copy_paragraph_format(&mut self, cx: &mut Context<Self>) {
-        self.commit_marked(cx);
+        self.end_composing(cx);
         let Some((body, mut index, _)) = self.selected_text_position() else { return };
         while index > 0 && body.paragraphs[index].line_break { index -= 1; }
         let mut format = body.paragraphs[index].clone();
@@ -922,7 +954,7 @@ impl SlideEditor {
     }
 
     pub(crate) fn paste_paragraph_format(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.commit_marked(cx);
+        self.end_composing(cx);
         let Some(format) = self.shape_edit.paragraph_format_copy.clone().filter(|_| self.is_presentation()) else { return };
         let targets = if let Some(edit) = self.text_editing() {
             let range = edit.range(); vec![(edit.shape, range.start, range.end)]
@@ -1220,6 +1252,12 @@ impl SlideEditor {
         }).or_else(|| p.runs.iter().rev().find(|r| !r.text.is_empty()));
         let style = run.map(|r| &r.style).unwrap_or(&p.end_style);
         Some(TextStyle { align: p.align.unwrap_or(body.style.align), ..body.style.with_run(style) })
+    }
+
+    /// Whether the paragraph at the caret (or the first of the selected shapes) runs from right to left (`a:pPr/@rtl`).
+    pub(crate) fn selected_paragraph_rtl(&self) -> Option<bool> {
+        let (body, index, _) = self.selected_text_position()?;
+        Some(body.paragraphs.get(index)?.right_to_left)
     }
 
     /// The active character's run style (`underline`, `strike`, etc.).
@@ -1669,7 +1707,7 @@ impl SlideEditor {
                         self.document.ids().layouts.extend(layouts);
                         for m in media {
                             if self.presentation().media(m.id).is_none() {
-                                self.resources.add_picture(m.id, m.format, &m.data);
+                                self.resources.add_shared_picture(m.id, m.format, &m.data);
                                 self.document.ids().media.push(m);
                             }
                         }
@@ -1725,8 +1763,22 @@ impl SlideEditor {
     /// on its right gives the room, as in PowerPoint), or the border below
     /// `row` moved `dy` (the table grows). Columns and rows stay at least
     /// 0.1 inch.
+    /// The cursor over the selected table's borders follows the pointer.
+    pub(crate) fn update_table_border_hover(&mut self, event: &MouseMoveEvent, cx: &mut Context<Self>) {
+        if event.pressed_button.is_some() {
+            return;
+        }
+        let next = self.table_border_under(event.position).map(|(_, column, _)| if column.is_some() { crate::shell::border_drag::BorderAxis::Column } else { crate::shell::border_drag::BorderAxis::Row });
+        if let Some(state) = self.pptx_mut()
+            && state.table_border_hover != next
+        {
+            state.table_border_hover = next;
+            cx.notify();
+        }
+    }
+
     pub(crate) fn move_table_border(&mut self, id: ShapeId, column: Option<usize>, row: Option<usize>, dx: i64, dy: i64, cx: &mut Context<Self>) {
-        const LEAST: i64 = 91_440;
+        const LEAST: i64 = MIN_COLUMN_EMU;
         let slide = self.current_slide;
         let Some(shape) = self.slide().shape(id).cloned() else { return };
         let ShapeKind::Table(table) = &shape.kind else { return };
@@ -1746,7 +1798,8 @@ impl SlideEditor {
         } else if let Some(r) = row {
             let heights = table.row_heights(frame.height);
             let Some(&h) = heights.get(r) else { return };
-            let d = dy.max(LEAST - h);
+            let least = table.rows.get(r).map_or(0, |row| table.row_text_height(row));
+            let d = dy.max(least - h);
             if d == 0 {
                 return;
             }
@@ -2597,6 +2650,7 @@ pub(crate) fn transform_text_case(text: &str, case: TextCase) -> String {
     }
 }
 
+// limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
 pub(crate) fn apply_text_case(body: &mut TextBody, start: usize, end: usize, case: TextCase) {
     if start >= end {
         return;
@@ -2650,7 +2704,7 @@ pub(crate) fn apply_text_case(body: &mut TextBody, start: usize, end: usize, cas
 }
 
 #[ibis_office_macros::editor_ext(Editing2)]
-impl SlideEditor {
+impl BaseEditor {
     /// Add or update a custom show (目的別スライド ショー).
     pub(crate) fn add_custom_show(&mut self, name: &str, slides: Vec<ibis_doc_model::SlideId>, cx: &mut Context<Self>) -> u32 {
         let mut shows = self.presentation().custom_shows.clone();

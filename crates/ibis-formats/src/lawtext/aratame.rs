@@ -877,6 +877,7 @@ fn parse_inserted_paragraph_block(lines: &[&str]) -> Option<LawParagraph> {
     })
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn find_article_by_num<'a>(nodes: &'a [LawNode], num: &str) -> Option<&'a LawArticle> {
     for n in nodes {
         match n {
@@ -894,6 +895,7 @@ fn find_article_by_num<'a>(nodes: &'a [LawNode], num: &str) -> Option<&'a LawArt
 
 fn find_prev_article_title(nodes: &[LawNode], target_num: &str) -> Option<String> {
     let mut prev: Option<String> = None;
+    // limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
     fn walk(nodes: &[LawNode], target_num: &str, prev: &mut Option<String>) -> Option<String> {
         for n in nodes {
             match n {
@@ -916,6 +918,7 @@ fn find_prev_article_title(nodes: &[LawNode], target_num: &str) -> Option<String
     walk(nodes, target_num, &mut prev)
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn find_article_mut_by_title<'a>(
     nodes: &'a mut [LawNode],
     title: &str,
@@ -941,6 +944,7 @@ fn find_para_mut<'a>(art: &'a mut LawArticle, para_num: Option<&str>) -> Option<
     }
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn remove_article_by_title(nodes: &mut Vec<LawNode>, title: &str) -> bool {
     if let Some(pos) = nodes
         .iter()
@@ -959,6 +963,7 @@ fn remove_article_by_title(nodes: &mut Vec<LawNode>, title: &str) -> bool {
     false
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn insert_article_after(nodes: &mut Vec<LawNode>, prev_title: &str, new_art: LawArticle) -> bool {
     if let Some(pos) = nodes
         .iter()

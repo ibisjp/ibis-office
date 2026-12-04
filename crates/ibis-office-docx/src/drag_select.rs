@@ -12,7 +12,7 @@
 use gpui_kit::*;
 use ibis_doc_model::FlowPos;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// ドラッグ編集と選択方法の設定状態
@@ -34,7 +34,7 @@ impl Default for DragSelectOptionsState {
 }
 
 #[ibis_office_macros::editor_ext(DragSelect)]
-impl SlideEditor {
+impl BaseEditor {
     /// ドラッグ アンド ドロップ編集が有効かどうか
     pub(crate) fn is_drag_drop_text_editing_enabled(&self) -> bool {
         self.doc_state()

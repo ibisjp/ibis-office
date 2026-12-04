@@ -12,12 +12,12 @@ use ibis_formats::Kind;
 
 use crate::chrome::{MenuEntry, MenuId};
 use crate::chrome_defaults::{item, recent_entries, SEP};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 
 /// The key context only a window with no file open (the start window) has, besides `editor::CONTEXT`.
 pub const START_CONTEXT: &str = "StartView";
 /// The contexts of the start window: the editor's and `START_CONTEXT` (a test checks that they are those).
-pub(crate) const START_WINDOW_CONTEXTS: &str = "SlideEditor StartView";
+pub(crate) const START_WINDOW_CONTEXTS: &str = "BaseEditor StartView";
 
 thread_local! {
     /// A scenario on a Mac asks for the bar the other systems draw (`force_bar`).
@@ -31,21 +31,25 @@ pub(crate) fn shows_bar() -> bool {
 
 /// For the scenarios: draw the bar on this system too.
 #[allow(dead_code)]
-pub(crate) fn force_bar(on: bool) {
+pub fn force_bar(on: bool) {
     FORCED.with(|f| f.set(on));
 }
 
 /// What the start window's keys and menu lines of ファイル > 新しい… make: the kind, the id of the line (its words) and its key.
-pub(crate) fn new_lines() -> [(Kind, &'static str, &'static str); 3] {
-    [(Kind::Document, "file.new-document", "⌘D"), (Kind::Workbook, "file.new-workbook", "⌘E"), (Kind::Presentation, "file.new-presentation", "⌘P")]
+pub(crate) fn new_lines() -> [(Kind, &'static str, &'static str); 4] {
+    // The drawing has no key (K0133 item 4: the three keys are the ones the formats have had).
+    [(Kind::Document, "file.new-document", "⌘D"), (Kind::Workbook, "file.new-workbook", "⌘E"), (Kind::Presentation, "file.new-presentation", "⌘P"), (Kind::Diagram, "file.new-drawing", "")]
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The menus of the start window's menu bar, in their order. (Windows and Linux; macOS's are the system menu bar's.)
     pub fn start_menus(&self) -> Vec<(MenuId, Vec<MenuEntry>)> {
         let mut file: Vec<MenuEntry> = new_lines()
             .into_iter()
-            .map(|(kind, id, key)| item(id, crate::format::info(kind).icon).shortcut(key).on(move |this, window, cx| this.new_file(kind, window, cx)).into())
+            .map(|(kind, id, key)| {
+                let line = item(id, crate::format::info(kind).icon).on(move |this, window, cx| this.new_file(kind, window, cx));
+                if key.is_empty() { line.into() } else { line.shortcut(key).into() }
+            })
             .collect();
         file.push(item("file.open", "folder_open").shortcut("⌘O").on(|this, window, cx| this.open_file(&crate::actions::Open, window, cx)).into());
         file.push(crate::chrome_defaults::sub("file.recent", "schedule", recent_entries(self)));
@@ -72,6 +76,8 @@ impl SlideEditor {
                 help.push(item("help.check-update", "download").on(|_, _, cx| crate::update::check_now(cx)).into());
             }
             help.push(item("help.source-code", "link").on(|_, _, cx| crate::external::open_url(&crate::host::source_url(), cx)).into());
+            // The update log (K0125: shown in this window, as the menus of a document do).
+            help.push(item("help.update-log", "description").on(|_, _, cx| crate::update::reveal_log(cx)).into());
         }
         // The About screen is the app's (the start window has the window it opens in).
         help.push(item("help.about", "info").on(|this, _, cx| this.show_about(cx)).into());

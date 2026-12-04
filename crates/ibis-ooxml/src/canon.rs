@@ -109,6 +109,7 @@ impl Report {
 
 /// A string as a JSON string literal.
 pub fn json_string(s: &str) -> String {
+    // limit-ok: the string given (in memory) and two quotes
     let mut out = String::with_capacity(s.len() + 2);
     out.push('"');
     for c in s.chars() {

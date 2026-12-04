@@ -392,6 +392,7 @@ fn place(d: &BlockDiagram, g: usize, x: f32, y: f32, w: f32, sizes: &mut [Option
     let m = grid(d, g, sizes, memo);
     let pad = if g == 0 { 0.0 } else { PAD };
     let cell_w = m.cell_w.max((w - pad * 2.0 - (m.cols - 1) as f32 * GAP) / m.cols as f32);
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut row_y = Vec::with_capacity(m.row_h.len());
     let mut cy = y + pad;
     for h in &m.row_h {
@@ -422,9 +423,11 @@ fn place(d: &BlockDiagram, g: usize, x: f32, y: f32, w: f32, sizes: &mut [Option
 }
 
 pub(super) fn layout_block(d: &BlockDiagram) -> BlockLayout {
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut sizes = vec![None; d.nodes.len()];
     let mut memo = HashMap::new();
     let (w, h) = measure(d, 0, &mut sizes, &mut memo);
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = BlockLayout { node_rects: vec![None; d.nodes.len()], group_rects: vec![None; d.groups.len()], width: w, height: h };
     place(d, 0, MARGIN, MARGIN, w, &mut sizes, &mut memo, &mut out);
     out.width = w + MARGIN * 2.0;

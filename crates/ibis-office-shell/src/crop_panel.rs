@@ -8,7 +8,7 @@ use gpui_kit::*;
 use crate::palette::rgb;
 use ibis_doc_model::{Crop, ShapeId, ShapeKind, SlideId};
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::crop_units::{CropUnit, cropped_size};
 use crate::format::with_format;
 
@@ -31,13 +31,13 @@ fn crop_value(unit: CropUnit, value: &str, source_px: f64) -> Option<i32> {
 }
 
 /// The picture's size in pixels: its file's (the media), else its frame's at 96 dpi.
-fn source_pixels(editor: &SlideEditor, shape: &ibis_doc_model::Shape, media: ibis_doc_model::MediaId) -> (f64, f64) {
+fn source_pixels(editor: &BaseEditor, shape: &ibis_doc_model::Shape, media: ibis_doc_model::MediaId) -> (f64, f64) {
     editor.presentation().media.iter().find(|m| m.id == media).and_then(|m| crate::shape_items::picture_size(&m.data))
         .map(|(w, h)| (f64::from(w), f64::from(h)))
         .unwrap_or((shape.frame.width as f64 / 9525., shape.frame.height as f64 / 9525.))
 }
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_crop_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
         let pictures: Vec<_> = self.selected_shapes().into_iter().filter_map(|s| match &s.kind {
@@ -122,7 +122,7 @@ impl SlideEditor {
             let side = if i % 2 == 0 { source.0 } else { source.1 };
             if let Ok(amount) = field.read(cx).value().trim().parse::<f64>() { fractions[i] = unit.fraction(amount, side); }
             // Applied with 適用, so ▲▼ only change the field. Negative values extend the picture.
-            let spinner = crate::chrome::SpinnerSpec::new(unit.step() as f32);
+            let spinner = crate::chrome::SpinnerSpec::new(unit.step() as f32, 6);
             let spinner = if unit == CropUnit::Percent { spinner.max(100.0) } else { spinner };
             body = body.child(crate::chrome::text_field_row(label, crate::chrome::text_field(&field).unit(unit.abbreviation(), px(32.)).spinner(format!("pptx-crop-field-{i}"), spinner, cx, |_, _, _, _| {})));
         }

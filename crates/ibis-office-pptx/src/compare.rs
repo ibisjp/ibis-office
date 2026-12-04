@@ -13,7 +13,7 @@ use crate::shell::palette::rgb;
 use ibis_doc_model::{Command, EmuRect, Presentation, Shape, ShapeId, ShapeKind, Slide, SlideId};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -69,6 +69,7 @@ fn shape_label(shape: &Shape, slide: &Slide, index: usize) -> String {
 }
 
 /// Compare two presentations and produce a list of slide and shape differences.
+// limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
 pub(crate) fn compare_presentations(orig: &Presentation, rev: &Presentation) -> Vec<SlideDiff> {
     let mut diffs = Vec::new();
     let common_len = orig.slides.len().min(rev.slides.len());
@@ -204,7 +205,7 @@ pub(crate) fn compare_presentations(orig: &Presentation, rev: &Presentation) -> 
 }
 
 #[ibis_office_macros::editor_ext(Compare)]
-impl SlideEditor {
+impl BaseEditor {
     /// 校閲 > プレゼンテーションの比較: ファイル選択ダイアログを開いて比較を実行
     pub(crate) fn pick_compare_presentation_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         #[cfg(not(target_family = "wasm"))]
@@ -230,6 +231,12 @@ impl SlideEditor {
     /// 比較対象のプレゼンテーション ファイルを読み込んで差分を解析
     pub fn compare_presentation_with_file(&mut self, path: &std::path::Path, cx: &mut Context<Self>) {
         let data = std::fs::read(path).ok();
+        #[cfg(not(target_family = "wasm"))] // the web build has no read_file (no protected files are opened there)
+        if let Some(message) = data.as_deref().and_then(crate::shell::read_file::protected_message) {
+            self.status = Some(message.into());
+            cx.notify();
+            return;
+        }
         let rev = data.as_deref().and_then(|d| ibis_odf::read(d).ok());
         let Some(rev_pres) = rev else {
             self.status = Some(text("pptx.compare.cannot-read").into());
@@ -353,10 +360,10 @@ impl SlideEditor {
                 self.selection = focus_shape;
                 if let Some(sid) = focus_shape {
                     if self.pptx().is_some() {
-                        self.shape_edit.selection = vec![sid];
+                        self.set_selection(vec![sid]);
                     }
                 } else if self.pptx().is_some() {
-                    self.shape_edit.selection.clear();
+                    self.set_selection(Vec::new());
                 }
             }
         }

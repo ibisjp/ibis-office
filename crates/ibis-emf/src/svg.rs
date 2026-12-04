@@ -315,6 +315,7 @@ impl Canvas {
 }
 
 fn escape(s: &str) -> String {
+    // limit-ok: the pixels of an image whose data the check above found in memory (or `count` cut by the record's length)
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
         match c {
@@ -335,6 +336,7 @@ fn family(face: &str) -> String {
 
 pub(crate) fn base64(data: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    // limit-ok: the pixels of an image whose data the check above found in memory (or `count` cut by the record's length)
     let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
     for chunk in data.chunks(3) {
         let n = (u32::from(chunk[0]) << 16) | (u32::from(*chunk.get(1).unwrap_or(&0)) << 8) | u32::from(*chunk.get(2).unwrap_or(&0));
@@ -387,6 +389,7 @@ pub(crate) fn dib_png(info: &[u8], bits: &[u8], source: Option<(i32, i32, i32, i
     if bits.len() < stride * (h - 1) + (w * bit_count as usize).div_ceil(8) {
         return None;
     }
+    // limit-ok: the pixels of an image whose data the check above found in memory (or `count` cut by the record's length)
     let mut rgba = vec![0u8; w * h * 4];
     for y in 0..h {
         let src_row = if top_down { y } else { h - 1 - y };
@@ -445,6 +448,7 @@ pub(crate) fn dib_png(info: &[u8], bits: &[u8], source: Option<(i32, i32, i32, i
         return Some(crate::png::encode(w as u32, h as u32, &rgba));
     }
     // (The source rectangle counts from the top of the picture as it is shown.)
+    // limit-ok: the pixels of an image whose data the check above found in memory (or `count` cut by the record's length)
     let mut part = Vec::with_capacity(sw * sh * 4);
     for y in sy..sy + sh {
         part.extend_from_slice(&rgba[(y * w + sx) * 4..(y * w + sx + sw) * 4]);

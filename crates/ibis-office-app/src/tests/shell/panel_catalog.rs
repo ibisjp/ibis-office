@@ -11,7 +11,7 @@ use crate::docx::ext::*;
 use crate::xlsx::ext::*;
 pub(crate) fn dump_all_right_panels() {
     use crate::shell::chrome::{FORCED_SIDEBAR, LAST_SIDEBAR_TITLE, SidebarPanel};
-    use crate::shell::editor::SlideEditor;
+    use crate::shell::editor::BaseEditor;
     use gpui_kit::{Context, Window};
 
     let root = crate::shell::scenario::repo_root().join("target/right-panels-current");
@@ -38,7 +38,7 @@ pub(crate) fn dump_all_right_panels() {
         requested.split(',').any(|key|key==name).then(||fmt.to_string())
     }).collect();
     let wants_format=|fmt:&str|requested.is_empty()||requested_formats.is_empty()||requested_formats.contains(fmt);
-    let mut snap = |s: &mut Scenario, fmt: &str, idx: usize, name: &'static str, f: fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>) -> Option<SidebarPanel>| {
+    let mut snap = |s: &mut Scenario, fmt: &str, idx: usize, name: &'static str, f: fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) -> Option<SidebarPanel>| {
         if let Ok(only)=std::env::var("IBIS_GALLERY_ONLY") {
             if !only.split(',').any(|entry|entry==name) {s.update(|e,w,cx|e.close_dialog(w,cx));return;}
         }
@@ -196,7 +196,6 @@ pub(crate) fn dump_all_right_panels() {
         d!("docx_ink_panel", |e, _, cx| e.open_docx_ink_panel(cx), docx_ink_panel);
         d!("docx_screen_reader_panel", |e, _, cx| e.open_docx_screen_reader_panel(cx), docx_screen_reader_panel);
         d!("docx_read_aloud_panel", |e, _, cx| e.open_docx_read_aloud(cx), docx_read_aloud_panel);
-        d!("docx_customize_toolbar_panel", |e, _, cx| e.open_docx_customize_toolbar_panel(cx), docx_customize_toolbar_panel);
 
         // Picture panel: select the picture in docx-report.docx
         let pic_pos = s.with(|e, _| {
@@ -488,7 +487,6 @@ pub(crate) fn dump_all_right_panels() {
         p!("threed_model_panel", |e, w, cx| e.open_3d_model_panel(w,cx), threed_model_panel);
         p!("record_preview_panel", |e, _, cx| e.open_record_preview_panel(cx), record_preview_panel);
         p!("pptx_screen_reader_panel", |e, _, cx| e.open_pptx_screen_reader_panel(cx), pptx_screen_reader_panel);
-        p!("pptx_ribbon_qat_panel", |e, _, cx| e.open_pptx_ribbon_qat_panel(cx), pptx_ribbon_qat_panel);
         p!("pptx_trust_center_panel", |e, _, cx| e.open_pptx_trust_center_panel(cx), pptx_trust_center_panel);
         p!("audio_record_panel", |e, w, cx| e.open_audio_record_panel(w, cx), audio_record_panel);
         p!("photo_album_panel", |e, w, cx| e.open_photo_album_panel(w, cx), photo_album_panel);
@@ -554,7 +552,7 @@ pub(crate) fn dump_all_right_panels() {
         }, smartart_text_pane);
 
         // Compare panel
-        let other_pptx = crate::shell::scenario::repo_root().join("test/editing/pptx-plan.pptx");
+        let other_pptx = crate::shell::scenario::fixture("test/editing/pptx-plan.pptx");
         p!("compare_panel", move |e, _, cx| {
             e.compare_presentation_with_file(&other_pptx, cx);
         }, compare_panel);
@@ -806,7 +804,7 @@ fn overlay_title(name: &str) -> &'static str {
 }
 
 /// The first characters of the first run of text of a paragraph, selected (a fixture for the screens that need a selection).
-fn select_plain_text(e: &mut crate::shell::editor::SlideEditor, len: usize) {
+fn select_plain_text(e: &mut crate::shell::editor::BaseEditor, len: usize) {
     let (para, offset, chars) = e.flow().unwrap().body.iter().find_map(|b| {
         if let ibis_doc_model::Block::Paragraph(p) = b {
             let mut at = 0;
@@ -866,7 +864,7 @@ fn panel_mode(_format: &str, name: &'static str) -> (&'static str, DialogMode) {
 }
 
 /// Valid recovery files in an isolated fixture directory; never changes the user's recovery folder.
-fn seed_recovery_gallery(e:&mut crate::shell::editor::SlideEditor) {
+fn seed_recovery_gallery(e:&mut crate::shell::editor::BaseEditor) {
     let root=crate::shell::scenario::repo_root();
     let dir=root.join("target/panel-gallery-recovery-fixture");std::fs::create_dir_all(&dir).unwrap();
     for name in ["Quarterly-report-autorecovered.docx","Meeting-notes-autorecovered.docx"]{
@@ -875,17 +873,17 @@ fn seed_recovery_gallery(e:&mut crate::shell::editor::SlideEditor) {
     if let Some(p)=e.recover_unsaved.as_mut(){p.entries=crate::shell::autorecover::scan_recovered_files(&dir);}
 }
 
-fn seed_autocorrect_entry(e:&mut crate::shell::editor::SlideEditor,w:&mut gpui_kit::Window,cx:&mut gpui_kit::Context<crate::shell::editor::SlideEditor>) {
+fn seed_autocorrect_entry(e:&mut crate::shell::editor::BaseEditor,w:&mut gpui_kit::Window,cx:&mut gpui_kit::Context<crate::shell::editor::BaseEditor>) {
     let p=match e.format.kind(){ibis_formats::Kind::Document=>e.doc_state_mut().unwrap().autocorrect.as_mut().unwrap(),ibis_formats::Kind::Workbook=>e.wb_mut().panels.autocorrect.as_mut().unwrap(),_=>e.shape_edit.autocorrect.as_mut().unwrap()};
     p.entry_open=true;p.editing=Some(0);let (a,b)=p.working.table[0].clone();p.replace.update(cx,|i,cx|i.set_value(a,w,cx));p.with.update(cx,|i,cx|i.set_value(b,w,cx));
 }
 
-fn seed_watch_gallery(e:&mut crate::shell::editor::SlideEditor){
+fn seed_watch_gallery(e:&mut crate::shell::editor::BaseEditor){
  let slide=e.current_slide;let view=ibis_doc_model::BookView::new(e.presentation());let name=ibis_calc::eval::Book::sheet_name(&view,view.index_of_slide(slide).unwrap_or(0)).to_string();
  e.wb_mut().panels.watches=(0..3).map(|i|crate::xlsx::formula_audit::WatchEntry{id:i+1,slide_id:slide,sheet_name:name.clone(),col:i as u32,row:1,cell_ref:ibis_doc_model::cell_name(i as u32,1),name:None,value_text:format!("{}",(i+1)*100),formula_text:None}).collect();
 }
 
-fn seed_pptx_gallery_shapes(e:&mut crate::shell::editor::SlideEditor,cx:&mut gpui_kit::Context<crate::shell::editor::SlideEditor>)->Vec<ibis_doc_model::ShapeId>{
+fn seed_pptx_gallery_shapes(e:&mut crate::shell::editor::BaseEditor,cx:&mut gpui_kit::Context<crate::shell::editor::BaseEditor>)->Vec<ibis_doc_model::ShapeId>{
  use ibis_doc_model::*;
  while e.slide().shapes.len()<3{
   let id=e.document.ids().new_shape_id();let mut a=AutoShape::new(Geometry::Rect,Fill::Solid(Color::opaque(Rgb(0x4472c4))),None);

@@ -14,6 +14,7 @@ const PNG: &[u8] = &[
 
 #[test]
 fn a_one_cell_anchored_picture_without_xfrm_is_on_the_sheet() {
+    if !fixtures_present() { return; }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing");
     let mut package = Package::open(std::fs::read(root.join("xlsx-table.xlsx")).unwrap()).unwrap();
     let sheet = "xl/worksheets/sheet1.xml";
@@ -37,6 +38,7 @@ fn a_one_cell_anchored_picture_without_xfrm_is_on_the_sheet() {
 /// A chart written without `c:numCache` and `c:strCache` draws the values of the cells it names.
 #[test]
 fn a_sheet_chart_without_caches_reads_its_cells() {
+    if !fixtures_present() { return; }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing");
     let bytes = std::fs::read(root.join("xlsx-sales.xlsx")).unwrap();
     let series_of = |p: &ibis_doc_model::Presentation| -> Vec<(Vec<Option<f64>>, Vec<String>)> {
@@ -63,4 +65,9 @@ fn a_sheet_chart_without_caches_reads_its_cells() {
     package.set_bytes(part, xml.into_bytes());
     let without = series_of(&ibis_formats::read(&package.save(SaveOptions::default()).unwrap()).unwrap());
     assert_eq!(without, with_caches, "the cells give the same data the caches did");
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

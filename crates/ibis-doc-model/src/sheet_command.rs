@@ -426,6 +426,8 @@ pub enum SheetCommand {
     SetShowFormulas { sheet: SlideId, shown: bool },
     /// ゼロ値の表示 (`sheetView/@showZeros`).
     SetShowZeros { sheet: SlideId, shown: bool },
+    /// The sheet runs right to left (`sheetView/@rightToLeft`, K0129 T63, T79).
+    SetRightToLeft { sheet: SlideId, on: bool },
     /// インクの非表示.
     SetHideInk { sheet: SlideId, hidden: bool },
     /// Freeze the columns left of and the rows above (columns, rows), or
@@ -437,6 +439,8 @@ pub enum SheetCommand {
     /// The sheet's print settings, and (`Some`) its print area (`None` in
     /// it: none), kept as the sheet's `_xlnm.Print_Area` name too.
     SetPrint { sheet: SlideId, print: crate::sheet::SheetPrint, area: Option<Option<CellRange>> },
+    /// The size of a sheet's limited grid (#273): its hidden defined name `_ibis_grid` says `columns` x `rows` (`grid_size`).
+    SetGrid { sheet: SlideId, columns: u32, rows: u32 },
     /// Move a worksheet to position `to` of the workbook.
     MoveSheet { sheet: SlideId, to: usize },
     /// A copy of a worksheet right after it, named `name`, on a new slide
@@ -525,6 +529,23 @@ pub enum SheetCommand {
     PlacePictureInCell { sheet: SlideId, shape: ShapeId, row: u32, column: u32 },
     /// セル内の画像をセル上に配置 (Place over Cells): セル内配置を解除して浮動画像に変換.
     PlacePictureOverCells { sheet: SlideId, shape: ShapeId, row: u32, column: u32 },
+}
+
+/// The rows that take a line for furigana (`PhoneticInfo::rows`) after a reading was set or taken off, or the display was turned on or off: a row
+/// with a cell that shows one has its line, in the furigana's font (the sheet's `phoneticPr` size, else half the Normal font's, 6 pt for 11 pt: Microsoft
+/// Excel 365's default, #307); a row with none has not. The row's height follows from the line (`row_fit::fitted_height_pt`, the one place that says it).
+fn update_phonetic_rows(sheet: &mut Sheet, rows: &[u32], normal_size: u32) {
+    // Half the Normal font's size, a half point up (11 pt: 6 pt), in hundredths of a point.
+    let default_size = (normal_size + 100) / 200 * 100;
+    let size = sheet.phonetic_pr.and_then(|p| p.font_size).filter(|s| *s > 0).unwrap_or(default_size.max(100));
+    for &row in rows {
+        let shows = sheet.phonetic_shown.iter().any(|&(r, _)| r == row);
+        if shows {
+            sheet.phonetic_info.rows.entry(row).or_insert((None, size, size * 125 / 100));
+        } else {
+            sheet.phonetic_info.rows.remove(&row);
+        }
+    }
 }
 
 /// グラフの移動先 (Move Chart Destination).
@@ -752,6 +773,13 @@ fn apply_command(presentation: &mut Presentation, command: SheetCommand) -> Resu
                     wb.names.push(crate::sheet::DefinedName { name: "_xlnm.Print_Area".into(), sheet: Some(index), formula, hidden: false });
                 }
             }
+            Ok(inverse)
+        }
+        SheetCommand::SetGrid { sheet: slide, columns, rows } => {
+            let inverse = snapshot(presentation);
+            let index = workbook_index(presentation, slide)?;
+            let wb = Arc::make_mut(presentation.workbook.as_mut().ok_or(EditError::IndexOutOfRange)?);
+            crate::grid_size::set_named_grid(wb, index, columns, rows);
             Ok(inverse)
         }
         SheetCommand::MoveSheet { sheet: slide, to } => {
@@ -1233,10 +1261,13 @@ fn apply_command(presentation: &mut Presentation, command: SheetCommand) -> Resu
         }
         SheetCommand::SetPageBreakPreview { sheet: slide, shown } => {
             let inverse = snapshot(presentation);
-            let sheet = sheet_mut(presentation, slide)?;
+            // The preview only draws over the cells: the cells' content is the same (the pages and the layouts kept for it are still good: a switch must not make a sheet of 600 000 cells be
+            // laid out again, #104); leaving the page layout view (which lays the sheet out in pages) is a change of the layout.
+            let sheet = sheet_zoom_mut(presentation, slide)?;
             sheet.page_break_preview = shown;
-            if shown {
+            if shown && sheet.page_layout {
                 sheet.page_layout = false;
+                sheet.cells.bump_content_id();
             }
             Ok(inverse)
         }
@@ -1262,6 +1293,11 @@ fn apply_command(presentation: &mut Presentation, command: SheetCommand) -> Resu
         SheetCommand::SetShowZeros { sheet: slide, shown } => {
             let inverse = snapshot(presentation);
             sheet_mut(presentation, slide)?.show_zeros = shown;
+            Ok(inverse)
+        }
+        SheetCommand::SetRightToLeft { sheet: slide, on } => {
+            let inverse = snapshot(presentation);
+            sheet_mut(presentation, slide)?.right_to_left = on;
             Ok(inverse)
         }
         SheetCommand::SetHideInk { sheet: slide, hidden } => {
@@ -1323,6 +1359,7 @@ fn apply_command(presentation: &mut Presentation, command: SheetCommand) -> Resu
         SheetCommand::SetCellPhonetic { sheet: slide, row, column, phonetic } => {
             let inverse = snapshot(presentation);
             let sheet_index = BookView::new(presentation).index_of_slide(slide);
+            let normal_size = presentation.workbook.as_ref().and_then(|w| w.default_style.as_ref()).map(|s| s.font_size).filter(|s| *s > 0).unwrap_or(1100);
             let sheet = sheet_mut(presentation, slide)?;
             check_bounds(sheet, row, column)?;
             let cell = sheet.cell(row, column).cloned().ok_or(EditError::IndexOutOfRange)?;
@@ -1332,12 +1369,15 @@ fn apply_command(presentation: &mut Presentation, command: SheetCommand) -> Resu
                 phonetic: phonetic.map(Into::into),
                 ..cell
             }));
-            // 表示中のシートで読みを付けたセルは表示する（外したセルは表示から外す）。
-            if has_reading && sheet.show_phonetic {
+            // A reading set on a cell shows (Excel's ふりがなの編集 turns the display of the cell on, and its row is that much taller, #307);
+            // one taken off is no longer shown.
+            if has_reading {
+                sheet.show_phonetic = true;
                 sheet.phonetic_shown.insert((row, column));
-            } else if !has_reading {
+            } else {
                 sheet.phonetic_shown.remove(&(row, column));
             }
+            update_phonetic_rows(sheet, &[row], normal_size);
             if let Some(idx) = sheet_index {
                 recalculate_cells(presentation, &[(idx, row, column)])?;
             }
@@ -1345,6 +1385,7 @@ fn apply_command(presentation: &mut Presentation, command: SheetCommand) -> Resu
         }
         SheetCommand::SetShowPhonetic { sheet: slide, show } => {
             let inverse = snapshot(presentation);
+            let normal_size = presentation.workbook.as_ref().and_then(|w| w.default_style.as_ref()).map(|s| s.font_size).filter(|s| *s > 0).unwrap_or(1100);
             let sheet = sheet_mut(presentation, slide)?;
             sheet.show_phonetic = show;
             // Excel の「ふりがなの表示」: ふりがなを持つセルすべての ph を立てる／降ろす。
@@ -1353,6 +1394,8 @@ fn apply_command(presentation: &mut Presentation, command: SheetCommand) -> Resu
             } else {
                 Default::default()
             };
+            let rows: Vec<u32> = sheet.cells.iter().filter(|c| c.phonetic.is_some()).map(|c| c.row).chain(sheet.phonetic_info.rows.keys().copied()).collect();
+            update_phonetic_rows(sheet, &rows, normal_size);
             Ok(inverse)
         }
         SheetCommand::SetPhoneticProperties { sheet: slide, properties } => {
@@ -2004,15 +2047,18 @@ fn restore(presentation: &mut Presentation, patches: Vec<SheetPatch>) -> Result<
     for p in &patches {
         sheet_mut(presentation, p.slide)?;
     }
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut inverse = Vec::with_capacity(patches.len());
     for p in patches.into_iter().rev() {
         let sheet = sheet_mut(presentation, p.slide)?;
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         let mut cells = Vec::with_capacity(p.cells.len());
         for slot in p.cells.into_iter().rev() {
             cells.push(CellSlot { row: slot.row, column: slot.column, cell: sheet.cell(slot.row, slot.column).cloned() });
             sheet.put_cell(slot.row, slot.column, slot.cell);
         }
         let styles = p.styles.map(|s| std::mem::replace(&mut sheet.styles, s));
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         let mut images = Vec::with_capacity(p.images.len());
         for (at, image) in p.images {
             images.push((at, sheet.web_images.get(&at).cloned()));
@@ -2086,6 +2132,7 @@ fn empty_sheet(presentation: &Presentation) -> Sheet {
     let first = presentation.slides.iter().find_map(|s| crate::sheet_calc::sheet_of_slide(s));
     let (row, column) = first.map_or((EMPTY_ROW, EMPTY_COLUMN), |s| (if s.default_row > 0 { s.default_row } else { EMPTY_ROW }, if s.default_column > 0 { s.default_column } else { EMPTY_COLUMN }));
     let (rows, columns) = first.map_or((100, 26), |s| (s.rows.len().max(100), s.columns.len().max(26)));
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     Sheet { columns: vec![column; columns], rows: vec![row; rows], grid_lines: true, headings: true, show_ruler: true, default_row: row, default_column: column, ..Sheet::default() }
 }
 
@@ -4478,8 +4525,10 @@ fn query_sheet(presentation: &Presentation, table: &crate::query::QTable) -> She
     let header_index = sheet.style_index(bold.clone());
     let columns = table.columns.len().max(1);
     if sheet.columns.len() < columns {
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         sheet.columns.resize(columns, EMPTY_COLUMN);
     }
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut widths = vec![0usize; columns];
     for (c, col) in table.columns.iter().enumerate() {
         widths[c] = col.name.chars().count() * 2;
@@ -5533,7 +5582,7 @@ fn clear_formats(presentation: &mut Presentation, slide: SlideId, ranges: Vec<Ce
 /// The slide's shape of the sheet fits its grid again.
 fn fit_frame(presentation: &mut Presentation, slide: SlideId) {
     if let Some(s) = presentation.slide_mut(slide) {
-        let (mut xs, mut ys, mut cell_images) = (Vec::new(), Vec::new(), Vec::new());
+        let (mut xs, mut ys, mut cell_images): (std::sync::Arc<[Emu]>, std::sync::Arc<[Emu]>, Vec<_>) = (std::sync::Arc::from(Vec::new()), std::sync::Arc::from(Vec::new()), Vec::new());
         for shape in s.shapes.iter_mut() {
             if let ShapeKind::Sheet(sheet) = &shape.kind {
                 shape.frame.width = sheet.columns.iter().sum();
@@ -5636,6 +5685,7 @@ fn restore_sizes(presentation: &mut Presentation, slide: SlideId, axis: Axis, fi
 /// Whether each of `count` columns (rows) from `first` is fixed by the user, and whether its width is one the sheet chose (false for rows).
 fn marks_now(sheet: &Sheet, axis: Axis, first: u32, count: usize) -> (Vec<bool>, Vec<bool>) {
     match axis {
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         Axis::Rows => ((first..first + count as u32).map(|r| sheet.custom_rows.contains(&r)).collect(), vec![false; count]),
         Axis::Columns => (
             (first..first + count as u32).map(|c| sheet.custom_columns.contains(&c)).collect(),
@@ -7027,7 +7077,7 @@ mod tests {
 
     #[test]
     fn dynamic_reference_arrays_resize_after_input_change() {
-        for line in include_str!("../../../test/editing/xlsx-dynamic-reference.tsv").lines().skip(1) {
+        for line in include_str!("../../../test/fixtures/xlsx-truth/xlsx-dynamic-reference.tsv").lines().skip(1) {
             let fields:Vec<_>=line.split('\t').collect();let(mut d,slide)=workbook();set(&mut d,slide,0,0,CellInput::Value(CellValue::Number(3.0)));set(&mut d,slide,1,1,CellInput::Formula("SEQUENCE(A1)".into()));set(&mut d,slide,2,3,CellInput::Formula(fields[0].into()));
             let check=|d:&Document,text:&str|{let expected:Vec<f64>=text.split(';').map(|v|v.parse().unwrap()).collect();for r in 0..3{assert_eq!(cell(d,slide,r+2,3).map(|x|x.value).unwrap_or_default(),expected.get(r as usize).map_or(CellValue::Empty,|n|CellValue::Number(*n)),"{} {r}",fields[0]);}};
             check(&d,fields[1]);set(&mut d,slide,0,0,CellInput::Value(CellValue::Number(2.0)));check(&d,fields[2]);assert!(d.undo());check(&d,fields[1]);assert!(d.redo());check(&d,fields[2]);
@@ -7036,7 +7086,7 @@ mod tests {
 
     #[test]
     fn text_before_after_mode_and_search_end_options() {
-        for line in include_str!("../../../test/editing/xlsx-text-boundary.tsv").lines().skip(1) {
+        for line in include_str!("../../../test/fixtures/xlsx-truth/xlsx-text-boundary.tsv").lines().skip(1) {
             let(formula,v)=line.split_once('\t').unwrap();let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*CellError::ALL.iter().find(|e|e.as_str()==v).unwrap()));
             let(mut d,slide)=workbook();set(&mut d,slide,0,0,CellInput::Formula(formula.into()));assert_eq!(cell(&d,slide,0,0).unwrap().value,expected,"{formula}");assert!(d.undo());assert!(d.redo());assert_eq!(cell(&d,slide,0,0).unwrap().value,expected);
         }
@@ -7045,7 +7095,7 @@ mod tests {
     #[test]
     fn compatibility_version_mid_replace() {
         for version in [1,2] {
-            for line in include_str!("../../../test/editing/xlsx-compatibility-slice.tsv").lines().skip(1) {
+            for line in include_str!("../../../test/fixtures/xlsx-truth/xlsx-compatibility-slice.tsv").lines().skip(1) {
                 let fields:Vec<_>=line.split('\t').collect();
                 let text=fields[version as usize];
                 let expected=CellError::ALL.iter().find(|e|e.as_str()==text).map_or_else(||CellValue::Text(text.into()),|e|CellValue::Error(*e));
@@ -7063,7 +7113,7 @@ mod tests {
             let (d, slide) = workbook(); let mut p = d.presentation().clone();
             Arc::make_mut(p.workbook.as_mut().unwrap()).date1904 = date1904;
             let mut d = Document::new(p);
-            let cases: Vec<_> = include_str!("../../../test/editing/xlsx-day-count-options.tsv").lines().skip(1).map(|line| line.split('\t').collect::<Vec<_>>()).collect();
+            let cases: Vec<_> = include_str!("../../../test/fixtures/xlsx-truth/xlsx-day-count-options.tsv").lines().skip(1).map(|line| line.split('\t').collect::<Vec<_>>()).collect();
             set(&mut d, slide, 0, 1, CellInput::Formula("DATE(2019,1,1)".into()));
             set(&mut d, slide, 0, 2, CellInput::Formula("DATE(2020,1,1)".into()));
             for (row, f) in cases.iter().enumerate() { set(&mut d, slide, row as u32, 0, CellInput::Formula(f[0].into())); }
@@ -7079,7 +7129,7 @@ mod tests {
     #[test]
     fn week_return_types_track_year_boundary_and_history() {
         let (mut d, slide) = workbook();
-        let cases: Vec<_> = include_str!("../../../test/editing/xlsx-week-return-types.tsv").lines().skip(1).map(|line| line.split('\t').collect::<Vec<_>>()).collect();
+        let cases: Vec<_> = include_str!("../../../test/fixtures/xlsx-truth/xlsx-week-return-types.tsv").lines().skip(1).map(|line| line.split('\t').collect::<Vec<_>>()).collect();
         d.execute(vec![Command::Sheet(SheetCommand::Insert { sheet: slide, axis: Axis::Rows, at: 20, count: cases.len() as u32 - 20 })]).unwrap();
         set(&mut d, slide, 0, 1, CellInput::Formula("DATE(2021,1,1)".into()));
         for (row, f) in cases.iter().enumerate() { set(&mut d, slide, row as u32, 0, CellInput::Formula(f[0].into())); }
@@ -7094,7 +7144,7 @@ mod tests {
     #[test]
     fn switching_compatibility_recalculates_and_restores_spills() {
         let(mut d,slide)=workbook();
-        let cases:Vec<_>=include_str!("../../../test/editing/xlsx-compatibility-toggle.tsv").lines().skip(1).map(|line|line.split('\t').collect::<Vec<_>>()).collect();
+        let cases:Vec<_>=include_str!("../../../test/fixtures/xlsx-truth/xlsx-compatibility-toggle.tsv").lines().skip(1).map(|line|line.split('\t').collect::<Vec<_>>()).collect();
         for(i,f)in cases.iter().enumerate(){set(&mut d,slide,i as u32*3,0,CellInput::Formula(f[0].into()));}
         let check=|d:&Document,version:u32| {
             for(i,f)in cases.iter().enumerate() {
@@ -7112,7 +7162,7 @@ mod tests {
     #[test]
     fn compatibility_version_find_search() {
         for version in [1,2] {
-            for line in include_str!("../../../test/editing/xlsx-compatibility-search.tsv").lines().skip(1) {
+            for line in include_str!("../../../test/fixtures/xlsx-truth/xlsx-compatibility-search.tsv").lines().skip(1) {
                 let fields:Vec<_>=line.split('\t').collect();
                 let text=fields[version as usize];
                 let expected=text.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*CellError::ALL.iter().find(|e|e.as_str()==text).unwrap()));
@@ -7221,7 +7271,7 @@ mod tests {
 
     #[test]
     fn match_option_inputs_undo_redo() {
-        for line in include_str!("../../../test/editing/xlsx-match-options.tsv").lines().skip(1) {
+        for line in include_str!("../../../test/fixtures/xlsx-truth/xlsx-match-options.tsv").lines().skip(1) {
             let (formula,expected)=line.split_once('\t').unwrap();
             let expected=expected.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(if expected=="#N/A"{CellError::NA}else{CellError::Value}));
             let (mut d,slide)=workbook();set(&mut d,slide,0,0,CellInput::Formula(formula.into()));assert_eq!(cell(&d,slide,0,0).unwrap().value,expected,"{formula}");assert!(d.undo());assert!(cell(&d,slide,0,0).is_none());assert!(d.redo());assert_eq!(cell(&d,slide,0,0).unwrap().value,expected);
@@ -7230,7 +7280,7 @@ mod tests {
 
     #[test]
     fn unique_options_dependency_undo_redo() {
-        for line in include_str!("../../../test/editing/xlsx-unique-options.tsv").lines().skip(1) {
+        for line in include_str!("../../../test/fixtures/xlsx-truth/xlsx-unique-options.tsv").lines().skip(1) {
             let fields:Vec<_>=line.split('\t').collect();let (mut d,slide)=workbook();
             for (row,values) in [[1.,10.,1.],[2.,20.,2.],[1.,10.,1.]].into_iter().enumerate(){for (column,n)in values.into_iter().enumerate(){set(&mut d,slide,row as u32,column as u32,CellInput::Value(CellValue::Number(n)));}}
             set(&mut d,slide,0,4,CellInput::Formula(fields[0].into()));
@@ -7257,13 +7307,13 @@ mod tests {
 
     #[test]
     fn map_mismatched_shapes_do_not_broadcast() {
-        for line in include_str!("../../../test/editing/xlsx-map-shapes.tsv").lines().skip(1){let(formula,expected)=line.split_once('\t').unwrap();let(mut d,slide)=workbook();set(&mut d,slide,9,9,CellInput::Value(CellValue::Number(5.0)));set(&mut d,slide,0,0,CellInput::Formula(formula.into()));let rows:Vec<Vec<_>>=expected.split(';').map(|r|r.split(',').map(|v|v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*CellError::ALL.iter().find(|e|e.as_str()==v).unwrap()))).collect()).collect();let check=|d:&Document|{for row in 0..2{for col in 0..2{assert_eq!(cell(d,slide,row,col).map(|x|x.value).unwrap_or_default(),rows.get(row as usize).and_then(|r|r.get(col as usize)).cloned().unwrap_or_default(),"{formula}/{row}/{col}");}}};check(&d);assert!(d.undo());assert!(d.redo());check(&d);}
+        for line in include_str!("../../../test/fixtures/xlsx-truth/xlsx-map-shapes.tsv").lines().skip(1){let(formula,expected)=line.split_once('\t').unwrap();let(mut d,slide)=workbook();set(&mut d,slide,9,9,CellInput::Value(CellValue::Number(5.0)));set(&mut d,slide,0,0,CellInput::Formula(formula.into()));let rows:Vec<Vec<_>>=expected.split(';').map(|r|r.split(',').map(|v|v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*CellError::ALL.iter().find(|e|e.as_str()==v).unwrap()))).collect()).collect();let check=|d:&Document|{for row in 0..2{for col in 0..2{assert_eq!(cell(d,slide,row,col).map(|x|x.value).unwrap_or_default(),rows.get(row as usize).and_then(|r|r.get(col as usize)).cloned().unwrap_or_default(),"{formula}/{row}/{col}");}}};check(&d);assert!(d.undo());assert!(d.redo());check(&d);}
         let(mut d,slide)=workbook();set(&mut d,slide,0,0,CellInput::Formula("{1;2}+{10,20}".into()));for(row,values)in [[11.,21.],[12.,22.]].into_iter().enumerate(){for(col,n)in values.into_iter().enumerate(){assert_eq!(cell(&d,slide,row as u32,col as u32).unwrap().value,CellValue::Number(n));}}
     }
 
     #[test]
     fn lambda_arity_and_explicit_omission() {
-        for line in include_str!("../../../test/editing/xlsx-lambda-arity.tsv").lines().skip(1){let(formula,v)=line.split_once('\t').unwrap();let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*CellError::ALL.iter().find(|e|e.as_str()==v).unwrap()));let(mut d,slide)=workbook();set(&mut d,slide,0,0,CellInput::Formula(formula.into()));assert_eq!(cell(&d,slide,0,0).unwrap().value,expected,"{formula}");assert!(d.undo());assert!(d.redo());assert_eq!(cell(&d,slide,0,0).unwrap().value,expected);}
+        for line in include_str!("../../../test/fixtures/xlsx-truth/xlsx-lambda-arity.tsv").lines().skip(1){let(formula,v)=line.split_once('\t').unwrap();let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*CellError::ALL.iter().find(|e|e.as_str()==v).unwrap()));let(mut d,slide)=workbook();set(&mut d,slide,0,0,CellInput::Formula(formula.into()));assert_eq!(cell(&d,slide,0,0).unwrap().value,expected,"{formula}");assert!(d.undo());assert!(d.redo());assert_eq!(cell(&d,slide,0,0).unwrap().value,expected);}
     }
 
     #[test]
@@ -7281,7 +7331,7 @@ mod tests {
 
     #[test]
     fn isomitted_distinguishes_data_and_nearest_binding() {
-        for line in include_str!("../../../test/editing/xlsx-isomitted.tsv").lines().skip(1){let(formula,expected)=line.split_once('\t').unwrap();let(mut d,slide)=workbook();set(&mut d,slide,1,0,CellInput::Value(CellValue::Number(7.0)));set(&mut d,slide,3,3,CellInput::Formula(formula.into()));let check=|d:&Document|{for(row,v)in expected.split(';').enumerate(){assert_eq!(cell(d,slide,row as u32+3,3).unwrap().value,CellValue::Number(v.parse().unwrap()),"{formula}/{row}");}};check(&d);assert!(d.undo());assert!(d.redo());check(&d);}
+        for line in include_str!("../../../test/fixtures/xlsx-truth/xlsx-isomitted.tsv").lines().skip(1){let(formula,expected)=line.split_once('\t').unwrap();let(mut d,slide)=workbook();set(&mut d,slide,1,0,CellInput::Value(CellValue::Number(7.0)));set(&mut d,slide,3,3,CellInput::Formula(formula.into()));let check=|d:&Document|{for(row,v)in expected.split(';').enumerate(){assert_eq!(cell(d,slide,row as u32+3,3).unwrap().value,CellValue::Number(v.parse().unwrap()),"{formula}/{row}");}};check(&d);assert!(d.undo());assert!(d.redo());check(&d);}
     }
 
     #[test]
@@ -7528,16 +7578,21 @@ mod tests {
             set(&mut d, s, i as u32, 0, CellInput::Value(CellValue::Text(name.into())));
         }
         set(&mut d, s, 0, 1, CellInput::Value(CellValue::Number(5.0)));
-        let list = |formula: &str| {
+        let list = |d: &Document, formula: &str| {
             let view = crate::sheet_calc::BookView::new(d.presentation());
             ibis_calc::recalc::evaluate_list(&view, (0, 4, 4), formula)
         };
         let text = |names: &[&str]| Some(names.iter().map(|n| CellValue::Text((*n).into())).collect::<Vec<_>>());
-        assert_eq!(list("OFFSET(A1,0,0,2,1)"), text(&["red", "green"]));
-        assert_eq!(list("INDIRECT(\"A1:A3\")"), text(&["red", "green", "blue"]));
-        assert_eq!(list("SORT(A1:A3)"), text(&["blue", "green", "red"]));
-        assert_eq!(list("B1"), Some(vec![CellValue::Number(5.0)]));
-        assert_eq!(list("1/0"), None);
+        assert_eq!(list(&d, "OFFSET(A1,0,0,2,1)"), text(&["red", "green"]));
+        assert_eq!(list(&d, "INDIRECT(\"A1:A3\")"), text(&["red", "green", "blue"]));
+        assert_eq!(list(&d, "SORT(A1:A3)"), text(&["blue", "green", "red"]));
+        assert_eq!(list(&d, "B1"), Some(vec![CellValue::Number(5.0)]));
+        assert_eq!(list(&d, "1/0"), None);
+        // A blank cell of a reference stays a blank item (as a range written directly; Excel, GitHub issue #284), a computed array's does not.
+        set(&mut d, s, 1, 0, CellInput::Value(CellValue::Empty));
+        assert_eq!(list(&d, "OFFSET(A1,0,0,3,1)").map(|v| v.len()), Some(3));
+        assert_eq!(list(&d, "INDIRECT(\"A1:A3\")").map(|v| v.len()), Some(3));
+        assert_eq!(list(&d, "SORT(A1:A3)").map(|v| v.len()), Some(2));
     }
 
     /// GitHub issue #151: TRIMRANGE gives a reference, so FORMULATEXT (which wants one) takes it.
@@ -9339,13 +9394,17 @@ mod tests {
 
         // 5. SetShowPhonetic toggle and undo/redo
         let get_sheet = |doc: &Document| crate::sheet_calc::sheet_of_slide(doc.presentation().slide(s).unwrap()).cloned().unwrap();
-        assert!(!get_sheet(&d).show_phonetic);
-        d.execute(vec![Command::Sheet(SheetCommand::SetShowPhonetic { sheet: s, show: true })]).unwrap();
+        // A reading set on a cell turns the display on and gives the row its furigana line (#307).
         assert!(get_sheet(&d).show_phonetic);
+        assert!(get_sheet(&d).phonetic_info.rows.contains_key(&0));
+        d.execute(vec![Command::Sheet(SheetCommand::SetShowPhonetic { sheet: s, show: false })]).unwrap();
+        assert!(!get_sheet(&d).show_phonetic);
+        assert!(!get_sheet(&d).phonetic_info.rows.contains_key(&0));
         assert!(d.undo());
-        assert!(!get_sheet(&d).show_phonetic);
-        assert!(d.redo());
         assert!(get_sheet(&d).show_phonetic);
+        assert!(get_sheet(&d).phonetic_info.rows.contains_key(&0));
+        assert!(d.redo());
+        assert!(!get_sheet(&d).show_phonetic);
 
         // 6. SetPhoneticProperties and undo/redo
         use crate::sheet::{PhoneticProperties, PhoneticType, PhoneticAlignment};

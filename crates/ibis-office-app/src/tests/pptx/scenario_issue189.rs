@@ -46,7 +46,7 @@ fn pdf() -> Option<PathBuf> {
         color: Default::default(),
         handout: None,
         frame: false,
-        handout_landscape: false, paper: None, fit_paper: true,
+        handout_landscape: false, dpi: 0, paper: None, fit_paper: true,
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
@@ -67,7 +67,7 @@ struct Line {
 }
 
 fn lines(pdf: &Path, page: usize) -> Vec<Line> {
-    let out = Command::new("pdftotext").args(["-bbox-layout", "-f", &page.to_string(), "-l", &page.to_string()]).arg(pdf).arg("-").output().expect("pdftotext（poppler）が要る");
+    let out = crate::test_support::pdftotext().args(["-bbox-layout", "-f", &page.to_string(), "-l", &page.to_string()]).arg(pdf).arg("-").output().expect("pdftotext（poppler）が要る");
     let xml = String::from_utf8_lossy(&out.stdout).into_owned();
     let number = |tag: &str, name: &str| -> f32 {
         let start = tag.find(&format!("{name}=\"")).unwrap() + name.len() + 2;

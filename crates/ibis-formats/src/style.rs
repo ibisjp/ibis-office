@@ -308,6 +308,7 @@ pub(crate) fn is_east_asian(c: char) -> bool {
 pub(crate) struct ParaProps {
     pub(crate) align: Option<TextAlign>,
     pub(crate) margin_left: Option<Emu>,
+    pub(crate) margin_right: Option<Emu>,
     pub(crate) indent: Option<Emu>,
     pub(crate) line_spacing: Option<LineSpacing>,
     pub(crate) font_align: Option<FontAlign>,
@@ -326,6 +327,8 @@ pub(crate) struct ParaProps {
     /// `hangingPunct` and `latinLnBrk`.
     pub(crate) hanging_punct: Option<bool>,
     pub(crate) latin_line_break: Option<bool>,
+    /// `rtl`: the paragraph runs from right to left.
+    pub(crate) rtl: Option<bool>,
     pub(crate) run: RunProps,
 }
 
@@ -353,6 +356,9 @@ impl ParaProps {
         if let Some(v) = attr_i64(node, "marL") {
             self.margin_left = Some(v);
         }
+        if let Some(v) = attr_i64(node, "marR") {
+            self.margin_right = Some(v.max(0));
+        }
         if let Some(v) = attr_i64(node, "indent") {
             self.indent = Some(v);
         }
@@ -365,6 +371,9 @@ impl ParaProps {
         }
         if let Some(v) = flag("latinLnBrk") {
             self.latin_line_break = Some(v);
+        }
+        if let Some(v) = flag("rtl") {
+            self.rtl = Some(v);
         }
         for n in elements(node) {
             match n.tag_name().name() {
@@ -571,6 +580,7 @@ const THAI_ALPHA: [&str; 41] = [
 /// The label of an automatically numbered bullet (`ST_TextAutonumberScheme`;
 /// the East Asian, Arabic, Hebrew, Thai and Hindi ones as PowerPoint draws
 /// them: the coverage suite PTXT).
+// limit-ok: falls back to another scheme at most once
 pub(crate) fn auto_number(scheme: &str, n: u32) -> String {
     let consecutive = |first: u32| char::from_u32(first + n.saturating_sub(1)).map(String::from).unwrap_or_default();
     match scheme {

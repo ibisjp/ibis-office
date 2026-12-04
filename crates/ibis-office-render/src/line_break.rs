@@ -46,7 +46,7 @@ impl Kinsoku<'static> {
 /// `issue54-symbols.docx` the symbols ‘’“”♂♀℃§☆★○●◎◇◆□■△▲▽▼※⇒⇔①…⑳ (none is above U+2E80) are one run that no line breaks inside until it
 /// is longer than the line: 34 of them fill the second line to the edge (a break next to ※ would have left 175 pt empty and sent ⇒⇔①…⑳ down).
 pub fn is_ideographic(c: char) -> bool {
-    (c as u32 >= 0x2e80 && !matches!(c as u32, 0xfe00..=0xfe0f | 0xfeff | 0xfffc | 0xfffd)) || matches!(c, '―' | '…' | '‥')
+    (c as u32 >= 0x2e80 && !matches!(c as u32, 0xfe00..=0xfe0f | 0xfeff | 0xfffc | 0xfffd) /* cluster-ok: a line-break class of the characters */) || matches!(c, '―' | '…' | '‥')
 }
 
 /// A character of Unicode's East Asian Width "A" (ambiguous) below U+2E80: drawn wide in a Japanese font, and Excel breaks next to it as next
@@ -98,6 +98,11 @@ pub struct LatinBreaks {
 /// off). Next to a kanji or kana a line may break; between Latin characters, after a space, a hyphen, an en dash, an em dash and a soft
 /// hyphen (UAX #14 BA, HY, B2), not next to a no-break space.
 pub fn may_break(before: char, after: char, kinsoku: Option<Kinsoku>, latin: LatinBreaks) -> bool {
+    // A line never breaks inside a character cluster (K0121 E03): an IVS or emoji selector, a combining mark, a joiner and the pictograph after it, a skin tone, a keycap, a tag.
+    // (The two indicators of a flag are `flag_pair_open`'s: this sees one pair of characters, not how many indicators came before.)
+    if crate::rich_text::joins_previous(Some(before), after) {
+        return false;
+    }
     if let Some(k) = kinsoku
         && (k.no_start.contains(after) || k.no_end.contains(before))
     {

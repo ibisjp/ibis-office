@@ -902,6 +902,8 @@ pub struct Sheet {
     pub grid_lines: bool,
     /// Whether to draw the row numbers and column letters (`showRowColHeaders`).
     pub headings: bool,
+    /// The sheet runs right to left (`sheetView/@rightToLeft`): column A is at the right edge (a sheet of Hebrew or Arabic).
+    pub right_to_left: bool,
     /// The range printed (`_xlnm.Print_Area`), if one is set.
     pub print_area: Option<CellRange>,
     /// The colour of the sheet's tab (`sheetPr/tabColor`).
@@ -959,6 +961,9 @@ pub struct Sheet {
     /// How many rows the file prints (0: all of `rows`). Rows past it hold only a height (`<row ht customHeight/>` with no cell):
     /// Excel keeps them but prints no page for them, so printing lays the sheet out without them. Not saved.
     pub printed_rows: Unsaved<u32>,
+    /// The heights the file declares for its custom-height rows (`row/@ht`), before they are cut to whole screen pixels in `rows`: Excel for Windows prints them as they are declared (GitHub issue #189:
+    /// a row of 20 pt prints 18.48 pt where the 19.5 pt of 26 screen pixels would print 17.99), 0 for a row that has none. Not saved.
+    pub declared_rows: Unsaved<Vec<Emu>>,
     /// The sheet is laid out as Excel for Windows prints it (a PDF): its text in the printer's units. Not saved.
     pub printed: Unsaved<bool>,
     /// The width the file gives each column of a `<col width>` of its own, in characters (the `columns` are its pixels on the
@@ -966,10 +971,20 @@ pub struct Sheet {
     pub column_chars: Unsaved<std::collections::BTreeMap<u32, f64>>,
     /// Printed (`printed`), how much wider than `columns` each column's text may be (EMU; see `column_chars`). Not saved.
     pub printed_text_extra: Unsaved<Vec<Emu>>,
+    /// Printed (`printed`), whether the text is laid out with its font's pair kerning (游ゴシック's: `ibis_office_render::font_metrics::yugothic_kern_em`): Excel for Windows does where no printed cell that is not wrapped
+    /// holds a character past Latin-1 (GitHub issue #305). Not saved.
+    pub printed_kerned: Unsaved<bool>,
+    /// The font sizes the styles had (hundredths of a point) before the printed layout rounded them to the printer's pixels (`printed`): Excel rounds a font at the scale it prints at,
+    /// so a text printed at another scale than 100 % is sized from these (K0145, #325: a stacked text's em and pitch). Parallel to `styles`; empty where the sheet is not printed.
+    pub printed_font_sizes: Unsaved<Vec<u32>>,
     /// The font of each `<col>` of the file (first column, last column, typeface, size in hundredths of a point; `None` and 0 when
     /// the column has no style of its own, so it is the Normal font): a cell no one wrote takes its column's style, and Excel
     /// measures a row by all the cells of it, the unwritten ones too. Not saved.
     pub column_fonts: Unsaved<Vec<(u32, u32, Option<String>, u32)>>,
+    /// The style (an index into `styles`) of each `<col style>` of the file that shows something on its own (a border, a fill or a pattern): the first column, the last column and the style.
+    /// A cell no one wrote shows it, on the screen and in print (the part of it the text of a cell reaches), without being a cell of the sheet: the used range does not change. The
+    /// file keeps its `<col style>` when it is saved (the saver edits the file's own XML). Not saved.
+    pub column_styles: Unsaved<Vec<(u32, u32, u32)>>,
     /// The font of the style of each row that has one of its own (`<row s customFormat="1">`; `None` and 0 for the Normal style):
     /// the cells of the row no one wrote take it, not their column's. Not saved.
     pub row_fonts: Unsaved<std::collections::BTreeMap<u32, (Option<String>, u32)>>,
@@ -1069,6 +1084,7 @@ impl Default for Sheet {
             merges: Vec::new(),
             grid_lines: false,
             headings: false,
+            right_to_left: false,
             print_area: None,
             tab_color: None,
             outline_summary_above: false,
@@ -1089,12 +1105,16 @@ impl Default for Sheet {
             default_row_rule: Unsaved::default(),
             rows_as_saved: Unsaved::default(),
             printed_rows: Unsaved::default(),
+            declared_rows: Unsaved::default(),
             printed: Unsaved::default(),
             column_chars: Unsaved::default(),
             printed_text_extra: Unsaved::default(),
+            printed_kerned: Default::default(),
+            printed_font_sizes: Unsaved::default(),
             row_ids: Unsaved::default(),
             column_ids: Unsaved::default(),
             column_fonts: Unsaved::default(),
+            column_styles: Unsaved::default(),
             row_fonts: Unsaved::default(),
             written_fonts: Unsaved::default(),
             hidden_rows: std::collections::BTreeMap::new(),
@@ -2227,13 +2247,30 @@ impl Sheet {
     }
 
     /// Offsets of the columns' left edges, with the total width at the end.
-    pub fn column_offsets(&self) -> Vec<Emu> {
-        offsets(&self.columns)
+    pub fn column_offsets(&self) -> std::sync::Arc<[Emu]> {
+        offsets_cached(&self.columns)
+    }
+
+    /// The offset of the top edge of row `index` (the total height when it is past the last stored row): what `row_offsets()[index]` is, without making the vector (a sheet of a million rows made one on every frame).
+    pub fn row_offset(&self, index: usize) -> Emu {
+        offset_at(&self.rows, index)
+    }
+
+    /// The offset of the left edge of column `index` (as `row_offset`).
+    pub fn column_offset(&self, index: usize) -> Emu {
+        offset_at(&self.columns, index)
     }
 
     /// Offsets of the rows' top edges, with the total height at the end.
-    pub fn row_offsets(&self) -> Vec<Emu> {
-        offsets(&self.rows)
+    pub fn row_offsets(&self) -> std::sync::Arc<[Emu]> {
+        offsets_cached(&self.rows)
+    }
+
+    /// The cell the position (`x`, `y`), in EMU from the top left of the sheet, is in: (column, the offset in it) and (row, the offset in it). Past the sizes the sheet stores (the rows and
+    /// columns after the last one it holds data or a size for) the default ones go on, as `cell_bounds_emu` has them: a picture put at row 300 of a sheet that stores 20 rows is in row 300,
+    /// not in the last stored row (the anchors of a saved file had the row 0 or the last stored one: GitHub-less report of 2026-12-01). The index stops at the last column and row of the sheet.
+    pub fn locate_emu(&self, x: Emu, y: Emu) -> ((u32, Emu), (u32, Emu)) {
+        (locate_in(&self.column_offsets(), self.default_column, x, 16_384), locate_in(&self.row_offsets(), self.default_row, y, 1_048_576))
     }
 
     /// Whether the row is hidden (height is 0 or recorded in hidden_rows).
@@ -2281,12 +2318,66 @@ impl Sheet {
     }
 }
 
+/// The index and the offset in it of the position `v` among the edges `offsets` (the edges of the stored sizes, the total at the end), the `default` size going on after them, up to `limit` indexes.
+fn locate_in(offsets: &[Emu], default: Emu, v: Emu, limit: u32) -> (u32, Emu) {
+    let v = v.max(0);
+    let stored = offsets.len().saturating_sub(1);
+    let total = offsets.last().copied().unwrap_or(0);
+    let (index, start) = if v >= total {
+        let default = default.max(1);
+        (stored as i64 + (v - total) / default, total + (v - total) / default * default)
+    } else {
+        // The last edge at or before `v`: a row of no height (hidden) has the same edge as the next, and the position is in the visible one.
+        let i = offsets.partition_point(|&o| o <= v).saturating_sub(1);
+        (i as i64, offsets[i])
+    };
+    if index >= limit as i64 {
+        let last = limit as i64 - 1;
+        let first_of_last = total + (last - stored as i64).max(0) * default.max(1);
+        return (limit - 1, (v - first_of_last).max(0));
+    }
+    (index as u32, v - start)
+}
+
+/// The offsets of a list of sizes, kept: a frame asks for those of the same rows many times (every layout, every paint), and a sheet of a million rows made the 8 MB vector each time (issue #203).
+/// The sizes are kept with the offsets and compared (one `memcmp`) so that a changed height gives new offsets; a list of up to a few hundred sizes is made again, which is as cheap.
+fn offsets_cached(sizes: &[Emu]) -> std::sync::Arc<[Emu]> {
+    use std::cell::RefCell;
+    use std::sync::Arc;
+    const KEPT: usize = 8;
+    const MIN_LEN: usize = 512;
+    thread_local! {
+        static CACHE: RefCell<Vec<(Vec<Emu>, Arc<[Emu]>)>> = const { RefCell::new(Vec::new()) };
+    }
+    if sizes.len() < MIN_LEN {
+        return offsets(sizes).into();
+    }
+    CACHE.with(|cache| {
+        let mut cache = cache.borrow_mut();
+        if let Some(i) = cache.iter().position(|(kept, _)| kept.as_slice() == sizes) {
+            let hit = cache.remove(i);
+            let offsets = hit.1.clone();
+            cache.insert(0, hit);
+            return offsets;
+        }
+        let made: Arc<[Emu]> = offsets(sizes).into();
+        cache.insert(0, (sizes.to_vec(), made.clone()));
+        cache.truncate(KEPT);
+        made
+    })
+}
+
+fn offset_at(sizes: &[Emu], index: usize) -> Emu {
+    sizes.iter().take(index).fold(0, |at: Emu, size| at.saturating_add(*size))
+}
+
 fn offsets(sizes: &[Emu]) -> Vec<Emu> {
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut out = Vec::with_capacity(sizes.len() + 1);
-    let mut at = 0;
+    let mut at: Emu = 0;
     out.push(0);
     for size in sizes {
-        at += size;
+        at = at.saturating_add(*size);
         out.push(at);
     }
     out
@@ -2435,5 +2526,23 @@ mod size_tests {
     #[test]
     fn a_cell_stays_small() {
         assert!(std::mem::size_of::<super::SheetCell>() <= 112, "SheetCell is {} bytes", std::mem::size_of::<super::SheetCell>());
+    }
+
+    /// Issue #203: the offsets of a sheet of many rows are made once, not for every call (a frame asks many times): the same vector comes back until a height changes, and then the new offsets.
+    #[test]
+    fn the_offsets_of_many_rows_are_kept_until_a_height_changes() {
+        let mut rows: Vec<super::Emu> = vec![254_000; 100_000];
+        let first = super::offsets_cached(&rows);
+        let again = super::offsets_cached(&rows);
+        assert!(std::sync::Arc::ptr_eq(&first, &again), "the same offsets, not made again");
+        assert_eq!(first.len(), rows.len() + 1);
+        assert_eq!(first[rows.len()], 254_000 * 100_000);
+        rows[10] = 0;
+        let changed = super::offsets_cached(&rows);
+        assert!(!std::sync::Arc::ptr_eq(&first, &changed), "a changed height gives new offsets");
+        assert_eq!(changed[11], 254_000 * 10);
+        assert_eq!(super::offset_at(&rows, 11), changed[11]);
+        // A short list is made each time, and right.
+        assert_eq!(&*super::offsets_cached(&[3, 4]), &[0, 3, 7]);
     }
 }

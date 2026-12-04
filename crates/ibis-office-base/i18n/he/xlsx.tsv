@@ -1,0 +1,3129 @@
+# ibisOffice UI text (Hebrew): xlsx. key<TAB>text (shell/i18n.rs).
+xlsx.sort	מיון טווח
+xlsx.delete-row	מחק שורה
+xlsx.delete-column	מחק עמודה
+xlsx.delete-cells	מחק תאים…
+xlsx.rename-sheet	שנה שם לגיליון…
+xlsx.duplicate-sheet	שכפל גיליון
+xlsx.hide-sheet	הסתר גיליון
+xlsx.delete-sheet	מחק גיליון
+xlsx.freeze	הקפא
+xlsx.freeze-panes	הקפא חלוניות
+xlsx.unfreeze-panes	בטל הקפאת חלוניות
+xlsx.freeze-at-selection	הקפא חלוניות בבחירה
+xlsx.freeze-top-row	הקפא שורה עליונה
+xlsx.freeze-first-column	הקפא עמודה ראשונה
+xlsx.print-area-menu	אזור הדפסה
+xlsx.set-print-area	קבע אזור הדפסה
+xlsx.print-area-add	הוסף לאזור ההדפסה
+xlsx.clear-print-area	נקה אזור הדפסה
+xlsx.cell-link-open	פתח היפר-קישור
+xlsx.cell-link-edit	ערוך היפר-קישור…
+xlsx.cell-link-remove	הסר היפר-קישור
+xlsx.ruler	סרגל
+xlsx.ruler-unit	יחידות סרגל
+xlsx.ruler-unit.cm	סנטימטרים (ס״מ)
+xlsx.ruler-unit.mm	מילימטרים (מ״מ)
+xlsx.ruler-unit.inch	אינצ׳ים (in)
+xlsx.ruler-unit.point	נקודות (נק׳)
+xlsx.ruler-unit.pica	פיקה (pica)
+xlsx.gridlines	הצג קווי רשת
+xlsx.headings	הצג כותרות
+xlsx.formula-bar	הצג שורת נוסחאות
+xlsx.show-formulas	הצג נוסחאות
+xlsx.show-zeros	הצג אפסים
+xlsx.hide-ink	הסתר דיו
+xlsx.normal-view	רגיל
+xlsx.page-break-preview	תצוגה מקדימה של מעברי עמוד
+xlsx.page-layout	פריסת עמוד
+xlsx.clear-filter	נקה מסנן
+xlsx.name-manager	מנהל שמות
+xlsx.define-name	הגדר שם…
+xlsx.page-setup	הגדרות עמוד…
+xlsx.margins	שוליים
+xlsx.header-footer	כותרת עליונה ותחתונה…
+xlsx.spelling.check	איות…
+xlsx.spelling	איות…
+xlsx.insert-link	הוסף היפר-קישור…
+xlsx.insert-symbol	סמל…
+xlsx.logical-functions	פונקציות לוגיות
+xlsx.datetime-functions	פונקציות תאריך ושעה
+xlsx.fn.ifs	IFS
+xlsx.fn.iferror	IFERROR
+xlsx.fn.and	AND
+xlsx.fn.or	OR
+xlsx.fn.not	NOT
+xlsx.underline-menu	קו תחתון
+xlsx.underline-single	קו תחתון בודד
+xlsx.underline-double	קו תחתון כפול
+xlsx.screenshot	צילום מסך
+xlsx.screenshot.available-windows	חלונות זמינים
+xlsx.screenshot.clipping	קטע מסך…
+xlsx.screenshot.clipboard	צילום מסך מהלוח
+xlsx.insert.screenshot	צילום מסך
+xlsx.insert.screenshot.available-windows	חלונות זמינים
+xlsx.insert.screenshot.clipping	קטע מסך…
+xlsx.insert.screenshot.clipboard	צילום מסך מהלוח
+xlsx.zoom-selection	הגדל לבחירה
+xlsx.custom-views	תצוגות מותאמות אישית…
+xlsx.hide-window	הסתר חלון
+xlsx.unhide-window	בטל הסתרת חלון…
+xlsx.insert-row-above	הוסף שורה מעל
+xlsx.insert-row-below	הוסף שורה מתחת
+xlsx.insert-column-left	הוסף עמודה משמאל
+xlsx.insert-column-right	הוסף עמודה מימין
+xlsx.insert-cells	הוסף תאים…
+xlsx.insert-sheet	גיליון חדש
+xlsx.insert-table	טבלה…
+xlsx.chart-format	עיצוב תרשים…
+xlsx.filter	צור מסנן
+xlsx.protect	הגן על גיליון וטווחים
+xlsx.named-ranges	טווחים בעלי שם
+xlsx.validation	אימות נתונים
+xlsx.validation.circle-invalid	סמן נתונים לא תקינים בעיגול
+xlsx.validation.clear-circles	נקה עיגולי אימות
+xlsx.split-text	טקסט לעמודות
+xlsx.cell-styles	סגנונות תא
+xlsx.new-cell-style	סגנון תא חדש…
+xlsx.new-cell-style-title	סגנון תא חדש
+conditional.expression	הנוסחה היא אמת
+xlsx.header-clear	נקה תוכן
+xlsx.header-clear-formats	נקה עיצובים
+xlsx.fill-none	ללא מילוי
+xlsx.number-format-custom	מותאם אישית…
+xlsx.merge-center	מזג ומרכז
+xlsx.merge-across	מזג לרוחב
+xlsx.merge	מזג תאים
+xlsx.unmerge	בטל מיזוג תאים
+xlsx.shrink	כווץ להתאמה
+xlsx.unhide-sheet	בטל הסתרת גיליון
+xlsx.tab-color-none	ללא צבע
+xlsx.move-sheet-left	הזז גיליון שמאלה
+xlsx.move-sheet-right	הזז גיליון ימינה
+xlsx.split	פיצול
+xlsx.sort-manage	אפשרויות מיון…
+xlsx.remove-duplicates	הסר כפילויות…
+xlsx.goto-destination	מעבר אל
+xlsx.goto-no-destinations	(אין שמות מוגדרים או היסטוריה)
+xlsx.goto-type-name	שם
+xlsx.goto-type-history	היסטוריה
+xlsx.goto-special-button	מיוחד…
+xlsx.goto-special	מעבר מיוחד…
+xlsx.text-to-columns	טקסט לעמודות…
+xlsx.sort-descending	מיון טווח (יורד)
+xlsx.export-csv	CSV UTF-8 (.csv, הגיליון הנוכחי)
+xlsx.export-csv-sjis	CSV Shift_JIS (.csv, הגיליון הנוכחי)
+xlsx.export-tsv	טקסט TSV (.tsv, הגיליון הנוכחי)
+xlsx.export-ods	גיליון חישוב OpenDocument (.ods, כל החוברת)
+xlsx.export-html	דף אינטרנט (.html, הגיליון הנוכחי)
+xlsx.insert-cells-right	הוסף תאים (הזז תאים ימינה)
+xlsx.delete-cells-left	מחק תאים (הזז תאים שמאלה)
+xlsx.group	קבץ
+xlsx.ungroup	בטל קיבוץ
+xlsx.collapse	הסתר פירוט
+xlsx.expand	הצג פירוט
+xlsx.outline-summary-below	שורות סיכום מתחת לפירוט
+xlsx.outline-summary-right	עמודות סיכום מימין לפירוט
+xlsx.conditional	עיצוב מותנה
+xlsx.paste-skip-blanks	דלג על תאים ריקים
+xlsx.clear-all	נקה הכול
+xlsx.border-styles	סגנון גבול
+xlsx.border-colors	צבע גבול
+xlsx.unhide-sheets	בטל הסתרת גיליונות
+xlsx.tab-colors	צבע לשונית
+xlsx.compatibility-version	גרסת תאימות חישוב
+xlsx.paste-special	הדבקה מיוחדת
+xlsx.paste-special-dots	הדבקה מיוחדת...
+xlsx.paste-comments	הערות והערות שוליים
+xlsx.paste-all-except-borders	הכול חוץ מגבולות
+xlsx.paste-column-widths	רוחב עמודות
+xlsx.paste-formulas-and-number-formats	נוסחאות ותבניות מספר
+xlsx.paste-values-and-number-formats	ערכים ותבניות מספר
+xlsx.paste-operation	פעולה
+xlsx.paste-none	ללא
+xlsx.paste-options	אפשרויות
+_xlsx.light-gray	אפור בהיר
+_xlsx.sum	סכום
+_xlsx.average	ממוצע
+_xlsx.count-numbers	ספירת מספרים
+_xlsx.max	מקסימום
+_xlsx.cannot-paste-here	לא ניתן להדביק כאן
+_xlsx.copy-cells-first-to-use-paste-special	העתק תאים תחילה כדי להשתמש בהדבקה מיוחדת
+_xlsx.resolved	נפתר
+_xlsx.less-than	קטן מ
+_xlsx.less-than-or-equal-to	קטן או שווה ל
+_xlsx.equal-to	שווה ל
+_xlsx.not-equal-to	שונה מ
+_xlsx.greater-than-or-equal-to	גדול או שווה ל
+_xlsx.greater-than	גדול מ
+_xlsx.between	בין
+_xlsx.not-between	לא בין
+_xlsx.comparison-value-or-formula-e-g-10-a1-0	ערך השוואה או נוסחה (למשל 10, A1>0)
+_xlsx.second-comparison-value-or-formula	ערך השוואה שני או נוסחה
+_xlsx.the-sheet-or-rule-has-changed-reopen-it	הגיליון או הכלל השתנו. פתח אותם מחדש.
+_xlsx.enter-a-valid-range-or-formula-and-a-6-digit-fil	הזן טווח או נוסחה תקינים וצבע מילוי בן 6 ספרות.
+_xlsx.update-rule	עדכן כלל
+_xlsx.add-rule	הוסף כלל
+_xlsx.add-as-copy	הוסף כעותק
+_xlsx.delete-rules-in-selection	מחק כללים בבחירה
+_xlsx.stop-on	עצור: פעיל
+_xlsx.stop-off	עצור: כבוי
+_xlsx.number-format-custom	תבנית מספר (מותאמת אישית)
+_xlsx.the-sheet-has-changed-reopen-it	הגיליון השתנה. פתח אותו מחדש.
+_xlsx.enter-a-valid-cell-range	הזן טווח תאים תקין.
+_xlsx.select-at-least-one-column	בחר לפחות עמודה אחת.
+_xlsx.check-the-range-and-headers	בדוק את הטווח והכותרות.
+_xlsx.no-duplicate-values-were-found	לא נמצאו ערכים כפולים.
+_xlsx.copy-cells	העתק תאים
+_xlsx.fill-series	מלא סדרה
+_xlsx.fill-formatting-only	מלא עיצוב בלבד
+_xlsx.fill-without-formatting	מלא ללא עיצוב
+_xlsx.fill-days	מלא ימים
+_xlsx.fill-weekdays	מלא ימי חול
+_xlsx.fill-months	מלא חודשים
+_xlsx.fill-years	מלא שנים
+_xlsx.cannot-fill-here	לא ניתן למלא כאן
+_xlsx.equals	שווה ל
+_xlsx.does-not-equal	לא שווה ל
+_xlsx.greater-than-2	גדול מ
+_xlsx.greater-than-or-equal-to-2	גדול או שווה ל
+_xlsx.less-than-2	קטן מ
+_xlsx.less-than-or-equal-to-2	קטן או שווה ל
+_xlsx.begins-with	מתחיל ב
+_xlsx.does-not-begin-with	לא מתחיל ב
+_xlsx.ends-with	מסתיים ב
+_xlsx.does-not-end-with	לא מסתיים ב
+_xlsx.contains	מכיל
+_xlsx.does-not-contain	לא מכיל
+_xlsx.after	אחרי
+_xlsx.on-or-after	ב או אחרי
+_xlsx.before	לפני
+_xlsx.on-or-before	ב או לפני
+_xlsx.tomorrow	מחר
+_xlsx.today	היום
+_xlsx.yesterday	אתמול
+_xlsx.next-week	שבוע הבא
+_xlsx.this-week	השבוע
+_xlsx.last-week	שבוע שעבר
+_xlsx.next-month	חודש הבא
+_xlsx.this-month	החודש
+_xlsx.last-month	חודש שעבר
+_xlsx.next-quarter	רבעון הבא
+_xlsx.this-quarter	הרבעון
+_xlsx.last-quarter	רבעון שעבר
+_xlsx.next-year	שנה הבאה
+_xlsx.this-year	השנה
+_xlsx.last-year	שנה שעברה
+_xlsx.year-to-date	מתחילת השנה
+_xlsx.blanks	(ריקים)
+_xlsx.search	חיפוש
+_xlsx.enter-a-date-such-as-10-7-2026	הזן תאריך, למשל 10/7/2026.
+_xlsx.enter-a-value	הזן ערך.
+_xlsx.enter-a-number-from-1-to-100	הזן מספר מ-1 עד 100.
+_xlsx.enter-a-number-from-1-to-500	הזן מספר מ-1 עד 500.
+_xlsx.sort-ascending	מיין בסדר עולה
+_xlsx.sort-descending	מיין בסדר יורד
+_xlsx.text-filters	מסנני טקסט
+_xlsx.sort-smallest-to-largest	מיין מהקטן לגדול
+_xlsx.sort-largest-to-smallest	מיין מהגדול לקטן
+_xlsx.number-filters	מסנני מספרים
+_xlsx.sort-oldest-to-newest	מיין מהישן לחדש
+_xlsx.sort-newest-to-oldest	מיין מהחדש לישן
+_xlsx.date-filters	מסנני תאריכים
+_xlsx.select-all-search-results	(בחר את כל תוצאות החיפוש)
+_xlsx.select-all	(בחר הכול)
+_xlsx.sort-by-cell-color	מיין לפי צבע תא
+_xlsx.filter-by-cell-color	סנן לפי צבע תא
+_xlsx.sort-by-font-color	מיין לפי צבע גופן
+_xlsx.filter-by-font-color	סנן לפי צבע גופן
+_xlsx.equals-2	שווה ל…
+_xlsx.does-not-equal-2	לא שווה ל…
+_xlsx.begins-with-2	מתחיל ב…
+_xlsx.ends-with-2	מסתיים ב…
+_xlsx.contains-2	מכיל…
+_xlsx.does-not-contain-2	לא מכיל…
+_xlsx.greater-than-3	גדול מ…
+_xlsx.greater-than-or-equal-to-3	גדול או שווה ל…
+_xlsx.less-than-3	קטן מ…
+_xlsx.less-than-or-equal-to-3	קטן או שווה ל…
+_xlsx.before-2	לפני…
+_xlsx.after-2	אחרי…
+_xlsx.between-2	בין…
+_xlsx.top-10	10 הראשונים…
+_xlsx.above-average	מעל הממוצע
+_xlsx.below-average	מתחת לממוצע
+_xlsx.all-dates-in-the-period	כל התאריכים בתקופה ▾
+_xlsx.all-dates-in-the-period-2	כל התאריכים בתקופה ▸
+_xlsx.custom-filter	מסנן מותאם אישית…
+_xlsx.autofilter-options	אפשרויות מסנן אוטומטי
+_xlsx.none	(ללא)
+_xlsx.use-to-represent-any-single-character-use-to-rep	השתמש ב-? לייצוג תו בודד כלשהו. השתמש ב-* לייצוג רצף תווים כלשהו.
+_xlsx.top-10-autofilter	מסנן אוטומטי של 10 הראשונים
+_xlsx.top	עליון ▾
+_xlsx.bottom	תחתון ▾
+_xlsx.percent	אחוז ▾
+_xlsx.items	פריטים ▾
+_xlsx.find-what	חפש את
+_xlsx.replace-with	החלף ב
+_xlsx.include-formulas	כלול נוסחאות
+_xlsx.no-matching-cells-were-found	לא נמצאו תאים תואמים.
+_xlsx.numbers	מספרים
+_xlsx.column	עמודה
+_xlsx.row	שורה
+_xlsx.autofit-column-width	התאם רוחב עמודה אוטומטית
+_xlsx.autofit-row-height	התאם גובה שורה אוטומטית
+_xlsx.https-or-sheet1-a1	https://… או #Sheet1!A1
+_xlsx.no-link	(ללא קישור)
+_xlsx.sheet	גיליון
+_xlsx.fit-sheet-to-window	התאם גיליון לחלון
+_xlsx.new-name	שם חדש
+_xlsx.use-selection	השתמש בבחירה
+_xlsx.name-selection	תן שם לבחירה
+_xlsx.name-manager	מנהל שמות
+_xlsx.add-name	הוסף שם
+_xlsx.update-name	עדכן שם
+_xlsx.refers-to-or-formula	מתייחס ל או נוסחה
+_xlsx.refers-to-or-formula-e-g-sum-a1-a5-or-0-1	מתייחס ל או נוסחה (למשל =SUM(A1:A5) או 0.1)
+_xlsx.normal	רגיל
+_xlsx.narrow	צר
+_xlsx.wide	רחב
+_xlsx.orientation	כיוון
+_xlsx.scale	קנה מידה
+_xlsx.fit-to-1-page	התאם לעמוד אחד
+_xlsx.print-area	אזור הדפסה
+_xlsx.clear	נקה
+_xlsx.print-area-none-used-range	אזור הדפסה: ללא (הטווח בשימוש)
+_xlsx.insert-delete-above-selected-row	הוסף/מחק מעל השורה שנבחרה
+_xlsx.the-reference-is-not-valid	ההפניה אינה תקינה.
+_xlsx.go-to	מעבר אל
+_xlsx.reference	הפניה
+_xlsx.column-a-b	עמודה (A, B…)
+_xlsx.specify-column-names-within-the-range-each-colum	ציין שמות עמודות בתוך הטווח. כל עמודה ומפתח אפשריים רק פעם אחת.
+_xlsx.range-to-sort	טווח למיון
+_xlsx.select-column	בחר עמודה
+_xlsx.cell-values	ערכי תאים
+_xlsx.ascending	עולה
+_xlsx.descending	יורד
+_xlsx.add-column	הוסף עמודה
+_xlsx.sort	מיון
+_xlsx.sort-2	מיון
+_xlsx.no-fill	(ללא מילוי)
+_xlsx.automatic	(אוטומטי)
+_xlsx.tables-cannot-overlap	טבלאות לא יכולות לחפוף.
+_xlsx.there-is-no-sheet	אין גיליון.
+_xlsx.a-range-containing-merged-cells-cannot-be-made-i	טווח המכיל תאים ממוזגים לא יכול להפוך לטבלה.
+_xlsx.the-cell-just-below-the-range-is-not-empty-so-a	התא שמתחת לטווח אינו ריק, ולכן לא ניתן להוסיף שורת כותרת.
+_xlsx.create-table	צור טבלה
+_xlsx.specify-the-data-range-to-convert-to-a-table	ציין את טווח הנתונים להמרה לטבלה
+_xlsx.specify-the-new-data-range-for-your-table	ציין את טווח הנתונים החדש של הטבלה
+_xlsx.my-table-has-headers	לטבלה שלי יש כותרות
+_xlsx.text	טקסט
+_xlsx.light-orange	כתום בהיר
+_xlsx.number-2-decimal-places	מספר (2 ספרות אחרי הנקודה)
+_xlsx.currency	מטבע
+_xlsx.accounting	חשבונאי
+_xlsx.short-date	תאריך קצר
+_xlsx.long-date	תאריך ארוך
+_xlsx.time	שעה
+_xlsx.percentage	אחוזים
+_xlsx.fraction	שבר
+_xlsx.scientific	מדעי
+_xlsx.cannot-move-part-of-a-merged-cell	לא ניתן להזיז חלק מתא ממוזג
+_xlsx.this-name-cannot-be-used-as-a-sheet-name	שם זה לא יכול לשמש כשם גיליון
+_xlsx.thin	דק
+_xlsx.hairline	קו שערה
+_xlsx.medium	בינוני
+_xlsx.medium-dashed	בינוני מקווקו
+_xlsx.medium-dash-dot	בינוני קו-נקודה
+_xlsx.medium-dash-dot-dot	בינוני קו-נקודה-נקודה
+_xlsx.slant-dash-dot	קו-נקודה מלוכסן
+_xlsx.no-underline	ללא קו תחתון
+_xlsx.single-underline	קו תחתון בודד
+_xlsx.double-underline	קו תחתון כפול
+_xlsx.single-accounting-underline	קו תחתון חשבונאי בודד
+_xlsx.double-accounting-underline	קו תחתון חשבונאי כפול
+_xlsx.all-borders	כל הגבולות
+_xlsx.outside-borders	גבולות חיצוניים
+_xlsx.bottom-border	גבול תחתון
+_xlsx.top-border	גבול עליון
+_xlsx.left-border	גבול שמאלי
+_xlsx.right-border	גבול ימני
+_xlsx.diagonal-up-border	גבול אלכסוני עולה
+_xlsx.diagonal-down-border	גבול אלכסוני יורד
+_xlsx.thick-bottom-border	גבול תחתון עבה
+_xlsx.double-bottom-border	גבול תחתון כפול
+_xlsx.no-border	ללא גבול
+_xlsx.center-across-selection	מרכז בבחירה
+_xlsx.fill	מילוי
+_xlsx.decrease-indent	הקטן הזחה
+_xlsx.increase-indent	הגדל הזחה
+_xlsx.version-1	גרסה 1
+_xlsx.version-2	גרסה 2
+_xlsx.all	הכול
+_xlsx.values	ערכים
+_xlsx.formats	עיצובים
+_xlsx.transpose	הפוך שורות לעמודות
+_xlsx.paste-link	הדבק קישור
+_xlsx.add	חיבור
+_xlsx.subtract	חיסור
+_xlsx.multiply	הכפלה
+_xlsx.divide	חילוק
+_xlsx.edit	עריכה
+_xlsx.portrait	לאורך
+_xlsx.landscape	לרוחב
+A4	A4
+B5	B5
+A3	A3
+_xlsx.letter	Letter
+_xlsx.underline-style	סגנון קו תחתון
+_xlsx.find-next	חיפוש הבא
+100%	100%
+_xlsx.cut	גזור
+_xlsx.paste	הדבק
+_xlsx.page-break	הוסף מעבר עמוד
+_xlsx.page-number	מספר עמוד
+_xlsx.equation	משוואה
+_xlsx.formula-is-true	הנוסחה היא אמת
+_xlsx.conditional-formatting	עיצוב מותנה
+xlsx.flash-fill	מילוי מהיר
+_xlsx.clear-filter-from-name	נקה מסנן מ-"{name}"
+_xlsx.page-1-of	עמוד 1 מתוך ?
+_xlsx.month-m	חודש {m}
+_xlsx.exported-to-path	יוצא אל {path}
+_xlsx.this-operation-can-t-be-done-err	לא ניתן לבצע פעולה זו ({err})
+_xlsx.chart-title	כותרת תרשים
+_xlsx.format-chart	עיצוב תרשים
+_xlsx.select-a-chart	בחר תרשים.
+_xlsx.sheet-name	שם גיליון
+_xlsx.cell-color-color	צבע תא {color}
+_xlsx.rows-to-repeat-at-top	שורות לחזרה בראש העמוד
+_xlsx.rows-to-repeat-at-top-rows-printed-on-every-page	שורות לחזרה בראש: {rows} (מודפסות בכל עמוד)
+_xlsx.rows-to-repeat-at-top-none	שורות לחזרה בראש: ללא
+_xlsx.table-n	טבלה{n}
+_xlsx.count-count	ספירה: {count}
+_xlsx.file-name	שם קובץ
+_xlsx.font-color-color	צבע גופן {color}
+_xlsx.level-n	רמה {n}
+_xlsx.column-name	עמודה {name}
+_xlsx.column-n	עמודה{n}
+_xlsx.a-different-chart-is-selected-open-format-chart	נבחר תרשים אחר. פתח שוב את עיצוב התרשים.
+_xlsx.print-area-range	אזור הדפסה: {range}
+_xlsx.average-average-count-count-sum-sum	ממוצע: {average}   ספירה: {count}   סכום: {sum}
+_xlsx.show-rows-where-name	הצג שורות כאשר: {name}
+_xlsx.couldn-t-export-error	לא ניתן לייצא: {error}
+_xlsx.html-export-too-large	הגיליון גדול מדי לייצוא כדף אינטרנט
+_xlsx.the-minimum-must-be-less-than-the-maximum	המינימום חייב להיות קטן מהמקסימום.
+_xlsx.enter-numbers-for-the-minimum-maximum-and-major	הזן מספרים למינימום, למקסימום וליחידה הראשית (ריק לאוטומטי).
+_xlsx.gridlines	קווי רשת
+_xlsx.major-unit	יחידה ראשית
+_xlsx.the-major-unit-must-be-greater-than-0	היחידה הראשית חייבת להיות גדולה מ-0.
+_xlsx.quarter-q	רבעון {q}
+_xlsx.vertical-value-axis	ציר אנכי (ערכים)
+_xlsx.sort-by-color	מיין לפי צבע
+_xlsx.filter-by-color	סנן לפי צבע
+_xlsx.show	הצג
+_xlsx.use-selected-rows	השתמש בשורות שנבחרו
+_xlsx.select-a-cell-in-a-table	בחר תא בטבלה.
+xlsx.chart-axis-min	מינימום
+xlsx.chart-axis-max	מקסימום
+xlsx.text-direction	כיוון
+xlsx.font-effects	כתב עילי וכתב תחתי
+xlsx.fill-pattern	מילוי בתבנית
+xlsx.pattern-color	צבע תבנית
+xlsx.fill-gradient	מילוי מעבר צבע
+_xlsx.angle-counterclockwise	זווית נגד כיוון השעון
+_xlsx.angle-clockwise	זווית עם כיוון השעון
+_xlsx.rotate-text-up	סובב טקסט כלפי מעלה
+_xlsx.rotate-text-down	סובב טקסט כלפי מטה
+_xlsx.no-rotation	ללא סיבוב
+_xlsx.normal-no-superscript-or-subscript	רגיל (ללא כתב עילי או תחתי)
+_xlsx.75-gray	אפור 75%
+_xlsx.50-gray	אפור 50%
+_xlsx.25-gray	אפור 25%
+_xlsx.12-5-gray	אפור 12.5%
+_xlsx.6-25-gray	אפור 6.25%
+_xlsx.horizontal-stripe	פסים אופקיים
+_xlsx.vertical-stripe	פסים אנכיים
+_xlsx.reverse-diagonal-stripe	פסים אלכסוניים הפוכים
+_xlsx.diagonal-stripe	פסים אלכסוניים
+_xlsx.diagonal-crosshatch	משבצות אלכסוניות
+_xlsx.thick-diagonal-crosshatch	משבצות אלכסוניות עבות
+_xlsx.thin-horizontal-stripe	פסים אופקיים דקים
+_xlsx.thin-vertical-stripe	פסים אנכיים דקים
+_xlsx.thin-reverse-diagonal-stripe	פסים אלכסוניים הפוכים דקים
+_xlsx.thin-diagonal-stripe	פסים אלכסוניים דקים
+_xlsx.thin-horizontal-crosshatch	משבצות אופקיות דקות
+_xlsx.thin-diagonal-crosshatch	משבצות אלכסוניות דקות
+xlsx.pivot-refresh	רענן טבלת ציר
+xlsx.pivot-refresh-all	רענן הכול
+_xlsx.select-a-cell-in-a-pivottable	בחר תא בטבלת ציר.
+xlsx.pivot-insert	טבלת ציר…
+xlsx.pivot-fields	שדות טבלת ציר
+xlsx.pivot-value-settings	הגדרות שדה ערכים…
+xlsx.pivot-options	אפשרויות טבלת ציר…
+xlsx.pivot-show-details	הצג פירוט
+xlsx.pivot-calculated-field	שדה מחושב…
+xlsx.pivot-calculated-item	פריט מחושב…
+_xlsx.insert-calculated-field	הוסף שדה מחושב
+_xlsx.insert-field	הוסף שדה
+_xlsx.calculated-field-added	השדה המחושב נוסף
+_xlsx.calculated-field-deleted	השדה המחושב נמחק
+_xlsx.name	שם
+_xlsx.formula	נוסחה
+_xlsx.fields	שדות
+_xlsx.please-enter-a-field-name	הזן שם שדה
+_xlsx.please-enter-a-formula	הזן נוסחה
+_xlsx.insert-calculated-item	הוסף פריט מחושב
+_xlsx.insert-item	הוסף פריט
+_xlsx.calculated-item-added	הפריט המחושב נוסף
+_xlsx.calculated-item-deleted	הפריט המחושב נמחק
+_xlsx.please-enter-an-item-name	הזן שם פריט
+_xlsx.please-enter-a-formula-2	הזן נוסחה
+_xlsx.items-2	פריטים
+_xlsx.no-fields-available	אין שדות זמינים
+xlsx.pivot-group	קבץ…
+xlsx.pivot-ungroup	בטל קיבוץ בטבלת ציר
+_xlsx.table-or-range	טבלה או טווח
+_xlsx.where-to-place-the-pivottable	היכן למקם את טבלת הציר
+_xlsx.new-worksheet	גיליון חדש
+_xlsx.existing-worksheet	גיליון קיים
+_xlsx.create	צור
+_xlsx.choose-fields-to-add-to-the-report	בחר שדות להוספה לדוח
+_xlsx.filters	מסננים
+_xlsx.summarize	סכם
+_xlsx.values-2	Σ ערכים
+_xlsx.pivottable	טבלת ציר
+_xlsx.the-data-range-is-not-valid	טווח הנתונים אינו תקין.
+_xlsx.select-a-range-of-two-or-more-rows-with-a-headin	בחר טווח של שתי שורות או יותר עם כותרת בכל עמודה.
+_xlsx.the-location-is-not-valid	המיקום אינו תקין.
+_xlsx.count	ספירה
+_xlsx.max-2	מקסימום
+_xlsx.min	מינימום
+_xlsx.product	מכפלה
+_xlsx.stddev	סטיית תקן (מדגם)
+_xlsx.stddevp	סטיית תקן (אוכלוסייה)
+_xlsx.var	שונות (מדגם)
+_xlsx.varp	שונות (אוכלוסייה)
+_xlsx.create-pivottable	צור טבלת ציר
+_xlsx.pivottable-fields	שדות טבלת ציר
+_xlsx.the-pivottable-would-overlap-other-cells-or-anot	טבלת הציר תחפוף תאים אחרים או טבלת ציר אחרת, ולכן לא ניתן לשנות אותה.
+_xlsx.select-field	בחר שדה
+_xlsx.all-2	(הכול)
+_xlsx.blank	(ריק)
+_xlsx.table-name	שם טבלה
+_xlsx.change	שנה
+_xlsx.table-style-options	אפשרויות סגנון טבלה
+_xlsx.banded-rows	שורות מפוספסות
+_xlsx.banded-columns	עמודות מפוספסות
+_xlsx.filter-button	לחצן מסנן
+_xlsx.total-row-functions	פונקציות שורת סיכום
+_xlsx.table-styles	סגנונות טבלה
+_xlsx.light	בהיר
+_xlsx.medium-2	בינוני
+_xlsx.dark	כהה
+_xlsx.table-design	עיצוב טבלה
+_xlsx.this-table-name-is-not-valid	שם הטבלה אינו תקין.
+_xlsx.this-name-is-already-in-use	השם כבר נמצא בשימוש.
+_xlsx.the-cells-just-below-the-table-are-not-empty-so	התאים שמתחת לטבלה אינם ריקים, ולכן לא ניתן להוסיף שורת סיכום.
+_xlsx.the-table-has-only-its-header-row	לטבלה יש רק שורת כותרת.
+_xlsx.the-cells-just-above-the-table-are-not-empty-so	התאים שמעל לטבלה אינם ריקים, ולכן לא ניתן להוסיף שורת כותרת.
+xlsx.table-design	עיצוב טבלה…
+xlsx.theme-lighter	{name}, בהיר {n}%
+xlsx.theme-darker	{name}, כהה {n}%
+xlsx.theme-palette	לוח צבעי ערכת נושא
+xlsx.theme-colors	צבעי ערכת נושא וגופנים…
+_xlsx.background-1	רקע 1
+_xlsx.text-1	טקסט 1
+_xlsx.background-2	רקע 2
+_xlsx.text-2	טקסט 2
+_xlsx.accent-1	הדגשה 1
+_xlsx.accent-2	הדגשה 2
+_xlsx.accent-3	הדגשה 3
+_xlsx.accent-4	הדגשה 4
+_xlsx.accent-5	הדגשה 5
+_xlsx.accent-6	הדגשה 6
+_xlsx.data-range	טווח נתונים
+_xlsx.apply-range	החל טווח
+_xlsx.switch-row-column	החלף שורה/עמודה
+_xlsx.the-data-range-of-this-chart-cannot-be-changed	טווח הנתונים של תרשים זה אינו ניתן לשינוי.
+_xlsx.cannot-read-the-data-range-example-sheet1-a-3-d	לא ניתן לקרוא את טווח הנתונים (לדוגמה: Sheet1!$A$3:$D$8).
+_xlsx.use-a-range-of-at-least-2-rows-and-2-columns-who	השתמש בטווח של לפחות 2 שורות ו-2 עמודות שהשורה הראשונה והעמודה הראשונה בו הן כותרות (טקסט).
+_xlsx.show-in-compact-form	הצג בתצורה קומפקטית
+_xlsx.show-in-outline-form	הצג בתצורת מתאר
+_xlsx.show-in-tabular-form	הצג בתצורת טבלה
+_xlsx.do-not-show-subtotals	אל תציג סכומי ביניים
+_xlsx.show-all-subtotals-at-bottom-of-group	הצג את כל סכומי הביניים בתחתית הקבוצה
+_xlsx.show-all-subtotals-at-top-of-group	הצג את כל סכומי הביניים בראש הקבוצה
+_xlsx.show-grand-total-row	הצג שורת סכום כולל
+_xlsx.show-grand-total-column	הצג עמודת סכום כולל
+_xlsx.repeat-all-item-labels	חזור על כל תוויות הפריטים
+_xlsx.for-empty-cells-show	עבור תאים ריקים הצג
+_xlsx.for-error-values-show	עבור ערכי שגיאה הצג
+_xlsx.apply-captions	החל כיתובים
+xlsx.goal-seek	חיפוש ערך יעד…
+goalseek.found	נמצא פתרון שגורם לתא {formula} {target}: {cell} = {value}
+_xlsx.goal-seek	חיפוש ערך יעד
+_xlsx.set-cell	הגדר תא
+_xlsx.to-value	לערך
+_xlsx.by-changing-cell	על ידי שינוי התא
+_xlsx.run	הפעל
+_xlsx.set-cell-must-be-a-single-cell-on-this-sheet	הגדר תא חייב להיות תא בודד בגיליון זה.
+_xlsx.by-changing-cell-must-be-a-single-cell-on-this-s	על ידי שינוי התא חייב להיות תא בודד בגיליון זה.
+_xlsx.enter-a-number-for-to-value	הזן מספר עבור לערך.
+_xlsx.by-changing-cell-must-be-a-number-cell-without-a	על ידי שינוי התא חייב להיות תא מספרי ללא נוסחה.
+_xlsx.set-cell-must-be-a-cell-with-a-formula-that-retu	הגדר תא חייב להיות תא עם נוסחה המחזירה מספר.
+_xlsx.no-solution-was-found	לא נמצא פתרון.
+xlsx.data-table	טבלת נתונים…
+_xlsx.data-table	טבלת נתונים
+_xlsx.row-input-cell	תא קלט שורה
+_xlsx.column-input-cell	תא קלט עמודה
+_xlsx.select-the-cells-of-the-data-table-including-the	בחר את התאים של טבלת הנתונים (כולל הערכים לאורך השורה העליונה ולאורך העמודה השמאלית).
+_xlsx.an-input-cell-must-be-a-single-cell-on-this-shee	תא קלט חייב להיות תא בודד בגיליון זה.
+_xlsx.specify-a-row-input-cell-a-column-input-cell-or	ציין תא קלט שורה, תא קלט עמודה או שניהם.
+xlsx.advanced-filter	מסנן מתקדם…
+xlsx.consolidate	איחוד…
+xlsx.subtotal	סכום ביניים…
+xlsx.cf-date-occurring	תאריך שמופיע…
+xlsx.cf-date.yesterday	אתמול
+xlsx.cf-date.today	היום
+xlsx.cf-date.tomorrow	מחר
+xlsx.cf-date.last7days	ב-7 הימים האחרונים
+xlsx.cf-date.last-week	שבוע שעבר
+xlsx.cf-date.this-week	השבוע
+xlsx.cf-date.next-week	שבוע הבא
+xlsx.cf-date.last-month	חודש שעבר
+xlsx.cf-date.this-month	החודש
+xlsx.cf-date.next-month	חודש הבא
+_xlsx.list-order	סדר הרשימה
+_xlsx.reverse-list-order	הפוך את סדר הרשימה
+_xlsx.list-configured	רשימה מוגדרת ▾
+_xlsx.list	רשימה…
+_xlsx.custom-list-comma-separated	רשימה מותאמת אישית (מופרדת בפסיקים)
+_xlsx.clear-list-normal-order	נקה רשימה (סדר רגיל)
+_xlsx.sun-sat	א׳–ש׳
+_xlsx.sunday-saturday	ראשון–שבת
+_xlsx.jan-dec	ינו׳–דצ׳
+_xlsx.q1-q4	רבעון 1–רבעון 4
+_xlsx.sun-sat-2	א׳–ש׳
+_xlsx.sunday-saturday-2	ראשון–שבת
+_xlsx.jan-dec-2	ינו׳–דצ׳
+_xlsx.e-g-sun-mon-tue-wed-thu-fri-sat	למשל א׳, ב׳, ג׳, ד׳, ה׳, ו׳, ש׳
+xlsx.calculate-options	אפשרויות חישוב
+xlsx.calculate-auto	אוטומטי
+xlsx.calculate-auto-no-table	אוטומטי למעט טבלאות נתונים
+xlsx.calculate-manual	ידני
+xlsx.calculate-now	חשב כעת
+xlsx.calculate-sheet	חשב גיליון
+xlsx.scenario-manager	מנהל תרחישים…
+xlsx.sparklines	ספרקליינים
+xlsx.sparkline-line	קו…
+xlsx.sparkline-column	עמודה…
+xlsx.sparkline-winloss	ניצחון/הפסד…
+xlsx.clear-sparklines	נקה ספרקליינים
+xlsx.sparkline-clear-selected	נקה ספרקליינים שנבחרו
+xlsx.sparkline-clear-group	נקה קבוצות ספרקליינים שנבחרו
+xlsx.sparkline-styles	סגנונות ספרקליין
+xlsx.sparkline-style-1	סגנון 1
+xlsx.sparkline-style-2	סגנון 2
+xlsx.sparkline-style-3	סגנון 3
+xlsx.sparkline-style-4	סגנון 4
+xlsx.sparkline-style-5	סגנון 5
+xlsx.sparkline-style-6	סגנון 6
+xlsx.sparkline-colors	צבע קו ספרקליין
+xlsx.sparkline-color-blue	כחול
+xlsx.sparkline-color-red	אדום
+xlsx.sparkline-color-green	ירוק
+xlsx.sparkline-color-purple	סגול
+xlsx.sparkline-color-cyan	תכלת
+xlsx.sparkline-color-orange	כתום
+xlsx.sparkline-color-gray	אפור
+xlsx.sparkline-color-black	שחור
+xlsx.sparkline-display-hidden	הצג נתונים בשורות ובעמודות מוסתרות
+xlsx.sparkline-display-hidden-on	הצג נתונים בשורות ובעמודות מוסתרות
+xlsx.sparkline-display-hidden-off	הסתר נתונים בשורות ובעמודות מוסתרות
+xlsx.sparkline-date-axis-menu	ציר תאריכים
+xlsx.sparkline-date-axis-on	השתמש בציר תאריכים
+xlsx.sparkline-date-axis-off	ציר כללי (מרווחים שווים)
+xlsx.protect-workbook	הגן על חוברת…
+xlsx.unprotect-workbook	בטל הגנה על חוברת…
+_xlsx.protect-structure-and-windows	הגן על מבנה וחלונות
+_xlsx.protect	הגן
+_xlsx.structure	מבנה
+_xlsx.windows	חלונות
+_xlsx.protect-workbook	הגן על חוברת
+_xlsx.unprotect-workbook	בטל הגנה על חוברת
+_xlsx.protect-workbook-2	הגן על חוברת
+_xlsx.select-at-least-one-element-to-protect	בחר לפחות רכיב אחד להגנה.
+_xlsx.workbook-is-protected-and-cannot-be-changed	החוברת מוגנת ואינה ניתנת לשינוי.
+xlsx.paste-validation	אימות
+xlsx.allow-edit-ranges	אפשר למשתמשים לערוך טווחים…
+_xlsx.allow-users-to-edit-ranges	אפשר למשתמשים לערוך טווחים
+_xlsx.ranges-unlocked-when-sheet-is-protected	טווחים שאינם נעולים כשהגיליון מוגן
+_xlsx.no-ranges-registered	לא נרשמו טווחים
+_xlsx.refers-to-cells	מתייחס לתאים
+_xlsx.range-password-optional	סיסמה לטווח (אופציונלי)
+_xlsx.add-apply	הוסף / החל
+_xlsx.password-protected	מוגן בסיסמה
+_xlsx.no-password	ללא סיסמה
+xlsx.precision-as-displayed	דיוק כמוצג
+xlsx.iterative-calculation	אפשר חישוב איטרטיבי
+xlsx.trace-precedents	עקוב אחר תאים קודמים
+xlsx.trace-dependents	עקוב אחר תאים תלויים
+xlsx.remove-arrows	הסר חיצים
+xlsx.remove-all-arrows	הסר את כל החיצים
+xlsx.remove-precedent-arrows	הסר חיצי תאים קודמים
+xlsx.remove-dependent-arrows	הסר חיצי תאים תלויים
+xlsx.evaluate-formula	חשב נוסחה...
+xlsx.watch-window	חלון מעקב...
+_xlsx.evaluate-formula	חשב נוסחה
+_xlsx.watch-window	חלון מעקב
+_xlsx.evaluation-cell	תא לחישוב
+_xlsx.formula-and-step-evaluation	חישוב נוסחה וצעדים
+_xlsx.step-in-available	כניסה לשלב זמינה
+_xlsx.evaluate	חשב
+_xlsx.step-in	כניסה לשלב
+_xlsx.step-out	יציאה משלב
+xlsx.eval.restart	הפעל מחדש
+_xlsx.the-cell-currently-being-evaluated-does-not-cont	התא שמחושב כעת אינו מכיל נוסחה.
+_xlsx.add-watch	הוסף מעקב
+_xlsx.delete-all	מחק הכול
+_xlsx.no-watch-cells-yet-click-add-watch-to-add	אין עדיין תאי מעקב. לחץ על "הוסף מעקב" כדי להוסיף.
+_xlsx.sort-by-value	מיין לפי ערך
+xlsx.alt-text	טקסט חלופי…
+xlsx.alt-text.title	כותרת
+xlsx.alt-text.description	תיאור
+xlsx.alt-text.hint	הזן תיאור של התמונה או הצורה שיקראו קוראי מסך.
+xlsx.alt-text.apply	החל
+xlsx.delete-comment	מחק הערה
+xlsx.export-xltx	תבנית Excel (.xltx)
+xlsx.new-from-template	חדש מתבנית…
+xlsx.accessibility.title	נגישות
+xlsx.accessibility.desc	בודק את החוברת לאיתור בעיות נגישות.
+xlsx.accessibility.passed	לא נמצאו בעיות נגישות.
+xlsx.accessibility.passed-sub	לכל התמונות יש טקסט חלופי, וכותרות הטבלאות ושמות הגיליונות מוגדרים כראוי.
+xlsx.accessibility.recheck	בדוק שוב
+xlsx.accessibility.recheck-done	הבדיקה החוזרת הושלמה
+xlsx.print-what	מה להדפיס
+xlsx.print-what.active-sheet	הגיליון הפעיל
+xlsx.print-what.entire-workbook	כל החוברת
+xlsx.print-what.selection	הבחירה
+xlsx.header.custom	כותרת עליונה מותאמת אישית…
+xlsx.footer.custom	כותרת תחתונה מותאמת אישית…
+xlsx.header-edit.title	עריכת כותרת עליונה
+xlsx.footer-edit.title	עריכת כותרת תחתונה
+xlsx.hf.odd-page	רגיל / עמודים אי-זוגיים
+xlsx.hf.even-page	עמודים זוגיים
+xlsx.hf.first-page	עמוד ראשון
+xlsx.hf.left-section	חלק שמאלי
+xlsx.hf.center-section	חלק מרכזי
+xlsx.hf.right-section	חלק ימני
+xlsx.hf.insert-page	עמוד (&P)
+xlsx.hf.insert-pages	עמודים (&N)
+xlsx.hf.insert-date	תאריך (&D)
+xlsx.hf.insert-time	שעה (&T)
+xlsx.hf.insert-file	קובץ (&F)
+xlsx.hf.insert-sheet	גיליון (&A)
+xlsx.hf.code-preview	קוד
+xlsx.hf.diff-first	עמוד ראשון שונה
+xlsx.hf.diff-odd-even	עמודים זוגיים ואי-זוגיים שונים
+xlsx.hf.scale-with-doc	שנה קנה מידה עם המסמך
+xlsx.hf.align-margins	יישר לשוליי העמוד
+xlsx.insert-textbox	תיבת טקסט
+xlsx.insert-shape	צורות
+xlsx.shape.rect	מלבן
+xlsx.shape.round-rect	מלבן מעוגל
+xlsx.shape.ellipse	אליפסה
+xlsx.shape.triangle	משולש
+xlsx.shape.right-arrow	חץ ימינה
+xlsx.shape.star5	כוכב 5 קודקודים
+xlsx.shape.callout	בועת הסבר
+xlsx.shape.heart	לב
+xlsx.shape.line	קו
+xlsx.shape.line-arrow	קו עם חץ
+xlsx.insert-picture	תמונה
+xlsx.insert-picture-menu	תמונות
+xlsx.insert-picture-in-cell	מקם בתא
+xlsx.insert-picture-over-cells	מקם מעל תאים
+xlsx.place-in-cell	מקם בתא
+xlsx.place-over-cells	מקם מעל תאים
+_xlsx.place-in-cell	מקם בתא
+_xlsx.place-over-cells	מקם מעל תאים
+xlsx.image-file	תמונה מקובץ
+xlsx.order	סדר
+xlsx.align	יישור
+xlsx.distribute.horizontal	פיזור אופקי
+xlsx.distribute.vertical	פיזור אנכי
+xlsx.frame-settings	גודל ומאפיינים...
+xlsx.selection-pane	חלונית בחירה...
+xlsx.shape-fill	מילוי צורה
+xlsx.shape-fill.none	ללא מילוי
+xlsx.shape-fill.black	שחור
+xlsx.shape-fill.white	לבן
+xlsx.shape-fill.blue	כחול
+xlsx.shape-fill.cyan	תכלת
+xlsx.shape-fill.green	ירוק
+xlsx.shape-fill.yellow	צהוב
+xlsx.shape-fill.orange	כתום
+xlsx.shape-fill.red	אדום
+xlsx.shape-fill.purple	סגול
+xlsx.shape-fill.gray	אפור
+xlsx.shape-stroke	מתאר צורה
+xlsx.shape-stroke.none	ללא מתאר
+xlsx.shape-stroke.black	שחור
+xlsx.shape-stroke.white	לבן
+xlsx.shape-stroke.blue	כחול
+xlsx.shape-stroke.cyan	תכלת
+xlsx.shape-stroke.green	ירוק
+xlsx.shape-stroke.yellow	צהוב
+xlsx.shape-stroke.orange	כתום
+xlsx.shape-stroke.red	אדום
+xlsx.shape-stroke.purple	סגול
+xlsx.shape-stroke.gray	אפור
+xlsx.shape-stroke.width	עובי
+xlsx.shape-stroke.width-0-5	0.5 נק׳
+xlsx.shape-stroke.width-0-75	0.75 נק׳
+xlsx.shape-stroke.width-1-5	1.5 נק׳
+xlsx.shape-stroke.width-2-25	2.25 נק׳
+xlsx.shape-stroke.width-3	3 נק׳
+xlsx.shape-stroke.width-4-5	4.5 נק׳
+xlsx.shape-stroke.width-6	6 נק׳
+xlsx.shape-stroke.dash	קווים מקווקווים
+xlsx.shape-stroke.dash-solid	מלא
+xlsx.shape-stroke.dash-dash	מקף
+xlsx.shape-stroke.dash-dot	נקודה
+xlsx.shape-stroke.dash-dash-dot	מקף-נקודה
+xlsx.shape-effect	אפקטי צורה
+xlsx.shape-effect.shadow-none	ללא צל
+xlsx.shape-effect.shadow-bottom-right	הזזה: ימין תחתון
+xlsx.shape-effect.shadow-right	הזזה: ימינה
+xlsx.shape-effect.shadow-soft	הזזה: רכה
+xlsx.chart-data-table	טבלת נתונים
+xlsx.group-shapes	קבץ
+xlsx.group-shapes.group	קבץ
+xlsx.group-shapes.ungroup	בטל קיבוץ
+xlsx.crop	חיתוך
+xlsx.crop.left	חתוך 10% משמאל
+xlsx.crop.right	חתוך 10% מימין
+xlsx.crop.top	חתוך 10% מלמעלה
+xlsx.crop.bottom	חתוך 10% מלמטה
+xlsx.crop.center	חתוך 10% מכל הצדדים
+xlsx.crop.reset	אפס חיתוך
+xlsx.chart-trendline	קו מגמה
+xlsx.picture.color	צבע תמונה
+xlsx.picture.color.none	ללא אפקט צבע
+xlsx.picture.color.grayscale	גווני אפור
+xlsx.picture.color.sepia	ספיה
+xlsx.picture.color.blue	כחול (מונוכרומטי)
+xlsx.picture.color.green	ירוק (מונוכרומטי)
+xlsx.picture.color.red	אדום (מונוכרומטי)
+xlsx.picture.color.orange	כתום (מונוכרומטי)
+xlsx.picture.color.purple	סגול (מונוכרומטי)
+xlsx.picture.remove-background	הסר רקע (צבע שקוף)
+xlsx.picture.color.transparent-white	הגדר צבע שקוף (לבן)
+xlsx.picture.color.transparent-black	הגדר צבע שקוף (שחור)
+xlsx.picture.color.transparent-clear	אפס צבע שקוף
+xlsx.picture.correction	תיקוני תמונה (בהירות וניגודיות)
+xlsx.picture.lum.normal	רגיל (בהירות 0%, ניגודיות 0%)
+xlsx.picture.lum.bright-p40	בהירות: +40%
+xlsx.picture.lum.bright-p20	בהירות: +20%
+xlsx.picture.lum.bright-m20	בהירות: -20%
+xlsx.picture.lum.bright-m40	בהירות: -40%
+xlsx.picture.lum.contrast-p40	ניגודיות: +40%
+xlsx.picture.lum.contrast-p20	ניגודיות: +20%
+xlsx.picture.lum.contrast-m20	ניגודיות: -20%
+xlsx.picture.lum.contrast-m40	ניגודיות: -40%
+xlsx.picture.lum.bright-contrast-high	בהירות: +20%, ניגודיות: +20%
+xlsx.picture.lum.bright-contrast-low	בהירות: -20%, ניגודיות: -20%
+xlsx.picture.corner	פינות מעוגלות
+xlsx.picture.corner.none	מרובע (ללא עיגול)
+xlsx.picture.corner.small	קטן (5%)
+xlsx.picture.corner.medium	בינוני (10%)
+xlsx.picture.corner.large	גדול (20%)
+xlsx.picture.corner.round	עגול (50%)
+xlsx.picture.reset	אפס אפקטי תמונה
+xlsx.chart-error-bars	סרגלי שגיאה
+xlsx.chart-styles	סגנונות תרשים
+xlsx.chart-style-none	ללא סגנון
+xlsx.chart-style-1	סגנון 1
+xlsx.chart-style-2	סגנון 2
+xlsx.chart-style-3	סגנון 3
+xlsx.chart-style-4	סגנון 4
+xlsx.chart-style-5	סגנון 5
+xlsx.chart-style-6	סגנון 6
+xlsx.chart-style-7	סגנון 7
+xlsx.chart-style-8	סגנון 8
+xlsx.chart-palettes	צבעי תרשים
+xlsx.chart-palette-1	צבעוני 1
+xlsx.chart-palette-2	צבעוני 2
+xlsx.chart-palette-3	צבעוני 3
+xlsx.chart-palette-4	צבעוני 4
+xlsx.chart-palette-5	מונוכרומטי 1
+xlsx.chart-palette-6	מונוכרומטי 2
+xlsx.chart-palette-7	מונוכרומטי 3
+xlsx.chart-palette-8	מונוכרומטי 4
+xlsx.chart-palette-9	מונוכרומטי 5
+xlsx.chart-palette-10	מונוכרומטי 6
+_xlsx.chart-colors	צבעי תרשים
+_xlsx.no-style	ללא סגנון
+_xlsx.style-1	סגנון 1
+_xlsx.style-2	סגנון 2
+_xlsx.style-3	סגנון 3
+_xlsx.style-4	סגנון 4
+_xlsx.style-5	סגנון 5
+_xlsx.style-6	סגנון 6
+_xlsx.style-7	סגנון 7
+_xlsx.style-8	סגנון 8
+_xlsx.colorful-1	צבעוני 1
+_xlsx.colorful-2	צבעוני 2
+_xlsx.colorful-3	צבעוני 3
+_xlsx.colorful-4	צבעוני 4
+_xlsx.monochromatic-1	מונוכרומטי 1
+_xlsx.monochromatic-2	מונוכרומטי 2
+_xlsx.monochromatic-3	מונוכרומטי 3
+_xlsx.monochromatic-4	מונוכרומטי 4
+_xlsx.monochromatic-5	מונוכרומטי 5
+_xlsx.monochromatic-6	מונוכרומטי 6
+xlsx.text-format	עיצוב טקסט
+xlsx.text.bold	מודגש
+xlsx.text.italic	נטוי
+xlsx.text.underline	קו תחתון
+xlsx.text.strikethrough	קו חוצה
+xlsx.text.color	צבע גופן
+xlsx.text.color-black	שחור
+xlsx.text.color-white	לבן
+xlsx.text.color-blue	כחול
+xlsx.text.color-cyan	תכלת
+xlsx.text.color-green	ירוק
+xlsx.text.color-yellow	צהוב
+xlsx.text.color-orange	כתום
+xlsx.text.color-red	אדום
+xlsx.text.color-purple	סגול
+xlsx.text.color-gray	אפור
+xlsx.text.size	גודל גופן
+xlsx.text-align	יישור טקסט
+xlsx.text-box	הגדרות תיבת טקסט
+xlsx.text-vertical	יישור אנכי
+xlsx.text-vertical.top	למעלה
+xlsx.text-vertical.middle	אמצע
+xlsx.text-vertical.bottom	למטה
+xlsx.text-direction.horizontal	אופקי
+xlsx.text-direction.vertical	אנכי
+xlsx.text-direction.rotate-90	סובב 90° עם כיוון השעון
+xlsx.text-direction.rotate-270	סובב 90° נגד כיוון השעון
+xlsx.text-insets	שוליים פנימיים
+xlsx.text-insets.none	ללא שוליים
+xlsx.text-insets.normal	שוליים רגילים
+xlsx.text-insets.wide	שוליים רחבים
+xlsx.text.wrap	גלישת טקסט בצורה
+xlsx.object-properties	מאפייני אובייקט
+xlsx.placement.move-and-size	הזז וגודל יחד עם התאים
+xlsx.placement.move-only	הזז אך אל תשנה גודל יחד עם התאים
+xlsx.placement.free	אל תזיז ואל תשנה גודל יחד עם התאים
+xlsx.placement.print	הדפס אובייקט
+xlsx.change-shape	שנה צורה
+xlsx.change-shape.rect	מלבן
+xlsx.change-shape.round-rect	מלבן מעוגל
+xlsx.change-shape.ellipse	אליפסה
+xlsx.change-shape.triangle	משולש שווה-שוקיים
+xlsx.change-shape.rt-triangle	משולש ישר-זווית
+xlsx.change-shape.diamond	מעוין
+xlsx.change-shape.pentagon	מחומש משוכלל
+xlsx.change-shape.hexagon	משושה
+xlsx.change-shape.right-arrow	חץ ימינה
+xlsx.change-shape.left-arrow	חץ שמאלה
+xlsx.change-shape.up-arrow	חץ למעלה
+xlsx.change-shape.down-arrow	חץ למטה
+xlsx.change-shape.star5	כוכב 5 קודקודים
+xlsx.change-shape.callout	בועת הסבר מלבנית
+xlsx.change-shape.cloud	ענן
+xlsx.change-shape.heart	לב
+xlsx.shape-textlink	קישור לתא
+xlsx.shape-textlink.current-cell	קשר לתא שנבחר
+xlsx.shape-textlink.clear	הסר קישור לתא
+xlsx.copy-as-picture	העתק כתמונה
+_xlsx.properties	מאפיינים
+_xlsx.object-positioning	מיקום אובייקט
+_xlsx.move-and-size-with-cells	הזז וגודל יחד עם התאים
+_xlsx.move-but-don-t-size-with-cells	הזז אך אל תשנה גודל יחד עם התאים
+_xlsx.don-t-move-or-size-with-cells	אל תזיז ואל תשנה גודל יחד עם התאים
+_xlsx.print-object	הדפס אובייקט
+_xlsx.objects	אובייקטים
+_xlsx.row-differences	הבדלי שורות
+_xlsx.column-differences	הבדלי עמודות
+_xlsx.precedents	תאים קודמים
+_xlsx.dependents	תאים תלויים
+_xlsx.same-condition	אותו תנאי
+_xlsx.same-validation	אותו אימות
+_xlsx.direct-only	ישיר בלבד
+_xlsx.all-levels	כל הרמות
+_xlsx.no-matching-objects-found	לא נמצאו אובייקטים תואמים.
+xlsx.move-chart	הזז תרשים…
+_xlsx.move-chart	הזז תרשים
+_xlsx.choose-where-you-want-the-chart-to-be-placed	בחר היכן תרצה למקם את התרשים
+_xlsx.new-sheet	גיליון חדש
+_xlsx.object-in	אובייקט ב
+_xlsx.cannot-create-a-new-sheet-because-the-workbook-s	לא ניתן ליצור גיליון חדש מכיוון שמבנה החוברת מוגן.
+_xlsx.invalid-sheet-name	שם גיליון לא תקין.
+_xlsx.a-sheet-with-this-name-already-exists	כבר קיים גיליון בשם זה.
+_xlsx.please-select-a-destination-sheet	בחר גיליון יעד.
+xlsx.chart-radar-style	סגנון רדאר
+xlsx.chart-3d-rotation	סיבוב תלת-ממדי
+xlsx.chart-3d-x-rotation	סיבוב X
+xlsx.chart-3d-y-rotation	סיבוב Y
+xlsx.chart-3d-right-angle-axes	צירים בזווית ישרה
+xlsx.chart-3d-depth	עומק
+xlsx.chart-3d-reset-defaults	אפס לברירות המחדל
+_xlsx.radar-style	סגנון רדאר
+xlsx.import-text	מטקסט/CSV…
+import-text.done	יובאו {rows} שורות.
+import-text.file	קובץ: {file}
+import-text.encoding	מקור הקובץ: {encoding}
+import-text.delimiter	מפריד: {delimiter}
+import-text.column	עמודה {n}: {format}
+_xlsx.load	טען
+_xlsx.no-file-chosen	(לא נבחר קובץ)
+_xlsx.choose-file	בחר קובץ…
+_xlsx.start-at-row	התחל משורה
+_xlsx.column-data-format-click-to-change	תבנית נתוני עמודה (לחץ כדי לשנות)
+_xlsx.make-all-columns-text	הפוך את כל העמודות לטקסט
+_xlsx.choose-a-file-to-load	בחר קובץ לטעינה.
+_xlsx.there-is-no-data-to-load	אין נתונים לטעינה.
+_xlsx.there-is-already-data-here-press-load-again-to-r	כבר יש נתונים כאן. לחץ שוב על טען כדי להחליף אותם.
+_xlsx.do-not-import	אל תייבא
+_xlsx.date-ymd	תאריך: YMD
+_xlsx.date-mdy	תאריך: MDY
+_xlsx.date-dmy	תאריך: DMY
+_xlsx.date-dym	תאריך: DYM
+_xlsx.date-myd	תאריך: MYD
+_xlsx.date-ydm	תאריך: YDM
+_xlsx.from-text-csv	מטקסט/CSV
+xlsx.external-links	קישורי חוברות…
+external-links.updated	הערכים עודכנו מ-{name}.
+external-links.not-found	הקובץ לא נמצא: {path}
+external-links.broken	הקישור ל-{name} נותק.
+external-links.sheets	גיליונות: {sheets}
+_xlsx.this-workbook-has-no-links	לחוברת זו אין קישורים.
+_xlsx.update-values	עדכן ערכים
+_xlsx.update-from-file	עדכן מקובץ…
+_xlsx.break-link	נתק קישור
+_xlsx.update	עדכן
+_xlsx.workbook-links	קישורי חוברות
+_xlsx.insert-row	הוסף שורה
+_xlsx.insert-column	הוסף עמודה
+_xlsx.clear-contents	נקה תוכן
+_xlsx.create-or-remove-filter	צור או הסר מסנן
+_xlsx.filter-by-selected-cell-s-value	סנן לפי הערך של התא שנבחר
+_xlsx.format-cells	עיצוב תאים…
+_xlsx.hyperlink	היפר-קישור…
+_xlsx.open-hyperlink	פתח היפר-קישור
+_xlsx.edit-hyperlink	ערוך היפר-קישור…
+_xlsx.remove-hyperlink	הסר היפר-קישור
+_xlsx.define-name	הגדר שם…
+_xlsx.protect-sheet	הגן על גיליון…
+_xlsx.group-select-all	בחר את כל הגיליונות
+_xlsx.group-ungroup	בטל קיבוץ גיליונות
+_xlsx.group-title	- קבוצה
+_xlsx.group-blocked	לא ניתן להשתמש בפקודה זו בגיליונות מרובים שנבחרו. בחר גיליון אחד ונסה את הפקודה שוב.
+_xlsx.the-number-in-this-cell-is-formatted-as-text	המספר בתא זה מעוצב כטקסט
+_xlsx.the-formula-in-this-cell-results-in-an-error	הנוסחה בתא זה גורמת לשגיאה
+_xlsx.this-formula-differs-from-the-formulas-around-it	נוסחה זו שונה מהנוסחאות שסביבה
+_xlsx.convert-to-number	המר למספר
+_xlsx.ignore-error	התעלם משגיאה
+_xlsx.edit-in-formula-bar	ערוך בשורת הנוסחאות
+_xlsx.pick-from-drop-down-list	בחר מרשימה נפתחת…
+_xlsx.filter-by-selected-cell-s-color	סנן לפי הצבע של התא שנבחר
+_xlsx.filter-by-selected-cell-s-font-color	סנן לפי צבע הגופן של התא שנבחר
+xlsx.chart.no-data	אין נתונים להצגה בתרשים. בחר תאים עם שורת כותרת ועמודת כותרת.
+xlsx.fill-down	מלא למטה
+xlsx.fill-right	מלא ימינה
+_xlsx.indent	הזחה
+_xlsx.set-size	קבע גודל
+_xlsx.sample	דוגמה:
+_xlsx.font-name	גופן
+_xlsx.locked	נעול
+_xlsx.locked-and-hidden-take-effect-when-the-sheet-is	נעול ומוסתר נכנסים לתוקף כשהגיליון מוגן.
+_xlsx.top-2	עליון
+_xlsx.underline	קו תחתון
+_xlsx.bottom-2	תחתון
+_xlsx.protection	הגנה
+_xlsx.right	ימין
+_xlsx.left	שמאל
+_xlsx.wrap-text	גלישת טקסט
+_xlsx.text-direction	כיוון טקסט
+_xlsx.diagonal-up	אלכסון עולה
+_xlsx.diagonal-down	אלכסון יורד
+_xlsx.horizontal	אופקי
+_xlsx.line-style	סגנון קו
+_xlsx.vertical	אנכי
+_xlsx.shrink-to-fit	כווץ להתאמה
+_xlsx.borders	גבולות
+_xlsx.background-color	צבע רקע
+_xlsx.hidden-hide-the-formula	מוסתר (הסתר את הנוסחה)
+xlsx.cf-icons-reverse-menu	סמלים הפוכים
+_xlsx.unnamed	(ללא שם)
+_xlsx.name-seconds-s	{name}, {seconds} שנ׳
+_xlsx.count-shapes-selected	נבחרו {count} צורות
+_xlsx.hex-width-pt-dashed	#{hex}, {width} נק׳{dashed}
+_xlsx.dashed	, מקווקו
+_xlsx.general	כללי
+_xlsx.f-label	{f} ({label})
+_xlsx.error-error	שגיאה: {error}
+_xlsx.mark-filter-in-place	{mark} סינון במקום
+_xlsx.mark-copy-to-another-location	{mark} העתקה למיקום אחר
+_xlsx.mark-unique-records-only	{mark} רשומות ייחודיות בלבד
+_xlsx.tag-summary-advice	[{tag}] {summary} {advice}
+_xlsx.title-message	{title}: {message}
+_xlsx.opening-url	פותח את {url}
+_xlsx.invalid-reference-place	הפניה לא תקינה: {place}
+_xlsx.created-group	נוצר {group}
+_xlsx.sheet-current	{sheet} (נוכחי)
+_xlsx.this-action-is-unavailable-err	פעולה זו אינה זמינה ({err})
+_xlsx.style-num	סגנון {num}
+_xlsx.number-format-num-desc	תבנית מספר ({num_desc})
+_xlsx.alignment-align-desc	יישור ({align_desc})
+_xlsx.font-font-desc	גופן ({font_desc})
+_xlsx.border-border-desc	גבול ({border_desc})
+_xlsx.fill-fill-desc	מילוי ({fill_desc})
+_xlsx.protection-protect-desc	הגנה ({protect_desc})
+_xlsx.name-custom	{name} (מותאם אישית)
+_xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: טווח התאים חורג ממגבלת הגרסה הישנה (65,536 שורות / 256 עמודות) ({count})
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	לגיליון זה יש {count} תאים מעבר לגודל המרבי של Excel 97-2003 (65,536 שורות, 256 עמודות). בפתיחה בגרסה ישנה, הנתונים שמחוץ לטווח הזה יאבדו (התא הראשון: {cell_ref}).
+_xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: מכיל פונקציה שאינה נתמכת "{func}"
+_xlsx.function-func-is-not-supported-in-excel-97-2003-	הפונקציה "{func}" אינה נתמכת ב-Excel 97-2003 וגורמת לשגיאה #NAME? בפתיחה בגרסה ישנה.
+_xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: הוגדרו ארבעה כללי עיצוב מותנה או יותר
+_xlsx.sheet-name-cell-info-data-bar-conditional-format	{sheet_name}{cell_info}: הוגדר עיצוב מותנה של פסי נתונים
+_xlsx.sheet-name-cell-info-color-scale-conditional-for	{sheet_name}{cell_info}: הוגדר עיצוב מותנה של סולם צבעים
+_xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: הוגדר עיצוב מותנה של קבוצת סמלים
+_xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: הטבלה "{tbl_name}" תומר לטווח רגיל
+_xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: ספרקליינים אינם מוצגים בגרסאות ישנות ({total_sparklines})
+_xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: מילויי מעבר צבע יומרו לצבעים מלאים ({count})
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	לגיליון זה יש {count} תאים עם מילויי מעבר צבע. Excel 97-2003 מחליף אותם בצבע מלא משוער (התא הראשון: {cell_ref}).
+_xlsx.name-name-contains-unsupported-function-func	שם "{name}": מכיל פונקציה שאינה נתמכת "{func}"
+_xlsx.the-function-func-in-this-defined-name-s-formula	הפונקציה "{func}" בנוסחה של השם המוגדר הזה אינה נתמכת ב-Excel 97-2003.
+_xlsx.formula-n	נוסחה{n}
+_xlsx.there-are-no-rules-to-delete-err	אין כללים למחיקה ({err})
+_xlsx.cell-value-label	ערך תא {label}
+_xlsx.applies-to-range	חל על: {range}
+_xlsx.priority-priority-rule-group-number	עדיפות {priority}: כלל {group}-{number}
+_xlsx.field-number	שדה{number}
+_xlsx.insert-row-above-2	הוסף שורה מעל
+_xlsx.insert-column-left-2	הוסף עמודה משמאל
+_xlsx.filter	מסנן
+_xlsx.toggle-filter	הפעל/כבה מסנן
+_xlsx.sort-smallest-to-largest-2	מיין מהקטן לגדול
+_xlsx.sort-largest-to-smallest-2	מיין מהגדול לקטן
+_xlsx.pick-from-drop-down-list-2	בחר מרשימה נפתחת…
+_xlsx.sheet-name-default-sheet-name	{sheet_name}: שם גיליון ברירת מחדל
+_xlsx.consider-renaming-the-sheet-to-a-specific-name-t	שקול לשנות את שם הגיליון לשם ספציפי שמתאר את תוכנו.
+_xlsx.object	אובייקט
+_xlsx.sheet-name-missing-alternative-text-shape-name	{sheet_name}: חסר טקסט חלופי ({shape_name})
+_xlsx.add-alternative-text-so-screen-reader-users-can	הוסף טקסט חלופי כדי שמשתמשי קורא מסך יוכלו להבין תמונות ותרשימים.
+_xlsx.add-alternative-text-to-the-shape-or-mark-it-as	הוסף טקסט חלופי לצורה, או סמן אותה כדקורטיבית.
+_xlsx.add-alternative-text-to-the-text-box-or-mark-it	הוסף טקסט חלופי לתיבת הטקסט, או סמן אותה כדקורטיבית.
+_xlsx.table	טבלה
+_xlsx.sheet-name-table-tbl-name-has-no-header-row	{sheet_name}: לטבלה "{tbl_name}" אין שורת כותרת
+_xlsx.set-a-header-row-so-screen-readers-can-correctly	הגדר שורת כותרת כדי שקוראי מסך יזהו נכון את מבנה העמודות של הטבלה.
+_xlsx.sheet-name-cell-ref-unclear-hyperlink-text	{sheet_name}!{cell_ref}: טקסט היפר-קישור לא ברור
+_xlsx.use-descriptive-text-that-explains-what-the-link	השתמש בטקסט תיאורי שמסביר לאן הקישור מוביל.
+_xlsx.workbook-protection	הגנת חוברת
+_xlsx.range-n	טווח {n}
+_xlsx.recovered-file-name	[שוחזר] {file_name}
+_xlsx.copied-kind-name-as-a-picture	{kind_name} הועתק כתמונה
+_xlsx.invalid-reference-text	הפניה לא תקינה: {text}
+_xlsx.backup-of-stem-ext	גיבוי של {stem}.{ext}
+_xlsx.could-not-create-the-backup-e	לא ניתן ליצור את הגיבוי: {e}
+_xlsx.delete-unit	מחק {unit}
+_xlsx.hide-unit	הסתר {unit}
+_xlsx.unhide-unit	בטל הסתרת {unit}
+_xlsx.name-count-here	{name}(  {count}  ·  {here}
+_xlsx.df-name-ascending	{df_name} (עולה)
+_xlsx.df-name-descending	{df_name} (יורד)
+_xlsx.name-solid	{name} (מלא)
+_xlsx.name-reverse	{name} (הפוך)
+_xlsx.could-not-create-the-folder-e	לא ניתן ליצור את התיקייה: {e}
+_xlsx.could-not-save-the-template-e	לא ניתן לשמור את התבנית: {e}
+_xlsx.template-name-was-saved	התבנית "{name}" נשמרה.
+_xlsx.could-not-load-the-template-e	לא ניתן לטעון את התבנית: {e}
+_xlsx.applied-template-name	הוחלה התבנית "{name}".
+_xlsx.deleted-template-name	התבנית "{name}" נמחקה.
+_xlsx.error-e	שגיאה: {e}
+_xlsx.mark-top-row	{mark} שורה עליונה
+_xlsx.mark-left-column	{mark} עמודה שמאלית
+_xlsx.mark-create-links-to-source-data	{mark} צור קישורים לנתוני המקור
+_xlsx.this-name-cannot-be-used-name	לא ניתן להשתמש בשם הזה: {name}
+_xlsx.cannot-find-query	לא נמצא "{query}"
+_xlsx.replaced-n-occurrence-s	הוחלפו {n} מופעים
+_xlsx.rotate-90-clockwise	סובב 90° עם כיוון השעון
+_xlsx.rotate-90-counterclockwise	סובב 90° נגד כיוון השעון
+_xlsx.2-2-table	טבלה 2 × 2
+_xlsx.3-3-table	טבלה 3 × 3
+_xlsx.3-4-table	טבלה 3 × 4
+_xlsx.4-4-table	טבלה 4 × 4
+_xlsx.5-5-table	טבלה 5 × 5
+_xlsx.6-4-table	טבלה 6 × 4
+_xlsx.dash-dot-dot	קו-נקודה-נקודה
+_xlsx.number	מספר
+_xlsx.number-2-decimal-places-2	מספר (2 ספרות אחרי הנקודה)
+_xlsx.date-year-month-day	תאריך (שנה חודש יום)
+_xlsx.hair	שערה
+_xlsx.medium-dash-dot-2	בינוני קו-נקודה
+_xlsx.medium-dash-dot-dot-2	בינוני קו-נקודה-נקודה
+_xlsx.slant-dash-dot-2	קו-נקודה מלוכסן
+_xlsx.single-accounting	חשבונאי בודד
+_xlsx.double-accounting	חשבונאי כפול
+_xlsx.formulas	נוסחאות
+_xlsx.pasted-the-image	התמונה הודבקה
+_xlsx.can-t-paste-here	לא ניתן להדביק כאן
+_xlsx.to-use-paste-special-copy-cells-first	כדי להשתמש בהדבקה מיוחדת, העתק תחילה תאים
+_xlsx.count-numbers-2	ספירת מספרים
+_xlsx.stddevp-2	סטיית תקן (אוכלוסייה)
+_xlsx.var-2	שונות (מדגם)
+_xlsx.varp-2	שונות (אוכלוסייה)
+_xlsx.formula-2	נוסחה
+_xlsx.top-2-2	, עליון
+_xlsx.middle-2	, אמצע
+_xlsx.bottom-2-2	, תחתון
+_xlsx.wrap-text-2	, גלישת טקסט
+_xlsx.default-font	גופן ברירת מחדל
+_xlsx.bold	, מודגש
+_xlsx.italic	, נטוי
+_xlsx.with-borders	עם גבולות
+_xlsx.unlocked	לא נעול
+_xlsx.in-excel-97-2003-only-the-first-three-rules-are-	ב-Excel 97-2003 מוערכים רק שלושת הכללים הראשונים עבור אותו טווח תאים; כללים מאוחרים יותר מתעלמים.
+_xlsx.data-bars-are-not-supported-in-excel-97-2003-and	פסי נתונים אינם נתמכים ב-Excel 97-2003 ולא יוצגו.
+_xlsx.color-scales-are-not-supported-in-excel-97-2003-	סולמות צבעים אינם נתמכים ב-Excel 97-2003 ולא יוצגו.
+_xlsx.icon-sets-are-not-supported-in-excel-97-2003-and	קבוצות סמלים אינן נתמכות ב-Excel 97-2003 ולא יוצגו.
+_xlsx.in-excel-97-2003-tables-are-converted-to-normal-	ב-Excel 97-2003 טבלאות הופכות לטווחי נתונים רגילים, והפניות מובנות ועיצוב הטבלה מוסרים.
+_xlsx.sparklines-were-introduced-in-excel-2010-so-they	ספרקליינים הוצגו ב-Excel 2010, ולכן אינם מוצגים ב-Excel 97-2003.
+_xlsx.conditional-formats	עיצובים מותנים
+_xlsx.same-conditional-format	אותו עיצוב מותנה
+_xlsx.same-data-validation	אותו אימות נתונים
+_xlsx.rows	שורות
+_xlsx.columns	עמודות
+_xlsx.trend	מגמה
+_xlsx.count-2	ספירה
+_xlsx.min-2	מינימום
+_xlsx.please-enter-a-date-such-as-2026-10-7	הזן תאריך, למשל 2026/10/7.
+_xlsx.please-enter-a-value	הזן ערך.
+_xlsx.please-enter-a-number-from-1-to-100	הזן מספר מ-1 עד 100.
+_xlsx.please-enter-a-number-from-1-to-500	הזן מספר מ-1 עד 500.
+_xlsx.sort-a-to-z	מיין מ-A עד Z
+_xlsx.sort-z-to-a	מיין מ-Z עד A
+_xlsx.sort-by-conditional-formatting-icon	מיין לפי סמל עיצוב מותנה
+_xlsx.filter-by-conditional-formatting-icon	סנן לפי סמל עיצוב מותנה
+_xlsx.enter-a-valid-range-or-formula-and-a-six-digit-f	הזן טווח או נוסחה תקינים וצבע מילוי בן שש ספרות.
+_xlsx.formula-is-true-2	הנוסחה היא אמת
+_xlsx.inside-base	בבסיס פנימי
+_xlsx.inside-end	בקצה פנימי
+_xlsx.outside-end	בקצה חיצוני
+_xlsx.ten-thousands	רבבות
+_xlsx.plus	חיובי
+_xlsx.minus	שלילי
+_xlsx.gaps	פערים
+_xlsx.zero	אפס
+_xlsx.connect-data-points-with-line	חבר נקודות נתונים בקו
+_xlsx.radar	רדאר
+_xlsx.radar-with-markers	רדאר עם סמנים
+_xlsx.thin-2	דק
+_xlsx.standard	רגיל
+_xlsx.thick-2	עבה
+_xlsx.text-axis	ציר טקסט
+_xlsx.monochrome-1	מונוכרום 1
+_xlsx.monochrome-2	מונוכרום 2
+_xlsx.monochrome-3	מונוכרום 3
+_xlsx.monochrome-4	מונוכרום 4
+_xlsx.monochrome-5	מונוכרום 5
+_xlsx.monochrome-6	מונוכרום 6
+_xlsx.header-page-of	&Cעמוד &P מתוך &N
+_xlsx.header-options	אפשרויות כותרת עליונה
+_xlsx.you-can-t-fill-here	לא ניתן למלא כאן.
+_xlsx.copied-the-selection-as-a-picture	הבחירה הועתקה כתמונה
+_xlsx.select-a-cell-or-an-object-to-copy	בחר תא או אובייקט להעתקה.
+_xlsx.invalid-reference	הפניה לא תקינה.
+_xlsx.wordart-default-text	הטקסט שלך כאן
+_xlsx.sheet-count	מספר גיליונות
+_xlsx.data-cell-count	מספר תאי נתונים
+_xlsx.defined-names-count	מספר השמות המוגדרים
+_xlsx.chart-format	עיצוב תרשים
+_xlsx.apply-to-pages	החל על עמודים
+_xlsx.options	אפשרויות
+_xlsx.insert-field-into-section	הוסף שדה (במיקום הסמן של המקטע האחרון שנבחר)
+_xlsx.number-2-decimals	מספר (2 ספרות אחרי הנקודה)
+_xlsx.percentage-2-decimals	אחוזים (2 ספרות אחרי הנקודה)
+_xlsx.no-calculation	ללא חישוב
+_xlsx.of-grand-total	% מהסכום הכולל
+_xlsx.of-column-total	% מסך העמודה
+_xlsx.of-row-total	% מסך השורה
+_xlsx.compact-form	תצורה קומפקטית
+_xlsx.outline-form	תצורת מתאר
+_xlsx.tabular-form	תצורת טבלה
+_xlsx.equal-to-2	שווה ל…
+_xlsx.not-equal-to-2	לא שווה ל…
+_xlsx.does-not-begin-with-2	לא מתחיל ב…
+_xlsx.does-not-end-with-2	לא מסתיים ב…
+_xlsx.not-between-2	לא בין…
+_xlsx.blank-2	(ריק)
+_xlsx.enter-a-number	הזן מספר.
+_xlsx.label-filters	מסנני תוויות
+_xlsx.value-filters	מסנני ערכים
+_xlsx.percent-2	אחוז
+_xlsx.number-2	מספר
+_xlsx.alignment	יישור
+_xlsx.left-indent	שמאל (הזחה)
+_xlsx.right-indent	ימין (הזחה)
+_xlsx.distributed-indent	מפוזר (הזחה)
+_xlsx.vertical-text	טקסט אנכי
+_xlsx.top-border-2	גבול עליון
+_xlsx.bottom-border-2	גבול תחתון
+_xlsx.left-border-2	גבול שמאלי
+_xlsx.right-border-2	גבול ימני
+_xlsx.diagonal-up-border-2	גבול אלכסוני עולה
+_xlsx.diagonal-down-border-2	גבול אלכסוני יורד
+_xlsx.3-arrows-gray	3 חצים (אפורים)
+_xlsx.4-arrows-gray	4 חצים (אפורים)
+_xlsx.5-arrows-gray	5 חצים (אפורים)
+_xlsx.3-traffic-lights-rimmed	3 רמזורים (עם מסגרת)
+_xlsx.3-signs	3 סימנים
+_xlsx.4-traffic-lights	4 רמזורים
+_xlsx.4-red-to-black	4 מאדום לשחור
+_xlsx.3-symbols-uncircled	3 סמלים (ללא עיגול)
+_xlsx.4-ratings	4 דירוגים
+_xlsx.5-quartiles	5 רבעונים
+_xlsx.5-boxes	5 תיבות
+_xlsx.no-chart-is-selected	לא נבחר תרשים.
+_xlsx.downward-diagonal-stripe	פסים אלכסוניים יורדים
+_xlsx.upward-diagonal-stripe	פסים אלכסוניים עולים
+_xlsx.light-horizontal-stripe	פסים אופקיים בהירים
+_xlsx.light-vertical-stripe	פסים אנכיים בהירים
+_xlsx.light-downward-diagonal-stripe	פסים אלכסוניים יורדים בהירים
+_xlsx.light-upward-diagonal-stripe	פסים אלכסוניים עולים בהירים
+_xlsx.small-grid	רשת קטנה
+_xlsx.narrow-diagonal-crosshatch	משבצות אלכסוניות צרות
+_xlsx.automatic-black	אוטומטי / שחור
+_xlsx.no-gradient	ללא מעבר צבע
+_xlsx.horizontal-left-to-right	אופקי (משמאל לימין)
+_xlsx.vertical-top-to-bottom	אנכי (מלמעלה למטה)
+_xlsx.diagonal-top-left-to-bottom-right	אלכסוני (מפינה שמאלית עליונה לימנית תחתונה)
+_xlsx.diagonal-top-right-to-bottom-left	אלכסוני (מפינה ימנית עליונה לשמאלית תחתונה)
+_xlsx.from-center	מהמרכז
+_xlsx.aqua	תכלת
+_xlsx.zeros	אפסים
+_xlsx.column-2	עמודה
+_xlsx.win-loss	ניצחון/הפסד
+_xlsx.do-not-import-column-skip	אל תייבא עמודה (דלג)
+_xlsx.import	ייבא
+_xlsx.enter-a-reference-range-or-formula	הזן טווח הפניה או נוסחה
+_xlsx.light-yellow	צהוב בהיר
+_xlsx.black	שחור
+_xlsx.the-filter-has-been-applied	המסנן הוחל.
+_xlsx.copy-to	העתק אל
+_xlsx.min-or-more-arguments	{min} ארגומנטים או יותר
+_xlsx.select-at-least-one-format	בחר לפחות תבנית אחת.
+_xlsx.axis-title	כותרת ציר
+_xlsx.save-as-template	שמור כתבנית…
+_xlsx.horizontal-category-axis	ציר אופקי (קטגוריות)
+_xlsx.display-units	יחידות תצוגה
+_xlsx.series-axis	ציר סדרות
+_xlsx.show-data-table	הצג טבלת נתונים
+_xlsx.display-equation-on-chart	הצג משוואה בתרשים
+_xlsx.error-amount	כמות שגיאה
+_xlsx.show-data-in-hidden-rows-and-columns	הצג נתונים בשורות ובעמודות מוסתרות
+_xlsx.references	הפניות
+_xlsx.consolidate	איחוד
+_xlsx.views	תצוגות
+_xlsx.hidden-rows-and-columns-and-filter-settings	שורות ועמודות מוסתרות והגדרות מסנן
+_xlsx.enter-a-positive-number-for-the-height	הזן מספר חיובי לגובה.
+_xlsx.enter-a-number-for-the-vertical-position	הזן מספר למיקום האנכי.
+_xlsx.name-custom-name	שם (שם מותאם אישית)
+_xlsx.subtotals	סכומי ביניים
+_xlsx.enter-a-number-greater-than-0	הזן מספר גדול מ-0.
+_xlsx.and	ו
+_xlsx.quarters	רבעונים
+_xlsx.grand-total	סך הכול
+_xlsx.layout-format	פריסה ועיצוב
+_xlsx.allow-multiple-filters-per-field	אפשר מספר מסננים לכל שדה
+_xlsx.row-label-display-name	שם תצוגה של תווית שורה
+_xlsx.refresh-data-when-opening-the-file	רענן נתונים בעת פתיחת הקובץ
+_xlsx.footer-code	כותרת תחתונה: {code}
+_xlsx.the-reference-cell-range-is-not-valid	טווח תאי ההפניה אינו תקין.
+_xlsx.line-n	שורה {n}
+_xlsx.enter-a-data-range-and-a-location-range	הזן טווח נתונים וטווח מיקום.
+_xlsx.edit-sparkline	ערוך ספרקליין
+_xlsx.location-range	טווח מיקום
+_xlsx.last-point	נקודה אחרונה
+_xlsx.show-empty-cells-as	הצג תאים ריקים כ
+_xlsx.select-at-least-one-column-to-subtotal	בחר לפחות עמודה אחת לסכום ביניים.
+_xlsx.add-subtotal-to	הוסף סכום ביניים ל
+_xlsx.subtotal	סכום ביניים
+_xlsx.unhide-workbook	בטל הסתרת חוברת
+_xlsx.to-show-the-workbook-again-choose-unhide-window	כדי להציג שוב את החוברת, בחר בטל הסתרת חלון.
+_xlsx.enter-the-list-range-correctly-for-example-a1-c1	הזן את טווח הרשימה כראוי (למשל A1:C10).
+_xlsx.advanced	מתקדם
+_xlsx.min-to-max-arguments	{min} עד {max} ארגומנטים
+_xlsx.style-name	שם סגנון
+_xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	הזן מספר שלם מ-0 עד 500 למרווח בין האלמנטים.
+_xlsx.apply-template	החל תבנית…
+_xlsx.show-axis-title	הצג כותרת ציר
+_xlsx.minor-gridlines	קווי רשת משניים
+_xlsx.series-options	אפשרויות סדרה
+_xlsx.show-legend-keys	הצג מפתחות מקרא
+_xlsx.display-r-squared-value-on-chart	הצג ערך R בריבוע בתרשים
+_xlsx.end-cap	קצה סיום
+_xlsx.please-add-a-source-range	הוסף טווח מקור.
+_xlsx.all-references	כל ההפניות
+_xlsx.custom-views-can-t-be-used-because-the-workbook	לא ניתן להשתמש בתצוגות מותאמות אישית מכיוון שהחוברת מכילה טבלאות.
+_xlsx.no-views-have-been-added	(לא נוספו תצוגות)
+_xlsx.add-view	הוסף תצוגה
+_xlsx.custom-views	תצוגות מותאמות אישית
+_xlsx.enter-a-positive-number-for-the-width	הזן מספר חיובי לרוחב.
+_xlsx.expanded-the-detail-data	הרחב את נתוני הפירוט.
+_xlsx.summarize-values-by	סכם ערכים לפי
+_xlsx.show-subtotals	הצג סכומי ביניים
+_xlsx.units	יחידות
+_xlsx.row-labels	תוויות שורות
+_xlsx.merge-and-center-cells	מזג ומרכז תאים
+_xlsx.show-row-grand-totals	הצג סכומים כוללים לשורות
+_xlsx.column-labels-caption	כיתוב תוויות עמודות
+_xlsx.pivottable-options	אפשרויות טבלת ציר
+_xlsx.text-box-n	תיבת טקסט {n}
+_xlsx.object-n	אובייקט {n}
+_xlsx.enter-a-valid-data-range	הזן טווח נתונים תקין.
+_xlsx.create-sparklines	צור ספרקליינים
+_xlsx.high-point	נקודה גבוהה
+_xlsx.show-axis	הצג ציר
+_xlsx.clear-selected-sparklines	נקה ספרקליינים שנבחרו
+_xlsx.range	טווח
+_xlsx.replace-current-subtotals	החלף סכומי ביניים קיימים
+_xlsx.circle-invalid-data	סמן נתונים לא תקינים בעיגול
+_xlsx.no-hidden-workbooks	(אין חוברות מוסתרות)
+_xlsx.unhide	בטל הסתרה…
+_xlsx.enter-a-valid-criteria-range-for-example-e1-f2	הזן טווח קריטריונים תקין (למשל E1:F2).
+_xlsx.list-range	טווח רשימה
+_xlsx.select-a-shape-or-chart	בחר צורה או תרשים.
+_xlsx.argument-n	ארגומנט {n}
+_xlsx.style-includes	הסגנון כולל
+_xlsx.enter-an-integer-from-100-to-100-for-series-over	הזן מספר שלם מ-100- עד 100 לחפיפת סדרות.
+_xlsx.data-labels	תוויות נתונים
+_xlsx.axis-type	סוג ציר
+_xlsx.logarithmic-scale	סקאלה לוגריתמית
+_xlsx.gap-width	רוחב רווח
+_xlsx.horizontal-border	גבול אופקי
+_xlsx.show-error-bars	הצג סרגלי שגיאה
+_xlsx.hidden-and-empty-cells	תאים מוסתרים וריקים
+_xlsx.consolidation-complete	האיחוד הושלם.
+_xlsx.no-ranges-have-been-added	(לא נוספו טווחים)
+_xlsx.enter-a-name-for-the-view	הזן שם לתצוגה.
+_xlsx.include-print-settings	• כלול הגדרות הדפסה
+_xlsx.settings-to-include-in-view	הגדרות לכלול בתצוגה
+_xlsx.failed-to-parse-the-formula	לא ניתן לפענח את הנוסחה.
+_xlsx.enter-the-rotation-as-a-number	הזן את הסיבוב כמספר.
+_xlsx.select-a-data-cell-in-the-pivottable	בחר תא נתונים בטבלת הציר.
+_xlsx.show-values-as	הצג ערכים כ
+_xlsx.show-subtotals-at-top-of-group	הצג סכומי ביניים בראש הקבוצה
+_xlsx.starting-at	מתחיל ב
+_xlsx.column-labels	תוויות עמודות
+_xlsx.autofit-column-widths-on-update	התאם רוחב עמודות אוטומטית בעדכון
+_xlsx.show-grand-totals-for-columns	הצג סכומים כוללים לעמודות
+_xlsx.header-code	כותרת עליונה: {code}
+_xlsx.document-properties	מאפייני מסמך
+_xlsx.picture-n	תמונה {n}
+_xlsx.there-are-no-shapes-or-pictures	אין צורות או תמונות.
+_xlsx.enter-a-valid-location-range	הזן טווח מיקום תקין.
+_xlsx.line-color	צבע קו
+_xlsx.negative-points	נקודות שליליות
+_xlsx.date-axis	ציר תאריכים
+_xlsx.clear-group	נקה קבוצה
+_xlsx.at-each-change-in	בכל שינוי ב
+_xlsx.page-break-between-groups	מעבר עמוד בין קבוצות
+_xlsx.clear-validation-circles	נקה עיגולי אימות
+_xlsx.unhide-window	בטל הסתרת חלון
+_xlsx.enter-a-valid-extract-range-for-example-h1	הזן טווח חילוץ תקין (למשל H1).
+_xlsx.criteria-range	טווח קריטריונים
+_xlsx.n-arguments	{n} ארגומנטים
+_xlsx.enter-a-style-name	הזן שם סגנון.
+_xlsx.new-cell-style	סגנון תא חדש
+_xlsx.marker	סמן
+_xlsx.categories-in-reverse-order	קטגוריות בסדר הפוך
+_xlsx.secondary-value-axis	ציר ערכים משני
+_xlsx.series-overlap	חפיפת סדרות
+_xlsx.vertical-border	גבול אנכי
+_xlsx.function	פונקציה
+_xlsx.use-labels-in	השתמש בתוויות ב
+_xlsx.a-view-with-this-name-already-exists	כבר קיימת תצוגה בשם זה.
+_xlsx.include-hidden-rows-columns-and-filter-settings	• כלול שורות ועמודות מוסתרות והגדרות מסנן
+_xlsx.print-settings	הגדרות הדפסה
+_xlsx.enter-a-number-for-the-horizontal-position	הזן מספר למיקום האופקי.
+_xlsx.there-are-no-value-fields	אין שדות ערכים.
+_xlsx.calculation-type-show-values-as	סוג חישוב (הצג ערכים כ)
+_xlsx.layout	פריסה
+_xlsx.field	שדה
+_xlsx.ending-at	מסתיים ב
+_xlsx.pivottable-name	שם טבלת הציר
+_xlsx.preserve-cell-formatting-on-update	שמור עיצוב תאים בעדכון
+_xlsx.grand-total-caption	כיתוב סך כולל
+_xlsx.enter-a-title	הזן כותרת.
+_xlsx.chart-n	תרשים {n}
+_xlsx.enter-a-number-in-the-first-cell	הזן מספר בתא הראשון.
+_xlsx.the-data-range-and-the-destination-range-don-t-h	לטווח הנתונים ולטווח היעד אין אותו צורה.
+_xlsx.first-point	נקודה ראשונה
+_xlsx.date-range	טווח תאריכים
+_xlsx.sparklines	ספרקליינים
+_xlsx.use-function	השתמש בפונקציה
+_xlsx.summary-below-data	סיכום מתחת לנתונים
+_xlsx.this-can-t-be-done-because-the-workbook-window-i	לא ניתן לבצע זאת מכיוון שחלון החוברת מוגן.
+_xlsx.the-workbook-is-hidden	החוברת מוסתרת.
+_xlsx.flash-fill-could-not-determine-values	מילוי מהיר לא הצליח לזהות את הערכים. הזן דוגמאות בעמודה ונסה שוב.
+_xlsx.enter-a-scenario-name	הזן שם תרחיש.
+_xlsx.specify-the-changing-cells	ציין את התאים המשתנים.
+_xlsx.specify-the-result-cells	ציין את תאי התוצאה.
+_xlsx.scenarios-colon	תרחישים
+_xlsx.no-scenarios-defined	(לא הוגדרו תרחישים)
+_xlsx.changing-cells-colon	תאים משתנים
+_xlsx.comment-colon	הערה
+_xlsx.edit-ellipsis	ערוך…
+_xlsx.merge-ellipsis	מזג…
+_xlsx.summary-ellipsis	סיכום…
+_xlsx.scenario-name-colon	שם תרחיש
+_xlsx.load-values	טען ערכים
+_xlsx.values-for-each-changing-cell-colon	ערכים לכל תא משתנה
+_xlsx.scenario-summary-report	סיכום תרחישים
+_xlsx.result-cells-colon	תאי תוצאה (מופרדים בפסיקים או טווח)
+_xlsx.merge-scenarios	מזג תרחישים
+_xlsx.select-the-sheet-to-copy-scenarios-from	בחר את הגיליון שממנו להעתיק תרחישים
+_xlsx.no-other-sheets	(אין גיליונות אחרים)
+_xlsx.scenario-manager	מנהל תרחישים
+xlsx.format-pane.custom	מותאם אישית
+xlsx.format-pane.border-inside	פנימי
+xlsx.format-pane.border-hint	לחץ על קו בדוגמה כדי להוסיף אותו או להסיר אותו. בחר את סגנון הקו והצבע למעלה.
+xlsx.toolbar.function-item	{name} ({label})
+xlsx.currency.jpy	¥ יפנית
+xlsx.currency.usd	$ אנגלית (ארצות הברית)
+xlsx.currency.gbp	£ אנגלית (בריטניה)
+xlsx.currency.eur	€ יורו (€ 123)
+xlsx.currency.cny	¥ סינית (סין)
+xlsx.currency.chf	CHF פרנק שוויצרי
+xlsx.currency.more	עוד פורמטים חשבונאיים…
+xlsx.analysis.out.column	עמודה
+xlsx.analysis.out.row	שורה
+xlsx.analysis.out.x-variable	משתנה X
+xlsx.analysis.out.mean	ממוצע
+xlsx.analysis.out.standard-error	שגיאה תקנית
+xlsx.analysis.out.median	חציון
+xlsx.analysis.out.mode	שכיח
+xlsx.analysis.out.standard-deviation	סטיית תקן
+xlsx.analysis.out.sample-variance	שונות מדגם
+xlsx.analysis.out.kurtosis	קורטוזיס
+xlsx.analysis.out.skewness	הטיה
+xlsx.analysis.out.range	טווח
+xlsx.analysis.out.minimum	מינימום
+xlsx.analysis.out.maximum	מקסימום
+xlsx.analysis.out.sum	סכום
+xlsx.analysis.out.count	ספירה
+xlsx.analysis.out.largest	הגדול ביותר
+xlsx.analysis.out.smallest	הקטן ביותר
+xlsx.analysis.out.confidence-level	רמת ביטחון
+xlsx.analysis.out.point	נקודה
+xlsx.analysis.out.rank	דירוג
+xlsx.analysis.out.percent	אחוז
+xlsx.analysis.out.bin	קבוצה
+xlsx.analysis.out.frequency	תדירות
+xlsx.analysis.out.more	עוד
+xlsx.analysis.out.cumulative	אחוז מצטבר
+xlsx.analysis.out.summary-output	פלט סיכום
+xlsx.analysis.out.regression-statistics	סטטיסטיקות רגרסיה
+xlsx.analysis.out.multiple-r	R מרובה
+xlsx.analysis.out.r-square	R בריבוע
+xlsx.analysis.out.adjusted-r-square	R בריבוע מתוקן
+xlsx.analysis.out.observations	תצפיות
+xlsx.analysis.out.anova	ANOVA
+xlsx.analysis.out.df	דרגות חופש
+xlsx.analysis.out.ss	סכום ריבועים
+xlsx.analysis.out.ms	ממוצע ריבועים
+xlsx.analysis.out.f	F
+xlsx.analysis.out.significance-f	מובהקות F
+xlsx.analysis.out.regression	רגרסיה
+xlsx.analysis.out.residual	שארית
+xlsx.analysis.out.total	סך הכול
+xlsx.analysis.out.coefficients	מקדמים
+xlsx.analysis.out.t-stat	סטטיסטיקה t
+xlsx.analysis.out.p-value	ערך P
+xlsx.analysis.out.lower	תחתון
+xlsx.analysis.out.upper	עליון
+xlsx.analysis.out.intercept	חותך
+xlsx.analysis.out.residual-output	פלט שאריות
+xlsx.analysis.out.observation	תצפית
+xlsx.analysis.out.predicted-y	Y חזוי
+xlsx.analysis.out.residuals	שאריות
+xlsx.analysis.out.standard-residuals	שאריות תקניות
+xlsx.analysis.out.t-paired	מבחן t: שני מדגמים מזווגים לממוצעים
+xlsx.analysis.out.t-equal	מבחן t: שני מדגמים עם שונויות שוות
+xlsx.analysis.out.t-unequal	מבחן t: שני מדגמים עם שונויות שונות
+xlsx.analysis.out.z-test	מבחן z: שני מדגמים לממוצעים
+xlsx.analysis.out.f-test	מבחן F: שני מדגמים לשונויות
+xlsx.analysis.out.variable-1	משתנה 1
+xlsx.analysis.out.variable-2	משתנה 2
+xlsx.analysis.out.variance	שונות
+xlsx.analysis.out.pearson	מתאם פירסון
+xlsx.analysis.out.pooled-variance	שונות משולבת
+xlsx.analysis.out.hypothesized-diff	הפרש ממוצעים משוער
+xlsx.analysis.out.p-t-one	P(T<=t) חד-זנבי
+xlsx.analysis.out.t-crit-one	t קריטי חד-זנבי
+xlsx.analysis.out.p-t-two	P(T<=t) דו-זנבי
+xlsx.analysis.out.t-crit-two	t קריטי דו-זנבי
+xlsx.analysis.out.known-variance	שונות ידועה
+xlsx.analysis.out.z	z
+xlsx.analysis.out.p-z-one	P(Z<=z) חד-זנבי
+xlsx.analysis.out.z-crit-one	z קריטי חד-זנבי
+xlsx.analysis.out.p-z-two	P(Z<=z) דו-זנבי
+xlsx.analysis.out.z-crit-two	z קריטי דו-זנבי
+xlsx.analysis.out.p-f-one	P(F<=f) חד-זנבי
+xlsx.analysis.out.f-crit-one	F קריטי חד-זנבי
+xlsx.analysis.out.anova-single	Anova: גורם יחיד
+xlsx.analysis.out.anova-two-without	Anova: שני גורמים ללא שכפול
+xlsx.analysis.out.anova-two-with	Anova: שני גורמים עם שכפול
+xlsx.analysis.out.summary	סיכום
+xlsx.analysis.out.groups	קבוצות
+xlsx.analysis.out.sample-count	ספירה
+xlsx.analysis.out.average	ממוצע
+xlsx.analysis.out.source	מקור השונות
+xlsx.analysis.out.between	בין קבוצות
+xlsx.analysis.out.within	בתוך קבוצות
+xlsx.analysis.out.f-crit	F קריטי
+xlsx.analysis.out.rows	שורות
+xlsx.analysis.out.columns	עמודות
+xlsx.analysis.out.error	שגיאה
+xlsx.analysis.out.sample	מדגם
+xlsx.analysis.out.interaction	אינטראקציה
+xlsx.analysis.out.within-error	בתוך
+xlsx.data-analysis	ניתוח נתונים…
+xlsx.analysis.title	ניתוח נתונים
+xlsx.analysis.tool.anova-single	Anova: גורם יחיד
+xlsx.analysis.tool.anova-two-with	Anova: שני גורמים עם שכפול
+xlsx.analysis.tool.anova-two-without	Anova: שני גורמים ללא שכפול
+xlsx.analysis.tool.correlation	מתאם
+xlsx.analysis.tool.covariance	קו-שונות
+xlsx.analysis.tool.descriptive	סטטיסטיקה תיאורית
+xlsx.analysis.tool.exponential-smoothing	החלקה מעריכית
+xlsx.analysis.tool.f-test	מבחן F: שני מדגמים לשונויות
+xlsx.analysis.tool.fourier	ניתוח פורייה
+xlsx.analysis.tool.histogram	היסטוגרמה
+xlsx.analysis.tool.moving-average	ממוצע נע
+xlsx.analysis.tool.random	יצירת מספרים אקראיים
+xlsx.analysis.tool.rank	דירוג ואחוזון
+xlsx.analysis.tool.regression	רגרסיה
+xlsx.analysis.tool.sampling	דגימה
+xlsx.analysis.tool.t-paired	מבחן t: שני מדגמים מזווגים לממוצעים
+xlsx.analysis.tool.t-equal	מבחן t: שני מדגמים עם שונויות שוות
+xlsx.analysis.tool.t-unequal	מבחן t: שני מדגמים עם שונויות שונות
+xlsx.analysis.tool.z-test	מבחן z: שני מדגמים לממוצעים
+xlsx.analysis.dist.uniform	אחידה
+xlsx.analysis.dist.normal	נורמלית
+xlsx.analysis.dist.bernoulli	ברנולי
+xlsx.analysis.dist.binomial	בינומית
+xlsx.analysis.dist.poisson	פואסון
+xlsx.analysis.dist.patterned	מבוססת תבנית
+xlsx.analysis.dist.discrete	בדידה
+xlsx.analysis.field.tool	כלי ניתוח
+xlsx.analysis.field.input	טווח קלט
+xlsx.analysis.field.input-y	טווח קלט Y
+xlsx.analysis.field.input-x	טווח קלט X
+xlsx.analysis.field.variable-1	טווח משתנה 1
+xlsx.analysis.field.variable-2	טווח משתנה 2
+xlsx.analysis.field.bins	טווח קבוצות (אופציונלי)
+xlsx.analysis.field.discrete-range	טווח ערכים והסתברויות
+xlsx.analysis.field.grouped-by	מקובץ לפי
+xlsx.analysis.field.labels	תוויות בשורה הראשונה (ובעמודה)
+xlsx.analysis.field.alpha	אלפא
+xlsx.analysis.field.rows-per-sample	שורות לכל מדגם
+xlsx.analysis.field.confidence-level	רמת ביטחון
+xlsx.analysis.field.kth-largest	k-הגדול (ריק: אין)
+xlsx.analysis.field.kth-smallest	k-הקטן (ריק: אין)
+xlsx.analysis.field.hypothesized-diff	הפרש ממוצעים משוער
+xlsx.analysis.field.variance-1	שונות משתנה 1 (ידועה)
+xlsx.analysis.field.variance-2	שונות משתנה 2 (ידועה)
+xlsx.analysis.field.interval	מרווח
+xlsx.analysis.field.damping	גורם שיכוך
+xlsx.analysis.field.period	תקופה (ריק: אקראי)
+xlsx.analysis.field.random-count	מספר מדגמים אקראיים
+xlsx.analysis.field.variables	מספר משתנים
+xlsx.analysis.field.count	מספר המספרים האקראיים
+xlsx.analysis.field.seed	ערך התחלתי לאקראיות (ריק: כל ערך)
+xlsx.analysis.field.distribution	התפלגות
+xlsx.analysis.field.between	בין
+xlsx.analysis.field.and	ל
+xlsx.analysis.field.mean	ממוצע
+xlsx.analysis.field.standard-deviation	סטיית תקן
+xlsx.analysis.field.p-value	ערך p
+xlsx.analysis.field.trials	מספר ניסויים
+xlsx.analysis.field.lambda	למבדה
+xlsx.analysis.field.from	מ
+xlsx.analysis.field.to	עד
+xlsx.analysis.field.step	צעד
+xlsx.analysis.field.repeat-each	חזור על כל מספר
+xlsx.analysis.field.repeat-sequence	חזור על הסדרה
+xlsx.analysis.field.output	טווח פלט (התא הפינתי העליון)
+xlsx.analysis.flag.pareto	פארטו (היסטוגרמה ממוינת)
+xlsx.analysis.flag.cumulative	אחוז מצטבר
+xlsx.analysis.flag.constant-zero	הקבוע הוא אפס
+xlsx.analysis.flag.residuals	שאריות
+xlsx.analysis.flag.standard-residuals	שאריות מנורמלות
+xlsx.analysis.flag.standard-errors	שגיאות תקניות
+xlsx.analysis.flag.inverse	טרנספורמציה הפוכה
+xlsx.analysis.flag.chart-output	פלט תרשים
+xlsx.analysis.message.bad-range	הזן טווח תאים כמו A1:C10 (ולא "{text}").
+xlsx.analysis.message.no-sheet	אין גיליון בשם "{name}".
+xlsx.analysis.message.no-data	אין נתונים לניתוח.
+xlsx.analysis.message.bad-number	הזן מספר עבור "{name}".
+xlsx.analysis.message.regression	לא ניתן לחשב את הרגרסיה (מעט מדי שורות, או שמשתני X תלויים זה בזה).
+xlsx.analysis.message.paired-size	לשני הטווחים של מבחן מזווג צריך להיות אותו מספר ערכים.
+xlsx.analysis.message.anova-blank	בטווח הקלט יש תא ריק או תא שאינו מספרי.
+xlsx.analysis.message.anova-size	בטווח הקלט צריך להיות לפחות שתי שורות ושתי עמודות של נתונים.
+xlsx.analysis.message.rows-per-sample	מספר השורות לכל מדגם חייב לחלק את שורות הנתונים שווה בשווה.
+xlsx.analysis.message.interval	הזן מספר שלם של 1 ומעלה עבור המרווח.
+xlsx.analysis.message.damping	גורם השיכוך חייב להיות בין 0 ל-1.
+xlsx.analysis.message.sampling	הזן תקופה או מספר מדגמים אקראיים, לא את שניהם.
+xlsx.analysis.message.random-size	הזן 1 עד 256 משתנים ו-1 עד 100,000 מספרים.
+xlsx.analysis.message.random-parameters	הפרמטרים של ההתפלגות אינם תקינים.
+xlsx.analysis.message.discrete	התפלגות בדידה צריכה ערכים בעמודה הראשונה והסתברויות בעמודה השנייה.
+xlsx.analysis.message.fourier-blank	הקלט לפורייה חייב להכיל מספרים בלבד.
+xlsx.analysis.message.fourier-size	מספר הערכים חייב להיות חזקה של 2, עד 4096.
+xlsx.analysis.message.done	הניתוח נכתב אל {range}.
+xlsx.autocorrect	אפשרויות תיקון אוטומטי…
+xlsx.autocorrect.title	תיקון אוטומטי
+xlsx.autocorrect.two-initials	תקן שתי אותיות גדולות בתחילת מילה
+xlsx.autocorrect.sentences	הפוך את האות הראשונה במשפטים לגדולה
+xlsx.autocorrect.days	הפוך שמות ימים לאותיות גדולות בתחילתם
+xlsx.autocorrect.caps-lock	תקן שימוש שגוי במקש Caps Lock
+xlsx.autocorrect.replace	החלף טקסט תוך כדי הקלדה
+xlsx.autocorrect.as-you-type	השתמש בתיקון אוטומטי תוך כדי הקלדה
+xlsx.autocorrect.spell-as-you-type	סמן מילים שגויות תוך כדי הקלדה
+xlsx.autocorrect.replace-box	החלף
+xlsx.autocorrect.with-box	ב
+xlsx.solver	כלי פתרון…
+xlsx.solver.title	פרמטרים של כלי הפתרון
+xlsx.solver.objective	הגדר תא יעד
+xlsx.solver.goal-max	מקסימום
+xlsx.solver.goal-min	מינימום
+xlsx.solver.goal-value	ערך של
+xlsx.solver.variables	על ידי שינוי תאי המשתנים
+xlsx.solver.constraints	בכפוף למגבלות
+xlsx.solver.cell-reference	הפניה לתא
+xlsx.solver.constraint-value	מגבלה (מספר או תא)
+xlsx.solver.add	הוסף
+xlsx.solver.change	שנה
+xlsx.solver.delete	מחק
+xlsx.solver.non-negative	הפוך משתנים ללא מגבלה לאי-שליליים
+xlsx.solver.method	בחר שיטת פתרון
+xlsx.solver.precision	דיוק המגבלות
+xlsx.solver.convergence	התכנסות
+xlsx.solver.integer-tolerance	אופטימליות שלמה
+xlsx.solver.max-iterations	מספר איטרציות מרבי (ריק: אין)
+xlsx.solver.max-time	זמן מרבי (ריק: אין)
+xlsx.solver.max-time-unit	ש׳
+xlsx.solver.solve	פתור
+xlsx.solver.keep	שמור את פתרון כלי הפתרון
+xlsx.solver.restore	שחזר את הערכים המקוריים
+xlsx.solver.answer-report	דוח תשובות
+xlsx.solver.sensitivity-report	דוח רגישות
+xlsx.solver.limits-report	דוח גבולות
+xlsx.solver.bad-objective	הגדר תא יעד חייב להיות תא בודד.
+xlsx.solver.bad-variables	הזן את תאי המשתנים, למשל $B$1:$B$3.
+xlsx.solver.bad-constraint	מגבלה צריכה הפניה לתא, ועבור <=, = ו->= גם מספר או תא.
+xlsx.solver.bad-number	הזן מספר באפשרויות.
+xlsx.solver.rel.le	<=
+xlsx.solver.rel.eq	=
+xlsx.solver.rel.ge	>=
+xlsx.solver.rel.int	int
+xlsx.solver.rel.bin	bin
+xlsx.solver.rel.dif	dif
+xlsx.solver.method.grg	GRG לא ליניארי
+xlsx.solver.method.simplex	Simplex LP
+xlsx.solver.method.evolutionary	אבולוציוני
+xlsx.solver.status.optimal	כלי הפתרון מצא פתרון. כל המגבלות ותנאי האופטימליות מתקיימים.
+xlsx.solver.status.converged	כלי הפתרון התכנס לפתרון הנוכחי. כל המגבלות מתקיימות.
+xlsx.solver.status.infeasible	כלי הפתרון לא מצא פתרון אפשרי.
+xlsx.solver.status.unbounded	ערכי תא היעד אינם מתכנסים.
+xlsx.solver.status.iteration-limit	הגיע למספר האיטרציות המרבי. כל המגבלות מתקיימות, אבל הפתרון עשוי שלא להיות אופטימלי.
+xlsx.solver.status.stopped	כלי הפתרון נעצר בזמן המרבי. כל המגבלות מתקיימות.
+xlsx.solver.status.not-linear	לא מתקיימים תנאי הליניאריות שנדרשים על ידי כלי ה-LP הזה.
+xlsx.solver.status.missing-bounds	השיטה האבולוציונית דורשת גבול עליון וגבול תחתון לכל תאי המשתנים.
+xlsx.solver.status.bad-model	לא ניתן לחשב את המודל: תא שהוא משתמש בו אינו מספר.
+xlsx.solver.report.title	דוח תשובות
+xlsx.solver.report.worksheet	גיליון עבודה: {sheet}
+xlsx.solver.report.goal-value	ערך של {value}
+xlsx.solver.report.objective-cell	תא יעד ({goal})
+xlsx.solver.report.variable-cells	תאי משתנים
+xlsx.solver.report.constraints	מגבלות
+xlsx.solver.report.cell	תא
+xlsx.solver.report.name	שם
+xlsx.solver.report.original	ערך מקורי
+xlsx.solver.report.final	ערך סופי
+xlsx.solver.report.integer	שלם
+xlsx.solver.report.cell-value	ערך תא
+xlsx.solver.report.formula	נוסחה
+xlsx.solver.report.status	מצב
+xlsx.solver.report.slack	שולי
+xlsx.solver.report.binding	מחייב
+xlsx.solver.report.not-binding	לא מחייב
+xlsx.solver.report.continuous	רציף
+xlsx.solver.report.reduced-cost	עלות מופחתת
+xlsx.solver.report.objective-coefficient	מקדם יעד
+xlsx.solver.report.allowable-increase	עלייה מותרת
+xlsx.solver.report.allowable-decrease	ירידה מותרת
+xlsx.solver.report.shadow-price	מחיר צל
+xlsx.solver.report.constraint-rhs	אגף ימין של המגבלה
+xlsx.solver.report.value	ערך
+xlsx.solver.report.lower-limit	גבול תחתון
+xlsx.solver.report.upper-limit	גבול עליון
+xlsx.solver.report.objective-result	תוצאת היעד
+xlsx.forecast-sheet	גיליון תחזית…
+xlsx.forecast.title	גיליון תחזית
+xlsx.forecast.field.timeline	טווח ציר זמן
+xlsx.forecast.field.values	טווח ערכים
+xlsx.forecast.field.end	סוף התחזית
+xlsx.forecast.field.confidence	רווח סמך
+xlsx.forecast.field.chart	סוג תרשים
+xlsx.forecast.chart-line	קו
+xlsx.forecast.chart-column	עמודה
+xlsx.forecast.field.statistics	כלול סטטיסטיקות תחזית
+xlsx.forecast.create	צור
+xlsx.forecast.sheet-name	תחזית
+xlsx.forecast.timeline	ציר זמן
+xlsx.forecast.values	ערכים
+xlsx.forecast.forecast	תחזית
+xlsx.forecast.lower	גבול סמך תחתון
+xlsx.forecast.upper	גבול סמך עליון
+xlsx.forecast.statistics	סטטיסטיקות תחזית
+xlsx.forecast.slope	שיפוע
+xlsx.forecast.intercept	חותך
+xlsx.forecast.r-squared	R בריבוע
+xlsx.forecast.standard-error	שגיאה תקנית
+xlsx.forecast.confidence-level	רמת ביטחון
+xlsx.forecast.message.sizes	לציר הזמן ולערכים יש מספר שונה של תאים.
+xlsx.forecast.message.not-numbers	ציר הזמן והערכים חייבים להיות מספרים (תאריכים) ללא תאים ריקים או טקסט.
+xlsx.forecast.message.end	הזן תאריך או מספר עבור סוף התחזית.
+xlsx.forecast.message.done	נוצר הגיליון "{name}".
+xlsx.forecast.error.too-few	נדרשות לפחות 3 נקודות נתונים.
+xlsx.forecast.error.not-ascending	ציר הזמן חייב להיות בסדר עולה.
+xlsx.forecast.error.irregular	הצעדים בציר הזמן אינם קבועים (נדרשים מספרים בצעדים שווים, או תאריכים באותו יום בכל חודש או שנה).
+xlsx.forecast.error.end-too-early	סוף התחזית חייב להיות אחרי נקודת הנתונים האחרונה.
+xlsx.forecast.error.confidence	רווח הסמך חייב להיות גדול מ-0 וקטן מ-100.
+xlsx.forecast.error.too-long	התחזית ארוכה מדי (עד 5000 נקודות).
+xlsx.forecast.field.start	התחלת התחזית
+xlsx.forecast.field.seasonality	עונתיות
+xlsx.forecast.seasonality-auto	זהה אוטומטית
+xlsx.forecast.seasonality-manual	הגדר ידנית
+xlsx.forecast.field.data-completion	מלא נקודות חסרות באמצעות
+xlsx.forecast.completion-interpolate	אינטרפולציה
+xlsx.forecast.completion-zero	אפסים
+xlsx.forecast.field.aggregation	אגד כפילויות באמצעות
+xlsx.forecast.agg-average	ממוצע
+xlsx.forecast.agg-count	ספירה
+xlsx.forecast.agg-counta	ספירה לא ריקה
+xlsx.forecast.agg-max	מקסימום
+xlsx.forecast.agg-median	חציון
+xlsx.forecast.agg-min	מינימום
+xlsx.forecast.agg-sum	סכום
+xlsx.forecast.message.start	הזן תאריך או מספר עבור התחלת התחזית.
+xlsx.forecast.error.seasonality	הזן מספר שלם 0 ומעלה עבור העונתיות.
+xlsx.forecast.error.start-after-end	התחלת התחזית חייבת להיות לפני סוף התחזית.
+xlsx.forecast.error.start-too-late	התחלת התחזית חייבת להיות לא אחרי נקודת הנתונים האחרונה.
+xlsx.forecast.error.start-too-early	התחלת התחזית חייבת להיות לא לפני נקודת הנתונים הראשונה.
+xlsx.error-options	אפשרויות בדיקת שגיאות…
+xlsx.error-options.title	בדיקת שגיאות
+xlsx.error-options.background	אפשר בדיקת שגיאות ברקע
+xlsx.error-options.number-as-text	מספרים מעוצבים כטקסט או שמקדימה אותם גרש
+xlsx.error-options.eval-error	תאים המכילים נוסחאות שמובילות לשגיאה
+xlsx.error-options.inconsistent-formula	נוסחאות שאינן עקביות עם נוסחאות אחרות באזור
+xlsx.error-options.two-digit-year	תאים המכילים שנים המיוצגות בשתי ספרות
+xlsx.error-options.unlocked-formula	תאים לא נעולים המכילים נוסחאות
+xlsx.error-options.empty-cell-reference	נוסחאות המתייחסות לתאים ריקים
+xlsx.error-options.formula-range	נוסחאות שמשמיטות תאים באזור
+xlsx.error-options.calculated-column	נוסחה לא עקבית בעמודה מחושבת בטבלאות
+xlsx.error-options.list-data-validation	תאים עם נתונים לא תקינים בטבלאות או ברשימות
+xlsx.error-options.reset-ignored	אפס שגיאות שהתעלמו מהן
+xlsx.error.number-as-text	המספר בתא זה מעוצב כטקסט או שמקדימה אותו גרש.
+xlsx.error.eval-error	הנוסחה בתא זה מובילה לשגיאה.
+xlsx.error.inconsistent-formula	נוסחה זו אינה עקבית עם הנוסחאות שסביבה.
+xlsx.error.two-digit-year	תא זה מכיל שנה המיוצגת בשתי ספרות.
+xlsx.error.unlocked-formula	תא זה מכיל נוסחה והוא אינו נעול.
+xlsx.error.empty-cell-reference	נוסחה זו מתייחסת לתא ריק.
+xlsx.error.formula-range	נוסחה זו משמיטה תאים סמוכים.
+xlsx.error.calculated-column	נוסחה זו אינה עקבית עם שאר הנוסחאות בעמודה זו.
+xlsx.error.list-data-validation	הערך בתא זה אינו תואם להגבלות אימות הנתונים.
+xlsx.error-restore-column	שחזר לנוסחה של העמודה המחושבת
+xlsx.external.file-not-found	החוברת "{name}" לא נמצאה לצד חוברת זו.
+xlsx.export-without-macros	ייצא בלי מאקרו…
+xlsx.ink	צייר…
+xlsx.ink.title	ציור
+xlsx.ink.pen	עט
+xlsx.ink.pencil	עיפרון
+xlsx.ink.highlighter	מדגיש
+xlsx.ink.eraser	מחק
+xlsx.ink.lasso	בחירת למסו
+xlsx.ink.select	בחר
+xlsx.ink.off	כבוי
+xlsx.ink.color	צבע
+xlsx.ink.effects	אפקטים
+xlsx.ink.effect.rainbow	קשת
+xlsx.ink.effect.galaxy	גלקסיה
+xlsx.ink.effect.lava	לבה
+xlsx.ink.effect.ocean	אוקיינוס
+xlsx.ink.effect.rose-gold	זהב ורוד
+xlsx.ink.effect.gold	זהב
+xlsx.ink.effect.silver	כסף
+xlsx.ink.effect.bronze	ברונזה
+xlsx.ink.width	עובי
+xlsx.ink.width-pt	{pt} נק׳
+xlsx.ink.mouse	צייר בעכבר (כבוי: עט או מגע בלבד)
+xlsx.ink.to-shape	המר דיו לצורה
+xlsx.ink.name	דיו {n}
+xlsx.ink.message.no-ink	בחר קודם קו דיו.
+xlsx.ink.message.not-recognized	הקו אינו נראה כמו קו ישר, מלבן, אליפסה או משולש.
+xlsx.ink.message.converted	הדיו הומר לצורה.
+xlsx.insert-slicer	מפלח…
+xlsx.slicer-insert.title	הוספת מפלחים
+xlsx.slicer-insert.select-table	בחר קודם תא בטבלה או בטבלת ציר.
+xlsx.slicer-insert.choose	סמן לפחות שדה אחד.
+xlsx.slicer-insert.choose-fields	שדות שייצרו להם מפלחים
+xlsx.slicer-insert.cache-prefix	מפלח_
+xlsx.slicer-settings	הגדרות מפלח…
+xlsx.slicer-settings.title	הגדרות מפלח
+xlsx.slicer-settings.select	בחר קודם מפלח.
+xlsx.slicer-settings.caption	כיתוב כותרת
+xlsx.slicer-settings.show-caption	הצג כותרת
+xlsx.slicer-settings.columns	מספר עמודות
+xlsx.slicer-settings.height	גובה לחצן
+xlsx.slicer-settings.connections	חיבורי דוח: טבלאות ציר שהמפלח מסנן
+xlsx.slicer-settings.bad-number	עמודות: מספר שלם מ-1 עד 20; גובה: 5 עד 200 נק׳.
+xlsx.slicer-settings.connect-one	חבר לפחות טבלת ציר אחת.
+xlsx.links-banner.text	אזהרת אבטחה: חוברת זו מקושרת ל-{count} חוברות אחרות. הערכים הם אלה שנשמרו לאחרונה.
+xlsx.links-banner.update	עדכן ערכים
+xlsx.links-banner.edit	ערוך קישורים...
+xlsx.links-banner.close	סגור
+xlsx.links-banner.updated	עודכנו הערכים של {count} קישורים.
+xlsx.links-banner.partly	עודכנו {count} קישורים. קבצים שלא נמצאו: {missing}
+xlsx.query-from-table	מטבלה/טווח…
+xlsx.query-from-sqlite	מקובץ SQLite
+query.sqlite-tables	בחר טבלת SQLite
+query.sqlite-no-tables	לקובץ ה-SQLite אין טבלאות לייבוא
+xlsx.query-from-avro	מקובץ Avro
+xlsx.query-from-arrow-ipc	מקובץ Arrow IPC
+xlsx.query-from-json-lines	מקובץ JSON Lines
+xlsx.query-from-parquet	מקובץ Parquet
+xlsx.query-blank	שאילתה ריקה…
+xlsx.queries	שאילתות וחיבורים
+query.no-data	בחר תא עם נתונים.
+query.default-name	שאילתה
+query.step-failed	שגיאה בשלב {step}: {error}
+query.fill-in	מלא את "{field}".
+query.loaded	התוצאה של השאילתה נטענה.
+query.none	לחוברת זו אין שאילתות.
+query.summary	מקור: {source}   שלבים: {steps}
+query.edit	ערוך
+query.refresh	רענן
+query.delete	מחק
+query.deleted	השאילתה {name} נמחקה. הגיליון שנטען נשאר.
+query.refresh-failed	לא ניתן לרענן את {name}: {error}
+query.refreshed	{name} רוענן ({rows} שורות).
+query.queries-title	שאילתות וחיבורים
+query.editor-title	עורך שאילתות
+query.close-and-load	סגור וטען
+query.cancel	ביטול
+query.advanced-editor	עורך מתקדם
+query.manage-parameters	נהל פרמטרים
+query.parameters-note	כתוב את שם הפרמטר בין סוגריים מסולסלים בטקסט של מסנן או של החלפה כדי להשתמש בערכו.
+query.code-apply	החל
+query.code-note	ערוך את הקוד ולחץ על החל כדי לשנות את השלבים. הפונקציות הן אלה שמסכי השלבים כותבים.
+query.code-error.syntax	לא ניתן לקרוא את הקוד: {detail}
+query.code-error.source	לא ניתן לקרוא את המקור: {detail}
+query.code-error.function	לא ניתן להשתמש בפונקציה הזו: {detail}
+query.code-error.arguments	לא ניתן לקרוא את הארגומנטים של {detail} (הראשון חייב להיות שם השלב הקודם).
+query.code-error.result	כתוב את שם השלב האחרון אחרי "in": {detail}
+query.code-error.merge	מיזוג נכתב כשני שלבים: Table.NestedJoin ואחריו Table.ExpandTableColumn של העמודה המקוננת שלו (בשם השאילתה הממוזגת, עם השמות החדשים Query.Column): {detail}
+query.code-error.at-line	שורה {line}: {message}
+query.code-applied	הקוד הוחל על השלבים.
+query.code-source-failed	לא ניתן לטעון את נתוני המקור: {error}
+query.set-parameter	קבע
+query.applied-steps	שלבים שהוחלו
+query.source	מקור
+query.source-blank	שאילתה ריקה
+query.ok	אישור
+query.hint	בחר פעולה למעלה. כדי להשתמש בעמודות, בחר אותן לפי הכותרות שלהן קודם.
+query.status	{columns} עמודות, {rows} שורות
+query.tab.home	בית
+query.tab.transform	שינוי
+query.tab.add	הוסף עמודה
+query.tab.combine	שילוב
+query.op.promote	השתמש בשורה הראשונה ככותרות
+query.op.demote	השתמש בכותרות כשורה הראשונה
+query.op.change-type	שנה סוג
+query.op.change-type-locale	שנה סוג באמצעות אזור
+query.op.select-columns	בחר עמודות
+query.op.remove-columns	הסר עמודות
+query.op.rename	שנה שם לעמודה
+query.op.reorder	סדר מחדש עמודות
+query.op.filter	סנן שורות
+query.op.keep-top	שמור את השורות העליונות
+query.op.keep-bottom	שמור את השורות התחתונות
+query.op.remove-top	הסר את השורות העליונות
+query.op.remove-bottom	הסר את השורות התחתונות
+query.op.remove-duplicates	הסר כפילויות
+query.op.remove-blank-rows	הסר שורות ריקות
+query.op.remove-errors	הסר שגיאות
+query.op.replace-errors	החלף שגיאות
+query.op.sort	מיין
+query.op.split	פצל עמודה
+query.op.merge-columns	מזג עמודות
+query.op.replace	החלף ערכים
+query.op.replace-null	החלף ערכים ריקים
+query.op.fill-down	מלא למטה
+query.op.fill-up	מלא למעלה
+query.op.transpose	הפוך שורות לעמודות
+query.op.reverse	הפוך סדר שורות
+query.op.trim	גזור רווחים
+query.op.upper	אותיות גדולות
+query.op.lower	אותיות קטנות
+query.op.pivot	הפוך עמודה לציר
+query.op.unpivot	בטל ציר בעמודות
+query.op.unpivot-other	בטל ציר בעמודות אחרות
+query.op.group-by	קבץ לפי
+query.op.merge	מזג שאילתות
+query.op.append	צרף שאילתות
+query.op.add-column	עמודה מותאמת אישית
+query.op.add-conditional	עמודה מותנית
+query.op.add-index	עמודת אינדקס
+query.op.filter-date	מסנן תאריכים
+query.op.transform	טרנספורמציה
+query.op.alternate-rows	הסר שורות מתחלפות
+query.op.keep-range	שמור טווח שורות
+query.op.duplicate-column	שכפל עמודה
+query.op.filter-code	סינון שורות (בקוד)
+query.op.split-code	פיצול עמודה (בקוד)
+query.op.missing-field	שלב שמטפל בעמודות חסרות
+query.op.group-local	קיבוץ לפי (שורות סמוכות)
+query.field.column	עמודה
+query.field.columns	עמודות (מופרדות בפסיקים)
+query.field.type	סוג
+query.field.culture	אזור
+query.field.from	שמות ישנים (מופרדים בפסיקים)
+query.field.to	שמות חדשים (מופרדים בפסיקים, באותו סדר)
+query.field.comparison	תנאי
+query.field.value	ערך
+query.field.count	מספר שורות
+query.field.with	החלף ב
+query.field.order	סדר
+query.field.column2	עמודה שנייה
+query.field.order2	סדר שני
+query.field.by	פצל לפי
+query.field.separator	מפריד
+query.field.new-name	שם העמודה החדשה
+query.field.find	ערך לחיפוש
+query.field.whole	התאמה לתוכן התא כולו
+query.field.attribute	עמודה של שמות העמודות החדשות
+query.field.values	עמודת ערכים
+query.field.aggregate	צבירה
+query.field.attribute-name	שם עמודת המאפיין
+query.field.value-name	שם עמודת הערך
+query.field.name1	שם הצבירה 1
+query.field.aggregate1	צבירה 1
+query.field.column1	עמודה של צבירה 1
+query.field.name2	שם הצבירה 2 (אופציונלי)
+query.field.aggregate2	צבירה 2
+query.field.right	שאילתה או טבלה למיזוג
+query.field.left-keys	עמודות מפתח בטבלה זו
+query.field.right-keys	עמודות מפתח בטבלה האחרת
+query.field.join	סוג החיבור
+query.field.expand	עמודות להרחבה
+query.field.other	שאילתה או טבלה לצירוף
+query.field.formula	נוסחה (למשל [כמות] * [מחיר])
+query.field.output	אז
+query.field.comparison2	תנאי שני
+query.field.value2	ערך שני
+query.field.output2	אז (שני)
+query.field.otherwise	אחרת
+query.field.start	התחלה
+query.field.step	שלב
+query.field.logic	אופן החיבור בין שני התנאים
+query.field.when	תקופה
+query.field.unit	יחידה
+query.field.function	פונקציה
+query.field.offset	מספר השורות הראשונות לשמירה
+query.field.skip	מספר שורות להסרה (חוזר)
+query.field.take	מספר שורות לשמירה (חוזר)
+query.field.first-row	השורה הראשונה (1 היא העליונה)
+query.field.parameter-name	שם הפרמטר
+query.field.parameter-value	הערך הנוכחי
+query.parquet-pick-files	בחר את כל קובצי ה-Parquet לשאילתה זו
+query.parquet-file-count	נבחרו {count} קובצי Parquet
+query.parquet-columns	בחר עמודות Parquet
+query.parquet-unsupported	לא נתמך
+query.parquet-select-column	בחר לפחות עמודה נתמכת אחת.
+query.type.any	כל סוג
+query.type.text	טקסט
+query.type.whole	מספר שלם
+query.type.decimal	מספר עשרוני
+query.type.date	תאריך
+query.type.datetime	תאריך/שעה
+query.type.time	שעה
+query.type.logical	אמת/שקר
+query.type.currency	מספר עשרוני קבוע (מטבע)
+query.type.percentage	אחוזים
+query.type.int32	מספר שלם (32 סיביות)
+query.type.datetimezone	תאריך/שעה/אזור זמן
+query.type.duration	משך זמן
+query.culture.invariant	ברירת מחדל
+query.culture.en-us	אנגלית (ארצות הברית)
+query.culture.ja-jp	יפנית (יפן)
+query.culture.de-de	גרמנית (גרמניה)
+query.culture.fr-fr	צרפתית (צרפת)
+query.cmp.equals	שווה ל
+query.cmp.not-equals	אינו שווה ל
+query.cmp.greater	גדול מ
+query.cmp.greater-or-equal	גדול או שווה ל
+query.cmp.less	קטן מ
+query.cmp.less-or-equal	קטן או שווה ל
+query.cmp.contains	מכיל
+query.cmp.does-not-contain	אינו מכיל
+query.cmp.begins-with	מתחיל ב
+query.cmp.ends-with	מסתיים ב
+query.cmp.is-null	ריק
+query.cmp.is-not-null	אינו ריק
+query.cmp.does-not-begin-with	אינו מתחיל ב
+query.cmp.does-not-end-with	אינו מסתיים ב
+query.logic.and	וגם
+query.logic.or	או
+query.when.previous	הקודם
+query.when.current	הנוכחי (זה)
+query.when.next	הבא
+query.when.year-to-date	מתחילת השנה עד היום
+query.unit.day	יום/ימים
+query.unit.week	שבוע/שבועות
+query.unit.month	חודש/חודשים
+query.unit.quarter	רבעון/רבעונים
+query.unit.year	שנה/שנים
+query.split.positions	מיקומים (מ-0 ומעלה, מופרדים בפסיקים)
+query.fn.trim	ניקוי רווחים
+query.fn.upper	אותיות גדולות
+query.fn.lower	אותיות קטנות
+query.fn.proper	הפיכת האות הראשונה של כל מילה לגדולה
+query.fn.clean	הסרת תווי בקרה
+query.fn.length	אורך
+query.fn.round	עיגול (ערך: ספרות עשרוניות)
+query.fn.round-up	עיגול כלפי מעלה
+query.fn.round-down	עיגול כלפי מטה
+query.fn.abs	ערך מוחלט
+query.fn.sqrt	שורש ריבועי
+query.fn.year	שנה
+query.fn.month	חודש
+query.fn.day	יום
+query.fn.prefix	הוספת קידומת (ערך: טקסט)
+query.fn.suffix	הוספת סיומת (ערך: טקסט)
+query.agg.sum	סכום
+query.agg.average	ממוצע
+query.agg.min	מינימום
+query.agg.max	מקסימום
+query.agg.count	ספירת שורות
+query.agg.distinct	ספירת ערכים שונים
+query.agg.median	חציון
+query.agg.first	ללא צבירה (הערך הראשון)
+query.join.left	חיצוני שמאלי
+query.join.right	חיצוני ימני
+query.join.full	חיצוני מלא
+query.join.inner	פנימי (שורות תואמות בלבד)
+query.join.left-anti	אנטי שמאלי (שורות שמופיעות בראשונה בלבד)
+query.join.right-anti	אנטי ימני (שורות שמופיעות בשנייה בלבד)
+query.order.ascending	עולה
+query.order.descending	יורד
+query.split.delimiter	מפריד
+query.split.length	מספר תווים
+cells.insert-title	הוספה
+cells.delete-title	מחיקה
+cells.insert-menu	הוספה…
+cells.delete-menu	מחיקה…
+xlsx.forecast.alpha	אלפא
+xlsx.forecast.beta	בטא
+xlsx.forecast.gamma	גמא
+xlsx.forecast.mase	MASE
+xlsx.forecast.smape	SMAPE
+xlsx.forecast.mae	MAE
+xlsx.forecast.rmse	RMSE
+import-text.fixed-on	רוחב קבוע: פעיל
+import-text.fixed-off	רוחב קבוע: כבוי
+import-text.breaks	מיקומי פיצול (מספר תווים מההתחלה, מופרדים בפסיקים; ריק לאוטומטי)
+import-text.to-this-sheet	טעינה אל: הגיליון הזה
+import-text.to-new-sheet	טעינה אל: גיליון חדש
+xlsx.export-xls	חוברת Excel 97-2003 (.xls, כל החוברת)
+xls.left-out	נשמר. הפורמט הישן (.xls) אינו יכול להכיל את אלה, ולכן הם הושמטו: {items}
+xls.item.drawings	{n} תמונות, תרשימים או צורות
+xls.item.other	{n} הערות, עיצובים מותנים, אימותים או טבלאות
+xls.item.formulas	{n} נוסחאות שנשמרו כערכים שלהן
+xls.item.cells	{n} תאים מעבר לגבולות השורות והעמודות
+xls.separator	;
+xlsx.timeline.all-periods	כל התקופות
+xlsx.timeline.level.years	שנים
+xlsx.timeline.level.quarters	רבעונים
+xlsx.timeline.level.months	חודשים
+xlsx.timeline.level.days	ימים
+xlsx.timeline.year	{y}
+xlsx.timeline.quarter	רבעון {n}
+xlsx.timeline.month	{n}
+xlsx.timeline.year-quarter	{y} רבעון {n}
+xlsx.timeline.year-month	{y}/{n}
+xlsx.timeline.date	{y}/{m}/{d}
+xlsx.timeline.range	{a} - {b}
+xlsx.insert-timeline	ציר זמן…
+xlsx.timeline-insert.title	הוספת צירי זמן
+xlsx.timeline-insert.select-pivot	בחר קודם תא בטבלת ציר או בטבלה.
+xlsx.timeline-insert.choose	סמן לפחות שדה אחד.
+xlsx.timeline-insert.choose-fields	שדות שייווצרו עבורם צירי זמן
+xlsx.timeline-insert.cache-prefix	ציר זמן_
+xlsx.pivot-insert-timeline	הוספת ציר זמן…
+xlsx.get-data	קבלת נתונים
+xlsx.insert-cell-checkbox	תיבת סימון
+xlsx.insert-control	הוספת פקד טופס
+xlsx.insert-control.button	לחצן
+xlsx.insert-control.checkbox	פקד תיבת סימון
+xlsx.insert-control.radio	לחצן אפשרות
+xlsx.insert-control.dropdown	תיבת שילוב
+xlsx.insert-control.list	תיבת רשימה
+xlsx.insert-control.spin	לחצן סיבוב
+xlsx.insert-control.scroll	סרגל גלילה
+xlsx.insert-control.groupbox	תיבת קבוצה
+xlsx.insert-control.label	תווית
+xlsx.control-properties	עיצוב פקד…
+xlsx.control-properties.title	עיצוב פקד
+xlsx.control-properties.select	בחר קודם פקד טופס.
+xlsx.control-properties.text	טקסט כיתוב
+xlsx.control-properties.link	קישור לתא
+xlsx.control-properties.range	טווח קלט
+xlsx.control-properties.min	ערך מינימלי
+xlsx.control-properties.max	ערך מקסימלי
+xlsx.control-properties.step	שינוי מצטבר
+xlsx.control-properties.page	שינוי עמוד
+xlsx.control-properties.three-d	הצללה תלת-ממדית
+xlsx.control-properties.font	משפחת גופן
+xlsx.control-properties.font-size	גודל גופן
+xlsx.control-properties.text-color	צבע טקסט
+xlsx.design-mode	מצב עיצוב
+xlsx.design-mode.enabled	מצב עיצוב: פעיל
+xlsx.design-mode.disabled	מצב עיצוב: כבוי
+xlsx.view-code	הצגת קוד
+xlsx.view-code.no-code	אין קוד מאקרו VBA המשויך לגיליון זה.
+xlsx.view-code.control-info	פקד: {name} ({kind})
+xlsx.new-table-style	סגנון טבלה חדש…
+xlsx.new-table-style.title	סגנון טבלה חדש
+xlsx.new-table-style.select-table	בחר קודם תא בטבלה.
+xlsx.new-table-style.name	שם סגנון הטבלה
+xlsx.xml-source	מקור XML…
+xlsx.xml-source.title	מקור XML
+xlsx.xml-source.maps-in-workbook	מפות XML בחוברת זו
+xlsx.xml-source.no-maps	אין מפות XML בחוברת זו.
+xlsx.xml-map-properties	מאפייני מפת XML…
+xlsx.xml-map-properties.title	מאפייני מפת XML
+xlsx.xml-map-properties.name	שם
+xlsx.xml-map-properties.name-required	נא להזין שם.
+xlsx.xml-map-properties.root-element	אלמנט שורש
+xlsx.xml-map-properties.schema	סכמה
+xlsx.xml-map-properties.validate	אמת את הנתונים מול הסכמה בעת הייצוא
+xlsx.xml-map-properties.overwrite	החלף נתונים קיימים בנתונים חדשים
+xlsx.3d-model	מודל תלת-ממדי…
+xlsx.chart-ex.totals	הגדר כסך כולל (מפל)
+xlsx.chart-ex.bins	קבוצות (היסטוגרמה)
+xlsx.chart-ex.bin-width	רוחב קבוצה
+xlsx.chart-ex.bin-count	מספר קבוצות
+xlsx.chart-ex.underflow	קבוצת תחתית (ערכים קטנים או שווים ל-)
+xlsx.chart-ex.overflow	קבוצת עליון (ערכים גדולים מ-)
+xlsx.chart-ex.closed-right	כלול את הקצה הימני של כל מרווח
+xlsx.chart-ex.apply	החל קבוצות
+xlsx.chart-ex.bins-hint	השאר את הרוחב והמספר ריקים לקבוצות אוטומטיות.
+xlsx.chart-ex.box-whisker	הגדרות תיבה ושפם
+xlsx.chart-ex.box-mean-marker	הצג סמני ממוצע
+xlsx.chart-ex.box-mean-line	הצג קווי ממוצע
+xlsx.chart-ex.box-outliers	הצג נקודות חריגות
+xlsx.chart-ex.box-inclusive	כלול את החציון ברבעונים
+xlsx.chart-ex.treemap	הגדרות מפת עצים
+xlsx.chart-ex.treemap-overlapping	תוויות הורה חופפות
+xlsx.chart-ex.funnel	הגדרות משפך
+xlsx.chart-ex.pareto	הגדרות פארטו
+xlsx.chart-ex.gap-width	רוחב רווח
+xlsx.chart-ex.apply-gap	החל רוחב רווח
+xlsx.image.curl-missing	לא נמצא curl.
+xlsx.paste-picture	תמונה
+xlsx.paste-linked-picture	תמונה מקושרת
+xlsx.camera-tool	מצלמה
+xlsx.pasted-linked-picture	הודבקה תמונה מקושרת
+xlsx.pasted-picture	הודבקה תמונה
+xlsx.external.change-source	שינוי מקור…
+xlsx.external.source-changed	מקור הקישור שונה ל-"{name}".
+xlsx.external.add-link	הוספת קישור לחוברת חיצונית…
+xlsx.external.link-added	נוסף קישור ל-"{name}".
+xlsx.fill-menu	מילוי
+xlsx.fill-up	מילוי למעלה
+xlsx.fill-left	מילוי שמאלה
+xlsx.clear-menu	ניקוי
+xlsx.clear-formats	ניקוי עיצובים
+xlsx.clear-contents	ניקוי תוכן
+xlsx.clear-hyperlinks	ניקוי היפר-קישורים
+xlsx.comma-style	סגנון פסיק
+xlsx.reapply-filter	החל שוב
+xlsx.sparkline-points	הצג נקודות
+xlsx.sparkline-high-point	נקודה גבוהה
+xlsx.sparkline-low-point	נקודה נמוכה
+xlsx.sparkline-negative-points	נקודות שליליות
+xlsx.sparkline-first-point	נקודה ראשונה
+xlsx.sparkline-last-point	נקודה אחרונה
+xlsx.sparkline-markers	סמנים
+xlsx.previous-comment	הערה/הערה הקודמת
+xlsx.next-comment	הערה/הערה הבאה
+xlsx.show-all-notes	הצג את כל ההערות
+xlsx.page-orientation	כיוון
+xlsx.orientation-portrait	לאורך
+xlsx.orientation-landscape	לרוחב
+xlsx.paper-size	גודל נייר
+page.paper-letter	Letter (8.5 × 11 אינץ')
+xlsx.print-titles	כותרות הדפסה…
+xlsx.print-titles-dialog	הגדרת עמוד (כותרות הדפסה)…
+xlsx.print-titles-set-rows	הגדר את השורות שנבחרו כשורות כותרת
+xlsx.print-titles-clear	ניקוי כותרות הדפסה
+xlsx.insert-function	הוספת פונקציה
+xlsx.recent-functions	בשימוש לאחרונה
+xlsx.financial-functions	פיננסיות
+xlsx.text-functions	טקסט
+xlsx.lookup-functions	חיפוש והפניה
+xlsx.math-functions	מתמטיות וטריגונומטריות
+xlsx.other-functions	פונקציות נוספות
+xlsx.use-in-formula	שימוש בנוסחה
+xlsx.use-in-formula-paste	הדבקת שמות…
+xlsx.create-from-selection	יצירה מהבחירה…
+xlsx.create-names-top-row	השורה העליונה
+xlsx.create-names-left-col	העמודה השמאלית
+xlsx.create-names-both	השורה העליונה והעמודה השמאלית
+xlsx.fn.sum	SUM (סכום)
+xlsx.fn.average	AVERAGE (ממוצע)
+xlsx.fn.if	IF (תנאי)
+xlsx.fn.count	COUNT (ספירת מספרים)
+xlsx.fn.max	MAX (מקסימום)
+xlsx.fn.min	MIN (מינימום)
+xlsx.fn.vlookup	VLOOKUP (חיפוש אנכי)
+xlsx.fn.xlookup	XLOOKUP (חיפוש במערך)
+xlsx.fn.pmt	PMT (תשלום)
+xlsx.fn.fv	FV (ערך עתידי)
+xlsx.fn.pv	PV (ערך נוכחי)
+xlsx.fn.npv	NPV (ערך נוכחי נקי)
+xlsx.fn.irr	IRR (שיעור תשואה פנימי)
+xlsx.fn.rate	RATE (שיעור ריבית)
+xlsx.fn.nper	NPER (מספר תקופות)
+xlsx.fn.concat	CONCAT (שרשור)
+xlsx.fn.text	TEXT (עיצוב טקסט)
+xlsx.fn.left	LEFT (תווים משמאל)
+xlsx.fn.right	RIGHT (תווים מימין)
+xlsx.fn.mid	MID (תווים מהאמצע)
+xlsx.fn.len	LEN (ספירת תווים)
+xlsx.fn.trim	TRIM (ניקוי רווחים)
+xlsx.fn.substitute	SUBSTITUTE (החלפת טקסט)
+xlsx.fn.hlookup	HLOOKUP (חיפוש אופקי)
+xlsx.fn.index	INDEX (ערך אינדקס)
+xlsx.fn.match	MATCH (מיקום התאמה)
+xlsx.fn.xmatch	XMATCH (התאמה במערך)
+xlsx.fn.filter	FILTER (סינון מערך)
+xlsx.fn.unique	UNIQUE (ערכים ייחודיים)
+xlsx.fn.sort	SORT (מיון מערך)
+xlsx.fn.sumif	SUMIF (סכום מותנה)
+xlsx.fn.sumifs	SUMIFS (סכום עם כמה תנאים)
+xlsx.fn.round	ROUND (עיגול)
+xlsx.fn.roundup	ROUNDUP (עיגול כלפי מעלה)
+xlsx.fn.rounddown	ROUNDDOWN (עיגול כלפי מטה)
+xlsx.fn.abs	ABS (ערך מוחלט)
+xlsx.fn.product	PRODUCT (מכפלה)
+xlsx.fn.mod	MOD (שארית)
+xlsx.fn.today	TODAY (התאריך הנוכחי)
+xlsx.fn.now	NOW (התאריך והשעה הנוכחיים)
+xlsx.fn.date	DATE (תאריך)
+xlsx.fn.year	YEAR (שנה)
+xlsx.fn.month	MONTH (חודש)
+xlsx.fn.day	DAY (יום)
+xlsx.fn.weekday	WEEKDAY (יום בשבוע)
+xlsx.fn.edate	EDATE (חודשים לאחר)
+xlsx.fn.eomonth	EOMONTH (סוף החודש)
+xlsx.fn.networkdays	NETWORKDAYS (ימי עבודה)
+xlsx.fn.datedif	DATEDIF (הפרש)
+xlsx.fn.countif	COUNTIF (ספירה מותנית)
+xlsx.fn.countifs	COUNTIFS (ספירה עם כמה תנאים)
+xlsx.fn.averageif	AVERAGEIF (ממוצע מותנה)
+xlsx.fn.median	MEDIAN (חציון)
+xlsx.fn.stdev-s	STDEV.S (סטיית תקן של מדגם)
+xlsx.fn.isblank	ISBLANK (האם ריק)
+xlsx.fn.iserror	ISERROR (האם שגיאה)
+xlsx.theme-fonts	גופני ערכת נושא
+xlsx.theme-fonts.customize	התאמה אישית של גופנים…
+xlsx.theme-font.office	Office (Calibri / Yu Gothic)
+xlsx.theme-font.aptos	Aptos (Aptos / BIZ UDPGothic)
+xlsx.theme-font.arial	Arial
+xlsx.theme-font.century-gothic	Century Gothic
+xlsx.theme-font.meiryo	Meiryo
+xlsx.theme-font.yu-gothic	Yu Gothic
+xlsx.theme-fonts-applied	גופני ערכת הנושא עודכנו
+xlsx.theme-effects	אפקטים של ערכת נושא
+xlsx.theme-effects.office	Office
+xlsx.theme-effects.subtle	עדין
+xlsx.theme-effects.moderate	בינוני
+xlsx.theme-effects.intense	עז
+xlsx.theme-effect.office	Office
+xlsx.theme-effect.subtle	עדין
+xlsx.theme-effect.moderate	בינוני
+xlsx.theme-effect.intense	עז
+xlsx.theme-effect-applied	אפקט ערכת הנושא שונה ל-{name}
+xlsx.pivot-change-data-source	שינוי מקור הנתונים…
+xlsx.pivot-source-range	טבלה/טווח
+xlsx.pivot-source-changed	מקור הנתונים של טבלת ציר שונה
+xlsx.pivot-drill-buttons	לחצני +/-
+xlsx.pivot-drill-buttons-shown	לחצני +/- של טבלת ציר מוצגים
+xlsx.pivot-drill-buttons-hidden	לחצני +/- של טבלת ציר מוסתרים
+xlsx.recommended-charts	תרשימים מומלצים
+xlsx.recommended-chart-inserted	הוכנס תרשים מומלץ
+xlsx.thesaurus	אוצר מילים
+xlsx.thesaurus.select-word	בחר תא שמכיל מילה
+xlsx.thesaurus.lookup	מחפש מילים נרדפות ל-"{word}"
+xlsx.chart-quick-layout	פריסה מהירה
+xlsx.chart-quick-layout-1	פריסה 1
+xlsx.chart-quick-layout-2	פריסה 2
+xlsx.chart-quick-layout-3	פריסה 3
+xlsx.chart-quick-layout-4	פריסה 4
+xlsx.chart-quick-layout-5	פריסה 5
+xlsx.chart-quick-layout-6	פריסה 6
+xlsx.chart-quick-layout-7	פריסה 7
+xlsx.chart-quick-layout-8	פריסה 8
+xlsx.chart-quick-layout-9	פריסה 9
+xlsx.chart-quick-layout-10	פריסה 10
+xlsx.picture.compress	דחיסת תמונות
+xlsx.picture.compress.print	הדפסה (220 ppi)
+xlsx.picture.compress.web	אינטרנט (150 ppi)
+xlsx.picture.compress.email	דואר אלקטרוני (96 ppi)
+xlsx.picture.compress.delete-crop	מחיקת אזורים חתוכים ודחיסה
+_xlsx.row-height	גובה שורה…
+_xlsx.row-height-pt	גובה שורה
+_xlsx.column-width	רוחב עמודה…
+_xlsx.column-width-chars	רוחב עמודה (תווים)
+_xlsx.presets	הגדרות מוגדרות מראש
+_xlsx.apply	החל
+_xlsx.applied	הוחל
+_xlsx.enter-a-valid-number	נא להזין מספר תקין
+_xlsx.banded-rows-enabled	שורות מפוספסות הופעלו
+_xlsx.banded-rows-disabled	שורות מפוספסות בוטלו
+_xlsx.banded-columns-enabled	עמודות מפוספסות הופעלו
+_xlsx.banded-columns-disabled	עמודות מפוספסות בוטלו
+_xlsx.pivot-layout-updated	פריסת הדוח עודכנה
+_xlsx.pivot-compact-layout	הצג בצורה מכווצת
+_xlsx.pivot-outline-layout	הצג בצורת תרשים מתאר
+_xlsx.pivot-tabular-layout	הצג בצורה טבלאית
+_xlsx.table-resize	שינוי גודל הטבלה…
+_xlsx.table-resized	גודל הטבלה שונה
+xlsx.pivot-clear	ניקוי
+xlsx.pivot-clear-all	ניקוי הכול
+xlsx.pivot-clear-filters	ניקוי מסננים
+xlsx.pivot-select	בחירה
+xlsx.pivot-select-entire-table	כל טבלת הציר
+xlsx.pivot-select-values	ערכים
+xlsx.pivot-select-labels	תוויות
+xlsx.pivot-blank-rows	שורות ריקות
+xlsx.pivot-insert-blank-line	הוספת שורה ריקה אחרי כל פריט
+xlsx.pivot-remove-blank-line	הסרת שורה ריקה אחרי כל פריט
+xlsx.pivot-move	העברת טבלת ציר…
+xlsx.pivot-cleared	טבלת הציר נוקתה
+xlsx.pivot-filters-cleared	מסנני טבלת הציר נוקו
+xlsx.recommended-pivots	טבלאות ציר מומלצות
+xlsx.recommended-pivot-inserted	הוכנסה טבלת ציר מומלצת
+xlsx.pivot-styles	סגנונות טבלת ציר
+xlsx.pivot-style-applied	סגנון טבלת הציר הוחל
+xlsx.pivot-style.none	(ללא)
+xlsx.recommended-pivot-tables	טבלאות ציר מומלצות
+xlsx.pivot-row-headers	כותרות שורות
+xlsx.pivot-col-headers	כותרות עמודות
+_xlsx.pivot-fields-cleared	שדות טבלת הציר נוקו
+_xlsx.pivot-table-selected	טבלת הציר נבחרה
+_xlsx.pivot-table-moved	טבלת הציר הועברה
+_xlsx.blank-rows-inserted	שורה ריקה הוכנסה אחרי כל פריט
+_xlsx.blank-rows-removed	שורה ריקה הוסרה אחרי כל פריט
+_xlsx.row-headers-enabled	כותרות שורות הופעלו
+_xlsx.row-headers-disabled	כותרות שורות בוטלו
+_xlsx.col-headers-enabled	כותרות עמודות הופעלו
+_xlsx.col-headers-disabled	כותרות עמודות בוטלו
+_xlsx.pivot-style-applied	הוחל סגנון טבלת הציר "{style}"
+_xlsx.cannot-use-on-multiple-selections	לא ניתן להשתמש בפקודה זו בבחירות מרובות
+xlsx.match-entire-cell	התאמה לתוכן התא כולו
+xlsx.find-all	מצא הכול
+_xlsx.find-matches-count	נמצאו {n} תאים
+xlsx.find-results	תוצאות חיפוש
+xlsx.comment-new	הערה חדשה
+xlsx.comment-reply	השב להערה…
+xlsx.table-insert-row-above	הוספת שורות טבלה מעל
+xlsx.table-insert-row-below	הוספת שורות טבלה מתחת
+xlsx.table-insert-col-left	הוספת עמודות טבלה משמאל
+xlsx.table-insert-col-right	הוספת עמודות טבלה מימין
+xlsx.table-delete-row	מחיקת שורות טבלה
+xlsx.table-delete-col	מחיקת עמודות טבלה
+_xlsx.cf-top	עליונים
+_xlsx.cf-bottom	תחתונים
+_xlsx.cf-items	פריטים
+_xlsx.cf-percent	% מהטווח שנבחר
+_xlsx.repeat-item-labels	חזרה על תוויות הפריטים
+xlsx.slicer-settings.name	שם
+xlsx.slicer-settings.name-in-use	שם זה כבר בשימוש.
+xlsx.slicer-settings.style	סגנון
+_xlsx.auto-fill	מילוי אוטומטי
+xlsx.sparkline-show-axis	הצג ציר
+xlsx.sparkline-right-to-left	שרטוט הנתונים מימין לשמאל
+xlsx.sparkline-min-individual	ערך מינימלי: אוטומטי לכל גרף זעיר
+xlsx.sparkline-min-group	ערך מינימלי: זהה לכל הגרפים הזעירים
+xlsx.sparkline-min-custom	ערך מינימלי: ערך מותאם אישית…
+xlsx.sparkline-max-individual	ערך מקסימלי: אוטומטי לכל גרף זעיר
+xlsx.sparkline-max-group	ערך מקסימלי: זהה לכל הגרפים הזעירים
+xlsx.sparkline-max-custom	ערך מקסימלי: ערך מותאם אישית…
+_xlsx.vertical-axis-min	מינימום ציר אנכי
+_xlsx.vertical-axis-max	מקסימום ציר אנכי
+_xlsx.automatic-for-each	אוטומטי
+_xlsx.same-for-all	זהה לכולם
+_xlsx.custom-value	מותאם אישית
+xlsx.sparkline-marker-colors	צבע סמן
+xlsx.sparkline-weight	עובי
+xlsx.sparkline-empty-cells	תאים ריקים
+xlsx.find-and-select	איתור ובחירה
+xlsx.select-formulas	נוסחאות
+xlsx.select-notes	הערות
+xlsx.select-conditional-formats	עיצוב מותנה
+xlsx.select-constants	קבועים
+xlsx.select-data-validation	אימות נתונים
+xlsx.select-objects	בחירת אובייקטים
+xlsx.format-as-table	עיצוב כטבלה
+xlsx.format-as-table.light-1	בהיר 1
+xlsx.format-as-table.light-9	בהיר 9
+xlsx.format-as-table.medium-2	בינוני 2
+xlsx.format-as-table.medium-4	בינוני 4
+xlsx.format-as-table.medium-9	בינוני 9
+xlsx.format-as-table.dark-1	כהה 1
+xlsx.format-as-table.dark-2	כהה 2
+xlsx.scale-to-fit	שינוי קנה מידה להתאמה
+xlsx.scale-width-auto	רוחב: אוטומטי
+xlsx.scale-width-1	רוחב: עמוד אחד
+xlsx.scale-width-2	רוחב: 2 עמודים
+xlsx.scale-height-auto	גובה: אוטומטי
+xlsx.scale-height-1	גובה: עמוד אחד
+xlsx.scale-height-2	גובה: 2 עמודים
+xlsx.print-scale-100	קנה מידה: 100%
+xlsx.print-scale-80	קנה מידה: 80%
+xlsx.scale-50	קנה מידה: 50%
+xlsx.timeline.show-header	כותרת
+xlsx.timeline.show-selection-label	תווית בחירה
+xlsx.timeline.show-time-level	רמת זמן
+xlsx.timeline.show-scroll-bar	סרגל גלילה
+xlsx.table-select	בחירה
+xlsx.table-select-all	כל הטבלה
+xlsx.table-select-data	נתוני הטבלה
+xlsx.table-select-col	עמודת טבלה
+xlsx.table-select-col-data	נתוני עמודת טבלה
+xlsx.table-select-row	שורת טבלה
+_xlsx.table-selected	הטבלה נבחרה
+xlsx.report-connections	חיבורי דוח
+xlsx.names.scope	היקף
+xlsx.names.scope.workbook	חוברת
+xlsx.names.scope.sheet	הגיליון הנוכחי
+xlsx.move-sheet-first	העברה להתחלה
+xlsx.move-sheet-last	העברה לסוף
+xlsx.move-copy-sheet	העברה או העתקה
+xlsx.sheet-transfer.title	העברה או העתקה של גיליון
+xlsx.sheet-transfer.book	אל החוברת
+xlsx.sheet-transfer.before	לפני הגיליון
+xlsx.sheet-transfer.to-end	(העבר לסוף)
+xlsx.sheet-transfer.copy	צור עותק
+xlsx.sheet-transfer.this-book	{name} (החוברת הזו)
+xlsx.sheet-transfer.closed	חוברת היעד נסגרה.
+xlsx.sheet-transfer.last-sheet	חוברת חייבת להכיל לפחות גיליון אחד, ולכן לא ניתן להעביר את הגיליון הזה לחוברת אחרת. צור עותק, או הוסף קודם גיליון.
+xlsx.sheet-transfer.failed	לא ניתן היה להעביר או להעתיק את הגיליון.
+xlsx.unhide-all-sheets	הצג את כל הגיליונות
+xlsx.status-bar-summary	סיכום בשורת המצב
+xlsx.status-summary-average	ממוצע
+xlsx.status-summary-count	ספירה
+xlsx.status-summary-num-count	ספירת מספרים
+xlsx.status-summary-min	מינימום
+xlsx.status-summary-max	מקסימום
+xlsx.status-summary-sum	סכום
+xlsx.cf.preset-red	מילוי אדום בהיר עם טקסט אדום כהה
+xlsx.cf.preset-yellow	מילוי צהוב עם טקסט צהוב כהה
+xlsx.cf.preset-green	מילוי ירוק עם טקסט ירוק כהה
+xlsx.cf.preset-red-text	טקסט אדום
+xlsx.cf.filter-sheet	גיליון עבודה זה
+xlsx.cf.filter-selection	הבחירה הנוכחית
+xlsx.validation.apply-same	החל שינויים אלה על כל שאר התאים בעלי אותן הגדרות
+xlsx.validation.select-same	בחר תאים בעלי אימות זהה
+xlsx.validation.select-all	בחר את כל תאי האימות
+xlsx.validation.next-invalid	הנתון הלא תקין הבא
+xlsx.formula-auditing	ביקורת נוסחאות
+xlsx.filter-by-selected-icon	סינון לפי הסמל של התא הנבחר
+xlsx.sort-by-selected-color	הצב את צבע התא הנבחר בראש
+xlsx.sort-by-selected-font-color	הצב את צבע הגופן של התא הנבחר בראש
+xlsx.sort-by-selected-icon	הצב את הסמל של התא הנבחר בראש
+xlsx.sort-copy-level	העתק רמה
+xlsx.sort-icon-key	סמל עיצוב מותנה: {set} ({id})
+xlsx.find-prev	חיפוש הקודם
+xlsx.find-within-workbook	חיפוש בתוך החוברת
+xlsx.find-by-columns	חיפוש לפי עמודות
+xlsx.find-include-comments	כלול הערות והערות שוליים
+xlsx.link-display-text	טקסט להצגה
+xlsx.link-tooltip	טיפ מסך
+xlsx.link-places-in-workbook	מיקום במסמך זה
+xlsx.select-blanks	תאים ריקים
+xlsx.select-visible-cells	תאים גלויים
+xlsx.select-current-region	האזור הנוכחי
+xlsx.cell-select-special	מעבר אל מיוחד
+xlsx.use-selected-cell	השתמש בתא הנבחר
+xlsx.subtotal-select-all	בחר הכול
+xlsx.subtotal-unselect-all	נקה הכול
+xlsx.subtotal-use-selection	השתמש בבחירה
+xlsx.data-tools	כלי נתונים
+xlsx.what-if-analysis	ניתוח מה-אם
+xlsx.consolidate-add-selection	הוסף בחירה
+xlsx.consolidate-clear-all	נקה הכול
+xlsx.scenario-duplicate	שכפל
+xlsx.solver.reset-all	אפס הכול
+xlsx.pivot.sum-of	סכום של {name}
+xlsx.pivot.count-of	ספירה של {name}
+xlsx.size.preset-default-row	18.75 נק' (ברירת מחדל)
+xlsx.size.preset-chars	{n} תווים
+xlsx.size.preset-default-column	8.43 תווים (ברירת מחדל)
+_xlsx.data-validation	אימות נתונים
+_xlsx.clear-all	נקה הכול
+_xlsx.remove-duplicates	הסר כפילויות
+xlsx.shape-panel.fill-color	צבע מילוי
+xlsx.shape-panel.outline-color	צבע מתאר
+xlsx.shape-panel.outline-width	עובי מתאר
+xlsx.shape-panel.text-size	גודל טקסט
+xlsx.shape-panel.title	עיצוב צורה
+xlsx.paste-options-button	אפשרויות הדבקה
+xlsx.qa.button	ניתוח מהיר
+xlsx.qa.formatting	עיצוב
+xlsx.qa.charts	תרשימים
+xlsx.qa.totals	סיכומים
+xlsx.qa.tables	טבלאות
+xlsx.qa.sparklines	גרפים זעירים
+xlsx.fndesc.sum	מחבר מספרים
+xlsx.fndesc.average	מחשב את הממוצע של מספרים
+xlsx.fndesc.count	סופר את התאים המכילים מספרים
+xlsx.fndesc.counta	סופר את התאים שאינם ריקים
+xlsx.fndesc.max	מוצא את המספר הגדול ביותר
+xlsx.fndesc.min	מוצא את המספר הקטן ביותר
+xlsx.fndesc.ibis.fieldmatch	משווה שני ערכים כתאריך, כתובת, מגדר, שם, קריאות שמות ביפנית (kana), שם עם קריאותיו (name-with-kana), טלפון, מיקוד (postal), דואר אלקטרוני, מספר תאגיד יפני (corporate-number), מספר אישי יפני (mynumber), מספר רישיון נהיגה יפני (drivers-license) או מספר דרכון יפני או MRZ בן שתי שורות (passport-jp). מחזיר 2 להתאמה לאחר נרמול, 1 להתאמה אפשרית, 0 לאי-התאמה, או #N/A כשההשוואה אינה זמינה. לכתובות ולשמות, הארגומנט הרביעי יכול לציין תווי כללים נוספים.
+xlsx.fndesc.ibis.recordmatch	משלב את ציוני ההתאמה של השדות. טווח בודד מחזיר תוצאה אחת לכל שורה. מחזיר 0 אם שדה כלשהו אינו תואם, 2 אם כולם תואמים, 1 אם נדרשת בדיקה, או #N/A אם לא ניתן היה להשוות אף שדה.
+xlsx.fndesc.if	מחזיר ערך אחד או אחר, לפי התקיימות תנאי
+xlsx.fndesc.iferror	מחזיר ערך אחר רק כשנוסחה מסתיימת בשגיאה
+xlsx.fndesc.ifs	בודק כמה תנאים בזה אחר זה ומחזיר את הערך של הראשון שמתקיים
+xlsx.fndesc.and	בודק שכל התנאים מתקיימים
+xlsx.fndesc.or	בודק שלפחות תנאי אחד מתקיים
+xlsx.fndesc.not	הופך אמת לשקר ושקר לאמת
+xlsx.fndesc.vlookup	מחפש ערך בעמודה השמאלית של טבלה ומחזיר את הערך מעמודה אחרת באותה שורה
+xlsx.fndesc.xlookup	מחפש ערך בטווח ומחזיר את הערך התואם מטווח אחר
+xlsx.fndesc.hlookup	מחפש ערך בשורה העליונה של טבלה ומחזיר את הערך משורה אחרת באותה עמודה
+xlsx.fndesc.index	מחזיר את הערך בשורה ובעמודה נתונות של טווח
+xlsx.fndesc.match	מחזיר את מיקומו של ערך בתוך טווח
+xlsx.fndesc.countif	סופר את התאים שעונים על תנאי
+xlsx.fndesc.sumif	מחבר רק את התאים שעונים על תנאי
+xlsx.fndesc.averageif	מחשב את הממוצע של התאים שעונים על תנאי בלבד
+xlsx.fndesc.countifs	סופר את התאים שעונים על כל התנאים
+xlsx.fndesc.sumifs	מחבר רק את התאים שעונים על כל התנאים
+xlsx.fndesc.round	מעגל מספר למספר ספרות נתון
+xlsx.fndesc.roundup	מעגל מספר כלפי מעלה למספר ספרות נתון
+xlsx.fndesc.rounddown	מעגל מספר כלפי מטה למספר ספרות נתון
+xlsx.fndesc.int	מסיר את השברים העשרוניים ומשאיר מספר שלם
+xlsx.fndesc.abs	מחזיר את גודלו של מספר ללא הסימן שלו
+xlsx.fndesc.mod	מחזיר את השארית של חילוק
+xlsx.fndesc.power	מעלה מספר בחזקה
+xlsx.fndesc.sqrt	מחזיר את השורש הריבועי של מספר
+xlsx.fndesc.concat	מחבר את הטקסט של כמה מחרוזות או טווחים
+xlsx.fndesc.textjoin	מחבר כמה קטעי טקסט עם מפריד ביניהם
+xlsx.fndesc.left	לוקח מספר תווים מתחילת הטקסט
+xlsx.fndesc.right	לוקח מספר תווים מסוף הטקסט
+xlsx.fndesc.mid	לוקח מספר תווים מאמצע הטקסט
+xlsx.fndesc.len	מחזיר את אורך הטקסט
+xlsx.fndesc.trim	מסיר את הרווחים המיותרים מהטקסט
+xlsx.fndesc.upper	הופך אותיות לאותיות גדולות
+xlsx.fndesc.lower	הופך אותיות לאותיות קטנות
+xlsx.fndesc.text	הופך מספר לטקסט בתבנית מספר נתונה
+xlsx.fndesc.value	הופך טקסט שנראה כמו מספר למספר
+xlsx.fndesc.today	מחזיר את התאריך של היום
+xlsx.fndesc.now	מחזיר את התאריך והשעה הנוכחיים
+xlsx.fndesc.date	בונה תאריך משנה, חודש ויום
+xlsx.fndesc.year	מוציא את השנה מתאריך
+xlsx.fndesc.month	מוציא את החודש מתאריך
+xlsx.fndesc.day	מוציא את היום מתאריך
+xlsx.fndesc.filter	מוציא רק את השורות שעונות על תנאי
+xlsx.fndesc.sort	מחזיר טווח ממוין
+xlsx.fndesc.unique	מחזיר את רשימת הערכים ללא כפילויות
+xlsx.function.title	הוספת פונקציה
+xlsx.function.search	חיפוש לפי שם או לפי מה שברצונך לעשות
+xlsx.function.pick	בחר פונקציה
+xlsx.function.argument	ארגומנט {n}
+xlsx.function.optional	 (אופציונלי)
+xlsx.function.add-argument	הוסף ארגומנט
+xlsx.function.result	תוצאה: {value}
+xlsx.function.ok	אישור
+xlsx.word-count.selection	הבחירה
+xlsx.word-count.sheet	כל הגיליון
+xlsx.word-count.cells	תאים עם נתונים
+xlsx.page-break-preview-page	עמוד {page}
+_xlsx.headings	הצג כותרות
+xlsx.delete-menu	מחיקת שורות, עמודות, תאים
+xlsx.sheet-menu	גיליון
+xlsx.view-mode	מצב תצוגה
+xlsx.insert-cells-menu	הוספת תאים
+xlsx.notes-comments-menu	הערות/הערות שוליים
+xlsx.recommended-charts.empty	אין נתונים מספריים בבחירה; יוכנס תרשים עם נתוני דוגמה.
+
+xlsx.range-field.pick	בחר טווח בגיליון
+chart.ui.add	הוסף
+chart.ui.axes-legend	צירים ומקרא
+chart.ui.overall	כללי
+chart.ui.horizontal-axis	אופקי
+chart.ui.left-axis	ציר שמאלי
+chart.ui.right-axis	ציר ימני
+chart.ui.edit-axis	ערוך ציר
+chart.ui.data	נתונים
+chart.ui.display	תצוגה
+chart.ui.analysis	ניתוח
+chart.ui.name	שם הסדרה
+chart.ui.categories	טווח קטגוריות
+chart.ui.values	טווח ערכים
+chart.ui.use-axis	ציר
+chart.ui.marker-size	גודל סמן
+chart.ui.order	סדר
+chart.ui.period	תקופה
+chart.ui.error-value	ערך
+chart.ui.edit-series	ערוך סדרה
+chart.ui.invalid-series	הזן טווחי גיליון תקינים, עובי קו וגודל סמן תקינים.
+chart.ui.edit	עריכה
+chart.ui.ok	אישור
+chart.ui.type	סוג תרשים
+chart.ui.smooth	קו חלק
+chart.ui.kind-settings	הגדרות ספציפיות לתרשים
+chart.ui.visible-data	הנתונים המוצגים
+chart.ui.template-placement	תבניות ומיקום
+chart.ui.horizontal-categories	קטגוריות אופקיות
+chart.ui.combination	שילוב
+chart.ui.left-short	ש
+chart.ui.right-short	י
+chart.ui.type-unsupported	המרה אישית אינה נתמכת
+chart.ui.type-family	משפחת תרשימים שונה
+chart.ui.type-three-d	שינוי סוגי תלת-ממד לכל התרשים
+chart.ui.type-round-mixed	לא ניתן לשלב תרשים עוגה ותרשים טבעת
+chart.ui.type-orientation	כיוון ציר שונה
+chart.ui.analysis-unsupported	קווי מגמה ופסי שגיאה אינם זמינים לסוג תרשים זה.
+chart.ui.error-direction	כיוון שגיאה
+chart.ui.left-value-axis	ציר אנכי שמאלי
+chart.ui.right-value-axis	ציר אנכי ימני
+chart.ui.bottom-value-axis	ציר אופקי תחתון
+chart.ui.top-value-axis	ציר אופקי עליון
+chart.ui.vertical-categories	ציר קטגוריות אנכי
+chart.ui.vertical-categories-label	קטגוריות אנכיות
+chart.ui.horizontal-values	ערכים אופקיים
+chart.ui.horizontal-value-axis	ציר ערכים אופקי
+chart.ui.bottom-short	ת
+chart.ui.top-short	ע
+
+chart.ui.axes	צירים
+chart.ui.show-title	הצג כותרת תרשים
+chart.ui.style-standard	רגיל
+chart.ui.style-simple	פשוט
+chart.ui.style-framed	במסגרת
+chart.ui.style-dark	כהה
+chart.ui.style-custom	מותאם אישית
+
+xlsx.function.not-found	לא נמצאו פונקציות
+
+xlsx.validation.tools	בדוק נתונים קיימים
+
+xlsx.cf.rule	כלל
+xlsx.cf.other-rule	כלל אחר
+xlsx.cf.manage-title	כללי עיצוב מותנה
+xlsx.cf.edit-title	עריכת כלל עיצוב מותנה
+
+
+xlsx.sort-level.edit	עריכת תנאי מיון
+
+xlsx.sort.has-header	השתמש בשורה הראשונה ככותרות
+
+xlsx.sort-realtime	עדכן בזמן אמת
+
+text-columns.quote-label	מזהה טקסט
+text-columns.column-label	עמודה {n}
+
+xlsx.sort.key.cell-color	צבע תא
+xlsx.sort.key.font-color	צבע גופן
+xlsx.sort.key.icon	סמל
+
+xlsx.sparkline.low-point	נקודה נמוכה
+xlsx.watch.invalid-cell	הזן הפניה לתא תקינה.
+xlsx.shape-panel.height	גובה
+xlsx.shape-panel.width	רוחב
+xlsx.shape-panel.rotation	סיבוב
+xlsx.shape-panel.horizontal	מיקום אופקי
+xlsx.shape-panel.vertical	מיקום אנכי
+chart.ui.first-cell-name	השתמש בתא הראשון כשם הסדרה
+xlsx.infobar.final.title	סומן כסופי
+xlsx.infobar.final.message	מחבר סימן חוברת זו כסופית כדי למנוע עריכה.
+xlsx.infobar.final.edit-anyway	ערוך בכל זאת
+xlsx.infobar.legacy.title	[מצב תאימות] (Excel 97-2003)
+xlsx.infobar.legacy.message	חוברת זו נפתחה בפורמט הישן (מצב תאימות). המר לפורמט הנוכחי כדי להשתמש בכל התכונות החדשות.
+xlsx.infobar.legacy.convert	המר לפורמט העדכני ביותר
+xlsx.print-panel.title	הדפסה
+xlsx.print-panel.note	בסביבה זו, הדפסה יוצרת קובץ PDF ופותחת אותו באפליקציית ברירת המחדל. הדפס ממנה.
+xlsx.paste-names.title	התנגשות שמות
+xlsx.paste-names.title-duplicate	שם כפול
+xlsx.paste-names.exists	השם '{name}' כבר קיים. כדי להשתמש בשם זה, לחץ על כן. כדי לשנות את השם '{name}' להדבקה זו, לחץ על לא והזן שם חדש.
+xlsx.paste-names.duplicate	השם הזה כבר קיים בגיליון היעד.
+xlsx.paste-names.new-name	שם חדש
+xlsx.paste-names.invalid	לא ניתן להשתמש בשם זה. הזן שם שאינו בשימוש.
+xlsx.paste-names.yes-to-all	כן לכולם
+xlsx.print-panel.scale-100	100%
+xlsx.status.mode-enter	הזנה
+xlsx.status.mode-edit	עריכה
+xlsx.names.title	מנהל השמות
+xlsx.names.search.placeholder	חפש שמות והפניות
+xlsx.names.filter.button	סינון
+xlsx.names.filter.scope-all	היקף: הכול
+xlsx.names.filter.scope-book	היקף: חוברת
+xlsx.names.filter.scope-sheet	היקף: גיליון {sheet}
+xlsx.names.filter.kind-range	סוג: טווח
+xlsx.names.filter.kind-constant	סוג: קבוע
+xlsx.names.filter.kind-formula	סוג: נוסחה
+xlsx.names.filter.kind-lambda	סוג: LAMBDA
+xlsx.names.filter.errors-only	שמות עם שגיאות בלבד
+xlsx.names.filter.hide-helpers	הסתר שמות עזר (המתחילים ב-_ או ב-¥)
+xlsx.names.filter.clear	נקה מסננים
+xlsx.names.count	{total} שמות
+xlsx.names.count-filtered	מוצגים {shown} מתוך {total}
+xlsx.names.col.name	שם
+xlsx.names.col.value	ערך
+xlsx.names.col.ref	מתייחס אל
+xlsx.names.col.scope	היקף
+xlsx.names.col.kind	סוג
+xlsx.names.kind.error	שגיאה: הפניה לא תקינה
+xlsx.names.value.function	(פונקציה)
+xlsx.names.empty.none	אין שמות עדיין
+xlsx.names.empty.nomatch	אין שמות תואמים
+xlsx.names.scope.book	חוברת
+xlsx.names.dialog.title-new	שם חדש
+xlsx.names.dialog.title-edit	עריכת שם
+xlsx.names.dialog.name	שם
+xlsx.names.dialog.scope	היקף
+xlsx.names.dialog.ref	מתייחס אל
+xlsx.names.dialog.current-value	ערך נוכחי
+xlsx.names.dialog.lambda-args	פרמטרים
+xlsx.names.dialog.arg-required	נדרש
+xlsx.names.dialog.arg-optional	אופציונלי
+xlsx.names.dialog.length	{n} תווים
+xlsx.names.dialog.error-ref	הגיליון או התא שאליו הפניה נמחקו. בחר הפניה חדשה.
+xlsx.names.action.add	הוסף
+xlsx.names.action.update	עדכן
+xlsx.names.action.cancel	ביטול
+xlsx.names.action.edit-row	עריכה: {name}
+xlsx.names.action.delete-row	מחיקה: {name}
+xlsx.names.action.more	פעולות נוספות
+xlsx.names.menu.paste	הדבק את הרשימה בגיליון ({n} שמות מוצגים בתא {cell})
+xlsx.names.menu.copy	העתק את השמות המוצגים כ-TSV
+xlsx.names.menu.create-from-selection	צור מהבחירה (השורה העליונה)
+xlsx.names.menu.create-left	צור מהבחירה (העמודה השמאלית)
+xlsx.names.menu.create-both	צור מהבחירה (השורה העליונה והעמודה השמאלית)
+xlsx.names.menu.delete-errors	מחק את כל השמות עם שגיאות ({n})
+xlsx.names.err.empty	הזן שם
+xlsx.names.err.cell-ref	שם לא יכול להיראות כמו הפניה לתא
+xlsx.names.err.first-char	התו הראשון חייב להיות אות, _ או ¥
+xlsx.names.err.chars	לא מותרים רווחים וסמלים מלבד . ו-_
+xlsx.names.err.dupe-book	שם זה כבר קיים בחוברת
+xlsx.names.err.dupe-sheet	שם כבר קיים בגיליון "{sheet}"
+xlsx.names.err.ref-empty	הזן הפניה או נוסחה
+xlsx.names.status.invalid-name	לא ניתן להשתמש ב-"{name}" כשם
+xlsx.names.toast.added	נוסף השם "{name}"
+xlsx.names.toast.updated	השם "{name}" עודכן
+xlsx.names.toast.deleted	השם "{name}" נמחק (ביטול מחזיר אותו)
+xlsx.names.toast.pasted	הודבקו {n} שמות בתא {cell} (ביטול מחזיר אותם)
+xlsx.names.toast.deleted-errors	נמחקו {n} שמות עם שגיאות (ביטול מחזיר אותם)
+xlsx.names.toast.copied	הועתקו {n} שמות
+xlsx.cf.fill-color	צבע מילוי
+xlsx.cf.text-color	צבע טקסט
+xlsx.cf.stop-if-true	עצור אם מתקיים
+xlsx.cf.no-rules	אין כללים
+xlsx.format-pane.tab-format	עיצוב
+xlsx.format-pane.tab-border	גבולות
+xlsx.format-pane.tab-protection	הגנה
+xlsx.table-design.tab-design	עיצוב
+xlsx.table-design.tab-commands	פקודות
+xlsx.pivot-fields.search-placeholder	חפש שדות
+xlsx.pivot-fields.count-all	{n} שדות
+xlsx.pivot-fields.count-found	{n} מתוך {total} שדות
+xlsx.pivot-fields.hint	גרור שדה, או סמן אותו, כדי למקם אותו
+xlsx.pivot-fields.column-field	שדה
+xlsx.pivot-fields.column-area	ממוקם ב
+xlsx.pivot-fields.no-match	אין שדות תואמים
+xlsx.pivot-fields.layout-title	פריסה
+xlsx.pivot-fields.layout-note	מסוכם בסדר הזה
+xlsx.pivot-fields.drop-here	גרור שדה לכאן
+xlsx.pivot-fields.action.value-settings	הגדרות שדה ערכים
+xlsx.pivot-fields.action.field-settings	הגדרות שדה
+xlsx.pivot-fields.action.remove	הסר את {name} מהפריסה
+xlsx.pivot-field.title	הגדרות שדה
+xlsx.pivot-value.title	הגדרות שדה ערכים
+xlsx.pivot-value.tab-summarize	סכם ערכים לפי
+xlsx.pivot-value.tab-show-as	הצג ערכים כ
+xlsx.pivot-value.source-name	שם מקור
+xlsx.pivot-value.custom-name	שם מותאם אישית
+xlsx.pivot-value.summarize-by	סכם את שדה הערכים לפי
+xlsx.pivot-value.summarize-help	בחר את סוג החישוב שברצונך להשתמש בו כדי לסכם את הנתונים מהשדה שנבחר
+xlsx.pivot-value.number-format	תבנית מספר
+xlsx.pivot-value.sample	דוגמה: {sample}
+xlsx.pivot-value.show-as	הצג ערכים כ
+xlsx.pivot-value.base-field	שדה בסיס
+xlsx.pivot-value.base-item	פריט בסיס
+xlsx.pivot-value.not-needed	(לא נדרש)
+xlsx.pivot-value.fn.sum	סכום
+xlsx.pivot-value.fn.count	ספירה
+xlsx.pivot-value.fn.average	ממוצע
+xlsx.pivot-value.fn.max	מקסימום
+xlsx.pivot-value.fn.min	מינימום
+xlsx.pivot-value.fn.product	מכפלה
+xlsx.pivot-value.fn.count-numbers	ספירת מספרים
+xlsx.pivot-value.fn.stddev	סטיית תקן (מדגם)
+xlsx.pivot-value.fn.stddevp	סטיית תקן (אוכלוסייה)
+xlsx.pivot-value.fn.var	שונות (מדגם)
+xlsx.pivot-value.fn.varp	שונות (אוכלוסייה)
+xlsx.format-pane.category	תבנית מספר
+xlsx.format-pane.angle	מעלות
+xlsx.format-pane.size	גודל
+xlsx.format-pane.style	סגנון
+xlsx.recommended-charts.menu	תרשימים מומלצים...
+xlsx.pivot-expand-collapse	הרחב/צמצם
+xlsx.pivot-expand	הרחב
+xlsx.pivot-collapse	צמצם
+xlsx.pivot-expand-field	הרחב שדה
+xlsx.pivot-collapse-field	צמצם שדה
+xlsx.pivot-select-an-item	בחר את התא של פריט בעזרת הלחצן +/-
+xlsx.pivot.cannot-change-part	אין אפשרות לשנות חלק זה של דוח טבלת ציר.
+xlsx.pivot.affects-pivot	לא ניתן לבצע שינוי זה בתאים שנבחרו מכיוון שהוא ישפיע על טבלת ציר. השתמש ברשימת השדות כדי לשנות את הדוח. אם אתה מנסה להוסיף או למחוק תאים, העבר את טבלת הציר ונסה שוב.
+xlsx.pivot.name-exists	שם השדה של טבלת הציר כבר קיים.
+xlsx.pivot.name-null	לא ניתן להזין ערך ריק כשם של פריט או שדה בדוח טבלת ציר.
+xlsx.pivot.name-formula	לא ניתן להזין נוסחה כשם של פריט או שדה בדוח טבלת ציר.
+xlsx.pivot.not-an-item	'{item}' אינו פריט בשדה זה.
+xlsx.format-pane.live-update	עדכון חי
+xlsx.format-pane.rotation-numeric	מספרי
+xlsx.format-pane.underline	קו תחתון
+xlsx.format-pane.stop-color	צבע עצירה
+xlsx.format-pane.stop-position	מיקום עצירה
+xlsx.format-pane.remove-stop	הסר עצירה
+xlsx.margins-normal	רגיל
+xlsx.margins-wide	רחב
+xlsx.margins-narrow	צר
+xlsx.margins-custom	שוליים מותאמים אישית…
+xlsx.hf.back-to-page-setup	חזרה להגדרת עמוד
+xlsx.validation.list-needs-extension	הגדרה זו אינה קיימת ב-Excel (אימות הנתונים אינו פועל ב-Excel). האם ברצונך להשתמש בה?
+xlsx.design-mode.close	סגור מצב עיצוב
+xlsx.sheet.delete-ask	האם ברצונך למחוק את הגיליון?
+xlsx.grid.menu-insert-columns	הוסף עמודות…
+xlsx.grid.menu-insert-rows	הוסף שורות…
+xlsx.grid.menu-shrink-columns	כווץ עד העמודה האחרונה שמכילה נתונים
+xlsx.grid.menu-shrink-rows	כווץ עד השורה האחרונה שמכילה נתונים
+xlsx.grid.insert-above-n	הוסף שורות מעל…
+xlsx.grid.insert-below-n	הוסף שורות מתחת…
+xlsx.grid.insert-left-n	הוסף עמודות משמאל…
+xlsx.grid.insert-right-n	הוסף עמודות מימין…
+xlsx.grid.add-columns-title	הוספת עמודות
+xlsx.grid.add-columns-message	מספר העמודות להוספה (מ-1 עד {max}):
+xlsx.grid.add-rows-title	הוספת שורות
+xlsx.grid.add-rows-message	מספר השורות להוספה (מ-1 עד {max}):
+xlsx.grid.plus-column	הוסף עמודה (לחיצה ימנית: כמה עמודות)
+xlsx.grid.plus-row	הוסף שורה (לחיצה ימנית: כמה שורות)
+xlsx.grid.at-limit-columns	לרשת יש את מספר העמודות המרבי שהיא יכולה להכיל.
+xlsx.grid.at-limit-rows	לרשת יש את מספר השורות המרבי שהיא יכולה להכיל.
+xlsx.grid.paste-trimmed	ההדבקה גדולה מהרשת הגדולה ביותר ({columns} עמודות על {rows} שורות): מה שנמצא מחוצה לה הושמט.
+xlsx.machine-readability-check	הסוכנות הדיגיטלית (יפן): בדיקת קריאות מכונה…
+xlsx.machine.title	קריאות מכונה
+xlsx.machine.desc	בודק התאמה ל"{rule}" של הסוכנות הדיגיטלית. שווה ערך ל-{tool} גרסה {version}.
+xlsx.machine.rule-link	הכללים לקריאות מכונה בנתונים מנהליים
+xlsx.machine.tool-link	Harunobu
+xlsx.machine.realtime	בדיקה בזמן אמת
+xlsx.machine.passed	לא נמצאו בעיות קריאות מכונה.
+xlsx.machine.passed-sub	לא נמצאו תאים ממוזגים, שורות או עמודות מוסתרות, נוסחאות או אובייקטים.
+xlsx.machine.scope-note	נבדקים רק פריטים שניתן לשפוט לפי תוכן הגיליון. טבלאות קודים, קודי אזור, יחידות וכדומה אינם נבדקים.
+xlsx.machine.recheck	בדוק שוב
+xlsx.machine.recheck-done	הבדיקה החוזרת הושלמה
+xlsx.machine.issue-title	[{id}] {sheet}: {title} ({count})
+xlsx.machine.examples	לדוגמה: {cells}
+xlsx.machine.multiple-tables.title	הגיליון מכיל יותר מטבלה אחת
+xlsx.machine.multiple-tables.desc	הכנס טבלה אחת לכל גיליון. העבר את שאר הטבלאות לגיליונות משלהן.
+xlsx.machine.split-data.title	הנתונים מפוצלים בשורות או בעמודות ריקות
+xlsx.machine.split-data.desc	מחק שורות ועמודות ריקות המשמשות לעיצוב, כדי שהטבלה תהיה רציפה.
+xlsx.machine.stray-info.title	יש מידע לא קשור מחוץ לטבלה
+xlsx.machine.stray-info.desc	מחק הערות ומזכירים, או העבר אותם לגיליון אחר.
+xlsx.machine.missing-header.title	לעמודה אין כותרת
+xlsx.machine.missing-header.desc	תן לכל עמודה כותרת שמתארת מה היא מכילה.
+xlsx.machine.padded-text.title	רווחים או מעברי שורה משמשים לעיצוב
+xlsx.machine.padded-text.desc	הסר רווחים ומעברי שורה שנוספו למראה.
+xlsx.machine.objects.title	הגיליון מכיל אובייקטים כמו צורות, תמונות או תרשימים
+xlsx.machine.objects.desc	מכונות אינן יכולות לקרוא את מה שבתוך אובייקט. הזן את המידע בתאים.
+xlsx.machine.merged-cells.title	יש תאים ממוזגים
+xlsx.machine.merged-cells.desc	בטל את מיזוג התאים והזן את אותו תוכן בכל תא.
+xlsx.machine.hidden-lines.title	יש שורות או עמודות מוסתרות
+xlsx.machine.hidden-lines.desc	מחק שורות ועמודות שאינך צריך, במקום להסתיר אותן.
+xlsx.machine.number-as-text.title	מספר מאוחסן כטקסט
+xlsx.machine.number-as-text.desc	הסר יחידות, פסיקים וסימוני הערות שוליים כדי שיהפוך למספר; שמור את היחידות וההערות בעמודה אחרת.
+xlsx.machine.duplicate-header.title	לשתי עמודות אותה כותרת
+xlsx.machine.duplicate-header.desc	הגדר לכל עמודה כותרת שונה.
+xlsx.machine.formula.title	יש תאים עם נוסחאות
+xlsx.machine.formula.desc	המר נוסחאות לערכים באמצעות הדבקה מיוחדת של ערכים.
+xlsx.machine.title-row.title	שורת כותרת מופיעה לפני שורת הכותרות
+xlsx.machine.title-row.desc	התחל את הגיליון בשורת הכותרות והזן נתונים החל מהשורה השנייה.
+query.step-name.source	מקור
+query.step-name.promoted-headers	הכותרות שודרגו
+query.step-name.demoted-headers	הכותרות הורדו
+query.step-name.changed-type	הסוג שונה
+query.step-name.changed-type-locale	הסוג שונה עם אזור
+query.step-name.removed-other-columns	עמודות אחרות הוסרו
+query.step-name.removed-columns	עמודות הוסרו
+query.step-name.renamed-columns	עמודות שונה שמן
+query.step-name.reordered-columns	סדר העמודות שונה
+query.step-name.filtered-rows	שורות סוננו
+query.step-name.sorted-rows	שורות מוינו
+query.step-name.grouped-rows	שורות קובצו
+query.step-name.split-delimiter	פיצול עמודה לפי מפריד
+query.step-name.split-positions	פיצול עמודה לפי מיקום
+query.step-name.split-lengths	פיצול עמודה לפי מיקום
+query.step-name.split-transition	פיצול עמודה לפי מעבר תווים
+query.step-name.lowercased-text	טקסט באותיות קטנות
+query.step-name.uppercased-text	טקסט באותיות גדולות
+query.step-name.capitalized-each-word	הפיכת האות הראשונה של כל מילה לגדולה
+query.step-name.trimmed-text	טקסט לאחר ניקוי רווחים
+query.step-name.cleaned-text	טקסט מנוקה
+query.step-name.added-prefix	נוספה קידומת
+query.step-name.added-suffix	נוספה סיומת
+query.step-name.text-length	אורך טקסט מחושב
+query.step-name.reversed-rows	שורות בסדר הפוך
+query.step-name.rounded-off	עוגל
+query.step-name.rounded-up	עוגל כלפי מעלה
+query.step-name.rounded-down	עוגל כלפי מטה
+query.step-name.absolute-value	ערך מוחלט מחושב
+query.step-name.square-root	שורש ריבועי מחושב
+query.step-name.extracted-year	שנה חולצה
+query.step-name.extracted-month	חודש חולץ
+query.step-name.extracted-day	יום חולץ
+query.step-name.inserted-year	שנה הוכנסה
+query.step-name.inserted-month	חודש הוכנס
+query.step-name.inserted-day	יום הוכנס
+query.step-name.duplicated-column	עמודה משוכפלת
+query.step-name.removed-alternate-rows	שורות מתחלפות הוסרו
+query.step-name.kept-range	טווח שורות נשמר
+query.step-name.kept-first-rows	שורות ראשונות נשמרו
+query.step-name.kept-last-rows	שורות אחרונות נשמרו
+query.step-name.removed-top-rows	שורות עליונות הוסרו
+query.step-name.removed-bottom-rows	שורות תחתונות הוסרו
+query.step-name.removed-duplicates	כפילויות הוסרו
+query.step-name.removed-blank-rows	שורות ריקות הוסרו
+query.step-name.removed-errors	שגיאות הוסרו
+query.step-name.replaced-errors	שגיאות הוחלפו
+query.step-name.merged-columns	עמודות מוזגו
+query.step-name.replaced-value	ערך הוחלף
+query.step-name.filled-down	מולא כלפי מטה
+query.step-name.filled-up	מולא כלפי מעלה
+query.step-name.transposed-table	טבלה הוחלפה (שורות ועמודות)
+query.step-name.pivoted-column	עמודה הפכה לציר
+query.step-name.unpivoted-columns	עמודות בוטל הציר שלהן
+query.step-name.unpivoted-other-columns	עמודות אחרות בוטל הציר שלהן
+query.step-name.merged-queries	שאילתות מוזגו
+query.step-name.appended-query	שאילתה צורפה
+query.step-name.added-custom	נוסף מותאם אישית
+query.step-name.added-conditional-column	נוספה עמודה מותנית
+query.step-name.added-index	נוסף אינדקס
+query.culture.zh-cn	סינית (פשוטה, סין)
+query.culture.en-gb	אנגלית (בריטניה)
+query.culture.th-th	תאית (תאילנד)
+query.step-name.inserted-text-length	אורך טקסט שהוכנס
+query.step-name.inserted-absolute-value	ערך מוחלט שהוכנס
+query.step-name.inserted-square-root	שורש ריבועי שהוכנס
+query.op.m-code	שלב M (קוד)
+query.m-error.unsupported	שורה {line}: {name} אינו נתמך עדיין.
+query.m-error.syntax	שורה {line}: לא ניתן לקרוא את הקוד: {message}
+query.m-error.raised	{reason}: {message}
+query.m-error.limit	הקוד לקח זמן רב מדי לפעולה או הגיע לעומק רב מדי: {message}
+query.m-error.not-table	התוצאה אינה טבלה (היא מסוג {type}).
+xlsx.query-from-json-array	מקובץ JSON
+query.json-arrays	בחר מערך JSON
+query.json-no-arrays	אין מערכי JSON לייבוא
+xlsx.query-from-delimited	מקובץ CSV או TSV (שאילתה)
+query.delimited-headers	השתמש בשורה הראשונה ככותרות עמודות
+xlsx.query-from-parquet-folder	מתיקיית Parquet
+xlsx.query-from-sql	איחוד קבצים עם SQL…
+query.sql-inputs	קבצי קלט
+query.sql-no-inputs	הוסף לפחות קובץ אחד
+query.sql-add-file	הוספת קבצים…
+query.sql-sql	SQL (משפט SELECT אחד; שמות הקלט הם שמות הטבלאות)
+query.sql-check	בדיקה (אופציונלי)
+query.sql-check-note	משפט SELECT שמחזיר מספר אחד. אם הוא חורג מהגבול, התוצאה לא נטענת (למשל מספר השורות שלא הותאמו).
+query.sql-check-max	גבול
+query.sql-run	הפעל
+query.sql-bad-alias	"{alias}" לא יכול לשמש כשם טבלה (אותיות, ספרות ו-_ בלבד, ולא מתחיל בספרה)
+query.sql-alias-twice	שם הקלט "{alias}" משמש פעמיים
+query.sql-bad-max	הזן את הגבול כמספר שלם
+query.sql-unknown-file	"{name}" אינו סוג קובץ שניתן לקרוא
+query.sql-web-csv-only	גרסת הדפדפן יכולה לקרוא קובצי CSV ו-TSV עבור SQL (הסוגים האחרים דורשים את גרסת שולחן העבודה)
+query.sql-too-many	לכל היותר {max} קלטים
+query.sql-file-missing	הקובץ "{name}" עבור "{alias}" לא נבחר
+query.sql-check-over	הבדיקה "{name}" חרגה מהגבול שלה: {value} (גבול {max}). שום דבר לא נטען.
+query.refreshed-change	הנתונים של {name} עודכנו ({before} שורות -> {rows} שורות).
+xlsx.refresh-sql-queries	רענן את כל שאילתות SQL…
+query.sql-none	אין שאילתות SQL בחוברת זו
+query.sql-refreshed-all	שאילתות SQL שרועננו: {done}; שלא רועננו: {failed}.
+xlsx.cell-style.normal	רגיל
+xlsx.cell-style.bad	גרוע
+xlsx.cell-style.good	טוב
+xlsx.cell-style.neutral	ניטרלי
+xlsx.cell-style.calculation	חישוב
+xlsx.cell-style.checkCell	תא בדיקה
+xlsx.cell-style.explanatoryText	טקסט הסבר
+xlsx.cell-style.input	קלט
+xlsx.cell-style.linkedCell	תא מקושר
+xlsx.cell-style.note	הערה
+xlsx.cell-style.output	פלט
+xlsx.cell-style.warningText	טקסט אזהרה
+xlsx.cell-style.title	כותרת
+xlsx.cell-style.heading1	כותרת 1
+xlsx.cell-style.heading2	כותרת 2
+xlsx.cell-style.heading3	כותרת 3
+xlsx.cell-style.heading4	כותרת 4
+xlsx.cell-style.total	סיכום
+xlsx.cell-style.accent1pct20	20% - הדגשה1
+xlsx.cell-style.accent2pct20	20% - הדגשה2
+xlsx.cell-style.accent3pct20	20% - הדגשה3
+xlsx.cell-style.accent4pct20	20% - הדגשה4
+xlsx.cell-style.accent5pct20	20% - הדגשה5
+xlsx.cell-style.accent6pct20	20% - הדגשה6
+xlsx.cell-style.accent1pct40	40% - הדגשה1
+xlsx.cell-style.accent2pct40	40% - הדגשה2
+xlsx.cell-style.accent3pct40	40% - הדגשה3
+xlsx.cell-style.accent4pct40	40% - הדגשה4
+xlsx.cell-style.accent5pct40	40% - הדגשה5
+xlsx.cell-style.accent6pct40	40% - הדגשה6
+xlsx.cell-style.accent1pct60	60% - הדגשה1
+xlsx.cell-style.accent2pct60	60% - הדגשה2
+xlsx.cell-style.accent3pct60	60% - הדגשה3
+xlsx.cell-style.accent4pct60	60% - הדגשה4
+xlsx.cell-style.accent5pct60	60% - הדגשה5
+xlsx.cell-style.accent6pct60	60% - הדגשה6
+xlsx.cell-style.accent1	הדגשה1
+xlsx.cell-style.accent2	הדגשה2
+xlsx.cell-style.accent3	הדגשה3
+xlsx.cell-style.accent4	הדגשה4
+xlsx.cell-style.accent5	הדגשה5
+xlsx.cell-style.accent6	הדגשה6
+xlsx.cell-style.comma	פסיק
+xlsx.cell-style.comma0	פסיק [0]
+xlsx.cell-style.currency	מטבע
+xlsx.cell-style.currency0	מטבע [0]
+xlsx.cell-style.percent	אחוזים
+docname.sheet	גיליון{n}
+docname.series	סדרה{n}

@@ -5,12 +5,9 @@
 
 use ibis_doc_model::{Presentation, ShapeKind};
 
-fn path(name: &str) -> std::path::PathBuf {
-    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing").join(name)
-}
-
-fn read(name: &str) -> Presentation {
-    ibis_odf::read(&std::fs::read(path(name)).unwrap()).unwrap()
+/// The presentation of `test/editing/<name>`; `None` (the test is skipped) when the tree does not have it.
+fn read(name: &str) -> Option<Presentation> {
+    ibis_doc_model::test_fixture::bytes(&format!("editing/{name}")).map(|data| ibis_odf::read(&data).unwrap())
 }
 
 fn round_trip(p: &Presentation) -> Presentation {
@@ -32,7 +29,7 @@ fn texts(p: &Presentation) -> Vec<Vec<String>> {
 
 #[test]
 fn a_written_odp_reads_back_with_its_slides_texts_and_notes() {
-    let original = read("pptx-plan.pptx");
+    let Some(original) = read("pptx-plan.pptx") else { return };
     let back = round_trip(&original);
     assert_eq!(back.slides.len(), original.slides.len());
     assert!((back.slide_size.width - original.slide_size.width).abs() < 400, "{:?} / {:?}", back.slide_size, original.slide_size);
@@ -47,7 +44,7 @@ fn a_written_odp_reads_back_with_its_slides_texts_and_notes() {
 
 #[test]
 fn shapes_keep_their_places_fills_and_text_formatting() {
-    let original = read("pptx-legacy-rich.pptx");
+    let Some(original) = read("pptx-legacy-rich.pptx") else { return };
     let back = round_trip(&original);
     let frames = |p: &Presentation, i: usize| {
         let mut v: Vec<(i64, i64, i64, i64)> = p.slides[i].shapes.iter().map(|s| (s.frame.x, s.frame.y, s.frame.width, s.frame.height)).collect();
@@ -78,7 +75,7 @@ fn shapes_keep_their_places_fills_and_text_formatting() {
 
 #[test]
 fn animations_are_written_and_read_back() {
-    let original = read("slideshow-check.pptx");
+    let Some(original) = read("slideshow-check.pptx") else { return };
     assert!(original.slides.iter().any(|s| !s.animations.is_empty()), "the file has animations");
     let back = round_trip(&original);
     let list = |p: &Presentation| p.slides.iter().map(|s| s.animations.iter().map(|a| (a.class, a.start)).collect::<Vec<_>>()).collect::<Vec<_>>();

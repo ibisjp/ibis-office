@@ -18,7 +18,7 @@ use gpui_kit::*;
 
 use crate::MediaQuality;
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::ext::*;
 
@@ -49,7 +49,7 @@ pub(crate) struct PresentationDocPropertiesPanel {
 }
 
 #[ibis_office_macros::editor_ext(PropertiesPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// Open the Document Properties sidebar panel for the presentation.
     pub fn open_presentation_properties_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let (props, slide_count, shape_count, notes_count, section_count) = {
@@ -196,10 +196,10 @@ impl SlideEditor {
                 }
             }
             if fonts != self.presentation().fonts {
-                self.run(vec![ibis_doc_model::Command::SetEmbeddedFonts { fonts }], cx);
+                crate::document_values::EMBEDDED_FONTS.set(self, fonts, cx);
             }
         } else if !self.presentation().fonts.is_empty() {
-            self.run(vec![ibis_doc_model::Command::SetEmbeddedFonts { fonts: Vec::new() }], cx);
+            crate::document_values::EMBEDDED_FONTS.set(self, Vec::new(), cx);
         }
     }
 
@@ -243,8 +243,7 @@ impl SlideEditor {
         new_props.company = opt(company);
         new_props.custom = custom;
 
-        let command = ibis_doc_model::Command::SetDocumentProperties { properties: new_props };
-        self.run(vec![command], cx);
+        crate::document_values::DOCUMENT_PROPERTIES.set(self, new_props, cx);
 
         let current_embedded = !self.presentation().fonts.is_empty();
         if embed_fonts != current_embedded {
@@ -584,8 +583,7 @@ impl SlideEditor {
                     .text_color(theme.foreground)
                     .child(text("pptx.properties-panel.fonts-section"))
             )
-            .child(
-                mark(
+            .child(crate::shell::chrome::checkbox_row("", [mark(
                     "embed_fonts",
                     Checkbox::new("pptx-doc-props-embed-fonts")
                         .label(text("pptx.properties-panel.embed-fonts"))
@@ -594,8 +592,7 @@ impl SlideEditor {
                             this.toggle_presentation_doc_properties_embed_fonts(*on, cx);
                         }))
                         .into_any_element(),
-                )
-            );
+                )]));
         body = body.child(font_embed_section);
 
         // メディアの圧縮と互換性 (PPTX-VIDEO-017)

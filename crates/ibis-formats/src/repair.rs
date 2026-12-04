@@ -490,6 +490,7 @@ fn extract_parts(data: &[u8], logs: &mut Vec<RepairLogEntry>) -> HashMap<String,
 /// Replace invalid XML 1.0 control characters (0x00..=0x1F except \t, \n, \r) with space.
 fn sanitize_xml_bytes(bytes: &[u8], name: &str, logs: &mut Vec<RepairLogEntry>) -> Vec<u8> {
     let mut modified = false;
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = Vec::with_capacity(bytes.len());
     for &b in bytes {
         if b < 0x20 && b != b'\t' && b != b'\n' && b != b'\r' {
@@ -618,6 +619,7 @@ fn repair_xml_syntax(xml_str: &str, name: &str, logs: &mut Vec<RepairLogEntry>) 
 
 /// Strip <f>...</f> formula elements from sheet XML for ExtractValues mode.
 fn strip_formulas_from_sheet(sheet_xml: &str, count: &mut usize) -> String {
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut result = String::with_capacity(sheet_xml.len());
     let mut pos = 0;
     while let Some(start) = sheet_xml[pos..].find("<f") {

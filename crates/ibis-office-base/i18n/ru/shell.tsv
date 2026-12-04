@@ -1,0 +1,1942 @@
+# ibisOffice UI text (Russian): common (shell). Key<TAB>text (shell/i18n.rs).
+menu.file	Файл
+menu.edit	Правка
+menu.view	Вид
+menu.insert	Вставка
+menu.format	Формат
+menu.data	Данные
+menu.slide	Слайд
+menu.arrange	Упорядочить
+menu.tools	Сервис
+menu.help	Справка
+slideshow.from-start	Показ с начала
+slideshow.from-current	Показ с текущего слайда
+slideshow.presenter	Режим докладчика
+slideshow.settings	Настройка показа слайдов…
+slideshow.custom-shows	Произвольные показы
+slideshow.rehearse-timings	Перепроверить время
+slideshow.rehearsal.prompt	Общее время показа: {time}. Сохранить новое время слайдов для использования при показе?
+slideshow.rehearsal.yes	Да
+slideshow.rehearsal.no	Нет
+slideshow.rehearsal.repeat	Повтор
+slideshow.rehearsal.pause	Пауза
+slideshow.rehearsal.resume	Продолжить
+file.recent.none	Нет недавних файлов
+view.sidebar	Показать боковую панель
+view.menus	Скрыть меню
+view.zoom-100	100%
+tools.dictionary	Словарь
+tools.word-count	Статистика слов…
+compare.law-command	Создать сравнение законов…
+compare.pick-baseline	Выберите текущий закон (XML закона, Lawtext или Markdown закона)
+compare.failed	Не удалось сравнить документы
+compare.different-laws	В двух документах разные номера законов.
+compare.current	Текущий
+compare.amended	Измененный
+compare.open-result	Открыть как документ
+compare.swap	Поменять версии местами
+compare.law-preview	Создать сравнение законов
+compare.law-result	Сравнение законов
+compare.no-law-body	В текущем документе нет основных статей, дополнительных положений или приложенных таблиц для сравнения.
+tools.accessibility	Специальные возможности
+tools.settings	Настройки…
+help.search	Поиск по меню
+help.help	Справка
+help.shortcuts	Сочетания клавиш
+help.source-code	Исходный код (AGPL)…
+help.about	О программе ibisOffice
+file.new.document	Документ (.docx)
+file.new.workbook	Таблица (.xlsx)
+file.new.presentation	Презентация (.pptx)
+file.new.diagram	Чертеж (.vsdx)
+file.open	Открыть…
+file.save	Сохранить
+file.save-as	Сохранить как…
+file.copy	Создать копию…
+file.export.pdf	PDF (.pdf)
+file.export.png	Изображение PNG (.png)
+file.export.gif	Анимированный GIF (.gif)
+file.export.svg	Изображение SVG (.svg)
+file.export.odp	Презентация OpenDocument (.odp)
+file.export.thmx	Тема Office (.thmx)
+file.print	Печать…
+file.info	Сведения о файле
+file.language	Язык
+file.page-setup	Параметры страницы…
+file.close	Закрыть
+file.back	Назад
+file.quit	Выход
+edit.undo	Отменить
+edit.redo	Повторить
+edit.cut	Вырезать
+edit.copy	Копировать
+edit.paste	Вставить
+edit.paste-plain	Вставить как обычный текст
+edit.paste-match	Вставить с сохранением стиля образца
+edit.copy-format	Копировать формат
+edit.paste-format	Вставить формат
+edit.select-all	Выделить все
+edit.delete	Удалить
+edit.duplicate	Дублировать
+edit.find-replace	Найти и заменить…
+edit.replace-fonts	Заменить шрифты…
+view.slideshow	Показ слайдов
+view.zoom-in	Увеличить
+view.zoom-out	Уменьшить
+view.zoom-400	400%
+view.zoom-200	200%
+view.zoom-66	66%
+view.zoom-50	50%
+view.zoom-33	33%
+view.zoom-fit	По размеру окна
+view.zoom-dialog	Масштаб…
+view.zoom-menu	Уровни масштаба
+view.zoom-custom	Другой
+view.window	Окно
+window.new-window	Новое окно
+window.arrange-all	Упорядочить все
+window.cascade	Каскад
+window.split	Разделить
+zoom.dialog.title	Масштаб
+zoom.dialog.percent	Процент
+zoom.dialog.fit	По размеру окна
+zoom.dialog.presets	Пресеты
+view.fullscreen	Полноэкранный режим
+insert.text-box	Текстовое поле
+insert.video	Видео…
+insert.audio	Аудио…
+insert.equation	Формула
+insert.symbol	Символ…
+insert.link	Гиперссылка
+insert.comment	Примечание
+review.new-comment	Новое примечание
+review.comments	Примечания
+format.options	Параметры формата
+format.clear	Очистить формат
+tools.spelling	Правописание
+file.start-window	Окно запуска
+file.new	Создать
+file.recent	Открыть недавние
+file.export	Экспорт
+view.zoom	Масштаб
+insert.image	Рисунок
+insert.shape	Фигура
+insert.table	Таблица
+insert.chart	Диаграмма
+insert.smartart	SmartArt
+format.text	Текст
+format.align	Выравнивание и отступы
+format.spacing	Интервал между строками и абзацами
+format.lists	Маркеры и нумерация
+format.borders	Границы и линии
+settings.title	Настройки
+settings.general	Общие
+settings.language	Язык
+settings.language.system	Как в системе
+settings.language.note	Язык меню, панелей инструментов и областей. Меняется сразу.
+app.quit	Выйти из ibisOffice
+app.file.new	Новый документ
+app.file.open	Открыть…
+app.file.save	Сохранить
+app.file.save-as	Сохранить как…
+app.file.close	Закрыть
+_shell.top	Вверху
+_shell.right	Справа
+_shell.bottom	Внизу
+_shell.left	Слева
+_shell.black	Черный
+_shell.red	Красный
+_shell.blue	Синий
+_shell.green	Зеленый
+_shell.reply	Ответить
+_shell.resolved	(Решено)
+pptx.comments.reopen	Открыть снова
+_shell.resolve	Решить
+_shell.find-what	Что найти
+_shell.replace-with	Заменить на
+_shell.previous	Предыдущее
+_shell.next	Следующее
+_shell.find-and-replace	Найти и заменить
+_shell.font	Шрифт
+_shell.remove-link	Удалить гиперссылку
+_shell.thick	Толстая
+_shell.double	Двойная
+_shell.dotted	Пунктирная
+_shell.dashed	Штриховая
+_shell.dash-dot	Штрихпунктирная
+_shell.dash-dot-dot	Штрих-два пунктира
+_shell.wave	Волнистая
+_shell.light-blue	Светло-синий
+_shell.light-green	Светло-зеленый
+_shell.light-yellow	Светло-желтый
+_shell.gray	Серый
+_shell.at-least	Не менее
+_shell.size	Размер
+_shell.bold	Полужирный
+_shell.center	По центру
+_shell.auto	Авто
+_shell.normal	Обычный
+_shell.title	Заголовок
+_shell.dark-red	Темно-красный
+_shell.orange	Оранжевый
+_shell.yellow	Желтый
+_shell.dark-blue	Темно-синий
+_shell.purple	Фиолетовый
+_shell.light-blue-2	Светло-синий
+_shell.white	Белый
+_shell.header	Верхний колонтитул
+_shell.footer	Нижний колонтитул
+_shell.styles	Стили
+_shell.bold-b	Полужирный (⌘B)
+_shell.italic-i	Курсив (⌘I)
+_shell.underline-u	Подчеркнутый (⌘U)
+_shell.font-color	Цвет шрифта
+_shell.insert-picture	Вставить рисунок
+_shell.distributed	По распределению
+_shell.bullets	Маркеры
+_shell.numbering	Нумерация
+_shell.decrease-indent	Уменьшить отступ
+_shell.increase-indent	Увеличить отступ
+_shell.vertical-alignment	Вертикальное выравнивание
+_shell.align-left	По левому краю
+_shell.center-2	По центру
+_shell.align-right	По правому краю
+_shell.justify	По ширине
+_shell.picture-fill-for-shape	Заливка фигуры рисунком
+_shell.horizontal	Горизонтально
+_shell.vertical	Вертикально
+_shell.rotate-right-90	Повернуть вправо на 90°
+_shell.rotate-left-90	Повернуть влево на 90°
+_shell.text-zoom-100	Масштаб текста 100%
+_shell.text-zoom-80	Масштаб текста 80%
+_shell.text-zoom-50	Масштаб текста 50%
+_shell.crop-10-from-left	Обрезать 10% слева
+_shell.crop-10-from-right	Обрезать 10% справа
+_shell.crop-10-from-top	Обрезать 10% сверху
+_shell.crop-10-from-bottom	Обрезать 10% снизу
+_shell.crop-10-from-all-sides	Обрезать 10% со всех сторон
+_shell.align-center	По центру
+_shell.no-outer-shadow	Без внешней тени
+_shell.right-4-pt	Справа · 4 пт
+_shell.bottom-right-4-pt	Внизу справа · 4 пт
+_shell.bottom-right-blur-4-pt	Внизу справа · размытие 4 пт
+_shell.no-glow	Без свечения
+_shell.blue-5-pt	Синее · 5 пт
+_shell.blue-10-pt	Синее · 10 пт
+_shell.yellow-10-pt	Желтое · 10 пт
+_shell.blue-to-white-0	От синего к белому · 0°
+_shell.blue-to-white-90	От синего к белому · 90°
+_shell.blue-to-white-180	От синего к белому · 180°
+_shell.blue-to-white-270	От синего к белому · 270°
+_shell.center-blue-to-white-radial	От центра синий к белому · радиальный
+_shell.center-blue-to-white-rectangular	От центра синий к белому · прямоугольный
+_shell.center-blue-to-white-path	От центра синий к белому · по контуру
+_shell.2-rows-2-columns	2 строки × 2 столбца
+_shell.3-rows-3-columns	3 строки × 3 столбца
+_shell.3-rows-4-columns	3 строки × 4 столбца
+_shell.4-rows-4-columns	4 строки × 4 столбца
+_shell.5-rows-5-columns	5 строк × 5 столбцов
+_shell.6-rows-4-columns	6 строк × 4 столбца
+_shell.cut	Вырезать
+_shell.fade	Затухание
+_shell.push	Вталкивание
+_shell.wipe	Шторка
+_shell.split	Разделение
+_shell.cover	Наложение
+_shell.uncover	Открытие
+_shell.random-bars	Случайные полосы
+_shell.dissolve	Растворение
+_shell.swirl	Вихрь
+_shell.ripple	Рябь
+_shell.glitter	Блеск
+_shell.wheel	Колесо
+_shell.duration-0-5-s	Длительность 0,5 с
+_shell.duration-1-s	Длительность 1 с
+_shell.duration-2-s	Длительность 2 с
+_shell.do-not-advance-automatically	Не переходить автоматически
+_shell.advance-after-0-s	Переход через 0 с
+_shell.advance-after-1-s	Переход через 1 с
+_shell.advance-after-5-s	Переход через 5 с
+_shell.advance-after-10-s	Переход через 10 с
+_shell.border-color	Цвет границы
+_shell.flat	Плоская
+_shell.round	Круглая
+_shell.single	Одинарная
+_shell.thick-thin	Толстая-тонкая
+_shell.thin-thick	Тонкая-толстая
+_shell.triangle	Треугольник
+_shell.open-arrow	Открытая стрелка
+_shell.sharp-arrow	Острая стрелка
+_shell.diamond	Ромб
+_shell.width	Ширина
+_shell.length	Длина
+_shell.small	Маленький
+_shell.medium	Средний
+_shell.large	Большой
+_shell.select-esc	Выбрать (Esc)
+_shell.background	Фон
+_shell.layout	Макет
+_shell.theme	Тема
+_shell.transitions	Переходы
+_shell.line	Линия
+_shell.size-rotation	Размер и поворот
+_shell.height	Высота
+_shell.position	Положение
+_shell.custom	Другой
+_shell.rectangle	Прямоугольник
+_shell.rounded-rectangle	Скругленный прямоугольник
+_shell.oval	Овал
+_shell.isosceles-triangle	Равнобедренный треугольник
+_shell.right-triangle	Прямоугольный треугольник
+_shell.pentagon	Пятиугольник
+_shell.hexagon	Шестиугольник
+_shell.right-arrow	Стрелка вправо
+_shell.left-arrow	Стрелка влево
+_shell.up-arrow	Стрелка вверх
+_shell.down-arrow	Стрелка вниз
+_shell.5-point-star	5-лучевая звезда
+_shell.speech-bubble-rectangle	Облачко (прямоугольное)
+_shell.cloud	Облако
+_shell.heart	Сердце
+_shell.dark-gray	Темно-серый
+_shell.accent-1-blue	Акцент 1 (синий)
+_shell.press-esc-to-finish-editing	Нажмите Esc, чтобы закончить редактирование
+_shell.name	Имя
+_shell.chart-not-supported	Диаграмма (не поддерживается)
+_shell.table-not-supported	Таблица (не поддерживается)
+_shell.emf-picture-not-supported	Рисунок EMF (не поддерживается)
+_shell.wmf-picture-not-supported	Рисунок WMF (не поддерживается)
+_shell.picture-not-supported	Рисунок (не поддерживается)
+_shell.open	Открыть
+_shell.hide-comments	Скрыть примечания
+_shell.hide-ink-panel	Закрыть панель рукописного ввода
+_shell.hide-sidebar	Скрыть боковую панель
+_shell.undo-z	Отменить (⌘Z)
+_shell.redo-z	Повторить (⇧⌘Z)
+_shell.play-from-current-slide	Показ с текущего слайда (⌘↩)
+_shell.choose-how-to-start	Выберите способ начала
+_shell.more	Еще
+_shell.show-menu-f	Показать меню (⌃⇧F)
+_shell.hide-menu-f	Скрыть меню (⌃⇧F)
+_shell.decrease-font-size	Уменьшить размер шрифта
+_shell.increase-font-size	Увеличить размер шрифта
+_shell.search-menus	Поиск по меню (⌥/)
+_shell.new-slide-m	Новый слайд (⌘M)
+_shell.spelling-and-grammar	Правописание и грамматика
+_shell.fill-color	Цвет заливки
+_shell.accounting-number-format	Денежный числовой формат
+_shell.percent-style	Процентный формат
+_shell.decrease-decimal	Уменьшить разрядность
+_shell.increase-decimal	Увеличить разрядность
+_shell.more-number-formats	Другие числовые форматы
+_shell.horizontal-alignment	Горизонтальное выравнивание
+_shell.wrap-text	Переносить текст
+_shell.text-rotation	Поворот текста
+_shell.insert-link	Вставить гиперссылку
+_shell.insert-chart	Вставить диаграмму
+_shell.functions	Функции
+_shell.chart-editor	Редактор диаграммы
+_shell.macros-in-this-file-will-not-run-they-are-preser	Макросы в этом файле не будут выполняться (сохраняются при сохранении файла)
+_shell.loading	Загрузка...
+_shell.document-1-docx	Документ1.docx
+_shell.presentation-1-pptx	Презентация1.pptx
+_shell.this-file-cannot-be-saved-yet	Этот файл пока нельзя сохранить
+_shell.copy-saved	Копия сохранена
+_shell.saving-is-not-yet-available-in-the-browser-versi	Сохранение пока недоступно в веб-версии
+_shell.could-not-create-the-pdf	Не удалось создать PDF
+_shell.exporting-to-pdf	Экспорт в PDF…
+_shell.exporting-is-not-yet-available-in-the-browser-ve	Экспорт пока недоступен в веб-версии
+_shell.preparing-to-print	Подготовка к печати…
+_shell.print-dialog-opened	Диалог печати открыт
+_shell.printing-is-not-yet-available-in-this-environmen	Печать пока недоступна в этой среде
+_shell.saving-new-documents-is-not-yet-supported	Сохранение новых документов пока не поддерживается
+_shell.saved	Сохранено
+_shell.click-or-drag-on-the-slide-to-place-a-text-box	Щелкните или перетащите на слайде, чтобы разместить текстовое поле
+_shell.zoom-levels	Уровни масштаба
+_shell.custom-2	Другой
+_shell.fit-to-screen	По размеру экрана
+_shell.range	Диапазон
+_shell.paper-size	Размер бумаги
+_shell.margins	Поля
+_shell.items-comma-separated	Элементы (через запятую)
+_shell.list-in-selection	Список (в выделении)
+_shell.clear-validation	Очистить проверку
+_shell.file	Файл
+_shell.view	Вид
+_shell.insert	Вставка
+_shell.format	Формат
+_shell.slide	Слайд
+_shell.arrange	Упорядочить
+_shell.tools	Сервис
+_shell.help	Справка
+_shell.no-borders	Без границ
+_shell.diagonal-border-for-selected-cells	Диагональная граница для выделенных ячеек ↘
+_shell.diagonal-border-for-selected-cells-2	Диагональная граница для выделенных ячеек ↗
+_shell.apply-border-to-edge-of-selected-cells	Применить границу к краю выделенных ячеек
+_shell.borders-for-selected-cells	Границы выделенных ячеек
+_shell.line-weight-for-selected-cells	Толщина линии для выделенных ячеек
+_shell.line-color-for-selected-cells	Цвет линии для выделенных ячеек
+_shell.none	Нет
+_shell.apply-border-to-edge	Применить границу к краю
+_shell.paragraph-shading	Заливка абзаца
+_shell.border-style	Стиль границы
+_shell.border-weight	Толщина границы
+_shell.border-color-2	Цвет границы
+_shell.modify-style	Изменить стиль…
+_shell.latin-and-asian-fonts	Шрифты латиницы и азиатского текста…
+_shell.more-colors	Другие цвета…
+_shell.paragraph-details	Параметры абзаца…
+_shell.add-space-before-paragraph-12-pt	Добавить интервал перед абзацем (12 пт)
+_shell.remove-space-after-paragraph	Удалить интервал после абзаца
+_shell.align-top	По верхнему краю
+_shell.align-center-vertically	По центру по вертикали
+_shell.align-bottom	По нижнему краю
+_shell.apply-copied-character-formatting	Применить скопированное форматирование символов
+_shell.picture-size	Размер рисунка…
+_shell.lock-aspect-ratio	Сохранять пропорции
+_shell.all-caps	Все прописные
+_shell.small-caps	Малые прописные
+_shell.baseline	Смещение
+_shell.details	Подробнее…
+_shell.update-table-of-contents	Обновить оглавление
+_shell.no-captions-found	Подписи не найдены
+_shell.caption-figure	Подпись (рисунок)
+_shell.caption-table	Подпись (таблица)
+_shell.update-fields	Обновить поля
+_shell.convert-footnotes-to-endnotes	Преобразовать сноски в концевые сноски
+_shell.convert-endnotes-to-footnotes	Преобразовать концевые сноски в сноски
+_shell.update-automatically	Обновлять автоматически
+_shell.track-changes	Исправления
+_shell.show-markup-off-shows-final-document	Показывать исправления (выкл. — итоговый документ)
+_shell.accept-selected-change	Принять выбранное исправление
+_shell.reject-selected-change	Отклонить выбранное исправление
+_shell.accept-all-changes	Принять все исправления
+_shell.reject-all-changes	Отклонить все исправления
+_shell.show-comments	Показывать примечания
+_shell.show-ink-panel	Открыть панель рукописного ввода
+_shell.section-break-next-page	Разрыв раздела (со следующей страницы)
+_shell.section-break-continuous	Разрыв раздела (непрерывный)
+_shell.section-break-odd-page	Разрыв раздела (нечетная страница)
+_shell.section-break-even-page	Разрыв раздела (четная страница)
+_shell.from-file	Из файла…
+_shell.merge-with-right-cell	Объединить с ячейкой справа
+_shell.split-cells-by-grid-column	Разделить ячейки по столбцам сетки
+_shell.repeat-header-rows	Повторять строки заголовка
+_shell.don-t-allow-row-to-break-across-pages	Не разрывать строку между страницами
+_shell.column-width-and-row-height	Ширина столбца и высота строки…
+_shell.number-headings-1-1-1-1-1-1	Нумеровать заголовки (1 / 1.1 / 1.1.1)
+_shell.margins-normal	Поля: обычные
+_shell.margins-narrow	Поля: узкие
+_shell.margins-wide	Поля: широкие
+_shell.different-first-page	Особый колонтитул для первой страницы
+_shell.different-odd-even-pages	Разные колонтитулы для четных и нечетных страниц
+_shell.restart-page-numbering-at-1	Начинать нумерацию страниц с 1
+_shell.character-scaling	Масштаб символов
+_shell.character-spacing	Интервал между символами
+_shell.levels-shown-in-table-of-contents	Уровни в оглавлении
+_shell.cross-reference	Перекрестная ссылка
+_shell.date-time	Дата и время
+_shell.restart-numbering	Начать нумерацию заново
+_shell.line-and-page-breaks	Положение строк и разрывы страниц
+_shell.page-setup	Параметры страницы
+_shell.wrap-text-in-shape	Обтекание текстом в фигуре
+_shell.no-internal-margins	Без внутренних полей
+_shell.default-internal-margins	Внутренние поля по умолчанию
+_shell.internal-margins-and-text-scale	Внутренние поля и масштаб текста…
+_shell.copy-paragraph-format	Копировать формат абзаца
+_shell.paste-paragraph-format	Вставить формат абзаца
+_shell.copy-text-format	Копировать формат текста
+_shell.paste-text-format	Вставить формат текста
+_shell.crop-mode	Обрезка
+_shell.crop-settings	Параметры обрезки…
+_shell.upload-from-computer	Загрузить с компьютера
+_shell.line-2	Линия
+_shell.arrow	Стрелка
+_shell.apply	Применить
+_shell.cancel	Отмена
+_shell.delete-first-stop	Удалить первую остановку
+_shell.delete-last-stop	Удалить последнюю остановку
+_shell.automatically	Автоматически
+_shell.on-click	По щелчку
+_shell.black-1-pt	Черная, 1 пт
+_shell.no-outline	Без контура
+_shell.size-position	Размер и положение…
+_shell.line-and-paragraph-spacing-options	Параметры интервалов между строками и абзацами…
+_shell.default	По умолчанию
+_shell.multiple	Несколько
+_shell.match-case	Учитывать регистр
+_shell.find-previous	Найти назад
+_shell.replace	Заменить
+_shell.replace-all	Заменить все
+_shell.align-center-2	По центру
+_shell.align-middle	По середине
+_shell.distribute-horizontally	Распределить по горизонтали
+_shell.distribute-vertically	Распределить по вертикали
+_shell.character-spacing-tight	Интервал символов: уплотненный
+_shell.character-spacing-normal	Интервал символов: обычный
+_shell.character-spacing-loose	Интервал символов: разреженный
+_shell.linear-gradient-options	Параметры линейного градиента…
+_shell.background-linear-gradient-options	Параметры линейного градиента фона…
+_shell.path-gradient-options	Параметры градиента по контуру…
+_shell.background-path-gradient-options	Параметры градиента по контуру для фона…
+_shell.pattern-options	Параметры узора…
+_shell.background-pattern-options	Параметры узора для фона…
+_shell.glow-options	Параметры свечения…
+_shell.shadow-options	Параметры тени…
+_shell.reset-picture-color-effects	Сбросить цветовые эффекты рисунка
+_shell.reset-placeholder-position	Сбросить положение заполнителя
+_shell.add-section	Добавить раздел…
+_shell.rename	Переименовать…
+_shell.collapse-expand	Свернуть/развернуть
+_shell.move-section-up	Переместить раздел вверх
+_shell.move-section-down	Переместить раздел вниз
+_shell.remove-section	Удалить раздел
+_shell.custom-slide-size	Пользовательский размер слайда…
+_shell.reset-to-theme	Сбросить по теме
+_shell.merge-cells-cells-selected-with-shift-click	Объединить ячейки (выбраны с Shift+щелчок)
+_shell.split-cells	Разделить ячейки
+_shell.on-mouse-click	По щелчку мыши
+_shell.timing-options	Параметры времени…
+_shell.apply-to-all-slides	Применить ко всем слайдам
+_shell.section-input	Ввод раздела
+_shell.slide-size-input	Ввод размера слайда
+_shell.internal-margins-input	Ввод внутренних полей
+_shell.size-position-input	Ввод размера и положения
+_shell.crop-input	Ввод обрезки
+_shell.glow-input	Ввод свечения
+_shell.shadow-input	Ввод тени
+_shell.timing-input	Ввод времени
+_shell.text-outline	Контур текста
+_shell.paragraph-spacing-input	Ввод интервала абзацев
+_shell.font-size-alignment	Выравнивание размера шрифта
+_shell.find-and-replace-actions	Действия поиска и замены
+_shell.copy-paste-formatting	Копирование/вставка форматирования
+_shell.text-box	Текстовое поле
+_shell.outer-shadow	Внешняя тень
+_shell.glow	Свечение
+_shell.slide-size-keep-shape-size	Размер слайда (сохранить размер фигур)
+_shell.new-slide-with-layout	Новый слайд с макетом
+_shell.cap-type	Тип окончания линии
+_shell.compound-type	Тип составной линии
+_shell.sort-range	Сортировать диапазон
+_shell.play-from-start	Показ с начала
+_shell.play-from-current-slide-2	Показ с текущего слайда
+_shell.presenter-view	Режим докладчика
+_shell.show-sidebar	Показать боковую панель
+_shell.hide-menus	Скрыть меню
+_shell.new-slide	Новый слайд
+_shell.dictionary	Словарь
+_shell.accessibility	Специальные возможности
+_shell.settings	Настройки…
+_shell.search-menus-2	Поиск по меню
+_shell.keyboard-shortcuts	Сочетания клавиш
+_shell.about-ibisoffice	О программе ibisOffice
+_shell.document	Документ
+_shell.spreadsheet	Таблица
+_shell.presentation	Презентация
+_shell.open-2	Открыть…
+_shell.save	Сохранить
+_shell.save-as	Сохранить как…
+_shell.make-a-copy	Создать копию…
+_shell.pdf-pdf	PDF (.pdf)
+_shell.png-image-png	Изображение PNG (.png)
+_shell.svg-image-svg	Изображение SVG (.svg)
+_shell.print	Печать…
+_shell.file-info	Сведения о файле
+_shell.language	Язык
+_shell.page-setup-2	Параметры страницы…
+_shell.close	Закрыть
+_shell.minimize	Свернуть
+_shell.maximize	Развернуть
+_shell.restore	Восстановить
+_shell.undo	Отменить
+_shell.redo	Повторить
+_shell.copy	Копировать
+_shell.paste-as-plain-text	Вставить как обычный текст
+_shell.delete	Удалить
+_shell.duplicate	Дублировать
+_shell.find-and-replace-2	Найти и заменить…
+_shell.delete-cells	Удалить ячейки…
+_shell.rename-sheet	Переименовать лист…
+_shell.duplicate-sheet	Дублировать лист
+_shell.hide-sheet	Скрыть лист
+_shell.delete-sheet	Удалить лист
+_shell.slide-show	Показ слайдов
+_shell.motion	Анимация
+_shell.grid-view	Сортировщик слайдов
+_shell.show-speaker-notes	Показывать заметки докладчика
+_shell.freeze	Закрепить
+_shell.show-gridlines	Показывать линии сетки
+_shell.show-formula-bar	Показывать строку формул
+_shell.print-layout	Разметка страницы
+_shell.zoom-in	Увеличить
+_shell.zoom-out	Уменьшить
+_shell.fit-to-window	По размеру окна
+_shell.full-screen	Полноэкранный режим
+_shell.insert-row-above	Вставить строку выше
+_shell.insert-row-below	Вставить строку ниже
+_shell.insert-column-left	Вставить столбец слева
+_shell.insert-column-right	Вставить столбец справа
+_shell.insert-cells	Вставить ячейки…
+_shell.new-sheet	Новый лист
+_shell.table	Таблица…
+_shell.header-footer	Колонтитулы
+_shell.table-of-contents	Оглавление
+_shell.video	Видео…
+_shell.audio	Аудио…
+_shell.symbol	Символ…
+_shell.link	Гиперссылка
+_shell.comment	Примечание
+_shell.format-options	Параметры формата
+_shell.clear-formatting	Очистить формат
+_shell.create-filter	Создать фильтр
+_shell.protect-sheet-and-ranges	Защитить лист и диапазоны
+_shell.named-ranges	Именованные диапазоны
+_shell.data-validation	Проверка данных
+_shell.split-text-to-columns	Текст по столбцам
+_shell.duplicate-slide	Дублировать слайд
+_shell.delete-slide	Удалить слайд
+_shell.hide-slide	Скрыть слайд
+_shell.change-transition	Изменить переход
+_shell.change-background	Изменить фон
+_shell.change-theme	Изменить тему
+_shell.edit-theme	Изменить тему (редактировать)
+_shell.bring-to-front	На передний план
+_shell.bring-forward	Переместить вперед
+_shell.send-backward	Переместить назад
+_shell.send-to-back	На задний план
+_shell.rotate-right-90-2	Повернуть вправо на 90°
+_shell.rotate-left-90-2	Повернуть влево на 90°
+_shell.flip-horizontal	Отразить по горизонтали
+_shell.flip-vertical	Отразить по вертикали
+_shell.group	Группировать
+_shell.ungroup	Разгруппировать
+_shell.spelling	Правописание
+_shell.new	Создать
+_shell.open-recent	Открыть недавние
+_shell.export	Экспорт
+_shell.zoom	Масштаб
+_shell.shape	Фигура
+_shell.chart	Диаграмма
+_shell.text	Текст
+_shell.line-paragraph-spacing	Интервал между строками и абзацами
+_shell.bullets-numbering	Маркеры и нумерация
+_shell.borders-lines	Границы и линии
+_shell.apply-layout	Применить макет
+_shell.distribute	Распределить
+_shell.center-on-page	По центру страницы
+_shell.rotate	Поворот
+_shell.cell-styles	Стили ячеек
+_shell.clear-contents	Очистить содержимое
+_shell.no-fill	Без заливки
+_shell.custom-3	Другой…
+_shell.merge-center	Объединить и поместить по центру
+_shell.merge-across	Объединить по строкам
+_shell.merge-cells	Объединить ячейки
+_shell.unmerge-cells	Разъединить ячейки
+_shell.shrink-to-fit	Уменьшить для вмещения
+_shell.unhide-sheet	Показать лист
+_shell.move-sheet-left	Переместить лист влево
+_shell.move-sheet-right	Переместить лист вправо
+_shell.split-2	Разделить
+_shell.sort-options	Параметры сортировки…
+_shell.remove-duplicates	Удалить дубликаты…
+_shell.go-to-special	Выделение группы ячеек…
+_shell.text-to-columns	Текст по столбцам…
+_shell.sort-range-descending	Сортировать диапазон (по убыванию)
+_shell.csv-csv-current-sheet	CSV (.csv, текущий лист)
+_shell.insert-cells-shift-cells-right	Вставить ячейки (со сдвигом вправо)
+_shell.delete-cells-shift-cells-left	Удалить ячейки (со сдвигом влево)
+_shell.hide-detail	Скрыть детали
+_shell.show-detail	Показать детали
+_shell.skip-blanks	Пропускать пустые ячейки
+_shell.tab-color	Цвет ярлычка
+_shell.calculation-compatibility-version	Версия совместимости вычислений
+_shell.paste-special	Специальная вставка
+_shell.general	Общие
+_shell.use-system-setting	Как в системе
+_shell.the-language-of-the-menus-toolbars-and-panes-it	Язык меню, панелей инструментов и областей. Меняется сразу.
+_shell.quit-ibisoffice	Выйти из ibisOffice
+_shell.new-document	Новый документ
+_shell.legend	Легенда
+file.cannot-write	Не удалось записать в {path}: {error}
+file.save-failed	Не удалось сохранить: {error}
+file.save-failed-dialog	Не удалось сохранить файл.
+file.save-failed-detail	Подробности: {error}
+file.export-failed	Не удалось экспортировать: {error}
+file.new-failed	Не удалось создать новый файл: {error}
+file.copy-name	{name} копия.{ext}
+file.copy-failed	Не удалось сохранить копию: {error}
+file.pdf-exit	Не удалось создать PDF (код выхода {status})
+file.pdf-failed	Не удалось экспортировать в PDF: {error}
+file.pdf-done	Экспортировано в PDF: {path}
+file.png-exit	Не удалось создать PNG (код выхода {status})
+file.png-failed	Не удалось экспортировать в PNG: {error}
+file.png-done	Экспортировано в PNG: {path}
+file.odp-failed	Не удалось экспортировать в презентацию OpenDocument: {error}
+file.odp-done	Экспортировано в презентацию OpenDocument: {path}
+file.gif-failed	Не удалось экспортировать в GIF: {error}
+file.gif-done	Экспортировано в GIF: {path}
+file.ppsx-done	Экспортировано в показ слайдов: {path}
+file.potx-done	Экспортировано в шаблон: {path}
+file.thmx-done	Экспортирована тема: {path}
+file.xltx-done	Экспортировано в шаблон Excel: {path}
+file.new-from-template-done	Создан новый документ из шаблона
+file.print-failed	Не удалось напечатать: {error}
+file.print-exit	Не удалось напечатать через Просмотр (код выхода {status})
+file.pick-failed	Не удалось выбрать файл: {error}
+file.opening	Открывается {name}…
+file.open-failed	Не удалось открыть {name}: {error}
+file.read-crashed	Не удалось прочитать содержимое этого файла (внутренняя ошибка)
+align.left	По левому краю
+align.center	По центру
+align.right	По правому краю
+align.justify	По ширине
+status.hint.textbox	Щелкните или перетащите на слайде, чтобы разместить текстовое поле
+status.hint.esc	Нажмите Esc, чтобы закончить редактирование
+status.hint.shape	Щелкните или перетащите, чтобы разместить фигуру (Esc — отмена)
+_shell.chart-styles	Стили диаграмм
+file.protect	Защитить паролем…
+_shell.password	Пароль
+_shell.enter-password	Введите пароль
+_shell.protect-with-password	Защитить паролем
+_shell.confirm-password	Подтвердите пароль
+_shell.the-password-is-not-correct	Пароль неверный
+_shell.enter-a-password	Введите пароль
+_shell.the-passwords-do-not-match	Пароли не совпадают
+_shell.remove-password	&Снять пароль
+OK	ОК
+_shell.a-forgotten-password-cannot-be-recovered	Забытый пароль восстановить нельзя.
+_shell.password-required-to-open-the-file	Для открытия файла требуется пароль
+_shell.this-file-is-protected-with-a-password	Этот файл защищен паролем
+_shell.passwords-cannot-be-set-in-this-environment	Пароли нельзя задать в этой среде
+_shell.the-password-is-applied-when-you-save-the-file	Пароль будет применен при сохранении файла
+_shell.saved-with-the-password	Сохранено с паролем
+_shell.saved-without-a-password	Сохранено без пароля
+_shell.not-available-in-the-browser-version-yet	Пока недоступно в веб-версии
+shell.read-stopped	Загрузка остановлена
+start.new	Создать
+start.select	Выбрать
+start.open	Открыть…
+start.recent	Недавние файлы
+start.recent-none	Нет недавних файлов
+start.request	Нам нужна ваша помощь
+start.request-body	ibisOffice — бесплатный офисный пакет. Его цель — полная точность совместимости с файлами Word, Excel и PowerPoint, как в отображении макета, так и в структуре файлов.
+start.request-more	Показать полностью
+start.request-less	Свернуть
+start.request-report	Если вы нашли ошибку или хотите что-то предложить, будем благодарны, если сообщите об этом: {link}.
+start.request-link	Задачи GitHub
+_shell.stem-slide-slide-index-png	{stem}-Слайд{slide_index}.png
+_app.cannot-write-the-pdf-error	Не удалось записать PDF: {error}
+_render.period-point-moving-average	{period}-точечное скользящее среднее
+_shell.opened-the-print-dialog	Открыто окно печати
+_shell.saved-with-password	Сохранено с паролем
+_shell.saved-without-password	Сохранено без пароля
+_shell.show-menus-f	Показать меню (⌃⇧F)
+_shell.hide-menus-f	Скрыть меню (⌃⇧F)
+_shell.currency-symbols	Денежные знаки
+_shell.arrows	Стрелки
+_shell.normal-text	Обычный текст
+_shell.style	Стиль
+_render.chart-unsupported	Диаграмма (не поддерживается)
+_render.table-unsupported	Таблица (не поддерживается)
+_render.emf-image-unsupported	Изображение EMF (не поддерживается)
+_render.wmf-image-unsupported	Изображение WMF (не поддерживается)
+_render.image-unsupported	Изображение (не поддерживается)
+_shell.password-required-to-open-the-file-2	Требуется пароль для открытия файла
+_shell.this-file-is-protected-by-a-password	Этот файл защищен паролем
+_shell.could-not-create-the-png	Не удалось создать PNG.
+_shell.close-slide-master-view-and-notes-formatting-bef	Перед сохранением закройте режим образца слайдов и форматирование заметок.
+_shell.could-not-create-the-gif	Не удалось создать GIF.
+_shell.exporting-png	Экспорт PNG…
+_shell.exporting-gif	Экспорт GIF…
+shell.autorecover.settings-title	Параметры автовосстановления
+shell.autorecover.enable	Регулярно сохранять данные автовосстановления
+shell.autorecover.minutes	Сохранять каждые (минуты, 1–120)
+shell.autorecover.keep	Сохранять последнюю версию автовосстановления при закрытии без сохранения
+shell.autorecover.location	Расположение файла автовосстановления
+shell.autorecover.reset-location	Восстановить расположение по умолчанию
+shell.autorecover.disable-file	Отключить автовосстановление для этого файла
+shell.autorecover.save-now	Сохранить сейчас
+shell.autorecover.save	Сохранить параметры
+shell.autorecover.saved	Параметры сохранены
+shell.autorecover.error-interval	Введите интервал от 1 до 120 минут
+shell.autorecover.error-path	Не удалось создать папку
+shell.autorecover.now-done	Данные автовосстановления сохранены
+shell.autorecover.now-failed	Не удалось сохранить
+shell.autorecover.wasm	Недоступно в веб-версии
+shell.autorecover.banner	Этот файл открыт из автовосстановления. Сохраните его под именем
+shell.autorecover.save-as	Сохранить как
+shell.autorecover.discard	Отменить
+shell.autorecover.recover-title	Восстановление несохраненных файлов
+shell.autorecover.refresh	Обновить
+shell.autorecover.empty	Нет файлов для восстановления
+shell.autorecover.open	Открыть
+shell.autorecover.deleted	Удалено
+shell.autorecover.open-failed	Не удалось открыть
+shell.autorecover.opened	Открыт файл автовосстановления. Сохраните его под именем
+shell.autorecover.recovered-name	[Восстановлено] {file_name}
+file.without-macros-done	Экспортировано без макросов: {path}
+settings.save	Сохранить
+settings.trust	Центр управления безопасностью
+settings.qat	Настройка панели
+settings.cmyk	Профиль CMYK
+settings.save.autorecover	Сохранять данные автовосстановления каждые
+settings.save.interval	Интервал
+settings.save.minutes	мин.
+settings.save.export-resolution	Разрешение экспортируемых изображений (PNG и др.)
+settings.save.dpi	dpi
+settings.save.export-resolution-note	Размер изображения равен размеру страницы в дюймах, умноженному на это разрешение. Чем больше значение, тем больше изображение и медленнее экспорт.
+settings.save.keep-unsaved	Сохранять последнюю автосохраненную версию, если я закрою без сохранения
+settings.save.backup	Всегда создавать резервную копию при сохранении поверх книги
+settings.save.note	Расположение автовосстановления, а также формат и расположение резервной копии находятся в меню «Файл»: Параметры автовосстановления и Параметры сохранения.
+settings.save.web	В браузере сохраняется то, что сохраняет браузер.
+settings.trust.links-warning	Показывать предупреждение, когда я открываю книгу со ссылками на другие книги
+settings.trust.links-note	Значения ссылок остаются такими, какими были при последнем сохранении. Обновите их с помощью панели или через «Данные» > «Связи с книгами».
+settings.trust.macros	Макросы
+settings.trust.macros-note	Макросы VBA не выполняются. Файл с макросами (.xlsm и подобные) сохраняется с макросами в том виде, в каком они есть.
+settings.qat.note	Выберите команды для строки заголовка над панелью инструментов, рядом с отменой и повтором. Одинаково для всех трех форматов; команда, которой нет в документе, в нем не показывается.
+settings.qat.order	Выбранные команды (порядок)
+settings.qat.add	Добавить
+settings.qat.remove	Удалить
+settings.qat.empty	Выберите команды кнопкой «Добавить».
+settings.qat.reset	Восстановить по умолчанию
+autocorrect.spell-ignore-upper	Пропускать слова ПРОПИСНЫМИ
+autocorrect.spell-ignore-numbers	Пропускать слова с цифрами
+autocorrect.spell-ignore-internet	Пропускать адреса Интернета и файлов
+autocorrect.spell-language	Язык проверки правописания
+autocorrect.lang.auto	Авто
+autocorrect.lang.ja-JP	Японский
+autocorrect.lang.en-US	Английский (США)
+autocorrect.lang.en-GB	Английский (Великобритания)
+autocorrect.lang.fr-FR	Французский
+autocorrect.lang.de-DE	Немецкий
+autocorrect.lang.es-ES	Испанский
+autocorrect.lang.it-IT	Итальянский
+autocorrect.lang.ko-KR	Корейский
+autocorrect.lang.zh-CN	Китайский (упрощенный)
+autocorrect.smart-quotes	Заменять прямые кавычки типографскими
+autocorrect.auto-lists	Превращать абзацы, начинающиеся с * или 1., в списки
+autocorrect.auto-borders	Превращать абзац из --- или === в линию границы при нажатии Enter
+_shell.hide-notes-pane	Скрыть заметки
+_shell.show-notes-pane	Показать заметки
+shell.linux-desktop.ask	Добавить ibisOffice в список приложений?
+shell.linux-desktop.ask.detail	Потом его можно запустить из списка приложений, и он появится в «Открыть в другом приложении» для документов, таблиц и презентаций (.docx, .xlsx, .pptx и других). Без этого на панели может не отображаться значок ibisOffice. Изменяется только ваша домашняя папка; это можно сделать позже через «Справка» > «Добавить в список приложений».
+shell.linux-desktop.yes	Добавить
+shell.linux-desktop.no	Не добавлять
+_shell.comma-style	Стиль с запятой
+_shell.font-recent	Недавние шрифты
+_shell.font-system	Системные шрифты
+_shell.font-used	Используемые в этом файле
+_shell.font-all	Все
+grammar.repeated-word	Повторяющееся слово
+grammar.repeated-punctuation	Повторяющийся знак препинания
+grammar.missing-space	Пропущен пробел
+grammar.multiple-spaces	Несколько пробелов
+grammar.capitalization	Регистр букв
+editor.csv.loading-first	Загрузка CSV... (загружено 100 000 строк)
+editor.csv.loaded	CSV загружен (строк: {rows})
+editor.csv.loading	Загрузка CSV... (загружено строк: {rows})
+shell.embed.download	Скачать
+shell.embed.close	Закрыть
+settings.view.scrollbars-always	Всегда показывать полосы прокрутки
+file.save-format.docx	Документ Word (.docx)
+file.save-format.dotx	Шаблон Word (.dotx)
+file.save-format.odt	Текст OpenDocument (.odt)
+file.save-format.md	Документ Markdown (.md)
+file.save-format.lawtext	Закон Lawtext (.lawtext)
+file.save-format.lawxml	Японский стандартный XML закона (.xml)
+file.save-format.xlsx	Книга Excel (.xlsx)
+file.save-format.xltx	Шаблон Excel (.xltx)
+file.save-format.xls	Книга Excel 97–2003 (.xls)
+file.save-format.ods	Таблица OpenDocument (.ods)
+file.save-format.csv	CSV UTF-8 (.csv)
+file.save-format.tsv	Текст с разделителями-табуляциями (.tsv)
+file.save-format.pptx	Презентация PowerPoint (.pptx)
+file.save-format.ppsx	Показ PowerPoint (.ppsx)
+file.save-format.potx	Шаблон PowerPoint (.potx)
+file.save-format.odp	Презентация OpenDocument (.odp)
+file.print-opened-pdf	PDF открыт в приложении по умолчанию
+menu.window	Окно
+window.open-in-word	Открыть в Word
+window.open-in-excel	Открыть в Excel
+window.open-in-powerpoint	Открыть в PowerPoint
+window.open-in-office.confirm-title	Подтверждение
+window.open-in-office.specify-path	Укажите путь к {app}.
+
+_shell.find	Найти
+
+ui.custom	Другой
+ui.caption-label	Название
+ui.merge-row	Изменить получателя
+ui.add	Добавить
+
+ui.tab-duplicate	В этой позиции уже есть позиция табуляции. Выберите другую позицию.
+ui.merge-add-column	Добавить столбец (поле слияния)
+ui.merge-csv	Загрузить файл CSV
+ui.merge-manual	Ручной ввод
+ui.merge-recipient	Получатель
+
+field.browse	Обзор…
+field.minutes	мин
+
+autocorrect.entry-title	Изменить замену
+autocorrect.entry-required	Введите текст для замены.
+autocorrect.entry-duplicate	Такая замена уже есть. Измените существующее правило.
+
+hyperlink.menu	Гиперссылка
+hyperlink.open	Открыть ссылку
+hyperlink.edit	Изменить ссылку…
+hyperlink.remove	Удалить ссылку
+
+autocorrect.tab.settings	Параметры
+autocorrect.tab.dictionary	Словарь замен
+theme.custom-editor	Изменить пользовательские цвета
+theme.palette-list	Цветовые схемы
+math.editor.title	Формула
+math.editor.hint	Введите формулу в UnicodeMath или LaTeX
+ink.panel.title	Рисование (рукописный ввод)
+ink.panel.tools	Инструмент рисования
+ink.panel.width	Толщина
+ink.panel.color	Цвет
+ink.panel.effects	Эффект рукописного ввода
+theme.custom-scheme	Пользовательские цвета
+ink.panel.mouse	Рисовать мышью
+
+shell.action.ok	ОК
+shell.action.yes	Да
+shell.action.no	Нет
+
+start.recent.remove	Удалить из списка
+shell.row.actions	Дополнительные действия
+
+color.palette.more	Другие цвета...
+color.dialog.title	Выбор цвета
+color.dialog.invalid	Введите шестизначный шестнадцатеричный цвет.
+
+shell.start-window	Окно запуска
+shell.file-changed.message	Файл был изменен другим приложением. Перезагрузить его?
+shell.file-changed.yes	Да
+shell.file-changed.no	Нет
+shell.file-changed.discard	Отменить мои изменения и перезагрузить
+shell.file-changed.save-as	Сохранить как и открыть
+shell.save-failed.title	Не удалось сохранить
+shell.comments.post	Отправить
+shell.comments.post-tip-mac	Отправить (⌘Enter)
+shell.comments.post-tip-other	Отправить (Ctrl+Enter)
+shell.comments.save-tip-mac	Сохранить (⌘Enter)
+shell.comments.save-tip-other	Сохранить (Ctrl+Enter)
+shell.comments.cancel	Отмена
+shell.comments.reply	Ответить
+shell.comments.edit	Изменить
+shell.comments.resolve	Решить
+shell.comments.reopen	Открыть снова
+shell.comments.delete	Удалить
+shell.comments.resolved	Решено
+shell.comments.reply-prompt	Ответить
+shell.comments.edit-prompt	Изменить примечание
+shell.comments.empty	Примечаний нет
+shell.comments.delete-title	Удалить примечание
+shell.comments.delete-message	Удалить это примечание? Все ответы также будут удалены.
+shell.comments.new-cell	Примечание к ячейке {cell}
+shell.comments.new-selection	Примечание к выделению
+shell.comments.new-shape	Примечание к выделенной фигуре
+shell.comments.new-slide	Примечание к слайду
+shell.comments.hint-select-text	Выделите текст, затем «Вставка» > «Примечание»
+shell.comments.hint-insert	«Вставка» > «Примечание» добавляет новое примечание
+shell.comments.no-selection	Ничего не выделено. Сначала выделите слово или предложение, затем добавьте примечание.
+shell.comments.title	Примечание
+shell.comments.placeholder	Введите примечание
+shell.comments.save-hint-mac	+Enter для сохранения
+shell.comments.save-hint-other	Ctrl+Enter для сохранения
+shell.menu-search.history	История
+shell.menu-search.commands	Команды
+file.modify-locked-no-overwrite	Для изменения этого файла нужен его пароль, поэтому его нельзя перезаписать. Используйте «Сохранить как»
+start.update	Обновить ibisOffice
+start.version	вер. {version}
+shell.open-failed.title	Не удалось открыть файл
+shell.file-name-menu.tooltip	Меню имени файла
+shell.file-name-menu.copy-name	Копировать имя файла
+shell.file-name-menu.copy-path	Копировать путь к файлу
+shell.file-name-menu.rename	Переименовать файл…
+shell.file-name-menu.name-copied	Имя файла скопировано
+shell.file-name-menu.path-copied	Путь к файлу скопирован
+shell.file-name-menu.path-copy-failed	Не удалось скопировать (нет доступа к буферу обмена)
+shell.file-name-menu.renamed	Файл переименован
+shell.rename-file.title	Переименование файла
+shell.rename-file.name	Имя файла
+shell.rename-file.extension-note	Расширение «{extension}» изменить нельзя
+shell.rename-file.apply	Переименовать
+shell.rename-file.error-title	Не удалось переименовать файл
+shell.rename-file.error-empty	Введите имя файла
+shell.rename-file.error-char	Имя файла не может содержать этот символ: {char}
+shell.rename-file.error-end	Имя файла не может заканчиваться точкой или пробелом
+shell.rename-file.error-reserved	«{name}» — имя, зарезервированное системой
+shell.rename-file.error-long	Имя файла слишком длинное (не более 255 байт вместе с расширением)
+shell.rename-file.error-missing	Файл не найден. Возможно, его переместили или удалили: {path}
+shell.rename-file.error-exists	Файл с таким именем уже существует (он не будет перезаписан): {name}
+shell.rename-file.error-permission	У вас нет прав на переименование этого файла: {path}
+shell.rename-file.error-readonly	Файл находится в месте только для чтения и не может быть переименован: {path}
+shell.rename-file.error-in-use	Файл используется другим приложением, поэтому его нельзя переименовать: {path}
+shell.rename-file.error-other	Не удалось переименовать файл: {error}
+menu.design	Конструктор
+menu.layout	Макет
+menu.references	Ссылки
+menu.mailings	Рассылки
+menu.review	Рецензирование
+menu.page-layout	Разметка страницы
+menu.formulas	Формулы
+menu.transitions	Переходы
+menu.animations	Анимация
+menu.slide-show	Показ слайдов
+menu.window.sidebar	Боковая панель
+menu.group.add-text	Добавить текст
+menu.group.advanced-filter	Расширенный фильтр
+menu.group.arrange-windows	Упорядочить окна
+menu.group.autosum	Автосумма
+menu.group.breaks	Разрывы
+menu.group.changes	Изменения
+menu.group.compare	Сравнение
+menu.group.content-controls	Элементы управления содержимым
+menu.group.control-actions	Действия с элементами управления
+menu.group.controls	Элементы управления
+menu.group.asian-layout	Азиатская разметка
+menu.group.copy	Копирование
+menu.group.delete-cells	Удалить ячейки
+menu.group.display-for-review	Отображение для проверки
+menu.group.document-options	Параметры документа
+menu.group.finish-merge	Завершить и объединить
+menu.group.function-library	Библиотека функций
+menu.group.gridlines	Линии сетки
+menu.group.headings	Заголовки
+menu.group.insert-cells	Вставить ячейки
+menu.group.insert-citation	Вставить ссылку на источник
+menu.group.legacy-forms	Устаревшие формы
+menu.group.margins	Поля
+menu.group.text-direction	Направление текста
+menu.group.master-views	Режимы просмотра образцов
+menu.group.media	Мультимедиа
+menu.group.orientation	Ориентация
+menu.group.page-breaks	Разрывы
+menu.group.pages	Страницы
+menu.group.paste-special	Специальная вставка
+menu.group.presentation-options	Параметры презентации
+menu.group.protect	Защита
+menu.group.protect-document	Защита документа
+menu.group.protect-presentation	Защита презентации
+menu.group.rows-columns	Строки и столбцы
+menu.group.select	Выделение
+menu.group.sheets	Листы
+menu.group.outline-settings	Параметры структуры
+menu.group.show-detail	Показать/скрыть детали
+menu.group.size	Размер
+menu.group.slides	Слайды
+menu.group.smartart	SmartArt
+menu.group.snap	Привязка
+menu.group.table-of-authorities	Таблица источников
+menu.group.what-if	Анализ «что если»
+menu.group.workbook-options	Параметры книги
+menu.group.add-chart-element	Добавить элемент диаграммы
+menu.group.adjust	Настройка
+menu.group.align	Выравнивание
+menu.group.axes	Оси
+menu.group.borders	Границы
+menu.group.calculations	Вычисления
+menu.group.change-shape	Изменить фигуру
+menu.group.chart-elements	Элементы диаграммы
+menu.group.convert	Преобразовать
+menu.group.crop	Обрезка
+menu.group.edit-data	Редактировать данные
+menu.group.export	Экспорт
+menu.group.group	Группировать
+menu.group.position	Положение
+menu.group.refresh	Обновить
+menu.group.rotate	Повернуть
+menu.group.same-size	Сделать одного размера
+menu.group.show	Показать
+menu.group.symbols	Символы
+menu.group.wordart-styles	Стили WordArt
+menu.context.table-design	Конструктор таблиц
+menu.context.table-layout	Макет таблицы
+menu.context.shape-format	Формат фигуры
+menu.context.picture-format	Формат рисунка
+menu.context.chart-design	Конструктор диаграмм
+menu.context.chart-format	Формат диаграммы
+menu.context.equation	Формула
+menu.context.header-footer	Колонтитулы
+menu.context.outline	Структура
+menu.context.pivot-analyze	Анализ сводной таблицы
+menu.context.pivot-design	Конструктор сводной таблицы
+menu.context.sparkline	Спарклайн
+menu.context.slicer	Срез
+menu.context.smartart-design	Конструктор SmartArt
+menu.context.smartart-format	Формат SmartArt
+menu.context.video-format	Формат видео
+menu.context.video-playback	Воспроизведение видео
+menu.context.slide-master	Образец слайдов
+menu.context.empty	Для этого меню пока нет пунктов
+menu.context.gone	Меню закрыто, так как его объект пропал
+menu.overflow	Другие меню
+window.list	Список окон…
+window.next	Следующее окно
+window.previous	Предыдущее окно
+window.current	Текущее окно
+window.more	Другие окна ({n})…
+sidebar.navigation	Область навигации
+sidebar.thumbnails	Миниатюры слайдов и структура
+sidebar.notes	Область заметок
+sidebar.format	Формат
+sidebar.cell-format	Формат ячеек
+sidebar.picture	Параметры рисунка
+sidebar.text-box	Параметры текстового поля
+sidebar.chart	Формат диаграммы
+sidebar.frame	Формат фигуры
+sidebar.table-design	Конструктор таблиц
+sidebar.pivot-fields	Поля сводной таблицы
+sidebar.tabs	Табуляция и заполнители
+sidebar.3d-model	Параметры 3D-модели
+sidebar.smartart-text	Область текста SmartArt
+sidebar.master	Образец слайдов
+sidebar.notes-format	Формат заметок
+sidebar.master-doc	Главный документ
+sidebar.header-footer	Колонтитулы
+sidebar.comments	Примечания
+sidebar.form-fill	Ввод формы
+sidebar.find	Поиск и замена
+sidebar.selection	Область выделения
+sidebar.reading-order	Область порядка чтения
+sidebar.animation	Область анимации
+sidebar.quick-parts	Экспресс-блоки
+sidebar.merge	Слияние
+sidebar.names	Диспетчер имен
+sidebar.watch	Окно контрольного значения
+sidebar.xml-source	Источник XML
+sidebar.record-preview	Просмотр записи
+sidebar.spelling	Правописание и грамматика
+sidebar.thesaurus	Тезаурус
+sidebar.word-count	Статистика
+sidebar.accessibility	Проверка специальных возможностей
+sidebar.machine-readability	Цифровое агентство: проверка машиночитаемости
+sidebar.filter	Фильтр
+sidebar.screen-reader	Навигация для программы чтения с экрана
+sidebar.read-aloud	Чтение вслух
+sidebar.ink	Рукописный ввод
+sidebar.sort	Сортировка
+sidebar.edit-basics	Основы редактирования
+sidebar.heading.left	Левая панель
+sidebar.heading.bottom	Нижняя панель
+sidebar.heading.right	Правая панель
+sidebar.reason.picture	Выберите рисунок, чтобы использовать его
+sidebar.reason.shape	Выберите текстовое поле или фигуру, чтобы использовать его
+sidebar.reason.frame	Выберите фигуру или рисунок, чтобы использовать его
+sidebar.reason.chart	Выберите диаграмму, чтобы использовать ее
+sidebar.reason.sheet-table	Выберите ячейку таблицы, чтобы использовать ее
+sidebar.reason.pivot	Выберите ячейку сводной таблицы, чтобы использовать ее
+sidebar.reason.outline	Доступно в режиме структуры
+sidebar.reason.smartart	Выберите графику SmartArt, чтобы использовать ее
+sidebar.reason.master	Доступно в режиме образца
+sidebar.reason.automatic	Открывается сама при выборе
+sidebar.reason.unavailable	Сейчас недоступно
+menu.search.where-toolbar	Главная ▸ Панель инструментов
+menu.search.where-other	Поиск команд
+menu.group.text	Текст
+menu.draw	Рисование
+draw.select	Выделение
+draw.lasso	Выделение лассо
+draw.pen	Ручки
+draw.pen.black	Ручка (черная, 0,5 мм)
+draw.pen.pencil	Карандаш
+draw.pen.highlighter	Маркер
+draw.pen.add	Добавить ручку…
+draw.eraser	Ластик
+draw.ruler	Линейка
+draw.to-shape	Преобразовать рукописный ввод в фигуру
+draw.to-math	Преобразовать рукописный ввод в формулу
+draw.canvas	Полотно рисования
+draw.replay	Воспроизведение рукописного ввода
+draw.hide-ink	Скрыть рукописный ввод
+draw.ink-panel	Открыть панель рукописного ввода…
+draw.reason.not-yet	Пока недоступно
+draw.reason.ink	Выберите рукописный ввод, чтобы использовать его
+draw.reason.document-only	Доступно только на экране документа
+window.tile-side-by-side	Слева и справа
+window.tile-stacked	Сверху вниз
+window.bring-all-front	Все на передний план
+window.close-all	Закрыть все документы
+shell.infobar.cmyk.title	CMYK
+shell.infobar.cmyk.hint.message	Чтобы цвета были ближе к печатным, выберите профиль (ICC). Сейчас используется простое преобразование.
+shell.infobar.cmyk.missing.message	Этот файл использует {name}. Он не найден.
+shell.infobar.cmyk.choose	Выбрать профиль
+shell.infobar.cmyk.choose-short	Выбрать
+shell.infobar.cmyk.source	Открыть страницу загрузки
+shell.infobar.cmyk.later	Позже
+shell.infobar.cmyk.simple	Продолжить с простым преобразованием
+shell.cmyk.profile.title	Профиль CMYK
+shell.cmyk.profile.simple	Простое преобразование (без профиля)
+shell.cmyk.profile.choose-file	Выбрать файл…
+shell.cmyk.profile.not-cmyk	Выбранный файл не является профилем CMYK ICC.
+shell.cmyk.profile.in-use	Используется: {name}
+shell.cmyk.profile.steps	Скачайте профиль (файл ICC) со страницы загрузки, затем выберите этот файл через «Выбрать файл…». Профили, уже имеющиеся на этом компьютере, показаны в списке ниже.
+shell.cmyk.profile.reset	Восстановить по умолчанию
+shell.cmyk.profile.found	На этом компьютере найдено профилей CMYK: {count} (поиск в: {places}).
+shell.cmyk.profile.none-found	На этом компьютере профили CMYK не найдены (поиск в: {places}). Выберите файл.
+shell.cmyk.profile.web-note	Браузер не может искать профили на этом компьютере. Выбранный файл сохраняется в этом браузере.
+shell.action.cancel	Отмена
+shell.ibis-ext.title	Функция ibisOffice
+shell.ibis-ext.message	Эта функция отсутствует в Microsoft Office. Включить ее?
+view.print-colors	Показать в цветах печати
+shell.print.cmyk-heading	Цвет (CMYK)
+shell.print.cmyk-mode	Режим CMYK (цветовой охват печати)
+shell.print.cmyk-note	На экране цвета показаны так, как они выглядят при печати. Преобразование в CMYK выполняет драйвер принтера.
+shell.print.save-settings	Сохранить параметры
+shell.find.previous-tip	Предыдущее
+shell.find.next-tip	Следующее
+shell.find.all-tip	Найти все
+shell.find.with-key	{name} ({key})
+settings.spreadsheet	Таблица
+settings.spreadsheet.formula-bar-font	Шрифт строки формул для букв и цифр
+settings.spreadsheet.formula-bar-font-note	Шрифт для букв и цифр в строке формул, например тот, который отличает точку от запятой. Символы, которых нет в выбранном шрифте (например, японские), показываются обычным шрифтом.
+settings.spreadsheet.formula-bar-font-default	По умолчанию (шрифт приложения)
+settings.spreadsheet.csv	При открытии файлов CSV, TSV и текстовых файлов
+settings.spreadsheet.csv-font	Шрифт отображения
+settings.spreadsheet.csv-font-default	По умолчанию (Yu Gothic)
+settings.spreadsheet.csv-font-size	Размер шрифта
+settings.spreadsheet.csv-font-size-unit	пт
+settings.spreadsheet.csv-note	Шрифт и размер, которыми показываются ячейки при открытии файла CSV (csv, tsv, txt). Уже открытые файлы не меняются.
+settings.spreadsheet.csv-excel-compat	Преобразовывать значения как Excel (даты, числа, формулы)
+settings.spreadsheet.csv-excel-compat-note	Выкл. (по умолчанию): каждое поле остаётся в точности таким, как в файле, поэтому файл можно редактировать как обычный CSV. Вкл.: `12/31` становится датой, `=A1+B1` — формулой, а `007` — числом 7, как в Excel. Действует для CSV-, TSV- и текстовых файлов, открываемых с этого момента; уже открытые файлы не меняются.
+shell.font-setup.title	Установка
+shell.font-setup.heading	Загрузка шрифтов
+shell.font-setup.col.name	Название шрифта
+shell.font-setup.col.size	Размер
+shell.font-setup.col.license	Лицензия
+shell.font-setup.license-file	Файл лицензии
+shell.font-setup.select-all	Выбрать все
+shell.font-setup.install	Установить
+shell.font-setup.skip	Не устанавливать
+shell.font-setup.cancel	Отмена
+shell.font-setup.loading	Загрузка списка шрифтов.
+shell.font-setup.empty	Нет шрифтов для загрузки (все установлены).
+shell.font-setup.list-failed	Не удалось загрузить список шрифтов. Проверьте подключение к сети. ({error})
+shell.font-setup.progress	Загрузка {name} ({index}/{count}, {received} / {total})
+shell.font-setup.failed	Не удалось установить {name} (ошибок: {count}). {error}
+shell.font-setup.cancelled	Отменено.
+shell.font-setup.done	Установлено. Шрифты теперь есть в списках шрифтов.
+shell.panel-message.title	Сообщение
+shell.host.saving	Сохранение…
+shell.host.text-save-values-only	Сохранено. Файл CSV или TSV содержит только значения показанного листа (другие листы и форматирование не сохраняются).
+shell.host.exported	Экспортировано
+shell.host.error-title	Не удалось сохранить
+shell.host.error-save-as	Не удалось сохранить. Используйте «Сохранить как».
+shell.host.error-network	Нет связи с сервером. Повторите сохранение, когда соединение восстановится.
+shell.host.error-network-status	Нет связи с сервером. Повторите сохранение, когда соединение восстановится.
+shell.host.error-unauthorized	Срок входа истек. Войдите снова и сохраните.
+shell.host.error-exists	Файл с таким именем уже существует. Измените имя.
+shell.host.error-too-large	Файл слишком большой для сохранения.
+shell.host.error-other	Не удалось сохранить.
+shell.host-file.title-open	Открыть
+shell.host-file.title-save-as	Сохранить как
+shell.host-file.title-copy	Сохранить копию
+shell.host-file.title-export	Экспорт
+shell.host-file.more	Показать больше…
+shell.host-file.deferred	Показать остальные
+shell.host-file.deferred-loading	Загрузка...
+shell.host-file.deferred-empty	Других подключенных папок нет.
+shell.host-file.loading	Загрузка…
+shell.host-file.empty	Файлов нет
+shell.host-file.col.folders	Папки
+shell.host-file.col.name	Имя
+shell.host-file.col.updated	Дата изменения
+shell.host-file.col.size	Размер
+shell.host-file.file-name	Имя файла
+shell.host-file.file-type	Тип файла
+shell.host-file.type-docx	Документ Word (*.docx)
+shell.host-file.type-xlsx	Книга Excel (*.xlsx)
+shell.host-file.type-pptx	Презентация PowerPoint (*.pptx)
+shell.host-file.open	Открыть
+shell.host-file.opening	Открывается…
+shell.host-file.save	Сохранить
+shell.host-file.export	Экспорт
+shell.host-file.open-local	Открыть из локального хранилища
+shell.host-file.save-local	Сохранить на локальный диск (загрузка)
+shell.host-file.error-empty	Введите имя файла
+shell.host-file.error-char	Имя файла содержит недопустимый символ: {char}
+shell.host-file.error-end	Имя файла не может начинаться с пробела или заканчиваться точкой
+shell.host-file.error-long	Имя файла слишком длинное
+shell.host-file.error-list	Не удалось получить список
+shell.host-file.error-open-title	Не удалось открыть
+shell.host-file.error-open	Не удалось открыть файл.
+shell.host-file.error-no-permission	Нельзя сохранить в эту папку (нет прав на запись)
+shell.host-file.overwrite-title	Подтверждение перезаписи
+shell.host-file.overwrite	{name} уже существует. Заменить его?
+shell.file-name-menu.get-path	Получить путь
+shell.host-file.error-rename	Не удалось переименовать файл.
+shell.host-file.error-path-title	Не удалось получить путь
+shell.host-file.error-path	Не удалось получить путь.
+shell.infobar.host.readonly.title	Только чтение
+shell.infobar.host.readonly.message	Этот документ открыт только для чтения.
+shell.infobar.host.save-as	Сохранить как
+shell.infobar.host.notice.title	Уведомление
+shell.infobar.host.notice.message	Уведомление от хоста.
+shell.infobar.host.notice.error	Ошибка
+shell.infobar.host.notice.warn	Предупреждение
+shell.infobar.host.notice.info	Уведомление
+shell.web-pdf.making	Создание PDF…
+shell.web-pdf.exported	Экспортировано в PDF
+shell.web-pdf.print-opened	PDF открыт в новой вкладке. Напечатайте его из браузера
+shell.web-pdf.pictures-skipped	В веб-версии параметры печати для цвета, рамки, раздаточных материалов, заметок и структуры не применяются к PDF. Страницы созданы как есть
+shell.web-pdf.missing-glyphs	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
+shell.host.export-not-allowed	Экспорт в этом формате отключен.
+shell.host.local-save-refused	Файл не сохранён на этом компьютере.
+shell.infobar.signature.title	Цифровая подпись
+shell.infobar.signature.message	Этот документ содержит цифровые подписи. Редактирование и сохранение удалят их.
+shell.infobar.signature.inspect	Проверить подписи…
+shell.signature.confirm.title	Цифровая подпись
+shell.signature.confirm.save	Документ содержит цифровые подписи. При сохранении они будут удалены. Продолжить?
+shell.signature.confirm.export	Документ содержит цифровые подписи. Файл, экспортированный или сохраненный в другом формате, их не сохранит. Продолжить?
+shell.signature.report.title	Проверка цифровых подписей
+shell.signature.report.none	В этом файле нет цифровых подписей.
+shell.signature.report.broken	Цифровые подписи записаны неверно ({reason}).
+shell.signature.report.head	Подпись {n} ({part}): {result}
+shell.signature.report.signer	  Подписавший (имя из сертификата): {name}
+shell.signature.report.value	  Значение подписи: {state}
+shell.signature.report.trust	  Сертификат: {state}
+shell.signature.trust.checking	проверяется...
+shell.signature.trust.trusted	доверенный (проверено по хранилищу доверия ОС; проблем с цепочкой, отзывом и сроком действия нет)
+shell.signature.trust.revocation-unknown	цепочка доверенная, но отзыв проверить не удалось
+shell.signature.trust.expired	вне срока действия (истек или еще не начался)
+shell.signature.trust.partial-chain	издатель недоступен (отсутствует промежуточный сертификат)
+shell.signature.trust.untrusted-root	не доверенный (издатель не является корневым для ОС)
+shell.signature.trust.revoked	отозван
+shell.signature.trust.not-checked	доверие проверить в этой среде нельзя
+shell.signature.trust.failed	проверка не удалась
+shell.signature.report.digests	  Дайджесты подписанных частей совпадают: {matched} из {total}
+shell.signature.report.detail	  - {what}: {state}
+shell.signature.report.more	  - и еще {count}
+shell.signature.report.uncovered	  Части, которые подпись не перечисляет: {count} (Microsoft Office все равно считает такой файл действительным)
+shell.signature.report.uncovered-item	  - {what}
+shell.signature.report.content-type-changed	  Части с типом содержимого, отличным от подписанного: {count}
+shell.signature.report.unlisted-relationships	  Связи, добавленные после подписания: {count} (Microsoft Office считает такой файл недействительным)
+shell.signature.report.duplicate-names	  В файле две части, имена которых отличаются только регистром (в пакете это недопустимо): какая из них подписана, не проверяется
+shell.signature.report.uncovered-by-all	Части, которые не перечисляет ни одна подпись файла: {count}
+shell.signature.report.notice	Что проверено: значение подписи, дайджесты частей, которые подпись охватывает, и доверие сертификата подписавшего (цепочка, отзыв и срок действия, по хранилищу доверия ОС). Метки времени и то, охватывает ли подпись весь документ, не проверялись, поэтому это не вывод о действительности подписи. Чтобы проверить документ после правки, сохраните его и откройте сохраненный файл заново.
+shell.signature.result.consistent	значение подписи и дайджесты совпадают
+shell.signature.result.mismatch	что-то не совпадает (возможно, файл изменен после подписания)
+shell.signature.result.unsupported	алгоритм или преобразование не поддерживаются, поэтому часть частей не проверена
+shell.signature.result.uninspectable	часть частей не удалось проверить
+shell.signature.result.malformed	подпись записана неверно ({reason})
+shell.signature.check.match	совпадает
+shell.signature.check.mismatch	не совпадает
+shell.signature.check.part-missing	часть отсутствует
+shell.signature.check.unsupported	не поддерживается ({what})
+shell.signature.check.uninspectable	проверить нельзя ({reason})
+shell.signature.reason.external	указывает за пределы файла; не загружается
+shell.signature.reason.no-key	в подписи нет сертификата или ключа
+shell.signature.reason.bad-key	сертификат не читается
+shell.signature.reason.target-missing	цель не существует
+shell.signature.reason.not-xml	это не XML
+shell.signature.malformed.relationships	часть связей не читается
+shell.signature.malformed.origin-missing	есть части подписи, но нет связи с исходной точкой подписи
+shell.signature.malformed.origin-part-missing	отсутствует часть исходной точки подписи
+shell.signature.malformed.signature-part-missing	отсутствует часть подписи
+shell.signature.malformed.unreadable	часть подписи не читается
+shell.signature.malformed.xml	подпись не является корректным XML
+shell.signature.malformed.not-signature	корневой элемент не является Signature
+shell.signature.malformed.no-signed-info	отсутствует SignedInfo
+shell.signature.malformed.no-signature-value	отсутствует SignatureValue
+shell.signature.malformed.no-reference	отсутствует Reference
+shell.signature.malformed.bad-reference	у Reference нет DigestMethod или DigestValue
+shell.signature.malformed.bad-base64	значение подписи или дайджест не в base64
+shell.infobar.signature.message-viewer	В этом файле есть цифровые подписи. Он показан как есть и здесь не изменяется.
+shell.signature.report.pdf-signer	  Подписавший (имя в поле подписи): {name}
+shell.signature.report.pdf-reason	  Причина: {reason}
+shell.signature.report.pdf-format	  Формат подписи: {name}
+shell.signature.report.pdf-notice	Сравнивалась только структура: укладывается ли диапазон байтов, охватываемый подписью, в файл и добавлялось ли в файл что-либо после подписания. Значение подписи (подпись сертификата), доверие и отзыв сертификата и метки времени не проверялись, поэтому это не вывод о действительности подписи.
+shell.signature.report.xps-count	В этом файле цифровых подписей: {count}. Их значения и дайджесты не сравнивались.
+shell.signature.result.pdf-whole	подписанный диапазон охватывает весь файл
+shell.signature.result.pdf-later	в файл добавлялись данные после подписания (ревизия {revision}, изменено объектов: {count})
+shell.signature.result.pdf-invalid	подписанный диапазон записан неверно или не укладывается в файл
+shell.signature.report.ofd-algorithms	  Алгоритмы: подпись {sig}, дайджест {check}
+toolbar.scene.doc.none	Нет
+toolbar.scene.doc.table	Таблица
+toolbar.scene.doc.image	Рисунок
+toolbar.scene.sheet.cell	Ячейки
+toolbar.scene.slide.none	Нет
+toolbar.scene.slide.shape	Фигура
+toolbar.scene.slide.image	Рисунок
+toolbar.scene.slide.video	Видео
+toolbar.scene.slide.line	Линия
+toolbar.scene.slide.table	Таблица
+settings.document	Документ
+settings.presentation	Презентация
+settings.toolbar	Панель инструментов
+settings.toolbar.note	Выберите и переставьте кнопки на панели инструментов этого вида файла для каждого контекста.
+settings.toolbar.customize	Настроить панель инструментов
+settings.toolbar.default	По умолчанию
+settings.toolbar.customized	Настроено
+toolbar.customize.context	Контекст
+toolbar.customize.font-size	Размер шрифта
+toolbar.customize.commands	Команды
+toolbar.customize.search	Поиск команд
+toolbar.customize.count	Найдено: {n}
+toolbar.customize.order	Порядок панели инструментов
+toolbar.customize.add-separator	Добавить разделитель
+toolbar.customize.separator	Разделитель
+toolbar.customize.reset	Сбросить
+toolbar.customize.reset-scene	Сбросить этот контекст
+toolbar.customize.reset-all	Сбросить все контексты
+toolbar.customize.undo	Отменить
+toolbar.customize.redo	Повторить
+toolbar.customize.add	Добавить
+toolbar.customize.remove	Удалить
+toolbar.customize.added	Добавлено
+toolbar.customize.hide-added	Скрыть добавленные команды
+toolbar.customize.preview	Предпросмотр
+toolbar.customize.changed	Изменено
+toolbar.customize.empty	Добавьте команды из списка слева.
+toolbar.customize.no-hit	Нет команды, подходящей под «{q}».
+toolbar.customize.menu-button	Размещается как кнопка меню (▼), которая открывает подменю
+toolbar.customize.toolbar-buttons	Кнопки панели инструментов
+toolbar.customize.unknown-default	Порядок по умолчанию для этого контекста станет известен, когда будет открыт документ в этом состоянии.
+toolbar.customize.popular	Частые команды
+toolbar.customize.set.align-h	Выравнивание по горизонтали (слева, по центру, справа и ▼)
+toolbar.customize.set.align-v	Выравнивание по вертикали (сверху, по середине, снизу и ▼)
+toolbar.customize.all-scenes	Добавить во все контексты
+settings.qat.customize	Настройка панели
+review.accessibility-check	Проверить специальные возможности…
+review.compatibility-check	Проверить совместимость…
+review.pii-check	Проверить наличие личных данных…
+pii.clean	Оставшихся личных данных (скрытых слайдов или листов, заметок, примечаний, чисел, похожих на индивидуальный номер или идентификатор пациента) не найдено.
+pii.found	Мест для проверки: {count}.
+pii.more	Еще: {count}
+insert.medical-image	Медицинское изображение (DICOM)…
+dicom.insert.title	Обезличивание и вставка медицинского изображения (DICOM)
+dicom.insert.not-dicom	Выбранный файл не является файлом DICOM.
+dicom.insert.no-image	Из этого файла DICOM не удалось получить изображение.\n{reason}
+dicom.insert.read-failed	Не удалось прочитать файл: {error}
+dicom.insert.burned-in	Для этого изображения отмечено (BurnedInAnnotation), что имя пациента, идентификатор или даты впечатаны в его пиксели. Перетащите мышью по этим частям рисунка слева, чтобы закрасить их черным, прежде чем вставлять.
+dicom.insert.hint	Перетащите по изображению, чтобы добавить область для закрашивания. Перетащите область, чтобы переместить ее.
+dicom.insert.ranges	Области для закрашивания
+dicom.insert.none	Областей пока нет.
+dicom.insert.range-label	Область {no}   слева {x}   сверху {y}   {width} × {height}
+dicom.rect.delete	Удалить
+dicom.insert.strip-dates	Удалить даты (исследования, серии, получения и содержимого)
+dicom.insert.extra-tags	Другие теги для удаления
+dicom.tags.open	Выбрать теги...
+dicom.tags.chosen	Выбрано тегов: {count} (имя пациента, идентификатор, дата рождения, учреждение и подобные всегда удаляются)
+dicom.tags.title	Другие теги для удаления
+dicom.tags.hint	Отмеченные теги удаляются. Серые отмеченные строки удаляются всегда. Отметка (*) показывает тег, который может указывать на человека.
+dicom.tags.search	Поиск (тег, имя, VR, значение, тип)
+dicom.tags.all	Выбрать все / снять все
+dicom.tags.col.tag	Тег
+dicom.tags.col.name	Имя
+dicom.tags.col.vr	VR
+dicom.tags.col.value	Значение
+dicom.tags.col.kind	Тип
+dicom.tags.category.patient	Пациент
+dicom.tags.category.institution	Учреждение
+dicom.tags.category.date	Дата
+dicom.tags.category.device	Устройство
+dicom.tags.category.other	Прочее
+dicom.insert.size	Размер изображения: {width} × {height} пикселей
+dicom.insert.note	Для докладов на конференциях, описаний случаев и исследовательских материалов. Не для диагностики. Закрашенные области удалены из пикселей; исходные пиксели в документе не сохраняются.
+dicom.insert.apply	Вставить
+dicom.insert.inserted	Вставлено обезличенное медицинское изображение (закрашенных областей: {count}).
+edit.go-to	Перейти…
+page.paper-a3	A3 (297 x 420 мм)
+page.paper-a4	A4 (210 x 297 мм)
+page.paper-b5	B5 (182 x 257 мм)
+arrange.send-to-back	На задний план
+arrange.send-backward	Переместить назад
+arrange.bring-forward	Переместить вперед
+arrange.bring-to-front	На передний план
+insert.signature-line	Строка подписи…
+table.banded-columns	Чередующиеся столбцы
+table.first-column	Первый столбец
+table.header-row	Строка заголовка
+table.last-column	Последний столбец
+table.total-row	Строка итогов
+table.banded-rows	Чередующиеся строки
+view.side-by-side	Просмотр рядом
+arrange.align-bottom	По нижнему краю
+arrange.align-center	По центру
+arrange.align-left	По левому краю
+arrange.align-middle	По середине
+arrange.align-right	По правому краю
+arrange.align-top	По верхнему краю
+shell.pdf.signatures	Подписи: {count}
+shell.pdf.signatures-mismatch	Подписи: {count} (изменены или не совпадают)
+shell.pdf.signatures-verified	Подписи: {count} (проверены SM3 и SM2)
+shell.pdf.signatures-digests	Подписи: {count} (дайджесты SM3 совпадают)
+window.open-pdf-in-preview	Открыть в Просмотре
+window.open-pdf-in-edge	Открыть в Microsoft Edge
+shell.pdf.page-number	Номер страницы
+shell.pdf.page-of	/ {total}
+shell.pdf.go	Перейти
+file.new-document	Новый документ
+file.new-workbook	Новая таблица
+file.new-presentation	Новая презентация
+file.new-drawing	Новый чертёж
+file.close-window	Закрыть окно
+window.minimize	Свернуть
+app.services	Службы
+app.hide	Скрыть ibisOffice
+file.copy-download	Сохранить копию (загрузка)
+shell.action.close	Закрыть
+pii.remove	Удалить…
+pii.remove.what	Будет удалено: скрытых слайдов: {slides}, скрытых листов: {sheets}, заметок: {notes}, примечаний: {comments}.
+pii.remove.confirm	Они будут удалены из документа. Действие можно отменить. Продолжить?
+vsdx.read-only	Чертежи Visio доступны только для чтения.
+vsdx.preview	Просмотр Visio · только чтение
+vsdx.page-error	Эту страницу Visio не удалось отобразить.
+vsdx.draft-unsupported	Экспорт Visio поддерживает одну страницу с прямоугольниками, скругленными прямоугольниками, эллипсами, ромбами, параллелограммами и прямыми соединителями, прикрепленными с обоих концов.
+vsdx.export-extension	Используйте расширение файла .vsdx.
+edit.set-shape-label	Изменить подписи схемы…
+vsdx.no-editable-labels	На этой странице нет подписей в виде обычного текста для редактирования.
+vsdx.edit-formatted-run	Редактировать внутри одного фрагмента форматирования
+vsdx.label-number	Страница {page} · Подпись {n} / {total}
+vsdx.save-label-copy	Сохранить копию VSDX
+vsdx.keep-original	Чтобы сохранить исходную схему, выберите другой путь.
+vsdx.label-copy-saved	Обновленная копия VSDX сохранена.
+arrange.move-diagram-shapes	Переместить или переподключить фигуры…
+vsdx.geometry-command-help	Страница {page} · Используйте идентификаторы фигур (координаты родителя, дюймы, положительное направление вверх)
+vsdx.geometry-command-error	Введите move SHAPE DX DY или connect CONNECTOR begin/end TARGET.
+vsdx.close-geometry-first	Сначала закройте редактор геометрии, затем редактируйте подписи.
+vsdx.close-label-first	Сначала закройте редактор подписей, затем редактируйте геометрию.
+vsdx.geometry-mode	Режим редактирования чертежа
+vsdx.geometry-apply	Применить
+vsdx.geometry-applied	Просмотр обновлен. Чтобы сохранить изменения, сохраните копию.
+vsdx.geometry-discard	Отменить изменения
+vsdx.geometry-drop-target	Перетащите конечную точку на целевую фигуру.
+vsdx.geometry-drag-help	Перетащите фигуру или синюю конечную точку
+vsdx.hover-move	Перетащите, чтобы переместить эту фигуру
+vsdx.hover-endpoint	Перетащите, чтобы переподключить эту конечную точку
+vsdx.hover-formula	Формула фиксирует положение этой фигуры
+vsdx.hover-connections	Перемещение этой фигуры нарушит неподдерживаемое соединение
+vsdx.hover-unsupported	Эту фигуру нельзя перетаскивать
+vsdx.stencil.title	Трафареты
+vsdx.stencil.subtitle	Щелкните, чтобы разместить и соединить
+vsdx.stencil.section.shapes	Базовая блок-схема
+vsdx.stencil.section.connectors	Соединители и выделение
+vsdx.stencil.section.colors	Быстрая заливка
+vsdx.stencil.section.templates	Шаблоны для начала
+vsdx.stencil.section.page	Размер страницы
+vsdx.page.paper.a3	A3
+vsdx.page.paper.a4	A4
+vsdx.page.paper.a5	A5
+vsdx.page.paper.b4	B4
+vsdx.page.paper.b5	B5
+vsdx.page.paper.letter	Letter
+vsdx.page.paper.legal	Legal
+vsdx.page.landscape	Альбомная
+vsdx.page.portrait	Книжная
+vsdx.page.paper.custom	Другой
+vsdx.page-setup.title	Параметры страницы
+vsdx.page-setup.paper	Бумага
+vsdx.page-setup.orientation	Ориентация
+vsdx.page-setup.width	Ширина
+vsdx.page-setup.height	Высота
+vsdx.page-setup.unit	мм
+vsdx.page-setup.open	Параметры страницы…
+vsdx.stencil.process	Процесс
+vsdx.stencil.decision	Решение
+vsdx.stencil.terminator	Начало / конец
+vsdx.stencil.rounded	Скругленный процесс
+vsdx.stencil.data	Данные / ввод-вывод
+vsdx.stencil.box	Прямоугольник
+vsdx.stencil.default.process	Процесс
+vsdx.stencil.default.decision	Решение
+vsdx.stencil.default.start	Начало
+vsdx.stencil.default.end	Конец
+vsdx.stencil.default.rounded	Подпроцесс
+vsdx.stencil.default.data	Данные
+vsdx.stencil.default.box	Элемент
+vsdx.stencil.auto-connect	Автосоединение
+vsdx.stencil.tool.select	Инструмент выделения
+vsdx.stencil.tool.arrow	Соединитель-стрелка
+vsdx.stencil.tool.double-arrow	Соединитель с двумя стрелками
+vsdx.stencil.tool.line	Соединительная линия
+vsdx.template.basic-flow	Базовый поток (4 шага)
+vsdx.template.decision-flow	Поток с решением
+vsdx.template.step1	Шаг 1
+vsdx.template.step2	Шаг 2
+vsdx.template.approve	Утвердить
+vsdx.template.revise	Доработать
+vsdx.guide.title	Создание чертежа
+vsdx.guide.step1	Щелкните трафарет слева, чтобы разместить фигуру
+vsdx.guide.step2	Дважды щелкните фигуру, чтобы изменить ее подпись
+vsdx.guide.step3	Соедините фигуры соединителями и сохраните как .vsdx
+vsdx.drawing-1	Чертеж 1
+_shell.drawing-1-vsdx	Чертеж1.vsdx
+vsdx.page	Страница
+file.save-format.vsdx	Чертеж (.vsdx)
+xdw.read-only	Документы DocuWorks доступны только для чтения.
+xdw.preview	Просмотр DocuWorks · только чтение
+xdw.page-error	Эту страницу DocuWorks не удалось отобразить.
+xdw.error.invalid	Этот файл нельзя прочитать как документ DocuWorks.
+xdw.error.protected	Этот документ DocuWorks защищен и не может быть открыт.
+xdw.error.binder	Этот связанный набор DocuWorks (.xbd) не содержит страницы для показа.
+xdw.error.unsupported-drawing	На странице есть чертеж, который не поддерживается.
+xdw.error.limit	Этот документ DocuWorks превышает пределы для чтения.
+settings.document.marks	Знаки форматирования
+settings.document.marks-note	Выберите знаки форматирования, которые всегда показываются в окне документа. Кнопка ¶ показывает все, в том числе не выбранные здесь.
+settings.spreadsheet.sheet-list	Список листов
+settings.spreadsheet.sheet-list-search-min	Показывать поле поиска при количестве листов от
+settings.spreadsheet.sheet-list-search-min-unit	листов
+settings.spreadsheet.sheet-list-note	Когда в списке листов есть поле поиска: при указанном количестве листов и больше (1 — показывать всегда). Поиск не различает полноширинные и однобайтовые буквы и цифры, а также прописные и строчные.
+settings.spreadsheet.grid	Сетка
+settings.spreadsheet.limited-grid	Ограниченная сетка
+settings.shapes.snap-to-grid	Привязывать фигуры к сетке (стрелки перемещают выбранную фигуру к следующей линии сетки)
+settings.spreadsheet.limited-grid-note	Показывает сетку собственного размера (для нового листа 5 столбцов и 10 строк) вместо всего листа. Знак + после последнего столбца и под последней строкой увеличивает ее; так же увеличивается при вставке данных большего размера. Размер сохраняется в файле. «Выкл.» показывает всю сетку, как прежде.
+settings.spreadsheet.grid-default-columns	Столбцов в новом листе
+settings.spreadsheet.grid-default-columns-unit	столбцов
+settings.spreadsheet.grid-default-rows	Строк в новом листе
+settings.spreadsheet.grid-default-rows-unit	строк
+shell.back-to-start.label	Назад к началу
+shell.keyboard-toolbar.hide	Скрыть клавиатуру
+shell.keyboard-toolbar.undo	Отменить
+shell.keyboard-toolbar.caret-left	Переместить курсор влево
+shell.keyboard-toolbar.caret-right	Переместить курсор вправо
+shell.keyboard-toolbar.bold	Полужирный
+shell.keyboard-toolbar.bullets	Маркеры
+shell.keyboard-toolbar.previous-cell	Предыдущая ячейка
+shell.keyboard-toolbar.next-cell	Следующая ячейка
+shell.keyboard-toolbar.lower-level	Понизить уровень
+shell.keyboard-toolbar.raise-level	Повысить уровень
+shell.keyboard-toolbar.commit-down	Ввод и переход вниз
+shell.keyboard-toolbar.commit-right	Ввод и переход вправо
+shell.keyboard-toolbar.open-paren	Открывающая скобка
+shell.keyboard-toolbar.close-paren	Закрывающая скобка
+shell.keyboard-toolbar.range-colon	Двоеточие диапазона
+shell.keyboard-toolbar.insert-function	Вставить функцию
+shell.keyboard-toolbar.toggle-reference	Переключить абсолютную и относительную ссылку
+shell.keyboard-toolbar.previous-field	Предыдущее поле
+shell.keyboard-toolbar.next-field	Следующее поле
+shell.keyboard-toolbar.find-previous	Найти предыдущее
+shell.keyboard-toolbar.find-next	Найти следующее
+view.jtd-read-only-notice	Ichitaro: предпросмотр только для чтения с ограниченной поддержкой вертикального текста, руби и таблиц. Линии таблиц приблизительные; форматирование и изображения не показываются.
+view.jtd-gallery-heading	Некоторые внедренные изображения показаны списком без привязки (исходные страницы, положение, размер и порядок не воспроизводятся; отображение приблизительное).
+view.jtd-gallery-item	Внедренный объект {index}
+view.jtd-gallery-count	Показано {displayed} из {candidates} проверенных изображений. Другое внедренное содержимое может быть не включено.
+view.jtd-gallery-notice	Некоторые внедренные изображения показаны списком без привязки, а не в виде исходного документа.
+view.jtd-gallery-unavailable	Не найдено текста или внедренных изображений для показа.
+file.jtd-gallery-export-disabled	Этот справочный вид не является исходным документом и не может быть преобразован в документ (DOCX).
+view.show-jtd-thumbnail	Показать сохраненную миниатюру Ichitaro
+view.hide-jtd-thumbnail	Вернуться к предыдущему предпросмотру
+view.jtd-thumbnail-loading	Загрузка сохраненной миниатюры…
+view.jtd-thumbnail-unavailable	Сохраненная миниатюра для показа не найдена. Текущий вид не изменен.
+view.jtd-thumbnail-heading	Сохраненная миниатюра (она может быть устаревшей и не является воссозданием текущего документа).
+view.jtd-thumbnail-notice	Эта сохраненная миниатюра может быть устаревшей или показывать только часть документа.
+view.show-jtd-images	Показать внедренные изображения Ichitaro
+view.show-jtd-body	Вернуться к предпросмотру текста Ichitaro
+view.jtd-gallery-loading	Загрузка внедренных изображений…
+view.jtd-no-embedded-images	Внедренные изображения для показа не найдены. Предпросмотр текста не изменен.
+view.jtd-omitted-sheets	 Дополнительных листов не показано и не преобразовано: {count}.
+view.jtd-omitted-objects	 Хранилищ внедренных объектов не показано и не преобразовано: {count}.
+view.jtd-omitted-frames	 Положение фреймов не восстановлено: {count} (их текст следует за основным текстом).
+file.jtd-read-only	Документы Ichitaro доступны только для чтения
+file.edit-as-docx	Преобразовать в документ (DOCX) и редактировать
+file.edit-as-docx-done	Преобразовано в документ (DOCX). Неподдерживаемое форматирование, изображения и часть линий таблиц не сохранены. Сохраняйте отдельно от исходного файла Ichitaro.
+file.jtd-source-protected	Сохранение в формате Ichitaro не поддерживается. Сохраняйте отдельно от исходного файла.
+file.export.docx	Документ (DOCX) (предпросмотр; часть линий не сохраняется)
+file.docx-done	Преобразовано в документ (DOCX). Часть линий таблиц, неподдерживаемое форматирование и изображения не сохранены.
+file.export.html	HTML (предпросмотр; часть линий не сохраняется)
+file.html-done	Преобразовано в HTML. Часть линий таблиц, неподдерживаемое форматирование и изображения не сохранены.
+settings.ai	ИИ
+settings.associations	Сопоставление файлов
+settings.assoc.note	Файлы отмеченных расширений перечисляются в «Открыть в ibisOffice», а Проводник показывает их миниатюры (крупные значки) и предпросмотр, нарисованный ibisOffice. Если снять отметку, все это убирается и возвращается то, что было у другой программы (Office).
+settings.assoc.default-apps	Программы по умолчанию...
+settings.assoc.default-apps-note	Программа, в которой файл открывается по умолчанию, выбирается в параметрах Windows (ibisOffice сам ее не меняет).
+settings.assoc.explorer	Проводник
+settings.assoc.thumbnail	Показывать миниатюры
+settings.assoc.preview	Показывать в области предпросмотра
+settings.assoc.formats	Форматы файлов и расширения
+settings.assoc.other	есть у другой программы
+settings.assoc.windows-only	Эта страница предназначена для Windows.
+settings.assoc.docx	Документ (формат Word)
+settings.assoc.odt	Документ (OpenDocument)
+settings.assoc.rtf	Форматированный текст
+settings.assoc.markdown	Markdown
+settings.assoc.text	Текст
+settings.assoc.xlsx	Таблица (формат Excel)
+settings.assoc.ods	Таблица (OpenDocument)
+settings.assoc.csv	CSV, TSV
+settings.assoc.pptx	Презентация (формат PowerPoint)
+settings.assoc.odp	Презентация (OpenDocument)
+settings.assoc.pdf	PDF
+settings.assoc.xps	XPS
+settings.assoc.ofd	OFD
+settings.assoc.xdw	DocuWorks
+settings.assoc.table-note	Для каждого формата выберите, перечисляется ли ibisOffice в «Открыть в» в Проводнике и показывают ли миниатюры и область предпросмотра то, что рисует ibisOffice. Изменение действует сразу. Программа, которая открывает файл двойным щелчком (программа по умолчанию), выбирается в параметрах Windows.
+settings.assoc.col-format	Формат
+settings.assoc.col-open	Открыть в
+settings.assoc.col-thumbnail	Миниатюра
+settings.assoc.col-preview	Предпросмотр
+settings.assoc.all	Все
+settings.assoc.footnote	* Миниатюры и предпросмотр другой программы (например, Microsoft Office) уже зарегистрированы, поэтому по умолчанию они выключены. Их включение заменяет их миниатюрами и предпросмотром ibisOffice; выключение возвращает прежние миниатюры другой программы.
+settings.assoc.aria-open	Перечислять ibisOffice в «Открыть в» для формата {format}
+settings.assoc.aria-thumbnail	Миниатюра формата {format}
+settings.assoc.aria-preview	Предпросмотр формата {format}
+settings.assoc.aria-all-open	Перечислять ibisOffice в «Открыть в» для всех форматов
+settings.assoc.aria-all-thumbnail	Миниатюры всех форматов
+settings.assoc.aria-all-preview	Предпросмотр всех форматов
+settings.assoc.mac-note	В Finder можно сделать ibisOffice программой по умолчанию для открытия перечисленных здесь форматов. macOS попросит подтвердить. Чтобы вернуть прежнее, выберите файл в Finder, выберите «Свойства», затем снова выберите программу в «Открыть в».
+settings.assoc.mac-old-os	На этом Mac (macOS 11) приложение не может менять программу по умолчанию. Измените ее в Finder: «Свойства», «Открыть в».
+settings.assoc.mac-current	По умолчанию:
+settings.assoc.mac-none	По умолчанию: нет
+settings.assoc.mac-set-default	Сделать ibisOffice программой по умолчанию
+settings.assoc.mac-restore	Вернуть
+settings.assoc.android-note	На Android систему решает, какое приложение открывает формат. Форматы, для которых ibisOffice стал программой по умолчанию, отменяются на этом экране («Открывать по умолчанию»).
+settings.assoc.android-open	Открыть параметры «Открывать по умолчанию»
+shell.ai.settings.connections	Подключения ИИ
+shell.ai.settings.add	Добавить
+shell.ai.settings.empty	Подключений ИИ нет. Добавьте подключение, чтобы пользоваться помощником ИИ.
+shell.ai.table.name	Имя
+shell.ai.table.service	Служба
+shell.ai.table.status	Состояние
+shell.ai.table.delete	Удалить
+shell.ai.status.connected	Подключено
+shell.ai.status.untested	Не проверено
+shell.ai.status.failed	Ошибка подключения
+shell.ai.status.no-variable	Нет переменной
+shell.ai.service.openai	OpenAI
+shell.ai.service.claude	Claude
+shell.ai.service.gemini	Gemini
+shell.ai.service.compat	Совместимая с OpenAI
+shell.ai.service.env	Читать из переменной среды
+shell.ai.apply.heading	Когда ИИ меняет текст
+shell.ai.send.heading	Отправка
+shell.ai.apply.ask	Показывать изменения и нажимать «Применить»
+shell.ai.apply.auto	Применять без вопроса
+shell.ai.log.heading	Журнал отправки
+shell.ai.log.record	Вести журнал отправки
+shell.ai.log.open	Открыть журнал
+shell.ai.log.folder-mac	Показать в Finder
+shell.ai.log.folder-windows	Показать в Проводнике
+shell.ai.log.folder-other	Открыть папку
+shell.ai.log.delete	Удалить журнал
+shell.ai.log.note	Сохраняется только то, когда, куда, сколько символов и какой диапазон отправлены. Содержимое документа и ключ не сохраняются.
+shell.ai.log.delete.title	Удаление журнала отправки
+shell.ai.log.delete.question	Удалить журнал отправки?
+shell.ai.log.delete.files	Файлы журнала: {count}, {size}
+shell.ai.log.delete.warning	Это нельзя отменить.
+shell.ai.delete.title	Удаление подключения ИИ
+shell.ai.delete.message	Удалить «{name}»? Ключ, сохраненный для него, тоже будет удален.
+shell.ai.dialog.title	Изменение подключения ИИ
+shell.ai.dialog.service	Служба
+shell.ai.dialog.env	Переменная
+shell.ai.dialog.name	Имя
+shell.ai.dialog.url	URL
+shell.ai.dialog.key	Ключ API
+shell.ai.dialog.model	Модель
+shell.ai.dialog.model-candidates	Варианты моделей
+shell.ai.dialog.model-choose	Выбрать из списка
+shell.ai.dialog.test	Проверить подключение
+shell.ai.dialog.save	Сохранить
+shell.ai.dialog.key-session	Не удалось сохранить ключ на этом ПК, он запоминается только до закрытия приложения.
+shell.ai.dialog.key-lost	Сохранённый ключ не открывается (файл печати отсутствует или изменён). Введите ключ заново.
+shell.ai.dialog.key-unset	Ключ не задан. Введите ключ.
+shell.ai.dialog.key-optional	Ключ может быть пустым.
+shell.ai.dialog.key-env-set	{name} задан (значение не показывается)
+shell.ai.dialog.key-env-unset	{name} не задан
+shell.ai.url-note	На этом компьютере можно использовать только https:// или http://localhost.
+shell.ai.url-note.private	Это адрес во внутренней сети. Проверьте, куда он передает данные.
+shell.ai.url-error.empty	Введите URL.
+shell.ai.url-error.scheme	URL должен начинаться с https://.
+shell.ai.url-error.no-host	В URL не указано назначение.
+shell.ai.url-error.credentials	URL с именем пользователя или паролем использовать нельзя.
+shell.ai.url-error.plain-http	http:// можно использовать только для назначения на этом компьютере (localhost).
+shell.ai.url-error.malformed	URL записан неправильно.
+shell.ai.test.title	Проверка подключения
+shell.ai.test.running	Проверка подключения...
+shell.ai.test.ok	Подключено ({model}, {millis} мс)
+shell.ai.test.ok-no-model	Подключено ({millis} мс)
+shell.ai.test.ok-models	Подключено (моделей: {count}, {millis} мс)
+shell.ai.test.ok-unlisted	Подключено ({model}, {millis} мс). Этой модели нет в списке сервиса.
+shell.ai.save.question	Есть ошибка подключения. Все равно сохранить?
+shell.ai.error.detail	Подробности: {detail}
+shell.ai.error.key	Не удалось подключиться. Похоже, ключ API неверный.
+shell.ai.error.key-lost	Сохранённый ключ не открывается. Введите ключ заново в настройках подключения.
+shell.ai.error.key-unset	Ключ не задан. Введите ключ в настройках подключения.
+shell.ai.error.unreachable	Не удалось подключиться. Назначение недоступно.
+shell.ai.error.timeout	Не удалось подключиться. Нет ответа.
+shell.ai.error.tls	Не удалось подключиться. Безопасное соединение установить нельзя.
+shell.ai.error.network	Не удалось подключиться.
+shell.ai.error.not-found	Не удалось подключиться. Назначение или имя модели не найдено.
+shell.ai.error.model-not-found	Не удалось подключиться. Модель не найдена. Выберите модель из списка моделей сервиса.
+shell.ai.error.model-not-found-detail	{model}: у сервиса есть {models}
+shell.ai.error.model-unusable	Эту модель использовать нельзя. Выберите другую модель.
+shell.ai.error.rate-limit	Не удалось подключиться. Слишком много запросов. Повторите позже.
+shell.ai.error.busy	Не удалось подключиться. Сервис перегружен. Подождите немного или выберите другую модель.
+shell.ai.error.server	Не удалось подключиться. У службы ошибка.
+shell.ai.error.redirect	Не удалось подключиться. Переадресация на другой адрес не принимается.
+shell.ai.error.other	Не удалось подключиться.
+shell.ai.error.address	Не удалось подключиться. Адрес нельзя использовать.
+shell.ai.error.no-variable	Не удалось подключиться. Переменная среды не задана.
+shell.ai.error.code	 ({code})
+xlsx.refresh-sbom-review	Обновить проверку уязвимостей…
+xlsx.refresh-sbom-review-failed	Не удалось обновить проверку уязвимостей: {error}
+xlsx.show-sbom-actions	Показать результаты, требующие действий…
+xlsx.show-sbom-actions-failed	Не удалось открыть очередь действий по уязвимостям: {error}
+sidebar.ai-assistant	Помощник ИИ
+shell.ai.title-button	Помощник ИИ
+shell.ai.panel.empty-title	Чтобы пользоваться помощником ИИ
+shell.ai.panel.empty-note	Добавьте подключение ИИ.
+shell.ai.panel.connect	Настройки подключения
+shell.ai.panel.connection-settings	Настройки подключения
+shell.ai.panel.empty-chat	Введите сообщение.
+shell.ai.panel.placeholder	Опишите, что должен сделать ИИ
+shell.ai.panel.send-key	{keys} — отправить
+shell.ai.panel.newline-key	{keys} — новая строка
+shell.ai.panel.model-loading	Чтение моделей…
+shell.ai.panel.model-other	Ввести другое имя модели…
+shell.ai.panel.model-placeholder	Имя модели и Enter
+shell.ai.panel.model-list-failed	Не удалось прочитать список моделей сервиса: показаны обычные модели, или введите другое имя.
+shell.ai.panel.send	Отправить
+shell.ai.dialog.key-show	Показать ключ
+shell.ai.dialog.key-hide	Скрыть ключ
+shell.ai.panel.waiting	...
+shell.ai.panel.retry	Повторить
+shell.ai.panel.stop	Остановить
+shell.ai.error.too-long	Не удалось отправить. Слишком много данных. Сузьте диапазон.
+shell.ai.error.too-long-detail	{characters} символов (предел: {limit})
+shell.ai.error.service	Служба ИИ вернула ошибку.
+shell.ai.note.applied	Применено: {tool}
+shell.ai.note.read	Прочитано: {what}
+shell.ai.note.working	Чтение документа...
+shell.ai.proposal.title	Предлагаемые изменения ({count})
+shell.ai.proposal.apply	Применить
+shell.ai.proposal.reject	Отменить
+shell.ai.proposal.undo-note	После применения «Отменить» вернет их назад.
+shell.ai.error.tool-limit	Остановлено: ИИ достиг предела циклов инструментов.
+shell.ai.error.tool-limit-detail	До {rounds} циклов
+shell.ai.proposal.now	Сейчас: {value}
+shell.ai.web-unavailable	Помощник ИИ недоступен в веб-версии.
+shell.ai.service.bedrock	Amazon Bedrock
+shell.ai.dialog.region	Регион
+shell.ai.dialog.aws-note	Учетные данные AWS читаются при использовании подключения из переменных среды (AWS_ACCESS_KEY_ID и т. п.), профиля (AWS_PROFILE) или входа через aws sso login. Они не сохраняются.
+shell.ai.error.aws-credentials	Не удалось подключиться. Учетные данные AWS не найдены.
+shell.ai.error.aws-sso-login	Не удалось подключиться. Войдите в AWS (aws sso login).
+shell.ai.error.no-model	Не удалось подключиться. Введите модель.
+settings.xml-views	Определения представления XML
+settings.xml-views.note	Добавьте файлы .view.json в эту папку, затем снова откройте XML, чтобы применить подходящее определение.
+settings.xml-views.open	Открыть папку определений представления
+settings.xml-views.unavailable	Папка данных приложения недоступна.
+settings.xml-views.failure	Не удалось открыть папку определений представления ({error})
+xml-preview.definition-conflict	Общие определения представления XML конфликтуют ({files}). Удалите лишние определения из общей папки, затем снова откройте XML.
+xml-preview.title	Предпросмотр XML
+xml-preview.read-only	Предпросмотр только для чтения
+xml-preview.close	Закрыть
+shell.ai.panel.no-variable	{label} (нет переменной)
+shell.ai.dialog.format	Формат API
+shell.ai.dialog.effort	Объем рассуждений
+shell.ai.format.auto	Авто
+shell.ai.format.chat	Chat Completions
+shell.ai.format.responses	Responses
+shell.ai.effort.none	Не задано
+settings.assoc.linux-note	Делает так, что файлы отмеченных форматов открываются в ibisOffice. Записывает ibisoffice.desktop в ~/.local/share/applications и добавленные сопоставления из ~/.config/mimeapps.list (программа по умолчанию не меняется; снятие отметки убирает ibisOffice для этого типа; настройки других программ не трогаются).
+settings.assoc.file-manager	Файловый менеджер
+settings.assoc.thumbnail-linux	Показывать миниатюры ibisOffice в файловом менеджере
+settings.assoc.thumbnail-linux-note	Записывает ibisoffice.thumbnailer в ~/.local/share/thumbnailers (его читают Files, Nautilus, Nemo, Thunar и другие). Миниатюра — изображение первой страницы.
+settings.assoc.linux-failure	Не удалось записать сопоставления ({error})
+settings.assoc.footnote-linux	* Миниатюры другой программы (например, LibreOffice) уже рисуют этот формат, поэтому по умолчанию они выключены. Включение записывает генератор миниатюр ibisOffice в ~/.local/share/thumbnailers, который читается первым; выключение возвращает генератор миниатюр другой программы.
+settings.region	Региональные параметры (чтение чисел и дат)
+settings.region.system	Как в системе
+settings.region.note	Десятичный и разрядный разделители и порядок даты для текста, который читается как число или дата (введенный текст, CSV, VALUE, DATEVALUE и подобные). Как и Excel, по умолчанию следует региональным настройкам компьютера.
+settings.touch-mode	Сенсорный режим работы
+settings.touch-mode.auto	Автоматически (сейчас: {now})
+settings.touch-mode.touch	Сенсорный
+settings.touch-mode.mouse	Мышь
+settings.touch-mode.now-touch	сенсорный
+settings.touch-mode.now-mouse	мышь
+settings.touch-mode.note	Рассчитаны ли кнопки и панели на пальцы или на мышь. «Автоматически» следует за устройством (телефон или планшет, основной указатель браузера, режим планшета Windows) и последним использованным способом: палец переводит в сенсорный режим после отрыва, мышь возвращает обратно. «Сенсорный» или «Мышь» задают режим постоянно.
+shell.ai.error.host-disabled	Не удалось подключиться. Администратор не разрешил использовать ИИ.
+shell.ai.error.host-unauthorized	Не удалось подключиться. Вам не разрешено пользоваться ИИ.
+shell.ai.host-managed	Администратор решает, можно ли пользоваться помощником ИИ.
+shell.ai.panel.host-label	ИИ
+jtd.error.no-body	Не найдено текста основной части Ichitaro (возможно, в документе только рисунки или он в неподдерживаемом виде).
+jtd.error.not-container	Это не файл Ichitaro.
+pdf.page-error	Эту страницу не удалось отобразить.
+pdf.error.page-panic	При чтении страницы возникла неожиданная проблема.
+image.out-of-memory	Недостаточно памяти
+file.save-extension-not-written	Сохранение в формате .{ext} не поддерживается. Сохраните в другом формате (например, .docx).
+shell.save-loss.title	Подтверждение сохранения
+shell.save-loss.message	Файл .{ext} не сохраняет: {list}. Всё равно сохранить как .{ext}?
+shell.save-loss.continue	Продолжить
+pdf.copy-not-allowed	Этот PDF не разрешает копирование (откройте его с паролем владельца, чтобы копировать).
+pdf.print-not-allowed	Этот PDF не разрешает печать (откройте его с паролем владельца, чтобы печатать).
+_shell.odf-protected-unsupported	Файлы OpenDocument, защищённые паролем, не поддерживаются.
+_shell.hwp-protected-unsupported	Зашифрованные, предназначенные только для распространения и защищённые DRM файлы HWP 5.0 не поддерживаются.
+_shell.ppt-protected	Эта презентация PowerPoint 97–2003 (.ppt) защищена паролем.
+_shell.xls-protected	Эта книга Excel 97–2003 (.xls) защищена паролем.
+_shell.encryption-unsupported	Шифрование этого файла ({what}) не поддерживается.
+_shell.encryption-damaged	Не удалось прочитать зашифрованный файл ({what}).
+settings.momentum	Coasting and bounce (for tuning)
+settings.momentum.note	The numbers of the movement after a flick and of the bounce at an end (a temporary setting for tuning; it is removed when the tuning is done). They take effect at once.
+settings.momentum.rubber-band	Rubber band coefficient (pull past an end)
+settings.momentum.deceleration	Deceleration (left per millisecond; smaller stops sooner)
+settings.momentum.fling-speed	Fastest fling (px/s)
+settings.momentum.cap-time	Time to slow to the fastest (s)
+settings.momentum.boost-ratio	Share of the fastest that arms the boost
+settings.momentum.boost-factor	Factor of the fastest for a boosted fling
+settings.momentum.spring-period	Period of the spring back (s)
+settings.momentum.reset	Reset to the defaults
+settings.momentum.release-limit	Limit of the speed at release (times the fastest)
+_shell.left-to-right-text-direction	Направление текста слева направо
+_shell.right-to-left-text-direction	Направление текста справа налево
+toolbar.customize.set.reading-order	Порядок чтения (слева направо, справа налево)
+shell.ai.verb.set	Изменено: {object}
+shell.ai.verb.insert	Вставлено: {object}
+shell.ai.verb.delete	Удалено: {object}
+shell.ai.verb.add	Добавлено: {object}
+shell.ai.verb.copy	Скопировано: {object}
+shell.ai.verb.move	Перемещено: {object}
+shell.ai.verb.replace	Заменено: {object}
+shell.ai.verb.show	Показано: {object}
+shell.ai.verb.hide	Скрыто: {object}
+shell.ai.verb.merge	Объединено: {object}
+shell.ai.verb.apply	Применено: {object}
+shell.ai.object.sheet	лист
+shell.ai.object.cells	ячейки
+shell.ai.object.text	текст
+shell.ai.object.comment	примечание
+shell.ai.object.chart	диаграмма
+shell.ai.object.table	таблица
+shell.ai.object.slide	слайд
+shell.ai.object.shape	фигура
+shell.ai.object.rows	строки
+shell.ai.object.columns	столбцы
+shell.ai.object.table_cell	ячейка таблицы
+shell.ai.object.document_properties	свойства документа
+shell.ai.object.picture	рисунок
+shell.ai.object.format	форматирование
+shell.ai.object.page_setup	параметры страницы
+shell.ai.object.name	имя
+shell.ai.object.hyperlink	гиперссылка
+shell.ai.object.conditional_format	условное форматирование
+shell.ai.object.animation	анимация
+shell.ai.object.header_footer	колонтитул
+shell.ai.object.text_box	надпись
+shell.ai.object.watermark	подложка
+shell.ai.object.validation	проверка данных
+shell.ai.object.transition	переход
+shell.ai.object.notes	заметки
+shell.ai.object.line	линия
+shell.ai.object.fill	заливка
+shell.ai.object.sql_query	SQL-запрос
+shell.ai.did.other	Документ изменён
+shell.ai.panel.to-bottom	К последнему сообщению
+shell.ai.doing.set	Изменение: {object}
+shell.ai.doing.insert	Вставка: {object}
+shell.ai.doing.delete	Удаление: {object}
+shell.ai.doing.add	Добавление: {object}
+shell.ai.doing.copy	Копирование: {object}
+shell.ai.doing.move	Перемещение: {object}
+shell.ai.doing.replace	Замена: {object}
+shell.ai.doing.show	Показ: {object}
+shell.ai.doing.hide	Скрытие: {object}
+shell.ai.doing.merge	Объединение: {object}
+shell.ai.doing.apply	Применение: {object}
+shell.ai.doing.read	Чтение: {object}
+shell.ai.doing.other	Обработка документа
+shell.ai.progress.n	Обработка {n}…

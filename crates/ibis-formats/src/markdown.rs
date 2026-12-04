@@ -169,6 +169,24 @@ fn has_inline_code_pair(l: &str) -> bool {
     }
 }
 
+/// Whether the text between the two lines of dashes of a front matter is YAML (at least one line, and each a comment, an indented line, a list item or `key:`).
+fn looks_like_yaml(text: &str) -> bool {
+    let mut any = false;
+    for line in text.lines() {
+        let line = line.trim_end();
+        if line.is_empty() {
+            continue;
+        }
+        any = true;
+        let first = line.chars().next().unwrap_or(' ');
+        let key_value = line.find(':').is_some_and(|colon| colon > 0 && line[colon + 1..].chars().next().is_none_or(|c| c == ' ' || c == '\t'));
+        if !(first == '#' || first == ' ' || first == '\t' || line.starts_with("- ") || key_value) {
+            return false;
+        }
+    }
+    any
+}
+
 fn split_frontmatter_body(after_open: &str) -> Option<(&str, &str)> {
     let mut offset = 0;
     for line in after_open.split_inclusive('\n') {
@@ -176,7 +194,9 @@ fn split_frontmatter_body(after_open: &str) -> Option<(&str, &str)> {
         if trimmed == "---" || trimmed == "..." {
             let fm = &after_open[..offset];
             let rest = &after_open[offset + line.len()..];
-            return Some((fm, rest));
+            // Front matter is YAML: a key and a colon, a list item, a comment or an indented line. Other text between two lines of dashes
+            // is a thematic break, a heading and a rule (CommonMark), and an empty pair of rules is two rules.
+            return looks_like_yaml(fm).then_some((fm, rest));
         }
         offset += line.len();
     }
@@ -272,13 +292,14 @@ pub fn export_blocks_to_markdown(
 ) -> String {
     let mut out = String::new();
     let comments_by_id: HashMap<u32, &Comment> = doc.comments.iter().map(|c| (c.id, c)).collect();
+    reset_list_state();
     let mut prev_was_list = false;
     for block in blocks {
-        let is_list = matches!(block, Block::Paragraph(p) if p.list.is_some() || p.runs.first().is_some_and(|r| matches!(r.kind, FlowRunKind::CheckBox { .. })));
+        let is_list = matches!(block, Block::Paragraph(p) if p.list.is_some() || p.runs.first().is_some_and(|r| matches!(r.kind, FlowRunKind::CheckBox { .. })) || is_list_continuation(p, doc));
         if prev_was_list && !is_list && !out.ends_with("\n\n") {
             out.push('\n');
         }
-        serialize_block(block, doc, media, &comments_by_id, &mut out);
+        serialize_block(block, doc, media, &comments_by_id, &mut out, false);
         prev_was_list = is_list;
     }
     out.trim_end().to_string()
@@ -310,6 +331,14 @@ pub fn export_presentation_to_markdown(presentation: &Presentation) -> Result<St
 // ============================================================================
 // Parser implementation
 // ============================================================================
+
+mod guard;
+
+/// The HTML of a Markdown text with whitespace outside `<pre>` made one space: what the CommonMark guard and the CommonMark test compare.
+#[doc(hidden)]
+pub fn normalised_html(markdown: &str) -> String {
+    guard::normalised_html(markdown)
+}
 
 struct ParseContext<'a> {
     next_id: u32,
@@ -410,6 +439,90 @@ impl<'a> ParseContext<'a> {
         id
     }
 
+    /// The paragraph style of a block kept as Markdown source (see `guard`): the id of the style, made when it is first needed.
+    fn ensure_source_style(&mut self) -> String {
+        const ID: &str = "MarkdownSource";
+        if !self.styles.styles.contains_key(ID) {
+            let style = FlowStyle {
+                name: SOURCE_STYLE_NAME.to_string(),
+                kind: StyleKind::Paragraph,
+                based_on: self.styles.default_paragraph.clone(),
+                next: self.styles.default_paragraph.clone(),
+                quick: false,
+                ui_priority: None,
+                auto_update: false,
+                conditional: Vec::new(),
+                num_id: None,
+                para: ParaFormat { shading: Some(Some(Rgb(0xF3F4F8))), before: Some(3 * EMU_PER_PT), after: Some(3 * EMU_PER_PT), ..ParaFormat::default() },
+                run: RunFormat {
+                    font: Some(CODE_FONT.to_string()),
+                    h_ansi_font: Some(CODE_FONT.to_string()),
+                    east_asian_font: Some("ＭＳ ゴシック".to_string()),
+                    size: Some(950),
+                    cs_size: Some(950),
+                    no_proof: Some(true),
+                    ..RunFormat::default()
+                },
+            };
+            self.styles.styles.insert(ID.to_string(), style);
+        }
+        ID.to_string()
+    }
+
+    /// The paragraph style of what goes on under a list item of `level` (Word's `List Continue`, `List Continue 2`...): made when first needed.
+    /// The style of a list item of a loose list (blank lines between its items), `Markdown Loose Item`: made when first needed. The style (not a
+    /// value of the paragraph) says where a paragraph comes from, so that a Word document with the same space after its paragraphs is read as it was.
+    fn ensure_loose_item_style(&mut self) -> String {
+        const ID: &str = "MarkdownLooseItem";
+        if !self.styles.styles.contains_key(ID) {
+            let style = FlowStyle {
+                name: LOOSE_ITEM_STYLE_NAME.to_string(),
+                kind: StyleKind::Paragraph,
+                based_on: self.styles.default_paragraph.clone(),
+                next: None,
+                quick: false,
+                ui_priority: Some(99),
+                auto_update: false,
+                conditional: Vec::new(),
+                num_id: None,
+                para: ParaFormat { after: Some(LOOSE_SPACE_AFTER), ..ParaFormat::default() },
+                run: RunFormat::default(),
+            };
+            self.styles.styles.insert(ID.to_string(), style);
+        }
+        ID.to_string()
+    }
+
+    /// `loose`: the style of what is under an item of a loose list (`List Continue Loose`, `List Continue 2 Loose`...).
+    fn ensure_list_continue_style(&mut self, level: u8, loose: bool) -> String {
+        let level = level.min(4);
+        let mut id = if level == 0 { "ListContinue".to_string() } else { format!("ListContinue{}", level + 1) };
+        if loose {
+            id.push_str("Loose");
+        }
+        if !self.styles.styles.contains_key(&id) {
+            let mut name = if level == 0 { LIST_CONTINUE_NAME.to_string() } else { format!("{LIST_CONTINUE_NAME} {}", level + 1) };
+            if loose {
+                name.push_str(LOOSE_SUFFIX);
+            }
+            let style = FlowStyle {
+                name,
+                kind: StyleKind::Paragraph,
+                based_on: self.styles.default_paragraph.clone(),
+                next: None,
+                quick: false,
+                ui_priority: Some(99),
+                auto_update: false,
+                conditional: Vec::new(),
+                num_id: None,
+                para: ParaFormat { left: Some((level as i64 + 1) * 18 * EMU_PER_PT), after: loose.then_some(LOOSE_SPACE_AFTER), ..ParaFormat::default() },
+                run: RunFormat::default(),
+            };
+            self.styles.styles.insert(id.clone(), style);
+        }
+        id
+    }
+
     fn ensure_bullet_list(&mut self) -> u32 {
         if let Some(id) = self.bullet_num_id {
             return id;
@@ -417,6 +530,19 @@ impl<'a> ParseContext<'a> {
         let (numbering, num_id) = self.styles.numbering.with_new_list(true);
         self.styles.numbering = numbering;
         self.bullet_num_id = Some(num_id);
+        num_id
+    }
+
+    /// A new numbered list that begins at `start` on `level` (a `w:num` with a `w:startOverride`): each list of a Markdown text counts from its own number.
+    fn new_ordered_list(&mut self, level: u32, start: u32) -> u32 {
+        let base = self.ensure_ordered_list();
+        let mut numbering = self.styles.numbering.clone();
+        let abstract_id = numbering.nums.get(&base).map_or(0, |n| n.abstract_id);
+        let num_id = numbering.nums.keys().max().map_or(1, |m| m + 1);
+        let mut start_overrides = std::collections::BTreeMap::new();
+        start_overrides.insert(level, start);
+        numbering.nums.insert(num_id, ibis_doc_model::flow::ListInstance { abstract_id, start_overrides });
+        self.styles.numbering = numbering;
         num_id
     }
 
@@ -485,7 +611,31 @@ fn parse_markdown_into(
     }
 
     let mut footnote_defs: HashMap<String, String> = HashMap::new();
-    let blocks = parse_blocks(body_text, &mut ctx, &mut footnote_defs)?;
+    // A top-level block the reader cannot write back as it was read is kept as source (see `guard`).
+    let guarded = {
+        let styles = &ctx.styles;
+        guard::guard(body_text, base_dir.is_some(), &mut |unit, definitions| {
+            // A block the reader cannot read (it panics) is a block it does not keep.
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unit_round_trips(unit, definitions, styles))).unwrap_or_else(|_| {
+                if std::env::var_os("IBIS_MD_GUARD_TRACE").is_some() {
+                    eprintln!("markdown guard: kept as source {:?}, the reader panicked", unit.chars().take(120).collect::<String>());
+                }
+                false
+            })
+        })
+    };
+    let mut blocks = parse_blocks(&guarded.text, &mut ctx, &mut footnote_defs)?;
+    if !guarded.sources.is_empty() {
+        let style = ctx.ensure_source_style();
+        for block in &mut blocks {
+            let Block::Paragraph(p) = block else { continue };
+            if let Some(index) = guard::marker_index(&p.text()) {
+                if let Some(source) = guarded.sources.get(index) {
+                    *p = source_paragraph(source, &style, p.id);
+                }
+            }
+        }
+    }
 
     let first_existing_para_id = doc.body.iter().find_map(|b| match b {
         Block::Paragraph(p) => Some(p.id),
@@ -617,6 +767,74 @@ fn parse_markdown_into(
     Ok(())
 }
 
+/// The name (and the start of the names) of the paragraph styles of what goes on under a list item (Word's `List Continue`, `List Continue 2`...).
+const LIST_CONTINUE_NAME: &str = "List Continue";
+
+/// The space after a paragraph of a loose list (blank lines between its items), the look of the styles `Markdown Loose Item` and `List Continue ... Loose`.
+/// What makes a paragraph one of a loose list is its style, not this value: the writer puts a blank line after the paragraphs of those styles.
+const LOOSE_SPACE_AFTER: Emu = 9 * EMU_PER_PT;
+
+/// The name of the style of an item of a loose list, and the end of the names of the styles of what is under such an item.
+const LOOSE_ITEM_STYLE_NAME: &str = "Markdown Loose Item";
+const LOOSE_SUFFIX: &str = " Loose";
+
+/// Whether a paragraph is an item of a loose list, or goes on under one (by its style).
+fn is_loose_paragraph(styles: &FlowStyles, p: &FlowParagraph) -> bool {
+    p.style.as_deref().and_then(|id| styles.styles.get(id)).is_some_and(|s| s.name == LOOSE_ITEM_STYLE_NAME || (s.name.starts_with(LIST_CONTINUE_NAME) && s.name.ends_with(LOOSE_SUFFIX)))
+}
+
+/// The name of the paragraph style of a block kept as source.
+const SOURCE_STYLE_NAME: &str = "Markdown Source";
+
+/// A paragraph that holds Markdown source as it was written (lines as line breaks), shown in the source style and written back verbatim.
+fn source_paragraph(source: &str, style: &str, id: u32) -> FlowParagraph {
+    let mut p = FlowParagraph { id, style: Some(style.to_string()), ..FlowParagraph::default() };
+    for (index, line) in source.split('\n').enumerate() {
+        if index > 0 {
+            p.runs.push(FlowRun::new(FlowRunKind::LineBreak, FlowRunStyle::default()));
+        }
+        let line = line.strip_suffix('\r').unwrap_or(line);
+        if !line.is_empty() {
+            p.runs.push(FlowRun::new(FlowRunKind::Text(line.to_string()), FlowRunStyle::default()));
+        }
+    }
+    p
+}
+
+/// Whether a top-level block of a CommonMark text comes out of the reader and the writer as the same HTML (the guard's test).
+fn unit_round_trips(unit: &str, definitions: &str, styles: &FlowStyles) -> bool {
+    let mut media = Vec::new();
+    let mut ctx = ParseContext {
+        next_id: 10,
+        next_shape_id: 10,
+        next_media_id: 1,
+        next_comment_id: 0,
+        styles: styles.clone(),
+        bullet_num_id: None,
+        ordered_num_id: None,
+        footnote_ids: HashMap::new(),
+        footnote_order: Vec::new(),
+        comments: Vec::new(),
+        media: &mut media,
+        source: None,
+        baseline_pres: None,
+        base_dir: None,
+    };
+    let mut footnote_defs: HashMap<String, String> = HashMap::new();
+    let Ok(mut blocks) = parse_blocks(unit, &mut ctx, &mut footnote_defs) else { return false };
+    resolve_all_blocks(&mut blocks, &ctx.styles);
+    let resolved = Arc::new(ctx.styles.clone());
+    let mut doc = FlowDocument::default();
+    doc.styles = resolved;
+    let written = export_blocks_to_markdown(&blocks, &doc, &media);
+    let same = guard::normalised_html(&format!("{unit}\n\n{definitions}")) == guard::normalised_html(&format!("{written}\n\n{definitions}"));
+    if !same && std::env::var_os("IBIS_MD_GUARD_TRACE").is_some() {
+        eprintln!("markdown guard: kept as source {unit:?}, the reader wrote {written:?}");
+    }
+    same
+}
+
+// limit-ok: the text nests at most as the tests of limits_nesting.rs show (quotes, lists, emphasis nested 20,000 deep are read in 2 MiB)
 fn resolve_all_blocks(blocks: &mut [Block], styles: &FlowStyles) {
     for block in blocks {
         match block {
@@ -843,6 +1061,18 @@ fn apply_frontmatter(fm: &str, doc: &mut FlowDocument, ctx: &mut ParseContext<'_
                 *field = v;
             }
         }
+    }
+
+    if let Some(grid) = map.get("page_grid").and_then(|value| match value.as_str() {
+        "default" => Some(ibis_doc_model::DocGridType::Default),
+        "lines" => Some(ibis_doc_model::DocGridType::Lines),
+        "linesAndChars" => Some(ibis_doc_model::DocGridType::LinesAndChars),
+        "snapToChars" => Some(ibis_doc_model::DocGridType::SnapToChars),
+        _ => None,
+    }) {
+        doc.page.doc_grid_type = grid;
+        doc.page.line_pitch = map.get("page_line_pitch").and_then(|value| parse_length_emu(value));
+        doc.page.char_space = map.get("page_char_space_4096pt").and_then(|value| value.parse::<i32>().ok()).map(|units| i64::from(units) * 12700 / 4096);
     }
 
     // Columns
@@ -1168,6 +1398,10 @@ fn parse_blocks(
 ) -> Result<Vec<Block>, Error> {
     let lines: Vec<&str> = body_text.lines().collect();
     let mut blocks: Vec<Block> = Vec::new();
+    // The list items being read: where the text of each starts (its column) and its level, for what is indented under an item.
+    let mut list_items: Vec<(usize, u8)> = Vec::new();
+    // The numbered list the last numbered item was in.
+    let mut current_ordered: Option<u32> = None;
     let mut i = 0;
 
     while i < lines.len() {
@@ -1285,10 +1519,23 @@ fn parse_blocks(
             continue;
         }
 
+        // A fenced code block indented under a list item (and right after it, or after what is under it) is more of the item.
+        let loose_before = matches!(blocks.last(), Some(Block::Paragraph(last)) if is_loose_paragraph(&ctx.styles, last));
+        let list_continuation = (|| {
+            let last = blocks.last()?;
+            let Block::Paragraph(last) = last else { return None };
+            let continues = last.list.is_some() || last.style.as_deref().and_then(|id| ctx.styles.styles.get(id)).is_some_and(|s| s.name.starts_with(LIST_CONTINUE_NAME));
+            if !continues {
+                return None;
+            }
+            let indent = raw.len() - raw.trim_start().len();
+            list_items.iter().rev().find(|(content, _)| *content <= indent).map(|&(_, level)| level)
+        })();
         // Fenced code / math / chart block: ```lang ... ```
         if let Some(fence_info) = trimmed.strip_prefix("```").or_else(|| trimmed.strip_prefix("~~~")) {
             let fence_marker = if trimmed.starts_with("```") { "```" } else { "~~~" };
             let lang = fence_info.trim().to_ascii_lowercase();
+            let fence_indent = raw.len() - raw.trim_start_matches(' ').len();
             i += 1;
             let mut content_lines = Vec::new();
             while i < lines.len() {
@@ -1296,7 +1543,10 @@ fn parse_blocks(
                     i += 1;
                     break;
                 }
-                content_lines.push(lines[i]);
+                // The lines of the code lose the indent of the fence (up to as much), as a CommonMark reader takes it away.
+                let line = lines[i];
+                let blanks = line.len() - line.trim_start_matches(' ').len();
+                content_lines.push(&line[blanks.min(fence_indent)..]);
                 i += 1;
             }
             let content = content_lines.join("\n");
@@ -1315,7 +1565,22 @@ fn parse_blocks(
                     blocks.push(build_plantuml_block(fence_lang, &content, ctx));
                 }
                 _ => {
-                    blocks.push(build_code_block(&content, ctx));
+                    let mut block = build_code_block(&content, ctx);
+                    if let (Some(level), Block::Paragraph(p)) = (list_continuation, &mut block) {
+                        let style = ctx.ensure_list_continue_style(level, loose_before);
+                        p.style = Some(style);
+                        p.direct.left = Some((level as i64 + 1) * 18 * EMU_PER_PT + 8 * EMU_PER_PT);
+                    }
+                    // The info string (`sh`, `rust`, `c++`...) is kept in the language of the runs, so that saving writes it back.
+                    let info = fence_info.trim();
+                    if !info.is_empty() {
+                        if let Block::Paragraph(p) = &mut block {
+                            for run in &mut p.runs {
+                                run.format.lang = Some(fence_language(info));
+                            }
+                        }
+                    }
+                    blocks.push(block);
                 }
             }
             continue;
@@ -1358,10 +1623,7 @@ fn parse_blocks(
             let mut p = FlowParagraph {
                 id: ctx.fresh_id(),
                 style: Some(style_id),
-                direct: ParaFormat {
-                    align: attrs.align,
-                    ..ParaFormat::default()
-                },
+                direct: attrs.paragraph_format(),
                 bookmarks: attrs.id.into_iter().collect(),
                 runs: parse_inlines(clean_text, ctx, &RunFormat::default()),
                 ..FlowParagraph::default()
@@ -1396,18 +1658,81 @@ fn parse_blocks(
                 quote_lines.push(stripped);
                 i += 1;
             }
-            blocks.extend(build_blockquote_blocks(&quote_lines, ctx));
+            let mut quote_blocks = build_blockquote_blocks(&quote_lines, ctx);
+            // A quote indented under a list item is more of the item.
+            if let Some(level) = list_continuation {
+                let style = ctx.ensure_list_continue_style(level, loose_before);
+                for block in &mut quote_blocks {
+                    if let Block::Paragraph(p) = block {
+                        p.style = Some(style.clone());
+                        p.direct.left = Some(p.direct.left.unwrap_or(0) + (level as i64 + 1) * 18 * EMU_PER_PT);
+                    }
+                }
+            }
+            blocks.extend(quote_blocks);
             continue;
         }
 
         // Bullet / Ordered / Task List item
         if let Some(item) = parse_list_marker(raw) {
             let num_id = if item.ordered {
-                ctx.ensure_ordered_list()
+                // An item right after a numbered item goes on with its list; any other starts a list, numbered from the item's own number.
+                let numbered = |ctx: &ParseContext<'_>, num_id: u32| ctx.styles.numbering.level(num_id, 0).is_some_and(|l| l.format != "bullet");
+                let goes_on = match blocks.last() {
+                    Some(Block::Paragraph(last)) => match (last.list, current_ordered) {
+                        (Some(l), _) => numbered(ctx, l.num_id) && current_ordered == Some(l.num_id),
+                        (None, Some(_)) => last.style.as_deref().and_then(|id| ctx.styles.styles.get(id)).is_some_and(|s| s.name.starts_with(LIST_CONTINUE_NAME)),
+                        _ => false,
+                    },
+                    _ => false,
+                };
+                let id = match current_ordered.filter(|_| goes_on) {
+                    Some(id) => id,
+                    None => ctx.new_ordered_list(item.level as u32, item.number),
+                };
+                current_ordered = Some(id);
+                id
             } else {
                 ctx.ensure_bullet_list()
             };
-            let (clean_text, attrs) = strip_trailing_block_attrs(item.text);
+            // The lines that go on with the item (a wrapped item: indented, or lazy) are more of its text.
+            let mut item_text = item.text.to_string();
+            while i + 1 < lines.len() {
+                let next = lines[i + 1];
+                let next_trim = next.trim();
+                if next_trim.is_empty()
+                    || next_trim.starts_with("```")
+                    || next_trim.starts_with("~~~")
+                    || next_trim.starts_with("$$")
+                    || next_trim.starts_with('>')
+                    || next_trim.starts_with(":::")
+                    || next_trim.starts_with('|')
+                    || next_trim.starts_with('<')
+                    || next_trim.starts_with('#')
+                    || next_trim == "[[toc]]"
+                    || next_trim == "[TOC]"
+                    || next_trim.starts_with("\\")
+                    || (next_trim.starts_with("[^") && next_trim.contains("]:"))
+                    || is_horizontal_rule(next_trim)
+                    || parse_list_marker(next).is_some()
+                    || item_text.ends_with("  ")
+                    || item_text.ends_with('\\')
+                {
+                    break;
+                }
+                item_text.push(' ');
+                item_text.push_str(next_trim);
+                i += 1;
+            }
+            {
+                let trimmed_start = raw.trim_start();
+                let lead = raw.len() - trimmed_start.len();
+                let digits = trimmed_start.chars().take_while(|c| c.is_ascii_digit()).count();
+                let width = if item.ordered { digits + 2 } else { 2 };
+                list_items.retain(|&(_, level)| level < item.level);
+                list_items.push((lead + width, item.level));
+            }
+            let (clean_text, attrs) = strip_trailing_block_attrs(&item_text);
             let mut runs = Vec::new();
             if let Some(checked) = item.task_checked {
                 runs.push(FlowRun::new(
@@ -1447,6 +1772,20 @@ fn parse_blocks(
             };
             if item.task_checked.is_some() && item.level > 0 {
                 p.direct.left = Some((item.level as i64) * 18 * EMU_PER_PT);
+            }
+            // Blank lines after the item, and then another item or what goes on under this one: the list is loose.
+            {
+                let mut next = i + 1;
+                while next < lines.len() && lines[next].trim().is_empty() {
+                    next += 1;
+                }
+                if next > i + 1 && next < lines.len() {
+                    let content = list_items.last().map_or(2, |&(content, _)| content);
+                    let next_indent = lines[next].len() - lines[next].trim_start().len();
+                    if parse_list_marker(lines[next]).is_some() || next_indent >= content {
+                        p.style = Some(ctx.ensure_loose_item_style());
+                    }
+                }
             }
             p.resolve(&ctx.styles);
             p.normalize();
@@ -1529,14 +1868,16 @@ fn parse_blocks(
             let mut p = FlowParagraph {
                 id: ctx.fresh_id(),
                 style: ctx.styles.default_paragraph.clone(),
-                direct: ParaFormat {
-                    align: para_attrs.align,
-                    ..ParaFormat::default()
-                },
+                direct: para_attrs.paragraph_format(),
                 bookmarks: para_attrs.id.into_iter().collect(),
                 runs,
                 ..FlowParagraph::default()
             };
+            // A paragraph indented under a list item (after a blank line) is more of the item.
+            if let Some(level) = list_continuation {
+                p.style = Some(ctx.ensure_list_continue_style(level, loose_before));
+                p.direct.left = Some((level as i64 + 1) * 18 * EMU_PER_PT);
+            }
             p.resolve(&ctx.styles);
             p.normalize();
             blocks.push(Block::Paragraph(p));
@@ -1550,6 +1891,20 @@ fn parse_blocks(
 struct BlockAttrs {
     id: Option<String>,
     align: Option<FlowAlign>,
+    /// `docx-spacing=<before twips>;<after twips>;<auto|min|exact>=<n>` (the form layout of a DOCX template, #270).
+    spacing: Option<(Emu, Emu, LineHeight)>,
+}
+
+impl BlockAttrs {
+    fn paragraph_format(&self) -> ParaFormat {
+        let mut format = ParaFormat { align: self.align, ..Default::default() };
+        if let Some((before, after, line)) = self.spacing {
+            format.before = Some(before);
+            format.after = Some(after);
+            format.line = Some(line);
+        }
+        format
+    }
 }
 
 fn strip_trailing_block_attrs(text: &str) -> (&str, BlockAttrs) {
@@ -1584,6 +1939,12 @@ fn strip_trailing_block_attrs(text: &str) -> (&str, BlockAttrs) {
                         };
                         if attrs.align.is_some() {
                             recognized = true;
+                        }
+                    } else if let Some(value) = token.strip_prefix("docx-spacing=") {
+                        let parts: Vec<_> = value.split(';').collect();
+                        if let [before, after, line] = parts.as_slice() {
+                            attrs.spacing = form_spacing(before, after, line);
+                            recognized |= attrs.spacing.is_some();
                         }
                     } else if matches!(token, ".center" | ".right" | ".justify" | ".distribute") {
                         attrs.align = match token {
@@ -1634,6 +1995,8 @@ fn parse_atx_heading(s: &str) -> Option<(u8, &str)> {
 
 struct ListMarker<'a> {
     ordered: bool,
+    /// The number an ordered item is written with (`2.` is 2); 0 for a bullet.
+    number: u32,
     level: u8,
     task_checked: Option<bool>,
     text: &'a str,
@@ -1667,6 +2030,7 @@ fn parse_list_marker(raw_line: &str) -> Option<ListMarker<'_>> {
         if let Some(task_rest) = after_bullet.strip_prefix("[ ] ") {
             return Some(ListMarker {
                 ordered: false,
+                number: 0,
                 level,
                 task_checked: Some(false),
                 text: task_rest,
@@ -1678,6 +2042,7 @@ fn parse_list_marker(raw_line: &str) -> Option<ListMarker<'_>> {
         {
             return Some(ListMarker {
                 ordered: false,
+                number: 0,
                 level,
                 task_checked: Some(true),
                 text: task_rest,
@@ -1685,6 +2050,7 @@ fn parse_list_marker(raw_line: &str) -> Option<ListMarker<'_>> {
         }
         return Some(ListMarker {
             ordered: false,
+            number: 0,
             level,
             task_checked: None,
             text: after_bullet,
@@ -1701,6 +2067,7 @@ fn parse_list_marker(raw_line: &str) -> Option<ListMarker<'_>> {
         {
             return Some(ListMarker {
                 ordered: true,
+                number: rest[..digits].parse().unwrap_or(1),
                 level,
                 task_checked: None,
                 text: after_dot,
@@ -1709,6 +2076,22 @@ fn parse_list_marker(raw_line: &str) -> Option<ListMarker<'_>> {
     }
 
     None
+}
+
+/// The language tag a code block's runs carry for the info string of its fence (`x-md-fence-` and the string in hex: a tag is made of letters, digits and hyphens).
+fn fence_language(info: &str) -> String {
+    let mut tag = String::from("x-md-fence-");
+    for byte in info.bytes() {
+        tag.push_str(&format!("{byte:02x}"));
+    }
+    tag
+}
+
+/// The info string of a fence, from the language of a code block's runs.
+fn fence_info_of(runs: &[FlowRun]) -> Option<String> {
+    let tag = runs.iter().find_map(|r| r.format.lang.as_deref())?.strip_prefix("x-md-fence-")?;
+    let bytes: Option<Vec<u8>> = (0..tag.len() / 2).map(|i| u8::from_str_radix(tag.get(i * 2..i * 2 + 2)?, 16).ok()).collect();
+    String::from_utf8(bytes?).ok().filter(|s| !s.is_empty())
 }
 
 fn build_code_block(code: &str, ctx: &mut ParseContext<'_>) -> Block {
@@ -1720,8 +2103,8 @@ fn build_code_block(code: &str, ctx: &mut ParseContext<'_>) -> Block {
         art: None,
     };
     let mono_format = RunFormat {
-        font: Some("Consolas".to_string()),
-        h_ansi_font: Some("Consolas".to_string()),
+        font: Some(CODE_FONT.to_string()),
+        h_ansi_font: Some(CODE_FONT.to_string()),
         east_asian_font: Some("ＭＳ ゴシック".to_string()),
         size: Some(950),
         cs_size: Some(950),
@@ -1962,8 +2345,141 @@ fn parse_table_alignments(sep: &str) -> Vec<Option<FlowAlign>> {
         .collect()
 }
 
+/// The layout a DOCX form template keeps in Markdown comments (#270, masanork's design, ibis-office commit d673334b): a table's column widths, alignment, cell anchor and header
+/// row on its first cell (`<!-- docx-table:w1,w2;left;top;true -->`), a row's height (`<!-- docx-row:min=N -->`), a cell's anchor, each paragraph of a cell
+/// (`<!-- docx-p:align;before;after;line;size -->`) and the size of a run (`<!-- docx-size:N -->..<!-- /docx-size -->`). Written only for a document that has form fields.
+struct FormTableLayout {
+    columns: Vec<Emu>,
+    align: FlowAlign,
+    anchor: ibis_doc_model::CellAnchor,
+}
+
+fn take_table_comment(cell: &mut String, prefix: &str) -> Option<String> {
+    let (value, rest) = cell.strip_prefix(prefix)?.split_once(" -->")?;
+    let value = value.to_owned();
+    *cell = rest.trim_start().to_owned();
+    Some(value)
+}
+
+fn form_table_layout(cell: &mut String, column_count: usize) -> Option<FormTableLayout> {
+    let comment = take_table_comment(cell, "<!-- docx-table:")?;
+    let [widths, align, anchor, header] = comment.split(';').collect::<Vec<_>>().try_into().ok()?;
+    let columns = widths
+        .split(',')
+        .map(|value: &str| value.parse::<i64>().ok().filter(|twips| (1..=31680).contains(twips)).map(|twips| twips * 635))
+        .collect::<Option<Vec<_>>>()?;
+    if columns.len() != column_count {
+        return None;
+    }
+    // The header flag is written by the exporter; a comment that does not have it is not this table's.
+    header.parse::<bool>().ok()?;
+    Some(FormTableLayout {
+        columns,
+        align: match align {
+            "left" => FlowAlign::Left,
+            "center" => FlowAlign::Center,
+            "right" => FlowAlign::Right,
+            _ => return None,
+        },
+        anchor: match anchor {
+            "top" => ibis_doc_model::CellAnchor::Top,
+            "center" => ibis_doc_model::CellAnchor::Center,
+            "bottom" => ibis_doc_model::CellAnchor::Bottom,
+            _ => return None,
+        },
+    })
+}
+
+fn form_row_height(cell: &mut String) -> RowHeight {
+    let Some(comment) = take_table_comment(cell, "<!-- docx-row:") else { return RowHeight::Auto };
+    let Some((rule, height)) = comment.split_once('=') else { return RowHeight::Auto };
+    let Ok(height) = height.parse::<i64>() else { return RowHeight::Auto };
+    if !(1..=31680).contains(&height) {
+        return RowHeight::Auto;
+    }
+    match rule {
+        "min" => RowHeight::AtLeast(height * 635),
+        "exact" => RowHeight::Exact(height * 635),
+        _ => RowHeight::Auto,
+    }
+}
+
+const FORM_PARAGRAPH: &str = "<!-- docx-p:";
+const FORM_RUN_SIZE: &str = "<!-- docx-size:";
+const FORM_RUN_END: &str = "<!-- /docx-size -->";
+
+fn form_paragraph_format(body: &str, fallback: Option<FlowAlign>) -> (&str, ParaFormat, RunFormat) {
+    let mut paragraph = ParaFormat { align: fallback, ..Default::default() };
+    let mut mark = RunFormat::default();
+    let Some((properties, text)) = body.strip_prefix(FORM_PARAGRAPH).and_then(|s| s.split_once(" -->")) else {
+        return (body, paragraph, mark);
+    };
+    let parts: Vec<_> = properties.split(';').collect();
+    if let [align, before, after, line_spacing, size] = parts.as_slice() {
+        paragraph.align = match *align {
+            "left" => Some(FlowAlign::Left),
+            "center" => Some(FlowAlign::Center),
+            "right" => Some(FlowAlign::Right),
+            "justify" => Some(FlowAlign::Justify),
+            "distribute" => Some(FlowAlign::Distribute),
+            _ => fallback,
+        };
+        if let Some((before, after, line)) = form_spacing(before, after, line_spacing) {
+            paragraph.before = Some(before);
+            paragraph.after = Some(after);
+            paragraph.line = Some(line);
+        }
+        mark.size = size.parse().ok().filter(|n| (1..=14400).contains(n));
+    }
+    (text, paragraph, mark)
+}
+
+fn form_spacing(before: &str, after: &str, line_spacing: &str) -> Option<(Emu, Emu, LineHeight)> {
+    let twips = |value: &str| value.parse::<i64>().ok().filter(|n| (0..=31680).contains(n)).map(|n| n * 635);
+    let (rule, value) = line_spacing.split_once('=')?;
+    let line = match rule {
+        "auto" => value.parse().ok().filter(|n| (1..=31680).contains(n)).map(LineHeight::Auto),
+        "min" => twips(value).map(LineHeight::AtLeast),
+        "exact" => twips(value).map(LineHeight::Exact),
+        _ => None,
+    }?;
+    Some((twips(before)?, twips(after)?, line))
+}
+
+fn form_spacing_value(paragraph: &FlowParagraph) -> String {
+    let line = match paragraph.line {
+        LineHeight::Auto(value) => format!("auto={value}"),
+        LineHeight::AtLeast(value) => format!("min={}", value / 635),
+        LineHeight::Exact(value) => format!("exact={}", value / 635),
+    };
+    format!("{};{};{line}", paragraph.space_before / 635, paragraph.space_after / 635)
+}
+
+fn form_paragraph_comment(paragraph: &FlowParagraph) -> String {
+    let align = match paragraph.align {
+        FlowAlign::Left => "left",
+        FlowAlign::Center => "center",
+        FlowAlign::Right => "right",
+        FlowAlign::Justify => "justify",
+        FlowAlign::Distribute => "distribute",
+    };
+    format!("{FORM_PARAGRAPH}{align};{};{} -->", form_spacing_value(paragraph), paragraph.mark_format.size.unwrap_or(0))
+}
+
+fn table_colspan<'a>(cell: &'a str, row: &[String], column: usize) -> (&'a str, usize) {
+    if let Some((text, marker)) = cell.strip_suffix(" -->").and_then(|cell| cell.rsplit_once("<!-- colspan:"))
+        && let Ok(span) = marker.parse::<u32>()
+        && span > 1
+        && let Some(end) = column.checked_add(span as usize)
+        && row.get(column + 1..end).is_some_and(|covered| covered.iter().all(String::is_empty))
+    {
+        return (text.trim_end(), span as usize);
+    }
+    (cell, 1)
+}
+
 fn build_table_block(
-    header_cells: Vec<String>,
+    mut header_cells: Vec<String>,
     alignments: Vec<Option<FlowAlign>>,
     body_rows: Vec<Vec<String>>,
     ctx: &mut ParseContext<'_>,
@@ -1974,24 +2490,65 @@ fn build_table_block(
         .max(body_rows.iter().map(Vec::len).max().unwrap_or(0))
         .max(1);
 
+    let layout = header_cells.first_mut().and_then(|cell| form_table_layout(cell, col_count));
+
     let total_width: Emu = 6 * EMU_PER_INCH;
     let col_w = (total_width / col_count as Emu) / 635 * 635;
-    let columns = vec![col_w; col_count];
+    // limit-ok: the columns of a table of the text in memory
+    let columns = layout.as_ref().map_or_else(|| vec![col_w; col_count], |layout| layout.columns.clone());
 
     let line = FlowBorder {
         width: 12_700 / 2,
-        color: Rgb(0xBFBFBF),
+        color: if layout.is_some() { Rgb::BLACK } else { Rgb(0xBFBFBF) },
         style: BorderStyle::Single,
         space: 0,
         art: None,
     };
 
-    let build_row = |cells_text: Vec<String>, is_header: bool, ctx: &mut ParseContext<'_>| -> FlowRow {
+    // A cell that spans columns (`<!-- colspan:N -->` and N - 1 empty cells after it) and one that continues the cell above (`<!-- vmerge:start -->` /
+    // `<!-- vmerge:continue -->`, kept only when the cell above has the same span and the continuing cell is empty), as a form template needs them.
+    let mut previous_merges: HashMap<usize, usize> = HashMap::new();
+    let mut build_row = |mut cells_text: Vec<String>, is_header: bool, ctx: &mut ParseContext<'_>| -> FlowRow {
+        let height = cells_text.first_mut().map_or(RowHeight::Auto, form_row_height);
+        let styled_header = is_header && layout.is_none();
+        // limit-ok: the columns of a table of the text in memory
         let mut cells = Vec::with_capacity(col_count);
-        for c_idx in 0..col_count {
+        let mut active_merges: HashMap<usize, usize> = HashMap::new();
+        let mut c_idx = 0;
+        while c_idx < col_count {
             let raw_cell = cells_text.get(c_idx).map(String::as_str).unwrap_or("");
+            let (raw_cell, requested_merge) = if let Some(cell) = raw_cell.strip_suffix("<!-- vmerge:start -->") {
+                (cell.trim_end(), VerticalMerge::Start)
+            } else if let Some(cell) = raw_cell.strip_suffix("<!-- vmerge:continue -->") {
+                (cell.trim_end(), VerticalMerge::Continue)
+            } else {
+                (raw_cell, VerticalMerge::None)
+            };
+            let (raw_cell, span) = table_colspan(raw_cell, &cells_text, c_idx);
+            let (raw_cell, anchor) = raw_cell
+                .strip_prefix("<!-- docx-anchor:")
+                .and_then(|rest| rest.split_once(" -->"))
+                .and_then(|(anchor, body)| {
+                    Some((
+                        body.trim_start(),
+                        match anchor {
+                            "top" => ibis_doc_model::CellAnchor::Top,
+                            "center" => ibis_doc_model::CellAnchor::Center,
+                            "bottom" => ibis_doc_model::CellAnchor::Bottom,
+                            _ => return None,
+                        },
+                    ))
+                })
+                .unwrap_or_else(|| (raw_cell, layout.as_ref().map_or(ibis_doc_model::CellAnchor::Top, |layout| layout.anchor)));
+            let merge = match requested_merge {
+                VerticalMerge::Continue if !form_paragraph_format(raw_cell, None).0.trim().is_empty() || previous_merges.get(&c_idx) != Some(&span) => VerticalMerge::None,
+                merge => merge,
+            };
+            if merge != VerticalMerge::None {
+                active_merges.insert(c_idx, span);
+            }
             let align = alignments.get(c_idx).copied().flatten();
-            let base_fmt = if is_header {
+            let base_fmt = if styled_header {
                 RunFormat {
                     bold: Some(true),
                     ..RunFormat::default()
@@ -1999,49 +2556,62 @@ fn build_table_block(
             } else {
                 RunFormat::default()
             };
-            let parts: Vec<&str> = raw_cell.split("<br>").collect();
-            let mut runs = Vec::new();
-            for (pi, part) in parts.iter().enumerate() {
-                if pi > 0 {
-                    runs.push(FlowRun::new(
-                        FlowRunKind::LineBreak,
-                        FlowRunStyle::default(),
-                    ));
+            // A paragraph of the cell: its own comment (the form layout), the lines of it split by `<br>`.
+            let paragraph = |text: &str, ctx: &mut ParseContext<'_>| {
+                let (text, direct, mark_format) = form_paragraph_format(text, align);
+                let parts: Vec<&str> = text.split("<br>").collect();
+                let mut runs = Vec::new();
+                for (pi, part) in parts.iter().enumerate() {
+                    if pi > 0 {
+                        runs.push(FlowRun::new(
+                            FlowRunKind::LineBreak,
+                            FlowRunStyle::default(),
+                        ));
+                    }
+                    runs.extend(parse_inlines(part.trim(), ctx, &base_fmt));
                 }
-                runs.extend(parse_inlines(part.trim(), ctx, &base_fmt));
-            }
-            let mut p = FlowParagraph {
-                id: ctx.fresh_id(),
-                style: ctx.styles.default_paragraph.clone(),
-                table_style: Some("TableGrid".to_string()),
-                direct: ParaFormat {
-                    align,
-                    ..ParaFormat::default()
-                },
-                runs,
-                ..FlowParagraph::default()
+                let mut p = FlowParagraph {
+                    id: ctx.fresh_id(),
+                    style: ctx.styles.default_paragraph.clone(),
+                    table_style: Some("TableGrid".to_string()),
+                    direct,
+                    mark_format,
+                    runs,
+                    ..FlowParagraph::default()
+                };
+                p.resolve(&ctx.styles);
+                p.normalize();
+                Block::Paragraph(p)
             };
-            p.resolve(&ctx.styles);
-            p.normalize();
+            let separator = format!("<br>{FORM_PARAGRAPH}");
+            let mut blocks = Vec::new();
+            let mut tail = raw_cell;
+            while let Some(position) = tail.find(&separator) {
+                blocks.push(paragraph(&tail[..position], ctx));
+                tail = &tail[position + "<br>".len()..];
+            }
+            blocks.push(paragraph(tail, ctx));
             cells.push(FlowCell {
                 id: ctx.fresh_id(),
-                blocks: vec![Block::Paragraph(p)],
-                span: 1,
-                merge: VerticalMerge::None,
-                shading: is_header.then_some(Rgb(0xF2F4F8)),
+                blocks,
+                span: span as u32,
+                merge,
+                shading: styled_header.then_some(Rgb(0xF2F4F8)),
                 borders: [Some(line), Some(line), Some(line), Some(line)],
                 own_borders: [None; 4],
                 diagonals: [None; 2],
-                anchor: ibis_doc_model::CellAnchor::Top,
+                anchor,
                 direction: ibis_doc_model::CellDirection::LrTb,
                 margins: [0, 108 * 635, 0, 108 * 635],
                 no_wrap: false,
                 ..FlowCell::default()
             });
+            c_idx += span;
         }
+        previous_merges = active_merges;
         FlowRow {
             id: ctx.fresh_id(),
-            height: RowHeight::Auto,
+            height,
             header: is_header,
             cant_split: false,
             cells,
@@ -2049,6 +2619,7 @@ fn build_table_block(
         }
     };
 
+    // limit-ok: the columns of a table of the text in memory
     let mut rows = Vec::with_capacity(1 + body_rows.len());
     rows.push(build_row(header_cells, true, ctx));
     for r in body_rows {
@@ -2060,7 +2631,7 @@ fn build_table_block(
         columns,
         rows,
         indent: 0,
-        align: FlowAlign::Left,
+        align: layout.as_ref().map_or(FlowAlign::Left, |layout| layout.align),
         cell_spacing: None,
         borders: [Some(Some(line)); 6],
         style: Some(TableStyleRef {
@@ -2474,6 +3045,7 @@ fn parse_yaml_series_item(s: &str) -> Option<(String, Vec<Option<Number>>)> {
 // Inline parsing
 // ============================================================================
 
+// limit-ok: the text nests at most as the tests of limits_nesting.rs show (quotes, lists, emphasis nested 20,000 deep are read in 2 MiB)
 fn parse_inlines(text: &str, ctx: &mut ParseContext<'_>, base_fmt: &RunFormat) -> Vec<FlowRun> {
     let mut out = Vec::new();
     let mut plain = String::new();
@@ -2507,6 +3079,32 @@ fn parse_inlines(text: &str, ctx: &mut ParseContext<'_>, base_fmt: &RunFormat) -
                 i += 1 + next_ch.len_utf8();
                 continue;
             }
+        }
+
+        if let Some((size, body)) = rest.strip_prefix(FORM_RUN_SIZE).and_then(|s| s.split_once(" -->"))
+            && let Ok(size) = size.parse::<u32>()
+            && (1..=14400).contains(&size)
+            && let Some((quoted, _)) = body.split_once(FORM_RUN_END)
+            && !quoted.contains(FORM_RUN_SIZE)
+        {
+            flush_plain(&mut plain, &mut out, base_fmt);
+            let format = RunFormat { size: Some(size), ..base_fmt.clone() };
+            out.extend(parse_inlines(quoted, ctx, &format));
+            i += rest.len() - body.len() + quoted.len() + FORM_RUN_END.len();
+            continue;
+        }
+
+        // A form field of a DOCX template: `{{form:ID}}` is a plain-text content control tagged `ibis.form.ID` (#270; masanork's design, ibis-office commit d673334b).
+        if let Some((id, _)) = rest.strip_prefix("{{form:").and_then(|body| body.split_once("}}"))
+            && crate::form_template::valid_field_id(id)
+        {
+            flush_plain(&mut plain, &mut out, base_fmt);
+            let mut run = FlowRun::new(FlowRunKind::PlainText { text: "…".into(), placeholder: false }, FlowRunStyle::default());
+            run.format = base_fmt.clone();
+            run.control = Some(Box::new(ibis_doc_model::ControlInfo { tag: format!("{}{id}", crate::form_template::PREFIX), ..Default::default() }));
+            out.push(run);
+            i += "{{form:".len() + id.len() + "}}".len();
+            continue;
         }
 
         // CriticMarkup Insertion: `{++text++}`
@@ -2887,8 +3485,8 @@ fn parse_inlines(text: &str, ctx: &mut ParseContext<'_>, base_fmt: &RunFormat) -
                 if end > 0 {
                     flush_plain(&mut plain, &mut out, base_fmt);
                     let mut fmt = base_fmt.clone();
-                    fmt.font = Some("Consolas".to_string());
-                    fmt.h_ansi_font = Some("Consolas".to_string());
+                    fmt.font = Some(CODE_FONT.to_string());
+                    fmt.h_ansi_font = Some(CODE_FONT.to_string());
                     fmt.east_asian_font = Some("ＭＳ ゴシック".to_string());
                     fmt.highlight = Some(Some(Rgb(0xF2F4F8)));
                     out.push(FlowRun {
@@ -3152,6 +3750,7 @@ fn load_local_image(_url: &str, _base_dir: Option<&std::path::Path>) -> Option<(
     None
 }
 
+#[cfg_attr(target_family = "wasm", allow(dead_code))] // Only the desktop build uses it.
 fn detect_image_format(bytes: &[u8], path: &std::path::Path) -> Option<MediaFormat> {
     if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
         return Some(MediaFormat::Png);
@@ -3247,6 +3846,7 @@ fn decode_base64(input: &str) -> Option<Vec<u8>> {
         .bytes()
         .filter(|b| !b.is_ascii_whitespace() && *b != b'=')
         .collect();
+    // limit-ok: the columns of a table of the text in memory
     let mut out = Vec::with_capacity(cleaned.len() * 3 / 4);
     let mut chunks = cleaned.chunks(4);
     for chunk in &mut chunks {
@@ -3274,6 +3874,7 @@ fn decode_base64(input: &str) -> Option<Vec<u8>> {
 
 fn encode_base64(data: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    // limit-ok: the columns of a table of the text in memory
     let mut out = String::with_capacity((data.len() + 2) / 3 * 4);
     for chunk in data.chunks(3) {
         let b0 = chunk[0];
@@ -3301,6 +3902,7 @@ fn encode_base64(data: &[u8]) -> String {
 
 /// Export a [`FlowDocument`] and its media to deterministic Rich Markdown.
 pub fn export_markdown(doc: &FlowDocument, media: &[Media]) -> String {
+    reset_list_state();
     let mut out = String::new();
 
     // 1. YAML Frontmatter (written when metadata, non-default page setup, headers/footers, or watermark exist)
@@ -3314,6 +3916,7 @@ pub fn export_markdown(doc: &FlowDocument, media: &[Media]) -> String {
     let comments_by_id: HashMap<u32, &Comment> = doc.comments.iter().map(|c| (c.id, c)).collect();
 
     // 2. Body blocks
+    let form_layout = document_has_form_fields(doc);
     let mut prev_was_list = false;
     let mut i = 0;
     while i < doc.body.len() {
@@ -3341,12 +3944,12 @@ pub fn export_markdown(doc: &FlowDocument, media: &[Media]) -> String {
             }
         }
 
-        let is_list = matches!(block, Block::Paragraph(p) if p.list.is_some() || p.runs.first().is_some_and(|r| matches!(r.kind, FlowRunKind::CheckBox { .. })));
+        let is_list = matches!(block, Block::Paragraph(p) if p.list.is_some() || p.runs.first().is_some_and(|r| matches!(r.kind, FlowRunKind::CheckBox { .. })) || is_list_continuation(p, doc));
         if prev_was_list && !is_list && !out.ends_with("\n\n") {
             out.push('\n');
         }
 
-        serialize_block(block, doc, media, &comments_by_id, &mut out);
+        serialize_block(block, doc, media, &comments_by_id, &mut out, form_layout);
         prev_was_list = is_list;
         i += 1;
     }
@@ -3376,8 +3979,9 @@ pub fn export_markdown(doc: &FlowDocument, media: &[Media]) -> String {
         }
     }
 
-    let trimmed = out.trim_end();
-    if trimmed.is_empty() {
+    // (Only the line ends: the last line may be a block kept as source, whose trailing spaces are its own.)
+    let trimmed = out.trim_end_matches(['\n', '\r']);
+    if trimmed.trim().is_empty() {
         String::new()
     } else {
         format!("{trimmed}\n")
@@ -3407,6 +4011,30 @@ fn serialize_frontmatter(doc: &FlowDocument) -> String {
     }
     if let Some(company) = props.company.as_deref().filter(|s| !s.is_empty()) {
         lines.push(format!("company: {}", quote_yaml_if_needed(company)));
+    }
+
+    if document_has_form_fields(doc) {
+        lines.push(format!("page_grid: {}", doc.page.doc_grid_type.ooxml()));
+        if let Some(pitch) = doc.page.line_pitch {
+            lines.push(format!("page_line_pitch: {:.2}pt", pitch as f64 / 12700.0));
+        }
+        if let Some(space) = doc.page.char_space {
+            lines.push(format!("page_char_space_4096pt: {}", (space as f64 * 4096.0 / 12700.0).round() as i64));
+        }
+        for (side, length) in [("top", doc.page.top), ("right", doc.page.right), ("bottom", doc.page.bottom), ("left", doc.page.left)] {
+            lines.push(format!("margin_{side}: {:.2}pt", length as f64 / 12700.0));
+        }
+        if let Some(normal) = doc.styles.default_paragraph.as_ref().and_then(|id| doc.styles.styles.get(id)) {
+            if let Some(font) = &normal.run.font {
+                lines.push(format!("font: {}", quote_yaml_if_needed(font)));
+            }
+            if let Some(font) = &normal.run.east_asian_font {
+                lines.push(format!("east_asian_font: {}", quote_yaml_if_needed(font)));
+            }
+            if let Some(size) = normal.run.size {
+                lines.push(format!("font_size: {:.2}pt", f64::from(size) / 100.0));
+            }
+        }
     }
 
     let default_page = PageSetup::default();
@@ -3549,17 +4177,66 @@ fn paper_size_name(short: Emu, long: Emu) -> Option<&'static str> {
     }
 }
 
+fn document_has_form_fields(doc: &FlowDocument) -> bool {
+    ibis_doc_model::flow_command::all_paragraphs(doc).iter().any(|paragraph| paragraph.runs.iter().any(|run| form_field_id(run).is_some()))
+}
+
 fn serialize_block(
     block: &Block,
     doc: &FlowDocument,
     media: &[Media],
     comments: &HashMap<u32, &Comment>,
     out: &mut String,
+    form_layout: bool,
 ) {
     match block {
-        Block::Paragraph(p) => serialize_paragraph(p, doc, media, comments, out),
-        Block::Table(t) => serialize_table(t, media, comments, out),
+        Block::Paragraph(p) => serialize_paragraph(p, doc, media, comments, out, form_layout),
+        Block::Table(t) => serialize_table(t, media, comments, out, form_layout),
     }
+}
+
+/// Forget the lists of the text written before (the numbers and the marker widths are kept between the paragraphs of one text).
+fn reset_list_state() {
+    LIST_MARKER_WIDTHS.with(|widths| widths.borrow_mut().clear());
+    LIST_NUMBERS.with(|numbers| numbers.borrow_mut().clear());
+}
+
+/// The spaces that put a line at the column of the text of the list item being written (none unless `under` a list item).
+fn list_column(under: bool) -> String {
+    if under { LIST_MARKER_WIDTHS.with(|widths| " ".repeat(widths.borrow().iter().sum::<usize>())) } else { String::new() }
+}
+
+/// Whether a paragraph goes on under a list item (a `List Continue` style).
+fn is_list_continuation(p: &FlowParagraph, doc: &FlowDocument) -> bool {
+    p.style.as_deref().and_then(|id| doc.styles.styles.get(id)).is_some_and(|s| s.name.starts_with(LIST_CONTINUE_NAME))
+}
+
+thread_local! {
+    /// The number the next item of a numbered list is written with, by level: (the list, the number); `None` for a bullet list.
+    static LIST_NUMBERS: std::cell::RefCell<Vec<Option<(u32, u32)>>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// The widths of the markers of the list items being written, by level (see the list branch of `serialize_paragraph`).
+    static LIST_MARKER_WIDTHS: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The runs of a paragraph of a form document with the size of each run in a comment (`FORM_RUN_SIZE`), so that the sizes of a form's text come back.
+fn serialize_form_runs(paragraph: &FlowParagraph, media: &[Media], comments: &HashMap<u32, &Comment>, resolved: bool) -> String {
+    let mut text = String::new();
+    for run in &paragraph.runs {
+        let mut run = run.clone();
+        if resolved {
+            run.format.size = Some(run.style.size);
+            run.format.bold = Some(run.style.bold);
+            run.format.italic = Some(run.style.italic);
+        }
+        let piece = serialize_runs(std::slice::from_ref(&run), media, comments);
+        if let Some(size) = run.format.size.filter(|_| !piece.is_empty() && !piece.contains('\n')) {
+            use std::fmt::Write;
+            let _ = write!(text, "{FORM_RUN_SIZE}{size} -->{piece}{FORM_RUN_END}");
+        } else {
+            text.push_str(&piece);
+        }
+    }
+    text
 }
 
 fn serialize_paragraph(
@@ -3568,7 +4245,31 @@ fn serialize_paragraph(
     media: &[Media],
     comments: &HashMap<u32, &Comment>,
     out: &mut String,
+    form_layout: bool,
 ) {
+    // What is under a list item (`List Continue` styles) is written at the column of the text of the item.
+    let continuation = is_list_continuation(p, doc);
+    if p.list.is_none() && !continuation {
+        LIST_MARKER_WIDTHS.with(|widths| widths.borrow_mut().clear());
+        LIST_NUMBERS.with(|numbers| numbers.borrow_mut().clear());
+    }
+
+    // 0. A block kept as source (see `guard`): written back as it was.
+    if p.style.as_deref().and_then(|id| doc.styles.styles.get(id)).is_some_and(|style| style.name == SOURCE_STYLE_NAME) {
+        let mut text = String::new();
+        for r in &p.runs {
+            match &r.kind {
+                FlowRunKind::Text(t) => text.push_str(t),
+                FlowRunKind::LineBreak => text.push('\n'),
+                FlowRunKind::Tab => text.push('\t'),
+                _ => {}
+            }
+        }
+        out.push_str(&text);
+        out.push_str("\n\n");
+        return;
+    }
+
     // 1. Standalone PageBreak / ColumnBreak
     if p.runs.len() == 1 {
         match &p.runs[0].kind {
@@ -3639,16 +4340,42 @@ fn serialize_paragraph(
         && p.direct.borders[0].is_some_and(|b| b.is_some())
         && p.direct.borders[2].is_some_and(|b| b.is_some())
     {
-        out.push_str("```\n");
+        let mut body = String::new();
         for r in &p.runs {
             match &r.kind {
-                FlowRunKind::Text(t) => out.push_str(t),
-                FlowRunKind::LineBreak => out.push('\n'),
-                FlowRunKind::Tab => out.push('\t'),
+                FlowRunKind::Text(t) => body.push_str(t),
+                FlowRunKind::LineBreak => body.push('\n'),
+                FlowRunKind::Tab => body.push('\t'),
                 _ => {}
             }
         }
-        out.push_str("\n```\n\n");
+        // The fence is longer than any run of backticks that starts a line of the code.
+        let mut fence = "```".to_string();
+        while body.lines().any(|line| line.trim_start().starts_with(fence.as_str())) {
+            fence.push('`');
+        }
+        // Under a list item every line, the fences included, is at the column of the item's text.
+        let indent = if continuation { LIST_MARKER_WIDTHS.with(|widths| " ".repeat(widths.borrow().iter().sum::<usize>())) } else { String::new() };
+        let mut written = String::new();
+        written.push_str(&fence);
+        written.push_str(&fence_info_of(&p.runs).unwrap_or_default());
+        written.push('\n');
+        if !body.is_empty() {
+            written.push_str(&body);
+            written.push('\n');
+        }
+        written.push_str(&fence);
+        written.push('\n');
+        for line in written.lines() {
+            if !line.is_empty() {
+                out.push_str(&indent);
+            }
+            out.push_str(line);
+            out.push('\n');
+        }
+        if !continuation || is_loose_paragraph(&doc.styles, p) {
+            out.push('\n');
+        }
         return;
     }
 
@@ -3671,25 +4398,41 @@ fn serialize_paragraph(
                 .cloned()
                 .collect();
             let body = serialize_runs(&rest_runs, media, comments);
+            let under = list_column(continuation);
             for line in body.lines() {
+                out.push_str(&under);
                 out.push_str("> ");
                 out.push_str(line);
                 out.push('\n');
             }
-            out.push('\n');
+            if !continuation || is_loose_paragraph(&doc.styles, p) {
+                out.push('\n');
+            }
             return;
         }
         let body = serialize_runs(&p.runs, media, comments);
+        let under = list_column(continuation);
         for line in body.lines() {
+            out.push_str(&under);
             out.push_str("> ");
             out.push_str(line);
             out.push('\n');
         }
-        out.push('\n');
+        if !continuation || is_loose_paragraph(&doc.styles, p) {
+            out.push('\n');
+        }
         return;
     }
 
-    let attr_suffix = format_block_attrs(p);
+    let attr_suffix = format_block_attrs(p, form_layout && !p.runs.is_empty() && p.list.is_none());
+    let serialize_text = |runs: &[FlowRun]| {
+        if form_layout {
+            let _ = runs;
+            serialize_form_runs(p, media, comments, true)
+        } else {
+            serialize_runs(runs, media, comments)
+        }
+    };
 
     // 5. Heading
     let heading_level = p
@@ -3710,7 +4453,7 @@ fn serialize_paragraph(
 
     if let Some(lvl) = heading_level.filter(|&l| (1..=6).contains(&l)) {
         let hashes = "#".repeat(lvl as usize);
-        let text = serialize_runs(&p.runs, media, comments);
+        let text = serialize_text(&p.runs);
         out.push_str(&format!("{hashes} {text}{attr_suffix}\n\n"));
         return;
     }
@@ -3731,26 +4474,85 @@ fn serialize_paragraph(
 
     // 7. Bullet or Ordered list item
     if let Some(ListRef { num_id, level }) = p.list {
-        let indent = "  ".repeat(level as usize);
         let is_ordered = doc
             .styles
             .numbering
             .level(num_id, level)
             .is_some_and(|lvl| lvl.format != "bullet");
-        let marker = if is_ordered { "1." } else { "-" };
-        let text = serialize_runs(&p.runs, media, comments);
+        // A numbered item is written with its number: the first of a list with the number the list starts at, the next ones one more each.
+        let number = is_ordered.then(|| {
+            LIST_NUMBERS.with(|numbers| {
+                let mut numbers = numbers.borrow_mut();
+                numbers.truncate(level as usize + 1);
+                while numbers.len() < level as usize + 1 {
+                    numbers.push(None);
+                }
+                let n = match numbers[level as usize] {
+                    Some((list, next)) if list == num_id => next,
+                    _ => {
+                        let numbering = &doc.styles.numbering;
+                        let from_override = numbering.nums.get(&num_id).and_then(|n| n.start_overrides.get(&level).copied());
+                        from_override.unwrap_or_else(|| numbering.level(num_id, level).map_or(1, |l| l.start))
+                    }
+                };
+                numbers[level as usize] = Some((num_id, n + 1));
+                n
+            })
+        });
+        if number.is_none() {
+            LIST_NUMBERS.with(|numbers| {
+                let mut numbers = numbers.borrow_mut();
+                numbers.truncate(level as usize + 1);
+                if let Some(slot) = numbers.get_mut(level as usize) {
+                    *slot = None;
+                }
+            });
+        }
+        let marker = match number {
+            Some(n) => format!("{n}."),
+            None => "-".to_string(),
+        };
+        // A nested item is indented by the width of the markers of the items it is in (`- ` is two columns, `1. ` three): less would end the list.
+        let indent = LIST_MARKER_WIDTHS.with(|widths| {
+            let mut widths = widths.borrow_mut();
+            widths.truncate(level as usize);
+            while widths.len() < level as usize {
+                widths.push(2);
+            }
+            let indent = widths.iter().sum::<usize>();
+            widths.push(marker.chars().count() + 1);
+            " ".repeat(indent)
+        });
+        let text = serialize_text(&p.runs);
         out.push_str(&format!("{indent}{marker} {text}{attr_suffix}\n"));
+        if is_loose_paragraph(&doc.styles, p) {
+            out.push('\n');
+        }
         return;
     }
 
     // 8. Normal paragraph
-    let text = serialize_runs(&p.runs, media, comments);
+    let text = serialize_text(&p.runs);
     if !text.is_empty() || !attr_suffix.is_empty() {
-        out.push_str(&format!("{text}{attr_suffix}\n\n"));
+        if continuation {
+            // Under a list item: every line at the column of the item's text; a blank line after it only in a loose list.
+            let under = list_column(true);
+            let written = format!("{text}{attr_suffix}");
+            for line in written.lines() {
+                out.push_str(&under);
+                out.push_str(line);
+                out.push('\n');
+            }
+            if is_loose_paragraph(&doc.styles, p) {
+                out.push('\n');
+            }
+        } else {
+            out.push_str(&format!("{}{attr_suffix}\n\n", escape_block_starts(&text)));
+        }
     }
 }
 
-fn format_block_attrs(p: &FlowParagraph) -> String {
+fn format_block_attrs(p: &FlowParagraph, form_layout: bool) -> String {
     let mut parts = Vec::new();
     if let Some(bm) = p.bookmarks.first().filter(|b| !b.starts_with("_Toc")) {
         parts.push(format!("#{bm}"));
@@ -3764,6 +4566,9 @@ fn format_block_attrs(p: &FlowParagraph) -> String {
             FlowAlign::Left => {}
         }
     }
+    if form_layout {
+        parts.push(format!("docx-spacing={}", form_spacing_value(p)));
+    }
     if parts.is_empty() {
         String::new()
     } else {
@@ -3776,6 +4581,7 @@ fn serialize_table(
     media: &[Media],
     comments: &HashMap<u32, &Comment>,
     out: &mut String,
+    form_layout: bool,
 ) {
     if t.rows.is_empty() {
         return;
@@ -3785,31 +4591,91 @@ fn serialize_table(
         return;
     }
 
-    let format_row = |row: &FlowRow| -> String {
-        let mut cells = Vec::with_capacity(col_count);
-        for c_idx in 0..col_count {
-            if let Some(cell) = row.cells.get(c_idx) {
+    // The form layout (column widths, row heights, anchors, paragraphs) is kept in comments only in a table of a document that has form fields.
+    let form_layout = form_layout
+        && t.columns.len() == col_count
+        && t.columns.iter().all(|width| (635..=31680 * 635).contains(width))
+        && t.rows.iter().flat_map(|row| &row.cells).flat_map(|cell| &cell.blocks).any(|block| {
+            matches!(block, Block::Paragraph(paragraph) if paragraph.runs.iter().any(|run| form_field_id(run).is_some()))
+        });
+    let anchor = t.rows.iter().flat_map(|row| &row.cells).next().map_or(ibis_doc_model::CellAnchor::Top, |cell| cell.anchor);
+    let anchor_name = |anchor: ibis_doc_model::CellAnchor| match anchor {
+        ibis_doc_model::CellAnchor::Top => "top",
+        ibis_doc_model::CellAnchor::Center => "center",
+        ibis_doc_model::CellAnchor::Bottom => "bottom",
+    };
+
+    let format_row = |row_index: usize, row: &FlowRow| -> String {
+        let mut head = String::new();
+        if form_layout {
+            use std::fmt::Write;
+            if row_index == 0 {
+                let widths = t.columns.iter().map(|width| (width / 635).to_string()).collect::<Vec<_>>().join(",");
+                let align = match t.align {
+                    FlowAlign::Center => "center",
+                    FlowAlign::Right => "right",
+                    _ => "left",
+                };
+                let _ = write!(head, "<!-- docx-table:{widths};{align};{};{} --> ", anchor_name(anchor), row.header);
+            }
+            match row.height {
+                RowHeight::Auto => {}
+                RowHeight::AtLeast(height) => {
+                    let _ = write!(head, "<!-- docx-row:min={} --> ", height / 635);
+                }
+                RowHeight::Exact(height) => {
+                    let _ = write!(head, "<!-- docx-row:exact={} --> ", height / 635);
+                }
+            }
+        }
+        // limit-ok: the columns of a table of the text in memory
+        let mut cells: Vec<String> = Vec::with_capacity(col_count);
+        let mut column = 0;
+        for (index, cell) in row.cells.iter().enumerate() {
+            // A cell that spans columns is followed by empty cells (never past the last column, keeping a column for each cell after it).
+            let span = (cell.span.max(1) as usize).min(col_count.saturating_sub(column + (row.cells.len() - index - 1)).max(1));
+            {
                 let mut cell_parts = Vec::new();
                 for b in &cell.blocks {
                     if let Block::Paragraph(p) = b {
-                        cell_parts.push(
+                        let text = if form_layout {
+                            format!("{}{}", form_paragraph_comment(p), serialize_form_runs(p, media, comments, false))
+                        } else {
                             serialize_runs(&p.runs, media, comments)
-                                .replace('\n', "<br>")
-                                .replace('|', "\\|"),
-                        );
+                        };
+                        cell_parts.push(text.replace('\n', "<br>").replace('|', "\\|"));
                     }
                 }
-                cells.push(cell_parts.join("<br>"));
-            } else {
-                cells.push(String::new());
+                let mut text = cell_parts.join("<br>");
+                if form_layout && cell.anchor != anchor {
+                    text = format!("<!-- docx-anchor:{} --> {text}", anchor_name(cell.anchor));
+                }
+                if span > 1 {
+                    text.push_str(&format!(" <!-- colspan:{span} -->"));
+                }
+                match cell.merge {
+                    VerticalMerge::Start => text.push_str(" <!-- vmerge:start -->"),
+                    VerticalMerge::Continue => text.push_str(" <!-- vmerge:continue -->"),
+                    VerticalMerge::None => {}
+                }
+                cells.push(text);
+                for _ in 1..span {
+                    cells.push(String::new());
+                }
+                column += span;
             }
         }
-        format!("| {} |\n", cells.join(" | "))
+        while column < col_count {
+            cells.push(String::new());
+            column += 1;
+        }
+        format!("| {head}{} |\n", cells.join(" | "))
     };
 
-    out.push_str(&format_row(&t.rows[0]));
+    out.push_str(&format_row(0, &t.rows[0]));
 
     // Alignment separator row
+    // limit-ok: the columns of a table of the text in memory
     let mut sep_cells = Vec::with_capacity(col_count);
     for c_idx in 0..col_count {
         let align = t
@@ -3831,8 +4697,8 @@ fn serialize_table(
     }
     out.push_str(&format!("| {} |\n", sep_cells.join(" | ")));
 
-    for row in &t.rows[1..] {
-        out.push_str(&format_row(row));
+    for (row_index, row) in t.rows.iter().enumerate().skip(1) {
+        out.push_str(&format_row(row_index, row));
     }
     out.push('\n');
 }
@@ -3903,15 +4769,156 @@ fn serialize_chart(chart: &Chart, out: &mut String) {
     out.push_str("```\n\n");
 }
 
+/// The ID of the form field a run is (a plain-text content control tagged `ibis.form.<ID>`).
+fn form_field_id(run: &FlowRun) -> Option<&str> {
+    if !matches!(run.kind, FlowRunKind::PlainText { .. }) {
+        return None;
+    }
+    let id = run.control.as_ref()?.tag.strip_prefix(crate::form_template::PREFIX)?;
+    crate::form_template::valid_field_id(id).then_some(id)
+}
+
+/// The text of a paragraph with a backslash before what would start a block at the start of a line (`* `, `+ `, `- `, `> `, `#`, `1. `), so that it reads back as text.
+fn escape_block_starts(text: &str) -> String {
+    let mut out = String::new();
+    for (index, line) in text.split('\n').enumerate() {
+        if index > 0 {
+            out.push('\n');
+        }
+        let first = line.chars().next();
+        let rest = line.get(1..).unwrap_or("");
+        let digits = line.chars().take_while(|c| c.is_ascii_digit()).count();
+        if matches!(first, Some('*' | '+' | '-')) && (rest.starts_with(' ') || rest.is_empty()) || first == Some('>') {
+            out.push('\\');
+            out.push_str(line);
+        } else if first == Some('#') && line.trim_start_matches('#').starts_with(' ') && line.len() - line.trim_start_matches('#').len() <= 6 {
+            out.push('\\');
+            out.push_str(line);
+        } else if (1..=9).contains(&digits) && matches!(line[digits..].chars().next(), Some('.' | ')')) && line[digits + 1..].starts_with(' ') {
+            out.push_str(&line[..digits]);
+            out.push('\\');
+            out.push_str(&line[digits..]);
+        } else {
+            out.push_str(line);
+        }
+    }
+    out
+}
+
+/// The typeface of code (an inline span, a block): the one Word's own code styles have (HTML コード, HTML 書式付き, HTML タイプライター: Courier New, Word 365 COM `Style.Font.NameAscii`;
+/// GitHub issue #329: Consolas, which a Mac does not have, was drawn as a serif). Documents written with Consolas before are still read as code.
+pub const CODE_FONT: &str = "Courier New";
+
+/// Whether `font` is a typeface code is set in (`CODE_FONT`, or the Consolas earlier versions wrote).
+pub fn is_code_font(font: Option<&str>) -> bool {
+    matches!(font, Some(CODE_FONT | "Consolas"))
+}
+
+/// Whether a run is an inline code span (see `format_text_run`).
+fn is_code_run(run: &FlowRun) -> bool {
+    matches!(run.kind, FlowRunKind::Text(_)) && is_code_font(run.format.font.as_deref()) && run.format.highlight.is_some_and(|h| h.is_some())
+}
+
+/// A stretch of runs from `start` that is bold or italic as a whole, with inline code between its words: how far it goes, and the Markdown
+/// of it written as one span. `None` when the runs at `start` are not such a stretch (the pieces then each carry their own marks).
+fn emphasised_group(runs: &[FlowRun], start: usize) -> Option<(usize, String)> {
+    let plain = |run: &FlowRun| {
+        let f = &run.format;
+        run.revision.is_none()
+            && f.underline != Some(true)
+            && f.strike != Some(true)
+            && f.double_strike != Some(true)
+            && f.tate_chu_yoko != Some(true)
+            && f.emphasis.is_none()
+            && f.position.is_none()
+            && !f.highlight.is_some_and(|h| h.is_some())
+    };
+    let mut state: Option<(bool, bool)> = None;
+    let mut code_state: Option<(bool, bool)> = None;
+    let mut end = start;
+    let mut codes = 0usize;
+    while let Some(run) = runs.get(end) {
+        let FlowRunKind::Text(t) = &run.kind else { break };
+        if run.revision.is_some() || t.contains("{{form:") {
+            break;
+        }
+        if is_code_run(run) && run.link.is_none() {
+            codes += 1;
+            code_state.get_or_insert((run.format.bold == Some(true), run.format.italic == Some(true)));
+        } else {
+            let this = (run.format.bold == Some(true), run.format.italic == Some(true));
+            if !plain(run) || state.is_some_and(|s| s != this) {
+                break;
+            }
+            state = Some(this);
+        }
+        end += 1;
+    }
+    let (bold, italic) = state.or(code_state)?;
+    // It is bold or italic as a whole and has code or a link in it (alone, a run carries its marks itself).
+    let links = runs[start..end].iter().filter(|r| r.link.is_some()).count();
+    if (!bold && !italic) || (codes == 0 && links == 0) {
+        return None;
+    }
+    let mut inner = String::new();
+    for run in &runs[start..end] {
+        let FlowRunKind::Text(t) = &run.kind else { return None };
+        let mut piece = if is_code_run(run) && run.link.is_none() {
+            format!("`{t}`")
+        } else {
+            let mut format = run.format.clone();
+            format.bold = None;
+            format.italic = None;
+            format_text_run(t, &format, run.link.is_some())
+        };
+        if let Some(link) = &run.link {
+            let target = match link {
+                Link::Url(u) => u.clone(),
+                Link::Anchor(b) => format!("#{b}"),
+            };
+            piece = format!("[{piece}]({target})");
+        }
+        inner.push_str(&piece);
+    }
+    let trimmed = inner.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let lead = &inner[..inner.len() - inner.trim_start().len()];
+    let trail = &inner[inner.trim_end().len()..];
+    let mark = match (bold, italic) {
+        (true, true) => "***",
+        (true, false) => "**",
+        _ => "*",
+    };
+    Some((end, format!("{lead}{mark}{trimmed}{mark}{trail}")))
+}
+
 fn serialize_runs(
     runs: &[FlowRun],
     media: &[Media],
     comments: &HashMap<u32, &Comment>,
 ) -> String {
     let mut out = String::new();
-    for run in runs {
+    let mut skip_until = 0usize;
+    for (index, run) in runs.iter().enumerate() {
+        if index < skip_until {
+            continue;
+        }
+        // Bold or italic text that has code in it is one span (`**a `b` c**`), not a span a piece.
+        if let Some((end, piece)) = emphasised_group(runs, index) {
+            out.push_str(&piece);
+            skip_until = end;
+            continue;
+        }
         let mut piece = match &run.kind {
+            // A literal `{{form:` is escaped so that it does not read back as a field.
+            FlowRunKind::Text(t) if t.contains("{{form:") => format_text_run(&t.replace("{{form:", r"\{{form:"), &run.format, run.link.is_some()),
             FlowRunKind::Text(t) => format_text_run(t, &run.format, run.link.is_some()),
+            FlowRunKind::PlainText { .. } if form_field_id(run).is_some() => {
+                let id = form_field_id(run).unwrap_or_default();
+                format_text_run(&format!("{{{{form:{id}}}}}"), &run.format, run.link.is_some())
+            }
             FlowRunKind::LineBreak => "  \n".to_string(),
             FlowRunKind::Tab => "\t".to_string(),
             FlowRunKind::PageBreak => "\\newpage".to_string(),
@@ -4014,7 +5021,7 @@ fn format_text_run(text: &str, fmt: &RunFormat, is_link: bool) -> String {
         return String::new();
     }
     // Inline code detection
-    if fmt.font.as_deref() == Some("Consolas") && fmt.highlight.is_some_and(|h| h.is_some()) {
+    if is_code_font(fmt.font.as_deref()) && fmt.highlight.is_some_and(|h| h.is_some()) {
         return format!("`{text}`");
     }
 
@@ -4080,6 +5087,127 @@ mod tests {
         let flow = opened.presentation.flow.unwrap();
         let text = ibis_doc_model::flow_command::all_paragraphs(&flow).iter().map(|p| p.text()).collect::<Vec<_>>();
         assert_eq!(text, ["Shared document"]);
+    }
+
+    /// The blocks of a Markdown text as the guard left them: how many are held as Markdown source, and the text written back after a .docx round trip.
+    fn guarded_round_trip(markdown: &str) -> (usize, String) {
+        let package = import_markdown_to_docx_bytes(markdown.as_bytes()).unwrap();
+        let opened = crate::open(package).unwrap();
+        let flow = opened.presentation.flow.as_ref().unwrap();
+        let held = flow
+            .body
+            .iter()
+            .filter(|b| matches!(b, Block::Paragraph(p) if p.style.as_deref().and_then(|id| flow.styles.styles.get(id)).is_some_and(|s| s.name == SOURCE_STYLE_NAME)))
+            .count();
+        (held, export_presentation_to_markdown(&opened.presentation).unwrap())
+    }
+
+    #[test]
+    fn what_the_model_carries_stays_structured_and_the_rest_is_kept_as_written() {
+        // A simple document is read into paragraphs, runs and lists.
+        let (held, written) = guarded_round_trip("# Title\n\nSome *text* and `code`.\n\n- one\n  wrapped\n- two\n  - nested\n");
+        assert_eq!(held, 0);
+        assert!(written.contains("- one wrapped"), "{written}");
+        assert!(written.contains("  - nested"), "{written}");
+        // What it cannot carry exactly (a Setext heading, an indented code block, a reference link) is kept as it was written.
+        for source in ["Foo\n---\n", "    indented\n    code\n", "[foo]: /url\n\n[foo]\n"] {
+            let (held, written) = guarded_round_trip(source);
+            assert_eq!(held, 1, "{source:?}");
+            assert_eq!(written, source, "{source:?}");
+        }
+    }
+
+    #[test]
+    fn code_under_a_list_item_and_bold_text_with_code_stay_structured_and_save_as_word_styles() {
+        let source = "1. step **`a` and `b` together**\n   ```sh\n   cmd\n   ```\n2. next\n   - child\n";
+        let (held, written) = guarded_round_trip(source);
+        assert_eq!(held, 0, "{written}");
+        assert_eq!(guard::normalised_html(&written), guard::normalised_html(source), "{written}");
+        // In the .docx the code is a paragraph of Word's own `List Continue` style (indented under the item), so Word shows it under the item.
+        let package = import_markdown_to_docx_bytes(source.as_bytes()).unwrap();
+        let archive = crate::zip::Archive::new(&package).unwrap();
+        let document = String::from_utf8(archive.read("word/document.xml").unwrap().unwrap()).unwrap();
+        let styles = String::from_utf8(archive.read("word/styles.xml").unwrap().unwrap()).unwrap();
+        assert!(document.contains(r#"<w:pStyle w:val="ListContinue"/>"#), "the code paragraph has the style");
+        assert!(styles.contains(r#"w:styleId="ListContinue""#) && styles.contains(r#"<w:name w:val="List Continue"/>"#), "the style is in the file");
+        // A block held as source has a style of its own too.
+        let held_source = import_markdown_to_docx_bytes("Foo\n---\n".as_bytes()).unwrap();
+        let archive = crate::zip::Archive::new(&held_source).unwrap();
+        let styles = String::from_utf8(archive.read("word/styles.xml").unwrap().unwrap()).unwrap();
+        assert!(styles.contains(r#"w:styleId="MarkdownSource""#) && styles.contains(r#"<w:name w:val="Markdown Source"/>"#));
+    }
+
+    #[test]
+    fn a_loose_list_with_paragraphs_and_a_quote_under_its_items_stays_structured() {
+        for source in ["- a\n\n  more\n- b\n", "1. one\n\n   para\n\n   > quoted\n\n2. two\n", "- a\n\n- b\n"] {
+            let source = source.replace("\n", "\n");
+            let (held, written) = guarded_round_trip(&source);
+            assert_eq!(held, 0, "{source:?} -> {written:?}");
+            assert_eq!(guard::normalised_html(&written), guard::normalised_html(&source), "{source:?} -> {written:?}");
+        }
+    }
+
+    #[test]
+    fn only_the_style_not_the_space_after_makes_a_paragraph_one_of_a_loose_list() {
+        // A paragraph of a Word document with 9 pt after it is no item of a loose list: the writer puts no blank line after it.
+        let doc = FlowDocument::default();
+        let p = FlowParagraph { direct: ParaFormat { after: Some(LOOSE_SPACE_AFTER), ..ParaFormat::default() }, ..FlowParagraph::default() };
+        assert!(!is_loose_paragraph(&doc.styles, &p));
+        let package = import_markdown_to_docx_bytes("- a
+
+- b
+".as_bytes()).unwrap();
+        let opened = crate::open(package).unwrap();
+        let flow = opened.presentation.flow.as_ref().unwrap();
+        assert!(matches!(&flow.body[0], Block::Paragraph(p) if is_loose_paragraph(&flow.styles, p)), "the item of a loose list has the style");
+    }
+
+    #[test]
+    fn a_numbered_list_keeps_the_number_it_starts_at_in_the_file_on_the_screen_and_in_the_markdown() {
+        let source = "2. two@@3. three@@@@Between.@@@@7. seven@@8. eight@@   - child@@".replace("@@", "\n");
+        let (held, written) = guarded_round_trip(&source);
+        assert_eq!(held, 0, "{written}");
+        assert_eq!(written, source, "a list starts at its own number, and goes on from it");
+        let package = import_markdown_to_docx_bytes(source.as_bytes()).unwrap();
+        // In the file: a `w:num` of its own with a `w:startOverride` for each list.
+        let archive = crate::zip::Archive::new(&package).unwrap();
+        let numbering = String::from_utf8(archive.read("word/numbering.xml").unwrap().unwrap()).unwrap();
+        assert!(numbering.contains(r#"<w:startOverride w:val="2"/>"#) && numbering.contains(r#"<w:startOverride w:val="7"/>"#), "{numbering}");
+        // On the screen (the labels the page draws) and read back from the file.
+        let opened = crate::open(package).unwrap();
+        let flow = opened.presentation.flow.as_ref().unwrap();
+        let labels = ibis_doc_model::flow::list_labels(flow);
+        let shown: Vec<&str> = flow.body.iter().filter_map(|b| match b { Block::Paragraph(p) if p.list.is_some() => labels.get(&p.id).map(String::as_str), _ => None }).collect();
+        assert_eq!(&shown[..4], ["2.", "3.", "7.", "8."], "{shown:?}");
+        // Another kind of file (a Word document with the default numbering) is read as before: its list starts at 1.
+        let (_, plain) = guarded_round_trip("1. a@@2. b@@".replace("@@", "\n").as_str());
+        assert_eq!(plain, "1. a@@2. b@@".replace("@@", "\n"));
+    }
+
+    #[test]
+    fn a_code_fence_keeps_its_info_string_and_is_longer_than_the_code_inside() {
+        let (held, written) = guarded_round_trip("```c++\nint x;\n```\n");
+        assert_eq!((held, written.as_str()), (0, "```c++\nint x;\n```\n"));
+        let nested = "````\n```\ninner\n```\n````\n";
+        let (_, written) = guarded_round_trip(nested);
+        assert_eq!(guard::normalised_html(&written), guard::normalised_html(nested));
+    }
+
+    #[test]
+    fn dashes_around_text_that_is_not_yaml_are_no_front_matter() {
+        assert!(looks_like_yaml("title: A\ntags:\n  - x\n"));
+        assert!(!looks_like_yaml("Foo\n"));
+        assert!(!looks_like_yaml(""));
+        let source = "---\nFoo\n---\nBar\n";
+        let (_, written) = guarded_round_trip(source);
+        assert_eq!(guard::normalised_html(&written), guard::normalised_html(source));
+    }
+
+    #[test]
+    fn dialect_blocks_are_not_held_as_source() {
+        // Tables, task lists, directives, attributes and highlighted text belong to the reader.
+        let (held, _) = guarded_round_trip("| a | b |\n|---|---|\n| 1 | 2 |\n\n- [ ] todo\n\n==marked== and ++underlined++\n");
+        assert_eq!(held, 0);
     }
 
     #[test]

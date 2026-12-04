@@ -8,7 +8,7 @@
 //! read as typed (標準: numbers, dates) or kept as text (文字列); put from a
 //! destination cell, asking before it replaces what is there.
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
@@ -209,7 +209,7 @@ impl TextColumnsPanel {
 }
 
 #[ibis_office_macros::editor_ext(TextColumns)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn set_text_columns_type(&mut self, index: usize, kind: ColumnType, cx: &mut Context<Self>) {
         if let Some(p) = self.wb_mut().panels.text_columns.as_mut() {
             p.set_column_type(index, kind);
@@ -395,9 +395,9 @@ impl SlideEditor {
             });
             let label = crate::shell::i18n::text(name);
             let control = if radio {
-                crate::shell::chrome::radio_button(id, on, false, label, handler).into_any_element()
+                crate::shell::chrome::radio_group_row("", [crate::shell::chrome::radio_button(id, on, false, label, handler)]).into_any_element()
             } else {
-                crate::shell::chrome::checkbox_button(id, label, on, false, handler).into_any_element()
+                crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button(id, label, on, false, handler)]).into_any_element()
             };
             mark(id, control)
         };
@@ -408,9 +408,7 @@ impl SlideEditor {
             .py(px(8.))
             .p_0().child(crate::shell::i18n::format("text-columns.source", &[("cells", &source)]))
             .child(
-                crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                    .child(option("text-columns-delimited", !p.fixed, "fix.text-columns.delimiters", true, |p| p.fixed = false))
-                    .child(option("text-columns-fixed", p.fixed, "fix.text-columns.fixed-width", true, |p| p.fixed = true)),
+                crate::shell::chrome::radio_group_row("", vec![(option("text-columns-delimited", !p.fixed, "fix.text-columns.delimiters", true, |p| p.fixed = false)).into_any_element(), (option("text-columns-fixed", p.fixed, "fix.text-columns.fixed-width", true, |p| p.fixed = true)).into_any_element()]),
             );
         if p.fixed {
             body = body.child(crate::shell::i18n::text("fix.text-columns.break-positions-characters-start")).child(mark("breaks", crate::shell::chrome::text_field(&p.breaks).full_width().into_any_element()));

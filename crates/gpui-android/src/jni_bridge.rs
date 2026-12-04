@@ -16,6 +16,8 @@ use std::sync::{Arc, OnceLock};
 
 #[derive(Debug)]
 pub enum ImeBridgeEvent {
+    /// The system's Back (K0133 item 12): the activity's `onBackPressed` or its `OnBackInvokedCallback`.
+    Back,
     Commit(String),
     Composing(String),
     Backspace,
@@ -130,6 +132,16 @@ pub fn init(app: &AndroidApp) {
                     fn_ptr: native_on_keyboard_changed as *mut std::ffi::c_void,
                 },
                 NativeMethod {
+                    name: "nativeOnBack".into(),
+                    sig: "()V".into(),
+                    fn_ptr: native_on_back as *mut std::ffi::c_void,
+                },
+                NativeMethod {
+                    name: "nativeOnImeKey".into(),
+                    sig: "(II)Z".into(),
+                    fn_ptr: native_on_ime_key as *mut std::ffi::c_void,
+                },
+                NativeMethod {
                     name: "nativeOnImeEnter".into(),
                     sig: "()V".into(),
                     fn_ptr: native_on_ime_enter as *mut std::ffi::c_void,
@@ -155,6 +167,11 @@ pub fn init(app: &AndroidApp) {
         ime_queue: Mutex::new(VecDeque::new()),
     });
     let _ = BRIDGE.set(state);
+    // The methods are registered and the queues exist: the activity may now hand over the files it copied while this thread was starting (K0135: it used to call nativeOnOpenPath too early).
+    with_env(|env, activity| {
+        env.call_method(activity, "onNativeReady", "()V", &[])?;
+        Ok(())
+    });
 }
 
 fn with_env<F, R>(f: F) -> Option<R>
@@ -174,9 +191,41 @@ where
     }
 }
 
+/// The `EditorInfo.inputType` the activity's input view asks the keyboard for (K0148 item 16: the number pad for a field of numbers); the keyboard is started again on it.
+pub fn set_input_type(input_type: i32) {
+    with_env(|env, activity| {
+        env.call_method(activity, "setInputType", "(I)V", &[input_type.into()])?;
+        Ok(())
+    });
+}
+
 pub fn show_keyboard() {
     with_env(|env, activity| {
         env.call_method(activity, "showKeyboard", "()V", &[])?;
+        Ok(())
+    });
+}
+
+/// Puts the task at the back (K0133 item 12: the Back of the start window goes to the home screen or the app before, and the process stays).
+pub fn move_task_to_back() {
+    with_env(|env, activity| {
+        env.call_method(activity, "moveToBack", "()V", &[])?;
+        Ok(())
+    });
+}
+
+/// The colours (0xRRGGBB) of the system's bars above and below the window: the status bar's and the navigation bar's (K0133 item 11: the title row's colour reaches the top edge, the notch's sides).
+pub fn set_edge_colors(top: u32, bottom: u32) {
+    with_env(|env, activity| {
+        env.call_method(activity, "setEdgeColors", "(II)V", &[(top as i32).into(), (bottom as i32).into()])?;
+        Ok(())
+    });
+}
+
+/// The first frame has been drawn: the logo the activity lays over the surface until then goes (K0133 item 20).
+pub fn hide_splash() {
+    with_env(|env, activity| {
+        env.call_method(activity, "hideSplash", "()V", &[])?;
         Ok(())
     });
 }
@@ -199,6 +248,28 @@ pub fn open_url(url: &str) {
         )?;
         Ok(())
     });
+}
+
+/// The device's API level (`android.os.Build.VERSION.SDK_INT`); 0 when it cannot be read.
+pub fn sdk_int() -> u32 {
+    with_env(|env, _| {
+        let value = env.get_static_field("android/os/Build$VERSION", "SDK_INT", "I")?.i()?;
+        Ok(value.max(0) as u32)
+    })
+    .unwrap_or(0)
+}
+
+/// Start the system screen `action` on `data_uri` (K0111: the app's "Open by default" settings). `Err` when it cannot be started.
+pub fn open_settings_screen(action: &str, data_uri: &str) -> Result<(), String> {
+    let started = with_env(|env, activity| {
+        let jaction = env.new_string(action)?;
+        let jdata = env.new_string(data_uri)?;
+        env.call_method(activity, "openSettingsScreen", "(Ljava/lang/String;Ljava/lang/String;)Z", &[JValue::Object(&jaction), JValue::Object(&jdata)])?.z()
+    });
+    match started {
+        Some(true) => Ok(()),
+        _ => Err(format!("could not open {action}")),
+    }
 }
 
 pub fn get_clipboard_text() -> Option<String> {
@@ -380,6 +451,19 @@ extern "system" fn native_on_ime_composing(
     }
 }
 
+/// A key event of the soft keyboard's input connection that is not Backspace or Enter (the number pad's digits come this way): its text is committed. `true`: it was taken.
+extern "system" fn native_on_ime_key(_env: JNIEnv<'_>, _class: JClass<'_>, key_code: i32, unicode: i32) -> jni::sys::jboolean {
+    let Some(text) = crate::ime_key::text_for_key(key_code, unicode) else {
+        return 0;
+    };
+    log::info!("ibis-android: ime key event {key_code} -> commit {text:?}");
+    if let Some(state) = BRIDGE.get() {
+        state.ime_queue.lock().push_back(ImeBridgeEvent::Commit(text));
+        state.waker.wake();
+    }
+    1
+}
+
 extern "system" fn native_on_ime_backspace(_env: JNIEnv<'_>, _class: JClass<'_>) {
     if let Some(state) = BRIDGE.get() {
         state.ime_queue.lock().push_back(ImeBridgeEvent::Backspace);
@@ -403,7 +487,7 @@ pub fn set_safe_area_fn(f: SafeAreaFn) {
     let _ = SAFE_AREA.set(f);
 }
 
-extern "system" fn native_safe_area<'a>(mut env: JNIEnv<'a>, _class: JClass<'a>, raw: jni::objects::JIntArray<'a>, density: f32) -> jni::sys::jfloatArray {
+extern "system" fn native_safe_area<'a>(env: JNIEnv<'a>, _class: JClass<'a>, raw: jni::objects::JIntArray<'a>, density: f32) -> jni::sys::jfloatArray {
     let mut buffer = [0i32; 13];
     if !matches!(env.get_array_length(&raw), Ok(13)) || env.get_int_array_region(&raw, 0, &mut buffer).is_err() {
         return std::ptr::null_mut();
@@ -423,6 +507,13 @@ extern "system" fn native_safe_area<'a>(mut env: JNIEnv<'a>, _class: JClass<'a>,
             array.into_raw()
         }
         Err(_) => std::ptr::null_mut(),
+    }
+}
+
+extern "system" fn native_on_back(_env: JNIEnv<'_>, _class: JClass<'_>) {
+    if let Some(state) = BRIDGE.get() {
+        state.ime_queue.lock().push_back(ImeBridgeEvent::Back);
+        state.waker.wake();
     }
 }
 

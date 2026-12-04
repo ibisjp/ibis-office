@@ -1,0 +1,2716 @@
+# ibisOffice UI text (Turkish): pptx. Key<TAB>text (shell/i18n.rs).
+pptx.text.wrap	Şekilde Metin Kaydırma
+pptx.text.autofit-none	Otomatik Sığdırma Yok
+pptx.text.autofit-shrink	Taşınca Metni Küçült
+pptx.text.autofit-resize-shape	Metne Göre Şekil Boyutunu Ayarla
+pptx.text.columns	Sütunlar
+pptx.text.columns.1	1 Sütun
+pptx.text.columns.2	2 Sütun
+pptx.text.columns.3	3 Sütun
+pptx.text.columns.4	4 Sütun
+pptx.text.columns.spacing	Aralık
+pptx.text.columns.spacing.0	0 cm
+pptx.text.columns.spacing.0-5cm	0,5 cm
+pptx.text.columns.spacing.1cm	1 cm
+pptx.text.columns.spacing.2cm	2 cm
+pptx.text.indent	Girinti
+pptx.text.indent.first-line	İlk Satır Girintisi
+pptx.text.indent.hanging	Asılı Girinti
+pptx.text.indent.none	Girinti Yok
+pptx.text.tabs	Sekme Durakları
+pptx.text.tabs.default	Varsayılan Sekmeler (2 cm)
+pptx.text.tabs.clear	Tüm Sekmeleri Temizle
+pptx.text.insets-none	İç Boşluk Yok
+pptx.text.insets-default	Varsayılan İç Boşluk
+pptx.text.insets-custom	İç Boşluk ve Metin Ölçeği…
+pptx.paragraph-copy	Paragraf Biçimini Kopyala
+pptx.paragraph-paste	Paragraf Biçimini Yapıştır
+pptx.format-copy	Metin Biçimini Kopyala
+pptx.format-paste	Metin Biçimini Yapıştır
+pptx.crop.custom	Kırpma Ayarları…
+image.file	Bilgisayardan Yükle
+pptx.line	Çizgi
+pptx.arrow	Ok
+pptx.double-arrow	Çift Ok
+pptx.connector.bent	Dirsekli Bağlayıcı
+pptx.connector.bent-arrow	Dirsekli Ok Bağlayıcı
+pptx.connector.bent-double-arrow	Dirsekli Çift Ok Bağlayıcı
+pptx.connector.curved	Eğri Bağlayıcı
+pptx.connector.curved-arrow	Eğri Ok Bağlayıcı
+pptx.connector.curved-double-arrow	Eğri Çift Ok Bağlayıcı
+pptx.line.freehand	Serbest Çizgi: Karalama
+pptx.lines-and-connectors	Çizgiler ve Bağlayıcılar
+pptx.section.apply	Uygula
+pptx.section.cancel	İptal
+pptx.slide-size.apply	Uygula
+pptx.slide-size.cancel	İptal
+pptx.insets.apply	Uygula
+pptx.insets.cancel	İptal
+pptx.frame.apply	Uygula
+pptx.frame.cancel	İptal
+pptx.crop.apply	Uygula
+pptx.crop.cancel	İptal
+pptx.gradient.apply	Uygula
+pptx.gradient.cancel	İptal
+pptx.gradient.add	Durak Ekle
+pptx.gradient.remove-first	İlk Durağı Sil
+pptx.gradient.remove-last	Son Durağı Sil
+pptx.glow.apply	Uygula
+pptx.glow.cancel	İptal
+pptx.shadow.apply	Uygula
+pptx.shadow.cancel	İptal
+pptx.timing.auto	Otomatik
+pptx.timing.click	Tıklandığında
+pptx.timing.apply	Uygula
+pptx.timing.cancel	İptal
+pptx.text-outline.none	Anahat Yok
+pptx.text-outline.black	Siyah
+pptx.text-outline.white	Beyaz
+pptx.text-outline.red	Kırmızı
+pptx.text-outline.blue	Mavi
+pptx.text-outline.yellow	Sarı
+pptx.text-outline.green	Yeşil
+pptx.text-outline.weight	Kalınlık
+pptx.text-outline.0-5pt	0,5 nk
+pptx.text-outline.1pt	1 nk
+pptx.text-outline.1-5pt	1,5 nk
+pptx.text-outline.2-25pt	2,25 nk
+pptx.text-outline.3pt	3 nk
+pptx.text-outline.4-5pt	4,5 nk
+pptx.text-outline.6pt	6 nk
+pptx.frame.settings	Boyut ve Konum…
+pptx.paragraph.settings	Satır ve Paragraf Aralığı Seçenekleri…
+pptx.paragraph.default	Varsayılan
+pptx.paragraph.multiple	Çoklu
+pptx.paragraph.points	Tam
+pptx.paragraph.apply	Uygula
+pptx.paragraph.cancel	İptal
+pptx.find-case	Büyük/Küçük Harfe Duyarlı
+pptx.find-word	Yalnızca Tam Sözcükleri Bul
+pptx.find-next	Sonrakini Bul
+pptx.find-previous	Öncekini Bul
+pptx.replace-one	Değiştir
+pptx.replace-all	Tümünü Değiştir
+pptx.center.h	Ortala
+pptx.center.v	Ortadan Hizala
+pptx.distribute.h	Yatay Dağıt
+pptx.distribute.v	Dikey Dağıt
+text.superscript	Üst Simge
+text.subscript	Alt Simge
+text.spacing-very-tight	Karakter Aralığı: Çok Sıkı
+text.spacing-tight	Karakter Aralığı: Sıkı
+text.spacing-normal	Karakter Aralığı: Normal
+text.spacing-loose	Karakter Aralığı: Geniş
+text.spacing-very-loose	Karakter Aralığı: Çok Geniş
+pptx.text.character-spacing	Karakter Aralığı
+pptx.spacing.very-tight	Çok Sıkı (-3 nk)
+pptx.spacing.tight	Sıkı (-1,5 nk)
+pptx.spacing.normal	Normal (0 nk)
+pptx.spacing.loose	Geniş (+3 nk)
+pptx.spacing.very-loose	Çok Geniş (+6 nk)
+text.caps	Tümü Büyük Harf
+text.small-caps	Küçük Büyük Harf
+pptx.text.case	Büyük/Küçük Harf Değiştir
+pptx.case.sentence	Cümle düzeni
+pptx.case.lower	küçük harf
+pptx.case.upper	BÜYÜK HARF
+pptx.case.title	Her Sözcüğün İlk Harfi Büyük
+pptx.case.toggle	bÜYÜK/küçÜK hARF
+pptx.fill.custom	Doğrusal Degrade Seçenekleri…
+pptx.background.custom	Arka Plan Doğrusal Degrade Seçenekleri…
+pptx.fill.custom-path	Yol Degradesi Seçenekleri…
+pptx.background.custom-path	Arka Plan Yol Degradesi Seçenekleri…
+pptx.fill.custom-pattern	Desen Seçenekleri…
+pptx.background.custom-pattern	Arka Plan Desen Seçenekleri…
+pptx.fill.picture	Resim…
+pptx.background.picture	Arka Plan Resmi…
+pptx.glow.custom	Parıltı Seçenekleri…
+pptx.shadow.custom	Gölge Seçenekleri…
+pptx.picture.convert-to-shape	Şekle Dönüştür
+pptx.picture.color	Resim Rengi
+pptx.picture.color.none	Renk Efekti Yok
+pptx.picture.color.grayscale	Gri Tonlama
+pptx.picture.color.sepia	Sepya
+pptx.picture.color.blue	Mavi (Tek Renk)
+pptx.picture.color.green	Yeşil (Tek Renk)
+pptx.picture.color.red	Kırmızı (Tek Renk)
+pptx.picture.color.transparent-white	Saydam Renk Ayarla (Beyaz)
+pptx.picture.color.transparent-black	Saydam Renk Ayarla (Siyah)
+pptx.picture.color.transparent-clear	Saydam Rengi Sıfırla
+pptx.picture.remove-background	Arka Planı Kaldır (Saydam Renk)
+pptx.picture.reset-colors	Resim Renk Efektlerini Sıfırla
+pptx.picture.correction	Resim Düzeltmeleri (Parlaklık ve Kontrast)
+pptx.picture.lum.normal	Normal (Parlaklık %0, Kontrast %0)
+pptx.picture.lum.bright-p40	Parlaklık: +%40
+pptx.picture.lum.bright-p20	Parlaklık: +%20
+pptx.picture.lum.bright-m20	Parlaklık: -%20
+pptx.picture.lum.bright-m40	Parlaklık: -%40
+pptx.picture.lum.contrast-p40	Kontrast: +%40
+pptx.picture.lum.contrast-p20	Kontrast: +%20
+pptx.picture.lum.contrast-m20	Kontrast: -%20
+pptx.picture.lum.contrast-m40	Kontrast: -%40
+pptx.picture.lum.bright-contrast-high	Parlaklık: +%20, Kontrast: +%20
+pptx.picture.lum.bright-contrast-low	Parlaklık: -%20, Kontrast: -%20
+pptx.picture.artistic-effect	Sanatsal Efektler
+pptx.picture.artistic.none	Yok
+pptx.picture.artistic.marker	İşaretleyici
+pptx.picture.artistic.chalk-sketch	Tebeşir Eskizi
+pptx.picture.artistic.crisscross-etching	Çapraz Oyma
+pptx.picture.artistic.pencil-grayscale	Kurşun Kalem Gri Tonlama
+pptx.picture.artistic.pencil-sketch	Kurşun Kalem Eskizi
+pptx.picture.artistic.line-drawing	Çizgi Çizimi
+pptx.picture.artistic.watercolor-sponge	Suluboya Sünger
+pptx.picture.artistic.paint-brush	Fırça
+pptx.picture.artistic.paint-strokes	Fırça Darbeleri
+pptx.picture.artistic.blur	Bulanıklaştır
+pptx.picture.artistic.glow-diffused	Yayılmış Parıltı
+pptx.picture.artistic.glow-edges	Kenarları Parlat
+pptx.picture.artistic.glass	Cam
+pptx.picture.artistic.pastels-smooth	Yumuşatılmış Pastel
+pptx.picture.artistic.plastic-wrap	Plastik Sarma
+pptx.picture.artistic.mosaic-bubbles	Mozaik Balonları
+pptx.picture.artistic.texturizer	Doku
+pptx.picture.artistic.film-grain	Film Tanesi
+pptx.picture.artistic.cutout	Kesme
+pptx.picture.artistic.photocopy	Fotokopi
+pptx.picture.artistic.cement	Beton
+pptx.picture.artistic.light-screen	Işık Ekranı
+pptx.reset-slide	Slaytı Sıfırla
+pptx.reset-placement	Yer Tutucu Konumunu Sıfırla
+pptx.section.add	Bölüm Ekle…
+pptx.section.rename	Yeniden Adlandır…
+pptx.section.fold	Daralt/Genişlet
+pptx.section.move-up	Bölümü Yukarı Taşı
+pptx.section.move-down	Bölümü Aşağı Taşı
+pptx.section.remove	Bölümü Kaldır
+pptx.slide-size.standard	Standart (4:3)
+pptx.slide-size.wide	Geniş Ekran (16:9)
+pptx.slide-size.custom	Özel Slayt Boyutu…
+background.reset	Temaya Sıfırla
+table.merge	Hücreleri Birleştir (Shift+Tıklama ile seçilen hücreler)
+table.split	Hücreleri Böl
+transition.none	Yok
+transition.on-click	Fare Tıklamasında
+transition.timing	Zamanlama Seçenekleri…
+transition.all	Tüm Slaytlara Uygula
+pptx.section-actions	Bölüm Girişi
+pptx.slide-size-actions	Slayt Boyutu Girişi
+pptx.insets-actions	İç Boşluk Girişi
+pptx.frame-actions	Boyut ve Konum Girişi
+pptx.crop-actions	Kırpma Girişi
+pptx.glow-actions	Parıltı Girişi
+pptx.shadow-actions	Gölge Girişi
+pptx.timing-actions	Zamanlama Girişi
+pptx.text-outline	Metin Anahattı
+pptx.paragraph-actions	Paragraf Aralığı Girişi
+pptx.paragraph.font-align	Yazı Tipi Boyutu Hizalama
+pptx.find-menu	Bul ve Değiştir İşlemleri
+pptx.format-copy-menu	Biçim Kopyala/Yapıştır
+pptx.text-body	Metin Kutusu
+pptx.text.shadow	Metin Gölgesi
+pptx.shadow	Dış Gölge
+pptx.glow	Parıltı
+pptx.reflection	Yansıma
+pptx.soft-edge	Yumuşak Kenarlar
+pptx.bevel	Pah
+pptx.3d-rotation	3B Döndürme
+pptx.3d-depth	3B Derinlik
+pptx.sections	Bölümler
+pptx.slide-size	Slayt Boyutu (Şekil Boyutunu Koru)
+pptx.new-slide-layout	Düzenli Yeni Slayt
+pptx.fill-gradients	Degrade
+pptx.fill-patterns	Desen
+pptx.stroke-caps	Uç Tipi
+pptx.stroke-compound	Bileşik Tip
+pptx.new-slide.blank	Yeni Slayt
+pptx.motion	Hareket
+pptx.normal-view	Normal Görünüm
+pptx.grid-view	Izgara Görünümü
+pptx.reading-view	Okuma Görünümü
+pptx.reading.slide-count	Slayt {current} / {total}
+pptx.notes	Konuşmacı Notlarını Göster
+pptx.new-slide	Yeni Slayt
+pptx.duplicate-slide	Slaytı Çoğalt
+pptx.delete-slide	Slaytı Sil
+pptx.skip-slide	Slaytı Gizle
+pptx.transition	Geçişi Değiştir
+pptx.background	Arka Planı Değiştir
+pptx.theme	Temayı Değiştir
+pptx.edit-theme	Temayı Düzenle
+pptx.rotate.right	Sağa 90° Döndür
+pptx.rotate.left	Sola 90° Döndür
+pptx.rotate.flip-h	Yatay Çevir
+pptx.rotate.flip-v	Dikey Çevir
+pptx.group	Grupla
+pptx.ungroup	Grubu Çöz
+pptx.layout	Düzen Uygula
+pptx.order	Sıra
+pptx.align	Hizala
+pptx.distribute	Dağıt
+pptx.center	Sayfada Ortala
+pptx.rotate	Döndür
+pptx.chrome.no-name	(Adsız)
+pptx.common.circle	Daire
+pptx.chrome.square	Kare
+pptx.chrome.pattern-fill	Desen Dolgu
+pptx.chrome.gradient-fill	Degrade Dolgu
+pptx.chrome.baseline	Taban Çizgisi
+pptx.chrome.black-white-25-percent	Siyah ve Beyaz · %25
+pptx.chrome.black-white-50-percent	Siyah ve Beyaz · %50
+pptx.chrome.black-white-75-percent	Siyah ve Beyaz · %75
+pptx.chrome.black-white-horizontal-lines	Siyah ve Beyaz · Yatay Çizgiler
+pptx.chrome.black-white-vertical-lines	Siyah ve Beyaz · Dikey Çizgiler
+pptx.chrome.black-white-diagonal-grid	Siyah ve Beyaz · Çapraz Izgara
+pptx.chrome.rows-columns	Satırlar ve Sütunlar
+pptx.chrome.none-timing-only	Yok (yalnızca zamanlama)
+pptx.chrome.line-weight	Çizgi Kalınlığı
+pptx.chrome.border-weight	Kenarlık Kalınlığı
+pptx.chrome.border-style	Kenarlık Stili
+pptx.chrome.solid	Düz
+pptx.chrome.dotted-round	Noktalı (Yuvarlak)
+pptx.chrome.long-dash	Uzun Çizgi
+pptx.chrome.long-dash-dot	Uzun Çizgi-Nokta
+pptx.chrome.dashed-fine	Kesikli (İnce)
+pptx.chrome.dotted-square	Noktalı (Kare)
+pptx.chrome.dash-dot-fine	Çizgi-Nokta (İnce)
+pptx.chrome.dash-dot-dot-fine	Çizgi-Nokta-Nokta (İnce)
+pptx.chrome.no-border	Kenarlık Yok
+pptx.chrome.theme-fonts	Tema Yazı Tipleri
+pptx.chrome.highlight-color	Vurgu Rengi
+pptx.common.fill	Dolgu
+pptx.chrome.format-options-sidebar	Biçim Seçenekleri (Kenar Çubuğu)
+pptx.chrome.animations	Animasyonlar
+pptx.chrome.animations-motion	Animasyonlar (Hareket)
+pptx.chrome.crop-picture	Resmi Kırp
+pptx.chrome.reset-crop	Kırpmayı Sıfırla
+pptx.chrome.replace-picture	Resmi Değiştir
+pptx.chrome.begin-arrow	Başlangıç Oku
+pptx.chrome.end-arrow	Bitiş Oku
+pptx.chrome.dashed	· Kesikli
+pptx.chrome.fill-line	Dolgu ve Çizgi
+pptx.chrome.slide-size	Slayt Boyutu
+pptx.crop-panel.enter-finite-numbers-left-right	Sonlu sayılar girin; sol ve sağ toplamı ile üst ve alt toplamı her biri %100'ün altında olmalıdır.
+pptx.crop-panel.keeps-picture-frame-negative	Resim çerçevesini korur. Negatif değerler kenar boşluğu ekler.
+pptx.crop-panel.left-percent	Sol
+pptx.crop-panel.top-percent	Üst
+pptx.crop-panel.right-percent	Sağ
+pptx.crop-panel.bottom-percent	Alt
+pptx.crop-panel.crop-picture	Resmi Kırp
+pptx.crop-panel.unit	Birim
+pptx.crop-panel.size	Boyut: {width} x {height}
+pptx.editing.click-drag-place-text-box	Metin kutusu yerleştirmek için tıklayın veya sürükleyin (iptal için Esc)
+pptx.editing.drag-place-shape-shift-square	Şekli yerleştirmek için sürükleyin (kare/daire için Shift, iptal için Esc)
+pptx.misc.drag-draw-line-shift-45	Çizgi çizmek için sürükleyin (45° adımlar için Shift, iptal için Esc)
+pptx.editing.group	Grup
+pptx.find.match-case	✓ Büyük/küçük harfe duyarlı
+pptx.find.whole-words	✓ Yalnızca tam sözcükler
+pptx.frame-panel.height-width-must-0-1584	Yükseklik ve genişlik 0-1584 cm, konum -1584 ile 1584 cm arasında ve döndürme derece cinsinden bir açı olmalıdır.
+pptx.frame-panel.height-cm	Yükseklik
+pptx.frame-panel.width-cm	Genişlik
+pptx.frame-panel.scale-height-percent	Yükseklik ölçeği
+pptx.frame-panel.scale-width-percent	Genişlik ölçeği
+pptx.frame-panel.rotation-degrees	Döndürme
+pptx.frame-panel.horizontal-position-cm-top-left	Yatay konum
+pptx.frame-panel.vertical-position-cm-top-left	Dikey konum
+pptx.frame-panel.size-position	Boyut ve Konum
+pptx.glow-panel.target-shape-has-changed-reopen	Hedef şekil değişti. Ayarları yeniden açın.
+pptx.glow-panel.enter-radius-0-169093-20055118	0-169093,20055118 nk arasında bir yarıçap, 6 basamaklı bir RGB rengi ve %0-100 arasında bir yoğunluk girin.
+pptx.glow-panel.glow-cannot-saved-selected-shape	Bu parıltı seçili şekil için kaydedilemiyor.
+pptx.glow-panel.radius-pt	Yarıçap
+pptx.gradient-panel.color-rgb-rrggbb	Renk
+pptx.gradient-panel.intensity-percent	Opaklık
+pptx.gradient-panel.horizontal-lines	Yatay Çizgiler
+pptx.gradient-panel.vertical-lines	Dikey Çizgiler
+pptx.gradient-panel.light-horizontal-lines	Açık Yatay Çizgiler
+pptx.gradient-panel.light-vertical-lines	Açık Dikey Çizgiler
+pptx.gradient-panel.dark-horizontal-lines	Koyu Yatay Çizgiler
+pptx.gradient-panel.dark-vertical-lines	Koyu Dikey Çizgiler
+pptx.gradient-panel.narrow-horizontal-lines	Dar Yatay Çizgiler
+pptx.gradient-panel.narrow-vertical-lines	Dar Dikey Çizgiler
+pptx.gradient-panel.dashed-horizontal-lines	Kesikli Yatay Çizgiler
+pptx.gradient-panel.dashed-vertical-lines	Kesikli Dikey Çizgiler
+pptx.gradient-panel.cross	Çapraz
+pptx.gradient-panel.large-grid	Büyük Izgara
+pptx.gradient-panel.small-grid	Küçük Izgara
+pptx.gradient-panel.dotted-grid	Noktalı Izgara
+pptx.gradient-panel.downward-diagonal	Aşağı Çapraz
+pptx.gradient-panel.upward-diagonal	Yukarı Çapraz
+pptx.gradient-panel.light-downward-diagonal	Açık Aşağı Çapraz
+pptx.gradient-panel.light-upward-diagonal	Açık Yukarı Çapraz
+pptx.gradient-panel.dark-downward-diagonal	Koyu Aşağı Çapraz
+pptx.gradient-panel.dark-upward-diagonal	Koyu Yukarı Çapraz
+pptx.gradient-panel.wide-downward-diagonal	Geniş Aşağı Çapraz
+pptx.gradient-panel.wide-upward-diagonal	Geniş Yukarı Çapraz
+pptx.gradient-panel.dashed-downward-diagonal	Kesikli Aşağı Çapraz
+pptx.gradient-panel.dashed-upward-diagonal	Kesikli Yukarı Çapraz
+pptx.gradient-panel.diagonal-cross	Çapraz Kafes
+pptx.gradient-panel.small-checker-board	Küçük Dama Tahtası
+pptx.gradient-panel.large-checker-board	Büyük Dama Tahtası
+pptx.gradient-panel.small-confetti	Küçük Konfeti
+pptx.gradient-panel.large-confetti	Büyük Konfeti
+pptx.gradient-panel.horizontal-brick	Yatay Tuğla
+pptx.gradient-panel.diagonal-brick	Çapraz Tuğla
+pptx.gradient-panel.solid-diamond	Dolu Elmas
+pptx.gradient-panel.outlined-diamond	Çizgili Elmas
+pptx.gradient-panel.dotted-diamond	Noktalı Elmas
+pptx.gradient-panel.plaid	Ekose
+pptx.gradient-panel.sphere	Küre
+pptx.gradient-panel.weave	Dokuma
+pptx.gradient-panel.divot	Oyuk
+pptx.gradient-panel.shingle	Kiremit
+pptx.gradient-panel.trellis	Kafes
+pptx.gradient-panel.zig-zag	Zikzak
+pptx.gradient-panel.target-has-changed-reopen-settings	Hedef değişti. Ayarları yeniden açın.
+pptx.gradient-panel.enter-6-digit-rgb-color	6 basamaklı bir RGB rengi ve %0-100 arasında bir opaklık girin.
+pptx.gradient-panel.enter-position-intensity-0-100	%0-100 arasında konum ve yoğunluk, 6 basamaklı bir RGB rengi ve -2147483,648 ile 2147483,647% arasında odak girin.
+pptx.gradient-panel.enter-angle-0-more-less	0 veya daha büyük ve 360 dereceden küçük bir açı, %0-100 arasında konum ve opaklık, 6 basamaklı bir RGB rengi girin.
+pptx.gradient-panel.fill-cannot-saved-selected-target	Bu dolgu seçili hedef için kaydedilemiyor.
+pptx.gradient-panel.path-gradient	Yol Degradesi
+pptx.gradient-panel.linear-gradient	Doğrusal Degrade
+pptx.gradient-panel.not-supported	Desteklenmiyor
+pptx.gradient-panel.focus-left-percent	Odak Sol
+pptx.gradient-panel.focus-top-percent	Odak Üst
+pptx.gradient-panel.focus-right-percent	Odak Sağ
+pptx.gradient-panel.focus-bottom-percent	Odak Alt
+pptx.gradient-panel.angle-degrees	Açı
+pptx.gradient-panel.foreground	Ön Plan
+pptx.gradient-panel.position-percent	Konum
+pptx.gradient-panel.select-type	Tür
+pptx.insets-panel.enter-finite-number-0-more	Kenar boşlukları için 0 veya daha büyük sonlu bir sayı girin.
+pptx.paragraph-panel.target-text-has-changed-confirm	Hedef metin değişti. Girişinizi onaylayın ve paneli yeniden açın.
+pptx.insets-panel.enter-text-scale-1-100	%1-100 arasında bir metin ölçeği girin veya geçerli değeri korumak için boş bırakın.
+pptx.insets-panel.text-scale-cannot-changed-target	Bu hedef için metin ölçeği değiştirilemiyor. Ayarlar uygulanmadı.
+pptx.insets-panel.left-cm	Sol
+pptx.insets-panel.top-cm	Üst
+pptx.insets-panel.right-cm	Sağ
+pptx.insets-panel.bottom-cm	Alt
+pptx.insets-panel.text-zoom-percent-blank-keep	Metin ölçeği
+pptx.insets-panel.internal-margins-text-zoom	İç Boşluk ve Metin Yakınlaştırma
+pptx.insets-panel.columns	Sütunlar
+pptx.insets-panel.column-spacing-cm	Sütun aralığı
+pptx.insets-panel.enter-columns-1-16	Sütun sayısı için 1-16, aralık için 0 veya daha büyük bir değer girin.
+pptx.mod.fit-slide-window	Slaytı Pencereye Sığdır
+pptx.notes.click-add-notes	Not eklemek için tıklayın
+pptx.misc.enter-line-spacing-multiple	0'dan büyük bir satır aralığı çarpanı (10'a kadar) veya pt cinsinden bir değer ve 0-4000 pt arasında önce/sonra aralığı girin.
+pptx.paragraph-panel.default-line-spacing	Varsayılan Satır Aralığı
+pptx.paragraph-panel.exactly-pt	Tam
+pptx.paragraph-panel.alignment-mixed-font-sizes-keep	Karışık yazı tipi hizalaması
+pptx.paragraph-panel.line-spacing-value	Satır Aralığı Değeri
+pptx.paragraph-panel.before-pt	Önce
+pptx.paragraph-panel.after-pt	Sonra
+pptx.paragraph-panel.start-at	Başlangıç Numarası
+pptx.paragraph-panel.invalid-start-at	Başlangıç numarası 1 ile 32767 arasında bir tam sayı olmalıdır
+pptx.misc.line-paragraph-spacing	Satır ve Paragraf Aralığı
+pptx.section-panel.new-section	Yeni Bölüm
+pptx.section-panel.slide-structure-has-changed	Slayt yapısı değişti. Girişinizi onaylayın ve paneli yeniden açın.
+pptx.section-panel.enter-name	Bir ad girin
+pptx.section-panel.default-section	Varsayılan Bölüm
+pptx.section-panel.cannot-apply-because-original	Uygulanamıyor çünkü kaydederken özgün korunamaz
+pptx.shadow-panel.enter-blur-distance-0-169093	0-169093,20055118 nk arasında bulanıklık ve mesafe, 0 veya daha büyük ve 360 dereceden küçük bir açı, 6 basamaklı bir RGB rengi ve %0-100 arasında yoğunluk girin.
+pptx.shadow-panel.outer-shadow-cannot-saved-selected	Bu dış gölge seçili şekil için kaydedilemiyor.
+pptx.shadow-panel.blur-pt	Bulanıklık
+pptx.shadow-panel.distance-pt	Uzaklık
+pptx.size-panel.width-cm	Genişlik cm
+pptx.size-panel.height-cm	Yükseklik cm
+pptx.size-panel.enter-width-height-between-2	2,54 ile 142,24 cm arasında bir genişlik ve yükseklik girin.
+pptx.size-panel.keeps-position-size-shapes	Şekillerin konumunu ve boyutunu korur
+pptx.size-panel.custom-slide-size	Özel Slayt Boyutu
+pptx.slideshow.end-slide-show-click-exit	Slayt gösterisi sonu. Çıkmak için tıklayın.
+pptx.links.next-slide	Sonraki Slayt
+pptx.slideshow.last-slide	(Son slayt)
+pptx.slideshow.no-notes	(Not yok)
+pptx.timing-panel.enter-finite-numbers-duration-0	Sonlu sayılar girin: süre 0-4294967,295 sn, otomatik ilerleme 0-2147483,647 sn.
+pptx.timing-panel.target-slide-transition-settings	Hedef slayt veya geçiş ayarları değişti. Paneli yeniden açın.
+pptx.timing-panel.timing-deleted-slide	Silinen Slaytın Zamanlaması
+pptx.timing-panel.transition-duration-s	Geçiş süresi
+pptx.timing-panel.mouse-click	✓ Fare Tıklamasında
+pptx.timing-panel.mouse-click-2	Fare Tıklamasında
+pptx.timing-panel.after	✓ Sonra
+pptx.timing-panel.after-2	Sonra
+pptx.timing-panel.advance-after-s	Şu kadar sonra ilerle
+pptx.chrome.strikethrough	Üstü Çizili
+pptx.goto.section	Bölüm
+pptx.chrome.add-stop	Durak Ekle
+pptx.chrome.find-whole-words-only	Yalnızca Tam Sözcükleri Bul
+pptx.chrome.standard-4-3	Standart (4:3)
+pptx.chrome.widescreen-16-9	Geniş Ekran (16:9)
+pptx.chrome.gradient	Degrade
+pptx.chrome.pattern	Desen
+pptx.chrome.picture	Resim
+pptx.chrome.order	Sıra
+pptx.chrome.no-color	Renk Yok
+pptx.chrome.border-style-2	Kenarlık Stili
+pptx.chrome.border-color	Kenarlık Rengi
+pptx.chart-actions	Grafik Veri Girişi
+pptx.chart.apply	Uygula
+pptx.chart.cancel	İptal
+pptx.chart.data	Verileri Düzenle…
+pptx.chart.data-quick	Verileri Düzenle (Hızlı)…
+pptx.insert-chart.column	Kümelenmiş Sütun
+pptx.insert-chart.stacked-column	Yığılmış Sütun
+pptx.insert-chart.percent-stacked-column	%100 Yığılmış Sütun
+pptx.insert-chart.3d-clustered-column	3B Kümelenmiş Sütun
+pptx.insert-chart.3d-stacked-column	3B Yığılmış Sütun
+pptx.insert-chart.3d-percent-stacked-column	%100 3B Yığılmış Sütun
+pptx.insert-chart.3d-column	3B Sütun
+pptx.insert-chart.bar	Kümelenmiş Çubuk
+pptx.insert-chart.stacked-bar	Yığılmış Çubuk
+pptx.insert-chart.percent-stacked-bar	%100 Yığılmış Çubuk
+pptx.insert-chart.3d-clustered-bar	3B Kümelenmiş Çubuk
+pptx.insert-chart.3d-stacked-bar	3B Yığılmış Çubuk
+pptx.insert-chart.3d-percent-stacked-bar	%100 3B Yığılmış Çubuk
+pptx.insert-chart.line	Çizgi
+pptx.insert-chart.stacked-line	Yığılmış Çizgi
+pptx.insert-chart.percent-stacked-line	%100 Yığılmış Çizgi
+pptx.insert-chart.3d-line	3B Çizgi
+pptx.insert-chart.area	Alan
+pptx.insert-chart.stacked-area	Yığılmış Alan
+pptx.insert-chart.percent-stacked-area	%100 Yığılmış Alan
+pptx.insert-chart.3d-area	3B Alan
+pptx.insert-chart.3d-stacked-area	3B Yığılmış Alan
+pptx.insert-chart.3d-percent-stacked-area	%100 3B Yığılmış Alan
+pptx.insert-chart.pie	Pasta
+pptx.insert-chart.3d-pie	3B Pasta
+pptx.insert-chart.doughnut	Halka
+pptx.insert-chart.scatter	Dağılım
+pptx.insert-chart.scatter-smooth	Yumuşak Çizgili Dağılım
+pptx.insert-chart.scatter-lines	Düz Çizgili Dağılım
+pptx.insert-chart.bubble	Kabarcık
+pptx.insert-chart.combo-column-line	Kümelenmiş Sütun - Çizgi
+pptx.insert-chart.combo-column-line-secondary	Kümelenmiş Sütun - İkincil Eksende Çizgi
+pptx.insert-chart.combo-area-column	Yığılmış Alan - Kümelenmiş Sütun
+chart.labels.value	Değerleri Göster
+chart.labels.none	Yok
+chart.labels.center	Ortada
+chart.labels.inside-end	Uç İçinde
+chart.labels.inside-base	Taban İçinde
+chart.labels.outside-end	Uç Dışında
+chart.labels.above	Üstte
+chart.labels.below	Altta
+chart.labels.left	Solda
+chart.labels.right	Sağda
+chart.labels.best-fit	En Uygun
+chart.labels.content-menu	Etiket Seçenekleri
+chart.labels.show-value	Değer
+chart.labels.show-category	Kategori Adı
+chart.labels.show-series-name	Seri Adı
+chart.labels.show-percent	Yüzde
+chart.title.none	Yok
+chart.title.above	Grafiğin Üstünde
+chart.legend.none	Yok
+chart.legend.right	Sağ
+chart.legend.top	Üst
+chart.legend.left	Sol
+chart.legend.bottom	Alt
+pptx.chart.title-menu	Grafik Başlığı
+pptx.chart.legend-menu	Açıklama
+pptx.chart.labels-menu	Veri Etiketleri
+pptx.chart.axis-settings	Eksen Ayarları
+pptx.chart.axis-menu	Eksen
+pptx.chart.val-axis	Dikey (Değer) Ekseni
+pptx.chart.cat-axis	Yatay (Kategori) Ekseni
+pptx.chart.axis.min	En Küçük
+pptx.chart.axis.min-auto	Otomatik
+pptx.chart.axis.min-0	0'da sabit
+pptx.chart.axis.max	En Büyük
+pptx.chart.axis.max-auto	Otomatik
+pptx.chart.axis.max-100	100
+pptx.chart.axis.max-1000	1.000
+pptx.chart.axis.major	Ana Birim
+pptx.chart.axis.major-auto	Otomatik
+pptx.chart.axis.major-10	10
+pptx.chart.axis.major-20	20
+pptx.chart.axis.major-50	50
+pptx.chart.axis.major-100	100
+pptx.chart.axis.display-units	Görüntüleme Birimleri
+pptx.chart.axis.disp-none	Yok
+pptx.chart.axis.disp-hundreds	Yüzler
+pptx.chart.axis.disp-thousands	Binler
+pptx.chart.axis.disp-millions	Milyonlar
+pptx.chart.axis.disp-billions	Milyarlar
+pptx.chart.axis.log-scale	Logaritmik Ölçek
+pptx.chart.axis.reversed	Değerleri Ters Sırada Göster
+pptx.chart.trendline-menu	Trend Çizgisi
+pptx.chart.trendline.none	Yok
+pptx.chart.trendline.linear	Doğrusal
+pptx.chart.trendline.exp	Üstel
+pptx.chart.trendline.log	Logaritmik
+pptx.chart.trendline.poly	Polinom
+pptx.chart.trendline.power	Kuvvet
+pptx.chart.trendline.moving-avg	Hareketli Ortalama
+pptx.chart.trendline.disp-eq	Denklemi grafikte göster
+pptx.chart.trendline.disp-rsqr	R-kare değerini grafikte göster
+pptx.chart.error-bars-menu	Hata Çubukları
+pptx.chart.error-bars.none	Yok
+pptx.chart.error-bars.std-err	Standart Hata
+pptx.chart.error-bars.fixed	Sabit Değer
+pptx.chart.error-bars.percent	Yüzde
+pptx.chart.error-bars.std-dev	Standart Sapma
+pptx.chart.error-bars.both	İkisi
+pptx.chart.error-bars.plus	Artı
+pptx.chart.error-bars.minus	Eksi
+pptx.chart.error-bars.end-cap	Uç Çizgisini Göster
+pptx.chart.series-format-menu	Seri Biçimi
+pptx.chart.plot-area-menu	Çizim Alanı Biçimi
+pptx.chart.series.fill	Seri Dolgusu
+pptx.chart.series.outline	Seri Anahattı
+pptx.chart.series.marker	İşaretçiler
+pptx.chart.marker.none	Yok
+pptx.chart.marker.circle	Daire
+pptx.chart.marker.square	Kare
+pptx.chart.marker.diamond	Elmas
+pptx.chart.marker.triangle	Üçgen
+pptx.chart.stroke.0-75	0,75 nk
+pptx.chart.stroke.1-5	1,5 nk
+pptx.chart.stroke.2-25	2,25 nk
+pptx.chart.stroke.3-0	3 nk
+pptx.chart.stroke.4-5	4,5 nk
+pptx.chart.stroke.6-0	6 nk
+pptx.chart.plot-area.fill	Çizim Alanı Dolgusu
+pptx.chart.no-series	Seri Yok
+pptx.chart.style-menu	Grafik Stilleri
+pptx.chart.style.none	Stil Yok
+pptx.chart.style.1	Stil 1
+pptx.chart.style.2	Stil 2
+pptx.chart.style.3	Stil 3
+pptx.chart.style.4	Stil 4
+pptx.chart.style.5	Stil 5
+pptx.chart.style.6	Stil 6
+pptx.chart.style.7	Stil 7
+pptx.chart.style.8	Stil 8
+pptx.chart.palette-menu	Grafik Renkleri
+pptx.chart.palette.1	Renkli 1
+pptx.chart.palette.2	Renkli 2
+pptx.chart.palette.3	Renkli 3
+pptx.chart.palette.4	Renkli 4
+pptx.chart.palette.5	Tek Renkli 1
+pptx.chart.palette.6	Tek Renkli 2
+pptx.chart.palette.7	Tek Renkli 3
+pptx.chart.palette.8	Tek Renkli 4
+pptx.chart.palette.9	Tek Renkli 5
+pptx.chart.palette.10	Tek Renkli 6
+pptx.chart.first-angle-menu	İlk Dilimin Açısı
+pptx.chart.first-angle.0	0°
+pptx.chart.first-angle.45	45°
+pptx.chart.first-angle.90	90°
+pptx.chart.first-angle.180	180°
+pptx.chart.first-angle.270	270°
+pptx.chart.hole-size-menu	Halka Deliği Boyutu
+pptx.chart.hole-size.25	%25
+pptx.chart.hole-size.50	%50
+pptx.chart.hole-size.75	%75
+pptx.chart.bubble-scale-menu	Kabarcık Boyutu
+pptx.chart.bubble-scale.50	%50
+pptx.chart.bubble-scale.100	%100
+pptx.chart.bubble-scale.150	%150
+pptx.chart.bubble-scale.200	%200
+pptx.chart.bubble-scale.250	%250
+pptx.chart.scatter-smooth-menu	Düzgün Çizgiler
+pptx.chart.scatter-smooth.straight	Düz Çizgiler
+pptx.chart.scatter-smooth.smooth	Düzgün Çizgiler
+pptx.chrome.change-colors	Renkleri Değiştir
+pptx.chrome.change-chart-colors	Grafik Renklerini Değiştir
+pptx.chrome.series-format	Seri Biçimi
+pptx.chrome.format-data-series	Veri Serisini Biçimlendir
+pptx.chrome.plot-area	Çizim Alanı
+pptx.chrome.format-plot-area	Çizim Alanını Biçimlendir
+pptx.chrome.all-series	Tüm Seriler
+pptx.chrome.trendline	Trend Çizgisi
+pptx.chrome.error-bars	Hata Çubukları
+pptx.chrome.axis	Eksen
+pptx.chrome.format-axis	Ekseni Biçimlendir
+pptx.chart-panel.values-must-numeric-blank-auto	Değerler sayısal olmalı (otomatik için boş)
+pptx.misc.enter-number-value-leave-blank	Değer için bir sayı girin (değer olmaması için boş bırakın)
+pptx.pivot.category	Kategori
+pptx.chart-panel.series-names-categories-values	Seri adları, kategoriler ve değerler (değer olmaması için boş bırakın)
+pptx.chart-data.chart-data	Grafik Verileri
+pptx.chrome.edit-data	Verileri Düzenle
+pptx.chrome.edit-chart-data	Grafik Verilerini Düzenle
+pptx.chrome.data-labels	Veri Etiketleri
+pptx.misc.click-add-title	Başlık eklemek için tıklayın
+pptx.misc.click-add-subtitle	Alt başlık eklemek için tıklayın
+pptx.misc.click-add-text	Metin eklemek için tıklayın
+shape.rect	Dikdörtgen
+shape.roundRect	Yuvarlatılmış Dikdörtgen
+shape.ellipse	Oval
+shape.triangle	İkizkenar Üçgen
+shape.rtTriangle	Dik Üçgen
+shape.diamond	Elmas
+shape.pentagon	Beşgen
+shape.hexagon	Altıgen
+shape.rightArrow	Ok: Sağ
+shape.leftArrow	Ok: Sol
+shape.upArrow	Ok: Yukarı
+shape.downArrow	Ok: Aşağı
+shape.star5	Yıldız: 5 Köşe
+shape.wedgeRectCallout	Konuşma Balonu: Dikdörtgen
+shape.cloud	Bulut
+shape.heart	Kalp
+color.black	Siyah
+color.dark-gray	Koyu Gri
+color.gray	Gri
+color.light-gray	Açık Gri
+color.white	Beyaz
+color.dark-red	Koyu Kırmızı
+color.red	Kırmızı
+color.orange	Turuncu
+color.yellow	Sarı
+color.light-green	Açık Yeşil
+color.green	Yeşil
+color.light-blue	Açık Mavi
+color.blue	Mavi
+color.dark-blue	Koyu Mavi
+color.purple	Mor
+color.accent1	Vurgu 1 (Mavi)
+pptx.text.top	Üst
+pptx.text.middle	Orta
+pptx.text.bottom	Alt
+pptx.text.horizontal	Yatay
+pptx.text.vertical	Dikey
+pptx.text.clockwise	Tüm Metni 90° Döndür
+pptx.text.counterclockwise	Tüm Metni 270° Döndür
+pptx.text.scale100	Metin Ölçeği %100
+pptx.text.scale80	Metin Ölçeği %80
+pptx.text.scale50	Metin Ölçeği %50
+pptx.crop.left	Soldan %10 Kırp
+pptx.crop.right	Sağdan %10 Kırp
+pptx.crop.top	Üstten %10 Kırp
+pptx.crop.bottom	Alttan %10 Kırp
+pptx.crop.center	Tüm Kenarlardan %10 Kırp
+pptx.crop.aspect	En Boy Oranı
+pptx.crop.aspect.1-1	1:1 (Kare)
+pptx.crop.aspect.portrait	Dikey
+pptx.crop.aspect.2-3	2:3
+pptx.crop.aspect.3-4	3:4
+pptx.crop.aspect.3-5	3:5
+pptx.crop.aspect.4-5	4:5
+pptx.crop.aspect.9-16	9:16
+pptx.crop.aspect.landscape	Yatay
+pptx.crop.aspect.3-2	3:2
+pptx.crop.aspect.4-3	4:3
+pptx.crop.aspect.5-3	5:3
+pptx.crop.aspect.5-4	5:4
+pptx.crop.aspect.16-9	16:9
+pptx.crop.aspect.16-10	16:10
+pptx.crop.shape	Şekle Kırp
+pptx.crop.shape.rect	Dikdörtgen (Köşeler düz)
+pptx.crop.shape.round-small	Yuvarlatılmış Dikdörtgen (Küçük: %10)
+pptx.crop.shape.round-medium	Yuvarlatılmış Dikdörtgen (Orta: %20)
+pptx.crop.shape.round-large	Yuvarlatılmış Dikdörtgen (Büyük: %33)
+pptx.crop.shape.round-full	Yuvarlatılmış Dikdörtgen (Tam: %50)
+pptx.gradient.circle	Daire
+pptx.gradient.rect	Dikdörtgen
+pptx.gradient.shape	Şekil
+pptx.paragraph.font-auto	Otomatik
+pptx.paragraph.font-top	Üst
+pptx.paragraph.font-center	Ortalı
+pptx.paragraph.font-baseline	Taban
+pptx.paragraph.font-bottom	Alt
+pptx.shadow.none	Gölge Yok
+pptx.shadow.right	Sağ, 4 nk
+pptx.shadow.diagonal	Sağ Alt, 4 nk
+pptx.shadow.soft	Sağ Alt, Bulanıklık 4 nk
+pptx.text.shadow.none	Gölge Yok
+pptx.text.shadow.offset-diagonal-bottom-right	Kaydırma: Sağ Alt
+pptx.text.shadow.offset-bottom	Kaydırma: Alt
+pptx.text.shadow.offset-right	Kaydırma: Sağ
+pptx.text.shadow.offset-diagonal-bottom-left	Kaydırma: Sol Alt
+pptx.glow.none	Parıltı Yok
+pptx.glow.blue5	Mavi, 5 nk
+pptx.glow.blue10	Mavi, 10 nk
+pptx.glow.yellow10	Sarı, 10 nk
+pptx.reflection.none	Yansıma Yok
+pptx.reflection.tight	Sıkı Yansıma
+pptx.reflection.half	Yarım Yansıma
+pptx.reflection.full	Tam Yansıma
+pptx.soft-edge.none	Yumuşak Kenar Yok
+pptx.soft-edge.1pt	1 nk
+pptx.soft-edge.2-5pt	2,5 nk
+pptx.soft-edge.5pt	5 nk
+pptx.soft-edge.10pt	10 nk
+pptx.soft-edge.25pt	25 nk
+pptx.soft-edge.50pt	50 nk
+pptx.bevel.none	Pah Yok
+pptx.bevel.circle	Daire
+pptx.bevel.relaxed-inset	Rahat İç
+pptx.bevel.slope	Eğim
+pptx.bevel.cross	Çapraz
+pptx.bevel.angle	Açı
+pptx.bevel.soft-round	Yumuşak Yuvarlak
+pptx.bevel.convex	Dışbükey
+pptx.bevel.cool-slant	Eğik Eğim
+pptx.bevel.hard-edge	Sert Kenar
+pptx.bevel.art-deco	Art Deco
+pptx.3d-rotation.none	Döndürme Yok
+pptx.3d-rotation.isometric-right-up	İzometrik: Sağa Yukarı
+pptx.3d-rotation.isometric-left-up	İzometrik: Sola Yukarı
+pptx.3d-rotation.isometric-top-up	İzometrik: Üste Yukarı
+pptx.3d-rotation.off-axis-1-top	Eksen Dışı 1: Üst
+pptx.3d-rotation.off-axis-1-left	Eksen Dışı 1: Sol
+pptx.3d-rotation.off-axis-1-right	Eksen Dışı 1: Sağ
+pptx.3d-rotation.perspective-front	Perspektif: Ön
+pptx.3d-rotation.perspective-above	Perspektif: Üst
+pptx.3d-rotation.perspective-below	Perspektif: Alt
+pptx.3d-rotation.perspective-left	Perspektif: Sol
+pptx.3d-rotation.perspective-right	Perspektif: Sağ
+pptx.3d-rotation.oblique-top-left	Eğik: Sol Üst
+pptx.3d-rotation.oblique-top-right	Eğik: Sağ Üst
+pptx.3d-depth.none	Derinlik Yok
+pptx.3d-depth.10pt	10 nk
+pptx.3d-depth.20pt	20 nk
+pptx.3d-depth.36pt	36 nk
+pptx.3d-depth.72pt	72 nk
+table.new.2x2	2 satır × 2 sütun
+table.new.3x3	3 satır × 3 sütun
+table.new.3x4	3 satır × 4 sütun
+table.new.4x4	4 satır × 4 sütun
+table.new.5x5	5 satır × 5 sütun
+table.new.6x4	6 satır × 4 sütun
+table.insert-above	Üstüne Satır Ekle
+table.insert-below	Altına Satır Ekle
+table.insert-left	Soluna Sütun Ekle
+table.insert-right	Sağına Sütun Ekle
+table.remove-row	Satırı Sil
+table.remove-column	Sütunu Sil
+table.borders	Kenarlıklar
+table.borders.all	Tüm Kenarlıklar
+table.borders.none	Kenarlık Yok
+table.borders.outside	Dış Kenarlıklar
+table.borders.inside	İç Kenarlıklar
+table.borders.top	Üst Kenarlık
+table.borders.bottom	Alt Kenarlık
+table.borders.left	Sol Kenarlık
+table.borders.right	Sağ Kenarlık
+table.borders.diagonal-down	Aşağı Çapraz Kenarlık
+table.borders.diagonal-up	Yukarı Çapraz Kenarlık
+table.borders.weight	Kalınlık
+table.borders.0-5pt	0,5 nk
+table.borders.1pt	1 nk
+table.borders.1-5pt	1,5 nk
+table.borders.2-25pt	2,25 nk
+table.borders.3pt	3 nk
+table.borders.4-5pt	4,5 nk
+table.borders.6pt	6 nk
+table.borders.color	Renk
+table.borders.black	Siyah
+table.borders.white	Beyaz
+table.borders.red	Kırmızı
+table.borders.blue	Mavi
+table.borders.yellow	Sarı
+table.borders.green	Yeşil
+transition.cut	Kes
+transition.fade	Solma
+transition.push	İtme
+transition.wipe	Silme
+transition.split	Bölme
+transition.cover	Örtme
+transition.pull	Açma
+transition.randomBar	Rastgele Çubuklar
+transition.circle	Şekil
+transition.dissolve	Eriyerek Kaybolma
+transition.zoom	Yakınlaştırma
+transition.vortex	Girdap
+transition.ripple	Dalgalanma
+transition.glitter	Parıltı
+transition.wheel	Tekerlek
+transition.duration.500	Süre: 0,5 sn
+transition.duration.1000	Süre: 1 sn
+transition.duration.2000	Süre: 2 sn
+transition.after.none	Otomatik ilerleme
+transition.after.0	0 sn sonra ilerle
+transition.after.1000	1 sn sonra ilerle
+transition.after.5000	5 sn sonra ilerle
+transition.after.10000	10 sn sonra ilerle
+cap.flat	Düz
+cap.round	Yuvarlak
+cap.square	Kare
+compound.single	Tek
+compound.double	Çift
+compound.thick-thin	Kalın İnce
+compound.thin-thick	İnce Kalın
+compound.triple	Üçlü
+end.none	Yok
+end.triangle	Üçgen Ok
+end.arrow	Açık Ok
+end.stealth	Gizli Ok
+end.diamond	Elmas Ok
+end.oval	Oval Ok
+end.width	Genişlik
+end.length	Uzunluk
+end.width.small	Küçük
+end.width.medium	Orta
+end.width.large	Büyük
+end.length.small	Küçük
+end.length.medium	Orta
+end.length.large	Büyük
+order.front	Öne Getir
+order.forward	İleri Getir
+order.backward	Geri Gönder
+order.back	Arkaya Gönder
+arrange.left	Sola Hizala
+arrange.center	Ortala
+arrange.right	Sağa Hizala
+arrange.top	Üstten Hizala
+arrange.middle	Ortadan Hizala
+arrange.bottom	Alttan Hizala
+fill.gradient.0	Mavi'den Beyaza, 0°
+fill.gradient.90	Mavi'den Beyaza, 90°
+fill.gradient.180	Mavi'den Beyaza, 180°
+fill.gradient.270	Mavi'den Beyaza, 270°
+fill.path.circle	Ortadan Mavi'den Beyaza, Daire
+fill.path.rect	Ortadan Mavi'den Beyaza, Dikdörtgen
+fill.path.shape	Ortadan Mavi'den Beyaza, Şekil
+pptx.chrome.clear-all-formatting	Tüm Biçimlendirmeyi Temizle (⌘\)
+pptx.chrome.name-sec-s	{name} · {sec} sn
+pptx.chrome.count-shapes-selected	{count} şekil seçili
+pptx.chrome.pattern-preset	Desen ({preset})
+pptx.chrome.slide-index	Slayt {index}
+pptx.grid-view.slide-n	Slayt {n}
+pptx.timing-panel.transition-timing-slide-index	Slayt {index} geçiş zamanlaması
+pptx.copy-slide	Slaytı Kopyala
+pptx.cut-slide	Slaytı Kes
+pptx.paste-slide	Slaytı Yapıştır
+xlsx.new-note	Yeni Not
+xlsx.note-edit	Notu Düzenle
+xlsx.note-delete	Notu Sil
+xlsx.clear-comments	Açıklamaları ve Notları Temizle
+pptx.animation.preview	Önizleme
+pptx.animation.play-all	Tümünü Oynat
+pptx.animation.entrance	Giriş
+pptx.animation.emphasis	Vurgu
+pptx.animation.exit	Çıkış
+pptx.animation.in.appear	Görünme
+pptx.animation.in.fade	Solma
+pptx.animation.in.fly-bottom	Uçarak Girme (Alttan)
+pptx.animation.in.fly-left	Uçarak Girme (Soldan)
+pptx.animation.in.fly-right	Uçarak Girme (Sağdan)
+pptx.animation.in.fly-top	Uçarak Girme (Üstten)
+pptx.animation.in.float	Yüzerek Girme
+pptx.animation.in.float-down	Yüzerek Girme (Aşağı)
+pptx.animation.in.wipe	Silinerek Girme
+pptx.animation.in.wipe-bottom	Silinerek Girme (Alttan)
+pptx.animation.in.wipe-left	Silinerek Girme (Soldan)
+pptx.animation.in.wipe-right	Silinerek Girme (Sağdan)
+pptx.animation.in.wipe-top	Silinerek Girme (Üstten)
+pptx.animation.in.zoom	Yakınlaştırma
+pptx.animation.in.replay	Yeniden Oynat
+pptx.animation.em.spin	Döndürme
+pptx.animation.em.grow	Büyüt/Küçült
+pptx.animation.out.disappear	Kaybolma
+pptx.animation.out.fade	Solma
+pptx.animation.out.fly-bottom	Uçarak Çıkma (Alta)
+pptx.animation.out.fly-left	Uçarak Çıkma (Sola)
+pptx.animation.out.fly-right	Uçarak Çıkma (Sağa)
+pptx.animation.out.fly-top	Uçarak Çıkma (Üste)
+pptx.animation.out.float	Yüzerek Çıkma
+pptx.animation.out.float-up	Yüzerek Çıkma (Yukarı)
+pptx.animation.out.wipe	Silinerek Çıkma
+pptx.animation.out.wipe-bottom	Silinerek Çıkma (Alta)
+pptx.animation.out.wipe-left	Silinerek Çıkma (Sola)
+pptx.animation.out.wipe-right	Silinerek Çıkma (Sağa)
+pptx.animation.out.wipe-top	Silinerek Çıkma (Üste)
+pptx.animation.out.zoom	Yakınlaştırma
+pptx.animation.out.rewind	Geri Sar
+pptx.animation.start	Başlangıç
+pptx.animation.start.click	Tıklandığında
+pptx.animation.start.with	Öncekiyle Birlikte
+pptx.animation.start.after	Öncekinden Sonra
+pptx.animation.duration	Süre
+pptx.animation.duration.500	0,5 saniye
+pptx.animation.duration.1000	1 saniye
+pptx.animation.duration.2000	2 saniye
+pptx.animation.delay	Gecikme
+pptx.animation.delay.0	Yok
+pptx.animation.delay.500	0,5 saniye
+pptx.animation.delay.1000	1 saniye
+pptx.animation.delay.2000	2 saniye
+pptx.animation.repeat	Yinele
+pptx.animation.repeat.none	Yok
+pptx.animation.repeat.2	2
+pptx.animation.repeat.3	3
+pptx.animation.repeat.4	4
+pptx.animation.repeat.5	5
+pptx.animation.repeat.10	10
+pptx.animation.repeat.until-click	Sonraki tıklamaya kadar
+pptx.animation.repeat.until-end	Slayt sonuna kadar
+pptx.animation.autoreverse	Otomatik ters çevirme
+pptx.animation.rewind	Oynatma bitince geri sar
+pptx.animation.smooth	Yumuşak
+pptx.animation.smooth.none	Yok (Doğrusal)
+pptx.animation.smooth.start	Yumuşak Başlangıç (%50)
+pptx.animation.smooth.end	Yumuşak Bitiş (%50)
+pptx.animation.smooth.both	İkisi (Başlangıç ve Bitiş)
+pptx.animation.smooth-start	Yumuşak Başlangıç
+pptx.animation.smooth-end	Yumuşak Bitiş
+pptx.animation.after	Animasyondan sonra
+pptx.animation.after.hold	Göstermeye devam et
+pptx.animation.after.hide	Animasyondan sonra gizle
+pptx.animation.after.dim	Renkle soldur
+pptx.animation.after.hide-next	Sonraki tıklamada gizle
+pptx.animation.remove	Animasyonu Kaldır
+pptx.animation.order.earlier	Daha Erken Taşı
+pptx.animation.order.later	Daha Geç Taşı
+pptx.animation.trigger	Tetikleyici
+pptx.animation.trigger.click	Tıklanınca
+pptx.animation.trigger.bookmark	Yer imine tıklanınca
+pptx.animation.trigger.none	Yok
+pptx.chrome.change-shape	Şekli Değiştir
+pptx.paste-slide-keep	Slaytı Yapıştır (Kaynak Biçimlendirmesini Koru)
+table.distribute-rows	Satırları Eşit Dağıt
+table.distribute-columns	Sütunları Eşit Dağıt
+background.apply-all	Tümüne Uygula
+pptx.header-footer	Üst ve Alt Bilgi…
+pptx.header-footer.slide-number	Slayt numarası
+pptx.header-footer.don-t-show-title-slide	Başlık slaytında gösterme
+pptx.notes-marks-panel.apply-all	Tümüne Uygula
+pptx.animation.add	Animasyon Ekle
+pptx.animation.pane	Animasyon Bölmesi
+pptx.animation.path	Hareket Yolu
+pptx.animation.path.down	Çizgi (Aşağı)
+pptx.animation.path.left	Çizgi (Sol)
+pptx.animation.path.right	Çizgi (Sağ)
+pptx.animation.path.up	Çizgi (Yukarı)
+pptx.animation.other	Diğer Efekt
+pptx.animation.options-dialog	Efekt Seçenekleri…
+pptx.animation.panel.effect	Efekt
+pptx.animation.panel.timing	Zamanlama
+pptx.menu.animation	Animasyon
+pptx.animation-ui.there-no-animations-slide	Bu slaytta animasyon yok.
+pptx.selection-pane.shape-n	Şekil {n}
+pptx.animation-ui.animation-pane	Animasyon Bölmesi
+pptx.chart-data.cannot-open-chart-data	Grafik verileri açılamadı
+pptx.chart-data.cannot-apply-chart-data	Grafik verileri uygulanamadı
+pptx.selection-pane	Seçim Bölmesi
+pptx.selection-pane.hide	Gizle
+pptx.selection-pane.rename	Yeniden Adlandır
+pptx.selection-pane.show-all	Tümünü Göster
+pptx.selection-pane.hide-all	Tümünü Gizle
+pptx.selection-pane.selection-pane	Seçim Bölmesi
+pptx.selection-pane.no-shapes-slide	Bu slaytta şekil yok
+align.distributed	Dağıtılmış
+background.hide-graphics	Arka Plan Grafiklerini Gizle
+pptx.notes-marks-panel.update-automatically	Otomatik Güncelle
+pptx.link	Bağlantı…
+pptx.links.links-text-table-cells-not	Tablo hücrelerindeki metin üzerindeki bağlantılar henüz desteklenmiyor
+pptx.links.web-page-file	Web Sayfası veya Dosya
+pptx.links.place-document	Bu Belgede Yer
+pptx.links.address	Adres
+pptx.links.first-slide	İlk Slayt
+pptx.links.last-slide	Son Slayt
+pptx.links.previous-slide	Önceki Slayt
+pptx.links.last-slide-viewed	Son Görüntülenen Slayt
+pptx.links.end-show	Gösteriyi Bitir
+pptx.links.remove-link	Bağlantıyı Kaldır
+pptx.links.hyperlink	Köprü
+pptx.slide-size.landscape	Slayt Yönü: Yatay
+pptx.slide-size.portrait	Slayt Yönü: Dikey
+pptx.size-panel.keep	Koru
+pptx.size-panel.maximize	Ekrana Yay
+pptx.size-panel.ensure-fit	Sığdığından Emin Ol
+pptx.size-panel.shapes-scaled-fill-new-size	Şekiller yeni boyutu dolduracak şekilde ölçeklenir
+pptx.size-panel.shapes-scaled-fit-new-size	Şekiller yeni boyuta sığacak şekilde ölçeklenir
+pptx.theme-colors	Tema Renkleri ve Yazı Tipleri…
+pptx.theme.palette	Tema Renk Paleti
+pptx.theme.palette-selected	Tema renklerini seçili slaytlara uygula
+pptx.theme.palette.office	Office (Standart)
+pptx.theme.palette.office_2013_2022	Office 2013 - 2022
+pptx.theme.palette.aspect	Aspect
+pptx.theme.palette.apex	Apex
+pptx.theme.palette.slate	Slate
+pptx.theme.palette.median	Median
+pptx.theme.palette.orient	Orient
+pptx.theme.palette.blue	Blue II
+pptx.theme.save-theme	Geçerli Temayı Kaydet...
+pptx.theme.effects	Tema Efektleri
+pptx.theme.effects.office	Office (Standart)
+pptx.theme.effects.office-2007-2010	Office 2007 - 2010
+pptx.theme.effects.metro	Metro
+pptx.theme.effects.aspect	Aspect
+pptx.theme.effects.apex	Apex
+pptx.theme.effects.slate	Slate
+pptx.theme.effects.median	Median
+pptx.theme.effects.glossy	Glossy
+pptx.theme.effects.bubbles	Bubbles
+pptx.theme.effects.shadow	Gölge
+pptx.theme-panel.file-has-no-theme-colors	Bu dosyada tema renkleri yok
+pptx.theme-panel.enter-colors-rrggbb	Renkleri #RRGGBB biçiminde girin
+pptx.theme-panel.text-background-dark-1	Metin/Arka Plan - Koyu 1
+pptx.theme-panel.text-background-light-1	Metin/Arka Plan - Açık 1
+pptx.theme-panel.text-background-dark-2	Metin/Arka Plan - Koyu 2
+pptx.theme-panel.text-background-light-2	Metin/Arka Plan - Açık 2
+pptx.theme-panel.followed-hyperlink	Ziyaret Edilen Köprü
+pptx.theme-panel.heading-font-latin	Başlık Yazı Tipi (Latin)
+pptx.theme-panel.heading-font-east-asian	Başlık Yazı Tipi (Doğu Asya)
+pptx.theme-panel.body-font-latin	Gövde Yazı Tipi (Latin)
+pptx.theme-panel.body-font-east-asian	Gövde Yazı Tipi (Doğu Asya)
+pptx.theme-panel.theme-colors-fonts	Tema Renkleri ve Yazı Tipleri
+chart.type.column	Kümelenmiş Sütun
+chart.type.column-stacked	Yığılmış Sütun
+chart.type.column-percent	%100 Yığılmış Sütun
+chart.type.bar	Kümelenmiş Çubuk
+chart.type.bar-stacked	Yığılmış Çubuk
+chart.type.bar-percent	%100 Yığılmış Çubuk
+chart.type.line	Çizgi
+chart.type.area	Alan
+chart.type.area-stacked	Yığılmış Alan
+chart.type.pie	Pasta
+chart.type.doughnut	Halka
+chart.type.scatter	Dağılım
+chart.type.scatter-smooth	Yumuşak Çizgili Dağılım
+chart.type.bubble	Kabarcık
+pptx.chrome.chart-type	Grafik Türü
+pptx.chrome.change-chart-type	Grafik Türünü Değiştir
+pptx.chart-panel.type-combo-chart-cannot-changed	Birleşik grafiğin türü değiştirilemez
+pptx.chart-panel.chart-type-cannot-changed	Bu grafik türü değiştirilemez
+pptx.misc.cannot-convert-between-axis-charts	Eksenli grafikler ile pasta grafikler arasında dönüştürme yapılamaz
+pptx.chart-panel.cannot-convert-between-charts	Farklı türdeki grafikler arasında dönüştürme yapılamaz
+pptx.chrome.slice-angle	Dilim Açısı
+pptx.chrome.angle-first-slice	İlk Dilimin Açısı
+pptx.chrome.hole-size	Delik Boyutu
+pptx.chrome.doughnut-hole-size	Halka Deliği Boyutu
+pptx.chrome.bubble-size	Kabarcık Boyutu
+pptx.chrome.bubble-size-scale	Kabarcık Boyutu (Ölçek)
+pptx.chrome.smooth-lines	Düzgün Çizgiler
+pptx.clips.cannot-played-here	Burada oynatılamaz
+pptx.clips.file-cannot-inserted	Bu dosya eklenemiyor
+pptx.clips.web-format-unsupported	Bu dosya biçimi desteklenmiyor. Lütfen ibisOffice masaüstü sürümünü kullanın.
+pptx.clips.web-playback-failed	Tarayıcı oynatamadı ({reason})
+pptx.misc.play	Oynat
+pptx.slideshow.swap-displays	Ekranları Değiştir
+bullet.type.disc	Disk
+bullet.type.circle	Daire
+bullet.type.square	Kare
+bullet.type.box	Kutu
+bullet.type.diamond	Elmas
+bullet.type.arrow	Ok
+bullet.type.dash	Çizgi
+bullet.type.star	Yıldız
+bullet.type.starOutline	Çizgili Yıldız
+bullet.type.checkHeavy	Kalın Onay İşareti
+bullet.type.fourDiamonds	Dört Elmas
+bullet.type.sparkle	Parıltı
+bullet.type.arrowRight	Sağ Ok
+bullet.type.diamondOutline	Çizgili Elmas
+bullet.type.check	Onay İşareti
+number.type.arabicPeriod	1. 2. 3.
+number.type.arabicParenR	1) 2) 3)
+number.type.alphaLcPeriod	a. b. c.
+number.type.alphaUcPeriod	A. B. C.
+number.type.alphaLcParenR	a) b) c)
+number.type.romanLcPeriod	i. ii. iii.
+number.type.romanUcPeriod	I. II. III.
+pptx.numbering.start-at	Başlangıç
+pptx.numbering.start-at-1	1'den başlat
+pptx.numbering.start-at-2	2'den başlat
+pptx.numbering.start-at-3	3'ten başlat
+pptx.numbering.start-at-4	4'ten başlat
+pptx.numbering.start-at-5	5'ten başlat
+pptx.numbering.start-at-10	10'dan başlat
+pptx.numbering.options	Madde İşaretleri ve Numaralandırma Seçenekleri...
+pptx.index-fields.bullets	Madde İşaretleri
+pptx.chrome.bullet-symbol	Madde İşareti Simgesi
+pptx.chrome.numbering	Numaralandırma
+pptx.chrome.numbering-style	Numaralandırma Stili
+pptx.size-panel.first-slide-number	İlk Slayt Numarası
+pptx.size-panel.enter-whole-number-0-9999	İlk slayt numarası için 0 ile 9999 arasında bir tam sayı girin
+pptx.action-buttons	Eylem Düğmeleri
+pptx.action.previous	Geri veya Önceki
+pptx.action.next	İleri veya Sonraki
+pptx.action.first	Başlangıç
+pptx.action.last	Son
+pptx.action.home	Giriş
+pptx.action.return	Dönüş
+pptx.action.help	Yardım
+pptx.action.information	Bilgi
+pptx.action.document	Belge
+pptx.action.sound	Ses
+pptx.action.movie	Film
+pptx.action.blank	Özel
+pptx.frame-panel.lock-aspect-ratio	En Boy Oranını Kilitle
+pptx.default-shape	Varsayılan Şekil Olarak Ayarla (Çizgi)
+pptx.editing.set-default-shape-line	Varsayılan şekil olarak ayarla (çizgi)
+pptx.export-slide-png	Geçerli Slaytı Resim Olarak Dışa Aktar…
+pptx.export-all-slides-png	Tüm Slaytları Resim Olarak Dışa Aktar…
+pptx.export-gif	Hareketli GIF Olarak Dışa Aktar…
+pptx.export-ppsx	PowerPoint Gösterisi (.ppsx)
+pptx.export-potx	PowerPoint Şablonu (.potx)
+pptx.export-thmx	Office Teması (.thmx)
+pptx.new-from-template	Şablondan Yeni...
+pptx.outline-view	Anahat Görünümü
+pptx.notes-page-view	Not Sayfası
+pptx.thumbnails-view	Küçük Resimler
+pptx.outline.untitled	(Başlıksız Slayt)
+pptx.replace-fonts	Yazı Tiplerini Değiştir…
+pptx.replace-fonts.with	Şunu
+pptx.replace-fonts.replace	Şununla değiştir
+pptx.replace-fonts.fonts-used-presentation	Sunumda kullanılan yazı tipleri
+pptx.replace-fonts.replaced-fonts-n-location-s	{n} konumdaki yazı tipleri değiştirildi
+pptx.replace-fonts.font-replace-was-not-found	Değiştirilecek yazı tipi bulunamadı
+pptx.table-style-options	Tablo Stili Seçenekleri
+pptx.table-style	Tablo Stili
+pptx.table-style.none	Stil Yok
+pptx.table-style.grid	Tablo Kılavuzu
+pptx.table-style.medium2-accent1	Orta Stil 2 - Vurgu 1
+pptx.table-style.medium1	Orta Stil 1
+pptx.table-style.medium1-accent1	Orta Stil 1 - Vurgu 1
+pptx.table-style.light1	Açık Stil 1
+pptx.table-style.light1-accent1	Açık Stil 1 - Vurgu 1
+pptx.table-style.dark1	Koyu Stil 1
+pptx.table-style.dark1-accent1	Koyu Stil 1 - Vurgu 1
+transition.effect-options	Efekt Seçenekleri
+transition.dir.down	Alttan
+transition.dir.left	Soldan
+transition.dir.right	Sağdan
+transition.dir.up	Üstten
+transition.dir.split-in	Dikey İçe
+transition.dir.split-out	Dikey Dışa
+transition.dir.horz-in	Yatay İçe
+transition.dir.horz-out	Yatay Dışa
+transition.dir.horz	Yatay
+transition.dir.vert	Dikey
+transition.dir.in	İçe
+transition.dir.out	Dışa
+transition.dir.spokes-1	1 Kol
+transition.dir.spokes-2	2 Kol
+transition.dir.spokes-3	3 Kol
+transition.dir.spokes-4	4 Kol
+transition.dir.spokes-8	8 Kol
+pptx.show-settings-actions	Slayt Gösterisi Ayarları Girişi
+pptx.show-settings.apply	Uygula
+pptx.show-settings.cancel	İptal
+pptx.show-panel.set-up-slide-show	Slayt Gösterisini Ayarla
+pptx.show.type	Gösteri türü
+pptx.show-panel.presented-speaker-full-screen	● Sunucu tarafından sunulan (tam ekran)
+pptx.show-panel.presented-speaker-full-screen-2	Sunucu tarafından sunulan (tam ekran)
+pptx.show-panel.browsed-individual-window	● Kişi tarafından gözden geçirilen (pencere)
+pptx.show-panel.browsed-individual-window-2	Kişi tarafından gözden geçirilen (pencere)
+pptx.show-panel.browsed-kiosk-full-screen	● Kiosk'ta gözden geçirilen (tam ekran)
+pptx.show-panel.browsed-kiosk-full-screen-2	Kiosk'ta gözden geçirilen (tam ekran)
+pptx.show-panel.show-slides	Slaytları göster
+pptx.show-panel.all	● Tümü
+pptx.show-panel.all-2	Tümü
+pptx.show-panel.from	● Şu slayttan
+pptx.show-panel.from-2	Şu slayttan
+pptx.animation-ui.from	Şu slayttan
+pptx.show-panel.to	Şu slayta
+pptx.show-panel.show-options	Gösteri seçenekleri
+pptx.show-panel.loop-continuously-until-esc	☑ 'Esc' tuşuna basılana kadar sürekli döngüle
+pptx.show-panel.loop-continuously-until-esc-2	'Esc' tuşuna basılana kadar sürekli döngüle
+pptx.show-panel.show-without-animation	☑ Animasyonsuz göster
+pptx.show-panel.show-without-animation-2	Animasyonsuz göster
+pptx.show-panel.show-without-narration	☑ Anlatımsız göster
+pptx.show-panel.show-without-narration-2	Anlatımsız göster
+pptx.show-panel.use-timings	☑ Zamanlamaları kullan
+pptx.show-panel.use-timings-2	Zamanlamaları kullan
+pptx.show-panel.please-enter-valid-slide-number	Lütfen geçerli bir slayt numarası girin (1 veya daha büyük)
+pptx.misc.pause	Duraklat
+pptx.slideshow.reset	Sıfırla
+pptx.animation.options	Efekt Seçenekleri
+pptx.animation.options.tooltip	Efekt Seçenekleri
+pptx.animation.painter	Animasyon Boyacısı
+pptx.animation.painter.tooltip	Animasyon Boyacısı (animasyonları kopyalayıp yapıştırın)
+pptx.animation.opt.fly-bottom	Alttan
+pptx.animation.opt.fly-left	Soldan
+pptx.animation.opt.fly-right	Sağdan
+pptx.animation.opt.fly-top	Üstten
+pptx.animation.opt.float-up	Yukarı Süzülerek
+pptx.animation.opt.float-down	Aşağı Süzülerek
+pptx.animation.opt.wipe-bottom	Alttan
+pptx.animation.opt.wipe-left	Soldan
+pptx.animation.opt.wipe-right	Sağdan
+pptx.animation.opt.wipe-top	Üstten
+pptx.animation.opt.spin-360-cw	Saat yönünde 360°
+pptx.animation.opt.spin-360-ccw	Saat yönünün tersine 360°
+pptx.animation.opt.spin-180	Yarım dönüş (180°)
+pptx.animation.opt.spin-720	İki dönüş (720°)
+pptx.animation.opt.scale-150	Daha büyük (%150)
+pptx.animation.opt.scale-200	2 kat (%200)
+pptx.animation.opt.scale-50	Daha küçük (%50)
+pptx.animation.opt.scale-25	Çok küçük (%25)
+pptx.animation.opt.path-down	Aşağı
+pptx.animation.opt.path-left	Sola
+pptx.animation.opt.path-right	Sağa
+pptx.animation.opt.path-up	Yukarı
+pptx.alt-text	Alternatif Metin…
+pptx.alt-text.title	Başlık
+pptx.alt-text.description	Açıklama
+pptx.alt-text.hint	Ekran okuyucuların okuyacağı resim veya şeklin açıklamasını girin.
+pptx.alt-text.decorative	Süs olarak işaretle
+pptx.alt-text.decorative.hint	Süs nesnelerinin açıklamaya ihtiyacı yoktur ve ekran okuyucular bunları yoksayar.
+pptx.alt-text.apply	Uygula
+pptx.misc.laser-pointer	Lazer İşaretleyici
+pptx.misc.pen	Kalem
+pptx.misc.highlighter	Fosforlu Kalem
+pptx.misc.eraser	Silgi
+pptx.misc.clear-all-ink-slide	Slayttaki Tüm Mürekkebi Temizle
+pptx.slideshow.see-all-slides	Tüm Slaytları Gör
+pptx.misc.see-all-slides	Tüm Slaytları Gör
+pptx.grid-view.slide-sorter	Slayt Sıralayıcı
+pptx.grid-view.n-slides	{n} slayt
+pptx.gridlines	Kılavuz Çizgiler
+pptx.guides	Kılavuzlar
+pptx.snap-to-grid	Izgaraya Yasla
+pptx.snap-to-shape	Şekle Yasla
+pptx.animation.copy	Animasyon Boyacısı (Kopyala)
+pptx.animation.paste	Animasyon Boyacısı (Yapıştır)
+pptx.animation.copied	Animasyon boyacısı kopyalandı
+pptx.animation.pasted	Animasyon boyacısı yapıştırıldı
+pptx.mark-as-final	Son Olarak İşaretle
+pptx.read-only-recommended	Salt Okunur Önerilir
+pptx.infobar.final.title	Son Olarak İşaretlendi
+pptx.infobar.final.message	Bir yazar, düzenlemeyi önlemek için bu sunuyu son olarak işaretledi.
+pptx.infobar.final.edit-anyway	Yine de Düzenle
+pptx.infobar.legacy.title	[Uyumluluk Modu] (PowerPoint 97-2003)
+pptx.infobar.legacy.message	Bu sunu eski biçimde (Uyumluluk Modu) açıldı. Tüm yeni özellikleri kullanmak için geçerli biçime dönüştürün.
+pptx.infobar.legacy.convert	En Son Biçime Dönüştür
+pptx.infobar.readonly.title	Salt Okunur Önerilir
+pptx.infobar.readonly.message	Değişiklik yapmanız gerekmiyorsa yazar bu sunuyu salt okunur olarak açmanızı öneriyor.
+pptx.infobar.readonly.enable-editing	Düzenlemeyi Etkinleştir
+pptx.properties-panel.presentation-properties	Sunu Özellikleri
+pptx.properties-panel.slides	Slaytlar
+pptx.properties-panel.shapes	Şekiller
+pptx.properties-panel.notes	Notlar
+pptx.properties-panel.sections	Bölümler
+pptx.properties-panel.custom-properties	Özel Özellikler
+pptx.properties-panel.created	Oluşturulma
+pptx.properties-panel.modified	Değiştirilme
+pptx.properties-panel.author	Yazar
+pptx.properties-panel.subject	Konu
+pptx.properties-panel.fonts-section	Yazı Tipleri
+pptx.properties-panel.embed-fonts	Yazı tiplerini dosyaya göm
+pptx.inspect-document	Sunuyu Denetle…
+pptx.inspect-panel.inspect-presentation	Sunuyu Denetle
+pptx.inspect-panel.inspect-presentation-personal	Sunuyu kişisel bilgi ve gizli içerik açısından denetleyin ve kaldırın.
+pptx.inspect-panel.document-properties-personal	Belge Özellikleri ve Kişisel Bilgiler
+pptx.inspect-panel.removed-document-properties	Belge özellikleri ve kişisel bilgiler kaldırıldı.
+pptx.inspect-panel.no-document-properties-personal	Belge özellikleri veya kişisel bilgi bulunamadı.
+pptx.inspect-panel.removed-all-comments	Tüm açıklamalar kaldırıldı.
+pptx.inspect-panel.no-comments-were-found	Açıklama bulunamadı.
+pptx.inspect-panel.presentation-notes	Sunu Notları
+pptx.inspect-panel.removed-all-presentation-notes	Tüm sunu notları kaldırıldı.
+pptx.inspect-panel.no-presentation-notes-were-found	Sunu notu bulunamadı.
+pptx.inspect-panel.hidden-slides	Gizli Slaytlar
+pptx.inspect-panel.removed-hidden-slides	Gizli slaytlar kaldırıldı.
+pptx.inspect-panel.no-hidden-slides-were-found	Gizli slayt bulunamadı.
+pptx.inspect-panel.off-slide-content	Slayt Dışı İçerik
+pptx.inspect-panel.removed-off-slide-content	Slayt dışı içerik kaldırıldı.
+pptx.inspect-panel.no-off-slide-objects-were	Slayt dışında nesne bulunamadı.
+pptx.inspect.remove-all	Tümünü Kaldır
+pptx.inspect-panel.reinspect	Yeniden Denetle
+pptx.inspect-panel.reinspection-complete	Yeniden denetleme tamamlandı.
+pptx.accessibility-panel.accessibility	Erişilebilirlik
+pptx.accessibility-panel.check-presentation-accessibility	Herkesin kolayca okuyabilmesi için sunuyu erişilebilirlik sorunları açısından denetleyin.
+pptx.accessibility-panel.no-accessibility-issues-found	Erişilebilirlik sorunu bulunamadı.
+pptx.accessibility-panel.all-images-have-alternative-text	Tüm resimlerin alternatif metni, tabloların başlık satırı ve slaytların başlığı var.
+pptx.slide.add-hidden-title	Gizli Slayt Başlığı Ekle
+pptx.accessibility-panel.add-hidden-title	Gizli Başlık Ekle
+pptx.links.screentip	Ekran İpucu
+pptx.links.screentip-text	Ekran ipucu metni
+pptx.reading-order	Okuma Sırası
+pptx.reading-order-pane.reading-order	Okuma Sırası
+pptx.reading-order-pane.order-which-objects-will-read	Nesnelerin ekran okuyucular tarafından yukarıdan aşağıya okunma sırası.
+pptx.reading-order-pane.decorative-skipped	Süs (Atlanır)
+pptx.reading-order-pane.move-up-read-earlier	Yukarı Taşı (Daha Erken Oku)
+pptx.reading-order-pane.move-down-read-later	Aşağı Taşı (Daha Geç Oku)
+pptx.reading-order-pane.auto-order-top-bottom	Otomatik Sıra (Üstten Alta)
+pptx.reading-order-pane.automatically-orders-reading-order	Okuma sırasını başlık önce olacak şekilde, sonra slayttaki yerleşime göre otomatik düzenler.
+pptx.reading-order-pane.selection-pane	Seçim Bölmesi…
+pptx.reading-order-pane.open-selection-pane-manage-z	Z sırasını ve görünürlüğü yönetmek için Seçim Bölmesi'ni açın.
+pptx.accessibility-panel.check-reading-order	Okuma Sırasını Denetle
+pptx.accessibility-panel.check-reading-order-pane-ensure	Ekran okuyucular için nesnelerin mantıksal bir sırayla sunulduğundan emin olmak için Okuma Sırası bölmesini denetleyin.
+pptx.proofing-language	Yazım Denetimi Dili
+pptx.proofing-lang.ja-JP	Japonca
+pptx.proofing-lang.en-US	İngilizce (ABD)
+pptx.proofing-lang.en-GB	İngilizce (İngiltere)
+pptx.proofing-lang.zh-CN	Çince (Basitleştirilmiş)
+pptx.proofing-lang.zh-TW	Çince (Geleneksel)
+pptx.proofing-lang.fr-FR	Fransızca
+pptx.proofing-lang.de-DE	Almanca
+pptx.proofing-lang.es-ES	İspanyolca
+pptx.proofing-lang.ko-KR	Korece
+pptx.proofing-lang.it-IT	İtalyanca
+pptx.proofing-lang.none	Dil Denetlenmesin
+transition.sound	Ses
+transition.sound.none	[Ses Yok]
+transition.sound.applause	Alkış
+transition.sound.arrow	Ok
+transition.sound.bomb	Bomba
+transition.sound.breeze	Esinti
+transition.sound.camera	Kamera
+transition.sound.cash-register	Kasa
+transition.sound.chime	Zil
+transition.sound.click	Tıklama
+transition.sound.coin	Madeni Para
+transition.sound.drum-roll	Davul Vuruşu
+transition.sound.explosion	Patlama
+transition.sound.hammer	Çekiç
+transition.sound.laser	Lazer
+transition.sound.push	İtme
+transition.sound.suction	Emiş
+transition.sound.typewriter	Daktilo
+transition.sound.voltage	Voltaj
+transition.sound.wind	Rüzgâr
+transition.sound.stop	[Önceki Sesi Durdur]
+transition.sound.loop	Sonraki sese kadar döngüle
+pptx.chrome.transition-effect-options	Geçiş Efekti Seçenekleri
+pptx.chrome.effect-options	Efekt Seçenekleri
+pptx.chrome.transition-sound	Geçiş Sesi
+pptx.editing.sound	Ses
+pptx.chrome.picture-color	Resim Rengi
+pptx.chrome.brightness-contrast	Parlaklık ve Kontrast
+pptx.chrome.artistic-effects	Sanatsal Efektler
+pptx.custom-format.borders	Kenarlıklar
+pptx.chrome.table-styles	Tablo Stilleri
+pptx.chrome.table-style-options	Tablo Stili Seçenekleri
+pptx.clip.playback	Oynatma
+pptx.clip.play	Oynat/Duraklat
+pptx.clip.bar.play	Oynat
+pptx.clip.bar.pause	Duraklat
+pptx.clip.bar.seek	Konuma Git
+pptx.clip.bar.back	Başa Dön
+pptx.clip.bar.mute	Sesi Kapat
+pptx.clip.bar.unmute	Sesi Aç
+pptx.clip.bar.volume	Ses Düzeyi
+pptx.clip.bar.time	{current} / {total}
+pptx.clip.start	Başlangıç
+pptx.clip.start.on-click	Tıklandığında
+pptx.clip.start.auto	Otomatik
+pptx.clip.volume	Ses Düzeyi
+pptx.clip.volume.high	Yüksek
+pptx.clip.volume.medium	Orta
+pptx.clip.volume.low	Düşük
+pptx.clip.volume.mute	Sessiz
+pptx.clip.loop	Durdurulana kadar döngüle
+pptx.clip.rewind	Oynatmadan sonra geri sar
+pptx.clip.fullscreen	Tam ekran oynat
+pptx.clip.hide-stopped	Oynatılmadığında gizle
+pptx.clip.hide-show	Gösteri sırasında gizle
+pptx.clip.play-across	Slaytlar arasında oynat
+pptx.clip.background	Arka planda oynat
+pptx.clip.poster	Kapak Karesi
+pptx.clip.poster.from-file	Dosyadan resim...
+pptx.clip.poster.reset	Sıfırla
+pptx.clip.trim	Kırpma
+pptx.clip.trim.none	Kırpma Yok
+pptx.clip.trim.start-1s	İlk 1 sn'yi kes
+pptx.clip.trim.start-2s	İlk 2 sn'yi kes
+pptx.clip.trim.start-5s	İlk 5 sn'yi kes
+pptx.clip.trim.first-5s	Yalnızca ilk 5 sn
+pptx.clip.trim.first-10s	Yalnızca ilk 10 sn
+pptx.clip.fade	Solma
+pptx.clip.fade-in	Solarak Belirme
+pptx.clip.fade-out	Solarak Kaybolma
+pptx.clip.fade.none	Yok
+pptx.clip.fade.05s	0,5 sn
+pptx.clip.fade.1s	1,0 sn
+pptx.clip.fade.2s	2,0 sn
+pptx.clip.bookmarks	Yer İmleri
+pptx.clip.bookmark.add	Yer İmi Ekle
+pptx.clip.bookmark.clear	Tüm Yer İmlerini Temizle
+pptx.video.styles	Video Stilleri
+pptx.video.shape	Video Şekli
+pptx.video.effects	Video Efektleri
+pptx.video.style.none	Stil Yok
+pptx.video.style.simple-white	Basit Çerçeve, Beyaz
+pptx.video.style.simple-black	Basit Çerçeve, Siyah
+pptx.video.style.rounded	Yuvarlatılmış Dikdörtgen
+pptx.video.style.rounded-frame	Yuvarlatılmış Çerçeve
+pptx.video.style.shadow	Dış Gölge
+pptx.video.style.reflection	Yansıma
+pptx.video.style.rounded-reflection	Yansımalı Yuvarlatılmış
+pptx.video.style.rounded-shadow	Gölgeli Yuvarlatılmış
+pptx.video.style.soft-edge	Yumuşak Kenar
+pptx.video.reset-effects	Videoyu Sıfırla
+pptx.insert.wordart	WordArt
+pptx.insert.wordart-styles	WordArt Stilleri
+pptx.text.warp	Dönüştür
+pptx.text.wordart-styles	WordArt Stilleri
+pptx.wordart.style1	Dolgu: Siyah, Metin 1
+pptx.wordart.style2	Dolgu: Mavi, Vurgu 1, Gölge
+pptx.wordart.style3	Dolgu: Turuncu, Vurgu 2, Anahat
+pptx.wordart.style4	Dolgu: Beyaz, Anahat: Siyah
+pptx.wordart.style5	Dolgu: Altın, Gölge
+pptx.wordart.style6	Dolgu: Mavi, Anahat: Beyaz, Gölge
+pptx.text.warp.none	Dönüştürme Yok
+pptx.text.warp.plain	Düz
+pptx.text.warp.arch-up	Yukarı Kavis
+pptx.text.warp.arch-down	Aşağı Kavis
+pptx.text.warp.circle	Daire
+pptx.text.warp.button	Düğme
+pptx.text.warp.curve-up	Yukarı Eğri
+pptx.text.warp.curve-down	Aşağı Eğri
+pptx.text.warp.wave1	Dalga 1
+pptx.text.warp.wave2	Dalga 2
+pptx.text.warp.double-wave1	Çift Dalga 1
+pptx.text.warp.inflate	Şişir
+pptx.text.warp.deflate	Küçült
+pptx.text.warp.stop	Dur
+pptx.text.warp.triangle	Üçgen
+pptx.text.warp.triangle-inverted	Ters Üçgen
+pptx.text.warp.chevron	Şevron
+pptx.text.warp.chevron-inverted	Ters Şevron
+pptx.text.warp.fade-right	Sağa Doğru Soluklaş
+pptx.text.warp.fade-left	Sola Doğru Soluklaş
+pptx.text.warp.fade-up	Yukarı Doğru Soluklaş
+pptx.text.warp.fade-down	Aşağı Doğru Soluklaş
+pptx.insert.screenshot	Ekran Görüntüsü
+pptx.insert.screenshot.available-windows	Kullanılabilir Pencereler
+pptx.insert.screenshot.clipping	Ekran Kırpma…
+pptx.insert.screenshot.clipboard	Panodan Ekran Görüntüsü
+pptx.insert.icon	Simgeler…
+pptx.icon-category.arrows	Oklar ve Gezinme
+pptx.icon-category.business	İş ve Ofis
+pptx.icon-category.media	Medya ve İletişim
+pptx.icon-category.symbols	Simgeler ve Durum
+pptx.icon.arrow-right	Sağ Ok
+pptx.icon.arrow-left	Sol Ok
+pptx.icon.arrow-up	Yukarı Ok
+pptx.icon.arrow-down	Aşağı Ok
+pptx.icon.arrow-right-alt	Sağ Ok (İnce)
+pptx.icon.turn-right	Sağa Dön
+pptx.icon.swap-horiz	Yatay Değiştir
+pptx.icon.document	Belge
+pptx.icon.folder	Klasör
+pptx.icon.chart	Grafik
+pptx.icon.table	Tablo
+pptx.icon.bar-chart	Çubuk Grafik
+pptx.icon.schedule	Takvim
+pptx.icon.edit	Düzenle
+pptx.icon.save	Kaydet
+pptx.icon.print	Yazdır
+pptx.icon.search	Ara
+pptx.icon.image	Resim
+pptx.icon.movie	Film
+pptx.icon.music	Müzik
+pptx.icon.camera	Kamera
+pptx.icon.play	Oynat
+pptx.icon.link	Bağlantı
+pptx.icon.globe	Küre
+pptx.icon.chat	Sohbet Balonu
+pptx.icon.presentation	Sunum
+pptx.icon.check	Onay
+pptx.icon.close	Kapat
+pptx.icon.add	Ekle
+pptx.icon.info	Bilgi
+pptx.icon.help	Yardım
+pptx.icon.settings	Ayarlar
+pptx.icon.palette	Palet
+pptx.icon.lock	Kilit
+pptx.icon.sparkle	Parıltı
+pptx.icon.badge	Rozet
+slideshow.ink.title	Kalem Açıklamaları
+slideshow.ink.prompt	Kalem açıklamalarınızı saklamak istiyor musunuz?
+slideshow.ink.keep	Sakla
+slideshow.ink.discard	At
+pptx.insert.zoom	Yakınlaştırma
+pptx.insert.slide-zoom	Slayt Yakınlaştırma…
+pptx.insert.section-zoom	Bölüm Yakınlaştırma…
+pptx.zoom.dialog.title	Slayt Yakınlaştırma Ekle
+pptx.zoom.dialog.prompt	Geçerli slaytta yakınlaştırmak istediğiniz slaytı seçin
+pptx.zoom.section.dialog.title	Bölüm Yakınlaştırma Ekle
+pptx.zoom.section.dialog.prompt	Geçerli slaytta yakınlaştırmak istediğiniz bölümü seçin
+pptx.zoom.summary.dialog.title	Özet Yakınlaştırma Ekle
+pptx.zoom.summary.dialog.prompt	Özet Yakınlaştırmaya eklenecek slaytları seçin
+pptx.insert.summary-zoom	Özet Yakınlaştırma...
+pptx.zoom.insert	Ekle
+pptx.zoom.cancel	İptal
+pptx.zoom.return-to-zoom	Yakınlaştırmaya Dön
+pptx.zoom.change-image	Yakınlaştırma Resmini Değiştir...
+pptx.zoom.reset-image	Yakınlaştırma Resmini Sıfırla
+pptx.zoom.background	Yakınlaştırma Arka Planı
+pptx.zoom.duration	Süre
+pptx.zoom.duration-500	0,50 saniye
+pptx.zoom.duration-1000	1,00 saniye
+pptx.zoom.duration-1500	1,50 saniye
+pptx.zoom.duration-2000	2,00 saniye
+pptx.zoom.duration-2500	2,50 saniye
+pptx.chrome.radar	Radar
+pptx.chrome.filled-radar	Dolgulu Radar
+pptx.compat.recheck	Yeniden denetle
+pptx.compat.summary-hint	PowerPoint'in önceki sürümlerinin desteklemediği özellikleri denetler.
+pptx.compat.no-issues	Uyumluluk sorunu bulunamadı.
+pptx.compat.clean-desc	Bu sunu, PowerPoint'in önceki sürümleriyle tam olarak uyumludur.
+pptx.compat.significant-loss	Önemli işlev kaybı
+pptx.compat.minor-loss	Küçük doğruluk kaybı
+pptx.compat.media-title	Bağlantılı Medya (Video/Ses)
+pptx.compat.media-desc	Medya, bağlantılı dosyası olmayan bir bilgisayarda oynatılmaz. Sunuyla birlikte taşımak için dosyayı gömün.
+pptx.compat.svg-title	SVG Grafik
+pptx.compat.svg-desc	SVG resimleri PowerPoint 2016 ve önceki sürümlerde desteklenmez; raster resimlere dönüştürülür veya kaybolur.
+pptx.compat.advanced-chart-title	Modern Grafik Türü
+pptx.compat.advanced-chart-desc	Bu grafikler PowerPoint'in önceki sürümlerinde düzenlenemez ve durağan resim olarak görüntülenir.
+pptx.compat.text-warp-title	WordArt Metin Dönüşümü
+pptx.compat.text-warp-desc	Metin dönüşümleri önceki sürümlerde standart metin efektlerine dönüştürülür.
+pptx.compat.cust-geom-title	Özel Geometri
+pptx.compat.cust-geom-desc	Özel şekil yolları önceki sürümlerde yaklaşık olabilir veya düzenlenemez olabilir.
+pptx.compat.effects-title	Gelişmiş Görsel Efektler (Yansıma/Yumuşak Kenar/Pah)
+pptx.compat.effects-desc	Bu görsel efektler önceki sürümlerde sadeleştirilir veya kaldırılır.
+pptx.clip.captions	Altyazılar
+pptx.clip.caption.add	Altyazı Ekle…
+pptx.clip.caption.clear	Tüm Altyazıları Kaldır
+pptx.autorecover-settings	Otomatik Kurtarma Ayarları…
+pptx.recover-unsaved	Kaydedilmemiş Sunuları Kurtar…
+pptx.autorecover.settings-title	Otomatik Kurtarma Ayarları
+pptx.autorecover.section-general	Genel Ayarlar
+pptx.autorecover.enable-label	Otomatik kurtarma bilgilerini her şu sürede bir kaydet
+pptx.autorecover.minutes-label	dakika (1-120)
+pptx.autorecover.keep-unsaved-label	Kaydetmeden kapatırsam son otomatik kurtarılan sürümü sakla
+pptx.autorecover.location-label	Otomatik kurtarma dosya konumu
+pptx.autorecover.reset-location-btn	Varsayılana Sıfırla
+pptx.autorecover.section-presentation	Sunu İstisnaları
+pptx.autorecover.disable-presentation-label	Otomatik kurtarmayı yalnızca bu sunu için devre dışı bırak
+pptx.autorecover.save-now-btn	Şimdi Otomatik Kurtarma Anlık Görüntüsünü Kaydet
+pptx.autorecover.cancel	İptal
+pptx.autorecover.save-btn	Ayarları Kaydet
+pptx.autorecover.saved-msg	Otomatik kurtarma ayarları kaydedildi
+pptx.autorecover.now-done	Otomatik kurtarma anlık görüntüsü kaydedildi
+pptx.autorecover.now-failed	Otomatik kurtarma anlık görüntüsü kaydedilemedi
+pptx.autorecover.error-interval	Aralık 1 ile 120 dakika arasında olmalıdır
+pptx.autorecover.error-path	Belirtilen klasör oluşturulamadı
+pptx.autorecover.banner-title	KURTARILAN SUNU
+pptx.autorecover.banner-desc	Bu, kaydedilmemiş bir otomatik kurtarma sürümüdür. Değişikliklerinizi korumak için lütfen yeni bir dosya olarak kaydedin.
+pptx.autorecover.save-as	Farklı Kaydet…
+pptx.autorecover.discard	Kapat
+pptx.recover.panel-title	Kaydedilmemiş Sunuları Kurtar
+pptx.recover.empty	Otomatik kurtarılan sunu bulunamadı
+pptx.recover.refresh-btn	Yenile
+pptx.recover.open-btn	Aç
+pptx.recover.delete-btn	Sil
+pptx.recover.opened-status	Kurtarılan sunu açıldı
+pptx.recover.open-failed	Dosya açılamadı
+pptx.recover.delete-done	Kurtarma dosyası silindi
+pptx.recover.delete-failed	Kurtarma dosyası silinemedi
+
+pptx.layout.rename	Düzeni Yeniden Adlandır…
+pptx.layout.duplicate	Düzeni Çoğalt
+pptx.layout-panel.layout-not-found	Düzen bulunamadı
+pptx.misc.layout-name	Düzen Adı
+pptx.layout-panel.copy-name	{name} kopyası
+pptx.layout.masters	Slayt Ana Öğelerini Yönet
+pptx.layout.master.rename	Ana Öğeyi Yeniden Adlandır…
+pptx.layout.master.duplicate	Ana Öğeyi Çoğalt
+pptx.layout.master.remove	Ana Öğeyi Sil
+pptx.print-panel.slides-print	Yazdırılacak Slaytlar
+pptx.print-panel.current-slide	Geçerli Slayt
+pptx.print-panel.custom-range	Özel Aralık
+pptx.print-panel.slides-placeholder	örn. 1,3,5-8
+pptx.print-panel.full-page-slides	Tam Sayfa Slaytlar
+pptx.print-panel.handouts-n-slides-per-page	Dağıtım Notları (Sayfa Başına {n} Slayt)
+pptx.print-panel.color	Renkli
+pptx.print-panel.grayscale	Gri Tonlama
+pptx.print-panel.pure-black-white	Yalnızca Siyah ve Beyaz
+pptx.print-panel.frame-slides	Slaytları Çerçevele
+pptx.print-panel.print	Yazdır
+pptx.print-panel.enter-slides-like-1-3	1'den {n}'e kadar olan slaytları 1,3,5-8 gibi girin
+pptx.merge	Şekilleri Birleştir
+pptx.merge.union	Birleşim
+pptx.merge.combine	Birleştir
+pptx.merge.fragment	Parçala
+pptx.merge.intersect	Kesişim
+pptx.merge.subtract	Çıkar
+pptx.notes-header-footer	Notlar Üstbilgisi ve Altbilgisi…
+pptx.notes-marks-panel.notes-header-footer	Notlar Üstbilgisi ve Altbilgisi
+pptx.edit-points	Noktaları Düzenle
+pptx.picture.compress	Resimleri Sıkıştır…
+pptx.compress.compression-options	Sıkıştırma Seçenekleri
+pptx.compress.delete-cropped-areas-pictures	Resimlerin kırpılmış alanlarını sil
+pptx.compress.apply-only-selected-pictures	Yalnızca seçili resimlere uygula
+pptx.compress.resolution	Çözünürlük
+pptx.compress.print-220-ppi	Yazdırma (220 ppi)
+pptx.compress.web-150-ppi	Web (150 ppi)
+pptx.compress.e-mail-96-ppi	E-posta (96 ppi)
+pptx.compress.compress-pictures	Resimleri Sıkıştır
+pptx.compress.no-pictures-can-made-smaller	Hiçbir resim küçültülemez
+pptx.compress.compressed-n-picture-s-before	{n} resim sıkıştırıldı ({before} KB'den {after} KB'ye)
+transition.morph	Morf
+transition.dir.by-object	Nesneler
+transition.dir.by-word	Sözcükler
+transition.dir.by-char	Karakterler
+pptx.video-link	Video (Dosyaya Bağlantı)…
+pptx.audio-link	Ses (Dosyaya Bağlantı)…
+pptx.clips.linked-file-was-not-found	Bağlantılı dosya bulunamadı: {path}
+pptx.clips.linking-file-not-available-here	Burada bir dosyaya bağlantı verilemez
+pptx.spelling.check	Yazım denetimi…
+pptx.autocorrect-options	Otomatik Düzeltme Seçenekleri…
+pptx.math.title	Denklem
+pptx.math.hint	Denklemi doğrusal biçimde (UnicodeMath) veya LaTeX ile yazın (örn. a/b, \frac{a}{b}, x^2, \sqrt{x+1}, \sum_{i=1}^n x)
+pptx.math.insert	Ekle
+pptx.ink.pen	Kalem
+pptx.ink.pencil	Kurşun Kalem
+pptx.ink.highlighter	Vurgulayıcı
+pptx.ink.eraser	Silgi
+pptx.ink.ruler	Cetvel
+pptx.ink.ruler-angle	Açı
+pptx.ink.ruler-length	Uzunluk
+pptx.ink.ruler-level	Düzey
+pptx.ink.replay	Yeniden Oynat
+pptx.ink.replayed	Kalem yeniden oynatma animasyonu ayarlandı
+pptx.ink.to-shape	Kalemi Şekle Çevir
+pptx.ink.to-text	Kalemi Metne Çevir
+pptx.ink.to-math	Kalemi Denkleme Çevir
+pptx.ink.message.converted-text	Kalem metne çevrildi
+pptx.ink.message.converted-math	Kalem denkleme çevrildi
+pptx.spelling-panel.spelling	Yazım
+pptx.spelling-panel.suggestions	Öneriler
+pptx.spelling-panel.no-suggestions	Öneri yok
+pptx.spelling-panel.change-all	Tümünü Değiştir
+pptx.spelling-panel.ignore	Yoksay
+pptx.spelling-panel.ignore-all	Tümünü Yoksay
+pptx.spelling-panel.add-dictionary	Sözlüğe Ekle
+pptx.spelling-panel.spell-checking-not-available	Bu ortamda yazım denetimi kullanılamıyor
+pptx.spelling-panel.no-spelling-errors-found	Yazım hatası bulunamadı
+pptx.print-panel.landscape-handouts	Yatay dağıtım notları
+pptx.print-panel.vertical-order-handouts	Dikey sırada dağıtım notları
+pptx.master-view	Slayt Ana Öğesi
+pptx.master-view.slide-master	Slayt Ana Öğesi
+pptx.master-view.master-document-cannot-edited-yet	Bu belgenin ana öğesi henüz düzenlenemez
+pptx.master-view.there-no-slide-master	Slayt ana öğesi yok
+pptx.master-view.slide-master-view-undo-history	Slayt Ana Öğesi görünümü: kapatıldığında geri alma geçmişi temizlenir
+pptx.master-view.slide-master-name	Slayt Ana Öğesi: {name}
+pptx.master-view.close-master-view	Ana Öğe Görünümünü Kapat
+pptx.master-view.master-could-not-saved-error	Ana öğe kaydedilemedi: {error}
+pptx.master-view.slide-master-view-closed-undo	Slayt Ana Öğesi görünümü kapatıldı (geri alma geçmişi temizlendi)
+pptx.misc.close-slide-master-view-before	Kaydetmeden önce Slayt Ana Öğesi görünümünü kapatın
+pptx.master-view.size-pt	Boyut
+pptx.master-view.color-rrggbb	Renk (RRGGBB)
+pptx.master-view.text-styles	Metin Stilleri
+pptx.master-view.body	Gövde
+pptx.master-view.level	Düzey
+pptx.master-view.apply-style	Bu stili uygula
+pptx.notes-format	Not Metni Biçimlendirme
+pptx.notes-format.notes-document-cannot-formatted	Bu belgenin notları henüz biçimlendirilemez
+pptx.notes-format.notes-formatting-undo-history	Not biçimlendirme: kapatıldığında geri alma geçmişi temizlenir
+pptx.notes-format.notes-could-not-saved-error	Notlar kaydedilemedi: {error}
+pptx.notes-format.notes-formatting-closed-undo	Not biçimlendirme kapatıldı (geri alma geçmişi temizlendi)
+pptx.notes-format.select-notes-text-set-bold	Not metnini seçin ve slayt metninde yaptığınız gibi kalın, renk, boyut, madde işareti vb. ayarlayın.
+pptx.notes-format.notes-formatting	Not Biçimlendirme
+pptx.notes-format.close-notes-formatting	Biçimlendirme modundan çık
+pptx.notes.edit-notes-formatting	Not Biçimlendirmeyi Düzenle
+pptx.animation.path.custom	Özel Yol
+pptx.path-draw.custom-path-click-slide-place	Özel yol: noktaları yerleştirmek için slayta tıklayın; bitirmek için çift tıklayın veya Enter'a basın (iptal için Esc)
+pptx.smartart-to-shapes	SmartArt'ı Şekillere Dönüştür
+pptx.smartart.smartart-has-parts-cannot	Bu SmartArt'ın şekillere dönüştürülemeyen bölümleri var
+pptx.animation.build	Metin Animasyonu
+pptx.animation.build.whole	Tek Nesne Olarak
+pptx.animation.build.paragraph	Paragrafa Göre
+pptx.handout-master	Dağıtım Notu Ana Öğesi
+pptx.notes-format.handout-master-undo-history	Dağıtım notu ana öğesi: kapatıldığında geri alma geçmişi temizlenir
+pptx.notes-format.handout-master-closed-undo-history	Dağıtım notu ana öğesi kapatıldı (geri alma geçmişi temizlendi)
+pptx.notes-format.move-resize-boxes-set-size	Kutuları taşıyın ve boyutlandırın; metinlerinin boyutunu, rengini ve hizalamasını ayarlayın (üst bilgi sol üstte, tarih sağ üstte, alt bilgi sol altta, sayfa numarası sağ altta). Yazdırılan dağıtım notları bunları kullanır.
+pptx.notes-format.close-handout-master	Biçimlendirme modundan çık
+pptx.notes-format.handout-master	Dağıtım Notu Ana Öğesi
+pptx.print-panel.notes-pages-1-slide-its	Not sayfaları (sayfa başına notlarıyla birlikte 1 slayt)
+pptx.modify-password	Değiştirme Parolası…
+pptx.infobar.modify.title	Değiştirme Parolası
+pptx.infobar.modify.message	Bu dosya değiştirme parolasıyla korunuyor. Düzenlemek için parolayı girin.
+pptx.infobar.modify.unlock	Düzenlemek için Parola Girin…
+pptx.modify-password.password-modify-uses-method-not	Bu değiştirme parolası desteklenmeyen bir yöntem kullanıyor
+pptx.modify-password.password-information-file-damaged	Dosyadaki parola bilgileri bozuk
+pptx.modify-password.password-was-accepted-you-can	Parola kabul edildi. Artık düzenleyebilirsiniz
+pptx.modify-password.password-modify-set-goes-into	Değiştirme parolası ayarlandı (kaydettiğinizde dosyaya yazılır)
+pptx.modify-password.password-modify-removed	Değiştirme parolası kaldırıldı
+pptx.password-window.enter-password-modify	Değiştirme Parolasını Girin
+pptx.password-window.set-password-modify	Değiştirme Parolasını Ayarlayın
+pptx.password-window.password-needed-edit-file	Dosyayı düzenlemek için parola gerekli
+pptx.password-window.password-needed-edit-file-2	Bu dosyayı düzenlemek için parola gerekli
+pptx.password-window.open-read-only	&Salt Okunur Aç
+pptx.password-window.remove-password-modify	Değiştirme &Parolasını Kaldır
+pptx.insert-chart.waterfall	Şelale
+pptx.insert-chart.histogram	Histogram
+pptx.insert-chart.pareto	Pareto
+pptx.insert-chart.funnel	Huni
+table.cell-size	Hücre Boyutu…
+pptx.cell-size-panel.row-height-cm	Satır yüksekliği
+pptx.cell-size-panel.column-width-cm	Sütun genişliği
+pptx.cell-size-panel.cell-size	Hücre Boyutu
+pptx.cell-size-panel.height-width-must-numbers-0	Yükseklik ve genişlik 0,25 ile 1584 cm arasında sayılar olmalıdır
+pptx.align.to-slide	Slayda Hizala
+pptx.autorecover.wasm-save-unsupported	Otomatik kurtarma kaydetme web sürümünde kullanılamaz.
+color.palette.theme	Tema Renkleri
+color.palette.standard	Standart Renkler
+color.palette.recent	Son Kullanılan Renkler
+color.theme.bg1	Arka Plan 1
+color.theme.text1	Metin 1
+color.theme.bg2	Arka Plan 2
+color.theme.text2	Metin 2
+color.theme.accent1	Vurgu 1
+color.theme.accent2	Vurgu 2
+color.theme.accent3	Vurgu 3
+color.theme.accent4	Vurgu 4
+color.theme.accent5	Vurgu 5
+color.theme.accent6	Vurgu 6
+color.theme.lighter	{name}, %{n} daha açık
+color.theme.darker	{name}, %{n} daha koyu
+_pptx.title-value	Başlık: {value}
+_pptx.author-value	Yazar: {value}
+_pptx.subject-value	Konu: {value}
+_pptx.keywords-value	Anahtar sözcükler: {value}
+_pptx.comments-value	Açıklamalar: {value}
+_pptx.category-value	Kategori: {value}
+_pptx.manager-value	Yönetici: {value}
+_pptx.company-value	Şirket: {value}
+_pptx.last-modified-by-value	Son Değiştiren: {value}
+_pptx.custom-properties-count	Özel Özellikler ({count})
+_pptx.found-details	Bulunan: {details}
+_pptx.count-comments-found	{count} açıklama bulundu
+_pptx.speaker-notes-found-on-count-slides	{count} slaytta konuşmacı notu bulundu
+_pptx.count-hidden-slides-found	{count} gizli slayt bulundu
+_pptx.count-off-slide-objects-found	{count} slayt dışı nesne bulundu
+_pptx.series-number	Seri {number}
+_pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
+_pptx.count-slides	({count} slayt)
+_pptx.shape-n	Şekil {n}
+_pptx.n-times	🔁{n} kez
+_pptx.start-s-end-s	{start}sn–{end}sn
+_pptx.value-s	{value}sn
+_pptx.on-click-name	⚡️ Tıklandığında: {name}
+_pptx.on-bookmark-bookmark	🔖 Yer İşaretinde: {bookmark}
+_pptx.recovered-file-name	[Kurtarıldı] {file_name}
+_pptx.slide-slide-num-missing-slide-title	Slayt {slide_num}: Slayt başlığı eksik
+_pptx.slide-slide-num-missing-alternative-text-shape-n	Slayt {slide_num}: Alternatif metin eksik ({shape_name})
+_pptx.slide-slide-num-media-is-missing-captions-shape	Slayt {slide_num}: Medyada altyazı eksik ({shape_name})
+_pptx.slide-slide-num-table-header-row-is-not-set	Slayt {slide_num}: Tablo üstbilgi satırı ayarlanmamış
+_pptx.slide-slide-num-use-descriptive-link-text-displa	Slayt {slide_num}: Açıklayıcı bağlantı metni kullanın ({display_label})
+_pptx.slide-slide-num-text-contrast-is-insufficient-sh	Slayt {slide_num}: Metin kontrastı yetersiz ({shape_name})
+_pptx.the-contrast-between-the-text-color-text-and-the	Metin rengi (#{text}) ile arka plan rengi (#{background}) arasındaki kontrast düşük ({ratio}:1; önerilen {recommended}:1 veya üzeri), bu yüzden metin okunması zor olabilir. Metin veya arka plan rengini değiştirin.
+_pptx.slide-slide-num-check-the-reading-order	Slayt {slide_num}: Okuma sırasını denetleyin
+_pptx.slide-slide-num-duplicate-slide-title-title	Slayt {slide_num}: Yinelenen slayt başlığı ({title})
+_pptx.checked-again-count-issues	Yeniden denetlendi: {count} sorun
+_pptx.slide-slide-num-shape-name	Slayt {slide_num} - {shape_name}
+_pptx.group-n	Grup {n}
+_pptx.name-text	{name}: {text}
+_pptx.caption-track-language	İngilizce
+_pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[Altyazı]
+_pptx.stop	Durdur
+_pptx.timeline	Zaman Çizelgesi
+_pptx.with-previous	Önceki ile birlikte
+_pptx.after-previous	Önceki'den sonra
+_pptx.entrance	Giriş
+_pptx.emphasis	Vurgu
+_pptx.exit	Çıkış
+_pptx.motion-path	Hareket Yolu
+_pptx.once	Bir kez
+_pptx.until-next-click	🔁 Sonraki tıklamaya kadar
+_pptx.until-end-of-slide	🔁 Slayt sonuna kadar
+_pptx.reverse	↩️ Ters
+_pptx.none	↩️ Yok
+_pptx.rewind	⏪ Geri sar
+_pptx.none-2	⏪ Yok
+_pptx.both	🌊 İkisi de
+_pptx.start	🌊 Başlangıç
+_pptx.end	🌊 Bitiş
+_pptx.constant	🌊 Sabit
+_pptx.hold	⏹️ Tut
+_pptx.hide	👻 Gizle
+_pptx.dim	🔅 Soluklaştır
+_pptx.hide-on-next-click	⏭️ Sonraki tıklamada gizle
+_pptx.time	Süre
+_pptx.delay	Gecikme
+_pptx.direction	Yön
+_pptx.smooth-start	✓ Yumuşak Başlangıç
+_pptx.smooth-end	✓ Yumuşak Bitiş
+_pptx.auto-reverse	✓ Otomatik Ters Çevir
+_pptx.auto-reverse-2	Otomatik Ters Çevir
+_pptx.don-t-hide	Göstermeye devam et
+_pptx.dim-2	Soluklaştır
+_pptx.after-animation	Animasyondan sonra
+_pptx.dim-color	Soluklaştırma Rengi
+_pptx.with-previous-2	Önceki ile birlikte
+_pptx.after-previous-2	Önceki'den sonra
+_pptx.duration	Süre
+_pptx.2-times	2 kez
+_pptx.3-times	3 kez
+_pptx.5-times	5 kez
+_pptx.10-times	10 kez
+_pptx.multiple-times	Birden çok kez
+_pptx.repeat	Yinele
+_pptx.rewind-when-done-playing	✓ Oynatma bitince geri sar
+_pptx.rewind-when-done-playing-2	Oynatma bitince geri sar
+_pptx.normal-click-or-auto	Normal (Tıklama veya Otomatik)
+_pptx.trigger-2	Tetikleyici
+_pptx.clear	Temizle
+_pptx.give-each-slide-a-title-so-screen-reader-users-c	Ekran okuyucu kullanıcılarının slaytlar arasında gezinebilmesi için her slayta bir başlık verin.
+_pptx.add-alternative-text-so-people-with-low-vision-c	Az gören kişilerin resimleri ve grafikleri anlayabilmesi için alternatif metin ekleyin veya bunları süs olarak işaretleyin.
+_pptx.add-closed-captions-webvtt-so-people-who-are-dea	Sağır veya işitme güçlüğü olan ya da sesi oynatamayan kişilerin içeriği takip edebilmesi için kapalı altyazı (WebVTT) ekleyin.
+_pptx.add-alternative-text-to-the-shape-or-mark-it-as	Şekle alternatif metin ekleyin veya süs olarak işaretleyin.
+_pptx.turn-on-the-header-row-option-so-screen-readers	Ekran okuyucuların tablo sütunlarının içeriğini belirleyebilmesi için Üstbilgi Satırı seçeneğini açın.
+_pptx.instead-of-showing-a-url-or-using-general-phrase	URL göstermek veya “buraya tıklayın” gibi genel ifadeler kullanmak yerine, bağlantılı içeriği veya amacı açıklayan bir metin yazın.
+_pptx.give-each-slide-a-unique-title-such-as-a-number	Ekran okuyucu kullanıcılarının slaytları ayırt edebilmesi için her slayta sayı veya alt başlık gibi benzersiz bir başlık verin.
+_pptx.insert-table	Tablo Ekle
+_pptx.insert-chart	Grafik Ekle
+_pptx.insert-picture	Resim Ekle
+_pptx.insert-video	Video Ekle
+_pptx.drag-to-draw-a-line-shift-for-45-steps-esc-to-ca	Çizgi çizmek için sürükleyin (45° adımlar için Shift, iptal için Esc)
+_pptx.drag-to-draw-an-elbow-connector-esc-to-cancel	Dirsek bağlayıcı çizmek için sürükleyin (iptal için Esc)
+_pptx.drag-to-draw-a-curved-connector-esc-to-cancel	Eğri bağlayıcı çizmek için sürükleyin (iptal için Esc)
+_pptx.drag-to-draw-freehand-esc-to-cancel	Serbest biçimli çizmek için sürükleyin (iptal için Esc)
+_pptx.wordart-default-text	Metninizi buraya yazın
+_pptx.slide-n	Slayt {n}
+_pptx.poster-image	Afiş Resmi
+_pptx.kind-background	{kind} Arka Planı
+_pptx.slide-n-of-total	Slayt {n} / {total}
+_pptx.left-indent-pt	Sol girinti
+_pptx.outer-shadow-count-shapes	Dış Gölge ({count} şekil)
+_pptx.100	%100
+_pptx.items	öğe
+_pptx.kind-count-shapes	{kind} ({count} şekil)
+_pptx.return-to-normal-view	Normal Görünüme Dön
+_pptx.first-line-indent-pt	İlk satır girintisi
+_pptx.custom-show	Özel Gösteri
+_pptx.add-captions	Altyazı Ekle
+_pptx.n-of-total	{n} / {total}
+_pptx.speaker-notes	Konuşmacı Notları
+_pptx.paragraph-line-spacing-spacing-indentation	Paragraf (Satır Aralığı, Aralık, Girinti)
+_pptx.this-file-is-not-a-picture	Bu dosya bir resim değil.
+_pptx.glow-count-shapes	Parıltı ({count} şekil)
+_pptx.can-t-save	Kaydedilemiyor.
+_pptx.enter-valid-values-in-points-for-line-spacing-pa	Satır aralığı, paragraf aralığı veya girinti için puan cinsinden geçerli değerler girin.
+_pptx.replace-fonts	Yazı Tiplerini Değiştir
+_pptx.no-custom-shows-have-been-defined	(Özel gösteri tanımlanmamış.)
+pptx.master-view.placeholder.insert	Yer Tutucu Ekle
+pptx.master-view.placeholder.title	Başlık
+pptx.master-view.placeholder.text	Metin
+pptx.master-view.placeholder.content	İçerik
+pptx.master-view.placeholder.picture	Resim
+pptx.master-view.placeholder.chart	Grafik
+pptx.master-view.placeholder.table	Tablo
+pptx.master-view.placeholder.media	Medya
+pptx.notes-master	Not Ana Öğesi
+pptx.notes-format.notes-master-undo-history	Not ana öğesi: kapatıldığında geri alma geçmişi temizlenir
+pptx.notes-format.notes-master-closed-undo-history	Not ana öğesi kapatıldı (geri alma geçmişi temizlendi)
+pptx.notes-format.notes-master-help	Slayt resmi, notlar, üstbilgi, tarih, altbilgi ve sayfa numarası kutularını taşıyın ve boyutlandırın; metin biçimlerini değiştirin. Düzeye göre not metni stilleri değiştirilmez
+pptx.notes-format.close-notes-master	Biçimlendirme modundan çık
+pptx.notes-format.notes-master	Not Ana Öğesi
+pptx.slideshow.notes-smaller	Daha Küçük Metin
+pptx.slideshow.notes-larger	Daha Büyük Metin
+pptx.slideshow.teleprompter	Teleprompter
+pptx.slideshow.teleprompter-speed	{n} pt/sn
+pptx.edit-points.smooth	Yumuşak Nokta
+pptx.edit-points.straight	Düz Nokta
+pptx.edit-points.corner	Köşe Noktası
+pptx.insert-chart.box-whisker	Kutu ve Bıyık
+pptx.insert-chart.treemap	Ağaç Haritası
+pptx.insert-chart.sunburst	Güneş Patlaması
+pptx.print-panel.outline	Ana hat (slaytların başlıkları ve metni)
+pptx.animation.build.word	Sözcüğe göre
+pptx.animation.build.letter	Harfe göre
+pptx.chart.ex.own-color	Grafiğin Kendi Rengi
+pptx.chart.ex.increase	Artış
+pptx.chart.ex.decrease	Azalış
+pptx.chart.ex.total	Toplam
+pptx.math.insert-inline	Satır İçi Ekle (seçili şeklin metninin sonuna)
+pptx.math.format-unicodemath	UnicodeMath
+pptx.math.format-latex	LaTeX
+pptx.math.copy-latex	LaTeX'i Kopyala
+pptx.math.copy-selection-latex	Denklemi LaTeX olarak kopyala
+pptx.math.latex-copied	LaTeX panoya kopyalandı
+pptx.color-mode	Renkli/Gri Tonlama
+pptx.view.color	Renkli
+pptx.view.grayscale	Gri Tonlama
+pptx.view.high-contrast	Siyah ve Beyaz
+pptx.accessibility-panel.high-contrast	Yüksek Kontrast Görünümü
+pptx.accessibility-panel.color-view	Renkli Görünüm
+pptx.ink.effects	Efektler
+pptx.ink.custom-color	Özel Renk
+pptx.ink.effect.rainbow	Gökkuşağı
+pptx.ink.effect.galaxy	Galaksi
+pptx.ink.effect.lava	Lav
+pptx.ink.effect.ocean	Okyanus
+pptx.ink.effect.rose-gold	Gül Altını
+pptx.ink.effect.gold	Altın
+pptx.ink.effect.silver	Gümüş
+pptx.ink.effect.bronze	Bronz
+pptx.replace-fonts.substitute	Yedek Olarak Ayarla
+pptx.replace-fonts.substitute-success	"{target}" için yedek yazı tipi "{substitute}" olarak ayarlandı
+pptx.replace-fonts.substitute-removed	"{target}" için yedek yazı tipi kaldırıldı
+pptx.replace-fonts.substitutions-title	Etkin Yazı Tipi Değiştirmeleri
+pptx.replace-fonts.missing-fonts-title	Eksik Yazı Tipleri (Yedek veya Gömme Önerilir)
+pptx.replace-fonts.embedded-fonts-title	Dosyaya Gömülü Yazı Tipleri
+pptx.replace-fonts.embed-button	Yazı Tipini Göm
+pptx.replace-fonts.embed-success	"{name}" yazı tipi sunuya gömüldü
+pptx.replace-fonts.remove-embed	Gömmeyi Kaldır
+pptx.replace-fonts.remove-embed-success	Gömülü "{name}" yazı tipi kaldırıldı
+pptx.photo-album	Fotoğraf Albümü...
+pptx.photo-album.title	Fotoğraf Albümü
+pptx.photo-album.pictures-in-album	Albümdeki resimler
+pptx.photo-album.move-up	Yukarı Taşı
+pptx.photo-album.move-down	Aşağı Taşı
+pptx.photo-album.remove	Kaldır
+pptx.photo-album.picture-options	Resim seçenekleri
+pptx.photo-album.bw-on	☑ Tüm resimler siyah beyaz
+pptx.photo-album.bw-off	Tüm resimler siyah beyaz
+pptx.photo-album.captions-on	☑ Tüm resimlerin altında altyazılar
+pptx.photo-album.captions-off	Tüm resimlerin altında altyazılar
+pptx.photo-album.album-layout	Albüm düzeni
+pptx.photo-album.layout.fit-to-slide	Slayda sığdır
+pptx.photo-album.layout.1pic	1 resim
+pptx.photo-album.layout.2pic	2 resim
+pptx.photo-album.layout.4pic	4 resim
+pptx.photo-album.layout.1pic-title	Başlıklı 1 resim
+pptx.photo-album.layout.2pic-title	Başlıklı 2 resim
+pptx.photo-album.layout.4pic-title	Başlıklı 4 resim
+pptx.photo-album.frame-shape	Çerçeve şekli
+pptx.photo-album.frame.rect	Dikdörtgen
+pptx.photo-album.frame.round-rect	Köşeleri Yuvarlatılmış Dikdörtgen
+pptx.photo-album.frame.simple-white	Basit Çerçeve, Beyaz
+pptx.photo-album.frame.simple-black	Basit Çerçeve, Siyah
+pptx.photo-album.frame.compound-black	Bileşik Çerçeve, Siyah
+pptx.photo-album.frame.center-shadow	Ortada Gölge
+pptx.photo-album.frame.soft-edge	Yumuşak Kenar
+pptx.photo-album.create	Oluştur
+pptx.photo-album.create-success	Fotoğraf albümü başarıyla oluşturuldu
+pptx.photo-album.no-pictures	Önce albüme resim ekleyin.
+pptx.animation.chart-build	Grafik Animasyonu
+pptx.animation.chart.whole	Tek Nesne Olarak
+pptx.animation.chart.series	Seriye göre
+pptx.animation.chart.category	Kategoriye göre
+pptx.animation.chart.series-el	Seri içindeki öğeye göre
+pptx.animation.chart.category-el	Kategori içindeki öğeye göre
+pptx.animation.chart.anim-bg	Grafik arka planını çizerek başla
+pptx.animation.dgm-build	SmartArt Animasyonu
+pptx.animation.dgm.whole	Tek Nesne Olarak
+pptx.animation.dgm.all	Hepsi Birden
+pptx.animation.dgm.one-by-one	Teker Teker
+pptx.animation.dgm.level-at-once	Düzey Birden
+pptx.animation.dgm.level-one-by-one	Düzey Teker Teker
+pptx.insert.smartart.list	Temel Blok Listesi
+pptx.insert.smartart.vlist	Dikey Madde İşaretli Liste
+pptx.insert.smartart.process	Temel Süreç
+pptx.insert.smartart.chevron	Sürekli Şevron Oku
+pptx.insert.smartart.cycle	Temel Döngü
+pptx.insert.smartart.hierarchy	Organizasyon Şeması
+pptx.insert.smartart.relationship	Temel İlişki
+pptx.insert.smartart.matrix	Temel Matris
+pptx.insert.smartart.pyramid	Temel Piramit
+pptx.insert.smartart.picture	Resim Vurgulu Liste
+pptx.smartart.convert-text	SmartArt'a Dönüştür
+pptx.smartart.add-shape	SmartArt'a Öğe Ekle
+pptx.smartart.remove-shape	SmartArt'tan Öğe Kaldır
+pptx.smartart.add-assistant	Yardımcı Ekle
+pptx.smartart.move-up	Yukarı Taşı
+pptx.smartart.move-down	Aşağı Taşı
+pptx.smartart.promote	Düzeyi Yükselt
+pptx.smartart.demote	Düzeyi Düşür
+pptx.smartart.text-pane	Metin Bölmesi
+pptx.smartart.change-layout	Düzeni Değiştir
+pptx.smartart.layout.list	Temel Blok Listesi
+pptx.smartart.layout.vlist	Dikey Madde İşaretli Liste
+pptx.smartart.layout.process	Temel Süreç
+pptx.smartart.layout.chevron	Sürekli Şevron Oku
+pptx.smartart.layout.cycle	Temel Döngü
+pptx.smartart.layout.hierarchy	Organizasyon Şeması
+pptx.smartart.layout.relationship	Temel İlişki
+pptx.smartart.layout.matrix	Temel Matris
+pptx.smartart.layout.pyramid	Temel Piramit
+pptx.smartart.layout.picture	Vurgulu Resim Listesi
+pptx.smartart.color	Renkleri Değiştir
+pptx.smartart.color.colorful	Renkli
+pptx.smartart.color.accent1	Vurgu 1 (Mavi)
+pptx.smartart.color.accent2	Vurgu 2 (Turuncu)
+pptx.smartart.color.accent3	Vurgu 3 (Yeşil)
+pptx.smartart.color.outline	Anahat
+pptx.review.compare	Sunumları Karşılaştır…
+pptx.review.accept	Değişikliği Kabul Et
+pptx.review.accept-all	Tüm Değişiklikleri Kabul Et
+pptx.review.reject	Değişikliği Reddet
+pptx.review.reject-all	Tüm Değişiklikleri Reddet
+pptx.review.end-review	İncelemeyi Bitir
+pptx.compare.title	Sunuları Karşılaştır
+pptx.compare.no-changes	Fark bulunamadı. Sunular aynı.
+pptx.compare.accept	Kabul Et
+pptx.compare.reject	Reddet
+pptx.compare.cannot-read	Karşılaştırma sunu dosyası okunamadı.
+pptx.thesaurus	Eş Anlamlılar Sözlüğü
+pptx.thesaurus.select-word	Sözcük içeren bir şekil veya metin seçin
+pptx.thesaurus.lookup	"{word}" için eş anlamlılar aranıyor
+pptx.audio.record	Kaydet
+pptx.audio.stop	Durdur
+pptx.audio.record-title	Ses Kaydet
+pptx.audio.recorded-sound-default	Kaydedilen Ses
+pptx.audio.sound-name	Ad
+pptx.audio.total-sound-length	Toplam ses uzunluğu
+pptx.audio.status-ready	Hazır
+pptx.audio.status-recording	Kaydediliyor...
+pptx.audio.status-recorded	Kaydedildi
+pptx.audio.insert-to-slide	Slayda Ekle
+pptx.audio.recorded-inserted	"{name}" sesi eklendi
+pptx.audio-record	Ses Kaydet…
+pptx.media.section-title	Medyayı Sıkıştır ve Uyumluluk
+pptx.media.media-count	{count} medya dosyası
+pptx.media.compress	Medyayı Sıkıştır
+pptx.media.compress-1080p	Full HD (1080p)
+pptx.media.compress-720p	HD (720p)
+pptx.media.compress-480p	Standart (480p)
+pptx.media.optimize-compatibility	Uyumluluğu Optimize Et
+pptx.media.no-media-found	Bu sunuda medya bulunamadı
+pptx.media.already-compressed	Medya zaten sıkıştırılmış
+pptx.media.compressed-report	Sıkıştırılan medya: {saved} KB kazanıldı
+pptx.media.optimized-compatible	Tüm medya uyumluluk için optimize edildi
+pptx.3d-model	3B Model…
+pptx.3d-model.not-available-here	3B model eklemek bu ortamda kullanılamıyor.
+pptx.insert-object	Nesne Ekle…
+pptx.insert-object.not-available-here	Nesne eklemek bu ortamda kullanılamıyor.
+pptx.table.distribute	Dağıt
+table.remove-table	Tabloyu Sil
+pptx.text.edit	Metni Düzenle
+pptx.grid-and-guides	Izgara ve Kılavuzlar
+pptx.format-shape	Şekli Biçimlendir…
+pptx.format-picture	Resmi Biçimlendir…
+pptx.text-direction	Metin Yönü
+pptx.text.autofit	Metni Otomatik Sığdır
+pptx.3d-model.panel	3B Model Ayarları…
+pptx.3d-model.title	3B Model Ayarları
+pptx.3d-model.views	Önceden Tanımlı Model Görünümleri
+pptx.3d-model.view.default	Varsayılan (Ön)
+pptx.3d-model.view.above	Üst
+pptx.3d-model.view.below	Alt
+pptx.3d-model.view.left	Sol
+pptx.3d-model.view.right	Sağ
+pptx.3d-model.view.iso-top-left	İzometrik (Sol Üst)
+pptx.3d-model.view.iso-top-right	İzometrik (Sağ Üst)
+pptx.3d-model.view.iso-bottom-left	İzometrik (Sol Alt)
+pptx.3d-model.view.iso-bottom-right	İzometrik (Sağ Alt)
+pptx.3d-model.view.front-ortho	Ortografik (Ön)
+pptx.3d-model.rotation	3 Eksenli Döndürme (X / Y / Z)
+pptx.3d-model.rot-x	X Döndürme
+pptx.3d-model.rot-y	Y Döndürme
+pptx.3d-model.rot-z	Z Döndürme
+pptx.3d-model.pan-zoom	Kaydır ve Yakınlaştır
+pptx.3d-model.pan-left	← Sola Kaydır
+pptx.3d-model.pan-right	Sağa Kaydır →
+pptx.3d-model.pan-up	↑ Yukarı Kaydır
+pptx.3d-model.pan-down	↓ Aşağı Kaydır
+pptx.3d-model.zoom-in	Yakınlaştır (+%25)
+pptx.3d-model.zoom-out	Uzaklaştır (-%25)
+pptx.3d-model.pos-size	Model Konumu ve Boyutu
+pptx.3d-model.width-plus	Genişlik +%10
+pptx.3d-model.width-minus	Genişlik -%10
+pptx.3d-model.height-plus	Yükseklik +%10
+pptx.3d-model.height-minus	Yükseklik -%10
+pptx.3d-model.reset	3B Modeli Sıfırla
+pptx.3d-model.reset-size	Modeli ve Boyutu Sıfırla
+pptx.3d-model.scenes	Sahne Seçimi ve Oynatma
+pptx.3d-model.scene.1	Sahne 1 (Varsayılan)
+pptx.3d-model.scene.2	Sahne 2 (Dağılma)
+pptx.3d-model.scene.3	Sahne 3 (Dönme)
+pptx.3d-model.scene.4	Sahne 4 (Nabız)
+pptx.3d-model.play	Oynat
+pptx.3d-model.pause	Duraklat
+pptx.3d-model.animations	3B Animasyon Efektleri
+pptx.3d-model.anim.arrive	Gelme
+pptx.3d-model.anim.turntable	Döner Tabla
+pptx.3d-model.anim.swing	Sallanma
+pptx.3d-model.anim.jump-turn	Zıplayıp Dönme
+pptx.3d-model.anim.leave	Gitme
+pptx.record-preview	Kayıt Önizlemesi…
+pptx.record-preview.title	Kayıt Önizlemesi
+pptx.record-preview.play	Oynat
+pptx.record-preview.pause	Duraklat
+pptx.record-preview.prev-slide	Önceki
+pptx.record-preview.next-slide	Sonraki
+pptx.record-preview.seconds	Slayt süresi
+pptx.record-preview.on-click	Tıklandığında
+pptx.record-preview.automatic	Otomatik
+pptx.record-preview.start-show	Geçerli Slayttan Gösteriyi Başlat
+pptx.screen-reader	Ekran Okuyucu Gezintisi…
+pptx.screen-reader.title	Ekran Okuyucu Gezintisi
+pptx.screen-reader.current	Geçerli Duyuru
+pptx.screen-reader.prev	Önceki
+pptx.screen-reader.next	Sonraki
+pptx.screen-reader.read-aloud	Geçerli Öğeyi Sesli Oku
+pptx.screen-reader.stop-aloud	Okumayı Durdur
+pptx.screen-reader.filter.all	Tümü
+pptx.screen-reader.filter.title	Başlıklar
+pptx.screen-reader.filter.text	Gövde ve Metin
+pptx.screen-reader.filter.table	Tablolar
+pptx.screen-reader.filter.chart	Grafikler
+pptx.screen-reader.filter.media	Resimler ve Medya
+pptx.screen-reader.filter.notes	Notlar ve Açıklamalar
+pptx.trust-center	Güven Merkezi…
+pptx.trust-center.title	Güven Merkezi ve Güvenlik Ayarları
+pptx.trust-center.links-warning	Dış bağlantılı sunular açılırken uyarı göster
+pptx.trust-center.media-warning	Dış medya veya bağlantılı klipler oynatılmadan önce onay iste
+pptx.trust-center.protected-view	Güvenilmeyen konumlardaki dosyaları Korumalı Görünümde (salt okunur) aç
+pptx.trust-center.macro-note	Makro içeren dosyalar (.pptm / .ppsm / .potm) VBA kodu çalıştırılmadan kaydedilirken korunur.
+pptx.common.close	Kapat
+pptx.compare.kind.text-box	Metin Kutusu
+pptx.compare.kind.picture	Resim
+pptx.compare.kind.chart	Grafik
+pptx.compare.kind.line	Çizgi
+pptx.compare.kind.shape	Şekil
+pptx.compare.kind.table	Tablo
+pptx.compare.kind.object	Nesne
+pptx.compare.title-count	{title} ({n} değişiklik)
+pptx.compare.slide-added	➕ [Slayt eklendi] Slayt {n}: {title}
+pptx.compare.slide-deleted	➖ [Slayt silindi] Slayt {n}: {title}
+pptx.compare.slide-modified	📝 Slayt {n}: {title}
+pptx.compare.shape-added	  - Şekil eklendi: {kind}
+pptx.compare.shape-deleted	  - Şekil silindi: {name}
+pptx.compare.text-changed	  - Metin değişti ({name}): "{old}" → "{new}"
+pptx.compare.frame-changed	  - Konum ve boyut değişti: {name}
+pptx.compare.notes-changed	  - Notlar değişti: "{old}" → "{new}"
+pptx.smartart.item.item-n	Öğe {n}
+pptx.smartart.item.step-n	Adım {n}
+pptx.smartart.item.plan	Plan
+pptx.smartart.item.do	Uygula
+pptx.smartart.item.evaluate	Değerlendir
+pptx.smartart.item.improve	İyileştir
+pptx.smartart.item.leader	Lider
+pptx.smartart.item.member-a	Üye A
+pptx.smartart.item.member-b	Üye B
+pptx.smartart.item.element-a	Öğe A
+pptx.smartart.item.element-b	Öğe B
+pptx.smartart.item.quadrant-n	Çeyrek {n}
+pptx.smartart.item.quadrant	Çeyrek
+pptx.smartart.item.top	Üst
+pptx.smartart.item.middle	Orta
+pptx.smartart.item.base	Taban
+pptx.smartart.item.item-a	Öğe A
+pptx.smartart.item.assistant	Yardımcı
+pptx.smartart.color.blue-short	Mavi
+pptx.smartart.color.orange-short	Turuncu
+pptx.smartart.color.green-short	Yeşil
+pptx.smartart.color.outline-short	Anahat
+pptx.smartart.select-prompt	Bir SmartArt grafiği seçin.
+pptx.smartart.item.item-b	Öğe B
+pptx.find.clear	Temizle
+pptx.inspect.remove-properties	Özellikleri ve Kişisel Bilgileri Kaldır
+pptx.chart.legend.trendline.linear	Doğrusal ({series})
+pptx.chart.legend.trendline.exp	Üstel ({series})
+pptx.chart.legend.trendline.log	Log. ({series})
+pptx.chart.legend.trendline.poly	Polinom ({series})
+pptx.chart.legend.trendline.power	Kuvvet ({series})
+pptx.chart.legend.trendline.moving-avg	{period} dönem Hareketli Ort. ({series})
+pptx.tools.word-count	Slayt: {slides}, Sözcük: {words}, Karakter (boşluksuz): {chars}
+
+pptx.common.automatic	Otomatik
+pptx.common.seconds-unit	sn
+pptx.paragraph-panel.keep-existing	Geçerli olanı koru
+pptx.smartart.add-item-short	Ekle
+pptx.3d-model.zoom	Yakınlaştırma
+pptx.guides.add-vertical	Dikey Kılavuz Ekle
+pptx.guides.add-horizontal	Yatay Kılavuz Ekle
+pptx.guides.remove-all	Tüm Kılavuzları Sil
+pptx.master-view.rename	Yeniden Adlandır
+pptx.master-view.duplicate-layout	Düzeni Çoğalt
+pptx.master-view.delete-layout	Düzeni Sil
+pptx.master-view.apply-to-slide	Slayta Uygula ve Kapat
+pptx.master-view.layout-in-use	Bir slayt tarafından kullanılan bir düzen silinemez.
+pptx.animation.preset.blinds	Panjur
+pptx.animation.preset.blinds.horizontal	Yatay
+pptx.animation.preset.blinds.vertical	Dikey
+pptx.animation.preset.box	Kutu
+pptx.animation.preset.box.in	İçe
+pptx.animation.preset.box.out	Dışa
+pptx.animation.preset.checkerboard	Dama Tahtası
+pptx.animation.preset.checkerboard.across	Yatay
+pptx.animation.preset.checkerboard.down	Dikey
+pptx.animation.preset.circle	Daire
+pptx.animation.preset.circle.in	İçe
+pptx.animation.preset.circle.out	Dışa
+pptx.animation.preset.diamond	Elmas
+pptx.animation.preset.diamond.in	İçe
+pptx.animation.preset.diamond.out	Dışa
+pptx.animation.preset.peek	Gözetleme
+pptx.animation.preset.peek.bottom	Alttan
+pptx.animation.preset.peek.left	Soldan
+pptx.animation.preset.peek.right	Sağdan
+pptx.animation.preset.peek.top	Üstten
+pptx.animation.preset.plus	Artı
+pptx.animation.preset.plus.in	İçe
+pptx.animation.preset.plus.out	Dışa
+pptx.animation.preset.randombar	Rastgele Çubuklar
+pptx.animation.preset.randombar.horizontal	Yatay
+pptx.animation.preset.randombar.vertical	Dikey
+pptx.animation.preset.split	Bölme
+pptx.animation.preset.split.out-vertical	Dikey Dışa
+pptx.animation.preset.split.in-vertical	Dikey İçe
+pptx.animation.preset.split.out-horizontal	Yatay Dışa
+pptx.animation.preset.split.in-horizontal	Yatay İçe
+pptx.animation.preset.strips	Şeritler
+pptx.animation.preset.strips.down-left	Aşağı Sol
+pptx.animation.preset.strips.up-left	Yukarı Sol
+pptx.animation.preset.strips.down-right	Aşağı Sağ
+pptx.animation.preset.strips.up-right	Yukarı Sağ
+pptx.animation.preset.other	Diğer Efekt
+transition.checker	Dama Tahtası
+transition.blinds	Panjur
+transition.comb	Tarak
+transition.strips	Şeritler
+transition.wedge	Kama
+transition.diamond	Elmas
+transition.plus	Artı
+transition.random	Rastgele
+transition.newsflash	Haber Flaşı
+transition.switch	Değiştirme
+transition.flip	Çevirme
+transition.honeycomb	Petek
+transition.cube	Küp
+transition.box	Kutu
+transition.rotate	Döndürme
+transition.orbit	Yörünge
+transition.doors	Kapılar
+transition.window	Pencere
+transition.ferris	Dönme Dolap
+transition.gallery	Galeri
+transition.conveyor	Konveyör
+transition.pan	Kaydırma
+transition.warp	Bükme
+transition.flythrough	Uçarak Geçiş
+transition.flash	Flaş
+transition.shred	Parçalama
+transition.reveal	Açığa Çıkarma
+transition.wheelReverse	Saat
+transition.curtains	Perdeler
+transition.wind	Rüzgâr
+transition.prestige	Prestij
+transition.fracture	Kırılma
+transition.crush	Ezme
+transition.peelOff	Soyma
+transition.pageCurlDouble	Sayfa Kıvırma (Çift)
+transition.pageCurlSingle	Sayfa Kıvırma (Tek)
+transition.airplane	Uçak
+transition.origami	Origami
+transition.fallOver	Devrilme
+transition.drape	Örtme
+transition.dir.left-down	Sol alttan
+transition.dir.left-up	Sol üstten
+transition.dir.right-down	Sağ alttan
+transition.dir.right-up	Sağ üstten
+transition.dir.center	Merkezden
+transition.dir.smoothly	Yumuşakça
+transition.dir.through-black	Siyahtan Geçerek
+transition.dir.strips-in	Şeritler İçeri
+transition.dir.strips-out	Şeritler Dışarı
+transition.dir.rects-in	Dikdörtgenler İçeri
+transition.dir.rects-out	Dikdörtgenler Dışarı
+pptx.animation.trigger.shape-click	Şekle tıklandığında
+pptx.animation.trigger.target	Şekil
+pptx.animation.unit.seconds	sn
+pptx.gradient-panel.path-shape	Şekil
+pptx.gradient-panel.stop-n	Durak {n}
+pptx.animation.pane.col.order	Sıra
+pptx.animation.pane.col.effect	Şekil ve efekt
+pptx.animation.pane.total	Toplam {s} sn
+pptx.zoom.summary-section	Özet Bölümü
+pptx.zoom.summary-needs-sections	Özet yakınlaştırma için bölümler gerekir. Önce bölüm ekleyin.
+pptx.notes-format.close-format-editing	Biçim Düzenlemeyi Kapat
+pptx.animation.media.play	Oynat
+pptx.animation.media.pause	Duraklat
+pptx.animation.media.stop	Durdur
+pptx.animation.media.class	Medya
+pptx.animation.panel.effect-change	Efekti değiştir
+transition.dir.smoothly-left	Soldan yumuşakça
+transition.dir.smoothly-right	Sağdan yumuşakça
+transition.dir.through-black-left	Soldan siyah üzerinden
+transition.dir.through-black-right	Sağdan siyah üzerinden
+transition.dir.diamonds-right	Sağdan elmaslar
+transition.dir.diamonds-down	Alttan elmaslar
+transition.dir.diamonds-left	Soldan elmaslar
+transition.dir.diamonds-up	Üstten elmaslar
+transition.dir.hexagons-right	Sağdan altıgenler
+transition.dir.hexagons-down	Alttan altıgenler
+transition.dir.hexagons-left	Soldan altıgenler
+transition.dir.hexagons-up	Üstten altıgenler
+transition.dir.in-bounce	Sekerek İçeri
+transition.dir.out-bounce	Sekerek Dışarı
+# Names of PowerPoint's animation effects (made by scripts/gen-animation-presets.py)
+pptx.animation.cat.entr.1	Görünme
+pptx.animation.cat.entr.2	Uçarak Girme
+pptx.animation.cat.entr.2.1	Yukarı
+pptx.animation.cat.entr.2.2	Sağa
+pptx.animation.cat.entr.2.4	Aşağı
+pptx.animation.cat.entr.2.8	Sola
+pptx.animation.cat.entr.2.9	Sol üste
+pptx.animation.cat.entr.2.3	Sağ üste
+pptx.animation.cat.entr.2.6	Sağ alta
+pptx.animation.cat.entr.2.12	Sol alta
+pptx.animation.cat.entr.3	Panjurlar
+pptx.animation.cat.entr.3.10	Yatay
+pptx.animation.cat.entr.3.5	Dikey
+pptx.animation.cat.entr.4	Kutu
+pptx.animation.cat.entr.4.16	İçeri
+pptx.animation.cat.entr.4.32	Dışarı
+pptx.animation.cat.entr.5	Dama Tahtası
+pptx.animation.cat.entr.5.10	Yatay
+pptx.animation.cat.entr.5.5	Dikey
+pptx.animation.cat.entr.6	Daire
+pptx.animation.cat.entr.6.16	İçeri
+pptx.animation.cat.entr.6.32	Dışarı
+pptx.animation.cat.entr.7	Sürünerek Girme
+pptx.animation.cat.entr.7.1	Yukarı
+pptx.animation.cat.entr.7.2	Sağa
+pptx.animation.cat.entr.7.4	Aşağı
+pptx.animation.cat.entr.7.8	Sola
+pptx.animation.cat.entr.8	Elmas
+pptx.animation.cat.entr.8.16	İçeri
+pptx.animation.cat.entr.8.32	Dışarı
+pptx.animation.cat.entr.9	Eriyerek Girme
+pptx.animation.cat.entr.10	Solma
+pptx.animation.cat.entr.11	Tek Flaş
+pptx.animation.cat.entr.12	Kenardan Bakma
+pptx.animation.cat.entr.12.1	Yukarı
+pptx.animation.cat.entr.12.2	Sağa
+pptx.animation.cat.entr.12.4	Aşağı
+pptx.animation.cat.entr.12.8	Sola
+pptx.animation.cat.entr.13	Artı
+pptx.animation.cat.entr.13.16	İçeri
+pptx.animation.cat.entr.13.32	Dışarı
+pptx.animation.cat.entr.14	Rastgele Çubuklar
+pptx.animation.cat.entr.14.10	Yatay
+pptx.animation.cat.entr.14.5	Dikey
+pptx.animation.cat.entr.15	İçe Doğru Sarmal
+pptx.animation.cat.entr.16	Bölme
+pptx.animation.cat.entr.16.26	Yatay İçeri
+pptx.animation.cat.entr.16.42	Yatay Dışarı
+pptx.animation.cat.entr.16.21	Dikey İçeri
+pptx.animation.cat.entr.16.37	Dikey Dışarı
+pptx.animation.cat.entr.17	Uzatma
+pptx.animation.cat.entr.17.1	Yukarı
+pptx.animation.cat.entr.17.2	Sağa
+pptx.animation.cat.entr.17.4	Aşağı
+pptx.animation.cat.entr.17.8	Sola
+pptx.animation.cat.entr.17.10	Yatay
+pptx.animation.cat.entr.18	Şeritler
+pptx.animation.cat.entr.18.9	Sol üste
+pptx.animation.cat.entr.18.3	Sağ üste
+pptx.animation.cat.entr.18.6	Sağ alta
+pptx.animation.cat.entr.18.12	Sol alta
+pptx.animation.cat.entr.19	Dönerek Girme
+pptx.animation.cat.entr.19.10	Yatay
+pptx.animation.cat.entr.19.5	Dikey
+pptx.animation.cat.entr.20	Kama
+pptx.animation.cat.entr.21	Tekerlek
+pptx.animation.cat.entr.21.1	1 kol
+pptx.animation.cat.entr.21.2	2 kol
+pptx.animation.cat.entr.21.3	3 kol
+pptx.animation.cat.entr.21.4	4 kol
+pptx.animation.cat.entr.21.8	8 kol
+pptx.animation.cat.entr.22	Silme
+pptx.animation.cat.entr.22.1	Yukarı
+pptx.animation.cat.entr.22.2	Sağa
+pptx.animation.cat.entr.22.4	Aşağı
+pptx.animation.cat.entr.22.8	Sola
+pptx.animation.cat.entr.23	Basit Yakınlaştırma
+pptx.animation.cat.entr.23.16	İçeri
+pptx.animation.cat.entr.23.32	Dışarı
+pptx.animation.cat.entr.23.272	Hafifçe İçeri
+pptx.animation.cat.entr.23.528	Merkezden İçeri
+pptx.animation.cat.entr.23.288	Hafifçe Dışarı
+pptx.animation.cat.entr.23.36	Alttan Dışarı
+pptx.animation.cat.entr.24	Rastgele Efektler
+pptx.animation.cat.entr.25	Bumerang
+pptx.animation.cat.entr.26	Zıplama
+pptx.animation.cat.entr.27	Renk Açığa Çıkarma
+pptx.animation.cat.entr.28	Jeneriğe
+pptx.animation.cat.entr.29	Yavaşça Girme
+pptx.animation.cat.entr.30	Süzülme
+pptx.animation.cat.entr.31	Büyüyüp Dönme
+pptx.animation.cat.entr.34	Işık Hızı
+pptx.animation.cat.entr.35	Yel Değirmeni
+pptx.animation.cat.entr.37	Yükselme
+pptx.animation.cat.entr.38	Kayma
+pptx.animation.cat.entr.39	İnce Çizgi
+pptx.animation.cat.entr.40	Açılma
+pptx.animation.cat.entr.41	Kamçılama
+pptx.animation.cat.entr.42	Yukarı Süzülme
+pptx.animation.cat.entr.43	Merkez Etrafında Dönme
+pptx.animation.cat.entr.45	Solarak Dönme
+pptx.animation.cat.entr.47	Aşağı Süzülme
+pptx.animation.cat.entr.48	Fırlatma
+pptx.animation.cat.entr.49	Dönen
+pptx.animation.cat.entr.50	Esnek
+pptx.animation.cat.entr.51	Fermuar
+pptx.animation.cat.entr.52	Yukarı Yay
+pptx.animation.cat.entr.53	Yakınlaştırma (Solan Yakınlaştırma)
+pptx.animation.cat.entr.53.16	İçeri
+pptx.animation.cat.entr.53.528	Merkezden İçeri
+pptx.animation.cat.entr.54	Kayma
+pptx.animation.cat.entr.55	Genişleme
+pptx.animation.cat.entr.56	Çevirme
+pptx.animation.cat.entr.58	Katlama
+pptx.animation.cat.exit.1	Kaybolma
+pptx.animation.cat.exit.2	Uçarak Çıkma
+pptx.animation.cat.exit.2.1	Yukarı
+pptx.animation.cat.exit.2.2	Sağa
+pptx.animation.cat.exit.2.4	Aşağı
+pptx.animation.cat.exit.2.8	Sola
+pptx.animation.cat.exit.2.9	Sol üste
+pptx.animation.cat.exit.2.3	Sağ üste
+pptx.animation.cat.exit.2.6	Sağ alta
+pptx.animation.cat.exit.2.12	Sol alta
+pptx.animation.cat.exit.3	Panjurlar
+pptx.animation.cat.exit.3.10	Yatay
+pptx.animation.cat.exit.3.5	Dikey
+pptx.animation.cat.exit.4	Kutu
+pptx.animation.cat.exit.4.16	İçeri
+pptx.animation.cat.exit.4.32	Dışarı
+pptx.animation.cat.exit.5	Dama Tahtası
+pptx.animation.cat.exit.5.10	Yatay
+pptx.animation.cat.exit.5.5	Dikey
+pptx.animation.cat.exit.6	Daire
+pptx.animation.cat.exit.6.16	İçeri
+pptx.animation.cat.exit.6.32	Dışarı
+pptx.animation.cat.exit.7	Sürünerek Çıkma
+pptx.animation.cat.exit.7.1	Yukarı
+pptx.animation.cat.exit.7.2	Sağa
+pptx.animation.cat.exit.7.4	Aşağı
+pptx.animation.cat.exit.7.8	Sola
+pptx.animation.cat.exit.8	Elmas
+pptx.animation.cat.exit.8.16	İçeri
+pptx.animation.cat.exit.8.32	Dışarı
+pptx.animation.cat.exit.9	Eriyerek Çıkma
+pptx.animation.cat.exit.10	Solma
+pptx.animation.cat.exit.11	Tek Flaş
+pptx.animation.cat.exit.12	Kenardan Çekilme
+pptx.animation.cat.exit.12.1	Yukarı
+pptx.animation.cat.exit.12.2	Sağa
+pptx.animation.cat.exit.12.4	Aşağı
+pptx.animation.cat.exit.12.8	Sola
+pptx.animation.cat.exit.13	Artı
+pptx.animation.cat.exit.13.16	İçeri
+pptx.animation.cat.exit.13.32	Dışarı
+pptx.animation.cat.exit.14	Rastgele Çubuklar
+pptx.animation.cat.exit.14.10	Yatay
+pptx.animation.cat.exit.14.5	Dikey
+pptx.animation.cat.exit.15	Dışa Doğru Sarmal
+pptx.animation.cat.exit.16	Bölme
+pptx.animation.cat.exit.16.26	Yatay İçeri
+pptx.animation.cat.exit.16.42	Yatay Dışarı
+pptx.animation.cat.exit.16.21	Dikey İçeri
+pptx.animation.cat.exit.16.37	Dikey Dışarı
+pptx.animation.cat.exit.17	Uzatma
+pptx.animation.cat.exit.17.1	Yukarı
+pptx.animation.cat.exit.17.2	Sağa
+pptx.animation.cat.exit.17.4	Aşağı
+pptx.animation.cat.exit.17.8	Sola
+pptx.animation.cat.exit.17.10	Yatay
+pptx.animation.cat.exit.18	Şeritler
+pptx.animation.cat.exit.18.9	Sol üste
+pptx.animation.cat.exit.18.3	Sağ üste
+pptx.animation.cat.exit.18.6	Sağ alta
+pptx.animation.cat.exit.18.12	Sol alta
+pptx.animation.cat.exit.19	Dönerek Çıkma
+pptx.animation.cat.exit.19.10	Yatay
+pptx.animation.cat.exit.19.5	Dikey
+pptx.animation.cat.exit.20	Kama
+pptx.animation.cat.exit.21	Tekerlek
+pptx.animation.cat.exit.21.1	1 kol
+pptx.animation.cat.exit.21.2	2 kol
+pptx.animation.cat.exit.21.3	3 kol
+pptx.animation.cat.exit.21.4	4 kol
+pptx.animation.cat.exit.21.8	8 kol
+pptx.animation.cat.exit.22	Silme
+pptx.animation.cat.exit.22.1	Yukarı
+pptx.animation.cat.exit.22.2	Sağa
+pptx.animation.cat.exit.22.4	Aşağı
+pptx.animation.cat.exit.22.8	Sola
+pptx.animation.cat.exit.23	Basit Yakınlaştırma
+pptx.animation.cat.exit.23.16	İçeri
+pptx.animation.cat.exit.23.32	Alttan Dışarı
+pptx.animation.cat.exit.23.272	Hafifçe İçeri
+pptx.animation.cat.exit.23.288	Hafifçe Dışarı
+pptx.animation.cat.exit.24	Rastgele Efektler
+pptx.animation.cat.exit.25	Bumerang
+pptx.animation.cat.exit.26	Zıplama
+pptx.animation.cat.exit.27	Renk Açığa Çıkarma
+pptx.animation.cat.exit.28	Geri Sarma
+pptx.animation.cat.exit.29	Yavaşça Çıkma
+pptx.animation.cat.exit.30	Süzülme
+pptx.animation.cat.exit.31	Büyüyüp Dönme
+pptx.animation.cat.exit.34	Işık Hızı
+pptx.animation.cat.exit.35	Yel Değirmeni
+pptx.animation.cat.exit.37	Yükselme
+pptx.animation.cat.exit.38	Kayma
+pptx.animation.cat.exit.39	İnce Çizgi
+pptx.animation.cat.exit.40	Katlanma
+pptx.animation.cat.exit.41	Kamçılama
+pptx.animation.cat.exit.42	Dışarı Süzülme
+pptx.animation.cat.exit.43	Merkez Etrafında Dönme
+pptx.animation.cat.exit.45	Solarak Dönme
+pptx.animation.cat.exit.47	Aşağı Dışarı Süzülme
+pptx.animation.cat.exit.48	Fırlatma
+pptx.animation.cat.exit.49	Dönen
+pptx.animation.cat.exit.50	Esnek
+pptx.animation.cat.exit.51	Fermuar
+pptx.animation.cat.exit.52	Yukarı Yay
+pptx.animation.cat.exit.53	Yakınlaştırma (Solan Yakınlaştırma)
+pptx.animation.cat.exit.53.32	Merkezden Dışarı
+pptx.animation.cat.exit.54	Kayma
+pptx.animation.cat.exit.55	Genişleme
+pptx.animation.cat.exit.56	Çevirme
+pptx.animation.cat.exit.58	Katlama
+pptx.animation.cat.emph.36	Parıltı
+pptx.animation.cat.emph.1	Dolgu Rengini Değiştir
+pptx.animation.cat.emph.2	Yazı Tipini Değiştir
+pptx.animation.cat.emph.3	Yazı Tipi Rengini Değiştir
+pptx.animation.cat.emph.4	Yazı Tipi Boyutunu Değiştir
+pptx.animation.cat.emph.5	Yazı Tipi Stilini Değiştir
+pptx.animation.cat.emph.6	Büyüt/Küçült
+pptx.animation.cat.emph.7	Çizgi Rengini Değiştir
+pptx.animation.cat.emph.8	Döndür
+pptx.animation.cat.emph.9	Saydamlık
+pptx.animation.cat.emph.10	Kalın Flaş
+pptx.animation.cat.emph.14	Patlama
+pptx.animation.cat.emph.15	Kalın Açığa Çıkarma
+pptx.animation.cat.emph.16	Renkle Fırça
+pptx.animation.cat.emph.18	Altı Çizgili Fırça
+pptx.animation.cat.emph.19	Renk Karışımı
+pptx.animation.cat.emph.20	Renk Dalgası
+pptx.animation.cat.emph.21	Tamamlayıcı Renk
+pptx.animation.cat.emph.22	Tamamlayıcı Renk 2
+pptx.animation.cat.emph.23	Zıt Renk
+pptx.animation.cat.emph.24	Koyulaştır
+pptx.animation.cat.emph.25	Doygunluğu Azalt
+pptx.animation.cat.emph.26	Flaş Ampul
+pptx.animation.cat.emph.27	Titreme
+pptx.animation.cat.emph.28	Renkle Büyüme
+pptx.animation.cat.emph.30	Açıklaştır
+pptx.animation.cat.emph.31	Stil Vurgusu
+pptx.animation.cat.emph.32	Sallanma
+pptx.animation.cat.emph.33	Dikey Büyüme
+pptx.animation.cat.emph.34	Dalga
+pptx.animation.cat.path.1	Daire
+pptx.animation.cat.path.2	Dik Üçgen
+pptx.animation.cat.path.3	Elmas
+pptx.animation.cat.path.4	Altıgen
+pptx.animation.cat.path.5	5 Köşeli Yıldız
+pptx.animation.cat.path.6	Hilal
+pptx.animation.cat.path.7	Kare
+pptx.animation.cat.path.8	Yamuk
+pptx.animation.cat.path.9	Kalp
+pptx.animation.cat.path.10	Sekizgen
+pptx.animation.cat.path.11	6 Köşeli Yıldız
+pptx.animation.cat.path.12	Amerikan Futbolu
+pptx.animation.cat.path.13	Eşkenar Üçgen
+pptx.animation.cat.path.14	Paralelkenar
+pptx.animation.cat.path.15	Beşgen
+pptx.animation.cat.path.16	4 Köşeli Yıldız
+pptx.animation.cat.path.17	8 Köşeli Yıldız
+pptx.animation.cat.path.18	Damla
+pptx.animation.cat.path.19	Sivri Yıldız
+pptx.animation.cat.path.20	Eğri Kare
+pptx.animation.cat.path.21	Eğri X
+pptx.animation.cat.path.22	Dikey 8
+pptx.animation.cat.path.23	Dalgalı Yıldız
+pptx.animation.cat.path.24	Döngü
+pptx.animation.cat.path.25	Testere
+pptx.animation.cat.path.26	Yatay 8
+pptx.animation.cat.path.27	Fıstık
+pptx.animation.cat.path.28	Dört Kollu 8
+pptx.animation.cat.path.29	Nötron
+pptx.animation.cat.path.30	Kuyruklu Hareket
+pptx.animation.cat.path.31	Fasulye
+pptx.animation.cat.path.32	Artı
+pptx.animation.cat.path.33	Ters Üçgen
+pptx.animation.cat.path.34	Ters Kare
+pptx.animation.cat.path.35	Sola
+pptx.animation.cat.path.36	Sağa Dön
+pptx.animation.cat.path.37	Aşağı Yay
+pptx.animation.cat.path.38	Zikzak
+pptx.animation.cat.path.39	S Eğrisi 2
+pptx.animation.cat.path.40	Sinüs Dalgası
+pptx.animation.cat.path.41	Sola Sekme
+pptx.animation.cat.path.42	Aşağı
+pptx.animation.cat.path.43	Yukarı Dön
+pptx.animation.cat.path.44	Yukarı Yay
+pptx.animation.cat.path.45	Kalp Atışı
+pptx.animation.cat.path.46	Sağa Sarmal
+pptx.animation.cat.path.47	Dalga
+pptx.animation.cat.path.48	Eğri Sola
+pptx.animation.cat.path.49	Çapraz Aşağı Sağa
+pptx.animation.cat.path.50	Aşağı Dön
+pptx.animation.cat.path.51	Sola Yay
+pptx.animation.cat.path.52	Huni
+pptx.animation.cat.path.53	Yay
+pptx.animation.cat.path.54	Sağa Sekme
+pptx.animation.cat.path.55	Sola Sarmal
+pptx.animation.cat.path.56	Çapraz Yukarı Sağa
+pptx.animation.cat.path.57	Yukarı Sağa Dön
+pptx.animation.cat.path.58	Sağa Yay
+pptx.animation.cat.path.59	S Eğrisi 1
+pptx.animation.cat.path.60	Sönümlenen Dalga
+pptx.animation.cat.path.61	Eğri Sağa
+pptx.animation.cat.path.62	Aşağı Merdiven
+pptx.animation.cat.path.64	Yukarı
+pptx.animation.cat.path.63	Sağa
+pptx.animation.more-effects	Diğer Efektler
+transition.dir.from-top	Üstten
+transition.dir.from-right	Sağdan
+transition.dir.from-left	Soldan
+transition.dir.from-bottom	Alttan
+transition.dir.from-right-up	Sağ üstten
+transition.dir.from-right-down	Sağ alttan
+transition.dir.from-left-up	Sol üstten
+transition.dir.from-left-down	Sol alttan
+transition.dir.toward-left-down	Sol aşağı
+transition.dir.toward-left-up	Sol yukarı
+transition.dir.toward-right-down	Sağ aşağı
+transition.dir.toward-right-up	Sağ yukarı
+pptx.wrap.menu	Metni Kaydır
+pptx.wrap.none	Yok
+pptx.wrap.square	Kare
+pptx.wrap.top-bottom	Üst ve Alt
+pptx.wrap.margin-0	Uzaklık 0 mm
+pptx.wrap.margin-2	Uzaklık 2 mm
+pptx.wrap.margin-5	Uzaklık 5 mm
+pptx.wrap.margin-10	Uzaklık 10 mm
+pptx.wrap.ignore	Metin Kaydırmayı Yoksay
+pptx.chain.menu	Metin Kutularını Bağla
+pptx.chain.link	Bağlantı Oluştur
+pptx.chain.unlink	Bağlantıyı Kes
+pptx.chain.next	Sonraki Kutuya Git
+pptx.chain.previous	Önceki Kutuya Git
+pptx.frame-panel.wrap-section	Metni Kaydır
+pptx.frame-panel.wrap-left-mm	Sol kaydırma uzaklığı (mm)
+pptx.frame-panel.wrap-top-mm	Üst kaydırma uzaklığı (mm)
+pptx.frame-panel.wrap-right-mm	Sağ kaydırma uzaklığı (mm)
+pptx.frame-panel.wrap-bottom-mm	Alt kaydırma uzaklığı (mm)
+pptx.frame-panel.wrap-distance-range	0 ile 50 mm arasında bir kaydırma uzaklığı girin.
+slideshow.narration	Seslendirmeleri Oynat
+slideshow.use-timings	Zamanlamaları Kullan
+slideshow.media-controls	Medya Denetimlerini Göster
+slideshow.captions-always	Her Zaman Altyazı Kullan
+slideshow.captions-settings	Altyazı Ayarları
+slideshow.monitor	Monitör
+slideshow.presenter-tools	Sunucu Görünümünü Kullan
+transition.duration	Süre
+transition.after	Slaytı İlerlet
+shape.effects.title-text-outline	Metin ana hattı
+shape.effects.title-text-shadow	Metin gölgesi
+shape.effects.title-text-glow	Metin parıltısı
+shape.effects.enable-5	Metin ana hattını etkinleştir
+shape.effects.enable-6	Metin gölgesini etkinleştir
+shape.effects.enable-7	Metin parıltısını etkinleştir
+shape.effects.text-outline-color	Renk
+shape.effects.text-outline-width	Genişlik
+shape.effects.text-shadow-color	Renk
+shape.effects.text-shadow-transparency	Saydamlık
+shape.effects.text-shadow-size	Boyut
+shape.effects.text-shadow-blur	Bulanıklık
+shape.effects.text-shadow-angle	Açı
+shape.effects.text-shadow-distance	Uzaklık
+shape.effects.text-glow-color	Renk
+shape.effects.text-glow-transparency	Saydamlık
+shape.effects.text-glow-size	Boyut
+pptx.sidebar.text-fill	Metin dolgusu
+shape.effects.panel-title	Şekli biçimlendir
+shape.effects.text	Metin
+pptx.export-html	Web Sayfası (.html)
+pptx.html-label-chart	Grafik
+pptx.html-label-diagram	SmartArt
+pptx.html-label-picture	Resim
+pptx.html-label-object	Nesne
+pptx.html-label-slide	Slayt {n}
+pptx.html-no-slides	Dışa aktarılacak slayt yok (hepsi gizli)
+pptx.html-too-large	Resimler bir Web sayfası olarak dışa aktarılamayacak kadar büyük
+pptx.html-exported	{path} konumuna dışa aktarıldı
+pptx.html-export-failed	Dışa aktarılamadı: {error}
+pptx.grid-guides.settings	Izgara ve Kılavuz Ayarları...
+pptx.grid-guides-panel.snap-to-grid	Nesneleri ızgaraya yapıştır
+pptx.grid-guides-panel.snap-to-objects	Nesneleri diğer nesnelere yapıştır
+pptx.grid-guides-panel.spacing-cm	Izgara aralığı
+pptx.grid-guides-panel.show-grid	Izgarayı ekranda göster
+pptx.grid-guides-panel.show-guides	Çizim kılavuzlarını ekranda göster
+pptx.grid-guides-panel.smart-guides	Şekiller hizalandığında akıllı kılavuzları göster
+pptx.grid-guides-panel.spacing-error	Izgara aralığını 0,03 cm ile 14,2 cm arasında bir sayı olarak girin
+pptx.links.enter-address	Bağlantının adresini girin veya bu belgede bir yer seçin.

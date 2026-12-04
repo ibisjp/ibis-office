@@ -1,0 +1,269 @@
+# scripts/gen-menu-layout.py가 생성합니다. 메뉴 설계에서 아직 만들지 않은 줄입니다(회색으로 표시하며, 설계의 문구와 메모를 포함).
+menu.planned.doc.file.1	최근 파일 지우기(개발 중)
+menu.planned.doc.file.2	시작 창(개발 중)
+menu.planned.doc.file.3	PDF(.pdf)(개발 중)
+menu.planned.doc.file.4	SVG 그림(.svg)(개발 중)
+menu.planned.doc.file.5	애니메이션 GIF(.gif)(개발 중)
+menu.planned.doc.file.6	서식 파일(.dotx)…(개발 중)
+menu.planned.doc.file.7	Microsoft Word에서 열기(개발 중)
+menu.planned.doc.file.8	이미지 크기 및 품질…(개발 중)
+menu.planned.doc.file.9	파일에 글꼴 포함…(개발 중)
+menu.planned.doc.file.10	서식 파일 및 추가 기능…(개발 중)
+menu.planned.doc.edit.1	개체 선택(개발 중)
+menu.planned.doc.edit.2	비슷한 서식의 텍스트 선택(개발 중)
+menu.planned.doc.insert.1	표 삽입…(개발 중)
+menu.planned.doc.insert.2	텍스트를 표로 변환(탭)(개발 중)
+menu.planned.doc.insert.3	Excel 스프레드시트(개발 중)
+menu.planned.doc.insert.4	3D 모델…(개발 중)
+menu.planned.doc.insert.5	화면 캡처(개발 중)
+menu.planned.doc.insert.6	도형(개발 중)
+menu.planned.doc.insert.7	새 그리기 캔버스(개발 중)
+menu.planned.doc.insert.8	머리글…(개발 중)
+menu.planned.doc.insert.9	바닥글…(개발 중)
+menu.planned.doc.insert.10	텍스트 상자(개발 중)
+menu.planned.doc.insert.11	세로 텍스트 상자(개발 중)
+menu.planned.doc.insert.12	개체…(개발 중)
+menu.planned.doc.insert.13	기본 제공 수식(개발 중)
+menu.planned.doc.insert.14	새 수식 삽입(개발 중)
+menu.planned.doc.insert.15	잉크 수식(개발 중)
+menu.planned.doc.insert.16	반복 구역(개발 중)
+menu.planned.doc.insert.17	컨트롤 그룹화(개발 중)
+menu.planned.doc.design.1	테마(개발 중)
+menu.planned.doc.layout.1	여백: 보통(개발 중)
+menu.planned.doc.layout.2	좁게(개발 중)
+menu.planned.doc.layout.3	보통(개발 중)
+menu.planned.doc.layout.4	여백: 넓게(개발 중)
+menu.planned.doc.layout.5	페이지 설정…(개발 중)
+menu.planned.doc.layout.6	세로(개발 중)
+menu.planned.doc.layout.7	Letter(개발 중)
+menu.planned.doc.layout.8	하이픈 넣지 않기(개발 중)
+menu.planned.doc.layout.9	원고지 설정…(개발 중)
+menu.planned.doc.layout.10	문단 세부 정보…(개발 중)
+menu.planned.doc.references.1	기본 제공 1(개발 중)
+menu.planned.doc.references.2	기본 제공 2(개발 중)
+menu.planned.doc.references.3	목차(개발 중)
+menu.planned.doc.references.4	목차 제거(개발 중)
+menu.planned.doc.references.5	각주 삽입(개발 중)
+menu.planned.doc.references.6	다음 미주(개발 중)
+menu.planned.doc.references.7	이전 미주(개발 중)
+menu.planned.doc.references.8	새 참고 자료 추가…(개발 중)
+menu.planned.doc.references.9	새 자리 표시자 추가…(개발 중)
+menu.planned.doc.references.10	그림 목차(개발 중)
+menu.planned.doc.references.11	색인 업데이트(개발 중)
+menu.planned.doc.references.12	표 업데이트(개발 중)
+menu.planned.doc.mailings.1	봉투…(개발 중)
+menu.planned.doc.mailings.2	레이블…(개발 중)
+menu.planned.doc.mailings.3	받는 사람 선택…(개발 중)
+menu.planned.doc.mailings.4	병합 필드 삽입(개발 중)
+menu.planned.doc.mailings.5	결과 미리 보기(개발 중)
+menu.planned.doc.mailings.6	병합된 문서 인쇄…(개발 중)
+menu.planned.doc.review.1	사용자 사전…(개발 중)
+menu.planned.doc.review.2	문서 검사…(개발 중)
+menu.planned.doc.review.3	기본 언어로 설정…(개발 중)
+menu.planned.doc.review.4	영어(미국)(개발 중)
+menu.planned.doc.review.5	언어(개발 중)
+menu.planned.doc.review.6	메모 삭제(개발 중)
+menu.planned.doc.review.7	간단한 표시(개발 중)
+menu.planned.doc.review.8	모든 표시(개발 중)
+menu.planned.doc.review.9	원본(개발 중)
+menu.planned.doc.review.10	변경 내용 표시(개발 중)
+menu.planned.doc.review.11	선택한 변경 내용 수락(개발 중)
+menu.planned.doc.review.12	선택한 변경 내용 거부(개발 중)
+menu.planned.doc.review.13	이전 변경 내용(개발 중)
+menu.planned.doc.review.14	다음 변경 내용(개발 중)
+menu.planned.doc.review.15	문서 비교…(개발 중)
+menu.planned.doc.review.16	문서 병합…(개발 중)
+menu.planned.doc.review.17	작성자 차단(개발 중)
+menu.planned.doc.review.18	잉크 숨기기(개발 중)
+menu.planned.doc.view.1	검토(개발 중)
+menu.planned.doc.window.1	나란히 보기(개발 중)
+menu.planned.doc.window.2	동기 스크롤(개발 중)
+menu.planned.doc.window.3	창 위치 재설정(개발 중)
+menu.planned.sheet.file.1	최근 파일 지우기(개발 중)
+menu.planned.sheet.file.2	PDF(.pdf)(개발 중)
+menu.planned.sheet.file.3	CSV UTF-8(.csv, 현재 시트)(개발 중)
+menu.planned.sheet.file.4	텍스트 TSV(.tsv, 현재 시트)(개발 중)
+menu.planned.sheet.file.5	Microsoft Excel에서 열기(개발 중)
+menu.planned.sheet.file.6	시트 보호…(개발 중)
+menu.planned.sheet.file.7	통합 문서 보호…(개발 중)
+menu.planned.sheet.file.8	자동 복구 설정…(개발 중)
+menu.planned.sheet.file.9	백업 및 저장 설정…(개발 중)
+menu.planned.sheet.file.10	수식 옵션…(개발 중)
+menu.planned.sheet.file.11	호환성 옵션…(개발 중)
+menu.planned.sheet.edit.1	개체 선택(개발 중)
+menu.planned.sheet.edit.2	내용 지우기(개발 중)
+menu.planned.sheet.edit.3	행 높이 자동 맞춤(개발 중)
+menu.planned.sheet.edit.4	열 너비 자동 맞춤(개발 중)
+menu.planned.sheet.edit.5	행 숨기기(개발 중)
+menu.planned.sheet.edit.6	열 숨기기(개발 중)
+menu.planned.sheet.edit.7	시트 숨기기 취소(개발 중)
+menu.planned.sheet.edit.8	탭 색(개발 중)
+menu.planned.sheet.edit.9	시트 삭제(개발 중)
+menu.planned.sheet.insert.1	병합(개발 중)
+menu.planned.sheet.insert.2	셀 위에 배치(개발 중)
+menu.planned.sheet.insert.3	아이콘…(개발 중)
+menu.planned.sheet.insert.4	도형(개발 중)
+menu.planned.sheet.insert.5	수식(개발 중)
+menu.planned.sheet.insert.6	개체…(개발 중)
+menu.planned.sheet.pagelayout.1	A4(210 x 297mm)(개발 중)
+menu.planned.sheet.pagelayout.2	A3(297 x 420mm)(개발 중)
+menu.planned.sheet.pagelayout.3	B5(182 x 257mm)(개발 중)
+menu.planned.sheet.pagelayout.4	Letter(개발 중)
+menu.planned.sheet.pagelayout.5	페이지 나누기 제거(개발 중)
+menu.planned.sheet.pagelayout.6	모든 페이지 나누기 다시 설정(개발 중)
+menu.planned.sheet.pagelayout.7	배경…(개발 중)
+menu.planned.sheet.pagelayout.8	표시(개발 중)
+menu.planned.sheet.pagelayout.9	인쇄(개발 중)
+menu.planned.sheet.pagelayout.10	표시(개발 중)
+menu.planned.sheet.pagelayout.11	인쇄(개발 중)
+menu.planned.sheet.formulas.1	최근에 사용한 함수(개발 중)
+menu.planned.sheet.formulas.2	재무(개발 중)
+menu.planned.sheet.formulas.3	논리 함수(개발 중)
+menu.planned.sheet.formulas.4	텍스트(개발 중)
+menu.planned.sheet.formulas.5	날짜/시간(개발 중)
+menu.planned.sheet.formulas.6	조회 및 참조(개발 중)
+menu.planned.sheet.formulas.7	수학/삼각(개발 중)
+menu.planned.sheet.formulas.8	표시 값으로 정밀도 설정(개발 중)
+menu.planned.sheet.data.1	웹에서…(개발 중)
+menu.planned.sheet.data.2	기존 연결(개발 중)
+menu.planned.sheet.data.3	피벗 테이블 새로 고침(개발 중)
+menu.planned.sheet.data.4	연결 속성…(개발 중)
+menu.planned.sheet.data.5	범위 정렬(개발 중)
+menu.planned.sheet.data.6	범위 내림차순 정렬(개발 중)
+menu.planned.sheet.data.7	잘못된 데이터 표시(개발 중)
+menu.planned.sheet.data.8	유효성 표시 원 지우기(개발 중)
+menu.planned.sheet.review.1	통합 문서 통계(개발 중)
+menu.planned.sheet.review.2	사용자 사전…(개발 중)
+menu.planned.sheet.review.3	새 메모(개발 중)
+menu.planned.sheet.review.4	이전 메모(개발 중)
+menu.planned.sheet.review.5	다음 메모(개발 중)
+menu.planned.sheet.review.6	메모로 변환(개발 중)
+menu.planned.sheet.view.1	여러 페이지(개발 중)
+menu.planned.sheet.view.2	페이지 너비(개발 중)
+menu.planned.sheet.window.1	나란히 보기(개발 중)
+menu.planned.sheet.window.2	동기 스크롤(개발 중)
+menu.planned.sheet.window.3	창 위치 재설정(개발 중)
+menu.planned.sheet.window.4	창 숨기기(개발 중)
+menu.planned.sheet.window.5	창 숨기기 취소…(개발 중)
+menu.planned.slide.file.1	최근 파일 지우기(개발 중)
+menu.planned.slide.file.2	PDF(.pdf)(개발 중)
+menu.planned.slide.file.3	현재 슬라이드를 그림으로 내보내기…(개발 중)
+menu.planned.slide.file.4	모든 슬라이드를 그림으로 내보내기…(개발 중)
+menu.planned.slide.file.5	애니메이션 GIF로 내보내기…(개발 중)
+menu.planned.slide.file.6	SVG 그림(.svg)(개발 중)
+menu.planned.slide.file.7	Microsoft PowerPoint에서 열기(개발 중)
+menu.planned.slide.file.8	파일에 글꼴 포함…(개발 중)
+menu.planned.slide.file.9	호환성 옵션…(개발 중)
+menu.planned.slide.edit.1	원본 서식 유지(개발 중)
+menu.planned.slide.edit.2	스타일을 맞추어 붙여넣기(개발 중)
+menu.planned.slide.edit.3	일반 텍스트로 붙여넣기(개발 중)
+menu.planned.slide.edit.4	선택하여 붙여넣기…(개발 중)
+menu.planned.slide.edit.5	개체 선택(개발 중)
+menu.planned.slide.edit.6	비슷한 서식의 개체 선택(개발 중)
+menu.planned.slide.edit.7	슬라이드 복제(개발 중)
+menu.planned.slide.edit.8	슬라이드 삭제(개발 중)
+menu.planned.slide.edit.9	레이아웃 적용(개발 중)
+menu.planned.slide.edit.10	슬라이드 다시 설정(개발 중)
+menu.planned.slide.insert.1	슬라이드 다시 사용…(개발 중)
+menu.planned.slide.insert.2	5×3 표(개발 중)
+menu.planned.slide.insert.3	표 삽입…(개발 중)
+menu.planned.slide.insert.4	테두리 그리기(개발 중)
+menu.planned.slide.insert.5	Excel 스프레드시트(개발 중)
+menu.planned.slide.insert.6	컴퓨터에서 업로드(개발 중)
+menu.planned.slide.insert.7	도형(개발 중)
+menu.planned.slide.insert.8	실행 단추(개발 중)
+menu.planned.slide.insert.9	동작…(개발 중)
+menu.planned.slide.insert.10	날짜 및 시간…(개발 중)
+menu.planned.slide.insert.11	슬라이드 번호(개발 중)
+menu.planned.slide.insert.12	오디오 녹음…(개발 중)
+menu.planned.slide.design.1	테마 색 팔레트(개발 중)
+menu.planned.slide.design.2	테마 색 및 글꼴…(개발 중)
+menu.planned.slide.design.3	테마 효과(개발 중)
+menu.planned.slide.design.4	배경 스타일(개발 중)
+menu.planned.slide.design.5	사용자 지정 슬라이드 크기…(개발 중)
+menu.planned.slide.review.1	메모 삭제(개발 중)
+menu.planned.slide.review.2	이전 메모(개발 중)
+menu.planned.slide.review.3	다음 메모(개발 중)
+menu.planned.slide.review.4	프레젠테이션 비교…(개발 중)
+menu.planned.slide.review.5	수락(개발 중)
+menu.planned.slide.review.6	실행 취소(개발 중)
+menu.planned.slide.review.7	이전 변경 내용(개발 중)
+menu.planned.slide.review.8	다음 변경 내용(개발 중)
+menu.planned.slide.review.9	검토 끝내기(개발 중)
+menu.planned.slide.review.10	잉크 숨기기(개발 중)
+menu.planned.slide.view.1	슬라이드 노트 페이지(개발 중)
+menu.planned.slide.view.2	눈금자(개발 중)
+menu.planned.slide.view.3	안내선(개발 중)
+menu.planned.slide.view.4	세로 안내선 추가(개발 중)
+menu.planned.slide.view.5	가로 안내선 추가(개발 중)
+menu.planned.slide.view.6	모든 안내선 삭제(개발 중)
+menu.planned.slide.view.7	창에 맞추기(개발 중)
+menu.planned.slide.view.8	흑백(개발 중)
+menu.planned.slide.view.9	고대비(개발 중)
+menu.group.data-validation	데이터 유효성 검사
+menu.group.equation-group	수식
+menu.group.guides	안내선
+menu.group.protect-workbook	통합 문서 보호
+menu.group.shapes	도형
+menu.group.table-of-contents	목차
+menu.group.text-box	텍스트 상자
+menu.group.view-side-by-side	나란히 보기
+menu.group.zoom	확대/축소
+# 한 메뉴 안에서 명령을 가리키는 메뉴의 고유 문구(LayoutItem::CmdAs): tasks/doc/menu-redesign/menu-wording-2.tsv.
+menu.as.doc.docx.arrange-all	모두 정렬
+menu.as.doc.docx.combine	병합…
+menu.as.doc.docx.insert.draw-table	표 그리기
+menu.as.doc.docx.inspect-document	문서 검사…
+menu.as.doc.docx.interaction.reviewing	검토
+menu.as.doc.docx.math.builtin	기본 제공 수식
+menu.as.doc.docx.merge.print	문서 인쇄…
+menu.as.doc.docx.page.margins-normal	보통
+menu.as.doc.docx.page.margins-wide	넓게
+menu.as.doc.docx.paragraph.details	단락 설정…
+menu.as.doc.docx.reset-window-position	창 위치 재설정
+menu.as.doc.docx.sync-scrolling	동기 스크롤
+menu.as.doc.docx.track.display.all	모든 표시
+menu.as.doc.docx.track.display.original	원본
+menu.as.doc.docx.track.display.simple	간단한 표시
+menu.as.doc.insert.audio	오디오…
+menu.as.doc.insert.repeating-section	반복 구역
+menu.as.doc.insert.video	비디오…
+menu.as.sheet.insert.audio	오디오…
+menu.as.sheet.insert.video	비디오…
+menu.as.sheet.xlsx.autorecover-settings	자동 복구 및 저장 옵션…
+menu.as.sheet.xlsx.financial-functions	재무
+menu.as.sheet.xlsx.gridlines	보기
+menu.as.sheet.xlsx.hide-columns	열 숨기기
+menu.as.sheet.xlsx.hide-rows	행 숨기기
+menu.as.sheet.xlsx.hide-window	숨기기
+menu.as.sheet.xlsx.insert-sheet	시트 삽입
+menu.as.sheet.xlsx.logical-functions	논리
+menu.as.sheet.xlsx.lookup-functions	조회 및 참조
+menu.as.sheet.xlsx.math-functions	수학/삼각
+menu.as.sheet.xlsx.open-and-repair	열기 및 복구…
+menu.as.sheet.xlsx.precision-as-displayed	표시 값으로 정밀도 설정
+menu.as.sheet.xlsx.recent-functions	최근 사용
+menu.as.sheet.xlsx.reset-window-position	창 위치 재설정
+menu.as.sheet.xlsx.sort-descending	내림차순 정렬
+menu.as.sheet.xlsx.sync-scrolling	동기 스크롤
+menu.as.sheet.xlsx.text-functions	텍스트
+menu.as.sheet.xlsx.theme-effects	효과
+menu.as.sheet.xlsx.theme-palette	색
+menu.as.sheet.xlsx.unhide-window	숨기기 취소…
+menu.as.slide.edit.paste-plain	텍스트만 유지
+menu.as.slide.image.file	파일에서…
+menu.as.slide.insert.audio	오디오…
+menu.as.slide.insert.video	비디오…
+menu.as.slide.pptx.action-buttons	실행 단추
+menu.as.slide.pptx.autorecover-settings	자동 복구 및 저장 옵션…
+menu.as.slide.pptx.delete-slide	슬라이드 삭제
+menu.as.slide.pptx.duplicate-slide	슬라이드 복제
+menu.as.slide.pptx.grid-view	슬라이드 정렬기
+menu.as.slide.pptx.notes-page-view	슬라이드 노트 페이지
+menu.as.slide.pptx.reset-slide	슬라이드 다시 설정
+menu.as.slide.pptx.skip-slide	슬라이드 숨기기
+menu.as.slide.pptx.slide-size	슬라이드 크기
+menu.as.slide.pptx.slide-size.custom	사용자 지정 슬라이드 크기…
+menu.as.slide.pptx.theme.effects	효과
+menu.as.slide.pptx.theme.palette	색
+menu.as.slide.pptx.transition	전환

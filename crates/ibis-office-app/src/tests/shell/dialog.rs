@@ -303,9 +303,9 @@ fn live_ruler_menu() {
         s.settle();
     }
     for (id, read) in [
-        ("ruler-horizontal", (|e: &crate::shell::editor::SlideEditor| e.doc_prefs().ruler_open) as fn(&crate::shell::editor::SlideEditor) -> bool),
-        ("ruler-vertical", (|e: &crate::shell::editor::SlideEditor| e.doc_prefs().vertical_ruler_open) as fn(&crate::shell::editor::SlideEditor) -> bool),
-        ("ruler-gridlines", (|e: &crate::shell::editor::SlideEditor| e.gridlines_open) as fn(&crate::shell::editor::SlideEditor) -> bool),
+        ("ruler-horizontal", (|e: &crate::shell::editor::BaseEditor| e.doc_prefs().ruler_open) as fn(&crate::shell::editor::BaseEditor) -> bool),
+        ("ruler-vertical", (|e: &crate::shell::editor::BaseEditor| e.doc_prefs().vertical_ruler_open) as fn(&crate::shell::editor::BaseEditor) -> bool),
+        ("ruler-gridlines", (|e: &crate::shell::editor::BaseEditor| e.gridlines_open) as fn(&crate::shell::editor::BaseEditor) -> bool),
     ] {
         let before = s.with(|e, _| read(e));
         click_ruler(&mut s, id);
@@ -494,8 +494,8 @@ fn font_search_keyboard() {
 fn horizontal_overflow() {
     use gpui_kit::*;
     use crate::shell::chrome::{SidebarPanel,FORCED_SIDEBAR};
-    use crate::shell::editor::SlideEditor;
-    fn panel(_: &mut SlideEditor,_:&mut Window,_:&mut Context<SlideEditor>)->Option<SidebarPanel> {
+    use crate::shell::editor::BaseEditor;
+    fn panel(_: &mut BaseEditor,_:&mut Window,_:&mut Context<BaseEditor>)->Option<SidebarPanel> {
         Some(SidebarPanel {title:"Minimum width".into(),body:div().min_w(px(600.)).h(px(80.)).child("Wide content").into_any_element()})
     }
     let mut s = Scenario::open("test/editing/docx-report.docx");
@@ -625,29 +625,41 @@ fn spinner_standard_width() {
     use gpui_kit::*;
     use gpui_kit::component::{h_flex,v_flex};
     use crate::shell::chrome::{SidebarPanel,SpinnerSpec,text_field,FORCED_SIDEBAR};
-    use crate::shell::editor::SlideEditor;
+    use crate::shell::editor::BaseEditor;
     thread_local! {static WIDTHS:std::cell::RefCell<std::collections::BTreeMap<usize,Bounds<Pixels>>> = const {std::cell::RefCell::new(std::collections::BTreeMap::new())};}
-    fn panel(e:&mut SlideEditor,_:&mut Window,cx:&mut Context<SlideEditor>)->Option<SidebarPanel> {
+    fn panel(e:&mut BaseEditor,_:&mut Window,cx:&mut Context<BaseEditor>)->Option<SidebarPanel> {
         let fields=e.doc_state()?.font_edit.as_ref()?.fields.clone();
         let rows=fields.iter().cloned().chain(std::iter::once(fields[0].clone())).enumerate().map(|(i,input)| {
             let field=match i {
-                0=>text_field(&input).full_width().spinner("width-a",SpinnerSpec::new(1.),cx,|_,_,_,_|{}),
-                1=>text_field(&input).width(px(300.)).spinner("width-b",SpinnerSpec::new(1.),cx,|_,_,_,_|{}),
-                2=>text_field(&input).spinner("width-c",SpinnerSpec::new(1.),cx,|_,_,_,_|{}).full_width(),
-                _=>text_field(&input).compact_spinner().spinner("width-color",SpinnerSpec::new(1.).range(0.,255.),cx,|_,_,_,_|{}),
+                0=>text_field(&input).full_width().spinner("width-a",SpinnerSpec::new(1., 6),cx,|_,_,_,_|{}),
+                1=>text_field(&input).width(px(300.)).spinner("width-b",SpinnerSpec::new(1., 6),cx,|_,_,_,_|{}),
+                2=>text_field(&input).spinner("width-c",SpinnerSpec::new(1., 6),cx,|_,_,_,_|{}).full_width(),
+                _=>text_field(&input).compact_spinner().spinner("width-color",SpinnerSpec::new(1., 5).range(0.,255.),cx,|_,_,_,_|{}),
             };
             h_flex().child(div().id(("field-wrapper",i)).relative().flex_none().child(field)
                 .child(canvas(|_,_,_|(),move |bounds,_,_,_|WIDTHS.with(|map|{map.borrow_mut().insert(i,bounds);})).absolute().inset_0()))
         });
         Some(SidebarPanel{title:"Spinner widths".into(),body:v_flex().gap_2().children(rows).into_any_element()})
     }
+    /// Clears the forced sidebar panel when the scenario ends, also when an assert fails (the panel left set would fail the dialog scenarios that run after this one).
+    struct ForcedSidebar;
+    impl Drop for ForcedSidebar {
+        fn drop(&mut self) {
+            FORCED_SIDEBAR.with(|slot|slot.set(None));
+        }
+    }
     WIDTHS.with(|m|m.borrow_mut().clear());
     let mut s=Scenario::open("test/editing/docx-report.docx");
     s.update(|e,w,cx|e.open_font_edit(w,cx));
+    let _forced=ForcedSidebar;
     FORCED_SIDEBAR.with(|slot|slot.set(Some((panel,"spinner-width-test",DialogMode::Sidebar))));
     s.update(|e,_,cx|{e.sidebar_open=true;cx.notify();});
-    WIDTHS.with(|m|{let m=m.borrow();assert_eq!(m.len(),4);for (i,bounds) in m.iter(){assert_eq!(bounds.size.width,px(if *i==3 {80.} else {124.}),"only the compact color channel overrides the standard spinner width");}});
-    FORCED_SIDEBAR.with(|slot|slot.set(None));
+    // The widths are what the mechanism gives (`spinner_field_width`: the box's padding, the digits in the field's font and the ▲▼ column, and not narrower than the base 124 px, or 80 px for
+    // the compact colour channel): the font's own digit width is in it, so the compact field is 80 px where the digits fit in that (macOS) and a few pixels more where they do not (Windows).
+    let standard=s.update(|_,w,_|crate::shell::chrome::spinner_field_width(w,&SpinnerSpec::new(1.,6),0.,false));
+    let compact=s.update(|_,w,_|crate::shell::chrome::spinner_field_width(w,&SpinnerSpec::new(1.,5).range(0.,255.),0.,true));
+    assert!(standard>=px(124.)&&compact>=px(80.)&&compact<standard,"the compact channel stays narrower than the standard field: {compact:?} against {standard:?}");
+    WIDTHS.with(|m|{let m=m.borrow();assert_eq!(m.len(),4);for (i,bounds) in m.iter(){assert_eq!(bounds.size.width,if *i==3 {compact} else {standard},"only the compact color channel overrides the standard spinner width (field {i})");}});
 }
 
 fn live_tab_rows() {
@@ -685,7 +697,7 @@ fn destructive_hover() {
     use gpui_kit::*;use gpui_kit::component::v_flex;
     use crate::shell::chrome::{SidebarPanel,FORCED_SIDEBAR};
     thread_local!{static BUTTON:std::cell::Cell<Option<Bounds<Pixels>>>=const{std::cell::Cell::new(None)};}
-    fn panel(_: &mut crate::shell::editor::SlideEditor,_:&mut Window,_cx:&mut Context<crate::shell::editor::SlideEditor>)->Option<SidebarPanel>{
+    fn panel(_: &mut crate::shell::editor::BaseEditor,_:&mut Window,_cx:&mut Context<crate::shell::editor::BaseEditor>)->Option<SidebarPanel>{
         let footer=crate::shell::chrome::action_bar().action(crate::shell::chrome::ActionDefinition::new("hover-delete","Delete",crate::shell::chrome::ActionButtonKind::Destructive).on_click(|_,_,_|{}).on_bounds(|b,_,_|BUTTON.with(|v|v.set(Some(b)))));
         Some(SidebarPanel::with_footer("Button colors",v_flex().p_3().child("Hover sample").into_any_element(),footer))
     }

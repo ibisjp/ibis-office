@@ -12,13 +12,13 @@ use std::rc::Rc;
 use gpui_kit::*;
 use ibis_doc_model::{Color, Command, EmuRect, Geometry, LineCap, LineJoin, PathOp, Rgb, Shape, ShapeId, ShapeKind, Stroke};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::shell::ink::*;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(InkPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_ink_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let panel = InkPanel { pen: PenKind::Pen, lasso: false, color: Rgb(COLORS[0]), effect: None, width: WIDTHS[1], mouse: true, stroke: None, message: String::new(), ui: Default::default() };
@@ -356,7 +356,7 @@ impl SlideEditor {
                                 return;
                             }
                         }
-                        if let Some(path) = crate::render::shape_view::polygon_styled(&shifted, Some(px(width)), closed, LineCap::Round, LineJoin::Round) {
+                        for path in crate::render::shape_view::polygon_pieces(&shifted, Some(px(width)), closed, LineCap::Round, LineJoin::Round) {
                             window.paint_path(path, color);
                         }
                     },

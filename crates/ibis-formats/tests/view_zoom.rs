@@ -31,6 +31,7 @@ fn zoom_roundtrip(name: &str, to: u16) {
 
 #[test]
 fn a_documents_zoom_is_written_and_read_back() {
+    if !fixtures_present() { return; }
     zoom_roundtrip("autospace-letters.docx", 175);
 }
 
@@ -39,6 +40,7 @@ fn a_documents_zoom_is_written_and_read_back() {
 /// on it is written as PowerPoint writes the zoom a user set (`varScale="0"` and the scale), the window fitted again as `varScale="1"`, and read as fitted anyway.
 #[test]
 fn a_presentation_is_opened_fitted_and_the_zoom_put_on_it_is_written() {
+    if !fixtures_present() { return; }
     let data = file("pptx-plan.pptx");
     let opened = ibis_formats::open(data.clone()).unwrap();
     assert_eq!(opened.presentation.view_zoom, None, "varScale=1, scale 119%: fitted");
@@ -70,4 +72,9 @@ fn a_presentation_is_opened_fitted_and_the_zoom_put_on_it_is_written() {
 fn zip_text(bytes: &[u8], name: &str) -> String {
     let package = ibis_ooxml::Package::open(bytes.to_vec()).unwrap();
     String::from_utf8(package.read(&format!("/{name}")).or_else(|_| package.read(name)).unwrap()).unwrap()
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

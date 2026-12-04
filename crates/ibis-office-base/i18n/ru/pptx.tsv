@@ -1,0 +1,2716 @@
+# ibisOffice UI text (Russian): pptx. Key<TAB>text (shell/i18n.rs).
+pptx.text.wrap	Перенос текста в фигуре
+pptx.text.autofit-none	Без автоподбора
+pptx.text.autofit-shrink	Сжимать текст при переполнении
+pptx.text.autofit-resize-shape	Изменять размер фигуры по тексту
+pptx.text.columns	Колонки
+pptx.text.columns.1	1 колонка
+pptx.text.columns.2	2 колонки
+pptx.text.columns.3	3 колонки
+pptx.text.columns.4	4 колонки
+pptx.text.columns.spacing	Промежуток
+pptx.text.columns.spacing.0	0 см
+pptx.text.columns.spacing.0-5cm	0,5 см
+pptx.text.columns.spacing.1cm	1 см
+pptx.text.columns.spacing.2cm	2 см
+pptx.text.indent	Отступ
+pptx.text.indent.first-line	Отступ первой строки
+pptx.text.indent.hanging	Выступ
+pptx.text.indent.none	Без отступа
+pptx.text.tabs	Позиции табуляции
+pptx.text.tabs.default	Табуляция по умолчанию (2 см)
+pptx.text.tabs.clear	Очистить все позиции табуляции
+pptx.text.insets-none	Без внутренних полей
+pptx.text.insets-default	Внутренние поля по умолчанию
+pptx.text.insets-custom	Внутренние поля и масштаб текста…
+pptx.paragraph-copy	Копировать формат абзаца
+pptx.paragraph-paste	Вставить формат абзаца
+pptx.format-copy	Копировать формат текста
+pptx.format-paste	Вставить формат текста
+pptx.crop.custom	Параметры обрезки…
+image.file	Загрузить с компьютера
+pptx.line	Линия
+pptx.arrow	Стрелка
+pptx.double-arrow	Двусторонняя стрелка
+pptx.connector.bent	Соединитель с изломом
+pptx.connector.bent-arrow	Соединитель с изломом и стрелкой
+pptx.connector.bent-double-arrow	Соединитель с изломом и двумя стрелками
+pptx.connector.curved	Изогнутый соединитель
+pptx.connector.curved-arrow	Изогнутый соединитель со стрелкой
+pptx.connector.curved-double-arrow	Изогнутый соединитель с двумя стрелками
+pptx.line.freehand	Свободная форма: набросок
+pptx.lines-and-connectors	Линии и соединители
+pptx.section.apply	Применить
+pptx.section.cancel	Отмена
+pptx.slide-size.apply	Применить
+pptx.slide-size.cancel	Отмена
+pptx.insets.apply	Применить
+pptx.insets.cancel	Отмена
+pptx.frame.apply	Применить
+pptx.frame.cancel	Отмена
+pptx.crop.apply	Применить
+pptx.crop.cancel	Отмена
+pptx.gradient.apply	Применить
+pptx.gradient.cancel	Отмена
+pptx.gradient.add	Добавить остановку
+pptx.gradient.remove-first	Удалить первую остановку
+pptx.gradient.remove-last	Удалить последнюю остановку
+pptx.glow.apply	Применить
+pptx.glow.cancel	Отмена
+pptx.shadow.apply	Применить
+pptx.shadow.cancel	Отмена
+pptx.timing.auto	Автоматически
+pptx.timing.click	По щелчку
+pptx.timing.apply	Применить
+pptx.timing.cancel	Отмена
+pptx.text-outline.none	Без контура
+pptx.text-outline.black	Черный
+pptx.text-outline.white	Белый
+pptx.text-outline.red	Красный
+pptx.text-outline.blue	Синий
+pptx.text-outline.yellow	Желтый
+pptx.text-outline.green	Зеленый
+pptx.text-outline.weight	Толщина
+pptx.text-outline.0-5pt	0,5 пт
+pptx.text-outline.1pt	1 пт
+pptx.text-outline.1-5pt	1,5 пт
+pptx.text-outline.2-25pt	2,25 пт
+pptx.text-outline.3pt	3 пт
+pptx.text-outline.4-5pt	4,5 пт
+pptx.text-outline.6pt	6 пт
+pptx.frame.settings	Размер и положение…
+pptx.paragraph.settings	Параметры интервалов между строками и абзацами…
+pptx.paragraph.default	По умолчанию
+pptx.paragraph.multiple	Несколько
+pptx.paragraph.points	Точно
+pptx.paragraph.apply	Применить
+pptx.paragraph.cancel	Отмена
+pptx.find-case	Учитывать регистр
+pptx.find-word	Только слова целиком
+pptx.find-next	Найти далее
+pptx.find-previous	Найти назад
+pptx.replace-one	Заменить
+pptx.replace-all	Заменить все
+pptx.center.h	По центру
+pptx.center.v	По середине
+pptx.distribute.h	Распределить по горизонтали
+pptx.distribute.v	Распределить по вертикали
+text.superscript	Надстрочный
+text.subscript	Подстрочный
+text.spacing-very-tight	Интервал символов: очень плотный
+text.spacing-tight	Интервал символов: плотный
+text.spacing-normal	Интервал символов: обычный
+text.spacing-loose	Интервал символов: разреженный
+text.spacing-very-loose	Интервал символов: очень разреженный
+pptx.text.character-spacing	Интервал символов
+pptx.spacing.very-tight	Очень плотный (-3 пт)
+pptx.spacing.tight	Плотный (-1,5 пт)
+pptx.spacing.normal	Обычный (0 пт)
+pptx.spacing.loose	Разреженный (+3 пт)
+pptx.spacing.very-loose	Очень разреженный (+6 пт)
+text.caps	Все прописные
+text.small-caps	Малые прописные
+pptx.text.case	Регистр
+pptx.case.sentence	Как в предложении
+pptx.case.lower	строчные
+pptx.case.upper	ПРОПИСНЫЕ
+pptx.case.title	Начинать С Прописных
+pptx.case.toggle	иНВЕРТИРОВАТЬ РЕГИСТР
+pptx.fill.custom	Параметры линейного градиента…
+pptx.background.custom	Параметры линейного градиента фона…
+pptx.fill.custom-path	Параметры градиента по контуру…
+pptx.background.custom-path	Параметры градиента по контуру для фона…
+pptx.fill.custom-pattern	Параметры узора…
+pptx.background.custom-pattern	Параметры узора для фона…
+pptx.fill.picture	Рисунок…
+pptx.background.picture	Рисунок фона…
+pptx.glow.custom	Параметры свечения…
+pptx.shadow.custom	Параметры тени…
+pptx.picture.convert-to-shape	Преобразовать в фигуру
+pptx.picture.color	Цвет рисунка
+pptx.picture.color.none	Без цветового эффекта
+pptx.picture.color.grayscale	Оттенки серого
+pptx.picture.color.sepia	Сепия
+pptx.picture.color.blue	Синий (монохром)
+pptx.picture.color.green	Зеленый (монохром)
+pptx.picture.color.red	Красный (монохром)
+pptx.picture.color.transparent-white	Задать прозрачный цвет (белый)
+pptx.picture.color.transparent-black	Задать прозрачный цвет (черный)
+pptx.picture.color.transparent-clear	Сбросить прозрачный цвет
+pptx.picture.remove-background	Удалить фон (прозрачный цвет)
+pptx.picture.reset-colors	Сбросить цветовые эффекты рисунка
+pptx.picture.correction	Коррекция рисунка (яркость и контрастность)
+pptx.picture.lum.normal	Обычные (яркость 0%, контрастность 0%)
+pptx.picture.lum.bright-p40	Яркость: +40%
+pptx.picture.lum.bright-p20	Яркость: +20%
+pptx.picture.lum.bright-m20	Яркость: -20%
+pptx.picture.lum.bright-m40	Яркость: -40%
+pptx.picture.lum.contrast-p40	Контрастность: +40%
+pptx.picture.lum.contrast-p20	Контрастность: +20%
+pptx.picture.lum.contrast-m20	Контрастность: -20%
+pptx.picture.lum.contrast-m40	Контрастность: -40%
+pptx.picture.lum.bright-contrast-high	Яркость: +20%, контрастность: +20%
+pptx.picture.lum.bright-contrast-low	Яркость: -20%, контрастность: -20%
+pptx.picture.artistic-effect	Художественные эффекты
+pptx.picture.artistic.none	Нет
+pptx.picture.artistic.marker	Маркер
+pptx.picture.artistic.chalk-sketch	Набросок мелом
+pptx.picture.artistic.crisscross-etching	Перекрестная штриховка
+pptx.picture.artistic.pencil-grayscale	Карандаш (оттенки серого)
+pptx.picture.artistic.pencil-sketch	Карандашный набросок
+pptx.picture.artistic.line-drawing	Линейный рисунок
+pptx.picture.artistic.watercolor-sponge	Акварельная губка
+pptx.picture.artistic.paint-brush	Кисть
+pptx.picture.artistic.paint-strokes	Мазки кисти
+pptx.picture.artistic.blur	Размытие
+pptx.picture.artistic.glow-diffused	Рассеянное свечение
+pptx.picture.artistic.glow-edges	Свечение краев
+pptx.picture.artistic.glass	Стекло
+pptx.picture.artistic.pastels-smooth	Смягченная пастель
+pptx.picture.artistic.plastic-wrap	Пленка
+pptx.picture.artistic.mosaic-bubbles	Мозаика (пузыри)
+pptx.picture.artistic.texturizer	Текстуризатор
+pptx.picture.artistic.film-grain	Зернистость пленки
+pptx.picture.artistic.cutout	Вырезание
+pptx.picture.artistic.photocopy	Фотокопия
+pptx.picture.artistic.cement	Цемент
+pptx.picture.artistic.light-screen	Экран света
+pptx.reset-slide	Сбросить слайд
+pptx.reset-placement	Сбросить положение заполнителя
+pptx.section.add	Добавить раздел…
+pptx.section.rename	Переименовать…
+pptx.section.fold	Свернуть/развернуть
+pptx.section.move-up	Переместить раздел вверх
+pptx.section.move-down	Переместить раздел вниз
+pptx.section.remove	Удалить раздел
+pptx.slide-size.standard	Стандартный (4:3)
+pptx.slide-size.wide	Широкоэкранный (16:9)
+pptx.slide-size.custom	Пользовательский размер слайда…
+background.reset	Сбросить по теме
+table.merge	Объединить ячейки (выбраны с Shift+щелчок)
+table.split	Разделить ячейки
+transition.none	Нет
+transition.on-click	По щелчку мыши
+transition.timing	Параметры времени…
+transition.all	Применить ко всем слайдам
+pptx.section-actions	Ввод раздела
+pptx.slide-size-actions	Ввод размера слайда
+pptx.insets-actions	Ввод внутренних полей
+pptx.frame-actions	Ввод размера и положения
+pptx.crop-actions	Ввод обрезки
+pptx.glow-actions	Ввод свечения
+pptx.shadow-actions	Ввод тени
+pptx.timing-actions	Ввод времени
+pptx.text-outline	Контур текста
+pptx.paragraph-actions	Ввод интервала абзацев
+pptx.paragraph.font-align	Выравнивание размера шрифта
+pptx.find-menu	Действия поиска и замены
+pptx.format-copy-menu	Копирование/вставка форматирования
+pptx.text-body	Текстовое поле
+pptx.text.shadow	Тень текста
+pptx.shadow	Внешняя тень
+pptx.glow	Свечение
+pptx.reflection	Отражение
+pptx.soft-edge	Мягкие края
+pptx.bevel	Скос
+pptx.3d-rotation	Поворот 3-D
+pptx.3d-depth	Глубина 3-D
+pptx.sections	Разделы
+pptx.slide-size	Размер слайда (сохранить размер фигур)
+pptx.new-slide-layout	Новый слайд с макетом
+pptx.fill-gradients	Градиент
+pptx.fill-patterns	Узор
+pptx.stroke-caps	Тип окончания линии
+pptx.stroke-compound	Тип составной линии
+pptx.new-slide.blank	Новый слайд
+pptx.motion	Анимация
+pptx.normal-view	Обычный режим
+pptx.grid-view	Сортировщик слайдов
+pptx.reading-view	Режим чтения
+pptx.reading.slide-count	Слайд {current} из {total}
+pptx.notes	Показывать заметки докладчика
+pptx.new-slide	Новый слайд
+pptx.duplicate-slide	Дублировать слайд
+pptx.delete-slide	Удалить слайд
+pptx.skip-slide	Скрыть слайд
+pptx.transition	Изменить переход
+pptx.background	Изменить фон
+pptx.theme	Изменить тему
+pptx.edit-theme	Изменить тему (редактировать)
+pptx.rotate.right	Повернуть вправо на 90°
+pptx.rotate.left	Повернуть влево на 90°
+pptx.rotate.flip-h	Отразить по горизонтали
+pptx.rotate.flip-v	Отразить по вертикали
+pptx.group	Группировать
+pptx.ungroup	Разгруппировать
+pptx.layout	Применить макет
+pptx.order	Порядок
+pptx.align	Выравнивание
+pptx.distribute	Распределить
+pptx.center	По центру страницы
+pptx.rotate	Поворот
+pptx.chrome.no-name	(Без имени)
+pptx.common.circle	Круг
+pptx.chrome.square	Квадрат
+pptx.chrome.pattern-fill	Заливка узором
+pptx.chrome.gradient-fill	Градиентная заливка
+pptx.chrome.baseline	Базовая линия
+pptx.chrome.black-white-25-percent	Черно-белое · 25%
+pptx.chrome.black-white-50-percent	Черно-белое · 50%
+pptx.chrome.black-white-75-percent	Черно-белое · 75%
+pptx.chrome.black-white-horizontal-lines	Черно-белое · горизонтальные линии
+pptx.chrome.black-white-vertical-lines	Черно-белое · вертикальные линии
+pptx.chrome.black-white-diagonal-grid	Черно-белое · диагональная сетка
+pptx.chrome.rows-columns	Строки и столбцы
+pptx.chrome.none-timing-only	Нет (только время)
+pptx.chrome.line-weight	Толщина линии
+pptx.chrome.border-weight	Толщина границы
+pptx.chrome.border-style	Стиль границы
+pptx.chrome.solid	Сплошная
+pptx.chrome.dotted-round	Пунктир (круглый)
+pptx.chrome.long-dash	Длинный штрих
+pptx.chrome.long-dash-dot	Длинный штрих-точка
+pptx.chrome.dashed-fine	Штриховая (тонкая)
+pptx.chrome.dotted-square	Пунктир (квадратный)
+pptx.chrome.dash-dot-fine	Штрих-точка (тонкая)
+pptx.chrome.dash-dot-dot-fine	Штрих-две точки (тонкая)
+pptx.chrome.no-border	Без границы
+pptx.chrome.theme-fonts	Шрифты темы
+pptx.chrome.highlight-color	Цвет выделения
+pptx.common.fill	Заливка
+pptx.chrome.format-options-sidebar	Параметры формата (боковая панель)
+pptx.chrome.animations	Анимация
+pptx.chrome.animations-motion	Анимация (движение)
+pptx.chrome.crop-picture	Обрезать рисунок
+pptx.chrome.reset-crop	Сбросить обрезку
+pptx.chrome.replace-picture	Заменить рисунок
+pptx.chrome.begin-arrow	Начальная стрелка
+pptx.chrome.end-arrow	Конечная стрелка
+pptx.chrome.dashed	· Штриховая
+pptx.chrome.fill-line	Заливка и линия
+pptx.chrome.slide-size	Размер слайда
+pptx.crop-panel.enter-finite-numbers-left-right	Введите конечные числа; сумма слева и справа, а также сверху и снизу должна быть меньше 100% для каждой.
+pptx.crop-panel.keeps-picture-frame-negative	Сохраняет рамку рисунка. Отрицательные значения добавляют поля.
+pptx.crop-panel.left-percent	Слева
+pptx.crop-panel.top-percent	Сверху
+pptx.crop-panel.right-percent	Справа
+pptx.crop-panel.bottom-percent	Снизу
+pptx.crop-panel.crop-picture	Обрезка рисунка
+pptx.crop-panel.unit	Единица
+pptx.crop-panel.size	Размер: {width} x {height}
+pptx.editing.click-drag-place-text-box	Щелкните или перетащите, чтобы разместить текстовое поле (Esc — отмена)
+pptx.editing.drag-place-shape-shift-square	Перетащите, чтобы разместить фигуру (Shift — квадрат/круг, Esc — отмена)
+pptx.misc.drag-draw-line-shift-45	Перетащите, чтобы нарисовать линию (Shift — шаги по 45°, Esc — отмена)
+pptx.editing.group	Группа
+pptx.find.match-case	✓ Учитывать регистр
+pptx.find.whole-words	✓ Только слова целиком
+pptx.frame-panel.height-width-must-0-1584	Высота и ширина должны быть от 0 до 1584 см, положение от -1584 до 1584 см, поворот — угол в градусах.
+pptx.frame-panel.height-cm	Высота
+pptx.frame-panel.width-cm	Ширина
+pptx.frame-panel.scale-height-percent	Масштаб по высоте
+pptx.frame-panel.scale-width-percent	Масштаб по ширине
+pptx.frame-panel.rotation-degrees	Поворот
+pptx.frame-panel.horizontal-position-cm-top-left	Горизонтальное положение
+pptx.frame-panel.vertical-position-cm-top-left	Вертикальное положение
+pptx.frame-panel.size-position	Размер и положение
+pptx.glow-panel.target-shape-has-changed-reopen	Целевая фигура изменилась. Откройте настройки заново.
+pptx.glow-panel.enter-radius-0-169093-20055118	Введите радиус от 0 до 169093,20055118 пт, цвет RGB из 6 знаков и интенсивность от 0 до 100%.
+pptx.glow-panel.glow-cannot-saved-selected-shape	Это свечение нельзя сохранить для выбранной фигуры.
+pptx.glow-panel.radius-pt	Радиус
+pptx.gradient-panel.color-rgb-rrggbb	Цвет
+pptx.gradient-panel.intensity-percent	Непрозрачность
+pptx.gradient-panel.horizontal-lines	Горизонтальные линии
+pptx.gradient-panel.vertical-lines	Вертикальные линии
+pptx.gradient-panel.light-horizontal-lines	Светлые горизонтальные линии
+pptx.gradient-panel.light-vertical-lines	Светлые вертикальные линии
+pptx.gradient-panel.dark-horizontal-lines	Темные горизонтальные линии
+pptx.gradient-panel.dark-vertical-lines	Темные вертикальные линии
+pptx.gradient-panel.narrow-horizontal-lines	Узкие горизонтальные линии
+pptx.gradient-panel.narrow-vertical-lines	Узкие вертикальные линии
+pptx.gradient-panel.dashed-horizontal-lines	Штриховые горизонтальные линии
+pptx.gradient-panel.dashed-vertical-lines	Штриховые вертикальные линии
+pptx.gradient-panel.cross	Крест
+pptx.gradient-panel.large-grid	Крупная сетка
+pptx.gradient-panel.small-grid	Мелкая сетка
+pptx.gradient-panel.dotted-grid	Точечная сетка
+pptx.gradient-panel.downward-diagonal	Диагональ вниз
+pptx.gradient-panel.upward-diagonal	Диагональ вверх
+pptx.gradient-panel.light-downward-diagonal	Светлая диагональ вниз
+pptx.gradient-panel.light-upward-diagonal	Светлая диагональ вверх
+pptx.gradient-panel.dark-downward-diagonal	Темная диагональ вниз
+pptx.gradient-panel.dark-upward-diagonal	Темная диагональ вверх
+pptx.gradient-panel.wide-downward-diagonal	Широкая диагональ вниз
+pptx.gradient-panel.wide-upward-diagonal	Широкая диагональ вверх
+pptx.gradient-panel.dashed-downward-diagonal	Штриховая диагональ вниз
+pptx.gradient-panel.dashed-upward-diagonal	Штриховая диагональ вверх
+pptx.gradient-panel.diagonal-cross	Диагональный крест
+pptx.gradient-panel.small-checker-board	Мелкая шахматная доска
+pptx.gradient-panel.large-checker-board	Крупная шахматная доска
+pptx.gradient-panel.small-confetti	Мелкое конфетти
+pptx.gradient-panel.large-confetti	Крупное конфетти
+pptx.gradient-panel.horizontal-brick	Горизонтальная кладка
+pptx.gradient-panel.diagonal-brick	Диагональная кладка
+pptx.gradient-panel.solid-diamond	Сплошной ромб
+pptx.gradient-panel.outlined-diamond	Контурный ромб
+pptx.gradient-panel.dotted-diamond	Точечный ромб
+pptx.gradient-panel.plaid	Клетка
+pptx.gradient-panel.sphere	Сфера
+pptx.gradient-panel.weave	Переплетение
+pptx.gradient-panel.divot	Вмятины
+pptx.gradient-panel.shingle	Черепица
+pptx.gradient-panel.trellis	Решетка
+pptx.gradient-panel.zig-zag	Зигзаг
+pptx.gradient-panel.target-has-changed-reopen-settings	Цель изменилась. Откройте настройки заново.
+pptx.gradient-panel.enter-6-digit-rgb-color	Введите цвет RGB из 6 знаков и непрозрачность от 0 до 100%.
+pptx.gradient-panel.enter-position-intensity-0-100	Введите положение и интенсивность от 0 до 100%, цвет RGB из 6 знаков и фокус от -2147483,648 до 2147483,647%.
+pptx.gradient-panel.enter-angle-0-more-less	Введите угол от 0 до менее 360 градусов, положение и непрозрачность от 0 до 100%, цвет RGB из 6 знаков.
+pptx.gradient-panel.fill-cannot-saved-selected-target	Эту заливку нельзя сохранить для выбранного объекта.
+pptx.gradient-panel.path-gradient	Градиент по контуру
+pptx.gradient-panel.linear-gradient	Линейный градиент
+pptx.gradient-panel.not-supported	Не поддерживается
+pptx.gradient-panel.focus-left-percent	Фокус слева
+pptx.gradient-panel.focus-top-percent	Фокус сверху
+pptx.gradient-panel.focus-right-percent	Фокус справа
+pptx.gradient-panel.focus-bottom-percent	Фокус снизу
+pptx.gradient-panel.angle-degrees	Угол
+pptx.gradient-panel.foreground	Основной цвет
+pptx.gradient-panel.position-percent	Положение
+pptx.gradient-panel.select-type	Тип
+pptx.insets-panel.enter-finite-number-0-more	Введите конечное число 0 или больше для полей.
+pptx.paragraph-panel.target-text-has-changed-confirm	Целевой текст изменился. Подтвердите ввод и откройте панель заново.
+pptx.insets-panel.enter-text-scale-1-100	Введите масштаб текста от 1 до 100% или оставьте поле пустым, чтобы сохранить текущее значение.
+pptx.insets-panel.text-scale-cannot-changed-target	Масштаб текста нельзя изменить для этого объекта. Параметры не применены.
+pptx.insets-panel.left-cm	Слева
+pptx.insets-panel.top-cm	Сверху
+pptx.insets-panel.right-cm	Справа
+pptx.insets-panel.bottom-cm	Снизу
+pptx.insets-panel.text-zoom-percent-blank-keep	Масштаб текста
+pptx.insets-panel.internal-margins-text-zoom	Внутренние поля и масштаб текста
+pptx.insets-panel.columns	Колонки
+pptx.insets-panel.column-spacing-cm	Промежуток между колонками
+pptx.insets-panel.enter-columns-1-16	Введите от 1 до 16 колонок и 0 или больше для промежутка.
+pptx.mod.fit-slide-window	Вписать слайд в окно
+pptx.notes.click-add-notes	Щелкните, чтобы добавить заметки
+pptx.misc.enter-line-spacing-multiple	Введите кратный множитель междустрочного интервала больше 0 (до 10) или значение в пт, а также интервалы перед/после от 0 до 4000 пт.
+pptx.paragraph-panel.default-line-spacing	Междустрочный интервал по умолчанию
+pptx.paragraph-panel.exactly-pt	Точно
+pptx.paragraph-panel.alignment-mixed-font-sizes-keep	Смешанное выравнивание шрифта
+pptx.paragraph-panel.line-spacing-value	Значение междустрочного интервала
+pptx.paragraph-panel.before-pt	Перед
+pptx.paragraph-panel.after-pt	После
+pptx.paragraph-panel.start-at	Начать с номера
+pptx.paragraph-panel.invalid-start-at	Начальный номер должен быть целым числом от 1 до 32767
+pptx.misc.line-paragraph-spacing	Интервалы между строками и абзацами
+pptx.section-panel.new-section	Новый раздел
+pptx.section-panel.slide-structure-has-changed	Структура слайдов изменилась. Подтвердите ввод и откройте панель заново.
+pptx.section-panel.enter-name	Введите имя
+pptx.section-panel.default-section	Раздел по умолчанию
+pptx.section-panel.cannot-apply-because-original	Нельзя применить: исходное нельзя сохранить при сохранении файла
+pptx.shadow-panel.enter-blur-distance-0-169093	Введите размытие и расстояние от 0 до 169093,20055118 пт, угол от 0 до менее 360 градусов, цвет RGB из 6 знаков и интенсивность от 0 до 100%.
+pptx.shadow-panel.outer-shadow-cannot-saved-selected	Внешнюю тень нельзя сохранить для выбранной фигуры.
+pptx.shadow-panel.blur-pt	Размытие
+pptx.shadow-panel.distance-pt	Расстояние
+pptx.size-panel.width-cm	Ширина, см
+pptx.size-panel.height-cm	Высота, см
+pptx.size-panel.enter-width-height-between-2	Введите ширину и высоту от 2,54 до 142,24 см.
+pptx.size-panel.keeps-position-size-shapes	Сохраняет положение и размер фигур
+pptx.size-panel.custom-slide-size	Пользовательский размер слайда
+pptx.slideshow.end-slide-show-click-exit	Конец показа слайдов. Щелкните, чтобы выйти.
+pptx.links.next-slide	Следующий слайд
+pptx.slideshow.last-slide	(Последний слайд)
+pptx.slideshow.no-notes	(Заметок нет)
+pptx.timing-panel.enter-finite-numbers-duration-0	Введите конечные числа: длительность 0–4294967,295 с, автопереход 0–2147483,647 с.
+pptx.timing-panel.target-slide-transition-settings	Целевой слайд или параметры перехода изменились. Откройте панель заново.
+pptx.timing-panel.timing-deleted-slide	Время удаленного слайда
+pptx.timing-panel.transition-duration-s	Длительность перехода, с
+pptx.timing-panel.mouse-click	✓ По щелчку мыши
+pptx.timing-panel.mouse-click-2	По щелчку мыши
+pptx.timing-panel.after	✓ После
+pptx.timing-panel.after-2	После
+pptx.timing-panel.advance-after-s	Переход через, с
+pptx.chrome.strikethrough	Зачеркнутый
+pptx.goto.section	Раздел
+pptx.chrome.add-stop	Добавить остановку
+pptx.chrome.find-whole-words-only	Только слова целиком
+pptx.chrome.standard-4-3	Стандартный (4:3)
+pptx.chrome.widescreen-16-9	Широкоэкранный (16:9)
+pptx.chrome.gradient	Градиент
+pptx.chrome.pattern	Узор
+pptx.chrome.picture	Рисунок
+pptx.chrome.order	Порядок
+pptx.chrome.no-color	Без цвета
+pptx.chrome.border-style-2	Стиль границы
+pptx.chrome.border-color	Цвет границы
+pptx.chart-actions	Ввод данных диаграммы
+pptx.chart.apply	Применить
+pptx.chart.cancel	Отмена
+pptx.chart.data	Изменить данные…
+pptx.chart.data-quick	Изменить данные (быстро)…
+pptx.insert-chart.column	Гистограмма с группировкой
+pptx.insert-chart.stacked-column	Гистограмма с накоплением
+pptx.insert-chart.percent-stacked-column	Гистограмма с накоплением 100%
+pptx.insert-chart.3d-clustered-column	Объемная гистограмма с группировкой
+pptx.insert-chart.3d-stacked-column	Объемная гистограмма с накоплением
+pptx.insert-chart.3d-percent-stacked-column	Объемная гистограмма с накоплением 100%
+pptx.insert-chart.3d-column	Объемная гистограмма
+pptx.insert-chart.bar	Линейчатая с группировкой
+pptx.insert-chart.stacked-bar	Линейчатая с накоплением
+pptx.insert-chart.percent-stacked-bar	Линейчатая с накоплением 100%
+pptx.insert-chart.3d-clustered-bar	Объемная линейчатая с группировкой
+pptx.insert-chart.3d-stacked-bar	Объемная линейчатая с накоплением
+pptx.insert-chart.3d-percent-stacked-bar	Объемная линейчатая с накоплением 100%
+pptx.insert-chart.line	График
+pptx.insert-chart.stacked-line	График с накоплением
+pptx.insert-chart.percent-stacked-line	График с накоплением 100%
+pptx.insert-chart.3d-line	Объемный график
+pptx.insert-chart.area	Диаграмма с областями
+pptx.insert-chart.stacked-area	Диаграмма с областями с накоплением
+pptx.insert-chart.percent-stacked-area	Диаграмма с областями с накоплением 100%
+pptx.insert-chart.3d-area	Объемная диаграмма с областями
+pptx.insert-chart.3d-stacked-area	Объемная диаграмма с областями с накоплением
+pptx.insert-chart.3d-percent-stacked-area	Объемная диаграмма с областями с накоплением 100%
+pptx.insert-chart.pie	Круговая
+pptx.insert-chart.3d-pie	Объемная круговая
+pptx.insert-chart.doughnut	Кольцевая
+pptx.insert-chart.scatter	Точечная
+pptx.insert-chart.scatter-smooth	Точечная со сглаженными линиями
+pptx.insert-chart.scatter-lines	Точечная с прямыми линиями
+pptx.insert-chart.bubble	Пузырьковая
+pptx.insert-chart.combo-column-line	Гистограмма с группировкой — график
+pptx.insert-chart.combo-column-line-secondary	Гистограмма с группировкой — график на вспомогательной оси
+pptx.insert-chart.combo-area-column	Диаграмма с областями с накоплением — гистограмма с группировкой
+chart.labels.value	Показывать значения
+chart.labels.none	Нет
+chart.labels.center	По центру
+chart.labels.inside-end	Внутри, в конце
+chart.labels.inside-base	Внутри, в основании
+chart.labels.outside-end	Снаружи, в конце
+chart.labels.above	Сверху
+chart.labels.below	Снизу
+chart.labels.left	Слева
+chart.labels.right	Справа
+chart.labels.best-fit	Оптимально
+chart.labels.content-menu	Параметры подписей
+chart.labels.show-value	Значение
+chart.labels.show-category	Имя категории
+chart.labels.show-series-name	Имя ряда
+chart.labels.show-percent	Доля
+chart.title.none	Нет
+chart.title.above	Над диаграммой
+chart.legend.none	Нет
+chart.legend.right	Справа
+chart.legend.top	Сверху
+chart.legend.left	Слева
+chart.legend.bottom	Снизу
+pptx.chart.title-menu	Название диаграммы
+pptx.chart.legend-menu	Легенда
+pptx.chart.labels-menu	Подписи данных
+pptx.chart.axis-settings	Параметры оси
+pptx.chart.axis-menu	Ось
+pptx.chart.val-axis	Вертикальная (значений) ось
+pptx.chart.cat-axis	Горизонтальная (категорий) ось
+pptx.chart.axis.min	Минимум
+pptx.chart.axis.min-auto	Авто
+pptx.chart.axis.min-0	Фиксировано 0
+pptx.chart.axis.max	Максимум
+pptx.chart.axis.max-auto	Авто
+pptx.chart.axis.max-100	100
+pptx.chart.axis.max-1000	1 000
+pptx.chart.axis.major	Цена основного деления
+pptx.chart.axis.major-auto	Авто
+pptx.chart.axis.major-10	10
+pptx.chart.axis.major-20	20
+pptx.chart.axis.major-50	50
+pptx.chart.axis.major-100	100
+pptx.chart.axis.display-units	Единицы отображения
+pptx.chart.axis.disp-none	Нет
+pptx.chart.axis.disp-hundreds	Сотни
+pptx.chart.axis.disp-thousands	Тысячи
+pptx.chart.axis.disp-millions	Миллионы
+pptx.chart.axis.disp-billions	Миллиарды
+pptx.chart.axis.log-scale	Логарифмическая шкала
+pptx.chart.axis.reversed	Значения в обратном порядке
+pptx.chart.trendline-menu	Линия тренда
+pptx.chart.trendline.none	Нет
+pptx.chart.trendline.linear	Линейная
+pptx.chart.trendline.exp	Экспоненциальная
+pptx.chart.trendline.log	Логарифмическая
+pptx.chart.trendline.poly	Полиномиальная
+pptx.chart.trendline.power	Степенная
+pptx.chart.trendline.moving-avg	Скользящее среднее
+pptx.chart.trendline.disp-eq	Показывать уравнение на диаграмме
+pptx.chart.trendline.disp-rsqr	Показывать значение R² на диаграмме
+pptx.chart.error-bars-menu	Планки погрешностей
+pptx.chart.error-bars.none	Нет
+pptx.chart.error-bars.std-err	Стандартная ошибка
+pptx.chart.error-bars.fixed	Фиксированное значение
+pptx.chart.error-bars.percent	Процент
+pptx.chart.error-bars.std-dev	Стандартное отклонение
+pptx.chart.error-bars.both	Обе
+pptx.chart.error-bars.plus	Плюс
+pptx.chart.error-bars.minus	Минус
+pptx.chart.error-bars.end-cap	Показывать концевую черту
+pptx.chart.series-format-menu	Формат ряда
+pptx.chart.plot-area-menu	Формат области построения
+pptx.chart.series.fill	Заливка ряда
+pptx.chart.series.outline	Контур ряда
+pptx.chart.series.marker	Маркеры
+pptx.chart.marker.none	Нет
+pptx.chart.marker.circle	Круг
+pptx.chart.marker.square	Квадрат
+pptx.chart.marker.diamond	Ромб
+pptx.chart.marker.triangle	Треугольник
+pptx.chart.stroke.0-75	0,75 пт
+pptx.chart.stroke.1-5	1,5 пт
+pptx.chart.stroke.2-25	2,25 пт
+pptx.chart.stroke.3-0	3 пт
+pptx.chart.stroke.4-5	4,5 пт
+pptx.chart.stroke.6-0	6 пт
+pptx.chart.plot-area.fill	Заливка области построения
+pptx.chart.no-series	Нет рядов
+pptx.chart.style-menu	Стили диаграмм
+pptx.chart.style.none	Без стиля
+pptx.chart.style.1	Стиль 1
+pptx.chart.style.2	Стиль 2
+pptx.chart.style.3	Стиль 3
+pptx.chart.style.4	Стиль 4
+pptx.chart.style.5	Стиль 5
+pptx.chart.style.6	Стиль 6
+pptx.chart.style.7	Стиль 7
+pptx.chart.style.8	Стиль 8
+pptx.chart.palette-menu	Цвета диаграммы
+pptx.chart.palette.1	Разноцветная 1
+pptx.chart.palette.2	Разноцветная 2
+pptx.chart.palette.3	Разноцветная 3
+pptx.chart.palette.4	Разноцветная 4
+pptx.chart.palette.5	Одноцветная 1
+pptx.chart.palette.6	Одноцветная 2
+pptx.chart.palette.7	Одноцветная 3
+pptx.chart.palette.8	Одноцветная 4
+pptx.chart.palette.9	Одноцветная 5
+pptx.chart.palette.10	Одноцветная 6
+pptx.chart.first-angle-menu	Угол первого сектора
+pptx.chart.first-angle.0	0°
+pptx.chart.first-angle.45	45°
+pptx.chart.first-angle.90	90°
+pptx.chart.first-angle.180	180°
+pptx.chart.first-angle.270	270°
+pptx.chart.hole-size-menu	Размер отверстия кольца
+pptx.chart.hole-size.25	25%
+pptx.chart.hole-size.50	50%
+pptx.chart.hole-size.75	75%
+pptx.chart.bubble-scale-menu	Размер пузырьков
+pptx.chart.bubble-scale.50	50%
+pptx.chart.bubble-scale.100	100%
+pptx.chart.bubble-scale.150	150%
+pptx.chart.bubble-scale.200	200%
+pptx.chart.bubble-scale.250	250%
+pptx.chart.scatter-smooth-menu	Сглаженные линии
+pptx.chart.scatter-smooth.straight	Прямые линии
+pptx.chart.scatter-smooth.smooth	Сглаженные линии
+pptx.chrome.change-colors	Изменить цвета
+pptx.chrome.change-chart-colors	Изменить цвета диаграммы
+pptx.chrome.series-format	Формат ряда
+pptx.chrome.format-data-series	Формат рядов данных
+pptx.chrome.plot-area	Область построения
+pptx.chrome.format-plot-area	Формат области построения
+pptx.chrome.all-series	Все ряды
+pptx.chrome.trendline	Линия тренда
+pptx.chrome.error-bars	Планки погрешностей
+pptx.chrome.axis	Ось
+pptx.chrome.format-axis	Формат оси
+pptx.chart-panel.values-must-numeric-blank-auto	Значения должны быть числовыми (пусто — авто)
+pptx.misc.enter-number-value-leave-blank	Введите число для значения (оставьте поле пустым, если значения нет)
+pptx.pivot.category	Категория
+pptx.chart-panel.series-names-categories-values	Имена рядов, категории и значения (оставьте поле пустым, если значения нет)
+pptx.chart-data.chart-data	Данные диаграммы
+pptx.chrome.edit-data	Изменить данные
+pptx.chrome.edit-chart-data	Изменить данные диаграммы
+pptx.chrome.data-labels	Подписи данных
+pptx.misc.click-add-title	Щелкните, чтобы добавить название
+pptx.misc.click-add-subtitle	Щелкните, чтобы добавить подзаголовок
+pptx.misc.click-add-text	Щелкните, чтобы добавить текст
+shape.rect	Прямоугольник
+shape.roundRect	Скругленный прямоугольник
+shape.ellipse	Овал
+shape.triangle	Равнобедренный треугольник
+shape.rtTriangle	Прямоугольный треугольник
+shape.diamond	Ромб
+shape.pentagon	Пятиугольник
+shape.hexagon	Шестиугольник
+shape.rightArrow	Стрелка: вправо
+shape.leftArrow	Стрелка: влево
+shape.upArrow	Стрелка: вверх
+shape.downArrow	Стрелка: вниз
+shape.star5	Звезда: 5 лучей
+shape.wedgeRectCallout	Выноска: прямоугольная
+shape.cloud	Облако
+shape.heart	Сердце
+color.black	Черный
+color.dark-gray	Темно-серый
+color.gray	Серый
+color.light-gray	Светло-серый
+color.white	Белый
+color.dark-red	Темно-красный
+color.red	Красный
+color.orange	Оранжевый
+color.yellow	Желтый
+color.light-green	Светло-зеленый
+color.green	Зеленый
+color.light-blue	Светло-синий
+color.blue	Синий
+color.dark-blue	Темно-синий
+color.purple	Фиолетовый
+color.accent1	Акцент 1 (синий)
+pptx.text.top	Сверху
+pptx.text.middle	По середине
+pptx.text.bottom	Снизу
+pptx.text.horizontal	Горизонтально
+pptx.text.vertical	Вертикально
+pptx.text.clockwise	Повернуть весь текст на 90°
+pptx.text.counterclockwise	Повернуть весь текст на 270°
+pptx.text.scale100	Масштаб текста 100%
+pptx.text.scale80	Масштаб текста 80%
+pptx.text.scale50	Масштаб текста 50%
+pptx.crop.left	Обрезать 10% слева
+pptx.crop.right	Обрезать 10% справа
+pptx.crop.top	Обрезать 10% сверху
+pptx.crop.bottom	Обрезать 10% снизу
+pptx.crop.center	Обрезать 10% со всех сторон
+pptx.crop.aspect	Соотношение сторон
+pptx.crop.aspect.1-1	1:1 (квадрат)
+pptx.crop.aspect.portrait	Книжная
+pptx.crop.aspect.2-3	2:3
+pptx.crop.aspect.3-4	3:4
+pptx.crop.aspect.3-5	3:5
+pptx.crop.aspect.4-5	4:5
+pptx.crop.aspect.9-16	9:16
+pptx.crop.aspect.landscape	Альбомная
+pptx.crop.aspect.3-2	3:2
+pptx.crop.aspect.4-3	4:3
+pptx.crop.aspect.5-3	5:3
+pptx.crop.aspect.5-4	5:4
+pptx.crop.aspect.16-9	16:9
+pptx.crop.aspect.16-10	16:10
+pptx.crop.shape	Обрезать по фигуре
+pptx.crop.shape.rect	Прямоугольник (прямые углы)
+pptx.crop.shape.round-small	Скругленный прямоугольник (малый: 10%)
+pptx.crop.shape.round-medium	Скругленный прямоугольник (средний: 20%)
+pptx.crop.shape.round-large	Скругленный прямоугольник (большой: 33%)
+pptx.crop.shape.round-full	Скругленный прямоугольник (полный: 50%)
+pptx.gradient.circle	Круг
+pptx.gradient.rect	Прямоугольник
+pptx.gradient.shape	Фигура
+pptx.paragraph.font-auto	Автоматически
+pptx.paragraph.font-top	Сверху
+pptx.paragraph.font-center	По центру
+pptx.paragraph.font-baseline	По базовой линии
+pptx.paragraph.font-bottom	Снизу
+pptx.shadow.none	Без тени
+pptx.shadow.right	Справа, 4 пт
+pptx.shadow.diagonal	Внизу справа, 4 пт
+pptx.shadow.soft	Внизу справа, размытие 4 пт
+pptx.text.shadow.none	Без тени
+pptx.text.shadow.offset-diagonal-bottom-right	Смещение: внизу справа
+pptx.text.shadow.offset-bottom	Смещение: внизу
+pptx.text.shadow.offset-right	Смещение: справа
+pptx.text.shadow.offset-diagonal-bottom-left	Смещение: внизу слева
+pptx.glow.none	Без свечения
+pptx.glow.blue5	Синее, 5 пт
+pptx.glow.blue10	Синее, 10 пт
+pptx.glow.yellow10	Желтое, 10 пт
+pptx.reflection.none	Без отражения
+pptx.reflection.tight	Плотное отражение
+pptx.reflection.half	Половинное отражение
+pptx.reflection.full	Полное отражение
+pptx.soft-edge.none	Без мягких краев
+pptx.soft-edge.1pt	1 пт
+pptx.soft-edge.2-5pt	2,5 пт
+pptx.soft-edge.5pt	5 пт
+pptx.soft-edge.10pt	10 пт
+pptx.soft-edge.25pt	25 пт
+pptx.soft-edge.50pt	50 пт
+pptx.bevel.none	Без скоса
+pptx.bevel.circle	Круг
+pptx.bevel.relaxed-inset	Расслабленный внутренний
+pptx.bevel.slope	Наклон
+pptx.bevel.cross	Крест
+pptx.bevel.angle	Угол
+pptx.bevel.soft-round	Мягкий круг
+pptx.bevel.convex	Выпуклый
+pptx.bevel.cool-slant	Косой наклон
+pptx.bevel.hard-edge	Жесткие края
+pptx.bevel.art-deco	Ар-деко
+pptx.3d-rotation.none	Без поворота
+pptx.3d-rotation.isometric-right-up	Изометрия: вправо вверх
+pptx.3d-rotation.isometric-left-up	Изометрия: влево вверх
+pptx.3d-rotation.isometric-top-up	Изометрия: сверху вверх
+pptx.3d-rotation.off-axis-1-top	Смещение 1: сверху
+pptx.3d-rotation.off-axis-1-left	Смещение 1: слева
+pptx.3d-rotation.off-axis-1-right	Смещение 1: справа
+pptx.3d-rotation.perspective-front	Перспектива: спереди
+pptx.3d-rotation.perspective-above	Перспектива: сверху
+pptx.3d-rotation.perspective-below	Перспектива: снизу
+pptx.3d-rotation.perspective-left	Перспектива: слева
+pptx.3d-rotation.perspective-right	Перспектива: справа
+pptx.3d-rotation.oblique-top-left	Косоугольная: сверху слева
+pptx.3d-rotation.oblique-top-right	Косоугольная: сверху справа
+pptx.3d-depth.none	Без глубины
+pptx.3d-depth.10pt	10 пт
+pptx.3d-depth.20pt	20 пт
+pptx.3d-depth.36pt	36 пт
+pptx.3d-depth.72pt	72 пт
+table.new.2x2	2 строки × 2 столбца
+table.new.3x3	3 строки × 3 столбца
+table.new.3x4	3 строки × 4 столбца
+table.new.4x4	4 строки × 4 столбца
+table.new.5x5	5 строк × 5 столбцов
+table.new.6x4	6 строк × 4 столбца
+table.insert-above	Вставить строку выше
+table.insert-below	Вставить строку ниже
+table.insert-left	Вставить столбец слева
+table.insert-right	Вставить столбец справа
+table.remove-row	Удалить строку
+table.remove-column	Удалить столбец
+table.borders	Границы
+table.borders.all	Все границы
+table.borders.none	Без границы
+table.borders.outside	Внешние границы
+table.borders.inside	Внутренние границы
+table.borders.top	Верхняя граница
+table.borders.bottom	Нижняя граница
+table.borders.left	Левая граница
+table.borders.right	Правая граница
+table.borders.diagonal-down	Диагональная граница вниз
+table.borders.diagonal-up	Диагональная граница вверх
+table.borders.weight	Толщина
+table.borders.0-5pt	0,5 пт
+table.borders.1pt	1 пт
+table.borders.1-5pt	1,5 пт
+table.borders.2-25pt	2,25 пт
+table.borders.3pt	3 пт
+table.borders.4-5pt	4,5 пт
+table.borders.6pt	6 пт
+table.borders.color	Цвет
+table.borders.black	Черный
+table.borders.white	Белый
+table.borders.red	Красный
+table.borders.blue	Синий
+table.borders.yellow	Желтый
+table.borders.green	Зеленый
+transition.cut	Вырезание
+transition.fade	Затухание
+transition.push	Вталкивание
+transition.wipe	Шторка
+transition.split	Разделение
+transition.cover	Наложение
+transition.pull	Открытие
+transition.randomBar	Случайные полосы
+transition.circle	Фигура
+transition.dissolve	Растворение
+transition.zoom	Масштаб
+transition.vortex	Вихрь
+transition.ripple	Рябь
+transition.glitter	Блеск
+transition.wheel	Колесо
+transition.duration.500	Длительность: 0,5 с
+transition.duration.1000	Длительность: 1 с
+transition.duration.2000	Длительность: 2 с
+transition.after.none	Не переходить автоматически
+transition.after.0	Переход через 0 с
+transition.after.1000	Переход через 1 с
+transition.after.5000	Переход через 5 с
+transition.after.10000	Переход через 10 с
+cap.flat	Плоская
+cap.round	Круглая
+cap.square	Квадратная
+compound.single	Одинарная
+compound.double	Двойная
+compound.thick-thin	Толстая-тонкая
+compound.thin-thick	Тонкая-толстая
+compound.triple	Тройная
+end.none	Нет
+end.triangle	Треугольная стрелка
+end.arrow	Открытая стрелка
+end.stealth	Стелс-стрелка
+end.diamond	Ромбовидная стрелка
+end.oval	Овальная стрелка
+end.width	Ширина
+end.length	Длина
+end.width.small	Маленькая
+end.width.medium	Средняя
+end.width.large	Большая
+end.length.small	Маленькая
+end.length.medium	Средняя
+end.length.large	Большая
+order.front	На передний план
+order.forward	Переместить вперед
+order.backward	Переместить назад
+order.back	На задний план
+arrange.left	По левому краю
+arrange.center	По центру
+arrange.right	По правому краю
+arrange.top	По верхнему краю
+arrange.middle	По середине
+arrange.bottom	По нижнему краю
+fill.gradient.0	От синего к белому, 0°
+fill.gradient.90	От синего к белому, 90°
+fill.gradient.180	От синего к белому, 180°
+fill.gradient.270	От синего к белому, 270°
+fill.path.circle	От центра синий к белому, круг
+fill.path.rect	От центра синий к белому, прямоугольник
+fill.path.shape	От центра синий к белому, фигура
+pptx.chrome.clear-all-formatting	Очистить все форматирование (⌘\)
+pptx.chrome.name-sec-s	{name} · {sec} с
+pptx.chrome.count-shapes-selected	Выбрано фигур: {count}
+pptx.chrome.pattern-preset	Узор ({preset})
+pptx.chrome.slide-index	Слайд {index}
+pptx.grid-view.slide-n	Слайд {n}
+pptx.timing-panel.transition-timing-slide-index	Время перехода слайда {index}
+pptx.copy-slide	Копировать слайд
+pptx.cut-slide	Вырезать слайд
+pptx.paste-slide	Вставить слайд
+xlsx.new-note	Новая заметка
+xlsx.note-edit	Изменить заметку
+xlsx.note-delete	Удалить заметку
+xlsx.clear-comments	Очистить примечания и заметки
+pptx.animation.preview	Просмотр
+pptx.animation.play-all	Воспроизвести все
+pptx.animation.entrance	Появление
+pptx.animation.emphasis	Выделение
+pptx.animation.exit	Исчезновение
+pptx.animation.in.appear	Появление
+pptx.animation.in.fade	Появление
+pptx.animation.in.fly-bottom	Вылет (снизу)
+pptx.animation.in.fly-left	Вылет (слева)
+pptx.animation.in.fly-right	Вылет (справа)
+pptx.animation.in.fly-top	Вылет (сверху)
+pptx.animation.in.float	Плавное появление
+pptx.animation.in.float-down	Плавное появление (вниз)
+pptx.animation.in.wipe	Проявление
+pptx.animation.in.wipe-bottom	Проявление (снизу)
+pptx.animation.in.wipe-left	Проявление (слева)
+pptx.animation.in.wipe-right	Проявление (справа)
+pptx.animation.in.wipe-top	Проявление (сверху)
+pptx.animation.in.zoom	Масштаб
+pptx.animation.in.replay	Повтор
+pptx.animation.em.spin	Вращение
+pptx.animation.em.grow	Увеличение/уменьшение
+pptx.animation.out.disappear	Исчезновение
+pptx.animation.out.fade	Затухание
+pptx.animation.out.fly-bottom	Вылет (вниз)
+pptx.animation.out.fly-left	Вылет (влево)
+pptx.animation.out.fly-right	Вылет (вправо)
+pptx.animation.out.fly-top	Вылет (вверх)
+pptx.animation.out.float	Плавное исчезновение
+pptx.animation.out.float-up	Плавное исчезновение (вверх)
+pptx.animation.out.wipe	Проявление
+pptx.animation.out.wipe-bottom	Проявление (вниз)
+pptx.animation.out.wipe-left	Проявление (влево)
+pptx.animation.out.wipe-right	Проявление (вправо)
+pptx.animation.out.wipe-top	Проявление (вверх)
+pptx.animation.out.zoom	Масштаб
+pptx.animation.out.rewind	Перемотка
+pptx.animation.start	Начало
+pptx.animation.start.click	По щелчку
+pptx.animation.start.with	С предыдущим
+pptx.animation.start.after	После предыдущего
+pptx.animation.duration	Длительность
+pptx.animation.duration.500	0,5 секунды
+pptx.animation.duration.1000	1 секунда
+pptx.animation.duration.2000	2 секунды
+pptx.animation.delay	Задержка
+pptx.animation.delay.0	Нет
+pptx.animation.delay.500	0,5 секунды
+pptx.animation.delay.1000	1 секунда
+pptx.animation.delay.2000	2 секунды
+pptx.animation.repeat	Повтор
+pptx.animation.repeat.none	Нет
+pptx.animation.repeat.2	2
+pptx.animation.repeat.3	3
+pptx.animation.repeat.4	4
+pptx.animation.repeat.5	5
+pptx.animation.repeat.10	10
+pptx.animation.repeat.until-click	До следующего щелчка
+pptx.animation.repeat.until-end	До конца слайда
+pptx.animation.autoreverse	Автореверс
+pptx.animation.rewind	Перематывать по окончании воспроизведения
+pptx.animation.smooth	Плавность
+pptx.animation.smooth.none	Нет (линейно)
+pptx.animation.smooth.start	Плавное начало (50%)
+pptx.animation.smooth.end	Плавное окончание (50%)
+pptx.animation.smooth.both	Оба (начало и окончание)
+pptx.animation.smooth-start	Плавное начало
+pptx.animation.smooth-end	Плавное окончание
+pptx.animation.after	После анимации
+pptx.animation.after.hold	Оставить показанным
+pptx.animation.after.hide	Скрыть после анимации
+pptx.animation.after.dim	Затемнить цветом
+pptx.animation.after.hide-next	Скрыть при следующем щелчке
+pptx.animation.remove	Удалить анимацию
+pptx.animation.order.earlier	Переместить раньше
+pptx.animation.order.later	Переместить позже
+pptx.animation.trigger	Триггер
+pptx.animation.trigger.click	По щелчку на
+pptx.animation.trigger.bookmark	По закладке
+pptx.animation.trigger.none	Нет
+pptx.chrome.change-shape	Изменить фигуру
+pptx.paste-slide-keep	Вставить слайд (с сохранением исходного форматирования)
+table.distribute-rows	Выровнять строки
+table.distribute-columns	Выровнять столбцы
+background.apply-all	Применить ко всем
+pptx.header-footer	Колонтитулы…
+pptx.header-footer.slide-number	Номер слайда
+pptx.header-footer.don-t-show-title-slide	Не показывать на титульном слайде
+pptx.notes-marks-panel.apply-all	Применить ко всем
+pptx.animation.add	Добавить анимацию
+pptx.animation.pane	Область анимации
+pptx.animation.path	Траектория движения
+pptx.animation.path.down	Линия (вниз)
+pptx.animation.path.left	Линия (влево)
+pptx.animation.path.right	Линия (вправо)
+pptx.animation.path.up	Линия (вверх)
+pptx.animation.other	Другой эффект
+pptx.animation.options-dialog	Параметры эффекта…
+pptx.animation.panel.effect	Эффект
+pptx.animation.panel.timing	Время
+pptx.menu.animation	Анимация
+pptx.animation-ui.there-no-animations-slide	На этом слайде нет анимаций.
+pptx.selection-pane.shape-n	Фигура {n}
+pptx.animation-ui.animation-pane	Область анимации
+pptx.chart-data.cannot-open-chart-data	Не удалось открыть данные диаграммы
+pptx.chart-data.cannot-apply-chart-data	Не удалось применить данные диаграммы
+pptx.selection-pane	Область выделения
+pptx.selection-pane.hide	Скрыть
+pptx.selection-pane.rename	Переименовать
+pptx.selection-pane.show-all	Показать все
+pptx.selection-pane.hide-all	Скрыть все
+pptx.selection-pane.selection-pane	Область выделения
+pptx.selection-pane.no-shapes-slide	На этом слайде нет фигур
+align.distributed	По распределению
+background.hide-graphics	Скрыть графику фона
+pptx.notes-marks-panel.update-automatically	Обновлять автоматически
+pptx.link	Гиперссылка…
+pptx.links.links-text-table-cells-not	Гиперссылки в тексте ячеек таблицы пока не поддерживаются
+pptx.links.web-page-file	Веб-страница или файл
+pptx.links.place-document	Место в этом документе
+pptx.links.address	Адрес
+pptx.links.first-slide	Первый слайд
+pptx.links.last-slide	Последний слайд
+pptx.links.previous-slide	Предыдущий слайд
+pptx.links.last-slide-viewed	Последний просмотренный слайд
+pptx.links.end-show	Завершить показ
+pptx.links.remove-link	Удалить гиперссылку
+pptx.links.hyperlink	Гиперссылка
+pptx.slide-size.landscape	Ориентация слайда: альбомная
+pptx.slide-size.portrait	Ориентация слайда: книжная
+pptx.size-panel.keep	Сохранить
+pptx.size-panel.maximize	Развернуть на весь экран
+pptx.size-panel.ensure-fit	Подогнать
+pptx.size-panel.shapes-scaled-fill-new-size	Фигуры масштабируются, чтобы заполнить новый размер
+pptx.size-panel.shapes-scaled-fit-new-size	Фигуры масштабируются, чтобы поместиться в новый размер
+pptx.theme-colors	Цвета и шрифты темы…
+pptx.theme.palette	Палитра цветов темы
+pptx.theme.palette-selected	Применить цвета темы к выбранным слайдам
+pptx.theme.palette.office	Office (стандартная)
+pptx.theme.palette.office_2013_2022	Office 2013–2022
+pptx.theme.palette.aspect	Аспект
+pptx.theme.palette.apex	Apex
+pptx.theme.palette.slate	Сланец
+pptx.theme.palette.median	Медиана
+pptx.theme.palette.orient	Ориент
+pptx.theme.palette.blue	Синий II
+pptx.theme.save-theme	Сохранить текущую тему...
+pptx.theme.effects	Эффекты темы
+pptx.theme.effects.office	Office (стандартные)
+pptx.theme.effects.office-2007-2010	Office 2007–2010
+pptx.theme.effects.metro	Metro
+pptx.theme.effects.aspect	Аспект
+pptx.theme.effects.apex	Apex
+pptx.theme.effects.slate	Сланец
+pptx.theme.effects.median	Медиана
+pptx.theme.effects.glossy	Блеск
+pptx.theme.effects.bubbles	Пузыри
+pptx.theme.effects.shadow	Тень
+pptx.theme-panel.file-has-no-theme-colors	В этом файле нет цветов темы
+pptx.theme-panel.enter-colors-rrggbb	Введите цвета в формате #RRGGBB
+pptx.theme-panel.text-background-dark-1	Текст/фон — темный 1
+pptx.theme-panel.text-background-light-1	Текст/фон — светлый 1
+pptx.theme-panel.text-background-dark-2	Текст/фон — темный 2
+pptx.theme-panel.text-background-light-2	Текст/фон — светлый 2
+pptx.theme-panel.followed-hyperlink	Посещенная гиперссылка
+pptx.theme-panel.heading-font-latin	Шрифт заголовков (латиница)
+pptx.theme-panel.heading-font-east-asian	Шрифт заголовков (восточноазиатский)
+pptx.theme-panel.body-font-latin	Шрифт основного текста (латиница)
+pptx.theme-panel.body-font-east-asian	Шрифт основного текста (восточноазиатский)
+pptx.theme-panel.theme-colors-fonts	Цвета и шрифты темы
+chart.type.column	Гистограмма с группировкой
+chart.type.column-stacked	Гистограмма с накоплением
+chart.type.column-percent	Гистограмма с накоплением 100%
+chart.type.bar	Линейчатая с группировкой
+chart.type.bar-stacked	Линейчатая с накоплением
+chart.type.bar-percent	Линейчатая с накоплением 100%
+chart.type.line	График
+chart.type.area	Диаграмма с областями
+chart.type.area-stacked	Диаграмма с областями с накоплением
+chart.type.pie	Круговая
+chart.type.doughnut	Кольцевая
+chart.type.scatter	Точечная
+chart.type.scatter-smooth	Точечная со сглаженными линиями
+chart.type.bubble	Пузырьковая
+pptx.chrome.chart-type	Тип диаграммы
+pptx.chrome.change-chart-type	Изменить тип диаграммы
+pptx.chart-panel.type-combo-chart-cannot-changed	Тип комбинированной диаграммы нельзя изменить
+pptx.chart-panel.chart-type-cannot-changed	Этот тип диаграммы нельзя изменить
+pptx.misc.cannot-convert-between-axis-charts	Нельзя преобразовать между диаграммами с осями и круговыми диаграммами
+pptx.chart-panel.cannot-convert-between-charts	Нельзя преобразовать между диаграммами разных типов
+pptx.chrome.slice-angle	Угол сектора
+pptx.chrome.angle-first-slice	Угол первого сектора
+pptx.chrome.hole-size	Размер отверстия
+pptx.chrome.doughnut-hole-size	Размер отверстия кольца
+pptx.chrome.bubble-size	Размер пузырьков
+pptx.chrome.bubble-size-scale	Размер пузырьков (масштаб)
+pptx.chrome.smooth-lines	Сглаженные линии
+pptx.clips.cannot-played-here	Здесь это нельзя воспроизвести
+pptx.clips.file-cannot-inserted	Этот файл нельзя вставить
+pptx.clips.web-format-unsupported	Этот формат файла не поддерживается. Используйте настольную версию ibisOffice.
+pptx.clips.web-playback-failed	Браузер не смог воспроизвести его ({reason})
+pptx.misc.play	Воспроизвести
+pptx.slideshow.swap-displays	Поменять местами экраны
+bullet.type.disc	Круг
+bullet.type.circle	Кружок
+bullet.type.square	Квадрат
+bullet.type.box	Коробка
+bullet.type.diamond	Ромб
+bullet.type.arrow	Стрелка
+bullet.type.dash	Тире
+bullet.type.star	Звезда
+bullet.type.starOutline	Контурная звезда
+bullet.type.checkHeavy	Жирная галочка
+bullet.type.fourDiamonds	Четыре ромба
+bullet.type.sparkle	Искра
+bullet.type.arrowRight	Стрелка вправо
+bullet.type.diamondOutline	Контурный ромб
+bullet.type.check	Галочка
+number.type.arabicPeriod	1. 2. 3.
+number.type.arabicParenR	1) 2) 3)
+number.type.alphaLcPeriod	a. b. c.
+number.type.alphaUcPeriod	A. B. C.
+number.type.alphaLcParenR	a) b) c)
+number.type.romanLcPeriod	i. ii. iii.
+number.type.romanUcPeriod	I. II. III.
+pptx.numbering.start-at	Начать с
+pptx.numbering.start-at-1	Начать с 1
+pptx.numbering.start-at-2	Начать с 2
+pptx.numbering.start-at-3	Начать с 3
+pptx.numbering.start-at-4	Начать с 4
+pptx.numbering.start-at-5	Начать с 5
+pptx.numbering.start-at-10	Начать с 10
+pptx.numbering.options	Параметры маркеров и нумерации...
+pptx.index-fields.bullets	Маркеры
+pptx.chrome.bullet-symbol	Символ маркера
+pptx.chrome.numbering	Нумерация
+pptx.chrome.numbering-style	Стиль нумерации
+pptx.size-panel.first-slide-number	Номер первого слайда
+pptx.size-panel.enter-whole-number-0-9999	Введите целое число от 0 до 9999 для номера первого слайда
+pptx.action-buttons	Управляющие кнопки
+pptx.action.previous	Назад или предыдущий
+pptx.action.next	Вперед или следующий
+pptx.action.first	Начало
+pptx.action.last	Конец
+pptx.action.home	Домой
+pptx.action.return	Возврат
+pptx.action.help	Справка
+pptx.action.information	Сведения
+pptx.action.document	Документ
+pptx.action.sound	Звук
+pptx.action.movie	Видео
+pptx.action.blank	Пользовательская
+pptx.frame-panel.lock-aspect-ratio	Сохранять пропорции
+pptx.default-shape	Задать как фигуру по умолчанию (линия)
+pptx.editing.set-default-shape-line	Задать как фигуру по умолчанию (линия)
+pptx.export-slide-png	Экспорт текущего слайда как изображения…
+pptx.export-all-slides-png	Экспорт всех слайдов как изображений…
+pptx.export-gif	Экспорт в анимированный GIF…
+pptx.export-ppsx	Показ PowerPoint (.ppsx)
+pptx.export-potx	Шаблон PowerPoint (.potx)
+pptx.export-thmx	Тема Office (.thmx)
+pptx.new-from-template	Создать из шаблона...
+pptx.outline-view	Режим структуры
+pptx.notes-page-view	Страница заметок
+pptx.thumbnails-view	Миниатюры
+pptx.outline.untitled	(Слайд без названия)
+pptx.replace-fonts	Заменить шрифты…
+pptx.replace-fonts.with	На
+pptx.replace-fonts.replace	Заменить на
+pptx.replace-fonts.fonts-used-presentation	Шрифты, используемые в презентации
+pptx.replace-fonts.replaced-fonts-n-location-s	Заменено шрифтов в местах: {n}
+pptx.replace-fonts.font-replace-was-not-found	Заменяемый шрифт не найден
+pptx.table-style-options	Параметры стиля таблицы
+pptx.table-style	Стиль таблицы
+pptx.table-style.none	Без стиля
+pptx.table-style.grid	Сетка таблицы
+pptx.table-style.medium2-accent1	Средний стиль 2 — акцент 1
+pptx.table-style.medium1	Средний стиль 1
+pptx.table-style.medium1-accent1	Средний стиль 1 — акцент 1
+pptx.table-style.light1	Светлый стиль 1
+pptx.table-style.light1-accent1	Светлый стиль 1 — акцент 1
+pptx.table-style.dark1	Темный стиль 1
+pptx.table-style.dark1-accent1	Темный стиль 1 — акцент 1
+transition.effect-options	Параметры эффекта
+transition.dir.down	Снизу
+transition.dir.left	Слева
+transition.dir.right	Справа
+transition.dir.up	Сверху
+transition.dir.split-in	Вертикально внутрь
+transition.dir.split-out	Вертикально наружу
+transition.dir.horz-in	Горизонтально внутрь
+transition.dir.horz-out	Горизонтально наружу
+transition.dir.horz	Горизонтально
+transition.dir.vert	Вертикально
+transition.dir.in	Внутрь
+transition.dir.out	Наружу
+transition.dir.spokes-1	1 луч
+transition.dir.spokes-2	2 луча
+transition.dir.spokes-3	3 луча
+transition.dir.spokes-4	4 луча
+transition.dir.spokes-8	8 лучей
+pptx.show-settings-actions	Ввод настроек показа слайдов
+pptx.show-settings.apply	Применить
+pptx.show-settings.cancel	Отмена
+pptx.show-panel.set-up-slide-show	Настройка показа слайдов
+pptx.show.type	Тип показа
+pptx.show-panel.presented-speaker-full-screen	● Показ докладчиком (полный экран)
+pptx.show-panel.presented-speaker-full-screen-2	Показ докладчиком (полный экран)
+pptx.show-panel.browsed-individual-window	● Просмотр отдельным пользователем (окно)
+pptx.show-panel.browsed-individual-window-2	Просмотр отдельным пользователем (окно)
+pptx.show-panel.browsed-kiosk-full-screen	● Просмотр в киоске (полный экран)
+pptx.show-panel.browsed-kiosk-full-screen-2	Просмотр в киоске (полный экран)
+pptx.show-panel.show-slides	Показывать слайды
+pptx.show-panel.all	● Все
+pptx.show-panel.all-2	Все
+pptx.show-panel.from	● С
+pptx.show-panel.from-2	С
+pptx.animation-ui.from	С
+pptx.show-panel.to	По
+pptx.show-panel.show-options	Параметры показа
+pptx.show-panel.loop-continuously-until-esc	☑ Повторять непрерывно до «Esc»
+pptx.show-panel.loop-continuously-until-esc-2	Повторять непрерывно до «Esc»
+pptx.show-panel.show-without-animation	☑ Показывать без анимации
+pptx.show-panel.show-without-animation-2	Показывать без анимации
+pptx.show-panel.show-without-narration	☑ Показывать без озвучивания
+pptx.show-panel.show-without-narration-2	Показывать без озвучивания
+pptx.show-panel.use-timings	☑ Использовать время показа
+pptx.show-panel.use-timings-2	Использовать время показа
+pptx.show-panel.please-enter-valid-slide-number	Введите корректный номер слайда (1 или больше)
+pptx.misc.pause	Пауза
+pptx.slideshow.reset	Сбросить
+pptx.animation.options	Параметры эффекта
+pptx.animation.options.tooltip	Параметры эффекта
+pptx.animation.painter	Перенос анимации
+pptx.animation.painter.tooltip	Перенос анимации (копирование и вставка анимаций)
+pptx.animation.opt.fly-bottom	Снизу
+pptx.animation.opt.fly-left	Слева
+pptx.animation.opt.fly-right	Справа
+pptx.animation.opt.fly-top	Сверху
+pptx.animation.opt.float-up	Плавно вверх
+pptx.animation.opt.float-down	Плавно вниз
+pptx.animation.opt.wipe-bottom	Снизу
+pptx.animation.opt.wipe-left	Слева
+pptx.animation.opt.wipe-right	Справа
+pptx.animation.opt.wipe-top	Сверху
+pptx.animation.opt.spin-360-cw	360° по часовой стрелке
+pptx.animation.opt.spin-360-ccw	360° против часовой стрелки
+pptx.animation.opt.spin-180	Половина оборота (180°)
+pptx.animation.opt.spin-720	Два оборота (720°)
+pptx.animation.opt.scale-150	Больше (150%)
+pptx.animation.opt.scale-200	В 2 раза (200%)
+pptx.animation.opt.scale-50	Меньше (50%)
+pptx.animation.opt.scale-25	Очень мало (25%)
+pptx.animation.opt.path-down	Вниз
+pptx.animation.opt.path-left	Влево
+pptx.animation.opt.path-right	Вправо
+pptx.animation.opt.path-up	Вверх
+pptx.alt-text	Альтернативный текст…
+pptx.alt-text.title	Название
+pptx.alt-text.description	Описание
+pptx.alt-text.hint	Введите описание изображения или фигуры, которое прочитают программы чтения с экрана.
+pptx.alt-text.decorative	Отметить как декоративное
+pptx.alt-text.decorative.hint	Декоративным объектам описание не нужно, и программы чтения с экрана их пропускают.
+pptx.alt-text.apply	Применить
+pptx.misc.laser-pointer	Лазерная указка
+pptx.misc.pen	Ручка
+pptx.misc.highlighter	Маркер
+pptx.misc.eraser	Ластик
+pptx.misc.clear-all-ink-slide	Удалить весь рукописный ввод на слайде
+pptx.slideshow.see-all-slides	Показать все слайды
+pptx.misc.see-all-slides	Показать все слайды
+pptx.grid-view.slide-sorter	Сортировщик слайдов
+pptx.grid-view.n-slides	Слайдов: {n}
+pptx.gridlines	Линии сетки
+pptx.guides	Направляющие
+pptx.snap-to-grid	Привязка к сетке
+pptx.snap-to-shape	Привязка к фигуре
+pptx.animation.copy	Перенос анимации (копирование)
+pptx.animation.paste	Перенос анимации (вставка)
+pptx.animation.copied	Перенос анимации скопирован
+pptx.animation.pasted	Перенос анимации вставлен
+pptx.mark-as-final	Пометить как окончательный
+pptx.read-only-recommended	Рекомендуется только чтение
+pptx.infobar.final.title	Помечено как окончательное
+pptx.infobar.final.message	Автор пометил эту презентацию как окончательную, чтобы не допускать изменений.
+pptx.infobar.final.edit-anyway	Все равно редактировать
+pptx.infobar.legacy.title	[Режим совместимости] (PowerPoint 97–2003)
+pptx.infobar.legacy.message	Эта презентация открыта в старом формате (режим совместимости). Преобразуйте ее в текущий формат, чтобы использовать все новые возможности.
+pptx.infobar.legacy.convert	Преобразовать в последний формат
+pptx.infobar.readonly.title	Рекомендуется только чтение
+pptx.infobar.readonly.message	Автор рекомендует открыть эту презентацию только для чтения, если вам не нужно вносить изменения.
+pptx.infobar.readonly.enable-editing	Разрешить редактирование
+pptx.properties-panel.presentation-properties	Свойства презентации
+pptx.properties-panel.slides	Слайды
+pptx.properties-panel.shapes	Фигуры
+pptx.properties-panel.notes	Заметки
+pptx.properties-panel.sections	Разделы
+pptx.properties-panel.custom-properties	Пользовательские свойства
+pptx.properties-panel.created	Создано
+pptx.properties-panel.modified	Изменено
+pptx.properties-panel.author	Автор
+pptx.properties-panel.subject	Тема
+pptx.properties-panel.fonts-section	Шрифты
+pptx.properties-panel.embed-fonts	Внедрить шрифты в файл
+pptx.inspect-document	Инспектирование презентации…
+pptx.inspect-panel.inspect-presentation	Инспектирование презентации
+pptx.inspect-panel.inspect-presentation-personal	Проверьте презентацию на наличие личных данных и скрытого содержимого и удалите его.
+pptx.inspect-panel.document-properties-personal	Свойства документа и личные сведения
+pptx.inspect-panel.removed-document-properties	Свойства документа и личные сведения удалены.
+pptx.inspect-panel.no-document-properties-personal	Свойства документа и личные сведения не найдены.
+pptx.inspect-panel.removed-all-comments	Все примечания удалены.
+pptx.inspect-panel.no-comments-were-found	Примечания не найдены.
+pptx.inspect-panel.presentation-notes	Заметки докладчика
+pptx.inspect-panel.removed-all-presentation-notes	Все заметки докладчика удалены.
+pptx.inspect-panel.no-presentation-notes-were-found	Заметки докладчика не найдены.
+pptx.inspect-panel.hidden-slides	Скрытые слайды
+pptx.inspect-panel.removed-hidden-slides	Скрытые слайды удалены.
+pptx.inspect-panel.no-hidden-slides-were-found	Скрытые слайды не найдены.
+pptx.inspect-panel.off-slide-content	Содержимое вне слайда
+pptx.inspect-panel.removed-off-slide-content	Содержимое вне слайда удалено.
+pptx.inspect-panel.no-off-slide-objects-were	Объекты вне слайда не найдены.
+pptx.inspect.remove-all	Удалить все
+pptx.inspect-panel.reinspect	Проверить снова
+pptx.inspect-panel.reinspection-complete	Повторная проверка завершена.
+pptx.accessibility-panel.accessibility	Специальные возможности
+pptx.accessibility-panel.check-presentation-accessibility	Проверьте презентацию на проблемы специальных возможностей, чтобы ее легко читали все.
+pptx.accessibility-panel.no-accessibility-issues-found	Проблем специальных возможностей не найдено.
+pptx.accessibility-panel.all-images-have-alternative-text	У всех изображений есть альтернативный текст, у таблиц есть строки заголовков, а у слайдов есть названия.
+pptx.slide.add-hidden-title	Добавить название скрытого слайда
+pptx.accessibility-panel.add-hidden-title	Добавить скрытое название
+pptx.links.screentip	Всплывающая подсказка
+pptx.links.screentip-text	Текст всплывающей подсказки
+pptx.reading-order	Порядок чтения
+pptx.reading-order-pane.reading-order	Порядок чтения
+pptx.reading-order-pane.order-which-objects-will-read	Порядок, в котором программы чтения с экрана будут читать объекты, сверху вниз.
+pptx.reading-order-pane.decorative-skipped	Декоративный (пропускается)
+pptx.reading-order-pane.move-up-read-earlier	Переместить выше (читать раньше)
+pptx.reading-order-pane.move-down-read-later	Переместить ниже (читать позже)
+pptx.reading-order-pane.auto-order-top-bottom	Автопорядок (сверху вниз)
+pptx.reading-order-pane.automatically-orders-reading-order	Автоматически задает порядок чтения: сначала название, затем по расположению на слайде.
+pptx.reading-order-pane.selection-pane	Область выделения…
+pptx.reading-order-pane.open-selection-pane-manage-z	Откройте область выделения, чтобы управлять порядком наложения и видимостью.
+pptx.accessibility-panel.check-reading-order	Проверить порядок чтения
+pptx.accessibility-panel.check-reading-order-pane-ensure	Проверьте область порядка чтения, чтобы объекты для программ чтения с экрана шли в логической последовательности.
+pptx.proofing-language	Язык проверки правописания
+pptx.proofing-lang.ja-JP	Японский
+pptx.proofing-lang.en-US	Английский (США)
+pptx.proofing-lang.en-GB	Английский (Великобритания)
+pptx.proofing-lang.zh-CN	Китайский (упрощенный)
+pptx.proofing-lang.zh-TW	Китайский (традиционный)
+pptx.proofing-lang.fr-FR	Французский
+pptx.proofing-lang.de-DE	Немецкий
+pptx.proofing-lang.es-ES	Испанский
+pptx.proofing-lang.ko-KR	Корейский
+pptx.proofing-lang.it-IT	Итальянский
+pptx.proofing-lang.none	Не проверять язык
+transition.sound	Звук
+transition.sound.none	[Без звука]
+transition.sound.applause	Аплодисменты
+transition.sound.arrow	Стрелка
+transition.sound.bomb	Бомба
+transition.sound.breeze	Ветерок
+transition.sound.camera	Фотоаппарат
+transition.sound.cash-register	Касса
+transition.sound.chime	Колокольчик
+transition.sound.click	Щелчок
+transition.sound.coin	Монета
+transition.sound.drum-roll	Барабанная дробь
+transition.sound.explosion	Взрыв
+transition.sound.hammer	Молоток
+transition.sound.laser	Лазер
+transition.sound.push	Толчок
+transition.sound.suction	Всасывание
+transition.sound.typewriter	Пишущая машинка
+transition.sound.voltage	Напряжение
+transition.sound.wind	Ветер
+transition.sound.stop	[Остановить предыдущий звук]
+transition.sound.loop	Зациклить до следующего звука
+pptx.chrome.transition-effect-options	Параметры эффекта перехода
+pptx.chrome.effect-options	Параметры эффекта
+pptx.chrome.transition-sound	Звук перехода
+pptx.editing.sound	Звук
+pptx.chrome.picture-color	Цвет рисунка
+pptx.chrome.brightness-contrast	Яркость и контрастность
+pptx.chrome.artistic-effects	Художественные эффекты
+pptx.custom-format.borders	Границы
+pptx.chrome.table-styles	Стили таблиц
+pptx.chrome.table-style-options	Параметры стиля таблицы
+pptx.clip.playback	Воспроизведение
+pptx.clip.play	Воспроизведение/пауза
+pptx.clip.bar.play	Воспроизвести
+pptx.clip.bar.pause	Пауза
+pptx.clip.bar.seek	Перейти к позиции
+pptx.clip.bar.back	Вернуться к началу
+pptx.clip.bar.mute	Выключить звук
+pptx.clip.bar.unmute	Включить звук
+pptx.clip.bar.volume	Громкость
+pptx.clip.bar.time	{current} / {total}
+pptx.clip.start	Начало
+pptx.clip.start.on-click	По щелчку
+pptx.clip.start.auto	Автоматически
+pptx.clip.volume	Громкость
+pptx.clip.volume.high	Высокая
+pptx.clip.volume.medium	Средняя
+pptx.clip.volume.low	Низкая
+pptx.clip.volume.mute	Без звука
+pptx.clip.loop	Зациклить до остановки
+pptx.clip.rewind	Перематывать после воспроизведения
+pptx.clip.fullscreen	Воспроизводить на весь экран
+pptx.clip.hide-stopped	Скрывать, когда не воспроизводится
+pptx.clip.hide-show	Скрывать во время показа
+pptx.clip.play-across	Воспроизводить на нескольких слайдах
+pptx.clip.background	Воспроизводить в фоновом режиме
+pptx.clip.poster	Кадр-заставка
+pptx.clip.poster.from-file	Изображение из файла...
+pptx.clip.poster.reset	Сбросить
+pptx.clip.trim	Обрезка
+pptx.clip.trim.none	Без обрезки
+pptx.clip.trim.start-1s	Обрезать первые 1 с
+pptx.clip.trim.start-2s	Обрезать первые 2 с
+pptx.clip.trim.start-5s	Обрезать первые 5 с
+pptx.clip.trim.first-5s	Только первые 5 с
+pptx.clip.trim.first-10s	Только первые 10 с
+pptx.clip.fade	Затухание
+pptx.clip.fade-in	Плавное появление
+pptx.clip.fade-out	Плавное исчезновение
+pptx.clip.fade.none	Нет
+pptx.clip.fade.05s	0,5 с
+pptx.clip.fade.1s	1,0 с
+pptx.clip.fade.2s	2,0 с
+pptx.clip.bookmarks	Закладки
+pptx.clip.bookmark.add	Добавить закладку
+pptx.clip.bookmark.clear	Удалить все закладки
+pptx.video.styles	Стили видео
+pptx.video.shape	Форма видео
+pptx.video.effects	Эффекты видео
+pptx.video.style.none	Без стиля
+pptx.video.style.simple-white	Простая рамка, белая
+pptx.video.style.simple-black	Простая рамка, черная
+pptx.video.style.rounded	Скругленный прямоугольник
+pptx.video.style.rounded-frame	Скругленная рамка
+pptx.video.style.shadow	Тень
+pptx.video.style.reflection	Отражение
+pptx.video.style.rounded-reflection	Скругленный с отражением
+pptx.video.style.rounded-shadow	Скругленный с тенью
+pptx.video.style.soft-edge	Мягкие края
+pptx.video.reset-effects	Сбросить видео
+pptx.insert.wordart	WordArt
+pptx.insert.wordart-styles	Стили WordArt
+pptx.text.warp	Преобразование
+pptx.text.wordart-styles	Стили WordArt
+pptx.wordart.style1	Заливка: черная, текст 1
+pptx.wordart.style2	Заливка: синяя, акцент 1, тень
+pptx.wordart.style3	Заливка: оранжевая, акцент 2, контур
+pptx.wordart.style4	Заливка: белая, контур: черный
+pptx.wordart.style5	Заливка: золотая, тень
+pptx.wordart.style6	Заливка: синяя, контур: белый, тень
+pptx.text.warp.none	Без преобразования
+pptx.text.warp.plain	Обычный
+pptx.text.warp.arch-up	Дуга вверх
+pptx.text.warp.arch-down	Дуга вниз
+pptx.text.warp.circle	Круг
+pptx.text.warp.button	Кнопка
+pptx.text.warp.curve-up	Изгиб вверх
+pptx.text.warp.curve-down	Изгиб вниз
+pptx.text.warp.wave1	Волна 1
+pptx.text.warp.wave2	Волна 2
+pptx.text.warp.double-wave1	Двойная волна 1
+pptx.text.warp.inflate	Раздувание
+pptx.text.warp.deflate	Сжатие
+pptx.text.warp.stop	Остановка
+pptx.text.warp.triangle	Треугольник
+pptx.text.warp.triangle-inverted	Перевернутый треугольник
+pptx.text.warp.chevron	Шеврон
+pptx.text.warp.chevron-inverted	Перевернутый шеврон
+pptx.text.warp.fade-right	Затухание вправо
+pptx.text.warp.fade-left	Затухание влево
+pptx.text.warp.fade-up	Затухание вверх
+pptx.text.warp.fade-down	Затухание вниз
+pptx.insert.screenshot	Снимок экрана
+pptx.insert.screenshot.available-windows	Доступные окна
+pptx.insert.screenshot.clipping	Вырезка экрана…
+pptx.insert.screenshot.clipboard	Снимок экрана из буфера обмена
+pptx.insert.icon	Значки…
+pptx.icon-category.arrows	Стрелки и навигация
+pptx.icon-category.business	Бизнес и офис
+pptx.icon-category.media	Медиа и связь
+pptx.icon-category.symbols	Символы и статусы
+pptx.icon.arrow-right	Стрелка вправо
+pptx.icon.arrow-left	Стрелка влево
+pptx.icon.arrow-up	Стрелка вверх
+pptx.icon.arrow-down	Стрелка вниз
+pptx.icon.arrow-right-alt	Стрелка вправо (тонкая)
+pptx.icon.turn-right	Поворот направо
+pptx.icon.swap-horiz	Поменять местами по горизонтали
+pptx.icon.document	Документ
+pptx.icon.folder	Папка
+pptx.icon.chart	Диаграмма
+pptx.icon.table	Таблица
+pptx.icon.bar-chart	Гистограмма
+pptx.icon.schedule	Расписание
+pptx.icon.edit	Редактировать
+pptx.icon.save	Сохранить
+pptx.icon.print	Печать
+pptx.icon.search	Поиск
+pptx.icon.image	Изображение
+pptx.icon.movie	Фильм
+pptx.icon.music	Музыка
+pptx.icon.camera	Камера
+pptx.icon.play	Воспроизвести
+pptx.icon.link	Ссылка
+pptx.icon.globe	Глобус
+pptx.icon.chat	Облачко чата
+pptx.icon.presentation	Презентация
+pptx.icon.check	Галочка
+pptx.icon.close	Закрыть
+pptx.icon.add	Добавить
+pptx.icon.info	Сведения
+pptx.icon.help	Справка
+pptx.icon.settings	Настройки
+pptx.icon.palette	Палитра
+pptx.icon.lock	Замок
+pptx.icon.sparkle	Искра
+pptx.icon.badge	Значок
+slideshow.ink.title	Рукописные аннотации
+slideshow.ink.prompt	Сохранить рукописные аннотации?
+slideshow.ink.keep	Сохранить
+slideshow.ink.discard	Отменить
+pptx.insert.zoom	Масштаб
+pptx.insert.slide-zoom	Масштаб слайда…
+pptx.insert.section-zoom	Масштаб раздела…
+pptx.zoom.dialog.title	Вставка масштаба слайда
+pptx.zoom.dialog.prompt	Выберите слайд, к которому нужно перейти масштабом на текущем слайде
+pptx.zoom.section.dialog.title	Вставка масштаба раздела
+pptx.zoom.section.dialog.prompt	Выберите раздел, к которому нужно перейти масштабом на текущем слайде
+pptx.zoom.summary.dialog.title	Вставка сводного масштаба
+pptx.zoom.summary.dialog.prompt	Выберите слайды, которые нужно включить в сводный масштаб
+pptx.insert.summary-zoom	Сводный масштаб...
+pptx.zoom.insert	Вставить
+pptx.zoom.cancel	Отмена
+pptx.zoom.return-to-zoom	Вернуться к масштабу
+pptx.zoom.change-image	Изменить изображение масштаба...
+pptx.zoom.reset-image	Сбросить изображение масштаба
+pptx.zoom.background	Фон масштаба
+pptx.zoom.duration	Длительность
+pptx.zoom.duration-500	0,50 с
+pptx.zoom.duration-1000	1,00 с
+pptx.zoom.duration-1500	1,50 с
+pptx.zoom.duration-2000	2,00 с
+pptx.zoom.duration-2500	2,50 с
+pptx.chrome.radar	Радар
+pptx.chrome.filled-radar	Заполненный радар
+pptx.compat.recheck	Проверить снова
+pptx.compat.summary-hint	Проверяет наличие функций, не поддерживаемых более ранними версиями PowerPoint.
+pptx.compat.no-issues	Проблем совместимости не найдено.
+pptx.compat.clean-desc	Эта презентация полностью совместима с более ранними версиями PowerPoint.
+pptx.compat.significant-loss	Значительная потеря функциональности
+pptx.compat.minor-loss	Незначительная потеря точности
+pptx.compat.media-title	Связанные мультимедиа (видео/аудио)
+pptx.compat.media-desc	Мультимедиа не будет воспроизводиться на компьютере без связанного файла. Внедрите его, чтобы сохранить вместе с презентацией.
+pptx.compat.svg-title	Графика SVG
+pptx.compat.svg-desc	Изображения SVG не поддерживаются в PowerPoint 2016 и более ранних версиях: они будут преобразованы в растровые изображения или утрачены.
+pptx.compat.advanced-chart-title	Современный тип диаграммы
+pptx.compat.advanced-chart-desc	Эти диаграммы нельзя редактировать в более ранних версиях PowerPoint; они будут показаны как статичные изображения.
+pptx.compat.text-warp-title	Преобразование текста WordArt
+pptx.compat.text-warp-desc	В более ранних версиях преобразования текста будут заменены стандартными текстовыми эффектами.
+pptx.compat.cust-geom-title	Пользовательская геометрия
+pptx.compat.cust-geom-desc	В более ранних версиях контуры пользовательских фигур могут быть приблизительными или недоступными для редактирования.
+pptx.compat.effects-title	Расширенные визуальные эффекты (отражение/мягкие края/скос)
+pptx.compat.effects-desc	В более ранних версиях эти визуальные эффекты будут упрощены или удалены.
+pptx.clip.captions	Подписи
+pptx.clip.caption.add	Вставить подписи…
+pptx.clip.caption.clear	Удалить все подписи
+pptx.autorecover-settings	Параметры автовосстановления…
+pptx.recover-unsaved	Восстановить несохраненные презентации…
+pptx.autorecover.settings-title	Параметры автовосстановления
+pptx.autorecover.section-general	Общие параметры
+pptx.autorecover.enable-label	Сохранять данные автовосстановления каждые
+pptx.autorecover.minutes-label	мин. (1–120)
+pptx.autorecover.keep-unsaved-label	Сохранять последнюю автовосстановленную версию, если я закрою без сохранения
+pptx.autorecover.location-label	Расположение файла автовосстановления
+pptx.autorecover.reset-location-btn	Восстановить по умолчанию
+pptx.autorecover.section-presentation	Исключения для презентаций
+pptx.autorecover.disable-presentation-label	Отключить автовосстановление только для этой презентации
+pptx.autorecover.save-now-btn	Сохранить снимок автовосстановления сейчас
+pptx.autorecover.cancel	Отмена
+pptx.autorecover.save-btn	Сохранить параметры
+pptx.autorecover.saved-msg	Параметры автовосстановления сохранены
+pptx.autorecover.now-done	Снимок автовосстановления сохранен
+pptx.autorecover.now-failed	Не удалось сохранить снимок автовосстановления
+pptx.autorecover.error-interval	Интервал должен быть от 1 до 120 минут
+pptx.autorecover.error-path	Не удалось создать указанную папку
+pptx.autorecover.banner-title	ВОССТАНОВЛЕННАЯ ПРЕЗЕНТАЦИЯ
+pptx.autorecover.banner-desc	Это несохраненная автовосстановленная версия. Сохраните ее как новый файл, чтобы сохранить изменения.
+pptx.autorecover.save-as	Сохранить как…
+pptx.autorecover.discard	Закрыть
+pptx.recover.panel-title	Восстановление несохраненных презентаций
+pptx.recover.empty	Автовосстановленных презентаций не найдено
+pptx.recover.refresh-btn	Обновить
+pptx.recover.open-btn	Открыть
+pptx.recover.delete-btn	Удалить
+pptx.recover.opened-status	Восстановленная презентация открыта
+pptx.recover.open-failed	Не удалось открыть файл
+pptx.recover.delete-done	Файл восстановления удален
+pptx.recover.delete-failed	Не удалось удалить файл восстановления
+
+pptx.layout.rename	Переименовать макет…
+pptx.layout.duplicate	Дублировать макет
+pptx.layout-panel.layout-not-found	Макет не найден
+pptx.misc.layout-name	Имя макета
+pptx.layout-panel.copy-name	Копия {name}
+pptx.layout.masters	Управление образцами слайдов
+pptx.layout.master.rename	Переименовать образец…
+pptx.layout.master.duplicate	Дублировать образец
+pptx.layout.master.remove	Удалить образец
+pptx.print-panel.slides-print	Слайды для печати
+pptx.print-panel.current-slide	Текущий слайд
+pptx.print-panel.custom-range	Произвольный диапазон
+pptx.print-panel.slides-placeholder	например, 1,3,5-8
+pptx.print-panel.full-page-slides	Слайды на всю страницу
+pptx.print-panel.handouts-n-slides-per-page	Раздаточные материалы ({n} слайдов на странице)
+pptx.print-panel.color	Цветная
+pptx.print-panel.grayscale	Оттенки серого
+pptx.print-panel.pure-black-white	Чисто черно-белая
+pptx.print-panel.frame-slides	Обрамить слайды
+pptx.print-panel.print	Печать
+pptx.print-panel.enter-slides-like-1-3	Введите слайды, например 1,3,5-8, от 1 до {n}
+pptx.merge	Объединение фигур
+pptx.merge.union	Объединение
+pptx.merge.combine	Объединить
+pptx.merge.fragment	Фрагмент
+pptx.merge.intersect	Пересечение
+pptx.merge.subtract	Вычитание
+pptx.notes-header-footer	Колонтитулы заметок…
+pptx.notes-marks-panel.notes-header-footer	Колонтитулы заметок
+pptx.edit-points	Изменить узлы
+pptx.picture.compress	Сжать рисунки…
+pptx.compress.compression-options	Параметры сжатия
+pptx.compress.delete-cropped-areas-pictures	Удалить обрезанные области рисунков
+pptx.compress.apply-only-selected-pictures	Применить только к выбранным рисункам
+pptx.compress.resolution	Разрешение
+pptx.compress.print-220-ppi	Печать (220 ppi)
+pptx.compress.web-150-ppi	Веб (150 ppi)
+pptx.compress.e-mail-96-ppi	Эл. почта (96 ppi)
+pptx.compress.compress-pictures	Сжатие рисунков
+pptx.compress.no-pictures-can-made-smaller	Рисунки нельзя уменьшить
+pptx.compress.compressed-n-picture-s-before	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+transition.morph	Морфинг
+transition.dir.by-object	Объекты
+transition.dir.by-word	Слова
+transition.dir.by-char	Символы
+pptx.video-link	Видео (ссылка на файл)…
+pptx.audio-link	Аудио (ссылка на файл)…
+pptx.clips.linked-file-was-not-found	Связанный файл не найден: {path}
+pptx.clips.linking-file-not-available-here	Связывание с файлом здесь недоступно
+pptx.spelling.check	Правописание…
+pptx.autocorrect-options	Параметры автозамены…
+pptx.math.title	Формула
+pptx.math.hint	Введите формулу в линейном виде (UnicodeMath) или в LaTeX (например, a/b, \frac{a}{b}, x^2, \sqrt{x+1}, \sum_{i=1}^n x)
+pptx.math.insert	Вставить
+pptx.ink.pen	Ручка
+pptx.ink.pencil	Карандаш
+pptx.ink.highlighter	Маркер
+pptx.ink.eraser	Ластик
+pptx.ink.ruler	Линейка
+pptx.ink.ruler-angle	Угол
+pptx.ink.ruler-length	Длина
+pptx.ink.ruler-level	Уровень
+pptx.ink.replay	Повтор
+pptx.ink.replayed	Задана анимация повтора рукописного ввода
+pptx.ink.to-shape	Рукописный ввод в фигуру
+pptx.ink.to-text	Рукописный ввод в текст
+pptx.ink.to-math	Рукописный ввод в формулу
+pptx.ink.message.converted-text	Рукописный ввод преобразован в текст
+pptx.ink.message.converted-math	Рукописный ввод преобразован в формулу
+pptx.spelling-panel.spelling	Правописание
+pptx.spelling-panel.suggestions	Варианты
+pptx.spelling-panel.no-suggestions	Вариантов нет
+pptx.spelling-panel.change-all	Заменить все
+pptx.spelling-panel.ignore	Пропустить
+pptx.spelling-panel.ignore-all	Пропустить все
+pptx.spelling-panel.add-dictionary	Добавить в словарь
+pptx.spelling-panel.spell-checking-not-available	Проверка правописания недоступна в этой среде
+pptx.spelling-panel.no-spelling-errors-found	Ошибок правописания не найдено
+pptx.print-panel.landscape-handouts	Альбомные раздаточные материалы
+pptx.print-panel.vertical-order-handouts	Раздаточные материалы по вертикали
+pptx.master-view	Образец слайдов
+pptx.master-view.slide-master	Образец слайдов
+pptx.master-view.master-document-cannot-edited-yet	Образец этого документа пока нельзя редактировать
+pptx.master-view.there-no-slide-master	Образца слайдов нет
+pptx.master-view.slide-master-view-undo-history	Режим образца слайдов: журнал отмены очищается при закрытии
+pptx.master-view.slide-master-name	Образец слайдов: {name}
+pptx.master-view.close-master-view	Закрыть режим образца
+pptx.master-view.master-could-not-saved-error	Не удалось сохранить образец: {error}
+pptx.master-view.slide-master-view-closed-undo	Режим образца слайдов закрыт (журнал отмены очищен)
+pptx.misc.close-slide-master-view-before	Закройте режим образца слайдов перед сохранением
+pptx.master-view.size-pt	Размер
+pptx.master-view.color-rrggbb	Цвет (RRGGBB)
+pptx.master-view.text-styles	Стили текста
+pptx.master-view.body	Основной текст
+pptx.master-view.level	Уровень
+pptx.master-view.apply-style	Применить этот стиль
+pptx.notes-format	Форматирование текста заметок
+pptx.notes-format.notes-document-cannot-formatted	Заметки этого документа пока нельзя форматировать
+pptx.notes-format.notes-formatting-undo-history	Форматирование заметок: журнал отмены очищается при закрытии
+pptx.notes-format.notes-could-not-saved-error	Не удалось сохранить заметки: {error}
+pptx.notes-format.notes-formatting-closed-undo	Форматирование заметок закрыто (журнал отмены очищен)
+pptx.notes-format.select-notes-text-set-bold	Выделите текст заметок и задайте полужирное начертание, цвет, размер, маркеры и т. д., как для текста слайда.
+pptx.notes-format.notes-formatting	Форматирование заметок
+pptx.notes-format.close-notes-formatting	Выйти из режима форматирования
+pptx.notes.edit-notes-formatting	Изменить форматирование заметок
+pptx.animation.path.custom	Произвольная траектория
+pptx.path-draw.custom-path-click-slide-place	Произвольная траектория: щелкайте по слайду, чтобы ставить точки; двойной щелчок или Enter — завершить (Esc — отмена)
+pptx.smartart-to-shapes	Преобразовать SmartArt в фигуры
+pptx.smartart.smartart-has-parts-cannot	У этого SmartArt есть части, которые нельзя преобразовать в фигуры
+pptx.animation.build	Анимация текста
+pptx.animation.build.whole	Как один объект
+pptx.animation.build.paragraph	По абзацам
+pptx.handout-master	Образец раздаточных материалов
+pptx.notes-format.handout-master-undo-history	Образец раздаточных материалов: журнал отмены очищается при закрытии
+pptx.notes-format.handout-master-closed-undo-history	Образец раздаточных материалов закрыт (журнал отмены очищен)
+pptx.notes-format.move-resize-boxes-set-size	Переместите и измените размер блоков, а также задайте размер, цвет и выравнивание их текста (верхний колонтитул слева вверху, дата справа вверху, нижний колонтитул слева внизу, номер страницы справа внизу). Печатные раздаточные материалы используют их.
+pptx.notes-format.close-handout-master	Выйти из режима форматирования
+pptx.notes-format.handout-master	Образец раздаточных материалов
+pptx.print-panel.notes-pages-1-slide-its	Страницы заметок (1 слайд с заметками на странице)
+pptx.modify-password	Пароль для изменения…
+pptx.infobar.modify.title	Пароль для изменения
+pptx.infobar.modify.message	Файл защищен паролем для изменения. Введите пароль, чтобы редактировать его.
+pptx.infobar.modify.unlock	Ввести пароль для редактирования…
+pptx.modify-password.password-modify-uses-method-not	Этот пароль для изменения использует неподдерживаемый способ
+pptx.modify-password.password-information-file-damaged	Сведения о пароле в файле повреждены
+pptx.modify-password.password-was-accepted-you-can	Пароль принят. Теперь можно редактировать
+pptx.modify-password.password-modify-set-goes-into	Пароль для изменения задан (сохранится в файл при сохранении)
+pptx.modify-password.password-modify-removed	Пароль для изменения удален
+pptx.password-window.enter-password-modify	Введите пароль для изменения
+pptx.password-window.set-password-modify	Задайте пароль для изменения
+pptx.password-window.password-needed-edit-file	Для редактирования файла нужен пароль
+pptx.password-window.password-needed-edit-file-2	Для редактирования этого файла нужен пароль
+pptx.password-window.open-read-only	Открыть &только для чтения
+pptx.password-window.remove-password-modify	&Удалить пароль для изменения
+pptx.insert-chart.waterfall	Водопад
+pptx.insert-chart.histogram	Гистограмма
+pptx.insert-chart.pareto	Парето
+pptx.insert-chart.funnel	Воронка
+table.cell-size	Размер ячейки…
+pptx.cell-size-panel.row-height-cm	Высота строки
+pptx.cell-size-panel.column-width-cm	Ширина столбца
+pptx.cell-size-panel.cell-size	Размер ячейки
+pptx.cell-size-panel.height-width-must-numbers-0	Высота и ширина должны быть числами от 0,25 до 1584 см
+pptx.align.to-slide	Выровнять по слайду
+pptx.autorecover.wasm-save-unsupported	Сохранение автовосстановления недоступно в веб-версии.
+color.palette.theme	Цвета темы
+color.palette.standard	Стандартные цвета
+color.palette.recent	Последние цвета
+color.theme.bg1	Фон 1
+color.theme.text1	Текст 1
+color.theme.bg2	Фон 2
+color.theme.text2	Текст 2
+color.theme.accent1	Акцент 1
+color.theme.accent2	Акцент 2
+color.theme.accent3	Акцент 3
+color.theme.accent4	Акцент 4
+color.theme.accent5	Акцент 5
+color.theme.accent6	Акцент 6
+color.theme.lighter	{name}, светлее {n}%
+color.theme.darker	{name}, темнее {n}%
+_pptx.title-value	Название: {value}
+_pptx.author-value	Автор: {value}
+_pptx.subject-value	Тема: {value}
+_pptx.keywords-value	Ключевые слова: {value}
+_pptx.comments-value	Примечания: {value}
+_pptx.category-value	Категория: {value}
+_pptx.manager-value	Руководитель: {value}
+_pptx.company-value	Организация: {value}
+_pptx.last-modified-by-value	Последнее изменение: {value}
+_pptx.custom-properties-count	Пользовательские свойства ({count})
+_pptx.found-details	Найдено: {details}
+_pptx.count-comments-found	Найдено комментариев: {count}
+_pptx.speaker-notes-found-on-count-slides	Заметки докладчика найдены на слайдах: {count}
+_pptx.count-hidden-slides-found	Найдено скрытых слайдов: {count}
+_pptx.count-off-slide-objects-found	Найдено объектов за пределами слайдов: {count}
+_pptx.series-number	Ряд {number}
+_pptx.hex-width-pt-dash	#{hex}, {width} пт{dash}
+_pptx.count-slides	({count} слайдов)
+_pptx.shape-n	Фигура {n}
+_pptx.n-times	🔁{n} раз
+_pptx.start-s-end-s	{start} с – {end} с
+_pptx.value-s	{value} с
+_pptx.on-click-name	⚡️ По щелчку: {name}
+_pptx.on-bookmark-bookmark	🔖 По закладке: {bookmark}
+_pptx.recovered-file-name	[Восстановлено] {file_name}
+_pptx.slide-slide-num-missing-slide-title	Слайд {slide_num}: отсутствует заголовок слайда
+_pptx.slide-slide-num-missing-alternative-text-shape-n	Слайд {slide_num}: отсутствует альтернативный текст ({shape_name})
+_pptx.slide-slide-num-media-is-missing-captions-shape	Слайд {slide_num}: у медиа нет субтитров ({shape_name})
+_pptx.slide-slide-num-table-header-row-is-not-set	Слайд {slide_num}: не задана строка заголовка таблицы
+_pptx.slide-slide-num-use-descriptive-link-text-displa	Слайд {slide_num}: используйте описательный текст ссылки ({display_label})
+_pptx.slide-slide-num-text-contrast-is-insufficient-sh	Слайд {slide_num}: недостаточная контрастность текста ({shape_name})
+_pptx.the-contrast-between-the-text-color-text-and-the	Контрастность между цветом текста (#{text}) и цветом фона (#{background}) низкая ({ratio}:1; рекомендуется {recommended}:1 или выше), поэтому текст может быть трудно читать. Измените цвет текста или фона.
+_pptx.slide-slide-num-check-the-reading-order	Слайд {slide_num}: проверьте порядок чтения
+_pptx.slide-slide-num-duplicate-slide-title-title	Слайд {slide_num}: повторяющийся заголовок слайда ({title})
+_pptx.checked-again-count-issues	Проверено повторно: проблем {count}
+_pptx.slide-slide-num-shape-name	Слайд {slide_num} – {shape_name}
+_pptx.group-n	Группа {n}
+_pptx.name-text	{name}: {text}
+_pptx.caption-track-language	Английский
+_pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[Субтитры]
+_pptx.stop	Остановить
+_pptx.timeline	Временная шкала
+_pptx.with-previous	С предыдущим
+_pptx.after-previous	После предыдущего
+_pptx.entrance	Вход
+_pptx.emphasis	Выделение
+_pptx.exit	Выход
+_pptx.motion-path	Траектория движения
+_pptx.once	Однократно
+_pptx.until-next-click	🔁 До следующего щелчка
+_pptx.until-end-of-slide	🔁 До конца слайда
+_pptx.reverse	↩️ Обратно
+_pptx.none	↩️ Нет
+_pptx.rewind	⏪ Перемотка назад
+_pptx.none-2	⏪ Нет
+_pptx.both	🌊 Оба
+_pptx.start	🌊 Начало
+_pptx.end	🌊 Конец
+_pptx.constant	🌊 Постоянно
+_pptx.hold	⏹️ Сохранить
+_pptx.hide	👻 Скрыть
+_pptx.dim	🔅 Затемнить
+_pptx.hide-on-next-click	⏭️ Скрыть при следующем щелчке
+_pptx.time	Время
+_pptx.delay	Задержка
+_pptx.direction	Направление
+_pptx.smooth-start	✓ Плавное начало
+_pptx.smooth-end	✓ Плавное окончание
+_pptx.auto-reverse	✓ Автоматический реверс
+_pptx.auto-reverse-2	Автоматический реверс
+_pptx.don-t-hide	Оставить показанным
+_pptx.dim-2	Затемнить
+_pptx.after-animation	После анимации
+_pptx.dim-color	Цвет затемнения
+_pptx.with-previous-2	С предыдущим
+_pptx.after-previous-2	После предыдущего
+_pptx.duration	Длительность
+_pptx.2-times	2 раза
+_pptx.3-times	3 раза
+_pptx.5-times	5 раз
+_pptx.10-times	10 раз
+_pptx.multiple-times	Несколько раз
+_pptx.repeat	Повтор
+_pptx.rewind-when-done-playing	✓ Перематывать назад по окончании
+_pptx.rewind-when-done-playing-2	Перематывать назад по окончании
+_pptx.normal-click-or-auto	Обычный (по щелчку или автоматически)
+_pptx.trigger-2	Триггер
+_pptx.clear	Очистить
+_pptx.give-each-slide-a-title-so-screen-reader-users-c	Задайте каждому слайду заголовок, чтобы пользователи программ чтения с экрана могли переходить между слайдами.
+_pptx.add-alternative-text-so-people-with-low-vision-c	Добавьте альтернативный текст, чтобы люди с нарушениями зрения могли понять изображения и диаграммы, или пометьте их как декоративные.
+_pptx.add-closed-captions-webvtt-so-people-who-are-dea	Добавьте скрытые субтитры (WebVTT), чтобы люди с нарушениями слуха или те, кто не может воспроизвести звук, могли следить за содержимым.
+_pptx.add-alternative-text-to-the-shape-or-mark-it-as	Добавьте альтернативный текст к фигуре или пометьте ее как декоративную.
+_pptx.turn-on-the-header-row-option-so-screen-readers	Включите параметр «Строка заголовка», чтобы программы чтения с экрана могли определить содержимое столбцов таблицы.
+_pptx.instead-of-showing-a-url-or-using-general-phrase	Вместо показа URL или общих фраз, например «нажмите здесь», напишите текст, описывающий связанное содержимое или назначение.
+_pptx.give-each-slide-a-unique-title-such-as-a-number	Задайте каждому слайду уникальный заголовок, например номер или подзаголовок, чтобы пользователи программ чтения с экрана могли различать слайды.
+_pptx.insert-table	Вставить таблицу
+_pptx.insert-chart	Вставить диаграмму
+_pptx.insert-picture	Вставить рисунок
+_pptx.insert-video	Вставить видео
+_pptx.drag-to-draw-a-line-shift-for-45-steps-esc-to-ca	Перетащите, чтобы нарисовать линию (Shift — шаг 45°, Esc — отмена)
+_pptx.drag-to-draw-an-elbow-connector-esc-to-cancel	Перетащите, чтобы нарисовать ломаный соединитель (Esc — отмена)
+_pptx.drag-to-draw-a-curved-connector-esc-to-cancel	Перетащите, чтобы нарисовать изогнутый соединитель (Esc — отмена)
+_pptx.drag-to-draw-freehand-esc-to-cancel	Перетащите, чтобы нарисовать от руки (Esc — отмена)
+_pptx.wordart-default-text	Ваш текст здесь
+_pptx.slide-n	Слайд {n}
+_pptx.poster-image	Изображение-постер
+_pptx.kind-background	Фон: {kind}
+_pptx.slide-n-of-total	Слайд {n} из {total}
+_pptx.left-indent-pt	Отступ слева
+_pptx.outer-shadow-count-shapes	Внешняя тень ({count} фигур)
+_pptx.100	100%
+_pptx.items	элементов
+_pptx.kind-count-shapes	{kind} ({count} фигур)
+_pptx.return-to-normal-view	Вернуться к обычному режиму
+_pptx.first-line-indent-pt	Отступ первой строки
+_pptx.custom-show	Произвольный показ
+_pptx.add-captions	Добавить субтитры
+_pptx.n-of-total	{n} из {total}
+_pptx.speaker-notes	Заметки докладчика
+_pptx.paragraph-line-spacing-spacing-indentation	Абзац (междустрочный интервал, интервал, отступ)
+_pptx.this-file-is-not-a-picture	Этот файл не является рисунком.
+_pptx.glow-count-shapes	Свечение ({count} фигур)
+_pptx.can-t-save	Не удалось сохранить.
+_pptx.enter-valid-values-in-points-for-line-spacing-pa	Введите допустимые значения в пунктах для междустрочного интервала, интервала между абзацами или отступа.
+_pptx.replace-fonts	Заменить шрифты
+_pptx.no-custom-shows-have-been-defined	(Произвольные показы не определены.)
+pptx.master-view.placeholder.insert	Вставить заполнитель
+pptx.master-view.placeholder.title	Заголовок
+pptx.master-view.placeholder.text	Текст
+pptx.master-view.placeholder.content	Содержимое
+pptx.master-view.placeholder.picture	Рисунок
+pptx.master-view.placeholder.chart	Диаграмма
+pptx.master-view.placeholder.table	Таблица
+pptx.master-view.placeholder.media	Мультимедиа
+pptx.notes-master	Образец заметок
+pptx.notes-format.notes-master-undo-history	Образец заметок: журнал отмены очищается при закрытии
+pptx.notes-format.notes-master-closed-undo-history	Образец заметок закрыт (журнал отмены очищен)
+pptx.notes-format.notes-master-help	Переместите и измените размер полей изображения слайда, заметок, верхнего и нижнего колонтитулов, даты и номера страницы, а также измените формат их текста. Стили текста заметок по уровням не меняются
+pptx.notes-format.close-notes-master	Выйти из режима форматирования
+pptx.notes-format.notes-master	Образец заметок
+pptx.slideshow.notes-smaller	Уменьшить текст
+pptx.slideshow.notes-larger	Увеличить текст
+pptx.slideshow.teleprompter	Телесуфлер
+pptx.slideshow.teleprompter-speed	{n} пт/с
+pptx.edit-points.smooth	Сглаженный узел
+pptx.edit-points.straight	Прямой узел
+pptx.edit-points.corner	Угловой узел
+pptx.insert-chart.box-whisker	Ящик с усами
+pptx.insert-chart.treemap	Древовидная диаграмма
+pptx.insert-chart.sunburst	Солнечная диаграмма
+pptx.print-panel.outline	Структура (заголовки и текст слайдов)
+pptx.animation.build.word	По словам
+pptx.animation.build.letter	По буквам
+pptx.chart.ex.own-color	Собственный цвет диаграммы
+pptx.chart.ex.increase	Увеличение
+pptx.chart.ex.decrease	Уменьшение
+pptx.chart.ex.total	Итог
+pptx.math.insert-inline	Вставить в строку (в конец текста выбранной фигуры)
+pptx.math.format-unicodemath	UnicodeMath
+pptx.math.format-latex	LaTeX
+pptx.math.copy-latex	Копировать LaTeX
+pptx.math.copy-selection-latex	Копировать формулу как LaTeX
+pptx.math.latex-copied	LaTeX скопирован в буфер обмена
+pptx.color-mode	Цвет/оттенки серого
+pptx.view.color	Цвет
+pptx.view.grayscale	Оттенки серого
+pptx.view.high-contrast	Черно-белый
+pptx.accessibility-panel.high-contrast	Режим высокой контрастности
+pptx.accessibility-panel.color-view	Цветной режим
+pptx.ink.effects	Эффекты
+pptx.ink.custom-color	Пользовательский цвет
+pptx.ink.effect.rainbow	Радуга
+pptx.ink.effect.galaxy	Галактика
+pptx.ink.effect.lava	Лава
+pptx.ink.effect.ocean	Океан
+pptx.ink.effect.rose-gold	Розовое золото
+pptx.ink.effect.gold	Золото
+pptx.ink.effect.silver	Серебро
+pptx.ink.effect.bronze	Бронза
+pptx.replace-fonts.substitute	Назначить как замену
+pptx.replace-fonts.substitute-success	Для «{target}» задан шрифт замены «{substitute}»
+pptx.replace-fonts.substitute-removed	Удален шрифт замены для «{target}»
+pptx.replace-fonts.substitutions-title	Действующие замены шрифтов
+pptx.replace-fonts.missing-fonts-title	Отсутствующие шрифты (рекомендуется замена или внедрение)
+pptx.replace-fonts.embedded-fonts-title	Шрифты, внедренные в файл
+pptx.replace-fonts.embed-button	Внедрить шрифт
+pptx.replace-fonts.embed-success	Шрифт «{name}» внедрен в презентацию
+pptx.replace-fonts.remove-embed	Удалить внедрение
+pptx.replace-fonts.remove-embed-success	Внедренный шрифт «{name}» удален
+pptx.photo-album	Фотоальбом...
+pptx.photo-album.title	Фотоальбом
+pptx.photo-album.pictures-in-album	Рисунки в альбоме
+pptx.photo-album.move-up	Переместить вверх
+pptx.photo-album.move-down	Переместить вниз
+pptx.photo-album.remove	Удалить
+pptx.photo-album.picture-options	Параметры рисунка
+pptx.photo-album.bw-on	☑ Все рисунки черно-белые
+pptx.photo-album.bw-off	Все рисунки черно-белые
+pptx.photo-album.captions-on	☑ Подписи под всеми рисунками
+pptx.photo-album.captions-off	Подписи под всеми рисунками
+pptx.photo-album.album-layout	Макет альбома
+pptx.photo-album.layout.fit-to-slide	По размеру слайда
+pptx.photo-album.layout.1pic	1 рисунок
+pptx.photo-album.layout.2pic	2 рисунка
+pptx.photo-album.layout.4pic	4 рисунка
+pptx.photo-album.layout.1pic-title	1 рисунок с заголовком
+pptx.photo-album.layout.2pic-title	2 рисунка с заголовком
+pptx.photo-album.layout.4pic-title	4 рисунка с заголовком
+pptx.photo-album.frame-shape	Форма рамки
+pptx.photo-album.frame.rect	Прямоугольник
+pptx.photo-album.frame.round-rect	Прямоугольник со скругленными углами
+pptx.photo-album.frame.simple-white	Простая рамка, белая
+pptx.photo-album.frame.simple-black	Простая рамка, черная
+pptx.photo-album.frame.compound-black	Составная рамка, черная
+pptx.photo-album.frame.center-shadow	Тень по центру
+pptx.photo-album.frame.soft-edge	Мягкие края
+pptx.photo-album.create	Создать
+pptx.photo-album.create-success	Фотоальбом успешно создан
+pptx.photo-album.no-pictures	Сначала добавьте рисунки в альбом.
+pptx.animation.chart-build	Анимация диаграммы
+pptx.animation.chart.whole	Как один объект
+pptx.animation.chart.series	По рядам
+pptx.animation.chart.category	По категориям
+pptx.animation.chart.series-el	По элементам в ряду
+pptx.animation.chart.category-el	По элементам в категории
+pptx.animation.chart.anim-bg	Начать с отрисовки фона диаграммы
+pptx.animation.dgm-build	Анимация SmartArt
+pptx.animation.dgm.whole	Как один объект
+pptx.animation.dgm.all	Все сразу
+pptx.animation.dgm.one-by-one	Поочередно
+pptx.animation.dgm.level-at-once	Уровень сразу
+pptx.animation.dgm.level-one-by-one	Уровень поочередно
+pptx.insert.smartart.list	Базовый список блоков
+pptx.insert.smartart.vlist	Вертикальный маркированный список
+pptx.insert.smartart.process	Базовый процесс
+pptx.insert.smartart.chevron	Непрерывная стрелка-шеврон
+pptx.insert.smartart.cycle	Базовый цикл
+pptx.insert.smartart.hierarchy	Организационная диаграмма
+pptx.insert.smartart.relationship	Базовая связь
+pptx.insert.smartart.matrix	Базовая матрица
+pptx.insert.smartart.pyramid	Базовая пирамида
+pptx.insert.smartart.picture	Список с акцентными рисунками
+pptx.smartart.convert-text	Преобразовать в SmartArt
+pptx.smartart.add-shape	Добавить элемент в SmartArt
+pptx.smartart.remove-shape	Удалить элемент из SmartArt
+pptx.smartart.add-assistant	Добавить помощника
+pptx.smartart.move-up	Переместить вверх
+pptx.smartart.move-down	Переместить вниз
+pptx.smartart.promote	Повысить уровень
+pptx.smartart.demote	Понизить уровень
+pptx.smartart.text-pane	Область текста
+pptx.smartart.change-layout	Изменить макет
+pptx.smartart.layout.list	Базовый список блоков
+pptx.smartart.layout.vlist	Вертикальный маркированный список
+pptx.smartart.layout.process	Базовый процесс
+pptx.smartart.layout.chevron	Непрерывная стрелка-шеврон
+pptx.smartart.layout.cycle	Базовый цикл
+pptx.smartart.layout.hierarchy	Организационная диаграмма
+pptx.smartart.layout.relationship	Базовая связь
+pptx.smartart.layout.matrix	Базовая матрица
+pptx.smartart.layout.pyramid	Базовая пирамида
+pptx.smartart.layout.picture	Список с акцентными рисунками
+pptx.smartart.color	Изменить цвета
+pptx.smartart.color.colorful	Разноцветная
+pptx.smartart.color.accent1	Акцент 1 (синий)
+pptx.smartart.color.accent2	Акцент 2 (оранжевый)
+pptx.smartart.color.accent3	Акцент 3 (зеленый)
+pptx.smartart.color.outline	Контур
+pptx.review.compare	Сравнить презентации…
+pptx.review.accept	Принять исправление
+pptx.review.accept-all	Принять все исправления
+pptx.review.reject	Отклонить исправление
+pptx.review.reject-all	Отклонить все исправления
+pptx.review.end-review	Завершить рецензирование
+pptx.compare.title	Сравнение презентаций
+pptx.compare.no-changes	Различий не найдено. Презентации идентичны.
+pptx.compare.accept	Принять
+pptx.compare.reject	Отклонить
+pptx.compare.cannot-read	Не удалось прочитать файл презентации для сравнения.
+pptx.thesaurus	Тезаурус
+pptx.thesaurus.select-word	Выберите фигуру или текст, содержащий слово
+pptx.thesaurus.lookup	Поиск синонимов для «{word}»
+pptx.audio.record	Запись
+pptx.audio.stop	Стоп
+pptx.audio.record-title	Запись аудио
+pptx.audio.recorded-sound-default	Записанный звук
+pptx.audio.sound-name	Имя
+pptx.audio.total-sound-length	Общая длительность звука
+pptx.audio.status-ready	Готово
+pptx.audio.status-recording	Запись...
+pptx.audio.status-recorded	Записано
+pptx.audio.insert-to-slide	Вставить на слайд
+pptx.audio.recorded-inserted	Аудио «{name}» вставлено
+pptx.audio-record	Записать аудио…
+pptx.media.section-title	Сжатие медиа и совместимость
+pptx.media.media-count	Медиафайлов: {count}
+pptx.media.compress	Сжать медиа
+pptx.media.compress-1080p	Full HD (1080p)
+pptx.media.compress-720p	HD (720p)
+pptx.media.compress-480p	Стандартное (480p)
+pptx.media.optimize-compatibility	Оптимизировать совместимость
+pptx.media.no-media-found	В этой презентации медиа не найдены
+pptx.media.already-compressed	Медиа уже сжаты
+pptx.media.compressed-report	Сжатые медиа: экономия {saved} КБ
+pptx.media.optimized-compatible	Все медиа оптимизированы для совместимости
+pptx.3d-model	3D-модель…
+pptx.3d-model.not-available-here	Вставка 3D-моделей здесь недоступна.
+pptx.insert-object	Вставить объект…
+pptx.insert-object.not-available-here	Вставка объектов здесь недоступна.
+pptx.table.distribute	Распределить
+table.remove-table	Удалить таблицу
+pptx.text.edit	Редактировать текст
+pptx.grid-and-guides	Сетка и направляющие
+pptx.format-shape	Формат фигуры…
+pptx.format-picture	Формат рисунка…
+pptx.text-direction	Направление текста
+pptx.text.autofit	Автоподбор текста
+pptx.3d-model.panel	Параметры 3D-модели…
+pptx.3d-model.title	Параметры 3D-модели
+pptx.3d-model.views	Готовые виды модели
+pptx.3d-model.view.default	По умолчанию (спереди)
+pptx.3d-model.view.above	Сверху
+pptx.3d-model.view.below	Снизу
+pptx.3d-model.view.left	Слева
+pptx.3d-model.view.right	Справа
+pptx.3d-model.view.iso-top-left	Изометрия (сверху слева)
+pptx.3d-model.view.iso-top-right	Изометрия (сверху справа)
+pptx.3d-model.view.iso-bottom-left	Изометрия (снизу слева)
+pptx.3d-model.view.iso-bottom-right	Изометрия (снизу справа)
+pptx.3d-model.view.front-ortho	Ортогональный (спереди)
+pptx.3d-model.rotation	Поворот по 3 осям (X / Y / Z)
+pptx.3d-model.rot-x	Поворот по X
+pptx.3d-model.rot-y	Поворот по Y
+pptx.3d-model.rot-z	Поворот по Z
+pptx.3d-model.pan-zoom	Перемещение и масштаб
+pptx.3d-model.pan-left	← Влево
+pptx.3d-model.pan-right	Вправо →
+pptx.3d-model.pan-up	↑ Вверх
+pptx.3d-model.pan-down	↓ Вниз
+pptx.3d-model.zoom-in	Увеличить (+25%)
+pptx.3d-model.zoom-out	Уменьшить (-25%)
+pptx.3d-model.pos-size	Положение и размер модели
+pptx.3d-model.width-plus	Ширина +10%
+pptx.3d-model.width-minus	Ширина -10%
+pptx.3d-model.height-plus	Высота +10%
+pptx.3d-model.height-minus	Высота -10%
+pptx.3d-model.reset	Сбросить 3D-модель
+pptx.3d-model.reset-size	Сбросить модель и размер
+pptx.3d-model.scenes	Выбор сцены и воспроизведение
+pptx.3d-model.scene.1	Сцена 1 (по умолчанию)
+pptx.3d-model.scene.2	Сцена 2 (разлет)
+pptx.3d-model.scene.3	Сцена 3 (вращение)
+pptx.3d-model.scene.4	Сцена 4 (пульсация)
+pptx.3d-model.play	Воспроизвести
+pptx.3d-model.pause	Пауза
+pptx.3d-model.animations	Эффекты анимации 3D
+pptx.3d-model.anim.arrive	Появление
+pptx.3d-model.anim.turntable	Поворотный стол
+pptx.3d-model.anim.swing	Качание
+pptx.3d-model.anim.jump-turn	Прыжок и поворот
+pptx.3d-model.anim.leave	Уход
+pptx.record-preview	Предпросмотр записи…
+pptx.record-preview.title	Предпросмотр записи
+pptx.record-preview.play	Воспроизвести
+pptx.record-preview.pause	Пауза
+pptx.record-preview.prev-slide	Назад
+pptx.record-preview.next-slide	Вперед
+pptx.record-preview.seconds	Время слайда
+pptx.record-preview.on-click	По щелчку
+pptx.record-preview.automatic	Автоматически
+pptx.record-preview.start-show	Начать показ с текущего слайда
+pptx.screen-reader	Навигация для программы чтения с экрана…
+pptx.screen-reader.title	Навигация для программы чтения с экрана
+pptx.screen-reader.current	Текущее объявление
+pptx.screen-reader.prev	Назад
+pptx.screen-reader.next	Вперед
+pptx.screen-reader.read-aloud	Прочитать текущий элемент вслух
+pptx.screen-reader.stop-aloud	Остановить чтение
+pptx.screen-reader.filter.all	Все
+pptx.screen-reader.filter.title	Заголовки
+pptx.screen-reader.filter.text	Основной текст
+pptx.screen-reader.filter.table	Таблицы
+pptx.screen-reader.filter.chart	Диаграммы
+pptx.screen-reader.filter.media	Рисунки и медиа
+pptx.screen-reader.filter.notes	Заметки и примечания
+pptx.trust-center	Центр управления безопасностью…
+pptx.trust-center.title	Центр управления безопасностью и параметры безопасности
+pptx.trust-center.links-warning	Показывать предупреждение при открытии презентаций с внешними ссылками
+pptx.trust-center.media-warning	Запрашивать подтверждение перед воспроизведением внешних медиа или связанных клипов
+pptx.trust-center.protected-view	Открывать файлы из ненадежных мест в защищенном режиме (только чтение)
+pptx.trust-center.macro-note	Файлы с макросами (.pptm / .ppsm / .potm) сохраняются без изменений при пересохранении, код VBA не выполняется.
+pptx.common.close	Закрыть
+pptx.compare.kind.text-box	Текстовое поле
+pptx.compare.kind.picture	Рисунок
+pptx.compare.kind.chart	Диаграмма
+pptx.compare.kind.line	Линия
+pptx.compare.kind.shape	Фигура
+pptx.compare.kind.table	Таблица
+pptx.compare.kind.object	Объект
+pptx.compare.title-count	{title} (изменений: {n})
+pptx.compare.slide-added	➕ [Слайд добавлен] Слайд {n}: {title}
+pptx.compare.slide-deleted	➖ [Слайд удален] Слайд {n}: {title}
+pptx.compare.slide-modified	📝 Слайд {n}: {title}
+pptx.compare.shape-added	  - Добавлена фигура: {kind}
+pptx.compare.shape-deleted	  - Удалена фигура: {name}
+pptx.compare.text-changed	  - Текст изменен ({name}): «{old}» → «{new}»
+pptx.compare.frame-changed	  - Изменены положение и размер: {name}
+pptx.compare.notes-changed	  - Заметки изменены: «{old}» → «{new}»
+pptx.smartart.item.item-n	Элемент {n}
+pptx.smartart.item.step-n	Шаг {n}
+pptx.smartart.item.plan	План
+pptx.smartart.item.do	Действие
+pptx.smartart.item.evaluate	Оценка
+pptx.smartart.item.improve	Улучшение
+pptx.smartart.item.leader	Руководитель
+pptx.smartart.item.member-a	Участник A
+pptx.smartart.item.member-b	Участник B
+pptx.smartart.item.element-a	Элемент A
+pptx.smartart.item.element-b	Элемент B
+pptx.smartart.item.quadrant-n	Квадрант {n}
+pptx.smartart.item.quadrant	Квадрант
+pptx.smartart.item.top	Верх
+pptx.smartart.item.middle	Середина
+pptx.smartart.item.base	Основание
+pptx.smartart.item.item-a	Элемент A
+pptx.smartart.item.assistant	Помощник
+pptx.smartart.color.blue-short	Синий
+pptx.smartart.color.orange-short	Оранжевый
+pptx.smartart.color.green-short	Зеленый
+pptx.smartart.color.outline-short	Контур
+pptx.smartart.select-prompt	Выберите графику SmartArt.
+pptx.smartart.item.item-b	Элемент B
+pptx.find.clear	Очистить
+pptx.inspect.remove-properties	Удалить свойства и личные сведения
+pptx.chart.legend.trendline.linear	Линейная ({series})
+pptx.chart.legend.trendline.exp	Эксп. ({series})
+pptx.chart.legend.trendline.log	Лог. ({series})
+pptx.chart.legend.trendline.poly	Степ. ({series})
+pptx.chart.legend.trendline.power	Степенная ({series})
+pptx.chart.legend.trendline.moving-avg	Скольз. среднее, {period} пер. ({series})
+pptx.tools.word-count	Слайдов: {slides}, слов: {words}, знаков (без пробелов): {chars}
+
+pptx.common.automatic	Автоматически
+pptx.common.seconds-unit	с
+pptx.paragraph-panel.keep-existing	Оставить текущий
+pptx.smartart.add-item-short	Добавить
+pptx.3d-model.zoom	Масштаб
+pptx.guides.add-vertical	Добавить вертикальную направляющую
+pptx.guides.add-horizontal	Добавить горизонтальную направляющую
+pptx.guides.remove-all	Удалить все направляющие
+pptx.master-view.rename	Переименовать
+pptx.master-view.duplicate-layout	Дублировать макет
+pptx.master-view.delete-layout	Удалить макет
+pptx.master-view.apply-to-slide	Применить к слайду и закрыть
+pptx.master-view.layout-in-use	Макет, используемый слайдом, нельзя удалить.
+pptx.animation.preset.blinds	Жалюзи
+pptx.animation.preset.blinds.horizontal	По горизонтали
+pptx.animation.preset.blinds.vertical	По вертикали
+pptx.animation.preset.box	Коробка
+pptx.animation.preset.box.in	Внутрь
+pptx.animation.preset.box.out	Наружу
+pptx.animation.preset.checkerboard	Шахматная доска
+pptx.animation.preset.checkerboard.across	По горизонтали
+pptx.animation.preset.checkerboard.down	По вертикали
+pptx.animation.preset.circle	Круг
+pptx.animation.preset.circle.in	Внутрь
+pptx.animation.preset.circle.out	Наружу
+pptx.animation.preset.diamond	Ромб
+pptx.animation.preset.diamond.in	Внутрь
+pptx.animation.preset.diamond.out	Наружу
+pptx.animation.preset.peek	Подглядывание
+pptx.animation.preset.peek.bottom	Снизу
+pptx.animation.preset.peek.left	Слева
+pptx.animation.preset.peek.right	Справа
+pptx.animation.preset.peek.top	Сверху
+pptx.animation.preset.plus	Плюс
+pptx.animation.preset.plus.in	Внутрь
+pptx.animation.preset.plus.out	Наружу
+pptx.animation.preset.randombar	Случайные полосы
+pptx.animation.preset.randombar.horizontal	По горизонтали
+pptx.animation.preset.randombar.vertical	По вертикали
+pptx.animation.preset.split	Разделение
+pptx.animation.preset.split.out-vertical	Вертикально наружу
+pptx.animation.preset.split.in-vertical	Вертикально внутрь
+pptx.animation.preset.split.out-horizontal	Горизонтально наружу
+pptx.animation.preset.split.in-horizontal	Горизонтально внутрь
+pptx.animation.preset.strips	Полосы
+pptx.animation.preset.strips.down-left	Вниз влево
+pptx.animation.preset.strips.up-left	Вверх влево
+pptx.animation.preset.strips.down-right	Вниз вправо
+pptx.animation.preset.strips.up-right	Вверх вправо
+pptx.animation.preset.other	Другой эффект
+transition.checker	Шахматная доска
+transition.blinds	Жалюзи
+transition.comb	Гребенка
+transition.strips	Полосы
+transition.wedge	Клин
+transition.diamond	Ромб
+transition.plus	Плюс
+transition.random	Случайно
+transition.newsflash	Новостная вспышка
+transition.switch	Переключение
+transition.flip	Переворот
+transition.honeycomb	Соты
+transition.cube	Куб
+transition.box	Коробка
+transition.rotate	Вращение
+transition.orbit	Орбита
+transition.doors	Двери
+transition.window	Окно
+transition.ferris	Колесо обозрения
+transition.gallery	Галерея
+transition.conveyor	Конвейер
+transition.pan	Панорама
+transition.warp	Деформация
+transition.flythrough	Пролет
+transition.flash	Вспышка
+transition.shred	Измельчение
+transition.reveal	Открытие
+transition.wheelReverse	Часы
+transition.curtains	Занавес
+transition.wind	Ветер
+transition.prestige	Престиж
+transition.fracture	Разлом
+transition.crush	Сжатие
+transition.peelOff	Отслаивание
+transition.pageCurlDouble	Загиб страницы (двойной)
+transition.pageCurlSingle	Загиб страницы (одинарный)
+transition.airplane	Самолет
+transition.origami	Оригами
+transition.fallOver	Опрокидывание
+transition.drape	Драпировка
+transition.dir.left-down	Снизу слева
+transition.dir.left-up	Сверху слева
+transition.dir.right-down	Снизу справа
+transition.dir.right-up	Сверху справа
+transition.dir.center	От центра
+transition.dir.smoothly	Плавно
+transition.dir.through-black	Через черный
+transition.dir.strips-in	Полосы внутрь
+transition.dir.strips-out	Полосы наружу
+transition.dir.rects-in	Прямоугольники внутрь
+transition.dir.rects-out	Прямоугольники наружу
+pptx.animation.trigger.shape-click	По щелчку на фигуре
+pptx.animation.trigger.target	Фигура
+pptx.animation.unit.seconds	с
+pptx.gradient-panel.path-shape	Фигура
+pptx.gradient-panel.stop-n	Остановка {n}
+pptx.animation.pane.col.order	Порядок
+pptx.animation.pane.col.effect	Фигура и эффект
+pptx.animation.pane.total	Всего {s} с
+pptx.zoom.summary-section	Раздел сводки
+pptx.zoom.summary-needs-sections	Для сводного масштаба нужны разделы. Сначала добавьте разделы.
+pptx.notes-format.close-format-editing	Закрыть редактирование формата
+pptx.animation.media.play	Воспроизвести
+pptx.animation.media.pause	Пауза
+pptx.animation.media.stop	Стоп
+pptx.animation.media.class	Мультимедиа
+pptx.animation.panel.effect-change	Изменить эффект
+transition.dir.smoothly-left	Плавно слева
+transition.dir.smoothly-right	Плавно справа
+transition.dir.through-black-left	Через черный слева
+transition.dir.through-black-right	Через черный справа
+transition.dir.diamonds-right	Ромбы справа
+transition.dir.diamonds-down	Ромбы снизу
+transition.dir.diamonds-left	Ромбы слева
+transition.dir.diamonds-up	Ромбы сверху
+transition.dir.hexagons-right	Шестиугольники справа
+transition.dir.hexagons-down	Шестиугольники снизу
+transition.dir.hexagons-left	Шестиугольники слева
+transition.dir.hexagons-up	Шестиугольники сверху
+transition.dir.in-bounce	Вход с отскоком
+transition.dir.out-bounce	Выход с отскоком
+# Names of PowerPoint's animation effects (made by scripts/gen-animation-presets.py)
+pptx.animation.cat.entr.1	Появление
+pptx.animation.cat.entr.2	Вылет
+pptx.animation.cat.entr.2.1	Вверх
+pptx.animation.cat.entr.2.2	Вправо
+pptx.animation.cat.entr.2.4	Вниз
+pptx.animation.cat.entr.2.8	Влево
+pptx.animation.cat.entr.2.9	Вверх-влево
+pptx.animation.cat.entr.2.3	Вверх-вправо
+pptx.animation.cat.entr.2.6	Вниз-вправо
+pptx.animation.cat.entr.2.12	Вниз-влево
+pptx.animation.cat.entr.3	Жалюзи
+pptx.animation.cat.entr.3.10	По горизонтали
+pptx.animation.cat.entr.3.5	По вертикали
+pptx.animation.cat.entr.4	Коробка
+pptx.animation.cat.entr.4.16	Внутрь
+pptx.animation.cat.entr.4.32	Наружу
+pptx.animation.cat.entr.5	Шашки
+pptx.animation.cat.entr.5.10	По горизонтали
+pptx.animation.cat.entr.5.5	По вертикали
+pptx.animation.cat.entr.6	Круг
+pptx.animation.cat.entr.6.16	Внутрь
+pptx.animation.cat.entr.6.32	Наружу
+pptx.animation.cat.entr.7	Ползущий вход
+pptx.animation.cat.entr.7.1	Вверх
+pptx.animation.cat.entr.7.2	Вправо
+pptx.animation.cat.entr.7.4	Вниз
+pptx.animation.cat.entr.7.8	Влево
+pptx.animation.cat.entr.8	Ромб
+pptx.animation.cat.entr.8.16	Внутрь
+pptx.animation.cat.entr.8.32	Наружу
+pptx.animation.cat.entr.9	Растворение
+pptx.animation.cat.entr.10	Затухание
+pptx.animation.cat.entr.11	Однократная вспышка
+pptx.animation.cat.entr.12	Выглядывание
+pptx.animation.cat.entr.12.1	Вверх
+pptx.animation.cat.entr.12.2	Вправо
+pptx.animation.cat.entr.12.4	Вниз
+pptx.animation.cat.entr.12.8	Влево
+pptx.animation.cat.entr.13	Плюс
+pptx.animation.cat.entr.13.16	Внутрь
+pptx.animation.cat.entr.13.32	Наружу
+pptx.animation.cat.entr.14	Случайные полосы
+pptx.animation.cat.entr.14.10	По горизонтали
+pptx.animation.cat.entr.14.5	По вертикали
+pptx.animation.cat.entr.15	Спираль внутрь
+pptx.animation.cat.entr.16	Разделение
+pptx.animation.cat.entr.16.26	По горизонтали внутрь
+pptx.animation.cat.entr.16.42	По горизонтали наружу
+pptx.animation.cat.entr.16.21	По вертикали внутрь
+pptx.animation.cat.entr.16.37	По вертикали наружу
+pptx.animation.cat.entr.17	Растягивание
+pptx.animation.cat.entr.17.1	Вверх
+pptx.animation.cat.entr.17.2	Вправо
+pptx.animation.cat.entr.17.4	Вниз
+pptx.animation.cat.entr.17.8	Влево
+pptx.animation.cat.entr.17.10	По горизонтали
+pptx.animation.cat.entr.18	Полосы
+pptx.animation.cat.entr.18.9	Вверх-влево
+pptx.animation.cat.entr.18.3	Вверх-вправо
+pptx.animation.cat.entr.18.6	Вниз-вправо
+pptx.animation.cat.entr.18.12	Вниз-влево
+pptx.animation.cat.entr.19	Поворот
+pptx.animation.cat.entr.19.10	По горизонтали
+pptx.animation.cat.entr.19.5	По вертикали
+pptx.animation.cat.entr.20	Клин
+pptx.animation.cat.entr.21	Колесо
+pptx.animation.cat.entr.21.1	спиц: 1
+pptx.animation.cat.entr.21.2	спиц: 2
+pptx.animation.cat.entr.21.3	спиц: 3
+pptx.animation.cat.entr.21.4	спиц: 4
+pptx.animation.cat.entr.21.8	спиц: 8
+pptx.animation.cat.entr.22	Выцветание
+pptx.animation.cat.entr.22.1	Вверх
+pptx.animation.cat.entr.22.2	Вправо
+pptx.animation.cat.entr.22.4	Вниз
+pptx.animation.cat.entr.22.8	Влево
+pptx.animation.cat.entr.23	Простое масштабирование
+pptx.animation.cat.entr.23.16	Внутрь
+pptx.animation.cat.entr.23.32	Наружу
+pptx.animation.cat.entr.23.272	Внутрь немного
+pptx.animation.cat.entr.23.528	Внутрь от центра
+pptx.animation.cat.entr.23.288	Наружу немного
+pptx.animation.cat.entr.23.36	Наружу снизу
+pptx.animation.cat.entr.24	Случайные эффекты
+pptx.animation.cat.entr.25	Бумеранг
+pptx.animation.cat.entr.26	Отскок
+pptx.animation.cat.entr.27	Проявление цвета
+pptx.animation.cat.entr.28	Титры
+pptx.animation.cat.entr.29	Плавный вход
+pptx.animation.cat.entr.30	Парение
+pptx.animation.cat.entr.31	Увеличение и поворот
+pptx.animation.cat.entr.34	Световая скорость
+pptx.animation.cat.entr.35	Вертушка
+pptx.animation.cat.entr.37	Подъем
+pptx.animation.cat.entr.38	Смена
+pptx.animation.cat.entr.39	Тонкая линия
+pptx.animation.cat.entr.40	Разворачивание
+pptx.animation.cat.entr.41	Хлыст
+pptx.animation.cat.entr.42	Парение вверх
+pptx.animation.cat.entr.43	Вращение от центра
+pptx.animation.cat.entr.45	Поворот с затуханием
+pptx.animation.cat.entr.47	Парение вниз
+pptx.animation.cat.entr.48	Качание
+pptx.animation.cat.entr.49	Вращение
+pptx.animation.cat.entr.50	Растяжение
+pptx.animation.cat.entr.51	Молния
+pptx.animation.cat.entr.52	Дуга вверх
+pptx.animation.cat.entr.53	Масштаб (масштаб с затуханием)
+pptx.animation.cat.entr.53.16	Внутрь
+pptx.animation.cat.entr.53.528	Внутрь от центра
+pptx.animation.cat.entr.54	Скольжение
+pptx.animation.cat.entr.55	Расширение
+pptx.animation.cat.entr.56	Переворот
+pptx.animation.cat.entr.58	Складывание
+pptx.animation.cat.exit.1	Исчезновение
+pptx.animation.cat.exit.2	Вылет
+pptx.animation.cat.exit.2.1	Вверх
+pptx.animation.cat.exit.2.2	Вправо
+pptx.animation.cat.exit.2.4	Вниз
+pptx.animation.cat.exit.2.8	Влево
+pptx.animation.cat.exit.2.9	Вверх-влево
+pptx.animation.cat.exit.2.3	Вверх-вправо
+pptx.animation.cat.exit.2.6	Вниз-вправо
+pptx.animation.cat.exit.2.12	Вниз-влево
+pptx.animation.cat.exit.3	Жалюзи
+pptx.animation.cat.exit.3.10	По горизонтали
+pptx.animation.cat.exit.3.5	По вертикали
+pptx.animation.cat.exit.4	Коробка
+pptx.animation.cat.exit.4.16	Внутрь
+pptx.animation.cat.exit.4.32	Наружу
+pptx.animation.cat.exit.5	Шашки
+pptx.animation.cat.exit.5.10	По горизонтали
+pptx.animation.cat.exit.5.5	По вертикали
+pptx.animation.cat.exit.6	Круг
+pptx.animation.cat.exit.6.16	Внутрь
+pptx.animation.cat.exit.6.32	Наружу
+pptx.animation.cat.exit.7	Ползущий выход
+pptx.animation.cat.exit.7.1	Вверх
+pptx.animation.cat.exit.7.2	Вправо
+pptx.animation.cat.exit.7.4	Вниз
+pptx.animation.cat.exit.7.8	Влево
+pptx.animation.cat.exit.8	Ромб
+pptx.animation.cat.exit.8.16	Внутрь
+pptx.animation.cat.exit.8.32	Наружу
+pptx.animation.cat.exit.9	Растворение
+pptx.animation.cat.exit.10	Затухание
+pptx.animation.cat.exit.11	Однократная вспышка
+pptx.animation.cat.exit.12	Уход за кадр
+pptx.animation.cat.exit.12.1	Вверх
+pptx.animation.cat.exit.12.2	Вправо
+pptx.animation.cat.exit.12.4	Вниз
+pptx.animation.cat.exit.12.8	Влево
+pptx.animation.cat.exit.13	Плюс
+pptx.animation.cat.exit.13.16	Внутрь
+pptx.animation.cat.exit.13.32	Наружу
+pptx.animation.cat.exit.14	Случайные полосы
+pptx.animation.cat.exit.14.10	По горизонтали
+pptx.animation.cat.exit.14.5	По вертикали
+pptx.animation.cat.exit.15	Спираль наружу
+pptx.animation.cat.exit.16	Разделение
+pptx.animation.cat.exit.16.26	По горизонтали внутрь
+pptx.animation.cat.exit.16.42	По горизонтали наружу
+pptx.animation.cat.exit.16.21	По вертикали внутрь
+pptx.animation.cat.exit.16.37	По вертикали наружу
+pptx.animation.cat.exit.17	Растягивание
+pptx.animation.cat.exit.17.1	Вверх
+pptx.animation.cat.exit.17.2	Вправо
+pptx.animation.cat.exit.17.4	Вниз
+pptx.animation.cat.exit.17.8	Влево
+pptx.animation.cat.exit.17.10	По горизонтали
+pptx.animation.cat.exit.18	Полосы
+pptx.animation.cat.exit.18.9	Вверх-влево
+pptx.animation.cat.exit.18.3	Вверх-вправо
+pptx.animation.cat.exit.18.6	Вниз-вправо
+pptx.animation.cat.exit.18.12	Вниз-влево
+pptx.animation.cat.exit.19	Поворот
+pptx.animation.cat.exit.19.10	По горизонтали
+pptx.animation.cat.exit.19.5	По вертикали
+pptx.animation.cat.exit.20	Клин
+pptx.animation.cat.exit.21	Колесо
+pptx.animation.cat.exit.21.1	спиц: 1
+pptx.animation.cat.exit.21.2	спиц: 2
+pptx.animation.cat.exit.21.3	спиц: 3
+pptx.animation.cat.exit.21.4	спиц: 4
+pptx.animation.cat.exit.21.8	спиц: 8
+pptx.animation.cat.exit.22	Выцветание
+pptx.animation.cat.exit.22.1	Вверх
+pptx.animation.cat.exit.22.2	Вправо
+pptx.animation.cat.exit.22.4	Вниз
+pptx.animation.cat.exit.22.8	Влево
+pptx.animation.cat.exit.23	Простое масштабирование
+pptx.animation.cat.exit.23.16	Внутрь
+pptx.animation.cat.exit.23.32	Наружу снизу
+pptx.animation.cat.exit.23.272	Внутрь немного
+pptx.animation.cat.exit.23.288	Наружу немного
+pptx.animation.cat.exit.24	Случайные эффекты
+pptx.animation.cat.exit.25	Бумеранг
+pptx.animation.cat.exit.26	Отскок
+pptx.animation.cat.exit.27	Проявление цвета
+pptx.animation.cat.exit.28	Перемотка
+pptx.animation.cat.exit.29	Плавный выход
+pptx.animation.cat.exit.30	Парение
+pptx.animation.cat.exit.31	Увеличение и поворот
+pptx.animation.cat.exit.34	Световая скорость
+pptx.animation.cat.exit.35	Вертушка
+pptx.animation.cat.exit.37	Подъем
+pptx.animation.cat.exit.38	Смена
+pptx.animation.cat.exit.39	Тонкая линия
+pptx.animation.cat.exit.40	Сворачивание
+pptx.animation.cat.exit.41	Хлыст
+pptx.animation.cat.exit.42	Парение наружу
+pptx.animation.cat.exit.43	Вращение от центра
+pptx.animation.cat.exit.45	Поворот с затуханием
+pptx.animation.cat.exit.47	Парение вниз наружу
+pptx.animation.cat.exit.48	Качание
+pptx.animation.cat.exit.49	Вращение
+pptx.animation.cat.exit.50	Растяжение
+pptx.animation.cat.exit.51	Молния
+pptx.animation.cat.exit.52	Дуга вверх
+pptx.animation.cat.exit.53	Масштаб (масштаб с затуханием)
+pptx.animation.cat.exit.53.32	От центра наружу
+pptx.animation.cat.exit.54	Скольжение
+pptx.animation.cat.exit.55	Расширение
+pptx.animation.cat.exit.56	Переворот
+pptx.animation.cat.exit.58	Складывание
+pptx.animation.cat.emph.36	Мерцание
+pptx.animation.cat.emph.1	Изменение цвета заливки
+pptx.animation.cat.emph.2	Изменение шрифта
+pptx.animation.cat.emph.3	Изменение цвета шрифта
+pptx.animation.cat.emph.4	Изменение размера шрифта
+pptx.animation.cat.emph.5	Изменение начертания шрифта
+pptx.animation.cat.emph.6	Увеличение/уменьшение
+pptx.animation.cat.emph.7	Изменение цвета линии
+pptx.animation.cat.emph.8	Вращение
+pptx.animation.cat.emph.9	Прозрачность
+pptx.animation.cat.emph.10	Жирная вспышка
+pptx.animation.cat.emph.14	Взрыв
+pptx.animation.cat.emph.15	Жирное открытие
+pptx.animation.cat.emph.16	Мазок цветом
+pptx.animation.cat.emph.18	Мазок подчеркиванием
+pptx.animation.cat.emph.19	Смешение цветов
+pptx.animation.cat.emph.20	Волна цвета
+pptx.animation.cat.emph.21	Дополнительный цвет
+pptx.animation.cat.emph.22	Дополнительный цвет 2
+pptx.animation.cat.emph.23	Контрастный цвет
+pptx.animation.cat.emph.24	Затемнение
+pptx.animation.cat.emph.25	Обесцвечивание
+pptx.animation.cat.emph.26	Фотовспышка
+pptx.animation.cat.emph.27	Мигание
+pptx.animation.cat.emph.28	Увеличение с цветом
+pptx.animation.cat.emph.30	Осветление
+pptx.animation.cat.emph.31	Выделение стиля
+pptx.animation.cat.emph.32	Покачивание
+pptx.animation.cat.emph.33	Вертикальное увеличение
+pptx.animation.cat.emph.34	Волна
+pptx.animation.cat.path.1	Круг
+pptx.animation.cat.path.2	Прямоугольный треугольник
+pptx.animation.cat.path.3	Ромб
+pptx.animation.cat.path.4	Шестиугольник
+pptx.animation.cat.path.5	5-конечная звезда
+pptx.animation.cat.path.6	Полумесяц
+pptx.animation.cat.path.7	Квадрат
+pptx.animation.cat.path.8	Трапеция
+pptx.animation.cat.path.9	Сердце
+pptx.animation.cat.path.10	Восьмиугольник
+pptx.animation.cat.path.11	6-конечная звезда
+pptx.animation.cat.path.12	Регби
+pptx.animation.cat.path.13	Равносторонний треугольник
+pptx.animation.cat.path.14	Параллелограмм
+pptx.animation.cat.path.15	Пятиугольник
+pptx.animation.cat.path.16	4-конечная звезда
+pptx.animation.cat.path.17	8-конечная звезда
+pptx.animation.cat.path.18	Капля
+pptx.animation.cat.path.19	Звезда с острыми концами
+pptx.animation.cat.path.20	Скругленный квадрат
+pptx.animation.cat.path.21	Скругленный X
+pptx.animation.cat.path.22	Вертикальная восьмерка
+pptx.animation.cat.path.23	Волнистая звезда
+pptx.animation.cat.path.24	Петля
+pptx.animation.cat.path.25	Пила
+pptx.animation.cat.path.26	Горизонтальная восьмерка
+pptx.animation.cat.path.27	Арахис
+pptx.animation.cat.path.28	Четверная восьмерка
+pptx.animation.cat.path.29	Нейтрон
+pptx.animation.cat.path.30	Взмах
+pptx.animation.cat.path.31	Боб
+pptx.animation.cat.path.32	Плюс
+pptx.animation.cat.path.33	Перевернутый треугольник
+pptx.animation.cat.path.34	Перевернутый квадрат
+pptx.animation.cat.path.35	Влево
+pptx.animation.cat.path.36	Поворот вправо
+pptx.animation.cat.path.37	Дуга вниз
+pptx.animation.cat.path.38	Зигзаг
+pptx.animation.cat.path.39	S-образная кривая 2
+pptx.animation.cat.path.40	Синусоида
+pptx.animation.cat.path.41	Отскок влево
+pptx.animation.cat.path.42	Вниз
+pptx.animation.cat.path.43	Поворот вверх
+pptx.animation.cat.path.44	Дуга вверх
+pptx.animation.cat.path.45	Сердцебиение
+pptx.animation.cat.path.46	Спираль вправо
+pptx.animation.cat.path.47	Волна
+pptx.animation.cat.path.48	Изогнутая влево
+pptx.animation.cat.path.49	Диагональ вниз-вправо
+pptx.animation.cat.path.50	Поворот вниз
+pptx.animation.cat.path.51	Дуга влево
+pptx.animation.cat.path.52	Воронка
+pptx.animation.cat.path.53	Пружина
+pptx.animation.cat.path.54	Отскок вправо
+pptx.animation.cat.path.55	Спираль влево
+pptx.animation.cat.path.56	Диагональ вверх-вправо
+pptx.animation.cat.path.57	Поворот вверх-вправо
+pptx.animation.cat.path.58	Дуга вправо
+pptx.animation.cat.path.59	S-образная кривая 1
+pptx.animation.cat.path.60	Затухающая волна
+pptx.animation.cat.path.61	Изогнутая вправо
+pptx.animation.cat.path.62	Ступени вниз
+pptx.animation.cat.path.64	Вверх
+pptx.animation.cat.path.63	Вправо
+pptx.animation.more-effects	Другие эффекты
+transition.dir.from-top	Сверху
+transition.dir.from-right	Справа
+transition.dir.from-left	Слева
+transition.dir.from-bottom	Снизу
+transition.dir.from-right-up	Сверху справа
+transition.dir.from-right-down	Снизу справа
+transition.dir.from-left-up	Сверху слева
+transition.dir.from-left-down	Снизу слева
+transition.dir.toward-left-down	Влево вниз
+transition.dir.toward-left-up	Влево вверх
+transition.dir.toward-right-down	Вправо вниз
+transition.dir.toward-right-up	Вправо вверх
+pptx.wrap.menu	Обтекание текстом
+pptx.wrap.none	Нет
+pptx.wrap.square	По прямоугольнику
+pptx.wrap.top-bottom	Сверху и снизу
+pptx.wrap.margin-0	Расстояние 0 мм
+pptx.wrap.margin-2	Расстояние 2 мм
+pptx.wrap.margin-5	Расстояние 5 мм
+pptx.wrap.margin-10	Расстояние 10 мм
+pptx.wrap.ignore	Игнорировать обтекание текстом
+pptx.chain.menu	Связать текстовые поля
+pptx.chain.link	Создать связь
+pptx.chain.unlink	Разорвать связь
+pptx.chain.next	Перейти к следующему полю
+pptx.chain.previous	Перейти к предыдущему полю
+pptx.frame-panel.wrap-section	Обтекание текстом
+pptx.frame-panel.wrap-left-mm	Расстояние обтекания слева (мм)
+pptx.frame-panel.wrap-top-mm	Расстояние обтекания сверху (мм)
+pptx.frame-panel.wrap-right-mm	Расстояние обтекания справа (мм)
+pptx.frame-panel.wrap-bottom-mm	Расстояние обтекания снизу (мм)
+pptx.frame-panel.wrap-distance-range	Введите расстояние обтекания от 0 до 50 мм.
+slideshow.narration	Воспроизводить озвучивание
+slideshow.use-timings	Использовать время показа
+slideshow.media-controls	Показывать элементы управления мультимедиа
+slideshow.captions-always	Всегда использовать субтитры
+slideshow.captions-settings	Параметры субтитров
+slideshow.monitor	Монитор
+slideshow.presenter-tools	Использовать режим докладчика
+transition.duration	Длительность
+transition.after	Смена слайда
+shape.effects.title-text-outline	Контур текста
+shape.effects.title-text-shadow	Тень текста
+shape.effects.title-text-glow	Свечение текста
+shape.effects.enable-5	Включить контур текста
+shape.effects.enable-6	Включить тень текста
+shape.effects.enable-7	Включить свечение текста
+shape.effects.text-outline-color	Цвет
+shape.effects.text-outline-width	Толщина
+shape.effects.text-shadow-color	Цвет
+shape.effects.text-shadow-transparency	Прозрачность
+shape.effects.text-shadow-size	Размер
+shape.effects.text-shadow-blur	Размытие
+shape.effects.text-shadow-angle	Угол
+shape.effects.text-shadow-distance	Расстояние
+shape.effects.text-glow-color	Цвет
+shape.effects.text-glow-transparency	Прозрачность
+shape.effects.text-glow-size	Размер
+pptx.sidebar.text-fill	Заливка текста
+shape.effects.panel-title	Формат фигуры
+shape.effects.text	Текст
+pptx.export-html	Веб-страница (.html)
+pptx.html-label-chart	Диаграмма
+pptx.html-label-diagram	SmartArt
+pptx.html-label-picture	Рисунок
+pptx.html-label-object	Объект
+pptx.html-label-slide	Слайд {n}
+pptx.html-no-slides	Нет слайдов для экспорта (все скрыты)
+pptx.html-too-large	Рисунки слишком велики для экспорта в веб-страницу
+pptx.html-exported	Экспортировано в {path}
+pptx.html-export-failed	Не удалось экспортировать: {error}
+pptx.grid-guides.settings	Параметры сетки и направляющих...
+pptx.grid-guides-panel.snap-to-grid	Привязывать объекты к сетке
+pptx.grid-guides-panel.snap-to-objects	Привязывать объекты к другим объектам
+pptx.grid-guides-panel.spacing-cm	Шаг сетки
+pptx.grid-guides-panel.show-grid	Показывать сетку на экране
+pptx.grid-guides-panel.show-guides	Показывать направляющие рисования на экране
+pptx.grid-guides-panel.smart-guides	Показывать умные направляющие при выравнивании фигур
+pptx.grid-guides-panel.spacing-error	Введите шаг сетки числом от 0,03 см до 14,2 см
+pptx.links.enter-address	Введите адрес ссылки или выберите место в этом документе.

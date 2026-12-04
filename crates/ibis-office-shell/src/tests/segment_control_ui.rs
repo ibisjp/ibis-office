@@ -5,7 +5,7 @@
 use super::{Scenario, button_probe as buttons};
 use crate::chrome::segment_control::{Mode, SegmentControl, SegmentItem, tests};
 use crate::chrome::{FORCED_SIDEBAR, SidebarPanel};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
 use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
@@ -74,9 +74,9 @@ fn box_content(width: f32, color: u32) -> AnyElement {
         .into_any_element()
 }
 fn panel(
-    _: &mut SlideEditor,
+    _: &mut BaseEditor,
     _: &mut Window,
-    _: &mut Context<SlideEditor>,
+    _: &mut Context<BaseEditor>,
 ) -> Option<SidebarPanel> {
     let records = RECORDS.with(|slot| slot.borrow().as_ref().unwrap().clone());
     let intrinsic = SegmentControl::new(Mode::Intrinsic)
@@ -272,9 +272,9 @@ fn run() {
 
 thread_local! { static KB: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
 fn keyboard_panel(
-    _: &mut SlideEditor,
+    _: &mut BaseEditor,
     _: &mut Window,
-    cx: &mut Context<SlideEditor>,
+    cx: &mut Context<BaseEditor>,
 ) -> Option<SidebarPanel> {
     let at = KB.with(|k| k.get());
     // b and d are disabled; nothing may select or focus them.

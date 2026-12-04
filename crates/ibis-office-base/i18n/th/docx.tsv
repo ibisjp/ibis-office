@@ -1,0 +1,2417 @@
+# ibisOffice UI text (Thai): docx worker. key<TAB>text (shell/i18n.rs).
+docx.cell.border.none	ไม่มีเส้นขอบ
+docx.cell.diagonal.down	เส้นขอบทแยงสำหรับเซลล์ที่เลือก ↘
+docx.cell.diagonal.up	เส้นขอบทแยงสำหรับเซลล์ที่เลือก ↗
+docx.cell.border-edge	ใช้เส้นขอบกับขอบของเซลล์ที่เลือก
+docx.cell.border.types	เส้นขอบสำหรับเซลล์ที่เลือก
+docx.cell.border.width	ความหนาเส้นสำหรับเซลล์ที่เลือก
+docx.cell.border.color	สีเส้นสำหรับเซลล์ที่เลือก
+docx.paragraph.fill.none	ไม่มี
+docx.paragraph.border.none	ไม่มี
+docx.paragraph.border-edge	ใช้เส้นขอบกับขอบ
+docx.paragraph.fill	การแรเงาย่อหน้า
+docx.paragraph.border	รูปแบบเส้นขอบ
+docx.paragraph.border-width	ความหนาเส้นขอบ
+docx.paragraph.border-color	สีเส้นขอบ
+docx.style.modify	แก้ไขสไตล์…
+docx.font.custom	แบบอักษรละติน เอเชีย และภาษาที่ใช้อักขระซับซ้อน…
+docx.font.cs	แบบอักษรภาษาที่ใช้อักขระซับซ้อน
+docx.color.custom	สีเพิ่มเติม…
+docx.highlight-none	ไม่มี
+docx.paragraph.details	รายละเอียดย่อหน้า…
+docx.spacing.before-add	เพิ่มระยะห่างก่อนย่อหน้า (12 พอยต์)
+docx.spacing.after-remove	ลบระยะห่างหลังย่อหน้า
+docx.spacing.contextual	ไม่เพิ่มช่องว่างระหว่างย่อหน้าที่มีสไตล์เดียวกัน
+docx.fill.none	ไม่มี
+docx.cell.valign-top	จัดชิดบน
+docx.cell.valign-center	จัดกึ่งกลางแนวตั้ง
+docx.cell.valign-bottom	จัดชิดล่าง
+docx.format-brush.apply	ใช้การจัดรูปแบบที่คัดลอก
+docx.format-brush.lock	ใช้ตัวคัดลอกรูปแบบซ้ำ
+docx.format-brush.cancel	ยกเลิกตัวคัดลอกรูปแบบ
+docx.picture.size	ขนาดรูปภาพ…
+docx.picture.alt-text	ข้อความแสดงแทน…
+docx.picture.alt-text.heading	ข้อความแสดงแทน
+docx.picture.alt-text.hint	ป้อนข้อความทางเลือกเพื่ออธิบายรูปภาพนี้
+docx.picture.alt-text.title	ชื่อเรื่อง
+docx.picture.alt-text.desc	คำอธิบาย
+docx.picture.alt-text.apply	ใช้ข้อความแสดงแทน
+docx.picture.decorative	ทำเครื่องหมายเป็นภาพตกแต่ง
+docx.picture.decorative.hint	ภาพตกแต่งเป็นภาพเพื่อความสวยงามเท่านั้น และโปรแกรมอ่านหน้าจอจะข้ามไป
+docx.picture.replace	เปลี่ยนรูปภาพ…
+docx.picture.ratio	ล็อกอัตราส่วนภาพ
+docx.underline.none	ไม่มี
+docx.underline.auto	อัตโนมัติ
+docx.underline.custom	สีเพิ่มเติม…
+docx.text.strike	ขีดฆ่า
+docx.text.double-strike	ขีดฆ่าสองเส้น
+docx.text.caps	ตัวพิมพ์ใหญ่ทั้งหมด
+docx.text.small-caps	ตัวพิมพ์ใหญ่ขนาดเล็ก
+docx.text.hidden	ซ่อน
+docx.format.hidden	ซ่อน
+docx.text.outline	เส้นรอบนอก
+docx.text.shadow	เงา
+docx.text.emboss	นูน
+docx.text.imprint	สลัก
+docx.text.baseline	เส้นฐาน
+docx.text.border	เส้นขอบอักขระ
+docx.text.shading	การแรเงาอักขระ
+docx.text.case	เปลี่ยนตัวพิมพ์
+docx.text.case.sentence	ตัวพิมพ์ประโยค
+docx.text.case.lower	ตัวพิมพ์เล็ก
+docx.text.case.upper	ตัวพิมพ์ใหญ่
+docx.text.case.title	ขึ้นต้นแต่ละคำด้วยตัวพิมพ์ใหญ่
+docx.text.case.toggle	สลับตัวพิมพ์ใหญ่เล็ก
+docx.text.case.half-width	ความกว้างครึ่งตัว
+docx.text.case.full-width	ความกว้างเต็มตัว
+docx.text.case.katakana	คาตากานะ
+docx.text.case.hiragana	ฮิรางานะ
+docx.text.enclose.none	(ไม่มี)
+docx.paragraph.details#2	รายละเอียด…
+docx.table-of-contents.update-menu	อัปเดตสารบัญ
+docx.table-of-contents.update-dialog	อัปเดตสารบัญ…
+docx.table-of-contents.update-dialog.title	อัปเดตสารบัญ
+docx.table-of-contents.update-dialog.prompt	Word กำลังอัปเดตสารบัญ โปรดเลือกหนึ่งตัวเลือกต่อไปนี้
+docx.table-of-contents.update-page-numbers-only	อัปเดตเฉพาะหมายเลขหน้า
+docx.table-of-contents.update-entire-table	อัปเดตทั้งตาราง
+docx.table-of-contents.update-ok	ตกลง
+docx.table-of-contents.update-cancel	ยกเลิก
+docx.table-of-figures	สารบัญภาพ
+docx.table-of-figures.figure	สารบัญภาพ (รูปภาพ)
+docx.table-of-figures.table	สารบัญภาพ (ตาราง)
+docx.table-of-figures.equation	สารบัญภาพ (สมการ)
+docx.cross-reference.none	ไม่พบคำบรรยายภาพ
+docx.caption.figure	คำบรรยายภาพ (รูปภาพ)
+docx.caption.table	คำบรรยายภาพ (ตาราง)
+docx.caption.equation	คำบรรยายภาพ (สมการ)
+docx.caption.insert	แทรกคำบรรยายภาพ…
+docx.fields.insert	ฟิลด์…
+docx.fields.edit	แก้ไขฟิลด์…
+docx.fields.update	อัปเดตฟิลด์
+docx.fields.unlink	ยกเลิกการเชื่อมโยงฟิลด์
+docx.fields.toggle	สลับรหัสฟิลด์
+docx.fields.toggle-all	สลับรหัสฟิลด์ทั้งหมด
+docx.fields.lock	ล็อกฟิลด์
+docx.fields.unlock	ปลดล็อกฟิลด์
+docx.footnote	แทรกเชิงอรรถ
+docx.endnote	เชิงท้ายเรื่อง
+docx.notes.to-endnotes	แปลงเชิงอรรถเป็นเชิงท้ายเรื่อง
+docx.notes.to-footnotes	แปลงเชิงท้ายเรื่องเป็นเชิงอรรถ
+docx.date.update	อัปเดตอัตโนมัติ
+docx.track.record	ติดตามการเปลี่ยนแปลง
+docx.compare	เปรียบเทียบเอกสาร…
+docx.compare.new-doc	เปรียบเทียบไปยังเอกสารใหม่…
+docx.compare.result-title	ผลการเปรียบเทียบ
+docx.combine	รวมเอกสาร…
+docx.compare.format	เปรียบเทียบ: ตรวจสอบการเปลี่ยนแปลงการจัดรูปแบบ
+docx.compare.case	เปรียบเทียบ: ตรวจสอบการเปลี่ยนแปลงตัวพิมพ์
+docx.compare.white-space	เปรียบเทียบ: ตรวจสอบการเปลี่ยนแปลงช่องว่าง
+docx.compare.tables	เปรียบเทียบ: ตรวจสอบตาราง
+docx.compare.headers	เปรียบเทียบ: ตรวจสอบส่วนหัวและส่วนท้าย
+docx.compare.footnotes	เปรียบเทียบ: ตรวจสอบเชิงอรรถและเชิงท้ายเรื่อง
+docx.compare.comments	เปรียบเทียบ: ตรวจสอบความคิดเห็น
+docx.compare.fields	เปรียบเทียบ: ตรวจสอบฟิลด์
+docx.track.lock	ล็อกการติดตาม
+docx.track.display	แสดงเพื่อการตรวจทาน
+docx.track.display.simple	การมาร์กอัปแบบง่าย
+docx.track.display.all	การมาร์กอัปทั้งหมด
+docx.track.display.none	ไม่มีการมาร์กอัป
+docx.track.display.original	ต้นฉบับ
+docx.track.show	แสดงการมาร์กอัป (ปิดเพื่อแสดงเอกสารฉบับสุดท้าย)
+docx.track.accept	ยอมรับการเปลี่ยนแปลงที่เลือก
+docx.track.reject	ปฏิเสธการเปลี่ยนแปลงที่เลือก
+docx.track.accept-shown	ยอมรับการเปลี่ยนแปลงทั้งหมดที่แสดง
+docx.track.reject-shown	ปฏิเสธการเปลี่ยนแปลงทั้งหมดที่แสดง
+docx.track.accept-all	ยอมรับการเปลี่ยนแปลงทั้งหมด
+docx.track.reject-all	ปฏิเสธการเปลี่ยนแปลงทั้งหมด
+docx.track.accept-all-stop	ยอมรับการเปลี่ยนแปลงทั้งหมดและหยุดการติดตาม
+docx.track.reject-all-stop	ปฏิเสธการเปลี่ยนแปลงทั้งหมดและหยุดการติดตาม
+docx.track.reviewers	บุคคลเฉพาะ
+docx.track.reviewers.all	ผู้ตรวจทานทั้งหมด
+docx.comments.show	แสดงความคิดเห็น
+docx.section-next	ตัวแบ่งส่วน (หน้าถัดไป)
+docx.section-continuous	ตัวแบ่งส่วน (ต่อเนื่อง)
+docx.section-odd	ตัวแบ่งส่วน (หน้าคี่)
+docx.section-even	ตัวแบ่งส่วน (หน้าคู่)
+docx.picture.file	จากไฟล์…
+docx.cell.merge-right	รวมกับเซลล์ด้านขวา
+docx.cell.split-grid	แยกเซลล์ตามคอลัมน์ตาราง
+docx.table.repeat-header	ทำซ้ำแถวหัวตาราง
+docx.table.cant-split	ไม่อนุญาตให้แถวแบ่งข้ามหน้า
+docx.table.size	ความกว้างคอลัมน์และความสูงแถว…
+docx.table.gridlines	แสดงเส้นตารางของตาราง
+docx.heading-numbers	การใส่หมายเลขหัวเรื่อง (1 / 1.1 / 1.1.1)
+docx.page.direction.horizontal	แนวนอน
+docx.page.direction.vertical	แนวตั้ง
+docx.page.portrait	แนวตั้ง
+docx.page.landscape	แนวนอน
+docx.page.letter	Letter
+docx.page.margins-normal	ระยะขอบ: ปกติ
+docx.page.margins-narrow	ระยะขอบ: แคบ
+docx.page.margins-wide	ระยะขอบ: กว้าง
+docx.page.color	สีหน้ากระดาษ
+docx.page.color.none	ไม่มีสี
+docx.page.multiple-pages	หลายหน้า
+docx.page.multiple-pages.normal	ปกติ
+docx.page.multiple-pages.mirror-margins	ระยะขอบแบบสะท้อน
+docx.page.multiple-pages.book-fold	พับเป็นสมุด
+docx.page.multiple-pages.reverse-book-fold	พับเป็นสมุดแบบย้อนกลับ
+docx.page.multiple-pages.two-on-one	2 หน้าต่อแผ่น
+docx.page.book-fold-sheets	จำนวนแผ่นต่อสมุด
+docx.page.book-fold-sheets.all	ทั้งหมด
+docx.help-panels.book-fold-sheets-hint	(0 หรือเว้นว่างเพื่อใช้ทั้งหมด)
+docx.columns	คอลัมน์
+docx.columns.1	หนึ่ง
+docx.columns.2	สอง
+docx.columns.3	สาม
+docx.columns.separator	เส้นคั่นระหว่างคอลัมน์
+docx.section.title-page	หน้าแรกแตกต่าง
+docx.section.even-odd	หน้าคี่และคู่แตกต่างกัน
+docx.section.show-document-text	แสดงข้อความเอกสาร
+docx.section.restart	เริ่มหมายเลขหน้าที่ 1 ใหม่
+docx.section.start-page	หมายเลขหน้าเริ่มต้น
+docx.section.page-start-continue	ต่อจากส่วนก่อนหน้า
+docx.section.page-start-1	เริ่มที่: 1
+docx.section.page-start-2	เริ่มที่: 2
+docx.section.page-start-3	เริ่มที่: 3
+docx.section.page-start-5	เริ่มที่: 5
+docx.section.page-start-10	เริ่มที่: 10
+docx.section.page-start-custom	ระบุในการตั้งค่าหน้ากระดาษ…
+docx.underline.types	รูปแบบเส้นขีดใต้
+docx.underline.colors	สีเส้นขีดใต้
+docx.text.scale_menu	การปรับขนาดอักขระ
+docx.text.spacing_menu	ระยะห่างอักขระ
+docx.text.kern_menu	การเคิร์นตัวอักษร
+docx.text.opentype	คุณสมบัติ OpenType
+docx.text.opentype.ligatures	อักษรควบ
+docx.text.opentype.ligatures.none	ไม่มี
+docx.text.opentype.ligatures.standard	เฉพาะมาตรฐาน
+docx.text.opentype.ligatures.standard-contextual	มาตรฐานและตามบริบท
+docx.text.opentype.ligatures.historical-discretional	ประวัติศาสตร์และตามดุลพินิจ
+docx.text.opentype.ligatures.all	ทั้งหมด
+docx.text.opentype.num-spacing	ระยะห่างตัวเลข
+docx.text.opentype.num-spacing.default	ค่าเริ่มต้น
+docx.text.opentype.num-spacing.proportional	แปรผัน
+docx.text.opentype.num-spacing.tabular	ตาราง
+docx.text.opentype.num-form	รูปแบบตัวเลข
+docx.text.opentype.num-form.default	ค่าเริ่มต้น
+docx.text.opentype.num-form.lining	ตัวเลขเรียงบรรทัด
+docx.text.opentype.num-form.old-style	OldStyle
+docx.text.opentype.cntxt-alts	ใช้ตัวอักษรทางเลือกตามบริบท
+docx.table-of-contents.levels	ระดับที่แสดงในสารบัญ
+docx.cross-reference	การอ้างอิงข้าม
+docx.cross-reference.dialog	การอ้างอิงข้าม…
+docx.cross-reference.title	การอ้างอิงข้าม
+docx.cross-reference.type	ประเภทการอ้างอิง
+docx.cross-reference.type.heading	หัวเรื่อง
+docx.cross-reference.type.bookmark	บุ๊กมาร์ก
+docx.cross-reference.type.footnote	เชิงอรรถ
+docx.cross-reference.type.endnote	เชิงท้ายเรื่อง
+docx.cross-reference.type.caption	รูปภาพ/ตาราง
+docx.cross-reference.kind	แทรกการอ้างอิงถึง
+docx.cross-reference.kind.text	ข้อความ
+docx.cross-reference.kind.page	หมายเลขหน้า
+docx.cross-reference.kind.paragraph	หมายเลขย่อหน้า
+docx.cross-reference.kind.note	หมายเลขเชิงอรรถ
+docx.cross-reference.kind.label_number	เฉพาะป้ายกำกับและหมายเลข
+docx.cross-reference.kind.entire_caption	คำบรรยายภาพทั้งหมด
+docx.cross-reference.kind.caption_text	เฉพาะข้อความคำบรรยายภาพ
+docx.cross-reference.kind.relative	ตำแหน่งสัมพัทธ์
+docx.cross-reference.hyperlink	แทรกเป็นไฮเพอร์ลิงก์
+docx.cross-reference.insert	แทรก
+docx.cross-reference.close	ปิด
+docx.cross-reference.empty	(ไม่พบรายการที่อ้างอิงได้)
+docx.cross-reference.inserted	แทรกการอ้างอิงข้ามแล้ว
+docx.date	วันที่และเวลา
+docx.track	ติดตามการเปลี่ยนแปลง
+docx.table	ตาราง
+docx.list.start	เริ่มที่
+docx.list	เริ่มการใส่หมายเลขใหม่
+docx.paragraph.pagination	การแบ่งบรรทัดและหน้า
+docx.paragraph.suppress-auto-hyphens	ไม่ใช้การแบ่งคำ
+docx.paragraph.overflow-punct	เครื่องหมายวรรคตอนแขวน
+docx.paragraph.auto-space-de	ปรับระยะห่างระหว่างข้อความเอเชียและละตินโดยอัตโนมัติ
+docx.paragraph.auto-space-dn	ปรับระยะห่างระหว่างข้อความเอเชียและตัวเลขโดยอัตโนมัติ
+docx.paragraph.kinsoku	ใช้กฎเอเชียในการควบคุมอักขระแรกและอักขระสุดท้าย
+docx.paragraph.word-wrap	อนุญาตให้ข้อความละตินขึ้นบรรทัดใหม่กลางคำ
+docx.paragraph.bidi	ทิศทางข้อความขวาไปซ้าย
+docx.paragraph.snap-to-grid	เกาะตามตาราง
+docx.page	การตั้งค่าหน้ากระดาษ
+docx.line-numbers	หมายเลขบรรทัด
+docx.line-numbers.none	ไม่มี
+docx.line-numbers.continuous	ต่อเนื่อง
+docx.line-numbers.restart-page	เริ่มใหม่ทุกหน้า
+docx.line-numbers.restart-section	เริ่มใหม่ทุกส่วน
+docx.context.font	แบบอักษร…
+docx.context.paragraph	ย่อหน้า…
+docx.line-numbers.count-by	นับทุก
+docx.line-numbers.every-1	ทุกบรรทัด
+docx.line-numbers.every-5	ทุก 5 บรรทัด
+docx.line-numbers.every-10	ทุก 10 บรรทัด
+docx.line-numbers.distance	จากข้อความ
+docx.line-numbers.distance-auto	อัตโนมัติ
+docx.line-numbers.distance-5	5 มม.
+docx.line-numbers.distance-10	10 มม.
+docx.section	ส่วน
+docx.print-layout	เค้าโครงการพิมพ์
+docx.view.read-mode	โหมดอ่าน
+docx.view.web-layout	เค้าโครงเว็บ
+docx.view.outline	โครงร่าง
+docx.view.draft	ฉบับร่าง
+docx.view.focus	โฟกัส
+docx.ruler	ไม้บรรทัด
+docx.vertical-ruler	ไม้บรรทัดแนวตั้ง
+docx.ruler-unit	หน่วยไม้บรรทัด
+docx.ruler-unit.cm	เซนติเมตร (ซม.)
+docx.ruler-unit.mm	มิลลิเมตร (มม.)
+docx.ruler-unit.inch	นิ้ว (in)
+docx.ruler-unit.point	พอยต์ (pt)
+docx.ruler-unit.pica	ไพกา (pica)
+docx.gridlines	เส้นตาราง
+docx.formatting-marks	แสดงเครื่องหมายการจัดรูปแบบ
+docx.white-space	ช่องว่างระหว่างหน้า
+docx.page-movement	การเลื่อนหน้า
+docx.page-movement.vertical	แนวตั้ง
+docx.page-movement.side-to-side	ซ้ายไปขวา
+docx.view.marks-options	ตัวเลือกเครื่องหมายการจัดรูปแบบ
+docx.view.marks.spaces	ช่องว่าง
+docx.view.marks.tabs	อักขระแท็บ
+docx.view.marks.paragraph	เครื่องหมายย่อหน้า
+docx.view.marks.line-breaks	การขึ้นบรรทัดใหม่
+docx.view.marks.hidden	ข้อความที่ซ่อน
+docx.page-break	ตัวแบ่งหน้า
+docx.column-break	ตัวแบ่งคอลัมน์
+docx.header-footer	ส่วนหัวและส่วนท้าย
+docx.page-number	หมายเลขหน้า
+docx.page-number.position	ตำแหน่งหมายเลขหน้า
+docx.page-number.bottom	ล่างของหน้า (ส่วนท้าย)
+docx.page-number.bottom-left	ซ้าย
+docx.page-number.bottom-center	กึ่งกลาง
+docx.page-number.bottom-right	ขวา
+docx.page-number.top	บนของหน้า (ส่วนหัว)
+docx.page-number.top-left	ซ้าย
+docx.page-number.top-center	กึ่งกลาง
+docx.page-number.top-right	ขวา
+docx.page-number.current	ตำแหน่งปัจจุบัน
+docx.table-of-contents	สารบัญ
+docx.cell-borders.all-borders	เส้นขอบทั้งหมด
+docx.color-panel.check-6-digit-rgb-value	ตรวจสอบค่า RGB 6 หลัก (เช่น 2A7FC1) และการเลือกข้อความ
+docx.color-panel.rgb-6-digit-hex	RGB (เลขฐานสิบหก 6 หลัก)
+docx.editing.replacing-deleting-across-multiple	ไม่รองรับการแทนที่หรือลบข้ามหลายย่อหน้าขณะติดตามการเปลี่ยนแปลง แก้ไขทีละย่อหน้า
+docx.editing.select-changes-accept-reject	เลือกการเปลี่ยนแปลงที่จะยอมรับหรือปฏิเสธภายในเนื้อหา ส่วนหัว หรือเชิงอรรถเดียวกัน
+docx.find.replacing-across-multiple	ไม่รองรับการแทนที่ข้ามหลายย่อหน้าขณะติดตามการเปลี่ยนแปลง
+docx.find.search-results-have-changed-check	ผลการค้นหาเปลี่ยนแปลงแล้ว โปรดตรวจสอบรายการที่จะแทนที่
+docx.find.not-found	ไม่พบ
+docx.find.find-whole-words-only	ค้นหาเฉพาะคำทั้งคำ
+docx.find.use-wildcards	ใช้อักขระตัวแทน
+docx.font-panel.check-font-name-selection-if	ตรวจสอบชื่อแบบอักษรและการเลือก หากเอกสารเปลี่ยนแปลง ให้เปิดการตั้งค่าใหม่
+docx.font-panel.blank-means-not-specified-mixed	ช่องว่างหมายถึงไม่ได้ระบุหรือผสมกัน ใช้เฉพาะชื่อแบบอักษรที่เปลี่ยนแปลง
+docx.font-panel.latin-font	แบบอักษรละติน
+docx.font-panel.east-asian-font	แบบอักษรเอเชียตะวันออก
+docx.font-panel.complex-script-font	แบบอักษรภาษาที่ใช้อักขระซับซ้อน
+docx.link-panel.https-start-bookmark	https://… (ขึ้นต้นด้วย # สำหรับบุ๊กมาร์ก)
+docx.mod.page	หน้า
+docx.mod.zoom-page-width	ซูมให้พอดีความกว้างหน้า
+docx.misc.outline	โครงร่าง
+docx.paragraph-decorations.single	เส้นเดี่ยว
+docx.chrome.triple	สามเส้น
+docx.paragraph-decorations.fine-dashed	เส้นประละเอียด
+docx.paragraph-decorations.dash-dot-stroked	เส้นประ-จุดแบบเส้น
+docx.paragraph-decorations.thin-thick-narrow-gap	บาง-หนา (ช่องว่างแคบ)
+docx.paragraph-decorations.thick-thin-narrow-gap	หนา-บาง (ช่องว่างแคบ)
+docx.paragraph-decorations.thin-thick-thin-narrow-gap	บาง-หนา-บาง (ช่องว่างแคบ)
+docx.paragraph-decorations.thin-thick-medium-gap	บาง-หนา (ช่องว่างกลาง)
+docx.paragraph-decorations.thick-thin-medium-gap	หนา-บาง (ช่องว่างกลาง)
+docx.paragraph-decorations.thin-thick-thin-medium-gap	บาง-หนา-บาง (ช่องว่างกลาง)
+docx.paragraph-decorations.thin-thick-wide-gap	บาง-หนา (ช่องว่างกว้าง)
+docx.paragraph-decorations.thick-thin-wide-gap	หนา-บาง (ช่องว่างกว้าง)
+docx.paragraph-decorations.thin-thick-thin-wide-gap	บาง-หนา-บาง (ช่องว่างกว้าง)
+docx.paragraph-decorations.double-wave	คลื่นคู่
+docx.paragraph-decorations.emboss	นูน
+docx.paragraph-decorations.engrave	สลัก
+docx.paragraph-decorations.outset	นูนออก
+docx.paragraph-decorations.inset	ฝังใน
+docx.paragraph-decorations.light-red	แดงอ่อน
+docx.paragraph-panel.document-has-changed-reopen	เอกสารเปลี่ยนแปลงแล้ว เปิดการตั้งค่าย่อหน้าใหม่
+docx.paragraph-panel.check-numbers-paragraph-selection	ตรวจสอบตัวเลข การเลือกย่อหน้า และประเภทระยะห่างบรรทัด
+docx.paragraph-panel.spacing-indent-unit-pt-use	หน่วยระยะห่างและการเยื้อง: พอยต์ ใช้ค่าติดลบสำหรับบรรทัดแรกแบบแขวน
+docx.paragraph-panel.before	ก่อน
+docx.paragraph-panel.after	หลัง
+docx.paragraph-panel.left-indent	การเยื้องซ้าย
+docx.paragraph-panel.right-indent	การเยื้องขวา
+docx.paragraph-panel.first-line	บรรทัดแรก
+docx.paragraph-panel.line-spacing-mixed	ระยะห่างบรรทัด (ผสม)
+docx.paragraph-panel.line-spacing-multiple	ระยะห่างบรรทัด
+docx.paragraph-panel.line-spacing-pt	ระยะห่างบรรทัด
+docx.paragraph-panel.line-spacing-multiple-unit	×
+docx.paragraph-panel.blank-means-mixed-only-changed	ช่องว่างหมายถึงผสม ใช้เฉพาะรายการที่เปลี่ยนแปลง
+docx.picture-panel.check-picture-selection-value	ตรวจสอบการเลือกรูปภาพและค่าระหว่าง 0.01 ถึง 1584 พอยต์ เมื่อล็อกอัตราส่วนภาพ เปลี่ยนความกว้างหรือความสูงอย่างใดอย่างหนึ่งได้
+docx.picture-panel.width-pt	ความกว้าง
+docx.picture-panel.height-pt	ความสูง
+docx.picture-panel.lock-aspect-ratio	ล็อกอัตราส่วนภาพ
+docx.picture-panel.picture-size	ขนาดรูปภาพ
+docx.common.color	สี
+docx.common.italic	เอียง
+docx.style-panel.justify	จัดให้เท่ากัน
+docx.style-panel.update-match-selection	อัปเดตให้ตรงกับที่เลือก
+docx.table-size-panel.check-table-selection-values-width	ตรวจสอบการเลือกตารางและค่า (ความกว้าง/ความสูง 0.05-1584 พอยต์; 0 สำหรับความสูงอัตโนมัติ)
+docx.table-size-panel.changes-width-column-where	เปลี่ยนความกว้างของคอลัมน์ที่เซลล์ที่เลือกเริ่มต้น และความสูงของแถว
+docx.table-size-panel.column-width-pt	ความกว้างคอลัมน์
+docx.table-size-panel.row-height-pt	ความสูงแถว
+docx.table-size-panel.table-column-width-row-height	ความกว้างคอลัมน์และความสูงแถวของตาราง
+docx.toolbar.subtitle	คำบรรยาย
+docx.toolbar.heading-1	หัวเรื่อง 1
+docx.toolbar.heading-2	หัวเรื่อง 2
+docx.toolbar.heading-3	หัวเรื่อง 3
+docx.toolbar.automatic-black	อัตโนมัติ (ดำ)
+docx.toolbar.bright-green	เขียวสด
+docx.toolbar.pink	ชมพู
+docx.toolbar.gray-25-percent	เทา 25%
+docx.toolbar.dark-teal	เขียวอมน้ำเงินเข้ม
+docx.toolbar.dark-green	เขียวเข้ม
+docx.toolbar.dark-pink	ชมพูเข้ม
+docx.toolbar.dark-yellow	เหลืองเข้ม
+docx.toolbar.gray-50-percent	เทา 50%
+docx.toolbar.quote	คำพูด
+docx.toolbar.intense-quote	คำพูดเน้น
+docx.toolbar.list-paragraph	ย่อหน้ารายการ
+docx.help-panels.caption	คำบรรยายภาพ
+docx.toolbar.no-spacing	ไม่มีระยะห่าง
+docx.toolbar.toc-heading	หัวเรื่องสารบัญ
+docx.toolbar.update-style-match-selection	อัปเดตสไตล์ให้ตรงกับที่เลือก
+docx.toolbar.highlight-color	สีไฮไลท์
+docx.toolbar.insert-link-k	แทรกลิงก์ (⌘K)
+docx.toolbar.align-left-l	จัดชิดซ้าย (⌘L)
+docx.toolbar.center-e	กึ่งกลาง (⌘E)
+docx.toolbar.align-right-r	จัดชิดขวา (⌘R)
+docx.toolbar.justify-j	จัดให้เท่ากัน (⌘J)
+docx.toolbar.checklist	รายการตรวจสอบ
+docx.toolbar.shading-cell	การแรเงา (เซลล์)
+docx.toolbar.words-only	เฉพาะคำ
+docx.toolbar.thick-dotted	จุดหนา
+docx.toolbar.thick-dashed	เส้นประหนา
+docx.toolbar.long-dashed	เส้นประยาว
+docx.toolbar.thick-long-dashed	เส้นประยาวหนา
+docx.toolbar.thick-dash-dot	เส้นประ-จุดหนา
+docx.toolbar.thick-dash-dot-dot	เส้นประ-จุด-จุดหนา
+docx.toolbar.thick-wave	คลื่นหนา
+docx.toolbar.100-percent-normal	100% (ปกติ)
+docx.toolbar.normal-0-pt	ปกติ (0 พอยต์)
+docx.toolbar.expanded-plus-0-5-pt	ขยาย (+0.5 พอยต์)
+docx.toolbar.expanded-plus-1-pt	ขยาย (+1 พอยต์)
+docx.toolbar.expanded-plus-1-5-pt	ขยาย (+1.5 พอยต์)
+docx.toolbar.expanded-plus-2-pt	ขยาย (+2 พอยต์)
+docx.toolbar.expanded-plus-3-pt	ขยาย (+3 พอยต์)
+docx.toolbar.expanded-plus-4-pt	ขยาย (+4 พอยต์)
+docx.toolbar.condensed-0-5-pt	ย่อ (-0.5 พอยต์)
+docx.toolbar.condensed-1-pt	ย่อ (-1 พอยต์)
+docx.toolbar.condensed-1-5-pt	ย่อ (-1.5 พอยต์)
+docx.toolbar.condensed-2-pt	ย่อ (-2 พอยต์)
+docx.toolbar.multiple	หลายรายการ…
+docx.toolbar.least	อย่างน้อย…
+docx.toolbar.exactly	แน่นอน…
+docx.toolbar.up-heading-1	ถึงหัวเรื่อง 1
+docx.toolbar.up-heading-2	ถึงหัวเรื่อง 2
+docx.toolbar.up-heading-3	ถึงหัวเรื่อง 3
+docx.toolbar.up-heading-4	ถึงหัวเรื่อง 4
+docx.common.figure	รูปภาพ
+docx.toolbar.5-rows-times-3-columns	5 แถว × 3 คอลัมน์
+docx.toolbar.delete-table	ลบตาราง
+docx.toolbar.row-height-auto	ความสูงแถว: อัตโนมัติ
+docx.toolbar.row-height-least	ความสูงแถว: อย่างน้อย
+docx.toolbar.row-height-exactly	ความสูงแถว: แน่นอน
+docx.toolbar.cell-vertical-alignment-top	การจัดแนวตั้งของเซลล์: บน
+docx.toolbar.cell-vertical-alignment-center	การจัดแนวตั้งของเซลล์: กึ่งกลาง
+docx.toolbar.cell-vertical-alignment-bottom	การจัดแนวตั้งของเซลล์: ล่าง
+docx.toolbar.restart-1	เริ่มที่ 1
+docx.toolbar.continue-previous-list	ต่อรายการก่อนหน้า
+docx.toolbar.keep-next	คงไว้กับย่อหน้าถัดไป
+docx.toolbar.keep-lines-together	คงบรรทัดให้อยู่ด้วยกัน
+docx.toolbar.page-break-before	ตัวแบ่งหน้าก่อนย่อหน้า
+docx.toolbar.hanging-punctuation	เครื่องหมายวรรคตอนแขวน
+docx.toolbar.automatically-adjust-space-between	ปรับระยะห่างระหว่างข้อความเอเชียและละตินโดยอัตโนมัติ
+docx.toolbar.automatically-adjust-space-between-2	ปรับระยะห่างระหว่างข้อความเอเชียและตัวเลขโดยอัตโนมัติ
+docx.toolbar.use-asian-rules-controlling-first	ใช้กฎเอเชียในการควบคุมอักขระแรกและอักขระสุดท้าย
+docx.toolbar.allow-latin-text-wrap-middle	อนุญาตให้ข้อความละตินขึ้นบรรทัดใหม่กลางคำ
+docx.toolbar.edit-header-section	แก้ไขส่วนหัวของส่วนนี้
+docx.toolbar.edit-footer-section	แก้ไขส่วนท้ายของส่วนนี้
+docx.toolbar.edit-first-page-header	แก้ไขส่วนหัวหน้าแรก
+docx.toolbar.edit-first-page-footer	แก้ไขส่วนท้ายหน้าแรก
+docx.toolbar.edit-even-page-header	แก้ไขส่วนหัวหน้าคู่
+docx.toolbar.edit-even-page-footer	แก้ไขส่วนท้ายหน้าคู่
+docx.toolbar.link-header-previous	เชื่อมส่วนหัวกับส่วนก่อนหน้า
+docx.toolbar.link-footer-previous	เชื่อมส่วนท้ายกับส่วนก่อนหน้า
+docx.toolbar.page-number-1-2-3	หมายเลขหน้า: 1, 2, 3
+docx.toolbar.page-number-i-ii-iii	หมายเลขหน้า: i, ii, iii
+docx.toolbar.page-number-i-ii-iii-2	หมายเลขหน้า: I, II, III
+docx.toolbar.page-number-b-c	หมายเลขหน้า: a, b, c
+docx.toolbar.page-number-b-c-2	หมายเลขหน้า: A, B, C
+docx.toolbar.automatic	อัตโนมัติ
+docx.color-panel.underline-color	สีเส้นขีดใต้
+docx.misc.track-changes	ติดตามการเปลี่ยนแปลง
+docx.common.table	ตาราง
+docx.common.exactly	แน่นอน
+docx.chrome.superscript	ตัวยก
+docx.chrome.subscript	ตัวห้อย
+docx.context-menu.delete-row	ลบแถว
+docx.context-menu.delete-column	ลบคอลัมน์
+docx.paragraph-panel.align-indent	การจัดแนว & การเยื้อง
+docx.cell-structure.merging-splitting-cells-can-t	ไม่สามารถบันทึกการรวมหรือแยกเซลล์ในเอกสารนี้: {error}
+docx.find.i-n	{i} จาก {n}
+docx.find.n-results	ผลลัพธ์ {n} รายการ
+docx.mod.n-characters	{n} อักขระ
+docx.style-panel.modify-style-name	แก้ไขสไตล์: {name}
+docx.help-panels.heading-n	หัวเรื่อง {n}
+docx.toolbar.toc-n	สารบัญ {n}
+docx.toolbar.update-name-match-selection	อัปเดต {name} ให้ตรงกับที่เลือก
+docx.toolbar.emphasis-mark	เครื่องหมายเน้น
+docx.toolbar.none	(ไม่มี)
+docx.toolbar.dot	จุด
+docx.toolbar.comma	จุลภาค
+docx.toolbar.circle	วงกลม
+docx.toolbar.under-dot	จุดใต้ตัวอักษร
+docx.toolbar.phonetic-guide	ฟุริงานะ…
+docx.ruby-panel.phonetic-guide	ฟุริงานะ
+docx.ruby-panel.ruby-text	ข้อความฟุริงานะ
+docx.ruby-panel.remove-ruby	ลบฟุริงานะ
+docx.ruby-panel.select-text-add-phonetic-guide	เลือกข้อความที่จะเพิ่มฟุริงานะ
+xlsx.table-to-range	แปลงเป็นช่วง
+xlsx.conditional-menu	การจัดรูปแบบตามเงื่อนไข
+xlsx.cf-highlight	กฎการเน้นเซลล์
+xlsx.cf-top-bottom	กฎค่าบนสุด/ล่างสุด
+xlsx.cf-bars	แถบข้อมูล
+xlsx.cf-scales	สเกลสี
+xlsx.cf-icon-sets	ชุดไอคอน
+docx.conditional-quick.text-contains	ข้อความที่มี…
+docx.conditional-quick.duplicate-values	ค่าที่ซ้ำกัน
+docx.conditional-quick.unique-values	ค่าที่ไม่ซ้ำกัน
+docx.conditional-quick.top-10-items	10 รายการแรก
+docx.conditional-quick.top-10-percent	10% บนสุด
+docx.conditional-quick.bottom-10-items	10 รายการล่างสุด
+docx.conditional-quick.bottom-10-percent	10% ล่างสุด
+docx.conditional-quick.green-yellow-red	เขียว - เหลือง - แดง
+docx.conditional-quick.red-yellow-green	แดง - เหลือง - เขียว
+docx.conditional-quick.green-white-red	เขียว - ขาว - แดง
+docx.conditional-quick.red-white-green	แดง - ขาว - เขียว
+docx.conditional-quick.blue-white-red	น้ำเงิน - ขาว - แดง
+docx.conditional-quick.red-white-blue	แดง - ขาว - น้ำเงิน
+docx.conditional-quick.white-green	ขาว - เขียว
+docx.conditional-quick.green-yellow	เขียว - เหลือง
+docx.conditional-quick.3-arrows-colored	ลูกศร 3 แบบ (สี)
+docx.conditional-quick.3-traffic-lights-unrimmed	ไฟจราจร 3 ดวง (ไม่มีขอบ)
+docx.conditional-quick.3-symbols-circled	สัญลักษณ์ 3 แบบ (วงกลม)
+docx.conditional-quick.3-flags	ธง 3 แบบ
+docx.conditional-quick.4-arrows-colored	ลูกศร 4 แบบ (สี)
+docx.conditional-quick.5-arrows-colored	ลูกศร 5 แบบ (สี)
+docx.conditional-quick.5-ratings	การให้คะแนน 5 ระดับ
+docx.conditional-quick.clear-rules-selected-cells	ล้างกฎจากเซลล์ที่เลือก
+docx.conditional-quick.clear-rules-entire-sheet	ล้างกฎจากทั้งแผ่นงาน
+docx.page.setup	การตั้งค่าหน้ากระดาษ…
+docx.notes.settings	การตั้งค่าเชิงอรรถและเชิงท้ายเรื่อง…
+docx.toolbar.table-style-options	ตัวเลือกสไตล์ตาราง
+docx.table-design.header-row	แถวหัวตาราง
+docx.table-design.total-row	แถวผลรวม
+docx.table-design.first-column	คอลัมน์แรก
+docx.table-design.last-column	คอลัมน์สุดท้าย
+docx.toolbar.banded-rows	แถวสลับสี
+docx.toolbar.banded-columns	คอลัมน์สลับสี
+docx.toolbar.combine-characters	รวมอักขระ
+docx.toolbar.none-2	(ไม่มี)
+docx.toolbar.no-brackets	ไม่มีวงเล็บ
+docx.toolbar.enclose-characters	ล้อมอักขระ
+docx.ruby-panel.select-1-2-characters-enclose	เลือกอักขระ 1 หรือ 2 ตัวที่จะล้อม
+docx.cell.merge-below	รวมกับเซลล์ด้านล่าง
+docx.cell.unmerge-below	ยกเลิกการรวมตามแนวตั้ง
+docx.toolbar.distribute-columns-evenly	กระจายคอลัมน์เท่ากัน
+docx.help-panels.enter-whole-number-1-more	ป้อนจำนวนเต็มตั้งแต่ 1 ขึ้นไปสำหรับหมายเลขหน้าเริ่มต้น
+docx.chrome.text-direction	ทิศทางข้อความ
+docx.help-panels.blank-continue	เว้นว่าง = ต่อเนื่อง
+docx.table.select-cell	เลือกเซลล์
+docx.table.select-row	เลือกแถว
+docx.table.select-table	เลือกตาราง
+docx.table.to-text	แปลงตารางเป็นข้อความ (แท็บ)
+docx.table.from-text	แปลงข้อความเป็นตาราง (แท็บ)
+docx.table-convert.document-cannot-save-table-text	เอกสารนี้ไม่สามารถบันทึกการแปลงตารางและข้อความ: {error}
+docx.paragraph-panel.widow-orphan-control	การควบคุมบรรทัดหัวและบรรทัดท้ายหน้า
+docx.paragraph-panel.suppress-line-numbers	ซ่อนหมายเลขบรรทัด
+docx.paragraph-panel.don-t-hyphenate	ไม่ใช้การแบ่งคำ
+docx.toolbar.distribute-rows-evenly	กระจายแถวเท่ากัน
+docx.table.equal-columns	กระจายคอลัมน์เท่ากัน
+docx.table.equal-rows	กระจายแถวเท่ากัน
+docx.table.autofit	ปรับให้พอดีอัตโนมัติ
+docx.table.autofit-contents	ปรับให้พอดีกับเนื้อหา
+docx.table.autofit-window	ปรับให้พอดีกับหน้าต่าง
+docx.table.autofit-fixed	ความกว้างคอลัมน์คงที่
+docx.toolbar.autofit-contents	ปรับให้พอดีกับเนื้อหา
+docx.toolbar.autofit-window	ปรับให้พอดีกับหน้าต่าง
+docx.toolbar.fixed-column-width	ความกว้างคอลัมน์คงที่
+docx.bullet	สัญลักษณ์แสดงหัวข้อย่อย
+docx.bullet.toggle	สัญลักษณ์แสดงหัวข้อย่อย
+docx.list.toggle	การใส่หมายเลข
+docx.bullet.format	รูปแบบสัญลักษณ์
+docx.bullet.suffix	ตามด้วยสัญลักษณ์
+docx.bullet.disc	จุดทึบ
+docx.bullet.circle	วงกลม
+docx.bullet.square	สี่เหลี่ยมจัตุรัส
+docx.bullet.diamond	ข้าวหลามตัด
+docx.bullet.arrow	ลูกศร
+docx.bullet.check	เครื่องหมายถูก
+docx.bullet.dash	ขีด
+docx.bullet.box	กล่อง
+docx.bullet.diamond-outline	ข้าวหลามตัดโครงร่าง
+docx.bullet.star	ดาว
+docx.bullet.star-outline	ดาวโครงร่าง
+docx.bullet.check-heavy	เครื่องหมายถูกหนา
+docx.bullet.four-diamonds	ข้าวหลามตัด 4 อัน
+docx.bullet.sparkle	ประกาย
+docx.bullet.arrow-right	ลูกศรชี้ขวา
+docx.bullet.suffix-tab	อักขระแท็บ
+docx.bullet.suffix-space	เว้นวรรค
+docx.bullet.suffix-none	ไม่มี
+docx.cell.direction	ทิศทางข้อความ
+docx.cell.direction.lrtb	แนวนอน
+docx.cell.direction.tbrl	แนวตั้ง (ขวาไปซ้าย)
+docx.cell.direction.tblrv	แนวตั้ง (ซ้ายไปขวา)
+docx.cell.direction.btlr	หมุน 270° (ล่างขึ้นบน)
+docx.cell.margins	ระยะขอบเซลล์
+docx.cell.margins.normal	ปกติ (ซ้าย/ขวา 5.4 พอยต์)
+docx.cell.margins.none	ไม่มี (0 พอยต์)
+docx.cell.margins.narrow	แคบ (บน/ล่าง 2 พอยต์, ซ้าย/ขวา 3 พอยต์)
+docx.cell.margins.wide	กว้าง (บน/ล่าง 4 พอยต์, ซ้าย/ขวา 8 พอยต์)
+docx.cell.wrap-text	ตัดข้อความในเซลล์
+docx.toolbar.cell-margins	ระยะขอบเซลล์
+docx.toolbar.wrap-text-cell	ตัดข้อความในเซลล์
+docx.table.align	การจัดแนวตาราง
+docx.table.align.left	จัดชิดซ้าย
+docx.table.align.center	จัดกึ่งกลาง
+docx.table.align.right	จัดชิดขวา
+docx.table.indent	การเยื้องตารางจากด้านซ้าย
+docx.table.indent.0	ไม่มี (0 พอยต์)
+docx.table.indent.1	1 อักขระ (10.5 พอยต์)
+docx.table.indent.2	2 อักขระ (21 พอยต์)
+docx.table.indent.3	3 อักขระ (31.5 พอยต์)
+docx.table.indent.4	4 อักขระ (42 พอยต์)
+docx.table.indent.none	ไม่มี (0 มม.)
+docx.table.indent.5mm	5 มม.
+docx.table.indent.10mm	10 มม.
+docx.table.indent.15mm	15 มม.
+docx.table.indent.20mm	20 มม.
+docx.toolbar.table-alignment	การจัดแนวตาราง
+docx.toolbar.table-indent	การเยื้องตาราง
+docx.table.split	แยกตาราง
+docx.table.select	เลือก
+docx.table.select.cell	เลือกเซลล์
+docx.table.select.column	เลือกคอลัมน์
+docx.table.select.row	เลือกแถว
+docx.table.select.table	เลือกตาราง
+docx.table.cell-insert	แทรกเซลล์
+docx.table.cell-insert.shift-right	แทรกเซลล์ (เลื่อนไปทางขวา)
+docx.table.cell-insert.shift-down	แทรกเซลล์ (เลื่อนลง)
+docx.table.delete-cell	ลบเซลล์
+docx.table.cell-delete.shift-left	ลบเซลล์ (เลื่อนไปทางซ้าย)
+docx.table.cell-delete.shift-up	ลบเซลล์ (เลื่อนขึ้น)
+docx.toolbar.select-cell	เลือกเซลล์
+docx.toolbar.select-column	เลือกคอลัมน์
+docx.toolbar.select-row	เลือกแถว
+docx.misc.insert-cells	แทรกเซลล์
+docx.context-menu.insert-cells-shift-down	แทรกเซลล์ (เลื่อนลง)
+docx.misc.delete-cells	ลบเซลล์
+docx.context-menu.delete-cells-shift-up	ลบเซลล์ (เลื่อนขึ้น)
+docx.toolbar.select-table	เลือกตาราง
+docx.picture.border	เส้นขอบรูปภาพ
+docx.picture.border.none	ไม่มีเส้นขอบ
+docx.picture.border.width	ความหนา
+docx.picture.border.w050	0.5 พอยต์
+docx.picture.border.w100	1 พอยต์
+docx.picture.border.w150	1.5 พอยต์
+docx.picture.border.w225	2.25 พอยต์
+docx.picture.border.w300	3 พอยต์
+docx.picture.border.w450	4.5 พอยต์
+docx.picture.border.w600	6 พอยต์
+docx.picture.border.color	สี
+docx.picture.border.color.black	ดำ
+docx.picture.border.color.gray	เทา
+docx.picture.border.color.red	แดง
+docx.picture.border.color.blue	น้ำเงิน
+docx.picture.border.color.green	เขียว
+docx.picture.border.color.orange	ส้ม
+docx.picture.border.dash	เส้นประ
+docx.picture.border.dash.solid	เส้นทึบ
+docx.picture.border.dash.dot	จุดกลม
+docx.picture.border.dash.dash	ขีด
+docx.picture.border.dash.lgdash	ขีดยาว
+docx.picture.border.dash.dashdot	ขีด-จุด
+docx.picture.border.label	เส้นขอบ
+docx.picture.crop-to-shape	ครอบตัดเป็นรูปร่าง
+docx.picture.crop-to-shape.label	ครอบตัดเป็นรูปร่าง
+docx.picture.crop-to-shape.rect	สี่เหลี่ยมผืนผ้า
+docx.picture.crop-to-shape.round-rect	สี่เหลี่ยมผืนผ้ามุมมน
+docx.picture.crop-to-shape.ellipse	วงรี
+docx.picture.crop-to-shape.triangle	สามเหลี่ยมหน้าจั่ว
+docx.picture.crop-to-shape.diamond	ข้าวหลามตัด
+docx.picture.crop-to-shape.parallelogram	สี่เหลี่ยมด้านขนาน
+docx.picture.crop-to-shape.trapezoid	สี่เหลี่ยมคางหมู
+docx.picture.crop-to-shape.hexagon	หกเหลี่ยม
+docx.picture.crop-to-shape.octagon	แปดเหลี่ยม
+docx.picture.crop-to-shape.heart	หัวใจ
+docx.picture.crop-to-shape.star5	ดาว: 5 แฉก
+docx.picture.crop-to-shape.cloud	ก้อนเมฆ
+docx.picture.crop-to-shape.arrow	ลูกศรชี้ขวา
+docx.picture.crop-to-shape.teardrop	หยดน้ำ
+docx.picture.crop-to-shape.callout	คำอธิบายสี่เหลี่ยมมุมมน
+docx.picture.recolor	เปลี่ยนสี
+docx.picture.recolor.none	ไม่เปลี่ยนสี
+docx.picture.recolor.grayscale	ระดับเทา
+docx.picture.recolor.sepia	ซีเปีย
+docx.picture.recolor.washout	จาง
+docx.picture.recolor.bw50	ดำ & ขาว 50%
+docx.picture.recolor.blue	น้ำเงิน
+docx.picture.recolor.green	เขียว
+docx.picture.recolor.red	แดง
+docx.picture.recolor.orange	ส้ม
+docx.picture.recolor.purple	ม่วง
+docx.picture.saturation	ความอิ่มตัวของสี
+docx.picture.saturation.0	ความอิ่มตัว 0%
+docx.picture.saturation.50	ความอิ่มตัว 50%
+docx.picture.saturation.100	ความอิ่มตัว 100% (ปกติ)
+docx.picture.saturation.200	ความอิ่มตัว 200%
+docx.picture.saturation.300	ความอิ่มตัว 300%
+docx.picture.transparency	ความโปร่งใสของรูปภาพ
+docx.picture.transparency.0	ความโปร่งใส 0% (ทึบ)
+docx.picture.transparency.15	ความโปร่งใส 15%
+docx.picture.transparency.30	ความโปร่งใส 30%
+docx.picture.transparency.50	ความโปร่งใส 50%
+docx.picture.transparency.65	ความโปร่งใส 65%
+docx.picture.transparency.80	ความโปร่งใส 80%
+docx.picture.soft-edge	ขอบนุ่ม
+docx.picture.soft-edge.none	ไม่มี
+docx.picture.soft-edge.1pt	1 พอยต์
+docx.picture.soft-edge.2pt5	2.5 พอยต์
+docx.picture.soft-edge.5pt	5 พอยต์
+docx.picture.soft-edge.10pt	10 พอยต์
+docx.table.cell-spacing	ระยะห่างเซลล์
+docx.table.cell-spacing.none	ไม่มี (0 พอยต์)
+docx.table.cell-spacing.1pt	1 พอยต์
+docx.table.cell-spacing.2pt	2 พอยต์
+docx.table.cell-spacing.3pt	3 พอยต์
+docx.table.cell-spacing.4pt	4 พอยต์
+docx.table.cell-spacing.6pt	6 พอยต์
+docx.toolbar.cell-spacing	ระยะห่างเซลล์
+docx.help-panels.word-count	การนับคำ
+docx.help-panels.selected-text	ข้อความที่เลือก
+docx.help-panels.entire-document	เอกสารทั้งหมด
+docx.help-panels.pages	หน้า
+docx.help-panels.words	คำ
+docx.help-panels.characters-no-spaces	อักขระ (ไม่รวมช่องว่าง)
+docx.help-panels.characters-spaces	อักขระ (รวมช่องว่าง)
+docx.help-panels.paragraphs	ย่อหน้า
+docx.help-panels.lines	บรรทัด
+docx.help-panels.half-width-words	คำอักษรและตัวเลขความกว้างครึ่งตัว
+docx.help-panels.full-width-chars	อักขระความกว้างเต็มตัวและคาตากานะความกว้างครึ่งตัว
+docx.help-panels.include-notes	รวมกล่องข้อความ เชิงอรรถ และเชิงท้ายเรื่อง
+docx.paste-special	วางแบบพิเศษ
+docx.paste-special.keep-source	คงการจัดรูปแบบต้นทาง
+docx.paste-special.match-format	จับคู่การจัดรูปแบบปลายทาง
+docx.paste-special.text-only	เก็บเฉพาะข้อความ
+docx.paste-special.format-only	วางเฉพาะการจัดรูปแบบ
+docx.paste-special.markdown	วางเป็น Markdown
+docx.edit.copy-markdown	คัดลอกเป็น Markdown
+docx.options.paste-default	ลักษณะการวางเริ่มต้น
+docx.options.paste-default.keep-source	คงการจัดรูปแบบต้นทาง (ค่าเริ่มต้น)
+docx.options.paste-default.merge-format	ผสานการจัดรูปแบบ
+docx.options.paste-default.text-only	เก็บเฉพาะข้อความ
+docx.edit.overtype	การพิมพ์ทับ
+docx.status.insert	แทรก
+docx.status.overtype	พิมพ์ทับ
+docx.status.read-mode	โหมดอ่าน
+docx.status.web-layout	เค้าโครงเว็บ
+docx.status.outline	โครงร่าง
+docx.status.draft	ฉบับร่าง
+docx.table.sort	เรียงลำดับ
+docx.table.sort.asc	เรียงจากน้อยไปมาก (ไม่รวมหัวตาราง)
+docx.table.sort.desc	เรียงจากมากไปน้อย (ไม่รวมหัวตาราง)
+docx.table.sort.asc-all	เรียงจากน้อยไปมาก (รวมหัวตาราง)
+docx.table.sort.desc-all	เรียงจากมากไปน้อย (รวมหัวตาราง)
+align.distribute	กระจายเท่ากัน
+docx.table.wrap	การตัดข้อความ
+docx.table.wrap.none	ไม่มี (ในบรรทัด)
+docx.table.wrap.around-left	ล้อม (ซ้าย)
+docx.table.wrap.around-center	ล้อม (กึ่งกลาง)
+docx.table.wrap.around-right	ล้อม (ขวา)
+docx.table.float-distance	ระยะห่างจากข้อความรอบข้าง
+docx.table.float-distance.none	ไม่มี (0 พอยต์)
+docx.table.float-distance.standard	มาตรฐาน (ซ้าย/ขวา 9 พอยต์, บน/ล่าง 0 พอยต์)
+docx.table.float-distance.medium	ปานกลาง (ซ้าย/ขวา 9 พอยต์, บน/ล่าง 6 พอยต์)
+docx.table.float-distance.large	ใหญ่ (ซ้าย/ขวา 18 พอยต์, บน/ล่าง 12 พอยต์)
+docx.toolbar.text-wrapping-table	การตัดข้อความ (ตาราง)
+docx.table.style	สไตล์ตาราง
+docx.table.style.none	ตารางปกติ (ไม่มี)
+docx.table.style.table-grid	กริดตาราง
+docx.toolbar.table-style	สไตล์ตาราง
+docx.picture.wrap	การตัดข้อความ (รูปภาพ)
+docx.picture.wrap.inline	อยู่ในบรรทัดเดียวกับข้อความ
+docx.picture.wrap.square	สี่เหลี่ยม
+docx.picture.wrap.tight	แนบชิด
+docx.picture.wrap.through	ทะลุ
+docx.picture.wrap.top-and-bottom	บนและล่าง
+docx.picture.wrap.behind-text	อยู่หลังข้อความ
+docx.picture.wrap.in-front-of-text	อยู่หน้าข้อความ
+docx.picture.distance	ระยะห่างจากข้อความรอบข้าง (รูปภาพ)
+docx.picture.distance.none	ไม่มี (0 พอยต์)
+docx.picture.distance.standard	มาตรฐาน (ซ้าย/ขวา 9 พอยต์, บน/ล่าง 0 พอยต์)
+docx.picture.distance.medium	ปานกลาง (ซ้าย/ขวา 9 พอยต์, บน/ล่าง 6 พอยต์)
+docx.picture.distance.large	ใหญ่ (ซ้าย/ขวา 18 พอยต์, บน/ล่าง 12 พอยต์)
+docx.picture.align-h	การจัดแนวนอน (รูปภาพ)
+docx.picture.align-h.left	ซ้าย
+docx.picture.align-h.center	กึ่งกลาง
+docx.picture.align-h.right	ขวา
+docx.toolbar.text-wrapping-picture	การตัดข้อความ (รูปภาพ)
+docx.misc.distance-surrounding-text-picture	ระยะห่างจากข้อความรอบข้าง (รูปภาพ)
+docx.toolbar.horizontal-alignment-picture	การจัดแนวนอน (รูปภาพ)
+docx.toolbar.distance-text-picture	ระยะห่างจากข้อความ (รูปภาพ)
+docx.picture.align-v	การจัดแนวตั้ง (รูปภาพ)
+docx.picture.align-v.top	บน
+docx.picture.align-v.center	กึ่งกลาง
+docx.picture.align-v.bottom	ล่าง
+docx.toolbar.vertical-alignment-picture	การจัดแนวตั้ง (รูปภาพ)
+docx.picture.allow-overlap	อนุญาตให้ซ้อนทับ
+docx.picture.lock-anchor	ล็อกจุดยึด
+docx.picture.layout-in-cell	เค้าโครงในเซลล์ตาราง
+docx.picture.move-with-text	เลื่อนไปพร้อมข้อความ
+docx.picture.fix-position-on-page	ตรึงตำแหน่งบนหน้า
+docx.picture.zorder	ลำดับ (รูปภาพ)
+docx.toolbar.order-picture	ลำดับ (รูปภาพ)
+docx.picture.align-distribute	จัดแนวและกระจาย (รูปภาพ)
+docx.picture.align.left	จัดชิดซ้าย
+docx.picture.align.center	จัดกึ่งกลาง
+docx.picture.align.right	จัดชิดขวา
+docx.picture.align.top	จัดชิดบน
+docx.picture.align.middle	จัดกึ่งกลางแนวตั้ง
+docx.picture.align.bottom	จัดชิดล่าง
+docx.picture.distribute.horizontally	กระจายแนวนอน
+docx.picture.distribute.vertically	กระจายแนวตั้ง
+docx.picture.align-to.margin	จัดแนวกับระยะขอบ
+docx.picture.align-to.page	จัดแนวกับหน้า
+docx.toolbar.align-distribute-picture	จัดแนวและกระจาย (รูปภาพ)
+docx.page.borders	เส้นขอบหน้า
+docx.page.borders.none	ไม่มี
+docx.page.borders.box-thin	กล่อง (0.5 พอยต์)
+docx.page.borders.box-medium	กล่อง (1 พอยต์)
+docx.page.borders.box-thick	กล่อง (2 พอยต์)
+docx.page.borders.box-double	กล่อง (สองเส้น)
+docx.page.borders.top-bottom	บนและล่าง
+docx.page.borders.from-page	จากขอบหน้า
+docx.page.borders.from-text	จากข้อความ
+docx.design.style-set	ชุดสไตล์
+docx.design.style-set.default	ค่าเริ่มต้น
+docx.design.style-set.casual	ไม่เป็นทางการ
+docx.design.style-set.centered	กึ่งกลาง
+docx.design.style-set.formal	เป็นทางการ
+docx.design.style-set.elegant	หรูหรา
+docx.design.style-set.modern	ทันสมัย
+docx.design.style-set.simple	เรียบง่าย
+docx.design.style-set.minimalist	มินิมอล
+docx.design.paragraph-spacing	ระยะห่างย่อหน้า
+docx.design.paragraph-spacing.default	ค่าเริ่มต้น
+docx.design.paragraph-spacing.none	ไม่มีระยะห่างย่อหน้า
+docx.design.paragraph-spacing.compact	กะทัดรัด
+docx.design.paragraph-spacing.tight	แน่น
+docx.design.paragraph-spacing.open	เปิด
+docx.design.paragraph-spacing.relaxed	ผ่อนคลาย
+docx.design.paragraph-spacing.double	คู่
+docx.design.theme-fonts	แบบอักษร
+docx.design.theme-fonts.office	Office (Aptos)
+docx.design.theme-fonts.calibri	Office 2007-2022 (Calibri)
+docx.design.theme-fonts.arial	Arial
+docx.design.theme-fonts.times	Times New Roman
+docx.design.theme-fonts.century-gothic	Century Gothic
+docx.design.theme-fonts.meiryo	Meiryo
+docx.design.set-as-default	ตั้งเป็นค่าเริ่มต้น
+docx.design.set-as-default.done	ตั้งสไตล์และธีมปัจจุบันเป็นค่าเริ่มต้นสำหรับเอกสารใหม่แล้ว
+docx.toolbar.right-left-text-direction	ทิศทางข้อความขวาไปซ้าย
+docx.toolbar.snap-grid	เกาะตามตาราง
+docx.field.page	หมายเลขหน้า
+docx.field.numpages	จำนวนหน้ารวม
+docx.field.date	วันที่
+docx.field.time	เวลา
+docx.field.createdate	วันที่สร้าง
+docx.field.savedate	วันที่บันทึก
+docx.field.filename	ชื่อไฟล์
+docx.field.filesize	ขนาดไฟล์
+docx.field.docvariable	ตัวแปรเอกสาร (DOCVARIABLE)
+docx.field.username	ชื่อผู้ใช้ (USERNAME)
+docx.field.userinitials	อักษรย่อผู้ใช้ (USERINITIALS)
+docx.field.quote	ข้อความตามตัวอักษร (QUOTE)
+docx.field.symbol	สัญลักษณ์ / อักขระ (SYMBOL)
+docx.field.set	ตั้งค่าบุ๊กมาร์ก (SET)
+docx.field.ask	ตัวแปรแจ้งเตือน (ASK)
+docx.field.fillin	ข้อความให้กรอก (FILLIN)
+docx.field.hyperlink	ไฮเพอร์ลิงก์ (HYPERLINK)
+docx.field.template	เทมเพลต (TEMPLATE)
+docx.field.advance	การเลื่อนข้อความ (ADVANCE)
+docx.field.info	ข้อมูลเอกสาร (INFO)
+docx.field.nested-page-calc	สูตรซ้อน (= { PAGE } + 1)
+docx.field.author	ผู้เขียน
+docx.field.title	ชื่อเรื่อง
+docx.field.subject	หัวเรื่อง
+docx.field.docprop-author	ผู้เขียน (คุณสมบัติ)
+docx.field.docprop-title	ชื่อเรื่อง (คุณสมบัติ)
+docx.field.seq-figure	หมายเลขลำดับ
+docx.field.listnum	หมายเลขรายการในบรรทัด (LISTNUM)
+docx.field.autonum	หมายเลขย่อหน้า (AUTONUM)
+docx.field.autonumout	หมายเลขโครงร่าง (AUTONUMOUT)
+docx.field.pageref	การอ้างอิงหน้า
+docx.field.noteref	การอ้างอิงเชิงอรรถ/เชิงท้ายเรื่อง
+docx.field.if	การแยกตามเงื่อนไข (IF)
+docx.field.compare	การเปรียบเทียบตามเงื่อนไข (COMPARE)
+docx.field.toc	สารบัญ (TOC)
+docx.field.toc-custom	สารบัญที่มีสไตล์กำหนดเอง (TOC \t)
+docx.help-panels.document-properties	คุณสมบัติเอกสาร
+docx.properties	คุณสมบัติเอกสาร
+docx.properties.apply	ใช้
+docx.properties.reset	รีเซ็ต
+docx.properties-panel.keywords	คำสำคัญ
+docx.properties-panel.manager	ผู้จัดการ
+docx.properties-panel.company	บริษัท
+docx.properties-panel.category	หมวดหมู่
+docx.properties-panel.last-printed	พิมพ์ครั้งล่าสุด
+docx.properties-panel.revision	การแก้ไข
+docx.properties-panel.document-properties-updated	อัปเดตคุณสมบัติเอกสารแล้ว
+docx.properties-panel.fonts-section	แบบอักษร
+docx.selection-pane	บานหน้าต่างการเลือก…
+docx.selection-pane.title	การเลือก
+docx.selection-pane.empty	ไม่มีรูปร่างหรือรูปภาพในเอกสารนี้
+docx.picture.name	ชื่อออบเจ็กต์
+docx.accessibility.title	การช่วยการเข้าถึง
+docx.accessibility.passed	ไม่พบปัญหาด้านการช่วยการเข้าถึง
+docx.accessibility.missing-alt	ไม่มีข้อความทางเลือก
+docx.accessibility.missing-alt.desc	เพิ่มคำอธิบายสำหรับรูปภาพหรือทำเครื่องหมายเป็นภาพตกแต่ง
+docx.accessibility.table-header	ไม่ได้ระบุแถวหัวตาราง
+docx.accessibility.table-header.desc	ระบุแถวแรกเป็นแถวหัวตาราง
+docx.accessibility.heading-skip	ข้ามระดับหัวเรื่อง
+docx.accessibility.ambiguous-link	ข้อความไฮเพอร์ลิงก์ไม่ชัดเจน
+docx.navigation-pane	บานหน้าต่างนำทาง
+docx.navigation.title	การนำทาง
+docx.navigation.headings	หัวเรื่อง
+docx.navigation.pages	หน้า
+docx.navigation.results	ผลลัพธ์
+docx.navigation.no-headings	ไม่พบหัวเรื่องในเอกสารนี้
+docx.navigation.search-prompt	พิมพ์ข้อความเพื่อค้นหา
+docx.mark-as-final	ทำเครื่องหมายว่าเป็นฉบับสุดท้าย
+docx.read-only-recommended	แนะนำให้อ่านอย่างเดียว
+docx.infobar.final.title	ทำเครื่องหมายเป็นฉบับสุดท้ายแล้ว
+docx.infobar.final.message	ผู้เขียนทำเครื่องหมายเอกสารนี้เป็นฉบับสุดท้ายเพื่อไม่ให้แก้ไข
+docx.infobar.final.edit-anyway	แก้ไขต่อไป
+docx.infobar.readonly.title	แนะนำให้อ่านอย่างเดียว
+docx.infobar.readonly.message	ผู้เขียนขอให้เปิดเอกสารนี้แบบอ่านอย่างเดียว เว้นแต่คุณต้องแก้ไข
+docx.infobar.readonly.enable-editing	เปิดใช้การแก้ไข
+docx.infobar.readmode.title	โหมดอ่าน
+docx.infobar.readmode.message	เอกสารแสดงในโหมดอ่านอย่างเดียว
+docx.infobar.readmode.exit	กลับไปยังเค้าโครงการพิมพ์
+docx.focus.exit	ออกจากโฟกัส (Esc)
+docx.protect	จำกัดการแก้ไข
+docx.protect.formatting	จำกัดการจัดรูปแบบ
+docx.protect.read-only	อ่านอย่างเดียว (ไม่อนุญาตให้เปลี่ยนแปลง)
+docx.protect.comments	เฉพาะความคิดเห็น
+docx.protect.forms	เฉพาะการกรอกแบบฟอร์ม
+docx.protect.stop	หยุดการป้องกัน
+docx.infobar.protect.readonly.title	การจำกัดการแก้ไข
+docx.infobar.protect.readonly.message	เอกสารนี้ถูกป้องกันเป็นแบบอ่านอย่างเดียว
+docx.infobar.protect.comments.title	การป้องกันความคิดเห็น
+docx.infobar.protect.comments.message	เอกสารนี้อนุญาตเฉพาะการเพิ่มและแก้ไขความคิดเห็น
+docx.infobar.protect.forms.title	การป้องกันแบบฟอร์ม
+docx.infobar.protect.forms.message	เอกสารนี้อนุญาตเฉพาะการกรอกฟิลด์ของแบบฟอร์ม
+docx.infobar.protect.formatting.title	ข้อจำกัดการจัดรูปแบบ
+docx.infobar.protect.formatting.message	การจัดรูปแบบถูกจำกัดในเอกสารนี้
+docx.infobar.protect.stop	หยุดการป้องกัน
+docx.page.doc-grid	ตารางเอกสาร…
+docx.help-panels.document-grid	ตารางเอกสาร
+docx.help-panels.no-grid	ไม่มีตาราง
+docx.help-panels.lines-only	เฉพาะบรรทัด
+docx.help-panels.line-pitch	ระยะบรรทัด
+docx.help-panels.characters	อักขระ
+docx.help-panels.character-pitch	ระยะอักขระ
+docx.help-panels.please-enter-positive-number-line	โปรดป้อนตัวเลขบวกสำหรับระยะบรรทัดหรือจำนวนบรรทัด
+docx.paragraph-panel.indent-units	หน่วยการเยื้อง
+docx.paragraph-panel.characters	อักขระ
+docx.misc.spacing-pt-indents-ch-pt	ระยะห่าง: พอยต์ การเยื้อง: อักขระ / พอยต์ ค่าติดลบคือแบบแขวน
+docx.table.formula	สูตร…
+docx.table-formula-panel.formula	สูตร
+docx.table-formula-panel.formula-2	สูตร
+docx.table-formula-panel.insert-formula-into-table-cell	แทรกสูตรลงในเซลล์ตาราง
+docx.table-formula-panel.please-enter-formula	โปรดป้อนสูตร
+docx.table-formula-panel.paste-function	วางฟังก์ชัน
+docx.table-formula-panel.direction-keywords	คำสำคัญทิศทาง
+docx.toolbar.sort-ascending-header-row	เรียงจากน้อยไปมาก (แถวหัวตาราง)
+docx.toolbar.sort-descending-header-row	เรียงจากมากไปน้อย (แถวหัวตาราง)
+docx.toolbar.sort-ascending-no-header-row	เรียงจากน้อยไปมาก (ไม่มีแถวหัวตาราง)
+docx.toolbar.sort-descending-no-header-row	เรียงจากมากไปน้อย (ไม่มีแถวหัวตาราง)
+docx.toolbar.none-0-pt	ไม่มี (0 พอยต์)
+docx.toolbar.1-character-10-5-pt	1 อักขระ (10.5 พอยต์)
+docx.toolbar.2-characters-21-pt	2 อักขระ (21 พอยต์)
+docx.toolbar.3-characters-31-5-pt	3 อักขระ (31.5 พอยต์)
+docx.toolbar.4-characters-42-pt	4 อักขระ (42 พอยต์)
+docx.toolbar.standard-left-right-9-pt	มาตรฐาน (ซ้าย/ขวา 9 พอยต์, บน/ล่าง 0 พอยต์)
+docx.toolbar.medium-left-right-9-pt	ปานกลาง (ซ้าย/ขวา 9 พอยต์, บน/ล่าง 6 พอยต์)
+docx.toolbar.large-left-right-18-pt	ใหญ่ (ซ้าย/ขวา 18 พอยต์, บน/ล่าง 12 พอยต์)
+docx.editing.table-grid	กริดตาราง
+docx.toolbar.continue-previous-section	ต่อจากส่วนก่อนหน้า
+docx.toolbar.start-1	เริ่มที่: 1
+docx.toolbar.start-2	เริ่มที่: 2
+docx.toolbar.start-3	เริ่มที่: 3
+docx.toolbar.start-5	เริ่มที่: 5
+docx.toolbar.start-10	เริ่มที่: 10
+docx.toolbar.page-setup	การตั้งค่าหน้ากระดาษ…
+docx.toolbar.theme-colors	สีของธีม
+docx.toolbar.text-1-black	ข้อความ 1 (ดำ)
+docx.toolbar.background-1-white	พื้นหลัง 1 (ขาว)
+docx.toolbar.text-2-dark-blue-gray	ข้อความ 2 (เทาอมน้ำเงินเข้ม)
+docx.toolbar.background-2-light-gray	พื้นหลัง 2 (เทาอ่อน)
+docx.toolbar.accent-2-orange	เน้น 2 (ส้ม)
+docx.toolbar.accent-3-gray	เน้น 3 (เทา)
+docx.toolbar.accent-4-yellow	เน้น 4 (เหลือง)
+docx.toolbar.accent-5-light-blue	เน้น 5 (ฟ้า)
+docx.toolbar.accent-6-green	เน้น 6 (เขียว)
+docx.toolbar.accent-1-lighter-80-percent	เน้น 1 (สว่างกว่า 80%)
+docx.toolbar.accent-1-darker-25-percent	เน้น 1 (เข้มกว่า 25%)
+docx.toolbar.accent-2-lighter-80-percent	เน้น 2 (สว่างกว่า 80%)
+docx.toolbar.accent-2-darker-25-percent	เน้น 2 (เข้มกว่า 25%)
+docx.toolbar.accent-5-lighter-80-percent	เน้น 5 (สว่างกว่า 80%)
+docx.toolbar.accent-6-lighter-80-percent	เน้น 6 (สว่างกว่า 80%)
+docx.toolbar.horizontal-vertical	แนวนอนในแนวตั้ง
+docx.paragraph-panel.tabs	แท็บ…
+docx.toolbar.light-gray	เทาอ่อน
+docx.toolbar.show-formatting-marks-8	แสดงเครื่องหมายการจัดรูปแบบ (⌘8)
+docx.track.change-user-name	เปลี่ยนชื่อผู้ใช้...
+docx.options.user-info	ข้อมูลผู้ใช้...
+docx.user-info.title	ข้อมูลผู้ใช้
+docx.user-info.description	รายละเอียดผู้ใช้ที่บันทึกในเอกสาร (ชื่อและอักษรย่อ)
+docx.user-info.name	ชื่อผู้ใช้
+docx.user-info.initials	อักษรย่อ
+docx.user-info.name-placeholder	ป้อนชื่อผู้ใช้
+docx.user-info.initials-placeholder	ป้อนอักษรย่อ
+docx.user-info.apply	ใช้
+docx.user-info.cancel	ยกเลิก
+docx.user-info.reset-default	รีเซ็ตเป็นค่าเริ่มต้น
+docx.print-options	ตัวเลือกการพิมพ์
+docx.options.print.update-fields	อัปเดตฟิลด์ก่อนพิมพ์
+docx.options.print.update-links	อัปเดตข้อมูลที่เชื่อมโยงก่อนพิมพ์
+docx.options.print.backgrounds	พิมพ์สีพื้นหลังและรูปภาพ
+docx.options.print.hidden-text	พิมพ์ข้อความที่ซ่อน
+docx.options.print.markup	พิมพ์การมาร์กอัป
+docx.goto.title	ไปที่
+docx.goto.what	ไปที่รายการ
+docx.goto.page	หน้า
+docx.goto.section	ส่วน
+docx.goto.line	บรรทัด
+docx.goto.bookmark	บุ๊กมาร์ก
+docx.goto.comment	ความคิดเห็น
+docx.goto.footnote	เชิงอรรถ
+docx.goto.endnote	เชิงท้ายเรื่อง
+docx.goto.heading	หัวเรื่อง
+docx.goto.table	ตาราง
+docx.goto.graphic	กราฟิก
+docx.goto.btn-jump	ไปที่
+docx.goto.btn-prev	ก่อนหน้า
+docx.goto.btn-next	ถัดไป
+docx.goto.btn-close	ปิด
+docx.goto.enter-page	ป้อนหมายเลขหน้า
+docx.goto.enter-section	ป้อนหมายเลขส่วน
+docx.goto.enter-line	ป้อนหมายเลขบรรทัด
+docx.goto.enter-bookmark	ป้อนหรือเลือกชื่อบุ๊กมาร์ก
+docx.goto.enter-comment	ป้อนหมายเลขความคิดเห็น
+docx.goto.enter-footnote	ป้อนหมายเลขเชิงอรรถ
+docx.goto.enter-endnote	ป้อนหมายเลขเชิงท้ายเรื่อง
+docx.goto.enter-heading	ป้อนหมายเลขหัวเรื่องหรือเลือก
+docx.goto.enter-table	ป้อนหมายเลขตาราง
+docx.goto.enter-graphic	ป้อนหมายเลขกราฟิก
+docx.goto.placeholder	ป้อนหมายเลขหรือชื่อ (เช่น 2, +1, -1)
+docx.goto.not-found	ไม่พบเป้าหมายที่ระบุ
+docx.find.next	ค้นหาถัดไป
+docx.find.previous	ค้นหาก่อนหน้า
+docx.find.direction	ทิศทางการค้นหา
+docx.find.dir.all	ทั้งหมด
+docx.find.dir.down	ลง
+docx.find.dir.up	ขึ้น
+docx.find.scope	ค้นหาใน
+docx.find.scope.all	เอกสารทั้งหมด
+docx.find.scope.main	เอกสารหลัก
+docx.find.scope.headers-footers	ส่วนหัวและส่วนท้าย
+docx.find.scope.notes	เชิงอรรถและเชิงท้ายเรื่อง
+docx.find.scope.comments	ความคิดเห็น
+docx.find.scope.selection	การเลือก
+docx.find.no-selection	ไม่มีการเลือก
+docx.view.one-page	หนึ่งหน้า
+docx.view.multiple-pages	หลายหน้า
+docx.view.page-width	ความกว้างหน้า
+insert.rich-text	ข้อความแบบมีการจัดรูปแบบ
+insert.plain-text	ข้อความธรรมดา
+insert.picture-control	ตัวควบคุมเนื้อหารูปภาพ
+insert.building-block-gallery	แกลเลอรีบล็อกการสร้าง
+insert.repeating-section	ส่วนที่ทำซ้ำ
+insert.group	จัดกลุ่ม
+insert.checkbox	ช่องทำเครื่องหมาย
+docx.form.checkbox.toggle	สลับช่องทำเครื่องหมาย
+checklist	รายการตรวจสอบ
+insert.dropdown-list	รายการแบบดรอปดาวน์
+docx.form.dropdown.cycle	เลือกรายการถัดไป
+insert.combo-box	คอมโบบ็อกซ์
+insert.date-picker	ตัวเลือกวันที่
+docx.form.date.step	เลื่อนวันที่ไปพรุ่งนี้
+insert.form-text	ฟิลด์ข้อความของแบบฟอร์ม
+insert.form-checkbox	ฟิลด์ช่องทำเครื่องหมายของแบบฟอร์ม
+insert.form-dropdown	ฟิลด์รายการแบบดรอปดาวน์ของแบบฟอร์ม
+docx.form.legacy-dropdown.cycle	เลือกรายการแบบดรอปดาวน์ถัดไป
+docx.form.picture.replace	เปลี่ยนรูปภาพ…
+docx.form.picture.reset	รีเซ็ตตัวควบคุมรูปภาพเป็นตัวยึดตำแหน่ง
+docx.form.picture.replaced	เปลี่ยนรูปภาพแล้ว
+docx.form.picture.reset-done	รีเซ็ตเป็นตัวยึดตำแหน่งแล้ว
+docx.form.gallery.cycle	เลือกบล็อกการสร้างถัดไป
+docx.form.gallery.reset	รีเซ็ตแกลเลอรีบล็อกการสร้างเป็นตัวยึดตำแหน่ง
+docx.form.gallery.cycled	เลือกบล็อกการสร้าง "{part}" แล้ว
+docx.form.gallery.reset-done	รีเซ็ตเป็นตัวยึดตำแหน่งแล้ว
+docx.form.repeating.add	เพิ่มส่วน
+docx.form.repeating.delete	ลบส่วน
+docx.form.repeating.cycle	เลือกส่วนถัดไป
+docx.form.repeating.added	เพิ่มส่วน "{section}" แล้ว
+docx.form.repeating.deleted	ลบส่วน "{section}" แล้ว
+docx.form.repeating.cycled	เลือกส่วน "{section}" แล้ว
+docx.form.group	จัดกลุ่มตัวควบคุม
+docx.form.ungroup	ยกเลิกการจัดกลุ่มตัวควบคุม
+docx.form.grouped	จัดกลุ่มตัวควบคุมเนื้อหาแล้ว
+docx.form.ungrouped	ยกเลิกการจัดกลุ่มตัวควบคุมเนื้อหาแล้ว
+docx.form.design-mode	โหมดออกแบบ
+docx.form.design-mode.enabled	เปิดโหมดออกแบบแล้ว
+docx.form.design-mode.disabled	ปิดโหมดออกแบบแล้ว
+docx.new-window	หน้าต่างใหม่
+docx.arrange-all	จัดเรียงทั้งหมด
+docx.split	แยก
+docx.remove-split	เอาการแยกออก
+docx.sync-scrolling	การเลื่อนพร้อมกัน
+docx.reset-window-position	รีเซ็ตตำแหน่งหน้าต่าง
+docx.interaction	โหมด
+docx.interaction.editing	การแก้ไข
+docx.interaction.reviewing	การตรวจทาน
+docx.interaction.viewing	การดู
+docx.status.interaction-editing	การแก้ไข
+docx.status.interaction-reviewing	การตรวจทาน
+docx.status.interaction-viewing	การดู
+docx.infobar.viewing.title	การดู
+docx.infobar.viewing.message	เอกสารนี้อยู่ในโหมดดู สลับเป็นโหมดแก้ไขเพื่อเปลี่ยนแปลง
+docx.infobar.viewing.edit	สลับเป็นการแก้ไข
+docx.interaction.locked-warning	การติดตามการเปลี่ยนแปลงถูกล็อกอยู่ สลับเป็นโหมดแก้ไขไม่ได้
+docx.find.format.toggle	รูปแบบ
+docx.find.format.find-label	ค้นหารูปแบบ
+docx.find.format.replace-label	แทนที่รูปแบบ
+docx.find.format.bold	หนา
+docx.find.format.italic	เอียง
+docx.find.format.underline	ขีดเส้นใต้
+docx.find.format.strike	ขีดฆ่า
+docx.find.format.clear	ไม่มีการจัดรูปแบบ
+docx.find.format.find-active	ค้นหารูปแบบ
+docx.find.format.replace-active	แทนที่รูปแบบ
+docx.toolbar.shape-text-box-format	รูปแบบรูปร่างและกล่องข้อความ…
+docx.text-box-panel.place-cursor-before-after-text	วางเคอร์เซอร์ก่อนหรือหลังกล่องข้อความ
+docx.table-of-contents.manual	สารบัญแบบกำหนดเอง
+docx.language	ภาษา
+docx.language.ja	ญี่ปุ่น
+docx.language.en-US	อังกฤษ (สหรัฐอเมริกา)
+docx.language.en-GB	อังกฤษ (สหราชอาณาจักร)
+docx.language.fr	ฝรั่งเศส
+docx.language.de	เยอรมัน
+docx.language.zh	จีน (ตัวย่อ)
+docx.language.ko	เกาหลี
+docx.language.ar	อาหรับ
+docx.language.he	ฮีบรู
+docx.language.set-default	ตั้งเป็นภาษาเริ่มต้น…
+docx.language.default-set	ตั้งภาษาเริ่มต้นแล้ว
+docx.text-box-panel.left-pt	ซ้าย
+docx.text-box-panel.top-pt	บน
+docx.text-box-panel.font-size	ขนาดแบบอักษร
+docx.text-box-panel.text-color	สีข้อความ
+docx.outline.promote	เพิ่มระดับหัวเรื่อง
+docx.outline.demote	ลดระดับหัวเรื่อง
+docx.outline.move-up	ย้ายหัวเรื่องขึ้น
+docx.outline.move-down	ย้ายหัวเรื่องลง
+docx.outline-ops.cannot-move-any-further	ย้ายต่อไม่ได้แล้ว
+docx.outline-ops.cannot-move-across-section-break	ย้ายข้ามตัวแบ่งส่วนไม่ได้
+docx.outline-ops.heading-level-cannot-changed-any	เปลี่ยนระดับหัวเรื่องต่อไม่ได้แล้ว
+docx.outline.collapse	ยุบหรือขยายหัวเรื่อง
+docx.outline.collapse-all	ยุบหัวเรื่องทั้งหมด
+docx.outline.expand-all	ขยายหัวเรื่องทั้งหมด
+docx.style-panel.automatically-update-style	อัปเดตสไตล์โดยอัตโนมัติ
+docx.text-box-panel.fill-color	สีเติม
+docx.text-box-panel.outline-color	สีเส้นรอบนอก
+docx.text-box-panel.line-width-pt	ความหนาเส้น
+docx.shape.line	เส้น
+docx.shape.arrow	ลูกศร
+docx.shape.elbow	ตัวเชื่อมต่อแบบข้อศอก
+docx.shape.elbow-arrow	ตัวเชื่อมต่อลูกศรแบบข้อศอก
+docx.shape.curved	ตัวเชื่อมต่อโค้ง
+docx.shape.curved-arrow	ตัวเชื่อมต่อลูกศรโค้ง
+docx.text-box-panel.arrow-start	ลูกศรที่จุดเริ่มต้น
+docx.text-box-panel.arrow-end	ลูกศรที่จุดสิ้นสุด
+docx.text-box-panel.apply-selection	ใช้กับข้อความที่เลือก
+docx.merge-panel.recipient-list-first-line-field	รายการผู้รับ (บรรทัดแรกคือชื่อฟิลด์ คั่นด้วยจุลภาคหรือแท็บ)
+docx.merge-panel.insert-merge-field	แทรกฟิลด์การผสานจดหมาย
+docx.merge-panel.preview-results	แสดงตัวอย่างผลลัพธ์
+docx.merge-panel.create-individual-documents	สร้างเอกสารแยกรายการ…
+docx.merge-panel.no-recipients	ไม่มีผู้รับ
+docx.merge-panel.cannot-read-file	อ่านไฟล์ไม่ได้
+docx.merge-panel.there-no-recipient-list	ไม่มีรายการผู้รับ
+docx.merge-panel.there-no-document	ไม่มีเอกสาร
+docx.merge-panel.mail-merge	การผสานจดหมาย
+docx.mail-merge	การผสานจดหมาย…
+merge.done	บันทึกผลลัพธ์สำหรับผู้รับ {n} ราย
+docx.picture-panel.picture-corrections	การแก้ไขรูปภาพ
+docx.picture-panel.brightness-10-percent	ความสว่าง −10%
+docx.picture-panel.brightness-plus-10-percent	ความสว่าง +10%
+docx.picture-panel.contrast-10-percent	คอนทราสต์ −10%
+docx.picture-panel.contrast-plus-10-percent	คอนทราสต์ +10%
+docx.picture-panel.no-recolor	ไม่เปลี่ยนสี
+docx.picture-panel.sepia	ซีเปีย
+docx.picture-panel.color-recolor	เปลี่ยนสี
+docx.picture-panel.washout	จาง
+docx.picture-panel.black-and-white	ดำ & ขาว 50%
+docx.picture-panel.purple	ม่วง
+docx.picture-panel.saturation	ความอิ่มตัวของสี
+docx.picture-panel.transparency	ความโปร่งใส
+docx.picture-panel.soft-edge	ขอบนุ่ม
+docx.merge-panel.field-sort	ฟิลด์ที่ใช้เรียงลำดับ
+docx.merge-panel.field-value-contains-field-value	ฟิลด์=ค่า (มี: ฟิลด์~ค่า)
+docx.merge-panel.filter	ตัวกรอง
+docx.merge-panel.recipients-click-leave-out-add	ผู้รับ (คลิกเพื่อไม่รวมหรือเพิ่ม)
+docx.index	ดัชนี
+docx.index.mark	ทำเครื่องหมายรายการดัชนี
+docx.editing.select-text-mark-index-entry	เลือกข้อความที่จะทำเครื่องหมายเป็นรายการดัชนีภายในย่อหน้าเดียว
+docx.editing.changes-were-marked-tracked	ทำเครื่องหมายการเปลี่ยนแปลงเป็นการติดตามการเปลี่ยนแปลงแล้ว
+docx.editing.documents-combined	รวมเอกสารแล้ว
+docx.kinsoku.menu	อักขระตัดบรรทัด…
+docx.kinsoku.mode	โหมดกฎคินโซกุ
+docx.kinsoku.mode.normal	ปกติ
+docx.kinsoku.mode.strict	เข้มงวด
+docx.kinsoku.rule_label	ค่าที่กำหนดไว้ล่วงหน้าของคินโซกุ
+docx.kinsoku.rule_normal	ปกติ (อนุญาตคานะตัวเล็ก)
+docx.kinsoku.rule_strict	เข้มงวด (JIS มาตรฐาน)
+docx.kinsoku.rule_custom	(กำหนดเอง)
+docx.kinsoku.title	อักขระตัดบรรทัด
+docx.kinsoku.description	อักขระที่บรรทัดจะไม่ขึ้นต้นหรือลงท้ายด้วย (ทั้งเอกสาร) ช่องว่างจะคืนค่ามาตรฐาน
+docx.kinsoku.start	ห้ามขึ้นต้นบรรทัด
+docx.kinsoku.end	ห้ามลงท้ายบรรทัด
+docx.kinsoku.apply	ใช้
+docx.kinsoku.cancel	ปิด
+docx.kinsoku.reset	คืนค่ามาตรฐาน
+docx.format.text.color.custom	สีเพิ่มเติม…
+_docx.start-number-first-page	หมายเลขเริ่มต้น: {first_page}
+_docx.moved-to-page-page	ย้ายไปที่หน้า {page} แล้ว
+_docx.moved-to-section-section	ย้ายไปที่ส่วน {section} แล้ว
+_docx.moved-to-line-line	ย้ายไปที่บรรทัด {line} แล้ว
+_docx.moved-to-bookmark-bm-name	ย้ายไปที่บุ๊กมาร์ก "{bm_name}" แล้ว
+_docx.moved-to-heading-title	ย้ายไปที่หัวเรื่อง "{title}" แล้ว
+_docx.item-name-was-not-found	ไม่พบ {item_name}
+_docx.moved-to-item-name-n	ย้ายไปที่ {item_name} {n} แล้ว
+_docx.moved-to-item-name-idx	ย้ายไปที่ {item_name} {idx} แล้ว
+_docx.moved-to-bookmark-name	ย้ายไปที่บุ๊กมาร์ก "{name}" แล้ว
+_docx.picture-n	รูปภาพ {n}
+_docx.heading-level	หัวเรื่อง {level}
+_docx.table-rows-rows-columns-columns	ตาราง ({rows} แถว × {columns} คอลัมน์)
+_docx.author-text	{author}: {text}
+_docx.merged-result-n	ผลลัพธ์การผสาน {n}
+_docx.style-st	สไตล์: {st}
+_docx.label-clear	{label} (ล้าง)
+_docx.page-page	หน้า {page}
+_docx.blue-accent-1	น้ำเงิน, เน้น 1
+_docx.distribute-j	กระจาย (⇧⌘J)
+_docx.double-underline	เส้นขีดใต้สองเส้น
+_docx.thick-underline	เส้นขีดใต้หนา
+_docx.dash-dot-dot	เส้นประ-จุด-จุด
+_docx.form-choice-1	ตัวเลือก 1
+_docx.form-choice-2	ตัวเลือก 2
+_docx.form-choice-3	ตัวเลือก 3
+_docx.form-item-1	รายการ 1
+_docx.form-item-2	รายการ 2
+_docx.form-item-3	รายการ 3
+_docx.heading-level-skipped-from-prev-to-curr-title	ข้ามระดับหัวเรื่องจาก {prev} ไป {curr} ({title})
+_docx.unclear-link-text-text-use-descriptive-text-that	ข้อความลิงก์ไม่ชัดเจน ("{text}") ใช้ข้อความที่อธิบายว่าลิงก์ไปที่ใด
+_docx.check-results-errors-errors-warnings-warnings-no	ผลการตรวจสอบ: ข้อผิดพลาด {errors} รายการ คำเตือน {warnings} รายการ คำแนะนำ {notices} รายการ
+_docx.index-heading-symbols	สัญลักษณ์
+_docx.no-index-entries-found	ไม่พบรายการดัชนี
+_docx.hyphen	ขีดกลาง (hyphen)
+_docx.period	จุด
+_docx.colon	โคลอน
+_docx.em-dash	ขีดยาว (em dash)
+_docx.en-dash	ขีดกลาง (en dash)
+_docx.caption-seq-figure	SEQ Figure
+_docx.heading-reference-heading-1	การอ้างอิงหัวเรื่อง (หัวเรื่อง 1)
+_docx.edit-field	แก้ไขฟิลด์
+_docx.decimal	ทศนิยม
+_docx.dotted-2	จุด (…)
+_docx.thick-line	เส้นหนา
+_docx.double-line	เส้นคู่
+_docx.dotted-line	เส้นจุด
+_docx.dashed-line	เส้นประ
+_docx.dash-dot-line	เส้นประ-จุด
+_docx.dash-dot-dot-line	เส้นประ-จุด-จุด
+_docx.wavy-line	เส้นคลื่น
+_docx.merged-result-docx	ผลลัพธ์การผสาน.docx
+_docx.none-2	ไม่มี
+_docx.not-bold	ไม่หนา
+_docx.not-italic	ไม่เอียง
+_docx.not-underline	ไม่ขีดเส้นใต้
+_docx.not-strikethrough	ไม่ขีดฆ่า
+_docx.remove-bold	เอาตัวหนาออก
+_docx.remove-italic	เอาตัวเอียงออก
+_docx.remove-underline	เอาเส้นขีดใต้ออก
+_docx.remove-strikethrough	เอาขีดฆ่าออก
+_docx.content-control-placeholder	คลิกหรือแตะที่นี่เพื่อป้อนข้อความ
+_docx.building-block-gallery-placeholder	คลิกหรือแตะที่นี่เพื่อแทรกรายการแกลเลอรีบล็อกการสร้าง
+_docx.repeating-section-placeholder	คลิกหรือแตะที่นี่เพื่อป้อนเนื้อหาส่วน
+_docx.group-placeholder	คลิกหรือแตะที่นี่เพื่อป้อนข้อความที่จัดกลุ่ม
+_docx.black	ดำ
+_docx.gray-2	เทา
+_docx.red	แดง
+_docx.blue	น้ำเงิน
+_docx.green	เขียว
+_docx.orange	ส้ม
+_docx.round-dot	จุดกลม
+_docx.dash	ขีด
+_docx.dash-dot	ขีด-จุด
+_docx.dotted	จุด
+_docx.cannot-accept-or-reject-changes-because-track-ch	ยอมรับหรือปฏิเสธการเปลี่ยนแปลงไม่ได้ เพราะการติดตามการเปลี่ยนแปลงถูกล็อกอยู่
+_docx.enter-a-field-code	ป้อนรหัสฟิลด์
+_docx.caption-text	ข้อความคำบรรยายภาพ
+_docx.caption-text-2	ข้อความคำบรรยายภาพ
+_docx.count-results	ผลลัพธ์ {count} รายการ
+_docx.in-line-with-text	อยู่ในบรรทัดเดียวกับข้อความ
+_docx.tab-stop-position-pt	ตำแหน่งแท็บ
+_docx.distribute-horizontally	กระจายแนวนอน
+_docx.no-accessibility-issues-were-found-in-the-docume	ไม่พบปัญหาด้านการช่วยการเข้าถึงในเอกสาร
+_docx.existing-bookmarks	บุ๊กมาร์กที่มีอยู่
+_docx.enter-a-label	ป้อนป้ายกำกับ
+_docx.number-format	รูปแบบตัวเลข
+_docx.change-picture	เปลี่ยนรูปภาพ…
+_docx.enter-a-number-for-the-tab-position	ป้อนตัวเลขสำหรับตำแหน่งแท็บ
+_docx.leader	เส้นนำ
+_docx.distribute-vertically	กระจายแนวตั้ง
+_docx.headings-in-document	หัวเรื่องในเอกสาร
+_docx.field-codes	รหัสฟิลด์
+_docx.insert-caption	แทรกคำบรรยายภาพ
+_docx.exclude-label-from-caption	ไม่รวมป้ายกำกับในคำบรรยายภาพ
+_docx.shapes-and-pictures-n	รูปร่างและรูปภาพ ({n})
+_docx.enter-a-value-greater-than-0-and-up-to-1584	ป้อนค่ามากกว่า 0 และไม่เกิน 1584
+_docx.tabs-and-leaders	แท็บและเส้นนำ
+_docx.align-to-margin	จัดแนวกับระยะขอบ
+_docx.track-changes-is-locked-so-it-can-t-be-turned-of	การติดตามการเปลี่ยนแปลงถูกล็อกอยู่ จึงปิดไม่ได้
+_docx.field-code	รหัสฟิลด์
+_docx.label	ป้ายกำกับ
+_docx.label-2	ป้ายกำกับ
+_docx.include-chapter-number	รวมหมายเลขบท
+_docx.floating	ลอยตัว
+_docx.the-document-has-changed-reopen-the-tabs-setting	เอกสารเปลี่ยนแปลงแล้ว เปิดการตั้งค่าแท็บใหม่
+_docx.select-the-target-cell-in-the-table	เลือกเซลล์เป้าหมายในตาราง
+_docx.align-to-page	จัดแนวกับหน้า
+docx.form.properties	คุณสมบัติตัวควบคุมเนื้อหา…
+docx.control-panel.panel-title	คุณสมบัติตัวควบคุมเนื้อหา
+docx.control-panel.title	ชื่อเรื่อง
+docx.control-panel.tag	แท็ก
+docx.control-panel.gallery	แกลเลอรี
+docx.control-panel.category	หมวดหมู่
+docx.control-panel.section-title	ชื่อส่วน
+docx.control-panel.no-insert-delete	ไม่อนุญาตให้แทรกหรือลบส่วน
+docx.control-panel.lock	การล็อก
+docx.control-panel.lock-none	ไม่ได้ล็อก
+docx.control-panel.lock-control	ลบตัวควบคุมเนื้อหาไม่ได้
+docx.control-panel.lock-content	แก้ไขเนื้อหาไม่ได้
+docx.control-panel.lock-both	ลบหรือแก้ไขไม่ได้
+docx.control-panel.select-control	วางเคอร์เซอร์ในตัวควบคุมเนื้อหา
+docx.new-from-template	สร้างใหม่จากเทมเพลต…
+docx.merge-panel.address-block	บล็อกที่อยู่
+docx.merge-panel.greeting-line	บรรทัดคำทักทาย
+docx.merge-panel.address-block-shown	«Address Block»
+docx.merge-panel.greeting-line-shown	«Greeting Line»
+docx.merge-panel.rule-placeholder	กฎ (เช่น IF { MERGEFIELD Age } >= 20 "Adult" "Minor")
+docx.merge-panel.insert-rule	แทรกกฎ
+docx.merge-panel.create-separate-documents	สร้างไฟล์แยกตามผู้รับ…
+_docx.merged-result-stem	ผลลัพธ์การผสาน
+docx.edit.autocorrect	แก้ไขอัตโนมัติขณะพิมพ์
+docx.autocorrect-options	ตัวเลือกการแก้ไขอัตโนมัติ…
+docx.autorecover-settings	การตั้งค่ากู้คืนอัตโนมัติ…
+docx.recover-unsaved	กู้คืนไฟล์ที่ยังไม่ได้บันทึก…
+docx.insert.draw-table	วาดตาราง
+docx.backup-always	สร้างสำเนาสำรองเสมอ
+_docx.backup-of-stem	สำรองของ {stem}.wbk
+docx.table-of-contents.mark-entry	ทำเครื่องหมายรายการสารบัญ
+docx.table-of-contents.mark-level-1	ระดับ 1
+docx.table-of-contents.mark-level-2	ระดับ 2
+docx.table-of-contents.mark-level-3	ระดับ 3
+docx.table-of-contents.from-entries	สารบัญจากรายการ
+docx.editing.select-text-mark-toc-entry	เลือกข้อความที่จะทำเครื่องหมายเป็นรายการสารบัญภายในย่อหน้าเดียว
+docx.table-of-authorities.mark	ทำเครื่องหมายการอ้างอิง
+docx.table-of-authorities.mark-category-1	คดี
+docx.table-of-authorities.mark-category-2	กฎหมาย
+docx.table-of-authorities.mark-category-3	แหล่งอื่น
+docx.table-of-authorities.mark-category-4	กฎ
+docx.table-of-authorities.mark-category-5	ตำรา
+docx.table-of-authorities.mark-category-6	ระเบียบ
+docx.table-of-authorities	ตารางการอ้างอิง
+docx.table-of-authorities.update	อัปเดตตารางการอ้างอิง
+docx.editing.select-text-mark-citation	เลือกข้อความที่จะทำเครื่องหมายเป็นการอ้างอิงภายในย่อหน้าเดียว
+_docx.toa-category-1	คดี
+_docx.toa-category-2	กฎหมาย
+_docx.toa-category-3	แหล่งอื่น
+_docx.toa-category-4	กฎ
+_docx.toa-category-5	ตำรา
+_docx.toa-category-6	ระเบียบ
+_docx.toa-category-custom	หมวดหมู่
+_docx.toa-passim	passim
+_docx.no-toa-entries-found	ไม่พบรายการตารางการอ้างอิง
+docx.outline.to-heading	ทำให้ข้อความเนื้อหาเป็นหัวเรื่อง
+docx.outline.to-body	ทำให้หัวเรื่องเป็นข้อความเนื้อหา
+docx.merge-panel.new-field-name	ชื่อคอลัมน์
+docx.merge-panel.go-to-number	หมายเลข
+docx.merge-panel.find-recipient-placeholder	ข้อความที่ใช้ค้นหาผู้รับ
+docx.merge-panel.recipient-not-found	ไม่มีผู้รับที่มีข้อความนั้น
+docx.merge-panel.add-recipient	เพิ่มผู้รับ
+docx.merge-panel.select-all	เลือกทั้งหมด
+docx.merge-panel.select-none	ล้างทั้งหมด
+docx.merge-panel.add-field	เพิ่มคอลัมน์
+docx.merge-panel.go-to	ไป
+docx.merge-panel.find-recipient	ค้นหา
+docx.merge-panel.document-type	ประเภทเอกสาร
+docx.merge-panel.type-letters	จดหมาย
+docx.merge-panel.type-email	ข้อความอีเมล
+docx.merge-panel.type-envelopes	ซองจดหมาย
+docx.merge-panel.type-labels	ป้ายชื่อ
+docx.merge-panel.type-directory	ไดเรกทอรี
+docx.merge-panel.type-normal	เอกสาร Word ปกติ
+docx.merge-panel.envelope-setup	การตั้งค่าซองจดหมาย
+docx.merge-panel.apply-envelope	ใช้ซองจดหมาย
+docx.merge-panel.sender-address	ที่อยู่ผู้ส่ง (ไม่บังคับ)
+docx.merge-panel.label-setup	การตั้งค่ามาตรฐานป้ายชื่อ
+docx.merge-panel.create-labels	สร้างแผ่นป้ายชื่อ
+docx.merge.match-fields	จับคู่ฟิลด์…
+docx.merge.auto-match-fields	จับคู่ฟิลด์อัตโนมัติ
+docx.merge.clear-match-fields	ล้างการจับคู่ฟิลด์
+docx.merge-panel.match-fields	จับคู่ฟิลด์…
+docx.merge-panel.auto-match	จับคู่อัตโนมัติ
+docx.merge-panel.clear-match	ล้าง
+docx.merge-panel.match-fields-guide	คลิกฟิลด์มาตรฐานเพื่อสลับการจับคู่คอลัมน์ผู้รับ
+docx.merge-panel.unmatched	(ไม่ได้จับคู่)
+docx.merge.print	พิมพ์เอกสารที่ผสานแล้ว…
+docx.merge.envelopes	ซองจดหมาย…
+docx.merge.labels	ป้ายชื่อ…
+docx.merge.select-recipients	เลือกผู้รับ…
+docx.merge.insert-field	แทรกฟิลด์การผสานจดหมาย
+docx.merge.preview	แสดงตัวอย่างผลลัพธ์
+docx.merge.export-pdf	ส่งออกเอกสารที่ผสานเป็น PDF…
+docx.merge-panel.print-range	ช่วงที่พิมพ์
+docx.merge-panel.print-documents	พิมพ์เอกสาร…
+docx.merge-panel.export-pdf	ส่งออกเอกสารที่ผสานเป็น PDF…
+docx.merge-panel.range-all	ทั้งหมด
+docx.merge-panel.range-current	ผู้รับปัจจุบัน
+docx.merge-panel.range-from-to	จาก - ถึง
+docx.merge-panel.print-from	จาก
+docx.merge-panel.print-to	ถึง
+docx.merge.printed-count	พิมพ์เอกสารที่ผสานแล้ว {n} ฉบับ
+docx.merge.exported-pdf-count	ส่งออกเอกสารที่ผสานแล้ว {n} ฉบับเป็น PDF
+docx.merge.print-failed	พิมพ์เอกสารที่ผสานไม่สำเร็จ: {error}
+docx.merge.pdf-failed	ส่งออกเอกสารที่ผสานเป็น PDF ไม่สำเร็จ: {error}
+docx.merge.printing	กำลังประมวลผลเอกสารที่ผสาน…
+docx.section.chapter	รวมหมายเลขบทในหมายเลขหน้า
+docx.section.chapter-none	ไม่รวม
+docx.section.chapter-level-1	หมายเลขหัวเรื่อง 1
+docx.section.chapter-level-2	หมายเลขหัวเรื่อง 2
+docx.section.chapter-level-3	หมายเลขหัวเรื่อง 3
+docx.section.chapter-sep-hyphen	ตัวคั่น: ขีด (-)
+docx.section.chapter-sep-period	ตัวคั่น: จุด (.)
+docx.section.chapter-sep-colon	ตัวคั่น: โคลอน (:)
+docx.section.chapter-sep-emdash	ตัวคั่น: ขีดยาว
+docx.section.chapter-sep-endash	ตัวคั่น: ขีดกลาง
+docx.view.dark-page	โหมดมืด (หน้า)
+docx.notes.separator-footnote	ตัวคั่นเชิงอรรถ
+docx.notes.separator-endnote	ตัวคั่นเชิงท้ายเรื่อง
+docx.notes.separator-standard	เส้นสั้น
+docx.notes.separator-full	เส้นตลอดข้อความ
+docx.notes.separator-none	ไม่มี
+docx.language.no-proof	ไม่ตรวจสอบการสะกดคำ
+docx.bullet.picture	สัญลักษณ์แสดงหัวข้อย่อยเป็นรูปภาพ…
+docx.text-box-panel.line-style	รูปแบบเส้น
+docx.text-box-panel.line-solid	ทึบ
+docx.text-box-panel.line-dash	เส้นประ
+docx.text-box-panel.line-dot	จุด
+docx.text-box-panel.line-dash-dot	ขีด-จุด
+docx.text-box-panel.gradient	การไล่สี
+docx.text-box-panel.shadow	เงา
+docx.text-box-panel.glow	การเรืองแสง
+docx.text-box-panel.soft-edge	ขอบนุ่ม
+docx.text-box-panel.reflection	การสะท้อน
+docx.footnote.next	เชิงอรรถถัดไป
+docx.footnote.previous	เชิงอรรถก่อนหน้า
+docx.notes.show	แสดงบันทึกย่อ
+docx.comments.next	ความคิดเห็นถัดไป
+docx.comments.previous	ความคิดเห็นก่อนหน้า
+docx.blank-page	หน้าว่าง
+docx.picture.reset	รีเซ็ตรูปภาพ
+docx.text-box-panel.shape-styles	สไตล์รูปร่าง
+docx.cover	หน้าปก
+docx.cover.1	เรียบง่าย
+docx.cover.2	แถบ
+docx.cover.3	ทันสมัย
+docx.cover.title-placeholder	ชื่อเอกสาร
+docx.cover.inserted	แทรกหน้าปกแล้ว
+docx.picture.compress	บีบอัดรูปภาพ…
+docx.compress.title	บีบอัดรูปภาพ
+docx.compress.options	ตัวเลือกการบีบอัด
+docx.compress.apply-only-selected	ใช้กับรูปภาพนี้เท่านั้น
+docx.compress.delete-cropped	ลบบริเวณที่ครอบตัดของรูปภาพ
+docx.compress.resolution	ความละเอียด
+docx.compress.hd-330-ppi	HD (330 ppi)
+docx.compress.print-220-ppi	การพิมพ์ (220 ppi)
+docx.compress.web-150-ppi	เว็บ (150 ppi)
+docx.compress.email-96-ppi	อีเมล (96 ppi)
+docx.compress.no-smaller	ไม่มีรูปภาพที่ย่อขนาดได้
+docx.compress.compressed-n	บีบอัดรูปภาพ {n} รูป ({before} KB → {after} KB)
+docx.options.image-quality	ขนาดและคุณภาพรูปภาพ…
+docx.options.image-quality.heading	ขนาดและคุณภาพรูปภาพ
+docx.options.image.do-not-compress	ไม่บีบอัดรูปภาพในไฟล์
+docx.options.image.discard-cropped	ทิ้งข้อมูลการแก้ไข
+docx.options.image.default-resolution	ความละเอียดเริ่มต้น
+docx.options.image.res-high-fidelity	ความเที่ยงตรงสูง
+docx.options.image.res-hd	HD (330 ppi)
+docx.options.image.res-print	การพิมพ์ (220 ppi)
+docx.options.image.res-web	เว็บ (150 ppi)
+docx.options.image.res-email	อีเมล (96 ppi)
+docx.options.autorecover	ตัวเลือกการกู้คืนอัตโนมัติและการบันทึก…
+docx.options.autorecover.interval	บันทึกข้อมูลการกู้คืนอัตโนมัติทุก
+docx.options.save-frequency.default	ช่วงเวลาเริ่มต้น (ใช้การตั้งค่าของแอป)
+docx.options.save-frequency.5min	ทุก 5 นาที
+docx.options.save-frequency.10min	ทุก 10 นาที
+docx.options.save-frequency.15min	ทุก 15 นาที
+docx.options.save-frequency.20min	ทุก 20 นาที
+docx.options.save-frequency.30min	ทุก 30 นาที
+docx.options.save-frequency.off	ปิดการกู้คืนอัตโนมัติสำหรับเอกสารนี้
+docx.options.autorecover.disable-doc	ปิดการกู้คืนอัตโนมัติเฉพาะเอกสารนี้
+docx.options.font-embedding	ฝังแบบอักษรในไฟล์…
+docx.options.font.embed	ฝังแบบอักษรในไฟล์
+docx.options.font.save-subset	ฝังเฉพาะอักขระที่ใช้ในเอกสาร (ดีที่สุดสำหรับลดขนาดไฟล์)
+docx.options.font.embed-system	ไม่ฝังแบบอักษรระบบทั่วไป
+docx.options.compatibility	ตัวเลือกความเข้ากันได้…
+docx.options.compat.mode	จัดเค้าโครงเอกสารนี้เหมือนสร้างใน
+docx.options.compat.mode-word2013	Microsoft Word 2013-2021 / 365 (โหมด 15)
+docx.options.compat.mode-word2010	Microsoft Word 2010 (โหมด 14)
+docx.options.compat.mode-word2007	Microsoft Word 2007 (โหมด 12)
+docx.options.compat.mode-word2003	Microsoft Word 2003 (โหมด 11)
+docx.options.compat.use-fe-layout	ใช้กฎการตัดบรรทัดของเอเชียตะวันออก
+docx.options.compat.shift-return	ไม่ขยายช่องว่างอักขระในบรรทัดที่ลงท้ายด้วย SHIFT-RETURN
+docx.drop-cap	อักษรขึ้นต้นย่อหน้า
+docx.drop-cap.none	ไม่มี
+docx.drop-cap.drop	วางในย่อหน้า
+docx.drop-cap.margin	ในระยะขอบ
+docx.drop-cap.lines	จำนวนบรรทัดที่ลด
+docx.drop-cap.lines.2	2 บรรทัด
+docx.drop-cap.lines.3	3 บรรทัด
+docx.drop-cap.lines.4	4 บรรทัด
+docx.drop-cap.lines.5	5 บรรทัด
+docx.drop-cap.distance	ระยะห่างจากข้อความ
+docx.drop-cap.distance.0	0 พอยต์
+docx.drop-cap.distance.3	3 พอยต์
+docx.drop-cap.distance.6	6 พอยต์
+docx.drop-cap.distance.12	12 พอยต์
+docx.shape.align-text	จัดแนวข้อความ
+docx.shape.align-text.top	บน
+docx.shape.align-text.middle	กลาง
+docx.shape.align-text.bottom	ล่าง
+docx.design.effects	เอฟเฟกต์
+docx.design.effects.applied	เปลี่ยนเอฟเฟกต์ธีมเป็น "{name}" แล้ว
+docx.design.effects.office	Office (มาตรฐาน)
+docx.design.effects.office_2007_2010	Office 2007 - 2010
+docx.design.effects.metro	Metro
+docx.design.effects.aspect	Aspect
+docx.design.effects.apex	Apex
+docx.design.effects.slate	Slate
+docx.design.effects.median	Median
+docx.design.effects.glossy	Glossy
+docx.design.effects.bubbles	Bubbles
+docx.design.effects.shadow	เงา
+docx.merge.check-errors	ตรวจหาข้อผิดพลาด
+docx.merge-panel.check-errors	ตรวจหาข้อผิดพลาด
+docx.merge-panel.error-check.no-recipients	ยังไม่ได้โหลดรายการผู้รับ
+docx.merge-panel.error-check.no-fields	ไม่พบฟิลด์การผสานจดหมายในเอกสาร
+docx.merge-panel.error-check.missing-fields	ไม่พบฟิลด์ในรายการผู้รับ: {fields}
+docx.merge-panel.error-check.empty-records	พบระเบียนว่าง {count} รายการ
+docx.merge-panel.error-check.passed	ไม่พบข้อผิดพลาดในการผสานจดหมาย ({count} ระเบียน, {field_count} ฟิลด์)
+docx.picture.artistic-effects	เอฟเฟกต์ศิลปะ
+docx.picture.artistic-effects.applied	ใช้เอฟเฟกต์ศิลปะแล้ว
+docx.picture.artistic-effects.none	ไม่มี
+docx.picture.artistic-effects.marker	ปากกามาร์กเกอร์
+docx.picture.artistic-effects.pencil-grayscale	ดินสอระดับเทา
+docx.picture.artistic-effects.chalk-sketch	ร่างด้วยชอล์ก
+docx.picture.artistic-effects.blur	เบลอ
+docx.picture.artistic-effects.glass	กระจก
+docx.picture.artistic-effects.paint-strokes	จังหวะพู่กัน
+docx.picture.artistic-effects.cutout	ตัดขอบ
+docx.picture.artistic-effects.mosaic-bubbles	ฟองโมเสก
+docx.picture.artistic-effects.glow-edges	ขอบเรืองแสง
+docx.picture.styles	สไตล์รูปภาพ
+docx.picture.styles.applied	ใช้สไตล์รูปภาพแล้ว
+docx.picture.styles.simple-white	กรอบเรียบง่าย สีขาว
+docx.picture.styles.simple-black	กรอบเรียบง่าย สีดำ
+docx.picture.styles.thick-black	กรอบหนา สีดำ
+docx.picture.styles.round-rect	สี่เหลี่ยมผืนผ้ามุมมน
+docx.picture.styles.ellipse	วงรี
+docx.picture.styles.soft-edge	กรอบขอบนุ่ม
+docx.picture.styles.drop-shadow	กรอบเงาตก
+docx.picture.styles.reflection	กรอบสะท้อน
+docx.picture.effects	เอฟเฟกต์รูปภาพ
+docx.picture.effects.applied	ใช้เอฟเฟกต์รูปภาพแล้ว
+docx.picture.effects.shadow	เงา
+docx.picture.effects.shadow.none	ไม่มี
+docx.picture.effects.shadow.outer	ด้านนอก
+docx.picture.effects.shadow.inner	ด้านใน
+docx.picture.effects.reflection	การสะท้อน
+docx.picture.effects.reflection.none	ไม่มี
+docx.picture.effects.reflection.tight	การสะท้อนแนบชิด
+docx.picture.effects.reflection.half	การสะท้อนครึ่งหนึ่ง
+docx.picture.effects.glow	การเรืองแสง
+docx.picture.effects.glow.none	ไม่มี
+docx.picture.effects.glow.blue	น้ำเงิน
+docx.picture.effects.glow.orange	ส้ม
+docx.picture.effects.glow.yellow	เหลือง
+docx.picture.effects.soft-edge	ขอบนุ่ม
+docx.picture.effects.soft-edge.none	ไม่มี
+docx.picture.effects.soft-edge.1pt	1 พอยต์
+docx.picture.effects.soft-edge.2_5pt	2.5 พอยต์
+docx.picture.effects.soft-edge.5pt	5 พอยต์
+docx.picture.effects.soft-edge.10pt	10 พอยต์
+docx.picture.effects.soft-edge.25pt	25 พอยต์
+docx.picture.effects.soft-edge.50pt	50 พอยต์
+docx.picture.remove-background	ลบพื้นหลัง (สีโปร่งใส)
+docx.picture.remove-background.applied	ตั้งสีพื้นหลังโปร่งใสของรูปภาพแล้ว
+docx.picture.remove-background.reset	รีเซ็ตสีพื้นหลังโปร่งใสของรูปภาพแล้ว
+docx.shape.edit-shape	แก้ไขรูปร่าง
+docx.shape.edit-shape.applied	เปลี่ยนรูปทรงของรูปร่างแล้ว
+docx.shape.edit-shape.change-shape	เปลี่ยนรูปร่าง
+docx.shape.edit-shape.rect	สี่เหลี่ยมผืนผ้า
+docx.shape.edit-shape.round-rect	สี่เหลี่ยมผืนผ้ามุมมน
+docx.shape.edit-shape.ellipse	วงรี
+docx.shape.edit-shape.triangle	สามเหลี่ยมหน้าจั่ว
+docx.shape.edit-shape.diamond	ข้าวหลามตัด
+docx.shape.edit-shape.right-arrow	ลูกศรชี้ขวา
+docx.shape.edit-shape.heart	หัวใจ
+docx.shape.edit-shape.star5	ดาวห้าแฉก
+docx.shape.edit-shape.callout	คำอธิบายสี่เหลี่ยมมุมมน
+docx.shape.edit-shape.edit-points	แก้ไขจุด
+docx.shape.edit-shape.points-on	เริ่มแก้ไขจุดของรูปร่างแล้ว
+docx.shape.edit-shape.points-off	แก้ไขจุดของรูปร่างเสร็จแล้ว
+docx.shape.wordart-styles	สไตล์ WordArt
+docx.shape.wordart-styles.applied	ใช้สไตล์ WordArt แล้ว
+docx.shape.wordart-styles.style1	เติม: ดำ, ข้อความ 1
+docx.shape.wordart-styles.style2	เติม: น้ำเงิน, เน้น 1, เงา
+docx.shape.wordart-styles.style3	เติม: ส้ม, เน้น 2, เส้นขอบ
+docx.shape.wordart-styles.style4	เติม: ม่วง, การสะท้อน
+docx.shape.wordart-styles.style5	เติม: ทอง, เน้น 4, หนา
+docx.shape.text-effects	เอฟเฟกต์ข้อความ
+docx.shape.text-effects.applied	ใช้เอฟเฟกต์ข้อความแล้ว
+docx.shape.text-effects.fill	การเติมข้อความ
+docx.shape.text-effects.fill.black	ดำ
+docx.shape.text-effects.fill.blue	น้ำเงิน
+docx.shape.text-effects.fill.orange	ส้ม
+docx.shape.text-effects.fill.red	แดง
+docx.shape.text-effects.fill.green	เขียว
+docx.shape.text-effects.fill.white	ขาว
+docx.shape.text-effects.outline	เส้นขอบข้อความ
+docx.shape.text-effects.outline.none	ไม่มีเส้นรอบนอก
+docx.shape.text-effects.outline.black	ดำ
+docx.shape.text-effects.outline.blue	น้ำเงิน
+docx.shape.text-effects.outline.orange	ส้ม
+docx.shape.text-effects.shadow	เงา
+docx.shape.text-effects.shadow.none	ไม่มี
+docx.shape.text-effects.shadow.outer	ด้านนอก
+docx.shape.text-effects.shadow.inner	ด้านใน
+docx.shape.text-effects.reflection	การสะท้อน
+docx.shape.text-effects.glow	การเรืองแสง
+docx.reference.insert-citation	แทรกการอ้างอิง
+docx.reference.bibliography	บรรณานุกรม
+docx.reference.bibliography.update	อัปเดตบรรณานุกรม
+docx.reference.citation.inserted	แทรกการอ้างอิง "{tag}" แล้ว
+docx.reference.bibliography.inserted	แทรกบรรณานุกรม ({count} รายการ) แล้ว
+docx.reference.bibliography.updated	อัปเดตบรรณานุกรม ({count} รายการ) แล้ว
+docx.reference.bibliography.heading	บรรณานุกรม
+docx.reference.bibliography.no-citations	ไม่มีแหล่งอ้างอิงในเอกสารปัจจุบัน
+docx.reference.citation.default-tag	แหล่งอ้างอิง
+docx.quick-parts	ส่วนประกอบด่วน
+docx.quick-parts.panel	บานหน้าต่างส่วนประกอบด่วน...
+docx.quick-parts.autotext	ข้อความอัตโนมัติ
+docx.quick-parts.prop	คุณสมบัติเอกสาร
+docx.quick-parts.prop.title	ชื่อเรื่อง
+docx.quick-parts.prop.author	ผู้เขียน
+docx.quick-parts.prop.subject	หัวเรื่อง
+docx.quick-parts.prop.company	บริษัท
+docx.quick-parts.prop.comments	ความคิดเห็น
+docx.quick-parts.prop.createdate	วันที่สร้าง
+docx.quick-parts.prop.savedate	วันที่บันทึก
+docx.quick-parts.prop.page	หมายเลขหน้า
+docx.quick-parts.prop.numpages	จำนวนหน้ารวม
+docx.quick-parts.prop.filename	ชื่อไฟล์
+docx.quick-parts.field	ฟิลด์...
+docx.quick-parts.organizer	ตัวจัดระเบียบบล็อกการสร้าง...
+docx.quick-parts.author	ผู้เขียน
+docx.quick-parts.title	ชื่อเรื่อง
+docx.quick-parts.subject	หัวเรื่อง
+docx.quick-parts.createdate	วันที่สร้าง
+docx.quick-parts.filename	ชื่อไฟล์
+docx.quick-parts.numpages	จำนวนหน้า
+docx.quick-parts.save-selection	บันทึกการเลือกไปยังแกลเลอรีส่วนประกอบด่วน...
+docx.quick-parts.building-blocks	บล็อกการสร้างและข้อความอัตโนมัติ
+docx.quick-parts.name	ชื่อ
+docx.quick-parts.gallery	แกลเลอรี
+docx.quick-parts.category	หมวดหมู่
+docx.quick-parts.description	คำอธิบาย
+docx.quick-parts.content	เนื้อหา
+docx.quick-parts.scope	บันทึกใน
+docx.quick-parts.options	ตัวเลือก
+docx.quick-parts.save	บันทึก
+docx.quick-parts.cancel	ยกเลิก
+docx.quick-parts.insert	แทรก
+docx.quick-parts.delete	ลบ
+docx.quick-parts.filter-placeholder	ค้นหาบล็อกการสร้าง...
+docx.quick-parts.no-blocks	ยังไม่มีการลงทะเบียนบล็อกการสร้าง
+docx.math.panel	บานหน้าต่างสมการ...
+docx.math.builtin	สมการในตัว
+docx.math.builtin.quadratic	สูตรกำลังสอง
+docx.math.builtin.binomial	ทฤษฎีบททวินาม
+docx.math.builtin.circle-area	พื้นที่วงกลม
+docx.math.builtin.pythagorean	ทฤษฎีบทพีทาโกรัส
+docx.math.builtin.fourier	อนุกรมฟูเรียร์
+docx.math.builtin.taylor	การกระจายเทย์เลอร์
+docx.math.structures	โครงสร้าง
+docx.math.convert	การแปลง
+docx.math.struct.fraction	เศษส่วน
+docx.math.struct.script	ตัวยก/ตัวห้อย
+docx.math.struct.radical	เครื่องหมายกรณฑ์
+docx.math.struct.integral	อินทิกรัล
+docx.math.struct.large-op	ตัวดำเนินการขนาดใหญ่
+docx.math.struct.brackets	วงเล็บ
+docx.math.struct.function	ฟังก์ชัน
+docx.math.struct.accent	เครื่องหมายกำกับ
+docx.math.struct.limit	ขีดจำกัด
+docx.math.struct.matrix	เมทริกซ์
+docx.math.convert.professional	แบบมืออาชีพ (2D)
+docx.math.convert.linear	แบบเส้น (1D)
+docx.math.convert.display	แสดงผล
+docx.math.convert.inline	ในบรรทัด
+docx.math.mode.unicodemath	UnicodeMath
+docx.math.mode.latex	LaTeX
+docx.math.mode.display	แสดงผล
+docx.math.insert	แทรกสมการ
+docx.math.error.empty	โปรดป้อนนิพจน์คณิตศาสตร์
+docx.math.error.invalid	นิพจน์คณิตศาสตร์ไม่ถูกต้อง
+docx.math.title	สมการ
+docx.math.hint	ป้อนสมการ (UnicodeMath หรือ LaTeX)
+docx.math.format-label	รูปแบบการป้อน
+docx.math.layout-label	เค้าโครง
+docx.quick-parts.doc-property	คุณสมบัติเอกสาร
+docx.quick-parts.custom-field	รหัสฟิลด์กำหนดเอง
+docx.math.inline	ในบรรทัด
+docx.math.display	แสดงผล
+docx.insert.icon	ไอคอน…
+docx.insert.smartart	SmartArt
+docx.insert.wordart	WordArt
+docx.insert.wordart-styles	สไตล์ WordArt
+docx.wordart.style1	สไตล์ 1
+docx.wordart.style2	สไตล์ 2
+docx.wordart.style3	สไตล์ 3
+docx.wordart.style4	สไตล์ 4
+docx.wordart.style5	สไตล์ 5
+docx.wordart.style6	สไตล์ 6
+_docx.smartart-step-1	ขั้นตอนที่ 1
+_docx.smartart-step-2	ขั้นตอนที่ 2
+_docx.smartart-step-3	ขั้นตอนที่ 3
+_docx.smartart-item-1	รายการ 1
+_docx.smartart-item-2	รายการ 2
+_docx.smartart-item-3	รายการ 3
+_docx.smartart-phase-1	ระยะที่ 1
+_docx.smartart-phase-2	ระยะที่ 2
+_docx.smartart-phase-3	ระยะที่ 3
+_docx.smartart-leader	หัวหน้า
+_docx.smartart-manager	ผู้จัดการ
+_docx.smartart-member	สมาชิก
+_docx.smartart-elem-a	องค์ประกอบ A
+_docx.smartart-elem-b	องค์ประกอบ B
+_docx.smartart-quad-1	ส่วนที่ 1
+_docx.smartart-quad-2	ส่วนที่ 2
+_docx.smartart-quad-3	ส่วนที่ 3
+_docx.smartart-quad-4	ส่วนที่ 4
+_docx.smartart-top	บน
+_docx.smartart-middle	กลาง
+_docx.smartart-base	ฐาน
+docx.insert.icon-categories	ไอคอนตามหมวดหมู่…
+docx.inspect-document	ตรวจสอบเอกสาร…
+docx.inspect-panel.title	ตัวตรวจสอบเอกสาร
+docx.inspect-panel.inspect-hint	ตรวจสอบเอกสารหาข้อมูลส่วนบุคคลและเนื้อหาที่ซ่อน แล้วลบออก
+docx.inspect-panel.document-properties	คุณสมบัติเอกสารและข้อมูลส่วนบุคคล
+docx.inspect-panel.removed-properties	ลบคุณสมบัติเอกสารและข้อมูลส่วนบุคคลแล้ว
+docx.inspect-panel.no-properties	ไม่พบคุณสมบัติเอกสารหรือข้อมูลส่วนบุคคล
+docx.inspect-panel.comments	ความคิดเห็น
+docx.inspect-panel.removed-comments	ลบความคิดเห็นทั้งหมดแล้ว
+docx.inspect-panel.no-comments	ไม่พบความคิดเห็น
+docx.inspect-panel.revisions	การแก้ไขและการติดตามการเปลี่ยนแปลง
+docx.inspect-panel.removed-revisions	ยอมรับการแก้ไขทั้งหมดแล้ว
+docx.inspect-panel.no-revisions	ไม่พบการแก้ไข
+docx.inspect-panel.headers-footers	ส่วนหัวและส่วนท้าย
+docx.inspect-panel.removed-headers-footers	ลบส่วนหัวและส่วนท้ายทั้งหมดแล้ว
+docx.inspect-panel.no-headers-footers	ไม่พบส่วนหัวหรือส่วนท้าย
+docx.inspect-panel.hidden-text	ข้อความที่ซ่อน
+docx.inspect-panel.removed-hidden-text	ลบข้อความที่ซ่อนทั้งหมดแล้ว
+docx.inspect-panel.no-hidden-text	ไม่พบข้อความที่ซ่อน
+docx.inspect.remove-all	ลบทั้งหมด
+docx.inspect-panel.reinspect	ตรวจสอบอีกครั้ง
+docx.inspect-panel.reinspection-complete	ตรวจสอบอีกครั้งเสร็จแล้ว
+docx.compat.title	ตัวตรวจสอบความเข้ากันได้
+docx.compat.summary-hint	ตรวจหาคุณสมบัติที่อาจสูญหายหรือลดคุณภาพใน Word เวอร์ชันก่อนหน้า
+docx.compat.recheck	ตรวจสอบอีกครั้ง
+docx.compat.no-issues	ไม่พบปัญหาด้านความเข้ากันได้
+docx.compat.clean-desc	เอกสารนี้เข้ากันได้กับ Word เวอร์ชันก่อนหน้าอย่างสมบูรณ์
+docx.compat.significant-loss	สูญเสียฟังก์ชันการทำงานอย่างมาก
+docx.compat.minor-loss	สูญเสียความถูกต้องของการแสดงผลเล็กน้อย
+docx.compat.jump	ไปที่
+docx.compat.math-title	สมการ (OMML)
+docx.compat.math-desc	สมการจะถูกแปลงเป็นรูปภาพ และแก้ไขไม่ได้ใน Word เวอร์ชันก่อน Office 2007
+docx.compat.smartart-title	กราฟิก SmartArt
+docx.compat.smartart-desc	กราฟิก SmartArt จะถูกแปลงเป็นออบเจ็กต์รูปวาดเดียว และแก้ไขไม่ได้อีกต่อไป
+docx.compat.content-control-title	ตัวควบคุมเนื้อหา
+docx.compat.content-control-desc	ตัวควบคุมเนื้อหาจะถูกแปลงเป็นข้อความมาตรฐาน และคุณสมบัติกับการป้องกันจะหายไป
+docx.compat.text-effects-title	เอฟเฟกต์แบบอักษรขั้นสูงและคุณสมบัติ OpenType
+docx.compat.text-effects-desc	คุณสมบัติ OpenType และเอฟเฟกต์แบบอักษรไม่รองรับในเวอร์ชันก่อนหน้า และจะแสดงเป็นข้อความมาตรฐาน
+docx.compat.shape-effects-title	เอฟเฟกต์รูปร่างขั้นสูง
+docx.compat.shape-effects-desc	การสะท้อน ขอบนุ่ม และเอฟเฟกต์ 3 มิติของรูปร่างจะถูกทำให้ง่ายขึ้นหรือลบออกในเวอร์ชันก่อนหน้า
+_docx.title-value	ชื่อเรื่อง: {value}
+_docx.author-value	ผู้เขียน: {value}
+_docx.subject-value	หัวเรื่อง: {value}
+_docx.keywords-value	คำสำคัญ: {value}
+_docx.comments-value	ความคิดเห็น: {value}
+_docx.category-value	หมวดหมู่: {value}
+_docx.manager-value	ผู้จัดการ: {value}
+_docx.company-value	บริษัท: {value}
+_docx.last-modified-by-value	แก้ไขล่าสุดโดย: {value}
+_docx.custom-properties-count	คุณสมบัติกำหนดเอง ({count})
+_docx.found-details	พบ: {details}
+_docx.count-comments-found	พบความคิดเห็น {count} รายการ
+_docx.count-revisions-found	พบการติดตามการเปลี่ยนแปลง {count} รายการ
+_docx.count-headers-footers-found	พบส่วนหัวและส่วนท้าย {count} รายการ
+_docx.count-hidden-text-found	พบข้อความที่ซ่อน {count} ช่วง
+_docx.items	รายการ
+_docx.para-item	ย่อหน้า {para}
+docx.print-settings	การตั้งค่าการพิมพ์…
+docx.print-panel.title	การตั้งค่าการพิมพ์
+docx.print-panel.section.range	ช่วงที่พิมพ์
+docx.print-panel.range.all	พิมพ์ทุกหน้า
+docx.print-panel.range.current	พิมพ์หน้าปัจจุบัน
+docx.print-panel.range.selection	พิมพ์ที่เลือก
+docx.print-panel.range.custom	ช่วงกำหนดเอง
+docx.print-panel.custom-placeholder	เช่น 1-3, 5, s2, p1s2-p3s2
+docx.print-panel.custom-hint	ป้อนหมายเลขหน้าและ/หรือหมายเลขส่วน (เช่น 1-3, 5, s2, p1s2-p3s2)
+docx.print-panel.section.subset	การเลือกหน้า
+docx.print-panel.subset.all	ทุกหน้าในช่วง
+docx.print-panel.subset.odd	พิมพ์เฉพาะหน้าคี่
+docx.print-panel.subset.even	พิมพ์เฉพาะหน้าคู่
+docx.print-panel.section.copies-duplex	สำเนาและการพิมพ์สองหน้า
+docx.print-panel.copies	จำนวนสำเนา
+docx.print-panel.collate	เรียงชุด (1,2,3  1,2,3)
+docx.print-panel.duplex.one-sided	พิมพ์ด้านเดียว
+docx.print-panel.duplex.both-long	พิมพ์สองด้าน (ขอบยาว)
+docx.print-panel.duplex.both-short	พิมพ์สองด้าน (ขอบสั้น)
+docx.print-panel.duplex.manual	พิมพ์สองด้านด้วยตนเอง
+docx.print-panel.section.nup	หน้าต่อแผ่น
+docx.print-panel.nup.1	1 หน้าต่อแผ่น
+docx.print-panel.nup.2	2 หน้าต่อแผ่น
+docx.print-panel.nup.4	4 หน้าต่อแผ่น
+docx.print-panel.nup.6	6 หน้าต่อแผ่น
+docx.print-panel.nup.8	8 หน้าต่อแผ่น
+docx.print-panel.nup.16	16 หน้าต่อแผ่น
+docx.print-panel.page-border	วาดเส้นขอบหน้า
+docx.print-panel.section.options	ตัวเลือกการพิมพ์
+docx.print-panel.summary	{pages} จาก {total} หน้า ({copies} สำเนา)
+docx.print-panel.print	พิมพ์
+docx.print-panel.no-pages-selected	ไม่ได้เลือกหน้าที่จะพิมพ์
+docx.print-panel.invalid-range-token	การระบุหน้าไม่ถูกต้อง: '{token}'
+docx.print-panel.section-not-found	ไม่พบส่วนที่ระบุ: '{section}'
+docx.print-panel.page-in-section-not-found	ไม่พบหน้า {page} ในส่วน {section}
+docx.print-panel.page-out-of-range	หน้า {page} ที่ระบุอยู่นอกช่วง (รวม {total} หน้า)
+docx.reference.source-manager	ตัวจัดการแหล่งอ้างอิง…
+docx.source-manager.title	ตัวจัดการแหล่งอ้างอิง
+docx.source-manager.master-list	รายการหลัก
+docx.source-manager.current-list	รายการปัจจุบัน
+docx.source-manager.copy-to-current	คัดลอกไปยังเอกสาร
+docx.source-manager.copy-to-master	คัดลอกไปยังรายการหลัก
+docx.source-manager.new	ใหม่…
+docx.source-manager.edit	แก้ไข…
+docx.source-manager.delete	ลบ
+docx.source-manager.insert-citation	แทรกการอ้างอิง
+docx.source-manager.preview-title	ตัวอย่าง
+docx.source-manager.citation-preview	การอ้างอิง
+docx.source-manager.bib-preview	บรรณานุกรม
+docx.source-manager.form.new-title	สร้างแหล่งอ้างอิง
+docx.source-manager.form.edit-title	แก้ไขแหล่งอ้างอิง
+docx.source-manager.form.tag	ชื่อแท็ก
+docx.source-manager.form.type	ประเภทแหล่งอ้างอิง
+docx.source-manager.form.author	ผู้เขียน
+docx.source-manager.form.title	ชื่อเรื่อง
+docx.source-manager.form.year	ปี
+docx.source-manager.form.publisher	สำนักพิมพ์
+docx.source-manager.form.city	เมือง
+docx.source-manager.form.url	URL
+docx.source-manager.form.save	บันทึก
+docx.source-manager.filter-placeholder	ค้นหา (แท็ก ผู้เขียน ชื่อเรื่อง)…
+docx.reference.source.type.book	หนังสือ
+docx.reference.source.type.book-section	ตอนในหนังสือ
+docx.reference.source.type.journal-article	บทความวารสาร
+docx.reference.source.type.report	รายงาน
+docx.reference.source.type.website	เว็บไซต์
+docx.reference.source.type.proceedings	เอกสารการประชุม
+docx.reference.source.type.misc	อื่นๆ
+docx.review.spelling-grammar	การสะกดคำและไวยากรณ์…
+docx.review.thesaurus	พจนานุกรมคำพ้อง…
+docx.thesaurus.title	พจนานุกรมคำพ้อง
+docx.thesaurus.search-placeholder	ป้อนคำที่จะค้นหา…
+docx.thesaurus.search-btn	ค้นหา
+docx.thesaurus.insert	แทรก
+docx.thesaurus.insert-tooltip	แทนที่ข้อความที่เลือกด้วยคำพ้องนี้
+docx.thesaurus.copy-tooltip	คัดลอกไปยังคลิปบอร์ด
+docx.thesaurus.lookup-tooltip	ค้นหาคำพ้องของคำนี้
+docx.thesaurus.no-results	ไม่พบคำพ้องของ "{word}"
+docx.thesaurus.hint	ลองค้นหาด้วยคำอื่นหรือรูปแบบพื้นฐาน
+docx.thesaurus.empty-prompt	เลือกคำในเอกสารหรือพิมพ์คำด้านบนเพื่อค้นหา
+docx.thesaurus.no-selection-error	ไม่ได้เลือกข้อความหรือคำที่จะแทนที่
+docx.thesaurus.replaced-msg	แทนที่ด้วย "{word}" แล้ว
+docx.thesaurus.copied-msg	คัดลอก "{word}" ไปยังคลิปบอร์ดแล้ว
+docx.view.immersive-reader	ตัวอ่านแบบดื่มด่ำ
+docx.immersive.title	ตัวอ่านแบบดื่มด่ำ
+docx.immersive.close	✕ ปิดตัวอ่านแบบดื่มด่ำ
+docx.immersive.column-width	ความกว้างคอลัมน์
+docx.immersive.width.very-narrow	แคบมาก
+docx.immersive.width.narrow	แคบ
+docx.immersive.width.moderate	ปานกลาง
+docx.immersive.width.wide	กว้าง
+docx.immersive.page-color	สีหน้ากระดาษ
+docx.immersive.color.none	ไม่มี
+docx.immersive.color.sepia	ซีเปีย
+docx.immersive.color.inverse	กลับสี
+docx.immersive.color.soft-yellow	เหลืองอ่อน
+docx.immersive.color.soft-blue	น้ำเงินอ่อน
+docx.immersive.text-spacing	ระยะห่างข้อความ
+docx.immersive.syllables	พยางค์
+docx.immersive.syllables-active	แสดงพยางค์อยู่
+docx.immersive.line-focus	โฟกัสบรรทัด
+docx.immersive.focus.off	ไม่มี
+docx.immersive.focus.one-line	1 บรรทัด
+docx.immersive.focus.three-lines	3 บรรทัด
+docx.immersive.focus.five-lines	5 บรรทัด
+docx.immersive.focus.up	บรรทัดก่อนหน้า
+docx.immersive.focus.down	บรรทัดถัดไป
+docx.view.mini-toolbar	แถบเครื่องมือขนาดเล็ก
+docx.mini.grow-font	เพิ่มขนาดแบบอักษร
+docx.mini.shrink-font	ลดขนาดแบบอักษร
+docx.mini.bold	หนา
+docx.mini.italic	เอียง
+docx.mini.underline	ขีดเส้นใต้
+docx.mini.strikethrough	ขีดฆ่า
+docx.mini.highlight	สีไฮไลท์ข้อความ
+docx.mini.font-color	สีแบบอักษร
+docx.mini.bullet	สัญลักษณ์แสดงหัวข้อย่อย
+docx.mini.numbered	การใส่หมายเลข
+docx.mini.format-painter	ตัวคัดลอกรูปแบบ
+docx.view.screentips	คำแนะนำหน้าจอ
+docx.view.screentips.show-descriptions	แสดงคำอธิบายคุณสมบัติในคำแนะนำหน้าจอ
+docx.view.screentips.dont-show-descriptions	ไม่แสดงคำอธิบายคุณสมบัติในคำแนะนำหน้าจอ
+docx.view.screentips.dont-show	ไม่แสดงคำแนะนำหน้าจอ
+docx.tip.desc.bold	ทำให้ข้อความของคุณเป็นตัวหนา
+docx.tip.desc.italic	ทำให้ข้อความของคุณเป็นตัวเอียง
+docx.tip.desc.underline	ขีดเส้นใต้ข้อความของคุณ
+docx.tip.desc.strikethrough	ขีดฆ่าสิ่งที่ต้องการโดยลากเส้นผ่าน
+docx.tip.desc.highlight	ทำให้ข้อความเด่นด้วยการไฮไลท์สีสด
+docx.tip.desc.font-color	เปลี่ยนสีของข้อความ
+docx.edit.drag-select	ตัวเลือกการลากและการเลือก
+docx.edit.drag-drop	อนุญาตการแก้ไขข้อความแบบลากและวาง
+docx.edit.select-word	เมื่อเลือก ให้เลือกคำทั้งคำโดยอัตโนมัติ
+docx.file.repair	เปิดและซ่อมแซมเอกสาร…
+docx.repair.title	ซ่อมแซมเอกสาร
+docx.repair.desc	ซ่อมแซมไวยากรณ์ XML ส่วนที่หายไป และโครงสร้างเอกสารของเอกสาร Word (.docx) ที่เสียหายโดยอัตโนมัติ
+docx.repair.file-label	เอกสารที่จะซ่อมแซม
+docx.repair.browse-btn	เรียกดู…
+docx.repair.prompt-file	เลือกเอกสาร Word ที่เสียหาย
+docx.repair.mode-label	โหมดการซ่อมแซม
+docx.repair.mode-repair	เปิดและซ่อมแซม (มาตรฐาน)
+docx.repair.mode-repair-desc	แก้สมดุลแท็ก XML และสร้างส่วนที่หายไปใหม่ โดยคงการจัดรูปแบบไว้
+docx.repair.mode-recover-text	กู้คืนข้อความจากไฟล์ใดก็ได้
+docx.repair.mode-recover-text-desc	ดึงและกู้คืนข้อความและย่อหน้าทั้งหมดที่มีจากไฟล์ที่เสียหายใดก็ได้
+docx.repair.execute-btn	ซ่อมแซมและเปิด
+docx.repair.success-msg	ซ่อมแซมและเปิดเอกสารสำเร็จ
+docx.repair.error-no-file	โปรดระบุไฟล์ที่จะซ่อมแซม
+docx.repair.error-not-found	ไม่พบไฟล์ที่ระบุ
+docx.repair.error-read	อ่านไฟล์ไม่สำเร็จ
+docx.repair.error-failed	ซ่อมแซมไม่สำเร็จ
+docx.repair.close-btn	ปิด
+docx.repair.show-report-btn	แสดงรายงานการซ่อมแซม
+docx.repair.banner-default	ซ่อมแซมและเปิดเอกสารที่เสียหายแล้ว
+docx.repair.banner-tag	ซ่อมแซมแล้ว
+docx.repair.banner-advice	โปรดตรวจสอบเนื้อหาและบันทึกด้วยชื่อไฟล์ใหม่
+docx.repair.banner-close	ปิด
+docx.template.attach	เทมเพลตและส่วนเสริม…
+docx.template.title	เทมเพลตและส่วนเสริม
+docx.template.desc	แนบเทมเพลตเอกสารเพื่ออัปเดตสไตล์โดยอัตโนมัติ
+docx.template.current_status	เทมเพลตปัจจุบัน
+docx.template.attached_file	แนบแล้ว
+docx.template.normal_template	เทมเพลตปกติ (ค่าเริ่มต้น)
+docx.template.path_label	เส้นทางเทมเพลต (.dotx, .dotm, .docx)
+docx.template.path_placeholder	ป้อนเส้นทางไฟล์
+docx.template.apply	แนบ
+docx.template.detach	ถอดออก
+docx.template.link_styles	อัปเดตสไตล์เอกสารโดยอัตโนมัติ
+docx.template.link_styles_desc	อัปเดตสไตล์เอกสารจากเทมเพลตเมื่อเปิด (w:linkStyles)
+docx.template.update_now	อัปเดตสไตล์ตอนนี้
+docx.template.update_now_desc	นำเข้าสไตล์ล่าสุดจากไฟล์เทมเพลตที่ระบุทันที
+docx.template.attached	แนบเทมเพลตสำเร็จ
+docx.template.detached	ถอดเทมเพลตสำเร็จ
+docx.template.updated	อัปเดตสไตล์สำเร็จ
+docx.template.no_path	โปรดระบุเส้นทางไฟล์เทมเพลต
+docx.template.close	ปิด
+docx.list.define-style	กำหนดสไตล์รายการใหม่…
+docx.list.define-style.title	กำหนดสไตล์รายการใหม่
+docx.list.define-style.name	ชื่อ
+docx.list.define-style.name-placeholder	ชื่อสไตล์รายการ
+docx.list.define-style.level	ระดับที่จะแก้ไข
+docx.list.define-style.format	รูปแบบตัวเลขของระดับนี้
+docx.list.define-style.prefix	คำนำหน้า
+docx.list.define-style.suffix-text	คำต่อท้าย
+docx.list.define-style.start-at	เริ่มที่
+docx.list.define-style.align	การจัดแนว
+docx.list.define-style.follow-number	ตามด้วยหมายเลข
+docx.list.define-style.indent-left	การเยื้องซ้าย
+docx.list.define-style.indent-hanging	การเยื้องแบบแขวน
+docx.list.define-style.add	เพิ่ม
+docx.list.define-style.cancel	ยกเลิก
+docx.list.styles	สไตล์รายการ
+docx.list.styles.empty	(ไม่มีสไตล์รายการ)
+docx.align.left	ซ้าย
+docx.align.center	กึ่งกลาง
+docx.align.right	ขวา
+docx.file.convert	แปลงโหมดความเข้ากันได้
+docx.file.convert.done	แปลงเอกสารเป็นรูปแบบล่าสุด (Word 2013-2024) แล้ว
+docx.infobar.compat.title	[โหมดความเข้ากันได้]
+docx.infobar.compat.message	เอกสารนี้อยู่ในโหมดความเข้ากันได้ แปลงเป็นรูปแบบปัจจุบันเพื่อใช้คุณสมบัติใหม่ทั้งหมด
+docx.infobar.compat.convert	แปลงเป็นรูปแบบล่าสุด
+docx.compat.current-mode	รูปแบบเอกสารปัจจุบัน
+docx.design.themes	ธีม
+docx.design.themes.office	Office
+docx.design.themes.office_2013_2022	Office 2013 - 2022
+docx.design.themes.office_2007_2010	Office 2007 - 2010
+docx.design.themes.facet	Facet
+docx.design.themes.gallery	Gallery
+docx.design.themes.integral	Integral
+docx.design.themes.ion	Ion
+docx.design.themes.organic	Organic
+docx.design.themes.retrospect	Retrospect
+docx.design.themes.slice	Slice
+docx.design.themes.customize	แก้ไขสีและแบบอักษรของธีม…
+docx.design.themes.applied	ใช้ธีม "{name}" แล้ว
+docx.design.theme-colors	สี
+docx.design.theme-colors.office	Office
+docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
+docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
+docx.design.theme-colors.grayscale	ระดับเทา
+docx.design.theme-colors.blue_warm	น้ำเงินอุ่น
+docx.design.theme-colors.blue	น้ำเงิน
+docx.design.theme-colors.blue_green	น้ำเงินเขียว
+docx.design.theme-colors.green	เขียว
+docx.design.theme-colors.orange	ส้ม
+docx.design.theme-colors.red_orange	แดงส้ม
+docx.design.theme-colors.violet	ม่วงไวโอเลต
+docx.design.theme-colors.aspect	Aspect
+docx.design.theme-colors.median	Median
+docx.design.theme-colors.customize	ปรับแต่งสี…
+docx.design.theme-colors.applied	ใช้สีธีม "{name}" แล้ว
+docx.design.theme-colors.custom-applied	ใช้สีและแบบอักษรธีมที่กำหนดเองแล้ว
+docx.picture.edit-wrap-points	แก้ไขจุดการตัดข้อความ
+docx.picture.wrap-points.rect	สี่เหลี่ยมผืนผ้า
+docx.picture.wrap-points.diamond	ข้าวหลามตัด
+docx.picture.wrap-points.octagon	แปดเหลี่ยม
+docx.picture.wrap-points.inset	ฝังใน
+docx.picture.wrap-points.reset	รีเซ็ตจุดการตัดข้อความ
+docx.picture.wrap-points.add-vertex	เพิ่มจุดยอด
+docx.master-doc	เอกสารหลัก
+docx.master-doc.panel	เอกสารหลักและเอกสารย่อย…
+docx.master-doc.title	เอกสารหลักและเอกสารย่อย
+docx.master-doc.target-label	เส้นทางไฟล์เอกสารย่อย (.docx)
+docx.master-doc.insert	แทรกเอกสารย่อย
+docx.master-doc.create-from-heading	สร้างเอกสารย่อยจากหัวเรื่อง
+docx.master-doc.toggle-expand	ขยาย / ยุบเอกสารย่อย
+docx.master-doc.lock	ล็อกเอกสารย่อย
+docx.master-doc.unlink	ยกเลิกการเชื่อมโยงเอกสารย่อย (รวมเข้าเอกสารหลัก)
+docx.master-doc.merge	รวมเอกสารย่อยที่อยู่ติดกัน
+docx.master-doc.split	แยกเอกสารย่อย
+docx.master-doc.empty	(ไม่มีเอกสารย่อย)
+docx.master-doc.collapsed-tag	[ยุบแล้ว]
+docx.ink	วาด (หมึก)
+docx.ink.panel	เครื่องมือหมายเหตุหมึกและการวาด…
+docx.ink.title	วาด (หมึก)
+docx.ink.tools	เครื่องมือวาด
+docx.ink.pen	ปากกา
+docx.ink.pencil	ดินสอ
+docx.ink.highlighter	ปากกาไฮไลท์
+docx.ink.eraser	ยางลบ
+docx.ink.lasso	เลือกแบบลาสโซ
+docx.ink.draw-with-mouse	วาดด้วยการสัมผัส / เมาส์
+docx.ink.ink-to-shape	แปลงหมึกเป็นรูปร่าง (อัตโนมัติ)
+docx.ink.convert-now	แปลงหมึกที่เลือกเป็นรูปร่าง
+docx.ink.ink-editor	ตัวแก้ไขหมึก (ท่าทาง)
+docx.ink.thickness	ความหนา
+docx.ink.color	สีปากกา
+docx.ink.effects	เอฟเฟกต์หมึก
+docx.ink.effect.none	ทึบ
+docx.ink.effect.rainbow	สายรุ้ง
+docx.ink.effect.galaxy	กาแล็กซี
+docx.ink.effect.lava	ลาวา
+docx.ink.effect.ocean	มหาสมุทร
+docx.ink.effect.rosegold	โรสโกลด์
+docx.ink.effect.gold	ทอง
+docx.ink.effect.silver	เงิน
+docx.ink.effect.bronze	ทองแดง
+docx.ink.actions	การดำเนินการหมึกที่เลือก
+docx.ink.select-all	เลือกหมึกทั้งหมด
+docx.ink.erase-selected	ลบหมึกที่เลือก
+docx.ink.erase-all	ลบหมึกทั้งหมด
+docx.ink.status.drawn	เพิ่มเส้นหมึกแล้ว
+docx.ink.status.converted-shape	แปลงหมึกเป็นรูปร่างแล้ว
+docx.ink.status.erased	ลบหมึกแล้ว
+docx.ink.status.selected-count	เลือกเส้นหมึก {count} เส้นแล้ว
+docx.ink.status.gesture-delete	ท่าทาง: ลบข้อความด้วยการขีดฆ่าแล้ว
+docx.ink.status.gesture-select	ท่าทาง: เลือกข้อความด้วยการวงกลมแล้ว
+docx.ink.status.gesture-highlight	ท่าทาง: ไฮไลท์ข้อความแล้ว
+docx.ink.status.gesture-space	ท่าทาง: แทรกช่องว่างแล้ว
+docx.file.convert-format	แปลงและส่งออกรูปแบบเอกสาร…
+docx.convert.title	แปลงรูปแบบเอกสาร
+docx.convert.desc	ส่งออกเป็น Word 97-2003 (.doc), RTF, ข้อความธรรมดา, HTML หรือ OpenDocument (.odt) หรือนำเข้าจากรูปแบบเหล่านั้นและ PDF
+docx.convert.format.doc	เอกสาร Word 97-2003 (.doc)
+docx.convert.format.rtf	รูปแบบข้อความที่มีการจัดรูปแบบ (.rtf)
+docx.convert.format.txt	ข้อความธรรมดา (.txt)
+docx.convert.format.html	หน้าเว็บ (.html)
+docx.convert.format.odt	ข้อความ OpenDocument (.odt)
+docx.convert.format.md	เอกสาร Markdown (.md)
+docx.convert.export-title	ส่งออกเป็นรูปแบบอื่น
+docx.convert.export-path	เส้นทางไฟล์ผลลัพธ์
+docx.convert.export-btn	ส่งออก
+docx.convert.import-title	นำเข้าและแปลงจากรูปแบบภายนอกหรือ PDF
+docx.convert.import-desc	เส้นทางไฟล์ต้นทาง (.doc / .rtf / .txt / .html / .odt / .pdf)
+docx.convert.import-btn	แปลงและเปิด
+docx.convert.exported	ส่งออกเอกสารแล้ว
+docx.convert.imported	นำเข้าและแปลงเอกสารแล้ว
+docx.convert.error-no-path	โปรดป้อนเส้นทางไฟล์
+docx.convert.close	ปิด
+docx.screen-reader	การนำทางด้วยโปรแกรมอ่านหน้าจอ…
+docx.screen-reader.title	การนำทางด้วยโปรแกรมอ่านหน้าจอ
+docx.screen-reader.current	การประกาศเคอร์เซอร์ปัจจุบัน
+docx.screen-reader.prev	จุดสังเกตก่อนหน้า
+docx.screen-reader.next	จุดสังเกตถัดไป
+docx.screen-reader.filter.all	ทั้งหมด
+docx.screen-reader.filter.headings	หัวเรื่อง
+docx.screen-reader.filter.tables	ตาราง
+docx.screen-reader.filter.graphics	กราฟิก
+docx.screen-reader.filter.links	ลิงก์
+docx.screen-reader.filter.lists	รายการ
+docx.screen-reader.filter.comments	ความคิดเห็น
+docx.screen-reader.filter.footnotes	เชิงอรรถ
+docx.screen-reader.filter.fields	ฟิลด์
+docx.read-aloud	อ่านออกเสียง…
+docx.read-aloud.title	อ่านออกเสียง
+docx.read-aloud.speaking	ย่อหน้าที่กำลังอ่านอยู่
+docx.read-aloud.prev	ก่อนหน้า
+docx.read-aloud.next	ถัดไป
+docx.read-aloud.play	เล่น
+docx.read-aloud.pause	หยุดชั่วคราว
+docx.read-aloud.speed	ความเร็วในการอ่าน
+docx.read-aloud.voice	การเลือกเสียง
+docx.read-aloud.voice.default	เสียงเริ่มต้นของระบบ
+docx.read-aloud.voice.kyoko	Kyoko (ญี่ปุ่น, หญิง)
+docx.read-aloud.voice.otoya	Otoya (ญี่ปุ่น, ชาย)
+docx.read-aloud.voice.samantha	Samantha (อังกฤษ, หญิง)
+docx.read-aloud.voice.alex	Alex (อังกฤษ, ชาย)
+docx.quick-parts.gallery.quick-parts	ส่วนประกอบด่วน
+docx.quick-parts.gallery.auto-text	ข้อความอัตโนมัติ
+docx.quick-parts.gallery.custom	กำหนดเอง
+docx.quick-parts.option.content-only	แทรกเฉพาะเนื้อหา
+docx.quick-parts.option.paragraph	แทรกเนื้อหาในย่อหน้าของตนเอง
+docx.quick-parts.option.page	แทรกเนื้อหาในหน้าของตนเอง
+docx.quick-parts.scope.global	ทุกเอกสาร
+docx.quick-parts.scope.document	เอกสารนี้
+docx.quick-parts.default-category	ทั่วไป
+docx.quick-parts.default-name	บล็อกการสร้างใหม่
+docx.quick-parts.name-required	ป้อนชื่อ
+docx.quick-parts.registered	บันทึกบล็อกการสร้าง "{name}" แล้ว
+docx.quick-parts.inserted	แทรกบล็อกการสร้าง "{name}" แล้ว
+docx.quick-parts.deleted	ลบบล็อกการสร้าง "{name}" แล้ว
+docx.quick-parts.save-title	สร้างบล็อกการสร้างใหม่
+docx.quick-parts.field.page	PAGE (หมายเลขหน้า)
+docx.quick-parts.field.numpages	NUMPAGES (จำนวนหน้ารวม)
+docx.quick-parts.field.filename	FILENAME (ชื่อไฟล์)
+docx.quick-parts.field.autotext	AUTOTEXT (ข้อความอัตโนมัติ)
+docx.quick-parts.field.date	DATE (วันที่วันนี้)
+docx.quick-parts.field.time	TIME (เวลาปัจจุบัน)
+docx.source-manager.added-current	เพิ่ม "{tag}" ลงในเอกสารปัจจุบันแล้ว
+docx.source-manager.saved-master	บันทึก "{tag}" ลงในรายการหลักแล้ว
+docx.source-manager.deleted-master	ลบ "{tag}" จากรายการหลักแล้ว
+docx.source-manager.deleted-current	ลบ "{tag}" จากเอกสารปัจจุบันแล้ว
+docx.source-manager.tag-placeholder	แท็ก (เช่น Smith2024)
+docx.source-manager.author-placeholder	ผู้เขียน (เช่น John Smith)
+docx.source-manager.title-placeholder	ชื่อเรื่อง
+docx.source-manager.year-placeholder	ปี (เช่น 2024)
+docx.source-manager.publisher-placeholder	สำนักพิมพ์
+docx.source-manager.city-placeholder	เมือง (เช่น Tokyo)
+docx.source-manager.tag-required	ป้อนชื่อแท็ก
+docx.source-manager.saved-master2	บันทึก "{tag}" ลงในรายการหลักแล้ว
+docx.source-manager.saved-current	บันทึก "{tag}" ลงในเอกสารปัจจุบันแล้ว
+docx.source-manager.citation-inserted	แทรกการอ้างอิง "{tag}" แล้ว
+docx.list-style.default-name	รายการกำหนดเอง
+docx.print-panel.range.no-selection	ไม่มีการเลือก
+docx.print-panel.pages-of-total	จาก {total} หน้า
+docx.template.parse-error	ข้อผิดพลาดในการแยกวิเคราะห์: {error}
+docx.template.no-word-data	เทมเพลตไม่มีข้อมูลเอกสาร Word
+docx.template.no-document	ไม่มีเอกสารที่เปิดอยู่
+docx.template.updated-count	{title} ({n})
+docx.view.view-mode	โหมดการดู
+docx.color-panel.text-color	สีแบบอักษร
+
+docx.ruler.horizontal	ไม้บรรทัดแนวนอน
+docx.compress.target	เป้าหมาย
+docx.compress.entire-file	ทั้งไฟล์
+docx.compress.selected-picture	รูปภาพที่เลือก
+docx.paragraph-panel.line-type	ประเภทระยะห่างบรรทัด
+docx.tab-panel.registered-stops	จุดหยุดแท็บที่ลงทะเบียนแล้ว
+docx.tab-panel.no-stops	ป้อนตำแหน่งแล้วเลือกตั้งค่าเพื่อเพิ่มจุดหยุดแท็บ
+color.editor.palette	จานสี
+color.editor.current	สีปัจจุบัน
+color.editor.previous	สีก่อนหน้า
+color.editor.hue	เฉดสี
+color.editor.saturation	ความอิ่มตัว
+color.editor.brightness	ความสว่าง
+color.editor.red	แดง
+color.editor.green	เขียว
+color.editor.blue	น้ำเงิน
+
+docx.tab-panel.operation-help	ตั้งค่าจะลงทะเบียนตำแหน่ง การจัดแนว และเส้นนำพร้อมกัน แทนจุดหยุดที่ตำแหน่งเดียวกัน เลือกแถวแล้วกดล้างเพื่อลบ ใช้เพื่อบันทึกรายการลงในเอกสาร
+merge.flow.title	สร้างเอกสารที่ผสาน
+merge.flow.recipients	ผู้รับ
+merge.flow.compose	เขียน
+merge.flow.preview	ตัวอย่าง
+merge.flow.output	ผลลัพธ์
+merge.flow.start-title	เตรียมผู้รับ
+merge.flow.start-help	สร้างเอกสารเฉพาะบุคคลสำหรับผู้รับแต่ละคนในรายการ
+merge.flow.load	โหลดไฟล์ผู้รับ…
+merge.flow.formats	รูปแบบ: XLSX, CSV, TSV, XLS, XLSM
+merge.flow.equation	รายการผู้รับ + เอกสารนี้ → จดหมายเฉพาะบุคคล
+merge.flow.edit-recipients	แก้ไขผู้รับ…
+merge.flow.count	เลือก {n} / ทั้งหมด {total}
+merge.flow.target-count	เลือกผู้รับ {n} ราย
+merge.flow.new-list	สร้างรายการผู้รับ…
+merge.flow.name	ชื่อ
+merge.flow.company	บริษัท
+merge.flow.address	ที่อยู่
+merge.flow.compose-title	แทรกฟิลด์ลงในเอกสาร
+merge.flow.compose-help	คลิกตำแหน่งแทรกในเอกสาร แล้วเลือกฟิลด์ด้านล่าง
+merge.flow.advanced	ที่อยู่ คำทักทาย และเงื่อนไข
+merge.flow.condition	แทรกข้อความตามเงื่อนไข…
+merge.flow.preview-title	ตรวจสอบผลลัพธ์
+merge.flow.preview-help	สลับผู้รับเพื่อตรวจสอบเอกสารเฉพาะบุคคล
+merge.flow.fields	ฟิลด์
+merge.flow.result	ผลลัพธ์
+merge.flow.output-title	สร้างหรือพิมพ์
+merge.flow.output-help	เลือกวิธีการส่งออก แล้วกำหนดผู้รับที่จะรวม
+merge.flow.document	สร้างเอกสาร
+merge.flow.pdf	บันทึกเป็น PDF
+merge.flow.print	พิมพ์
+merge.flow.back	ย้อนกลับ
+merge.flow.next-compose	เขียน
+merge.flow.next-preview	ตรวจสอบ
+merge.flow.next-output	ผลลัพธ์
+merge.flow.settings	การตั้งค่าผลลัพธ์
+merge.flow.recipient-help	ผู้รับที่เลือกจะถูกรวม ลากที่จับสามบรรทัดเพื่อเรียงลำดับใหม่
+merge.flow.filter	กรองผู้รับ…
+merge.flow.columns	แก้ไขคอลัมน์…
+merge.flow.confirm-recipients	ตกลง
+merge.flow.import-title	ตรวจสอบไฟล์ผู้รับ
+merge.flow.import-help	ตรวจสอบแผ่นงานและแถวหัวตาราง ตัวอย่างจะแสดงระเบียนห้ารายการแรก
+merge.flow.sheet	แผ่นงานที่จะนำเข้า
+merge.flow.header	ใช้แถวแรกเป็นชื่อคอลัมน์
+merge.flow.import-confirm	นำเข้า
+merge.flow.columns-help	เพิ่มหรือลบคอลัมน์ ฟิลด์ที่แทรกในเอกสารแล้วจะไม่เปลี่ยนแปลง
+merge.flow.recipient-draft	การเปลี่ยนแปลงจะถูกบันทึกเมื่อคุณยืนยันรายการผู้รับ
+merge.flow.filter-help	ใช้ คอลัมน์=ค่า เพื่อจับคู่ตรงทั้งหมด หรือ คอลัมน์~ค่า เพื่อจับคู่บางส่วน เว้นว่างเพื่อล้าง
+merge.flow.condition-help	แทรกข้อความที่ต่างกันตามค่าของฟิลด์
+merge.flow.condition-field	ฟิลด์ที่ใช้ทดสอบ
+merge.flow.equals	เมื่อค่าเท่ากับ
+merge.flow.yes	ข้อความเมื่อตรงกัน
+merge.flow.no	ข้อความในกรณีอื่น
+merge.flow.kind-help	เลือกประเภทเอกสาร ซองจดหมายและป้ายชื่อจะเปลี่ยนเค้าโครงเอกสารด้วย
+merge.flow.combine	การจัดกลุ่มเอกสาร
+merge.flow.one-file	รวมเป็นไฟล์เดียว
+merge.flow.separate-file	สร้างไฟล์ตามผู้รับแต่ละคน
+merge.flow.output-location	เลือกตำแหน่งบันทึกหรือเครื่องพิมพ์ในกล่องโต้ตอบถัดไป
+merge.flow.column-number	คอลัมน์ {n}
+merge.flow.data	ข้อมูล
+merge.flow.unsupported	เลือกไฟล์ผู้รับ XLSX, CSV, TSV, XLS หรือ XLSM
+merge.flow.invalid-data	ชื่อคอลัมน์ต้องไม่ซ้ำและไม่ว่าง และต้องมีผู้รับอย่างน้อยหนึ่งราย
+merge.flow.filter-simple-help	เลือกฟิลด์และการเปรียบเทียบ แล้วป้อนค่า เว้นว่างเพื่อล้าง
+merge.flow.contains	มี
+merge.flow.exact	เท่ากับ
+merge.flow.filter-value	ค่าที่จะจับคู่
+merge.review.fields-list	ฟิลด์การผสานที่จะแทรก
+merge.review.row-number	ผู้รับ {n}
+merge.review.no-issues	ไม่พบปัญหาของฟิลด์การผสาน
+merge.review.issue-count	มี {n} รายการที่ต้องตรวจสอบ
+merge.review.empty-field	{name}: {field} ว่างอยู่
+merge.review.missing-field	ไม่พบฟิลด์ “{field}” ในรายการผู้รับ
+merge.review.more-issues	ยังมีฟิลด์ว่างอีก โปรดตรวจสอบรายการผู้รับ
+merge.review.continue-empty	ส่งออกโดยมีฟิลด์ว่าง
+merge.review.fix-missing	เลือกรายการเพื่อตรวจสอบเอกสารและแก้ไขฟิลด์หรือรายการผู้รับ
+merge.review.actual-output	ผลลัพธ์นี้: ผู้รับ {n} ราย
+merge.review.more-recipients	และอีก {n} ราย
+merge.review.invalid-range	ป้อนตำแหน่งเริ่มต้นและสิ้นสุดที่ถูกต้องภายในรายการผู้รับที่เลือก
+merge.review.output-range	ผู้รับที่จะส่งออก (ตำแหน่งในรายการเป้าหมาย)
+merge.review.current-recipient	ผู้รับปัจจุบัน: {name}
+merge.review.all-view	แสดงทั้งหมด
+merge.review.targets-view	เฉพาะเป้าหมาย
+merge.review.filtered-out	ถูกกรองออก
+merge.review.included	รวมแล้ว
+merge.review.excluded	ไม่รวม
+merge.review.target	เป้าหมาย
+merge.review.edit-row	แก้ไขผู้รับนี้
+merge.review.delete-row	ลบผู้รับนี้
+merge.review.move-up	เลื่อนผู้รับขึ้น
+merge.review.move-down	เลื่อนผู้รับลง
+merge.review.drag-row	ลากเพื่อเรียงลำดับผู้รับ
+merge.review.recipient-help	ผู้รับที่เลือกจะถูกส่งออก ล้างตัวกรองเพื่อคืนผู้รับที่ถูกยกเว้นตามเงื่อนไข
+merge.review.recipients-title	แก้ไขรายการผู้รับ
+merge.review.clear-filter	ล้างตัวกรอง
+merge.review.list-counts	แสดง {shown} · เป้าหมาย {target} · ทั้งหมด {total}
+merge.review.select-visible	รวมผู้รับที่แสดง
+merge.review.clear-visible	ยกเว้นเป้าหมายที่แสดง
+merge.review.header-row	ใช้แถวแรกของช่วงที่นำเข้าเป็นหัวตาราง
+merge.review.import-advanced	เปลี่ยนช่วงและหัวตาราง…
+merge.review.import-range-help	แถวและคอลัมน์ใช้ตำแหน่งต้นทางเริ่มที่ 1 ใช้ช่วงเพื่ออัปเดตตัวอย่าง
+merge.review.start-row	แถวแรก
+merge.review.end-row	แถวสุดท้าย
+merge.review.start-column	คอลัมน์แรก
+merge.review.end-column	คอลัมน์สุดท้าย
+merge.review.apply-range	ใช้ช่วง
+merge.review.rename-headers	แก้ไขชื่อหัวตาราง
+merge.review.invalid-headers	แก้ไขชื่อหัวตารางที่ว่างหรือซ้ำ
+merge.review.invalid-import-range	ป้อนช่วงแถวและคอลัมน์ที่ถูกต้องภายในไฟล์
+merge.review.save-list	บันทึกรายการผู้รับเป็น XLSX…
+merge.review.copy-help	คุณกำลังแก้ไขสำเนาที่นำเข้า ไฟล์ต้นทางไม่เปลี่ยนแปลง
+merge.review.resume-help	บันทึกผู้รับที่แก้ไขเป็น XLSX แล้วโหลดในครั้งต่อไป บันทึกค่าของทุกแถว แต่ไม่บันทึกตัวกรองและการเลือกรวม
+merge.review.list-saved	บันทึกรายการผู้รับเป็น XLSX แล้ว
+merge.review.kind-help	เลือกประเภทเอกสาร ซองจดหมายและป้ายชื่อจะแทนที่เนื้อหาหลักของเอกสารปัจจุบัน
+merge.review.replace-warning	การดำเนินการนี้จะลบเนื้อหาหลักทั้งหมดของเอกสารปัจจุบัน และแทนที่ด้วยเค้าโครงซองจดหมายหรือป้ายชื่อ ไม่ใช่แค่การเปลี่ยนขนาดกระดาษ หลังใช้แล้วสามารถเลิกทำได้
+merge.review.replace-ack	แทนที่เนื้อหาหลักของเอกสารปัจจุบัน
+merge.review.replace-action	แทนที่เนื้อหาหลักและใช้
+merge.review.resume-short	ผู้รับไม่ได้เก็บไว้ในเอกสาร บันทึกเป็น XLSX แล้วโหลดเพื่อทำต่อในภายหลัง
+merge.review.select-all-header	เลือกผู้รับที่แสดงทั้งหมด
+
+docx.list.define-style.text-example	ตัวอย่าง: คำนำหน้า Chapter และคำต่อท้าย : จะได้ Chapter 1:, Chapter 2: เป็นต้น
+
+shape.effects.basic	พื้นฐาน
+shape.effects.decoration	การตกแต่ง
+shape.effects.gradient-angle	มุม
+shape.effects.stop-position	ตำแหน่งจุดหยุด
+shape.effects.stop-color	สีจุดหยุด
+shape.effects.shadow-color	สี
+shape.effects.shadow-transparency	ความโปร่งใส
+shape.effects.shadow-size	ขนาด
+shape.effects.shadow-blur	เบลอ
+shape.effects.shadow-angle	มุม
+shape.effects.shadow-distance	ระยะห่าง
+shape.effects.glow-color	สี
+shape.effects.glow-transparency	ความโปร่งใส
+shape.effects.glow-size	ขนาด
+shape.effects.soft-size	ความกว้าง
+shape.effects.reflection-transparency	ความโปร่งใส
+shape.effects.reflection-size	ขนาด
+shape.effects.reflection-blur	เบลอ
+shape.effects.reflection-distance	ระยะห่าง
+shape.effects.remove-stop	ลบจุดหยุด
+shape.effects.enable-0	เปิดใช้การไล่สี
+shape.effects.enable-1	เปิดใช้เงา
+shape.effects.enable-2	เปิดใช้การเรืองแสง
+shape.effects.enable-3	เปิดใช้ขอบนุ่ม
+shape.effects.enable-4	เปิดใช้การสะท้อน
+
+docx.find.replace-next	แทนที่รายการที่ตรงอยู่และค้นหาถัดไป
+docx.quick-parts.tab.parts	ส่วนประกอบ
+docx.quick-parts.tab.properties	คุณสมบัติ
+docx.quick-parts.tab.fields	ฟิลด์
+docx.selection-pane.object-number	ออบเจ็กต์ {number}
+docx.selection-pane.object-name	ออบเจ็กต์
+
+docx.fit-text.title	พอดีกับข้อความ
+docx.fit-text.width	ความกว้าง
+docx.fit-text.characters	ตัวอักษร
+docx.fit-text.no-selection	ไม่มีการเลือก เลือกข้อความแล้วลองอีกครั้ง
+docx.align.distribute-line	กระจาย (บรรทัด)
+docx.tate-chu-yoko.fit-line	พอดีกับบรรทัด
+_docx.tab-leader-hyphen	ขีดกลาง
+_docx.tab-leader-underscore	ขีดล่าง
+_docx.tab-leader-heavy	เส้นหนา
+_docx.tab-leader-middle-dot	จุดกลาง
+_docx.tab-bar	แถบ
+_docx.tab-num	รายการ
+docx.marks.page-break	ตัวแบ่งหน้า
+docx.marks.column-break	ตัวแบ่งคอลัมน์
+docx.header-footer.close	ปิดส่วนหัวและส่วนท้าย
+docx.view.marks.optional-hyphens	ขีดกลางแบบไม่บังคับ
+docx.view.marks.anchors	จุดยึดออบเจ็กต์
+docx.page-setup.tab-other	เค้าโครง
+docx.page-setup.columns	คอลัมน์
+docx.page-setup.columns-unit	คอลัมน์
+docx.page-setup.grid-spec	ตาราง
+docx.page-setup.grid-default	ไม่มีตาราง
+docx.page-setup.grid-lines	ระบุเฉพาะตารางบรรทัด
+docx.page-setup.grid-lines-chars	ระบุตารางบรรทัดและอักขระ
+docx.page-setup.grid-snap	กระดาษต้นฉบับ (เกาะตามอักขระ)
+docx.page-setup.orientation	การวางแนว
+docx.page-setup.paper-kind	ขนาดกระดาษ
+docx.page-setup.paper-a5	A5 (148 x 210 มม.)
+docx.page-setup.paper-b4	B4 (257 x 364 มม.)
+docx.page-setup.paper-legal	Legal (8.5 x 14 นิ้ว)
+docx.page-setup.paper-custom	กำหนดเอง
+docx.page-setup.apply-to	นำไปใช้กับ
+docx.page-setup.apply-all	ทั้งเอกสาร
+docx.page-setup.apply-section	ส่วนนี้
+docx.page-setup.bad-columns	ป้อนจำนวนคอลัมน์เป็นจำนวนเต็มตั้งแต่ 1 ถึง 12
+docx.page-setup.bad-char-pitch	ป้อนระยะอักขระที่มากกว่า 0
+docx.page-setup.genko-style	รูปแบบกระดาษต้นฉบับ
+docx.page-setup.genko-none	ไม่มีกระดาษต้นฉบับ
+docx.page-setup.genko-grid	กระดาษต้นฉบับแบบช่องตาราง
+docx.page-setup.genko-underline	กระดาษต้นฉบับแบบเส้นใต้
+docx.page-setup.genko-frame	กระดาษต้นฉบับแบบมีกรอบด้านนอก
+docx.page-setup.genko-color	สีเส้น
+docx.page-setup.genko-color-green	เขียว
+docx.page-setup.genko-color-black	ดำ
+docx.page-setup.genko-color-red	แดง
+docx.page-setup.genko-color-blue	น้ำเงิน
+docx.page-setup.genko-color-gray	เทา
+docx.font-panel.nothing-changed	ไม่มีการเปลี่ยนแปลงที่จะใช้
+docx.paragraph-panel.nothing-changed	ไม่มีการเปลี่ยนแปลงที่จะใช้
+docx.edit-blocked.protected	เอกสารถูกป้องกัน (หรือทำเครื่องหมายเป็นฉบับสุดท้ายแบบอ่านอย่างเดียว) จึงไม่สามารถเปลี่ยนแปลงนี้ได้
+docx.style-panel.east-asian-font	เอเชียตะวันออก
+docx.style-panel.latin-font	ละติน
+docx.style-panel.theme-body-latin	+เนื้อหา
+docx.style-panel.theme-heading-latin	+หัวเรื่อง
+docx.style-panel.theme-body-east-asian	+เนื้อหา (เอเชีย)
+docx.style-panel.theme-heading-east-asian	+หัวเรื่อง (เอเชีย)
+docx.odt-unkept.headers	ส่วนหัวและส่วนท้าย
+docx.odt-unkept.notes	เชิงอรรถและอ้างอิงท้ายเรื่อง
+docx.odt-unkept.comments	ข้อคิดเห็น
+docx.odt-unkept.shapes	รูปร่างและกล่องข้อความ
+docx.odt-unkept.layout	การตั้งค่าหน้ากระดาษ การเยื้องและระยะห่างของย่อหน้า การกำหนดหมายเลข เส้นขอบและความกว้างของตาราง
+docx.odt-unkept.controls	ตัวควบคุมแบบฟอร์มและเนื้อหา (ช่องทำเครื่องหมาย รายการแบบเลื่อนลง ฯลฯ สิ่งที่แสดงยังคงเป็นข้อความ)
+docx.odt-unkept.table-styles	ลักษณะตาราง (การจัดรูปแบบแถวหัวเรื่องและแถบ ตารางยังคงรูปลักษณ์เดิม)

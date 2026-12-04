@@ -1,0 +1,2417 @@
+# ibisOffice UI text (Indonesian): docx. Kunci<TAB>teks (shell/i18n.rs).
+docx.cell.border.none	Tanpa Batas
+docx.cell.diagonal.down	Batas Diagonal untuk Sel yang Dipilih ↘
+docx.cell.diagonal.up	Batas Diagonal untuk Sel yang Dipilih ↗
+docx.cell.border-edge	Terapkan Batas ke Tepi Sel yang Dipilih
+docx.cell.border.types	Batas untuk Sel yang Dipilih
+docx.cell.border.width	Ketebalan Garis untuk Sel yang Dipilih
+docx.cell.border.color	Warna Garis untuk Sel yang Dipilih
+docx.paragraph.fill.none	Tidak Ada
+docx.paragraph.border.none	Tidak Ada
+docx.paragraph.border-edge	Terapkan Batas ke Tepi
+docx.paragraph.fill	Pewarnaan Paragraf
+docx.paragraph.border	Gaya Batas
+docx.paragraph.border-width	Ketebalan Batas
+docx.paragraph.border-color	Warna Batas
+docx.style.modify	Ubah Gaya…
+docx.font.custom	Font Latin, Asia, dan Skrip Kompleks…
+docx.font.cs	Font Skrip Kompleks
+docx.color.custom	Warna Lainnya…
+docx.highlight-none	Tidak Ada
+docx.paragraph.details	Detail Paragraf…
+docx.spacing.before-add	Tambahkan Spasi Sebelum Paragraf (12 pt)
+docx.spacing.after-remove	Hapus Spasi Setelah Paragraf
+docx.spacing.contextual	Jangan tambahkan spasi antarparagraf dengan gaya yang sama
+docx.fill.none	Tidak Ada
+docx.cell.valign-top	Rata Atas
+docx.cell.valign-center	Rata Tengah Vertikal
+docx.cell.valign-bottom	Rata Bawah
+docx.format-brush.apply	Terapkan Format yang Disalin
+docx.format-brush.lock	Ulangi Kuas Format
+docx.format-brush.cancel	Batalkan Kuas Format
+docx.picture.size	Ukuran Gambar…
+docx.picture.alt-text	Teks Alternatif…
+docx.picture.alt-text.heading	Teks Alternatif
+docx.picture.alt-text.hint	Masukkan teks alternatif untuk menjelaskan gambar ini.
+docx.picture.alt-text.title	Judul
+docx.picture.alt-text.desc	Deskripsi
+docx.picture.alt-text.apply	Terapkan Teks Alternatif
+docx.picture.decorative	Tandai sebagai dekoratif
+docx.picture.decorative.hint	Gambar dekoratif hanya bersifat visual dan akan diabaikan oleh pembaca layar.
+docx.picture.replace	Ganti Gambar…
+docx.picture.ratio	Kunci Rasio Aspek
+docx.underline.none	Tidak Ada
+docx.underline.auto	Otomatis
+docx.underline.custom	Warna Lainnya…
+docx.text.strike	Coret
+docx.text.double-strike	Coret Ganda
+docx.text.caps	Huruf Kapital Semua
+docx.text.small-caps	Huruf Kapital Kecil
+docx.text.hidden	Tersembunyi
+docx.format.hidden	Tersembunyi
+docx.text.outline	Garis Luar
+docx.text.shadow	Bayangan
+docx.text.emboss	Timbul
+docx.text.imprint	Ukir
+docx.text.baseline	Garis Dasar
+docx.text.border	Batas Karakter
+docx.text.shading	Pewarnaan Karakter
+docx.text.case	Ubah Huruf Besar/Kecil
+docx.text.case.sentence	Huruf kapital di awal kalimat
+docx.text.case.lower	huruf kecil
+docx.text.case.upper	HURUF KAPITAL
+docx.text.case.title	Kapitalkan Setiap Kata
+docx.text.case.toggle	Balik Huruf Besar/Kecil
+docx.text.case.half-width	Lebar Setengah
+docx.text.case.full-width	Lebar Penuh
+docx.text.case.katakana	Katakana
+docx.text.case.hiragana	Hiragana
+docx.text.enclose.none	(Tidak Ada)
+docx.paragraph.details#2	Detail…
+docx.table-of-contents.update-menu	Perbarui Daftar Isi
+docx.table-of-contents.update-dialog	Perbarui Daftar Isi…
+docx.table-of-contents.update-dialog.title	Perbarui Daftar Isi
+docx.table-of-contents.update-dialog.prompt	Word sedang memperbarui daftar isi. Pilih salah satu opsi berikut
+docx.table-of-contents.update-page-numbers-only	Perbarui nomor halaman saja
+docx.table-of-contents.update-entire-table	Perbarui seluruh daftar isi
+docx.table-of-contents.update-ok	OK
+docx.table-of-contents.update-cancel	Batal
+docx.table-of-figures	Daftar Gambar
+docx.table-of-figures.figure	Daftar Gambar (Gambar)
+docx.table-of-figures.table	Daftar Gambar (Tabel)
+docx.table-of-figures.equation	Daftar Gambar (Persamaan)
+docx.cross-reference.none	Tidak Ada Keterangan Gambar yang Ditemukan
+docx.caption.figure	Keterangan (Gambar)
+docx.caption.table	Keterangan (Tabel)
+docx.caption.equation	Keterangan (Persamaan)
+docx.caption.insert	Sisipkan Keterangan…
+docx.fields.insert	Bidang…
+docx.fields.edit	Edit Bidang…
+docx.fields.update	Perbarui Bidang
+docx.fields.unlink	Lepaskan Tautan Bidang
+docx.fields.toggle	Tampilkan/Sembunyikan Kode Bidang
+docx.fields.toggle-all	Tampilkan/Sembunyikan Semua Kode Bidang
+docx.fields.lock	Kunci Bidang
+docx.fields.unlock	Buka Kunci Bidang
+docx.footnote	Sisipkan Catatan Kaki
+docx.endnote	Catatan Akhir
+docx.notes.to-endnotes	Ubah Catatan Kaki menjadi Catatan Akhir
+docx.notes.to-footnotes	Ubah Catatan Akhir menjadi Catatan Kaki
+docx.date.update	Perbarui Otomatis
+docx.track.record	Lacak Perubahan
+docx.compare	Bandingkan Dokumen…
+docx.compare.new-doc	Bandingkan ke Dokumen Baru…
+docx.compare.result-title	Hasil Perbandingan
+docx.combine	Gabungkan Dokumen…
+docx.compare.format	Bandingkan: Periksa Perubahan Format
+docx.compare.case	Bandingkan: Periksa Perubahan Huruf Besar/Kecil
+docx.compare.white-space	Bandingkan: Periksa Perubahan Spasi
+docx.compare.tables	Bandingkan: Periksa Tabel
+docx.compare.headers	Bandingkan: Periksa Tajuk dan Footer
+docx.compare.footnotes	Bandingkan: Periksa Catatan Kaki dan Catatan Akhir
+docx.compare.comments	Bandingkan: Periksa Komentar
+docx.compare.fields	Bandingkan: Periksa Bidang
+docx.track.lock	Kunci Pelacakan
+docx.track.display	Tampilan untuk Tinjauan
+docx.track.display.simple	Markup Sederhana
+docx.track.display.all	Semua Markup
+docx.track.display.none	Tanpa Markup
+docx.track.display.original	Asli
+docx.track.show	Tampilkan Markup (Nonaktif menampilkan dokumen akhir)
+docx.track.accept	Terima Perubahan yang Dipilih
+docx.track.reject	Tolak Perubahan yang Dipilih
+docx.track.accept-shown	Terima Semua Perubahan yang Ditampilkan
+docx.track.reject-shown	Tolak Semua Perubahan yang Ditampilkan
+docx.track.accept-all	Terima Semua Perubahan
+docx.track.reject-all	Tolak Semua Perubahan
+docx.track.accept-all-stop	Terima Semua Perubahan dan Hentikan Pelacakan
+docx.track.reject-all-stop	Tolak Semua Perubahan dan Hentikan Pelacakan
+docx.track.reviewers	Orang Tertentu
+docx.track.reviewers.all	Semua Peninjau
+docx.comments.show	Tampilkan Komentar
+docx.section-next	Jeda Bagian (Halaman Berikutnya)
+docx.section-continuous	Jeda Bagian (Berkelanjutan)
+docx.section-odd	Jeda Bagian (Halaman Ganjil)
+docx.section-even	Jeda Bagian (Halaman Genap)
+docx.picture.file	Dari Berkas…
+docx.cell.merge-right	Gabungkan dengan Sel Kanan
+docx.cell.split-grid	Pisahkan Sel menurut Kolom Kisi
+docx.table.repeat-header	Ulangi Baris Judul
+docx.table.cant-split	Jangan Izinkan Baris Terpotong Antarhalaman
+docx.table.size	Lebar Kolom dan Tinggi Baris…
+docx.table.gridlines	Tampilkan Garis Kisi Tabel
+docx.heading-numbers	Beri Nomor Judul (1 / 1.1 / 1.1.1)
+docx.page.direction.horizontal	Mendatar
+docx.page.direction.vertical	Tegak
+docx.page.portrait	Potret
+docx.page.landscape	Lanskap
+docx.page.letter	Letter
+docx.page.margins-normal	Margin: Normal
+docx.page.margins-narrow	Margin: Sempit
+docx.page.margins-wide	Margin: Lebar
+docx.page.color	Warna Halaman
+docx.page.color.none	Tanpa Warna
+docx.page.multiple-pages	Beberapa Halaman
+docx.page.multiple-pages.normal	Normal
+docx.page.multiple-pages.mirror-margins	Margin Cermin
+docx.page.multiple-pages.book-fold	Lipatan Buku
+docx.page.multiple-pages.reverse-book-fold	Lipatan Buku Terbalik
+docx.page.multiple-pages.two-on-one	2 Halaman per Lembar
+docx.page.book-fold-sheets	Lembar per Buklet
+docx.page.book-fold-sheets.all	Semua
+docx.help-panels.book-fold-sheets-hint	(0 atau kosong untuk semua)
+docx.columns	Kolom
+docx.columns.1	Satu
+docx.columns.2	Dua
+docx.columns.3	Tiga
+docx.columns.separator	Garis di Antara
+docx.section.title-page	Halaman Pertama Berbeda
+docx.section.even-odd	Halaman Ganjil & Genap Berbeda
+docx.section.show-document-text	Tampilkan Teks Dokumen
+docx.section.restart	Mulai Ulang Penomoran Halaman dari 1
+docx.section.start-page	Nomor Halaman Awal
+docx.section.page-start-continue	Lanjutkan dari Bagian Sebelumnya
+docx.section.page-start-1	Mulai dari: 1
+docx.section.page-start-2	Mulai dari: 2
+docx.section.page-start-3	Mulai dari: 3
+docx.section.page-start-5	Mulai dari: 5
+docx.section.page-start-10	Mulai dari: 10
+docx.section.page-start-custom	Tentukan di Pengaturan Halaman…
+docx.underline.types	Gaya Garis Bawah
+docx.underline.colors	Warna Garis Bawah
+docx.text.scale_menu	Penskalaan Karakter
+docx.text.spacing_menu	Spasi Karakter
+docx.text.kern_menu	Kerning
+docx.text.opentype	Fitur OpenType
+docx.text.opentype.ligatures	Ligatur
+docx.text.opentype.ligatures.none	Tidak Ada
+docx.text.opentype.ligatures.standard	Hanya Standar
+docx.text.opentype.ligatures.standard-contextual	Standar dan Kontekstual
+docx.text.opentype.ligatures.historical-discretional	Historis dan Diskresioner
+docx.text.opentype.ligatures.all	Semua
+docx.text.opentype.num-spacing	Spasi Angka
+docx.text.opentype.num-spacing.default	Default
+docx.text.opentype.num-spacing.proportional	Proporsional
+docx.text.opentype.num-spacing.tabular	Tabular
+docx.text.opentype.num-form	Bentuk Angka
+docx.text.opentype.num-form.default	Default
+docx.text.opentype.num-form.lining	Lining
+docx.text.opentype.num-form.old-style	Gaya Lama
+docx.text.opentype.cntxt-alts	Gunakan Alternatif Kontekstual
+docx.table-of-contents.levels	Tingkat yang Ditampilkan di Daftar Isi
+docx.cross-reference	Referensi Silang
+docx.cross-reference.dialog	Referensi Silang…
+docx.cross-reference.title	Referensi Silang
+docx.cross-reference.type	Jenis referensi
+docx.cross-reference.type.heading	Judul
+docx.cross-reference.type.bookmark	Penanda
+docx.cross-reference.type.footnote	Catatan Kaki
+docx.cross-reference.type.endnote	Catatan Akhir
+docx.cross-reference.type.caption	Gambar/Tabel
+docx.cross-reference.kind	Sisipkan referensi ke
+docx.cross-reference.kind.text	Teks
+docx.cross-reference.kind.page	Nomor halaman
+docx.cross-reference.kind.paragraph	Nomor paragraf
+docx.cross-reference.kind.note	Nomor catatan
+docx.cross-reference.kind.label_number	Hanya label dan nomor
+docx.cross-reference.kind.entire_caption	Seluruh keterangan
+docx.cross-reference.kind.caption_text	Hanya teks keterangan
+docx.cross-reference.kind.relative	Posisi relatif
+docx.cross-reference.hyperlink	Sisipkan sebagai hyperlink
+docx.cross-reference.insert	Sisipkan
+docx.cross-reference.close	Tutup
+docx.cross-reference.empty	(Tidak ada item yang dapat dirujuk)
+docx.cross-reference.inserted	Referensi silang disisipkan.
+docx.date	Tanggal & Waktu
+docx.track	Lacak Perubahan
+docx.table	Tabel
+docx.list.start	Mulai Dari
+docx.list	Mulai Ulang Penomoran
+docx.paragraph.pagination	Pemisah Baris dan Halaman
+docx.paragraph.suppress-auto-hyphens	Jangan Gunakan Tanda Hubung
+docx.paragraph.overflow-punct	Tanda Baca Menggantung
+docx.paragraph.auto-space-de	Sesuaikan Spasi Otomatis antara Teks Asia dan Latin
+docx.paragraph.auto-space-dn	Sesuaikan Spasi Otomatis antara Teks Asia dan Angka
+docx.paragraph.kinsoku	Gunakan Aturan Asia untuk Mengontrol Karakter Pertama dan Terakhir
+docx.paragraph.word-wrap	Izinkan Teks Latin Terpotong di Tengah Kata
+docx.paragraph.bidi	Arah Teks Kanan-ke-Kiri
+docx.paragraph.snap-to-grid	Tempel ke Kisi
+docx.page	Pengaturan Halaman
+docx.line-numbers	Nomor Baris
+docx.line-numbers.none	Tidak Ada
+docx.line-numbers.continuous	Berkelanjutan
+docx.line-numbers.restart-page	Mulai Ulang Setiap Halaman
+docx.line-numbers.restart-section	Mulai Ulang Setiap Bagian
+docx.context.font	Font…
+docx.context.paragraph	Paragraf…
+docx.line-numbers.count-by	Hitung Per
+docx.line-numbers.every-1	Setiap Baris
+docx.line-numbers.every-5	Setiap 5 Baris
+docx.line-numbers.every-10	Setiap 10 Baris
+docx.line-numbers.distance	Dari Teks
+docx.line-numbers.distance-auto	Otomatis
+docx.line-numbers.distance-5	5 mm
+docx.line-numbers.distance-10	10 mm
+docx.section	Bagian
+docx.print-layout	Tata Letak Cetak
+docx.view.read-mode	Mode Baca
+docx.view.web-layout	Tata Letak Web
+docx.view.outline	Garis Besar
+docx.view.draft	Draf
+docx.view.focus	Fokus
+docx.ruler	Penggaris
+docx.vertical-ruler	Penggaris Vertikal
+docx.ruler-unit	Satuan Penggaris
+docx.ruler-unit.cm	Sentimeter (cm)
+docx.ruler-unit.mm	Milimeter (mm)
+docx.ruler-unit.inch	Inci (in)
+docx.ruler-unit.point	Poin (pt)
+docx.ruler-unit.pica	Pica (pica)
+docx.gridlines	Garis Kisi
+docx.formatting-marks	Tampilkan Tanda Format
+docx.white-space	Spasi Kosong Antarhalaman
+docx.page-movement	Pergerakan Halaman
+docx.page-movement.vertical	Vertikal
+docx.page-movement.side-to-side	Berdampingan
+docx.view.marks-options	Opsi Tanda Format
+docx.view.marks.spaces	Spasi
+docx.view.marks.tabs	Karakter Tab
+docx.view.marks.paragraph	Tanda Paragraf
+docx.view.marks.line-breaks	Pemisah Baris
+docx.view.marks.hidden	Teks Tersembunyi
+docx.page-break	Pemisah Halaman
+docx.column-break	Pemisah Kolom
+docx.header-footer	Tajuk & Footer
+docx.page-number	Nomor Halaman
+docx.page-number.position	Posisi Nomor Halaman
+docx.page-number.bottom	Bawah Halaman (Footer)
+docx.page-number.bottom-left	Kiri
+docx.page-number.bottom-center	Tengah
+docx.page-number.bottom-right	Kanan
+docx.page-number.top	Atas Halaman (Tajuk)
+docx.page-number.top-left	Kiri
+docx.page-number.top-center	Tengah
+docx.page-number.top-right	Kanan
+docx.page-number.current	Posisi Saat Ini
+docx.table-of-contents	Daftar Isi
+docx.cell-borders.all-borders	Semua Batas
+docx.color-panel.check-6-digit-rgb-value	Periksa nilai RGB 6 digit (misalnya 2A7FC1) dan pilihan teks.
+docx.color-panel.rgb-6-digit-hex	RGB (heksadesimal 6 digit)
+docx.editing.replacing-deleting-across-multiple	Mengganti atau menghapus di beberapa paragraf dengan perubahan terlacak tidak didukung. Edit satu paragraf setiap kali.
+docx.editing.select-changes-accept-reject	Pilih perubahan untuk diterima atau ditolak dalam badan, tajuk, atau catatan kaki yang sama.
+docx.find.replacing-across-multiple	Mengganti di beberapa paragraf saat perubahan dilacak tidak didukung.
+docx.find.search-results-have-changed-check	Hasil pencarian telah berubah. Periksa item yang akan diganti.
+docx.find.not-found	Tidak ditemukan
+docx.find.find-whole-words-only	Cari hanya kata utuh
+docx.find.use-wildcards	Gunakan karakter pengganti
+docx.font-panel.check-font-name-selection-if	Periksa nama font dan pilihan. Jika dokumen telah berubah, buka kembali pengaturan.
+docx.font-panel.blank-means-not-specified-mixed	Kosong berarti tidak ditentukan atau campuran. Hanya nama font yang diubah yang diterapkan.
+docx.font-panel.latin-font	Font Latin
+docx.font-panel.east-asian-font	Font Asia Timur
+docx.font-panel.complex-script-font	Font Skrip Kompleks
+docx.link-panel.https-start-bookmark	https://… (mulai dengan # untuk penanda)
+docx.mod.page	Halaman
+docx.mod.zoom-page-width	Perbesar ke Lebar Halaman
+docx.misc.outline	Garis Luar
+docx.paragraph-decorations.single	Tunggal
+docx.chrome.triple	Tiga
+docx.paragraph-decorations.fine-dashed	Putus-putus Halus
+docx.paragraph-decorations.dash-dot-stroked	Strip-Titik Bergaris
+docx.paragraph-decorations.thin-thick-narrow-gap	Tipis-Tebal (Celah Sempit)
+docx.paragraph-decorations.thick-thin-narrow-gap	Tebal-Tipis (Celah Sempit)
+docx.paragraph-decorations.thin-thick-thin-narrow-gap	Tipis-Tebal-Tipis (Celah Sempit)
+docx.paragraph-decorations.thin-thick-medium-gap	Tipis-Tebal (Celah Sedang)
+docx.paragraph-decorations.thick-thin-medium-gap	Tebal-Tipis (Celah Sedang)
+docx.paragraph-decorations.thin-thick-thin-medium-gap	Tipis-Tebal-Tipis (Celah Sedang)
+docx.paragraph-decorations.thin-thick-wide-gap	Tipis-Tebal (Celah Lebar)
+docx.paragraph-decorations.thick-thin-wide-gap	Tebal-Tipis (Celah Lebar)
+docx.paragraph-decorations.thin-thick-thin-wide-gap	Tipis-Tebal-Tipis (Celah Lebar)
+docx.paragraph-decorations.double-wave	Gelombang Ganda
+docx.paragraph-decorations.emboss	Timbul
+docx.paragraph-decorations.engrave	Ukir
+docx.paragraph-decorations.outset	Menonjol
+docx.paragraph-decorations.inset	Cekung
+docx.paragraph-decorations.light-red	Merah Muda
+docx.paragraph-panel.document-has-changed-reopen	Dokumen telah berubah. Buka kembali pengaturan paragraf.
+docx.paragraph-panel.check-numbers-paragraph-selection	Periksa angka, pilihan paragraf, dan jenis spasi baris.
+docx.paragraph-panel.spacing-indent-unit-pt-use	Satuan spasi dan indentasi: pt. Gunakan nilai negatif untuk baris pertama yang menggantung.
+docx.paragraph-panel.before	Sebelum
+docx.paragraph-panel.after	Sesudah
+docx.paragraph-panel.left-indent	Indentasi Kiri
+docx.paragraph-panel.right-indent	Indentasi Kanan
+docx.paragraph-panel.first-line	Baris Pertama
+docx.paragraph-panel.line-spacing-mixed	Spasi Baris (Campuran)
+docx.paragraph-panel.line-spacing-multiple	Spasi Baris
+docx.paragraph-panel.line-spacing-pt	Spasi Baris
+docx.paragraph-panel.line-spacing-multiple-unit	×
+docx.paragraph-panel.blank-means-mixed-only-changed	Kosong berarti campuran. Hanya item yang diubah yang diterapkan.
+docx.picture-panel.check-picture-selection-value	Periksa pilihan gambar dan nilai antara 0,01 dan 1584 pt. Dengan rasio aspek terkunci, ubah lebar atau tinggi.
+docx.picture-panel.width-pt	Lebar
+docx.picture-panel.height-pt	Tinggi
+docx.picture-panel.lock-aspect-ratio	Kunci Rasio Aspek
+docx.picture-panel.picture-size	Ukuran Gambar
+docx.common.color	Warna
+docx.common.italic	Miring
+docx.style-panel.justify	Rata Kiri-Kanan
+docx.style-panel.update-match-selection	Perbarui agar Sesuai Pilihan
+docx.table-size-panel.check-table-selection-values-width	Periksa pilihan dan nilai tabel (lebar/tinggi 0,05–1584 pt; 0 untuk tinggi otomatis).
+docx.table-size-panel.changes-width-column-where	Mengubah lebar kolom tempat sel yang dipilih dimulai dan tinggi barisnya.
+docx.table-size-panel.column-width-pt	Lebar Kolom
+docx.table-size-panel.row-height-pt	Tinggi Baris
+docx.table-size-panel.table-column-width-row-height	Lebar Kolom Tabel dan Tinggi Baris
+docx.toolbar.subtitle	Subjudul
+docx.toolbar.heading-1	Judul 1
+docx.toolbar.heading-2	Judul 2
+docx.toolbar.heading-3	Judul 3
+docx.toolbar.automatic-black	Otomatis (Hitam)
+docx.toolbar.bright-green	Hijau Terang
+docx.toolbar.pink	Merah Muda
+docx.toolbar.gray-25-percent	Abu-abu 25%
+docx.toolbar.dark-teal	Toska Gelap
+docx.toolbar.dark-green	Hijau Tua
+docx.toolbar.dark-pink	Merah Muda Tua
+docx.toolbar.dark-yellow	Kuning Tua
+docx.toolbar.gray-50-percent	Abu-abu 50%
+docx.toolbar.quote	Kutipan
+docx.toolbar.intense-quote	Kutipan Menonjol
+docx.toolbar.list-paragraph	Paragraf Daftar
+docx.help-panels.caption	Keterangan
+docx.toolbar.no-spacing	Tanpa Spasi
+docx.toolbar.toc-heading	Judul Daftar Isi
+docx.toolbar.update-style-match-selection	Perbarui Gaya agar Sesuai Pilihan
+docx.toolbar.highlight-color	Warna Sorot
+docx.toolbar.insert-link-k	Sisipkan Tautan (⌘K)
+docx.toolbar.align-left-l	Rata Kiri (⌘L)
+docx.toolbar.center-e	Rata Tengah (⌘E)
+docx.toolbar.align-right-r	Rata Kanan (⌘R)
+docx.toolbar.justify-j	Rata Kiri-Kanan (⌘J)
+docx.toolbar.checklist	Daftar Periksa
+docx.toolbar.shading-cell	Pewarnaan (Sel)
+docx.toolbar.words-only	Hanya kata
+docx.toolbar.thick-dotted	Titik-titik Tebal
+docx.toolbar.thick-dashed	Putus-putus Tebal
+docx.toolbar.long-dashed	Putus-putus Panjang
+docx.toolbar.thick-long-dashed	Putus-putus Panjang Tebal
+docx.toolbar.thick-dash-dot	Strip-Titik Tebal
+docx.toolbar.thick-dash-dot-dot	Strip-Titik-Titik Tebal
+docx.toolbar.thick-wave	Gelombang Tebal
+docx.toolbar.100-percent-normal	100% (Normal)
+docx.toolbar.normal-0-pt	Normal (0 pt)
+docx.toolbar.expanded-plus-0-5-pt	Diperlebar (+0,5 pt)
+docx.toolbar.expanded-plus-1-pt	Diperlebar (+1 pt)
+docx.toolbar.expanded-plus-1-5-pt	Diperlebar (+1,5 pt)
+docx.toolbar.expanded-plus-2-pt	Diperlebar (+2 pt)
+docx.toolbar.expanded-plus-3-pt	Diperlebar (+3 pt)
+docx.toolbar.expanded-plus-4-pt	Diperlebar (+4 pt)
+docx.toolbar.condensed-0-5-pt	Dipersempit (-0,5 pt)
+docx.toolbar.condensed-1-pt	Dipersempit (-1 pt)
+docx.toolbar.condensed-1-5-pt	Dipersempit (-1,5 pt)
+docx.toolbar.condensed-2-pt	Dipersempit (-2 pt)
+docx.toolbar.multiple	Ganda…
+docx.toolbar.least	Minimal…
+docx.toolbar.exactly	Tepat…
+docx.toolbar.up-heading-1	Sampai Judul 1
+docx.toolbar.up-heading-2	Sampai Judul 2
+docx.toolbar.up-heading-3	Sampai Judul 3
+docx.toolbar.up-heading-4	Sampai Judul 4
+docx.common.figure	Gambar
+docx.toolbar.5-rows-times-3-columns	5 baris × 3 kolom
+docx.toolbar.delete-table	Hapus Tabel
+docx.toolbar.row-height-auto	Tinggi Baris: Otomatis
+docx.toolbar.row-height-least	Tinggi Baris: Minimal
+docx.toolbar.row-height-exactly	Tinggi Baris: Tepat
+docx.toolbar.cell-vertical-alignment-top	Perataan Vertikal Sel: Atas
+docx.toolbar.cell-vertical-alignment-center	Perataan Vertikal Sel: Tengah
+docx.toolbar.cell-vertical-alignment-bottom	Perataan Vertikal Sel: Bawah
+docx.toolbar.restart-1	Mulai ulang dari 1
+docx.toolbar.continue-previous-list	Lanjutkan Daftar Sebelumnya
+docx.toolbar.keep-next	Tetap dengan Berikutnya
+docx.toolbar.keep-lines-together	Jaga Baris Tetap Bersama
+docx.toolbar.page-break-before	Pemisah Halaman Sebelumnya
+docx.toolbar.hanging-punctuation	Tanda Baca Menggantung
+docx.toolbar.automatically-adjust-space-between	Sesuaikan Spasi Otomatis antara Teks Asia dan Latin
+docx.toolbar.automatically-adjust-space-between-2	Sesuaikan Spasi Otomatis antara Teks Asia dan Angka
+docx.toolbar.use-asian-rules-controlling-first	Gunakan Aturan Asia untuk Mengontrol Karakter Pertama dan Terakhir
+docx.toolbar.allow-latin-text-wrap-middle	Izinkan Teks Latin Terpotong di Tengah Kata
+docx.toolbar.edit-header-section	Edit Tajuk untuk Bagian Ini
+docx.toolbar.edit-footer-section	Edit Footer untuk Bagian Ini
+docx.toolbar.edit-first-page-header	Edit Tajuk Halaman Pertama
+docx.toolbar.edit-first-page-footer	Edit Footer Halaman Pertama
+docx.toolbar.edit-even-page-header	Edit Tajuk Halaman Genap
+docx.toolbar.edit-even-page-footer	Edit Footer Halaman Genap
+docx.toolbar.link-header-previous	Tautkan Tajuk ke Sebelumnya
+docx.toolbar.link-footer-previous	Tautkan Footer ke Sebelumnya
+docx.toolbar.page-number-1-2-3	Nomor Halaman: 1, 2, 3
+docx.toolbar.page-number-i-ii-iii	Nomor Halaman: i, ii, iii
+docx.toolbar.page-number-i-ii-iii-2	Nomor Halaman: I, II, III
+docx.toolbar.page-number-b-c	Nomor Halaman: a, b, c
+docx.toolbar.page-number-b-c-2	Nomor Halaman: A, B, C
+docx.toolbar.automatic	Otomatis
+docx.color-panel.underline-color	Warna Garis Bawah
+docx.misc.track-changes	Lacak Perubahan
+docx.common.table	Tabel
+docx.common.exactly	Tepat
+docx.chrome.superscript	Superskrip
+docx.chrome.subscript	Subskrip
+docx.context-menu.delete-row	Hapus Baris
+docx.context-menu.delete-column	Hapus Kolom
+docx.paragraph-panel.align-indent	Perataan & Indentasi
+docx.cell-structure.merging-splitting-cells-can-t	Penggabungan atau pemisahan sel tidak dapat disimpan dalam dokumen ini: {error}
+docx.find.i-n	{i} dari {n}
+docx.find.n-results	{n} hasil
+docx.mod.n-characters	{n} karakter
+docx.style-panel.modify-style-name	Ubah Gaya: {name}
+docx.help-panels.heading-n	Judul {n}
+docx.toolbar.toc-n	Daftar Isi {n}
+docx.toolbar.update-name-match-selection	Perbarui {name} agar Sesuai Pilihan
+docx.toolbar.emphasis-mark	Tanda Penekanan
+docx.toolbar.none	(tidak ada)
+docx.toolbar.dot	Titik
+docx.toolbar.comma	Koma
+docx.toolbar.circle	Lingkaran
+docx.toolbar.under-dot	Titik di Bawah
+docx.toolbar.phonetic-guide	Panduan Fonetik…
+docx.ruby-panel.phonetic-guide	Panduan Fonetik
+docx.ruby-panel.ruby-text	Teks ruby
+docx.ruby-panel.remove-ruby	Hapus ruby
+docx.ruby-panel.select-text-add-phonetic-guide	Pilih teks untuk menambahkan panduan fonetik
+xlsx.table-to-range	Ubah ke Rentang
+xlsx.conditional-menu	Pemformatan Bersyarat
+xlsx.cf-highlight	Aturan Sorot Sel
+xlsx.cf-top-bottom	Aturan Atas/Bawah
+xlsx.cf-bars	Batang Data
+xlsx.cf-scales	Skala Warna
+xlsx.cf-icon-sets	Kumpulan Ikon
+docx.conditional-quick.text-contains	Teks yang Berisi…
+docx.conditional-quick.duplicate-values	Nilai Duplikat
+docx.conditional-quick.unique-values	Nilai Unik
+docx.conditional-quick.top-10-items	10 Item Teratas
+docx.conditional-quick.top-10-percent	10% Teratas
+docx.conditional-quick.bottom-10-items	10 Item Terbawah
+docx.conditional-quick.bottom-10-percent	10% Terbawah
+docx.conditional-quick.green-yellow-red	Hijau - Kuning - Merah
+docx.conditional-quick.red-yellow-green	Merah - Kuning - Hijau
+docx.conditional-quick.green-white-red	Hijau - Putih - Merah
+docx.conditional-quick.red-white-green	Merah - Putih - Hijau
+docx.conditional-quick.blue-white-red	Biru - Putih - Merah
+docx.conditional-quick.red-white-blue	Merah - Putih - Biru
+docx.conditional-quick.white-green	Putih - Hijau
+docx.conditional-quick.green-yellow	Hijau - Kuning
+docx.conditional-quick.3-arrows-colored	3 Panah (Berwarna)
+docx.conditional-quick.3-traffic-lights-unrimmed	3 Lampu Lalu Lintas (Tanpa Bingkai)
+docx.conditional-quick.3-symbols-circled	3 Simbol (Berlingkar)
+docx.conditional-quick.3-flags	3 Bendera
+docx.conditional-quick.4-arrows-colored	4 Panah (Berwarna)
+docx.conditional-quick.5-arrows-colored	5 Panah (Berwarna)
+docx.conditional-quick.5-ratings	5 Peringkat
+docx.conditional-quick.clear-rules-selected-cells	Hapus Aturan dari Sel yang Dipilih
+docx.conditional-quick.clear-rules-entire-sheet	Hapus Aturan dari Seluruh Lembar
+docx.page.setup	Pengaturan Halaman…
+docx.notes.settings	Pengaturan Catatan Kaki dan Catatan Akhir…
+docx.toolbar.table-style-options	Opsi Gaya Tabel
+docx.table-design.header-row	Baris Judul
+docx.table-design.total-row	Baris Total
+docx.table-design.first-column	Kolom Pertama
+docx.table-design.last-column	Kolom Terakhir
+docx.toolbar.banded-rows	Baris Berselang-seling
+docx.toolbar.banded-columns	Kolom Berselang-seling
+docx.toolbar.combine-characters	Gabungkan Karakter
+docx.toolbar.none-2	(tidak ada)
+docx.toolbar.no-brackets	Tanpa Tanda Kurung
+docx.toolbar.enclose-characters	Apit Karakter
+docx.ruby-panel.select-1-2-characters-enclose	Pilih 1 atau 2 karakter untuk diapit
+docx.cell.merge-below	Gabungkan dengan Sel di Bawah
+docx.cell.unmerge-below	Pisahkan Vertikal
+docx.toolbar.distribute-columns-evenly	Sebarkan Kolom secara Merata
+docx.help-panels.enter-whole-number-1-more	Masukkan bilangan bulat 1 atau lebih untuk nomor halaman awal.
+docx.chrome.text-direction	Arah Teks
+docx.help-panels.blank-continue	kosong = lanjutkan
+docx.table.select-cell	Pilih Sel
+docx.table.select-row	Pilih Baris
+docx.table.select-table	Pilih Tabel
+docx.table.to-text	Ubah Tabel menjadi Teks (Tab)
+docx.table.from-text	Ubah Teks menjadi Tabel (Tab)
+docx.table-convert.document-cannot-save-table-text	Dokumen ini tidak dapat menyimpan konversi tabel dan teks: {error}
+docx.paragraph-panel.widow-orphan-control	Kontrol baris janda/yatim
+docx.paragraph-panel.suppress-line-numbers	Tekan nomor baris
+docx.paragraph-panel.don-t-hyphenate	Jangan gunakan tanda hubung
+docx.toolbar.distribute-rows-evenly	Sebarkan Baris secara Merata
+docx.table.equal-columns	Sebarkan Kolom secara Merata
+docx.table.equal-rows	Sebarkan Baris secara Merata
+docx.table.autofit	Sesuaikan Otomatis
+docx.table.autofit-contents	Sesuaikan Otomatis dengan Isi
+docx.table.autofit-window	Sesuaikan Otomatis dengan Jendela
+docx.table.autofit-fixed	Lebar Kolom Tetap
+docx.toolbar.autofit-contents	Sesuaikan Otomatis dengan Isi
+docx.toolbar.autofit-window	Sesuaikan Otomatis dengan Jendela
+docx.toolbar.fixed-column-width	Lebar Kolom Tetap
+docx.bullet	Poin-Poin
+docx.bullet.toggle	Poin-Poin
+docx.list.toggle	Penomoran
+docx.bullet.format	Format Poin
+docx.bullet.suffix	Ikuti Poin dengan
+docx.bullet.disc	Lingkaran Penuh
+docx.bullet.circle	Lingkaran
+docx.bullet.square	Persegi
+docx.bullet.diamond	Belah Ketupat
+docx.bullet.arrow	Panah
+docx.bullet.check	Tanda centang
+docx.bullet.dash	Strip
+docx.bullet.box	Kotak
+docx.bullet.diamond-outline	Garis luar belah ketupat
+docx.bullet.star	Bintang
+docx.bullet.star-outline	Garis luar bintang
+docx.bullet.check-heavy	Tanda centang tebal
+docx.bullet.four-diamonds	Empat belah ketupat
+docx.bullet.sparkle	Kilau
+docx.bullet.arrow-right	Panah kanan
+docx.bullet.suffix-tab	Karakter Tab
+docx.bullet.suffix-space	Spasi
+docx.bullet.suffix-none	Tidak ada
+docx.cell.direction	Arah Teks
+docx.cell.direction.lrtb	Mendatar
+docx.cell.direction.tbrl	Vertikal (Kanan ke Kiri)
+docx.cell.direction.tblrv	Vertikal (Kiri ke Kanan)
+docx.cell.direction.btlr	Putar 270° (Bawah ke Atas)
+docx.cell.margins	Margin Sel
+docx.cell.margins.normal	Normal (Kiri/Kanan 5,4 pt)
+docx.cell.margins.none	Tidak ada (0 pt)
+docx.cell.margins.narrow	Sempit (Atas/Bawah 2 pt, Kiri/Kanan 3 pt)
+docx.cell.margins.wide	Lebar (Atas/Bawah 4 pt, Kiri/Kanan 8 pt)
+docx.cell.wrap-text	Bungkus Teks dalam Sel
+docx.toolbar.cell-margins	Margin Sel
+docx.toolbar.wrap-text-cell	Bungkus Teks dalam Sel
+docx.table.align	Perataan Tabel
+docx.table.align.left	Rata Kiri
+docx.table.align.center	Rata Tengah
+docx.table.align.right	Rata Kanan
+docx.table.indent	Indentasi Tabel dari Kiri
+docx.table.indent.0	Tidak ada (0 pt)
+docx.table.indent.1	1 Karakter (10,5 pt)
+docx.table.indent.2	2 Karakter (21 pt)
+docx.table.indent.3	3 Karakter (31,5 pt)
+docx.table.indent.4	4 Karakter (42 pt)
+docx.table.indent.none	Tidak ada (0 mm)
+docx.table.indent.5mm	5 mm
+docx.table.indent.10mm	10 mm
+docx.table.indent.15mm	15 mm
+docx.table.indent.20mm	20 mm
+docx.toolbar.table-alignment	Perataan Tabel
+docx.toolbar.table-indent	Indentasi Tabel
+docx.table.split	Pisahkan Tabel
+docx.table.select	Pilih
+docx.table.select.cell	Pilih Sel
+docx.table.select.column	Pilih Kolom
+docx.table.select.row	Pilih Baris
+docx.table.select.table	Pilih Tabel
+docx.table.cell-insert	Sisipkan Sel
+docx.table.cell-insert.shift-right	Sisipkan Sel (Geser ke Kanan)
+docx.table.cell-insert.shift-down	Sisipkan Sel (Geser ke Bawah)
+docx.table.delete-cell	Hapus Sel
+docx.table.cell-delete.shift-left	Hapus Sel (Geser ke Kiri)
+docx.table.cell-delete.shift-up	Hapus Sel (Geser ke Atas)
+docx.toolbar.select-cell	Pilih Sel
+docx.toolbar.select-column	Pilih Kolom
+docx.toolbar.select-row	Pilih Baris
+docx.misc.insert-cells	Sisipkan Sel
+docx.context-menu.insert-cells-shift-down	Sisipkan Sel (Geser ke Bawah)
+docx.misc.delete-cells	Hapus Sel
+docx.context-menu.delete-cells-shift-up	Hapus Sel (Geser ke Atas)
+docx.toolbar.select-table	Pilih Tabel
+docx.picture.border	Batas Gambar
+docx.picture.border.none	Tanpa Batas
+docx.picture.border.width	Ketebalan
+docx.picture.border.w050	0,5 pt
+docx.picture.border.w100	1 pt
+docx.picture.border.w150	1,5 pt
+docx.picture.border.w225	2,25 pt
+docx.picture.border.w300	3 pt
+docx.picture.border.w450	4,5 pt
+docx.picture.border.w600	6 pt
+docx.picture.border.color	Warna
+docx.picture.border.color.black	Hitam
+docx.picture.border.color.gray	Abu-abu
+docx.picture.border.color.red	Merah
+docx.picture.border.color.blue	Biru
+docx.picture.border.color.green	Hijau
+docx.picture.border.color.orange	Oranye
+docx.picture.border.dash	Strip
+docx.picture.border.dash.solid	Padat
+docx.picture.border.dash.dot	Titik Bulat
+docx.picture.border.dash.dash	Strip
+docx.picture.border.dash.lgdash	Strip Panjang
+docx.picture.border.dash.dashdot	Strip Titik
+docx.picture.border.label	Batas
+docx.picture.crop-to-shape	Potong ke Bentuk
+docx.picture.crop-to-shape.label	Potong ke Bentuk
+docx.picture.crop-to-shape.rect	Persegi Panjang
+docx.picture.crop-to-shape.round-rect	Persegi Panjang Membulat
+docx.picture.crop-to-shape.ellipse	Oval
+docx.picture.crop-to-shape.triangle	Segitiga Sama Kaki
+docx.picture.crop-to-shape.diamond	Belah Ketupat
+docx.picture.crop-to-shape.parallelogram	Jajar Genjang
+docx.picture.crop-to-shape.trapezoid	Trapesium
+docx.picture.crop-to-shape.hexagon	Segi Enam
+docx.picture.crop-to-shape.octagon	Segi Delapan
+docx.picture.crop-to-shape.heart	Hati
+docx.picture.crop-to-shape.star5	Bintang: 5 Sudut
+docx.picture.crop-to-shape.cloud	Awan
+docx.picture.crop-to-shape.arrow	Panah Kanan
+docx.picture.crop-to-shape.teardrop	Tetesan Air
+docx.picture.crop-to-shape.callout	Balon Kata Persegi Panjang Membulat
+docx.picture.recolor	Ubah Warna
+docx.picture.recolor.none	Tanpa Ubah Warna
+docx.picture.recolor.grayscale	Skala Abu-abu
+docx.picture.recolor.sepia	Sepia
+docx.picture.recolor.washout	Pudar
+docx.picture.recolor.bw50	Hitam & Putih 50%
+docx.picture.recolor.blue	Biru
+docx.picture.recolor.green	Hijau
+docx.picture.recolor.red	Merah
+docx.picture.recolor.orange	Oranye
+docx.picture.recolor.purple	Ungu
+docx.picture.saturation	Saturasi Warna
+docx.picture.saturation.0	Saturasi 0%
+docx.picture.saturation.50	Saturasi 50%
+docx.picture.saturation.100	Saturasi 100% (Normal)
+docx.picture.saturation.200	Saturasi 200%
+docx.picture.saturation.300	Saturasi 300%
+docx.picture.transparency	Transparansi Gambar
+docx.picture.transparency.0	Transparansi 0% (Buram)
+docx.picture.transparency.15	Transparansi 15%
+docx.picture.transparency.30	Transparansi 30%
+docx.picture.transparency.50	Transparansi 50%
+docx.picture.transparency.65	Transparansi 65%
+docx.picture.transparency.80	Transparansi 80%
+docx.picture.soft-edge	Tepi Lembut
+docx.picture.soft-edge.none	Tidak Ada
+docx.picture.soft-edge.1pt	1 pt
+docx.picture.soft-edge.2pt5	2,5 pt
+docx.picture.soft-edge.5pt	5 pt
+docx.picture.soft-edge.10pt	10 pt
+docx.table.cell-spacing	Spasi Sel
+docx.table.cell-spacing.none	Tidak ada (0 pt)
+docx.table.cell-spacing.1pt	1 pt
+docx.table.cell-spacing.2pt	2 pt
+docx.table.cell-spacing.3pt	3 pt
+docx.table.cell-spacing.4pt	4 pt
+docx.table.cell-spacing.6pt	6 pt
+docx.toolbar.cell-spacing	Spasi Sel
+docx.help-panels.word-count	Jumlah Kata
+docx.help-panels.selected-text	Teks yang Dipilih
+docx.help-panels.entire-document	Seluruh Dokumen
+docx.help-panels.pages	Halaman
+docx.help-panels.words	Kata
+docx.help-panels.characters-no-spaces	Karakter (tanpa spasi)
+docx.help-panels.characters-spaces	Karakter (dengan spasi)
+docx.help-panels.paragraphs	Paragraf
+docx.help-panels.lines	Baris
+docx.help-panels.half-width-words	Kata alfanumerik lebar setengah
+docx.help-panels.full-width-chars	Karakter lebar penuh + katakana lebar setengah
+docx.help-panels.include-notes	Sertakan kotak teks, catatan kaki, dan catatan akhir
+docx.paste-special	Tempel Spesial
+docx.paste-special.keep-source	Pertahankan Format Sumber
+docx.paste-special.match-format	Sesuaikan dengan Format Tujuan
+docx.paste-special.text-only	Pertahankan Hanya Teks
+docx.paste-special.format-only	Tempel Format Saja
+docx.paste-special.markdown	Tempel sebagai Markdown
+docx.edit.copy-markdown	Salin sebagai Markdown
+docx.options.paste-default	Perilaku Tempel Default
+docx.options.paste-default.keep-source	Pertahankan Format Sumber (Default)
+docx.options.paste-default.merge-format	Gabungkan Format
+docx.options.paste-default.text-only	Pertahankan Hanya Teks
+docx.edit.overtype	Timpa
+docx.status.insert	Sisip
+docx.status.overtype	Timpa
+docx.status.read-mode	Mode Baca
+docx.status.web-layout	Tata Letak Web
+docx.status.outline	Garis Besar
+docx.status.draft	Draf
+docx.table.sort	Urutkan
+docx.table.sort.asc	Urutkan Naik (tanpa judul)
+docx.table.sort.desc	Urutkan Turun (tanpa judul)
+docx.table.sort.asc-all	Urutkan Naik (termasuk judul)
+docx.table.sort.desc-all	Urutkan Turun (termasuk judul)
+align.distribute	Didistribusikan
+docx.table.wrap	Pembungkusan Teks
+docx.table.wrap.none	Tidak Ada (Sebaris)
+docx.table.wrap.around-left	Sekitar (Kiri)
+docx.table.wrap.around-center	Sekitar (Tengah)
+docx.table.wrap.around-right	Sekitar (Kanan)
+docx.table.float-distance	Jarak dari Teks di Sekitarnya
+docx.table.float-distance.none	Tidak ada (0 pt)
+docx.table.float-distance.standard	Standar (Kiri/Kanan 9 pt, Atas/Bawah 0 pt)
+docx.table.float-distance.medium	Sedang (Kiri/Kanan 9 pt, Atas/Bawah 6 pt)
+docx.table.float-distance.large	Besar (Kiri/Kanan 18 pt, Atas/Bawah 12 pt)
+docx.toolbar.text-wrapping-table	Pembungkusan Teks (Tabel)
+docx.table.style	Gaya Tabel
+docx.table.style.none	Tabel Normal (Tidak Ada)
+docx.table.style.table-grid	Kisi Tabel
+docx.toolbar.table-style	Gaya Tabel
+docx.picture.wrap	Pembungkusan Teks (Gambar)
+docx.picture.wrap.inline	Sebaris dengan Teks
+docx.picture.wrap.square	Persegi
+docx.picture.wrap.tight	Rapat
+docx.picture.wrap.through	Tembus
+docx.picture.wrap.top-and-bottom	Atas dan Bawah
+docx.picture.wrap.behind-text	Di Belakang Teks
+docx.picture.wrap.in-front-of-text	Di Depan Teks
+docx.picture.distance	Jarak dari Teks di Sekitarnya (Gambar)
+docx.picture.distance.none	Tidak ada (0 pt)
+docx.picture.distance.standard	Standar (Kiri/Kanan 9 pt, Atas/Bawah 0 pt)
+docx.picture.distance.medium	Sedang (Kiri/Kanan 9 pt, Atas/Bawah 6 pt)
+docx.picture.distance.large	Besar (Kiri/Kanan 18 pt, Atas/Bawah 12 pt)
+docx.picture.align-h	Perataan Horizontal (Gambar)
+docx.picture.align-h.left	Kiri
+docx.picture.align-h.center	Tengah
+docx.picture.align-h.right	Kanan
+docx.toolbar.text-wrapping-picture	Pembungkusan Teks (Gambar)
+docx.misc.distance-surrounding-text-picture	Jarak dari Teks di Sekitarnya (Gambar)
+docx.toolbar.horizontal-alignment-picture	Perataan Horizontal (Gambar)
+docx.toolbar.distance-text-picture	Jarak dari Teks (Gambar)
+docx.picture.align-v	Perataan Vertikal (Gambar)
+docx.picture.align-v.top	Atas
+docx.picture.align-v.center	Tengah
+docx.picture.align-v.bottom	Bawah
+docx.toolbar.vertical-alignment-picture	Perataan Vertikal (Gambar)
+docx.picture.allow-overlap	Izinkan Tumpang Tindih
+docx.picture.lock-anchor	Kunci Jangkar
+docx.picture.layout-in-cell	Tata Letak dalam Sel Tabel
+docx.picture.move-with-text	Pindah bersama Teks
+docx.picture.fix-position-on-page	Tetapkan Posisi pada Halaman
+docx.picture.zorder	Urutan (Gambar)
+docx.toolbar.order-picture	Urutan (Gambar)
+docx.picture.align-distribute	Perataan & Distribusi (Gambar)
+docx.picture.align.left	Rata Kiri
+docx.picture.align.center	Rata Tengah
+docx.picture.align.right	Rata Kanan
+docx.picture.align.top	Rata Atas
+docx.picture.align.middle	Rata Tengah
+docx.picture.align.bottom	Rata Bawah
+docx.picture.distribute.horizontally	Distribusikan Secara Horizontal
+docx.picture.distribute.vertically	Distribusikan Secara Vertikal
+docx.picture.align-to.margin	Ratakan ke Margin
+docx.picture.align-to.page	Ratakan ke Halaman
+docx.toolbar.align-distribute-picture	Perataan & Distribusi (Gambar)
+docx.page.borders	Batas Halaman
+docx.page.borders.none	Tidak Ada
+docx.page.borders.box-thin	Kotak (0,5 pt)
+docx.page.borders.box-medium	Kotak (1 pt)
+docx.page.borders.box-thick	Kotak (2 pt)
+docx.page.borders.box-double	Kotak (Ganda)
+docx.page.borders.top-bottom	Atas dan Bawah
+docx.page.borders.from-page	Dari Tepi Halaman
+docx.page.borders.from-text	Dari Teks
+docx.design.style-set	Set Gaya
+docx.design.style-set.default	Standar
+docx.design.style-set.casual	Santai
+docx.design.style-set.centered	Rata Tengah
+docx.design.style-set.formal	Formal
+docx.design.style-set.elegant	Elegan
+docx.design.style-set.modern	Modern
+docx.design.style-set.simple	Sederhana
+docx.design.style-set.minimalist	Minimalis
+docx.design.paragraph-spacing	Spasi Paragraf
+docx.design.paragraph-spacing.default	Default
+docx.design.paragraph-spacing.none	Tanpa Spasi Paragraf
+docx.design.paragraph-spacing.compact	Rapat
+docx.design.paragraph-spacing.tight	Ketat
+docx.design.paragraph-spacing.open	Renggang
+docx.design.paragraph-spacing.relaxed	Longgar
+docx.design.paragraph-spacing.double	Ganda
+docx.design.theme-fonts	Font
+docx.design.theme-fonts.office	Office (Aptos)
+docx.design.theme-fonts.calibri	Office 2007-2022 (Calibri)
+docx.design.theme-fonts.arial	Arial
+docx.design.theme-fonts.times	Times New Roman
+docx.design.theme-fonts.century-gothic	Century Gothic
+docx.design.theme-fonts.meiryo	Meiryo
+docx.design.set-as-default	Tetapkan sebagai Default
+docx.design.set-as-default.done	Gaya dan tema saat ini ditetapkan sebagai default untuk dokumen baru.
+docx.toolbar.right-left-text-direction	Arah Teks Kanan-ke-Kiri
+docx.toolbar.snap-grid	Tempel ke Kisi
+docx.field.page	Nomor Halaman
+docx.field.numpages	Jumlah Halaman
+docx.field.date	Tanggal
+docx.field.time	Waktu
+docx.field.createdate	Tanggal Pembuatan
+docx.field.savedate	Tanggal Simpan
+docx.field.filename	Nama Berkas
+docx.field.filesize	Ukuran Berkas
+docx.field.docvariable	Variabel Dokumen (DOCVARIABLE)
+docx.field.username	Nama Pengguna (USERNAME)
+docx.field.userinitials	Inisial Pengguna (USERINITIALS)
+docx.field.quote	Teks Literal (QUOTE)
+docx.field.symbol	Simbol / Karakter (SYMBOL)
+docx.field.set	Atur Penanda (SET)
+docx.field.ask	Variabel Perintah (ASK)
+docx.field.fillin	Teks Isian (FILLIN)
+docx.field.hyperlink	Hyperlink (HYPERLINK)
+docx.field.template	Templat (TEMPLATE)
+docx.field.advance	Pergeseran Teks (ADVANCE)
+docx.field.info	Informasi Dokumen (INFO)
+docx.field.nested-page-calc	Rumus Bertingkat (= { PAGE } + 1)
+docx.field.author	Penulis
+docx.field.title	Judul
+docx.field.subject	Subjek
+docx.field.docprop-author	Penulis (Properti)
+docx.field.docprop-title	Judul (Properti)
+docx.field.seq-figure	Nomor Urut
+docx.field.listnum	Nomor Daftar Sebaris (LISTNUM)
+docx.field.autonum	Nomor Paragraf (AUTONUM)
+docx.field.autonumout	Nomor Garis Besar (AUTONUMOUT)
+docx.field.pageref	Referensi Halaman
+docx.field.noteref	Referensi Catatan Kaki/Catatan Akhir
+docx.field.if	Cabang Bersyarat (IF)
+docx.field.compare	Perbandingan Bersyarat (COMPARE)
+docx.field.toc	Daftar Isi (TOC)
+docx.field.toc-custom	Daftar Isi dengan Gaya Kustom (TOC \t)
+docx.help-panels.document-properties	Properti Dokumen
+docx.properties	Properti Dokumen
+docx.properties.apply	Terapkan
+docx.properties.reset	Atur Ulang
+docx.properties-panel.keywords	Kata Kunci
+docx.properties-panel.manager	Manajer
+docx.properties-panel.company	Perusahaan
+docx.properties-panel.category	Kategori
+docx.properties-panel.last-printed	Terakhir Dicetak
+docx.properties-panel.revision	Revisi
+docx.properties-panel.document-properties-updated	Properti dokumen diperbarui.
+docx.properties-panel.fonts-section	Font
+docx.selection-pane	Panel Pilihan…
+docx.selection-pane.title	Pilihan
+docx.selection-pane.empty	Tidak ada bentuk atau gambar dalam dokumen ini.
+docx.picture.name	Nama Objek
+docx.accessibility.title	Aksesibilitas
+docx.accessibility.passed	Tidak ditemukan masalah aksesibilitas.
+docx.accessibility.missing-alt	Teks alternatif tidak ada
+docx.accessibility.missing-alt.desc	Tambahkan deskripsi untuk gambar atau tandai sebagai dekoratif.
+docx.accessibility.table-header	Baris judul tabel tidak ditentukan
+docx.accessibility.table-header.desc	Tentukan baris pertama sebagai baris judul.
+docx.accessibility.heading-skip	Tingkat judul terlewati
+docx.accessibility.ambiguous-link	Teks hyperlink tidak jelas
+docx.navigation-pane	Panel Navigasi
+docx.navigation.title	Navigasi
+docx.navigation.headings	Judul
+docx.navigation.pages	Halaman
+docx.navigation.results	Hasil
+docx.navigation.no-headings	Tidak ada judul dalam dokumen ini.
+docx.navigation.search-prompt	Ketik teks untuk mencari.
+docx.mark-as-final	Tandai sebagai Final
+docx.read-only-recommended	Disarankan Hanya Baca
+docx.infobar.final.title	Ditandai sebagai Final
+docx.infobar.final.message	Penulis telah menandai dokumen ini sebagai final untuk mencegah pengeditan.
+docx.infobar.final.edit-anyway	Tetap Edit
+docx.infobar.readonly.title	Disarankan Hanya Baca
+docx.infobar.readonly.message	Penulis meminta Anda membuka ini sebagai hanya baca kecuali Anda perlu membuat perubahan.
+docx.infobar.readonly.enable-editing	Aktifkan Pengeditan
+docx.infobar.readmode.title	Mode Baca
+docx.infobar.readmode.message	Dokumen ditampilkan dalam mode hanya baca.
+docx.infobar.readmode.exit	Kembali ke Tata Letak Cetak
+docx.focus.exit	Keluar dari Fokus (Esc)
+docx.protect	Batasi Pengeditan
+docx.protect.formatting	Batasi Pemformatan
+docx.protect.read-only	Hanya Baca (Tanpa perubahan)
+docx.protect.comments	Hanya komentar
+docx.protect.forms	Hanya mengisi formulir
+docx.protect.stop	Hentikan Perlindungan
+docx.infobar.protect.readonly.title	Pembatasan Pengeditan
+docx.infobar.protect.readonly.message	Dokumen ini dilindungi sebagai hanya baca.
+docx.infobar.protect.comments.title	Perlindungan Komentar
+docx.infobar.protect.comments.message	Dalam dokumen ini, hanya menambah dan mengedit komentar yang diizinkan.
+docx.infobar.protect.forms.title	Perlindungan Formulir
+docx.infobar.protect.forms.message	Dalam dokumen ini, hanya mengisi kolom formulir yang diizinkan.
+docx.infobar.protect.formatting.title	Pembatasan Pemformatan
+docx.infobar.protect.formatting.message	Pemformatan dibatasi dalam dokumen ini.
+docx.infobar.protect.stop	Hentikan Perlindungan
+docx.page.doc-grid	Kisi Dokumen…
+docx.help-panels.document-grid	Kisi Dokumen
+docx.help-panels.no-grid	Tanpa Kisi
+docx.help-panels.lines-only	Hanya Baris
+docx.help-panels.line-pitch	Jarak Baris
+docx.help-panels.characters	Karakter
+docx.help-panels.character-pitch	Jarak Karakter
+docx.help-panels.please-enter-positive-number-line	Masukkan angka positif untuk jarak baris atau jumlah baris.
+docx.paragraph-panel.indent-units	Satuan Indentasi
+docx.paragraph-panel.characters	Karakter
+docx.misc.spacing-pt-indents-ch-pt	Spasi: pt. Indentasi: ch / pt. Negatif untuk menggantung.
+docx.table.formula	Rumus…
+docx.table-formula-panel.formula	Rumus
+docx.table-formula-panel.formula-2	Rumus
+docx.table-formula-panel.insert-formula-into-table-cell	Sisipkan rumus ke dalam sel tabel.
+docx.table-formula-panel.please-enter-formula	Masukkan rumus.
+docx.table-formula-panel.paste-function	Tempel Fungsi
+docx.table-formula-panel.direction-keywords	Kata Kunci Arah
+docx.toolbar.sort-ascending-header-row	Urutkan Naik (Baris Judul)
+docx.toolbar.sort-descending-header-row	Urutkan Turun (Baris Judul)
+docx.toolbar.sort-ascending-no-header-row	Urutkan Naik (Tanpa Baris Judul)
+docx.toolbar.sort-descending-no-header-row	Urutkan Turun (Tanpa Baris Judul)
+docx.toolbar.none-0-pt	Tidak ada (0 pt)
+docx.toolbar.1-character-10-5-pt	1 Karakter (10,5 pt)
+docx.toolbar.2-characters-21-pt	2 Karakter (21 pt)
+docx.toolbar.3-characters-31-5-pt	3 Karakter (31,5 pt)
+docx.toolbar.4-characters-42-pt	4 Karakter (42 pt)
+docx.toolbar.standard-left-right-9-pt	Standar (Kiri/Kanan 9 pt, Atas/Bawah 0 pt)
+docx.toolbar.medium-left-right-9-pt	Sedang (Kiri/Kanan 9 pt, Atas/Bawah 6 pt)
+docx.toolbar.large-left-right-18-pt	Besar (Kiri/Kanan 18 pt, Atas/Bawah 12 pt)
+docx.editing.table-grid	Kisi Tabel
+docx.toolbar.continue-previous-section	Lanjutkan dari Bagian Sebelumnya
+docx.toolbar.start-1	Mulai dari: 1
+docx.toolbar.start-2	Mulai dari: 2
+docx.toolbar.start-3	Mulai dari: 3
+docx.toolbar.start-5	Mulai dari: 5
+docx.toolbar.start-10	Mulai dari: 10
+docx.toolbar.page-setup	Pengaturan Halaman…
+docx.toolbar.theme-colors	Warna Tema
+docx.toolbar.text-1-black	Teks 1 (Hitam)
+docx.toolbar.background-1-white	Latar 1 (Putih)
+docx.toolbar.text-2-dark-blue-gray	Teks 2 (Abu-abu Kebiruan Tua)
+docx.toolbar.background-2-light-gray	Latar 2 (Abu-abu Muda)
+docx.toolbar.accent-2-orange	Aksen 2 (Oranye)
+docx.toolbar.accent-3-gray	Aksen 3 (Abu-abu)
+docx.toolbar.accent-4-yellow	Aksen 4 (Kuning)
+docx.toolbar.accent-5-light-blue	Aksen 5 (Biru Muda)
+docx.toolbar.accent-6-green	Aksen 6 (Hijau)
+docx.toolbar.accent-1-lighter-80-percent	Aksen 1 (Lebih Terang 80%)
+docx.toolbar.accent-1-darker-25-percent	Aksen 1 (Lebih Gelap 25%)
+docx.toolbar.accent-2-lighter-80-percent	Aksen 2 (Lebih Terang 80%)
+docx.toolbar.accent-2-darker-25-percent	Aksen 2 (Lebih Gelap 25%)
+docx.toolbar.accent-5-lighter-80-percent	Aksen 5 (Lebih Terang 80%)
+docx.toolbar.accent-6-lighter-80-percent	Aksen 6 (Lebih Terang 80%)
+docx.toolbar.horizontal-vertical	Mendatar dalam Tegak
+docx.paragraph-panel.tabs	Tab…
+docx.toolbar.light-gray	Abu-abu Muda
+docx.toolbar.show-formatting-marks-8	Tampilkan Tanda Format (⌘8)
+docx.track.change-user-name	Ubah Nama Pengguna...
+docx.options.user-info	Informasi Pengguna...
+docx.user-info.title	Informasi Pengguna
+docx.user-info.description	Detail pengguna yang dicatat dalam dokumen (nama dan inisial)
+docx.user-info.name	Nama pengguna
+docx.user-info.initials	Inisial
+docx.user-info.name-placeholder	Masukkan nama pengguna
+docx.user-info.initials-placeholder	Masukkan inisial
+docx.user-info.apply	Terapkan
+docx.user-info.cancel	Batal
+docx.user-info.reset-default	Atur ulang default
+docx.print-options	Opsi Cetak
+docx.options.print.update-fields	Perbarui bidang sebelum mencetak
+docx.options.print.update-links	Perbarui data tertaut sebelum mencetak
+docx.options.print.backgrounds	Cetak warna dan gambar latar
+docx.options.print.hidden-text	Cetak teks tersembunyi
+docx.options.print.markup	Cetak Markup
+docx.goto.title	Buka
+docx.goto.what	Buka ke apa
+docx.goto.page	Halaman
+docx.goto.section	Bagian
+docx.goto.line	Baris
+docx.goto.bookmark	Penanda
+docx.goto.comment	Komentar
+docx.goto.footnote	Catatan Kaki
+docx.goto.endnote	Catatan Akhir
+docx.goto.heading	Judul
+docx.goto.table	Tabel
+docx.goto.graphic	Grafik
+docx.goto.btn-jump	Buka
+docx.goto.btn-prev	Sebelumnya
+docx.goto.btn-next	Berikutnya
+docx.goto.btn-close	Tutup
+docx.goto.enter-page	Masukkan nomor halaman
+docx.goto.enter-section	Masukkan nomor bagian
+docx.goto.enter-line	Masukkan nomor baris
+docx.goto.enter-bookmark	Masukkan atau pilih nama penanda
+docx.goto.enter-comment	Masukkan nomor komentar
+docx.goto.enter-footnote	Masukkan nomor catatan kaki
+docx.goto.enter-endnote	Masukkan nomor catatan akhir
+docx.goto.enter-heading	Masukkan nomor judul atau pilih
+docx.goto.enter-table	Masukkan nomor tabel
+docx.goto.enter-graphic	Masukkan nomor grafik
+docx.goto.placeholder	Masukkan angka atau nama (misalnya 2, +1, -1)
+docx.goto.not-found	Target yang ditentukan tidak ditemukan.
+docx.find.next	Cari Berikutnya
+docx.find.previous	Cari Sebelumnya
+docx.find.direction	Arah Pencarian
+docx.find.dir.all	Semua
+docx.find.dir.down	Ke Bawah
+docx.find.dir.up	Ke Atas
+docx.find.scope	Cari di
+docx.find.scope.all	Seluruh Dokumen
+docx.find.scope.main	Dokumen Utama
+docx.find.scope.headers-footers	Tajuk & Footer
+docx.find.scope.notes	Catatan Kaki & Catatan Akhir
+docx.find.scope.comments	Komentar
+docx.find.scope.selection	Pilihan
+docx.find.no-selection	Tidak ada pilihan
+docx.view.one-page	Satu Halaman
+docx.view.multiple-pages	Beberapa Halaman
+docx.view.page-width	Lebar Halaman
+insert.rich-text	Teks Kaya
+insert.plain-text	Teks Biasa
+insert.picture-control	Kontrol Konten Gambar
+insert.building-block-gallery	Galeri Blok Bangunan
+insert.repeating-section	Bagian Berulang
+insert.group	Grup
+insert.checkbox	Kotak Centang
+docx.form.checkbox.toggle	Alihkan Kotak Centang
+checklist	Daftar Periksa
+insert.dropdown-list	Daftar Tarik-Turun
+docx.form.dropdown.cycle	Pilih Item Berikutnya
+insert.combo-box	Kotak Gabungan
+insert.date-picker	Pemilih Tanggal
+docx.form.date.step	Ubah Tanggal ke Besok
+insert.form-text	Kolom Formulir Teks
+insert.form-checkbox	Kolom Formulir Kotak Centang
+insert.form-dropdown	Kolom Formulir Tarik-Turun
+docx.form.legacy-dropdown.cycle	Pilih Item Tarik-Turun Berikutnya
+docx.form.picture.replace	Ganti Gambar…
+docx.form.picture.reset	Atur Ulang Kontrol Gambar ke Placeholder
+docx.form.picture.replaced	Gambar diganti
+docx.form.picture.reset-done	Diatur ulang ke placeholder
+docx.form.gallery.cycle	Pilih Blok Bangunan Berikutnya
+docx.form.gallery.reset	Atur Ulang Galeri Blok Bangunan ke Placeholder
+docx.form.gallery.cycled	Blok bangunan "{part}" dipilih
+docx.form.gallery.reset-done	Diatur ulang ke placeholder
+docx.form.repeating.add	Tambahkan Bagian
+docx.form.repeating.delete	Hapus Bagian
+docx.form.repeating.cycle	Pilih Bagian Berikutnya
+docx.form.repeating.added	Bagian "{section}" ditambahkan
+docx.form.repeating.deleted	Bagian "{section}" dihapus
+docx.form.repeating.cycled	Bagian "{section}" dipilih
+docx.form.group	Kelompokkan Kontrol
+docx.form.ungroup	Pisahkan Kelompok Kontrol
+docx.form.grouped	Kontrol konten dikelompokkan
+docx.form.ungrouped	Kelompok kontrol konten dipisahkan
+docx.form.design-mode	Mode Desain
+docx.form.design-mode.enabled	Mode desain diaktifkan
+docx.form.design-mode.disabled	Mode desain dinonaktifkan
+docx.new-window	Jendela Baru
+docx.arrange-all	Atur Semua
+docx.split	Pisahkan
+docx.remove-split	Hapus Pemisahan
+docx.sync-scrolling	Gulir Sinkron
+docx.reset-window-position	Atur Ulang Posisi Jendela
+docx.interaction	Mode
+docx.interaction.editing	Pengeditan
+docx.interaction.reviewing	Peninjauan
+docx.interaction.viewing	Tampilan
+docx.status.interaction-editing	Pengeditan
+docx.status.interaction-reviewing	Peninjauan
+docx.status.interaction-viewing	Tampilan
+docx.infobar.viewing.title	Tampilan
+docx.infobar.viewing.message	Dokumen ini dalam mode tampilan. Beralih ke mode pengeditan untuk membuat perubahan.
+docx.infobar.viewing.edit	Beralih ke Pengeditan
+docx.interaction.locked-warning	Lacak perubahan dikunci. Tidak dapat beralih ke mode pengeditan.
+docx.find.format.toggle	Format
+docx.find.format.find-label	Cari Format
+docx.find.format.replace-label	Ganti Format
+docx.find.format.bold	Tebal
+docx.find.format.italic	Miring
+docx.find.format.underline	Garis Bawah
+docx.find.format.strike	Coret
+docx.find.format.clear	Tanpa Format
+docx.find.format.find-active	Cari Format
+docx.find.format.replace-active	Ganti Format
+docx.toolbar.shape-text-box-format	Format Bentuk dan Kotak Teks…
+docx.text-box-panel.place-cursor-before-after-text	Letakkan kursor sebelum atau sesudah kotak teks
+docx.table-of-contents.manual	Daftar Isi Manual
+docx.language	Bahasa
+docx.language.ja	Jepang
+docx.language.en-US	Inggris (Amerika Serikat)
+docx.language.en-GB	Inggris (Britania Raya)
+docx.language.fr	Prancis
+docx.language.de	Jerman
+docx.language.zh	Tionghoa (Sederhana)
+docx.language.ko	Korea
+docx.language.ar	Arab
+docx.language.he	Ibrani
+docx.language.set-default	Tetapkan sebagai Bahasa Default…
+docx.language.default-set	Bahasa default telah ditetapkan
+docx.text-box-panel.left-pt	Kiri
+docx.text-box-panel.top-pt	Atas
+docx.text-box-panel.font-size	Ukuran font
+docx.text-box-panel.text-color	Warna teks
+docx.outline.promote	Naikkan Tingkat Judul
+docx.outline.demote	Turunkan Tingkat Judul
+docx.outline.move-up	Pindahkan Judul ke Atas
+docx.outline.move-down	Pindahkan Judul ke Bawah
+docx.outline-ops.cannot-move-any-further	Tidak dapat dipindahkan lebih jauh
+docx.outline-ops.cannot-move-across-section-break	Tidak dapat dipindahkan melewati jeda bagian
+docx.outline-ops.heading-level-cannot-changed-any	Tingkat judul tidak dapat diubah lebih jauh
+docx.outline.collapse	Ciutkan atau Luaskan Judul
+docx.outline.collapse-all	Ciutkan Semua Judul
+docx.outline.expand-all	Luaskan Semua Judul
+docx.style-panel.automatically-update-style	Perbarui gaya secara otomatis
+docx.text-box-panel.fill-color	Warna isi
+docx.text-box-panel.outline-color	Warna garis tepi
+docx.text-box-panel.line-width-pt	Lebar garis
+docx.shape.line	Garis
+docx.shape.arrow	Panah
+docx.shape.elbow	Konektor Siku
+docx.shape.elbow-arrow	Konektor Siku Panah
+docx.shape.curved	Konektor Melengkung
+docx.shape.curved-arrow	Konektor Melengkung Panah
+docx.text-box-panel.arrow-start	Panah di awal
+docx.text-box-panel.arrow-end	Panah di akhir
+docx.text-box-panel.apply-selection	Terapkan ke Teks yang Dipilih
+docx.merge-panel.recipient-list-first-line-field	Daftar penerima (baris pertama berisi nama kolom; dipisahkan koma atau tab)
+docx.merge-panel.insert-merge-field	Sisipkan Kolom Gabungan
+docx.merge-panel.preview-results	Pratinjau Hasil
+docx.merge-panel.create-individual-documents	Buat Dokumen Terpisah…
+docx.merge-panel.no-recipients	Tidak ada penerima
+docx.merge-panel.cannot-read-file	Tidak dapat membaca berkas
+docx.merge-panel.there-no-recipient-list	Tidak ada daftar penerima
+docx.merge-panel.there-no-document	Tidak ada dokumen
+docx.merge-panel.mail-merge	Cetak Surat Gabungan
+docx.mail-merge	Cetak Surat Gabungan…
+merge.done	Hasil untuk {n} penerima telah disimpan
+docx.picture-panel.picture-corrections	Koreksi Gambar
+docx.picture-panel.brightness-10-percent	Kecerahan −10%
+docx.picture-panel.brightness-plus-10-percent	Kecerahan +10%
+docx.picture-panel.contrast-10-percent	Kontras −10%
+docx.picture-panel.contrast-plus-10-percent	Kontras +10%
+docx.picture-panel.no-recolor	Tanpa Ubah Warna
+docx.picture-panel.sepia	Sepia
+docx.picture-panel.color-recolor	Ubah Warna
+docx.picture-panel.washout	Pudar
+docx.picture-panel.black-and-white	Hitam-Putih 50%
+docx.picture-panel.purple	Ungu
+docx.picture-panel.saturation	Saturasi Warna
+docx.picture-panel.transparency	Transparansi
+docx.picture-panel.soft-edge	Tepi Lembut
+docx.merge-panel.field-sort	Kolom untuk diurutkan
+docx.merge-panel.field-value-contains-field-value	kolom=nilai (berisi: kolom~nilai)
+docx.merge-panel.filter	Filter
+docx.merge-panel.recipients-click-leave-out-add	Penerima (klik untuk mengecualikan atau menambahkan)
+docx.index	Indeks
+docx.index.mark	Tandai Entri Indeks
+docx.editing.select-text-mark-index-entry	Pilih teks yang akan ditandai sebagai entri indeks, dalam satu paragraf
+docx.editing.changes-were-marked-tracked	Perubahan telah ditandai sebagai perubahan terlacak
+docx.editing.documents-combined	Dokumen telah digabungkan
+docx.kinsoku.menu	Karakter Pemisah Baris…
+docx.kinsoku.mode	Mode Aturan Kinsoku
+docx.kinsoku.mode.normal	Normal
+docx.kinsoku.mode.strict	Ketat
+docx.kinsoku.rule_label	Prasetel Kinsoku
+docx.kinsoku.rule_normal	Normal (Izinkan Kana Kecil)
+docx.kinsoku.rule_strict	Ketat (JIS Standar)
+docx.kinsoku.rule_custom	(Ditentukan Pengguna)
+docx.kinsoku.title	Karakter Pemisah Baris
+docx.kinsoku.description	Karakter yang tidak boleh berada di awal atau akhir baris (seluruh dokumen). Kosongkan untuk memulihkan karakter standar
+docx.kinsoku.start	Tidak di awal baris
+docx.kinsoku.end	Tidak di akhir baris
+docx.kinsoku.apply	Terapkan
+docx.kinsoku.cancel	Tutup
+docx.kinsoku.reset	Pulihkan Standar
+docx.format.text.color.custom	Warna Lainnya…
+_docx.start-number-first-page	Nomor Awal: {first_page}
+_docx.moved-to-page-page	Dipindahkan ke halaman {page}
+_docx.moved-to-section-section	Dipindahkan ke bagian {section}
+_docx.moved-to-line-line	Dipindahkan ke baris {line}
+_docx.moved-to-bookmark-bm-name	Dipindahkan ke penanda "{bm_name}"
+_docx.moved-to-heading-title	Dipindahkan ke judul "{title}"
+_docx.item-name-was-not-found	{item_name} tidak ditemukan.
+_docx.moved-to-item-name-n	Dipindahkan ke {item_name} {n}
+_docx.moved-to-item-name-idx	Dipindahkan ke {item_name} {idx}
+_docx.moved-to-bookmark-name	Dipindahkan ke penanda "{name}"
+_docx.picture-n	Gambar {n}
+_docx.heading-level	Judul {level}
+_docx.table-rows-rows-columns-columns	Tabel ({rows} baris × {columns} kolom)
+_docx.author-text	{author}: {text}
+_docx.merged-result-n	Hasil Gabungan {n}
+_docx.style-st	Gaya: {st}
+_docx.label-clear	{label} (Hapus)
+_docx.page-page	Halaman {page}
+_docx.blue-accent-1	Biru, Aksen 1
+_docx.distribute-j	Distribusikan (⇧⌘J)
+_docx.double-underline	Garis Bawah Ganda
+_docx.thick-underline	Garis Bawah Tebal
+_docx.dash-dot-dot	Strip Titik Titik
+_docx.form-choice-1	Pilihan 1
+_docx.form-choice-2	Pilihan 2
+_docx.form-choice-3	Pilihan 3
+_docx.form-item-1	Item 1
+_docx.form-item-2	Item 2
+_docx.form-item-3	Item 3
+_docx.heading-level-skipped-from-prev-to-curr-title	Tingkat judul dilewati dari {prev} ke {curr} ({title})
+_docx.unclear-link-text-text-use-descriptive-text-that	Teks tautan tidak jelas ("{text}"). Gunakan teks deskriptif yang menunjukkan tujuan tautan.
+_docx.check-results-errors-errors-warnings-warnings-no	Hasil pemeriksaan: {errors} kesalahan, {warnings} peringatan, {notices} petunjuk
+_docx.index-heading-symbols	Simbol
+_docx.no-index-entries-found	Tidak ada entri indeks yang ditemukan.
+_docx.hyphen	Tanda hubung
+_docx.period	Titik
+_docx.colon	Titik dua
+_docx.em-dash	Em dash
+_docx.en-dash	En dash
+_docx.caption-seq-figure	SEQ Gambar
+_docx.heading-reference-heading-1	Referensi Judul (Judul 1)
+_docx.edit-field	Edit Bidang
+_docx.decimal	Desimal
+_docx.dotted-2	Titik-titik (…)
+_docx.thick-line	Garis Tebal
+_docx.double-line	Garis Ganda
+_docx.dotted-line	Garis Titik-titik
+_docx.dashed-line	Garis Putus-putus
+_docx.dash-dot-line	Garis Strip-Titik
+_docx.dash-dot-dot-line	Garis Strip-Titik-Titik
+_docx.wavy-line	Garis Bergelombang
+_docx.merged-result-docx	Hasil Gabungan.docx
+_docx.none-2	Tidak Ada
+_docx.not-bold	Tidak Tebal
+_docx.not-italic	Tidak Miring
+_docx.not-underline	Tidak Bergaris Bawah
+_docx.not-strikethrough	Tidak Dicoret
+_docx.remove-bold	Hapus Tebal
+_docx.remove-italic	Hapus Miring
+_docx.remove-underline	Hapus Garis Bawah
+_docx.remove-strikethrough	Hapus Coret
+_docx.content-control-placeholder	Klik atau ketuk di sini untuk memasukkan teks.
+_docx.building-block-gallery-placeholder	Klik atau ketuk di sini untuk menyisipkan item galeri blok bangunan.
+_docx.repeating-section-placeholder	Klik atau ketuk di sini untuk memasukkan konten bagian.
+_docx.group-placeholder	Klik atau ketuk di sini untuk memasukkan teks yang dikelompokkan.
+_docx.black	Hitam
+_docx.gray-2	Abu-abu
+_docx.red	Merah
+_docx.blue	Biru
+_docx.green	Hijau
+_docx.orange	Oranye
+_docx.round-dot	Titik Bulat
+_docx.dash	Strip
+_docx.dash-dot	Strip Titik
+_docx.dotted	Titik-titik
+_docx.cannot-accept-or-reject-changes-because-track-ch	Perubahan tidak dapat diterima atau ditolak karena Lacak Perubahan dikunci.
+_docx.enter-a-field-code	Masukkan kode bidang.
+_docx.caption-text	Teks keterangan
+_docx.caption-text-2	Teks keterangan
+_docx.count-results	{count} hasil
+_docx.in-line-with-text	Sebaris dengan Teks
+_docx.tab-stop-position-pt	Posisi Berhenti Tab
+_docx.distribute-horizontally	Distribusikan Secara Horizontal
+_docx.no-accessibility-issues-were-found-in-the-docume	Tidak ditemukan masalah aksesibilitas dalam dokumen.
+_docx.existing-bookmarks	Penanda yang Ada
+_docx.enter-a-label	Masukkan label.
+_docx.number-format	Format Angka
+_docx.change-picture	Ganti Gambar…
+_docx.enter-a-number-for-the-tab-position	Masukkan angka untuk posisi tab.
+_docx.leader	Pengisi
+_docx.distribute-vertically	Distribusikan Secara Vertikal
+_docx.headings-in-document	Judul dalam dokumen
+_docx.field-codes	Kode bidang
+_docx.insert-caption	Sisipkan Keterangan
+_docx.exclude-label-from-caption	Kecualikan label dari keterangan
+_docx.shapes-and-pictures-n	Bentuk dan Gambar ({n})
+_docx.enter-a-value-greater-than-0-and-up-to-1584	Masukkan nilai lebih besar dari 0 dan hingga 1584.
+_docx.tabs-and-leaders	Tab dan Pengisi
+_docx.align-to-margin	Ratakan ke Margin
+_docx.track-changes-is-locked-so-it-can-t-be-turned-of	Lacak Perubahan dikunci, sehingga tidak dapat dimatikan.
+_docx.field-code	Kode Bidang
+_docx.label	Label
+_docx.label-2	Label
+_docx.include-chapter-number	Sertakan nomor bab
+_docx.floating	Mengambang
+_docx.the-document-has-changed-reopen-the-tabs-setting	Dokumen telah berubah. Buka kembali pengaturan Tab.
+_docx.select-the-target-cell-in-the-table	Pilih sel target dalam tabel.
+_docx.align-to-page	Ratakan ke Halaman
+docx.form.properties	Properti Kontrol Konten…
+docx.control-panel.panel-title	Properti Kontrol Konten
+docx.control-panel.title	Judul
+docx.control-panel.tag	Tag
+docx.control-panel.gallery	Galeri
+docx.control-panel.category	Kategori
+docx.control-panel.section-title	Judul Bagian
+docx.control-panel.no-insert-delete	Jangan izinkan penyisipan atau penghapusan bagian
+docx.control-panel.lock	Penguncian
+docx.control-panel.lock-none	Tidak dikunci
+docx.control-panel.lock-control	Kontrol konten tidak dapat dihapus
+docx.control-panel.lock-content	Isi tidak dapat diedit
+docx.control-panel.lock-both	Tidak dapat dihapus atau diedit
+docx.control-panel.select-control	Letakkan kursor dalam kontrol konten
+docx.new-from-template	Baru dari Templat…
+docx.merge-panel.address-block	Blok Alamat
+docx.merge-panel.greeting-line	Baris Salam
+docx.merge-panel.address-block-shown	«Blok Alamat»
+docx.merge-panel.greeting-line-shown	«Baris Salam»
+docx.merge-panel.rule-placeholder	Aturan (misalnya IF { MERGEFIELD Age } >= 20 "Dewasa" "Anak")
+docx.merge-panel.insert-rule	Sisipkan Aturan
+docx.merge-panel.create-separate-documents	Buat Berkas Terpisah untuk Setiap Penerima…
+_docx.merged-result-stem	Hasil Gabungan
+docx.edit.autocorrect	Koreksi Otomatis saat Mengetik
+docx.autocorrect-options	Opsi Koreksi Otomatis…
+docx.autorecover-settings	Pengaturan Pemulihan Otomatis…
+docx.recover-unsaved	Pulihkan Berkas yang Belum Disimpan…
+docx.insert.draw-table	Gambar Tabel
+docx.backup-always	Selalu Buat Salinan Cadangan
+_docx.backup-of-stem	Cadangan dari {stem}.wbk
+docx.table-of-contents.mark-entry	Tandai Entri Daftar Isi
+docx.table-of-contents.mark-level-1	Tingkat 1
+docx.table-of-contents.mark-level-2	Tingkat 2
+docx.table-of-contents.mark-level-3	Tingkat 3
+docx.table-of-contents.from-entries	Daftar Isi dari Entri
+docx.editing.select-text-mark-toc-entry	Pilih teks yang akan ditandai sebagai entri daftar isi, dalam satu paragraf
+docx.table-of-authorities.mark	Tandai Kutipan
+docx.table-of-authorities.mark-category-1	Perkara
+docx.table-of-authorities.mark-category-2	Undang-undang
+docx.table-of-authorities.mark-category-3	Sumber Lain
+docx.table-of-authorities.mark-category-4	Aturan
+docx.table-of-authorities.mark-category-5	Risalah
+docx.table-of-authorities.mark-category-6	Peraturan
+docx.table-of-authorities	Daftar Rujukan Hukum
+docx.table-of-authorities.update	Perbarui Daftar Rujukan Hukum
+docx.editing.select-text-mark-citation	Pilih teks yang akan ditandai sebagai kutipan, dalam satu paragraf
+_docx.toa-category-1	Perkara
+_docx.toa-category-2	Undang-undang
+_docx.toa-category-3	Sumber Lain
+_docx.toa-category-4	Aturan
+_docx.toa-category-5	Risalah
+_docx.toa-category-6	Peraturan
+_docx.toa-category-custom	Kategori
+_docx.toa-passim	passim
+_docx.no-toa-entries-found	Tidak ada entri daftar rujukan hukum yang ditemukan.
+docx.outline.to-heading	Jadikan Teks Isi sebagai Judul
+docx.outline.to-body	Jadikan Judul sebagai Teks Isi
+docx.merge-panel.new-field-name	Nama kolom
+docx.merge-panel.go-to-number	Nomor
+docx.merge-panel.find-recipient-placeholder	Teks untuk mencari penerima
+docx.merge-panel.recipient-not-found	Tidak ada penerima dengan teks tersebut
+docx.merge-panel.add-recipient	Tambahkan Penerima
+docx.merge-panel.select-all	Pilih Semua
+docx.merge-panel.select-none	Hapus Semua
+docx.merge-panel.add-field	Tambahkan kolom
+docx.merge-panel.go-to	Buka
+docx.merge-panel.find-recipient	Cari
+docx.merge-panel.document-type	Jenis dokumen
+docx.merge-panel.type-letters	Surat
+docx.merge-panel.type-email	Pesan E-mail
+docx.merge-panel.type-envelopes	Amplop
+docx.merge-panel.type-labels	Label
+docx.merge-panel.type-directory	Direktori
+docx.merge-panel.type-normal	Dokumen Word Normal
+docx.merge-panel.envelope-setup	Pengaturan Amplop
+docx.merge-panel.apply-envelope	Terapkan Amplop
+docx.merge-panel.sender-address	Alamat Pengirim (Opsional)
+docx.merge-panel.label-setup	Pengaturan Standar Label
+docx.merge-panel.create-labels	Buat Lembar Label
+docx.merge.match-fields	Cocokkan Kolom…
+docx.merge.auto-match-fields	Cocokkan Kolom Otomatis
+docx.merge.clear-match-fields	Hapus Pencocokan Kolom
+docx.merge-panel.match-fields	Cocokkan Kolom…
+docx.merge-panel.auto-match	Cocokkan Otomatis
+docx.merge-panel.clear-match	Hapus
+docx.merge-panel.match-fields-guide	Klik kolom standar untuk mengganti pemetaan kolom penerima
+docx.merge-panel.unmatched	(tidak cocok)
+docx.merge.print	Cetak Dokumen Gabungan…
+docx.merge.envelopes	Amplop…
+docx.merge.labels	Label…
+docx.merge.select-recipients	Pilih Penerima…
+docx.merge.insert-field	Sisipkan Kolom Gabungan
+docx.merge.preview	Pratinjau Hasil
+docx.merge.export-pdf	Ekspor Dokumen Gabungan ke PDF…
+docx.merge-panel.print-range	Rentang Cetak
+docx.merge-panel.print-documents	Cetak Dokumen…
+docx.merge-panel.export-pdf	Ekspor Dokumen Gabungan ke PDF…
+docx.merge-panel.range-all	Semua
+docx.merge-panel.range-current	Penerima Saat Ini
+docx.merge-panel.range-from-to	Dari - Sampai
+docx.merge-panel.print-from	Dari
+docx.merge-panel.print-to	Sampai
+docx.merge.printed-count	{n} dokumen gabungan dicetak
+docx.merge.exported-pdf-count	{n} dokumen gabungan diekspor ke PDF
+docx.merge.print-failed	Gagal mencetak dokumen gabungan: {error}
+docx.merge.pdf-failed	Gagal mengekspor PDF dokumen gabungan: {error}
+docx.merge.printing	Memproses dokumen gabungan…
+docx.section.chapter	Sertakan Nomor Bab dalam Nomor Halaman
+docx.section.chapter-none	Jangan sertakan
+docx.section.chapter-level-1	Jumlah Judul 1
+docx.section.chapter-level-2	Jumlah Judul 2
+docx.section.chapter-level-3	Jumlah Judul 3
+docx.section.chapter-sep-hyphen	Pemisah: tanda hubung (-)
+docx.section.chapter-sep-period	Pemisah: titik (.)
+docx.section.chapter-sep-colon	Pemisah: titik dua (:)
+docx.section.chapter-sep-emdash	Pemisah: em dash
+docx.section.chapter-sep-endash	Pemisah: en dash
+docx.view.dark-page	Mode Gelap (Halaman)
+docx.notes.separator-footnote	Pemisah Catatan Kaki
+docx.notes.separator-endnote	Pemisah Catatan Akhir
+docx.notes.separator-standard	Garis pendek
+docx.notes.separator-full	Garis melintang teks
+docx.notes.separator-none	Tidak ada
+docx.language.no-proof	Jangan Periksa Ejaan
+docx.bullet.picture	Poin Gambar…
+docx.text-box-panel.line-style	Gaya garis
+docx.text-box-panel.line-solid	Padat
+docx.text-box-panel.line-dash	Putus-putus
+docx.text-box-panel.line-dot	Titik-titik
+docx.text-box-panel.line-dash-dot	Strip-titik
+docx.text-box-panel.gradient	Gradasi
+docx.text-box-panel.shadow	Bayangan
+docx.text-box-panel.glow	Cahaya
+docx.text-box-panel.soft-edge	Tepi Lembut
+docx.text-box-panel.reflection	Pantulan
+docx.footnote.next	Catatan Kaki Berikutnya
+docx.footnote.previous	Catatan Kaki Sebelumnya
+docx.notes.show	Tampilkan Catatan
+docx.comments.next	Komentar Berikutnya
+docx.comments.previous	Komentar Sebelumnya
+docx.blank-page	Halaman Kosong
+docx.picture.reset	Atur Ulang Gambar
+docx.text-box-panel.shape-styles	Gaya Bentuk
+docx.cover	Halaman Sampul
+docx.cover.1	Sederhana
+docx.cover.2	Pita
+docx.cover.3	Modern
+docx.cover.title-placeholder	Judul Dokumen
+docx.cover.inserted	Halaman sampul disisipkan.
+docx.picture.compress	Kompres Gambar…
+docx.compress.title	Kompres Gambar
+docx.compress.options	Opsi Kompresi
+docx.compress.apply-only-selected	Terapkan hanya ke gambar ini
+docx.compress.delete-cropped	Hapus area gambar yang dipotong
+docx.compress.resolution	Resolusi
+docx.compress.hd-330-ppi	HD (330 ppi)
+docx.compress.print-220-ppi	Cetak (220 ppi)
+docx.compress.web-150-ppi	Web (150 ppi)
+docx.compress.email-96-ppi	Surel (96 ppi)
+docx.compress.no-smaller	Tidak ada gambar yang dapat diperkecil
+docx.compress.compressed-n	{n} gambar dikompres ({before} KB → {after} KB)
+docx.options.image-quality	Ukuran dan Kualitas Gambar…
+docx.options.image-quality.heading	Ukuran dan Kualitas Gambar
+docx.options.image.do-not-compress	Jangan kompres gambar dalam berkas
+docx.options.image.discard-cropped	Buang data pengeditan
+docx.options.image.default-resolution	Resolusi Default
+docx.options.image.res-high-fidelity	Fidelitas tinggi
+docx.options.image.res-hd	HD (330 ppi)
+docx.options.image.res-print	Cetak (220 ppi)
+docx.options.image.res-web	Web (150 ppi)
+docx.options.image.res-email	Surel (96 ppi)
+docx.options.autorecover	Opsi Pemulihan Otomatis dan Penyimpanan…
+docx.options.autorecover.interval	Simpan informasi Pemulihan Otomatis setiap
+docx.options.save-frequency.default	Interval default (gunakan pengaturan aplikasi)
+docx.options.save-frequency.5min	Setiap 5 menit
+docx.options.save-frequency.10min	Setiap 10 menit
+docx.options.save-frequency.15min	Setiap 15 menit
+docx.options.save-frequency.20min	Setiap 20 menit
+docx.options.save-frequency.30min	Setiap 30 menit
+docx.options.save-frequency.off	Nonaktifkan Pemulihan Otomatis untuk dokumen ini
+docx.options.autorecover.disable-doc	Nonaktifkan Pemulihan Otomatis hanya untuk dokumen ini
+docx.options.font-embedding	Sematkan Font dalam Berkas…
+docx.options.font.embed	Sematkan font dalam berkas
+docx.options.font.save-subset	Sematkan hanya karakter yang digunakan dalam dokumen (terbaik untuk memperkecil ukuran berkas)
+docx.options.font.embed-system	Jangan sematkan font sistem umum
+docx.options.compatibility	Opsi Kompatibilitas…
+docx.options.compat.mode	Tata letak dokumen ini seolah-olah dibuat di
+docx.options.compat.mode-word2013	Microsoft Word 2013-2021 / 365 (Mode 15)
+docx.options.compat.mode-word2010	Microsoft Word 2010 (Mode 14)
+docx.options.compat.mode-word2007	Microsoft Word 2007 (Mode 12)
+docx.options.compat.mode-word2003	Microsoft Word 2003 (Mode 11)
+docx.options.compat.use-fe-layout	Gunakan aturan pemisahan baris Asia Timur
+docx.options.compat.shift-return	Jangan perluas spasi karakter pada baris yang diakhiri SHIFT-RETURN
+docx.drop-cap	Huruf Awal Besar
+docx.drop-cap.none	Tidak Ada
+docx.drop-cap.drop	Di Dalam Teks
+docx.drop-cap.margin	Di Margin
+docx.drop-cap.lines	Jumlah baris
+docx.drop-cap.lines.2	2 baris
+docx.drop-cap.lines.3	3 baris
+docx.drop-cap.lines.4	4 baris
+docx.drop-cap.lines.5	5 baris
+docx.drop-cap.distance	Jarak dari teks
+docx.drop-cap.distance.0	0 pt
+docx.drop-cap.distance.3	3 pt
+docx.drop-cap.distance.6	6 pt
+docx.drop-cap.distance.12	12 pt
+docx.shape.align-text	Ratakan Teks
+docx.shape.align-text.top	Atas
+docx.shape.align-text.middle	Tengah
+docx.shape.align-text.bottom	Bawah
+docx.design.effects	Efek
+docx.design.effects.applied	Efek tema diubah menjadi "{name}"
+docx.design.effects.office	Office (Standar)
+docx.design.effects.office_2007_2010	Office 2007 - 2010
+docx.design.effects.metro	Metro
+docx.design.effects.aspect	Aspek
+docx.design.effects.apex	Apex
+docx.design.effects.slate	Batu Tulis
+docx.design.effects.median	Median
+docx.design.effects.glossy	Mengilap
+docx.design.effects.bubbles	Gelembung
+docx.design.effects.shadow	Bayangan
+docx.merge.check-errors	Periksa Kesalahan
+docx.merge-panel.check-errors	Periksa Kesalahan
+docx.merge-panel.error-check.no-recipients	Daftar penerima belum dimuat.
+docx.merge-panel.error-check.no-fields	Tidak ada kolom gabungan dalam dokumen.
+docx.merge-panel.error-check.missing-fields	Kolom tidak ditemukan dalam daftar penerima: {fields}
+docx.merge-panel.error-check.empty-records	Ditemukan {count} rekaman kosong.
+docx.merge-panel.error-check.passed	Tidak ditemukan kesalahan surat gabungan ({count} rekaman, {field_count} kolom).
+docx.picture.artistic-effects	Efek Artistik
+docx.picture.artistic-effects.applied	Efek artistik diterapkan.
+docx.picture.artistic-effects.none	Tidak Ada
+docx.picture.artistic-effects.marker	Penanda
+docx.picture.artistic-effects.pencil-grayscale	Pensil Skala Abu-abu
+docx.picture.artistic-effects.chalk-sketch	Sketsa Kapur
+docx.picture.artistic-effects.blur	Buram
+docx.picture.artistic-effects.glass	Kaca
+docx.picture.artistic-effects.paint-strokes	Goresan Cat
+docx.picture.artistic-effects.cutout	Potongan
+docx.picture.artistic-effects.mosaic-bubbles	Gelembung Mosaik
+docx.picture.artistic-effects.glow-edges	Tepi Bercahaya
+docx.picture.styles	Gaya Gambar
+docx.picture.styles.applied	Gaya gambar diterapkan.
+docx.picture.styles.simple-white	Bingkai Sederhana, Putih
+docx.picture.styles.simple-black	Bingkai Sederhana, Hitam
+docx.picture.styles.thick-black	Bingkai Tebal, Hitam
+docx.picture.styles.round-rect	Persegi Panjang Membulat
+docx.picture.styles.ellipse	Oval / Elips
+docx.picture.styles.soft-edge	Bingkai Tepi Lembut
+docx.picture.styles.drop-shadow	Bingkai Bayangan
+docx.picture.styles.reflection	Bingkai Pantulan
+docx.picture.effects	Efek Gambar
+docx.picture.effects.applied	Efek gambar diterapkan.
+docx.picture.effects.shadow	Bayangan
+docx.picture.effects.shadow.none	Tidak Ada
+docx.picture.effects.shadow.outer	Luar
+docx.picture.effects.shadow.inner	Dalam
+docx.picture.effects.reflection	Pantulan
+docx.picture.effects.reflection.none	Tidak Ada
+docx.picture.effects.reflection.tight	Pantulan Rapat
+docx.picture.effects.reflection.half	Pantulan Setengah
+docx.picture.effects.glow	Cahaya
+docx.picture.effects.glow.none	Tidak Ada
+docx.picture.effects.glow.blue	Biru
+docx.picture.effects.glow.orange	Oranye
+docx.picture.effects.glow.yellow	Kuning
+docx.picture.effects.soft-edge	Tepi Lembut
+docx.picture.effects.soft-edge.none	Tidak Ada
+docx.picture.effects.soft-edge.1pt	1 pt
+docx.picture.effects.soft-edge.2_5pt	2,5 pt
+docx.picture.effects.soft-edge.5pt	5 pt
+docx.picture.effects.soft-edge.10pt	10 pt
+docx.picture.effects.soft-edge.25pt	25 pt
+docx.picture.effects.soft-edge.50pt	50 pt
+docx.picture.remove-background	Hapus Latar Belakang (Warna Transparan)
+docx.picture.remove-background.applied	Atur warna latar belakang transparan untuk gambar.
+docx.picture.remove-background.reset	Atur ulang warna latar belakang transparan untuk gambar.
+docx.shape.edit-shape	Edit Bentuk
+docx.shape.edit-shape.applied	Geometri bentuk diubah.
+docx.shape.edit-shape.change-shape	Ubah Bentuk
+docx.shape.edit-shape.rect	Persegi Panjang
+docx.shape.edit-shape.round-rect	Persegi Panjang Membulat
+docx.shape.edit-shape.ellipse	Oval
+docx.shape.edit-shape.triangle	Segitiga Sama Kaki
+docx.shape.edit-shape.diamond	Belah Ketupat
+docx.shape.edit-shape.right-arrow	Panah Kanan
+docx.shape.edit-shape.heart	Hati
+docx.shape.edit-shape.star5	Bintang 5 Sudut
+docx.shape.edit-shape.callout	Balon Kata Persegi Panjang Membulat
+docx.shape.edit-shape.edit-points	Edit Titik
+docx.shape.edit-shape.points-on	Mulai mengedit titik bentuk.
+docx.shape.edit-shape.points-off	Selesai mengedit titik bentuk.
+docx.shape.wordart-styles	Gaya WordArt
+docx.shape.wordart-styles.applied	Gaya WordArt diterapkan.
+docx.shape.wordart-styles.style1	Isi: Hitam, Teks 1
+docx.shape.wordart-styles.style2	Isi: Biru, Aksen 1, Bayangan
+docx.shape.wordart-styles.style3	Isi: Oranye, Aksen 2, Garis Luar
+docx.shape.wordart-styles.style4	Isi: Ungu, Pantulan
+docx.shape.wordart-styles.style5	Isi: Emas, Aksen 4, Tebal
+docx.shape.text-effects	Efek Teks
+docx.shape.text-effects.applied	Efek teks diterapkan.
+docx.shape.text-effects.fill	Isi Teks
+docx.shape.text-effects.fill.black	Hitam
+docx.shape.text-effects.fill.blue	Biru
+docx.shape.text-effects.fill.orange	Oranye
+docx.shape.text-effects.fill.red	Merah
+docx.shape.text-effects.fill.green	Hijau
+docx.shape.text-effects.fill.white	Putih
+docx.shape.text-effects.outline	Garis Luar Teks
+docx.shape.text-effects.outline.none	Tanpa Garis Luar
+docx.shape.text-effects.outline.black	Hitam
+docx.shape.text-effects.outline.blue	Biru
+docx.shape.text-effects.outline.orange	Oranye
+docx.shape.text-effects.shadow	Bayangan
+docx.shape.text-effects.shadow.none	Tidak Ada
+docx.shape.text-effects.shadow.outer	Luar
+docx.shape.text-effects.shadow.inner	Dalam
+docx.shape.text-effects.reflection	Pantulan
+docx.shape.text-effects.glow	Cahaya
+docx.reference.insert-citation	Sisipkan Kutipan
+docx.reference.bibliography	Daftar Pustaka
+docx.reference.bibliography.update	Perbarui Daftar Pustaka
+docx.reference.citation.inserted	Kutipan "{tag}" disisipkan.
+docx.reference.bibliography.inserted	Daftar pustaka disisipkan ({count} entri).
+docx.reference.bibliography.updated	Daftar pustaka diperbarui ({count} entri).
+docx.reference.bibliography.heading	Daftar Pustaka
+docx.reference.bibliography.no-citations	Tidak ada sumber dalam dokumen saat ini.
+docx.reference.citation.default-tag	Sumber
+docx.quick-parts	Bagian Cepat
+docx.quick-parts.panel	Panel Bagian Cepat...
+docx.quick-parts.autotext	Teks Otomatis
+docx.quick-parts.prop	Properti Dokumen
+docx.quick-parts.prop.title	Judul
+docx.quick-parts.prop.author	Penulis
+docx.quick-parts.prop.subject	Subjek
+docx.quick-parts.prop.company	Perusahaan
+docx.quick-parts.prop.comments	Komentar
+docx.quick-parts.prop.createdate	Tanggal Pembuatan
+docx.quick-parts.prop.savedate	Tanggal Simpan
+docx.quick-parts.prop.page	Nomor Halaman
+docx.quick-parts.prop.numpages	Jumlah Halaman
+docx.quick-parts.prop.filename	Nama Berkas
+docx.quick-parts.field	Bidang...
+docx.quick-parts.organizer	Pengatur Blok Bangunan...
+docx.quick-parts.author	Penulis
+docx.quick-parts.title	Judul
+docx.quick-parts.subject	Subjek
+docx.quick-parts.createdate	Tanggal Pembuatan
+docx.quick-parts.filename	Nama Berkas
+docx.quick-parts.numpages	Jumlah Halaman
+docx.quick-parts.save-selection	Simpan Pilihan ke Galeri Bagian Cepat...
+docx.quick-parts.building-blocks	Blok Bangunan & Teks Otomatis
+docx.quick-parts.name	Nama
+docx.quick-parts.gallery	Galeri
+docx.quick-parts.category	Kategori
+docx.quick-parts.description	Deskripsi
+docx.quick-parts.content	Isi
+docx.quick-parts.scope	Simpan di
+docx.quick-parts.options	Opsi
+docx.quick-parts.save	Simpan
+docx.quick-parts.cancel	Batal
+docx.quick-parts.insert	Sisipkan
+docx.quick-parts.delete	Hapus
+docx.quick-parts.filter-placeholder	Cari blok bangunan...
+docx.quick-parts.no-blocks	Tidak ada blok bangunan yang terdaftar
+docx.math.panel	Panel Persamaan...
+docx.math.builtin	Persamaan Bawaan
+docx.math.builtin.quadratic	Rumus Kuadrat
+docx.math.builtin.binomial	Teorema Binomial
+docx.math.builtin.circle-area	Luas Lingkaran
+docx.math.builtin.pythagorean	Teorema Pythagoras
+docx.math.builtin.fourier	Deret Fourier
+docx.math.builtin.taylor	Ekspansi Taylor
+docx.math.structures	Struktur
+docx.math.convert	Konversi
+docx.math.struct.fraction	Pecahan
+docx.math.struct.script	Skrip
+docx.math.struct.radical	Akar
+docx.math.struct.integral	Integral
+docx.math.struct.large-op	Operator Besar
+docx.math.struct.brackets	Kurung
+docx.math.struct.function	Fungsi
+docx.math.struct.accent	Aksen
+docx.math.struct.limit	Limit
+docx.math.struct.matrix	Matriks
+docx.math.convert.professional	Profesional (2D)
+docx.math.convert.linear	Linear (1D)
+docx.math.convert.display	Tampilan
+docx.math.convert.inline	Sebaris
+docx.math.mode.unicodemath	UnicodeMath
+docx.math.mode.latex	LaTeX
+docx.math.mode.display	Tampilan
+docx.math.insert	Sisipkan Persamaan
+docx.math.error.empty	Masukkan ekspresi matematika.
+docx.math.error.invalid	Ekspresi matematika tidak valid.
+docx.math.title	Persamaan
+docx.math.hint	Masukkan persamaan (UnicodeMath atau LaTeX)
+docx.math.format-label	Format Masukan
+docx.math.layout-label	Tata Letak
+docx.quick-parts.doc-property	Properti Dokumen
+docx.quick-parts.custom-field	Kode Bidang Kustom
+docx.math.inline	Sebaris
+docx.math.display	Tampilan
+docx.insert.icon	Ikon…
+docx.insert.smartart	SmartArt
+docx.insert.wordart	WordArt
+docx.insert.wordart-styles	Gaya WordArt
+docx.wordart.style1	Gaya 1
+docx.wordart.style2	Gaya 2
+docx.wordart.style3	Gaya 3
+docx.wordart.style4	Gaya 4
+docx.wordart.style5	Gaya 5
+docx.wordart.style6	Gaya 6
+_docx.smartart-step-1	Langkah 1
+_docx.smartart-step-2	Langkah 2
+_docx.smartart-step-3	Langkah 3
+_docx.smartart-item-1	Item 1
+_docx.smartart-item-2	Item 2
+_docx.smartart-item-3	Item 3
+_docx.smartart-phase-1	Fase 1
+_docx.smartart-phase-2	Fase 2
+_docx.smartart-phase-3	Fase 3
+_docx.smartart-leader	Pemimpin
+_docx.smartart-manager	Manajer
+_docx.smartart-member	Anggota
+_docx.smartart-elem-a	Elemen A
+_docx.smartart-elem-b	Elemen B
+_docx.smartart-quad-1	Kuadran 1
+_docx.smartart-quad-2	Kuadran 2
+_docx.smartart-quad-3	Kuadran 3
+_docx.smartart-quad-4	Kuadran 4
+_docx.smartart-top	Atas
+_docx.smartart-middle	Tengah
+_docx.smartart-base	Dasar
+docx.insert.icon-categories	Ikon menurut Kategori…
+docx.inspect-document	Periksa Dokumen…
+docx.inspect-panel.title	Pemeriksa Dokumen
+docx.inspect-panel.inspect-hint	Periksa dokumen untuk informasi pribadi dan konten tersembunyi, lalu hapus.
+docx.inspect-panel.document-properties	Properti Dokumen dan Informasi Pribadi
+docx.inspect-panel.removed-properties	Properti dokumen dan informasi pribadi telah dihapus
+docx.inspect-panel.no-properties	Tidak ditemukan properti dokumen atau informasi pribadi
+docx.inspect-panel.comments	Komentar
+docx.inspect-panel.removed-comments	Semua komentar telah dihapus
+docx.inspect-panel.no-comments	Tidak ditemukan komentar
+docx.inspect-panel.revisions	Revisi dan Perubahan Terlacak
+docx.inspect-panel.removed-revisions	Semua revisi telah diterima
+docx.inspect-panel.no-revisions	Tidak ditemukan revisi
+docx.inspect-panel.headers-footers	Tajuk dan Footer
+docx.inspect-panel.removed-headers-footers	Semua tajuk dan footer telah dihapus
+docx.inspect-panel.no-headers-footers	Tidak ditemukan tajuk atau footer
+docx.inspect-panel.hidden-text	Teks Tersembunyi
+docx.inspect-panel.removed-hidden-text	Semua teks tersembunyi telah dihapus
+docx.inspect-panel.no-hidden-text	Tidak ditemukan teks tersembunyi
+docx.inspect.remove-all	Hapus Semua
+docx.inspect-panel.reinspect	Periksa Ulang
+docx.inspect-panel.reinspection-complete	Pemeriksaan ulang selesai
+docx.compat.title	Pemeriksa Kompatibilitas
+docx.compat.summary-hint	Periksa fitur yang mungkin hilang atau menurun pada versi Word yang lebih lama
+docx.compat.recheck	Periksa Ulang
+docx.compat.no-issues	Tidak ditemukan masalah kompatibilitas
+docx.compat.clean-desc	Dokumen ini sepenuhnya kompatibel dengan versi Word yang lebih lama.
+docx.compat.significant-loss	Kehilangan fungsi yang signifikan
+docx.compat.minor-loss	Kehilangan fidelitas kecil
+docx.compat.jump	Buka
+docx.compat.math-title	Persamaan (OMML)
+docx.compat.math-desc	Persamaan akan diubah menjadi gambar dan tidak dapat diedit pada versi Word sebelum Office 2007.
+docx.compat.smartart-title	Grafik SmartArt
+docx.compat.smartart-desc	Grafik SmartArt akan diubah menjadi satu objek gambar dan tidak dapat diedit lagi.
+docx.compat.content-control-title	Kontrol Konten
+docx.compat.content-control-desc	Kontrol konten akan diubah menjadi teks standar, dan properti serta proteksinya akan hilang.
+docx.compat.text-effects-title	Efek Font Lanjutan dan Fitur OpenType
+docx.compat.text-effects-desc	Fitur OpenType dan efek font tidak didukung pada versi sebelumnya dan akan ditampilkan sebagai teks standar.
+docx.compat.shape-effects-title	Efek Bentuk Lanjutan
+docx.compat.shape-effects-desc	Pantulan, tepi lembut, dan efek 3D bentuk akan disederhanakan atau dihapus pada versi sebelumnya.
+_docx.title-value	Judul: {value}
+_docx.author-value	Penulis: {value}
+_docx.subject-value	Subjek: {value}
+_docx.keywords-value	Kata kunci: {value}
+_docx.comments-value	Komentar: {value}
+_docx.category-value	Kategori: {value}
+_docx.manager-value	Manajer: {value}
+_docx.company-value	Perusahaan: {value}
+_docx.last-modified-by-value	Terakhir Diubah Oleh: {value}
+_docx.custom-properties-count	Properti Kustom ({count})
+_docx.found-details	Ditemukan: {details}
+_docx.count-comments-found	{count} komentar ditemukan
+_docx.count-revisions-found	{count} perubahan terlacak ditemukan
+_docx.count-headers-footers-found	{count} tajuk dan footer ditemukan
+_docx.count-hidden-text-found	{count} rangkaian teks tersembunyi ditemukan
+_docx.items	item
+_docx.para-item	Paragraf {para}
+docx.print-settings	Pengaturan Cetak…
+docx.print-panel.title	Pengaturan Cetak
+docx.print-panel.section.range	Rentang Cetak
+docx.print-panel.range.all	Cetak Semua Halaman
+docx.print-panel.range.current	Cetak Halaman Saat Ini
+docx.print-panel.range.selection	Cetak Pilihan
+docx.print-panel.range.custom	Rentang Kustom
+docx.print-panel.custom-placeholder	misalnya 1-3, 5, s2, p1s2-p3s2
+docx.print-panel.custom-hint	Masukkan nomor halaman dan/atau nomor bagian (misalnya 1-3, 5, s2, p1s2-p3s2)
+docx.print-panel.section.subset	Pemilihan Halaman
+docx.print-panel.subset.all	Semua halaman dalam rentang
+docx.print-panel.subset.odd	Cetak halaman ganjil saja
+docx.print-panel.subset.even	Cetak halaman genap saja
+docx.print-panel.section.copies-duplex	Salinan & Dupleks
+docx.print-panel.copies	Salinan
+docx.print-panel.collate	Susun Berurutan (1,2,3  1,2,3)
+docx.print-panel.duplex.one-sided	Cetak Satu Sisi
+docx.print-panel.duplex.both-long	Cetak Dua Sisi (Tepi panjang)
+docx.print-panel.duplex.both-short	Cetak Dua Sisi (Tepi pendek)
+docx.print-panel.duplex.manual	Cetak Dua Sisi Secara Manual
+docx.print-panel.section.nup	Halaman per Lembar
+docx.print-panel.nup.1	1 halaman per lembar
+docx.print-panel.nup.2	2 halaman per lembar
+docx.print-panel.nup.4	4 halaman per lembar
+docx.print-panel.nup.6	6 halaman per lembar
+docx.print-panel.nup.8	8 halaman per lembar
+docx.print-panel.nup.16	16 halaman per lembar
+docx.print-panel.page-border	Gambar batas halaman
+docx.print-panel.section.options	Opsi Cetak
+docx.print-panel.summary	{pages} dari {total} halaman ({copies} salinan)
+docx.print-panel.print	Cetak
+docx.print-panel.no-pages-selected	Tidak ada halaman yang dipilih untuk dicetak.
+docx.print-panel.invalid-range-token	Spesifikasi halaman tidak valid: '{token}'
+docx.print-panel.section-not-found	Bagian yang ditentukan tidak ditemukan: '{section}'
+docx.print-panel.page-in-section-not-found	Halaman {page} tidak ditemukan dalam bagian {section}
+docx.print-panel.page-out-of-range	Halaman {page} yang ditentukan di luar rentang ({total} halaman seluruhnya)
+docx.reference.source-manager	Pengelola Sumber…
+docx.source-manager.title	Pengelola Sumber
+docx.source-manager.master-list	Daftar Induk
+docx.source-manager.current-list	Daftar Saat Ini
+docx.source-manager.copy-to-current	Salin ke Dokumen
+docx.source-manager.copy-to-master	Salin ke Induk
+docx.source-manager.new	Baru…
+docx.source-manager.edit	Edit…
+docx.source-manager.delete	Hapus
+docx.source-manager.insert-citation	Sisipkan Kutipan
+docx.source-manager.preview-title	Pratinjau
+docx.source-manager.citation-preview	Kutipan
+docx.source-manager.bib-preview	Daftar Pustaka
+docx.source-manager.form.new-title	Buat Sumber
+docx.source-manager.form.edit-title	Edit Sumber
+docx.source-manager.form.tag	Nama Tag
+docx.source-manager.form.type	Jenis Sumber
+docx.source-manager.form.author	Penulis
+docx.source-manager.form.title	Judul
+docx.source-manager.form.year	Tahun
+docx.source-manager.form.publisher	Penerbit
+docx.source-manager.form.city	Kota
+docx.source-manager.form.url	URL
+docx.source-manager.form.save	Simpan
+docx.source-manager.filter-placeholder	Cari (tag, penulis, judul)…
+docx.reference.source.type.book	Buku
+docx.reference.source.type.book-section	Bagian Buku
+docx.reference.source.type.journal-article	Artikel Jurnal
+docx.reference.source.type.report	Laporan
+docx.reference.source.type.website	Situs Web
+docx.reference.source.type.proceedings	Prosiding Konferensi
+docx.reference.source.type.misc	Lain-lain
+docx.review.spelling-grammar	Ejaan & Tata Bahasa…
+docx.review.thesaurus	Tesaurus…
+docx.thesaurus.title	Tesaurus
+docx.thesaurus.search-placeholder	Masukkan kata untuk dicari…
+docx.thesaurus.search-btn	Cari
+docx.thesaurus.insert	Sisipkan
+docx.thesaurus.insert-tooltip	Ganti teks yang dipilih dengan sinonim ini
+docx.thesaurus.copy-tooltip	Salin ke papan klip
+docx.thesaurus.lookup-tooltip	Cari sinonim untuk kata ini
+docx.thesaurus.no-results	Tidak ditemukan sinonim untuk "{word}".
+docx.thesaurus.hint	Coba cari dengan kata lain atau bentuk dasarnya.
+docx.thesaurus.empty-prompt	Pilih kata dalam dokumen atau ketik kata di atas untuk mencari.
+docx.thesaurus.no-selection-error	Tidak ada teks atau kata yang dipilih untuk diganti.
+docx.thesaurus.replaced-msg	Diganti dengan "{word}".
+docx.thesaurus.copied-msg	"{word}" disalin ke papan klip.
+docx.view.immersive-reader	Pembaca Imersif
+docx.immersive.title	Pembaca Imersif
+docx.immersive.close	✕ Tutup Pembaca Imersif
+docx.immersive.column-width	Lebar Kolom
+docx.immersive.width.very-narrow	Sangat Sempit
+docx.immersive.width.narrow	Sempit
+docx.immersive.width.moderate	Sedang
+docx.immersive.width.wide	Lebar
+docx.immersive.page-color	Warna Halaman
+docx.immersive.color.none	Tidak Ada
+docx.immersive.color.sepia	Sepia
+docx.immersive.color.inverse	Terbalik
+docx.immersive.color.soft-yellow	Kuning Lembut
+docx.immersive.color.soft-blue	Biru Lembut
+docx.immersive.text-spacing	Spasi Teks
+docx.immersive.syllables	Suku Kata
+docx.immersive.syllables-active	Suku Kata Aktif
+docx.immersive.line-focus	Fokus Baris
+docx.immersive.focus.off	Tidak Ada
+docx.immersive.focus.one-line	1 Baris
+docx.immersive.focus.three-lines	3 Baris
+docx.immersive.focus.five-lines	5 Baris
+docx.immersive.focus.up	Baris Sebelumnya
+docx.immersive.focus.down	Baris Berikutnya
+docx.view.mini-toolbar	Bilah Alat Mini
+docx.mini.grow-font	Perbesar Ukuran Font
+docx.mini.shrink-font	Perkecil Ukuran Font
+docx.mini.bold	Tebal
+docx.mini.italic	Miring
+docx.mini.underline	Garis Bawah
+docx.mini.strikethrough	Coret
+docx.mini.highlight	Warna Sorot Teks
+docx.mini.font-color	Warna Font
+docx.mini.bullet	Poin-Poin
+docx.mini.numbered	Penomoran
+docx.mini.format-painter	Kuas Format
+docx.view.screentips	Tips Layar
+docx.view.screentips.show-descriptions	Tampilkan deskripsi fitur di Tips Layar
+docx.view.screentips.dont-show-descriptions	Jangan tampilkan deskripsi fitur di Tips Layar
+docx.view.screentips.dont-show	Jangan tampilkan Tips Layar
+docx.tip.desc.bold	Buat teks Anda tebal.
+docx.tip.desc.italic	Buat teks Anda miring.
+docx.tip.desc.underline	Beri garis bawah pada teks Anda.
+docx.tip.desc.strikethrough	Coret sesuatu dengan menggambar garis melaluinya.
+docx.tip.desc.highlight	Buat teks Anda menonjol dengan menyorotnya dalam warna cerah.
+docx.tip.desc.font-color	Ubah warna teks Anda.
+docx.edit.drag-select	Opsi Seret & Pilih
+docx.edit.drag-drop	Izinkan Pengeditan Teks dengan Seret-dan-Lepas
+docx.edit.select-word	Saat Memilih, Otomatis Pilih Seluruh Kata
+docx.file.repair	Buka dan Perbaiki Dokumen…
+docx.repair.title	Perbaiki Dokumen
+docx.repair.desc	Secara otomatis memperbaiki sintaks XML, bagian yang hilang, dan struktur dokumen dari dokumen Word (.docx) yang rusak.
+docx.repair.file-label	Dokumen untuk Diperbaiki
+docx.repair.browse-btn	Telusuri…
+docx.repair.prompt-file	Pilih Dokumen Word yang Rusak
+docx.repair.mode-label	Mode Perbaikan
+docx.repair.mode-repair	Buka dan Perbaiki (Standar)
+docx.repair.mode-repair-desc	Memperbaiki keseimbangan tag XML dan membangun ulang bagian yang hilang sambil mempertahankan format.
+docx.repair.mode-recover-text	Pulihkan Teks dari Berkas Apa Pun
+docx.repair.mode-recover-text-desc	Mengekstrak dan memulihkan semua rangkaian teks dan paragraf yang tersedia dari berkas rusak apa pun.
+docx.repair.execute-btn	Perbaiki dan Buka
+docx.repair.success-msg	Dokumen berhasil diperbaiki dan dibuka.
+docx.repair.error-no-file	Tentukan berkas yang akan diperbaiki.
+docx.repair.error-not-found	Berkas yang ditentukan tidak ditemukan.
+docx.repair.error-read	Gagal membaca berkas
+docx.repair.error-failed	Perbaikan gagal
+docx.repair.close-btn	Tutup
+docx.repair.show-report-btn	Tampilkan Laporan Perbaikan
+docx.repair.banner-default	Dokumen yang rusak telah diperbaiki dan dibuka.
+docx.repair.banner-tag	Diperbaiki
+docx.repair.banner-advice	Periksa isinya dan simpan dengan nama berkas baru.
+docx.repair.banner-close	Tutup
+docx.template.attach	Templat dan Add-in…
+docx.template.title	Templat dan Add-in
+docx.template.desc	Lampirkan templat dokumen untuk memperbarui gaya secara otomatis.
+docx.template.current_status	Templat Saat Ini
+docx.template.attached_file	Terlampir
+docx.template.normal_template	Templat normal (default)
+docx.template.path_label	Jalur Templat (.dotx, .dotm, .docx)
+docx.template.path_placeholder	Masukkan jalur berkas
+docx.template.apply	Lampirkan
+docx.template.detach	Lepaskan
+docx.template.link_styles	Perbarui gaya dokumen secara otomatis
+docx.template.link_styles_desc	Perbarui gaya dokumen dari templat saat dibuka (w:linkStyles)
+docx.template.update_now	Perbarui Gaya Sekarang
+docx.template.update_now_desc	Segera impor gaya terbaru dari berkas templat yang ditentukan
+docx.template.attached	Templat berhasil dilampirkan
+docx.template.detached	Templat berhasil dilepaskan
+docx.template.updated	Gaya berhasil diperbarui
+docx.template.no_path	Tentukan jalur berkas templat
+docx.template.close	Tutup
+docx.list.define-style	Tentukan Gaya Daftar Baru…
+docx.list.define-style.title	Tentukan Gaya Daftar Baru
+docx.list.define-style.name	Nama
+docx.list.define-style.name-placeholder	Nama gaya daftar
+docx.list.define-style.level	Tingkat yang diubah
+docx.list.define-style.format	Gaya nomor untuk tingkat ini
+docx.list.define-style.prefix	Awalan
+docx.list.define-style.suffix-text	Akhiran
+docx.list.define-style.start-at	Mulai dari
+docx.list.define-style.align	Perataan
+docx.list.define-style.follow-number	Ikuti nomor dengan
+docx.list.define-style.indent-left	Indentasi kiri
+docx.list.define-style.indent-hanging	Indentasi menggantung
+docx.list.define-style.add	Tambahkan
+docx.list.define-style.cancel	Batal
+docx.list.styles	Gaya Daftar
+docx.list.styles.empty	(Tidak ada gaya daftar)
+docx.align.left	Kiri
+docx.align.center	Tengah
+docx.align.right	Kanan
+docx.file.convert	Konversi Mode Kompatibilitas
+docx.file.convert.done	Dokumen dikonversi ke format terbaru (Word 2013-2024)
+docx.infobar.compat.title	[Mode Kompatibilitas]
+docx.infobar.compat.message	Dokumen ini dalam Mode Kompatibilitas. Konversi ke format saat ini untuk menggunakan semua fitur baru.
+docx.infobar.compat.convert	Konversi ke Format Terbaru
+docx.compat.current-mode	Format Dokumen Saat Ini
+docx.design.themes	Tema
+docx.design.themes.office	Office
+docx.design.themes.office_2013_2022	Office 2013 - 2022
+docx.design.themes.office_2007_2010	Office 2007 - 2010
+docx.design.themes.facet	Facet
+docx.design.themes.gallery	Galeri
+docx.design.themes.integral	Integral
+docx.design.themes.ion	Ion
+docx.design.themes.organic	Organik
+docx.design.themes.retrospect	Retrospect
+docx.design.themes.slice	Slice
+docx.design.themes.customize	Edit Warna dan Font Tema…
+docx.design.themes.applied	Tema "{name}" diterapkan
+docx.design.theme-colors	Warna
+docx.design.theme-colors.office	Office
+docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
+docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
+docx.design.theme-colors.grayscale	Skala Abu-abu
+docx.design.theme-colors.blue_warm	Biru Hangat
+docx.design.theme-colors.blue	Biru
+docx.design.theme-colors.blue_green	Biru Hijau
+docx.design.theme-colors.green	Hijau
+docx.design.theme-colors.orange	Oranye
+docx.design.theme-colors.red_orange	Merah Oranye
+docx.design.theme-colors.violet	Ungu
+docx.design.theme-colors.aspect	Aspek
+docx.design.theme-colors.median	Median
+docx.design.theme-colors.customize	Sesuaikan Warna…
+docx.design.theme-colors.applied	Warna tema "{name}" diterapkan
+docx.design.theme-colors.custom-applied	Warna dan font tema kustom diterapkan
+docx.picture.edit-wrap-points	Edit Titik Pembungkus
+docx.picture.wrap-points.rect	Persegi Panjang
+docx.picture.wrap-points.diamond	Belah Ketupat
+docx.picture.wrap-points.octagon	Segi Delapan
+docx.picture.wrap-points.inset	Sisipan
+docx.picture.wrap-points.reset	Atur Ulang Titik Pembungkus
+docx.picture.wrap-points.add-vertex	Tambahkan Simpul
+docx.master-doc	Dokumen Induk
+docx.master-doc.panel	Dokumen Induk & Subdokumen…
+docx.master-doc.title	Dokumen Induk & Subdokumen
+docx.master-doc.target-label	Jalur Berkas Subdokumen (.docx)
+docx.master-doc.insert	Sisipkan Subdokumen
+docx.master-doc.create-from-heading	Buat Subdokumen dari Judul
+docx.master-doc.toggle-expand	Luaskan / Ciutkan Subdokumen
+docx.master-doc.lock	Kunci Subdokumen
+docx.master-doc.unlink	Lepaskan Tautan Subdokumen (Gabungkan ke Induk)
+docx.master-doc.merge	Gabungkan Subdokumen yang Berdampingan
+docx.master-doc.split	Pisahkan Subdokumen
+docx.master-doc.empty	(Tidak ada subdokumen)
+docx.master-doc.collapsed-tag	[Diciutkan]
+docx.ink	Gambar (Tinta)
+docx.ink.panel	Alat Anotasi & Gambar Tinta…
+docx.ink.title	Gambar (Tinta)
+docx.ink.tools	Alat Gambar
+docx.ink.pen	Pena
+docx.ink.pencil	Pensil
+docx.ink.highlighter	Penyorot
+docx.ink.eraser	Penghapus
+docx.ink.lasso	Pilih Lasso
+docx.ink.draw-with-mouse	Gambar dengan Sentuh / Mouse
+docx.ink.ink-to-shape	Tinta ke Bentuk (Otomatis)
+docx.ink.convert-now	Ubah Tinta yang Dipilih menjadi Bentuk
+docx.ink.ink-editor	Editor Tinta (Gerakan)
+docx.ink.thickness	Ketebalan
+docx.ink.color	Warna Pena
+docx.ink.effects	Efek Tinta
+docx.ink.effect.none	Padat
+docx.ink.effect.rainbow	Pelangi
+docx.ink.effect.galaxy	Galaksi
+docx.ink.effect.lava	Lava
+docx.ink.effect.ocean	Samudra
+docx.ink.effect.rosegold	Emas Mawar
+docx.ink.effect.gold	Emas
+docx.ink.effect.silver	Perak
+docx.ink.effect.bronze	Perunggu
+docx.ink.actions	Tindakan Tinta yang Dipilih
+docx.ink.select-all	Pilih Semua Tinta
+docx.ink.erase-selected	Hapus Tinta yang Dipilih
+docx.ink.erase-all	Hapus Semua Tinta
+docx.ink.status.drawn	Goresan tinta ditambahkan
+docx.ink.status.converted-shape	Tinta diubah menjadi bentuk
+docx.ink.status.erased	Tinta dihapus
+docx.ink.status.selected-count	{count} goresan tinta dipilih
+docx.ink.status.gesture-delete	Gerakan: Teks dihapus dengan coret
+docx.ink.status.gesture-select	Gerakan: Teks dipilih dengan lingkaran
+docx.ink.status.gesture-highlight	Gerakan: Teks disorot
+docx.ink.status.gesture-space	Gerakan: Spasi disisipkan
+docx.file.convert-format	Konversi & Ekspor Format Dokumen…
+docx.convert.title	Konversi Format Dokumen
+docx.convert.desc	Ekspor ke Word 97-2003 (.doc), RTF, Teks Biasa, HTML, atau OpenDocument (.odt), atau impor dari format tersebut dan PDF.
+docx.convert.format.doc	Dokumen Word 97-2003 (.doc)
+docx.convert.format.rtf	Rich Text Format (.rtf)
+docx.convert.format.txt	Teks Biasa (.txt)
+docx.convert.format.html	Halaman Web (.html)
+docx.convert.format.odt	OpenDocument Text (.odt)
+docx.convert.format.md	Dokumen Markdown (.md)
+docx.convert.export-title	Ekspor ke Format Lain
+docx.convert.export-path	Jalur berkas keluaran
+docx.convert.export-btn	Ekspor
+docx.convert.import-title	Impor & Konversi dari Format Eksternal atau PDF
+docx.convert.import-desc	Jalur berkas sumber (.doc / .rtf / .txt / .html / .odt / .pdf)
+docx.convert.import-btn	Konversi & Buka
+docx.convert.exported	Dokumen diekspor
+docx.convert.imported	Dokumen diimpor dan dikonversi
+docx.convert.error-no-path	Masukkan jalur berkas
+docx.convert.close	Tutup
+docx.screen-reader	Navigasi Pembaca Layar…
+docx.screen-reader.title	Navigasi Pembaca Layar
+docx.screen-reader.current	Pengumuman Kursor Saat Ini
+docx.screen-reader.prev	Penanda Sebelumnya
+docx.screen-reader.next	Penanda Berikutnya
+docx.screen-reader.filter.all	Semua
+docx.screen-reader.filter.headings	Judul
+docx.screen-reader.filter.tables	Tabel
+docx.screen-reader.filter.graphics	Grafik
+docx.screen-reader.filter.links	Tautan
+docx.screen-reader.filter.lists	Daftar
+docx.screen-reader.filter.comments	Komentar
+docx.screen-reader.filter.footnotes	Catatan Kaki
+docx.screen-reader.filter.fields	Bidang
+docx.read-aloud	Baca Keras…
+docx.read-aloud.title	Baca Keras
+docx.read-aloud.speaking	Paragraf yang Sedang Dibacakan
+docx.read-aloud.prev	Sebelumnya
+docx.read-aloud.next	Berikutnya
+docx.read-aloud.play	Putar
+docx.read-aloud.pause	Jeda
+docx.read-aloud.speed	Kecepatan Membaca
+docx.read-aloud.voice	Pilihan Suara
+docx.read-aloud.voice.default	Suara Default Sistem
+docx.read-aloud.voice.kyoko	Kyoko (Jepang, Perempuan)
+docx.read-aloud.voice.otoya	Otoya (Jepang, Laki-laki)
+docx.read-aloud.voice.samantha	Samantha (Inggris, Perempuan)
+docx.read-aloud.voice.alex	Alex (Inggris, Laki-laki)
+docx.quick-parts.gallery.quick-parts	Bagian Cepat
+docx.quick-parts.gallery.auto-text	Teks Otomatis
+docx.quick-parts.gallery.custom	Kustom
+docx.quick-parts.option.content-only	Sisipkan konten saja
+docx.quick-parts.option.paragraph	Sisipkan konten dalam paragrafnya sendiri
+docx.quick-parts.option.page	Sisipkan konten dalam halamannya sendiri
+docx.quick-parts.scope.global	Semua dokumen
+docx.quick-parts.scope.document	Dokumen ini
+docx.quick-parts.default-category	Umum
+docx.quick-parts.default-name	Blok Bangunan Baru
+docx.quick-parts.name-required	Masukkan nama.
+docx.quick-parts.registered	Blok bangunan "{name}" telah disimpan.
+docx.quick-parts.inserted	Blok bangunan "{name}" telah disisipkan.
+docx.quick-parts.deleted	Blok bangunan "{name}" telah dihapus.
+docx.quick-parts.save-title	Buat Blok Bangunan Baru
+docx.quick-parts.field.page	PAGE (nomor halaman)
+docx.quick-parts.field.numpages	NUMPAGES (jumlah halaman)
+docx.quick-parts.field.filename	FILENAME (nama berkas)
+docx.quick-parts.field.autotext	AUTOTEXT (Teks Otomatis)
+docx.quick-parts.field.date	DATE (tanggal hari ini)
+docx.quick-parts.field.time	TIME (waktu saat ini)
+docx.source-manager.added-current	"{tag}" telah ditambahkan ke dokumen saat ini.
+docx.source-manager.saved-master	"{tag}" telah disimpan ke daftar induk.
+docx.source-manager.deleted-master	"{tag}" telah dihapus dari daftar induk.
+docx.source-manager.deleted-current	"{tag}" telah dihapus dari dokumen saat ini.
+docx.source-manager.tag-placeholder	Tag (misalnya Smith2024)
+docx.source-manager.author-placeholder	Penulis (misalnya John Smith)
+docx.source-manager.title-placeholder	Judul
+docx.source-manager.year-placeholder	Tahun (misalnya 2024)
+docx.source-manager.publisher-placeholder	Penerbit
+docx.source-manager.city-placeholder	Kota (misalnya Tokyo)
+docx.source-manager.tag-required	Masukkan nama tag.
+docx.source-manager.saved-master2	"{tag}" telah disimpan ke daftar induk.
+docx.source-manager.saved-current	"{tag}" telah disimpan ke dokumen saat ini.
+docx.source-manager.citation-inserted	Kutipan "{tag}" telah disisipkan.
+docx.list-style.default-name	Daftar Kustom
+docx.print-panel.range.no-selection	tidak ada pilihan
+docx.print-panel.pages-of-total	dari {total} halaman
+docx.template.parse-error	Kesalahan penguraian: {error}
+docx.template.no-word-data	Templat tidak memiliki data dokumen Word.
+docx.template.no-document	Tidak ada dokumen yang terbuka.
+docx.template.updated-count	{title} ({n})
+docx.view.view-mode	Mode Tampilan
+docx.color-panel.text-color	Warna Font
+
+docx.ruler.horizontal	Penggaris horizontal
+docx.compress.target	Target
+docx.compress.entire-file	Seluruh berkas
+docx.compress.selected-picture	Gambar yang dipilih
+docx.paragraph-panel.line-type	Jenis spasi baris
+docx.tab-panel.registered-stops	Posisi tab yang terdaftar
+docx.tab-panel.no-stops	Masukkan posisi lalu pilih Atur untuk menambahkan posisi tab
+color.editor.palette	Palet
+color.editor.current	Warna saat ini
+color.editor.previous	Warna sebelumnya
+color.editor.hue	Rona
+color.editor.saturation	Saturasi
+color.editor.brightness	Kecerahan
+color.editor.red	Merah
+color.editor.green	Hijau
+color.editor.blue	Biru
+
+docx.tab-panel.operation-help	Atur mendaftarkan posisi, perataan, dan pengisi sekaligus, menggantikan posisi tab yang sama. Pilih baris lalu Hapus untuk menghapusnya. Terapkan menyimpan daftar ke dokumen.
+merge.flow.title	Buat dokumen gabungan
+merge.flow.recipients	Penerima
+merge.flow.compose	Susun
+merge.flow.preview	Pratinjau
+merge.flow.output	Keluaran
+merge.flow.start-title	Siapkan penerima
+merge.flow.start-help	Buat dokumen yang dipersonalisasi untuk setiap penerima dalam daftar.
+merge.flow.load	Muat berkas penerima…
+merge.flow.formats	Format: XLSX, CSV, TSV, XLS, XLSM
+merge.flow.equation	Daftar penerima + dokumen ini → surat yang dipersonalisasi
+merge.flow.edit-recipients	Edit penerima…
+merge.flow.count	{n} dipilih / {total} seluruhnya
+merge.flow.target-count	{n} penerima dipilih
+merge.flow.new-list	Buat daftar penerima…
+merge.flow.name	Nama
+merge.flow.company	Perusahaan
+merge.flow.address	Alamat
+merge.flow.compose-title	Sisipkan kolom ke dalam dokumen
+merge.flow.compose-help	Klik titik sisip dalam dokumen, lalu pilih kolom di bawah.
+merge.flow.advanced	Alamat, salam, dan kondisi
+merge.flow.condition	Sisipkan teks bersyarat…
+merge.flow.preview-title	Tinjau hasilnya
+merge.flow.preview-help	Ganti penerima untuk meninjau dokumen yang dipersonalisasi.
+merge.flow.fields	Kolom
+merge.flow.result	Hasil
+merge.flow.output-title	Buat atau cetak
+merge.flow.output-help	Pilih metode keluaran, lalu atur penerima yang akan disertakan.
+merge.flow.document	Buat dokumen
+merge.flow.pdf	Simpan sebagai PDF
+merge.flow.print	Cetak
+merge.flow.back	Kembali
+merge.flow.next-compose	Susun
+merge.flow.next-preview	Tinjau
+merge.flow.next-output	Keluaran
+merge.flow.settings	Pengaturan keluaran
+merge.flow.recipient-help	Penerima yang dicentang akan disertakan. Seret pegangan tiga garis untuk mengurutkan ulang.
+merge.flow.filter	Filter penerima…
+merge.flow.columns	Edit kolom…
+merge.flow.confirm-recipients	OK
+merge.flow.import-title	Tinjau berkas penerima
+merge.flow.import-help	Periksa lembar dan baris judul. Pratinjau menampilkan lima rekaman pertama.
+merge.flow.sheet	Lembar yang akan diimpor
+merge.flow.header	Gunakan baris pertama sebagai nama kolom
+merge.flow.import-confirm	Impor
+merge.flow.columns-help	Tambahkan atau hapus kolom. Kolom yang sudah disisipkan ke dalam dokumen tidak berubah.
+merge.flow.recipient-draft	Perubahan disimpan saat Anda mengonfirmasi daftar penerima.
+merge.flow.filter-help	Gunakan Kolom=Nilai untuk pencocokan persis atau Kolom~Nilai untuk pencocokan sebagian. Kosongkan untuk menghapus.
+merge.flow.condition-help	Sisipkan teks berbeda bergantung pada nilai kolom.
+merge.flow.condition-field	Kolom yang diuji
+merge.flow.equals	Jika nilai sama dengan
+merge.flow.yes	Teks jika cocok
+merge.flow.no	Teks jika tidak
+merge.flow.kind-help	Pilih jenis dokumen. Amplop dan label juga mengubah tata letak dokumen.
+merge.flow.combine	Pengelompokan dokumen
+merge.flow.one-file	Gabungkan menjadi satu berkas
+merge.flow.separate-file	Buat satu berkas untuk setiap penerima
+merge.flow.output-location	Pilih lokasi penyimpanan atau printer di dialog berikutnya.
+merge.flow.column-number	Kolom {n}
+merge.flow.data	Data
+merge.flow.unsupported	Pilih berkas penerima XLSX, CSV, TSV, XLS, atau XLSM.
+merge.flow.invalid-data	Nama kolom harus unik dan tidak kosong, dengan minimal satu penerima.
+merge.flow.filter-simple-help	Pilih kolom dan perbandingan, lalu masukkan nilai. Kosongkan untuk menghapus.
+merge.flow.contains	Berisi
+merge.flow.exact	Sama dengan
+merge.flow.filter-value	Nilai yang dicocokkan
+merge.review.fields-list	Kolom gabungan yang akan disisipkan
+merge.review.row-number	Penerima {n}
+merge.review.no-issues	Tidak ditemukan masalah pada kolom gabungan.
+merge.review.issue-count	{n} item perlu ditinjau
+merge.review.empty-field	{name}: {field} kosong
+merge.review.missing-field	Kolom “{field}” tidak ada dalam daftar penerima
+merge.review.more-issues	Masih ada kolom kosong lainnya. Tinjau daftar penerima.
+merge.review.continue-empty	Keluarkan dengan kolom kosong
+merge.review.fix-missing	Pilih item untuk memeriksa dokumen dan memperbaiki kolom atau daftar penerima.
+merge.review.actual-output	Keluaran ini: {n} penerima
+merge.review.more-recipients	dan {n} lainnya
+merge.review.invalid-range	Masukkan posisi awal dan akhir yang valid dalam daftar penerima yang dipilih.
+merge.review.output-range	Penerima yang akan dikeluarkan (posisi dalam daftar target)
+merge.review.current-recipient	Penerima saat ini: {name}
+merge.review.all-view	Tampilkan semua
+merge.review.targets-view	Hanya target
+merge.review.filtered-out	Disaring
+merge.review.included	Disertakan
+merge.review.excluded	Dikecualikan
+merge.review.target	Target
+merge.review.edit-row	Edit penerima ini
+merge.review.delete-row	Hapus penerima ini
+merge.review.move-up	Pindahkan penerima ke atas
+merge.review.move-down	Pindahkan penerima ke bawah
+merge.review.drag-row	Seret untuk mengurutkan ulang penerima
+merge.review.recipient-help	Penerima yang dicentang akan dikeluarkan. Hapus filter untuk memulihkan penerima yang dikecualikan oleh kondisinya.
+merge.review.recipients-title	Edit daftar penerima
+merge.review.clear-filter	Hapus filter
+merge.review.list-counts	Ditampilkan {shown} · Target {target} · Total {total}
+merge.review.select-visible	Sertakan penerima yang ditampilkan
+merge.review.clear-visible	Kecualikan target yang ditampilkan
+merge.review.header-row	Gunakan baris pertama rentang impor sebagai judul
+merge.review.import-advanced	Ubah rentang dan judul…
+merge.review.import-range-help	Baris dan kolom menggunakan posisi sumber berbasis 1. Terapkan rentang untuk memperbarui pratinjau.
+merge.review.start-row	Baris pertama
+merge.review.end-row	Baris terakhir
+merge.review.start-column	Kolom pertama
+merge.review.end-column	Kolom terakhir
+merge.review.apply-range	Terapkan rentang
+merge.review.rename-headers	Edit nama judul
+merge.review.invalid-headers	Perbaiki nama judul yang kosong atau duplikat.
+merge.review.invalid-import-range	Masukkan rentang baris dan kolom yang valid dalam berkas.
+merge.review.save-list	Simpan daftar penerima sebagai XLSX…
+merge.review.copy-help	Anda sedang mengedit salinan hasil impor. Berkas sumber tidak berubah.
+merge.review.resume-help	Simpan penerima yang sudah diedit sebagai XLSX dan muat berikutnya. Semua nilai baris disimpan; filter dan pilihan penyertaan tidak disimpan.
+merge.review.list-saved	Daftar penerima disimpan sebagai XLSX.
+merge.review.kind-help	Pilih jenis dokumen. Amplop dan label menggantikan badan dokumen saat ini.
+merge.review.replace-warning	Ini menghapus seluruh badan dokumen saat ini dan menggantinya dengan tata letak amplop atau label. Ini tidak hanya mengubah ukuran kertas. Anda dapat membatalkan setelah menerapkan.
+merge.review.replace-ack	Ganti badan dokumen saat ini
+merge.review.replace-action	Ganti badan dan terapkan
+merge.review.resume-short	Penerima tidak disimpan dalam dokumen. Simpan sebagai XLSX dan muat untuk melanjutkan nanti.
+merge.review.select-all-header	Pilih semua penerima yang ditampilkan
+
+docx.list.define-style.text-example	Misalnya, awalan Bab dan akhiran : menghasilkan Bab 1:, Bab 2:, dan seterusnya.
+
+shape.effects.basic	Dasar
+shape.effects.decoration	Dekorasi
+shape.effects.gradient-angle	Sudut
+shape.effects.stop-position	Posisi henti
+shape.effects.stop-color	Warna henti
+shape.effects.shadow-color	Warna
+shape.effects.shadow-transparency	Transparansi
+shape.effects.shadow-size	Ukuran
+shape.effects.shadow-blur	Buram
+shape.effects.shadow-angle	Sudut
+shape.effects.shadow-distance	Jarak
+shape.effects.glow-color	Warna
+shape.effects.glow-transparency	Transparansi
+shape.effects.glow-size	Ukuran
+shape.effects.soft-size	Lebar
+shape.effects.reflection-transparency	Transparansi
+shape.effects.reflection-size	Ukuran
+shape.effects.reflection-blur	Buram
+shape.effects.reflection-distance	Jarak
+shape.effects.remove-stop	Hapus henti
+shape.effects.enable-0	Aktifkan gradasi
+shape.effects.enable-1	Aktifkan bayangan
+shape.effects.enable-2	Aktifkan cahaya
+shape.effects.enable-3	Aktifkan tepi lembut
+shape.effects.enable-4	Aktifkan pantulan
+
+docx.find.replace-next	Ganti kecocokan saat ini dan cari berikutnya
+docx.quick-parts.tab.parts	Bagian
+docx.quick-parts.tab.properties	Properti
+docx.quick-parts.tab.fields	Bidang
+docx.selection-pane.object-number	Objek {number}
+docx.selection-pane.object-name	Objek
+
+docx.fit-text.title	Sesuaikan Teks
+docx.fit-text.width	Lebar
+docx.fit-text.characters	kar
+docx.fit-text.no-selection	Tidak ada pilihan. Pilih teks lalu coba lagi.
+docx.align.distribute-line	Didistribusikan (Baris)
+docx.tate-chu-yoko.fit-line	Muat dalam baris
+_docx.tab-leader-hyphen	Tanda hubung
+_docx.tab-leader-underscore	Garis bawah
+_docx.tab-leader-heavy	Garis tebal
+_docx.tab-leader-middle-dot	Titik tengah
+_docx.tab-bar	Bilah
+_docx.tab-num	Daftar
+docx.marks.page-break	Pemisah Halaman
+docx.marks.column-break	Pemisah Kolom
+docx.header-footer.close	Tutup Tajuk dan Footer
+docx.view.marks.optional-hyphens	Tanda hubung opsional
+docx.view.marks.anchors	Jangkar objek
+docx.page-setup.tab-other	Tata letak
+docx.page-setup.columns	Kolom
+docx.page-setup.columns-unit	kolom
+docx.page-setup.grid-spec	Kisi
+docx.page-setup.grid-default	Tanpa kisi
+docx.page-setup.grid-lines	Tentukan kisi baris saja
+docx.page-setup.grid-lines-chars	Tentukan kisi baris dan karakter
+docx.page-setup.grid-snap	Kertas naskah (tempel ke karakter)
+docx.page-setup.orientation	Orientasi
+docx.page-setup.paper-kind	Ukuran kertas
+docx.page-setup.paper-a5	A5 (148 x 210 mm)
+docx.page-setup.paper-b4	B4 (257 x 364 mm)
+docx.page-setup.paper-legal	Legal (8,5 x 14 in)
+docx.page-setup.paper-custom	Kustom
+docx.page-setup.apply-to	Terapkan ke
+docx.page-setup.apply-all	Seluruh dokumen
+docx.page-setup.apply-section	Bagian ini
+docx.page-setup.bad-columns	Masukkan bilangan bulat jumlah kolom dari 1 hingga 12.
+docx.page-setup.bad-char-pitch	Masukkan jarak karakter yang lebih besar dari 0.
+docx.page-setup.genko-style	Gaya kertas naskah
+docx.page-setup.genko-none	Tanpa kertas naskah
+docx.page-setup.genko-grid	Kertas naskah dengan kotak
+docx.page-setup.genko-underline	Kertas naskah dengan garis bawah
+docx.page-setup.genko-frame	Kertas naskah dengan bingkai luar
+docx.page-setup.genko-color	Warna garis
+docx.page-setup.genko-color-green	Hijau
+docx.page-setup.genko-color-black	Hitam
+docx.page-setup.genko-color-red	Merah
+docx.page-setup.genko-color-blue	Biru
+docx.page-setup.genko-color-gray	Abu-abu
+docx.font-panel.nothing-changed	Tidak ada perubahan untuk diterapkan.
+docx.paragraph-panel.nothing-changed	Tidak ada perubahan untuk diterapkan.
+docx.edit-blocked.protected	Dokumen dilindungi (atau ditandai sebagai final, hanya baca), sehingga perubahan ini tidak dapat dilakukan.
+docx.style-panel.east-asian-font	Asia Timur
+docx.style-panel.latin-font	Latin
+docx.style-panel.theme-body-latin	+Isi
+docx.style-panel.theme-heading-latin	+Judul
+docx.style-panel.theme-body-east-asian	+Isi Asia
+docx.style-panel.theme-heading-east-asian	+Judul Asia
+docx.odt-unkept.headers	header dan footer
+docx.odt-unkept.notes	catatan kaki dan catatan akhir
+docx.odt-unkept.comments	komentar
+docx.odt-unkept.shapes	bentuk dan kotak teks
+docx.odt-unkept.layout	pengaturan halaman, indentasi dan spasi paragraf, penomoran, batas dan lebar tabel
+docx.odt-unkept.controls	kontrol formulir dan konten (kotak centang, daftar tarik-turun, dll.; yang ditampilkan tetap sebagai teks)
+docx.odt-unkept.table-styles	gaya tabel (pemformatan baris judul dan pita; tabel tetap berpenampilan sama)

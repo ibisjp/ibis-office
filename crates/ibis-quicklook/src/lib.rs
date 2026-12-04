@@ -1,0 +1,238 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) ibis inc.
+// Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+//! The entry of ibisOffice's Quick Look extensions (K0068 iOS, K0069 Mac; the design is `tasks/doc/test-design/K0068-K0069.md`).
+//!
+//! An extension runs in a process of its own with a small memory limit (about 120 MB on iOS) and cannot start the app's executable (the sandbox refuses it), so the
+//! extension links this static library and the first page of the file is drawn in its own process, as a PDF the OS shows (`QLPreviewReply` with a PDF; the thumbnail is
+//! the same page made small). What this crate decides, and tests without the renderer:
+//!
+//! * the input is bounded: a text table or Markdown is read only as far as its first megabyte, a binary file over 20 MB is not read at all (a card says it is large),
+//!   numbers that are provisional until they are measured on a device (the design's C);
+//! * nothing the renderer does may take the extension down: a panic is caught and becomes a status (a card for the user), as does a file that cannot be read;
+//! * the remaining memory is looked at before drawing (`ibis_ql_memory_ok`, iOS' `os_proc_available_memory`);
+//! * the downloaded fonts (the setup's, 26 MB each) are not read: the renderer is told so (`Request::read_downloaded_fonts` is false).
+//!
+//! The drawing itself is a function the extension's start registers (`set_renderer`): the one that lays a page out and writes the PDF is in the app's export code, which
+//! is being moved out of the window's crate so that this library can link it without the editor.
+use std::ffi::{CStr, c_char};
+use std::io::Read;
+use std::path::Path;
+use std::sync::OnceLock;
+
+/// The bounds of the input, in bytes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Limits {
+    /// A text file (tsv, md...) is read as far as this.
+    pub text: u64,
+    /// A binary file (xlsb, ODF, xps, xdw...) over this is not read.
+    pub binary: u64,
+}
+
+impl Default for Limits {
+    fn default() -> Self {
+        Self { text: 1 << 20, binary: 20 << 20 }
+    }
+}
+
+/// How the end of a file's name says it is read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum InputClass {
+    /// Plain text: cut where the limit is.
+    Text,
+    /// A package or a binary format: whole or nothing.
+    Binary,
+}
+
+/// The class of the file name `ext` (no dot, any case).
+pub fn classify(ext: &str) -> InputClass {
+    match ext.to_ascii_lowercase().as_str() {
+        "tsv" | "tab" | "csv" | "md" | "markdown" | "txt" => InputClass::Text,
+        _ => InputClass::Binary,
+    }
+}
+
+/// What to do with a file of `size` bytes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    /// Read it, up to `cut` bytes (all of it when `None`).
+    Read { cut: Option<u64> },
+    /// Too large to read at all.
+    TooLarge,
+}
+
+pub fn judge(ext: &str, size: u64, limits: Limits) -> Verdict {
+    match classify(ext) {
+        InputClass::Text => Verdict::Read { cut: (size > limits.text).then_some(limits.text) },
+        InputClass::Binary if size > limits.binary => Verdict::TooLarge,
+        InputClass::Binary => Verdict::Read { cut: None },
+    }
+}
+
+/// What came of a request: the number the C interface returns (the extension draws a card from it, with the format's name and the reason).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(i32)]
+pub enum Status {
+    Ok = 0,
+    /// A binary file over the limit.
+    TooLarge = 1,
+    /// There is no renderer for the file, or the file is of no format ibisOffice reads.
+    Unsupported = 2,
+    /// The file could not be read or drawn (damaged, password...).
+    Failed = 3,
+    /// The system has too little memory left to draw it.
+    LowMemory = 4,
+    /// The drawing panicked (caught).
+    Panicked = 5,
+}
+
+/// The bytes of a file as far as it is read, and whether the end was cut off.
+#[derive(Debug)]
+pub struct Input {
+    pub bytes: Vec<u8>,
+    pub cut: bool,
+}
+
+/// The file at `path`, bounded by `limits` (a file over the limit is never read whole: only `limit` bytes are asked of the system).
+pub fn read_input(path: &Path, limits: Limits) -> Result<Input, Status> {
+    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+    let file = std::fs::File::open(path).map_err(|_| Status::Failed)?;
+    let size = file.metadata().map_err(|_| Status::Failed)?.len();
+    match judge(ext, size, limits) {
+        Verdict::TooLarge => Err(Status::TooLarge),
+        Verdict::Read { cut } => {
+            let take = cut.unwrap_or(size);
+            let mut bytes = Vec::with_capacity(take.min(64 << 20) as usize);
+            file.take(take).read_to_end(&mut bytes).map_err(|_| Status::Failed)?;
+            Ok(Input { cut: cut.is_some(), bytes })
+        }
+    }
+}
+
+/// What the renderer is asked.
+pub struct Request<'a> {
+    /// The file's name (its end tells the format).
+    pub name: &'a str,
+    pub input: &'a Input,
+    /// Where the PDF of the first page goes.
+    pub out: &'a Path,
+    /// Always false in an extension: the downloaded fonts are not read.
+    pub read_downloaded_fonts: bool,
+}
+
+pub type Renderer = fn(&Request) -> Status;
+
+static RENDERER: OnceLock<Renderer> = OnceLock::new();
+
+/// The extension's start registers the function that draws (once).
+pub fn set_renderer(renderer: Renderer) -> bool {
+    RENDERER.set(renderer).is_ok()
+}
+
+/// Run `f`; a panic is a status (the extension must not go down).
+pub fn guarded(f: impl FnOnce() -> Status + std::panic::UnwindSafe) -> Status {
+    std::panic::catch_unwind(f).unwrap_or(Status::Panicked)
+}
+
+/// Draw with the registered renderer (`Unsupported` when there is none).
+pub fn render_with(request: &Request) -> Status {
+    match RENDERER.get() {
+        Some(renderer) => renderer(request),
+        None => Status::Unsupported,
+    }
+}
+
+/// The first page of the file at `path` as a PDF at `out`, within `limits`.
+pub fn render_first_page_pdf(path: &Path, out: &Path, limits: Limits) -> Status {
+    guarded(|| {
+        let input = match read_input(path, limits) {
+            Ok(input) => input,
+            Err(status) => return status,
+        };
+        let Some(renderer) = RENDERER.get() else { return Status::Unsupported };
+        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        renderer(&Request { name, input: &input, out, read_downloaded_fonts: false })
+    })
+}
+
+#[cfg(target_os = "ios")]
+unsafe extern "C" {
+    fn os_proc_available_memory() -> usize;
+}
+
+/// Whether at least `needed` bytes of memory are left for the extension (iOS: `os_proc_available_memory`; elsewhere the system does not bound it so: true).
+pub fn memory_ok(needed: u64) -> bool {
+    #[cfg(target_os = "ios")]
+    {
+        // The simulator gives 0 (it does not count): taken as not known, so that it can be tried there; a device gives what is left.
+        let left = unsafe { os_proc_available_memory() } as u64;
+        left == 0 || left >= needed
+    }
+    #[cfg(not(target_os = "ios"))]
+    {
+        let _ = needed;
+        true
+    }
+}
+
+fn path_of(p: *const c_char) -> Option<std::path::PathBuf> {
+    if p.is_null() {
+        return None;
+    }
+    let s = unsafe { CStr::from_ptr(p) }.to_str().ok()?;
+    Some(std::path::PathBuf::from(s))
+}
+
+/// C: the first page of the file `path` as a PDF at `out_path`; the `Status` as an integer. A limit of 0 is the default (1 MB text, 20 MB binary).
+///
+/// # Safety
+/// `path` and `out_path` are NUL-terminated strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ibis_ql_render_first_page_pdf(path: *const c_char, out_path: *const c_char, text_limit: u64, binary_limit: u64) -> i32 {
+    let (Some(path), Some(out)) = (path_of(path), path_of(out_path)) else { return Status::Failed as i32 };
+    let defaults = Limits::default();
+    let limits = Limits { text: if text_limit == 0 { defaults.text } else { text_limit }, binary: if binary_limit == 0 { defaults.binary } else { binary_limit } };
+    render_first_page_pdf(&path, &out, limits) as i32
+}
+
+/// C: whether `needed` bytes of memory are left (1) or not (0).
+#[unsafe(no_mangle)]
+pub extern "C" fn ibis_ql_memory_ok(needed: u64) -> i32 {
+    memory_ok(needed) as i32
+}
+
+#[cfg(any(target_os = "macos", windows, target_os = "linux", target_os = "ios"))]
+fn app_renderer(request: &Request) -> Status {
+    match ibis_office_app::quicklook_first_page_pdf(request.name, &request.input.bytes, request.out, request.read_downloaded_fonts) {
+        Ok(()) => Status::Ok,
+        Err(message) => {
+            eprintln!("ibisQL: {}: {message}", request.name);
+            Status::Failed
+        }
+    }
+}
+
+/// Register the app's export as the renderer (the extension calls it once at its start). false where the app is not linked.
+pub fn use_app_renderer() -> bool {
+    #[cfg(any(target_os = "macos", windows, target_os = "linux", target_os = "ios"))]
+    {
+        // An extension has no console: what a panic says goes to a file in its temporary folder (and to the log through `eprintln`), for the one who looks into it.
+        std::panic::set_hook(Box::new(|info| {
+            let text = format!("ibisQL panic: {info}\n{}", std::backtrace::Backtrace::force_capture());
+            eprintln!("{text}");
+            let _ = std::fs::write(std::env::temp_dir().join("ibisql-panic.txt"), text);
+        }));
+        set_renderer(app_renderer);
+        true
+    }
+    #[cfg(not(any(target_os = "macos", windows, target_os = "linux", target_os = "ios")))]
+    {
+        false
+    }
+}
+
+/// C: register the renderer (1) or say there is none on this system (0).
+#[unsafe(no_mangle)]
+pub extern "C" fn ibis_ql_init() -> i32 {
+    use_app_renderer() as i32
+}

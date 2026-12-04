@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! The arguments of the server (design 4.2): `[--allow-dir <folder>]… [--read-only] [--max-documents N] [--max-file-size MB] [--http <port> [--allow-origin <origin>]…]`.
+//! The arguments of the server (design 4.2): `[--allow-dir <folder>]… [--read-only] [--max-documents N] [--max-file-size MB] [--running-app] [--http <port> [--allow-origin <origin>]…]`.
 
 use std::path::PathBuf;
 
@@ -9,13 +9,14 @@ use ibis_doc_service::{Limits, Service};
 use serde_json::{Value, json};
 
 const HELP: &str = "ibisOffice --mcp [--allow-dir <folder>]... [--read-only] [--max-documents N] [--max-file-size MB] [--http <port> [--allow-origin <origin>]...]\n\
-ibisOffice --mcp [--allow-dir <folder>]... [--read-only] --call <tool> [--args <JSON>] [--folder <folder>] [--revision working-tree|git|open-document] [--commit <sha>] [--expected-revision <value>]\n\n\
+ibisOffice --mcp [--allow-dir <folder>]... [--read-only] [--running-app] --call <tool> [--args <JSON>] [--folder <folder>] [--revision working-tree|git|open-document] [--commit <sha>] [--expected-revision <value>]\n\n\
 Runs a Model Context Protocol server on standard input and output (or, with --http, on 127.0.0.1): docx, xlsx and pptx files under the allowed folders can be read, edited and saved by an AI.\n\
   --allow-dir <folder>   a folder whose files may be opened and saved (repeatable; with none, no file is reachable)\n\
   --read-only            offer only the tools that read\n\
   --max-documents N      documents open at once (default 8)\n\
   --max-file-size MB     the largest file that is opened (default 200)\n\
-  --http <port>          listen on http://127.0.0.1:<port>/mcp (Streamable HTTP, no TLS and no sign-in: for OpenAI's Secure MCP Tunnel, whose tunnel-client calls it from this computer) instead of standard input and output; there is no default port\n\
+  --running-app         also use the documents open in the windows of the running ibisOffice of this user (unsaved changes and all): app_list_window_documents lists them, and the docx_*, xlsx_* and pptx_* tools take their document_id (w and a number). The folders and limits above are kept to for them too. Not with --http
+\n  --http <port>          listen on http://127.0.0.1:<port>/mcp (Streamable HTTP, no TLS and no sign-in: for OpenAI's Secure MCP Tunnel, whose tunnel-client calls it from this computer) instead of standard input and output; there is no default port\n\
   --allow-origin <origin>  with --http: a web page of this origin may call (repeatable; pages of 127.0.0.1 and localhost always may, calls with no Origin always may)\n\
   --call <tool>          call one tool once and print its result as JSON on standard output (an error: a non-zero exit code and `code: message` on standard error); nothing stays open after it, so a document_id does not reach a next run\n\
   --args <JSON>          with --call: the tool's arguments, a JSON object (default {})\n\
@@ -32,6 +33,8 @@ pub(crate) struct Options {
     /// The port of `--http`.
     pub http: Option<u16>,
     pub allowed_origins: Vec<String>,
+    /// `--running-app`: the documents of the running ibisOffice's windows are used too.
+    pub running_app: bool,
     /// `--call`: the tool, with the arguments `--args` and the flags make.
     pub call: Option<(String, Value)>,
 }
@@ -42,6 +45,7 @@ pub(crate) fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Opt
     let mut limits = Limits::default();
     let mut http = None;
     let mut allowed_origins = Vec::new();
+    let mut running_app = false;
     let (mut call, mut call_args, mut folder, mut revision, mut commit, mut expected) = (None, None, None, None, None, None);
     let mut iter = args.into_iter();
     while let Some(arg) = iter.next() {
@@ -49,6 +53,7 @@ pub(crate) fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Opt
         match arg.as_str() {
             "--allow-dir" => dirs.push(PathBuf::from(value()?)),
             "--read-only" => read_only = true,
+            "--running-app" => running_app = true,
             "--max-documents" => limits.max_documents = value()?.parse().ok().filter(|n| *n >= 1).ok_or("--max-documents needs a number, 1 or more")?,
             "--max-file-size" => limits.max_file_size = value()?.parse::<u64>().ok().filter(|n| *n >= 1).ok_or("--max-file-size needs a number of megabytes, 1 or more")? * 1024 * 1024,
             "--http" => http = Some(value()?.parse::<u16>().ok().filter(|p| *p >= 1).ok_or("--http needs a port number, 1 to 65535")?),
@@ -62,6 +67,9 @@ pub(crate) fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Opt
             "--help" | "-h" => return Ok(None),
             other => return Err(format!("{other} is not an argument (see --help)")),
         }
+    }
+    if http.is_some() && running_app {
+        return Err("--running-app and --http do not go together (the windows of this computer are not for a tunnel)".into());
     }
     if http.is_none() && !allowed_origins.is_empty() {
         return Err("--allow-origin is for --http".into());
@@ -103,7 +111,7 @@ pub(crate) fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Opt
             Some((tool, args))
         }
     };
-    Ok(Some(Options { dirs, read_only, limits, http, allowed_origins, call }))
+    Ok(Some(Options { dirs, read_only, limits, http, allowed_origins, running_app, call }))
 }
 
 /// The `ibisOffice` program that draws the exports: this program itself when it is `ibisOffice --mcp`, the `ibisOffice` next to it when it is `ibisOffice-mcp`.
@@ -128,7 +136,7 @@ pub fn run_from_args(args: impl IntoIterator<Item = String>) -> i32 {
             print!("{HELP}");
             0
         }
-        Ok(Some(Options { dirs, read_only, limits, http, allowed_origins, call })) => {
+        Ok(Some(Options { dirs, read_only, limits, http, allowed_origins, running_app, call })) => {
             for dir in &dirs {
                 if !dir.is_dir() {
                     eprintln!("ibisOffice --mcp: {} is not a folder", dir.display());
@@ -138,6 +146,18 @@ pub fn run_from_args(args: impl IntoIterator<Item = String>) -> i32 {
             let mut service = Service::new(&dirs, read_only, limits);
             service.set_exporter(exporter());
             service.set_version(crate::VERSION);
+            if running_app {
+                match crate::Endpoint::of_user() {
+                    Some(endpoint) => {
+                        let (allow_dirs, read_only, limits) = service.policy();
+                        service.set_remote(Some(Box::new(crate::LazyLink::new(endpoint, allow_dirs, read_only, limits))));
+                    }
+                    None => {
+                        eprintln!("ibisOffice --mcp: --running-app: no place for the link on this computer (no user name or home folder)");
+                        return 2;
+                    }
+                }
+            }
             if let Some((tool, args)) = call {
                 return match service.call(&tool, &args) {
                     Ok(result) => {

@@ -10,7 +10,7 @@ use crate::shell::chrome::{
     toolbar_row,
 };
 use crate::shell::dialog::DialogMode;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -58,7 +58,7 @@ fn recorded(key: &str, child: impl IntoElement) -> AnyElement {
 fn rec(key: &str) -> Bounds<Pixels> {
     records().borrow().get(key).copied().unwrap_or_else(|| panic!("no bounds for {key}: {:?}", records().borrow().keys().collect::<Vec<_>>()))
 }
-fn force(s: &mut Scenario, panel: fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>) -> Option<SidebarPanel>, key: &'static str, mode: DialogMode) {
+fn force(s: &mut Scenario, panel: fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) -> Option<SidebarPanel>, key: &'static str, mode: DialogMode) {
     FORCED_SIDEBAR.with(|slot| slot.set(Some((panel, key, mode))));
     s.update(|e, _, cx| { e.sidebar_open = true; cx.notify(); });
 }
@@ -75,24 +75,28 @@ fn check_caret_by_click(s: &mut Scenario, input: &Entity<InputState>, name: &str
     let mut checked = 0;
     for pair in boundaries.windows(2) {
         let (a, b) = (pair[0], pair[1]);
-        let geometry = s.with(|_, cx| {
-            let state = input.read(cx);
-            // What is on screen: the text area's own size where it is without the scroll (the text's bounds are
-            // shifted by it), less what the field draws over its right end (the clear button).
-            let text = state.text_bounds()?;
-            let visible = Bounds::new(text.origin - state.scroll_offset(), text.size);
-            let from = state.range_to_bounds(&(a..a))?;
-            let to = state.range_to_bounds(&(b..b))?;
-            Some((visible, from.origin.x, to.origin.x, from.origin.y + from.size.height / 2.))
-        });
-        let Some((visible, xa, xb, y)) = geometry else { continue };
-        let width = xb - xa;
-        if width <= px(1.) { continue; }
         for (fraction, expected) in [(0.25_f32, a), (0.75, b)] {
+            // Measured again for each click: the field scrolls to keep its caret in view after the first one.
+            let geometry = s.with(|_, cx| {
+                let state = input.read(cx);
+                // What is on screen: the text area's own size where it is without the scroll (the text's bounds are
+                // shifted by it), less what the field draws over its right end (the clear button).
+                let text = state.text_bounds()?;
+                let visible = Bounds::new(text.origin - state.scroll_offset(), text.size);
+                let from = state.range_to_bounds(&(a..a))?;
+                let to = state.range_to_bounds(&(b..b))?;
+                Some((visible, from.origin.x, to.origin.x, from.origin.y + from.size.height / 2.))
+            });
+            let Some((visible, xa, xb, y)) = geometry else { continue };
+            let width = xb - xa;
+            if width <= px(1.) { continue; }
             let x = xa + width * fraction;
             if x <= visible.left() + px(1.) || x >= visible.right() - right_inset { continue; }
             s.click((f32::from(x), f32::from(y)));
+            // The field scrolls to keep its caret in view when it is drawn again: the next click is measured after that.
+            s.settle();
             let caret = s.with(|_, cx| input.read(cx).cursor());
+            // Every position, a ligature (`fi`, `ffi`) and the space after a Japanese character too: the caret goes to the nearer boundary of the letter (Word measured 2026-12-01, `tasks/doc/handoff-fix.md`).
             assert_eq!(caret, expected, "{name}: {text:?}, click at {fraction} of the character {:?} ({a}..{b}), x={x:?}", &text[a..b]);
             checked += 1;
         }
@@ -100,13 +104,13 @@ fn check_caret_by_click(s: &mut Scenario, input: &Entity<InputState>, name: &str
     checked
 }
 
-fn fields_panel(_: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>) -> Option<SidebarPanel> {
+fn fields_panel(_: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
     let fields = FIELDS.with(|f| f.borrow().clone());
     let mut body = v_flex().gap_2().p(px(12.));
     for (name, input) in fields {
         let field = match name {
             "unit" => text_field(&input).unit("pt", px(20.)).no_clear(),
-            "unit-spinner" => text_field(&input).unit("pt", px(20.)).spinner("caret-spin", chrome::SpinnerSpec::new(1.0).range(1., 400.), cx, |_, _, _, _| {}),
+            "unit-spinner" => text_field(&input).unit("pt", px(20.)).spinner("caret-spin", chrome::SpinnerSpec::new(1.0, 5).range(1., 400.), cx, |_, _, _, _| {}),
             "no-clear" => text_field(&input).no_clear(),
             "full-width" => text_field(&input).full_width(),
             _ => text_field(&input),
@@ -271,7 +275,7 @@ fn text_field_caret_xlsx_bars() {
 // ---------------------------------------------------------------------------------------------------------------
 // 2. The panel header area and its tab control.
 
-fn tabbed_panel(_: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>) -> Option<SidebarPanel> {
+fn tabbed_panel(_: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
     let tab = TAB.with(|t| t.get());
     let names = ["Format", "Border", "Protection"];
     let body = v_flex().gap_2().p(px(12.))
@@ -335,7 +339,7 @@ fn header_tabs_dialog() {
 // ---------------------------------------------------------------------------------------------------------------
 // 3. Rows: one line when they fit, two when they do not.
 
-fn rows_panel(_: &mut SlideEditor, _: &mut Window, _: &mut Context<SlideEditor>) -> Option<SidebarPanel> {
+fn rows_panel(_: &mut BaseEditor, _: &mut Window, _: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
     let size = FIELDS.with(|f| f.borrow()[0].1.clone());
     let toolbar = |key: &'static str| {
         let items = || {
@@ -393,7 +397,7 @@ fn adaptive_rows() {
 // ---------------------------------------------------------------------------------------------------------------
 // 4. The equal-width button group.
 
-fn group_panel(_: &mut SlideEditor, _: &mut Window, _: &mut Context<SlideEditor>) -> Option<SidebarPanel> {
+fn group_panel(_: &mut BaseEditor, _: &mut Window, _: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
     let items = |prefix: &'static str| ["OK", "A much longer label", "Mid"].into_iter().enumerate()
         .map(move |(i, label)| ButtonGroupItem::new((prefix, i), label).on_click(move |_, _, _| CLICKS.with(|c| c.borrow_mut().push(format!("{prefix}-{i}")))));
     let body = v_flex().gap_3().p(px(12.))
@@ -441,7 +445,7 @@ thread_local! {
         (Default::default(), Default::default(), Cell::new(false), Cell::new(None));
 }
 
-fn table_group_panel(_: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>) -> Option<SidebarPanel> {
+fn table_group_panel(_: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
     use crate::shell::chrome::data_table::DataTable;
     use crate::shell::chrome::virtual_table::{TableColumn, TableRow};
     let (state, dnd) = GROUP_STATE.with(|g| (g.0.clone(), g.1.clone()));

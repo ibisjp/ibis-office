@@ -150,6 +150,91 @@ fn parse(info: &[u8], frame: &[u8]) -> Result<Vec<FrameLink>, Error> {
     Ok(links)
 }
 
+/// A frame of text (kind 2) of the `Frame` stream: where it is on the paper, in hundredths of a millimetre (#80 K01). The origin is the paper's corner (provisional: K09).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct TextFrame {
+    /// The number of the frame: the same as the number of its stream in `LayoutBoxText`.
+    pub number: u32,
+    pub x: i32,
+    pub y: i32,
+    pub width: u32,
+    pub height: u32,
+    /// The frame is anchored to the paper: its x and y are from the paper's corner (the u16 at 16 of the record is 2; 1 is a paragraph's, whose place is not restored: the x of the
+    /// one read (-3.76 mm from a left of 30.00 mm at the paragraph) is a char's width off the place of the frame in the publisher's PDF; the guess is that it is from the place of the anchor's char).
+    pub paper: bool,
+}
+
+/// What the `Frame` stream of a document says.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(crate) struct FrameTable {
+    pub text_frames: Vec<TextFrame>,
+    /// How many frames of other kinds (figures, lines, ...) are there: they are not placed.
+    pub other_kinds: usize,
+    /// Frame number 0 is a container: it is the first record, a frame of text, and every other frame lies inside its width and height (its extent is the same as the children's
+    /// in the public forms read so far). The x and y of the others are then from its top left corner, and they are added to its own here (so a child's place is from where the
+    /// container is). Where the container itself is (a paragraph's, the paper's) is not known yet.
+    pub contained: bool,
+    /// The stream is there but cannot be read (the length is not 16 + 60 n, the count is wrong or over the limit): no frame is placed and the body is kept (K06).
+    pub broken: bool,
+}
+
+const RECORD: usize = 60;
+const HEAD: usize = 16;
+/// The kind of a frame of text.
+const KIND_TEXT: u16 = 2;
+/// The anchor of a frame in the u16 at 16 of its record: to the paper (x and y from its corner; checked with the borders of the publisher's PDFs of noin1 and noin2 of Akita city, both pages).
+const ANCHOR_PAPER: u16 = 2;
+
+/// Read the `Frame` stream (one record of 60 bytes for each frame after a head of 16: the count is the big-endian u16 at 14; in a record the number is the u32 at 4, the kind
+/// the u16 at 8, then x, y (signed), width and height at 28, 32, 36 and 40, each a u16 in hundredths of a millimetre).
+pub(crate) fn read_frame_table(frame: &[u8]) -> FrameTable {
+    let mut table = FrameTable::default();
+    let count = frame.len().checked_sub(HEAD).map(|n| (n % RECORD == 0).then_some(n / RECORD));
+    let Some(Some(count)) = count else {
+        table.broken = true;
+        return table;
+    };
+    if count > MAX_ROWS || be16(frame, 14).map(usize::from) != Ok(count) {
+        table.broken = true;
+        return table;
+    }
+    // The container: the first record's place and size, and whether the rest fit inside it.
+    let record = |row: usize| &frame[HEAD + row * RECORD..HEAD + (row + 1) * RECORD];
+    let word = |row: usize, o: usize| u16::from_be_bytes([record(row)[o], record(row)[o + 1]]);
+    let container = (count > 1 && word(0, 8) == KIND_TEXT && u32::from_be_bytes([record(0)[4], record(0)[5], record(0)[6], record(0)[7]]) == 0).then(|| {
+        (i32::from(word(0, 28) as i16), i32::from(word(0, 32) as i16), i32::from(word(0, 36)), i32::from(word(0, 40)))
+    });
+    if let Some((_, _, w0, h0)) = container {
+        table.contained = w0 > 0 && h0 > 0 && (1..count).all(|r| {
+            let (x, y, w, h) = (i32::from(word(r, 28) as i16), i32::from(word(r, 32) as i16), i32::from(word(r, 36)), i32::from(word(r, 40)));
+            x >= 0 && y >= 0 && x + w <= w0 && y + h <= h0
+        });
+    }
+    for row in 0..count {
+        let b = &frame[HEAD + row * RECORD..HEAD + (row + 1) * RECORD];
+        let at = |o: usize| u16::from_be_bytes([b[o], b[o + 1]]);
+        if at(8) != KIND_TEXT {
+            table.other_kinds += 1;
+            continue;
+        }
+        let (width, height) = (u32::from(at(36)), u32::from(at(40)));
+        if width == 0 || height == 0 {
+            table.broken = true;
+            table.text_frames.clear();
+            return table;
+        }
+        table.text_frames.push(TextFrame {
+            number: u32::from_be_bytes([b[4], b[5], b[6], b[7]]),
+            x: i32::from(at(28) as i16) + if table.contained && row > 0 { container.map_or(0, |c| c.0) } else { 0 },
+            y: i32::from(at(32) as i16) + if table.contained && row > 0 { container.map_or(0, |c| c.1) } else { 0 },
+            width,
+            height,
+            paper: at(16) == ANCHOR_PAPER,
+        });
+    }
+    table
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

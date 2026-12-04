@@ -91,7 +91,7 @@ fn no_start_window_menu_item() {
 
 /// K0037: a file the host loads is put first in the host's recent files (name and the address `getFileLocation` gave), and the list the host gives back is what the menu shows.
 fn recent_files_added_and_listed() {
-    let (mut s, host, _file) = start();
+    let (mut s, _host, _file) = start();
     s.settle();
     let listed = host::recent_files();
     assert_eq!(listed.len(), 1, "the loaded file is in the list: {listed:?}");

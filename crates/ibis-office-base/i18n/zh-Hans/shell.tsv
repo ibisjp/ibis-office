@@ -1,0 +1,1942 @@
+# ibisOffice UI text (Simplified Chinese): 共通（shell）。键<TAB>文字（shell/i18n.rs）。
+menu.file	文件
+menu.edit	编辑
+menu.view	视图
+menu.insert	插入
+menu.format	格式
+menu.data	数据
+menu.slide	幻灯片
+menu.arrange	排列
+menu.tools	工具
+menu.help	帮助
+slideshow.from-start	从头开始放映
+slideshow.from-current	从当前幻灯片开始放映
+slideshow.presenter	演示者视图
+slideshow.settings	设置放映方式…
+slideshow.custom-shows	自定义幻灯片放映
+slideshow.rehearse-timings	排练计时
+slideshow.rehearsal.prompt	幻灯片放映的总时间为 {time}。是否保留新的幻灯片计时，以便在查看放映时使用？
+slideshow.rehearsal.yes	是
+slideshow.rehearsal.no	否
+slideshow.rehearsal.repeat	重复
+slideshow.rehearsal.pause	暂停
+slideshow.rehearsal.resume	继续
+file.recent.none	无最近使用的文件
+view.sidebar	显示侧边栏
+view.menus	隐藏菜单
+view.zoom-100	100%
+tools.dictionary	词典
+tools.word-count	字数统计…
+compare.law-command	创建法规对照…
+compare.pick-baseline	选择现行法规（法规 XML、Lawtext 或法规 Markdown）
+compare.failed	无法比较文档
+compare.different-laws	两个文档的法规编号不同。
+compare.current	现行
+compare.amended	修订后
+compare.open-result	作为文档打开
+compare.swap	交换版本
+compare.law-preview	创建法规对照
+compare.law-result	法规对照
+compare.no-law-body	当前文档没有可比较的正文、附则或附表。
+tools.accessibility	辅助功能
+tools.settings	设置…
+help.search	搜索菜单
+help.help	帮助
+help.shortcuts	键盘快捷方式
+help.source-code	源代码 (AGPL)…
+help.about	关于 ibisOffice
+file.new.document	文档 (.docx)
+file.new.workbook	电子表格 (.xlsx)
+file.new.presentation	演示文稿 (.pptx)
+file.new.diagram	绘图 (.vsdx)
+file.open	打开…
+file.save	保存
+file.save-as	另存为…
+file.copy	创建副本…
+file.export.pdf	PDF (.pdf)
+file.export.png	PNG 图片 (.png)
+file.export.gif	动态 GIF (.gif)
+file.export.svg	SVG 图片 (.svg)
+file.export.odp	OpenDocument 演示文稿 (.odp)
+file.export.thmx	Office 主题 (.thmx)
+file.print	打印…
+file.info	文件信息
+file.language	语言
+file.page-setup	页面设置…
+file.close	关闭
+file.back	返回
+file.quit	退出
+edit.undo	撤销
+edit.redo	恢复
+edit.cut	剪切
+edit.copy	复制
+edit.paste	粘贴
+edit.paste-plain	粘贴为纯文本
+edit.paste-match	粘贴并匹配样式
+edit.copy-format	复制格式
+edit.paste-format	粘贴格式
+edit.select-all	全选
+edit.delete	删除
+edit.duplicate	重复
+edit.find-replace	查找和替换…
+edit.replace-fonts	替换字体…
+view.slideshow	幻灯片放映
+view.zoom-in	放大
+view.zoom-out	缩小
+view.zoom-400	400%
+view.zoom-200	200%
+view.zoom-66	66%
+view.zoom-50	50%
+view.zoom-33	33%
+view.zoom-fit	适应窗口大小
+view.zoom-dialog	缩放…
+view.zoom-menu	缩放级别
+view.zoom-custom	自定义
+view.window	窗口
+window.new-window	新建窗口
+window.arrange-all	全部重排
+window.cascade	层叠
+window.split	拆分
+zoom.dialog.title	缩放
+zoom.dialog.percent	百分比
+zoom.dialog.fit	适应窗口大小
+zoom.dialog.presets	预设
+view.fullscreen	全屏
+insert.text-box	文本框
+insert.video	视频…
+insert.audio	音频…
+insert.equation	公式
+insert.symbol	符号…
+insert.link	链接
+insert.comment	批注
+review.new-comment	新建批注
+review.comments	批注
+format.options	格式选项
+format.clear	清除格式
+tools.spelling	拼写检查
+file.start-window	启动窗口
+file.new	新建
+file.recent	打开最近使用的文件
+file.export	导出
+view.zoom	缩放
+insert.image	图片
+insert.shape	形状
+insert.table	表格
+insert.chart	图表
+insert.smartart	SmartArt
+format.text	文本
+format.align	对齐和缩进
+format.spacing	行距和段落间距
+format.lists	项目符号和编号
+format.borders	边框和线条
+settings.title	设置
+settings.general	常规
+settings.language	语言
+settings.language.system	使用系统设置
+settings.language.note	菜单、工具栏和窗格的语言。立即生效。
+app.quit	退出 ibisOffice
+app.file.new	新建文档
+app.file.open	打开…
+app.file.save	保存
+app.file.save-as	另存为…
+app.file.close	关闭
+_shell.top	顶部
+_shell.right	右侧
+_shell.bottom	底部
+_shell.left	左侧
+_shell.black	黑色
+_shell.red	红色
+_shell.blue	蓝色
+_shell.green	绿色
+_shell.reply	答复
+_shell.resolved	（已解决）
+pptx.comments.reopen	重新打开
+_shell.resolve	解决
+_shell.find-what	查找内容
+_shell.replace-with	替换为
+_shell.previous	上一个
+_shell.next	下一个
+_shell.find-and-replace	查找和替换
+_shell.font	字体
+_shell.remove-link	删除链接
+_shell.thick	粗
+_shell.double	双线
+_shell.dotted	点线
+_shell.dashed	虚线
+_shell.dash-dot	点划线
+_shell.dash-dot-dot	双点划线
+_shell.wave	波浪线
+_shell.light-blue	浅蓝色
+_shell.light-green	浅绿色
+_shell.light-yellow	浅黄色
+_shell.gray	灰色
+_shell.at-least	最小值
+_shell.size	大小
+_shell.bold	加粗
+_shell.center	居中
+_shell.auto	自动
+_shell.normal	正常
+_shell.title	标题
+_shell.dark-red	深红色
+_shell.orange	橙色
+_shell.yellow	黄色
+_shell.dark-blue	深蓝色
+_shell.purple	紫色
+_shell.light-blue-2	浅蓝色
+_shell.white	白色
+_shell.header	页眉
+_shell.footer	页脚
+_shell.styles	样式
+_shell.bold-b	加粗 (⌘B)
+_shell.italic-i	倾斜 (⌘I)
+_shell.underline-u	下划线 (⌘U)
+_shell.font-color	字体颜色
+_shell.insert-picture	插入图片
+_shell.distributed	分散对齐
+_shell.bullets	项目符号
+_shell.numbering	编号
+_shell.decrease-indent	减少缩进量
+_shell.increase-indent	增加缩进量
+_shell.vertical-alignment	垂直对齐方式
+_shell.align-left	左对齐
+_shell.center-2	居中
+_shell.align-right	右对齐
+_shell.justify	两端对齐
+_shell.picture-fill-for-shape	形状的图片填充
+_shell.horizontal	水平
+_shell.vertical	垂直
+_shell.rotate-right-90	向右旋转 90°
+_shell.rotate-left-90	向左旋转 90°
+_shell.text-zoom-100	文本缩放 100%
+_shell.text-zoom-80	文本缩放 80%
+_shell.text-zoom-50	文本缩放 50%
+_shell.crop-10-from-left	从左侧裁剪 10%
+_shell.crop-10-from-right	从右侧裁剪 10%
+_shell.crop-10-from-top	从顶部裁剪 10%
+_shell.crop-10-from-bottom	从底部裁剪 10%
+_shell.crop-10-from-all-sides	从四周裁剪 10%
+_shell.align-center	居中对齐
+_shell.no-outer-shadow	无外部阴影
+_shell.right-4-pt	右 · 4 磅
+_shell.bottom-right-4-pt	右下 · 4 磅
+_shell.bottom-right-blur-4-pt	右下 · 模糊 4 磅
+_shell.no-glow	无发光
+_shell.blue-5-pt	蓝色 · 5 磅
+_shell.blue-10-pt	蓝色 · 10 磅
+_shell.yellow-10-pt	黄色 · 10 磅
+_shell.blue-to-white-0	蓝到白 · 0°
+_shell.blue-to-white-90	蓝到白 · 90°
+_shell.blue-to-white-180	蓝到白 · 180°
+_shell.blue-to-white-270	蓝到白 · 270°
+_shell.center-blue-to-white-radial	中心蓝到白 · 射线
+_shell.center-blue-to-white-rectangular	中心蓝到白 · 矩形
+_shell.center-blue-to-white-path	中心蓝到白 · 路径
+_shell.2-rows-2-columns	2 行 × 2 列
+_shell.3-rows-3-columns	3 行 × 3 列
+_shell.3-rows-4-columns	3 行 × 4 列
+_shell.4-rows-4-columns	4 行 × 4 列
+_shell.5-rows-5-columns	5 行 × 5 列
+_shell.6-rows-4-columns	6 行 × 4 列
+_shell.cut	剪切
+_shell.fade	淡化
+_shell.push	推进
+_shell.wipe	擦除
+_shell.split	分割
+_shell.cover	覆盖
+_shell.uncover	揭开
+_shell.random-bars	随机线条
+_shell.dissolve	溶解
+_shell.swirl	旋转
+_shell.ripple	涟漪
+_shell.glitter	闪光
+_shell.wheel	轮辐
+_shell.duration-0-5-s	持续时间 0.5 秒
+_shell.duration-1-s	持续时间 1 秒
+_shell.duration-2-s	持续时间 2 秒
+_shell.do-not-advance-automatically	不自动换片
+_shell.advance-after-0-s	0 秒后换片
+_shell.advance-after-1-s	1 秒后换片
+_shell.advance-after-5-s	5 秒后换片
+_shell.advance-after-10-s	10 秒后换片
+_shell.border-color	边框颜色
+_shell.flat	平面
+_shell.round	圆形
+_shell.single	单线
+_shell.thick-thin	粗细线
+_shell.thin-thick	细粗线
+_shell.triangle	三角形
+_shell.open-arrow	开放型箭头
+_shell.sharp-arrow	尖箭头
+_shell.diamond	菱形
+_shell.width	宽度
+_shell.length	长度
+_shell.small	小
+_shell.medium	中
+_shell.large	大
+_shell.select-esc	选择 (Esc)
+_shell.background	背景
+_shell.layout	版式
+_shell.theme	主题
+_shell.transitions	切换
+_shell.line	线条
+_shell.size-rotation	大小和旋转
+_shell.height	高度
+_shell.position	位置
+_shell.custom	自定义
+_shell.rectangle	矩形
+_shell.rounded-rectangle	圆角矩形
+_shell.oval	椭圆
+_shell.isosceles-triangle	等腰三角形
+_shell.right-triangle	直角三角形
+_shell.pentagon	五边形
+_shell.hexagon	六边形
+_shell.right-arrow	右箭头
+_shell.left-arrow	左箭头
+_shell.up-arrow	上箭头
+_shell.down-arrow	下箭头
+_shell.5-point-star	五角星
+_shell.speech-bubble-rectangle	对话气泡（矩形）
+_shell.cloud	云形
+_shell.heart	心形
+_shell.dark-gray	深灰色
+_shell.accent-1-blue	着色 1（蓝色）
+_shell.press-esc-to-finish-editing	按 Esc 结束编辑
+_shell.name	名称
+_shell.chart-not-supported	图表（不支持）
+_shell.table-not-supported	表格（不支持）
+_shell.emf-picture-not-supported	EMF 图片（不支持）
+_shell.wmf-picture-not-supported	WMF 图片（不支持）
+_shell.picture-not-supported	图片（不支持）
+_shell.open	打开
+_shell.hide-comments	隐藏批注
+_shell.hide-ink-panel	关闭墨迹面板
+_shell.hide-sidebar	隐藏侧边栏
+_shell.undo-z	撤销 (⌘Z)
+_shell.redo-z	恢复 (⇧⌘Z)
+_shell.play-from-current-slide	从当前幻灯片开始放映 (⌘↩)
+_shell.choose-how-to-start	选择开始方式
+_shell.more	更多
+_shell.show-menu-f	显示菜单 (⌃⇧F)
+_shell.hide-menu-f	隐藏菜单 (⌃⇧F)
+_shell.decrease-font-size	减小字号
+_shell.increase-font-size	增大字号
+_shell.search-menus	搜索菜单 (⌥/)
+_shell.new-slide-m	新建幻灯片 (⌘M)
+_shell.spelling-and-grammar	拼写和语法
+_shell.fill-color	填充颜色
+_shell.accounting-number-format	会计数字格式
+_shell.percent-style	百分比样式
+_shell.decrease-decimal	减少小数位数
+_shell.increase-decimal	增加小数位数
+_shell.more-number-formats	其他数字格式
+_shell.horizontal-alignment	水平对齐方式
+_shell.wrap-text	自动换行
+_shell.text-rotation	文字方向
+_shell.insert-link	插入链接
+_shell.insert-chart	插入图表
+_shell.functions	函数
+_shell.chart-editor	图表编辑器
+_shell.macros-in-this-file-will-not-run-they-are-preser	此文件中的宏不会运行（保存时会保留）
+_shell.loading	正在加载…
+_shell.document-1-docx	文档1.docx
+_shell.presentation-1-pptx	演示文稿1.pptx
+_shell.this-file-cannot-be-saved-yet	暂时无法保存此文件
+_shell.copy-saved	已保存副本
+_shell.saving-is-not-yet-available-in-the-browser-versi	浏览器版暂不支持保存
+_shell.could-not-create-the-pdf	无法创建 PDF
+_shell.exporting-to-pdf	正在导出为 PDF…
+_shell.exporting-is-not-yet-available-in-the-browser-ve	浏览器版暂不支持导出
+_shell.preparing-to-print	正在准备打印…
+_shell.print-dialog-opened	已打开打印对话框
+_shell.printing-is-not-yet-available-in-this-environmen	此环境暂不支持打印
+_shell.saving-new-documents-is-not-yet-supported	暂不支持保存新文档
+_shell.saved	已保存
+_shell.click-or-drag-on-the-slide-to-place-a-text-box	在幻灯片上单击或拖动以放置文本框
+_shell.zoom-levels	缩放级别
+_shell.custom-2	自定义
+_shell.fit-to-screen	适应屏幕大小
+_shell.range	范围
+_shell.paper-size	纸张大小
+_shell.margins	页边距
+_shell.items-comma-separated	项目（以逗号分隔）
+_shell.list-in-selection	列表（所选内容中）
+_shell.clear-validation	清除验证
+_shell.file	文件
+_shell.view	视图
+_shell.insert	插入
+_shell.format	格式
+_shell.slide	幻灯片
+_shell.arrange	排列
+_shell.tools	工具
+_shell.help	帮助
+_shell.no-borders	无边框
+_shell.diagonal-border-for-selected-cells	所选单元格的对角边框 ↘
+_shell.diagonal-border-for-selected-cells-2	所选单元格的对角边框 ↗
+_shell.apply-border-to-edge-of-selected-cells	将边框应用于所选单元格的外缘
+_shell.borders-for-selected-cells	所选单元格的边框
+_shell.line-weight-for-selected-cells	所选单元格的线条粗细
+_shell.line-color-for-selected-cells	所选单元格的线条颜色
+_shell.none	无
+_shell.apply-border-to-edge	将边框应用于外缘
+_shell.paragraph-shading	段落底纹
+_shell.border-style	边框样式
+_shell.border-weight	边框粗细
+_shell.border-color-2	边框颜色
+_shell.modify-style	修改样式…
+_shell.latin-and-asian-fonts	西文和中日韩字体…
+_shell.more-colors	其他颜色…
+_shell.paragraph-details	段落详细设置…
+_shell.add-space-before-paragraph-12-pt	段前添加间距（12 磅）
+_shell.remove-space-after-paragraph	删除段后间距
+_shell.align-top	顶端对齐
+_shell.align-center-vertically	垂直居中
+_shell.align-bottom	底端对齐
+_shell.apply-copied-character-formatting	应用复制的字符格式
+_shell.picture-size	图片大小…
+_shell.lock-aspect-ratio	锁定纵横比
+_shell.all-caps	全部大写
+_shell.small-caps	小型大写字母
+_shell.baseline	基线
+_shell.details	详细信息…
+_shell.update-table-of-contents	更新目录
+_shell.no-captions-found	未找到题注
+_shell.caption-figure	题注（图）
+_shell.caption-table	题注（表）
+_shell.update-fields	更新域
+_shell.convert-footnotes-to-endnotes	将脚注转换为尾注
+_shell.convert-endnotes-to-footnotes	将尾注转换为脚注
+_shell.update-automatically	自动更新
+_shell.track-changes	修订
+_shell.show-markup-off-shows-final-document	显示标记（关闭时显示最终文档）
+_shell.accept-selected-change	接受所选修订
+_shell.reject-selected-change	拒绝所选修订
+_shell.accept-all-changes	接受所有修订
+_shell.reject-all-changes	拒绝所有修订
+_shell.show-comments	显示批注
+_shell.show-ink-panel	打开墨迹面板
+_shell.section-break-next-page	分节符（下一页）
+_shell.section-break-continuous	分节符（连续）
+_shell.section-break-odd-page	分节符（奇数页）
+_shell.section-break-even-page	分节符（偶数页）
+_shell.from-file	来自文件…
+_shell.merge-with-right-cell	与右侧单元格合并
+_shell.split-cells-by-grid-column	按网格列拆分单元格
+_shell.repeat-header-rows	重复标题行
+_shell.don-t-allow-row-to-break-across-pages	不允许跨页断行
+_shell.column-width-and-row-height	列宽和行高…
+_shell.number-headings-1-1-1-1-1-1	标题编号 (1 / 1.1 / 1.1.1)
+_shell.margins-normal	页边距：常规
+_shell.margins-narrow	页边距：窄
+_shell.margins-wide	页边距：宽
+_shell.different-first-page	首页不同
+_shell.different-odd-even-pages	奇偶页不同
+_shell.restart-page-numbering-at-1	页码从 1 重新开始
+_shell.character-scaling	字符缩放
+_shell.character-spacing	字符间距
+_shell.levels-shown-in-table-of-contents	目录中显示的级别
+_shell.cross-reference	交叉引用
+_shell.date-time	日期和时间
+_shell.restart-numbering	重新开始编号
+_shell.line-and-page-breaks	换行和分页
+_shell.page-setup	页面设置
+_shell.wrap-text-in-shape	形状中的文字自动换行
+_shell.no-internal-margins	无内部边距
+_shell.default-internal-margins	默认内部边距
+_shell.internal-margins-and-text-scale	内部边距和文字缩放…
+_shell.copy-paragraph-format	复制段落格式
+_shell.paste-paragraph-format	粘贴段落格式
+_shell.copy-text-format	复制文本格式
+_shell.paste-text-format	粘贴文本格式
+_shell.crop-mode	裁剪
+_shell.crop-settings	裁剪设置…
+_shell.upload-from-computer	从计算机上传
+_shell.line-2	线条
+_shell.arrow	箭头
+_shell.apply	应用
+_shell.cancel	取消
+_shell.delete-first-stop	删除第一个渐变光圈
+_shell.delete-last-stop	删除最后一个渐变光圈
+_shell.automatically	自动
+_shell.on-click	单击时
+_shell.black-1-pt	黑色，1 磅
+_shell.no-outline	无轮廓
+_shell.size-position	大小和位置…
+_shell.line-and-paragraph-spacing-options	行距和段落间距选项…
+_shell.default	默认
+_shell.multiple	多倍行距
+_shell.match-case	区分大小写
+_shell.find-previous	查找上一个
+_shell.replace	替换
+_shell.replace-all	全部替换
+_shell.align-center-2	居中对齐
+_shell.align-middle	垂直居中
+_shell.distribute-horizontally	横向分布
+_shell.distribute-vertically	纵向分布
+_shell.character-spacing-tight	字符间距：紧密
+_shell.character-spacing-normal	字符间距：标准
+_shell.character-spacing-loose	字符间距：稀疏
+_shell.linear-gradient-options	线性渐变选项…
+_shell.background-linear-gradient-options	背景线性渐变选项…
+_shell.path-gradient-options	路径渐变选项…
+_shell.background-path-gradient-options	背景路径渐变选项…
+_shell.pattern-options	图案选项…
+_shell.background-pattern-options	背景图案选项…
+_shell.glow-options	发光选项…
+_shell.shadow-options	阴影选项…
+_shell.reset-picture-color-effects	重置图片颜色效果
+_shell.reset-placeholder-position	重置占位符位置
+_shell.add-section	添加节…
+_shell.rename	重命名…
+_shell.collapse-expand	折叠/展开
+_shell.move-section-up	上移节
+_shell.move-section-down	下移节
+_shell.remove-section	删除节
+_shell.custom-slide-size	自定义幻灯片大小…
+_shell.reset-to-theme	重置为主题
+_shell.merge-cells-cells-selected-with-shift-click	合并单元格（按住 Shift 并单击选择单元格）
+_shell.split-cells	拆分单元格
+_shell.on-mouse-click	单击鼠标时
+_shell.timing-options	计时选项…
+_shell.apply-to-all-slides	应用到所有幻灯片
+_shell.section-input	节输入
+_shell.slide-size-input	幻灯片大小输入
+_shell.internal-margins-input	内部边距输入
+_shell.size-position-input	大小和位置输入
+_shell.crop-input	裁剪输入
+_shell.glow-input	发光输入
+_shell.shadow-input	阴影输入
+_shell.timing-input	计时输入
+_shell.text-outline	文本轮廓
+_shell.paragraph-spacing-input	段落间距输入
+_shell.font-size-alignment	字号与对齐
+_shell.find-and-replace-actions	查找和替换操作
+_shell.copy-paste-formatting	复制/粘贴格式
+_shell.text-box	文本框
+_shell.outer-shadow	外部阴影
+_shell.glow	发光
+_shell.slide-size-keep-shape-size	幻灯片大小（保持形状大小）
+_shell.new-slide-with-layout	使用版式新建幻灯片
+_shell.cap-type	线端类型
+_shell.compound-type	复合类型
+_shell.sort-range	排序范围
+_shell.play-from-start	从头开始放映
+_shell.play-from-current-slide-2	从当前幻灯片开始放映
+_shell.presenter-view	演示者视图
+_shell.show-sidebar	显示侧边栏
+_shell.hide-menus	隐藏菜单
+_shell.new-slide	新建幻灯片
+_shell.dictionary	词典
+_shell.accessibility	辅助功能
+_shell.settings	设置…
+_shell.search-menus-2	搜索菜单
+_shell.keyboard-shortcuts	键盘快捷方式
+_shell.about-ibisoffice	关于 ibisOffice
+_shell.document	文档
+_shell.spreadsheet	电子表格
+_shell.presentation	演示文稿
+_shell.open-2	打开…
+_shell.save	保存
+_shell.save-as	另存为…
+_shell.make-a-copy	创建副本…
+_shell.pdf-pdf	PDF (.pdf)
+_shell.png-image-png	PNG 图片 (.png)
+_shell.svg-image-svg	SVG 图片 (.svg)
+_shell.print	打印…
+_shell.file-info	文件信息
+_shell.language	语言
+_shell.page-setup-2	页面设置…
+_shell.close	关闭
+_shell.minimize	最小化
+_shell.maximize	最大化
+_shell.restore	还原
+_shell.undo	撤销
+_shell.redo	恢复
+_shell.copy	复制
+_shell.paste-as-plain-text	粘贴为纯文本
+_shell.delete	删除
+_shell.duplicate	重复
+_shell.find-and-replace-2	查找和替换…
+_shell.delete-cells	删除单元格…
+_shell.rename-sheet	重命名工作表…
+_shell.duplicate-sheet	复制工作表
+_shell.hide-sheet	隐藏工作表
+_shell.delete-sheet	删除工作表
+_shell.slide-show	幻灯片放映
+_shell.motion	动画
+_shell.grid-view	网格视图
+_shell.show-speaker-notes	显示演讲者备注
+_shell.freeze	冻结
+_shell.show-gridlines	显示网格线
+_shell.show-formula-bar	显示编辑栏
+_shell.print-layout	页面布局
+_shell.zoom-in	放大
+_shell.zoom-out	缩小
+_shell.fit-to-window	适应窗口大小
+_shell.full-screen	全屏
+_shell.insert-row-above	在上方插入行
+_shell.insert-row-below	在下方插入行
+_shell.insert-column-left	在左侧插入列
+_shell.insert-column-right	在右侧插入列
+_shell.insert-cells	插入单元格…
+_shell.new-sheet	新建工作表
+_shell.table	表格…
+_shell.header-footer	页眉和页脚
+_shell.table-of-contents	目录
+_shell.video	视频…
+_shell.audio	音频…
+_shell.symbol	符号…
+_shell.link	链接
+_shell.comment	批注
+_shell.format-options	格式选项
+_shell.clear-formatting	清除格式
+_shell.create-filter	创建筛选器
+_shell.protect-sheet-and-ranges	保护工作表和区域
+_shell.named-ranges	命名区域
+_shell.data-validation	数据验证
+_shell.split-text-to-columns	将文本拆分为列
+_shell.duplicate-slide	复制幻灯片
+_shell.delete-slide	删除幻灯片
+_shell.hide-slide	隐藏幻灯片
+_shell.change-transition	更改切换效果
+_shell.change-background	更改背景
+_shell.change-theme	更改主题
+_shell.edit-theme	编辑主题
+_shell.bring-to-front	置于顶层
+_shell.bring-forward	上移一层
+_shell.send-backward	下移一层
+_shell.send-to-back	置于底层
+_shell.rotate-right-90-2	向右旋转 90°
+_shell.rotate-left-90-2	向左旋转 90°
+_shell.flip-horizontal	水平翻转
+_shell.flip-vertical	垂直翻转
+_shell.group	组合
+_shell.ungroup	取消组合
+_shell.spelling	拼写检查
+_shell.new	新建
+_shell.open-recent	打开最近使用的文件
+_shell.export	导出
+_shell.zoom	缩放
+_shell.shape	形状
+_shell.chart	图表
+_shell.text	文本
+_shell.line-paragraph-spacing	行距和段落间距
+_shell.bullets-numbering	项目符号和编号
+_shell.borders-lines	边框和线条
+_shell.apply-layout	应用版式
+_shell.distribute	分布
+_shell.center-on-page	页面居中
+_shell.rotate	旋转
+_shell.cell-styles	单元格样式
+_shell.clear-contents	清除内容
+_shell.no-fill	无填充
+_shell.custom-3	自定义…
+_shell.merge-center	合并后居中
+_shell.merge-across	跨越合并
+_shell.merge-cells	合并单元格
+_shell.unmerge-cells	取消合并单元格
+_shell.shrink-to-fit	缩小字体填充
+_shell.unhide-sheet	取消隐藏工作表
+_shell.move-sheet-left	左移工作表
+_shell.move-sheet-right	右移工作表
+_shell.split-2	拆分
+_shell.sort-options	排序选项…
+_shell.remove-duplicates	删除重复项…
+_shell.go-to-special	定位条件…
+_shell.text-to-columns	分列…
+_shell.sort-range-descending	排序区域（降序）
+_shell.csv-csv-current-sheet	CSV (.csv，当前工作表)
+_shell.insert-cells-shift-cells-right	插入单元格（活动单元格右移）
+_shell.delete-cells-shift-cells-left	删除单元格（右侧单元格左移）
+_shell.hide-detail	隐藏明细数据
+_shell.show-detail	显示明细数据
+_shell.skip-blanks	跳过空单元格
+_shell.tab-color	标签颜色
+_shell.calculation-compatibility-version	计算兼容版本
+_shell.paste-special	选择性粘贴
+_shell.general	常规
+_shell.use-system-setting	使用系统设置
+_shell.the-language-of-the-menus-toolbars-and-panes-it	菜单、工具栏和窗格的语言。立即生效。
+_shell.quit-ibisoffice	退出 ibisOffice
+_shell.new-document	新建文档
+_shell.legend	图例
+file.cannot-write	无法写入 {path}：{error}
+file.save-failed	无法保存：{error}
+file.save-failed-dialog	保存文件失败。
+file.save-failed-detail	详细信息：{error}
+file.export-failed	无法导出：{error}
+file.new-failed	无法新建文件：{error}
+file.copy-name	{name} 副本.{ext}
+file.copy-failed	无法保存副本：{error}
+file.pdf-exit	无法生成 PDF（退出代码 {status}）
+file.pdf-failed	无法导出为 PDF：{error}
+file.pdf-done	已导出为 PDF：{path}
+file.png-exit	无法生成 PNG（退出代码 {status}）
+file.png-failed	无法导出为 PNG：{error}
+file.png-done	已导出为 PNG：{path}
+file.odp-failed	无法导出为 OpenDocument 演示文稿：{error}
+file.odp-done	已导出为 OpenDocument 演示文稿：{path}
+file.gif-failed	无法导出为 GIF：{error}
+file.gif-done	已导出为 GIF：{path}
+file.ppsx-done	已导出为幻灯片放映文件：{path}
+file.potx-done	已导出为模板：{path}
+file.thmx-done	已导出主题：{path}
+file.xltx-done	已导出为 Excel 模板：{path}
+file.new-from-template-done	已根据模板新建文档
+file.print-failed	无法打印：{error}
+file.print-exit	无法使用预览打印（退出代码 {status}）
+file.pick-failed	无法选择文件：{error}
+file.opening	正在打开 {name}…
+file.open-failed	无法打开 {name}：{error}
+file.read-crashed	无法读取此文件的内容（内部错误）
+align.left	左对齐
+align.center	居中对齐
+align.right	右对齐
+align.justify	两端对齐
+status.hint.textbox	在幻灯片上单击或拖动以放置文本框
+status.hint.esc	按 Esc 结束编辑
+status.hint.shape	单击或拖动以放置形状（按 Esc 取消）
+_shell.chart-styles	图表样式
+file.protect	用密码保护…
+_shell.password	密码
+_shell.enter-password	输入密码
+_shell.protect-with-password	用密码保护
+_shell.confirm-password	确认密码
+_shell.the-password-is-not-correct	密码不正确
+_shell.enter-a-password	请输入密码
+_shell.the-passwords-do-not-match	两次输入的密码不一致
+_shell.remove-password	删除密码(&R)
+OK	确定
+_shell.a-forgotten-password-cannot-be-recovered	忘记的密码无法找回。
+_shell.password-required-to-open-the-file	打开文件需要密码
+_shell.this-file-is-protected-with-a-password	此文件已用密码保护
+_shell.passwords-cannot-be-set-in-this-environment	此环境无法设置密码
+_shell.the-password-is-applied-when-you-save-the-file	密码将在保存文件时应用
+_shell.saved-with-the-password	已使用密码保存
+_shell.saved-without-a-password	已保存（无密码）
+_shell.not-available-in-the-browser-version-yet	浏览器版暂不支持
+shell.read-stopped	已停止加载
+start.new	新建
+start.select	选择
+start.open	打开…
+start.recent	最近使用的文件
+start.recent-none	无最近使用的文件
+start.request	需要您的帮助
+start.request-body	ibisOffice 是一款免费的办公套件。我们的目标是在绘制的版面和文件结构的兼容性两方面，都与 Word、Excel 和 PowerPoint 文件完全一致。
+start.request-more	显示更多
+start.request-less	收起
+start.request-report	如果您发现错误或有任何需求，欢迎在 {link} 上反馈。
+start.request-link	GitHub Issues
+_shell.stem-slide-slide-index-png	{stem}-幻灯片{slide_index}.png
+_app.cannot-write-the-pdf-error	无法写入 PDF：{error}
+_render.period-point-moving-average	{period} 期移动平均
+_shell.opened-the-print-dialog	已打开打印对话框
+_shell.saved-with-password	已使用密码保存
+_shell.saved-without-password	已保存（无密码）
+_shell.show-menus-f	显示菜单 (⌃⇧F)
+_shell.hide-menus-f	隐藏菜单 (⌃⇧F)
+_shell.currency-symbols	货币符号
+_shell.arrows	箭头
+_shell.normal-text	正文
+_shell.style	样式
+_render.chart-unsupported	图表（不支持）
+_render.table-unsupported	表格（不支持）
+_render.emf-image-unsupported	EMF 图像（不支持）
+_render.wmf-image-unsupported	WMF 图像（不支持）
+_render.image-unsupported	图像（不支持）
+_shell.password-required-to-open-the-file-2	打开文件需要密码
+_shell.this-file-is-protected-by-a-password	此文件已用密码保护
+_shell.could-not-create-the-png	无法创建 PNG。
+_shell.close-slide-master-view-and-notes-formatting-bef	请在保存前关闭幻灯片母版视图和备注格式设置。
+_shell.could-not-create-the-gif	无法创建 GIF。
+_shell.exporting-png	正在导出 PNG…
+_shell.exporting-gif	正在导出 GIF…
+shell.autorecover.settings-title	自动恢复设置
+shell.autorecover.enable	定期保存自动恢复信息
+shell.autorecover.minutes	保存间隔（分钟，1-120）
+shell.autorecover.keep	不保存直接关闭时，保留上一次自动恢复的版本
+shell.autorecover.location	自动恢复文件位置
+shell.autorecover.reset-location	重置为默认位置
+shell.autorecover.disable-file	关闭此文件的自动恢复
+shell.autorecover.save-now	立即保存
+shell.autorecover.save	保存设置
+shell.autorecover.saved	设置已保存
+shell.autorecover.error-interval	请输入 1 到 120 分钟的间隔
+shell.autorecover.error-path	无法创建该文件夹
+shell.autorecover.now-done	自动恢复信息已保存
+shell.autorecover.now-failed	无法保存
+shell.autorecover.wasm	浏览器版不支持
+shell.autorecover.banner	此文件是从自动恢复中打开的。请为其命名并保存
+shell.autorecover.save-as	另存为
+shell.autorecover.discard	放弃
+shell.autorecover.recover-title	恢复未保存的文件
+shell.autorecover.refresh	刷新
+shell.autorecover.empty	没有可恢复的文件
+shell.autorecover.open	打开
+shell.autorecover.deleted	已删除
+shell.autorecover.open-failed	无法打开
+shell.autorecover.opened	已打开自动恢复文件。请为其命名并保存
+shell.autorecover.recovered-name	[已恢复] {file_name}
+file.without-macros-done	已导出（不含宏）：{path}
+settings.save	保存
+settings.trust	信任中心
+settings.qat	自定义工具栏
+settings.cmyk	CMYK 配置文件
+settings.save.autorecover	自动恢复信息保存间隔
+settings.save.interval	间隔
+settings.save.minutes	分钟
+settings.save.export-resolution	导出图片的分辨率（PNG 等）
+settings.save.dpi	dpi
+settings.save.export-resolution-note	图片大小为页面尺寸（英寸）乘以此分辨率。数值越大，图片越大，导出越慢。
+settings.save.keep-unsaved	不保存直接关闭时，保留上一次自动保存的版本
+settings.save.backup	覆盖保存工作簿时始终创建备份副本
+settings.save.note	自动恢复位置以及备份的格式和位置，请在“文件”菜单的“自动恢复设置”和“保存设置”中设置。
+settings.save.web	在浏览器中，由浏览器保留您保存的内容。
+settings.trust.links-warning	打开链接到其他工作簿的工作簿时显示警告栏
+settings.trust.links-note	链接的值保持上次保存时的状态。可通过警告栏或“数据”>“工作簿链接”更新。
+settings.trust.macros	宏
+settings.trust.macros-note	不运行 VBA 宏。含宏的文件（.xlsm 等）将按原样保留宏并保存。
+settings.qat.note	选择要放在工具栏上方标题行、撤销和恢复旁边的命令。三种格式通用；文档中没有的命令不会显示。
+settings.qat.order	已选命令（顺序）
+settings.qat.add	添加
+settings.qat.remove	删除
+settings.qat.empty	请用“添加”选择命令。
+settings.qat.reset	重置为默认值
+autocorrect.spell-ignore-upper	跳过全部大写的单词
+autocorrect.spell-ignore-numbers	跳过包含数字的单词
+autocorrect.spell-ignore-internet	跳过 Internet 和文件地址
+autocorrect.spell-language	校对语言
+autocorrect.lang.auto	自动
+autocorrect.lang.ja-JP	日语
+autocorrect.lang.en-US	英语（美国）
+autocorrect.lang.en-GB	英语（英国）
+autocorrect.lang.fr-FR	Français
+autocorrect.lang.de-DE	Deutsch
+autocorrect.lang.es-ES	Español
+autocorrect.lang.it-IT	Italiano
+autocorrect.lang.ko-KR	한국어
+autocorrect.lang.zh-CN	中文（简体）
+autocorrect.smart-quotes	将直引号替换为弯引号
+autocorrect.auto-lists	将以 * 或 1. 开头的段落转为列表
+autocorrect.auto-borders	按 Enter 将 --- 或 === 段落转为边框线
+_shell.hide-notes-pane	隐藏备注
+_shell.show-notes-pane	显示备注
+shell.linux-desktop.ask	将 ibisOffice 添加到应用列表？
+shell.linux-desktop.ask.detail	添加后，可从应用列表启动它，并且在文档、工作簿和演示文稿（.docx、.xlsx、.pptx 等）的“用其他应用程序打开”中显示。不添加的话，程序坞可能不显示 ibisOffice 的图标。只会更改您的主文件夹，之后也可以通过“帮助”>“添加到应用列表”来添加。
+shell.linux-desktop.yes	添加
+shell.linux-desktop.no	不添加
+_shell.comma-style	千位分隔样式
+_shell.font-recent	最近使用的字体
+_shell.font-system	系统字体
+_shell.font-used	此文件中使用的字体
+_shell.font-all	全部
+grammar.repeated-word	重复的单词
+grammar.repeated-punctuation	重复的标点
+grammar.missing-space	缺少空格
+grammar.multiple-spaces	多个空格
+grammar.capitalization	大小写
+editor.csv.loading-first	正在加载 CSV…（已加载 100,000 行）
+editor.csv.loaded	CSV 已加载（{rows} 行）
+editor.csv.loading	正在加载 CSV…（已加载 {rows} 行）
+shell.embed.download	下载
+shell.embed.close	关闭
+settings.view.scrollbars-always	始终显示滚动条
+file.save-format.docx	Word 文档 (.docx)
+file.save-format.dotx	Word 模板 (.dotx)
+file.save-format.odt	OpenDocument 文本 (.odt)
+file.save-format.md	Markdown 文档 (.md)
+file.save-format.lawtext	Lawtext 法规 (.lawtext)
+file.save-format.lawxml	日本标准法规 XML (.xml)
+file.save-format.xlsx	Excel 工作簿 (.xlsx)
+file.save-format.xltx	Excel 模板 (.xltx)
+file.save-format.xls	Excel 97-2003 工作簿 (.xls)
+file.save-format.ods	OpenDocument 电子表格 (.ods)
+file.save-format.csv	CSV UTF-8 (.csv)
+file.save-format.tsv	文本文件（制表符分隔）(.tsv)
+file.save-format.pptx	PowerPoint 演示文稿 (.pptx)
+file.save-format.ppsx	PowerPoint 放映 (.ppsx)
+file.save-format.potx	PowerPoint 模板 (.potx)
+file.save-format.odp	OpenDocument 演示文稿 (.odp)
+file.print-opened-pdf	已用默认应用程序打开 PDF
+menu.window	窗口
+window.open-in-word	在 Word 中打开
+window.open-in-excel	在 Excel 中打开
+window.open-in-powerpoint	在 PowerPoint 中打开
+window.open-in-office.confirm-title	确认
+window.open-in-office.specify-path	请指定 {app} 的路径。
+
+_shell.find	查找
+
+ui.custom	自定义
+ui.caption-label	标签
+ui.merge-row	编辑收件人
+ui.add	添加
+
+ui.tab-duplicate	此位置已有制表位。请选择其他位置。
+ui.merge-add-column	添加列（合并域）
+ui.merge-csv	加载 CSV 文件
+ui.merge-manual	手动输入
+ui.merge-recipient	收件人
+
+field.browse	浏览…
+field.minutes	分钟
+
+autocorrect.entry-title	编辑替换项
+autocorrect.entry-required	请输入要替换的文本。
+autocorrect.entry-duplicate	此替换项已存在。请编辑现有规则。
+
+hyperlink.menu	超链接
+hyperlink.open	打开链接
+hyperlink.edit	编辑链接…
+hyperlink.remove	删除链接
+
+autocorrect.tab.settings	设置
+autocorrect.tab.dictionary	替换词典
+theme.custom-editor	编辑自定义颜色
+theme.palette-list	配色方案
+math.editor.title	公式
+math.editor.hint	用 UnicodeMath 或 LaTeX 输入公式
+ink.panel.title	绘图（墨迹）
+ink.panel.tools	绘图工具
+ink.panel.width	宽度
+ink.panel.color	颜色
+ink.panel.effects	墨迹效果
+theme.custom-scheme	自定义颜色
+ink.panel.mouse	用鼠标绘制
+
+shell.action.ok	确定
+shell.action.yes	是
+shell.action.no	否
+
+start.recent.remove	从列表中删除
+shell.row.actions	更多操作
+
+color.palette.more	其他颜色...
+color.dialog.title	颜色选取器
+color.dialog.invalid	请输入六位十六进制颜色。
+
+shell.start-window	启动窗口
+shell.file-changed.message	文件已被其他应用程序更改。是否重新加载？
+shell.file-changed.yes	是
+shell.file-changed.no	否
+shell.file-changed.discard	放弃我的更改并重新加载
+shell.file-changed.save-as	另存为并打开
+shell.save-failed.title	无法保存
+shell.comments.post	发布
+shell.comments.post-tip-mac	发布 (⌘Enter)
+shell.comments.post-tip-other	发布 (Ctrl+Enter)
+shell.comments.save-tip-mac	保存 (⌘Enter)
+shell.comments.save-tip-other	保存 (Ctrl+Enter)
+shell.comments.cancel	取消
+shell.comments.reply	答复
+shell.comments.edit	编辑
+shell.comments.resolve	解决
+shell.comments.reopen	重新打开
+shell.comments.delete	删除
+shell.comments.resolved	已解决
+shell.comments.reply-prompt	答复
+shell.comments.edit-prompt	编辑批注
+shell.comments.empty	没有批注
+shell.comments.delete-title	删除批注
+shell.comments.delete-message	删除此批注？所有答复也会一并删除。
+shell.comments.new-cell	对单元格 {cell} 添加批注
+shell.comments.new-selection	对所选内容添加批注
+shell.comments.new-shape	对所选形状添加批注
+shell.comments.new-slide	对幻灯片添加批注
+shell.comments.hint-select-text	选择文本，然后选择“插入”>“批注”
+shell.comments.hint-insert	“插入”>“批注”可添加新批注
+shell.comments.no-selection	未选择任何内容。请先选择一个词或句子，再添加批注。
+shell.comments.title	批注
+shell.comments.placeholder	输入批注
+shell.comments.save-hint-mac	+Enter 保存
+shell.comments.save-hint-other	Ctrl+Enter 保存
+shell.menu-search.history	历史记录
+shell.menu-search.commands	命令
+file.modify-locked-no-overwrite	修改此文件需要密码，因此无法覆盖。请使用“另存为”
+start.update	更新 ibisOffice
+start.version	版本 {version}
+shell.open-failed.title	无法打开文件
+shell.file-name-menu.tooltip	文件名菜单
+shell.file-name-menu.copy-name	复制文件名
+shell.file-name-menu.copy-path	复制文件路径
+shell.file-name-menu.rename	重命名文件…
+shell.file-name-menu.name-copied	已复制文件名
+shell.file-name-menu.path-copied	已复制文件路径
+shell.file-name-menu.path-copy-failed	无法复制（没有剪贴板权限）
+shell.file-name-menu.renamed	已重命名文件
+shell.rename-file.title	重命名文件
+shell.rename-file.name	文件名
+shell.rename-file.extension-note	无法更改扩展名“{extension}”
+shell.rename-file.apply	重命名
+shell.rename-file.error-title	无法重命名文件
+shell.rename-file.error-empty	请输入文件名
+shell.rename-file.error-char	文件名不能包含此字符：{char}
+shell.rename-file.error-end	文件名不能以句点或空格结尾
+shell.rename-file.error-reserved	“{name}”是系统保留的名称
+shell.rename-file.error-long	文件名太长（含扩展名最多 255 字节）
+shell.rename-file.error-missing	找不到该文件。它可能已被移动或删除：{path}
+shell.rename-file.error-exists	已存在同名文件（不会覆盖）：{name}
+shell.rename-file.error-permission	您没有重命名此文件的权限：{path}
+shell.rename-file.error-readonly	该文件位于只读位置，无法重命名：{path}
+shell.rename-file.error-in-use	其他应用程序正在使用该文件，无法重命名：{path}
+shell.rename-file.error-other	无法重命名文件：{error}
+menu.design	设计
+menu.layout	布局
+menu.references	引用
+menu.mailings	邮件
+menu.review	审阅
+menu.page-layout	页面布局
+menu.formulas	公式
+menu.transitions	切换
+menu.animations	动画
+menu.slide-show	幻灯片放映
+menu.window.sidebar	侧边栏
+menu.group.add-text	添加文字
+menu.group.advanced-filter	高级筛选
+menu.group.arrange-windows	排列窗口
+menu.group.autosum	自动求和
+menu.group.breaks	分隔符
+menu.group.changes	更改
+menu.group.compare	比较
+menu.group.content-controls	内容控件
+menu.group.control-actions	控件操作
+menu.group.controls	控件
+menu.group.asian-layout	中文版式
+menu.group.copy	复制
+menu.group.delete-cells	删除单元格
+menu.group.display-for-review	显示以供审阅
+menu.group.document-options	文档选项
+menu.group.finish-merge	完成并合并
+menu.group.function-library	函数库
+menu.group.gridlines	网格线
+menu.group.headings	标题
+menu.group.insert-cells	插入单元格
+menu.group.insert-citation	插入引文
+menu.group.legacy-forms	旧式表单
+menu.group.margins	页边距
+menu.group.text-direction	文字方向
+menu.group.master-views	母版视图
+menu.group.media	媒体
+menu.group.orientation	纸张方向
+menu.group.page-breaks	分隔符
+menu.group.pages	页面
+menu.group.paste-special	选择性粘贴
+menu.group.presentation-options	演示文稿选项
+menu.group.protect	保护
+menu.group.protect-document	保护文档
+menu.group.protect-presentation	保护演示文稿
+menu.group.rows-columns	行和列
+menu.group.select	选择
+menu.group.sheets	工作表
+menu.group.outline-settings	大纲设置
+menu.group.show-detail	显示/隐藏明细数据
+menu.group.size	大小
+menu.group.slides	幻灯片
+menu.group.smartart	SmartArt
+menu.group.snap	对齐
+menu.group.table-of-authorities	引文目录
+menu.group.what-if	模拟分析
+menu.group.workbook-options	工作簿选项
+menu.group.add-chart-element	添加图表元素
+menu.group.adjust	调整
+menu.group.align	对齐
+menu.group.axes	坐标轴
+menu.group.borders	边框
+menu.group.calculations	计算
+menu.group.change-shape	更改形状
+menu.group.chart-elements	图表元素
+menu.group.convert	转换
+menu.group.crop	裁剪
+menu.group.edit-data	编辑数据
+menu.group.export	导出
+menu.group.group	组合
+menu.group.position	位置
+menu.group.refresh	刷新
+menu.group.rotate	旋转
+menu.group.same-size	使大小相同
+menu.group.show	显示
+menu.group.symbols	符号
+menu.group.wordart-styles	艺术字样式
+menu.context.table-design	表设计
+menu.context.table-layout	表布局
+menu.context.shape-format	形状格式
+menu.context.picture-format	图片格式
+menu.context.chart-design	图表设计
+menu.context.chart-format	图表格式
+menu.context.equation	公式
+menu.context.header-footer	页眉和页脚
+menu.context.outline	大纲
+menu.context.pivot-analyze	数据透视表分析
+menu.context.pivot-design	数据透视表设计
+menu.context.sparkline	迷你图
+menu.context.slicer	切片器
+menu.context.smartart-design	SmartArt 设计
+menu.context.smartart-format	SmartArt 格式
+menu.context.video-format	视频格式
+menu.context.video-playback	视频播放
+menu.context.slide-master	幻灯片母版
+menu.context.empty	此菜单暂无项目
+menu.context.gone	由于目标已不存在，菜单已关闭
+menu.overflow	更多菜单
+window.list	窗口列表…
+window.next	下一个窗口
+window.previous	上一个窗口
+window.current	当前窗口
+window.more	更多窗口 ({n})…
+sidebar.navigation	导航窗格
+sidebar.thumbnails	幻灯片缩略图和大纲
+sidebar.notes	备注窗格
+sidebar.format	格式
+sidebar.cell-format	设置单元格格式
+sidebar.picture	图片设置
+sidebar.text-box	文本框设置
+sidebar.chart	设置图表格式
+sidebar.frame	设置形状格式
+sidebar.table-design	表设计
+sidebar.pivot-fields	数据透视表字段
+sidebar.tabs	制表位和前导符
+sidebar.3d-model	3D 模型设置
+sidebar.smartart-text	SmartArt 文本窗格
+sidebar.master	幻灯片母版
+sidebar.notes-format	备注格式
+sidebar.master-doc	主控文档
+sidebar.header-footer	页眉和页脚
+sidebar.comments	批注
+sidebar.form-fill	表单输入
+sidebar.find	查找和替换
+sidebar.selection	选择窗格
+sidebar.reading-order	阅读顺序窗格
+sidebar.animation	动画窗格
+sidebar.quick-parts	文档部件
+sidebar.merge	邮件合并
+sidebar.names	名称管理器
+sidebar.watch	监视窗口
+sidebar.xml-source	XML 源
+sidebar.record-preview	录制预览
+sidebar.spelling	拼写和语法
+sidebar.thesaurus	同义词库
+sidebar.word-count	字数统计
+sidebar.accessibility	辅助功能检查器
+sidebar.machine-readability	数字厅：机器可读性检查
+sidebar.filter	筛选
+sidebar.screen-reader	屏幕阅读器导航
+sidebar.read-aloud	朗读
+sidebar.ink	墨迹
+sidebar.sort	排序
+sidebar.edit-basics	编辑基础
+sidebar.heading.left	左侧窗格
+sidebar.heading.bottom	底部窗格
+sidebar.heading.right	右侧窗格
+sidebar.reason.picture	选择图片后即可使用
+sidebar.reason.shape	选择文本框或形状后即可使用
+sidebar.reason.frame	选择形状或图片后即可使用
+sidebar.reason.chart	选择图表后即可使用
+sidebar.reason.sheet-table	选择表格中的单元格后即可使用
+sidebar.reason.pivot	选择数据透视表中的单元格后即可使用
+sidebar.reason.outline	在大纲视图中可用
+sidebar.reason.smartart	选择 SmartArt 图形后即可使用
+sidebar.reason.master	在母版视图中可用
+sidebar.reason.automatic	选择时自动打开
+sidebar.reason.unavailable	当前不可用
+menu.search.where-toolbar	开始 ▸ 工具栏
+menu.search.where-other	命令搜索
+menu.group.text	文本
+menu.draw	绘图
+draw.select	选择
+draw.lasso	套索选择
+draw.pen	笔
+draw.pen.black	笔（黑色，0.5 毫米）
+draw.pen.pencil	铅笔
+draw.pen.highlighter	荧光笔
+draw.pen.add	添加笔…
+draw.eraser	橡皮擦
+draw.ruler	标尺
+draw.to-shape	将墨迹转换为形状
+draw.to-math	将墨迹转换为数学公式
+draw.canvas	绘图画布
+draw.replay	墨迹重放
+draw.hide-ink	隐藏墨迹
+draw.ink-panel	打开墨迹面板…
+draw.reason.not-yet	暂不可用
+draw.reason.ink	选择墨迹后即可使用
+draw.reason.document-only	仅在文档画面中可用
+window.tile-side-by-side	并排平铺
+window.tile-stacked	上下平铺
+window.bring-all-front	全部置于前面
+window.close-all	关闭所有文档
+shell.infobar.cmyk.title	CMYK
+shell.infobar.cmyk.hint.message	若要显示接近印刷的颜色，请选择配置文件 (ICC)。目前使用的是简单转换。
+shell.infobar.cmyk.missing.message	此文件使用 {name}，但未找到。
+shell.infobar.cmyk.choose	选择配置文件
+shell.infobar.cmyk.choose-short	选择
+shell.infobar.cmyk.source	打开下载页面
+shell.infobar.cmyk.later	以后再说
+shell.infobar.cmyk.simple	继续使用简单转换
+shell.cmyk.profile.title	CMYK 配置文件
+shell.cmyk.profile.simple	简单转换（无配置文件）
+shell.cmyk.profile.choose-file	选择文件…
+shell.cmyk.profile.not-cmyk	您选择的文件不是 CMYK ICC 配置文件。
+shell.cmyk.profile.in-use	使用中：{name}
+shell.cmyk.profile.steps	请从下载页面下载配置文件（ICC 文件），然后用“选择文件…”选择该文件。此计算机上已有的配置文件会显示在下方列表中。
+shell.cmyk.profile.reset	重置为默认值
+shell.cmyk.profile.found	在此计算机上找到 {count} 个 CMYK 配置文件（搜索位置：{places}）。
+shell.cmyk.profile.none-found	在此计算机上未找到 CMYK 配置文件（搜索位置：{places}）。请改为选择文件。
+shell.cmyk.profile.web-note	浏览器无法在此计算机上查找配置文件。您选择的文件将保存在此浏览器中。
+shell.action.cancel	取消
+shell.ibis-ext.title	ibisOffice 功能
+shell.ibis-ext.message	Microsoft Office 中没有此功能。是否启用？
+view.print-colors	以打印颜色显示
+shell.print.cmyk-heading	颜色 (CMYK)
+shell.print.cmyk-mode	CMYK 模式（打印色域）
+shell.print.cmyk-note	屏幕显示打印时的颜色效果。向 CMYK 的转换由打印机驱动程序完成。
+shell.print.save-settings	保存设置
+shell.find.previous-tip	上一个
+shell.find.next-tip	下一个
+shell.find.all-tip	查找全部
+shell.find.with-key	{name} ({key})
+settings.spreadsheet	电子表格
+settings.spreadsheet.formula-bar-font	编辑栏中字母和数字的字体
+settings.spreadsheet.formula-bar-font-note	编辑栏中字母和数字使用的字体，例如能区分句号和逗号的字体。所选字体中没有的字符（如日文）将以常用字体显示。
+settings.spreadsheet.formula-bar-font-default	默认（应用字体）
+settings.spreadsheet.csv	打开 CSV、TSV 和文本文件时
+settings.spreadsheet.csv-font	显示字体
+settings.spreadsheet.csv-font-default	默认（Yu Gothic）
+settings.spreadsheet.csv-font-size	字号
+settings.spreadsheet.csv-font-size-unit	磅
+settings.spreadsheet.csv-note	打开 CSV（csv、tsv、txt）文件时单元格使用的字体和字号。已打开的文件不会更改。
+settings.spreadsheet.csv-excel-compat	像 Excel 一样转换值（日期、数字、公式）
+settings.spreadsheet.csv-excel-compat-note	关闭（默认）：每个字段都保持文件中的原样，因此可以把文件当作纯 CSV 来编辑。开启：`12/31` 变成日期，`=A1+B1` 变成公式，`007` 变成数字 7，与 Excel 相同。对此后打开的 CSV、TSV 和文本文件生效；已打开的文件不会改变。
+shell.font-setup.title	安装
+shell.font-setup.heading	下载字体
+shell.font-setup.col.name	字体名称
+shell.font-setup.col.size	大小
+shell.font-setup.col.license	许可证
+shell.font-setup.license-file	许可证文件
+shell.font-setup.select-all	全选
+shell.font-setup.install	安装
+shell.font-setup.skip	不安装
+shell.font-setup.cancel	取消
+shell.font-setup.loading	正在加载字体列表。
+shell.font-setup.empty	没有可下载的字体（均已安装）。
+shell.font-setup.list-failed	无法加载字体列表。请检查网络连接。({error})
+shell.font-setup.progress	正在下载 {name}（{index}/{count}，{received} / {total}）
+shell.font-setup.failed	无法安装 {name}（{count} 个失败）。{error}
+shell.font-setup.cancelled	已取消。
+shell.font-setup.done	已安装。字体现已出现在字体列表中。
+shell.panel-message.title	消息
+shell.host.saving	正在保存…
+shell.host.text-save-values-only	已保存。CSV 或 TSV 文件只保存当前显示工作表的值（不保存其他工作表和格式）。
+shell.host.exported	已导出
+shell.host.error-title	无法保存
+shell.host.error-save-as	无法保存。请使用“另存为”。
+shell.host.error-network	无法与服务器通信。请在连接恢复后重新保存。
+shell.host.error-network-status	无法与服务器通信。请在连接恢复后重新保存。
+shell.host.error-unauthorized	您的登录已过期。请重新登录后再保存。
+shell.host.error-exists	已存在同名文件。请更改名称。
+shell.host.error-too-large	文件太大，无法保存。
+shell.host.error-other	无法保存。
+shell.host-file.title-open	打开
+shell.host-file.title-save-as	另存为
+shell.host-file.title-copy	保存副本
+shell.host-file.title-export	导出
+shell.host-file.more	显示更多…
+shell.host-file.deferred	显示其余部分
+shell.host-file.deferred-loading	正在获取...
+shell.host-file.deferred-empty	没有其他已加入的文件夹。
+shell.host-file.loading	正在加载…
+shell.host-file.empty	无文件
+shell.host-file.col.folders	文件夹
+shell.host-file.col.name	名称
+shell.host-file.col.updated	修改日期
+shell.host-file.col.size	大小
+shell.host-file.file-name	文件名
+shell.host-file.file-type	文件类型
+shell.host-file.type-docx	Word 文档 (*.docx)
+shell.host-file.type-xlsx	Excel 工作簿 (*.xlsx)
+shell.host-file.type-pptx	PowerPoint 演示文稿 (*.pptx)
+shell.host-file.open	打开
+shell.host-file.opening	正在打开…
+shell.host-file.save	保存
+shell.host-file.export	导出
+shell.host-file.open-local	从本地存储打开
+shell.host-file.save-local	保存到本地（下载）
+shell.host-file.error-empty	请输入文件名
+shell.host-file.error-char	文件名包含不能使用的字符：{char}
+shell.host-file.error-end	文件名不能以空格开头或以句点结尾
+shell.host-file.error-long	文件名太长
+shell.host-file.error-list	无法获取列表
+shell.host-file.error-open-title	无法打开
+shell.host-file.error-open	无法打开文件。
+shell.host-file.error-no-permission	无法保存到此文件夹（没有写入权限）
+shell.host-file.overwrite-title	确认覆盖
+shell.host-file.overwrite	{name} 已存在。是否替换？
+shell.file-name-menu.get-path	获取路径
+shell.host-file.error-rename	无法重命名文件。
+shell.host-file.error-path-title	无法获取路径
+shell.host-file.error-path	无法获取路径。
+shell.infobar.host.readonly.title	只读
+shell.infobar.host.readonly.message	此文档为只读。
+shell.infobar.host.save-as	另存为
+shell.infobar.host.notice.title	通知
+shell.infobar.host.notice.message	来自主机的通知。
+shell.infobar.host.notice.error	错误
+shell.infobar.host.notice.warn	警告
+shell.infobar.host.notice.info	通知
+shell.web-pdf.making	正在生成 PDF…
+shell.web-pdf.exported	已导出为 PDF
+shell.web-pdf.print-opened	PDF 已在新标签页中打开。请从浏览器打印
+shell.web-pdf.pictures-skipped	在浏览器版中，颜色、边框、讲义、备注和大纲的打印设置不适用于 PDF。页面将按原样生成
+shell.web-pdf.missing-glyphs	无法获取字体数据，PDF 中缺少 {count} 个字符
+shell.host.export-not-allowed	已禁用此格式的导出。
+shell.host.local-save-refused	文件未保存到此电脑。
+shell.infobar.signature.title	数字签名
+shell.infobar.signature.message	此文档含有数字签名。编辑并保存后，签名将被删除。
+shell.infobar.signature.inspect	检查签名…
+shell.signature.confirm.title	数字签名
+shell.signature.confirm.save	此文档含有数字签名。保存将删除数字签名。是否继续？
+shell.signature.confirm.export	此文档含有数字签名。导出或以其他格式保存的文件不会带有签名。是否继续？
+shell.signature.report.title	检查数字签名
+shell.signature.report.none	此文件没有数字签名。
+shell.signature.report.broken	数字签名的存储不正确（{reason}）。
+shell.signature.report.head	签名 {n}（{part}）：{result}
+shell.signature.report.signer	  签名者（证书中写入的名称）：{name}
+shell.signature.report.value	  签名值：{state}
+shell.signature.report.trust	  证书：{state}
+shell.signature.trust.checking	正在检查...
+shell.signature.trust.trusted	受信任（已用操作系统信任存储检查；证书链、吊销和有效期均无问题）
+shell.signature.trust.revocation-unknown	证书链受信任，但无法检查吊销情况
+shell.signature.trust.expired	不在有效期内（已过期或尚未生效）
+shell.signature.trust.partial-chain	无法找到颁发者（缺少中间证书）
+shell.signature.trust.untrusted-root	不受信任（颁发者不是操作系统信任的根证书）
+shell.signature.trust.revoked	已吊销
+shell.signature.trust.not-checked	在此环境中无法检查信任
+shell.signature.trust.failed	检查失败
+shell.signature.report.digests	  已签名部分的摘要：{total} 个中有 {matched} 个匹配
+shell.signature.report.detail	  - {what}：{state}
+shell.signature.report.more	  - 另有 {count} 项
+shell.signature.report.uncovered	  签名未列出的部分：{count}（Microsoft Office 仍将此类文件视为有效）
+shell.signature.report.uncovered-item	  - {what}
+shell.signature.report.content-type-changed	  内容类型与签名时不同的部分：{count}
+shell.signature.report.unlisted-relationships	  签名后添加的关系：{count}（Microsoft Office 将此类文件视为无效）
+shell.signature.report.duplicate-names	  文件中有两个仅大小写不同的部件名称（在包中无效）：不检查其中哪一个已签名
+shell.signature.report.uncovered-by-all	文件中所有签名都未列出的部分：{count}
+shell.signature.report.notice	已检查的内容：签名值、签名所涵盖部分的摘要，以及签名证书的信任情况（证书链、吊销和有效期，由操作系统信任存储判断）。未检查时间戳以及签名是否涵盖整个文档，因此这并不是对签名有效性的判定。若要在编辑后检查文档，请保存后重新打开已保存的文件。
+shell.signature.result.consistent	签名值和摘要匹配
+shell.signature.result.mismatch	有不匹配之处（文件可能在签名后被更改）
+shell.signature.result.unsupported	不支持某个算法或转换，因此部分内容无法检查
+shell.signature.result.uninspectable	部分内容无法检查
+shell.signature.result.malformed	签名格式错误（{reason}）
+shell.signature.check.match	匹配
+shell.signature.check.mismatch	不匹配
+shell.signature.check.part-missing	缺少该部分
+shell.signature.check.unsupported	不支持（{what}）
+shell.signature.check.uninspectable	无法检查（{reason}）
+shell.signature.reason.external	指向文件外部；不会获取
+shell.signature.reason.no-key	签名没有证书或密钥
+shell.signature.reason.bad-key	无法读取证书
+shell.signature.reason.target-missing	目标不存在
+shell.signature.reason.not-xml	不是 XML
+shell.signature.malformed.relationships	无法读取关系部分
+shell.signature.malformed.origin-missing	有签名部分，但没有指向签名源的关系
+shell.signature.malformed.origin-part-missing	缺少签名源部分
+shell.signature.malformed.signature-part-missing	缺少签名部分
+shell.signature.malformed.unreadable	无法读取签名部分
+shell.signature.malformed.xml	签名不是格式正确的 XML
+shell.signature.malformed.not-signature	根元素不是 Signature 元素
+shell.signature.malformed.no-signed-info	缺少 SignedInfo
+shell.signature.malformed.no-signature-value	缺少 SignatureValue
+shell.signature.malformed.no-reference	没有 Reference
+shell.signature.malformed.bad-reference	Reference 缺少 DigestMethod 或 DigestValue
+shell.signature.malformed.bad-base64	签名值或摘要不是 base64
+shell.infobar.signature.message-viewer	此文件含有数字签名。按原样显示，不会在此处更改。
+shell.signature.report.pdf-signer	  签名者（签名域中写入的名称）：{name}
+shell.signature.report.pdf-reason	  原因：{reason}
+shell.signature.report.pdf-format	  签名格式：{name}
+shell.signature.report.pdf-notice	仅比较了结构：签名所涵盖的字节范围是否与文件相符，以及签名后文件是否被追加内容。未检查签名值（证书的签名）、证书的信任与吊销以及时间戳，因此这并不是对签名有效性的判定。
+shell.signature.report.xps-count	此文件有 {count} 个数字签名。未比较其值和摘要。
+shell.signature.result.pdf-whole	已签名范围涵盖整个文件
+shell.signature.result.pdf-later	签名后文件被追加了内容（修订版 {revision}，{count} 个对象已更改）
+shell.signature.result.pdf-invalid	已签名范围格式错误或与文件不符
+shell.signature.report.ofd-algorithms	  算法：签名 {sig}，摘要 {check}
+toolbar.scene.doc.none	无
+toolbar.scene.doc.table	表格
+toolbar.scene.doc.image	图片
+toolbar.scene.sheet.cell	单元格
+toolbar.scene.slide.none	无
+toolbar.scene.slide.shape	形状
+toolbar.scene.slide.image	图片
+toolbar.scene.slide.video	视频
+toolbar.scene.slide.line	线条
+toolbar.scene.slide.table	表格
+settings.document	文档
+settings.presentation	演示文稿
+settings.toolbar	工具栏
+settings.toolbar.note	针对每种情境，选择此类文件工具栏上的按钮并调整其顺序。
+settings.toolbar.customize	自定义工具栏
+settings.toolbar.default	默认
+settings.toolbar.customized	已自定义
+toolbar.customize.context	情境
+toolbar.customize.font-size	字号
+toolbar.customize.commands	命令
+toolbar.customize.search	搜索命令
+toolbar.customize.count	找到 {n} 个
+toolbar.customize.order	工具栏顺序
+toolbar.customize.add-separator	添加分隔符
+toolbar.customize.separator	分隔符
+toolbar.customize.reset	重置
+toolbar.customize.reset-scene	重置此情境
+toolbar.customize.reset-all	重置所有情境
+toolbar.customize.undo	撤销
+toolbar.customize.redo	恢复
+toolbar.customize.add	添加
+toolbar.customize.remove	删除
+toolbar.customize.added	已添加
+toolbar.customize.hide-added	隐藏已添加的命令
+toolbar.customize.preview	预览
+toolbar.customize.changed	已修改
+toolbar.customize.empty	请从左侧列表中添加命令。
+toolbar.customize.no-hit	没有与“{q}”匹配的命令。
+toolbar.customize.menu-button	放置为可打开子菜单的菜单按钮 (▼)
+toolbar.customize.toolbar-buttons	工具栏按钮
+toolbar.customize.unknown-default	打开该状态的文档后，才能知道此情境的默认顺序。
+toolbar.customize.popular	常用命令
+toolbar.customize.set.align-h	水平对齐方式（左、居中、右和 ▼）
+toolbar.customize.set.align-v	垂直对齐方式（顶部、中部、底部和 ▼）
+toolbar.customize.all-scenes	添加到所有情境
+settings.qat.customize	自定义工具栏
+review.accessibility-check	检查辅助功能…
+review.compatibility-check	检查兼容性…
+review.pii-check	检查残留的个人信息…
+pii.clean	未发现残留的个人信息（隐藏的幻灯片或工作表、备注、批注，以及形似个人编号或患者 ID 的数字）。
+pii.found	有 {count} 处需要查看。
+pii.more	另有 {count} 项
+insert.medical-image	医学图像 (DICOM)…
+dicom.insert.title	匿名化并插入医学图像 (DICOM)
+dicom.insert.not-dicom	所选文件不是 DICOM 文件。
+dicom.insert.no-image	无法从此 DICOM 文件中提取图片。\n{reason}
+dicom.insert.read-failed	无法读取该文件：{error}
+dicom.insert.burned-in	此图像被标记 (BurnedInAnnotation) 为患者姓名、ID 或日期已烧录到像素中。插入前，请在左侧图片上拖动选择这些部分将其涂黑。
+dicom.insert.hint	在图片上拖动以添加要涂黑的区域。拖动区域可移动。
+dicom.insert.ranges	要涂黑的区域
+dicom.insert.none	尚无区域。
+dicom.insert.range-label	区域 {no}   左 {x}   上 {y}   {width} × {height}
+dicom.rect.delete	删除
+dicom.insert.strip-dates	删除日期（检查、序列、采集和内容日期）
+dicom.insert.extra-tags	要删除的更多标签
+dicom.tags.open	选择标签...
+dicom.tags.chosen	已选标签：{count}（患者姓名、ID、出生日期、机构等始终会被删除）
+dicom.tags.title	要删除的更多标签
+dicom.tags.hint	勾选的标签会被删除。灰色且已勾选的行始终会被删除。带标记 (*) 的是可能识别个人的标签。
+dicom.tags.search	搜索（标签、名称、VR、值、类别）
+dicom.tags.all	全选/全部清除
+dicom.tags.col.tag	标签
+dicom.tags.col.name	名称
+dicom.tags.col.vr	VR
+dicom.tags.col.value	值
+dicom.tags.col.kind	类别
+dicom.tags.category.patient	患者
+dicom.tags.category.institution	机构
+dicom.tags.category.date	日期
+dicom.tags.category.device	设备
+dicom.tags.category.other	其他
+dicom.insert.size	图片大小：{width} × {height} 像素
+dicom.insert.note	用于学会发表、病例报告和研究资料。不用于诊断。涂黑的区域已从像素中消失；原始像素不会保留在文档中。
+dicom.insert.apply	插入
+dicom.insert.inserted	已插入匿名化的医学图像（{count} 个涂黑区域）。
+edit.go-to	定位…
+page.paper-a3	A3 (297 x 420 mm)
+page.paper-a4	A4 (210 x 297 mm)
+page.paper-b5	B5 (182 x 257 mm)
+arrange.send-to-back	置于底层
+arrange.send-backward	下移一层
+arrange.bring-forward	上移一层
+arrange.bring-to-front	置于顶层
+insert.signature-line	签名行…
+table.banded-columns	镶边列
+table.first-column	第一列
+table.header-row	标题行
+table.last-column	最后一列
+table.total-row	汇总行
+table.banded-rows	镶边行
+view.side-by-side	并排查看
+arrange.align-bottom	底端对齐
+arrange.align-center	居中对齐
+arrange.align-left	左对齐
+arrange.align-middle	垂直居中
+arrange.align-right	右对齐
+arrange.align-top	顶端对齐
+shell.pdf.signatures	签名：{count}
+shell.pdf.signatures-mismatch	签名：{count}（已被更改或不匹配）
+shell.pdf.signatures-verified	签名：{count}（已通过 SM3 和 SM2 验证）
+shell.pdf.signatures-digests	签名：{count}（SM3 摘要匹配）
+window.open-pdf-in-preview	在预览中打开
+window.open-pdf-in-edge	在 Microsoft Edge 中打开
+shell.pdf.page-number	页码
+shell.pdf.page-of	/ {total}
+shell.pdf.go	转到
+file.new-document	新建文档
+file.new-workbook	新建电子表格
+file.new-presentation	新建演示文稿
+file.new-drawing	新建绘图
+file.close-window	关闭窗口
+window.minimize	最小化
+app.services	服务
+app.hide	隐藏 ibisOffice
+file.copy-download	保存副本（下载）
+shell.action.close	关闭
+pii.remove	删除…
+pii.remove.what	将删除：{slides} 张隐藏的幻灯片、{sheets} 个隐藏的工作表、{notes} 条备注、{comments} 条批注。
+pii.remove.confirm	它们将从文档中删除。可以撤销。是否继续？
+vsdx.read-only	Visio 绘图为只读。
+vsdx.preview	Visio 预览 · 只读
+vsdx.page-error	无法显示此 Visio 页面。
+vsdx.draft-unsupported	Visio 导出支持单个页面，包含矩形、圆角矩形、椭圆、菱形、平行四边形，以及两端均已连接的直线连接符。
+vsdx.export-extension	请使用 .vsdx 文件扩展名。
+edit.set-shape-label	编辑图表标签…
+vsdx.no-editable-labels	此页面没有可编辑的纯文本标签。
+vsdx.edit-formatted-run	在同一格式段内编辑
+vsdx.label-number	第 {page} 页 · 标签 {n} / {total}
+vsdx.save-label-copy	保存 VSDX 副本
+vsdx.keep-original	请选择其他路径以保留原始图表。
+vsdx.label-copy-saved	已保存更新后的 VSDX 副本。
+arrange.move-diagram-shapes	移动或重新连接形状…
+vsdx.geometry-command-help	第 {page} 页 · 使用形状 ID（父坐标，英寸，向上为正）
+vsdx.geometry-command-error	请输入 move SHAPE DX DY 或 connect CONNECTOR begin/end TARGET。
+vsdx.close-geometry-first	编辑标签前，请先关闭几何编辑器。
+vsdx.close-label-first	编辑几何前，请先关闭标签编辑器。
+vsdx.geometry-mode	绘图编辑模式
+vsdx.geometry-apply	应用
+vsdx.geometry-applied	预览已更新。请保存副本以保留更改。
+vsdx.geometry-discard	放弃更改
+vsdx.geometry-drop-target	请将端点拖到目标形状上。
+vsdx.geometry-drag-help	拖动形状或蓝色端点
+vsdx.hover-move	拖动以移动此形状
+vsdx.hover-endpoint	拖动以重新连接此端点
+vsdx.hover-formula	公式固定了此形状的位置
+vsdx.hover-connections	移动此形状会破坏不受支持的连接
+vsdx.hover-unsupported	无法拖动此形状
+vsdx.stencil.title	模具
+vsdx.stencil.subtitle	单击以放置并连接
+vsdx.stencil.section.shapes	基本流程图
+vsdx.stencil.section.connectors	连接符和选择
+vsdx.stencil.section.colors	快速填充
+vsdx.stencil.section.templates	入门模板
+vsdx.stencil.section.page	页面大小
+vsdx.page.paper.a3	A3
+vsdx.page.paper.a4	A4
+vsdx.page.paper.a5	A5
+vsdx.page.paper.b4	B4
+vsdx.page.paper.b5	B5
+vsdx.page.paper.letter	Letter
+vsdx.page.paper.legal	Legal
+vsdx.page.landscape	横向
+vsdx.page.portrait	纵向
+vsdx.page.paper.custom	自定义
+vsdx.page-setup.title	页面设置
+vsdx.page-setup.paper	纸张
+vsdx.page-setup.orientation	方向
+vsdx.page-setup.width	宽度
+vsdx.page-setup.height	高度
+vsdx.page-setup.unit	毫米
+vsdx.page-setup.open	页面设置…
+vsdx.stencil.process	流程
+vsdx.stencil.decision	判断
+vsdx.stencil.terminator	开始/结束
+vsdx.stencil.rounded	圆角流程
+vsdx.stencil.data	数据/输入输出
+vsdx.stencil.box	方框
+vsdx.stencil.default.process	流程
+vsdx.stencil.default.decision	判断
+vsdx.stencil.default.start	开始
+vsdx.stencil.default.end	结束
+vsdx.stencil.default.rounded	子流程
+vsdx.stencil.default.data	数据
+vsdx.stencil.default.box	项目
+vsdx.stencil.auto-connect	自动连接
+vsdx.stencil.tool.select	选择工具
+vsdx.stencil.tool.arrow	箭头连接符
+vsdx.stencil.tool.double-arrow	双箭头连接符
+vsdx.stencil.tool.line	直线连接符
+vsdx.template.basic-flow	基本流程（4 个步骤）
+vsdx.template.decision-flow	判断流程
+vsdx.template.step1	步骤 1
+vsdx.template.step2	步骤 2
+vsdx.template.approve	批准
+vsdx.template.revise	修改
+vsdx.guide.title	创建绘图
+vsdx.guide.step1	单击左侧的模具以放置形状
+vsdx.guide.step2	双击任意形状以编辑其标签
+vsdx.guide.step3	用连接符连接形状，并保存为 .vsdx
+vsdx.drawing-1	绘图 1
+_shell.drawing-1-vsdx	绘图1.vsdx
+vsdx.page	页面
+file.save-format.vsdx	绘图 (.vsdx)
+xdw.read-only	DocuWorks 文档为只读。
+xdw.preview	DocuWorks 预览 · 只读
+xdw.page-error	无法显示此 DocuWorks 页面。
+xdw.error.invalid	无法将此文件作为 DocuWorks 文档读取。
+xdw.error.protected	此 DocuWorks 文档受保护，无法打开。
+xdw.error.binder	此 DocuWorks 活页夹 (.xbd) 没有可显示的页面。
+xdw.error.unsupported-drawing	该页面包含不受支持的绘图。
+xdw.error.limit	此 DocuWorks 文档超出读取限制。
+settings.document.marks	格式标记
+settings.document.marks-note	选择文档窗口始终显示的格式标记。¶ 按钮会显示所有标记，包括此处未选择的。
+settings.spreadsheet.sheet-list	工作表列表
+settings.spreadsheet.sheet-list-search-min	工作表达到此数量时显示搜索框
+settings.spreadsheet.sheet-list-search-min-unit	个工作表
+settings.spreadsheet.sheet-list-note	工作表列表何时显示搜索框：工作表数量达到此值或更多时（设为 1 则始终显示）。搜索不区分全角和半角的字母与数字，也不区分大小写。
+settings.spreadsheet.grid	网格
+settings.spreadsheet.limited-grid	有限网格
+settings.shapes.snap-to-grid	将形状对齐到网格（方向键把选中的形状移到下一条网格线）
+settings.spreadsheet.limited-grid-note	显示自定义大小的网格（新工作表为 5 列 10 行），代替整个工作表。最后一列之后和最后一行下方的 + 可将其放大；粘贴比它更大的数据也会放大。大小会保存在文件中。关闭则像以前一样显示整个网格。
+settings.spreadsheet.grid-default-columns	新工作表的列数
+settings.spreadsheet.grid-default-columns-unit	列
+settings.spreadsheet.grid-default-rows	新工作表的行数
+settings.spreadsheet.grid-default-rows-unit	行
+shell.back-to-start.label	返回开始页
+shell.keyboard-toolbar.hide	隐藏键盘
+shell.keyboard-toolbar.undo	撤销
+shell.keyboard-toolbar.caret-left	光标左移
+shell.keyboard-toolbar.caret-right	光标右移
+shell.keyboard-toolbar.bold	加粗
+shell.keyboard-toolbar.bullets	项目符号
+shell.keyboard-toolbar.previous-cell	上一个单元格
+shell.keyboard-toolbar.next-cell	下一个单元格
+shell.keyboard-toolbar.lower-level	降级
+shell.keyboard-toolbar.raise-level	升级
+shell.keyboard-toolbar.commit-down	输入并下移
+shell.keyboard-toolbar.commit-right	输入并右移
+shell.keyboard-toolbar.open-paren	左括号
+shell.keyboard-toolbar.close-paren	右括号
+shell.keyboard-toolbar.range-colon	区域冒号
+shell.keyboard-toolbar.insert-function	插入函数
+shell.keyboard-toolbar.toggle-reference	切换绝对引用和相对引用
+shell.keyboard-toolbar.previous-field	上一个字段
+shell.keyboard-toolbar.next-field	下一个字段
+shell.keyboard-toolbar.find-previous	查找上一个
+shell.keyboard-toolbar.find-next	查找下一个
+view.jtd-read-only-notice	Ichitaro：只读预览，竖排文字、注音和表格的支持有限。表格边框为近似显示；格式和图像已省略。
+view.jtd-gallery-heading	部分未定位的嵌入图像（不再现原始页面、位置、大小和顺序；渲染为近似效果）。
+view.jtd-gallery-item	嵌入项目 {index}
+view.jtd-gallery-count	显示了已检查的 {candidates} 个候选图像中的 {displayed} 个。其他嵌入内容可能未包括在内。
+view.jtd-gallery-notice	部分嵌入图像以未定位列表的形式显示，而非原始文档。
+view.jtd-gallery-unavailable	未找到可显示的正文文本或嵌入图像。
+file.jtd-gallery-export-disabled	此参考视图不是原始文档，无法转换为文档 (DOCX)。
+view.show-jtd-thumbnail	显示已保存的 Ichitaro 缩略图
+view.hide-jtd-thumbnail	返回上一个预览
+view.jtd-thumbnail-loading	正在加载已保存的缩略图…
+view.jtd-thumbnail-unavailable	未找到可显示的已保存缩略图。当前视图保持不变。
+view.jtd-thumbnail-heading	已保存的缩略图（可能已过时，并非当前文档的重建结果）。
+view.jtd-thumbnail-notice	此已保存的缩略图可能已过时，或只显示文档的一部分。
+view.show-jtd-images	显示 Ichitaro 嵌入图像
+view.show-jtd-body	返回 Ichitaro 正文预览
+view.jtd-gallery-loading	正在加载嵌入图像…
+view.jtd-no-embedded-images	未找到可显示的嵌入图像。正文预览保持不变。
+view.jtd-omitted-sheets	 另有 {count} 个工作表未显示或转换。
+view.jtd-omitted-objects	 另有 {count} 个嵌入对象存储未显示或转换。
+view.jtd-omitted-frames	 未还原 {count} 个框架的位置（其文字跟随正文）。
+file.jtd-read-only	Ichitaro 文档为只读
+file.edit-as-docx	转换为文档 (DOCX) 并编辑
+file.edit-as-docx-done	已转换为文档 (DOCX)。不支持的格式、图像和部分表格线已省略。请与原始 Ichitaro 文件分开保存。
+file.jtd-source-protected	不支持保存为 Ichitaro 文件。请与原始文件分开保存。
+file.export.docx	文档 (DOCX)（预览；省略部分线条）
+file.docx-done	已转换为文档 (DOCX)。部分表格线、不支持的格式和图像已省略。
+file.export.html	HTML（预览；省略部分线条）
+file.html-done	已转换为 HTML。部分表格线、不支持的格式和图像已省略。
+settings.ai	AI
+settings.associations	文件关联
+settings.assoc.note	勾选的扩展名的文件会列在“用 ibisOffice 打开”中，资源管理器会显示由 ibisOffice 绘制的缩略图（大图标）和预览。取消勾选会撤销全部设置，并还原其他程序（Office）原有的设置。
+settings.assoc.default-apps	设置默认应用…
+settings.assoc.default-apps-note	文件默认用哪个程序打开，需要在 Windows 设置中选择（ibisOffice 无法自行更改）。
+settings.assoc.explorer	资源管理器
+settings.assoc.thumbnail	显示缩略图
+settings.assoc.preview	在预览窗格中显示
+settings.assoc.formats	文件格式和扩展名
+settings.assoc.other	其他程序已占用
+settings.assoc.windows-only	此页面仅适用于 Windows。
+settings.assoc.docx	文档（Word 格式）
+settings.assoc.odt	文档（OpenDocument）
+settings.assoc.rtf	富文本
+settings.assoc.markdown	Markdown
+settings.assoc.text	文本
+settings.assoc.xlsx	电子表格（Excel 格式）
+settings.assoc.ods	电子表格（OpenDocument）
+settings.assoc.csv	CSV、TSV
+settings.assoc.pptx	演示文稿（PowerPoint 格式）
+settings.assoc.odp	演示文稿（OpenDocument）
+settings.assoc.pdf	PDF
+settings.assoc.xps	XPS
+settings.assoc.ofd	OFD
+settings.assoc.xdw	DocuWorks
+settings.assoc.table-note	针对每种格式，选择是否在资源管理器的“打开方式”中列出 ibisOffice，以及缩略图和预览窗格是否显示由 ibisOffice 绘制的内容。更改立即生效。双击文件时打开它的应用（默认应用）需要在 Windows 设置中选择。
+settings.assoc.col-format	格式
+settings.assoc.col-open	打开方式
+settings.assoc.col-thumbnail	缩略图
+settings.assoc.col-preview	预览
+settings.assoc.all	全部
+settings.assoc.footnote	* 其他应用（例如 Microsoft Office）的缩略图和预览已注册，因此默认关闭。开启后将替换为 ibisOffice 的；关闭后会还原其他应用的。
+settings.assoc.aria-open	在 {format} 的“打开方式”中列出 ibisOffice
+settings.assoc.aria-thumbnail	{format} 的缩略图
+settings.assoc.aria-preview	{format} 的预览
+settings.assoc.aria-all-open	在所有格式的“打开方式”中列出 ibisOffice
+settings.assoc.aria-all-thumbnail	所有格式的缩略图
+settings.assoc.aria-all-preview	所有格式的预览
+settings.assoc.mac-note	您可以在访达中将 ibisOffice 设为打开此处所列格式的默认应用。macOS 会要求您确认。若要还原，请在访达中选择文件，选择“显示简介”，然后在“打开方式”下重新选择应用。
+settings.assoc.mac-old-os	在此 Mac (macOS 11) 上，应用无法更改默认应用。请在访达中更改：“显示简介”，“打开方式”。
+settings.assoc.mac-current	默认：
+settings.assoc.mac-none	默认：无
+settings.assoc.mac-set-default	将 ibisOffice 设为默认
+settings.assoc.mac-restore	还原
+settings.assoc.android-note	在 Android 上，由系统决定用哪个应用打开某种格式。已将 ibisOffice 设为默认的格式，需在此画面撤销（“默认打开”）。
+settings.assoc.android-open	打开“默认打开”设置
+shell.ai.settings.connections	AI 连接
+shell.ai.settings.add	添加
+shell.ai.settings.empty	没有 AI 连接。请添加一个以使用 AI 助手。
+shell.ai.table.name	名称
+shell.ai.table.service	服务
+shell.ai.table.status	状态
+shell.ai.table.delete	删除
+shell.ai.status.connected	已连接
+shell.ai.status.untested	未测试
+shell.ai.status.failed	连接错误
+shell.ai.status.no-variable	无变量
+shell.ai.service.openai	OpenAI
+shell.ai.service.claude	Claude
+shell.ai.service.gemini	Gemini
+shell.ai.service.compat	兼容 OpenAI
+shell.ai.service.env	从环境变量读取
+shell.ai.apply.heading	AI 更改文本时
+shell.ai.send.heading	发送
+shell.ai.apply.ask	显示更改并点击“应用”
+shell.ai.apply.auto	直接应用，不再询问
+shell.ai.log.heading	发送日志
+shell.ai.log.record	记录发送日志
+shell.ai.log.open	打开日志
+shell.ai.log.folder-mac	在访达中显示
+shell.ai.log.folder-windows	在文件资源管理器中显示
+shell.ai.log.folder-other	打开文件夹
+shell.ai.log.delete	删除日志
+shell.ai.log.note	只保留发送的时间、目的地、字符数和范围。不保留文档内容和密钥。
+shell.ai.log.delete.title	删除发送日志
+shell.ai.log.delete.question	删除发送日志？
+shell.ai.log.delete.files	日志文件：{count} 个，{size}
+shell.ai.log.delete.warning	此操作无法撤销。
+shell.ai.delete.title	删除 AI 连接
+shell.ai.delete.message	删除“{name}”？为其保存的密钥也会一并删除。
+shell.ai.dialog.title	编辑 AI 连接
+shell.ai.dialog.service	服务
+shell.ai.dialog.env	变量
+shell.ai.dialog.name	名称
+shell.ai.dialog.url	URL
+shell.ai.dialog.key	API 密钥
+shell.ai.dialog.model	模型
+shell.ai.dialog.model-candidates	模型选项
+shell.ai.dialog.model-choose	从列表中选择
+shell.ai.dialog.test	测试连接
+shell.ai.dialog.save	保存
+shell.ai.dialog.key-session	无法在这台电脑上保存密钥，因此只在关闭应用之前记住。
+shell.ai.dialog.key-lost	无法打开已保存的密钥（封印文件缺失或已被更改）。请重新输入密钥。
+shell.ai.dialog.key-unset	尚未设置密钥。请输入密钥。
+shell.ai.dialog.key-optional	密钥可以为空。
+shell.ai.dialog.key-env-set	{name} 已设置（不显示其值）
+shell.ai.dialog.key-env-unset	{name} 未设置
+shell.ai.url-note	只能使用 https:// 或此电脑上的 http://localhost。
+shell.ai.url-note.private	这是专用网络上的地址。请确认发送到哪里。
+shell.ai.url-error.empty	请输入 URL。
+shell.ai.url-error.scheme	URL 必须以 https:// 开头。
+shell.ai.url-error.no-host	URL 中没有目的地。
+shell.ai.url-error.credentials	不能使用包含用户名或密码的 URL。
+shell.ai.url-error.plain-http	http:// 只能用于此电脑上的目的地 (localhost)。
+shell.ai.url-error.malformed	URL 格式不正确。
+shell.ai.test.title	测试连接
+shell.ai.test.running	正在检查连接...
+shell.ai.test.ok	已连接（{model}，{millis} 毫秒）
+shell.ai.test.ok-no-model	已连接（{millis} 毫秒）
+shell.ai.test.ok-models	已连接（{count} 个模型，{millis} ms）
+shell.ai.test.ok-unlisted	已连接（{model}，{millis} ms）。但该模型不在服务的列表中。
+shell.ai.save.question	存在连接错误。仍要保存吗？
+shell.ai.error.detail	详细信息：{detail}
+shell.ai.error.key	无法连接。API 密钥似乎有误。
+shell.ai.error.key-lost	无法打开已保存的密钥。请在连接设置中重新输入密钥。
+shell.ai.error.key-unset	尚未设置密钥。请在连接设置中输入密钥。
+shell.ai.error.unreachable	无法连接。无法访问目的地。
+shell.ai.error.timeout	无法连接。没有响应。
+shell.ai.error.tls	无法连接。无法建立安全连接。
+shell.ai.error.network	无法连接。
+shell.ai.error.not-found	无法连接。找不到目的地或模型名称。
+shell.ai.error.model-not-found	无法连接。找不到该模型。请从服务提供的模型列表中重新选择。
+shell.ai.error.model-not-found-detail	{model}：该服务提供 {models} 等
+shell.ai.error.model-unusable	无法使用此模型。请选择其他模型。
+shell.ai.error.rate-limit	无法连接。请求过多。请稍后重试。
+shell.ai.error.busy	无法连接。服务繁忙。请稍等片刻，或选择其他模型。
+shell.ai.error.server	无法连接。服务出现错误。
+shell.ai.error.redirect	无法连接。不接受转发到其他位置。
+shell.ai.error.other	无法连接。
+shell.ai.error.address	无法连接。该地址无法使用。
+shell.ai.error.no-variable	无法连接。未设置环境变量。
+shell.ai.error.code	 ({code})
+xlsx.refresh-sbom-review	刷新漏洞审查…
+xlsx.refresh-sbom-review-failed	无法刷新漏洞审查：{error}
+xlsx.show-sbom-actions	显示需要处理的发现项…
+xlsx.show-sbom-actions-failed	无法打开漏洞处理队列：{error}
+sidebar.ai-assistant	AI 助手
+shell.ai.title-button	AI 助手
+shell.ai.panel.empty-title	使用 AI 助手
+shell.ai.panel.empty-note	请添加 AI 连接。
+shell.ai.panel.connect	连接设置
+shell.ai.panel.connection-settings	连接设置
+shell.ai.panel.empty-chat	请输入消息。
+shell.ai.panel.placeholder	输入希望 AI 做的事
+shell.ai.panel.send-key	{keys} 发送
+shell.ai.panel.newline-key	{keys} 换行
+shell.ai.panel.model-loading	正在读取模型…
+shell.ai.panel.model-other	输入其他模型名…
+shell.ai.panel.model-placeholder	输入模型名后按 Enter
+shell.ai.panel.model-list-failed	无法读取服务的模型列表：这里是常用模型，也可以输入其他名称。
+shell.ai.panel.send	发送
+shell.ai.dialog.key-show	显示密钥
+shell.ai.dialog.key-hide	隐藏密钥
+shell.ai.panel.waiting	...
+shell.ai.panel.retry	重试
+shell.ai.panel.stop	停止
+shell.ai.error.too-long	无法发送。要发送的内容太多。请缩小范围。
+shell.ai.error.too-long-detail	{characters} 个字符（上限为 {limit}）
+shell.ai.error.service	AI 服务返回了错误。
+shell.ai.note.applied	已应用：{tool}
+shell.ai.note.read	已读取：{what}
+shell.ai.note.working	正在读取文档...
+shell.ai.proposal.title	建议的更改（{count}）
+shell.ai.proposal.apply	应用
+shell.ai.proposal.reject	放弃
+shell.ai.proposal.undo-note	应用后，可用“撤销”还原。
+shell.ai.error.tool-limit	已停止：AI 已达到工具调用轮数上限。
+shell.ai.error.tool-limit-detail	最多 {rounds} 轮
+shell.ai.proposal.now	当前：{value}
+shell.ai.web-unavailable	浏览器版不提供 AI 助手。
+shell.ai.service.bedrock	Amazon Bedrock
+shell.ai.dialog.region	区域
+shell.ai.dialog.aws-note	使用连接时，会从环境变量（AWS_ACCESS_KEY_ID 等）、配置文件 (AWS_PROFILE) 或 aws sso login 登录中读取 AWS 凭证。凭证不会被保存。
+shell.ai.error.aws-credentials	无法连接。未找到 AWS 凭证。
+shell.ai.error.aws-sso-login	无法连接。请登录 AWS (aws sso login)。
+shell.ai.error.no-model	无法连接。请输入模型。
+settings.xml-views	XML 视图定义
+settings.xml-views.note	将 .view.json 文件添加到此文件夹，然后重新打开 XML 以应用匹配的定义。
+settings.xml-views.open	打开视图定义文件夹
+settings.xml-views.unavailable	应用程序数据文件夹不可用。
+settings.xml-views.failure	无法打开视图定义文件夹（{error}）
+xml-preview.definition-conflict	共享的 XML 视图定义存在冲突（{files}）。请从共享文件夹中删除多余的定义，然后重新打开 XML。
+xml-preview.title	XML 预览
+xml-preview.read-only	只读预览
+xml-preview.close	关闭
+shell.ai.panel.no-variable	{label}（无变量）
+shell.ai.dialog.format	API 格式
+shell.ai.dialog.effort	推理强度
+shell.ai.format.auto	自动
+shell.ai.format.chat	Chat Completions
+shell.ai.format.responses	Responses
+shell.ai.effort.none	未指定
+settings.assoc.linux-note	使勾选格式的文件用 ibisOffice 打开。会在 ~/.local/share/applications 中写入 ibisoffice.desktop，并在 ~/.config/mimeapps.list 中写入添加的关联（不会更改默认应用程序；取消勾选会将 ibisOffice 从该类型中移除；不会触及其他程序的设置）。
+settings.assoc.file-manager	文件管理器
+settings.assoc.thumbnail-linux	在文件管理器中显示 ibisOffice 缩略图
+settings.assoc.thumbnail-linux-note	在 ~/.local/share/thumbnailers 中写入 ibisoffice.thumbnailer（Files、Nautilus、Nemo、Thunar 等会读取）。缩略图是首页的图片。
+settings.assoc.linux-failure	无法写入关联（{error}）
+settings.assoc.footnote-linux	* 其他应用（例如 LibreOffice）的缩略图生成器已在绘制此格式，因此其缩略图默认关闭。开启后会将 ibisOffice 的缩略图生成器放入 ~/.local/share/thumbnailers（优先读取）；关闭后会还原其他应用的。
+settings.region	区域设置（读取数字和日期）
+settings.region.system	使用系统设置
+settings.region.note	将文本作为数字或日期读取时（键入的文本、CSV、VALUE、DATEVALUE 等）使用的小数点和千位分隔符以及日期顺序。与 Excel 一样，默认遵循计算机的区域设置。
+settings.touch-mode	触控操作
+settings.touch-mode.auto	自动（当前：{now}）
+settings.touch-mode.touch	触控
+settings.touch-mode.mouse	鼠标
+settings.touch-mode.now-touch	触控
+settings.touch-mode.now-mouse	鼠标
+settings.touch-mode.note	按钮和栏是为手指还是为鼠标而设计。自动模式跟随设备（手机或平板电脑、浏览器的主指针、Windows 的平板电脑模式）以及最后使用的方式：手指抬起后切换为触控，使用鼠标则切换回来。选择触控或鼠标则固定。
+shell.ai.error.host-disabled	无法连接。管理员未允许使用 AI。
+shell.ai.error.host-unauthorized	无法连接。您无权使用 AI。
+shell.ai.host-managed	是否可以使用 AI 助手由管理员决定。
+shell.ai.panel.host-label	AI
+jtd.error.no-body	未找到 Ichitaro 正文文本（文档可能只有图片，或属于不支持的形式）。
+jtd.error.not-container	这不是 Ichitaro 文件。
+pdf.page-error	无法显示此页面。
+pdf.error.page-panic	读取页面时发生意外问题。
+image.out-of-memory	内存不足
+file.save-extension-not-written	不支持保存为 .{ext}。请保存为其他格式（例如 .docx）。
+shell.save-loss.title	确认保存
+shell.save-loss.message	.{ext} 文件不会保留：{list}。仍要保存为 .{ext} 吗？
+shell.save-loss.continue	继续
+pdf.copy-not-allowed	此 PDF 不允许复制（用所有者密码打开即可复制）。
+pdf.print-not-allowed	此 PDF 不允许打印（用所有者密码打开即可打印）。
+_shell.odf-protected-unsupported	不支持受密码保护的 OpenDocument 文件。
+_shell.hwp-protected-unsupported	不支持已加密、仅供分发或带 DRM 的 HWP 5.0 文件。
+_shell.ppt-protected	此 PowerPoint 97-2003（.ppt）演示文稿受密码保护。
+_shell.xls-protected	此 Excel 97-2003（.xls）工作簿受密码保护。
+_shell.encryption-unsupported	不支持此文件的加密方式（{what}）。
+_shell.encryption-damaged	无法读取已加密的文件（{what}）。
+settings.momentum	Coasting and bounce (for tuning)
+settings.momentum.note	The numbers of the movement after a flick and of the bounce at an end (a temporary setting for tuning; it is removed when the tuning is done). They take effect at once.
+settings.momentum.rubber-band	Rubber band coefficient (pull past an end)
+settings.momentum.deceleration	Deceleration (left per millisecond; smaller stops sooner)
+settings.momentum.fling-speed	Fastest fling (px/s)
+settings.momentum.cap-time	Time to slow to the fastest (s)
+settings.momentum.boost-ratio	Share of the fastest that arms the boost
+settings.momentum.boost-factor	Factor of the fastest for a boosted fling
+settings.momentum.spring-period	Period of the spring back (s)
+settings.momentum.reset	Reset to the defaults
+settings.momentum.release-limit	Limit of the speed at release (times the fastest)
+_shell.left-to-right-text-direction	从左向右的文字方向
+_shell.right-to-left-text-direction	从右向左的文字方向
+toolbar.customize.set.reading-order	阅读顺序（从左向右、从右向左）
+shell.ai.verb.set	已更改{object}
+shell.ai.verb.insert	已插入{object}
+shell.ai.verb.delete	已删除{object}
+shell.ai.verb.add	已添加{object}
+shell.ai.verb.copy	已复制{object}
+shell.ai.verb.move	已移动{object}
+shell.ai.verb.replace	已替换{object}
+shell.ai.verb.show	已显示{object}
+shell.ai.verb.hide	已隐藏{object}
+shell.ai.verb.merge	已合并{object}
+shell.ai.verb.apply	已应用{object}
+shell.ai.object.sheet	工作表
+shell.ai.object.cells	单元格
+shell.ai.object.text	文本
+shell.ai.object.comment	批注
+shell.ai.object.chart	图表
+shell.ai.object.table	表格
+shell.ai.object.slide	幻灯片
+shell.ai.object.shape	形状
+shell.ai.object.rows	行
+shell.ai.object.columns	列
+shell.ai.object.table_cell	表格单元格
+shell.ai.object.document_properties	文档属性
+shell.ai.object.picture	图片
+shell.ai.object.format	格式
+shell.ai.object.page_setup	页面设置
+shell.ai.object.name	名称
+shell.ai.object.hyperlink	超链接
+shell.ai.object.conditional_format	条件格式
+shell.ai.object.animation	动画
+shell.ai.object.header_footer	页眉或页脚
+shell.ai.object.text_box	文本框
+shell.ai.object.watermark	水印
+shell.ai.object.validation	数据验证
+shell.ai.object.transition	切换效果
+shell.ai.object.notes	备注
+shell.ai.object.line	线条
+shell.ai.object.fill	填充
+shell.ai.object.sql_query	SQL 查询
+shell.ai.did.other	已更改文档
+shell.ai.panel.to-bottom	转到最新消息
+shell.ai.doing.set	正在更改{object}
+shell.ai.doing.insert	正在插入{object}
+shell.ai.doing.delete	正在删除{object}
+shell.ai.doing.add	正在添加{object}
+shell.ai.doing.copy	正在复制{object}
+shell.ai.doing.move	正在移动{object}
+shell.ai.doing.replace	正在替换{object}
+shell.ai.doing.show	正在显示{object}
+shell.ai.doing.hide	正在隐藏{object}
+shell.ai.doing.merge	正在合并{object}
+shell.ai.doing.apply	正在应用{object}
+shell.ai.doing.read	正在读取{object}
+shell.ai.doing.other	正在处理文档
+shell.ai.progress.n	处理中 {n}…

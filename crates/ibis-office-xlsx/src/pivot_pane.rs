@@ -8,7 +8,7 @@
 use gpui_kit::*;
 use ibis_doc_model::SlideId;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The right pane as it was before the table's fields came over it.
@@ -47,7 +47,7 @@ pub(crate) struct PivotPane {
 }
 
 #[ibis_office_macros::editor_ext(PivotPaneExt)]
-impl SlideEditor {
+impl BaseEditor {
     fn take_saved(&mut self) -> Saved {
         let open = self.sidebar_open;
         let s = self.wb_mut();

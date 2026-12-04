@@ -11,7 +11,7 @@ use ibis_doc_model::math::{Math, parse_latex, parse_linear};
 use ibis_doc_model::{Container, FlowPos, FlowRunKind};
 
 use crate::shell::chrome::{SidebarPanel, text_secondary};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 
 pub use crate::shell::math_editor::MathFormat;
@@ -79,7 +79,7 @@ pub(crate) const BUILTIN_EQUATIONS: &[BuiltinEquation] = &[
 ];
 
 #[ibis_office_macros::editor_ext(DocxMathPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// 組込数式（二次方程式、二項定理、円の面積、ピタゴラスの定理、フーリエ級数、テイラー展開）を挿入する。
     pub(crate) fn insert_docx_math_builtin(&mut self, id: &str, cx: &mut Context<Self>) -> bool {
         let Some(eq) = BUILTIN_EQUATIONS.iter().find(|e| e.id == id) else { return false };
@@ -129,7 +129,7 @@ impl SlideEditor {
         };
         new_p.resolve(&doc.styles);
         let cmd = FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![Block::Paragraph(new_p)] };
-        self.run_flow(vec![cmd], cx)
+        crate::document_values::REPLACE_MATH_PARAGRAPH.run(self, vec![cmd], cx)
     }
 
     /// 数式編集・挿入サイドバーパネルを開く。キャレット位置に数式がある場合はその内容を読み込む。
@@ -170,7 +170,7 @@ impl SlideEditor {
             cmds.push(FlowCommand::Delete { from: start, to: end });
         }
         cmds.push(FlowCommand::InsertField { at: start, kind: FlowRunKind::Math { math, display } });
-        if self.run_flow(cmds, cx) {
+        if crate::document_values::INSERT_MATH.run(self, cmds, cx) {
             self.set_caret(FlowPos::new(start.para, start.offset + 1), false, cx);
             self.scroll_to_caret(cx);
             return true;
@@ -280,7 +280,7 @@ impl SlideEditor {
                     }
                     new_p.resolve(&doc.styles);
                     let cmd = FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![Block::Paragraph(new_p)] };
-                    return self.run_flow(vec![cmd], cx);
+                    return crate::document_values::REPLACE_MATH_PARAGRAPH.run(self, vec![cmd], cx);
                 }
             }
             offset += len;
@@ -309,22 +309,17 @@ impl SlideEditor {
 
         let display_bar = h_flex()
             .gap_2()
-            .child(
-                crate::shell::chrome::radio_button("math-disp-inline", !display, false, text("docx.math.inline"), cx.listener(|this, _, _, cx| {
+            .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("math-disp-inline", !display, false, text("docx.math.inline"), cx.listener(|this, _, _, cx| {
                         if let Some(s) = this.doc_state_mut().and_then(|s| s.docx_math.as_mut()) {
                             s.display = false;
                         }
                         cx.notify();
-                    })),
-            )
-            .child(
-                crate::shell::chrome::radio_button("math-disp-para", display, false, text("docx.math.display"), cx.listener(|this, _, _, cx| {
+                    }))).into_any_element(), (crate::shell::chrome::radio_button("math-disp-para", display, false, text("docx.math.display"), cx.listener(|this, _, _, cx| {
                         if let Some(s) = this.doc_state_mut().and_then(|s| s.docx_math.as_mut()) {
                             s.display = true;
                         }
                         cx.notify();
-                    })),
-            );
+                    }))).into_any_element()]));
 
         // 構造（分数・上付き・根号・積分・アクセント・極限ほか）テンプレートボタン一覧
         let structures = [

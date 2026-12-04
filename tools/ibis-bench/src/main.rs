@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+// A benchmark program run by hand on a desktop: never built for the web, so the std clock is fine here.
+#![allow(clippy::disallowed_methods)]
 mod analysis;
 #[cfg(windows)]
 mod capture;

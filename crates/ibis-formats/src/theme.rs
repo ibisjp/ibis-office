@@ -57,6 +57,29 @@ impl Theme {
         out
     }
 
+    /// The colours Word 365 resolves a theme colour to in a document with no theme part (the "Office" theme of 2023: Windows Word's PDFs of probes with no `theme1.xml` draw `accent1` as
+    /// #156082, as the `w:color` of the files Word 365 writes say: accent 1 to 5 #156082, #E97132, #196B24, #0F9ED5, #A02B93, background 2 #E8E8E8; the others are that theme's), no fonts.
+    pub(crate) fn word_default() -> Self {
+        let colors: Vec<(String, Rgb)> = [
+            ("dk1", 0x000000),
+            ("lt1", 0xFFFFFF),
+            ("dk2", 0x0E2841),
+            ("lt2", 0xE8E8E8),
+            ("accent1", 0x156082),
+            ("accent2", 0xE97132),
+            ("accent3", 0x196B24),
+            ("accent4", 0x0F9ED5),
+            ("accent5", 0xA02B93),
+            ("accent6", 0x4EA72E),
+            ("hlink", 0x467886),
+            ("folHlink", 0x96607D),
+        ]
+        .into_iter()
+        .map(|(name, rgb)| (name.to_string(), Rgb(rgb)))
+        .collect();
+        Self::from_colors(&colors)
+    }
+
     /// A theme of these colours only (no fonts).
     pub(crate) fn from_colors(colors: &[(String, Rgb)]) -> Self {
         Self { colors: colors.iter().cloned().collect(), ..Self::default() }
@@ -354,7 +377,7 @@ fn parse_hex(value: &str) -> Option<Rgb> {
 
 /// The colour of a preset colour name (`a:prstClr`, ST_PresetColorVal of ECMA-376 Part 1: the 140 names of
 /// the CSS colour keywords, `dk`/`lt`/`med` for dark/light/medium).
-fn preset_color(name: &str) -> Rgb {
+pub(crate) fn preset_color(name: &str) -> Rgb {
     // The long names (`darkBlue`, `lightBlue`, `mediumBlue`) are the short ones' (`dkBlue`, `ltBlue`, `medBlue`).
     let short;
     let name = match (name.strip_prefix("dark"), name.strip_prefix("light"), name.strip_prefix("medium")) {

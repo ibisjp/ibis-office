@@ -6,7 +6,7 @@
 //! The first finger of a touch screen works like the mouse; when a second finger comes down, the window takes back
 //! everything the first one did (`shell/gesture.rs`): the document's edits (they all go through `Document::execute`),
 //! and the view state. It cannot take back what leaves the window: the clipboard, files, the network. Those go through
-//! `SlideEditor::after_gesture`, which runs them when the touch is final.
+//! `BaseEditor::after_gesture`, which runs them when the touch is final.
 //!
 //! The press, drag and tap handlers of the page live in the files below. They must not write to the clipboard or the file
 //! system directly. A line that must (with the reason) is marked `// gesture-ok: <reason>`. A new file with pointer
@@ -55,7 +55,7 @@ fn pointer_handlers_leave_what_cannot_be_undone_to_after_gesture() {
     }
     assert!(
         found.is_empty(),
-        "A press or drag handler does something that cannot be taken back when a second finger cancels the touch. Do it through `SlideEditor::after_gesture` (or mark the line `// gesture-ok: <reason>`):\n{}",
+        "A press or drag handler does something that cannot be taken back when a second finger cancels the touch. Do it through `BaseEditor::after_gesture` (or mark the line `// gesture-ok: <reason>`):\n{}",
         found.join("\n")
     );
 }

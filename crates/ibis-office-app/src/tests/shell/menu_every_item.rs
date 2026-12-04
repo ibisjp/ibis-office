@@ -39,9 +39,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::menu_audit_static_hidden_docx", || crate::shell::menu_layout::with_planned(false, static_docx)),
         ("shell::menu_audit_static_hidden_xlsx", || crate::shell::menu_layout::with_planned(false, static_xlsx)),
         ("shell::menu_audit_static_hidden_pptx", || crate::shell::menu_layout::with_planned(false, static_pptx)),
-        ("shell::menu_every_item_is_bound_and_acts_docx", acts_docx),
+        // docx and pptx run every item in every state and take about 900 s (the time limit of the run): by hand with `--ignored` (`ignored()`); the fast check that
+        // every enabled line has a handler is `menu_audit_static_*` above (2026-11-29, the user's decision).
         ("shell::menu_every_item_is_bound_and_acts_xlsx", acts_xlsx),
-        ("shell::menu_every_item_is_bound_and_acts_pptx", acts_pptx),
         ("shell::menu_every_item_is_bound_and_acts_pdf", acts_pdf),
         // #261: the primary (coloured) button of every panel dialog the menus open, in a new empty document, does something.
         ("shell::panel_primary_acts_docx", || run_panel_primary("docx", Kind::Document)),
@@ -61,6 +61,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 /// with `IBIS_PANEL_STATES` (the names of the states, separated by commas, or by semicolons when a name has a comma: `IBIS_PANEL_STATES=protected,shape`).
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     vec![
+        ("shell::menu_every_item_is_bound_and_acts_docx", acts_docx),
+        ("shell::menu_every_item_is_bound_and_acts_pptx", acts_pptx),
         ("shell::panel_primary_states_docx", || run_panel_primary_states("docx")),
         ("shell::panel_primary_states_xlsx", || run_panel_primary_states("xlsx")),
         ("shell::panel_primary_states_pptx", || run_panel_primary_states("pptx")),
@@ -81,13 +83,13 @@ const PNG: [u8; 69] = [
 
 /// One line of the bar, with where it is.
 #[derive(Clone)]
-struct Row {
-    path: String,
-    id: &'static str,
+pub(crate) struct Row {
+    pub(crate) path: String,
+    pub(crate) id: &'static str,
     label: String,
-    enabled: bool,
+    pub(crate) enabled: bool,
     checked: bool,
-    has_handler: bool,
+    pub(crate) has_handler: bool,
     hint: String,
     /// The group of lines (between separators) of its menu: lines with the same words in one group cannot be told apart.
     group: usize,
@@ -120,7 +122,7 @@ fn walk(entries: &[MenuEntry], path: &str, out: &mut Vec<Row>) {
 }
 
 /// Every line of the bar now: its menus, the selection's context menus, the Draw menu.
-fn bar_rows(s: &mut Scenario) -> Vec<Row> {
+pub(crate) fn bar_rows(s: &mut Scenario) -> Vec<Row> {
     s.with(|e, _| {
         let bar = e.menu_bar_all();
         let mut out = Vec::new();
@@ -136,7 +138,7 @@ fn bar_rows(s: &mut Scenario) -> Vec<Row> {
 }
 
 /// The handler of the enabled line `id` of the bar now.
-fn handler_of(s: &mut Scenario, id: &str) -> Option<Handler> {
+pub(crate) fn handler_of(s: &mut Scenario, id: &str) -> Option<Handler> {
     s.with(|e, _| {
         let bar = e.menu_bar_all();
         let mut found = None;
@@ -545,7 +547,7 @@ fn fingerprint(s: &mut Scenario) -> Fingerprint {
         hash_of(&(
             (lines, format!("{:?}", e.tool)),
             // A drawing tool the item armed (挿入 ▸ 図形 of a document: drag on the page to draw).
-            e.doc_state().map(|s| format!("{:?}", (s.draw_shape, s.draw_table_mode))),
+            e.doc_state().map(|s| format!("{:?}", (s.draw_table_mode, e.armed_kind()))),
             format!("{:?}", e.presentation()),
             (e.is_dirty(), e.status.as_ref().map(|t| t.to_string()), e.menu_notice.as_ref().map(|t| t.to_string()), e.save_note.as_ref().map(|t| t.to_string())),
             e.status_texts().into_iter().map(|t| t.to_string()).collect::<Vec<_>>(),
@@ -595,22 +597,30 @@ fn steady(s: &mut Scenario, what: &str) -> Fingerprint {
     steady_or(s, what, true)
 }
 
+/// The most draws a window gets to settle in: an animation that moves a step a frame (a sheet scrolled to a shape just selected) takes more than eight frames.
+const SETTLE_DRAWS: usize = 40;
+
 /// `steady`, or the last picture when the window keeps changing and `strict` is not set (after an item: a window that goes on changing
 /// by itself, as a document laying itself out again does, is a change the item made).
 fn steady_or(s: &mut Scenario, what: &str, strict: bool) -> Fingerprint {
     let mut fp = fingerprint(s);
-    for _ in 0..8 {
+    let mut draws = 0;
+    for _ in 0..SETTLE_DRAWS {
+        draws += 1;
         if fp.windows == 0 {
             return fp;
         }
         s.update(|_, _, _| {});
         let next = fingerprint(s);
         if next == fp {
+            if draws > 8 {
+                eprintln!("[settle] {what}: steady after {draws} draws");
+            }
             return fp;
         }
         fp = next;
     }
-    assert!(!strict, "{what}: the window keeps changing by itself");
+    assert!(!strict, "{what}: the window keeps changing by itself (still changing after {SETTLE_DRAWS} draws)");
     fp
 }
 
@@ -715,11 +725,22 @@ fn toolbar_entries(s: &mut Scenario, bar_ids: &HashSet<&'static str>) -> Vec<(St
     })
 }
 
+/// The update log (K0125) is shown in a window of the app: the log is a file of this test's own, not the user's.
+fn use_own_update_log() {
+    let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/k0125/every-item");
+    std::fs::create_dir_all(dir.join("Logs")).unwrap();
+    std::fs::write(dir.join("Logs").join("updater.log"), "2026-11-30 00:00:00 info a line
+").unwrap();
+    // SAFETY: the scenarios run one after another on one thread.
+    unsafe { std::env::set_var("IBIS_UPDATE_DIR", &dir) };
+}
+
 fn primary_in_state(name: &str, state: &str, fresh: &dyn Fn() -> Scenario, report_name: &str, least_opened: usize, toolbar: bool) {
+    use_own_update_log();
     let mut s = fresh();
     let rows = bar_rows(&mut s);
     let mut seen = HashSet::new();
-    let ids: Vec<Row> = rows.iter().filter(|r| r.enabled && r.has_handler && r.id != "help.update-log" && seen.insert(r.id)).cloned().collect();
+    let ids: Vec<Row> = rows.iter().filter(|r| r.enabled && r.has_handler && seen.insert(r.id)).cloned().collect();
     let bar_ids: HashSet<&'static str> = rows.iter().map(|r| r.id).collect();
     let mut entries: Vec<(String, String)> = ids.iter().map(|r| (r.id.to_string(), r.path.clone())).collect();
     if toolbar {
@@ -819,9 +840,8 @@ fn run_screen(screen: &Screen) {
             if outcomes.get(row.id).is_some_and(|o| o.acted.is_some()) {
                 continue;
             }
-            // Shows a file in the operating system's file manager, which the headless platform has none (it panics).
             if row.id == "help.update-log" {
-                continue;
+                use_own_update_log();
             }
             let Some(handler) = handler_of(&mut s, row.id) else { continue };
             eprintln!("[{}:{}] {}", screen.name, state_name, row.id);
@@ -902,6 +922,8 @@ const XLSX_STATES: &[State] = &[
     ("chart", None, insert_chart),
     ("rectangle", None, sheet_rectangle),
     ("pivot", Some("test/editing/xlsx-pivot-not-refreshed.xlsx"), pivot_cell),
+    // #279: the lines File > 脆弱性レビューを更新… and 脆弱性レビューの要対応を表示… are only on a vulnerability review (an OSV-Scanner JSON opened as a workbook).
+    ("vulnerability review", Some("test/fixtures/sbom-review/old.osv.json"), none),
     ("hidden sheet", None, hidden_sheet),
     ("copied", None, copied),
     ("format copied", None, format_copied_sheet),
@@ -953,6 +975,7 @@ const IDLE_OK: &[(&str, &str)] = &[
     ("xlsx.expand", "the sample's outline groups are shown already"),
     ("xlsx.validation.circle-invalid", "the sample has no invalid data to circle"),
     ("xlsx.validation.clear-circles", "no circles are drawn in the sample"),
+    ("xlsx.refresh-sbom-review", "native open dialog (the newer scan to compare with, #279)"),
     ("docx.combine", "native open dialog (the file to combine)"),
     ("docx.compare", "native open dialog (the file to compare)"),
     ("docx.merge.export-pdf", "native save dialog"),
@@ -1167,7 +1190,6 @@ const LEFT_OUT: &[(&str, &[&str])] = &[
         "docx.caption.insert",
         "docx.caption.table",
         "docx.comments.show",
-        "docx.customize-toolbar",
         "docx.edit.autocorrect",
         "docx.file.convert",
         "docx.file.repair",
@@ -1390,7 +1412,7 @@ fn static_audit(screen: &Screen) {
             // The right-click menus of the screen's own places (they are not in the bar's context menus).
             let mut popups: Vec<Vec<MenuEntry>> = Vec::new();
             match screen.kind {
-                Kind::Pdf => {}
+                Kind::Pdf | Kind::Diagram => {}
                 Kind::Document => popups.push(e.doc_body_popup_entries()),
                 Kind::Workbook => {
                     popups.push(e.cell_menu());
@@ -1454,7 +1476,7 @@ fn static_audit(screen: &Screen) {
     // The lines the redesign's table (`menu-items.tsv`, from the appendix) lists, by their place and words, that no state's bar has.
     if let Ok(table) = std::fs::read_to_string(crate::shell::scenario::repo_root().join("tasks/doc/menu-redesign/menu-items.tsv")) {
         let screen_key = match screen.kind {
-            Kind::Pdf => "doc",
+            Kind::Pdf | Kind::Diagram => "doc",
             Kind::Document => "doc",
             Kind::Workbook => "sheet",
             Kind::Presentation => "slide",
@@ -1485,7 +1507,7 @@ fn static_audit(screen: &Screen) {
         // What the redesign's spec (the appendix, `menu-items.tsv`) lists for the screen: ids and words. A command the spec does not list
         // (by id or by words) was left out on purpose (`moved-and-removed.md`: kept in the toolbar, the shortcut, the command search).
         let screen_key = match screen.kind {
-            Kind::Pdf => "doc",
+            Kind::Pdf | Kind::Diagram => "doc",
             Kind::Document => "doc",
             Kind::Workbook => "sheet",
             Kind::Presentation => "slide",

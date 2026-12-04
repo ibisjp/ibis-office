@@ -17,8 +17,8 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use crate::ext::*;
-use crate::shell::chrome::{radio_button, radio_group, RadioGroupLayout, SidebarPanel};
-use crate::shell::editor::SlideEditor;
+use crate::shell::chrome::{radio_button, SidebarPanel};
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 
 const EMU_PER_MM: f64 = 36_000.0;
@@ -83,6 +83,8 @@ pub struct PageSetupPanel {
     pub(crate) genko_paper: String,
     /// The margins and counts of 原稿用紙 are set (once, when a style is first chosen).
     pub(crate) genko_seen: bool,
+    /// The direction the margins and counts of 原稿用紙 were set for: a change of the direction sets them again, for the other side of the paper (GitHub issue #326).
+    pub(crate) genko_vertical: bool,
     /// The text a link set in each of the four grid fields, so the change event of that very text is not taken as the user's.
     /// The lengths the dialog was opened on (EMU) and their text: a field left as it was keeps the exact length (the text shows a tenth of a millimetre).
     opened: [(i64, String); 9],
@@ -144,7 +146,7 @@ fn parse_number(s: &str) -> Option<f64> {
 }
 
 #[ibis_office_macros::editor_ext(PageSetupExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// Open the dialog on 余白 (Word's ページ設定…).
     pub fn open_page_setup_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_page_setup_tab(TAB_MARGINS, window, cx);
@@ -169,7 +171,7 @@ impl SlideEditor {
             state.update(cx, |i, cx| i.set_value(v, window, cx));
             state
         });
-        let start = cx.new(|cx| InputState::new(window, cx));
+        let start = cx.new(|cx| InputState::new(window, cx).placeholder(crate::shell::i18n::text("docx.help-panels.blank-continue")));
         let restart = self.flow().and_then(|d| ibis_doc_model::flow_command::section_setup(d, self.caret_section())).is_some_and(|s| s.restart_numbering);
         if restart || self.caret_section() == 0 && page.first_page != 1 {
             start.update(cx, |i, cx| i.set_value(page.first_page.to_string(), window, cx));
@@ -236,6 +238,7 @@ impl SlideEditor {
             genko: self.flow().and_then(|d| d.genko.as_ref()).map(|g| g.style),
             genko_color: self.flow().and_then(|d| d.genko.as_ref()).map_or(GenkoPaper::DEFAULT_COLOR, |g| g.color),
             genko_seen: self.flow().is_some_and(|d| d.genko.is_some()),
+            genko_vertical: vertical,
             genko_paper: self.flow().and_then(|d| d.genko.as_ref()).map_or_else(|| "A4".to_string(), |g| g.paper.clone()),
             lines,
             line_pitch,
@@ -361,9 +364,12 @@ impl SlideEditor {
             return cx.notify();
         }
         p.grid_type = DocGridType::SnapToChars;
-        let seeded = !p.genko_seen;
-        if !p.genko_seen {
+        // A style chosen for the first time, or the direction changed since the margins and counts were set (GitHub issue #326: 縦書き then 横書き left the paper lying across
+        // and the counts of the other side, 21 characters a line): Word's layout is set again, for the paper the direction goes with (縦書き across the paper, 横書き upright).
+        let seeded = !p.genko_seen || p.genko_vertical != p.vertical;
+        if seeded {
             p.genko_seen = true;
+            p.genko_vertical = p.vertical;
             // Word's margins (twips), the header and footer at the paper's edge, and no gutter.
             let twips = [1440, 1440, 1700, 1700, 0, 0, 0];
             for (i, tw) in twips.into_iter().enumerate() {
@@ -378,9 +384,13 @@ impl SlideEditor {
             }
         }
         // A 縦書き page lies across the paper.
-        let landscape = p.vertical || p.landscape;
+        let landscape = if seeded { p.vertical } else { p.vertical || p.landscape };
         self.page_setup_orientation(landscape, window, cx);
         if seeded {
+            // (A count the link set before, left as it was by the seeding, is not taken for the link's own again: the pitches must follow the counts.)
+            if let Some(p) = self.doc_state().and_then(|s| s.helper.page_setup.as_ref()) {
+                *p.self_set.borrow_mut() = [None, None, None, None];
+            }
             // The counts (20 × 20) were just set: the pitches follow them (not the other way round, as for a changed text area).
             self.page_setup_link(Some(LINK_CHARS), window, cx);
             self.page_setup_link(Some(LINK_LINES), window, cx);
@@ -601,7 +611,12 @@ impl SlideEditor {
                 cx,
             );
         }
-        self.page_setup_message(text("fix.help-panels.page-setup-changed"), cx);
+        // OK closes the dialog, as Cancel does; a value that is refused above leaves it open with its message.
+        if let Some(s) = self.doc_state_mut() {
+            s.helper.page_setup = None;
+        }
+        self.sidebar_open = false;
+        cx.notify();
     }
 
     pub fn doc_page_setup_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -640,12 +655,29 @@ impl SlideEditor {
                 .into_any_element(),
             )
         };
-        let orientation = |id: &'static str, landscape: bool, label: &str| {
-            mark(
-                id,
-                radio_button(id, p.landscape == landscape, false, text(label), cx.listener(move |this, _, window, cx| this.page_setup_orientation(landscape, window, cx))).into_any_element(),
-            )
+        // The choices of the dialog are segment controls (K0104); each reports its bounds as the radio buttons did.
+        let seg_row = || crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic);
+        let seg_item = |id: &'static str, on: bool, label: &str| {
+            let ui = p.ui.clone();
+            crate::shell::chrome::segment_control::SegmentItem::label(id, text(label), on).on_bounds(move |bounds| {
+                ui.borrow_mut().insert(id.to_string(), bounds);
+            })
         };
+        let seg_choice = |id: &'static str, on: bool, label: &str, set: Set| {
+            seg_item(id, on, label).on_click(cx.listener(move |this, _, window, cx| {
+                if let Some(p) = this.doc_state_mut().and_then(|s| s.helper.page_setup.as_mut()) {
+                    set(p);
+                }
+                this.page_setup_genko(window, cx);
+                this.page_setup_link(None, window, cx);
+                cx.notify();
+            }))
+        };
+        let seg_orientation = |id: &'static str, landscape: bool, label: &str| {
+            seg_item(id, p.landscape == landscape, label).on_click(cx.listener(move |this, _, window, cx| this.page_setup_orientation(landscape, window, cx)))
+        };
+        // The rows share one width (their left edges line up), so they share the digits of the widest value (`1584.5`) too.
+        const ROW_DIGITS: u8 = 6;
         // Every field here is a number; the dialog applies them with its button, so ▲▼ only change the number.
         use crate::shell::chrome::SpinnerSpec;
         let field_cx = &*cx;
@@ -656,9 +688,13 @@ impl SlideEditor {
                 .justify_between()
                 .gap_2()
                 .child(div().text_sm().child(label_text))
-                .child(mark(mark_id, crate::shell::chrome::text_field(input).disabled(disabled).spinner(format!("page-setup-{mark_id}"), spec, field_cx, |_, _, _, _| {}).unit(unit_text, px(72.)).into_any_element()))
+                .child(mark(mark_id, {
+                    // A row without a unit (the start number) is as wide as the others, and its text area takes the unit's room (its hint).
+                    let f = crate::shell::chrome::text_field(input).disabled(disabled).spinner(format!("page-setup-{mark_id}"), spec, field_cx, |_, _, _, _| {});
+                    if unit_text.is_empty() { f.width_like(spec, 72.) } else { f.unit(unit_text, px(72.)) }.into_any_element()
+                }))
         };
-        let field = |i: usize| aligned_row(&format!("field-{i}"), text(FIELDS[i]), &p.fields[i], "mm".into(), SpinnerSpec::new(1.0).range(if i >= 7 { 1.0 } else { 0.0 }, 558.0), false);
+        let field = |i: usize| aligned_row(&format!("field-{i}"), text(FIELDS[i]), &p.fields[i], "mm".into(), SpinnerSpec::new(1.0, ROW_DIGITS).range(if i >= 7 { 1.0 } else { 0.0 }, 558.0), false);
         let heading = |key: &str| div().text_sm().child(text(key));
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0().children((!p.message.is_empty()).then(|| div().text_sm().child(gpui_kit::SharedString::from(p.message.clone()))));
         match p.tab {
@@ -668,41 +704,45 @@ impl SlideEditor {
                 body = body
                     .child(heading("docx.chrome.text-direction"))
                     .child(
-                        radio_group().layout(RadioGroupLayout::Flow)
-                            .child(choice("direction-across", !p.vertical, "_shell.horizontal", |p| p.vertical = false))
-                            .child(choice("direction-vertical", p.vertical, "_shell.vertical", |p| p.vertical = true)),
+                        seg_row()
+                            .child(seg_choice("direction-across", !p.vertical, "_shell.horizontal", |p| p.vertical = false))
+                            .child(seg_choice("direction-vertical", p.vertical, "_shell.vertical", |p| p.vertical = true)),
                     )
-                    .child(aligned_row("columns", text("docx.page-setup.columns"), &p.columns, text("docx.page-setup.columns-unit"), SpinnerSpec::new(1.0).range(1.0, ibis_doc_model::PageColumns::MAX as f32).integer_only(), false))
+                    .child(mark("columns", {
+                        // The number of columns is chosen from a list (1 to `PageColumns::MAX`); the input keeps the choice for OK.
+                        let now = match crate::shell::chrome::ShownNumber::one(1, 1.0, SpinnerSpec::new(1.0, 0)).resolve(p.columns.read(cx).value().as_ref()) {
+                            crate::shell::chrome::Typed::Value(n) if n >= 1.0 => n as usize,
+                            _ => 1,
+                        };
+                        let unit = text("docx.page-setup.columns-unit");
+                        let items = (1..=ibis_doc_model::PageColumns::MAX)
+                            .map(|n| {
+                                let input = p.columns.clone();
+                                crate::shell::chrome::DropdownItem::new(format!("{n} {unit}")).checked(n == now).on_select(Rc::new(move |_e: &mut BaseEditor, w, cx| {
+                                    input.update(cx, |i, cx| i.set_value(n.to_string(), w, cx));
+                                    cx.notify();
+                                }))
+                            })
+                            .collect();
+                        crate::shell::chrome::dropdown_row(text("docx.page-setup.columns"), crate::shell::chrome::Dropdown::new("page-setup-columns", format!("{now} {unit}"), items, &cx.weak_entity()).fill_width()).into_any_element()
+                    }))
                     .child(heading("docx.page-setup.grid-spec"))
                     .child(
-                        radio_group().layout(RadioGroupLayout::Column)
-                            .child(choice("grid-default", p.grid_type == DocGridType::Default, "docx.page-setup.grid-default", |p| p.grid_type = DocGridType::Default))
-                            .child(choice("grid-lines", p.grid_type == DocGridType::Lines, "docx.page-setup.grid-lines", |p| p.grid_type = DocGridType::Lines))
-                            .child(choice("grid-lines-chars", p.grid_type == DocGridType::LinesAndChars, "docx.page-setup.grid-lines-chars", |p| p.grid_type = DocGridType::LinesAndChars))
-                            .child(choice("grid-snap", p.grid_type == DocGridType::SnapToChars, "docx.page-setup.grid-snap", |p| p.grid_type = DocGridType::SnapToChars)),
+                        crate::shell::chrome::radio_group_row("", vec![(choice("grid-default", p.grid_type == DocGridType::Default, "docx.page-setup.grid-default", |p| p.grid_type = DocGridType::Default)).into_any_element(), (choice("grid-lines", p.grid_type == DocGridType::Lines, "docx.page-setup.grid-lines", |p| p.grid_type = DocGridType::Lines)).into_any_element(), (choice("grid-lines-chars", p.grid_type == DocGridType::LinesAndChars, "docx.page-setup.grid-lines-chars", |p| p.grid_type = DocGridType::LinesAndChars)).into_any_element(), (choice("grid-snap", p.grid_type == DocGridType::SnapToChars, "docx.page-setup.grid-snap", |p| p.grid_type = DocGridType::SnapToChars)).into_any_element()]),
                     )
                     .child(heading("docx.page-setup.genko-style"))
                     .child(
-                        radio_group().layout(RadioGroupLayout::Column)
-                            .child(choice("genko-none", p.genko.is_none(), "docx.page-setup.genko-none", |p| p.genko = None))
-                            .child(choice("genko-grid", p.genko == Some(GenkoStyle::Grid), "docx.page-setup.genko-grid", |p| p.genko = Some(GenkoStyle::Grid)))
-                            .child(choice("genko-underline", p.genko == Some(GenkoStyle::Underline), "docx.page-setup.genko-underline", |p| p.genko = Some(GenkoStyle::Underline)))
-                            .child(choice("genko-frame", p.genko == Some(GenkoStyle::Frame), "docx.page-setup.genko-frame", |p| p.genko = Some(GenkoStyle::Frame))),
+                        crate::shell::chrome::radio_group_row("", vec![(choice("genko-none", p.genko.is_none(), "docx.page-setup.genko-none", |p| p.genko = None)).into_any_element(), (choice("genko-grid", p.genko == Some(GenkoStyle::Grid), "docx.page-setup.genko-grid", |p| p.genko = Some(GenkoStyle::Grid))).into_any_element(), (choice("genko-underline", p.genko == Some(GenkoStyle::Underline), "docx.page-setup.genko-underline", |p| p.genko = Some(GenkoStyle::Underline))).into_any_element(), (choice("genko-frame", p.genko == Some(GenkoStyle::Frame), "docx.page-setup.genko-frame", |p| p.genko = Some(GenkoStyle::Frame))).into_any_element()]),
                     )
                     .children(p.genko.map(|_| {
                         v_flex().gap_1().child(heading("docx.page-setup.genko-color")).child(
-                            radio_group().layout(RadioGroupLayout::Flow)
-                                .child(choice("genko-color-green", p.genko_color == GenkoPaper::DEFAULT_COLOR, "docx.page-setup.genko-color-green", |p| p.genko_color = GenkoPaper::DEFAULT_COLOR))
-                                .child(choice("genko-color-black", p.genko_color == Rgb(0x000000), "docx.page-setup.genko-color-black", |p| p.genko_color = Rgb(0x000000)))
-                                .child(choice("genko-color-red", p.genko_color == Rgb(0xFF0000), "docx.page-setup.genko-color-red", |p| p.genko_color = Rgb(0xFF0000)))
-                                .child(choice("genko-color-blue", p.genko_color == Rgb(0x0000FF), "docx.page-setup.genko-color-blue", |p| p.genko_color = Rgb(0x0000FF)))
-                                .child(choice("genko-color-gray", p.genko_color == Rgb(0x808080), "docx.page-setup.genko-color-gray", |p| p.genko_color = Rgb(0x808080))),
+                            crate::shell::chrome::radio_group_row("", vec![(choice("genko-color-green", p.genko_color == GenkoPaper::DEFAULT_COLOR, "docx.page-setup.genko-color-green", |p| p.genko_color = GenkoPaper::DEFAULT_COLOR)).into_any_element(), (choice("genko-color-black", p.genko_color == Rgb(0x000000), "docx.page-setup.genko-color-black", |p| p.genko_color = Rgb(0x000000))).into_any_element(), (choice("genko-color-red", p.genko_color == Rgb(0xFF0000), "docx.page-setup.genko-color-red", |p| p.genko_color = Rgb(0xFF0000))).into_any_element(), (choice("genko-color-blue", p.genko_color == Rgb(0x0000FF), "docx.page-setup.genko-color-blue", |p| p.genko_color = Rgb(0x0000FF))).into_any_element(), (choice("genko-color-gray", p.genko_color == Rgb(0x808080), "docx.page-setup.genko-color-gray", |p| p.genko_color = Rgb(0x808080))).into_any_element()]),
                         )
                     }))
-                    .child(aligned_row("grid-chars", text("docx.help-panels.characters"), &p.chars, text("docx.paragraph-panel.characters"), SpinnerSpec::new(1.0).range(1.0, 999.0).integer_only(), !chars_on))
-                    .child(aligned_row("grid-char-space", text("docx.help-panels.character-pitch"), &p.char_space, "pt".into(), SpinnerSpec::new(0.5).range(0.0, 1584.0), !chars_on))
-                    .child(aligned_row("grid-lines-input", text("docx.help-panels.lines"), &p.lines, text("_xlsx.row"), SpinnerSpec::new(1.0).range(1.0, 999.0).integer_only(), !lines_on))
-                    .child(aligned_row("grid-line-pitch", text("docx.help-panels.line-pitch"), &p.line_pitch, "pt".into(), SpinnerSpec::new(0.5).range(0.0, 1584.0), !lines_on));
+                    .child(aligned_row("grid-chars", text("docx.help-panels.characters"), &p.chars, text("docx.paragraph-panel.characters"), SpinnerSpec::new(1.0, ROW_DIGITS).range(1.0, 999.0).integer_only(), !chars_on))
+                    .child(aligned_row("grid-char-space", text("docx.help-panels.character-pitch"), &p.char_space, "pt".into(), SpinnerSpec::new(0.5, ROW_DIGITS).range(0.0, 1584.0), !chars_on))
+                    .child(aligned_row("grid-lines-input", text("docx.help-panels.lines"), &p.lines, text("_xlsx.row"), SpinnerSpec::new(1.0, ROW_DIGITS).range(1.0, 999.0).integer_only(), !lines_on))
+                    .child(aligned_row("grid-line-pitch", text("docx.help-panels.line-pitch"), &p.line_pitch, "pt".into(), SpinnerSpec::new(0.5, ROW_DIGITS).range(0.0, 1584.0), !lines_on));
             }
             TAB_MARGINS => {
                 for i in 0..5 {
@@ -710,36 +750,36 @@ impl SlideEditor {
                 }
                 body = body
                     .child(v_flex().gap_1().child(heading("fix.help-panels.gutter-position")).child(
-                        radio_group().layout(RadioGroupLayout::Flow)
-                            .child(choice("gutter-left", !p.gutter_at_top, "_shell.left", |p| p.gutter_at_top = false))
-                            .child(choice("gutter-top", p.gutter_at_top, "_shell.top", |p| p.gutter_at_top = true)),
+                        seg_row()
+                            .child(seg_choice("gutter-left", !p.gutter_at_top, "_shell.left", |p| p.gutter_at_top = false))
+                            .child(seg_choice("gutter-top", p.gutter_at_top, "_shell.top", |p| p.gutter_at_top = true)),
                     ))
                     .child(heading("docx.page-setup.orientation"))
                     .child(
-                        radio_group().layout(RadioGroupLayout::Flow)
-                            .child(orientation("orientation-portrait", false, "docx.page.portrait"))
-                            .child(orientation("orientation-landscape", true, "docx.page.landscape")),
+                        seg_row()
+                            .child(seg_orientation("orientation-portrait", false, "docx.page.portrait"))
+                            .child(seg_orientation("orientation-landscape", true, "docx.page.landscape")),
                     )
                     .child(heading("docx.page.multiple-pages"))
                     .child(
-                        radio_group().layout(RadioGroupLayout::Flow)
-                            .child(choice("page-normal", p.multiple_pages == MultiplePages::Normal, "docx.page.multiple-pages.normal", |p| {
+                        seg_row()
+                            .child(seg_choice("page-normal", p.multiple_pages == MultiplePages::Normal, "docx.page.multiple-pages.normal", |p| {
                                 p.multiple_pages = MultiplePages::Normal;
                                 p.mirror = false;
                             }))
-                            .child(choice("page-mirror", p.multiple_pages == MultiplePages::MirrorMargins, "docx.page.multiple-pages.mirror-margins", |p| {
+                            .child(seg_choice("page-mirror", p.multiple_pages == MultiplePages::MirrorMargins, "docx.page.multiple-pages.mirror-margins", |p| {
                                 p.multiple_pages = MultiplePages::MirrorMargins;
                                 p.mirror = true;
                             }))
-                            .child(choice("page-book-fold", p.multiple_pages == MultiplePages::BookFold, "docx.page.multiple-pages.book-fold", |p| {
+                            .child(seg_choice("page-book-fold", p.multiple_pages == MultiplePages::BookFold, "docx.page.multiple-pages.book-fold", |p| {
                                 p.multiple_pages = MultiplePages::BookFold;
                                 p.mirror = true;
                             }))
-                            .child(choice("page-reverse-book-fold", p.multiple_pages == MultiplePages::ReverseBookFold, "docx.page.multiple-pages.reverse-book-fold", |p| {
+                            .child(seg_choice("page-reverse-book-fold", p.multiple_pages == MultiplePages::ReverseBookFold, "docx.page.multiple-pages.reverse-book-fold", |p| {
                                 p.multiple_pages = MultiplePages::ReverseBookFold;
                                 p.mirror = true;
                             }))
-                            .child(choice("page-two-on-one", p.multiple_pages == MultiplePages::TwoOnOne, "docx.page.multiple-pages.two-on-one", |p| {
+                            .child(seg_choice("page-two-on-one", p.multiple_pages == MultiplePages::TwoOnOne, "docx.page.multiple-pages.two-on-one", |p| {
                                 p.multiple_pages = MultiplePages::TwoOnOne;
                                 p.mirror = false;
                             })),
@@ -750,7 +790,7 @@ impl SlideEditor {
                         text("docx.page.book-fold-sheets"),
                         &p.book_fold_sheets,
                         text("docx.help-panels.book-fold-sheets-hint"),
-                        SpinnerSpec::new(4.0).range(0.0, 1024.0).integer_only(),
+                        SpinnerSpec::new(4.0, ROW_DIGITS).range(0.0, 1024.0).integer_only(),
                         false,
                     ));
                 }
@@ -766,7 +806,7 @@ impl SlideEditor {
                     .iter()
                     .enumerate()
                     .map(|(i, &(key, _, _))| {
-                        crate::shell::chrome::DropdownItem::new(text(key)).checked(current == Some(i)).on_select(Rc::new(move |e: &mut SlideEditor, w, cx| e.page_setup_paper(i, w, cx)))
+                        crate::shell::chrome::DropdownItem::new(text(key)).checked(current == Some(i)).on_select(Rc::new(move |e: &mut BaseEditor, w, cx| e.page_setup_paper(i, w, cx)))
                     })
                     .collect();
                 let label = text(current.map_or("docx.page-setup.paper-custom", |i| PAPERS[i].0));
@@ -778,24 +818,22 @@ impl SlideEditor {
             _ => {
                 body = body.child(heading("fix.help-panels.header-footer-edge")).child(field(5)).child(field(6));
                 body = body.child(heading("_shell.vertical-alignment")).child(
-                    h_flex()
-                        .gap_1()
-                        .flex_wrap()
-                        .child(choice("valign-top", p.v_align == PageVAlign::Top, "fix.help-panels.top", |p| p.v_align = PageVAlign::Top))
-                        .child(choice("valign-center", p.v_align == PageVAlign::Center, "fix.help-panels.center", |p| p.v_align = PageVAlign::Center))
-                        .child(choice("valign-bottom", p.v_align == PageVAlign::Bottom, "fix.help-panels.bottom", |p| p.v_align = PageVAlign::Bottom))
-                        .child(choice("valign-both", p.v_align == PageVAlign::Both, "_shell.justify", |p| p.v_align = PageVAlign::Both)),
+                    seg_row()
+                        .child(seg_choice("valign-top", p.v_align == PageVAlign::Top, "fix.help-panels.top", |p| p.v_align = PageVAlign::Top))
+                        .child(seg_choice("valign-center", p.v_align == PageVAlign::Center, "fix.help-panels.center", |p| p.v_align = PageVAlign::Center))
+                        .child(seg_choice("valign-bottom", p.v_align == PageVAlign::Bottom, "fix.help-panels.bottom", |p| p.v_align = PageVAlign::Bottom))
+                        .child(seg_choice("valign-both", p.v_align == PageVAlign::Both, "_shell.justify", |p| p.v_align = PageVAlign::Both)),
                 );
                 body = body
                     .child(heading("_xlsx.page-number"))
-                    .child(aligned_row("start", text("fix.help-panels.start"), &p.start, text("docx.help-panels.blank-continue"), SpinnerSpec::new(1.0).range(1.0, 32767.0).integer_only(), false));
+                    .child(aligned_row("start", text("fix.help-panels.start"), &p.start, "".into(), SpinnerSpec::new(1.0, ROW_DIGITS).range(1.0, 32767.0).integer_only(), false));
             }
         }
         // 適用先 (every tab).
         body = body.child(heading("docx.page-setup.apply-to")).child(
-            radio_group().layout(RadioGroupLayout::Flow)
-                .child(choice("scope-all", p.apply_all, "docx.page-setup.apply-all", |p| p.apply_all = true))
-                .child(choice("scope-section", !p.apply_all, "docx.page-setup.apply-section", |p| p.apply_all = false)),
+            seg_row()
+                .child(seg_choice("scope-all", p.apply_all, "docx.page-setup.apply-all", |p| p.apply_all = true))
+                .child(seg_choice("scope-section", !p.apply_all, "docx.page-setup.apply-section", |p| p.apply_all = false)),
         );
         let footer = crate::shell::chrome::action_bar()
             .action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("page-setup-apply", text("OK"), crate::shell::chrome::ActionButtonKind::Primary)

@@ -35,7 +35,9 @@ fn autospace_is_between_japanese_and_the_letters_of_word() {
             for it in &page.items {
                 if let Item::Text { x, text, offsets, font, size, .. } = it {
                     for (k, c) in text.chars().enumerate() {
-                        chars.push((c, x + offsets[k], e.resources.text_width(&c.to_string(), font, *size), *size));
+                        // The advance of the glyph as the layout takes it: Windows' 游明朝's for an ASCII character where the system drew another font for it (`yumin_advance_em`, a Mac's YuMincho; GitHub issue #328).
+                        let table = (c.is_ascii() && !c.is_ascii_control() && crate::render::font_metrics::yumin_is_stood_in("游明朝", &font.family)).then(|| crate::render::font_metrics::yumin_advance_em(crate::render::font_metrics::YuminFace::Regular, c)).flatten();
+                        chars.push((c, x + offsets[k], table.map_or_else(|| e.resources.text_width(&c.to_string(), font, *size), |em| em * *size), *size));
                     }
                 }
             }

@@ -14,7 +14,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 fn workbook_source() {
     crate::shell::read_file::register_query_workbook_loader();
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    let path = crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx");
+    let path = crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx");
     let m = format!(
         "let\n    ソース = Excel.Workbook(File.Contents(\"{}\"), null, true),\n    Data_Sheet = ソース{{[Item=\"月次売上\",Kind=\"Sheet\"]}}[Data]\nin\n    Data_Sheet", // i18n-ok（Excel が書く M の試験データ（手順名・シート名）。迷った：試験用の入力）
         path.display()
@@ -42,7 +42,7 @@ fn workbook_source() {
 fn workbook_by_the_interpreter() {
     crate::shell::read_file::register_query_workbook_loader();
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    let path = crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx");
+    let path = crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx");
     let m = |use_headers: &str| {
         format!(
             "let\n    ソース = Excel.Workbook(File.Contents(\"{}\"), {use_headers}, true),\n    Data_Sheet = ソース{{[Item=\"月次売上\",Kind=\"Sheet\"]}}[Data]\nin\n    Data_Sheet", // i18n-ok（Excel が書く M の試験データ）

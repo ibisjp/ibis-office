@@ -7,11 +7,12 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::v_flex;
 use ibis_doc_model::{Color, Command, EmuSize, Fill, Rgb, ShapeId, ShapeKind, SlideId, Stroke};
 use crate::shell::chrome::{self, MenuEntry, SidebarPanel, SpinnerSpec};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 use crate::shell::effect_editor::{self, EffectEditor, EffectHooks, EffectModel, SECTIONS};
 use crate::shell::shape_format_pane::{self as pane, DashUi};
+use ibis_doc_model::transparency::{self, Target};
 
 pub(crate) struct SidebarSettings {
     key: (SlideId, Vec<ShapeId>),
@@ -32,41 +33,43 @@ fn hooks_effects() -> EffectHooks {
     }
 }
 /// The decoration the first selected shape (and its first run) has; the text part is empty for a shape without text.
-fn effect_model(editor: &SlideEditor) -> Option<EffectModel> {
+fn effect_model(editor: &BaseEditor) -> Option<EffectModel> {
     EffectModel::of_shape(editor.selected_shapes().into_iter().next()?)
 }
 fn effect_flags(m: &EffectModel) -> [bool; SECTIONS] {m.flags()}
 /// The colour the text of the first selected shape has (its first run's, or the body's).
-fn text_color(editor: &SlideEditor) -> String {
+fn text_color(editor: &BaseEditor) -> String {
     let Some(shape) = editor.selected_shapes().into_iter().next() else {return String::new()};
     let Some(body) = shape.text_body() else {return String::new()};
     let rgb = body.paragraphs.iter().flat_map(|p| p.runs.iter()).next().and_then(|r| r.style.color).unwrap_or(body.style.color);
     format!("{:06X}", rgb.0)
 }
 /// The size (points) the text of the first selected shape has (its first run's, or the body's).
-fn text_size(editor: &SlideEditor) -> String {
+fn text_size(editor: &BaseEditor) -> String {
     let Some(shape) = editor.selected_shapes().into_iter().next() else {return String::new()};
     let Some(body) = shape.text_body() else {return String::new()};
     let size = body.paragraphs.iter().flat_map(|p| p.runs.iter()).next().and_then(|r| r.style.font_size).unwrap_or(body.style.font_size);
     number(size as f64/100.)
 }
 /// The dash pattern the first selected shape's outline has.
-fn dash_of(editor: &SlideEditor) -> ibis_doc_model::LineDash {
+fn dash_of(editor: &BaseEditor) -> ibis_doc_model::LineDash {
     match editor.selected_shapes().into_iter().next().map(|s| &s.kind) {Some(ShapeKind::Auto(a)) => a.stroke.as_ref().map_or(ibis_doc_model::LineDash::Solid, |s| s.dash), _ => ibis_doc_model::LineDash::Solid}
 }
+/// What the transparency field of `target` shows (empty when the selected shape has nothing there).
+fn transparency_text(editor: &BaseEditor, target: Target) -> String {editor.selected_transparency_text(target).unwrap_or_default()}
 fn number(value: f64) -> String {format!("{value:.4}").trim_end_matches('0').trim_end_matches('.').to_string()}
 fn color(fill: &Fill) -> String {if let Fill::Solid(c) = fill {format!("{:06X}", c.rgb.0)} else {String::new()}}
-fn values(editor: &SlideEditor) -> Vec<String> {
+fn values(editor: &BaseEditor) -> Vec<String> {
     if let Some(shape) = editor.selected_shapes().first() {
         let (fill, stroke) = match &shape.kind {
             ShapeKind::Auto(a) => (color(&a.fill), a.stroke.as_ref().map(|s|format!("{:06X}",s.color.rgb.0)).unwrap_or_default()),
             _ => (String::new(), String::new()),
         };
         let width = match &shape.kind {ShapeKind::Auto(a) => a.stroke.as_ref().map(|s|number(s.width as f64/12_700.)).unwrap_or_else(||"0.75".into()), _ => String::new()};
-        vec![number(shape.frame.width as f64/360_000.), number(shape.frame.height as f64/360_000.), number(shape.rotation as f64/60_000.), number(shape.frame.x as f64/360_000.), number(shape.frame.y as f64/360_000.), fill, stroke, text_color(editor), width, text_size(editor)]
+        vec![number(shape.frame.width as f64/360_000.), number(shape.frame.height as f64/360_000.), number(shape.rotation as f64/60_000.), number(shape.frame.x as f64/360_000.), number(shape.frame.y as f64/360_000.), fill, stroke, text_color(editor), width, text_size(editor), transparency_text(editor,Target::Fill), transparency_text(editor,Target::Line), transparency_text(editor,Target::Picture)]
     } else {
         let size = editor.presentation().slide_size;
-        vec![number(size.width as f64/360_000.), number(size.height as f64/360_000.), String::new(), String::new(), String::new(), color(&editor.slide().background), String::new(), String::new(), String::new(), String::new()]
+        vec![number(size.width as f64/360_000.), number(size.height as f64/360_000.), String::new(), String::new(), String::new(), color(&editor.slide().background), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new()]
     }
 }
 fn parsed_color(value: &str) -> Option<Option<Color>> {
@@ -76,12 +79,18 @@ fn parsed_color(value: &str) -> Option<Option<Color>> {
     u32::from_str_radix(value,16).ok().map(|v|Some(Color::opaque(Rgb(v))))
 }
 #[ibis_office_macros::editor_ext(SidebarSettingsExt)]
-impl SlideEditor {
+impl BaseEditor {
     fn apply_sidebar_setting(&mut self, field: usize, raw: &str, window: &mut Window, cx: &mut Context<Self>) {
         let ids = self.selected_ids();
         let key = (self.current_slide, ids.clone());
         if !self.pptx().and_then(|s|s.sidebar_settings.as_ref()).is_some_and(|s|s.key == key) {return;}
-        if field == 8 {
+        if field >= 10 {
+            // The transparency of the fill, the outline or the picture (GitHub issue #365): the shared commands of `shape_editing`.
+            let Some(percent) = transparency::percent_of_text(raw) else {return;};
+            let target = [Target::Fill, Target::Line, Target::Picture][field - 10];
+            let commands = self.selected_transparency_commands(target, percent);
+            self.run(commands,cx);
+        } else if field == 8 {
             let Ok(pt) = raw.trim().parse::<f64>() else {return;};
             if !pt.is_finite() || pt <= 0. || pt > 1584. {return;}
             let width = (pt*12_700.).round() as i64;
@@ -111,10 +120,12 @@ impl SlideEditor {
                 let commands = ids.into_iter().filter_map(|id| {
                     let shape = self.slide().shape(id)?;
                     let ShapeKind::Auto(auto) = &shape.kind else {return None;};
+                    // The colour is chosen, the transparency the shape has is not: it is kept (GitHub issue #365).
                     if field == 5 {
-                        (auto.fill != fill).then(||Command::SetFill {slide:self.current_slide,shape:id,fill:fill.clone()})
+                        let fill = match (&auto.fill, color) {(Fill::Solid(old),Some(color)) => Fill::Solid(old.with_rgb_keeping_alpha(color.rgb)), _ => fill.clone()};
+                        (auto.fill != fill).then(||Command::SetFill {slide:self.current_slide,shape:id,fill})
                     } else {
-                        let stroke = color.map(|color|{let mut stroke = auto.stroke.clone().unwrap_or_else(||Stroke::solid(color,12_700));stroke.color=color;stroke});
+                        let stroke = color.map(|color|{let mut stroke = auto.stroke.clone().unwrap_or_else(||Stroke::solid(color,12_700));stroke.color=stroke.color.with_rgb_keeping_alpha(color.rgb);stroke});
                         (auto.stroke != stroke).then(||Command::SetStroke {slide:self.current_slide,shape:id,stroke})
                     }
                 }).collect();
@@ -151,7 +162,7 @@ impl SlideEditor {
     /// The decoration fields changed: write what differs from what was shown (shape effects, and the text's outline, shadow, glow).
     fn apply_sidebar_effects(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(st)=self.pptx().and_then(|s|s.sidebar_settings.as_ref()).and_then(|s|s.effects.as_ref()) else {return};
-        let Some(model)=effect_editor::model(&st.editor,&st.initial,&st.enabled,false,"",cx) else {return};
+        let Some(model)=effect_editor::model(&st.editor,&st.initial,&st.enabled,matches!(st.initial.fill,Fill::Linear{..}),"",cx) else {return};
         let initial=st.initial.clone();
         if model==initial {return;}
         let commands=self.selected_shapes().into_iter().filter_map(|shape| {
@@ -219,13 +230,13 @@ impl SlideEditor {
 }
 /// The layout and size dropdowns of the slide pane are this many times the usual dropdown width.
 const WIDE_DROPDOWN_SCALE:f32=1.5;
-fn wide_dropdown(id:&'static str,label:SharedString,entries:Vec<MenuEntry>,cx:&Context<SlideEditor>)->AnyElement {
-    chrome::Dropdown::from_entries(id,label,entries,true,0,&cx.weak_entity()).button_width(chrome::FIELD_WIDTH*WIDE_DROPDOWN_SCALE).into_any_element()
+fn wide_dropdown(id:&'static str,label:SharedString,entries:Vec<MenuEntry>,cx:&Context<BaseEditor>)->AnyElement {
+    chrome::Dropdown::from_entries(id,label,entries,true,0,&cx.weak_entity()).wide().into_any_element()
 }
-fn dropdown(id:&'static str,label:SharedString,entries:Vec<MenuEntry>,cx:&Context<SlideEditor>)->AnyElement {
+fn dropdown(id:&'static str,label:SharedString,entries:Vec<MenuEntry>,cx:&Context<BaseEditor>)->AnyElement {
     chrome::Dropdown::from_entries(id,label,entries,true,0,&cx.weak_entity()).into_any_element()
 }
-pub(crate) fn sidebar(editor:&mut SlideEditor,window:&mut Window,cx:&mut Context<SlideEditor>)->Option<SidebarPanel> {
+pub(crate) fn sidebar(editor:&mut BaseEditor,window:&mut Window,cx:&mut Context<BaseEditor>)->Option<SidebarPanel> {
     editor.ensure_sidebar_settings(window,cx);
     let state=editor.pptx()?.sidebar_settings.as_ref()?;let fields=state.fields.clone();let selected=!state.key.1.is_empty();
     if selected {return Some(shape_format(editor,fields,cx));}
@@ -246,19 +257,22 @@ pub(crate) fn sidebar(editor:&mut SlideEditor,window:&mut Window,cx:&mut Context
     }
     let labels=[text("_shell.width"),text("_shell.height")];
     for (index,label) in labels.into_iter().enumerate() {
-        let spec=SpinnerSpec::new(0.1).min(2.54);
+        let spec=SpinnerSpec::new(0.1, 6).min(2.54);
         body=body.child(chrome::text_field_row(label,chrome::text_field(&fields[index]).unit("cm",px(24.)).spinner(SharedString::from(format!("pptx-sidebar-field-{index}")),spec,cx,|_,_,_,_|{})));
     }
     Some(SidebarPanel {title:text("_shell.slide"),body:body.into_any_element()})
 }
 /// The selected shape's pane: the shared 図形の書式 pane (the same as the document and sheet screens'), with this screen's fields.
-fn shape_format(editor:&SlideEditor,fields:Vec<Entity<InputState>>,cx:&mut Context<SlideEditor>)->SidebarPanel {
+fn shape_format(editor:&BaseEditor,fields:Vec<Entity<InputState>>,cx:&mut Context<BaseEditor>)->SidebarPanel {
     let (is_auto,has_text)=editor.selected_shapes().first().map(|s|(matches!(s.kind,ShapeKind::Auto(_)),s.text_body().is_some())).unwrap_or((false,false));
     let shared=pane::ShapeFormatFields {
         unit:pane::SizeUnit::Centimetre,
         width:fields[0].clone(),height:fields[1].clone(),rotation:Some(fields[2].clone()),left:Some(fields[3].clone()),top:Some(fields[4].clone()),
         fill:is_auto.then(||fields[5].clone()),line:is_auto.then(||fields[6].clone()),line_width:is_auto.then(||fields[8].clone()),
         font_size:has_text.then(||fields[9].clone()),text_color:has_text.then(||fields[7].clone()),
+        fill_transparency:editor.selected_transparency_text(Target::Fill).map(|_|fields[10].clone()),
+        line_transparency:editor.selected_transparency_text(Target::Line).map(|_|fields[11].clone()),
+        picture_transparency:editor.selected_transparency_text(Target::Picture).map(|_|fields[12].clone()),
     };
     let hooks=pane::ShapeFormatHooks {
         set_tab:|e,index|{if let Some(st)=e.pptx_mut().and_then(|s|s.sidebar_settings.as_mut()).and_then(|s|s.effects.as_mut()) {st.editor.tab=index;}},
@@ -276,6 +290,6 @@ fn shape_format(editor:&SlideEditor,fields:Vec<Entity<InputState>>,cx:&mut Conte
     };
     pane::shape_format_panel(spec,cx)
 }
-fn state_effects(editor:&SlideEditor)->Option<(&EffectEditor,[bool;SECTIONS],usize)> {
+fn state_effects(editor:&BaseEditor)->Option<(&EffectEditor,[bool;SECTIONS],usize)> {
     let st=editor.pptx()?.sidebar_settings.as_ref()?.effects.as_ref()?;Some((&st.editor,st.enabled,st.editor.tab))
 }

@@ -17,7 +17,7 @@ fn playing(s: &mut Scenario) -> bool {
 
 fn plays_and_stops() {
     let mut s = Scenario::open("test/editing/pptx-plan.pptx");
-    let wav = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/clip-tone.wav")).expect("a wav file");
+    let wav = std::fs::read(crate::shell::scenario::fixture("test/editing/clip-tone.wav")).expect("a wav file");
     let ids: Vec<_> = s.with(|e, _| e.presentation().slides.iter().map(|sl| sl.id).collect());
     assert!(ids.len() >= 4);
     // Slide 2 comes in with a sound (the wav embedded), slide 3 with none, slide 4 stops it.

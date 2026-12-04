@@ -12,9 +12,32 @@ thread_local! {
     static COLLECT_INPUTS:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};
     static INPUTS:std::cell::RefCell<Vec<WeakEntity<gpui_kit::component::input::InputState>>>=const{std::cell::RefCell::new(Vec::new())};
     static SAVE_AS:std::cell::Cell<Option<u32>>=const{std::cell::Cell::new(None)};
+    static ANSWER_PATH:std::cell::RefCell<Option<std::path::PathBuf>>=const{std::cell::RefCell::new(None)};
     static FOCUS:std::cell::RefCell<BTreeMap<String,FocusHandle>>=const{std::cell::RefCell::new(BTreeMap::new())};
     static BOUNDS:std::cell::RefCell<BTreeMap<String,Bounds<Pixels>>>=const{std::cell::RefCell::new(BTreeMap::new())};
+    /// Whether a probed button was hovered when it was last drawn (the window's own answer: `Hitbox::is_hovered`).
+    static HOVERED:std::cell::RefCell<BTreeMap<String,bool>>=const{std::cell::RefCell::new(BTreeMap::new())};
+    /// The radios and check boxes drawn: key -> (on, disabled), as of the last frame (K0134: every converted control is pressed by one scenario and must change).
+    static TOGGLES:std::cell::RefCell<BTreeMap<String,(bool,bool,bool)>>=const{std::cell::RefCell::new(BTreeMap::new())};
+    /// What each drawn part is, by the call that recorded it: `button` (`observe`), `control` (`observe_control`), `bounds` (`record_bounds`, `probe_child`: a place, a pane, a handle).
+    static PART_KINDS:std::cell::RefCell<BTreeMap<String,&'static str>>=const{std::cell::RefCell::new(BTreeMap::new())};
 }
+/// What kind of part `id` is, as the call that recorded its bounds says: `button`, `control`, `bounds`, or `toggle` (a radio or check box). `None`: not drawn in the last frame.
+pub fn kind_of(id:&str)->Option<&'static str>{
+    if TOGGLES.with(|m|m.borrow().contains_key(id)){return Some("toggle");}
+    PART_KINDS.with(|m|m.borrow().get(id).copied())
+}
+/// A radio button or a check box was drawn (`chrome::radio_button`, `chrome::checkbox_button`).
+pub fn record_toggle(id:&ElementId,on:bool,disabled:bool,radio:bool){
+    if !ENABLED.with(|x|x.get()){return;}
+    let key=match id{ElementId::Name(n)=>n.to_string(),other=>format!("{other:?}")};
+    TOGGLES.with(|m|{m.borrow_mut().insert(key,(on,disabled,radio));});
+}
+/// The radios and check boxes drawn in the last frame: (key, on, disabled, radio).
+pub fn toggles()->Vec<(String,bool,bool,bool)>{
+    TOGGLES.with(|m|m.borrow().iter().map(|(k,v)|(k.clone(),v.0,v.1,v.2)).collect())
+}
+pub fn toggle_of(id:&str)->Option<(bool,bool,bool)>{TOGGLES.with(|m|m.borrow().get(id).copied())}
 pub struct Probe { previous: bool, previous_dry: bool }
 impl Probe {
     pub fn new() -> Self {
@@ -51,6 +74,8 @@ pub fn dry_run(on:bool){DRY.with(|d|d.set(on));}
 pub fn clear() {
     FOCUS.with(|m| m.borrow_mut().clear());
     BOUNDS.with(|m| m.borrow_mut().clear());
+    TOGGLES.with(|m| m.borrow_mut().clear());
+    PART_KINDS.with(|m| m.borrow_mut().clear());
 }
 pub fn bounds(id: &str) -> Option<Bounds<Pixels>> {
     BOUNDS.with(|m| m.borrow().get(id).copied())
@@ -59,12 +84,17 @@ pub fn bounds(id: &str) -> Option<Bounds<Pixels>> {
 pub fn record_bounds(id: &str, bounds: Bounds<Pixels>) {
     if ENABLED.with(|enabled| enabled.get()) {
         BOUNDS.with(|all| { all.borrow_mut().insert(id.to_owned(), bounds); });
+        PART_KINDS.with(|all| { all.borrow_mut().entry(id.to_owned()).or_insert("bounds"); });
     }
+}
+/// Whether the probed button `id` was hovered in the last frame it was drawn in.
+pub fn hovered(id: &str) -> Option<bool> {
+    HOVERED.with(|m| m.borrow().get(id).copied())
 }
 pub fn all() -> Vec<String> {
     BOUNDS.with(|m| m.borrow().keys().cloned().collect())
 }
-pub(crate) fn observe(button: Button, id: ElementId) -> Button {
+pub fn observe(button: Button, id: ElementId) -> Button {
     if !ENABLED.with(|x| x.get()) {
         return button;
     }
@@ -74,11 +104,17 @@ pub(crate) fn observe(button: Button, id: ElementId) -> Button {
     };
     button.relative().child(
         canvas(
-            |_, _, _| (),
-            move |b, _, _, _| {
+            |b, window, _| window.insert_hitbox(b, HitboxBehavior::Normal),
+            move |b, hitbox, window, _| {
                 BOUNDS.with(|m| {
                     m.borrow_mut().insert(key.clone(), b);
-                })
+                });
+                PART_KINDS.with(|m| {
+                    m.borrow_mut().insert(key.clone(), "button");
+                });
+                HOVERED.with(|m| {
+                    m.borrow_mut().insert(key.clone(), hitbox.is_hovered(window));
+                });
             },
         )
         .absolute()
@@ -88,9 +124,15 @@ pub(crate) fn observe(button: Button, id: ElementId) -> Button {
 pub fn observe_control(control:Stateful<Div>,id:ElementId)->Stateful<Div>{
  if !ENABLED.with(|x|x.get()){return control;}
  let key=match id{ElementId::Name(n)=>n.to_string(),other=>format!("{other:?}")};
- control.relative().child(canvas(|_,_,_|(),move|b,_,_,_|BOUNDS.with(|m|{m.borrow_mut().insert(key.clone(),b);})).absolute().inset_0())
+ control.relative().child(canvas(|b,window,_|window.insert_hitbox(b,HitboxBehavior::Normal),move|b,hitbox,window,_|{BOUNDS.with(|m|{m.borrow_mut().insert(key.clone(),b);});PART_KINDS.with(|m|{m.borrow_mut().insert(key.clone(),"control");});HOVERED.with(|m|{m.borrow_mut().insert(key.clone(),hitbox.is_hovered(window));});}).absolute().inset_0())
+}
+/// A child that records the bounds of its (relative) parent under `id` (K0133: rows and parts that are not buttons).
+pub fn probe_child(id: &'static str) -> impl IntoElement {
+    canvas(|_, _, _| (), move |b, _, _, _| record_bounds(id, b)).absolute().inset_0()
 }
 pub fn click(s: &mut Scenario, id: &str) {
+    // Where the button was when the dialog was last scrolled to bring it up: a button that does not move with the scroll is the footer's own (an action bar's), which is pressed where it is.
+    let mut scrolled_at: Option<f32> = None;
     for _ in 0..8 {
         let b = bounds(id).unwrap_or_else(|| panic!("button {id} not rendered: {:?}", all()));
         let dialog = s.with(|e, _| e.dialog.bounds);
@@ -100,7 +142,10 @@ pub fn click(s: &mut Scenario, id: &str) {
         // in reach where it is drawn (a dropdown opened low in a dialog lists its items below the dialog's bottom edge).
         let dialog = dialog.filter(|_| !id.contains("searchable-item-"));
         if let Some(d) = dialog {
-            if b.origin.y + b.size.height > d.origin.y + d.size.height - px(5.) {
+            // The dialog's footer (its action bar: 閉じる and the like) is over the bottom of its body: a control under it is not reached by a click.
+            let footer = s.with(|e, _| e.dialog.footer_height);
+            if b.origin.y + b.size.height > d.origin.y + d.size.height - footer - px(5.) && scrolled_at != Some(f32::from(b.origin.y)) {
+                scrolled_at = Some(f32::from(b.origin.y));
                 s.wheel(
                     (
                         f32::from(d.origin.x + d.size.width - px(18.)),
@@ -123,13 +168,42 @@ pub fn click(s: &mut Scenario, id: &str) {
                 continue;
             }
         }
+        // A right pane (no dialog over it) that scrolls: the control is brought into the workspace the same way.
+        // (The keyboard toolbar's buttons `kbd-…` are at the window's bottom over the pane, not in it: a wheel there is a mouse, which ends the touch mode and takes the toolbar away.) (The pane's own close button is in its header, which does not scroll: a workspace that starts below the header, the document screen's, would take it for scrolled out.)
+        if dialog.is_none() && !id.contains("searchable-item-") && id != "sidebar-close" && !id.starts_with("kbd-") {
+            let (open, workspace) = s.with(|e, _| (e.sidebar_open && !e.dialog.active, e.workspace_bounds));
+            if let (true, Some(w)) = (open, workspace) {
+                let x = f32::from(b.origin.x + b.size.width / 2.);
+                // Only a control of the pane that scrolls is brought in by scrolling it: one of the title row, above the workspace by design, is not (the AI's button there was scrolled for ever: "could not be brought
+                // into view", 2026-12-01). A control is the pane's when the place it has with the scroll taken off is inside the pane's own length (the title row's is above it).
+                let in_pane = s.with(|e, _| {
+                    let (pane, offset, max) = (e.sidebar_scroll.bounds(), e.sidebar_scroll.offset(), e.sidebar_scroll.max_offset());
+                    let layout_y = f32::from(b.origin.y) - f32::from(offset.y);
+                    let (top, bottom) = (f32::from(pane.top()), f32::from(pane.bottom()) + f32::from(max.y));
+                    b.origin.x >= pane.origin.x - px(2.) && b.origin.x + b.size.width <= pane.right() + px(2.) && layout_y >= top - 1.0 && layout_y <= bottom + 1.0
+                });
+                if in_pane && b.origin.x > w.origin.x + w.size.width / 2. {
+                    if b.origin.y + b.size.height > w.origin.y + w.size.height - px(5.) {
+                        s.wheel((x, f32::from(w.origin.y + px(120.))), -180.);
+                        s.settle();
+                        continue;
+                    }
+                    if b.origin.y < w.origin.y {
+                        s.wheel((x, f32::from(w.origin.y + px(120.))), 180.);
+                        s.settle();
+                        continue;
+                    }
+                }
+            }
+        }
         s.click((
             f32::from(b.origin.x + b.size.width / 2.),
             f32::from(b.origin.y + b.size.height / 2.),
         ));
         return;
     }
-    panic!("button {id} could not be brought into view");
+    let (b, d, footer) = (bounds(id), s.with(|e, _| e.dialog.bounds), s.with(|e, _| e.dialog.footer_height));
+    panic!("button {id} could not be brought into view: its bounds {b:?}, the dialog {d:?}, the dialog's footer {footer:?}");
 }
 
 pub fn input_scope(on: bool) {
@@ -169,13 +243,21 @@ pub(crate) fn save_as_caught() -> bool {
         None => false,
     })
 }
+/// Answer every dialog that asks where to write a file (`save::prompt_new_path`) with `path` (`None`: the dialog opens again), so that a scenario can save, copy and export to a place of its own.
+pub fn answer_paths_with(path: Option<std::path::PathBuf>) {
+    ANSWER_PATH.with(|c| *c.borrow_mut() = path);
+}
+/// The path a scenario answers the file dialogs with.
+pub(crate) fn answered_path() -> Option<std::path::PathBuf> {
+    ANSWER_PATH.with(|c| c.borrow().clone())
+}
 /// How many times save-as was asked while catching.
 pub fn save_as_asks() -> u32 {
     SAVE_AS.with(|c| c.get().unwrap_or(0))
 }
 
 /// The focus handle of a control the production code registers (the segment buttons), so a scenario can put the keyboard focus there.
-pub(crate) fn record_focus(id: &str, handle: FocusHandle) {
+pub fn record_focus(id: &str, handle: FocusHandle) {
     if ENABLED.with(|enabled| enabled.get()) {
         FOCUS.with(|all| { all.borrow_mut().insert(id.to_owned(), handle); });
     }

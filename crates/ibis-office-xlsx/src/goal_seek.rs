@@ -17,7 +17,7 @@ use ibis_doc_model::{CellEdit, CellInput, CellValue, Command, SheetCommand};
 
 use super::sheet_ui::parse_reference;
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -35,7 +35,7 @@ pub struct GoalSeekPanel {
 }
 
 #[ibis_office_macros::editor_ext(GoalSeek)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_goal_seek(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let input = |t: String, window: &mut Window, cx: &mut Context<Self>| {

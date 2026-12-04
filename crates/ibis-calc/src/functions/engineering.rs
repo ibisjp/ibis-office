@@ -51,7 +51,7 @@ pub(super) fn get(name: &str) -> Option<Func> {
         "IMLN" => |c, a| im1z(c, a, |z| z.ln()),
         "IMLOG10" => |c, a| im1z(c, a, |z| z.ln().map(|l| l.scale(1.0 / std::f64::consts::LN_10))),
         // Excel's IMLOG2(z) evaluates as IMDIV(IMLN(z), IMLN(2)); IMLN(2) text formats as "0.693147180559945".
-        "IMLOG2" => |c, a| im1z(c, a, |z| z.ln().map(|l| l.scale(1.0 / 0.693147180559945))),
+        "IMLOG2" => |c, a| im1z(c, a, |z| z.ln().map(|l| l.scale(1.0 / EXCEL_LN_2))),
         "IMSQRT" => |c, a| im1z(c, a, |z| Some(z.sqrt())),
         "IMSIN" => |c, a| im1z(c, a, |z| Some(z.sin())),
         "IMCOS" => |c, a| im1z(c, a, |z| Some(z.cos())),
@@ -223,6 +223,16 @@ fn shift(c: &mut Ctx, a: &[Expr], left: bool) -> Value {
 
 // ----- Bessel --------------------------------------------------------------
 
+/// ln 2 as Excel's IMLOG2 uses it: IMLOG2(z) is IMDIV(IMLN(z), IMLN(2)), and IMLN(2) text formats as "0.693147180559945" (15 significant digits), so the result is
+/// that quotient and not one by the exact `LN_2`. The value is kept as Excel gives it; clippy would have the exact constant (`approx_constant`).
+#[allow(clippy::approx_constant)]
+const EXCEL_LN_2: f64 = 0.693147180559945;
+
+/// 2/pi to 9 digits, as the Bessel functions' rational approximations here are written (`bessj0`, `bessj1`, `bessy0`, `bessy1`: sqrt(0.636619772/x)). The value is kept as it is, so that no result moves
+/// (clippy `approx_constant`).
+#[allow(clippy::approx_constant)]
+const EXCEL_TWO_OVER_PI: f64 = 0.636619772;
+
 fn bessel(c: &mut Ctx, a: &[Expr], f: fn(f64, i32) -> Result<f64, CellError>) -> Value {
     numeric(c, a, move |n| {
         let (x, order) = (n[0], n[1].trunc());
@@ -248,7 +258,7 @@ fn bessj0(x: f64) -> f64 {
         let xx = ax - 0.785398164;
         let ans1 = 1.0 + y * (-0.1098628627e-2 + y * (0.2734510407e-4 + y * (-0.2073370639e-5 + y * 0.2093887211e-6)));
         let ans2 = -0.1562499995e-1 + y * (0.1430488765e-3 + y * (-0.6911147651e-5 + y * (0.7621095161e-6 - y * 0.934945152e-7)));
-        (0.636619772 / ax).sqrt() * (xx.cos() * ans1 - z * xx.sin() * ans2)
+        (EXCEL_TWO_OVER_PI / ax).sqrt() * (xx.cos() * ans1 - z * xx.sin() * ans2)
     }
 }
 
@@ -266,7 +276,7 @@ fn bessj1(x: f64) -> f64 {
         let xx = ax - 2.356194491;
         let ans1 = 1.0 + y * (0.183105e-2 + y * (-0.3516396496e-4 + y * (0.2457520174e-5 + y * (-0.240337019e-6))));
         let ans2 = 0.04687499995 + y * (-0.2002690873e-3 + y * (0.8449199096e-5 + y * (-0.88228987e-6 + y * 0.105787412e-6)));
-        let ans = (0.636619772 / ax).sqrt() * (xx.cos() * ans1 - z * xx.sin() * ans2);
+        let ans = (EXCEL_TWO_OVER_PI / ax).sqrt() * (xx.cos() * ans1 - z * xx.sin() * ans2);
         if x < 0.0 { -ans } else { ans }
     }
 }
@@ -396,14 +406,14 @@ fn bessy0(x: f64) -> f64 {
         let y = x * x;
         let ans1 = -2957821389.0 + y * (7062834065.0 + y * (-512359803.6 + y * (10879881.29 + y * (-86327.92757 + y * 228.4622733))));
         let ans2 = 40076544269.0 + y * (745249964.8 + y * (7189466.438 + y * (47447.26470 + y * (226.1030244 + y * 1.0))));
-        (ans1 / ans2) + 0.636619772 * bessj0(x) * x.ln()
+        (ans1 / ans2) + EXCEL_TWO_OVER_PI * bessj0(x) * x.ln()
     } else {
         let z = 8.0 / x;
         let y = z * z;
         let xx = x - 0.785398164;
         let ans1 = 1.0 + y * (-0.1098628627e-2 + y * (0.2734510407e-4 + y * (-0.2073370639e-5 + y * 0.2093887211e-6)));
         let ans2 = -0.1562499995e-1 + y * (0.1430488765e-3 + y * (-0.6911147651e-5 + y * (0.7621095161e-6 - y * 0.934945152e-7)));
-        (0.636619772 / x).sqrt() * (xx.sin() * ans1 + z * xx.cos() * ans2)
+        (EXCEL_TWO_OVER_PI / x).sqrt() * (xx.sin() * ans1 + z * xx.cos() * ans2)
     }
 }
 
@@ -412,14 +422,14 @@ fn bessy1(x: f64) -> f64 {
         let y = x * x;
         let ans1 = x * (-0.4900604943e13 + y * (0.1275274390e13 + y * (-0.5153438139e11 + y * (0.7349264551e9 + y * (-0.4237922726e7 + y * 0.8511937935e4)))));
         let ans2 = 0.2499580570e14 + y * (0.4244419664e12 + y * (0.3733650367e10 + y * (0.2245904002e8 + y * (0.1020426050e6 + y * (0.3549632885e3 + y)))));
-        (ans1 / ans2) + 0.636619772 * (bessj1(x) * x.ln() - 1.0 / x)
+        (ans1 / ans2) + EXCEL_TWO_OVER_PI * (bessj1(x) * x.ln() - 1.0 / x)
     } else {
         let z = 8.0 / x;
         let y = z * z;
         let xx = x - 2.356194491;
         let ans1 = 1.0 + y * (0.183105e-2 + y * (-0.3516396496e-4 + y * (0.2457520174e-5 + y * (-0.240337019e-6))));
         let ans2 = 0.04687499995 + y * (-0.2002690873e-3 + y * (0.8449199096e-5 + y * (-0.88228987e-6 + y * 0.105787412e-6)));
-        (0.636619772 / x).sqrt() * (xx.sin() * ans1 + z * xx.cos() * ans2)
+        (EXCEL_TWO_OVER_PI / x).sqrt() * (xx.sin() * ans1 + z * xx.cos() * ans2)
     }
 }
 
@@ -445,6 +455,8 @@ fn bessely(x: f64, n: i32) -> Result<f64, CellError> {
     Ok(by)
 }
 
+// The -0.57721566 of the K0 polynomial is the 8-digit coefficient of the approximation (Abramowitz and Stegun 9.8.5), not the Euler constant itself: kept as it is (clippy `approx_constant`).
+#[allow(clippy::approx_constant)]
 fn besselk(x: f64, n: i32) -> Result<f64, CellError> {
     if x <= 0.0 || n < 0 {
         return Err(CellError::Num);

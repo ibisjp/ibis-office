@@ -57,6 +57,7 @@ fn outer_function(formula: &str) -> String {
 }
 
 /// Match calls through wrappers such as ARRAYTOTEXT; quoted text is not a call.
+// limit-ok: a checking tool that reads formulas the calc parser has already limited
 fn contains_function(expr: &Expr, names: &[String]) -> bool {
     match expr {
         Expr::Call {name,args} => names.contains(name) || args.iter().any(|x|contains_function(x,names)),

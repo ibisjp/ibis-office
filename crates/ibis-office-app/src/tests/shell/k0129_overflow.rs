@@ -1,0 +1,382 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) ibis inc.
+// Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+//! K0129 T37-T41 (`tasks/doc/test-design/K0129-ui-languages.md`): the UI's words in a long language do not overflow their boxes. Every one of the 19 languages on every one of the
+//! three editing screens, and on the start view, is drawn and what each window painted is read back (`ui_text_probe`: each line of text with the clip it was painted in); a line
+//! reaching past its clip is `cut`, one wholly outside it `hidden`, two crossing lines `overlap`. The findings are written as a table (language, screen, state, kind, text, px)
+//! to `target/k0129-overflow/<scenario>.tsv`, and the scenario fails while there is a `cut` or an `overlap`.
+//!
+//! * T37: the start view, the three editing screens, and 設定 (every page), in a window of 1280 x 800 and in the smallest window.
+//! * T38: every dialog, panel and window that an item of the menu bar (and its context menus and the Draw menu) opens, in a new empty document of each screen.
+//! * T39: every menu of the menu bar, opened.
+//! * T41: a narrow window (719 px) on a touch device: the bars at the bottom, scrolling.
+//!
+//! Run by hand (`IBIS_K0129_LANGS=de,ru` narrows to some languages; all 19 take hours): `--ignored shell::k0129_t37`.
+use std::fmt::Write as _;
+use gpui_kit::{SharedString, px};
+
+use crate::shell::i18n::{Language, LanguageSetting};
+use crate::shell::scenario::Scenario;
+use ibis_formats::Kind;
+
+use super::k0129_languages::{end_settings, settings_folder};
+use super::menu_every_item_scenarios::{bar_rows, handler_of};
+
+/// T37, T39, T40, T41: no cut and no overlap in any of the 19 languages (a few minutes each; `IBIS_K0129_LANGS` narrows them).
+pub(crate) fn all() -> Vec<(&'static str, fn())> {
+    vec![
+        ("shell::k0129_t37_no_ui_text_overflows_in_19_languages", t37 as fn()),
+        ("shell::k0129_t39_menus_fit_in_19_languages", t39),
+        ("shell::k0129_t40_infobars_and_questions_fit_in_19_languages", t40),
+        ("shell::k0129_t41_narrow_window_long_languages", t41),
+    ]
+}
+
+/// T38 (every dialog of the bar in 19 languages: it takes hours, run it in the morning slot) and the picture of a page for looking at a finding.
+pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
+    vec![("shell::k0129_t38_dialogs_fit_in_19_languages", t38 as fn()), ("shell::k0129_look_at_a_page_of_the_settings", look), ("shell::k0129_ink_beyond_the_advance_of_each_text", ink_beyond_advance)]
+}
+
+fn languages() -> Vec<Language> {
+    let only: Vec<String> = std::env::var("IBIS_K0129_LANGS").map(|v| v.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()).unwrap_or_default();
+    Language::ALL.into_iter().filter(|l| only.is_empty() || only.iter().any(|o| o == l.code())).collect()
+}
+
+/// The characters the words of `language` (and the English ones, which it falls back to) are made of: what a glyph is read back as.
+fn candidates(language: Language) -> String {
+    let base = crate::shell::scenario::repo_root().join("crates/ibis-office-base/i18n");
+    let mut out = String::new();
+    for code in [language.code(), "en"] {
+        if let Ok(dir) = std::fs::read_dir(base.join(code)) {
+            for f in dir.flatten() {
+                out.push_str(&std::fs::read_to_string(f.path()).unwrap_or_default());
+            }
+        }
+    }
+    out
+}
+
+/// The table of findings of a scenario.
+struct Table {
+    text: String,
+    cut: usize,
+    overlap: usize,
+    hidden: usize,
+    ellipsis: usize,
+    /// The probe of the buttons is on while the table is: the probe of the text asks it where the settings window's strip of tabs is (a strip that scrolls sideways clips its tabs at its edges).
+    _buttons: crate::shell::scenario::button_probe::Probe,
+    per_language: std::collections::BTreeMap<&'static str, (usize, usize)>,
+    scans: usize,
+}
+
+impl Table {
+    fn new() -> Self {
+        Self { text: String::from("language\tscreen\tstate\tkind\twindow\tx\ty\tpx\ttext\n"), cut: 0, overlap: 0, hidden: 0, ellipsis: 0, _buttons: crate::shell::scenario::button_probe::Probe::new(), per_language: Default::default(), scans: 0 }
+    }
+
+    /// Scans the screen now and adds what it finds.
+    fn scan(&mut self, s: &mut Scenario, language: Language, candidates: &str, screen: &str, state: &str) {
+        self.scan_in(s, language, candidates, screen, state, false);
+    }
+
+    /// As `scan`; `bars_scroll`: the bars scroll sideways (a narrow touch window).
+    fn scan_in(&mut self, s: &mut Scenario, language: Language, candidates: &str, screen: &str, state: &str, bars_scroll: bool) {
+        self.scans += 1;
+        // (What an earlier screen drew is forgotten: the strip is there only where this screen draws it.)
+        crate::shell::scenario::button_probe::clear();
+        for f in s.ui_text_findings_in(candidates, bars_scroll) {
+            let _ = writeln!(self.text, "{}\t{screen}\t{state}\t{}\t{}\t{:.0}\t{:.0}\t{:.1}\t{}", language.code(), f.kind, f.window, f.at.0, f.at.1, f.px, f.text.replace('\t', " ").replace('\n', " "));
+            let entry = self.per_language.entry(language.code()).or_default();
+            match f.kind {
+                "cut" => {
+                    self.cut += 1;
+                    entry.0 += 1;
+                }
+                "overlap" => {
+                    self.overlap += 1;
+                    entry.1 += 1;
+                }
+                "hidden" | "scrolled" => self.hidden += 1,
+                _ => self.ellipsis += 1,
+            }
+        }
+    }
+
+    fn finish(self, name: &str) {
+        let dir = crate::shell::scenario::repo_root().join("target/k0129-overflow");
+        std::fs::create_dir_all(&dir).ok();
+        let _ = std::fs::write(dir.join(format!("{name}.tsv")), &self.text);
+        let summary: Vec<String> = self.per_language.iter().map(|(l, (c, o))| format!("{l}: cut {c}, overlap {o}")).collect();
+        eprintln!("[{name}] {} screens scanned: cut {}, overlap {}, hidden {}, ellipsis {} (table: target/k0129-overflow/{name}.tsv)\n{}", self.scans, self.cut, self.overlap, self.hidden, self.ellipsis, summary.join("\n"));
+        end_settings();
+        assert!(self.cut == 0 && self.overlap == 0, "{name}: {} cut and {} overlapping lines of text:\n{}", self.cut, self.overlap, summary.join("\n"));
+    }
+}
+
+/// A window with a new empty document of `kind` showing `language`, `size` big.
+fn screen(kind: Kind, language: Language, size: (f32, f32)) -> Scenario {
+    let mut s = Scenario::new_document(kind);
+    s.update(move |_, _, cx| crate::shell::settings_dialog::choose_language(LanguageSetting::Fixed(language), cx));
+    s.size(size.0, size.1);
+    s.settle();
+    s
+}
+
+const KINDS: [(Kind, &str); 3] = [(Kind::Document, "docx"), (Kind::Workbook, "xlsx"), (Kind::Presentation, "pptx")];
+const SIZES: [(&str, (f32, f32)); 2] = [("1280x800", (1280., 800.)), ("480x320", (480., 320.))];
+
+/// 設定's pages: the ones listed on this OS.
+const SETTINGS_PAGES: std::ops::Range<usize> = 0..10;
+
+/// T37: the start view, each editing screen and each page of 設定, at two sizes.
+fn t37() {
+    let _ = settings_folder("k0129-t37");
+    let mut table = Table::new();
+    for language in languages() {
+        let words = candidates(language);
+        for (size_name, size) in SIZES {
+            let mut s = Scenario::start_view();
+            s.update(move |_, _, cx| crate::shell::settings_dialog::choose_language(LanguageSetting::Fixed(language), cx));
+            s.size(size.0, size.1);
+            s.settle();
+            table.scan(&mut s, language, &words, &format!("S1 start {size_name}"), "start");
+            drop(s);
+            for (kind, kind_name) in KINDS {
+                let mut s = screen(kind, language, size);
+                table.scan(&mut s, language, &words, &format!("S{} {kind_name} {size_name}", match kind { Kind::Document => 2, Kind::Workbook => 3, _ => 4 }), "base");
+                for page in SETTINGS_PAGES {
+                    s.update(move |e, w, cx| e.open_settings(page, w, cx));
+                    s.settle();
+                    table.scan(&mut s, language, &words, &format!("S5 settings {kind_name} {size_name}"), &format!("page {page}"));
+                }
+            }
+        }
+    }
+    table.finish("t37");
+}
+
+/// T38: everything that the lines of the bar open (a dialog, a panel, another window).
+fn t38() {
+    let _ = settings_folder("k0129-t38");
+    let mut table = Table::new();
+    for language in languages() {
+        let words = candidates(language);
+        for (kind, kind_name) in KINDS {
+            let mut s = screen(kind, language, (1280., 800.));
+            let rows = bar_rows(&mut s);
+            let mut seen = std::collections::HashSet::new();
+            let ids: Vec<_> = rows.iter().filter(|r| r.enabled && r.has_handler && r.id != "help.update-log" && seen.insert(r.id)).cloned().collect();
+            for row in ids {
+                let Some(handler) = handler_of(&mut s, row.id) else { continue };
+                crate::shell::external::take_launched();
+                eprintln!("[t38 {} {kind_name}] {}", language.code(), row.id);
+                s.update(|e, w, cx| handler(e, w, cx));
+                // An item that closes the window (the file's close, quit) leaves nothing to look at.
+                if s.window_count() == 0 {
+                    drop(s);
+                    s = screen(kind, language, (1280., 800.));
+                    continue;
+                }
+                // Only what opened something is a screen of its own: an item that changed the document alone is the base screen again.
+                let opened = s.with(|e, _| e.open_dialog_primary().is_some()) || s.window_count() != 1;
+                if opened {
+                    table.scan(&mut s, language, &words, &format!("S6 {kind_name}"), row.id);
+                }
+                for _ in 0..3 {
+                    s.key("escape");
+                }
+                s.update(|e, _, cx| e.close_menu(cx));
+                s.settle();
+                // (An item that changed the document leaves it to a fresh one: the next items are looked at in the state the screen starts in.)
+                if s.window_count() != 1 || s.with(|e, _| e.open_dialog_primary().is_some() || e.is_dirty()) {
+                    drop(s);
+                    s = screen(kind, language, (1280., 800.));
+                }
+            }
+        }
+    }
+    table.finish("t38");
+}
+
+/// T39: each menu of the bar opened (the static menus, then the context menus of this state).
+fn t39() {
+    let _ = settings_folder("k0129-t39");
+    let mut table = Table::new();
+    for language in languages() {
+        let words = candidates(language);
+        for (kind, kind_name) in KINDS {
+            let mut s = screen(kind, language, (1280., 800.));
+            let count = s.with(|e, _| {
+                let bar = e.menu_bar_all();
+                bar.statics.menus.len() + bar.contexts.len()
+            });
+            for ix in 0..count {
+                s.update(move |e, w, cx| e.open_menu_at(ix, w, cx));
+                table.scan(&mut s, language, &words, &format!("S{} {kind_name} menu", match kind { Kind::Document => 2, Kind::Workbook => 3, _ => 4 }), &format!("menu {ix}"));
+                s.update(|e, _, cx| e.close_menu(cx));
+            }
+        }
+    }
+    table.finish("t39");
+}
+
+/// T41: a narrow window on a touch device (K0061: 719 px, the bars at the bottom, scrolling).
+fn t41() {
+    let _ = settings_folder("k0129-t41");
+    let mut table = Table::new();
+    for language in languages() {
+        let words = candidates(language);
+        for (kind, kind_name) in KINDS {
+            let mut s = screen(kind, language, (719., 700.));
+            s.update(|e, _, cx| {
+                e.set_touch_seen(true);
+                cx.notify();
+            });
+            s.settle();
+            table.scan_in(&mut s, language, &words, &format!("narrow {kind_name} 719 touch"), "base", true);
+            let count = s.with(|e, _| {
+                let bar = e.menu_bar_all();
+                bar.statics.menus.len() + bar.contexts.len()
+            });
+            for ix in 0..count {
+                s.update(move |e, w, cx| e.open_menu_at(ix, w, cx));
+                table.scan_in(&mut s, language, &words, &format!("narrow {kind_name} 719 touch menu"), &format!("menu {ix}"), true);
+                s.update(|e, _, cx| e.close_menu(cx));
+            }
+        }
+    }
+    table.finish("t41");
+}
+
+/// T40: every kind of information bar (shown whatever the file is, `infobar_forced`) and the question of saving, in the three screens.
+fn t40() {
+    use crate::shell::infobar::InfoBarKind::*;
+    let _ = settings_folder("k0129-t40");
+    let mut table = Table::new();
+    let kinds = [
+        ProtectReadOnly, ProtectComments, ProtectForms, ProtectFormatting, MarkAsFinal, ModifyPassword, ReadOnlyRecommended, ReadMode, Viewing, Compatibility, LegacyFormat, CmykProfileHint,
+        CmykProfileMissing, DigitalSignature, HostReadOnly, HostNotice,
+    ];
+    for language in languages() {
+        let words = candidates(language);
+        for (kind, kind_name) in KINDS {
+            for size in [(1280., 800.), (480., 320.)] {
+                let mut s = screen(kind, language, size);
+                for bar in kinds {
+                    s.update(move |e, _, cx| {
+                        e.infobar_forced = Some(bar);
+                        cx.notify();
+                    });
+                    table.scan(&mut s, language, &words, &format!("infobar {kind_name} {}x{}", size.0, size.1), &format!("{bar:?}"));
+                }
+                s.update(|e, _, cx| {
+                    e.infobar_forced = None;
+                    cx.notify();
+                });
+                // The question of saving, with something to save.
+                s.update(|e, _, cx| {
+                    e.save_confirm_dialog_open = true;
+                    cx.notify();
+                });
+                table.scan(&mut s, language, &words, &format!("save question {kind_name} {}x{}", size.0, size.1), "save-confirm");
+            }
+        }
+    }
+    table.finish("t40");
+}
+
+/// To look at what a finding is: `IBIS_K0129_LANGS` (the first language), `IBIS_K0129_PAGE` (the page of 設定, default 0; 999: none) and `IBIS_K0129_SIZE` (`WxH`, default 1280x800) say which screen; the picture is
+/// saved among the scenario's screenshots.
+fn look() {
+    let _ = settings_folder("k0129-look");
+    let language = languages().into_iter().next().expect("a language");
+    let page: usize = std::env::var("IBIS_K0129_PAGE").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+    let size = std::env::var("IBIS_K0129_SIZE").ok().and_then(|v| v.split_once('x').map(|(w, h)| (w.parse().unwrap_or(1280.), h.parse().unwrap_or(800.)))).unwrap_or((1280., 800.));
+    let kind = match std::env::var("IBIS_K0129_KIND").as_deref() {
+        Ok("xlsx") => Kind::Workbook,
+        Ok("pptx") => Kind::Presentation,
+        _ => Kind::Document,
+    };
+    let mut s = screen(kind, language, size);
+    if std::env::var("IBIS_K0129_TOUCH").is_ok() {
+        s.update(|e, _, cx| {
+            e.set_touch_seen(true);
+            cx.notify();
+        });
+        s.settle();
+    }
+    if let Ok(name) = std::env::var("IBIS_K0129_INFOBAR") {
+        use crate::shell::infobar::InfoBarKind::*;
+        let bar = [ProtectReadOnly, ProtectComments, ProtectForms, ProtectFormatting, MarkAsFinal, ModifyPassword, ReadOnlyRecommended, ReadMode, Viewing, Compatibility, LegacyFormat, CmykProfileHint, CmykProfileMissing, DigitalSignature, HostReadOnly, HostNotice]
+            .into_iter()
+            .find(|b| format!("{b:?}") == name)
+            .expect("an information bar's name");
+        s.update(move |e, _, cx| {
+            e.infobar_forced = Some(bar);
+            cx.notify();
+        });
+        s.settle();
+    }
+    if page != 999 {
+        s.update(move |e, w, cx| e.open_settings(page, w, cx));
+        s.settle();
+    }
+    let path = s.screenshot(&format!("{}-page{page}", language.code()));
+    eprintln!("K0129-LOOK {}", path.display());
+    end_settings();
+}
+
+/// Where a line's ink reaches past the width the text system measured for it, for every text of `IBIS_K0129_LANGS` (the first language): the ink of the last glyph against the line's advance (the width the box of the text is given).
+fn ink_beyond_advance() {
+    let language = languages().into_iter().next().expect("a language");
+    let mut s = screen(Kind::Document, language, (1280., 800.));
+    let dir = crate::shell::scenario::repo_root().join("crates/ibis-office-base/i18n").join(language.code());
+    let mut texts: Vec<String> = Vec::new();
+    for f in std::fs::read_dir(&dir).unwrap().flatten() {
+        for line in std::fs::read_to_string(f.path()).unwrap_or_default().lines() {
+            if let Some((_, v)) = line.split_once('\t') {
+                texts.push(v.to_string());
+            }
+        }
+    }
+    let report = std::sync::Arc::new(std::sync::Mutex::new(String::new()));
+    let out = report.clone();
+    s.update(move |_, window, cx| {
+        let system = cx.text_system().clone();
+        let style = window.text_style();
+        let mut found = Vec::new();
+        for text in &texts {
+            if text.is_empty() {
+                continue;
+            }
+            let run = style.to_run(text.len());
+            let line = window.text_system().shape_line(SharedString::from(text.clone()), px(14.), &[run], None);
+            let width = f32::from(line.width);
+            let mut worst = (f32::MIN, String::new());
+            for r in &line.runs {
+                for g in &r.glyphs {
+                    if let Some((_, right)) = system.glyph_ink_extent(r.font_id, g.id, px(14.)) {
+                        let over = f32::from(g.position.x) + f32::from(right) - width;
+                        if over > worst.0 {
+                            worst = (over, format!("glyph {} font {:?} x {:.2} ink right {:.2} width {:.2} of {} glyphs", g.id.0, system.get_font_for_id(r.font_id).map(|f| f.family.to_string()), f32::from(g.position.x), f32::from(right), width, r.glyphs.len()));
+                        }
+                    }
+                }
+            }
+            if worst.0 > 1.0 {
+                found.push((worst.0, text.clone(), worst.1));
+            }
+        }
+        found.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+        let mut o = out.lock().unwrap();
+        for (over, text, detail) in found.iter().take(60) {
+            let _ = writeln!(o, "{over:.2}\t{text}\t{detail}");
+        }
+        let _ = writeln!(o, "{} of {} texts reach past their advance by more than 1 px", found.len(), texts.len());
+    });
+    let report = report.lock().unwrap().clone();
+    let dir = crate::shell::scenario::repo_root().join("target/k0129-overflow");
+    std::fs::create_dir_all(&dir).ok();
+    let _ = std::fs::write(dir.join(format!("ink-{}.tsv", language.code())), &report);
+    eprintln!("{report}");
+}

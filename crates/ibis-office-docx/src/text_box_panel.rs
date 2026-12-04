@@ -12,7 +12,7 @@ use crate::shell::palette::rgb;
 use ibis_doc_model::{FlowCommand, FlowPos, FlowRunKind, Rgb, ShapeKind};
 
 use crate::shell::chrome::{ShownNumber, SidebarPanel, SpinnerSpec, Typed};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// A rotation in 60000ths of a degree as the panel's field shows it (degrees, without a trailing `.0`).
@@ -41,10 +41,13 @@ pub struct TextBoxInfo {
     pub fill: String,
     pub line: String,
     pub(crate) line_width: String,
+    /// The transparency in percent of the fill and of the outline (empty where the shape has none; GitHub issue #365).
+    pub fill_transparency: String,
+    pub line_transparency: String,
     /// A straight line (it has arrow ends, no fill).
     pub(crate) is_line: bool,
     /// The outline as it is (the line's, or the shape's), for a change to start from.
-    pub(crate) stroke: Option<ibis_doc_model::Stroke>,
+    pub stroke: Option<ibis_doc_model::Stroke>,
     /// The dash pattern of the outline, whether the fill is a gradient, whether the shape has a shadow.
     pub dash: ibis_doc_model::LineDash,
     pub(crate) gradient: bool,
@@ -68,6 +71,8 @@ pub struct TextBoxState {
     pub fill: Entity<InputState>,
     pub line: Entity<InputState>,
     pub line_width: Entity<InputState>,
+    pub fill_transparency: Entity<InputState>,
+    pub line_transparency: Entity<InputState>,
     pub(crate) bold: bool,
     pub(crate) italic: bool,
     /// A line's arrows at its start and its end.
@@ -118,14 +123,6 @@ fn emu(text: &str) -> Option<i64> {
     text.trim().parse::<f64>().ok().filter(|v| v.is_finite() && v.abs() < 10_000.0).map(|v| (v * 12_700.0).round() as i64)
 }
 
-/// What a drag of a floating text box does.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum DragMode {
-    Move,
-    /// A handle: which side it takes along, each axis -1 (the left / top), 0 or 1 (the right / bottom).
-    Resize(i8, i8),
-}
-
 /// The wrapping a floating shape's panel offers.
 const WRAPS: [(&str, &str, ibis_doc_model::PictureWrapType); 5] = [
     ("shape-wrap-square", "docx.picture.wrap.square", ibis_doc_model::PictureWrapType::Square),
@@ -135,77 +132,80 @@ const WRAPS: [(&str, &str, ibis_doc_model::PictureWrapType); 5] = [
     ("shape-wrap-front", "docx.picture.wrap.in-front-of-text", ibis_doc_model::PictureWrapType::InFrontOfText),
 ];
 
-/// A drag moving or resizing a floating text box or picture.
-#[derive(Clone, Copy, Debug)]
-pub struct ShapeDrag {
+/// A drag moving, resizing or turning a floating text box or picture: the page and the box it is of, and the gesture (`shell::shape_gesture`, the same one the sheet and the slide use), whose
+/// pointer is in points of the page.
+#[derive(Clone, Debug)]
+pub struct BoxDrag {
     pub(crate) at: FlowPos,
-    pub(crate) mode: DragMode,
     pub(crate) page: usize,
     /// Where the box was on its page when the drag began (points).
     pub(crate) frame: (f32, f32, f32, f32),
-    /// Where the mouse went down on the page, and how far it has moved (points).
-    pub(crate) start: (f32, f32),
-    pub delta: (f32, f32),
     /// The box's offset from its anchor when it began (EMU).
     pub(crate) offset: (i64, i64),
-    /// Whether the dragged target's corner handles preserve aspect ratio (e.g., pictures).
-    pub(crate) keep_aspect_on_corners: bool,
     /// Whether the dragged target is an inline picture (`FlowRunKind::Picture` / `PictureControl` or non-floating `ShapeKind::Picture`).
     pub(crate) is_inline_picture: bool,
+    pub(crate) drag: crate::shell::shape_gesture::ShapeDrag,
 }
 
-impl ShapeDrag {
-    /// The box as the drag now has it (points): moved, or with its sides taken along.
-    pub fn frame_now(&self) -> (f32, f32, f32, f32) {
-        let (x, y, w, h) = self.frame;
-        let (dx, dy) = self.delta;
-        match self.mode {
-            DragMode::Move => {
-                if self.is_inline_picture {
-                    (x, y, w, h)
-                } else {
-                    (x + dx, y + dy, w, h)
-                }
-            }
-            DragMode::Resize(hx, hy) => {
-                if self.keep_aspect_on_corners && hx != 0 && hy != 0 && w > 0.0 && h > 0.0 {
-                    let ratio = w / h;
-                    let raw_w = (w + hx as f32 * dx).max(12.0);
-                    let raw_h = (h + hy as f32 * dy).max(12.0);
-                    let (nw, nh) = if (raw_w / w - 1.0).abs() >= (raw_h / h - 1.0).abs() {
-                        let nw = raw_w;
-                        let nh = (nw / ratio).max(12.0);
-                        (nh * ratio, nh)
-                    } else {
-                        let nh = raw_h;
-                        let nw = (nh * ratio).max(12.0);
-                        (nw, nw / ratio)
-                    };
-                    let nx = if hx < 0 { x + w - nw } else { x };
-                    let ny = if hy < 0 { y + h - nh } else { y };
-                    return (nx, ny, nw, nh);
-                }
-                let (mut nx, mut nw) = (x, w);
-                match hx {
-                    -1 => {
-                        nw = (w - dx).max(12.0);
-                        nx = x + w - nw;
-                    }
-                    1 => nw = (w + dx).max(12.0),
-                    _ => {}
-                }
-                let (mut ny, mut nh) = (y, h);
-                match hy {
-                    -1 => {
-                        nh = (h - dy).max(12.0);
-                        ny = y + h - nh;
-                    }
-                    1 => nh = (h + dy).max(12.0),
-                    _ => {}
-                }
-                (nx, ny, nw, nh)
-            }
-        }
+/// Points of a page as the gesture's pointer (its pixels are the page's points).
+fn at_point(x: f32, y: f32) -> Point<Pixels> {
+    point(px(x), px(y))
+}
+
+fn emu_rect(frame: (f32, f32, f32, f32)) -> ibis_doc_model::EmuRect {
+    let emu = |v: f32| (v * 12_700.0) as i64;
+    ibis_doc_model::EmuRect::new(emu(frame.0), emu(frame.1), emu(frame.2), emu(frame.3))
+}
+
+fn handle_of(hx: i8, hy: i8) -> ibis_doc_model::ResizeHandle {
+    ibis_doc_model::ResizeHandle::ALL.into_iter().find(|h| h.anchor() == ((hx + 1) as u8, (hy + 1) as u8)).unwrap_or(ibis_doc_model::ResizeHandle::BottomRight)
+}
+
+impl BoxDrag {
+    /// The box carried from where the press was.
+    pub(crate) fn carry(at: FlowPos, page: usize, frame: (f32, f32, f32, f32), offset: (i64, i64), is_inline_picture: bool, start: (f32, f32)) -> Self {
+        let drag = crate::shell::shape_gesture::ShapeDrag::carry(vec![(ibis_doc_model::ShapeId(0), emu_rect(frame))], at_point(start.0, start.1));
+        Self { at, page, frame, offset, is_inline_picture, drag }
+    }
+
+    /// A handle of the box taken (each axis -1 the left / top, 0 or 1 the right / bottom); a picture's corners keep its aspect.
+    pub(crate) fn resize(at: FlowPos, page: usize, frame: (f32, f32, f32, f32), offset: (i64, i64), is_inline_picture: bool, handle: (i8, i8), keep_aspect: bool, rotation: i32, start: (f32, f32)) -> Self {
+        let drag = crate::shell::shape_gesture::ShapeDrag::resize(ibis_doc_model::ShapeId(0), handle_of(handle.0, handle.1), emu_rect(frame), rotation, keep_aspect, at_point(start.0, start.1));
+        Self { at, page, frame, offset, is_inline_picture, drag }
+    }
+
+    /// The rotation handle taken, the box having `rotation`.
+    pub(crate) fn turn(at: FlowPos, page: usize, frame: (f32, f32, f32, f32), offset: (i64, i64), rotation: i32, start: (f32, f32)) -> Self {
+        let (x, y, w, h) = frame;
+        let drag = crate::shell::shape_gesture::ShapeDrag::turn(ibis_doc_model::ShapeId(0), rotation, at_point(x + w / 2.0, y + h / 2.0), at_point(start.0, start.1));
+        Self { at, page, frame, offset, is_inline_picture: false, drag }
+    }
+
+    /// How far the pointer has gone from where the press was (points).
+    pub fn delta(&self) -> (f32, f32) {
+        (f32::from(self.drag.current.x - self.drag.start.x), f32::from(self.drag.current.y - self.drag.start.y))
+    }
+
+    /// The pointer at `delta` from where the press was (points).
+    pub fn set_delta(&mut self, delta: (f32, f32)) {
+        let (x, y) = self.start();
+        self.drag.current = at_point(x + delta.0, y + delta.1);
+    }
+
+    /// Where the press was (points of the page).
+    pub fn start(&self) -> (f32, f32) {
+        (f32::from(self.drag.start.x), f32::from(self.drag.start.y))
+    }
+
+    /// The pointer has not gone 2 points: a click.
+    pub fn still(&self) -> bool {
+        let (dx, dy) = self.delta();
+        dx.abs() < 2.0 && dy.abs() < 2.0
+    }
+
+    /// The drag carries the box (not a resize or a turn).
+    pub fn is_move(&self) -> bool {
+        matches!(self.drag.gesture, crate::shell::shape_gesture::Gesture::Move { .. })
     }
 }
 
@@ -234,9 +234,15 @@ pub(crate) const SHAPE_STYLES: [(&str, &str, &str); 8] = [
 ];
 
 #[ibis_office_macros::editor_ext(TextBoxPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// The text box (a shape with text) at the caret, or just before it.
     pub fn text_box_at_caret(&self) -> Option<TextBoxInfo> {
+        // K0141: while a shape is selected (white handles) it is the one the selection was made on (the primary of `shape_edit.selection`), whatever the caret is next to: what is drawn and what is acted on are the same shape.
+        if let Some(named) = self.doc_state().filter(|s| s.box_edit.is_none()).and_then(|_| self.primary_selected_shape())
+            && let Some(info) = self.text_box_near(named)
+        {
+            return Some(info);
+        }
         let (start, _) = self.ordered_selection()?;
         self.text_box_near(start)
     }
@@ -298,6 +304,8 @@ impl SlideEditor {
                         fill,
                         line,
                         line_width,
+                        fill_transparency: ibis_doc_model::transparency::shape_percent(&shape.kind, ibis_doc_model::transparency::Target::Fill).map(|p| p.to_string()).unwrap_or_default(),
+                        line_transparency: ibis_doc_model::transparency::shape_percent(&shape.kind, ibis_doc_model::transparency::Target::Line).map(|p| p.to_string()).unwrap_or_default(),
                         is_line: matches!(shape.kind, ShapeKind::Line(_)),
                         stroke,
                         dash,
@@ -332,6 +340,7 @@ impl SlideEditor {
         let doc = self.flow()?;
         let laid = super::flow_layout::pages(doc, &self.resources);
         let page = laid.pages.get(page)?;
+        // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
         fn find_in_blocks<F>(blocks: &[ibis_doc_model::Block], f: &mut F) -> Option<(FlowPos, (i64, i64))>
         where
             F: FnMut(u32, usize, &ibis_doc_model::FlowRun) -> Option<(FlowPos, (i64, i64))>,
@@ -488,12 +497,9 @@ impl SlideEditor {
     /// The text box or picture at the caret (the one selected): its page, frame (points), where it is anchored
     /// and its offset.
     pub fn selected_text_box_frame(&self) -> Option<(usize, (f32, f32, f32, f32), FlowPos, (i64, i64))> {
-        let at = self.text_box_at_caret().map(|i| i.at).or_else(|| {
-            let (start, _) = self.ordered_selection()?;
-            self.floating_text_box_frame_of(start)
-                .map(|_| start)
-                .or_else(|| (start.offset > 0).then(|| FlowPos::new(start.para, start.offset - 1)).filter(|&prev| self.floating_text_box_frame_of(prev).is_some()))
-        })?;
+        // K0141: a selection (white handles) is on the shape it was made on, not on whatever the caret is next to now.
+        let named = self.doc_state().filter(|s| s.box_edit.is_none()).and_then(|_| self.primary_selected_shape()).filter(|&p| self.floating_text_box_frame_of(p).is_some());
+        let at = named.or_else(|| self.caret_shape())?;
         let (page, frame, anchor_offset) = self.floating_text_box_frame_of(at)?;
         Some((page, frame, at, anchor_offset))
     }
@@ -504,14 +510,12 @@ impl SlideEditor {
         if let Some(primary) = self.selected_text_box_frame() {
             out.push(primary);
         }
-        if let Some(state) = self.doc_state() {
-            for &at in &state.selected_shapes {
-                if out.iter().any(|(_, _, a, _)| *a == at) {
-                    continue;
-                }
-                if let Some((page, frame, offset)) = self.floating_text_box_frame_of(at) {
-                    out.push((page, frame, at, offset));
-                }
+        for at in self.selected_flow_shapes() {
+            if out.iter().any(|(_, _, a, _)| *a == at) {
+                continue;
+            }
+            if let Some((page, frame, offset)) = self.floating_text_box_frame_of(at) {
+                out.push((page, frame, at, offset));
             }
         }
         out
@@ -530,7 +534,7 @@ impl SlideEditor {
                 out.push(ObjectKind::Picture);
             }
         }
-        if out.is_empty() && self.doc_state().is_some_and(|s| s.shape_selected || !s.selected_shapes.is_empty()) {
+        if out.is_empty() && self.shape_is_selected() {
             let n = self.selected_shape_positions().len().max(1);
             out.extend(std::iter::repeat_n(ObjectKind::Shape, n));
         }
@@ -549,11 +553,9 @@ impl SlideEditor {
         } else if let Some((_, _, at, _)) = self.selected_text_box_frame() {
             out.push(at);
         }
-        if let Some(state) = self.doc_state() {
-            for &at in &state.selected_shapes {
-                if !out.contains(&at) {
-                    out.push(at);
-                }
+        for at in self.selected_flow_shapes() {
+            if !out.contains(&at) {
+                out.push(at);
             }
         }
         out
@@ -574,13 +576,13 @@ impl SlideEditor {
             return;
         }
         let keep = self.text_selection();
-        let keep_multi = self.doc_state().map(|s| s.selected_shapes.clone()).unwrap_or_default();
-        if self.run_flow(commands, cx) {
+        let keep_multi = self.selected_flow_shapes();
+        if crate::document_values::APPLY_SHAPES_LINE.run(self, commands, cx) {
             if let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut()) {
                 state.anchor = Some(a);
                 state.caret = Some(c);
-                state.selected_shapes = keep_multi;
             }
+            self.select_flow_shapes(&keep_multi);
             self.sync_text_box_panel(window, cx);
         }
     }
@@ -611,13 +613,13 @@ impl SlideEditor {
             return;
         }
         let keep = self.text_selection();
-        let keep_multi = self.doc_state().map(|s| s.selected_shapes.clone()).unwrap_or_default();
-        if self.run_flow(commands, cx) {
+        let keep_multi = self.selected_flow_shapes();
+        if crate::document_values::APPLY_SHAPES_FILL.run(self, commands, cx) {
             if let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut()) {
                 state.anchor = Some(a);
                 state.caret = Some(c);
-                state.selected_shapes = keep_multi;
             }
+            self.select_flow_shapes(&keep_multi);
             self.sync_text_box_panel(window, cx);
         }
     }
@@ -626,36 +628,28 @@ impl SlideEditor {
     pub fn shift_click_shape(&mut self, page: usize, x: f32, y: f32, cx: &mut Context<Self>) -> bool {
         let Some((at, _, _)) = self.floating_text_box_at(page, x, y) else { return false };
         let current_primary = self.selected_text_box_frame().map(|(_, _, a, _)| a);
-        if !self.doc_state().is_some_and(|s| s.shape_selected) || current_primary.is_none() {
+        if !self.shape_is_selected() || current_primary.is_none() {
             self.set_caret(at, false, cx);
-            if let Some(state) = self.doc_state_mut() {
-                state.shape_selected = true;
-                state.selected_shapes = vec![at];
-            }
+            self.select_shape(at, &[]);
             cx.notify();
             return true;
         }
-        if let Some(primary) = current_primary
-            && let Some(state) = self.doc_state_mut()
-        {
-            if !state.selected_shapes.contains(&primary) {
-                state.selected_shapes.push(primary);
+        if let Some(primary) = current_primary {
+            let mut chosen = self.selected_flow_shapes();
+            if !chosen.contains(&primary) {
+                chosen.insert(0, primary);
             }
-            if let Some(idx) = state.selected_shapes.iter().position(|&p| p == at) {
-                if state.selected_shapes.len() > 1 {
-                    state.selected_shapes.remove(idx);
-                    if primary == at
-                        && let Some(&next) = state.selected_shapes.first()
-                    {
-                        self.set_caret(next, false, cx);
+            if let Some(idx) = chosen.iter().position(|&p| p == at) {
+                if chosen.len() > 1 {
+                    chosen.remove(idx);
+                    if primary == at {
+                        self.set_caret(chosen[0], false, cx);
                     }
                 }
             } else {
-                state.selected_shapes.push(at);
+                chosen.push(at);
             }
-            if let Some(state) = self.doc_state_mut() {
-                state.shape_selected = true;
-            }
+            self.select_flow_shapes(&chosen);
         }
         cx.notify();
         true
@@ -700,11 +694,11 @@ impl SlideEditor {
         let state = self.doc_state()?;
         let (at, range) = if let Some(edit) = state.box_edit.as_ref() {
             (edit.at, edit.edit.range())
-        } else if state.shape_selected {
+        } else if self.shape_is_selected() {
             let info = self
                 .text_box_at_caret()
                 .filter(|i| i.has_text)
-                .or_else(|| state.selected_shapes.iter().find_map(|&at| self.text_box_near(at).filter(|i| i.has_text)))?;
+                .or_else(|| self.selected_flow_shapes().iter().find_map(|&at| self.text_box_near(at).filter(|i| i.has_text)))?;
             (info.at, 0..0)
         } else {
             return None;
@@ -770,63 +764,122 @@ impl SlideEditor {
         Some((format, style))
     }
 
+    /// Whether `position` (window pixels) is on a selected floating shape or picture, or within `reach` pixels of it: a finger there moves or resizes it (GitHub issue #330).
+    pub(crate) fn touch_on_selected_shape(&self, position: Point<Pixels>, reach: f32) -> bool {
+        if !self.shape_is_selected() {
+            return false;
+        }
+        let tops: &[bool] = if self.doc_split().is_some() { &[false, true] } else { &[false] };
+        self.all_selected_shapes().iter().any(|(page, (fx, fy, fw, fh), _, _)| {
+            tops.iter().any(|&top| {
+                let Some((origin, k)) = self.page_origin_pane(*page, top) else { return false };
+                let (left, top_px) = (f32::from(origin.x) + fx * k, f32::from(origin.y) + fy * k);
+                let (x, y) = (f32::from(position.x), f32::from(position.y));
+                x >= left - reach && x <= left + fw * k + reach && y >= top_px - reach && y <= top_px + fh * k + reach
+            })
+        })
+    }
+
     /// The handle of the selected text box under the point (`x`, `y` points) of page `page`.
     fn text_box_handle_at(&self, page: usize, x: f32, y: f32) -> Option<(i8, i8)> {
-        if !self.doc_state().is_some_and(|s| s.shape_selected) {
+        if !self.shape_is_selected() {
             return None;
         }
-        let (p, (fx, fy, fw, fh), _, _) = self.selected_text_box_frame()?;
+        let (p, (fx, fy, fw, fh), at, _) = self.selected_text_box_frame()?;
         if p != page {
             return None;
         }
+        let rotation = self.shape_at(at).map_or(0, |s| s.rotation);
+        let emu = |v: f32| (v * 12_700.0) as i64;
+        let frame = ibis_doc_model::EmuRect::new(emu(fx), emu(fy), emu(fw), emu(fh));
         HANDLES.iter().copied().find(|&(hx, hy)| {
-            let (cx, cy) = (fx + (hx + 1) as f32 * fw / 2.0, fy + (hy + 1) as f32 * fh / 2.0);
+            let anchor = |a: i8| (a + 1) as u8;
+            let handle = ibis_doc_model::ResizeHandle::ALL.into_iter().find(|h| h.anchor() == (anchor(hx), anchor(hy)));
+            let (cx, cy) = match handle {
+                Some(h) => { let q = crate::shell::interaction::handle_point(frame, rotation, h); (q.x as f32 / 12_700.0, q.y as f32 / 12_700.0) }
+                None => (fx + (hx + 1) as f32 * fw / 2.0, fy + (hy + 1) as f32 * fh / 2.0),
+            };
             (x - cx).abs() <= 5.0 && (y - cy).abs() <= 5.0
         })
+    }
+
+    /// The box as the drag now has it (points): moved, resized (to the grid, the guides: `gesture_preview`) or as it was.
+    pub fn drag_frame_now(&self, drag: &BoxDrag) -> (f32, f32, f32, f32) {
+        if drag.is_move() && drag.is_inline_picture {
+            return drag.frame;
+        }
+        let rotation = self.shape_at(drag.at).map_or(0, |s| s.rotation);
+        let shape = ibis_doc_model::Shape { rotation, ..ibis_doc_model::Shape::text_box(ibis_doc_model::ShapeId(0), emu_rect(drag.frame), "") };
+        let (frame, _) = self.gesture_preview(&drag.drag, &shape, &|d| (f32::from(d) * 12_700.0) as i64, false);
+        (frame.x as f32 / 12_700.0, frame.y as f32 / 12_700.0, frame.width as f32 / 12_700.0, frame.height as f32 / 12_700.0)
+    }
+
+    /// Whether page point (`x`, `y`) is on the rotation handle of the selected shape (22 pixels over the middle of its top edge, as on the other screens): the rotation it has.
+    fn rotation_handle_hit(&self, page: usize, x: f32, y: f32) -> Option<i32> {
+        if !(self.shape_is_selected() || self.doc_state().is_some_and(|s| s.box_edit.is_some())) {
+            return None;
+        }
+        let (p, (fx, fy, fw, fh), at, _) = self.rotation_frame()?;
+        if p != page || !self.shape_turns(at) {
+            return None;
+        }
+        let (_, k) = self.page_origin(page)?;
+        let rotation = self.shape_at(at).map_or(0, |s| s.rotation);
+        let emu = |v: f32| (v * 12_700.0) as i64;
+        let frame = ibis_doc_model::EmuRect::new(emu(fx), emu(fy), emu(fw), emu(fh));
+        let h = crate::shell::interaction::rotation_handle_point(frame, rotation, crate::shell::interaction::ROTATE_HANDLE_PX as f64 / k as f64 * 12_700.0);
+        let (hx, hy) = (h.x as f32 / 12_700.0, h.y as f32 / 12_700.0);
+        ((x - hx).abs() <= 6.0 / k && (y - hy).abs() <= 6.0 / k).then_some(rotation)
+    }
+
+    /// The frame the rotation handle is on: the shape whose text is edited, else the selected one (K0142: both show it).
+    fn rotation_frame(&self) -> Option<(usize, (f32, f32, f32, f32), FlowPos, (i64, i64))> {
+        if let Some(at) = self.doc_state().and_then(|s| s.box_edit.as_ref()).map(|e| e.at) {
+            let (page, frame, offset) = self.floating_text_box_frame_of(at)?;
+            return Some((page, frame, at, offset));
+        }
+        self.selected_text_box_frame()
+    }
+
+    /// Whether the shape at `at` can be turned with the handle: a floating shape that is not a line or a connector.
+    fn shape_turns(&self, at: FlowPos) -> bool {
+        self.shape_at(at).is_some_and(|s| s.floating.is_some() && crate::shell::shape_items::can_turn(&s.kind))
     }
 
     /// A press on a floating text box or picture: on a handle of the selected one it begins resizing, else it selects the box
     /// (the caret goes before it) and starts moving it. Whether the press was on one.
     pub fn begin_shape_drag(&mut self, page: usize, x: f32, y: f32, cx: &mut Context<Self>) -> bool {
+        if let Some(origin) = self.rotation_handle_hit(page, x, y)
+            && let Some((_, frame, at, offset)) = self.rotation_frame()
+        {
+            if self.doc_state().is_some_and(|s| s.box_edit.is_none()) {
+                self.select_shape_at_caret();
+            }
+            if let Some(state) = self.doc_state_mut() {
+                state.shape_drag = Some(BoxDrag::turn(at, page, frame, offset, origin, (x, y)));
+            }
+            cx.notify();
+            return true;
+        }
         if let Some((hx, hy)) = self.text_box_handle_at(page, x, y)
             && let Some((_, frame, at, offset)) = self.selected_text_box_frame()
         {
             let (is_picture, is_inline_picture) = self.is_picture_at(at);
+            let rotation = self.shape_at(at).map_or(0, |s| s.rotation);
+            self.select_shape_at_caret();
             if let Some(state) = self.doc_state_mut() {
-                state.shape_selected = true;
-                state.shape_drag = Some(ShapeDrag {
-                    at,
-                    mode: DragMode::Resize(hx, hy),
-                    page,
-                    frame,
-                    start: (x, y),
-                    delta: (0.0, 0.0),
-                    offset,
-                    keep_aspect_on_corners: is_picture,
-                    is_inline_picture,
-                });
+                state.shape_drag = Some(BoxDrag::resize(at, page, frame, offset, is_inline_picture, (hx, hy), is_picture, rotation, (x, y)));
             }
             cx.notify();
             return true;
         }
         let Some((at, offset, frame)) = self.floating_text_box_at(page, x, y) else { return false };
-        let (is_picture, is_inline_picture) = self.is_picture_at(at);
-        let keep_multi = self.doc_state().filter(|s|s.selected_shapes.contains(&at)).map(|s|s.selected_shapes.clone()).unwrap_or_default();
+        let (_, is_inline_picture) = self.is_picture_at(at);
+        let keep_multi = Some(self.selected_flow_shapes()).filter(|v| v.contains(&at)).unwrap_or_default();
         self.set_caret(at, false, cx);
+        self.select_shape(at, &keep_multi);
         if let Some(state) = self.doc_state_mut() {
-            state.shape_selected = true;
-            state.selected_shapes = keep_multi;
-            state.shape_drag = Some(ShapeDrag {
-                at,
-                mode: DragMode::Move,
-                page,
-                frame,
-                start: (x, y),
-                delta: (0.0, 0.0),
-                offset,
-                keep_aspect_on_corners: is_picture,
-                is_inline_picture,
-            });
+            state.shape_drag = Some(BoxDrag::carry(at, page, frame, offset, is_inline_picture, (x, y)));
         }
         cx.notify();
         true
@@ -849,9 +902,8 @@ impl SlideEditor {
         self.set_caret(at, false, cx);
         let len = info.text.chars().count();
         let positions = crate::render::rich_text::TextPositions::default();
+        self.clear_shape_selection();
         if let Some(state) = self.doc_state_mut() {
-            state.shape_selected = false;
-            state.selected_shapes.clear();
             state.box_edit = Some(BoxEdit {
                 at,
                 page,
@@ -874,6 +926,8 @@ impl SlideEditor {
                 drag_anchor: None,
             });
         }
+        // A box on a page that is not on the screen (a search, the Tab key, a tool reached it) is shown: the text's positions (the caret, the handles, a click) are made when it is painted.
+        self.scroll_into_view(page, frame.1, frame.3, cx);
         self.sync_docx_edited_box_resource();
         self.restart_caret_blink(cx);
         self.focus_handle.focus(window, cx);
@@ -917,13 +971,10 @@ impl SlideEditor {
     /// End `box_edit` without changing focus. Whether there was an edit.
     fn commit_box_edit_keep_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.doc_state().and_then(|s| s.box_edit.as_ref()).is_some_and(|e| e.edit.marked.is_some()) {
-            self.commit_marked(cx);
+            self.end_composing(cx);
         }
-        let Some(_edit) = self.doc_state_mut().and_then(|s| {
-            let e = s.box_edit.take()?;
-            s.shape_selected = true;
-            Some(e)
-        }) else { return false };
+        let Some(edit) = self.doc_state_mut().and_then(|s| s.box_edit.take()) else { return false };
+        self.select_shape(edit.at, &[]);
         self.resources.edited_box = None;
         self.sync_text_box_panel(window, cx);
         cx.notify();
@@ -984,18 +1035,18 @@ impl SlideEditor {
                     sync_panel_text = Some(text);
                 }
                 Some((tb.initial.at, from, to, false))
-            } else if self.doc_state().is_some_and(|s| s.shape_selected) {
+            } else if self.shape_is_selected() {
                 self.text_box_at_caret()
                     .filter(|i| i.has_text)
-                    .or_else(|| self.doc_state().and_then(|s| s.selected_shapes.iter().find_map(|&at| self.text_box_near(at).filter(|i| i.has_text))))
+                    .or_else(|| self.selected_flow_shapes().iter().find_map(|&at| self.text_box_near(at).filter(|i| i.has_text)))
                     .map(|i| (i.at, 0, 0, false))
             } else {
                 None
             }
-        } else if self.doc_state().is_some_and(|s| s.shape_selected) {
+        } else if self.shape_is_selected() {
             self.text_box_at_caret()
                 .filter(|i| i.has_text)
-                .or_else(|| self.doc_state().and_then(|s| s.selected_shapes.iter().find_map(|&at| self.text_box_near(at).filter(|i| i.has_text))))
+                .or_else(|| self.selected_flow_shapes().iter().find_map(|&at| self.text_box_near(at).filter(|i| i.has_text)))
                 .map(|i| (i.at, 0, 0, false))
         } else {
             None
@@ -1071,13 +1122,6 @@ impl SlideEditor {
         self.run_box_edit_format(at, from, to, is_box_edit, sync_panel_text, format, cx)
     }
 
-    /// A character format (the text effects of the panel's text tab) given to the box's selected characters, or to its whole text.
-    pub(crate) fn apply_box_edit_character_format(&mut self, format: ibis_doc_model::CharacterFormat, cx: &mut Context<Self>) -> bool {
-        let (target, sync_panel_text) = self.box_edit_target(cx);
-        let Some((at, from, to, is_box_edit)) = target else { return false };
-        self.run_box_edit_format(at, from, to, is_box_edit, sync_panel_text, format, cx)
-    }
-
     fn run_box_edit_format(&mut self, at: FlowPos, from: usize, to: usize, is_box_edit: bool, sync_panel_text: Option<String>, format: ibis_doc_model::CharacterFormat, cx: &mut Context<Self>) -> bool {
         let mut commands = Vec::new();
         if let Some(text) = sync_panel_text {
@@ -1105,13 +1149,13 @@ impl SlideEditor {
             });
         }
         let keep = self.text_selection();
-        let keep_multi = self.doc_state().map(|s| s.selected_shapes.clone()).unwrap_or_default();
-        if self.run_flow(commands, cx) {
+        let keep_multi = self.selected_flow_shapes();
+        if crate::document_values::FORMAT_SHAPE_TEXT.run(self, commands, cx) {
             if let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut()) {
                 state.anchor = Some(a);
                 state.caret = Some(c);
-                state.selected_shapes = keep_multi;
             }
+            self.select_flow_shapes(&keep_multi);
             if is_box_edit
                 && let Some(edit) = self.doc_state_mut().and_then(|s| s.box_edit.as_mut())
             {
@@ -1137,11 +1181,11 @@ impl SlideEditor {
         if let Some(edit) = state.box_edit.as_ref() {
             let r = edit.edit.range();
             Some((edit.at, (r.start < r.end).then_some((r.start, r.end)), true))
-        } else if state.shape_selected {
+        } else if self.shape_is_selected() {
             let info = self
                 .text_box_at_caret()
                 .filter(|i| i.has_text)
-                .or_else(|| state.selected_shapes.iter().find_map(|&at| self.text_box_near(at).filter(|i| i.has_text)))?;
+                .or_else(|| self.selected_flow_shapes().iter().find_map(|&at| self.text_box_near(at).filter(|i| i.has_text)))?;
             Some((info.at, None, false))
         } else {
             None
@@ -1169,13 +1213,13 @@ impl SlideEditor {
             return false;
         }
         let keep = self.text_selection();
-        let keep_multi = self.doc_state().map(|s| s.selected_shapes.clone()).unwrap_or_default();
-        if self.run_flow(commands, cx) {
+        let keep_multi = self.selected_flow_shapes();
+        if crate::document_values::CHANGE_SHAPE_TEXT_BODY.run(self, commands, cx) {
             if let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut()) {
                 state.anchor = Some(a);
                 state.caret = Some(c);
-                state.selected_shapes = keep_multi;
             }
+            self.select_flow_shapes(&keep_multi);
             if is_box_edit
                 && let Some(edit) = self.doc_state_mut().and_then(|s| s.box_edit.as_mut())
             {
@@ -1201,8 +1245,8 @@ impl SlideEditor {
         let pending = edit.pending_page_click.is_some();
         self.ensure_caret_blink(cx);
         let live_frame = self.floating_text_box_frame_of(edit_at).map(|(_, f, _)| f).unwrap_or(edit.frame);
-        let active_drag = self.doc_state().and_then(|s| s.shape_drag).filter(|d| d.page == index && d.at == edit_at);
-        let (x, y, w, h) = active_drag.map_or(live_frame, |d| d.frame_now());
+        let active_drag = self.doc_state().and_then(|s| s.shape_drag.clone()).filter(|d| d.page == index && d.at == edit_at);
+        let (x, y, w, h) = active_drag.map_or(live_frame, |d| self.drag_frame_now(&d));
         let marks = self.caret_marks();
         let theme = cx.theme();
         let mut selected_color = theme.primary;
@@ -1212,10 +1256,14 @@ impl SlideEditor {
         let entity = cx.entity();
 
         let blue = rgb(0x1a73e8);
-        let edit_handle_fill = rgb(0x80d4ff);
         let points=ibis_doc_model::ResizeHandle::ALL.map(|handle|{let (ax,ay)=handle.anchor();(handle,point(px(ax as f32*w*k/2.),px(ay as f32*h*k/2.)))});
-        let handles:Vec<AnyElement>=crate::shell::selection_handles::group("docx-edit-handles".into(),points,None,Default::default(),blue.into(),edit_handle_fill.into()).into_iter().map(|(handle,element)|{
-            let (ax,ay)=handle.unwrap().anchor();let (hx,hy)=(ax as i8-1,ay as i8-1);
+        // K0142: the rotation handle shows while the text is edited as it does when the shape is selected (the same condition, `shape_turns`).
+        let turns = self.shape_turns(edit_at);
+        let rotate = turns.then(|| point(px(w * k / 2.), px(-(crate::shell::interaction::ROTATE_HANDLE_PX as f32))));
+        let handles:Vec<AnyElement>=crate::shell::selection_handles::shape_handles("docx-edit-handles".into(),points,rotate,crate::shell::selection_handles::Options{rotation:turns,angle:0},true).into_iter().map(|(handle,element)|{
+            // The rotation handle (no resize handle): a press on it is found by `rotation_handle_hit` on the page, as with the white state.
+            let Some(handle)=handle else { return element.into_any_element() };
+            let (ax,ay)=handle.anchor();let (hx,hy)=(ax as i8-1,ay as i8-1);
             element                    .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(move |this, event: &MouseDownEvent, _window, cx| {
@@ -1225,17 +1273,7 @@ impl SlideEditor {
                             let Some((_, frame, offset)) = this.floating_text_box_frame_of(edit_at) else { return };
                             let (is_picture, is_inline_picture) = this.is_picture_at(edit_at);
                             if let Some(state) = this.doc_state_mut() {
-                                state.shape_drag = Some(ShapeDrag {
-                                    at: edit_at,
-                                    mode: DragMode::Resize(hx, hy),
-                                    page: index,
-                                    frame,
-                                    start: (px_pt, py_pt),
-                                    delta: (0.0, 0.0),
-                                    offset,
-                                    keep_aspect_on_corners: is_picture,
-                                    is_inline_picture,
-                                });
+                                state.shape_drag = Some(BoxDrag::resize(edit_at, index, frame, offset, is_inline_picture, (hx, hy), is_picture, 0, (px_pt, py_pt)));
                             }
                             cx.notify();
                         }),
@@ -1336,8 +1374,8 @@ impl SlideEditor {
                     cx.listener(|this, _, window, cx| {
                         let border_click_exit = this
                             .doc_state()
-                            .and_then(|s| s.shape_drag)
-                            .is_some_and(|d| d.mode == DragMode::Move && d.delta.0.abs() < 2.0 && d.delta.1.abs() < 2.0);
+                            .and_then(|s| s.shape_drag.clone())
+                            .is_some_and(|d| d.is_move() && d.still());
                         if this.doc_state().is_some_and(|s| s.shape_drag.is_some()) {
                             this.end_shape_drag(cx);
                             this.sync_text_box_panel(window, cx);
@@ -1358,10 +1396,10 @@ impl SlideEditor {
                     let is_top=this.doc_split_active();
                     let Some((px_pt,py_pt))=this.page_point_pane(index,event.position,is_top) else { return };
                     let Some((_,frame,offset))=this.floating_text_box_frame_of(edit_at) else { return };
-                    let (is_picture,is_inline_picture)=this.is_picture_at(edit_at);
+                    let (_,is_inline_picture)=this.is_picture_at(edit_at);
                     if let Some(state)=this.doc_state_mut() {
                         if let Some(edit)=state.box_edit.as_mut(){edit.edit.is_new=false;}
-                        state.shape_drag=Some(ShapeDrag{at:edit_at,mode:DragMode::Move,page:index,frame,start:(px_pt,py_pt),delta:(0.0,0.0),offset,keep_aspect_on_corners:is_picture,is_inline_picture});
+                        state.shape_drag=Some(BoxDrag::carry(edit_at,index,frame,offset,is_inline_picture,(px_pt,py_pt)));
                     }
                     cx.notify();
                 })))
@@ -1373,7 +1411,7 @@ impl SlideEditor {
     /// The mouse moved to (`x`, `y`) points of the page with the box held.
     pub(crate) fn drag_shape(&mut self, x: f32, y: f32, cx: &mut Context<Self>) {
         if let Some(drag) = self.doc_state_mut().and_then(|s| s.shape_drag.as_mut()) {
-            drag.delta = (x - drag.start.0, y - drag.start.1);
+            drag.drag.current = at_point(x, y);
             cx.notify();
         }
     }
@@ -1382,19 +1420,31 @@ impl SlideEditor {
     /// 2 points only selects).
     pub fn end_shape_drag(&mut self, cx: &mut Context<Self>) {
         let Some(drag) = self.doc_state_mut().and_then(|s| s.shape_drag.take()) else { return };
-        if drag.delta.0.abs() < 2.0 && drag.delta.1.abs() < 2.0 {
+        if drag.still() {
             cx.notify();
             return;
         }
-        let (nx, ny, nw, nh) = drag.frame_now();
+        if let Some(rotation) = drag.drag.rotation_now(false) {
+            let keep = self.text_selection();
+            if self.shape_at(drag.at).is_some_and(|s| s.rotation != rotation)
+                && crate::document_values::ROTATE_SHAPE.run(self, vec![FlowCommand::SetShapeRotation { at: drag.at, rotation }], cx)
+                && let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut())
+            {
+                state.anchor = Some(a);
+                state.caret = Some(c);
+            }
+            cx.notify();
+            return;
+        }
+        let (nx, ny, nw, nh) = self.drag_frame_now(&drag);
         let (ox, oy, _, _) = drag.frame;
         let emu = |v: f32| (v * 12_700.0) as i64;
         let dx_emu = emu(nx - ox);
         let dy_emu = emu(ny - oy);
         let offset = (drag.offset.0 + dx_emu, drag.offset.1 + dy_emu);
-        let size = (drag.mode != DragMode::Move).then(|| ibis_doc_model::EmuSize::new(emu(nw), emu(nh)));
+        let size = (!drag.is_move()).then(|| ibis_doc_model::EmuSize::new(emu(nw), emu(nh)));
         let keep = self.text_selection();
-        let keep_multi = self.doc_state().map(|s| s.selected_shapes.clone()).unwrap_or_default();
+        let keep_multi = self.selected_flow_shapes();
         let mut commands = Vec::new();
         if drag.is_inline_picture {
             if let Some(size) = size {
@@ -1402,7 +1452,7 @@ impl SlideEditor {
             }
         } else {
             commands.push(FlowCommand::SetShapeGeometry { at: drag.at, size, offset: Some(offset) });
-            if drag.mode == DragMode::Move && keep_multi.len() > 1 {
+            if drag.is_move() && keep_multi.len() > 1 {
                 for &other_at in &keep_multi {
                     if other_at == drag.at {
                         continue;
@@ -1422,13 +1472,13 @@ impl SlideEditor {
             commands.push(FlowCommand::RerouteConnectors);
         }
         if !commands.is_empty()
-            && self.run_flow(commands, cx)
+            && crate::document_values::MOVE_SHAPES.run(self, commands, cx)
             && let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut())
         {
             state.anchor = Some(a);
             state.caret = Some(c);
-            state.selected_shapes = keep_multi;
         }
+        self.select_flow_shapes(&keep_multi);
         if let Some(edit) = self.doc_state_mut().and_then(|s| s.box_edit.as_mut())
             && edit.at == drag.at
         {
@@ -1438,6 +1488,36 @@ impl SlideEditor {
         }
         self.sync_docx_edited_box_resource();
         cx.notify();
+    }
+
+    /// K0142: the frame of every floating shape that is not selected (nor edited) takes the hand cursor on the same test as the frame of a selected one (`selection_handles::border_region`, K0015), and a press on
+    /// it is the press on the page (it selects the shape and begins moving it).
+    fn shape_hover_bands(&self, index: usize, k: f32, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let Some(doc) = self.flow() else { return Vec::new() };
+        let mut skip: Vec<FlowPos> = self.all_selected_shapes().into_iter().map(|(_, _, at, _)| at).collect();
+        if let Some(e) = self.doc_state().and_then(|s| s.box_edit.as_ref()) {
+            skip.push(e.at);
+        }
+        let laid = super::flow_layout::pages(doc, &self.resources);
+        let Some(page) = laid.pages.get(index) else { return Vec::new() };
+        let mut out = Vec::new();
+        for item in &page.items {
+            let super::flow_layout::Item::Shape { shape, x, y, w, h } = item else { continue };
+            if shape.floating.is_none() || skip.iter().any(|at| self.shape_at(*at).is_some_and(|sh| sh.id == shape.id)) {
+                continue;
+            }
+            out.push(crate::shell::selection_handles::border_region(
+                format!("docx-hover-frame-{}", shape.id.0),
+                Bounds::new(point(px(*x * k), px(*y * k)), size(px(*w * k), px(*h * k))),
+                shape.rotation,
+                cx.listener(move |e, event: &MouseDownEvent, w, cx| {
+                    let mut event = event.clone();
+                    event.click_count = 1;
+                    e.on_page_down(index, &event, w, e.doc_split_active(), cx);
+                }),
+            ).into_any_element());
+        }
+        out
     }
 
     /// The selected text box's handles, and the outline of the box while it is dragged, on page `index`
@@ -1452,15 +1532,22 @@ impl SlideEditor {
         out.extend(self.draw_table_overlay(index, k, cx.theme().primary));
         out.extend(self.wrap_points_overlay(index, k));
         out.extend(self.docx_ink_overlay(index, k));
+        out.extend(self.shape_hover_bands(index, k, cx));
         if let Some(editing) = self.box_edit_overlay(index, k, cx) {
             out.push(editing);
             return out;
         }
         let blue = rgb(0x1a73e8);
-        if let Some(drag) = self.doc_state().and_then(|s| s.shape_drag).filter(|d| d.page == index && (d.delta.0 != 0.0 || d.delta.1 != 0.0)) {
-            let (x, y, w, h) = drag.frame_now();
+        if let Some(drag) = self.doc_state().and_then(|s| s.shape_drag.clone()).filter(|d| d.page == index && d.delta() != (0.0, 0.0)) {
+            let (x, y, w, h) = self.drag_frame_now(&drag);
+            if let Some(rotation) = drag.drag.rotation_now(false) {
+                let emu = |v: f32| (v * 12_700.0) as i64;
+                let corners = crate::shell::interaction::corners(ibis_doc_model::EmuRect::new(emu(x), emu(y), emu(w), emu(h)), rotation).map(|c| point(px(c.x as f32 / 12_700.0 * k), px(c.y as f32 / 12_700.0 * k)));
+                out.push(crate::shell::selection_handles::outline_polygon(corners, crate::shell::selection_handles::frame_blue(), false).into_any_element());
+                return out;
+            }
             out.push(div().absolute().left(px(x * k)).top(px(y * k)).w(px(w * k)).h(px(h * k)).border_1().border_color(blue).bg(hsla(0.6, 0.8, 0.5, 0.12)).into_any_element());
-            if drag.mode == DragMode::Move {
+            if drag.is_move() {
                 let (ox, oy, _, _) = drag.frame;
                 let (dx, dy) = (x - ox, y - oy);
                 for (page, (sx, sy, sw, sh), at, _) in self.all_selected_shapes() {
@@ -1482,26 +1569,46 @@ impl SlideEditor {
             }
             return out;
         }
-        if !self.doc_state().is_some_and(|s| s.shape_selected) {
+        if !self.shape_is_selected() {
             return out;
         }
-        for (page, (x, y, w, h), _, _) in self.all_selected_shapes() {
+        for (page, (x, y, w, h), at, _) in self.all_selected_shapes() {
             if page != index {
                 continue;
             }
-            out.push(crate::shell::selection_handles::outline(Bounds::new(point(px(x*k),px(y*k)),size(px(w*k),px(h*k))),blue.into()).into_any_element());
-            out.push(crate::shell::selection_handles::border_region(format!("docx-frame-{x}-{y}"),Bounds::new(point(px(x*k),px(y*k)),size(px(w*k),px(h*k))),0,cx.listener(move|e,event:&MouseDownEvent,w,cx|{if let Some(edit)=e.doc_state_mut().and_then(|s|s.box_edit.as_mut()){edit.edit.is_new=false;}let mut event=event.clone();event.click_count=1;e.on_page_down(index,&event,w,e.doc_split_active(),cx);})).into_any_element());
-            let points=ibis_doc_model::ResizeHandle::ALL.map(|handle|{let (ax,ay)=handle.anchor();(handle,point(px((x+ax as f32*w/2.)*k),px((y+ay as f32*h/2.)*k)))});
-            out.extend(crate::shell::selection_handles::group(format!("docx-shape-handles-{x}-{y}").into(),points,None,Default::default(),blue.into(),rgb(0xffffff).into()).into_iter().map(|(_,element)|element.into_any_element()));
+            let rotation = self.shape_at(at).map_or(0, |s| s.rotation);
+            let emu = |v: f32| (v * 12_700.0) as i64;
+            let frame = ibis_doc_model::EmuRect::new(emu(x), emu(y), emu(w), emu(h));
+            let to_px = |p: crate::shell::interaction::P| point(px(p.x as f32 / 12_700.0 * k), px(p.y as f32 / 12_700.0 * k));
+            out.push(if rotation == 0 {
+                crate::shell::selection_handles::outline(Bounds::new(point(px(x*k),px(y*k)),size(px(w*k),px(h*k))),crate::shell::selection_handles::frame_blue(),false).into_any_element()
+            } else {
+                crate::shell::selection_handles::outline_polygon(crate::shell::interaction::corners(frame, rotation).map(to_px), crate::shell::selection_handles::frame_blue(), false).into_any_element()
+            });
+            out.push(crate::shell::selection_handles::border_region(format!("docx-frame-{x}-{y}"),Bounds::new(point(px(x*k),px(y*k)),size(px(w*k),px(h*k))),rotation,cx.listener(move|e,event:&MouseDownEvent,w,cx|{if let Some(edit)=e.doc_state_mut().and_then(|s|s.box_edit.as_mut()){edit.edit.is_new=false;}let mut event=event.clone();event.click_count=1;e.on_page_down(index,&event,w,e.doc_split_active(),cx);})).into_any_element());
+            let points=ibis_doc_model::ResizeHandle::ALL.map(|handle|(handle,to_px(crate::shell::interaction::handle_point(frame,rotation,handle))));
+            let turns = self.shape_turns(at);
+            let rotate = turns.then(|| to_px(crate::shell::interaction::rotation_handle_point(frame, rotation, crate::shell::interaction::ROTATE_HANDLE_PX as f64 / k as f64 * 12_700.0)));
+            out.extend(crate::shell::selection_handles::shape_handles(format!("docx-shape-handles-{x}-{y}").into(),points,rotate,crate::shell::selection_handles::Options{rotation:turns,angle:rotation},false).into_iter().map(|(_,element)|element.into_any_element()));
         }
         out
     }
 
     /// 挿入 > テキスト ボックス: an empty text box at the caret, immediately entering in-place `TextArea` mode.
     pub fn doc_insert_text_box(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.insert_text_box_at_caret(None, Some(window), cx);
+    }
+
+    /// A text box at the caret at its usual size, or (`placed`) of the size dragged out and put at page point (`x`, `y`) in EMU; its text is edited once it is there (the window is there to do it).
+    pub(crate) fn insert_text_box_at_caret(&mut self, placed: Option<(ibis_doc_model::EmuSize, i64, i64)>, window: Option<&mut Window>, cx: &mut Context<Self>) {
         let Some((_, caret)) = self.text_selection() else { return };
-        let size = ibis_doc_model::EmuSize::new(NEW_SIZE.0, NEW_SIZE.1);
-        if self.run_flow(vec![FlowCommand::InsertTextBox { at: caret, size, text: String::new() }], cx) {
+        let size = placed.map_or(ibis_doc_model::EmuSize::new(NEW_SIZE.0, NEW_SIZE.1), |(s, _, _)| s);
+        let mut commands = vec![FlowCommand::InsertTextBox { at: caret, size, text: String::new() }];
+        if let Some((size, x, y)) = placed {
+            commands.push(FlowCommand::SetShapePagePosition { at: caret, size, x, y });
+        }
+        if crate::document_values::INSERT_TEXT_BOX.run(self, commands, cx) {
+            let Some(window) = window else { self.set_caret(FlowPos::new(caret.para, caret.offset + 1), false, cx); return };
             self.set_caret(FlowPos::new(caret.para, caret.offset + 1), false, cx);
             // The panel is for the box just inserted, not another one next to the caret (#14).
             if let Some(info) = self.text_box_near(caret) {
@@ -1519,13 +1626,13 @@ impl SlideEditor {
     }
     pub fn doc_insert_shape(&mut self, preset: &str, cx: &mut Context<Self>) {
         let Some((_, caret)) = self.text_selection() else { return };
-        let Some(command) = Self::shape_command(preset, caret, ibis_doc_model::EmuSize::new(1_440_000, 1_080_000)) else { return };
-        if self.run_flow(vec![command], cx) {
+        let Some(command) = Self::shape_command(preset, caret, ibis_doc_model::EmuSize::new(crate::shell::shape_items::CLICK_SHAPE_SIZE, crate::shell::shape_items::CLICK_SHAPE_SIZE)) else { return };
+        if crate::document_values::INSERT_SHAPE.run(self, vec![command], cx) {
             self.set_caret(FlowPos::new(caret.para, caret.offset + 1), false, cx);
             if let Some(state) = self.doc_state_mut() {
                 state.box_edit = None;
-                state.shape_selected = true;
             }
+            self.select_shape(caret, &[]);
             cx.notify();
         }
     }
@@ -1543,19 +1650,19 @@ impl SlideEditor {
         let geometry = preset.and_then(ibis_formats::preset_geometry);
         let size = if geometry.is_some() { ibis_doc_model::EmuSize::new(2_160_000, 1_080_000) } else { ibis_doc_model::EmuSize::new(2_160_000, 0) };
         let command = Self::connector_command(geometry, arrow, caret, size, false, false, Default::default());
-        if self.run_flow(vec![command], cx) {
+        if crate::document_values::INSERT_CONNECTOR.run(self, vec![command], cx) {
             self.set_caret(FlowPos::new(caret.para, caret.offset + 1), false, cx);
             if let Some(state) = self.doc_state_mut() {
                 state.box_edit = None;
-                state.shape_selected = true;
             }
+            self.select_shape(caret, &[]);
             cx.notify();
         }
     }
 
     /// Replace the text of the text box at `at`.
     pub(crate) fn set_text_box_text(&mut self, at: FlowPos, text: &str, cx: &mut Context<Self>) {
-        self.run_flow(vec![FlowCommand::SetShapeText { at, text: text.to_string() }], cx);
+        crate::document_values::SET_TEXT_BOX_TEXT.run(self, vec![FlowCommand::SetShapeText { at, text: text.to_string() }], cx);
         cx.notify();
     }
 
@@ -1594,12 +1701,14 @@ impl SlideEditor {
         let fill = field(&info.fill, window, cx);
         let line = field(&info.line, window, cx);
         let line_width = field(&info.line_width, window, cx);
+        let fill_transparency = field(&info.fill_transparency, window, cx);
+        let line_transparency = field(&info.line_transparency, window, cx);
         // Every field applies as it changes (no 適用 button); the same field's following changes join one step of undo.
         let mut subscriptions = vec![{
             let id = text.entity_id();
             cx.subscribe_in(&text, window, move |this, _, event: &InputEvent, _, cx| this.text_box_field_event(id, event, cx))
         }];
-        for input in geometry.iter().chain([&font_size, &color, &fill, &line, &line_width]) {
+        for input in geometry.iter().chain([&font_size, &color, &fill, &line, &line_width, &fill_transparency, &line_transparency]) {
             let id = input.entity_id();
             subscriptions.push(cx.subscribe_in(input, window, move |this, _, event: &InputEvent, _, cx| this.text_box_field_event(id, event, cx)));
         }
@@ -1627,6 +1736,8 @@ impl SlideEditor {
                 fill,
                 line,
                 line_width,
+                fill_transparency,
+                line_transparency,
                 bold: info.bold,
                 italic: info.italic,
                 head: info.stroke.as_ref().is_some_and(|s| s.head != ibis_doc_model::LineEnd::None),
@@ -1737,7 +1848,7 @@ impl SlideEditor {
             commands.push(FlowCommand::RerouteConnectors);
         }
         // 回転 (degrees; the shape keeps it in 60000ths of a degree, 0 to 360 degrees).
-        let rotation_field = ShownNumber::one(i64::from(initial.rotation), 60_000., SpinnerSpec::new(1.0).decimals(2));
+        let rotation_field = ShownNumber::one(i64::from(initial.rotation), 60_000., SpinnerSpec::new(1.0, 6).decimals(2));
         if geometry[4] != initial.geometry[4] && let Typed::Value(raw) = rotation_field.resolve(&geometry[4]) {
             commands.push(FlowCommand::SetShapeRotation { at, rotation: raw.rem_euclid(21_600_000.0) as i32 });
         }
@@ -1747,6 +1858,13 @@ impl SlideEditor {
         // The fill and the line (an empty colour: none).
         let hex = |t: &str| (t.trim_start_matches('#').len() == 6).then(|| u32::from_str_radix(t.trim_start_matches('#'), 16).ok()).flatten().map(Rgb);
         let (fill_now, line_now, width_now) = (value(&state.fill), value(&state.line), value(&state.line_width));
+        // The transparency of the fill and of the outline (GitHub issue #365): the alpha each has after this step. A colour chosen keeps the transparency the shape has.
+        let (fill_t, line_t) = (value(&state.fill_transparency), value(&state.line_transparency));
+        let (fill_t_changed, line_t_changed) = (fill_t != initial.fill_transparency, line_t != initial.line_transparency);
+        let initial_fill_alpha = match &initial.effects.fill { ibis_doc_model::Fill::Solid(c) => c.alpha, _ => 255 };
+        let initial_line_alpha = initial.stroke.as_ref().map_or(255, |s| s.color.alpha);
+        let alpha_of = |changed: bool, text: &str, initial: u8| if changed { ibis_doc_model::transparency::percent_of_text(text).and_then(ibis_doc_model::transparency::alpha_of_percent).unwrap_or(initial) } else { initial };
+        let (fill_alpha, line_alpha) = (alpha_of(fill_t_changed, &fill_t, initial_fill_alpha), alpha_of(line_t_changed, &line_t, initial_line_alpha));
         let new_fill = (!state.gradient && fill_now != initial.fill).then(|| if fill_now.is_empty() { Some(None) } else { hex(&fill_now).map(Some) }).flatten();
         let width = emu(&width_now).filter(|w| *w > 0).unwrap_or(12_700);
         let new_line = (line_now != initial.line || width_now != initial.line_width).then(|| if line_now.is_empty() { Some(None) } else { hex(&line_now).map(|c| Some((c, width))) }).flatten();
@@ -1755,10 +1873,10 @@ impl SlideEditor {
         if initial.is_line {
             // A line: its whole outline, with the colour, width and arrows the panel says.
             if let Some(mut stroke) = initial.stroke.clone() {
-                let changed = line_now != initial.line || width_now != initial.line_width || (head_now, tail_now) != ends_before;
+                let changed = line_now != initial.line || width_now != initial.line_width || (head_now, tail_now) != ends_before || line_t_changed;
                 if changed {
                     if let Some(c) = hex(&line_now) {
-                        stroke.color = ibis_doc_model::Color::opaque(c);
+                        stroke.color = ibis_doc_model::Color::opaque(c).with_alpha(line_alpha);
                     }
                     stroke.width = width;
                     let arrow = |on: bool, was: ibis_doc_model::LineEnd| if !on { ibis_doc_model::LineEnd::None } else if was != ibis_doc_model::LineEnd::None { was } else { ibis_doc_model::LineEnd::parse(Some("triangle"), None, None) };
@@ -1771,13 +1889,26 @@ impl SlideEditor {
             commands.push(FlowCommand::SetShapeStyle { at, fill: new_fill, line: new_line });
         }
         // The dash pattern of the outline, a gradient fill, a shadow (after the fill and the line, which start them again).
-        if state.dash_ui.dash != initial.dash && let Some(base) = initial.stroke.clone().or_else(|| hex(&line_now).map(|c| ibis_doc_model::Stroke::solid(ibis_doc_model::Color::opaque(c), width))) {
+        let line_alpha_to_write = !initial.is_line && (line_t_changed || (new_line.is_some() && initial_line_alpha < 255));
+        if (state.dash_ui.dash != initial.dash || line_alpha_to_write) && let Some(base) = initial.stroke.clone().or_else(|| hex(&line_now).map(|c| ibis_doc_model::Stroke::solid(ibis_doc_model::Color::opaque(c), width))) {
             let mut stroke = base;
             if let Some(c) = hex(&line_now) {
-                stroke.color = ibis_doc_model::Color::opaque(c);
+                stroke.color = ibis_doc_model::Color::opaque(c).with_alpha(line_alpha);
             }
             stroke.width = width;
             commands.push(FlowCommand::SetShapeStroke { at, stroke: Some(stroke.with_dash(state.dash_ui.dash)) });
+        }
+        // The fill with its transparency: the fill the shape has (or the colour just chosen), after the colour (which starts it opaque again).
+        if !initial.is_line && (fill_t_changed || (new_fill.is_some() && initial_fill_alpha < 255)) {
+            let base = match &new_fill {
+                Some(Some(rgb)) => ibis_doc_model::Fill::Solid(ibis_doc_model::Color::opaque(*rgb)),
+                Some(None) => ibis_doc_model::Fill::None,
+                None => initial.effects.fill.clone(),
+            };
+            let fill = base.with_alpha(fill_alpha);
+            if fill != initial.effects.fill {
+                commands.push(FlowCommand::SetShapeEffects { at, fill: Some(fill), shadow: None, glow: None, soft_edge: None, reflection: None });
+            }
         }
         let mut text_effects = ibis_doc_model::CharacterFormat::default();
         if !initial.is_line && let Some(effects)=super::text_box_effects::model(state,cx) {
@@ -1814,7 +1945,7 @@ impl SlideEditor {
             }
             result.is_ok()
         } else {
-            self.run_flow(commands, cx)
+            crate::document_values::APPLY_SHAPE_FORMAT.run(self, commands, cx)
         };
         if done {
             if let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut()) {
@@ -1870,7 +2001,7 @@ impl SlideEditor {
         }
         commands.push(FlowCommand::SetShapeTextRangeBasicFormat { at, from, to, bold: Some(bold), italic: Some(italic), size, color });
         let keep = self.text_selection();
-        if self.run_flow(commands, cx) {
+        if crate::document_values::APPLY_TEXT_BOX_FORMAT.run(self, commands, cx) {
             if let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut()) {
                 state.anchor = Some(a);
                 state.caret = Some(c);
@@ -1887,7 +2018,7 @@ impl SlideEditor {
     /// 文字列の折り返し of the text box or shape at the caret (it floats: not inline).
     pub(crate) fn set_shape_wrap(&mut self, wrap: ibis_doc_model::PictureWrapType, cx: &mut Context<Self>) {
         let Some(info) = self.text_box_at_caret() else { return };
-        if self.run_flow(vec![FlowCommand::SetPictureWrap { at: info.at, wrap }], cx) {
+        if crate::document_values::SET_SHAPE_WRAP.run(self, vec![FlowCommand::SetPictureWrap { at: info.at, wrap }], cx) {
             cx.notify();
         }
     }
@@ -1920,20 +2051,16 @@ impl SlideEditor {
         let k = self.page_origin_pane(index, is_top).map_or(1.0, |(_, k)| k);
         let slop = crate::shell::selection_handles::BORDER_SLOP_PX / k;
         // The hand band of a selected shape keeps the selection (the same test as the hand cursor).
-        if self.doc_state().is_some_and(|s| s.shape_selected)
+        if self.shape_is_selected()
             && self.all_selected_shapes().iter().any(|(page, f, _, _)| *page == index && crate::shell::selection_handles::on_border(*f, 0, (x, y), slop))
         {
             return true;
         }
         let Some((at, _, _)) = self.floating_text_box_at(index, x, y) else { return false };
-        let already = self.doc_state().is_some_and(|s| s.shape_selected && (s.selected_shapes.contains(&at) || self.selected_text_box_frame().is_some_and(|(_, _, a, _)| a == at)));
+        let already = self.selected_flow_shapes().contains(&at);
         if !already {
-            let keep_multi = Vec::new();
             self.set_caret(at, false, cx);
-            if let Some(state) = self.doc_state_mut() {
-                state.shape_selected = true;
-                state.selected_shapes = keep_multi;
-            }
+            self.select_shape(at, &[]);
         }
         true
     }
@@ -1965,6 +2092,9 @@ impl SlideEditor {
             line_width: Some(state.line_width.clone()),
             font_size: has_text.then(|| state.font_size.clone()),
             text_color: has_text.then(|| state.color.clone()),
+            fill_transparency: (!is_line && !state.initial.fill_transparency.is_empty()).then(|| state.fill_transparency.clone()),
+            line_transparency: (!state.initial.line_transparency.is_empty()).then(|| state.line_transparency.clone()),
+            picture_transparency: None,
         };
         let dash_ui = state.dash_ui;
         let tab = state.effects.tab;
@@ -1988,7 +2118,7 @@ impl SlideEditor {
                 this.apply_text_box(cx);
             }))
         };
-        let after_line: Vec<AnyElement> = is_line.then(|| h_flex().gap_1().child(toggle("line-head", "docx.text-box-panel.arrow-start", head, |s| s.head = !s.head)).child(toggle("line-tail", "docx.text-box-panel.arrow-end", tail_arrow, |s| s.tail = !s.tail)).into_any_element()).into_iter().collect();
+        let after_line: Vec<AnyElement> = is_line.then(|| crate::shell::chrome::checkbox_row("", [toggle("line-head", "docx.text-box-panel.arrow-start", head, |s| s.head = !s.head), toggle("line-tail", "docx.text-box-panel.arrow-end", tail_arrow, |s| s.tail = !s.tail)]).into_any_element()).into_iter().collect();
         let hooks = pane::ShapeFormatHooks {
             set_tab: |e, index| { if let Some(s) = e.doc_state_mut().and_then(|d| d.text_box.as_mut()) { s.effects.tab = index; } },
             dash_ui: |e| e.doc_state_mut().and_then(|d| d.text_box.as_mut()).map(|s| &mut s.dash_ui),

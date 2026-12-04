@@ -6,8 +6,9 @@
 
 use gpui_kit::*;
 
-use crate::editor::SlideEditor;
-use crate::format::with_format;
+use crate::editor::BaseEditor;
+#[cfg(target_family = "wasm")]
+use crate::format::with_format; // The macro the browser build's export asks the app's hooks through.
 use crate::i18n::{format, text};
 
 /// What the app's PDF is: made in the page, over some time (the fonts of the PC are asked for).
@@ -51,7 +52,7 @@ fn close_tab(tab: Tab) {
 }
 
 #[cfg(target_family = "wasm")]
-impl SlideEditor {
+impl BaseEditor {
     /// ファイル > 書き出し > PDF in the browser.
     pub(crate) fn web_export_pdf(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.web_pdf(Purpose::Export, window, cx);
@@ -65,7 +66,11 @@ impl SlideEditor {
     fn web_pdf(&mut self, purpose: Purpose, window: &mut Window, cx: &mut Context<Self>) {
         let printing = purpose == Purpose::Print;
         let failed = move |this: &mut Self, error: &str, cx: &mut Context<Self>| {
-            this.report(Err(format(if printing { "file.print-failed" } else { "file.pdf-failed" }, &[("error", &error)])), cx);
+            if printing {
+                this.report(Err(format("file.print-failed", &[("error", &error)])), cx);
+            } else {
+                this.tell_save_failure(error, cx);
+            }
         };
         // `features.export` of the host decides before the work is done.
         if !printing && !crate::host::export_allowed("pdf") {
@@ -86,14 +91,18 @@ impl SlideEditor {
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The PDF being made (`made`) is handed over when it is ready: a print to the host's `printPdf` when a host gave one (the host
     /// opens its empty tab at `printBegin`, called now, while the click counts), else to a tab of the browser opened now; an export to the
     /// host's storage through its file window, or the download. One path for the browser with a host and without.
     pub fn web_pdf_deliver(&mut self, purpose: Purpose, stem: String, made: PdfFuture, window: &mut Window, cx: &mut Context<Self>) {
         let printing = purpose == Purpose::Print;
         let failed = move |this: &mut Self, error: &str, cx: &mut Context<Self>| {
-            this.report(Err(format(if printing { "file.print-failed" } else { "file.pdf-failed" }, &[("error", &error)])), cx);
+            if printing {
+                this.report(Err(format("file.print-failed", &[("error", &error)])), cx);
+            } else {
+                this.tell_save_failure(error, cx);
+            }
         };
         let host_print = printing.then(|| crate::host::bridge_with(|c| c.print_pdf)).flatten();
         // The tab is opened now, while the click counts: the popup blocker stops one opened after the PDF is made.

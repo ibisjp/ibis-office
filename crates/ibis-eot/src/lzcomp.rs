@@ -87,8 +87,11 @@ impl AdaptiveHuffman {
     fn new(range: usize) -> Self {
         let n = 2 * range;
         let mut t = Self {
+            // limit-ok: `range` is a constant of the format given by the callers
             weight: vec![0; n],
+            // limit-ok: `range` is a constant of the format given by the callers
             nodes: vec![Node { up: 0, left: 0, right: 0, code: -1 }; n],
+            // limit-ok: `range` is a constant of the format given by the callers
             symbol_index: vec![0; range],
         };
         for i in 2..n {
@@ -222,6 +225,7 @@ impl RunLength {
 
 /// History preloaded before the data, so early bytes can use copies.
 fn preload() -> Vec<u8> {
+    // limit-ok: a 16-bit number of the table (65,535 at most) or the length of data in memory
     let mut h = Vec::with_capacity(PRELOAD_SIZE);
     for k in 0..32u8 {
         for j in 0..96u8 {

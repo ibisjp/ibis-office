@@ -22,7 +22,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use ibis_doc_model::{CellRun, CellStyle, CellUnderline, Command, EmuRect, NoteRect, ResizeHandle, SheetCommand, SheetComment};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::palette::rgb;
 
 use super::cell_edit::{CellEdit, EditMode};
@@ -82,7 +82,7 @@ pub(crate) struct NoteCard {
 }
 
 #[ibis_office_macros::editor_ext(Notes)]
-impl SlideEditor {
+impl BaseEditor {
     /// The note of a cell (a threaded comment's placeholder note is not one).
     pub(crate) fn note_of(&self, column: u32, row: u32) -> Option<&SheetComment> {
         let (_, sheet) = self.current_sheet()?;

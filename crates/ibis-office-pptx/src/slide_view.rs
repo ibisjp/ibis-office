@@ -21,7 +21,7 @@ pub use crate::shell::shape_state::Drag;
 pub use crate::shell::find::{FindNext, FindPrevious, OpenFind};
 use super::interaction::{self, P};
 use crate::render::shape_view::{place, polygon, shape_element_with_positions, slide_backdrop};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::icons::Material;
 use crate::ext::*;
 
@@ -32,11 +32,10 @@ pub const CONTEXT: &str = "PresentationWorkspace";
 /// Side of a resize handle, in pixels.
 const HANDLE_SIZE: f32 = 6.0;
 /// A press that moves less than this is a click, in pixels.
-const DRAG_THRESHOLD: f32 = 3.0;
 /// A click with the line tool draws a line this long, in EMU (2 in).
 const CLICK_LINE: i64 = 1_828_800;
 /// A click with the shape tool draws a shape this big, in EMU (1 in).
-const CLICK_SHAPE: i64 = 914_400;
+const CLICK_SHAPE: i64 = crate::shell::shape_items::CLICK_SHAPE_SIZE;
 
 actions!(
     pptx,
@@ -77,13 +76,11 @@ actions!(
     ]
 );
 
-fn moved(a: Point<Pixels>, b: Point<Pixels>) -> bool {
-    (f32::from(a.x - b.x)).abs() >= DRAG_THRESHOLD || (f32::from(a.y - b.y)).abs() >= DRAG_THRESHOLD
-}
+use crate::shell::shape_gesture::{Gesture, ShapeDrag, moved};
 
 
 #[ibis_office_macros::editor_ext(SlideView)]
-impl SlideEditor {
+impl BaseEditor {
     /// The selected shape whose frame band (`on_border`, where the cursor is a hand) holds `p` (slide units), on the one test the cursor, the press and the right-click share (K0015).
     pub(crate) fn frame_band_shape_at(&self, selected: &[ibis_doc_model::ShapeId], p: (f32, f32), scale: f32) -> Option<ibis_doc_model::ShapeId> {
         self.slide().shapes.iter().rev().find(|s| selected.contains(&s.id)
@@ -99,63 +96,8 @@ impl SlideEditor {
 
     /// A shape as drawn now: its frame and rotation with a drag in progress.
     pub(crate) fn preview(&self, shape: &Shape) -> (EmuRect, i32) {
-        let (Some(drag), Some(layout)) = (self.pptx_drag(), self.slide_layout()) else { return (shape.frame, shape.rotation) };
-        let shift = self.shift_held();
-        let emu = |d: Pixels| layout.to_emu_len(d);
-        match drag {
-            Drag::Move { start, current, origins } if moved(*start, *current) => {
-                let slide = self.slide();
-                // Shapes over a chart move with it.
-                let owner = slide.attached.iter().find(|(_, ids)| ids.contains(&shape.id)).map(|(c, _)| *c);
-                let id = owner.unwrap_or(shape.id);
-                if origins.iter().any(|(o, _)| *o == id) {
-                    let (mut dx, mut dy) = (emu(current.x - start.x), emu(current.y - start.y));
-                    if shift {
-                        // Only along the axis moved most.
-                        if dx.abs() > dy.abs() { dy = 0 } else { dx = 0 }
-                    }
-                    if self.is_pptx_snap_to_grid_enabled() {
-                        let origin_p = origins.iter().find(|(o, _)| *o == id).map(|(_, f)| EmuPoint::new(f.x, f.y)).unwrap_or_else(|| EmuPoint::new(shape.frame.x, shape.frame.y));
-                        let (sdx, sdy) = self.grid_snap_delta(origin_p, dx, dy);
-                        dx = sdx;
-                        dy = sdy;
-                    } else if self.is_pptx_snap_to_shape_enabled() || self.is_pptx_guides_enabled() {
-                        let origin_f = origins.iter().find(|(o, _)| *o == id).map(|(_, f)| *f).unwrap_or(shape.frame);
-                        let candidate_rect = origin_f.translated(dx, dy);
-                        let others: Vec<EmuRect> = slide.shapes.iter().filter(|s| !origins.iter().any(|(o, _)| *o == s.id)).map(|s| s.frame).collect();
-                        let size = self.presentation().size_of(slide);
-                        let slop = emu(px(8.0));
-                        let (guide_xs, guide_ys) = self.guide_snap_targets();
-                        let shapes = self.is_pptx_snap_to_shape_enabled();
-                        let (snap_dx, snap_dy, _) = interaction::snap_to_targets(candidate_rect, if shapes { &others } else { &[] }, size.width, size.height, slop, shapes, &guide_xs, &guide_ys, emu(px(super::guides::GUIDE_SNAP_PX)));
-                        dx += snap_dx;
-                        dy += snap_dy;
-                    }
-                    return (shape.frame.translated(dx, dy), shape.rotation);
-                }
-                (shape.frame, shape.rotation)
-            }
-            Drag::Resize { shape: id, handle, start, current, origin, rotation, keep_aspect_on_corners } if *id == shape.id => {
-                let mut d_x = emu(current.x - start.x) as f64;
-                let mut d_y = emu(current.y - start.y) as f64;
-                if self.is_pptx_snap_to_grid_enabled() {
-                    let spacing = self.grid_spacing();
-                    d_x = interaction::snap_coord(d_x as i64, spacing.width) as f64;
-                    d_y = interaction::snap_coord(d_y as i64, spacing.height) as f64;
-                } else if self.is_pptx_guides_enabled() && *rotation == 0 {
-                    // The edge being moved lies on a guide (the page's, its layout's or its master's) near it.
-                    let (guide_xs, guide_ys) = self.guide_snap_targets();
-                    (d_x, d_y) = super::guides::snap_resize_to_guides(*origin, *handle, d_x, d_y, &guide_xs, &guide_ys, emu(px(super::guides::GUIDE_SNAP_PX)));
-                }
-                let frame = interaction::resize(*origin, *rotation, *handle, d_x, d_y, shift || *keep_aspect_on_corners);
-                (frame, shape.rotation)
-            }
-            Drag::Rotate { shape: id, start, current, origin, center } if *id == shape.id => {
-                let p = |q: Point<Pixels>| P::new(f32::from(q.x) as f64, f32::from(q.y) as f64);
-                (shape.frame, interaction::rotated(*origin, p(*center), p(*start), p(*current), shift))
-            }
-            _ => (shape.frame, shape.rotation),
-        }
+        let (Some(Drag::Shape(drag)), Some(layout)) = (self.pptx_drag(), self.slide_layout()) else { return (shape.frame, shape.rotation) };
+        self.gesture_preview(drag, shape, &|d| layout.to_emu_len(d), self.shift_held())
     }
 
     pub(crate) fn render_slide_workspace(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -362,7 +304,7 @@ impl SlideEditor {
             .h_full()
             .overflow_hidden()
             .bg(theme.muted)
-            .when(self.link_hover,|d|d.cursor_pointer()).on_mouse_move(cx.listener(|e,event:&MouseMoveEvent,_,cx|{e.update_link_hover(event,cx);e.update_clip_hover(event,cx)})).when(placing || self.shape_edit.link_mode.is_some(), |d| d.cursor(crate::shell::insert_band::insert_cursor()))
+            .when(self.link_hover,|d|d.cursor_pointer()).when_some(self.pptx().and_then(|p| p.table_border_hover),|d,axis|d.cursor(axis.cursor())).on_mouse_move(cx.listener(|e,event:&MouseMoveEvent,_,cx|{e.update_link_hover(event,cx);e.update_clip_hover(event,cx);e.update_table_border_hover(event,cx)})).when(placing || self.shape_edit.link_mode.is_some(), |d| d.cursor(crate::shell::insert_band::insert_cursor()))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_slide_down))
             .on_mouse_down(MouseButton::Right, cx.listener(Self::on_slide_right_down))
             // The pointer left the workspace: no clip has its control bar for the pointer.
@@ -701,8 +643,8 @@ impl SlideEditor {
     fn render_placeholder_icons(&self, actions: &[&'static str], _scale: f32, cx: &mut Context<Self>) -> impl IntoElement {
         // The buttons are the toolbar's size (not scaled with the slide).
         let mut row = h_flex().items_center().justify_center().gap(px(8.));
-        let btn_size = crate::shell::chrome::BUTTON_HEIGHT;
-        let icon_size = crate::shell::chrome::TOOLBAR_ICON_SIZE;
+        let btn_size = crate::shell::chrome::button_height();
+        let icon_size = crate::shell::chrome::toolbar_icon_size();
 
         for &action in actions {
             let (id_name, icon_name, tooltip_text) = match action {
@@ -768,7 +710,7 @@ impl SlideEditor {
         }
         let emu = |d: Pixels| layout.to_emu_len(d);
         match drag {
-            Drag::Move { start, current, origins } if moved(*start, *current) => {
+            Drag::Shape(ShapeDrag { gesture: Gesture::Move { origins }, start, current }) if moved(*start, *current) => {
                 let slide = self.slide();
                 let (mut dx, mut dy) = (emu(current.x - start.x), emu(current.y - start.y));
                 if self.shift_held() {
@@ -865,12 +807,12 @@ impl SlideEditor {
             match drag {
                 Drag::Band { .. } if moved(start, current) => dashed.push(rect_pts(EmuRect::from_corners(to(start), to(current)))),
                 // Where the table's border goes.
-                Drag::TableBorder { shape, column, .. } => {
-                    if let Some(sh) = slide.shape(*shape) {
-                        let c = to(current);
+                Drag::TableBorder { shape, column, row, .. } => {
+                    if let (Some(sh), Some(line)) = (slide.shape(*shape), self.table_border_drag(*shape, *column, *row, start, current)) {
                         let f = sh.frame;
-                        let line = if column.is_some() { [(c.x, f.y), (c.x, f.bottom())] } else { [(f.x, c.y), (f.right(), c.y)] };
-                        dashed.push(line.iter().map(|&(x, y)| point(px(x as f32 * scale), px(y as f32 * scale))).collect());
+                        let at = line.current as i64;
+                        let pts = if column.is_some() { [(at, f.y), (at, f.bottom())] } else { [(f.x, at), (f.right(), at)] };
+                        dashed.push(pts.iter().map(|&(x, y)| point(px(x as f32 * scale), px(y as f32 * scale))).collect());
                     }
                 }
                 Drag::Place { tool: Tool::Line { kind, .. }, start, current, points } => {
@@ -936,11 +878,10 @@ impl SlideEditor {
             |_, _, _| (),
             move |bounds, _, window, _| {
                 let at = |p: &Point<Pixels>| bounds.origin + *p;
-                for (pts, _edit) in &outlines {
+                for (pts, edit) in &outlines {
                     let pts: Vec<Point<Pixels>> = pts.iter().map(at).collect();
-                    if let Some(path) = polygon(&pts, Some(px(crate::shell::selection_handles::OUTLINE_WIDTH)), true) {
-                        window.paint_path(path, primary);
-                    }
+                    // Solid while the shape is only selected, dashed while its text is edited (the same on the three screens).
+                    crate::shell::selection_handles::stroke_polygon(window, &pts, crate::shell::selection_handles::frame_blue(), *edit);
                 }
                 for pts in &chain_dashed {
                     for i in 0..pts.len() {
@@ -1030,8 +971,8 @@ impl SlideEditor {
                 let is_line = matches!(shape.kind, ibis_doc_model::ShapeKind::Line(_))
                     || matches!(shape.kind, ibis_doc_model::ShapeKind::Auto(ref a) if editing::is_connector_geometry(&a.geometry));
                 let points=ResizeHandle::ALL.into_iter().filter(|h|!is_line||line_end_handle(shape,*h)).map(|handle|{let p=interaction::handle_point(frame,rotation,handle);(handle,point(px(p.x as f32*scale),px(p.y as f32*scale)))});
-                let rotate=(!is_line).then(||{let p=interaction::rotation_handle_point(frame,rotation,interaction::ROTATE_HANDLE_PX as f64/scale as f64);point(px(p.x as f32*scale),px(p.y as f32*scale))});
-                handles.extend(crate::shell::selection_handles::group(format!("pptx-selection-handles-{}",shape.id.0).into(),points,rotate,crate::shell::selection_handles::Options{rotation:true,angle:rotation},primary,if editing==Some(shape.id){rgb(0x80d4ff).into()}else{background}).into_iter().map(|(_,element)|element.into_any_element()));
+                let rotate=crate::shell::shape_items::can_turn(&shape.kind).then(||{let p=interaction::rotation_handle_point(frame,rotation,interaction::ROTATE_HANDLE_PX as f64/scale as f64);point(px(p.x as f32*scale),px(p.y as f32*scale))});
+                handles.extend(crate::shell::selection_handles::shape_handles(format!("pptx-selection-handles-{}",shape.id.0).into(),points,rotate,crate::shell::selection_handles::Options{rotation:true,angle:rotation},editing==Some(shape.id)).into_iter().map(|(_,element)|element.into_any_element()));
             }
         }
         }
@@ -1133,37 +1074,69 @@ impl SlideEditor {
     }
 
     /// The border between two columns or two rows of the one selected
-    /// table under `p` (window pixels), within a few pixels: (table, the
-    /// column left of it, the row above it). Not for a turned table.
-    fn table_border_under(&self, p: Point<Pixels>) -> Option<(ShapeId, Option<usize>, Option<usize>)> {
+    /// table under `p` (window pixels), within PowerPoint's grip
+    /// (`border_drag::SLIDE_COLUMN_GRIP_PX`): (table, the column left of it,
+    /// the row above it). Not for a turned table.
+    pub(crate) fn table_border_under(&self, p: Point<Pixels>) -> Option<(ShapeId, Option<usize>, Option<usize>)> {
+        use crate::shell::border_drag::{within, SLIDE_COLUMN_GRIP_PX, SLIDE_ROW_GRIP_PX};
         let layout = self.slide_layout()?;
         let [shape] = self.selected_shapes()[..] else { return None };
         let ibis_doc_model::ShapeKind::Table(table) = &shape.kind else { return None };
         if shape.rotation.rem_euclid(21_600_000) != 0 {
             return None;
         }
-        let q = layout.to_emu(p);
         let f = shape.frame;
-        let near = 4.0 / layout.scale as f64;
-        if (q.x as f64) < f.x as f64 - near || (q.x as f64) > f.right() as f64 + near || (q.y as f64) < f.y as f64 - near || (q.y as f64) > f.bottom() as f64 + near {
+        let (px, py) = (f32::from(p.x - layout.origin.x), f32::from(p.y - layout.origin.y));
+        let (left, top, right, bottom) = (f.x as f32 * layout.scale, f.y as f32 * layout.scale, f.right() as f32 * layout.scale, f.bottom() as f32 * layout.scale);
+        if px < left - SLIDE_COLUMN_GRIP_PX.0 || px > right + SLIDE_COLUMN_GRIP_PX.1 || py < top - SLIDE_ROW_GRIP_PX.0 || py > bottom + SLIDE_ROW_GRIP_PX.1 {
             return None;
         }
         let mut x = f.x;
         for (i, w) in table.columns.iter().enumerate().take(table.columns.len().saturating_sub(1)) {
             x += w;
-            if ((q.x - x) as f64).abs() <= near {
+            if within(x as f32 * layout.scale, px, SLIDE_COLUMN_GRIP_PX) {
                 return Some((shape.id, Some(i), None));
             }
         }
         let mut y = f.y;
         let heights = table.row_heights(f.height);
-        for (i, h) in heights.iter().enumerate() {
+        for (i, h) in heights.iter().enumerate().take(heights.len().saturating_sub(1)) {
             y += h;
-            if ((q.y - y) as f64).abs() <= near {
+            if within(y as f32 * layout.scale, py, SLIDE_ROW_GRIP_PX) {
                 return Some((shape.id, None, Some(i)));
             }
         }
         None
+    }
+
+    /// The border of a table being dragged (`border_drag::BorderDrag`, in EMU): PowerPoint's line goes to where the pointer is once it
+    /// has moved `SLIDE_DRAG_START_PX`, and stays where the cells keep their least size (a column 16.4 pt, a row its text's height;
+    /// measured, P2/P3). Shift, Ctrl and Alt change nothing.
+    pub(crate) fn table_border_drag(&self, shape: ShapeId, column: Option<usize>, row: Option<usize>, start: Point<Pixels>, current: Point<Pixels>) -> Option<crate::shell::border_drag::BorderDrag> {
+        use crate::shell::border_drag::{BorderAxis, BorderDrag};
+        let layout = self.slide_layout()?;
+        let sh = self.slide().shape(shape)?;
+        let ibis_doc_model::ShapeKind::Table(table) = &sh.kind else { return None };
+        let f = sh.frame;
+        let to = layout.to_emu(current);
+        let travelled = ((f32::from(current.x - start.x)).powi(2) + (f32::from(current.y - start.y)).powi(2)).sqrt();
+        let (mut drag, pointer) = if let Some(c) = column {
+            let before: i64 = table.columns[..c].iter().sum();
+            let line = (f.x + before + table.columns[c]) as f32;
+            let max = (f.x + before + table.columns[c] + table.columns.get(c + 1).copied()? - crate::editing::MIN_COLUMN_EMU) as f32;
+            (BorderDrag::new(BorderAxis::Column, c, line, line, (f.x + before + crate::editing::MIN_COLUMN_EMU) as f32, max), to.x as f32)
+        } else {
+            let r = row?;
+            let heights = table.row_heights(f.height);
+            let above: i64 = heights[..r].iter().sum();
+            let line = (f.y + above + heights.get(r).copied()?) as f32;
+            let least = table.rows.get(r).map_or(0, |row| table.row_text_height(row));
+            (BorderDrag::new(BorderAxis::Row, r, line, line, (f.y + above + least) as f32, f32::MAX), to.y as f32)
+        };
+        if travelled >= crate::shell::border_drag::SLIDE_DRAG_START_PX {
+            drag.move_to(pointer, false);
+        }
+        Some(drag)
     }
 
     /// The handle under `p` (window pixels) of the one selected shape.
@@ -1177,7 +1150,7 @@ impl SlideEditor {
         let near = |h: P| ((h.x - q.x).powi(2) + (h.y - q.y).powi(2)).sqrt() * layout.scale as f64 <= interaction::HANDLE_HIT_PX as f64;
         let is_line = matches!(shape.kind, ibis_doc_model::ShapeKind::Line(_))
             || matches!(shape.kind, ibis_doc_model::ShapeKind::Auto(ref a) if editing::is_connector_geometry(&a.geometry));
-        if !is_line {
+        if crate::shell::shape_items::can_turn(&shape.kind) {
             let above = interaction::ROTATE_HANDLE_PX as f64 / layout.scale as f64;
             if near(interaction::rotation_handle_point(shape.frame, shape.rotation, above)) {
                 return Some((shape.id, None));
@@ -1249,6 +1222,13 @@ impl SlideEditor {
             self.set_drag(Some(Drag::Guide { index, start: position, current: position, alt: event.modifiers.alt }));
             return cx.notify();
         }
+        // A border inside the selected table (also while its cell's text is edited): its columns' widths or rows' heights.
+        if let Some((shape, column, row)) = self.table_border_under(position) {
+            self.end_text_edit(window, cx);
+            self.focus_handle.focus(window, cx);
+            self.set_drag(Some(Drag::TableBorder { shape, column, row, start: position, current: position }));
+            return cx.notify();
+        }
         let p = P::of(layout.to_emu(position));
         let slop = interaction::LINE_SLOP_PX as f64 / layout.scale as f64;
         // ⌘ and a click on a link follows it (as PowerPoint's Ctrl+click).
@@ -1290,11 +1270,11 @@ impl SlideEditor {
             let Some(s) = self.slide().shape(shape) else { return };
             let keep_aspect_on_corners = matches!(s.kind, ibis_doc_model::ShapeKind::Picture(_)) || self.slide().aspect_locked.contains(&shape);
             let drag = match handle {
-                Some(handle) => Drag::Resize { shape, handle, start: position, current: position, origin: s.frame, rotation: s.rotation, keep_aspect_on_corners },
+                Some(handle) => Drag::Shape(ShapeDrag::resize(shape, handle, s.frame, s.rotation, keep_aspect_on_corners, position)),
                 None => {
                     let c = P::new(s.frame.x as f64 + s.frame.width as f64 / 2.0, s.frame.y as f64 + s.frame.height as f64 / 2.0);
                     let center = layout.origin + point(px(c.x as f32 * layout.scale), px(c.y as f32 * layout.scale));
-                    Drag::Rotate { shape, start: position, current: position, origin: s.rotation, center }
+                    Drag::Shape(ShapeDrag::turn(shape, s.rotation, center, position))
                 }
             };
             self.set_drag(Some(drag));
@@ -1310,7 +1290,7 @@ impl SlideEditor {
             let in_outer = px_emu >= f.x - band && px_emu <= f.right() + band && py_emu >= f.y - band && py_emu <= f.bottom() + band;
             let in_inner = px_emu > f.x + band && px_emu < f.right() - band && py_emu > f.y + band && py_emu < f.bottom() - band;
             if in_outer && !in_inner {
-                self.set_drag(Some(Drag::Move { start: position, current: position, origins: vec![(edit, f)] }));
+                self.set_drag(Some(Drag::Shape(ShapeDrag::carry(vec![(edit, f)], position))));
                 return cx.notify();
             }
         }
@@ -1339,11 +1319,6 @@ impl SlideEditor {
         }
         self.end_text_edit(window, cx);
         self.focus_handle.focus(window, cx);
-        // A border inside the selected table: its columns' widths or rows' heights.
-        if let Some((shape, column, row)) = self.table_border_under(position) {
-            self.set_drag(Some(Drag::TableBorder { shape, column, row, start: position, current: position }));
-            return cx.notify();
-        }
         // The frame of a selected shape takes a press first, on the same test the hand cursor of `border_region` uses (K0015): a press
         // 1 px outside the rectangle, where the cursor is a hand, drags the shape, as one inside it does.
         let selected = self.selected_ids();
@@ -1417,7 +1392,7 @@ impl SlideEditor {
                     selection = self.selected_ids();
                 }
                 let origins = self.slide().shapes.iter().filter(|s| selection.contains(&s.id)).map(|s| (s.id, s.frame)).collect();
-                self.set_drag(Some(Drag::Move { start: position, current: position, origins }));
+                self.set_drag(Some(Drag::Shape(ShapeDrag::carry(origins, position))));
             }
             None => {
                 let before = if shift { self.selected_ids() } else { Vec::new() };
@@ -1508,12 +1483,12 @@ impl SlideEditor {
             }
             Drag::TableBorder { shape, column, row, .. } => {
                 self.set_drag(None);
-                let delta = layout.to_emu(current);
-                let origin = layout.to_emu(start);
-                let (dx, dy) = (delta.x - origin.x, delta.y - origin.y);
-                self.move_table_border(*shape, *column, *row, dx, dy, cx);
+                if let Some(line) = self.table_border_drag(*shape, *column, *row, start, current) {
+                    let delta = line.delta() as i64;
+                    self.move_table_border(*shape, *column, *row, delta, delta, cx);
+                }
             }
-            Drag::Move { origins, .. } => {
+            Drag::Shape(ShapeDrag { gesture: Gesture::Move { origins }, .. }) => {
                 if moved(start, current) {
                     let mut commands: Vec<Command> = origins
                         .iter()
@@ -1565,7 +1540,7 @@ impl SlideEditor {
 
                 }
             }
-            Drag::Resize { shape, .. } => {
+            Drag::Shape(ShapeDrag { gesture: Gesture::Resize { shape, .. }, .. }) => {
                 let frame = self.slide().shape(*shape).map(|s| (s.frame, self.preview(s).0));
                 self.set_drag(None);
                 if let Some((old, new)) = frame
@@ -1594,7 +1569,7 @@ impl SlideEditor {
                     self.focus_handle.focus(window, cx);
                 }
             }
-            Drag::Rotate { shape, .. } => {
+            Drag::Shape(ShapeDrag { gesture: Gesture::Rotate { shape, .. }, .. }) => {
                 let turn = self.slide().shape(*shape).map(|s| (s.clone(), self.preview(s).1));
                 self.set_drag(None);
                 if let Some((s, rotation)) = turn
@@ -1680,7 +1655,7 @@ impl SlideEditor {
                             let slide = self.current_slide;
                             self.set_drag(None);
                             if self.pptx().is_some() {
-                                self.shape_edit.tool = Tool::Select;
+                                self.tool = Tool::Select;
                             }
                             self.insert_shape(shape, cx);
                             self.run(vec![ibis_doc_model::Command::SetShapeGlue { slide, shape: id, glue: Some(glue) }], cx);
@@ -1693,7 +1668,7 @@ impl SlideEditor {
                 };
                 self.set_drag(None);
                 if self.pptx().is_some() {
-                    self.shape_edit.tool = Tool::Select;
+                    self.tool = Tool::Select;
                 }
                 self.insert_shape(shape, cx);
                 // An action button that goes somewhere is a link to it.
@@ -1726,12 +1701,13 @@ impl SlideEditor {
             "down" => Some((0, 1)),
             _ => None,
         };
+        // Ctrl (the Mac's ⌘) and an arrow with shapes selected moves them a pixel too, as PowerPoint does; with none selected it is not a slide change.
         if let Some((dx, dy)) = arrow
-            && !command
+            && (!command || has_selection)
         {
             cx.stop_propagation();
             if has_selection {
-                self.nudge_selected(dx, dy, k.modifiers.alt, cx);
+                self.nudge_selected(crate::shell::shape_nudge::Screen::Presentation, dx, dy, crate::shell::shape_nudge::ArrowKeys { ctrl: command, shift: k.modifiers.shift, alt: k.modifiers.alt }, Some(crate::shell::shape_nudge::slide_grid(self.presentation().slide_size.width, self.presentation().slide_size.height)), cx);
             } else if dx + dy > 0 {
                 self.next_slide(&crate::shell::actions::NextSlide, window, cx);
             } else {
@@ -1792,7 +1768,7 @@ fn line_end_handle(shape: &Shape, handle: ResizeHandle) -> bool {
 /// The pointer's moves and release anywhere in the window reach the editor
 /// while a drag goes on (the drag continues past the slide). Always in the
 /// tree, so a drag begun since the last frame is followed too.
-fn drag_tracker(cx: &Context<SlideEditor>) -> impl IntoElement {
+fn drag_tracker(cx: &Context<BaseEditor>) -> impl IntoElement {
     let editor = cx.entity().downgrade();
     canvas(
         |_, _, _| (),

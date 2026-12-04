@@ -2,7 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! 形式を選択して貼り付け: every combination of the dialog's paste type (10) x operation (5) x skip blanks x transpose, for
-//! cells copied here and for cells that only the clipboard holds, against what Excel did (`test/editing/xlsx-paste-special-excel.tsv`,
+//! cells copied here and for cells that only the clipboard holds, against what Excel did (`test/fixtures/xlsx-truth/xlsx-paste-special-excel.tsv`,
 //! measured in Excel 365 for Windows through COM `Range.PasteSpecial`, see `tasks/doc/xlsx-paste-special-matrix.md`).
 //!
 //! The source A1:C2 holds a number with bold, fill, font colour, number format, borders, a comment and a validation (A1), a formula
@@ -250,7 +250,7 @@ pub(super) fn truth_of(file: &str) -> (BTreeMap<String, BTreeMap<String, Snap>>,
 }
 
 fn truth() -> (BTreeMap<String, BTreeMap<String, Snap>>, BTreeMap<String, Vec<i64>>) {
-    let (cells, widths, _) = truth_of("test/editing/xlsx-paste-special-excel.tsv");
+    let (cells, widths, _) = truth_of("test/fixtures/xlsx-truth/xlsx-paste-special-excel.tsv");
     (cells, widths)
 }
 

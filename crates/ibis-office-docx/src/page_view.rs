@@ -6,6 +6,7 @@
 use std::sync::Arc;
 
 use gpui_kit::*;
+use ibis_office_base::body_picture;
 use ibis_doc_model::{EMU_PER_POINT, EmuRect, FlowDocument};
 
 use crate::flow_layout::{Item, pages};
@@ -35,7 +36,7 @@ pub fn page_element(document: &Arc<FlowDocument>, index: usize, frame: EmuRect, 
             Item::Picture { media, x, y, w, h } => {
                 if let Some(image) = res.picture_at_size(*media, w * k, h * k) {
                     front_pictures.push(
-                        fade_element(img(image).absolute().left(px(x * k)).top(px(y * k)).w(px(w * k)).h(px(h * k)).object_fit(ObjectFit::Fill).into_any_element()),
+                        fade_element(body_picture::img(image).absolute().left(px(x * k)).top(px(y * k)).w(px(w * k)).h(px(h * k)).object_fit(ObjectFit::Fill).into_any_element()),
                     );
                 }
             }
@@ -50,7 +51,7 @@ pub fn page_element(document: &Arc<FlowDocument>, index: usize, frame: EmuRect, 
                             .w(px(w * k))
                             .h(px(h * k))
                             .overflow_hidden()
-                            .child(img(res.svg_picture(image)).absolute().left_0().top_0().w(px(image_w * k)).h(px(image_h * k)).object_fit(ObjectFit::Fill))
+                            .child(body_picture::img(res.svg_picture(image)).absolute().left_0().top_0().w(px(image_w * k)).h(px(image_h * k)).object_fit(ObjectFit::Fill))
                             .into_any_element(),
                     );
                 }
@@ -108,6 +109,7 @@ pub fn page_element(document: &Arc<FlowDocument>, index: usize, frame: EmuRect, 
         }
     }
     let print = res.print;
+    let table_gridlines = res.table_gridlines;
     // ページの色: on the screen only (Word for Mac prints none) unless print_backgrounds is enabled.
     let dark = res.dark_page && !print;
     let paper = if dark { DARK_PAPER } else { document.page_color.filter(|_| !print || res.print_backgrounds).map_or(0xffffff, |c| c.0) };
@@ -140,11 +142,38 @@ pub fn page_element(document: &Arc<FlowDocument>, index: usize, frame: EmuRect, 
                     }
                     let faint = dim_body && i < page.body_items_count;
                     match item {
+                        // A table's cell sides with no border: the screen's dashed grid line (Word's View Gridlines; not in print, PDF or an image).
+                        Item::Cell { x, y, w, h, bare, .. } if !print && table_gridlines && *bare != 0 => {
+                            // Word 365's grid line (measured on its window at 100, 150 and 200% zoom, `scripts/corpus/k0355_word_gridline_shots_win.ps1`): one device pixel thick, colour #939393,
+                            // 3 device pixels on and 1 off, whatever the zoom. (On a dark page the colour is not measured: the same.)
+                            let color = hsla(0.0, 0.0, 147.0 / 255.0, 1.0);
+                            let device = 1.0 / window.scale_factor();
+                            let (x0, y0, x1, y1) = (o.x + px(x * k), o.y + px(y * k), o.x + px((x + w) * k), o.y + px((y + h) * k));
+                            let (on, period) = (px(GRIDLINE_ON_PX * device), px(GRIDLINE_PERIOD_PX * device));
+                            let mut dashes = |horizontal: bool, from: Pixels, to: Pixels, at: Pixels| {
+                                let mut a = from;
+                                while a < to {
+                                    let b = (a + on).min(to);
+                                    let r = if horizontal { Bounds::new(point(a, at), size(b - a, px(device))) } else { Bounds::new(point(at, a), size(px(device), b - a)) };
+                                    if r.intersects(&visible) {
+                                        window.paint_quad(fill(r, color));
+                                    }
+                                    a += period;
+                                }
+                            };
+                            if bare & 1 != 0 { dashes(true, x0, x1, y0); }
+                            if bare & 2 != 0 { dashes(false, y0, y1, x1); }
+                            if bare & 4 != 0 { dashes(true, x0, x1, y1); }
+                            if bare & 8 != 0 { dashes(false, y0, y1, x0); }
+                        }
                         Item::Rect { x, y, w, h, color } => {
-                            if dark && *h >= 3.0 && *w >= 3.0 && is_light_fill(dark_color(*color, dark)) && color.a > 0.99 {
+                            let is_fill = is_fill_rect(*w, *h);
+                            if dark && is_fill && is_light_fill(*color) && color.a > 0.99 {
                                 light_fills.push((*x, *y, *w, *h));
                             }
-                            let color = &dark_color(*color, dark);
+                            // A rule (thin) is lightened as the text is; a fill (a shading) keeps its colour, so a dark shading stays dark and
+                            // the text over it (lightened) reads (K0075).
+                            let color = &if is_fill { *color } else { dark_color(*color, dark) };
                             let color = &fade(*color, faint);
                             // At least a device pixel, so thin rules show.
                             let min = 1.0 / window.scale_factor();
@@ -204,6 +233,7 @@ pub fn page_element(document: &Arc<FlowDocument>, index: usize, frame: EmuRect, 
                                     if let Some((picture, ascent)) = crate::render::browser_raster::vertical_glyph(&css, s, size_px, &css_color, sideways, window.scale_factor()) {
                                         let cell = point(o.x + px((x + dx) * k), o.y + px(y * k - ascent));
                                         let area = Bounds::new(cell - point(px(size_px / 2.0), px(size_px / 2.0)), size(px(size_px * 2.0), px(size_px * 2.0)));
+                                        // body-picture-ok: a character of the browser's vertical text drawn as a picture, not a picture of the body.
                                         let _ = window.paint_image(area, area, Corners::default(), picture, 0, false);
                                         continue;
                                     }
@@ -318,7 +348,7 @@ pub fn page_element(document: &Arc<FlowDocument>, index: usize, frame: EmuRect, 
                                 window.paint_path(path, *color);
                             }
                         }
-                        Item::Picture { .. } | Item::Art { .. } | Item::Shape { .. } | Item::Line { .. } | Item::Shading { .. } | Item::CommentBubble { .. } => {}
+                        Item::Picture { .. } | Item::Art { .. } | Item::Shape { .. } | Item::Line { .. } | Item::Shading { .. } | Item::CommentBubble { .. } | Item::Cell { .. } => {}
                     }
                 }
                 if !print {
@@ -341,7 +371,7 @@ const BOUNDARY_ARM: f32 = 9.0;
 fn paint_text_boundaries(window: &mut Window, o: Point<Pixels>, k: f32, area: [f32; 4], paper_width: f32, dark: bool, hf_mode: bool) {
     let [left, top, right, bottom] = area;
     let thin = px(1.0 / window.scale_factor());
-    let mut stroke = |window: &mut Window, (x1, y1): (f32, f32), (x2, y2): (f32, f32), color: Hsla| {
+    let stroke = |window: &mut Window, (x1, y1): (f32, f32), (x2, y2): (f32, f32), color: Hsla| {
         let mut path = PathBuilder::stroke(thin);
         path.move_to(point(o.x + px(x1 * k), o.y + px(y1 * k)));
         path.line_to(point(o.x + px(x2 * k), o.y + px(y2 * k)));
@@ -421,11 +451,20 @@ fn dark_color(color: Hsla, dark: bool) -> Hsla {
     }
 }
 
+/// A rectangle that is a fill (a shading, a highlight), not a rule: both its sides are at least 4 pt.
+fn is_fill_rect(w: f32, h: f32) -> bool {
+    w >= 4.0 && h >= 4.0
+}
+
 /// A fill light enough for black text on it: by its luminance, not HSL lightness (pure yellow, a highlight, has l = 0.5 but is bright).
 fn is_light_fill(c: Hsla) -> bool {
     let r: Rgba = c.into();
     0.299 * r.r + 0.587 * r.g + 0.114 * r.b > 0.5
 }
+
+/// The grid line's dash (device pixels): on for 3 of every 4 (Word 365, measured).
+const GRIDLINE_ON_PX: f32 = 3.0;
+const GRIDLINE_PERIOD_PX: f32 = 4.0;
 
 /// Whether the text at (`x`, `y` baseline) of `size` stands on one of the `fills` (rectangles x, y, w, h): its own colour is kept there, black on a highlight.
 fn on_light_fill(fills: &[(f32, f32, f32, f32)], x: f32, y: f32, size: f32) -> bool {
@@ -476,11 +515,9 @@ fn dark_text_of_shape(shape: &ibis_doc_model::Shape) -> Option<ibis_doc_model::S
     changed.then_some(out)
 }
 
-/// A fill (a shading) as it is drawn on a dark page: `dark_color` takes every rectangle, so a very dark fill is drawn light (the caret over it follows what is drawn: GitHub #245).
-pub(crate) fn fill_as_drawn(fill: ibis_doc_model::Rgb, dark: bool) -> ibis_doc_model::Rgb {
-    let drawn: Rgba = dark_color(rgb(fill.0).into(), dark).into();
-    let byte = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
-    ibis_doc_model::Rgb::from_rgb(byte(drawn.r), byte(drawn.g), byte(drawn.b))
+/// A fill (a shading) as it is drawn on a dark page: its own colour (a very dark fill stays dark: K0075; the caret over it follows what is drawn: GitHub #245).
+pub(crate) fn fill_as_drawn(fill: ibis_doc_model::Rgb, _dark: bool) -> ibis_doc_model::Rgb {
+    fill
 }
 
 #[cfg(test)]
@@ -522,6 +559,14 @@ mod dark_tests {
         assert!(super::dark_text_of_shape(&text_box(Fill::Solid(Color::opaque(Rgb(0xffff99))), None)).is_none(), "a light fill keeps the black");
         let marked = super::dark_text_of_shape(&text_box(Fill::None, Some(Rgb(0xffff00)))).expect("the body's colour changes");
         assert_eq!(color_of(&marked), Some(Rgb(0x000000)), "a highlighted run keeps its black");
+    }
+
+    // K0075: a shading is a fill (kept), a rule is not (lightened).
+    #[test]
+    fn a_shading_is_a_fill_and_a_rule_is_not() {
+        assert!(super::is_fill_rect(300.0, 14.0), "a paragraph's shading");
+        assert!(!super::is_fill_rect(300.0, 0.5), "a rule");
+        assert!(!super::is_fill_rect(0.5, 200.0), "a vertical rule");
     }
 
     #[test]

@@ -5,10 +5,10 @@
 use gpui_kit::*;
 use ibis_doc_model::{Block,FlowTable,FlowCommand,VerticalMerge};
 use ibis_doc_model::flow_command;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 #[ibis_office_macros::editor_ext(CellStructure)]
-impl SlideEditor {
+impl BaseEditor {
     fn structure_table(&self)->Option<(&FlowTable,usize,usize)> {
         let (id,row,cell)=self.table_at_caret()?;
         let d=self.flow()?;let (container,index)=flow_command::locate(d,id)?;

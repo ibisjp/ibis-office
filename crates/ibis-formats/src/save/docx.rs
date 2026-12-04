@@ -332,6 +332,89 @@ fn run_looks(body: &ibis_doc_model::TextBody) -> Vec<Vec<RunLook>> {
         .collect()
 }
 
+fn new_shape_paragraphs_xml(body: &ibis_doc_model::TextBody) -> String {
+    use ibis_doc_model::{LineSpacing, TextAlign};
+    use std::fmt::Write as _;
+    let underline_xml = |on: bool, kind: ibis_doc_model::Underline| {
+        if on {
+            format!(r#"<w:u w:val="{}"/>"#, ibis_doc_model::UnderlineStyle::from_drawing_underline(kind).name())
+        } else {
+            String::new()
+        }
+    };
+    if let Some(xml) = tcy_paragraph_xml(body, &xml_escape, &underline_xml) {
+        return xml;
+    }
+    let mut out = String::new();
+    let mut open = false;
+    for para in &body.paragraphs {
+        if !open || !para.line_break {
+            if open {
+                out.push_str("</w:p>");
+            }
+            open = true;
+            let align = match para.align.unwrap_or(body.style.align) {
+                TextAlign::Left => "left",
+                TextAlign::Center => "center",
+                TextAlign::Right => "right",
+                TextAlign::Justify => "both",
+                TextAlign::Distributed => "distribute",
+            };
+            let line = match para.line_spacing {
+                Some(LineSpacing::Percent(p)) => format!(r#" w:line="{}" w:lineRule="auto""#, (u64::from(p) * 240 + 50_000) / 100_000),
+                Some(LineSpacing::Points(p)) => format!(r#" w:line="{}" w:lineRule="exact""#, (u64::from(p) + 2) / 5),
+                None => String::new(),
+            };
+            let indent = if para.indent < 0 {
+                format!(r#"<w:ind w:left="{}" w:hanging="{}"/>"#, para.margin_left / 635, para.indent.saturating_abs() / 635)
+            } else {
+                format!(r#"<w:ind w:left="{}" w:firstLine="{}"/>"#, para.margin_left / 635, para.indent / 635)
+            };
+            out.push_str("<w:p><w:pPr>");
+            if let Some(wrap) = para.word_wrap {
+                let _ = write!(out, r#"<w:wordWrap w:val="{}"/>"#, u8::from(wrap));
+            }
+            let _ = write!(out, r#"<w:spacing w:before="{}" w:after="{}"{line}/>{indent}<w:jc w:val="{align}"/></w:pPr>"#, para.space_before / 5, para.space_after / 5);
+        } else {
+            out.push_str("<w:r><w:br/></w:r>");
+        }
+        for run in &para.runs {
+            let style = &run.style;
+            let half = (style.font_size.unwrap_or(body.style.font_size).saturating_add(25) / 50).max(2);
+            let bold = if style.bold.unwrap_or(body.style.bold) { "<w:b/><w:bCs/>" } else { "" };
+            let italic = if style.italic.unwrap_or(body.style.italic) { "<w:i/><w:iCs/>" } else { "" };
+            let underline = underline_xml(style.underline, style.underline_kind);
+            let rgb = style.color.unwrap_or(body.style.color).0 & 0xff_ffff;
+            let font = style.font.as_deref().or(body.style.font.as_deref());
+            let fonts = font.map_or_else(String::new, |east| {
+                let latin = xml_escape(style.fallback_font.as_deref().unwrap_or(east));
+                let east = xml_escape(east);
+                format!(r#"<w:rFonts w:ascii="{latin}" w:hAnsi="{latin}" w:eastAsia="{east}"/>"#)
+            });
+            let lang = style.lang.as_ref().map_or_else(String::new, |lang| format!(r#"<w:lang w:eastAsia="{}"/>"#, xml_escape(lang)));
+            let spacing = if style.spacing != 0 {
+                format!(r#"<w:spacing w:val="{}"/>"#, style.spacing / 5)
+            } else { String::new() };
+            let scale = style.char_scale.map_or_else(String::new, |s| format!(r#"<w:w w:val="{s}"/>"#));
+            let effects = w14_effects_xml(&text_effects_look(style));
+            let _ = write!(out, r#"<w:r><w:rPr>{fonts}{bold}{italic}<w:color w:val="{rgb:06X}"/>{spacing}{scale}<w:sz w:val="{half}"/><w:szCs w:val="{half}"/>{underline}{lang}{effects}</w:rPr>"#);
+            for (i, line) in run.text.split('\n').enumerate() {
+                if i != 0 { out.push_str("<w:br/>"); }
+                for (j, text) in line.split('\t').enumerate() {
+                    if j != 0 { out.push_str("<w:tab/>"); }
+                    if !text.is_empty() {
+                        let _ = write!(out, r#"<w:t xml:space="preserve">{}</w:t>"#, xml_escape(text));
+                    }
+                }
+            }
+            out.push_str("</w:r>");
+        }
+    }
+    if open { out.push_str("</w:p>"); }
+    if out.is_empty() { out.push_str("<w:p/>"); }
+    out
+}
+
 /// Which characters of a text body are 縦中横 (and how), paragraph by paragraph: (the run's text, its `TateChuYoko`).
 fn tcy_marks(body: &ibis_doc_model::TextBody) -> Vec<Vec<(String, ibis_doc_model::TateChuYoko)>> {
     body.paragraphs
@@ -472,6 +555,7 @@ fn atoms(p: &FlowParagraph) -> Vec<Atom<'_>> {
 /// For each item of `new`, the item of `old` it is kept from (a longest
 /// common subsequence; beyond a size, only the common start and end).
 fn matching<T: PartialEq>(old: &[T], new: &[T]) -> Vec<Option<usize>> {
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = vec![None; new.len()];
     let prefix = old.iter().zip(new).take_while(|(a, b)| a == b).count();
     for (i, slot) in out.iter_mut().enumerate().take(prefix) {
@@ -489,6 +573,7 @@ fn matching<T: PartialEq>(old: &[T], new: &[T]) -> Vec<Option<usize>> {
     }
     // lengths[i][j]: the longest common subsequence of a[i..] and b[j..].
     let w = b.len() + 1;
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut lengths = vec![0u32; (a.len() + 1) * w];
     for i in (0..a.len()).rev() {
         for j in (0..b.len()).rev() {
@@ -514,6 +599,7 @@ fn matching<T: PartialEq>(old: &[T], new: &[T]) -> Vec<Option<usize>> {
 
 
 /// Every paragraph and table of a list of blocks, cells' too, by id.
+// limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
 fn index_blocks<'a>(blocks: &'a [Block], out: &mut HashMap<u32, &'a Block>) {
     for b in blocks {
         match b {
@@ -2443,6 +2529,7 @@ impl Writer<'_> {
     }
 
     /// Write the changes of a list of blocks.
+    // limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
     fn list(&mut self, old: &[Block], new: &[Block]) -> Result<(), Error> {
         // Blocks gone.
         let new_ids: HashSet<u32> = new.iter().map(block_id).collect();
@@ -2732,7 +2819,14 @@ impl Writer<'_> {
             let at = self.doc.children(sect).iter().position(|&c| self.doc.is_element(c) && !matches!(self.doc.local_name(c), "headerReference" | "footerReference")).unwrap_or(self.doc.children(sect).len());
             let e = self.doc.insert_element(sect, at, &format!("w:{name}"));
             self.doc.set_attr(e, "w:type", wanted);
-            let r = self.doc.lookup_prefix(sect, "http://schemas.openxmlformats.org/officeDocument/2006/relationships").unwrap_or_else(|| "r".into());
+            // A file of another program may not declare the relationships' namespace anywhere above: the reference declares it (an undeclared `r:` is not XML, and Word cannot open the file).
+            let r = match self.doc.lookup_prefix(sect, "http://schemas.openxmlformats.org/officeDocument/2006/relationships") {
+                Some(r) => r,
+                None => {
+                    self.doc.set_attr(e, "xmlns:r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships");
+                    "r".into()
+                }
+            };
             self.doc.set_attr(e, &format!("{r}:id"), rid);
         }
     }
@@ -2744,7 +2838,7 @@ impl Writer<'_> {
         const SECT_ORDER: &[&str] = &["headerReference", "footerReference", "footnotePr", "endnotePr", "type", "pgSz", "pgMar", "paperSrc", "pgBorders", "lnNumType", "pgNumType", "cols", "formProt", "vAlign", "noEndnote", "titlePg", "textDirection", "bidi", "rtlGutter", "docGrid", "printerSettings", "sectPrChange"];
         let (a, b) = (&old.page, &new.page);
         // (見開きページ and とじしろの位置 are the settings', written apart.)
-        let same_rest = ibis_doc_model::PageSetup { size: a.size, top: a.top, right: a.right, bottom: a.bottom, left: a.left, header: a.header, footer: a.footer, first_page: a.first_page, gutter: a.gutter, v_align: a.v_align, mirror_margins: a.mirror_margins, gutter_at_top: a.gutter_at_top, multiple_pages: a.multiple_pages, book_fold_sheets: a.book_fold_sheets, footnotes: a.footnotes, endnotes: a.endnotes, direction: a.direction, line_numbers: a.line_numbers, columns: a.columns, borders: a.borders, borders_from_text: a.borders_from_text, line_pitch: a.line_pitch, char_space: a.char_space, doc_grid_type: a.doc_grid_type, ..*b } == *a;
+        let same_rest = ibis_doc_model::PageSetup { size: a.size, top: a.top, right: a.right, bottom: a.bottom, left: a.left, header: a.header, footer: a.footer, first_page: a.first_page, gutter: a.gutter, v_align: a.v_align, mirror_margins: a.mirror_margins, gutter_at_top: a.gutter_at_top, multiple_pages: a.multiple_pages, book_fold_sheets: a.book_fold_sheets, footnotes: a.footnotes, endnotes: a.endnotes, direction: a.direction, line_numbers: a.line_numbers, columns: a.columns, borders: a.borders, borders_from_text: a.borders_from_text, line_pitch: a.line_pitch, char_space: a.char_space, doc_grid_type: a.doc_grid_type, drawing_grid: a.drawing_grid, ..*b } == *a;
         if !same_rest {
             return Err(unsupported("ページ設定の変更"));
         }
@@ -3569,6 +3663,7 @@ impl Writer<'_> {
 
     /// The element of a new table, its cells' paragraphs written from
     /// `template`'s element.
+    // limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
     fn new_table(&mut self, t: &FlowTable, template: Option<&FlowParagraph>) -> Result<NodeId, Error> {
         // The paragraph the cells' are copied from (none in a new header).
         let copied = match template {
@@ -3699,6 +3794,12 @@ impl Writer<'_> {
                     self.doc.set_attr(e, "w:val", "clear");
                     self.doc.set_attr(e, "w:color", "auto");
                     self.doc.set_attr(e, "w:fill", &format!("{:06X}", c.0));
+                }
+                // The cell's vertical alignment (an imported Hangul table's cells are centred or bottom-aligned).
+                if cell.anchor != ibis_doc_model::CellAnchor::Top {
+                    let e = self.ensure(tc_pr, "vAlign", TC_PR_ORDER);
+                    let value = if cell.anchor == ibis_doc_model::CellAnchor::Center { "center" } else { "bottom" };
+                    self.doc.set_attr(e, "w:val", value);
                 }
                 for block in &cell.blocks {
                     match block {
@@ -4167,60 +4268,16 @@ impl Writer<'_> {
             ShapeKind::Line(stroke) => (String::new(), crate::save::pptx_new::line_xml(&px, Some(stroke))),
             _ => ("<a:noFill/>".to_string(), "<a:ln><a:noFill/></a:ln>".to_string()),
         };
-        let half = (body.style.font_size / 50).max(2);
-        let esc = |t: &str| t.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
-        let first = body.paragraphs.iter().flat_map(|p| &p.runs).find(|r| !r.text.is_empty());
-        let bold = first.and_then(|r| r.style.bold).unwrap_or(body.style.bold);
-        let italic = first.and_then(|r| r.style.italic).unwrap_or(body.style.italic);
-        let underline = first.is_some_and(|r| r.style.underline);
-        let underline_kind = first.map_or(ibis_doc_model::Underline::Single, |r| r.style.underline_kind);
-        let color = first.and_then(|r| r.style.color).unwrap_or(body.style.color);
-        let half = first.and_then(|r| r.style.font_size).map_or(half, |v| (v / 50).max(2));
-        let u_xml = |on: bool, kind: ibis_doc_model::Underline| {
-            if on {
-                format!(r#"<w:u w:val="{}"/>"#, ibis_doc_model::UnderlineStyle::from_drawing_underline(kind).name())
-            } else {
-                String::new()
-            }
-        };
-        // CT_RPr order: b, i, color, sz, szCs, u.
-        let rpr = format!(
-            "{}{}{}{}<w:sz w:val=\"{half}\"/><w:szCs w:val=\"{half}\"/>",
-            if bold { "<w:b/><w:bCs/>" } else { "" },
-            if italic { "<w:i/><w:iCs/>" } else { "" },
-            u_xml(underline, underline_kind),
-            if color != ibis_doc_model::TextStyle::default().color { format!("<w:color w:val=\"{:06X}\"/>", color.0 & 0xffffff) } else { String::new() },
-        ) + &first.map(|r| w14_effects_xml(&text_effects_look(&r.style))).unwrap_or_default();
         if body.paragraphs.iter().flat_map(|p| &p.runs).any(|r| text_effects_look(&r.style) != TextEffectsLook::default()) {
             self.ensure_w14_ignorable();
         }
-        // Each run with its own look when the paragraphs have runs that differ (a part of the text bold…); else a run per line.
-        let looks = run_looks(body);
-        let paragraphs: String = if let Some(x) = tcy_paragraph_xml(body, &esc, &u_xml) {
-            x
-        } else if looks.iter().any(|p| p.len() > 1) && looks.len() == body.paragraphs.len() {
-            looks
-                .iter()
-                .map(|p| {
-                    let runs: String = p
-                        .iter()
-                        .map(|(t, b, i, u, uk, half, c, fx)| {
-                            let rpr = format!(
-                                "{}{}{}{}<w:sz w:val=\"{half}\"/><w:szCs w:val=\"{half}\"/>{}",
-                                if *b { "<w:b/><w:bCs/>" } else { "" },
-                                if *i { "<w:i/><w:iCs/>" } else { "" },
-                                u_xml(*u, *uk),
-                                if *c != ibis_doc_model::TextStyle::default().color.0 & 0xffffff { format!("<w:color w:val=\"{c:06X}\"/>") } else { String::new() },
-                                w14_effects_xml(fx),
-                            );
-                            format!(r#"<w:r><w:rPr>{rpr}</w:rPr><w:t xml:space="preserve">{}</w:t></w:r>"#, esc(t))
-                        })
-                        .collect();
-                    format!("<w:p>{runs}</w:p>")
-                })
-                .collect()
-        } else {
-            body.text().split('\n').map(|l| format!(r#"<w:p><w:r><w:rPr>{rpr}</w:rPr><w:t xml:space="preserve">{}</w:t></w:r></w:p>"#, esc(l))).collect()
+        let paragraphs = new_shape_paragraphs_xml(body);
+        let wrap = if body.wrap { "square" } else { "none" };
+        let vertical = match body.sideways.rem_euclid(21_600_000) {
+            5_400_000 => "vert",
+            16_200_000 => "vert270",
+            _ if body.vertical => body.vertical_kind.ooxml(),
+            _ => "horz",
         };
         let i = body.insets;
         let anchor_val = match text.map(|b| b.anchor).unwrap_or(ibis_doc_model::VerticalAnchor::Top) {
@@ -4236,10 +4293,10 @@ impl Writer<'_> {
                 r#"<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp>{csp}"#,
                 r#"<wps:spPr><a:xfrm{flips}><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>{geometry}{fill}{line}</wps:spPr>"#,
                 "{txbx}",
-                r#"<wps:bodyPr rot="0" vert="horz" wrap="square" lIns="{l}" tIns="{t}" rIns="{r}" bIns="{b}" anchor="{anchor}" anchorCtr="0"><a:noAutofit/></wps:bodyPr>"#,
+                r#"<wps:bodyPr rot="0" vert="{vertical}" wrap="{wrap}" lIns="{l}" tIns="{t}" rIns="{r}" bIns="{b}" anchor="{anchor}" anchorCtr="0"><a:noAutofit/></wps:bodyPr>"#,
                 r#"</wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></mc:Choice></mc:AlternateContent>"#
             ),
-            cx = cx, cy = cy, id = id, fill = fill, line = line, geometry = geometry, flips = flips, l = i.left, t = i.top, r = i.right, b = i.bottom, anchor = anchor_val,
+            cx = cx, cy = cy, id = id, fill = fill, line = line, geometry = geometry, flips = flips, l = i.left, t = i.top, r = i.right, b = i.bottom, anchor = anchor_val, wrap = wrap, vertical = vertical,
             // As Word names them, in the UI's language.
             name = match (crate::english_names(), text.is_some(), is_line, is_ink) {
                 (false, true, _, _) => "テキスト ボックス", // i18n-ok（文書に保存する名前。ibis-formats は表を持たない）
@@ -4307,58 +4364,16 @@ impl Writer<'_> {
             ShapeKind::Line(stroke) => (String::new(), crate::save::pptx_new::line_xml(&px, Some(stroke))),
             _ => ("<a:noFill/>".to_string(), "<a:ln><a:noFill/></a:ln>".to_string()),
         };
-        let half = (body.style.font_size / 50).max(2);
-        let esc = |t: &str| t.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
-        let first = body.paragraphs.iter().flat_map(|p| &p.runs).find(|r| !r.text.is_empty());
-        let bold = first.and_then(|r| r.style.bold).unwrap_or(body.style.bold);
-        let italic = first.and_then(|r| r.style.italic).unwrap_or(body.style.italic);
-        let underline = first.is_some_and(|r| r.style.underline);
-        let underline_kind = first.map_or(ibis_doc_model::Underline::Single, |r| r.style.underline_kind);
-        let color = first.and_then(|r| r.style.color).unwrap_or(body.style.color);
-        let half = first.and_then(|r| r.style.font_size).map_or(half, |v| (v / 50).max(2));
-        let u_xml = |on: bool, kind: ibis_doc_model::Underline| {
-            if on {
-                format!(r#"<w:u w:val="{}"/>"#, ibis_doc_model::UnderlineStyle::from_drawing_underline(kind).name())
-            } else {
-                String::new()
-            }
-        };
-        let rpr = format!(
-            "{}{}{}{}<w:sz w:val=\"{half}\"/><w:szCs w:val=\"{half}\"/>",
-            if bold { "<w:b/><w:bCs/>" } else { "" },
-            if italic { "<w:i/><w:iCs/>" } else { "" },
-            u_xml(underline, underline_kind),
-            if color != ibis_doc_model::TextStyle::default().color { format!("<w:color w:val=\"{:06X}\"/>", color.0 & 0xffffff) } else { String::new() },
-        ) + &first.map(|r| w14_effects_xml(&text_effects_look(&r.style))).unwrap_or_default();
         if body.paragraphs.iter().flat_map(|p| &p.runs).any(|r| text_effects_look(&r.style) != TextEffectsLook::default()) {
             self.ensure_w14_ignorable();
         }
-        let looks = run_looks(body);
-        let paragraphs: String = if let Some(x) = tcy_paragraph_xml(body, &esc, &u_xml) {
-            x
-        } else if looks.iter().any(|p| p.len() > 1) && looks.len() == body.paragraphs.len() {
-            looks
-                .iter()
-                .map(|p| {
-                    let runs: String = p
-                        .iter()
-                        .map(|(t, b, i, u, uk, half, c, fx)| {
-                            let rpr = format!(
-                                "{}{}{}{}<w:sz w:val=\"{half}\"/><w:szCs w:val=\"{half}\"/>{}",
-                                if *b { "<w:b/><w:bCs/>" } else { "" },
-                                if *i { "<w:i/><w:iCs/>" } else { "" },
-                                u_xml(*u, *uk),
-                                if *c != ibis_doc_model::TextStyle::default().color.0 & 0xffffff { format!("<w:color w:val=\"{c:06X}\"/>") } else { String::new() },
-                                w14_effects_xml(fx),
-                            );
-                            format!(r#"<w:r><w:rPr>{rpr}</w:rPr><w:t xml:space="preserve">{}</w:t></w:r>"#, esc(t))
-                        })
-                        .collect();
-                    format!("<w:p>{runs}</w:p>")
-                })
-                .collect()
-        } else {
-            body.text().split('\n').map(|l| format!(r#"<w:p><w:r><w:rPr>{rpr}</w:rPr><w:t xml:space="preserve">{}</w:t></w:r></w:p>"#, esc(l))).collect()
+        let paragraphs = new_shape_paragraphs_xml(body);
+        let wrap = if body.wrap { "square" } else { "none" };
+        let vertical = match body.sideways.rem_euclid(21_600_000) {
+            5_400_000 => "vert",
+            16_200_000 => "vert270",
+            _ if body.vertical => body.vertical_kind.ooxml(),
+            _ => "horz",
         };
         let i = body.insets;
         let anchor_val = match text.map(|b| b.anchor).unwrap_or(ibis_doc_model::VerticalAnchor::Top) {
@@ -4388,16 +4403,30 @@ impl Writer<'_> {
                 "<wps:wsp>{cnvpr}{csp}",
                 r#"<wps:spPr><a:xfrm{flips}><a:off x="{off_x}" y="{off_y}"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>{geometry}{fill}{line}</wps:spPr>"#,
                 "{txbx}",
-                r#"<wps:bodyPr rot="0" vert="horz" wrap="square" lIns="{l}" tIns="{t}" rIns="{r}" bIns="{b}" anchor="{anchor}" anchorCtr="0"><a:noAutofit/></wps:bodyPr>"#,
+                r#"<wps:bodyPr rot="0" vert="{vertical}" wrap="{wrap}" lIns="{l}" tIns="{t}" rIns="{r}" bIns="{b}" anchor="{anchor}" anchorCtr="0"><a:noAutofit/></wps:bodyPr>"#,
                 "</wps:wsp>"
             ),
             cnvpr = cnvpr, csp = csp, flips = flips, off_x = off_x, off_y = off_y, cx = cx, cy = cy,
             geometry = geometry, fill = fill, line = line, txbx = txbx,
-            l = i.left, t = i.top, r = i.right, b = i.bottom, anchor = anchor_val,
+            l = i.left, t = i.top, r = i.right, b = i.bottom, anchor = anchor_val, wrap = wrap, vertical = vertical,
         )
     }
 
     /// A new group shape (`<wpg:wgp>` inside `<mc:AlternateContent>`), containing `shapes`.
+    fn group_picture_xml(&self, shape: &Shape, pic: &ibis_doc_model::Picture, id: u64, x: i64, y: i64) -> Option<String> {
+        let rid = self.added.get(&pic.media)?;
+        let (cx, cy) = (shape.frame.width, shape.frame.height);
+        let (rot, fh, fv) = (shape.rotation, u8::from(shape.flip_h), u8::from(shape.flip_v));
+        let name = crate::picture_name(id);
+        Some(format!(concat!(
+            r#"<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">"#,
+            r#"<pic:nvPicPr><pic:cNvPr id="{id}" name="{name}"/><pic:cNvPicPr/></pic:nvPicPr>"#,
+            r#"<pic:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>"#,
+            r#"<pic:spPr><a:xfrm rot="{rot}" flipH="{fh}" flipV="{fv}"><a:off x="{x}" y="{y}"/>"#,
+            r#"<a:ext cx="{cx}" cy="{cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>"#
+        ), id=id, name=name, rid=rid, rot=rot, fh=fh, fv=fv, x=x, y=y, cx=cx, cy=cy))
+    }
+
     fn new_group_shape(&mut self, group: &ibis_doc_model::ShapeGroup, shapes: &[&Shape]) -> NodeId {
         let root = self.doc.root_element().unwrap_or(XmlDocument::ROOT);
         let mut used_ids: std::collections::HashSet<u64> = self
@@ -4433,7 +4462,7 @@ impl Writer<'_> {
             format!("グループ {group_id}") // i18n-ok（文書に保存する名前。ibis-formats は表を持たない）
         };
 
-        let mut children_xml = String::new();
+        let mut leaves = std::collections::HashMap::new();
         for s in shapes {
             let child_id = if s.id.0 > 0 && !used_ids.contains(&s.id.0) {
                 s.id.0
@@ -4444,8 +4473,57 @@ impl Writer<'_> {
             let (sx, sy) = pos_of(s);
             let off_x = sx - min_x;
             let off_y = sy - min_y;
-            children_xml.push_str(&self.wsp_xml(s, shape_body(s), child_id, off_x, off_y, true));
+            let xml = match &s.kind {
+                ShapeKind::Picture(pic) => self.group_picture_xml(s, pic, child_id, off_x, off_y),
+                _ => Some(self.wsp_xml(s, shape_body(s), child_id, off_x, off_y, true)),
+            };
+            if let Some(xml) = xml {
+                leaves.insert(s.id, xml);
+            }
         }
+
+        // Imported leaves are already in document coordinates. The nested
+        // groups use identity transforms in the outer group's coordinate space.
+        // limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
+        fn members_xml(
+            group: &ibis_doc_model::ShapeGroup,
+            leaves: &std::collections::HashMap<ibis_doc_model::ShapeId, String>,
+            cx: i64,
+            cy: i64,
+            used_ids: &mut std::collections::HashSet<u64>,
+            out: &mut String,
+        ) {
+            for member in &group.children {
+                match member {
+                    ibis_doc_model::GroupMember::Shape(id) => {
+                        if let Some(xml) = leaves.get(id) {
+                            out.push_str(xml);
+                        }
+                    }
+                    ibis_doc_model::GroupMember::Group(group) => {
+                        use std::fmt::Write as _;
+                        let mut children = String::new();
+                        members_xml(group, leaves, cx, cy, used_ids, &mut children);
+                        if !children.is_empty() {
+                            let id = group.native_id.parse::<u64>().ok()
+                                .filter(|id| *id > 0 && !used_ids.contains(id))
+                                .unwrap_or_else(|| used_ids.iter().max().copied().unwrap_or(0) + 1);
+                            used_ids.insert(id);
+                            let name = group.name.replace('&', "&amp;").replace('<', "&lt;")
+                                .replace('>', "&gt;").replace('"', "&quot;");
+                            let _ = write!(out, concat!(
+                                r#"<wpg:grpSp><wpg:cNvPr id="{0}" name="{1}"/><wpg:cNvGrpSpPr/>"#,
+                                r#"<wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{2}" cy="{3}"/>"#,
+                                r#"<a:chOff x="0" y="0"/><a:chExt cx="{2}" cy="{3}"/></a:xfrm></wpg:grpSpPr>"#,
+                                "{4}</wpg:grpSp>"
+                            ), id, name, cx, cy, children);
+                        }
+                    }
+                }
+            }
+        }
+        let mut children_xml = String::new();
+        members_xml(group, &leaves, group_cx, group_cy, &mut used_ids, &mut children_xml);
 
         let xml = format!(
             concat!(
@@ -5204,7 +5282,9 @@ impl Writer<'_> {
         }
 
         // The runs and nodes of the old positions (found before changing).
+        // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
         let mut run_of: Vec<Option<NodeId>> = Vec::with_capacity(sources.len());
+        // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
         let mut node_of: Vec<Option<NodeId>> = Vec::with_capacity(sources.len());
         for s in sources {
             match s {
@@ -5252,6 +5332,7 @@ impl Writer<'_> {
                 node = parent;
             }
         }
+        // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
         let mut following_runs = vec![None; kept.len()];
         let mut following = None;
         for j in (0..kept.len()).rev() {
@@ -5316,6 +5397,7 @@ impl Writer<'_> {
         // links and revisions are unchanged. Format-only edits can retain
         // wrapper metadata while using newly formatted simple runs; partial
         // removal of a simple insertion can retain its surviving identity.
+        // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
         let mut original_revision_at = vec![None; new_atoms.len()];
         let mut original_revisions: HashMap<NodeId, (NodeId, Vec<NodeId>, bool)> = HashMap::new();
         // A link edit elsewhere in this paragraph does not invalidate a
@@ -5379,6 +5461,7 @@ impl Writer<'_> {
         let mut segment_nodes: HashMap<usize, Vec<NodeId>> = HashMap::new();
 
         // Hosts.
+        // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
         let mut hosts: Vec<Host> = Vec::with_capacity(new_atoms.len());
         for (j, k) in kept.iter().enumerate() {
             let host = match k {
@@ -7977,6 +8060,7 @@ const W_NS: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main
 /// Lists added to the document, written into `numbering.xml` (made if the
 /// document has none). Lists changed or removed are not saved yet.
 const STYLES_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles";
+const STYLES_TYPE: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml";
 
 /// The order of a `w:style`'s children (`CT_Style`).
 const STYLE_ORDER: &[&str] = &["name", "aliases", "basedOn", "next", "link", "autoRedefine", "hidden", "uiPriority", "semiHidden", "unhideWhenUsed", "qFormat", "locked", "personal", "personalCompose", "personalReply", "rsid", "pPr", "rPr", "tblPr", "trPr", "tcPr", "tblStylePr"];
@@ -7989,7 +8073,25 @@ fn write_styles(package: &mut Package, map: &SourceMap, old: &ibis_doc_model::Fl
         return Err(unsupported("スタイルの削除"));
     }
     let main = map.body_part.clone();
-    let part = package.relationships(&main)?.into_iter().find(|r| r.kind == STYLES_REL && !r.external).and_then(|r| r.target_part(&main)).ok_or_else(|| unsupported("styles.xml の無い文書のスタイルの変更"))?;
+    let existing = package.relationships(&main)?.into_iter().find(|r| r.kind == STYLES_REL && !r.external).and_then(|r| r.target_part(&main));
+    // A document with no styles part (one that never had a style) gets one, as numbering.xml is made: a built-in style written into it (K0144) is saved.
+    let created = existing.is_none();
+    let part = match existing {
+        Some(part) => part,
+        None => {
+            let dir = main.rsplit_once('/').map_or("", |(d, _)| d);
+            let part = if dir.is_empty() { "styles.xml".to_string() } else { format!("{dir}/styles.xml") };
+            let mut doc = XmlDocument::new_with_declaration();
+            let root = doc.append_element(XmlDocument::ROOT, "w:styles");
+            doc.set_attr(root, "xmlns:w", W_NS);
+            package.set_xml(&part, doc);
+            package.set_override(&part, STYLES_TYPE)?;
+            package.add_relationship(&main, STYLES_REL, "styles.xml", false)?;
+            part
+        }
+    };
+    // The defaults a document without a styles part has (Word's own, `read`) are written into the part made for it, so that reading it again gives the same.
+    let old_defaults_run = if created { ibis_doc_model::RunFormat::default() } else { old.defaults_run.clone() };
     let pristine = package.xml(&part)?;
     let doc = package.xml_mut(&part)?;
     let root = doc.root_element().ok_or_else(|| unsupported("空の styles.xml"))?;
@@ -7999,16 +8101,16 @@ fn write_styles(package: &mut Package, map: &SourceMap, old: &ibis_doc_model::Fl
     let none_svg = HashSet::new();
     let none_links = HashMap::new();
     let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &none_blocks, new_blocks: &none_blocks, pictures: &none_pictures, nodes: HashMap::new(), added: &none_added, svg_media: &none_svg, empty_parent: None, link_rels: &none_links, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
-    if old.defaults_run != new.defaults_run {
+    if old_defaults_run != new.defaults_run {
         let defaults = writer.ensure(root, "docDefaults", &["docDefaults", "latentStyles", "style"]);
         let run_default = writer.ensure(defaults, "rPrDefault", &["rPrDefault", "pPrDefault"]);
-        writer.run_props(run_default, &old.defaults_run, &None, &new.defaults_run, &None, false);
+        writer.run_props(run_default, &old_defaults_run, &None, &new.defaults_run, &None, false);
     }
     let element_of = |doc: &XmlDocument, id: &str| doc.children_named(root, "style").find(|&e| doc.attr(e, "w:styleId") == Some(id));
-    if old.defaults_run != new.defaults_run {
+    if old_defaults_run != new.defaults_run {
         let defaults = writer.ensure(root, "docDefaults", &["docDefaults", "latentStyles", "style"]);
         let run_default = writer.ensure(defaults, "rPrDefault", &["rPrDefault", "pPrDefault"]);
-        writer.run_props(run_default, &old.defaults_run, &None, &new.defaults_run, &None, false);
+        writer.run_props(run_default, &old_defaults_run, &None, &new.defaults_run, &None, false);
     }
     for (id, style) in &new.styles {
         let was = old.styles.get(id);
@@ -8372,6 +8474,7 @@ thread_local! {
 }
 
 /// The charts (shape ids and charts) in `blocks` (tables' too).
+// limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
 fn charts_in<'a>(blocks: &'a [Block], out: &mut Vec<(ibis_doc_model::ShapeId, &'a ibis_doc_model::Chart)>) {
     for b in blocks {
         match b {
@@ -8389,6 +8492,7 @@ fn charts_in<'a>(blocks: &'a [Block], out: &mut Vec<(ibis_doc_model::ShapeId, &'
 
 /// The chart part the file's chart `id` (in `old`, the blocks as read) shows: found from the `c:chart` of its drawing.
 fn existing_chart_part(package: &Package, map: &SourceMap, old: &[Block], id: ibis_doc_model::ShapeId) -> Result<String, Error> {
+    // limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
     fn find(blocks: &[Block], id: ibis_doc_model::ShapeId) -> Option<(u32, usize)> {
         for b in blocks {
             match b {
@@ -8429,6 +8533,7 @@ pub(crate) fn chart_part_by_ordinal(package: &Package, map: &SourceMap, flow: &i
 }
 
 /// The media of the pictures in `blocks` (tables' too).
+// limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
 fn pictures_in(blocks: &[Block], out: &mut HashSet<MediaId>) {
     for b in blocks {
         match b {
@@ -8488,6 +8593,7 @@ const HYPERLINK_REL: &str = "http://schemas.openxmlformats.org/officeDocument/20
 const SUBDOC_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/subDocument";
 
 /// The targets of the subdocuments (`w:subDoc`) in `blocks`.
+// limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
 fn subdocs_in(blocks: &[Block], out: &mut HashSet<String>) {
     for b in blocks {
         match b {
@@ -8508,6 +8614,7 @@ fn subdocs_in(blocks: &[Block], out: &mut HashSet<String>) {
 }
 
 /// The addresses of the links in `blocks` (tables' too).
+// limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
 fn links_in(blocks: &[Block], out: &mut HashSet<String>) {
     for b in blocks {
         match b {

@@ -9,16 +9,15 @@ use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use crate::format::with_format;
-use crate::palette::rgb;
 use ibis_doc_model::{EmuRect, ResizeHandle, Shape, ShapeKind, TextBody};
 
-use crate::editor::{SlideEditor, SlideLayout, Tool, WorkspaceContent};
+use crate::editor::{BaseEditor, SlideLayout, Tool, WorkspaceContent};
 use crate::render::shape_view::{place, polygon, shape_element, shape_element_with_positions, slide_backdrop};
 
 /// The alpha of the white under the scrollbars' thumbs in the page break preview (the user's choice, 2026-11-04).
 const PAGE_BREAK_SCROLL_TRACK_ALPHA: f32 = 0.5;
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn render_workspace(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let entity = cx.entity();
         // The scrolling in bounds before anything reads it: the wheel adds
@@ -33,6 +32,7 @@ impl SlideEditor {
         }
         let layout = self.slide_layout();
         let content = self.workspace_content();
+        let bar_at_left = self.mirror_span().is_some();
         // The cell being typed into, laid out before the sheet is (the pop-ups of the cursor read its layout): one element,
         // over the frozen panes, not a part of the sheet they draw again.
         let cell_editor = content.filter(|_| !with_format!(self, workspace_page_layout_shown(self))).and_then(|content| with_format!(self, workspace_cell_editor(self, content, cx)));
@@ -69,7 +69,8 @@ impl SlideEditor {
                         div()
                             .relative()
                             .size_full()
-            .child(
+            .child(crate::cell_area_clip::cell_area_only(
+                with_format!(self, workspace_cell_area_insets(self)),
                 div()
                     .id("workspace-scroll")
                     .size_full()
@@ -95,7 +96,7 @@ impl SlideEditor {
                             }
                         }
                     }),
-            )
+            ))
             // Frozen panes: the sheet again, over the scrolled one, held
             // still on their axis.
             .when_some(layout.zip(content).filter(|_| !with_format!(self, workspace_page_layout_shown(self))), |d, (layout, content)| d.children(with_format!(self, workspace_frozen_panes(self, layout, content, cx))))
@@ -141,7 +142,19 @@ impl SlideEditor {
                                 .id("workspace-scrollbar-page-break")
                                 .axis(ScrollbarAxis::Both)
                                 .viewport_from_layout()
+                                .vertical_at_start(bar_at_left)
                                 .styles(|s| s.track(|t| t.bg(hsla(0.0, 0.0, 1.0, PAGE_BREAK_SCROLL_TRACK_ALPHA)))),
+                        ),
+                    )
+                } else if bar_at_left {
+                    // A sheet that runs right to left has its vertical bar at the left edge of the window, as Excel does (K0129 T56).
+                    d.child(
+                        div().absolute().inset_0().child(
+                            gpui_kit::component::scroll::Scrollbar::new(&self.workspace_scroll)
+                                .id("workspace-scrollbar-rtl")
+                                .axis(ScrollbarAxis::Both)
+                                .viewport_from_layout()
+                                .vertical_at_start(true),
                         ),
                     )
                 } else {
@@ -156,6 +169,12 @@ impl SlideEditor {
     }
 
     pub fn render_slide(&self, layout: SlideLayout, content: WorkspaceContent, cx: &mut Context<Self>) -> Div {
+        // A frame of the picture cache begins with the slide (the worksheet) that is built, unless the draw it is built in has begun one (`begin_draw`, which a window's draw does,
+        // in the browser too): what an earlier draw asked for and this one does not (a picture that went out of view) can be let go of, so that the ones that came into view find room
+        // (#323 (b)). Only where no draw does (the export) is it a frame of its own.
+        ibis_office_base::picture_cache::begin_frame_for_element();
+        // A worksheet builds every picture it has at once and paints the ones in view: they are admitted as they are painted (`body_picture::seen_only`, #323 (b)).
+        let _seen_only = ibis_office_base::body_picture::seen_only(self.slide().shapes.iter().any(|shape| matches!(shape.kind, ShapeKind::Sheet(_))));
         let slide = self.slide();
         let mut size = self.presentation().size_of(slide);
         let scale = layout.scale;
@@ -200,7 +219,7 @@ impl SlideEditor {
             .child(slide_backdrop(slide, scale, &self.resources))
             .children(shapes)
             .when_some(self.render_selection(scale, cx), |d, sel| d.child(sel))
-            .when_some(self.creation_rect(), |d, rect| {
+            .when_some(self.creation_rect().map(|rect| self.mirror_frame(rect)), |d, rect| {
                 let (x0, y0, x1, y1) = (rect.x as f32 * scale, rect.y as f32 * scale, rect.right() as f32 * scale, rect.bottom() as f32 * scale);
                 d.child(crate::insert_band::band_element(Bounds::new(point(px(x0), px(y0)), Size { width: px(x1 - x0), height: px(y1 - y0) }), cx.theme().primary))
             })
@@ -232,6 +251,7 @@ impl SlideEditor {
         let editing = self.editing.as_ref().filter(|e| e.shape == id);
         let positions = editing.map(|e| e.positions.clone());
         let mut drawn = shape.clone();
+        drawn.rotation = self.display_rotation(shape);
         if let Some(composing) = self.composing_body(id)
             && let Some(b) = drawn.text_body_mut()
         {
@@ -265,12 +285,7 @@ impl SlideEditor {
                         cx.listener(move |this, event: &MouseDownEvent, _window, cx| {
                             cx.stop_propagation();
                             if let Some(origin) = this.slide().shape(id).map(|s| s.frame) {
-                                this.drag = Some(crate::editor::Drag::Move {
-                                    shape: id,
-                                    start: event.position,
-                                    current: event.position,
-                                    origin,
-                                });
+                                this.drag = Some(crate::editor::Drag::Shape(crate::shape_gesture::ShapeDrag::carry(vec![(id, origin)], event.position)));
                             }
                             cx.notify();
                         }),
@@ -278,8 +293,8 @@ impl SlideEditor {
                     .on_mouse_up(
                         MouseButton::Left,
                         cx.listener(move |this, event: &MouseUpEvent, window, cx| {
-                            if let Some(crate::editor::Drag::Move { shape, start, .. }) = this.drag
-                                && shape == id
+                            if let Some(crate::editor::Drag::Shape(crate::shape_gesture::ShapeDrag { gesture: crate::shape_gesture::Gesture::Move { origins }, start, .. })) = this.drag.clone()
+                                && origins.first().is_some_and(|(shape, _)| *shape == id)
                                 && (event.position.x - start.x).abs() < px(2.0)
                                 && (event.position.y - start.y).abs() < px(2.0)
                             {
@@ -439,15 +454,27 @@ impl SlideEditor {
         let id = shape.id;
         let frame = self.display_frame(shape);
         let editing = self.editing.as_ref().is_some_and(|e| e.shape == id);
-        let theme = cx.theme();
-        let (primary, background) = (theme.primary, theme.background);
 
-        let outline=super::selection_handles::outline(Bounds::new(point(px(frame.x as f32*scale),px(frame.y as f32*scale)),size(px(frame.width as f32*scale),px(frame.height as f32*scale))),primary).when(editing,|d|d.border_dashed());
-        let others=self.selected_shapes().into_iter().filter(|s|s.id!=id).map(|shape|{let f=self.display_frame(shape);super::selection_handles::outline(Bounds::new(point(px(f.x as f32*scale),px(f.y as f32*scale)),size(px(f.width as f32*scale),px(f.height as f32*scale))),primary)}).collect::<Vec<_>>();
+        let rotation = self.display_rotation(shape);
+        let outline = if rotation == 0 {
+            super::selection_handles::outline(Bounds::new(point(px(frame.x as f32*scale),px(frame.y as f32*scale)),size(px(frame.width as f32*scale),px(frame.height as f32*scale))),super::selection_handles::frame_blue(),editing)
+        } else {
+            let corners = super::interaction::corners(frame, rotation).map(|p| point(px(p.x as f32*scale), px(p.y as f32*scale)));
+            super::selection_handles::outline_polygon(corners, super::selection_handles::frame_blue(), editing)
+        };
+        let others=self.selected_shapes().into_iter().filter(|s|s.id!=id).map(|shape|{let f=self.display_frame(shape);super::selection_handles::outline(Bounds::new(point(px(f.x as f32*scale),px(f.y as f32*scale)),size(px(f.width as f32*scale),px(f.height as f32*scale))),super::selection_handles::frame_blue(),false)}).collect::<Vec<_>>();
 
-        let points=ResizeHandle::ALL.map(|handle|{let (ax,ay)=handle.anchor();(handle,point(px((frame.x as f32+frame.width as f32*ax as f32/2.)*scale),px((frame.y as f32+frame.height as f32*ay as f32/2.)*scale)))});
-        let handles=super::selection_handles::group("workspace-selection-handles".into(),points,None,Default::default(),primary,if editing{rgb(0x80d4ff).into()}else{background}).into_iter().map(|(handle,element)|{
-            let handle=handle.unwrap();
+        let points=ResizeHandle::ALL.map(|handle|{let p=super::interaction::handle_point(frame,rotation,handle);(handle,point(px(p.x as f32*scale),px(p.y as f32*scale)))});
+        // The rotation handle, over the top edge as the slide's is (a line or a connector is not turned).
+        let turnable = super::shape_items::can_turn(&shape.kind);
+        let rotate = turnable.then(|| { let p = super::interaction::rotation_handle_point(frame, rotation, super::interaction::ROTATE_HANDLE_PX as f64 / scale as f64); point(px(p.x as f32*scale), px(p.y as f32*scale)) });
+        let all_handles=super::selection_handles::shape_handles("workspace-selection-handles".into(),points,rotate,super::selection_handles::Options{rotation:turnable,angle:rotation},editing);
+        let last=all_handles.len().saturating_sub(1);
+        let handles=all_handles.into_iter().enumerate().map(|(position,(handle,element))|{
+            // The elements with no resize handle: the line to the rotation handle (first, it takes no press) and the rotation handle (last).
+            let Some(handle)=handle else {
+                return if position==last {element.on_mouse_down(MouseButton::Left,cx.listener(move|this,event:&MouseDownEvent,window,cx|this.on_rotate_down(id,event,window,cx)))} else {element};
+            };
             element                .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(move |this, event, window, cx| {
@@ -457,7 +484,7 @@ impl SlideEditor {
                 .on_mouse_up(
                     MouseButton::Left,
                     cx.listener(move |this, event: &MouseUpEvent, window, cx| {
-                        if let Some(crate::editor::Drag::Resize { shape, start, .. }) = this.drag
+                        if let Some(crate::editor::Drag::Shape(crate::shape_gesture::ShapeDrag { gesture: crate::shape_gesture::Gesture::Resize { shape, .. }, start, .. })) = this.drag.clone()
                             && shape == id
                             && (event.position.x - start.x).abs() < px(2.0)
                             && (event.position.y - start.y).abs() < px(2.0)

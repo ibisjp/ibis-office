@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! K-formula-bar-kbd (iOS and Android; design: `tasks/doc/test-design/K-formula-bar-keyboard.md`; the numbers FK1... are that document's): a tap on the
 //! worksheet's formula bar (above the grid in a wide window, under the toolbar in a narrow touch one, K0089) brings the soft keyboard up as a tap on a cell
-//! does. What the platform asks after a tap is `SlideEditor::accepts_text_now` (iOS `tick`, Android `platform.rs`): it must be true after a tap on the bar's
+//! does. What the platform asks after a tap is `BaseEditor::accepts_text_now` (iOS `tick`, Android `platform.rs`): it must be true after a tap on the bar's
 //! text, whether or not the keyboard was closed by the toolbar's ⌄ (K0091). The platforms' own tick and the real keyboard are for the simulators (the
 //! design's section 5): no scenario here is proof of them. Raw `TouchEvent`s with the mock clock moving between them (K0065's way).
 use crate::shell::keyboard_toolbar::{KeyboardKind, SoftKeyboard, Target};
@@ -11,7 +11,6 @@ use crate::shell::scenario::{Scenario, button_probe as buttons};
 use crate::xlsx::scenarios::SheetSteps;
 use gpui_kit::*;
 use ibis_office_xlsx::ext::*;
-use ibis_office_xlsx::sheet_ui::SheetUi;
 
 const PHONE_KEYBOARD: SoftKeyboard = SoftKeyboard { height: 300., kind: KeyboardKind::Docked, duration: 0.25 };
 
@@ -41,11 +40,16 @@ fn book(wide: bool) -> Scenario {
         s.size(390., 700.);
     }
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();
     s.click_cell("A1");
+    // (the scenario's click is a mouse's: the finger's use is put back, K0113)
+    s.update(|e, _, cx| {
+        e.set_touch_seen(true);
+        cx.notify();
+    });
     s
 }
 

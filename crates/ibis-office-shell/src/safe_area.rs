@@ -29,6 +29,23 @@ pub fn compute(raw: &[i32; RAW_LEN], density: f32) -> [f32; 5] {
 
 thread_local! {
     static FORCED: std::cell::Cell<Option<[f32; 4]>> = const { std::cell::Cell::new(None) };
+    static KEYBOARD_COVER: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) };
+}
+
+/// How much of the window's bottom the soft keyboard covers now (K0133 item 10), as the window was last drawn: what a menu or a list may not go under.
+pub fn keyboard_cover() -> f32 {
+    KEYBOARD_COVER.with(std::cell::Cell::get)
+}
+
+/// The window says how much of its bottom the keyboard covers.
+pub fn set_keyboard_cover(cover: f32) {
+    KEYBOARD_COVER.with(|c| c.set(cover.max(0.0)));
+}
+
+/// The bottom of the safe area with the soft keyboard's (K0133 item 10): the view's lower edge is the keyboard's upper edge, so a popup is kept above the keyboard as it is above the
+/// gesture bar. The keyboard's height is what covers the view below its own margin (`compute`), so the two add.
+pub fn bottom_with_keyboard(area_bottom: f32, keyboard_covered: f32) -> f32 {
+    area_bottom + keyboard_covered.max(0.0)
 }
 
 /// The safe area of the window (left, top, right, bottom, in the app's pixels): what the root of the window keeps its content in from the edges. Android's window is the whole
@@ -61,4 +78,45 @@ impl Drop for ForcedSafeArea {
     fn drop(&mut self) {
         FORCED.with(|f| f.set(None));
     }
+}
+
+/// The row of the app's layout that is last at the bottom of the window (what the band under the safe area, the home indicator's, is the colour of).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BottomRow {
+    /// The soft keyboard covers the bottom: the band is not seen.
+    Keyboard,
+    /// A row with no colour of its own after the bars (the worksheet's formula bar): the window's background.
+    Plain,
+    /// The toolbar or the menu bar, the app's own colour (`chrome::APP_BG`).
+    Bars,
+    /// The status bar (the theme's title bar colour).
+    Status,
+}
+
+/// The colours (0xRRGGBB) of the bands above and below the safe area on iOS (K0058): above, the title row's (`APP_BG`) when there is one, else the window's background; below, the
+/// colour of the last row (`BottomRow`). `background` and `status` are the theme's colours of the window and of the status bar.
+pub fn edge_colors(title_row: bool, bottom: BottomRow, app_bg: u32, background: u32, status: u32) -> (u32, u32) {
+    let top = if title_row { app_bg } else { background };
+    let bottom = match bottom {
+        BottomRow::Keyboard | BottomRow::Bars => app_bg,
+        BottomRow::Plain => background,
+        BottomRow::Status => status,
+    };
+    (top, bottom)
+}
+
+/// A side of the window.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Side {
+    Top,
+    Bottom,
+    Left,
+    Right,
+}
+
+/// The bands the safe area is painted with (batch 2 item 6): one place that says which sides get a band, how thick and in what colour. The top is the title row's colour (`top`), the bottom the last
+/// row's (`bottom`); the left and the right (a landscape phone's notch) are the title row's colour too, between the top and the bottom bands. A side with no margin has no band, so a window with no
+/// safe area paints nothing and is laid out as it was. `area` is (left, top, right, bottom) in the app's pixels, as `current` returns it.
+pub fn bands(area: [f32; 4], top: u32, bottom: u32) -> Vec<(Side, f32, u32)> {
+    [(Side::Top, area[1], top), (Side::Bottom, area[3], bottom), (Side::Left, area[0], top), (Side::Right, area[2], top)].into_iter().filter(|(_, thickness, _)| *thickness > 0.0).collect()
 }

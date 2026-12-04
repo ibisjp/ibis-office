@@ -1,0 +1,600 @@
+# ibisOffice UI text (Indonesian): fix. Kunci<TAB>teks (shell/i18n.rs).
+fix.dedupe-edit.my-data-has-headers	Data saya memiliki judul: Aktif
+fix.dedupe-edit.my-data-has-headers-off	Data saya memiliki judul: Nonaktif
+fix.dedupe-edit.columns-compare	Kolom yang Dibandingkan
+fix.dedupe-edit.unselect-all	Batal Pilih Semua
+fix.dedupe-edit.remove-duplicates	Hapus Duplikat
+fix.goto-special.select	Pilih
+fix.goto-special.constants	Konstanta
+fix.goto-special.blanks	Sel Kosong
+fix.goto-special.current-region	Area Saat Ini
+fix.goto-special.last-cell	Sel Terakhir
+fix.goto-special.visible-cells-only	Hanya Sel yang Terlihat
+fix.goto-special.text	Teks
+fix.goto-special.logicals	Logika
+fix.goto-special.errors	Galat
+fix.goto-special.go-special	Buka Khusus
+fix.text-columns.enter-break-positions-character	Masukkan posisi pemisahan sebagai jumlah karakter 1 atau lebih, dipisahkan koma (misalnya 3, 8).
+fix.text-columns.enter-break-positions-e-g	Masukkan posisi pemisahan (misalnya 3, 8).
+fix.text-columns.select-least-one-delimiter	Pilih minimal satu pembatas.
+fix.text-columns.other-1-character	Lainnya (1 karakter)
+fix.text-columns.only-one-column-can-converted	Hanya satu kolom yang dapat diubah dalam satu waktu.
+fix.text-columns.enter-destination-cell-e-g	Masukkan sel tujuan (misalnya B1).
+fix.text-columns.there-no-data-split	Tidak ada data untuk dipisahkan.
+fix.text-columns.there-already-data-here-replace	Sudah ada data di sini. Untuk menggantinya, klik Pisahkan lagi.
+fix.text-columns.delimiters	Pembatas
+fix.text-columns.fixed-width	Lebar Tetap
+fix.text-columns.break-positions-characters-start	Posisi Pemisahan (karakter dari awal)
+fix.text-columns.tab	Tab
+fix.text-columns.semicolon	Titik koma
+fix.text-columns.comma	Koma
+fix.text-columns.space	Spasi
+fix.text-columns.treat-consecutive-delimiters-one	Perlakukan pembatas berurutan sebagai satu
+fix.text-columns.destination	Tujuan
+fix.text-columns.preview	Pratinjau
+fix.text-columns.replace	Ganti
+fix.text-columns.split	Pisahkan
+fix.text-columns.text-columns	Teks ke Kolom
+fix.validation.value-does-not-match-data	Nilai ini tidak sesuai dengan batasan validasi data yang ditetapkan untuk sel ini.
+fix.validation.input-message-optional	Pesan masukan (opsional)
+fix.pivot-options.data	Data
+fix.goto.footnote	Catatan Kaki
+fix.goto.endnote	Catatan Akhir
+fix.help-panels.start	Mulai Dari
+fix.dedupe-edit.select-all	Pilih Semua
+fix.validation.clear-all	Hapus Semua
+fix.pivot.settings	Pengaturan
+dedupe.done	{gone} nilai duplikat ditemukan dan dihapus; {left} nilai unik tersisa.
+dedupe.column-heading	Kolom {column} ({heading})
+dedupe.column	Kolom {column}
+text-columns.done	Memisahkan {rows} baris.
+text-columns.source	Sel yang akan dipisahkan: {cells}
+text-columns.quote	Pembatas teks: {quote}
+text-columns.format	Format data kolom: {format}
+goto-special.done	{count} sel dipilih.
+edit.refused	Tidak dapat dilakukan ({error}).
+flash-fill.done	Isi Kilat: mengisi {count} sel.
+fix.misc.flash-fill-couldn-t-recognize	Isi Kilat tidak dapat mengenali pola. Ketik contoh di kolom lalu coba lagi.
+fix.validation.any-value	Nilai apa pun
+fix.validation.whole-number	Bilangan bulat
+fix.validation.decimal	Desimal
+fix.validation.list	Daftar
+fix.validation.text-length	Panjang teks
+fix.validation.between	di antara
+fix.validation.not-between	tidak di antara
+fix.validation.equal	sama dengan
+fix.validation.not-equal	tidak sama dengan
+fix.validation.greater-than	lebih besar dari
+fix.validation.less-than	lebih kecil dari
+fix.validation.greater-than-equal	lebih besar dari atau sama dengan
+fix.validation.less-than-equal	lebih kecil dari atau sama dengan
+fix.validation.stop	Berhenti
+fix.validation.warning	Peringatan
+fix.validation.information	Informasi
+fix.validation.allow	Izinkan
+fix.validation.source	Sumber
+fix.validation.ignore-blank	Abaikan kosong
+fix.validation.cell-dropdown	Daftar tarik-turun dalam sel
+fix.validation.input-message	Pesan Masukan
+fix.validation.error-alert	Peringatan Galat
+fix.validation.show-input-message-when-cell	Tampilkan pesan masukan saat sel dipilih
+fix.validation.show-error-alert-after-invalid	Tampilkan peringatan galat setelah data tidak valid dimasukkan
+fix.validation.value-range-formula-list-comma	Nilai, rentang, atau rumus (daftar: dipisahkan koma)
+fix.validation.second-value-between	Nilai kedua (untuk di antara)
+fix.validation.enter-source	Masukkan sumber.
+fix.validation.enter-formula	Masukkan rumus.
+fix.validation.validation-rule-set	Aturan validasi telah ditetapkan.
+fix.validation.validation-rules-cleared	Aturan validasi telah dihapus.
+xlsx.protect-sheet	Lindungi Lembar…
+xlsx.unprotect-sheet	Batalkan Perlindungan Lembar…
+xlsx.lock-cells	Kunci Sel
+xlsx.hide-formulas	Sembunyikan Rumus
+fix.protection.cell-chart-you-re-trying	Sel atau bagan yang ingin Anda ubah berada di lembar yang dilindungi. Untuk mengubahnya, batalkan perlindungan lembar. Anda mungkin diminta memasukkan kata sandi.
+fix.protection.select-locked-cells	Pilih sel terkunci
+fix.protection.select-unlocked-cells	Pilih sel tidak terkunci
+fix.protection.format-cells	Format sel
+fix.protection.format-columns	Format kolom
+fix.protection.format-rows	Format baris
+fix.protection.insert-columns	Sisipkan kolom
+fix.protection.insert-rows	Sisipkan baris
+fix.protection.insert-hyperlinks	Sisipkan hyperlink
+fix.protection.delete-columns	Hapus kolom
+fix.protection.delete-rows	Hapus baris
+fix.protection.use-autofilter	Gunakan AutoFilter
+fix.protection.use-pivottable-pivotchart	Gunakan PivotTable & PivotChart
+fix.protection.edit-objects	Edit objek
+fix.protection.edit-scenarios	Edit skenario
+fix.protection.password-optional	Kata sandi (opsional)
+fix.protection.reenter-password	Masukkan ulang kata sandi
+fix.protection.protect-worksheet-contents-locked	Lindungi lembar kerja dan isi sel yang terkunci
+fix.protection.allow-all-users-worksheet	Izinkan semua pengguna lembar kerja ini untuk
+fix.protection.unprotect-sheet	Batalkan Perlindungan Lembar
+fix.protection.protect-sheet	Lindungi Lembar
+fix.protection.unprotect	Batalkan Perlindungan
+fix.protection.protect-sheet-2	Lindungi Lembar
+fix.protection.confirmation-password-not	Kata sandi konfirmasi tidak sama.
+fix.protection.password-you-supplied-not-correct	Kata sandi yang Anda masukkan tidak benar.
+xlsx.series	Deret…
+fix.series.series	Deret
+fix.series.type	Jenis
+fix.series.date-unit	Satuan tanggal
+fix.series.day	Hari
+fix.series.weekday	Hari kerja
+fix.series.month	Bulan
+fix.series.year	Tahun
+fix.series.step-value	Nilai langkah
+fix.series.stop-value	Nilai berhenti
+fix.series.enter-step-value	Masukkan nilai langkah.
+fix.series.enter-number-date-stop-value	Masukkan angka atau tanggal sebagai nilai berhenti.
+fix.series.enter-stop-value-fill-one	Masukkan nilai berhenti untuk mengisi dari satu sel.
+fix.series.enter-number-date-first-cell	Masukkan angka atau tanggal di sel pertama.
+page-setup.bad	Masukkan angka 0 atau lebih (mm) untuk {field}.
+fix.help-panels.left-inside	Kiri (Dalam)
+fix.help-panels.right-outside	Kanan (Luar)
+fix.help-panels.gutter	Margin Jilid
+fix.help-panels.gutter-position	Posisi margin jilid
+fix.help-panels.mirror-margins	Margin cermin
+fix.help-panels.header-footer-edge	Tajuk dan footer (dari tepi)
+fix.help-panels.top	Atas
+fix.help-panels.center	Tengah
+fix.help-panels.bottom	Bawah
+fix.help-panels.margins-too-large-paper	Margin terlalu besar untuk kertas.
+fix.help-panels.page-setup-changed	Pengaturan halaman telah diubah.
+fix.help-panels.footnote-endnote	Catatan Kaki dan Catatan Akhir
+fix.help-panels.location	Lokasi
+fix.help-panels.bottom-page	Bawah halaman
+fix.help-panels.below-text	Di bawah teks
+fix.help-panels.end-section	Akhir bagian
+fix.help-panels.end-document	Akhir dokumen
+fix.help-panels.number-format	Format angka
+fix.help-panels.numbering	Penomoran
+fix.help-panels.continuous	Berkelanjutan
+fix.help-panels.restart-each-section	Mulai ulang setiap bagian
+fix.help-panels.restart-each-page	Mulai ulang setiap halaman
+fix.help-panels.enter-whole-number-1-more	Masukkan bilangan bulat 1 atau lebih untuk Mulai dari.
+fix.help-panels.footnote-endnote-settings-changed	Pengaturan catatan kaki dan catatan akhir telah diubah.
+docx.list.format	Format Angka
+docx.list.suffix	Ikuti Nomor dengan
+docx.list.suffix-tab	Karakter Tab
+docx.list.suffix-space	Spasi
+docx.list.suffix-none	Tidak ada
+docx.bookmark	Penanda…
+fix.help-panels.bookmark	Penanda
+fix.help-panels.bookmark-name	Nama penanda
+fix.common.add	Tambahkan
+fix.help-panels.hidden-bookmarks	Penanda tersembunyi
+fix.help-panels.bookmark-name-must-begin-letter	Nama penanda harus diawali huruf dan hanya berisi huruf, angka, dan _ (maksimal 40 karakter).
+fix.help-panels.bookmark-added	Penanda telah ditambahkan.
+fix.help-panels.bookmark-deleted	Penanda telah dihapus.
+fix.list-formats.japanese-counting	Penomoran Jepang
+fix.list-formats.iroha	Iroha
+docx.watermark	Tanda Air…
+fix.help-panels.watermark	Tanda Air
+fix.help-panels.remove-watermark	Hapus Tanda Air
+fix.help-panels.semitransparent	Semitransparan
+fix.help-panels.diagonal	Diagonal
+fix.print.horizontal	Mendatar
+fix.help-panels.confidential	RAHASIA
+fix.help-panels.do-not-copy	JANGAN SALIN
+fix.help-panels.asap	SEGERA
+fix.help-panels.draft	KONSEP
+fix.help-panels.sample	CONTOH
+fix.help-panels.urgent	MENDESAK
+fix.help-panels.silver	Perak
+docx.style.new	Gaya Baru…
+fix.style-new.new-style	Gaya Baru
+fix.style-new.paragraph	Paragraf
+fix.style-new.style-based	Gaya berdasarkan
+fix.style-new.style-following-paragraph	Gaya untuk paragraf berikutnya
+fix.style-new.change-base	Ubah Dasar
+fix.style-new.style-name-based	Gaya “{name}” berdasarkan
+fix.style-new.enter-name-style	Masukkan nama untuk gaya.
+fix.style-new.style-name-already-exists	Gaya dengan nama itu sudah ada.
+fix.style-new.there-no-style-named-name	Tidak ada gaya bernama “{name}”.
+fix.misc.style-name-created	Gaya “{name}” telah dibuat.
+fix.style-new.style-can-t-base-based	Gaya itu tidak dapat menjadi dasar (karena berdasarkan gaya ini).
+fix.style-new.base-style-changed	Gaya dasar telah diubah.
+docx.cstyle	Gaya Karakter
+docx.cstyle.clear	Hapus Gaya Karakter
+app.settings	Pengaturan…
+fix.right-tabs.chart-editor	Editor Bagan
+fix.right-tabs.format	Format
+fix.file-actions.opened-preview-press-p-print	Dibuka di Pratinjau. Tekan ⌘P untuk mencetak.
+app.file.print	Cetak…
+fix.symbols.punctuation-symbols	Tanda Baca dan Simbol
+fix.symbols.mathematical-operators	Operator Matematika
+fix.symbols.greek	Yunani
+fix.symbols.box-drawing-shapes	Gambar Kotak dan Bentuk
+fix.symbols.circled-numbers-units	Angka Berlingkar dan Satuan
+fix.symbols.symbols-special-characters	Simbol dan Karakter Khusus
+about.version	Versi {version}
+about.license	Disediakan di bawah AGPL-3.0-only atau lisensi komersial.
+about.hwp-spec-credit	Impor HWP didasarkan pada spesifikasi yang dipublikasikan Hancom.
+about.update-available	Versi baru tersedia.
+fix.picture-panel.rotate-flip	Putar dan Balik
+fix.picture-panel.rotate-left-90	Putar ke Kiri 90°
+fix.picture-panel.rotate-right-90	Putar ke Kanan 90°
+fix.picture-panel.flip-horizontal	Balik Horizontal
+fix.picture-panel.flip-vertical	Balik Vertikal
+fix.picture-panel.crop	Pangkas
+fix.picture-panel.apply-crop	Terapkan Pangkasan
+fix.picture-panel.enter-crop-number-0-up	Masukkan nilai pangkas sebagai angka dari 0 hingga kurang dari 100 (%).
+fix.picture-panel.top-plus-bottom-left-plus	Atas ditambah bawah, dan kiri ditambah kanan, masing-masing harus di bawah 100%.
+fix.toolbar.don-t-add-space-between	Jangan tambahkan spasi antarparagraf dengan gaya yang sama
+fix.toolbar.none-0-pt	Tidak ada (0 pt)
+fix.toolbar.1-pt-above	1 pt ke atas
+fix.toolbar.10-pt-above	10 pt ke atas
+fix.toolbar.12-pt-above-default	12 pt ke atas (default)
+fix.toolbar.14-pt-above	14 pt ke atas
+fix.toolbar.16-pt-above	16 pt ke atas
+fix.toolbar.18-pt-above	18 pt ke atas
+fix.toolbar.clear-setting	Hapus Pengaturan
+xlsx.print-options	Opsi Cetak
+xlsx.print.gridlines	Garis Kisi
+xlsx.print.headings	Judul Baris dan Kolom
+xlsx.print.black-white	Hitam Putih
+xlsx.print.draft	Draf
+fix.print.columns-repeat-left	Kolom yang Diulang di Kiri
+fix.print.use-selected-columns	Gunakan Kolom yang Dipilih
+fix.print.columns-repeat-left-cols-printed	Kolom yang diulang di kiri: {cols} (dicetak di kiri setiap halaman)
+fix.print.columns-repeat-left-none	Kolom yang diulang di kiri: tidak ada
+fix.print.postcard	Kartu Pos
+fix.print.center-page	Tengahkan di Halaman
+fix.print.vertical	Tegak
+pptx.insert-chart.pie-of-pie	Pie dari Pie
+pptx.insert-chart.bar-of-pie	Bar dari Pie
+fix.chart-edit.pie-chart-type	Jenis Bagan Pie dari Pie
+fix.chart-edit.pie-pie	Pie dari Pie
+fix.chart-edit.bar-pie	Bar dari Pie
+fix.chart-edit.split-series	Pisahkan Seri Berdasarkan
+fix.chart-edit.percent	%
+fix.chart-edit.split-position-value	Posisi / Nilai Pemisahan
+fix.chart-edit.second-plot-size	Ukuran Plot Kedua
+fix.chart-edit.enter-number-split-position-value	Masukkan angka untuk posisi / nilai pemisahan.
+fix.chart-edit.enter-integer-between-5-200	Masukkan bilangan bulat antara 5 dan 200 untuk ukuran plot kedua.
+pptx.insert-chart.stock-hlc	Saham (Tertinggi-Terendah-Penutupan)
+pptx.insert-chart.stock-ohlc	Saham (Pembukaan-Tertinggi-Terendah-Penutupan)
+pptx.insert-chart.stock-vhlc	Saham (Volume-Tertinggi-Terendah-Penutupan)
+pptx.insert-chart.stock-vohlc	Saham (Volume-Pembukaan-Tertinggi-Terendah-Penutupan)
+fix.chart-edit.stock-chart-options	Opsi Bagan Saham
+fix.chart-edit.high-low-lines	Garis Tinggi-Rendah
+fix.chart-edit.up-down-bars	Batang Naik/Turun
+fix.chart-edit.drop-lines	Garis Jatuh
+xlsx.chart-series	Seri
+xlsx.chart-series-add	+ Tambah Seri
+xlsx.chart-series-last-error	Tidak dapat menghapus seri terakhir.
+xlsx.chart-series-reorder-error	Tidak dapat mengurutkan ulang seri untuk bagan ini.
+xlsx.chart-series-add-error	Tidak dapat menambahkan seri ke bagan ini.
+xlsx.chart-series-delete-error	Tidak dapat menghapus seri untuk bagan ini.
+xlsx.arrange-all	Atur Semua...
+xlsx.arrange-windows	Atur Jendela
+xlsx.arrange-tiled	Ubin
+xlsx.arrange-horizontal	Mendatar
+xlsx.arrange-vertical	Tegak
+xlsx.arrange-cascade	Bertingkat
+xlsx.arrange-active-only	Jendela buku kerja aktif
+fix.arrange-windows.arrange-windows	Atur Jendela
+fix.arrange-windows.arrange	Atur
+fix.arrange-windows.tiled	Ubin
+fix.arrange-windows.horizontal	Mendatar
+fix.arrange-windows.vertical	Tegak
+fix.arrange-windows.cascade	Bertingkat
+fix.arrange-windows.windows-active-workbook	Jendela buku kerja aktif
+xlsx.new-window	Jendela Baru
+fix.misc.new-window	Jendela Baru
+fix.editor.do-you-want-save-changes	Simpan perubahan?
+fix.editor.don-t-save	Jangan Simpan
+xlsx.sync-scrolling	Gulir Sinkron
+xlsx.reset-window-position	Atur Ulang Posisi Jendela
+fix.misc.view-side-side	Lihat Berdampingan
+fix.misc.synchronous-scrolling	Gulir Sinkron
+fix.misc.reset-window-position	Atur Ulang Posisi Jendela
+xlsx.compatibility.title	Pemeriksa Kompatibilitas
+xlsx.compatibility.desc	Memindai buku kerja untuk fitur yang tidak didukung oleh versi Excel sebelumnya (97-2003) dan merangkum masalahnya.
+xlsx.compatibility.passed	Tidak ditemukan masalah kompatibilitas
+xlsx.compatibility.passed-sub	Buku kerja ini tidak berisi fitur yang menyebabkan hilangnya fungsi secara signifikan di Excel 97-2003.
+xlsx.compatibility.significant	Kehilangan fungsi yang signifikan
+xlsx.compatibility.minor	Kehilangan fidelitas kecil
+xlsx.compatibility.recheck	Periksa Ulang
+xlsx.compatibility.recheck-done	Pemeriksaan kompatibilitas dievaluasi ulang.
+fix.misc.check-compatibility	Periksa Kompatibilitas…
+fix.misc.compatibility-checker	Pemeriksa Kompatibilitas
+fix.misc.significant-loss-functionality	Kehilangan fungsi yang signifikan
+fix.misc.minor-loss-fidelity	Kehilangan fidelitas kecil
+fix.misc.recheck	Periksa Ulang
+xlsx.autorecover-settings	Pengaturan Pemulihan Otomatis…
+xlsx.autorecover.settings-title	Pengaturan Pemulihan Otomatis
+xlsx.autorecover.section-general	Pengaturan Umum
+xlsx.autorecover.enabled-label	Simpan informasi Pemulihan Otomatis setiap
+xlsx.autorecover.interval-label	Interval penyimpanan
+xlsx.autorecover.interval-minutes-unit	menit
+xlsx.autorecover.keep-unsaved-label	Simpan versi Pemulihan Otomatis terakhir jika saya menutup tanpa menyimpan
+xlsx.autorecover.section-location	Lokasi Berkas
+xlsx.autorecover.location-label	Lokasi berkas Pemulihan Otomatis
+xlsx.autorecover.reset-location	Atur Ulang ke Default
+xlsx.autorecover.section-workbook	Buku Kerja Saat Ini
+xlsx.autorecover.disable-workbook-label	Nonaktifkan Pemulihan Otomatis hanya untuk buku kerja ini
+xlsx.autorecover.save-now-btn	Simpan Data Pemulihan Otomatis Sekarang
+xlsx.autorecover.save-btn	Simpan Pengaturan
+xlsx.autorecover.saved-msg	Pengaturan disimpan.
+xlsx.autorecover.error-interval	Tentukan interval antara 1 dan 120 menit.
+xlsx.autorecover.error-path	Tidak dapat membuat folder tujuan
+xlsx.autorecover.now-done	Cuplikan Pemulihan Otomatis disimpan
+xlsx.autorecover.now-failed	Gagal menyimpan cuplikan Pemulihan Otomatis
+xlsx.autorecover.banner-text	[Pemulihan Otomatis] Buku kerja ini dipulihkan setelah tertutup secara tidak terduga. Simpan untuk mempertahankan perubahan Anda.
+xlsx.autorecover.save-as	Simpan Sebagai
+xlsx.autorecover.discard	Buang
+xlsx.autorecover.wasm-save-unsupported	Cuplikan Pemulihan Otomatis tidak didukung di versi browser
+xlsx.recover-unsaved	Pulihkan Buku Kerja yang Belum Disimpan…
+xlsx.recover.title	Pulihkan Buku Kerja yang Belum Disimpan
+xlsx.recover.panel-desc	Daftar cadangan otomatis buku kerja yang ditutup tanpa disimpan.
+xlsx.recover.empty-title	Tidak ada buku kerja yang belum disimpan untuk dipulihkan
+xlsx.recover.empty-desc	Berkas yang ditutup tanpa disimpan atau setelah berhenti secara tidak terduga akan muncul di sini.
+xlsx.recover.date-label	Tanggal
+xlsx.recover.size-label	Ukuran
+xlsx.recover.opened-status	Buku kerja yang dipulihkan dibuka
+xlsx.recover.open-failed	Gagal membuka berkas
+xlsx.recover.deleted-msg	Berkas yang dipulihkan dihapus.
+xlsx.recover.all-deleted-msg	Semua berkas yang dipulihkan dihapus.
+xlsx.recover.clear-all	Hapus Semua
+xlsx.recover.rescan	Pindai Ulang
+xlsx.recover.wasm-unsupported	Pemulihan buku kerja yang belum disimpan tidak didukung di versi browser
+xlsx.backup-save-settings	Pengaturan Cadangan dan Simpan…
+xlsx.backupsave.panel-title	Pengaturan Cadangan & Simpan
+xlsx.backupsave.section-default-loc	Lokasi Simpan Default
+xlsx.backupsave.default-loc-desc	Tentukan folder default saat menyimpan buku kerja baru.
+xlsx.backupsave.reset-default-loc	Atur Ulang ke Default
+xlsx.backupsave.section-backup	Buat Salinan Cadangan
+xlsx.backupsave.always-backup-label	Selalu buat salinan cadangan saat menyimpan
+xlsx.backupsave.backup-format-label	Format cadangan
+xlsx.backupsave.format-xlk	Kompatibel dengan Excel (.xlk)
+xlsx.backupsave.format-xlsx	Buku Kerja Excel (.xlsx)
+xlsx.backupsave.backup-location-label	Lokasi
+xlsx.backupsave.loc-same-folder	Sama dengan berkas asli
+xlsx.backupsave.loc-custom-folder	Folder khusus
+xlsx.backupsave.custom-folder-label	Folder tujuan cadangan
+xlsx.backupsave.section-workbook	Pengaturan Buku Kerja Saat Ini
+xlsx.backupsave.wb-backup-label	Selalu buat cadangan untuk buku kerja ini
+xlsx.backupsave.backup-now-btn	Buat Cadangan Sekarang
+xlsx.backupsave.error-default-path	Tidak dapat membuat folder simpan default
+xlsx.backupsave.error-backup-path	Tidak dapat membuat folder tujuan cadangan
+xlsx.backupsave.save-failed	Gagal menyimpan pengaturan
+xlsx.backupsave.saved-msg	Pengaturan disimpan.
+xlsx.backupsave.wasm-unsupported	Pengaturan cadangan tidak didukung di versi browser
+xlsx.backupsave.backup-now-done	Cadangan dibuat
+xlsx.backupsave.backup-now-failed	Gagal membuat cadangan
+xlsx.backupsave.need-save-first	Buku kerja belum disimpan. Simpan buku kerja terlebih dahulu.
+xlsx.backupsave.save-settings-btn	Simpan Pengaturan
+xlsx.open-and-repair	Perbaiki Buku Kerja yang Rusak…
+xlsx.repair.title	Perbaiki Buku Kerja yang Rusak
+xlsx.repair.desc	Perbaiki buku kerja Excel yang rusak atau ekstrak rumus dan nilai.
+xlsx.repair.file-label	Buku kerja yang akan diperbaiki
+xlsx.repair.browse-btn	Telusuri…
+xlsx.repair.prompt-file	Pilih buku kerja yang akan diperbaiki
+xlsx.repair.mode-label	Opsi perbaikan
+xlsx.repair.mode-repair	Perbaiki (Disarankan)
+xlsx.repair.mode-repair-desc	Pulihkan sebanyak mungkin data, format, dan rumus.
+xlsx.repair.mode-formulas	Ekstrak Data: Pulihkan Rumus
+xlsx.repair.mode-formulas-desc	Ekstrak rumus dan nilai, dengan menghapus gaya dan objek.
+xlsx.repair.mode-values	Ekstrak Data: Ubah menjadi Nilai
+xlsx.repair.mode-values-desc	Ubah rumus menjadi nilai hasil hitung yang statis dan ekstrak dengan aman.
+xlsx.repair.execute-btn	Perbaiki dan Buka
+xlsx.repair.close-btn	Tutup
+xlsx.repair.error-no-file	Tidak ada berkas yang ditentukan.
+xlsx.repair.error-not-found	Berkas yang ditentukan tidak ditemukan.
+xlsx.repair.error-read	Gagal membaca berkas
+xlsx.repair.error-failed	Gagal memperbaiki buku kerja
+xlsx.repair.success-msg	Buku kerja berhasil diperbaiki.
+xlsx.repair.banner-default	[Diperbaiki] Buku kerja ini diperbaiki dari kerusakan. Periksa hasilnya dan simpan sebagai berkas baru.
+xlsx.repair.banner-tag	Diperbaiki
+xlsx.repair.banner-advice	Periksa hasilnya dan simpan sebagai berkas baru.
+xlsx.repair.show-report-btn	Tampilkan Laporan
+xlsx.repair.banner-close	Tutup
+xlsx.insert.wordart	WordArt
+xlsx.insert.wordart-styles	Gaya WordArt
+xlsx.text.warp	Transformasi
+xlsx.text.wordart-styles	Gaya WordArt
+xlsx.wordart.style1	Isi: Hitam, Teks 1
+xlsx.wordart.style2	Isi: Biru, Aksen 1, Bayangan
+xlsx.wordart.style3	Isi: Oranye, Aksen 2, Garis Luar
+xlsx.wordart.style4	Isi: Putih, Garis Luar: Hitam
+xlsx.wordart.style5	Isi: Emas, Bayangan
+xlsx.wordart.style6	Isi: Biru, Garis Luar: Putih, Bayangan
+xlsx.text.warp.none	Tanpa Transformasi
+xlsx.text.warp.arch-up	Lengkung ke Atas
+xlsx.text.warp.arch-down	Lengkung ke Bawah
+xlsx.text.warp.circle	Lingkaran
+xlsx.text.warp.button	Tombol
+xlsx.text.warp.curve-up	Kurva ke Atas
+xlsx.text.warp.curve-down	Kurva ke Bawah
+xlsx.text.warp.wave1	Gelombang 1
+xlsx.text.warp.wave2	Gelombang 2
+xlsx.text.warp.double-wave1	Gelombang Ganda 1
+xlsx.text.warp.inflate	Menggembung
+xlsx.text.warp.deflate	Mengempis
+xlsx.text.warp.stop	Berhenti
+xlsx.text.warp.triangle	Segitiga
+xlsx.text.warp.triangle-inverted	Segitiga Terbalik
+xlsx.text.warp.chevron	Chevron
+xlsx.text.warp.chevron-inverted	Chevron Terbalik
+xlsx.text.warp.fade-right	Memudar ke Kanan
+xlsx.text.warp.fade-left	Memudar ke Kiri
+xlsx.text.warp.fade-up	Memudar ke Atas
+xlsx.text.warp.fade-down	Memudar ke Bawah
+xlsx.chart.save-template	Simpan sebagai Templat…
+xlsx.chart-save-template	Simpan sebagai Templat…
+xlsx.chart.apply-template	Terapkan Templat…
+xlsx.chart-apply-template	Terapkan Templat…
+fix.chart-template.chart-template	Templat Bagan
+fix.chart-template.apply-template	Terapkan Templat
+fix.chart-template.save-template	Simpan sebagai Templat
+fix.chart-template.template-name	Nama Templat
+fix.chart-template.saved-templates	Templat yang Disimpan
+fix.chart-template.no-saved-templates-found	Tidak ada templat yang disimpan.
+fix.chart-template.apply-file	Terapkan dari Berkas…
+fix.chart-template.select-chart-template	Pilih Templat Bagan
+fix.chart-template.invalid-template-name	Nama templat tidak valid.
+fix.chart-template.please-select-template-apply	Pilih templat yang akan diterapkan.
+fix.chart-edit.surface-type	Jenis Permukaan
+fix.chart-edit.3-d-surface	Permukaan 3-D
+fix.chart-edit.3-d-wireframe	Kerangka Kawat 3-D
+fix.chart-edit.contour	Kontur
+fix.chart-edit.wireframe-contour	Kontur Kerangka Kawat
+pptx.insert-chart.surface-3d	Permukaan 3-D
+pptx.insert-chart.surface-3d-wireframe	Permukaan Kerangka Kawat 3-D
+pptx.insert-chart.contour	Kontur
+pptx.insert-chart.contour-wireframe	Kontur Kerangka Kawat
+xlsx.insert-pivot-chart	PivotChart…
+xlsx.pivot-chart	PivotChart
+xlsx.pivot-chart-source	PivotTable yang Terhubung
+xlsx.pivot-chart-open-fields	Kolom PivotTable…
+xlsx.pivot-chart-inserted	PivotChart disisipkan
+xlsx.toggle-phonetic	Tampilkan/Sembunyikan Furigana
+xlsx.phonetic-edit	Edit Furigana…
+fix.phonetic.edit-furigana	Edit Furigana
+fix.phonetic.furigana	Furigana
+fix.phonetic.cell	Sel
+
+
+fix.font-name.yu-mincho	Yu Mincho
+fix.font-name.yu-gothic	Yu Gothic
+fix.font-name.ms-mincho	MS Mincho
+fix.font-name.ms-gothic	MS Gothic
+fix.font-name.biz-udp-mincho	BIZ UDPMincho
+fix.font-name.biz-udp-gothic	BIZ UDPGothic
+help.update-log	Tampilkan Log Pembaruan
+fix.update.found	Versi baru ibisOffice tersedia. Apakah Anda ingin memperbarui?
+fix.update.found.detail	Versi {version} (Anda memakai {current}). ibisOffice akan ditutup dan dibuka kembali untuk memperbarui.
+fix.update.yes	Ya
+fix.update.open-site	Buka halaman unduhan
+fix.update.no	Tidak
+fix.update.failed	ibisOffice tidak dapat diperbarui.
+fix.update.failed.detail	Silakan unduh dan pasang ulang dari halaman unduhan: {url}
+fix.update.translocated.detail	Pindahkan ibisOffice.app ke folder Applications lalu buka kembali, dan aplikasi dapat memperbarui diri secara otomatis.
+fix.update.setting	Periksa pembaruan saat memulai
+fix.update.setting.note	Jika ada versi yang lebih baru, ibisOffice mengunduhnya dan menanyakan apakah akan memperbarui.
+fix.update.log-path	Log pembaruan: {log}
+fix.formula-bar.expand	Perluas Bilah Rumus
+fix.formula-bar.collapse	Ciutkan Bilah Rumus
+xlsx.chart-type	Jenis Bagan
+fix.validation.continue	Lanjutkan?
+fix.validation.cancel	Batal
+fix.move.overwrite	Apakah Anda ingin mengganti isi sel tujuan?
+fix.move.ok	OK
+fix.menu.search-placeholder	Cari
+fix.menu.not-found	Tidak ditemukan
+help.check-update	Periksa Pembaruan
+fix.update.latest	ibisOffice sudah mutakhir.
+fix.update.latest.detail	Anda memakai versi {current}.
+fix.update.check-failed	Tidak dapat memeriksa pembaruan.
+fix.update.check-failed.detail	Pastikan Anda terhubung ke internet lalu coba lagi.
+
+# Kunci akses baris menu (Windows dan Linux): huruf yang dipakai untuk menu tanpa Alt, untuk baris yang id-nya berakhiran kunci tersebut. Satu huruf atau angka ASCII; dalam bahasa Inggris berupa huruf dari label. Baris tanpa kunci mendapat huruf otomatis (shell/access_key.rs).
+access.file.new	n
+access.file.open	o
+access.file.recent	r
+access.file.save	s
+access.file.save-as	a
+access.file.copy	y
+access.file.export	e
+access.file.print	p
+access.file.info	i
+access.tools.settings	t
+access.file.close	c
+access.file.page-setup	u
+access.edit.undo	u
+access.edit.redo	r
+access.edit.cut	t
+access.edit.copy	c
+access.edit.paste	p
+access.docx.paste-special	s
+access.edit.copy-format	o
+access.edit.paste-format	m
+access.edit.select-all	a
+access.edit.delete	d
+access.edit.duplicate	i
+access.edit.find-replace	f
+access.docx.find.next	n
+access.docx.find.previous	v
+access.docx.go-to	g
+access.insert.table	t
+access.insert.image	p
+access.insert.shape	s
+access.insert.chart	c
+access.insert.link	l
+access.insert.comment	m
+access.review.comments	c
+access.insert.text-box	x
+access.insert.equation	q
+access.insert.symbol	y
+access.docx.bookmark	k
+access.docx.xref	r
+access.docx.header-footer	h
+access.docx.page-break	b
+access.pptx.insert.wordart	w
+access.view.zoom	z
+access.view.fullscreen	f
+access.window.new-window	n
+access.window.arrange-all	a
+access.window.cascade	c
+access.window.tile-side-by-side	s
+access.window.tile-stacked	t
+access.help.help	h
+access.help.search	s
+access.help.shortcuts	k
+access.help.check-update	u
+access.help.about	a
+access.tools.spelling	s
+access.tools.word-count	w
+access.tools.dictionary	d
+access.tools.accessibility	a
+fix.update.user-files	Folder ini berisi {count} berkas yang bukan bagian dari ibisOffice. Pembaruan tidak akan menghapusnya. Untuk amannya, kami menyarankan memindahkannya ke folder lain.
+fix.update.manual	Versi baru {version} tersedia.
+fix.update.flatpak.detail	Dari halaman unduhan, ambil .flatpak untuk sistem Anda (x86_64 atau aarch64) lalu pasang ulang dengan perintah ini: {command}
+fix.update.source.detail	Perbarui sumber dan bangun ulang. Halaman unduhan: {url}
+fix.update.copy-command	Salin perintah
+menu.group.wrap-text	Pembungkusan Teks
+help.register-desktop	Tambahkan ke Daftar Aplikasi
+help.setup	Pengaturan
+pptx.print-panel.paper	Kertas
+pptx.print-panel.paper-own	Ukuran slide itu sendiri
+pptx.print-panel.fit-paper	Skalakan halaman agar sesuai kertas
+docx.show-form-fill	Input Formulir…
+docx.form-fill.title	Input Formulir
+docx.form-fill.empty	Dokumen ini tidak memiliki kolom input. Letakkan kursor dalam kontrol konten teks biasa dan beri ID kolom di bawah; kotaknya akan muncul di sini.
+docx.form-fill.count	Kolom input: {count}
+docx.form-fill.define	Pengaturan kolom
+docx.form-fill.define-hint	Memberi ID kolom (huruf, angka, . _ -) pada kontrol teks biasa di posisi kursor. Kontrol dengan ID yang sama diisi bersamaan.
+docx.form-fill.tag	Jadikan kontrol di posisi kursor sebagai kolom
+docx.form-fill.tagged	Kontrol ini sekarang menjadi kolom input.
+docx.form-fill.bad-id	Gunakan hanya huruf, angka, . _ - dalam ID kolom.
+docx.form-fill.not-in-control	Kursor tidak berada dalam kontrol konten teks biasa.
+docx.form-fill.form-id	ID formulir untuk rekaman yang akan ditulis
+docx.form-fill.bad-form-id	Gunakan hanya huruf, angka, . _ - dalam ID formulir.
+docx.form-fill.export-csv	Tulis sebagai CSV
+docx.form-fill.export-json	Tulis sebagai JSON
+docx.form-fill.exported	Ditulis
+docx.form-fill.load-csv	Baca CSV
+docx.form-fill.csv-loaded	Membaca {count} baris CSV; baris pertama mengisi formulir.
+docx.form-fill.csv-empty	CSV tidak memiliki baris.
+docx.form-fill.csv-native-only	Membaca CSV belum tersedia di versi browser.
+docx.form-fill.prev	Baris sebelumnya
+docx.form-fill.next	Baris berikutnya
+docx.form-fill.write-documents	Tulis dokumen yang sudah diisi
+docx.form-fill.write-needs-file	Simpan formulir terlebih dahulu; berkasnya menjadi templat dokumen.
+docx.form-fill.write-needs-csv	Baca CSV terlebih dahulu; setiap baris menghasilkan satu dokumen.
+docx.form-fill.write-definition	Pilih definisi formulir (JSON atau YAML)
+docx.form-fill.write-done	Menulis {count} dokumen (record-1.docx ...) ke folder.
+docx.form-fill.load-definition	Baca definisi formulir
+docx.form-fill.make-definition	Buat definisi formulir (setiap kolom sebagai teks)
+docx.form-fill.definition-loaded	Membaca definisi {count} kolom (jenis, maxChars, format).
+docx.form-fill.too-long	{chars} karakter; batasnya {max}.
+docx.form-fill.not-number	Masukkan angka (digit dan titik desimal, tanpa koma atau satuan).
+docx.form-fill.export-refused	Tidak ditulis: perbaiki kolom berikut terlebih dahulu: {fields}
+fix.update.log-none	Belum ada log pembaruan.
+fix.update.log-unreadable	Log pembaruan tidak dapat dibaca: {reason}
+fix.update.log-title	{name} (hanya baca)
+shape.fill-transparency	Transparansi Isian
+shape.line-transparency	Transparansi Garis
+shape.picture-transparency	Transparansi Gambar
+xlsx.chart.select-data	Pilih Data…

@@ -6,7 +6,7 @@ use gpui_kit::*;
 use gpui_kit::component::input::{InputEvent,InputState};
 use gpui_kit::component::v_flex;
 use ibis_doc_model::{FlowPos,Rgb};
-use crate::shell::{chrome::SidebarPanel,editor::SlideEditor};
+use crate::shell::{chrome::SidebarPanel,editor::BaseEditor};
 use crate::ext::*;
 pub struct ColorEditState {
     pub field:Entity<InputState>,
@@ -18,7 +18,7 @@ pub struct ColorEditState {
     _subscription:Subscription,
 }
 #[ibis_office_macros::editor_ext(ColorPanel)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_color_edit(&mut self,underline:bool,window:&mut Window,cx:&mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let Some(target)=self.ordered_selection() else{return};

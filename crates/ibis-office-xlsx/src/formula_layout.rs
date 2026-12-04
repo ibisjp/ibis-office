@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Formula-bar visual lines shared by painting, pointer mapping and navigation.
 use super::cell_edit::{BAR_LINE_HEIGHT, byte_at};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::*;
 use crate::ext::*;
 const HEIGHT_KEY: &str = "xlsx.formula-bar.height";
@@ -67,7 +67,7 @@ pub(crate) fn visual_lines(text: &str, width: f32, w: &Window) -> Vec<(usize, St
     out
 }
 #[ibis_office_macros::editor_ext(FormulaLayout)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn cell_editor_width(&self, x: f32, pane_delta: Pixels) -> f32 {
         self.workspace_bounds
             .zip(self.slide_layout())

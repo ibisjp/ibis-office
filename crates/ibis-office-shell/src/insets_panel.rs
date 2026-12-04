@@ -8,7 +8,7 @@ use gpui_kit::*;
 use crate::palette::rgb;
 use ibis_doc_model::{Command, Insets, ShapeId, ShapeKind, SlideId, TextBody};
 use crate::chrome::{Shown, ShownNumber, SidebarPanel, Typed};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 type Target = (SlideId, ShapeId, Option<(usize, usize)>, TextBody);
@@ -29,7 +29,7 @@ fn inset(emu: f64) -> Option<i64> {
 
 /// The margins (cm) are shown with two digits after the decimal point.
 /// The number of columns: 1 to 16, whole.
-fn columns_spec() -> crate::chrome::SpinnerSpec { crate::chrome::SpinnerSpec::new(1.0).range(1.0, 16.0).decimals(0) }
+fn columns_spec() -> crate::chrome::SpinnerSpec { crate::chrome::SpinnerSpec::new(1.0, 2).range(1.0, 16.0).decimals(0) }
 
 /// A number of columns (1 to 16) and a space between columns (0 to `i32::MAX` EMU), from what the fields say.
 fn column_values(panel: &InsetsPanel, cx: &App) -> Option<(Typed<i64>, Typed<i64>)> {
@@ -38,11 +38,11 @@ fn column_values(panel: &InsetsPanel, cx: &App) -> Option<(Typed<i64>, Typed<i64
     (!count.is_invalid() && !spacing.is_invalid()).then_some((count, spacing))
 }
 
-fn margin_spec() -> crate::chrome::SpinnerSpec { crate::chrome::SpinnerSpec::new(0.1).min(0.0).decimals(2) }
+fn margin_spec() -> crate::chrome::SpinnerSpec { crate::chrome::SpinnerSpec::new(0.1, 6).min(0.0).decimals(2) }
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_text_insets_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.commit_marked(cx);
+        self.end_composing(cx);
         let targets = if let Some(edit) = self.text_editing() {
             if let Some((r, c)) = edit.cell {
                 let (ar, ac) = edit.cell_anchor.unwrap_or((r, c));
@@ -165,7 +165,7 @@ impl SlideEditor {
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0();
         for (i, (name, field)) in [crate::i18n::text("pptx.insets-panel.left-cm"), crate::i18n::text("pptx.insets-panel.top-cm"), crate::i18n::text("pptx.insets-panel.right-cm"), crate::i18n::text("pptx.insets-panel.bottom-cm"), crate::i18n::text("pptx.insets-panel.text-zoom-percent-blank-keep"), crate::i18n::text("pptx.insets-panel.columns"), crate::i18n::text("pptx.insets-panel.column-spacing-cm")].into_iter().zip(fields).enumerate() {
             // The margins (cm) and the text zoom (%); applied with 適用, so ▲▼ only change the field.
-            let spec = match i { 0..=3 | 6 => margin_spec(), 5 => columns_spec(), _ => crate::chrome::SpinnerSpec::new(1.0).range(1.0, 100.0).decimals(2) };
+            let spec = match i { 0..=3 | 6 => margin_spec(), 5 => columns_spec(), _ => crate::chrome::SpinnerSpec::new(1.0, 5).range(1.0, 100.0).decimals(2) };
             let unit = match i { 0..=3 | 6 => Some("cm"), 4 => Some("%"), _ => None };
             let field = crate::chrome::text_field(&field);
             let field = if let Some(unit) = unit { field.unit(unit, px(24.)) } else { field };

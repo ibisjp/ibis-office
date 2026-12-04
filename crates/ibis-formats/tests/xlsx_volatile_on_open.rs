@@ -18,6 +18,7 @@ fn number(name: &str, cell: (u32, u32)) -> (f64, bool) {
 
 #[test]
 fn volatile_cells_are_calculated_again_on_open() {
+    if !fixtures_present() { return; }
     // 2026-11-12 (the file was saved on 2026-02-11, serial 46064).
     ibis_calc::eval::convert::set_today(46338 - 25569);
     // The volatile cell and the cell that depends on it are today's; a plain value stays.
@@ -28,4 +29,9 @@ fn volatile_cells_are_calculated_again_on_open() {
     assert_eq!(number("volatile-today-manual.xlsx", (1, 1)).0, 46064.0);
     assert_eq!(number("volatile-today-manual.xlsx", (1, 2)).0, 46065.0);
     ibis_calc::eval::convert::set_today(i64::MIN);
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

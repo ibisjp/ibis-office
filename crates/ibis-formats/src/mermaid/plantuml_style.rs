@@ -10,6 +10,7 @@ use super::MermaidOutput;
 
 /// Extract widely-used global PlantUML theme/skinparam directives into a [`MermaidConfig`]
 /// plus the 1-based line numbers that were handled (so callers don't report them as unsupported).
+// limit-ok: the text of a style block in memory (tests/limits_nesting.rs)
 pub(super) fn extract_plantuml_theme_config(source: &str) -> (MermaidConfig, Vec<usize>) {
     let mut cfg = MermaidConfig::default();
     let mut handled_lines = Vec::new();

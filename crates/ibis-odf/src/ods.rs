@@ -46,7 +46,7 @@ pub fn is_ods(data: &[u8]) -> bool {
         return false;
     }
     let Ok(archive) = ibis_formats::zip::Archive::new(data) else { return false };
-    archive.read("mimetype").ok().flatten().is_some_and(|m| m.starts_with(MIMETYPE.as_bytes()) || m.starts_with(b"application/vnd.oasis.opendocument.spreadsheet-template"))
+    archive.read_bounded("mimetype", 256).ok().flatten().is_some_and(|m| m.starts_with(MIMETYPE.as_bytes()) || m.starts_with(b"application/vnd.oasis.opendocument.spreadsheet-template"))
 }
 
 fn attr<'a>(n: Node<'a, '_>, ns: &str, local: &str) -> Option<&'a str> {
@@ -312,7 +312,7 @@ fn node_text(n: Node) -> String {
 }
 
 /// An Excel format code made of the `number:*-style` element's parts.
-fn number_code(style: Node, all: &HashMap<String, String>) -> Option<String> {
+pub(crate) fn number_code(style: Node, all: &HashMap<String, String>) -> Option<String> {
     let kind = style.tag_name().name();
     let mut code = String::new();
     let mut seen_minutes_context = false;
@@ -629,7 +629,8 @@ fn formula_to_excel(text: &str) -> String {
         }
     }
     // The prefixes of functions Excel also has under its own names.
-    out.replace("COM.MICROSOFT.", "").replace("ORG.OPENOFFICE.", "")
+    // Excel writes its `@` as `COM.MICROSOFT.SINGLE(` (GitHub issue #345): the file's own form of it.
+    out.replace("COM.MICROSOFT.SINGLE(", "_xlfn.SINGLE(").replace("COM.MICROSOFT.", "").replace("ORG.OPENOFFICE.", "")
 }
 
 // ------------------------------------------------------------------- values
@@ -690,6 +691,7 @@ fn time_serial(text: &str) -> Option<f64> {
 
 /// The text of a cell (`text:p`s with their spaces, tabs and line breaks) and a link in it.
 fn cell_text(cell: Node) -> (String, Option<String>) {
+    // limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
     fn collect(n: Node, out: &mut String, link: &mut Option<String>) {
         for c in n.children() {
             if c.is_text() {
@@ -735,6 +737,7 @@ fn cell_text(cell: Node) -> (String, Option<String>) {
 /// Excel keeps these runs: an ODS whose cell is `.` and a span `Alabama` in another colour from the cell's is saved as a shared
 /// string of two runs (`-SaveAs toxlsx` of a cell filled white with a black span).
 fn cell_runs(cell: Node, text_styles: &HashMap<String, Format>, base: &Format, defaults: &(String, f64)) -> Option<(String, String)> {
+    // limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
     fn walk(n: Node, style: Option<&Format>, text_styles: &HashMap<String, Format>, out: &mut Vec<(String, Option<Format>)>, any: &mut bool) {
         for c in n.children() {
             if c.is_text() {
@@ -996,9 +999,10 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
     let archive = ibis_formats::zip::Archive::new(data)?;
     let content = archive.read("content.xml")?.ok_or_else(|| bad("content.xml がありません"))?;
     let content = String::from_utf8(content).map_err(|_| bad("content.xml が UTF-8 ではありません"))?;
+    crate::check_nesting("content.xml", &content)?;
     let doc = Document::parse_with_options(&content, roxmltree::ParsingOptions { allow_dtd: true, ..Default::default() }).map_err(|e| bad(&format!("content.xml を読めません：{e}")))?;
     let styles_doc_text = archive.read("styles.xml")?.and_then(|b| String::from_utf8(b).ok());
-    let styles_doc = styles_doc_text.as_deref().and_then(|t| Document::parse_with_options(t, roxmltree::ParsingOptions { allow_dtd: true, ..Default::default() }).ok());
+    let styles_doc = styles_doc_text.as_deref().and_then(|t| crate::parse_lenient(t, true));
     let root = doc.root_element();
     let body = children(root, OFFICE, "body").next().ok_or_else(|| bad("本文がありません"))?;
     let spreadsheet = children(body, OFFICE, "spreadsheet").next().ok_or_else(|| bad("スプレッドシートではありません"))?;
@@ -1125,6 +1129,8 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
         }
         out
     };
+    // The number format code of each cell style (the codes of its data style, through its parents).
+    let cell_style_codes: HashMap<String, String> = cell_styles.keys().filter_map(|name| Some((name.clone(), codes.get(&resolve(name).data_style?)?.clone()))).collect();
 
     let mut styles = Styles::default();
     // Style 0: the default (`Normal`).
@@ -1181,7 +1187,14 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                     // The width in characters of the digit width the reader uses.
                     let digit = ibis_formats::EXCEL_METRICS.digit_pt(Some(default_font.0.as_str()), default_font.1);
                     let chars = width.map_or(48.0, |w| w) / digit;
-                    cols.push_str(&format!("<col min=\"{}\" max=\"{}\" width=\"{}\" customWidth=\"1\"{}/>", col + 1, col + repeat, ibis_calc::number_to_xml((chars * 256.0).ceil() / 256.0), if hidden { " hidden=\"1\"" } else { "" }));
+                    // The columns' default cell style (`table:default-cell-style-name`) is the column's `style` where it shows something (a border or a fill): Excel draws it in the
+                    // empty cells of the column (the ones the text of a cell reaches in print), and in xlsx `<col style>` means the same.
+                    let style_attr = attr(c, TABLE, "default-cell-style-name")
+                        .map(&resolve)
+                        .filter(|f| f.fill.is_some() || f.borders.iter().any(Option::is_some))
+                        .map(|f| format!(" style=\"{}\"", styles.xf(&f, None, &default_font)))
+                        .unwrap_or_default();
+                    cols.push_str(&format!("<col min=\"{}\" max=\"{}\" width=\"{}\" customWidth=\"1\"{}{}/>", col + 1, col + repeat, ibis_calc::number_to_xml((chars * 256.0).ceil() / 256.0), if hidden { " hidden=\"1\"" } else { "" }, style_attr));
                 }
                 col += repeat;
             }
@@ -1453,8 +1466,8 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                 // A chart: its part, read from the object's folder.
                 let Some(content) = archive.read(&format!("{}/content.xml", pic.href.trim_end_matches('/'))).ok().flatten().and_then(|b| String::from_utf8(b).ok()) else { continue };
                 let Some(chart) = chart::read_chart(&content, &chart_tables) else { continue };
-                let xml = ibis_formats::xls_chart::chart_xml(&chart, &chart::OdsCells { tables: chart_tables.clone() }, &|n| if ibis_formats::english_names() { format!("Series{n}") } else { format!("系列{n}") }); // i18n-ok（文書に保存する名前）
-                let xml = crate::odp_chart_style::three_d_chart(xml, &content);
+                let xml = ibis_formats::xls_chart::chart_xml(&chart, &chart::OdsCells { tables: chart_tables.clone(), formats: cell_style_codes.clone() }, &|n| ibis_formats::series_name(n)); // i18n-ok（文書に保存する名前）
+                let xml = crate::odp_chart_style::style_chart(xml, &content, false);
                 chart_parts.push((format!("xl/charts/chart{}.xml", chart_parts.len() + 1), xml));
                 drawing_rels.push_str(&format!("<Relationship Id=\"{rid}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart\" Target=\"../charts/chart{}.xml\"/>", chart_parts.len()));
                 format!("<xdr:graphicFrame macro=\"\"><xdr:nvGraphicFramePr><xdr:cNvPr id=\"{}\" name=\"{}\"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{}\" cy=\"{}\"/></xdr:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/chart\"><c:chart xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" r:id=\"{rid}\"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/>", n + 2, esc(&name), pic.width, pic.height)
@@ -1683,6 +1696,7 @@ mod tests {
         assert_eq!(formula_to_excel("of:=SUM(['My Sheet'.A1:.B2])"), "SUM('My Sheet'!A1:B2)");
         assert_eq!(formula_to_excel("of:=SUM({1;2|3;4})"), "SUM({1,2;3,4})");
         assert_eq!(formula_to_excel("of:=COM.MICROSOFT.CONCAT([.A1];[.B1])"), "CONCAT(A1,B1)");
+        assert_eq!(formula_to_excel("of:=LEN(COM.MICROSOFT.SINGLE([.A1:.A3]))"), "LEN(_xlfn.SINGLE(A1:A3))");
     }
 
     #[test]
@@ -1730,6 +1744,43 @@ mod tests {
         assert_eq!(style(0, 0).color, ibis_doc_model::Rgb(0xFF0000));
         assert_eq!(style(1, 1).number_format, "0.0%");
         assert_eq!(sheet.cell(1, 1).unwrap().text, "12.5%");
+    }
+
+    /// GitHub issue #249: a pie's data labels show the value in the number format of its cells (`4,622pcs`: the chart's `c:numCache` formatCode is the first cell's) and the percentage
+    /// in the format of the labels' own data style (`0.0%`, `c:numFmt` of the `c:dLbls`).
+    #[test]
+    fn a_pie_labels_keep_the_cells_format_and_the_percentage_format() {
+        let content = r##"<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:number="urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink">
+<office:automatic-styles>
+<number:number-style style:name="N5"><number:number number:decimal-places="0" number:grouping="true"/><number:text>pcs</number:text></number:number-style>
+<style:style style:name="ce5" style:family="table-cell" style:data-style-name="N5"/>
+</office:automatic-styles>
+<office:body><office:spreadsheet>
+<table:table table:name="Data"><table:table-column/><table:table-column/>
+<table:table-row><table:table-cell office:value-type="string"><text:p>Alpha</text:p><draw:frame svg:x="0in" svg:y="0in" svg:width="3in" svg:height="2in"><draw:object xlink:href="Object 1/"/></draw:frame></table:table-cell><table:table-cell office:value-type="float" office:value="4622" table:style-name="ce5"><text:p>4,622pcs</text:p></table:table-cell></table:table-row>
+<table:table-row><table:table-cell office:value-type="string"><text:p>Beta</text:p></table:table-cell><table:table-cell office:value-type="float" office:value="412" table:style-name="ce5"><text:p>412pcs</text:p></table:table-cell></table:table-row>
+</table:table></office:spreadsheet></office:body></office:document-content>"##;
+        let chart = r##"<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:chart="urn:oasis:names:tc:opendocument:xmlns:chart:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:number="urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0">
+<office:automatic-styles>
+<number:percentage-style style:name="N49"><number:number number:decimal-places="1" number:min-decimal-places="1" number:min-integer-digits="1"/><number:text>%</number:text></number:percentage-style>
+<style:style style:family="chart" style:name="G0S0" style:data-style-name="N49"><style:chart-properties chart:link-data-style-to-source="false" chart:data-label-number="value-and-percentage" chart:data-label-text="true"/></style:style>
+</office:automatic-styles>
+<office:body><office:chart><chart:chart chart:class="chart:circle" svg:width="216pt" svg:height="144pt"><chart:plot-area>
+<chart:axis chart:dimension="x" chart:name="primary-x"><chart:categories table:cell-range-address="Data.$A$1:.$A$2"/></chart:axis>
+<chart:series chart:values-cell-range-address="Data.$B$1:.$B$2" chart:class="chart:circle" chart:style-name="G0S0"><chart:data-label chart:style-name="G0S0"/></chart:series>
+</chart:plot-area></chart:chart></office:chart></office:body></office:document-content>"##;
+        let mut zip = ibis_ooxml::zip::Writer::new();
+        let meta = ibis_ooxml::zip::EntryMeta::new();
+        zip.add("mimetype", meta, MIMETYPE.as_bytes()).unwrap();
+        zip.add("content.xml", meta, content.as_bytes()).unwrap();
+        zip.add("Object 1/content.xml", meta, chart.as_bytes()).unwrap();
+        let ods = zip.finish().unwrap();
+        let xlsx = to_xlsx(&ods).unwrap();
+        let part = ibis_formats::test_files::part_text(&xlsx, "xl/charts/chart1.xml").expect("the chart part");
+        assert!(part.contains("<c:formatCode>") && part.contains("pcs&quot;</c:formatCode>"), "the values keep the cells' format: {part}");
+        assert!(part.contains(r#"<c:numFmt formatCode="0.0%" sourceLinked="0"/>"#), "the labels' percentage format: {part}");
     }
 
     /// With `ODS_OUT` set, the workbooks made from the test files are written there (to be checked with the validator).

@@ -110,6 +110,7 @@ fn get_slide(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
         }).collect();
         json!({ "group": g.native_id, "name": g.name, "children": children })
     }
+    // limit-ok: walks the shapes of a slide whose groups `valid_groups` keeps within `MAX_PARSE_DEPTH`
     fn walk(g: &ibis_doc_model::ShapeGroup, out: &mut Vec<Value>) {
         out.push(group_json(g));
         for c in &g.children {
@@ -155,7 +156,7 @@ fn get_shape_text(service: &mut Service, args: &Value) -> Result<Value, ToolErro
         .iter()
         .map(|p| {
             let runs: Vec<Value> = p.runs.iter().map(|r| json!({ "text": r.text, "bold": r.style.bold, "italic": r.style.italic, "underline": r.style.underline, "size": r.style.font_size.map(|v| f64::from(v) / 100.0), "color": r.style.color.map(|c| colour_json(c, r.style.color_theme.as_ref())), "font": r.style.font })).collect();
-            json!({ "text": p.runs.iter().map(|r| r.text.as_str()).collect::<String>(), "runs": runs, "alignment": p.align.map(|a| format!("{a:?}").to_lowercase()), "level": p.level, "indent_left": points(p.margin_left), "indent_first_line": points(p.indent), "space_before": f64::from(p.space_before) / 100.0, "space_after": f64::from(p.space_after) / 100.0, "bullet": p.bullet.is_some() })
+            json!({ "text": p.runs.iter().map(|r| r.text.as_str()).collect::<String>(), "runs": runs, "alignment": p.align.map(|a| format!("{a:?}").to_lowercase()), "level": p.level, "indent_left": points(p.margin_left), "indent_first_line": points(p.indent), "space_before": f64::from(p.space_before) / 100.0, "space_after": f64::from(p.space_after) / 100.0, "bullet": p.bullet.is_some(), "right_to_left": p.right_to_left })
         })
         .collect();
     let frame = json!({ "vertical_alignment": format!("{:?}", body.anchor).to_lowercase(), "margins": { "left": points(body.insets.left), "top": points(body.insets.top), "right": points(body.insets.right), "bottom": points(body.insets.bottom) }, "wrap": body.wrap, "autofit": match body.autofit { ibis_doc_model::text::TextAutofit::None => "none", ibis_doc_model::text::TextAutofit::Shrink => "shrink", ibis_doc_model::text::TextAutofit::ResizeShape => "resize_shape" }, "columns": body.columns });
@@ -750,28 +751,18 @@ fn set_fill(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     }
     let alpha = match args.get("transparency") {
         None | Some(Value::Null) => 255u8,
-        Some(v) => ((1.0 - v.as_f64().filter(|t| (0.0..=1.0).contains(t)).ok_or_else(|| ToolError::invalid("transparency is 0 to 1"))?) * 255.0).round() as u8,
+        // The arithmetic of the panes (`ibis_doc_model::transparency`: 0 opaque to 1 clear here, percent there).
+        Some(v) => ibis_doc_model::transparency::alpha_of_percent(v.as_f64().filter(|t| (0.0..=1.0).contains(t)).ok_or_else(|| ToolError::invalid("transparency is 0 to 1"))? * 100.0).expect("a finite number"),
     };
     let open = service.open_document(id)?;
     let slide = slide_id(open, number)?;
     let warnings: Vec<Value> = Vec::new();
     let paint = |arg: ColorArg| -> Result<Option<Color>, ToolError> {
         Ok(match arg {
-            ColorArg::Rgb(rgb) => Some(Color { alpha, ..Color::opaque(rgb) }),
+            ColorArg::Rgb(rgb) => Some(Color::opaque(rgb).with_alpha(alpha)),
             ColorArg::Inherit => None,
-            ColorArg::Theme { name, brightness } => {
-                let base = theme_colour(open, &name, brightness)?;
-                match base.theme {
-                    // The see-through colour stays a reference: the transparency is one more transform (`a:alpha`).
-                    Some(t) if alpha < 255 => {
-                        let mut mods: Vec<ibis_doc_model::ThemeMod> = t.mods().collect();
-                        mods.push(ibis_doc_model::ThemeMod::new("alpha", (f64::from(alpha) / 255.0 * 100_000.0).round() as i32).expect("alpha is a transform"));
-                        let themed = ibis_doc_model::ThemeRef::new(t.name, t.via, &mods).ok_or_else(|| ToolError::invalid("too many transforms"))?;
-                        Some(themed.resolve(&open.document.presentation().theme_colors).unwrap_or(base))
-                    }
-                    _ => Some(base),
-                }
-            }
+            // The see-through colour stays a reference: the transparency is one more transform (`a:alpha`).
+            ColorArg::Theme { name, brightness } => Some(theme_colour(open, &name, brightness)?.with_alpha(alpha)),
         })
     };
     let fill = if let Some(g) = args.get("gradient") {

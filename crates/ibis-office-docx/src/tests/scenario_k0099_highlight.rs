@@ -3,7 +3,6 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! K0099 (b): on the dark page (表示 > ダークモード（ページ）) the text on a yellow highlight keeps its own (dark) colour, the other text is light.
 //! Pure yellow's HSL lightness is 0.5, so a lightness test missed it: the screenshot's pixels are measured.
-use crate::ext::*;
 use crate::shell::scenario::Scenario;
 use ibis_doc_model::FlowPos;
 use super::scenarios::DocSteps;

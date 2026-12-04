@@ -1,0 +1,29 @@
+[package]
+name = "ibis-quicklook"
+description = "The Quick Look extensions' entry (K0068 iOS, K0069 Mac): a small static library with a C interface that makes the first page of a file ibisOffice can read into a PDF for the OS to show. It links no GPUI window, UI or shell, bounds its input (so the extension stays under the system's memory limit) and does not read the downloaded fonts."
+license = "AGPL-3.0-only"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dev-dependencies]
+# The samples of the fixed layout formats are written by the tests (a ZIP of a page each), not kept in the repository.
+ibis-ooxml = { path = "../ibis-ooxml" }
+# The content streams of a PDF are read to count what is painted (already in the tree).
+miniz_oxide = "0.8"
+# The text of the PDF a first page makes, to see that the string the sample holds is in it.
+ibis-office-pdf = { path = "../ibis-office-pdf" }
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+
+# The drawing is the app's own export (`--export pdf --range 1`): the lib is linked as it is (design decision of 2026-11-28: the footprint of the existing executable,
+# which links the whole window, was measured at 55-90 MB for these formats without the downloaded fonts; the size of the link does not decide the resident memory).
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+ibis-office-app = { path = "../ibis-office-app" }
+
+# iOS: the same, with the app's iOS-only `quicklook-export` (the PDF drawn headless, with the platform's text system and no renderer).
+[target.'cfg(target_os = "ios")'.dependencies]
+ibis-office-app = { path = "../ibis-office-app", default-features = false, features = ["quicklook-export"] }

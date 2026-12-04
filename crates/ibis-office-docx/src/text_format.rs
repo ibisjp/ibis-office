@@ -6,11 +6,11 @@
 use gpui_kit::*;
 use ibis_doc_model::{Block, FlowCommand, InsertFormat, Revision, RevisionKind, RunFormat, UnderlineStyle};
 use ibis_doc_model::flow_command;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(TextFormat)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn apply_text_properties(&mut self, properties: RunFormat, cx: &mut Context<Self>) -> bool {
         let Some((start, end)) = self.ordered_selection() else { return false };
         if start == end {

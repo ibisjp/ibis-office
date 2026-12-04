@@ -567,30 +567,45 @@ pub(super) fn compute_layered_layout(
     layer_gap: f32,
     sibling_gap: f32,
 ) -> (Vec<(f32, f32)>, u32, u32) {
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut adj: Vec<Vec<usize>> = vec![Vec::new(); n];
     for &(from, to) in edges {
         if from != to {
             adj[from].push(to);
         }
     }
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut in_deg = vec![0usize; n];
     for list in &adj {
         for &v in list {
             in_deg[v] += 1;
         }
     }
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut layer = vec![0usize; n];
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut state = vec![0u8; n];
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut topo = Vec::with_capacity(n);
-    fn dfs(u: usize, adj: &[Vec<usize>], state: &mut [u8], topo: &mut Vec<usize>) {
-        state[u] = 1;
-        for &v in &adj[u] {
-            if state[v] == 0 {
-                dfs(v, adj, state, topo);
+    // The depth-first order of the nodes below `start`, post order, with a stack of the places in the lists of neighbours: a chain of 100,000 nodes is not 100,000 calls (GitHub issues #350, #351).
+    fn dfs(start: usize, adj: &[Vec<usize>], state: &mut [u8], topo: &mut Vec<usize>) {
+        state[start] = 1;
+        let mut stack: Vec<(usize, usize)> = vec![(start, 0)];
+        while let Some(&(u, next)) = stack.last() {
+            if let Some(&v) = adj[u].get(next) {
+                if let Some(top) = stack.last_mut() {
+                    top.1 += 1;
+                }
+                if state[v] == 0 {
+                    state[v] = 1;
+                    stack.push((v, 0));
+                }
+            } else {
+                state[u] = 2;
+                topo.push(u);
+                stack.pop();
             }
         }
-        state[u] = 2;
-        topo.push(u);
     }
     for i in 0..n {
         if in_deg[i] == 0 && state[i] == 0 {
@@ -603,6 +618,7 @@ pub(super) fn compute_layered_layout(
         }
     }
     topo.reverse();
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut rank_pos = vec![0usize; n];
     for (pos, &u) in topo.iter().enumerate() {
         rank_pos[u] = pos;
@@ -616,11 +632,13 @@ pub(super) fn compute_layered_layout(
     }
 
     let max_layer = layer.iter().copied().max().unwrap_or(0);
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut layers: Vec<Vec<usize>> = vec![Vec::new(); max_layer + 1];
     for (idx, &l) in layer.iter().enumerate() {
         layers[l].push(idx);
     }
 
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut rev_adj: Vec<Vec<usize>> = vec![Vec::new(); n];
     for &(from, to) in edges {
         if from != to {
@@ -653,7 +671,9 @@ pub(super) fn compute_layered_layout(
         }
     }
 
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut layer_primary_sizes: Vec<f32> = Vec::with_capacity(layers.len());
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut layer_cross_sizes: Vec<f32> = Vec::with_capacity(layers.len());
     for l_nodes in &layers {
         let mut p_max = 32.0f32;
@@ -675,6 +695,7 @@ pub(super) fn compute_layered_layout(
     let total_primary: f32 = layer_primary_sizes.iter().sum::<f32>()
         + layer_gap * (layers.len().saturating_sub(1) as f32);
 
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut centers = vec![(0.0f32, 0.0f32); n];
     let mut p_cursor = margin;
     let layer_iter: Vec<usize> = if reversed {
@@ -720,6 +741,9 @@ pub(super) struct NodeGroup {
     pub(super) title: String,
     pub(super) parent: Option<usize>,
 }
+
+/// The deepest nest of groups (subgraphs, boundaries) that is laid out; a diagram of more is drawn without positions. Mermaid itself is used with a few levels.
+const MAX_GROUP_NESTING: usize = 64;
 
 pub(super) const GROUP_SIDE: f32 = 16.0;
 pub(super) const GROUP_TOP: f32 = 34.0;
@@ -781,6 +805,7 @@ pub(super) fn layout_with_group_dirs(
         h: f32,
     }
     #[allow(clippy::too_many_arguments)]
+    // limit-ok: the groups nest at most `MAX_GROUP_NESTING` (checked just before the call)
     fn place(
         scope: Option<usize>,
         n: usize,
@@ -875,14 +900,31 @@ pub(super) fn layout_with_group_dirs(
         Some(placed)
     }
 
+    // Groups in groups deeper than `MAX_GROUP_NESTING` are not laid out (`place` calls itself for each level; GitHub issues #350, #351): the diagram is drawn without positions, as when a group cannot be placed.
+    let too_deep = (0..groups.len()).any(|g| {
+        let (mut depth, mut cur) = (0usize, Some(g));
+        while let Some(i) = cur {
+            depth += 1;
+            if depth > MAX_GROUP_NESTING {
+                return true;
+            }
+            cur = groups[i].parent;
+        }
+        false
+    });
     let opts = (horizontal, reversed, margin, layer_gap, sibling_gap);
-    let Some(placed) = place(None, n, sizes, edges, member_of, groups, dirs, &slot_group, opts) else {
-        return (Vec::new(), 0, 0, vec![None; groups.len()]);
+    let placed = if too_deep { None } else { place(None, n, sizes, edges, member_of, groups, dirs, &slot_group, opts) };
+    let Some(placed) = placed else {
+        // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
+        // Every node at the origin: the caller reads a centre for each of them.
+        return (vec![(0.0f32, 0.0f32); n], 0, 0, vec![None; groups.len()]);
     };
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut centers = vec![(0.0f32, 0.0f32); n];
     for (i, x, y) in placed.centers {
         centers[i] = (x, y);
     }
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut frames = vec![None; groups.len()];
     for (g, rect) in placed.frames {
         frames[g] = Some(rect);

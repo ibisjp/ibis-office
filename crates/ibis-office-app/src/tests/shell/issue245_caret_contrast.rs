@@ -10,7 +10,6 @@
 //! The reopened report: with 表示 > ダークモード（ページ） the page is dark and the caret stays black.
 use super::Scenario;
 use crate::docx::ext::*;
-use crate::docx::scenarios::DocSteps;
 use crate::shell::palette;
 use crate::xlsx::ext::*;
 use crate::xlsx::scenarios::SheetSteps;
@@ -247,7 +246,7 @@ fn d5_text_box() {
         s.menu("file.new.document");
         s.size(1200., 900.);
         dark_page(&mut s, page_dark);
-        s.menu("insert.text-box");
+        s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
         assert!(s.with(|e, _| e.doc_state().unwrap().box_edit.is_some()), "the caret is in the text box");
         let place = |s: &mut Scenario| {
             let (x, y, w) = s.with(|e, _| {

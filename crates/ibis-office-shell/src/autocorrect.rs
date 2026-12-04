@@ -17,7 +17,7 @@ use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
 
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::i18n::text;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -190,6 +190,7 @@ impl AutoCorrect {
     }
 
     /// The text corrected as it would be after being typed.
+    // limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
     pub(crate) fn apply(&self, input: &str) -> String {
         // Formulas and the like are not text typed in.
         if !self.as_you_type || input.starts_with('=') || input.starts_with('\'') || input.is_empty() {
@@ -427,21 +428,37 @@ pub struct AutoCorrectPanel {
 
 impl AutoCorrectPanel {
     /// The panel over the settings now in force.
-    pub fn new(window: &mut Window, cx: &mut Context<SlideEditor>) -> Self {
-        let make = |window: &mut Window, cx: &mut Context<SlideEditor>| cx.new(|cx| InputState::new(window, cx));
+    pub fn new(window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
+        let make = |window: &mut Window, cx: &mut Context<BaseEditor>| cx.new(|cx| InputState::new(window, cx));
         Self { dictionary_tab: false, entry_open: false, editing: None, table_scroll: ScrollHandle::new(), working: settings(), replace: make(window, cx), with: make(window, cx), selected: None, message: String::new(), ui: Default::default() }
     }
 }
 
 /// Where a format keeps the panel's state and what it does with it.
 pub struct PanelAccess {
-    pub get: fn(&mut SlideEditor) -> Option<&mut AutoCorrectPanel>,
+    pub get: fn(&mut BaseEditor) -> Option<&mut AutoCorrectPanel>,
     /// OK: the settings are kept and the panel goes.
-    pub apply: fn(&mut SlideEditor, &mut Context<SlideEditor>),
+    pub apply: fn(&mut BaseEditor, &mut Context<BaseEditor>),
 }
 
 /// The panel (ツール > オートコレクトのオプション…) over `editor`'s state found by `access`.
-pub fn render_panel(editor: &mut SlideEditor, access: PanelAccess, cx: &mut Context<SlideEditor>) -> Option<SidebarPanel> {
+pub fn render_panel(editor: &mut BaseEditor, access: PanelAccess, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
+    render_panel_view(editor, access, cx, false)
+}
+
+/// The key of the dialog the panel is: the entry's form is a dialog of its own, the child of the list it was opened from (K0134 P-26 to P-28).
+pub fn dialog_key(entry_open: bool, list_key: &'static str) -> &'static str {
+    if entry_open { ENTRY_DIALOG_KEY } else { list_key }
+}
+
+pub const ENTRY_DIALOG_KEY: &str = "autocorrect_entry_dialog";
+
+/// The list as it is behind the entry's form (the entry's form is open over it).
+pub fn render_list_panel(editor: &mut BaseEditor, access: PanelAccess, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
+    render_panel_view(editor, access, cx, true)
+}
+
+fn render_panel_view(editor: &mut BaseEditor, access: PanelAccess, cx: &mut Context<BaseEditor>, list_only: bool) -> Option<SidebarPanel> {
     let PanelAccess { get, apply, .. } = access;
     let p = get(editor)?;
     let mark = |id: &str, child: AnyElement| {
@@ -462,7 +479,7 @@ pub fn render_panel(editor: &mut SlideEditor, access: PanelAccess, cx: &mut Cont
                 ui.borrow_mut().insert(id.clone(), bounds);
             })
         };
-    if p.entry_open {
+    if p.entry_open && !list_only {
         let body=crate::chrome::panel_form()
             .p_0().child(div().child(text("xlsx.autocorrect.replace-box")))
             .child(mark("from",crate::chrome::text_field(&p.replace).full_width().into_any_element()))
@@ -483,7 +500,7 @@ pub fn render_panel(editor: &mut SlideEditor, access: PanelAccess, cx: &mut Cont
     }
     type Set = fn(&mut AutoCorrect);
     let toggle = |id: &'static str, on: bool, label: &'static str, set: Set| {
-        mark(
+        crate::chrome::checkbox_row("", [mark(
             id,
             crate::chrome::checkbox_button(id, text(label), on, false, cx.listener(move |this, _, _, cx| {
                     if let Some(p) = get(this) {
@@ -492,7 +509,7 @@ pub fn render_panel(editor: &mut SlideEditor, access: PanelAccess, cx: &mut Cont
                     cx.notify();
                 }))
                 .into_any_element(),
-        )
+        )])
     };
     let w = &p.working;
     let mut settings_body = v_flex()
@@ -504,7 +521,7 @@ pub fn render_panel(editor: &mut SlideEditor, access: PanelAccess, cx: &mut Cont
         .child(toggle("spell-ignore-upper", w.spell_ignore_upper, "autocorrect.spell-ignore-upper", |s| s.spell_ignore_upper = !s.spell_ignore_upper))
         .child(toggle("spell-ignore-numbers", w.spell_ignore_numbers, "autocorrect.spell-ignore-numbers", |s| s.spell_ignore_numbers = !s.spell_ignore_numbers))
         .child(toggle("spell-ignore-internet", w.spell_ignore_internet, "autocorrect.spell-ignore-internet", |s| s.spell_ignore_internet = !s.spell_ignore_internet))
-        .child(v_flex().gap_1().child(div().child(text("autocorrect.spell-language"))).child(mark("spell-language",
+        .child(crate::chrome::dropdown_row(text("autocorrect.spell-language"), mark("spell-language",
             crate::chrome::Dropdown::new("spell-language",spell_language_name(&w.spell_language),
                 SPELL_LANGUAGES.iter().map(|&(tag,key)|crate::chrome::DropdownItem::new(text(key)).checked(w.spell_language==tag)
                     .on_select(Rc::new(move|e,_,cx|{if let Some(p)=get(e){p.working.spell_language=tag.to_string();}cx.notify();}))).collect(),&cx.weak_entity()).into_any_element())))
@@ -519,6 +536,8 @@ pub fn render_panel(editor: &mut SlideEditor, access: PanelAccess, cx: &mut Cont
         .child(toggle("auto-borders",w.auto_borders,"autocorrect.auto-borders",|s|s.auto_borders=!s.auto_borders))
         ;
     let dictionary_top=h_flex().justify_end().flex_none().child(mark("add",crate::chrome::action_button("autocorrect-add").label(text("fix.common.add")).on_click(cx.listener(move|e,_,w,cx|{
+            // The entry's form is a child of the list (K0134 P-26 to P-28): the list stays behind it.
+            e.open_child_dialog(|_|{});
             if let Some(p)=get(e){p.entry_open=true;p.editing=None;p.message.clear();p.replace.update(cx,|i,cx|i.set_value("",w,cx));p.with.update(cx,|i,cx|i.set_value("",w,cx));}cx.notify();
         })).into_any_element()));
     let header=crate::chrome::table_row(vec![div().child(text("xlsx.autocorrect.replace-box")).into_any_element(),div().child(text("xlsx.autocorrect.with-box")).into_any_element()],div().into_any_element(),false).bg(crate::palette::rgb(0xf3f4f6)).font_weight(FontWeight::MEDIUM);
@@ -526,7 +545,7 @@ pub fn render_panel(editor: &mut SlideEditor, access: PanelAccess, cx: &mut Cont
     for (i,(from,to)) in w.table.iter().enumerate(){
         let actions=h_flex().gap_1()
             .child(crate::chrome::action_button(("autocorrect-edit",i)).w(px(28.)).h(px(28.)).min_w(px(28.)).px_0().icon(crate::chrome::icon("edit",16.,crate::chrome::text_secondary())).on_click(cx.listener(move|e,_,w,cx|{
-                cx.stop_propagation();if let Some(p)=get(e){let (from,to)=p.working.table[i].clone();p.entry_open=true;p.editing=Some(i);p.message.clear();p.replace.update(cx,|s,cx|s.set_value(from,w,cx));p.with.update(cx,|s,cx|s.set_value(to,w,cx));}cx.notify();
+                cx.stop_propagation();e.open_child_dialog(|_|{});if let Some(p)=get(e){let (from,to)=p.working.table[i].clone();p.entry_open=true;p.editing=Some(i);p.message.clear();p.replace.update(cx,|s,cx|s.set_value(from,w,cx));p.with.update(cx,|s,cx|s.set_value(to,w,cx));}cx.notify();
             })))
             .child(crate::chrome::action_button(("autocorrect-delete",i)).w(px(28.)).h(px(28.)).min_w(px(28.)).px_0().icon(crate::chrome::icon("delete",16.,crate::chrome::text_secondary())).on_click(cx.listener(move|e,_,_,cx|{
                 cx.stop_propagation();if let Some(p)=get(e){if i<p.working.table.len(){p.working.table.remove(i);p.selected=None;}}cx.notify();
@@ -553,7 +572,7 @@ pub fn render_panel(editor: &mut SlideEditor, access: PanelAccess, cx: &mut Cont
 
 }
 
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn cancel_autocorrect_entry(&mut self)->bool {
         // The panel is kept where the screen keeps its panels (`FormatEditor::autocorrect_panel_mut`).
         let p=crate::format::with_format!(self, autocorrect_panel_mut(self));

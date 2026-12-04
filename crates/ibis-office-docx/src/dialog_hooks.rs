@@ -6,12 +6,12 @@
 
 use gpui_kit::*;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The dialogs' parts that are the document's (`FormatEditor`'s dialog hooks; the code came from `shell/dialog.rs`).
 #[ibis_office_macros::editor_ext(DialogHooks)]
-impl SlideEditor {
+impl BaseEditor {
     /// Closing a dialog the document closes in its own way: true if it did.
     pub(crate) fn docx_close_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.dialog.key.is_some_and(|key|key.starts_with("merge_")) {
@@ -21,6 +21,8 @@ impl SlideEditor {
         }
         if self.dialog.key==Some("tab_stop_editor") {
             if let Some(p)=self.doc_state_mut().and_then(|s|s.tab_edit.as_mut()){p.editor=None;}
+            // A child of the tabs dialog: the tabs dialog is the open dialog again.
+            if self.close_child_dialog() {cx.notify();return true;}
             self.dialog.active=false;self.dialog.overlay=None;self.dialog.key=None;
             window.release_pointer();self.focus_handle.focus(window,cx);cx.notify();return true;
         }

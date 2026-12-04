@@ -76,7 +76,7 @@ fn avro_sample() {
     let schema = Schema::parse_str(r#"{"type":"record","name":"Row","fields":[{"name":"code","type":"string"},{"name":"amount","type":"long"}]}"#).unwrap();
     let mut writer = Writer::new(&schema, Vec::new()).unwrap();
     for (code, amount) in [("001", 10i64), ("002", 20), ("003", 30)] {
-        writer.append(Value::Record(vec![("code".into(), Value::String(code.into())), ("amount".into(), Value::Long(amount))])).unwrap();
+        writer.append_value(Value::Record(vec![("code".into(), Value::String(code.into())), ("amount".into(), Value::Long(amount))])).unwrap();
     }
     let bytes = writer.into_inner().unwrap();
     let d = dir();
@@ -113,4 +113,15 @@ fn sqlite_sample() {
     let table = read_sqlite_table(&path, "sales \"2026\"").unwrap();
     assert_eq!(table.names(), ["code", "amount", "remark"]);
     assert!(!table.rows.is_empty());
+}
+
+/// K0149 T10b: a table whose columns have types (SQLite, here) keeps them whatever the CSV setting says: the setting is for a text file's guessing only.
+#[test]
+fn sqlite_types_are_kept_whatever_the_csv_setting() {
+    let d = dir();
+    let path = put(d.path(), "sample.sqlite3", include_bytes!("fixtures/external.sqlite3"));
+    let read = |on: bool| ibis_calc::input::with_csv_excel_compat(on, || read_sqlite_table(&path, "sales \"2026\"").unwrap());
+    let (off, on) = (read(false), read(true));
+    assert_eq!(off.rows, on.rows, "the same table with the setting off and on");
+    assert!(off.rows.iter().any(|row| row.iter().any(|v| matches!(v, CellValue::Number(_)))), "numbers stay numbers with the setting off");
 }

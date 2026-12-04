@@ -11,7 +11,7 @@ use ibis_doc_model::{CellEdit, CellInput, CellRange, CellValue, Command, SheetCe
 use gpui_kit::*;
 
 use super::cell_edit::EditMode;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The functions of the menu: (name, label).
@@ -27,7 +27,7 @@ fn range_text(first_row: u32, first_column: u32, last_row: u32, last_column: u32
 }
 
 #[ibis_office_macros::editor_ext(Autosum)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn auto_function(&mut self, function: &str, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let (Some(range), Some((_, sheet))) = (self.selected_range(), self.current_sheet()) else { return };

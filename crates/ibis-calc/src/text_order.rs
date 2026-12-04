@@ -149,6 +149,7 @@ mod mac {
         unsafe { CFStringCreateWithBytes(std::ptr::null(), s.as_ptr(), s.len() as isize, UTF8, 0) }
     }
 
+    // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
     unsafe fn to_rust(s: Ref) -> String {
         unsafe {
             let n = CFStringGetLength(s);

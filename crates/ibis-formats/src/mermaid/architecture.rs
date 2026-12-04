@@ -178,6 +178,7 @@ fn side_delta(side: char) -> (i32, i32) {
 /// then share a row or column where the cell is free.
 pub(super) fn place_architecture(d: &ArchDiagram) -> Vec<(i32, i32)> {
     let n = d.nodes.len();
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut pos: Vec<Option<(i32, i32)>> = vec![None; n];
     let mut taken: HashMap<(i32, i32), usize> = HashMap::new();
     let free_near = |taken: &HashMap<(i32, i32), usize>, (x, y): (i32, i32), (dx, dy): (i32, i32)| -> (i32, i32) {

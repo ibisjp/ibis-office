@@ -31,6 +31,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("pptx::export_print::html_export_embeds_charts_and_smartart_as_pictures", html_export_embeds_charts_and_smartart_as_pictures),
         ("pptx::export_print::chart_bars_print_grey_with_a_black_line_in_grey_and_black_and_white", chart_bars_print_grey_with_a_black_line_in_grey_and_black_and_white),
         ("pptx::export_print::chart_lines_are_drawn_in_whole_device_pixels", chart_lines_are_drawn_in_whole_device_pixels),
+        ("pptx::export_print::a_line_of_exactly_half_a_pixel_over_is_drawn_in_the_lower_number_of_pixels", a_line_of_exactly_half_a_pixel_over_is_drawn_in_the_lower_number_of_pixels),
         ("pptx::export_print::pure_black_and_white_chart_series_by_their_format", pure_black_and_white_chart_series_by_their_format),
         ("pptx::export_print::pure_black_and_white_automatic_series_have_the_dots_of_the_papers_grid", pure_black_and_white_automatic_series_have_the_dots_of_the_papers_grid),
         ("pptx::export_print::the_dots_of_the_automatic_series_have_the_measured_fractions_of_black", the_dots_of_the_automatic_series_have_the_measured_fractions_of_black),
@@ -60,6 +61,7 @@ fn solid(w: u32, h: u32, rgb: [u8; 3]) -> RgbaImage {
 /// アウトライン: the titles and bodies as dark text from the top of an A4 page, on more pages when they do not fit.
 #[cfg_attr(windows, test)]
 fn the_outline_is_text_on_pages_of_its_own() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let mut paragraphs = Vec::new();
     for i in 1..=120 {
         paragraphs.push(NotePara { level: 0, bullet: None, bullet_font: None, runs: vec![NoteRun { text: format!("{i}  Title {i}"), bold: true, size_pt: Some(14.0), ..Default::default() }], layout: None });
@@ -77,6 +79,7 @@ fn the_outline_is_text_on_pages_of_its_own() {
 /// the outline's bullets in Arial: 0.35 em, 3.486 pt at 9.96 pt), not 0.55 em after it as for an unknown typeface.
 #[cfg_attr(windows, test)]
 fn an_outline_bullet_pushes_the_text_by_its_typefaces_advance() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let right_edge = |bullet_font: Option<&str>| {
         let layout = ParaLayout { left_pt: 30.0, hang_pt: 0.0, before_pt: 0.0, pitch_pt: 18.12 };
         let paragraph = NotePara { level: 0, bullet: Some("•".into()), bullet_font: bullet_font.map(str::to_string), runs: vec![NoteRun { text: "Body text of the line".into(), size_pt: Some(9.96), ..Default::default() }], layout: Some(layout) };
@@ -92,6 +95,7 @@ fn an_outline_bullet_pushes_the_text_by_its_typefaces_advance() {
 /// ノート ページ: the slide on top, framed, with the notes' text below it.
 #[cfg_attr(windows, test)]
 fn notes_pages_have_the_slide_above_and_its_notes_below() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let slides = vec![solid(160, 90, [200, 0, 0]), solid(160, 90, [0, 0, 200]), solid(160, 90, [0, 200, 0])];
     let long: String = (1..=90).map(|i| format!("Line {i} of very long notes")).collect::<Vec<_>>().join("\n");
     let notes = vec![NoteText::plain("Speaker notes for the first slide.\n二行目のメモ"), NoteText::default(), NoteText::plain(&long)]; // i18n-ok（試験・ファイルの中の日本語のデータ）
@@ -118,6 +122,7 @@ fn notes_pages_have_the_slide_above_and_its_notes_below() {
 
 #[cfg_attr(windows, test)]
 fn handout_pages() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let slides: Vec<RgbaImage> = (0..7).map(|_| solid(160, 90, [200, 0, 0])).collect();
     // 7 slides, 3 to a page: 3 pages (3, 3, 1).
     let pages = with_layer(|layer| handouts(&slides, 3, true, false, &HandoutMarks::default(), layer));
@@ -149,6 +154,7 @@ fn handout_pages() {
 /// The handout master's places: the header where the master puts it, big, the footer gone.
 #[cfg_attr(windows, test)]
 fn marks_go_where_the_handout_master_puts_them() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     use ibis_formats::handout_master::{HandoutLayout, Mark, Place};
     let slides = vec![solid(160, 90, [255, 255, 255])];
     let layout = HandoutLayout {
@@ -177,8 +183,10 @@ fn marks_go_where_the_handout_master_puts_them() {
 /// the text on them is text of the PDF (pdftotext reads it), not a picture.
 #[cfg_attr(windows, test)]
 fn pdf_from_the_command_line_has_handouts_and_notes_pages() {
-    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/pptx-plan.pptx");
-    let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/export-cli-225");
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+    crate::register_hooks(); // a plain `#[test]` on Windows has no scenario driver to do it
+    let file = ibis_doc_model::test_fixture::require("editing/pptx-plan.pptx");
+    let out = crate::test_support::private_dir("export-cli-225");
     let _ = std::fs::remove_dir_all(&out);
     // (the extra arguments, the pages the PDF has, whether it is on the handout paper)
     let slides = 4;
@@ -191,7 +199,7 @@ fn pdf_from_the_command_line_has_handouts_and_notes_pages() {
         (&["--handout", "4", "--print-frame", "--handout-header", "HEADER225", "--handout-footer", "FOOTER225", "--handout-number"], 1, true),
         (&["--outline-pages", "--handout-header", "HEADER225"], 1, true),
     ];
-    let have_pdftotext = std::process::Command::new("pdftotext").arg("-v").output().is_ok();
+    let have_pdftotext = crate::test_support::pdftotext().arg("-v").output().is_ok();
     for (i, (extra, count, on_paper)) in cases.iter().enumerate() {
         let dir = out.join(i.to_string());
         let mut arguments: Vec<String> = vec!["--export".into(), "pdf".into(), "--out-dir".into(), dir.display().to_string()];
@@ -213,7 +221,7 @@ fn pdf_from_the_command_line_has_handouts_and_notes_pages() {
         if !have_pdftotext {
             continue;
         }
-        let text = String::from_utf8_lossy(&std::process::Command::new("pdftotext").arg(&path).arg("-").output().unwrap().stdout).into_owned();
+        let text = String::from_utf8_lossy(&crate::test_support::pdftotext().arg(&path).arg("-").output().unwrap().stdout).into_owned();
         if extra.contains(&"--handout-header") {
             assert!(text.contains("HEADER225"), "{extra:?}: the header is text of the PDF: {text:?}");
         }
@@ -234,6 +242,7 @@ fn pdf_from_the_command_line_has_handouts_and_notes_pages() {
 /// K0038: the page range is `--range` and the layout option is `--include-layout`; the old names (`--slides`, `--layout`) are still accepted.
 #[test]
 fn the_renamed_options_and_their_old_names_are_both_accepted() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let parse = |list: &[&str]| crate::parse_args_from(list.iter().map(|a| a.to_string())).unwrap();
     for range in ["--range", "--slides"] {
         let args = parse(&["--export", "png", range, "1,3-5", "deck.pptx"]);
@@ -249,11 +258,13 @@ fn the_renamed_options_and_their_old_names_are_both_accepted() {
 /// PowerPoint's rules by the kind of thing (`PrintColor::map_for`): every pixel the PDF is drawn as is a grey, and in colour the deck does have colours.
 #[cfg_attr(windows, test)]
 fn vector_pdf_prints_in_grey_and_black_and_white() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+    crate::register_hooks(); // a plain `#[test]` on Windows has no scenario driver to do it
     if std::process::Command::new("pdftoppm").arg("-v").output().is_err() {
         return;
     }
-    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/pptx-plan.pptx");
-    let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/export-cli-225-color");
+    let file = ibis_doc_model::test_fixture::require("editing/pptx-plan.pptx");
+    let out = crate::test_support::private_dir("export-cli-225-color");
     let _ = std::fs::remove_dir_all(&out);
     let coloured = |extra: &[&str], name: &str| -> usize {
         let dir = out.join(name);
@@ -306,8 +317,10 @@ fn round_capped_lines(pdf: &[u8]) -> usize {
 /// (0.375 pt, round ends and joins: `pdf_vector::HAIRLINE_PT`, `tasks/doc/requests/2026-11-20-225-bw-hairline-result.md`); in grey and in colour they do not.
 #[cfg_attr(windows, test)]
 fn pure_black_and_white_draws_a_thin_black_edge_round_plain_fills() {
-    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/t88-black-shape.pptx");
-    let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/export-cli-225-hairline");
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+    crate::register_hooks(); // a plain `#[test]` on Windows has no scenario driver to do it
+    let file = ibis_doc_model::test_fixture::require("editing/t88-black-shape.pptx");
+    let out = crate::test_support::private_dir("export-cli-225-hairline");
     let _ = std::fs::remove_dir_all(&out);
     let edges = |extra: &[&str], name: &str| -> usize {
         let dir = out.join(name);
@@ -327,14 +340,16 @@ fn pure_black_and_white_draws_a_thin_black_edge_round_plain_fills() {
 /// they are as they are (`tasks/doc/requests/2026-11-20-225-bw-hairline-result.md`: 0070C0 prints as 94).
 #[cfg_attr(windows, test)]
 fn chart_bars_print_grey_with_a_black_line_in_grey_and_black_and_white() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+    crate::register_hooks(); // a plain `#[test]` on Windows has no scenario driver to do it
     if std::process::Command::new("pdftoppm").arg("-v").output().is_err() {
         return;
     }
-    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/corpus-report/pptx/chart-bar-serlines.pptx");
+    let file = ibis_doc_model::test_fixture::require("corpus-report/pptx/chart-bar-serlines.pptx");
     if !file.exists() {
         return;
     }
-    let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/export-cli-225-chart");
+    let out = crate::test_support::private_dir("export-cli-225-chart");
     let _ = std::fs::remove_dir_all(&out);
     let grey_blue = |extra: &[&str], name: &str| -> usize {
         let dir = out.join(name);
@@ -360,6 +375,7 @@ fn chart_bars_print_grey_with_a_black_line_in_grey_and_black_and_white() {
 /// does not draw them again) and its `alt` is their text.
 #[cfg_attr(windows, test)]
 fn html_export_embeds_charts_and_smartart_as_pictures() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     crate::register_hooks(); // a plain `#[test]` on Windows has no scenario driver to do it
     fn unbase64(text: &str) -> Vec<u8> {
         let (mut out, mut bits, mut n) = (Vec::new(), 0u32, 0);
@@ -376,7 +392,7 @@ fn html_export_embeds_charts_and_smartart_as_pictures() {
         out
     }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let out = root.join("target/export-cli-208-html");
+    let out = crate::test_support::private_dir("export-cli-208-html");
     let _ = std::fs::remove_dir_all(&out);
     for (file, stem) in [("test/corpus-report/pptx/chart-bar-serlines.pptx", "chart-bar-serlines"), ("test/editing/xlsx-sales.xlsx", "xlsx-sales"), ("test/editing/xlsx-smartart.xlsx", "xlsx-smartart"), ("test/editing/docx-chart.docx", "docx-chart"), ("test/editing/pptx-smartart.pptx", "pptx-smartart"), ("test/editing/docx-smartart.docx", "docx-smartart")] {
         let path = root.join(file);
@@ -441,6 +457,7 @@ fn html_export_embeds_charts_and_smartart_as_pictures() {
 /// PowerPoint's table (`2026-11-20-225-chart-print-result.md`, a slide printed at 1.169 units per point: 0.25 pt is 2 pixels, 0.35 pt 3, 0.75 pt 5, 2.25 pt 16, 4.5 pt 33).
 #[cfg_attr(windows, test)]
 fn chart_lines_are_drawn_in_whole_device_pixels() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     // The page's points per pixel of the window: 1 pixel is a slide point, a slide point is 1.169 units of 0.75 pt.
     let k = 1.169 * 0.75;
     for (slide_pt, pixels) in [(0.01, 0.0), (0.2, 0.0), (0.25, 2.0), (0.3, 2.0), (0.35, 3.0), (0.75, 5.0), (1.0, 7.0), (2.25, 16.0), (4.5, 33.0)] {
@@ -454,12 +471,28 @@ fn chart_lines_are_drawn_in_whole_device_pixels() {
     assert!((crate::pdf_vector::printed_line_width(0.75, k) * k - 0.24).abs() < 1e-3);
 }
 
+/// #225: a line of exactly n + 0.5 pixels is n pixels (Microsoft 365's PDFs on 5 papers, `2026-11-27-225-non-a4-result.md` 5 節: 872 of 896 lines follow `round`, the other
+/// 24 are all such ties, and every one is rounded down: 3 pt at 2/3 of the units a point is 12.5 pixels and drawn 12, 1.5 pt at 4/3 is 12.5 and 12, 3 pt at 22/15 is 27.5 and
+/// 27); a line a little over the half is rounded up (3 pt at A5's 0.8268 is 15.5039: 16).
+#[cfg_attr(windows, test)]
+fn a_line_of_exactly_half_a_pixel_over_is_drawn_in_the_lower_number_of_pixels() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+    let device = |slide_pt: f32, units_per_pt: f32| {
+        let k = units_per_pt * 0.75;
+        (crate::pdf_vector::printed_line_width(slide_pt, k) * k / 0.12).round()
+    };
+    for (slide_pt, units, pixels) in [(3.0, 2.0 / 3.0, 12.0), (1.5, 4.0 / 3.0, 12.0), (3.0, 1056.0 / 720.0, 27.0), (3.0, 793.76 / 960.0, 16.0), (3.0, 0.3481, 7.0), (0.75, 1.1692, 5.0), (1.0, 1.0, 6.0), (1.0, 1.05, 7.0)] {
+        assert_eq!(device(slide_pt, units), pixels, "{slide_pt} pt at {units} units a point");
+    }
+}
+
 /// #225: in the pure black and white print a series with no format is black, white, then striped, and the filled series that state a fill but no outline get a thin
 /// black edge (none where the outline is stated); the grey print changes nothing of the series.
 #[cfg_attr(windows, test)]
 fn pure_black_and_white_chart_series_by_their_format() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     use ibis_doc_model::{Color, Fill, ShapeKind};
-    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/corpus-report/pptx/chart-bar-serlines.pptx");
+    let file = ibis_doc_model::test_fixture::require("corpus-report/pptx/chart-bar-serlines.pptx");
     let Ok(data) = std::fs::read(&file) else { return };
     let presentation = ibis_formats::read(&data).unwrap();
     let series_of = |slide: &ibis_doc_model::Slide| -> Vec<ibis_doc_model::Series> {
@@ -489,8 +522,9 @@ fn pure_black_and_white_chart_series_by_their_format() {
 /// a marker has the edge.
 #[cfg_attr(windows, test)]
 fn pure_black_and_white_chart_areas_pies_markers_and_axes() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     use ibis_doc_model::{ChartType, Color, Fill, Marker, MarkerSymbol, ShapeKind, Stroke};
-    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/corpus-report/pptx/chart-bar-serlines.pptx");
+    let file = ibis_doc_model::test_fixture::require("corpus-report/pptx/chart-bar-serlines.pptx");
     let Ok(data) = std::fs::read(&file) else { return };
     let presentation = ibis_formats::read(&data).unwrap();
     let edge = Some((Color::BLACK, 7_620));
@@ -559,11 +593,13 @@ fn pure_black_and_white_chart_areas_pies_markers_and_axes() {
 /// each of which has such a window (a viewer's smoothing leaves a lone white dot among black ones light grey, 190 or so).
 #[cfg_attr(windows, test)]
 fn pure_black_and_white_automatic_series_have_the_dots_of_the_papers_grid() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+    crate::register_hooks(); // a plain `#[test]` on Windows has no scenario driver to do it
     if std::process::Command::new("pdftoppm").arg("-v").output().is_err() {
         return;
     }
-    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/corpus-report/pptx/chart-auto-series.pptx");
-    let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/export-cli-225-dots");
+    let file = ibis_doc_model::test_fixture::require("corpus-report/pptx/chart-auto-series.pptx");
+    let out = crate::test_support::private_dir("export-cli-225-dots");
     let _ = std::fs::remove_dir_all(&out);
     let arguments: Vec<String> = ["--export", "pdf", "--print-color", "bw", "--out-dir"].iter().map(|a| a.to_string()).chain([out.display().to_string(), file.display().to_string()]).collect();
     let args = crate::parse_args_from(arguments).unwrap();
@@ -607,6 +643,7 @@ fn the_dots_of_the_automatic_series_have_the_measured_fractions_of_black() {
 /// other papers are not measured). The numbers are the result's units (0.75 pt) times 0.75.
 #[cfg_attr(windows, test)]
 fn print_paper_puts_the_pages_on_the_paper_as_powerpoint_does() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     use crate::export_print::Paper;
     let a4 = Paper::parse("A4").unwrap();
     assert!((a4.short - 595.32).abs() < 0.005 && (a4.long - 841.92).abs() < 0.005, "{a4:?}");
@@ -648,6 +685,7 @@ fn print_paper_puts_the_pages_on_the_paper_as_powerpoint_does() {
 /// separately from the tiles the code holds), and the series repeat with period 19: the 20th is black, the 21st white, the 22nd the 3rd's.
 #[cfg_attr(windows, test)]
 fn the_patterns_of_the_automatic_series_are_those_measured_and_repeat_with_period_19() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let by_formula = |p: u32, i: i64, j: i64| -> bool {
         let m = |v: i64, n: i64| v.rem_euclid(n);
         match p {
@@ -703,8 +741,8 @@ fn the_patterns_of_the_automatic_series_are_those_measured_and_repeat_with_perio
 
 /// #225: `--print-paper a4` makes every page of the PDF the paper's size (landscape for a slide as wide as high), `--no-print-fit-paper` is read, and a wrong name is an error.
 fn print_paper_from_the_command_line_sets_the_page() {
-    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/corpus-report/pptx/chart-auto-series.pptx");
-    let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/export-cli-225-paper");
+    let file = ibis_doc_model::test_fixture::require("corpus-report/pptx/chart-auto-series.pptx");
+    let out = crate::test_support::private_dir("export-cli-225-paper");
     let media_box = |extra: &[&str]| -> String {
         let _ = std::fs::remove_dir_all(&out);
         let arguments: Vec<String> = ["--export", "pdf", "--out-dir"].iter().map(|a| a.to_string()).chain([out.display().to_string()]).chain(extra.iter().map(|a| a.to_string())).chain([file.display().to_string()]).collect();
@@ -731,7 +769,9 @@ fn print_paper_from_the_command_line_sets_the_page() {
 /// `--export png` of a .csv, .tsv or .tab file (a text table opens as a sheet in the window): it is read as the window reads it, not refused as "not a ZIP file".
 #[cfg_attr(windows, test)]
 fn export_png_reads_a_text_table_as_the_window_does() {
-    let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/export-cli-text-table");
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+    crate::register_hooks(); // a plain `#[test]` on Windows has no scenario driver to do it
+    let out = crate::test_support::private_dir("export-cli-text-table");
     let _ = std::fs::remove_dir_all(&out);
     std::fs::create_dir_all(&out).unwrap();
     for (name, text) in [("sample.csv", "a,b,c\n1,2,3\n4,5,6\n"), ("sample.tsv", "a\tb\tc\n1\t2\t3\n4\t5\t6\n"), ("sample.tab", "a\tb\n1\t2\n")] {
@@ -750,7 +790,9 @@ fn export_png_reads_a_text_table_as_the_window_does() {
 /// `--export html` of a .csv file: read as the window reads it (a sheet), so the page holds the table's cells.
 #[cfg_attr(windows, test)]
 fn export_html_reads_a_text_table_as_the_window_does() {
-    let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/export-cli-text-table-html");
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+    crate::register_hooks(); // a plain `#[test]` on Windows has no scenario driver to do it
+    let out = crate::test_support::private_dir("export-cli-text-table-html");
     let _ = std::fs::remove_dir_all(&out);
     std::fs::create_dir_all(&out).unwrap();
     let file = out.join("sample.csv");
@@ -850,8 +892,9 @@ type Box96 = [f32; 4];
 /// A deck's handout page printed with `--handout <per page> --print-paper <paper> --print-frame` (and `--handout-landscape`): the frames drawn round the slides are
 /// where PowerPoint puts the slides (`expected`, in order: left to right then down), within 0.8 pt in position and 1.2 pt in size. Returns the problems.
 fn handout_frames_problems(deck: &str, extra: &[&str], page: (f32, f32), ratio: f32, expected: &[Box96], label: &str) -> Vec<String> {
+    crate::register_hooks(); // a plain `#[test]` on Windows has no scenario driver to do it
     let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing").join(deck);
-    let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/export-cli-225-paper-handout");
+    let out = crate::test_support::private_dir("export-cli-225-paper-handout");
     let _ = std::fs::remove_dir_all(&out);
     let mut arguments: Vec<String> = ["--export", "pdf", "--out-dir"].iter().map(|a| a.to_string()).chain([out.display().to_string()]).collect();
     arguments.extend(extra.iter().map(|a| a.to_string()));
@@ -894,6 +937,7 @@ fn ratio_of(w: f32, h: f32) -> f32 {
 /// width, ky = the paper's height / the page's height; the page is 720 x 960 units portrait, 960 x 720 landscape), the slide fitted into the stretched box.
 #[cfg_attr(windows, test)]
 fn handouts_on_a4_put_the_slides_where_powerpoint_does() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pt = |w: f32, h: f32| (w * 0.75, h * 0.75);
     let portrait = pt(793.76, 1122.56);
     let landscape = pt(1122.56, 793.76);
@@ -949,6 +993,7 @@ fn handouts_on_a4_put_the_slides_where_powerpoint_does() {
 /// measured exception, unexplained).
 #[cfg_attr(windows, test)]
 fn handouts_of_six_on_a3_and_letter_put_the_slides_where_powerpoint_does() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let one = |x: f32, y: f32, w: f32, h: f32| -> Box96 { [x, y, w, h] };
     let rows = |left: f32, right: f32, ys: [f32; 3], w: f32, h: f32| -> Vec<Box96> {
         let mut v = Vec::new();
@@ -973,6 +1018,7 @@ fn handouts_of_six_on_a3_and_letter_put_the_slides_where_powerpoint_does() {
 /// 2026-11-23-225-paper-sizes-result.md (units of 0.75 pt: the paper's `fit` is in points).
 #[cfg_attr(windows, test)]
 fn every_paper_has_powerpoints_size_and_places_the_slide_as_it_does() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     use crate::export_print::Paper;
     // (name, the page in points (landscape for a slide: long, short), 16:9 fitted (scale in units a point, x, y in units), 4:3 fitted).
     let papers: [(&str, (f32, f32), [f32; 3], [f32; 3]); 7] = [
@@ -1019,4 +1065,17 @@ fn every_paper_has_powerpoints_size_and_places_the_slide_as_it_does() {
         }
     }
     assert!(problems.is_empty(), "{problems:#?}");
+}
+
+#[test]
+fn sbom_review_arguments_are_checked_together() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+    let parse = |list: &[&str]| crate::parse_args_from(list.iter().map(|a| a.to_string()));
+    let ok = parse(&["--export", "sbom-review", "--old-sbom", "a", "--new-sbom", "b", "--old-scan", "c", "--new-scan", "d", "--out-file", "r.xlsx"]).unwrap();
+    assert!(ok.sbom_review_inputs.iter().all(Option::is_some) && ok.out_file.is_some());
+    assert!(parse(&["--export", "sbom-review", "--old-sbom", "a"]).is_err(), "all four inputs are required");
+    assert!(parse(&["--old-sbom", "a"]).is_err(), "the inputs belong to --export sbom-review");
+    assert!(parse(&["--export", "sbom-table", "in.json"]).is_err(), "--out-file <report.xlsx> is required");
+    assert!(parse(&["--export", "sbom-table", "in.json", "--out-file", "r.md"]).is_err());
+    assert!(parse(&["--export", "sbom-table", "in.json", "--out-file", "r.xlsx"]).is_ok());
 }

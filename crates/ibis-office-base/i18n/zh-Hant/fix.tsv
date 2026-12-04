@@ -1,0 +1,600 @@
+# ibisOffice UI text (Traditional Chinese): fix 負責人。鍵<TAB>文字（shell/i18n.rs）。
+fix.dedupe-edit.my-data-has-headers	我的資料有標題：是
+fix.dedupe-edit.my-data-has-headers-off	我的資料有標題：否
+fix.dedupe-edit.columns-compare	要比較的欄
+fix.dedupe-edit.unselect-all	全部取消選取
+fix.dedupe-edit.remove-duplicates	移除重複項
+fix.goto-special.select	選取
+fix.goto-special.constants	常數
+fix.goto-special.blanks	空白儲存格
+fix.goto-special.current-region	目前範圍
+fix.goto-special.last-cell	最後一個儲存格
+fix.goto-special.visible-cells-only	僅可見儲存格
+fix.goto-special.text	文字
+fix.goto-special.logicals	邏輯值
+fix.goto-special.errors	錯誤值
+fix.goto-special.go-special	特殊目標
+fix.text-columns.enter-break-positions-character	請以 1 以上的字元數輸入分隔位置，以逗號分隔（例如 3, 8）。
+fix.text-columns.enter-break-positions-e-g	請輸入分隔位置（例如 3, 8）。
+fix.text-columns.select-least-one-delimiter	請至少選取一個分隔符號。
+fix.text-columns.other-1-character	其他（1 個字元）
+fix.text-columns.only-one-column-can-converted	一次只能轉換一欄。
+fix.text-columns.enter-destination-cell-e-g	請輸入目的儲存格（例如 B1）。
+fix.text-columns.there-no-data-split	沒有可分割的資料。
+fix.text-columns.there-already-data-here-replace	此處已有資料。若要取代，請再按一次「分割」。
+fix.text-columns.delimiters	分隔符號
+fix.text-columns.fixed-width	固定寬度
+fix.text-columns.break-positions-characters-start	分隔位置（從開頭算起的字元數）
+fix.text-columns.tab	定位字元
+fix.text-columns.semicolon	分號
+fix.text-columns.comma	逗號
+fix.text-columns.space	空格
+fix.text-columns.treat-consecutive-delimiters-one	連續分隔符號視為單一處理
+fix.text-columns.destination	目的地
+fix.text-columns.preview	預覽
+fix.text-columns.replace	取代
+fix.text-columns.split	分割
+fix.text-columns.text-columns	資料剖析
+fix.validation.value-does-not-match-data	此值不符合為此儲存格定義的資料驗證限制。
+fix.validation.input-message-optional	輸入訊息（選填）
+fix.pivot-options.data	資料
+fix.goto.footnote	註腳
+fix.goto.endnote	章節附註
+fix.help-panels.start	起始值
+fix.dedupe-edit.select-all	全選
+fix.validation.clear-all	全部清除
+fix.pivot.settings	設定
+dedupe.done	已找到並移除 {gone} 個重複值；保留 {left} 個唯一值。
+dedupe.column-heading	欄 {column} ({heading})
+dedupe.column	欄 {column}
+text-columns.done	已分割 {rows} 列。
+text-columns.source	要分割的儲存格：{cells}
+text-columns.quote	文字辨識符號：{quote}
+text-columns.format	欄資料格式：{format}
+goto-special.done	已選取 {count} 個儲存格。
+edit.refused	無法執行此操作 ({error})。
+flash-fill.done	快速填入：已填入 {count} 個儲存格。
+fix.misc.flash-fill-couldn-t-recognize	快速填入無法辨識模式。請在該欄輸入範例後再試一次。
+fix.validation.any-value	任何值
+fix.validation.whole-number	整數
+fix.validation.decimal	小數
+fix.validation.list	清單
+fix.validation.text-length	文字長度
+fix.validation.between	介於
+fix.validation.not-between	不介於
+fix.validation.equal	等於
+fix.validation.not-equal	不等於
+fix.validation.greater-than	大於
+fix.validation.less-than	小於
+fix.validation.greater-than-equal	大於或等於
+fix.validation.less-than-equal	小於或等於
+fix.validation.stop	停止
+fix.validation.warning	警告
+fix.validation.information	資訊
+fix.validation.allow	儲存格內允許
+fix.validation.source	來源
+fix.validation.ignore-blank	忽略空白
+fix.validation.cell-dropdown	儲存格內的下拉式清單
+fix.validation.input-message	輸入訊息
+fix.validation.error-alert	錯誤提醒
+fix.validation.show-input-message-when-cell	選取儲存格時顯示輸入訊息
+fix.validation.show-error-alert-after-invalid	輸入無效資料後顯示錯誤提醒
+fix.validation.value-range-formula-list-comma	值、範圍或公式（清單：以逗號分隔）
+fix.validation.second-value-between	第二個值（用於「介於」）
+fix.validation.enter-source	請輸入來源。
+fix.validation.enter-formula	請輸入公式。
+fix.validation.validation-rule-set	已設定驗證規則。
+fix.validation.validation-rules-cleared	已清除驗證規則。
+xlsx.protect-sheet	保護工作表…
+xlsx.unprotect-sheet	取消保護工作表…
+xlsx.lock-cells	鎖定儲存格
+xlsx.hide-formulas	隱藏公式
+fix.protection.cell-chart-you-re-trying	您要變更的儲存格或圖表位於受保護的工作表上。若要變更，請取消保護工作表。系統可能會要求您輸入密碼。
+fix.protection.select-locked-cells	選取鎖定的儲存格
+fix.protection.select-unlocked-cells	選取未鎖定的儲存格
+fix.protection.format-cells	設定儲存格格式
+fix.protection.format-columns	設定欄格式
+fix.protection.format-rows	設定列格式
+fix.protection.insert-columns	插入欄
+fix.protection.insert-rows	插入列
+fix.protection.insert-hyperlinks	插入超連結
+fix.protection.delete-columns	刪除欄
+fix.protection.delete-rows	刪除列
+fix.protection.use-autofilter	使用自動篩選
+fix.protection.use-pivottable-pivotchart	使用樞紐分析表與樞紐分析圖
+fix.protection.edit-objects	編輯物件
+fix.protection.edit-scenarios	編輯情節
+fix.protection.password-optional	密碼（選填）
+fix.protection.reenter-password	重新輸入密碼
+fix.protection.protect-worksheet-contents-locked	保護工作表與鎖定儲存格的內容
+fix.protection.allow-all-users-worksheet	允許此工作表的所有使用者
+fix.protection.unprotect-sheet	取消保護工作表
+fix.protection.protect-sheet	保護工作表
+fix.protection.unprotect	取消保護
+fix.protection.protect-sheet-2	保護工作表
+fix.protection.confirmation-password-not	確認密碼不一致。
+fix.protection.password-you-supplied-not-correct	您輸入的密碼不正確。
+xlsx.series	數列…
+fix.series.series	數列
+fix.series.type	類型
+fix.series.date-unit	日期單位
+fix.series.day	日
+fix.series.weekday	平日
+fix.series.month	月
+fix.series.year	年
+fix.series.step-value	間距值
+fix.series.stop-value	終止值
+fix.series.enter-step-value	請輸入間距值。
+fix.series.enter-number-date-stop-value	請輸入數字或日期作為終止值。
+fix.series.enter-stop-value-fill-one	請輸入終止值，以便從單一儲存格填入。
+fix.series.enter-number-date-first-cell	請在第一個儲存格輸入數字或日期。
+page-setup.bad	請為 {field} 輸入 0 以上的數字 (mm)。
+fix.help-panels.left-inside	左（內側）
+fix.help-panels.right-outside	右（外側）
+fix.help-panels.gutter	裝訂線
+fix.help-panels.gutter-position	裝訂線位置
+fix.help-panels.mirror-margins	左右對稱邊界
+fix.help-panels.header-footer-edge	頁首與頁尾（距邊緣）
+fix.help-panels.top	上
+fix.help-panels.center	置中
+fix.help-panels.bottom	下
+fix.help-panels.margins-too-large-paper	邊界對紙張而言過大。
+fix.help-panels.page-setup-changed	已變更頁面設定。
+fix.help-panels.footnote-endnote	註腳與章節附註
+fix.help-panels.location	位置
+fix.help-panels.bottom-page	頁面底端
+fix.help-panels.below-text	文字下方
+fix.help-panels.end-section	章節結尾
+fix.help-panels.end-document	文件結尾
+fix.help-panels.number-format	數字格式
+fix.help-panels.numbering	編號
+fix.help-panels.continuous	連續
+fix.help-panels.restart-each-section	每節重新編號
+fix.help-panels.restart-each-page	每頁重新編號
+fix.help-panels.enter-whole-number-1-more	請為「起始值」輸入 1 以上的整數。
+fix.help-panels.footnote-endnote-settings-changed	已變更註腳與章節附註設定。
+docx.list.format	數字格式
+docx.list.suffix	編號後接
+docx.list.suffix-tab	Tab 字元
+docx.list.suffix-space	空格
+docx.list.suffix-none	無
+docx.bookmark	書籤…
+fix.help-panels.bookmark	書籤
+fix.help-panels.bookmark-name	書籤名稱
+fix.common.add	新增
+fix.help-panels.hidden-bookmarks	隱藏的書籤
+fix.help-panels.bookmark-name-must-begin-letter	書籤名稱必須以字母開頭，且只能包含字母、數字與 _（最多 40 個字元）。
+fix.help-panels.bookmark-added	已新增書籤。
+fix.help-panels.bookmark-deleted	已刪除書籤。
+fix.list-formats.japanese-counting	日文數字
+fix.list-formats.iroha	伊呂波
+docx.watermark	浮水印…
+fix.help-panels.watermark	浮水印
+fix.help-panels.remove-watermark	移除浮水印
+fix.help-panels.semitransparent	半透明
+fix.help-panels.diagonal	斜向
+fix.print.horizontal	水平
+fix.help-panels.confidential	機密
+fix.help-panels.do-not-copy	請勿複製
+fix.help-panels.asap	儘速處理
+fix.help-panels.draft	草稿
+fix.help-panels.sample	範例
+fix.help-panels.urgent	緊急
+fix.help-panels.silver	銀色
+docx.style.new	新增樣式…
+fix.style-new.new-style	新增樣式
+fix.style-new.paragraph	段落
+fix.style-new.style-based	樣式基礎
+fix.style-new.style-following-paragraph	後續段落的樣式
+fix.style-new.change-base	變更基礎
+fix.style-new.style-name-based	樣式「{name}」的基礎為
+fix.style-new.enter-name-style	請輸入樣式的名稱。
+fix.style-new.style-name-already-exists	已有相同名稱的樣式。
+fix.style-new.there-no-style-named-name	沒有名為「{name}」的樣式。
+fix.misc.style-name-created	已建立樣式「{name}」。
+fix.style-new.style-can-t-base-based	該樣式不能作為基礎（它是以此樣式為基礎）。
+fix.style-new.base-style-changed	已變更基礎樣式。
+docx.cstyle	字元樣式
+docx.cstyle.clear	清除字元樣式
+app.settings	設定…
+fix.right-tabs.chart-editor	圖表編輯器
+fix.right-tabs.format	格式
+fix.file-actions.opened-preview-press-p-print	已在「預覽程式」中開啟。按 ⌘P 即可列印。
+app.file.print	列印…
+fix.symbols.punctuation-symbols	標點符號與符號
+fix.symbols.mathematical-operators	數學運算子
+fix.symbols.greek	希臘文
+fix.symbols.box-drawing-shapes	製表符與圖案
+fix.symbols.circled-numbers-units	圈圈數字與單位
+fix.symbols.symbols-special-characters	符號與特殊字元
+about.version	版本 {version}
+about.license	以 AGPL-3.0-only 或商業授權提供。
+about.hwp-spec-credit	HWP 匯入是依據 Hancom 公開的規格製作。
+about.update-available	有新版本可用。
+fix.picture-panel.rotate-flip	旋轉與翻轉
+fix.picture-panel.rotate-left-90	向左旋轉 90°
+fix.picture-panel.rotate-right-90	向右旋轉 90°
+fix.picture-panel.flip-horizontal	水平翻轉
+fix.picture-panel.flip-vertical	垂直翻轉
+fix.picture-panel.crop	裁剪
+fix.picture-panel.apply-crop	套用裁剪
+fix.picture-panel.enter-crop-number-0-up	請以 0 以上且小於 100 的數字 (%) 輸入裁剪值。
+fix.picture-panel.top-plus-bottom-left-plus	上加下、左加右的合計各須小於 100%。
+fix.toolbar.don-t-add-space-between	相同樣式的段落之間不要加上間距
+fix.toolbar.none-0-pt	無 (0 pt)
+fix.toolbar.1-pt-above	1 pt 以上
+fix.toolbar.10-pt-above	10 pt 以上
+fix.toolbar.12-pt-above-default	12 pt 以上（預設）
+fix.toolbar.14-pt-above	14 pt 以上
+fix.toolbar.16-pt-above	16 pt 以上
+fix.toolbar.18-pt-above	18 pt 以上
+fix.toolbar.clear-setting	清除設定
+xlsx.print-options	列印選項
+xlsx.print.gridlines	格線
+xlsx.print.headings	標題
+xlsx.print.black-white	黑白
+xlsx.print.draft	草稿
+fix.print.columns-repeat-left	左側重複的欄
+fix.print.use-selected-columns	使用選取的欄
+fix.print.columns-repeat-left-cols-printed	左側重複的欄：{cols}（印在每頁的左側）
+fix.print.columns-repeat-left-none	左側重複的欄：無
+fix.print.postcard	明信片
+fix.print.center-page	在頁面上置中
+fix.print.vertical	垂直
+pptx.insert-chart.pie-of-pie	圓形圖的子母圓形圖
+pptx.insert-chart.bar-of-pie	圓形圖的子母長條圖
+fix.chart-edit.pie-chart-type	子母圖類型
+fix.chart-edit.pie-pie	子母圓形圖
+fix.chart-edit.bar-pie	子母長條圖
+fix.chart-edit.split-series	數列分割依據
+fix.chart-edit.percent	%
+fix.chart-edit.split-position-value	分割位置/值
+fix.chart-edit.second-plot-size	第二繪圖區大小
+fix.chart-edit.enter-number-split-position-value	請輸入分割位置/值的數字。
+fix.chart-edit.enter-integer-between-5-200	請為第二繪圖區大小輸入 5 到 200 之間的整數。
+pptx.insert-chart.stock-hlc	股票圖（最高-最低-收盤）
+pptx.insert-chart.stock-ohlc	股票圖（開盤-最高-最低-收盤）
+pptx.insert-chart.stock-vhlc	股票圖（成交量-最高-最低-收盤）
+pptx.insert-chart.stock-vohlc	股票圖（成交量-開盤-最高-最低-收盤）
+fix.chart-edit.stock-chart-options	股票圖選項
+fix.chart-edit.high-low-lines	高低點連線
+fix.chart-edit.up-down-bars	漲跌線
+fix.chart-edit.drop-lines	垂直線
+xlsx.chart-series	數列
+xlsx.chart-series-add	+ 新增數列
+xlsx.chart-series-last-error	無法刪除最後一個數列。
+xlsx.chart-series-reorder-error	無法重新排列此圖表的數列。
+xlsx.chart-series-add-error	無法在此圖表中新增數列。
+xlsx.chart-series-delete-error	無法刪除此圖表的數列。
+xlsx.arrange-all	全部重排...
+xlsx.arrange-windows	重排視窗
+xlsx.arrange-tiled	並排
+xlsx.arrange-horizontal	水平並排
+xlsx.arrange-vertical	垂直並排
+xlsx.arrange-cascade	階層式
+xlsx.arrange-active-only	使用中活頁簿的視窗
+fix.arrange-windows.arrange-windows	重排視窗
+fix.arrange-windows.arrange	排列方式
+fix.arrange-windows.tiled	並排
+fix.arrange-windows.horizontal	水平並排
+fix.arrange-windows.vertical	垂直並排
+fix.arrange-windows.cascade	階層式
+fix.arrange-windows.windows-active-workbook	使用中活頁簿的視窗
+xlsx.new-window	開新視窗
+fix.misc.new-window	開新視窗
+fix.editor.do-you-want-save-changes	是否要儲存變更？
+fix.editor.don-t-save	不儲存
+xlsx.sync-scrolling	同步捲動
+xlsx.reset-window-position	重設視窗位置
+fix.misc.view-side-side	並排檢視
+fix.misc.synchronous-scrolling	同步捲動
+fix.misc.reset-window-position	重設視窗位置
+xlsx.compatibility.title	相容性檢查程式
+xlsx.compatibility.desc	掃描活頁簿中舊版 Excel (97-2003) 不支援的功能，並彙整問題。
+xlsx.compatibility.passed	未發現相容性問題
+xlsx.compatibility.passed-sub	此活頁簿不含會在 Excel 97-2003 中造成重大功能遺失的功能。
+xlsx.compatibility.significant	重大功能遺失
+xlsx.compatibility.minor	輕微的精確度遺失
+xlsx.compatibility.recheck	重新檢查
+xlsx.compatibility.recheck-done	已重新評估相容性檢查。
+fix.misc.check-compatibility	檢查相容性…
+fix.misc.compatibility-checker	相容性檢查程式
+fix.misc.significant-loss-functionality	重大功能遺失
+fix.misc.minor-loss-fidelity	輕微的精確度遺失
+fix.misc.recheck	重新檢查
+xlsx.autorecover-settings	自動復原設定…
+xlsx.autorecover.settings-title	自動復原設定
+xlsx.autorecover.section-general	一般設定
+xlsx.autorecover.enabled-label	儲存自動復原資訊的間隔
+xlsx.autorecover.interval-label	間隔
+xlsx.autorecover.interval-minutes-unit	分鐘
+xlsx.autorecover.keep-unsaved-label	若我未儲存就關閉，保留最後一次自動復原的版本
+xlsx.autorecover.section-location	檔案位置
+xlsx.autorecover.location-label	自動復原檔案位置
+xlsx.autorecover.reset-location	重設為預設值
+xlsx.autorecover.section-workbook	目前的活頁簿
+xlsx.autorecover.disable-workbook-label	僅對此活頁簿停用自動復原
+xlsx.autorecover.save-now-btn	立即儲存自動復原資料
+xlsx.autorecover.save-btn	儲存設定
+xlsx.autorecover.saved-msg	已儲存設定。
+xlsx.autorecover.error-interval	請指定 1 到 120 分鐘之間的間隔。
+xlsx.autorecover.error-path	無法建立目的資料夾
+xlsx.autorecover.now-done	已儲存自動復原快照
+xlsx.autorecover.now-failed	儲存自動復原快照失敗
+xlsx.autorecover.banner-text	[自動復原] 此活頁簿是在意外關閉後復原的。請儲存以保留您的變更。
+xlsx.autorecover.save-as	另存新檔
+xlsx.autorecover.discard	捨棄
+xlsx.autorecover.wasm-save-unsupported	瀏覽器版不支援自動復原快照
+xlsx.recover-unsaved	復原未儲存的活頁簿…
+xlsx.recover.title	復原未儲存的活頁簿
+xlsx.recover.panel-desc	未儲存即關閉之活頁簿的自動備份清單。
+xlsx.recover.empty-title	沒有可復原的未儲存活頁簿
+xlsx.recover.empty-desc	未儲存即關閉或意外終止的檔案會顯示在此處。
+xlsx.recover.date-label	日期
+xlsx.recover.size-label	大小
+xlsx.recover.opened-status	已開啟復原的活頁簿
+xlsx.recover.open-failed	無法開啟檔案
+xlsx.recover.deleted-msg	已刪除復原的檔案。
+xlsx.recover.all-deleted-msg	已刪除所有復原的檔案。
+xlsx.recover.clear-all	全部清除
+xlsx.recover.rescan	重新掃描
+xlsx.recover.wasm-unsupported	瀏覽器版不支援復原未儲存的活頁簿
+xlsx.backup-save-settings	備份與儲存設定…
+xlsx.backupsave.panel-title	備份與儲存設定
+xlsx.backupsave.section-default-loc	預設儲存位置
+xlsx.backupsave.default-loc-desc	指定儲存新活頁簿時的預設資料夾。
+xlsx.backupsave.reset-default-loc	重設為預設值
+xlsx.backupsave.section-backup	建立備份複本
+xlsx.backupsave.always-backup-label	儲存時一律建立備份複本
+xlsx.backupsave.backup-format-label	備份格式
+xlsx.backupsave.format-xlk	Excel 相容 (.xlk)
+xlsx.backupsave.format-xlsx	Excel 活頁簿 (.xlsx)
+xlsx.backupsave.backup-location-label	位置
+xlsx.backupsave.loc-same-folder	與原始檔案相同
+xlsx.backupsave.loc-custom-folder	專用資料夾
+xlsx.backupsave.custom-folder-label	備份目的資料夾
+xlsx.backupsave.section-workbook	目前活頁簿的設定
+xlsx.backupsave.wb-backup-label	一律為此活頁簿建立備份
+xlsx.backupsave.backup-now-btn	立即建立備份
+xlsx.backupsave.error-default-path	無法建立預設儲存資料夾
+xlsx.backupsave.error-backup-path	無法建立備份目的資料夾
+xlsx.backupsave.save-failed	儲存設定失敗
+xlsx.backupsave.saved-msg	已儲存設定。
+xlsx.backupsave.wasm-unsupported	瀏覽器版不支援備份設定
+xlsx.backupsave.backup-now-done	已建立備份
+xlsx.backupsave.backup-now-failed	建立備份失敗
+xlsx.backupsave.need-save-first	活頁簿尚未儲存。請先儲存活頁簿。
+xlsx.backupsave.save-settings-btn	儲存設定
+xlsx.open-and-repair	修復損毀的活頁簿…
+xlsx.repair.title	修復損毀的活頁簿
+xlsx.repair.desc	修復損毀的 Excel 活頁簿，或擷取公式與值。
+xlsx.repair.file-label	要修復的活頁簿
+xlsx.repair.browse-btn	瀏覽…
+xlsx.repair.prompt-file	選取要修復的活頁簿
+xlsx.repair.mode-label	修復選項
+xlsx.repair.mode-repair	修復（建議）
+xlsx.repair.mode-repair-desc	盡可能復原資料、格式與公式。
+xlsx.repair.mode-formulas	擷取資料：復原公式
+xlsx.repair.mode-formulas-desc	擷取公式與值，並移除樣式與物件。
+xlsx.repair.mode-values	擷取資料：轉換為值
+xlsx.repair.mode-values-desc	將公式轉換為靜態的計算值並安全地擷取。
+xlsx.repair.execute-btn	修復並開啟
+xlsx.repair.close-btn	關閉
+xlsx.repair.error-no-file	未指定檔案。
+xlsx.repair.error-not-found	找不到指定的檔案。
+xlsx.repair.error-read	無法讀取檔案
+xlsx.repair.error-failed	無法修復活頁簿
+xlsx.repair.success-msg	已成功修復活頁簿。
+xlsx.repair.banner-default	[已修復] 此活頁簿已從損毀狀態修復。請檢查結果並另存為新檔案。
+xlsx.repair.banner-tag	已修復
+xlsx.repair.banner-advice	請檢查結果並另存為新檔案。
+xlsx.repair.show-report-btn	顯示報告
+xlsx.repair.banner-close	關閉訊息
+xlsx.insert.wordart	美術字
+xlsx.insert.wordart-styles	美術字樣式
+xlsx.text.warp	轉換
+xlsx.text.wordart-styles	美術字樣式
+xlsx.wordart.style1	填滿：黑色，文字 1
+xlsx.wordart.style2	填滿：藍色，輔色 1，陰影
+xlsx.wordart.style3	填滿：橙色，輔色 2，外框
+xlsx.wordart.style4	填滿：白色，外框：黑色
+xlsx.wordart.style5	填滿：金色，陰影
+xlsx.wordart.style6	填滿：藍色，外框：白色，陰影
+xlsx.text.warp.none	無轉換
+xlsx.text.warp.arch-up	向上弧形
+xlsx.text.warp.arch-down	向下弧形
+xlsx.text.warp.circle	圓形
+xlsx.text.warp.button	按鈕
+xlsx.text.warp.curve-up	向上彎曲
+xlsx.text.warp.curve-down	向下彎曲
+xlsx.text.warp.wave1	波形 1
+xlsx.text.warp.wave2	波形 2
+xlsx.text.warp.double-wave1	雙波形 1
+xlsx.text.warp.inflate	膨脹
+xlsx.text.warp.deflate	收縮
+xlsx.text.warp.stop	停止
+xlsx.text.warp.triangle	三角形
+xlsx.text.warp.triangle-inverted	倒三角形
+xlsx.text.warp.chevron	V 形
+xlsx.text.warp.chevron-inverted	倒 V 形
+xlsx.text.warp.fade-right	向右淡出
+xlsx.text.warp.fade-left	向左淡出
+xlsx.text.warp.fade-up	向上淡出
+xlsx.text.warp.fade-down	向下淡出
+xlsx.chart.save-template	另存為範本…
+xlsx.chart-save-template	另存為範本…
+xlsx.chart.apply-template	套用範本…
+xlsx.chart-apply-template	套用範本…
+fix.chart-template.chart-template	圖表範本
+fix.chart-template.apply-template	套用範本
+fix.chart-template.save-template	另存為範本
+fix.chart-template.template-name	範本名稱
+fix.chart-template.saved-templates	已儲存的範本
+fix.chart-template.no-saved-templates-found	找不到已儲存的範本。
+fix.chart-template.apply-file	從檔案套用…
+fix.chart-template.select-chart-template	選取圖表範本
+fix.chart-template.invalid-template-name	範本名稱無效。
+fix.chart-template.please-select-template-apply	請選取要套用的範本。
+fix.chart-edit.surface-type	曲面圖類型
+fix.chart-edit.3-d-surface	立體曲面圖
+fix.chart-edit.3-d-wireframe	立體曲面圖（俯視框線圖）
+fix.chart-edit.contour	等高線圖
+fix.chart-edit.wireframe-contour	等高線圖（俯視框線圖）
+pptx.insert-chart.surface-3d	立體曲面圖
+pptx.insert-chart.surface-3d-wireframe	立體曲面圖（框線圖）
+pptx.insert-chart.contour	等高線圖
+pptx.insert-chart.contour-wireframe	等高線圖（框線圖）
+xlsx.insert-pivot-chart	樞紐分析圖…
+xlsx.pivot-chart	樞紐分析圖
+xlsx.pivot-chart-source	連結的樞紐分析表
+xlsx.pivot-chart-open-fields	樞紐分析表欄位…
+xlsx.pivot-chart-inserted	已插入樞紐分析圖
+xlsx.toggle-phonetic	顯示/隱藏注音標示
+xlsx.phonetic-edit	編輯注音標示…
+fix.phonetic.edit-furigana	編輯注音標示
+fix.phonetic.furigana	注音標示
+fix.phonetic.cell	儲存格
+
+
+fix.font-name.yu-mincho	Yu Mincho
+fix.font-name.yu-gothic	Yu Gothic
+fix.font-name.ms-mincho	MS Mincho
+fix.font-name.ms-gothic	MS Gothic
+fix.font-name.biz-udp-mincho	BIZ UDPMincho
+fix.font-name.biz-udp-gothic	BIZ UDPGothic
+help.update-log	顯示更新記錄
+fix.update.found	有新版本的 ibisOffice 可用。是否要更新？
+fix.update.found.detail	版本 {version}（您目前使用 {current}）。ibisOffice 將結束並重新開啟以進行更新。
+fix.update.yes	是
+fix.update.open-site	開啟下載頁面
+fix.update.no	否
+fix.update.failed	無法更新 ibisOffice。
+fix.update.failed.detail	請從下載頁面重新下載並安裝：{url}
+fix.update.translocated.detail	將 ibisOffice.app 移至「應用程式」資料夾後重新開啟，即可自動更新。
+fix.update.setting	啟動時檢查更新
+fix.update.setting.note	若有較新的版本，ibisOffice 會下載並詢問是否更新。
+fix.update.log-path	更新記錄：{log}
+fix.formula-bar.expand	展開編輯列
+fix.formula-bar.collapse	摺疊編輯列
+xlsx.chart-type	圖表類型
+fix.validation.continue	是否繼續？
+fix.validation.cancel	取消
+fix.move.overwrite	是否要取代目的儲存格的內容？
+fix.move.ok	確定
+fix.menu.search-placeholder	搜尋
+fix.menu.not-found	找不到
+help.check-update	檢查更新
+fix.update.latest	ibisOffice 已是最新版本。
+fix.update.latest.detail	您目前使用的是版本 {current}。
+fix.update.check-failed	無法檢查更新。
+fix.update.check-failed.detail	請確認已連上網際網路，然後再試一次。
+
+# 功能表各行的存取鍵（Windows 與 Linux）：不使用 Alt 的功能表按鍵所用的字母，對應 id 結尾與該鍵相同的功能表行。為單一 ASCII 字母或數字；英文中是標籤的其中一個字母。沒有指定的行會自動指派字母 (shell/access_key.rs)。
+access.file.new	n
+access.file.open	o
+access.file.recent	r
+access.file.save	s
+access.file.save-as	a
+access.file.copy	y
+access.file.export	e
+access.file.print	p
+access.file.info	i
+access.tools.settings	t
+access.file.close	c
+access.file.page-setup	u
+access.edit.undo	u
+access.edit.redo	r
+access.edit.cut	t
+access.edit.copy	c
+access.edit.paste	p
+access.docx.paste-special	s
+access.edit.copy-format	o
+access.edit.paste-format	m
+access.edit.select-all	a
+access.edit.delete	d
+access.edit.duplicate	i
+access.edit.find-replace	f
+access.docx.find.next	n
+access.docx.find.previous	v
+access.docx.go-to	g
+access.insert.table	t
+access.insert.image	p
+access.insert.shape	s
+access.insert.chart	c
+access.insert.link	l
+access.insert.comment	m
+access.review.comments	c
+access.insert.text-box	x
+access.insert.equation	q
+access.insert.symbol	y
+access.docx.bookmark	k
+access.docx.xref	r
+access.docx.header-footer	h
+access.docx.page-break	b
+access.pptx.insert.wordart	w
+access.view.zoom	z
+access.view.fullscreen	f
+access.window.new-window	n
+access.window.arrange-all	a
+access.window.cascade	c
+access.window.tile-side-by-side	s
+access.window.tile-stacked	t
+access.help.help	h
+access.help.search	s
+access.help.shortcuts	k
+access.help.check-update	u
+access.help.about	a
+access.tools.spelling	s
+access.tools.word-count	w
+access.tools.dictionary	d
+access.tools.accessibility	a
+fix.update.user-files	此資料夾中有 {count} 個不屬於 ibisOffice 的檔案。更新不會刪除這些檔案。為求安全，建議將它們移至其他資料夾。
+fix.update.manual	有新版本 {version} 可用。
+fix.update.flatpak.detail	請從下載頁面取得適用於您系統 (x86_64 或 aarch64) 的 .flatpak，並以此命令重新安裝：{command}
+fix.update.source.detail	請更新原始碼並重新建置。下載頁面：{url}
+fix.update.copy-command	複製命令
+menu.group.wrap-text	文字自動換行
+help.register-desktop	加入應用程式清單
+help.setup	安裝設定
+pptx.print-panel.paper	紙張
+pptx.print-panel.paper-own	投影片本身的大小
+pptx.print-panel.fit-paper	縮放頁面以符合紙張
+docx.show-form-fill	表單輸入…
+docx.form-fill.title	表單輸入
+docx.form-fill.empty	此文件沒有輸入欄位。請將插入點置於純文字內容控制項中，並在下方指定欄位 ID，其輸入方塊就會顯示在此處。
+docx.form-fill.count	輸入欄位：{count}
+docx.form-fill.define	欄位設定
+docx.form-fill.define-hint	為插入點所在的純文字控制項指定欄位 ID（字母、數字、. _ -）。具有相同 ID 的控制項會一併填入。
+docx.form-fill.tag	將插入點所在的控制項設為欄位
+docx.form-fill.tagged	此控制項現在是輸入欄位。
+docx.form-fill.bad-id	欄位 ID 只能使用字母、數字、. _ -。
+docx.form-fill.not-in-control	插入點不在純文字內容控制項中。
+docx.form-fill.form-id	要寫入之記錄的表單 ID
+docx.form-fill.bad-form-id	表單 ID 只能使用字母、數字、. _ -。
+docx.form-fill.export-csv	寫入為 CSV
+docx.form-fill.export-json	寫入為 JSON
+docx.form-fill.exported	已寫入
+docx.form-fill.load-csv	讀取 CSV
+docx.form-fill.csv-loaded	已讀取 CSV 的 {count} 列；第一列會填入表單。
+docx.form-fill.csv-empty	CSV 中沒有資料列。
+docx.form-fill.csv-native-only	瀏覽器版尚無法讀取 CSV。
+docx.form-fill.prev	上一列
+docx.form-fill.next	下一列
+docx.form-fill.write-documents	寫入已填寫的文件
+docx.form-fill.write-needs-file	請先儲存表單；其檔案會作為文件的範本。
+docx.form-fill.write-needs-csv	請先讀取 CSV；每一列會產生一份文件。
+docx.form-fill.write-definition	選擇表單定義（JSON 或 YAML）
+docx.form-fill.write-done	已將 {count} 份文件 (record-1.docx ...) 寫入資料夾。
+docx.form-fill.load-definition	讀取表單定義
+docx.form-fill.make-definition	建立表單定義（所有欄位皆為文字）
+docx.form-fill.definition-loaded	已讀取 {count} 個欄位的定義 (type, maxChars, format)。
+docx.form-fill.too-long	{chars} 個字元；上限為 {max}。
+docx.form-fill.not-number	請輸入數字（數字與小數點，不含逗號或單位）。
+docx.form-fill.export-refused	未寫入：請先修正這些欄位：{fields}
+fix.update.log-none	尚無更新記錄。
+fix.update.log-unreadable	無法讀取更新記錄：{reason}
+fix.update.log-title	{name}（唯讀）
+shape.fill-transparency	填滿透明度
+shape.line-transparency	線條透明度
+shape.picture-transparency	圖片透明度
+xlsx.chart.select-data	選取資料…

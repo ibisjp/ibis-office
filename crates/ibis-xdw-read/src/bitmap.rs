@@ -39,6 +39,7 @@ pub(crate) fn dib(record: &[u8], at: usize, max_pixels: u64) -> Result<RgbaImage
     if word(info, 16)? == 2 && word(info, 14)? & 0xffff == 4 {
         return rle4(info, bits, max_pixels);
     }
+    // limit-ok: the count was checked against the limits of the reader (`Error::Limit`) or the data's length above
     let mut dib = Vec::with_capacity(info.len() + bits.len());
     dib.extend_from_slice(info);
     dib.extend_from_slice(bits);
@@ -69,6 +70,7 @@ fn rle4(info: &[u8], mut data: &[u8], budget: u64) -> Result<RgbaImage> {
         _ => return Err(Error::Invalid),
     };
     let palette = info.get(40..40 + entries * 4).ok_or(Error::Invalid)?;
+    // limit-ok: the count was checked against the limits of the reader (`Error::Limit`) or the data's length above
     let mut image = vec![0u8; count];
     let (mut x, mut y) = (0usize, 0usize);
     loop {
@@ -109,6 +111,7 @@ fn rle4(info: &[u8], mut data: &[u8], budget: u64) -> Result<RgbaImage> {
         }
         x += length;
     }
+    // limit-ok: the count was checked against the limits of the reader (`Error::Limit`) or the data's length above
     let mut rgba = Vec::with_capacity(count * 4);
     for index in image {
         let at = usize::from(index) * 4;
@@ -135,6 +138,90 @@ mod tests {
             [255, 0, 0, 255, 0, 0, 0, 255, 255, 0, 0, 255]
         );
         assert_eq!(rle4(&info, &[5, 0x10, 0, 1], 3), Err(Error::Invalid));
+    }
+
+    /// A record holding a DIB the way `dib(record, 0, ..)` reads it: the offsets and sizes of the header and of the bits, then both.
+    fn dib_record(width: i32, height: i32, bit_count: u16, compression: u32, palette: &[[u8; 3]], masks: &[u32], bits: &[u8]) -> Vec<u8> {
+        let mut info = Vec::new();
+        for value in [40i32, width, height] {
+            info.extend(value.to_le_bytes());
+        }
+        info.extend(1u16.to_le_bytes());
+        info.extend(bit_count.to_le_bytes());
+        info.extend(compression.to_le_bytes());
+        info.extend(0u32.to_le_bytes());
+        info.extend([0u8; 8]);
+        info.extend((palette.len() as u32).to_le_bytes());
+        info.extend(0u32.to_le_bytes());
+        for mask in masks {
+            info.extend(mask.to_le_bytes());
+        }
+        for [r, g, b] in palette {
+            info.extend([*b, *g, *r, 0]);
+        }
+        let mut record = Vec::new();
+        for value in [16u32, info.len() as u32, 16 + info.len() as u32, bits.len() as u32] {
+            record.extend(value.to_le_bytes());
+        }
+        record.extend(info);
+        record.extend(bits);
+        record
+    }
+
+    const RED: [u8; 4] = [255, 0, 0, 255];
+    const GREEN: [u8; 4] = [0, 255, 0, 255];
+    const BLUE: [u8; 4] = [0, 0, 255, 255];
+    const WHITE: [u8; 4] = [255, 255, 255, 255];
+
+    /// The pixels of the image row by row, top row first.
+    fn pixels(image: &RgbaImage) -> Vec<[u8; 4]> {
+        image.pixels().map(|p| p.0).collect()
+    }
+
+    /// #254 C03: each form of DIB a DocuWorks EMF can carry decodes to the pixels written by hand: 1, 4, 8, 24 and 32 bits, RLE8, bottom-up and top-down rows, rows
+    /// padded to four bytes (a width of 3), and a palette. 3 x 2 pixels, top row `R G B`, bottom row `B W R`.
+    #[test]
+    fn decodes_each_form_of_dib() {
+        let expected = vec![RED, GREEN, BLUE, BLUE, WHITE, RED];
+        let palette = [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 255]];
+        // 8 bits, BI_RGB: a row is 3 bytes padded to 4; bottom row first.
+        let bits8 = [2, 3, 0, 0, 0, 1, 2, 0];
+        let image = dib(&dib_record(3, 2, 8, 0, &palette, &[], &bits8), 0, 100).unwrap();
+        assert_eq!(pixels(&image), expected);
+        // 4 bits: 3 pixels in 2 bytes, padded to 4.
+        let bits4 = [0x23, 0x00, 0, 0, 0x01, 0x20, 0, 0];
+        let image = dib(&dib_record(3, 2, 4, 0, &palette, &[], &bits4), 0, 100).unwrap();
+        assert_eq!(pixels(&image), expected);
+        // 1 bit: palette of two (black and white), pixels 0 1 0 on the top row, 1 1 0 below.
+        let image = dib(&dib_record(3, 2, 1, 0, &[[0, 0, 0], [255, 255, 255]], &[], &[0b1100_0000, 0, 0, 0, 0b0100_0000, 0, 0, 0]), 0, 100).unwrap();
+        let black = [0, 0, 0, 255];
+        assert_eq!(pixels(&image), vec![black, WHITE, black, WHITE, WHITE, black]);
+        // 24 bits (blue, green, red per pixel), a row of 9 bytes padded to 12; bottom row first.
+        let bits24 = [255, 0, 0, 255, 255, 255, 0, 0, 255, 0, 0, 0, 0, 0, 255, 0, 255, 0, 255, 0, 0, 0, 0, 0];
+        let image = dib(&dib_record(3, 2, 24, 0, &[], &[], &bits24), 0, 100).unwrap();
+        assert_eq!(pixels(&image), vec![RED, GREEN, BLUE, BLUE, WHITE, RED]);
+        // The same with a negative height: the top row first.
+        let top_down = [0, 0, 255, 0, 255, 0, 255, 0, 0, 0, 0, 0, 255, 0, 0, 255, 255, 255, 0, 0, 255, 0, 0, 0];
+        let image = dib(&dib_record(3, -2, 24, 0, &[], &[], &top_down), 0, 100).unwrap();
+        assert_eq!(pixels(&image), vec![RED, GREEN, BLUE, BLUE, WHITE, RED]);
+        // 32 bits (blue, green, red, unused): 2 x 1.
+        let image = dib(&dib_record(2, 1, 32, 0, &[], &[], &[0, 0, 255, 0, 0, 255, 0, 0]), 0, 100).unwrap();
+        assert_eq!(pixels(&image), vec![RED, GREEN]);
+        // RLE8: bottom row first: 2 of index 2, 1 of 3 (end of line); then 1 of 0, 1 of 1, 1 of 2 as an absolute run of 3 (padded to a word); end of bitmap.
+        let rle8 = [2, 2, 1, 3, 0, 0, 0, 3, 0, 1, 2, 0, 0, 1];
+        let image = dib(&dib_record(3, 2, 8, 1, &palette, &[], &rle8), 0, 100).unwrap();
+        assert_eq!(pixels(&image), vec![RED, GREEN, BLUE, BLUE, BLUE, WHITE]);
+    }
+
+    /// #254 C03 / C04: a DIB with more pixels than the budget, and an RLE4 one with a header that is not 40 bytes, are refused with the right error.
+    #[test]
+    fn refuses_dibs_it_cannot_read() {
+        let big = dib_record(10, 10, 8, 0, &[[0, 0, 0]], &[], &[0; 100]);
+        assert_eq!(dib(&big, 0, 50).err(), Some(Error::Limit));
+        // RLE4 with a header that is not the 40 bytes of BITMAPINFOHEADER is unsupported.
+        let mut rle4 = dib_record(2, 2, 4, 2, &[[0, 0, 0]; 2], &[], &[2, 0x11, 0, 1]);
+        rle4[16..20].copy_from_slice(&108i32.to_le_bytes());
+        assert_eq!(dib(&rle4, 0, 100).err(), Some(Error::UnsupportedDrawing));
     }
 
     #[test]

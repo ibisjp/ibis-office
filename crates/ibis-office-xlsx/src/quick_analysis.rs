@@ -9,11 +9,11 @@ use gpui_kit::*;
 use ibis_doc_model::{CellRange, SparklineKind};
 
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu, fill_menu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(QuickAnalysis)]
-impl SlideEditor {
+impl BaseEditor {
     /// The selected range, when クイック分析 is offered for it: more than one cell, one range, some of it with data,
     /// and no cell being typed in.
     #[allow(dead_code)]

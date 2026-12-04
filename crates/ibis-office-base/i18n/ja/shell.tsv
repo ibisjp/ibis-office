@@ -45,9 +45,10 @@ help.help	ヘルプ
 help.shortcuts	キーボード ショートカット
 help.source-code	ソースコード (AGPL)…
 help.about	ibisOffice について
-file.new.document	ドキュメント
-file.new.workbook	スプレッドシート
-file.new.presentation	プレゼンテーション
+file.new.document	ドキュメント(.docx)
+file.new.workbook	スプレッドシート(.xlsx)
+file.new.presentation	プレゼンテーション(.pptx)
+file.new.diagram	図面(.vsdx)
 file.open	開く…
 file.save	保存
 file.save-as	名前を付けて保存…
@@ -141,6 +142,8 @@ app.file.save-as	名前を付けて保存…
 app.file.close	閉じる
 file.cannot-write	{path} に書き込めません: {error}
 file.save-failed	保存できませんでした: {error}
+file.save-failed-dialog	ファイルの保存に失敗しました。
+file.save-failed-detail	詳細: {error}
 file.export-failed	書き出せませんでした: {error}
 file.new-failed	新しいファイルを作れませんでした: {error}
 file.copy-name	{name} のコピー.{ext}
@@ -182,6 +185,8 @@ start.recent	最近開いたファイル
 start.recent-none	最近開いたファイルはありません
 start.request	協力のお願い
 start.request-body	ibisOffice は無料のオフィス スイートです。Word・Excel・PowerPoint のファイルを、描画のレイアウトの精度とファイルの構造の互換性の両方で、完全に正確に扱えることを目標にしています。
+start.request-more	続きを表示
+start.request-less	折りたたむ
 start.request-report	不具合やご要望がありましたら、{link} で報告していただけると幸いです。
 start.request-link	GitHub Issues
 _shell.top	上
@@ -772,11 +777,14 @@ shell.autorecover.recovered-name	[回復済み] {file_name}
 file.without-macros-done	マクロなしで書き出しました: {path}
 settings.save	保存
 settings.trust	セキュリティ センター
-settings.qat	クイック アクセス ツール バー
+settings.qat	ツールバーカスタマイズ
 settings.cmyk	CMYK のプロファイル
 settings.save.autorecover	次の間隔で自動回復用データを保存する
 settings.save.interval	保存の間隔
 settings.save.minutes	分
+settings.save.export-resolution	書き出す画像の解像度（PNG など）
+settings.save.dpi	dpi
+settings.save.export-resolution-note	画像の大きさは、ページの大きさ（インチ）×この解像度です。大きくすると画像も大きく、書き出しも遅くなります。
 settings.save.keep-unsaved	保存しないで閉じたとき、最後に自動回復したバージョンを残す
 settings.save.backup	ブックを上書き保存するとき、常にバックアップ コピーを作成する
 settings.save.note	自動回復の場所や、バックアップの形式・場所は、ファイルのメニューの「自動回復の設定」「保存の設定」で変えます。
@@ -1111,7 +1119,6 @@ sidebar.filter	フィルター
 sidebar.screen-reader	スクリーン リーダー ナビゲーション
 sidebar.read-aloud	音声読み上げ
 sidebar.ink	インク
-sidebar.customize-toolbar	ツールバーのカスタマイズ
 sidebar.sort	並べ替え
 sidebar.edit-basics	編集の基本
 sidebar.heading.left	左ペイン
@@ -1194,6 +1201,8 @@ settings.spreadsheet.csv-font-default	既定（游ゴシック）
 settings.spreadsheet.csv-font-size	文字の大きさ
 settings.spreadsheet.csv-font-size-unit	pt
 settings.spreadsheet.csv-note	CSV（csv・tsv・txt）を新たに開くときに、セルの表示に使うフォントと大きさです。すでに開いているファイルは変わりません。
+settings.spreadsheet.csv-excel-compat	Excel 互換の変換をする（日付・数値・数式）
+settings.spreadsheet.csv-excel-compat-note	オフ（既定）：すべての欄をファイルの文字のまま入れます。素の CSV として編集できます。オン：`12/31` は日付、`=A1+B1` は数式、`007` は数値 7 のように、Excel と同じに読みます。CSV・TSV・テキストを新たに開くときから効きます。すでに開いているファイルは変わりません。
 shell.font-setup.title	セットアップ
 shell.font-setup.heading	ダウンロードフォント
 shell.font-setup.col.name	フォント名
@@ -1276,6 +1285,7 @@ shell.web-pdf.print-opened	PDF を新しいタブで開きました。ブラウ�
 shell.web-pdf.pictures-skipped	ブラウザー版では、色・枠・配布資料・ノート・アウトラインの印刷設定は PDF に反映されません。ページをそのまま PDF にしました
 shell.web-pdf.missing-glyphs	書体のデータが取れず、{count} 文字を PDF に入れられませんでした
 shell.host.export-not-allowed	この形式での書き出しは、使えないように設定されています。
+shell.host.local-save-refused	このパソコンには保存できませんでした。
 shell.infobar.signature.title	電子署名
 shell.infobar.signature.message	この文書には電子署名があります。編集して保存すると電子署名は削除されます。
 shell.infobar.signature.inspect	署名を確認…
@@ -1301,6 +1311,12 @@ shell.signature.trust.failed	確認に失敗しました
 shell.signature.report.digests	　対象部分のダイジェスト：{total} 件中 {matched} 件が一致
 shell.signature.report.detail	　・{what}：{state}
 shell.signature.report.more	　・ほか {count} 件
+shell.signature.report.uncovered	　署名が覆っていない部品：{count} 件（Microsoft Office は、このような文書を有効と判定します）
+shell.signature.report.uncovered-item	　・{what}
+shell.signature.report.content-type-changed	　署名したときと内容の種類（ContentType）が違う部品：{count} 件
+shell.signature.report.unlisted-relationships	　署名の後に足された関係：{count} 件（Microsoft Office は、このような文書を無効と判定します）
+shell.signature.report.duplicate-names	　大文字小文字だけ違う部品名が 2 つあります（パッケージとして正しくありません）：どちらが署名されているかは確かめていません
+shell.signature.report.uncovered-by-all	どの署名も覆っていない部品：{count} 件
 shell.signature.report.notice	確認したのは、署名値と、署名が対象にする部分のダイジェストの一致と、署名した証明書の信頼（OS の信頼のストアによる鎖・失効・有効期間）です。タイムスタンプと、署名が文書全体を対象にしているかは確認していないため、署名が有効であるという判定ではありません。編集後の状態は、保存したファイルを開き直して確認してください。
 shell.signature.result.consistent	署名値とダイジェストは一致しています
 shell.signature.result.mismatch	一致しない部分があります（署名の後で変更された可能性があります）
@@ -1384,7 +1400,7 @@ toolbar.customize.popular	よく使うコマンド
 toolbar.customize.set.align-h	左右の配置（左・中央・右と ▼）
 toolbar.customize.set.align-v	上下の配置（上・中央・下と ▼）
 toolbar.customize.all-scenes	すべての場面に追加
-settings.qat.customize	クイック アクセス ツール バーのカスタマイズ
+settings.qat.customize	ツールバーカスタマイズ
 review.accessibility-check	アクセシビリティ チェック…
 review.compatibility-check	互換性チェック…
 review.pii-check	個人情報の消し忘れの検査…
@@ -1401,16 +1417,25 @@ dicom.insert.hint	画像の上をドラッグすると、黒く塗る範囲を�
 dicom.insert.ranges	黒く塗る範囲
 dicom.insert.none	範囲はまだありません。
 dicom.insert.range-label	範囲 {no}　左 {x}　上 {y}　{width} × {height}
-dicom.insert.add	範囲を足す
-dicom.insert.delete	選んだ範囲を消す
-dicom.insert.x	左
-dicom.insert.y	上
-dicom.insert.width	幅
-dicom.insert.height	高さ
+dicom.rect.delete	削除
 dicom.insert.strip-dates	日付を取り除く（検査・シリーズ・撮影・内容の日付）
 dicom.insert.extra-tags	追加で取り除くタグ
-dicom.insert.extra-tags-hint	例: 0008,1040 0008,0070（空白か ; で区切ります。患者の名前・ID・生年月日・施設名などは、いつも取り除きます）
-dicom.insert.bad-tags	タグとして読めなかったもの（取り除きません）: {tags}
+dicom.tags.open	タグを選ぶ…
+dicom.tags.chosen	選んだタグ：{count} 個（患者名・ID・生年月日・施設名などは、いつも取り除きます）
+dicom.tags.title	追加で取り除くタグ
+dicom.tags.hint	チェックしたタグを取り除きます。灰色でチェック済みの行は、いつも取り除くタグです。※は個人情報になりうるタグです。
+dicom.tags.search	検索（タグ・名前・VR・値・種類）
+dicom.tags.all	すべて選択・すべて解除
+dicom.tags.col.tag	タグ
+dicom.tags.col.name	名前
+dicom.tags.col.vr	VR
+dicom.tags.col.value	値
+dicom.tags.col.kind	種類
+dicom.tags.category.patient	患者
+dicom.tags.category.institution	施設
+dicom.tags.category.date	日付
+dicom.tags.category.device	機器
+dicom.tags.category.other	その他
 dicom.insert.size	画像の大きさ: {width} × {height} 画素
 dicom.insert.note	学会発表・症例報告・研究資料のための挿入です。診断には使えません。黒く塗った所は画素ごと消え、元の画素は文書に残りません。
 dicom.insert.apply	挿入
@@ -1449,6 +1474,7 @@ shell.pdf.go	移動
 file.new-document	新しい文書
 file.new-workbook	新しいスプレッドシート
 file.new-presentation	新しいプレゼンテーション
+file.new-drawing	新しい図面
 file.close-window	ウィンドウを閉じる
 window.minimize	しまう
 app.services	サービス
@@ -1458,9 +1484,98 @@ shell.action.close	閉じる
 pii.remove	取り除く…
 pii.remove.what	取り除くもの：非表示のスライド {slides} 枚、非表示のシート {sheets} 枚、ノート {notes} 件、コメント {comments} 件。
 pii.remove.confirm	取り除きます。「元に戻す」で戻せます。よろしいですか？
+vsdx.read-only	Visio 図面は読み取り専用です。
+vsdx.preview	Visio プレビュー（読み取り専用）
+vsdx.page-error	この Visio のページは表示できません。
+vsdx.draft-unsupported	Visio 書き出しは、1ページの長方形・角丸長方形・楕円・ひし形・平行四辺形と、両端が図形に接続された直線に対応しています。
+vsdx.export-extension	ファイル名の拡張子に .vsdx を指定してください。
+edit.set-shape-label	図形ラベルを編集…
+vsdx.no-editable-labels	このページに編集できるラベルがありません。
+vsdx.edit-formatted-run	同じ書式の範囲内で編集
+vsdx.label-number	{page}ページ · ラベル {n} / {total}
+vsdx.save-label-copy	VSDXを別名保存
+vsdx.keep-original	元の図面を保つため、別の保存先を指定してください。
+vsdx.label-copy-saved	更新したVSDXを別名で保存しました。
+arrange.move-diagram-shapes	図形の移動・接続変更…
+vsdx.geometry-command-help	{page}ページ · 図形IDを指定（親座標・インチ・上向きが正）
+vsdx.geometry-command-error	move 図形ID 横移動 縦移動 または connect コネクタID begin/end 接続先ID を入力してください。
+vsdx.close-geometry-first	図形の編集を閉じてから、ラベルを編集してください。
+vsdx.close-label-first	ラベルの編集を閉じてから、図形を編集してください。
+vsdx.geometry-mode	図面の編集モード
+vsdx.geometry-apply	適用
+vsdx.geometry-applied	図面に反映しました。変更は別名で保存できます。
+vsdx.geometry-discard	変更を破棄
+vsdx.geometry-drop-target	接続先の図形の上に端点をドラッグしてください。
+vsdx.geometry-drag-help	図形または青い端点をドラッグ
+vsdx.hover-move	ドラッグで図形を移動できます
+vsdx.hover-endpoint	ドラッグで端点を付け替えられます
+vsdx.hover-formula	図形の位置が数式で固定されています
+vsdx.hover-connections	配線を保持できないため移動できません
+vsdx.hover-unsupported	この図形はドラッグで移動できません
+vsdx.stencil.title	ステンシル
+vsdx.stencil.subtitle	クリックで配置・続けて接続
+vsdx.stencil.section.shapes	基本フローチャート
+vsdx.stencil.section.connectors	コネクタ・選択
+vsdx.stencil.section.colors	塗りつぶしカラー
+vsdx.stencil.section.templates	テンプレートから開始
+vsdx.stencil.section.page	ページの大きさ
+vsdx.page.paper.a3	A3
+vsdx.page.paper.a4	A4
+vsdx.page.paper.a5	A5
+vsdx.page.paper.b4	B4
+vsdx.page.paper.b5	B5
+vsdx.page.paper.letter	Letter
+vsdx.page.paper.legal	Legal
+vsdx.page.landscape	横
+vsdx.page.portrait	縦
+vsdx.page.paper.custom	ユーザー定義
+vsdx.page-setup.title	ページ設定
+vsdx.page-setup.paper	用紙
+vsdx.page-setup.orientation	向き
+vsdx.page-setup.width	幅
+vsdx.page-setup.height	高さ
+vsdx.page-setup.unit	mm
+vsdx.page-setup.open	ページ設定…
+vsdx.stencil.process	処理
+vsdx.stencil.decision	判断
+vsdx.stencil.terminator	開始 / 終了
+vsdx.stencil.rounded	角丸処理
+vsdx.stencil.data	データ / 入出力
+vsdx.stencil.box	汎用ボックス
+vsdx.stencil.default.process	処理
+vsdx.stencil.default.decision	判断
+vsdx.stencil.default.start	開始
+vsdx.stencil.default.end	終了
+vsdx.stencil.default.rounded	サブ処理
+vsdx.stencil.default.data	データ
+vsdx.stencil.default.box	項目
+vsdx.stencil.auto-connect	選択図形に自動接続
+vsdx.stencil.tool.select	選択ツール
+vsdx.stencil.tool.arrow	矢印コネクタ
+vsdx.stencil.tool.double-arrow	双方向コネクタ
+vsdx.stencil.tool.line	直線コネクタ
+vsdx.template.basic-flow	基本フロー（4ステップ）
+vsdx.template.decision-flow	分岐フロー
+vsdx.template.step1	処理 1
+vsdx.template.step2	処理 2
+vsdx.template.approve	承認
+vsdx.template.revise	差戻し
+vsdx.guide.title	図面を作成
+vsdx.guide.step1	左のステンシルをクリックして図形を配置します
+vsdx.guide.step2	図形をダブルクリックしてラベルを入力できます
+vsdx.guide.step3	コネクタで図形同士を接続し、.vsdx で保存できます
+vsdx.drawing-1	図面 1
+_shell.drawing-1-vsdx	図面 1.vsdx
+vsdx.page	ページ
+file.save-format.vsdx	Visio 図面 (.vsdx)
 xdw.read-only	DocuWorks 文書は読み取り専用です。
 xdw.preview	DocuWorks プレビュー（読み取り専用）
 xdw.page-error	この DocuWorks のページは表示できません。
+xdw.error.invalid	DocuWorks 文書として読めません。
+xdw.error.protected	この DocuWorks 文書は保護されているため開けません。
+xdw.error.binder	この DocuWorks のバインダー（.xbd）には、表示できるページがありません。
+xdw.error.unsupported-drawing	対応していない描画が含まれています。
+xdw.error.limit	DocuWorks 文書が読み込みの上限を超えています。
 settings.document.marks	編集記号
 settings.document.marks-note	文書画面に常に表示する編集記号を選びます。¶ ボタンはここで選ばなかった記号も含めてすべて表示します。
 settings.spreadsheet.sheet-list	シート一覧
@@ -1469,7 +1584,12 @@ settings.spreadsheet.sheet-list-search-min-unit	枚以上
 settings.spreadsheet.sheet-list-note	シート一覧に検索欄を出す条件です。この数以上のシートがあるときに表示します（1 にすると常に表示します）。全角と半角の英数字、大文字と小文字は区別せずに探します。
 settings.spreadsheet.grid	グリッド
 settings.spreadsheet.limited-grid	限られたグリッド表示
-settings.spreadsheet.limited-grid-note	使っている範囲とその外側の少しの行・列だけを表示します。選択が端に近づくと、グリッドが広がります。オフのときは、これまでどおり表全体を表示します。
+settings.shapes.snap-to-grid	図形をグリッドに合わせる（矢印キーは選んだ図形を次のグリッド線まで動かす）
+settings.spreadsheet.limited-grid-note	表全体の代わりに、大きさの決まったグリッド（新しい表は 5 列・10 行）を表示します。最後の列の右と最後の行の下の＋で広げられ、グリッドより大きいデータを貼り付けても広がります。大きさはファイルに残ります。オフのときは、これまでどおり表全体を表示します。
+settings.spreadsheet.grid-default-columns	新しい表の列数
+settings.spreadsheet.grid-default-columns-unit	列
+settings.spreadsheet.grid-default-rows	新しい表の行数
+settings.spreadsheet.grid-default-rows-unit	行
 shell.back-to-start.label	スタート画面に戻る
 shell.keyboard-toolbar.hide	キーボードを閉じる
 shell.keyboard-toolbar.undo	元に戻す
@@ -1511,11 +1631,310 @@ view.jtd-gallery-loading	埋め込み画像を読み込んでいます…
 view.jtd-no-embedded-images	表示できる埋め込み画像がありません。本文はそのままです。
 view.jtd-omitted-sheets	 追加シート{count}件は表示・変換されません。
 view.jtd-omitted-objects	 埋め込み関連の格納領域{count}件は表示・変換されません。
+view.jtd-omitted-frames	 枠{count}件の位置は復元していません（本文の後ろに続けて表示しています）。
 file.jtd-read-only	一太郎文書は読み取り専用です
 file.edit-as-docx	文書（DOCX）に変換して編集
 file.edit-as-docx-done	文書（DOCX）に変換しました。未対応の書式・画像や一部の罫線は失われます。元の一太郎文書とは別に保存してください。
+file.save-extension-not-written	.{ext} の形式では保存できません。別の形式（.docx など）で保存してください。
 file.jtd-source-protected	一太郎形式には保存できません。元のファイルとは別に保存してください。
 file.export.docx	文書（DOCX）（表示中の内容、途中の罫線を除く）
 file.docx-done	文書（DOCX）に変換しました。途中の罫線、未対応の書式や画像は含まれません。
 file.export.html	HTML（表示中の内容、途中の罫線を除く）
 file.html-done	HTMLに変換しました。途中の罫線、未対応の書式や画像は含まれません。
+settings.ai	AI
+settings.associations	拡張子の関連付け
+settings.assoc.note	チェックした拡張子のファイルを、「ibisOffice で開く」の一覧に入れ、エクスプローラーでサムネイル（大きいアイコン）とプレビューを ibisOffice の描画で出します。チェックを外すと、すべて取り除き、ほかのアプリ（Office など）の設定が元に戻ります。
+settings.assoc.default-apps	既定のアプリを設定…
+settings.assoc.default-apps-note	既定で開くアプリは Windows の設定で選びます（ibisOffice が勝手に変えることはできません）。
+settings.assoc.explorer	エクスプローラー
+settings.assoc.thumbnail	サムネイルを出す
+settings.assoc.preview	プレビュー ウィンドウに出す
+settings.assoc.formats	ファイル形式と拡張子
+settings.assoc.other	他のアプリの設定あり
+settings.assoc.windows-only	この項目は Windows のものです。
+settings.assoc.docx	文書（Word 形式）
+settings.assoc.odt	文書（OpenDocument）
+settings.assoc.rtf	リッチ テキスト
+settings.assoc.markdown	Markdown
+settings.assoc.text	テキスト
+settings.assoc.xlsx	表計算（Excel 形式）
+settings.assoc.ods	表計算（OpenDocument）
+settings.assoc.csv	CSV・TSV
+settings.assoc.pptx	プレゼンテーション（PowerPoint 形式）
+settings.assoc.odp	プレゼンテーション（OpenDocument）
+settings.assoc.pdf	PDF
+settings.assoc.xps	XPS
+settings.assoc.ofd	OFD
+settings.assoc.xdw	DocuWorks
+settings.assoc.table-note	形式ごとに、エクスプローラーの「プログラムから開く」に ibisOffice を入れるか、サムネイルとプレビュー ウィンドウに ibisOffice で描いた中身を出すかを選びます。変更はすぐに反映されます。ダブルクリックで開くアプリ（既定のアプリ）は Windows の設定で選びます。
+settings.assoc.col-format	形式
+settings.assoc.col-open	プログラムから開く
+settings.assoc.col-thumbnail	サムネイル
+settings.assoc.col-preview	プレビュー
+settings.assoc.all	すべて
+settings.assoc.footnote	※ ほかのアプリ（Microsoft Office など）のサムネイル・プレビューが登録済みのため、既定ではオフにしています。オンにすると ibisOffice のものに置き換え、オフに戻すと元のアプリのものに戻します。
+settings.assoc.aria-open	{format}をプログラムから開くに入れる
+settings.assoc.aria-thumbnail	{format}のサムネイル
+settings.assoc.aria-preview	{format}のプレビュー
+settings.assoc.aria-all-open	すべての形式をプログラムから開くに入れる
+settings.assoc.aria-all-thumbnail	すべての形式のサムネイル
+settings.assoc.aria-all-preview	すべての形式のプレビュー
+settings.assoc.mac-note	ここに並ぶ形式のファイルを Finder で開くときの既定のアプリを、ibisOffice にできます。押すと macOS が確認を出します。元に戻すときは、Finder で対象のファイルを選び、「情報を見る」の「このアプリケーションで開く」から選び直してください。
+settings.assoc.mac-old-os	この Mac（macOS 11）では、アプリから既定のアプリを変えられません。Finder の「情報を見る」の「このアプリケーションで開く」で変えてください。
+settings.assoc.mac-current	既定：
+settings.assoc.mac-none	既定：なし
+settings.assoc.mac-set-default	ibisOffice を既定にする
+settings.assoc.mac-restore	元に戻す
+settings.assoc.android-note	Android では、ibisOffice が開く形式は端末の設定で決まります。既定になっている形式の解除はこの画面で行います（「デフォルトで開く」）。
+settings.assoc.android-open	デフォルトで開く設定を開く
+shell.ai.settings.connections	AI接続情報
+shell.ai.settings.add	追加
+shell.ai.settings.empty	AI接続情報がありません。追加すると、AIアシスタントが使えます。
+shell.ai.table.name	名前
+shell.ai.table.service	サービス
+shell.ai.table.status	状態
+shell.ai.table.delete	削除
+shell.ai.status.connected	接続済み
+shell.ai.status.untested	未テスト
+shell.ai.status.failed	接続エラー
+shell.ai.status.no-variable	変数なし
+shell.ai.service.openai	OpenAI
+shell.ai.service.claude	Claude
+shell.ai.service.gemini	Gemini
+shell.ai.service.compat	OpenAI 互換
+shell.ai.service.env	環境変数から読む
+shell.ai.apply.heading	AIが文章を変えるとき
+shell.ai.send.heading	送信
+shell.ai.apply.ask	変更案を見せて、適用を押す
+shell.ai.apply.auto	確認せず適用する
+shell.ai.log.heading	送信ログ
+shell.ai.log.record	送信ログの記録
+shell.ai.log.open	ログを開く
+shell.ai.log.folder-mac	Finder で表示
+shell.ai.log.folder-windows	エクスプローラーで表示
+shell.ai.log.folder-other	フォルダーを開く
+shell.ai.log.delete	ログを削除
+shell.ai.log.note	いつ・どこへ・何字・どの範囲を送ったかだけを残します。文書の内容とキーは残しません。
+shell.ai.log.delete.title	送信ログを削除
+shell.ai.log.delete.question	送信ログを削除しますか？
+shell.ai.log.delete.files	ログのファイル：{count} 個、{size}
+shell.ai.log.delete.warning	削除すると元に戻せません。
+shell.ai.delete.title	AI接続情報を削除
+shell.ai.delete.message	「{name}」を削除しますか？保管しているキーも消えます。
+shell.ai.dialog.title	AI接続情報編集
+shell.ai.dialog.service	サービス
+shell.ai.dialog.env	環境変数
+shell.ai.dialog.name	名前
+shell.ai.dialog.url	URL
+shell.ai.dialog.key	API キー
+shell.ai.dialog.model	モデル
+shell.ai.dialog.model-candidates	モデルの候補
+shell.ai.dialog.model-choose	候補から選ぶ
+shell.ai.dialog.test	テスト接続
+shell.ai.dialog.save	保存
+shell.ai.dialog.key-session	キーをこの PC に保存できなかったので、このアプリを閉じるまでだけ覚えます。
+shell.ai.dialog.key-lost	保存したキーを開けません（鍵のファイルが無いか、変更されています）。キーを入れ直してください。
+shell.ai.dialog.key-unset	キーが未設定です。入れ直してください。
+shell.ai.dialog.key-optional	キーは空でもかまいません。
+shell.ai.dialog.key-env-set	{name} が設定されています（値は表示しません）
+shell.ai.dialog.key-env-unset	{name} が設定されていません
+shell.ai.url-note	https:// か、この PC 上の http://localhost だけ使えます。
+shell.ai.url-note.private	社内のネットワークのアドレスです。送り先を確かめてください。
+shell.ai.url-error.empty	URL を入力してください。
+shell.ai.url-error.scheme	URL は https:// で始めてください。
+shell.ai.url-error.no-host	URL に接続先がありません。
+shell.ai.url-error.credentials	ユーザー名やパスワードを含む URL は使えません。
+shell.ai.url-error.plain-http	http:// が使えるのは、この PC 上の接続先（localhost）だけです。
+shell.ai.url-error.malformed	URL の形が正しくありません。
+shell.ai.test.title	テスト接続
+shell.ai.test.running	接続を確かめています…
+shell.ai.test.ok	接続できました（{model}、{millis} ms）
+shell.ai.test.ok-no-model	接続できました（{millis} ms）
+shell.ai.test.ok-models	接続できました（モデル {count} 個、{millis} ms）
+shell.ai.test.ok-unlisted	接続できました（{model}、{millis} ms）。ただしこのモデルは接続先の一覧にありません。
+shell.ai.save.question	接続エラーがあります。保存しますか？
+shell.ai.error.detail	詳細：{detail}
+shell.ai.error.key	接続できません。API キーが正しくないようです。
+shell.ai.error.key-lost	保存したキーを開けません。接続の設定でキーを入れ直してください。
+shell.ai.error.key-unset	キーが未設定です。接続の設定でキーを入れ直してください。
+shell.ai.error.unreachable	接続できません。接続先に届きません。
+shell.ai.error.timeout	接続できません。応答がありません。
+shell.ai.error.tls	接続できません。安全な接続を結べません。
+shell.ai.error.network	接続できません。
+shell.ai.error.not-found	接続できません。接続先かモデルの名前が見つかりません。
+shell.ai.error.model-not-found	接続できません。モデルが見つかりません。接続先にあるモデルの一覧から選び直してください。
+shell.ai.error.model-not-found-detail	{model}：接続先にあるモデルは {models} など
+shell.ai.error.model-unusable	このモデルは使えません。別のモデルを選んでください。
+shell.ai.error.rate-limit	接続できません。リクエストが多すぎます。しばらくしてからもう一度試してください。
+shell.ai.error.busy	接続できません。サービスが混み合っています。少し待つか、別のモデルを選んでください。
+shell.ai.error.server	接続できません。サービス側でエラーが起きています。
+shell.ai.error.redirect	接続できません。別の場所への転送は受け付けません。
+shell.ai.error.other	接続できません。
+shell.ai.error.address	接続できません。接続先のアドレスが使えません。
+shell.ai.error.no-variable	接続できません。環境変数が設定されていません。
+shell.ai.error.code	（{code}）
+xlsx.refresh-sbom-review	脆弱性レビューを更新…
+xlsx.refresh-sbom-review-failed	脆弱性レビューを更新できませんでした（{error}）
+xlsx.show-sbom-actions	脆弱性レビューの要対応を表示…
+xlsx.show-sbom-actions-failed	脆弱性レビューの要対応を開けませんでした（{error}）
+sidebar.ai-assistant	AIアシスタント
+shell.ai.title-button	AIアシスタント
+shell.ai.panel.empty-title	AIアシスタントを使うには
+shell.ai.panel.empty-note	AI接続情報を追加してください。
+shell.ai.panel.connect	接続設定
+shell.ai.panel.connection-settings	接続設定
+shell.ai.panel.empty-chat	メッセージを入力してください。
+shell.ai.panel.placeholder	AIに頼むことを入力
+shell.ai.panel.send-key	{keys} で送信
+shell.ai.panel.newline-key	{keys} で改行
+shell.ai.panel.model-loading	モデルを読み込み中…
+shell.ai.panel.model-other	ほかのモデル名を入力…
+shell.ai.panel.model-placeholder	モデル名を入力して Enter
+shell.ai.panel.model-list-failed	接続先のモデルの一覧を読めませんでした。よく使われるモデルを出しています（ほかの名前も入力できます）。
+shell.ai.panel.send	送信
+shell.ai.dialog.key-show	キーを表示
+shell.ai.dialog.key-hide	キーを隠す
+shell.ai.panel.waiting	…
+shell.ai.panel.retry	もう一度送る
+shell.ai.panel.stop	停止
+shell.ai.error.too-long	送れません。送る内容が多すぎます。範囲を狭めてください。
+shell.ai.error.too-long-detail	{characters} 字（上限 {limit} 字）
+shell.ai.error.service	AI のサービスからエラーが返りました。
+shell.ai.note.applied	適用しました：{tool}
+shell.ai.note.read	読み取り：{what}
+shell.ai.note.working	文書を読んでいます…
+shell.ai.proposal.title	変更案（{count} 件）
+shell.ai.proposal.apply	適用
+shell.ai.proposal.reject	やめる
+shell.ai.proposal.undo-note	適用の後は、元に戻す（Undo）で戻せます。
+shell.ai.error.tool-limit	AI がツールを呼ぶ回数の上限に達したので止めました。
+shell.ai.error.tool-limit-detail	{rounds} 往復まで
+shell.ai.proposal.now	今：{value}
+shell.ai.web-unavailable	AIアシスタントは、ブラウザー版では使えません。
+shell.ai.service.bedrock	Amazon Bedrock
+shell.ai.dialog.region	リージョン
+shell.ai.dialog.aws-note	AWS の認証情報は、環境変数（AWS_ACCESS_KEY_ID など）、プロファイル（AWS_PROFILE）、または aws sso login のサインインから、使うときに読みます。保存しません。
+shell.ai.error.aws-credentials	接続できません。AWS の認証情報が見つかりません。
+shell.ai.error.aws-sso-login	接続できません。AWS にサインインしてください（aws sso login）。
+shell.ai.error.no-model	接続できません。モデルを入力してください。
+settings.xml-views	XMLの表示定義
+settings.xml-views.note	このフォルダーに .view.json を追加し、XMLを開き直すと、一致する定義が適用されます。
+settings.xml-views.open	表示定義フォルダーを開く
+settings.xml-views.unavailable	アプリのデータフォルダーが見つかりません。
+settings.xml-views.failure	表示定義フォルダーを開けませんでした（{error}）
+xml-preview.definition-conflict	共有XML表示定義が競合しています（{files}）。共通フォルダーから不要な定義を外し、XMLを開き直してください。
+xml-preview.title	XMLのプレビュー
+xml-preview.read-only	読み取り専用のプレビューです
+xml-preview.close	閉じる
+shell.ai.panel.no-variable	{label}（変数なし）
+shell.ai.dialog.format	API の形式
+shell.ai.dialog.effort	推論の強さ
+shell.ai.format.auto	自動
+shell.ai.format.chat	Chat Completions
+shell.ai.format.responses	Responses
+shell.ai.effort.none	指定しない
+settings.assoc.linux-note	ここで選んだ形式のファイルを、ibisOffice で開けるようにします。~/.local/share/applications の ibisoffice.desktop と、~/.config/mimeapps.list の「追加の関連付け」を書きます（既定のアプリは変えません。チェックを外すと、その種類から ibisOffice を外します。ほかのアプリの設定には触れません）。
+settings.assoc.file-manager	ファイルマネージャー
+settings.assoc.thumbnail-linux	ファイルマネージャーに ibisOffice のサムネイルを出す
+settings.assoc.thumbnail-linux-note	~/.local/share/thumbnailers の ibisoffice.thumbnailer を書きます（Files・Nautilus・Nemo・Thunar などが読みます）。サムネイルは最初のページの絵です。
+settings.assoc.linux-failure	関連付けを書けませんでした（{error}）
+settings.assoc.footnote-linux	※ ほかのアプリ（LibreOffice など）のサムネイラーがその形式を担当しているため、サムネイルは既定ではオフにしています。オンにすると ~/.local/share/thumbnailers の ibisOffice のものを先に使い、オフに戻すと元のアプリのものに戻ります。
+settings.region	地域の設定（数・日付の読み方）
+settings.region.system	OS の設定に従う
+settings.region.note	打った文字・CSV・VALUE・DATEVALUE などを数や日付として読むときの小数点・桁区切り・日付の並びです。Excel と同じく、既定は OS の地域の設定に従います。
+settings.touch-mode	タッチ操作
+settings.touch-mode.auto	自動（今は：{now}）
+settings.touch-mode.touch	タッチ
+settings.touch-mode.mouse	マウス
+settings.touch-mode.now-touch	タッチ
+settings.touch-mode.now-mouse	マウス
+settings.touch-mode.note	ボタンやバーを指向けにするか、マウス向けにするかです。自動は、端末（スマートフォン・タブレット、ブラウザーの主なポインター、Windows のタブレット モード）と、最後に使ったもので決まります：指が離れるとタッチに、マウスを使うとマウスに戻ります。タッチかマウスを選ぶと固定されます。
+shell.ai.error.host-disabled	接続できません。AI の利用は管理者が許可していません。
+shell.ai.error.host-unauthorized	接続できません。AI を使う権限がありません。
+shell.ai.host-managed	AIアシスタントの使用は、管理者が設定します。
+shell.ai.panel.host-label	AI
+jtd.error.no-body	一太郎の本文が見つかりません（画像だけの文書、または未対応の形式です）。
+jtd.error.not-container	一太郎のファイルではありません。
+pdf.page-error	このページは表示できません。
+pdf.error.page-panic	ページの読み取り中に予期しない問題が起きました。
+image.out-of-memory	メモリ不足
+shell.save-loss.title	保存の確認
+shell.save-loss.message	.{ext} には保たれないものがあります：{list}。続けて .{ext} に保存しますか。
+shell.save-loss.continue	続ける
+pdf.copy-not-allowed	この PDF はコピーが許可されていません（所有者のパスワードで開くとコピーできます）。
+pdf.print-not-allowed	この PDF は印刷が許可されていません（所有者のパスワードで開くと印刷できます）。
+_shell.odf-protected-unsupported	パスワードで保護された OpenDocument 文書には対応していません。
+_shell.hwp-protected-unsupported	暗号化・配布用・DRM 付きの HWP 5.0 には対応していません。
+_shell.ppt-protected	この PowerPoint 97-2003（.ppt）のプレゼンテーションはパスワードで保護されています。
+_shell.xls-protected	この Excel 97-2003（.xls）のブックはパスワードで保護されています。
+_shell.encryption-unsupported	このファイルの暗号化の方式（{what}）には対応していません。
+_shell.encryption-damaged	暗号化されたファイルを読めません（{what}）。
+settings.momentum	慣性スクロールとバウンド（調整用）
+settings.momentum.note	指で弾いたあとの動きと、端でのバウンドの数値です（調整用の一時の設定。調整が終わると削除されます）。すぐに効きます。
+settings.momentum.rubber-band	端を引いたときのゴムの係数
+settings.momentum.deceleration	減速（1 ミリ秒あたりの残り。小さいほど早く止まる）
+settings.momentum.fling-speed	弾いたときの最高速（px/秒）
+settings.momentum.cap-time	最高速まで落とす時間（秒）
+settings.momentum.boost-ratio	連続で弾く加速に入る速さの割合
+settings.momentum.boost-factor	連続で弾いたときの最高速の倍率
+settings.momentum.spring-period	バウンドから戻る周期（秒）
+settings.momentum.reset	既定に戻す
+settings.momentum.release-limit	指を離したときの速さの上限（最高速の何倍まで）
+_shell.left-to-right-text-direction	左から右へ記述する
+_shell.right-to-left-text-direction	右から左へ記述する
+toolbar.customize.set.reading-order	記述の方向（左から右、右から左）
+shell.ai.verb.set	{object}を変更しました
+shell.ai.verb.insert	{object}を挿入しました
+shell.ai.verb.delete	{object}を削除しました
+shell.ai.verb.add	{object}を追加しました
+shell.ai.verb.copy	{object}をコピーしました
+shell.ai.verb.move	{object}を移動しました
+shell.ai.verb.replace	{object}を置換しました
+shell.ai.verb.show	{object}を表示しました
+shell.ai.verb.hide	{object}を非表示にしました
+shell.ai.verb.merge	{object}を結合しました
+shell.ai.verb.apply	{object}を適用しました
+shell.ai.object.sheet	シート
+shell.ai.object.cells	セル
+shell.ai.object.text	文字
+shell.ai.object.comment	コメント
+shell.ai.object.chart	グラフ
+shell.ai.object.table	表
+shell.ai.object.slide	スライド
+shell.ai.object.shape	図形
+shell.ai.object.rows	行
+shell.ai.object.columns	列
+shell.ai.object.table_cell	表のセル
+shell.ai.object.document_properties	文書のプロパティ
+shell.ai.object.picture	画像
+shell.ai.object.format	書式
+shell.ai.object.page_setup	ページ設定
+shell.ai.object.name	名前
+shell.ai.object.hyperlink	ハイパーリンク
+shell.ai.object.conditional_format	条件付き書式
+shell.ai.object.animation	アニメーション
+shell.ai.object.header_footer	ヘッダーまたはフッター
+shell.ai.object.text_box	テキスト ボックス
+shell.ai.object.watermark	透かし
+shell.ai.object.validation	入力規則
+shell.ai.object.transition	画面切り替え
+shell.ai.object.notes	ノート
+shell.ai.object.line	線
+shell.ai.object.fill	塗りつぶし
+shell.ai.object.sql_query	SQL クエリ
+shell.ai.did.other	文書を変更しました
+shell.ai.panel.to-bottom	最新のメッセージへ
+shell.ai.doing.set	{object}を変更しています
+shell.ai.doing.insert	{object}を挿入しています
+shell.ai.doing.delete	{object}を削除しています
+shell.ai.doing.add	{object}を追加しています
+shell.ai.doing.copy	{object}をコピーしています
+shell.ai.doing.move	{object}を移動しています
+shell.ai.doing.replace	{object}を置換しています
+shell.ai.doing.show	{object}を表示しています
+shell.ai.doing.hide	{object}を非表示にしています
+shell.ai.doing.merge	{object}を結合しています
+shell.ai.doing.apply	{object}を適用しています
+shell.ai.doing.read	{object}を読んでいます
+shell.ai.doing.other	文書を処理しています
+shell.ai.progress.n	処理中 {n}…

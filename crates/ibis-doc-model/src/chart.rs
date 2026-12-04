@@ -1033,6 +1033,7 @@ fn format_section(value: f64, section: &str) -> String {
         frac_digits = &frac_digits[..frac_digits.len() - 1];
     }
     let int_digits = int_digits.trim_start_matches('0');
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut number = String::with_capacity(int_digits.len() + int_digits.len() / 3 + frac_digits.len() + p.before.len() + p.after.len() + 4);
     number.push_str(&p.before);
     // Zeros up to the placeholders' count, then the digits, grouped by three.

@@ -13,7 +13,7 @@ use gpui_kit::*;
 use ibis_doc_model::{FlowCommand, FlowStyle, FlowStyles, ParaChange, StyleKind, flow_command};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -66,7 +66,7 @@ fn new_style_id(styles: &FlowStyles, name: &str) -> String {
 }
 
 #[ibis_office_macros::editor_ext(StyleNew)]
-impl SlideEditor {
+impl BaseEditor {
     fn input_with(&self, value: String, window: &mut Window, cx: &mut Context<Self>) -> Entity<InputState> {
         cx.new(|cx| {
             let mut s = InputState::new(window, cx);
@@ -272,7 +272,7 @@ impl SlideEditor {
                     ui.borrow_mut().insert(id.clone(), bounds);
                 })
         };
-        let row = |id: &str, label: &str, input: &Entity<InputState>| h_flex().gap_2().child(div().w(px(120.)).text_sm().child(text(label))).child(div().flex_1().child(mark(id, crate::shell::chrome::text_field(input).full_width().into_any_element())));
+        let row = |id: &str, label: &str, input: &Entity<InputState>| crate::shell::chrome::control_row(text(label), mark(id, crate::shell::chrome::text_field(input).full_width().into_any_element()));
         let toggle = |id: &'static str, label: &str, on: bool, f: fn(&mut NewStylePanel)| {
             mark(
                 id,
@@ -299,9 +299,9 @@ impl SlideEditor {
         body = body
             .child(h_flex().gap_2().items_center().child(div().w(px(120.)).text_sm().child(text("_shell.font"))).child(mark("font",crate::shell::chrome::panel_font_dropdown("panel-font-new-style",&p.font,cx))))
             // The size (pt): applied by 作成 only, so ▲▼ only change the number.
-            .child(h_flex().gap_2().child(div().w(px(120.)).text_sm().child(text("_shell.size"))).child(div().w(crate::shell::chrome::FIELD_WIDTH).flex_none().child(mark("size", crate::shell::chrome::text_field(&p.size).full_width().spinner("new-style-size", crate::shell::chrome::SpinnerSpec::new(1.0).steps(FONT_STEPS).range(1.0, 1638.0), cx, |_, _, _, _| {}).into_any_element()))))
+            .child(h_flex().gap_2().child(div().w(px(120.)).text_sm().child(text("_shell.size"))).child(div().w(crate::shell::chrome::FIELD_WIDTH).flex_none().child(mark("size", crate::shell::chrome::text_field(&p.size).full_width().spinner("new-style-size", crate::shell::chrome::SpinnerSpec::new(1.0, 6).steps(FONT_STEPS).range(1.0, 1638.0), cx, |_, _, _, _| {}).into_any_element()))))
             .child(h_flex().gap_2().child(div().w(px(120.)).text_sm().child(text("docx.common.color"))).child(div().w(crate::shell::chrome::FIELD_WIDTH).flex_none().child(mark("color", crate::shell::chrome::panel_color_field("new-style-color",&p.color,cx)))))
-            .child(h_flex().gap_1().child(toggle("bold", "_shell.bold", p.bold, |p| p.bold = !p.bold)).child(toggle("italic", "docx.common.italic", p.italic, |p| p.italic = !p.italic)))
+            .child(crate::shell::chrome::checkbox_row("", [toggle("bold", "_shell.bold", p.bold, |p| p.bold = !p.bold), toggle("italic", "docx.common.italic", p.italic, |p| p.italic = !p.italic)]))
             .child(div().h(px(8.)))
             .child(div().text_sm().child(crate::shell::i18n::format("fix.style-new.style-name-based", &[("name", &caret)])))
             .child(mark("rebase", crate::shell::chrome::input_dropdown("new-style-rebase",&p.rebase,style_names.clone(),cx)))
@@ -346,7 +346,7 @@ pub(crate) fn document_character_styles(doc: &ibis_doc_model::FlowDocument) -> V
 
 /// The style list's 文字スタイル submenu: the document's character styles
 /// (the caret's checked) and 文字スタイルの解除.
-pub(crate) fn char_style_entries(editor: &SlideEditor) -> Vec<crate::shell::chrome::MenuEntry> {
+pub(crate) fn char_style_entries(editor: &BaseEditor) -> Vec<crate::shell::chrome::MenuEntry> {
     use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
     let Some(doc) = editor.flow() else { return Vec::new() };
     let styles = document_character_styles(doc);
@@ -355,12 +355,19 @@ pub(crate) fn char_style_entries(editor: &SlideEditor) -> Vec<crate::shell::chro
         let at = if start != end && start.para == end.para { start.offset + 1 } else { start.offset };
         flow_command::paragraph(doc, start.para).and_then(|p| p.format_at(at).1)
     });
+    // The character styles of Word's gallery that the document lacks (強調, 太字...) follow: pressing one writes Word's definition into the document and applies it (K0144).
+    let missing: Vec<(String, String)> = ibis_formats::builtin_styles::gallery_missing(&doc.styles, StyleKind::Character, &[]).into_iter().map(|b| (b.style.name.clone(), super::toolbar::style_display_name(&b.style.name))).collect();
     let mut items: Vec<MenuEntry> = styles
         .into_iter()
+        .map(|(id, label)| (Some(id), label, String::new()))
+        .chain(missing.into_iter().map(|(name, label)| (None, label, name)))
         .zip(CHAR_STYLE_IDS)
-        .map(|((id, label), item)| {
-            let on = current.as_deref() == Some(id.as_str());
-            MenuItem::new(item, label).checked(on).on(move |this, _, cx| this.apply_char_style(Some(id.clone()), cx)).into()
+        .map(|((id, label, name), item)| {
+            let on = id.is_some() && current.as_deref() == id.as_deref();
+            MenuItem::new(item, label).checked(on).on(move |this, _, cx| match &id {
+                Some(id) => this.apply_char_style(Some(id.clone()), cx),
+                None => this.apply_builtin_char_style(&name, cx),
+            }).into()
         })
         .collect();
     if !items.is_empty() {
@@ -371,7 +378,25 @@ pub(crate) fn char_style_entries(editor: &SlideEditor) -> Vec<crate::shell::chro
 }
 
 #[ibis_office_macros::editor_ext(StyleNew2)]
-impl SlideEditor {
+impl BaseEditor {
+    /// The built-in character style `name` that the document lacks (強調...): Word's definition is written into the document and the style applied on the selection (or the word at the caret) as one edit (K0144).
+    pub(crate) fn apply_builtin_char_style(&mut self, name: &str, cx: &mut Context<Self>) {
+        let Some((start, end)) = self.ordered_selection() else { return };
+        let (start, end) = if start == end { self.word_at(start) } else { (start, end) };
+        if start == end {
+            return;
+        }
+        let Some((added, id)) = self.flow().and_then(|d| ibis_formats::builtin_styles::missing_for(&d.styles, name)) else { return };
+        let keep = self.text_selection();
+        let mut commands: Vec<FlowCommand> = added.into_iter().map(|(id, style)| FlowCommand::SetStyle { id, style: Some(style) }).collect();
+        commands.push(FlowCommand::SetCharacterStyle { from: start, to: end, style: Some(id) });
+        self.run_flow(commands, cx);
+        if let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut()) {
+            state.anchor = Some(a);
+            state.caret = Some(c);
+        }
+    }
+
     /// The character style `style` (or none) on the selection, or on the
     /// word at the caret (as Word applies one).
     pub(crate) fn apply_char_style(&mut self, style: Option<String>, cx: &mut Context<Self>) {

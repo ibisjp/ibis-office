@@ -116,7 +116,7 @@ fn laid_out(file: &str) -> Arc<Pagination> {
 
 #[cfg(windows)]
 fn laid_out(file: &str) -> Arc<Pagination> {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/corpus-report/docx").join(file);
+    let path = ibis_doc_model::test_fixture::require("corpus-report/docx").join(file);
     let mut presentation = ibis_formats::read(&std::fs::read(path).expect("the file")).expect("a document");
     let (_platform, mut cx) = crate::export::headless_app();
     cx.allow_parking();
@@ -174,6 +174,7 @@ fn near(actual: f32, expected: f32, tolerance: f32) -> bool {
 /// text to the next line's).
 #[cfg_attr(windows, test)]
 fn a10_text_that_cannot_sit_beside_a_table_starts_under_it() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for file in ["ftab-f2-full-center.docx", "ftab-f8-slot-15pt.docx"] {
         let pages = laid_out(file);
         let gs = glyphs(&pages.pages[0]);
@@ -186,6 +187,7 @@ fn a10_text_that_cannot_sit_beside_a_table_starts_under_it() {
 /// A10: the empty paragraphs go under the table (f5: eight of them; L00 to L01 is 9 lines).
 #[cfg_attr(windows, test)]
 fn a10_empty_paragraphs_go_under_the_table() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("ftab-f5-full-empties.docx");
     let gs = glyphs(&pages.pages[0]);
     let (l00, l01, l02) = (find(&gs, "L00"), find(&gs, "L01"), find(&gs, "L02"));
@@ -196,6 +198,7 @@ fn a10_empty_paragraphs_go_under_the_table() {
 /// T7: a page break in a table's cell adds no line (the same place for the paragraph after, one page).
 #[cfg_attr(windows, test)]
 fn t7_page_break_in_a_cell_adds_no_line() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let plain = laid_out("cellbreak-plain.docx");
     let after = find(&glyphs(&plain.pages[0]), "after");
     for file in ["cellbreak-start.docx", "cellbreak-both.docx"] {
@@ -209,6 +212,7 @@ fn t7_page_break_in_a_cell_adds_no_line() {
 /// paragraphs comes at the top of page 2, not at the foot of an added page).
 #[cfg_attr(windows, test)]
 fn f5_paragraph_moved_off_an_obstacle_page_is_laid_again() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for file in ["floats-a-b-1-empty.docx", "floats-a-b-3-empties.docx", "floats-a-b-5-empties.docx"] {
         let pages = laid_out(file);
         let on = pages.pages.iter().position(|p| glyphs(p).iter().any(|g| g.c == 'B')).expect("B");
@@ -221,6 +225,7 @@ fn f5_paragraph_moved_off_an_obstacle_page_is_laid_again() {
 /// the next page (Word; 033's last page was blank and the end of the text was not drawn). Every item is drawn, on two pages.
 #[cfg_attr(windows, test)]
 fn a_floating_row_taller_than_a_page_goes_on_to_the_next_page() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for (file, n) in [("floatrow-split-70.docx", 70), ("floatrow-split-120.docx", 120), ("floatrow-fits-30.docx", 30)] {
         let pages = laid_out(file);
         let drawn: Vec<String> = pages.pages.iter().map(|p| glyphs(p).iter().map(|g| g.c).collect::<String>()).collect();
@@ -239,6 +244,7 @@ fn a_floating_row_taller_than_a_page_goes_on_to_the_next_page() {
 /// or 36 pt. These are observed reference values, not a copy of the layout's font metrics.
 #[cfg_attr(windows, test)]
 fn line_multiples_on_a_grid_take_the_grids_the_text_needs() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let sizes = [9.0f32, 10.0, 10.5, 12.0, 14.0, 16.0, 18.0, 20.0, 24.0];
     for (file, pitch, single_grids) in [
         ("gridmult-linesAndChars-290.docx", 14.5f32, [1.0f32, 1.0, 1.0, 2.0, 2.0, 2.0, 2.0, 2.0, 3.0]),
@@ -284,6 +290,7 @@ fn line_multiples_on_a_grid_take_the_grids_the_text_needs() {
 /// `halfwidth-charspace.docx`: page 1 has charSpace 2061 (+0.503 pt), page 2 -4096 (-1.0 pt).
 #[cfg_attr(windows, test)]
 fn a_half_width_letter_of_a_fixed_font_takes_half_of_the_added_pitch() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("halfwidth-charspace.docx");
     assert_eq!(pages.pages.len(), 2);
     for (page, cs) in [(0, 2061.0f32 / 4096.0), (1, -1.0)] {
@@ -302,6 +309,7 @@ fn a_half_width_letter_of_a_fixed_font_takes_half_of_the_added_pitch() {
 /// is on page 2.
 #[cfg_attr(windows, test)]
 fn an_empty_footer_pushes_the_body_up() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("empty-footer-below-margin.docx");
     assert_eq!(pages.pages.len(), 2, "36 lines of 20 pt do not fit between the margin and the empty footer's line");
 }
@@ -311,6 +319,7 @@ fn an_empty_footer_pushes_the_body_up() {
 /// one only (D) and with a framed text and an empty one (E, the frame takes none). ibis counts one to three more (its ＭＳ 明朝 line is 13.5 pt, Word's 13.58).
 #[cfg_attr(windows, test)]
 fn the_footer_paragraphs_take_the_body_down_one_line_each() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("footer-trailing-empty-probe.docx");
     let lines_of = |section: usize, letter: char, footer_text: bool| -> f32 {
         let n = glyphs(&pages.pages[section * 2]).iter().filter(|g| g.c == letter).count();
@@ -331,6 +340,7 @@ fn the_footer_paragraphs_take_the_body_down_one_line_each() {
 /// "E" before a run to the one after it: the digits 5 pt more per character, the spaces 15 pt more in all without the setting and 30 pt with it.
 #[cfg_attr(windows, test)]
 fn a_half_width_space_takes_the_spacing_twice_with_the_balance_setting() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for (file, spaces_more) in [("spacing-charspace-size-probe.docx", 15.0f32), ("spacing-charspace-balance-probe.docx", 30.0)] {
         let pages = laid_out(file);
         for page in [0usize, 6] {
@@ -358,6 +368,7 @@ fn a_half_width_space_takes_the_spacing_twice_with_the_balance_setting() {
 /// 2.5 letters; the boundary is 0.35 x (the letters + 1) for the last words of 2 to 10 letters).
 #[cfg_attr(windows, test)]
 fn a_justified_line_takes_a_word_that_overflows_by_a_part_of_it() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("justify-shrink-lastword-compat15-probe.docx");
     let mut lines: Vec<(usize, i32, usize)> = Vec::new(); // (page, y, letters)
     for (n, page) in pages.pages.iter().enumerate() {
@@ -383,6 +394,7 @@ fn a_justified_line_takes_a_word_that_overflows_by_a_part_of_it() {
 /// `lone-space-run-between-latin-words.docx`: "Qqq", a space of its own run (`w:hint="eastAsia"`), "Zzz", against "Qqq Zzz" in one run; and the same with あ.
 #[cfg_attr(windows, test)]
 fn a_space_alone_in_its_run_between_latin_words_is_a_latin_space() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("lone-space-run-between-latin-words.docx");
     let gs = glyphs(&pages.pages[0]);
     let x_of = |y_index: usize, c: char| -> f32 {
@@ -401,6 +413,7 @@ fn a_space_alone_in_its_run_between_latin_words_is_a_latin_space() {
 /// steps of 0.5: with no closer 4.5 pt is the most taken; with ” 9.0, ’ 8.0, . and , 7.0, and the others 4.5).
 #[cfg_attr(windows, test)]
 fn a_justified_line_hangs_a_closing_quote_or_a_full_stop_at_its_end() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("justify-hang-closer-compat15-probe.docx");
     let mut lines: Vec<(usize, i32, usize)> = Vec::new(); // (page, y, letters)
     for (n, page) in pages.pages.iter().enumerate() {
@@ -431,6 +444,7 @@ fn a_justified_line_hangs_a_closing_quote_or_a_full_stop_at_its_end() {
 #[cfg(windows)]
 #[cfg_attr(windows, test)]
 fn an_installed_proportional_ms_typeface_has_its_own_advances_by_either_name() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("ms-p-fonts-english-names.docx");
     let gs = glyphs(&pages.pages[0]);
     let mut ys: Vec<f32> = gs.iter().map(|g| g.y).collect();
@@ -457,6 +471,7 @@ fn an_installed_proportional_ms_typeface_has_its_own_advances_by_either_name() {
 /// (12 pt), that is 1 and 2.5 characters in; with 0 or none it starts at 87.024, 25 pt in.
 #[cfg_attr(windows, test)]
 fn a_first_line_count_of_characters_wins_over_the_first_line_length() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("distribute-first-line-chars-probe.docx");
     let gs = glyphs(&pages.pages[0]);
     let mut starts: Vec<(f32, f32)> = gs.iter().filter(|g| g.c == 'あ').map(|g| (g.y, g.x)).collect(); // i18n-ok（試験の文書の文字）
@@ -477,6 +492,7 @@ fn a_first_line_count_of_characters_wins_over_the_first_line_length() {
 /// run of 9 pt then one of 12 pt 9.01 and 22.45.
 #[cfg_attr(windows, test)]
 fn a_first_line_character_is_the_first_runs_size_plus_its_spacing() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("first-line-chars-unit-probe.docx");
     let gs = glyphs(&pages.pages[0]);
     let mut lines: Vec<(f32, f32)> = Vec::new(); // (y, x of the first glyph)
@@ -499,6 +515,7 @@ fn a_first_line_character_is_the_first_runs_size_plus_its_spacing() {
 /// short, 3, 6, 8 and 9 paragraphs; and in modes 11 and 14 only when it fits (the first).
 #[cfg_attr(windows, test)]
 fn the_squeeze_limit_of_automatic_spaces_is_by_their_number_and_the_last_word() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let taken = |file: &str, kanji_in_line: usize| -> usize {
         let pages = laid_out(file);
         let mut lines: Vec<(f32, Vec<char>)> = Vec::new();
@@ -528,6 +545,7 @@ fn the_squeeze_limit_of_automatic_spaces_is_by_their_number_and_the_last_word() 
 /// `list-number-ms-gothic-baseline.docx`.
 #[cfg_attr(windows, test)]
 fn a_numbered_line_of_ms_gothic_has_its_baseline_where_a_plain_line_has_it() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("list-number-ms-gothic-baseline.docx");
     let gs = glyphs(&pages.pages[0]);
     let (a, b, c) = (find(&gs, "補講の実施"), find(&gs, "補講の上限"), find(&gs, "補講の方法")); // i18n-ok（試験の文書の文字）
@@ -539,6 +557,7 @@ fn a_numbered_line_of_ms_gothic_has_its_baseline_where_a_plain_line_has_it() {
 /// cell hanging, none fewer). `cell-closer-does-not-hang.docx`: 19 full-width characters and ）, in a cell with room for 19.5.
 #[cfg_attr(windows, test)]
 fn a_closing_bracket_does_not_hang_past_the_edge_of_a_cell() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("cell-closer-does-not-hang.docx");
     let gs = glyphs(&pages.pages[0]);
     let (first, last, closer) = (find(&gs, "あ"), find(&gs, "て"), find(&gs, "）")); // i18n-ok（試験の文書の文字）
@@ -556,6 +575,7 @@ fn a_closing_bracket_does_not_hang_past_the_edge_of_a_cell() {
 /// 330 lines are the same in ibisOffice. Here the two sides of the boundary in 12 of the 30 settings (the widest line that took the word, the next one that did not).
 #[cfg_attr(windows, test)]
 fn a_justified_line_takes_its_last_word_as_far_as_word_does() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("justify-shrink-boundary-compat15-probe.docx");
     let gs: Vec<Glyph> = pages.pages.iter().flat_map(|p| glyphs(p)).collect();
     let at = |text: &str, from: usize| -> usize {
@@ -602,6 +622,7 @@ fn a_justified_line_takes_its_last_word_as_far_as_word_does() {
 /// paragraph (the section after it continuous), two lines.
 #[cfg_attr(windows, test)]
 fn an_empty_paragraph_that_carries_a_continuous_section_break_takes_no_room() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("continuous-break-paragraph-no-height.docx");
     let gs = glyphs(&pages.pages[0]);
     let (a, b, c, d) = (find(&gs, "あ"), find(&gs, "い"), find(&gs, "う"), find(&gs, "え")); // i18n-ok（試験の文書の文字）
@@ -614,6 +635,7 @@ fn an_empty_paragraph_that_carries_a_continuous_section_break_takes_no_room() {
 /// `justify-shrink-boundary-compat15-probe.docx` (P093, P079, P244, P190: each takes its last word on the first line there) without the words after it.
 #[cfg_attr(windows, test)]
 fn a_paragraphs_last_word_taken_by_narrowing_is_drawn_narrowed() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let alone: Vec<Glyph> = laid_out("justify-shrink-paragraph-last-word-compat15.docx").pages.iter().flat_map(|p| glyphs(p)).collect();
     let with_more: Vec<Glyph> = laid_out("justify-shrink-boundary-compat15-probe.docx").pages.iter().flat_map(|p| glyphs(p)).collect();
     let at = |gs: &[Glyph], text: &str, from: usize| -> usize {
@@ -636,6 +658,7 @@ fn a_paragraphs_last_word_taken_by_narrowing_is_drawn_narrowed() {
 /// `vertical-bold-ms-heading.docx`: a bold heading and a plain line in each font.
 #[cfg_attr(windows, test)]
 fn a_bold_ms_line_of_vertical_writing_is_turned_down_the_page() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("vertical-bold-ms-heading.docx");
     let page = &pages.pages[0];
     // `glyphs` reads the squeezed (`Item::Scaled`) characters too.
@@ -662,6 +685,7 @@ fn a_bold_ms_line_of_vertical_writing_is_turned_down_the_page() {
 /// `issue54-symbols.docx`, ＭＳ 明朝 14 pt: the second line is ‘ to ⑩, 34 characters, and the third starts with ⑪; ibisOffice broke before ⇒ and left 175 pt empty).
 #[cfg_attr(windows, test)]
 fn a_run_of_symbols_is_broken_where_the_line_ends_not_at_the_reference_mark() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("issue54-symbols.docx");
     let gs = glyphs(&pages.pages[0]);
     let at = |c: char| gs.iter().find(|g| g.c == c).unwrap_or_else(|| panic!("{c} is drawn"));
@@ -676,6 +700,7 @@ fn a_run_of_symbols_is_broken_where_the_line_ends_not_at_the_reference_mark() {
 /// `horizontal-section-before-vertical-section.docx`: あ、い in ＭＳ Ｐ明朝 12 pt in a horizontal section, then a `tbRl` one; the stop is 0.664 em there.
 #[cfg_attr(windows, test)]
 fn a_horizontal_section_before_a_vertical_one_sets_its_characters_by_their_own_widths() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("horizontal-section-before-vertical-section.docx");
     let gs = glyphs(&pages.pages[0]);
     let x = |c: char| gs.iter().find(|g| g.c == c).unwrap_or_else(|| panic!("{c} is drawn")).x;
@@ -687,6 +712,7 @@ fn a_horizontal_section_before_a_vertical_one_sets_its_characters_by_their_own_w
 /// is the same (`star-break-probe.pptx`), Excel breaks after ※ (`line_break::tests`).
 #[cfg_attr(windows, test)]
 fn a_line_does_not_break_next_to_the_reference_mark_between_latin_letters() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("star-break-probe.docx");
     let gs: Vec<Glyph> = pages.pages.iter().flat_map(|p| glyphs(p)).collect();
     let marks: Vec<usize> = (1..gs.len() - 1).filter(|&i| gs[i].c == '※' && gs[i - 1].c.is_ascii_lowercase() && gs[i + 1].c.is_ascii_lowercase()).collect();
@@ -757,6 +783,7 @@ fn a_bullet_of_the_menu_is_saved_as_words_wingdings_code() {
 /// `w:kern` 2 in the defaults: 漢．・漢 sets ． 7.1 pt wide, 漢・「漢 sets ・ 7.1 pt; 漢・」漢, 漢！・漢 and 漢・・漢 keep the full 14 pt).
 #[cfg_attr(windows, test)]
 fn a_stop_or_a_closing_bracket_before_the_middle_dot_is_squeezed() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("pair-middle-dot-probe.docx");
     let gs = glyphs(&pages.pages[0]);
     let step = |a: char, b: char| -> f32 {
@@ -776,6 +803,7 @@ fn a_stop_or_a_closing_bracket_before_the_middle_dot_is_squeezed() {
 /// あ（い）（う）「え」「お」、「か」。『き』く in ＭＳ 明朝 10.5 pt: the line ends 194.4 and 231.3 pt from the margin, 7 pairs of 5.25 pt apart).
 #[cfg_attr(windows, test)]
 fn closing_brackets_are_squeezed_in_a_document_with_no_styles_part_only() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let end = |name: &str| {
         let pages = laid_out(name);
         let gs = glyphs(&pages.pages[0]);
@@ -792,6 +820,7 @@ fn closing_brackets_are_squeezed_in_a_document_with_no_styles_part_only() {
 /// margin of 851 twips and 43 with 300; a page number alone 42 with both; a page number and an empty paragraph, or two empty paragraphs, 41).
 #[cfg_attr(windows, test)]
 fn a_footer_takes_its_height_off_the_body_with_its_empty_paragraphs() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("footer-bottom-room-probe.docx");
     let text_of = |page: &Page| -> String { glyphs(page).iter().map(|g| g.c).collect() };
     let texts: Vec<String> = pages.pages.iter().map(text_of).collect();
@@ -815,6 +844,7 @@ fn a_footer_takes_its_height_off_the_body_with_its_empty_paragraphs() {
 /// `line-multiple-below-one-off-grid.docx`: four paragraphs each of 0.9 and 1.0 lines (and of 0.8, not checked).
 #[cfg_attr(windows, test)]
 fn a_multiple_below_one_shortens_the_line() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("line-multiple-below-one-off-grid.docx");
     let gs = glyphs(&pages.pages[0]);
     let y = |text: &str| find(&gs, text);
@@ -831,6 +861,7 @@ fn a_multiple_below_one_shortens_the_line() {
 /// under it, a right-aligned date line of 35 characters (367 pt, wider than the room beside the box) is one line.
 #[cfg_attr(windows, test)]
 fn an_autofit_text_box_keeps_the_text_off_only_as_high_as_its_text() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("autofit-textbox-wrap-height.docx");
     let gs = glyphs(&pages.pages[0]);
     let gap = find(&gs, "次の段落") - find(&gs, "年"); // i18n-ok（試験の文書の中の語。UI の文字ではない）
@@ -844,6 +875,7 @@ fn an_autofit_text_box_keeps_the_text_off_only_as_high_as_its_text() {
 /// Times New Roman 12.07). A table's cell is not covered.
 #[cfg_attr(windows, test)]
 fn an_empty_paragraph_is_as_high_as_its_latin_typeface() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("emptyline-century-default.docx");
     let gs = glyphs(&pages.pages[0]);
     let want = [75.86f32, 75.72, 80.79, 75.72, 78.74, 84.72, 80.79, 72.96];
@@ -861,6 +893,7 @@ fn an_empty_paragraph_is_as_high_as_its_latin_typeface() {
 #[cfg_attr(windows, test)]
 #[cfg_attr(windows, ignore = "uses the platform headless GPU renderer; run explicitly with --ignored")]
 fn inline_picture_stretches_to_the_explicit_frame_when_rendered() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../");
     let source = root.join("test/corpus-report/docx/inline-picture-stretched-frame.docx");
     let bytes = std::fs::read(source).unwrap();
@@ -881,7 +914,7 @@ fn inline_picture_stretches_to_the_explicit_frame_when_rendered() {
         color: Default::default(),
         handout: None,
         frame: false,
-        handout_landscape: false, paper: None, fit_paper: true,
+        handout_landscape: false, dpi: 0, paper: None, fit_paper: true,
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
@@ -916,6 +949,7 @@ fn inline_picture_stretches_to_the_explicit_frame_when_rendered() {
 /// lines, two lines each; the baseline is 0.797 to 0.813 of the line's height down, the spread being 600 dpi pixels). The constant is Word's.
 #[cfg_attr(windows, test)]
 fn an_exact_line_has_its_baseline_eight_tenths_down() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("exact-baseline-sweep.docx");
     let gs = glyphs(&pages.pages[0]);
     let mut top = 56.7f32;
@@ -935,6 +969,7 @@ fn an_exact_line_has_its_baseline_eight_tenths_down() {
 /// `k` x 0.1 pt past the foot; it stays on the page for k <= 0 and goes to the next one from k = 1.
 #[cfg_attr(windows, test)]
 fn an_exact_line_stays_only_while_its_box_fits_the_page() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for file in ["exactfoot-century-8pt", "exactfoot-century-10-5pt", "exactfoot-mincho-8pt", "exactfoot-mincho-10-5pt", "exactfootgrid-century-8pt", "exactfootgrid-mincho-8pt"] {
         let pages = laid_out(&format!("{file}.docx"));
         let texts: Vec<String> = pages.pages.iter().map(|p| glyphs(p).iter().map(|g| g.c).collect()).collect();
@@ -952,6 +987,7 @@ fn an_exact_line_stays_only_while_its_box_fits_the_page() {
 /// difference of 0.793 pt, not 0.4; the first あ to the second 133.36 and 117.38 pt).
 #[cfg_attr(windows, test)]
 fn a_runs_character_spacing_counts_twice_on_the_character_grid() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("gridspacing-halfwidth-probe.docx");
     let mut kana: Vec<(f32, f32)> = glyphs(&pages.pages[0]).iter().filter(|g| g.c == '\u{3042}').map(|g| (g.y, g.x)).collect();
     kana.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
@@ -967,6 +1003,7 @@ fn a_runs_character_spacing_counts_twice_on_the_character_grid() {
 /// swiss, modern, script, decorative, unspecified and panose-only ones are Calibri). Where those are not installed, Times New Roman and Arial stand in.
 #[cfg_attr(windows, test)]
 fn a_missing_typeface_is_drawn_with_cambria_for_roman_and_with_calibri_otherwise() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("missing-font-fonttable-family.docx");
     let family_of = |word: &str| -> String {
         pages.pages[0].items.iter().find_map(|item| match item {
@@ -985,6 +1022,7 @@ fn a_missing_typeface_is_drawn_with_cambria_for_roman_and_with_calibri_otherwise
 /// PDFs of `missing-font-ctx-{plain,fonttable,theme,both}.docx`: Zzqx, Zzqy, BIZ UDMincho and Zzqz; "Noto Sans JP", which Word itself knows, is Calibri and not met).
 #[cfg_attr(windows, test)]
 fn a_missing_typeface_the_font_table_does_not_list_is_drawn_with_cambria() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for file in ["plain", "fonttable", "theme", "both"] {
         let pages = laid_out(&format!("missing-font-ctx-{file}.docx"));
         let family = pages.pages[0].items.iter().find_map(|item| match item {
@@ -1002,6 +1040,7 @@ fn a_missing_typeface_the_font_table_does_not_list_is_drawn_with_cambria() {
 /// (14.5 pt x the multiple: 16.68, 21.75, 29.0, 36.25), not whole grids.
 #[cfg_attr(windows, test)]
 fn a_multiple_of_lines_in_a_cell_is_the_grid_times_the_multiple() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("cellgrid-multiple-12pt-grid281.docx");
     let gs = glyphs(&pages.pages[0]);
     for (a, b) in [("R0", "R1"), ("R1", "R2"), ("R2", "R3")] {
@@ -1027,6 +1066,7 @@ fn a_multiple_of_lines_in_a_cell_is_the_grid_times_the_multiple() {
 /// its rows are the `w:trHeight`, 20 pt, not the 29 pt of two grids).
 #[cfg_attr(windows, test)]
 fn a_cell_with_do_not_snap_to_grid_in_cell_still_has_the_grid_times_the_multiple() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("cellgrid-donotsnap-10pt5-grid290.docx");
     let gs = glyphs(&pages.pages[0]);
     for (a, b) in [("R0", "R1"), ("R1", "R2"), ("R2", "R3"), ("R3", "R4")] {
@@ -1041,6 +1081,7 @@ fn a_cell_with_do_not_snap_to_grid_in_cell_still_has_the_grid_times_the_multiple
 /// 29, 36.25; in the body 72.48 and 81.12 for 1 and 1.15).
 #[cfg_attr(windows, test)]
 fn empty_paragraphs_of_a_multiple_are_the_grid_times_the_multiple() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("cellgrid-empty-multiple-gothic10-grid290.docx");
     let gs = glyphs(&pages.pages[0]);
     for (a, b, want) in [("T0", "T1", 72.62f32), ("T1", "T2", 81.12), ("T2", "T3", 101.55), ("T3", "T4", 130.58), ("T4", "T5", 159.48), ("B0", "B1", 72.48), ("B1", "B2", 81.12)] {
@@ -1056,6 +1097,7 @@ fn empty_paragraphs_of_a_multiple_are_the_grid_times_the_multiple() {
 /// the baselines of one row to the next are asserted.
 #[cfg_attr(windows, test)]
 fn text_sits_in_a_row_as_a_box_of_the_lines_height() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("cellrow-valign-exact-gothic10-grid290.docx");
     let gs = glyphs(&pages.pages[0]);
     let word = [774.84f32, 750.46, 726.1, 713.14, 667.06, 621.1, 607.3, 583.54, 559.63, 545.59, 500.11, 454.63, 440.95, 417.43, 393.77, 379.25, 334.01, 288.77, 273.17, 250.73, 228.17, 211.46, 167.3, 123.14];
@@ -1071,6 +1113,7 @@ fn text_sits_in_a_row_as_a_box_of_the_lines_height() {
 /// without a grid, with a line grid and with a character grid without `w:charSpace`; the Latin letters of the same paragraph 5.0 pt each, Z to W 55.56 pt).
 #[cfg_attr(windows, test)]
 fn spacing_counts_twice_on_double_byte_characters_with_balance_single_byte_double_byte_width() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("spacing-balance-grid-probe.docx");
     for page in 0..3 {
         let gs = glyphs(&pages.pages[page]);
@@ -1088,6 +1131,7 @@ fn spacing_counts_twice_on_double_byte_characters_with_balance_single_byte_doubl
 /// 0.03 pt (20 twips 12.48, 53 15.80, 100 20.51, 158 26.30, 200 30.50 pt); the eight Century letters of the same run pitch 1 x.
 #[cfg_attr(windows, test)]
 fn spacing_is_not_rounded_to_pixels_on_double_byte_characters() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("spacing-twips-rounding-probe.docx");
     let gs = glyphs(&pages.pages[0]);
     let mut rows: Vec<Vec<&Glyph>> = Vec::new();
@@ -1112,6 +1156,7 @@ fn spacing_is_not_rounded_to_pixels_on_double_byte_characters() {
 /// 13.68 pt).
 #[cfg_attr(windows, test)]
 fn a_whitespace_run_does_not_raise_the_line_of_other_text() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("line-height-whitespace-run-probe.docx");
     let gs = glyphs(&pages.pages[0]);
     let y = |n: usize| find(&gs, &format!("T{n:02}"));
@@ -1134,6 +1179,7 @@ fn a_whitespace_run_does_not_raise_the_line_of_other_text() {
 /// probe's default font (Word 61 lines, here 62; not understood yet), while the even page's 63 lines are Word's.
 #[cfg_attr(windows, test)]
 fn an_even_page_with_a_framed_page_number_has_a_one_line_footer() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("even-footer-framed-number-probe.docx");
     // Each line of the body is `L` and its number: the lines are counted by their `L` (the characters do not come as one `Item::Text` a line here).
     let lines_on = |n: usize| -> usize { glyphs(&pages.pages[n]).iter().filter(|g| g.c == 'L').count() };
@@ -1148,6 +1194,7 @@ fn an_even_page_with_a_framed_page_number_has_a_one_line_footer() {
 /// 10.5 pt mark with a 20 pt or a 14 pt space 27.24, a 20 pt mark with a 10.5 pt space 39.51).
 #[cfg_attr(windows, test)]
 fn a_line_of_whitespace_only_is_as_high_as_the_paragraph_mark() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("whitespace-only-line-probe.docx");
     let gs = glyphs(&pages.pages[0]);
     // (the case's number, Word's distance from the line of T before it to the line of T after the spaces-only paragraph)
@@ -1165,6 +1212,7 @@ fn a_line_of_whitespace_only_is_as_high_as_the_paragraph_mark() {
 /// `whitespace-only-header-probe.docx`: the first line of the body, 10.5 pt, has its baseline 54.46 pt from the top of the page; corpus 023's page 40).
 #[cfg_attr(windows, test)]
 fn a_header_of_a_whitespace_only_line_is_as_high_as_its_paragraph_mark() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("whitespace-only-header-probe.docx");
     let gs = glyphs(&pages.pages[0]);
     let y = find(&gs, "H00");
@@ -1177,6 +1225,7 @@ fn a_header_of_a_whitespace_only_line_is_as_high_as_its_paragraph_mark() {
 /// 1.0 em down); on the 16.75 pt grid 5.52 / 4.58 / 3.96 pt ((grid - 1 em) / 2 + 0.87 em down).
 #[cfg_attr(windows, test)]
 fn the_baseline_of_a_single_ms_line_sits_a_whole_em_down() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("ms-single-line-baseline-before-exact-probe.docx");
     let gs = glyphs(&pages.pages[0]);
     let word = [12.0f32, 21.6, 12.72, 22.32, 13.08, 22.68, 15.12, 24.72, 14.18, 23.76, 13.56, 23.16];
@@ -1192,6 +1241,7 @@ fn the_baseline_of_a_single_ms_line_sits_a_whole_em_down() {
 /// `make_kinsoku_probe.py squeeze`). The characters of each case's first line, as Word ends it.
 #[cfg_attr(windows, test)]
 fn the_automatic_spaces_are_squeezed_to_take_one_more_character() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for (file, want) in [
         ("kinsoku-squeeze-both.docx", [("W018", 52), ("W022", 52), ("W050", 50), ("W083", 49)]),
         ("kinsoku-squeeze-distribute.docx", [("W018", 51), ("W022", 52), ("W050", 50), ("W083", 49)]),
@@ -1227,6 +1277,7 @@ fn lines_of(page: &Page, keep: impl Fn(char) -> bool) -> Vec<(f32, Vec<Glyph>)> 
 /// followed by the spaces; before, the first one's last line was narrowed by the hanging spaces' width).
 #[cfg_attr(windows, test)]
 fn a_justified_paragraph_that_ends_in_hanging_spaces_has_its_last_line_as_one_without_them() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("justify-trailing-ideographic-spaces.docx");
     let lines = lines_of(&pages.pages[0], |c| c != '\u{3000}' && c != ' ');
     assert!(lines.len() >= 4 && lines.len() % 2 == 0, "two paragraphs of as many lines each: {} lines", lines.len());
@@ -1242,6 +1293,7 @@ fn a_justified_paragraph_that_ends_in_hanging_spaces_has_its_last_line_as_one_wi
 /// up to the character before the stop, which stands past it.
 #[cfg_attr(windows, test)]
 fn a_justified_line_with_a_hanging_stop_is_flush_up_to_the_character_before_it() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("justify-hanging-stops.docx");
     let lines = lines_of(&pages.pages[0], |_| true);
     assert!(lines.len() >= 3, "{} lines", lines.len());
@@ -1256,6 +1308,7 @@ fn a_justified_line_with_a_hanging_stop_is_flush_up_to_the_character_before_it()
 /// beside them is between the two, not under the second.
 #[cfg_attr(windows, test)]
 fn text_goes_between_two_wrapped_shapes_anchored_in_one_paragraph() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("two-wrapped-shapes.docx");
     let lines = lines_of(&pages.pages[0], |c| !c.is_ascii());
     let (left, right) = (72.0 + 100.0, 595.3 - 72.0 - 100.0);
@@ -1271,6 +1324,7 @@ fn text_goes_between_two_wrapped_shapes_anchored_in_one_paragraph() {
 /// from the top): page 1 has none there, page 2 has it.
 #[cfg_attr(windows, test)]
 fn a_shape_set_from_the_page_makes_its_hole_on_its_own_page_only() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("page-shape-on-page2.docx");
     assert!(pages.pages.len() >= 2, "{} pages", pages.pages.len());
     let on_first = lines_of(&pages.pages[0], |c| !c.is_ascii() || c.is_ascii_digit());
@@ -1290,6 +1344,7 @@ fn a_shape_set_from_the_page_makes_its_hole_on_its_own_page_only() {
 /// only the second.
 #[cfg_attr(windows, test)]
 fn a_run_of_headings_kept_with_the_next_moves_together() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("keep-next-chain.docx");
     let page_of = |text: &str| {
         let want: Vec<char> = text.chars().collect();
@@ -1307,6 +1362,7 @@ fn a_run_of_headings_kept_with_the_next_moves_together() {
 /// its text; nothing of it is drawn under the foot of page 1 (before, all of it was drawn with the first row, down past the paper's edge, and page 2's cell was empty).
 #[cfg_attr(windows, test)]
 fn a_cell_merged_down_over_a_page_end_goes_on_with_its_rows() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("vmerge-across-pages.docx");
     assert!(pages.pages.len() >= 2, "{} pages", pages.pages.len());
     let foot = pages.pages[0].height - 72.0;
@@ -1322,6 +1378,7 @@ fn a_cell_merged_down_over_a_page_end_goes_on_with_its_rows() {
 /// page, none is drawn under the foot of a page, and the last note is drawn.
 #[cfg_attr(windows, test)]
 fn the_endnotes_of_a_section_that_do_not_fit_go_on_in_the_next_page() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("endnotes-overflow.docx");
     assert!(pages.pages.len() >= 2, "{} pages", pages.pages.len());
     for (n, page) in pages.pages.iter().enumerate() {
@@ -1343,6 +1400,7 @@ fn the_endnotes_of_a_section_that_do_not_fit_go_on_in_the_next_page() {
 /// after them stands where it stands in the same text without them (`combining-chars.docx`: two lines, the second without the marks).
 #[cfg_attr(windows, test)]
 fn a_combining_mark_and_a_variation_selector_take_no_room() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("combining-chars.docx");
     let lines = lines_of(&pages.pages[0], |_| true);
     assert_eq!(lines.len(), 2, "{} lines", lines.len());
@@ -1359,6 +1417,7 @@ fn a_combining_mark_and_a_variation_selector_take_no_room() {
 /// before, with only a closing character before an opening one squeezed, the line was 333 pt and よ went down alone to the line below).
 #[cfg_attr(windows, test)]
 fn a_line_with_two_bracket_pairs_squeezes_both_and_keeps_its_last_character() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("squeeze-bracket-pairs-left.docx");
     let lines = lines_of(&pages.pages[0], |c| c != '\u{3000}');
     assert_eq!(lines.len(), 2, "{} lines", lines.len());
@@ -1373,6 +1432,7 @@ fn a_line_with_two_bracket_pairs_squeezes_both_and_keeps_its_last_character() {
 /// further above the text in the second. `line-anchored-to-heading.docx` (made by `scripts/corpus/gen_docx_anchor_probes.py`).
 #[cfg_attr(windows, test)]
 fn a_shape_placed_from_its_paragraph_is_placed_from_the_top_of_the_space_before_it() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("line-anchored-to-heading.docx");
     let page = &pages.pages[0];
     let gs = glyphs(page);
@@ -1390,6 +1450,7 @@ fn a_shape_placed_from_its_paragraph_is_placed_from_the_top_of_the_space_before_
 /// characters is the font's own (2.5 to 2.9 pt); two or more in a row are 5.25 pt each (half an em), and so is one that begins the paragraph, whatever `w:hint`.
 #[cfg_attr(windows, test)]
 fn spaces_of_a_run_and_at_a_paragraphs_start_are_half_an_em_where_widths_are_balanced() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("spaces-count-matrix-century.docx");
     let gs = glyphs(&pages.pages[0]);
     // The x of every "X" in page order: A+1..6 spaces, 1 and 2 leading, then (the line "あ" and "A…あ" ones too).
@@ -1411,6 +1472,7 @@ fn spaces_of_a_run_and_at_a_paragraphs_start_are_half_an_em_where_widths_are_bal
 /// signature block of corpus 133 (`underlined-trailing-spaces-signature.docx`): "Date:" stands where "By:" does, and its underline ends inside the margin.
 #[cfg_attr(windows, test)]
 fn a_label_whose_following_half_width_space_does_not_fit_goes_down_with_it() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("date-wrap-variants.docx");
     let gs = glyphs(&pages.pages[0]);
     let ds: Vec<(f32, f32)> = gs.iter().filter(|g| g.c == 'D').map(|g| (g.x, g.y)).collect();
@@ -1436,6 +1498,7 @@ fn a_label_whose_following_half_width_space_does_not_fit_goes_down_with_it() {
 /// `line-anchored-to-heading.docx`; the line is the same distance from the text under both.
 #[cfg_attr(windows, test)]
 fn below_compatibility_mode_15_a_shape_placed_from_its_paragraph_is_placed_from_the_first_line() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("line-anchored-to-heading-compat11.docx");
     let page = &pages.pages[0];
     let gs = glyphs(page);
@@ -1450,6 +1513,7 @@ fn below_compatibility_mode_15_a_shape_placed_from_its_paragraph_is_placed_from_
 /// margin at 510.25, and none).
 #[cfg_attr(windows, test)]
 fn the_underline_of_the_spaces_that_end_a_line_is_cut_at_the_right_edge_or_is_not_drawn() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for (file, drawn) in [("trailing-spaces-hang-ms.docx", true), ("trailing-spaces-hang-ms-no-ultrailspace.docx", false)] {
         let pages = laid_out(file);
         let page = &pages.pages[0];
@@ -1474,6 +1538,7 @@ fn the_underline_of_the_spaces_that_end_a_line_is_cut_at_the_right_edge_or_is_no
 /// `single-trailing-space-hangs.docx`: 80 letters (420 pt) and a space in a line of 422 pt.
 #[cfg_attr(windows, test)]
 fn a_single_space_that_ends_a_paragraph_hangs_and_keeps_its_word_on_the_line() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("single-trailing-space-hangs.docx");
     let gs = glyphs(&pages.pages[0]);
     let letters: Vec<&Glyph> = gs.iter().filter(|g| g.c == 'a').collect();
@@ -1490,6 +1555,7 @@ fn a_single_space_that_ends_a_paragraph_hangs_and_keeps_its_word_on_the_line() {
 #[cfg_attr(windows, test)]
 #[cfg_attr(windows, ignore = "open: Word takes two more characters than fit by squeezing the line's stops; the condition is not known")]
 fn a_distributed_line_takes_in_the_two_characters_word_does_by_squeezing_its_stops() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("distribute-squeeze-stops-cell.docx");
     let lines = lines_of(&pages.pages[0], |_| true);
     assert_eq!(lines.len(), 1, "{} lines", lines.len());
@@ -1500,6 +1566,7 @@ fn a_distributed_line_takes_in_the_two_characters_word_does_by_squeezing_its_sto
 /// panicked there (index out of bounds: corpus 023, 058, 142, 143, 144 could not be exported). The result's own text is used then. `spaces-in-field-result.docx`: "A  B C".
 #[cfg_attr(windows, test)]
 fn a_paragraph_without_text_runs_measures_the_spaces_of_a_field_result() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("spaces-in-field-result.docx");
     let gs = glyphs(&pages.pages[0]);
     let x_of = |c: char| gs.iter().find(|g| g.c == c).unwrap_or_else(|| panic!("{c} is drawn")).x;
@@ -1513,6 +1580,7 @@ fn a_paragraph_without_text_runs_measures_the_spaces_of_a_field_result() {
 /// (the cell's indent and margin) to the right of where it stands on a line that fits, `form-line-punct-probe2.docx`; ibisOffice put it 5.25 pt to the left, squeezed).
 #[cfg_attr(windows, test)]
 fn an_opening_bracket_after_the_leading_spaces_of_a_line_keeps_its_half_em() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let squeezed = laid_out("squeeze-cell-width-sweep-15.docx");
     let fits = laid_out("form-line-punct-probe2.docx");
     let x_of = |p: &Pagination| glyphs(&p.pages[0]).iter().find(|g| g.c == '【').expect("the bracket").x; // i18n-ok（試験の文書の文字）
@@ -1526,6 +1594,7 @@ fn an_opening_bracket_after_the_leading_spaces_of_a_line_keeps_its_half_em() {
 #[cfg_attr(windows, test)]
 #[cfg_attr(windows, ignore = "open: Word's stops give 0.216 em each (the last of the line none) and this layout half an em; where 0.216 comes from is not known")]
 fn a_justified_line_of_mode_15_takes_in_characters_by_squeezing_each_stop_by_a_fixed_part_of_its_em() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for face in ["meiryo", "yugothic", "msmincho"] {
         for (align, want) in [("left", [42, 41, 37, 43, 43, 34, 43, 43, 34, 43, 43, 34]), ("both", [43, 43, 34, 43, 43, 34, 45, 45, 30, 45, 45, 30])] {
             let pages = laid_out(&format!("squeeze-faces-{face}-{align}.docx"));
@@ -1541,6 +1610,7 @@ fn a_justified_line_of_mode_15_takes_in_characters_by_squeezing_each_stop_by_a_f
 /// positions are compared with the rows', not with Word's numbers.)
 #[cfg_attr(windows, test)]
 fn the_text_of_a_cell_merged_over_a_page_end_is_set_within_its_part_on_the_first_page() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("vmerge-aligned-across-pages.docx");
     assert!(pages.pages.len() >= 2, "{} pages", pages.pages.len());
     let ys = |c: char, page: usize| -> Vec<f32> {
@@ -1585,6 +1655,7 @@ fn column_widths(page: &Page) -> Vec<f32> {
 /// (in proportion for a percentage, down towards the least widths for a set width).
 #[cfg_attr(windows, test)]
 fn an_automatically_fitted_table_has_the_column_widths_word_gives_it() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let cases: [(&str, &[f32]); 6] = [
         ("autofitm-a-w11-i400-dxa.docx", &[134.67, 82.8, 82.58]),
         ("autofitm-a-w16-i0-pct.docx", &[201.63, 124.58, 124.71]),
@@ -1607,6 +1678,7 @@ fn an_automatically_fitted_table_has_the_column_widths_word_gives_it() {
 /// in Word's PDF: 40.1 pt, not the 36.35 pt the file says. The width of Century's letters is a Windows value (a Mac without it has another typeface's: 38.2 pt).
 #[cfg_attr(windows, test)]
 fn the_cell_of_a_word_with_an_indent_is_as_wide_as_the_word_and_indent_need() {
+    if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("autofitm-f-727-dxa.docx");
     let got = column_widths(&pages.pages[0]);
     let want = [48.96, 49.92, 38.67, 38.64, 57.6, 30.74, 39.24, 47.52, 40.11, 30.24, 30.36];

@@ -9,10 +9,10 @@ use gpui_kit::component::input::{InputState,InputEvent};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 use crate::shell::palette::rgb;
-use ibis_doc_model::{Border, CellInput, CellRange, CellStyle, CellValue, Command, PutCell, Rgb, Sheet, SheetCommand, SheetTable, TableStyleInfo, TableTotal};
+use ibis_doc_model::{CellInput, CellRange, CellValue, Command, Sheet, SheetCommand, SheetTable, TableStyleInfo, TableTotal};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -66,7 +66,7 @@ pub(crate) fn valid_table_name(name: &str) -> bool {
 }
 
 #[ibis_office_macros::editor_ext(TableDesign)]
-impl SlideEditor {
+impl BaseEditor {
     /// The table the selected cell is in.
     pub(crate) fn table_at_selection(&self) -> Option<usize> {
         let (column, row) = self.current_cell()?;
@@ -363,13 +363,13 @@ impl SlideEditor {
             .p_0().child(text("_xlsx.table-name"))
             .child(crate::shell::chrome::text_field(&p.name).full_width())
             .child(div().pt(px(6.)).child(text("_xlsx.table-style-options")))
-            .child(crate::shell::chrome::checkbox_button("table-header", crate::shell::i18n::text("docx.table-design.header-row"), t.header_rows > 0, false, cx.listener(move |this, _, _, cx| this.toggle_header_row(index, cx))))
-            .child(crate::shell::chrome::checkbox_button("table-totals", crate::shell::i18n::text("docx.table-design.total-row"), t.totals_rows > 0, false, cx.listener(move |this, _, _, cx| this.toggle_totals_row(index, cx))))
-            .child(crate::shell::chrome::checkbox_button("table-row-stripes", crate::shell::i18n::text("_xlsx.banded-rows"), st.row_stripes, false, cx.listener(move |this, _, _, cx| this.set_table_style(index, |s| s.row_stripes = !s.row_stripes, cx))))
-            .child(crate::shell::chrome::checkbox_button("table-column-stripes", crate::shell::i18n::text("_xlsx.banded-columns"), st.column_stripes, false, cx.listener(move |this, _, _, cx| this.set_table_style(index, |s| s.column_stripes = !s.column_stripes, cx))))
-            .child(crate::shell::chrome::checkbox_button("table-first-column", crate::shell::i18n::text("docx.table-design.first-column"), st.first_column, false, cx.listener(move |this, _, _, cx| this.set_table_style(index, |s| s.first_column = !s.first_column, cx))))
-            .child(crate::shell::chrome::checkbox_button("table-last-column", crate::shell::i18n::text("docx.table-design.last-column"), st.last_column, false, cx.listener(move |this, _, _, cx| this.set_table_style(index, |s| s.last_column = !s.last_column, cx))))
-            .child(crate::shell::chrome::checkbox_button("table-filter-button", crate::shell::i18n::text("_xlsx.filter-button"), t.filter.is_some(), t.header_rows == 0, cx.listener(move |this, _, _, cx| this.toggle_table_filter_button(index, cx))));
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("table-header", crate::shell::i18n::text("docx.table-design.header-row"), t.header_rows > 0, false, cx.listener(move |this, _, _, cx| this.toggle_header_row(index, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("table-totals", crate::shell::i18n::text("docx.table-design.total-row"), t.totals_rows > 0, false, cx.listener(move |this, _, _, cx| this.toggle_totals_row(index, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("table-row-stripes", crate::shell::i18n::text("_xlsx.banded-rows"), st.row_stripes, false, cx.listener(move |this, _, _, cx| this.set_table_style(index, |s| s.row_stripes = !s.row_stripes, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("table-column-stripes", crate::shell::i18n::text("_xlsx.banded-columns"), st.column_stripes, false, cx.listener(move |this, _, _, cx| this.set_table_style(index, |s| s.column_stripes = !s.column_stripes, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("table-first-column", crate::shell::i18n::text("docx.table-design.first-column"), st.first_column, false, cx.listener(move |this, _, _, cx| this.set_table_style(index, |s| s.first_column = !s.first_column, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("table-last-column", crate::shell::i18n::text("docx.table-design.last-column"), st.last_column, false, cx.listener(move |this, _, _, cx| this.set_table_style(index, |s| s.last_column = !s.last_column, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("table-filter-button", crate::shell::i18n::text("_xlsx.filter-button"), t.filter.is_some(), t.header_rows == 0, cx.listener(move |this, _, _, cx| this.toggle_table_filter_button(index, cx)))]));
         if t.totals_rows > 0 {
             body = body.child(div().pt(px(6.)).child(text("_xlsx.total-row-functions")));
             for (i, name) in t.columns.iter().enumerate() {
@@ -385,7 +385,7 @@ impl SlideEditor {
                     let mut choices = h_flex().gap_1().flex_wrap().pl(px(12.)).child(crate::shell::chrome::action_button(SharedString::from(format!("table-total-{i}-none"))).small().label(text("_shell.none")).on_click(cx.listener(move |this, _, _, cx| this.set_table_total(index, i, None, cx))));
                     for (f, _, label) in TOTALS {
                         let on = current.as_deref() == Some(f);
-                        choices = choices.child(crate::shell::chrome::radio_button(SharedString::from(format!("table-total-{i}-{f}")), on, false, text(label), cx.listener(move |this, _, _, cx| this.set_table_total(index, i, Some(f), cx))));
+                        choices = choices.child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button(SharedString::from(format!("table-total-{i}-{f}")), on, false, text(label), cx.listener(move |this, _, _, cx| this.set_table_total(index, i, Some(f), cx)))).into_any_element()]));
                     }
                     body = body.child(choices);
                 }
@@ -422,7 +422,7 @@ impl SlideEditor {
                     this.set_table_style(index, move |s| s.name = chosen, cx)
                 }));
             // The scenario tests press it by its rendered bounds.
-            #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+            #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
             let item = crate::shell::scenario::button_probe::observe_control(item, id.into());
             items.push(item);
         }
@@ -587,7 +587,7 @@ impl SlideEditor {
     }
 
     /// テーブルのサイズ変更 (`xlsx.table-resize`)
-    pub(crate) fn resize_table_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn resize_table_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(index) = self.table_at_selection() else {
             self.status = Some(text("_xlsx.select-a-cell-in-a-table"));
             return cx.notify();
@@ -966,30 +966,30 @@ impl SlideEditor {
             .p_0().child(text("xlsx.new-table-style.name"))
             .child(mark("name", crate::shell::chrome::text_field(&p.name).full_width().into_any_element()))
             .child(div().pt(px(6.)).child(text("_xlsx.table-style-options")))
-            .child(crate::shell::chrome::checkbox_button("custom-row-stripes", crate::shell::i18n::text("_xlsx.banded-rows"), row_stripes, false, cx.listener(|this, _, _, cx| {
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("custom-row-stripes", crate::shell::i18n::text("_xlsx.banded-rows"), row_stripes, false, cx.listener(|this, _, _, cx| {
                 if let Some(p) = this.wb_mut().panels.new_table_style.as_mut() {
                     p.row_stripes = !p.row_stripes;
                 }
                 cx.notify();
-            })))
-            .child(crate::shell::chrome::checkbox_button("custom-col-stripes", crate::shell::i18n::text("_xlsx.banded-columns"), col_stripes, false, cx.listener(|this, _, _, cx| {
+            }))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("custom-col-stripes", crate::shell::i18n::text("_xlsx.banded-columns"), col_stripes, false, cx.listener(|this, _, _, cx| {
                 if let Some(p) = this.wb_mut().panels.new_table_style.as_mut() {
                     p.col_stripes = !p.col_stripes;
                 }
                 cx.notify();
-            })))
-            .child(crate::shell::chrome::checkbox_button("custom-first-col", crate::shell::i18n::text("docx.table-design.first-column"), first_col, false, cx.listener(|this, _, _, cx| {
+            }))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("custom-first-col", crate::shell::i18n::text("docx.table-design.first-column"), first_col, false, cx.listener(|this, _, _, cx| {
                 if let Some(p) = this.wb_mut().panels.new_table_style.as_mut() {
                     p.first_col = !p.first_col;
                 }
                 cx.notify();
-            })))
-            .child(crate::shell::chrome::checkbox_button("custom-last-col", crate::shell::i18n::text("docx.table-design.last-column"), last_col, false, cx.listener(|this, _, _, cx| {
+            }))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("custom-last-col", crate::shell::i18n::text("docx.table-design.last-column"), last_col, false, cx.listener(|this, _, _, cx| {
                 if let Some(p) = this.wb_mut().panels.new_table_style.as_mut() {
                     p.last_col = !p.last_col;
                 }
                 cx.notify();
-            })));
+            }))]));
 
         if !p.message.is_empty() {
             body = body.child(div().text_sm().text_color(rgb(0xD9534F)).child(SharedString::from(p.message.clone())));

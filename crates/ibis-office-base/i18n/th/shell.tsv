@@ -1,0 +1,1942 @@
+# ibisOffice UI text (Thai): shared (shell). key<TAB>text (shell/i18n.rs).
+menu.file	ไฟล์
+menu.edit	แก้ไข
+menu.view	มุมมอง
+menu.insert	แทรก
+menu.format	รูปแบบ
+menu.data	ข้อมูล
+menu.slide	สไลด์
+menu.arrange	จัดเรียง
+menu.tools	เครื่องมือ
+menu.help	ความช่วยเหลือ
+slideshow.from-start	เล่นตั้งแต่ต้น
+slideshow.from-current	เล่นจากสไลด์ปัจจุบัน
+slideshow.presenter	มุมมองผู้นำเสนอ
+slideshow.settings	ตั้งค่าการนำเสนอสไลด์…
+slideshow.custom-shows	การนำเสนอสไลด์แบบกำหนดเอง
+slideshow.rehearse-timings	ซ้อมการจับเวลา
+slideshow.rehearsal.prompt	ระยะเวลารวมของการนำเสนอสไลด์คือ {time} คุณต้องการบันทึกการจับเวลาสไลด์ใหม่เพื่อใช้เมื่อดูการนำเสนอสไลด์หรือไม่
+slideshow.rehearsal.yes	ใช่
+slideshow.rehearsal.no	ไม่
+slideshow.rehearsal.repeat	ทำซ้ำ
+slideshow.rehearsal.pause	หยุดชั่วคราว
+slideshow.rehearsal.resume	ทำต่อ
+file.recent.none	ไม่มีไฟล์ล่าสุด
+view.sidebar	แสดงแถบด้านข้าง
+view.menus	ซ่อนเมนู
+view.zoom-100	100%
+tools.dictionary	พจนานุกรม
+tools.word-count	การนับคำ…
+compare.law-command	สร้างการเปรียบเทียบกฎหมาย…
+compare.pick-baseline	เลือกกฎหมายฉบับปัจจุบัน (law XML, Lawtext หรือ law Markdown)
+compare.failed	ไม่สามารถเปรียบเทียบเอกสารได้
+compare.different-laws	เอกสารทั้งสองมีหมายเลขกฎหมายต่างกัน
+compare.current	ฉบับปัจจุบัน
+compare.amended	ฉบับแก้ไข
+compare.open-result	เปิดเป็นเอกสาร
+compare.swap	สลับฉบับ
+compare.law-preview	สร้างการเปรียบเทียบกฎหมาย
+compare.law-result	การเปรียบเทียบกฎหมาย
+compare.no-law-body	เอกสารปัจจุบันไม่มีบทบัญญัติหลัก บทบัญญัติเพิ่มเติม หรือตารางผนวกที่จะเปรียบเทียบ
+tools.accessibility	การช่วยการเข้าถึง
+tools.settings	การตั้งค่า…
+help.search	ค้นหาเมนู
+help.help	ความช่วยเหลือ
+help.shortcuts	แป้นพิมพ์ลัด
+help.source-code	ซอร์สโค้ด (AGPL)…
+help.about	เกี่ยวกับ ibisOffice
+file.new.document	เอกสาร (.docx)
+file.new.workbook	สเปรดชีต (.xlsx)
+file.new.presentation	งานนำเสนอ (.pptx)
+file.new.diagram	แผนภาพ (.vsdx)
+file.open	เปิด…
+file.save	บันทึก
+file.save-as	บันทึกเป็น…
+file.copy	สร้างสำเนา…
+file.export.pdf	PDF (.pdf)
+file.export.png	รูปภาพ PNG (.png)
+file.export.gif	GIF แบบเคลื่อนไหว (.gif)
+file.export.svg	รูปภาพ SVG (.svg)
+file.export.odp	งานนำเสนอ OpenDocument (.odp)
+file.export.thmx	ธีม Office (.thmx)
+file.print	พิมพ์…
+file.info	ข้อมูลไฟล์
+file.language	ภาษา
+file.page-setup	การตั้งค่าหน้ากระดาษ…
+file.close	ปิด
+file.back	ย้อนกลับ
+file.quit	ออก
+edit.undo	เลิกทำ
+edit.redo	ทำซ้ำ
+edit.cut	ตัด
+edit.copy	คัดลอก
+edit.paste	วาง
+edit.paste-plain	วางเป็นข้อความธรรมดา
+edit.paste-match	วางและจับคู่รูปแบบ
+edit.copy-format	คัดลอกการจัดรูปแบบ
+edit.paste-format	วางการจัดรูปแบบ
+edit.select-all	เลือกทั้งหมด
+edit.delete	ลบ
+edit.duplicate	ทำซ้ำ
+edit.find-replace	ค้นหาและแทนที่…
+edit.replace-fonts	แทนที่แบบอักษร…
+view.slideshow	การนำเสนอสไลด์
+view.zoom-in	ขยาย
+view.zoom-out	ย่อ
+view.zoom-400	400%
+view.zoom-200	200%
+view.zoom-66	66%
+view.zoom-50	50%
+view.zoom-33	33%
+view.zoom-fit	พอดีกับหน้าต่าง
+view.zoom-dialog	ซูม…
+view.zoom-menu	ระดับการซูม
+view.zoom-custom	กำหนดเอง
+view.window	หน้าต่าง
+window.new-window	หน้าต่างใหม่
+window.arrange-all	จัดเรียงทั้งหมด
+window.cascade	ซ้อนกัน
+window.split	แยก
+zoom.dialog.title	ซูม
+zoom.dialog.percent	เปอร์เซ็นต์
+zoom.dialog.fit	พอดีกับหน้าต่าง
+zoom.dialog.presets	ค่าที่กำหนดไว้ล่วงหน้า
+view.fullscreen	เต็มหน้าจอ
+insert.text-box	กล่องข้อความ
+insert.video	วิดีโอ…
+insert.audio	เสียง…
+insert.equation	สมการ
+insert.symbol	สัญลักษณ์…
+insert.link	ลิงก์
+insert.comment	ความคิดเห็น
+review.new-comment	ความคิดเห็นใหม่
+review.comments	ความคิดเห็น
+format.options	ตัวเลือกการจัดรูปแบบ
+format.clear	ล้างการจัดรูปแบบ
+tools.spelling	การสะกดคำ
+file.start-window	หน้าต่างเริ่มต้น
+file.new	ใหม่
+file.recent	เปิดล่าสุด
+file.export	ส่งออก
+view.zoom	ซูม
+insert.image	รูปภาพ
+insert.shape	รูปร่าง
+insert.table	ตาราง
+insert.chart	แผนภูมิ
+insert.smartart	SmartArt
+format.text	ข้อความ
+format.align	การจัดแนว & การเยื้อง
+format.spacing	ระยะห่างบรรทัด & ย่อหน้า
+format.lists	สัญลักษณ์แสดงหัวข้อย่อย & การใส่หมายเลข
+format.borders	เส้นขอบ & เส้น
+settings.title	การตั้งค่า
+settings.general	ทั่วไป
+settings.language	ภาษา
+settings.language.system	ใช้การตั้งค่าของระบบ
+settings.language.note	ภาษาของเมนู แถบเครื่องมือ และบานหน้าต่าง เปลี่ยนทันที
+app.quit	ออกจาก ibisOffice
+app.file.new	เอกสารใหม่
+app.file.open	เปิด…
+app.file.save	บันทึก
+app.file.save-as	บันทึกเป็น…
+app.file.close	ปิด
+_shell.top	ด้านบน
+_shell.right	ด้านขวา
+_shell.bottom	ด้านล่าง
+_shell.left	ด้านซ้าย
+_shell.black	ดำ
+_shell.red	แดง
+_shell.blue	น้ำเงิน
+_shell.green	เขียว
+_shell.reply	ตอบกลับ
+_shell.resolved	(แก้ไขแล้ว)
+pptx.comments.reopen	เปิดใหม่
+_shell.resolve	แก้ไขแล้ว
+_shell.find-what	ค้นหา
+_shell.replace-with	แทนที่ด้วย
+_shell.previous	ก่อนหน้า
+_shell.next	ถัดไป
+_shell.find-and-replace	ค้นหาและแทนที่
+_shell.font	แบบอักษร
+_shell.remove-link	ลบลิงก์
+_shell.thick	หนา
+_shell.double	คู่
+_shell.dotted	จุด
+_shell.dashed	เส้นประ
+_shell.dash-dot	เส้นประ-จุด
+_shell.dash-dot-dot	เส้นประ-จุด-จุด
+_shell.wave	คลื่น
+_shell.light-blue	ฟ้า
+_shell.light-green	เขียวอ่อน
+_shell.light-yellow	เหลืองอ่อน
+_shell.gray	เทา
+_shell.at-least	อย่างน้อย
+_shell.size	ขนาด
+_shell.bold	หนา
+_shell.center	กึ่งกลาง
+_shell.auto	อัตโนมัติ
+_shell.normal	ปกติ
+_shell.title	ชื่อเรื่อง
+_shell.dark-red	แดงเข้ม
+_shell.orange	ส้ม
+_shell.yellow	เหลือง
+_shell.dark-blue	น้ำเงินเข้ม
+_shell.purple	ม่วง
+_shell.light-blue-2	ฟ้า
+_shell.white	ขาว
+_shell.header	ส่วนหัว
+_shell.footer	ส่วนท้าย
+_shell.styles	สไตล์
+_shell.bold-b	หนา (⌘B)
+_shell.italic-i	เอียง (⌘I)
+_shell.underline-u	ขีดเส้นใต้ (⌘U)
+_shell.font-color	สีแบบอักษร
+_shell.insert-picture	แทรกรูปภาพ
+_shell.distributed	กระจายเท่ากัน
+_shell.bullets	สัญลักษณ์แสดงหัวข้อย่อย
+_shell.numbering	การใส่หมายเลข
+_shell.decrease-indent	ลดการเยื้อง
+_shell.increase-indent	เพิ่มการเยื้อง
+_shell.vertical-alignment	การจัดแนวแนวตั้ง
+_shell.align-left	จัดชิดซ้าย
+_shell.center-2	กึ่งกลาง
+_shell.align-right	จัดชิดขวา
+_shell.justify	จัดให้เท่ากัน
+_shell.picture-fill-for-shape	เติมรูปภาพให้รูปร่าง
+_shell.horizontal	แนวนอน
+_shell.vertical	แนวตั้ง
+_shell.rotate-right-90	หมุนขวา 90°
+_shell.rotate-left-90	หมุนซ้าย 90°
+_shell.text-zoom-100	การซูมข้อความ 100%
+_shell.text-zoom-80	การซูมข้อความ 80%
+_shell.text-zoom-50	การซูมข้อความ 50%
+_shell.crop-10-from-left	ครอบตัด 10% จากด้านซ้าย
+_shell.crop-10-from-right	ครอบตัด 10% จากด้านขวา
+_shell.crop-10-from-top	ครอบตัด 10% จากด้านบน
+_shell.crop-10-from-bottom	ครอบตัด 10% จากด้านล่าง
+_shell.crop-10-from-all-sides	ครอบตัด 10% จากทุกด้าน
+_shell.align-center	จัดกึ่งกลาง
+_shell.no-outer-shadow	ไม่มีเงาด้านนอก
+_shell.right-4-pt	ขวา · 4 พอยต์
+_shell.bottom-right-4-pt	ล่างขวา · 4 พอยต์
+_shell.bottom-right-blur-4-pt	ล่างขวา · เบลอ 4 พอยต์
+_shell.no-glow	ไม่มีการเรืองแสง
+_shell.blue-5-pt	น้ำเงิน · 5 พอยต์
+_shell.blue-10-pt	น้ำเงิน · 10 พอยต์
+_shell.yellow-10-pt	เหลือง · 10 พอยต์
+_shell.blue-to-white-0	น้ำเงินถึงขาว · 0°
+_shell.blue-to-white-90	น้ำเงินถึงขาว · 90°
+_shell.blue-to-white-180	น้ำเงินถึงขาว · 180°
+_shell.blue-to-white-270	น้ำเงินถึงขาว · 270°
+_shell.center-blue-to-white-radial	กึ่งกลางน้ำเงินถึงขาว · แบบรัศมี
+_shell.center-blue-to-white-rectangular	กึ่งกลางน้ำเงินถึงขาว · แบบสี่เหลี่ยม
+_shell.center-blue-to-white-path	กึ่งกลางน้ำเงินถึงขาว · แบบเส้นทาง
+_shell.2-rows-2-columns	2 แถว × 2 คอลัมน์
+_shell.3-rows-3-columns	3 แถว × 3 คอลัมน์
+_shell.3-rows-4-columns	3 แถว × 4 คอลัมน์
+_shell.4-rows-4-columns	4 แถว × 4 คอลัมน์
+_shell.5-rows-5-columns	5 แถว × 5 คอลัมน์
+_shell.6-rows-4-columns	6 แถว × 4 คอลัมน์
+_shell.cut	ตัด
+_shell.fade	จาง
+_shell.push	ดัน
+_shell.wipe	กวาด
+_shell.split	แยก
+_shell.cover	ทับ
+_shell.uncover	เปิดออก
+_shell.random-bars	แถบสุ่ม
+_shell.dissolve	ละลาย
+_shell.swirl	วน
+_shell.ripple	กระเพื่อม
+_shell.glitter	ประกาย
+_shell.wheel	ล้อ
+_shell.duration-0-5-s	ระยะเวลา 0.5 วินาที
+_shell.duration-1-s	ระยะเวลา 1 วินาที
+_shell.duration-2-s	ระยะเวลา 2 วินาที
+_shell.do-not-advance-automatically	ไม่เปลี่ยนสไลด์อัตโนมัติ
+_shell.advance-after-0-s	เปลี่ยนสไลด์หลังจาก 0 วินาที
+_shell.advance-after-1-s	เปลี่ยนสไลด์หลังจาก 1 วินาที
+_shell.advance-after-5-s	เปลี่ยนสไลด์หลังจาก 5 วินาที
+_shell.advance-after-10-s	เปลี่ยนสไลด์หลังจาก 10 วินาที
+_shell.border-color	สีเส้นขอบ
+_shell.flat	แบน
+_shell.round	กลม
+_shell.single	เส้นเดี่ยว
+_shell.thick-thin	หนา-บาง
+_shell.thin-thick	บาง-หนา
+_shell.triangle	สามเหลี่ยม
+_shell.open-arrow	ลูกศรเปิด
+_shell.sharp-arrow	ลูกศรแหลม
+_shell.diamond	ข้าวหลามตัด
+_shell.width	ความกว้าง
+_shell.length	ความยาว
+_shell.small	เล็ก
+_shell.medium	กลาง
+_shell.large	ใหญ่
+_shell.select-esc	เลือก (Esc)
+_shell.background	พื้นหลัง
+_shell.layout	เลย์เอาต์
+_shell.theme	ธีม
+_shell.transitions	การเปลี่ยนสไลด์
+_shell.line	เส้น
+_shell.size-rotation	ขนาดและการหมุน
+_shell.height	ความสูง
+_shell.position	ตำแหน่ง
+_shell.custom	กำหนดเอง
+_shell.rectangle	สี่เหลี่ยมผืนผ้า
+_shell.rounded-rectangle	สี่เหลี่ยมผืนผ้ามุมมน
+_shell.oval	วงรี
+_shell.isosceles-triangle	สามเหลี่ยมหน้าจั่ว
+_shell.right-triangle	สามเหลี่ยมมุมฉาก
+_shell.pentagon	ห้าเหลี่ยม
+_shell.hexagon	หกเหลี่ยม
+_shell.right-arrow	ลูกศรชี้ขวา
+_shell.left-arrow	ลูกศรชี้ซ้าย
+_shell.up-arrow	ลูกศรชี้ขึ้น
+_shell.down-arrow	ลูกศรชี้ลง
+_shell.5-point-star	ดาวห้าแฉก
+_shell.speech-bubble-rectangle	บับเบิลคำพูด (สี่เหลี่ยม)
+_shell.cloud	ก้อนเมฆ
+_shell.heart	หัวใจ
+_shell.dark-gray	เทาเข้ม
+_shell.accent-1-blue	เน้น 1 (น้ำเงิน)
+_shell.press-esc-to-finish-editing	กด Esc เพื่อจบการแก้ไข
+_shell.name	ชื่อ
+_shell.chart-not-supported	แผนภูมิ (ไม่รองรับ)
+_shell.table-not-supported	ตาราง (ไม่รองรับ)
+_shell.emf-picture-not-supported	รูปภาพ EMF (ไม่รองรับ)
+_shell.wmf-picture-not-supported	รูปภาพ WMF (ไม่รองรับ)
+_shell.picture-not-supported	รูปภาพ (ไม่รองรับ)
+_shell.open	เปิด
+_shell.hide-comments	ซ่อนความคิดเห็น
+_shell.hide-ink-panel	ปิดบานหน้าต่างหมึก
+_shell.hide-sidebar	ซ่อนแถบด้านข้าง
+_shell.undo-z	เลิกทำ (⌘Z)
+_shell.redo-z	ทำซ้ำ (⇧⌘Z)
+_shell.play-from-current-slide	เล่นจากสไลด์ปัจจุบัน (⌘↩)
+_shell.choose-how-to-start	เลือกวิธีเริ่มต้น
+_shell.more	เพิ่มเติม
+_shell.show-menu-f	แสดงเมนู (⌃⇧F)
+_shell.hide-menu-f	ซ่อนเมนู (⌃⇧F)
+_shell.decrease-font-size	ลดขนาดแบบอักษร
+_shell.increase-font-size	เพิ่มขนาดแบบอักษร
+_shell.search-menus	ค้นหาเมนู (⌥/)
+_shell.new-slide-m	สไลด์ใหม่ (⌘M)
+_shell.spelling-and-grammar	การสะกดคำและไวยากรณ์
+_shell.fill-color	สีเติม
+_shell.accounting-number-format	รูปแบบตัวเลขบัญชี
+_shell.percent-style	รูปแบบเปอร์เซ็นต์
+_shell.decrease-decimal	ลดทศนิยม
+_shell.increase-decimal	เพิ่มทศนิยม
+_shell.more-number-formats	รูปแบบตัวเลขเพิ่มเติม
+_shell.horizontal-alignment	การจัดแนวนอน
+_shell.wrap-text	ตัดข้อความ
+_shell.text-rotation	การหมุนข้อความ
+_shell.insert-link	แทรกลิงก์
+_shell.insert-chart	แทรกแผนภูมิ
+_shell.functions	ฟังก์ชัน
+_shell.chart-editor	ตัวแก้ไขแผนภูมิ
+_shell.macros-in-this-file-will-not-run-they-are-preser	มาโครในไฟล์นี้จะไม่ทำงาน (จะถูกเก็บไว้เมื่อบันทึก)
+_shell.loading	กำลังโหลด...
+_shell.document-1-docx	เอกสาร1.docx
+_shell.presentation-1-pptx	งานนำเสนอ1.pptx
+_shell.this-file-cannot-be-saved-yet	ยังไม่สามารถบันทึกไฟล์นี้ได้
+_shell.copy-saved	บันทึกสำเนาแล้ว
+_shell.saving-is-not-yet-available-in-the-browser-versi	ยังไม่รองรับการบันทึกในเวอร์ชันเบราว์เซอร์
+_shell.could-not-create-the-pdf	ไม่สามารถสร้าง PDF ได้
+_shell.exporting-to-pdf	กำลังส่งออกเป็น PDF…
+_shell.exporting-is-not-yet-available-in-the-browser-ve	ยังไม่รองรับการส่งออกในเวอร์ชันเบราว์เซอร์
+_shell.preparing-to-print	กำลังเตรียมพิมพ์…
+_shell.print-dialog-opened	เปิดกล่องโต้ตอบพิมพ์แล้ว
+_shell.printing-is-not-yet-available-in-this-environmen	ยังไม่รองรับการพิมพ์ในสภาพแวดล้อมนี้
+_shell.saving-new-documents-is-not-yet-supported	ยังไม่รองรับการบันทึกเอกสารใหม่
+_shell.saved	บันทึกแล้ว
+_shell.click-or-drag-on-the-slide-to-place-a-text-box	คลิกหรือลากบนสไลด์เพื่อวางกล่องข้อความ
+_shell.zoom-levels	ระดับการซูม
+_shell.custom-2	กำหนดเอง
+_shell.fit-to-screen	พอดีกับหน้าจอ
+_shell.range	ช่วง
+_shell.paper-size	ขนาดกระดาษ
+_shell.margins	ระยะขอบ
+_shell.items-comma-separated	รายการ (คั่นด้วยจุลภาค)
+_shell.list-in-selection	รายการ (ในที่เลือก)
+_shell.clear-validation	ล้างการตรวจสอบความถูกต้อง
+_shell.file	ไฟล์
+_shell.view	มุมมอง
+_shell.insert	แทรก
+_shell.format	รูปแบบ
+_shell.slide	สไลด์
+_shell.arrange	จัดเรียง
+_shell.tools	เครื่องมือ
+_shell.help	ความช่วยเหลือ
+_shell.no-borders	ไม่มีเส้นขอบ
+_shell.diagonal-border-for-selected-cells	เส้นขอบทแยงสำหรับเซลล์ที่เลือก ↘
+_shell.diagonal-border-for-selected-cells-2	เส้นขอบทแยงสำหรับเซลล์ที่เลือก ↗
+_shell.apply-border-to-edge-of-selected-cells	ใช้เส้นขอบกับขอบของเซลล์ที่เลือก
+_shell.borders-for-selected-cells	เส้นขอบสำหรับเซลล์ที่เลือก
+_shell.line-weight-for-selected-cells	ความหนาเส้นสำหรับเซลล์ที่เลือก
+_shell.line-color-for-selected-cells	สีเส้นสำหรับเซลล์ที่เลือก
+_shell.none	ไม่มี
+_shell.apply-border-to-edge	ใช้เส้นขอบกับขอบ
+_shell.paragraph-shading	การแรเงาย่อหน้า
+_shell.border-style	รูปแบบเส้นขอบ
+_shell.border-weight	ความหนาเส้นขอบ
+_shell.border-color-2	สีเส้นขอบ
+_shell.modify-style	แก้ไขสไตล์…
+_shell.latin-and-asian-fonts	แบบอักษรละตินและเอเชีย…
+_shell.more-colors	สีเพิ่มเติม…
+_shell.paragraph-details	รายละเอียดย่อหน้า…
+_shell.add-space-before-paragraph-12-pt	เพิ่มระยะห่างก่อนย่อหน้า (12 พอยต์)
+_shell.remove-space-after-paragraph	ลบระยะห่างหลังย่อหน้า
+_shell.align-top	จัดชิดบน
+_shell.align-center-vertically	จัดกึ่งกลางแนวตั้ง
+_shell.align-bottom	จัดชิดล่าง
+_shell.apply-copied-character-formatting	ใช้การจัดรูปแบบอักขระที่คัดลอก
+_shell.picture-size	ขนาดรูปภาพ…
+_shell.lock-aspect-ratio	ล็อกอัตราส่วนภาพ
+_shell.all-caps	ตัวพิมพ์ใหญ่ทั้งหมด
+_shell.small-caps	ตัวพิมพ์ใหญ่ขนาดเล็ก
+_shell.baseline	เส้นฐาน
+_shell.details	รายละเอียด…
+_shell.update-table-of-contents	อัปเดตสารบัญ
+_shell.no-captions-found	ไม่พบคำบรรยายภาพ
+_shell.caption-figure	คำบรรยายภาพ (รูปภาพ)
+_shell.caption-table	คำบรรยายภาพ (ตาราง)
+_shell.update-fields	อัปเดตฟิลด์
+_shell.convert-footnotes-to-endnotes	แปลงเชิงอรรถเป็นเชิงท้ายเรื่อง
+_shell.convert-endnotes-to-footnotes	แปลงเชิงท้ายเรื่องเป็นเชิงอรรถ
+_shell.update-automatically	อัปเดตอัตโนมัติ
+_shell.track-changes	ติดตามการเปลี่ยนแปลง
+_shell.show-markup-off-shows-final-document	แสดงการมาร์กอัป (ปิดเพื่อแสดงเอกสารฉบับสุดท้าย)
+_shell.accept-selected-change	ยอมรับการเปลี่ยนแปลงที่เลือก
+_shell.reject-selected-change	ปฏิเสธการเปลี่ยนแปลงที่เลือก
+_shell.accept-all-changes	ยอมรับการเปลี่ยนแปลงทั้งหมด
+_shell.reject-all-changes	ปฏิเสธการเปลี่ยนแปลงทั้งหมด
+_shell.show-comments	แสดงความคิดเห็น
+_shell.show-ink-panel	เปิดบานหน้าต่างหมึก
+_shell.section-break-next-page	ตัวแบ่งส่วน (หน้าถัดไป)
+_shell.section-break-continuous	ตัวแบ่งส่วน (ต่อเนื่อง)
+_shell.section-break-odd-page	ตัวแบ่งส่วน (หน้าคี่)
+_shell.section-break-even-page	ตัวแบ่งส่วน (หน้าคู่)
+_shell.from-file	จากไฟล์…
+_shell.merge-with-right-cell	รวมกับเซลล์ด้านขวา
+_shell.split-cells-by-grid-column	แยกเซลล์ตามคอลัมน์ตาราง
+_shell.repeat-header-rows	ทำซ้ำแถวหัวตาราง
+_shell.don-t-allow-row-to-break-across-pages	ไม่อนุญาตให้แถวแบ่งข้ามหน้า
+_shell.column-width-and-row-height	ความกว้างคอลัมน์และความสูงแถว…
+_shell.number-headings-1-1-1-1-1-1	การใส่หมายเลขหัวเรื่อง (1 / 1.1 / 1.1.1)
+_shell.margins-normal	ระยะขอบ: ปกติ
+_shell.margins-narrow	ระยะขอบ: แคบ
+_shell.margins-wide	ระยะขอบ: กว้าง
+_shell.different-first-page	หน้าแรกแตกต่าง
+_shell.different-odd-even-pages	หน้าคี่และคู่แตกต่างกัน
+_shell.restart-page-numbering-at-1	เริ่มหมายเลขหน้าที่ 1 ใหม่
+_shell.character-scaling	การปรับขนาดอักขระ
+_shell.character-spacing	ระยะห่างอักขระ
+_shell.levels-shown-in-table-of-contents	ระดับที่แสดงในสารบัญ
+_shell.cross-reference	การอ้างอิงข้าม
+_shell.date-time	วันที่และเวลา
+_shell.restart-numbering	เริ่มการใส่หมายเลขใหม่
+_shell.line-and-page-breaks	การแบ่งบรรทัดและหน้า
+_shell.page-setup	การตั้งค่าหน้ากระดาษ
+_shell.wrap-text-in-shape	ตัดข้อความในรูปร่าง
+_shell.no-internal-margins	ไม่มีระยะขอบภายใน
+_shell.default-internal-margins	ระยะขอบภายในเริ่มต้น
+_shell.internal-margins-and-text-scale	ระยะขอบภายในและการปรับขนาดข้อความ…
+_shell.copy-paragraph-format	คัดลอกรูปแบบย่อหน้า
+_shell.paste-paragraph-format	วางรูปแบบย่อหน้า
+_shell.copy-text-format	คัดลอกรูปแบบข้อความ
+_shell.paste-text-format	วางรูปแบบข้อความ
+_shell.crop-mode	ครอบตัด
+_shell.crop-settings	การตั้งค่าการครอบตัด…
+_shell.upload-from-computer	อัปโหลดจากคอมพิวเตอร์
+_shell.line-2	เส้น
+_shell.arrow	ลูกศร
+_shell.apply	ใช้
+_shell.cancel	ยกเลิก
+_shell.delete-first-stop	ลบจุดหยุดแรก
+_shell.delete-last-stop	ลบจุดหยุดสุดท้าย
+_shell.automatically	อัตโนมัติ
+_shell.on-click	เมื่อคลิก
+_shell.black-1-pt	ดำ, 1 พอยต์
+_shell.no-outline	ไม่มีเส้นรอบนอก
+_shell.size-position	ขนาดและตำแหน่ง…
+_shell.line-and-paragraph-spacing-options	ตัวเลือกระยะห่างบรรทัดและย่อหน้า…
+_shell.default	ค่าเริ่มต้น
+_shell.multiple	หลายรายการ
+_shell.match-case	ตรงตามตัวพิมพ์
+_shell.find-previous	ค้นหาก่อนหน้า
+_shell.replace	แทนที่
+_shell.replace-all	แทนที่ทั้งหมด
+_shell.align-center-2	จัดกึ่งกลาง
+_shell.align-middle	จัดกึ่งกลางแนวตั้ง
+_shell.distribute-horizontally	กระจายแนวนอน
+_shell.distribute-vertically	กระจายแนวตั้ง
+_shell.character-spacing-tight	ระยะห่างอักขระ: แคบ
+_shell.character-spacing-normal	ระยะห่างอักขระ: ปกติ
+_shell.character-spacing-loose	ระยะห่างอักขระ: กว้าง
+_shell.linear-gradient-options	ตัวเลือกการไล่สีเชิงเส้น…
+_shell.background-linear-gradient-options	ตัวเลือกการไล่สีเชิงเส้นของพื้นหลัง…
+_shell.path-gradient-options	ตัวเลือกการไล่สีแบบเส้นทาง…
+_shell.background-path-gradient-options	ตัวเลือกการไล่สีแบบเส้นทางของพื้นหลัง…
+_shell.pattern-options	ตัวเลือกลวดลาย…
+_shell.background-pattern-options	ตัวเลือกลวดลายของพื้นหลัง…
+_shell.glow-options	ตัวเลือกการเรืองแสง…
+_shell.shadow-options	ตัวเลือกเงา…
+_shell.reset-picture-color-effects	รีเซ็ตเอฟเฟกต์สีของรูปภาพ
+_shell.reset-placeholder-position	รีเซ็ตตำแหน่งตัวยึดตำแหน่ง
+_shell.add-section	เพิ่มส่วน…
+_shell.rename	เปลี่ยนชื่อ…
+_shell.collapse-expand	ยุบ/ขยาย
+_shell.move-section-up	ย้ายส่วนขึ้น
+_shell.move-section-down	ย้ายส่วนลง
+_shell.remove-section	ลบส่วน
+_shell.custom-slide-size	ขนาดสไลด์กำหนดเอง…
+_shell.reset-to-theme	รีเซ็ตเป็นธีม
+_shell.merge-cells-cells-selected-with-shift-click	รวมเซลล์ (เซลล์ที่เลือกด้วย Shift+คลิก)
+_shell.split-cells	แยกเซลล์
+_shell.on-mouse-click	เมื่อคลิกเมาส์
+_shell.timing-options	ตัวเลือกการจับเวลา…
+_shell.apply-to-all-slides	ใช้กับสไลด์ทั้งหมด
+_shell.section-input	การป้อนส่วน
+_shell.slide-size-input	การป้อนขนาดสไลด์
+_shell.internal-margins-input	การป้อนระยะขอบภายใน
+_shell.size-position-input	การป้อนขนาดและตำแหน่ง
+_shell.crop-input	การป้อนการครอบตัด
+_shell.glow-input	การป้อนการเรืองแสง
+_shell.shadow-input	การป้อนเงา
+_shell.timing-input	การป้อนการจับเวลา
+_shell.text-outline	เส้นขอบข้อความ
+_shell.paragraph-spacing-input	การป้อนระยะห่างย่อหน้า
+_shell.font-size-alignment	การจัดแนวขนาดแบบอักษร
+_shell.find-and-replace-actions	การดำเนินการค้นหาและแทนที่
+_shell.copy-paste-formatting	คัดลอก/วางการจัดรูปแบบ
+_shell.text-box	กล่องข้อความ
+_shell.outer-shadow	เงาด้านนอก
+_shell.glow	การเรืองแสง
+_shell.slide-size-keep-shape-size	ขนาดสไลด์ (คงขนาดรูปร่าง)
+_shell.new-slide-with-layout	สไลด์ใหม่พร้อมเลย์เอาต์
+_shell.cap-type	ประเภทปลาย
+_shell.compound-type	ประเภทเส้นคู่
+_shell.sort-range	เรียงลำดับช่วง
+_shell.play-from-start	เล่นตั้งแต่ต้น
+_shell.play-from-current-slide-2	เล่นจากสไลด์ปัจจุบัน
+_shell.presenter-view	มุมมองผู้นำเสนอ
+_shell.show-sidebar	แสดงแถบด้านข้าง
+_shell.hide-menus	ซ่อนเมนู
+_shell.new-slide	สไลด์ใหม่
+_shell.dictionary	พจนานุกรม
+_shell.accessibility	การช่วยการเข้าถึง
+_shell.settings	การตั้งค่า…
+_shell.search-menus-2	ค้นหาเมนู
+_shell.keyboard-shortcuts	แป้นพิมพ์ลัด
+_shell.about-ibisoffice	เกี่ยวกับ ibisOffice
+_shell.document	เอกสาร
+_shell.spreadsheet	สเปรดชีต
+_shell.presentation	งานนำเสนอ
+_shell.open-2	เปิด…
+_shell.save	บันทึก
+_shell.save-as	บันทึกเป็น…
+_shell.make-a-copy	สร้างสำเนา…
+_shell.pdf-pdf	PDF (.pdf)
+_shell.png-image-png	รูปภาพ PNG (.png)
+_shell.svg-image-svg	รูปภาพ SVG (.svg)
+_shell.print	พิมพ์…
+_shell.file-info	ข้อมูลไฟล์
+_shell.language	ภาษา
+_shell.page-setup-2	การตั้งค่าหน้ากระดาษ…
+_shell.close	ปิด
+_shell.minimize	ย่อ
+_shell.maximize	ขยาย
+_shell.restore	คืนค่า
+_shell.undo	เลิกทำ
+_shell.redo	ทำซ้ำ
+_shell.copy	คัดลอก
+_shell.paste-as-plain-text	วางเป็นข้อความธรรมดา
+_shell.delete	ลบ
+_shell.duplicate	ทำซ้ำ
+_shell.find-and-replace-2	ค้นหาและแทนที่…
+_shell.delete-cells	ลบเซลล์…
+_shell.rename-sheet	เปลี่ยนชื่อแผ่นงาน…
+_shell.duplicate-sheet	ทำสำเนาแผ่นงาน
+_shell.hide-sheet	ซ่อนแผ่นงาน
+_shell.delete-sheet	ลบแผ่นงาน
+_shell.slide-show	การนำเสนอสไลด์
+_shell.motion	การเคลื่อนไหว
+_shell.grid-view	มุมมองตาราง
+_shell.show-speaker-notes	แสดงบันทึกย่อของผู้บรรยาย
+_shell.freeze	ตรึง
+_shell.show-gridlines	แสดงเส้นตาราง
+_shell.show-formula-bar	แสดงแถบสูตร
+_shell.print-layout	เลย์เอาต์การพิมพ์
+_shell.zoom-in	ขยาย
+_shell.zoom-out	ย่อ
+_shell.fit-to-window	พอดีกับหน้าต่าง
+_shell.full-screen	เต็มหน้าจอ
+_shell.insert-row-above	แทรกแถวเหนือ
+_shell.insert-row-below	แทรกแถวใต้
+_shell.insert-column-left	แทรกคอลัมน์ทางซ้าย
+_shell.insert-column-right	แทรกคอลัมน์ทางขวา
+_shell.insert-cells	แทรกเซลล์…
+_shell.new-sheet	แผ่นงานใหม่
+_shell.table	ตาราง…
+_shell.header-footer	ส่วนหัวและส่วนท้าย
+_shell.table-of-contents	สารบัญ
+_shell.video	วิดีโอ…
+_shell.audio	เสียง…
+_shell.symbol	สัญลักษณ์…
+_shell.link	ลิงก์
+_shell.comment	ความคิดเห็น
+_shell.format-options	ตัวเลือกการจัดรูปแบบ
+_shell.clear-formatting	ล้างการจัดรูปแบบ
+_shell.create-filter	สร้างตัวกรอง
+_shell.protect-sheet-and-ranges	ป้องกันแผ่นงานและช่วง
+_shell.named-ranges	ช่วงที่มีชื่อ
+_shell.data-validation	การตรวจสอบความถูกต้องของข้อมูล
+_shell.split-text-to-columns	แยกข้อความเป็นคอลัมน์
+_shell.duplicate-slide	ทำสไลด์ซ้ำ
+_shell.delete-slide	ลบสไลด์
+_shell.hide-slide	ซ่อนสไลด์
+_shell.change-transition	เปลี่ยนการเปลี่ยนสไลด์
+_shell.change-background	เปลี่ยนพื้นหลัง
+_shell.change-theme	เปลี่ยนธีม
+_shell.edit-theme	แก้ไขธีม
+_shell.bring-to-front	นำไปไว้ด้านหน้า
+_shell.bring-forward	นำมาไว้ข้างหน้า
+_shell.send-backward	ส่งไปไว้ข้างหลัง
+_shell.send-to-back	ส่งไปไว้ด้านหลัง
+_shell.rotate-right-90-2	หมุนขวา 90°
+_shell.rotate-left-90-2	หมุนซ้าย 90°
+_shell.flip-horizontal	พลิกแนวนอน
+_shell.flip-vertical	พลิกแนวตั้ง
+_shell.group	จัดกลุ่ม
+_shell.ungroup	ยกเลิกการจัดกลุ่ม
+_shell.spelling	การสะกดคำ
+_shell.new	ใหม่
+_shell.open-recent	เปิดล่าสุด
+_shell.export	ส่งออก
+_shell.zoom	ซูม
+_shell.shape	รูปร่าง
+_shell.chart	แผนภูมิ
+_shell.text	ข้อความ
+_shell.line-paragraph-spacing	ระยะห่างบรรทัด & ย่อหน้า
+_shell.bullets-numbering	สัญลักษณ์แสดงหัวข้อย่อย & การใส่หมายเลข
+_shell.borders-lines	เส้นขอบ & เส้น
+_shell.apply-layout	ใช้เลย์เอาต์
+_shell.distribute	กระจาย
+_shell.center-on-page	จัดกึ่งกลางในหน้า
+_shell.rotate	หมุน
+_shell.cell-styles	สไตล์เซลล์
+_shell.clear-contents	ล้างเนื้อหา
+_shell.no-fill	ไม่มีการเติม
+_shell.custom-3	กำหนดเอง…
+_shell.merge-center	รวมและจัดกึ่งกลาง
+_shell.merge-across	รวมข้ามคอลัมน์
+_shell.merge-cells	รวมเซลล์
+_shell.unmerge-cells	ยกเลิกการรวมเซลล์
+_shell.shrink-to-fit	ย่อให้พอดี
+_shell.unhide-sheet	แสดงแผ่นงาน
+_shell.move-sheet-left	ย้ายแผ่นงานไปทางซ้าย
+_shell.move-sheet-right	ย้ายแผ่นงานไปทางขวา
+_shell.split-2	แยก
+_shell.sort-options	ตัวเลือกการเรียงลำดับ…
+_shell.remove-duplicates	ลบรายการซ้ำ…
+_shell.go-to-special	ไปที่แบบพิเศษ…
+_shell.text-to-columns	ข้อความเป็นคอลัมน์…
+_shell.sort-range-descending	เรียงลำดับช่วง (จากมากไปน้อย)
+_shell.csv-csv-current-sheet	CSV (.csv, แผ่นงานปัจจุบัน)
+_shell.insert-cells-shift-cells-right	แทรกเซลล์ (เลื่อนเซลล์ไปทางขวา)
+_shell.delete-cells-shift-cells-left	ลบเซลล์ (เลื่อนเซลล์มาทางซ้าย)
+_shell.hide-detail	ซ่อนรายละเอียด
+_shell.show-detail	แสดงรายละเอียด
+_shell.skip-blanks	ข้ามช่องว่าง
+_shell.tab-color	สีแท็บ
+_shell.calculation-compatibility-version	เวอร์ชันความเข้ากันได้ของการคำนวณ
+_shell.paste-special	วางแบบพิเศษ
+_shell.general	ทั่วไป
+_shell.use-system-setting	ใช้การตั้งค่าของระบบ
+_shell.the-language-of-the-menus-toolbars-and-panes-it	ภาษาของเมนู แถบเครื่องมือ และบานหน้าต่าง เปลี่ยนทันที
+_shell.quit-ibisoffice	ออกจาก ibisOffice
+_shell.new-document	เอกสารใหม่
+_shell.legend	คำอธิบายแผนภูมิ
+file.cannot-write	ไม่สามารถเขียนไปยัง {path}: {error}
+file.save-failed	บันทึกไม่สำเร็จ: {error}
+file.save-failed-dialog	บันทึกไฟล์ไม่สำเร็จ
+file.save-failed-detail	รายละเอียด: {error}
+file.export-failed	ส่งออกไม่สำเร็จ: {error}
+file.new-failed	สร้างไฟล์ใหม่ไม่สำเร็จ: {error}
+file.copy-name	{name} (สำเนา).{ext}
+file.copy-failed	บันทึกสำเนาไม่สำเร็จ: {error}
+file.pdf-exit	สร้าง PDF ไม่สำเร็จ (รหัสออก {status})
+file.pdf-failed	ส่งออกเป็น PDF ไม่สำเร็จ: {error}
+file.pdf-done	ส่งออกเป็น PDF แล้ว: {path}
+file.png-exit	สร้าง PNG ไม่สำเร็จ (รหัสออก {status})
+file.png-failed	ส่งออกเป็น PNG ไม่สำเร็จ: {error}
+file.png-done	ส่งออกเป็น PNG แล้ว: {path}
+file.odp-failed	ส่งออกเป็นงานนำเสนอ OpenDocument ไม่สำเร็จ: {error}
+file.odp-done	ส่งออกเป็นงานนำเสนอ OpenDocument แล้ว: {path}
+file.gif-failed	ส่งออกเป็น GIF ไม่สำเร็จ: {error}
+file.gif-done	ส่งออกเป็น GIF แล้ว: {path}
+file.ppsx-done	ส่งออกเป็นการนำเสนอสไลด์แล้ว: {path}
+file.potx-done	ส่งออกเป็นเทมเพลตแล้ว: {path}
+file.thmx-done	ส่งออกธีมแล้ว: {path}
+file.xltx-done	ส่งออกเป็นเทมเพลต Excel แล้ว: {path}
+file.new-from-template-done	สร้างเอกสารใหม่จากเทมเพลตแล้ว
+file.print-failed	พิมพ์ไม่สำเร็จ: {error}
+file.print-exit	พิมพ์ด้วยแอปดูตัวอย่างไม่สำเร็จ (รหัสออก {status})
+file.pick-failed	เลือกไฟล์ไม่สำเร็จ: {error}
+file.opening	กำลังเปิด {name}…
+file.open-failed	เปิด {name} ไม่สำเร็จ: {error}
+file.read-crashed	อ่านเนื้อหาของไฟล์นี้ไม่ได้ (ข้อผิดพลาดภายใน)
+align.left	จัดชิดซ้าย
+align.center	จัดกึ่งกลาง
+align.right	จัดชิดขวา
+align.justify	จัดให้เท่ากัน
+status.hint.textbox	คลิกหรือลากบนสไลด์เพื่อวางกล่องข้อความ
+status.hint.esc	กด Esc เพื่อจบการแก้ไข
+status.hint.shape	คลิกหรือลากเพื่อวางรูปร่าง (Esc เพื่อยกเลิก)
+_shell.chart-styles	สไตล์แผนภูมิ
+file.protect	ป้องกันด้วยรหัสผ่าน…
+_shell.password	รหัสผ่าน
+_shell.enter-password	ป้อนรหัสผ่าน
+_shell.protect-with-password	ป้องกันด้วยรหัสผ่าน
+_shell.confirm-password	ยืนยันรหัสผ่าน
+_shell.the-password-is-not-correct	รหัสผ่านไม่ถูกต้อง
+_shell.enter-a-password	ป้อนรหัสผ่าน
+_shell.the-passwords-do-not-match	รหัสผ่านไม่ตรงกัน
+_shell.remove-password	ลบรหัสผ่าน(&R)
+OK	ตกลง
+_shell.a-forgotten-password-cannot-be-recovered	หากลืมรหัสผ่าน จะไม่สามารถกู้คืนได้
+_shell.password-required-to-open-the-file	ต้องใช้รหัสผ่านเพื่อเปิดไฟล์
+_shell.this-file-is-protected-with-a-password	ไฟล์นี้ถูกป้องกันด้วยรหัสผ่าน
+_shell.passwords-cannot-be-set-in-this-environment	ไม่สามารถตั้งรหัสผ่านในสภาพแวดล้อมนี้ได้
+_shell.the-password-is-applied-when-you-save-the-file	รหัสผ่านจะถูกใช้เมื่อบันทึกไฟล์
+_shell.saved-with-the-password	บันทึกด้วยรหัสผ่านแล้ว
+_shell.saved-without-a-password	บันทึกโดยไม่มีรหัสผ่านแล้ว
+_shell.not-available-in-the-browser-version-yet	ยังไม่รองรับในเวอร์ชันเบราว์เซอร์
+shell.read-stopped	หยุดการโหลดแล้ว
+start.new	ใหม่
+start.select	เลือก
+start.open	เปิด…
+start.recent	ไฟล์ล่าสุด
+start.recent-none	ไม่มีไฟล์ล่าสุด
+start.request	เราต้องการความช่วยเหลือของคุณ
+start.request-body	ibisOffice เป็นชุดโปรแกรมสำนักงานฟรี เป้าหมายคือความถูกต้องสมบูรณ์กับไฟล์ Word, Excel และ PowerPoint ทั้งในการจัดวางสิ่งที่แสดงผลและความเข้ากันได้ของโครงสร้างไฟล์
+start.request-more	แสดงเพิ่มเติม
+start.request-less	ย่อ
+start.request-report	หากพบข้อบกพร่องหรือมีข้อเสนอแนะ โปรดแจ้งที่ {link} ขอบคุณ
+start.request-link	GitHub Issues
+_shell.stem-slide-slide-index-png	{stem}-สไลด์{slide_index}.png
+_app.cannot-write-the-pdf-error	ไม่สามารถเขียน PDF ได้: {error}
+_render.period-point-moving-average	ค่าเฉลี่ยเคลื่อนที่ {period} จุด
+_shell.opened-the-print-dialog	เปิดกล่องโต้ตอบพิมพ์แล้ว
+_shell.saved-with-password	บันทึกด้วยรหัสผ่านแล้ว
+_shell.saved-without-password	บันทึกโดยไม่มีรหัสผ่านแล้ว
+_shell.show-menus-f	แสดงเมนู (⌃⇧F)
+_shell.hide-menus-f	ซ่อนเมนู (⌃⇧F)
+_shell.currency-symbols	สัญลักษณ์สกุลเงิน
+_shell.arrows	ลูกศร
+_shell.normal-text	ข้อความปกติ
+_shell.style	สไตล์
+_render.chart-unsupported	แผนภูมิ (ไม่รองรับ)
+_render.table-unsupported	ตาราง (ไม่รองรับ)
+_render.emf-image-unsupported	รูปภาพ EMF (ไม่รองรับ)
+_render.wmf-image-unsupported	รูปภาพ WMF (ไม่รองรับ)
+_render.image-unsupported	รูปภาพ (ไม่รองรับ)
+_shell.password-required-to-open-the-file-2	ต้องใช้รหัสผ่านเพื่อเปิดไฟล์
+_shell.this-file-is-protected-by-a-password	ไฟล์นี้ถูกป้องกันด้วยรหัสผ่าน
+_shell.could-not-create-the-png	สร้าง PNG ไม่สำเร็จ
+_shell.close-slide-master-view-and-notes-formatting-bef	ปิดมุมมองสไลด์มาสเตอร์และการจัดรูปแบบบันทึกย่อก่อนบันทึก
+_shell.could-not-create-the-gif	สร้าง GIF ไม่สำเร็จ
+_shell.exporting-png	กำลังส่งออก PNG…
+_shell.exporting-gif	กำลังส่งออก GIF…
+shell.autorecover.settings-title	การตั้งค่ากู้คืนอัตโนมัติ
+shell.autorecover.enable	บันทึกข้อมูลการกู้คืนอัตโนมัติเป็นประจำ
+shell.autorecover.minutes	บันทึกทุก (นาที, 1-120)
+shell.autorecover.keep	เก็บเวอร์ชันการกู้คืนอัตโนมัติล่าสุดเมื่อปิดโดยไม่บันทึก
+shell.autorecover.location	ตำแหน่งไฟล์การกู้คืนอัตโนมัติ
+shell.autorecover.reset-location	รีเซ็ตเป็นตำแหน่งเริ่มต้น
+shell.autorecover.disable-file	ปิดการกู้คืนอัตโนมัติสำหรับไฟล์นี้
+shell.autorecover.save-now	บันทึกตอนนี้
+shell.autorecover.save	บันทึกการตั้งค่า
+shell.autorecover.saved	บันทึกการตั้งค่าแล้ว
+shell.autorecover.error-interval	ป้อนช่วงเวลา 1 ถึง 120 นาที
+shell.autorecover.error-path	ไม่สามารถสร้างโฟลเดอร์ได้
+shell.autorecover.now-done	บันทึกข้อมูลการกู้คืนอัตโนมัติแล้ว
+shell.autorecover.now-failed	บันทึกไม่สำเร็จ
+shell.autorecover.wasm	ไม่รองรับในเวอร์ชันเบราว์เซอร์
+shell.autorecover.banner	ไฟล์นี้เปิดจากการกู้คืนอัตโนมัติ บันทึกด้วยชื่อใหม่
+shell.autorecover.save-as	บันทึกเป็น
+shell.autorecover.discard	ทิ้ง
+shell.autorecover.recover-title	กู้คืนไฟล์ที่ยังไม่ได้บันทึก
+shell.autorecover.refresh	รีเฟรช
+shell.autorecover.empty	ไม่มีไฟล์ให้กู้คืน
+shell.autorecover.open	เปิด
+shell.autorecover.deleted	ลบแล้ว
+shell.autorecover.open-failed	เปิดไม่สำเร็จ
+shell.autorecover.opened	เปิดไฟล์การกู้คืนอัตโนมัติแล้ว บันทึกด้วยชื่อใหม่
+shell.autorecover.recovered-name	[กู้คืนแล้ว] {file_name}
+file.without-macros-done	ส่งออกโดยไม่มีมาโคร: {path}
+settings.save	บันทึก
+settings.trust	ศูนย์ความเชื่อถือ
+settings.qat	ปรับแต่งแถบ
+settings.cmyk	โปรไฟล์ CMYK
+settings.save.autorecover	บันทึกข้อมูลการกู้คืนอัตโนมัติทุก
+settings.save.interval	ช่วงเวลา
+settings.save.minutes	นาที
+settings.save.export-resolution	ความละเอียดของรูปภาพที่ส่งออก (PNG ฯลฯ)
+settings.save.dpi	dpi
+settings.save.export-resolution-note	ขนาดรูปภาพคือขนาดหน้า (นิ้ว) คูณด้วยความละเอียดนี้ ค่าที่มากขึ้นทำให้รูปภาพใหญ่ขึ้นและส่งออกช้าลง
+settings.save.keep-unsaved	เก็บเวอร์ชันบันทึกอัตโนมัติล่าสุดไว้หากปิดโดยไม่บันทึก
+settings.save.backup	สร้างสำเนาสำรองทุกครั้งเมื่อบันทึกทับสมุดงาน
+settings.save.note	ตำแหน่งการกู้คืนอัตโนมัติ รูปแบบและตำแหน่งการสำรองอยู่ในเมนูไฟล์: การตั้งค่ากู้คืนอัตโนมัติ และการตั้งค่าการบันทึก
+settings.save.web	ในเบราว์เซอร์ เบราว์เซอร์จะเก็บสิ่งที่คุณบันทึก
+settings.trust.links-warning	แสดงแถบคำเตือนเมื่อเปิดสมุดงานที่เชื่อมโยงกับสมุดงานอื่น
+settings.trust.links-note	ค่าของลิงก์จะคงไว้ตามที่บันทึกล่าสุด อัปเดตได้ด้วยแถบนี้หรือที่ ข้อมูล > ลิงก์สมุดงาน
+settings.trust.macros	มาโคร
+settings.trust.macros-note	ไม่รันมาโคร VBA ไฟล์ที่มีมาโคร (.xlsm และอื่นๆ) จะถูกบันทึกพร้อมมาโครตามเดิม
+settings.qat.note	เลือกคำสั่งที่จะวางไว้ในแถบชื่อเหนือแถบเครื่องมือ ข้างเลิกทำและทำซ้ำ ใช้ค่าเดียวกันสำหรับรูปแบบไฟล์ทั้งสาม คำสั่งที่เอกสารไม่มีจะไม่แสดงในเอกสารนั้น
+settings.qat.order	คำสั่งที่เลือก (ลำดับ)
+settings.qat.add	เพิ่ม
+settings.qat.remove	เอาออก
+settings.qat.empty	เลือกคำสั่งด้วยปุ่มเพิ่ม
+settings.qat.reset	รีเซ็ตเป็นค่าเริ่มต้น
+autocorrect.spell-ignore-upper	ข้ามคำที่เป็นตัวพิมพ์ใหญ่
+autocorrect.spell-ignore-numbers	ข้ามคำที่มีตัวเลข
+autocorrect.spell-ignore-internet	ข้ามที่อยู่อินเทอร์เน็ตและที่อยู่ไฟล์
+autocorrect.spell-language	ภาษาสำหรับการตรวจทาน
+autocorrect.lang.auto	อัตโนมัติ
+autocorrect.lang.ja-JP	ญี่ปุ่น
+autocorrect.lang.en-US	อังกฤษ (สหรัฐอเมริกา)
+autocorrect.lang.en-GB	อังกฤษ (สหราชอาณาจักร)
+autocorrect.lang.fr-FR	ฝรั่งเศส
+autocorrect.lang.de-DE	เยอรมัน
+autocorrect.lang.es-ES	สเปน
+autocorrect.lang.it-IT	อิตาลี
+autocorrect.lang.ko-KR	เกาหลี
+autocorrect.lang.zh-CN	จีน (ตัวย่อ)
+autocorrect.smart-quotes	แทนที่เครื่องหมายคำพูดตรงด้วยเครื่องหมายคำพูดอัจฉริยะ
+autocorrect.auto-lists	ทำให้ย่อหน้าที่ขึ้นต้นด้วย * หรือ 1. เป็นรายการ
+autocorrect.auto-borders	เปลี่ยนย่อหน้าที่เป็น --- หรือ === เป็นเส้นขอบเมื่อกด Enter
+_shell.hide-notes-pane	ซ่อนบันทึกย่อ
+_shell.show-notes-pane	แสดงบันทึกย่อ
+shell.linux-desktop.ask	เพิ่ม ibisOffice ในรายการแอปหรือไม่
+shell.linux-desktop.ask.detail	หลังจากนั้นคุณจะเริ่มใช้งานจากรายการแอปได้ และจะปรากฏใต้ "เปิดด้วยแอปพลิเคชันอื่น" สำหรับเอกสาร สมุดงาน และงานนำเสนอ (.docx, .xlsx, .pptx และอื่นๆ) หากไม่เพิ่ม แถบ Dock อาจไม่แสดงไอคอนของ ibisOffice จะเปลี่ยนเฉพาะโฟลเดอร์หลักของคุณ และคุณเพิ่มภายหลังได้จาก วิธีใช้ > เพิ่มในรายการแอป
+shell.linux-desktop.yes	เพิ่ม
+shell.linux-desktop.no	ไม่เพิ่ม
+_shell.comma-style	รูปแบบจุลภาค
+_shell.font-recent	แบบอักษรล่าสุด
+_shell.font-system	แบบอักษรของระบบ
+_shell.font-used	ที่ใช้ในไฟล์นี้
+_shell.font-all	ทั้งหมด
+grammar.repeated-word	คำซ้ำ
+grammar.repeated-punctuation	เครื่องหมายวรรคตอนซ้ำ
+grammar.missing-space	ขาดการเว้นวรรค
+grammar.multiple-spaces	การเว้นวรรคหลายช่อง
+grammar.capitalization	การใช้ตัวพิมพ์ใหญ่
+editor.csv.loading-first	กำลังโหลด CSV... (โหลดแล้ว 100,000 แถว)
+editor.csv.loaded	โหลด CSV แล้ว ({rows} แถว)
+editor.csv.loading	กำลังโหลด CSV... (โหลดแล้ว {rows} แถว)
+shell.embed.download	ดาวน์โหลด
+shell.embed.close	ปิด
+settings.view.scrollbars-always	แสดงแถบเลื่อนเสมอ
+file.save-format.docx	เอกสาร Word (.docx)
+file.save-format.dotx	เทมเพลต Word (.dotx)
+file.save-format.odt	ข้อความ OpenDocument (.odt)
+file.save-format.md	เอกสาร Markdown (.md)
+file.save-format.lawtext	กฎหมาย Lawtext (.lawtext)
+file.save-format.lawxml	XML กฎหมายมาตรฐานของญี่ปุ่น (.xml)
+file.save-format.xlsx	สมุดงาน Excel (.xlsx)
+file.save-format.xltx	เทมเพลต Excel (.xltx)
+file.save-format.xls	สมุดงาน Excel 97-2003 (.xls)
+file.save-format.ods	สเปรดชีต OpenDocument (.ods)
+file.save-format.csv	CSV UTF-8 (.csv)
+file.save-format.tsv	ข้อความ (คั่นด้วยแท็บ) (.tsv)
+file.save-format.pptx	งานนำเสนอ PowerPoint (.pptx)
+file.save-format.ppsx	การนำเสนอ PowerPoint (.ppsx)
+file.save-format.potx	เทมเพลต PowerPoint (.potx)
+file.save-format.odp	งานนำเสนอ OpenDocument (.odp)
+file.print-opened-pdf	เปิด PDF ในแอปเริ่มต้นแล้ว
+menu.window	หน้าต่าง
+window.open-in-word	เปิดใน Word
+window.open-in-excel	เปิดใน Excel
+window.open-in-powerpoint	เปิดใน PowerPoint
+window.open-in-office.confirm-title	ยืนยัน
+window.open-in-office.specify-path	โปรดระบุเส้นทางไปยัง {app}
+
+_shell.find	ค้นหา
+
+ui.custom	กำหนดเอง
+ui.caption-label	ป้ายกำกับ
+ui.merge-row	แก้ไขผู้รับ
+ui.add	เพิ่ม
+
+ui.tab-duplicate	มีจุดแท็บอยู่ที่ตำแหน่งนี้แล้ว เลือกตำแหน่งอื่น
+ui.merge-add-column	เพิ่มคอลัมน์ (ฟิลด์การผสาน)
+ui.merge-csv	โหลดไฟล์ CSV
+ui.merge-manual	ป้อนข้อมูลด้วยตนเอง
+ui.merge-recipient	ผู้รับ
+
+field.browse	เรียกดู…
+field.minutes	นาที
+
+autocorrect.entry-title	แก้ไขข้อความแทนที่
+autocorrect.entry-required	ป้อนข้อความที่จะแทนที่
+autocorrect.entry-duplicate	มีข้อความแทนที่นี้อยู่แล้ว แก้ไขกฎที่มีอยู่
+
+hyperlink.menu	ไฮเพอร์ลิงก์
+hyperlink.open	เปิดลิงก์
+hyperlink.edit	แก้ไขลิงก์…
+hyperlink.remove	ลบลิงก์
+
+autocorrect.tab.settings	การตั้งค่า
+autocorrect.tab.dictionary	พจนานุกรมการแทนที่
+theme.custom-editor	แก้ไขสีที่กำหนดเอง
+theme.palette-list	ชุดสี
+math.editor.title	สมการ
+math.editor.hint	ป้อนสมการใน UnicodeMath หรือ LaTeX
+ink.panel.title	การวาด (หมึก)
+ink.panel.tools	เครื่องมือวาด
+ink.panel.width	ความกว้าง
+ink.panel.color	สี
+ink.panel.effects	เอฟเฟกต์หมึก
+theme.custom-scheme	สีที่กำหนดเอง
+ink.panel.mouse	วาดด้วยเมาส์
+
+shell.action.ok	ตกลง
+shell.action.yes	ใช่
+shell.action.no	ไม่
+
+start.recent.remove	นำออกจากรายการ
+shell.row.actions	การดำเนินการเพิ่มเติม
+
+color.palette.more	สีเพิ่มเติม...
+color.dialog.title	ตัวเลือกสี
+color.dialog.invalid	ป้อนสีเลขฐานสิบหก 6 หลัก
+
+shell.start-window	หน้าต่างเริ่มต้น
+shell.file-changed.message	ไฟล์ถูกเปลี่ยนโดยแอปอื่น ต้องการโหลดใหม่หรือไม่
+shell.file-changed.yes	ใช่
+shell.file-changed.no	ไม่
+shell.file-changed.discard	ทิ้งการเปลี่ยนแปลงของฉันและโหลดใหม่
+shell.file-changed.save-as	บันทึกเป็นและเปิด
+shell.save-failed.title	บันทึกไม่สำเร็จ
+shell.comments.post	ส่ง
+shell.comments.post-tip-mac	ส่ง (⌘Enter)
+shell.comments.post-tip-other	ส่ง (Ctrl+Enter)
+shell.comments.save-tip-mac	บันทึก (⌘Enter)
+shell.comments.save-tip-other	บันทึก (Ctrl+Enter)
+shell.comments.cancel	ยกเลิก
+shell.comments.reply	ตอบกลับ
+shell.comments.edit	แก้ไข
+shell.comments.resolve	แก้ไขแล้ว
+shell.comments.reopen	เปิดใหม่
+shell.comments.delete	ลบ
+shell.comments.resolved	แก้ไขแล้ว
+shell.comments.reply-prompt	ตอบกลับ
+shell.comments.edit-prompt	แก้ไขความคิดเห็น
+shell.comments.empty	ไม่มีความคิดเห็น
+shell.comments.delete-title	ลบความคิดเห็น
+shell.comments.delete-message	ลบความคิดเห็นนี้หรือไม่ การตอบกลับทั้งหมดจะถูกลบด้วย
+shell.comments.new-cell	ความคิดเห็นในเซลล์ {cell}
+shell.comments.new-selection	ความคิดเห็นในส่วนที่เลือก
+shell.comments.new-shape	ความคิดเห็นในรูปร่างที่เลือก
+shell.comments.new-slide	ความคิดเห็นในสไลด์
+shell.comments.hint-select-text	เลือกข้อความ จากนั้นแทรก > ความคิดเห็น
+shell.comments.hint-insert	แทรก > ความคิดเห็น จะเพิ่มความคิดเห็นใหม่
+shell.comments.no-selection	ยังไม่ได้เลือกอะไร เลือกคำหรือประโยคก่อน แล้วจึงเพิ่มความคิดเห็น
+shell.comments.title	ความคิดเห็น
+shell.comments.placeholder	ป้อนความคิดเห็น
+shell.comments.save-hint-mac	+Enter เพื่อบันทึก
+shell.comments.save-hint-other	Ctrl+Enter เพื่อบันทึก
+shell.menu-search.history	ประวัติ
+shell.menu-search.commands	คำสั่ง
+file.modify-locked-no-overwrite	ไฟล์นี้ต้องใช้รหัสผ่านในการแก้ไข จึงเขียนทับไม่ได้ ให้ใช้บันทึกเป็น
+start.update	อัปเดต ibisOffice
+start.version	เวอร์ชัน {version}
+shell.open-failed.title	เปิดไฟล์ไม่สำเร็จ
+shell.file-name-menu.tooltip	เมนูชื่อไฟล์
+shell.file-name-menu.copy-name	คัดลอกชื่อไฟล์
+shell.file-name-menu.copy-path	คัดลอกเส้นทางไฟล์
+shell.file-name-menu.rename	เปลี่ยนชื่อไฟล์…
+shell.file-name-menu.name-copied	คัดลอกชื่อไฟล์แล้ว
+shell.file-name-menu.path-copied	คัดลอกเส้นทางไฟล์แล้ว
+shell.file-name-menu.path-copy-failed	คัดลอกไม่สำเร็จ (ไม่มีสิทธิ์ใช้คลิปบอร์ด)
+shell.file-name-menu.renamed	เปลี่ยนชื่อไฟล์แล้ว
+shell.rename-file.title	เปลี่ยนชื่อไฟล์
+shell.rename-file.name	ชื่อไฟล์
+shell.rename-file.extension-note	ไม่สามารถเปลี่ยนนามสกุล "{extension}" ได้
+shell.rename-file.apply	เปลี่ยนชื่อ
+shell.rename-file.error-title	เปลี่ยนชื่อไฟล์ไม่สำเร็จ
+shell.rename-file.error-empty	ป้อนชื่อไฟล์
+shell.rename-file.error-char	ชื่อไฟล์ห้ามมีอักขระนี้: {char}
+shell.rename-file.error-end	ชื่อไฟล์ห้ามลงท้ายด้วยจุดหรือเว้นวรรค
+shell.rename-file.error-reserved	"{name}" เป็นชื่อที่ระบบสงวนไว้
+shell.rename-file.error-long	ชื่อไฟล์ยาวเกินไป (ไม่เกิน 255 ไบต์ รวมนามสกุล)
+shell.rename-file.error-missing	ไม่พบไฟล์ อาจถูกย้ายหรือลบไปแล้ว: {path}
+shell.rename-file.error-exists	มีไฟล์ชื่อเดียวกันอยู่แล้ว (จะไม่เขียนทับ): {name}
+shell.rename-file.error-permission	คุณไม่มีสิทธิ์เปลี่ยนชื่อไฟล์นี้: {path}
+shell.rename-file.error-readonly	ไฟล์อยู่ในตำแหน่งที่อ่านได้อย่างเดียว เปลี่ยนชื่อไม่ได้: {path}
+shell.rename-file.error-in-use	มีแอปอื่นใช้ไฟล์นี้อยู่ จึงเปลี่ยนชื่อไม่ได้: {path}
+shell.rename-file.error-other	เปลี่ยนชื่อไฟล์ไม่สำเร็จ: {error}
+menu.design	ออกแบบ
+menu.layout	เค้าโครง
+menu.references	การอ้างอิง
+menu.mailings	การส่งจดหมาย
+menu.review	การตรวจทาน
+menu.page-layout	เค้าโครงหน้า
+menu.formulas	สูตร
+menu.transitions	การเปลี่ยนสไลด์
+menu.animations	แอนิเมชัน
+menu.slide-show	การนำเสนอสไลด์
+menu.window.sidebar	แถบด้านข้าง
+menu.group.add-text	เพิ่มข้อความ
+menu.group.advanced-filter	ตัวกรองขั้นสูง
+menu.group.arrange-windows	จัดเรียงหน้าต่าง
+menu.group.autosum	ผลรวมอัตโนมัติ
+menu.group.breaks	ตัวแบ่ง
+menu.group.changes	การเปลี่ยนแปลง
+menu.group.compare	เปรียบเทียบ
+menu.group.content-controls	ตัวควบคุมเนื้อหา
+menu.group.control-actions	การดำเนินการของตัวควบคุม
+menu.group.controls	ตัวควบคุม
+menu.group.asian-layout	เค้าโครงเอเชีย
+menu.group.copy	คัดลอก
+menu.group.delete-cells	ลบเซลล์
+menu.group.display-for-review	แสดงเพื่อการตรวจทาน
+menu.group.document-options	ตัวเลือกเอกสาร
+menu.group.finish-merge	เสร็จสิ้น & ผสาน
+menu.group.function-library	ไลบรารีฟังก์ชัน
+menu.group.gridlines	เส้นตาราง
+menu.group.headings	หัวเรื่อง
+menu.group.insert-cells	แทรกเซลล์
+menu.group.insert-citation	แทรกการอ้างอิง
+menu.group.legacy-forms	แบบฟอร์มแบบเดิม
+menu.group.margins	ระยะขอบ
+menu.group.text-direction	ทิศทางข้อความ
+menu.group.master-views	มุมมองต้นแบบ
+menu.group.media	สื่อ
+menu.group.orientation	การวางแนว
+menu.group.page-breaks	ตัวแบ่ง
+menu.group.pages	หน้า
+menu.group.paste-special	วางแบบพิเศษ
+menu.group.presentation-options	ตัวเลือกงานนำเสนอ
+menu.group.protect	ป้องกัน
+menu.group.protect-document	ป้องกันเอกสาร
+menu.group.protect-presentation	ป้องกันงานนำเสนอ
+menu.group.rows-columns	แถวและคอลัมน์
+menu.group.select	เลือก
+menu.group.sheets	แผ่นงาน
+menu.group.outline-settings	การตั้งค่าโครงร่าง
+menu.group.show-detail	แสดง/ซ่อนรายละเอียด
+menu.group.size	ขนาด
+menu.group.slides	สไลด์
+menu.group.smartart	SmartArt
+menu.group.snap	จัดชิด
+menu.group.table-of-authorities	ตารางการอ้างอิง
+menu.group.what-if	การวิเคราะห์สมมติฐาน
+menu.group.workbook-options	ตัวเลือกสมุดงาน
+menu.group.add-chart-element	เพิ่มองค์ประกอบแผนภูมิ
+menu.group.adjust	ปรับแต่ง
+menu.group.align	จัดแนว
+menu.group.axes	แกน
+menu.group.borders	เส้นขอบ
+menu.group.calculations	การคำนวณ
+menu.group.change-shape	เปลี่ยนรูปร่าง
+menu.group.chart-elements	องค์ประกอบแผนภูมิ
+menu.group.convert	แปลง
+menu.group.crop	ครอบตัด
+menu.group.edit-data	แก้ไขข้อมูล
+menu.group.export	ส่งออก
+menu.group.group	จัดกลุ่ม
+menu.group.position	ตำแหน่ง
+menu.group.refresh	รีเฟรช
+menu.group.rotate	หมุน
+menu.group.same-size	ทำให้ขนาดเท่ากัน
+menu.group.show	แสดง
+menu.group.symbols	สัญลักษณ์
+menu.group.wordart-styles	สไตล์ WordArt
+menu.context.table-design	การออกแบบตาราง
+menu.context.table-layout	เค้าโครงตาราง
+menu.context.shape-format	รูปแบบรูปร่าง
+menu.context.picture-format	รูปแบบรูปภาพ
+menu.context.chart-design	การออกแบบแผนภูมิ
+menu.context.chart-format	รูปแบบแผนภูมิ
+menu.context.equation	สมการ
+menu.context.header-footer	ส่วนหัวและส่วนท้าย
+menu.context.outline	โครงร่าง
+menu.context.pivot-analyze	วิเคราะห์ PivotTable
+menu.context.pivot-design	ออกแบบ PivotTable
+menu.context.sparkline	สปาร์คไลน์
+menu.context.slicer	ตัวแบ่งข้อมูล
+menu.context.smartart-design	การออกแบบ SmartArt
+menu.context.smartart-format	รูปแบบ SmartArt
+menu.context.video-format	รูปแบบวิดีโอ
+menu.context.video-playback	การเล่นวิดีโอ
+menu.context.slide-master	สไลด์มาสเตอร์
+menu.context.empty	ยังไม่มีรายการในเมนูนี้
+menu.context.gone	ปิดเมนูแล้วเพราะเป้าหมายหายไป
+menu.overflow	เมนูเพิ่มเติม
+window.list	รายการหน้าต่าง…
+window.next	หน้าต่างถัดไป
+window.previous	หน้าต่างก่อนหน้า
+window.current	หน้าต่างปัจจุบัน
+window.more	หน้าต่างเพิ่มเติม ({n})…
+sidebar.navigation	บานหน้าต่างนำทาง
+sidebar.thumbnails	ภาพขนาดย่อของสไลด์และโครงร่าง
+sidebar.notes	บานหน้าต่างบันทึกย่อ
+sidebar.format	รูปแบบ
+sidebar.cell-format	จัดรูปแบบเซลล์
+sidebar.picture	การตั้งค่ารูปภาพ
+sidebar.text-box	การตั้งค่ากล่องข้อความ
+sidebar.chart	จัดรูปแบบแผนภูมิ
+sidebar.frame	จัดรูปแบบรูปร่าง
+sidebar.table-design	การออกแบบตาราง
+sidebar.pivot-fields	ฟิลด์ PivotTable
+sidebar.tabs	แท็บและเส้นนำ
+sidebar.3d-model	การตั้งค่าโมเดล 3 มิติ
+sidebar.smartart-text	บานหน้าต่างข้อความ SmartArt
+sidebar.master	สไลด์มาสเตอร์
+sidebar.notes-format	รูปแบบบันทึกย่อ
+sidebar.master-doc	เอกสารหลัก
+sidebar.header-footer	ส่วนหัวและส่วนท้าย
+sidebar.comments	ความคิดเห็น
+sidebar.form-fill	การป้อนแบบฟอร์ม
+sidebar.find	ค้นหาและแทนที่
+sidebar.selection	บานหน้าต่างการเลือก
+sidebar.reading-order	บานหน้าต่างลำดับการอ่าน
+sidebar.animation	บานหน้าต่างแอนิเมชัน
+sidebar.quick-parts	ส่วนประกอบด่วน
+sidebar.merge	การผสานจดหมาย
+sidebar.names	ตัวจัดการชื่อ
+sidebar.watch	หน้าต่างตรวจสอบ
+sidebar.xml-source	แหล่ง XML
+sidebar.record-preview	ตัวอย่างการบันทึก
+sidebar.spelling	การสะกดคำและไวยากรณ์
+sidebar.thesaurus	พจนานุกรมคำพ้อง
+sidebar.word-count	การนับคำ
+sidebar.accessibility	ตัวตรวจสอบการช่วยการเข้าถึง
+sidebar.machine-readability	Digital Agency: การตรวจสอบความอ่านได้ด้วยเครื่อง
+sidebar.filter	ตัวกรอง
+sidebar.screen-reader	การนำทางด้วยโปรแกรมอ่านหน้าจอ
+sidebar.read-aloud	อ่านออกเสียง
+sidebar.ink	หมึก
+sidebar.sort	เรียงลำดับ
+sidebar.edit-basics	พื้นฐานการแก้ไข
+sidebar.heading.left	บานหน้าต่างด้านซ้าย
+sidebar.heading.bottom	บานหน้าต่างด้านล่าง
+sidebar.heading.right	บานหน้าต่างด้านขวา
+sidebar.reason.picture	เลือกรูปภาพเพื่อใช้งาน
+sidebar.reason.shape	เลือกกล่องข้อความหรือรูปร่างเพื่อใช้งาน
+sidebar.reason.frame	เลือกรูปร่างหรือรูปภาพเพื่อใช้งาน
+sidebar.reason.chart	เลือกแผนภูมิเพื่อใช้งาน
+sidebar.reason.sheet-table	เลือกเซลล์ในตารางเพื่อใช้งาน
+sidebar.reason.pivot	เลือกเซลล์ใน PivotTable เพื่อใช้งาน
+sidebar.reason.outline	ใช้ได้ในมุมมองโครงร่าง
+sidebar.reason.smartart	เลือกกราฟิก SmartArt เพื่อใช้งาน
+sidebar.reason.master	ใช้ได้ในมุมมองต้นแบบ
+sidebar.reason.automatic	เปิดเองเมื่อคุณเลือก
+sidebar.reason.unavailable	ยังไม่พร้อมใช้งานในตอนนี้
+menu.search.where-toolbar	หน้าแรก ▸ แถบเครื่องมือ
+menu.search.where-other	ค้นหาคำสั่ง
+menu.group.text	ข้อความ
+menu.draw	วาด
+draw.select	เลือก
+draw.lasso	เลือกแบบลาสโซ
+draw.pen	ปากกา
+draw.pen.black	ปากกา (ดำ, 0.5 มม.)
+draw.pen.pencil	ดินสอ
+draw.pen.highlighter	ปากกาไฮไลท์
+draw.pen.add	เพิ่มปากกา…
+draw.eraser	ยางลบ
+draw.ruler	ไม้บรรทัด
+draw.to-shape	แปลงหมึกเป็นรูปร่าง
+draw.to-math	แปลงหมึกเป็นสมการ
+draw.canvas	แคนวาสการวาด
+draw.replay	การเล่นซ้ำหมึก
+draw.hide-ink	ซ่อนหมึก
+draw.ink-panel	เปิดบานหน้าต่างหมึก…
+draw.reason.not-yet	ยังไม่รองรับ
+draw.reason.ink	เลือกหมึกเพื่อใช้งาน
+draw.reason.document-only	ใช้ได้เฉพาะในหน้าจอเอกสาร
+window.tile-side-by-side	เรียงเคียงข้างกัน
+window.tile-stacked	เรียงจากบนลงล่าง
+window.bring-all-front	นำทั้งหมดมาไว้ด้านหน้า
+window.close-all	ปิดเอกสารทั้งหมด
+shell.infobar.cmyk.title	CMYK
+shell.infobar.cmyk.hint.message	หากต้องการแสดงสีให้ใกล้เคียงกับการพิมพ์ ให้เลือกโปรไฟล์ (ICC) ตอนนี้กำลังใช้การแปลงแบบง่าย
+shell.infobar.cmyk.missing.message	ไฟล์นี้ใช้ {name} แต่ไม่พบ
+shell.infobar.cmyk.choose	เลือกโปรไฟล์
+shell.infobar.cmyk.choose-short	เลือก
+shell.infobar.cmyk.source	เปิดหน้าดาวน์โหลด
+shell.infobar.cmyk.later	ภายหลัง
+shell.infobar.cmyk.simple	ดำเนินการต่อด้วยการแปลงแบบง่าย
+shell.cmyk.profile.title	โปรไฟล์ CMYK
+shell.cmyk.profile.simple	การแปลงแบบง่าย (ไม่ใช้โปรไฟล์)
+shell.cmyk.profile.choose-file	เลือกไฟล์…
+shell.cmyk.profile.not-cmyk	ไฟล์ที่เลือกไม่ใช่โปรไฟล์ ICC แบบ CMYK
+shell.cmyk.profile.in-use	กำลังใช้: {name}
+shell.cmyk.profile.steps	ดาวน์โหลดโปรไฟล์ (ไฟล์ ICC) จากหน้าดาวน์โหลด แล้วเลือกไฟล์นั้นด้วย “เลือกไฟล์…” โปรไฟล์ที่มีอยู่แล้วในคอมพิวเตอร์นี้จะแสดงในรายการด้านล่าง
+shell.cmyk.profile.reset	รีเซ็ตเป็นค่าเริ่มต้น
+shell.cmyk.profile.found	พบโปรไฟล์ CMYK {count} รายการในคอมพิวเตอร์นี้ (ค้นหาใน: {places})
+shell.cmyk.profile.none-found	ไม่พบโปรไฟล์ CMYK ในคอมพิวเตอร์นี้ (ค้นหาใน: {places}) ให้เลือกไฟล์แทน
+shell.cmyk.profile.web-note	เบราว์เซอร์ไม่สามารถค้นหาโปรไฟล์ในคอมพิวเตอร์นี้ได้ ไฟล์ที่คุณเลือกจะถูกเก็บไว้ในเบราว์เซอร์นี้
+shell.action.cancel	ยกเลิก
+shell.ibis-ext.title	ฟีเจอร์ของ ibisOffice
+shell.ibis-ext.message	ฟีเจอร์นี้ไม่มีใน Microsoft Office ต้องการเปิดใช้งานหรือไม่
+view.print-colors	แสดงในสีสำหรับการพิมพ์
+shell.print.cmyk-heading	สี (CMYK)
+shell.print.cmyk-mode	โหมด CMYK (ช่วงสีสำหรับการพิมพ์)
+shell.print.cmyk-note	หน้าจอแสดงสีตามที่ปรากฏเมื่อพิมพ์ ไดรเวอร์เครื่องพิมพ์จะแปลงเป็น CMYK
+shell.print.save-settings	บันทึกการตั้งค่า
+shell.find.previous-tip	ก่อนหน้า
+shell.find.next-tip	ถัดไป
+shell.find.all-tip	ค้นหาทั้งหมด
+shell.find.with-key	{name} ({key})
+settings.spreadsheet	สเปรดชีต
+settings.spreadsheet.formula-bar-font	แบบอักษรของแถบสูตรสำหรับตัวอักษรและตัวเลข
+settings.spreadsheet.formula-bar-font-note	แบบอักษรสำหรับตัวอักษรและตัวเลขในแถบสูตร เช่น แบบอักษรที่แยกจุดออกจากลูกน้ำได้ อักขระที่แบบอักษรที่เลือกไม่มี เช่น ภาษาญี่ปุ่น จะแสดงด้วยแบบอักษรปกติ
+settings.spreadsheet.formula-bar-font-default	ค่าเริ่มต้น (แบบอักษรของแอป)
+settings.spreadsheet.csv	เมื่อเปิดไฟล์ CSV, TSV และข้อความ
+settings.spreadsheet.csv-font	แบบอักษรที่แสดง
+settings.spreadsheet.csv-font-default	ค่าเริ่มต้น (Yu Gothic)
+settings.spreadsheet.csv-font-size	ขนาดแบบอักษร
+settings.spreadsheet.csv-font-size-unit	พอยต์
+settings.spreadsheet.csv-note	แบบอักษรและขนาดที่ใช้แสดงเซลล์เมื่อเปิดไฟล์ CSV (csv, tsv, txt) ไฟล์ที่เปิดอยู่แล้วจะไม่เปลี่ยน
+settings.spreadsheet.csv-excel-compat	แปลงค่าแบบ Excel (วันที่ ตัวเลข สูตร)
+settings.spreadsheet.csv-excel-compat-note	ปิด (ค่าเริ่มต้น): ทุกช่องคงเดิมตามที่อยู่ในไฟล์ จึงแก้ไขไฟล์เป็น CSV ธรรมดาได้ เปิด: `12/31` กลายเป็นวันที่ `=A1+B1` เป็นสูตร และ `007` เป็นตัวเลข 7 เหมือนใน Excel มีผลกับไฟล์ CSV, TSV และข้อความที่เปิดจากนี้ไป ไฟล์ที่เปิดอยู่แล้วจะไม่เปลี่ยน
+shell.font-setup.title	การติดตั้ง
+shell.font-setup.heading	ดาวน์โหลดแบบอักษร
+shell.font-setup.col.name	ชื่อแบบอักษร
+shell.font-setup.col.size	ขนาด
+shell.font-setup.col.license	ใบอนุญาต
+shell.font-setup.license-file	ไฟล์ใบอนุญาต
+shell.font-setup.select-all	เลือกทั้งหมด
+shell.font-setup.install	ติดตั้ง
+shell.font-setup.skip	ไม่ติดตั้ง
+shell.font-setup.cancel	ยกเลิก
+shell.font-setup.loading	กำลังโหลดรายการแบบอักษร
+shell.font-setup.empty	ไม่มีแบบอักษรให้ดาวน์โหลด (ติดตั้งครบแล้ว)
+shell.font-setup.list-failed	โหลดรายการแบบอักษรไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อเครือข่าย ({error})
+shell.font-setup.progress	กำลังดาวน์โหลด {name} ({index}/{count}, {received} / {total})
+shell.font-setup.failed	ติดตั้ง {name} ไม่สำเร็จ (ล้มเหลว {count} รายการ) {error}
+shell.font-setup.cancelled	ยกเลิกแล้ว
+shell.font-setup.done	ติดตั้งแล้ว แบบอักษรอยู่ในรายการแบบอักษรแล้ว
+shell.panel-message.title	ข้อความ
+shell.host.saving	กำลังบันทึก…
+shell.host.text-save-values-only	บันทึกแล้ว ไฟล์ CSV หรือ TSV เก็บเฉพาะค่าของแผ่นงานที่แสดงอยู่ (แผ่นงานอื่นและการจัดรูปแบบจะไม่ถูกบันทึก)
+shell.host.exported	ส่งออกแล้ว
+shell.host.error-title	บันทึกไม่สำเร็จ
+shell.host.error-save-as	บันทึกไม่สำเร็จ โปรดใช้บันทึกเป็น
+shell.host.error-network	ไม่สามารถติดต่อเซิร์ฟเวอร์ได้ โปรดลองบันทึกอีกครั้งเมื่อการเชื่อมต่อกลับมา
+shell.host.error-network-status	ไม่สามารถติดต่อเซิร์ฟเวอร์ได้ โปรดลองบันทึกอีกครั้งเมื่อการเชื่อมต่อกลับมา
+shell.host.error-unauthorized	การเข้าสู่ระบบหมดอายุแล้ว โปรดเข้าสู่ระบบอีกครั้งแล้วจึงบันทึก
+shell.host.error-exists	มีไฟล์ชื่อเดียวกันอยู่แล้ว โปรดเปลี่ยนชื่อ
+shell.host.error-too-large	ไฟล์มีขนาดใหญ่เกินไปที่จะบันทึก
+shell.host.error-other	บันทึกไม่สำเร็จ
+shell.host-file.title-open	เปิด
+shell.host-file.title-save-as	บันทึกเป็น
+shell.host-file.title-copy	บันทึกสำเนา
+shell.host-file.title-export	ส่งออก
+shell.host-file.more	แสดงเพิ่มเติม…
+shell.host-file.deferred	แสดงที่เหลือ
+shell.host-file.deferred-loading	กำลังดึงข้อมูล...
+shell.host-file.deferred-empty	ไม่มีโฟลเดอร์ที่เชื่อมต่ออื่น
+shell.host-file.loading	กำลังโหลด…
+shell.host-file.empty	ไม่มีไฟล์
+shell.host-file.col.folders	โฟลเดอร์
+shell.host-file.col.name	ชื่อ
+shell.host-file.col.updated	วันที่แก้ไข
+shell.host-file.col.size	ขนาด
+shell.host-file.file-name	ชื่อไฟล์
+shell.host-file.file-type	ประเภทไฟล์
+shell.host-file.type-docx	เอกสาร Word (*.docx)
+shell.host-file.type-xlsx	สมุดงาน Excel (*.xlsx)
+shell.host-file.type-pptx	งานนำเสนอ PowerPoint (*.pptx)
+shell.host-file.open	เปิด
+shell.host-file.opening	กำลังเปิด…
+shell.host-file.save	บันทึก
+shell.host-file.export	ส่งออก
+shell.host-file.open-local	เปิดจากที่เก็บในเครื่อง
+shell.host-file.save-local	บันทึกลงในเครื่อง (ดาวน์โหลด)
+shell.host-file.error-empty	ป้อนชื่อไฟล์
+shell.host-file.error-char	ชื่อไฟล์มีอักขระที่ใช้ไม่ได้: {char}
+shell.host-file.error-end	ชื่อไฟล์ห้ามขึ้นต้นด้วยเว้นวรรคหรือลงท้ายด้วยจุด
+shell.host-file.error-long	ชื่อไฟล์ยาวเกินไป
+shell.host-file.error-list	ดึงรายการไม่สำเร็จ
+shell.host-file.error-open-title	เปิดไม่สำเร็จ
+shell.host-file.error-open	เปิดไฟล์ไม่สำเร็จ
+shell.host-file.error-no-permission	บันทึกในโฟลเดอร์นี้ไม่ได้ (ไม่มีสิทธิ์เขียน)
+shell.host-file.overwrite-title	ยืนยันการเขียนทับ
+shell.host-file.overwrite	{name} มีอยู่แล้ว ต้องการแทนที่หรือไม่
+shell.file-name-menu.get-path	รับเส้นทาง
+shell.host-file.error-rename	เปลี่ยนชื่อไฟล์ไม่สำเร็จ
+shell.host-file.error-path-title	ดึงเส้นทางไม่ได้
+shell.host-file.error-path	ดึงเส้นทางไม่สำเร็จ
+shell.infobar.host.readonly.title	อ่านได้อย่างเดียว
+shell.infobar.host.readonly.message	เอกสารนี้อ่านได้อย่างเดียว
+shell.infobar.host.save-as	บันทึกเป็น
+shell.infobar.host.notice.title	ประกาศ
+shell.infobar.host.notice.message	ประกาศจากโฮสต์
+shell.infobar.host.notice.error	ข้อผิดพลาด
+shell.infobar.host.notice.warn	คำเตือน
+shell.infobar.host.notice.info	ประกาศ
+shell.web-pdf.making	กำลังสร้าง PDF…
+shell.web-pdf.exported	ส่งออกเป็น PDF แล้ว
+shell.web-pdf.print-opened	เปิด PDF ในแท็บใหม่แล้ว พิมพ์จากเบราว์เซอร์
+shell.web-pdf.pictures-skipped	ในเวอร์ชันเบราว์เซอร์ การตั้งค่าการพิมพ์สี กรอบ เอกสารแจก บันทึกย่อ และโครงร่าง จะไม่ใช้กับ PDF หน้าต่างๆ ถูกสร้างตามที่เป็นอยู่
+shell.web-pdf.missing-glyphs	ดึงข้อมูลแบบอักษรไม่ได้ จึงไม่มี {count} อักขระใน PDF
+shell.host.export-not-allowed	การส่งออกในรูปแบบนี้ถูกปิดอยู่
+shell.host.local-save-refused	ไม่ได้บันทึกไฟล์ลงในคอมพิวเตอร์เครื่องนี้
+shell.infobar.signature.title	ลายเซ็นดิจิทัล
+shell.infobar.signature.message	เอกสารนี้มีลายเซ็นดิจิทัล การแก้ไขและบันทึกจะลบลายเซ็นเหล่านี้
+shell.infobar.signature.inspect	ตรวจสอบลายเซ็น…
+shell.signature.confirm.title	ลายเซ็นดิจิทัล
+shell.signature.confirm.save	เอกสารนี้มีลายเซ็นดิจิทัล การบันทึกจะลบลายเซ็นดิจิทัล ต้องการดำเนินการต่อหรือไม่
+shell.signature.confirm.export	เอกสารนี้มีลายเซ็นดิจิทัล ไฟล์ที่ส่งออกหรือบันทึกเป็นรูปแบบอื่นจะไม่มีลายเซ็นเหล่านี้ ต้องการดำเนินการต่อหรือไม่
+shell.signature.report.title	ตรวจสอบลายเซ็นดิจิทัล
+shell.signature.report.none	ไฟล์นี้ไม่มีลายเซ็นดิจิทัล
+shell.signature.report.broken	ลายเซ็นดิจิทัลถูกเก็บไว้ไม่ถูกต้อง ({reason})
+shell.signature.report.head	ลายเซ็น {n} ({part}): {result}
+shell.signature.report.signer	  ผู้ลงนาม (ชื่อที่เขียนในใบรับรอง): {name}
+shell.signature.report.value	  ค่าลายเซ็น: {state}
+shell.signature.report.trust	  ใบรับรอง: {state}
+shell.signature.trust.checking	กำลังตรวจสอบ...
+shell.signature.trust.trusted	เชื่อถือได้ (ตรวจสอบกับที่เก็บใบรับรองของระบบปฏิบัติการแล้ว ไม่พบปัญหาในห่วงโซ่ การเพิกถอน หรือช่วงเวลาใช้งาน)
+shell.signature.trust.revocation-unknown	ห่วงโซ่เชื่อถือได้ แต่ตรวจสอบการเพิกถอนไม่ได้
+shell.signature.trust.expired	อยู่นอกช่วงเวลาใช้งาน (หมดอายุแล้วหรือยังไม่ถึง)
+shell.signature.trust.partial-chain	เข้าถึงผู้ออกไม่ได้ (ไม่มีใบรับรองระดับกลาง)
+shell.signature.trust.untrusted-root	ไม่เชื่อถือ (ผู้ออกไม่ใช่รูทที่ระบบปฏิบัติการเชื่อถือ)
+shell.signature.trust.revoked	ถูกเพิกถอนแล้ว
+shell.signature.trust.not-checked	ตรวจสอบความเชื่อถือในสภาพแวดล้อมนี้ไม่ได้
+shell.signature.trust.failed	การตรวจสอบล้มเหลว
+shell.signature.report.digests	  ไดเจสต์ของส่วนที่ลงนาม: ตรงกัน {matched} จาก {total}
+shell.signature.report.detail	  - {what}: {state}
+shell.signature.report.more	  - และอีก {count} รายการ
+shell.signature.report.uncovered	  ส่วนที่ลายเซ็นไม่ได้ระบุ: {count} (Microsoft Office ยังถือว่าไฟล์เช่นนี้ใช้ได้)
+shell.signature.report.uncovered-item	  - {what}
+shell.signature.report.content-type-changed	  ส่วนที่ชนิดเนื้อหาไม่ใช่ชนิดที่ลงนาม: {count}
+shell.signature.report.unlisted-relationships	  ความสัมพันธ์ที่เพิ่มหลังการลงนาม: {count} (Microsoft Office ถือว่าไฟล์เช่นนี้ไม่ถูกต้อง)
+shell.signature.report.duplicate-names	  ไฟล์มีสองส่วนที่ชื่อต่างกันเฉพาะตัวพิมพ์ (ไม่ถูกต้องในแพ็กเกจ): ไม่ได้ตรวจสอบว่าส่วนใดถูกลงนาม
+shell.signature.report.uncovered-by-all	ส่วนที่ไม่มีลายเซ็นใดของไฟล์ระบุ: {count}
+shell.signature.report.notice	สิ่งที่ตรวจสอบ: ค่าลายเซ็น ไดเจสต์ของส่วนที่ลายเซ็นครอบคลุม และความเชื่อถือของใบรับรองที่ใช้ลงนาม (ห่วงโซ่ การเพิกถอน และช่วงเวลาใช้งาน ประเมินด้วยที่เก็บใบรับรองของระบบปฏิบัติการ) ไม่ได้ตรวจสอบเวลาประทับ และไม่ได้ตรวจสอบว่าลายเซ็นครอบคลุมทั้งเอกสารหรือไม่ ดังนั้นนี่ไม่ใช่การตัดสินว่าลายเซ็นถูกต้อง หากต้องการตรวจสอบเอกสารหลังแก้ไข ให้บันทึกแล้วเปิดไฟล์ที่บันทึกใหม่อีกครั้ง
+shell.signature.result.consistent	ค่าลายเซ็นและไดเจสต์ตรงกัน
+shell.signature.result.mismatch	มีบางส่วนไม่ตรงกัน (ไฟล์อาจถูกเปลี่ยนหลังลงนาม)
+shell.signature.result.unsupported	ไม่รองรับอัลกอริทึมหรือการแปลงบางอย่าง จึงตรวจสอบบางส่วนไม่ได้
+shell.signature.result.uninspectable	ตรวจสอบบางส่วนไม่ได้
+shell.signature.result.malformed	ลายเซ็นมีรูปแบบไม่ถูกต้อง ({reason})
+shell.signature.check.match	ตรงกัน
+shell.signature.check.mismatch	ไม่ตรงกัน
+shell.signature.check.part-missing	ไม่พบส่วนนี้
+shell.signature.check.unsupported	ไม่รองรับ ({what})
+shell.signature.check.uninspectable	ตรวจสอบไม่ได้ ({reason})
+shell.signature.reason.external	ชี้ไปนอกไฟล์ จึงไม่ได้ดึงข้อมูล
+shell.signature.reason.no-key	ลายเซ็นไม่มีใบรับรองหรือคีย์
+shell.signature.reason.bad-key	อ่านใบรับรองไม่ได้
+shell.signature.reason.target-missing	ไม่มีเป้าหมายนี้
+shell.signature.reason.not-xml	ไม่ใช่ XML
+shell.signature.malformed.relationships	อ่านส่วนความสัมพันธ์ไม่ได้
+shell.signature.malformed.origin-missing	มีส่วนของลายเซ็นแต่ไม่มีความสัมพันธ์กับต้นทางลายเซ็น
+shell.signature.malformed.origin-part-missing	ไม่พบส่วนต้นทางลายเซ็น
+shell.signature.malformed.signature-part-missing	ไม่พบส่วนของลายเซ็น
+shell.signature.malformed.unreadable	อ่านส่วนของลายเซ็นไม่ได้
+shell.signature.malformed.xml	ลายเซ็นไม่ใช่ XML ที่ถูกต้อง
+shell.signature.malformed.not-signature	รากไม่ใช่องค์ประกอบ Signature
+shell.signature.malformed.no-signed-info	ไม่มี SignedInfo
+shell.signature.malformed.no-signature-value	ไม่มี SignatureValue
+shell.signature.malformed.no-reference	ไม่มี Reference
+shell.signature.malformed.bad-reference	Reference ไม่มี DigestMethod หรือ DigestValue
+shell.signature.malformed.bad-base64	ค่าลายเซ็นหรือไดเจสต์ไม่ใช่ base64
+shell.infobar.signature.message-viewer	ไฟล์นี้มีลายเซ็นดิจิทัล แสดงตามที่เป็นอยู่และไม่ได้เปลี่ยนแปลงที่นี่
+shell.signature.report.pdf-signer	  ผู้ลงนาม (ชื่อที่เขียนในช่องลายเซ็น): {name}
+shell.signature.report.pdf-reason	  เหตุผล: {reason}
+shell.signature.report.pdf-format	  รูปแบบลายเซ็น: {name}
+shell.signature.report.pdf-notice	เปรียบเทียบเฉพาะโครงสร้าง: ช่วงไบต์ที่ลายเซ็นครอบคลุมพอดีกับไฟล์หรือไม่ และมีการเพิ่มข้อมูลในไฟล์หลังลงนามหรือไม่ ไม่ได้ตรวจสอบค่าลายเซ็น (ลายเซ็นของใบรับรอง) ความเชื่อถือและการเพิกถอนของใบรับรอง หรือเวลาประทับ ดังนั้นนี่ไม่ใช่การตัดสินว่าลายเซ็นถูกต้อง
+shell.signature.report.xps-count	ไฟล์นี้มีลายเซ็นดิจิทัล {count} รายการ ยังไม่ได้เปรียบเทียบค่าและไดเจสต์ของลายเซ็นเหล่านี้
+shell.signature.result.pdf-whole	ช่วงที่ลงนามครอบคลุมทั้งไฟล์
+shell.signature.result.pdf-later	มีการเพิ่มข้อมูลในไฟล์หลังลงนาม (รีวิชัน {revision}, เปลี่ยนแปลงออบเจ็กต์ {count} รายการ)
+shell.signature.result.pdf-invalid	ช่วงที่ลงนามมีรูปแบบไม่ถูกต้องหรือไม่พอดีกับไฟล์
+shell.signature.report.ofd-algorithms	  อัลกอริทึม: ลายเซ็น {sig}, ไดเจสต์ {check}
+toolbar.scene.doc.none	ไม่มี
+toolbar.scene.doc.table	ตาราง
+toolbar.scene.doc.image	รูปภาพ
+toolbar.scene.sheet.cell	เซลล์
+toolbar.scene.slide.none	ไม่มี
+toolbar.scene.slide.shape	รูปร่าง
+toolbar.scene.slide.image	รูปภาพ
+toolbar.scene.slide.video	วิดีโอ
+toolbar.scene.slide.line	เส้น
+toolbar.scene.slide.table	ตาราง
+settings.document	เอกสาร
+settings.presentation	งานนำเสนอ
+settings.toolbar	แถบเครื่องมือ
+settings.toolbar.note	เลือกและจัดลำดับปุ่มบนแถบเครื่องมือของไฟล์ชนิดนี้ สำหรับแต่ละบริบท
+settings.toolbar.customize	ปรับแต่งแถบเครื่องมือ
+settings.toolbar.default	ค่าเริ่มต้น
+settings.toolbar.customized	ปรับแต่งแล้ว
+toolbar.customize.context	บริบท
+toolbar.customize.font-size	ขนาดแบบอักษร
+toolbar.customize.commands	คำสั่ง
+toolbar.customize.search	ค้นหาคำสั่ง
+toolbar.customize.count	พบ {n} รายการ
+toolbar.customize.order	ลำดับแถบเครื่องมือ
+toolbar.customize.add-separator	เพิ่มตัวคั่น
+toolbar.customize.separator	ตัวคั่น
+toolbar.customize.reset	รีเซ็ต
+toolbar.customize.reset-scene	รีเซ็ตบริบทนี้
+toolbar.customize.reset-all	รีเซ็ตทุกบริบท
+toolbar.customize.undo	เลิกทำ
+toolbar.customize.redo	ทำซ้ำ
+toolbar.customize.add	เพิ่ม
+toolbar.customize.remove	เอาออก
+toolbar.customize.added	เพิ่มแล้ว
+toolbar.customize.hide-added	ซ่อนคำสั่งที่เพิ่มแล้ว
+toolbar.customize.preview	ตัวอย่าง
+toolbar.customize.changed	แก้ไขแล้ว
+toolbar.customize.empty	เพิ่มคำสั่งจากรายการด้านซ้าย
+toolbar.customize.no-hit	ไม่พบคำสั่งที่ตรงกับ "{q}"
+toolbar.customize.menu-button	วางเป็นปุ่มเมนู (▼) ที่เปิดเมนูย่อย
+toolbar.customize.toolbar-buttons	ปุ่มแถบเครื่องมือ
+toolbar.customize.unknown-default	ลำดับเริ่มต้นของบริบทนี้จะทราบเมื่อเคยเปิดเอกสารในสถานะนั้นแล้ว
+toolbar.customize.popular	คำสั่งที่ใช้บ่อย
+toolbar.customize.set.align-h	การจัดแนวนอน (ซ้าย กึ่งกลาง ขวา และ ▼)
+toolbar.customize.set.align-v	การจัดแนวตั้ง (บน กลาง ล่าง และ ▼)
+toolbar.customize.all-scenes	เพิ่มในทุกบริบท
+settings.qat.customize	ปรับแต่งแถบ
+review.accessibility-check	ตรวจสอบการช่วยการเข้าถึง…
+review.compatibility-check	ตรวจสอบความเข้ากันได้…
+review.pii-check	ตรวจหาข้อมูลส่วนบุคคลที่หลงเหลือ…
+pii.clean	ไม่พบข้อมูลส่วนบุคคลที่หลงเหลือ (สไลด์หรือแผ่นงานที่ซ่อน บันทึกย่อ ความคิดเห็น หรือตัวเลขที่เหมือนหมายเลขประจำตัวบุคคลหรือรหัสผู้ป่วย)
+pii.found	มี {count} จุดที่ควรตรวจสอบ
+pii.more	อีก {count} รายการ
+insert.medical-image	ภาพทางการแพทย์ (DICOM)…
+dicom.insert.title	ปกปิดข้อมูลระบุตัวตนและแทรกภาพทางการแพทย์ (DICOM)
+dicom.insert.not-dicom	ไฟล์ที่เลือกไม่ใช่ไฟล์ DICOM
+dicom.insert.no-image	ดึงรูปภาพออกจากไฟล์ DICOM นี้ไม่ได้\n{reason}
+dicom.insert.read-failed	อ่านไฟล์ไม่ได้: {error}
+dicom.insert.burned-in	ภาพนี้มีเครื่องหมาย (BurnedInAnnotation) ว่าชื่อ รหัส หรือวันที่ของผู้ป่วยถูกฝังอยู่ในพิกเซล ลากทับบริเวณเหล่านั้นของภาพทางซ้ายเพื่อทำให้ดำก่อนแทรก
+dicom.insert.hint	ลากบนภาพเพื่อเพิ่มบริเวณที่จะทำให้ดำ ลากบริเวณเพื่อย้าย
+dicom.insert.ranges	บริเวณที่จะทำให้ดำ
+dicom.insert.none	ยังไม่มีบริเวณ
+dicom.insert.range-label	บริเวณ {no}   ซ้าย {x}   บน {y}   {width} × {height}
+dicom.rect.delete	ลบ
+dicom.insert.strip-dates	ลบวันที่ (วันที่ศึกษา ชุดภาพ การถ่ายภาพ และเนื้อหา)
+dicom.insert.extra-tags	แท็กเพิ่มเติมที่จะลบ
+dicom.tags.open	เลือกแท็ก...
+dicom.tags.chosen	เลือกแท็กแล้ว: {count} (ชื่อผู้ป่วย รหัส วันเกิด สถาบัน และอื่นๆ จะถูกลบเสมอ)
+dicom.tags.title	แท็กเพิ่มเติมที่จะลบ
+dicom.tags.hint	ลบแท็กที่เลือกไว้ แถวสีเทาที่เลือกไว้จะถูกลบเสมอ เครื่องหมาย (*) แสดงแท็กที่อาจระบุตัวบุคคลได้
+dicom.tags.search	ค้นหา (แท็ก ชื่อ VR ค่า ประเภท)
+dicom.tags.all	เลือกทั้งหมด / ล้างทั้งหมด
+dicom.tags.col.tag	แท็ก
+dicom.tags.col.name	ชื่อ
+dicom.tags.col.vr	VR
+dicom.tags.col.value	ค่า
+dicom.tags.col.kind	ประเภท
+dicom.tags.category.patient	ผู้ป่วย
+dicom.tags.category.institution	สถาบัน
+dicom.tags.category.date	วันที่
+dicom.tags.category.device	อุปกรณ์
+dicom.tags.category.other	อื่นๆ
+dicom.insert.size	ขนาดรูปภาพ: {width} × {height} พิกเซล
+dicom.insert.note	สำหรับการบรรยายในการประชุม รายงานกรณีศึกษา และเอกสารวิจัย ไม่ใช่สำหรับการวินิจฉัย บริเวณที่ทำให้ดำจะถูกลบออกจากพิกเซล และไม่เก็บพิกเซลต้นฉบับไว้ในเอกสาร
+dicom.insert.apply	แทรก
+dicom.insert.inserted	แทรกภาพทางการแพทย์ที่ปกปิดข้อมูลระบุตัวตนแล้ว ({count} บริเวณที่ทำให้ดำ)
+edit.go-to	ไปที่…
+page.paper-a3	A3 (297 x 420 มม.)
+page.paper-a4	A4 (210 x 297 มม.)
+page.paper-b5	B5 (182 x 257 มม.)
+arrange.send-to-back	ส่งไปไว้ด้านหลัง
+arrange.send-backward	ส่งไปไว้ข้างหลัง
+arrange.bring-forward	นำมาไว้ข้างหน้า
+arrange.bring-to-front	นำไปไว้ด้านหน้า
+insert.signature-line	บรรทัดลายเซ็น…
+table.banded-columns	คอลัมน์สลับสี
+table.first-column	คอลัมน์แรก
+table.header-row	แถวหัวตาราง
+table.last-column	คอลัมน์สุดท้าย
+table.total-row	แถวผลรวม
+table.banded-rows	แถวสลับสี
+view.side-by-side	ดูเคียงข้างกัน
+arrange.align-bottom	จัดชิดล่าง
+arrange.align-center	จัดกึ่งกลาง
+arrange.align-left	จัดชิดซ้าย
+arrange.align-middle	จัดกึ่งกลางแนวตั้ง
+arrange.align-right	จัดชิดขวา
+arrange.align-top	จัดชิดบน
+shell.pdf.signatures	ลายเซ็น: {count}
+shell.pdf.signatures-mismatch	ลายเซ็น: {count} (ถูกแก้ไขหรือไม่ตรงกัน)
+shell.pdf.signatures-verified	ลายเซ็น: {count} (ตรวจสอบด้วย SM3 และ SM2 แล้ว)
+shell.pdf.signatures-digests	ลายเซ็น: {count} (ไดเจสต์ SM3 ตรงกัน)
+window.open-pdf-in-preview	เปิดใน Preview
+window.open-pdf-in-edge	เปิดใน Microsoft Edge
+shell.pdf.page-number	หมายเลขหน้า
+shell.pdf.page-of	/ {total}
+shell.pdf.go	ไป
+file.new-document	เอกสารใหม่
+file.new-workbook	สเปรดชีตใหม่
+file.new-presentation	งานนำเสนอใหม่
+file.new-drawing	แบบร่างใหม่
+file.close-window	ปิดหน้าต่าง
+window.minimize	ย่อ
+app.services	บริการ
+app.hide	ซ่อน ibisOffice
+file.copy-download	บันทึกสำเนา (ดาวน์โหลด)
+shell.action.close	ปิด
+pii.remove	ลบ…
+pii.remove.what	จะถูกลบ: สไลด์ที่ซ่อน {slides} รายการ แผ่นงานที่ซ่อน {sheets} รายการ บันทึกย่อ {notes} รายการ ความคิดเห็น {comments} รายการ
+pii.remove.confirm	รายการเหล่านี้จะถูกลบออกจากเอกสาร คุณสามารถเลิกทำได้ ดำเนินการต่อหรือไม่
+vsdx.read-only	แผนภาพ Visio อ่านได้อย่างเดียว
+vsdx.preview	ตัวอย่าง Visio · อ่านได้อย่างเดียว
+vsdx.page-error	แสดงหน้า Visio นี้ไม่ได้
+vsdx.draft-unsupported	การส่งออก Visio รองรับหนึ่งหน้าของสี่เหลี่ยมผืนผ้า สี่เหลี่ยมมุมมน วงรี ข้าวหลามตัด สี่เหลี่ยมด้านขนาน และตัวเชื่อมต่อเส้นตรงที่ติดกับทั้งสองปลาย
+vsdx.export-extension	ใช้นามสกุลไฟล์ .vsdx
+edit.set-shape-label	แก้ไขป้ายชื่อแผนภาพ…
+vsdx.no-editable-labels	หน้านี้ไม่มีป้ายชื่อข้อความธรรมดาที่แก้ไขได้
+vsdx.edit-formatted-run	แก้ไขภายในการจัดรูปแบบเดียวกัน
+vsdx.label-number	หน้า {page} · ป้ายชื่อ {n} / {total}
+vsdx.save-label-copy	บันทึกสำเนา VSDX
+vsdx.keep-original	เลือกเส้นทางอื่นเพื่อเก็บแผนภาพต้นฉบับไว้
+vsdx.label-copy-saved	บันทึกสำเนา VSDX ที่อัปเดตแล้ว
+arrange.move-diagram-shapes	ย้ายหรือเชื่อมต่อรูปร่างใหม่…
+vsdx.geometry-command-help	หน้า {page} · ใช้รหัสรูปร่าง (พิกัดของวัตถุแม่ หน่วยนิ้ว ค่าบวกชี้ขึ้น)
+vsdx.geometry-command-error	ป้อน move SHAPE DX DY หรือ connect CONNECTOR begin/end TARGET
+vsdx.close-geometry-first	ปิดตัวแก้ไขรูปทรงก่อนแก้ไขป้ายชื่อ
+vsdx.close-label-first	ปิดตัวแก้ไขป้ายชื่อก่อนแก้ไขรูปทรง
+vsdx.geometry-mode	โหมดการแก้ไขการวาด
+vsdx.geometry-apply	ใช้
+vsdx.geometry-applied	อัปเดตตัวอย่างแล้ว บันทึกสำเนาเพื่อเก็บการเปลี่ยนแปลง
+vsdx.geometry-discard	ทิ้งการเปลี่ยนแปลง
+vsdx.geometry-drop-target	ลากจุดปลายไปยังรูปร่างเป้าหมาย
+vsdx.geometry-drag-help	ลากรูปร่างหรือจุดปลายสีน้ำเงิน
+vsdx.hover-move	ลากเพื่อย้ายรูปร่างนี้
+vsdx.hover-endpoint	ลากเพื่อเชื่อมต่อจุดปลายนี้ใหม่
+vsdx.hover-formula	สูตรกำหนดตำแหน่งของรูปร่างนี้ไว้
+vsdx.hover-connections	การย้ายรูปร่างนี้จะทำให้การเชื่อมต่อที่ไม่รองรับขาด
+vsdx.hover-unsupported	ลากรูปร่างนี้ไม่ได้
+vsdx.stencil.title	ชุดรูปร่าง
+vsdx.stencil.subtitle	คลิกเพื่อวางและเชื่อมต่อ
+vsdx.stencil.section.shapes	ผังงานพื้นฐาน
+vsdx.stencil.section.connectors	ตัวเชื่อมต่อและการเลือก
+vsdx.stencil.section.colors	เติมด่วน
+vsdx.stencil.section.templates	เทมเพลตเริ่มต้น
+vsdx.stencil.section.page	ขนาดหน้า
+vsdx.page.paper.a3	A3
+vsdx.page.paper.a4	A4
+vsdx.page.paper.a5	A5
+vsdx.page.paper.b4	B4
+vsdx.page.paper.b5	B5
+vsdx.page.paper.letter	Letter
+vsdx.page.paper.legal	Legal
+vsdx.page.landscape	แนวนอน
+vsdx.page.portrait	แนวตั้ง
+vsdx.page.paper.custom	กำหนดเอง
+vsdx.page-setup.title	ตั้งค่าหน้า
+vsdx.page-setup.paper	กระดาษ
+vsdx.page-setup.orientation	การวางแนว
+vsdx.page-setup.width	ความกว้าง
+vsdx.page-setup.height	ความสูง
+vsdx.page-setup.unit	มม.
+vsdx.page-setup.open	ตั้งค่าหน้า…
+vsdx.stencil.process	กระบวนการ
+vsdx.stencil.decision	การตัดสินใจ
+vsdx.stencil.terminator	เริ่ม / สิ้นสุด
+vsdx.stencil.rounded	กระบวนการมุมมน
+vsdx.stencil.data	ข้อมูล / I/O
+vsdx.stencil.box	กล่อง
+vsdx.stencil.default.process	กระบวนการ
+vsdx.stencil.default.decision	การตัดสินใจ
+vsdx.stencil.default.start	เริ่ม
+vsdx.stencil.default.end	สิ้นสุด
+vsdx.stencil.default.rounded	กระบวนการย่อย
+vsdx.stencil.default.data	ข้อมูล
+vsdx.stencil.default.box	รายการ
+vsdx.stencil.auto-connect	เชื่อมต่ออัตโนมัติ
+vsdx.stencil.tool.select	เครื่องมือเลือก
+vsdx.stencil.tool.arrow	ตัวเชื่อมต่อลูกศร
+vsdx.stencil.tool.double-arrow	ตัวเชื่อมต่อลูกศรสองหัว
+vsdx.stencil.tool.line	ตัวเชื่อมต่อเส้น
+vsdx.template.basic-flow	ลำดับงานพื้นฐาน (4 ขั้นตอน)
+vsdx.template.decision-flow	ลำดับการตัดสินใจ
+vsdx.template.step1	ขั้นตอนที่ 1
+vsdx.template.step2	ขั้นตอนที่ 2
+vsdx.template.approve	อนุมัติ
+vsdx.template.revise	แก้ไข
+vsdx.guide.title	สร้างแผนภาพ
+vsdx.guide.step1	คลิกชุดรูปร่างทางซ้ายเพื่อวางรูปร่าง
+vsdx.guide.step2	ดับเบิลคลิกรูปร่างใดก็ได้เพื่อแก้ไขป้ายชื่อ
+vsdx.guide.step3	เชื่อมรูปร่างด้วยตัวเชื่อมต่อ แล้วบันทึกเป็น .vsdx
+vsdx.drawing-1	แผนภาพ 1
+_shell.drawing-1-vsdx	แผนภาพ1.vsdx
+vsdx.page	หน้า
+file.save-format.vsdx	แผนภาพ (.vsdx)
+xdw.read-only	เอกสาร DocuWorks อ่านได้อย่างเดียว
+xdw.preview	ตัวอย่าง DocuWorks · อ่านได้อย่างเดียว
+xdw.page-error	แสดงหน้า DocuWorks นี้ไม่ได้
+xdw.error.invalid	ไม่สามารถอ่านไฟล์นี้เป็นเอกสาร DocuWorks ได้
+xdw.error.protected	เอกสาร DocuWorks นี้ถูกป้องกันและเปิดไม่ได้
+xdw.error.binder	แบนเดอร์ DocuWorks (.xbd) นี้ไม่มีหน้าที่จะแสดง
+xdw.error.unsupported-drawing	หน้ามีภาพวาดที่ไม่รองรับ
+xdw.error.limit	เอกสาร DocuWorks นี้เกินขีดจำกัดในการอ่าน
+settings.document.marks	เครื่องหมายการจัดรูปแบบ
+settings.document.marks-note	เลือกเครื่องหมายการจัดรูปแบบที่หน้าต่างเอกสารจะแสดงเสมอ ปุ่ม ¶ จะแสดงทั้งหมด รวมถึงที่ไม่ได้เลือกไว้ที่นี่ด้วย
+settings.spreadsheet.sheet-list	รายการแผ่นงาน
+settings.spreadsheet.sheet-list-search-min	แสดงช่องค้นหาเมื่อมีแผ่นงานตั้งแต่จำนวนนี้ขึ้นไป
+settings.spreadsheet.sheet-list-search-min-unit	แผ่นงาน
+settings.spreadsheet.sheet-list-note	เมื่อรายการแผ่นงานมีช่องค้นหา: เมื่อมีแผ่นงานจำนวนนี้ขึ้นไป (1 แสดงเสมอ) การค้นหาไม่แยกความต่างระหว่างตัวอักษรและตัวเลขความกว้างเต็มและครึ่งความกว้าง หรือตัวพิมพ์ใหญ่และเล็ก
+settings.spreadsheet.grid	ตาราง
+settings.spreadsheet.limited-grid	ตารางจำกัด
+settings.shapes.snap-to-grid	จัดรูปร่างให้ตรงกับเส้นตาราง (ปุ่มลูกศรเลื่อนรูปร่างที่เลือกไปยังเส้นตารางถัดไป)
+settings.spreadsheet.limited-grid-note	แสดงตารางที่มีขนาดของตัวเอง (5 คอลัมน์และ 10 แถวสำหรับแผ่นงานใหม่) แทนทั้งแผ่นงาน เครื่องหมาย + หลังคอลัมน์สุดท้ายและใต้แถวสุดท้ายจะขยายตาราง การวางข้อมูลที่ใหญ่กว่าก็จะขยายเช่นกัน ขนาดจะถูกเก็บในไฟล์ ปิดจะแสดงตารางทั้งหมดเหมือนเดิม
+settings.spreadsheet.grid-default-columns	จำนวนคอลัมน์ของแผ่นงานใหม่
+settings.spreadsheet.grid-default-columns-unit	คอลัมน์
+settings.spreadsheet.grid-default-rows	จำนวนแถวของแผ่นงานใหม่
+settings.spreadsheet.grid-default-rows-unit	แถว
+shell.back-to-start.label	กลับไปหน้าเริ่มต้น
+shell.keyboard-toolbar.hide	ซ่อนแป้นพิมพ์
+shell.keyboard-toolbar.undo	เลิกทำ
+shell.keyboard-toolbar.caret-left	เลื่อนเคอร์เซอร์ไปทางซ้าย
+shell.keyboard-toolbar.caret-right	เลื่อนเคอร์เซอร์ไปทางขวา
+shell.keyboard-toolbar.bold	หนา
+shell.keyboard-toolbar.bullets	สัญลักษณ์แสดงหัวข้อย่อย
+shell.keyboard-toolbar.previous-cell	เซลล์ก่อนหน้า
+shell.keyboard-toolbar.next-cell	เซลล์ถัดไป
+shell.keyboard-toolbar.lower-level	ลดระดับ
+shell.keyboard-toolbar.raise-level	เพิ่มระดับ
+shell.keyboard-toolbar.commit-down	กด Enter แล้วเลื่อนลง
+shell.keyboard-toolbar.commit-right	กด Enter แล้วเลื่อนขวา
+shell.keyboard-toolbar.open-paren	วงเล็บเปิด
+shell.keyboard-toolbar.close-paren	วงเล็บปิด
+shell.keyboard-toolbar.range-colon	เครื่องหมายโคลอนของช่วง
+shell.keyboard-toolbar.insert-function	แทรกฟังก์ชัน
+shell.keyboard-toolbar.toggle-reference	สลับการอ้างอิงแบบสัมบูรณ์และสัมพัทธ์
+shell.keyboard-toolbar.previous-field	ฟิลด์ก่อนหน้า
+shell.keyboard-toolbar.next-field	ฟิลด์ถัดไป
+shell.keyboard-toolbar.find-previous	ค้นหาก่อนหน้า
+shell.keyboard-toolbar.find-next	ค้นหาถัดไป
+view.jtd-read-only-notice	Ichitaro: ตัวอย่างอ่านได้อย่างเดียว รองรับข้อความแนวตั้ง รูบี้ และตารางบางส่วน เส้นขอบตารางเป็นการประมาณ การจัดรูปแบบและรูปภาพจะไม่แสดง
+view.jtd-gallery-heading	รูปภาพฝังที่ยังไม่ได้วางบางรายการ (หน้าต้นฉบับ ตำแหน่ง ขนาด และลำดับจะไม่ถูกสร้างใหม่ การแสดงผลเป็นการประมาณ)
+view.jtd-gallery-item	รายการฝัง {index}
+view.jtd-gallery-count	แสดง {displayed} จาก {candidates} รูปภาพที่ตรวจพบ เนื้อหาฝังอื่นอาจไม่รวมอยู่ด้วย
+view.jtd-gallery-notice	รูปภาพฝังบางรายการแสดงเป็นรายการที่ยังไม่ได้วาง ไม่ใช่เอกสารต้นฉบับ
+view.jtd-gallery-unavailable	ไม่พบข้อความเนื้อหาหรือรูปภาพฝังที่แสดงได้
+file.jtd-gallery-export-disabled	มุมมองอ้างอิงนี้ไม่ใช่เอกสารต้นฉบับ และไม่สามารถแปลงเป็นเอกสาร (DOCX) ได้
+view.show-jtd-thumbnail	แสดงภาพขนาดย่อ Ichitaro ที่บันทึกไว้
+view.hide-jtd-thumbnail	กลับไปยังตัวอย่างก่อนหน้า
+view.jtd-thumbnail-loading	กำลังโหลดภาพขนาดย่อที่บันทึกไว้…
+view.jtd-thumbnail-unavailable	ไม่พบภาพขนาดย่อที่บันทึกไว้ที่แสดงได้ มุมมองปัจจุบันไม่เปลี่ยนแปลง
+view.jtd-thumbnail-heading	ภาพขนาดย่อที่บันทึกไว้ (อาจล้าสมัย และไม่ใช่การสร้างเอกสารปัจจุบันขึ้นใหม่)
+view.jtd-thumbnail-notice	ภาพขนาดย่อที่บันทึกไว้นี้อาจล้าสมัยหรือแสดงเพียงบางส่วนของเอกสาร
+view.show-jtd-images	แสดงรูปภาพฝังของ Ichitaro
+view.show-jtd-body	กลับไปยังตัวอย่างเนื้อหา Ichitaro
+view.jtd-gallery-loading	กำลังโหลดรูปภาพฝัง…
+view.jtd-no-embedded-images	ไม่พบรูปภาพฝังที่แสดงได้ ตัวอย่างเนื้อหาไม่เปลี่ยนแปลง
+view.jtd-omitted-sheets	 แผ่นงานเพิ่มเติม {count} แผ่นจะไม่แสดงหรือแปลง
+view.jtd-omitted-objects	 พื้นที่เก็บออบเจ็กต์ฝัง {count} รายการจะไม่แสดงหรือแปลง
+view.jtd-omitted-frames	 ตำแหน่งของกรอบ {count} รายการจะไม่ถูกคืนค่า (ข้อความจะตามเนื้อหา)
+file.jtd-read-only	เอกสาร Ichitaro อ่านได้อย่างเดียว
+file.edit-as-docx	แปลงเป็นเอกสาร (DOCX) แล้วแก้ไข
+file.edit-as-docx-done	แปลงเป็นเอกสาร (DOCX) แล้ว การจัดรูปแบบ รูปภาพ และเส้นตารางบางส่วนที่ไม่รองรับจะไม่รวมอยู่ด้วย บันทึกแยกจากไฟล์ Ichitaro ต้นฉบับ
+file.jtd-source-protected	ไม่รองรับการบันทึกเป็นไฟล์ Ichitaro โปรดบันทึกแยกจากไฟล์ต้นฉบับ
+file.export.docx	เอกสาร (DOCX) (ตัวอย่าง; เส้นบางส่วนจะไม่รวมอยู่ด้วย)
+file.docx-done	แปลงเป็นเอกสาร (DOCX) แล้ว เส้นตารางบางส่วน การจัดรูปแบบที่ไม่รองรับ และรูปภาพจะไม่รวมอยู่ด้วย
+file.export.html	HTML (ตัวอย่าง; เส้นบางส่วนจะไม่รวมอยู่ด้วย)
+file.html-done	แปลงเป็น HTML แล้ว เส้นตารางบางส่วน การจัดรูปแบบที่ไม่รองรับ และรูปภาพจะไม่รวมอยู่ด้วย
+settings.ai	AI
+settings.associations	การเชื่อมโยงไฟล์
+settings.assoc.note	ไฟล์ของนามสกุลที่เลือกจะแสดงภายใต้ "เปิดด้วย ibisOffice" และ File Explorer จะแสดงภาพขนาดย่อ (ไอคอนขนาดใหญ่) และตัวอย่างที่วาดโดย ibisOffice การยกเลิกการเลือกรายการใดจะลบทุกอย่างของรายการนั้นออก และคืนค่าที่โปรแกรมอื่น (Office) เคยมี
+settings.assoc.default-apps	ตั้งค่าแอปเริ่มต้น...
+settings.assoc.default-apps-note	โปรแกรมที่ไฟล์เปิดด้วยเป็นค่าเริ่มต้นจะเลือกได้ในการตั้งค่าของ Windows (ibisOffice ไม่สามารถเปลี่ยนเองได้)
+settings.assoc.explorer	File Explorer
+settings.assoc.thumbnail	แสดงภาพขนาดย่อ
+settings.assoc.preview	แสดงในบานหน้าต่างตัวอย่าง
+settings.assoc.formats	รูปแบบไฟล์และนามสกุล
+settings.assoc.other	โปรแกรมอื่นใช้งานอยู่
+settings.assoc.windows-only	หน้านี้สำหรับ Windows
+settings.assoc.docx	เอกสาร (รูปแบบ Word)
+settings.assoc.odt	เอกสาร (OpenDocument)
+settings.assoc.rtf	ข้อความแบบมีการจัดรูปแบบ
+settings.assoc.markdown	Markdown
+settings.assoc.text	ข้อความ
+settings.assoc.xlsx	สเปรดชีต (รูปแบบ Excel)
+settings.assoc.ods	สเปรดชีต (OpenDocument)
+settings.assoc.csv	CSV, TSV
+settings.assoc.pptx	งานนำเสนอ (รูปแบบ PowerPoint)
+settings.assoc.odp	งานนำเสนอ (OpenDocument)
+settings.assoc.pdf	PDF
+settings.assoc.xps	XPS
+settings.assoc.ofd	OFD
+settings.assoc.xdw	DocuWorks
+settings.assoc.table-note	สำหรับแต่ละรูปแบบ เลือกว่าจะให้ ibisOffice แสดงใต้ "เปิดด้วย" ใน File Explorer หรือไม่ และให้ภาพขนาดย่อและบานหน้าต่างตัวอย่างแสดงสิ่งที่ ibisOffice วาดหรือไม่ การเปลี่ยนแปลงมีผลทันที แอปที่เปิดไฟล์เมื่อดับเบิลคลิก (แอปเริ่มต้น) เลือกได้ในการตั้งค่าของ Windows
+settings.assoc.col-format	รูปแบบ
+settings.assoc.col-open	เปิดด้วย
+settings.assoc.col-thumbnail	ภาพขนาดย่อ
+settings.assoc.col-preview	ตัวอย่าง
+settings.assoc.all	ทั้งหมด
+settings.assoc.footnote	* ภาพขนาดย่อและตัวอย่างของแอปอื่น (เช่น Microsoft Office) ถูกลงทะเบียนไว้ จึงปิดเป็นค่าเริ่มต้น การเปิดจะแทนที่ด้วยของ ibisOffice การปิดจะคืนค่าของแอปอื่น
+settings.assoc.aria-open	แสดง ibisOffice ใต้ "เปิดด้วย" สำหรับ {format}
+settings.assoc.aria-thumbnail	ภาพขนาดย่อของ {format}
+settings.assoc.aria-preview	ตัวอย่างของ {format}
+settings.assoc.aria-all-open	แสดง ibisOffice ใต้ "เปิดด้วย" สำหรับทุกรูปแบบ
+settings.assoc.aria-all-thumbnail	ภาพขนาดย่อของทุกรูปแบบ
+settings.assoc.aria-all-preview	ตัวอย่างของทุกรูปแบบ
+settings.assoc.mac-note	คุณตั้ง ibisOffice เป็นแอปเริ่มต้นสำหรับเปิดรูปแบบที่แสดงที่นี่ใน Finder ได้ macOS จะขอให้ยืนยัน หากต้องการคืนค่า ให้เลือกไฟล์ใน Finder เลือก "รับข้อมูล" แล้วเลือกแอปอีกครั้งภายใต้ "เปิดด้วย"
+settings.assoc.mac-old-os	บน Mac นี้ (macOS 11) แอปไม่สามารถเปลี่ยนแอปเริ่มต้นได้ ให้เปลี่ยนใน Finder: รับข้อมูล แล้วเลือก "เปิดด้วย"
+settings.assoc.mac-current	ค่าเริ่มต้น:
+settings.assoc.mac-none	ค่าเริ่มต้น: ไม่มี
+settings.assoc.mac-set-default	ตั้งเป็นแอปเริ่มต้น
+settings.assoc.mac-restore	คืนค่า
+settings.assoc.android-note	บน Android ระบบเป็นผู้ตัดสินว่าแอปใดจะเปิดรูปแบบใด รูปแบบที่ ibisOffice ตั้งเป็นค่าเริ่มต้นจะถูกยกเลิกในหน้านี้ ("เปิดตามค่าเริ่มต้น")
+settings.assoc.android-open	เปิดการตั้งค่า "เปิดตามค่าเริ่มต้น"
+shell.ai.settings.connections	การเชื่อมต่อ AI
+shell.ai.settings.add	เพิ่ม
+shell.ai.settings.empty	ยังไม่มีการเชื่อมต่อ AI เพิ่มการเชื่อมต่อเพื่อใช้ผู้ช่วย AI
+shell.ai.table.name	ชื่อ
+shell.ai.table.service	บริการ
+shell.ai.table.status	สถานะ
+shell.ai.table.delete	ลบ
+shell.ai.status.connected	เชื่อมต่อแล้ว
+shell.ai.status.untested	ยังไม่ได้ทดสอบ
+shell.ai.status.failed	ข้อผิดพลาดการเชื่อมต่อ
+shell.ai.status.no-variable	ไม่มีตัวแปร
+shell.ai.service.openai	OpenAI
+shell.ai.service.claude	Claude
+shell.ai.service.gemini	Gemini
+shell.ai.service.compat	เข้ากันได้กับ OpenAI
+shell.ai.service.env	อ่านจากตัวแปรสภาพแวดล้อม
+shell.ai.apply.heading	เมื่อ AI เปลี่ยนข้อความ
+shell.ai.send.heading	ส่ง
+shell.ai.apply.ask	แสดงการเปลี่ยนแปลงแล้วกดใช้
+shell.ai.apply.auto	ใช้โดยไม่ถาม
+shell.ai.log.heading	บันทึกการส่ง
+shell.ai.log.record	บันทึกการส่ง
+shell.ai.log.open	เปิดบันทึก
+shell.ai.log.folder-mac	แสดงใน Finder
+shell.ai.log.folder-windows	แสดงใน File Explorer
+shell.ai.log.folder-other	เปิดโฟลเดอร์
+shell.ai.log.delete	ลบบันทึก
+shell.ai.log.note	เก็บเฉพาะเวลา ปลายทาง จำนวนอักขระ และช่วงที่ส่ง เนื้อหาของเอกสารและคีย์จะไม่ถูกเก็บ
+shell.ai.log.delete.title	ลบบันทึกการส่ง
+shell.ai.log.delete.question	ลบบันทึกการส่งหรือไม่
+shell.ai.log.delete.files	ไฟล์บันทึก: {count}, {size}
+shell.ai.log.delete.warning	การดำเนินการนี้ไม่สามารถเลิกทำได้
+shell.ai.delete.title	ลบการเชื่อมต่อ AI
+shell.ai.delete.message	ลบ "{name}" หรือไม่ คีย์ที่เก็บไว้สำหรับการเชื่อมต่อนี้จะถูกลบด้วย
+shell.ai.dialog.title	แก้ไขการเชื่อมต่อ AI
+shell.ai.dialog.service	บริการ
+shell.ai.dialog.env	ตัวแปร
+shell.ai.dialog.name	ชื่อ
+shell.ai.dialog.url	URL
+shell.ai.dialog.key	คีย์ API
+shell.ai.dialog.model	โมเดล
+shell.ai.dialog.model-candidates	ตัวเลือกโมเดล
+shell.ai.dialog.model-choose	เลือกจากรายการ
+shell.ai.dialog.test	ทดสอบการเชื่อมต่อ
+shell.ai.dialog.save	บันทึก
+shell.ai.dialog.key-session	บันทึกคีย์บนเครื่องนี้ไม่ได้ จึงจำไว้เพียงจนกว่าจะปิดแอป
+shell.ai.dialog.key-lost	เปิดคีย์ที่บันทึกไว้ไม่ได้ (ไฟล์ซีลหายไปหรือถูกเปลี่ยน) โปรดพิมพ์คีย์ใหม่
+shell.ai.dialog.key-unset	ยังไม่ได้ตั้งคีย์ โปรดพิมพ์คีย์
+shell.ai.dialog.key-optional	คีย์อาจเว้นว่างได้
+shell.ai.dialog.key-env-set	ตั้งค่า {name} แล้ว (ไม่แสดงค่า)
+shell.ai.dialog.key-env-unset	ยังไม่ได้ตั้งค่า {name}
+shell.ai.url-note	ใช้ได้เฉพาะ https:// หรือ http://localhost บนคอมพิวเตอร์เครื่องนี้
+shell.ai.url-note.private	นี่คือที่อยู่ในเครือข่ายส่วนตัว โปรดตรวจสอบว่าส่งข้อมูลไปที่ใด
+shell.ai.url-error.empty	ป้อน URL
+shell.ai.url-error.scheme	URL ต้องขึ้นต้นด้วย https://
+shell.ai.url-error.no-host	URL ไม่มีปลายทาง
+shell.ai.url-error.credentials	ไม่สามารถใช้ URL ที่มีชื่อผู้ใช้หรือรหัสผ่านได้
+shell.ai.url-error.plain-http	http:// ใช้ได้เฉพาะกับปลายทางบนคอมพิวเตอร์เครื่องนี้ (localhost)
+shell.ai.url-error.malformed	รูปแบบ URL ไม่ถูกต้อง
+shell.ai.test.title	ทดสอบการเชื่อมต่อ
+shell.ai.test.running	กำลังตรวจสอบการเชื่อมต่อ...
+shell.ai.test.ok	เชื่อมต่อแล้ว ({model}, {millis} มิลลิวินาที)
+shell.ai.test.ok-no-model	เชื่อมต่อแล้ว ({millis} มิลลิวินาที)
+shell.ai.test.ok-models	เชื่อมต่อแล้ว ({count} โมเดล, {millis} มิลลิวินาที)
+shell.ai.test.ok-unlisted	เชื่อมต่อแล้ว ({model}, {millis} มิลลิวินาที) แต่โมเดลนี้ไม่อยู่ในรายการของบริการ
+shell.ai.save.question	มีข้อผิดพลาดการเชื่อมต่อ ต้องการบันทึกต่อไปหรือไม่
+shell.ai.error.detail	รายละเอียด: {detail}
+shell.ai.error.key	เชื่อมต่อไม่ได้ คีย์ API อาจไม่ถูกต้อง
+shell.ai.error.key-lost	เปิดคีย์ที่บันทึกไว้ไม่ได้ โปรดพิมพ์คีย์ใหม่ในการตั้งค่าการเชื่อมต่อ
+shell.ai.error.key-unset	ยังไม่ได้ตั้งคีย์ โปรดพิมพ์คีย์ในการตั้งค่าการเชื่อมต่อ
+shell.ai.error.unreachable	เชื่อมต่อไม่ได้ เข้าถึงปลายทางไม่ได้
+shell.ai.error.timeout	เชื่อมต่อไม่ได้ ไม่มีการตอบกลับ
+shell.ai.error.tls	เชื่อมต่อไม่ได้ ไม่สามารถสร้างการเชื่อมต่อที่ปลอดภัยได้
+shell.ai.error.network	เชื่อมต่อไม่ได้
+shell.ai.error.not-found	เชื่อมต่อไม่ได้ ไม่พบปลายทางหรือชื่อโมเดล
+shell.ai.error.model-not-found	เชื่อมต่อไม่ได้ ไม่พบโมเดล โปรดเลือกจากรายการโมเดลของบริการ
+shell.ai.error.model-not-found-detail	{model}: บริการมี {models}
+shell.ai.error.model-unusable	ไม่สามารถใช้โมเดลนี้ได้ โปรดเลือกโมเดลอื่น
+shell.ai.error.rate-limit	เชื่อมต่อไม่ได้ มีคำขอมากเกินไป โปรดลองอีกครั้งภายหลัง
+shell.ai.error.busy	เชื่อมต่อไม่ได้ บริการกำลังคับคั่ง โปรดรอสักครู่หรือเลือกโมเดลอื่น
+shell.ai.error.server	เชื่อมต่อไม่ได้ บริการเกิดข้อผิดพลาด
+shell.ai.error.redirect	เชื่อมต่อไม่ได้ ไม่รับการส่งต่อไปยังที่อื่น
+shell.ai.error.other	เชื่อมต่อไม่ได้
+shell.ai.error.address	เชื่อมต่อไม่ได้ ไม่สามารถใช้ที่อยู่นี้ได้
+shell.ai.error.no-variable	เชื่อมต่อไม่ได้ ยังไม่ได้ตั้งค่าตัวแปรสภาพแวดล้อม
+shell.ai.error.code	 ({code})
+xlsx.refresh-sbom-review	รีเฟรชการทบทวนช่องโหว่…
+xlsx.refresh-sbom-review-failed	รีเฟรชการทบทวนช่องโหว่ไม่สำเร็จ: {error}
+xlsx.show-sbom-actions	แสดงรายการที่ต้องดำเนินการ…
+xlsx.show-sbom-actions-failed	เปิดคิวการดำเนินการช่องโหว่ไม่สำเร็จ: {error}
+sidebar.ai-assistant	ผู้ช่วย AI
+shell.ai.title-button	ผู้ช่วย AI
+shell.ai.panel.empty-title	หากต้องการใช้ผู้ช่วย AI
+shell.ai.panel.empty-note	เพิ่มการเชื่อมต่อ AI
+shell.ai.panel.connect	การตั้งค่าการเชื่อมต่อ
+shell.ai.panel.connection-settings	การตั้งค่าการเชื่อมต่อ
+shell.ai.panel.empty-chat	พิมพ์ข้อความ
+shell.ai.panel.placeholder	พิมพ์สิ่งที่ต้องการให้ AI ทำ
+shell.ai.panel.send-key	{keys} เพื่อส่ง
+shell.ai.panel.newline-key	{keys} เพื่อขึ้นบรรทัดใหม่
+shell.ai.panel.model-loading	กำลังอ่านรายการโมเดล…
+shell.ai.panel.model-other	พิมพ์ชื่อโมเดลอื่น…
+shell.ai.panel.model-placeholder	ชื่อโมเดล แล้วกด Enter
+shell.ai.panel.model-list-failed	อ่านรายการโมเดลของบริการไม่ได้ จึงแสดงโมเดลที่ใช้บ่อย หรือพิมพ์ชื่ออื่น
+shell.ai.panel.send	ส่ง
+shell.ai.dialog.key-show	แสดงคีย์
+shell.ai.dialog.key-hide	ซ่อนคีย์
+shell.ai.panel.waiting	...
+shell.ai.panel.retry	ลองอีกครั้ง
+shell.ai.panel.stop	หยุด
+shell.ai.error.too-long	ส่งไม่ได้ ข้อมูลที่จะส่งมากเกินไป โปรดแคบช่วงลง
+shell.ai.error.too-long-detail	{characters} อักขระ (ขีดจำกัดคือ {limit})
+shell.ai.error.service	บริการ AI ส่งข้อผิดพลาดกลับมา
+shell.ai.note.applied	ใช้แล้ว: {tool}
+shell.ai.note.read	อ่านแล้ว: {what}
+shell.ai.note.working	กำลังอ่านเอกสาร...
+shell.ai.proposal.title	การเปลี่ยนแปลงที่เสนอ ({count})
+shell.ai.proposal.apply	ใช้
+shell.ai.proposal.reject	ทิ้ง
+shell.ai.proposal.undo-note	หลังใช้แล้ว เลิกทำจะย้อนการเปลี่ยนแปลงเหล่านี้
+shell.ai.error.tool-limit	หยุดแล้ว: AI ถึงขีดจำกัดรอบการใช้เครื่องมือ
+shell.ai.error.tool-limit-detail	สูงสุด {rounds} รอบ
+shell.ai.proposal.now	ปัจจุบัน: {value}
+shell.ai.web-unavailable	ผู้ช่วย AI ไม่รองรับในเวอร์ชันเบราว์เซอร์
+shell.ai.service.bedrock	Amazon Bedrock
+shell.ai.dialog.region	ภูมิภาค
+shell.ai.dialog.aws-note	ข้อมูลรับรอง AWS จะถูกอ่านเมื่อใช้การเชื่อมต่อ จากสภาพแวดล้อม (AWS_ACCESS_KEY_ID และอื่นๆ) โปรไฟล์ (AWS_PROFILE) หรือการเข้าสู่ระบบด้วย aws sso login และจะไม่ถูกเก็บไว้
+shell.ai.error.aws-credentials	เชื่อมต่อไม่ได้ ไม่พบข้อมูลรับรอง AWS
+shell.ai.error.aws-sso-login	เชื่อมต่อไม่ได้ โปรดเข้าสู่ระบบ AWS (aws sso login)
+shell.ai.error.no-model	เชื่อมต่อไม่ได้ โปรดป้อนโมเดล
+settings.xml-views	นิยามมุมมอง XML
+settings.xml-views.note	เพิ่มไฟล์ .view.json ลงในโฟลเดอร์นี้ แล้วเปิด XML ใหม่เพื่อใช้นิยามที่ตรงกัน
+settings.xml-views.open	เปิดโฟลเดอร์นิยามมุมมอง
+settings.xml-views.unavailable	ไม่สามารถใช้โฟลเดอร์ข้อมูลแอปได้
+settings.xml-views.failure	เปิดโฟลเดอร์นิยามมุมมองไม่สำเร็จ ({error})
+xml-preview.definition-conflict	นิยามมุมมอง XML ที่ใช้ร่วมกันขัดแย้งกัน ({files}) ลบนิยามที่เกินออกจากโฟลเดอร์ที่ใช้ร่วมกัน แล้วเปิด XML ใหม่
+xml-preview.title	ตัวอย่าง XML
+xml-preview.read-only	ตัวอย่างอ่านได้อย่างเดียว
+xml-preview.close	ปิด
+shell.ai.panel.no-variable	{label} (ไม่มีตัวแปร)
+shell.ai.dialog.format	รูปแบบ API
+shell.ai.dialog.effort	ระดับการใช้เหตุผล
+shell.ai.format.auto	อัตโนมัติ
+shell.ai.format.chat	Chat Completions
+shell.ai.format.responses	Responses
+shell.ai.effort.none	ไม่ระบุ
+settings.assoc.linux-note	ทำให้ไฟล์ของรูปแบบที่เลือกเปิดด้วย ibisOffice จะเขียน ibisoffice.desktop ใน ~/.local/share/applications และการเชื่อมโยงที่เพิ่มใน ~/.config/mimeapps.list (ไม่เปลี่ยนแอปเริ่มต้น การยกเลิกการเลือกจะนำ ibisOffice ออกจากชนิดนั้น การตั้งค่าของโปรแกรมอื่นจะไม่ถูกแตะต้อง)
+settings.assoc.file-manager	ตัวจัดการไฟล์
+settings.assoc.thumbnail-linux	แสดงภาพขนาดย่อของ ibisOffice ในตัวจัดการไฟล์
+settings.assoc.thumbnail-linux-note	เขียน ibisoffice.thumbnailer ใน ~/.local/share/thumbnailers (อ่านโดย Files, Nautilus, Nemo, Thunar และอื่นๆ) ภาพขนาดย่อคือภาพของหน้าแรก
+settings.assoc.linux-failure	เขียนการเชื่อมโยงไม่สำเร็จ ({error})
+settings.assoc.footnote-linux	* ตัวสร้างภาพขนาดย่อของแอปอื่น (เช่น LibreOffice) วาดรูปแบบนี้อยู่แล้ว จึงปิดเป็นค่าเริ่มต้น การเปิดจะวาง thumbnailer ของ ibisOffice ไว้ใน ~/.local/share/thumbnailers ซึ่งจะถูกอ่านก่อน การปิดจะคืนค่าของแอปอื่น
+settings.region	การตั้งค่าภูมิภาค (การอ่านตัวเลขและวันที่)
+settings.region.system	ใช้การตั้งค่าของระบบ
+settings.region.note	ตัวคั่นทศนิยมและหลักพัน และลำดับของวันที่ สำหรับข้อความที่อ่านเป็นตัวเลขหรือวันที่ (ข้อความที่พิมพ์ CSV VALUE DATEVALUE และอื่นๆ) เหมือน Excel ค่าเริ่มต้นจะทำตามการตั้งค่าภูมิภาคของคอมพิวเตอร์
+settings.touch-mode	การใช้งานแบบสัมผัส
+settings.touch-mode.auto	อัตโนมัติ (ปัจจุบัน: {now})
+settings.touch-mode.touch	สัมผัส
+settings.touch-mode.mouse	เมาส์
+settings.touch-mode.now-touch	สัมผัส
+settings.touch-mode.now-mouse	เมาส์
+settings.touch-mode.note	ปุ่มและแถบถูกออกแบบสำหรับนิ้วหรือเมาส์ อัตโนมัติจะทำตามเครื่อง (โทรศัพท์หรือแท็บเล็ต ตัวชี้หลักของเบราว์เซอร์ โหมดแท็บเล็ตของ Windows) และอุปกรณ์ที่ใช้ล่าสุด เมื่อใช้นิ้วจะเปลี่ยนเป็นสัมผัสเมื่อยกนิ้วขึ้น เมื่อใช้เมาส์จะเปลี่ยนกลับ สัมผัสหรือเมาส์จะกำหนดค่าตายตัว
+shell.ai.error.host-disabled	เชื่อมต่อไม่ได้ ผู้ดูแลระบบยังไม่อนุญาตให้ใช้ AI
+shell.ai.error.host-unauthorized	เชื่อมต่อไม่ได้ คุณไม่ได้รับอนุญาตให้ใช้ AI
+shell.ai.host-managed	ผู้ดูแลระบบเป็นผู้กำหนดว่าจะใช้ผู้ช่วย AI ได้หรือไม่
+shell.ai.panel.host-label	AI
+jtd.error.no-body	ไม่พบข้อความเนื้อหาของ Ichitaro (เอกสารอาจมีแต่รูปภาพ หรืออยู่ในรูปแบบที่ไม่รองรับ)
+jtd.error.not-container	นี่ไม่ใช่ไฟล์ Ichitaro
+pdf.page-error	แสดงหน้านี้ไม่ได้
+pdf.error.page-panic	เกิดปัญหาที่ไม่คาดคิดขณะอ่านหน้า
+image.out-of-memory	หน่วยความจำไม่เพียงพอ
+file.save-extension-not-written	ไม่รองรับการบันทึกเป็น .{ext} โปรดบันทึกในรูปแบบอื่น (เช่น .docx)
+shell.save-loss.title	ยืนยันการบันทึก
+shell.save-loss.message	ไฟล์ .{ext} ไม่เก็บ: {list} ต้องการบันทึกเป็น .{ext} ต่อไปหรือไม่
+shell.save-loss.continue	ดำเนินการต่อ
+pdf.copy-not-allowed	PDF นี้ไม่อนุญาตให้คัดลอก (เปิดด้วยรหัสผ่านของเจ้าของเพื่อคัดลอก)
+pdf.print-not-allowed	PDF นี้ไม่อนุญาตให้พิมพ์ (เปิดด้วยรหัสผ่านของเจ้าของเพื่อพิมพ์)
+_shell.odf-protected-unsupported	ไม่รองรับไฟล์ OpenDocument ที่ป้องกันด้วยรหัสผ่าน
+_shell.hwp-protected-unsupported	ไม่รองรับไฟล์ HWP 5.0 ที่เข้ารหัส สำหรับแจกจ่ายเท่านั้น หรือมี DRM
+_shell.ppt-protected	งานนำเสนอ PowerPoint 97-2003 (.ppt) นี้ป้องกันด้วยรหัสผ่าน
+_shell.xls-protected	สมุดงาน Excel 97-2003 (.xls) นี้ป้องกันด้วยรหัสผ่าน
+_shell.encryption-unsupported	ไม่รองรับการเข้ารหัสของไฟล์นี้ ({what})
+_shell.encryption-damaged	ไม่สามารถอ่านไฟล์ที่เข้ารหัสได้ ({what})
+settings.momentum	Coasting and bounce (for tuning)
+settings.momentum.note	The numbers of the movement after a flick and of the bounce at an end (a temporary setting for tuning; it is removed when the tuning is done). They take effect at once.
+settings.momentum.rubber-band	Rubber band coefficient (pull past an end)
+settings.momentum.deceleration	Deceleration (left per millisecond; smaller stops sooner)
+settings.momentum.fling-speed	Fastest fling (px/s)
+settings.momentum.cap-time	Time to slow to the fastest (s)
+settings.momentum.boost-ratio	Share of the fastest that arms the boost
+settings.momentum.boost-factor	Factor of the fastest for a boosted fling
+settings.momentum.spring-period	Period of the spring back (s)
+settings.momentum.reset	Reset to the defaults
+settings.momentum.release-limit	Limit of the speed at release (times the fastest)
+_shell.left-to-right-text-direction	ทิศทางข้อความซ้ายไปขวา
+_shell.right-to-left-text-direction	ทิศทางข้อความขวาไปซ้าย
+toolbar.customize.set.reading-order	ลำดับการอ่าน (ซ้ายไปขวา, ขวาไปซ้าย)
+shell.ai.verb.set	เปลี่ยนแล้ว: {object}
+shell.ai.verb.insert	แทรกแล้ว: {object}
+shell.ai.verb.delete	ลบแล้ว: {object}
+shell.ai.verb.add	เพิ่มแล้ว: {object}
+shell.ai.verb.copy	คัดลอกแล้ว: {object}
+shell.ai.verb.move	ย้ายแล้ว: {object}
+shell.ai.verb.replace	แทนที่แล้ว: {object}
+shell.ai.verb.show	แสดงแล้ว: {object}
+shell.ai.verb.hide	ซ่อนแล้ว: {object}
+shell.ai.verb.merge	รวมแล้ว: {object}
+shell.ai.verb.apply	ใช้แล้ว: {object}
+shell.ai.object.sheet	ชีต
+shell.ai.object.cells	เซลล์
+shell.ai.object.text	ข้อความ
+shell.ai.object.comment	ข้อคิดเห็น
+shell.ai.object.chart	แผนภูมิ
+shell.ai.object.table	ตาราง
+shell.ai.object.slide	สไลด์
+shell.ai.object.shape	รูปร่าง
+shell.ai.object.rows	แถว
+shell.ai.object.columns	คอลัมน์
+shell.ai.object.table_cell	เซลล์ตาราง
+shell.ai.object.document_properties	คุณสมบัติเอกสาร
+shell.ai.object.picture	รูปภาพ
+shell.ai.object.format	การจัดรูปแบบ
+shell.ai.object.page_setup	การตั้งค่าหน้ากระดาษ
+shell.ai.object.name	ชื่อ
+shell.ai.object.hyperlink	ไฮเปอร์ลิงก์
+shell.ai.object.conditional_format	การจัดรูปแบบตามเงื่อนไข
+shell.ai.object.animation	ภาพเคลื่อนไหว
+shell.ai.object.header_footer	ส่วนหัวหรือส่วนท้าย
+shell.ai.object.text_box	กล่องข้อความ
+shell.ai.object.watermark	ลายน้ำ
+shell.ai.object.validation	การตรวจสอบข้อมูล
+shell.ai.object.transition	การเปลี่ยนสไลด์
+shell.ai.object.notes	บันทึก
+shell.ai.object.line	เส้น
+shell.ai.object.fill	การเติม
+shell.ai.object.sql_query	คิวรี SQL
+shell.ai.did.other	เปลี่ยนเอกสารแล้ว
+shell.ai.panel.to-bottom	ไปยังข้อความล่าสุด
+shell.ai.doing.set	กำลังเปลี่ยน: {object}
+shell.ai.doing.insert	กำลังแทรก: {object}
+shell.ai.doing.delete	กำลังลบ: {object}
+shell.ai.doing.add	กำลังเพิ่ม: {object}
+shell.ai.doing.copy	กำลังคัดลอก: {object}
+shell.ai.doing.move	กำลังย้าย: {object}
+shell.ai.doing.replace	กำลังแทนที่: {object}
+shell.ai.doing.show	กำลังแสดง: {object}
+shell.ai.doing.hide	กำลังซ่อน: {object}
+shell.ai.doing.merge	กำลังรวม: {object}
+shell.ai.doing.apply	กำลังใช้: {object}
+shell.ai.doing.read	กำลังอ่าน: {object}
+shell.ai.doing.other	กำลังประมวลผลเอกสาร
+shell.ai.progress.n	กำลังประมวลผล {n}…

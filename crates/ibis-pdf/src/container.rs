@@ -33,11 +33,35 @@ pub struct PdfContainer {
     /// stays as it is.
     decryptor: Option<Decryptor>,
     encrypt_id: Option<ObjectId>,
+    /// The `/Encrypt` dictionary and the trailer's `/ID`, kept to write the file encrypted again.
+    encryption: Option<Encryption>,
+}
+
+/// The encryption of an opened file: its key and `/Encrypt` dictionary, to write another file with the same password and
+/// rights (GitHub issue #352: a PDF opened with its password is saved with it).
+#[derive(Clone, Debug)]
+pub struct Encryption {
+    decryptor: Decryptor,
+    dict: CosDict,
+    id: Option<CosObj>,
+}
+
+impl Encryption {
+    /// What the password the file was opened with allows.
+    pub fn permissions(&self) -> crate::crypt::Permissions {
+        self.decryptor.permissions()
+    }
 }
 
 impl PdfContainer {
     /// Parse the PDF header/trailer/xref chain without eagerly parsing every object.
     pub fn from_bytes(bytes: impl Into<Arc<[u8]>>) -> Result<Self> {
+        Self::from_bytes_with_password(bytes, "")
+    }
+
+    /// `from_bytes` for a file with an open password (the user or the owner password). The error's `kind()` says whether
+    /// the file needs a password or the one given is wrong (GitHub issue #352).
+    pub fn from_bytes_with_password(bytes: impl Into<Arc<[u8]>>, password: &str) -> Result<Self> {
         let raw: Arc<[u8]> = bytes.into();
         if !raw.starts_with(b"%PDF-") {
             return Err(Error::new("not a PDF file (missing %PDF- header)"));
@@ -63,13 +87,14 @@ impl PdfContainer {
             next_obj_num: max_num.max(1),
             decryptor: None,
             encrypt_id: None,
+            encryption: None,
         };
-        container.open_encryption()?;
+        container.open_encryption(password)?;
         Ok(container)
     }
 
     /// Read the trailer's `/Encrypt` and set up the decryption of the objects that follow.
-    fn open_encryption(&mut self) -> Result<()> {
+    fn open_encryption(&mut self, password: &str) -> Result<()> {
         let trailer = self.revisions[self.latest_revision_index()].trailer.clone();
         let encrypt = match trailer.get(b"Encrypt") {
             None => return Ok(()),
@@ -84,9 +109,27 @@ impl PdfContainer {
             Some(CosObj::Str(s)) => s.as_bytes().to_vec(),
             _ => Vec::new(),
         };
-        self.decryptor = Some(Decryptor::new(dict, &id0)?);
+        let decryptor = Decryptor::with_password(dict, &id0, password)?;
+        self.encryption = Some(Encryption { decryptor: decryptor.clone(), dict: dict.clone(), id: trailer.get(b"ID").cloned() });
+        self.decryptor = Some(decryptor);
         // Objects read before the decryptor (the /Encrypt dictionary) stay as read.
         Ok(())
+    }
+
+    /// The encryption the file was opened with (none for a file that is not encrypted).
+    pub fn encryption(&self) -> Option<&Encryption> {
+        self.encryption.as_ref()
+    }
+
+    /// What the file lets a reader do: everything for a file that is not encrypted, or opened with the owner password.
+    pub fn permissions(&self) -> crate::crypt::Permissions {
+        self.encryption.as_ref().map_or(crate::crypt::Permissions::ALL, Encryption::permissions)
+    }
+
+    /// The whole file written again with the encryption `encryption` (of the file it was opened from): the strings and the
+    /// streams encrypted with its key, its `/Encrypt` dictionary and `/ID`. A signature does not survive, as in a full rewrite.
+    pub fn save_encrypted(&mut self, encryption: &Encryption) -> Result<Vec<u8>> {
+        self.save_full_rewrite_with(Some(encryption))
     }
 
     /// Whether the file is encrypted (its objects are decrypted as they are read).
@@ -251,12 +294,14 @@ impl PdfContainer {
             return Ok(self.raw.to_vec());
         }
 
+        // limit-ok: the file as it is in memory and a little more
         let mut out = Vec::with_capacity(self.raw.len() + 1024);
         out.extend_from_slice(&self.raw);
         if !out.ends_with(b"\n") && !out.ends_with(b"\r") {
             out.push(b'\n');
         }
 
+        // limit-ok: one for each object changed (in memory)
         let mut new_entries: Vec<(ObjectId, usize)> = Vec::with_capacity(self.dirty.len());
         for (&id, obj) in &self.dirty {
             let offset = out.len();
@@ -304,6 +349,10 @@ impl PdfContainer {
     }
 
     fn save_full_rewrite(&mut self) -> Result<Vec<u8>> {
+        self.save_full_rewrite_with(None)
+    }
+
+    fn save_full_rewrite_with(&mut self, encryption: Option<&Encryption>) -> Result<Vec<u8>> {
         use std::io::Write as _;
         let mut all_nums: Vec<u32> = self
             .revisions
@@ -315,6 +364,7 @@ impl PdfContainer {
         all_nums.sort_unstable();
         all_nums.dedup();
 
+        // limit-ok: sized by the file's own length, which the caller already holds in memory
         let mut out = Vec::with_capacity(self.raw.len());
         out.extend_from_slice(b"%PDF-1.7\n%\xE2\xE3\xCF\xD3\n");
 
@@ -331,6 +381,10 @@ impl PdfContainer {
             {
                 continue;
             }
+            let obj = match encryption {
+                Some(encryption) => encrypt_object(&encryption.decryptor, id, obj, &self.raw)?,
+                None => obj,
+            };
             let offset = out.len();
             let _ = writeln!(out, "{} {} obj", id.num, id.generation);
             write_cos(&obj, &self.raw, &mut out);
@@ -338,6 +392,16 @@ impl PdfContainer {
             offsets.insert(id.num, (id.generation, offset));
         }
 
+        let mut encrypt_ref = None;
+        if let Some(encryption) = encryption {
+            let num = offsets.keys().next_back().copied().unwrap_or(0) + 1;
+            let offset = out.len();
+            let _ = writeln!(out, "{num} 0 obj");
+            write_cos(&CosObj::Dict(encryption.dict.clone()), &self.raw, &mut out);
+            out.extend_from_slice(b"\nendobj\n");
+            offsets.insert(num, (0, offset));
+            encrypt_ref = Some(ObjectId::new(num, 0));
+        }
         let max_num = offsets.keys().next_back().copied().unwrap_or(0) + 1;
         let xref_offset = out.len();
         let _ = writeln!(out, "xref\n0 {max_num}");
@@ -358,6 +422,12 @@ impl PdfContainer {
         }
         if let Some(info) = latest.trailer.get(b"Info") {
             trailer.set(b"Info".to_vec(), info.clone());
+        }
+        if let (Some(encryption), Some(id)) = (encryption, encrypt_ref) {
+            trailer.set(b"Encrypt".to_vec(), CosObj::Ref(id));
+            if let Some(file_id) = &encryption.id {
+                trailer.set(b"ID".to_vec(), file_id.clone());
+            }
         }
         out.extend_from_slice(b"trailer\n");
         write_cos(&CosObj::Dict(trailer), &self.raw, &mut out);
@@ -415,4 +485,19 @@ impl PdfContainer {
         }
         Ok(CosObj::Null)
     }
+}
+
+/// The object `obj` of `id` with its strings and its stream encrypted (the stream's bytes are the ones the file has, still filtered).
+fn encrypt_object(decryptor: &Decryptor, id: ObjectId, mut obj: CosObj, raw: &[u8]) -> Result<CosObj> {
+    if let CosObj::Stream { dict, data } = &mut obj {
+        let encrypted_stream = decryptor.encrypts_stream(dict);
+        let (bytes, encoded) = match data {
+            StreamData::RawSlice { range, encoded } => (raw.get(range.clone()).unwrap_or_default().to_vec(), *encoded),
+            StreamData::Owned { bytes, encoded } => (std::mem::take(bytes), *encoded),
+        };
+        let bytes = if encrypted_stream { decryptor.encrypt_stream(id, &bytes) } else { bytes };
+        *data = StreamData::Owned { bytes, encoded };
+    }
+    crate::crypt::encrypt_strings(decryptor, id, &mut obj)?;
+    Ok(obj)
 }

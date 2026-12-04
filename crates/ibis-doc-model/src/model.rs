@@ -272,6 +272,17 @@ impl MediaFormat {
         }
     }
 
+    /// The format of the part `path` holding `data`: what the first bytes show for a picture (a `.jpg` that holds a PNG is a PNG, which
+    /// PowerPoint, Word and Excel read as such), else what the name says (#306). Video and audio, and a vector picture (SVG) that has no
+    /// magic number, go by their names.
+    pub fn of(path: &str, data: &[u8]) -> Self {
+        let named = Self::from_path(path);
+        match Self::sniff(data) {
+            Some(shown) if named.is_image() || named == Self::Other => shown,
+            _ => named,
+        }
+    }
+
     /// The format of a part named `path`, from its extension.
     pub fn from_path(path: &str) -> Self {
         let ext = path.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
@@ -1053,6 +1064,7 @@ impl WrapPolygon {
 
     /// Returns all points in order (`start` followed by all `line_to` points).
     pub fn all_points(&self) -> Vec<WrapPoint> {
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         let mut pts = Vec::with_capacity(1 + self.line_to.len());
         pts.push(self.start);
         pts.extend_from_slice(&self.line_to);
@@ -1630,6 +1642,7 @@ impl Slide {
     /// Remove deleted leaves and groups made empty by that deletion.
     /// Original empty groups are retained; this does not change child order.
     pub fn live_groups(&self,groups:&[ShapeGroup])->Vec<ShapeGroup> {
+        // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
         fn keep(slide:&Slide,g:&ShapeGroup)->Option<ShapeGroup> {
             let mut out=g.clone();out.children=g.children.iter().filter_map(|c|match c {GroupMember::Shape(id)=>slide.shape(*id).map(|_|c.clone()),GroupMember::Group(inner)=>keep(slide,inner).map(|g|GroupMember::Group(Box::new(g)))}).collect();
             if !g.children.is_empty()&&out.children.is_empty()&&!g.has_unmodelled_children {None} else {Some(out)}
@@ -1640,6 +1653,8 @@ impl Slide {
     /// A hierarchy names each live leaf once; empty original groups may exist.
     pub fn valid_groups(&self,groups:&[ShapeGroup])->bool {
         fn visit(slide:&Slide,group:&ShapeGroup,ids:&mut std::collections::HashSet<u32>,leaves:&mut std::collections::HashSet<ShapeId>)->bool {
+            // Groups nested deeper than `MAX_PARSE_DEPTH` are refused (every way to make a group nest ends here; GitHub issues #350, #351).
+            let Some(_depth)=crate::depth::Depth::enter() else {return false};
             let Some(id)=group.native_id.parse::<u32>().ok().filter(|&id|id>0) else {return false};
             if !ids.insert(id) || !group.name.chars().all(|c|matches!(c,'\t'|'\n'|'\r') || (c>=' ' && c!='\u{fffe}' && c!='\u{ffff}')) {return false;}
             group.children.iter().all(|child|match child {GroupMember::Shape(id)=>slide.shape(*id).is_some()&&!slide.is_attached(*id)&&leaves.insert(*id),GroupMember::Group(inner)=>visit(slide,inner,ids,leaves)})
@@ -1717,6 +1732,21 @@ pub struct TypefaceTraits {
     pub family: Option<u8>,
     /// The character set (`a:ea/@charset`: -128 is Shift-JIS; BIFF `bCharSet`: 128).
     pub charset: Option<i16>,
+}
+
+/// What a PDF opened with its password keeps (GitHub issue #352): the encrypted file, and what the password lets a reader do (the owner password allows everything).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PdfProtection {
+    /// The file as it was read: encrypted. A copy of the file is these bytes.
+    pub original: std::sync::Arc<[u8]>,
+    /// The password the file was opened with (the file is written encrypted again with it).
+    pub password: String,
+    pub print: bool,
+    /// Change the file (nothing in the window changes a PDF yet).
+    pub modify: bool,
+    /// Copy text and pictures out (copy, the text and Markdown conversions, the pictures of the pages).
+    pub copy: bool,
+    pub annotate: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1805,6 +1835,11 @@ pub struct Presentation {
     pub photo_album: Option<PhotoAlbum>,
     /// Raw PDF bytes when opened as a PDF document (`Kind::Pdf`).
     pub pdf_bytes: Option<std::sync::Arc<[u8]>>,
+    /// A PDF opened with its password (GitHub issue #352): `pdf_bytes` is the file read in the clear (the viewer reads the pages from it), this keeps the file as it
+    /// was (encrypted, written back as it is) and what the password allows.
+    pub pdf_protection: Option<PdfProtection>,
+    /// The diagram when opened or made as a drawing (`Kind::Diagram`, #292): the one page of shapes and connectors (`crate::diagram`).
+    pub diagram: Option<std::sync::Arc<crate::diagram::Diagram>>,
     next_id: u64,
 }
 
@@ -1898,6 +1933,8 @@ impl Presentation {
             flow: _,
             workbook: _,
             pdf_bytes: _,
+            pdf_protection: _,
+            diagram: _,
             // Not written: what the file says about its typefaces; where the file was read from; the media are the slides' (compared through them); the notes master's size and frames; a counter.
             media: _,
             typeface_traits: _,
@@ -2372,7 +2409,7 @@ impl Presentation {
     /// A presentation with no slides yet, for a reader to fill. It must end up
     /// with at least one slide.
     pub fn empty(slide_size: EmuSize) -> Self {
-        Self { slide_size, slides: Vec::new(), sections: Vec::new(), media: Vec::new(), fonts: Vec::new(), font_substitutions: std::collections::BTreeMap::new(), typeface_traits: std::collections::BTreeMap::new(), flow: None, workbook: None, notes_size: EmuSize::new(6_858_000, 9_144_000), notes_marks: NotesMarks::default(), notes_frames: Vec::new(), masters: Vec::new(), layouts: Vec::new(), theme_fonts: None, theme_colors: Vec::new(), theme_effects: None, first_slide_number: 1, header_footer: HeaderFooterMarks::default(), layout_scale: LayoutScale::default(), guides: Vec::new(), view_grid: ViewGrid::default(), notes_pane: NotesPaneOpening::default(), view_zoom: None, view_fit: false, pdf_bytes: None, notes_pane_save: None, show_properties: ShowProperties::default(), custom_shows: Vec::new(), mark_as_final: false, read_only_recommended: false, opened_from_legacy: false, ibis_extensions: false, cmyk: Default::default(), modify_verifier: None, properties: crate::flow::DocProperties::default(), object_defaults: ObjectDefaults::default(), photo_album: None, next_id: 1 }
+        Self { slide_size, slides: Vec::new(), sections: Vec::new(), media: Vec::new(), fonts: Vec::new(), font_substitutions: std::collections::BTreeMap::new(), typeface_traits: std::collections::BTreeMap::new(), flow: None, workbook: None, notes_size: EmuSize::new(6_858_000, 9_144_000), notes_marks: NotesMarks::default(), notes_frames: Vec::new(), masters: Vec::new(), layouts: Vec::new(), theme_fonts: None, theme_colors: Vec::new(), theme_effects: None, first_slide_number: 1, header_footer: HeaderFooterMarks::default(), layout_scale: LayoutScale::default(), guides: Vec::new(), view_grid: ViewGrid::default(), notes_pane: NotesPaneOpening::default(), view_zoom: None, view_fit: false, pdf_bytes: None, pdf_protection: None, diagram: None, notes_pane_save: None, show_properties: ShowProperties::default(), custom_shows: Vec::new(), mark_as_final: false, read_only_recommended: false, opened_from_legacy: false, ibis_extensions: false, cmyk: Default::default(), modify_verifier: None, properties: crate::flow::DocProperties::default(), object_defaults: ObjectDefaults::default(), photo_album: None, next_id: 1 }
     }
 
     /// Look up a custom show by its numeric identifier.
@@ -2529,6 +2566,7 @@ impl Presentation {
         // The layout's placeholders no placeholder of the slide follows get
         // empty ones (date, footer, slide number and header are the user's to add).
         if old.layout != Some(layout) {
+            // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
             let mut taken = vec![false; new_layout.placeholders.len()];
             for ph in out.placeholders.values() {
                 if let Some(i) = Layout::matching_position(&new_layout.placeholders, &ph.placeholder, true) {

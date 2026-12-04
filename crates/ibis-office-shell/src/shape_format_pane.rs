@@ -9,7 +9,7 @@
 //! palettes, the line dash list and the spinners; reading the shape and writing the change (each format's own commands, and its
 //! saving: WordprocessingML for the document, DrawingML for the sheet and the slide) stays with the screen.
 use crate::chrome::{self, SidebarPanel, SpinnerSpec};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::effect_editor::{self, EffectEditor, EffectHooks, SECTIONS};
 use crate::i18n::text;
 use gpui_kit::component::{ActiveTheme as _, h_flex, input::InputState, v_flex};
@@ -48,14 +48,14 @@ impl SizeUnit {
     }
     fn size_spec(self) -> SpinnerSpec {
         match self {
-            SizeUnit::Point => SpinnerSpec::new(1.0).range(1.0, 9999.0).integer_only(),
-            SizeUnit::Centimetre => SpinnerSpec::new(0.1).min(0.01),
+            SizeUnit::Point => SpinnerSpec::new(1.0, 4).range(1.0, 9999.0).integer_only(),
+            SizeUnit::Centimetre => SpinnerSpec::new(0.1, 6).min(0.01),
         }
     }
     fn place_spec(self) -> SpinnerSpec {
         match self {
-            SizeUnit::Point => SpinnerSpec::new(1.0).range(-9999.0, 9999.0).integer_only(),
-            SizeUnit::Centimetre => SpinnerSpec::new(0.1),
+            SizeUnit::Point => SpinnerSpec::new(1.0, 4).range(-9999.0, 9999.0).integer_only(),
+            SizeUnit::Centimetre => SpinnerSpec::new(0.1, 6),
         }
     }
 }
@@ -64,11 +64,11 @@ impl SizeUnit {
 #[derive(Clone, Copy)]
 pub struct ShapeFormatHooks {
     /// A tab was chosen (0 基本, 1 装飾, 2 文字).
-    pub set_tab: fn(&mut SlideEditor, usize),
+    pub set_tab: fn(&mut BaseEditor, usize),
     /// Where the line-style dropdown's state is kept.
-    pub dash_ui: fn(&mut SlideEditor) -> Option<&mut DashUi>,
+    pub dash_ui: fn(&mut BaseEditor) -> Option<&mut DashUi>,
     /// A field, a spinner or the dash changed: write what differs from what the shape has (one step of undo).
-    pub apply: fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>),
+    pub apply: fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>),
 }
 
 /// The fields of the basic tab. Every one is an input the screen keeps (and subscribes to for the change).
@@ -88,6 +88,11 @@ pub struct ShapeFormatFields {
     /// `None` for a shape that holds no text.
     pub font_size: Option<Entity<InputState>>,
     pub text_color: Option<Entity<InputState>>,
+    /// The transparency in percent (0 to 100, `ibis_doc_model::transparency`) of the fill, of the outline, of a picture: `None` for a shape that has none (GitHub issue #365). The one place that
+    /// makes these rows; a screen only keeps the inputs and writes what they say.
+    pub fill_transparency: Option<Entity<InputState>>,
+    pub line_transparency: Option<Entity<InputState>>,
+    pub picture_transparency: Option<Entity<InputState>>,
 }
 
 /// The decoration and text tabs (the shared effect editor) of the shape.
@@ -191,7 +196,7 @@ fn dash_graphic(dash: LineDash, width_px: f32, color: Hsla) -> AnyElement {
 
 /// A colour field of the pane: the code, a swatch and the shared palette (theme row, standard colours; `allow_none` adds 塗りつぶしなし).
 /// A pick writes the field and sends its change, so the screen's subscription applies it.
-pub fn shape_color_field(id: &'static str, input: &Entity<InputState>, allow_none: bool, cx: &Context<SlideEditor>) -> AnyElement {
+pub fn shape_color_field(id: &'static str, input: &Entity<InputState>, allow_none: bool, cx: &Context<BaseEditor>) -> AnyElement {
     let parse = |input: &Entity<InputState>| {
         let v = input.read(cx).value();
         let s = v.trim().trim_start_matches('#');
@@ -225,12 +230,18 @@ pub fn shape_color_field(id: &'static str, input: &Entity<InputState>, allow_non
     div().w(chrome::FIELD_WIDTH).child(chrome::color_text_field(id, input, current, entries, &cx.weak_entity())).into_any_element()
 }
 
-fn number_row(label: &'static str, input: &Entity<InputState>, unit: &'static str, id: SharedString, spec: SpinnerSpec, hooks: ShapeFormatHooks, cx: &Context<SlideEditor>) -> crate::chrome::control_row::ControlRow {
+fn number_row(label: &'static str, input: &Entity<InputState>, unit: &'static str, id: SharedString, spec: SpinnerSpec, hooks: ShapeFormatHooks, cx: &Context<BaseEditor>) -> crate::chrome::control_row::ControlRow {
     chrome::text_field_row(text(label), chrome::text_field(input).unit(unit, px(22.)).spinner(id, spec, cx, move |this, _, window, cx| (hooks.apply)(this, window, cx)))
 }
 
 /// The line-style dropdown (a picture of the pattern; the list opens under it, each row a picture, the name at the hovered one).
-fn dash_dropdown(prefix: &'static str, ui: DashUi, hooks: ShapeFormatHooks, cx: &Context<SlideEditor>) -> AnyElement {
+/// The transparency row (0 to 100 %): the one the fill, the outline and a picture of the three screens use (GitHub issue #365; a screen's own pane, as the document's picture pane, calls it too). `apply`
+/// is what the screen runs when the value changed: it reads the input and writes it with `ibis_doc_model::transparency`.
+pub fn transparency_row(label: &'static str, input: &Entity<InputState>, id: SharedString, apply: fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>), cx: &Context<BaseEditor>) -> crate::chrome::control_row::ControlRow {
+    chrome::text_field_row(text(label), chrome::text_field(input).unit("%", px(22.)).spinner(id, SpinnerSpec::new(1.0, 4).range(0.0, 100.0).integer_only(), cx, move |this, _, window, cx| apply(this, window, cx)))
+}
+
+fn dash_dropdown(prefix: &'static str, ui: DashUi, hooks: ShapeFormatHooks, cx: &Context<BaseEditor>) -> AnyElement {
     let theme = cx.theme();
     let (fg, border_col, popover_bg, accent_bg) = (theme.foreground, theme.border, theme.popover, theme.accent);
     let width = chrome::FIELD_WIDTH + px(30.);
@@ -341,7 +352,7 @@ thread_local! {
 
 /// The pane: the title, the three tabs (基本・装飾・文字) in the header, and the tab's body. Without effects (a shape the decoration
 /// does not edit) the basic tab shows alone under `plain_title_key`.
-pub fn shape_format_panel(spec: ShapeFormatSpec<'_>, cx: &Context<SlideEditor>) -> SidebarPanel {
+pub fn shape_format_panel(spec: ShapeFormatSpec<'_>, cx: &Context<BaseEditor>) -> SidebarPanel {
     let ShapeFormatSpec { id, plain_title_key, tab, fields, hooks, dash, effects, lead, after_place, after_line, tail } = spec;
     let tab = if effects.is_some() { tab.min(2) } else { 0 };
     #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
@@ -378,7 +389,7 @@ fn leak_id(prefix: &'static str, name: &'static str) -> &'static str {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn basic_tab(id: &'static str, f: &ShapeFormatFields, hooks: ShapeFormatHooks, dash: Option<DashUi>, lead: Vec<AnyElement>, after_place: Vec<AnyElement>, after_line: Vec<AnyElement>, tail: Vec<AnyElement>, cx: &Context<SlideEditor>) -> gpui_kit::Div {
+fn basic_tab(id: &'static str, f: &ShapeFormatFields, hooks: ShapeFormatHooks, dash: Option<DashUi>, lead: Vec<AnyElement>, after_place: Vec<AnyElement>, after_line: Vec<AnyElement>, tail: Vec<AnyElement>, cx: &Context<BaseEditor>) -> gpui_kit::Div {
     let unit = f.unit.label();
     let sid = |name: &'static str| SharedString::from(leak_id(id, name));
     let mut body = v_flex().gap_2();
@@ -389,7 +400,7 @@ fn basic_tab(id: &'static str, f: &ShapeFormatFields, hooks: ShapeFormatHooks, d
         .child(number_row("docx.picture-panel.width-pt", &f.width, unit, sid("width"), f.unit.size_spec(), hooks, cx))
         .child(number_row("docx.picture-panel.height-pt", &f.height, unit, sid("height"), f.unit.size_spec(), hooks, cx));
     if let Some(rotation) = &f.rotation {
-        body = body.child(number_row("_shell.rotate", rotation, "°", sid("rotation"), SpinnerSpec::new(1.0).range(-360.0, 360.0), hooks, cx));
+        body = body.child(number_row("_shell.rotate", rotation, "°", sid("rotation"), SpinnerSpec::new(1.0, 5).range(-360.0, 360.0), hooks, cx));
     }
     if let Some(left) = &f.left {
         body = body.child(number_row("docx.text-box-panel.left-pt", left, unit, sid("left"), f.unit.place_spec(), hooks, cx));
@@ -403,11 +414,20 @@ fn basic_tab(id: &'static str, f: &ShapeFormatFields, hooks: ShapeFormatHooks, d
     if let Some(fill) = &f.fill {
         body = body.child(chrome::color_field_row(text("docx.text-box-panel.fill-color"), shape_color_field(leak_id(id, "fill"), fill, true, cx)));
     }
+    if let Some(transparency) = &f.fill_transparency {
+        body = body.child(transparency_row("shape.fill-transparency", transparency, sid("fill-transparency"), hooks.apply, cx));
+    }
     if let Some(line) = &f.line {
         body = body.child(chrome::color_field_row(text("docx.text-box-panel.outline-color"), shape_color_field(leak_id(id, "line"), line, true, cx)));
     }
+    if let Some(transparency) = &f.line_transparency {
+        body = body.child(transparency_row("shape.line-transparency", transparency, sid("line-transparency"), hooks.apply, cx));
+    }
+    if let Some(transparency) = &f.picture_transparency {
+        body = body.child(transparency_row("shape.picture-transparency", transparency, sid("picture-transparency"), hooks.apply, cx));
+    }
     if let Some(width) = &f.line_width {
-        body = body.child(number_row("docx.text-box-panel.line-width-pt", width, "pt", sid("line-width"), SpinnerSpec::new(0.5).steps(LINE_WIDTH_STEPS).range(0.0, 100.0), hooks, cx));
+        body = body.child(number_row("docx.text-box-panel.line-width-pt", width, "pt", sid("line-width"), SpinnerSpec::new(0.5, 5).steps(LINE_WIDTH_STEPS).range(0.0, 100.0), hooks, cx));
     }
     if let Some(ui) = dash {
         body = body.child(chrome::control_row(text("docx.text-box-panel.line-style"), dash_dropdown(leak_id(id, "dash"), ui, hooks, cx)));
@@ -416,7 +436,7 @@ fn basic_tab(id: &'static str, f: &ShapeFormatFields, hooks: ShapeFormatHooks, d
         body = body.child(el);
     }
     if let Some(size) = &f.font_size {
-        body = body.child(number_row("docx.text-box-panel.font-size", size, "pt", sid("font-size"), SpinnerSpec::new(1.0).steps(FONT_STEPS).range(1.0, 1638.0), hooks, cx));
+        body = body.child(number_row("docx.text-box-panel.font-size", size, "pt", sid("font-size"), SpinnerSpec::new(1.0, 6).steps(FONT_STEPS).range(1.0, 1638.0), hooks, cx));
     }
     if let Some(color) = &f.text_color {
         body = body.child(chrome::color_field_row(text("docx.text-box-panel.text-color"), shape_color_field(leak_id(id, "text-color"), color, false, cx)));
@@ -433,6 +453,6 @@ pub const SHAPE_FORMAT_ITEM: &str = "pptx.format-shape";
 
 /// The context menu's first item, 図形の書式設定…: `open` shows the pane (each screen's own way: the document's pane for the shape
 /// at the caret, the sheet's for the selected shape, the slide's sidebar).
-pub fn shape_format_menu_item(open: fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>)) -> chrome::MenuEntry {
+pub fn shape_format_menu_item(open: fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>)) -> chrome::MenuEntry {
     chrome::MenuItem::tr(SHAPE_FORMAT_ITEM).icon("format_shapes").on(move |e, w, cx| open(e, w, cx)).into()
 }

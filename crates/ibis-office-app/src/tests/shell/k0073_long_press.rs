@@ -159,7 +159,8 @@ fn p3_movement() {
     }
 }
 
-/// P4 (K0065): a one finger drag on the body still selects (docx: the text between the points) and a long press afterwards is separate.
+/// P4 (K0065, rewritten for #330): a one finger drag on the body scrolls and selects nothing, and opens no menu; the selection is made by the second touch of a double tap held and dragged
+/// (or by the handles); a long press afterwards is separate.
 fn p4_selection_and_drag() {
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.size(1200., 900.);
@@ -174,7 +175,7 @@ fn p4_selection_and_drag() {
     }
     lift(&mut s, b);
     assert!(!menu_open(&mut s), "a drag that takes 300 ms and moves far opens no menu");
-    assert_ne!(s.with(|e, _| e.ordered_selection().map(|(x, y)| x == y)), Some(true), "the drag selected text (K0065)");
+    assert_ne!(s.with(|e, _| e.ordered_selection().map(|(x, y)| x != y)), Some(true), "a one finger drag does not select text (#330: it scrolls)");
     // A tap that is not held opens none either.
     s.dispatch(vec![touch(1, TouchPhase::Started, pt(a.0, a.1))]);
     s.advance_ms(60);
@@ -232,8 +233,8 @@ fn p8_caret() {
     lift(&mut s, at);
     assert!(menu_open(&mut s));
     let sel = s.with(|e, _| e.text_selection()).expect("a caret");
-    assert_eq!(sel.0, sel.1, "no selection made");
-    assert_eq!(sel.0.offset, 3, "the caret is where the finger was");
+    // K0116 (board d-330-longpress A): with nothing selected the long press selects the word under the finger (its handles come with it).
+    assert!(sel.0 != sel.1 && sel.0.offset <= 3 && 3 <= sel.1.offset, "the word where the finger was is selected: {sel:?}");
     close_menu(&mut s);
     s.update(|e, _, cx| {
         e.set_caret(ibis_doc_model::FlowPos::new(para, 0), false, cx);

@@ -13,6 +13,7 @@ fn file(name: &str) -> Vec<u8> {
 
 #[test]
 fn the_pages_are_the_master_and_its_layouts() {
+    if !fixtures_present() { return; }
     let data = file("editing/pptx-plan.pptx");
     let pages = master_page::pages(&data).unwrap();
     assert!(pages[0].master, "{pages:?}");
@@ -22,6 +23,7 @@ fn the_pages_are_the_master_and_its_layouts() {
 
 #[test]
 fn a_layout_is_a_slide_and_comes_back() {
+    if !fixtures_present() { return; }
     let data = file("editing/pptx-plan.pptx");
     let original = ibis_formats::open(data.clone()).unwrap();
     let pages = master_page::pages(&data).unwrap();
@@ -44,6 +46,7 @@ fn a_layout_is_a_slide_and_comes_back() {
 
 #[test]
 fn a_shape_moved_on_the_page_moves_in_the_layout() {
+    if !fixtures_present() { return; }
     let data = file("editing/pptx-plan.pptx");
     let pages = master_page::pages(&data).unwrap();
     let layout = pages.iter().skip(1).find(|p| p.name.contains("タイトル")).unwrap_or(&pages[1]).clone();
@@ -69,6 +72,7 @@ fn a_shape_moved_on_the_page_moves_in_the_layout() {
 
 #[test]
 fn every_page_of_a_real_deck_comes_back() {
+    if !fixtures_present() { return; }
     let data = file("benchmark/earnings-presentation.pptx");
     let original = ibis_formats::open(data.clone()).unwrap();
     let pages = master_page::pages(&data).unwrap();
@@ -88,6 +92,7 @@ fn every_page_of_a_real_deck_comes_back() {
 
 #[test]
 fn a_picture_put_on_a_layout_comes_with_its_file() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{MediaFormat, Picture, Shape, ShapeKind};
     let data = file("editing/pptx-plan.pptx");
     let pages = master_page::pages(&data).unwrap();
@@ -121,6 +126,7 @@ fn a_picture_put_on_a_layout_comes_with_its_file() {
 /// presentation) come back identical.
 #[test]
 fn the_other_parts_are_left_as_they_were() {
+    if !fixtures_present() { return; }
     for name in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let data = file(name);
         let before = ibis_ooxml::Package::open(data.clone()).unwrap();
@@ -145,6 +151,7 @@ fn the_other_parts_are_left_as_they_were() {
 
 #[test]
 fn the_text_styles_of_a_master_are_read_and_changed() {
+    if !fixtures_present() { return; }
     use master_page::{LevelStyle, StyleKind};
     let data = file("editing/pptx-plan.pptx");
     let master = master_page::pages(&data).unwrap()[0].part.clone();
@@ -178,6 +185,7 @@ fn the_text_styles_of_a_master_are_read_and_changed() {
 
 #[test]
 fn a_notes_page_is_a_slide_and_comes_back_with_its_formatting() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Command, Document};
     let data = file("editing/pptx-plan.pptx");
     let original = ibis_formats::open(data.clone()).unwrap();
@@ -212,6 +220,7 @@ fn a_notes_page_is_a_slide_and_comes_back_with_its_formatting() {
 
 #[test]
 fn a_slide_without_notes_gets_a_notes_page_from_the_edited_one() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Command, Document};
     let data = file("editing/pptx-plan.pptx");
     let original = ibis_formats::open(data.clone()).unwrap();
@@ -233,6 +242,7 @@ fn a_slide_without_notes_gets_a_notes_page_from_the_edited_one() {
 
 #[test]
 fn a_placeholder_added_to_a_layout_is_one_the_layout_has() {
+    if !fixtures_present() { return; }
     let data = file("editing/pptx-plan.pptx");
     let pages = master_page::pages(&data).unwrap();
     let layout = pages.iter().skip(1).find(|p| !p.master).unwrap().clone();
@@ -266,6 +276,7 @@ fn a_placeholder_added_to_a_layout_is_one_the_layout_has() {
 
 #[test]
 fn the_notes_master_is_a_slide_and_comes_back_changed() {
+    if !fixtures_present() { return; }
     let data = file("editing/pptx-plan.pptx");
     let Some(part) = master_page::notes_master_part(&data).unwrap() else { panic!("the test file has a notes master") };
     let temp = master_page::build_notes_master(&data).unwrap();
@@ -293,6 +304,7 @@ fn the_notes_master_is_a_slide_and_comes_back_changed() {
 
 #[test]
 fn a_box_added_to_a_notes_page_and_the_moved_places_come_back() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Command, Document, Shape, ShapeId};
     let data = file("editing/pptx-plan.pptx");
     let original = ibis_formats::open(data.clone()).unwrap();
@@ -332,6 +344,7 @@ fn a_box_added_to_a_notes_page_and_the_moved_places_come_back() {
 
 #[test]
 fn the_background_set_on_a_layout_page_is_the_layouts() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Color, Fill, Rgb};
     let data = file("editing/pptx-plan.pptx");
     let pages = master_page::pages(&data).unwrap();
@@ -355,4 +368,9 @@ fn the_background_set_on_a_layout_page_is_the_layouts() {
             assert_eq!(a.background, b.background, "{}", a.name);
         }
     }
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

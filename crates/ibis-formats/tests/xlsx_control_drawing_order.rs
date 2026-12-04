@@ -17,6 +17,7 @@ fn sheet_xml(bytes: &[u8]) -> String {
 
 #[test]
 fn a_control_on_a_sheet_with_comments_puts_drawing_before_legacy_drawing() {
+    if !fixtures_present() { return; }
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/editing/xlsx-form-controls-2007.xlsx");
     let mut loaded = ibis_formats::open(std::fs::read(path).expect("the test workbook")).expect("opens");
     let before = sheet_xml(&loaded.source.save(&loaded.presentation, SaveOptions::default()).expect("save"));
@@ -35,6 +36,7 @@ fn a_control_on_a_sheet_with_comments_puts_drawing_before_legacy_drawing() {
 /// A book saved before the fix (`<drawing>` after `<legacyDrawing>`) is put in order when it is saved again with a change.
 #[test]
 fn a_book_with_drawing_after_legacy_drawing_is_mended_when_saved() {
+    if !fixtures_present() { return; }
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/editing/xlsx-form-controls-2007.xlsx");
     let mut loaded = ibis_formats::open(std::fs::read(path).expect("the test workbook")).expect("opens");
     let control = FormControl::new(ControlKind::CheckBox, "Check Box 1");
@@ -67,4 +69,9 @@ fn regex_lite_find(xml: &str, start: &str, end: &str) -> String {
     let at = xml.find(start).expect("the start");
     let to = at + xml[at..].find(end).expect("the end") + end.len();
     xml[at..to].to_string()
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

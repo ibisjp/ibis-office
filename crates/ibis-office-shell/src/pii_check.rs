@@ -6,7 +6,7 @@
 //! document is not changed (taking the things out is done with the screen's own tools, which can be undone).
 
 use crate::chrome::MenuItem;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::i18n::{format, text};
 use gpui_kit::*;
 
@@ -18,7 +18,7 @@ pub fn pii_check_item() -> MenuItem {
     MenuItem::tr("review.pii-check").icon("security").on(|this, _, cx| this.pii_check(cx))
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The words of the message box for what the check found (`None` findings: the document is clean).
     pub fn pii_check_message(&self) -> (String, usize) {
         let report = ibis_formats::pii_preflight::inspect_presentation_pii(self.presentation());
@@ -49,7 +49,7 @@ impl SlideEditor {
         )
         .to_string();
         let confirm_title = title.clone();
-        let on_ok: std::rc::Rc<dyn Fn(&mut SlideEditor, &mut Context<SlideEditor>)> = std::rc::Rc::new(move |this, cx| {
+        let on_ok: std::rc::Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)> = std::rc::Rc::new(move |this, cx| {
             let confirm = format!("{what}\n\n{}", text("pii.remove.confirm"));
             let title = confirm_title.clone();
             this.ask(title, confirm.into(), std::rc::Rc::new(|this, cx| this.pii_remove(cx)), cx);

@@ -15,6 +15,11 @@ fn main() {
     let target = |name: &str| std::env::var(name).unwrap_or_default();
     let os = target("CARGO_CFG_TARGET_OS");
     println!("cargo::rustc-check-cfg=cfg(headless_export)");
+    println!("cargo::rustc-check-cfg=cfg(quicklook_export)");
+    // iOS: the PDF of a file's first page for the Quick Look extension (K0068), drawn headless as the browser version does (the platform's text system, no renderer).
+    if std::env::var_os("CARGO_FEATURE_QUICKLOOK_EXPORT").is_some() && os == "ios" {
+        println!("cargo::rustc-cfg=quicklook_export");
+    }
     if std::env::var_os("CARGO_FEATURE_EXPORT").is_some() && (os == "macos" || os == "windows" || os == "linux") {
         println!("cargo::rustc-cfg=headless_export");
     }

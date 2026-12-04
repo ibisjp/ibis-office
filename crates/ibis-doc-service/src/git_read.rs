@@ -29,6 +29,7 @@ struct Run {
     stderr: String,
 }
 
+#[allow(clippy::disallowed_methods)] // runs the git program: never in the browser
 fn git(root: &Path, args: &[&str]) -> Result<Run, ToolError> {
     let mut command = Command::new("git");
     command.arg("--no-optional-locks").arg("-C").arg(paths::shown(root)).args(args);

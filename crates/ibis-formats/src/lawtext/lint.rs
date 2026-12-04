@@ -186,6 +186,7 @@ pub fn lint_amendment(old: &LawDoc, new: &LawDoc) -> LintReport {
     LintReport::from_findings(findings)
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn collect_articles<'a>(nodes: &'a [LawNode]) -> Vec<&'a LawArticle> {
     let mut out = Vec::new();
     for n in nodes {
@@ -307,6 +308,7 @@ fn check_conjunctions_and_abbreviations(
     }
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn check_subitems_conj_abbr(
     subs: &[LawSubitem],
     parent_loc: &str,

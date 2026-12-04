@@ -297,6 +297,7 @@ pub fn register(l: &mut HashMap<&'static str, Value>) {
             }
         };
         let rows: Vec<Vec<Value>> = (0..t.columns.len()).map(|c| t.rows.iter().map(|r| r[c].clone()).collect()).collect();
+        // limit-ok: one for each column or row of a table that is in memory
         Ok(make(cols, vec![any_ty(); n], rows))
     });
     reg(l, "Table.Unpivot", 4, 4, |it, a| unpivot(it, a, false));
@@ -465,6 +466,7 @@ pub fn register(l: &mut HashMap<&'static str, Value>) {
                 }
                 _ => {
                     let mut row = before;
+                    // limit-ok: one for each column or row of a table that is in memory
                     row.extend(vec![Value::Null; inner.len()]);
                     row.extend(after);
                     rows.push(row);
@@ -506,6 +508,7 @@ pub fn register(l: &mut HashMap<&'static str, Value>) {
         let mut cols = t.columns.clone();
         let mut types = t.types.clone();
         cols.splice(i..=i, new_names);
+        // limit-ok: one for each column or row of a table that is in memory
         types.splice(i..=i, vec![TypeSpec { ty: Ty::Text, nullable: true }; width]);
         let rows = t
             .rows
@@ -635,6 +638,7 @@ struct Matches {
 
 fn matches_of(it: &Interp, lt: &Table, rt: &Table, lki: &[usize], rki: &[usize]) -> Result<Matches, MError> {
     let mut left = Vec::new();
+    // limit-ok: one for each column or row of a table that is in memory
     let mut right_used = vec![false; rt.rows.len()];
     for lr in &lt.rows {
         let mut ms = Vec::new();
@@ -687,6 +691,7 @@ fn nested_join(it: &Interp, a: &[Value]) -> R {
     let kind = kind_of(a.get(5), 1)?;
     let m = matches_of(it, &lt, &rt, &lki, &rki)?;
     let sub = |rows: Vec<usize>| Value::Table(Rc::new(Table { columns: rt.columns.clone(), types: rt.types.clone(), rows: rows.into_iter().map(|r| rt.rows[r].clone()).collect() }));
+    // limit-ok: one for each column or row of a table that is in memory
     let null_sub = || Value::Table(Rc::new(Table { columns: rt.columns.clone(), types: rt.types.clone(), rows: vec![vec![Value::Null; rt.columns.len()]] }));
     let mut rows: Vec<Vec<Value>> = Vec::new();
     for (lr, ms) in lt.rows.iter().zip(&m.left) {
@@ -704,6 +709,7 @@ fn nested_join(it: &Interp, a: &[Value]) -> R {
     if matches!(kind, 2 | 3 | 5) {
         let only: Vec<usize> = m.right_used.iter().enumerate().filter(|(_, used)| !**used).map(|(ri, _)| ri).collect();
         if !only.is_empty() {
+            // limit-ok: one for each column or row of a table that is in memory
             let mut row = vec![Value::Null; lt.columns.len()];
             row.push(sub(only));
             rows.push(row);
@@ -747,6 +753,7 @@ fn join(it: &Interp, a: &[Value]) -> R {
     for (lr, ms) in lt.rows.iter().zip(&m.left) {
         if ms.is_empty() {
             let mut row = lr.clone();
+            // limit-ok: one for each column or row of a table that is in memory
             row.extend(vec![Value::Null; right_cols.len()]);
             left_only.push(row);
         } else {
@@ -760,6 +767,7 @@ fn join(it: &Interp, a: &[Value]) -> R {
     let mut right_only = Vec::new();
     for (ri, used) in m.right_used.iter().enumerate() {
         if !used {
+            // limit-ok: one for each column or row of a table that is in memory
             let mut row = vec![Value::Null; lt.columns.len()];
             // The key of the left side is filled from the right when the names are the same (they are one column then).
             row.extend(right_part(ri));

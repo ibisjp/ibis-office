@@ -7,7 +7,7 @@
 //! by itself (up and down with the right one). Drawn as the frozen panes
 //! are (`render_frozen_panes`), each pane with its own scrolling.
 //! Saved in OOXML as sheetView/pane state="split", with Undo/Redo support.
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::*;
 use ibis_doc_model::{Command, SheetCommand};
 
@@ -30,7 +30,7 @@ pub struct SplitPanes {
 }
 
 #[ibis_office_macros::editor_ext(SplitView)]
-impl SlideEditor {
+impl BaseEditor {
     /// The current sheet's split panes, if it is split.
     pub fn split_panes(&self) -> Option<SplitPanes> {
         let (_, sheet) = self.current_sheet()?;
@@ -75,7 +75,14 @@ impl SlideEditor {
                 let target = (f32::from(view) / 2.0 - f32::from(scroll)) / scale;
                 offsets.iter().position(|&o| o as f32 > target).map_or(1, |i| i.saturating_sub(1).max(1)) as u32
             };
-            (middle(sheet.column_offsets(), ws.size.width, offset.x), middle(sheet.row_offsets(), ws.size.height, offset.y))
+            // (A sheet that runs right to left is split in the middle of the cells counted from its right end, the end of column A.)
+            let column = if sheet.right_to_left {
+                let cells = ws.size.width - px(crate::shell::sheet_metrics::row_header_room(sheet).1);
+                middle(sheet.column_offsets().to_vec(), cells, px(0.0))
+            } else {
+                middle(sheet.column_offsets().to_vec(), ws.size.width, offset.x)
+            };
+            (column, middle(sheet.row_offsets().to_vec(), ws.size.height, offset.y))
         } else {
             (column, row)
         };
@@ -93,6 +100,20 @@ impl SlideEditor {
             log::warn!("splitting rejected: {err}");
         }
         cx.notify();
+    }
+
+    /// A split sheet that runs right to left, its pane at the left: how far the page is scrolled (px, from the right end: column A, back to the first pane's columns at 0) and the
+    /// length of the whole scroll (px), for its thumb and for dragging it (K0129 T58).
+    pub(crate) fn rtl_left_pane_scroll(&self) -> Option<(f32, f32)> {
+        if !self.current_sheet().is_some_and(|(_, s)| s.right_to_left) || self.split_panes().is_none() {
+            return None;
+        }
+        let scale = self.zoom.unwrap_or(1.0) * self.px_per_inch_at_100() / ibis_doc_model::EMU_PER_INCH as f32;
+        let (_, emu_from_right) = self.resources.sheet_from_right.get();
+        let room = self.resources.sheet_split_room.get();
+        // (The page is scrolled `room` further back than the columns of the first pane's own place.)
+        let range = self.resources.sheet_page_width.get() as f32 * scale;
+        (range > 0.0).then_some((emu_from_right * scale, range + room))
     }
 
     /// The wheel over a split pane: its own scrolling, on the axes it has
@@ -116,6 +137,7 @@ impl SlideEditor {
         let ws_h = f32::from(ws.size.height);
         let content_w = f32::from(content.size.width);
         let content_h = f32::from(content.size.height);
+        let right_to_left = self.current_sheet().is_some_and(|(_, s)| s.right_to_left);
 
         let mut shift = panes.shift;
         let mut main_lead = panes.main_lead;
@@ -146,10 +168,13 @@ impl SlideEditor {
             }
         } else if !delta.x.is_zero() {
             if across {
-                let sx = split_x.unwrap_or(ws_w * 0.5).max(1.0);
+                // (The first pane of a sheet that runs right to left is the one at the right: its width is what is right of the split, and a page moved right goes into later columns.)
+                let sx = split_x.map_or(ws_w * 0.5, |x| if right_to_left { ws_w - x } else { x }).max(1.0);
                 let max_scroll = (content_w - sx).max(0.0);
-                shift.x = (shift.x + delta.x).clamp(px(-max_scroll), px(0.));
+                shift.x = (shift.x + if right_to_left { -delta.x } else { delta.x }).clamp(px(-max_scroll), px(0.));
                 moved = true;
+            } else if right_to_left {
+                // (The pane at the left scrolls with the sheet, from where its columns begin: it has no lead.)
             } else {
                 let sx = split_x.unwrap_or(0.0);
                 let max_lead = (sx - head_w).max(0.0);
@@ -249,14 +274,26 @@ impl SlideEditor {
 
         match axis {
             SplitAxis::ScrollHLeft => {
-                let sx = split_x.unwrap_or(ws_w * 0.5).max(1.0);
-                let ratio = (local_x / sx).clamp(0.0, 1.0);
+                let right_to_left = self.current_sheet().is_some_and(|(_, s)| s.right_to_left);
+                // (At the right in a sheet that runs right to left: the width is what is right of the split, and the thumb runs from the right.)
+                let sx = split_x.map_or(ws_w * 0.5, |x| if right_to_left { ws_w - x } else { x }).max(1.0);
+                let ratio = ((if right_to_left { ws_w - local_x } else { local_x }) / sx).clamp(0.0, 1.0);
                 let max_scroll = (content_w - sx).max(0.0);
                 let mut shift = panes.shift;
                 shift.x = px(-ratio * max_scroll);
                 let mut active = panes.active_pane;
                 active.0 = false;
                 self.wb_mut().panels.splits.insert(slide, SplitPanes { at: panes.at, shift, main_lead: panes.main_lead, active_pane: active });
+            }
+            // (The pane at the left of a sheet that runs right to left scrolls with the sheet: no bar of its own to drag yet.)
+            SplitAxis::ScrollHRight if self.current_sheet().is_some_and(|(_, s)| s.right_to_left) => {
+                // The thumb of the pane at the left runs from the right (the first columns); the page goes to the scroll it stands for.
+                if let (Some((from_right, range)), Some(sx)) = (self.rtl_left_pane_scroll(), split_x) {
+                    let track_w = (sx - 12.0).max(1.0);
+                    let ratio = 1.0 - ((local_x - 12.0 - 8.0) / (track_w - 16.0).max(1.0)).clamp(0.0, 1.0);
+                    let offset = self.workspace_scroll.offset();
+                    self.workspace_scroll.set_offset(point(px(f32::from(offset.x) + ratio * range - from_right), offset.y));
+                }
             }
             SplitAxis::ScrollHRight => {
                 let sx = split_x.unwrap_or(0.0);
@@ -346,13 +383,21 @@ impl SlideEditor {
         let local_x = f32::from(position.x - ws_origin.x);
         let local_y = f32::from(position.y - ws_origin.y);
 
-        let emu_x = ((local_x - f32::from(content.slide_origin.x)) / content.scale) as i64 - shape.frame.x;
+        // (A sheet that runs right to left is turned back by the layout: the x is the sheet's, from column A's side.)
+        let right_to_left = sheet.right_to_left;
+        let room_right = crate::shell::sheet_metrics::row_header_room(sheet).1;
+        let window_width = self.workspace_bounds.map_or(0.0, |b| f32::from(b.size.width));
+        let emu_x = if right_to_left {
+            self.slide_layout().map_or(0, |l| l.to_emu(position).x - shape.frame.x)
+        } else {
+            ((local_x - f32::from(content.slide_origin.x)) / content.scale) as i64 - shape.frame.x
+        };
         let emu_y = ((local_y - f32::from(content.slide_origin.y)) / content.scale) as i64 - shape.frame.y;
         let head_w = if sheet.headings { super::sheet_ui::row_header_width(sheet) } else { 0.0 };
         let head_h = if sheet.headings { crate::shell::sheet_metrics::column_header_height(sheet) } else { 0.0 };
 
-        let find_closest = |offsets: &[i64], target_emu: i64, min_head: f32, pos: f32| -> u32 {
-            if pos <= min_head + 8.0 {
+        let find_closest = |offsets: &[i64], target_emu: i64, near_start: bool| -> u32 {
+            if near_start {
                 return 0;
             }
             let mut best_i = 1;
@@ -369,10 +414,13 @@ impl SlideEditor {
 
         let mut new_at = drag.start_at;
         if drag.axis == SplitAxis::Vertical || drag.axis == SplitAxis::Both {
-            new_at.0 = find_closest(&sheet.column_offsets(), emu_x, head_w, local_x);
+            let from_start = ibis_office_base::text_direction::Direction::from_right_to_left(right_to_left).x(local_x, window_width);
+            let lead = if right_to_left { room_right } else { head_w };
+            let near_start = from_start <= lead + 8.0;
+            new_at.0 = find_closest(&sheet.column_offsets(), emu_x, near_start);
         }
         if drag.axis == SplitAxis::Horizontal || drag.axis == SplitAxis::Both {
-            new_at.1 = find_closest(&sheet.row_offsets(), emu_y, head_h, local_y);
+            new_at.1 = find_closest(&sheet.row_offsets(), emu_y, local_y <= head_h + 8.0);
         }
 
         let new_split = if new_at == (0, 0) {

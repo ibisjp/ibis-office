@@ -17,7 +17,7 @@ use std::any::Any;
 
 use gpui_kit::*;
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 /// A window's view.
@@ -28,7 +28,7 @@ pub struct ViewState {
     pub format: Option<Box<dyn Any>>,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The view now.
     pub(crate) fn save_view_state(&self) -> ViewState {
         ViewState { scroll: self.workspace_scroll.offset(), zoom: self.zoom, format: with_format!(self, view_kept(self)) }

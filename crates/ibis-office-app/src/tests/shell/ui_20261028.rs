@@ -8,7 +8,7 @@ use crate::{
     docx::scenarios::DocSteps,
     shell::{
         chrome,
-        editor::SlideEditor,
+        editor::BaseEditor,
         dialog::{DialogMode, SubmitType},
     },
 };
@@ -53,9 +53,9 @@ impl Drop for Reset {
     }
 }
 fn fixture(
-    e: &mut SlideEditor,
+    e: &mut BaseEditor,
     w: &mut Window,
-    cx: &mut Context<SlideEditor>,
+    cx: &mut Context<BaseEditor>,
 ) -> Option<chrome::SidebarPanel> {
     let config = e.document_memory.get::<Form>("ui.form").unwrap_or_default();
     let mut body = v_flex().gap_2();
@@ -479,9 +479,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     ]
 }
 fn tabs_fixture(
-    e: &mut SlideEditor,
+    e: &mut BaseEditor,
     _: &mut Window,
-    cx: &mut Context<SlideEditor>,
+    cx: &mut Context<BaseEditor>,
 ) -> Option<chrome::SidebarPanel> {
     let tab = e.document_memory.get::<usize>("ui.tab").unwrap_or(0);
     Some(chrome::SidebarPanel {
@@ -686,9 +686,9 @@ fn raster_paste() {
     s.screenshot("raster-paste");
 }
 fn field_colors_fixture(
-    e: &mut SlideEditor,
+    e: &mut BaseEditor,
     w: &mut Window,
-    cx: &mut Context<SlideEditor>,
+    cx: &mut Context<BaseEditor>,
 ) -> Option<chrome::SidebarPanel> {
     let input = e.ensure_toolbar_search_input("ui-color-input", w, cx);
     if e.document_memory

@@ -18,7 +18,7 @@ use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -280,6 +280,7 @@ pub(crate) fn split_word_syllables(word: &str) -> String {
 }
 
 /// テキスト全体の英単語に音節分割を適用する
+// limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
 pub(crate) fn split_text_syllables(text: &str) -> String {
     let mut out = String::with_capacity(text.len() * 5 / 4);
     let mut current_word = String::new();
@@ -302,11 +303,11 @@ pub(crate) fn split_text_syllables(text: &str) -> String {
 }
 
 // ---------------------------------------------------------------------------
-// SlideEditor 実装
+// BaseEditor 実装
 // ---------------------------------------------------------------------------
 
 #[ibis_office_macros::editor_ext(ImmersiveReader)]
-impl SlideEditor {
+impl BaseEditor {
     /// イマーシブ リーダーが現在有効かどうか
     pub(crate) fn is_immersive_reader_enabled(&self) -> bool {
         self.doc_state()

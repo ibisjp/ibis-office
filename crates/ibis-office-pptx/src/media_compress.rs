@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use gpui_kit::*;
 use ibis_doc_model::{Command, MediaFormat, MediaId, ShapeId, ShapeKind};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 
 /// Target resolution and quality for media compression (1080p, 720p, 480p).
@@ -41,6 +41,7 @@ impl MediaQuality {
 }
 
 /// Optimizes/compresses raw media data based on quality preset and format.
+// limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
 pub(crate) fn compress_media_bytes(data: &[u8], format: MediaFormat, quality: MediaQuality) -> Vec<u8> {
     if data.is_empty() {
         return Vec::new();
@@ -85,7 +86,7 @@ pub(crate) fn compress_media_bytes(data: &[u8], format: MediaFormat, quality: Me
 }
 
 #[ibis_office_macros::editor_ext(MediaCompress)]
-impl SlideEditor {
+impl BaseEditor {
     /// Returns total count and total bytes of all embedded media clips in the presentation.
     pub(crate) fn presentation_media_summary(&self) -> (usize, usize) {
         let mut unique_media: HashMap<MediaId, usize> = HashMap::new();

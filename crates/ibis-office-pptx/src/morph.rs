@@ -12,7 +12,7 @@ use gpui_kit::*;
 use ibis_doc_model::{Color, EmuRect, Fill, Geometry, Rgb, Shape, ShapeKind, Slide};
 
 use crate::render::shape_view::{shape_element, slide_backdrop};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 
 /// Which shapes of the new slide are which of the old one.
 #[derive(Debug, PartialEq, Eq)]
@@ -70,6 +70,7 @@ fn char_overlap_score(s1: &str, s2: &str) -> usize {
 
 /// The shapes of `new` that are those of `old`, in order: each of the old
 /// ones taken once.
+// limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
 pub(crate) fn pair_shapes(old: &Slide, new: &Slide) -> Pairing {
     let olds: Vec<&Shape> = old.shown_shapes().collect();
     let news: Vec<&Shape> = new.shown_shapes().collect();
@@ -198,7 +199,7 @@ pub(crate) fn blend(a: &Shape, b: &Shape, t: f64) -> Option<Shape> {
 }
 
 #[ibis_office_macros::editor_ext(Morph)]
-impl SlideEditor {
+impl BaseEditor {
     /// The slide `slide` coming in from `before` as a morph, `t` (0 to 1, eased) of the way; `progress` is the same moment not eased (the words move on their own curve).
     pub(crate) fn morph_page(&self, before: &Slide, slide: &Slide, t: f32, progress: f32, scale: f32) -> AnyElement {
         let pairing = pair_shapes(before, slide);

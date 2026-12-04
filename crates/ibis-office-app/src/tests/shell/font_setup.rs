@@ -18,6 +18,13 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::font_setup_cancel_stops_a_running_download", cancel_download),
         ("shell::font_setup_an_unreadable_list_is_told_in_the_dialog", list_unreadable),
         ("shell::font_setup_startup_check_asks_once_for_a_version", startup_check),
+        ("shell::font_setup_startup_reads_the_list_at_once_without_a_wait", startup_reads_at_once),
+        ("shell::font_setup_startup_does_not_block_while_the_list_stalls", startup_does_not_block),
+        ("shell::font_setup_startup_dialog_comes_after_the_first_frame", startup_after_first_frame),
+        ("shell::font_setup_startup_a_version_that_asked_reads_nothing", startup_asked_reads_nothing),
+        ("shell::font_setup_startup_an_unreadable_list_records_no_version", startup_unreadable_no_version),
+        ("shell::font_setup_startup_with_the_prompt_off_reads_nothing", startup_prompt_off),
+        ("shell::font_setup_startup_waits_for_a_window_with_nothing_open", startup_busy_window),
     ]
 }
 
@@ -329,6 +336,176 @@ fn startup_check() {
         std::thread::sleep(std::time::Duration::from_millis(15));
     }
     assert!(!s.with(|e, _| e.font_setup_open()), "all skipped: the check reads the list and asks nothing");
+    drop(s);
+    forget();
+}
+
+/// Run the scenario's loop for up to `ms` of real time (the scenario's clock is not advanced: a timer that waits does not fire) until `done`.
+fn run_real_time(s: &mut Scenario, ms: u64, mut done: impl FnMut(&mut Scenario) -> bool) -> bool {
+    let started = std::time::Instant::now();
+    while started.elapsed() < std::time::Duration::from_millis(ms) {
+        s.settle();
+        if done(s) {
+            return true;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    done(s)
+}
+
+/// K0115 W01: the list is read as soon as `start` is called. The scenario's clock is simulated and is not advanced here, so a wait before
+/// reading (a timer of 200 ms in the tests, 5 s in the app) would never end and the server would get no request.
+fn startup_reads_at_once() {
+    forget();
+    let server = serve_with_list(false);
+    use_list(&server);
+    let mut s = Scenario::start_view();
+    crate::shell::settings::remove(font_setup::CHECKED_KEY);
+    let before = server.requests();
+    s.with_app(|cx| crate::shell::font_setup_dialog::start(cx));
+    assert!(run_real_time(&mut s, 2000, |_| server.requests() > before), "the list was asked for within 2 s of real time, with no time passing on the scenario's clock");
+    drop(s);
+    forget();
+}
+
+/// K0115 W03: the list is read on another thread: `start` returns at once while the server stalls, and the window goes on.
+fn startup_does_not_block() {
+    forget();
+    let slow = Server::start(vec![("/font-list.txt", Route::Stalls { total: 1_000_000 })]);
+    use_list(&slow);
+    let mut s = Scenario::start_view();
+    crate::shell::settings::remove(font_setup::CHECKED_KEY);
+    let started = std::time::Instant::now();
+    s.with_app(|cx| crate::shell::font_setup_dialog::start(cx));
+    assert!(started.elapsed() < std::time::Duration::from_millis(50), "start returned in {:?}", started.elapsed());
+    // The request is made, and the window still answers meanwhile.
+    assert!(run_real_time(&mut s, 2000, |_| slow.requests() > 0));
+    s.wait(500);
+    assert!(!s.with(|e, _| e.font_setup_open()), "nothing opens while the list has not come");
+    assert!(crate::shell::settings::get(font_setup::CHECKED_KEY).is_none(), "no version is recorded for a list that has not come");
+    drop(s);
+    drop(slow);
+    forget();
+}
+
+/// K0115 W05: with no wait, the list can come back before the window has drawn: the dialog is opened after its first frame.
+fn startup_after_first_frame() {
+    forget();
+    let server = serve_with_list(false);
+    use_list(&server);
+    let mut s = Scenario::start_view();
+    crate::shell::settings::remove(font_setup::CHECKED_KEY);
+    // The window has not drawn yet as far as the check knows: its first frame must come before the dialog.
+    s.with_app(|cx| {
+        crate::shell::font_setup_dialog::ORDER.lock().unwrap().clear();
+        crate::shell::font_setup_dialog::start(cx)
+    });
+    s.update(|e, _, _| e.rendered_once = false);
+    assert!(
+        run_real_time(&mut s, 5000, |s| {
+            s.wait(60);
+            s.with(|e, _| e.font_setup_open())
+        }),
+        "the dialog opens"
+    );
+    let order = crate::shell::font_setup_dialog::ORDER.lock().unwrap().clone();
+    assert_eq!(order, vec!["frame", "dialog"], "the first frame is drawn before the dialog opens");
+    drop(s);
+    forget();
+}
+
+/// K0115 W08 (1): a version that asked already reads no list at all.
+fn startup_asked_reads_nothing() {
+    forget();
+    let server = serve_with_list(false);
+    use_list(&server);
+    let mut s = Scenario::start_view();
+    crate::shell::settings::set(font_setup::CHECKED_KEY, crate::shell::VERSION);
+    let before = server.requests();
+    s.with_app(|cx| crate::shell::font_setup_dialog::start(cx));
+    for _ in 0..10 {
+        s.wait(500);
+        std::thread::sleep(std::time::Duration::from_millis(15));
+    }
+    assert_eq!(server.requests(), before, "no request for a version that asked");
+    assert!(!s.with(|e, _| e.font_setup_open()));
+    drop(s);
+    forget();
+}
+
+/// K0115 W09: a list that cannot be read opens nothing and records no version (the next start asks again), and `start` is not held up.
+fn startup_unreadable_no_version() {
+    forget();
+    let gone = Server::start(vec![]);
+    let url = gone.url("/font-list.txt");
+    drop(gone);
+    std::thread::sleep(std::time::Duration::from_millis(250));
+    unsafe { std::env::set_var("IBIS_FONT_LIST_URL", url) };
+    let mut s = Scenario::start_view();
+    crate::shell::settings::remove(font_setup::CHECKED_KEY);
+    let started = std::time::Instant::now();
+    s.with_app(|cx| crate::shell::font_setup_dialog::start(cx));
+    assert!(started.elapsed() < std::time::Duration::from_millis(50));
+    for _ in 0..20 {
+        s.wait(500);
+        std::thread::sleep(std::time::Duration::from_millis(15));
+    }
+    assert!(!s.with(|e, _| e.font_setup_open()), "no dialog for a list that cannot be read");
+    assert!(crate::shell::settings::get(font_setup::CHECKED_KEY).is_none(), "no version is recorded");
+    drop(s);
+    forget();
+}
+
+/// K0115 W10: with the prompt off (`?fd=0`, `ui.fontSetupPrompt: false`) no list is asked for and nothing opens.
+fn startup_prompt_off() {
+    forget();
+    let server = serve_with_list(false);
+    use_list(&server);
+    let mut s = Scenario::start_view();
+    crate::shell::settings::remove(font_setup::CHECKED_KEY);
+    crate::shell::embed::set_font_prompt(false);
+    let before = server.requests();
+    s.with_app(|cx| crate::shell::font_setup_dialog::start(cx));
+    for _ in 0..10 {
+        s.wait(500);
+        std::thread::sleep(std::time::Duration::from_millis(15));
+    }
+    crate::shell::embed::set_font_prompt(true);
+    assert_eq!(server.requests(), before, "no request with the prompt off");
+    assert!(!s.with(|e, _| e.font_setup_open()));
+    drop(s);
+    forget();
+}
+
+/// K0115 W12: a window that has a dialog open is not covered: the dialog waits until it is free.
+fn startup_busy_window() {
+    forget();
+    let server = serve_with_list(false);
+    use_list(&server);
+    let mut s = Scenario::start_view();
+    crate::shell::settings::remove(font_setup::CHECKED_KEY);
+    s.update(|e, _, cx| {
+        e.dialog.active = true;
+        cx.notify();
+    });
+    s.with_app(|cx| crate::shell::font_setup_dialog::start(cx));
+    assert!(run_real_time(&mut s, 2000, |_| server.requests() > 0));
+    for _ in 0..6 {
+        s.wait(5000);
+        std::thread::sleep(std::time::Duration::from_millis(15));
+    }
+    assert!(!s.with(|e, _| e.font_setup_open()), "not over a window that has a dialog open");
+    s.update(|e, _, cx| {
+        e.dialog.active = false;
+        cx.notify();
+    });
+    assert!(
+        run_real_time(&mut s, 5000, |s| {
+            s.wait(5000);
+            s.with(|e, _| e.font_setup_open())
+        }),
+        "it opens when the window is free"
+    );
     drop(s);
     forget();
 }

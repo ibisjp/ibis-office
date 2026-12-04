@@ -9,7 +9,7 @@
 use gpui_kit::*;
 use ibis_doc_model::SlideId;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The view of one worksheet's selection.
@@ -29,7 +29,7 @@ pub(crate) struct KeptView {
 }
 
 #[ibis_office_macros::editor_ext(ViewState)]
-impl SlideEditor {
+impl BaseEditor {
     /// The shown sheet and every sheet's cursor now.
     pub(crate) fn keep_sheet_view(&self) -> KeptView {
         let presentation = self.presentation();

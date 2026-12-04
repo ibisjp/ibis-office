@@ -34,6 +34,7 @@ pub(crate) fn tools() -> Vec<Tool> {
                         ("dash", string("Dash pattern.")),
                         ("arrow_head", string("The start of the line.")),
                         ("arrow_tail", string("The end of the line.")),
+                        ("transparency", json!({ "type": "number", "minimum": 0, "maximum": 1, "description": "0 opaque to 1 clear." })),
                     ],
                     &["document_id", "slide", "shapes"],
                 )
@@ -80,7 +81,7 @@ pub(crate) fn tools() -> Vec<Tool> {
         },
         Tool {
             name: "pptx_set_paragraph_format",
-            description: "Set the paragraph format of a shape's text (all paragraphs, or the listed ones): alignment (left, center, right, justify, distributed), indent_left and indent_first_line (pt), space_before and space_after (pt), line_spacing (a multiple such as 1.5, or { points }), level (0 to 8) and bullet (none, bullet, numbered). What is not given is not changed.",
+            description: "Set the paragraph format of a shape's text (all paragraphs, or the listed ones): alignment (left, center, right, justify, distributed), indent_left and indent_first_line (pt), space_before and space_after (pt), line_spacing (a multiple such as 1.5, or { points }), level (0 to 8), bullet (none, bullet, numbered) and right_to_left (true or false). What is not given is not changed.",
             access: Access::Edit,
             returns_content: false,
             schema: &|| {
@@ -98,6 +99,7 @@ pub(crate) fn tools() -> Vec<Tool> {
                         ("line_spacing", json!({ "description": "A multiple of the line (1 is single), or { \"points\": n }." })),
                         ("level", integer("Outline level, 0 to 8.")),
                         ("bullet", string("none, bullet or numbered.")),
+                        ("right_to_left", boolean("The paragraph runs from right to left (a:pPr rtl).")),
                     ],
                     &["document_id", "slide", "shape"],
                 )
@@ -1255,11 +1257,15 @@ fn points_arg(args: &Value, name: &str) -> Result<Option<i64>, ToolError> {
 
 fn set_paragraph_format(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     use ibis_doc_model::text::{LineSpacing, ListKind, ParagraphFormat, TextAlign};
-    only_known(args, &["document_id", "slide", "shape", "paragraphs", "alignment", "indent_left", "indent_first_line", "space_before", "space_after", "line_spacing", "level", "bullet"])?;
+    only_known(args, &["document_id", "slide", "shape", "paragraphs", "alignment", "indent_left", "indent_first_line", "space_before", "space_after", "line_spacing", "level", "bullet", "right_to_left"])?;
     let id = args.str_arg("document_id")?;
     let number = args.usize_arg("slide")?;
     let mut format = ParagraphFormat::default();
     let mut any = false;
+    if let Some(v) = args.opt_bool("right_to_left")? {
+        format.right_to_left = Some(v);
+        any = true;
+    }
     if let Some(v) = args.get("alignment") {
         format.align = Some(match v.as_str() {
             Some("left") => TextAlign::Left,
@@ -1416,7 +1422,7 @@ fn shape_list(args: &Value) -> Result<Vec<u64>, ToolError> {
 }
 
 fn set_line(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
-    only_known(args, &["document_id", "slide", "shapes", "color", "width", "dash", "arrow_head", "arrow_tail"])?;
+    only_known(args, &["document_id", "slide", "shapes", "color", "width", "dash", "arrow_head", "arrow_tail", "transparency"])?;
     let id = args.str_arg("document_id")?;
     let number = args.usize_arg("slide")?;
     let list = shape_list(args)?;
@@ -1428,8 +1434,12 @@ fn set_line(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     let dash = args.get("dash").map(|v| v.as_str().ok_or_else(|| ToolError::invalid("dash is a name")).and_then(dash_of)).transpose()?;
     let head = args.get("arrow_head").map(|v| v.as_str().ok_or_else(|| ToolError::invalid("arrow_head is a name")).and_then(end_of)).transpose()?;
     let tail = args.get("arrow_tail").map(|v| v.as_str().ok_or_else(|| ToolError::invalid("arrow_tail is a name")).and_then(end_of)).transpose()?;
-    if color.is_none() && width.is_none() && dash.is_none() && head.is_none() && tail.is_none() {
-        return Err(ToolError::invalid("no line format is given (color, width, dash, arrow_head or arrow_tail)"));
+    let alpha = match args.get("transparency") {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(ibis_doc_model::transparency::alpha_of_percent(v.as_f64().filter(|t| (0.0..=1.0).contains(t)).ok_or_else(|| ToolError::invalid("transparency is 0 to 1"))? * 100.0).expect("a finite number")),
+    };
+    if color.is_none() && width.is_none() && dash.is_none() && head.is_none() && tail.is_none() && alpha.is_none() {
+        return Err(ToolError::invalid("no line format is given (color, width, dash, arrow_head, arrow_tail or transparency)"));
     }
     let open = service.open_document(id)?;
     let slide = slide_id(open, number)?;
@@ -1464,6 +1474,9 @@ fn set_line(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
         }
         if let Some(t) = tail {
             stroke.tail = t;
+        }
+        if let Some(alpha) = alpha {
+            stroke = stroke.with_alpha(alpha);
         }
         commands.push(Command::SetStroke { slide, shape, stroke: Some(stroke) });
     }

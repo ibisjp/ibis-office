@@ -13,7 +13,7 @@ use ibis_doc_model::sheet_command::{Axis, outline_summary_line};
 use ibis_doc_model::{Command, SheetCommand};
 
 use crate::ext::*;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 
 // Excel's: the lines (171, 171, 171) and the buttons' edges (130, 135, 144).
 const LINE: u32 = 0xABABAB;
@@ -90,12 +90,16 @@ pub(crate) fn paint(
     rows: &[(u32, f32, f32)],
     columns: &[(u32, f32, f32)],
     label: &dyn Fn(&mut Window, &mut App, String, Rgba, Pixels, Pixels, Pixels, Pixels),
+    // The window's width when the sheet runs right to left: the row strip is at the right edge (outside the row numbers), its lines, buttons and hooks turned over in it.
+    window_width: Option<f32>,
 ) -> Vec<OutlineButton> {
     let mut buttons = Vec::new();
     let b = crate::shell::sheet_metrics::outline_button_size(sheet);
     let (line, border, background, text) = (rgb(LINE), rgb(BOX_BORDER), rgb(BOX_BACKGROUND), rgb(BUTTON_TEXT));
     let (dr, dc) = (depth(&sheet.outline_rows), depth(&sheet.outline_columns));
     let (ox, oy) = (f32::from(o.x), f32::from(o.y));
+    // `x` of a thing `w` wide, measured from the strip's start (the left edge in a sheet that runs left to right), turned over in the window's width for one that runs right to left.
+    let flip = |x: f32, w: f32| window_width.map_or(x, |width| ox + width - (x - ox) - w);
     let quad = |window: &mut Window, x: f32, y: f32, w: f32, h: f32, color: Rgba| window.paint_quad(fill(Bounds::new(point(px(x), px(y)), size(px(w), px(h))), color));
     // A button: a square with a border, and what is in it.
     let button = |window: &mut Window, cx: &mut App, x: f32, y: f32, glyph: &str| {
@@ -118,7 +122,7 @@ pub(crate) fn paint(
         if dr == 0 {
             break;
         }
-        let (x, y) = (ox + 2.0 + b * f32::from(level - 1), if dc > 0 { oy + gh + 1.0 } else { oy });
+        let (x, y) = (flip(ox + 2.0 + b * f32::from(level - 1), b), if dc > 0 { oy + gh + 1.0 } else { oy });
         button(window, cx, x, y, &level.to_string());
         buttons.push(OutlineButton { rect: (x, y, b, b), action: OutlineAction::Level { axis: Axis::Rows, level } });
     }
@@ -126,7 +130,7 @@ pub(crate) fn paint(
         if dc == 0 {
             break;
         }
-        let (x, y) = (ox + gw + crate::shell::sheet_metrics::outline_extra(sheet).0, oy + b * f32::from(level - 1));
+        let (x, y) = (flip(ox + gw + crate::shell::sheet_metrics::outline_extra(sheet).0, b), oy + b * f32::from(level - 1));
         button(window, cx, x, y, &level.to_string());
         buttons.push(OutlineButton { rect: (x, y, b, b), action: OutlineAction::Level { axis: Axis::Columns, level } });
     }
@@ -165,23 +169,24 @@ pub(crate) fn paint(
                     let top = summary.map_or(strip_top, |s| s.0 + b + 2.0).max(strip_top);
                     let bottom = span(last).map_or(strip_bottom, |s| s.1 + 1.0);
                     if bottom > top {
-                        quad(window, line_x, top, 2.0, bottom - top, line);
+                        quad(window, flip(line_x, 2.0), top, 2.0, bottom - top, line);
                         if let Some(s) = span(last) {
-                            quad(window, line_x, s.1 - 1.0, hook, 2.0, line);
+                            quad(window, flip(line_x, hook), s.1 - 1.0, hook, 2.0, line);
                         }
                     }
                 } else {
                     let top = span(first).map_or(strip_top, |s| s.0 + 1.0).max(strip_top);
                     let bottom = summary.map_or(strip_bottom, |s| s.0 - 1.0);
                     if bottom > top {
-                        quad(window, line_x, top, 2.0, bottom - top, line);
+                        quad(window, flip(line_x, 2.0), top, 2.0, bottom - top, line);
                         if span(first).is_some() {
-                            quad(window, line_x, top, hook, 2.0, line);
+                            quad(window, flip(line_x, hook), top, hook, 2.0, line);
                         }
                     }
                 }
             }
             if let Some((s_top, _)) = summary {
+                let button_x = flip(button_x, b);
                 button(window, cx, button_x, s_top, if is_hidden { "+" } else { "-" });
                 if let Some(rect) = clip((button_x, s_top, b, b), row_clip) {
                     buttons.push(OutlineButton { rect, action: OutlineAction::Toggle { axis: Axis::Rows, first, last, hide: !is_hidden } });
@@ -191,9 +196,10 @@ pub(crate) fn paint(
     }
     });
     // The groups of the columns, likewise.
-    let strip_left = ox + head_w;
+    // (The row numbers are at the right of a sheet that runs right to left: the columns' strip begins at the window's left edge.)
+    let strip_left = if window_width.is_some() { ox } else { ox + head_w };
     let strip_right = columns.iter().map(|c| c.2).fold(strip_left, f32::max);
-    let column_clip = (if dc > 0 { strip_left.max(ox + gw + crate::shell::sheet_metrics::outline_extra(sheet).0 + b) } else { strip_left }, oy);
+    let column_clip = (if dc > 0 && window_width.is_none() { strip_left.max(ox + gw + crate::shell::sheet_metrics::outline_extra(sheet).0 + b) } else { strip_left }, oy);
     window.with_content_mask(mask(column_clip.0, column_clip.1), |window| {
     for level in 1..=dc {
         let (button_y, line_y) = line_at(level);
@@ -242,7 +248,7 @@ pub(crate) fn paint(
     if let Some((frozen_columns, frozen_rows)) = sheet.frozen {
         let frozen = rgb(crate::shell::sheet_metrics::FROZEN_LINE);
         if let Some(&(_, _, bottom)) = rows.iter().find(|r| frozen_rows > 0 && r.0 == frozen_rows - 1).filter(|_| gw > 0.0) {
-            quad(window, ox, bottom - 1.0, gw, 1.0, frozen);
+            quad(window, flip(ox, gw), bottom - 1.0, gw, 1.0, frozen);
         }
         if let Some(&(_, _, right)) = columns.iter().find(|c| frozen_columns > 0 && c.0 == frozen_columns - 1).filter(|_| gh > 0.0) {
             quad(window, right - 1.0, oy, 1.0, gh, frozen);
@@ -252,7 +258,7 @@ pub(crate) fn paint(
     for &(row, top, bottom) in rows.iter().filter(|r| r.2 > r.1) {
         if let Some(&level) = sheet.outline_rows.get(&row) {
             let (_, line_x) = line_at(level + 1);
-            quad(window, ox + line_x, (top + bottom) / 2. - 1.0, 2.0, 2.0, line);
+            quad(window, flip(ox + line_x, 2.0), (top + bottom) / 2. - 1.0, 2.0, 2.0, line);
         }
     }
     for &(column, left, right) in columns.iter().filter(|c| c.2 > c.1) {
@@ -264,13 +270,36 @@ pub(crate) fn paint(
     buttons
 }
 
+/// The button a press at `(x, y)` is for: the one drawn there; with fingers (`touch`) a press near a button that is smaller than a finger's size (K0113 D, "当たりだけ")
+/// is for the nearest of the buttons whose box grown to `min_target` around its middle holds the press (the drawn button is not changed).
+pub(crate) fn button_at(buttons: &[OutlineButton], x: f32, y: f32, touch: bool) -> Option<&OutlineButton> {
+    if let Some(b) = buttons.iter().find(|b| x >= b.rect.0 && x < b.rect.0 + b.rect.2 && y >= b.rect.1 && y < b.rect.1 + b.rect.3) {
+        return Some(b);
+    }
+    if !touch {
+        return None;
+    }
+    let reach = ibis_office_base::touch_mode::min_target() / 2.0;
+    let distance = |b: &OutlineButton| {
+        let (cx, cy) = (b.rect.0 + b.rect.2 / 2.0, b.rect.1 + b.rect.3 / 2.0);
+        ((x - cx).abs() - (b.rect.2 / 2.0).max(reach), (y - cy).abs() - (b.rect.3 / 2.0).max(reach), (x - cx).hypot(y - cy))
+    };
+    buttons
+        .iter()
+        .filter(|b| {
+            let (dx, dy, _) = distance(b);
+            dx < 0.0 && dy < 0.0
+        })
+        .min_by(|a, b| distance(a).2.total_cmp(&distance(b).2))
+}
+
 #[ibis_office_macros::editor_ext(OutlineGutter)]
-impl SlideEditor {
+impl BaseEditor {
     /// A press in the outline's area: the button under the pointer does what it says (one undo step).
     pub(crate) fn on_outline_down(&mut self, event: &MouseDownEvent, cx: &mut Context<Self>) {
         let buttons = self.sheet_state().map(|s| s.header_geometry.borrow().outline_buttons.clone()).unwrap_or_default();
         let (x, y) = (f32::from(event.position.x), f32::from(event.position.y));
-        let Some(button) = buttons.iter().find(|b| x >= b.rect.0 && x < b.rect.0 + b.rect.2 && y >= b.rect.1 && y < b.rect.1 + b.rect.3) else { return };
+        let Some(button) = button_at(&buttons, x, y, ibis_office_base::touch_mode::now()) else { return };
         let axis = match button.action {
             OutlineAction::Toggle { axis, .. } | OutlineAction::Level { axis, .. } => axis,
         };

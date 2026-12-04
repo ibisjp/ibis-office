@@ -42,7 +42,8 @@ impl RenderOnce for ControlRow {
             .gap_2()
             .when(self.stacked, |d| d.flex_col().items_start().gap_1())
             // The label is the size of the checkboxes' and radios' (14 px), the same in every row.
-            .child(div().w(FIELD_WIDTH * self.label_scale).flex_none().text_size(px(14.)).child(self.label))
+            // A row with no label (a group of radios or check boxes that has none) has no label column: its controls start at the left edge of the pane, as the headings above do.
+            .when(!self.label.is_empty(), |d| d.child(div().w(FIELD_WIDTH * self.label_scale).flex_none().text_size(px(14.)).child(self.label)))
             .child(self.control)
     }
 }
@@ -79,8 +80,8 @@ pub fn font_dropdown_row(
     label: impl Into<SharedString>,
     id: &'static str,
     input: &Entity<gpui_kit::component::input::InputState>,
-    cx: &Context<SlideEditor>,
-    picked: impl Fn(&mut SlideEditor, &str, &mut Window, &mut Context<SlideEditor>) + Clone + 'static,
+    cx: &Context<BaseEditor>,
+    picked: impl Fn(&mut BaseEditor, &str, &mut Window, &mut Context<BaseEditor>) + Clone + 'static,
 ) -> ControlRow {
     adaptive(label, div().flex_1().min_w(FIELD_WIDTH).max_w(FONT_DROPDOWN_WIDTH).child(font_dropdown_in_pane(id, input, cx, picked, true)))
 }
@@ -92,8 +93,8 @@ pub fn document_font_dropdown_row(
     input: &Entity<gpui_kit::component::input::InputState>,
     used: &[String],
     include_all: bool,
-    cx: &Context<SlideEditor>,
-    picked: impl Fn(&mut SlideEditor, &str, &mut Window, &mut Context<SlideEditor>) + Clone + 'static,
+    cx: &Context<BaseEditor>,
+    picked: impl Fn(&mut BaseEditor, &str, &mut Window, &mut Context<BaseEditor>) + Clone + 'static,
 ) -> ControlRow {
     adaptive(label, div().flex_1().min_w(FIELD_WIDTH).max_w(FONT_DROPDOWN_WIDTH).child(panel_document_font_dropdown(id, input, used, include_all, cx, picked)))
 }
@@ -142,10 +143,10 @@ pub(crate) fn toolbar_group(items: impl IntoIterator<Item = ToolbarItem>) -> Div
     let mut group = h_flex().flex_none().items_center().gap(px(1.)).p(px(2.)).rounded(px(6.)).bg(rgb(TOOLBAR_BG));
     for item in items {
         let color: Hsla = if item.disabled { disabled_color() } else if item.on { rgb(0x041e49).into() } else { rgb(ICON).into() };
-        let mut button = action_button(item.id).ghost().xsmall().h(px(BUTTON_HEIGHT)).min_w(px(BUTTON_HEIGHT)).px(px(3.)).rounded(px(4.))
+        let mut button = action_button(item.id).ghost().xsmall().h(px(super::button_height())).min_w(px(super::button_height())).px(px(3.)).rounded(px(4.))
             .selected(item.on).disabled(item.disabled)
             .child(h_flex().items_center().justify_center()
-                .when_some(item.icon, |d, name| d.child(icon(name, super::TOOLBAR_ICON_SIZE, color)))
+                .when_some(item.icon, |d, name| d.child(icon(name, super::toolbar_icon_size(), color)))
                 .when_some(item.text, |d, text| d.child(div().px(px(3.)).text_size(px(14.)).text_color(color).child(text))));
         if let Some(tooltip) = item.tooltip { button = button.tooltip(tooltip); }
         if let Some(click) = item.click { button = button.on_click(move |e, w, cx| click(e, w, cx)); }
@@ -300,4 +301,53 @@ pub fn segment_control_row(
 }
 pub fn color_text_field_row(label: impl Into<SharedString>, field: impl IntoElement) -> ControlRow {
     color_field_row(label, field)
+}
+
+/// A label and a column of radio buttons (the label of the group at the left, the radios under one another at its right; two lines when the pane is narrow).
+/// The radios are made with [`radio_button`] and handed in as a list: the row owns how they sit.
+pub fn radio_group_row(label: impl Into<SharedString>, radios: impl IntoIterator<Item = impl IntoElement>) -> ControlRow {
+    let mut column = v_flex().gap_1().flex_1().min_w(FIELD_WIDTH);
+    for radio in radios {
+        column = column.child(radio);
+    }
+    adaptive(label, column)
+}
+
+/// Controls on ONE line, side by side (a sentence made of controls: "Top [10] items"; radios or check boxes that sit on a line; a range's first and last cell). `label` may be empty (then there is no
+/// label column). The line wraps when the pane is narrow. Not as wide as the pane: put it in a row of its own or beside another control.
+pub fn inline_row(label: impl Into<SharedString>, items: impl IntoIterator<Item = impl IntoElement>) -> Div {
+    let label = label.into();
+    let mut line = h_flex().items_center().flex_wrap().gap_2();
+    if !label.is_empty() {
+        line = line.child(div().w(FIELD_WIDTH).flex_none().text_size(px(14.)).child(label));
+    }
+    for item in items {
+        line = line.child(item);
+    }
+    line
+}
+
+/// A label, a control that stretches (a dropdown, a field) and, at its right, buttons that act on it (Add, a gear, a menu of an icon button): ONE line while it fits, the control under the label
+/// when it does not.
+pub fn control_action_row(label: impl Into<SharedString>, control: impl IntoElement, actions: impl IntoIterator<Item = impl IntoElement>) -> ControlRow {
+    let mut line = h_flex().w_full().items_center().gap_1().child(div().flex_1().min_w(FIELD_WIDTH).child(control));
+    for action in actions {
+        line = line.child(div().flex_none().child(action));
+    }
+    adaptive(label, div().flex_1().min_w(FIELD_WIDTH).child(line))
+}
+
+/// The check box of a cell of a table (a row's first cell, the header's select-all): no label, no column, the box in the cell.
+pub fn cell_checkbox_row(checkbox: impl IntoElement) -> Div {
+    div().flex_none().child(checkbox)
+}
+
+/// A label and a column of checkboxes (made with [`checkbox_button`], each with its own text). Without a label of the group, pass an empty one: the label column is then left out
+/// and the checkboxes start at the left edge of the pane.
+pub fn checkbox_row(label: impl Into<SharedString>, checkboxes: impl IntoIterator<Item = impl IntoElement>) -> ControlRow {
+    let mut column = v_flex().gap_1().flex_1().min_w(FIELD_WIDTH);
+    for checkbox in checkboxes {
+        column = column.child(checkbox);
+    }
+    adaptive(label, column)
 }

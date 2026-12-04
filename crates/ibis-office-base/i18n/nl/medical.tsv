@@ -1,0 +1,132 @@
+medical.dicom.tag.modality	Modaliteit
+medical.dicom.tag.study-description	Onderzoeksbeschrijving
+medical.dicom.tag.series-description	Seriebeschrijving
+medical.dicom.tag.slice-thickness	Snededikte
+medical.dicom.tag.kvp	Buisspanning (KVP)
+medical.dicom.tag.photometric	Fotometrische interpretatie
+medical.dicom.tag.rows	Rijen
+medical.dicom.tag.columns	Kolommen
+medical.dicom.tag.bits-allocated	Toegewezen bits
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES: patiëntgegevens kunnen in de beeldpixels zijn ingebrand. Geef de gebieden die zwart moeten worden gemaakt op met roi_masks.
+medical.dicom.title	Niet-diagnostisch DICOM-bestand voor onderzoek en presentaties
+medical.dicom.heading	Niet-diagnostisch DICOM-bestand (geanonimiseerd)
+medical.dicom.notice	**Geen SaMD, niet voor diagnose**: deze weergave is bedoeld om congrespresentaties, casusbeschrijvingen en klinisch onderzoeksmateriaal voor te bereiden; ze mag niet worden gebruikt voor primaire beoordeling, diagnose of behandeling.
+medical.dicom.stripped-tags	In het geheugen verwijderde identificerende tags ({count}): `{tags}`
+medical.dicom.no-stripped-tags	Identificerende tags: geen gevonden
+medical.dicom.note	Opmerking: {text}
+medical.dicom.preview-heading	Geanonimiseerde voorbeeldafbeelding
+medical.dicom.params-heading	Beeldvormings- en beeldparameters (geen persoonsgegevens)
+medical.dicom.params-head	| Onderdeel | Waarde |
+medical.dicom.warning.compressed	De transfersyntaxis `{ts_uid}` is gecomprimeerd, dus de afbeelding is in de wasm- of lichte modus niet gedecodeerd en alleen de metagegevens zijn geëxtraheerd (gebruik een ongecomprimeerde afbeelding of converteer in de desktopversie).
+medical.dicom.warning.size	De afbeeldingsgrootte valt buiten het ondersteunde bereik, dus het voorbeeld is overgeslagen.
+medical.dicom.warning.pixel-format	Het pixelformaat (samples={samples}, bits={bits}) wordt niet ondersteund, dus alleen de metagegevens zijn geëxtraheerd.
+medical.dicom.warning.j2k-unreadable	De JPEG 2000-pixelgegevens konden niet worden gelezen, dus alleen de metagegevens zijn geëxtraheerd.
+medical.dicom.warning.jls-unreadable	De JPEG-LS-pixelgegevens konden niet worden gelezen, dus alleen de metagegevens zijn geëxtraheerd.
+medical.dicom.warning.jxl-unreadable	De JPEG-XL-pixelgegevens konden niet worden gelezen, dus alleen de metagegevens zijn geëxtraheerd.
+medical.dicom.warning.j2k-decode	JPEG 2000-decodering is mislukt, dus alleen de metagegevens zijn geëxtraheerd: {error}
+medical.dicom.warning.jls-decode	JPEG-LS-decodering is mislukt, dus alleen de metagegevens zijn geëxtraheerd: {error}
+medical.dicom.warning.jxl-header	De JPEG-XL-header kon niet worden gelezen, dus alleen de metagegevens zijn geëxtraheerd: {error}
+medical.dicom.warning.jxl-frame	Een JPEG-XL-frame kon niet worden weergegeven, dus alleen de metagegevens zijn geëxtraheerd: {error}
+medical.dicom.warning.j2k-channels	Een JPEG 2000-afbeelding met {count} kanalen kan niet naar PNG worden omgezet, dus alleen de metagegevens zijn geëxtraheerd.
+medical.dicom.warning.jls-channels	Een JPEG-LS-afbeelding met {count} componenten kan niet naar PNG worden omgezet, dus alleen de metagegevens zijn geëxtraheerd.
+medical.dicom.warning.jxl-channels	Een JPEG-XL-afbeelding met {count} kanalen kan niet naar PNG worden omgezet, dus alleen de metagegevens zijn geëxtraheerd.
+medical.fhir.default-title	HL7 FHIR-document
+medical.fhir.default-title-xml	HL7 FHIR XML-document
+medical.cda.default-title	Document voor specifiek gezondheidsonderzoek (HL7 CDA)
+medical.fhir.default-title-docx	Verwijsbrief
+medical.fhir.notice	Deze weergave is een getrouwe gestructureerde weergave van HL7 FHIR-gegevens en ondersteunt geen beslissingen over diagnose of behandeling.
+medical.fhir.authenticity	**Authenticiteit (herkomst/handtekening)**: {provenance} herkomst, {signatures} handtekeningelementen (ondertekend door: {signers})
+medical.fhir.patient-heading	Patiëntgegevens
+medical.fhir.patient-head	| Onderdeel | Inhoud |
+medical.fhir.patient-id	Patiënt-ID
+medical.fhir.patient-name	Naam
+medical.fhir.patient-gender	Geslacht
+medical.fhir.patient-birth	Geboortedatum
+medical.fhir.issuer-heading	Uitgevers en behandelaars
+medical.fhir.issuer-head	| Type | Naam |
+medical.fhir.condition-heading	Diagnoses (Condition)
+medical.fhir.condition-head	| Diagnose | Code | Klinische status | Begin/vastgelegd |
+medical.fhir.allergy-heading	Allergieën en contra-indicaties voor geneesmiddelen (AllergyIntolerance)
+medical.fhir.allergy-head	| Stof | Type | Kritiekheid | Klinische status |
+medical.fhir.observation-heading	Testresultaten en bevindingen (Observation)
+medical.fhir.observation-head	| Onderdeel | Code | Waarde | Datum en tijd |
+medical.fhir.medication-heading	Recepten en medicatie (Medication)
+medical.fhir.medication-head	| Geneesmiddel | Code | Dosering | Status |
+medical.cda.time	Aangemaakt/uitgevoerd: `{time}`
+medical.cda.observation-heading	Test- en observatieonderdelen (Observation)
+medical.cda.observation-head	| Onderdeel | Code | Waarde | Eenheid |
+medical.fhir-xml.resources-heading	Resources in het document
+medical.fhir-xml.resources-head	| # | Resourcetype | ID |
+medical.hl7v2.title	HL7 v2-berichtinspecteur
+medical.hl7v2.heading	HL7 v2-bericht ({type})
+medical.hl7v2.control-id	Berichtcontrole-ID: `{id}`
+medical.hl7v2.segment-count	Segmenten: {count}
+medical.hl7v2.segments-heading	Segmenten
+medical.hl7v2.segments-head	| # | Segment | Hoofdvelden |
+medical.uke.record.information	Medische instelling
+medical.uke.record.common-dental	Recept algemeen (tandarts/afgifte)
+medical.uke.record.common	Recept algemeen
+medical.uke.record.insurer	Verzekeraar
+medical.uke.record.public	Openbare kosten
+medical.uke.record.public-extra	Openbare kosten (aanvulling)
+medical.uke.record.eligibility	Geschiktheidscontrole
+medical.uke.record.visit-date	Behandeldata
+medical.uke.record.copay	Eigen bijdrage
+medical.uke.record.diagnosis	Diagnoses
+medical.uke.record.procedure	Verrichtingen
+medical.uke.record.medicine	Geneesmiddelen
+medical.uke.record.material	Specifieke materialen
+medical.uke.record.comment	Opmerkingen
+medical.uke.record.symptoms	Details van symptomen
+medical.uke.record.inpatient	Basistarieven klinische opname
+medical.uke.record.elderly	Verpleging
+medical.uke.record.dispensing	Afgifte
+medical.uke.record.claim-total	Totaal declaratie
+medical.uke.record.reception	Ontvangstgegevens
+medical.uke.record.other	Overige gegevens
+medical.uke.sheet-detail	Details van het recept
+medical.uke.sheet-summary	Samenvatting van het recept
+medical.uke.detail.line	Regel
+medical.uke.detail.kind	Type
+medical.uke.detail.record	Gegeven
+medical.uke.detail.receipt-no	Receptnr.
+medical.uke.detail.main-code	Hoofdcode
+medical.uke.detail.master-name	Naam uit stamgegevens
+medical.uke.detail.points	Punten
+medical.uke.detail.count	Aantal
+medical.uke.detail.raw	Oorspronkelijke velden...
+medical.uke.summary.facility-code	Instellingscode
+medical.uke.summary.facility-name	Naam van de instelling
+medical.uke.summary.billing-month	Behandelmaand
+medical.uke.summary.receipt-no	Receptnr.
+medical.uke.summary.patient	Naam van de patiënt
+medical.uke.summary.sex	Geslacht
+medical.uke.summary.birth	Geboortedatum
+medical.uke.summary.insurer-no	Verzekeraarsnr.
+medical.uke.summary.claimed	Opgegeven punten (HO)
+medical.uke.summary.computed	Opgetelde punten (SI/IY/TO)
+medical.uke.summary.difference	Verschil
+medical.uke.summary.diseases	Diagnoses
+medical.uke.summary.items	Detailregels
+medical.uke.summary.total	Totaal
+medical.uke.summary.go-total	Totaal punten van het GO-gegeven
+medical.dpc.sheet-detail	DPC-details
+medical.dpc.sheet-summary	DPC-samenvatting
+medical.dpc.summary.patient-id	Gegevens-ID
+medical.dpc.summary.facility-code	Instellingscode
+medical.dpc.summary.item-count	Detailregels
+medical.dpc.summary.points	Totaal punten (punten x aantal)
+medical.pii.location.slide	Dia {no}
+medical.pii.location.notes	Notities van dia {no}
+medical.pii.location.comments	Opmerkingen van dia {no}
+medical.pii.location.sheet-cell	Blad {no} (R{row}C{column})
+medical.pii.location.text	Tekst van dia {no}
+medical.pii.location.hidden-sheet	Blad `{name}`
+medical.pii.location.document	Document
+medical.pii.location.paragraph	Alinea {no}
+medical.pii.detail.hidden-slide	Bevat een verborgen dia
+medical.pii.detail.notes	De sprekersnotities bevatten tekst
+medical.pii.detail.comments	Bevat {count} opmerkingen
+medical.pii.detail.hidden-sheet	Bevat een verborgen werkblad
+medical.pii.detail.personal-number	Een reeks van 12 cijfers in de vorm van een individueel nummer (My Number) gevonden
+medical.pii.detail.patient-id	Tekst met een patiënt-ID of verzekerdennummer gevonden

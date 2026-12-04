@@ -206,6 +206,7 @@ pub(super) fn render_mindmap_svg(source: &str, config: &MermaidConfig) -> Option
         }
         cursor.max(nodes[idx].y + own / 2.0)
     }
+    // limit-ok: the tree of the indented lines of a text in memory (tests/limits_nesting.rs draws 3,000 levels)
     fn shift_subtree(idx: usize, dy: f32, nodes: &mut [MindNode]) {
         nodes[idx].y += dy;
         for c in nodes[idx].children.clone() {

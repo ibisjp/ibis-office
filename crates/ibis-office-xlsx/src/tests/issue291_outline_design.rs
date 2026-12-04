@@ -14,13 +14,14 @@ use crate::shell::scenario::Scenario;
 use super::SheetSteps;
 use crate::ext::*;
 
-/// X12 (the keys) passes on Windows (W8) but fails in the macOS scenarios (2026-11-26, Mac W5/W12): it waits here until the Windows xlsx fixes it for both.
+/// X12 (the keys) failed in the macOS scenarios (2026-11-26); since the keys differ per platform (37bd96ac5: Mac Cmd+Shift+K / J as Excel for Mac) it
+/// passes on the Mac too (2026-11-27, Mac #W34), so every designed test is in `all()`.
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
-    all_designed().into_iter().filter(|t| t.0.starts_with("xlsx::issue291_x12_")).collect()
+    Vec::new()
 }
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
-    all_designed().into_iter().filter(|t| !t.0.starts_with("xlsx::issue291_x12_")).collect()
+    all_designed()
 }
 
 fn all_designed() -> Vec<(&'static str, fn())> {

@@ -8,11 +8,11 @@ use gpui_kit::*;
 use ibis_doc_model::shape_merge::{merge, shape_polygons, MergeOp};
 use ibis_doc_model::{Command, ShapeId};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(ShapeMerge)]
-impl SlideEditor {
+impl BaseEditor {
     /// The selected shapes in the order they were chosen, when two or more
     /// are closed figures that are not placeholders or in a group.
     fn mergeable_selection(&self) -> Option<Vec<ShapeId>> {

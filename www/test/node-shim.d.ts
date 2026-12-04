@@ -16,3 +16,6 @@ declare module 'node:assert/strict' {
 declare module 'node:vm' {
   export function runInNewContext(code: string): unknown;
 }
+declare module 'node:fs' {
+  export function readFileSync(path: URL, encoding: 'utf8'): string;
+}

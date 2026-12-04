@@ -326,7 +326,7 @@ fn svg_font_prefetch_collects_text_runs_without_markup() {
     </svg>"#;
     let mut text = "本文".to_owned();
     append_svg_text(svg.as_bytes(), &mut text);
-    assert_eq!(text, format!("本文\n𠮷{} & ❤\n確認", char::from_u32(0xE0100).unwrap()));
+    assert_eq!(text, format!("本文\n𠮷{} & ❤\n確認", char::from_u32(0xE0100).unwrap())); // cluster-ok: test data
 }
 
 /// Parse and render a Mermaid diagram into either a native chart or an SVG.
@@ -443,6 +443,7 @@ fn inject_acc_meta(bytes: Vec<u8>, source: &str) -> Vec<u8> {
     if let Some(d) = &descr {
         insert.push_str(&format!("<desc>{}</desc>", escape_xml(d)));
     }
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = String::with_capacity(svg.len() + insert.len());
     out.push_str(&svg[..=open_end]);
     out.push_str(&insert);
@@ -467,6 +468,7 @@ fn add_svg_title(bytes: Vec<u8>, width: u32, height: u32, title: &str) -> (Vec<u
     let new_w = width.max(title_w);
     let new_h = height + band;
     let dx = (new_w - width) as f32 / 2.0;
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = String::with_capacity(svg.len() + 400);
     out.push_str(&format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" width="{new_w}" height="{new_h}" viewBox="0 0 {new_w} {new_h}" font-family="sans-serif">"##

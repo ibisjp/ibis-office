@@ -41,7 +41,7 @@ fn options(dir: &Path, name: &str) -> crate::export::Options {
     crate::export::Options {
         format: crate::export::Format::Pdf, out_dir: dir.into(), name: name.into(), width: 960, slides: Vec::new(), layout: false,
         file_name: None, print_backgrounds: true, print_hidden_text: false, print_markup: false, color: Default::default(), handout: None,
-        frame: false, handout_landscape: false, paper: None, fit_paper: true, notes_pages: false, outline_pages: false, notes_source: None, handout_marks: Default::default(),
+        frame: false, handout_landscape: false, dpi: 0, paper: None, fit_paper: true, notes_pages: false, outline_pages: false, notes_source: None, handout_marks: Default::default(),
     }
 }
 
@@ -592,7 +592,7 @@ fn a_link_in_text_of_a_turned_shape_stays_in_its_box() {
     let pdf = std::fs::read(dir.join("links-turned-text.pdf")).unwrap();
     assert_eq!(counts(&pdf), (1, 1, 0), "one address");
     let _ = frame;
-    let [l, t, r, b] = shape.link_box(shape.frame);
+    let [l, _t, r, _b] = shape.link_box(shape.frame);
     let text = String::from_utf8_lossy(&pdf);
     let at = text.find("/Subtype/Link/Rect[").unwrap() + "/Subtype/Link/Rect[".len();
     let rect: Vec<f32> = text[at..].split(']').next().unwrap().split_whitespace().map(|v| v.parse().unwrap()).collect();

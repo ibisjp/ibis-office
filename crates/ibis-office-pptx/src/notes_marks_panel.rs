@@ -10,7 +10,7 @@ use gpui_kit::*;
 use ibis_doc_model::{Command, NotesDate, NotesMarks};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 pub struct NotesMarksPanel {
@@ -26,7 +26,7 @@ pub struct NotesMarksPanel {
 }
 
 #[ibis_office_macros::editor_ext(NotesMarksPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_notes_marks(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
         let marks = self.presentation().notes_marks.clone();
@@ -189,13 +189,13 @@ impl SlideEditor {
                 cx.stop_propagation();
                 this.open_notes_marks_context_menu(event.position, window, cx);
             }))
-            .child(check("pptx-nm-header", "_shell.header", p.header, "header"))
+            .child(crate::shell::chrome::checkbox_row("", [check("pptx-nm-header", "_shell.header", p.header, "header")]))
             .child(crate::shell::chrome::text_field(&p.header_text).full_width())
-            .child(check("pptx-nm-date", "_shell.date-time", p.date, "date"))
-            .child(check("pptx-nm-auto", "pptx.notes-marks-panel.update-automatically", p.auto_date, "auto"))
+            .child(crate::shell::chrome::checkbox_row("", [check("pptx-nm-date", "_shell.date-time", p.date, "date")]))
+            .child(crate::shell::chrome::checkbox_row("", [check("pptx-nm-auto", "pptx.notes-marks-panel.update-automatically", p.auto_date, "auto")]))
             .child(crate::shell::chrome::text_field(&p.date_text).full_width().disabled(p.auto_date))
-            .child(check("pptx-nm-number", "_xlsx.page-number", p.number, "number"))
-            .child(check("pptx-nm-footer", "_shell.footer", p.footer, "footer"))
+            .child(crate::shell::chrome::checkbox_row("", [check("pptx-nm-number", "_xlsx.page-number", p.number, "number")]))
+            .child(crate::shell::chrome::checkbox_row("", [check("pptx-nm-footer", "_shell.footer", p.footer, "footer")]))
             .child(crate::shell::chrome::text_field(&p.footer_text).full_width())
             ;
         let panel_actions = crate::shell::chrome::action_bar()

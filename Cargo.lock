@@ -1288,6 +1288,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "cfb"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d8a4f8e55be323b378facfcf1f06aa97f6ec17cf4ac84fb17325093aaf62da41"
+dependencies = [
+ "byteorder",
+ "fnv",
+ "uuid",
+]
+
+[[package]]
+name = "cfb"
+version = "0.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a347dcabdae9c31b0825fd6a8bed285ec9c2acb89c47827126d52fa4f59cece3"
+dependencies = [
+ "fnv",
+ "uuid",
+ "web-time",
+]
+
+[[package]]
 name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1424,6 +1446,15 @@ dependencies = [
  "core-foundation 0.10.1",
  "core-graphics-types 0.2.0",
  "objc",
+]
+
+[[package]]
+name = "codepage"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bdff162541cd8b79de82e2edcc7eff3a8c2a6dc3d75152636028f96d93de3b26"
+dependencies = [
+ "encoding_rs",
 ]
 
 [[package]]
@@ -2128,7 +2159,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users 0.5.3",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2207,6 +2238,15 @@ name = "dyn-clone"
 version = "1.0.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
+
+[[package]]
+name = "ecb"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1a8bfa975b1aec2145850fcaa1c6fe269a16578c44705a532ae3edc92b8881c7"
+dependencies = [
+ "cipher",
+]
 
 [[package]]
 name = "either"
@@ -2446,7 +2486,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2763,9 +2803,9 @@ checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
 
 [[package]]
 name = "form_urlencoded"
-version = "1.2.2"
+version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
+checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
 dependencies = [
  "percent-encoding",
 ]
@@ -3317,6 +3357,7 @@ dependencies = [
  "image",
  "inventory",
  "itertools 0.14.0",
+ "jpeg-decoder",
  "log",
  "lyon",
  "num_cpus",
@@ -3325,6 +3366,7 @@ dependencies = [
  "parking",
  "parking_lot",
  "pin-project",
+ "png 0.18.1",
  "pollster 0.4.0",
  "postage",
  "profiling",
@@ -4215,11 +4257,14 @@ dependencies = [
  "arrow-schema",
  "ibis-calc",
  "ibis-m-lang",
+ "jetdb",
  "parquet",
+ "ruzstd",
  "serde",
  "serde_json",
  "tempfile",
  "turso_core",
+ "turso_parser",
  "zstd",
 ]
 
@@ -4231,6 +4276,7 @@ dependencies = [
  "ibis-doc-model",
  "ibis-formats",
  "ibis-odf",
+ "js-sys",
  "serde_json",
  "sha2 0.10.9",
 ]
@@ -4274,18 +4320,23 @@ version = "0.8.0"
 dependencies = [
  "base64 0.22.1",
  "dicom-core",
+ "dicom-dictionary-std",
  "dicom-object",
  "encoding_rs",
  "ibis-calc",
  "ibis-doc-model",
  "ibis-odf",
  "ibis-ooxml",
+ "image",
  "j2k-rs",
  "jxl-oxide",
  "lewton",
  "miniz_oxide 0.8.9",
+ "percent-encoding",
+ "pulldown-cmark",
  "pure_jpegls",
  "roxmltree 0.21.1",
+ "serde",
  "serde-saphyr 2.2.0",
  "serde_json",
  "sha2 0.10.9",
@@ -4306,6 +4357,8 @@ dependencies = [
  "ibis-doc-model",
  "ibis-formats",
  "ibis-ooxml",
+ "log",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -4316,9 +4369,13 @@ version = "0.8.0"
 name = "ibis-mcp"
 version = "0.8.0"
 dependencies = [
+ "ibis-doc-model",
  "ibis-doc-service",
+ "ibis-formats",
+ "ibis-odf",
  "serde_json",
  "tiny_http",
+ "windows 0.61.3",
 ]
 
 [[package]]
@@ -4366,6 +4423,7 @@ dependencies = [
  "harfrust",
  "ibis-calc",
  "ibis-doc-model",
+ "ibis-doc-service",
  "ibis-emf",
  "ibis-eot",
  "ibis-formats",
@@ -4381,7 +4439,9 @@ dependencies = [
  "ibis-office-render",
  "ibis-office-shell",
  "ibis-office-updater",
+ "ibis-office-vsdx",
  "ibis-office-xlsx",
+ "ibis-secret-store",
  "image",
  "js-sys",
  "krilla",
@@ -4391,6 +4451,8 @@ dependencies = [
  "moxcms",
  "notify",
  "objc",
+ "roxmltree 0.21.1",
+ "serde_json",
  "skrifa 0.42.1",
  "subsetter",
  "ttf-parser",
@@ -4411,6 +4473,7 @@ dependencies = [
  "gpui-kit",
  "ibis-doc-model",
  "ibis-formats",
+ "image",
  "js-sys",
  "log",
  "objc",
@@ -4450,6 +4513,7 @@ name = "ibis-office-pdf"
 version = "0.8.0"
 dependencies = [
  "base64 0.22.1",
+ "encoding_rs",
  "gpui-kit",
  "ibis-doc-model",
  "ibis-formats",
@@ -4459,6 +4523,7 @@ dependencies = [
  "ibis-office-shell",
  "ibis-ooxml",
  "ibis-pdf",
+ "ibis-vsdx",
  "ibis-xdw",
  "ibis-xps",
  "image",
@@ -4498,13 +4563,19 @@ dependencies = [
  "ibis-office-base",
  "icu_normalizer",
  "image",
+ "jpeg-decoder",
  "js-sys",
  "log",
  "lyon_tessellation",
+ "memmap2",
  "moxcms",
  "objc",
+ "png 0.17.16",
  "skrifa 0.42.1",
+ "smallvec",
  "ttf-parser",
+ "unicode-bidi",
+ "unicode-segmentation",
  "unicode-vo",
  "unicode-width 0.2.2",
  "wasm-bindgen",
@@ -4518,6 +4589,9 @@ dependencies = [
 name = "ibis-office-shell"
 version = "0.8.0"
 dependencies = [
+ "aes-gcm",
+ "anyhow",
+ "base64 0.22.1",
  "core-foundation 0.10.1",
  "core-graphics 0.24.0",
  "core-text",
@@ -4530,6 +4604,7 @@ dependencies = [
  "gpui-pre-platform",
  "gpui-pre-wgpu",
  "gpui-pre-windows",
+ "hmac",
  "ibis-calc",
  "ibis-doc-model",
  "ibis-emf",
@@ -4539,8 +4614,10 @@ dependencies = [
  "ibis-ofd",
  "ibis-office-base",
  "ibis-office-render",
+ "ibis-office-shellext",
  "ibis-office-updater",
  "ibis-pdf",
+ "ibis-vsdx",
  "ibis-xdw",
  "ibis-xps",
  "image",
@@ -4552,6 +4629,9 @@ dependencies = [
  "notify",
  "objc",
  "same-file",
+ "serde_json",
+ "sha1",
+ "sha2 0.10.9",
  "ttf-parser",
  "usvg 0.46.0",
  "wasm-bindgen",
@@ -4560,8 +4640,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "ibis-office-shellext"
+version = "0.8.0"
+dependencies = [
+ "ibis-ooxml",
+ "image",
+ "windows 0.61.3",
+ "windows-core 0.61.2",
+]
+
+[[package]]
 name = "ibis-office-updater"
 version = "0.8.0"
+
+[[package]]
+name = "ibis-office-vsdx"
+version = "0.8.0"
+dependencies = [
+ "gpui-kit",
+ "ibis-doc-model",
+ "ibis-formats",
+ "ibis-office-shell",
+ "ibis-vsdx",
+]
 
 [[package]]
 name = "ibis-office-xlsx"
@@ -4601,10 +4702,46 @@ dependencies = [
  "aes",
  "cbc",
  "hayro-interpret",
+ "icu_normalizer",
  "kurbo 0.13.1",
  "md-5",
  "miniz_oxide 0.8.9",
  "sha2 0.10.9",
+]
+
+[[package]]
+name = "ibis-quicklook"
+version = "0.8.0"
+dependencies = [
+ "ibis-office-app",
+ "ibis-office-pdf",
+ "ibis-ooxml",
+ "miniz_oxide 0.8.9",
+]
+
+[[package]]
+name = "ibis-secret-store"
+version = "0.8.0"
+dependencies = [
+ "jni 0.21.1",
+ "ndk-context",
+ "security-framework",
+ "windows 0.61.3",
+ "zbus",
+]
+
+[[package]]
+name = "ibis-vsdx"
+version = "0.8.0"
+dependencies = [
+ "ibis-doc-model",
+ "ibis-formats",
+ "ibis-ooxml",
+ "ibis-pdf",
+ "image",
+ "roxmltree 0.21.1",
+ "tiny-skia",
+ "unicode-linebreak",
 ]
 
 [[package]]
@@ -4623,6 +4760,7 @@ dependencies = [
  "encoding_rs",
  "ibis-pdf",
  "image",
+ "log",
  "tiny-skia",
 ]
 
@@ -5055,6 +5193,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "jetdb"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c45a63229fa23d3da5779ebcd429ebc48f70dcdfa8b264bf06a945e0858f3bdb"
+dependencies = [
+ "aes",
+ "base64 0.22.1",
+ "cbc",
+ "cfb 0.14.0",
+ "codepage",
+ "ecb",
+ "encoding_rs",
+ "log",
+ "miniz_oxide 0.9.1",
+ "ovba",
+ "quick-xml 0.42.0",
+ "sha1",
+ "sha2 0.10.9",
+ "subtle",
+ "zeroize",
+]
+
+[[package]]
 name = "jni"
 version = "0.21.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5137,6 +5298,12 @@ dependencies = [
  "getrandom 0.4.3",
  "libc",
 ]
+
+[[package]]
+name = "jpeg-decoder"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "00810f1d8b74be64b13dbf3db89ac67740615d6c891f0e7b6179326533011a07"
 
 [[package]]
 name = "js-sys"
@@ -6108,7 +6275,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -6765,6 +6932,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ovba"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c44e6f22d4d563c2ef2225c55f49f79a48c6606303659b39fbc1892a3e5bfc42"
+dependencies = [
+ "cfb 0.10.0",
+ "codepage",
+ "encoding_rs",
+ "nom 7.1.3",
+]
+
+[[package]]
 name = "owo-colors"
 version = "3.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7291,6 +7470,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "pulldown-cmark"
+version = "0.13.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3db2be46835f013dd3f4fa7f5f7402c537787b54ebb6fe2b94bbdd7e2669bb7b"
+dependencies = [
+ "bitflags 2.13.2",
+ "memchr",
+ "pulldown-cmark-escape",
+ "unicase",
+]
+
+[[package]]
+name = "pulldown-cmark-escape"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "007d8adb5ddab6f8e3f491ac63566a7d5002cc7ed73901f72057943fa71ae1ae"
+
+[[package]]
 name = "pulp"
 version = "0.22.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7365,6 +7562,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "quick-xml"
+version = "0.42.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "41b1177fdf999d2321d3fb46ff47159d9c1fb9ad66a4879f8c50a0b504615e9b"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "quinn"
 version = "0.11.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7417,7 +7623,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -8043,7 +8249,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -8136,6 +8342,15 @@ dependencies = [
  "unicode-ccc",
  "unicode-properties",
  "unicode-script",
+]
+
+[[package]]
+name = "ruzstd"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69e4ce4a039f42bf25920b95667e4d789e98749ab11bbb8d2c2936f788421bb5"
+dependencies = [
+ "twox-hash",
 ]
 
 [[package]]
@@ -9179,10 +9394,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -9364,9 +9579,9 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tokio"
-version = "1.53.1"
+version = "1.54.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "202caea871b69668250d242070849eb495be178ed697a3e98aebce5bc81a0bed"
+checksum = "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3"
 dependencies = [
  "bytes",
  "libc",
@@ -9733,7 +9948,7 @@ version = "2.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "86a801b3cea342a06d468c8710662aa29e5e05e4f5c0d62f00bbb7f2ad7941c2"
 dependencies = [
- "rand 0.9.5",
+ "rand 0.10.3",
 ]
 
 [[package]]
@@ -9876,9 +10091,9 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "url"
-version = "2.5.8"
+version = "2.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
+checksum = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
 dependencies = [
  "form_urlencoded",
  "idna",
@@ -10271,7 +10486,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "338e30461b3a2b67d70eb30a6d89f8e0c93a833e07d2ae89085cd070c4a00ac0"
 dependencies = [
  "proc-macro2",
- "quick-xml",
+ "quick-xml 0.41.0",
  "quote",
 ]
 
@@ -10522,7 +10737,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.48.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -11385,7 +11600,7 @@ checksum = "a6c2ad15e0e922856ee89afe862b8992334bbe7953adad56cd1199358cb30566"
 dependencies = [
  "bitflags 2.13.2",
  "libc",
- "quick-xml",
+ "quick-xml 0.41.0",
  "x11",
 ]
 

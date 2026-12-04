@@ -10,7 +10,20 @@
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    std::process::exit(ibis_office_app::run_scenarios(&args));
+    let code = ibis_office_app::run_scenarios(&args);
+    // On Windows the process ends without the DLLs' detach: after a scenario that drew with the GPU (a screenshot, a PDF's page) the Intel graphics driver (igd10um64xe.dll, seen on
+    // a development PC 2026-12-02) spins in its detach for minutes to an hour and the process stays at 100% CPU (and its exe cannot be linked again). The results are written; nothing is left to flush.
+    #[cfg(windows)]
+    {
+        use std::io::Write as _;
+        let _ = std::io::stdout().flush();
+        let _ = std::io::stderr().flush();
+        // SAFETY: ends this process only.
+        unsafe {
+            let _ = windows::Win32::System::Threading::TerminateProcess(windows::Win32::System::Threading::GetCurrentProcess(), code as u32);
+        }
+    }
+    std::process::exit(code);
 }
 
 // Elsewhere (Windows) there is no driver: the test target is empty (it has no harness, so

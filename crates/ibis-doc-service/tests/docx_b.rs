@@ -330,6 +330,38 @@ fn mcp_docx_stage_b_step_5_shapes_pictures_and_watermark_are_read_back_undone_an
     assert_eq!(s.call("docx_set_shape_properties", &json!({ "document_id": d, "at": { "paragraph": 2, "offset": 0 }, "width": 10 })).unwrap_err().code.to_string(), "out_of_range");
 }
 
+/// GitHub issue #365 T19: the transparency of a shape's fill and outline and of a picture (0 opaque to 1 clear; the arithmetic of `ibis_doc_model::transparency`, the same as the panes') is set and read back, and the colour is kept.
+#[test]
+fn mcp_docx_transparency_of_a_shape_and_a_picture_is_set_and_read_back() {
+    let dir = sandbox("docx_b_transparency", &["autospace-letters.docx", "picture-120x60.png"]);
+    let mut s = Service::new(&[dir.clone()], false, Limits::default());
+    let d = open(&mut s, &dir, "autospace-letters.docx");
+    let at = json!({ "paragraph": 0, "offset": 0 });
+    call(&mut s, "docx_insert_shape", json!({ "document_id": d, "at": at, "kind": "ellipse", "width": 50, "height": 50, "fill": "#FFC000", "line": { "color": "#1F4E79", "width": 2 } }));
+    let shape = |s: &mut Service, d: &str| call(s, "docx_list_shapes", json!({ "document_id": d }))["shapes"][0].clone();
+    assert_eq!(shape(&mut s, &d)["fill_transparency"], json!(0.0), "an opaque fill");
+    call(&mut s, "docx_set_shape_properties", json!({ "document_id": d, "at": at, "fill_transparency": 0.5, "line_transparency": 0.25 }));
+    let v = shape(&mut s, &d);
+    assert_eq!((v["fill_transparency"].clone(), v["line_transparency"].clone()), (json!(0.5), json!(0.25)), "{v}");
+    assert_eq!(v["fill"], json!("#FFC000"), "the colour is kept");
+    assert_eq!(v["line"]["color"], json!("#1F4E79"), "so is the outline's");
+    // A new colour with a transparency at once.
+    call(&mut s, "docx_set_shape_properties", json!({ "document_id": d, "at": at, "fill": "#00B050", "fill_transparency": 1 }));
+    let v = shape(&mut s, &d);
+    assert_eq!((v["fill"].clone(), v["fill_transparency"].clone()), (json!("#00B050"), json!(1.0)), "{v}");
+    call(&mut s, "docx_insert_picture", json!({ "document_id": d, "at": { "paragraph": 1, "offset": 0 }, "path": dir.join("picture-120x60.png").to_string_lossy(), "width": 120 }));
+    let picture = |s: &mut Service, d: &str| call(s, "docx_get_paragraph", json!({ "document_id": d, "paragraph": 1 }))["pictures"][0].clone();
+    assert_eq!(picture(&mut s, &d)["transparency"], json!(0.0));
+    call(&mut s, "docx_set_picture_properties", json!({ "document_id": d, "at": { "paragraph": 1, "offset": 0 }, "transparency": 0.3 }));
+    assert_eq!(picture(&mut s, &d)["transparency"], json!(0.3));
+    for (tool, args) in [
+        ("docx_set_shape_properties", json!({ "document_id": d, "at": at, "fill_transparency": 2 })),
+        ("docx_set_picture_properties", json!({ "document_id": d, "at": { "paragraph": 1, "offset": 0 }, "transparency": -1 })),
+    ] {
+        assert_eq!(s.call(tool, &args).unwrap_err().code.to_string(), "invalid_argument", "{tool}");
+    }
+}
+
 /// Step 6: a chart, a table of contents, the wrap of a picture.
 #[test]
 fn mcp_docx_stage_b_step_6_chart_contents_and_wrap_are_read_back_undone_and_saved() {

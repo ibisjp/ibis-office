@@ -253,7 +253,7 @@ fn recent() {
     let mut s = Scenario::start_view();
     s.update(|e, _, cx| {
         e.recent_files = crate::shell::recent_files::add(
-            &super::repo_root().join("test/editing/docx-report.docx"),
+            &super::fixture("test/editing/docx-report.docx"),
         );
         cx.notify();
     });
@@ -270,7 +270,7 @@ fn recent() {
     s.click((f32::from(b.center().x), f32::from(b.center().y)));
     assert!(s.with(|e, _| {
         !e.recent_files
-            .contains(&super::repo_root().join("test/editing/docx-report.docx"))
+            .contains(&super::fixture("test/editing/docx-report.docx"))
     }));
 }
 fn cursors() {
@@ -374,9 +374,9 @@ fn blink() {
     }
 }
 fn segment_fixture(
-    e: &mut crate::shell::editor::SlideEditor,
+    e: &mut crate::shell::editor::BaseEditor,
     _: &mut Window,
-    cx: &mut Context<crate::shell::editor::SlideEditor>,
+    cx: &mut Context<crate::shell::editor::BaseEditor>,
 ) -> Option<crate::shell::chrome::SidebarPanel> {
     use crate::shell::chrome::segment_control::{Mode as SegmentMode, SegmentControl, SegmentItem};
     let selected = e.document_memory.get::<usize>("test.segment").unwrap_or(0);
@@ -461,7 +461,7 @@ fn insert_text() {
         s.update(|e, w, cx| {
             e.new_file(kind, w, cx);
         });
-        s.menu("insert.text-box");
+        s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
         // The insert mode (K0035 on the sheet): the drag on the page makes the box.
         let at = if kind == ibis_formats::Kind::Presentation {
             s.with(|e,_|{let layout=e.slide_layout().unwrap();(f32::from(layout.origin.x)+150.,f32::from(layout.origin.y)+150.)})
@@ -630,7 +630,7 @@ fn docx_frame_band_press() {
     // One click enters the text; Escape leaves the box selected, with its handles.
     s.click((x + w / 2., y + h / 2.));
     s.key("escape");
-    assert!(s.with(|e, _| e.doc_state().unwrap().shape_selected), "the box is selected");
+    assert!(s.with(|e, _| e.shape_is_selected()), "the box is selected");
     for outside in [1.0_f32, 2.0, 2.5] {
         let (x, y, _, h) = frame(&mut s);
         let before = x;

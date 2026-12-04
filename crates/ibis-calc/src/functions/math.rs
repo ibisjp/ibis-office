@@ -537,6 +537,7 @@ pub(crate) fn kahan(ns: &[f64]) -> f64 {
     sum
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn sumproduct(c: &mut Ctx, a: &[Expr]) -> Value {
     let mut arrays = Vec::new();
     for e in a {
@@ -770,6 +771,7 @@ fn decimal(c: &mut Ctx, a: &[Expr]) -> Value {
     number(v)
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn matrix(c: &mut Ctx, e: &Expr) -> Result<(usize, usize, Vec<f64>), CellError> {
     let a = arg_array(c, e)?;
     let mut data = Vec::with_capacity(a.data.len());
@@ -783,6 +785,7 @@ fn matrix(c: &mut Ctx, e: &Expr) -> Result<(usize, usize, Vec<f64>), CellError> 
     Ok((a.rows, a.columns, data))
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn mmult(c: &mut Ctx, a: &[Expr]) -> Value {
     let ((r1, c1, x), (r2, c2, y)) = match (matrix(c, &a[0]), matrix(c, &a[1])) {
         (Ok(x), Ok(y)) => (x, y),
@@ -880,11 +883,8 @@ fn sequence(c: &mut Ctx, a: &[Expr]) -> Value {
     sequence_of(c, &values)
 }
 
-/// The most cells SEQUENCE makes. Measured with Excel 16.0 (build 20527, Microsoft 365) by
-/// `Application.Evaluate("ROWS(SEQUENCE(r,c))")`: 1048576x51 (53,477,376 cells) and 7300x7300 (53,290,000) are made;
-/// 1048576x52 (54,525,952), 7400x7400 and 8000x8000 are #VALUE!. The edge lies between 53.5 and 54.5 million
-/// cells and is the same for any shape, so the largest size measured to work is the limit.
-const SEQUENCE_MAX_CELLS: usize = 1_048_576 * 51;
+/// The most cells SEQUENCE makes: [`super::MAX_ARRAY_CELLS`].
+const SEQUENCE_MAX_CELLS: usize = super::MAX_ARRAY_CELLS;
 
 fn sequence_of(c: &mut Ctx, v: &[Value]) -> Value {
     let date1904 = c.date1904();
@@ -979,7 +979,7 @@ fn randarray(c: &mut Ctx, a: &[Expr]) -> Value {
     if rows < 1.0 || columns < 1.0 || rows > 1_048_576.0 || columns > 16_384.0 {
         return err(CellError::Value);
     }
-    if rows * columns > 1_048_576.0 * 16_384.0 {
+    if rows * columns > SEQUENCE_MAX_CELLS as f64 {
         return err(CellError::Num);
     }
     if min > max {
@@ -1010,6 +1010,7 @@ mod tests {
     use super::*;
 
     #[test]
+    #[allow(clippy::approx_constant)] // the test's inputs are the rounded numbers a user types (3.14159), not pi
     fn rounding() {
         assert_eq!(round_toward(2.675, 2, Direction::Nearest), 2.68);
         assert_eq!(round_toward(-2.5, 0, Direction::Nearest), -3.0);

@@ -7,12 +7,12 @@ use gpui_kit::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::component::{Sizable as _,Disableable as _,h_flex,v_flex};
 use gpui_kit::component::input::{InputState,InputEvent};
-use super::{chrome,editor::SlideEditor,i18n::text};
+use super::{chrome,editor::BaseEditor,i18n::text};
 use chrome::segment_control::{Mode,SegmentItem};
 use ibis_doc_model::Rgb;
 
 type Handler=chrome::Handler;
-pub(crate) type ColorHandler=Rc<dyn Fn(&mut SlideEditor,Rgb,&mut Window,&mut Context<SlideEditor>)>;
+pub(crate) type ColorHandler=Rc<dyn Fn(&mut BaseEditor,Rgb,&mut Window,&mut Context<BaseEditor>)>;
 /// What a pen of an effect draws with: the square at the left of the effect's name in the list is painted from it.
 #[derive(Clone)]
 pub enum InkTexture {
@@ -59,7 +59,7 @@ pub struct InkChoice {
     pub points:f32,
 }
 impl InkChoice {
-    pub fn new(id:impl Into<ElementId>,label:impl Into<SharedString>,selected:bool,change:impl Fn(&mut SlideEditor,&mut Window,&mut Context<SlideEditor>)+'static)->Self{
+    pub fn new(id:impl Into<ElementId>,label:impl Into<SharedString>,selected:bool,change:impl Fn(&mut BaseEditor,&mut Window,&mut Context<BaseEditor>)+'static)->Self{
         Self{id:id.into(),label:label.into(),selected,change:Rc::new(change),bounds:None,texture:None,points:0.}
     }
     pub fn on_bounds(mut self,callback:impl Fn(Bounds<Pixels>)+'static)->Self{self.bounds=Some(Rc::new(callback));self}
@@ -70,12 +70,12 @@ impl InkChoice {
 }
 pub struct InkToggle {pub id:&'static str,pub label:SharedString,pub checked:bool,pub change:Handler,pub bounds:Option<Rc<dyn Fn(Bounds<Pixels>)>>}
 impl InkToggle {
-    pub fn new(id:&'static str,label:impl Into<SharedString>,checked:bool,change:impl Fn(&mut SlideEditor,&mut Window,&mut Context<SlideEditor>)+'static)->Self{Self{id,label:label.into(),checked,change:Rc::new(change),bounds:None}}
+    pub fn new(id:&'static str,label:impl Into<SharedString>,checked:bool,change:impl Fn(&mut BaseEditor,&mut Window,&mut Context<BaseEditor>)+'static)->Self{Self{id,label:label.into(),checked,change:Rc::new(change),bounds:None}}
     pub fn on_bounds(mut self,callback:impl Fn(Bounds<Pixels>)+'static)->Self{self.bounds=Some(Rc::new(callback));self}
 }
 pub struct InkCommand {pub id:&'static str,pub label:SharedString,pub enabled:bool,pub destructive:bool,pub run:Handler,pub bounds:Option<Rc<dyn Fn(Bounds<Pixels>)>>}
 impl InkCommand {
-    pub fn new(id:&'static str,label:impl Into<SharedString>,enabled:bool,run:impl Fn(&mut SlideEditor,&mut Window,&mut Context<SlideEditor>)+'static)->Self{Self{id,label:label.into(),enabled,destructive:false,run:Rc::new(run),bounds:None}}
+    pub fn new(id:&'static str,label:impl Into<SharedString>,enabled:bool,run:impl Fn(&mut BaseEditor,&mut Window,&mut Context<BaseEditor>)+'static)->Self{Self{id,label:label.into(),enabled,destructive:false,run:Rc::new(run),bounds:None}}
     #[allow(dead_code)] // Shared-control option (a red command); no ink panel has one yet.
     pub(crate) fn destructive(mut self)->Self{self.destructive=true;self}
     #[allow(dead_code)] // Shared-control option (where the command was painted); no ink panel asks for it yet.
@@ -110,28 +110,28 @@ pub struct InkPanelSpec {
     pub color_id:&'static str,pub tools:Vec<InkChoice>,pub widths:Vec<InkChoice>,
     pub drawing:bool,pub color:Rgb,pub change_color:ColorHandler,pub effects:Vec<InkChoice>,
     pub mouse:InkToggle,pub sections:Vec<InkSection>,pub message:String,
-    pub context_menu:Option<Rc<dyn Fn(&mut SlideEditor,Point<Pixels>,&mut Window,&mut Context<SlideEditor>)>>,
+    pub context_menu:Option<Rc<dyn Fn(&mut BaseEditor,Point<Pixels>,&mut Window,&mut Context<BaseEditor>)>>,
 }
 fn observed(element:impl IntoElement,bounds:Option<Rc<dyn Fn(Bounds<Pixels>)>>)->AnyElement{
     let Some(callback)=bounds else{return element.into_any_element();};
     div().relative().child(element).child(canvas(|_,_,_|(),move|bounds,_,_,_|callback(bounds)).absolute().inset_0()).into_any_element()
 }
-fn toggle(item:InkToggle,cx:&Context<SlideEditor>)->impl IntoElement{
-    observed(chrome::checkbox_button(item.id,item.label,item.checked,false,cx.listener(move|e,_,w,cx|(item.change)(e,w,cx))),item.bounds)
+fn toggle(item:InkToggle,cx:&Context<BaseEditor>)->impl IntoElement{
+    chrome::checkbox_row("",[observed(chrome::checkbox_button(item.id,item.label,item.checked,false,cx.listener(move|e,_,w,cx|(item.change)(e,w,cx))),item.bounds)])
 }
-fn segment(item:InkChoice,enabled:bool,cx:&Context<SlideEditor>)->SegmentItem{
+fn segment(item:InkChoice,enabled:bool,cx:&Context<BaseEditor>)->SegmentItem{
     let mut result=SegmentItem::label(item.id,item.label,item.selected).disabled(!enabled).on_click(cx.listener(move|e,_,w,cx|(item.change)(e,w,cx)));
     if let Some(bounds)=item.bounds{result=result.on_bounds(move|b|bounds(b));}result
 }
 /// The width of the pen: a dropdown whose items draw the line (see `line_width_dropdown`). The pen not drawing (the eraser, select) dims it and takes its clicks.
-fn width_row(widths:Vec<InkChoice>,drawing:bool,cx:&Context<SlideEditor>)->impl IntoElement{
+fn width_row(widths:Vec<InkChoice>,drawing:bool,cx:&Context<BaseEditor>)->impl IntoElement{
     let selected=widths.iter().position(|c|c.selected).unwrap_or(0);
     let items=widths.into_iter().map(|item|(item.points,item.label,item.change)).collect();
     let dropdown=chrome::preview_dropdown::line_width_dropdown("ink-width",items,selected,chrome::preview_dropdown::PreviewSize::default().width(px(138.)),cx);
     let control=div().relative().child(dropdown).when(!drawing,|d|d.opacity(0.5).child(div().absolute().inset_0().occlude()));
     chrome::dropdown_row(text("ink.panel.width"),control)
 }
-pub fn panel(spec:InkPanelSpec,cx:&Context<SlideEditor>)->chrome::SidebarPanel{
+pub fn panel(spec:InkPanelSpec,cx:&Context<BaseEditor>)->chrome::SidebarPanel{
     let mut body=chrome::panel_form().p_0()
         .child(chrome::SegmentControlRow::new(Mode::Intrinsic).label(text("ink.panel.tools")).children(spec.tools.into_iter().map(|item|segment(item,true,cx))))
         .child(width_row(spec.widths,spec.drawing,cx))
@@ -183,7 +183,7 @@ pub fn panel(spec:InkPanelSpec,cx:&Context<SlideEditor>)->chrome::SidebarPanel{
 
 /// The same color TextField used elsewhere, with persistent input and subscription per format.
 #[derive(IntoElement)]
-struct InkColorField{id:&'static str,color:Rgb,enabled:bool,change:ColorHandler,editor:WeakEntity<SlideEditor>}
+struct InkColorField{id:&'static str,color:Rgb,enabled:bool,change:ColorHandler,editor:WeakEntity<BaseEditor>}
 impl RenderOnce for InkColorField {
     fn render(self,w:&mut Window,cx:&mut App)->impl IntoElement{
         let initial=format!("{:06X}",self.color.0);

@@ -13,7 +13,7 @@ use crate::ext::*;
 use ibis_doc_model::{Animation, AnimationStart, Color, Command, Fill, Rgb, Transition};
 
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
-    vec![
+    let mut all: Vec<(&'static str, fn())> = vec![
         ("pptx::k0071_p1_an_after_previous_effect_begins_when_the_transition_has_ended", p1_after_previous_after_transition),
         ("pptx::k0071_p2_a_with_previous_first_effect_also_begins_when_the_transition_has_ended", p2_with_previous_after_transition),
         ("pptx::k0071_p3_a_slide_with_no_effect_and_a_leftover_dur_moves_on_after_advtm_alone", p3_no_effect_ignores_dur),
@@ -21,7 +21,15 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
         ("pptx::k0071_p5_the_effects_of_a_group_are_timed_by_their_starts_and_delays", p5_group_times),
         ("pptx::k0071_p6_page_curl_has_a_curling_surface_and_a_shadow_not_a_slide_shrinking", p6_page_curl_shadow),
         ("pptx::k0071_p7_origami_is_still_moving_at_1_7_s_of_a_2_s_transition", p7_origami_end),
-    ]
+    ];
+    all.extend(tools());
+    all
+}
+
+/// Not a test: the measuring tool of P6 and P7 (`K0071_OUT=<folder> scenarios --ignored k0071_frames`). For each of the three effects of the W3 videos (the red slide gives way to the blue one, 1280 x 720
+/// as the videos) and each length, the picture at every 33 ms of the transition (the video's frame step) is saved as `<folder>/<effect>-<length>/<n>.png`, to be compared with the video's frames.
+pub(crate) fn tools() -> Vec<(&'static str, fn())> {
+    vec![("pptx::k0071_frames_dump", frames_dump)]
 }
 
 /// An entrance effect (fade in) of `shape`.
@@ -208,55 +216,10 @@ fn p5_group_times() {
     assert_eq!(groups[1].effects, [(3, 0, 300)]);
 }
 
-/// The picture of the show `ms` into a transition `effect` of `duration` ms from a white slide to a white slide (the slides' own text is taken
-/// away), set to that time as `--export ui transition-at:` does.
-fn white_transition_at(effect: &str, duration: u32, ms: f32) -> image::RgbaImage {
+/// A red slide that gives way to a blue one by `effect` over `duration` ms, in a 1280 x 720 show (as the videos of K0071's W3 are).
+fn red_to_blue(effect: &str, duration: u32) -> Scenario {
     let mut s = Scenario::open("test/editing/pptx-plan.pptx");
-    s.size(960., 540.);
-    let (first, second) = s.with(|e, _| (e.presentation().slides[0].id, e.presentation().slides[1].id));
-    let shapes = s.with(|e, _| (e.presentation().slides[0].shapes.iter().map(|x| x.id).collect::<Vec<_>>(), e.presentation().slides[1].shapes.iter().map(|x| x.id).collect::<Vec<_>>()));
-    s.update(|e, _, cx| {
-        e.run(
-            vec![
-                Command::DeleteShape { slide: first, shapes: shapes.0.clone(), with_attached: true },
-                Command::DeleteShape { slide: second, shapes: shapes.1.clone(), with_attached: true },
-                Command::SetBackground { slide: first, fill: solid(255, 255, 255) },
-                Command::SetBackground { slide: second, fill: solid(255, 255, 255) },
-                Command::SetTransition { slide: second, transition: Some(Transition { duration, ..Transition::new(effect) }) },
-            ],
-            cx,
-        )
-    });
-    s.page(1);
-    s.update(|e, w, cx| e.start_slideshow(w, cx));
-    s.settle();
-    s.update(|e, _, _| {
-        if let Some(show) = e.slideshow_mut() {
-            show.transition_at = Some(ms);
-        }
-    });
-    s.key("space");
-    s.settle();
-    image::open(s.screenshot(&format!("k0071-{effect}-{ms:.0}"))).unwrap().to_rgba8()
-}
-
-/// P6: page curl (ページカール) of a white slide over a white slide: PowerPoint rolls the old slide's page up (a curling surface, shaded) and casts a
-/// shadow on the new slide, so the picture at half time has grey that is neither slide; a page that only shrinks sideways leaves nothing but white
-/// (what 0.8.9 drew, per the video). The numbers of the shading are for the Windows measurement (W3) to set; here only that it exists.
-fn p6_page_curl_shadow() {
-    for effect in ["pageCurlDouble", "pageCurlSingle"] {
-        let mid = white_transition_at(effect, 2000, 1000.0);
-        let shaded = mid.pixels().filter(|p| p[3] > 0 && p[0] < 235 && (p[0] as i32 - p[1] as i32).abs() < 12 && (p[1] as i32 - p[2] as i32).abs() < 12).count();
-        let share = shaded as f64 / (mid.width() * mid.height()) as f64;
-        assert!(share > 0.01, "{effect}: only {share:.4} of the picture is shaded at half time: no curling surface and shadow");
-    }
-}
-
-/// P7: origami of a 2 s transition, an old slide red and a new one blue: PowerPoint's motion is 1.88 s long in the video, ibisOffice's 1.50 s, so
-/// at 1.7 s the old slide's paper is still on the screen (not yet the plain new slide).
-fn p7_origami_end() {
-    let mut s = Scenario::open("test/editing/pptx-plan.pptx");
-    s.size(960., 540.);
+    s.size(1280., 720.);
     let (first, second) = s.with(|e, _| (e.presentation().slides[0].id, e.presentation().slides[1].id));
     let shapes = s.with(|e, _| (e.presentation().slides[0].shapes.iter().map(|x| x.id).collect::<Vec<_>>(), e.presentation().slides[1].shapes.iter().map(|x| x.id).collect::<Vec<_>>()));
     s.update(|e, _, cx| {
@@ -266,7 +229,7 @@ fn p7_origami_end() {
                 Command::DeleteShape { slide: second, shapes: shapes.1.clone(), with_attached: true },
                 Command::SetBackground { slide: first, fill: solid(255, 0, 0) },
                 Command::SetBackground { slide: second, fill: solid(0, 0, 255) },
-                Command::SetTransition { slide: second, transition: Some(Transition { duration: 2000, ..Transition::new("origami") }) },
+                Command::SetTransition { slide: second, transition: Some(Transition { duration, ..Transition::new(effect) }) },
             ],
             cx,
         )
@@ -275,19 +238,168 @@ fn p7_origami_end() {
     s.update(|e, w, cx| e.start_slideshow(w, cx));
     s.settle();
     s.key("space");
-    let not_blue = |ms: f32, s: &mut Scenario| {
-        s.update(|e, _, cx| {
-            if let Some(show) = e.slideshow_mut() {
-                show.transition_at = Some(ms);
-            }
-            cx.notify();
-        });
-        s.settle();
-        let img = image::open(s.screenshot(&format!("k0071-origami-{ms:.0}"))).unwrap().to_rgba8();
-        let coloured = img.pixels().filter(|p| p[0] as u32 + p[2] as u32 > 240).count().max(1);
-        let blue = img.pixels().filter(|p| p[2] > 240 && p[0] < 15 && p[1] < 15).count();
-        1.0 - blue as f64 / coloured as f64
+    s
+}
+
+/// The picture of the show `ms` into the transition (the slide show's toolbar at the bottom is cut off).
+fn show_at(s: &mut Scenario, ms: f32) -> image::RgbaImage {
+    s.update(|e, _, cx| {
+        if let Some(show) = e.slideshow_mut() {
+            show.transition_at = Some(ms);
+        }
+        cx.notify();
+    });
+    s.settle();
+    let img = image::open(s.screenshot(&format!("k0071-{ms:.0}"))).unwrap().to_rgba8();
+    let keep = img.height() * 9 / 10;
+    image::imageops::crop_imm(&img, 0, 0, img.width(), keep).to_image()
+}
+
+/// The share of the picture that is a red or a blue slide made darker (a shaded surface: 150 to 244 of 255 in its own channel, the others almost none), the share that is white, and the darkest
+/// of the shaded.
+fn shading(img: &image::RgbaImage) -> (f64, f64, u8) {
+    let (mut shaded, mut white, mut darkest) = (0usize, 0usize, 255u8);
+    for p in img.pixels() {
+        let (r, g, b) = (p[0], p[1], p[2]);
+        if (g < 40 && b < 40 && (150..=244).contains(&r)) || (r < 40 && g < 40 && (150..=244).contains(&b)) {
+            shaded += 1;
+            darkest = darkest.min(r.max(b));
+        } else if r > 200 && g > 200 && b > 200 {
+            white += 1;
+        }
+    }
+    let all = (img.width() * img.height()) as f64;
+    (shaded as f64 / all, white as f64 / all, darkest)
+}
+
+/// P6: page curl (ページカール) of a red slide giving way to a blue one: PowerPoint's page that rises is shaded (a curling surface and its shadow). Over a 2 s transition, sampled every 250 ms, the most of
+/// the picture that is a darker red or blue (150 to 244 of 255 in its own channel) is, in PowerPoint's videos of W3 (`w3_pageCurlDouble`, `w3_pageCurlSingle`, 1280 x 720), 0.33 for the double and
+/// 0.44 for the single, and the darkest pixel 150 (0.59 of the flat page's). What 0.8.9 drew (a page that shows no shading: 0.003, the darkest 223) is far from that.
+fn p6_page_curl_shadow() {
+    let most = |effect: &str| {
+        let mut s = red_to_blue(effect, 2000);
+        (1..=7).map(|n| shading(&show_at(&mut s, n as f32 * 250.0))).fold((0.0_f64, 255u8), |m, (share, _, darkest)| (m.0.max(share), m.1.min(darkest)))
     };
-    assert!(not_blue(1700.0, &mut s) > 0.005, "origami has already ended at 1.7 s: PowerPoint's motion lasts to about 1.88 s");
-    assert!(not_blue(2000.0, &mut s) < 0.005, "the new slide is whole at the end");
+    let (share, darkest) = most("pageCurlDouble");
+    assert!(share > 0.10, "pageCurlDouble: at most {share:.4} of the picture is a shaded surface (PowerPoint's 0.33)");
+    assert!(darkest < 215, "pageCurlDouble: the darkest shaded pixel is {darkest} (PowerPoint's 150)");
+    let (share, _) = most("pageCurlSingle");
+    assert!(share > 0.20, "pageCurlSingle: at most {share:.4} of the picture is a shaded surface (PowerPoint's 0.44)");
+}
+
+/// P7: origami of a 2 s transition, a red old slide and a blue new one. PowerPoint's crane (W3, `w3_origami.mp4`): the motion is 1.68 s long by the video (pure blue at 1.65 s from the first change; the
+/// author's 1.88 s counts from the first frame), every face of the crane is the old slide's red made darker (no white: the white share is 0; the shaded red is up to 0.37 of the picture, 0.17 to 0.23 in the
+/// middle of the motion), and the new slide is whole at the end. What 0.8.9 drew had white backs (0.057 of the picture) and almost no shading (0.004).
+fn p7_origami_end() {
+    let mut s = red_to_blue("origami", 2000);
+    let (mut share, mut white) = (0.0_f64, 0.0_f64);
+    for n in 1..=7 {
+        let (sh, wh, _) = shading(&show_at(&mut s, n as f32 * 250.0));
+        share = share.max(sh);
+        white = white.max(wh);
+    }
+    assert!(white < 0.003, "the crane has white faces: {white:.4} of the picture is white (PowerPoint's crane of a red slide is red: 0)");
+    assert!(share > 0.10, "only {share:.4} of the picture is the crane's shaded red at most (PowerPoint's 0.23 in the middle, 0.37 at most)");
+    // What is not the new slide's blue: the crane (shaded red or not).
+    let not_blue = |img: &image::RgbaImage| img.pixels().filter(|p| !(p[2] > 240 && p[0] < 15 && p[1] < 15)).count() as f64 / (img.width() * img.height()) as f64;
+    assert!(not_blue(&show_at(&mut s, 1500.0)) > 0.005, "origami has already ended at 1.5 s: PowerPoint's crane is still on the screen (0.04 of it)");
+    assert!(not_blue(&show_at(&mut s, 2000.0)) < 0.005, "the new slide is whole at the end");
+    // The crane's tail: the crane leaves through the picture's corner, and what is left of it goes as PowerPoint's does, to a frame. PowerPoint's videos of W3 (`w3_origami.mp4`, 1280 x 720, the frames 33 ms
+    // apart, a transition of 2 s; the first change of the picture at the table's row 14, as `ORIGAMI_POSE` has it): the picture's pixels that are not the new slide's blue (320 x 180 of them) fall
+    // below 580 at row 63 (582 pixels at 63, 859 at 62) and the last is gone at row 68 (49 at 66, 6 at 67). The row is (12 + 60 t) of the transition's fraction t: 0.85 and 0.933 of its time. 0.8.9's
+    // table left 365 pixels at 60 (PowerPoint's 1390): below 580 at row 59, 0.783 of the time, and the last pixel went at row 66, 0.9.
+    drop(s);
+    for duration in [1000u32, 2000] {
+        let mut s = red_to_blue("origami", duration);
+        let (mut below, mut gone) = (None, None);
+        for n in 0.. {
+            let ms = n as f32 * 33.0;
+            if ms > duration as f32 + 300.0 || gone.is_some() {
+                break;
+            }
+            if ms < 0.5 * duration as f32 {
+                continue;
+            }
+            let pixels = crane_pixels(&show_at(&mut s, ms));
+            if below.is_none() && pixels < 580 {
+                below = Some(ms);
+            }
+            if pixels == 0 {
+                gone = Some(ms);
+            }
+        }
+        let (below, gone) = (below.expect("the crane thins out"), gone.expect("the crane leaves"));
+        let d = duration as f32;
+        let row = |ms: f32| 12.0 + 60.0 * ms / d;
+        assert!((row(below) - 63.0).abs() <= 1.5, "{duration} ms: the crane is down to 580 pixels at {below} ms, row {:.1} (PowerPoint's row 63)", row(below));
+        assert!((67.0..=69.0).contains(&row(gone)), "{duration} ms: the crane's last pixel goes at {gone} ms, row {:.1} (PowerPoint's 67 to 68)", row(gone));
+    }
+}
+
+/// How many of the video's pixels (the screenshot cut into cells, 320 across) the crane is on: a cell is the crane's when 10 of its 64 pixels are not the new slide's blue (a sixth of a video pixel).
+fn crane_pixels(img: &image::RgbaImage) -> usize {
+    let cell = (img.width() / 320).max(1);
+    let per_cell = ((cell * cell) as f32 * 10.0 / 64.0).ceil() as u32;
+    let mut count = 0;
+    for cy in 0..img.height() / cell {
+        for cx in 0..img.width() / cell {
+            let mut other = 0;
+            for y in cy * cell..(cy + 1) * cell {
+                for x in cx * cell..(cx + 1) * cell {
+                    let p = img.get_pixel(x, y);
+                    if !(p[2] > 240 && p[0] < 15 && p[1] < 15) {
+                        other += 1;
+                    }
+                }
+            }
+            if other >= per_cell {
+                count += 1;
+            }
+        }
+    }
+    count
+}
+
+fn frames_dump() {
+    let Some(out) = std::env::var_os("K0071_OUT").map(std::path::PathBuf::from) else { return };
+    for effect in ["pageCurlDouble", "pageCurlSingle", "origami"] {
+        for duration in [1000u32, 2000] {
+            let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+            s.size(1280., 720.);
+            let (first, second) = s.with(|e, _| (e.presentation().slides[0].id, e.presentation().slides[1].id));
+            let shapes = s.with(|e, _| (e.presentation().slides[0].shapes.iter().map(|x| x.id).collect::<Vec<_>>(), e.presentation().slides[1].shapes.iter().map(|x| x.id).collect::<Vec<_>>()));
+            s.update(|e, _, cx| {
+                e.run(
+                    vec![
+                        Command::DeleteShape { slide: first, shapes: shapes.0.clone(), with_attached: true },
+                        Command::DeleteShape { slide: second, shapes: shapes.1.clone(), with_attached: true },
+                        Command::SetBackground { slide: first, fill: solid(255, 0, 0) },
+                        Command::SetBackground { slide: second, fill: solid(0, 0, 255) },
+                        Command::SetTransition { slide: second, transition: Some(Transition { duration, ..Transition::new(effect) }) },
+                    ],
+                    cx,
+                )
+            });
+            s.page(1);
+            s.update(|e, w, cx| e.start_slideshow(w, cx));
+            s.settle();
+            s.key("space");
+            let dir = out.join(format!("{effect}-{duration}"));
+            std::fs::create_dir_all(&dir).unwrap();
+            let steps = (duration + 400) / 33;
+            for n in 0..=steps {
+                let ms = (n * 33) as f32;
+                s.update(|e, _, cx| {
+                    if let Some(show) = e.slideshow_mut() {
+                        show.transition_at = Some(ms);
+                    }
+                    cx.notify();
+                });
+                s.settle();
+                let shot = s.screenshot(&format!("k0071-dump-{n:03}"));
+                std::fs::copy(&shot, dir.join(format!("{n:03}.png"))).unwrap();
+                let _ = std::fs::remove_file(&shot);
+            }
+        }
+    }
 }

@@ -6,7 +6,7 @@
 //! path the link names or chosen) and リンクの解除 (its formulas made values).
 //! Until updated, the formulas calculate from the values the file cached.
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::component::button::{ButtonVariants as _};
 use gpui_kit::component::{Icon, Sizable as _, h_flex, v_flex};
 use crate::shell::icons::Material;
@@ -21,7 +21,7 @@ pub(crate) struct ExternalLinksPanel {
 }
 
 #[ibis_office_macros::editor_ext(ExternalLinks)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_external_links_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let state = self.wb_mut();

@@ -88,6 +88,7 @@ pub fn build(mask: &SoftMask<'_>, group: &[DisplayCmd], page: Rect) -> MaskRaste
     } else {
         [0.0; 4]
     };
+    // limit-ok: the size is the pixels of `MASK_PIXELS` at most (`per_point` is cut by it)
     let mut buffer = vec![backdrop; width * height];
     let mut paint = |x: usize, y: usize, rgba: [u8; 4], opacity: f32| {
         let a = rgba[3] as f32 / 255.0 * opacity;
@@ -104,8 +105,9 @@ pub fn build(mask: &SoftMask<'_>, group: &[DisplayCmd], page: Rect) -> MaskRaste
     let mut clips: Vec<Rect> = vec![page];
     let mut opacities: Vec<f32> = vec![1.0];
     for cmd in group {
-        let clip = *clips.last().unwrap();
-        let opacity = *opacities.last().unwrap();
+        // The stacks always hold their first entry (a pop leaves it), so these are never empty; the defaults are the page and 1 all the same.
+        let clip = clips.last().copied().unwrap_or(page);
+        let opacity = opacities.last().copied().unwrap_or(1.0);
         match cmd {
             DisplayCmd::PushClip(r) => clips.push(intersect(clip, rect_of(*r))),
             DisplayCmd::PopClip => {
@@ -185,6 +187,7 @@ fn fill_pixels(area: Rect, page: Rect, per_point: f64, width: usize, height: usi
 /// The commands with the mask applied: a flat fill of a path or a rectangle becomes a picture whose alpha is its coverage times the mask, a picture has its
 /// alpha multiplied by the mask. Strokes, glyph runs and anything else stay as they were.
 pub fn apply(commands: Vec<DisplayCmd>, mask: &MaskRaster) -> Vec<DisplayCmd> {
+    // limit-ok: one for each command of a list that is in memory
     let mut out = Vec::with_capacity(commands.len());
     for cmd in commands {
         match cmd {
@@ -230,6 +233,7 @@ fn bake_flat(path: &BezPath, rule: FillRule, rgba: [u8; 4], mask: &MaskRaster) -
     let per_point = BAKE_PER_POINT.min((BAKE_PIXELS / (w * h)).sqrt()).min(1024.0 / w.max(h));
     let width = ((w * per_point).ceil() as u32).max(1);
     let height = ((h * per_point).ceil() as u32).max(1);
+    // limit-ok: the size is the pixels of `BAKE_PIXELS` at most (`per_point` is cut by it)
     let mut out = vec![0u8; width as usize * height as usize * 4];
     for py in 0..height {
         for px in 0..width {

@@ -32,6 +32,64 @@ pub fn read_json_lines(path: &Path) -> Result<QTable, String> {
     })
 }
 
+/// Reads a JSON Lines file line by line without holding the table (GitHub issue #263). The columns are the fields in the order they first appear in
+/// the file, so the file is read twice (the first time keeps only the names).
+pub(super) fn stream_json_lines(path: &Path, on_event: &mut dyn FnMut(super::RowEvent) -> Result<(), String>) -> Result<(), String> {
+    if !path.is_file() {
+        return Err("Select a local JSON Lines file".into());
+    }
+    let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let each = |on_fields: &mut dyn FnMut(Vec<(String, &RawValue)>, usize) -> Result<(), String>| -> Result<(), String> {
+        let mut reader = BufReader::new(File::open(path).map_err(|error| error.to_string())?);
+        let mut line = Vec::new();
+        for line_number in 1.. {
+            line.clear();
+            let read = reader.by_ref().take((MAX_LINE_BYTES + 1) as u64).read_until(b'\n', &mut line).map_err(|error| format!("Line {line_number}: {error}"))?;
+            if read == 0 {
+                break;
+            }
+            if read > MAX_LINE_BYTES {
+                return Err(format!("Line {line_number}: JSON Lines source exceeds the byte limit"));
+            }
+            let fields = serde_json::from_slice::<Fields>(&line).map_err(|error| format!("Line {line_number}: expected one JSON object ({error})"))?.0;
+            on_fields(fields, line_number)?;
+        }
+        Ok(())
+    };
+    let mut names: Vec<String> = Vec::new();
+    let mut index: HashMap<String, usize> = HashMap::new();
+    each(&mut |fields, line| {
+        for (key, _) in fields {
+            if exceeds_text_limit(&key) {
+                return Err(format!("Line {line}: field name exceeds the spreadsheet cell limit"));
+            }
+            if !index.contains_key(&key) {
+                if names.len() >= MAX_COLUMNS {
+                    return Err(format!("Line {line}: JSON source exceeds the table size limit"));
+                }
+                index.insert(key.clone(), names.len());
+                names.push(key);
+            }
+        }
+        Ok(())
+    })
+    .map_err(|error| format!("{name}: {error}"))?;
+    if names.is_empty() {
+        return Err(format!("{name}: JSON source contains no fields"));
+    }
+    let columns: Vec<QColumn> = names.iter().map(|n| QColumn { name: n.clone(), ty: QType::Any }).collect();
+    on_event(super::RowEvent::Columns(&columns))?;
+    each(&mut |fields, line| {
+        let mut row = vec![CellValue::Empty; names.len()];
+        for (key, value) in fields {
+            let (value, _) = cell(value).map_err(|error| format!("Line {line}, {key}: {error}"))?;
+            row[index[&key]] = value;
+        }
+        on_event(super::RowEvent::Row(row))
+    })
+    .map_err(|error| format!("{name}: {error}"))
+}
+
 fn read_records(mut reader: impl BufRead) -> Result<QTable, String> {
     let mut output = Records::default();
     let mut line = Vec::new();

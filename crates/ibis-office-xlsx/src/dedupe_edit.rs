@@ -7,7 +7,7 @@
 //! heading, the columns to compare (all at first), and a message of how
 //! many rows went and how many are left.
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -47,7 +47,7 @@ pub(crate) fn column_name(column: u32) -> String {
 }
 
 #[ibis_office_macros::editor_ext(DedupeEdit)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_dedupe_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let Some((r, _, header)) = self.sort_selection() else { return };
@@ -73,7 +73,7 @@ impl SlideEditor {
         state.link = None;
         state.conditional_edit = None;
         state.sort_edit = None;
-        state.close_settings();
+        state.close_settings_keeping(crate::right_pane::ParentKept::TableDesign);
         state.panels.dedupe = Some(panel);
         self.sidebar_open = true;
         cx.notify();
@@ -183,15 +183,15 @@ impl SlideEditor {
         let mut body=chrome::panel_form().h_full().min_h_0()
             .p_0().child(crate::shell::i18n::text("_shell.range"))
             .child(mark("range",super::range_field::local_range_field(&p.range,"dedupe-range",false,cx).into_any_element()))
-            .child(mark("header",chrome::checkbox_button("dedupe-header",crate::shell::i18n::text("fix.dedupe-edit.my-data-has-headers"),p.header,false,cx.listener(|e,_,_,cx|{if let Some(p)=e.wb_mut().panels.dedupe.as_mut(){p.header=!p.header;}cx.notify();})).into_any_element()));
+            .child(crate::shell::chrome::checkbox_row("", [mark("header",chrome::checkbox_button("dedupe-header",crate::shell::i18n::text("fix.dedupe-edit.my-data-has-headers"),p.header,false,cx.listener(|e,_,_,cx|{if let Some(p)=e.wb_mut().panels.dedupe.as_mut(){p.header=!p.header;}cx.notify();})).into_any_element())]));
         if let Some(r)=r {
             let all=(r.first_column..=r.last_column).all(|c|p.columns.contains(&c));
-            let heading=chrome::checkbox_button("dedupe-all",crate::shell::i18n::text("fix.dedupe-edit.columns-compare"),all,false,cx.listener(move |e,_,_,cx|{if let Some(p)=e.wb_mut().panels.dedupe.as_mut(){p.columns=if all{vec![]}else{(r.first_column..=r.last_column).collect()};}cx.notify();}));
+            let heading=crate::shell::chrome::checkbox_row("", [chrome::checkbox_button("dedupe-all",crate::shell::i18n::text("fix.dedupe-edit.columns-compare"),all,false,cx.listener(move |e,_,_,cx|{if let Some(p)=e.wb_mut().panels.dedupe.as_mut(){p.columns=if all{vec![]}else{(r.first_column..=r.last_column).collect()};}cx.notify();}))]);
             let header=div().px_2().h(px(36.)).flex().items_center().child(heading);
             let sheet=self.current_sheet().map(|(_,s)|s);let mut rows=v_flex().w_full();
             for column in r.first_column..=r.last_column {
                 let name=sheet.filter(|_|p.header).and_then(|s|s.cell(r.first_row,column)).map(|c|c.text.clone()).filter(|t|!t.is_empty()).unwrap_or_else(||column_name(column));
-                rows=rows.child(div().h(px(36.)).flex_none().px_2().flex().items_center().child(mark(&format!("column-{}",column_name(column)),chrome::checkbox_button(("dedupe-column",column as usize),name,p.columns.contains(&column),false,cx.listener(move |e,_,_,cx|{if let Some(p)=e.wb_mut().panels.dedupe.as_mut(){if let Some(i)=p.columns.iter().position(|c|*c==column){p.columns.remove(i);}else{p.columns.push(column);}}cx.notify();})).into_any_element())));
+                rows=rows.child(div().h(px(36.)).flex_none().px_2().flex().items_center().child(crate::shell::chrome::checkbox_row("", [mark(&format!("column-{}",column_name(column)),chrome::checkbox_button(("dedupe-column",column as usize),name,p.columns.contains(&column),false,cx.listener(move |e,_,_,cx|{if let Some(p)=e.wb_mut().panels.dedupe.as_mut(){if let Some(i)=p.columns.iter().position(|c|*c==column){p.columns.remove(i);}else{p.columns.push(column);}}cx.notify();})).into_any_element())])));
             }
             body=body.child(chrome::table_fill("dedupe-columns",header.into_any_element(),rows.into_any_element(),p.scroll.clone()));
         }

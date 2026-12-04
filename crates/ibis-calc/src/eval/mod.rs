@@ -243,6 +243,7 @@ impl Array {
         data.resize(rows * columns, Value::Error(CellError::NA));
         Self { rows, columns, data }
     }
+    // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
     pub fn filled(rows: usize, columns: usize, v: Value) -> Self {
         Self { rows, columns, data: vec![v; rows * columns] }
     }
@@ -374,6 +375,7 @@ pub type Res<T> = Result<T, CellError>;
 
 /// A scalar as a number, where a function wants one: text that reads as a
 /// number (`"5"`, `"1,000"`, a date) is one, TRUE is 1, empty is 0.
+// limit-ok: one step: an array's first cell is never an array (arrays do not nest)
 pub fn to_number(v: &Value, date1904: bool) -> Res<f64> {
     match v {
         Value::Number(n) => Ok(*n),
@@ -386,6 +388,7 @@ pub fn to_number(v: &Value, date1904: bool) -> Res<f64> {
     }
 }
 
+// limit-ok: one step: an array's first cell is never an array (arrays do not nest)
 pub fn to_text(v: &Value) -> Res<String> {
     match v {
         Value::Number(n) => Ok(number_to_text(*n)),
@@ -398,6 +401,7 @@ pub fn to_text(v: &Value) -> Res<String> {
     }
 }
 
+// limit-ok: one step: an array's first cell is never an array (arrays do not nest)
 pub fn to_bool(v: &Value) -> Res<bool> {
     match v {
         Value::Number(n) => Ok(*n != 0.0),
@@ -750,6 +754,7 @@ impl<'a> Ctx<'a> {
     // ----- Evaluating --------------------------------------------------
 
     /// Evaluate an expression; references stay references.
+    // limit-ok: the tree is the parser's: at most MAX_FORMULA_NESTING deep, and a chain of binary operators is walked as a list (Binary arm)
     pub fn eval(&mut self, e: &Expr) -> Value {
         let was_root = self.is_root;
         self.is_root = false;
@@ -814,10 +819,20 @@ impl<'a> Ctx<'a> {
                 })
             }
             Expr::Binary(op, a, b) => {
-                let a = self.eval_scalar_or_array(a);
-                let b = self.eval_scalar_or_array(b);
-                let op = *op;
-                self.map2(a, b, move |ctx, x, y| binary_ext(op, &x, &y, ctx.date1904(), was_root))
+                // The left side of `1+1+1+...` is a tree as deep as the formula is long (up to 8,192 characters): walk it down with a list, not with the stack.
+                let mut spine = vec![(*op, &**b)];
+                let mut innermost = &**a;
+                while let Expr::Binary(op, a, b) = innermost {
+                    spine.push((*op, &**b));
+                    innermost = a;
+                }
+                let mut acc = self.eval_scalar_or_array(innermost);
+                while let Some((op, b)) = spine.pop() {
+                    let b = self.eval_scalar_or_array(b);
+                    let root = was_root && spine.is_empty();
+                    acc = self.map2(acc, b, move |ctx, x, y| binary_ext(op, &x, &y, ctx.date1904(), root));
+                }
+                acc
             }
             Expr::Range(a, b) => {
                 let (a, b) = (self.eval(a), self.eval(b));
@@ -966,6 +981,10 @@ impl<'a> Ctx<'a> {
                 let (x, y) = (as_array(&a), as_array(&b));
                 let rows = x.rows.max(y.rows);
                 let columns = x.columns.max(y.columns);
+                // A column against a row makes rows x columns cells (1,048,576 x 16,384 for two ranges): past the size Excel makes, #VALUE!.
+                if rows.saturating_mul(columns) > crate::functions::MAX_ARRAY_CELLS {
+                    return Value::Error(CellError::Value);
+                }
                 let mut data = Vec::with_capacity(rows * columns);
                 for r in 0..rows {
                     for c in 0..columns {
@@ -986,6 +1005,7 @@ impl<'a> Ctx<'a> {
         self.map_values(values, &mut f)
     }
 
+    // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
     pub fn map_values(&mut self, values: Vec<Value>, f: &mut dyn FnMut(&mut Self, &[Value]) -> Value) -> Value {
         let (mut rows, mut columns) = (0, 0);
         for v in &values {
@@ -1229,6 +1249,7 @@ pub fn binary(op: BinaryOp, a: &Value, b: &Value, date1904: bool) -> Value {
 }
 
 /// A binary operator on two scalars, with `is_root` indicating whether this is the formula's root operation.
+// limit-ok: one step: a value that is an array is read as its first cell, which is never an array
 pub fn binary_ext(op: BinaryOp, a: &Value, b: &Value, date1904: bool, is_root: bool) -> Value {
     use BinaryOp::*;
     match op {
@@ -1312,6 +1333,7 @@ pub fn binary_ext(op: BinaryOp, a: &Value, b: &Value, date1904: bool, is_root: b
 
 /// `x ^ y` as Excel: 0^0 and 0^negative are errors, a negative base with
 /// a fractional exponent is `#NUM!` unless the root is odd.
+// limit-ok: one step: the base is made positive
 pub fn power(x: f64, y: f64) -> Value {
     if x == 0.0 && y == 0.0 {
         return Value::Error(CellError::Num);
@@ -1349,6 +1371,7 @@ pub fn power(x: f64, y: f64) -> Value {
     }
 }
 
+// limit-ok: one step: the exponent is made positive
 fn pow_int(mut base: f64, mut exp: i64) -> f64 {
     if exp == 0 {
         return 1.0;

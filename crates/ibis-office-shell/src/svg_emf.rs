@@ -11,6 +11,9 @@
 
 use usvg::tiny_skia_path;
 
+/// How many groups of a clip path are followed (GitHub issues #350, #351). The picture's XML is read with the element nesting limit of 256 (`ibis_ooxml::MAX_ELEMENT_NESTING`), so a group tree of a real picture is far shallower.
+pub(crate) const MAX_GROUP_NESTING: usize = 256;
+
 struct Emf {
     bytes: Vec<u8>,
     records: u32,
@@ -151,7 +154,7 @@ fn write_nested(emf: &mut Emf, g: &usvg::Group, by: tiny_skia_path::Transform) {
         // The clip is the union of its paths, set inside a saved state that is restored after the group.
         emf.words(0x21, &[]);
         let mut paths = Vec::new();
-        collect_clip(clip.root(), inner.pre_concat(clip.transform()), &mut paths);
+        collect_clip(clip.root(), inner.pre_concat(clip.transform()), &mut paths, 0);
         emf.words(0x3B, &[]);
         for (path, transform) in &paths {
             write_path(emf, path, *transform, false);
@@ -166,10 +169,14 @@ fn write_nested(emf: &mut Emf, g: &usvg::Group, by: tiny_skia_path::Transform) {
     }
 }
 
-fn collect_clip(group: &usvg::Group, by: tiny_skia_path::Transform, out: &mut Vec<(tiny_skia_path::Path, tiny_skia_path::Transform)>) {
+fn collect_clip(group: &usvg::Group, by: tiny_skia_path::Transform, out: &mut Vec<(tiny_skia_path::Path, tiny_skia_path::Transform)>, depth: usize) {
+    // Groups of a clip path nest a few levels in a real picture; deeper than `MAX_GROUP_NESTING` (GitHub issues #350, #351) is left out rather than followed to the end of the stack.
+    if depth > MAX_GROUP_NESTING {
+        return;
+    }
     for node in group.children() {
         match node {
-            usvg::Node::Group(g) => collect_clip(g, by.pre_concat(g.transform()), out),
+            usvg::Node::Group(g) => collect_clip(g, by.pre_concat(g.transform()), out, depth + 1),
             usvg::Node::Path(p) => out.push((p.data().clone(), by)),
             _ => {}
         }

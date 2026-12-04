@@ -159,7 +159,8 @@ fn read_points(d: &[u8], at: usize, count: usize, compressed: bool) -> Option<Ve
 /// EmfPlusPointR: each coordinate is a 7-bit or a 15-bit signed integer; the points are relative to the previous one.
 fn read_relative_points(d: &[u8], at: usize, count: usize) -> Option<(Vec<Point>, usize)> {
     let mut p = at;
-    let mut out = Vec::with_capacity(count);
+    // limit-ok: cut by the record's length
+    let mut out = Vec::with_capacity(count.min(d.len()));
     let (mut x, mut y) = (0.0, 0.0);
     let one = |p: &mut usize| -> Option<f64> {
         let b = *d.get(*p)?;
@@ -212,7 +213,8 @@ fn parse_path(d: &[u8]) -> Option<(PathObj, usize)> {
     } else {
         (read_points(d, 12, count, false)?, 12 + count * 8)
     };
-    let mut types = Vec::with_capacity(count);
+    // limit-ok: cut by the record's length
+    let mut types = Vec::with_capacity(count.min(d.len()));
     if relative {
         while types.len() < count {
             let (run, kind) = (*d.get(at)?, *d.get(at + 1)?);
@@ -559,7 +561,10 @@ fn parse_image(d: &[u8]) -> Option<ImageObj> {
 fn parse_region(d: &[u8]) -> Option<RegionObj> {
     // A region of one node: infinite, empty, a rectangle or a path. Trees of operations are reduced to their first node.
     fn node(d: &[u8], at: usize) -> Option<RegionObj> {
-        match u32_at(d, at)? {
+        // The children follow the operation, the first one stands for the whole: a loop, not a call for each level (a chain of 100,000 operations is not a stack).
+        let mut at = at;
+        loop {
+        return match u32_at(d, at)? {
             0x1000_0000 => Some(RegionObj::Rect(rectf_at(d, at + 4)?)),
             0x1000_0001 => {
                 let size = u32_at(d, at + 4)? as usize;
@@ -568,8 +573,12 @@ fn parse_region(d: &[u8]) -> Option<RegionObj> {
             0x1000_0002 => Some(RegionObj::Empty),
             0x1000_0003 => Some(RegionObj::Infinite),
             // The children follow; the first one stands for the whole.
-            1..=5 => node(d, at + 4),
+            1..=5 => {
+                at += 4;
+                continue;
+            }
             _ => None,
+        };
         }
     }
     node(d, 8)

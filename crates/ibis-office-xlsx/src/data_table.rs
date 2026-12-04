@@ -16,7 +16,7 @@ use gpui_kit::*;
 use ibis_doc_model::{CellRange, Command, DataTable, SheetCommand};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -30,7 +30,7 @@ pub(crate) struct DataTablePanel {
 }
 
 #[ibis_office_macros::editor_ext(DataTableExt)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_data_table(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let Some(range) = self.selected_range().filter(|r| r.last_row > r.first_row && r.last_column > r.first_column) else {

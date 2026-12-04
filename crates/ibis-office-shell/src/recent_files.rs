@@ -26,6 +26,14 @@ pub fn load() -> Vec<PathBuf> {
     std::fs::read_to_string(&store).map(|text| parse(&text)).unwrap_or_default().iter().map(|p| crate::plain_path::plain(p)).collect()
 }
 
+/// For the scenarios (the scenarios' own data folder): each starts with no file opened lately (what an earlier scenario opened or saved is a card in the next start window,
+/// and a card takes the mouse events of its place: the hover of `start_window_k0131_*` never reached the window's root).
+pub fn reset_for_test() {
+    if let Some(store) = store_path() {
+        let _ = std::fs::remove_file(store);
+    }
+}
+
 /// Put `path` first in the stored list and return the new list.
 pub fn add(path: &Path) -> Vec<PathBuf> {
     let mut list = load();

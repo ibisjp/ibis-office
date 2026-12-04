@@ -92,6 +92,7 @@ pub(super) fn parse_treemap(source: &str) -> Treemap {
 }
 
 /// A leaf's value, or the sum below a section.
+// limit-ok: the tree of the indented lines of a text in memory (tests/limits_nesting.rs draws 3,000 levels)
 pub(super) fn tree_total(t: &Treemap, n: usize) -> f64 {
     let node = &t.nodes[n];
     if node.children.is_empty() {
@@ -103,6 +104,7 @@ pub(super) fn tree_total(t: &Treemap, n: usize) -> f64 {
 
 /// Squarified treemap (Bruls et al.): rectangles for `values` (in their order) filling the box.
 pub(super) fn squarify(values: &[f64], x: f32, y: f32, w: f32, h: f32) -> Vec<(f32, f32, f32, f32)> {
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = vec![(x, y, 0.0, 0.0); values.len()];
     let total: f64 = values.iter().sum();
     if total <= 0.0 || w <= 0.0 || h <= 0.0 {

@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Value sorting with ordered column keys on a captured worksheet range.
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
@@ -24,7 +24,7 @@ pub(crate) enum LevelKey {
 pub(crate) const SORT_REALTIME_KEY: &str = "xlsx.sort.realtime";
 
 /// Re-sorts when a text box of the panel is edited (typing, or a range picked on the sheet).
-fn watch_input(input: &Entity<InputState>, window: &mut Window, cx: &mut Context<SlideEditor>) {
+fn watch_input(input: &Entity<InputState>, window: &mut Window, cx: &mut Context<BaseEditor>) {
     cx.subscribe_in(input, window, |editor, _, event: &InputEvent, _, cx| {
         if matches!(event, InputEvent::Change) {
             editor.sort_changed(cx);
@@ -79,7 +79,7 @@ fn range(text: &str) -> Option<CellRange> {
 fn column_input(
     column: u32,
     window: &mut Window,
-    cx: &mut Context<SlideEditor>,
+    cx: &mut Context<BaseEditor>,
 ) -> Entity<InputState> {
     let input = cx.new(|cx| InputState::new(window, cx).placeholder(crate::shell::i18n::text("_xlsx.column-a-b")));
     let name = ibis_doc_model::cell_name(column, 0);
@@ -91,14 +91,14 @@ fn column_input(
 }
 fn custom_list_input(
     window: &mut Window,
-    cx: &mut Context<SlideEditor>,
+    cx: &mut Context<BaseEditor>,
 ) -> Entity<InputState> {
     let input = cx.new(|cx| InputState::new(window, cx).placeholder(crate::shell::i18n::text("_xlsx.e-g-sun-mon-tue-wed-thu-fri-sat")));
     watch_input(&input, window, cx);
     input
 }
 #[ibis_office_macros::editor_ext(SortEdit)]
-impl SlideEditor {
+impl BaseEditor {
  /// Excel's "Copy Level": the level is duplicated right below itself.
  pub(crate) fn copy_sort_level(&mut self,i:usize,w:&mut Window,cx:&mut Context<Self>){
   let Some(p)=self.wb().sort_edit.as_ref()else{return;};
@@ -143,7 +143,7 @@ impl SlideEditor {
   }
   Some(super::dedupe_edit::column_name(next))
  }
- pub(crate) fn open_sort_level(&mut self,index:Option<usize>,w:&mut Window,cx:&mut Context<Self>){
+ pub fn open_sort_level(&mut self,index:Option<usize>,w:&mut Window,cx:&mut Context<Self>){
   self.cancel_table_reorder(w,cx);
   let new=index.is_none();
   if new {let column=self.wb().sort_edit.as_ref().and_then(|p|self.resolve_sort_range(&p.range.read(cx).value()).map(|r|(r.first_column+p.levels.len()as u32).min(r.last_column))).unwrap_or(0);let Some(p)=self.wb_mut().sort_edit.as_mut()else{return;};let input=column_input(column,w,cx);let list=custom_list_input(w,cx);p.levels.push((input,true));p.keys.push(LevelKey::Value);p.custom_lists.push(list);}
@@ -159,7 +159,7 @@ impl SlideEditor {
  }
 }
 #[ibis_office_macros::editor_ext(SortEdit2)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn sort_by_selected_cell_color(&mut self, cx: &mut Context<Self>) {
         if self.protection_refuses(super::protection::Guarded::Sort, cx) {
             return;
@@ -536,7 +536,7 @@ impl SlideEditor {
                 h_flex()
                     .gap_2()
                     .flex_wrap()
-                    .child(mark(
+                    .child(crate::shell::chrome::checkbox_row("", [mark(
                         "header",
                         crate::shell::chrome::checkbox_button("sort-header",crate::shell::i18n::text("xlsx.sort.has-header"),p.header,false,cx.listener(|this,_,_,cx|{
                                 if let Some(p) = this.wb_mut().sort_edit.as_mut() {
@@ -545,8 +545,8 @@ impl SlideEditor {
                                 this.sort_changed(cx);
                             }))
                             .into_any_element(),
-                    ))
-                    .child(mark(
+                    )]))
+                    .child(crate::shell::chrome::checkbox_row("", [mark(
                         "match-case",
                         crate::shell::chrome::checkbox_button("sort-match-case",crate::shell::i18n::text("_shell.match-case"),p.match_case,false,cx.listener(|this,_,_,cx|{
                                 if let Some(p) = this.wb_mut().sort_edit.as_mut() {
@@ -555,15 +555,15 @@ impl SlideEditor {
                                 this.sort_changed(cx);
                             }))
                             .into_any_element(),
-                    ))
-                    .child(mark(
+                    )]))
+                    .child(crate::shell::chrome::checkbox_row("", [mark(
                         "realtime",
                         crate::shell::chrome::checkbox_button("sort-realtime",crate::shell::i18n::text("xlsx.sort-realtime"),realtime,false,cx.listener(|this,_,_,cx|{
                                 let on = !this.sort_realtime();
                                 this.set_sort_realtime(on, cx);
                             }))
                             .into_any_element(),
-                    )),
+                    )])),
             );
         // The headings (or column letters) of the range, and the colours and icons in it.
         let choices = self.sort_choices(p, cx);

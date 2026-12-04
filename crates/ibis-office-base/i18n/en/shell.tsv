@@ -45,9 +45,10 @@ help.help	Help
 help.shortcuts	Keyboard Shortcuts
 help.source-code	Source Code (AGPL)…
 help.about	About ibisOffice
-file.new.document	Document
-file.new.workbook	Spreadsheet
-file.new.presentation	Presentation
+file.new.document	Document (.docx)
+file.new.workbook	Spreadsheet (.xlsx)
+file.new.presentation	Presentation (.pptx)
+file.new.diagram	Drawing (.vsdx)
 file.open	Open…
 file.save	Save
 file.save-as	Save As…
@@ -660,6 +661,8 @@ _shell.new-document	New Document
 _shell.legend	Legend
 file.cannot-write	Can't write to {path}: {error}
 file.save-failed	Couldn't save: {error}
+file.save-failed-dialog	Failed to save the file.
+file.save-failed-detail	Details: {error}
 file.export-failed	Couldn't export: {error}
 file.new-failed	Couldn't create a new file: {error}
 file.copy-name	{name} copy.{ext}
@@ -719,6 +722,8 @@ start.recent	Recent Files
 start.recent-none	No Recent Files
 start.request	We Need Your Help
 start.request-body	ibisOffice is a free office suite. Its goal is complete accuracy with Word, Excel and PowerPoint files, both in the layout of what it draws and in the compatibility of the file structure.
+start.request-more	Show more
+start.request-less	Collapse
 start.request-report	If you find a bug or have a request, we would be grateful if you could report it on {link}.
 start.request-link	GitHub Issues
 _shell.stem-slide-slide-index-png	{stem}-Slide{slide_index}.png
@@ -774,11 +779,14 @@ shell.autorecover.recovered-name	[Recovered] {file_name}
 file.without-macros-done	Exported without macros: {path}
 settings.save	Save
 settings.trust	Trust Center
-settings.qat	Quick Access Toolbar
+settings.qat	Customize Toolbar
 settings.cmyk	CMYK Profile
 settings.save.autorecover	Save AutoRecover information every
 settings.save.interval	Interval
 settings.save.minutes	minutes
+settings.save.export-resolution	Resolution of exported pictures (PNG and others)
+settings.save.dpi	dpi
+settings.save.export-resolution-note	A picture is the page's size in inches times this resolution. A larger value makes a bigger picture and a slower export.
 settings.save.keep-unsaved	Keep the last autosaved version if I close without saving
 settings.save.backup	Always create a backup copy when saving over a workbook
 settings.save.note	The AutoRecover location and the backup format and location are in the File menu: AutoRecover Settings and Save Settings.
@@ -1113,7 +1121,6 @@ sidebar.filter	Filter
 sidebar.screen-reader	Screen Reader Navigation
 sidebar.read-aloud	Read Aloud
 sidebar.ink	Ink
-sidebar.customize-toolbar	Customize Toolbar
 sidebar.sort	Sort
 sidebar.edit-basics	Editing Basics
 sidebar.heading.left	Left pane
@@ -1196,6 +1203,8 @@ settings.spreadsheet.csv-font-default	Default (Yu Gothic)
 settings.spreadsheet.csv-font-size	Font size
 settings.spreadsheet.csv-font-size-unit	pt
 settings.spreadsheet.csv-note	The font and size the cells are shown in when a CSV (csv, tsv, txt) file is opened. Files already open do not change.
+settings.spreadsheet.csv-excel-compat	Convert values the way Excel does (dates, numbers, formulas)
+settings.spreadsheet.csv-excel-compat-note	Off (default): every field stays exactly as the file has it, so the file can be edited as plain CSV. On: `12/31` becomes a date, `=A1+B1` a formula and `007` the number 7, as in Excel. Applies to CSV, TSV and text files opened from now on; files already open do not change.
 shell.font-setup.title	Setup
 shell.font-setup.heading	Download Fonts
 shell.font-setup.col.name	Font Name
@@ -1278,6 +1287,7 @@ shell.web-pdf.print-opened	The PDF was opened in a new tab. Print it from the br
 shell.web-pdf.pictures-skipped	In the browser version the print settings for colour, frame, handouts, notes and outline do not apply to the PDF. The pages were made as they are
 shell.web-pdf.missing-glyphs	Could not get the font data, so {count} characters are missing from the PDF
 shell.host.export-not-allowed	Exporting in this format is turned off.
+shell.host.local-save-refused	The file was not saved to this computer.
 shell.infobar.signature.title	Digital Signature
 shell.infobar.signature.message	This document has digital signatures. Editing and saving it will remove them.
 shell.infobar.signature.inspect	Check Signatures…
@@ -1303,6 +1313,12 @@ shell.signature.trust.failed	the check failed
 shell.signature.report.digests	  Digests of the signed parts: {matched} of {total} match
 shell.signature.report.detail	  - {what}: {state}
 shell.signature.report.more	  - and {count} more
+shell.signature.report.uncovered	  Parts the signature does not list: {count} (Microsoft Office still calls such a file valid)
+shell.signature.report.uncovered-item	  - {what}
+shell.signature.report.content-type-changed	  Parts whose content type is not the signed one: {count}
+shell.signature.report.unlisted-relationships	  Relationships added after the signing: {count} (Microsoft Office calls such a file invalid)
+shell.signature.report.duplicate-names	  The file has two parts whose names differ only in case (not valid in a package): which of them is signed is not checked
+shell.signature.report.uncovered-by-all	Parts no signature of the file lists: {count}
 shell.signature.report.notice	What was checked: the signature value, the digests of the parts the signature covers, and the trust of the signing certificate (chain, revocation and validity period, judged by the OS trust store). Time stamps and whether the signature covers the whole document were not checked, so this is not a judgment that the signature is valid. To check the document after editing, save it and open the saved file again.
 shell.signature.result.consistent	the signature value and digests match
 shell.signature.result.mismatch	something does not match (the file may have been changed after it was signed)
@@ -1386,7 +1402,7 @@ toolbar.customize.popular	Common Commands
 toolbar.customize.set.align-h	Horizontal Alignment (left, centre, right and ▼)
 toolbar.customize.set.align-v	Vertical Alignment (top, middle, bottom and ▼)
 toolbar.customize.all-scenes	Add to all contexts
-settings.qat.customize	Customize Quick Access Toolbar
+settings.qat.customize	Customize Toolbar
 review.accessibility-check	Check Accessibility…
 review.compatibility-check	Check Compatibility…
 review.pii-check	Check for Leftover Personal Information…
@@ -1403,16 +1419,25 @@ dicom.insert.hint	Drag over the picture to add an area to black out. Drag an are
 dicom.insert.ranges	Areas to black out
 dicom.insert.none	There are no areas yet.
 dicom.insert.range-label	Area {no}   left {x}   top {y}   {width} × {height}
-dicom.insert.add	Add an Area
-dicom.insert.delete	Delete the Chosen Area
-dicom.insert.x	Left
-dicom.insert.y	Top
-dicom.insert.width	Width
-dicom.insert.height	Height
+dicom.rect.delete	Delete
 dicom.insert.strip-dates	Remove dates (study, series, acquisition and content dates)
 dicom.insert.extra-tags	More tags to remove
-dicom.insert.extra-tags-hint	For example: 0008,1040 0008,0070 (separate with spaces or ;. The patient's name, ID, birth date, institution and so on are always removed.)
-dicom.insert.bad-tags	Not read as tags (not removed): {tags}
+dicom.tags.open	Choose tags...
+dicom.tags.chosen	Tags chosen: {count} (the patient name, ID, birth date, institution and the like are always removed)
+dicom.tags.title	More tags to remove
+dicom.tags.hint	The checked tags are removed. Grey, checked rows are always removed. A mark (*) shows a tag that may identify someone.
+dicom.tags.search	Search (tag, name, VR, value, kind)
+dicom.tags.all	Select all / clear all
+dicom.tags.col.tag	Tag
+dicom.tags.col.name	Name
+dicom.tags.col.vr	VR
+dicom.tags.col.value	Value
+dicom.tags.col.kind	Kind
+dicom.tags.category.patient	Patient
+dicom.tags.category.institution	Institution
+dicom.tags.category.date	Date
+dicom.tags.category.device	Device
+dicom.tags.category.other	Other
 dicom.insert.size	Picture size: {width} × {height} pixels
 dicom.insert.note	For conference talks, case reports and research material. Not for diagnosis. Blacked-out areas are gone from the pixels; the original pixels are not kept in the document.
 dicom.insert.apply	Insert
@@ -1451,6 +1476,7 @@ shell.pdf.go	Go
 file.new-document	New Document
 file.new-workbook	New Spreadsheet
 file.new-presentation	New Presentation
+file.new-drawing	New Drawing
 file.close-window	Close Window
 window.minimize	Minimize
 app.services	Services
@@ -1460,9 +1486,98 @@ shell.action.close	Close
 pii.remove	Remove…
 pii.remove.what	To be removed: {slides} hidden slides, {sheets} hidden sheets, {notes} notes, {comments} comments.
 pii.remove.confirm	They are removed from the document. You can undo it. Continue?
+vsdx.read-only	Visio drawings are read-only.
+vsdx.preview	Visio preview · Read-only
+vsdx.page-error	This Visio page could not be displayed.
+vsdx.draft-unsupported	Visio export supports one page of rectangles, rounded rectangles, ellipses, diamonds, parallelograms, and straight connectors attached at both ends.
+vsdx.export-extension	Use the .vsdx file extension.
+edit.set-shape-label	Edit Diagram Labels…
+vsdx.no-editable-labels	This page has no editable plain-text labels.
+vsdx.edit-formatted-run	Edit within one formatting run
+vsdx.label-number	Page {page} · Label {n} / {total}
+vsdx.save-label-copy	Save VSDX Copy
+vsdx.keep-original	Choose a different path to preserve the original diagram.
+vsdx.label-copy-saved	Saved the updated VSDX copy.
+arrange.move-diagram-shapes	Move or reconnect shapes…
+vsdx.geometry-command-help	Page {page} · Use shape IDs (parent coordinates, inches, positive upward)
+vsdx.geometry-command-error	Enter move SHAPE DX DY or connect CONNECTOR begin/end TARGET.
+vsdx.close-geometry-first	Close the geometry editor before editing labels.
+vsdx.close-label-first	Close the label editor before editing geometry.
+vsdx.geometry-mode	Drawing editing mode
+vsdx.geometry-apply	Apply
+vsdx.geometry-applied	The preview has been updated. Save a copy to keep the changes.
+vsdx.geometry-discard	Discard changes
+vsdx.geometry-drop-target	Drag the endpoint onto a target shape.
+vsdx.geometry-drag-help	Drag a shape or a blue endpoint
+vsdx.hover-move	Drag to move this shape
+vsdx.hover-endpoint	Drag to reconnect this endpoint
+vsdx.hover-formula	A formula fixes this shape’s position
+vsdx.hover-connections	Moving this shape would break an unsupported connection
+vsdx.hover-unsupported	This shape cannot be dragged
+vsdx.stencil.title	Stencils
+vsdx.stencil.subtitle	Click to place & connect
+vsdx.stencil.section.shapes	Basic Flowchart
+vsdx.stencil.section.connectors	Connectors & Select
+vsdx.stencil.section.colors	Quick Fill
+vsdx.stencil.section.templates	Starter Templates
+vsdx.stencil.section.page	Page Size
+vsdx.page.paper.a3	A3
+vsdx.page.paper.a4	A4
+vsdx.page.paper.a5	A5
+vsdx.page.paper.b4	B4
+vsdx.page.paper.b5	B5
+vsdx.page.paper.letter	Letter
+vsdx.page.paper.legal	Legal
+vsdx.page.landscape	Landscape
+vsdx.page.portrait	Portrait
+vsdx.page.paper.custom	Custom
+vsdx.page-setup.title	Page Setup
+vsdx.page-setup.paper	Paper
+vsdx.page-setup.orientation	Orientation
+vsdx.page-setup.width	Width
+vsdx.page-setup.height	Height
+vsdx.page-setup.unit	mm
+vsdx.page-setup.open	Page Setup…
+vsdx.stencil.process	Process
+vsdx.stencil.decision	Decision
+vsdx.stencil.terminator	Start / End
+vsdx.stencil.rounded	Rounded Process
+vsdx.stencil.data	Data / I/O
+vsdx.stencil.box	Box
+vsdx.stencil.default.process	Process
+vsdx.stencil.default.decision	Decision
+vsdx.stencil.default.start	Start
+vsdx.stencil.default.end	End
+vsdx.stencil.default.rounded	Subprocess
+vsdx.stencil.default.data	Data
+vsdx.stencil.default.box	Item
+vsdx.stencil.auto-connect	Auto-connect
+vsdx.stencil.tool.select	Select Tool
+vsdx.stencil.tool.arrow	Arrow Connector
+vsdx.stencil.tool.double-arrow	Double-Arrow Connector
+vsdx.stencil.tool.line	Line Connector
+vsdx.template.basic-flow	Basic Flow (4 steps)
+vsdx.template.decision-flow	Decision Flow
+vsdx.template.step1	Step 1
+vsdx.template.step2	Step 2
+vsdx.template.approve	Approve
+vsdx.template.revise	Revise
+vsdx.guide.title	Create a Drawing
+vsdx.guide.step1	Click a stencil on the left to place a shape
+vsdx.guide.step2	Double-click any shape to edit its label
+vsdx.guide.step3	Connect shapes with connectors and save as .vsdx
+vsdx.drawing-1	Drawing 1
+_shell.drawing-1-vsdx	Drawing1.vsdx
+vsdx.page	Page
+file.save-format.vsdx	Drawing (.vsdx)
 xdw.read-only	DocuWorks documents are read-only.
 xdw.preview	DocuWorks preview · Read-only
 xdw.page-error	This DocuWorks page could not be displayed.
+xdw.error.invalid	This file cannot be read as a DocuWorks document.
+xdw.error.protected	This DocuWorks document is protected and cannot be opened.
+xdw.error.binder	This DocuWorks binder (.xbd) has no page to show.
+xdw.error.unsupported-drawing	The page has a drawing that is not supported.
+xdw.error.limit	This DocuWorks document is over the limits for reading.
 settings.document.marks	Formatting marks
 settings.document.marks-note	Choose the formatting marks a document window always shows. The ¶ button shows all of them, the ones not chosen here too.
 settings.spreadsheet.sheet-list	Sheet list
@@ -1471,7 +1586,12 @@ settings.spreadsheet.sheet-list-search-min-unit	sheets
 settings.spreadsheet.sheet-list-note	When the sheet list has its search box: with this many sheets or more (1 shows it always). The search does not tell full-width and half-width letters and digits, or upper and lower case, apart.
 settings.spreadsheet.grid	Grid
 settings.spreadsheet.limited-grid	Limited grid
-settings.spreadsheet.limited-grid-note	Shows only the used range and a few rows and columns beyond it. The grid grows when the selection comes near its edge. Off shows the whole grid, as before.
+settings.shapes.snap-to-grid	Snap shapes to the grid (the arrow keys move a selected shape to the next grid line)
+settings.spreadsheet.limited-grid-note	Shows a grid of a size of its own (5 columns and 10 rows for a new sheet) in place of the whole sheet. The + after the last column and below the last row makes it larger; pasting data larger than it does too. The size is kept in the file. Off shows the whole grid, as before.
+settings.spreadsheet.grid-default-columns	Columns of a new sheet
+settings.spreadsheet.grid-default-columns-unit	columns
+settings.spreadsheet.grid-default-rows	Rows of a new sheet
+settings.spreadsheet.grid-default-rows-unit	rows
 shell.back-to-start.label	Back to start
 shell.keyboard-toolbar.hide	Hide keyboard
 shell.keyboard-toolbar.undo	Undo
@@ -1513,11 +1633,310 @@ view.jtd-gallery-loading	Loading embedded images…
 view.jtd-no-embedded-images	No displayable embedded images were found. The body preview is unchanged.
 view.jtd-omitted-sheets	 {count} additional sheet(s) are not displayed or converted.
 view.jtd-omitted-objects	 {count} embedded-object storage(s) are not displayed or converted.
+view.jtd-omitted-frames	 The positions of {count} frame(s) are not restored (their text follows the body).
 file.jtd-read-only	Ichitaro documents are read-only
 file.edit-as-docx	Convert to a document (DOCX) and edit
 file.edit-as-docx-done	Converted to a document (DOCX). Unsupported formatting, images and some table lines are omitted. Save separately from the original Ichitaro file.
+file.save-extension-not-written	Saving as .{ext} is not supported. Save in another format (such as .docx).
 file.jtd-source-protected	Saving as an Ichitaro file is not supported. Save separately from the original file.
 file.export.docx	Document (DOCX) (preview; partial lines omitted)
 file.docx-done	Converted to a document (DOCX). Partial table lines, unsupported formatting and images are omitted.
 file.export.html	HTML (preview; partial lines omitted)
 file.html-done	Converted to HTML. Partial table lines, unsupported formatting and images are omitted.
+settings.ai	AI
+settings.associations	File associations
+settings.assoc.note	The files of the checked extensions are listed under "Open with ibisOffice", and Explorer shows their thumbnails (large icons) and previews drawn by ibisOffice. Unchecking one takes all of it away and gives back what another program (Office) had.
+settings.assoc.default-apps	Set default apps...
+settings.assoc.default-apps-note	The program a file opens with by default is chosen in Windows settings (ibisOffice cannot change it itself).
+settings.assoc.explorer	Explorer
+settings.assoc.thumbnail	Show thumbnails
+settings.assoc.preview	Show in the preview pane
+settings.assoc.formats	File formats and extensions
+settings.assoc.other	another program has it
+settings.assoc.windows-only	This page is for Windows.
+settings.assoc.docx	Document (Word format)
+settings.assoc.odt	Document (OpenDocument)
+settings.assoc.rtf	Rich text
+settings.assoc.markdown	Markdown
+settings.assoc.text	Text
+settings.assoc.xlsx	Spreadsheet (Excel format)
+settings.assoc.ods	Spreadsheet (OpenDocument)
+settings.assoc.csv	CSV, TSV
+settings.assoc.pptx	Presentation (PowerPoint format)
+settings.assoc.odp	Presentation (OpenDocument)
+settings.assoc.pdf	PDF
+settings.assoc.xps	XPS
+settings.assoc.ofd	OFD
+settings.assoc.xdw	DocuWorks
+settings.assoc.table-note	For each format, choose whether ibisOffice is listed under "Open with" in Explorer, and whether the thumbnails and the preview pane show what ibisOffice draws. A change takes effect at once. The app that opens a file by double-click (the default app) is chosen in Windows' settings.
+settings.assoc.col-format	Format
+settings.assoc.col-open	Open with
+settings.assoc.col-thumbnail	Thumbnail
+settings.assoc.col-preview	Preview
+settings.assoc.all	All
+settings.assoc.footnote	* Another app's (Microsoft Office, for example) thumbnails and previews are registered, so they are off by default. Turning them on replaces them with ibisOffice's; turning them off puts the other app's back.
+settings.assoc.aria-open	List ibisOffice under Open with for {format}
+settings.assoc.aria-thumbnail	Thumbnail of {format}
+settings.assoc.aria-preview	Preview of {format}
+settings.assoc.aria-all-open	List ibisOffice under Open with for all formats
+settings.assoc.aria-all-thumbnail	Thumbnails of all formats
+settings.assoc.aria-all-preview	Previews of all formats
+settings.assoc.mac-note	You can make ibisOffice the default app for opening the formats listed here in the Finder. macOS asks you to confirm. To put it back, select a file in the Finder, choose Get Info, and pick the app again under "Open with".
+settings.assoc.mac-old-os	On this Mac (macOS 11) an app cannot change the default app. Change it in the Finder: Get Info, "Open with".
+settings.assoc.mac-current	Default: 
+settings.assoc.mac-none	Default: none
+settings.assoc.mac-set-default	Make ibisOffice the default
+settings.assoc.mac-restore	Put back
+settings.assoc.android-note	On Android the system decides which app opens a format. Formats that ibisOffice has become the default of are undone on this screen ("Open by default").
+settings.assoc.android-open	Open "Open by default" settings
+shell.ai.settings.connections	AI connections
+shell.ai.settings.add	Add
+shell.ai.settings.empty	There are no AI connections. Add one to use the AI Assistant.
+shell.ai.table.name	Name
+shell.ai.table.service	Service
+shell.ai.table.status	Status
+shell.ai.table.delete	Delete
+shell.ai.status.connected	Connected
+shell.ai.status.untested	Not tested
+shell.ai.status.failed	Connection error
+shell.ai.status.no-variable	No variable
+shell.ai.service.openai	OpenAI
+shell.ai.service.claude	Claude
+shell.ai.service.gemini	Gemini
+shell.ai.service.compat	OpenAI-compatible
+shell.ai.service.env	Read from an environment variable
+shell.ai.apply.heading	When the AI changes the text
+shell.ai.send.heading	Send
+shell.ai.apply.ask	Show the changes and press Apply
+shell.ai.apply.auto	Apply without asking
+shell.ai.log.heading	Send log
+shell.ai.log.record	Record a send log
+shell.ai.log.open	Open the log
+shell.ai.log.folder-mac	Show in Finder
+shell.ai.log.folder-windows	Show in File Explorer
+shell.ai.log.folder-other	Open the folder
+shell.ai.log.delete	Delete the log
+shell.ai.log.note	Only when, where to, how many characters and which range were sent is kept. The contents of the document and the key are not.
+shell.ai.log.delete.title	Delete the send log
+shell.ai.log.delete.question	Delete the send log?
+shell.ai.log.delete.files	Log files: {count}, {size}
+shell.ai.log.delete.warning	This cannot be undone.
+shell.ai.delete.title	Delete the AI connection
+shell.ai.delete.message	Delete "{name}"? The key kept for it is removed too.
+shell.ai.dialog.title	Edit AI connection
+shell.ai.dialog.service	Service
+shell.ai.dialog.env	Variable
+shell.ai.dialog.name	Name
+shell.ai.dialog.url	URL
+shell.ai.dialog.key	API key
+shell.ai.dialog.model	Model
+shell.ai.dialog.model-candidates	Model choices
+shell.ai.dialog.model-choose	Choose from the list
+shell.ai.dialog.test	Test connection
+shell.ai.dialog.save	Save
+shell.ai.dialog.key-session	The key could not be saved on this PC, so it is remembered only until this app is closed.
+shell.ai.dialog.key-lost	The saved key cannot be opened (its seal file is missing or was changed). Type the key again.
+shell.ai.dialog.key-unset	The key is not set. Type the key.
+shell.ai.dialog.key-optional	The key may be empty.
+shell.ai.dialog.key-env-set	{name} is set (its value is not shown)
+shell.ai.dialog.key-env-unset	{name} is not set
+shell.ai.url-note	Only https:// or http://localhost on this PC can be used.
+shell.ai.url-note.private	This is an address on a private network. Check where it sends to.
+shell.ai.url-error.empty	Enter a URL.
+shell.ai.url-error.scheme	The URL must start with https://.
+shell.ai.url-error.no-host	The URL has no destination.
+shell.ai.url-error.credentials	A URL with a user name or password cannot be used.
+shell.ai.url-error.plain-http	http:// can only be used for a destination on this PC (localhost).
+shell.ai.url-error.malformed	The URL is not well formed.
+shell.ai.test.title	Test connection
+shell.ai.test.running	Checking the connection...
+shell.ai.test.ok	Connected ({model}, {millis} ms)
+shell.ai.test.ok-no-model	Connected ({millis} ms)
+shell.ai.test.ok-models	Connected ({count} models, {millis} ms)
+shell.ai.test.ok-unlisted	Connected ({model}, {millis} ms). The model is not in the service's list.
+shell.ai.save.question	There is a connection error. Save anyway?
+shell.ai.error.detail	Details: {detail}
+shell.ai.error.key	Cannot connect. The API key seems to be wrong.
+shell.ai.error.key-lost	The saved key cannot be opened. Type the key again in the connection settings.
+shell.ai.error.key-unset	The key is not set. Type the key in the connection settings.
+shell.ai.error.unreachable	Cannot connect. The destination cannot be reached.
+shell.ai.error.timeout	Cannot connect. There was no answer.
+shell.ai.error.tls	Cannot connect. A secure connection cannot be made.
+shell.ai.error.network	Cannot connect.
+shell.ai.error.not-found	Cannot connect. The destination or the model name was not found.
+shell.ai.error.model-not-found	Cannot connect. The model was not found. Choose one from the list of models the service has.
+shell.ai.error.model-not-found-detail	{model}: the service has {models}
+shell.ai.error.model-unusable	Cannot use this model. Choose another model.
+shell.ai.error.rate-limit	Cannot connect. There are too many requests. Try again later.
+shell.ai.error.busy	Cannot connect. The service is busy. Wait a little, or choose another model.
+shell.ai.error.server	Cannot connect. The service has an error.
+shell.ai.error.redirect	Cannot connect. Forwarding to another place is not accepted.
+shell.ai.error.other	Cannot connect.
+shell.ai.error.address	Cannot connect. The address cannot be used.
+shell.ai.error.no-variable	Cannot connect. The environment variable is not set.
+shell.ai.error.code	 ({code})
+xlsx.refresh-sbom-review	Refresh vulnerability review…
+xlsx.refresh-sbom-review-failed	Could not refresh vulnerability review: {error}
+xlsx.show-sbom-actions	Show findings requiring action…
+xlsx.show-sbom-actions-failed	Could not open the vulnerability action queue: {error}
+sidebar.ai-assistant	AI Assistant
+shell.ai.title-button	AI Assistant
+shell.ai.panel.empty-title	To use the AI Assistant
+shell.ai.panel.empty-note	Add an AI connection.
+shell.ai.panel.connect	Connection settings
+shell.ai.panel.connection-settings	Connection settings
+shell.ai.panel.empty-chat	Type a message.
+shell.ai.panel.placeholder	Type what you want the AI to do
+shell.ai.panel.send-key	{keys} to send
+shell.ai.panel.newline-key	{keys} for a new line
+shell.ai.panel.model-loading	Reading the models…
+shell.ai.panel.model-other	Type another model name…
+shell.ai.panel.model-placeholder	Model name, then Enter
+shell.ai.panel.model-list-failed	The service's model list could not be read: these are the usual models, or type another name.
+shell.ai.panel.send	Send
+shell.ai.dialog.key-show	Show the key
+shell.ai.dialog.key-hide	Hide the key
+shell.ai.panel.waiting	...
+shell.ai.panel.retry	Try again
+shell.ai.panel.stop	Stop
+shell.ai.error.too-long	Cannot send. There is too much to send. Narrow the range.
+shell.ai.error.too-long-detail	{characters} characters (the limit is {limit})
+shell.ai.error.service	The AI service returned an error.
+shell.ai.note.applied	Applied: {tool}
+shell.ai.note.read	Read: {what}
+shell.ai.note.working	Reading the document...
+shell.ai.proposal.title	Proposed changes ({count})
+shell.ai.proposal.apply	Apply
+shell.ai.proposal.reject	Discard
+shell.ai.proposal.undo-note	After applying, Undo takes them back.
+shell.ai.error.tool-limit	Stopped: the AI reached the limit of tool rounds.
+shell.ai.error.tool-limit-detail	Up to {rounds} rounds
+shell.ai.proposal.now	Now: {value}
+shell.ai.web-unavailable	The AI Assistant is not available in the browser version.
+shell.ai.service.bedrock	Amazon Bedrock
+shell.ai.dialog.region	Region
+shell.ai.dialog.aws-note	The AWS credentials are read when the connection is used, from the environment (AWS_ACCESS_KEY_ID and so on), the profile (AWS_PROFILE) or the aws sso login sign-in. They are not kept.
+shell.ai.error.aws-credentials	Cannot connect. The AWS credentials were not found.
+shell.ai.error.aws-sso-login	Cannot connect. Sign in to AWS (aws sso login).
+shell.ai.error.no-model	Cannot connect. Enter a model.
+settings.xml-views	XML view definitions
+settings.xml-views.note	Add .view.json files to this folder, then reopen the XML to apply a matching definition.
+settings.xml-views.open	Open View Definitions Folder
+settings.xml-views.unavailable	The application data folder is unavailable.
+settings.xml-views.failure	Could not open the view definitions folder ({error})
+xml-preview.definition-conflict	Shared XML view definitions conflict ({files}). Remove the extra definitions from the shared folder, then reopen the XML.
+xml-preview.title	XML preview
+xml-preview.read-only	Read-only preview
+xml-preview.close	Close
+shell.ai.panel.no-variable	{label} (no variable)
+shell.ai.dialog.format	API format
+shell.ai.dialog.effort	Reasoning effort
+shell.ai.format.auto	Auto
+shell.ai.format.chat	Chat Completions
+shell.ai.format.responses	Responses
+shell.ai.effort.none	Not specified
+settings.assoc.linux-note	Makes files of the formats you check open with ibisOffice. It writes ibisoffice.desktop in ~/.local/share/applications and the added associations of ~/.config/mimeapps.list (it does not change the default application; unchecking takes ibisOffice out of that type; other programs' settings are not touched).
+settings.assoc.file-manager	File manager
+settings.assoc.thumbnail-linux	Show ibisOffice thumbnails in the file manager
+settings.assoc.thumbnail-linux-note	Writes ibisoffice.thumbnailer in ~/.local/share/thumbnailers (read by Files, Nautilus, Nemo, Thunar and others). A thumbnail is a picture of the first page.
+settings.assoc.linux-failure	Could not write the associations ({error})
+settings.assoc.footnote-linux	* Another app's (LibreOffice, for example) thumbnailer already draws this format, so its thumbnail is off by default. Turning it on puts ibisOffice's thumbnailer in ~/.local/share/thumbnailers, which is read first; turning it off gives the other app's back.
+settings.region	Regional settings (reading numbers and dates)
+settings.region.system	Use System Setting
+settings.region.note	The decimal and thousands separators and the order of the date, for text read as a number or a date (typed text, CSV, VALUE, DATEVALUE and the like). As Excel does, it follows the computer's regional settings by default.
+settings.touch-mode	Touch operation
+settings.touch-mode.auto	Automatic (now: {now})
+settings.touch-mode.touch	Touch
+settings.touch-mode.mouse	Mouse
+settings.touch-mode.now-touch	touch
+settings.touch-mode.now-mouse	mouse
+settings.touch-mode.note	Whether the buttons and bars are made for fingers or for a mouse. Automatic follows the machine (a phone or tablet, the browser's main pointer, Windows' tablet mode) and what was used last: a finger turns it to touch once it is lifted, a mouse turns it back. Touch or Mouse fixes it.
+shell.ai.error.host-disabled	Cannot connect. Your administrator has not allowed the AI.
+shell.ai.error.host-unauthorized	Cannot connect. You are not allowed to use the AI.
+shell.ai.host-managed	Your administrator decides whether the AI Assistant can be used.
+shell.ai.panel.host-label	AI
+jtd.error.no-body	No Ichitaro body text was found (the document may have only pictures, or be in an unsupported form).
+jtd.error.not-container	This is not an Ichitaro file.
+pdf.page-error	This page could not be displayed.
+pdf.error.page-panic	An unexpected problem happened while reading the page.
+image.out-of-memory	Out of memory
+shell.save-loss.title	Confirm save
+shell.save-loss.message	An .{ext} file does not keep: {list}. Save as .{ext} anyway?
+shell.save-loss.continue	Continue
+pdf.copy-not-allowed	This PDF does not allow copying (open it with the owner password to copy).
+pdf.print-not-allowed	This PDF does not allow printing (open it with the owner password to print).
+_shell.odf-protected-unsupported	Password-protected OpenDocument files are not supported.
+_shell.hwp-protected-unsupported	Encrypted, distribution-only and DRM-protected HWP 5.0 files are not supported.
+_shell.ppt-protected	This PowerPoint 97-2003 (.ppt) presentation is protected with a password.
+_shell.xls-protected	This Excel 97-2003 (.xls) workbook is protected with a password.
+_shell.encryption-unsupported	This file's encryption ({what}) is not supported.
+_shell.encryption-damaged	The encrypted file cannot be read ({what}).
+settings.momentum	Coasting and bounce (for tuning)
+settings.momentum.note	The numbers of the movement after a flick and of the bounce at an end (a temporary setting for tuning; it is removed when the tuning is done). They take effect at once.
+settings.momentum.rubber-band	Rubber band coefficient (pull past an end)
+settings.momentum.deceleration	Deceleration (left per millisecond; smaller stops sooner)
+settings.momentum.fling-speed	Fastest fling (px/s)
+settings.momentum.cap-time	Time to slow to the fastest (s)
+settings.momentum.boost-ratio	Share of the fastest that arms the boost
+settings.momentum.boost-factor	Factor of the fastest for a boosted fling
+settings.momentum.spring-period	Period of the spring back (s)
+settings.momentum.reset	Reset to the defaults
+settings.momentum.release-limit	Limit of the speed at release (times the fastest)
+_shell.left-to-right-text-direction	Left-to-Right Text Direction
+_shell.right-to-left-text-direction	Right-to-Left Text Direction
+toolbar.customize.set.reading-order	Reading Order (left to right, right to left)
+shell.ai.verb.set	Changed: {object}
+shell.ai.verb.insert	Inserted: {object}
+shell.ai.verb.delete	Deleted: {object}
+shell.ai.verb.add	Added: {object}
+shell.ai.verb.copy	Copied: {object}
+shell.ai.verb.move	Moved: {object}
+shell.ai.verb.replace	Replaced: {object}
+shell.ai.verb.show	Shown: {object}
+shell.ai.verb.hide	Hidden: {object}
+shell.ai.verb.merge	Merged: {object}
+shell.ai.verb.apply	Applied: {object}
+shell.ai.object.sheet	sheet
+shell.ai.object.cells	cells
+shell.ai.object.text	text
+shell.ai.object.comment	comment
+shell.ai.object.chart	chart
+shell.ai.object.table	table
+shell.ai.object.slide	slide
+shell.ai.object.shape	shape
+shell.ai.object.rows	rows
+shell.ai.object.columns	columns
+shell.ai.object.table_cell	table cell
+shell.ai.object.document_properties	document properties
+shell.ai.object.picture	picture
+shell.ai.object.format	formatting
+shell.ai.object.page_setup	page setup
+shell.ai.object.name	name
+shell.ai.object.hyperlink	hyperlink
+shell.ai.object.conditional_format	conditional formatting
+shell.ai.object.animation	animation
+shell.ai.object.header_footer	header or footer
+shell.ai.object.text_box	text box
+shell.ai.object.watermark	watermark
+shell.ai.object.validation	data validation
+shell.ai.object.transition	transition
+shell.ai.object.notes	notes
+shell.ai.object.line	line
+shell.ai.object.fill	fill
+shell.ai.object.sql_query	SQL query
+shell.ai.did.other	Changed the document
+shell.ai.panel.to-bottom	Go to the latest message
+shell.ai.doing.set	Changing: {object}
+shell.ai.doing.insert	Inserting: {object}
+shell.ai.doing.delete	Deleting: {object}
+shell.ai.doing.add	Adding: {object}
+shell.ai.doing.copy	Copying: {object}
+shell.ai.doing.move	Moving: {object}
+shell.ai.doing.replace	Replacing: {object}
+shell.ai.doing.show	Showing: {object}
+shell.ai.doing.hide	Hiding: {object}
+shell.ai.doing.merge	Merging: {object}
+shell.ai.doing.apply	Applying: {object}
+shell.ai.doing.read	Reading: {object}
+shell.ai.doing.other	Working on the document
+shell.ai.progress.n	Processing {n}…

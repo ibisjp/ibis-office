@@ -51,15 +51,19 @@ struct W<'p> {
     fonts: std::collections::BTreeSet<String>,
     pictures: Vec<(String, Vec<u8>)>,
     picture_names: HashMap<u64, String>,
+    /// Properties added to every graphic style (a document's shapes: how the text goes round them, where they are anchored).
+    extra_graphic: String,
 }
 
 impl<'p> W<'p> {
     fn new(p: &'p Presentation) -> Self {
-        W { p, buckets: [Bucket::default(), Bucket::default()], current: 0, counter: 0, named: String::new(), named_names: HashMap::new(), fonts: Default::default(), pictures: Vec::new(), picture_names: HashMap::new() }
+        W { p, buckets: [Bucket::default(), Bucket::default()], current: 0, counter: 0, named: String::new(), named_names: HashMap::new(), fonts: Default::default(), pictures: Vec::new(), picture_names: HashMap::new(), extra_graphic: String::new() }
     }
 
     /// The automatic style of a family with these properties (made once).
     fn style(&mut self, prefix: &str, family: &str, parent: Option<&str>, body: &str) -> String {
+        let body = if family == "graphic" && !self.extra_graphic.is_empty() { body.replacen("<style:graphic-properties ", &format!("<style:graphic-properties {} ", self.extra_graphic), 1) } else { body.to_string() };
+        let body = body.as_str();
         let key = format!("{family}|{}|{body}", parent.unwrap_or(""));
         if let Some(n) = self.buckets[self.current].names.get(&key) {
             return n.clone();
@@ -1046,4 +1050,54 @@ pub fn write(presentation: &Presentation) -> Result<Vec<u8>, Error> {
         put(name, data)?;
     }
     zip.finish().map_err(|e| Error::new(format!("{e}")))
+}
+
+
+/// The shapes of a text document written the way a presentation's are (`shape_xml`: text boxes, preset shapes, lines, pictures with their fills, lines, shadows and text), for `odt_write`: one
+/// implementation of a shape in the two writers. The automatic styles, the named styles, the fonts and the picture files are collected here for the document's parts.
+pub(crate) struct SharedShapes<'p> {
+    w: W<'p>,
+}
+
+impl<'p> SharedShapes<'p> {
+    pub(crate) fn new(p: &'p Presentation) -> Self {
+        let mut w = W::new(p);
+        // Names that the document writer's own styles (P1, T1 …) do not take.
+        w.counter = 100_000;
+        Self { w }
+    }
+
+    /// `shape` (its frame: size, and the offset of its place) as the element of a shape; `graphic` is added to its graphic style and `attrs` to the element.
+    pub(crate) fn shape(&mut self, shape: &Shape, graphic: &str, attrs: &str, out: &mut String) {
+        self.w.extra_graphic = graphic.to_string();
+        let mut tmp = String::new();
+        shape_xml(&mut self.w, &HashMap::new(), shape, &mut tmp);
+        self.w.extra_graphic.clear();
+        // The attributes go in the first element's start tag.
+        match tmp.find(' ') {
+            Some(at) if !attrs.is_empty() => {
+                out.push_str(&tmp[..at]);
+                out.push(' ');
+                out.push_str(attrs);
+                out.push_str(&tmp[at..]);
+            }
+            _ => out.push_str(&tmp),
+        }
+    }
+
+    pub(crate) fn automatic_styles(&self) -> &str {
+        &self.w.buckets[0].xml
+    }
+
+    pub(crate) fn named_styles(&self) -> &str {
+        &self.w.named
+    }
+
+    pub(crate) fn fonts(&self) -> impl Iterator<Item = &String> {
+        self.w.fonts.iter()
+    }
+
+    pub(crate) fn pictures(&self) -> &[(String, Vec<u8>)] {
+        &self.w.pictures
+    }
 }

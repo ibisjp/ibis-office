@@ -113,6 +113,8 @@ impl Node {
 
 struct Builder {
     next_id: u32,
+    /// How many time nodes the one being written is inside (`write_node`).
+    depth: usize,
     /// Shapes whose text is animated, with their build group: for the build list.
     text_builds: BTreeSet<(u32, u32)>,
 }
@@ -583,6 +585,17 @@ fn behavior_node(rec: &Rec, n: &Node, id: u32, b: &mut Builder) -> Option<String
 
 /// The time node as an element (`p:par`, `p:seq`, `p:excl` or a behavior).
 fn write_node(rec: &Rec, b: &mut Builder) -> Option<String> {
+    // Time nodes inside time nodes without end (a damaged file) are not written past `MAX_ELEMENT_NESTING`, the limit of nested parts (GitHub issues #350, #351).
+    if b.depth > ibis_ooxml::nesting::MAX_ELEMENT_NESTING {
+        return None;
+    }
+    b.depth += 1;
+    let written = write_node_inside(rec, b);
+    b.depth -= 1;
+    written
+}
+
+fn write_node_inside(rec: &Rec, b: &mut Builder) -> Option<String> {
     let n = read_node(rec);
     let id = b.next_id;
     b.next_id += 1;
@@ -784,7 +797,7 @@ fn filter_is_instant(a: &Anim) -> bool {
 pub(crate) fn timing_xml(blob: &[u8]) -> Option<String> {
     let all = records(blob);
     let root = all.iter().find(|r| r.ty == EXT_TIME_NODE)?;
-    let mut b = Builder { next_id: 1, text_builds: BTreeSet::new() };
+    let mut b = Builder { next_id: 1, depth: 0, text_builds: BTreeSet::new() };
     let tree = write_node(root, &mut b)?;
     let builds: String = b.text_builds.iter().map(|(spid, group)| format!(r#"<p:bldP spid="{spid}" grpId="{group}" build="p"/>"#)).collect();
     let list = if builds.is_empty() { String::new() } else { format!("<p:bldLst>{builds}</p:bldLst>") };
@@ -793,6 +806,29 @@ pub(crate) fn timing_xml(blob: &[u8]) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+
+    /// #350, #351: time nodes nested 50,000 deep (each holds the next, 8 bytes of header a level) are written on a thread of 2 MiB without overflowing its stack.
+    #[test]
+    fn time_nodes_nested_without_end_do_not_overflow_the_stack() {
+        const DEEP: usize = 50_000;
+        let mut data = Vec::with_capacity(DEEP * 8);
+        for level in 0..DEEP {
+            data.extend_from_slice(&0x000Fu16.to_le_bytes());
+            data.extend_from_slice(&EXT_TIME_NODE.to_le_bytes());
+            data.extend_from_slice(&(((DEEP - 1 - level) * 8) as u32).to_le_bytes());
+        }
+        std::thread::Builder::new()
+            .stack_size(2 * 1024 * 1024)
+            .spawn(move || {
+                let (root, _) = crate::ppt::records(&data).first().copied().map(|r| (r, ())).expect("the outer node");
+                let mut b = Builder { next_id: 1, depth: 0, text_builds: BTreeSet::new() };
+                let _ = write_node(&root, &mut b);
+                assert!(b.next_id <= ibis_ooxml::nesting::MAX_ELEMENT_NESTING as u32 + 3, "{} nodes were written", b.next_id);
+            })
+            .unwrap()
+            .join()
+            .expect("the writing did not overflow the stack");
+    }
     use super::*;
 
     fn rec(ver: u8, inst: u16, ty: u16, body: &[u8]) -> Vec<u8> {

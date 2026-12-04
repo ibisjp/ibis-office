@@ -11,7 +11,7 @@ use gpui_kit::*;
 use ibis_doc_model::{FlowCommand, FlowPos, FlowRunKind, RubyAlign};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The panel's field.
@@ -22,7 +22,7 @@ pub struct RubyState {
 }
 
 #[ibis_office_macros::editor_ext(RubyPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// The selection in one paragraph: its paragraph, offsets and text, and
     /// the ruby run it is (if it is exactly one).
     fn ruby_selection(&self) -> Option<(u32, usize, usize, String, Option<FlowRunKind>)> {
@@ -77,7 +77,7 @@ impl SlideEditor {
             commands.push(FlowCommand::InsertField { at: FlowPos::new(para, from), kind });
             1
         };
-        if self.run_flow(commands, cx)
+        if crate::document_values::INSERT_RUBY.run(self, commands, cx)
             && let Some(state) = self.doc_state_mut()
         {
             state.anchor = Some(FlowPos::new(para, from));
@@ -99,7 +99,7 @@ impl SlideEditor {
         }
         let kind = FlowRunKind::Field { instruction: format!("EQ \\o\\ac({enclosure},{text})"), shown: String::new() };
         let commands = vec![FlowCommand::Delete { from: FlowPos::new(para, from), to: FlowPos::new(para, to) }, FlowCommand::InsertField { at: FlowPos::new(para, from), kind }];
-        if self.run_flow(commands, cx)
+        if crate::document_values::ENCLOSE_CHARACTERS.run(self, commands, cx)
             && let Some(state) = self.doc_state_mut()
         {
             state.anchor = Some(FlowPos::new(para, from));
@@ -119,7 +119,7 @@ impl SlideEditor {
             FlowCommand::Delete { from: FlowPos::new(para, from), to: FlowPos::new(para, to) },
             FlowCommand::InsertText { at: FlowPos::new(para, from), text, format: None },
         ];
-        if self.run_flow(commands, cx)
+        if crate::document_values::REPLACE_RANGE_TEXT.run(self, commands, cx)
             && let Some(state) = self.doc_state_mut()
         {
             state.anchor = Some(FlowPos::new(para, from));

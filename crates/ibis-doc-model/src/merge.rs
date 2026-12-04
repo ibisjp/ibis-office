@@ -306,6 +306,7 @@ pub fn merge_field_placeholder(name: &str) -> String {
 
 /// The fields of `doc`'s main text (their names, in the order they are first used).
 pub fn merge_fields_used(doc: &FlowDocument) -> Vec<String> {
+    // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
     fn walk(blocks: &[Block], out: &mut Vec<String>) {
         for b in blocks {
             match b {
@@ -422,6 +423,7 @@ fn fill_paragraph(p: &mut FlowParagraph, value: &dyn Fn(&str) -> Option<String>)
 
 /// Whether a `SKIPIF` field in `blocks` holds for the record `value` gives (`SKIPIF { MERGEFIELD 氏名 } = ""`): that
 /// record is left out of the letters.
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 fn skipped(blocks: &[Block], value: &dyn Fn(&str) -> Option<String>) -> bool {
     blocks.iter().any(|b| match b {
         Block::Paragraph(p) => p.runs.iter().any(|r| {
@@ -436,6 +438,7 @@ fn skipped(blocks: &[Block], value: &dyn Fn(&str) -> Option<String>) -> bool {
 
 /// `blocks` with the fields of record `*record` of `records` (the values of `fields`), going on to the next record after
 /// each `NEXT` (`NEXTIF`): several records on one page, as for labels.
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 fn fill_blocks_sequence(blocks: &mut [Block], fields: &[String], records: &[Vec<String>], map: &[FieldMapData], record: &mut usize) {
     for b in blocks {
         match b {
@@ -504,6 +507,7 @@ fn has_next(b: &Block) -> bool {
     }
 }
 
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 fn fill_blocks(blocks: &mut [Block], value: &dyn Fn(&str) -> Option<String>) {
     for b in blocks {
         match b {
@@ -1139,11 +1143,13 @@ pub fn label_sheet_table(preset: LabelPreset, address_format: &str, next_id: &mu
     let table_id = *next_id;
     *next_id += 1;
 
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut table_rows = Vec::with_capacity(rows);
     for r in 0..rows {
         let row_id = *next_id;
         *next_id += 1;
 
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         let mut cells = Vec::with_capacity(cols);
         for c in 0..cols {
             let cell_id = *next_id;
@@ -1214,6 +1220,7 @@ pub fn label_sheet_table(preset: LabelPreset, address_format: &str, next_id: &mu
     FlowTable {
         id: table_id,
         borders: [None; 6],
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         columns: vec![cell_w; cols],
         indent: 0,
         align: FlowAlign::Center,

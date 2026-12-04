@@ -6,7 +6,7 @@
 use super::*;
 use gpui_kit::component::input::{InputEvent, InputState};
 
-type Change = Rc<dyn Fn(&mut SlideEditor, f32, &mut Window, &mut Context<SlideEditor>)>;
+type Change = Rc<dyn Fn(&mut BaseEditor, f32, &mut Window, &mut Context<BaseEditor>)>;
 
 #[derive(IntoElement)]
 pub struct NumberStepper {
@@ -19,7 +19,7 @@ pub struct NumberStepper {
     unit: SharedString,
     candidates: &'static [f32],
     plain: bool,
-    editor: WeakEntity<SlideEditor>,
+    editor: WeakEntity<BaseEditor>,
     changed: Change,
     /// The input is owned by the caller (the toolbar's font size): the stepper neither fills it nor listens to it.
     bound: Option<Entity<InputState>>,
@@ -46,14 +46,14 @@ pub struct StepperPopup {
 pub fn number_stepper(
     id: impl Into<SharedString>,
     value: f32,
-    cx: &Context<SlideEditor>,
-    changed: impl Fn(&mut SlideEditor, f32, &mut Window, &mut Context<SlideEditor>) + 'static,
+    cx: &Context<BaseEditor>,
+    changed: impl Fn(&mut BaseEditor, f32, &mut Window, &mut Context<BaseEditor>) + 'static,
 ) -> NumberStepper {
     NumberStepper { id: id.into(), value, step: 0.5, min: 0., max: f32::MAX, decimals: 1, unit: SharedString::default(), candidates: &[], plain: false, editor: cx.weak_entity(), changed: Rc::new(changed), bound: None, disabled: false, value_width: px(72.), tooltips: None, on_minus: None, on_plus: None, on_commit: None, popup: None }
 }
 
 /// A stepper over an input the caller owns (and keeps in step with its value): [`NumberStepper::on_step`] says what [-] and [+] do.
-pub fn bound_number_stepper(id: impl Into<SharedString>, input: &Entity<InputState>, editor: &WeakEntity<SlideEditor>) -> NumberStepper {
+pub fn bound_number_stepper(id: impl Into<SharedString>, input: &Entity<InputState>, editor: &WeakEntity<BaseEditor>) -> NumberStepper {
     NumberStepper { id: id.into(), value: 0., step: 0.5, min: 0., max: f32::MAX, decimals: 1, unit: SharedString::default(), candidates: &[], plain: false, editor: editor.clone(), changed: Rc::new(|_, _, _, _| {}), bound: Some(input.clone()), disabled: false, value_width: px(72.), tooltips: None, on_minus: None, on_plus: None, on_commit: None, popup: None }
 }
 
@@ -92,12 +92,15 @@ impl RenderOnce for NumberStepper {
         let text = stepper_text(self.value, self.decimals);
         let initial = text.clone();
         let bound = self.bound.is_some();
-        let owned = window.use_keyed_state(SharedString::from(format!("{}-input", self.id)), cx, move |w, cx| {
-            let mut i = InputState::new(w, cx);
-            i.set_value(initial, w, cx);
-            i
-        });
-        let input = self.bound.clone().unwrap_or_else(|| owned.clone());
+        // (A stepper over an input of the caller's keeps no input of its own: it was made and never used.)
+        let input = match self.bound.clone() {
+            Some(bound) => bound,
+            None => window.use_keyed_state(SharedString::from(format!("{}-input", self.id)), cx, move |w, cx| {
+                let mut i = InputState::new(w, cx);
+                i.set_value(initial, w, cx);
+                i
+            }).clone(),
+        };
         let subscribed = input.clone();
         let (editor, changed, min, max) = (self.editor.clone(), self.changed.clone(), self.min, self.max);
         let _subscription = window.use_keyed_state(SharedString::from(format!("{}-subscription", self.id)), cx, move |w, cx| {
@@ -125,7 +128,7 @@ impl RenderOnce for NumberStepper {
             let disabled = self.disabled || if bound { handler.is_none() } else { disabled };
             let tip = self.tooltips.as_ref().map(|(minus, plus)| if sign < 0. { minus.clone() } else { plus.clone() });
             action_button(SharedString::from(format!("{}-{suffix}", self.id)))
-                .ghost().xsmall().w(px(26.)).h(px(28.)).px_0().disabled(disabled)
+                .ghost().xsmall().w(px(ibis_office_base::touch_mode::control_size(26.))).h(px(super::button_height())).px_0().disabled(disabled)
                 .when_some(tip, |b, tip| b.tooltip(tip))
                 .child(icon(name, 16., if disabled { disabled_color() } else { rgb(TEXT).into() }))
                 .on_click(move |_, w, cx| {
@@ -137,9 +140,19 @@ impl RenderOnce for NumberStepper {
         let open = window.use_keyed_state(SharedString::from(format!("{}-open", self.id)), cx, |_, _| false);
         let is_open = *open.read(cx);
         let border = if focused { PRIMARY_BUTTON_BG } else { BORDER };
+        // The box is as wide as its widest value and its unit need, in this language and font (the unit is a word of the language: 分, minutes, Minuten, دقائق), and no narrower than what the caller asked for: a
+        // value cut by the unit beside it (`15 minutes` shown as `1 minutes`) is no value.
+        let box_width = if self.unit.is_empty() {
+            self.value_width
+        } else {
+            let shown = |t: &str| super::dropdown_list::label_width(window, t, 14.);
+            let widest = [text.clone(), stepper_text(self.min, self.decimals), stepper_text(if self.max < 1.0e7 { self.max } else { self.value }, self.decimals)].iter().map(|t| shown(t)).fold(0.0f32, f32::max);
+            // The box's two borders and its padding (`px_1` both sides), the gap to the unit, and a little for the caret after the digits.
+            self.value_width.max(px((widest + shown(&self.unit) + 2.0 + 8.0 + 4.0 + 4.0).ceil()))
+        };
         let value_box = div()
             .id(SharedString::from(format!("{}-box", self.id)))
-            .relative().flex().flex_none().items_center().w(self.value_width).h(px(26.)).px_1().gap_1()
+            .relative().flex().flex_none().items_center().w(box_width).h(px(ibis_office_base::touch_mode::control_height(26.))).px_1().gap_1()
             .border_1().border_color(rgb(border)).rounded(px(4.))
             .when(!self.plain, |d| d.bg(rgb(0xffffff)))
             .when_some(self.on_commit.clone(), |d, commit| {
@@ -179,12 +192,12 @@ impl RenderOnce for NumberStepper {
                 }
             })
             .child(canvas(|_, _, _| (), {
-                #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+                #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                 let key = format!("{}-edit", self.id);
                 move |bounds, _, _, _| {
-                    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+                    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                     crate::scenario::button_probe::record_bounds(&key, bounds);
-                    #[cfg(not(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows))))]
+                    #[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
                     let _ = bounds;
                 }
             }).absolute().inset_0())
@@ -202,7 +215,7 @@ impl RenderOnce for NumberStepper {
                 .on_open_change(move |o, w, cx| open_changed(*o, w, cx))
                 .content(move |_, w, cx| content(w, cx))
                 .into_any_element();
-            let caret = action_button(SharedString::from(format!("{}-caret", self.id))).ghost().xsmall().w(px(TOOLBAR_CARET_WIDTH)).h(px(28.)).px_0()
+            let caret = action_button(SharedString::from(format!("{}-caret", self.id))).ghost().xsmall().w(px(super::toolbar_caret_width())).h(px(super::button_height())).px_0()
                 .disabled(disabled)
                 .child(icon("arrow_drop_down", 16., if disabled { disabled_color() } else { rgb(TEXT).into() }))
                 .on_click(move |_, w, cx| toggle(w, cx))
@@ -216,7 +229,7 @@ impl RenderOnce for NumberStepper {
                 .anchor(Anchor::TopLeft)
                 .open(is_open)
                 .trigger(
-                    action_button(SharedString::from(format!("{}-caret", self.id))).ghost().xsmall().w(px(TOOLBAR_CARET_WIDTH)).h(px(28.)).px_0()
+                    action_button(SharedString::from(format!("{}-caret", self.id))).ghost().xsmall().w(px(super::toolbar_caret_width())).h(px(super::button_height())).px_0()
                         .child(icon("arrow_drop_down", 16., rgb(TEXT).into()))
                         .on_click(move |_, _, cx| { open_toggle.update(cx, |o, cx| { *o = !*o; cx.notify(); }); }),
                 )
@@ -239,7 +252,7 @@ impl RenderOnce for NumberStepper {
                 .into_any_element()
         });
         let (anchor, custom_caret) = custom.unzip();
-        h_flex().h(px(28.)).flex_none().items_center()
+        h_flex().h(px(super::button_height())).flex_none().items_center()
             .children(anchor)
             .child(button("minus", "remove", -1., self.value <= self.min))
             .child(value_box)

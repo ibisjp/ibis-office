@@ -1,0 +1,3129 @@
+# ibisOffice UI text (Hindi): xlsx. key<TAB>text (shell/i18n.rs).
+xlsx.sort	सीमा क्रमबद्ध करें
+xlsx.delete-row	पंक्ति हटाएँ
+xlsx.delete-column	कॉलम हटाएँ
+xlsx.delete-cells	सेल हटाएँ…
+xlsx.rename-sheet	शीट का नाम बदलें…
+xlsx.duplicate-sheet	शीट की प्रतिलिपि बनाएँ
+xlsx.hide-sheet	शीट छिपाएँ
+xlsx.delete-sheet	शीट हटाएँ
+xlsx.freeze	फ़्रीज़ करें
+xlsx.freeze-panes	फ़्रीज़ पेन
+xlsx.unfreeze-panes	फ़्रीज़ पेन हटाएँ
+xlsx.freeze-at-selection	चयन पर फ़्रीज़ पेन
+xlsx.freeze-top-row	ऊपर की पंक्ति फ़्रीज़ करें
+xlsx.freeze-first-column	पहला कॉलम फ़्रीज़ करें
+xlsx.print-area-menu	प्रिंट क्षेत्र
+xlsx.set-print-area	प्रिंट क्षेत्र सेट करें
+xlsx.print-area-add	प्रिंट क्षेत्र में जोड़ें
+xlsx.clear-print-area	प्रिंट क्षेत्र साफ़ करें
+xlsx.cell-link-open	हाइपरलिंक खोलें
+xlsx.cell-link-edit	हाइपरलिंक संपादित करें…
+xlsx.cell-link-remove	हाइपरलिंक हटाएँ
+xlsx.ruler	रूलर
+xlsx.ruler-unit	रूलर इकाइयाँ
+xlsx.ruler-unit.cm	सेंटीमीटर (cm)
+xlsx.ruler-unit.mm	मिलीमीटर (mm)
+xlsx.ruler-unit.inch	इंच (in)
+xlsx.ruler-unit.point	पॉइंट (pt)
+xlsx.ruler-unit.pica	पाइका (pica)
+xlsx.gridlines	ग्रिडलाइन दिखाएँ
+xlsx.headings	शीर्षक दिखाएँ
+xlsx.formula-bar	सूत्र बार दिखाएँ
+xlsx.show-formulas	सूत्र दिखाएँ
+xlsx.show-zeros	शून्य दिखाएँ
+xlsx.hide-ink	इंक छिपाएँ
+xlsx.normal-view	सामान्य
+xlsx.page-break-preview	पृष्ठ विराम पूर्वावलोकन
+xlsx.page-layout	पृष्ठ लेआउट
+xlsx.clear-filter	फ़िल्टर साफ़ करें
+xlsx.name-manager	नाम प्रबंधक
+xlsx.define-name	नाम परिभाषित करें…
+xlsx.page-setup	पृष्ठ सेटअप…
+xlsx.margins	हाशिए
+xlsx.header-footer	हेडर & फ़ुटर…
+xlsx.spelling.check	वर्तनी…
+xlsx.spelling	वर्तनी…
+xlsx.insert-link	लिंक सम्मिलित करें…
+xlsx.insert-symbol	प्रतीक…
+xlsx.logical-functions	तार्किक फ़ंक्शन
+xlsx.datetime-functions	दिनांक & समय फ़ंक्शन
+xlsx.fn.ifs	IFS
+xlsx.fn.iferror	IFERROR
+xlsx.fn.and	AND
+xlsx.fn.or	OR
+xlsx.fn.not	NOT
+xlsx.underline-menu	रेखांकन
+xlsx.underline-single	एकल रेखांकन
+xlsx.underline-double	दोहरा रेखांकन
+xlsx.screenshot	स्क्रीनशॉट
+xlsx.screenshot.available-windows	उपलब्ध विंडो
+xlsx.screenshot.clipping	स्क्रीन क्लिपिंग…
+xlsx.screenshot.clipboard	क्लिपबोर्ड से स्क्रीनशॉट
+xlsx.insert.screenshot	स्क्रीनशॉट
+xlsx.insert.screenshot.available-windows	उपलब्ध विंडो
+xlsx.insert.screenshot.clipping	स्क्रीन क्लिपिंग…
+xlsx.insert.screenshot.clipboard	क्लिपबोर्ड से स्क्रीनशॉट
+xlsx.zoom-selection	चयन पर ज़ूम
+xlsx.custom-views	कस्टम दृश्य…
+xlsx.hide-window	विंडो छिपाएँ
+xlsx.unhide-window	विंडो दिखाएँ…
+xlsx.insert-row-above	ऊपर पंक्ति सम्मिलित करें
+xlsx.insert-row-below	नीचे पंक्ति सम्मिलित करें
+xlsx.insert-column-left	बाईं ओर कॉलम सम्मिलित करें
+xlsx.insert-column-right	दाईं ओर कॉलम सम्मिलित करें
+xlsx.insert-cells	सेल सम्मिलित करें…
+xlsx.insert-sheet	नई शीट
+xlsx.insert-table	तालिका…
+xlsx.chart-format	चार्ट फ़ॉर्मैट…
+xlsx.filter	फ़िल्टर बनाएँ
+xlsx.protect	शीट और सीमाएँ सुरक्षित करें
+xlsx.named-ranges	नामित सीमाएँ
+xlsx.validation	डेटा सत्यापन
+xlsx.validation.circle-invalid	अमान्य डेटा घेरें
+xlsx.validation.clear-circles	सत्यापन घेरे साफ़ करें
+xlsx.split-text	टेक्स्ट को कॉलम में विभाजित करें
+xlsx.cell-styles	सेल शैलियाँ
+xlsx.new-cell-style	नई सेल शैली…
+xlsx.new-cell-style-title	नई सेल शैली
+conditional.expression	सूत्र सही है
+xlsx.header-clear	सामग्री साफ़ करें
+xlsx.header-clear-formats	फ़ॉर्मैट साफ़ करें
+xlsx.fill-none	कोई भरण नहीं
+xlsx.number-format-custom	कस्टम…
+xlsx.merge-center	मर्ज करें & केंद्र करें
+xlsx.merge-across	पंक्ति में मर्ज करें
+xlsx.merge	सेल मर्ज करें
+xlsx.unmerge	सेल अमर्ज करें
+xlsx.shrink	फ़िट करने के लिए सिकोड़ें
+xlsx.unhide-sheet	शीट दिखाएँ
+xlsx.tab-color-none	कोई रंग नहीं
+xlsx.move-sheet-left	शीट बाईं ओर ले जाएँ
+xlsx.move-sheet-right	शीट दाईं ओर ले जाएँ
+xlsx.split	विभाजित करें
+xlsx.sort-manage	क्रमबद्ध विकल्प…
+xlsx.remove-duplicates	डुप्लिकेट हटाएँ…
+xlsx.goto-destination	पर जाएँ
+xlsx.goto-no-destinations	(कोई परिभाषित नाम या इतिहास नहीं)
+xlsx.goto-type-name	नाम
+xlsx.goto-type-history	इतिहास
+xlsx.goto-special-button	विशेष…
+xlsx.goto-special	विशेष पर जाएँ…
+xlsx.text-to-columns	टेक्स्ट को कॉलम में बदलें…
+xlsx.sort-descending	सीमा क्रमबद्ध करें (अवरोही)
+xlsx.export-csv	CSV UTF-8 (.csv, वर्तमान शीट)
+xlsx.export-csv-sjis	CSV Shift_JIS (.csv, वर्तमान शीट)
+xlsx.export-tsv	टेक्स्ट TSV (.tsv, वर्तमान शीट)
+xlsx.export-ods	OpenDocument स्प्रेडशीट (.ods, पूरी कार्यपुस्तिका)
+xlsx.export-html	वेब पेज (.html, वर्तमान शीट)
+xlsx.insert-cells-right	सेल सम्मिलित करें (सेल दाईं ओर खिसकाएँ)
+xlsx.delete-cells-left	सेल हटाएँ (सेल बाईं ओर खिसकाएँ)
+xlsx.group	समूह
+xlsx.ungroup	समूह हटाएँ
+xlsx.collapse	विवरण छिपाएँ
+xlsx.expand	विवरण दिखाएँ
+xlsx.outline-summary-below	विवरण के नीचे सारांश पंक्तियाँ
+xlsx.outline-summary-right	विवरण के दाईं ओर सारांश कॉलम
+xlsx.conditional	सशर्त फ़ॉर्मैटिंग
+xlsx.paste-skip-blanks	खाली छोड़ें
+xlsx.clear-all	सब साफ़ करें
+xlsx.border-styles	बॉर्डर शैली
+xlsx.border-colors	बॉर्डर रंग
+xlsx.unhide-sheets	शीट दिखाएँ
+xlsx.tab-colors	टैब रंग
+xlsx.compatibility-version	गणना संगतता संस्करण
+xlsx.paste-special	विशेष पेस्ट करें
+xlsx.paste-special-dots	विशेष पेस्ट करें...
+xlsx.paste-comments	टिप्पणियाँ और नोट्स
+xlsx.paste-all-except-borders	बॉर्डर को छोड़कर सब
+xlsx.paste-column-widths	कॉलम की चौड़ाई
+xlsx.paste-formulas-and-number-formats	सूत्र और संख्या फ़ॉर्मैट
+xlsx.paste-values-and-number-formats	मान और संख्या फ़ॉर्मैट
+xlsx.paste-operation	संक्रिया
+xlsx.paste-none	कोई नहीं
+xlsx.paste-options	विकल्प
+_xlsx.light-gray	हल्का ग्रे
+_xlsx.sum	योग
+_xlsx.average	औसत
+_xlsx.count-numbers	संख्याएँ गिनें
+_xlsx.max	अधिकतम
+_xlsx.cannot-paste-here	यहाँ पेस्ट नहीं हो सकता
+_xlsx.copy-cells-first-to-use-paste-special	विशेष पेस्ट उपयोग करने के लिए पहले सेल कॉपी करें
+_xlsx.resolved	हल हो गया
+_xlsx.less-than	से कम
+_xlsx.less-than-or-equal-to	से कम या बराबर
+_xlsx.equal-to	बराबर
+_xlsx.not-equal-to	बराबर नहीं
+_xlsx.greater-than-or-equal-to	से अधिक या बराबर
+_xlsx.greater-than	से अधिक
+_xlsx.between	के बीच
+_xlsx.not-between	के बीच नहीं
+_xlsx.comparison-value-or-formula-e-g-10-a1-0	तुलना मान या सूत्र (जैसे 10, A1>0)
+_xlsx.second-comparison-value-or-formula	दूसरा तुलना मान या सूत्र
+_xlsx.the-sheet-or-rule-has-changed-reopen-it	शीट या नियम बदल गया है। फिर से खोलें।
+_xlsx.enter-a-valid-range-or-formula-and-a-6-digit-fil	मान्य सीमा या सूत्र और 6 अंकों का भरण रंग लिखें।
+_xlsx.update-rule	नियम अद्यतन करें
+_xlsx.add-rule	नियम जोड़ें
+_xlsx.add-as-copy	प्रति के रूप में जोड़ें
+_xlsx.delete-rules-in-selection	चयन में नियम हटाएँ
+_xlsx.stop-on	रोकें: चालू
+_xlsx.stop-off	रोकें: बंद
+_xlsx.number-format-custom	संख्या फ़ॉर्मैट (कस्टम)
+_xlsx.the-sheet-has-changed-reopen-it	शीट बदल गई है। फिर से खोलें।
+_xlsx.enter-a-valid-cell-range	मान्य सेल सीमा लिखें।
+_xlsx.select-at-least-one-column	कम से कम एक कॉलम चुनें।
+_xlsx.check-the-range-and-headers	सीमा और हेडर जाँचें।
+_xlsx.no-duplicate-values-were-found	कोई डुप्लिकेट मान नहीं मिला।
+_xlsx.copy-cells	सेल कॉपी करें
+_xlsx.fill-series	श्रृंखला भरें
+_xlsx.fill-formatting-only	केवल फ़ॉर्मैटिंग भरें
+_xlsx.fill-without-formatting	फ़ॉर्मैटिंग के बिना भरें
+_xlsx.fill-days	दिन भरें
+_xlsx.fill-weekdays	सप्ताह के दिन भरें
+_xlsx.fill-months	महीने भरें
+_xlsx.fill-years	वर्ष भरें
+_xlsx.cannot-fill-here	यहाँ भर नहीं सकते
+_xlsx.equals	बराबर
+_xlsx.does-not-equal	बराबर नहीं
+_xlsx.greater-than-2	से अधिक
+_xlsx.greater-than-or-equal-to-2	से अधिक या बराबर
+_xlsx.less-than-2	से कम
+_xlsx.less-than-or-equal-to-2	से कम या बराबर
+_xlsx.begins-with	से शुरू होता है
+_xlsx.does-not-begin-with	से शुरू नहीं होता
+_xlsx.ends-with	पर खत्म होता है
+_xlsx.does-not-end-with	पर खत्म नहीं होता
+_xlsx.contains	शामिल है
+_xlsx.does-not-contain	शामिल नहीं है
+_xlsx.after	के बाद
+_xlsx.on-or-after	या उसके बाद
+_xlsx.before	से पहले
+_xlsx.on-or-before	या उससे पहले
+_xlsx.tomorrow	कल
+_xlsx.today	आज
+_xlsx.yesterday	कल (बीता)
+_xlsx.next-week	अगला सप्ताह
+_xlsx.this-week	यह सप्ताह
+_xlsx.last-week	पिछला सप्ताह
+_xlsx.next-month	अगला महीना
+_xlsx.this-month	यह महीना
+_xlsx.last-month	पिछला महीना
+_xlsx.next-quarter	अगली तिमाही
+_xlsx.this-quarter	यह तिमाही
+_xlsx.last-quarter	पिछली तिमाही
+_xlsx.next-year	अगला वर्ष
+_xlsx.this-year	यह वर्ष
+_xlsx.last-year	पिछला वर्ष
+_xlsx.year-to-date	वर्ष की अब तक
+_xlsx.blanks	(खाली)
+_xlsx.search	खोजें
+_xlsx.enter-a-date-such-as-10-7-2026	10/7/2026 जैसी दिनांक लिखें।
+_xlsx.enter-a-value	मान लिखें।
+_xlsx.enter-a-number-from-1-to-100	1 से 100 के बीच संख्या लिखें।
+_xlsx.enter-a-number-from-1-to-500	1 से 500 के बीच संख्या लिखें।
+_xlsx.sort-ascending	आरोही क्रम में क्रमबद्ध करें
+_xlsx.sort-descending	अवरोही क्रम में क्रमबद्ध करें
+_xlsx.text-filters	टेक्स्ट फ़िल्टर
+_xlsx.sort-smallest-to-largest	सबसे छोटे से सबसे बड़े तक क्रमबद्ध करें
+_xlsx.sort-largest-to-smallest	सबसे बड़े से सबसे छोटे तक क्रमबद्ध करें
+_xlsx.number-filters	संख्या फ़िल्टर
+_xlsx.sort-oldest-to-newest	सबसे पुराने से सबसे नए तक क्रमबद्ध करें
+_xlsx.sort-newest-to-oldest	सबसे नए से सबसे पुराने तक क्रमबद्ध करें
+_xlsx.date-filters	दिनांक फ़िल्टर
+_xlsx.select-all-search-results	(सभी खोज परिणाम चुनें)
+_xlsx.select-all	(सभी चुनें)
+_xlsx.sort-by-cell-color	सेल रंग से क्रमबद्ध करें
+_xlsx.filter-by-cell-color	सेल रंग से फ़िल्टर करें
+_xlsx.sort-by-font-color	फ़ॉन्ट रंग से क्रमबद्ध करें
+_xlsx.filter-by-font-color	फ़ॉन्ट रंग से फ़िल्टर करें
+_xlsx.equals-2	बराबर…
+_xlsx.does-not-equal-2	बराबर नहीं…
+_xlsx.begins-with-2	से शुरू होता है…
+_xlsx.ends-with-2	पर खत्म होता है…
+_xlsx.contains-2	शामिल है…
+_xlsx.does-not-contain-2	शामिल नहीं है…
+_xlsx.greater-than-3	से अधिक…
+_xlsx.greater-than-or-equal-to-3	से अधिक या बराबर…
+_xlsx.less-than-3	से कम…
+_xlsx.less-than-or-equal-to-3	से कम या बराबर…
+_xlsx.before-2	से पहले…
+_xlsx.after-2	के बाद…
+_xlsx.between-2	के बीच…
+_xlsx.top-10	शीर्ष 10…
+_xlsx.above-average	औसत से ऊपर
+_xlsx.below-average	औसत से नीचे
+_xlsx.all-dates-in-the-period	अवधि की सभी दिनांक ▾
+_xlsx.all-dates-in-the-period-2	अवधि की सभी दिनांक ▸
+_xlsx.custom-filter	कस्टम फ़िल्टर…
+_xlsx.autofilter-options	स्वतः फ़िल्टर विकल्प
+_xlsx.none	(कोई नहीं)
+_xlsx.use-to-represent-any-single-character-use-to-rep	कोई एक अक्षर दर्शाने के लिए ? लिखें। अक्षरों की कोई भी श्रृंखला दर्शाने के लिए * लिखें।
+_xlsx.top-10-autofilter	शीर्ष 10 स्वतः फ़िल्टर
+_xlsx.top	शीर्ष ▾
+_xlsx.bottom	निचला ▾
+_xlsx.percent	प्रतिशत ▾
+_xlsx.items	आइटम ▾
+_xlsx.find-what	क्या खोजें
+_xlsx.replace-with	इससे बदलें
+_xlsx.include-formulas	सूत्र शामिल करें
+_xlsx.no-matching-cells-were-found	कोई मेल खाता सेल नहीं मिला।
+_xlsx.numbers	संख्याएँ
+_xlsx.column	कॉलम
+_xlsx.row	पंक्ति
+_xlsx.autofit-column-width	कॉलम की चौड़ाई स्वतः समायोजित करें
+_xlsx.autofit-row-height	पंक्ति की ऊँचाई स्वतः समायोजित करें
+_xlsx.https-or-sheet1-a1	https://… या #Sheet1!A1
+_xlsx.no-link	(कोई लिंक नहीं)
+_xlsx.sheet	शीट
+_xlsx.fit-sheet-to-window	शीट को विंडो में फ़िट करें
+_xlsx.new-name	नया नाम
+_xlsx.use-selection	चयन का उपयोग करें
+_xlsx.name-selection	चयन का नाम
+_xlsx.name-manager	नाम प्रबंधक
+_xlsx.add-name	नाम जोड़ें
+_xlsx.update-name	नाम अद्यतन करें
+_xlsx.refers-to-or-formula	संदर्भ या सूत्र
+_xlsx.refers-to-or-formula-e-g-sum-a1-a5-or-0-1	संदर्भ या सूत्र (जैसे =SUM(A1:A5) या 0.1)
+_xlsx.normal	सामान्य
+_xlsx.narrow	संकरा
+_xlsx.wide	चौड़ा
+_xlsx.orientation	अभिविन्यास
+_xlsx.scale	पैमाना
+_xlsx.fit-to-1-page	1 पृष्ठ में फ़िट करें
+_xlsx.print-area	प्रिंट क्षेत्र
+_xlsx.clear	साफ़ करें
+_xlsx.print-area-none-used-range	प्रिंट क्षेत्र: कोई नहीं (उपयोग की गई सीमा)
+_xlsx.insert-delete-above-selected-row	चयनित पंक्ति के ऊपर सम्मिलित/हटाएँ
+_xlsx.the-reference-is-not-valid	संदर्भ मान्य नहीं है।
+_xlsx.go-to	पर जाएँ
+_xlsx.reference	संदर्भ
+_xlsx.column-a-b	कॉलम (A, B…)
+_xlsx.specify-column-names-within-the-range-each-colum	सीमा के भीतर कॉलम के नाम दें। हर कॉलम और कुंजी केवल एक बार दी जा सकती है।
+_xlsx.range-to-sort	क्रमबद्ध की जाने वाली सीमा
+_xlsx.select-column	कॉलम चुनें
+_xlsx.cell-values	सेल मान
+_xlsx.ascending	आरोही
+_xlsx.descending	अवरोही
+_xlsx.add-column	कॉलम जोड़ें
+_xlsx.sort	क्रमबद्ध करें
+_xlsx.sort-2	क्रमबद्ध करें
+_xlsx.no-fill	(कोई भरण नहीं)
+_xlsx.automatic	(स्वचालित)
+_xlsx.tables-cannot-overlap	तालिकाएँ एक-दूसरे पर नहीं आ सकतीं।
+_xlsx.there-is-no-sheet	कोई शीट नहीं है।
+_xlsx.a-range-containing-merged-cells-cannot-be-made-i	मर्ज किए गए सेल वाली सीमा को तालिका नहीं बनाया जा सकता।
+_xlsx.the-cell-just-below-the-range-is-not-empty-so-a	सीमा के ठीक नीचे का सेल खाली नहीं है, इसलिए शीर्षक पंक्ति नहीं जोड़ी जा सकती।
+_xlsx.create-table	तालिका बनाएँ
+_xlsx.specify-the-data-range-to-convert-to-a-table	तालिका में बदलने के लिए डेटा सीमा दें
+_xlsx.specify-the-new-data-range-for-your-table	अपनी तालिका के लिए नई डेटा सीमा दें
+_xlsx.my-table-has-headers	मेरी तालिका में शीर्षक हैं
+_xlsx.text	टेक्स्ट
+_xlsx.light-orange	हल्का नारंगी
+_xlsx.number-2-decimal-places	संख्या (2 दशमलव स्थान)
+_xlsx.currency	मुद्रा
+_xlsx.accounting	लेखा
+_xlsx.short-date	छोटी दिनांक
+_xlsx.long-date	लंबी दिनांक
+_xlsx.time	समय
+_xlsx.percentage	प्रतिशत
+_xlsx.fraction	भिन्न
+_xlsx.scientific	वैज्ञानिक
+_xlsx.cannot-move-part-of-a-merged-cell	मर्ज किए गए सेल का हिस्सा नहीं ले जा सकते
+_xlsx.this-name-cannot-be-used-as-a-sheet-name	यह नाम शीट के नाम के रूप में उपयोग नहीं किया जा सकता
+_xlsx.thin	पतला
+_xlsx.hairline	बाल-रेखा
+_xlsx.medium	मध्यम
+_xlsx.medium-dashed	मध्यम डैश वाला
+_xlsx.medium-dash-dot	मध्यम डैश-बिंदु
+_xlsx.medium-dash-dot-dot	मध्यम डैश-बिंदु-बिंदु
+_xlsx.slant-dash-dot	तिरछा डैश-बिंदु
+_xlsx.no-underline	कोई रेखांकन नहीं
+_xlsx.single-underline	एकल रेखांकन
+_xlsx.double-underline	दोहरा रेखांकन
+_xlsx.single-accounting-underline	एकल लेखा रेखांकन
+_xlsx.double-accounting-underline	दोहरा लेखा रेखांकन
+_xlsx.all-borders	सभी बॉर्डर
+_xlsx.outside-borders	बाहरी बॉर्डर
+_xlsx.bottom-border	नीचे का बॉर्डर
+_xlsx.top-border	ऊपर का बॉर्डर
+_xlsx.left-border	बाईं ओर का बॉर्डर
+_xlsx.right-border	दाईं ओर का बॉर्डर
+_xlsx.diagonal-up-border	ऊपर की ओर तिरछा बॉर्डर
+_xlsx.diagonal-down-border	नीचे की ओर तिरछा बॉर्डर
+_xlsx.thick-bottom-border	मोटा नीचे का बॉर्डर
+_xlsx.double-bottom-border	दोहरा नीचे का बॉर्डर
+_xlsx.no-border	कोई बॉर्डर नहीं
+_xlsx.center-across-selection	चयन में केंद्र करें
+_xlsx.fill	भरें
+_xlsx.decrease-indent	इंडेंट घटाएँ
+_xlsx.increase-indent	इंडेंट बढ़ाएँ
+_xlsx.version-1	संस्करण 1
+_xlsx.version-2	संस्करण 2
+_xlsx.all	सभी
+_xlsx.values	मान
+_xlsx.formats	फ़ॉर्मैट
+_xlsx.transpose	पंक्तियों और कॉलम की अदला-बदली करें
+_xlsx.paste-link	लिंक पेस्ट करें
+_xlsx.add	जोड़ें
+_xlsx.subtract	घटाएँ
+_xlsx.multiply	गुणा करें
+_xlsx.divide	भाग दें
+_xlsx.edit	संपादित करें
+_xlsx.portrait	लंबवत
+_xlsx.landscape	क्षैतिज
+A4	A4
+B5	B5
+A3	A3
+_xlsx.letter	लेटर
+_xlsx.underline-style	रेखांकन शैली
+_xlsx.find-next	अगला खोजें
+100%	100%
+_xlsx.cut	काटें
+_xlsx.paste	पेस्ट करें
+_xlsx.page-break	पृष्ठ विराम सम्मिलित करें
+_xlsx.page-number	पृष्ठ संख्या
+_xlsx.equation	समीकरण
+_xlsx.formula-is-true	सूत्र सही है
+_xlsx.conditional-formatting	सशर्त फ़ॉर्मैटिंग
+xlsx.flash-fill	फ़्लैश फ़िल
+_xlsx.clear-filter-from-name	"{name}" से फ़िल्टर साफ़ करें
+_xlsx.page-1-of	पृष्ठ 1 का ?
+_xlsx.month-m	माह {m}
+_xlsx.exported-to-path	{path} पर निर्यात किया गया
+_xlsx.this-operation-can-t-be-done-err	यह कार्य नहीं किया जा सकता ({err})
+_xlsx.chart-title	चार्ट शीर्षक
+_xlsx.format-chart	चार्ट फ़ॉर्मैट करें
+_xlsx.select-a-chart	एक चार्ट चुनें।
+_xlsx.sheet-name	शीट का नाम
+_xlsx.cell-color-color	सेल रंग {color}
+_xlsx.rows-to-repeat-at-top	ऊपर दोहराई जाने वाली पंक्तियाँ
+_xlsx.rows-to-repeat-at-top-rows-printed-on-every-page	ऊपर दोहराई जाने वाली पंक्तियाँ: {rows} (हर पृष्ठ पर छपेंगी)
+_xlsx.rows-to-repeat-at-top-none	ऊपर दोहराई जाने वाली पंक्तियाँ: कोई नहीं
+_xlsx.table-n	तालिका{n}
+_xlsx.count-count	गिनती: {count}
+_xlsx.file-name	फ़ाइल का नाम
+_xlsx.font-color-color	फ़ॉन्ट रंग {color}
+_xlsx.level-n	स्तर {n}
+_xlsx.column-name	कॉलम {name}
+_xlsx.column-n	कॉलम{n}
+_xlsx.a-different-chart-is-selected-open-format-chart	कोई दूसरा चार्ट चुना गया है। चार्ट फ़ॉर्मैट फिर से खोलें।
+_xlsx.print-area-range	प्रिंट क्षेत्र: {range}
+_xlsx.average-average-count-count-sum-sum	औसत: {average}   गिनती: {count}   योग: {sum}
+_xlsx.show-rows-where-name	ये पंक्तियाँ दिखाएँ जहाँ: {name}
+_xlsx.couldn-t-export-error	निर्यात नहीं हो सका: {error}
+_xlsx.html-export-too-large	शीट इतनी बड़ी है कि वेब पेज के रूप में निर्यात नहीं हो सकती
+_xlsx.the-minimum-must-be-less-than-the-maximum	न्यूनतम, अधिकतम से कम होना चाहिए।
+_xlsx.enter-numbers-for-the-minimum-maximum-and-major	न्यूनतम, अधिकतम और मुख्य इकाई के लिए संख्याएँ लिखें (स्वचालित के लिए खाली छोड़ें)।
+_xlsx.gridlines	ग्रिडलाइन
+_xlsx.major-unit	मुख्य इकाई
+_xlsx.the-major-unit-must-be-greater-than-0	मुख्य इकाई 0 से अधिक होनी चाहिए।
+_xlsx.quarter-q	तिमाही {q}
+_xlsx.vertical-value-axis	लंबवत (मान) अक्ष
+_xlsx.sort-by-color	रंग से क्रमबद्ध करें
+_xlsx.filter-by-color	रंग से फ़िल्टर करें
+_xlsx.show	दिखाएँ
+_xlsx.use-selected-rows	चयनित पंक्तियों का उपयोग करें
+_xlsx.select-a-cell-in-a-table	तालिका में एक सेल चुनें।
+xlsx.chart-axis-min	न्यूनतम
+xlsx.chart-axis-max	अधिकतम
+xlsx.text-direction	अभिविन्यास
+xlsx.font-effects	सुपरस्क्रिप्ट और सबस्क्रिप्ट
+xlsx.fill-pattern	पैटर्न भरण
+xlsx.pattern-color	पैटर्न रंग
+xlsx.fill-gradient	ग्रेडिएंट भरण
+_xlsx.angle-counterclockwise	वामावर्त कोण
+_xlsx.angle-clockwise	दक्षिणावर्त कोण
+_xlsx.rotate-text-up	टेक्स्ट ऊपर घुमाएँ
+_xlsx.rotate-text-down	टेक्स्ट नीचे घुमाएँ
+_xlsx.no-rotation	कोई घुमाव नहीं
+_xlsx.normal-no-superscript-or-subscript	सामान्य (कोई सुपरस्क्रिप्ट या सबस्क्रिप्ट नहीं)
+_xlsx.75-gray	75% ग्रे
+_xlsx.50-gray	50% ग्रे
+_xlsx.25-gray	25% ग्रे
+_xlsx.12-5-gray	12.5% ग्रे
+_xlsx.6-25-gray	6.25% ग्रे
+_xlsx.horizontal-stripe	क्षैतिज धारियाँ
+_xlsx.vertical-stripe	लंबवत धारियाँ
+_xlsx.reverse-diagonal-stripe	उल्टी तिरछी धारियाँ
+_xlsx.diagonal-stripe	तिरछी धारियाँ
+_xlsx.diagonal-crosshatch	तिरछा क्रॉसहैच
+_xlsx.thick-diagonal-crosshatch	मोटा तिरछा क्रॉसहैच
+_xlsx.thin-horizontal-stripe	पतली क्षैतिज धारियाँ
+_xlsx.thin-vertical-stripe	पतली लंबवत धारियाँ
+_xlsx.thin-reverse-diagonal-stripe	पतली उल्टी तिरछी धारियाँ
+_xlsx.thin-diagonal-stripe	पतली तिरछी धारियाँ
+_xlsx.thin-horizontal-crosshatch	पतला क्षैतिज क्रॉसहैच
+_xlsx.thin-diagonal-crosshatch	पतला तिरछा क्रॉसहैच
+xlsx.pivot-refresh	PivotTable ताज़ा करें
+xlsx.pivot-refresh-all	सभी ताज़ा करें
+_xlsx.select-a-cell-in-a-pivottable	PivotTable में एक सेल चुनें।
+xlsx.pivot-insert	पिवोट टेबल…
+xlsx.pivot-fields	PivotTable फ़ील्ड
+xlsx.pivot-value-settings	मान फ़ील्ड सेटिंग…
+xlsx.pivot-options	PivotTable विकल्प…
+xlsx.pivot-show-details	विवरण दिखाएँ
+xlsx.pivot-calculated-field	गणना किया गया फ़ील्ड…
+xlsx.pivot-calculated-item	गणना की गई मद…
+_xlsx.insert-calculated-field	गणना किया गया फ़ील्ड सम्मिलित करें
+_xlsx.insert-field	फ़ील्ड सम्मिलित करें
+_xlsx.calculated-field-added	गणना किया गया फ़ील्ड जोड़ा गया
+_xlsx.calculated-field-deleted	गणना किया गया फ़ील्ड हटाया गया
+_xlsx.name	नाम
+_xlsx.formula	सूत्र
+_xlsx.fields	फ़ील्ड
+_xlsx.please-enter-a-field-name	कृपया फ़ील्ड का नाम लिखें
+_xlsx.please-enter-a-formula	कृपया सूत्र लिखें
+_xlsx.insert-calculated-item	गणना की गई मद सम्मिलित करें
+_xlsx.insert-item	मद सम्मिलित करें
+_xlsx.calculated-item-added	गणना की गई मद जोड़ी गई
+_xlsx.calculated-item-deleted	गणना की गई मद हटाई गई
+_xlsx.please-enter-an-item-name	कृपया मद का नाम लिखें
+_xlsx.please-enter-a-formula-2	कृपया सूत्र लिखें
+_xlsx.items-2	मद
+_xlsx.no-fields-available	कोई फ़ील्ड उपलब्ध नहीं
+xlsx.pivot-group	समूह…
+xlsx.pivot-ungroup	PivotTable समूह हटाएँ
+_xlsx.table-or-range	तालिका या सीमा
+_xlsx.where-to-place-the-pivottable	PivotTable कहाँ रखें
+_xlsx.new-worksheet	नई वर्कशीट
+_xlsx.existing-worksheet	मौजूदा वर्कशीट
+_xlsx.create	बनाएँ
+_xlsx.choose-fields-to-add-to-the-report	रिपोर्ट में जोड़ने के लिए फ़ील्ड चुनें
+_xlsx.filters	फ़िल्टर
+_xlsx.summarize	सारांश
+_xlsx.values-2	Σ मान
+_xlsx.pivottable	पिवोट टेबल
+_xlsx.the-data-range-is-not-valid	डेटा सीमा मान्य नहीं है।
+_xlsx.select-a-range-of-two-or-more-rows-with-a-headin	हर कॉलम पर शीर्षक वाली दो या अधिक पंक्तियों की सीमा चुनें।
+_xlsx.the-location-is-not-valid	स्थान मान्य नहीं है।
+_xlsx.count	गिनती
+_xlsx.max-2	अधिकतम
+_xlsx.min	न्यूनतम
+_xlsx.product	गुणनफल
+_xlsx.stddev	मानक विचलन
+_xlsx.stddevp	मानक विचलन (जनसंख्या)
+_xlsx.var	प्रसरण
+_xlsx.varp	प्रसरण (जनसंख्या)
+_xlsx.create-pivottable	PivotTable बनाएँ
+_xlsx.pivottable-fields	PivotTable फ़ील्ड
+_xlsx.the-pivottable-would-overlap-other-cells-or-anot	PivotTable दूसरी सेल या किसी दूसरी PivotTable पर आ जाएगी, इसलिए इसे बदला नहीं जा सकता।
+_xlsx.select-field	फ़ील्ड चुनें
+_xlsx.all-2	(सभी)
+_xlsx.blank	(खाली)
+_xlsx.table-name	तालिका का नाम
+_xlsx.change	बदलें
+_xlsx.table-style-options	तालिका शैली विकल्प
+_xlsx.banded-rows	धारीदार पंक्तियाँ
+_xlsx.banded-columns	धारीदार कॉलम
+_xlsx.filter-button	फ़िल्टर बटन
+_xlsx.total-row-functions	कुल पंक्ति के फ़ंक्शन
+_xlsx.table-styles	तालिका शैलियाँ
+_xlsx.light	हल्की
+_xlsx.medium-2	मध्यम
+_xlsx.dark	गहरी
+_xlsx.table-design	तालिका डिज़ाइन
+_xlsx.this-table-name-is-not-valid	यह तालिका का नाम मान्य नहीं है।
+_xlsx.this-name-is-already-in-use	यह नाम पहले से उपयोग में है।
+_xlsx.the-cells-just-below-the-table-are-not-empty-so	तालिका के ठीक नीचे के सेल खाली नहीं हैं, इसलिए कुल पंक्ति नहीं जोड़ी जा सकती।
+_xlsx.the-table-has-only-its-header-row	तालिका में केवल उसकी शीर्षक पंक्ति है।
+_xlsx.the-cells-just-above-the-table-are-not-empty-so	तालिका के ठीक ऊपर के सेल खाली नहीं हैं, इसलिए शीर्षक पंक्ति नहीं जोड़ी जा सकती।
+xlsx.table-design	तालिका डिज़ाइन…
+xlsx.theme-lighter	{name}, {n}% हल्का
+xlsx.theme-darker	{name}, {n}% गहरा
+xlsx.theme-palette	थीम रंग पैलेट
+xlsx.theme-colors	थीम रंग और फ़ॉन्ट…
+_xlsx.background-1	पृष्ठभूमि 1
+_xlsx.text-1	टेक्स्ट 1
+_xlsx.background-2	पृष्ठभूमि 2
+_xlsx.text-2	टेक्स्ट 2
+_xlsx.accent-1	एक्सेंट 1
+_xlsx.accent-2	एक्सेंट 2
+_xlsx.accent-3	एक्सेंट 3
+_xlsx.accent-4	एक्सेंट 4
+_xlsx.accent-5	एक्सेंट 5
+_xlsx.accent-6	एक्सेंट 6
+_xlsx.data-range	डेटा सीमा
+_xlsx.apply-range	सीमा लागू करें
+_xlsx.switch-row-column	पंक्ति/कॉलम बदलें
+_xlsx.the-data-range-of-this-chart-cannot-be-changed	इस चार्ट की डेटा सीमा नहीं बदली जा सकती।
+_xlsx.cannot-read-the-data-range-example-sheet1-a-3-d	डेटा सीमा पढ़ी नहीं जा सकी (उदाहरण: Sheet1!$A$3:$D$8)।
+_xlsx.use-a-range-of-at-least-2-rows-and-2-columns-who	कम से कम 2 पंक्तियों और 2 कॉलम की ऐसी सीमा लें जिसकी पहली पंक्ति और पहला कॉलम शीर्षक (टेक्स्ट) हों।
+_xlsx.show-in-compact-form	संक्षिप्त रूप में दिखाएँ
+_xlsx.show-in-outline-form	रूपरेखा रूप में दिखाएँ
+_xlsx.show-in-tabular-form	तालिका रूप में दिखाएँ
+_xlsx.do-not-show-subtotals	उप-योग न दिखाएँ
+_xlsx.show-all-subtotals-at-bottom-of-group	समूह के नीचे सभी उप-योग दिखाएँ
+_xlsx.show-all-subtotals-at-top-of-group	समूह के ऊपर सभी उप-योग दिखाएँ
+_xlsx.show-grand-total-row	कुल योग पंक्ति दिखाएँ
+_xlsx.show-grand-total-column	कुल योग कॉलम दिखाएँ
+_xlsx.repeat-all-item-labels	सभी मद लेबल दोहराएँ
+_xlsx.for-empty-cells-show	खाली सेल के लिए दिखाएँ
+_xlsx.for-error-values-show	त्रुटि मानों के लिए दिखाएँ
+_xlsx.apply-captions	कैप्शन लागू करें
+xlsx.goal-seek	लक्ष्य खोज…
+goalseek.found	सूत्र {formula} को {target} बनाने वाला समाधान मिला: सेल {cell} = {value}
+_xlsx.goal-seek	लक्ष्य खोज
+_xlsx.set-cell	सेल सेट करें
+_xlsx.to-value	मान तक
+_xlsx.by-changing-cell	बदली जाने वाली सेल द्वारा
+_xlsx.run	चलाएँ
+_xlsx.set-cell-must-be-a-single-cell-on-this-sheet	सेल सेट करें इस शीट की एक ही सेल होनी चाहिए।
+_xlsx.by-changing-cell-must-be-a-single-cell-on-this-s	बदली जाने वाली सेल इस शीट की एक ही सेल होनी चाहिए।
+_xlsx.enter-a-number-for-to-value	मान तक के लिए एक संख्या लिखें।
+_xlsx.by-changing-cell-must-be-a-number-cell-without-a	बदली जाने वाली सेल ऐसी संख्या वाली सेल होनी चाहिए जिसमें सूत्र न हो।
+_xlsx.set-cell-must-be-a-cell-with-a-formula-that-retu	सेल सेट करें ऐसी सेल होनी चाहिए जिसमें संख्या लौटाने वाला सूत्र हो।
+_xlsx.no-solution-was-found	कोई समाधान नहीं मिला।
+xlsx.data-table	डेटा तालिका…
+_xlsx.data-table	डेटा तालिका
+_xlsx.row-input-cell	पंक्ति इनपुट सेल
+_xlsx.column-input-cell	कॉलम इनपुट सेल
+_xlsx.select-the-cells-of-the-data-table-including-the	डेटा तालिका के सेल चुनें (ऊपर की पंक्ति और बाईं ओर के कॉलम के मान सहित)।
+_xlsx.an-input-cell-must-be-a-single-cell-on-this-shee	इनपुट सेल इस शीट की एक ही सेल होनी चाहिए।
+_xlsx.specify-a-row-input-cell-a-column-input-cell-or	पंक्ति इनपुट सेल, कॉलम इनपुट सेल या दोनों दें।
+xlsx.advanced-filter	उन्नत फ़िल्टर…
+xlsx.consolidate	समेकित करें…
+xlsx.subtotal	उप-योग…
+xlsx.cf-date-occurring	दिनांक घटित होना…
+xlsx.cf-date.yesterday	कल (बीता)
+xlsx.cf-date.today	आज
+xlsx.cf-date.tomorrow	कल
+xlsx.cf-date.last7days	पिछले 7 दिनों में
+xlsx.cf-date.last-week	पिछला सप्ताह
+xlsx.cf-date.this-week	यह सप्ताह
+xlsx.cf-date.next-week	अगला सप्ताह
+xlsx.cf-date.last-month	पिछला महीना
+xlsx.cf-date.this-month	यह महीना
+xlsx.cf-date.next-month	अगला महीना
+_xlsx.list-order	सूची क्रम
+_xlsx.reverse-list-order	सूची क्रम उलटें
+_xlsx.list-configured	सूची कॉन्फ़िगर की गई ▾
+_xlsx.list	सूची…
+_xlsx.custom-list-comma-separated	कस्टम सूची (कॉमा से अलग)
+_xlsx.clear-list-normal-order	सूची साफ़ करें (सामान्य क्रम)
+_xlsx.sun-sat	रवि–शनि
+_xlsx.sunday-saturday	रविवार–शनिवार
+_xlsx.jan-dec	जन–दिस
+_xlsx.q1-q4	तिमाही 1–4
+_xlsx.sun-sat-2	रवि–शनि
+_xlsx.sunday-saturday-2	रविवार–शनिवार
+_xlsx.jan-dec-2	जन–दिस
+_xlsx.e-g-sun-mon-tue-wed-thu-fri-sat	उदा. रवि, सोम, मंगल, बुध, गुरु, शुक्र, शनि
+xlsx.calculate-options	गणना विकल्प
+xlsx.calculate-auto	स्वचालित
+xlsx.calculate-auto-no-table	डेटा तालिकाओं को छोड़कर स्वचालित
+xlsx.calculate-manual	मैनुअल
+xlsx.calculate-now	अभी गणना करें
+xlsx.calculate-sheet	शीट की गणना करें
+xlsx.scenario-manager	परिदृश्य प्रबंधक…
+xlsx.sparklines	स्पार्कलाइन
+xlsx.sparkline-line	लाइन…
+xlsx.sparkline-column	कॉलम…
+xlsx.sparkline-winloss	जीत/हार…
+xlsx.clear-sparklines	स्पार्कलाइन साफ़ करें
+xlsx.sparkline-clear-selected	चयनित स्पार्कलाइन साफ़ करें
+xlsx.sparkline-clear-group	चयनित स्पार्कलाइन समूह साफ़ करें
+xlsx.sparkline-styles	स्पार्कलाइन शैलियाँ
+xlsx.sparkline-style-1	शैली 1
+xlsx.sparkline-style-2	शैली 2
+xlsx.sparkline-style-3	शैली 3
+xlsx.sparkline-style-4	शैली 4
+xlsx.sparkline-style-5	शैली 5
+xlsx.sparkline-style-6	शैली 6
+xlsx.sparkline-colors	स्पार्कलाइन लाइन का रंग
+xlsx.sparkline-color-blue	नीला
+xlsx.sparkline-color-red	लाल
+xlsx.sparkline-color-green	हरा
+xlsx.sparkline-color-purple	बैंगनी
+xlsx.sparkline-color-cyan	सियान
+xlsx.sparkline-color-orange	नारंगी
+xlsx.sparkline-color-gray	ग्रे
+xlsx.sparkline-color-black	काला
+xlsx.sparkline-display-hidden	छिपी पंक्तियों और कॉलम का डेटा दिखाएँ
+xlsx.sparkline-display-hidden-on	छिपी पंक्तियों और कॉलम का डेटा दिखाएँ
+xlsx.sparkline-display-hidden-off	छिपी पंक्तियों और कॉलम का डेटा छिपाएँ
+xlsx.sparkline-date-axis-menu	दिनांक अक्ष
+xlsx.sparkline-date-axis-on	दिनांक अक्ष का उपयोग करें
+xlsx.sparkline-date-axis-off	सामान्य अक्ष (समान दूरी पर)
+xlsx.protect-workbook	कार्यपुस्तिका सुरक्षित करें…
+xlsx.unprotect-workbook	कार्यपुस्तिका की सुरक्षा हटाएँ…
+_xlsx.protect-structure-and-windows	संरचना और विंडो सुरक्षित करें
+_xlsx.protect	सुरक्षित करें
+_xlsx.structure	संरचना
+_xlsx.windows	विंडो
+_xlsx.protect-workbook	कार्यपुस्तिका सुरक्षित करें
+_xlsx.unprotect-workbook	कार्यपुस्तिका की सुरक्षा हटाएँ
+_xlsx.protect-workbook-2	कार्यपुस्तिका सुरक्षित करें
+_xlsx.select-at-least-one-element-to-protect	सुरक्षित करने के लिए कम से कम एक तत्व चुनें।
+_xlsx.workbook-is-protected-and-cannot-be-changed	कार्यपुस्तिका सुरक्षित है और बदली नहीं जा सकती।
+xlsx.paste-validation	सत्यापन
+xlsx.allow-edit-ranges	उपयोगकर्ताओं को सीमाएँ संपादित करने दें…
+_xlsx.allow-users-to-edit-ranges	उपयोगकर्ताओं को सीमाएँ संपादित करने दें
+_xlsx.ranges-unlocked-when-sheet-is-protected	शीट सुरक्षित होने पर सीमाएँ अनलॉक रहती हैं
+_xlsx.no-ranges-registered	कोई सीमा पंजीकृत नहीं है
+_xlsx.refers-to-cells	सेल का संदर्भ
+_xlsx.range-password-optional	सीमा का पासवर्ड (वैकल्पिक)
+_xlsx.add-apply	जोड़ें / लागू करें
+_xlsx.password-protected	पासवर्ड से सुरक्षित
+_xlsx.no-password	कोई पासवर्ड नहीं
+xlsx.precision-as-displayed	प्रदर्शित रूप के अनुसार सटीकता
+xlsx.iterative-calculation	पुनरावृत्त गणना सक्षम करें
+xlsx.trace-precedents	पूर्ववर्ती ट्रेस करें
+xlsx.trace-dependents	आश्रित ट्रेस करें
+xlsx.remove-arrows	तीर हटाएँ
+xlsx.remove-all-arrows	सभी तीर हटाएँ
+xlsx.remove-precedent-arrows	पूर्ववर्ती तीर हटाएँ
+xlsx.remove-dependent-arrows	आश्रित तीर हटाएँ
+xlsx.evaluate-formula	सूत्र का मूल्यांकन करें...
+xlsx.watch-window	वॉच विंडो...
+_xlsx.evaluate-formula	सूत्र का मूल्यांकन करें
+_xlsx.watch-window	वॉच विंडो
+_xlsx.evaluation-cell	मूल्यांकन सेल
+_xlsx.formula-and-step-evaluation	सूत्र और चरण मूल्यांकन
+_xlsx.step-in-available	स्टेप इन उपलब्ध है
+_xlsx.evaluate	मूल्यांकन करें
+_xlsx.step-in	स्टेप इन
+_xlsx.step-out	स्टेप आउट
+xlsx.eval.restart	पुनः आरंभ करें
+_xlsx.the-cell-currently-being-evaluated-does-not-cont	जिस सेल का अभी मूल्यांकन हो रहा है उसमें सूत्र नहीं है।
+_xlsx.add-watch	वॉच जोड़ें
+_xlsx.delete-all	सब हटाएँ
+_xlsx.no-watch-cells-yet-click-add-watch-to-add	अभी कोई वॉच सेल नहीं है। जोड़ने के लिए "वॉच जोड़ें" पर क्लिक करें।
+_xlsx.sort-by-value	मान से क्रमबद्ध करें
+xlsx.alt-text	वैकल्पिक टेक्स्ट…
+xlsx.alt-text.title	शीर्षक
+xlsx.alt-text.description	विवरण
+xlsx.alt-text.hint	स्क्रीन रीडर द्वारा पढ़े जाने के लिए चित्र या आकृति का विवरण लिखें।
+xlsx.alt-text.apply	लागू करें
+xlsx.delete-comment	टिप्पणी हटाएँ
+xlsx.export-xltx	Excel टेम्पलेट (.xltx)
+xlsx.new-from-template	टेम्पलेट से नया…
+xlsx.accessibility.title	सुगम्यता
+xlsx.accessibility.desc	कार्यपुस्तिका में सुगम्यता की समस्याओं की जाँच करता है।
+xlsx.accessibility.passed	सुगम्यता की कोई समस्या नहीं मिली।
+xlsx.accessibility.passed-sub	सभी चित्रों में वैकल्पिक टेक्स्ट है, और तालिका के शीर्षक व शीट के नाम सही तरह सेट हैं।
+xlsx.accessibility.recheck	फिर से जाँचें
+xlsx.accessibility.recheck-done	फिर से जाँच पूरी हुई
+xlsx.print-what	क्या प्रिंट करें
+xlsx.print-what.active-sheet	सक्रिय शीट
+xlsx.print-what.entire-workbook	पूरी कार्यपुस्तिका
+xlsx.print-what.selection	चयन
+xlsx.header.custom	कस्टम हेडर…
+xlsx.footer.custom	कस्टम फ़ुटर…
+xlsx.header-edit.title	हेडर संपादित करें
+xlsx.footer-edit.title	फ़ुटर संपादित करें
+xlsx.hf.odd-page	मानक / विषम पृष्ठ
+xlsx.hf.even-page	सम पृष्ठ
+xlsx.hf.first-page	पहला पृष्ठ
+xlsx.hf.left-section	बायाँ भाग
+xlsx.hf.center-section	मध्य भाग
+xlsx.hf.right-section	दायाँ भाग
+xlsx.hf.insert-page	पृष्ठ(&P)
+xlsx.hf.insert-pages	कुल पृष्ठ(&N)
+xlsx.hf.insert-date	दिनांक(&D)
+xlsx.hf.insert-time	समय(&T)
+xlsx.hf.insert-file	फ़ाइल(&F)
+xlsx.hf.insert-sheet	शीट(&A)
+xlsx.hf.code-preview	कोड
+xlsx.hf.diff-first	पहले पृष्ठ के लिए अलग
+xlsx.hf.diff-odd-even	विषम & सम पृष्ठों के लिए अलग
+xlsx.hf.scale-with-doc	दस्तावेज़ के साथ पैमाना बदलें
+xlsx.hf.align-margins	पृष्ठ के हाशियों के साथ संरेखित करें
+xlsx.insert-textbox	टेक्स्ट बॉक्स
+xlsx.insert-shape	आकृतियाँ
+xlsx.shape.rect	आयत
+xlsx.shape.round-rect	गोल कोनों वाला आयत
+xlsx.shape.ellipse	दीर्घवृत्त
+xlsx.shape.triangle	त्रिकोण
+xlsx.shape.right-arrow	दायाँ तीर
+xlsx.shape.star5	5 कोनों वाला तारा
+xlsx.shape.callout	कॉलआउट
+xlsx.shape.heart	दिल
+xlsx.shape.line	रेखा
+xlsx.shape.line-arrow	तीर वाली रेखा
+xlsx.insert-picture	चित्र
+xlsx.insert-picture-menu	चित्र
+xlsx.insert-picture-in-cell	सेल में रखें
+xlsx.insert-picture-over-cells	सेलों के ऊपर रखें
+xlsx.place-in-cell	सेल में रखें
+xlsx.place-over-cells	सेलों के ऊपर रखें
+_xlsx.place-in-cell	सेल में रखें
+_xlsx.place-over-cells	सेलों के ऊपर रखें
+xlsx.image-file	फ़ाइल से चित्र
+xlsx.order	क्रम
+xlsx.align	संरेखित करें
+xlsx.distribute.horizontal	क्षैतिज रूप से वितरित करें
+xlsx.distribute.vertical	लंबवत रूप से वितरित करें
+xlsx.frame-settings	आकार और गुण...
+xlsx.selection-pane	चयन फ़लक...
+xlsx.shape-fill	आकृति भरण
+xlsx.shape-fill.none	कोई भरण नहीं
+xlsx.shape-fill.black	काला
+xlsx.shape-fill.white	सफ़ेद
+xlsx.shape-fill.blue	नीला
+xlsx.shape-fill.cyan	सियान
+xlsx.shape-fill.green	हरा
+xlsx.shape-fill.yellow	पीला
+xlsx.shape-fill.orange	नारंगी
+xlsx.shape-fill.red	लाल
+xlsx.shape-fill.purple	बैंगनी
+xlsx.shape-fill.gray	ग्रे
+xlsx.shape-stroke	आकृति की रूपरेखा
+xlsx.shape-stroke.none	कोई रूपरेखा नहीं
+xlsx.shape-stroke.black	काला
+xlsx.shape-stroke.white	सफ़ेद
+xlsx.shape-stroke.blue	नीला
+xlsx.shape-stroke.cyan	सियान
+xlsx.shape-stroke.green	हरा
+xlsx.shape-stroke.yellow	पीला
+xlsx.shape-stroke.orange	नारंगी
+xlsx.shape-stroke.red	लाल
+xlsx.shape-stroke.purple	बैंगनी
+xlsx.shape-stroke.gray	ग्रे
+xlsx.shape-stroke.width	मोटाई
+xlsx.shape-stroke.width-0-5	0.5 pt
+xlsx.shape-stroke.width-0-75	0.75 pt
+xlsx.shape-stroke.width-1-5	1.5 pt
+xlsx.shape-stroke.width-2-25	2.25 pt
+xlsx.shape-stroke.width-3	3 pt
+xlsx.shape-stroke.width-4-5	4.5 pt
+xlsx.shape-stroke.width-6	6 pt
+xlsx.shape-stroke.dash	डैश
+xlsx.shape-stroke.dash-solid	ठोस
+xlsx.shape-stroke.dash-dash	डैश
+xlsx.shape-stroke.dash-dot	बिंदु
+xlsx.shape-stroke.dash-dash-dot	डैश बिंदु
+xlsx.shape-effect	आकृति प्रभाव
+xlsx.shape-effect.shadow-none	कोई छाया नहीं
+xlsx.shape-effect.shadow-bottom-right	ऑफ़सेट: नीचे दाएँ
+xlsx.shape-effect.shadow-right	ऑफ़सेट: दाएँ
+xlsx.shape-effect.shadow-soft	ऑफ़सेट: मुलायम
+xlsx.chart-data-table	डेटा तालिका
+xlsx.group-shapes	समूह
+xlsx.group-shapes.group	समूह
+xlsx.group-shapes.ungroup	समूह हटाएँ
+xlsx.crop	काटें
+xlsx.crop.left	बाईं ओर से 10% काटें
+xlsx.crop.right	दाईं ओर से 10% काटें
+xlsx.crop.top	ऊपर से 10% काटें
+xlsx.crop.bottom	नीचे से 10% काटें
+xlsx.crop.center	सभी ओर से 10% काटें
+xlsx.crop.reset	काटना रीसेट करें
+xlsx.chart-trendline	ट्रेंडलाइन
+xlsx.picture.color	चित्र का रंग
+xlsx.picture.color.none	कोई रंग प्रभाव नहीं
+xlsx.picture.color.grayscale	ग्रेस्केल
+xlsx.picture.color.sepia	सेपिया
+xlsx.picture.color.blue	नीला (एकवर्णी)
+xlsx.picture.color.green	हरा (एकवर्णी)
+xlsx.picture.color.red	लाल (एकवर्णी)
+xlsx.picture.color.orange	नारंगी (एकवर्णी)
+xlsx.picture.color.purple	बैंगनी (एकवर्णी)
+xlsx.picture.remove-background	पृष्ठभूमि हटाएँ (पारदर्शी रंग)
+xlsx.picture.color.transparent-white	पारदर्शी रंग सेट करें (सफ़ेद)
+xlsx.picture.color.transparent-black	पारदर्शी रंग सेट करें (काला)
+xlsx.picture.color.transparent-clear	पारदर्शी रंग रीसेट करें
+xlsx.picture.correction	चित्र सुधार (चमक & कंट्रास्ट)
+xlsx.picture.lum.normal	सामान्य (चमक 0%, कंट्रास्ट 0%)
+xlsx.picture.lum.bright-p40	चमक: +40%
+xlsx.picture.lum.bright-p20	चमक: +20%
+xlsx.picture.lum.bright-m20	चमक: -20%
+xlsx.picture.lum.bright-m40	चमक: -40%
+xlsx.picture.lum.contrast-p40	कंट्रास्ट: +40%
+xlsx.picture.lum.contrast-p20	कंट्रास्ट: +20%
+xlsx.picture.lum.contrast-m20	कंट्रास्ट: -20%
+xlsx.picture.lum.contrast-m40	कंट्रास्ट: -40%
+xlsx.picture.lum.bright-contrast-high	चमक: +20%, कंट्रास्ट: +20%
+xlsx.picture.lum.bright-contrast-low	चमक: -20%, कंट्रास्ट: -20%
+xlsx.picture.corner	गोल कोने
+xlsx.picture.corner.none	वर्गाकार (कोई कोना नहीं)
+xlsx.picture.corner.small	छोटा (5%)
+xlsx.picture.corner.medium	मध्यम (10%)
+xlsx.picture.corner.large	बड़ा (20%)
+xlsx.picture.corner.round	गोल (50%)
+xlsx.picture.reset	चित्र प्रभाव रीसेट करें
+xlsx.chart-error-bars	त्रुटि पट्टियाँ
+xlsx.chart-styles	चार्ट शैलियाँ
+xlsx.chart-style-none	कोई शैली नहीं
+xlsx.chart-style-1	शैली 1
+xlsx.chart-style-2	शैली 2
+xlsx.chart-style-3	शैली 3
+xlsx.chart-style-4	शैली 4
+xlsx.chart-style-5	शैली 5
+xlsx.chart-style-6	शैली 6
+xlsx.chart-style-7	शैली 7
+xlsx.chart-style-8	शैली 8
+xlsx.chart-palettes	चार्ट रंग
+xlsx.chart-palette-1	रंगीन 1
+xlsx.chart-palette-2	रंगीन 2
+xlsx.chart-palette-3	रंगीन 3
+xlsx.chart-palette-4	रंगीन 4
+xlsx.chart-palette-5	एकवर्णी 1
+xlsx.chart-palette-6	एकवर्णी 2
+xlsx.chart-palette-7	एकवर्णी 3
+xlsx.chart-palette-8	एकवर्णी 4
+xlsx.chart-palette-9	एकवर्णी 5
+xlsx.chart-palette-10	एकवर्णी 6
+_xlsx.chart-colors	चार्ट रंग
+_xlsx.no-style	कोई शैली नहीं
+_xlsx.style-1	शैली 1
+_xlsx.style-2	शैली 2
+_xlsx.style-3	शैली 3
+_xlsx.style-4	शैली 4
+_xlsx.style-5	शैली 5
+_xlsx.style-6	शैली 6
+_xlsx.style-7	शैली 7
+_xlsx.style-8	शैली 8
+_xlsx.colorful-1	रंगीन 1
+_xlsx.colorful-2	रंगीन 2
+_xlsx.colorful-3	रंगीन 3
+_xlsx.colorful-4	रंगीन 4
+_xlsx.monochromatic-1	एकवर्णी 1
+_xlsx.monochromatic-2	एकवर्णी 2
+_xlsx.monochromatic-3	एकवर्णी 3
+_xlsx.monochromatic-4	एकवर्णी 4
+_xlsx.monochromatic-5	एकवर्णी 5
+_xlsx.monochromatic-6	एकवर्णी 6
+xlsx.text-format	टेक्स्ट फ़ॉर्मैट
+xlsx.text.bold	बोल्ड
+xlsx.text.italic	इटैलिक
+xlsx.text.underline	रेखांकन
+xlsx.text.strikethrough	कटा हुआ
+xlsx.text.color	फ़ॉन्ट रंग
+xlsx.text.color-black	काला
+xlsx.text.color-white	सफ़ेद
+xlsx.text.color-blue	नीला
+xlsx.text.color-cyan	सियान
+xlsx.text.color-green	हरा
+xlsx.text.color-yellow	पीला
+xlsx.text.color-orange	नारंगी
+xlsx.text.color-red	लाल
+xlsx.text.color-purple	बैंगनी
+xlsx.text.color-gray	ग्रे
+xlsx.text.size	फ़ॉन्ट आकार
+xlsx.text-align	टेक्स्ट संरेखण
+xlsx.text-box	टेक्स्ट बॉक्स सेटिंग
+xlsx.text-vertical	लंबवत संरेखण
+xlsx.text-vertical.top	ऊपर
+xlsx.text-vertical.middle	मध्य
+xlsx.text-vertical.bottom	नीचे
+xlsx.text-direction.horizontal	क्षैतिज
+xlsx.text-direction.vertical	लंबवत
+xlsx.text-direction.rotate-90	90° दक्षिणावर्त घुमाएँ
+xlsx.text-direction.rotate-270	90° वामावर्त घुमाएँ
+xlsx.text-insets	आंतरिक हाशिए
+xlsx.text-insets.none	कोई हाशिया नहीं
+xlsx.text-insets.normal	सामान्य हाशिए
+xlsx.text-insets.wide	चौड़े हाशिए
+xlsx.text.wrap	आकृति में टेक्स्ट लपेटें
+xlsx.object-properties	ऑब्जेक्ट गुण
+xlsx.placement.move-and-size	सेलों के साथ ले जाएँ और आकार बदलें
+xlsx.placement.move-only	सेलों के साथ ले जाएँ, आकार न बदलें
+xlsx.placement.free	सेलों के साथ न ले जाएँ और आकार न बदलें
+xlsx.placement.print	ऑब्जेक्ट प्रिंट करें
+xlsx.change-shape	आकृति बदलें
+xlsx.change-shape.rect	आयत
+xlsx.change-shape.round-rect	गोल कोनों वाला आयत
+xlsx.change-shape.ellipse	अंडाकार
+xlsx.change-shape.triangle	समद्विबाहु त्रिभुज
+xlsx.change-shape.rt-triangle	समकोण त्रिभुज
+xlsx.change-shape.diamond	हीरा
+xlsx.change-shape.pentagon	नियमित पंचभुज
+xlsx.change-shape.hexagon	षट्भुज
+xlsx.change-shape.right-arrow	दायाँ तीर
+xlsx.change-shape.left-arrow	बायाँ तीर
+xlsx.change-shape.up-arrow	ऊपर तीर
+xlsx.change-shape.down-arrow	नीचे तीर
+xlsx.change-shape.star5	5 कोनों वाला तारा
+xlsx.change-shape.callout	आयताकार कॉलआउट
+xlsx.change-shape.cloud	बादल
+xlsx.change-shape.heart	दिल
+xlsx.shape-textlink	सेल से लिंक करें
+xlsx.shape-textlink.current-cell	चुनी हुई सेल से लिंक करें
+xlsx.shape-textlink.clear	सेल से लिंक हटाएँ
+xlsx.copy-as-picture	चित्र के रूप में कॉपी करें
+_xlsx.properties	गुण
+_xlsx.object-positioning	ऑब्जेक्ट की स्थिति
+_xlsx.move-and-size-with-cells	सेलों के साथ ले जाएँ और आकार बदलें
+_xlsx.move-but-don-t-size-with-cells	सेलों के साथ ले जाएँ, आकार न बदलें
+_xlsx.don-t-move-or-size-with-cells	सेलों के साथ न ले जाएँ और आकार न बदलें
+_xlsx.print-object	ऑब्जेक्ट प्रिंट करें
+_xlsx.objects	ऑब्जेक्ट
+_xlsx.row-differences	पंक्ति अंतर
+_xlsx.column-differences	कॉलम अंतर
+_xlsx.precedents	पूर्ववर्ती
+_xlsx.dependents	आश्रित
+_xlsx.same-condition	समान शर्त
+_xlsx.same-validation	समान सत्यापन
+_xlsx.direct-only	केवल प्रत्यक्ष
+_xlsx.all-levels	सभी स्तर
+_xlsx.no-matching-objects-found	कोई मेल खाता ऑब्जेक्ट नहीं मिला।
+xlsx.move-chart	चार्ट ले जाएँ…
+_xlsx.move-chart	चार्ट ले जाएँ
+_xlsx.choose-where-you-want-the-chart-to-be-placed	चुनें कि चार्ट कहाँ रखना है
+_xlsx.new-sheet	नई शीट
+_xlsx.object-in	ऑब्जेक्ट में
+_xlsx.cannot-create-a-new-sheet-because-the-workbook-s	कार्यपुस्तिका की संरचना सुरक्षित होने के कारण नई शीट नहीं बनाई जा सकती।
+_xlsx.invalid-sheet-name	शीट का नाम मान्य नहीं है।
+_xlsx.a-sheet-with-this-name-already-exists	इस नाम की शीट पहले से है।
+_xlsx.please-select-a-destination-sheet	कृपया गंतव्य शीट चुनें।
+xlsx.chart-radar-style	रडार शैली
+xlsx.chart-3d-rotation	3-D घुमाव
+xlsx.chart-3d-x-rotation	X घुमाव
+xlsx.chart-3d-y-rotation	Y घुमाव
+xlsx.chart-3d-right-angle-axes	समकोण अक्ष
+xlsx.chart-3d-depth	गहराई
+xlsx.chart-3d-reset-defaults	डिफ़ॉल्ट पर रीसेट करें
+_xlsx.radar-style	रडार शैली
+xlsx.import-text	टेक्स्ट/CSV से…
+import-text.done	{rows} पंक्तियाँ आयात हुईं।
+import-text.file	फ़ाइल: {file}
+import-text.encoding	फ़ाइल का मूल: {encoding}
+import-text.delimiter	विभाजक: {delimiter}
+import-text.column	कॉलम {n}: {format}
+_xlsx.load	लोड करें
+_xlsx.no-file-chosen	(कोई फ़ाइल नहीं चुनी गई)
+_xlsx.choose-file	फ़ाइल चुनें…
+_xlsx.start-at-row	इस पंक्ति से शुरू करें
+_xlsx.column-data-format-click-to-change	कॉलम डेटा फ़ॉर्मैट (बदलने के लिए क्लिक करें)
+_xlsx.make-all-columns-text	सभी कॉलम टेक्स्ट बनाएँ
+_xlsx.choose-a-file-to-load	लोड करने के लिए फ़ाइल चुनें।
+_xlsx.there-is-no-data-to-load	लोड करने के लिए कोई डेटा नहीं है।
+_xlsx.there-is-already-data-here-press-load-again-to-r	यहाँ पहले से डेटा है। उसे बदलने के लिए फिर से लोड करें दबाएँ।
+_xlsx.do-not-import	आयात न करें
+_xlsx.date-ymd	दिनांक: YMD
+_xlsx.date-mdy	दिनांक: MDY
+_xlsx.date-dmy	दिनांक: DMY
+_xlsx.date-dym	दिनांक: DYM
+_xlsx.date-myd	दिनांक: MYD
+_xlsx.date-ydm	दिनांक: YDM
+_xlsx.from-text-csv	टेक्स्ट/CSV से
+xlsx.external-links	कार्यपुस्तिका लिंक…
+external-links.updated	{name} से मान अद्यतन किए गए।
+external-links.not-found	फ़ाइल नहीं मिली: {path}
+external-links.broken	{name} से लिंक तोड़ा गया।
+external-links.sheets	शीट: {sheets}
+_xlsx.this-workbook-has-no-links	इस कार्यपुस्तिका में कोई लिंक नहीं है।
+_xlsx.update-values	मान अद्यतन करें
+_xlsx.update-from-file	फ़ाइल से अद्यतन करें…
+_xlsx.break-link	लिंक तोड़ें
+_xlsx.update	अद्यतन करें
+_xlsx.workbook-links	कार्यपुस्तिका लिंक
+_xlsx.insert-row	पंक्ति सम्मिलित करें
+_xlsx.insert-column	कॉलम सम्मिलित करें
+_xlsx.clear-contents	सामग्री साफ़ करें
+_xlsx.create-or-remove-filter	फ़िल्टर बनाएँ या हटाएँ
+_xlsx.filter-by-selected-cell-s-value	चयनित सेल के मान से फ़िल्टर करें
+_xlsx.format-cells	सेल फ़ॉर्मैट करें…
+_xlsx.hyperlink	हाइपरलिंक…
+_xlsx.open-hyperlink	हाइपरलिंक खोलें
+_xlsx.edit-hyperlink	हाइपरलिंक संपादित करें…
+_xlsx.remove-hyperlink	हाइपरलिंक हटाएँ
+_xlsx.define-name	नाम परिभाषित करें…
+_xlsx.protect-sheet	शीट सुरक्षित करें…
+_xlsx.group-select-all	सभी शीट चुनें
+_xlsx.group-ungroup	शीट का समूह हटाएँ
+_xlsx.group-title	- समूह
+_xlsx.group-blocked	यह आदेश एक से अधिक चुनी हुई शीट पर उपयोग नहीं किया जा सकता। एक शीट चुनें और फिर आदेश दोबारा आज़माएँ।
+_xlsx.the-number-in-this-cell-is-formatted-as-text	इस सेल की संख्या टेक्स्ट के रूप में फ़ॉर्मैट की गई है
+_xlsx.the-formula-in-this-cell-results-in-an-error	इस सेल के सूत्र से त्रुटि आती है
+_xlsx.this-formula-differs-from-the-formulas-around-it	यह सूत्र आसपास के सूत्रों से भिन्न है
+_xlsx.convert-to-number	संख्या में बदलें
+_xlsx.ignore-error	त्रुटि को अनदेखा करें
+_xlsx.edit-in-formula-bar	सूत्र बार में संपादित करें
+_xlsx.pick-from-drop-down-list	ड्रॉप-डाउन सूची से चुनें…
+_xlsx.filter-by-selected-cell-s-color	चयनित सेल के रंग से फ़िल्टर करें
+_xlsx.filter-by-selected-cell-s-font-color	चयनित सेल के फ़ॉन्ट रंग से फ़िल्टर करें
+xlsx.chart.no-data	चार्ट बनाने के लिए कोई डेटा नहीं है। शीर्षक पंक्ति और कॉलम वाले सेल चुनें।
+xlsx.fill-down	नीचे भरें
+xlsx.fill-right	दाईं ओर भरें
+_xlsx.indent	इंडेंट
+_xlsx.set-size	आकार सेट करें
+_xlsx.sample	नमूना:
+_xlsx.font-name	फ़ॉन्ट
+_xlsx.locked	लॉक किया गया
+_xlsx.locked-and-hidden-take-effect-when-the-sheet-is	शीट सुरक्षित होने पर लॉक और छिपाने की सेटिंग लागू होती हैं।
+_xlsx.top-2	ऊपर
+_xlsx.underline	रेखांकन
+_xlsx.bottom-2	नीचे
+_xlsx.protection	सुरक्षा
+_xlsx.right	दाएँ
+_xlsx.left	बाएँ
+_xlsx.wrap-text	टेक्स्ट लपेटें
+_xlsx.text-direction	टेक्स्ट की दिशा
+_xlsx.diagonal-up	ऊपर की ओर तिरछा
+_xlsx.diagonal-down	नीचे की ओर तिरछा
+_xlsx.horizontal	क्षैतिज
+_xlsx.line-style	रेखा शैली
+_xlsx.vertical	लंबवत
+_xlsx.shrink-to-fit	फ़िट करने के लिए सिकोड़ें
+_xlsx.borders	बॉर्डर
+_xlsx.background-color	पृष्ठभूमि का रंग
+_xlsx.hidden-hide-the-formula	छिपा हुआ (सूत्र छिपाएँ)
+xlsx.cf-icons-reverse-menu	उल्टे आइकन सेट
+_xlsx.unnamed	(बिना नाम)
+_xlsx.name-seconds-s	{name}, {seconds} से
+_xlsx.count-shapes-selected	{count} आकृतियाँ चुनी गईं
+_xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
+_xlsx.dashed	, डैश वाली
+_xlsx.general	सामान्य
+_xlsx.f-label	{f} ({label})
+_xlsx.error-error	त्रुटि: {error}
+_xlsx.mark-filter-in-place	{mark} जगह पर फ़िल्टर
+_xlsx.mark-copy-to-another-location	{mark} किसी दूसरी जगह कॉपी करें
+_xlsx.mark-unique-records-only	{mark} केवल अनूठे रिकॉर्ड
+_xlsx.tag-summary-advice	[{tag}] {summary} {advice}
+_xlsx.title-message	{title}: {message}
+_xlsx.opening-url	{url} खोला जा रहा है
+_xlsx.invalid-reference-place	अमान्य संदर्भ: {place}
+_xlsx.created-group	{group} बनाया गया
+_xlsx.sheet-current	{sheet} (वर्तमान)
+_xlsx.this-action-is-unavailable-err	यह कार्य उपलब्ध नहीं है ({err})
+_xlsx.style-num	शैली {num}
+_xlsx.number-format-num-desc	संख्या फ़ॉर्मैट ({num_desc})
+_xlsx.alignment-align-desc	संरेखण ({align_desc})
+_xlsx.font-font-desc	फ़ॉन्ट ({font_desc})
+_xlsx.border-border-desc	बॉर्डर ({border_desc})
+_xlsx.fill-fill-desc	भरण ({fill_desc})
+_xlsx.protection-protect-desc	सुरक्षा ({protect_desc})
+_xlsx.name-custom	{name} (कस्टम)
+_xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: सेल सीमा पुराने संस्करण की सीमा (65,536 पंक्तियाँ / 256 कॉलम) से अधिक है ({count})
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	इस शीट में Excel 97-2003 के अधिकतम आकार (65,536 पंक्तियाँ, 256 कॉलम) से बाहर {count} सेल हैं। पुराने संस्करण में खोलने पर इस सीमा के बाहर का डेटा खो जाता है (पहली सेल: {cell_ref})।
+_xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: असमर्थित फ़ंक्शन “{func}” है
+_xlsx.function-func-is-not-supported-in-excel-97-2003-	फ़ंक्शन “{func}” Excel 97-2003 में समर्थित नहीं है और पुराने संस्करण में खोलने पर #NAME? त्रुटि देता है।
+_xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: चार या अधिक सशर्त फ़ॉर्मैटिंग नियम सेट हैं
+_xlsx.sheet-name-cell-info-data-bar-conditional-format	{sheet_name}{cell_info}: डेटा बार वाली सशर्त फ़ॉर्मैटिंग सेट है
+_xlsx.sheet-name-cell-info-color-scale-conditional-for	{sheet_name}{cell_info}: रंग पैमाने वाली सशर्त फ़ॉर्मैटिंग सेट है
+_xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: आइकन सेट वाली सशर्त फ़ॉर्मैटिंग सेट है
+_xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: तालिका “{tbl_name}” को सामान्य सीमा में बदल दिया जाएगा
+_xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: स्पार्कलाइन पुराने संस्करणों में नहीं दिखतीं ({total_sparklines})
+_xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: ग्रेडिएंट भरण को ठोस रंगों में बदला जाएगा ({count})
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	इस शीट में {count} सेल ग्रेडिएंट भरण वाले हैं। Excel 97-2003 उन्हें लगभग एक ठोस रंग से बदल देता है (पहली सेल: {cell_ref})।
+_xlsx.name-name-contains-unsupported-function-func	नाम “{name}”: असमर्थित फ़ंक्शन “{func}” है
+_xlsx.the-function-func-in-this-defined-name-s-formula	इस परिभाषित नाम के सूत्र में फ़ंक्शन “{func}” Excel 97-2003 में समर्थित नहीं है।
+_xlsx.formula-n	सूत्र{n}
+_xlsx.there-are-no-rules-to-delete-err	हटाने के लिए कोई नियम नहीं है ({err})
+_xlsx.cell-value-label	सेल मान {label}
+_xlsx.applies-to-range	लागू होता है: {range}
+_xlsx.priority-priority-rule-group-number	प्राथमिकता {priority}: नियम {group}-{number}
+_xlsx.field-number	फ़ील्ड{number}
+_xlsx.insert-row-above-2	ऊपर पंक्ति सम्मिलित करें
+_xlsx.insert-column-left-2	बाईं ओर कॉलम सम्मिलित करें
+_xlsx.filter	फ़िल्टर
+_xlsx.toggle-filter	फ़िल्टर टॉगल करें
+_xlsx.sort-smallest-to-largest-2	सबसे छोटे से सबसे बड़े तक क्रमबद्ध करें
+_xlsx.sort-largest-to-smallest-2	सबसे बड़े से सबसे छोटे तक क्रमबद्ध करें
+_xlsx.pick-from-drop-down-list-2	ड्रॉप-डाउन सूची से चुनें…
+_xlsx.sheet-name-default-sheet-name	{sheet_name}: डिफ़ॉल्ट शीट नाम
+_xlsx.consider-renaming-the-sheet-to-a-specific-name-t	शीट का नाम ऐसा रखने पर विचार करें जो उसकी सामग्री बताए।
+_xlsx.object	ऑब्जेक्ट
+_xlsx.sheet-name-missing-alternative-text-shape-name	{sheet_name}: वैकल्पिक टेक्स्ट नहीं है ({shape_name})
+_xlsx.add-alternative-text-so-screen-reader-users-can	वैकल्पिक टेक्स्ट जोड़ें, ताकि स्क्रीन रीडर उपयोगकर्ता चित्र और चार्ट समझ सकें।
+_xlsx.add-alternative-text-to-the-shape-or-mark-it-as	आकृति में वैकल्पिक टेक्स्ट जोड़ें, या उसे सजावटी चिह्नित करें।
+_xlsx.add-alternative-text-to-the-text-box-or-mark-it	टेक्स्ट बॉक्स में वैकल्पिक टेक्स्ट जोड़ें, या उसे सजावटी चिह्नित करें।
+_xlsx.table	तालिका
+_xlsx.sheet-name-table-tbl-name-has-no-header-row	{sheet_name}: तालिका "{tbl_name}" में शीर्षक पंक्ति नहीं है
+_xlsx.set-a-header-row-so-screen-readers-can-correctly	शीर्षक पंक्ति सेट करें, ताकि स्क्रीन रीडर तालिका का कॉलम ढाँचा सही पहचान सकें।
+_xlsx.sheet-name-cell-ref-unclear-hyperlink-text	{sheet_name}!{cell_ref}: हाइपरलिंक का टेक्स्ट अस्पष्ट है
+_xlsx.use-descriptive-text-that-explains-what-the-link	ऐसा विवरणात्मक टेक्स्ट लिखें जो बताए कि लिंक कहाँ जाता है।
+_xlsx.workbook-protection	कार्यपुस्तिका सुरक्षा
+_xlsx.range-n	सीमा {n}
+_xlsx.recovered-file-name	[पुनर्प्राप्त] {file_name}
+_xlsx.copied-kind-name-as-a-picture	{kind_name} चित्र के रूप में कॉपी किया गया
+_xlsx.invalid-reference-text	अमान्य संदर्भ: {text}
+_xlsx.backup-of-stem-ext	{stem}.{ext} का बैकअप
+_xlsx.could-not-create-the-backup-e	बैकअप नहीं बनाया जा सका: {e}
+_xlsx.delete-unit	{unit} हटाएँ
+_xlsx.hide-unit	{unit} छिपाएँ
+_xlsx.unhide-unit	{unit} दिखाएँ
+_xlsx.name-count-here	{name}(  {count}  ·  {here}
+_xlsx.df-name-ascending	{df_name} (आरोही)
+_xlsx.df-name-descending	{df_name} (अवरोही)
+_xlsx.name-solid	{name} (ठोस)
+_xlsx.name-reverse	{name} (उल्टा)
+_xlsx.could-not-create-the-folder-e	फ़ोल्डर नहीं बनाया जा सका: {e}
+_xlsx.could-not-save-the-template-e	टेम्पलेट सहेजा नहीं जा सका: {e}
+_xlsx.template-name-was-saved	टेम्पलेट “{name}” सहेजा गया।
+_xlsx.could-not-load-the-template-e	टेम्पलेट लोड नहीं किया जा सका: {e}
+_xlsx.applied-template-name	टेम्पलेट “{name}” लागू किया गया।
+_xlsx.deleted-template-name	टेम्पलेट “{name}” हटाया गया।
+_xlsx.error-e	त्रुटि: {e}
+_xlsx.mark-top-row	{mark} शीर्ष पंक्ति
+_xlsx.mark-left-column	{mark} बायाँ कॉलम
+_xlsx.mark-create-links-to-source-data	{mark} स्रोत डेटा से लिंक बनाएँ
+_xlsx.this-name-cannot-be-used-name	यह नाम उपयोग नहीं किया जा सकता: {name}
+_xlsx.cannot-find-query	"{query}" नहीं मिला
+_xlsx.replaced-n-occurrence-s	{n} बार बदला गया
+_xlsx.rotate-90-clockwise	90° दक्षिणावर्त घुमाएँ
+_xlsx.rotate-90-counterclockwise	90° वामावर्त घुमाएँ
+_xlsx.2-2-table	2 × 2 तालिका
+_xlsx.3-3-table	3 × 3 तालिका
+_xlsx.3-4-table	3 × 4 तालिका
+_xlsx.4-4-table	4 × 4 तालिका
+_xlsx.5-5-table	5 × 5 तालिका
+_xlsx.6-4-table	6 × 4 तालिका
+_xlsx.dash-dot-dot	डैश बिंदु बिंदु
+_xlsx.number	संख्या
+_xlsx.number-2-decimal-places-2	संख्या (2 दशमलव स्थान)
+_xlsx.date-year-month-day	दिनांक (वर्ष महीना दिन)
+_xlsx.hair	बाल-रेखा
+_xlsx.medium-dash-dot-2	मध्यम डैश बिंदु
+_xlsx.medium-dash-dot-dot-2	मध्यम डैश बिंदु बिंदु
+_xlsx.slant-dash-dot-2	तिरछा डैश बिंदु
+_xlsx.single-accounting	एकल लेखा
+_xlsx.double-accounting	दोहरा लेखा
+_xlsx.formulas	सूत्र
+_xlsx.pasted-the-image	चित्र पेस्ट किया गया
+_xlsx.can-t-paste-here	यहाँ पेस्ट नहीं हो सकता
+_xlsx.to-use-paste-special-copy-cells-first	विशेष पेस्ट उपयोग करने के लिए पहले सेल कॉपी करें
+_xlsx.count-numbers-2	संख्याएँ गिनें
+_xlsx.stddevp-2	मानक विचलन (जनसंख्या)
+_xlsx.var-2	प्रसरण
+_xlsx.varp-2	प्रसरण (जनसंख्या)
+_xlsx.formula-2	सूत्र
+_xlsx.top-2-2	, ऊपर
+_xlsx.middle-2	, मध्य
+_xlsx.bottom-2-2	, नीचे
+_xlsx.wrap-text-2	, टेक्स्ट लपेटें
+_xlsx.default-font	डिफ़ॉल्ट फ़ॉन्ट
+_xlsx.bold	, बोल्ड
+_xlsx.italic	, इटैलिक
+_xlsx.with-borders	बॉर्डर के साथ
+_xlsx.unlocked	अनलॉक
+_xlsx.in-excel-97-2003-only-the-first-three-rules-are-	Excel 97-2003 में एक ही सेल सीमा के लिए केवल पहले तीन नियम जाँचे जाते हैं; बाद के नियम अनदेखे रहते हैं।
+_xlsx.data-bars-are-not-supported-in-excel-97-2003-and	डेटा बार Excel 97-2003 में समर्थित नहीं हैं और दिखाए नहीं जाएँगे।
+_xlsx.color-scales-are-not-supported-in-excel-97-2003-	रंग पैमाने Excel 97-2003 में समर्थित नहीं हैं और दिखाए नहीं जाएँगे।
+_xlsx.icon-sets-are-not-supported-in-excel-97-2003-and	आइकन सेट Excel 97-2003 में समर्थित नहीं हैं और दिखाए नहीं जाएँगे।
+_xlsx.in-excel-97-2003-tables-are-converted-to-normal-	Excel 97-2003 में तालिकाएँ सामान्य डेटा सीमा में बदल दी जाती हैं, और संरचित संदर्भ व तालिका फ़ॉर्मैटिंग हटा दी जाती है।
+_xlsx.sparklines-were-introduced-in-excel-2010-so-they	स्पार्कलाइन Excel 2010 में आईं, इसलिए वे Excel 97-2003 में नहीं दिखतीं।
+_xlsx.conditional-formats	सशर्त फ़ॉर्मैट
+_xlsx.same-conditional-format	समान सशर्त फ़ॉर्मैट
+_xlsx.same-data-validation	समान डेटा सत्यापन
+_xlsx.rows	पंक्तियाँ
+_xlsx.columns	कॉलम
+_xlsx.trend	ट्रेंड
+_xlsx.count-2	गिनती
+_xlsx.min-2	न्यूनतम
+_xlsx.please-enter-a-date-such-as-2026-10-7	कृपया 2026/10/7 जैसी दिनांक लिखें।
+_xlsx.please-enter-a-value	कृपया मान लिखें।
+_xlsx.please-enter-a-number-from-1-to-100	कृपया 1 से 100 के बीच संख्या लिखें।
+_xlsx.please-enter-a-number-from-1-to-500	कृपया 1 से 500 के बीच संख्या लिखें।
+_xlsx.sort-a-to-z	A से Z तक क्रमबद्ध करें
+_xlsx.sort-z-to-a	Z से A तक क्रमबद्ध करें
+_xlsx.sort-by-conditional-formatting-icon	सशर्त फ़ॉर्मैटिंग आइकन से क्रमबद्ध करें
+_xlsx.filter-by-conditional-formatting-icon	सशर्त फ़ॉर्मैटिंग आइकन से फ़िल्टर करें
+_xlsx.enter-a-valid-range-or-formula-and-a-six-digit-f	मान्य सीमा या सूत्र और छह अंकों का भरण रंग लिखें।
+_xlsx.formula-is-true-2	सूत्र सही है
+_xlsx.inside-base	अंदर आधार पर
+_xlsx.inside-end	अंदर अंत पर
+_xlsx.outside-end	बाहर अंत पर
+_xlsx.ten-thousands	दस हज़ार
+_xlsx.plus	जोड़ (+)
+_xlsx.minus	घटाव (−)
+_xlsx.gaps	अंतराल
+_xlsx.zero	शून्य
+_xlsx.connect-data-points-with-line	डेटा बिंदुओं को रेखा से जोड़ें
+_xlsx.radar	रडार
+_xlsx.radar-with-markers	मार्कर वाला रडार
+_xlsx.thin-2	पतला
+_xlsx.standard	मानक
+_xlsx.thick-2	मोटा
+_xlsx.text-axis	टेक्स्ट अक्ष
+_xlsx.monochrome-1	एकवर्णी 1
+_xlsx.monochrome-2	एकवर्णी 2
+_xlsx.monochrome-3	एकवर्णी 3
+_xlsx.monochrome-4	एकवर्णी 4
+_xlsx.monochrome-5	एकवर्णी 5
+_xlsx.monochrome-6	एकवर्णी 6
+_xlsx.header-page-of	&Cपृष्ठ &P का &N
+_xlsx.header-options	हेडर विकल्प
+_xlsx.you-can-t-fill-here	यहाँ भर नहीं सकते।
+_xlsx.copied-the-selection-as-a-picture	चयन चित्र के रूप में कॉपी किया गया
+_xlsx.select-a-cell-or-an-object-to-copy	कॉपी करने के लिए एक सेल या ऑब्जेक्ट चुनें।
+_xlsx.invalid-reference	अमान्य संदर्भ।
+_xlsx.wordart-default-text	यहाँ अपना टेक्स्ट लिखें
+_xlsx.sheet-count	शीट गिनती
+_xlsx.data-cell-count	डेटा सेल गिनती
+_xlsx.defined-names-count	परिभाषित नामों की गिनती
+_xlsx.chart-format	चार्ट फ़ॉर्मैट
+_xlsx.apply-to-pages	पृष्ठों पर लागू करें
+_xlsx.options	विकल्प
+_xlsx.insert-field-into-section	फ़ील्ड सम्मिलित करें (अंतिम चुने गए भाग के कर्सर पर)
+_xlsx.number-2-decimals	संख्या (2 दशमलव)
+_xlsx.percentage-2-decimals	प्रतिशत (2 दशमलव)
+_xlsx.no-calculation	कोई गणना नहीं
+_xlsx.of-grand-total	कुल योग का %
+_xlsx.of-column-total	कॉलम योग का %
+_xlsx.of-row-total	पंक्ति योग का %
+_xlsx.compact-form	संक्षिप्त रूप
+_xlsx.outline-form	रूपरेखा रूप
+_xlsx.tabular-form	तालिका रूप
+_xlsx.equal-to-2	बराबर…
+_xlsx.not-equal-to-2	बराबर नहीं…
+_xlsx.does-not-begin-with-2	से शुरू नहीं होता…
+_xlsx.does-not-end-with-2	पर खत्म नहीं होता…
+_xlsx.not-between-2	के बीच नहीं…
+_xlsx.blank-2	(खाली)
+_xlsx.enter-a-number	संख्या लिखें।
+_xlsx.label-filters	लेबल फ़िल्टर
+_xlsx.value-filters	मान फ़िल्टर
+_xlsx.percent-2	प्रतिशत
+_xlsx.number-2	संख्या
+_xlsx.alignment	संरेखण
+_xlsx.left-indent	बाएँ (इंडेंट)
+_xlsx.right-indent	दाएँ (इंडेंट)
+_xlsx.distributed-indent	समान रूप से वितरित (इंडेंट)
+_xlsx.vertical-text	लंबवत टेक्स्ट
+_xlsx.top-border-2	ऊपर का बॉर्डर
+_xlsx.bottom-border-2	नीचे का बॉर्डर
+_xlsx.left-border-2	बाईं ओर का बॉर्डर
+_xlsx.right-border-2	दाईं ओर का बॉर्डर
+_xlsx.diagonal-up-border-2	ऊपर की ओर तिरछा बॉर्डर
+_xlsx.diagonal-down-border-2	नीचे की ओर तिरछा बॉर्डर
+_xlsx.3-arrows-gray	3 तीर (ग्रे)
+_xlsx.4-arrows-gray	4 तीर (ग्रे)
+_xlsx.5-arrows-gray	5 तीर (ग्रे)
+_xlsx.3-traffic-lights-rimmed	3 ट्रैफ़िक लाइट (किनारे वाली)
+_xlsx.3-signs	3 चिह्न
+_xlsx.4-traffic-lights	4 ट्रैफ़िक लाइट
+_xlsx.4-red-to-black	4 लाल से काला
+_xlsx.3-symbols-uncircled	3 चिह्न (बिना घेरे)
+_xlsx.4-ratings	4 रेटिंग
+_xlsx.5-quartiles	5 चतुर्थक
+_xlsx.5-boxes	5 बक्से
+_xlsx.no-chart-is-selected	कोई चार्ट चुना नहीं गया है।
+_xlsx.downward-diagonal-stripe	नीचे की ओर तिरछी धारियाँ
+_xlsx.upward-diagonal-stripe	ऊपर की ओर तिरछी धारियाँ
+_xlsx.light-horizontal-stripe	हल्की क्षैतिज धारियाँ
+_xlsx.light-vertical-stripe	हल्की लंबवत धारियाँ
+_xlsx.light-downward-diagonal-stripe	हल्की नीचे की ओर तिरछी धारियाँ
+_xlsx.light-upward-diagonal-stripe	हल्की ऊपर की ओर तिरछी धारियाँ
+_xlsx.small-grid	छोटी ग्रिड
+_xlsx.narrow-diagonal-crosshatch	संकरा तिरछा क्रॉसहैच
+_xlsx.automatic-black	स्वचालित / काला
+_xlsx.no-gradient	कोई ग्रेडिएंट नहीं
+_xlsx.horizontal-left-to-right	क्षैतिज (बाएँ से दाएँ)
+_xlsx.vertical-top-to-bottom	लंबवत (ऊपर से नीचे)
+_xlsx.diagonal-top-left-to-bottom-right	तिरछा (ऊपर बाएँ से नीचे दाएँ)
+_xlsx.diagonal-top-right-to-bottom-left	तिरछा (ऊपर दाएँ से नीचे बाएँ)
+_xlsx.from-center	केंद्र से
+_xlsx.aqua	एक्वा
+_xlsx.zeros	शून्य
+_xlsx.column-2	कॉलम
+_xlsx.win-loss	जीत/हार
+_xlsx.do-not-import-column-skip	कॉलम आयात न करें (छोड़ें)
+_xlsx.import	आयात करें
+_xlsx.enter-a-reference-range-or-formula	संदर्भ सीमा या सूत्र लिखें
+_xlsx.light-yellow	हल्का पीला
+_xlsx.black	काला
+_xlsx.the-filter-has-been-applied	फ़िल्टर लागू हो गया है।
+_xlsx.copy-to	इस जगह कॉपी करें
+_xlsx.min-or-more-arguments	{min} या अधिक तर्क
+_xlsx.select-at-least-one-format	कम से कम एक फ़ॉर्मैट चुनें।
+_xlsx.axis-title	अक्ष शीर्षक
+_xlsx.save-as-template	टेम्पलेट के रूप में सहेजें…
+_xlsx.horizontal-category-axis	क्षैतिज (श्रेणी) अक्ष
+_xlsx.display-units	प्रदर्शन इकाइयाँ
+_xlsx.series-axis	श्रृंखला अक्ष
+_xlsx.show-data-table	डेटा तालिका दिखाएँ
+_xlsx.display-equation-on-chart	चार्ट पर समीकरण दिखाएँ
+_xlsx.error-amount	त्रुटि राशि
+_xlsx.show-data-in-hidden-rows-and-columns	छिपी पंक्तियों और कॉलम का डेटा दिखाएँ
+_xlsx.references	संदर्भ
+_xlsx.consolidate	समेकित करें
+_xlsx.views	दृश्य
+_xlsx.hidden-rows-and-columns-and-filter-settings	छिपी पंक्तियाँ और कॉलम, तथा फ़िल्टर सेटिंग
+_xlsx.enter-a-positive-number-for-the-height	ऊँचाई के लिए धनात्मक संख्या लिखें।
+_xlsx.enter-a-number-for-the-vertical-position	लंबवत स्थिति के लिए संख्या लिखें।
+_xlsx.name-custom-name	नाम (कस्टम नाम)
+_xlsx.subtotals	उप-योग
+_xlsx.enter-a-number-greater-than-0	0 से बड़ी संख्या लिखें।
+_xlsx.and	और
+_xlsx.quarters	तिमाहियाँ
+_xlsx.grand-total	कुल योग
+_xlsx.layout-format	लेआउट & फ़ॉर्मैट
+_xlsx.allow-multiple-filters-per-field	प्रति फ़ील्ड कई फ़िल्टर की अनुमति दें
+_xlsx.row-label-display-name	पंक्ति लेबल का प्रदर्शन नाम
+_xlsx.refresh-data-when-opening-the-file	फ़ाइल खोलते समय डेटा ताज़ा करें
+_xlsx.footer-code	फ़ुटर: {code}
+_xlsx.the-reference-cell-range-is-not-valid	संदर्भ सेल सीमा मान्य नहीं है।
+_xlsx.line-n	पंक्ति {n}
+_xlsx.enter-a-data-range-and-a-location-range	डेटा सीमा और स्थान सीमा लिखें।
+_xlsx.edit-sparkline	स्पार्कलाइन संपादित करें
+_xlsx.location-range	स्थान सीमा
+_xlsx.last-point	अंतिम बिंदु
+_xlsx.show-empty-cells-as	खाली सेल को इस रूप में दिखाएँ
+_xlsx.select-at-least-one-column-to-subtotal	उप-योग के लिए कम से कम एक कॉलम चुनें।
+_xlsx.add-subtotal-to	इसमें उप-योग जोड़ें
+_xlsx.subtotal	उप-योग
+_xlsx.unhide-workbook	कार्यपुस्तिका दिखाएँ
+_xlsx.to-show-the-workbook-again-choose-unhide-window	कार्यपुस्तिका फिर से दिखाने के लिए "विंडो दिखाएँ" चुनें।
+_xlsx.enter-the-list-range-correctly-for-example-a1-c1	सूची की सीमा सही लिखें (उदाहरण के लिए A1:C10)।
+_xlsx.advanced	उन्नत
+_xlsx.min-to-max-arguments	{min} से {max} तर्क
+_xlsx.style-name	शैली का नाम
+_xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	तत्वों के बीच की दूरी के लिए 0 से 500 के बीच पूर्ण संख्या लिखें।
+_xlsx.apply-template	टेम्पलेट लागू करें…
+_xlsx.show-axis-title	अक्ष शीर्षक दिखाएँ
+_xlsx.minor-gridlines	सहायक ग्रिडलाइन
+_xlsx.series-options	श्रृंखला विकल्प
+_xlsx.show-legend-keys	लेजेंड कुंजियाँ दिखाएँ
+_xlsx.display-r-squared-value-on-chart	चार्ट पर R-वर्ग मान दिखाएँ
+_xlsx.end-cap	अंत टोपी
+_xlsx.please-add-a-source-range	कृपया स्रोत सीमा जोड़ें।
+_xlsx.all-references	सभी संदर्भ
+_xlsx.custom-views-can-t-be-used-because-the-workbook	कस्टम दृश्य उपयोग नहीं किए जा सकते क्योंकि कार्यपुस्तिका में तालिकाएँ हैं।
+_xlsx.no-views-have-been-added	(कोई दृश्य नहीं जोड़ा गया)
+_xlsx.add-view	दृश्य जोड़ें
+_xlsx.custom-views	कस्टम दृश्य
+_xlsx.enter-a-positive-number-for-the-width	चौड़ाई के लिए धनात्मक संख्या लिखें।
+_xlsx.expanded-the-detail-data	विवरण डेटा विस्तृत किया गया।
+_xlsx.summarize-values-by	मानों का सारांश इससे करें
+_xlsx.show-subtotals	उप-योग दिखाएँ
+_xlsx.units	इकाइयाँ
+_xlsx.row-labels	पंक्ति लेबल
+_xlsx.merge-and-center-cells	सेल मर्ज करें और केंद्र करें
+_xlsx.show-row-grand-totals	पंक्तियों के कुल योग दिखाएँ
+_xlsx.column-labels-caption	कॉलम लेबल कैप्शन
+_xlsx.pivottable-options	PivotTable विकल्प
+_xlsx.text-box-n	टेक्स्ट बॉक्स {n}
+_xlsx.object-n	ऑब्जेक्ट {n}
+_xlsx.enter-a-valid-data-range	मान्य डेटा सीमा लिखें।
+_xlsx.create-sparklines	स्पार्कलाइन बनाएँ
+_xlsx.high-point	उच्च बिंदु
+_xlsx.show-axis	अक्ष दिखाएँ
+_xlsx.clear-selected-sparklines	चयनित स्पार्कलाइन साफ़ करें
+_xlsx.range	सीमा
+_xlsx.replace-current-subtotals	मौजूदा उप-योग बदलें
+_xlsx.circle-invalid-data	अमान्य डेटा घेरें
+_xlsx.no-hidden-workbooks	(कोई छिपी कार्यपुस्तिका नहीं)
+_xlsx.unhide	दिखाएँ…
+_xlsx.enter-a-valid-criteria-range-for-example-e1-f2	मान्य मानदंड सीमा लिखें (उदाहरण के लिए E1:F2)।
+_xlsx.list-range	सूची सीमा
+_xlsx.select-a-shape-or-chart	कोई आकृति या चार्ट चुनें।
+_xlsx.argument-n	तर्क {n}
+_xlsx.style-includes	शैली में शामिल है
+_xlsx.enter-an-integer-from-100-to-100-for-series-over	श्रृंखला के ओवरलैप के लिए -100 से 100 के बीच पूर्ण संख्या लिखें।
+_xlsx.data-labels	डेटा लेबल
+_xlsx.axis-type	अक्ष प्रकार
+_xlsx.logarithmic-scale	लघुगणकीय पैमाना
+_xlsx.gap-width	अंतराल चौड़ाई
+_xlsx.horizontal-border	क्षैतिज बॉर्डर
+_xlsx.show-error-bars	त्रुटि पट्टियाँ दिखाएँ
+_xlsx.hidden-and-empty-cells	छिपे और खाली सेल
+_xlsx.consolidation-complete	समेकन पूरा हुआ।
+_xlsx.no-ranges-have-been-added	(कोई सीमा नहीं जोड़ी गई)
+_xlsx.enter-a-name-for-the-view	दृश्य का नाम लिखें।
+_xlsx.include-print-settings	• प्रिंट सेटिंग शामिल करें
+_xlsx.settings-to-include-in-view	दृश्य में शामिल की जाने वाली सेटिंग
+_xlsx.failed-to-parse-the-formula	सूत्र पढ़ा नहीं जा सका।
+_xlsx.enter-the-rotation-as-a-number	घुमाव संख्या के रूप में लिखें।
+_xlsx.select-a-data-cell-in-the-pivottable	PivotTable में एक डेटा सेल चुनें।
+_xlsx.show-values-as	मान इस रूप में दिखाएँ
+_xlsx.show-subtotals-at-top-of-group	समूह के ऊपर उप-योग दिखाएँ
+_xlsx.starting-at	से शुरू
+_xlsx.column-labels	कॉलम लेबल
+_xlsx.autofit-column-widths-on-update	अद्यतन पर कॉलम की चौड़ाई स्वतः समायोजित करें
+_xlsx.show-grand-totals-for-columns	कॉलम के कुल योग दिखाएँ
+_xlsx.header-code	हेडर: {code}
+_xlsx.document-properties	दस्तावेज़ के गुण
+_xlsx.picture-n	चित्र {n}
+_xlsx.there-are-no-shapes-or-pictures	कोई आकृति या चित्र नहीं है।
+_xlsx.enter-a-valid-location-range	मान्य स्थान सीमा लिखें।
+_xlsx.line-color	रेखा का रंग
+_xlsx.negative-points	ऋणात्मक बिंदु
+_xlsx.date-axis	दिनांक अक्ष
+_xlsx.clear-group	समूह साफ़ करें
+_xlsx.at-each-change-in	हर बदलाव पर
+_xlsx.page-break-between-groups	समूहों के बीच पृष्ठ विराम
+_xlsx.clear-validation-circles	सत्यापन घेरे साफ़ करें
+_xlsx.unhide-window	विंडो दिखाएँ
+_xlsx.enter-a-valid-extract-range-for-example-h1	मान्य निकालने की सीमा लिखें (उदाहरण के लिए H1)।
+_xlsx.criteria-range	मानदंड सीमा
+_xlsx.n-arguments	{n} तर्क
+_xlsx.enter-a-style-name	शैली का नाम लिखें।
+_xlsx.new-cell-style	नई सेल शैली
+_xlsx.marker	मार्कर
+_xlsx.categories-in-reverse-order	श्रेणियाँ उल्टे क्रम में
+_xlsx.secondary-value-axis	द्वितीयक मान अक्ष
+_xlsx.series-overlap	श्रृंखला ओवरलैप
+_xlsx.vertical-border	लंबवत बॉर्डर
+_xlsx.function	फ़ंक्शन
+_xlsx.use-labels-in	इनमें लेबल उपयोग करें
+_xlsx.a-view-with-this-name-already-exists	इस नाम का दृश्य पहले से है।
+_xlsx.include-hidden-rows-columns-and-filter-settings	• छिपी पंक्तियाँ, कॉलम और फ़िल्टर सेटिंग शामिल करें
+_xlsx.print-settings	प्रिंट सेटिंग
+_xlsx.enter-a-number-for-the-horizontal-position	क्षैतिज स्थिति के लिए संख्या लिखें।
+_xlsx.there-are-no-value-fields	कोई मान फ़ील्ड नहीं है।
+_xlsx.calculation-type-show-values-as	गणना प्रकार (मान इस रूप में दिखाएँ)
+_xlsx.layout	लेआउट
+_xlsx.field	फ़ील्ड
+_xlsx.ending-at	पर समाप्त
+_xlsx.pivottable-name	PivotTable का नाम
+_xlsx.preserve-cell-formatting-on-update	अद्यतन पर सेल फ़ॉर्मैटिंग बनाए रखें
+_xlsx.grand-total-caption	कुल योग कैप्शन
+_xlsx.enter-a-title	शीर्षक लिखें।
+_xlsx.chart-n	चार्ट {n}
+_xlsx.enter-a-number-in-the-first-cell	पहली सेल में संख्या लिखें।
+_xlsx.the-data-range-and-the-destination-range-don-t-h	डेटा सीमा और गंतव्य सीमा का आकार एक जैसा नहीं है।
+_xlsx.first-point	पहला बिंदु
+_xlsx.date-range	दिनांक सीमा
+_xlsx.sparklines	स्पार्कलाइन
+_xlsx.use-function	फ़ंक्शन का उपयोग करें
+_xlsx.summary-below-data	डेटा के नीचे सारांश
+_xlsx.this-can-t-be-done-because-the-workbook-window-i	कार्यपुस्तिका विंडो सुरक्षित होने के कारण यह नहीं किया जा सकता।
+_xlsx.the-workbook-is-hidden	कार्यपुस्तिका छिपी हुई है।
+_xlsx.flash-fill-could-not-determine-values	फ़्लैश फ़िल मान तय नहीं कर सका। कॉलम में उदाहरण लिखकर फिर से प्रयास करें।
+_xlsx.enter-a-scenario-name	परिदृश्य का नाम लिखें।
+_xlsx.specify-the-changing-cells	बदली जाने वाली सेल बताएँ।
+_xlsx.specify-the-result-cells	परिणाम वाली सेल बताएँ।
+_xlsx.scenarios-colon	परिदृश्य
+_xlsx.no-scenarios-defined	(कोई परिदृश्य परिभाषित नहीं)
+_xlsx.changing-cells-colon	बदली जाने वाली सेल
+_xlsx.comment-colon	टिप्पणी
+_xlsx.edit-ellipsis	संपादित करें…
+_xlsx.merge-ellipsis	मर्ज करें…
+_xlsx.summary-ellipsis	सारांश…
+_xlsx.scenario-name-colon	परिदृश्य का नाम
+_xlsx.load-values	मान लोड करें
+_xlsx.values-for-each-changing-cell-colon	हर बदली जाने वाली सेल के मान
+_xlsx.scenario-summary-report	परिदृश्य सारांश
+_xlsx.result-cells-colon	परिणाम सेल (कॉमा से अलग या सीमा)
+_xlsx.merge-scenarios	परिदृश्य मर्ज करें
+_xlsx.select-the-sheet-to-copy-scenarios-from	वह शीट चुनें जिससे परिदृश्य कॉपी करने हैं
+_xlsx.no-other-sheets	(कोई और शीट नहीं)
+_xlsx.scenario-manager	परिदृश्य प्रबंधक
+xlsx.format-pane.custom	कस्टम
+xlsx.format-pane.border-inside	अंदर
+xlsx.format-pane.border-hint	नमूने की किसी रेखा पर क्लिक करके उसे जोड़ें या हटाएँ। ऊपर रेखा शैली और रंग चुनें।
+xlsx.toolbar.function-item	{name} ({label})
+xlsx.currency.jpy	¥ जापानी
+xlsx.currency.usd	$ अंग्रेज़ी (अमेरिका)
+xlsx.currency.gbp	£ अंग्रेज़ी (यूनाइटेड किंगडम)
+xlsx.currency.eur	€ यूरो (€ 123)
+xlsx.currency.cny	¥ चीनी (PRC)
+xlsx.currency.chf	CHF स्विस फ़्रैंक
+xlsx.currency.more	अधिक लेखा फ़ॉर्मैट…
+xlsx.analysis.out.column	कॉलम
+xlsx.analysis.out.row	पंक्ति
+xlsx.analysis.out.x-variable	X चर
+xlsx.analysis.out.mean	माध्य
+xlsx.analysis.out.standard-error	मानक त्रुटि
+xlsx.analysis.out.median	माध्यिका
+xlsx.analysis.out.mode	बहुलक
+xlsx.analysis.out.standard-deviation	मानक विचलन
+xlsx.analysis.out.sample-variance	प्रतिदर्श प्रसरण
+xlsx.analysis.out.kurtosis	कर्टोसिस
+xlsx.analysis.out.skewness	तिरछापन
+xlsx.analysis.out.range	परिसर
+xlsx.analysis.out.minimum	न्यूनतम
+xlsx.analysis.out.maximum	अधिकतम
+xlsx.analysis.out.sum	योग
+xlsx.analysis.out.count	गिनती
+xlsx.analysis.out.largest	सबसे बड़ा
+xlsx.analysis.out.smallest	सबसे छोटा
+xlsx.analysis.out.confidence-level	विश्वास स्तर
+xlsx.analysis.out.point	बिंदु
+xlsx.analysis.out.rank	श्रेणी
+xlsx.analysis.out.percent	प्रतिशत
+xlsx.analysis.out.bin	वर्ग
+xlsx.analysis.out.frequency	आवृत्ति
+xlsx.analysis.out.more	और
+xlsx.analysis.out.cumulative	संचयी %
+xlsx.analysis.out.summary-output	सारांश आउटपुट
+xlsx.analysis.out.regression-statistics	प्रतिगमन सांख्यिकी
+xlsx.analysis.out.multiple-r	बहु R
+xlsx.analysis.out.r-square	R वर्ग
+xlsx.analysis.out.adjusted-r-square	समायोजित R वर्ग
+xlsx.analysis.out.observations	प्रेक्षण
+xlsx.analysis.out.anova	ANOVA
+xlsx.analysis.out.df	स्वतंत्रता कोटि
+xlsx.analysis.out.ss	वर्ग योग
+xlsx.analysis.out.ms	माध्य वर्ग
+xlsx.analysis.out.f	F
+xlsx.analysis.out.significance-f	सार्थकता F
+xlsx.analysis.out.regression	प्रतिगमन
+xlsx.analysis.out.residual	अवशेष
+xlsx.analysis.out.total	कुल
+xlsx.analysis.out.coefficients	गुणांक
+xlsx.analysis.out.t-stat	t सांख्यिकी
+xlsx.analysis.out.p-value	P-मान
+xlsx.analysis.out.lower	निचली सीमा
+xlsx.analysis.out.upper	ऊपरी सीमा
+xlsx.analysis.out.intercept	अंतःखंड
+xlsx.analysis.out.residual-output	अवशिष्ट आउटपुट
+xlsx.analysis.out.observation	प्रेक्षण
+xlsx.analysis.out.predicted-y	अनुमानित Y
+xlsx.analysis.out.residuals	अवशेष
+xlsx.analysis.out.standard-residuals	मानक अवशेष
+xlsx.analysis.out.t-paired	t-परीक्षण: युग्मित दो प्रतिदर्श माध्य
+xlsx.analysis.out.t-equal	t-परीक्षण: समान प्रसरण मानकर दो-प्रतिदर्श
+xlsx.analysis.out.t-unequal	t-परीक्षण: असमान प्रसरण मानकर दो-प्रतिदर्श
+xlsx.analysis.out.z-test	z-परीक्षण: दो प्रतिदर्श माध्य
+xlsx.analysis.out.f-test	F-परीक्षण दो-प्रतिदर्श प्रसरण के लिए
+xlsx.analysis.out.variable-1	चर 1
+xlsx.analysis.out.variable-2	चर 2
+xlsx.analysis.out.variance	प्रसरण
+xlsx.analysis.out.pearson	पियर्सन सहसंबंध
+xlsx.analysis.out.pooled-variance	संयुक्त प्रसरण
+xlsx.analysis.out.hypothesized-diff	परिकल्पित माध्य अंतर
+xlsx.analysis.out.p-t-one	P(T<=t) एक-पुच्छ
+xlsx.analysis.out.t-crit-one	t क्रांतिक एक-पुच्छ
+xlsx.analysis.out.p-t-two	P(T<=t) दो-पुच्छ
+xlsx.analysis.out.t-crit-two	t क्रांतिक दो-पुच्छ
+xlsx.analysis.out.known-variance	ज्ञात प्रसरण
+xlsx.analysis.out.z	z
+xlsx.analysis.out.p-z-one	P(Z<=z) एक-पुच्छ
+xlsx.analysis.out.z-crit-one	z क्रांतिक एक-पुच्छ
+xlsx.analysis.out.p-z-two	P(Z<=z) दो-पुच्छ
+xlsx.analysis.out.z-crit-two	z क्रांतिक दो-पुच्छ
+xlsx.analysis.out.p-f-one	P(F<=f) एक-पुच्छ
+xlsx.analysis.out.f-crit-one	F क्रांतिक एक-पुच्छ
+xlsx.analysis.out.anova-single	Anova: एकल कारक
+xlsx.analysis.out.anova-two-without	Anova: दो-कारक बिना पुनरावृत्ति
+xlsx.analysis.out.anova-two-with	Anova: दो-कारक पुनरावृत्ति सहित
+xlsx.analysis.out.summary	सारांश
+xlsx.analysis.out.groups	समूह
+xlsx.analysis.out.sample-count	गिनती
+xlsx.analysis.out.average	औसत
+xlsx.analysis.out.source	परिवर्तन का स्रोत
+xlsx.analysis.out.between	समूहों के बीच
+xlsx.analysis.out.within	समूहों के भीतर
+xlsx.analysis.out.f-crit	F क्रांतिक
+xlsx.analysis.out.rows	पंक्तियाँ
+xlsx.analysis.out.columns	कॉलम
+xlsx.analysis.out.error	त्रुटि
+xlsx.analysis.out.sample	प्रतिदर्श
+xlsx.analysis.out.interaction	अंतःक्रिया
+xlsx.analysis.out.within-error	भीतर
+xlsx.data-analysis	डेटा विश्लेषण…
+xlsx.analysis.title	डेटा विश्लेषण
+xlsx.analysis.tool.anova-single	Anova: एकल कारक
+xlsx.analysis.tool.anova-two-with	Anova: दो-कारक पुनरावृत्ति सहित
+xlsx.analysis.tool.anova-two-without	Anova: दो-कारक बिना पुनरावृत्ति
+xlsx.analysis.tool.correlation	सहसंबंध
+xlsx.analysis.tool.covariance	सहप्रसरण
+xlsx.analysis.tool.descriptive	वर्णनात्मक सांख्यिकी
+xlsx.analysis.tool.exponential-smoothing	घातांकीय स्मूदिंग
+xlsx.analysis.tool.f-test	F-परीक्षण दो-प्रतिदर्श प्रसरण के लिए
+xlsx.analysis.tool.fourier	फ़ूरियर विश्लेषण
+xlsx.analysis.tool.histogram	हिस्टोग्राम
+xlsx.analysis.tool.moving-average	चल औसत
+xlsx.analysis.tool.random	यादृच्छिक संख्या उत्पादन
+xlsx.analysis.tool.rank	श्रेणी और प्रतिशतक
+xlsx.analysis.tool.regression	प्रतिगमन
+xlsx.analysis.tool.sampling	प्रतिदर्शन
+xlsx.analysis.tool.t-paired	t-परीक्षण: युग्मित दो प्रतिदर्श माध्य
+xlsx.analysis.tool.t-equal	t-परीक्षण: समान प्रसरण मानकर दो-प्रतिदर्श
+xlsx.analysis.tool.t-unequal	t-परीक्षण: असमान प्रसरण मानकर दो-प्रतिदर्श
+xlsx.analysis.tool.z-test	z-परीक्षण: दो प्रतिदर्श माध्य
+xlsx.analysis.dist.uniform	एकसमान
+xlsx.analysis.dist.normal	सामान्य
+xlsx.analysis.dist.bernoulli	बर्नूली
+xlsx.analysis.dist.binomial	द्विपद
+xlsx.analysis.dist.poisson	पॉइसों
+xlsx.analysis.dist.patterned	पैटर्न वाला
+xlsx.analysis.dist.discrete	असतत
+xlsx.analysis.field.tool	विश्लेषण उपकरण
+xlsx.analysis.field.input	इनपुट सीमा
+xlsx.analysis.field.input-y	इनपुट Y सीमा
+xlsx.analysis.field.input-x	इनपुट X सीमा
+xlsx.analysis.field.variable-1	चर 1 की सीमा
+xlsx.analysis.field.variable-2	चर 2 की सीमा
+xlsx.analysis.field.bins	वर्ग सीमा (वैकल्पिक)
+xlsx.analysis.field.discrete-range	मान और प्रायिकता की सीमा
+xlsx.analysis.field.grouped-by	इसके अनुसार समूहित
+xlsx.analysis.field.labels	पहली पंक्ति (और कॉलम) में लेबल
+xlsx.analysis.field.alpha	अल्फ़ा
+xlsx.analysis.field.rows-per-sample	प्रति प्रतिदर्श पंक्तियाँ
+xlsx.analysis.field.confidence-level	विश्वास स्तर
+xlsx.analysis.field.kth-largest	K वाँ सबसे बड़ा (खाली: कोई नहीं)
+xlsx.analysis.field.kth-smallest	K वाँ सबसे छोटा (खाली: कोई नहीं)
+xlsx.analysis.field.hypothesized-diff	परिकल्पित माध्य अंतर
+xlsx.analysis.field.variance-1	चर 1 का प्रसरण (ज्ञात)
+xlsx.analysis.field.variance-2	चर 2 का प्रसरण (ज्ञात)
+xlsx.analysis.field.interval	अंतराल
+xlsx.analysis.field.damping	डैम्पिंग गुणांक
+xlsx.analysis.field.period	अवधि (खाली: यादृच्छिक)
+xlsx.analysis.field.random-count	यादृच्छिक प्रतिदर्शों की संख्या
+xlsx.analysis.field.variables	चरों की संख्या
+xlsx.analysis.field.count	यादृच्छिक संख्याओं की संख्या
+xlsx.analysis.field.seed	यादृच्छिक बीज (खाली: कोई भी)
+xlsx.analysis.field.distribution	बंटन
+xlsx.analysis.field.between	के बीच
+xlsx.analysis.field.and	और
+xlsx.analysis.field.mean	माध्य
+xlsx.analysis.field.standard-deviation	मानक विचलन
+xlsx.analysis.field.p-value	p मान
+xlsx.analysis.field.trials	परीक्षणों की संख्या
+xlsx.analysis.field.lambda	लैम्डा
+xlsx.analysis.field.from	से
+xlsx.analysis.field.to	तक
+xlsx.analysis.field.step	चरण
+xlsx.analysis.field.repeat-each	हर संख्या दोहराएँ
+xlsx.analysis.field.repeat-sequence	क्रम दोहराएँ
+xlsx.analysis.field.output	आउटपुट सीमा (ऊपर बाईं सेल)
+xlsx.analysis.flag.pareto	पैरेटो (क्रमबद्ध हिस्टोग्राम)
+xlsx.analysis.flag.cumulative	संचयी प्रतिशत
+xlsx.analysis.flag.constant-zero	स्थिरांक शून्य है
+xlsx.analysis.flag.residuals	अवशेष
+xlsx.analysis.flag.standard-residuals	मानकीकृत अवशेष
+xlsx.analysis.flag.standard-errors	मानक त्रुटियाँ
+xlsx.analysis.flag.inverse	व्युत्क्रम रूपांतरण
+xlsx.analysis.flag.chart-output	चार्ट आउटपुट
+xlsx.analysis.message.bad-range	A1:C10 जैसी सेल सीमा लिखें (“{text}” नहीं)।
+xlsx.analysis.message.no-sheet	“{name}” नाम की कोई शीट नहीं है।
+xlsx.analysis.message.no-data	विश्लेषण के लिए कोई डेटा नहीं है।
+xlsx.analysis.message.bad-number	“{name}” के लिए संख्या लिखें।
+xlsx.analysis.message.regression	प्रतिगमन की गणना नहीं हो सकती (पंक्तियाँ बहुत कम हैं, या X चर एक-दूसरे पर निर्भर हैं)।
+xlsx.analysis.message.paired-size	युग्मित परीक्षण की दोनों सीमाओं में मानों की संख्या बराबर होनी चाहिए।
+xlsx.analysis.message.anova-blank	इनपुट सीमा में कोई खाली या गैर-संख्यात्मक सेल है।
+xlsx.analysis.message.anova-size	इनपुट सीमा में डेटा की कम से कम दो पंक्तियाँ और दो कॉलम होने चाहिए।
+xlsx.analysis.message.rows-per-sample	प्रति प्रतिदर्श पंक्तियाँ डेटा पंक्तियों को बराबर-बराबर बाँटने वाली होनी चाहिए।
+xlsx.analysis.message.interval	अंतराल के लिए 1 या उससे बड़ी पूर्ण संख्या लिखें।
+xlsx.analysis.message.damping	डैम्पिंग गुणांक 0 और 1 के बीच होना चाहिए।
+xlsx.analysis.message.sampling	अवधि या यादृच्छिक प्रतिदर्शों की संख्या, इनमें से कोई एक लिखें, दोनों नहीं।
+xlsx.analysis.message.random-size	1 से 256 चर और 1 से 100,000 संख्याएँ लिखें।
+xlsx.analysis.message.random-parameters	बंटन के पैरामीटर मान्य नहीं हैं।
+xlsx.analysis.message.discrete	असतत बंटन के लिए पहले कॉलम में मान और दूसरे कॉलम में प्रायिकताएँ चाहिए।
+xlsx.analysis.message.fourier-blank	फ़ूरियर इनपुट में केवल संख्याएँ होनी चाहिए।
+xlsx.analysis.message.fourier-size	मानों की संख्या 2 की घात होनी चाहिए, 4096 तक।
+xlsx.analysis.message.done	विश्लेषण {range} में लिखा गया।
+xlsx.autocorrect	स्वतः सुधार विकल्प…
+xlsx.autocorrect.title	स्वतः सुधार
+xlsx.autocorrect.two-initials	दो बड़े अक्षरों से शुरू होने वाले शब्द सुधारें
+xlsx.autocorrect.sentences	वाक्य का पहला अक्षर बड़ा करें
+xlsx.autocorrect.days	दिनों के नाम बड़े अक्षर से लिखें
+xlsx.autocorrect.caps-lock	CAPS LOCK कुंजी की गलती से हुई लिखावट सुधारें
+xlsx.autocorrect.replace	लिखते समय टेक्स्ट बदलें
+xlsx.autocorrect.as-you-type	लिखते समय स्वतः सुधार उपयोग करें
+xlsx.autocorrect.spell-as-you-type	लिखते समय गलत वर्तनी वाले शब्द चिह्नित करें
+xlsx.autocorrect.replace-box	बदलें
+xlsx.autocorrect.with-box	इससे
+xlsx.solver	सॉल्वर…
+xlsx.solver.title	सॉल्वर पैरामीटर
+xlsx.solver.objective	लक्ष्य फ़ंक्शन सेट करें
+xlsx.solver.goal-max	अधिकतम
+xlsx.solver.goal-min	न्यूनतम
+xlsx.solver.goal-value	मान के बराबर
+xlsx.solver.variables	बदले जाने वाले चर सेल द्वारा
+xlsx.solver.constraints	इन बाधाओं के अधीन
+xlsx.solver.cell-reference	सेल संदर्भ
+xlsx.solver.constraint-value	बाधा (संख्या या सेल)
+xlsx.solver.add	जोड़ें
+xlsx.solver.change	बदलें
+xlsx.solver.delete	हटाएँ
+xlsx.solver.non-negative	बिना बाधा वाले चरों को गैर-ऋणात्मक बनाएँ
+xlsx.solver.method	हल करने की विधि चुनें
+xlsx.solver.precision	बाधा की सटीकता
+xlsx.solver.convergence	अभिसरण
+xlsx.solver.integer-tolerance	पूर्णांक इष्टतमता
+xlsx.solver.max-iterations	अधिकतम पुनरावृत्तियाँ (खाली: कोई नहीं)
+xlsx.solver.max-time	अधिकतम समय (खाली: कोई नहीं)
+xlsx.solver.max-time-unit	से
+xlsx.solver.solve	हल करें
+xlsx.solver.keep	सॉल्वर का हल रखें
+xlsx.solver.restore	मूल मान बहाल करें
+xlsx.solver.answer-report	उत्तर रिपोर्ट
+xlsx.solver.sensitivity-report	संवेदनशीलता रिपोर्ट
+xlsx.solver.limits-report	सीमा रिपोर्ट
+xlsx.solver.bad-objective	लक्ष्य फ़ंक्शन एक ही सेल होनी चाहिए।
+xlsx.solver.bad-variables	चर सेल लिखें, जैसे $B$1:$B$3।
+xlsx.solver.bad-constraint	बाधा के लिए सेल संदर्भ चाहिए, और <=, = या >= के लिए संख्या या सेल भी।
+xlsx.solver.bad-number	विकल्पों में संख्या लिखें।
+xlsx.solver.rel.le	<=
+xlsx.solver.rel.eq	=
+xlsx.solver.rel.ge	>=
+xlsx.solver.rel.int	पूर्णांक
+xlsx.solver.rel.bin	बाइनरी
+xlsx.solver.rel.dif	dif
+xlsx.solver.method.grg	GRG अरैखिक
+xlsx.solver.method.simplex	सिम्प्लेक्स LP
+xlsx.solver.method.evolutionary	विकासवादी
+xlsx.solver.status.optimal	सॉल्वर को हल मिल गया। सभी बाधाएँ और इष्टतमता की शर्तें पूरी हैं।
+xlsx.solver.status.converged	सॉल्वर वर्तमान हल पर अभिसरित हो गया है। सभी बाधाएँ पूरी हैं।
+xlsx.solver.status.infeasible	सॉल्वर को कोई संभव हल नहीं मिला।
+xlsx.solver.status.unbounded	लक्ष्य फ़ंक्शन सेल के मान अभिसरित नहीं हो रहे हैं।
+xlsx.solver.status.iteration-limit	अधिकतम पुनरावृत्तियों की सीमा पूरी हो गई। सभी बाधाएँ पूरी हैं, पर हल इष्टतम न हो।
+xlsx.solver.status.stopped	सॉल्वर समय-सीमा पर रुक गया। सभी बाधाएँ पूरी हैं।
+xlsx.solver.status.not-linear	इस LP सॉल्वर की रैखिकता की शर्तें पूरी नहीं हुईं।
+xlsx.solver.status.missing-bounds	विकासवादी विधि के लिए सभी चर सेलों पर ऊपरी और निचली सीमा चाहिए।
+xlsx.solver.status.bad-model	मॉडल का मूल्यांकन नहीं हो सका: उसमें उपयोग की गई एक सेल संख्या नहीं है।
+xlsx.solver.report.title	उत्तर रिपोर्ट
+xlsx.solver.report.worksheet	वर्कशीट: {sheet}
+xlsx.solver.report.goal-value	{value} के बराबर
+xlsx.solver.report.objective-cell	लक्ष्य सेल ({goal})
+xlsx.solver.report.variable-cells	चर सेल
+xlsx.solver.report.constraints	बाधाएँ
+xlsx.solver.report.cell	सेल
+xlsx.solver.report.name	नाम
+xlsx.solver.report.original	मूल मान
+xlsx.solver.report.final	अंतिम मान
+xlsx.solver.report.integer	पूर्णांक
+xlsx.solver.report.cell-value	सेल मान
+xlsx.solver.report.formula	सूत्र
+xlsx.solver.report.status	स्थिति
+xlsx.solver.report.slack	स्लैक
+xlsx.solver.report.binding	बंधनकारी
+xlsx.solver.report.not-binding	गैर-बंधनकारी
+xlsx.solver.report.continuous	सतत
+xlsx.solver.report.reduced-cost	घटी हुई लागत
+xlsx.solver.report.objective-coefficient	लक्ष्य गुणांक
+xlsx.solver.report.allowable-increase	अनुमत वृद्धि
+xlsx.solver.report.allowable-decrease	अनुमत कमी
+xlsx.solver.report.shadow-price	छाया मूल्य
+xlsx.solver.report.constraint-rhs	बाधा का दायाँ पक्ष
+xlsx.solver.report.value	मान
+xlsx.solver.report.lower-limit	निचली सीमा
+xlsx.solver.report.upper-limit	ऊपरी सीमा
+xlsx.solver.report.objective-result	लक्ष्य परिणाम
+xlsx.forecast-sheet	पूर्वानुमान शीट…
+xlsx.forecast.title	पूर्वानुमान शीट
+xlsx.forecast.field.timeline	समय-रेखा सीमा
+xlsx.forecast.field.values	मान सीमा
+xlsx.forecast.field.end	पूर्वानुमान अंत
+xlsx.forecast.field.confidence	विश्वास अंतराल
+xlsx.forecast.field.chart	चार्ट प्रकार
+xlsx.forecast.chart-line	रेखा
+xlsx.forecast.chart-column	कॉलम
+xlsx.forecast.field.statistics	पूर्वानुमान सांख्यिकी शामिल करें
+xlsx.forecast.create	बनाएँ
+xlsx.forecast.sheet-name	पूर्वानुमान
+xlsx.forecast.timeline	समय-रेखा
+xlsx.forecast.values	मान
+xlsx.forecast.forecast	पूर्वानुमान
+xlsx.forecast.lower	निचली विश्वास सीमा
+xlsx.forecast.upper	ऊपरी विश्वास सीमा
+xlsx.forecast.statistics	पूर्वानुमान सांख्यिकी
+xlsx.forecast.slope	ढलान
+xlsx.forecast.intercept	अंतःखंड
+xlsx.forecast.r-squared	R वर्ग
+xlsx.forecast.standard-error	मानक त्रुटि
+xlsx.forecast.confidence-level	विश्वास स्तर
+xlsx.forecast.message.sizes	समय-रेखा और मानों में सेलों की संख्या अलग है।
+xlsx.forecast.message.not-numbers	समय-रेखा और मान संख्याएँ (दिनांक) होने चाहिए, उनमें कोई खाली या टेक्स्ट न हो।
+xlsx.forecast.message.end	पूर्वानुमान अंत के लिए दिनांक या संख्या लिखें।
+xlsx.forecast.message.done	शीट "{name}" बनाई गई।
+xlsx.forecast.error.too-few	कम से कम 3 डेटा बिंदु चाहिए।
+xlsx.forecast.error.not-ascending	समय-रेखा आरोही क्रम में होनी चाहिए।
+xlsx.forecast.error.irregular	समय-रेखा के चरण बराबर नहीं हैं (बराबर अंतराल पर संख्याएँ, या हर महीने या वर्ष के एक ही दिन की दिनांक चाहिए)।
+xlsx.forecast.error.end-too-early	पूर्वानुमान अंत अंतिम डेटा बिंदु के बाद होना चाहिए।
+xlsx.forecast.error.confidence	विश्वास अंतराल 0 से अधिक और 100 से कम होना चाहिए।
+xlsx.forecast.error.too-long	पूर्वानुमान बहुत लंबा है (अधिकतम 5000 बिंदु)।
+xlsx.forecast.field.start	पूर्वानुमान आरंभ
+xlsx.forecast.field.seasonality	मौसमी अवधि
+xlsx.forecast.seasonality-auto	अपने-आप पहचानें
+xlsx.forecast.seasonality-manual	स्वयं सेट करें
+xlsx.forecast.field.data-completion	लापता बिंदु भरें
+xlsx.forecast.completion-interpolate	अंतर्वेशन
+xlsx.forecast.completion-zero	शून्य
+xlsx.forecast.field.aggregation	दोहराव एकत्र करें
+xlsx.forecast.agg-average	औसत
+xlsx.forecast.agg-count	गिनती
+xlsx.forecast.agg-counta	CountA
+xlsx.forecast.agg-max	अधिकतम
+xlsx.forecast.agg-median	माध्यिका
+xlsx.forecast.agg-min	न्यूनतम
+xlsx.forecast.agg-sum	योग
+xlsx.forecast.message.start	पूर्वानुमान आरंभ के लिए दिनांक या संख्या लिखें।
+xlsx.forecast.error.seasonality	मौसमी अवधि के लिए 0 या उससे बड़ी पूर्ण संख्या लिखें।
+xlsx.forecast.error.start-after-end	पूर्वानुमान आरंभ, पूर्वानुमान अंत से पहले होना चाहिए।
+xlsx.forecast.error.start-too-late	पूर्वानुमान आरंभ अंतिम डेटा बिंदु पर या उससे पहले होना चाहिए।
+xlsx.forecast.error.start-too-early	पूर्वानुमान आरंभ पहले डेटा बिंदु पर या उसके बाद होना चाहिए।
+xlsx.error-options	त्रुटि जाँच विकल्प…
+xlsx.error-options.title	त्रुटि जाँच
+xlsx.error-options.background	पृष्ठभूमि में त्रुटि जाँच सक्षम करें
+xlsx.error-options.number-as-text	टेक्स्ट के रूप में फ़ॉर्मैट की गई या एपोस्ट्रोफ़ से पहले लिखी संख्याएँ
+xlsx.error-options.eval-error	वे सेल जिनके सूत्र से त्रुटि आती है
+xlsx.error-options.inconsistent-formula	क्षेत्र के अन्य सूत्रों से मेल न खाने वाले सूत्र
+xlsx.error-options.two-digit-year	2 अंकों में लिखे वर्ष वाले सेल
+xlsx.error-options.unlocked-formula	सूत्र वाले अनलॉक सेल
+xlsx.error-options.empty-cell-reference	खाली सेल का संदर्भ देने वाले सूत्र
+xlsx.error-options.formula-range	क्षेत्र के सेल छोड़ने वाले सूत्र
+xlsx.error-options.calculated-column	तालिकाओं में असंगत गणना किया गया कॉलम सूत्र
+xlsx.error-options.list-data-validation	तालिकाओं या सूचियों में अमान्य डेटा वाले सेल
+xlsx.error-options.reset-ignored	अनदेखी की गई त्रुटियाँ रीसेट करें
+xlsx.error.number-as-text	इस सेल की संख्या टेक्स्ट के रूप में फ़ॉर्मैट की गई है या एपोस्ट्रोफ़ से पहले लिखी है।
+xlsx.error.eval-error	इस सेल के सूत्र से त्रुटि आती है।
+xlsx.error.inconsistent-formula	यह सूत्र आसपास के सूत्रों से मेल नहीं खाता।
+xlsx.error.two-digit-year	इस सेल में 2 अंकों में लिखा वर्ष है।
+xlsx.error.unlocked-formula	इस सेल में सूत्र है और यह अनलॉक है।
+xlsx.error.empty-cell-reference	यह सूत्र एक खाली सेल का संदर्भ देता है।
+xlsx.error.formula-range	इस सूत्र में आसपास के सेल छूट गए हैं।
+xlsx.error.calculated-column	यह सूत्र इस कॉलम के अन्य सूत्रों से मेल नहीं खाता।
+xlsx.error.list-data-validation	इस सेल का मान डेटा सत्यापन की शर्तों से मेल नहीं खाता।
+xlsx.error-restore-column	गणना किए गए कॉलम के सूत्र पर वापस लाएँ
+xlsx.external.file-not-found	कार्यपुस्तिका "{name}" इस कार्यपुस्तिका के साथ नहीं मिली।
+xlsx.export-without-macros	मैक्रो के बिना निर्यात करें…
+xlsx.ink	ड्रॉ करें…
+xlsx.ink.title	ड्रॉ करें
+xlsx.ink.pen	पेन
+xlsx.ink.pencil	पेंसिल
+xlsx.ink.highlighter	हाइलाइटर
+xlsx.ink.eraser	रबर
+xlsx.ink.lasso	लैसो चयन
+xlsx.ink.select	चुनें
+xlsx.ink.off	बंद
+xlsx.ink.color	रंग
+xlsx.ink.effects	प्रभाव
+xlsx.ink.effect.rainbow	इंद्रधनुष
+xlsx.ink.effect.galaxy	आकाशगंगा
+xlsx.ink.effect.lava	लावा
+xlsx.ink.effect.ocean	महासागर
+xlsx.ink.effect.rose-gold	रोज़ गोल्ड
+xlsx.ink.effect.gold	सोना
+xlsx.ink.effect.silver	चाँदी
+xlsx.ink.effect.bronze	कांस्य
+xlsx.ink.width	मोटाई
+xlsx.ink.width-pt	{pt} pt
+xlsx.ink.mouse	माउस से ड्रॉ करें (बंद: केवल पेन या टच)
+xlsx.ink.to-shape	स्याही को आकृति में बदलें
+xlsx.ink.name	स्याही {n}
+xlsx.ink.message.no-ink	पहले स्याही की एक रेखा चुनें।
+xlsx.ink.message.not-recognized	यह रेखा सीधी रेखा, आयत, दीर्घवृत्त या त्रिकोण जैसी नहीं लगती।
+xlsx.ink.message.converted	स्याही को आकृति में बदल दिया गया।
+xlsx.insert-slicer	स्लाइसर…
+xlsx.slicer-insert.title	स्लाइसर सम्मिलित करें
+xlsx.slicer-insert.select-table	पहले तालिका या PivotTable में एक सेल चुनें।
+xlsx.slicer-insert.choose	कम से कम एक फ़ील्ड चुनें।
+xlsx.slicer-insert.choose-fields	जिन फ़ील्ड के लिए स्लाइसर बनाने हैं
+xlsx.slicer-insert.cache-prefix	स्लाइसर_
+xlsx.slicer-settings	स्लाइसर सेटिंग…
+xlsx.slicer-settings.title	स्लाइसर सेटिंग
+xlsx.slicer-settings.select	पहले एक स्लाइसर चुनें।
+xlsx.slicer-settings.caption	हेडर कैप्शन
+xlsx.slicer-settings.show-caption	हेडर दिखाएँ
+xlsx.slicer-settings.columns	कॉलम की संख्या
+xlsx.slicer-settings.height	बटन की ऊँचाई
+xlsx.slicer-settings.connections	रिपोर्ट कनेक्शन: वे PivotTable जिन्हें स्लाइसर फ़िल्टर करता है
+xlsx.slicer-settings.bad-number	कॉलम: 1 से 20 के बीच पूर्ण संख्या; ऊँचाई: 5 से 200 pt।
+xlsx.slicer-settings.connect-one	कम से कम एक PivotTable जोड़ें।
+xlsx.links-banner.text	सुरक्षा चेतावनी: यह कार्यपुस्तिका {count} अन्य कार्यपुस्तिका(एँ) से लिंक है। मान वही हैं जो अंतिम बार सहेजे गए थे।
+xlsx.links-banner.update	मान अद्यतन करें
+xlsx.links-banner.edit	लिंक संपादित करें...
+xlsx.links-banner.close	बंद करें
+xlsx.links-banner.updated	{count} लिंक के मान अद्यतन किए गए।
+xlsx.links-banner.partly	{count} लिंक अद्यतन किए गए। ये फ़ाइलें नहीं मिलीं: {missing}
+xlsx.query-from-table	तालिका/सीमा से…
+xlsx.query-from-sqlite	SQLite फ़ाइल से
+query.sqlite-tables	एक SQLite तालिका चुनें
+query.sqlite-no-tables	SQLite फ़ाइल में आयात करने के लिए कोई तालिका नहीं है
+xlsx.query-from-avro	Avro फ़ाइल से
+xlsx.query-from-arrow-ipc	Arrow IPC फ़ाइल से
+xlsx.query-from-json-lines	JSON Lines फ़ाइल से
+xlsx.query-from-parquet	Parquet फ़ाइल से
+xlsx.query-blank	खाली क्वेरी…
+xlsx.queries	क्वेरी & कनेक्शन
+query.no-data	डेटा वाला सेल चुनें।
+query.default-name	क्वेरी
+query.step-failed	चरण {step} में त्रुटि: {error}
+query.fill-in	"{field}" भरें।
+query.loaded	क्वेरी का परिणाम लोड किया गया।
+query.none	इस कार्यपुस्तिका में कोई क्वेरी नहीं है।
+query.summary	स्रोत: {source}   चरण: {steps}
+query.edit	संपादित करें
+query.refresh	ताज़ा करें
+query.delete	हटाएँ
+query.deleted	क्वेरी {name} हटाई गई। जिस शीट में वह लोड हुई थी, वह बनी रहती है।
+query.refresh-failed	{name} ताज़ा नहीं हो सकती: {error}
+query.refreshed	{name} ताज़ा किया गया ({rows} पंक्तियाँ)।
+query.queries-title	क्वेरी & कनेक्शन
+query.editor-title	क्वेरी संपादक
+query.close-and-load	बंद करें & लोड करें
+query.cancel	रद्द करें
+query.advanced-editor	उन्नत संपादक
+query.manage-parameters	पैरामीटर प्रबंधित करें
+query.parameters-note	किसी फ़िल्टर या बदलाव के टेक्स्ट में पैरामीटर का नाम घुंघराले कोष्ठक में लिखें, तो उसका मान उपयोग होगा।
+query.code-apply	लागू करें
+query.code-note	कोड संपादित करें और चरण बदलने के लिए लागू करें दबाएँ। फ़ंक्शन वही हैं जो चरण की स्क्रीन लिखती हैं।
+query.code-error.syntax	कोड पढ़ा नहीं जा सकता: {detail}
+query.code-error.source	स्रोत पढ़ा नहीं जा सकता: {detail}
+query.code-error.function	यह फ़ंक्शन उपयोग नहीं किया जा सकता: {detail}
+query.code-error.arguments	{detail} के तर्क पढ़े नहीं जा सकते (पहला तर्क पिछले चरण का नाम होना चाहिए)।
+query.code-error.result	"in" के बाद अंतिम चरण का नाम लिखें: {detail}
+query.code-error.merge	मर्ज दो चरणों में लिखा जाता है: Table.NestedJoin, और फिर उसके नेस्टेड कॉलम का Table.ExpandTableColumn (मर्ज की गई क्वेरी के नाम के साथ, नए नाम Query.Column): {detail}
+query.code-error.at-line	पंक्ति {line}: {message}
+query.code-applied	कोड चरणों पर लागू किया गया।
+query.code-source-failed	स्रोत डेटा लोड नहीं हो सका: {error}
+query.set-parameter	सेट करें
+query.applied-steps	लागू किए गए चरण
+query.source	स्रोत
+query.source-blank	खाली क्वेरी
+query.ok	ठीक है
+query.hint	ऊपर से कोई क्रिया चुनें। उपयोग से पहले कॉलम उनके शीर्षक से चुनें।
+query.status	{columns} कॉलम, {rows} पंक्तियाँ
+query.tab.home	होम
+query.tab.transform	बदलें
+query.tab.add	कॉलम जोड़ें
+query.tab.combine	संयोजित करें
+query.op.promote	पहली पंक्ति को शीर्षक बनाएँ
+query.op.demote	शीर्षकों को पहली पंक्ति बनाएँ
+query.op.change-type	प्रकार बदलें
+query.op.change-type-locale	लोकेल का उपयोग करके प्रकार बदलें
+query.op.select-columns	कॉलम चुनें
+query.op.remove-columns	कॉलम हटाएँ
+query.op.rename	कॉलम का नाम बदलें
+query.op.reorder	कॉलम क्रम बदलें
+query.op.filter	पंक्तियाँ फ़िल्टर करें
+query.op.keep-top	ऊपर की पंक्तियाँ रखें
+query.op.keep-bottom	नीचे की पंक्तियाँ रखें
+query.op.remove-top	ऊपर की पंक्तियाँ हटाएँ
+query.op.remove-bottom	नीचे की पंक्तियाँ हटाएँ
+query.op.remove-duplicates	डुप्लिकेट हटाएँ
+query.op.remove-blank-rows	खाली पंक्तियाँ हटाएँ
+query.op.remove-errors	त्रुटियाँ हटाएँ
+query.op.replace-errors	त्रुटियाँ बदलें
+query.op.sort	क्रमबद्ध करें
+query.op.split	कॉलम विभाजित करें
+query.op.merge-columns	कॉलम मर्ज करें
+query.op.replace	मान बदलें
+query.op.replace-null	शून्य (null) मान बदलें
+query.op.fill-down	नीचे भरें
+query.op.fill-up	ऊपर भरें
+query.op.transpose	पंक्तियों और कॉलम की अदला-बदली करें
+query.op.reverse	पंक्तियाँ उलटें
+query.op.trim	खाली स्थान हटाएँ
+query.op.upper	बड़े अक्षर में (UPPERCASE)
+query.op.lower	छोटे अक्षर में (lowercase)
+query.op.pivot	कॉलम पिवट करें
+query.op.unpivot	कॉलम अनपिवट करें
+query.op.unpivot-other	अन्य कॉलम अनपिवट करें
+query.op.group-by	इसके अनुसार समूहित करें
+query.op.merge	क्वेरी मर्ज करें
+query.op.append	क्वेरी जोड़ें
+query.op.add-column	कस्टम कॉलम
+query.op.add-conditional	शर्तीय कॉलम
+query.op.add-index	इंडेक्स कॉलम
+query.op.filter-date	दिनांक फ़िल्टर
+query.op.transform	बदलें
+query.op.alternate-rows	वैकल्पिक पंक्तियाँ हटाएँ
+query.op.keep-range	पंक्तियों की सीमा रखें
+query.op.duplicate-column	कॉलम की प्रतिलिपि बनाएँ
+query.op.filter-code	पंक्तियाँ फ़िल्टर करें (कोड में)
+query.op.split-code	कॉलम विभाजित करें (कोड में)
+query.op.missing-field	नहीं मिले कॉलम संभालने वाला चरण
+query.op.group-local	इसके अनुसार समूहित करें (आसपास की पंक्तियाँ)
+query.field.column	कॉलम
+query.field.columns	कॉलम (कॉमा से अलग)
+query.field.type	प्रकार
+query.field.culture	लोकेल
+query.field.from	पुराने नाम (कॉमा से अलग)
+query.field.to	नए नाम (कॉमा से अलग, उसी क्रम में)
+query.field.comparison	शर्त
+query.field.value	मान
+query.field.count	पंक्तियों की संख्या
+query.field.with	इससे बदलें
+query.field.order	क्रम
+query.field.column2	दूसरा कॉलम
+query.field.order2	दूसरा क्रम
+query.field.by	इसके आधार पर विभाजित करें
+query.field.separator	विभाजक
+query.field.new-name	नए कॉलम का नाम
+query.field.find	खोजने वाला मान
+query.field.whole	पूरी सेल की सामग्री से मिलाएँ
+query.field.attribute	नए कॉलम नामों वाला कॉलम
+query.field.values	मान कॉलम
+query.field.aggregate	एकत्रीकरण
+query.field.attribute-name	विशेषता कॉलम का नाम
+query.field.value-name	मान कॉलम का नाम
+query.field.name1	एकत्रीकरण 1 का नाम
+query.field.aggregate1	एकत्रीकरण 1
+query.field.column1	एकत्रीकरण 1 का कॉलम
+query.field.name2	एकत्रीकरण 2 का नाम (वैकल्पिक)
+query.field.aggregate2	एकत्रीकरण 2
+query.field.right	मर्ज करने के लिए क्वेरी या तालिका
+query.field.left-keys	इस तालिका के मुख्य कॉलम
+query.field.right-keys	दूसरी तालिका के मुख्य कॉलम
+query.field.join	जोड़ का प्रकार
+query.field.expand	विस्तार करने वाले कॉलम
+query.field.other	जोड़ने के लिए क्वेरी या तालिका
+query.field.formula	सूत्र (जैसे [Qty] * [Price])
+query.field.output	तब
+query.field.comparison2	दूसरी शर्त
+query.field.value2	दूसरा मान
+query.field.output2	दूसरी बार तब
+query.field.otherwise	अन्यथा
+query.field.start	आरंभ
+query.field.step	चरण
+query.field.logic	दोनों शर्तें कैसे जुड़ेंगी
+query.field.when	अवधि
+query.field.unit	इकाई
+query.field.function	फ़ंक्शन
+query.field.offset	शुरू में रखी जाने वाली पंक्तियाँ
+query.field.skip	हटाई जाने वाली पंक्तियाँ (दोहराई गई)
+query.field.take	रखी जाने वाली पंक्तियाँ (दोहराई गई)
+query.field.first-row	पहली पंक्ति (1 ऊपर की पंक्ति है)
+query.field.parameter-name	पैरामीटर का नाम
+query.field.parameter-value	वर्तमान मान
+query.parquet-pick-files	इस क्वेरी के लिए सभी Parquet फ़ाइलें चुनें
+query.parquet-file-count	{count} Parquet फ़ाइलें चुनी गईं
+query.parquet-columns	Parquet कॉलम चुनें
+query.parquet-unsupported	असमर्थित
+query.parquet-select-column	कम से कम एक समर्थित कॉलम चुनें।
+query.type.any	कोई भी
+query.type.text	टेक्स्ट
+query.type.whole	पूर्ण संख्या
+query.type.decimal	दशमलव संख्या
+query.type.date	दिनांक
+query.type.datetime	दिनांक/समय
+query.type.time	समय
+query.type.logical	सत्य/असत्य
+query.type.currency	निश्चित दशमलव संख्या (मुद्रा)
+query.type.percentage	प्रतिशत
+query.type.int32	पूर्ण संख्या (32-बिट)
+query.type.datetimezone	दिनांक/समय/समय क्षेत्र
+query.type.duration	अवधि
+query.culture.invariant	डिफ़ॉल्ट
+query.culture.en-us	अंग्रेज़ी (यूनाइटेड स्टेट्स)
+query.culture.ja-jp	जापानी (जापान)
+query.culture.de-de	जर्मन (जर्मनी)
+query.culture.fr-fr	फ़्रेंच (फ़्रांस)
+query.cmp.equals	बराबर है
+query.cmp.not-equals	बराबर नहीं है
+query.cmp.greater	से बड़ा है
+query.cmp.greater-or-equal	से बड़ा या बराबर है
+query.cmp.less	से छोटा है
+query.cmp.less-or-equal	से छोटा या बराबर है
+query.cmp.contains	शामिल है
+query.cmp.does-not-contain	शामिल नहीं है
+query.cmp.begins-with	से शुरू होता है
+query.cmp.ends-with	पर खत्म होता है
+query.cmp.is-null	शून्य (null) है
+query.cmp.is-not-null	शून्य (null) नहीं है
+query.cmp.does-not-begin-with	से शुरू नहीं होता
+query.cmp.does-not-end-with	पर खत्म नहीं होता
+query.logic.and	और
+query.logic.or	या
+query.when.previous	पिछला
+query.when.current	वर्तमान (यह)
+query.when.next	अगला
+query.when.year-to-date	वर्ष की अब तक
+query.unit.day	दिन
+query.unit.week	सप्ताह
+query.unit.month	महीना
+query.unit.quarter	तिमाही
+query.unit.year	वर्ष
+query.split.positions	स्थितियाँ (0 से, कॉमा से अलग)
+query.fn.trim	ट्रिम करें
+query.fn.upper	बड़े अक्षर
+query.fn.lower	छोटे अक्षर
+query.fn.proper	हर शब्द का पहला अक्षर बड़ा करें
+query.fn.clean	नियंत्रण वर्ण हटाएँ
+query.fn.length	लंबाई
+query.fn.round	पूर्णांकित करें (मान: दशमलव)
+query.fn.round-up	ऊपर की ओर पूर्णांकित करें
+query.fn.round-down	नीचे की ओर पूर्णांकित करें
+query.fn.abs	निरपेक्ष मान
+query.fn.sqrt	वर्गमूल
+query.fn.year	वर्ष
+query.fn.month	महीना
+query.fn.day	दिन
+query.fn.prefix	उपसर्ग जोड़ें (मान: टेक्स्ट)
+query.fn.suffix	प्रत्यय जोड़ें (मान: टेक्स्ट)
+query.agg.sum	योग
+query.agg.average	औसत
+query.agg.min	न्यूनतम
+query.agg.max	अधिकतम
+query.agg.count	पंक्तियाँ गिनें
+query.agg.distinct	अलग-अलग मान गिनें
+query.agg.median	माध्यिका
+query.agg.first	एकत्र न करें (पहला मान)
+query.join.left	बाएँ बाहरी
+query.join.right	दाएँ बाहरी
+query.join.full	पूर्ण बाहरी
+query.join.inner	आंतरिक (केवल मेल खाने वाली पंक्तियाँ)
+query.join.left-anti	बाएँ अ-मेल (केवल पहली में पंक्तियाँ)
+query.join.right-anti	दाएँ अ-मेल (केवल दूसरी में पंक्तियाँ)
+query.order.ascending	आरोही
+query.order.descending	अवरोही
+query.split.delimiter	विभाजक
+query.split.length	अक्षरों की संख्या
+cells.insert-title	सम्मिलित करें
+cells.delete-title	हटाएँ
+cells.insert-menu	सम्मिलित करें…
+cells.delete-menu	हटाएँ…
+xlsx.forecast.alpha	अल्फ़ा
+xlsx.forecast.beta	बीटा
+xlsx.forecast.gamma	गामा
+xlsx.forecast.mase	MASE
+xlsx.forecast.smape	SMAPE
+xlsx.forecast.mae	MAE
+xlsx.forecast.rmse	RMSE
+import-text.fixed-on	निश्चित चौड़ाई: चालू
+import-text.fixed-off	निश्चित चौड़ाई: बंद
+import-text.breaks	विभाजन की स्थितियाँ (आरंभ से अक्षर, कॉमा से अलग; स्वचालित के लिए खाली)
+import-text.to-this-sheet	लोड करें: यही शीट
+import-text.to-new-sheet	लोड करें: नई शीट
+xlsx.export-xls	Excel 97-2003 कार्यपुस्तिका (.xls, पूरी कार्यपुस्तिका)
+xls.left-out	सहेज दिया गया। पुराना प्रारूप (.xls) ये चीज़ें नहीं रख सकता, इसलिए ये छोड़ दी गईं: {items}
+xls.item.drawings	{n} चित्र, चार्ट या आकृतियाँ
+xls.item.other	{n} नोट, सशर्त फ़ॉर्मैट, सत्यापन या तालिकाएँ
+xls.item.formulas	{n} सूत्र उनके मानों के रूप में सहेजे गए
+xls.item.cells	{n} सेल पंक्ति और कॉलम की सीमा से बाहर
+xls.separator	;
+xlsx.timeline.all-periods	सभी अवधियाँ
+xlsx.timeline.level.years	वर्ष
+xlsx.timeline.level.quarters	तिमाहियाँ
+xlsx.timeline.level.months	महीने
+xlsx.timeline.level.days	दिन
+xlsx.timeline.year	{y}
+xlsx.timeline.quarter	तिमाही {n}
+xlsx.timeline.month	{n}
+xlsx.timeline.year-quarter	{y} तिमाही {n}
+xlsx.timeline.year-month	{y}/{n}
+xlsx.timeline.date	{y}/{m}/{d}
+xlsx.timeline.range	{a} - {b}
+xlsx.insert-timeline	टाइमलाइन…
+xlsx.timeline-insert.title	टाइमलाइन सम्मिलित करें
+xlsx.timeline-insert.select-pivot	पहले किसी PivotTable या तालिका में एक सेल चुनें।
+xlsx.timeline-insert.choose	कम से कम एक फ़ील्ड चुनें।
+xlsx.timeline-insert.choose-fields	जिन फ़ील्ड के लिए टाइमलाइन बनानी है
+xlsx.timeline-insert.cache-prefix	टाइमलाइन_
+xlsx.pivot-insert-timeline	टाइमलाइन सम्मिलित करें…
+xlsx.get-data	डेटा प्राप्त करें
+xlsx.insert-cell-checkbox	चेकबॉक्स
+xlsx.insert-control	फ़ॉर्म नियंत्रण सम्मिलित करें
+xlsx.insert-control.button	बटन
+xlsx.insert-control.checkbox	चेकबॉक्स नियंत्रण
+xlsx.insert-control.radio	विकल्प बटन
+xlsx.insert-control.dropdown	कॉम्बो बॉक्स
+xlsx.insert-control.list	सूची बॉक्स
+xlsx.insert-control.spin	स्पिन बटन
+xlsx.insert-control.scroll	स्क्रॉल बार
+xlsx.insert-control.groupbox	समूह बॉक्स
+xlsx.insert-control.label	लेबल
+xlsx.control-properties	फ़ॉर्मैट नियंत्रण…
+xlsx.control-properties.title	फ़ॉर्मैट नियंत्रण
+xlsx.control-properties.select	पहले एक फ़ॉर्म नियंत्रण चुनें।
+xlsx.control-properties.text	कैप्शन टेक्स्ट
+xlsx.control-properties.link	सेल लिंक
+xlsx.control-properties.range	इनपुट सीमा
+xlsx.control-properties.min	न्यूनतम मान
+xlsx.control-properties.max	अधिकतम मान
+xlsx.control-properties.step	वृद्धि परिवर्तन
+xlsx.control-properties.page	पृष्ठ परिवर्तन
+xlsx.control-properties.three-d	3-D छायांकन
+xlsx.control-properties.font	फ़ॉन्ट परिवार
+xlsx.control-properties.font-size	फ़ॉन्ट आकार
+xlsx.control-properties.text-color	टेक्स्ट रंग
+xlsx.design-mode	डिज़ाइन मोड
+xlsx.design-mode.enabled	डिज़ाइन मोड: चालू
+xlsx.design-mode.disabled	डिज़ाइन मोड: बंद
+xlsx.view-code	कोड देखें
+xlsx.view-code.no-code	इस शीट से कोई VBA मैक्रो कोड जुड़ा नहीं है।
+xlsx.view-code.control-info	नियंत्रण: {name} ({kind})
+xlsx.new-table-style	नई तालिका शैली…
+xlsx.new-table-style.title	नई तालिका शैली
+xlsx.new-table-style.select-table	पहले तालिका में एक सेल चुनें।
+xlsx.new-table-style.name	तालिका शैली का नाम
+xlsx.xml-source	XML स्रोत…
+xlsx.xml-source.title	XML स्रोत
+xlsx.xml-source.maps-in-workbook	इस कार्यपुस्तिका में XML मैप
+xlsx.xml-source.no-maps	इस कार्यपुस्तिका में कोई XML मैप नहीं है।
+xlsx.xml-map-properties	XML मैप गुण…
+xlsx.xml-map-properties.title	XML मैप गुण
+xlsx.xml-map-properties.name	नाम
+xlsx.xml-map-properties.name-required	कृपया नाम लिखें।
+xlsx.xml-map-properties.root-element	मूल तत्व
+xlsx.xml-map-properties.schema	स्कीमा
+xlsx.xml-map-properties.validate	निर्यात के लिए स्कीमा से डेटा सत्यापित करें
+xlsx.xml-map-properties.overwrite	मौजूदा डेटा को नए डेटा से बदलें
+xlsx.3d-model	3D मॉडल…
+xlsx.chart-ex.totals	कुल के रूप में सेट करें (वॉटरफ़ॉल)
+xlsx.chart-ex.bins	वर्ग (हिस्टोग्राम)
+xlsx.chart-ex.bin-width	वर्ग की चौड़ाई
+xlsx.chart-ex.bin-count	वर्गों की संख्या
+xlsx.chart-ex.underflow	निम्न वर्ग (इतने या इससे कम मान)
+xlsx.chart-ex.overflow	उच्च वर्ग (इससे अधिक मान)
+xlsx.chart-ex.closed-right	हर अंतराल का दायाँ सिरा शामिल करें
+xlsx.chart-ex.apply	वर्ग लागू करें
+xlsx.chart-ex.bins-hint	स्वचालित वर्गों के लिए चौड़ाई और संख्या खाली छोड़ें।
+xlsx.chart-ex.box-whisker	बॉक्स और व्हिस्कर सेटिंग
+xlsx.chart-ex.box-mean-marker	माध्य मार्कर दिखाएँ
+xlsx.chart-ex.box-mean-line	माध्य रेखाएँ दिखाएँ
+xlsx.chart-ex.box-outliers	बाहरी बिंदु दिखाएँ
+xlsx.chart-ex.box-inclusive	चतुर्थकों में समावेशी माध्यिका
+xlsx.chart-ex.treemap	ट्रीमैप सेटिंग
+xlsx.chart-ex.treemap-overlapping	ओवरलैपिंग पैरेंट लेबल
+xlsx.chart-ex.funnel	फ़नल सेटिंग
+xlsx.chart-ex.pareto	पैरेटो सेटिंग
+xlsx.chart-ex.gap-width	अंतराल चौड़ाई
+xlsx.chart-ex.apply-gap	अंतराल चौड़ाई लागू करें
+xlsx.image.curl-missing	curl नहीं मिला।
+xlsx.paste-picture	चित्र
+xlsx.paste-linked-picture	लिंक किया गया चित्र
+xlsx.camera-tool	कैमरा
+xlsx.pasted-linked-picture	लिंक किया गया चित्र पेस्ट किया गया
+xlsx.pasted-picture	चित्र पेस्ट किया गया
+xlsx.external.change-source	स्रोत बदलें…
+xlsx.external.source-changed	लिंक का स्रोत "{name}" में बदला गया।
+xlsx.external.add-link	बाहरी कार्यपुस्तिका का लिंक जोड़ें…
+xlsx.external.link-added	"{name}" का लिंक जोड़ा गया।
+xlsx.fill-menu	भरें
+xlsx.fill-up	ऊपर भरें
+xlsx.fill-left	बाईं ओर भरें
+xlsx.clear-menu	साफ़ करें
+xlsx.clear-formats	फ़ॉर्मैट साफ़ करें
+xlsx.clear-contents	सामग्री साफ़ करें
+xlsx.clear-hyperlinks	हाइपरलिंक साफ़ करें
+xlsx.comma-style	कॉमा शैली
+xlsx.reapply-filter	फिर से लागू करें
+xlsx.sparkline-points	बिंदु दिखाएँ
+xlsx.sparkline-high-point	उच्च बिंदु
+xlsx.sparkline-low-point	निम्न बिंदु
+xlsx.sparkline-negative-points	ऋणात्मक बिंदु
+xlsx.sparkline-first-point	पहला बिंदु
+xlsx.sparkline-last-point	अंतिम बिंदु
+xlsx.sparkline-markers	मार्कर
+xlsx.previous-comment	पिछली टिप्पणी/नोट
+xlsx.next-comment	अगली टिप्पणी/नोट
+xlsx.show-all-notes	सभी नोट दिखाएँ
+xlsx.page-orientation	अभिविन्यास
+xlsx.orientation-portrait	लंबवत
+xlsx.orientation-landscape	क्षैतिज
+xlsx.paper-size	कागज़ का आकार
+page.paper-letter	लेटर (8.5 x 11 इंच)
+xlsx.print-titles	प्रिंट शीर्षक…
+xlsx.print-titles-dialog	पृष्ठ सेटअप (प्रिंट शीर्षक)…
+xlsx.print-titles-set-rows	चुनी पंक्तियाँ शीर्षक पंक्तियों के रूप में सेट करें
+xlsx.print-titles-clear	प्रिंट शीर्षक साफ़ करें
+xlsx.insert-function	फ़ंक्शन सम्मिलित करें
+xlsx.recent-functions	हाल में उपयोग किए गए
+xlsx.financial-functions	वित्तीय
+xlsx.text-functions	टेक्स्ट
+xlsx.lookup-functions	खोज & संदर्भ
+xlsx.math-functions	गणित & त्रिकोणमिति
+xlsx.other-functions	अन्य फ़ंक्शन
+xlsx.use-in-formula	सूत्र में उपयोग करें
+xlsx.use-in-formula-paste	नाम चिपकाएँ…
+xlsx.create-from-selection	चयन से बनाएँ…
+xlsx.create-names-top-row	ऊपर की पंक्ति
+xlsx.create-names-left-col	बायाँ कॉलम
+xlsx.create-names-both	ऊपर की पंक्ति और बायाँ कॉलम
+xlsx.fn.sum	SUM (योग)
+xlsx.fn.average	AVERAGE (औसत)
+xlsx.fn.if	IF (शर्त)
+xlsx.fn.count	COUNT (संख्याएँ गिनें)
+xlsx.fn.max	MAX (अधिकतम)
+xlsx.fn.min	MIN (न्यूनतम)
+xlsx.fn.vlookup	VLOOKUP (लंबवत खोज)
+xlsx.fn.xlookup	XLOOKUP (सरणी खोज)
+xlsx.fn.pmt	PMT (भुगतान)
+xlsx.fn.fv	FV (भविष्य मूल्य)
+xlsx.fn.pv	PV (वर्तमान मूल्य)
+xlsx.fn.npv	NPV (शुद्ध वर्तमान मूल्य)
+xlsx.fn.irr	IRR (आंतरिक प्रतिफल दर)
+xlsx.fn.rate	RATE (ब्याज दर)
+xlsx.fn.nper	NPER (अवधियों की संख्या)
+xlsx.fn.concat	CONCAT (जोड़ें)
+xlsx.fn.text	TEXT (फ़ॉर्मैट टेक्स्ट)
+xlsx.fn.left	LEFT (बाएँ अक्षर)
+xlsx.fn.right	RIGHT (दाएँ अक्षर)
+xlsx.fn.mid	MID (मध्य के अक्षर)
+xlsx.fn.len	LEN (अक्षरों की गिनती)
+xlsx.fn.trim	TRIM (खाली स्थान हटाएँ)
+xlsx.fn.substitute	SUBSTITUTE (टेक्स्ट बदलें)
+xlsx.fn.hlookup	HLOOKUP (क्षैतिज खोज)
+xlsx.fn.index	INDEX (सूचकांक मान)
+xlsx.fn.match	MATCH (मिलान स्थिति)
+xlsx.fn.xmatch	XMATCH (सरणी मिलान)
+xlsx.fn.filter	FILTER (सरणी फ़िल्टर करें)
+xlsx.fn.unique	UNIQUE (अनूठे मान)
+xlsx.fn.sort	SORT (सरणी क्रमबद्ध करें)
+xlsx.fn.sumif	SUMIF (शर्तीय योग)
+xlsx.fn.sumifs	SUMIFS (बहु-शर्त योग)
+xlsx.fn.round	ROUND (पूर्णांकित करें)
+xlsx.fn.roundup	ROUNDUP (ऊपर पूर्णांकित करें)
+xlsx.fn.rounddown	ROUNDDOWN (नीचे पूर्णांकित करें)
+xlsx.fn.abs	ABS (निरपेक्ष मान)
+xlsx.fn.product	PRODUCT (गुणनफल)
+xlsx.fn.mod	MOD (शेष)
+xlsx.fn.today	TODAY (वर्तमान दिनांक)
+xlsx.fn.now	NOW (वर्तमान दिनांक और समय)
+xlsx.fn.date	DATE (दिनांक)
+xlsx.fn.year	YEAR (वर्ष)
+xlsx.fn.month	MONTH (महीना)
+xlsx.fn.day	DAY (दिन)
+xlsx.fn.weekday	WEEKDAY (सप्ताह का दिन)
+xlsx.fn.edate	EDATE (कुछ महीने बाद)
+xlsx.fn.eomonth	EOMONTH (महीने का अंतिम दिन)
+xlsx.fn.networkdays	NETWORKDAYS (कार्य दिवस)
+xlsx.fn.datedif	DATEDIF (अंतराल)
+xlsx.fn.countif	COUNTIF (शर्तीय गिनती)
+xlsx.fn.countifs	COUNTIFS (बहु-शर्त गिनती)
+xlsx.fn.averageif	AVERAGEIF (शर्तीय औसत)
+xlsx.fn.median	MEDIAN (माध्यिका)
+xlsx.fn.stdev-s	STDEV.S (प्रतिदर्श मानक विचलन)
+xlsx.fn.isblank	ISBLANK (खाली है?)
+xlsx.fn.iserror	ISERROR (त्रुटि है?)
+xlsx.theme-fonts	थीम फ़ॉन्ट
+xlsx.theme-fonts.customize	फ़ॉन्ट अनुकूलित करें…
+xlsx.theme-font.office	Office (Calibri / Yu Gothic)
+xlsx.theme-font.aptos	Aptos (Aptos / BIZ UDPGothic)
+xlsx.theme-font.arial	Arial
+xlsx.theme-font.century-gothic	Century Gothic
+xlsx.theme-font.meiryo	Meiryo
+xlsx.theme-font.yu-gothic	Yu Gothic
+xlsx.theme-fonts-applied	थीम फ़ॉन्ट अद्यतन किए गए
+xlsx.theme-effects	थीम प्रभाव
+xlsx.theme-effects.office	Office
+xlsx.theme-effects.subtle	हल्का
+xlsx.theme-effects.moderate	मध्यम
+xlsx.theme-effects.intense	गहरा
+xlsx.theme-effect.office	Office
+xlsx.theme-effect.subtle	हल्का
+xlsx.theme-effect.moderate	मध्यम
+xlsx.theme-effect.intense	गहरा
+xlsx.theme-effect-applied	थीम प्रभाव बदलकर {name} किया गया
+xlsx.pivot-change-data-source	डेटा स्रोत बदलें…
+xlsx.pivot-source-range	तालिका/सीमा
+xlsx.pivot-source-changed	PivotTable का डेटा स्रोत बदला गया
+xlsx.pivot-drill-buttons	+/- बटन
+xlsx.pivot-drill-buttons-shown	PivotTable के +/- बटन दिखाए गए
+xlsx.pivot-drill-buttons-hidden	PivotTable के +/- बटन छिपाए गए
+xlsx.recommended-charts	अनुशंसित चार्ट
+xlsx.recommended-chart-inserted	अनुशंसित चार्ट सम्मिलित किया गया
+xlsx.thesaurus	समानार्थी शब्दकोश
+xlsx.thesaurus.select-word	कोई शब्द वाली सेल चुनें
+xlsx.thesaurus.lookup	"{word}" के समानार्थी शब्द खोजे जा रहे हैं
+xlsx.chart-quick-layout	त्वरित लेआउट
+xlsx.chart-quick-layout-1	लेआउट 1
+xlsx.chart-quick-layout-2	लेआउट 2
+xlsx.chart-quick-layout-3	लेआउट 3
+xlsx.chart-quick-layout-4	लेआउट 4
+xlsx.chart-quick-layout-5	लेआउट 5
+xlsx.chart-quick-layout-6	लेआउट 6
+xlsx.chart-quick-layout-7	लेआउट 7
+xlsx.chart-quick-layout-8	लेआउट 8
+xlsx.chart-quick-layout-9	लेआउट 9
+xlsx.chart-quick-layout-10	लेआउट 10
+xlsx.picture.compress	चित्र संपीड़ित करें
+xlsx.picture.compress.print	प्रिंट (220 ppi)
+xlsx.picture.compress.web	वेब (150 ppi)
+xlsx.picture.compress.email	ईमेल (96 ppi)
+xlsx.picture.compress.delete-crop	काटे गए हिस्से हटाएँ और संपीड़ित करें
+_xlsx.row-height	पंक्ति की ऊँचाई…
+_xlsx.row-height-pt	पंक्ति की ऊँचाई
+_xlsx.column-width	कॉलम की चौड़ाई…
+_xlsx.column-width-chars	कॉलम की चौड़ाई (अक्षर)
+_xlsx.presets	पूर्व-निर्धारित
+_xlsx.apply	लागू करें
+_xlsx.applied	लागू किया गया
+_xlsx.enter-a-valid-number	कृपया मान्य संख्या लिखें
+_xlsx.banded-rows-enabled	धारीदार पंक्तियाँ सक्षम की गईं
+_xlsx.banded-rows-disabled	धारीदार पंक्तियाँ बंद की गईं
+_xlsx.banded-columns-enabled	धारीदार कॉलम सक्षम किए गए
+_xlsx.banded-columns-disabled	धारीदार कॉलम बंद किए गए
+_xlsx.pivot-layout-updated	रिपोर्ट लेआउट अद्यतन किया गया
+_xlsx.pivot-compact-layout	संक्षिप्त रूप में दिखाएँ
+_xlsx.pivot-outline-layout	रूपरेखा रूप में दिखाएँ
+_xlsx.pivot-tabular-layout	तालिका रूप में दिखाएँ
+_xlsx.table-resize	तालिका का आकार बदलें…
+_xlsx.table-resized	तालिका का आकार बदला गया
+xlsx.pivot-clear	साफ़ करें
+xlsx.pivot-clear-all	सब साफ़ करें
+xlsx.pivot-clear-filters	फ़िल्टर साफ़ करें
+xlsx.pivot-select	चुनें
+xlsx.pivot-select-entire-table	पूरी PivotTable
+xlsx.pivot-select-values	मान
+xlsx.pivot-select-labels	लेबल
+xlsx.pivot-blank-rows	खाली पंक्तियाँ
+xlsx.pivot-insert-blank-line	हर मद के बाद खाली पंक्ति सम्मिलित करें
+xlsx.pivot-remove-blank-line	हर मद के बाद की खाली पंक्ति हटाएँ
+xlsx.pivot-move	PivotTable ले जाएँ…
+xlsx.pivot-cleared	PivotTable साफ़ की गई
+xlsx.pivot-filters-cleared	PivotTable के फ़िल्टर साफ़ किए गए
+xlsx.recommended-pivots	अनुशंसित PivotTable
+xlsx.recommended-pivot-inserted	अनुशंसित PivotTable सम्मिलित की गई
+xlsx.pivot-styles	PivotTable शैलियाँ
+xlsx.pivot-style-applied	PivotTable शैली लागू की गई
+xlsx.pivot-style.none	(कोई नहीं)
+xlsx.recommended-pivot-tables	अनुशंसित PivotTable
+xlsx.pivot-row-headers	पंक्ति शीर्षक
+xlsx.pivot-col-headers	कॉलम शीर्षक
+_xlsx.pivot-fields-cleared	PivotTable के फ़ील्ड साफ़ किए गए
+_xlsx.pivot-table-selected	PivotTable चुनी गई
+_xlsx.pivot-table-moved	PivotTable ले जाई गई
+_xlsx.blank-rows-inserted	हर मद के बाद खाली पंक्ति जोड़ी गई
+_xlsx.blank-rows-removed	हर मद के बाद की खाली पंक्ति हटाई गई
+_xlsx.row-headers-enabled	पंक्ति शीर्षक सक्षम किए गए
+_xlsx.row-headers-disabled	पंक्ति शीर्षक बंद किए गए
+_xlsx.col-headers-enabled	कॉलम शीर्षक सक्षम किए गए
+_xlsx.col-headers-disabled	कॉलम शीर्षक बंद किए गए
+_xlsx.pivot-style-applied	PivotTable शैली "{style}" लागू की गई
+_xlsx.cannot-use-on-multiple-selections	यह आदेश एक से अधिक चयन पर उपयोग नहीं किया जा सकता
+xlsx.match-entire-cell	पूरी सेल की सामग्री से मिलाएँ
+xlsx.find-all	सभी खोजें
+_xlsx.find-matches-count	{n} सेल मिलीं
+xlsx.find-results	खोज परिणाम
+xlsx.comment-new	नई टिप्पणी
+xlsx.comment-reply	टिप्पणी का उत्तर दें…
+xlsx.table-insert-row-above	ऊपर तालिका पंक्तियाँ सम्मिलित करें
+xlsx.table-insert-row-below	नीचे तालिका पंक्तियाँ सम्मिलित करें
+xlsx.table-insert-col-left	बाईं ओर तालिका कॉलम सम्मिलित करें
+xlsx.table-insert-col-right	दाईं ओर तालिका कॉलम सम्मिलित करें
+xlsx.table-delete-row	तालिका पंक्तियाँ हटाएँ
+xlsx.table-delete-col	तालिका कॉलम हटाएँ
+_xlsx.cf-top	शीर्ष
+_xlsx.cf-bottom	निचला
+_xlsx.cf-items	मद
+_xlsx.cf-percent	चुनी सीमा का %
+_xlsx.repeat-item-labels	मद लेबल दोहराएँ
+xlsx.slicer-settings.name	नाम
+xlsx.slicer-settings.name-in-use	यह नाम पहले से उपयोग में है।
+xlsx.slicer-settings.style	शैली
+_xlsx.auto-fill	स्वतः भरण
+xlsx.sparkline-show-axis	अक्ष दिखाएँ
+xlsx.sparkline-right-to-left	डेटा दाएँ से बाएँ प्लॉट करें
+xlsx.sparkline-min-individual	न्यूनतम मान: हर स्पार्कलाइन के लिए स्वचालित
+xlsx.sparkline-min-group	न्यूनतम मान: सभी स्पार्कलाइन के लिए समान
+xlsx.sparkline-min-custom	न्यूनतम मान: कस्टम मान…
+xlsx.sparkline-max-individual	अधिकतम मान: हर स्पार्कलाइन के लिए स्वचालित
+xlsx.sparkline-max-group	अधिकतम मान: सभी स्पार्कलाइन के लिए समान
+xlsx.sparkline-max-custom	अधिकतम मान: कस्टम मान…
+_xlsx.vertical-axis-min	लंबवत अक्ष न्यूनतम
+_xlsx.vertical-axis-max	लंबवत अक्ष अधिकतम
+_xlsx.automatic-for-each	स्वचालित
+_xlsx.same-for-all	सभी के लिए समान
+_xlsx.custom-value	कस्टम
+xlsx.sparkline-marker-colors	मार्कर रंग
+xlsx.sparkline-weight	मोटाई
+xlsx.sparkline-empty-cells	खाली सेल
+xlsx.find-and-select	खोजें & चुनें
+xlsx.select-formulas	सूत्र
+xlsx.select-notes	नोट
+xlsx.select-conditional-formats	सशर्त फ़ॉर्मैटिंग
+xlsx.select-constants	स्थिरांक
+xlsx.select-data-validation	डेटा सत्यापन
+xlsx.select-objects	ऑब्जेक्ट चुनें
+xlsx.format-as-table	तालिका के रूप में फ़ॉर्मैट करें
+xlsx.format-as-table.light-1	हल्का 1
+xlsx.format-as-table.light-9	हल्का 9
+xlsx.format-as-table.medium-2	मध्यम 2
+xlsx.format-as-table.medium-4	मध्यम 4
+xlsx.format-as-table.medium-9	मध्यम 9
+xlsx.format-as-table.dark-1	गहरा 1
+xlsx.format-as-table.dark-2	गहरा 2
+xlsx.scale-to-fit	फ़िट करने के लिए पैमाना
+xlsx.scale-width-auto	चौड़ाई: स्वचालित
+xlsx.scale-width-1	चौड़ाई: 1 पृष्ठ
+xlsx.scale-width-2	चौड़ाई: 2 पृष्ठ
+xlsx.scale-height-auto	ऊँचाई: स्वचालित
+xlsx.scale-height-1	ऊँचाई: 1 पृष्ठ
+xlsx.scale-height-2	ऊँचाई: 2 पृष्ठ
+xlsx.print-scale-100	पैमाना: 100%
+xlsx.print-scale-80	पैमाना: 80%
+xlsx.scale-50	पैमाना: 50%
+xlsx.timeline.show-header	शीर्षक
+xlsx.timeline.show-selection-label	चयन लेबल
+xlsx.timeline.show-time-level	समय स्तर
+xlsx.timeline.show-scroll-bar	स्क्रॉल बार
+xlsx.table-select	चुनें
+xlsx.table-select-all	पूरी तालिका
+xlsx.table-select-data	तालिका डेटा
+xlsx.table-select-col	तालिका कॉलम
+xlsx.table-select-col-data	तालिका कॉलम का डेटा
+xlsx.table-select-row	तालिका पंक्ति
+_xlsx.table-selected	तालिका चुनी गई
+xlsx.report-connections	रिपोर्ट कनेक्शन
+xlsx.names.scope	दायरा
+xlsx.names.scope.workbook	कार्यपुस्तिका
+xlsx.names.scope.sheet	वर्तमान शीट
+xlsx.move-sheet-first	शुरू में ले जाएँ
+xlsx.move-sheet-last	अंत में ले जाएँ
+xlsx.move-copy-sheet	ले जाएँ या कॉपी करें
+xlsx.sheet-transfer.title	शीट ले जाएँ या कॉपी करें
+xlsx.sheet-transfer.book	इस कार्यपुस्तिका में
+xlsx.sheet-transfer.before	इस शीट से पहले
+xlsx.sheet-transfer.to-end	(अंत में ले जाएँ)
+xlsx.sheet-transfer.copy	प्रतिलिपि बनाएँ
+xlsx.sheet-transfer.this-book	{name} (यह कार्यपुस्तिका)
+xlsx.sheet-transfer.closed	गंतव्य कार्यपुस्तिका बंद हो गई थी।
+xlsx.sheet-transfer.last-sheet	कार्यपुस्तिका में कम से कम एक शीट रहनी चाहिए, इसलिए यह शीट दूसरी कार्यपुस्तिका में नहीं ले जाई जा सकती। प्रतिलिपि बनाएँ, या पहले एक शीट जोड़ें।
+xlsx.sheet-transfer.failed	शीट ले जाई या कॉपी नहीं की जा सकी।
+xlsx.unhide-all-sheets	सभी शीट दिखाएँ
+xlsx.status-bar-summary	स्थिति पट्टी सारांश
+xlsx.status-summary-average	औसत
+xlsx.status-summary-count	गिनती
+xlsx.status-summary-num-count	संख्यात्मक गिनती
+xlsx.status-summary-min	न्यूनतम
+xlsx.status-summary-max	अधिकतम
+xlsx.status-summary-sum	योग
+xlsx.cf.preset-red	हल्के लाल भरण में गहरे लाल टेक्स्ट
+xlsx.cf.preset-yellow	पीले भरण में गहरे पीले टेक्स्ट
+xlsx.cf.preset-green	हरे भरण में गहरे हरे टेक्स्ट
+xlsx.cf.preset-red-text	लाल टेक्स्ट
+xlsx.cf.filter-sheet	यह वर्कशीट
+xlsx.cf.filter-selection	वर्तमान चयन
+xlsx.validation.apply-same	ये बदलाव उसी सेटिंग वाली बाकी सभी सेलों पर लागू करें
+xlsx.validation.select-same	समान सत्यापन वाली सेल चुनें
+xlsx.validation.select-all	सभी सत्यापन वाली सेल चुनें
+xlsx.validation.next-invalid	अगला अमान्य डेटा
+xlsx.formula-auditing	सूत्र जाँच
+xlsx.filter-by-selected-icon	चयनित सेल के आइकन से फ़िल्टर करें
+xlsx.sort-by-selected-color	चयनित सेल का रंग सबसे ऊपर रखें
+xlsx.sort-by-selected-font-color	चयनित सेल का फ़ॉन्ट रंग सबसे ऊपर रखें
+xlsx.sort-by-selected-icon	चयनित सेल का आइकन सबसे ऊपर रखें
+xlsx.sort-copy-level	स्तर की प्रतिलिपि बनाएँ
+xlsx.sort-icon-key	सशर्त फ़ॉर्मैटिंग आइकन: {set} ({id})
+xlsx.find-prev	पिछला खोजें
+xlsx.find-within-workbook	कार्यपुस्तिका में खोजें
+xlsx.find-by-columns	कॉलम के अनुसार खोजें
+xlsx.find-include-comments	नोट & टिप्पणियाँ शामिल करें
+xlsx.link-display-text	दिखाने वाला टेक्स्ट
+xlsx.link-tooltip	स्क्रीन टिप
+xlsx.link-places-in-workbook	इस दस्तावेज़ में स्थान
+xlsx.select-blanks	खाली सेल
+xlsx.select-visible-cells	दिखने वाली सेल
+xlsx.select-current-region	वर्तमान क्षेत्र
+xlsx.cell-select-special	विशेष पर जाएँ
+xlsx.use-selected-cell	चयनित सेल का उपयोग करें
+xlsx.subtotal-select-all	सभी चुनें
+xlsx.subtotal-unselect-all	सब साफ़ करें
+xlsx.subtotal-use-selection	चयन का उपयोग करें
+xlsx.data-tools	डेटा उपकरण
+xlsx.what-if-analysis	क्या-अगर विश्लेषण
+xlsx.consolidate-add-selection	चयन जोड़ें
+xlsx.consolidate-clear-all	सब साफ़ करें
+xlsx.scenario-duplicate	प्रतिलिपि बनाएँ
+xlsx.solver.reset-all	सब रीसेट करें
+xlsx.pivot.sum-of	{name} का योग
+xlsx.pivot.count-of	{name} की गिनती
+xlsx.size.preset-default-row	18.75 pt (डिफ़ॉल्ट)
+xlsx.size.preset-chars	{n} अक्षर
+xlsx.size.preset-default-column	8.43 अक्षर (डिफ़ॉल्ट)
+_xlsx.data-validation	डेटा सत्यापन
+_xlsx.clear-all	सब साफ़ करें
+_xlsx.remove-duplicates	डुप्लिकेट हटाएँ
+xlsx.shape-panel.fill-color	भरण का रंग
+xlsx.shape-panel.outline-color	रूपरेखा का रंग
+xlsx.shape-panel.outline-width	रूपरेखा की मोटाई
+xlsx.shape-panel.text-size	टेक्स्ट का आकार
+xlsx.shape-panel.title	आकृति फ़ॉर्मैट करें
+xlsx.paste-options-button	पेस्ट विकल्प
+xlsx.qa.button	त्वरित विश्लेषण
+xlsx.qa.formatting	फ़ॉर्मैटिंग
+xlsx.qa.charts	चार्ट
+xlsx.qa.totals	कुल
+xlsx.qa.tables	तालिकाएँ
+xlsx.qa.sparklines	स्पार्कलाइन
+xlsx.fndesc.sum	संख्याएँ जोड़ता है
+xlsx.fndesc.average	संख्याओं का माध्य निकालता है
+xlsx.fndesc.count	उन सेलों की गिनती करता है जिनमें संख्याएँ हैं
+xlsx.fndesc.counta	उन सेलों की गिनती करता है जो खाली नहीं हैं
+xlsx.fndesc.max	सबसे बड़ी संख्या निकालता है
+xlsx.fndesc.min	सबसे छोटी संख्या निकालता है
+xlsx.fndesc.ibis.fieldmatch	दो मानों की तुलना तिथि, पता, लिंग, नाम, काना पाठ, पाठ सहित नाम (name-with-kana), फ़ोन, डाक कोड (postal), ईमेल, जापानी कॉर्पोरेट नंबर (corporate-number), जापानी व्यक्तिगत नंबर (mynumber), जापानी ड्राइविंग लाइसेंस नंबर (drivers-license) या जापानी पासपोर्ट नंबर या दो-पंक्ति MRZ (passport-jp) के रूप में करता है। सामान्यीकृत मिलान पर 2, संभावित मिलान पर 1, मिलान न होने पर 0, और तुलना उपलब्ध न होने पर #N/A लौटाता है। पते और नामों के लिए चौथा तर्क अतिरिक्त वाइल्डकार्ड अक्षर दे सकता है।
+xlsx.fndesc.ibis.recordmatch	फ़ील्ड मिलान के ग्रेड जोड़ता है। एक ही सीमा दी जाए तो हर पंक्ति का एक परिणाम लौटता है। कोई फ़ील्ड असहमत हो तो 0, सभी सहमत हों तो 2, समीक्षा की ज़रूरत हो तो 1, और कोई फ़ील्ड तुलना योग्य न हो तो #N/A लौटाता है।
+xlsx.fndesc.if	शर्त पूरी होने पर एक मान, नहीं तो दूसरा मान देता है
+xlsx.fndesc.iferror	सूत्र में त्रुटि आने पर ही दूसरा मान देता है
+xlsx.fndesc.ifs	एक के बाद एक कई शर्तें जाँचता है और पहली पूरी होने वाली शर्त का मान देता है
+xlsx.fndesc.and	जाँचता है कि सभी शर्तें पूरी हैं
+xlsx.fndesc.or	जाँचता है कि कम से कम एक शर्त पूरी है
+xlsx.fndesc.not	सत्य को असत्य और असत्य को सत्य बनाता है
+xlsx.fndesc.vlookup	तालिका के बाएँ कॉलम में मान खोजता है और उस पंक्ति के दूसरे कॉलम का मान देता है
+xlsx.fndesc.xlookup	एक सीमा में मान खोजता है और दूसरी सीमा से मेल खाता मान देता है
+xlsx.fndesc.hlookup	तालिका की ऊपर की पंक्ति में मान खोजता है और उस कॉलम की दूसरी पंक्ति का मान देता है
+xlsx.fndesc.index	सीमा में दी गई पंक्ति और कॉलम का मान देता है
+xlsx.fndesc.match	सीमा में किसी मान की स्थिति देता है
+xlsx.fndesc.countif	वे सेल गिनता है जो शर्त पूरी करती हैं
+xlsx.fndesc.sumif	केवल वे सेल जोड़ता है जो शर्त पूरी करती हैं
+xlsx.fndesc.averageif	केवल वे सेल जो शर्त पूरी करती हैं, उनका माध्य निकालता है
+xlsx.fndesc.countifs	वे सेल गिनता है जो कई शर्तें एक साथ पूरी करती हैं
+xlsx.fndesc.sumifs	केवल वे सेल जोड़ता है जो कई शर्तें एक साथ पूरी करती हैं
+xlsx.fndesc.round	संख्या को दिए गए अंकों तक पूर्णांकित करता है
+xlsx.fndesc.roundup	संख्या को दिए गए अंकों तक ऊपर की ओर पूर्णांकित करता है
+xlsx.fndesc.rounddown	संख्या को दिए गए अंकों तक नीचे की ओर पूर्णांकित करता है
+xlsx.fndesc.int	दशमलव हटाकर पूर्ण संख्या देता है
+xlsx.fndesc.abs	चिह्न हटाकर संख्या का आकार देता है
+xlsx.fndesc.mod	भाग के बाद बचा हुआ शेष देता है
+xlsx.fndesc.power	संख्या को घात पर उठाता है
+xlsx.fndesc.sqrt	संख्या का वर्गमूल देता है
+xlsx.fndesc.concat	कई स्ट्रिंग या सीमाओं का टेक्स्ट जोड़ता है
+xlsx.fndesc.textjoin	कई टेक्स्ट को बीच में विभाजक लगाकर जोड़ता है
+xlsx.fndesc.left	टेक्स्ट की शुरुआत से कुछ अक्षर लेता है
+xlsx.fndesc.right	टेक्स्ट के अंत से कुछ अक्षर लेता है
+xlsx.fndesc.mid	टेक्स्ट के बीच से कुछ अक्षर लेता है
+xlsx.fndesc.len	बताता है कि टेक्स्ट कितना लंबा है
+xlsx.fndesc.trim	टेक्स्ट से अतिरिक्त खाली स्थान हटाता है
+xlsx.fndesc.upper	अक्षरों को बड़े अक्षर बनाता है
+xlsx.fndesc.lower	अक्षरों को छोटे अक्षर बनाता है
+xlsx.fndesc.text	दिए गए संख्या फ़ॉर्मैट में संख्या को टेक्स्ट बनाता है
+xlsx.fndesc.value	संख्या जैसे दिखने वाले टेक्स्ट को संख्या बनाता है
+xlsx.fndesc.today	आज की दिनांक देता है
+xlsx.fndesc.now	अभी की दिनांक और समय देता है
+xlsx.fndesc.date	वर्ष, महीने और दिन से दिनांक बनाता है
+xlsx.fndesc.year	दिनांक से वर्ष निकालता है
+xlsx.fndesc.month	दिनांक से महीना निकालता है
+xlsx.fndesc.day	दिनांक से दिन निकालता है
+xlsx.fndesc.filter	केवल वे पंक्तियाँ निकालता है जो शर्त पूरी करती हैं
+xlsx.fndesc.sort	सीमा को क्रमबद्ध करके देता है
+xlsx.fndesc.unique	दोहराव हटाकर मानों की सूची देता है
+xlsx.function.title	फ़ंक्शन सम्मिलित करें
+xlsx.function.search	नाम से या आप क्या करना चाहते हैं, उससे खोजें
+xlsx.function.pick	एक फ़ंक्शन चुनें
+xlsx.function.argument	तर्क {n}
+xlsx.function.optional	 (वैकल्पिक)
+xlsx.function.add-argument	तर्क जोड़ें
+xlsx.function.result	परिणाम: {value}
+xlsx.function.ok	ठीक है
+xlsx.word-count.selection	चयन
+xlsx.word-count.sheet	पूरी शीट
+xlsx.word-count.cells	डेटा वाली सेल
+xlsx.page-break-preview-page	पृष्ठ {page}
+_xlsx.headings	शीर्षक दिखाएँ
+xlsx.delete-menu	पंक्तियाँ, कॉलम, सेल हटाएँ
+xlsx.sheet-menu	शीट
+xlsx.view-mode	दृश्य मोड
+xlsx.insert-cells-menu	सेल सम्मिलित करें
+xlsx.notes-comments-menu	नोट/टिप्पणियाँ
+xlsx.recommended-charts.empty	चयन में कोई संख्यात्मक डेटा नहीं है; नमूना डेटा वाला चार्ट सम्मिलित करता है।
+
+xlsx.range-field.pick	शीट पर एक सीमा चुनें
+chart.ui.add	जोड़ें
+chart.ui.axes-legend	अक्ष और लेजेंड
+chart.ui.overall	सामान्य
+chart.ui.horizontal-axis	क्षैतिज
+chart.ui.left-axis	बायाँ अक्ष
+chart.ui.right-axis	दायाँ अक्ष
+chart.ui.edit-axis	अक्ष संपादित करें
+chart.ui.data	डेटा
+chart.ui.display	प्रदर्शन
+chart.ui.analysis	विश्लेषण
+chart.ui.name	श्रृंखला का नाम
+chart.ui.categories	श्रेणी सीमा
+chart.ui.values	मान सीमा
+chart.ui.use-axis	अक्ष
+chart.ui.marker-size	मार्कर का आकार
+chart.ui.order	क्रम
+chart.ui.period	अवधि
+chart.ui.error-value	मान
+chart.ui.edit-series	श्रृंखला संपादित करें
+chart.ui.invalid-series	मान्य शीट सीमाएँ, रेखा की मोटाई और मार्कर का आकार लिखें।
+chart.ui.edit	संपादित करें
+chart.ui.ok	ठीक है
+chart.ui.type	चार्ट प्रकार
+chart.ui.smooth	चिकनी रेखा
+chart.ui.kind-settings	चार्ट-विशिष्ट सेटिंग
+chart.ui.visible-data	दिखाया गया डेटा
+chart.ui.template-placement	टेम्पलेट और स्थान
+chart.ui.horizontal-categories	क्षैतिज श्रेणियाँ
+chart.ui.combination	संयोजन
+chart.ui.left-short	बा
+chart.ui.right-short	दा
+chart.ui.type-unsupported	अलग-अलग रूपांतरण समर्थित नहीं है
+chart.ui.type-family	भिन्न चार्ट परिवार
+chart.ui.type-three-d	पूरे चार्ट के लिए 3-D प्रकार बदलें
+chart.ui.type-round-mixed	पाई और डोनट को संयोजित नहीं किया जा सकता
+chart.ui.type-orientation	भिन्न अक्ष दिशा
+chart.ui.analysis-unsupported	इस चार्ट प्रकार के लिए ट्रेंडलाइन और त्रुटि पट्टियाँ उपलब्ध नहीं हैं।
+chart.ui.error-direction	त्रुटि की दिशा
+chart.ui.left-value-axis	बायाँ लंबवत अक्ष
+chart.ui.right-value-axis	दायाँ लंबवत अक्ष
+chart.ui.bottom-value-axis	नीचे का क्षैतिज अक्ष
+chart.ui.top-value-axis	ऊपर का क्षैतिज अक्ष
+chart.ui.vertical-categories	लंबवत श्रेणी अक्ष
+chart.ui.vertical-categories-label	लंबवत श्रेणियाँ
+chart.ui.horizontal-values	क्षैतिज मान
+chart.ui.horizontal-value-axis	क्षैतिज मान अक्ष
+chart.ui.bottom-short	नी
+chart.ui.top-short	ऊ
+
+chart.ui.axes	अक्ष
+chart.ui.show-title	चार्ट शीर्षक दिखाएँ
+chart.ui.style-standard	मानक
+chart.ui.style-simple	सरल
+chart.ui.style-framed	फ़्रेम वाला
+chart.ui.style-dark	गहरा
+chart.ui.style-custom	कस्टम
+
+xlsx.function.not-found	कोई फ़ंक्शन नहीं मिला
+
+xlsx.validation.tools	मौजूदा डेटा जाँचें
+
+xlsx.cf.rule	नियम
+xlsx.cf.other-rule	अन्य नियम
+xlsx.cf.manage-title	सशर्त फ़ॉर्मैटिंग नियम
+xlsx.cf.edit-title	सशर्त फ़ॉर्मैटिंग नियम संपादित करें
+
+
+xlsx.sort-level.edit	क्रमबद्ध शर्त संपादित करें
+
+xlsx.sort.has-header	पहली पंक्ति को शीर्षक के रूप में उपयोग करें
+
+xlsx.sort-realtime	वास्तविक समय में अद्यतन करें
+
+text-columns.quote-label	टेक्स्ट क्वालिफ़ायर
+text-columns.column-label	कॉलम {n}
+
+xlsx.sort.key.cell-color	सेल रंग
+xlsx.sort.key.font-color	फ़ॉन्ट रंग
+xlsx.sort.key.icon	आइकन
+
+xlsx.sparkline.low-point	निम्न बिंदु
+xlsx.watch.invalid-cell	मान्य सेल संदर्भ लिखें।
+xlsx.shape-panel.height	ऊँचाई
+xlsx.shape-panel.width	चौड़ाई
+xlsx.shape-panel.rotation	घुमाव
+xlsx.shape-panel.horizontal	क्षैतिज स्थिति
+xlsx.shape-panel.vertical	लंबवत स्थिति
+chart.ui.first-cell-name	पहली सेल को श्रृंखला का नाम बनाएँ
+xlsx.infobar.final.title	अंतिम के रूप में चिह्नित
+xlsx.infobar.final.message	संपादन से बचने के लिए लेखक ने इस कार्यपुस्तिका को अंतिम के रूप में चिह्नित किया है।
+xlsx.infobar.final.edit-anyway	फिर भी संपादित करें
+xlsx.infobar.legacy.title	[संगतता मोड] (Excel 97-2003)
+xlsx.infobar.legacy.message	यह कार्यपुस्तिका पुराने प्रारूप (संगतता मोड) में खोली गई है। सभी नई सुविधाएँ उपयोग करने के लिए वर्तमान प्रारूप में बदलें।
+xlsx.infobar.legacy.convert	नवीनतम प्रारूप में बदलें
+xlsx.print-panel.title	प्रिंट
+xlsx.print-panel.note	इस वातावरण में प्रिंट एक PDF बनाकर डिफ़ॉल्ट ऐप में खोलता है। उसी ऐप से प्रिंट करें।
+xlsx.paste-names.title	नाम विरोध
+xlsx.paste-names.title-duplicate	डुप्लिकेट नाम
+xlsx.paste-names.exists	नाम '{name}' पहले से मौजूद है। उस नाम का उपयोग करने के लिए हाँ पर क्लिक करें। इस पेस्ट के लिए '{name}' का नाम बदलने के लिए नहीं पर क्लिक करें और नया नाम लिखें।
+xlsx.paste-names.duplicate	गंतव्य शीट पर वही नाम पहले से मौजूद है।
+xlsx.paste-names.new-name	नया नाम
+xlsx.paste-names.invalid	यह नाम उपयोग नहीं किया जा सकता। ऐसा नाम लिखें जो उपयोग में न हो।
+xlsx.paste-names.yes-to-all	सभी के लिए हाँ
+xlsx.print-panel.scale-100	100%
+xlsx.status.mode-enter	लिखें
+xlsx.status.mode-edit	संपादन
+xlsx.names.title	नाम प्रबंधक
+xlsx.names.search.placeholder	नाम और संदर्भ खोजें
+xlsx.names.filter.button	फ़िल्टर
+xlsx.names.filter.scope-all	दायरा: सभी
+xlsx.names.filter.scope-book	दायरा: कार्यपुस्तिका
+xlsx.names.filter.scope-sheet	दायरा: शीट {sheet}
+xlsx.names.filter.kind-range	प्रकार: सीमा
+xlsx.names.filter.kind-constant	प्रकार: स्थिरांक
+xlsx.names.filter.kind-formula	प्रकार: सूत्र
+xlsx.names.filter.kind-lambda	प्रकार: LAMBDA
+xlsx.names.filter.errors-only	केवल त्रुटि वाले नाम
+xlsx.names.filter.hide-helpers	सहायक नाम छिपाएँ (_ या ¥ से शुरू होने वाले)
+xlsx.names.filter.clear	फ़िल्टर साफ़ करें
+xlsx.names.count	{total} नाम
+xlsx.names.count-filtered	{total} में से {shown} दिख रहे हैं
+xlsx.names.col.name	नाम
+xlsx.names.col.value	मान
+xlsx.names.col.ref	संदर्भ
+xlsx.names.col.scope	दायरा
+xlsx.names.col.kind	प्रकार
+xlsx.names.kind.error	त्रुटि: अमान्य संदर्भ
+xlsx.names.value.function	(फ़ंक्शन)
+xlsx.names.empty.none	अभी कोई नाम नहीं है
+xlsx.names.empty.nomatch	कोई नाम मेल नहीं खाता
+xlsx.names.scope.book	कार्यपुस्तिका
+xlsx.names.dialog.title-new	नया नाम
+xlsx.names.dialog.title-edit	नाम संपादित करें
+xlsx.names.dialog.name	नाम
+xlsx.names.dialog.scope	दायरा
+xlsx.names.dialog.ref	संदर्भ
+xlsx.names.dialog.current-value	वर्तमान मान
+xlsx.names.dialog.lambda-args	पैरामीटर
+xlsx.names.dialog.arg-required	आवश्यक
+xlsx.names.dialog.arg-optional	वैकल्पिक
+xlsx.names.dialog.length	{n} अक्षर
+xlsx.names.dialog.error-ref	संदर्भित शीट या सेल हटा दी गई है। नया संदर्भ चुनें।
+xlsx.names.action.add	जोड़ें
+xlsx.names.action.update	अद्यतन करें
+xlsx.names.action.cancel	रद्द करें
+xlsx.names.action.edit-row	संपादित करें: {name}
+xlsx.names.action.delete-row	हटाएँ: {name}
+xlsx.names.action.more	और क्रियाएँ
+xlsx.names.menu.paste	सूची शीट में चिपकाएँ ({cell} पर {n} दिख रहे नाम)
+xlsx.names.menu.copy	दिख रहे नाम TSV के रूप में कॉपी करें
+xlsx.names.menu.create-from-selection	चयन से बनाएँ (ऊपर की पंक्ति)
+xlsx.names.menu.create-left	चयन से बनाएँ (बायाँ कॉलम)
+xlsx.names.menu.create-both	चयन से बनाएँ (ऊपर की पंक्ति और बायाँ कॉलम)
+xlsx.names.menu.delete-errors	त्रुटि वाले सभी नाम हटाएँ ({n})
+xlsx.names.err.empty	नाम लिखें
+xlsx.names.err.cell-ref	नाम सेल संदर्भ जैसा नहीं हो सकता
+xlsx.names.err.first-char	पहला अक्षर अक्षर, _ या ¥ होना चाहिए
+xlsx.names.err.chars	स्पेस और . व _ के अलावा अन्य चिह्न अनुमत नहीं हैं
+xlsx.names.err.dupe-book	इस नाम का नाम कार्यपुस्तिका में पहले से है
+xlsx.names.err.dupe-sheet	शीट "{sheet}" में यह नाम पहले से है
+xlsx.names.err.ref-empty	संदर्भ या सूत्र लिखें
+xlsx.names.status.invalid-name	"{name}" को नाम के रूप में उपयोग नहीं किया जा सकता
+xlsx.names.toast.added	नाम "{name}" जोड़ा गया
+xlsx.names.toast.updated	नाम "{name}" अद्यतन किया गया
+xlsx.names.toast.deleted	नाम "{name}" हटाया गया (पूर्ववत करें से वापस आ जाएगा)
+xlsx.names.toast.pasted	{cell} पर {n} नाम चिपकाए गए (पूर्ववत करें से वापस आ जाएँगे)
+xlsx.names.toast.deleted-errors	त्रुटि वाले {n} नाम हटाए गए (पूर्ववत करें से वापस आ जाएँगे)
+xlsx.names.toast.copied	{n} नाम कॉपी किए गए
+xlsx.cf.fill-color	भरण रंग
+xlsx.cf.text-color	टेक्स्ट रंग
+xlsx.cf.stop-if-true	सत्य होने पर रोकें
+xlsx.cf.no-rules	कोई नियम नहीं है
+xlsx.format-pane.tab-format	फ़ॉर्मैट
+xlsx.format-pane.tab-border	बॉर्डर
+xlsx.format-pane.tab-protection	सुरक्षा
+xlsx.table-design.tab-design	डिज़ाइन
+xlsx.table-design.tab-commands	आदेश
+xlsx.pivot-fields.search-placeholder	फ़ील्ड खोजें
+xlsx.pivot-fields.count-all	{n} फ़ील्ड
+xlsx.pivot-fields.count-found	{total} में से {n} फ़ील्ड
+xlsx.pivot-fields.hint	कोई फ़ील्ड खींचें, या उसे चिह्नित करें ताकि वह जगह ले
+xlsx.pivot-fields.column-field	फ़ील्ड
+xlsx.pivot-fields.column-area	रखा गया
+xlsx.pivot-fields.no-match	कोई मेल खाता फ़ील्ड नहीं
+xlsx.pivot-fields.layout-title	लेआउट
+xlsx.pivot-fields.layout-note	इस क्रम में सारांश बनता है
+xlsx.pivot-fields.drop-here	यहाँ एक फ़ील्ड खींचें
+xlsx.pivot-fields.action.value-settings	मान फ़ील्ड सेटिंग
+xlsx.pivot-fields.action.field-settings	फ़ील्ड सेटिंग
+xlsx.pivot-fields.action.remove	लेआउट से {name} हटाएँ
+xlsx.pivot-field.title	फ़ील्ड सेटिंग
+xlsx.pivot-value.title	मान फ़ील्ड सेटिंग
+xlsx.pivot-value.tab-summarize	मानों का सारांश इससे करें
+xlsx.pivot-value.tab-show-as	मान इस रूप में दिखाएँ
+xlsx.pivot-value.source-name	स्रोत नाम
+xlsx.pivot-value.custom-name	कस्टम नाम
+xlsx.pivot-value.summarize-by	मान फ़ील्ड का सारांश इससे करें
+xlsx.pivot-value.summarize-help	चुने गए फ़ील्ड का डेटा सारांशित करने के लिए गणना का प्रकार चुनें
+xlsx.pivot-value.number-format	संख्या फ़ॉर्मैट
+xlsx.pivot-value.sample	नमूना: {sample}
+xlsx.pivot-value.show-as	मान इस रूप में दिखाएँ
+xlsx.pivot-value.base-field	आधार फ़ील्ड
+xlsx.pivot-value.base-item	आधार मद
+xlsx.pivot-value.not-needed	(आवश्यक नहीं)
+xlsx.pivot-value.fn.sum	योग
+xlsx.pivot-value.fn.count	गिनती
+xlsx.pivot-value.fn.average	औसत
+xlsx.pivot-value.fn.max	अधिकतम
+xlsx.pivot-value.fn.min	न्यूनतम
+xlsx.pivot-value.fn.product	गुणनफल
+xlsx.pivot-value.fn.count-numbers	संख्याएँ गिनें
+xlsx.pivot-value.fn.stddev	मानक विचलन
+xlsx.pivot-value.fn.stddevp	मानक विचलन (जनसंख्या)
+xlsx.pivot-value.fn.var	प्रसरण
+xlsx.pivot-value.fn.varp	प्रसरण (जनसंख्या)
+xlsx.format-pane.category	संख्या फ़ॉर्मैट
+xlsx.format-pane.angle	डिग्री
+xlsx.format-pane.size	आकार
+xlsx.format-pane.style	शैली
+xlsx.recommended-charts.menu	अनुशंसित चार्ट...
+xlsx.pivot-expand-collapse	विस्तार/संक्षिप्त
+xlsx.pivot-expand	विस्तार करें
+xlsx.pivot-collapse	संक्षिप्त करें
+xlsx.pivot-expand-field	फ़ील्ड विस्तार करें
+xlsx.pivot-collapse-field	फ़ील्ड संक्षिप्त करें
+xlsx.pivot-select-an-item	+/- बटन वाली मद की सेल चुनें
+xlsx.pivot.cannot-change-part	आप PivotTable रिपोर्ट के इस भाग को नहीं बदल सकते।
+xlsx.pivot.affects-pivot	चुनी गई सेलों के लिए यह बदलाव नहीं किया जा सकता, क्योंकि इससे PivotTable प्रभावित होगी। रिपोर्ट बदलने के लिए फ़ील्ड सूची उपयोग करें। सेल सम्मिलित या हटाने का प्रयास हो तो PivotTable को किसी और जगह ले जाकर फिर से प्रयास करें।
+xlsx.pivot.name-exists	PivotTable फ़ील्ड का नाम पहले से मौजूद है।
+xlsx.pivot.name-null	PivotTable रिपोर्ट में मद या फ़ील्ड का नाम खाली (null) नहीं हो सकता।
+xlsx.pivot.name-formula	PivotTable रिपोर्ट में मद या फ़ील्ड के नाम के लिए सूत्र नहीं लिखा जा सकता।
+xlsx.pivot.not-an-item	'{item}' इस फ़ील्ड की मद नहीं है।
+xlsx.format-pane.live-update	लाइव अपडेट
+xlsx.format-pane.rotation-numeric	संख्यात्मक
+xlsx.format-pane.underline	रेखांकन
+xlsx.format-pane.stop-color	स्टॉप का रंग
+xlsx.format-pane.stop-position	स्टॉप की स्थिति
+xlsx.format-pane.remove-stop	स्टॉप हटाएँ
+xlsx.margins-normal	सामान्य
+xlsx.margins-wide	चौड़े
+xlsx.margins-narrow	संकरे
+xlsx.margins-custom	कस्टम हाशिए…
+xlsx.hf.back-to-page-setup	पृष्ठ सेटअप पर वापस जाएँ
+xlsx.validation.list-needs-extension	यह सेटिंग Excel में नहीं है (डेटा सत्यापन Excel में काम नहीं करेगा)। क्या आप इसे उपयोग करना चाहते हैं?
+xlsx.design-mode.close	डिज़ाइन मोड बंद करें
+xlsx.sheet.delete-ask	क्या आप यह शीट हटाना चाहते हैं?
+xlsx.grid.menu-insert-columns	कॉलम सम्मिलित करें…
+xlsx.grid.menu-insert-rows	पंक्तियाँ सम्मिलित करें…
+xlsx.grid.menu-shrink-columns	अंतिम डेटा वाले कॉलम तक सिकोड़ें
+xlsx.grid.menu-shrink-rows	अंतिम डेटा वाली पंक्ति तक सिकोड़ें
+xlsx.grid.insert-above-n	ऊपर पंक्तियाँ सम्मिलित करें…
+xlsx.grid.insert-below-n	नीचे पंक्तियाँ सम्मिलित करें…
+xlsx.grid.insert-left-n	बाईं ओर कॉलम सम्मिलित करें…
+xlsx.grid.insert-right-n	दाईं ओर कॉलम सम्मिलित करें…
+xlsx.grid.add-columns-title	कॉलम सम्मिलित करें
+xlsx.grid.add-columns-message	जोड़े जाने वाले कॉलम की संख्या (1 से {max}):
+xlsx.grid.add-rows-title	पंक्तियाँ सम्मिलित करें
+xlsx.grid.add-rows-message	जोड़ी जाने वाली पंक्तियों की संख्या (1 से {max}):
+xlsx.grid.plus-column	कॉलम जोड़ें (दायाँ क्लिक: कई)
+xlsx.grid.plus-row	पंक्ति जोड़ें (दायाँ क्लिक: कई)
+xlsx.grid.at-limit-columns	ग्रिड में जितने कॉलम हो सकते हैं, उतने पहले से हैं।
+xlsx.grid.at-limit-rows	ग्रिड में जितनी पंक्तियाँ हो सकती हैं, उतनी पहले से हैं।
+xlsx.grid.paste-trimmed	चिपकाया गया डेटा सबसे बड़े ग्रिड ({columns} कॉलम × {rows} पंक्तियाँ) से बड़ा है: उसके बाहर का हिस्सा छोड़ दिया गया।
+xlsx.machine-readability-check	डिजिटल एजेंसी: मशीन पठनीयता जाँचें…
+xlsx.machine.title	मशीन पठनीयता
+xlsx.machine.desc	डिजिटल एजेंसी के “{rule}” के अनुरूपता की जाँच करता है। {tool} ver.{version} के बराबर।
+xlsx.machine.rule-link	प्रशासनिक डेटा में मशीन पठनीयता के नियम
+xlsx.machine.tool-link	Harunobu
+xlsx.machine.realtime	वास्तविक समय में जाँच
+xlsx.machine.passed	मशीन पठनीयता की कोई समस्या नहीं मिली।
+xlsx.machine.passed-sub	कोई मर्ज की गई सेल, छिपी पंक्तियाँ या कॉलम, सूत्र या ऑब्जेक्ट नहीं मिले।
+xlsx.machine.scope-note	केवल वे बातें जाँची जाती हैं जो शीट की सामग्री से तय हो सकती हैं। कोड तालिकाएँ, क्षेत्र कोड, इकाइयाँ आदि नहीं जाँची जातीं।
+xlsx.machine.recheck	फिर से जाँचें
+xlsx.machine.recheck-done	फिर से जाँच पूरी हुई
+xlsx.machine.issue-title	[{id}] {sheet}: {title} ({count})
+xlsx.machine.examples	उदाहरण: {cells}
+xlsx.machine.multiple-tables.title	शीट में एक से अधिक तालिकाएँ हैं
+xlsx.machine.multiple-tables.desc	हर शीट पर एक तालिका रखें। बाकी तालिकाएँ उनकी अपनी शीट पर ले जाएँ।
+xlsx.machine.split-data.title	डेटा खाली पंक्तियों या कॉलम से बँटा है
+xlsx.machine.split-data.desc	लेआउट के लिए उपयोग की गई खाली पंक्तियाँ और कॉलम हटाएँ, ताकि तालिका एक टुकड़े में रहे।
+xlsx.machine.stray-info.title	तालिका के बाहर असंबंधित जानकारी है
+xlsx.machine.stray-info.desc	नोट और मेमो हटाएँ, या उन्हें किसी दूसरी शीट पर ले जाएँ।
+xlsx.machine.missing-header.title	एक कॉलम का शीर्षक नहीं है
+xlsx.machine.missing-header.desc	हर कॉलम को ऐसा शीर्षक दें जो बताए कि उसमें क्या है।
+xlsx.machine.padded-text.title	लेआउट के लिए स्पेस या लाइन ब्रेक उपयोग हुए हैं
+xlsx.machine.padded-text.desc	दिखावट के लिए जोड़े गए स्पेस और लाइन ब्रेक हटाएँ।
+xlsx.machine.objects.title	शीट में आकृतियाँ, चित्र या चार्ट जैसी ऑब्जेक्ट हैं
+xlsx.machine.objects.desc	मशीनें ऑब्जेक्ट के अंदर की जानकारी नहीं पढ़ सकतीं। जानकारी सेलों में लिखें।
+xlsx.machine.merged-cells.title	मर्ज की गई सेल हैं
+xlsx.machine.merged-cells.desc	सेलों का मर्ज हटाएँ और हर सेल में वही सामग्री लिखें।
+xlsx.machine.hidden-lines.title	छिपी पंक्तियाँ या कॉलम हैं
+xlsx.machine.hidden-lines.desc	जिनकी ज़रूरत नहीं, उन्हें छिपाने के बजाय हटाएँ।
+xlsx.machine.number-as-text.title	संख्या टेक्स्ट के रूप में सहेजी गई है
+xlsx.machine.number-as-text.desc	इकाइयाँ, कॉमा और फ़ुटनोट चिह्न हटाकर उसे संख्या बनाएँ; इकाइयाँ और नोट किसी दूसरे कॉलम में रखें।
+xlsx.machine.duplicate-header.title	दो कॉलम का शीर्षक एक ही है
+xlsx.machine.duplicate-header.desc	हर कॉलम का शीर्षक अलग बनाएँ।
+xlsx.machine.formula.title	सूत्र वाली सेल हैं
+xlsx.machine.formula.desc	मान चिपकाएँ से सूत्रों को मानों में बदलें।
+xlsx.machine.title-row.title	शीर्षक पंक्ति से पहले एक शीर्षक पंक्ति है
+xlsx.machine.title-row.desc	शीट शीर्षक पंक्ति से शुरू करें और डेटा दूसरी पंक्ति से लिखें।
+query.step-name.source	स्रोत
+query.step-name.promoted-headers	शीर्षक बढ़ाए गए
+query.step-name.demoted-headers	शीर्षक घटाए गए
+query.step-name.changed-type	प्रकार बदला गया
+query.step-name.changed-type-locale	लोकेल के साथ प्रकार बदला गया
+query.step-name.removed-other-columns	अन्य कॉलम हटाए गए
+query.step-name.removed-columns	कॉलम हटाए गए
+query.step-name.renamed-columns	कॉलम के नाम बदले गए
+query.step-name.reordered-columns	कॉलम का क्रम बदला गया
+query.step-name.filtered-rows	फ़िल्टर की गई पंक्तियाँ
+query.step-name.sorted-rows	क्रमबद्ध की गई पंक्तियाँ
+query.step-name.grouped-rows	समूहित की गई पंक्तियाँ
+query.step-name.split-delimiter	विभाजक से कॉलम विभाजित किया गया
+query.step-name.split-positions	स्थिति से कॉलम विभाजित किया गया
+query.step-name.split-lengths	स्थिति से कॉलम विभाजित किया गया
+query.step-name.split-transition	अक्षर बदलाव से कॉलम विभाजित किया गया
+query.step-name.lowercased-text	छोटे अक्षरों वाला टेक्स्ट
+query.step-name.uppercased-text	बड़े अक्षरों वाला टेक्स्ट
+query.step-name.capitalized-each-word	हर शब्द का पहला अक्षर बड़ा किया गया
+query.step-name.trimmed-text	ट्रिम किया गया टेक्स्ट
+query.step-name.cleaned-text	साफ़ किया गया टेक्स्ट
+query.step-name.added-prefix	उपसर्ग जोड़ा गया
+query.step-name.added-suffix	प्रत्यय जोड़ा गया
+query.step-name.text-length	गणना की गई टेक्स्ट लंबाई
+query.step-name.reversed-rows	उलटी गई पंक्तियाँ
+query.step-name.rounded-off	पूर्णांकित किया गया
+query.step-name.rounded-up	ऊपर पूर्णांकित किया गया
+query.step-name.rounded-down	नीचे पूर्णांकित किया गया
+query.step-name.absolute-value	गणना किया गया निरपेक्ष मान
+query.step-name.square-root	गणना किया गया वर्गमूल
+query.step-name.extracted-year	निकाला गया वर्ष
+query.step-name.extracted-month	निकाला गया महीना
+query.step-name.extracted-day	निकाला गया दिन
+query.step-name.inserted-year	जोड़ा गया वर्ष
+query.step-name.inserted-month	जोड़ा गया महीना
+query.step-name.inserted-day	जोड़ा गया दिन
+query.step-name.duplicated-column	कॉलम की प्रतिलिपि बनाई गई
+query.step-name.removed-alternate-rows	वैकल्पिक पंक्तियाँ हटाई गईं
+query.step-name.kept-range	पंक्तियों की सीमा रखी गई
+query.step-name.kept-first-rows	पहली पंक्तियाँ रखी गईं
+query.step-name.kept-last-rows	अंतिम पंक्तियाँ रखी गईं
+query.step-name.removed-top-rows	ऊपर की पंक्तियाँ हटाई गईं
+query.step-name.removed-bottom-rows	नीचे की पंक्तियाँ हटाई गईं
+query.step-name.removed-duplicates	डुप्लिकेट हटाए गए
+query.step-name.removed-blank-rows	खाली पंक्तियाँ हटाई गईं
+query.step-name.removed-errors	त्रुटियाँ हटाई गईं
+query.step-name.replaced-errors	त्रुटियाँ बदली गईं
+query.step-name.merged-columns	कॉलम मर्ज किए गए
+query.step-name.replaced-value	मान बदला गया
+query.step-name.filled-down	नीचे भरा गया
+query.step-name.filled-up	ऊपर भरा गया
+query.step-name.transposed-table	तालिका की पंक्तियों और कॉलम की अदला-बदली की गई
+query.step-name.pivoted-column	कॉलम पिवट किया गया
+query.step-name.unpivoted-columns	कॉलम अनपिवट किए गए
+query.step-name.unpivoted-other-columns	अन्य कॉलम अनपिवट किए गए
+query.step-name.merged-queries	क्वेरी मर्ज की गईं
+query.step-name.appended-query	क्वेरी जोड़ी गई
+query.step-name.added-custom	कस्टम कॉलम जोड़ा गया
+query.step-name.added-conditional-column	शर्तीय कॉलम जोड़ा गया
+query.step-name.added-index	इंडेक्स कॉलम जोड़ा गया
+query.culture.zh-cn	चीनी (सरलीकृत, चीन)
+query.culture.en-gb	अंग्रेज़ी (यूनाइटेड किंगडम)
+query.culture.th-th	थाई (थाईलैंड)
+query.step-name.inserted-text-length	सम्मिलित टेक्स्ट लंबाई
+query.step-name.inserted-absolute-value	सम्मिलित निरपेक्ष मान
+query.step-name.inserted-square-root	सम्मिलित वर्गमूल
+query.op.m-code	M चरण (कोड)
+query.m-error.unsupported	पंक्ति {line}: {name} अभी समर्थित नहीं है।
+query.m-error.syntax	पंक्ति {line}: कोड पढ़ा नहीं जा सकता: {message}
+query.m-error.raised	{reason}: {message}
+query.m-error.limit	कोड चलने में बहुत समय लगा या बहुत गहराई तक गया: {message}
+query.m-error.not-table	परिणाम तालिका नहीं है (यह {type} है)।
+xlsx.query-from-json-array	JSON फ़ाइल से
+query.json-arrays	JSON एरे चुनें
+query.json-no-arrays	आयात करने के लिए कोई JSON एरे नहीं है
+xlsx.query-from-delimited	CSV या TSV से (क्वेरी)
+query.delimited-headers	पहली पंक्ति को कॉलम शीर्षक के रूप में उपयोग करें
+xlsx.query-from-parquet-folder	Parquet फ़ोल्डर से
+xlsx.query-from-sql	SQL से फ़ाइलें एकत्र करें…
+query.sql-inputs	इनपुट फ़ाइलें
+query.sql-no-inputs	कम से कम एक फ़ाइल जोड़ें
+query.sql-add-file	फ़ाइलें जोड़ें…
+query.sql-sql	SQL (एक SELECT; इनपुट के नाम तालिका के नाम हैं)
+query.sql-check	जाँच (वैकल्पिक)
+query.sql-check-note	ऐसा SELECT जो एक संख्या लौटाए। सीमा से अधिक हो तो परिणाम लोड नहीं होता (उदाहरण के लिए, जो पंक्तियाँ नहीं जुड़ीं उनकी संख्या)।
+query.sql-check-max	सीमा
+query.sql-run	चलाएँ
+query.sql-bad-alias	"{alias}" तालिका का नाम नहीं हो सकता (केवल अक्षर, अंक और _; अंक से शुरू न हो)
+query.sql-alias-twice	इनपुट नाम "{alias}" दो बार उपयोग हुआ है
+query.sql-bad-max	सीमा पूर्ण संख्या में लिखें
+query.sql-unknown-file	"{name}" एक ऐसा फ़ाइल प्रकार है जो पढ़ा नहीं जा सकता
+query.sql-web-csv-only	ब्राउज़र संस्करण SQL के लिए केवल CSV और TSV फ़ाइलें पढ़ सकता है (अन्य प्रकारों के लिए डेस्कटॉप संस्करण चाहिए)
+query.sql-too-many	अधिकतम {max} इनपुट
+query.sql-file-missing	"{alias}" के लिए फ़ाइल "{name}" चुनी नहीं गई
+query.sql-check-over	जाँच "{name}" अपनी सीमा से अधिक है: {value} (सीमा {max})। कुछ भी लोड नहीं हुआ।
+query.refreshed-change	{name} ताज़ा किया गया ({before} पंक्तियाँ -> {rows} पंक्तियाँ)।
+xlsx.refresh-sql-queries	सभी SQL क्वेरी ताज़ा करें…
+query.sql-none	इस कार्यपुस्तिका में कोई SQL क्वेरी नहीं है
+query.sql-refreshed-all	SQL क्वेरी ताज़ा हुईं: {done}; ताज़ा नहीं हुईं: {failed}।
+xlsx.cell-style.normal	सामान्य
+xlsx.cell-style.bad	खराब
+xlsx.cell-style.good	अच्छा
+xlsx.cell-style.neutral	तटस्थ
+xlsx.cell-style.calculation	परिकलन
+xlsx.cell-style.checkCell	जाँच कक्ष
+xlsx.cell-style.explanatoryText	स्पष्टीकरण पाठ
+xlsx.cell-style.input	इनपुट
+xlsx.cell-style.linkedCell	लिंक किया गया कक्ष
+xlsx.cell-style.note	टिप्पणी
+xlsx.cell-style.output	आउटपुट
+xlsx.cell-style.warningText	चेतावनी पाठ
+xlsx.cell-style.title	शीर्षक
+xlsx.cell-style.heading1	शीर्षक 1
+xlsx.cell-style.heading2	शीर्षक 2
+xlsx.cell-style.heading3	शीर्षक 3
+xlsx.cell-style.heading4	शीर्षक 4
+xlsx.cell-style.total	कुल
+xlsx.cell-style.accent1pct20	20% - उच्चारण1
+xlsx.cell-style.accent2pct20	20% - उच्चारण2
+xlsx.cell-style.accent3pct20	20% - उच्चारण3
+xlsx.cell-style.accent4pct20	20% - उच्चारण4
+xlsx.cell-style.accent5pct20	20% - उच्चारण5
+xlsx.cell-style.accent6pct20	20% - उच्चारण6
+xlsx.cell-style.accent1pct40	40% - उच्चारण1
+xlsx.cell-style.accent2pct40	40% - उच्चारण2
+xlsx.cell-style.accent3pct40	40% - उच्चारण3
+xlsx.cell-style.accent4pct40	40% - उच्चारण4
+xlsx.cell-style.accent5pct40	40% - उच्चारण5
+xlsx.cell-style.accent6pct40	40% - उच्चारण6
+xlsx.cell-style.accent1pct60	60% - उच्चारण1
+xlsx.cell-style.accent2pct60	60% - उच्चारण2
+xlsx.cell-style.accent3pct60	60% - उच्चारण3
+xlsx.cell-style.accent4pct60	60% - उच्चारण4
+xlsx.cell-style.accent5pct60	60% - उच्चारण5
+xlsx.cell-style.accent6pct60	60% - उच्चारण6
+xlsx.cell-style.accent1	उच्चारण1
+xlsx.cell-style.accent2	उच्चारण2
+xlsx.cell-style.accent3	उच्चारण3
+xlsx.cell-style.accent4	उच्चारण4
+xlsx.cell-style.accent5	उच्चारण5
+xlsx.cell-style.accent6	उच्चारण6
+xlsx.cell-style.comma	अल्पविराम
+xlsx.cell-style.comma0	अल्पविराम [0]
+xlsx.cell-style.currency	मुद्रा
+xlsx.cell-style.currency0	मुद्रा [0]
+xlsx.cell-style.percent	प्रतिशत
+docname.sheet	Sheet{n}
+docname.series	Series{n}

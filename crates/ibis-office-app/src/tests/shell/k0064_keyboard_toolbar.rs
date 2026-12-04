@@ -27,7 +27,7 @@ fn document(kind: ibis_formats::Kind, width: f32, keyboard: SoftKeyboard) -> Sce
     let mut s = Scenario::new_document(kind);
     s.size(width, 700.);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         e.soft_keyboard = keyboard;
         cx.notify();
     });
@@ -62,7 +62,7 @@ fn toolbar_follows_the_keyboard() {
     assert!(ids(&mut s).is_empty(), "none with a hardware keyboard");
     s.update(|e, _, cx| {
         e.soft_keyboard = PHONE_KEYBOARD;
-        e.touch_seen = false;
+        e.set_touch_seen(false);
         cx.notify();
     });
     s.settle();

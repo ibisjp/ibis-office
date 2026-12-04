@@ -11,7 +11,7 @@
 use std::collections::HashMap;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::query_ops::{self, Kind, QOp, Values, TABS};
 use gpui_kit::component::input::{InputState, TextareaState};
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
@@ -85,7 +85,7 @@ impl QueryEditor {
     }
 }
 
-fn input(text: &str, placeholder: &str, window: &mut Window, cx: &mut Context<SlideEditor>) -> Entity<InputState> {
+fn input(text: &str, placeholder: &str, window: &mut Window, cx: &mut Context<BaseEditor>) -> Entity<InputState> {
     let state = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder.to_string()));
     state.update(cx, |i, cx| i.set_value(text.to_string(), window, cx));
     state
@@ -109,7 +109,7 @@ pub(crate) struct RecordSourceSelection {
 }
 
 #[ibis_office_macros::editor_ext(QueryEditorExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// The sheet's name a slide has.
     fn query_sheet_name(&self, slide: SlideId) -> String {
         self.presentation().slide(slide).and_then(|s| s.name.clone()).unwrap_or_default()
@@ -233,7 +233,7 @@ impl SlideEditor {
                 .unwrap_or_else(|| text("query.parquet-unsupported"));
             let label = format!("{}  ·  {kind}", column.name);
             if column.ty.is_some() {
-                body = body.child(Checkbox::new(("parquet-column", index))
+                body = body.child(crate::shell::chrome::checkbox_row("", [Checkbox::new(("parquet-column", index))
                     .label(label)
                     .checked(p.selected[index])
                     .on_change(cx.listener(move |this, checked, _, cx| {
@@ -241,7 +241,7 @@ impl SlideEditor {
                             p.selected[index] = *checked;
                             cx.notify();
                         }
-                    })));
+                    }))]));
             } else {
                 body = body.child(div().child(label));
             }
@@ -349,7 +349,7 @@ impl SlideEditor {
         }).detach();
     }
 
-    #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+    #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux", target_family = "wasm"))]
     pub(crate) fn finish_external_query(&mut self, definition: Source, result: Result<QTable, String>, existing: Option<Query>, refresh: bool, window: &mut Window, cx: &mut Context<Self>) {
         let source = match result {
             Ok(source) => source,
@@ -863,8 +863,14 @@ impl SlideEditor {
             Source::ParquetFolder { .. } => return self.pick_parquet_query(true, Some(query), false, window, cx),
             Source::Delimited { .. } => return self.pick_single_file_query(SingleFileQuery::Delimited, Some(query), false, window, cx),
             Source::Sqlite { .. } => return self.pick_record_source(false, Some(query), false, window, cx),
+            Source::Sql { .. } => return self.open_sql_query_panel(Some(query), window, cx),
             Source::JsonArray { .. } => return self.pick_record_source(true, Some(query), false, window, cx),
             _ => {}
+        }
+        // The browser version keeps the SQL queries it can run (over CSV files in memory).
+        #[cfg(target_family = "wasm")]
+        if matches!(query.source, Source::Sql { .. }) {
+            return self.open_sql_query_panel(Some(query), window, cx);
         }
         self.open_query_editor(query, window, cx);
     }
@@ -899,8 +905,13 @@ impl SlideEditor {
             Source::ParquetFolder { .. } => return self.pick_parquet_query(true, Some(query), true, _window, cx),
             Source::Delimited { .. } => return self.pick_single_file_query(SingleFileQuery::Delimited, Some(query), true, _window, cx),
             Source::Sqlite { .. } => return self.pick_record_source(false, Some(query), true, _window, cx),
+            Source::Sql { .. } => return self.refresh_sql_query(query, _window, cx),
             Source::JsonArray { .. } => return self.pick_record_source(true, Some(query), true, _window, cx),
             _ => {}
+        }
+        #[cfg(target_family = "wasm")]
+        if matches!(query.source, Source::Sql { .. }) {
+            return self.refresh_sql_query(query, _window, cx);
         }
         let table = match query::result_of(self.presentation(), &query, &wb.queries, &wb.query_parameters, 0) {
             Ok(t) => t,
@@ -911,11 +922,21 @@ impl SlideEditor {
 
     fn load_refreshed_query(&mut self, query: Query, table: QTable, cx: &mut Context<Self>) {
         let rows = table.rows.len();
+        // The rows the query's sheet holds now (not the heading), to show the change.
+        let before = {
+            let p = self.presentation();
+            let slide = p.workbook.as_ref().and_then(|wb| query.output.as_ref().and_then(|n| wb.sheet_index(n)).and_then(|i| wb.sheets[i].slide));
+            slide.and_then(|id| p.slide(id)).and_then(ibis_doc_model::sheet_calc::sheet_of_slide).map(|s| s.cells.iter().filter(|c| !c.text.is_empty()).map(|c| c.row + 1).max().unwrap_or(0).saturating_sub(1))
+        };
         let slide = self.current_slide;
         if let Err(e) = self.document.execute(vec![Command::Sheet(SheetCommand::LoadQuery { sheet: slide, query: query.clone(), table })]) {
             return self.queries_message(e.to_string(), cx);
         }
-        self.queries_message(crate::shell::i18n::format("query.refreshed", &[("name", &query.name), ("rows", &rows)]), cx);
+        let message = match before {
+            Some(before) => crate::shell::i18n::format("query.refreshed-change", &[("name", &query.name), ("before", &before), ("rows", &rows)]),
+            None => crate::shell::i18n::format("query.refreshed", &[("name", &query.name), ("rows", &rows)]),
+        };
+        self.queries_message(message, cx);
     }
 
     pub fn queries_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -948,6 +969,7 @@ impl SlideEditor {
                 Source::Avro { name } => format!("Avro · {name}"),
                 Source::Delimited { name, .. } => format!("CSV/TSV · {name}"),
                 Source::Sqlite { name, table } => format!("SQLite · {name} · {table}"),
+                Source::Sql { inputs, .. } => format!("SQL · {}", inputs.iter().map(|i| i.name.as_str()).collect::<Vec<_>>().join(", ")),
                 Source::JsonArray { name, key } => format!("JSON · {name} · {}", key.as_deref().unwrap_or("$")),
                 Source::ParquetFolder { name, .. } => format!("Parquet · {name}"),
                 Source::Parquet { names, .. } => format!("Parquet · {}", names.join(", ")),
@@ -1218,11 +1240,11 @@ impl SlideEditor {
             (Side::Form, Some(form)) => {
                 side = side.child(div().font_weight(FontWeight::BOLD).child(text(&format!("query.op.{}", form.op.id()))));
                 for f in form.op.fields() {
-                    side = side.child(div().text_size(px(12.)).child(text(&format!("query.field.{}", f.id))));
+                    let field_label = text(&format!("query.field.{}", f.id));
                     match f.kind {
                         Kind::Text => {
                             if let Some((_, state)) = form.inputs.iter().find(|(id, _)| *id == f.id) {
-                                side = side.child(mark(format!("field-{}", f.id), crate::shell::chrome::text_field(state).full_width().into_any_element()));
+                                side = side.child(crate::shell::chrome::control_row(field_label, mark(format!("field-{}", f.id), crate::shell::chrome::text_field(state).full_width().into_any_element())));
                             }
                         }
                         Kind::Choice(options) => {
@@ -1233,7 +1255,7 @@ impl SlideEditor {
                                 .iter()
                                 .enumerate()
                                 .map(|(n, label)| {
-                                    crate::shell::chrome::DropdownItem::new(text(label)).checked(n == current).on_select(std::rc::Rc::new(move |e: &mut SlideEditor, _, cx| {
+                                    crate::shell::chrome::DropdownItem::new(text(label)).checked(n == current).on_select(std::rc::Rc::new(move |e: &mut BaseEditor, _, cx| {
                                         if let Some(form) = e.query_editor_mut().and_then(|e| e.form.as_mut()) {
                                             form.picks.insert(id, n);
                                         }
@@ -1241,10 +1263,10 @@ impl SlideEditor {
                                     }))
                                 })
                                 .collect();
-                            side = side.child(mark(
+                            side = side.child(crate::shell::chrome::dropdown_row(field_label, mark(
                                 format!("field-{id}"),
                                 crate::shell::chrome::Dropdown::new(field_dropdown_id(id), text(options[current]), items, &cx.weak_entity()).fill_width().into_any_element(),
-                            ));
+                            )));
                         }
                         Kind::Flag => {
                             let on = form.picks.get(f.id).copied().unwrap_or(0) == 1;

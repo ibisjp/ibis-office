@@ -257,10 +257,10 @@ impl RenderOnce for SegmentControl {
         for (item, allocation) in self.items.iter().zip(&allocations) {
             let w = allocation.min((limit - TRACK_PADDING * 2.).max(0.));
             if cursor.0 > TRACK_PADDING && cursor.0 + w > width - TRACK_PADDING {
-                cursor = (TRACK_PADDING, cursor.1 + super::BUTTON_HEIGHT + GAP);
+                cursor = (TRACK_PADDING, cursor.1 + super::button_height() + GAP);
             }
             if item.selected && target.is_none() {
-                target = Some([cursor.0, cursor.1, w, super::BUTTON_HEIGHT]);
+                target = Some([cursor.0, cursor.1, w, super::button_height()]);
             }
             cursor.0 += w + GAP;
         }
@@ -373,12 +373,9 @@ impl RenderOnce for SegmentControl {
                         canvas(
                             |_, _, _| (),
                             move |b, _, _, _| {
-                                #[cfg(not(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows))))]
+                                #[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
                                 let _ = b;
-                                #[cfg(all(
-                                    feature = "scenarios",
-                                    any(target_os = "macos", target_os = "linux", windows)
-                                ))]
+                                #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                                 crate::scenario::button_probe::record_bounds(&probe_id, b);
                             },
                         )

@@ -11,7 +11,7 @@ use crate::shell::palette::rgb;
 
 use crate::render::shape_view::{shape_element, slide_backdrop};
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::icons::Material;
 use crate::ext::*;
 
@@ -83,7 +83,7 @@ fn slide_outline_text(slide: &ibis_doc_model::Slide) -> (Option<String>, Vec<(us
 }
 
 #[ibis_office_macros::editor_ext(Thumbnails)]
-impl SlideEditor {
+impl BaseEditor {
     fn render_thumbnail_card(
         &self,
         slide: &ibis_doc_model::Slide,
@@ -120,6 +120,8 @@ impl SlideEditor {
             Vec::new()
         };
 
+        // The card is the window's thumbnail whenever its pictures are asked for, built or painted (#323: the body's pictures come first).
+        ibis_office_base::body_picture::Thumbnails::new(
         h_flex()
             .id(("slide-thumbnail", id.0))
             .items_start()
@@ -202,11 +204,17 @@ impl SlideEditor {
                     .when(ready, |d| d.child(slide_backdrop(slide, scale, &self.resources)))
                     .children(shapes)
                     .when(slide.hidden, |d| d.opacity(0.45)),
-            )
-            .into_any_element()
+            ),
+        )
+        .into_any_element()
     }
 
     fn render_thumbnail_items(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        // The pictures of the thumbnails are asked for after the body's (#323).
+        ibis_office_base::body_picture::thumbnails(|| self.render_thumbnail_items_of_list(cx))
+    }
+
+    fn render_thumbnail_items_of_list(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let accent = cx.theme().accent;
         let max_y = f32::from(self.list_scroll.max_offset().y);
         let scroll_y = (-f32::from(self.list_scroll.offset().y)).clamp(0.0, max_y.max(0.0));
@@ -753,7 +761,7 @@ impl SlideEditor {
 
 
 #[ibis_office_macros::editor_ext(Thumbnails2)]
-impl SlideEditor {
+impl BaseEditor {
     /// A click on slide `id` of the list: Shift takes the slides from the one shown to it, ⌘ adds or
     /// takes it away; alone, it is the one shown.
     pub fn click_slide(&mut self, id: ibis_doc_model::SlideId, modifiers: &Modifiers, window: &mut Window, cx: &mut Context<Self>) {
@@ -784,7 +792,7 @@ impl SlideEditor {
 }
 
 #[ibis_office_macros::editor_ext(Thumbnails3)]
-impl SlideEditor {
+impl BaseEditor {
     /// The slides selected in the list moved together to where slide `target` is (above it when they come
     /// from below, below it when from above), in their order.
     pub(crate) fn move_selected_slides_to(&mut self, target: ibis_doc_model::SlideId, window: &mut Window, cx: &mut Context<Self>) {

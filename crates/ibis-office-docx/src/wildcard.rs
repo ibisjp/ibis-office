@@ -69,8 +69,15 @@ pub(crate) fn is_word_separator(c: char) -> bool {
         )
 }
 
+/// The longest wildcard pattern: what Word takes (measured 2026-12-02 with Word COM: Find.Execute with 256 characters runs, 257 raises an error).
+pub(crate) const MAX_PATTERN_CHARS: usize = 256;
+
 /// Word ワイルドカード文字列を解析して AST を構築する
 pub(crate) fn parse_wildcard(pattern: &str) -> Result<WildcardPattern, String> {
+    // Word takes 256 characters (measured, see MAX_PATTERN_CHARS); a longer pattern is refused (GitHub issues #350, #351: the matcher follows the pattern with calls inside calls).
+    if pattern.chars().count() > MAX_PATTERN_CHARS {
+        return Err("pattern too long".to_string());
+    }
     let chars: Vec<char> = pattern.chars().collect();
     let mut i = 0;
     let mut group_count = 0;
@@ -78,6 +85,7 @@ pub(crate) fn parse_wildcard(pattern: &str) -> Result<WildcardPattern, String> {
     Ok(WildcardPattern { nodes, group_count })
 }
 
+// limit-ok: the pattern is at most MAX_PATTERN_CHARS (256, what Word takes) characters, which bounds the groups and the nodes this follows
 fn parse_nodes(
     chars: &[char],
     i: &mut usize,
@@ -232,6 +240,7 @@ pub(crate) struct WildcardMatch {
 }
 
 /// 指定テキスト内のすべてのマッチ（重複しない最長一致）を検索する
+// limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
 pub(crate) fn find_all_matches(
     text_chars: &[char],
     pattern: &WildcardPattern,
@@ -266,6 +275,7 @@ pub(crate) fn find_all_matches(
     matches
 }
 
+// limit-ok: the pattern is at most MAX_PATTERN_CHARS (256, what Word takes) characters, which bounds the groups and the nodes this follows
 fn match_nodes(
     nodes: &[WildcardNode],
     text: &[char],

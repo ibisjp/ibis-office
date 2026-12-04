@@ -12,6 +12,7 @@ fn test_file(name: &str) -> std::path::PathBuf {
 
 #[test]
 fn the_cmyk_mode_round_trips_and_the_body_keeps_srgb() {
+    if !fixtures_present() { return; }
     let bytes = std::fs::read(test_file("benchmark/earnings-presentation.pptx")).expect("read the benchmark file");
     let opened = ibis_formats::open(bytes).expect("open");
     assert!(!opened.presentation.cmyk.enabled);
@@ -48,6 +49,7 @@ fn the_cmyk_mode_round_trips_and_the_body_keeps_srgb() {
 
 #[test]
 fn an_older_extension_with_colour_entries_is_read_without_them() {
+    if !fixtures_present() { return; }
     let bytes = std::fs::read(test_file("benchmark/earnings-presentation.pptx")).expect("read");
     let opened = ibis_formats::open(bytes).expect("open");
     let mut m = opened.presentation.clone();
@@ -68,6 +70,7 @@ fn an_older_extension_with_colour_entries_is_read_without_them() {
 /// them, read back, and taken away again; the file still opens as before.
 #[test]
 fn the_cmyk_mode_round_trips_in_a_document_and_a_workbook() {
+    if !fixtures_present() { return; }
     for (file, part, needle) in [("editing/docx-report.docx", "word/settings.xml", "ibis:cmyk"), ("editing/ibis-src.xlsx", "xl/workbook.xml", "1B15C0DE-0003")] {
         let bytes = std::fs::read(test_file(file)).expect("read");
         let opened = ibis_formats::open(bytes).expect("open");
@@ -94,4 +97,9 @@ fn the_cmyk_mode_round_trips_in_a_document_and_a_workbook() {
         assert!(!String::from_utf8(pkg.read(part).unwrap()).unwrap().contains(needle), "{file}: off takes the extension away");
         assert!(!ibis_formats::open(cleared).unwrap().presentation.cmyk.enabled, "{file}");
     }
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

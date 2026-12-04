@@ -401,6 +401,9 @@ fn map(c: &mut Ctx, a: &[Expr]) -> Value {
     if wrong_lambda_arity(&f, arrays.len()) || function_array(&f).is_some() { return err(CellError::Value); }
     let rows = xs.iter().map(|x| x.arr.rows).max().unwrap_or(1);
     let columns = xs.iter().map(|x| x.arr.columns).max().unwrap_or(1);
+    if rows.saturating_mul(columns) > super::MAX_ARRAY_CELLS {
+        return err(CellError::Value);
+    }
     let mut data = Vec::with_capacity(rows * columns);
     for r in 0..rows {
         for col in 0..columns {
@@ -425,6 +428,7 @@ fn map(c: &mut Ctx, a: &[Expr]) -> Value {
 
 /// What a LAMBDA's result is as one element: a reference is its cell's value
 /// (the first cell of a range), an array its first element, empty is 0.
+// limit-ok: one step: a reference becomes an array, whose first cell is a value
 fn scalar_of(c: &mut Ctx, v: Value) -> Value {
     match v {
         Value::Ref(r) => {
@@ -466,6 +470,7 @@ fn reduce(c: &mut Ctx, a: &[Expr], scan: bool) -> Value {
     reduce_with(c, acc, &src, &f, scan)
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn reduce_with(c: &mut Ctx, mut acc: Value, src: &Source, f: &Value, scan: bool) -> Value {
     if wrong_lambda_arity(f, 2) { return err(CellError::Value); }
     let (rows, columns) = (src.arr.rows, src.arr.columns);
@@ -499,6 +504,7 @@ fn by(c: &mut Ctx, a: &[Expr], rows: bool) -> Value {
     by_with(c, &src, &f, rows)
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn by_with(c: &mut Ctx, src: &Source, f: &Value, rows: bool) -> Value {
     if wrong_lambda_arity(f, 1) { return err(CellError::Value); }
     let count = if rows { src.arr.rows } else { src.arr.columns };
@@ -541,7 +547,7 @@ fn makearray_of(c: &mut Ctx, rows: &Value, columns: &Value, f: &Value) -> Value 
         return err(CellError::Value);
     }
     let (rows, columns) = (rows as usize, columns as usize);
-    let Some(len) = rows.checked_mul(columns).filter(|&n| n <= isize::MAX as usize / std::mem::size_of::<Value>()) else { return err(CellError::Num) };
+    let Some(len) = rows.checked_mul(columns).filter(|&n| n <= super::MAX_ARRAY_CELLS) else { return err(CellError::Num) };
     let mut data = Vec::with_capacity(len);
     for r in 0..rows {
         for col in 0..columns {

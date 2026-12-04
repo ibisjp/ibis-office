@@ -494,8 +494,10 @@ pub struct Paragraph {
     pub runs: Vec<Run>,
     /// `None` uses the body's alignment.
     pub align: Option<TextAlign>,
-    /// Left margin of the text, in EMU.
+    /// The margin of the text on its start side (the left one; the right one in a paragraph that runs right to left, `right_to_left`), in EMU (`a:pPr/@marL`).
     pub margin_left: Emu,
+    /// The margin on its end side (the right one; the left one in a paragraph that runs right to left), in EMU (`a:pPr/@marR`).
+    pub margin_right: Emu,
     /// Offset of the first line (and the bullet) from `margin_left`, in EMU;
     /// negative for a hanging indent.
     pub indent: Emu,
@@ -524,6 +526,8 @@ pub struct Paragraph {
     pub default_tab: Option<Emu>,
     /// Whether `w:snapToGrid` is explicitly disabled (`false`) on this paragraph in a Word text box.
     pub no_snap_to_grid: bool,
+    /// Explicit Word text box setting for keeping words together on a line.
+    pub word_wrap: Option<bool>,
     /// The pitch of the page's line grid (`w:docGrid`) in hundredths of a point, set while a vertical Word text box is laid out on it: a
     /// line of 縦中横 that is not squeezed (行を広げる) takes whole pitches. `None` off the grid.
     pub grid_pitch: Option<u32>,
@@ -531,6 +535,8 @@ pub struct Paragraph {
     pub no_hanging_punct: bool,
     /// `a:pPr/@latinLnBrk` on: a line may break inside a Latin word.
     pub latin_line_break: bool,
+    /// `a:pPr/@rtl` on: the paragraph runs from right to left (ECMA-376 21.1.2.2.7; with the left and right of its alignment, margin and indent meaning the start and the end).
+    pub right_to_left: bool,
     /// The formatting of the line break (`a:br`) that ends this line, when the break has its own (the break's formatting is the line's end,
     /// as the paragraph mark is the last line's: PowerPoint's line height follows it). Kept apart from `end_style` so that an edit of the
     /// runs, which writes no `a:br` of its own, does not leave the model with a copy of the old formatting.
@@ -538,6 +544,12 @@ pub struct Paragraph {
 }
 
 impl Paragraph {
+    /// The margins as they are on the page, (left, right): `margin_left` is on the start side of the paragraph and `margin_right` on its end side, which are the right and the left of a
+    /// paragraph that runs right to left (PowerPoint 365's PDFs: marL = 72 pt of an `rtl="1"` paragraph is 72 pt from the right edge, marR = 72 pt is 72 pt from the left one).
+    pub fn page_margins(&self) -> (Emu, Emu) {
+        if self.right_to_left { (self.margin_right, self.margin_left) } else { (self.margin_left, self.margin_right) }
+    }
+
     /// The formatting of the paragraph mark as PowerPoint draws it: the paragraph's `a:endParaRPr`, or, when it states none of its own (no
     /// size, weight, colour or typeface), the formatting of the last run. It is derived, not stored in `end_style`, so that editing the last
     /// run (which has no `endParaRPr` written for it) leaves the model the file reads back as. A line ended by a line break ends in the
@@ -899,6 +911,8 @@ pub struct ParagraphFormat {
     pub tabs: Option<Vec<TextTabStop>>,
     /// Numbered list starting number (1..=32767).
     pub start_at: Option<u32>,
+    /// The paragraph runs from right to left (`a:pPr/@rtl`).
+    pub right_to_left: Option<bool>,
 }
 
 /// The East Asian language a run is set in, for the rules of line breaking (the line-start list, the hanging of 、。 and the font).
@@ -1026,6 +1040,9 @@ pub struct TextBody {
     pub vertical: bool,
     /// Which vertical writing, when `vertical`.
     pub vertical_kind: VerticalKind,
+    /// East Asian vertical writing bent to 四角 (`textPlain`) is laid out level and its East Asian characters turned a quarter turn counter-clockwise, as PowerPoint draws it (#325):
+    /// set on the copy the renderer lays out, never read from or written to a file.
+    pub stand_ccw: bool,
     /// The text turned within its shape (`bodyPr/@rot`), clockwise, in
     /// 60 000ths of a degree; laid out in the unturned text rectangle.
     pub rotation: i32,
@@ -1052,6 +1069,9 @@ pub struct TextBody {
     /// The text of a SmartArt's shape in Word: its lines are as high as the font makes them (ascent plus descent, from which a percentage of line spacing is
     /// taken), not 1.2 times the size (PowerPoint's single spacing).
     pub font_lines: bool,
+    /// The text of a shape drawn on a worksheet (Excel for Windows): its lines of an East Asian typeface are as high as Word's (`WinRowMetrics::sheet_line_em`), not 1.2 times the size
+    /// (PowerPoint's single spacing). Not saved: the reader sets it for the shapes of a sheet's drawing.
+    pub sheet_lines: bool,
 }
 
 impl Default for TextBody {
@@ -1068,6 +1088,7 @@ impl Default for TextBody {
             font_scale: 100_000,
             vertical: false,
             vertical_kind: VerticalKind::EastAsian,
+            stand_ccw: false,
             rotation: 0,
             sideways: 0,
             upright: false,
@@ -1078,11 +1099,19 @@ impl Default for TextBody {
             clip: false,
             word_lines: false,
             font_lines: false,
+            sheet_lines: false,
         }
     }
 }
 
 impl TextBody {
+    /// The empty body a shape is given when its text is first typed (PowerPoint's: white, centred, in the middle), the same on every screen: a shape that has none (made by another program, pasted
+    /// from one) is edited like any other, and the screen that gave it the body takes it back when nothing was typed.
+    pub fn in_a_shape() -> Self {
+        let style = TextStyle { color: Rgb::WHITE, align: TextAlign::Center, ..TextStyle::default() };
+        Self { anchor: VerticalAnchor::Middle, ..Self::plain("", style) }
+    }
+
     /// A body of unformatted paragraphs, one per `\n`-separated line.
     pub fn plain(text: &str, style: TextStyle) -> Self {
         let mut body = Self { style, ..Self::default() };
@@ -1421,6 +1450,9 @@ impl TextBody {
             }
             if let Some(i) = format.indent {
                 paragraph.indent = i;
+            }
+            if let Some(r) = format.right_to_left {
+                paragraph.right_to_left = r;
             }
             if let Some(ref t) = format.tabs {
                 paragraph.tabs = t.clone();

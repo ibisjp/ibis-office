@@ -13,10 +13,10 @@ use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use crate::shell::palette::rgb;
-use ibis_doc_model::{Block, EMU_PER_POINT, EmuRect, EmuSize, FlowAlign, FlowDocument, FlowRunKind, ShapeKind};
+use ibis_doc_model::{Block, EMU_PER_POINT, EmuRect, EmuSize, FlowAlign, FlowDocument, ShapeKind};
 
 use crate::editing::{self as ed, Move};
-use crate::shell::editor::{SlideEditor, WorkspaceContent};
+use crate::shell::editor::{BaseEditor, WorkspaceContent};
 use crate::ext::*;
 
 /// Space between two pages, and above the first and below the last, in pixels.
@@ -24,7 +24,7 @@ pub(crate) const PAGE_GAP: f32 = 20.0;
 /// Collapsed space between two pages when white space is hidden, in pixels (DOCX-VIEW-017).
 pub(crate) const COLLAPSED_PAGE_GAP: f32 = 4.0;
 /// Space kept at least on each side of the pages, in pixels.
-const SIDE_MARGIN: f32 = 20.0;
+pub(crate) const SIDE_MARGIN: f32 = 20.0;
 /// One press of ↑ / ↓ scrolls this far, in pixels.
 const LINE_SCROLL: f32 = 48.0;
 /// Height of the ruler above the pages, in pixels.
@@ -120,7 +120,7 @@ pub(crate) fn count_characters(document: &FlowDocument) -> usize {
 }
 
 #[ibis_office_macros::editor_ext(DocUi)]
-impl SlideEditor {
+impl BaseEditor {
     /// The sizes of the pages, in order.
     pub(crate) fn page_sizes(&self) -> Vec<EmuSize> {
         let p = self.presentation();
@@ -550,8 +550,7 @@ impl SlideEditor {
             Some((font, style.size as f32 / 100.0))
         });
         let gridlines = self.gridlines_open;
-        let formatting_marks = self.doc_prefs().formatting_marks_open;
-        let formatting_marks_options = self.doc_prefs().formatting_marks_options;
+        let (formatting_marks, formatting_marks_options) = self.marks_state();
         let show_white_space = self.doc_prefs().show_white_space && !self.is_web_layout_mode() && !self.is_draft_mode();
         let flow_doc = self.flow().cloned();
         let flow_setup = self.presentation().flow.as_ref().map(|doc| doc.page);
@@ -602,11 +601,13 @@ impl SlideEditor {
                     .children(shapes)
                     .children(gridlines_element)
                     .children(formatting_marks_element)
+                    .children(self.table_border_guide(index, k, crate::shell::palette::doc(0x2b6cb0).into()))
                     .children(self.selection_rects(&lines, index, selection, k))
+                    .children(self.touch_handle_elements(index, k))
                     .children(self.fit_text_indicator(&lines,index,k))
                     .children(self.text_box_overlay(index, k, cx))
                     .children(self.doc_state().map(|s| s.extra_selections.clone()).unwrap_or_default().into_iter().flat_map(|r| self.selection_rects(&lines, index, Some(r), k)).collect::<Vec<_>>())
-                    .children(caret.filter(|_| !self.doc_state().is_some_and(|s| s.box_edit.is_some() || s.shape_selected)).and_then(|c| {
+                    .children(caret.filter(|_| !(self.shape_is_selected() || self.doc_state().is_some_and(|s| s.box_edit.is_some()))).and_then(|c| {
                         let line = Self::line_of(&lines, c)?;
                         let b = self.caret_box(&lines, c)?;
                         Some((line.vertical, b, (line.x, line.y, line.base, line.avail)))
@@ -651,8 +652,9 @@ impl SlideEditor {
                         }
                     }))
                     .when(self.link_hover,|d|d.cursor_pointer())
+                    .when_some(self.table_border_cursor(), |d, cursor| d.cursor(cursor))
                     // The insert mode of a shape or a table (the one cursor of the three screens).
-                    .when(self.doc_state().is_some_and(|s| s.draw_table_mode || s.draw_shape.is_some()), |d| d.cursor(crate::shell::insert_band::insert_cursor()))
+                    .when(self.doc_state().is_some_and(|s| s.draw_table_mode) || self.armed_kind().is_some(), |d| d.cursor(crate::shell::insert_band::insert_cursor()))
                     .on_mouse_down(MouseButton::Right,cx.listener(move|e,event:&MouseDownEvent,w,cx|{
                         if let Some(pos)=e.page_point_pane(index,event.position,is_top).and_then(|(x,y)|e.doc_link_position_at_point(index,x,y)){
                             if let Some((a,b,_))=e.doc_link_range(pos){e.set_caret(a,false,cx);e.set_caret(b,true,cx);let entries=e.doc_hyperlink_menu();e.open_hyperlink_context(event.position,entries,w,cx);cx.stop_propagation();return;}
@@ -666,18 +668,22 @@ impl SlideEditor {
                         if this.crop_pointer_up(cx) {
                             return;
                         }
+                        if this.end_table_border_drag(true, cx) {
+                            return;
+                        }
                         if let Some(state) = this.doc_state_mut() {
                             state.dragging = false;
                         }
                         this.end_docx_ink(cx);
-                        let clicked=this.doc_state().and_then(|s|s.shape_drag).filter(|d|d.delta.0.abs()<2.&&d.delta.1.abs()<2. && !crate::shell::selection_handles::on_border(d.frame,0,d.start,crate::shell::selection_handles::BORDER_SLOP_PX)).map(|d|d.at);
+                        let clicked=this.doc_state().and_then(|s|s.shape_drag.clone()).filter(|d|d.still() && !crate::shell::selection_handles::on_border(d.frame,0,d.start(),crate::shell::selection_handles::BORDER_SLOP_PX)).map(|d|d.at);
                         // A plain click on the border of the box being edited ends the edit (a drag moves the box, text still in edit).
-                        let border_click_exit=this.doc_state().and_then(|s|s.shape_drag.filter(|d|d.mode==crate::text_box_panel::DragMode::Move&&d.delta.0.abs()<2.&&d.delta.1.abs()<2.&&s.box_edit.as_ref().is_some_and(|b|b.at==d.at))).is_some();
+                        let border_click_exit=this.doc_state().and_then(|s|s.shape_drag.clone().filter(|d|d.is_move()&&d.still()&&s.box_edit.as_ref().is_some_and(|b|b.at==d.at))).is_some();
                         this.end_shape_drag(cx);
                         if border_click_exit {this.commit_box_edit(window,cx);}
+                        // A click on the body of a shape edits its text, with or without text in it (K0132: the same on the three screens); the keys act on the shape after Esc (GitHub issue #327).
                         if let Some(at)=clicked {this.start_box_edit_at(at,window,cx);}
                         this.sync_text_box_panel(window, cx);
-                        this.end_draw_table(cx);
+                        this.end_draw_table_with(Some(window), cx);
                         this.finish_doc_format_brush(cx);
                     }))
                     .into_any_element();
@@ -835,6 +841,14 @@ impl SlideEditor {
             && !self.selection_contains(pos)
         {
             self.set_caret(pos, false, cx);
+            // K0116: a long press on a touch screen with nothing selected selects the word under the finger (its knobs come with it) and opens the menu as it does.
+            if self.is_touch_device() {
+                let (a, b) = self.word_at(pos);
+                if a != b {
+                    self.set_caret(a, false, cx);
+                    self.set_caret(b, true, cx);
+                }
+            }
         }
         let entries = self.doc_popup_entries();
         if !entries.is_empty() {
@@ -877,6 +891,10 @@ impl SlideEditor {
         if event.click_count == 1 && self.begin_docx_ink(index, x, y, cx) {
             return;
         }
+        // A press on a table's column or row border drags the border (#355); the press is not a selection.
+        if event.click_count == 1 && !event.modifiers.platform && !(cfg!(target_os = "macos") && event.modifiers.control) && self.begin_table_border_drag(index, is_top, x, y, crate::table_border::BorderDragMode::of(event.modifiers.shift, event.modifiers.control), cx) {
+            return;
+        }
         if event.click_count == 1 && self.begin_draw_table(index, x, y, cx) {
             return;
         }
@@ -896,7 +914,7 @@ impl SlideEditor {
             // outside the rectangle drags it as one inside does; the drag keeps the point really pressed.
             let k = self.page_origin_pane(index, is_top).map_or(1.0, |(_, k)| k);
             let slop = crate::shell::selection_handles::BORDER_SLOP_PX / k;
-            let inside = (self.floating_text_box_at(index, x, y).is_none() && self.doc_state().is_some_and(|s| s.shape_selected))
+            let inside = (self.floating_text_box_at(index, x, y).is_none() && self.shape_is_selected())
                 .then(|| self.all_selected_shapes().into_iter().find(|(page, f, _, _)| *page == index && crate::shell::selection_handles::on_border(*f, 0, (x, y), slop)))
                 .flatten()
                 .map(|(_, (fx, fy, fw, fh), _, _)| (x.clamp(fx, fx + fw), y.clamp(fy, fy + fh)));
@@ -905,18 +923,15 @@ impl SlideEditor {
                 if inside.is_some()
                     && let Some(drag) = self.doc_state_mut().and_then(|s| s.shape_drag.as_mut())
                 {
-                    drag.start = (x, y);
+                    drag.drag.start = point(px(x), px(y));
                 }
                 self.sync_text_box_panel(window, cx);
                 return;
             }
         }
-        if let Some(state) = self.doc_state_mut() {
-            if state.shape_selected || !state.selected_shapes.is_empty() {
-                state.shape_selected = false;
-                state.selected_shapes.clear();
-                cx.notify();
-            }
+        if self.shape_is_selected() {
+            self.clear_shape_selection();
+            cx.notify();
         }
         let Some(pos) = self.position_at(index, x, y) else { return };
         // ⌘-click follows a link to its bookmark (a table of contents' entry).
@@ -974,6 +989,11 @@ impl SlideEditor {
 
     fn on_page_move(&mut self, index: usize, event: &MouseMoveEvent, is_top: bool, cx: &mut Context<Self>) {
         self.update_link_hover(event,cx);
+        if let Some((x, y)) = self.page_point_pane(index, event.position, is_top)
+            && self.table_border_moved(index, is_top, x, y, event.pressed_button == Some(MouseButton::Left), event.modifiers.alt, crate::table_border::BorderDragMode::of(event.modifiers.shift, event.modifiers.control), cx)
+        {
+            return;
+        }
         if self.crop_pointer_move(event.position, event.pressed_button == Some(MouseButton::Left), cx) {
             return;
         }
@@ -1028,6 +1048,7 @@ impl SlideEditor {
         let Some(doc) = self.flow() else { return Vec::new() };
         // Paragraphs from the start's to the end's, in reading order.
         let mut ids: Vec<u32> = Vec::new();
+        // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
         fn walk(blocks: &[Block], out: &mut Vec<u32>) {
             for b in blocks {
                 match b {
@@ -1114,7 +1135,7 @@ impl SlideEditor {
             .on_action(cx.listener(|this, _: &ed::ChangeUserName, window, cx| this.open_user_info_panel(window, cx)))
             .on_action(cx.listener(|this, _: &ed::DeleteBackward, _, cx| this.delete_char(false, cx)))
             .on_action(cx.listener(|this, _: &ed::DeleteForward, _, cx| this.delete_char(true, cx)))
-            .on_action(cx.listener(|this, _: &ed::NewParagraph, _, cx| this.enter_key(cx)))
+            .on_action(cx.listener(|this, _: &ed::NewParagraph, _window, cx| this.enter_key(cx)))
             .on_action(cx.listener(|this, _: &ed::OutdentList, _, cx| this.outdent_list(cx)))
             .on_action(cx.listener(|this, _: &ed::InsertLineBreak, _, cx| this.type_text("\u{b}", cx)))
             .on_action(cx.listener(|this, _: &ed::InsertTab, _, cx| this.tab_key(cx)))
@@ -1200,6 +1221,18 @@ impl SlideEditor {
         let content = self.workspace_content();
         let scroll = self.workspace_scroll.clone();
         let unit = self.ruler_unit;
+        // While a column border is dragged with Alt the ruler shows each stretch's width (Word, #355 W4), in the ruler's unit.
+        let figures: Vec<(f32, f32, SharedString)> = self
+            .alt_drag_ruler_figures()
+            .map(|v| {
+                v.into_iter()
+                    .map(|(from, to, w)| {
+                        let n = format!("{:.2}", w * 12_700.0 / unit.emu_per_unit());
+                        (from * 12_700.0, to * 12_700.0, SharedString::from(n.trim_end_matches('0').trim_end_matches('.').to_string()))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
 
         let painter = move |bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App| {
             window.paint_quad(fill(bounds, rgb(RULER_BACKGROUND)));
@@ -1220,6 +1253,23 @@ impl SlideEditor {
                 bar(window, 0.0, margin_l, RULER_MARGIN);
                 bar(window, margin_l, margin_r, RULER_TEXT_AREA);
                 bar(window, margin_r, width, RULER_MARGIN);
+                if !figures.is_empty() {
+                    let tick = rgb(RULER_TICK);
+                    let mid = top + height / 2.0;
+                    for (from, to, label) in &figures {
+                        let (a, b) = (x(*from), x(*to));
+                        window.paint_quad(fill(Bounds::new(point(a, top), size(px(1.0), height)), tick));
+                        window.paint_quad(fill(Bounds::new(point(a, mid), size(b - a, px(1.0))), tick));
+                        let run = TextRun { len: label.len(), font: font.clone(), color: tick.into(), background_color: None, underline: None, strikethrough: None };
+                        let shaped = window.text_system().shape_line(label.clone(), px(RULER_FONT_SIZE), &[run], None);
+                        if shaped.width + px(6.0) < b - a {
+                            let origin = point((a + b) / 2.0 - shaped.width / 2.0, mid - px(RULER_FONT_SIZE * 0.65));
+                            window.paint_quad(fill(Bounds::new(point(origin.x - px(2.0), top), size(shaped.width + px(4.0), height)), rgb(RULER_TEXT_AREA)));
+                            shaped.paint(origin, px(RULER_FONT_SIZE * 1.3), TextAlign::Left, None, window, cx).ok();
+                        }
+                    }
+                    return;
+                }
 
                 let step_emu = unit.tick_step_emu();
                 let px_per_unit = unit.emu_per_unit() * scale;
@@ -1418,18 +1468,18 @@ impl SlideEditor {
                 let o = bounds.origin;
                 let Some(grid) = gridline_stops(setup, w, h, scale) else { return };
                 let [area_left, area_top, area_right, area_bottom] = grid.area;
-                let line_color = rgb(0xd0d4dc);
+                let line_color = rgb(0xaaaaaa);
                 let min_thick = 1.0;
-                for stop in grid.stops {
-                    let (at, size) = if grid.vertical {
-                        (point(o.x + px(stop), o.y + px(area_top)), size(px(min_thick), px(area_bottom - area_top)))
-                    } else {
-                        (point(o.x + px(area_left), o.y + px(stop)), size(px(area_right - area_left), px(min_thick)))
-                    };
-                    let r = Bounds::new(at, size);
+                let paint = |window: &mut Window, r: Bounds<Pixels>| {
                     if r.intersects(&visible) {
                         window.paint_quad(fill(r, line_color));
                     }
+                };
+                for x in grid.x_stops {
+                    paint(window, Bounds::new(point(o.x + px(x), o.y + px(area_top)), size(px(min_thick), px(area_bottom - area_top))));
+                }
+                for y in grid.y_stops {
+                    paint(window, Bounds::new(point(o.x + px(area_left), o.y + px(y)), size(px(area_right - area_left), px(min_thick))));
                 }
             },
         )
@@ -1461,6 +1511,7 @@ impl SlideEditor {
             content_right = Some(w / k - doc.page.right as f32 / 12_700.0);
             // Only the paragraphs that have a line on this page (the marks are on by default: a long document must not be read whole for every page).
             let on_page: std::collections::HashSet<u32> = lines.iter().filter(|l| l.page == page_index).map(|l| l.para).collect();
+            // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
             fn collect_paras(blocks: &[Block], on_page: &std::collections::HashSet<u32>, out: &mut std::collections::HashMap<u32, std::sync::Arc<[char]>>) {
                 for b in blocks {
                     match b {
@@ -1487,6 +1538,7 @@ impl SlideEditor {
         // The paragraphs with an object that is not in the line (a floating shape): Word shows its anchor at the paragraph's start.
         let mut anchor_paras: std::collections::HashSet<u32> = std::collections::HashSet::new();
         if let Some(doc) = doc {
+            // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
             fn collect_anchors(blocks: &[Block], on_page: &std::collections::HashSet<u32>, out: &mut std::collections::HashSet<u32>) {
                 for b in blocks {
                     match b {
@@ -1890,26 +1942,32 @@ mod tests {
     }
 }
 
-/// The grid lines of a page (表示 > グリッド線, #287), in pixels of the page: the lines follow the text direction, so across writing has lines across
-/// (from the top of the text area down, one per line pitch) and vertical writing (縦書き) has lines down (from the right edge of the text area to the
-/// left). `area` is left, top, right, bottom. `scale` is pixels per EMU. `None` when the area is empty.
+/// The grid lines of a page (表示 > グリッド線, #287), in pixels of the page: the drawing grid (描画グリッド, the settings' `w:drawingGrid*`: `DrawingGrid`), not the document grid
+/// (`w:docGrid`). Both the lines across (`y_stops`) and the lines down (`x_stops`) are drawn, inside the text area `area` (left, top, right, bottom). Word 365 on Windows
+/// (`tasks/doc/requests/2026-11-24-287-gridlines-word-result.md`, `Document.GridDistanceHorizontal` ...): the spacing of the lines is the setting's times the `Every` (9 pt each
+/// without the setting); across writing has the `Horizontal` spacing between the lines down and the `Vertical` between the lines across, vertical writing (縦書き) the other way
+/// round (`Horizontal` runs along the text). The first line is at the text area's corner (the top; the left, or the right with vertical writing, from which the lines go
+/// to the left) and the next ones a step on; with `doNotUseMarginsForDrawingGridOrigin` the lines count from the paper's top left corner plus the origin (`Horizontal` for the lines down, `Vertical` for the lines across, in both
+/// text directions) and fill the whole paper; a grid shown every 0 steps draws no lines that way. `scale` is pixels per EMU. `None` when the area is empty.
 pub(crate) struct GridLines {
-    pub(crate) vertical: bool,
     pub(crate) area: [f32; 4],
-    pub(crate) stops: Vec<f32>,
+    /// The x of each line down.
+    pub(crate) x_stops: Vec<f32>,
+    /// The y of each line across.
+    pub(crate) y_stops: Vec<f32>,
 }
 
 pub(crate) fn gridline_stops(setup: Option<ibis_doc_model::PageSetup>, w: f32, h: f32, scale: f32) -> Option<GridLines> {
     let default_margin = 72.0 * EMU_PER_POINT as f32 * scale;
-    let (vertical, [margin_l, margin_t, margin_r, margin_b], gutter, gutter_at_top, pitch_emu) = match setup {
+    let (vertical, [margin_l, margin_t, margin_r, margin_b], gutter, gutter_at_top, grid) = match setup {
         Some(s) => (
             matches!(s.direction, ibis_doc_model::CellDirection::TbRl | ibis_doc_model::CellDirection::BtLr),
             [s.left as f32 * scale, s.top as f32 * scale, s.right as f32 * scale, s.bottom as f32 * scale],
             s.gutter as f32 * scale,
             s.gutter_at_top,
-            s.line_pitch.unwrap_or(ibis_doc_model::EMU_PER_POINT * 18),
+            s.drawing_grid,
         ),
-        None => (false, [default_margin; 4], 0.0, false, ibis_doc_model::EMU_PER_POINT * 18),
+        None => (false, [default_margin; 4], 0.0, false, ibis_doc_model::DrawingGrid::default()),
     };
     let (mut left, mut top, mut right, bottom) = (margin_l, margin_t, w - margin_r, h - margin_b);
     // The gutter: on the top (the top of the paper) when set, else on the right of vertical writing and on the left of across writing (Word, Windows, #287).
@@ -1923,20 +1981,58 @@ pub(crate) fn gridline_stops(setup: Option<ibis_doc_model::PageSetup>, w: f32, h
     if right <= left || bottom <= top {
         return None;
     }
-    let pitch = (pitch_emu as f32 * scale).max(8.0);
-    let mut stops = Vec::new();
-    if vertical {
-        let mut x = right;
-        while x >= left - 0.5 {
-            stops.push(x);
-            x -= pitch;
+    // `Horizontal` runs along the text: across the page for across writing, down it for vertical writing. A grid shown every 0 steps has no lines in that direction (Word 365, screen).
+    let step = |spacing: ibis_doc_model::Emu, every: u32| (every > 0 && spacing > 0).then(|| (spacing as f32 * scale * every as f32).max(1.0));
+    let (x_step, y_step) = if vertical {
+        (step(grid.vertical_spacing, grid.vertical_every), step(grid.horizontal_spacing, grid.horizontal_every))
+    } else {
+        (step(grid.horizontal_spacing, grid.horizontal_every), step(grid.vertical_spacing, grid.vertical_every))
+    };
+    // The origins are the paper's own, whatever the text direction: the horizontal one of the lines down, the vertical one of the lines across (Word 365, screen, vertical writing
+    // with the origins 18 pt and 36 pt: the lines down at 18 + 20 k, the lines across at 36 + 14 k).
+    let (x_origin, y_origin) = (grid.horizontal_origin, grid.vertical_origin);
+    let (mut x_stops, mut y_stops) = (Vec::new(), Vec::new());
+    // The lines stand at the first line's place and each step on from it; a line on the area's edge only where a step falls on it.
+    let lines = |first: f32, step: f32, from: f32, to: f32, out: &mut Vec<f32>| {
+        let mut k = ((from - first) / step - 0.001).ceil();
+        loop {
+            let at = first + k * step;
+            if at > to + 0.5 {
+                break;
+            }
+            if at >= from - 0.5 {
+                out.push(at);
+            }
+            k += 1.0;
+        }
+    };
+    let area;
+    if grid.origin_from_margins {
+        area = [left, top, right, bottom];
+        if let Some(x_step) = x_step {
+            if vertical {
+                // From the area's right edge to the left.
+                let mut x = right;
+                while x >= left - 0.5 {
+                    x_stops.push(x);
+                    x -= x_step;
+                }
+            } else {
+                lines(left, x_step, left, right, &mut x_stops);
+            }
+        }
+        if let Some(y_step) = y_step {
+            lines(top, y_step, top, bottom, &mut y_stops);
         }
     } else {
-        let mut y = top;
-        while y <= bottom + 0.5 {
-            stops.push(y);
-            y += pitch;
+        // Counted from the paper's corner, over the whole paper (not the text area only; the lines before the origin too).
+        area = [0.0, 0.0, w, h];
+        if let Some(x_step) = x_step {
+            lines(x_origin as f32 * scale, x_step, 0.0, w, &mut x_stops);
+        }
+        if let Some(y_step) = y_step {
+            lines(y_origin as f32 * scale, y_step, 0.0, h, &mut y_stops);
         }
     }
-    Some(GridLines { vertical, area: [left, top, right, bottom], stops })
+    Some(GridLines { area, x_stops, y_stops })
 }

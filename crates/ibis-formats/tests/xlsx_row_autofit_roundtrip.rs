@@ -24,6 +24,7 @@ fn row_tag(bytes: &[u8], row: u32) -> String {
 
 #[test]
 fn a_fitted_row_has_ht_and_no_custom_height() {
+    if !fixtures_present() { return; }
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/xlsx-sales.xlsx");
     let opened = ibis_formats::open(std::fs::read(path).unwrap()).unwrap();
     let slide = opened.presentation.slides.iter().find(|s| s.name.as_deref() == Some("月次売上")).unwrap().id;
@@ -52,4 +53,9 @@ fn a_fitted_row_has_ht_and_no_custom_height() {
     let saved2 = opened.source.save(d2.presentation(), SaveOptions::default()).unwrap();
     let tag = row_tag(&saved2, 6);
     assert!(tag.contains("ht=\"30\"") && !tag.contains("customHeight"), "row given back: {tag}");
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

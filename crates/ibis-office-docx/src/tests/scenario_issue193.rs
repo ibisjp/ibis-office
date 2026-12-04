@@ -62,12 +62,6 @@ fn ends(p: &Pagination) -> Vec<(f32, f32)> {
     v
 }
 
-/// Where a plain justified paragraph (no number, left indent 40 pt) of the same text ends its full lines: the edge the list item's lines are compared with.
-fn plain_end() -> f32 {
-    let body = format!(r#"<w:p><w:pPr><w:jc w:val="both"/><w:ind w:left="800"/></w:pPr><w:r><w:t>{TEXT}</w:t></w:r></w:p>"#);
-    ends(&pages_of(&make("plain", &body)))[0].1
-}
-
 /// The ends of the full lines (all but the last), which must be one x: the first line, after the number and its tab, ends where the others do.
 fn check(body: &str, name: &str) -> f32 {
     let pg = pages_of(&make(name, body));

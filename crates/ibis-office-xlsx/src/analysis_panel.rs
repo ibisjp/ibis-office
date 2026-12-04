@@ -17,7 +17,7 @@ use ibis_doc_model::{CellEdit, CellRange, CellValue, Command, SheetCommand, Slid
 
 use super::sheet_ui::parse_reference;
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::ext::*;
 
@@ -161,9 +161,9 @@ fn param_spinner(label: &str) -> Option<crate::shell::chrome::SpinnerSpec> {
         | "xlsx.analysis.field.count"
         | "xlsx.analysis.field.trials"
         | "xlsx.analysis.field.repeat-each"
-        | "xlsx.analysis.field.repeat-sequence" => Some(SpinnerSpec::new(1.0).min(1.0).integer_only()),
-        "xlsx.analysis.field.alpha" | "xlsx.analysis.field.damping" | "xlsx.analysis.field.p-value" => Some(SpinnerSpec::new(0.01).range(0.0, 1.0)),
-        "xlsx.analysis.field.confidence-level" => Some(SpinnerSpec::new(1.0).range(0.0, 100.0)),
+        | "xlsx.analysis.field.repeat-sequence" => Some(SpinnerSpec::new(1.0, 4).min(1.0).integer_only()),
+        "xlsx.analysis.field.alpha" | "xlsx.analysis.field.damping" | "xlsx.analysis.field.p-value" => Some(SpinnerSpec::new(0.01, 3).range(0.0, 1.0)),
+        "xlsx.analysis.field.confidence-level" => Some(SpinnerSpec::new(1.0, 5).range(0.0, 100.0)),
         _ => None,
     }
 }
@@ -268,7 +268,7 @@ fn numbers_at(sheet: &ibis_doc_model::Sheet, cells: &[(u32, u32)]) -> Vec<Option
 }
 
 #[ibis_office_macros::editor_ext(AnalysisPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// The sheet a reference names (the current one if none is named), or a Defined Name's target range.
     pub(super) fn resolve_range(&self, text: &str) -> Result<Resolved, String> {
         let reference = parse_reference(text).ok_or_else(|| format("xlsx.analysis.message.bad-range", &[("text", &text.trim())]))?;
@@ -423,7 +423,7 @@ impl SlideEditor {
             let name = if output_text.is_empty() {
                 let mut n = wb.sheets.len() + 1;
                 loop {
-                    let candidate = format!("Sheet{n}");
+                    let candidate = ibis_formats::sheet_name(n);
                     if ibis_doc_model::sheet_ops::valid_sheet_name(self.presentation(), &candidate, None) {
                         break candidate;
                     }
@@ -682,7 +682,7 @@ impl SlideEditor {
             let abs = CellRange { first_row: origin.0 + range.first_row, first_column: origin.1 + range.first_column, last_row: origin.0 + range.last_row, last_column: origin.1 + range.last_column };
             commands.push(Command::Sheet(SheetCommand::SetFormat { sheet: slide, ranges: vec![abs], change: StyleChange::NumberFormat(code.clone()) }));
         }
-        if let Err(err) = self.document.execute(commands) {
+        if let Err(err) = crate::document_values::WRITE_ANALYSIS_OUTPUT.run(self, commands, cx) {
             return Err(format("edit.refused", &[("error", &err)]));
         }
         if new_sheet {
@@ -826,11 +826,10 @@ impl SlideEditor {
         let mut body = v_flex().gap_2().px(px(16.)).py(px(8.)).p_0();
 
         // The tool.
-        body = body.child(caption("xlsx.analysis.field.tool"));
         let current = p.tool;
         let current_dist = p.dist;
         let choices=Tool::ALL.iter().map(|&t|crate::shell::chrome::MenuItem::new("analysis-tool-choice",text(t.id())).checked(t==current).on(move|this,w,cx|this.analysis_choose(t,Dist::Uniform,w,cx)).into()).collect();
-        body=body.child(mark("tool",div().w(px(224.)).child(crate::shell::chrome::Dropdown::from_entries("analysis-tool",text(current.id()),choices,true,0,&cx.weak_entity()).into_any_element()).into_any_element()));
+        body=body.child(crate::shell::chrome::dropdown_row(text("xlsx.analysis.field.tool"),mark("tool",crate::shell::chrome::Dropdown::from_entries("analysis-tool",text(current.id()),choices,true,0,&cx.weak_entity()).wide().into_any_element())));
 
         // Input ranges.
         let (first_caption, second_caption) = current.ranges();
@@ -860,14 +859,13 @@ impl SlideEditor {
 
         // Random numbers: the distribution.
         if current == Tool::Random {
-            body = body.child(caption("xlsx.analysis.field.distribution"));
-            body = body.child(mark(
+            body = body.child(crate::shell::chrome::dropdown_row(text("xlsx.analysis.field.distribution"), mark(
                 "dist",
                 crate::shell::chrome::Dropdown::new("analysis-dist",text(current_dist.id()),
                     Dist::ALL.iter().map(|&dist|crate::shell::chrome::DropdownItem::new(text(dist.id()))
                         .checked(dist==current_dist).on_select(std::rc::Rc::new(move|e,w,cx|e.analysis_choose(Tool::Random,dist,w,cx)))).collect(),&cx.weak_entity())
                     .into_any_element(),
-            ));
+            )));
         }
 
         // Grouped by.
@@ -946,7 +944,7 @@ impl SlideEditor {
             .gap_1()
             .items_center()
             .justify_between()
-            .child(crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow).child(out_radio("output-range", !new_sheet, "xlsx.analysis.field.output", false)).child(out_radio("output-new-sheet", new_sheet, "_xlsx.new-worksheet", true)));
+            .child(crate::shell::chrome::radio_group_row("", vec![(out_radio("output-range", !new_sheet, "xlsx.analysis.field.output", false)).into_any_element(), (out_radio("output-new-sheet", new_sheet, "_xlsx.new-worksheet", true)).into_any_element()]));
         body = body
             .child(out_header)
             .child(mark("output", super::range_field::local_range_field(&p.output,"analysis-output",true,cx).into_any_element()));

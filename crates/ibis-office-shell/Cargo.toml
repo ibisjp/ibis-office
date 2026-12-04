@@ -1,6 +1,6 @@
 [package]
 name = "ibis-office-shell"
-description = "What every format of ibisOffice shares: the editor window (SlideEditor), its menus, toolbars, sidebars and dialogs, the shape, chart and text editing common to the formats, and the format drivers' interface."
+description = "What every format of ibisOffice shares: the editor window (BaseEditor), its menus, toolbars, sidebars and dialogs, the shape, chart and text editing common to the formats, and the format drivers' interface."
 license = "AGPL-3.0-only"
 version.workspace = true
 edition.workspace = true
@@ -10,6 +10,13 @@ publish.workspace = true
 ibis-xdw.workspace = true
 ibis-calc.workspace = true
 ibis-office-base.workspace = true
+# The JSON of the AI services (requests, the list of models, the error codes). Already in the tree (MIT OR Apache-2.0).
+serde_json = "1"
+# The signing of Amazon Bedrock requests (AWS Signature Version 4, ai/aws.rs). Already in the tree (MIT OR Apache-2.0).
+sha2 = "0.10"
+hmac = "0.12"
+# The name of the file of an SSO token in `~/.aws/sso/cache` (the SHA-1 of the session name; the AWS CLI names it so). Already in the tree (MIT OR Apache-2.0).
+sha1 = "0.10"
 ibis-office-render.workspace = true
 ibis-doc-model.workspace = true
 ibis-formats.workspace = true
@@ -18,6 +25,7 @@ ibis-jtd.workspace = true
 ibis-pdf = { path = "../ibis-pdf" }
 ibis-ofd.workspace = true
 ibis-xps.workspace = true
+ibis-vsdx.workspace = true
 ibis-emf.workspace = true
 gpui-kit.workspace = true
 log = "0.4"
@@ -40,9 +48,14 @@ usvg = { version = "=0.46.0", default-features = false, features = ["text", "sys
 image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg", "tiff"] }
 # The random bytes of a password-protected save (the OS generator on every OS: /dev/urandom is not on Windows).
 getrandom = "0.3"
+# The AI keys' seal (ai/key_seal.rs, 2026-12-01): AES-256-GCM (already in the build through turso) and base64 (as ibis-formats').
+aes-gcm = { version = "0.10", default-features = false, features = ["aes", "alloc"] }
+base64 = "0.22"
 same-file = "1"
 ibis-office-updater = { path = "../ibis-office-updater" }
 notify = "7"
+# The result type of the system file dialogs (gpui's), named by `save::prompt_new_path`.
+anyhow = "1"
 futures = { version = "0.3", default-features = false, features = ["std"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -53,7 +66,9 @@ core-text = "21"
 core-graphics = "0.24"
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.61.3", features = ["Foundation", "Graphics_DirectX_Direct3D11", "Media_Core", "Media_Playback", "Win32_Foundation", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_System_Com", "Win32_System_WinRT", "Win32_System_WinRT_Direct3D11", "Win32_UI_Shell", "Win32_Security_Cryptography"] }
+# The Explorer thumbnail and preview handlers' registration (設定 > 拡張子の関連付け, K0106).
+ibis-office-shellext = { path = "../ibis-office-shellext" }
+windows = { version = "0.61.3", features = ["Foundation", "Graphics_DirectX_Direct3D11", "Media_Core", "Media_Playback", "Win32_Foundation", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_System_Com", "Win32_System_WinRT", "Win32_System_WinRT_Direct3D11", "Win32_UI_Shell", "Win32_Security_Cryptography", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_HiDpi"] }
 gpui-pre-windows = { version = "=0.3.6", features = ["test-support"], optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -79,6 +94,11 @@ default = ["export"]
 # The scenario tests' driver (scenario.rs) and the probes the chrome records for them; ibis-office-app's `scenarios`
 # turns it on.
 scenarios = ["export", "ibis-office-base/scenarios", "ibis-office-render/scenarios"]
+# The browser version's test build (ibis-office-app's `web-test`): the probe of `web_probe.rs`, for the heights of the parts.
+web-test = []
+# The settings window's 「スクロール感」 section (the eight numbers of the coasting and the bounce, `momentum_settings`) and the use of the values saved from it (K0153 item 4): not in the default build, which runs on the
+# defaults; turn it on to tune them on a phone. ibis-office-app's `momentum-tuning` turns it on.
+momentum-tuning = []
 # The headless drawing (cfg(headless_export), set by build.rs); ibis-office-app's `export` turns it on.
 export = ["dep:gpui-pre-platform", "dep:gpui-pre-windows", "dep:gpui-pre-wgpu", "dep:miniz_oxide", "dep:krilla", "dep:usvg", "dep:gpui-pre-macos", "ibis-office-render/export"]
 

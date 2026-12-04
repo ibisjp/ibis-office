@@ -10,7 +10,7 @@
 //! uses them), the scroll is the body's `workspace_scroll`.
 use gpui_kit::*;
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 /// The room kept between what must be seen and the edge of the part of the window that is left (points).
@@ -29,7 +29,7 @@ pub struct KeyboardScroll {
     moved_from: Option<(i32, i32)>,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// Called as the window is painted: brings what is typed into in view when the keyboard (or the place) changed. See the module's docs.
     pub(crate) fn reveal_input_over_keyboard(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let keyboard = if self.keyboard_toolbar_shown() { self.soft_keyboard.height } else { 0.0 };
@@ -156,4 +156,89 @@ fn shift_into(inner: Bounds<Pixels>, view: Bounds<Pixels>) -> (f32, f32) {
         axis(f32::from(inner.left()), f32::from(inner.right()), f32::from(view.left()), f32::from(view.right())),
         axis(f32::from(inner.top()), f32::from(inner.bottom()), f32::from(view.top()), f32::from(view.bottom())),
     )
+}
+
+/// Where the focused field's caret was in its content (and how the scrolling parts looked) when it was last looked at.
+#[derive(Default)]
+struct LastReveal {
+    key: Option<((f32, f32), Vec<(f32, f32)>)>,
+    /// What `key` would be if the caret rectangle were still the one of before the call's move and the parts were where the move put them: the frame after a move has not been painted when the next call
+    /// comes, and that call takes the old rectangle for a caret out of view again and moves the parts a second time (the caret went back and forth over the first call's work).
+    stale: Option<((f32, f32), Vec<(f32, f32)>)>,
+    offsets: Option<Vec<f32>>,
+    /// The field that had the focus when the caret was last looked at: a focus that has moved to another field is a caret that moved (it is shown), whatever the parts' offsets did meanwhile.
+    field: Option<gpui_kit::EntityId>,
+}
+
+impl Global for LastReveal {}
+
+impl BaseEditor {
+    /// K0148 items 14 and 15: the caret of the field of a dialog that has the focus is kept in the part of the dialog that shows its content: when it is out of it (the keyboard took the dialog's
+    /// bottom, a key made the field grow or the caret go up or down), the content is scrolled by the least that brings it back with [`MARGIN`] to spare, and not at all when it is in view.
+    pub(crate) fn reveal_dialog_caret(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(caret) = crate::text_field_registry::focused_caret(window, cx) else {
+            // No field has the focus: the next focus (even of the field that had it) is a caret that appeared, and is shown whatever the parts were moved to meanwhile.
+            *cx.default_global::<LastReveal>() = LastReveal::default();
+            return;
+        };
+        // The scrolling parts the field is in, the innermost first (what `scroll_scope` recorded as the field was drawn): each, in turn, is moved by the least that brings the caret into its view
+        // (when it is in it, not at all), and what it moved the caret by is what the next, outer one sees.
+        let mut y = (f32::from(caret.top()), f32::from(caret.bottom()));
+        let mut moved = false;
+        let scrolls = crate::text_field_registry::focused_scrolls(window, cx);
+        // The user's own scrolling (the wheel, the bar, a drag) is not undone: it moves the parts' offsets, not the caret in its content, and the caret rectangle read here is the one of the frame before
+        // (so it is out of view for the frame the offsets changed in). A call that finds the offsets changed since the last one takes them as they are; only a change of where the caret is in its
+        // content (a key, the field growing, another field) or of what the parts show (the keyboard shortened the dialog) brings the caret back into view.
+        let offsets: Vec<f32> = scrolls.iter().map(|s| f32::from(s.offset().y)).collect();
+        let in_content = (f32::from(caret.left()), f32::from(caret.top()) - offsets.iter().sum::<f32>());
+        let raw = (f32::from(caret.left()), f32::from(caret.top()));
+        let views: Vec<(f32, f32)> = scrolls.iter().map(|s| (f32::from(s.bounds().size.height), f32::from(s.max_offset().y))).collect();
+        let field = crate::text_field_registry::focused_field(window, cx);
+        let last = cx.default_global::<LastReveal>();
+        let other_field = last.field != field;
+        last.field = field;
+        // (Only the same scrolling parts moved are the user's scroll: the parts a field is in are known once it has been painted, so a list that has grown from nothing is no scroll.)
+        if !other_field && last.offsets.as_ref().is_some_and(|o| o.len() == offsets.len() && *o != offsets) {
+            last.offsets = Some(offsets);
+            return;
+        }
+        let key = (in_content, views);
+        if !other_field && (last.key.as_ref() == Some(&key) || last.stale.as_ref() == Some(&key)) {
+            return;
+        }
+        last.stale = None;
+        last.key = Some(key);
+        last.offsets = Some(offsets);
+        for scroll in scrolls.iter() {
+            let view = scroll.bounds();
+            if f32::from(view.size.height) <= 1.0 {
+                continue;
+            }
+            let (top, bottom) = (y.0 - MARGIN, y.1 + MARGIN);
+            let (view_top, view_bottom) = (f32::from(view.top()), f32::from(view.bottom()));
+            let delta = if top < view_top { view_top - top } else if bottom > view_bottom { -(bottom - view_bottom) } else { 0.0 };
+            if delta.abs() < 0.5 {
+                continue;
+            }
+            let offset = scroll.offset();
+            let max = f32::from(scroll.max_offset().y);
+            let target = (f32::from(offset.y) + delta).clamp(-max.max(0.0), 0.0);
+            let by = target - f32::from(offset.y);
+            if by.abs() >= 0.5 {
+                scroll.set_offset(point(offset.x, px(target)));
+                y = (y.0 + by, y.1 + by);
+                moved = true;
+            }
+        }
+        if moved {
+            // What this call moved is not the user's: the next call does not take it for theirs.
+            let offsets_now: Vec<f32> = scrolls.iter().map(|s| f32::from(s.offset().y)).collect();
+            let last = cx.default_global::<LastReveal>();
+            if let Some((_, views)) = last.key.clone() {
+                last.stale = Some(((raw.0, raw.1 - offsets_now.iter().sum::<f32>()), views));
+            }
+            last.offsets = Some(offsets_now);
+            cx.notify();
+        }
+    }
 }

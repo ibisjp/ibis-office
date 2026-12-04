@@ -16,7 +16,7 @@ use gpui_kit::*;
 use ibis_doc_model::{FlowCommand, FlowDocument};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -340,7 +340,7 @@ pub(crate) struct SourceManagerState {
 }
 
 #[ibis_office_macros::editor_ext(SourceManager)]
-impl SlideEditor {
+impl BaseEditor {
     /// 資料文献の管理パネルを開く
     pub fn open_source_manager_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
@@ -785,14 +785,12 @@ impl SlideEditor {
             for t in SourceType::all() {
                 let is_sel = *t == st;
                 let t_val = *t;
-                type_row = type_row.child(
-                    crate::shell::chrome::radio_button(format!("st-{:?}", t_val), is_sel, false, text(t_val.label_key()), cx.listener(move |this, _, _, cx| {
+                type_row = type_row.child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button(format!("st-{:?}", t_val), is_sel, false, text(t_val.label_key()), cx.listener(move |this, _, _, cx| {
                             if let Some(form) = this.doc_state_mut().and_then(|s| s.source_manager.as_mut()).and_then(|m| m.edit_form.as_mut()) {
                                 form.source_type = t_val;
                             }
                             cx.notify();
-                        })),
-                );
+                        }))).into_any_element()]));
             }
             form = form.child(
                 v_flex()

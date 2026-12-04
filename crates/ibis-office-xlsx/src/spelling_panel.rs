@@ -12,7 +12,7 @@ use gpui_kit::*;
 use ibis_doc_model::{CellEdit, CellInput, CellRange, CellValue, Command, Sheet, SheetCommand, ShapeId, Slide};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 pub(crate) struct SpellPanel {
@@ -89,7 +89,7 @@ pub(crate) fn scan_all(slide: &Slide, sheet: &Sheet, range: Option<CellRange>, f
 }
 
 #[ibis_office_macros::editor_ext(SpellingPanel)]
-impl SlideEditor {
+impl BaseEditor {
     fn spelling_scan(&self, range: Option<CellRange>, from: (u32, u32), ignored: &HashSet<String>) -> Vec<Issue> {
         self.current_sheet().map(|(_, sheet)| scan_all(self.slide(), sheet, range, from, ignored)).unwrap_or_default()
     }
@@ -243,7 +243,7 @@ impl SlideEditor {
             if !edits.is_empty() {
                 commands.insert(0, Command::Sheet(SheetCommand::SetCells { sheet: slide, edits }));
             }
-            if let Err(err) = self.document.execute(commands) {
+            if let Err(err) = crate::document_values::APPLY_SPELLING_CHANGE.run(self, commands, cx) {
                 log::warn!("spelling change rejected: {err}");
             }
         }

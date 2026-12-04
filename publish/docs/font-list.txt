@@ -1,0 +1,37 @@
+# ibisOffice: the fonts that セットアップ (Help > Setup) offers to download. JSON Lines: one font per line; lines that are empty or
+# begin with # are ignored. The app reads this file at
+# https://raw.githubusercontent.com/ibisjp/ibis-office/main/docs/font-list.txt
+# The font files are on GitHub Pages, one folder per font: fonts/<id>/<file>, with its licence file (and README) beside it.
+#
+# keys (name_en, file and url are required):
+#   id           the font's folder name (letters, digits, . _ -); default: the file name without its extension, lower case
+#   name_en      the family name in English
+#   name_ja      the name in Japanese (default: name_en)
+#   file         the font file's name (.ttf, .otf or .ttc)
+#   size         the file's size in bytes (the download is checked against it)
+#   url          the font file's address on Pages (https)
+#   license      the licence's name, shown in the table
+#   license_url  the address of the licence file on Pages (https); it is saved beside the font
+#   sha256       the file's SHA-256 in hex (optional; checked when given)
+#
+# IPAmj Mincho (IPA Font License v1.0, Ver.006.01, from https://moji.or.jp/): the font file as distributed, not changed, with its LICENSE
+# and README beside it. Add "size" (the file's bytes) and "sha256" of the file put on Pages when it is published.
+{"id":"IPAmjMincho","name_en":"IPAmj Mincho","name_ja":"IPAmj\u660e\u671d","file":"ipamjm.ttf","size":46676744,"sha256":"a3e84f495f3c388db7a1473bf1985c1c076d0c814100f10a027ca6853eb1e8cb","url":"https://ibisjp.github.io/ibis-office/fonts/IPAmjMincho/ipamjm.ttf","license":"IPA Font License v1.0","license_url":"https://ibisjp.github.io/ibis-office/fonts/IPAmjMincho/LICENSE"}
+#
+# Add Character_GJMincho / 追加文字行政事務標準明朝 (Digital Agency, 2026-08-18; SIL OFL 1.1 chosen of its two licences, from
+# https://www.digital.go.jp/policies/local_governments/character-specification#mincho-font): acgjm.ttf as distributed, not changed,
+# with OFL.txt as LICENSE, Licence.txt and Readme.md beside it. Reserved Font Names: GJMincho, GJ明朝, 追加文字行政事務標準明朝.
+{"id":"ACGJMincho","name_en":"Add Character_GJMincho","name_ja":"\u8ffd\u52a0\u6587\u5b57\u884c\u653f\u4e8b\u52d9\u6a19\u6e96\u660e\u671d","file":"acgjm.ttf","size":5302608,"sha256":"8e660718fb4480a044f0848a83d718d16cd016b53ada4476e587f328ae39dd85","url":"https://ibisjp.github.io/ibis-office/fonts/ACGJMincho/acgjm.ttf","license":"SIL OFL 1.1","license_url":"https://ibisjp.github.io/ibis-office/fonts/ACGJMincho/LICENSE"}
+#
+# BIZ UDGothic / BIZ UDMincho (Morisawa Inc., SIL OFL 1.1; Version 1.051 / 1.06; from the repository Google Fonts builds them from,
+# https://github.com/googlefonts/morisawa-biz-ud-gothic and -mincho, fonts/ttf/*-Regular.ttf): the file as distributed, not changed, with
+# the repository's OFL.txt as LICENSE and its README beside it. The browser version's PDF takes these as the Japanese fonts when the
+# viewer's PC has none for a character (it fetches the one it needs by this list, id BIZUDGothic / BIZUDMincho); OFL lets the PDF embed a subset.
+{"id":"BIZUDGothic","name_en":"BIZ UDGothic","name_ja":"BIZ UDゴシック","file":"BIZUDGothic-Regular.ttf","size":4667380,"sha256":"7d2b48d84ef4e65c9f85bcf65fb1fb41c92b134be641fab6a7141d597c9a92b0","url":"https://ibisjp.github.io/ibis-office/fonts/BIZUDGothic/BIZUDGothic-Regular.ttf","license":"SIL OFL 1.1","license_url":"https://ibisjp.github.io/ibis-office/fonts/BIZUDGothic/LICENSE"}
+{"id":"BIZUDMincho","name_en":"BIZ UDMincho","name_ja":"BIZ UD明朝","file":"BIZUDMincho-Regular.ttf","size":6153932,"sha256":"468ee6d9b149ca144809e03841bf18740ecf014e055a00da6ecaf1aaf4165af2","url":"https://ibisjp.github.io/ibis-office/fonts/BIZUDMincho/BIZUDMincho-Regular.ttf","license":"SIL OFL 1.1","license_url":"https://ibisjp.github.io/ibis-office/fonts/BIZUDMincho/LICENSE"}
+#
+# Noto Sans CJK KR / Noto Serif CJK KR (Google and Adobe, SIL OFL 1.1; Version 2.004 / 2.003; from https://github.com/notofonts/noto-cjk, Sans/OTF/Korean/NotoSansCJKkr-Regular.otf and
+# Serif/OTF/Korean/NotoSerifCJKkr-Regular.otf at commit f8d157532fbfaeda587e826d4cd5b21a49186f7c): the files as distributed, not changed, with the repository's LICENSE (the OFL) beside them.
+# K0136: a Korean face for a PC that has none (#297: a document that names Malgun Gothic, Batang... is drawn with the family downloaded here: `KOREAN_SANS_STAND_INS` / `KOREAN_SERIF_STAND_INS`).
+{"id":"NotoSansCJKkr","name_en":"Noto Sans CJK KR","name_ja":"Noto Sans CJK KR","file":"NotoSansCJKkr-Regular.otf","size":16433112,"sha256":"6bcb2a0703aa137e874fc2dffa85f6c21ba9a67fa329e81b8c801663af7e992a","url":"https://ibisjp.github.io/ibis-office/fonts/NotoSansCJKkr/NotoSansCJKkr-Regular.otf","license":"SIL OFL 1.1","license_url":"https://ibisjp.github.io/ibis-office/fonts/NotoSansCJKkr/LICENSE"}
+{"id":"NotoSerifCJKkr","name_en":"Noto Serif CJK KR","name_ja":"Noto Serif CJK KR","file":"NotoSerifCJKkr-Regular.otf","size":24539640,"sha256":"77b4b741f864d27f15e90f275b17106dde90b2ad28f82bab72dc95805db5fb42","url":"https://ibisjp.github.io/ibis-office/fonts/NotoSerifCJKkr/NotoSerifCJKkr-Regular.otf","license":"SIL OFL 1.1","license_url":"https://ibisjp.github.io/ibis-office/fonts/NotoSerifCJKkr/LICENSE"}

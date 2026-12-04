@@ -25,7 +25,7 @@ const FINGER_MENU_AFTER_LIFT: std::time::Duration = std::time::Duration::from_mi
 /// How far the finger may move after the lift and still be "not moved" (gpui's `touch_slop`, the one K0073 uses).
 const FINGER_SLOP: f32 = 8.;
 use super::sheet_tab_drag;
-use crate::shell::editor::{SlideEditor, SlideLayout, Tool, WorkspaceContent, sheet_of};
+use crate::shell::editor::{BaseEditor, SlideLayout, Tool, WorkspaceContent, sheet_of};
 
 // The headers' measures and the selection colours are shared with the window: shell/sheet_metrics.rs.
 pub use crate::shell::sheet_metrics::{COLUMN_HEADER_HEIGHT, ROW_HEADER_WIDTH, SELECTION_COLOR, row_header_width};
@@ -310,11 +310,11 @@ pub(crate) fn cells_of_selection<'a>(
 }
 
 /// The headers' background, lines and labels.
-const HEADER_BACKGROUND: u32 = 0xf3f3f3;
-const HEADER_LINE: u32 = 0xd4d4d4;
-const HEADER_TEXT: u32 = 0x444444;
+pub(crate) const HEADER_BACKGROUND: u32 = 0xf3f3f3;
+pub(crate) const HEADER_LINE: u32 = 0xd4d4d4;
+pub(crate) const HEADER_TEXT: u32 = 0x444444;
 /// The headers of the selected rows and columns.
-const HEADER_SELECTED: u32 = 0xd3e7d9;
+pub(crate) const HEADER_SELECTED: u32 = 0xd3e7d9;
 /// Size of the labels in the headers, in pixels.
 const HEADER_FONT_SIZE: f32 = 11.0;
 
@@ -341,7 +341,7 @@ fn bar_text(rows: Vec<impl IntoElement>, expanded: bool, scroll: Option<&ScrollH
 }
 
 /// Build the searchable menu entries for the bottom-left sheet list button (#98).
-pub fn sheet_list_menu_entries(editor: &SlideEditor) -> Vec<crate::shell::chrome::MenuEntry> {
+pub fn sheet_list_menu_entries(editor: &BaseEditor) -> Vec<crate::shell::chrome::MenuEntry> {
     let wb_sheets = editor.presentation().workbook.as_ref().map(|w| &w.sheets);
     editor
         .presentation()
@@ -370,7 +370,7 @@ pub fn sheet_list_menu_entries(editor: &SlideEditor) -> Vec<crate::shell::chrome
 }
 
 #[ibis_office_macros::editor_ext(SheetUi)]
-impl SlideEditor {
+impl BaseEditor {
     /// The ▼ of the formula bar: widen it to several lines, or close it again.
     pub fn toggle_formula_bar_expanded(&mut self, cx: &mut Context<Self>) {
         if let Some(state) = self.sheet_state_mut() {
@@ -418,6 +418,7 @@ impl SlideEditor {
     pub(crate) fn render_formula_bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.sync_name_box(window, cx);
         self.apply_pending_view_scroll();
+        self.start_right_to_left_sheet();
         if self.wb().jump.pending_scroll && self.workspace_bounds.is_some() {
             // Jumped before the workspace was laid out.
             self.wb_mut().jump.pending_scroll = false;
@@ -487,7 +488,7 @@ impl SlideEditor {
         if editing_text.is_none(){let lines=super::formula_layout::visual_lines(&content,width,window);self.wb_mut().bar_shapes=lines.iter().map(|(_,l)|std::rc::Rc::new(super::formula_layout::shape_bar_line(l,window))).collect();self.wb_mut().bar_visual_lines=lines;}
         let field = || {
             div().cursor_text()
-                .h(px(if expanded { bar_height } else { 22. }))
+                .h(px(if expanded { bar_height } else { ibis_office_base::touch_mode::control_height(30. - 8.) }))
                 .px_2()
                 .flex()
                 .when(!expanded, |d| d.items_center())
@@ -496,25 +497,33 @@ impl SlideEditor {
                 .rounded_sm()
                 .bg(theme.background)
         };
+        // The space above and below the formula's field in the bar: 4 with a mouse (30 high, the field 22), 2 with fingers (40 and 36); the widened bar keeps it.
+        let field_margin = (ibis_office_base::touch_mode::toolbar_height(30.) - ibis_office_base::touch_mode::control_height(30. - 8.)) / 2.;
         let bar=h_flex()
-            .h(px(if expanded { bar_height + 8. } else { 30. }))
+            .relative()
+            .h(px(if expanded { bar_height + 2. * field_margin } else { ibis_office_base::touch_mode::toolbar_height(30.) }))
             .flex_shrink_0()
             .px_2()
             .gap_2()
             .when(!expanded, |d| d.items_center())
-            .when(expanded, |d| d.items_start().py(px(4.)))
+            .when(expanded, |d| d.items_start().py(px(field_margin)))
             .text_sm()
             // 設定 > スプレッドシート > 数式バーの英数フォント (#149).
             .when_some(crate::shell::settings_dialog::formula_bar_font(), |d, family| d.font_family(family))
             .bg(theme.title_bar)
             .border_b_1()
             .border_color(theme.border)
-            .child({
+            .when(!(expanded && crate::shell::narrow_layout::is_narrow(window)), |d| d.child({
                 let arrow_color = theme.muted_foreground;
+                // (K0148 item 8: a narrow window that has the formula widened has no name box: its room is the formula's.)
                 div()
                     .relative()
                     .w(px(110.))
                     .flex_shrink_0()
+                    // With fingers (K0113) the name box is a finger's height (the Input stays its size in the middle).
+                    .h(px(ibis_office_base::touch_mode::control_height(24.)))
+                    .flex()
+                    .items_center()
                     .child(
                         div()
                             .w_full()
@@ -533,13 +542,18 @@ impl SlideEditor {
                                     }
                                 }),
                             )
-                            .child(Input::new(&self.wb().jump.name_box).small()),
+                            .child({
+                                // (K0148 item 7: 36 high with fingers.)
+                                let mut input = Input::new(&self.wb().jump.name_box).small();
+                                if ibis_office_base::touch_mode::now() { input = input.single_line_height(px(ibis_office_base::touch_mode::TOUCH_CONTROL_HEIGHT)); }
+                                input
+                            }),
                     )
                     .child({
                         let cell = self.wb().jump.name_box_bounds.clone();
                         canvas(|_, _, _| {}, move |bounds, _, _, _| {
                             cell.set(Some(bounds));
-                            #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+                            #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                             crate::shell::scenario::button_probe::record_bounds("formula-bar-name-box", bounds);
                         }).absolute().size_full()
                     })
@@ -565,13 +579,17 @@ impl SlideEditor {
                                                 cx.notify();
                                             }).into()
                                     }).collect();
-                                    crate::shell::chrome::Dropdown::with_button("name-box-dropdown",
-                                        Button::new("name-box-dropdown-btn").ghost().xsmall().w(px(18.)).h(px(20.)).px(px(0.)).rounded(px(3.))
-                                            .child(crate::shell::chrome::icon("arrow_drop_down",16.,arrow_color)),entries,true,0,&cx.weak_entity()).offset_x(px(18.+2.-110.)).into_any_element()
+                                    // With fingers the button is a finger wide (K0113 D01; 18 with a mouse).
+                                    let drop_width=ibis_office_base::touch_mode::control_size(18.);
+                                    let drop_button=Button::new("name-box-dropdown-btn").ghost().xsmall().w(px(drop_width)).h(px(ibis_office_base::touch_mode::control_height(20.))).px(px(0.)).rounded(px(3.))
+                                            .child(crate::shell::chrome::icon("arrow_drop_down",16.,arrow_color));
+                                    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+                                    let drop_button=crate::shell::scenario::button_probe::observe(drop_button,"name-box-dropdown".into());
+                                    crate::shell::chrome::Dropdown::with_button("name-box-dropdown",drop_button,entries,true,0,&cx.weak_entity()).offset_x(px(drop_width+2.-110.)).into_any_element()
                                 },
                             ),
                     )
-            })
+            }))
             .child(
                 div()
                     .id("fx-button")
@@ -607,7 +625,10 @@ impl SlideEditor {
                             this.focus_handle.focus(window, cx);
                         }),
                     )
-                    .when_some(bar_rect, |d, rect| d.child(canvas(|_, _, _| {}, move |bounds, _, w, _| {if rect.replace(Some(bounds))!=Some(bounds){w.refresh();}}).absolute().size_full()))
+                    .when_some(bar_rect, |d, rect| d.child(canvas(|_, _, _| {}, move |bounds, _, w, _| {
+                        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+                        crate::shell::scenario::button_probe::record_bounds("formula-bar-field", bounds);
+                        if rect.replace(Some(bounds))!=Some(bounds){w.refresh();}}).absolute().size_full()))
                     .relative()
                     .overflow_hidden()
                     .child(match editing_bar_lines {
@@ -734,23 +755,31 @@ impl SlideEditor {
                     }),
             )
             // The ▼ at the right end: the bar widened to several lines and back (as Excel's 数式バーの展開).
-            .child(
-                Button::new("formula-bar-expand")
+            .child({
+                let expand = Button::new("formula-bar-expand")
                     .ghost()
                     .small()
-                    .icon(Icon::new(Material(if expanded { "keyboard_arrow_up" } else { "keyboard_arrow_down" })).size(px(16.)))
+                    // (K0148 item 8: the bar grows upward when it is at the bottom of the screen, so the arrow to widen it is ▲ and the one to fold it ▼; at the top it is the other way.)
+                    .icon(Icon::new(Material(if expanded != crate::shell::narrow_layout::bars_at_bottom(self, window) { "keyboard_arrow_up" } else { "keyboard_arrow_down" })).size(px(16.)))
                     .tooltip(crate::shell::i18n::text(if expanded { "fix.formula-bar.collapse" } else { "fix.formula-bar.expand" }))
-                    .w(px(24.))
-                    .h(px(22.))
+                    .px_0()
+                    .w(px(ibis_office_base::touch_mode::control_size(24.)))
+                    .h(px(ibis_office_base::touch_mode::control_height(22.)))
                     .flex_shrink_0()
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.toggle_formula_bar_expanded(cx);
                         this.focus_handle.focus(window, cx);
-                    })),
-            )
+                    }));
+                // (The scenarios read which way the arrow points by the name the button is probed under.)
+                #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+                let expand = crate::shell::scenario::button_probe::observe(expand, (if expanded != crate::shell::narrow_layout::bars_at_bottom(self, window) { "formula-bar-expand-up" } else { "formula-bar-expand-down" }).into());
+                expand
+            })
 ;
         // (Under the toolbar at the window's bottom, K0089, the bar grows upward and has no splitter below it.)
         let splitter = expanded && !crate::shell::narrow_layout::bars_at_bottom(self, window);
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+        let bar=bar.child(crate::shell::scenario::button_probe::probe_child("formula-bar"));
         div().flex().flex_col().flex_shrink_0().child(bar).when(splitter,|d|d.child(self.formula_bar_splitter(cx)))
     }
 
@@ -963,7 +992,7 @@ impl SlideEditor {
     }
 
     /// The tabs of the worksheets along the bottom, as in Excel.
-    pub(crate) fn render_sheet_tabs(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    pub(crate) fn render_sheet_tabs(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme();
         let green = rgb(SELECTION_COLOR);
         let (background, border, muted, hover) = (theme.background, theme.border, theme.muted_foreground, theme.muted);
@@ -1002,11 +1031,11 @@ impl SlideEditor {
                         let d = if current { d.font_weight(FontWeight::SEMIBOLD) } else { d };
                         d.child(div().absolute().left_0().right_0().bottom_0().h(px(if tab_fill.is_some() { 4. } else if current { 2. } else { 0. })).bg(bar))
                     } else if let Some(fill) = tab_fill {
-                        d.text_color(muted).hover(move |s| s.bg(hover)).child(
+                        d.text_color(muted).hover(move |s| s.bg(hover)).active(|s| s.bg(crate::shell::palette::pressed())).child(
                             div().absolute().left_0().right_0().bottom_0().h(px(4.)).bg(fill),
                         )
                     } else {
-                        d.text_color(muted).hover(move |s| s.bg(hover))
+                        d.text_color(muted).hover(move |s| s.bg(hover)).active(|s| s.bg(crate::shell::palette::pressed()))
                     }
                 });
             if overlay {
@@ -1064,6 +1093,9 @@ impl SlideEditor {
                 _ => tab.into_any_element(),
             }
         });
+        // With fingers (K0113) the buttons and the bar are a finger's size (the width and the height the mouse has, at least `min_target`).
+        let tab_button = ibis_office_base::touch_mode::control_size(TAB_BUTTON_WIDTH);
+        let bar_height = ibis_office_base::touch_mode::bar_height(30.);
         // At the left, as Excel: ◀ ▶ scroll the tabs, ≡ lists the sheets.
         let scroll = self.wb().tab_scroll.clone();
         let button = |id: &'static str, icon: &'static str| {
@@ -1073,11 +1105,12 @@ impl SlideEditor {
                 .flex_shrink_0()
                 .items_center()
                 .justify_center()
-                .w(px(TAB_BUTTON_WIDTH))
+                .w(px(tab_button))
                 .h_full()
                 .cursor_pointer()
                 .text_color(muted)
                 .hover(move |s| s.bg(hover))
+                .active(|s| s.bg(crate::shell::palette::pressed()))
                 .child(Icon::new(Material(icon)).size(px(18.)))
         };
         let step = {
@@ -1092,6 +1125,8 @@ impl SlideEditor {
         let (left_step, right_step) = (step.clone(), step);
         let left = button("sheet-tabs-left", "arrow_left").on_click(cx.listener(move |_, _, _, cx| left_step(-1.0, cx)));
         let right = button("sheet-tabs-right", "arrow_right").on_click(cx.listener(move |_, _, _, cx| right_step(1.0, cx)));
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+        let (left, right) = (crate::shell::scenario::button_probe::observe_control(left, "sheet-tabs-left".into()), crate::shell::scenario::button_probe::observe_control(right, "sheet-tabs-right".into()));
         let make_add = |id: &'static str| {
             let add = button(id, "add").on_click(cx.listener(|this, _, window, cx| {
                 this.insert_sheet(window, cx);
@@ -1100,7 +1135,7 @@ impl SlideEditor {
                 this.focus_handle.focus(window, cx);
             }));
             // The scenario tests (K0085) read where the + is drawn, frame by frame.
-            #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+            #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
             let add = crate::shell::scenario::button_probe::observe_control(add, id.into());
             add
         };
@@ -1109,7 +1144,7 @@ impl SlideEditor {
             .ghost()
             .small()
             .icon(Icon::new(Material("menu")).size(px(18.)))
-            .w(px(TAB_BUTTON_WIDTH))
+            .w(px(tab_button))
             .h_full()
             .flex_shrink_0();
         let list = crate::shell::chrome::Dropdown::with_button(
@@ -1136,15 +1171,15 @@ impl SlideEditor {
         // when the last frame drew it fixed. The decision then depends on the tabs and the window only, not on its own last answer: it cannot swing from
         // one frame to the next (K0085: at an iPhone's width with the right pane open the strip is left with no width). Before there is a layout, the
         // last answer stands (or, with none, the count of tabs).
-        const FIXED_PLUS_WIDTH: f32 = TAB_BUTTON_WIDTH + 1.0;
+        let fixed_plus_width = tab_button + 1.0;
         // The bar's room (the workspace's width) at which the 2 arrows, the list, the + and a strip of 40 pt do not fit.
-        let narrow_bar = self.workspace_bounds.is_some_and(|b| f32::from(b.size.width) < 4.0 * TAB_BUTTON_WIDTH + 2.0 + 40.0);
+        let narrow_bar = self.workspace_bounds.is_some_and(|b| f32::from(b.size.width) < 4.0 * tab_button + 2.0 + 40.0);
         let was_fixed = self.wb().tab_plus_fixed.get();
         let is_plus_fixed = if let (Some(last_tab), Some(was_fixed)) = (last_tab_bounds, was_fixed) {
             // Right edge of the last tab from the content origin.
             let tabs_right = last_tab.right() - scroll_bounds.left() - scroll.offset().x;
-            let inline_width = scroll_bounds.size.width + if was_fixed { px(FIXED_PLUS_WIDTH) } else { px(0.) };
-            (tabs_right + px(TAB_BUTTON_WIDTH)) > inline_width
+            let inline_width = scroll_bounds.size.width + if was_fixed { px(fixed_plus_width) } else { px(0.) };
+            (tabs_right + px(tab_button)) > inline_width
         } else {
             was_fixed.unwrap_or(slide_count > 14)
         };
@@ -1165,15 +1200,22 @@ impl SlideEditor {
         };
         h_flex()
             .id("sheet-tabs")
-            .h(px(30.))
+            .relative()
+            .h(px(bar_height))
             .flex_shrink_0()
+            .map(|d| {
+                #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+                let d = d.child(crate::shell::scenario::button_probe::probe_child("sheet-tabs"));
+                d
+            })
             .text_sm()
             .bg(theme.title_bar)
             .border_t_1()
             .border_color(border)
             // Where the window leaves the tab bar too little room (an iPhone's width with the right pane open: about 100 pt), the arrows are left out so that the
             // strip keeps some width and the + is not pushed under the pane (K0085). The room is the window's, not the strip's: it does not depend on this layout.
-            .when(!narrow_bar, |d| d.child(left).child(right))
+            // K0133 item 13: and where the bars are at the bottom (`bars_at_bottom`: a narrow window) the arrows are not shown: the strip scrolls by a finger.
+            .when(!narrow_bar && !crate::shell::narrow_layout::bars_at_bottom(self, window), |d| d.child(left).child(right))
             .child(list)
             .child(div().w(px(1.)).h_full().flex_shrink_0().bg(border))
             .child(
@@ -1233,7 +1275,7 @@ impl SlideEditor {
                                 deferred(
                                     anchored()
                                         .position(point(px(drag.dragged_left()), scroll.bounds().top()))
-                                        .child(h_flex().h(px(30.)).child(make_tab(index, slide, true))),
+                                        .child(h_flex().h(px(bar_height)).child(make_tab(index, slide, true))),
                                 )
                                 .with_priority(3),
                             ),
@@ -1267,7 +1309,7 @@ impl SlideEditor {
         let scale = content.scale;
         // 限られたグリッド表示 (#273): the headers stop where the grid does.
         let (col_cap, row_cap) = if crate::shell::settings_dialog::limited_grid() {
-            let (c, r) = super::limited_grid::extent(sheet, self.selected_range());
+            let (c, r) = super::limited_grid::size(self.presentation(), self.current_slide, sheet, crate::shell::settings_dialog::grid_default());
             (c as usize, r as usize)
         } else {
             (16_384, 1_048_576)
@@ -1287,8 +1329,8 @@ impl SlideEditor {
         let all_selected = range.is_some_and(|r| {
             r.first_column == 0
                 && r.first_row == 0
-                && r.last_column as usize + 1 >= sheet.columns.len().max(1)
-                && r.last_row as usize + 1 >= sheet.rows.len().max(1)
+                && r.last_column + 1 >= self.sheet_extent(sheet).0
+                && r.last_row + 1 >= self.sheet_extent(sheet).1
         });
         let scroll = self.workspace_scroll.clone();
         let font = font(cx.theme().font_family.clone());
@@ -1298,7 +1340,8 @@ impl SlideEditor {
         let split = self.frozen_split(content).unwrap_or((None, None));
         // Split panes (表示 > 分割) scroll on their own, all the lines in each.
         let (pane_shift, main_lead, all_lines) = (self.pane_shift(), self.main_pane_lead(), self.split_panes().is_some());
-        let (split_x, split_y) = (split.0.map_or(head_w, px), split.1.map_or(head_h, px));
+        let frozen_left = self.frozen_columns_left(content);
+        let (split_x, split_y) = (split.0.map_or(px(if sheet.right_to_left { self.workspace_bounds.map_or(f32::from(content.size.width), |b| f32::from(b.size.width)) - crate::shell::sheet_metrics::row_header_room(sheet).1 } else { crate::shell::sheet_metrics::row_header_room(sheet).0 }), px), split.1.map_or(head_h, px));
         // The outline of grouped rows and columns (GitHub issue #291): its strips lie at the left of the row headers and above the column headers.
         let (outline_w, outline_h) = (crate::shell::sheet_metrics::outline_width(sheet), crate::shell::sheet_metrics::outline_height(sheet));
         let (gw, gh) = (px(outline_w), px(outline_h));
@@ -1347,13 +1390,28 @@ impl SlideEditor {
             })
             .collect();
 
+        // (The ends of the grid, for the + buttons: the painter takes the offsets.)
+        let (grid_end_x, grid_end_y) = (xs.last().copied().unwrap_or(0.0), ys.last().copied().unwrap_or(0.0));
+        let direction = ibis_office_base::text_direction::Direction::from_right_to_left(sheet.right_to_left);
+        let (sheet_left, sheet_width) = (xs.first().copied().unwrap_or(0.0), super::sheet_view::canvas_size(sheet, shape.frame, scale, &self.resources).0);
+        let mirror = move |v: f32| sheet_left + direction.x(v - sheet_left, sheet_width);
         let painter = move |bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App| {
             let offset = scroll.offset();
             let o = bounds.origin;
             let geometry = paint_geometry.clone();
-            *geometry.borrow_mut() = super::headers::HeaderGeometry { scale, origin: (f32::from(o.x), f32::from(o.y)), row_header_width: f32::from(head_w), outline: (outline_w, outline_h), ..Default::default() };
+            let head_x = px(direction.span_left(0.0, f32::from(head_w), f32::from(bounds.size.width)));
+            let cells_left = if direction.is_right_to_left() { o.x } else { o.x + head_w };
+            *geometry.borrow_mut() = super::headers::HeaderGeometry {
+                scale, origin: (f32::from(o.x), f32::from(o.y)), row_header_width: f32::from(head_w), outline: (outline_w, outline_h),
+                flipped: direction.is_right_to_left(), row_numbers: if direction.is_right_to_left() { (f32::from(o.x + head_x), f32::from(o.x + head_x + head_w - gw)) } else { (f32::from(o.x + head_x + gw), f32::from(o.x + head_x + head_w)) }, cells_left: f32::from(cells_left),
+                ..Default::default()
+            };
             // The column headers start below the outline's strip, the row headers right of it.
-            let (col_top, col_h, row_left, row_w) = (o.y + gh, head_h - gh, o.x + gw, head_w - gw);
+            // The row headers are at the left, and at the right of a sheet that runs right to left; the cells are between the room of each side.
+            let (room_left, room_right) = if direction.is_right_to_left() { (px(0.), head_w) } else { (head_w, px(0.)) };
+            let head_x = o.x + px(direction.span_left(0.0, f32::from(head_w), f32::from(bounds.size.width)));
+            // (The outline's strip of the rows is outside the row numbers: at the left, and at the right of a sheet that runs right to left.)
+            let (col_top, col_h, row_left, row_w) = (o.y + gh, head_h - gh, if direction.is_right_to_left() { head_x } else { head_x + gw }, head_w - gw);
             let (background, line, text, selected, green) =
                 (rgb(HEADER_BACKGROUND), rgb(HEADER_LINE), rgb(HEADER_TEXT), rgb(HEADER_SELECTED), rgb(SELECTION_COLOR));
             let ts_gen = (std::sync::Arc::as_ptr(window.text_system()) as usize as u64)
@@ -1417,7 +1475,9 @@ impl SlideEditor {
                         if !all_lines && (column < frozen_columns as usize) != frozen {
                             continue;
                         }
-                        let (left, right) = (o.x + shift + px(pair[0]), o.x + shift + px(pair[1]));
+                        // A right to left sheet's columns are turned over in the sheet's width, A at the right end (the same as the cells: `sheet_view::canvas_size`).
+                        let (from, to) = if direction.is_right_to_left() { (mirror(pair[1]), mirror(pair[0])) } else { (pair[0], pair[1]) };
+                        let (left, right) = (o.x + shift + px(from), o.x + shift + px(to));
                         if hidden_columns.get(column) == Some(&true) && (column == 0 || hidden_columns.get(column - 1) != Some(&true)) {
                             hidden_marks.push(Bounds::new(point(left - px(1.), col_top), size(px(2.), col_h)));
                         }
@@ -1428,7 +1488,7 @@ impl SlideEditor {
                             continue;
                         }
                         if left >= strip.right() {
-                            break;
+                            if direction.is_right_to_left() { continue } else { break }
                         }
                         let is_selected =
                             range.is_some_and(|r| (r.first_column..=r.last_column).contains(&(column as u32)));
@@ -1446,14 +1506,22 @@ impl SlideEditor {
                     }
                 });
             };
-            let frozen_strip = Bounds::new(point(o.x + head_w, col_top), size(split_x - head_w, col_h));
-            columns(window, cx, frozen_strip, pane_shift.x, true);
-            let strip = Bounds::new(point(o.x + split_x, col_top), size(bounds.size.width - split_x, col_h));
-            columns(window, cx, strip, offset.x + main_lead.x, false);
+            if direction.is_right_to_left() {
+                // The frozen columns are at the right, beside the row headers: their page is put where its right end is at the cells' right edge; the others scroll left of them.
+                let frozen_strip = Bounds::new(point(o.x + split_x, col_top), size((bounds.size.width - room_right - split_x).max(px(0.)), col_h));
+                columns(window, cx, frozen_strip, frozen_left, true);
+                let strip = Bounds::new(point(o.x + room_left, col_top), size((split_x - room_left).max(px(0.)), col_h));
+                columns(window, cx, strip, offset.x + main_lead.x, false);
+            } else {
+                let frozen_strip = Bounds::new(point(o.x + room_left, col_top), size((split_x - room_left).max(px(0.)), col_h));
+                columns(window, cx, frozen_strip, pane_shift.x, true);
+                let strip = Bounds::new(point(o.x + split_x, col_top), size((bounds.size.width - split_x - room_right).max(px(0.)), col_h));
+                columns(window, cx, strip, offset.x + main_lead.x, false);
+            }
             window.paint_quad(fill(Bounds::new(point(o.x, o.y + head_h - px(1.)), size(bounds.size.width, px(1.))), line));
 
             // Row headers, likewise.
-            window.paint_quad(fill(Bounds::new(point(o.x, o.y + head_h), size(head_w, bounds.size.height - head_h)), background));
+            window.paint_quad(fill(Bounds::new(point(head_x, o.y + head_h), size(head_w, bounds.size.height - head_h)), background));
             let rows = |window: &mut Window, cx: &mut App, strip: Bounds<Pixels>, shift: Pixels, frozen: bool| {
                 window.with_content_mask(Some(ContentMask { bounds: strip }), |window| {
                     let mut hidden_marks: Vec<Bounds<Pixels>> = Vec::new();
@@ -1478,7 +1546,7 @@ impl SlideEditor {
                         let cell = Bounds::new(point(row_left, top), size(row_w, bottom - top));
                         if is_selected {
                             window.paint_quad(fill(cell, selected));
-                            window.paint_quad(fill(Bounds::new(point(o.x + head_w - px(2.), top), size(px(2.), bottom - top)), green));
+                            window.paint_quad(fill(Bounds::new(point(if direction.is_right_to_left() { head_x } else { head_x + head_w - px(2.) }, top), size(px(2.), bottom - top)), green));
                         }
                         window.paint_quad(fill(Bounds::new(point(row_left, bottom - px(1.)), size(row_w, px(1.))), line));
                         let color = if is_selected { green } else { text };
@@ -1493,17 +1561,23 @@ impl SlideEditor {
             rows(window, cx, frozen_strip, pane_shift.y, true);
             let strip = Bounds::new(point(row_left, o.y + split_y), size(row_w, bounds.size.height - split_y));
             rows(window, cx, strip, offset.y + main_lead.y, false);
-            window.paint_quad(fill(Bounds::new(point(o.x + head_w - px(1.), o.y), size(px(1.), bounds.size.height)), line));
+            window.paint_quad(fill(Bounds::new(point(if direction.is_right_to_left() { head_x } else { head_x + head_w - px(1.) }, o.y), size(px(1.), bounds.size.height)), line));
 
             // The corner where they meet (the Select All button: a right-angled triangle in its bottom-right corner).
             window.paint_quad(fill(
                 Bounds::new(point(row_left, col_top), size(row_w - px(1.), col_h - px(1.))),
                 if all_selected { selected } else { background },
             ));
-            let (tx1, ty1) = (o.x + head_w - px(4.), o.y + head_h - px(4.));
+            let (tx1, ty1) = (if direction.is_right_to_left() { head_x + px(4.) } else { o.x + head_w - px(4.) }, o.y + head_h - px(4.));
             let tri_size = px(10.);
+            // (At the bottom left of the corner, in a right to left sheet.)
+            let tri_points = if direction.is_right_to_left() {
+                [point(tx1 + tri_size, ty1), point(tx1, ty1 - tri_size), point(tx1, ty1)]
+            } else {
+                [point(tx1 - tri_size, ty1), point(tx1, ty1 - tri_size), point(tx1, ty1)]
+            };
             if let Some(tri) = crate::render::shape_view::polygon(
-                &[point(tx1 - tri_size, ty1), point(tx1, ty1 - tri_size), point(tx1, ty1)],
+                &tri_points,
                 None,
                 true,
             ) {
@@ -1518,19 +1592,17 @@ impl SlideEditor {
                 };
                 // The strips of the outline are white in Excel (not the headers' grey); its buttons are grey on them (measured in Excel 16.0, 100% and 200%).
                 window.paint_quad(fill(Bounds::new(o, size(bounds.size.width, gh)), white()));
-                window.paint_quad(fill(Bounds::new(point(o.x, o.y + gh), size(gw, (bounds.size.height - gh).max(px(0.)))), white()));
-                let buttons = super::outline_gutter::paint(window, cx, sheet, o, (outline_w, outline_h), (f32::from(head_w), f32::from(head_h)), &rows, &columns, &label);
+                let strip_x = o.x + px(direction.span_left(0.0, f32::from(gw), f32::from(bounds.size.width)));
+                window.paint_quad(fill(Bounds::new(point(strip_x, o.y + gh), size(gw, (bounds.size.height - gh).max(px(0.)))), white()));
+                let flipped = direction.is_right_to_left().then(|| f32::from(bounds.size.width));
+                let buttons = super::outline_gutter::paint(window, cx, sheet, o, (outline_w, outline_h), (f32::from(head_w), f32::from(head_h)), &rows, &columns, &label, flipped);
                 geometry.borrow_mut().outline_buttons = buttons;
             }
 
             // A line being dragged: where the column or row will end, across the sheet.
             if let Some(d) = drag {
-                // (Where the pointer is, kept within the largest size when it moved: `on_header_move`.)
-                let max_px = match d.axis {
-                    Axis::Rows => super::headers::MAX_ROW_HEIGHT_PT * ibis_doc_model::EMU_PER_POINT as f32 * scale,
-                    Axis::Columns => super::headers::max_column_width_pt(11.0) * ibis_doc_model::EMU_PER_POINT as f32 * scale,
-                };
-                let at = px(d.current.clamp(d.start, d.start + max_px));
+                // (Where the pointer is, kept within the largest size: `BorderDrag`.)
+                let at = px(geometry.borrow().along(d.axis, d.line.current));
                 let guide = match d.axis {
                     Axis::Columns => Bounds::new(point(at, o.y), size(px(1.), bounds.size.height)),
                     Axis::Rows => Bounds::new(point(o.x, at), size(bounds.size.width, px(1.))),
@@ -1555,6 +1627,31 @@ impl SlideEditor {
             None
         };
 
+        // 限られたグリッド表示 (#273): the + after the last column and below the last row, outside the grid (a press adds one; a right press asks how many).
+        let plus_buttons: Vec<AnyElement> = if show_headings && crate::shell::settings_dialog::limited_grid() {
+            let offset = self.workspace_scroll.offset();
+            let lead = self.main_pane_lead();
+            let (col_x, row_y) = (offset.x + lead.x + px(grid_end_x), offset.y + lead.y + px(grid_end_y));
+            let strip = head_h - gh;
+            let side = px(ibis_office_base::touch_mode::control_size(f32::from(strip)));
+            // In a sheet that runs right to left the + after the last column is at the left end of the grid, and the row headers are at the right.
+            let col_x = if direction.is_right_to_left() { offset.x + lead.x + px(mirror(grid_end_x)) - side } else { col_x };
+            let row_header_x = if direction.is_right_to_left() { px(direction.span_left(0.0, f32::from(head_w), f32::from(self.workspace_bounds.map_or(px(0.), |b| b.size.width)))) } else { gw };
+            let editor = cx.entity();
+            let focus = self.wb().grid_plus_focus.clone();
+            let plus = |id: &'static str, tip: &'static str, axis: Axis| super::limited_grid_plus::GridPlus::new(id, tip, axis, editor.clone(), focus[if axis == Axis::Columns { 0 } else { 1 }].clone());
+            let mut out = Vec::new();
+            if col_x >= px(crate::shell::sheet_metrics::row_header_room(sheet).0) {
+                out.push(plus("grid-add-column", "xlsx.grid.plus-column", Axis::Columns).at(col_x, gh, side, strip).into_any_element());
+            }
+            if row_y >= head_h {
+                out.push(plus("grid-add-row", "xlsx.grid.plus-row", Axis::Rows).at(row_header_x, row_y, head_w - gw, side).into_any_element());
+            }
+            out
+        } else {
+            Vec::new()
+        };
+
         Some(
             div()
                 .absolute()
@@ -1571,11 +1668,11 @@ impl SlideEditor {
                                 .id("column-headers")
                                 .absolute()
                                 .top(gh)
-                                .left(head_w)
-                                .right_0()
+                                .left(px(crate::shell::sheet_metrics::row_header_room(sheet).0))
+                                .right(px(crate::shell::sheet_metrics::row_header_room(sheet).1))
                                 .h(head_h - gh)
                                 .block_mouse_except_scroll()
-                                .when(drag_columns, |d| d.cursor(CursorStyle::ResizeLeftRight))
+                                .when(drag_columns, |d| d.cursor(crate::shell::border_drag::BorderAxis::Column.cursor()))
                                 .on_mouse_down(MouseButton::Left, cx.listener(|this, e: &MouseDownEvent, window, cx| this.on_header_down(Axis::Columns, e, window, cx)))
                                 // The strip hides the workspace under it from the pointer: moves over it too.
                                 .on_mouse_move(cx.listener(|this, e: &MouseMoveEvent, window, cx| {
@@ -1593,11 +1690,12 @@ impl SlideEditor {
                                 .id("row-headers")
                                 .absolute()
                                 .top(head_h)
-                                .left(gw)
+                                .when(direction.is_right_to_left(), |d| d.right(gw))
+                                .when(!direction.is_right_to_left(), |d| d.left(gw))
                                 .bottom_0()
                                 .w(head_w - gw)
                                 .block_mouse_except_scroll()
-                                .when(drag_rows, |d| d.cursor(CursorStyle::ResizeUpDown))
+                                .when(drag_rows, |d| d.cursor(crate::shell::border_drag::BorderAxis::Row.cursor()))
                                 .on_mouse_down(MouseButton::Left, cx.listener(|this, e: &MouseDownEvent, window, cx| this.on_header_down(Axis::Rows, e, window, cx)))
                                 // The strip hides the workspace under it from the pointer: moves over it too.
                                 .on_mouse_move(cx.listener(|this, e: &MouseMoveEvent, window, cx| {
@@ -1625,7 +1723,7 @@ impl SlideEditor {
                                     .on_mouse_up(MouseButton::Left, cx.listener(Self::on_pointer_up))
                             };
                             d.child(strip("outline-top").top_0().left_0().w_full().h(gh))
-                                .child(strip("outline-left").top(gh).left_0().bottom_0().w(gw))
+                                .child(strip("outline-left").top(gh).when(direction.is_right_to_left(), |d| d.right_0()).when(!direction.is_right_to_left(), |d| d.left_0()).bottom_0().w(gw))
                         })
                         // The corner (Select All button) selects every cell of the sheet on click.
                         .child(
@@ -1633,7 +1731,8 @@ impl SlideEditor {
                                 .id("header-corner")
                                 .absolute()
                                 .top(gh)
-                                .left(gw)
+                                .when(direction.is_right_to_left(), |d| d.right(gw))
+                                .when(!direction.is_right_to_left(), |d| d.left(gw))
                                 .w(head_w - gw)
                                 .h(head_h - gh)
                                 .block_mouse_except_scroll()
@@ -1671,6 +1770,7 @@ impl SlideEditor {
                     this.finish_fill(e.modifiers.alt, cx);
                 }))
                 .children(extra_shape_frames)
+                .children(plus_buttons)
                 .children(self.filter_buttons(cx))
                 .children(self.pivot_buttons(cx))
                 .children(self.pivot_drill_buttons(cx))
@@ -1708,6 +1808,14 @@ impl SlideEditor {
                 (x(m.first_column), x(m.last_column + 1), y(m.first_row), y(m.last_row + 1))
             } else {
                 (x(e.column), x(e.column + 1), y(e.row), y(e.row + 1))
+            };
+            // A sheet that runs right to left is drawn turned over in its window's width (`sheet_view::canvas_size`): the box is over the cell where it is drawn.
+            let (ex0, ex1) = if sheet.right_to_left {
+                let direction = ibis_office_base::text_direction::Direction::RightToLeft;
+                let (fx, width) = (shape.frame.x as f32 * scale, super::sheet_view::canvas_size(sheet, shape.frame, scale, &self.resources).0);
+                (fx + direction.x(ex1 - fx, width), fx + direction.x(ex0 - fx, width))
+            } else {
+                (ex0, ex1)
             };
             let delta = self.cell_pane_delta(content, e.row, e.column);
             let default_style = self.presentation().workbook.as_ref().and_then(|w| w.default_style.as_ref());
@@ -1886,7 +1994,7 @@ impl SlideEditor {
         let range = sheet.merge_at(row, column);
         let (first_row, first_column) = range.map_or((row, column), |m| (m.first_row, m.first_column));
         point(
-            if split_x.is_some() && first_column < columns { shift.x - offset.x } else { lead.x },
+            if split_x.is_some() && first_column < columns { self.frozen_columns_left(content) - offset.x } else { lead.x },
             if split_y.is_some() && first_row < rows { shift.y - offset.y } else { lead.y },
         )
     }
@@ -1908,7 +2016,7 @@ impl SlideEditor {
         let Some((_, sheet)) = self.current_sheet() else { return (0.0, 0.0) };
         let (columns, rows) = sheet.frozen.or_else(|| self.split_panes().map(|p| p.at)).unwrap_or((0, 0));
         let (split_x, split_y) = self.frozen_split(content).unwrap_or((None, None));
-        let (head_w, head_h) = if sheet.headings { (row_header_width(sheet), crate::shell::sheet_metrics::column_header_height(sheet)) } else { (0.0, 0.0) };
+        let (head_w, head_h) = if sheet.headings { (crate::shell::sheet_metrics::row_header_room(sheet).0, crate::shell::sheet_metrics::column_header_height(sheet)) } else { (0.0, 0.0) };
         let (first_row, first_column) = sheet.merge_at(row, column).map_or((row, column), |m| (m.first_row, m.first_column));
         (
             if split_x.is_some() && first_column >= columns { split_x.unwrap_or(head_w) } else { head_w },
@@ -1946,7 +2054,17 @@ impl SlideEditor {
         };
         let x = |c: u32| shape.frame.x as f32 * scale + (at_x(&xs, c) as f32 * scale).round();
         let y = |r: u32| shape.frame.y as f32 * scale + (at_y(&ys, r) as f32 * scale).round();
-        let (x0, x1, y0, y1) = (x(range.first_column), x(range.last_column + 1), y(range.first_row), y(range.last_row + 1));
+        // The columns' left and right edges: a right to left sheet is drawn turned over in its window's width (`sheet_view::canvas_size`), column A at the right.
+        let direction = ibis_office_base::text_direction::Direction::from_right_to_left(sheet.right_to_left);
+        let (fx, sheet_width) = (shape.frame.x as f32 * scale, super::sheet_view::canvas_size(sheet, shape.frame, scale, &self.resources).0);
+        let turned = |v: f32| fx + direction.x(v - fx, sheet_width);
+        let (xl, xr) = (
+            |c: u32| if direction.is_right_to_left() { turned(x(c + 1)) } else { x(c) },
+            |c: u32| if direction.is_right_to_left() { turned(x(c)) } else { x(c + 1) },
+        );
+        // A range of columns, its left and right edges.
+        let span = |first: u32, last: u32| if direction.is_right_to_left() { (xl(last), xr(first)) } else { (xl(first), xr(last)) };
+        let ((x0, x1), y0, y1) = (span(range.first_column, range.last_column), y(range.first_row), y(range.last_row + 1));
         if x1 <= x0 || y1 <= y0 {
             return None;
         }
@@ -1956,7 +2074,7 @@ impl SlideEditor {
         let outlined=self.sheet_state().is_some_and(|st|st.copy_outline);
         let cut_source=self.wb().clip.as_ref().filter(|c|(c.cut||outlined)&&c.slide==self.current_slide).map(|c|c.range);
         let cut_active=cut_source==Some(range);
-        let cut_frame=cut_source.filter(|r|*r!=range).map(|r|div().absolute().left(px(x(r.first_column)-x0-1.)).top(px(y(r.first_row)-y0-1.)).w(px(x(r.last_column+1)-x(r.first_column))).h(px(y(r.last_row+1)-y(r.first_row))).border_2().border_dashed().border_color(green));
+        let cut_frame=cut_source.filter(|r|*r!=range).map(|r|div().absolute().left(px(span(r.first_column,r.last_column).0-x0-1.)).top(px(y(r.first_row)-y0-1.)).w(px(span(r.first_column,r.last_column).1-span(r.first_column,r.last_column).0)).h(px(y(r.last_row+1)-y(r.first_row))).border_2().border_dashed().border_color(green));
         let window_alt = self.sheet_state().is_some_and(|s| s.fill_copy || s.cell_move.is_some_and(|m| m.copy));
         // Option held while hovering or dragging the fill handle: a copy, not a series (#11).
         let fill_copy = self.sheet_state().is_some_and(|s| s.fill_copy);
@@ -1966,7 +2084,7 @@ impl SlideEditor {
             let single = CellRange { first_row: row, first_column: column, last_row: row, last_column: column };
             let cell = sheet.merge_at(row, column).unwrap_or(single);
             if cell != range {
-                let (cx0, cx1, cy0, cy1) = (x(cell.first_column), x(cell.last_column + 1), y(cell.first_row), y(cell.last_row + 1));
+                let ((cx0, cx1), cy0, cy1) = (span(cell.first_column, cell.last_column), y(cell.first_row), y(cell.last_row + 1));
                 for (l, t, r, b) in [(x0, y0, x1, cy0), (x0, cy1, x1, y1), (x0, cy0, cx0, cy1), (cx1, cy0, x1, cy1)] {
                     if r > l && b > t {
                         tint.push(div().absolute().left(px(l - x0 - 1.0)).top(px(t - y0 - 1.0)).w(px(r - l)).h(px(b - t)).bg(rgba(RANGE_TINT)));
@@ -1976,7 +2094,7 @@ impl SlideEditor {
         }
         // The ranges 条件を選択してジャンプ selected with it: tinted.
         for r in self.selected_ranges().into_iter().skip(1) {
-            let (l, t, rr, b) = (x(r.first_column), y(r.first_row), x(r.last_column + 1), y(r.last_row + 1));
+            let ((l, rr), t, b) = (span(r.first_column, r.last_column), y(r.first_row), y(r.last_row + 1));
             if rr > l && b > t {
                 tint.push(div().absolute().left(px(l - x0 - 1.0)).top(px(t - y0 - 1.0)).w(px(rr - l)).h(px(b - t)).bg(rgba(RANGE_TINT)));
             }
@@ -1987,7 +2105,7 @@ impl SlideEditor {
             .filter(|(r, _)| Some(*r) != self.cell_edit().map(|e| e.row))
             .map(|(r, pred)| {
                 let col = self.cell_edit().map_or(0, |e| e.column);
-                let (gx0, gx1, gy0, gy1) = (x(col), x(col + 1), y(r), y(r + 1));
+                let (gx0, gx1, gy0, gy1) = (xl(col), xr(col), y(r), y(r + 1));
                 let style = sheet.cell(r, col).map(|c| sheet.styles[c.style as usize].clone()).unwrap_or_default();
                 let size = (style.font_size as f32 / 100.0 * ibis_doc_model::EMU_PER_POINT as f32 * scale).max(6.0);
                 let default_font_name = sheet.styles.first().and_then(|s| s.font.as_deref()).unwrap_or("游ゴシック"); // i18n-ok（既定のフォント名）
@@ -2013,7 +2131,7 @@ impl SlideEditor {
         // データの入力規則 of the selected cell: a list's drop-down button at
         // its right, and the message under it.
         let validation = self.current_rule().filter(|_| self.cell_edit().is_none()).map(|rule| {
-            let (cx0, cx1, cy0, cy1) = self.current_cell().map_or((x0, x1, y0, y1), |(c, r)| (x(c), x(c + 1), y(r), y(r + 1)));
+            let (cx0, cx1, cy0, cy1) = self.current_cell().map_or((x0, x1, y0, y1), |(c, r)| (xl(c), xr(c), y(r), y(r + 1)));
             let mut parts = div().absolute().left(px(cx0 - x0)).top(px(cy0 - y0)).w(px(cx1 - cx0)).h(px(cy1 - cy0));
             if rule.kind == "list" && rule.dropdown {
                 let side = (cy1 - cy0).clamp(12.0, 20.0);
@@ -2021,7 +2139,8 @@ impl SlideEditor {
                     div()
                         .id("validation-dropdown")
                         .absolute()
-                        .left(px(cx1 - cx0 + 1.0))
+                        // (Excel 365 puts it outside the cell's end: at the left of a right to left sheet's cell, measured 2026-12-02.)
+                        .left(px(if direction.is_right_to_left() { -1.0 - side } else { cx1 - cx0 + 1.0 }))
                         .bottom(px(0.))
                         .size(px(side))
                         .flex()
@@ -2065,7 +2184,7 @@ impl SlideEditor {
             .and_then(|s| s.validation_warning.clone())
             .filter(|w| w.edit.slide == self.current_slide)
             .map(|warn| {
-                let (wx0, wy1) = (x(warn.edit.column), y(warn.edit.row + 1));
+                let (wx0, wy1) = (xl(warn.edit.column), y(warn.edit.row + 1));
                 let btn = |id: &'static str, label: SharedString, primary: bool, on_click: fn(&mut Self, &mut Context<Self>)| {
                     div()
                         .id(id)
@@ -2113,7 +2232,7 @@ impl SlideEditor {
                     )
             });
         let table_total = self.current_cell_table_total().filter(|_| self.cell_edit().is_none()).map(|(table_idx, col_idx)| {
-            let (_cx0, cx1, cy0, cy1) = self.current_cell().map_or((x0, x1, y0, y1), |(c, r)| (x(c), x(c + 1), y(r), y(r + 1)));
+            let (_cx0, cx1, cy0, cy1) = self.current_cell().map_or((x0, x1, y0, y1), |(c, r)| (xl(c), xr(c), y(r), y(r + 1)));
             let side = (cy1 - cy0 - 2.0).clamp(12.0, 18.0);
             div()
                 .id("table-total-dropdown")
@@ -2146,7 +2265,7 @@ impl SlideEditor {
             self.current_cell(),
             &self.selected_ranges(),
         ) {
-            let (sx0, sx1, sy0, sy1) = (x(sr.first_column), x(sr.last_column + 1), y(sr.first_row), y(sr.last_row + 1));
+            let ((sx0, sx1), sy0, sy1) = (span(sr.first_column, sr.last_column), y(sr.first_row), y(sr.last_row + 1));
             let (sw, sh) = (sx1 - sx0, sy1 - sy0);
             if sw > 0.0 && sh > 0.0 {
                 // Outer drop shadow rings strictly outside the 1px blue border (keeping the interior 100% clear).
@@ -2209,9 +2328,9 @@ impl SlideEditor {
                 .children(table_total)
                 // エラー チェック: the button at the left of the selected cell that has an error.
                 .children(self.current_error().filter(|_| self.cell_edit().is_none()).map(|_| {
-                    let (cx0, cy0) = self.current_cell().map_or((x0, y0), |(c, r)| (x(c), y(r)));
+                    let (cx0, cy0) = self.current_cell().map_or((x0, y0), |(c, r)| (xl(c), y(r)));
                     let on_right = self.error_button_on_right();
-                    let button_left = if on_right { self.current_cell().map_or(cx0, |(c, _)| x(c + 1)) - x0 + 2.0 } else { cx0 - x0 - 20.0 };
+                    let button_left = if on_right { self.current_cell().map_or(cx0, |(c, _)| xr(c)) - x0 + 2.0 } else { cx0 - x0 - 20.0 };
                     div()
                         .id("error-check")
                         .absolute()
@@ -2311,7 +2430,7 @@ impl SlideEditor {
                 // Excel's question when the range was let go over cells with data.
                 .children(self.sheet_state().and_then(|s| s.move_overwrite).map(|m| {
                     let t = m.target;
-                    let (l, b) = (x(t.first_column), y(t.last_row + 1));
+                    let (l, b) = (xl(t.first_column), y(t.last_row + 1));
                     let btn = |id: &'static str, label: SharedString, primary: bool, ok: bool, cx: &mut Context<Self>| {
                         div()
                             .id(id)
@@ -2355,17 +2474,17 @@ impl SlideEditor {
                 // Where the range dragged by its border would land.
                 .children(self.cell_move().filter(|m| m.moved).map(|m| {
                     let t = m.target;
-                    let (l, tp, r, b) = (x(t.first_column), y(t.first_row), x(t.last_column + 1), y(t.last_row + 1));
+                    let ((l, r), tp, b) = (span(t.first_column, t.last_column), y(t.first_row), y(t.last_row + 1));
                     div().absolute().left(px(l - x0 - 2.0)).top(px(tp - y0 - 2.0)).w(px(r - l + 2.0)).h(px(b - tp + 2.0)).border_2().border_color(green)
                 }))
                 // The range a table's handle dragged would give it (#303).
                 .children(self.sheet_state().and_then(|s| s.table_resize).map(|(_, t)| {
-                    let (l, tp, r, b) = (x(t.first_column), y(t.first_row), x(t.last_column + 1), y(t.last_row + 1));
+                    let ((l, r), tp, b) = (span(t.first_column, t.last_column), y(t.first_row), y(t.last_row + 1));
                     div().absolute().left(px(l - x0 - 1.0)).top(px(tp - y0 - 1.0)).w(px(r - l + 1.0)).h(px(b - tp + 1.0)).border_2().border_color(green)
                 }))
                 // The handle at the bottom-right corner of the table the cell is in (#303): drag it to give the table more rows or columns.
                 .children(self.table_at_selection().and_then(|i| self.current_sheet().and_then(|(_, s)| s.tables.get(i).map(|t| t.range))).filter(|_| !editing_here && !self.sheet_range_pick_active()).map(|t| {
-                    let (rx, by) = (x(t.last_column + 1), y(t.last_row + 1));
+                    let (rx, by) = (xr(t.last_column), y(t.last_row + 1));
                     div()
                         .id("table-resize-handle")
                         .absolute()
@@ -2424,9 +2543,10 @@ impl SlideEditor {
         {
             let local = event.position - ws.origin;
             let slide = self.current_slide;
+            let in_main_x = !self.in_frozen_columns(f32::from(local.x), split_x);
             if let Some(p) = self.wb_mut().panels.splits.get_mut(&slide) {
                 p.active_pane = (
-                    split_x.is_none_or(|sx| f32::from(local.x) >= sx),
+                    in_main_x,
                     split_y.is_none_or(|sy| f32::from(local.y) >= sy),
                 );
             }
@@ -2578,21 +2698,47 @@ impl SlideEditor {
     /// workspace (which is also where they are in the unscrolled content):
     /// the x after the frozen columns and the y below the frozen rows, in
     /// pixels, each `None` if that axis has none frozen.
+    /// (A sheet that runs right to left has its frozen columns at the window's right, beside the row headers: the x is where they begin, their left edge,
+    /// and what is right of it is frozen. `frozen_columns_left`, `in_frozen_columns` say the rest.)
     pub fn frozen_split(&self, content: WorkspaceContent) -> Option<(Option<f32>, Option<f32>)> {
         let (shape, sheet) = self.current_sheet()?;
         let (columns, rows) = sheet.frozen.or_else(|| self.split_panes().map(|p| p.at))?;
-        let at = |offsets: Vec<i64>, i: u32| offsets[(i as usize).min(offsets.len() - 1)];
-        let head_w = if sheet.headings { row_header_width(sheet) } else { 0.0 };
+        let at = |offsets: std::sync::Arc<[i64]>, i: u32| offsets[(i as usize).min(offsets.len() - 1)];
+        let (head_w, room_right) = crate::shell::sheet_metrics::row_header_room(sheet);
         let head_h = if sheet.headings { crate::shell::sheet_metrics::column_header_height(sheet) } else { 0.0 };
         let x = (columns > 0).then(|| {
-            (f32::from(content.slide_origin.x) + (shape.frame.x + at(sheet.column_offsets(), columns)) as f32 * content.scale)
-                .max(head_w)
+            if sheet.right_to_left {
+                let window = self.workspace_bounds.map_or(f32::from(content.size.width), |b| f32::from(b.size.width));
+                let frozen = (at(sheet.column_offsets(), columns) as f32 * content.scale).round();
+                (window - room_right - frozen).max(head_w)
+            } else {
+                (f32::from(content.slide_origin.x) + (shape.frame.x + at(sheet.column_offsets(), columns)) as f32 * content.scale).max(head_w)
+            }
         });
         let y = (rows > 0).then(|| {
             (f32::from(content.slide_origin.y) + (shape.frame.y + at(sheet.row_offsets(), rows)) as f32 * content.scale)
                 .max(head_h)
         });
         (x.is_some() || y.is_some()).then_some((x, y))
+    }
+
+    /// Where the left edge of the page is in the workspace for the frozen columns (they do not scroll): the page's start, or in a sheet that runs right to left,
+    /// where the page's right end, the end of column A, is at the window's right (the room of the row headers left out).
+    pub(crate) fn frozen_columns_left(&self, content: WorkspaceContent) -> Pixels {
+        match (self.workspace_bounds, self.current_sheet()) {
+            // (A split's first pane scrolls on its own: the shift, which is how far into the later columns it is, moves its page right. The room the left pane has at the page's right end for going back to them is not the pane's.)
+            (Some(ws), Some((_, sheet))) if sheet.right_to_left => {
+                let page_right = px(ibis_office_base::text_direction::Direction::RightToLeft.span_left(0.0, f32::from(content.size.width), f32::from(ws.size.width)));
+                page_right + px(self.resources.sheet_split_room.get()) - self.pane_shift().x
+            }
+            _ => self.pane_shift().x,
+        }
+    }
+
+    /// Whether the workspace's `x` (from its left) is over the frozen columns, which `split_x` (`frozen_split`) ends (at the right in a sheet that runs right to left).
+    pub(crate) fn in_frozen_columns(&self, x: f32, split_x: Option<f32>) -> bool {
+        let right_to_left = self.current_sheet().is_some_and(|(_, s)| s.right_to_left);
+        split_x.is_some_and(|sx| if right_to_left { x >= sx } else { x < sx })
     }
 
     /// The slide's layout for a window position: over the frozen panes the
@@ -2606,7 +2752,7 @@ impl SlideEditor {
         let content = self.workspace_content();
         let split = content.and_then(|c| self.frozen_split(c));
         let (in_x, in_y) = match split {
-            Some((sx, sy)) => (sx.is_some_and(|x| f32::from(local.x) < x), sy.is_some_and(|y| f32::from(local.y) < y)),
+            Some((sx, sy)) => (self.in_frozen_columns(f32::from(local.x), sx), sy.is_some_and(|y| f32::from(local.y) < y)),
             None => (false, false),
         };
         self.sheet_layout_pane(in_x, in_y)
@@ -2622,7 +2768,7 @@ impl SlideEditor {
         let shift = self.pane_shift();
         let main_lead = self.main_pane_lead();
         if frozen_x {
-            layout.origin.x = ws.origin.x + content.slide_origin.x + shift.x;
+            layout.origin.x = ws.origin.x + content.slide_origin.x + self.frozen_columns_left(content);
         } else {
             layout.origin.x += main_lead.x;
         }
@@ -2632,6 +2778,29 @@ impl SlideEditor {
             layout.origin.y += main_lead.y;
         }
         Some(layout)
+    }
+
+    /// The columns and rows the cells of the current sheet can be selected in: Excel's own, or the limited grid's size when the setting is on (#273: the selection stops at the grid's edge;
+    /// Tab, Enter and the arrow keys do not make it larger).
+    pub(crate) fn grid_caps(&self) -> (u32, u32) {
+        if !crate::shell::settings_dialog::limited_grid() {
+            return (MAX_SHEET_COLUMNS, MAX_SHEET_ROWS);
+        }
+        match self.current_sheet() {
+            Some((_, sheet)) => super::limited_grid::size(self.presentation(), self.current_slide, sheet, crate::shell::settings_dialog::grid_default()),
+            None => (MAX_SHEET_COLUMNS, MAX_SHEET_ROWS),
+        }
+    }
+
+    /// How many columns and rows a whole-sheet, whole-column or whole-row selection covers: the sheet's own, and with the limited grid on (#273, T19) no more than the grid.
+    pub(crate) fn sheet_extent(&self, sheet: &ibis_doc_model::Sheet) -> (u32, u32) {
+        let (columns, rows) = (sheet.columns.len().max(1) as u32, sheet.rows.len().max(1) as u32);
+        if crate::shell::settings_dialog::limited_grid() {
+            let (grid_columns, grid_rows) = self.grid_caps();
+            (columns.min(grid_columns), rows.min(grid_rows))
+        } else {
+            (columns, rows)
+        }
     }
 
     /// The window position of a cell's centre (unfrozen part), for scripted clicks.
@@ -2665,7 +2834,8 @@ impl SlideEditor {
                 last + (i as usize - (ys.len().saturating_sub(1))) as i64 * def
             }
         };
-        let x = shape.frame.x + (at_x(column) + at_x(column + 1)) / 2;
+        // (Where the cell is shown: a sheet that runs right to left is turned over, `SlideLayout::turned_x`.)
+        let x = layout.turned_x(shape.frame.x + (at_x(column) + at_x(column + 1)) / 2);
         let y = shape.frame.y + (at_y(row) + at_y(row + 1)) / 2;
         Some(point(layout.origin.x + main_lead.x + layout.to_px(x), layout.origin.y + main_lead.y + layout.to_px(y)))
     }
@@ -2791,6 +2961,7 @@ impl SlideEditor {
     pub fn cell_under(&self, position: Point<Pixels>) -> Option<(u32, u32)> {
         let (layout, (shape, sheet)) = self.sheet_layout_at(position).zip(self.current_sheet())?;
         let p = layout.to_emu(position);
+        // (`SlideLayout::to_emu` turns a right to left sheet's x back: `mirror_span`.)
         sheet.cell_at(p.x - shape.frame.x, p.y - shape.frame.y)
     }
 
@@ -2845,17 +3016,34 @@ impl SlideEditor {
         // Where the pages break: a dashed blue line at an automatic break, a
         // solid one at a manual break, and the page's number in grey.
         // (The pages come from the exporter, which is not in every build: without it, no page lines.)
-        #[cfg(all(any(target_os = "macos", target_os = "windows"), feature = "export"))]
-        let (print_scale, pages) = crate::export_hooks::preview_pages(self.presentation(), self.slide(), &self.resources);
-        #[cfg(not(all(any(target_os = "macos", target_os = "windows"), feature = "export")))]
+        #[cfg(all(any(target_os = "macos", target_os = "linux", target_os = "windows"), feature = "export"))]
+        let (print_scale, pages): (f64, Vec<ibis_doc_model::EmuRect>) = {
+            let worked = crate::export_hooks::preview_pages(self.presentation(), self.slide(), &self.resources);
+            (worked.0, worked.1.clone())
+        };
+        #[cfg(not(all(any(target_os = "macos", target_os = "linux", target_os = "windows"), feature = "export")))]
         let (print_scale, pages): (f64, Vec<ibis_doc_model::EmuRect>) = (1.0, Vec::new());
         let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
         let manual_x: Vec<i64> = sheet.print.column_breaks.iter().filter_map(|b| xs.get(*b as usize)).map(|x| frame.x + x).collect();
         let manual_y: Vec<i64> = sheet.print.row_breaks.iter().filter_map(|b| ys.get(*b as usize)).map(|y| frame.y + y).collect();
         let blue = rgb(PRINT_AREA_LINE);
+        // What is in the window, in the page's pixels (the slide's origin at the left top): only the pages that are seen are built (a sheet of 600 000 cells has about a thousand pages; the
+        // window shows a few). With no layout yet (the window's size is not known), all are built.
+        let visible = self.workspace_bounds.map(|ws| {
+            let origin = self.workspace_content().map(|c| c.slide_origin).unwrap_or_default();
+            let offset = self.workspace_scroll.offset();
+            let (left, top) = (-(f32::from(offset.x) + f32::from(origin.x)), -(f32::from(offset.y) + f32::from(origin.y)));
+            (left, top, left + f32::from(ws.size.width), top + f32::from(ws.size.height))
+        });
+        // A page's marks stay built a little past the window's edge (a mark that begins at the edge is not cut when it is scrolled in).
+        const KEEP_PX: f32 = 100.0;
+        let seen = |l: f32, t: f32, r: f32, b: f32| visible.is_none_or(|(vl, vt, vr, vb)| r >= vl - KEEP_PX && l <= vr + KEEP_PX && b >= vt - KEEP_PX && t <= vb + KEEP_PX);
         let mut lines: Vec<Div> = Vec::new();
         for page in pages.iter().filter(|_| lines_layer) {
             let (l, t, r, b) = (to_px(page.x), to_px(page.y), to_px(page.x + page.width), to_px(page.y + page.height));
+            if !seen(l, t, r, b) {
+                continue;
+            }
             // The left and top edges (the previous page's right and bottom) that are not the area's start.
             if page.x > x0 {
                 let line = div().absolute().left(px(l - 0.5)).top(px(t)).w(px(1.0)).h(px(b - t));
@@ -2866,9 +3054,19 @@ impl SlideEditor {
                 lines.push(if manual_y.contains(&page.y) { line.h(px(2.0)).top(px(t - 1.0)).bg(blue) } else { line.border_t_1().border_dashed().border_color(blue) });
             }
         }
-        let numbers = pages.iter().enumerate().filter(|_| lines_layer).map(|(i, page)| {
+        let mut built = super::export_hooks::PreviewBuilt { numbers: Vec::new(), lines: lines.len() };
+        // The number's size is the page's, not the cut one's: every page has the size of a whole page (the widest of the sheet, which a cut page at the right edge or between manual
+        // breaks is not), so pages of one size have one size of number, and the size does not follow the scroll or the page's width. (Its proportion to the page, 0.18, is the one the
+        // preview had; Excel's rule is to be measured on its screen, #104.)
+        let whole_page_px = pages.iter().map(|p| to_px(p.width)).fold(0.0f32, f32::max);
+        let number_size = (whole_page_px * 0.18).clamp(10.0, 160.0);
+        let numbers: Vec<Div> = pages.iter().enumerate().filter(|_| lines_layer).filter_map(|(i, page)| {
             let (l, t, r, b) = (to_px(page.x), to_px(page.y), to_px(page.x + page.width), to_px(page.y + page.height));
-            div()
+            if !seen(l, t, r, b) {
+                return None;
+            }
+            built.numbers.push(((r - l).round() as i32, (b - t).round() as i32, number_size));
+            Some(div()
                 .absolute()
                 .left(px(l))
                 .top(px(t))
@@ -2877,10 +3075,14 @@ impl SlideEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .whitespace_nowrap().overflow_hidden().text_size(px(((r - l) * 0.18).clamp(10.0, 160.0)))
+                .whitespace_nowrap().overflow_hidden().text_size(px(number_size))
                 .text_color(rgba(0x80808060))
                 .child(SharedString::from(crate::shell::i18n::format("xlsx.page-break-preview-page", &[("page", &(i + 1))])))
-        });
+            )
+        }).collect();
+        if lines_layer {
+            super::export_hooks::note_built(built);
+        }
         // Page layout view: each page's printed area outlined, and the paper's
         // edge (the margins, which print at the print scale) around all of them.
         let mut frames: Vec<Div> = Vec::new();
@@ -2930,7 +3132,7 @@ impl SlideEditor {
         let Some((layout, (shape, sheet))) = self.sheet_layout_at(position).zip(self.current_sheet()) else { return };
         let p = layout.to_emu(position);
         // Past the allocated grid the lines are the sheet's default size, as the view draws them, up to Excel's last.
-        let clamp = |offsets: Vec<i64>, v: i64, default: i64, max: u32| -> u32 {
+        let clamp = |offsets: std::sync::Arc<[i64]>, v: i64, default: i64, max: u32| -> u32 {
             let allocated = offsets.len().saturating_sub(1);
             let last = *offsets.last().unwrap_or(&0);
             if v >= last && allocated > 0 {
@@ -2942,8 +3144,9 @@ impl SlideEditor {
         let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
         let (px_, py_) = (p.x - shape.frame.x, p.y - shape.frame.y);
         let (default_column, default_row) = (sheet.default_column, sheet.default_row);
-        let mut column = clamp(xs.clone(), px_, default_column, MAX_SHEET_COLUMNS);
-        let mut row = clamp(ys.clone(), py_, default_row, MAX_SHEET_ROWS);
+        let (cap_columns, cap_rows) = self.grid_caps();
+        let mut column = clamp(xs.clone(), px_, default_column, cap_columns);
+        let mut row = clamp(ys.clone(), py_, default_row, cap_rows);
         // Dragging the fill handle goes one way (`fill_direction`).
         if let Some(source) = self.sheet_state().and_then(|s| s.fill_source) {
             (column, row) = super::fill::fill_target(source, (column, row), (px_, py_), &xs, &ys, (default_column, default_row));
@@ -2972,6 +3175,13 @@ impl SlideEditor {
 
     /// Move the selection one cell (or past the merged range it is on),
     /// skipping hidden rows and columns and stopping at the sheet's edge.
+    /// How many columns an arrow key (-1 left, 1 right) moves in this sheet: in a sheet that runs right to left the left arrow goes to the column of the greater number
+    /// (`text_direction`).
+    pub(crate) fn arrow_columns(&self, arrow: i32) -> i32 {
+        let direction = ibis_office_base::text_direction::Direction::from_right_to_left(self.current_sheet().is_some_and(|(_, s)| s.right_to_left));
+        direction.arrow_step(arrow)
+    }
+
     pub(crate) fn move_cell(&mut self, dx: i32, dy: i32, _: &mut Window, cx: &mut Context<Self>) {
         if let Some(d) = self.sheet_state_mut().and_then(|s| s.panels.cells_dialog.as_mut()) {
             if dy > 0 {
@@ -2984,7 +3194,7 @@ impl SlideEditor {
                 return;
             }
         }
-        if self.editing.is_none() && !self.selected_ids().is_empty(){self.nudge_selected(dx as i64,dy as i64,false,cx);return;}
+        if self.editing.is_none() && !self.selected_ids().is_empty(){let grid=self.current_sheet().map(|(shape,sheet)|(crate::shell::shape_nudge::GridLines::Listed(sheet.column_offsets().iter().map(|o|o+shape.frame.x).collect()),crate::shell::shape_nudge::GridLines::Listed(sheet.row_offsets().iter().map(|o|o+shape.frame.y).collect())));self.nudge_selected(crate::shell::shape_nudge::Screen::Workbook,dx as i64,dy as i64,crate::shell::shape_nudge::ArrowKeys::default(),grid,cx);return;}
         if self.editing.is_some() {
             return;
         }
@@ -3029,8 +3239,9 @@ impl SlideEditor {
             }
             (0..limit as i64).contains(&i).then_some(i as u32)
         };
-        let next = step(column, range.first_column, range.last_column, dx, &columns, MAX_SHEET_COLUMNS)
-            .zip(step(row, range.first_row, range.last_row, dy, &rows, MAX_SHEET_ROWS));
+        let (cap_columns, cap_rows) = self.grid_caps();
+        let next = step(column, range.first_column, range.last_column, dx, &columns, cap_columns)
+            .zip(step(row, range.first_row, range.last_row, dy, &rows, cap_rows));
         let Some((column, row)) = next else { return };
         self.set_selection(Vec::new());
         self.set_cell(column, row);
@@ -3070,6 +3281,12 @@ impl SlideEditor {
                 return;
             }
         }
+        // The limited grid (#273, T94): Tab at its last cell goes on to the + after the last column (the keyboard's way to it; Enter or Space there adds a column).
+        if crate::shell::settings_dialog::limited_grid() && self.grid_caps() == (column + 1, row + 1) {
+            let focus = self.wb().grid_plus_focus[0].clone();
+            focus.focus(window, cx);
+            return cx.notify();
+        }
         self.move_cell(1, 0, window, cx);
         let here = self.current_cell();
         self.wb_mut().tab_start = here.map(|h| (start, h));
@@ -3091,7 +3308,7 @@ impl SlideEditor {
             Some((start, (_, row))) => {
                 self.commit_cell_edit(cx);
                 if self.cell_edit().is_some() { return; }
-                if row + 1 < MAX_SHEET_ROWS {
+                if row + 1 < self.grid_caps().1 {
                     self.set_selection(Vec::new());
                     self.set_cell(start, row + 1);
                     self.scroll_cell_into_view();
@@ -3119,6 +3336,11 @@ impl SlideEditor {
     /// selected cell) a cell, past hidden rows and columns, as Excel does.
     pub(crate) fn extend_cells(&mut self, dx: i32, dy: i32, cx: &mut Context<Self>) {
         if self.editing.is_some() {
+            return;
+        }
+        // A selected shape (not being edited) is resized by Shift and an arrow, as Excel does, not the range of cells (`shell::shape_nudge`).
+        if !self.selected_ids().is_empty() {
+            self.nudge_selected(crate::shell::shape_nudge::Screen::Workbook, dx as i64, dy as i64, crate::shell::shape_nudge::ArrowKeys { shift: true, ..Default::default() }, None, cx);
             return;
         }
         if dx==0 && self.cell_edit().is_some_and(|e|e.dragging_in_bar) && self.formula_edit_command(if dy<0{"up"}else{"down"},Modifiers{shift:true,..Default::default()},cx){return;}
@@ -3151,7 +3373,8 @@ impl SlideEditor {
             }
             if (0..limit as i64).contains(&i) { i as u32 } else { at }
         };
-        let end = (step(far_column, dx, &sheet.columns, MAX_SHEET_COLUMNS), step(far_row, dy, &sheet.rows, MAX_SHEET_ROWS));
+        let (cap_columns, cap_rows) = self.grid_caps();
+        let end = (step(far_column, dx, &sheet.columns, cap_columns), step(far_row, dy, &sheet.rows, cap_rows));
         let was_kept = self.selected_ranges().len() > 1;
         if end == (column, row) {
             let slide = self.current_slide;
@@ -3188,12 +3411,8 @@ impl SlideEditor {
                 let percent = zoom.map(|z| (z * 100.0).round() as u16).filter(|&z| z != 100);
                 if sheet.zoom != percent {
                     let slide = self.current_slide;
-                    // A zoom is not a change of the workbook for Excel (its Saved stays true, measured on Windows, #291 W1): the document stays clean.
-                    let was_dirty = self.document.is_dirty();
+                    // A zoom is not a change of the workbook for Excel (its Saved stays true, measured on Windows, #291 W1): `Command::is_view_only` (the document stays clean, no undo step).
                     let _ = self.document.execute(vec![ibis_doc_model::Command::Sheet(ibis_doc_model::SheetCommand::SetZoom { sheet: slide, zoom: percent })]);
-                    if !was_dirty {
-                        self.document.mark_clean();
-                    }
                 }
             }
         }
@@ -3290,7 +3509,8 @@ impl SlideEditor {
         let (frozen_columns, frozen_rows) = sheet.frozen.unwrap_or((0, 0));
         let (split_x, split_y) = self.frozen_split(content).unwrap_or((None, None));
         let split_panes = self.split_panes();
-        let head_w = if sheet.headings { row_header_width(sheet) } else { 0.0 };
+        // The room the row headers take at the left, and at the right (a right to left sheet's): the cells scroll between them.
+        let (head_w, room_right) = crate::shell::sheet_metrics::row_header_room(sheet);
         let head_h = if sheet.headings { crate::shell::sheet_metrics::column_header_height(sheet) } else { 0.0 };
         let default_column = sheet.default_column;
         let default_row = sheet.default_row;
@@ -3336,14 +3556,24 @@ impl SlideEditor {
         };
         let offset = self.workspace_scroll.offset();
         let (start_x, end_x) = span(content.slide_origin.x, frame_x, &xs, range.first_column, range.last_column, false);
+        // A right to left sheet's columns are turned over in its width (`sheet_view::canvas_size`): the range is as far from the right end as it is from the left in the layout.
+        let direction = ibis_office_base::text_direction::Direction::from_right_to_left(sheet.right_to_left);
+        let (start_x, end_x) = if direction.is_right_to_left() {
+            let left = f32::from(content.slide_origin.x) + frame_x as f32 * scale;
+            let width = super::sheet_view::canvas_size(sheet, shape.frame, scale, &self.resources).0;
+            let turned = |v: f32| left + direction.x(v - left, width);
+            (turned(end_x), turned(start_x))
+        } else {
+            (start_x, end_x)
+        };
         let (start_y, end_y) = span(content.slide_origin.y, frame_y, &ys, range.first_row, range.last_row, true);
 
         if let Some(mut panes) = split_panes {
             let mut ws_x = f32::from(offset.x);
             let mut ws_y = f32::from(offset.y);
-            let ws_w = f32::from(ws.size.width);
+            let ws_w = f32::from(ws.size.width) - room_right;
             let ws_h = f32::from(ws.size.height);
-            let content_w = f32::from(content.size.width);
+            let content_w = f32::from(content.size.width) - room_right;
             let content_h = f32::from(content.size.height);
             let main_axis = |cur_shift: f32, (start, end): (f32, f32), split: f32, head: f32, view: f32, content_sz: f32| -> (f32, f32) {
                 let max_lead = (split - head).max(0.0);
@@ -3406,8 +3636,9 @@ impl SlideEditor {
         let x = if range.last_column < frozen_columns {
             f32::from(offset.x)
         } else {
-            let head = split_x.unwrap_or(head_w);
-            axis(-f32::from(offset.x), (start_x, end_x), head, f32::from(ws.size.width), f32::from(content.size.width))
+            // The cells scroll between the row headers and the frozen columns (at the left of the headers' side, and the right of a sheet that runs right to left).
+            let (head, view) = if sheet.right_to_left { (head_w, split_x.unwrap_or(f32::from(ws.size.width) - room_right)) } else { (split_x.unwrap_or(head_w), f32::from(ws.size.width) - room_right) };
+            axis(-f32::from(offset.x), (start_x, end_x), head, view, f32::from(content.size.width) - room_right)
         };
         let y = if range.last_row < frozen_rows {
             f32::from(offset.y)
@@ -3492,15 +3723,26 @@ impl SlideEditor {
         };
         let start = f32::from(content.slide_origin.x) + (shape.frame.x + col_x) as f32 * scale;
         let end = start + width_px;
+        // A right to left sheet's columns are turned over in its width (`sheet_view::canvas_size`): the span is as far from the right end as it is from the left in the layout.
+        let (start, end) = if sheet.right_to_left {
+            let left = f32::from(content.slide_origin.x) + shape.frame.x as f32 * scale;
+            let width = super::sheet_view::canvas_size(sheet, shape.frame, scale, &self.resources).0;
+            let direction = ibis_office_base::text_direction::Direction::RightToLeft;
+            let turned = |v: f32| left + direction.x(v - left, width);
+            (turned(end), turned(start))
+        } else {
+            (start, end)
+        };
         let (split_x, _) = self.frozen_split(content).unwrap_or((None, None));
-        let head = split_x.unwrap_or(if sheet.headings { row_header_width(sheet) } else { 0.0 });
-        let view = f32::from(ws.size.width);
+        let (room_left, room_right) = crate::shell::sheet_metrics::row_header_room(sheet);
+        let (head, view) = if sheet.right_to_left { (room_left, split_x.unwrap_or(f32::from(ws.size.width) - room_right)) } else { (split_x.unwrap_or(room_left), f32::from(ws.size.width) - room_right) };
         let right_limit = (view - SCROLLBAR_ROOM).max(head);
         let avail_w = (right_limit - head).max(0.0);
         let offset = self.workspace_scroll.offset();
         let mut visible = -f32::from(offset.x);
         if width_px > avail_w {
-            visible = start - head;
+            // Wider than the view: the first column's edge (the right one in a right to left sheet) is put at the header's side.
+            visible = if sheet.right_to_left { end - right_limit } else { start - head };
         } else if start - head < visible {
             visible = start - head;
         } else if end > visible + right_limit {
@@ -3562,7 +3804,7 @@ pub struct CellJump {
 }
 
 impl CellJump {
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<SlideEditor>) -> Self {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
         let name_box = cx.new(|cx| InputState::new(window, cx));
         let goto_input = cx.new(|cx| InputState::new(window, cx));
         let name_box_subscription = cx.subscribe_in(&name_box, window, |this, input, event: &InputEvent, window, cx| match event {
@@ -3788,7 +4030,7 @@ enum Jump {
 }
 
 #[ibis_office_macros::editor_ext(SheetUi2)]
-impl SlideEditor {
+impl BaseEditor {
     /// The bindings of the keys that move about the cells and open ジャンプ.
     pub(crate) fn cell_jump_actions(d: Stateful<Div>, cx: &mut Context<Self>) -> Stateful<Div> {
         d.on_action(cx.listener(|this, _: &GoTo, window, cx| this.open_goto(window, cx)))
@@ -3797,12 +4039,12 @@ impl SlideEditor {
             .on_action(cx.listener(|this, _: &UngroupLines, _, cx| this.group_lines(false, cx)))
             .on_action(cx.listener(|this, _: &JumpCellUp, _, cx| this.jump(Jump::Edge(0, -1), false, cx)))
             .on_action(cx.listener(|this, _: &JumpCellDown, _, cx| this.jump(Jump::Edge(0, 1), false, cx)))
-            .on_action(cx.listener(|this, _: &JumpCellLeft, _, cx| this.jump(Jump::Edge(-1, 0), false, cx)))
-            .on_action(cx.listener(|this, _: &JumpCellRight, _, cx| this.jump(Jump::Edge(1, 0), false, cx)))
+            .on_action(cx.listener(|this, _: &JumpCellLeft, _, cx| this.jump(Jump::Edge(this.arrow_columns(-1), 0), false, cx)))
+            .on_action(cx.listener(|this, _: &JumpCellRight, _, cx| this.jump(Jump::Edge(this.arrow_columns(1), 0), false, cx)))
             .on_action(cx.listener(|this, _: &ExtendJumpUp, _, cx| this.jump(Jump::Edge(0, -1), true, cx)))
             .on_action(cx.listener(|this, _: &ExtendJumpDown, _, cx| this.jump(Jump::Edge(0, 1), true, cx)))
-            .on_action(cx.listener(|this, _: &ExtendJumpLeft, _, cx| this.jump(Jump::Edge(-1, 0), true, cx)))
-            .on_action(cx.listener(|this, _: &ExtendJumpRight, _, cx| this.jump(Jump::Edge(1, 0), true, cx)))
+            .on_action(cx.listener(|this, _: &ExtendJumpLeft, _, cx| this.jump(Jump::Edge(this.arrow_columns(-1), 0), true, cx)))
+            .on_action(cx.listener(|this, _: &ExtendJumpRight, _, cx| this.jump(Jump::Edge(this.arrow_columns(1), 0), true, cx)))
             .on_action(cx.listener(|this, _: &SelectRowStart, _, cx| this.jump(Jump::RowStart, false, cx)))
             .on_action(cx.listener(|this, _: &SelectRowEnd, _, cx|{if !this.formula_edit_command("end",Modifiers::default(),cx){this.jump(Jump::Edge(1,0),false,cx)}}))
             .on_action(cx.listener(|this, _: &ExtendRowEnd, _, cx|{if !this.formula_edit_command("end",Modifiers{shift:true,..Default::default()},cx){this.jump(Jump::Edge(1,0),true,cx)}}))
@@ -3919,6 +4161,21 @@ impl SlideEditor {
     /// Select the cell a key such as Ctrl+→ goes to, or (`extend`) stretch
     /// the selected range's far corner there.
     fn jump(&mut self, jump: Jump, extend: bool, cx: &mut Context<Self>) {
+        // Ctrl and an arrow with a shape selected (not being edited) moves it a pixel, as Excel does (`shell::shape_nudge`), and does not jump the cell cursor (Shift and Ctrl with an arrow is the range's).
+        if let Jump::Edge(dx, dy) = jump
+            && !extend
+            && self.editing.is_none()
+            && !self.selected_ids().is_empty()
+        {
+            let grid = self.current_sheet().map(|(shape, sheet)| {
+                (
+                    crate::shell::shape_nudge::GridLines::Listed(sheet.column_offsets().iter().map(|o| o + shape.frame.x).collect()),
+                    crate::shell::shape_nudge::GridLines::Listed(sheet.row_offsets().iter().map(|o| o + shape.frame.y).collect()),
+                )
+            });
+            self.nudge_selected(crate::shell::shape_nudge::Screen::Workbook, dx as i64, dy as i64, crate::shell::shape_nudge::ArrowKeys { ctrl: true, ..Default::default() }, grid, cx);
+            return;
+        }
         let key=match jump{Jump::First=>Some(("home",true)),Jump::Last=>Some(("end",true)),Jump::RowStart=>Some(("home",false)),Jump::Edge(dx,0) if extend&&dx!=0=>Some((if dx<0{"left"}else{"right"},true)),_=>None};
         if let Some((key,control))=key{if self.formula_edit_command(key,Modifiers{control,shift:extend,..Default::default()},cx){return;}}
         if let Jump::Edge(dx,dy)=jump {if self.formula_reference_key(dx,dy,extend,true,cx){return;}}
@@ -3929,7 +4186,9 @@ impl SlideEditor {
             return;
         };
         let last = |sizes: &[i64]| sizes.len().saturating_sub(1) as u32;
-        let (last_column, last_row) = (last(&sheet.columns), last(&sheet.rows));
+        let (cap_columns, cap_rows) = self.grid_caps();
+        // The limited grid (#273, T18) ends where it ends, not where the allocated lines do.
+        let (last_column, last_row) = (last(&sheet.columns).min(cap_columns - 1), last(&sheet.rows).min(cap_rows - 1));
         // From the far corner when stretching (as `extend_cells`), else from
         // the selected cell's edge on the side it moves to.
         let merged = sheet.merge_at(row, column).unwrap_or(CellRange { first_row: row, first_column: column, last_row: row, last_column: column });
@@ -3972,6 +4231,7 @@ impl SlideEditor {
                 (used.0.min(last_column), used.1.min(last_row))
             }
         };
+        let to = (to.0.min(cap_columns - 1), to.1.min(cap_rows - 1));
         if extend {
             let was_kept = self.selected_ranges().len() > 1;
             if to == (column, row) {
@@ -4067,6 +4327,7 @@ impl SlideEditor {
 
     /// The sheet and cells a reference points to: on the sheet named (by
     /// its tab's name, in any case) or the current one, cut to its grid.
+    // limit-ok: one step: a defined name that stands for another name is refused (returns None) before the call
     pub(crate) fn resolve_reference(&self, reference: &Reference) -> Option<(SlideId, CellRange)> {
         let slides = &self.presentation().slides;
         let slide = match &reference.sheet {
@@ -4095,8 +4356,9 @@ impl SlideEditor {
                 return self.resolve_reference(&target);
             }
         };
-        let last_column = MAX_SHEET_COLUMNS.saturating_sub(1);
-        let last_row = MAX_SHEET_ROWS.saturating_sub(1);
+        let (cap_columns, cap_rows) = self.grid_caps();
+        let last_column = cap_columns.saturating_sub(1);
+        let last_row = cap_rows.saturating_sub(1);
         Some((
             slide.id,
             CellRange {
@@ -4136,7 +4398,7 @@ impl SlideEditor {
     }
 
     /// Ctrl+G or F5 (or ⌘G on Mac): open the ジャンプ dialog.
-    pub(crate) fn open_goto(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn open_goto(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.is_workbook() || self.editing.is_some() {
             return cx.propagate();
         }
@@ -4186,10 +4448,20 @@ impl SlideEditor {
         self.confirm_goto(window, cx);
     }
 
-    /// Special... button: close goto dialog and open Go To Special sidebar panel.
-    pub(crate) fn open_goto_special_from_goto(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.close_goto(window, cx);
+    /// Special... button: Go To Special is a child of the Go To dialog (K0134 P-02): Go To stays behind it and is the open dialog again when the special dialog is cancelled.
+    pub fn open_goto_special_from_goto(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
+        self.open_child_dialog(|_| {});
         self.open_goto_special_panel(cx);
+    }
+
+    /// The Go To dialog as it is behind Go To Special.
+    pub(crate) fn goto_parent_panel(&mut self, cx: &mut Context<Self>) -> Option<crate::shell::chrome::SidebarPanel> {
+        let special = self.sheet_state_mut()?.panels.goto_special.take();
+        let panel = self.goto_panel(cx);
+        if let Some(s) = self.sheet_state_mut() {
+            s.panels.goto_special = special;
+        }
+        panel
     }
 
     /// Collect defined names and history for the Go To dialog.
@@ -4354,7 +4626,7 @@ impl SlideEditor {
 
     /// The ジャンプ dialog (the shared modal dialog): destinations list and 参照先; OK, 特殊 and キャンセル.
     pub(crate) fn goto_panel(&mut self, cx: &mut Context<Self>) -> Option<crate::shell::chrome::SidebarPanel> {
-        if !self.sheet_state().is_some_and(|s| s.jump.goto_open) { return None; }
+        if !self.sheet_state().is_some_and(|s| s.jump.goto_open && s.panels.goto_special.is_none()) { return None; }
         let theme = cx.theme();
         let destinations = self.goto_destinations();
         let current_val = self.wb().jump.goto_input.read(cx).value().trim().to_string();
@@ -4694,8 +4966,8 @@ fn cached_sheet_headers(
             return v.clone();
         }
         let to_px = |origin: f32, at: i64, offset: i64| origin + ((at + offset) as f32 * scale).round();
-        let mut xs: Vec<f32> = sheet.column_offsets().into_iter().map(|o| to_px(origin_x, frame_x, o)).collect();
-        let mut ys: Vec<f32> = sheet.row_offsets().into_iter().map(|o| to_px(origin_y, frame_y, o)).collect();
+        let mut xs: Vec<f32> = sheet.column_offsets().iter().map(|&o| to_px(origin_x, frame_x, o)).collect();
+        let mut ys: Vec<f32> = sheet.row_offsets().iter().map(|&o| to_px(origin_y, frame_y, o)).collect();
         let target_right_px = to_px(origin_x, frame_x, 0) + view_w + 2000.0;
         let target_bottom_px = to_px(origin_y, frame_y, 0) + view_h + 2000.0;
         let last_column_emu: i64 = sheet.columns.iter().sum();

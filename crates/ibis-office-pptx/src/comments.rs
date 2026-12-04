@@ -11,7 +11,7 @@ use ibis_doc_model::{Author, Command, CommentReply, EmuPoint, ShapeId, SlideComm
 
 use crate::shell::chrome::SidebarPanel;
 use crate::shell::comments::{self, CommentFormat, CommentPanelState, CommentPost, CommentThread};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The panel's state: the comments' common one, with the shape (none: the slide) as the place of a new comment.
@@ -37,7 +37,7 @@ fn thread_key(index: usize, c: &SlideComment) -> String {
 }
 
 impl PptxComments {
-    fn index_of(editor: &SlideEditor, key: &str) -> Option<usize> {
+    fn index_of(editor: &BaseEditor, key: &str) -> Option<usize> {
         editor.slide().comments.iter().enumerate().position(|(i, c)| thread_key(i, c) == key)
     }
 }
@@ -51,23 +51,23 @@ pub(crate) fn mark_place(slide: &ibis_doc_model::Slide, c: &SlideComment) -> Emu
 impl CommentFormat for PptxComments {
     type Anchor = Option<ShapeId>;
 
-    fn state(editor: &SlideEditor) -> Option<&CommentsPanel> { editor.pptx()?.comments.as_ref() }
-    fn state_mut(editor: &mut SlideEditor) -> Option<&mut CommentsPanel> { editor.pptx_mut()?.comments.as_mut() }
-    fn install(editor: &mut SlideEditor, state: CommentsPanel) {
+    fn state(editor: &BaseEditor) -> Option<&CommentsPanel> { editor.pptx()?.comments.as_ref() }
+    fn state_mut(editor: &mut BaseEditor) -> Option<&mut CommentsPanel> { editor.pptx_mut()?.comments.as_mut() }
+    fn install(editor: &mut BaseEditor, state: CommentsPanel) {
         if let Some(s) = editor.pptx_mut() { s.comments = Some(state); }
     }
-    fn close_others(editor: &mut SlideEditor) {
+    fn close_others(editor: &mut BaseEditor) {
         editor.shape_edit.gradient_panel = None; editor.shape_edit.shadow_panel = None; editor.shape_edit.glow_panel = None; editor.shape_edit.paragraph_panel = None; editor.shape_edit.size_panel = None; editor.shape_edit.insets_panel = None;
         editor.shape_edit.find = None; editor.shape_edit.crop_panel = None; editor.shape_edit.frame_panel = None; editor.shape_edit.header_footer = None;
         if let Some(s) = editor.pptx_mut() {
             s.timing_panel = None; s.section_panel = None;          editor.shape_edit.chart_panel = None; 
         }
     }
-    fn close(editor: &mut SlideEditor) {
+    fn close(editor: &mut BaseEditor) {
         if let Some(s) = editor.pptx_mut() { s.comments = None; }
     }
 
-    fn threads(editor: &SlideEditor) -> Vec<CommentThread> {
+    fn threads(editor: &BaseEditor) -> Vec<CommentThread> {
         editor
             .slide()
             .comments
@@ -81,7 +81,7 @@ impl CommentFormat for PptxComments {
             .collect()
     }
 
-    fn active_thread(editor: &SlideEditor) -> Option<String> {
+    fn active_thread(editor: &BaseEditor) -> Option<String> {
         if let Some(key) = Self::state(editor).and_then(|s| s.active.clone()) {
             return Some(key);
         }
@@ -89,13 +89,13 @@ impl CommentFormat for PptxComments {
         editor.slide().comments.iter().enumerate().find(|(_, c)| c.shape == Some(shape)).map(|(i, c)| thread_key(i, c))
     }
 
-    fn new_prompt(_editor: &SlideEditor, anchor: Option<&Option<ShapeId>>) -> SharedString {
+    fn new_prompt(_editor: &BaseEditor, anchor: Option<&Option<ShapeId>>) -> SharedString {
         crate::shell::i18n::text(if matches!(anchor, Some(Some(_))) { "shell.comments.new-shape" } else { "shell.comments.new-slide" })
     }
 
     fn idle_hint() -> Option<&'static str> { Some("shell.comments.hint-insert") }
 
-    fn add(editor: &mut SlideEditor, shape: &Option<ShapeId>, text: &str, cx: &mut Context<SlideEditor>) -> bool {
+    fn add(editor: &mut BaseEditor, shape: &Option<ShapeId>, text: &str, cx: &mut Context<BaseEditor>) -> bool {
         let (author, created) = author_and_time();
         // On a shape its mark follows the shape; else the slide's top left.
         let position = shape.is_none().then(|| EmuPoint::new(0, 0));
@@ -103,14 +103,14 @@ impl CommentFormat for PptxComments {
         editor.change_comments(|c| c.push(comment), cx)
     }
 
-    fn reply(editor: &mut SlideEditor, thread: &str, text: &str, cx: &mut Context<SlideEditor>) -> bool {
+    fn reply(editor: &mut BaseEditor, thread: &str, text: &str, cx: &mut Context<BaseEditor>) -> bool {
         let Some(index) = Self::index_of(editor, thread) else { return false };
         let (author, created) = author_and_time();
         let reply = CommentReply { id: comments::new_guid(), author, created, text: text.to_string() };
         editor.change_comments(|c| { if let Some(c) = c.get_mut(index) { c.replies.push(reply) } }, cx)
     }
 
-    fn edit(editor: &mut SlideEditor, thread: &str, post: &str, text: &str, cx: &mut Context<SlideEditor>) -> bool {
+    fn edit(editor: &mut BaseEditor, thread: &str, post: &str, text: &str, cx: &mut Context<BaseEditor>) -> bool {
         let (Some(index), Ok(n)) = (Self::index_of(editor, thread), post.parse::<usize>()) else { return false };
         editor.change_comments(
             |c| {
@@ -125,27 +125,27 @@ impl CommentFormat for PptxComments {
         )
     }
 
-    fn set_resolved(editor: &mut SlideEditor, thread: &str, resolved: bool, cx: &mut Context<SlideEditor>) {
+    fn set_resolved(editor: &mut BaseEditor, thread: &str, resolved: bool, cx: &mut Context<BaseEditor>) {
         let Some(index) = Self::index_of(editor, thread) else { return };
         editor.change_comments(|c| { if let Some(c) = c.get_mut(index) { c.resolved = resolved } }, cx);
     }
 
-    fn delete(editor: &mut SlideEditor, thread: &str, cx: &mut Context<SlideEditor>) {
+    fn delete(editor: &mut BaseEditor, thread: &str, cx: &mut Context<BaseEditor>) {
         let Some(index) = Self::index_of(editor, thread) else { return };
         editor.change_comments(|c| { if index < c.len() { c.remove(index); } }, cx);
     }
 
-    fn goto(editor: &mut SlideEditor, thread: &str, cx: &mut Context<SlideEditor>) {
+    fn goto(editor: &mut BaseEditor, thread: &str, cx: &mut Context<BaseEditor>) {
         let Some(shape) = Self::index_of(editor, thread).and_then(|i| editor.slide().comments[i].shape) else { return };
         if editor.pptx().is_some() {
-            editor.shape_edit.selection = vec![shape];
+            editor.set_selection(vec![shape]);
         }
         cx.notify();
     }
 }
 
 #[ibis_office_macros::editor_ext(Comments)]
-impl SlideEditor {
+impl BaseEditor {
     /// 挿入 > コメント: the panel, its field for a comment on the selected shape (or the slide).
     pub fn open_slide_comments(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);

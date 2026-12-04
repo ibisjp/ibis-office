@@ -11,7 +11,7 @@ use ibis_doc_model::{AltText, Command, ShapeId, SlideId};
 
 use crate::shape_state::ContextPopup;
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 pub struct AltTextPanel {
@@ -23,7 +23,7 @@ pub struct AltTextPanel {
     pub(crate) initial_decorative: bool,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_alt_text_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
         let slide = self.current_slide;
@@ -243,11 +243,9 @@ impl SlideEditor {
                     this.open_alt_text_panel_context_menu(event.position, window, cx);
                 }),
             )
-            .child(
-                crate::chrome::checkbox_button("alt-text-decorative",t("pptx.alt-text.decorative"),decorative,false,cx.listener(|this, _, _, cx| {
+            .child(crate::chrome::checkbox_row("", vec![(crate::chrome::checkbox_button("alt-text-decorative",t("pptx.alt-text.decorative"),decorative,false,cx.listener(|this, _, _, cx| {
                         this.toggle_alt_text_decorative(cx);
-                    })),
-            );
+                    }))).into_any_element()]));
 
         if decorative {
             body = body.child(

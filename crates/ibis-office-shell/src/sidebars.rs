@@ -20,7 +20,7 @@ use ibis_formats::Kind;
 
 use crate::chrome::{Handler, MenuEntry, MenuItem};
 use crate::commands::CommandRegistry;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::i18n;
 use crate::menu_context::{ContextState, ObjectKind};
 
@@ -61,7 +61,7 @@ pub enum Availability {
 
 type Available = fn(&ContextState) -> Availability;
 /// Given the definition's id.
-type Open = fn(&mut SlideEditor, &'static str, &mut gpui_kit::Window, &mut gpui_kit::Context<SlideEditor>);
+type Open = fn(&mut BaseEditor, &'static str, &mut gpui_kit::Window, &mut gpui_kit::Context<BaseEditor>);
 
 pub struct SidebarDef {
     /// Also the id of the command that stands for it in the Window menu and the menu search.
@@ -89,6 +89,10 @@ pub struct SidebarDef {
 // What a row needs of the selection (`SidebarDef::available`).
 pub fn always(_: &ContextState) -> Availability {
     Availability::Enabled
+}
+/// The AIアシスタント's row: only where there is an AIアシスタント (the browser's has one when the host stands in for the AI, K0110).
+pub fn ai_assistant(_: &ContextState) -> Availability {
+    if crate::ai::available() { Availability::Enabled } else { Availability::Disabled("sidebar.reason.unavailable") }
 }
 pub fn picture(s: &ContextState) -> Availability {
     if s.objects.contains(&ObjectKind::Picture) { Availability::Enabled } else { Availability::Disabled("sidebar.reason.picture") }
@@ -119,11 +123,15 @@ pub fn master(s: &ContextState) -> Availability {
 }
 
 /// The screen opens the pane itself (`FormatEditor::open_sidebar`): a pane without a command on that screen.
-pub fn by_format(this: &mut SlideEditor, id: &'static str, window: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<SlideEditor>) {
+pub fn by_format(this: &mut BaseEditor, id: &'static str, window: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<BaseEditor>) {
     crate::format::with_format!(this, open_sidebar(this, id, window, cx));
 }
+/// AIアシスタント (#229): the panel the shell itself draws in the right pane (no screen has a panel function for it).
+pub fn open_ai_assistant(this: &mut BaseEditor, _: &'static str, window: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<BaseEditor>) {
+    this.toggle_ai_panel(window, cx);
+}
 /// The comments pane is the one the title row's コメントを表示 button toggles (each screen's own).
-pub fn open_comments(this: &mut SlideEditor, _: &'static str, window: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<SlideEditor>) {
+pub fn open_comments(this: &mut BaseEditor, _: &'static str, window: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<BaseEditor>) {
     if let Some((_, handler)) = crate::format::with_format!(this, show_comments(this)) {
         handler(this, window, cx);
     }
@@ -150,12 +158,12 @@ pub fn of(kind: Kind) -> &'static [SidebarDef] {
 impl SidebarDef {
     /// The pane is one of the Window menu's rows.
     pub fn listed(&self) -> bool {
-        self.kind == SidebarKind::Pane
+        self.kind == SidebarKind::Pane && (self.id != "sidebar.ai-assistant" || crate::ai::available())
     }
 
     /// The menu row that stands for the sidebar, made from the command that opens it (its handler, check mark and
     /// shortcut) under the sidebar's own id.
-    pub(crate) fn menu_item(&self, editor: &SlideEditor, state: &ContextState, reg: &CommandRegistry) -> MenuItem {
+    pub(crate) fn menu_item(&self, editor: &BaseEditor, state: &ContextState, reg: &CommandRegistry) -> MenuItem {
         let base = self.cmd.and_then(|id| reg.entry(id)).and_then(|e| match e {
             MenuEntry::Item(item) => Some(item),
             _ => None,
@@ -177,6 +185,17 @@ impl SidebarDef {
         }
         if item.shortcut.is_none() {
             item.shortcut = self.shortcut;
+        }
+        if self.id == "sidebar.ai-assistant" {
+            item.shortcut = Some(crate::ai::panel::shortcut());
+            item.checked = editor.ai_panel_is_open();
+        } else if let Some(inner) = item.handler.clone() {
+            // Another sidebar chosen: the AIアシスタント, which takes the right pane while it is open, gives it up.
+            let handler: Handler = std::rc::Rc::new(move |this, window, cx| {
+                this.ai_panel = None;
+                inner(this, window, cx)
+            });
+            item.handler = Some(handler);
         }
         if self.id == "sidebar.comments" {
             item.checked = crate::format::with_format!(editor, show_comments(editor)).is_some_and(|(shown, _)| shown);
@@ -200,7 +219,7 @@ impl SidebarDef {
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The right pane's button / 表示 > サイドバー: show or hide the pane. What it is for is the format's choice
     /// (`FormatEditor::sidebar_toggled`).
     pub fn toggle_sidebar(&mut self, window: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<Self>) {

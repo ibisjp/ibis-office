@@ -47,6 +47,7 @@ fn unneeded_rel(kind: &str) -> bool {
 
 /// Copy part `from` of `src` into `dest` (a new name like it), with the
 /// parts it relates to (not those left behind), once each (`copies`).
+// limit-ok: walks the XML of a package that `Package::read` checked
 fn copy_across(src: &Package, from: &str, dest: &mut Package, copies: &mut HashMap<String, String>) -> Result<String, Error> {
     if let Some(done) = copies.get(from) {
         return Ok(done.clone());

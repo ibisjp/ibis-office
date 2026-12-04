@@ -11,11 +11,11 @@
 
 use gpui_kit::*;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(ViewMode)]
-impl SlideEditor {
+impl BaseEditor {
     /// Word: ページの左右移動モードかどうか (DOCX-VIEW-008).
     pub(crate) fn is_page_movement_side_to_side(&self) -> bool {
         self.doc_state().is_some_and(|s| s.page_movement_side_to_side)

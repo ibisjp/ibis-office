@@ -121,3 +121,21 @@ fn renders_synthetic_stamp_and_marker() {
         }
     )));
 }
+
+/// #254: the DocuWorks binders of the Fujifilm's sample set (`test/docuworks/test_xbd_ver{8,9,10}.xbd`; not in the repository). The test is skipped where the files are not.
+fn binder_sample(name: &str) -> Option<Vec<u8>> {
+    let root = std::env::var_os("IBIS_DOCUWORKS_DIR").map(std::path::PathBuf::from).unwrap_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/docuworks"));
+    std::fs::read(root.join(name)).ok()
+}
+
+#[test]
+fn k254_a_binder_gives_the_pages_of_its_documents_in_order() {
+    for name in ["test_xbd_ver8.xbd", "test_xbd_ver9.xbd", "test_xbd_ver10.xbd"] {
+        let Some(bytes) = binder_sample(name) else { continue };
+        let document = Document::open(bytes.as_slice()).unwrap();
+        let pages = document.pages().unwrap();
+        assert_eq!(pages.len(), 2, "{name}");
+        assert_eq!(pages.iter().map(|p| p.document).collect::<Vec<_>>(), [0, 1], "{name}");
+        assert!(pages.iter().all(|p| p.width > 0 && p.height > 0), "{name}");
+    }
+}

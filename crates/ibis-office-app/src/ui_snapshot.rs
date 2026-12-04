@@ -33,7 +33,7 @@
 //! `goto:'Sheet 2'!B3:C4`), `type:<text>` (type the text into what has
 //! the keys, such as the name box after a `click` on it) and `open:<path>`
 //! (open the file as 開く… does, adding it to the recent files; set `HOME`
-//! to keep the real list untouched).
+//! to keep the real list untouched). A comma inside a step is written `\,` (`type:1\,5` types 1,5).
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -41,9 +41,26 @@ use std::rc::Rc;
 use gpui_kit::component::Root;
 use gpui_kit::*;
 
-use crate::SlideEditor;
+use crate::BaseEditor;
 use crate::pptx::ext::*;
 use crate::xlsx::ext::*;
+
+/// The steps of `--steps`: split at the commas that are not escaped (`\,` is a comma of the step's own text).
+fn split_steps(steps: &str) -> Vec<String> {
+    let mut out = vec![String::new()];
+    let mut chars = steps.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' if chars.peek() == Some(&',') => {
+                chars.next();
+                out.last_mut().unwrap().push(',');
+            }
+            ',' => out.push(String::new()),
+            _ => out.last_mut().unwrap().push(c),
+        }
+    }
+    out
+}
 
 /// Open `document` (a presentation and the name of its file) in the editor,
 /// or the start view without one, and
@@ -58,12 +75,12 @@ pub(crate) fn run(
     let (_platform, mut cx) = crate::export::headless_app();
     cx.allow_parking();
     cx.update(crate::init);
-    let editor: Rc<RefCell<Option<Entity<SlideEditor>>>> = Rc::default();
+    let editor: Rc<RefCell<Option<Entity<BaseEditor>>>> = Rc::default();
     let slot = editor.clone();
     let window = cx
         .open_window(size(px(1280.), px(800.)), move |window, app| {
             let view = app.new(|cx| {
-                let mut editor = SlideEditor::new(ibis_doc_model::Presentation::new(), window, cx);
+                let mut editor = BaseEditor::new(ibis_doc_model::Presentation::new(), window, cx);
                 if let Some((presentation, name)) = document {
                     editor.load(presentation, name, window, cx);
                 }
@@ -85,7 +102,7 @@ pub(crate) fn run(
         }
     };
     draw(&mut cx);
-    for (n, step) in steps.split(',').map(str::trim).enumerate() {
+    for (n, step) in split_steps(steps).iter().map(|s| s.trim()).enumerate() {
         let middle = cx.update(|app| editor.read(app).workspace_bounds.map(|b| b.center()));
         let middle = middle.unwrap_or(point(px(640.), px(400.)));
         cx.update_window(window.into(), |_, window, app| {
@@ -159,6 +176,7 @@ pub(crate) fn run(
                 editor.update(app, |e, cx| {
                     if let Some(show) = e.slideshow_mut() {
                         show.anim_at = at;
+                        show.picture_ms = at.map(|_| ibis_office_pptx::slideshow::COMPARE_VIDEO_PICTURE_MS);
                     }
                     cx.notify();
                 });
@@ -173,6 +191,7 @@ pub(crate) fn run(
                 window.dispatch_event(PlatformInput::MouseMove(hover), app);
             } else if let Some(path) = step.strip_prefix("save-as:") {
                 // Save as 名前を付けて保存 does, without its dialog.
+                // save-entry-ok: the snapshot tool writes a file for a picture of the window, not a user's save
                 if let Err(err) = editor.update(app, |e, _| e.save_to(path.into(), window)) {
                     eprintln!("{step}: {err}");
                 }

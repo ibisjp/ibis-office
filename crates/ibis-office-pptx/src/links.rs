@@ -15,7 +15,7 @@ use gpui_kit::*;
 use crate::shell::palette::rgb;
 use ibis_doc_model::{CharacterFormat, Command, EmuPoint, ShapeId, ShapeKind, SlideId, SlideLink};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// What the link goes on.
@@ -81,7 +81,7 @@ pub(crate) fn link_tooltip_of_cell(slide: &ibis_doc_model::Slide, shape: ShapeId
 }
 
 #[ibis_office_macros::editor_ext(Links)]
-impl SlideEditor {
+impl BaseEditor {
     /// ⌘K: the panel for the text selected (while editing) or the shape selected.
     pub fn slide_open_link_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let target = match self.text_editing() {
@@ -150,6 +150,7 @@ impl SlideEditor {
     }
 
     /// The link chosen in the panel, if one is.
+    // limit-ok: not recursion: the lint takes the callers below this method for its body
     fn slide_chosen_link(&self, cx: &App) -> Option<SlideLink> {
         let p = self.pptx()?.link_panel.as_ref()?;
         if p.web {
@@ -587,7 +588,7 @@ impl SlideEditor {
 
 
 #[ibis_office_macros::editor_ext(Links2)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn slide_hyperlink_context_entry(&self)->crate::shell::chrome::MenuEntry{
         use crate::shell::chrome::MenuItem;
         let link=self.selected_ids().first().and_then(|id|link_of_shape(self.slide(),*id));

@@ -16,6 +16,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
         ("shell::k0029_shape_pane_is_shared_xlsx_pptx", sheet_and_slide_use_the_shared_pane),
         ("shell::k0029_shape_pane_is_shared_docx", docx_uses_the_shared_pane),
+        ("shell::k0107_gradient_checkbox_xlsx_pptx", gradient_checkbox_xlsx_pptx),
         ("shell::k0027_shape_menu_first_item_xlsx_pptx", sheet_and_slide_menu),
         ("shell::k0027_shape_menu_first_item_docx", docx_menu),
         ("shell::k0057_rotation_row_turns_the_shape_xlsx_pptx", sheet_and_slide_rotation),
@@ -245,7 +246,7 @@ fn docx_menu() {
             });
         }
         s.right_click(point);
-        assert!(s.with(|e, _| e.doc_state().unwrap().shape_selected), "{label}: the text box is selected");
+        assert!(s.with(|e, _| e.shape_is_selected()), "{label}: the text box is selected");
         let entries = s.with(|e, _| e.doc_popup_entries());
         let handler = first_is_shape_format(&entries, label);
         s.update(|e, w, cx| {
@@ -313,4 +314,40 @@ fn docx_rotation() {
     s.settle();
     let info = s.with(|e, _| e.text_box_near(at)).expect("the text box");
     assert_eq!(info.geometry[4], "45", "the pane shows the turn the box has now");
+}
+
+/// K0107: the 装飾 tab's グラデーション check box turns on and off on the sheet's pane and the slide's: ON makes a gradient fill (and stays
+/// checked), OFF makes a solid fill again; the sections are expanded when the pane opens.
+fn gradient_checkbox_xlsx_pptx() {
+    use super::button_probe as buttons;
+    for kind in [ibis_formats::Kind::Workbook, ibis_formats::Kind::Presentation] {
+        let _probe = buttons::Probe::new();
+        let (mut s, index) = new_file(kind);
+        let id = s.with(|e, _| e.slide().shapes[index].id);
+        s.update(|e, _, cx| {
+            e.set_selection(vec![id]);
+            e.sidebar_open = true;
+            cx.notify();
+        });
+        if kind == ibis_formats::Kind::Workbook {
+            s.update(|e, w, cx| e.open_sheet_frame_panel(w, cx));
+        }
+        s.settle();
+        let tab = buttons::all().into_iter().find(|k| k.contains("shape-format-tabs") && k.ends_with(", 1)")).unwrap_or_else(|| panic!("{kind:?}: the decoration tab"));
+        buttons::click(&mut s, &tab);
+        s.settle();
+        // The sections are expanded at first: the gradient's check box is drawn without opening it.
+        let enable = buttons::all().into_iter().find(|k| k.contains("shape-effect-enable") && k.ends_with(", 0)")).unwrap_or_else(|| panic!("{kind:?}: the gradient check box is drawn (the section is expanded)"));
+        assert!(!matches!(fill_of(&mut s, index), Fill::Linear { .. }));
+        buttons::click(&mut s, &enable);
+        s.settle();
+        assert!(matches!(fill_of(&mut s, index), Fill::Linear { .. }), "{kind:?}: ON makes a gradient");
+        // The check box stays on (the second press turns it off).
+        buttons::click(&mut s, &enable);
+        s.settle();
+        assert!(matches!(fill_of(&mut s, index), Fill::Solid(_)), "{kind:?}: OFF makes a solid fill");
+        buttons::click(&mut s, &enable);
+        s.settle();
+        assert!(matches!(fill_of(&mut s, index), Fill::Linear { .. }), "{kind:?}: ON again");
+    }
 }

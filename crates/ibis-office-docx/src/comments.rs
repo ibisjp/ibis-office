@@ -12,7 +12,7 @@ use ibis_doc_model::{Block, FlowDocument, FlowPos};
 
 use crate::shell::chrome::SidebarPanel;
 use crate::shell::comments::{self, CommentFormat, CommentPanelState, CommentPost, CommentThread};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 
 // Who writes and when is shared with the other formats' comments (shell/comments.rs).
 pub use crate::shell::comments::comment_author;
@@ -29,7 +29,7 @@ fn comment_text(blocks: &[Block]) -> String {
     blocks.iter().filter_map(|b| if let Block::Paragraph(p) = b { Some(p.text()) } else { None }).collect::<Vec<_>>().join("\n")
 }
 /// Calculate the render position `(page, y)` of the anchor of comment `comment_id`.
-pub(crate) fn comment_anchor_position(editor: &SlideEditor, doc: &FlowDocument, comment_id: u32) -> (usize, f32) {
+pub(crate) fn comment_anchor_position(editor: &BaseEditor, doc: &FlowDocument, comment_id: u32) -> (usize, f32) {
     if let Some((from, _)) = flow_command::comment_range(doc, comment_id) {
         let lines = editor.flow_lines_arc();
         for l in lines.iter() {
@@ -56,7 +56,7 @@ impl DocxComments {
     fn number(id: &str) -> Option<u32> { id.parse().ok() }
 
     /// The thread that the comment at the caret belongs to.
-    fn at_caret(editor: &SlideEditor) -> Option<String> {
+    fn at_caret(editor: &BaseEditor) -> Option<String> {
         let caret = editor.doc_state()?.caret?;
         let doc = editor.flow()?;
         let id = flow_command::comment_at_pos(doc, caret)?;
@@ -67,12 +67,12 @@ impl DocxComments {
 impl CommentFormat for DocxComments {
     type Anchor = (FlowPos, FlowPos);
 
-    fn state(editor: &SlideEditor) -> Option<&CommentState> { editor.doc_state()?.comments.as_ref() }
-    fn state_mut(editor: &mut SlideEditor) -> Option<&mut CommentState> { editor.doc_state_mut()?.comments.as_mut() }
-    fn install(editor: &mut SlideEditor, state: CommentState) {
+    fn state(editor: &BaseEditor) -> Option<&CommentState> { editor.doc_state()?.comments.as_ref() }
+    fn state_mut(editor: &mut BaseEditor) -> Option<&mut CommentState> { editor.doc_state_mut()?.comments.as_mut() }
+    fn install(editor: &mut BaseEditor, state: CommentState) {
         if let Some(s) = editor.doc_state_mut() { s.comments = Some(state); }
     }
-    fn close_others(editor: &mut SlideEditor) {
+    fn close_others(editor: &mut BaseEditor) {
         if let Some(state) = editor.doc_state_mut() {
             state.tab_edit = None;
             state.find = None;
@@ -85,11 +85,11 @@ impl CommentFormat for DocxComments {
             state.table_size = None;
         }
     }
-    fn close(editor: &mut SlideEditor) {
+    fn close(editor: &mut BaseEditor) {
         if let Some(s) = editor.doc_state_mut() { s.comments = None; }
     }
 
-    fn threads(editor: &SlideEditor) -> Vec<CommentThread> {
+    fn threads(editor: &BaseEditor) -> Vec<CommentThread> {
         let Some(doc) = editor.flow() else { return Vec::new() };
         let mut parents: Vec<_> = doc.comments.iter().filter(|c| c.parent.is_none()).collect();
         parents.sort_by(|a, b| {
@@ -115,17 +115,17 @@ impl CommentFormat for DocxComments {
             .collect()
     }
 
-    fn active_thread(editor: &SlideEditor) -> Option<String> {
+    fn active_thread(editor: &BaseEditor) -> Option<String> {
         Self::state(editor)?.active.clone().or_else(|| Self::at_caret(editor))
     }
 
-    fn new_prompt(_editor: &SlideEditor, _anchor: Option<&(FlowPos, FlowPos)>) -> SharedString {
+    fn new_prompt(_editor: &BaseEditor, _anchor: Option<&(FlowPos, FlowPos)>) -> SharedString {
         crate::shell::i18n::text("shell.comments.new-selection")
     }
 
     fn idle_hint() -> Option<&'static str> { Some("shell.comments.hint-select-text") }
 
-    fn add(editor: &mut SlideEditor, &(from, to): &(FlowPos, FlowPos), text: &str, cx: &mut Context<SlideEditor>) -> bool {
+    fn add(editor: &mut BaseEditor, &(from, to): &(FlowPos, FlowPos), text: &str, cx: &mut Context<BaseEditor>) -> bool {
         let who = comment_author();
         let Some(commands) = editor.flow().and_then(|doc| flow_command::add_comment(doc, from, to, &who, text)) else { return false };
         let keep = editor.text_selection();
@@ -141,32 +141,32 @@ impl CommentFormat for DocxComments {
         ran
     }
 
-    fn reply(editor: &mut SlideEditor, thread: &str, text: &str, cx: &mut Context<SlideEditor>) -> bool {
+    fn reply(editor: &mut BaseEditor, thread: &str, text: &str, cx: &mut Context<BaseEditor>) -> bool {
         let who = comment_author();
         let Some(id) = Self::number(thread) else { return false };
         let Some(commands) = editor.flow().and_then(|doc| flow_command::reply_comment(doc, id, &who, text)) else { return false };
         editor.run_flow(commands, cx)
     }
 
-    fn edit(editor: &mut SlideEditor, _thread: &str, post: &str, text: &str, cx: &mut Context<SlideEditor>) -> bool {
+    fn edit(editor: &mut BaseEditor, _thread: &str, post: &str, text: &str, cx: &mut Context<BaseEditor>) -> bool {
         let Some(id) = Self::number(post) else { return false };
         let Some(command) = editor.flow().and_then(|doc| flow_command::edit_comment(doc, id, text)) else { return false };
         editor.run_flow(vec![command], cx)
     }
 
-    fn set_resolved(editor: &mut SlideEditor, thread: &str, resolved: bool, cx: &mut Context<SlideEditor>) {
+    fn set_resolved(editor: &mut BaseEditor, thread: &str, resolved: bool, cx: &mut Context<BaseEditor>) {
         let Some(id) = Self::number(thread) else { return };
         let Some(command) = editor.flow().map(|doc| flow_command::resolve_comment(doc, id, resolved)) else { return };
         editor.run_flow(vec![command], cx);
     }
 
-    fn delete(editor: &mut SlideEditor, thread: &str, cx: &mut Context<SlideEditor>) {
+    fn delete(editor: &mut BaseEditor, thread: &str, cx: &mut Context<BaseEditor>) {
         let Some(id) = Self::number(thread) else { return };
         let Some(command) = editor.flow().and_then(|d| flow_command::delete_comment(d, id)) else { return };
         editor.run_flow(vec![command], cx);
     }
 
-    fn goto(editor: &mut SlideEditor, thread: &str, cx: &mut Context<SlideEditor>) {
+    fn goto(editor: &mut BaseEditor, thread: &str, cx: &mut Context<BaseEditor>) {
         let Some(id) = Self::number(thread) else { return };
         if let Some((from, to)) = editor.flow().and_then(|doc| flow_command::comment_range(doc, id)) {
             editor.jump_to_range(from, to, cx);
@@ -175,7 +175,7 @@ impl CommentFormat for DocxComments {
 }
 
 #[ibis_office_macros::editor_ext(Comments)]
-impl SlideEditor {
+impl BaseEditor {
     /// 挿入 > コメント: the panel, its field for a comment on the selection.
     pub fn open_comments(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let anchor = self.ordered_selection().filter(|(a, b)| a != b);

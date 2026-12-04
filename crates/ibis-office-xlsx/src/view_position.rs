@@ -13,7 +13,7 @@ use std::borrow::Cow;
 use gpui_kit::*;
 use ibis_doc_model::{CellRange, Presentation, Sheet, SheetViewPosition, SlideId};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The scale in pixels per EMU, and the sheet's frame offset.
@@ -23,7 +23,7 @@ struct Geometry {
 }
 
 #[ibis_office_macros::editor_ext(ViewPosition)]
-impl SlideEditor {
+impl BaseEditor {
     fn view_geometry(&self, sheet: &Sheet, frame: (i64, i64)) -> Geometry {
         let zoom = sheet.zoom.map_or(1.0, |z| z as f32 / 100.0);
         Geometry { scale: zoom * self.px_per_inch_at_100() / ibis_doc_model::EMU_PER_INCH as f32, frame }
@@ -101,6 +101,25 @@ impl SlideEditor {
         }
         let Some(offset) = self.sheet_state_mut().and_then(|s| s.pending_view_scroll.take()) else { return };
         self.workspace_scroll.set_offset(offset);
+    }
+
+    /// A sheet that runs right to left opens at its right end, where column A is (the first time; after that its scroll is the one it was left at).
+    pub(crate) fn start_right_to_left_sheet(&mut self) {
+        let Some(workspace) = self.workspace_bounds else { return };
+        let slide = self.current_slide;
+        if !self.current_sheet().is_some_and(|(_, sheet)| sheet.right_to_left) {
+            return;
+        }
+        if self.sheet_state().is_none_or(|s| s.sheet_scrolls.contains_key(&slide) || s.pending_view_scroll.is_some()) {
+            return;
+        }
+        let Some(content) = self.workspace_content() else { return };
+        let offset = self.workspace_scroll.offset();
+        let at = point((workspace.size.width - content.size.width).min(px(0.0)), offset.y);
+        self.workspace_scroll.set_offset(at);
+        if let Some(state) = self.sheet_state_mut() {
+            state.sheet_scrolls.insert(slide, at);
+        }
     }
 
     /// The position each sheet is in now: its selection from the sheet state (when the sheet was ever selected in) and its scroll

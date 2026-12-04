@@ -11,7 +11,7 @@ use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// Something the list offers.
@@ -134,7 +134,7 @@ pub(crate) fn call_at(text: &str, caret: usize) -> Option<(String, usize)> {
 }
 
 #[ibis_office_macros::editor_ext(Autocomplete)]
-impl SlideEditor {
+impl BaseEditor {
     fn completion_names(&self) -> (Vec<String>, Vec<String>) {
         let names = self.presentation().workbook.as_ref().map(|w| w.names.iter().map(|n| n.name.clone()).collect()).unwrap_or_default();
         let tables = self.presentation().slides.iter().filter_map(ibis_doc_model::sheet_calc::sheet_of_slide).flat_map(|s| s.tables.iter().map(|t| t.name.clone())).collect();

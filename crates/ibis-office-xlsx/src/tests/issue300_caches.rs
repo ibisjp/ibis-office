@@ -6,7 +6,6 @@
 //! caches is the window drawn from caches emptied first (`release_layouts`).
 
 use super::SheetSteps;
-use crate::ext::*;
 use crate::shell::scenario::Scenario;
 
 const BOOK: &str = "test/benchmark/coffee-chain-sales-report.xlsx";
@@ -78,7 +77,7 @@ pub(crate) fn timing() {
         v.sort_by(|a, b| a.partial_cmp(b).unwrap());
         v[v.len() / 2]
     };
-    let mut frame = |s: &mut Scenario, cold: bool| {
+    let frame = |s: &mut Scenario, cold: bool| {
         if cold {
             crate::sheet_view::release_layouts();
         }
@@ -87,7 +86,7 @@ pub(crate) fn timing() {
         s.settle();
         t.elapsed().as_secs_f64() * 1000.0
     };
-    drop(frame(&mut s, false));
+    let _ = frame(&mut s, false);
     let warm = median((0..30).map(|_| frame(&mut s, false)).collect());
     let cold = median((0..30).map(|_| frame(&mut s, true)).collect());
     eprintln!("ISSUE300-TIMING xlsx_frame_kept={warm:.2}ms xlsx_frame_after_release={cold:.2}ms");

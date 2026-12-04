@@ -428,7 +428,7 @@ pub fn styled_with_table(sheet: &Sheet, table: &ibis_doc_model::SheetTable, them
     let Some(info) = &table.style else { return out };
     let fallback;
     let theme = if theme.is_empty() {
-        fallback = crate::new_file::theme_colours();
+        fallback = crate::new_file::theme_365_model().0;
         crate::theme::Theme::from_colors(&fallback)
     } else {
         crate::theme::Theme::from_colors(theme)

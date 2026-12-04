@@ -19,7 +19,7 @@ pub(crate) fn a_file_saved_on_the_third_sheet_opens_on_it() {
     let folder = crate::shell::scenario::repo_root().join("target/issue214");
     std::fs::create_dir_all(&folder).unwrap();
     let work = folder.join("excel-style.xlsx");
-    std::fs::copy(crate::shell::scenario::repo_root().join("test/editing/active-tab-excel-style.xlsx"), &work).unwrap();
+    std::fs::copy(crate::shell::scenario::fixture("test/editing/active-tab-excel-style.xlsx"), &work).unwrap();
     let mut s = Scenario::open(work.to_str().unwrap());
     s.size(1200., 720.);
     let ids = ids(&mut s);

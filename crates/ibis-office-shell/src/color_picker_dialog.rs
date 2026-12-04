@@ -6,7 +6,7 @@ use super::{
     chrome,
     color_editor::{self, ColorAction, ColorEditorState},
     color_palette::PickColor,
-    editor::SlideEditor,
+    editor::BaseEditor,
     i18n::text,
 };
 use gpui_kit::{
@@ -25,7 +25,7 @@ struct ColorPickerDialogState {
     error: bool,
     _subscription: Subscription,
 }
-impl SlideEditor {
+impl BaseEditor {
     fn color_picker_state(&self) -> Option<Shared> {
         self.document_memory.get::<Option<Shared>>(KEY).flatten()
     }
@@ -73,7 +73,8 @@ impl SlideEditor {
         }));
         self.document_memory.set(KEY, Some(state));
         self.sidebar_open = true;
-        self.dialog = Default::default();
+        // A child of the dialog or panel whose colour dropdown it was opened from (K0134): that one stays drawn behind it.
+        self.open_child_dialog(|_| {});
         cx.notify();
     }
     pub fn change_color_picker(&mut self, action: ColorAction, w: &mut Window, cx: &mut Context<Self>) {
@@ -92,7 +93,9 @@ impl SlideEditor {
             self.sidebar_open = state.borrow().sidebar;
         }
         self.document_memory.set(KEY, None::<Shared>);
-        self.dialog = Default::default();
+        if !self.close_child_dialog() {
+            self.dialog = Default::default();
+        }
         self.focus_handle.focus(w, cx);
         cx.notify();
     }

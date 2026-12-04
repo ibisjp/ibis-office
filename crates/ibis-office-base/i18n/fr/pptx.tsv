@@ -1,0 +1,2716 @@
+# ibisOffice UI text (French) : pptx. clé<TAB>texte (shell/i18n.rs).
+pptx.text.wrap	Renvoyer le texte dans la forme
+pptx.text.autofit-none	Ne pas ajuster automatiquement
+pptx.text.autofit-shrink	Réduire le texte en cas de débordement
+pptx.text.autofit-resize-shape	Redimensionner la forme pour ajuster le texte
+pptx.text.columns	Colonnes
+pptx.text.columns.1	1 colonne
+pptx.text.columns.2	2 colonnes
+pptx.text.columns.3	3 colonnes
+pptx.text.columns.4	4 colonnes
+pptx.text.columns.spacing	Espacement
+pptx.text.columns.spacing.0	0 cm
+pptx.text.columns.spacing.0-5cm	0,5 cm
+pptx.text.columns.spacing.1cm	1 cm
+pptx.text.columns.spacing.2cm	2 cm
+pptx.text.indent	Retrait
+pptx.text.indent.first-line	Retrait de première ligne
+pptx.text.indent.hanging	Retrait négatif
+pptx.text.indent.none	Aucun retrait
+pptx.text.tabs	Taquets de tabulation
+pptx.text.tabs.default	Tabulations par défaut (2 cm)
+pptx.text.tabs.clear	Effacer toutes les tabulations
+pptx.text.insets-none	Aucune marge interne
+pptx.text.insets-default	Marges internes par défaut
+pptx.text.insets-custom	Marges internes et échelle du texte…
+pptx.paragraph-copy	Copier la mise en forme du paragraphe
+pptx.paragraph-paste	Coller la mise en forme du paragraphe
+pptx.format-copy	Copier la mise en forme du texte
+pptx.format-paste	Coller la mise en forme du texte
+pptx.crop.custom	Paramètres de rognage…
+image.file	Importer depuis l'ordinateur
+pptx.line	Ligne
+pptx.arrow	Flèche
+pptx.double-arrow	Flèche double
+pptx.connector.bent	Connecteur en coude
+pptx.connector.bent-arrow	Connecteur en coude avec flèche
+pptx.connector.bent-double-arrow	Connecteur en coude à double flèche
+pptx.connector.curved	Connecteur courbe
+pptx.connector.curved-arrow	Connecteur courbe avec flèche
+pptx.connector.curved-double-arrow	Connecteur courbe à double flèche
+pptx.line.freehand	Forme libre : gribouillage
+pptx.lines-and-connectors	Lignes et connecteurs
+pptx.section.apply	Appliquer
+pptx.section.cancel	Annuler
+pptx.slide-size.apply	Appliquer
+pptx.slide-size.cancel	Annuler
+pptx.insets.apply	Appliquer
+pptx.insets.cancel	Annuler
+pptx.frame.apply	Appliquer
+pptx.frame.cancel	Annuler
+pptx.crop.apply	Appliquer
+pptx.crop.cancel	Annuler
+pptx.gradient.apply	Appliquer
+pptx.gradient.cancel	Annuler
+pptx.gradient.add	Ajouter un arrêt
+pptx.gradient.remove-first	Supprimer le premier arrêt
+pptx.gradient.remove-last	Supprimer le dernier arrêt
+pptx.glow.apply	Appliquer
+pptx.glow.cancel	Annuler
+pptx.shadow.apply	Appliquer
+pptx.shadow.cancel	Annuler
+pptx.timing.auto	Automatiquement
+pptx.timing.click	Au clic
+pptx.timing.apply	Appliquer
+pptx.timing.cancel	Annuler
+pptx.text-outline.none	Aucun contour
+pptx.text-outline.black	Noir
+pptx.text-outline.white	Blanc
+pptx.text-outline.red	Rouge
+pptx.text-outline.blue	Bleu
+pptx.text-outline.yellow	Jaune
+pptx.text-outline.green	Vert
+pptx.text-outline.weight	Épaisseur
+pptx.text-outline.0-5pt	0,5 pt
+pptx.text-outline.1pt	1 pt
+pptx.text-outline.1-5pt	1,5 pt
+pptx.text-outline.2-25pt	2,25 pt
+pptx.text-outline.3pt	3 pt
+pptx.text-outline.4-5pt	4,5 pt
+pptx.text-outline.6pt	6 pt
+pptx.frame.settings	Taille et position…
+pptx.paragraph.settings	Options d'espacement des lignes et des paragraphes…
+pptx.paragraph.default	Par défaut
+pptx.paragraph.multiple	Multiple
+pptx.paragraph.points	Exactement
+pptx.paragraph.apply	Appliquer
+pptx.paragraph.cancel	Annuler
+pptx.find-case	Respecter la casse
+pptx.find-word	Rechercher uniquement les mots entiers
+pptx.find-next	Rechercher le suivant
+pptx.find-previous	Rechercher le précédent
+pptx.replace-one	Remplacer
+pptx.replace-all	Remplacer tout
+pptx.center.h	Aligner au centre
+pptx.center.v	Centrer verticalement
+pptx.distribute.h	Répartir horizontalement
+pptx.distribute.v	Répartir verticalement
+text.superscript	Exposant
+text.subscript	Indice
+text.spacing-very-tight	Espacement des caractères : très serré
+text.spacing-tight	Espacement des caractères : serré
+text.spacing-normal	Espacement des caractères : normal
+text.spacing-loose	Espacement des caractères : large
+text.spacing-very-loose	Espacement des caractères : très large
+pptx.text.character-spacing	Espacement des caractères
+pptx.spacing.very-tight	Très serré (-3 pt)
+pptx.spacing.tight	Serré (-1,5 pt)
+pptx.spacing.normal	Normal (0 pt)
+pptx.spacing.loose	Large (+3 pt)
+pptx.spacing.very-loose	Très large (+6 pt)
+text.caps	Tout en majuscules
+text.small-caps	Petites majuscules
+pptx.text.case	Modifier la casse
+pptx.case.sentence	Phrase
+pptx.case.lower	minuscules
+pptx.case.upper	MAJUSCULES
+pptx.case.title	Mettre en majuscule la première lettre de chaque mot
+pptx.case.toggle	iNVERSER LA CASSE
+pptx.fill.custom	Options du dégradé linéaire…
+pptx.background.custom	Options du dégradé linéaire d'arrière-plan…
+pptx.fill.custom-path	Options du dégradé de chemin…
+pptx.background.custom-path	Options du dégradé de chemin d'arrière-plan…
+pptx.fill.custom-pattern	Options de la trame…
+pptx.background.custom-pattern	Options de la trame d'arrière-plan…
+pptx.fill.picture	Image…
+pptx.background.picture	Image d'arrière-plan…
+pptx.glow.custom	Options de lueur…
+pptx.shadow.custom	Options d'ombre…
+pptx.picture.convert-to-shape	Convertir en forme
+pptx.picture.color	Couleur de l'image
+pptx.picture.color.none	Aucun effet de couleur
+pptx.picture.color.grayscale	Niveaux de gris
+pptx.picture.color.sepia	Sépia
+pptx.picture.color.blue	Bleu (monochrome)
+pptx.picture.color.green	Vert (monochrome)
+pptx.picture.color.red	Rouge (monochrome)
+pptx.picture.color.transparent-white	Définir la couleur transparente (blanc)
+pptx.picture.color.transparent-black	Définir la couleur transparente (noir)
+pptx.picture.color.transparent-clear	Rétablir la couleur transparente
+pptx.picture.remove-background	Supprimer l'arrière-plan (couleur transparente)
+pptx.picture.reset-colors	Réinitialiser les effets de couleur de l'image
+pptx.picture.correction	Corrections de l'image (luminosité et contraste)
+pptx.picture.lum.normal	Normal (luminosité 0 %, contraste 0 %)
+pptx.picture.lum.bright-p40	Luminosité : +40 %
+pptx.picture.lum.bright-p20	Luminosité : +20 %
+pptx.picture.lum.bright-m20	Luminosité : -20 %
+pptx.picture.lum.bright-m40	Luminosité : -40 %
+pptx.picture.lum.contrast-p40	Contraste : +40 %
+pptx.picture.lum.contrast-p20	Contraste : +20 %
+pptx.picture.lum.contrast-m20	Contraste : -20 %
+pptx.picture.lum.contrast-m40	Contraste : -40 %
+pptx.picture.lum.bright-contrast-high	Luminosité : +20 %, contraste : +20 %
+pptx.picture.lum.bright-contrast-low	Luminosité : -20 %, contraste : -20 %
+pptx.picture.artistic-effect	Effets artistiques
+pptx.picture.artistic.none	Aucun
+pptx.picture.artistic.marker	Marqueur
+pptx.picture.artistic.chalk-sketch	Croquis à la craie
+pptx.picture.artistic.crisscross-etching	Gravure hachurée
+pptx.picture.artistic.pencil-grayscale	Crayon en niveaux de gris
+pptx.picture.artistic.pencil-sketch	Croquis au crayon
+pptx.picture.artistic.line-drawing	Dessin au trait
+pptx.picture.artistic.watercolor-sponge	Aquarelle à l'éponge
+pptx.picture.artistic.paint-brush	Pinceau
+pptx.picture.artistic.paint-strokes	Traits de peinture
+pptx.picture.artistic.blur	Flou
+pptx.picture.artistic.glow-diffused	Lueur diffuse
+pptx.picture.artistic.glow-edges	Contours lumineux
+pptx.picture.artistic.glass	Verre
+pptx.picture.artistic.pastels-smooth	Pastels estompés
+pptx.picture.artistic.plastic-wrap	Film plastique
+pptx.picture.artistic.mosaic-bubbles	Bulles en mosaïque
+pptx.picture.artistic.texturizer	Texturiseur
+pptx.picture.artistic.film-grain	Grain de film
+pptx.picture.artistic.cutout	Découpage
+pptx.picture.artistic.photocopy	Photocopie
+pptx.picture.artistic.cement	Ciment
+pptx.picture.artistic.light-screen	Écran lumineux
+pptx.reset-slide	Réinitialiser la diapositive
+pptx.reset-placement	Réinitialiser la position de l'espace réservé
+pptx.section.add	Ajouter une section…
+pptx.section.rename	Renommer…
+pptx.section.fold	Réduire/Développer
+pptx.section.move-up	Déplacer la section vers le haut
+pptx.section.move-down	Déplacer la section vers le bas
+pptx.section.remove	Supprimer la section
+pptx.slide-size.standard	Standard (4:3)
+pptx.slide-size.wide	Grand écran (16:9)
+pptx.slide-size.custom	Taille de diapositive personnalisée…
+background.reset	Rétablir le thème
+table.merge	Fusionner les cellules (cellules sélectionnées avec Maj+clic)
+table.split	Scinder les cellules
+transition.none	Aucune
+transition.on-click	Au clic de souris
+transition.timing	Options de minutage…
+transition.all	Appliquer à toutes les diapositives
+pptx.section-actions	Saisie de section
+pptx.slide-size-actions	Saisie de la taille de diapositive
+pptx.insets-actions	Saisie des marges internes
+pptx.frame-actions	Saisie de la taille et de la position
+pptx.crop-actions	Saisie du rognage
+pptx.glow-actions	Saisie de la lueur
+pptx.shadow-actions	Saisie de l'ombre
+pptx.timing-actions	Saisie du minutage
+pptx.text-outline	Contour du texte
+pptx.paragraph-actions	Saisie de l'espacement des paragraphes
+pptx.paragraph.font-align	Taille de police et alignement
+pptx.find-menu	Actions de recherche et remplacement
+pptx.format-copy-menu	Copier/coller la mise en forme
+pptx.text-body	Zone de texte
+pptx.text.shadow	Ombre du texte
+pptx.shadow	Ombre externe
+pptx.glow	Lueur
+pptx.reflection	Reflet
+pptx.soft-edge	Bords progressifs
+pptx.bevel	Biseau
+pptx.3d-rotation	Rotation 3D
+pptx.3d-depth	Profondeur 3D
+pptx.sections	Sections
+pptx.slide-size	Taille de diapositive (conserver la taille des formes)
+pptx.new-slide-layout	Nouvelle diapositive avec disposition
+pptx.fill-gradients	Dégradé
+pptx.fill-patterns	Trame
+pptx.stroke-caps	Type de terminaison
+pptx.stroke-compound	Type composé
+pptx.new-slide.blank	Nouvelle diapositive
+pptx.motion	Mouvement
+pptx.normal-view	Affichage Normal
+pptx.grid-view	Trieuse de diapositives
+pptx.reading-view	Mode Lecture
+pptx.reading.slide-count	Diapositive {current} sur {total}
+pptx.notes	Afficher les notes du présentateur
+pptx.new-slide	Nouvelle diapositive
+pptx.duplicate-slide	Dupliquer la diapositive
+pptx.delete-slide	Supprimer la diapositive
+pptx.skip-slide	Masquer la diapositive
+pptx.transition	Modifier la transition
+pptx.background	Modifier l'arrière-plan
+pptx.theme	Modifier le thème
+pptx.edit-theme	Modifier le thème
+pptx.rotate.right	Pivoter de 90° vers la droite
+pptx.rotate.left	Pivoter de 90° vers la gauche
+pptx.rotate.flip-h	Retourner horizontalement
+pptx.rotate.flip-v	Retourner verticalement
+pptx.group	Grouper
+pptx.ungroup	Dissocier
+pptx.layout	Appliquer une disposition
+pptx.order	Ordre
+pptx.align	Aligner
+pptx.distribute	Répartir
+pptx.center	Centrer sur la page
+pptx.rotate	Pivoter
+pptx.chrome.no-name	(Sans nom)
+pptx.common.circle	Cercle
+pptx.chrome.square	Carré
+pptx.chrome.pattern-fill	Remplissage en trame
+pptx.chrome.gradient-fill	Remplissage en dégradé
+pptx.chrome.baseline	Ligne de base
+pptx.chrome.black-white-25-percent	Noir et blanc · 25 %
+pptx.chrome.black-white-50-percent	Noir et blanc · 50 %
+pptx.chrome.black-white-75-percent	Noir et blanc · 75 %
+pptx.chrome.black-white-horizontal-lines	Noir et blanc · lignes horizontales
+pptx.chrome.black-white-vertical-lines	Noir et blanc · lignes verticales
+pptx.chrome.black-white-diagonal-grid	Noir et blanc · quadrillage diagonal
+pptx.chrome.rows-columns	Lignes et colonnes
+pptx.chrome.none-timing-only	Aucun (minutage uniquement)
+pptx.chrome.line-weight	Épaisseur de trait
+pptx.chrome.border-weight	Épaisseur de bordure
+pptx.chrome.border-style	Style de bordure
+pptx.chrome.solid	Continu
+pptx.chrome.dotted-round	Pointillés (ronds)
+pptx.chrome.long-dash	Tirets longs
+pptx.chrome.long-dash-dot	Tirets longs et points
+pptx.chrome.dashed-fine	Tirets (fins)
+pptx.chrome.dotted-square	Pointillés (carrés)
+pptx.chrome.dash-dot-fine	Tiret-point (fin)
+pptx.chrome.dash-dot-dot-fine	Tiret-point-point (fin)
+pptx.chrome.no-border	Aucune bordure
+pptx.chrome.theme-fonts	Polices du thème
+pptx.chrome.highlight-color	Couleur de surlignage
+pptx.common.fill	Remplissage
+pptx.chrome.format-options-sidebar	Options de mise en forme (volet latéral)
+pptx.chrome.animations	Animations
+pptx.chrome.animations-motion	Animations (mouvement)
+pptx.chrome.crop-picture	Rogner l'image
+pptx.chrome.reset-crop	Réinitialiser le rognage
+pptx.chrome.replace-picture	Remplacer l'image
+pptx.chrome.begin-arrow	Flèche de début
+pptx.chrome.end-arrow	Flèche de fin
+pptx.chrome.dashed	· Tireté
+pptx.chrome.fill-line	Remplissage et trait
+pptx.chrome.slide-size	Taille de diapositive
+pptx.crop-panel.enter-finite-numbers-left-right	Saisissez des nombres finis ; la somme gauche + droite, et la somme haut + bas, doivent chacune être inférieure à 100 %.
+pptx.crop-panel.keeps-picture-frame-negative	Conserve le cadre de l'image. Les valeurs négatives ajoutent des marges.
+pptx.crop-panel.left-percent	Gauche
+pptx.crop-panel.top-percent	Haut
+pptx.crop-panel.right-percent	Droite
+pptx.crop-panel.bottom-percent	Bas
+pptx.crop-panel.crop-picture	Rogner l'image
+pptx.crop-panel.unit	Unité
+pptx.crop-panel.size	Taille : {width} x {height}
+pptx.editing.click-drag-place-text-box	Cliquez ou faites glisser pour placer une zone de texte (Échap pour annuler)
+pptx.editing.drag-place-shape-shift-square	Faites glisser pour placer une forme (Maj pour un carré/cercle, Échap pour annuler)
+pptx.misc.drag-draw-line-shift-45	Faites glisser pour tracer une ligne (Maj pour des pas de 45°, Échap pour annuler)
+pptx.editing.group	Groupe
+pptx.find.match-case	✓ Respecter la casse
+pptx.find.whole-words	✓ Mots entiers
+pptx.frame-panel.height-width-must-0-1584	La hauteur et la largeur doivent être comprises entre 0 et 1584 cm, la position entre -1584 et 1584 cm, et la rotation est un angle en degrés.
+pptx.frame-panel.height-cm	Hauteur
+pptx.frame-panel.width-cm	Largeur
+pptx.frame-panel.scale-height-percent	Échelle de hauteur
+pptx.frame-panel.scale-width-percent	Échelle de largeur
+pptx.frame-panel.rotation-degrees	Rotation
+pptx.frame-panel.horizontal-position-cm-top-left	Position horizontale
+pptx.frame-panel.vertical-position-cm-top-left	Position verticale
+pptx.frame-panel.size-position	Taille et position
+pptx.glow-panel.target-shape-has-changed-reopen	La forme cible a changé. Rouvrez les paramètres.
+pptx.glow-panel.enter-radius-0-169093-20055118	Saisissez un rayon compris entre 0 et 169093,20055118 pt, une couleur RVB à 6 chiffres et une intensité de 0 à 100 %.
+pptx.glow-panel.glow-cannot-saved-selected-shape	Cette lueur ne peut pas être enregistrée pour la forme sélectionnée.
+pptx.glow-panel.radius-pt	Rayon
+pptx.gradient-panel.color-rgb-rrggbb	Couleur
+pptx.gradient-panel.intensity-percent	Opacité
+pptx.gradient-panel.horizontal-lines	Lignes horizontales
+pptx.gradient-panel.vertical-lines	Lignes verticales
+pptx.gradient-panel.light-horizontal-lines	Lignes horizontales claires
+pptx.gradient-panel.light-vertical-lines	Lignes verticales claires
+pptx.gradient-panel.dark-horizontal-lines	Lignes horizontales foncées
+pptx.gradient-panel.dark-vertical-lines	Lignes verticales foncées
+pptx.gradient-panel.narrow-horizontal-lines	Lignes horizontales serrées
+pptx.gradient-panel.narrow-vertical-lines	Lignes verticales serrées
+pptx.gradient-panel.dashed-horizontal-lines	Lignes horizontales en tirets
+pptx.gradient-panel.dashed-vertical-lines	Lignes verticales en tirets
+pptx.gradient-panel.cross	Croix
+pptx.gradient-panel.large-grid	Grand quadrillage
+pptx.gradient-panel.small-grid	Petit quadrillage
+pptx.gradient-panel.dotted-grid	Quadrillage pointillé
+pptx.gradient-panel.downward-diagonal	Diagonale descendante
+pptx.gradient-panel.upward-diagonal	Diagonale montante
+pptx.gradient-panel.light-downward-diagonal	Diagonale descendante claire
+pptx.gradient-panel.light-upward-diagonal	Diagonale montante claire
+pptx.gradient-panel.dark-downward-diagonal	Diagonale descendante foncée
+pptx.gradient-panel.dark-upward-diagonal	Diagonale montante foncée
+pptx.gradient-panel.wide-downward-diagonal	Diagonale descendante large
+pptx.gradient-panel.wide-upward-diagonal	Diagonale montante large
+pptx.gradient-panel.dashed-downward-diagonal	Diagonale descendante en tirets
+pptx.gradient-panel.dashed-upward-diagonal	Diagonale montante en tirets
+pptx.gradient-panel.diagonal-cross	Croix diagonale
+pptx.gradient-panel.small-checker-board	Petit damier
+pptx.gradient-panel.large-checker-board	Grand damier
+pptx.gradient-panel.small-confetti	Petits confettis
+pptx.gradient-panel.large-confetti	Grands confettis
+pptx.gradient-panel.horizontal-brick	Briques horizontales
+pptx.gradient-panel.diagonal-brick	Briques diagonales
+pptx.gradient-panel.solid-diamond	Losanges pleins
+pptx.gradient-panel.outlined-diamond	Losanges contournés
+pptx.gradient-panel.dotted-diamond	Losanges pointillés
+pptx.gradient-panel.plaid	Tartan
+pptx.gradient-panel.sphere	Sphère
+pptx.gradient-panel.weave	Tissage
+pptx.gradient-panel.divot	Motte
+pptx.gradient-panel.shingle	Bardeaux
+pptx.gradient-panel.trellis	Treillis
+pptx.gradient-panel.zig-zag	Zigzag
+pptx.gradient-panel.target-has-changed-reopen-settings	La cible a changé. Rouvrez les paramètres.
+pptx.gradient-panel.enter-6-digit-rgb-color	Saisissez une couleur RVB à 6 chiffres et une opacité de 0 à 100 %.
+pptx.gradient-panel.enter-position-intensity-0-100	Saisissez une position et une intensité de 0 à 100 %, une couleur RVB à 6 chiffres, et une mise au point de -2147483,648 à 2147483,647 %.
+pptx.gradient-panel.enter-angle-0-more-less	Saisissez un angle égal ou supérieur à 0 et inférieur à 360 degrés, une position et une opacité de 0 à 100 %, et une couleur RVB à 6 chiffres.
+pptx.gradient-panel.fill-cannot-saved-selected-target	Ce remplissage ne peut pas être enregistré pour la cible sélectionnée.
+pptx.gradient-panel.path-gradient	Dégradé de chemin
+pptx.gradient-panel.linear-gradient	Dégradé linéaire
+pptx.gradient-panel.not-supported	Non pris en charge
+pptx.gradient-panel.focus-left-percent	Mise au point gauche
+pptx.gradient-panel.focus-top-percent	Mise au point haut
+pptx.gradient-panel.focus-right-percent	Mise au point droite
+pptx.gradient-panel.focus-bottom-percent	Mise au point bas
+pptx.gradient-panel.angle-degrees	Angle
+pptx.gradient-panel.foreground	Premier plan
+pptx.gradient-panel.position-percent	Position
+pptx.gradient-panel.select-type	Type
+pptx.insets-panel.enter-finite-number-0-more	Saisissez un nombre fini égal ou supérieur à 0 pour les marges.
+pptx.paragraph-panel.target-text-has-changed-confirm	Le texte cible a changé. Validez votre saisie et rouvrez le volet.
+pptx.insets-panel.enter-text-scale-1-100	Saisissez une échelle de texte de 1 à 100 %, ou laissez vide pour conserver la valeur actuelle.
+pptx.insets-panel.text-scale-cannot-changed-target	L'échelle du texte ne peut pas être modifiée pour cette cible. Les paramètres n'ont pas été appliqués.
+pptx.insets-panel.left-cm	Gauche
+pptx.insets-panel.top-cm	Haut
+pptx.insets-panel.right-cm	Droite
+pptx.insets-panel.bottom-cm	Bas
+pptx.insets-panel.text-zoom-percent-blank-keep	Échelle du texte
+pptx.insets-panel.internal-margins-text-zoom	Marges internes et zoom du texte
+pptx.insets-panel.columns	Colonnes
+pptx.insets-panel.column-spacing-cm	Espacement des colonnes
+pptx.insets-panel.enter-columns-1-16	Saisissez de 1 à 16 pour le nombre de colonnes et un nombre égal ou supérieur à 0 pour l'espacement.
+pptx.mod.fit-slide-window	Ajuster la diapositive à la fenêtre
+pptx.notes.click-add-notes	Cliquez pour ajouter des notes
+pptx.misc.enter-line-spacing-multiple	Saisissez un multiple d'interligne supérieur à 0 (jusqu'à 10) ou en pt, et un espacement avant/après de 0 à 4000 pt.
+pptx.paragraph-panel.default-line-spacing	Interligne par défaut
+pptx.paragraph-panel.exactly-pt	Exactement
+pptx.paragraph-panel.alignment-mixed-font-sizes-keep	Alignement des polices de tailles mixtes
+pptx.paragraph-panel.line-spacing-value	Valeur d'interligne
+pptx.paragraph-panel.before-pt	Avant
+pptx.paragraph-panel.after-pt	Après
+pptx.paragraph-panel.start-at	Commencer au numéro
+pptx.paragraph-panel.invalid-start-at	Le numéro de départ doit être un entier compris entre 1 et 32767
+pptx.misc.line-paragraph-spacing	Espacement des lignes et des paragraphes
+pptx.section-panel.new-section	Nouvelle section
+pptx.section-panel.slide-structure-has-changed	La structure des diapositives a changé. Validez votre saisie et rouvrez le volet.
+pptx.section-panel.enter-name	Saisissez un nom
+pptx.section-panel.default-section	Section par défaut
+pptx.section-panel.cannot-apply-because-original	Impossible d'appliquer, car l'original ne peut pas être conservé à l'enregistrement
+pptx.shadow-panel.enter-blur-distance-0-169093	Saisissez un flou et une distance compris entre 0 et 169093,20055118 pt, un angle égal ou supérieur à 0 et inférieur à 360 degrés, une couleur RVB à 6 chiffres et une intensité de 0 à 100 %.
+pptx.shadow-panel.outer-shadow-cannot-saved-selected	Cette ombre externe ne peut pas être enregistrée pour la forme sélectionnée.
+pptx.shadow-panel.blur-pt	Flou
+pptx.shadow-panel.distance-pt	Distance
+pptx.size-panel.width-cm	Largeur cm
+pptx.size-panel.height-cm	Hauteur cm
+pptx.size-panel.enter-width-height-between-2	Saisissez une largeur et une hauteur comprises entre 2,54 et 142,24 cm.
+pptx.size-panel.keeps-position-size-shapes	Conserve la position et la taille des formes
+pptx.size-panel.custom-slide-size	Taille de diapositive personnalisée
+pptx.slideshow.end-slide-show-click-exit	Fin du diaporama. Cliquez pour quitter.
+pptx.links.next-slide	Diapositive suivante
+pptx.slideshow.last-slide	(Dernière diapositive)
+pptx.slideshow.no-notes	(Aucune note)
+pptx.timing-panel.enter-finite-numbers-duration-0	Saisissez des nombres finis : durée de 0 à 4294967,295 s, passage automatique de 0 à 2147483,647 s.
+pptx.timing-panel.target-slide-transition-settings	La diapositive ou les paramètres de transition cibles ont changé. Rouvrez le volet.
+pptx.timing-panel.timing-deleted-slide	Minutage de la diapositive supprimée
+pptx.timing-panel.transition-duration-s	Durée de la transition
+pptx.timing-panel.mouse-click	✓ Au clic de souris
+pptx.timing-panel.mouse-click-2	Au clic de souris
+pptx.timing-panel.after	✓ Après
+pptx.timing-panel.after-2	Après
+pptx.timing-panel.advance-after-s	Passer après
+pptx.chrome.strikethrough	Barré
+pptx.goto.section	Section
+pptx.chrome.add-stop	Ajouter un arrêt
+pptx.chrome.find-whole-words-only	Rechercher uniquement les mots entiers
+pptx.chrome.standard-4-3	Standard (4:3)
+pptx.chrome.widescreen-16-9	Grand écran (16:9)
+pptx.chrome.gradient	Dégradé
+pptx.chrome.pattern	Trame
+pptx.chrome.picture	Image
+pptx.chrome.order	Ordre
+pptx.chrome.no-color	Aucune couleur
+pptx.chrome.border-style-2	Style de bordure
+pptx.chrome.border-color	Couleur de bordure
+pptx.chart-actions	Saisie des données du graphique
+pptx.chart.apply	Appliquer
+pptx.chart.cancel	Annuler
+pptx.chart.data	Modifier les données…
+pptx.chart.data-quick	Modifier les données (rapide)…
+pptx.insert-chart.column	Histogramme groupé
+pptx.insert-chart.stacked-column	Histogramme empilé
+pptx.insert-chart.percent-stacked-column	Histogramme empilé à 100 %
+pptx.insert-chart.3d-clustered-column	Histogramme groupé 3D
+pptx.insert-chart.3d-stacked-column	Histogramme empilé 3D
+pptx.insert-chart.3d-percent-stacked-column	Histogramme empilé 3D à 100 %
+pptx.insert-chart.3d-column	Histogramme 3D
+pptx.insert-chart.bar	Barres groupées
+pptx.insert-chart.stacked-bar	Barres empilées
+pptx.insert-chart.percent-stacked-bar	Barres empilées à 100 %
+pptx.insert-chart.3d-clustered-bar	Barres groupées 3D
+pptx.insert-chart.3d-stacked-bar	Barres empilées 3D
+pptx.insert-chart.3d-percent-stacked-bar	Barres empilées 3D à 100 %
+pptx.insert-chart.line	Courbes
+pptx.insert-chart.stacked-line	Courbes empilées
+pptx.insert-chart.percent-stacked-line	Courbes empilées à 100 %
+pptx.insert-chart.3d-line	Courbes 3D
+pptx.insert-chart.area	Aires
+pptx.insert-chart.stacked-area	Aires empilées
+pptx.insert-chart.percent-stacked-area	Aires empilées à 100 %
+pptx.insert-chart.3d-area	Aires 3D
+pptx.insert-chart.3d-stacked-area	Aires empilées 3D
+pptx.insert-chart.3d-percent-stacked-area	Aires empilées 3D à 100 %
+pptx.insert-chart.pie	Secteurs
+pptx.insert-chart.3d-pie	Secteurs 3D
+pptx.insert-chart.doughnut	Anneau
+pptx.insert-chart.scatter	Nuage de points
+pptx.insert-chart.scatter-smooth	Nuage de points avec courbes lissées
+pptx.insert-chart.scatter-lines	Nuage de points avec droites
+pptx.insert-chart.bubble	Bulles
+pptx.insert-chart.combo-column-line	Histogramme groupé - courbe
+pptx.insert-chart.combo-column-line-secondary	Histogramme groupé - courbe sur axe secondaire
+pptx.insert-chart.combo-area-column	Aires empilées - histogramme groupé
+chart.labels.value	Afficher les valeurs
+chart.labels.none	Aucun
+chart.labels.center	Centré
+chart.labels.inside-end	À l'intérieur, en bout
+chart.labels.inside-base	À l'intérieur, à la base
+chart.labels.outside-end	En bout, à l'extérieur
+chart.labels.above	Au-dessus
+chart.labels.below	En dessous
+chart.labels.left	Gauche
+chart.labels.right	Droite
+chart.labels.best-fit	Ajustement optimal
+chart.labels.content-menu	Options d'étiquette
+chart.labels.show-value	Valeur
+chart.labels.show-category	Nom de la catégorie
+chart.labels.show-series-name	Nom de la série
+chart.labels.show-percent	Pourcentage
+chart.title.none	Aucun
+chart.title.above	Au-dessus du graphique
+chart.legend.none	Aucune
+chart.legend.right	Droite
+chart.legend.top	Haut
+chart.legend.left	Gauche
+chart.legend.bottom	Bas
+pptx.chart.title-menu	Titre du graphique
+pptx.chart.legend-menu	Légende
+pptx.chart.labels-menu	Étiquettes de données
+pptx.chart.axis-settings	Paramètres des axes
+pptx.chart.axis-menu	Axe
+pptx.chart.val-axis	Axe vertical (valeurs)
+pptx.chart.cat-axis	Axe horizontal (catégories)
+pptx.chart.axis.min	Minimum
+pptx.chart.axis.min-auto	Automatique
+pptx.chart.axis.min-0	Fixé à 0
+pptx.chart.axis.max	Maximum
+pptx.chart.axis.max-auto	Automatique
+pptx.chart.axis.max-100	100
+pptx.chart.axis.max-1000	1 000
+pptx.chart.axis.major	Unité principale
+pptx.chart.axis.major-auto	Automatique
+pptx.chart.axis.major-10	10
+pptx.chart.axis.major-20	20
+pptx.chart.axis.major-50	50
+pptx.chart.axis.major-100	100
+pptx.chart.axis.display-units	Unités d'affichage
+pptx.chart.axis.disp-none	Aucune
+pptx.chart.axis.disp-hundreds	Centaines
+pptx.chart.axis.disp-thousands	Milliers
+pptx.chart.axis.disp-millions	Millions
+pptx.chart.axis.disp-billions	Milliards
+pptx.chart.axis.log-scale	Échelle logarithmique
+pptx.chart.axis.reversed	Valeurs en ordre inverse
+pptx.chart.trendline-menu	Courbe de tendance
+pptx.chart.trendline.none	Aucune
+pptx.chart.trendline.linear	Linéaire
+pptx.chart.trendline.exp	Exponentielle
+pptx.chart.trendline.log	Logarithmique
+pptx.chart.trendline.poly	Polynomiale
+pptx.chart.trendline.power	Puissance
+pptx.chart.trendline.moving-avg	Moyenne mobile
+pptx.chart.trendline.disp-eq	Afficher l'équation sur le graphique
+pptx.chart.trendline.disp-rsqr	Afficher la valeur de R² sur le graphique
+pptx.chart.error-bars-menu	Barres d'erreur
+pptx.chart.error-bars.none	Aucune
+pptx.chart.error-bars.std-err	Erreur type
+pptx.chart.error-bars.fixed	Valeur fixe
+pptx.chart.error-bars.percent	Pourcentage
+pptx.chart.error-bars.std-dev	Écart type
+pptx.chart.error-bars.both	Les deux
+pptx.chart.error-bars.plus	Plus
+pptx.chart.error-bars.minus	Moins
+pptx.chart.error-bars.end-cap	Afficher la terminaison
+pptx.chart.series-format-menu	Format de la série
+pptx.chart.plot-area-menu	Format de la zone de traçage
+pptx.chart.series.fill	Remplissage de la série
+pptx.chart.series.outline	Contour de la série
+pptx.chart.series.marker	Marqueurs
+pptx.chart.marker.none	Aucun
+pptx.chart.marker.circle	Cercle
+pptx.chart.marker.square	Carré
+pptx.chart.marker.diamond	Losange
+pptx.chart.marker.triangle	Triangle
+pptx.chart.stroke.0-75	0,75 pt
+pptx.chart.stroke.1-5	1,5 pt
+pptx.chart.stroke.2-25	2,25 pt
+pptx.chart.stroke.3-0	3 pt
+pptx.chart.stroke.4-5	4,5 pt
+pptx.chart.stroke.6-0	6 pt
+pptx.chart.plot-area.fill	Remplissage de la zone de traçage
+pptx.chart.no-series	Aucune série
+pptx.chart.style-menu	Styles de graphique
+pptx.chart.style.none	Aucun style
+pptx.chart.style.1	Style 1
+pptx.chart.style.2	Style 2
+pptx.chart.style.3	Style 3
+pptx.chart.style.4	Style 4
+pptx.chart.style.5	Style 5
+pptx.chart.style.6	Style 6
+pptx.chart.style.7	Style 7
+pptx.chart.style.8	Style 8
+pptx.chart.palette-menu	Couleurs du graphique
+pptx.chart.palette.1	Multicolore 1
+pptx.chart.palette.2	Multicolore 2
+pptx.chart.palette.3	Multicolore 3
+pptx.chart.palette.4	Multicolore 4
+pptx.chart.palette.5	Monochrome 1
+pptx.chart.palette.6	Monochrome 2
+pptx.chart.palette.7	Monochrome 3
+pptx.chart.palette.8	Monochrome 4
+pptx.chart.palette.9	Monochrome 5
+pptx.chart.palette.10	Monochrome 6
+pptx.chart.first-angle-menu	Angle de la première part
+pptx.chart.first-angle.0	0°
+pptx.chart.first-angle.45	45°
+pptx.chart.first-angle.90	90°
+pptx.chart.first-angle.180	180°
+pptx.chart.first-angle.270	270°
+pptx.chart.hole-size-menu	Taille du trou de l'anneau
+pptx.chart.hole-size.25	25 %
+pptx.chart.hole-size.50	50 %
+pptx.chart.hole-size.75	75 %
+pptx.chart.bubble-scale-menu	Taille des bulles
+pptx.chart.bubble-scale.50	50 %
+pptx.chart.bubble-scale.100	100 %
+pptx.chart.bubble-scale.150	150 %
+pptx.chart.bubble-scale.200	200 %
+pptx.chart.bubble-scale.250	250 %
+pptx.chart.scatter-smooth-menu	Lignes lissées
+pptx.chart.scatter-smooth.straight	Lignes droites
+pptx.chart.scatter-smooth.smooth	Lignes lissées
+pptx.chrome.change-colors	Modifier les couleurs
+pptx.chrome.change-chart-colors	Modifier les couleurs du graphique
+pptx.chrome.series-format	Format de la série
+pptx.chrome.format-data-series	Mettre en forme la série de données
+pptx.chrome.plot-area	Zone de traçage
+pptx.chrome.format-plot-area	Mettre en forme la zone de traçage
+pptx.chrome.all-series	Toutes les séries
+pptx.chrome.trendline	Courbe de tendance
+pptx.chrome.error-bars	Barres d'erreur
+pptx.chrome.axis	Axe
+pptx.chrome.format-axis	Mettre en forme l'axe
+pptx.chart-panel.values-must-numeric-blank-auto	Les valeurs doivent être numériques (vide pour automatique)
+pptx.misc.enter-number-value-leave-blank	Saisissez un nombre pour la valeur (laissez vide pour aucune valeur)
+pptx.pivot.category	Catégorie
+pptx.chart-panel.series-names-categories-values	Noms des séries, catégories et valeurs (laissez vide pour aucune valeur)
+pptx.chart-data.chart-data	Données du graphique
+pptx.chrome.edit-data	Modifier les données
+pptx.chrome.edit-chart-data	Modifier les données du graphique
+pptx.chrome.data-labels	Étiquettes de données
+pptx.misc.click-add-title	Cliquez pour ajouter un titre
+pptx.misc.click-add-subtitle	Cliquez pour ajouter un sous-titre
+pptx.misc.click-add-text	Cliquez pour ajouter du texte
+shape.rect	Rectangle
+shape.roundRect	Rectangle à coins arrondis
+shape.ellipse	Ovale
+shape.triangle	Triangle isocèle
+shape.rtTriangle	Triangle rectangle
+shape.diamond	Losange
+shape.pentagon	Pentagone
+shape.hexagon	Hexagone
+shape.rightArrow	Flèche : droite
+shape.leftArrow	Flèche : gauche
+shape.upArrow	Flèche : haut
+shape.downArrow	Flèche : bas
+shape.star5	Étoile : 5 branches
+shape.wedgeRectCallout	Bulle : rectangle
+shape.cloud	Nuage
+shape.heart	Cœur
+color.black	Noir
+color.dark-gray	Gris foncé
+color.gray	Gris
+color.light-gray	Gris clair
+color.white	Blanc
+color.dark-red	Rouge foncé
+color.red	Rouge
+color.orange	Orange
+color.yellow	Jaune
+color.light-green	Vert clair
+color.green	Vert
+color.light-blue	Bleu clair
+color.blue	Bleu
+color.dark-blue	Bleu foncé
+color.purple	Violet
+color.accent1	Accent 1 (bleu)
+pptx.text.top	Haut
+pptx.text.middle	Milieu
+pptx.text.bottom	Bas
+pptx.text.horizontal	Horizontal
+pptx.text.vertical	Vertical
+pptx.text.clockwise	Pivoter tout le texte de 90°
+pptx.text.counterclockwise	Pivoter tout le texte de 270°
+pptx.text.scale100	Échelle du texte 100 %
+pptx.text.scale80	Échelle du texte 80 %
+pptx.text.scale50	Échelle du texte 50 %
+pptx.crop.left	Rogner 10 % à gauche
+pptx.crop.right	Rogner 10 % à droite
+pptx.crop.top	Rogner 10 % en haut
+pptx.crop.bottom	Rogner 10 % en bas
+pptx.crop.center	Rogner 10 % sur tous les côtés
+pptx.crop.aspect	Format
+pptx.crop.aspect.1-1	1:1 (carré)
+pptx.crop.aspect.portrait	Portrait
+pptx.crop.aspect.2-3	2:3
+pptx.crop.aspect.3-4	3:4
+pptx.crop.aspect.3-5	3:5
+pptx.crop.aspect.4-5	4:5
+pptx.crop.aspect.9-16	9:16
+pptx.crop.aspect.landscape	Paysage
+pptx.crop.aspect.3-2	3:2
+pptx.crop.aspect.4-3	4:3
+pptx.crop.aspect.5-3	5:3
+pptx.crop.aspect.5-4	5:4
+pptx.crop.aspect.16-9	16:9
+pptx.crop.aspect.16-10	16:10
+pptx.crop.shape	Recadrer selon la forme
+pptx.crop.shape.rect	Rectangle (angles droits)
+pptx.crop.shape.round-small	Rectangle à coins arrondis (petit : 10 %)
+pptx.crop.shape.round-medium	Rectangle à coins arrondis (moyen : 20 %)
+pptx.crop.shape.round-large	Rectangle à coins arrondis (grand : 33 %)
+pptx.crop.shape.round-full	Rectangle à coins arrondis (complet : 50 %)
+pptx.gradient.circle	Cercle
+pptx.gradient.rect	Rectangle
+pptx.gradient.shape	Forme
+pptx.paragraph.font-auto	Automatique
+pptx.paragraph.font-top	Haut
+pptx.paragraph.font-center	Centré
+pptx.paragraph.font-baseline	Ligne de base
+pptx.paragraph.font-bottom	Bas
+pptx.shadow.none	Aucune ombre
+pptx.shadow.right	Droite, 4 pt
+pptx.shadow.diagonal	Bas droite, 4 pt
+pptx.shadow.soft	Bas droite, flou 4 pt
+pptx.text.shadow.none	Aucune ombre
+pptx.text.shadow.offset-diagonal-bottom-right	Décalage : bas droite
+pptx.text.shadow.offset-bottom	Décalage : bas
+pptx.text.shadow.offset-right	Décalage : droite
+pptx.text.shadow.offset-diagonal-bottom-left	Décalage : bas gauche
+pptx.glow.none	Aucune lueur
+pptx.glow.blue5	Bleu, 5 pt
+pptx.glow.blue10	Bleu, 10 pt
+pptx.glow.yellow10	Jaune, 10 pt
+pptx.reflection.none	Aucun reflet
+pptx.reflection.tight	Reflet rapproché
+pptx.reflection.half	Reflet à moitié
+pptx.reflection.full	Reflet complet
+pptx.soft-edge.none	Aucun bord progressif
+pptx.soft-edge.1pt	1 pt
+pptx.soft-edge.2-5pt	2,5 pt
+pptx.soft-edge.5pt	5 pt
+pptx.soft-edge.10pt	10 pt
+pptx.soft-edge.25pt	25 pt
+pptx.soft-edge.50pt	50 pt
+pptx.bevel.none	Aucun biseau
+pptx.bevel.circle	Cercle
+pptx.bevel.relaxed-inset	Encart détendu
+pptx.bevel.slope	Pente
+pptx.bevel.cross	Croix
+pptx.bevel.angle	Angle
+pptx.bevel.soft-round	Arrondi doux
+pptx.bevel.convex	Convexe
+pptx.bevel.cool-slant	Biais léger
+pptx.bevel.hard-edge	Bord net
+pptx.bevel.art-deco	Art déco
+pptx.3d-rotation.none	Aucune rotation
+pptx.3d-rotation.isometric-right-up	Isométrique : droite haut
+pptx.3d-rotation.isometric-left-up	Isométrique : gauche haut
+pptx.3d-rotation.isometric-top-up	Isométrique : dessus haut
+pptx.3d-rotation.off-axis-1-top	Hors axe 1 : haut
+pptx.3d-rotation.off-axis-1-left	Hors axe 1 : gauche
+pptx.3d-rotation.off-axis-1-right	Hors axe 1 : droite
+pptx.3d-rotation.perspective-front	Perspective : face
+pptx.3d-rotation.perspective-above	Perspective : au-dessus
+pptx.3d-rotation.perspective-below	Perspective : en dessous
+pptx.3d-rotation.perspective-left	Perspective : gauche
+pptx.3d-rotation.perspective-right	Perspective : droite
+pptx.3d-rotation.oblique-top-left	Oblique : haut gauche
+pptx.3d-rotation.oblique-top-right	Oblique : haut droite
+pptx.3d-depth.none	Aucune profondeur
+pptx.3d-depth.10pt	10 pt
+pptx.3d-depth.20pt	20 pt
+pptx.3d-depth.36pt	36 pt
+pptx.3d-depth.72pt	72 pt
+table.new.2x2	2 lignes × 2 colonnes
+table.new.3x3	3 lignes × 3 colonnes
+table.new.3x4	3 lignes × 4 colonnes
+table.new.4x4	4 lignes × 4 colonnes
+table.new.5x5	5 lignes × 5 colonnes
+table.new.6x4	6 lignes × 4 colonnes
+table.insert-above	Insérer une ligne au-dessus
+table.insert-below	Insérer une ligne en dessous
+table.insert-left	Insérer une colonne à gauche
+table.insert-right	Insérer une colonne à droite
+table.remove-row	Supprimer la ligne
+table.remove-column	Supprimer la colonne
+table.borders	Bordures
+table.borders.all	Toutes les bordures
+table.borders.none	Aucune bordure
+table.borders.outside	Bordures externes
+table.borders.inside	Bordures internes
+table.borders.top	Bordure supérieure
+table.borders.bottom	Bordure inférieure
+table.borders.left	Bordure gauche
+table.borders.right	Bordure droite
+table.borders.diagonal-down	Bordure diagonale descendante
+table.borders.diagonal-up	Bordure diagonale montante
+table.borders.weight	Épaisseur
+table.borders.0-5pt	0,5 pt
+table.borders.1pt	1 pt
+table.borders.1-5pt	1,5 pt
+table.borders.2-25pt	2,25 pt
+table.borders.3pt	3 pt
+table.borders.4-5pt	4,5 pt
+table.borders.6pt	6 pt
+table.borders.color	Couleur
+table.borders.black	Noir
+table.borders.white	Blanc
+table.borders.red	Rouge
+table.borders.blue	Bleu
+table.borders.yellow	Jaune
+table.borders.green	Vert
+transition.cut	Découpage
+transition.fade	Fondu
+transition.push	Pousser
+transition.wipe	Balayage
+transition.split	Fractionner
+transition.cover	Recouvrir
+transition.pull	Découvrir
+transition.randomBar	Barres aléatoires
+transition.circle	Forme
+transition.dissolve	Fondu enchaîné
+transition.zoom	Zoom
+transition.vortex	Tourbillon
+transition.ripple	Ondulation
+transition.glitter	Scintillement
+transition.wheel	Roue
+transition.duration.500	Durée : 0,5 s
+transition.duration.1000	Durée : 1 s
+transition.duration.2000	Durée : 2 s
+transition.after.none	Ne pas passer automatiquement
+transition.after.0	Passer après 0 s
+transition.after.1000	Passer après 1 s
+transition.after.5000	Passer après 5 s
+transition.after.10000	Passer après 10 s
+cap.flat	Plat
+cap.round	Rond
+cap.square	Carré
+compound.single	Simple
+compound.double	Double
+compound.thick-thin	Épais-fin
+compound.thin-thick	Fin-épais
+compound.triple	Triple
+end.none	Aucune
+end.triangle	Flèche triangle
+end.arrow	Flèche ouverte
+end.stealth	Flèche discrète
+end.diamond	Flèche losange
+end.oval	Flèche ovale
+end.width	Largeur
+end.length	Longueur
+end.width.small	Petite
+end.width.medium	Moyenne
+end.width.large	Grande
+end.length.small	Petite
+end.length.medium	Moyenne
+end.length.large	Grande
+order.front	Mettre au premier plan
+order.forward	Avancer d'un plan
+order.backward	Reculer d'un plan
+order.back	Mettre en arrière-plan
+arrange.left	Aligner à gauche
+arrange.center	Aligner au centre
+arrange.right	Aligner à droite
+arrange.top	Aligner en haut
+arrange.middle	Aligner au milieu
+arrange.bottom	Aligner en bas
+fill.gradient.0	Bleu vers blanc, 0°
+fill.gradient.90	Bleu vers blanc, 90°
+fill.gradient.180	Bleu vers blanc, 180°
+fill.gradient.270	Bleu vers blanc, 270°
+fill.path.circle	Centre bleu vers blanc, cercle
+fill.path.rect	Centre bleu vers blanc, rectangle
+fill.path.shape	Centre bleu vers blanc, forme
+pptx.chrome.clear-all-formatting	Effacer toute la mise en forme (⌘\)
+pptx.chrome.name-sec-s	{name} · {sec} s
+pptx.chrome.count-shapes-selected	{count} formes sélectionnées
+pptx.chrome.pattern-preset	Trame ({preset})
+pptx.chrome.slide-index	Diapositive {index}
+pptx.grid-view.slide-n	Diapositive {n}
+pptx.timing-panel.transition-timing-slide-index	Minutage de la transition de la diapositive {index}
+pptx.copy-slide	Copier la diapositive
+pptx.cut-slide	Couper la diapositive
+pptx.paste-slide	Coller la diapositive
+xlsx.new-note	Nouvelle note
+xlsx.note-edit	Modifier la note
+xlsx.note-delete	Supprimer la note
+xlsx.clear-comments	Effacer les commentaires et les notes
+pptx.animation.preview	Aperçu
+pptx.animation.play-all	Tout lire
+pptx.animation.entrance	Entrée
+pptx.animation.emphasis	Accentuation
+pptx.animation.exit	Sortie
+pptx.animation.in.appear	Apparition
+pptx.animation.in.fade	Fondu
+pptx.animation.in.fly-bottom	Vol vers l'intérieur (depuis le bas)
+pptx.animation.in.fly-left	Vol vers l'intérieur (depuis la gauche)
+pptx.animation.in.fly-right	Vol vers l'intérieur (depuis la droite)
+pptx.animation.in.fly-top	Vol vers l'intérieur (depuis le haut)
+pptx.animation.in.float	Flottement vers l'intérieur
+pptx.animation.in.float-down	Flottement vers l'intérieur (vers le bas)
+pptx.animation.in.wipe	Balayage
+pptx.animation.in.wipe-bottom	Balayage (depuis le bas)
+pptx.animation.in.wipe-left	Balayage (depuis la gauche)
+pptx.animation.in.wipe-right	Balayage (depuis la droite)
+pptx.animation.in.wipe-top	Balayage (depuis le haut)
+pptx.animation.in.zoom	Zoom
+pptx.animation.in.replay	Rejouer
+pptx.animation.em.spin	Rotation
+pptx.animation.em.grow	Agrandir/Réduire
+pptx.animation.out.disappear	Disparition
+pptx.animation.out.fade	Fondu
+pptx.animation.out.fly-bottom	Vol vers l'extérieur (vers le bas)
+pptx.animation.out.fly-left	Vol vers l'extérieur (vers la gauche)
+pptx.animation.out.fly-right	Vol vers l'extérieur (vers la droite)
+pptx.animation.out.fly-top	Vol vers l'extérieur (vers le haut)
+pptx.animation.out.float	Flottement vers l'extérieur
+pptx.animation.out.float-up	Flottement vers l'extérieur (vers le haut)
+pptx.animation.out.wipe	Balayage
+pptx.animation.out.wipe-bottom	Balayage (vers le bas)
+pptx.animation.out.wipe-left	Balayage (vers la gauche)
+pptx.animation.out.wipe-right	Balayage (vers la droite)
+pptx.animation.out.wipe-top	Balayage (vers le haut)
+pptx.animation.out.zoom	Zoom
+pptx.animation.out.rewind	Rembobiner
+pptx.animation.start	Début
+pptx.animation.start.click	Au clic
+pptx.animation.start.with	Avec le précédent
+pptx.animation.start.after	Après le précédent
+pptx.animation.duration	Durée
+pptx.animation.duration.500	0,5 seconde
+pptx.animation.duration.1000	1 seconde
+pptx.animation.duration.2000	2 secondes
+pptx.animation.delay	Délai
+pptx.animation.delay.0	Aucun
+pptx.animation.delay.500	0,5 seconde
+pptx.animation.delay.1000	1 seconde
+pptx.animation.delay.2000	2 secondes
+pptx.animation.repeat	Répéter
+pptx.animation.repeat.none	Aucune
+pptx.animation.repeat.2	2
+pptx.animation.repeat.3	3
+pptx.animation.repeat.4	4
+pptx.animation.repeat.5	5
+pptx.animation.repeat.10	10
+pptx.animation.repeat.until-click	Jusqu'au clic suivant
+pptx.animation.repeat.until-end	Jusqu'à la fin de la diapositive
+pptx.animation.autoreverse	Lecture inversée automatique
+pptx.animation.rewind	Rembobiner à la fin de la lecture
+pptx.animation.smooth	Progressif
+pptx.animation.smooth.none	Aucun (linéaire)
+pptx.animation.smooth.start	Début progressif (50 %)
+pptx.animation.smooth.end	Fin progressive (50 %)
+pptx.animation.smooth.both	Les deux (début et fin)
+pptx.animation.smooth-start	Début progressif
+pptx.animation.smooth-end	Fin progressive
+pptx.animation.after	Après l'animation
+pptx.animation.after.hold	Rester affiché
+pptx.animation.after.hide	Masquer après l'animation
+pptx.animation.after.dim	Estomper avec une couleur
+pptx.animation.after.hide-next	Masquer au clic suivant
+pptx.animation.remove	Supprimer l'animation
+pptx.animation.order.earlier	Déplacer vers l'avant
+pptx.animation.order.later	Déplacer vers l'arrière
+pptx.animation.trigger	Déclencheur
+pptx.animation.trigger.click	Au clic sur
+pptx.animation.trigger.bookmark	Au signet
+pptx.animation.trigger.none	Aucun
+pptx.chrome.change-shape	Modifier la forme
+pptx.paste-slide-keep	Coller la diapositive (conserver la mise en forme source)
+table.distribute-rows	Répartir les lignes
+table.distribute-columns	Répartir les colonnes
+background.apply-all	Appliquer à tout
+pptx.header-footer	En-tête et pied de page…
+pptx.header-footer.slide-number	Numéro de diapositive
+pptx.header-footer.don-t-show-title-slide	Ne pas afficher sur la diapositive de titre
+pptx.notes-marks-panel.apply-all	Appliquer à tout
+pptx.animation.add	Ajouter une animation
+pptx.animation.pane	Volet Animation
+pptx.animation.path	Trajectoire
+pptx.animation.path.down	Ligne (vers le bas)
+pptx.animation.path.left	Ligne (vers la gauche)
+pptx.animation.path.right	Ligne (vers la droite)
+pptx.animation.path.up	Ligne (vers le haut)
+pptx.animation.other	Autre effet
+pptx.animation.options-dialog	Options de l'effet…
+pptx.animation.panel.effect	Effet
+pptx.animation.panel.timing	Minutage
+pptx.menu.animation	Animation
+pptx.animation-ui.there-no-animations-slide	Aucune animation sur cette diapositive.
+pptx.selection-pane.shape-n	Forme {n}
+pptx.animation-ui.animation-pane	Volet Animation
+pptx.chart-data.cannot-open-chart-data	Impossible d'ouvrir les données du graphique
+pptx.chart-data.cannot-apply-chart-data	Impossible d'appliquer les données du graphique
+pptx.selection-pane	Volet Sélection
+pptx.selection-pane.hide	Masquer
+pptx.selection-pane.rename	Renommer
+pptx.selection-pane.show-all	Tout afficher
+pptx.selection-pane.hide-all	Tout masquer
+pptx.selection-pane.selection-pane	Volet Sélection
+pptx.selection-pane.no-shapes-slide	Aucune forme sur cette diapositive
+align.distributed	Répartie
+background.hide-graphics	Masquer les graphismes d'arrière-plan
+pptx.notes-marks-panel.update-automatically	Mettre à jour automatiquement
+pptx.link	Lien…
+pptx.links.links-text-table-cells-not	Les liens sur le texte des cellules de tableau ne sont pas encore pris en charge
+pptx.links.web-page-file	Page Web ou fichier
+pptx.links.place-document	Placer dans ce document
+pptx.links.address	Adresse
+pptx.links.first-slide	Première diapositive
+pptx.links.last-slide	Dernière diapositive
+pptx.links.previous-slide	Diapositive précédente
+pptx.links.last-slide-viewed	Dernière diapositive affichée
+pptx.links.end-show	Fin du diaporama
+pptx.links.remove-link	Supprimer le lien
+pptx.links.hyperlink	Lien hypertexte
+pptx.slide-size.landscape	Orientation des diapositives : paysage
+pptx.slide-size.portrait	Orientation des diapositives : portrait
+pptx.size-panel.keep	Conserver
+pptx.size-panel.maximize	Agrandir
+pptx.size-panel.ensure-fit	Garantir l'ajustement
+pptx.size-panel.shapes-scaled-fill-new-size	Les formes sont mises à l'échelle pour remplir la nouvelle taille
+pptx.size-panel.shapes-scaled-fit-new-size	Les formes sont mises à l'échelle pour tenir dans la nouvelle taille
+pptx.theme-colors	Couleurs et polices du thème…
+pptx.theme.palette	Palette de couleurs du thème
+pptx.theme.palette-selected	Appliquer les couleurs du thème aux diapositives sélectionnées
+pptx.theme.palette.office	Office (standard)
+pptx.theme.palette.office_2013_2022	Office 2013 - 2022
+pptx.theme.palette.aspect	Aspect
+pptx.theme.palette.apex	Apex
+pptx.theme.palette.slate	Ardoise
+pptx.theme.palette.median	Médiane
+pptx.theme.palette.orient	Orient
+pptx.theme.palette.blue	Bleu II
+pptx.theme.save-theme	Enregistrer le thème actuel...
+pptx.theme.effects	Effets du thème
+pptx.theme.effects.office	Office (standard)
+pptx.theme.effects.office-2007-2010	Office 2007 - 2010
+pptx.theme.effects.metro	Metro
+pptx.theme.effects.aspect	Aspect
+pptx.theme.effects.apex	Apex
+pptx.theme.effects.slate	Ardoise
+pptx.theme.effects.median	Médiane
+pptx.theme.effects.glossy	Brillant
+pptx.theme.effects.bubbles	Bulles
+pptx.theme.effects.shadow	Ombre
+pptx.theme-panel.file-has-no-theme-colors	Ce fichier ne contient pas de couleurs de thème
+pptx.theme-panel.enter-colors-rrggbb	Saisissez les couleurs au format #RRVVBB
+pptx.theme-panel.text-background-dark-1	Texte/Arrière-plan - Foncé 1
+pptx.theme-panel.text-background-light-1	Texte/Arrière-plan - Clair 1
+pptx.theme-panel.text-background-dark-2	Texte/Arrière-plan - Foncé 2
+pptx.theme-panel.text-background-light-2	Texte/Arrière-plan - Clair 2
+pptx.theme-panel.followed-hyperlink	Lien hypertexte visité
+pptx.theme-panel.heading-font-latin	Police des titres (latine)
+pptx.theme-panel.heading-font-east-asian	Police des titres (asiatique)
+pptx.theme-panel.body-font-latin	Police du corps (latine)
+pptx.theme-panel.body-font-east-asian	Police du corps (asiatique)
+pptx.theme-panel.theme-colors-fonts	Couleurs et polices du thème
+chart.type.column	Histogramme groupé
+chart.type.column-stacked	Histogramme empilé
+chart.type.column-percent	Histogramme empilé à 100 %
+chart.type.bar	Barres groupées
+chart.type.bar-stacked	Barres empilées
+chart.type.bar-percent	Barres empilées à 100 %
+chart.type.line	Courbes
+chart.type.area	Aires
+chart.type.area-stacked	Aires empilées
+chart.type.pie	Secteurs
+chart.type.doughnut	Anneau
+chart.type.scatter	Nuage de points
+chart.type.scatter-smooth	Nuage de points avec courbes lissées
+chart.type.bubble	Bulles
+pptx.chrome.chart-type	Type de graphique
+pptx.chrome.change-chart-type	Modifier le type de graphique
+pptx.chart-panel.type-combo-chart-cannot-changed	Le type d'un graphique combiné ne peut pas être modifié
+pptx.chart-panel.chart-type-cannot-changed	Ce type de graphique ne peut pas être modifié
+pptx.misc.cannot-convert-between-axis-charts	Impossible de convertir entre les graphiques à axes et les graphiques en secteurs
+pptx.chart-panel.cannot-convert-between-charts	Impossible de convertir entre des graphiques de types différents
+pptx.chrome.slice-angle	Angle des secteurs
+pptx.chrome.angle-first-slice	Angle de la première part
+pptx.chrome.hole-size	Taille du trou
+pptx.chrome.doughnut-hole-size	Taille du trou de l'anneau
+pptx.chrome.bubble-size	Taille des bulles
+pptx.chrome.bubble-size-scale	Taille des bulles (échelle)
+pptx.chrome.smooth-lines	Lignes lissées
+pptx.clips.cannot-played-here	Impossible de lire ce contenu ici
+pptx.clips.file-cannot-inserted	Ce fichier ne peut pas être inséré
+pptx.clips.web-format-unsupported	Ce format de fichier n'est pas pris en charge. Utilisez la version de bureau d'ibisOffice.
+pptx.clips.web-playback-failed	Le navigateur n'a pas pu le lire ({reason})
+pptx.misc.play	Lire
+pptx.slideshow.swap-displays	Permuter les écrans
+bullet.type.disc	Disque
+bullet.type.circle	Cercle
+bullet.type.square	Carré
+bullet.type.box	Case
+bullet.type.diamond	Losange
+bullet.type.arrow	Flèche
+bullet.type.dash	Tiret
+bullet.type.star	Étoile
+bullet.type.starOutline	Étoile vide
+bullet.type.checkHeavy	Coche épaisse
+bullet.type.fourDiamonds	Quatre losanges
+bullet.type.sparkle	Étincelle
+bullet.type.arrowRight	Flèche droite
+bullet.type.diamondOutline	Losange vide
+bullet.type.check	Coche
+number.type.arabicPeriod	1. 2. 3.
+number.type.arabicParenR	1) 2) 3)
+number.type.alphaLcPeriod	a. b. c.
+number.type.alphaUcPeriod	A. B. C.
+number.type.alphaLcParenR	a) b) c)
+number.type.romanLcPeriod	i. ii. iii.
+number.type.romanUcPeriod	I. II. III.
+pptx.numbering.start-at	Commencer à
+pptx.numbering.start-at-1	Commencer à 1
+pptx.numbering.start-at-2	Commencer à 2
+pptx.numbering.start-at-3	Commencer à 3
+pptx.numbering.start-at-4	Commencer à 4
+pptx.numbering.start-at-5	Commencer à 5
+pptx.numbering.start-at-10	Commencer à 10
+pptx.numbering.options	Options des puces et de la numérotation...
+pptx.index-fields.bullets	Puces
+pptx.chrome.bullet-symbol	Symbole de puce
+pptx.chrome.numbering	Numérotation
+pptx.chrome.numbering-style	Style de numérotation
+pptx.size-panel.first-slide-number	Numéro de la première diapositive
+pptx.size-panel.enter-whole-number-0-9999	Saisissez un nombre entier de 0 à 9999 pour le numéro de la première diapositive
+pptx.action-buttons	Boutons d'action
+pptx.action.previous	Retour ou précédent
+pptx.action.next	Avance ou suivant
+pptx.action.first	Début
+pptx.action.last	Fin
+pptx.action.home	Accueil
+pptx.action.return	Retour
+pptx.action.help	Aide
+pptx.action.information	Informations
+pptx.action.document	Document
+pptx.action.sound	Son
+pptx.action.movie	Film
+pptx.action.blank	Personnalisé
+pptx.frame-panel.lock-aspect-ratio	Verrouiller les proportions
+pptx.default-shape	Définir comme forme par défaut (ligne)
+pptx.editing.set-default-shape-line	Définir comme forme par défaut (ligne)
+pptx.export-slide-png	Exporter la diapositive actuelle en image…
+pptx.export-all-slides-png	Exporter toutes les diapositives en images…
+pptx.export-gif	Exporter en GIF animé…
+pptx.export-ppsx	Diaporama PowerPoint (.ppsx)
+pptx.export-potx	Modèle PowerPoint (.potx)
+pptx.export-thmx	Thème Office (.thmx)
+pptx.new-from-template	Nouveau à partir d'un modèle...
+pptx.outline-view	Plan
+pptx.notes-page-view	Page de notes
+pptx.thumbnails-view	Miniatures
+pptx.outline.untitled	(Diapositive sans titre)
+pptx.replace-fonts	Remplacer les polices…
+pptx.replace-fonts.with	Par
+pptx.replace-fonts.replace	Remplacer par
+pptx.replace-fonts.fonts-used-presentation	Polices utilisées dans la présentation
+pptx.replace-fonts.replaced-fonts-n-location-s	Polices remplacées à {n} emplacement(s)
+pptx.replace-fonts.font-replace-was-not-found	La police à remplacer est introuvable
+pptx.table-style-options	Options de style de tableau
+pptx.table-style	Style de tableau
+pptx.table-style.none	Aucun style
+pptx.table-style.grid	Grille de tableau
+pptx.table-style.medium2-accent1	Style moyen 2 - Accent 1
+pptx.table-style.medium1	Style moyen 1
+pptx.table-style.medium1-accent1	Style moyen 1 - Accent 1
+pptx.table-style.light1	Style clair 1
+pptx.table-style.light1-accent1	Style clair 1 - Accent 1
+pptx.table-style.dark1	Style foncé 1
+pptx.table-style.dark1-accent1	Style foncé 1 - Accent 1
+transition.effect-options	Options d'effet
+transition.dir.down	Depuis le bas
+transition.dir.left	Depuis la gauche
+transition.dir.right	Depuis la droite
+transition.dir.up	Depuis le haut
+transition.dir.split-in	Vertical vers l'intérieur
+transition.dir.split-out	Vertical vers l'extérieur
+transition.dir.horz-in	Horizontal vers l'intérieur
+transition.dir.horz-out	Horizontal vers l'extérieur
+transition.dir.horz	Horizontal
+transition.dir.vert	Vertical
+transition.dir.in	Vers l'intérieur
+transition.dir.out	Vers l'extérieur
+transition.dir.spokes-1	1 rayon
+transition.dir.spokes-2	2 rayons
+transition.dir.spokes-3	3 rayons
+transition.dir.spokes-4	4 rayons
+transition.dir.spokes-8	8 rayons
+pptx.show-settings-actions	Saisie des paramètres du diaporama
+pptx.show-settings.apply	Appliquer
+pptx.show-settings.cancel	Annuler
+pptx.show-panel.set-up-slide-show	Configurer le diaporama
+pptx.show.type	Type de diaporama
+pptx.show-panel.presented-speaker-full-screen	● Présenté par un orateur (plein écran)
+pptx.show-panel.presented-speaker-full-screen-2	Présenté par un orateur (plein écran)
+pptx.show-panel.browsed-individual-window	● Consulté par une personne (fenêtre)
+pptx.show-panel.browsed-individual-window-2	Consulté par une personne (fenêtre)
+pptx.show-panel.browsed-kiosk-full-screen	● Consulté sur un kiosque (plein écran)
+pptx.show-panel.browsed-kiosk-full-screen-2	Consulté sur un kiosque (plein écran)
+pptx.show-panel.show-slides	Diapositives à afficher
+pptx.show-panel.all	● Toutes
+pptx.show-panel.all-2	Toutes
+pptx.show-panel.from	● De
+pptx.show-panel.from-2	De
+pptx.animation-ui.from	De
+pptx.show-panel.to	À
+pptx.show-panel.show-options	Options d'affichage
+pptx.show-panel.loop-continuously-until-esc	☑ Boucle continue jusqu'à « Échap »
+pptx.show-panel.loop-continuously-until-esc-2	Boucle continue jusqu'à « Échap »
+pptx.show-panel.show-without-animation	☑ Afficher sans animation
+pptx.show-panel.show-without-animation-2	Afficher sans animation
+pptx.show-panel.show-without-narration	☑ Afficher sans narration
+pptx.show-panel.show-without-narration-2	Afficher sans narration
+pptx.show-panel.use-timings	☑ Utiliser les minutages
+pptx.show-panel.use-timings-2	Utiliser les minutages
+pptx.show-panel.please-enter-valid-slide-number	Saisissez un numéro de diapositive valide (1 ou plus)
+pptx.misc.pause	Pause
+pptx.slideshow.reset	Réinitialiser
+pptx.animation.options	Options d'effet
+pptx.animation.options.tooltip	Options d'effet
+pptx.animation.painter	Reproduction d'animation
+pptx.animation.painter.tooltip	Reproduction d'animation (copier et coller les animations)
+pptx.animation.opt.fly-bottom	Depuis le bas
+pptx.animation.opt.fly-left	Depuis la gauche
+pptx.animation.opt.fly-right	Depuis la droite
+pptx.animation.opt.fly-top	Depuis le haut
+pptx.animation.opt.float-up	Flottement vers le haut
+pptx.animation.opt.float-down	Flottement vers le bas
+pptx.animation.opt.wipe-bottom	Depuis le bas
+pptx.animation.opt.wipe-left	Depuis la gauche
+pptx.animation.opt.wipe-right	Depuis la droite
+pptx.animation.opt.wipe-top	Depuis le haut
+pptx.animation.opt.spin-360-cw	360° dans le sens horaire
+pptx.animation.opt.spin-360-ccw	360° dans le sens antihoraire
+pptx.animation.opt.spin-180	Demi-tour (180°)
+pptx.animation.opt.spin-720	Deux tours (720°)
+pptx.animation.opt.scale-150	Plus grand (150 %)
+pptx.animation.opt.scale-200	2x (200 %)
+pptx.animation.opt.scale-50	Plus petit (50 %)
+pptx.animation.opt.scale-25	Minuscule (25 %)
+pptx.animation.opt.path-down	Vers le bas
+pptx.animation.opt.path-left	Vers la gauche
+pptx.animation.opt.path-right	Vers la droite
+pptx.animation.opt.path-up	Vers le haut
+pptx.alt-text	Texte de remplacement…
+pptx.alt-text.title	Titre
+pptx.alt-text.description	Description
+pptx.alt-text.hint	Saisissez une description de l'image ou de la forme, lue par les lecteurs d'écran.
+pptx.alt-text.decorative	Marquer comme décorative
+pptx.alt-text.decorative.hint	Les objets décoratifs n'ont pas besoin de description et sont ignorés par les lecteurs d'écran.
+pptx.alt-text.apply	Appliquer
+pptx.misc.laser-pointer	Pointeur laser
+pptx.misc.pen	Stylo
+pptx.misc.highlighter	Surligneur
+pptx.misc.eraser	Gomme
+pptx.misc.clear-all-ink-slide	Effacer toute l'encre de la diapositive
+pptx.slideshow.see-all-slides	Voir toutes les diapositives
+pptx.misc.see-all-slides	Voir toutes les diapositives
+pptx.grid-view.slide-sorter	Trieuse de diapositives
+pptx.grid-view.n-slides	{n} diapositives
+pptx.gridlines	Quadrillage
+pptx.guides	Repères
+pptx.snap-to-grid	Aimanter à la grille
+pptx.snap-to-shape	Aimanter aux formes
+pptx.animation.copy	Reproduction d'animation (copier)
+pptx.animation.paste	Reproduction d'animation (coller)
+pptx.animation.copied	Reproduction d'animation copiée
+pptx.animation.pasted	Reproduction d'animation collée
+pptx.mark-as-final	Marquer comme final
+pptx.read-only-recommended	Lecture seule recommandée
+pptx.infobar.final.title	Marqué comme final
+pptx.infobar.final.message	Un auteur a marqué cette présentation comme finale pour décourager les modifications.
+pptx.infobar.final.edit-anyway	Modifier quand même
+pptx.infobar.legacy.title	[Mode de compatibilité] (PowerPoint 97-2003)
+pptx.infobar.legacy.message	Cette présentation a été ouverte dans l'ancien format (mode de compatibilité). Convertissez-la au format actuel pour utiliser toutes les nouvelles fonctionnalités.
+pptx.infobar.legacy.convert	Convertir au dernier format
+pptx.infobar.readonly.title	Lecture seule recommandée
+pptx.infobar.readonly.message	L'auteur souhaite que vous ouvriez cette présentation en lecture seule, sauf si vous devez la modifier.
+pptx.infobar.readonly.enable-editing	Activer la modification
+pptx.properties-panel.presentation-properties	Propriétés de la présentation
+pptx.properties-panel.slides	Diapositives
+pptx.properties-panel.shapes	Formes
+pptx.properties-panel.notes	Notes
+pptx.properties-panel.sections	Sections
+pptx.properties-panel.custom-properties	Propriétés personnalisées
+pptx.properties-panel.created	Créé le
+pptx.properties-panel.modified	Modifié le
+pptx.properties-panel.author	Auteur
+pptx.properties-panel.subject	Objet
+pptx.properties-panel.fonts-section	Polices
+pptx.properties-panel.embed-fonts	Incorporer les polices dans le fichier
+pptx.inspect-document	Inspecter la présentation…
+pptx.inspect-panel.inspect-presentation	Inspecter la présentation
+pptx.inspect-panel.inspect-presentation-personal	Recherchez dans la présentation les informations personnelles et le contenu masqué, puis supprimez-les.
+pptx.inspect-panel.document-properties-personal	Propriétés du document et informations personnelles
+pptx.inspect-panel.removed-document-properties	Propriétés du document et informations personnelles supprimées.
+pptx.inspect-panel.no-document-properties-personal	Aucune propriété du document ni information personnelle trouvée.
+pptx.inspect-panel.removed-all-comments	Tous les commentaires ont été supprimés.
+pptx.inspect-panel.no-comments-were-found	Aucun commentaire trouvé.
+pptx.inspect-panel.presentation-notes	Notes de la présentation
+pptx.inspect-panel.removed-all-presentation-notes	Toutes les notes de la présentation ont été supprimées.
+pptx.inspect-panel.no-presentation-notes-were-found	Aucune note de présentation trouvée.
+pptx.inspect-panel.hidden-slides	Diapositives masquées
+pptx.inspect-panel.removed-hidden-slides	Diapositives masquées supprimées.
+pptx.inspect-panel.no-hidden-slides-were-found	Aucune diapositive masquée trouvée.
+pptx.inspect-panel.off-slide-content	Contenu hors diapositive
+pptx.inspect-panel.removed-off-slide-content	Contenu hors diapositive supprimé.
+pptx.inspect-panel.no-off-slide-objects-were	Aucun objet hors diapositive trouvé.
+pptx.inspect.remove-all	Tout supprimer
+pptx.inspect-panel.reinspect	Inspecter à nouveau
+pptx.inspect-panel.reinspection-complete	Inspection terminée.
+pptx.accessibility-panel.accessibility	Accessibilité
+pptx.accessibility-panel.check-presentation-accessibility	Vérifiez la présentation pour détecter les problèmes d'accessibilité afin qu'elle soit facile à lire pour tous.
+pptx.accessibility-panel.no-accessibility-issues-found	Aucun problème d'accessibilité détecté.
+pptx.accessibility-panel.all-images-have-alternative-text	Toutes les images ont un texte de remplacement, les tableaux ont une ligne d'en-tête et les diapositives ont un titre.
+pptx.slide.add-hidden-title	Ajouter un titre de diapositive masqué
+pptx.accessibility-panel.add-hidden-title	Ajouter un titre masqué
+pptx.links.screentip	Info-bulle
+pptx.links.screentip-text	Texte de l'info-bulle
+pptx.reading-order	Ordre de lecture
+pptx.reading-order-pane.reading-order	Ordre de lecture
+pptx.reading-order-pane.order-which-objects-will-read	Ordre dans lequel les objets sont lus par les lecteurs d'écran, de haut en bas.
+pptx.reading-order-pane.decorative-skipped	Décoratif (ignoré)
+pptx.reading-order-pane.move-up-read-earlier	Monter (lu plus tôt)
+pptx.reading-order-pane.move-down-read-later	Descendre (lu plus tard)
+pptx.reading-order-pane.auto-order-top-bottom	Ordre automatique (de haut en bas)
+pptx.reading-order-pane.automatically-orders-reading-order	Ordonne automatiquement la lecture : le titre d'abord, puis selon la position sur la diapositive.
+pptx.reading-order-pane.selection-pane	Volet Sélection…
+pptx.reading-order-pane.open-selection-pane-manage-z	Ouvrez le volet Sélection pour gérer l'ordre d'empilement et la visibilité.
+pptx.accessibility-panel.check-reading-order	Vérifier l'ordre de lecture
+pptx.accessibility-panel.check-reading-order-pane-ensure	Vérifiez le volet de l'ordre de lecture pour vous assurer que les objets sont présentés dans un ordre logique aux lecteurs d'écran.
+pptx.proofing-language	Langue de vérification
+pptx.proofing-lang.ja-JP	Japonais
+pptx.proofing-lang.en-US	Anglais (États-Unis)
+pptx.proofing-lang.en-GB	Anglais (Royaume-Uni)
+pptx.proofing-lang.zh-CN	Chinois (simplifié)
+pptx.proofing-lang.zh-TW	Chinois (traditionnel)
+pptx.proofing-lang.fr-FR	Français
+pptx.proofing-lang.de-DE	Allemand
+pptx.proofing-lang.es-ES	Espagnol
+pptx.proofing-lang.ko-KR	Coréen
+pptx.proofing-lang.it-IT	Italien
+pptx.proofing-lang.none	Ne pas vérifier la langue
+transition.sound	Son
+transition.sound.none	[Aucun son]
+transition.sound.applause	Applaudissements
+transition.sound.arrow	Flèche
+transition.sound.bomb	Bombe
+transition.sound.breeze	Brise
+transition.sound.camera	Appareil photo
+transition.sound.cash-register	Caisse enregistreuse
+transition.sound.chime	Carillon
+transition.sound.click	Clic
+transition.sound.coin	Pièce
+transition.sound.drum-roll	Roulement de tambour
+transition.sound.explosion	Explosion
+transition.sound.hammer	Marteau
+transition.sound.laser	Laser
+transition.sound.push	Pousser
+transition.sound.suction	Aspiration
+transition.sound.typewriter	Machine à écrire
+transition.sound.voltage	Tension
+transition.sound.wind	Vent
+transition.sound.stop	[Arrêter le son précédent]
+transition.sound.loop	En boucle jusqu'au son suivant
+pptx.chrome.transition-effect-options	Options d'effet de transition
+pptx.chrome.effect-options	Options d'effet
+pptx.chrome.transition-sound	Son de transition
+pptx.editing.sound	Son
+pptx.chrome.picture-color	Couleur de l'image
+pptx.chrome.brightness-contrast	Luminosité et contraste
+pptx.chrome.artistic-effects	Effets artistiques
+pptx.custom-format.borders	Bordures
+pptx.chrome.table-styles	Styles de tableau
+pptx.chrome.table-style-options	Options de style de tableau
+pptx.clip.playback	Lecture
+pptx.clip.play	Lecture/Pause
+pptx.clip.bar.play	Lire
+pptx.clip.bar.pause	Pause
+pptx.clip.bar.seek	Position
+pptx.clip.bar.back	Retour au début
+pptx.clip.bar.mute	Désactiver le son
+pptx.clip.bar.unmute	Réactiver le son
+pptx.clip.bar.volume	Volume
+pptx.clip.bar.time	{current} / {total}
+pptx.clip.start	Début
+pptx.clip.start.on-click	Au clic
+pptx.clip.start.auto	Automatiquement
+pptx.clip.volume	Volume
+pptx.clip.volume.high	Fort
+pptx.clip.volume.medium	Moyen
+pptx.clip.volume.low	Faible
+pptx.clip.volume.mute	Silencieux
+pptx.clip.loop	Boucle jusqu'à l'arrêt
+pptx.clip.rewind	Rembobiner après la lecture
+pptx.clip.fullscreen	Lire en plein écran
+pptx.clip.hide-stopped	Masquer à l'arrêt
+pptx.clip.hide-show	Masquer pendant le diaporama
+pptx.clip.play-across	Lire sur plusieurs diapositives
+pptx.clip.background	Lire en arrière-plan
+pptx.clip.poster	Image de couverture
+pptx.clip.poster.from-file	Image depuis un fichier...
+pptx.clip.poster.reset	Réinitialiser
+pptx.clip.trim	Rogner
+pptx.clip.trim.none	Aucun rognage
+pptx.clip.trim.start-1s	Couper les 1 premières s
+pptx.clip.trim.start-2s	Couper les 2 premières s
+pptx.clip.trim.start-5s	Couper les 5 premières s
+pptx.clip.trim.first-5s	Seulement les 5 premières s
+pptx.clip.trim.first-10s	Seulement les 10 premières s
+pptx.clip.fade	Fondu
+pptx.clip.fade-in	Fondu d'entrée
+pptx.clip.fade-out	Fondu de sortie
+pptx.clip.fade.none	Aucun
+pptx.clip.fade.05s	0,5 s
+pptx.clip.fade.1s	1,0 s
+pptx.clip.fade.2s	2,0 s
+pptx.clip.bookmarks	Signets
+pptx.clip.bookmark.add	Ajouter un signet
+pptx.clip.bookmark.clear	Effacer tous les signets
+pptx.video.styles	Styles de vidéo
+pptx.video.shape	Forme de la vidéo
+pptx.video.effects	Effets vidéo
+pptx.video.style.none	Aucun style
+pptx.video.style.simple-white	Cadre simple, blanc
+pptx.video.style.simple-black	Cadre simple, noir
+pptx.video.style.rounded	Rectangle à coins arrondis
+pptx.video.style.rounded-frame	Cadre arrondi
+pptx.video.style.shadow	Ombre portée
+pptx.video.style.reflection	Reflet
+pptx.video.style.rounded-reflection	Arrondi avec reflet
+pptx.video.style.rounded-shadow	Arrondi avec ombre
+pptx.video.style.soft-edge	Bords progressifs
+pptx.video.reset-effects	Réinitialiser la vidéo
+pptx.insert.wordart	WordArt
+pptx.insert.wordart-styles	Styles WordArt
+pptx.text.warp	Transformer
+pptx.text.wordart-styles	Styles WordArt
+pptx.wordart.style1	Remplissage : noir, Texte 1
+pptx.wordart.style2	Remplissage : bleu, Accent 1, Ombre
+pptx.wordart.style3	Remplissage : orange, Accent 2, Contour
+pptx.wordart.style4	Remplissage : blanc, Contour : noir
+pptx.wordart.style5	Remplissage : or, Ombre
+pptx.wordart.style6	Remplissage : bleu, Contour : blanc, Ombre
+pptx.text.warp.none	Aucune transformation
+pptx.text.warp.plain	Simple
+pptx.text.warp.arch-up	Arc vers le haut
+pptx.text.warp.arch-down	Arc vers le bas
+pptx.text.warp.circle	Cercle
+pptx.text.warp.button	Bouton
+pptx.text.warp.curve-up	Courbe vers le haut
+pptx.text.warp.curve-down	Courbe vers le bas
+pptx.text.warp.wave1	Vague 1
+pptx.text.warp.wave2	Vague 2
+pptx.text.warp.double-wave1	Double vague 1
+pptx.text.warp.inflate	Gonfler
+pptx.text.warp.deflate	Dégonfler
+pptx.text.warp.stop	Arrêt
+pptx.text.warp.triangle	Triangle
+pptx.text.warp.triangle-inverted	Triangle inversé
+pptx.text.warp.chevron	Chevron
+pptx.text.warp.chevron-inverted	Chevron inversé
+pptx.text.warp.fade-right	Fondu vers la droite
+pptx.text.warp.fade-left	Fondu vers la gauche
+pptx.text.warp.fade-up	Fondu vers le haut
+pptx.text.warp.fade-down	Fondu vers le bas
+pptx.insert.screenshot	Capture d'écran
+pptx.insert.screenshot.available-windows	Fenêtres disponibles
+pptx.insert.screenshot.clipping	Capture d'écran…
+pptx.insert.screenshot.clipboard	Capture d'écran depuis le presse-papiers
+pptx.insert.icon	Icônes…
+pptx.icon-category.arrows	Flèches et navigation
+pptx.icon-category.business	Entreprise et bureautique
+pptx.icon-category.media	Médias et communication
+pptx.icon-category.symbols	Symboles et états
+pptx.icon.arrow-right	Flèche droite
+pptx.icon.arrow-left	Flèche gauche
+pptx.icon.arrow-up	Flèche haut
+pptx.icon.arrow-down	Flèche bas
+pptx.icon.arrow-right-alt	Flèche droite (fine)
+pptx.icon.turn-right	Tourner à droite
+pptx.icon.swap-horiz	Échanger horizontalement
+pptx.icon.document	Document
+pptx.icon.folder	Dossier
+pptx.icon.chart	Graphique
+pptx.icon.table	Tableau
+pptx.icon.bar-chart	Histogramme
+pptx.icon.schedule	Calendrier
+pptx.icon.edit	Modifier
+pptx.icon.save	Enregistrer
+pptx.icon.print	Imprimer
+pptx.icon.search	Rechercher
+pptx.icon.image	Image
+pptx.icon.movie	Film
+pptx.icon.music	Musique
+pptx.icon.camera	Appareil photo
+pptx.icon.play	Lire
+pptx.icon.link	Lien
+pptx.icon.globe	Globe
+pptx.icon.chat	Bulle de dialogue
+pptx.icon.presentation	Présentation
+pptx.icon.check	Coche
+pptx.icon.close	Fermer
+pptx.icon.add	Ajouter
+pptx.icon.info	Informations
+pptx.icon.help	Aide
+pptx.icon.settings	Réglages
+pptx.icon.palette	Palette
+pptx.icon.lock	Verrou
+pptx.icon.sparkle	Étincelle
+pptx.icon.badge	Badge
+slideshow.ink.title	Annotations à l'encre
+slideshow.ink.prompt	Voulez-vous conserver vos annotations à l'encre ?
+slideshow.ink.keep	Conserver
+slideshow.ink.discard	Ignorer
+pptx.insert.zoom	Zoom
+pptx.insert.slide-zoom	Zoom sur diapositive…
+pptx.insert.section-zoom	Zoom sur section…
+pptx.zoom.dialog.title	Insérer un zoom sur diapositive
+pptx.zoom.dialog.prompt	Sélectionnez la diapositive vers laquelle zoomer depuis la diapositive actuelle
+pptx.zoom.section.dialog.title	Insérer un zoom sur section
+pptx.zoom.section.dialog.prompt	Sélectionnez la section vers laquelle zoomer depuis la diapositive actuelle
+pptx.zoom.summary.dialog.title	Insérer un zoom récapitulatif
+pptx.zoom.summary.dialog.prompt	Sélectionnez les diapositives à inclure dans le zoom récapitulatif
+pptx.insert.summary-zoom	Zoom récapitulatif...
+pptx.zoom.insert	Insérer
+pptx.zoom.cancel	Annuler
+pptx.zoom.return-to-zoom	Revenir au zoom
+pptx.zoom.change-image	Modifier l'image du zoom...
+pptx.zoom.reset-image	Réinitialiser l'image du zoom
+pptx.zoom.background	Arrière-plan du zoom
+pptx.zoom.duration	Durée
+pptx.zoom.duration-500	0,50 seconde
+pptx.zoom.duration-1000	1,00 seconde
+pptx.zoom.duration-1500	1,50 seconde
+pptx.zoom.duration-2000	2,00 secondes
+pptx.zoom.duration-2500	2,50 secondes
+pptx.chrome.radar	Radar
+pptx.chrome.filled-radar	Radar rempli
+pptx.compat.recheck	Vérifier à nouveau
+pptx.compat.summary-hint	Recherche les fonctionnalités non prises en charge par les versions antérieures de PowerPoint.
+pptx.compat.no-issues	Aucun problème de compatibilité trouvé.
+pptx.compat.clean-desc	Cette présentation est entièrement compatible avec les versions antérieures de PowerPoint.
+pptx.compat.significant-loss	Perte importante de fonctionnalités
+pptx.compat.minor-loss	Légère perte de fidélité
+pptx.compat.media-title	Médias liés (vidéo/audio)
+pptx.compat.media-desc	Le média ne sera pas lu sur un ordinateur qui ne dispose pas du fichier lié. Incorporez-le pour le joindre à la présentation.
+pptx.compat.svg-title	Graphisme SVG
+pptx.compat.svg-desc	Les images SVG ne sont pas prises en charge dans PowerPoint 2016 et les versions antérieures ; elles seront converties en images matricielles ou perdues.
+pptx.compat.advanced-chart-title	Type de graphique récent
+pptx.compat.advanced-chart-desc	Ces graphiques ne peuvent pas être modifiés dans les versions antérieures de PowerPoint et s'afficheront comme des images fixes.
+pptx.compat.text-warp-title	Transformation de texte WordArt
+pptx.compat.text-warp-desc	Les transformations de texte seront converties en effets de texte standard dans les versions antérieures.
+pptx.compat.cust-geom-title	Géométrie personnalisée
+pptx.compat.cust-geom-desc	Les tracés de formes personnalisées peuvent être approximés ou non modifiables dans les versions antérieures.
+pptx.compat.effects-title	Effets visuels avancés (reflet/bords progressifs/biseau)
+pptx.compat.effects-desc	Ces effets visuels seront simplifiés ou supprimés dans les versions antérieures.
+pptx.clip.captions	Sous-titres
+pptx.clip.caption.add	Insérer des sous-titres…
+pptx.clip.caption.clear	Supprimer tous les sous-titres
+pptx.autorecover-settings	Paramètres de récupération automatique…
+pptx.recover-unsaved	Récupérer les présentations non enregistrées…
+pptx.autorecover.settings-title	Paramètres de récupération automatique
+pptx.autorecover.section-general	Paramètres généraux
+pptx.autorecover.enable-label	Enregistrer les informations de récupération automatique toutes les
+pptx.autorecover.minutes-label	minutes (1 à 120)
+pptx.autorecover.keep-unsaved-label	Conserver la dernière version récupérée automatiquement si je ferme sans enregistrer
+pptx.autorecover.location-label	Emplacement du fichier de récupération automatique
+pptx.autorecover.reset-location-btn	Rétablir la valeur par défaut
+pptx.autorecover.section-presentation	Exceptions pour la présentation
+pptx.autorecover.disable-presentation-label	Désactiver la récupération automatique pour cette présentation uniquement
+pptx.autorecover.save-now-btn	Enregistrer maintenant un instantané de récupération automatique
+pptx.autorecover.cancel	Annuler
+pptx.autorecover.save-btn	Enregistrer les paramètres
+pptx.autorecover.saved-msg	Paramètres de récupération automatique enregistrés
+pptx.autorecover.now-done	Instantané de récupération automatique enregistré
+pptx.autorecover.now-failed	Échec de l'enregistrement de l'instantané de récupération automatique
+pptx.autorecover.error-interval	L'intervalle doit être compris entre 1 et 120 minutes
+pptx.autorecover.error-path	Impossible de créer le dossier indiqué
+pptx.autorecover.banner-title	PRÉSENTATION RÉCUPÉRÉE
+pptx.autorecover.banner-desc	Il s'agit d'une version récupérée automatiquement et non enregistrée. Enregistrez-la sous un nouveau nom pour conserver vos modifications.
+pptx.autorecover.save-as	Enregistrer sous…
+pptx.autorecover.discard	Fermer
+pptx.recover.panel-title	Récupérer les présentations non enregistrées
+pptx.recover.empty	Aucune présentation récupérée automatiquement trouvée
+pptx.recover.refresh-btn	Actualiser
+pptx.recover.open-btn	Ouvrir
+pptx.recover.delete-btn	Supprimer
+pptx.recover.opened-status	Présentation récupérée ouverte
+pptx.recover.open-failed	Impossible d'ouvrir le fichier
+pptx.recover.delete-done	Fichier de récupération supprimé
+pptx.recover.delete-failed	Impossible de supprimer le fichier de récupération
+
+pptx.layout.rename	Renommer la disposition…
+pptx.layout.duplicate	Dupliquer la disposition
+pptx.layout-panel.layout-not-found	Disposition introuvable
+pptx.misc.layout-name	Nom de la disposition
+pptx.layout-panel.copy-name	Copie de {name}
+pptx.layout.masters	Gérer les masques des diapositives
+pptx.layout.master.rename	Renommer le masque…
+pptx.layout.master.duplicate	Dupliquer le masque
+pptx.layout.master.remove	Supprimer le masque
+pptx.print-panel.slides-print	Diapositives à imprimer
+pptx.print-panel.current-slide	Diapositive actuelle
+pptx.print-panel.custom-range	Plage personnalisée
+pptx.print-panel.slides-placeholder	par ex. 1,3,5-8
+pptx.print-panel.full-page-slides	Diapositives pleine page
+pptx.print-panel.handouts-n-slides-per-page	Documents pour le public ({n} diapositives par page)
+pptx.print-panel.color	Couleur
+pptx.print-panel.grayscale	Niveaux de gris
+pptx.print-panel.pure-black-white	Noir et blanc pur
+pptx.print-panel.frame-slides	Encadrer les diapositives
+pptx.print-panel.print	Imprimer
+pptx.print-panel.enter-slides-like-1-3	Saisissez les diapositives comme 1,3,5-8, de 1 à {n}
+pptx.merge	Fusionner les formes
+pptx.merge.union	Union
+pptx.merge.combine	Combiner
+pptx.merge.fragment	Fragmenter
+pptx.merge.intersect	Intersection
+pptx.merge.subtract	Soustraire
+pptx.notes-header-footer	En-tête et pied de page des notes…
+pptx.notes-marks-panel.notes-header-footer	En-tête et pied de page des notes
+pptx.edit-points	Modifier les points
+pptx.picture.compress	Compresser les images…
+pptx.compress.compression-options	Options de compression
+pptx.compress.delete-cropped-areas-pictures	Supprimer les zones recadrées des images
+pptx.compress.apply-only-selected-pictures	Appliquer uniquement aux images sélectionnées
+pptx.compress.resolution	Résolution
+pptx.compress.print-220-ppi	Impression (220 ppp)
+pptx.compress.web-150-ppi	Web (150 ppp)
+pptx.compress.e-mail-96-ppi	Courriel (96 ppp)
+pptx.compress.compress-pictures	Compresser les images
+pptx.compress.no-pictures-can-made-smaller	Aucune image ne peut être réduite
+pptx.compress.compressed-n-picture-s-before	{n} image(s) compressée(s) ({before} Ko vers {after} Ko)
+transition.morph	Morphing
+transition.dir.by-object	Objets
+transition.dir.by-word	Mots
+transition.dir.by-char	Caractères
+pptx.video-link	Vidéo (lien vers un fichier)…
+pptx.audio-link	Audio (lien vers un fichier)…
+pptx.clips.linked-file-was-not-found	Le fichier lié est introuvable : {path}
+pptx.clips.linking-file-not-available-here	Le lien vers un fichier n'est pas disponible ici
+pptx.spelling.check	Orthographe…
+pptx.autocorrect-options	Options de correction automatique…
+pptx.math.title	Équation
+pptx.math.hint	Saisissez l'équation sous forme linéaire (UnicodeMath) ou en LaTeX (par ex. a/b, \frac{a}{b}, x^2, \sqrt{x+1}, \sum_{i=1}^n x)
+pptx.math.insert	Insérer
+pptx.ink.pen	Stylo
+pptx.ink.pencil	Crayon
+pptx.ink.highlighter	Surligneur
+pptx.ink.eraser	Gomme
+pptx.ink.ruler	Règle
+pptx.ink.ruler-angle	Angle
+pptx.ink.ruler-length	Longueur
+pptx.ink.ruler-level	Niveau
+pptx.ink.replay	Relecture
+pptx.ink.replayed	Animation de relecture de l'encre définie
+pptx.ink.to-shape	Encre en forme
+pptx.ink.to-text	Encre en texte
+pptx.ink.to-math	Encre en équation
+pptx.ink.message.converted-text	Encre convertie en texte
+pptx.ink.message.converted-math	Encre convertie en équation
+pptx.spelling-panel.spelling	Orthographe
+pptx.spelling-panel.suggestions	Suggestions
+pptx.spelling-panel.no-suggestions	Aucune suggestion
+pptx.spelling-panel.change-all	Tout remplacer
+pptx.spelling-panel.ignore	Ignorer
+pptx.spelling-panel.ignore-all	Tout ignorer
+pptx.spelling-panel.add-dictionary	Ajouter au dictionnaire
+pptx.spelling-panel.spell-checking-not-available	La vérification orthographique n'est pas disponible dans cet environnement
+pptx.spelling-panel.no-spelling-errors-found	Aucune erreur d'orthographe trouvée
+pptx.print-panel.landscape-handouts	Documents pour le public en paysage
+pptx.print-panel.vertical-order-handouts	Documents pour le public dans l'ordre vertical
+pptx.master-view	Masque des diapositives
+pptx.master-view.slide-master	Masque des diapositives
+pptx.master-view.master-document-cannot-edited-yet	Le masque de ce document ne peut pas encore être modifié
+pptx.master-view.there-no-slide-master	Il n'existe aucun masque des diapositives
+pptx.master-view.slide-master-view-undo-history	Affichage du masque des diapositives : l'historique d'annulation est effacé à sa fermeture
+pptx.master-view.slide-master-name	Masque des diapositives : {name}
+pptx.master-view.close-master-view	Fermer l'affichage du masque
+pptx.master-view.master-could-not-saved-error	Le masque n'a pas pu être enregistré : {error}
+pptx.master-view.slide-master-view-closed-undo	Affichage du masque des diapositives fermé (l'historique d'annulation a été effacé)
+pptx.misc.close-slide-master-view-before	Fermez l'affichage du masque des diapositives avant d'enregistrer
+pptx.master-view.size-pt	Taille
+pptx.master-view.color-rrggbb	Couleur (RRVVBB)
+pptx.master-view.text-styles	Styles de texte
+pptx.master-view.body	Corps
+pptx.master-view.level	Niveau
+pptx.master-view.apply-style	Appliquer ce style
+pptx.notes-format	Mise en forme du texte des notes
+pptx.notes-format.notes-document-cannot-formatted	Les notes de ce document ne peuvent pas encore être mises en forme
+pptx.notes-format.notes-formatting-undo-history	Mise en forme des notes : l'historique d'annulation est effacé à leur fermeture
+pptx.notes-format.notes-could-not-saved-error	Les notes n'ont pas pu être enregistrées : {error}
+pptx.notes-format.notes-formatting-closed-undo	Mise en forme des notes fermée (l'historique d'annulation a été effacé)
+pptx.notes-format.select-notes-text-set-bold	Sélectionnez le texte des notes et définissez le gras, la couleur, la taille, les puces et plus, comme pour le texte des diapositives.
+pptx.notes-format.notes-formatting	Mise en forme des notes
+pptx.notes-format.close-notes-formatting	Quitter le mode de mise en forme
+pptx.notes.edit-notes-formatting	Modifier la mise en forme des notes
+pptx.animation.path.custom	Trajectoire personnalisée
+pptx.path-draw.custom-path-click-slide-place	Trajectoire personnalisée : cliquez sur la diapositive pour placer les points ; double-cliquez ou appuyez sur Entrée pour terminer (Échap pour annuler)
+pptx.smartart-to-shapes	Convertir le SmartArt en formes
+pptx.smartart.smartart-has-parts-cannot	Ce SmartArt contient des éléments qui ne peuvent pas être convertis en formes
+pptx.animation.build	Animation du texte
+pptx.animation.build.whole	En un seul objet
+pptx.animation.build.paragraph	Par paragraphe
+pptx.handout-master	Masque des documents pour le public
+pptx.notes-format.handout-master-undo-history	Masque des documents pour le public : l'historique d'annulation est effacé à sa fermeture
+pptx.notes-format.handout-master-closed-undo-history	Masque des documents pour le public fermé (l'historique d'annulation a été effacé)
+pptx.notes-format.move-resize-boxes-set-size	Déplacez et redimensionnez les zones, et réglez la taille, la couleur et l'alignement de leur texte (en-tête en haut à gauche, date en haut à droite, pied de page en bas à gauche, numéro de page en bas à droite). Les documents imprimés les utilisent.
+pptx.notes-format.close-handout-master	Quitter le mode de mise en forme
+pptx.notes-format.handout-master	Masque des documents pour le public
+pptx.print-panel.notes-pages-1-slide-its	Pages de notes (1 diapositive avec ses notes par page)
+pptx.modify-password	Mot de passe de modification…
+pptx.infobar.modify.title	Mot de passe de modification
+pptx.infobar.modify.message	Ce fichier est protégé par un mot de passe de modification. Saisissez le mot de passe pour le modifier.
+pptx.infobar.modify.unlock	Saisir le mot de passe pour modifier…
+pptx.modify-password.password-modify-uses-method-not	Ce mot de passe de modification utilise une méthode qui n'est pas prise en charge
+pptx.modify-password.password-information-file-damaged	Les informations de mot de passe du fichier sont endommagées
+pptx.modify-password.password-was-accepted-you-can	Le mot de passe a été accepté. Vous pouvez modifier le fichier
+pptx.modify-password.password-modify-set-goes-into	Mot de passe de modification défini (il est intégré au fichier à l'enregistrement)
+pptx.modify-password.password-modify-removed	Mot de passe de modification supprimé
+pptx.password-window.enter-password-modify	Saisir le mot de passe de modification
+pptx.password-window.set-password-modify	Définir le mot de passe de modification
+pptx.password-window.password-needed-edit-file	Le mot de passe nécessaire pour modifier le fichier
+pptx.password-window.password-needed-edit-file-2	Un mot de passe est nécessaire pour modifier ce fichier
+pptx.password-window.open-read-only	Ouvrir en &lecture seule
+pptx.password-window.remove-password-modify	Supprimer le mot de passe de &modification
+pptx.insert-chart.waterfall	Cascade
+pptx.insert-chart.histogram	Histogramme
+pptx.insert-chart.pareto	Pareto
+pptx.insert-chart.funnel	Entonnoir
+table.cell-size	Taille des cellules…
+pptx.cell-size-panel.row-height-cm	Hauteur de ligne
+pptx.cell-size-panel.column-width-cm	Largeur de colonne
+pptx.cell-size-panel.cell-size	Taille des cellules
+pptx.cell-size-panel.height-width-must-numbers-0	La hauteur et la largeur doivent être des nombres compris entre 0,25 et 1584 cm
+pptx.align.to-slide	Aligner sur la diapositive
+pptx.autorecover.wasm-save-unsupported	L'enregistrement de la récupération automatique n'est pas disponible dans la version Web.
+color.palette.theme	Couleurs du thème
+color.palette.standard	Couleurs standard
+color.palette.recent	Couleurs récentes
+color.theme.bg1	Arrière-plan 1
+color.theme.text1	Texte 1
+color.theme.bg2	Arrière-plan 2
+color.theme.text2	Texte 2
+color.theme.accent1	Accentuation 1
+color.theme.accent2	Accentuation 2
+color.theme.accent3	Accentuation 3
+color.theme.accent4	Accentuation 4
+color.theme.accent5	Accentuation 5
+color.theme.accent6	Accentuation 6
+color.theme.lighter	{name}, plus clair {n} %
+color.theme.darker	{name}, plus foncé {n} %
+_pptx.title-value	Titre : {value}
+_pptx.author-value	Auteur : {value}
+_pptx.subject-value	Objet : {value}
+_pptx.keywords-value	Mots clés : {value}
+_pptx.comments-value	Commentaires : {value}
+_pptx.category-value	Catégorie : {value}
+_pptx.manager-value	Responsable : {value}
+_pptx.company-value	Société : {value}
+_pptx.last-modified-by-value	Dernière modification par : {value}
+_pptx.custom-properties-count	Propriétés personnalisées ({count})
+_pptx.found-details	Trouvé : {details}
+_pptx.count-comments-found	{count} commentaires trouvés
+_pptx.speaker-notes-found-on-count-slides	Notes de l'orateur trouvées sur {count} diapositives
+_pptx.count-hidden-slides-found	{count} diapositives masquées trouvées
+_pptx.count-off-slide-objects-found	{count} objets hors diapositive trouvés
+_pptx.series-number	Série {number}
+_pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
+_pptx.count-slides	({count} diapositives)
+_pptx.shape-n	Forme {n}
+_pptx.n-times	🔁{n} fois
+_pptx.start-s-end-s	{start} s–{end} s
+_pptx.value-s	{value} s
+_pptx.on-click-name	⚡️ Au clic : {name}
+_pptx.on-bookmark-bookmark	🔖 Au signet : {bookmark}
+_pptx.recovered-file-name	[Récupéré] {file_name}
+_pptx.slide-slide-num-missing-slide-title	Diapositive {slide_num} : titre de diapositive manquant
+_pptx.slide-slide-num-missing-alternative-text-shape-n	Diapositive {slide_num} : texte de remplacement manquant ({shape_name})
+_pptx.slide-slide-num-media-is-missing-captions-shape	Diapositive {slide_num} : le média n'a pas de sous-titres ({shape_name})
+_pptx.slide-slide-num-table-header-row-is-not-set	Diapositive {slide_num} : la ligne d'en-tête du tableau n'est pas définie
+_pptx.slide-slide-num-use-descriptive-link-text-displa	Diapositive {slide_num} : utilisez un texte de lien descriptif ({display_label})
+_pptx.slide-slide-num-text-contrast-is-insufficient-sh	Diapositive {slide_num} : contraste du texte insuffisant ({shape_name})
+_pptx.the-contrast-between-the-text-color-text-and-the	Le contraste entre la couleur du texte (#{text}) et la couleur d'arrière-plan (#{background}) est faible ({ratio}:1 ; {recommended}:1 ou plus est recommandé), le texte peut donc être difficile à lire. Ajustez la couleur du texte ou de l'arrière-plan.
+_pptx.slide-slide-num-check-the-reading-order	Diapositive {slide_num} : vérifiez l'ordre de lecture
+_pptx.slide-slide-num-duplicate-slide-title-title	Diapositive {slide_num} : titre de diapositive en double ({title})
+_pptx.checked-again-count-issues	Vérifié à nouveau : {count} problèmes
+_pptx.slide-slide-num-shape-name	Diapositive {slide_num} - {shape_name}
+_pptx.group-n	Groupe {n}
+_pptx.name-text	{name} : {text}
+_pptx.caption-track-language	Français
+_pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[Sous-titre]
+_pptx.stop	Arrêter
+_pptx.timeline	Chronologie
+_pptx.with-previous	Avec le précédent
+_pptx.after-previous	Après le précédent
+_pptx.entrance	Entrée
+_pptx.emphasis	Accentuation
+_pptx.exit	Sortie
+_pptx.motion-path	Trajectoire
+_pptx.once	Une fois
+_pptx.until-next-click	🔁 Jusqu'au clic suivant
+_pptx.until-end-of-slide	🔁 Jusqu'à la fin de la diapositive
+_pptx.reverse	↩️ Inverser
+_pptx.none	↩️ Aucun
+_pptx.rewind	⏪ Rembobiner
+_pptx.none-2	⏪ Aucun
+_pptx.both	🌊 Les deux
+_pptx.start	🌊 Début
+_pptx.end	🌊 Fin
+_pptx.constant	🌊 Constante
+_pptx.hold	⏹️ Maintenir
+_pptx.hide	👻 Masquer
+_pptx.dim	🔅 Estomper
+_pptx.hide-on-next-click	⏭️ Masquer au clic suivant
+_pptx.time	Durée
+_pptx.delay	Délai
+_pptx.direction	Direction
+_pptx.smooth-start	✓ Début progressif
+_pptx.smooth-end	✓ Fin progressive
+_pptx.auto-reverse	✓ Lecture inversée automatique
+_pptx.auto-reverse-2	Lecture inversée automatique
+_pptx.don-t-hide	Rester affiché
+_pptx.dim-2	Estomper
+_pptx.after-animation	Après l'animation
+_pptx.dim-color	Couleur d'estompage
+_pptx.with-previous-2	Avec le précédent
+_pptx.after-previous-2	Après le précédent
+_pptx.duration	Durée
+_pptx.2-times	2 fois
+_pptx.3-times	3 fois
+_pptx.5-times	5 fois
+_pptx.10-times	10 fois
+_pptx.multiple-times	Plusieurs fois
+_pptx.repeat	Répéter
+_pptx.rewind-when-done-playing	✓ Rembobiner à la fin de la lecture
+_pptx.rewind-when-done-playing-2	Rembobiner à la fin de la lecture
+_pptx.normal-click-or-auto	Normal (clic ou automatique)
+_pptx.trigger-2	Déclencheur
+_pptx.clear	Effacer
+_pptx.give-each-slide-a-title-so-screen-reader-users-c	Donnez un titre à chaque diapositive pour que les utilisateurs de lecteurs d'écran puissent passer d'une diapositive à l'autre.
+_pptx.add-alternative-text-so-people-with-low-vision-c	Ajoutez un texte de remplacement pour que les personnes malvoyantes puissent comprendre les images et les graphiques, ou marquez-les comme décoratifs.
+_pptx.add-closed-captions-webvtt-so-people-who-are-dea	Ajoutez des sous-titres (WebVTT) pour que les personnes sourdes ou malentendantes, ou qui ne peuvent pas lire le son, puissent suivre le contenu.
+_pptx.add-alternative-text-to-the-shape-or-mark-it-as	Ajoutez un texte de remplacement à la forme, ou marquez-la comme décorative.
+_pptx.turn-on-the-header-row-option-so-screen-readers	Activez l'option Ligne d'en-tête pour que les lecteurs d'écran puissent identifier le contenu des colonnes du tableau.
+_pptx.instead-of-showing-a-url-or-using-general-phrase	Au lieu d'afficher une URL ou d'utiliser des formules générales comme « cliquez ici », rédigez un texte qui décrit le contenu ou la fonction du lien.
+_pptx.give-each-slide-a-unique-title-such-as-a-number	Donnez à chaque diapositive un titre unique, comme un numéro ou un sous-titre, pour que les utilisateurs de lecteurs d'écran puissent distinguer les diapositives.
+_pptx.insert-table	Insérer un tableau
+_pptx.insert-chart	Insérer un graphique
+_pptx.insert-picture	Insérer une image
+_pptx.insert-video	Insérer une vidéo
+_pptx.drag-to-draw-a-line-shift-for-45-steps-esc-to-ca	Faites glisser pour tracer une ligne (Maj pour des pas de 45°, Échap pour annuler)
+_pptx.drag-to-draw-an-elbow-connector-esc-to-cancel	Faites glisser pour tracer un connecteur en coude (Échap pour annuler)
+_pptx.drag-to-draw-a-curved-connector-esc-to-cancel	Faites glisser pour tracer un connecteur courbe (Échap pour annuler)
+_pptx.drag-to-draw-freehand-esc-to-cancel	Faites glisser pour dessiner à main levée (Échap pour annuler)
+_pptx.wordart-default-text	Votre texte ici
+_pptx.slide-n	Diapositive {n}
+_pptx.poster-image	Image de couverture
+_pptx.kind-background	Arrière-plan {kind}
+_pptx.slide-n-of-total	Diapositive {n} sur {total}
+_pptx.left-indent-pt	Retrait à gauche
+_pptx.outer-shadow-count-shapes	Ombre externe ({count} formes)
+_pptx.100	100 %
+_pptx.items	éléments
+_pptx.kind-count-shapes	{kind} ({count} formes)
+_pptx.return-to-normal-view	Revenir à l'affichage Normal
+_pptx.first-line-indent-pt	Retrait de première ligne
+_pptx.custom-show	Diaporama personnalisé
+_pptx.add-captions	Ajouter des sous-titres
+_pptx.n-of-total	{n} sur {total}
+_pptx.speaker-notes	Notes de l'orateur
+_pptx.paragraph-line-spacing-spacing-indentation	Paragraphe (interligne, espacement, retrait)
+_pptx.this-file-is-not-a-picture	Ce fichier n'est pas une image.
+_pptx.glow-count-shapes	Lueur ({count} formes)
+_pptx.can-t-save	Enregistrement impossible.
+_pptx.enter-valid-values-in-points-for-line-spacing-pa	Saisissez des valeurs valides en points pour l'interligne, l'espacement des paragraphes ou le retrait.
+_pptx.replace-fonts	Remplacer les polices
+_pptx.no-custom-shows-have-been-defined	(Aucun diaporama personnalisé défini.)
+pptx.master-view.placeholder.insert	Insérer un espace réservé
+pptx.master-view.placeholder.title	Titre
+pptx.master-view.placeholder.text	Texte
+pptx.master-view.placeholder.content	Contenu
+pptx.master-view.placeholder.picture	Image
+pptx.master-view.placeholder.chart	Graphique
+pptx.master-view.placeholder.table	Tableau
+pptx.master-view.placeholder.media	Média
+pptx.notes-master	Masque des notes
+pptx.notes-format.notes-master-undo-history	Masque des notes : l'historique d'annulation est effacé à sa fermeture
+pptx.notes-format.notes-master-closed-undo-history	Masque des notes fermé (l'historique d'annulation a été effacé)
+pptx.notes-format.notes-master-help	Déplacez et redimensionnez les zones de l'image de diapositive, des notes, de l'en-tête, de la date, du pied de page et du numéro de page, et modifiez leur mise en forme de texte. Les styles de texte des notes par niveau ne sont pas modifiés
+pptx.notes-format.close-notes-master	Quitter le mode de mise en forme
+pptx.notes-format.notes-master	Masque des notes
+pptx.slideshow.notes-smaller	Texte plus petit
+pptx.slideshow.notes-larger	Texte plus grand
+pptx.slideshow.teleprompter	Téléprompteur
+pptx.slideshow.teleprompter-speed	{n} pt/s
+pptx.edit-points.smooth	Point lisse
+pptx.edit-points.straight	Point droit
+pptx.edit-points.corner	Point d'angle
+pptx.insert-chart.box-whisker	Boîte à moustaches
+pptx.insert-chart.treemap	Arborescence
+pptx.insert-chart.sunburst	Soleil
+pptx.print-panel.outline	Plan (titres et texte des diapositives)
+pptx.animation.build.word	Par mot
+pptx.animation.build.letter	Par lettre
+pptx.chart.ex.own-color	Couleur propre du graphique
+pptx.chart.ex.increase	Augmentation
+pptx.chart.ex.decrease	Diminution
+pptx.chart.ex.total	Total
+pptx.math.insert-inline	Insérer en ligne (à la fin du texte de la forme sélectionnée)
+pptx.math.format-unicodemath	UnicodeMath
+pptx.math.format-latex	LaTeX
+pptx.math.copy-latex	Copier le LaTeX
+pptx.math.copy-selection-latex	Copier l'équation en LaTeX
+pptx.math.latex-copied	LaTeX copié dans le presse-papiers
+pptx.color-mode	Couleur/Niveaux de gris
+pptx.view.color	Couleur
+pptx.view.grayscale	Niveaux de gris
+pptx.view.high-contrast	Noir et blanc
+pptx.accessibility-panel.high-contrast	Affichage à contraste élevé
+pptx.accessibility-panel.color-view	Affichage en couleur
+pptx.ink.effects	Effets
+pptx.ink.custom-color	Couleur personnalisée
+pptx.ink.effect.rainbow	Arc-en-ciel
+pptx.ink.effect.galaxy	Galaxie
+pptx.ink.effect.lava	Lave
+pptx.ink.effect.ocean	Océan
+pptx.ink.effect.rose-gold	Or rose
+pptx.ink.effect.gold	Or
+pptx.ink.effect.silver	Argent
+pptx.ink.effect.bronze	Bronze
+pptx.replace-fonts.substitute	Définir comme police de remplacement
+pptx.replace-fonts.substitute-success	Police de remplacement de « {target} » définie sur « {substitute} »
+pptx.replace-fonts.substitute-removed	Police de remplacement de « {target} » supprimée
+pptx.replace-fonts.substitutions-title	Remplacements de polices actifs
+pptx.replace-fonts.missing-fonts-title	Polices manquantes (remplacement ou incorporation recommandé)
+pptx.replace-fonts.embedded-fonts-title	Polices incorporées dans le fichier
+pptx.replace-fonts.embed-button	Incorporer la police
+pptx.replace-fonts.embed-success	Police « {name} » incorporée dans la présentation
+pptx.replace-fonts.remove-embed	Supprimer l'incorporation
+pptx.replace-fonts.remove-embed-success	Police incorporée « {name} » supprimée
+pptx.photo-album	Album photo...
+pptx.photo-album.title	Album photo
+pptx.photo-album.pictures-in-album	Images dans l'album
+pptx.photo-album.move-up	Monter
+pptx.photo-album.move-down	Descendre
+pptx.photo-album.remove	Supprimer
+pptx.photo-album.picture-options	Options des images
+pptx.photo-album.bw-on	☑ Toutes les images en noir et blanc
+pptx.photo-album.bw-off	Toutes les images en noir et blanc
+pptx.photo-album.captions-on	☑ Légendes sous toutes les images
+pptx.photo-album.captions-off	Légendes sous toutes les images
+pptx.photo-album.album-layout	Disposition de l'album
+pptx.photo-album.layout.fit-to-slide	Ajuster à la diapositive
+pptx.photo-album.layout.1pic	1 image
+pptx.photo-album.layout.2pic	2 images
+pptx.photo-album.layout.4pic	4 images
+pptx.photo-album.layout.1pic-title	1 image avec titre
+pptx.photo-album.layout.2pic-title	2 images avec titre
+pptx.photo-album.layout.4pic-title	4 images avec titre
+pptx.photo-album.frame-shape	Forme du cadre
+pptx.photo-album.frame.rect	Rectangle
+pptx.photo-album.frame.round-rect	Rectangle à coins arrondis
+pptx.photo-album.frame.simple-white	Cadre simple, blanc
+pptx.photo-album.frame.simple-black	Cadre simple, noir
+pptx.photo-album.frame.compound-black	Cadre composé, noir
+pptx.photo-album.frame.center-shadow	Ombre centrée
+pptx.photo-album.frame.soft-edge	Bords progressifs
+pptx.photo-album.create	Créer
+pptx.photo-album.create-success	Album photo créé avec succès
+pptx.photo-album.no-pictures	Ajoutez d'abord des images à l'album.
+pptx.animation.chart-build	Animation du graphique
+pptx.animation.chart.whole	En un seul objet
+pptx.animation.chart.series	Par série
+pptx.animation.chart.category	Par catégorie
+pptx.animation.chart.series-el	Par élément de la série
+pptx.animation.chart.category-el	Par élément de la catégorie
+pptx.animation.chart.anim-bg	Commencer par dessiner l'arrière-plan du graphique
+pptx.animation.dgm-build	Animation SmartArt
+pptx.animation.dgm.whole	En un seul objet
+pptx.animation.dgm.all	Tous en même temps
+pptx.animation.dgm.one-by-one	Un par un
+pptx.animation.dgm.level-at-once	Niveau par niveau
+pptx.animation.dgm.level-one-by-one	Un niveau après l'autre
+pptx.insert.smartart.list	Liste de blocs de base
+pptx.insert.smartart.vlist	Liste à puces verticale
+pptx.insert.smartart.process	Processus de base
+pptx.insert.smartart.chevron	Flèche chevron continue
+pptx.insert.smartart.cycle	Cycle de base
+pptx.insert.smartart.hierarchy	Organigramme
+pptx.insert.smartart.relationship	Relation de base
+pptx.insert.smartart.matrix	Matrice de base
+pptx.insert.smartart.pyramid	Pyramide de base
+pptx.insert.smartart.picture	Liste à images en accent
+pptx.smartart.convert-text	Convertir en SmartArt
+pptx.smartart.add-shape	Ajouter un élément au SmartArt
+pptx.smartart.remove-shape	Supprimer un élément du SmartArt
+pptx.smartart.add-assistant	Ajouter un assistant
+pptx.smartart.move-up	Monter
+pptx.smartart.move-down	Descendre
+pptx.smartart.promote	Promouvoir
+pptx.smartart.demote	Rétrograder
+pptx.smartart.text-pane	Volet Texte
+pptx.smartart.change-layout	Modifier la disposition
+pptx.smartart.layout.list	Liste de blocs de base
+pptx.smartart.layout.vlist	Liste à puces verticale
+pptx.smartart.layout.process	Processus de base
+pptx.smartart.layout.chevron	Flèche chevron continue
+pptx.smartart.layout.cycle	Cycle de base
+pptx.smartart.layout.hierarchy	Organigramme
+pptx.smartart.layout.relationship	Relation de base
+pptx.smartart.layout.matrix	Matrice de base
+pptx.smartart.layout.pyramid	Pyramide de base
+pptx.smartart.layout.picture	Liste à images en accent
+pptx.smartart.color	Modifier les couleurs
+pptx.smartart.color.colorful	Multicolore
+pptx.smartart.color.accent1	Accent 1 (bleu)
+pptx.smartart.color.accent2	Accent 2 (orange)
+pptx.smartart.color.accent3	Accent 3 (vert)
+pptx.smartart.color.outline	Contour
+pptx.review.compare	Comparer les présentations…
+pptx.review.accept	Accepter la modification
+pptx.review.accept-all	Accepter toutes les modifications
+pptx.review.reject	Refuser la modification
+pptx.review.reject-all	Refuser toutes les modifications
+pptx.review.end-review	Terminer la révision
+pptx.compare.title	Comparer les présentations
+pptx.compare.no-changes	Aucune différence trouvée. Les présentations sont identiques.
+pptx.compare.accept	Accepter
+pptx.compare.reject	Refuser
+pptx.compare.cannot-read	Impossible de lire le fichier de présentation à comparer.
+pptx.thesaurus	Dictionnaire des synonymes
+pptx.thesaurus.select-word	Sélectionnez une forme ou un texte contenant un mot
+pptx.thesaurus.lookup	Recherche de synonymes de « {word} »
+pptx.audio.record	Enregistrer
+pptx.audio.stop	Arrêter
+pptx.audio.record-title	Enregistrer un audio
+pptx.audio.recorded-sound-default	Son enregistré
+pptx.audio.sound-name	Nom
+pptx.audio.total-sound-length	Durée totale du son
+pptx.audio.status-ready	Prêt
+pptx.audio.status-recording	Enregistrement...
+pptx.audio.status-recorded	Enregistré
+pptx.audio.insert-to-slide	Insérer dans la diapositive
+pptx.audio.recorded-inserted	Audio « {name} » inséré
+pptx.audio-record	Enregistrer un audio…
+pptx.media.section-title	Compresser les médias et compatibilité
+pptx.media.media-count	{count} fichiers multimédias
+pptx.media.compress	Compresser les médias
+pptx.media.compress-1080p	Full HD (1080p)
+pptx.media.compress-720p	HD (720p)
+pptx.media.compress-480p	Standard (480p)
+pptx.media.optimize-compatibility	Optimiser la compatibilité
+pptx.media.no-media-found	Aucun média trouvé dans cette présentation
+pptx.media.already-compressed	Les médias sont déjà compressés
+pptx.media.compressed-report	Médias compressés : {saved} Ko économisés
+pptx.media.optimized-compatible	Tous les médias ont été optimisés pour la compatibilité
+pptx.3d-model	Modèle 3D…
+pptx.3d-model.not-available-here	L'insertion de modèles 3D n'est pas disponible dans cet environnement.
+pptx.insert-object	Insérer un objet…
+pptx.insert-object.not-available-here	L'insertion d'objets n'est pas disponible dans cet environnement.
+pptx.table.distribute	Répartir
+table.remove-table	Supprimer le tableau
+pptx.text.edit	Modifier le texte
+pptx.grid-and-guides	Grille et repères
+pptx.format-shape	Mettre en forme la forme…
+pptx.format-picture	Mettre en forme l'image…
+pptx.text-direction	Sens du texte
+pptx.text.autofit	Ajuster automatiquement le texte
+pptx.3d-model.panel	Paramètres du modèle 3D…
+pptx.3d-model.title	Paramètres du modèle 3D
+pptx.3d-model.views	Vues prédéfinies du modèle
+pptx.3d-model.view.default	Par défaut (face)
+pptx.3d-model.view.above	Au-dessus
+pptx.3d-model.view.below	En dessous
+pptx.3d-model.view.left	Gauche
+pptx.3d-model.view.right	Droite
+pptx.3d-model.view.iso-top-left	Isométrique (haut gauche)
+pptx.3d-model.view.iso-top-right	Isométrique (haut droite)
+pptx.3d-model.view.iso-bottom-left	Isométrique (bas gauche)
+pptx.3d-model.view.iso-bottom-right	Isométrique (bas droite)
+pptx.3d-model.view.front-ortho	Orthographique (face)
+pptx.3d-model.rotation	Rotation sur 3 axes (X / Y / Z)
+pptx.3d-model.rot-x	Rotation X
+pptx.3d-model.rot-y	Rotation Y
+pptx.3d-model.rot-z	Rotation Z
+pptx.3d-model.pan-zoom	Panoramique et zoom
+pptx.3d-model.pan-left	← Panoramique à gauche
+pptx.3d-model.pan-right	Panoramique à droite →
+pptx.3d-model.pan-up	↑ Panoramique vers le haut
+pptx.3d-model.pan-down	↓ Panoramique vers le bas
+pptx.3d-model.zoom-in	Zoom avant (+25 %)
+pptx.3d-model.zoom-out	Zoom arrière (-25 %)
+pptx.3d-model.pos-size	Position et taille du modèle
+pptx.3d-model.width-plus	Largeur +10 %
+pptx.3d-model.width-minus	Largeur -10 %
+pptx.3d-model.height-plus	Hauteur +10 %
+pptx.3d-model.height-minus	Hauteur -10 %
+pptx.3d-model.reset	Réinitialiser le modèle 3D
+pptx.3d-model.reset-size	Réinitialiser le modèle et la taille
+pptx.3d-model.scenes	Sélection et lecture des scènes
+pptx.3d-model.scene.1	Scène 1 (par défaut)
+pptx.3d-model.scene.2	Scène 2 (éclatement)
+pptx.3d-model.scene.3	Scène 3 (rotation)
+pptx.3d-model.scene.4	Scène 4 (pulsation)
+pptx.3d-model.play	Lire
+pptx.3d-model.pause	Pause
+pptx.3d-model.animations	Effets d'animation 3D
+pptx.3d-model.anim.arrive	Arrivée
+pptx.3d-model.anim.turntable	Plateau tournant
+pptx.3d-model.anim.swing	Balancement
+pptx.3d-model.anim.jump-turn	Saut et rotation
+pptx.3d-model.anim.leave	Départ
+pptx.record-preview	Aperçu de l'enregistrement…
+pptx.record-preview.title	Aperçu de l'enregistrement
+pptx.record-preview.play	Lire
+pptx.record-preview.pause	Pause
+pptx.record-preview.prev-slide	Précédente
+pptx.record-preview.next-slide	Suivante
+pptx.record-preview.seconds	Durée de la diapositive
+pptx.record-preview.on-click	Au clic
+pptx.record-preview.automatic	Automatique
+pptx.record-preview.start-show	Démarrer le diaporama à partir de la diapositive actuelle
+pptx.screen-reader	Navigation du lecteur d'écran…
+pptx.screen-reader.title	Navigation du lecteur d'écran
+pptx.screen-reader.current	Annonce actuelle
+pptx.screen-reader.prev	Précédent
+pptx.screen-reader.next	Suivant
+pptx.screen-reader.read-aloud	Lire à voix haute l'élément actuel
+pptx.screen-reader.stop-aloud	Arrêter la lecture
+pptx.screen-reader.filter.all	Tous
+pptx.screen-reader.filter.title	Titres
+pptx.screen-reader.filter.text	Corps et texte
+pptx.screen-reader.filter.table	Tableaux
+pptx.screen-reader.filter.chart	Graphiques
+pptx.screen-reader.filter.media	Images et médias
+pptx.screen-reader.filter.notes	Notes et commentaires
+pptx.trust-center	Centre de gestion de la confidentialité…
+pptx.trust-center.title	Centre de gestion de la confidentialité et paramètres de sécurité
+pptx.trust-center.links-warning	Afficher un avertissement à l'ouverture d'une présentation contenant des liens externes
+pptx.trust-center.media-warning	Demander une confirmation avant de lire des médias externes ou des extraits liés
+pptx.trust-center.protected-view	Ouvrir les fichiers provenant d'emplacements non fiables en Affichage protégé (lecture seule)
+pptx.trust-center.macro-note	Les fichiers avec macros (.pptm / .ppsm / .potm) sont conservés sans risque lors des allers-retours, sans exécuter le code VBA.
+pptx.common.close	Fermer
+pptx.compare.kind.text-box	Zone de texte
+pptx.compare.kind.picture	Image
+pptx.compare.kind.chart	Graphique
+pptx.compare.kind.line	Ligne
+pptx.compare.kind.shape	Forme
+pptx.compare.kind.table	Tableau
+pptx.compare.kind.object	Objet
+pptx.compare.title-count	{title} ({n} modifications)
+pptx.compare.slide-added	➕ [Diapositive ajoutée] Diapositive {n} : {title}
+pptx.compare.slide-deleted	➖ [Diapositive supprimée] Diapositive {n} : {title}
+pptx.compare.slide-modified	📝 Diapositive {n} : {title}
+pptx.compare.shape-added	  - Forme ajoutée : {kind}
+pptx.compare.shape-deleted	  - Forme supprimée : {name}
+pptx.compare.text-changed	  - Texte modifié ({name}) : « {old} » → « {new} »
+pptx.compare.frame-changed	  - Position et taille modifiées : {name}
+pptx.compare.notes-changed	  - Notes modifiées : « {old} » → « {new} »
+pptx.smartart.item.item-n	Élément {n}
+pptx.smartart.item.step-n	Étape {n}
+pptx.smartart.item.plan	Planifier
+pptx.smartart.item.do	Faire
+pptx.smartart.item.evaluate	Évaluer
+pptx.smartart.item.improve	Améliorer
+pptx.smartart.item.leader	Responsable
+pptx.smartart.item.member-a	Membre A
+pptx.smartart.item.member-b	Membre B
+pptx.smartart.item.element-a	Élément A
+pptx.smartart.item.element-b	Élément B
+pptx.smartart.item.quadrant-n	Quadrant {n}
+pptx.smartart.item.quadrant	Quadrant
+pptx.smartart.item.top	Haut
+pptx.smartart.item.middle	Milieu
+pptx.smartart.item.base	Base
+pptx.smartart.item.item-a	Élément A
+pptx.smartart.item.assistant	Assistant
+pptx.smartart.color.blue-short	Bleu
+pptx.smartart.color.orange-short	Orange
+pptx.smartart.color.green-short	Vert
+pptx.smartart.color.outline-short	Contour
+pptx.smartart.select-prompt	Sélectionnez un graphisme SmartArt.
+pptx.smartart.item.item-b	Élément B
+pptx.find.clear	Effacer
+pptx.inspect.remove-properties	Supprimer les propriétés et les informations personnelles
+pptx.chart.legend.trendline.linear	Linéaire ({series})
+pptx.chart.legend.trendline.exp	Expon. ({series})
+pptx.chart.legend.trendline.log	Log. ({series})
+pptx.chart.legend.trendline.poly	Poly. ({series})
+pptx.chart.legend.trendline.power	Puiss. ({series})
+pptx.chart.legend.trendline.moving-avg	Moy. mobile sur {period} pér. ({series})
+pptx.tools.word-count	Diapositives : {slides}, Mots : {words}, Caractères (espaces non comptés) : {chars}
+
+pptx.common.automatic	Automatique
+pptx.common.seconds-unit	s
+pptx.paragraph-panel.keep-existing	Conserver l'actuel
+pptx.smartart.add-item-short	Ajouter
+pptx.3d-model.zoom	Zoom
+pptx.guides.add-vertical	Ajouter un repère vertical
+pptx.guides.add-horizontal	Ajouter un repère horizontal
+pptx.guides.remove-all	Supprimer tous les repères
+pptx.master-view.rename	Renommer
+pptx.master-view.duplicate-layout	Dupliquer la disposition
+pptx.master-view.delete-layout	Supprimer la disposition
+pptx.master-view.apply-to-slide	Appliquer à la diapositive et fermer
+pptx.master-view.layout-in-use	Une disposition utilisée par une diapositive ne peut pas être supprimée.
+pptx.animation.preset.blinds	Stores
+pptx.animation.preset.blinds.horizontal	Horizontal
+pptx.animation.preset.blinds.vertical	Vertical
+pptx.animation.preset.box	Boîte
+pptx.animation.preset.box.in	Vers l'intérieur
+pptx.animation.preset.box.out	Vers l'extérieur
+pptx.animation.preset.checkerboard	Damier
+pptx.animation.preset.checkerboard.across	Horizontal
+pptx.animation.preset.checkerboard.down	Vertical
+pptx.animation.preset.circle	Cercle
+pptx.animation.preset.circle.in	Vers l'intérieur
+pptx.animation.preset.circle.out	Vers l'extérieur
+pptx.animation.preset.diamond	Losange
+pptx.animation.preset.diamond.in	Vers l'intérieur
+pptx.animation.preset.diamond.out	Vers l'extérieur
+pptx.animation.preset.peek	Aperçu
+pptx.animation.preset.peek.bottom	Depuis le bas
+pptx.animation.preset.peek.left	Depuis la gauche
+pptx.animation.preset.peek.right	Depuis la droite
+pptx.animation.preset.peek.top	Depuis le haut
+pptx.animation.preset.plus	Plus
+pptx.animation.preset.plus.in	Vers l'intérieur
+pptx.animation.preset.plus.out	Vers l'extérieur
+pptx.animation.preset.randombar	Barres aléatoires
+pptx.animation.preset.randombar.horizontal	Horizontal
+pptx.animation.preset.randombar.vertical	Vertical
+pptx.animation.preset.split	Fractionner
+pptx.animation.preset.split.out-vertical	Vertical vers l'extérieur
+pptx.animation.preset.split.in-vertical	Vertical vers l'intérieur
+pptx.animation.preset.split.out-horizontal	Horizontal vers l'extérieur
+pptx.animation.preset.split.in-horizontal	Horizontal vers l'intérieur
+pptx.animation.preset.strips	Bandes
+pptx.animation.preset.strips.down-left	Bas gauche
+pptx.animation.preset.strips.up-left	Haut gauche
+pptx.animation.preset.strips.down-right	Bas droite
+pptx.animation.preset.strips.up-right	Haut droite
+pptx.animation.preset.other	Autre effet
+transition.checker	Damier
+transition.blinds	Stores
+transition.comb	Peigne
+transition.strips	Bandes
+transition.wedge	Coin
+transition.diamond	Losange
+transition.plus	Plus
+transition.random	Aléatoire
+transition.newsflash	Flash d'actualité
+transition.switch	Permutation
+transition.flip	Rotation
+transition.honeycomb	Nid d'abeilles
+transition.cube	Cube
+transition.box	Boîte
+transition.rotate	Rotation
+transition.orbit	Orbite
+transition.doors	Portes
+transition.window	Fenêtre
+transition.ferris	Grande roue
+transition.gallery	Galerie
+transition.conveyor	Convoyeur
+transition.pan	Panoramique
+transition.warp	Distorsion
+transition.flythrough	Traversée
+transition.flash	Flash
+transition.shred	Déchiqueter
+transition.reveal	Révéler
+transition.wheelReverse	Horloge
+transition.curtains	Rideaux
+transition.wind	Vent
+transition.prestige	Prestige
+transition.fracture	Fracture
+transition.crush	Écraser
+transition.peelOff	Décoller
+transition.pageCurlDouble	Page qui se tourne (double)
+transition.pageCurlSingle	Page qui se tourne (simple)
+transition.airplane	Avion
+transition.origami	Origami
+transition.fallOver	Basculer
+transition.drape	Drapé
+transition.dir.left-down	Depuis le bas gauche
+transition.dir.left-up	Depuis le haut gauche
+transition.dir.right-down	Depuis le bas droite
+transition.dir.right-up	Depuis le haut droite
+transition.dir.center	Depuis le centre
+transition.dir.smoothly	En douceur
+transition.dir.through-black	À travers le noir
+transition.dir.strips-in	Bandes vers l'intérieur
+transition.dir.strips-out	Bandes vers l'extérieur
+transition.dir.rects-in	Rectangles vers l'intérieur
+transition.dir.rects-out	Rectangles vers l'extérieur
+pptx.animation.trigger.shape-click	Au clic sur la forme
+pptx.animation.trigger.target	Forme
+pptx.animation.unit.seconds	s
+pptx.gradient-panel.path-shape	Forme
+pptx.gradient-panel.stop-n	Arrêt {n}
+pptx.animation.pane.col.order	Ordre
+pptx.animation.pane.col.effect	Forme et effet
+pptx.animation.pane.total	Total {s} s
+pptx.zoom.summary-section	Section récapitulative
+pptx.zoom.summary-needs-sections	Un zoom récapitulatif nécessite des sections. Ajoutez d'abord des sections.
+pptx.notes-format.close-format-editing	Fermer la modification de la mise en forme
+pptx.animation.media.play	Lire
+pptx.animation.media.pause	Pause
+pptx.animation.media.stop	Arrêter
+pptx.animation.media.class	Média
+pptx.animation.panel.effect-change	Modifier l'effet
+transition.dir.smoothly-left	En douceur depuis la gauche
+transition.dir.smoothly-right	En douceur depuis la droite
+transition.dir.through-black-left	À travers le noir depuis la gauche
+transition.dir.through-black-right	À travers le noir depuis la droite
+transition.dir.diamonds-right	Losanges depuis la droite
+transition.dir.diamonds-down	Losanges depuis le bas
+transition.dir.diamonds-left	Losanges depuis la gauche
+transition.dir.diamonds-up	Losanges depuis le haut
+transition.dir.hexagons-right	Hexagones depuis la droite
+transition.dir.hexagons-down	Hexagones depuis le bas
+transition.dir.hexagons-left	Hexagones depuis la gauche
+transition.dir.hexagons-up	Hexagones depuis le haut
+transition.dir.in-bounce	Entrée avec rebond
+transition.dir.out-bounce	Sortie avec rebond
+# Noms des effets d'animation de PowerPoint (générés par scripts/gen-animation-presets.py)
+pptx.animation.cat.entr.1	Apparition
+pptx.animation.cat.entr.2	Voler
+pptx.animation.cat.entr.2.1	Haut
+pptx.animation.cat.entr.2.2	Droite
+pptx.animation.cat.entr.2.4	Bas
+pptx.animation.cat.entr.2.8	Gauche
+pptx.animation.cat.entr.2.9	Haut gauche
+pptx.animation.cat.entr.2.3	Haut droite
+pptx.animation.cat.entr.2.6	Bas droite
+pptx.animation.cat.entr.2.12	Bas gauche
+pptx.animation.cat.entr.3	Stores
+pptx.animation.cat.entr.3.10	Horizontal
+pptx.animation.cat.entr.3.5	Vertical
+pptx.animation.cat.entr.4	Boîte
+pptx.animation.cat.entr.4.16	Vers l'intérieur
+pptx.animation.cat.entr.4.32	Vers l'extérieur
+pptx.animation.cat.entr.5	Damier
+pptx.animation.cat.entr.5.10	Horizontal
+pptx.animation.cat.entr.5.5	Vertical
+pptx.animation.cat.entr.6	Cercle
+pptx.animation.cat.entr.6.16	Vers l'intérieur
+pptx.animation.cat.entr.6.32	Vers l'extérieur
+pptx.animation.cat.entr.7	Ramper vers l'intérieur
+pptx.animation.cat.entr.7.1	Haut
+pptx.animation.cat.entr.7.2	Droite
+pptx.animation.cat.entr.7.4	Bas
+pptx.animation.cat.entr.7.8	Gauche
+pptx.animation.cat.entr.8	Losange
+pptx.animation.cat.entr.8.16	Vers l'intérieur
+pptx.animation.cat.entr.8.32	Vers l'extérieur
+pptx.animation.cat.entr.9	Fondu enchaîné vers l'intérieur
+pptx.animation.cat.entr.10	Fondu
+pptx.animation.cat.entr.11	Flash unique
+pptx.animation.cat.entr.12	Aperçu vers l'intérieur
+pptx.animation.cat.entr.12.1	Haut
+pptx.animation.cat.entr.12.2	Droite
+pptx.animation.cat.entr.12.4	Bas
+pptx.animation.cat.entr.12.8	Gauche
+pptx.animation.cat.entr.13	Plus
+pptx.animation.cat.entr.13.16	Vers l'intérieur
+pptx.animation.cat.entr.13.32	Vers l'extérieur
+pptx.animation.cat.entr.14	Barres aléatoires
+pptx.animation.cat.entr.14.10	Horizontal
+pptx.animation.cat.entr.14.5	Vertical
+pptx.animation.cat.entr.15	Spirale vers l'intérieur
+pptx.animation.cat.entr.16	Fractionner
+pptx.animation.cat.entr.16.26	Horizontal vers l'intérieur
+pptx.animation.cat.entr.16.42	Horizontal vers l'extérieur
+pptx.animation.cat.entr.16.21	Vertical vers l'intérieur
+pptx.animation.cat.entr.16.37	Vertical vers l'extérieur
+pptx.animation.cat.entr.17	Étirer
+pptx.animation.cat.entr.17.1	Haut
+pptx.animation.cat.entr.17.2	Droite
+pptx.animation.cat.entr.17.4	Bas
+pptx.animation.cat.entr.17.8	Gauche
+pptx.animation.cat.entr.17.10	Horizontal
+pptx.animation.cat.entr.18	Bandes
+pptx.animation.cat.entr.18.9	Haut gauche
+pptx.animation.cat.entr.18.3	Haut droite
+pptx.animation.cat.entr.18.6	Bas droite
+pptx.animation.cat.entr.18.12	Bas gauche
+pptx.animation.cat.entr.19	Pivoter
+pptx.animation.cat.entr.19.10	Horizontal
+pptx.animation.cat.entr.19.5	Vertical
+pptx.animation.cat.entr.20	Coin
+pptx.animation.cat.entr.21	Roue
+pptx.animation.cat.entr.21.1	1 rayon
+pptx.animation.cat.entr.21.2	2 rayons
+pptx.animation.cat.entr.21.3	3 rayons
+pptx.animation.cat.entr.21.4	4 rayons
+pptx.animation.cat.entr.21.8	8 rayons
+pptx.animation.cat.entr.22	Balayage
+pptx.animation.cat.entr.22.1	Haut
+pptx.animation.cat.entr.22.2	Droite
+pptx.animation.cat.entr.22.4	Bas
+pptx.animation.cat.entr.22.8	Gauche
+pptx.animation.cat.entr.23	Zoom de base
+pptx.animation.cat.entr.23.16	Vers l'intérieur
+pptx.animation.cat.entr.23.32	Vers l'extérieur
+pptx.animation.cat.entr.23.272	Vers l'intérieur légèrement
+pptx.animation.cat.entr.23.528	Vers l'intérieur au centre
+pptx.animation.cat.entr.23.288	Vers l'extérieur légèrement
+pptx.animation.cat.entr.23.36	Vers l'extérieur en bas
+pptx.animation.cat.entr.24	Effets aléatoires
+pptx.animation.cat.entr.25	Boomerang
+pptx.animation.cat.entr.26	Rebond
+pptx.animation.cat.entr.27	Révélation de couleur
+pptx.animation.cat.entr.28	Générique
+pptx.animation.cat.entr.29	Entrée progressive
+pptx.animation.cat.entr.30	Flottement
+pptx.animation.cat.entr.31	Agrandir et tourner
+pptx.animation.cat.entr.34	Vitesse de la lumière
+pptx.animation.cat.entr.35	Moulin à vent
+pptx.animation.cat.entr.37	Montée
+pptx.animation.cat.entr.38	Balayage rapide
+pptx.animation.cat.entr.39	Trait fin
+pptx.animation.cat.entr.40	Dépliage
+pptx.animation.cat.entr.41	Fouet
+pptx.animation.cat.entr.42	Flottement vers le haut (ascension)
+pptx.animation.cat.entr.43	Révolution au centre
+pptx.animation.cat.entr.45	Pivotement estompé
+pptx.animation.cat.entr.47	Flottement vers le bas (descente)
+pptx.animation.cat.entr.48	Lancer
+pptx.animation.cat.entr.49	Tournoiement
+pptx.animation.cat.entr.50	Élastique
+pptx.animation.cat.entr.51	Éclair
+pptx.animation.cat.entr.52	Arc vers le haut
+pptx.animation.cat.entr.53	Zoom (zoom estompé)
+pptx.animation.cat.entr.53.16	Vers l'intérieur
+pptx.animation.cat.entr.53.528	Vers l'intérieur au centre
+pptx.animation.cat.entr.54	Glissement
+pptx.animation.cat.entr.55	Extension
+pptx.animation.cat.entr.56	Retournement
+pptx.animation.cat.entr.58	Pliage
+pptx.animation.cat.exit.1	Disparition
+pptx.animation.cat.exit.2	Voler vers l'extérieur
+pptx.animation.cat.exit.2.1	Haut
+pptx.animation.cat.exit.2.2	Droite
+pptx.animation.cat.exit.2.4	Bas
+pptx.animation.cat.exit.2.8	Gauche
+pptx.animation.cat.exit.2.9	Haut gauche
+pptx.animation.cat.exit.2.3	Haut droite
+pptx.animation.cat.exit.2.6	Bas droite
+pptx.animation.cat.exit.2.12	Bas gauche
+pptx.animation.cat.exit.3	Stores
+pptx.animation.cat.exit.3.10	Horizontal
+pptx.animation.cat.exit.3.5	Vertical
+pptx.animation.cat.exit.4	Boîte
+pptx.animation.cat.exit.4.16	Vers l'intérieur
+pptx.animation.cat.exit.4.32	Vers l'extérieur
+pptx.animation.cat.exit.5	Damier
+pptx.animation.cat.exit.5.10	Horizontal
+pptx.animation.cat.exit.5.5	Vertical
+pptx.animation.cat.exit.6	Cercle
+pptx.animation.cat.exit.6.16	Vers l'intérieur
+pptx.animation.cat.exit.6.32	Vers l'extérieur
+pptx.animation.cat.exit.7	Ramper vers l'extérieur
+pptx.animation.cat.exit.7.1	Haut
+pptx.animation.cat.exit.7.2	Droite
+pptx.animation.cat.exit.7.4	Bas
+pptx.animation.cat.exit.7.8	Gauche
+pptx.animation.cat.exit.8	Losange
+pptx.animation.cat.exit.8.16	Vers l'intérieur
+pptx.animation.cat.exit.8.32	Vers l'extérieur
+pptx.animation.cat.exit.9	Fondu enchaîné vers l'extérieur
+pptx.animation.cat.exit.10	Fondu
+pptx.animation.cat.exit.11	Flash unique
+pptx.animation.cat.exit.12	Aperçu vers l'extérieur
+pptx.animation.cat.exit.12.1	Haut
+pptx.animation.cat.exit.12.2	Droite
+pptx.animation.cat.exit.12.4	Bas
+pptx.animation.cat.exit.12.8	Gauche
+pptx.animation.cat.exit.13	Plus
+pptx.animation.cat.exit.13.16	Vers l'intérieur
+pptx.animation.cat.exit.13.32	Vers l'extérieur
+pptx.animation.cat.exit.14	Barres aléatoires
+pptx.animation.cat.exit.14.10	Horizontal
+pptx.animation.cat.exit.14.5	Vertical
+pptx.animation.cat.exit.15	Spirale vers l'extérieur
+pptx.animation.cat.exit.16	Fractionner
+pptx.animation.cat.exit.16.26	Horizontal vers l'intérieur
+pptx.animation.cat.exit.16.42	Horizontal vers l'extérieur
+pptx.animation.cat.exit.16.21	Vertical vers l'intérieur
+pptx.animation.cat.exit.16.37	Vertical vers l'extérieur
+pptx.animation.cat.exit.17	Étirer
+pptx.animation.cat.exit.17.1	Haut
+pptx.animation.cat.exit.17.2	Droite
+pptx.animation.cat.exit.17.4	Bas
+pptx.animation.cat.exit.17.8	Gauche
+pptx.animation.cat.exit.17.10	Horizontal
+pptx.animation.cat.exit.18	Bandes
+pptx.animation.cat.exit.18.9	Haut gauche
+pptx.animation.cat.exit.18.3	Haut droite
+pptx.animation.cat.exit.18.6	Bas droite
+pptx.animation.cat.exit.18.12	Bas gauche
+pptx.animation.cat.exit.19	Pivoter
+pptx.animation.cat.exit.19.10	Horizontal
+pptx.animation.cat.exit.19.5	Vertical
+pptx.animation.cat.exit.20	Coin
+pptx.animation.cat.exit.21	Roue
+pptx.animation.cat.exit.21.1	1 rayon
+pptx.animation.cat.exit.21.2	2 rayons
+pptx.animation.cat.exit.21.3	3 rayons
+pptx.animation.cat.exit.21.4	4 rayons
+pptx.animation.cat.exit.21.8	8 rayons
+pptx.animation.cat.exit.22	Balayage
+pptx.animation.cat.exit.22.1	Haut
+pptx.animation.cat.exit.22.2	Droite
+pptx.animation.cat.exit.22.4	Bas
+pptx.animation.cat.exit.22.8	Gauche
+pptx.animation.cat.exit.23	Zoom de base
+pptx.animation.cat.exit.23.16	Vers l'intérieur
+pptx.animation.cat.exit.23.32	Vers l'extérieur en bas
+pptx.animation.cat.exit.23.272	Vers l'intérieur légèrement
+pptx.animation.cat.exit.23.288	Vers l'extérieur légèrement
+pptx.animation.cat.exit.24	Effets aléatoires
+pptx.animation.cat.exit.25	Boomerang
+pptx.animation.cat.exit.26	Rebond
+pptx.animation.cat.exit.27	Révélation de couleur
+pptx.animation.cat.exit.28	Rembobiner
+pptx.animation.cat.exit.29	Entrée progressive
+pptx.animation.cat.exit.30	Flottement
+pptx.animation.cat.exit.31	Agrandir et tourner
+pptx.animation.cat.exit.34	Vitesse de la lumière
+pptx.animation.cat.exit.35	Moulin à vent
+pptx.animation.cat.exit.37	Élévation
+pptx.animation.cat.exit.38	Balayage rapide
+pptx.animation.cat.exit.39	Trait fin
+pptx.animation.cat.exit.40	Dépliage
+pptx.animation.cat.exit.41	Fouet
+pptx.animation.cat.exit.42	Flottement vers l'extérieur
+pptx.animation.cat.exit.43	Révolution au centre
+pptx.animation.cat.exit.45	Pivotement estompé
+pptx.animation.cat.exit.47	Flottement vers le bas (descente)
+pptx.animation.cat.exit.48	Lancer
+pptx.animation.cat.exit.49	Tournoiement
+pptx.animation.cat.exit.50	Élastique
+pptx.animation.cat.exit.51	Éclair
+pptx.animation.cat.exit.52	Arc vers le haut
+pptx.animation.cat.exit.53	Zoom (zoom estompé)
+pptx.animation.cat.exit.53.32	Vers l'intérieur au centre
+pptx.animation.cat.exit.54	Glissement
+pptx.animation.cat.exit.55	Extension
+pptx.animation.cat.exit.56	Retournement
+pptx.animation.cat.exit.58	Pliage
+pptx.animation.cat.emph.36	Scintillement
+pptx.animation.cat.emph.1	Modifier la couleur de remplissage
+pptx.animation.cat.emph.2	Modifier la police
+pptx.animation.cat.emph.3	Modifier la couleur de police
+pptx.animation.cat.emph.4	Modifier la taille de police
+pptx.animation.cat.emph.5	Modifier le style de police
+pptx.animation.cat.emph.6	Agrandir/Réduire
+pptx.animation.cat.emph.7	Modifier la couleur de ligne
+pptx.animation.cat.emph.8	Rotation
+pptx.animation.cat.emph.9	Transparence
+pptx.animation.cat.emph.10	Flash gras
+pptx.animation.cat.emph.14	Explosion
+pptx.animation.cat.emph.15	Révélation en gras
+pptx.animation.cat.emph.16	Pinceau couleur
+pptx.animation.cat.emph.18	Pinceau soulignement
+pptx.animation.cat.emph.19	Mélange de couleurs
+pptx.animation.cat.emph.20	Vague de couleurs
+pptx.animation.cat.emph.21	Couleur complémentaire
+pptx.animation.cat.emph.22	Couleur complémentaire 2
+pptx.animation.cat.emph.23	Couleur contrastée
+pptx.animation.cat.emph.24	Assombrir
+pptx.animation.cat.emph.25	Désaturer
+pptx.animation.cat.emph.26	Flash
+pptx.animation.cat.emph.27	Scintillement
+pptx.animation.cat.emph.28	Agrandir avec couleur
+pptx.animation.cat.emph.30	Éclaircir
+pptx.animation.cat.emph.31	Mise en valeur du style
+pptx.animation.cat.emph.32	Bascule
+pptx.animation.cat.emph.33	Agrandissement vertical
+pptx.animation.cat.emph.34	Vague
+pptx.animation.cat.path.1	Cercle
+pptx.animation.cat.path.2	Triangle rectangle
+pptx.animation.cat.path.3	Losange
+pptx.animation.cat.path.4	Hexagone
+pptx.animation.cat.path.5	Étoile à 5 branches
+pptx.animation.cat.path.6	Croissant de lune
+pptx.animation.cat.path.7	Carré
+pptx.animation.cat.path.8	Trapèze
+pptx.animation.cat.path.9	Cœur
+pptx.animation.cat.path.10	Octogone
+pptx.animation.cat.path.11	Étoile à 6 branches
+pptx.animation.cat.path.12	Ballon de football
+pptx.animation.cat.path.13	Triangle équilatéral
+pptx.animation.cat.path.14	Parallélogramme
+pptx.animation.cat.path.15	Pentagone
+pptx.animation.cat.path.16	Étoile à 4 branches
+pptx.animation.cat.path.17	Étoile à 8 branches
+pptx.animation.cat.path.18	Goutte d'eau
+pptx.animation.cat.path.19	Étoile pointue
+pptx.animation.cat.path.20	Carré incurvé
+pptx.animation.cat.path.21	X incurvé
+pptx.animation.cat.path.22	Huit vertical
+pptx.animation.cat.path.23	Étoile ondulée
+pptx.animation.cat.path.24	Boucle
+pptx.animation.cat.path.25	Scie circulaire
+pptx.animation.cat.path.26	Huit horizontal
+pptx.animation.cat.path.27	Cacahuète
+pptx.animation.cat.path.28	Huit à quatre boucles
+pptx.animation.cat.path.29	Neutron
+pptx.animation.cat.path.30	Glissade
+pptx.animation.cat.path.31	Haricot
+pptx.animation.cat.path.32	Plus
+pptx.animation.cat.path.33	Triangle inversé
+pptx.animation.cat.path.34	Carré inversé
+pptx.animation.cat.path.35	Gauche
+pptx.animation.cat.path.36	Tourner à droite
+pptx.animation.cat.path.37	Arc vers le bas
+pptx.animation.cat.path.38	Zigzag
+pptx.animation.cat.path.39	Courbe en S 2
+pptx.animation.cat.path.40	Onde sinusoïdale
+pptx.animation.cat.path.41	Rebond vers la gauche
+pptx.animation.cat.path.42	Bas
+pptx.animation.cat.path.43	Tourner vers le haut
+pptx.animation.cat.path.44	Arc vers le haut
+pptx.animation.cat.path.45	Battement de cœur
+pptx.animation.cat.path.46	Spirale vers la droite
+pptx.animation.cat.path.47	Vague
+pptx.animation.cat.path.48	Courbe vers la gauche
+pptx.animation.cat.path.49	Diagonale bas droite
+pptx.animation.cat.path.50	Tourner vers le bas
+pptx.animation.cat.path.51	Arc vers la gauche
+pptx.animation.cat.path.52	Entonnoir
+pptx.animation.cat.path.53	Ressort
+pptx.animation.cat.path.54	Rebond vers la droite
+pptx.animation.cat.path.55	Spirale vers la gauche
+pptx.animation.cat.path.56	Diagonale haut droite
+pptx.animation.cat.path.57	Tourner vers le haut à droite
+pptx.animation.cat.path.58	Arc vers la droite
+pptx.animation.cat.path.59	Courbe en S 1
+pptx.animation.cat.path.60	Vague décroissante
+pptx.animation.cat.path.61	Courbe vers la droite
+pptx.animation.cat.path.62	Escalier descendant
+pptx.animation.cat.path.64	Haut
+pptx.animation.cat.path.63	Droite
+pptx.animation.more-effects	Autres effets
+transition.dir.from-top	Depuis le haut
+transition.dir.from-right	Depuis la droite
+transition.dir.from-left	Depuis la gauche
+transition.dir.from-bottom	Depuis le bas
+transition.dir.from-right-up	Depuis le haut droite
+transition.dir.from-right-down	Depuis le bas droite
+transition.dir.from-left-up	Depuis le haut gauche
+transition.dir.from-left-down	Depuis le bas gauche
+transition.dir.toward-left-down	Vers le bas gauche
+transition.dir.toward-left-up	Vers le haut gauche
+transition.dir.toward-right-down	Vers le bas droite
+transition.dir.toward-right-up	Vers le haut droite
+pptx.wrap.menu	Renvoyer le texte
+pptx.wrap.none	Aucun
+pptx.wrap.square	Carré
+pptx.wrap.top-bottom	Haut et bas
+pptx.wrap.margin-0	Distance de 0 mm
+pptx.wrap.margin-2	Distance de 2 mm
+pptx.wrap.margin-5	Distance de 5 mm
+pptx.wrap.margin-10	Distance de 10 mm
+pptx.wrap.ignore	Ignorer le renvoi à la ligne
+pptx.chain.menu	Lier les zones de texte
+pptx.chain.link	Créer un lien
+pptx.chain.unlink	Rompre le lien
+pptx.chain.next	Aller à la zone suivante
+pptx.chain.previous	Aller à la zone précédente
+pptx.frame-panel.wrap-section	Renvoi à la ligne du texte
+pptx.frame-panel.wrap-left-mm	Distance de renvoi à gauche (mm)
+pptx.frame-panel.wrap-top-mm	Distance de renvoi en haut (mm)
+pptx.frame-panel.wrap-right-mm	Distance de renvoi à droite (mm)
+pptx.frame-panel.wrap-bottom-mm	Distance de renvoi en bas (mm)
+pptx.frame-panel.wrap-distance-range	Saisissez une distance de renvoi de 0 à 50 mm.
+slideshow.narration	Lire les narrations
+slideshow.use-timings	Utiliser les minutages
+slideshow.media-controls	Afficher les commandes des médias
+slideshow.captions-always	Toujours utiliser les sous-titres
+slideshow.captions-settings	Paramètres des sous-titres
+slideshow.monitor	Écran
+slideshow.presenter-tools	Utiliser le mode Présentateur
+transition.duration	Durée
+transition.after	Passer à la diapositive suivante
+shape.effects.title-text-outline	Contour du texte
+shape.effects.title-text-shadow	Ombre du texte
+shape.effects.title-text-glow	Lueur du texte
+shape.effects.enable-5	Activer le contour du texte
+shape.effects.enable-6	Activer l'ombre du texte
+shape.effects.enable-7	Activer la lueur du texte
+shape.effects.text-outline-color	Couleur
+shape.effects.text-outline-width	Épaisseur
+shape.effects.text-shadow-color	Couleur
+shape.effects.text-shadow-transparency	Transparence
+shape.effects.text-shadow-size	Taille
+shape.effects.text-shadow-blur	Flou
+shape.effects.text-shadow-angle	Angle
+shape.effects.text-shadow-distance	Distance
+shape.effects.text-glow-color	Couleur
+shape.effects.text-glow-transparency	Transparence
+shape.effects.text-glow-size	Taille
+pptx.sidebar.text-fill	Remplissage du texte
+shape.effects.panel-title	Mettre en forme la forme
+shape.effects.text	Texte
+pptx.export-html	Page Web (.html)
+pptx.html-label-chart	Graphique
+pptx.html-label-diagram	SmartArt
+pptx.html-label-picture	Image
+pptx.html-label-object	Objet
+pptx.html-label-slide	Diapositive {n}
+pptx.html-no-slides	Il n'y a aucune diapositive à exporter (toutes sont masquées)
+pptx.html-too-large	Les images sont trop volumineuses pour être exportées en page Web
+pptx.html-exported	Exporté vers {path}
+pptx.html-export-failed	Exportation impossible : {error}
+pptx.grid-guides.settings	Paramètres de la grille et des repères...
+pptx.grid-guides-panel.snap-to-grid	Aimanter les objets à la grille
+pptx.grid-guides-panel.snap-to-objects	Aimanter les objets aux autres objets
+pptx.grid-guides-panel.spacing-cm	Espacement de la grille
+pptx.grid-guides-panel.show-grid	Afficher la grille à l'écran
+pptx.grid-guides-panel.show-guides	Afficher les repères de dessin à l'écran
+pptx.grid-guides-panel.smart-guides	Afficher les repères intelligents lors de l'alignement des formes
+pptx.grid-guides-panel.spacing-error	Saisissez l'espacement de la grille sous forme de nombre de 0,03 cm à 14,2 cm
+pptx.links.enter-address	Saisissez l'adresse du lien, ou choisissez un emplacement dans ce document.

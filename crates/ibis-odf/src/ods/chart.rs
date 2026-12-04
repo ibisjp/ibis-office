@@ -8,7 +8,7 @@
 
 use std::collections::HashMap;
 
-use roxmltree::{Document, Node};
+use roxmltree::Node;
 
 use super::{TABLE, TEXT, attr, children, split_reference};
 use ibis_formats::xls_chart::{Axis, Cell, Cells, Chart, Group, Kind, Ref, Series, Source};
@@ -17,9 +17,29 @@ const CHART: &str = "urn:oasis:names:tc:opendocument:xmlns:chart:1.0";
 const STYLE: &str = super::STYLE;
 const OFFICE: &str = super::OFFICE;
 
+thread_local! {
+    /// The number format codes of the charts' axes (`style:data-style-name` of an axis whose `chart:link-data-style-to-source` is false), the index of an axis's format being 1000 + the
+    /// place here: the workbook of an ODF chart has no format table of its own for the chart's `Axis::format` to name.
+    static AXIS_FORMATS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The index of the format `code` among the axes' (added when new).
+fn axis_format_index(code: &str) -> u16 {
+    AXIS_FORMATS.with(|formats| {
+        let mut formats = formats.borrow_mut();
+        let at = formats.iter().position(|f| f == code).unwrap_or_else(|| {
+            formats.push(code.to_string());
+            formats.len() - 1
+        });
+        1000 + at as u16
+    })
+}
+
 /// The sheets of the document by index (a `Ref`'s `ixti`), for reading the cells a series names.
 pub(crate) struct OdsCells<'a> {
     pub tables: Vec<(String, Node<'a, 'a>)>,
+    /// The number format codes of the cell styles, by the styles' names (what a chart linked to its source shows its values in).
+    pub formats: HashMap<String, String>,
 }
 
 /// The value of a cell element.
@@ -35,10 +55,47 @@ fn cell_value(cell: Node) -> Cell {
     }
 }
 
+/// The cell element at (`row`, `column`) of a table (the rows and the cells counted with their repeats).
+fn cell_node<'a>(table: Node<'a, 'a>, row: u32, column: u32) -> Option<Node<'a, 'a>> {
+    let mut rows: Vec<Node> = Vec::new();
+    for g in table.children().filter(|c| c.is_element()) {
+        match g.tag_name().name() {
+            "table-row" => rows.push(g),
+            "table-row-group" | "table-header-rows" | "table-rows" => rows.extend(children(g, TABLE, "table-row")),
+            _ => {}
+        }
+    }
+    let mut at = 0u32;
+    for r in rows {
+        let repeat = attr(r, TABLE, "number-rows-repeated").and_then(|v| v.parse::<u32>().ok()).unwrap_or(1);
+        if row < at + repeat {
+            let mut c = 0u32;
+            for cell in r.children().filter(|n| n.is_element() && matches!(n.tag_name().name(), "table-cell" | "covered-table-cell")) {
+                let cr = attr(cell, TABLE, "number-columns-repeated").and_then(|v| v.parse::<u32>().ok()).unwrap_or(1);
+                if column < c + cr {
+                    return Some(cell);
+                }
+                c += cr;
+            }
+            return None;
+        }
+        at += repeat;
+    }
+    None
+}
+
+/// The number format code of a cell: its style's (`formats`, the cell styles' codes by name, parents and the data styles of styles.xml included), `None` for General.
+fn cell_format(cell: Node, formats: &HashMap<String, String>) -> Option<String> {
+    formats.get(attr(cell, TABLE, "style-name")?).filter(|code| code.as_str() != "General").cloned()
+}
+
 /// The cells of rows `r0..=r1`, columns `c0..=c1` of a table, row by row.
 fn table_range(table: Node, r0: u32, r1: u32, c0: u32, c1: u32) -> Vec<Cell> {
     let width = (c1 - c0 + 1) as usize;
-    let mut out = vec![Cell::Empty; width * (r1 - r0 + 1) as usize];
+    // A range of a hostile file (`A1:XFD1048576`) is not made into 17,000,000,000 cells: past 16 Mi cells it ends at the row where they run out.
+    let rows = ((r1 - r0 + 1) as usize).min((16usize << 20) / width.max(1));
+    // limit-ok: width * rows is at most 16 Mi cells (cut just above)
+    let mut out = vec![Cell::Empty; width * rows];
     let mut rows: Vec<Node> = Vec::new();
     for g in table.children().filter(|c| c.is_element()) {
         match g.tag_name().name() {
@@ -81,6 +138,16 @@ fn table_range(table: Node, r0: u32, r1: u32, c0: u32, c1: u32) -> Vec<Cell> {
 }
 
 impl Cells for OdsCells<'_> {
+    fn range_format(&self, r: &Ref) -> Option<String> {
+        let (_, table) = self.tables.get(r.ixti as usize)?;
+        cell_format(cell_node(*table, r.rows.0 as u32, r.columns.0 as u32)?, &self.formats)
+    }
+
+    fn format_code(&self, index: u16) -> Option<String> {
+        let at = (index as usize).checked_sub(1000)?;
+        AXIS_FORMATS.with(|formats| formats.borrow().get(at).cloned())
+    }
+
     fn range(&self, r: &Ref) -> Option<(String, Vec<Cell>)> {
         let (name, table) = self.tables.get(r.ixti as usize)?;
         Some((name.clone(), table_range(*table, r.rows.0 as u32, r.rows.1 as u32, r.columns.0 as u32, r.columns.1 as u32)))
@@ -119,7 +186,7 @@ fn text_of(n: Node) -> String {
 
 /// The chart of the sub-document `content` (`content.xml` of an embedded chart object) as a chart.
 pub(crate) fn read_chart(content: &str, tables: &[(String, Node)]) -> Option<Chart> {
-    let doc = Document::parse_with_options(content, roxmltree::ParsingOptions { allow_dtd: true, ..Default::default() }).ok()?;
+    let doc = crate::parse_lenient(content, true)?;
     let root = doc.root_element();
     let body = children(root, OFFICE, "body").next()?;
     let chart_el = children(body, OFFICE, "chart").next().and_then(|c| children(c, CHART, "chart").next())?;
@@ -129,10 +196,22 @@ pub(crate) fn read_chart(content: &str, tables: &[(String, Node)]) -> Option<Cha
         for st in holder.children().filter(|c| c.is_element() && c.tag_name().name() == "style") {
             let Some(name) = attr(st, STYLE, "name") else { continue };
             let entry = styles.entry(name.to_string()).or_default();
+            if let Some(d) = attr(st, STYLE, "data-style-name") {
+                entry.insert("data-style-name".to_string(), d.to_string());
+            }
             for props in st.children().filter(|c| c.is_element()) {
                 for a in props.attributes() {
                     entry.insert(a.name().to_string(), a.value().to_string());
                 }
+            }
+        }
+    }
+    // The number formats of the file's data styles, by name (their codes as the cells' are made).
+    let mut data_codes: HashMap<String, String> = HashMap::new();
+    for holder in children(root, OFFICE, "automatic-styles") {
+        for st in holder.children().filter(|c| c.is_element() && c.tag_name().namespace() == Some(super::NUMBER)) {
+            if let (Some(name), Some(code)) = (attr(st, STYLE, "name"), super::number_code(st, &HashMap::new())) {
+                data_codes.insert(name.to_string(), code);
             }
         }
     }
@@ -146,6 +225,19 @@ pub(crate) fn read_chart(content: &str, tables: &[(String, Node)]) -> Option<Cha
     let flag = |m: &HashMap<String, String>, k: &str| m.get(k).map(String::as_str) == Some("true");
 
     let mut out = Chart::default();
+    // The plot area's rectangle (`svg:x`, `svg:y`, `svg:width`, `svg:height` in the chart's own size) is the inside of the axes (the labels are outside it).
+    {
+        let len = |n: Node, k: &str| -> Option<f64> {
+            let v = n.attribute(("urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0", k))?.trim();
+            let (num, mul) = if let Some(n) = v.strip_suffix("in") { (n, 72.0) } else if let Some(n) = v.strip_suffix("pt") { (n, 1.0) } else if let Some(n) = v.strip_suffix("cm") { (n, 72.0 / 2.54) } else if let Some(n) = v.strip_suffix("mm") { (n, 72.0 / 25.4) } else { return None };
+            Some(num.trim().parse::<f64>().ok()? * mul)
+        };
+        if let (Some(cw), Some(ch), Some(x), Some(y), Some(w), Some(h)) = (len(chart_el, "width"), len(chart_el, "height"), len(plot, "x"), len(plot, "y"), len(plot, "width"), len(plot, "height")) {
+            if cw > 0.0 && ch > 0.0 && w > 0.0 && h > 0.0 {
+                out.plot_layout = Some(ibis_formats::xls_chart::PlotLayout { inner: true, x: x / cw, y: y / ch, width: w / cw, height: h / ch });
+            }
+        }
+    }
     out.title = children(chart_el, CHART, "title").next().map(text_of).filter(|t| !t.is_empty());
     out.legend = children(chart_el, CHART, "legend").next().and_then(|l| {
         let pos = attr(l, CHART, "legend-position").unwrap_or("end");
@@ -174,7 +266,8 @@ pub(crate) fn read_chart(content: &str, tables: &[(String, Node)]) -> Option<Cha
         };
         if dim == "x" || dim == "y" {
             let num = |k: &str| st.get(k).and_then(|v| v.parse::<f64>().ok());
-            *target = Axis { format: None, min: num("minimum"), max: num("maximum"), major: num("interval-major"), log: flag(&st, "logarithmic"), reversed: flag(&st, "reverse-direction"), grid: children(axis, CHART, "grid").next().is_some_and(|g| attr(g, CHART, "class") != Some("minor")), title: children(axis, CHART, "title").next().map(text_of).filter(|t| !t.is_empty()), display_unit: None };
+            let format = st.get("data-style-name").filter(|_| st.get("link-data-style-to-source").map(String::as_str) == Some("false")).and_then(|name| data_codes.get(name)).filter(|code| code.as_str() != "General").map(|code| axis_format_index(code));
+            *target = Axis { format, min: num("minimum"), max: num("maximum"), major: num("interval-major"), log: flag(&st, "logarithmic"), reversed: flag(&st, "reverse-direction"), grid: children(axis, CHART, "grid").next().is_some_and(|g| attr(g, CHART, "class") != Some("minor")), title: children(axis, CHART, "title").next().map(text_of).filter(|t| !t.is_empty()), display_unit: None };
         }
         if dim == "y" && !secondary && y_style.is_empty() {
             y_style = st.clone();
@@ -299,4 +392,34 @@ fn table_cells(table: Node) -> Vec<Vec<Cell>> {
             row
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// GitHub issue #249: the number format of an axis (`style:data-style-name`, when `chart:link-data-style-to-source` is false) is the format of its labels (a percent axis: 0%, 10%, ...).
+    #[test]
+    fn an_axis_with_a_data_style_of_its_own_has_its_format() {
+        let content = r##"<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:chart="urn:oasis:names:tc:opendocument:xmlns:chart:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:number="urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0">
+<office:automatic-styles>
+<number:percentage-style style:name="N13"><number:number number:decimal-places="0" number:min-decimal-places="0" number:min-integer-digits="1"/><number:text>%</number:text></number:percentage-style>
+<number:number-style style:name="N0"><number:number number:min-integer-digits="1"/></number:number-style>
+<style:style style:family="chart" style:name="Axs0" style:data-style-name="N0"><style:chart-properties chart:link-data-style-to-source="true"/></style:style>
+<style:style style:family="chart" style:name="Axs1" style:data-style-name="N13"><style:chart-properties chart:link-data-style-to-source="false"/></style:style>
+</office:automatic-styles>
+<office:body><office:chart><chart:chart chart:class="chart:bar"><chart:plot-area>
+<chart:axis chart:dimension="x" chart:name="primary-x" chart:style-name="Axs0"/>
+<chart:axis chart:dimension="y" chart:name="primary-y" chart:style-name="Axs1"/>
+<chart:series chart:class="chart:bar" chart:attached-axis="primary-y"/>
+</chart:plot-area>
+<table:table table:name="local-table"><table:table-header-rows><table:table-row><table:table-cell/><table:table-cell office:value-type="string"><text:p>S</text:p></table:table-cell></table:table-row></table:table-header-rows>
+<table:table-rows><table:table-row><table:table-cell office:value-type="string"><text:p>A</text:p></table:table-cell><table:table-cell office:value-type="float" office:value="0.1"/></table:table-row></table:table-rows></table:table>
+</chart:chart></office:chart></office:body></office:document-content>"##;
+        let chart = read_chart(content, &[]).expect("the chart is read");
+        let index = chart.value.format.expect("the value axis has a format of its own");
+        assert!(index >= 1000);
+        assert_eq!(OdsCells { tables: Vec::new(), formats: HashMap::new() }.format_code(index).as_deref(), Some("0%"));
+        assert_eq!(chart.category.format, None, "an axis linked to the source has none");
+    }
 }

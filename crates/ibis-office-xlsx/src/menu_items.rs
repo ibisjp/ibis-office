@@ -9,10 +9,10 @@
 
 use crate::shell::chrome::{MenuEntry, MenuId, MenuPart};
 use crate::shell::chrome_defaults::{SEP, item, sub};
-use crate::shell::editor::{RulerUnit, SlideEditor};
+use crate::shell::editor::{RulerUnit, BaseEditor};
 
 /// `FormatEditor::menu_items`.
-pub(crate) fn menu_items(editor: &SlideEditor, part: MenuPart) -> Vec<MenuEntry> {
+pub(crate) fn menu_items(editor: &BaseEditor, part: MenuPart) -> Vec<MenuEntry> {
     match part {
         MenuPart::EditEnd => edit_end(),
         MenuPart::ViewStart => view_start(editor),
@@ -48,7 +48,7 @@ fn edit_end() -> Vec<MenuEntry> {
 }
 
 /// 表示: freezing the panes, the ruler, what the sheet shows and its views.
-fn view_start(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn view_start(editor: &BaseEditor) -> Vec<MenuEntry> {
     vec![
         // The workbook's `menus()` (`xlsx/toolbar.rs`) connects the lines of freezing the panes, the zoom to the selection
         // and the custom views, and tells whether the zoom to the selection can be used.
@@ -117,7 +117,7 @@ fn view_start(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// ウィンドウ: the workbook's windows.
-fn window_end(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn window_end(editor: &BaseEditor) -> Vec<MenuEntry> {
     vec![
         SEP,
         item("xlsx.new-window", "open_in_new")
@@ -177,6 +177,7 @@ fn insert_start() -> Vec<MenuEntry> {
 fn format_end() -> Vec<MenuEntry> {
     vec![
         SEP,
+        item("xlsx.chart.select-data", "table_chart").into(),
         item("xlsx.chart-format", "bar_chart").into(),
         item("xlsx.move-chart", "drive_file_move").into(),
         item("xlsx.chart.save-template", "save").into(),

@@ -349,7 +349,7 @@ pub(crate) fn decode_stream_bytes(
         let colors = parms.get_int(b"Colors").unwrap_or(1).max(1) as usize;
         let bpc = parms.get_int(b"BitsPerComponent").unwrap_or(8).max(1) as usize;
         let bpp = (colors * bpc).div_ceil(8).max(1);
-        let row_bytes = (columns * colors * bpc).div_ceil(8);
+        let row_bytes = columns.saturating_mul(colors).saturating_mul(bpc).div_ceil(8);
         current = apply_png_predictor(&current, row_bytes, bpp)?;
     }
 
@@ -357,13 +357,17 @@ pub(crate) fn decode_stream_bytes(
 }
 
 fn apply_png_predictor(data: &[u8], row_bytes: usize, bpp: usize) -> Result<Vec<u8>> {
-    let stride = row_bytes + 1;
-    if stride == 0 {
+    let stride = row_bytes.saturating_add(1);
+    // A row longer than all the data (`/Columns` of a hostile file) holds no row: nothing is allocated for it.
+    if stride == 0 || stride > data.len() {
         return Ok(Vec::new());
     }
     let rows = data.len() / stride;
+    // limit-ok: at most the data (rows of the data's length / stride)
     let mut out = Vec::with_capacity(rows * row_bytes);
+    // limit-ok: a row is no longer than the data (checked above)
     let mut prev = vec![0u8; row_bytes];
+    // limit-ok: a row is no longer than the data (checked above)
     let mut curr = vec![0u8; row_bytes];
 
     for r in 0..rows {

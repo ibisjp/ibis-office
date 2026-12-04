@@ -12,7 +12,7 @@ use gpui_kit::*;
 use ibis_doc_model::{Command, SheetCommand};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -23,7 +23,7 @@ pub struct PhoneticPanel {
 }
 
 #[ibis_office_macros::editor_ext(Phonetic)]
-impl SlideEditor {
+impl BaseEditor {
     /// ふりがな編集パネルを開く.
     pub fn open_phonetic_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
@@ -69,9 +69,29 @@ impl SlideEditor {
             phonetic,
         };
         let _ = self.document.execute(vec![Command::Sheet(cmd)]);
+        self.fit_phonetic_rows(&[row], cx);
         self.wb_mut().panels.phonetic = None;
         self.sidebar_open = false;
         cx.notify();
+    }
+
+    /// The rows `rows` fitted again after furigana was set, taken off or shown or hidden, in the undo step of that change: a row gets or gives
+    /// back its line for furigana (Excel's 行の高さの自動調整 does it on its own; a row whose height was set by hand is left, #307).
+    pub(crate) fn fit_phonetic_rows(&mut self, rows: &[u32], cx: &mut Context<Self>) {
+        let ts = cx.text_system().clone();
+        let mut fit = Vec::new();
+        let slide = self.current_slide;
+        for &row in rows {
+            let fixed = self.presentation().slide(slide).and_then(ibis_doc_model::sheet_calc::sheet_of_slide).is_none_or(|s| s.custom_rows.contains(&row));
+            if !fixed {
+                fit.extend(self.fit_rows_commands_for(slide, row, row, &ts));
+            }
+        }
+        if !fit.is_empty()
+            && let Err(err) = self.document.amend_last(fit)
+        {
+            log::warn!("fitting the rows of furigana rejected: {err}");
+        }
     }
 
     /// ふりがなを解除.
@@ -87,6 +107,7 @@ impl SlideEditor {
             phonetic: None,
         };
         let _ = self.document.execute(vec![Command::Sheet(cmd)]);
+        self.fit_phonetic_rows(&[row], cx);
         self.wb_mut().panels.phonetic = None;
         self.sidebar_open = false;
         cx.notify();
@@ -107,6 +128,8 @@ impl SlideEditor {
             show: !current_show,
         };
         let _ = self.document.execute(vec![Command::Sheet(cmd)]);
+        let rows: Vec<u32> = self.presentation().slide(slide_id).and_then(ibis_doc_model::sheet_calc::sheet_of_slide).map(|s| s.cells.iter().filter(|c| c.phonetic.is_some()).map(|c| c.row).collect::<std::collections::BTreeSet<_>>().into_iter().collect()).unwrap_or_default();
+        self.fit_phonetic_rows(&rows, cx);
         cx.notify();
     }
 

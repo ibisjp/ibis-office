@@ -10,7 +10,7 @@
 use gpui_kit::*;
 use ibis_doc_model::{Command, SheetCommand};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// Whether `text` can be a defined name (Excel's rules, roughly): a letter,
@@ -76,7 +76,7 @@ pub(crate) fn sanitize_name(text: &str) -> Option<String> {
 }
 
 #[ibis_office_macros::editor_ext(Names)]
-impl SlideEditor {
+impl BaseEditor {
     /// The selected range as a name's formula: `Sheet!$A$1:$B$3`.
     pub(crate) fn selection_formula(&self) -> Option<String> {
         let range = self.selected_range()?;

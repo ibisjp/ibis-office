@@ -13,7 +13,7 @@ use gpui_kit::*;
 use ibis_doc_model::{CellEdit, CellInput, CellRange, CellValue, Command, SheetCommand};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -136,7 +136,7 @@ pub(crate) fn round15(v: f64) -> f64 {
 }
 
 #[ibis_office_macros::editor_ext(SeriesExt)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_series_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let Some(range) = self.selected_range() else { return };
@@ -421,7 +421,7 @@ impl SlideEditor {
             )
         };
         let toggle = |id: &'static str, on: bool, label: &str, set: Set| {
-            mark(
+            crate::shell::chrome::checkbox_row("", [mark(
                 id,
                 crate::shell::chrome::checkbox_button(id, text(label), on, false, cx.listener(move |this, _, _, cx| {
                         if let Some(p) = this.wb_mut().panels.series.as_mut() {
@@ -430,29 +430,21 @@ impl SlideEditor {
                         cx.notify();
                     }))
                     .into_any_element(),
-            )
+            )])
         };
         let mut body = v_flex()
             .gap_2()
             .px(px(18.))
             .py(px(8.))
             .p_0().child(div().text_sm().child(text("_shell.range")))
-            .child(crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow).child(radio("series-rows", !p.columns, "_xlsx.row", |p| p.columns = false)).child(radio("series-columns", p.columns, "_xlsx.column", |p| p.columns = true)))
+            .child(crate::shell::chrome::radio_group_row("", vec![(radio("series-rows", !p.columns, "_xlsx.row", |p| p.columns = false)).into_any_element(), (radio("series-columns", p.columns, "_xlsx.column", |p| p.columns = true)).into_any_element()]))
             .child(div().text_sm().child(text("fix.series.type")))
             .child(
-                crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                    .child(radio("series-linear", p.kind == Kind::Linear, "_xlsx.add", |p| p.kind = Kind::Linear))
-                    .child(radio("series-growth", p.kind == Kind::Growth, "_xlsx.multiply", |p| p.kind = Kind::Growth))
-                    .child(radio("series-date", p.kind == Kind::Date, "_xlsx.short-date", |p| p.kind = Kind::Date))
-                    .child(radio("series-autofill", p.kind == Kind::AutoFill, "_xlsx.auto-fill", |p| p.kind = Kind::AutoFill)),
+                crate::shell::chrome::radio_group_row("", vec![(radio("series-linear", p.kind == Kind::Linear, "_xlsx.add", |p| p.kind = Kind::Linear)).into_any_element(), (radio("series-growth", p.kind == Kind::Growth, "_xlsx.multiply", |p| p.kind = Kind::Growth)).into_any_element(), (radio("series-date", p.kind == Kind::Date, "_xlsx.short-date", |p| p.kind = Kind::Date)).into_any_element(), (radio("series-autofill", p.kind == Kind::AutoFill, "_xlsx.auto-fill", |p| p.kind = Kind::AutoFill)).into_any_element()]),
             );
         if !p.trend && p.kind == Kind::Date {
             body = body.child(div().text_sm().child(text("fix.series.date-unit"))).child(
-                crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                    .child(radio("unit-day", p.unit == DateUnit::Day, "fix.series.day", |p| p.unit = DateUnit::Day))
-                    .child(radio("unit-weekday", p.unit == DateUnit::Weekday, "fix.series.weekday", |p| p.unit = DateUnit::Weekday))
-                    .child(radio("unit-month", p.unit == DateUnit::Month, "fix.series.month", |p| p.unit = DateUnit::Month))
-                    .child(radio("unit-year", p.unit == DateUnit::Year, "fix.series.year", |p| p.unit = DateUnit::Year)),
+                crate::shell::chrome::radio_group_row("", vec![(radio("unit-day", p.unit == DateUnit::Day, "fix.series.day", |p| p.unit = DateUnit::Day)).into_any_element(), (radio("unit-weekday", p.unit == DateUnit::Weekday, "fix.series.weekday", |p| p.unit = DateUnit::Weekday)).into_any_element(), (radio("unit-month", p.unit == DateUnit::Month, "fix.series.month", |p| p.unit = DateUnit::Month)).into_any_element(), (radio("unit-year", p.unit == DateUnit::Year, "fix.series.year", |p| p.unit = DateUnit::Year)).into_any_element()]),
             );
         }
         if p.kind != Kind::AutoFill {

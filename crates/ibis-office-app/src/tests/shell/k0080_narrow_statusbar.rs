@@ -40,7 +40,7 @@ fn screen(kind: Kind, width: f32, touch: bool) -> Scenario {
     let mut s = Scenario::new_document(kind);
     s.size(width, 700.);
     s.update(move |e, _, cx| {
-        e.touch_seen = touch;
+        e.set_touch_seen(touch);
         cx.notify();
     });
     s.settle();
@@ -124,7 +124,7 @@ fn ns4_follows_the_window() {
     let mut s = screen(Kind::Document, 700.0, false);
     assert!(drawn_zoom_parts(&mut s).contains(&"status-zoom-slider".to_string()), "700 with a mouse: shown");
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();
@@ -138,7 +138,7 @@ fn workbook_bar(width: f32, touch: bool) -> (f32, f32, Option<f32>) {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
     s.size(width, 700.);
     s.update(move |e, _, cx| {
-        e.touch_seen = touch;
+        e.set_touch_seen(touch);
         cx.notify();
     });
     s.settle();
@@ -162,7 +162,10 @@ fn ns5_scrollbar_extends() {
     assert!(zoom > 150.0, "setup: the zoom controls are wide ({zoom})");
     let (left_touch, right_touch, none) = workbook_bar(719.0, true);
     assert!(none.is_none_or(|w| w < 1.0), "the finger's window has no zoom controls (a workbook has no fit icon to leave: the whole group goes, {none:?})");
-    assert!((left_touch - left_mouse).abs() < 1.0, "the left end is where it was ({left_mouse} -> {left_touch})");
+    // K0133 item 13: the arrows are not shown where the bars are at the bottom (a narrow window, whatever the input), so only the list's button is before the strip: a finger's width with a
+    // finger (K0113, 28 with a mouse), and the strip starts that much farther right.
+    let wider = (ibis_office_base::touch_mode::min_target() - 28.0).max(0.0);
+    assert!((left_touch - left_mouse - wider).abs() < 1.0, "the left end is where it was, past the wider buttons ({left_mouse} + {wider} -> {left_touch})");
     assert!(right_touch >= right_mouse + zoom - 1.0, "the right end reaches to where the zoom was: {right_mouse} -> {right_touch} (zoom {zoom})");
     assert!(right_touch <= right_mouse + zoom + 40.0, "and not much farther ({right_touch})");
     assert!(right_touch <= 719.0, "and not past the window");
@@ -177,7 +180,11 @@ fn ns6_scrollbar_unchanged() {
         if width >= 720.0 {
             let (l1, r1, z1) = workbook_bar(width, true);
             assert!(z1.is_some(), "a wide window with a finger draws the zoom");
-            assert!((l0 - l1).abs() < 1.0 && (r0 - r1).abs() < 1.0, "{width}: the bar is the same with a finger ({l0} {r0}) ({l1} {r1})");
+            // The buttons beside the strip (3 before it, and the same width again after it) are a finger's width with a finger (K0113, 28 with a mouse): the strip is that much narrower at each end.
+            let wider = 3.0 * (ibis_office_base::touch_mode::min_target() - 28.0).max(0.0);
+            // (K0148 item 6: the status bar's zoom buttons at the right are `TOUCH_CONTROL_HEIGHT` (36) wide with a finger, two of them, 22 with a mouse.)
+            let wider_right = 2.0 * (ibis_office_base::touch_mode::TOUCH_CONTROL_HEIGHT - 22.0).max(0.0);
+            assert!((l1 - l0 - wider).abs() < 1.0 && (r0 - r1 - wider_right).abs() < 1.0, "{width}: the bar is the same with a finger, less the wider buttons ({l0} {r0}) ({l1} {r1}) wider {wider} and {wider_right}");
         }
     }
 }

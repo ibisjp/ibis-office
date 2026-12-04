@@ -31,6 +31,7 @@ fn zip_text(bytes: &[u8], name: &str) -> String {
 
 #[test]
 fn reads_the_controls_that_only_the_vml_describes() {
+    if !fixtures_present() { return; }
     let loaded = ibis_formats::open(fixture()).expect("open");
     let found = controls(&loaded.presentation);
     let kinds: Vec<ControlKind> = found.iter().map(|(_, c, _)| c.kind).collect();
@@ -55,6 +56,7 @@ fn reads_the_controls_that_only_the_vml_describes() {
 
 #[test]
 fn a_changed_state_is_written_to_the_vml_and_the_ctrl_prop_and_the_rest_is_kept() {
+    if !fixtures_present() { return; }
     let mut loaded = ibis_formats::open(fixture()).expect("open");
     let id = controls(&loaded.presentation)[1].0.id;
     {
@@ -78,6 +80,7 @@ fn a_changed_state_is_written_to_the_vml_and_the_ctrl_prop_and_the_rest_is_kept(
 
 #[test]
 fn deleting_a_control_takes_its_shape_and_ctrl_prop_with_it() {
+    if !fixtures_present() { return; }
     let mut loaded = ibis_formats::open(fixture()).expect("open");
     let slide = &mut loaded.presentation.slides[0];
     let at = slide.shapes.iter().position(|s| matches!(&s.kind, ShapeKind::Control(c) if c.kind == ControlKind::CheckBox)).unwrap();
@@ -86,4 +89,9 @@ fn deleting_a_control_takes_its_shape_and_ctrl_prop_with_it() {
     assert!(!zip_text(&saved, "xl/drawings/vmlDrawing1.vml").contains("_x0000_s1028"));
     let again = ibis_formats::open(saved).expect("reopen");
     assert_eq!(controls(&again.presentation).len(), 4);
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

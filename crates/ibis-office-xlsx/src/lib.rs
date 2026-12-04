@@ -24,7 +24,10 @@ pub(crate) use shell::{native_shape_clipboard, spelling};
 pub(crate) use shell::web;
 
 pub(crate) mod autosum;
-/// The extension traits of this folder's `impl SlideEditor` blocks, written by `scripts/gen-editor-ext.py`.
+pub(crate) mod document_values;
+pub(crate) mod touch_cell_handles;
+pub(crate) mod touch_corner;
+/// The extension traits of this folder's `impl BaseEditor` blocks, written by `scripts/gen-editor-ext.py`.
 pub mod ext;
 /// The workbook's own lines of the menus.
 pub(crate) mod menu_items;
@@ -115,6 +118,8 @@ pub(crate) mod sheet_tab_drag;
 mod right_pane;
 pub mod sheet_view;
 pub(crate) mod limited_grid;
+pub(crate) mod limited_grid_edit;
+pub(crate) mod limited_grid_plus;
 pub(crate) mod view_position;
 pub(crate) mod sheet_group;
 pub(crate) mod replace_fonts;
@@ -144,6 +149,9 @@ pub(crate) mod query_ops;
 pub(crate) mod query_editor;
 pub(crate) mod cells_dialog;
 pub(crate) mod consolidate;
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux", target_family = "wasm"))]
+pub(crate) mod sql_query;
+pub(crate) mod sql_query_data;
 pub(crate) mod context_menu;
 pub(crate) mod scenario_manager;
 pub(crate) mod custom_views;
@@ -184,7 +192,7 @@ use std::collections::{HashMap, HashSet};
 use gpui_kit::*;
 use ibis_doc_model::{Presentation, SlideId};
 
-use crate::shell::editor::{SlideEditor, WorkspaceContent};
+use crate::shell::editor::{BaseEditor, WorkspaceContent};
 use crate::shell::format::{FormatEditor, FormatState, impl_format_state};
 use crate::ext::*;
 
@@ -228,6 +236,8 @@ pub struct State {
     pub(crate) copy_outline: bool,
     /// Where the row and column headers were painted (for pressing them).
     pub header_geometry: headers::SharedGeometry,
+    /// The keyboard focus of the two + buttons of the limited grid (#273, T94): the one after the last column, the one below the last row.
+    pub(crate) grid_plus_focus: [FocusHandle; 2],
     /// A header's line being dragged (sizing a column or row).
     pub(crate) header_drag: Option<headers::HeaderDrag>,
     /// A timeline selection grip, period range, or scrollbar thumb being dragged.
@@ -514,6 +524,7 @@ impl crate::shell::format::GestureView for State {
             clip: _,
             copy_outline: _,
             header_geometry: _,
+            grid_plus_focus: _,
             header_drag,
             timeline_drag,
             control_drag,
@@ -627,7 +638,7 @@ impl crate::shell::format::GestureView for State {
 impl_format_state!(State, ibis_formats::Kind::Workbook);
 
 #[ibis_office_macros::editor_ext(Xlsx)]
-impl SlideEditor {
+impl BaseEditor {
     /// A workbook's state, when a workbook is open.
     pub fn sheet_state(&self) -> Option<&State> {
         self.format_state::<State>()
@@ -769,188 +780,201 @@ impl FormatEditor for Workbook {
         save_formats: &[("file.save-format.xlsx", "xlsx"), ("file.save-format.xltx", "xltx"), ("file.save-format.xls", "xls"), ("file.save-format.ods", "ods"), ("file.save-format.csv", "csv"), ("file.save-format.tsv", "tsv")],
     };
 
-    fn theme_panel(editor: &SlideEditor) -> Option<&crate::shell::theme_panel::ThemePanel> {
+    fn theme_panel(editor: &BaseEditor) -> Option<&crate::shell::theme_panel::ThemePanel> {
         editor.sheet_state()?.panels.theme.as_ref()
     }
 
-    fn theme_panel_open(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn theme_panel_open(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.open_xlsx_theme_panel(window, cx)
     }
 
-    fn theme_panel_apply(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn theme_panel_apply(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.apply_xlsx_theme_panel(window, cx)
     }
 
-    fn theme_palette_apply(editor: &mut SlideEditor, id: &str, _window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn theme_palette_apply(editor: &mut BaseEditor, id: &str, _window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.apply_xlsx_theme_palette(id, cx)
     }
 
-    fn open_print_panel(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn open_print_panel(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.commit_edit(window, cx);
         editor.open_xlsx_print_panel(cx);
         true
     }
 
-    fn pdf_job(editor: &SlideEditor, _printing: bool) -> Result<crate::shell::format::PdfJob, String> {
+    fn pdf_job(editor: &BaseEditor, _printing: bool) -> Result<crate::shell::format::PdfJob, String> {
         editor.xlsx_pdf_job()
     }
 
     #[cfg(not(target_family = "wasm"))]
-    fn bytes_for_path(editor: &SlideEditor, path: &std::path::Path, source: &ibis_formats::Source, copy: bool) -> Option<Result<crate::shell::format::FileBytes, String>> {
+    fn bytes_for_path(editor: &BaseEditor, path: &std::path::Path, source: &ibis_formats::Source, copy: bool) -> Option<Result<crate::shell::format::FileBytes, String>> {
         editor.xlsx_bytes_for_path(path, source, copy)
     }
 
     #[cfg(not(target_family = "wasm"))]
-    fn new_file_save_folder(_editor: &SlideEditor) -> Option<std::path::PathBuf> {
+    fn new_file_save_folder(_editor: &BaseEditor) -> Option<std::path::PathBuf> {
         crate::shell::backup_save::custom_default_save_location()
     }
 
-    fn sidebar_sync(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn sidebar_sync(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         if !editor.sidebar_open {
             if let Some(s) = editor.sheet_state_mut() { s.dialog_pane_open = false; }
         }
         editor.sync_pivot_pane(window, cx);
     }
 
-    fn dialog_background_panel(editor: &mut SlideEditor, child_key: Option<&'static str>, cx: &mut Context<SlideEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
+    fn dialog_background_panel(editor: &mut BaseEditor, child_key: Option<&'static str>, cx: &mut Context<BaseEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
         let retain_chart = editor.sheet_state().is_some_and(|state| state.chart_edit.is_some())
             && matches!(child_key, Some("move_chart_panel" | "chart_template_panel" | "chart_series_editor"));
         let retain_sort = child_key == Some("sort_level_editor");
         let retain_names = child_key == Some("names_dialog");
         let retain_pivot = matches!(child_key, Some("pivot_value_dialog" | "pivot_field_dialog"));
-        if retain_pivot { editor.pivot_fields_background(cx) } else if retain_chart { editor.sheet_chart_panel(cx) } else if retain_sort { editor.sort_background_panel(cx) } else if retain_names { editor.names_list_panel(cx) } else { None }
+        // The table design pane stays behind the dialogs it opens (K0134 P-18).
+        let retain_table_design = editor.sheet_state().is_some_and(|s| s.panels.table_design.is_some()) && matches!(child_key, Some("table_dialog" | "pivot_panel" | "slicer_insert_panel" | "timeline_insert_panel" | "dedupe_panel"));
+        if retain_table_design { editor.table_design_panel(cx) } else if retain_pivot { editor.pivot_fields_background(cx) } else if retain_chart { editor.sheet_chart_panel(cx) } else if retain_sort { editor.sort_background_panel(cx) } else if retain_names { editor.names_list_panel(cx) } else { None }
     }
 
-    fn dialog_parent_panel(editor: &mut SlideEditor, child_key: Option<&'static str>, cx: &mut Context<SlideEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
-        if child_key == Some("conditional_rule_editor") { editor.conditional_parent_panel(cx) } else { None }
+    fn dialog_parent_panel(editor: &mut BaseEditor, child_key: Option<&'static str>, cx: &mut Context<BaseEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
+        match child_key {
+            Some("conditional_rule_editor") => editor.conditional_parent_panel(cx),
+            Some("header_footer_dialog") => editor.page_setup_parent_panel(cx),
+            Some("protect_panel") => editor.allow_edit_ranges_panel(cx),
+            Some("solver_constraint_editor") => editor.solver_parent_panel(cx),
+            Some("page_setup_panel") => editor.xlsx_print_panel(cx),
+            Some("goto_special_panel") => editor.goto_parent_panel(cx),
+            Some("custom_view_add_dialog") => editor.custom_views_list_panel(cx),
+            Some(crate::shell::autocorrect::ENTRY_DIALOG_KEY) => editor.autocorrect_list_panel(cx),
+            _ => None,
+        }
     }
 
-    fn extra_dialogs(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) -> Vec<crate::shell::format::ExtraDialog> {
+    fn extra_dialogs(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) -> Vec<crate::shell::format::ExtraDialog> {
         use crate::shell::dialog::DialogMode;
         use crate::shell::format::ExtraDialog;
         if !editor.dialog.active {
             if let Some(panel) = editor.chart_series_editor_panel(cx) {
                 let mode = if editor.sheet_range_pick_active() { DialogMode::Modeless } else { DialogMode::Modal };
-                return vec![ExtraDialog { panel, key: "chart_series_editor", mode, footer_from_sidebar: false, resets_panel_mode: true }];
+                return vec![ExtraDialog { panel, key: "chart_series_editor", mode, footer_from_sidebar: false, resets_panel_mode: true, held: None }];
             }
             if editor.sheet_range_pick_active() {
                 if let Some(panel) = editor.generic_range_pick_panel(cx) {
-                    return vec![ExtraDialog { panel, key: "generic_range_picker", mode: DialogMode::Modeless, footer_from_sidebar: true, resets_panel_mode: false }];
+                    return vec![ExtraDialog { panel, key: "generic_range_picker", mode: DialogMode::Modeless, footer_from_sidebar: true, resets_panel_mode: false, held: None }];
                 }
             }
         }
         Vec::new()
     }
 
-    fn sidebar_blocked_by_dialog(editor: &SlideEditor) -> bool {
+    fn sidebar_blocked_by_dialog(editor: &BaseEditor) -> bool {
         editor.dialog.active
-            && matches!(editor.dialog.key, Some("chart_series_editor" | "move_chart_panel" | "chart_template_panel" | "sort_level_editor" | "names_dialog" | "pivot_value_dialog" | "pivot_field_dialog"))
+            && (matches!(editor.dialog.key, Some("chart_series_editor" | "move_chart_panel" | "chart_template_panel" | "sort_level_editor" | "names_dialog" | "pivot_value_dialog" | "pivot_field_dialog"))
+                || (editor.sheet_state().is_some_and(|s| s.panels.table_design.is_some()) && matches!(editor.dialog.key, Some("table_dialog" | "pivot_panel" | "slicer_insert_panel" | "timeline_insert_panel" | "dedupe_panel"))))
     }
 
-    fn document_loaded(editor: &mut SlideEditor) {
+    fn document_loaded(editor: &mut BaseEditor) {
         editor.restore_sheet_views();
     }
 
-    fn own_edit_open(editor: &SlideEditor) -> bool {
+    fn own_edit_open(editor: &BaseEditor) -> bool {
         editor.cell_edit().is_some()
     }
 
-    fn has_pending_edit(editor: &SlideEditor) -> bool {
+    fn has_pending_edit(editor: &BaseEditor) -> bool {
         editor.cell_edit().is_some_and(|e| e.mode == crate::shell::edit_mode::EditMode::Enter || e.pending.is_some())
     }
 
     /// What is being typed in a cell is put in, so it is saved too.
-    fn enter_pending_edit(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) {
+    fn enter_pending_edit(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) {
         editor.commit_cell_edit(cx);
     }
 
-    fn formula_edit_key(editor: &mut SlideEditor, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn formula_edit_key(editor: &mut BaseEditor, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.sheet_state().is_some() && editor.formula_edit_key(event, window, cx)
     }
 
-    fn set_font_size(editor: &mut SlideEditor, pt: f32, _: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn set_font_size(editor: &mut BaseEditor, pt: f32, _: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.xlsx_set_font_size(pt, cx);
     }
 
-    fn cancel_tool_early(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn cancel_tool_early(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         // Esc in a sheet tab's name field (#174): the sheet keeps its name.
         editor.cancel_sheet_rename_if_open(window, cx)
     }
 
-    fn cancel_tool_late(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn cancel_tool_late(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.xlsx_cancel_tool_late(window, cx)
     }
 
-    fn pointer_move_early(editor: &mut SlideEditor, event: &MouseMoveEvent, _: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn pointer_move_early(editor: &mut BaseEditor, event: &MouseMoveEvent, _: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.move_formula_reference_drag(event, cx)
     }
 
-    fn pointer_move(editor: &mut SlideEditor, event: &MouseMoveEvent, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn pointer_move(editor: &mut BaseEditor, event: &MouseMoveEvent, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.xlsx_pointer_move(event, window, cx)
     }
 
-    fn pointer_up_early(editor: &mut SlideEditor) {
+    fn pointer_up_early(editor: &mut BaseEditor) {
         if let Some(edit) = editor.cell_edit_mut() {
             edit.reference_drag = false;
         }
     }
 
-    fn pointer_up(editor: &mut SlideEditor, event: &MouseUpEvent, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn pointer_up(editor: &mut BaseEditor, event: &MouseUpEvent, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.xlsx_pointer_up(event, window, cx)
     }
 
-    fn range_pick_move(editor: &mut SlideEditor, event: &MouseMoveEvent, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn range_pick_move(editor: &mut BaseEditor, event: &MouseMoveEvent, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.sheet_range_pick_move(event, window, cx)
     }
 
-    fn range_pick_down(editor: &mut SlideEditor, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn range_pick_down(editor: &mut BaseEditor, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.sheet_range_pick_down(event, window, cx)
     }
 
-    fn range_pick_up(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn range_pick_up(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.sheet_range_pick_up(window, cx)
     }
 
-    fn range_pick_key(editor: &mut SlideEditor, keystroke: &Keystroke, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn range_pick_key(editor: &mut BaseEditor, keystroke: &Keystroke, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.sheet_range_pick_key(keystroke, window, cx)
     }
 
-    fn range_pick_suspend_drag(editor: &mut SlideEditor, window: &mut Window) {
+    fn range_pick_suspend_drag(editor: &mut BaseEditor, window: &mut Window) {
         editor.suspend_sheet_range_drag(window);
     }
 
-    fn root_event_surface(_editor: &SlideEditor, cx: &Context<SlideEditor>) -> Option<AnyElement> {
+    fn root_event_surface(_editor: &BaseEditor, cx: &Context<BaseEditor>) -> Option<AnyElement> {
         Some(range_field::event_surface(cx).into_any_element())
     }
 
-    fn format_key(editor: &mut SlideEditor, keystroke: &Keystroke, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn format_key(editor: &mut BaseEditor, keystroke: &Keystroke, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.validation_list_key(keystroke, cx) || editor.names_list_key(keystroke, window, cx)
     }
 
-    fn zoom_set(editor: &mut SlideEditor, zoom: Option<f32>) {
+    fn zoom_set(editor: &mut BaseEditor, zoom: Option<f32>) {
         editor.keep_sheet_zoom(zoom);
     }
 
-    fn view_from_model(editor: &mut SlideEditor) {
+    fn view_from_model(editor: &mut BaseEditor) {
         editor.sync_sheet_zoom();
     }
 
     /// The other window's edit: a sheet or a shape it removed is no longer shown or selected here, and the zoom follows.
-    fn model_from_peer(editor: &mut SlideEditor) {
+    fn model_from_peer(editor: &mut BaseEditor) {
         editor.fix_selection();
         editor.sync_sheet_zoom();
     }
 
     /// フォントの置換: the fonts of the cells' formats.
-    fn used_fonts(editor: &SlideEditor) -> Vec<String> {
+    fn used_fonts(editor: &BaseEditor) -> Vec<String> {
         replace_fonts::workbook_used_fonts(editor.presentation())
     }
 
-    fn used_text(editor: &SlideEditor) -> Option<String> {
+    fn used_text(editor: &BaseEditor) -> Option<String> {
         Some(replace_fonts::workbook_used_text(editor.presentation()))
     }
 
-    fn replace_fonts(editor: &mut SlideEditor, target: &str, replacement: &str, cx: &mut Context<SlideEditor>) -> usize {
+    fn replace_fonts(editor: &mut BaseEditor, target: &str, replacement: &str, cx: &mut Context<BaseEditor>) -> usize {
         let (commands, count) = replace_fonts::workbook_replace_commands(editor.presentation(), target, replacement);
         if count > 0 {
             editor.run(commands, cx);
@@ -959,103 +983,108 @@ impl FormatEditor for Workbook {
     }
 
     /// A window's view over a reload: the shown sheet and every sheet's cursor (`view_state.rs`).
-    fn view_kept(editor: &SlideEditor) -> Option<Box<dyn std::any::Any>> {
+    fn view_kept(editor: &BaseEditor) -> Option<Box<dyn std::any::Any>> {
         Some(Box::new(editor.keep_sheet_view()))
     }
 
-    fn view_put_back(editor: &mut SlideEditor, kept: &dyn std::any::Any, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn view_put_back(editor: &mut BaseEditor, kept: &dyn std::any::Any, window: &mut Window, cx: &mut Context<BaseEditor>) {
         if let Some(view) = kept.downcast_ref::<view_state::KeptView>() {
             editor.put_sheet_view_back(view, window, cx);
         }
     }
 
-    fn page_when_current_gone(editor: &SlideEditor) -> Option<SlideId> {
+    fn page_when_current_gone(editor: &BaseEditor) -> Option<SlideId> {
         editor.sheet_state().and_then(|s| s.panels.analysis.as_ref()).map(|p| p.slide)
     }
 
-    fn history_applied_early(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn history_applied_early(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.refresh_chart_source_field_after_history(window, cx);
     }
 
-    fn history_applied(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) {
+    fn history_applied(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) {
+        editor.grid_keep_selection_inside();
         editor.sheet_spelling_refresh(cx);
     }
 
-    fn modifiers_changed(editor: &mut SlideEditor, event: &ModifiersChangedEvent, cx: &mut Context<SlideEditor>) {
+    fn modifiers_changed(editor: &mut BaseEditor, event: &ModifiersChangedEvent, cx: &mut Context<BaseEditor>) {
         editor.xlsx_modifiers_changed(event, cx);
     }
 
-    fn workspace_wheel(editor: &mut SlideEditor, event: &ScrollWheelEvent, _: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn workspace_wheel(editor: &mut BaseEditor, event: &ScrollWheelEvent, _: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.split_panes().is_some() && !editor.page_layout_shown() && editor.scroll_split_pane(event, false, false, cx)
     }
 
-    fn shape_press_early(editor: &mut SlideEditor, event: &MouseDownEvent, cx: &mut Context<SlideEditor>) -> bool {
+    fn shape_press_early(editor: &mut BaseEditor, event: &MouseDownEvent, cx: &mut Context<BaseEditor>) -> bool {
         editor.ink_press(event.position, cx)
     }
 
-    fn shape_press(editor: &mut SlideEditor, shape: ibis_doc_model::ShapeId, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn shape_press(editor: &mut BaseEditor, shape: ibis_doc_model::ShapeId, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.xlsx_shape_press(shape, event, window, cx)
     }
 
-    fn register_actions(root: Stateful<Div>, cx: &mut Context<SlideEditor>) -> Stateful<Div> {
+    fn register_actions(root: Stateful<Div>, cx: &mut Context<BaseEditor>) -> Stateful<Div> {
         let root = root
             .on_action(cx.listener(|this, _: &crate::SelectCellUp, window, cx| this.move_cell(0, -1, window, cx)))
             .on_action(cx.listener(|this, _: &crate::SelectCellDown, window, cx| this.move_cell(0, 1, window, cx)))
-            .on_action(cx.listener(|this, _: &crate::SelectCellLeft, window, cx| this.move_cell(-1, 0, window, cx)))
-            .on_action(cx.listener(|this, _: &crate::SelectCellRight, window, cx| this.move_cell(1, 0, window, cx)))
+            .on_action(cx.listener(|this, _: &crate::SelectCellLeft, window, cx| this.move_cell(this.arrow_columns(-1), 0, window, cx)))
+            .on_action(cx.listener(|this, _: &crate::SelectCellRight, window, cx| this.move_cell(this.arrow_columns(1), 0, window, cx)))
             .on_action(cx.listener(|this, _: &crate::ExtendCellsUp, _, cx| this.extend_cells(0, -1, cx)))
             .on_action(cx.listener(|this, _: &crate::ExtendCellsDown, _, cx| this.extend_cells(0, 1, cx)))
-            .on_action(cx.listener(|this, _: &crate::ExtendCellsLeft, _, cx| this.extend_cells(-1, 0, cx)))
-            .on_action(cx.listener(|this, _: &crate::ExtendCellsRight, _, cx| this.extend_cells(1, 0, cx)))
+            .on_action(cx.listener(|this, _: &crate::ExtendCellsLeft, _, cx| this.extend_cells(this.arrow_columns(-1), 0, cx)))
+            .on_action(cx.listener(|this, _: &crate::ExtendCellsRight, _, cx| this.extend_cells(this.arrow_columns(1), 0, cx)))
             .on_action(cx.listener(|this, _: &crate::shell::split_axis::ToggleSplit, _, cx| this.toggle_split(cx)))
         ;
-        SlideEditor::cell_jump_actions(root, cx)
+        BaseEditor::cell_jump_actions(root, cx)
     }
 
-    fn workspace_page_layout_shown(editor: &SlideEditor) -> bool {
+    fn workspace_page_layout_shown(editor: &BaseEditor) -> bool {
         editor.page_layout_shown()
     }
 
-    fn workspace_page_layout(editor: &SlideEditor, content: WorkspaceContent, cx: &mut Context<SlideEditor>) -> Option<AnyElement> {
+    fn workspace_page_layout(editor: &BaseEditor, content: WorkspaceContent, cx: &mut Context<BaseEditor>) -> Option<AnyElement> {
         editor.render_page_layout(content, cx).map(|papers| papers.into_any_element())
     }
 
-    fn workspace_main_pane_lead(editor: &SlideEditor) -> Point<Pixels> {
+    fn workspace_main_pane_lead(editor: &BaseEditor) -> Point<Pixels> {
         editor.main_pane_lead()
     }
 
-    fn workspace_cell_editor(editor: &mut SlideEditor, content: WorkspaceContent, cx: &mut Context<SlideEditor>) -> Option<AnyElement> {
+    fn workspace_cell_area_insets(editor: &BaseEditor) -> (Pixels, Pixels, Pixels) {
+        editor.cell_area_insets()
+    }
+
+    fn workspace_cell_editor(editor: &mut BaseEditor, content: WorkspaceContent, cx: &mut Context<BaseEditor>) -> Option<AnyElement> {
         editor.render_cell_editor(content, cx).map(|e| e.into_any_element())
     }
 
-    fn workspace_frozen_panes(editor: &SlideEditor, layout: crate::shell::editor::SlideLayout, content: WorkspaceContent, cx: &mut Context<SlideEditor>) -> Vec<AnyElement> {
+    fn workspace_frozen_panes(editor: &BaseEditor, layout: crate::shell::editor::SlideLayout, content: WorkspaceContent, cx: &mut Context<BaseEditor>) -> Vec<AnyElement> {
         if editor.page_layout_shown() {
             return Vec::new();
         }
         editor.render_frozen_panes(layout, content, cx)
     }
 
-    fn workspace_headers(editor: &mut SlideEditor, content: WorkspaceContent, cx: &mut Context<SlideEditor>) -> Option<AnyElement> {
+    fn workspace_headers(editor: &mut BaseEditor, content: WorkspaceContent, cx: &mut Context<BaseEditor>) -> Option<AnyElement> {
         editor.render_sheet_headers(content, cx).map(|e| e.into_any_element())
     }
 
-    fn workspace_split_scrollbars(editor: &SlideEditor, content: WorkspaceContent, cx: &mut Context<SlideEditor>) -> Option<Vec<AnyElement>> {
+    fn workspace_split_scrollbars(editor: &BaseEditor, content: WorkspaceContent, cx: &mut Context<BaseEditor>) -> Option<Vec<AnyElement>> {
         (editor.split_panes().is_some() && !editor.page_layout_shown()).then(|| editor.render_split_scrollbars(content, cx))
     }
 
-    fn workspace_page_break_preview_on(editor: &SlideEditor) -> bool {
+    fn workspace_page_break_preview_on(editor: &BaseEditor) -> bool {
         editor.current_sheet().is_some_and(|(_, s)| s.page_break_preview) && !editor.page_layout_shown()
     }
 
-    fn workspace_sheet_frame(editor: &SlideEditor) -> Option<ibis_doc_model::EmuRect> {
+    fn workspace_sheet_frame(editor: &BaseEditor) -> Option<ibis_doc_model::EmuRect> {
         editor.current_sheet().map(|(shape, _)| shape.frame)
     }
 
-    fn workspace_hide_ink(editor: &SlideEditor) -> bool {
+    fn workspace_hide_ink(editor: &BaseEditor) -> bool {
         editor.current_sheet().map(|(_, s)| s.hide_ink).unwrap_or(false)
     }
 
-    fn workspace_sheet_overlays(editor: &SlideEditor, scale: f32, cx: &mut Context<SlideEditor>) -> crate::shell::format::SheetOverlays {
+    fn workspace_sheet_overlays(editor: &BaseEditor, scale: f32, cx: &mut Context<BaseEditor>) -> crate::shell::format::SheetOverlays {
         let mut over_sheet: Vec<AnyElement> = Vec::new();
         if let Some(cursor) = editor.render_cell_cursor(scale, cx) {
             over_sheet.push(cursor.into_any_element());
@@ -1076,6 +1105,10 @@ impl FormatEditor for Workbook {
         if let Some(stroke) = editor.render_ink_preview(scale) {
             over_sheet.push(stroke.into_any_element());
         }
+        // The knob at the corner of the selected cells (a touch screen: it widens the range, GitHub issue #330).
+        if let Some(knob) = editor.touch_corner_element(scale) {
+            over_sheet.push(knob);
+        }
         // A chart's data ranges (データの編集), over the cells.
         if let Some(frames) = editor.render_chart_ranges(scale) {
             over_sheet.push(frames.into_any_element());
@@ -1083,20 +1116,46 @@ impl FormatEditor for Workbook {
         crate::shell::format::SheetOverlays { over_sheet, page_lines: editor.render_page_break_preview(scale, true).map(|lines| lines.into_any_element()) }
     }
 
-    fn workspace_shape_design_mode(editor: &SlideEditor) -> bool {
+    /// A finger on the worksheet's selected shape (chart, picture, drawing: the frame in the sheet's EMU, from the sheet's origin as the shapes are placed) or within `reach` pixels of
+    /// it moves or resizes it; anywhere else it scrolls (GitHub issue #330).
+    fn touch_hits_selection(editor: &BaseEditor, position: Point<Pixels>, reach: f32) -> bool {
+        // A cell being edited: a finger on its box is the page's mouse (a tap places the caret, a drag selects the text, a long press is the right click: the word, the menu), not a scroll
+        // (K0116 H6b, the sheet).
+        if editor.cell_edit().is_some_and(|e| e.rect.get().is_some_and(|r| r.contains(&position))) {
+            return true;
+        }
+        let Some(layout) = editor.slide_layout() else { return false };
+        let reach = px(reach);
+        editor.selected_shapes().iter().any(|shape| {
+            let f = shape.frame;
+            let (left, top) = (layout.origin.x + layout.to_px(f.x), layout.origin.y + layout.to_px(f.y));
+            let (right, bottom) = (left + layout.to_px(f.width), top + layout.to_px(f.height));
+            position.x >= left - reach && position.x <= right + reach && position.y >= top - reach && position.y <= bottom + reach
+        })
+    }
+
+    fn touch_grab_selection_handle(editor: &mut BaseEditor, position: Point<Pixels>, reach: f32) -> Option<Point<Pixels>> {
+        editor.touch_grab_cell_text_handle(position, reach).or_else(|| editor.touch_grab_corner(position, reach))
+    }
+
+    fn touch_text_ends(editor: &BaseEditor) -> Vec<(bool, f32, f32, f32)> {
+        editor.touch_cell_text_ends()
+    }
+
+    fn workspace_shape_design_mode(editor: &BaseEditor) -> bool {
         editor.is_design_mode_active()
     }
 
-    fn workspace_shape_has_right_click(_editor: &SlideEditor) -> bool {
+    fn workspace_shape_has_right_click(_editor: &BaseEditor) -> bool {
         true
     }
 
-    fn workspace_shape_right_down(editor: &mut SlideEditor, id: ibis_doc_model::ShapeId, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn workspace_shape_right_down(editor: &mut BaseEditor, id: ibis_doc_model::ShapeId, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.on_sheet_shape_right_down(id, event, window, cx);
     }
 
     /// A press on the cells: the left button selects (or draws with the pen), the right one opens the cells' menu.
-    fn workspace_grid_down(editor: &mut SlideEditor, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn workspace_grid_down(editor: &mut BaseEditor, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<BaseEditor>) {
         match event.button {
             MouseButton::Left => editor.on_sheet_down(event, window, cx),
             MouseButton::Right => editor.on_sheet_right_down(event, window, cx),
@@ -1114,11 +1173,11 @@ impl FormatEditor for Workbook {
         false
     }
 
-    fn infobar_kind(editor: &SlideEditor) -> Option<crate::shell::infobar::InfoBarKind> {
+    fn infobar_kind(editor: &BaseEditor) -> Option<crate::shell::infobar::InfoBarKind> {
         editor.xlsx_infobar_kind()
     }
 
-    fn infobar_action(editor: &mut SlideEditor, kind: crate::shell::infobar::InfoBarKind, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn infobar_action(editor: &mut BaseEditor, kind: crate::shell::infobar::InfoBarKind, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.xlsx_infobar_action(kind, window, cx);
     }
 
@@ -1131,91 +1190,93 @@ impl FormatEditor for Workbook {
         }
     }
 
-    fn range_pick_active(editor: &SlideEditor) -> bool {
+    fn range_pick_active(editor: &BaseEditor) -> bool {
         editor.sheet_range_pick_active()
     }
 
-    fn finish_range_pick(editor: &mut SlideEditor, accept: bool, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn finish_range_pick(editor: &mut BaseEditor, accept: bool, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.finish_sheet_range_pick(accept, window, cx);
     }
 
-    fn range_pick_panel(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
+    fn range_pick_panel(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
         editor.generic_range_pick_panel(cx)
     }
 
-    fn close_dialog(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn close_dialog(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.xlsx_close_dialog(window, cx)
     }
 
-    fn discard_dialog(editor: &mut SlideEditor, key: &'static str) {
+    fn discard_dialog(editor: &mut BaseEditor, key: &'static str) {
         editor.discard_xlsx_dialog(key);
     }
 
-    fn keeps_sidebar_after_dialog(editor: &SlideEditor) -> bool {
+    fn keeps_sidebar_after_dialog(editor: &BaseEditor) -> bool {
         // The Draw panel stays on screen when a dialog (the settings) opened over it is closed: its pen is still the mode.
         editor.wb().panels.ink.is_some() || editor.sheet_state().is_some_and(|state| state.chart_edit.is_some()) && matches!(editor.dialog.key, Some("move_chart_panel" | "chart_template_panel"))
     }
 
-    fn autocorrect_dialog_parent_open(editor: &SlideEditor) -> bool {
-        editor.wb().panels.autocorrect.as_ref().is_some_and(|p| !p.entry_open)
+    fn autocorrect_dialog_parent_open(editor: &BaseEditor) -> bool {
+        editor.wb().panels.autocorrect.as_ref().is_some()
     }
 
-    fn autocorrect_panel_mut(editor: &mut SlideEditor) -> Option<&mut crate::shell::autocorrect::AutoCorrectPanel> {
+    fn autocorrect_panel_mut(editor: &mut BaseEditor) -> Option<&mut crate::shell::autocorrect::AutoCorrectPanel> {
         editor.wb_mut().panels.autocorrect.as_mut()
     }
 
     /// The file is written with where each sheet is scrolled to and what is selected in it (`xlsx/view_position.rs`).
-    fn model_for_save(editor: &SlideEditor) -> std::borrow::Cow<'_, Presentation> {
-        editor.with_group_for_save(editor.workbook_for_save())
+    fn model_for_save(editor: &BaseEditor) -> std::borrow::Cow<'_, Presentation> {
+        let model = editor.with_group_for_save(editor.workbook_for_save());
+        // 限られたグリッド表示 (#273): the size of each sheet's grid goes into the file as the hidden name `_ibis_grid` (off: the names are as they were).
+        if crate::shell::settings_dialog::limited_grid() { limited_grid::with_names(model, crate::shell::settings_dialog::grid_default()) } else { model }
     }
 
     /// The workbook's theme (`xlsx/theme_panel.rs`).
-    fn palette_theme_colors(editor: &SlideEditor) -> [ibis_doc_model::Rgb; 10] {
+    fn palette_theme_colors(editor: &BaseEditor) -> [ibis_doc_model::Rgb; 10] {
         editor.current_theme_palette_colors()
     }
 
     /// A worksheet's chart takes its data from the sheet's cells: no data grid of its own is kept for it.
-    fn chart_data_slot(_editor: &mut SlideEditor) -> Option<&mut Option<crate::shell::chart_data::DataWindow>> {
+    fn chart_data_slot(_editor: &mut BaseEditor) -> Option<&mut Option<crate::shell::chart_data::DataWindow>> {
         None
     }
 
     /// バックアップ コピーを作成する: the app's setting, or this workbook's own choice (`xlsx/backup_save_panel.rs`).
     #[cfg(not(target_family = "wasm"))]
-    fn backup_before_write(editor: &SlideEditor, path: &std::path::Path) {
+    fn backup_before_write(editor: &BaseEditor, path: &std::path::Path) {
         let override_opt = editor.sheet_state().and_then(|s| s.always_create_backup);
         if let Ok(Some(backup_path)) = crate::shell::backup_save::create_backup_copy_if_enabled(path, override_opt) {
             log::info!("Created backup copy at: {}", backup_path.display());
         }
     }
 
-    fn dialog_arrow_step(editor: &mut SlideEditor, step: i32, cx: &mut Context<SlideEditor>) -> bool {
+    fn dialog_arrow_step(editor: &mut BaseEditor, step: i32, cx: &mut Context<BaseEditor>) -> bool {
         editor.cells_dialog_step(step, cx)
     }
 
-    fn dialog_field_owns_enter(editor: &SlideEditor, window: &Window, cx: &App) -> bool {
+    fn dialog_field_owns_enter(editor: &BaseEditor, window: &Window, cx: &App) -> bool {
         editor.import_text_path_focused(window, cx)
     }
 
-    fn panel_message_shown(editor: &mut SlideEditor) {
+    fn panel_message_shown(editor: &mut BaseEditor) {
         if let Some(s) = editor.sheet_state_mut() {
             s.validation_rejected = None;
             s.validation_message_bounds = None;
         }
     }
 
-    fn panel_message_dismissed(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) {
+    fn panel_message_dismissed(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) {
         editor.xlsx_panel_message_dismissed(cx);
     }
 
-    fn panel_message_origin(editor: &SlideEditor) -> Option<Point<Pixels>> {
+    fn panel_message_origin(editor: &BaseEditor) -> Option<Point<Pixels>> {
         editor.xlsx_panel_message_origin()
     }
 
-    fn panel_message_anchored(editor: &SlideEditor) -> bool {
+    fn panel_message_anchored(editor: &BaseEditor) -> bool {
         editor.xlsx_panel_message_anchored()
     }
 
-    fn panel_message_measured(editor: &mut SlideEditor, bounds: Bounds<Pixels>, cx: &mut Context<SlideEditor>) {
+    fn panel_message_measured(editor: &mut BaseEditor, bounds: Bounds<Pixels>, cx: &mut Context<BaseEditor>) {
         if let Some(s) = editor.sheet_state_mut() {
             if s.validation_rejected.is_some() && s.validation_message_bounds != Some(bounds) {
                 s.validation_message_bounds = Some(bounds);
@@ -1229,6 +1290,12 @@ impl FormatEditor for Workbook {
         row_fit::fit_measured_rows(presentation, resources);
     }
 
+    const FIND_ESCAPE: ibis_office_shell::format::FindEscape = ibis_office_shell::format::FindEscape::Close;
+
+    fn find_query_input(editor: &BaseEditor) -> Option<Entity<gpui_kit::component::input::InputState>> {
+        editor.sheet_state().and_then(|s| s.find.as_ref()).map(|f| f.query.clone())
+    }
+
     const PAGE_NOUN: &'static str = "_xlsx.sheet";
     const FIT_TOOLTIP: &'static str = "_xlsx.fit-sheet-to-window";
     const CAN_FIT: bool = false;
@@ -1240,26 +1307,26 @@ impl FormatEditor for Workbook {
     }
 
     // Shown, the pane is for what is selected (the render's `sync_right_pane`).
-    fn ink_panel_open(editor: &SlideEditor) -> bool {
+    fn ink_panel_open(editor: &BaseEditor) -> bool {
         editor.sidebar_open && editor.sheet_state().is_some_and(|s| s.panels.ink.is_some())
     }
 
-    fn close_ink_panel(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) {
+    fn close_ink_panel(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) {
         if let Some(s) = editor.sheet_state_mut() {
             s.panels.ink = None;
         }
         cx.notify();
     }
 
-    fn sidebar_toggled(editor: &mut SlideEditor) {
+    fn sidebar_toggled(editor: &mut BaseEditor) {
         if let Some(s) = editor.sheet_state_mut() {
             s.right_key = None;
         }
     }
 
-    fn sidebar(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
-        let chain = |editor: &mut SlideEditor, cx: &mut Context<SlideEditor>| {
-            editor.symbol_panel(cx).map(|panel| panel.modal_named("symbol_panel")).or_else(|| editor.table_dialog_panel(cx).map(|panel| panel.modal_named("table_dialog"))).or_else(|| editor.goto_panel(cx).map(|panel| panel.modal_named("goto_dialog"))).or_else(|| editor.custom_format_panel(cx)).or_else(|| editor.page_setup_panel(cx).map(|panel| panel.modal_named("page_setup_panel"))).or_else(|| editor.xlsx_print_panel(cx).map(|panel| panel.modal_named("xlsx_print_panel"))).or_else(|| editor.header_footer_edit_panel(cx)).or_else(|| editor.cell_link_panel(cx).map(|panel| panel.modal_named("cell_link_panel"))).or_else(|| editor.sheet_find_panel(cx)).or_else(|| editor.sheet_spelling_panel(cx).map(|panel| panel.modal_named("sheet_spelling_panel"))).or_else(|| editor.validation_panel(cx).map(|panel| panel.modal_named("validation_panel"))).or_else(|| editor.names_panel(cx)).or_else(|| editor.conditional_panel(cx).map(|panel|panel.modal_named(if editor.wb().conditional_edit.as_ref().is_some_and(|p|!p.manager&&p.parent.is_some()){"conditional_rule_editor"}else{"conditional_panel"}))).or_else(|| editor.sort_panel(cx).map(|panel| if editor.wb().sort_edit.as_ref().is_some_and(|p|p.editor.is_some()){panel.modal_named("sort_level_editor")}else{panel})).or_else(|| editor.edit_panel(cx)).or_else(|| editor.sheet_chart_panel(cx))
+    fn sidebar(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
+        let chain = |editor: &mut BaseEditor, cx: &mut Context<BaseEditor>| {
+            editor.symbol_panel(cx).map(|panel| panel.modal_named("symbol_panel")).or_else(|| editor.table_dialog_panel(cx).map(|panel| panel.modal_named("table_dialog"))).or_else(|| editor.goto_panel(cx).map(|panel| panel.modal_named("goto_dialog"))).or_else(|| editor.custom_format_panel(cx)).or_else(|| editor.page_setup_panel(cx).map(|panel| panel.modal_named("page_setup_panel"))).or_else(|| editor.header_footer_edit_panel(cx)).or_else(|| editor.xlsx_print_panel(cx).map(|panel| panel.modal_named("xlsx_print_panel"))).or_else(|| editor.cell_link_panel(cx).map(|panel| panel.modal_named("cell_link_panel"))).or_else(|| editor.sheet_find_panel(cx)).or_else(|| editor.sheet_spelling_panel(cx).map(|panel| panel.modal_named("sheet_spelling_panel"))).or_else(|| editor.validation_panel(cx).map(|panel| panel.modal_named("validation_panel"))).or_else(|| editor.names_panel(cx)).or_else(|| editor.conditional_panel(cx).map(|panel|panel.modal_named(if editor.wb().conditional_edit.as_ref().is_some_and(|p|!p.manager&&p.parent.is_some()){"conditional_rule_editor"}else{"conditional_panel"}))).or_else(|| editor.sort_panel(cx).map(|panel| if editor.wb().sort_edit.as_ref().is_some_and(|p|p.editor.is_some()){panel.modal_named("sort_level_editor")}else{panel})).or_else(|| editor.edit_panel(cx)).or_else(|| editor.sheet_chart_panel(cx))
         };
         // The pane's input fields show the document's values (Undo, Redo, another cell, an external update).
         editor.sync_format_panel(window, cx);
@@ -1279,11 +1346,11 @@ impl FormatEditor for Workbook {
 
     /// The title row's 「デザイン モードを閉じる」 (the shell's red pill, as the slide master's) while the workbook is in design
     /// mode: a click leaves the mode.
-    fn title_mode_button(editor: &SlideEditor, weak: &WeakEntity<SlideEditor>, _icon_only: bool) -> Option<AnyElement> {
+    fn title_mode_button(editor: &BaseEditor, weak: &WeakEntity<BaseEditor>, _icon_only: bool) -> Option<AnyElement> {
         if !editor.is_design_mode_active() {
             return None;
         }
-        let close: crate::shell::chrome::Handler = std::rc::Rc::new(|this: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>| {
+        let close: crate::shell::chrome::Handler = std::rc::Rc::new(|this: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>| {
             if this.is_design_mode_active() {
                 this.toggle_design_mode(cx);
             }
@@ -1292,16 +1359,16 @@ impl FormatEditor for Workbook {
     }
 
     /// The title bar's コメントを追加 (⌥⌘M): open the threaded comment panel on the selected cell.
-    fn add_comment(_: &SlideEditor) -> Option<crate::shell::chrome::Handler> {
-        Some(std::rc::Rc::new(|this: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>| this.open_threaded_comment_panel(window, cx)))
+    fn add_comment(_: &BaseEditor) -> Option<crate::shell::chrome::Handler> {
+        Some(std::rc::Rc::new(|this: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>| this.open_threaded_comment_panel(window, cx)))
     }
 
     /// The title bar's コメントを表示: toggle the threaded comment panel.
-    fn show_comments(editor: &SlideEditor) -> Option<(bool, crate::shell::chrome::Handler)> {
+    fn show_comments(editor: &BaseEditor) -> Option<(bool, crate::shell::chrome::Handler)> {
         let shown = editor.sidebar_open && editor.sheet_state().is_some_and(|s| s.panels.threaded_comment.is_some());
         Some((
             shown,
-            std::rc::Rc::new(move |this: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>| {
+            std::rc::Rc::new(move |this: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>| {
                 if shown {
                     if let Some(state) = this.sheet_state_mut() {
                         state.panels.threaded_comment = None;
@@ -1316,32 +1383,32 @@ impl FormatEditor for Workbook {
     }
 
     /// Pasted shapes go to the selected cell; the same data pasted again steps from the last paste.
-    fn place_pasted_shapes(editor: &mut SlideEditor, shapes: &mut [ibis_doc_model::Shape], stamp: u64) {
+    fn place_pasted_shapes(editor: &mut BaseEditor, shapes: &mut [ibis_doc_model::Shape], stamp: u64) {
         editor.position_sheet_paste(shapes, stamp);
     }
 
     /// The Draw menu on a sheet: a pen opens the Ink panel with the pen chosen; the ink selected becomes a shape.
-    fn draw_command(_: &SlideEditor, command: crate::shell::draw_menu::DrawCommand) -> Option<crate::shell::chrome::Handler> {
+    fn draw_command(_: &BaseEditor, command: crate::shell::draw_menu::DrawCommand) -> Option<crate::shell::chrome::Handler> {
         use crate::shell::draw_menu::DrawCommand;
         let handler: crate::shell::chrome::Handler = match command {
-            DrawCommand::Pen(pen) => std::rc::Rc::new(move |this: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>| {
+            DrawCommand::Pen(pen) => std::rc::Rc::new(move |this: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>| {
                 this.open_ink_panel(window, cx);
                 this.ink_set_pen(pen, cx);
             }),
-            DrawCommand::ToShape => std::rc::Rc::new(|this: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>| this.ink_to_shape(cx)),
+            DrawCommand::ToShape => std::rc::Rc::new(|this: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>| this.ink_to_shape(cx)),
         };
         Some(handler)
     }
 
     /// 書式のコピー/貼り付け: on while formats are picked up.
-    fn format_paint(editor: &SlideEditor) -> Option<(bool, crate::shell::chrome::Handler)> {
+    fn format_paint(editor: &BaseEditor) -> Option<(bool, crate::shell::chrome::Handler)> {
         let on = editor.sheet_state().is_some_and(|s| s.painter.is_some());
-        Some((on, std::rc::Rc::new(|this: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>| this.toggle_format_paint(cx))))
+        Some((on, std::rc::Rc::new(|this: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>| this.toggle_format_paint(cx))))
     }
 
     /// Excel's status bar for a range: the average, the count of cells
     /// with something in them and the sum, of the cells shown.
-    fn status_items(editor: &SlideEditor) -> Vec<SharedString> {
+    fn status_items(editor: &BaseEditor) -> Vec<SharedString> {
         editor.range_summary().map(|s| vec![s.into()]).unwrap_or_default()
     }
 
@@ -1351,7 +1418,7 @@ impl FormatEditor for Workbook {
     }
 
     /// A cell being typed into: Excel's 入力 (Enter) or 編集 (Edit), which the arrows tell apart.
-    fn status_hint(editor: &SlideEditor) -> Option<SharedString> {
+    fn status_hint(editor: &BaseEditor) -> Option<SharedString> {
         let edit = editor.cell_edit()?;
         Some(crate::shell::i18n::text(match edit.mode {
             crate::shell::edit_mode::EditMode::Edit => "xlsx.status.mode-edit",
@@ -1360,11 +1427,11 @@ impl FormatEditor for Workbook {
     }
 
     /// The sheet tabs' scroll: the status bar gives it a scrollbar.
-    fn status_tab_scroll(editor: &SlideEditor) -> Option<ScrollHandle> {
+    fn status_tab_scroll(editor: &BaseEditor) -> Option<ScrollHandle> {
         editor.sheet_state().map(|state| state.tab_scroll.clone())
     }
 
-    fn new_state(presentation: &Presentation, window: &mut Window, cx: &mut Context<SlideEditor>) -> Box<dyn FormatState> {
+    fn new_state(presentation: &Presentation, window: &mut Window, cx: &mut Context<BaseEditor>) -> Box<dyn FormatState> {
         // The sheets' conditional formats, worked out ahead (they take the
         // longest of drawing a sheet the first time).
         let sheets = presentation.slides.iter().flat_map(|s| s.shapes.iter()).filter_map(|sh| match &sh.kind {
@@ -1372,20 +1439,22 @@ impl FormatEditor for Workbook {
             _ => None,
         });
         conditional::apply_ahead(sheets.collect());
-        Box::new(State { range_pick: None, range_pick_click_release: false, cells: HashMap::new(), cell_ends: HashMap::new(), cell_drag: false, drag_scroll: None, deselect_drag: None, split_drag: None, jump: sheet_ui::CellJump::new(window, cx), cell_edit: None, bar_bounds: Default::default(), bar_marked_rect: Default::default(), bar_expanded: false, bar_visual_lines: Vec::new(), bar_caret_row:None, bar_shapes:Vec::new(), bar_scroll: ScrollHandle::new(), clip: None, copy_outline: false, header_geometry: Default::default(), header_drag: None, timeline_drag: None, control_drag: None, ruler_margin_drag: None, header_select: None, header_hover: None, header_popup: None, fill_source: None, cell_move: None, table_resize: None, fill_copy: false, move_overwrite: None, tab_start: None, painter: None, names: None, validation: None, validation_warning: None, list_popup: None, validation_choices: None, validation_rejected: None, validation_message_bounds: None, filter_panel: None, comment_hover: None, note_card: Default::default(), comment_scroll: ScrollHandle::new(), comment_popup: Default::default(), table_dialog: None, chart_edit: None, last_fill: None, last_paste: None, find: None, spelling: None, link: None, page_setup: false, print_panel: false, header_footer_edit: None, custom_format: None, format_tab: 0, conditional_edit: None, sort_edit: None, panels: Default::default(), links_notice: crate::shell::settings_dialog::links_warning_enabled() && presentation.workbook.as_ref().is_some_and(|w| w.external_books.iter().any(|b| !b.broken && !b.name.is_empty())), border_line: ibis_doc_model::BorderLine::Thin, border_color: ibis_doc_model::Rgb::BLACK, tab_drag: None, tab_scroll: ScrollHandle::new(), tab_reveal: None, tab_last_click: None, tab_plus_fixed: Default::default(), group: Vec::new(), right_key: None, dialog_pane_open: false, pivot_pane: Default::default(), show_formula_bar: true, validation_circles: false, unlocked_ranges: HashSet::new(), trace_arrows: Vec::new(), calc_warmup_started: false, print_what: PrintWhat::ActiveSheet, always_create_backup: None, show_all_notes: false, design_mode: false, status_summary_mask: STATUS_SUMMARY_DEFAULT, sheet_scrolls: HashMap::new(), pending_view_scroll: None })
+        Box::new(State { range_pick: None, range_pick_click_release: false, cells: HashMap::new(), cell_ends: HashMap::new(), cell_drag: false, drag_scroll: None, deselect_drag: None, split_drag: None, jump: sheet_ui::CellJump::new(window, cx), cell_edit: None, bar_bounds: Default::default(), bar_marked_rect: Default::default(), bar_expanded: false, bar_visual_lines: Vec::new(), bar_caret_row:None, bar_shapes:Vec::new(), bar_scroll: ScrollHandle::new(), clip: None, copy_outline: false, header_geometry: Default::default(), grid_plus_focus: [cx.focus_handle().tab_stop(true), cx.focus_handle().tab_stop(true)], header_drag: None, timeline_drag: None, control_drag: None, ruler_margin_drag: None, header_select: None, header_hover: None, header_popup: None, fill_source: None, cell_move: None, table_resize: None, fill_copy: false, move_overwrite: None, tab_start: None, painter: None, names: None, validation: None, validation_warning: None, list_popup: None, validation_choices: None, validation_rejected: None, validation_message_bounds: None, filter_panel: None, comment_hover: None, note_card: Default::default(), comment_scroll: ScrollHandle::new(), comment_popup: Default::default(), table_dialog: None, chart_edit: None, last_fill: None, last_paste: None, find: None, spelling: None, link: None, page_setup: false, print_panel: false, header_footer_edit: None, custom_format: None, format_tab: 0, conditional_edit: None, sort_edit: None, panels: Default::default(), links_notice: crate::shell::settings_dialog::links_warning_enabled() && presentation.workbook.as_ref().is_some_and(|w| w.external_books.iter().any(|b| !b.broken && !b.name.is_empty())), border_line: ibis_doc_model::BorderLine::Thin, border_color: ibis_doc_model::Rgb::BLACK, tab_drag: None, tab_scroll: ScrollHandle::new(), tab_reveal: None, tab_last_click: None, tab_plus_fixed: Default::default(), group: Vec::new(), right_key: None, dialog_pane_open: false, pivot_pane: Default::default(), show_formula_bar: true, validation_circles: false, unlocked_ranges: HashSet::new(), trace_arrows: Vec::new(), calc_warmup_started: false, print_what: PrintWhat::ActiveSheet, always_create_backup: None, show_all_notes: false, design_mode: false, status_summary_mask: STATUS_SUMMARY_DEFAULT, sheet_scrolls: HashMap::new(), pending_view_scroll: None })
     }
 
     /// A worksheet at its own zoom, as Excel shows it.
-    fn initial_zoom(editor: &SlideEditor) -> Option<f32> {
+    fn initial_zoom(editor: &BaseEditor) -> Option<f32> {
         Some(editor.current_sheet().map_or(1.0, |(_, sheet)| sheet_zoom(sheet)))
     }
 
     /// A worksheet sits in the top-left corner, after the row and column
     /// headers, as in Excel, and scrolls over its whole grid, past the
     /// cells it uses.
-    fn workspace_content(editor: &SlideEditor, workspace: Size<Pixels>) -> WorkspaceContent {
+    fn workspace_content(editor: &BaseEditor, workspace: Size<Pixels>) -> WorkspaceContent {
         let mut page = editor.presentation().size_of(editor.slide());
         let headings = editor.current_sheet().map_or(true, |(_, s)| s.headings);
+        // (A split sheet that runs right to left: the room at the page's right end for the first pane's columns, below.)
+        let mut rtl_split_room = 0.0f32;
         if let Some((shape, sheet)) = editor.current_sheet() {
             let default_row = if sheet.default_row > 0 { sheet.default_row } else { 20 * ibis_doc_model::EMU_PER_POINT };
             let default_col = if sheet.default_column > 0 { sheet.default_column } else { 54 * ibis_doc_model::EMU_PER_POINT };
@@ -1400,17 +1469,16 @@ impl FormatEditor for Workbook {
             let scroll_emu_y = if scale > 0.0 { ((-f32::from(scroll_offset.y) + f32::from(workspace.height)) / scale).max(0.0) as i64 } else { 0 };
 
             let (sel_emu_x, sel_emu_y) = if let Some(range) = editor.selected_range() {
-                let xs = sheet.column_offsets();
-                let ys = sheet.row_offsets();
-                let x = if (range.last_column as usize) < xs.len() {
-                    xs[range.last_column as usize]
+                let (xs_len, ys_len) = (sheet.columns.len() + 1, sheet.rows.len() + 1);
+                let x = if (range.last_column as usize) < xs_len {
+                    sheet.column_offset(range.last_column as usize)
                 } else {
-                    xs.last().copied().unwrap_or(0) + (range.last_column as usize - xs.len().saturating_sub(1)) as i64 * default_col
+                    sheet.column_offset(xs_len) + (range.last_column as usize - xs_len.saturating_sub(1)) as i64 * default_col
                 };
-                let y = if (range.last_row as usize) < ys.len() {
-                    ys[range.last_row as usize]
+                let y = if (range.last_row as usize) < ys_len {
+                    sheet.row_offset(range.last_row as usize)
                 } else {
-                    ys.last().copied().unwrap_or(0) + (range.last_row as usize - ys.len().saturating_sub(1)) as i64 * default_row
+                    sheet.row_offset(ys_len) + (range.last_row as usize - ys_len.saturating_sub(1)) as i64 * default_row
                 };
                 (x + default_col, y + default_row)
             } else {
@@ -1426,9 +1494,36 @@ impl FormatEditor for Workbook {
             let extra_h = min_rows_buffer
                 .max(scroll_emu_y + 1_000 * default_row - shape.frame.bottom())
                 .max(sel_emu_y + 100 * default_row - shape.frame.bottom());
-            let extra_w = min_cols_buffer
-                .max(scroll_emu_x + 50 * default_col - shape.frame.right())
-                .max(sel_emu_x + 20 * default_col - shape.frame.right());
+            // A right to left sheet has its columns and 50 more (column A at the right end, `sheet_view::canvas_size`): the width does not grow with the scroll.
+            let extra_w = if sheet.right_to_left {
+                // Excel's scroll in a sheet that runs right to left is the distance from the right end (column A): the page is that distance, the window and a screenful of columns
+                // beyond the window's left edge wide, and the window is put as far from its right end as the scroll was (`sheet_view::canvas_size` turns the columns over in this width).
+                let view = f32::from(workspace.width);
+                let margin = if headings { editor.current_sheet().map_or(sheet_ui::ROW_HEADER_WIDTH, |(_, s)| sheet_ui::row_header_width(s)) } else { 0.0 };
+                // (The page was worked out with the last frame's margin: the scroll is the distance from the right end as of then.)
+                // The pane at the left of a split can be scrolled back to the columns of the first pane (Excel does): the page has room for them at its right end, as a wider margin.
+                rtl_split_room = match editor.split_panes() {
+                    Some(panes) if panes.at.0 > 0 => sheet.column_offset(panes.at.0 as usize) as f32 * scale,
+                    _ => 0.0,
+                };
+                let last_room = editor.resources.sheet_split_room.replace(rtl_split_room);
+                let margin = margin + rtl_split_room;
+                let last_margin = editor.resources.sheet_margin.replace(margin);
+                let before_px = editor.resources.sheet_page_width.get() as f32 * scale + if last_margin > 0.0 || margin == 0.0 { last_margin } else { margin };
+                let from_scroll = if editor.resources.sheet_page_width.get() > 0 { (before_px + f32::from(scroll_offset.x) - view + (rtl_split_room - last_room)).max(0.0) } else { 0.0 };
+                // After a zoom the window is as far from the right end as it was (in EMU), not as many pixels: the scroll the zoom left is not the distance.
+                let (last_scale, last_from_right) = editor.resources.sheet_from_right.get();
+                let from_right = if last_scale > 0.0 && (last_scale - scale).abs() > last_scale * 1e-4 { last_from_right * scale } else { from_scroll };
+                editor.resources.sheet_from_right.set((scale, if scale > 0.0 { from_right / scale } else { 0.0 }));
+                let screenful = if scale > 0.0 { (50 * default_col) as f32 * scale } else { 0.0 };
+                let page_px = from_right + view - margin + screenful;
+                editor.workspace_scroll.set_offset(point(px(-screenful), scroll_offset.y));
+                (page_px / scale.max(1e-9)) as i64 - shape.frame.right()
+            } else {
+                min_cols_buffer
+                    .max(scroll_emu_x + 50 * default_col - shape.frame.right())
+                    .max(sel_emu_x + 20 * default_col - shape.frame.right())
+            };
 
             let max_total_h = sheet_ui::MAX_SHEET_ROWS as i64 * default_row;
             let max_total_w = sheet_ui::MAX_SHEET_COLUMNS as i64 * default_col;
@@ -1438,42 +1533,49 @@ impl FormatEditor for Workbook {
 
             // 限られたグリッド表示 (#273): the used range and a margin (grown by the selection), not the 1,000 rows and 50 columns of the whole grid.
             if crate::shell::settings_dialog::limited_grid() {
-                let (columns, rows) = limited_grid::extent(sheet, editor.selected_range());
+                let (columns, rows) = limited_grid::size(editor.presentation(), editor.current_slide, sheet, crate::shell::settings_dialog::grid_default());
                 editor.resources.grid_limit.set(Some((columns, rows)));
-                page.width = shape.frame.x + limited_grid::offset_at(&sheet.columns, default_col, columns);
-                page.height = shape.frame.y + limited_grid::offset_at(&sheet.rows, default_row, rows);
+                // The scroll reaches the + after the last column and below the last row too (a header's height and width: about the size of the +).
+                let plus_side = (ibis_office_base::touch_mode::control_size(crate::shell::sheet_metrics::column_header_height(sheet)) * 1.5 / scale.max(1e-9)) as i64;
+                // (A right to left sheet is as wide as its columns: they are turned over in that width, `sheet_view::canvas_size`.)
+                page.width = shape.frame.x + limited_grid::offset_at(&sheet.columns, default_col, columns) + if sheet.right_to_left { 0 } else { plus_side };
+                page.height = shape.frame.y + limited_grid::offset_at(&sheet.rows, default_row, rows) + plus_side;
             } else {
                 editor.resources.grid_limit.set(None);
-                page.width = page.width.max(target_w);
+                // (A right to left sheet is exactly as wide as its columns turned over in: `sheet_view::canvas_size`.)
+                page.width = if sheet.right_to_left { target_w.max(shape.frame.x) } else { page.width.max(target_w) };
                 page.height = page.height.max(target_h);
             }
         }
+        // The row headers are left of the cells, and right of the cells of a sheet that runs right to left.
+        let (room_left, room_right) = editor.current_sheet().map_or((sheet_ui::ROW_HEADER_WIDTH, 0.0), |(_, s)| crate::shell::sheet_metrics::row_header_room(s));
         let before = if headings {
-            let row_header_w = editor.current_sheet().map_or(sheet_ui::ROW_HEADER_WIDTH, |(_, s)| sheet_ui::row_header_width(s));
-            point(row_header_w, editor.current_sheet().map_or(sheet_ui::COLUMN_HEADER_HEIGHT, |(_, s)| crate::shell::sheet_metrics::column_header_height(s)))
+            point(room_left, editor.current_sheet().map_or(sheet_ui::COLUMN_HEADER_HEIGHT, |(_, s)| crate::shell::sheet_metrics::column_header_height(s)))
         } else {
             point(0.0, 0.0)
         };
+        let after = point(if headings { room_right } else { 0.0 } + rtl_split_room, 0.0);
         // The page layout view: the papers instead of the grid.
         if let Some(content) = editor.page_layout_content(workspace) {
             return content;
         }
-        editor.page_content(workspace, page, before, point(0.0, 0.0), true)
+        editor.resources.sheet_page_width.set(if editor.current_sheet().is_some_and(|(_, s)| s.right_to_left) { page.width } else { 0 });
+        editor.page_content(workspace, page, before, after, true)
     }
 
     /// PageDown / PageUp scroll a screen (Control+PageDown changes sheets).
-    fn step_page(editor: &mut SlideEditor, forward: bool, _: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn step_page(editor: &mut BaseEditor, forward: bool, _: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.scroll_sheet_page(forward, cx);
         true
     }
 
-    fn link_under_pointer(editor: &SlideEditor, position: Point<Pixels>) -> bool {
+    fn link_under_pointer(editor: &BaseEditor, position: Point<Pixels>) -> bool {
         editor.link_cell_under(position).is_some()
     }
 
     /// The context menus' state: the shapes selected on the sheet, and the table, the pivot table and the sparklines the
     /// selected cell is in.
-    fn selection_context(editor: &SlideEditor, state: &mut crate::shell::menu_context::ContextState) {
+    fn selection_context(editor: &BaseEditor, state: &mut crate::shell::menu_context::ContextState) {
         state.objects = editor.selected_shapes().into_iter().map(crate::shell::menu_context::ObjectKind::of).collect();
         // K0056: a shape whose text is being edited counts as the selected one (its 図形の書式 pane and menu rows are lit, as its right-click menu's first item is).
         if state.objects.is_empty()
@@ -1488,7 +1590,7 @@ impl FormatEditor for Workbook {
     }
 
     /// Where the user types, for the toolbar over the soft keyboard (K0064): a formula (it begins with `=`) or a value.
-    fn soft_keyboard_target(editor: &SlideEditor) -> Option<crate::shell::keyboard_toolbar::Target> {
+    fn soft_keyboard_target(editor: &BaseEditor) -> Option<crate::shell::keyboard_toolbar::Target> {
         use crate::shell::keyboard_toolbar::Target;
         Some(if editor.cell_edit().is_some_and(|e| e.text.starts_with('=')) { Target::SheetFormula } else { Target::SheetValue })
     }
@@ -1496,7 +1598,7 @@ impl FormatEditor for Workbook {
 
     /// A worksheet opens where it was left (its scroll; its selected cell, its split panes and its zoom are kept too), at the top-left corner
     /// the first time, at its own zoom.
-    fn show_page(editor: &mut SlideEditor, slide: SlideId, _: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn show_page(editor: &mut BaseEditor, slide: SlideId, _: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         // What is being typed into a cell, the text the input method is composing too, goes into that cell before the sheet is changed (a click on a sheet tab; #202, as Excel does):
         // it is not carried on to the other sheet.
         if editor.cell_edit().is_some() {
@@ -1510,14 +1612,14 @@ impl FormatEditor for Workbook {
         true
     }
 
-    /// The one place a worksheet's view is kept and put back (`SlideEditor::set_current_slide` calls it for every change of the active
+    /// The one place a worksheet's view is kept and put back (`BaseEditor::set_current_slide` calls it for every change of the active
     /// sheet): the scroll of the sheet left is saved under its `SlideId` (not its position, so deleting or moving sheets shifts nothing;
     /// a deleted sheet's is dropped), the new sheet's own zoom is shown and its scroll comes back, at the top-left corner the first time.
-    fn title_suffix(editor: &SlideEditor) -> Option<String> {
+    fn title_suffix(editor: &BaseEditor) -> Option<String> {
         editor.group_title_suffix()
     }
 
-    fn page_changed(editor: &mut SlideEditor, from: SlideId, to: SlideId) {
+    fn page_changed(editor: &mut BaseEditor, from: SlideId, to: SlideId) {
         // A sheet outside the group ends it (a sheet of the group keeps it).
         if let Some(state) = editor.sheet_state_mut() {
             if !state.group.contains(&to) {
@@ -1542,20 +1644,20 @@ impl FormatEditor for Workbook {
         editor.clamp_workspace_scroll();
     }
 
-    fn menu_items(editor: &SlideEditor, part: crate::shell::chrome::MenuPart) -> Vec<crate::shell::chrome::MenuEntry> {
+    fn menu_items(editor: &BaseEditor, part: crate::shell::chrome::MenuPart) -> Vec<crate::shell::chrome::MenuEntry> {
         menu_items::menu_items(editor, part)
     }
 
-    fn toolbar_right(editor: &SlideEditor) -> Vec<crate::shell::chrome::ToolItem> {
+    fn toolbar_right(editor: &BaseEditor) -> Vec<crate::shell::chrome::ToolItem> {
         toolbar::toolbar_right(editor)
     }
 
     /// The workbook's toolbar is one (the cells'): the buttons do not change with what is selected.
-    fn toolbar_scene(_editor: &SlideEditor) -> &'static str {
+    fn toolbar_scene(_editor: &BaseEditor) -> &'static str {
         "cell"
     }
 
-    fn menus(editor: &SlideEditor, menus: &mut crate::shell::chrome::Menus) {
+    fn menus(editor: &BaseEditor, menus: &mut crate::shell::chrome::Menus) {
         toolbar::menus(editor, menus);
     }
 
@@ -1571,7 +1673,7 @@ impl FormatEditor for Workbook {
 
     // ----- Typing into cells (cell_edit.rs) or shapes (text_edit.rs) -------
 
-    fn wants_text_input(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn wants_text_input(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         // A book that cannot be edited takes no typing (nothing for the keyboard to type into).
         if editor.is_read_only() {
             return false;
@@ -1586,7 +1688,7 @@ impl FormatEditor for Workbook {
         editor.cells_take_typing(window, cx)
     }
 
-    fn reveal_input_by_itself(editor: &mut SlideEditor, view: Bounds<Pixels>) -> bool {
+    fn reveal_input_by_itself(editor: &mut BaseEditor, view: Bounds<Pixels>) -> bool {
         // Before the cell's editor opens the current cell is brought in by the sheet's own scrolling (the headers and the frozen panes are not covered by it); the cell being typed into
         // is the editor's box, which the generic way moves.
         if editor.cell_edit().is_some() {
@@ -1604,12 +1706,12 @@ impl FormatEditor for Workbook {
         true
     }
 
-    fn typing_outside_the_body(editor: &SlideEditor, window: &Window, cx: &App) -> bool {
+    fn typing_outside_the_body(editor: &BaseEditor, window: &Window, cx: &App) -> bool {
         // A press on the formula bar types into the cell through the bar (its caret is the bar's, outside the body), or the name box has the focus.
         editor.cell_edit().is_some_and(|e| e.dragging_in_bar) || editor.sheet_state().is_some_and(|s| s.jump.name_box.read(cx).focus_handle(cx).is_focused(window))
     }
 
-    fn input_place(editor: &SlideEditor) -> Option<Bounds<Pixels>> {
+    fn input_place(editor: &BaseEditor) -> Option<Bounds<Pixels>> {
         // The current cell's box (before its editor opens): `cell_corner` is its bottom right and `cell_center` its middle.
         let (column, row) = editor.current_cell()?;
         let (corner, centre) = (editor.cell_corner(column, row)?, editor.cell_center(column, row)?);
@@ -1617,35 +1719,35 @@ impl FormatEditor for Workbook {
         Some(Bounds::new(origin, size(corner.x - origin.x, corner.y - origin.y)))
     }
 
-    fn tap_on_text_field(editor: &SlideEditor, point: Point<Pixels>) -> bool {
+    fn tap_on_text_field(editor: &BaseEditor, point: Point<Pixels>) -> bool {
         // The formula bar (shown: it has been drawn, so its bounds are known) types into the selected cell.
         // (Not in a read-only book: nothing is typed there.)
         !editor.is_read_only()
             && editor.sheet_state().is_some_and(|s| s.show_formula_bar && (s.bar_bounds.get().is_some_and(|b| b.contains(&point)) || s.jump.name_box_bounds.get().is_some_and(|b| b.contains(&point))))
     }
 
-    fn text_for_range(editor: &mut SlideEditor, range: std::ops::Range<usize>, adjusted: &mut Option<std::ops::Range<usize>>, _: &mut Window, _: &mut Context<SlideEditor>) -> Option<String> {
+    fn text_for_range(editor: &mut BaseEditor, range: std::ops::Range<usize>, adjusted: &mut Option<std::ops::Range<usize>>, _: &mut Window, _: &mut Context<BaseEditor>) -> Option<String> {
         if editor.editing.is_some() {
             return editor.input_text_for_range(range, adjusted);
         }
         editor.cell_text_for_range(range)
     }
 
-    fn selected_text_range(editor: &mut SlideEditor, _: bool, _: &mut Window, _: &mut Context<SlideEditor>) -> Option<UTF16Selection> {
+    fn selected_text_range(editor: &mut BaseEditor, _: bool, _: &mut Window, _: &mut Context<BaseEditor>) -> Option<UTF16Selection> {
         if editor.editing.is_some() {
             return editor.input_selected_range();
         }
         editor.cell_selected_range()
     }
 
-    fn marked_text_range(editor: &mut SlideEditor, _: &mut Window, _: &mut Context<SlideEditor>) -> Option<std::ops::Range<usize>> {
+    fn marked_text_range(editor: &mut BaseEditor, _: &mut Window, _: &mut Context<BaseEditor>) -> Option<std::ops::Range<usize>> {
         if editor.editing.is_some() {
             return editor.input_marked_range();
         }
         editor.cell_marked_range()
     }
 
-    fn unmark_text(editor: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn unmark_text(editor: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>) {
         if editor.editing.is_some() {
             editor.input_unmark(cx);
             return;
@@ -1653,7 +1755,8 @@ impl FormatEditor for Workbook {
         editor.cell_unmark();
     }
 
-    fn replace_text_in_range(editor: &mut SlideEditor, range: Option<std::ops::Range<usize>>, text: &str, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    // limit-ok: one step: the text without its trailing line breaks has none left
+    fn replace_text_in_range(editor: &mut BaseEditor, range: Option<std::ops::Range<usize>>, text: &str, window: &mut Window, cx: &mut Context<BaseEditor>) {
         // An Android soft keyboard may send its Enter as text ("\n", or "あ\n" with the letters before it): a cell's line break is Alt+Enter, so a newline typed
         // in is the Enter key (the cell is committed and the selection goes down), after the letters in front of it.
         if text.contains('\n') || text.contains('\r') {
@@ -1673,7 +1776,7 @@ impl FormatEditor for Workbook {
         editor.cell_replace(range, text, None, cx);
     }
 
-    fn replace_and_mark_text_in_range(editor: &mut SlideEditor, range: Option<std::ops::Range<usize>>, text: &str, selected: Option<std::ops::Range<usize>>, _: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn replace_and_mark_text_in_range(editor: &mut BaseEditor, range: Option<std::ops::Range<usize>>, text: &str, selected: Option<std::ops::Range<usize>>, _: &mut Window, cx: &mut Context<BaseEditor>) {
         if editor.editing.is_some() {
             if let Some(range) = range {
                 editor.input_replace(Some(range), "", cx);
@@ -1684,7 +1787,7 @@ impl FormatEditor for Workbook {
         editor.cell_replace(range, text, Some(selected), cx);
     }
 
-    fn set_ime_clauses(editor: &mut SlideEditor, clauses: Vec<ImeClause>, _: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn set_ime_clauses(editor: &mut BaseEditor, clauses: Vec<ImeClause>, _: &mut Window, cx: &mut Context<BaseEditor>) {
         if editor.editing.is_some() {
             editor.input_set_clauses(clauses, cx);
             return;
@@ -1695,9 +1798,9 @@ impl FormatEditor for Workbook {
         }
     }
 
-    fn bounds_for_range(editor: &mut SlideEditor, _: std::ops::Range<usize>, element: Bounds<Pixels>, _: &mut Window, cx: &mut Context<SlideEditor>) -> Option<Bounds<Pixels>> {
+    fn bounds_for_range(editor: &mut BaseEditor, range: std::ops::Range<usize>, element: Bounds<Pixels>, _: &mut Window, cx: &mut Context<BaseEditor>) -> Option<Bounds<Pixels>> {
         if editor.editing.is_some() {
-            return editor.caret_bounds();
+            return editor.composing_bounds(range);
         }
         // The first character is asked about before the box has been painted: lay it out now, so the window opens under the cell and not at the editor's corner (K0020).
         if editor.cell_edit().is_some_and(|e| e.rect.get().is_none()) {
@@ -1707,14 +1810,19 @@ impl FormatEditor for Workbook {
     }
 
     /// A character picked in the symbols panel goes into the cell being edited; the active cell's edit starts first when none is.
-    fn insert_symbol(editor: &mut SlideEditor, c: char, _: &mut Window, cx: &mut Context<SlideEditor>) {
+    /// The anonymised medical image (K0103) goes in as a picture over the cells, as a picture from a file does.
+    fn insert_made_picture(editor: &mut BaseEditor, name: &str, data: Vec<u8>, cx: &mut Context<BaseEditor>) {
+        editor.insert_sheet_picture(name, data, cx);
+    }
+
+    fn insert_symbol(editor: &mut BaseEditor, c: char, _: &mut Window, cx: &mut Context<BaseEditor>) {
         if editor.cell_edit().is_none() {
             editor.begin_cell_edit(crate::shell::edit_mode::EditMode::Edit, true, cx);
         }
         editor.cell_replace(None, &c.to_string(), None, cx);
     }
 
-    fn character_index_for_point(editor: &mut SlideEditor, point: Point<Pixels>, _: &mut Window, _: &mut Context<SlideEditor>) -> Option<usize> {
+    fn character_index_for_point(editor: &mut BaseEditor, point: Point<Pixels>, _: &mut Window, _: &mut Context<BaseEditor>) -> Option<usize> {
         if editor.editing.is_some() {
             return editor.input_index_for_point(point);
         }
@@ -1722,7 +1830,7 @@ impl FormatEditor for Workbook {
     }
 
     /// After the first render completes, warm up the formula dependency index on a background thread.
-    fn before_render(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn before_render(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         if editor.sheet_range_pick_active() { editor.clear_sheet_range_handle_bounds(); editor.update_sheet_range_pick(window, cx); }
         if let Some(state) = editor.sheet_state_mut() {
             if !state.calc_warmup_started {
@@ -1735,14 +1843,14 @@ impl FormatEditor for Workbook {
         }
     }
 
-    fn render_bottom_row(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> Option<AnyElement> {
+    fn render_bottom_row(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<AnyElement> {
         let hidden = editor.is_workbook_window_hidden() || editor.sheet_state().map_or(false, |s| !s.show_formula_bar || s.panels.query_editor.is_some());
         (!hidden && crate::shell::narrow_layout::bars_at_bottom(editor, window)).then(|| editor.render_formula_bar(window, cx).into_any_element())
     }
 
     /// Excel's layout: the formula bar over the sheet, the sheet tabs under
     /// it, and no page list.
-    fn render_body(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> AnyElement {
+    fn render_body(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> AnyElement {
         if editor.is_workbook_window_hidden() {
             return editor.render_hidden_workbook_view(window, cx);
         }
@@ -1777,7 +1885,7 @@ impl FormatEditor for Workbook {
         let tabs = editor.shows_sheet_tabs();
         let body = body.child(div().flex().flex_row().flex_1().min_h_0().child(editor.render_workspace(window, cx)));
         if tabs {
-            body.child(editor.render_sheet_tabs(cx)).into_any_element()
+            body.child(editor.render_sheet_tabs(window, cx)).into_any_element()
         } else {
             body.into_any_element()
         }
@@ -1790,7 +1898,7 @@ fn sheet_zoom(sheet: &ibis_doc_model::Sheet) -> f32 {
 }
 
 #[ibis_office_macros::editor_ext(Xlsx2)]
-impl SlideEditor {
+impl BaseEditor {
     /// Whether the sheet tabs are shown: always, except in the data grid embedded in a chart's pane, where only a workbook of
     /// several sheets has them (a chart's data is on one sheet, and a new sheet would be out of its series' reach).
     pub fn shows_sheet_tabs(&self) -> bool {
@@ -1820,7 +1928,7 @@ impl SlideEditor {
 
         let (column, row) = self.current_cell().unwrap_or((0, 0));
         let new_row = if forward {
-            (row + step_rows).min(sheet_ui::MAX_SHEET_ROWS - 1)
+            (row + step_rows).min(self.grid_caps().1 - 1)
         } else {
             row.saturating_sub(step_rows)
         };
@@ -1856,7 +1964,7 @@ impl SlideEditor {
         }
         let (Some((_, step_rows, _)), Some((column, row))) = (self.sheet_page_geometry(), self.current_cell()) else { return };
         let end_row = self.sheet_state().and_then(|s| s.cell_ends.get(&self.current_slide).copied()).map_or(row, |e| e.1);
-        let new_row = if forward { (end_row + step_rows).min(sheet_ui::MAX_SHEET_ROWS - 1) } else { end_row.saturating_sub(step_rows) };
+        let new_row = if forward { (end_row + step_rows).min(self.grid_caps().1 - 1) } else { end_row.saturating_sub(step_rows) };
         let end_column = self.sheet_state().and_then(|s| s.cell_ends.get(&self.current_slide).copied()).map_or(column, |e| e.0);
         let slide = self.current_slide;
         let was_kept = self.selected_ranges().len() > 1;

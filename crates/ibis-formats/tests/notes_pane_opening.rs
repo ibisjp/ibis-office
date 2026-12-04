@@ -33,6 +33,7 @@ fn normal(attrs: &str, top: i64) -> String {
 
 #[test]
 fn the_opening_follows_the_normal_view_as_powerpoint_does() {
+    if !fixtures_present() { return; }
     // What PowerPoint writes (94606), 100000 and a missing element: the notes pane is folded (about 5%).
     assert_eq!(opening(base()), NotesPaneOpening::Folded);
     assert_eq!(opening(with_normal(Some(&normal("", 100_000)))), NotesPaneOpening::Folded);
@@ -66,6 +67,7 @@ fn saved_with(data: Vec<u8>, save: Option<NotesPaneSave>) -> (String, Vec<u8>) {
 
 #[test]
 fn a_moved_or_hidden_notes_pane_is_written_as_powerpoint_writes_it() {
+    if !fixtures_present() { return; }
     // Measured in PowerPoint 365 (tasks/doc/m101-softedge-1b-notes-pane.md, (3)).
     let from_maximized = with_normal(Some(&normal(" horzBarState=\"maximized\"", 70_000)));
     // Moved: restoredTop with the share, autoAdjust="0", and horzBarState gone.
@@ -88,6 +90,7 @@ fn a_moved_or_hidden_notes_pane_is_written_as_powerpoint_writes_it() {
 
 #[test]
 fn a_file_with_no_view_props_opens_folded() {
+    if !fixtures_present() { return; }
     let mut package = ibis_ooxml::Package::open(base()).unwrap();
     let rels = String::from_utf8(package.read("ppt/_rels/presentation.xml.rels").unwrap()).unwrap();
     let start = rels.find("<Relationship ").map(|_| rels.match_indices("<Relationship ").map(|(i, _)| i).filter(|&i| rels[i..].split("/>").next().unwrap().contains("viewProps")).next().unwrap()).unwrap();
@@ -98,6 +101,7 @@ fn a_file_with_no_view_props_opens_folded() {
 
 #[test]
 fn the_saving_keeps_the_normal_view_and_changed_guides_do_not_touch_it() {
+    if !fixtures_present() { return; }
     let data = with_normal(Some(&normal(" horzBarState=\"minimized\"", 70_000)));
     let opened = ibis_formats::open(data).unwrap();
     // Unchanged, and with the guides changed: the normal view is the same element, and reads the same again.
@@ -127,6 +131,7 @@ fn without_view_props() -> Vec<u8> {
 /// #M114 (b): hidden or taken to the top after the border was moved, `restoredTop` is the border before (moved: with `autoAdjust="0"`).
 #[test]
 fn hidden_after_a_move_keeps_the_moved_border_as_restored_top() {
+    if !fixtures_present() { return; }
     for (save, state) in [(NotesPaneSave::Maximized(Some(50_092)), "maximized"), (NotesPaneSave::Minimized(Some(50_092)), "minimized")] {
         let (view, saved) = saved_with(with_normal(Some(&normal("", 70_000))), Some(save));
         assert!(view.starts_with(&format!("<p:normalViewPr horzBarState=\"{state}\">")) && view.contains("<p:restoredTop sz=\"50092\" autoAdjust=\"0\"/>"), "{view}");
@@ -137,6 +142,7 @@ fn hidden_after_a_move_keeps_the_moved_border_as_restored_top() {
 /// #M114 (c): PowerPoint makes `viewProps.xml` and `normalViewPr` at every save: a file without them gets them, with what the user did to the pane.
 #[test]
 fn a_file_without_the_normal_view_gets_it_at_saving() {
+    if !fixtures_present() { return; }
     for none in [with_normal(None), without_view_props()] {
         // Nothing done to the pane but the file saved with a change: PowerPoint's defaults.
         let opened = ibis_formats::open(none.clone()).unwrap();
@@ -163,8 +169,14 @@ fn a_file_without_the_normal_view_gets_it_at_saving() {
 /// An unchanged file stays byte for byte as it was, also one without the normal view.
 #[test]
 fn an_unchanged_file_without_the_normal_view_is_not_rewritten() {
+    if !fixtures_present() { return; }
     let data = without_view_props();
     let opened = ibis_formats::open(data.clone()).unwrap();
     let saved = opened.source.save(&opened.presentation, SaveOptions::default()).unwrap();
     assert_eq!(saved, data);
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

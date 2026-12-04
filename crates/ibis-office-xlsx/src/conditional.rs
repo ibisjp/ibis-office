@@ -299,6 +299,7 @@ fn resolve_icon(set: &str, idx: usize, custom_icons: &[Option<ibis_doc_model::Cf
 
 /// The sheet with its conditional formats applied, and what they draw
 /// besides; `None` when no rule holds anywhere.
+// limit-ok: sized by the text, list or cells already held, not by a number read from a file
 pub fn apply(sheet: &Sheet) -> Option<(Sheet, Overlay)> {
     if sheet.conditional.is_empty() && sheet.conditional_x14.is_empty() {
         return None;

@@ -1,0 +1,133 @@
+# ibisOffice UI text (Turkish): medical. Key<TAB>text (shell/i18n.rs).
+medical.dicom.tag.modality	Modalite
+medical.dicom.tag.study-description	Çalışma Açıklaması
+medical.dicom.tag.series-description	Seri Açıklaması
+medical.dicom.tag.slice-thickness	Kesit Kalınlığı
+medical.dicom.tag.kvp	Tüp Gerilimi (KVP)
+medical.dicom.tag.photometric	Fotometrik Yorumlama
+medical.dicom.tag.rows	Satırlar
+medical.dicom.tag.columns	Sütunlar
+medical.dicom.tag.bits-allocated	Ayrılan Bit
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES: hasta bilgileri görüntü piksellerine gömülmüş olabilir. roi_masks ile karartılacak alanları belirtin.
+medical.dicom.title	Araştırma ve sunumlar için DICOM tanısal olmayan varlık
+medical.dicom.heading	DICOM tanısal olmayan varlık (anonimleştirilmiş)
+medical.dicom.notice	**Tıbbi cihaz yazılımı değildir, tanı amaçlı değildir**: bu görünüm konferans sunumları, vaka raporları ve klinik araştırma materyali hazırlamaya yardımcı olmak içindir; birincil okuma, tanı veya tedavi için kullanılamaz.
+medical.dicom.stripped-tags	Bellekte kaldırılan tanımlayıcı etiketler ({count}): `{tags}`
+medical.dicom.no-stripped-tags	Tanımlayıcı etiket: bulunamadı
+medical.dicom.note	Not: {text}
+medical.dicom.preview-heading	Anonimleştirilmiş önizleme görüntüsü
+medical.dicom.params-heading	Görüntüleme ve görüntü parametreleri (kişisel bilgi değildir)
+medical.dicom.params-head	| Öğe | Değer |
+medical.dicom.warning.compressed	`{ts_uid}` aktarım sözdizimi sıkıştırılmış olduğundan görüntü Wasm veya hafif modda çözülmedi; yalnızca meta veriler çıkarıldı (sıkıştırılmamış bir görüntü kullanın veya masaüstü sürümünde dönüştürün).
+medical.dicom.warning.size	Görüntü boyutu desteklenen aralık dışında olduğundan önizleme atlandı.
+medical.dicom.warning.pixel-format	Piksel biçimi (samples={samples}, bits={bits}) desteklenmiyor; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.j2k-unreadable	JPEG 2000 piksel verileri okunamadı; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.jls-unreadable	JPEG-LS piksel verileri okunamadı; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.jxl-unreadable	JPEG-XL piksel verileri okunamadı; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.j2k-decode	JPEG 2000 çözümleme başarısız oldu; yalnızca meta veriler çıkarıldı: {error}
+medical.dicom.warning.jls-decode	JPEG-LS çözümleme başarısız oldu; yalnızca meta veriler çıkarıldı: {error}
+medical.dicom.warning.jxl-header	JPEG-XL başlığı okunamadı; yalnızca meta veriler çıkarıldı: {error}
+medical.dicom.warning.jxl-frame	Bir JPEG-XL karesi oluşturulamadı; yalnızca meta veriler çıkarıldı: {error}
+medical.dicom.warning.j2k-channels	{count} kanallı bir JPEG 2000 görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.jls-channels	{count} bileşenli bir JPEG-LS görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.dicom.warning.jxl-channels	{count} kanallı bir JPEG-XL görüntüsü PNG'ye dönüştürülemez; yalnızca meta veriler çıkarıldı.
+medical.fhir.default-title	HL7 FHIR belgesi
+medical.fhir.default-title-xml	HL7 FHIR XML belgesi
+medical.cda.default-title	Belirli sağlık taraması belgesi (HL7 CDA)
+medical.fhir.default-title-docx	Sevk mektubu
+medical.fhir.notice	Bu görünüm HL7 FHIR verilerinin sadık, yapılandırılmış bir dökümüdür; tanı veya tedaviye ilişkin kararları desteklemez.
+medical.fhir.authenticity	**Özgünlük (Provenance/İmza)**: {provenance} Provenance, {signatures} imza öğesi (imzalayanlar: {signers})
+medical.fhir.patient-heading	Hasta bilgileri
+medical.fhir.patient-head	| Öğe | İçerik |
+medical.fhir.patient-id	Hasta kimliği
+medical.fhir.patient-name	Ad
+medical.fhir.patient-gender	Cinsiyet
+medical.fhir.patient-birth	Doğum tarihi
+medical.fhir.issuer-heading	Düzenleyenler ve hekimler
+medical.fhir.issuer-head	| Tür | Ad |
+medical.fhir.condition-heading	Tanılar (Condition)
+medical.fhir.condition-head	| Tanı | Kod | Klinik durum | Başlangıç/kayıt |
+medical.fhir.allergy-heading	Alerjiler ve ilaç kontrendikasyonları (AllergyIntolerance)
+medical.fhir.allergy-head	| Madde | Tür | Kritiklik | Klinik durum |
+medical.fhir.observation-heading	Test sonuçları ve bulgular (Observation)
+medical.fhir.observation-head	| Öğe | Kod | Değer | Tarih ve saat |
+medical.fhir.medication-heading	Reçeteler ve ilaçlar (Medication)
+medical.fhir.medication-head	| İlaç | Kod | Doz | Durum |
+medical.cda.time	Oluşturulma/gerçekleştirilme: `{time}`
+medical.cda.observation-heading	Test ve gözlem öğeleri (Observation)
+medical.cda.observation-head	| Öğe | Kod | Değer | Birim |
+medical.fhir-xml.resources-heading	Belgedeki kaynaklar
+medical.fhir-xml.resources-head	| # | Kaynak türü | ID |
+medical.hl7v2.title	HL7 v2 mesaj denetleyicisi
+medical.hl7v2.heading	HL7 v2 mesajı ({type})
+medical.hl7v2.control-id	Mesaj kontrol kimliği: `{id}`
+medical.hl7v2.segment-count	Segmentler: {count}
+medical.hl7v2.segments-heading	Segmentler
+medical.hl7v2.segments-head	| # | Segment | Ana alanlar |
+medical.uke.record.information	Tıbbi kurum
+medical.uke.record.common-dental	Genel fiş (diş/ilaç verme)
+medical.uke.record.common	Genel fiş
+medical.uke.record.insurer	Sigortacı
+medical.uke.record.public	Kamu gideri
+medical.uke.record.public-extra	Kamu gideri (ek)
+medical.uke.record.eligibility	Uygunluk denetimi
+medical.uke.record.visit-date	Muayene tarihleri
+medical.uke.record.copay	Ortak ödeme
+medical.uke.record.diagnosis	Tanılar
+medical.uke.record.procedure	İşlemler
+medical.uke.record.medicine	İlaçlar
+medical.uke.record.material	Özel malzemeler
+medical.uke.record.comment	Açıklamalar
+medical.uke.record.symptoms	Belirti ayrıntıları
+medical.uke.record.inpatient	Yatarak tedavi temel ücretleri
+medical.uke.record.elderly	Yaşlı bakımı
+medical.uke.record.dispensing	İlaç verme
+medical.uke.record.claim-total	Fatura toplamı
+medical.uke.record.reception	Kabul bilgileri
+medical.uke.record.other	Diğer kayıtlar
+medical.uke.sheet-detail	Fiş ayrıntıları
+medical.uke.sheet-summary	Fiş özeti
+medical.uke.detail.line	Satır
+medical.uke.detail.kind	Tür
+medical.uke.detail.record	Kayıt
+medical.uke.detail.receipt-no	Fiş no
+medical.uke.detail.main-code	Ana kod
+medical.uke.detail.master-name	Ana listedeki ad
+medical.uke.detail.points	Puan
+medical.uke.detail.count	Adet
+medical.uke.detail.raw	Özgün alanlar...
+medical.uke.summary.facility-code	Kurum kodu
+medical.uke.summary.facility-name	Kurum adı
+medical.uke.summary.billing-month	Tedavi ayı
+medical.uke.summary.receipt-no	Fiş no
+medical.uke.summary.patient	Hasta adı
+medical.uke.summary.sex	Cinsiyet
+medical.uke.summary.birth	Doğum tarihi
+medical.uke.summary.insurer-no	Sigortalı no
+medical.uke.summary.claimed	Talep edilen puan (HO)
+medical.uke.summary.computed	Toplanan puan (SI/IY/TO)
+medical.uke.summary.difference	Fark
+medical.uke.summary.diseases	Tanılar
+medical.uke.summary.items	Ayrıntı satırları
+medical.uke.summary.total	Toplam
+medical.uke.summary.go-total	GO kaydının toplam puanı
+medical.dpc.sheet-detail	DPC ayrıntıları
+medical.dpc.sheet-summary	DPC özeti
+medical.dpc.summary.patient-id	Veri kimliği
+medical.dpc.summary.facility-code	Tesis kodu
+medical.dpc.summary.item-count	Ayrıntı satırları
+medical.dpc.summary.points	Toplam puan (puan x adet)
+medical.pii.location.slide	Slayt {no}
+medical.pii.location.notes	Slayt {no} notları
+medical.pii.location.comments	Slayt {no} açıklamaları
+medical.pii.location.sheet-cell	Sayfa {no} (R{row}C{column})
+medical.pii.location.text	Slayt {no} metni
+medical.pii.location.hidden-sheet	Gizli sayfa `{name}`
+medical.pii.location.document	Belge
+medical.pii.location.paragraph	Paragraf {no}
+medical.pii.detail.hidden-slide	Gizli bir slayt içeriyor
+medical.pii.detail.notes	Konuşmacı notları metin içeriyor
+medical.pii.detail.comments	{count} açıklama içeriyor
+medical.pii.detail.hidden-sheet	Gizli bir çalışma sayfası içeriyor
+medical.pii.detail.personal-number	Individual Number (My Number) biçiminde 12 haneli dizi bulundu
+medical.pii.detail.patient-id	Hasta kimliği veya sigortalı kişi numarası içeren metin bulundu

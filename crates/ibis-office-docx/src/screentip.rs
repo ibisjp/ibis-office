@@ -13,7 +13,7 @@
 
 use gpui_kit::*;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -57,7 +57,7 @@ pub(crate) struct ScreenTipState {
 }
 
 #[ibis_office_macros::editor_ext(Screentip)]
-impl SlideEditor {
+impl BaseEditor {
     /// 現在の画面のヒントスタイルを取得
     pub(crate) fn screentip_style(&self) -> ScreenTipStyle {
         self.doc_state()

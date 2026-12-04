@@ -1,0 +1,132 @@
+medical.dicom.tag.modality	طريقة التصوير (Modality)
+medical.dicom.tag.study-description	وصف الدراسة
+medical.dicom.tag.series-description	وصف السلسلة
+medical.dicom.tag.slice-thickness	سماكة الشريحة
+medical.dicom.tag.kvp	فولتية الأنبوب (KVP)
+medical.dicom.tag.photometric	التفسير الضوئي (Photometric)
+medical.dicom.tag.rows	الصفوف
+medical.dicom.tag.columns	الأعمدة
+medical.dicom.tag.bits-allocated	البتات المخصصة
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES: قد تكون معلومات المريض مطبوعة في بكسلات الصورة. حدّد المناطق المراد طمسها باستخدام roi_masks.
+medical.dicom.title	ملف DICOM غير تشخيصي للبحث والعروض التقديمية
+medical.dicom.heading	ملف DICOM غير تشخيصي (مجهول الهوية)
+medical.dicom.notice	**ليس SaMD، وليس للتشخيص**: هذا العرض مخصص للمساعدة في إعداد العروض التقديمية للمؤتمرات وتقارير الحالات والمواد البحثية السريرية؛ ولا يجوز استخدامه في القراءة الأولية أو التشخيص أو العلاج.
+medical.dicom.stripped-tags	وسوم التعريف التي أُزيلت من الذاكرة ({count}): `{tags}`
+medical.dicom.no-stripped-tags	وسوم التعريف: لم يُعثر على أي منها
+medical.dicom.note	ملاحظة: {text}
+medical.dicom.preview-heading	صورة معاينة مجهولة الهوية
+medical.dicom.params-heading	معلمات التصوير والصورة (ليست معلومات شخصية)
+medical.dicom.params-head	| البند | القيمة |
+medical.dicom.warning.compressed	بنية النقل `{ts_uid}` مضغوطة، لذلك لم تُفكّ الصورة في وضع Wasm أو الوضع الخفيف، واستُخرجت البيانات الوصفية فقط (استخدم صورة غير مضغوطة أو حوّلها في نسخة سطح المكتب).
+medical.dicom.warning.size	حجم الصورة خارج النطاق المدعوم، لذلك تم تخطي المعاينة.
+medical.dicom.warning.pixel-format	تنسيق البكسلات (samples={samples}, bits={bits}) غير مدعوم، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-unreadable	تعذّرت قراءة بيانات بكسلات JPEG 2000، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-unreadable	تعذّرت قراءة بيانات بكسلات JPEG-LS، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-unreadable	تعذّرت قراءة بيانات بكسلات JPEG-XL، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.j2k-decode	فشل فك ترميز JPEG 2000، لذلك استُخرجت البيانات الوصفية فقط: {error}
+medical.dicom.warning.jls-decode	فشل فك ترميز JPEG-LS، لذلك استُخرجت البيانات الوصفية فقط: {error}
+medical.dicom.warning.jxl-header	تعذّرت قراءة ترويسة JPEG-XL، لذلك استُخرجت البيانات الوصفية فقط: {error}
+medical.dicom.warning.jxl-frame	تعذّر عرض إطار JPEG-XL، لذلك استُخرجت البيانات الوصفية فقط: {error}
+medical.dicom.warning.j2k-channels	لا يمكن تحويل صورة JPEG 2000 ذات {count} قنوات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jls-channels	لا يمكن تحويل صورة JPEG-LS ذات {count} مكوّنات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.dicom.warning.jxl-channels	لا يمكن تحويل صورة JPEG-XL ذات {count} قنوات إلى PNG، لذلك استُخرجت البيانات الوصفية فقط.
+medical.fhir.default-title	مستند HL7 FHIR
+medical.fhir.default-title-xml	مستند HL7 FHIR بصيغة XML
+medical.cda.default-title	مستند فحص طبي محدد (HL7 CDA)
+medical.fhir.default-title-docx	خطاب إحالة
+medical.fhir.notice	هذا العرض نسخ منظّم أمين لبيانات HL7 FHIR، ولا يدعم القرارات المتعلقة بالتشخيص أو العلاج.
+medical.fhir.authenticity	**الموثوقية (Provenance/Signature)**: {provenance} عنصر Provenance، و{signatures} عنصر توقيع (وقّعه: {signers})
+medical.fhir.patient-heading	معلومات المريض
+medical.fhir.patient-head	| البند | المحتوى |
+medical.fhir.patient-id	معرّف المريض
+medical.fhir.patient-name	الاسم
+medical.fhir.patient-gender	الجنس
+medical.fhir.patient-birth	تاريخ الميلاد
+medical.fhir.issuer-heading	الجهات المصدرة والممارسون
+medical.fhir.issuer-head	| النوع | الاسم |
+medical.fhir.condition-heading	التشخيصات (Condition)
+medical.fhir.condition-head	| التشخيص | الرمز | الحالة السريرية | البداية/تاريخ التسجيل |
+medical.fhir.allergy-heading	الحساسيات وموانع استعمال الأدوية (AllergyIntolerance)
+medical.fhir.allergy-head	| المادة | النوع | الخطورة | الحالة السريرية |
+medical.fhir.observation-heading	نتائج الفحوص والنتائج (Observation)
+medical.fhir.observation-head	| البند | الرمز | القيمة | التاريخ والوقت |
+medical.fhir.medication-heading	الوصفات والأدوية (Medication)
+medical.fhir.medication-head	| الدواء | الرمز | الجرعة | الحالة |
+medical.cda.time	أُنشئ/أُجري: `{time}`
+medical.cda.observation-heading	بنود الفحص والملاحظة (Observation)
+medical.cda.observation-head	| البند | الرمز | القيمة | الوحدة |
+medical.fhir-xml.resources-heading	الموارد في المستند
+medical.fhir-xml.resources-head	| # | نوع المورد | المعرّف |
+medical.hl7v2.title	مفتش رسائل HL7 v2
+medical.hl7v2.heading	رسالة HL7 v2 ({type})
+medical.hl7v2.control-id	معرّف التحكم في الرسالة: `{id}`
+medical.hl7v2.segment-count	الأجزاء: {count}
+medical.hl7v2.segments-heading	الأجزاء
+medical.hl7v2.segments-head	| # | الجزء | الحقول الرئيسية |
+medical.uke.record.information	المؤسسة الطبية
+medical.uke.record.common-dental	إيصال عام (أسنان/صرف)
+medical.uke.record.common	إيصال عام
+medical.uke.record.insurer	جهة التأمين
+medical.uke.record.public	النفقات العامة
+medical.uke.record.public-extra	النفقات العامة (ملحق)
+medical.uke.record.eligibility	التحقق من الأهلية
+medical.uke.record.visit-date	تواريخ الزيارة
+medical.uke.record.copay	المشاركة في التكلفة
+medical.uke.record.diagnosis	التشخيصات
+medical.uke.record.procedure	الإجراءات
+medical.uke.record.medicine	الأدوية
+medical.uke.record.material	المواد الخاصة
+medical.uke.record.comment	التعليقات
+medical.uke.record.symptoms	تفاصيل الأعراض
+medical.uke.record.inpatient	الرسوم الأساسية للمنومين
+medical.uke.record.elderly	رعاية المسنين
+medical.uke.record.dispensing	صرف الأدوية
+medical.uke.record.claim-total	إجمالي المطالبة
+medical.uke.record.reception	معلومات الاستقبال
+medical.uke.record.other	سجلات أخرى
+medical.uke.sheet-detail	تفاصيل الإيصال
+medical.uke.sheet-summary	ملخص الإيصال
+medical.uke.detail.line	السطر
+medical.uke.detail.kind	النوع
+medical.uke.detail.record	السجل
+medical.uke.detail.receipt-no	رقم الإيصال
+medical.uke.detail.main-code	الرمز الرئيسي
+medical.uke.detail.master-name	الاسم من الجدول الرئيسي
+medical.uke.detail.points	النقاط
+medical.uke.detail.count	العدد
+medical.uke.detail.raw	الحقول الأصلية...
+medical.uke.summary.facility-code	رمز المؤسسة
+medical.uke.summary.facility-name	اسم المؤسسة
+medical.uke.summary.billing-month	شهر العلاج
+medical.uke.summary.receipt-no	رقم الإيصال
+medical.uke.summary.patient	اسم المريض
+medical.uke.summary.sex	الجنس
+medical.uke.summary.birth	تاريخ الميلاد
+medical.uke.summary.insurer-no	رقم جهة التأمين
+medical.uke.summary.claimed	النقاط المطالَب بها (HO)
+medical.uke.summary.computed	مجموع النقاط المحسوبة (SI/IY/TO)
+medical.uke.summary.difference	الفرق
+medical.uke.summary.diseases	التشخيصات
+medical.uke.summary.items	أسطر التفاصيل
+medical.uke.summary.total	الإجمالي
+medical.uke.summary.go-total	مجموع نقاط سجل GO
+medical.dpc.sheet-detail	تفاصيل DPC
+medical.dpc.sheet-summary	ملخص DPC
+medical.dpc.summary.patient-id	معرّف البيانات
+medical.dpc.summary.facility-code	رمز المنشأة
+medical.dpc.summary.item-count	أسطر التفاصيل
+medical.dpc.summary.points	إجمالي النقاط (النقاط × العدد)
+medical.pii.location.slide	الشريحة {no}
+medical.pii.location.notes	ملاحظات المتحدث في الشريحة {no}
+medical.pii.location.comments	تعليقات الشريحة {no}
+medical.pii.location.sheet-cell	الورقة {no} (R{row}C{column})
+medical.pii.location.text	نص الشريحة {no}
+medical.pii.location.hidden-sheet	الورقة `{name}`
+medical.pii.location.document	المستند
+medical.pii.location.paragraph	الفقرة {no}
+medical.pii.detail.hidden-slide	يحتوي على شريحة مخفية
+medical.pii.detail.notes	تحتوي ملاحظات المتحدث على نص
+medical.pii.detail.comments	يحتوي على {count} تعليقات
+medical.pii.detail.hidden-sheet	يحتوي على ورقة عمل مخفية
+medical.pii.detail.personal-number	عُثر على سلسلة من 12 رقمًا بصيغة الرقم الشخصي (My Number)
+medical.pii.detail.patient-id	عُثر على نص يتضمن معرّف مريض أو رقم مؤمَّن عليه

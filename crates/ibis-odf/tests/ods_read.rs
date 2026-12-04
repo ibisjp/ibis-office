@@ -71,7 +71,7 @@ fn a_picture_in_an_ods_is_on_the_sheet() {
     // 4.232 cm by 2.645 cm.
     let (_, frame) = got[0];
     assert!((frame.width - 1_523_520).abs() < 400 && (frame.height - 952_200).abs() < 400, "{frame:?}");
-    let original = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/editing/xlsx-sales.xlsx")).unwrap();
+    let Some(original) = ibis_doc_model::test_fixture::bytes("editing/xlsx-sales.xlsx") else { return };
     let want = pictures(&ibis_odf::read(&original).unwrap());
     assert_eq!(want.len(), got.len(), "{want:?}");
     assert_eq!(want[0].0, got[0].0, "the same sheet");
@@ -86,7 +86,7 @@ fn a_picture_in_an_ods_is_on_the_sheet() {
 /// same cell), and LibreOffice reads the .ods (checked by hand with a conversion to .xlsx: the picture is there).
 #[test]
 fn a_picture_survives_the_ods_round_trip() {
-    let original = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/editing/xlsx-sales.xlsx")).unwrap();
+    let Some(original) = ibis_doc_model::test_fixture::bytes("editing/xlsx-sales.xlsx") else { return };
     let first = ibis_odf::read(&original).unwrap();
     let ods = ibis_odf::write_ods(&first).unwrap();
     if let Ok(dir) = std::env::var("ODS_OUT") {
@@ -234,7 +234,8 @@ fn chart_summary(p: &ibis_doc_model::Presentation) -> Vec<String> {
 /// and values the workbook's chart has.
 #[test]
 fn a_chart_in_an_ods_is_the_workbooks() {
-    let want = chart_summary(&ibis_odf::read(&std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/editing/xlsx-sales.xlsx")).unwrap()).unwrap());
+    let Some(sales) = ibis_doc_model::test_fixture::bytes("editing/xlsx-sales.xlsx") else { return };
+    let want = chart_summary(&ibis_odf::read(&sales).unwrap());
     let got = chart_summary(&ibis_odf::read(&fixture("lo_pictures.ods")).unwrap());
     assert_eq!(want.len(), 1, "{want:#?}");
     assert_eq!(want, got);
@@ -332,7 +333,7 @@ fn shapes_survive_the_ods_round_trip() {
 /// copy of the data; LibreOffice reads it back with the same references.
 #[test]
 fn a_chart_written_as_ods_reads_the_cells() {
-    let data = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/editing/xlsx-sales.xlsx")).unwrap();
+    let Some(data) = ibis_doc_model::test_fixture::bytes("editing/xlsx-sales.xlsx") else { return };
     let opened = ibis_odf::open(data).unwrap();
     let ods = ibis_odf::write_ods_with_source(&opened.presentation, &opened.source).unwrap();
     if let Ok(dir) = std::env::var("ODS_OUT") {

@@ -10,7 +10,7 @@ use crate::shell::palette::rgb;
 use ibis_doc_model::{AltText, Command, ShapeId, SlideId};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 pub struct AltTextPanel {
@@ -21,7 +21,7 @@ pub struct AltTextPanel {
 }
 
 #[ibis_office_macros::editor_ext(AltTextPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// 書式 > 代替テキスト…: open the Alt Text panel in the sidebar for the selected shape or chart.
     pub fn open_sheet_alt_text_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);

@@ -74,8 +74,11 @@ pub fn encode_j2k(
             vec![pixels.iter().map(|&p| p as i32 - 128).collect()]
         }
         PixelFormat::Rgb8 => {
+            // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
             let mut r = Vec::with_capacity(px_count);
+            // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
             let mut g = Vec::with_capacity(px_count);
+            // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
             let mut b = Vec::with_capacity(px_count);
             for chunk in pixels.chunks_exact(3) {
                 r.push(chunk[0]);
@@ -96,8 +99,10 @@ pub fn encode_j2k(
     // 3. Tier-1 encode every subband's code-blocks
     // subband_encoded[comp][sb_idx] = (cb_cols, cb_rows, Vec<EncodedCodeBlock>)
     let mut subband_encoded: Vec<Vec<(usize, usize, Vec<EncodedCodeBlock>)>> =
+        // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
         Vec::with_capacity(channels);
     for sbs in &comp_subbands {
+        // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
         let mut sb_list = Vec::with_capacity(sbs.len());
         for sb in sbs {
             let gain: u32 = match sb.orientation {
@@ -109,6 +114,7 @@ pub fn encode_j2k(
             let mb = (guard_bits as u32) + epsilon_b - 1;
             let cb_cols = sb.width.div_ceil(cb_size);
             let cb_rows = sb.height.div_ceil(cb_size);
+            // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
             let mut cbs = Vec::with_capacity(cb_cols * cb_rows);
             for cby in 0..cb_rows {
                 for cbx in 0..cb_cols {
@@ -116,6 +122,7 @@ pub fn encode_j2k(
                     let y0 = cby * cb_size;
                     let cw = (sb.width - x0).min(cb_size);
                     let ch = (sb.height - y0).min(cb_size);
+                    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
                     let mut block = Vec::with_capacity(cw * ch);
                     for y in y0..(y0 + ch) {
                         let row_off = y * sb.width + x0;
@@ -159,6 +166,7 @@ pub fn encode_j2k(
     }
 
     // 5. Assemble J2K codestream markers
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut out = Vec::with_capacity(256 + tile_data.len());
     // SOC
     out.extend_from_slice(&[0xFF, 0x4F]);
@@ -208,6 +216,7 @@ pub fn encode_jp2(
         PixelFormat::Rgb8 => 16,  // sRGB
     };
 
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut out = Vec::with_capacity(128 + codestream.len());
     // JP2 Signature box
     out.extend_from_slice(&[
@@ -217,6 +226,7 @@ pub fn encode_jp2(
     write_box(&mut out, *b"ftyp", b"jp2 \0\0\0\0jp2 ");
 
     // JP2 Header superbox ('jp2h')
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut ihdr = Vec::with_capacity(14);
     ihdr.extend_from_slice(&height.to_be_bytes());
     ihdr.extend_from_slice(&width.to_be_bytes());
@@ -226,6 +236,7 @@ pub fn encode_jp2(
     ihdr.push(0); // UnkC
     ihdr.push(0); // IPR
 
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut colr = Vec::with_capacity(7);
     colr.push(1); // METH = 1 (Enumerated Colourspace)
     colr.push(0); // PREC

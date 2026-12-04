@@ -229,6 +229,7 @@ fn join(list: Vec<(Point, Point)>) -> Polygons {
     for (i, s) in list.iter().enumerate() {
         index.entry(key(s.0)).or_default().push(i);
     }
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut alive = vec![true; list.len()];
     // A segment and its reverse are no boundary.
     for i in 0..list.len() {

@@ -119,7 +119,10 @@ fn docx_ink_off(){
     s.update(|e,_,cx|e.open_docx_ink_panel(cx));
     // The pen is the default: the lasso comes last, オフ first.
     let (off,lasso,eraser)=(buttons::bounds("docx-ink-off").expect("Off"),buttons::bounds("docx-ink-lasso").expect("lasso"),buttons::bounds("docx-ink-eraser").expect("eraser"));
-    assert!(off.origin.x<buttons::bounds("docx-ink-pen").unwrap().origin.x&&eraser.origin.x<lasso.origin.x,"Off first, lasso after the eraser");
+    let pen=buttons::bounds("docx-ink-pen").unwrap();
+    // In reading order: the row first, then the place in it (the tools wrap to a second row where the pane is narrow, and then the lasso is under the others, not beside them).
+    let place=|b:&Bounds<Pixels>|(f32::from(b.origin.y).round() as i64,f32::from(b.origin.x).round() as i64);
+    assert!(place(&off)<place(&pen)&&place(&eraser)<place(&lasso),"Off first, lasso after the eraser: off {off:?} pen {pen:?} eraser {eraser:?} lasso {lasso:?}");
     buttons::click(&mut s,"docx-ink-lasso");
     assert!(s.with(|e,_|e.doc_state().unwrap().docx_ink.as_ref().unwrap().lasso_mode),"the lasso is on");
     buttons::click(&mut s,"docx-ink-off");

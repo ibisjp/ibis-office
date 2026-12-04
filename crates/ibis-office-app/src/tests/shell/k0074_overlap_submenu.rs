@@ -11,7 +11,7 @@
 //! The tests read the menus through the fork's read-only accessors `PopupMenu::painted_bounds`, `painted_rows`, `shown_submenu`.
 use super::Scenario;
 use crate::shell::chrome::{FORCED_SIDEBAR, SidebarPanel};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::xlsx::scenarios::SheetSteps;
 use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
 use gpui_kit::*;
@@ -47,7 +47,7 @@ struct State {
 }
 thread_local! {static STATE: RefCell<Option<State>> = const { RefCell::new(None) };}
 
-fn panel(_: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> Option<SidebarPanel> {
+fn panel(_: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
     let viewport = window.viewport_size();
     let popup = STATE.with(|slot| {
         let mut slot = slot.borrow_mut();

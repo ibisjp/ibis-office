@@ -311,6 +311,7 @@ pub fn spread_thin(png: &[u8], radius: u32, ink: f32, keep_thick: bool) -> Optio
 /// An 8-bit RGBA PNG of `pixels`, its data in stored (uncompressed) blocks.
 fn encode_rgba(width: u32, height: u32, pixels: &[u8]) -> Vec<u8> {
     let stride = width as usize * 4;
+    // limit-ok: the encoding of an image or a sound that is in memory
     let mut raw = Vec::with_capacity((stride + 1) * height as usize);
     for row in pixels.chunks_exact(stride) {
         raw.push(0);
@@ -340,6 +341,7 @@ fn encode_rgba(width: u32, height: u32, pixels: &[u8]) -> Vec<u8> {
         let crc = ibis_ooxml::zip::crc32(&out[start..]);
         out.extend_from_slice(&crc.to_be_bytes());
     };
+    // limit-ok: the encoding of an image or a sound that is in memory
     let mut header = Vec::with_capacity(13);
     header.extend_from_slice(&width.to_be_bytes());
     header.extend_from_slice(&height.to_be_bytes());

@@ -3,7 +3,6 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Pptx text search and replacement, including table cells and run boundaries.
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::menu::PopupMenu;
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
@@ -11,7 +10,7 @@ use crate::palette::rgb;
 use ibis_doc_model::{Command, Presentation, ShapeId, ShapeKind, SlideId, TextBody};
 use crate::shape_state::ContextPopup;
 use crate::chrome::{MenuEntry, MenuItem, SidebarPanel};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 actions!(
@@ -37,14 +36,37 @@ pub struct Match {
 }
 
 pub struct FindState {
-    pub replace_mode: bool,
-    pub query: Entity<InputState>,
-    pub replacement: Entity<InputState>,
+    /// The fields and their keys, the one part of the three screens (`find_fields.rs`): `query`, `replacement` and `replace_mode` are read and set through it.
+    pub fields: crate::find_fields::FindFields,
     pub current: Option<usize>,
-    pub match_case: bool,
-    pub whole_word: bool,
-    _subscription: Subscription,
 }
+
+impl std::ops::Deref for FindState {
+    type Target = crate::find_fields::FindFields;
+    fn deref(&self) -> &Self::Target {
+        &self.fields
+    }
+}
+
+impl std::ops::DerefMut for FindState {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.fields
+    }
+}
+
+/// What the presentation screen does with the keys of the find fields: a new text forgets the match shown, Enter and Shift+Enter walk the matches.
+const PPTX_FIND_HOOKS: crate::find_fields::FindHooks = crate::find_fields::FindHooks {
+    changed: |this, _, same, _, cx| {
+        if same {
+            return;
+        }
+        if let Some(f) = this.shape_edit.find.as_mut() {
+            f.current = None;
+        }
+        cx.notify();
+    },
+    step: |this, previous, window, cx| this.pptx_find_next(!previous, window, cx),
+};
 
 fn text_ranges(text: &str, query: &str, match_case: bool, whole_word: bool) -> Vec<(usize, usize)> {
     let chars: Vec<_> = text.chars().collect();
@@ -55,7 +77,7 @@ fn text_ranges(text: &str, query: &str, match_case: bool, whole_word: bool) -> V
     let mut at = 0;
     while at + needle.len() <= chars.len() {
         let end = at + needle.len();
-        let equal = chars[at..end].iter().zip(&needle).all(|(&a, &b)| if match_case { a == b } else { a.to_lowercase().eq(b.to_lowercase()) });
+        let equal = chars[at..end].iter().zip(&needle).all(|(&a, &b)| crate::render::rich_text::find_chars_match_pptx(a, b) || (!match_case && a.to_lowercase().eq(b.to_lowercase())));
         let boundary = !whole_word || ((!at.checked_sub(1).is_some_and(|i| word(chars[i]))) && (end == chars.len() || !word(chars[end])));
         if equal && boundary { ranges.push((at, end)); at = end; } else { at += 1; }
     }
@@ -102,7 +124,29 @@ pub(crate) fn replacement(hit: Match, text: &str) -> Command {
     match hit.cell { Some((row, column)) => Command::InCell { row, column, command: Box::new(command) }, None => command }
 }
 
-impl SlideEditor {
+impl BaseEditor {
+    /// Escape reached the window from a find field (GitHub issue #310): what the screen's real Office does there (`FormatEditor::FIND_ESCAPE`). Escape from any other place goes on.
+    pub fn escape_in_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        use crate::format::FindEscape;
+        let Some(query) = with_format!(self, find_query_input(self)) else { return cx.propagate() };
+        if !self.sidebar_open || !query.read(cx).focus_handle(cx).is_focused(window) {
+            return cx.propagate();
+        }
+        let style = with_format!(self, find_escape());
+        match style {
+            FindEscape::ClearThenDocument if !query.read(cx).value().is_empty() => {
+                query.update(cx, |q, cx| q.set_value("", window, cx));
+                self.last_find_query.clear();
+            }
+            FindEscape::Close => {
+                self.sidebar_open = false;
+                self.focus_handle.focus(window, cx);
+            }
+            _ => self.focus_handle.focus(window, cx),
+        }
+        cx.notify();
+    }
+
     pub fn open_pptx_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_pptx_find_with(true, window, cx);
     }
@@ -139,26 +183,9 @@ impl SlideEditor {
         self.shape_edit.crop_panel = None; self.shape_edit.frame_panel = None; self.shape_edit.header_footer = None;
         if self.uses_shape_edit() { with_format!(self, panel_opening(self, crate::shape_state::ShapePanel::Find)); self.shape_edit.chart_panel = None; }
         if self.uses_shape_edit() && self.shape_edit.find.is_none() {
-            let query = cx.new(|cx| InputState::new(window, cx).placeholder(crate::i18n::text("_shell.find-what")));
-            let replacement = cx.new(|cx| InputState::new(window, cx).placeholder(crate::i18n::text("_shell.replace-with")));
-            let subscription = cx.subscribe_in(&query, window, |this, input, event: &InputEvent, window, cx| match event {
-                InputEvent::Change => {
-                    // The field also says "changed" when it takes the keys back after a match was shown: the same text.
-                    let text = input.read(cx).value().to_string();
-                    if text == this.last_find_query { return; }
-                    this.last_find_query = text;
-                    if let Some(f) = this.shape_edit.find.as_mut() { f.current = None; }
-                    cx.notify();
-                }
-                // Enter is the Next button, Shift+Enter the Previous one.
-                InputEvent::PressEnter { shift, .. } => {
-                    this.pptx_find_next(!*shift, window, cx);
-                    // Showing the match edits its text; the field keeps the keys for the next Enter.
-                    input.update(cx, |q, cx| q.focus(window, cx));
-                }
-                _ => {}
-            });
-            if self.uses_shape_edit() { self.shape_edit.find = Some(FindState { replace_mode: false, query, replacement, current: None, match_case: true, whole_word: false, _subscription: subscription }); }
+            let mut fields = crate::find_fields::FindFields::new("_shell.find-what", "_shell.replace-with", PPTX_FIND_HOOKS, window, cx);
+            fields.match_case = true;
+            if self.uses_shape_edit() { self.shape_edit.find = Some(FindState { fields, current: None }); }
         }
         self.sidebar_open = true;
         if let Some(query) = self.shape_edit.find.as_ref().map(|f| f.query.clone()) {
@@ -381,12 +408,9 @@ impl SlideEditor {
                     e.open_find_panel_context_menu(None, event.position, w, cx);
                 }),
             )
-            .child(crate::chrome::radio_group().layout(crate::chrome::RadioGroupLayout::Flow)
-                .child(crate::chrome::radio_button("pptx-find-mode-search", !replace_mode, false, crate::i18n::text("_shell.find"), cx.listener(|this, _, _, cx| { if let Some(f) = this.shape_edit.find.as_mut() { f.replace_mode = false; } cx.notify(); })))
-                .child(crate::chrome::radio_button("pptx-find-mode-replace", replace_mode, false, crate::i18n::text("_shell.replace"), cx.listener(|this, _, _, cx| { if let Some(f) = this.shape_edit.find.as_mut() { f.replace_mode = true; } cx.notify(); }))))
+            .child(crate::chrome::radio_group_row("", vec![(crate::chrome::radio_button("pptx-find-mode-search", !replace_mode, false, crate::i18n::text("_shell.find"), cx.listener(|this, _, _, cx| { if let Some(f) = this.shape_edit.find.as_mut() { f.replace_mode = false; } cx.notify(); }))).into_any_element(), (crate::chrome::radio_button("pptx-find-mode-replace", replace_mode, false, crate::i18n::text("_shell.replace"), cx.listener(|this, _, _, cx| { if let Some(f) = this.shape_edit.find.as_mut() { f.replace_mode = true; } cx.notify(); }))).into_any_element()]))
             .child(crate::chrome::text_field(&query).full_width().select_on_focus())
-            .child(crate::chrome::checkbox_button("pptx-find-case", crate::i18n::text("_shell.match-case"), match_case, false, cx.listener(|e, _, _, cx| e.toggle_pptx_find_option(true, cx))))
-            .child(crate::chrome::checkbox_button("pptx-find-word", crate::i18n::text("pptx.chrome.find-whole-words-only"), whole_word, false, cx.listener(|e, _, _, cx| e.toggle_pptx_find_option(false, cx))))
+            .child(crate::chrome::checkbox_row("", vec![(crate::chrome::checkbox_button("pptx-find-case", crate::i18n::text("_shell.match-case"), match_case, false, cx.listener(|e, _, _, cx| e.toggle_pptx_find_option(true, cx)))).into_any_element(), (crate::chrome::checkbox_button("pptx-find-word", crate::i18n::text("pptx.chrome.find-whole-words-only"), whole_word, false, cx.listener(|e, _, _, cx| e.toggle_pptx_find_option(false, cx)))).into_any_element()]))
             .when(replace_mode, |d| d.child(crate::chrome::text_field(&text).full_width().select_on_focus()))
             .child(h_flex().gap_1().flex_wrap()
                 .child(crate::chrome::find_nav_button("pptx-find-previous", crate::chrome::FindNav::Previous).on_click(cx.listener(|e, _, w, cx| e.pptx_find_next(false, w, cx))))
@@ -403,5 +427,45 @@ impl SlideEditor {
             .on_action(cx.listener(|this, _: &FindNext, window, cx| this.pptx_find_shortcut(true, window, cx)))
             .on_action(cx.listener(|this, _: &FindPrevious, window, cx| this.pptx_find_shortcut(false, window, cx)));
         Some(SidebarPanel { title: crate::i18n::text("_shell.find-and-replace").into(), body: body.into_any_element() })
+    }
+}
+
+#[cfg(test)]
+mod k0121_find_tests {
+    use super::text_ranges;
+
+    fn text_of(hex: &str) -> String {
+        hex.split(' ').map(|h| char::from_u32(u32::from_str_radix(h, 16).unwrap()).unwrap()).collect()
+    }
+
+    fn hex_of(s: &str) -> String {
+        s.chars().map(|c| format!("{:X}", c as u32)).collect::<Vec<_>>().join(" ")
+    }
+
+    /// K0121 C02: what PowerPoint 365 finds and replaces in a text of character clusters (`tests/data/k0121_pptx_find.tsv`, made by `scripts/corpus/pptx_find_truth_win.ps1`): code points, a
+    /// variation selector of the search takes any other variation selector of the text. The ZWJ rows (the search holds a joiner) are PowerPoint's Replace of a joiner alone: all taken.
+    #[test]
+    fn powerpoint_finds_and_replaces_by_code_points() {
+        let data = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/k0121_pptx_find.tsv")).unwrap();
+        let mut diffs = Vec::new();
+        let mut total = 0;
+        for line in data.lines().skip(1) {
+            let f: Vec<&str> = line.trim_end_matches('\r').split('\t').collect();
+            if f.len() < 4 {
+                continue;
+            }
+            total += 1;
+            let (text, search) = (text_of(f[0].trim_start_matches('\u{feff}')), text_of(f[1]));
+            let ranges = text_ranges(&text, &search, true, false);
+            let mut chars: Vec<char> = text.chars().collect();
+            for (a, b) in ranges.iter().rev() {
+                chars.splice(*a..*b, std::iter::once('X'));
+            }
+            let after = hex_of(&chars.iter().collect::<String>());
+            if (ranges.len(), after.as_str()) != (f[2].parse::<usize>().unwrap(), f[3].trim()) {
+                diffs.push(format!("{} / {}: PowerPoint {} -> {}, ours {} -> {after}", f[0], f[1], f[2], f[3], ranges.len()));
+            }
+        }
+        assert!(diffs.is_empty(), "{} of {total} rows differ from PowerPoint:\n{}", diffs.len(), diffs.join("\n"));
     }
 }

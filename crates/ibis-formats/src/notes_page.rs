@@ -66,6 +66,7 @@ fn body_of(doc: &XmlDocument, tree: NodeId) -> Option<(NodeId, Option<String>)> 
 pub(crate) fn xml_of(node: NodeId, doc: &XmlDocument) -> String {
     // The element as text, for copying a few of the notes master's pieces into a new tree.
     let mut out = String::new();
+    // limit-ok: writes the XML tree of a part that `Package::read` checked
     fn write(doc: &XmlDocument, node: NodeId, out: &mut String) {
         if !doc.is_element(node) {
             out.push_str(&doc.text(node).replace('&', "&amp;").replace('<', "&lt;"));

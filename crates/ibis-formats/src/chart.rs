@@ -484,9 +484,9 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
     let (plot_background, plot_border) = shape_props(child(plot, "spPr"), colors);
     let plot_border = plot_border.flatten();
     // A 3-D chart's walls (`c:backWall`, else `c:sideWall`) are its plot's ground.
-    let plot_background = plot_background.or_else(|| {
-        ["backWall", "sideWall"].into_iter().find_map(|wall| child(chart, wall).and_then(|w| shape_props(child(w, "spPr"), colors).0))
-    });
+    // (A 3-D chart's plot area has `a:noFill` as a rule, which is not the walls' ground: the walls' fill is the one that shows, Excel 16's PDF of `x5a-bar3d-walls`.)
+    let walls = ["backWall", "sideWall"].into_iter().find_map(|wall| child(chart, wall).and_then(|w| shape_props(child(w, "spPr"), colors).0));
+    let plot_background = if child(chart, "view3D").is_some() { walls.or(plot_background) } else { plot_background.or(walls) };
     let disp_blanks_as = child(chart, "dispBlanksAs").and_then(|n| attr(n, "val")).and_then(|v| match v {
         "span" => Some(ibis_doc_model::DispBlanksAs::Span),
         "zero" => Some(ibis_doc_model::DispBlanksAs::Zero),
@@ -707,6 +707,9 @@ fn outer_levels(plot: Node) -> Vec<Vec<(usize, usize, String)>> {
         .collect()
 }
 
+/// A chart's cache holds the points of one range of cells: at most the rows of a sheet (`ptCount` and `idx` of a hostile file are cut by it; GitHub issues #350, #351).
+pub(crate) const MAX_CACHE_POINTS: usize = ibis_doc_model::sheet_limits::MAX_ROWS as usize;
+
 fn cache_points(node: Node) -> (Vec<Option<String>>, Option<String>) {
     let cache = node.descendants().find(|n| {
         n.is_element() && matches!(n.tag_name().name(), "strCache" | "numCache" | "strLit" | "numLit" | "lvl")
@@ -715,10 +718,13 @@ fn cache_points(node: Node) -> (Vec<Option<String>>, Option<String>) {
         // A literal value, as in `c:tx/c:v`.
         return (vec![child(node, "v").and_then(|v| v.text()).map(str::to_string)], None);
     };
-    let count = val_f64(cache, "ptCount").unwrap_or(0.0).max(0.0) as usize;
+    let count = (val_f64(cache, "ptCount").unwrap_or(0.0).max(0.0) as usize).min(MAX_CACHE_POINTS);
     let mut points = vec![None; count];
     for pt in children(cache, "pt") {
         let idx = attr_i64(pt, "idx").unwrap_or(0).max(0) as usize;
+        if idx >= MAX_CACHE_POINTS {
+            continue;
+        }
         if idx >= points.len() {
             points.resize(idx + 1, None);
         }

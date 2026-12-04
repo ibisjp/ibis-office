@@ -157,6 +157,7 @@ pub(super) fn render_eventmodeling_svg(source: &str) -> Option<(Vec<u8>, u32, u3
         .collect();
     let label_w = lanes.iter().map(|(_, t)| estimate_text_width(t, 12.0)).fold(0.0f32, f32::max) + 32.0;
     let margin = 12.0;
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut lane_h = vec![0.0f32; lanes.len()];
     for (s, sz) in m.steps.iter().zip(&sizes) {
         let k = lane_index(s);
@@ -165,6 +166,7 @@ pub(super) fn render_eventmodeling_svg(source: &str) -> Option<(Vec<u8>, u32, u3
     for h in lane_h.iter_mut() {
         *h = h.max(64.0);
     }
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut lane_y = vec![0.0f32; lanes.len()];
     let mut y = margin;
     for k in 0..lanes.len() {
@@ -173,7 +175,9 @@ pub(super) fn render_eventmodeling_svg(source: &str) -> Option<(Vec<u8>, u32, u3
     }
     let height = y - 6.0 + margin;
     // Columns: a step overlaps the previous one horizontally when it sits in another lane.
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut xs = Vec::with_capacity(m.steps.len());
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut lane_right = vec![f32::MIN; lanes.len()];
     let mut prev_center = margin + label_w;
     for (i, s) in m.steps.iter().enumerate() {

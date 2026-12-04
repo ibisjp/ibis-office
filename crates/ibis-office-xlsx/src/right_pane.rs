@@ -7,7 +7,7 @@
 //! until what is selected changes to another kind.
 use gpui_kit::*;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// What the right pane is for: the selection's kind (a chart or a shape by its id).
@@ -19,7 +19,7 @@ pub(crate) enum RightKey {
 }
 
 #[ibis_office_macros::editor_ext(RightPane)]
-impl SlideEditor {
+impl BaseEditor {
     /// Explicit settings commands replace the previous settings session. Keeping this
     /// reset here prevents the sidebar render chain from choosing a stale panel first.
     pub(crate) fn begin_sheet_settings(&mut self) {
@@ -92,7 +92,7 @@ impl SlideEditor {
 }
 
 #[ibis_office_macros::editor_ext(RightPane2)]
-impl SlideEditor {
+impl BaseEditor {
     /// Repeat the last semantic operation at the current selection, preserving
     /// the original style values rather than toggling the destination's values.
     pub(crate) fn repeat_sheet_edit(&mut self,cx:&mut Context<Self>){
@@ -121,6 +121,17 @@ impl super::State {
     /// All settings entry points share this reset, including selection attributes
     /// stored outside EditPanels. A newly requested dialog must never be hidden
     /// behind the previous panel in the render chain.
+    /// `close_settings`, but the pane or dialog the new dialog is opened from stays (K0134): the new dialog is its child, drawn over it.
+    pub(crate) fn close_settings_keeping(&mut self, parent: ParentKept) {
+        let table_design = if parent == ParentKept::TableDesign { self.panels.table_design.take() } else { None };
+        let allow_edit_ranges = if parent == ParentKept::AllowedRanges { self.panels.allow_edit_ranges.take() } else { None };
+        let chart_edit = if parent == ParentKept::ChartPane { self.chart_edit.take() } else { None };
+        self.close_settings();
+        self.panels.table_design = table_design;
+        self.panels.allow_edit_ranges = allow_edit_ranges;
+        self.chart_edit = chart_edit;
+    }
+
     pub(crate) fn close_settings(&mut self) {
         self.panels.close();
         self.custom_format=None;
@@ -136,4 +147,12 @@ impl super::State {
         self.sort_edit=None;
         self.right_key=None;
     }
+}
+
+/// The pane or dialog that stays behind a dialog opened from it (`State::close_settings_keeping`).
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ParentKept {
+    TableDesign,
+    AllowedRanges,
+    ChartPane,
 }

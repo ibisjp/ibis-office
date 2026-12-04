@@ -12,7 +12,7 @@ use gpui_kit::*;
 use ibis_doc_model::{ControlInfo, ControlLock, FlowCommand, FlowPos};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The panel's fields and the control it edits (its paragraph and first position).
@@ -27,7 +27,7 @@ pub(crate) struct ControlState {
 }
 
 #[ibis_office_macros::editor_ext(ControlPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// The content control the caret is in (or at the end of): its
     /// paragraph, first position, what it says about itself, optional gallery meta, and optional repeating section meta.
     pub(crate) fn control_at_caret(&self) -> Option<(u32, usize, ControlInfo, Option<(String, String)>, Option<(String, bool)>)> {
@@ -121,7 +121,7 @@ impl SlideEditor {
             let section_title = if section_title.is_empty() { ibis_doc_model::DEFAULT_REPEATING_SECTION_TITLE.to_string() } else { section_title };
             cmds.push(FlowCommand::SetRepeatingSectionMeta { at: FlowPos::new(para, at), section_title, do_not_allow_insert_delete });
         }
-        self.run_flow(cmds, cx);
+        crate::document_values::SET_CONTENT_CONTROL.run(self, cmds, cx);
         if let Some(state) = self.doc_state_mut() {
             state.control = None;
         }
@@ -161,23 +161,24 @@ impl SlideEditor {
             body = body
                 .child(div().text_sm().child(text("docx.control-panel.section-title")))
                 .child(crate::shell::chrome::text_field(&section_title_in).full_width())
-                .child(crate::shell::chrome::checkbox_button("control-repeating-no-insert-delete", text("docx.control-panel.no-insert-delete"), no_edit, false, cx.listener(move |this, _, _, cx| {
+                .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("control-repeating-no-insert-delete", text("docx.control-panel.no-insert-delete"), no_edit, false, cx.listener(move |this, _, _, cx| {
                     if let Some(state) = this.doc_state_mut().and_then(|s| s.control.as_mut()) {
                         if let Some((_, ref mut flag)) = state.repeating_fields {
                             *flag = !*flag;
                         }
                     }
                     cx.notify();
-                })));
+                }))]));
         }
 
         body = body
             .child(div().text_sm().child(text("docx.control-panel.lock")))
-            .child(choice("control-lock-none", "docx.control-panel.lock-none", ControlLock::None, cx))
-            .child(choice("control-lock-control", "docx.control-panel.lock-control", ControlLock::Control, cx))
-            .child(choice("control-lock-content", "docx.control-panel.lock-content", ControlLock::Content, cx))
-            .child(choice("control-lock-both", "docx.control-panel.lock-both", ControlLock::Both, cx))
-            ;
+            .child(crate::shell::chrome::radio_group_row("", [
+                choice("control-lock-none", "docx.control-panel.lock-none", ControlLock::None, cx),
+                choice("control-lock-control", "docx.control-panel.lock-control", ControlLock::Control, cx),
+                choice("control-lock-content", "docx.control-panel.lock-content", ControlLock::Content, cx),
+                choice("control-lock-both", "docx.control-panel.lock-both", ControlLock::Both, cx),
+            ]));
         let panel_actions = crate::shell::chrome::action_bar()
                     .action(crate::shell::chrome::ActionDefinition::new("control-apply", text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, _, cx| this.apply_control_properties(cx))))
                     .action(crate::shell::chrome::ActionDefinition::new("control-cancel", text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, _, cx| {

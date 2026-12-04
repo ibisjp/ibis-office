@@ -21,7 +21,7 @@ use ibis_doc_model::{
 };
 
 use crate::flow_layout::{Item, pages};
-use crate::shell::editor::{MAX_ZOOM, MIN_ZOOM, SlideEditor, zoom_scale};
+use crate::shell::editor::{MAX_ZOOM, MIN_ZOOM, BaseEditor, zoom_scale};
 
 // The split toggle action is named by the window (shell/split_axis.rs).
 pub use crate::shell::split_axis::ToggleSplit;
@@ -243,10 +243,11 @@ pub fn key_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("end", LineEnd, c),
         KeyBinding::new("shift-home", SelectLineStart, c),
         KeyBinding::new("shift-end", SelectLineEnd, c),
-        KeyBinding::new(&m("left"), LineStart, c),
-        KeyBinding::new(&m("right"), LineEnd, c),
-        KeyBinding::new(&m("shift-left"), SelectLineStart, c),
-        KeyBinding::new(&m("shift-right"), SelectLineEnd, c),
+        // ⌘← ⌘→ are the line's start and end on a Mac; Ctrl+← Ctrl+→ are the words' on Windows and Linux (as Word's), where Home and End are the line's.
+        KeyBinding::new(if cfg!(target_os = "macos") { "cmd-left" } else { "home" }, LineStart, c),
+        KeyBinding::new(if cfg!(target_os = "macos") { "cmd-right" } else { "end" }, LineEnd, c),
+        KeyBinding::new(if cfg!(target_os = "macos") { "cmd-shift-left" } else { "shift-home" }, SelectLineStart, c),
+        KeyBinding::new(if cfg!(target_os = "macos") { "cmd-shift-right" } else { "shift-end" }, SelectLineEnd, c),
         KeyBinding::new(&m("up"), DocumentStart, c),
         KeyBinding::new(&m("down"), DocumentEnd, c),
         KeyBinding::new(&m("home"), DocumentStart, c),
@@ -257,6 +258,7 @@ pub fn key_bindings() -> Vec<KeyBinding> {
         KeyBinding::new(&m("c"), Copy, c),
         KeyBinding::new(&m("x"), Cut, c),
         KeyBinding::new(&m("v"), Paste, c),
+        // Paste without the format: ⇧⌘V on a Mac, Ctrl+Shift+V on Windows and Linux (Word 365's PasteTextOnly, read with Application.FindKey 2026-11-30).
         KeyBinding::new(&m("shift-v"), PastePlain, c),
         KeyBinding::new("alt-cmd-shift-v", PasteMatchFormat, c),
         KeyBinding::new("alt-ctrl-shift-v", PasteMatchFormat, c),
@@ -281,7 +283,8 @@ pub fn key_bindings() -> Vec<KeyBinding> {
         KeyBinding::new(&m("space"), ClearFormatting, c),
         KeyBinding::new(&m("f"), OpenFind, c),
         KeyBinding::new(&m("k"), OpenLink, c),
-        KeyBinding::new(&m("shift-h"), OpenFind, c),
+        // Replace: ⇧⌘H on a Mac, Ctrl+H on Windows and Linux (Ctrl+Shift+H is the hidden text's, as Word's).
+        KeyBinding::new(if cfg!(target_os = "macos") { "cmd-shift-h" } else { "ctrl-h" }, OpenFind, c),
         // ⌘G / ⇧⌘G are Mac only (Windows and Linux: F3 / Shift+F3; Ctrl+G is not Find Next).
         #[cfg(target_os = "macos")]
         KeyBinding::new("cmd-g", FindNext, c),
@@ -291,7 +294,7 @@ pub fn key_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("shift-f3", FindPrevious, c),
         // The same keys with the focus in the find panel's fields.
         KeyBinding::new(&m("f"), OpenFind, p),
-        KeyBinding::new(&m("shift-h"), OpenFind, p),
+        KeyBinding::new(if cfg!(target_os = "macos") { "cmd-shift-h" } else { "ctrl-h" }, OpenFind, p),
         #[cfg(target_os = "macos")]
         KeyBinding::new("cmd-g", FindNext, p),
         #[cfg(target_os = "macos")]
@@ -307,6 +310,7 @@ pub fn key_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("ctrl-shift-c", CopyFormat, c),
         KeyBinding::new("alt-cmd-v", PasteFormat, c),
         KeyBinding::new("alt-ctrl-v", PasteFormat, c),
+        #[cfg(target_os = "macos")]
         KeyBinding::new("ctrl-shift-v", PasteFormat, c),
         KeyBinding::new("escape", CancelFormatBrush, c),
         KeyBinding::new(&m("shift-8"), ToggleFormattingMarks, c),
@@ -324,7 +328,9 @@ pub fn key_bindings() -> Vec<KeyBinding> {
         KeyBinding::new(&m("shift-f11"), UnlockField, c),
         KeyBinding::new("ctrl-shift-f11", UnlockField, c),
         KeyBinding::new("ctrl-shift-h", ToggleHidden, c),
-        KeyBinding::new(&m("shift-x"), ToggleHidden, c),
+        // ⇧⌘X is a Mac key (Ctrl+Shift+X is Word for Windows' XML tag view; hidden text is Ctrl+Shift+H).
+        #[cfg(target_os = "macos")]
+        KeyBinding::new("cmd-shift-x", ToggleHidden, c),
         KeyBinding::new(if cfg!(target_os = "macos") { "alt-cmd-s" } else { "alt-ctrl-s" }, ToggleSplit, None),
     ]
 }
@@ -353,6 +359,16 @@ impl LineGeom {
     fn holds(&self, offset: usize, last_line: bool) -> bool {
         let n = self.stops.len();
         self.stops.iter().enumerate().any(|(i, (o, _))| *o == offset && (i + 1 < n || last_line))
+    }
+
+    /// Whether the line runs up the page (a `btLr` cell's: its stops are negative, the distance along it is signed).
+    pub(crate) fn up(&self) -> bool {
+        self.vertical && self.stops.iter().any(|(_, d)| *d < 0.0)
+    }
+
+    /// The x of the right edge of the line's text: its furthest stop (the last one, but in a right to left line the last position is at the left).
+    fn right_edge(&self) -> f32 {
+        self.x + self.stops.iter().map(|s| s.1).fold(0.0, f32::max)
     }
 
     fn x_of(&self, offset: usize) -> f32 {
@@ -388,6 +404,7 @@ impl LineGeom {
 /// The order of the paragraphs, per list of blocks read in turn: the body
 /// (with its tables' cells), the header, the footer.
 pub(crate) fn order(doc: &FlowDocument) -> Vec<u32> {
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn walk(blocks: &[Block], out: &mut Vec<u32>) {
         for b in blocks {
             match b {
@@ -527,7 +544,7 @@ fn selected_paragraph_text(view: &crate::flow_layout::MarkupView, p: &FlowParagr
 }
 
 #[ibis_office_macros::editor_ext(EditingExt)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn flow(&self) -> Option<&Arc<FlowDocument>> {
         self.presentation().flow.as_ref()
     }
@@ -568,8 +585,26 @@ impl SlideEditor {
     }
 
     /// Put the caret at `pos` (extending the selection if `extend`).
+    /// `pos` moved to the nearest border of a character cluster when it is inside one (a point between an IVS's base and its selector, inside an emoji family, a letter and its mark: a
+    /// mouse or a finger can drop a caret there, a key never does), as the cluster is one character for the caret (K0121, K0116 H10: a handle dragged into a cluster ends on its border).
+    fn cluster_border(&self, pos: FlowPos) -> FlowPos {
+        let Some(paragraph) = self.paragraph_of(pos.para) else { return pos };
+        if pos.offset == 0 || pos.offset >= paragraph.len() {
+            return pos;
+        }
+        let text: Vec<char> = paragraph.text().chars().collect();
+        if pos.offset >= text.len() {
+            return pos;
+        }
+        let (start, end) = crate::render::rich_text::cluster_bounds(&text, pos.offset);
+        if start >= pos.offset {
+            return pos;
+        }
+        FlowPos::new(pos.para, if pos.offset - start <= end - pos.offset { start } else { end })
+    }
+
     pub fn set_caret(&mut self, pos: FlowPos, extend: bool, cx: &mut Context<Self>) {
-        let pos = self.visible_position(pos);
+        let pos = self.cluster_border(self.visible_position(pos));
         let active_comment_id = self.flow().and_then(|d| flow_command::comment_at_pos(d, pos)).map(|id| {
             self.flow().and_then(|d| d.comments.iter().find(|cm| cm.id == id).and_then(|cm| cm.parent)).unwrap_or(id)
         });
@@ -593,14 +628,13 @@ impl SlideEditor {
         }
         state.caret = Some(pos);
         state.pending = None;
-        state.shape_selected = false;
-        state.selected_shapes.clear();
         if state.anchor == state.caret {
             state.anchor = None;
         }
         if let Some(c) = state.comments.as_mut() {
             c.active = active_comment_id.map(|id| id.to_string());
         }
+        self.clear_shape_selection();
         let show = self.doc_prefs().show_document_text;
         self.resources.hide_document_text = !show && in_hf;
         self.resources.dim_document_text = show && in_hf;
@@ -716,7 +750,7 @@ impl SlideEditor {
     /// its advance at the run's size times `w:w`, as `tate_chu_yoko_items` draws them; 行の幅に合わせる squeezes them to the line.
     pub fn tate_chu_yoko_caret(&self, lines: &[LineGeom], pos: FlowPos) -> Option<(usize, f32, f32, f32)> {
         let line = Self::line_of(lines, pos)?;
-        if !line.vertical {
+        if !line.vertical || line.up() {
             return None;
         }
         let para = self.paragraph_of(pos.para)?;
@@ -750,24 +784,25 @@ impl SlideEditor {
             if l.vertical {
                 false
             } else {
-                let right = l.x + l.stops.last().map_or(0.0, |s| s.1);
+                let right = l.right_edge();
                 y >= l.y && y <= l.y + l.h && x > right && !on_page.iter().any(|o| {
                     if o.vertical || y < o.y || y > o.y + o.h {
                         false
                     } else {
-                        let o_right = o.x + o.stops.last().map_or(0.0, |s| s.1);
+                        let o_right = o.right_edge();
                         (o.x <= x && x <= o_right) || (o.x > l.x && o.x <= x)
                     }
                 })
             }
         }).min_by(|a, b| {
-            let right_a = a.x + a.stops.last().map_or(0.0, |s| s.1);
-            let right_b = b.x + b.stops.last().map_or(0.0, |s| s.1);
+            let right_a = a.right_edge();
+            let right_b = b.right_edge();
             (x - right_a).total_cmp(&(x - right_b))
         });
 
         if let Some(line) = right_space_line {
-            if let Some(&(offset, _)) = line.stops.last() {
+            // The stop at the line's right edge: its last one, or in a right to left line (`w:bidi`) its first position, which is at the right.
+            if let Some(&(offset, _)) = line.stops.iter().max_by(|a, b| a.1.total_cmp(&b.1)) {
                 return Some(FlowPos::new(line.para, offset));
             }
         }
@@ -883,7 +918,6 @@ impl SlideEditor {
         // position, as Word does.
         let mark = |o: usize| self.paragraph_of(pos.para).is_some_and(|p| p.is_mark(o));
         let text: Vec<char> = self.paragraph_of(pos.para).map(|p| p.text().chars().collect()).unwrap_or_default();
-        let selector_at = |o: usize| text.get(o).is_some_and(|&c| crate::render::rich_text::is_variation_selector(c));
         if forward && pos.offset < len {
             let mut o = pos.offset;
             while o < len {
@@ -891,12 +925,10 @@ impl SlideEditor {
                 let m = mark(o);
                 o += 1;
                 if !m {
-                    // A base character and its variation selector (an IVS) are one character for the caret.
-                    while o < len && selector_at(o) { o += 1; }
-                    // A picture of several characters (a family, a flag, a skin tone, a keycap) is one character for the caret (K0066, M5).
+                    // A character cluster is one character for the caret: a base with its variation selectors (an IVS), combining marks, a picture of several characters (a family, a flag, a
+                    // skin tone, a keycap: K0066, M5), whichever runs they are in (K0121: the one part, `rich_text::cluster_bounds`).
                     if o <= text.len() {
-                        let (from, to) = crate::render::rich_text::cluster_bounds(&text, o - 1);
-                        if to > o && crate::render::rich_text::is_emoji_cluster(&text[from..to]) { o = to; }
+                        o = o.max(crate::render::rich_text::next_cluster_boundary(&text, o - 1).min(len));
                     }
                     break;
                 }
@@ -914,12 +946,9 @@ impl SlideEditor {
                     continue;
                 }
                 if !mark(o) {
-                    // Back over the selector of an IVS to its base character.
-                    while o > 0 && selector_at(o) && !mark(o - 1) { o -= 1; }
-                    // The first character of a picture of several (K0066, M5).
+                    // Back to the first character of the cluster (the base of an IVS, of a combining mark, of a picture of several characters: K0066, M5).
                     if o < text.len() {
-                        let (from, to) = crate::render::rich_text::cluster_bounds(&text, o);
-                        if from < o && crate::render::rich_text::is_emoji_cluster(&text[from..to]) { o = from; }
+                        o = o.min(crate::render::rich_text::cluster_bounds(&text, o).0);
                     }
                     return FlowPos::new(pos.para, o);
                 }
@@ -1036,7 +1065,72 @@ impl SlideEditor {
     }
 
     /// Move the caret (and the selection's end when `extend`).
+    /// The arrow keys with shapes selected (their frame, not their text edited) move the floating ones, as Word's do, by what `shell::shape_nudge` says (GitHub issue #327, the Mac's report: the caret moved in
+    /// the text); with Shift they change the size about the centre. A shape in the line (not floating) does not move, as in Word. Returns whether it was one of those moves.
+    fn nudge_selected_shapes(&mut self, how: Move, extend: bool, cx: &mut Context<Self>) -> bool {
+        use crate::shell::shape_nudge as nudge;
+        // Ctrl and an arrow (the word moves of the text) is the same one pixel for a shape.
+        let (dx, dy, ctrl) = match how {
+            Move::Left => (-1, 0, false),
+            Move::Right => (1, 0, false),
+            Move::Up => (0, -1, false),
+            Move::Down => (0, 1, false),
+            Move::WordLeft => (-1, 0, true),
+            Move::WordRight => (1, 0, true),
+            _ => return false,
+        };
+        if !(self.shape_is_selected() && self.doc_state().is_some_and(|s| s.box_edit.is_none())) {
+            return false;
+        }
+        let keys = nudge::ArrowKeys { ctrl, shift: extend, alt: false };
+        let step = nudge::step_emu(nudge::Screen::Document, keys, false, self.current_zoom(), self.px_per_inch_at_100());
+        let selected: Vec<FlowPos> = self.all_selected_shapes().into_iter().map(|(_, _, at, _)| at).collect();
+        let commands: Vec<FlowCommand> = selected
+            .into_iter()
+            .filter_map(|at| {
+                let shape = self.shape_at(at)?;
+                let f = shape.floating.as_ref()?;
+                // "Snap to grid" on: the grid of the page (9 pt from the margins, Word's; a shape put by the page or by the margin has it, one put by a column or a paragraph has none).
+                let snap = if step.is_some() && !extend && !ctrl && crate::shell::settings_dialog::snap_to_grid() {
+                    let page = &self.flow()?.page;
+                    let line = |rel: &str, margin: i64| match rel {
+                        "margin" => Some(nudge::GridLines::Even { origin: 0, spacing: 9 * ibis_doc_model::EMU_PER_POINT }),
+                        "page" => Some(nudge::GridLines::Even { origin: margin, spacing: 9 * ibis_doc_model::EMU_PER_POINT }),
+                        _ => None,
+                    };
+                    line(&f.relative_h, page.left).zip(line(&f.relative_v, page.top)).map(|(xs, ys)| nudge::snap_delta(ibis_doc_model::EmuRect::new(f.offset_x, f.offset_y, shape.frame.width, shape.frame.height), dx, dy, &xs, &ys))
+                } else {
+                    None
+                };
+                match step {
+                    Some(_) if snap.is_some() => {
+                        let (mx, my) = snap.unwrap_or((0, 0));
+                        Some(FlowCommand::SetShapeGeometry { at, size: None, offset: Some((f.offset_x + mx, f.offset_y + my)) })
+                    }
+                    Some(step) => Some(FlowCommand::SetShapeGeometry { at, size: None, offset: Some((f.offset_x + dx * step, f.offset_y + dy * step)) }),
+                    None => {
+                        // Shift: the size changes about the centre; the offset follows the frame's corner.
+                        let frame = nudge::shift_frame(shape.frame, dx, dy);
+                        Some(FlowCommand::SetShapeGeometry {
+                            at,
+                            size: Some(ibis_doc_model::EmuSize { width: frame.width, height: frame.height }),
+                            offset: Some((f.offset_x + (frame.x - shape.frame.x), f.offset_y + (frame.y - shape.frame.y))),
+                        })
+                    }
+                }
+            })
+            .collect();
+        if commands.is_empty() {
+            return false;
+        }
+        self.run_flow(commands, cx);
+        true
+    }
+
     pub(crate) fn move_caret(&mut self, how: Move, extend: bool, cx: &mut Context<Self>) {
+        if self.nudge_selected_shapes(how, extend, cx) {
+            return;
+        }
         let Some((anchor, caret)) = self.text_selection() else {
             if let Some(start) = self.document_edge(false) {
                 self.set_caret(start, false, cx);
@@ -1597,23 +1691,29 @@ impl SlideEditor {
 
     pub fn doc_autocorrect_panel(&mut self, cx: &mut Context<Self>) -> Option<crate::shell::chrome::SidebarPanel> {
         self.doc_state()?.autocorrect.as_ref()?;
-        crate::shell::autocorrect::render_panel(
-            self,
-            crate::shell::autocorrect::PanelAccess {
-                get: |e| e.doc_state_mut().and_then(|s| s.autocorrect.as_mut()),
-                apply: |e, cx| {
-                    if let Some(p) = e.doc_state_mut().and_then(|s| s.autocorrect.take()) {
-                        crate::shell::autocorrect::set_settings(p.working);
-                    }
-                    cx.notify();
-                },
+        crate::shell::autocorrect::render_panel(self, Self::doc_autocorrect_access(), cx)
+    }
+
+    /// The autocorrect list as it is behind the form of an entry (K0134 P-26).
+    pub(crate) fn doc_autocorrect_list_panel(&mut self, cx: &mut Context<Self>) -> Option<crate::shell::chrome::SidebarPanel> {
+        self.doc_state()?.autocorrect.as_ref()?;
+        crate::shell::autocorrect::render_list_panel(self, Self::doc_autocorrect_access(), cx)
+    }
+
+    fn doc_autocorrect_access() -> crate::shell::autocorrect::PanelAccess {
+        crate::shell::autocorrect::PanelAccess {
+            get: |e| e.doc_state_mut().and_then(|s| s.autocorrect.as_mut()),
+            apply: |e, cx| {
+                if let Some(p) = e.doc_state_mut().and_then(|s| s.autocorrect.take()) {
+                    crate::shell::autocorrect::set_settings(p.working);
+                }
+                cx.notify();
             },
-            cx,
-        )
+        }
     }
 
     pub(crate) fn type_text(&mut self, text: &str, cx: &mut Context<Self>) {
-        if self.doc_state().is_some_and(|s| s.shape_selected && s.box_edit.is_none())
+        if (self.shape_is_selected() && self.doc_state().is_some_and(|s| s.box_edit.is_none()))
             && self.text_box_at_caret().is_some_and(|i| i.has_text)
         {
             self.mutate_active_shape_text(
@@ -1721,43 +1821,9 @@ impl SlideEditor {
                 if let Some(level) = heading_level {
                     let style_name = format!("heading {level}");
                     let mut commands = vec![FlowCommand::Delete { from: FlowPos::new(start.para, 0), to: start }];
-                    let style_id = if let Some(existing) = doc.styles.paragraph_style_named(&style_name) {
-                        existing.to_string()
-                    } else {
-                        let id = format!("Heading{level}");
-                        if !doc.styles.styles.contains_key(&id) {
-                            let size_pt = match level { 1 => 20.0, 2 => 16.0, 3 => 13.5, 4 => 12.0, 5 => 11.0, _ => 10.5 };
-                            let size_hp = (size_pt * 100.0) as u32;
-                            commands.push(FlowCommand::SetStyle {
-                                id: id.clone(),
-                                style: Some(ibis_doc_model::FlowStyle {
-                                    name: style_name,
-                                    kind: ibis_doc_model::StyleKind::Paragraph,
-                                    based_on: doc.styles.default_paragraph.clone(),
-                                    next: doc.styles.default_paragraph.clone(),
-                                    quick: true,
-                                    ui_priority: Some(9),
-                                    auto_update: false,
-                                    conditional: Vec::new(),
-                                    num_id: None,
-                                    para: ibis_doc_model::ParaFormat {
-                                        before: Some(12 * 12_700),
-                                        after: Some(4 * 12_700),
-                                        keep_next: Some(true),
-                                        keep_lines: Some(true),
-                                        ..ibis_doc_model::ParaFormat::default()
-                                    },
-                                    run: ibis_doc_model::RunFormat {
-                                        bold: Some(true),
-                                        size: Some(size_hp),
-                                        cs_size: Some(size_hp),
-                                        ..ibis_doc_model::RunFormat::default()
-                                    },
-                                }),
-                            });
-                        }
-                        id
-                    };
+                    // The heading the document has, or Word's definition of it written into the document (K0144; not values written here).
+                    let Some((added, style_id)) = ibis_formats::builtin_styles::ensure(&doc.styles, &style_name) else { return };
+                    commands.extend(added.into_iter().map(|(id, style)| FlowCommand::SetStyle { id, style: Some(style) }));
                     commands.push(FlowCommand::SetParagraphFormat { first: start.para, last: start.para, change: ParaChange::Style(Some(style_id)) });
                     if self.run_flow(commands, cx) {
                         self.set_caret(FlowPos::new(start.para, 0), false, cx);
@@ -1765,51 +1831,8 @@ impl SlideEditor {
                     return;
                 } else if m == ">" {
                     let mut commands = vec![FlowCommand::Delete { from: FlowPos::new(start.para, 0), to: start }];
-                    let quote_id = if let Some(existing) = doc.styles.paragraph_style_named("quote") {
-                        existing.to_string()
-                    } else {
-                        let id = "Quote".to_string();
-                        if !doc.styles.styles.contains_key(&id) {
-                            commands.push(FlowCommand::SetStyle {
-                                id: id.clone(),
-                                style: Some(ibis_doc_model::FlowStyle {
-                                    name: "Quote".to_string(),
-                                    kind: ibis_doc_model::StyleKind::Paragraph,
-                                    based_on: doc.styles.default_paragraph.clone(),
-                                    next: doc.styles.default_paragraph.clone(),
-                                    quick: true,
-                                    ui_priority: Some(29),
-                                    auto_update: false,
-                                    conditional: Vec::new(),
-                                    num_id: None,
-                                    para: ibis_doc_model::ParaFormat {
-                                        left: Some(228_600),
-                                        before: Some(6 * 12_700),
-                                        after: Some(6 * 12_700),
-                                        borders: [
-                                            None,
-                                            None,
-                                            None,
-                                            Some(Some(ibis_doc_model::FlowBorder {
-                                                style: ibis_doc_model::BorderStyle::Single,
-                                                width: 18,
-                                                color: ibis_doc_model::Rgb::from_rgb(0x4f, 0x81, 0xbd),
-                                                space: 8,
-                                                art: None,
-                                            })),
-                                        ],
-                                        ..ibis_doc_model::ParaFormat::default()
-                                    },
-                                    run: ibis_doc_model::RunFormat {
-                                        italic: Some(true),
-                                        color: Some(ibis_doc_model::Rgb::from_rgb(0x40, 0x40, 0x40)),
-                                        ..ibis_doc_model::RunFormat::default()
-                                    },
-                                }),
-                            });
-                        }
-                        id
-                    };
+                    let Some((added, quote_id)) = ibis_formats::builtin_styles::ensure(&doc.styles, "quote") else { return };
+                    commands.extend(added.into_iter().map(|(id, style)| FlowCommand::SetStyle { id, style: Some(style) }));
                     commands.push(FlowCommand::SetParagraphFormat { first: start.para, last: start.para, change: ParaChange::Style(Some(quote_id)) });
                     if self.run_flow(commands, cx) {
                         self.set_caret(FlowPos::new(start.para, 0), false, cx);
@@ -1822,7 +1845,7 @@ impl SlideEditor {
         let inline_autoformat = (!replacing && !track && breaks == 0 && typed == 1 && prompt_start.is_none() && !self.doc_state().is_some_and(|s| s.autocorrect_off) && crate::shell::autocorrect::settings().auto_lists)
             .then(|| {
                 let ch = text.chars().next()?;
-                if !matches!(ch, '*' | '~' | '`') {
+                if !matches!(ch, '*' | '_' | '~' | '`') {
                     return None;
                 }
                 let p = flow_command::paragraph(doc, start.para)?;
@@ -1837,34 +1860,47 @@ impl SlideEditor {
             let before: String = p.text().chars().take(start.offset).collect();
             crate::shell::autocorrect::settings().correct_typing(&before, text.chars().next()?)
         }).flatten();
-        if let Some((delim_len, inner_start_char, inner_end_char, change)) = inline_autoformat {
+        if let Some((delim_len, inner_start_char, inner_end_char, changes)) = inline_autoformat {
             let open_start = inner_start_char - delim_len;
             let close_prefix_start = inner_end_char;
             let content_len = inner_end_char - inner_start_char;
-            let mut inline_cmds = Vec::new();
-            if close_prefix_start < start.offset {
-                inline_cmds.push(FlowCommand::Delete {
-                    from: FlowPos::new(start.para, close_prefix_start),
-                    to: start,
-                });
+            // What is typed after the closing marker has the format the opening marker was typed in, not the converted text's (GitHub issue #329: it stayed bold, struck, or in the code font).
+            let restore = flow_command::paragraph(doc, start.para).map(|p| {
+                let (format, char_style, _) = p.format_at(open_start + 1);
+                InsertFormat { format, char_style }
+            });
+            // The closing character is typed as any other, in a step of its own; the conversion is the step after it, so that one undo gives back the markers as typed (`**test**`) and the next the text
+            // before the last of them, as Word's autoformat does (GitHub issue #329 T8).
+            if !self.run_flow(vec![FlowCommand::InsertText { at: start, text: text.clone(), format: format.clone() }], cx) {
+                return;
             }
+            let mut inline_cmds = Vec::new();
+            inline_cmds.push(FlowCommand::Delete {
+                from: FlowPos::new(start.para, close_prefix_start),
+                to: FlowPos::new(start.para, start.offset + 1),
+            });
             inline_cmds.push(FlowCommand::Delete {
                 from: FlowPos::new(start.para, open_start),
                 to: FlowPos::new(start.para, inner_start_char),
             });
-            inline_cmds.push(FlowCommand::SetRunFormat {
-                from: FlowPos::new(start.para, open_start),
-                to: FlowPos::new(start.para, open_start + content_len),
-                change,
-            });
+            for change in changes {
+                inline_cmds.push(FlowCommand::SetRunFormat {
+                    from: FlowPos::new(start.para, open_start),
+                    to: FlowPos::new(start.para, open_start + content_len),
+                    change,
+                });
+            }
             if self.run_flow(inline_cmds, cx) {
                 self.set_caret(FlowPos::new(start.para, open_start + content_len), false, cx);
                 if let Some(state) = self.doc_state_mut() {
-                    state.pending = format;
+                    state.pending = restore.or(format);
                 }
                 self.scroll_to_caret(cx);
                 return;
             }
+            // (The typed character is in: the caret goes after it.)
+            self.set_caret(FlowPos::new(start.para, start.offset + 1), false, cx);
+            return;
         }
         if let Some((length, ref to)) = replacement {
             commands.push(FlowCommand::InsertText { at: start, text: text.clone(), format: format.clone() });
@@ -2031,7 +2067,7 @@ impl SlideEditor {
     pub(crate) fn insert_page_break(&mut self, cx: &mut Context<Self>) {
         let simple = self.ordered_selection().is_some_and(|(a, b)| a == b)
             && !self.has_extra_selections()
-            && !self.doc_state().is_some_and(|s| s.shape_selected || s.box_edit.is_some())
+            && !(self.shape_is_selected() || self.doc_state().is_some_and(|s| s.box_edit.is_some()))
             && self.flow().is_some_and(|d| !d.track_changes);
         let Some((start, _)) = self.ordered_selection() else { return };
         let parts = simple.then(|| {
@@ -3161,17 +3197,38 @@ impl SlideEditor {
         let id = match name {
             Some(n) => match self.flow().and_then(|d| d.styles.paragraph_style_named(n).map(str::to_string)) {
                 Some(id) => Some(id),
-                None => return,
+                // A style Word has and the document does not (Heading 4, Quote...): its definition is written into the document as Word defines it, and applied, as one edit (K0144).
+                None => return self.apply_builtin_style(n, cx),
             },
             None => None,
         };
         self.apply_style(id, cx);
     }
 
+    /// Apply the built-in style `name` that the document lacks: the definitions it needs (`ibis_formats::builtin_styles`, the data Word's own definitions were measured into) and the style on the paragraphs
+    /// of the selection are one `run_flow`, so one undo takes both back. Nothing happens for a name that is not a built-in style (or that the document has: that is `apply_named_style`).
+    pub(crate) fn apply_builtin_style(&mut self, name: &str, cx: &mut Context<Self>) {
+        if self.active_shape_text_target().is_some() {
+            return;
+        }
+        let Some((added, id)) = self.flow().and_then(|d| ibis_formats::builtin_styles::missing_for(&d.styles, name)) else { return };
+        let keep = self.text_selection();
+        let mut commands: Vec<FlowCommand> = added.into_iter().map(|(id, style)| FlowCommand::SetStyle { id, style: Some(style) }).collect();
+        commands.extend(self.selected_paragraph_format_commands(ParaChange::Style(Some(id))));
+        let ran = self.run_flow(commands, cx);
+        if let (true, Some((a, c)), Some(state)) = (ran, keep, self.doc_state_mut()) {
+            state.anchor = (a != c).then_some(a);
+            state.caret = Some(c);
+        }
+    }
+
     /// Backspace (`forward` false) or Delete.
     pub fn delete_char(&mut self, forward: bool, cx: &mut Context<Self>) {
-        if self.doc_state().is_some_and(|s| s.shape_selected && s.box_edit.is_none() && s.selected_shapes.len() > 1) {
-            let mut shapes: Vec<FlowPos> = self.all_selected_shapes().into_iter().map(|(_, _, at, _)| at).collect();
+        // A shape (or several) selected, not its text being edited: Backspace and Delete take the selected shapes away, as the other keys of the selection do (GitHub issue #327: Backspace took
+        // the character before the shape's anchor, so a shape of the mouse's selection stayed and the one before it, or a letter, went).
+        let selected: Vec<FlowPos> = if self.shape_is_selected() && self.doc_state().is_some_and(|s| s.box_edit.is_none()) { self.all_selected_shapes().into_iter().map(|(_, _, at, _)| at).collect() } else { Vec::new() };
+        if !selected.is_empty() {
+            let mut shapes: Vec<FlowPos> = selected;
             if let Some(doc) = self.flow() {
                 shapes.sort_by_key(|pos| {
                     let p_idx = doc.body.iter().position(|b| matches!(b, Block::Paragraph(p) if p.id == pos.para)).unwrap_or(0);
@@ -3232,12 +3289,22 @@ impl SlideEditor {
         }
         let other = self.step(start, forward);
         let (mut a, mut b) = if forward { (start, other) } else { (other, start) };
+        // Backspace leaves what Word's leaves: a flag's first regional indicator, a base without its last combining mark (`rich_text::backspace_boundary`).
+        if !forward && a.para == b.para && b.offset > a.offset + 1 && let Some(p) = self.paragraph_of(b.para) {
+            let t: Vec<char> = p.text().chars().collect();
+            // The end of the character to take is the end of the visible one after `a`: deleted or hidden text between it and the caret (`step` passed over it) is left, and is not
+            // what the character before the caret is (Backspace after a tracked deletion hid the text took the deletion's last letter).
+            let visible_end = self.step(a, true).offset.min(b.offset);
+            if visible_end <= t.len() {
+                a.offset = a.offset.max(crate::render::rich_text::backspace_boundary(&t, visible_end));
+            }
+        }
         // Delete the visible character, keeping the invisible marks/history
         // that movement passed over. Apply this to tracked deletions as well.
         let one_cluster = a.para == b.para && self.paragraph_of(a.para).is_some_and(|p| {
             let t: Vec<char> = p.text().chars().skip(a.offset).take(b.offset.saturating_sub(a.offset)).collect();
             // One picture is one character (K0066 M5): a family (ZWJ), a flag, a skin tone, a keycap, a tag flag go all at once.
-            t.len() > 1 && (t[1..].iter().all(|&c| crate::render::rich_text::is_variation_selector(c)) || crate::render::rich_text::is_emoji_cluster(&t))
+            t.len() > 1 && crate::render::rich_text::cluster_bounds(&t, 0).1 == t.len()
         });
         if a.para == b.para && b.offset > a.offset + 1 && !one_cluster {
             if forward { a.offset = b.offset - 1; } else { b.offset = a.offset + 1; }
@@ -4116,7 +4183,7 @@ impl SlideEditor {
         let keep = self.text_selection();
         let pair = self.drop_cap_pair(start.para);
         let Some(doc) = self.flow() else { return };
-        if doc.track_changes || self.doc_state().is_some_and(|s| s.box_edit.is_some() || s.shape_selected) {
+        if doc.track_changes || (self.shape_is_selected() || self.doc_state().is_some_and(|s| s.box_edit.is_some())) {
             return;
         }
         // The position `pos` has afterwards: `moved(frame_id, body_id, frame_len)` for a pair put together or split.
@@ -4262,15 +4329,21 @@ impl SlideEditor {
             return;
         }
         let keep = self.text_selection();
-        let keep_multi = self.doc_state().map(|s| s.selected_shapes.clone()).unwrap_or_default();
-        let was_selected = self.doc_state().is_some_and(|s| s.shape_selected);
+        let keep_multi = self.selected_flow_shapes();
+        let was_selected = self.shape_is_selected();
         let box_edit_backup = self.doc_state_mut().and_then(|s| s.box_edit.take());
         if self.run_flow(commands, cx) {
             if let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut()) {
                 state.anchor = Some(a);
                 state.caret = Some(c);
-                state.shape_selected = was_selected;
-                state.selected_shapes = keep_multi;
+            }
+            if was_selected {
+                // The shapes stay selected where they are; one whose anchor moved is found again at the caret.
+                let placed: Vec<FlowPos> = keep_multi.iter().copied().filter(|&p| self.floating_text_box_frame_of(p).is_some()).collect();
+                self.select_flow_shapes(&placed);
+                if placed.is_empty() {
+                    self.select_shape_at_caret();
+                }
             }
             if let Some(state) = self.doc_state_mut().and_then(|s| s.text_box.as_mut()) {
                 state.anchor = anchor;
@@ -4344,7 +4417,7 @@ impl SlideEditor {
     }
 
     pub(crate) fn copy_text(&mut self, cx: &mut Context<Self>) {
-        if self.doc_state().is_some_and(|s|s.shape_selected && s.box_edit.is_none()){
+        if self.shape_is_selected() && self.doc_state().is_some_and(|s| s.box_edit.is_none()) {
             let shapes:Vec<_>=self.all_selected_shapes().into_iter().filter_map(|(_,_,at,_)|self.shape_at(at).cloned()).collect();
             if self.copy_office_shapes(&shapes,cx){return;}
         }
@@ -4365,7 +4438,9 @@ impl SlideEditor {
 
     pub(crate) fn cut_text(&mut self, cx: &mut Context<Self>) {
         if let Some((start,end)) = self.ordered_selection() && self.reject_hidden_history_range(start,end,cx) { return; }
-        if !self.has_selection() {
+        // A shape selected (its frame, not its text being edited) is cut as a selection is (GitHub issue #327: nothing was cut).
+        let shape_selected = (self.shape_is_selected() && self.doc_state().is_some_and(|s| s.box_edit.is_none())) && !self.all_selected_shapes().is_empty();
+        if !self.has_selection() && !shape_selected {
             return;
         }
         self.copy_text(cx);
@@ -4451,7 +4526,7 @@ impl SlideEditor {
                 let Some(path) = paths.into_iter().next() else { return };
                 let probe = path.clone();
                 let statute = cx.background_executor().spawn(async move {
-                    SlideEditor::is_law_comparison_file(&probe)
+                    BaseEditor::is_law_comparison_file(&probe)
                 }).await;
                 this.update_in(cx, |this, window, cx| {
                     if statute {
@@ -4486,8 +4561,14 @@ impl SlideEditor {
     }
 
     /// The changes from the document in the file at `path` to this one, as tracked changes.
-    pub(crate) fn compare_with_file(&mut self, path: &std::path::Path, cx: &mut Context<Self>) {
-        let original = std::fs::read(path).ok().and_then(|data| ibis_odf::read(&data).ok()).and_then(|p| p.flow);
+    pub fn compare_with_file(&mut self, path: &std::path::Path, cx: &mut Context<Self>) {
+        let data = std::fs::read(path).ok();
+        #[cfg(not(target_family = "wasm"))] // the web build has no read_file (no protected files are opened there)
+        if let Some(message) = data.as_deref().and_then(crate::shell::read_file::protected_message) {
+            self.status = Some(message.into());
+            return cx.notify();
+        }
+        let original = data.and_then(|data| ibis_odf::read(&data).ok()).and_then(|p| p.flow);
         let Some(original) = original else {
             self.status = Some(crate::shell::i18n::text("docx.merge-panel.cannot-read-file").into());
             return cx.notify();
@@ -4558,8 +4639,14 @@ impl SlideEditor {
     }
 
     /// Combines the document in the file at `path` with this one, merging revisions and comments.
-    pub(crate) fn combine_with_file(&mut self, path: &std::path::Path, cx: &mut Context<Self>) {
-        let other = std::fs::read(path).ok().and_then(|data| ibis_odf::read(&data).ok()).and_then(|p| p.flow);
+    pub fn combine_with_file(&mut self, path: &std::path::Path, cx: &mut Context<Self>) {
+        let data = std::fs::read(path).ok();
+        #[cfg(not(target_family = "wasm"))] // the web build has no read_file (no protected files are opened there)
+        if let Some(message) = data.as_deref().and_then(crate::shell::read_file::protected_message) {
+            self.status = Some(message.into());
+            return cx.notify();
+        }
+        let other = data.and_then(|data| ibis_odf::read(&data).ok()).and_then(|p| p.flow);
         let Some(other) = other else {
             self.status = Some(crate::shell::i18n::text("docx.merge-panel.cannot-read-file").into());
             return cx.notify();
@@ -4588,7 +4675,7 @@ impl SlideEditor {
         }
     }
 
-    /// The shapes of a paste in Office's clipboard format (`SlideEditor::paste_office_shapes`) put at the caret: one
+    /// The shapes of a paste in Office's clipboard format (`BaseEditor::paste_office_shapes`) put at the caret: one
     /// stays in the line; several float, each where it was from the others.
     pub(crate) fn paste_shapes_at_caret(&mut self, shapes: Vec<ibis_doc_model::Shape>, cx: &mut Context<Self>) -> bool {
         let Some((_, caret)) = self.text_selection() else {
@@ -4597,19 +4684,29 @@ impl SlideEditor {
         let multiple = shapes.len() > 1;
         let left = shapes.iter().map(|s| s.frame.x).min().unwrap_or(0);
         let top = shapes.iter().map(|s| s.frame.y).min().unwrap_or(0);
+        // A pasted shape is a shape of its own (GitHub issue #327): an id the document does not have (the clipboard's shapes keep the ids they had, and two shapes of one id are taken for each
+        // other: the one clicked was the other), and in front of the others, floating as a shape inserted is, so it can be selected, moved and deleted as Word's pasted shape (Word's COM:
+        // a pasted shape floats, in front, at the place of the copied one, and is the selection). One that stayed in the line could not be selected at all.
+        let (first_id, first_height) = self.flow().map_or((1, 1), |d| (d.new_shape_id(), ibis_doc_model::flow_command::next_floating_relative_height(d)));
+        let count = shapes.len();
         let commands = shapes
             .into_iter()
             .enumerate()
             .map(|(i, mut shape)| {
-                shape.floating = multiple.then(|| ibis_doc_model::FloatingAnchor {
-                    offset_x: shape.frame.x - left,
-                    offset_y: shape.frame.y - top,
-                    relative_h: "column".into(),
-                    relative_v: "paragraph".into(),
-                    wrap: "none".into(),
-                    allow_overlap: true,
-                    relative_height: i as u32,
-                    ..Default::default()
+                shape.id = ibis_doc_model::ShapeId(first_id + i as u64);
+                shape.floating = Some(if multiple {
+                    ibis_doc_model::FloatingAnchor {
+                        offset_x: shape.frame.x - left,
+                        offset_y: shape.frame.y - top,
+                        relative_h: "column".into(),
+                        relative_v: "paragraph".into(),
+                        wrap: "none".into(),
+                        allow_overlap: true,
+                        relative_height: first_height + i as u32,
+                        ..Default::default()
+                    }
+                } else {
+                    ibis_doc_model::FloatingAnchor { wrap: "square".into(), relative_height: first_height, ..Default::default() }
                 });
                 FlowCommand::InsertField {
                     at: FlowPos::new(caret.para, caret.offset + i),
@@ -4617,7 +4714,19 @@ impl SlideEditor {
                 }
             })
             .collect();
-        self.run_flow(commands, cx)
+        if !self.run_flow(commands, cx) {
+            return false;
+        }
+        // The pasted shape is the selection (Word: the shape range of the paste), the caret after it as for an inserted one.
+        if count == 1 {
+            self.set_caret(FlowPos::new(caret.para, caret.offset + 1), false, cx);
+            if let Some(state) = self.doc_state_mut() {
+                state.box_edit = None;
+            }
+            self.select_shape(caret, &[]);
+        }
+        cx.notify();
+        true
     }
 
     /// A picture another app copied (the clipboard holds an image and no text) pasted at the caret.
@@ -4692,7 +4801,7 @@ pub(crate) enum Move {
 /// Tables: what the caret is in, and the table commands of the menus and
 /// the toolbar.
 #[ibis_office_macros::editor_ext(EditingExt2)]
-impl SlideEditor {
+impl BaseEditor {
     /// The table, row and cell the caret is in (the innermost table).
     pub fn table_at_caret(&self) -> Option<(u32, usize, usize)> {
         let (_, caret) = self.text_selection()?;
@@ -4869,7 +4978,9 @@ impl SlideEditor {
             })
             .unwrap_or(cell);
         let caret = self.text_selection().map(|(_, c)| c);
-        self.run_flow(vec![FlowCommand::EditTable { table, edit: edit(row, cell, column) }], cx);
+        // #355: a command on the cell the caret is in goes to every cell the selection covers (a row, a column, a rectangle of cells), in this one place.
+        let edit = self.on_selected_cells(table, edit(row, cell, column));
+        self.run_flow(vec![FlowCommand::EditTable { table, edit }], cx);
         // The caret stays if its paragraph does; else it goes to the start.
         if let Some(c) = caret
             && self.flow().is_some_and(|d| flow_command::paragraph(d, c.para).is_none())
@@ -4877,6 +4988,50 @@ impl SlideEditor {
         {
             self.set_caret(start, false, cx);
         }
+    }
+
+    /// The cells (row, cell index) of the table the selection covers: the rectangle of grid columns and rows between the cell the selection starts in and the one it ends in (a
+    /// row or column chosen by 選択, cells dragged over, the whole table), or just the caret's cell when the selection is within one cell. `None` outside a table.
+    pub(crate) fn selected_table_cells(&self) -> Option<(u32, Vec<(usize, usize)>)> {
+        let (anchor, caret) = self.text_selection()?;
+        let doc = self.flow()?;
+        let (Container::Cell { table, row, cell }, _) = flow_command::locate(doc, caret.para)? else { return None };
+        let (r0, c0) = match flow_command::locate(doc, anchor.para) {
+            Some((Container::Cell { table: t, row, cell }, _)) if t == table => (row, cell),
+            _ => (row, cell),
+        };
+        let t = doc.body.iter().chain(doc.header.iter()).chain(doc.footer.iter()).find_map(|b| find_table(b, table))?;
+        let grid = |r: usize, c: usize| -> Option<(usize, usize)> {
+            let cells = &t.rows.get(r)?.cells;
+            let start: usize = cells.get(..c)?.iter().map(|x| x.span.max(1) as usize).sum();
+            Some((start, start + cells.get(c)?.span.max(1) as usize))
+        };
+        let (a, b) = (grid(r0, c0)?, grid(row, cell)?);
+        let (lo, hi) = (a.0.min(b.0), a.1.max(b.1));
+        let mut out = Vec::new();
+        for r in r0.min(row)..=r0.max(row) {
+            for c in 0..t.rows.get(r)?.cells.len() {
+                let (s, e) = grid(r, c)?;
+                if s < hi && e > lo {
+                    out.push((r, c));
+                }
+            }
+        }
+        Some((table, out))
+    }
+
+    /// `edit`, a command on the caret's cell (`cells: [that cell]`), made for every selected cell: shading, vertical alignment, text direction, margins, no-wrap.
+    fn on_selected_cells(&self, table: u32, mut edit: ibis_doc_model::TableEdit) -> ibis_doc_model::TableEdit {
+        use ibis_doc_model::TableEdit as E;
+        let Some((t, selected)) = self.selected_table_cells() else { return edit };
+        if t != table || selected.len() < 2 {
+            return edit;
+        }
+        match &mut edit {
+            E::Shading { cells, .. } | E::Anchor { cells, .. } | E::Direction { cells, .. } | E::Margins { cells, .. } | E::NoWrap { cells, .. } => *cells = selected,
+            _ => {}
+        }
+        edit
     }
 
     pub(crate) fn delete_table(&mut self, cx: &mut Context<Self>) {
@@ -4956,6 +5111,7 @@ impl SlideEditor {
 }
 
 fn collect_block_paragraphs(blocks: &[Block]) -> Vec<u32> {
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn walk(blocks: &[Block], out: &mut Vec<u32>) {
         for b in blocks {
             match b {
@@ -4976,6 +5132,7 @@ fn collect_block_paragraphs(blocks: &[Block]) -> Vec<u32> {
 }
 
 /// Table `id` in or under `block`.
+// limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
 fn find_table(block: &Block, id: u32) -> Option<&ibis_doc_model::FlowTable> {
     let Block::Table(t) = block else { return None };
     if t.id == id {
@@ -5092,7 +5249,7 @@ pub(crate) fn picture_pixels(data: &[u8]) -> Option<(u32, u32)> {
 
 /// Pictures.
 #[ibis_office_macros::editor_ext(EditingExt3)]
-impl SlideEditor {
+impl BaseEditor {
     /// Insert the picture in `data` at the caret: its size at 96 pixels an
     /// inch, made smaller to fit the text's width (as Word does).
     pub fn doc_insert_picture(&mut self, data: Vec<u8>, format: ibis_doc_model::MediaFormat, cx: &mut Context<Self>) {
@@ -5271,7 +5428,7 @@ pub(crate) enum PageBorderPreset {
 
 /// Page setup.
 #[ibis_office_macros::editor_ext(EditingExt4)]
-impl SlideEditor {
+impl BaseEditor {
     /// The section the caret is in (the paragraph that ends it; 0 for the
     /// last), in the body or in a section's header or footer.
     pub(crate) fn caret_section(&self) -> u32 {
@@ -6301,7 +6458,7 @@ pub(crate) const DOCX_THEME_EFFECTS_PRESETS: [DocxThemeEffectPreset; 10] = [
 
 /// Section breaks.
 #[ibis_office_macros::editor_ext(EditingExt5)]
-impl SlideEditor {
+impl BaseEditor {
     /// 挿入 > セクション区切り: the paragraph is split at the caret, and a
     /// section ends with its first half.
     pub(crate) fn can_insert_section_break(&self) -> bool {
@@ -6329,7 +6486,7 @@ impl SlideEditor {
 
 /// Headers, footers and page numbers.
 #[ibis_office_macros::editor_ext(EditingExt6)]
-impl SlideEditor {
+impl BaseEditor {
     /// 挿入 > ヘッダーとフッター: the caret into the header (made if the
     /// document has none).
     /// The caret into the header or footer of `kind` the caret's section
@@ -6405,7 +6562,7 @@ impl SlideEditor {
     /// document lacks it (DOCX-HEADER-014).
     pub(crate) fn add_header_commands(&self, footer: bool) -> Vec<FlowCommand> {
         let mut commands = Vec::new();
-        if let Some((id, style)) = self.flow().and_then(|d| flow_command::missing_header_footer_style(&d.styles, footer)) {
+        for (id, style) in self.flow().map(|d| ibis_formats::builtin_styles::missing_header_footer_styles(&d.styles, footer)).unwrap_or_default() {
             commands.push(FlowCommand::SetStyle { id, style: Some(style) });
         }
         commands.push(FlowCommand::AddHeader { footer });
@@ -6545,6 +6702,7 @@ fn marked(doc: &FlowDocument) -> Marked {
     if doc.footnotes.is_empty() && doc.endnotes.is_empty() && doc.comments.is_empty() {
         return out;
     }
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn walk(blocks: &[Block], notes: &mut std::collections::HashSet<(bool, u32)>, marks: &mut std::collections::HashMap<u32, [bool; 3]>) {
         for b in blocks {
             match b {
@@ -6573,7 +6731,7 @@ fn marked(doc: &FlowDocument) -> Marked {
 
 /// Tables of contents, links to bookmarks, and the outline.
 #[ibis_office_macros::editor_ext(EditingExt7)]
-impl SlideEditor {
+impl BaseEditor {
     /// 見出しに番号を付ける: the heading styles numbered 1 / 1.1 / 1.1.1 (one
     /// step of undo).
     pub(crate) fn number_headings(&mut self, cx: &mut Context<Self>) {
@@ -7011,7 +7169,7 @@ impl SlideEditor {
         cx: &mut Context<Self>,
     ) {
         let Some((start, _)) = self.ordered_selection() else { return };
-        let Some((commands, _)) = self.flow().and_then(|d| flow_command::insert_caption_in_chapter(d, start.para, label, text, format, exclude_label, chapter)) else { return };
+        let Some((commands, _)) = self.flow().and_then(|d| flow_command::insert_caption_in_chapter(d, start.para, label, text, format, exclude_label, chapter, &ibis_formats::builtin_styles::missing_caption_styles(&d.styles))) else { return };
         let new_id = self.flow().map(|d| d.new_id());
         if self.run_flow(commands, cx) {
             self.update_fields(true, cx);
@@ -7101,6 +7259,7 @@ impl SlideEditor {
         accept: bool,
         filter: Option<&std::collections::BTreeSet<String>>,
     ) -> Option<Vec<FlowCommand>> {
+        // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
         fn contains(blocks: &[Block], id: u32) -> bool {
             blocks.iter().any(|b| match b {
                 Block::Paragraph(p) => p.id == id,
@@ -7305,7 +7464,7 @@ impl SlideEditor {
     /// the one starting there) as one step, defining the styles it uses
     /// (`toc 1` …) the document lacks first. Whether it did.
     fn run_toc(&mut self, before: u32, replace: bool, instruction: &flow_command::TocInstruction, cx: &mut Context<Self>) -> bool {
-        let missing = self.flow().map(|d| flow_command::missing_toc_styles_for_levels(&d.styles, instruction.all_levels())).unwrap_or_default();
+        let missing = self.flow().map(|d| ibis_formats::builtin_styles::missing_toc_styles_for_levels(&d.styles, instruction.all_levels())).unwrap_or_default();
         let styled = !missing.is_empty();
         if styled && !self.run_flow(missing.into_iter().map(|(id, s)| FlowCommand::SetStyle { id, style: Some(s) }).collect(), cx) {
             return false;
@@ -7351,7 +7510,7 @@ impl SlideEditor {
         if flow_command::locate(doc, start.para).map(|l| l.0) != Some(Container::Body) {
             return;
         }
-        let missing = flow_command::missing_toc_styles_for_levels(&doc.styles, [1, 2, 3]);
+        let missing = ibis_formats::builtin_styles::missing_toc_styles_for_levels(&doc.styles, [1, 2, 3]);
         let styled = !missing.is_empty();
         if styled && !self.run_flow(missing.into_iter().map(|(id, s)| FlowCommand::SetStyle { id, style: Some(s) }).collect(), cx) {
             return;
@@ -7619,12 +7778,10 @@ impl SlideEditor {
     }
 
     fn run_table_of_figures(&mut self, before: u32, replace: bool, label: &str, cx: &mut Context<Self>) -> Option<u32> {
-        let missing = self.flow().and_then(|d| flow_command::missing_table_of_figures_style(&d.styles));
-        let styled = missing.is_some();
-        if let Some((id, s)) = missing {
-            if !self.run_flow(vec![FlowCommand::SetStyle { id, style: Some(s) }], cx) {
-                return None;
-            }
+        let missing = self.flow().map(|d| ibis_formats::builtin_styles::missing_table_of_figures_styles(&d.styles)).unwrap_or_default();
+        let styled = !missing.is_empty();
+        if styled && !self.run_flow(missing.into_iter().map(|(id, s)| FlowCommand::SetStyle { id, style: Some(s) }).collect(), cx) {
+            return None;
         }
         let Some(command) = self.table_of_figures_command(before, replace, label) else {
             return if styled { Some(before) } else { None };
@@ -7840,8 +7997,8 @@ impl SlideEditor {
 
     /// 編集記号の表示／非表示をトグル切替する（¶ボタン）。
     pub(crate) fn toggle_formatting_marks(&mut self, cx: &mut Context<Self>) {
-        { let prefs = self.doc_prefs_mut(); prefs.formatting_marks_open = !prefs.formatting_marks_open; }
-        let show_hidden = self.doc_prefs().formatting_marks_options.is_hidden_text_visible(self.doc_prefs().formatting_marks_open);
+        self.edit_marks(|open, _| *open = !*open);
+        let show_hidden = self.marks_show_hidden();
         self.resources.markup_view.show_hidden_text = show_hidden;
         self.relayout_now(cx);
         cx.notify();
@@ -7988,44 +8145,44 @@ impl SlideEditor {
 
     /// スペース記号の表示をトグル切替 (DOCX-OPTIONS-008).
     pub(crate) fn toggle_show_spaces(&mut self, cx: &mut Context<Self>) {
-        { let prefs = self.doc_prefs_mut(); prefs.formatting_marks_options.show_spaces = !prefs.formatting_marks_options.show_spaces; }
+        self.edit_marks(|_, o| o.show_spaces = !o.show_spaces);
         cx.notify();
     }
 
     /// タブ記号の表示をトグル切替 (DOCX-OPTIONS-008).
     pub(crate) fn toggle_show_tabs(&mut self, cx: &mut Context<Self>) {
-        { let prefs = self.doc_prefs_mut(); prefs.formatting_marks_options.show_tabs = !prefs.formatting_marks_options.show_tabs; }
+        self.edit_marks(|_, o| o.show_tabs = !o.show_tabs);
         cx.notify();
     }
 
     /// 段落記号の表示をトグル切替 (DOCX-OPTIONS-008).
     pub(crate) fn toggle_show_paragraph_marks(&mut self, cx: &mut Context<Self>) {
-        { let prefs = self.doc_prefs_mut(); prefs.formatting_marks_options.show_paragraph_marks = !prefs.formatting_marks_options.show_paragraph_marks; }
+        self.edit_marks(|_, o| o.show_paragraph_marks = !o.show_paragraph_marks);
         cx.notify();
     }
 
     /// 改行記号の表示をトグル切替 (DOCX-OPTIONS-008).
     pub(crate) fn toggle_show_line_breaks(&mut self, cx: &mut Context<Self>) {
-        { let prefs = self.doc_prefs_mut(); prefs.formatting_marks_options.show_line_breaks = !prefs.formatting_marks_options.show_line_breaks; }
+        self.edit_marks(|_, o| o.show_line_breaks = !o.show_line_breaks);
         cx.notify();
     }
 
     /// 任意指定のハイフンの表示をトグル切替 (DOCX-OPTIONS-008).
     pub(crate) fn toggle_show_optional_hyphens(&mut self, cx: &mut Context<Self>) {
-        { let prefs = self.doc_prefs_mut(); prefs.formatting_marks_options.show_optional_hyphens = !prefs.formatting_marks_options.show_optional_hyphens; }
+        self.edit_marks(|_, o| o.show_optional_hyphens = !o.show_optional_hyphens);
         cx.notify();
     }
 
     /// アンカー（オブジェクトの位置）の表示をトグル切替 (DOCX-OPTIONS-008).
     pub(crate) fn toggle_show_object_anchors(&mut self, cx: &mut Context<Self>) {
-        { let prefs = self.doc_prefs_mut(); prefs.formatting_marks_options.show_object_anchors = !prefs.formatting_marks_options.show_object_anchors; }
+        self.edit_marks(|_, o| o.show_object_anchors = !o.show_object_anchors);
         cx.notify();
     }
 
     /// 隠し文字の常時表示をトグル切替 (DOCX-OPTIONS-008).
     pub(crate) fn toggle_show_hidden_text(&mut self, cx: &mut Context<Self>) {
-        { let prefs = self.doc_prefs_mut(); prefs.formatting_marks_options.show_hidden_text = !prefs.formatting_marks_options.show_hidden_text; }
-        let show_hidden = self.doc_prefs().formatting_marks_options.is_hidden_text_visible(self.doc_prefs().formatting_marks_open);
+        self.edit_marks(|_, o| o.show_hidden_text = !o.show_hidden_text);
+        let show_hidden = self.marks_show_hidden();
         self.resources.markup_view.show_hidden_text = show_hidden;
         self.relayout_now(cx);
         cx.notify();
@@ -8088,13 +8245,8 @@ impl SlideEditor {
 
     /// A panel's main button on a document that refuses edits (`run_flow` rejects them): a message box says so. True when it did.
     pub(crate) fn alert_edit_blocked(&mut self, title_id: &str, cx: &mut Context<Self>) -> bool {
-        let blocked = self.is_mark_as_final()
-            || (self.is_read_only_recommended() && !self.is_read_only_dismissed())
-            || self.is_read_mode()
-            || self.is_viewing_mode()
-            || self.is_protection_read_only()
-            || self.is_protection_comments()
-            || self.is_protection_forms();
+        // The same answer as the editing marks go by (`is_uneditable`, which `is_view_only_window` is made of), and what takes comments or forms only.
+        let blocked = self.is_uneditable() || self.is_protection_comments() || self.is_protection_forms();
         if blocked {
             self.show_alert(crate::shell::i18n::text(title_id).trim_end_matches('…').to_string().into(), crate::shell::i18n::text("docx.edit-blocked.protected"), cx);
         }
@@ -8179,6 +8331,10 @@ impl SlideEditor {
 
     /// Escape キー押下時の処理 (Immersive Reader 解除 > Focus Mode 解除 > Read Mode / Viewing Mode 解除 > 書式のコピー/貼り付け解除)。
     pub(crate) fn handle_escape(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // A table border being dragged goes back where it was.
+        if self.end_table_border_drag(false, cx) {
+            return;
+        }
         if self.doc_state().is_some_and(|s| s.shape_drag.is_some() || s.draw_box.is_some() || s.dragging) {
             if let Some(state) = self.doc_state_mut() {
                 state.shape_drag = None;
@@ -8188,15 +8344,15 @@ impl SlideEditor {
             cx.notify();
             return;
         }
+        if self.end_insert_mode(cx) {
+            return;
+        }
         if self.doc_state().is_some_and(|s| s.box_edit.is_some()) {
             self.commit_box_edit(window, cx);
             return;
         }
-        if self.doc_state().is_some_and(|s| s.shape_selected) {
-            if let Some(state) = self.doc_state_mut() {
-                state.shape_selected = false;
-                state.selected_shapes.clear();
-            }
+        if self.shape_is_selected() {
+            self.clear_shape_selection();
             cx.notify();
             return;
         }
@@ -8273,6 +8429,7 @@ impl SlideEditor {
         let Some(doc) = self.flow() else { return Vec::new() };
         let mut authors = std::collections::BTreeSet::new();
 
+        // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
         fn collect_from_blocks(blocks: &[ibis_doc_model::Block], authors: &mut std::collections::BTreeSet<String>) {
             for b in blocks {
                 match b {
@@ -8844,6 +9001,7 @@ pub(crate) struct MasterDocPanelState {
 
 /// The paragraph bookmark `name` starts in.
 fn find_bookmark(doc: &FlowDocument, name: &str) -> Option<u32> {
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn walk(blocks: &[Block], name: &str) -> Option<u32> {
         blocks.iter().find_map(|b| match b {
             Block::Paragraph(p) => p.bookmarks.iter().any(|b| b == name).then_some(p.id),
@@ -8853,26 +9011,51 @@ fn find_bookmark(doc: &FlowDocument, name: &str) -> Option<u32> {
     walk(&doc.body, name)
 }
 
-/// Match closing inline Markdown delimiters (`**bold**`, `~~strike~~`, `` `code` ``) at the end of `before` when `ch` is typed.
-/// Returns `(delim_len, inner_start_char, inner_end_char, RunChange)`.
-fn match_inline_markdown_close(before: &[char], ch: char) -> Option<(usize, usize, usize, RunChange)> {
+/// Match closing inline Markdown delimiters (`**bold**`, `*italic*`, `_italic_`, `__bold__`, `***both***`, `~~strike~~`, `` `code` ``) at the end of `before` when `ch` is typed, by CommonMark's rules of
+/// emphasis (the closing run is as long as the opening one; the opening one is followed, and the closing one preceded, by a character that is not a space; a `_` is not in the middle of a word).
+/// Returns `(delim_len, inner_start_char, inner_end_char, changes)`.
+fn match_inline_markdown_close(before: &[char], ch: char) -> Option<(usize, usize, usize, Vec<RunChange>)> {
     let n = before.len();
+    // Inside a code span that is still open (an odd number of backticks before), the markers are the code's own letters: `**x**` is not bold (CommonMark: a code span's content is literal).
+    if matches!(ch, '*' | '_' | '~') && before.iter().filter(|&&c| c == '`').count() % 2 == 1 {
+        return None;
+    }
     match ch {
-        '*' => {
-            if n >= 4 && before[n - 1] == '*' {
-                let inner_end = n - 1;
-                // Search backwards for `**`
-                let mut pos = inner_end;
-                while pos >= 2 {
-                    if before[pos - 1] == '*' && before[pos - 2] == '*' {
-                        let inner_start = pos;
-                        if inner_start < inner_end && !before[inner_start].is_whitespace() && !before[inner_end - 1].is_whitespace() {
-                            return Some((2, inner_start, inner_end, RunChange::Bold(true)));
-                        }
-                        break;
-                    }
-                    pos -= 1;
+        '*' | '_' => {
+            let prev = before.iter().rev().take_while(|&&c| c == ch).count();
+            let k = prev + 1;
+            if k > 3 {
+                return None;
+            }
+            let inner_end = n - prev;
+            if inner_end == 0 || before[inner_end - 1].is_whitespace() {
+                return None;
+            }
+            // The nearest run of `ch` before the closing one that can open: not followed by a space, and (a `_`) not after a letter or digit.
+            let mut j = inner_end;
+            while j > 0 {
+                if before[j - 1] != ch {
+                    j -= 1;
+                    continue;
                 }
+                let b = j;
+                let mut a = j;
+                while a > 0 && before[a - 1] == ch {
+                    a -= 1;
+                }
+                let flanking = b < inner_end && !before[b].is_whitespace() && !(ch == '_' && a > 0 && before[a - 1].is_alphanumeric());
+                if flanking {
+                    if b - a != k {
+                        return None;
+                    }
+                    let changes = match k {
+                        1 => vec![RunChange::Italic(true)],
+                        2 => vec![RunChange::Bold(true)],
+                        _ => vec![RunChange::Bold(true), RunChange::Italic(true)],
+                    };
+                    return Some((k, b, inner_end, changes));
+                }
+                j = a;
             }
             None
         }
@@ -8884,7 +9067,7 @@ fn match_inline_markdown_close(before: &[char], ch: char) -> Option<(usize, usiz
                     if before[pos - 1] == '~' && before[pos - 2] == '~' {
                         let inner_start = pos;
                         if inner_start < inner_end && !before[inner_start].is_whitespace() && !before[inner_end - 1].is_whitespace() {
-                            return Some((2, inner_start, inner_end, RunChange::Strikethrough(true)));
+                            return Some((2, inner_start, inner_end, vec![RunChange::Strikethrough(true)]));
                         }
                         break;
                     }
@@ -8901,7 +9084,8 @@ fn match_inline_markdown_close(before: &[char], ch: char) -> Option<(usize, usiz
                     if before[pos - 1] == '`' {
                         let inner_start = pos;
                         if inner_start < inner_end {
-                            return Some((1, inner_start, inner_end, RunChange::Font("Consolas".to_string())));
+                            // A code span as the Markdown paste makes it (and "Markdownとしてコピー" takes for one): Courier New (Word's code styles), the Japanese gothic, a light background.
+                            return Some((1, inner_start, inner_end, vec![RunChange::Font(ibis_formats::markdown::CODE_FONT.to_string()), RunChange::EastAsianFont("ＭＳ ゴシック".to_string()), RunChange::Highlight(Some(ibis_doc_model::Rgb(0xF2F4F8)))])); // i18n-ok（フォント名）
                         }
                         break;
                     }
@@ -8916,26 +9100,46 @@ fn match_inline_markdown_close(before: &[char], ch: char) -> Option<(usize, usiz
 
 #[cfg(test)]
 mod markdown_inline_tests {
+    use super::RunChange;
+
+    fn m(before: &str, ch: char) -> Option<(usize, usize, usize, Vec<RunChange>)> {
+        let chars: Vec<char> = before.chars().collect();
+        super::match_inline_markdown_close(&chars, ch)
+    }
+
     #[test]
     fn matches_bold_strike_and_code_delimiters() {
-        let bold_before: Vec<char> = "hello **world*".chars().collect();
-        let (d, s, e, ch) = super::match_inline_markdown_close(&bold_before, '*').expect("bold match");
-        assert_eq!((d, s, e), (2, 8, 13));
-        assert!(matches!(ch, super::RunChange::Bold(true)));
-
-        let strike_before: Vec<char> = "old ~~text~".chars().collect();
-        let (d, s, e, ch) = super::match_inline_markdown_close(&strike_before, '~').expect("strike match");
-        assert_eq!((d, s, e), (2, 6, 10));
-        assert!(matches!(ch, super::RunChange::Strikethrough(true)));
-
-        let code_before: Vec<char> = "run `cargo test".chars().collect();
-        let (d, s, e, ch) = super::match_inline_markdown_close(&code_before, '`').expect("code match");
+        assert_eq!(m("hello **world*", '*'), Some((2, 8, 13, vec![RunChange::Bold(true)])));
+        assert_eq!(m("old ~~text~", '~'), Some((2, 6, 10, vec![RunChange::Strikethrough(true)])));
+        let (d, s, e, ch) = m("run `cargo test", '`').expect("code match");
         assert_eq!((d, s, e), (1, 5, 15));
-        assert!(matches!(ch, super::RunChange::Font(ref f) if f == "Consolas"));
-
+        assert!(ch.iter().any(|c| matches!(c, RunChange::Font(f) if f == ibis_formats::markdown::CODE_FONT)) && ch.iter().any(|c| matches!(c, RunChange::Highlight(Some(_)))));
         // Reject whitespace-bounded bold/strike
-        let space_bold: Vec<char> = "** spaced *".chars().collect();
-        assert!(super::match_inline_markdown_close(&space_bold, '*').is_none());
+        assert!(m("** spaced *", '*').is_none());
+        // Inside an open code span the markers are literal.
+        assert!(m("`**a*", '*').is_none());
+        assert!(m("`~~a~", '~').is_none());
+        assert!(m("`x` **a*", '*').is_some(), "after the code span closed it is not inside");
+    }
+
+    #[test]
+    fn matches_italic_and_both() {
+        assert_eq!(m("a *b", '*'), Some((1, 3, 4, vec![RunChange::Italic(true)])));
+        assert_eq!(m("a _b", '_'), Some((1, 3, 4, vec![RunChange::Italic(true)])));
+        assert_eq!(m("a __b_", '_'), Some((2, 4, 5, vec![RunChange::Bold(true)])));
+        assert_eq!(m("***a**", '*'), Some((3, 3, 4, vec![RunChange::Bold(true), RunChange::Italic(true)])));
+        // The first of a closing `**` waits for the second: the opening run is two long.
+        assert!(m("**a", '*').is_none());
+        assert!(m("***a*", '*').is_none());
+        // Nested: the inner italic closes on its own.
+        assert_eq!(m("**a *b", '*'), Some((1, 5, 6, vec![RunChange::Italic(true)])));
+    }
+
+    #[test]
+    fn does_not_convert_what_is_not_emphasis() {
+        for (before, ch) in [("2 * 3 ", '*'), ("snake_case_name", '_'), ("snake_case", '_'), ("**", '*'), ("~", '~'), ("** a ", '*'), ("a ", '_'), ("*a ", '*')] {
+            assert!(m(before, ch).is_none(), "{before:?} + {ch}");
+        }
     }
 }
 

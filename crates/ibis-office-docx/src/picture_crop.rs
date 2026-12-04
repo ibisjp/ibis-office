@@ -10,7 +10,7 @@ use gpui_kit::*;
 use ibis_doc_model::{Crop, EmuRect, EmuSize, FlowCommand, FlowPos, Shape, ShapeId, ShapeKind};
 
 use crate::shell::crop_mode::{CropTarget, full_extent, kept_part};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// EMU in a point (a page of a document is laid out in points).
@@ -32,7 +32,7 @@ struct FlowTarget {
 }
 
 #[ibis_office_macros::editor_ext(PictureCrop)]
-impl SlideEditor {
+impl BaseEditor {
     /// The picture of a flowing document crop mode would work on: the one at the caret that is not turned or flipped,
     /// the place it has on its page, and its crop.
     pub(crate) fn flow_crop_target(&self) -> Option<(CropTarget, EmuRect, Crop)> {
@@ -77,13 +77,13 @@ impl SlideEditor {
             return;
         }
         let keep = self.text_selection();
-        let keep_multi = self.doc_state().map(|s| s.selected_shapes.clone()).unwrap_or_default();
+        let keep_multi = self.selected_flow_shapes();
         if self.run_flow(commands, cx) && let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut()) {
             state.anchor = Some(a);
             state.caret = Some(c);
-            state.selected_shapes = keep_multi;
-            state.shape_selected = true;
         }
+        self.select_flow_shapes(&keep_multi);
+        self.select_shape_at_caret();
     }
 
     /// Where the pointer is, in EMU of the page the picture is on.

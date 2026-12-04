@@ -15,7 +15,7 @@ use gpui_kit::*;
 use crate::palette::rgb;
 
 use crate::actions::Open;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::icons::Material;
 use gpui_kit::component::Icon;
 
@@ -110,9 +110,85 @@ fn request_panel(muted: Hsla) -> Div {
         .child(div().text_color(muted).child(report))
 }
 
-impl SlideEditor {
+/// The start view of a narrow window (batch 2 item 1), in pixels: the space above the logo, the logo's greatest height, the open row's and the space between the parts.
+const NARROW_TOP: f32 = 12.0;
+const NARROW_LOGO_MAX: f32 = 90.0;
+const NARROW_OPEN_ROW: f32 = 44.0;
+const NARROW_GAP: f32 = 8.0;
+
+impl BaseEditor {
+    /// The start view of a window under 720 px (batch 2 item 1), from the top: the logo (at most 90 px high, and whole in the width) and the version, the recent files (they take the height
+    /// that is left), 選択 (開く…) and, last, 新規作成 (the pages in a row that scrolls sideways when they do not fit). There is no 協力のお願い and no menu bar, and the view does not scroll.
+    fn render_start_view_narrow(&self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme();
+        let muted = theme.muted_foreground;
+        let width = f32::from(window.viewport_size().width);
+        let open = div()
+            .id("start-open")
+            .h(px(NARROW_OPEN_ROW))
+            .flex()
+            .items_center()
+            .gap_2()
+            .text_color(rgb(LINK_COLOR))
+            .text_base()
+            .line_height(px(20.))
+            .cursor_pointer()
+            .hover(|s| s.underline())
+            .child(Icon::new(Material("folder_open")).size(px(20.)).text_color(rgb(LINK_COLOR)))
+            .child(crate::i18n::text("start.open"))
+            .on_click(cx.listener(|this, _, window, cx| this.open_file(&Open, window, cx)));
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+        let open = crate::scenario::button_probe::observe_control(open, "start-open".into());
+        let new_files = div()
+            .id("start-new-row")
+            .flex()
+            .gap_4()
+            .ml(px(BADGE_OVERHANG - TILE_PADDING))
+            .overflow_x_scroll()
+            .track_scroll(&self.start_new_scroll)
+            .children(crate::format::creatable_infos().into_iter().map(|(kind, info)| self.new_file_tile(kind, info.extension, info.new_badge_color, cx)));
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+        let new_files = new_files.child(crate::scenario::button_probe::probe_child("start-new-row"));
+        // The logo: as high as the width lets it be (it is not cut at the sides, its proportions stay), and 90 at the most.
+        let logo_height = ((width - 2.0 * COLUMN_PADDING) / crate::chrome::LOGO_ASPECT).clamp(0.0, NARROW_LOGO_MAX);
+        let logo = div().relative().flex_none().child(crate::chrome::brand_logo("start-app-logo", logo_height, false));
+        let version = Self::version_line(muted);
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+        let version = div().relative().child(version).child(crate::scenario::button_probe::probe_child("start-version"));
+        let top = v_flex().w_full().flex_none().px(px(COLUMN_PADDING)).pt(px(NARROW_TOP)).pb(px(NARROW_GAP)).children(Self::update_button()).child(logo).child(version);
+        // The recent files take what the rest leaves (the list scrolls inside itself when the files are more than the room).
+        let recent = self.recent_files_list(v_flex().relative().w_full().flex_1().min_h_0().px_8(), cx);
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+        let recent = recent.child(crate::scenario::button_probe::probe_child("start-recent"));
+        div()
+            .id("start-view")
+            .key_context(crate::editor::WORKSPACE_CONTEXT)
+            .track_focus(&self.focus_handle)
+            .flex_1()
+            .min_h_0()
+            .w_full()
+            .bg(rgb(0xffffff))
+            .flex()
+            .flex_col()
+            .items_stretch()
+            .overflow_hidden()
+            .child(top)
+            .child(recent)
+            .child(v_flex().w_full().flex_none().px_8().child(section_title("start.select", NARROW_GAP, 0.0)).child(div().flex().child(open)))
+            .child(v_flex().w_full().flex_none().px_8().pb(px(NARROW_GAP)).child(section_title("start.new", NARROW_GAP, 0.0)).child(new_files).when_some(self.status.clone(), |d, status| d.child(div().mt_3().text_sm().text_color(muted).child(status))))
+            .into_any_element()
+    }
+
     /// The white page under the title bar while no file is open.
-    pub(crate) fn render_start_view(&self, narrow: bool, cx: &mut Context<Self>) -> impl IntoElement {
+    pub(crate) fn render_start_view(&self, narrow: bool, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        if crate::narrow_layout::is_narrow(window) {
+            return self.render_start_view_narrow(window, cx);
+        }
+        self.render_start_view_wide(narrow, cx).into_any_element()
+    }
+
+    /// The start view of a wide window (the columns: 新規作成, 選択, the recent files; the logo, the version and 協力のお願い beside them).
+    fn render_start_view_wide(&self, narrow: bool, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme();
         let muted = theme.muted_foreground;
         let open = div()
@@ -130,6 +206,8 @@ impl SlideEditor {
             .child(Icon::new(Material("folder_open")).size(px(20.)).text_color(rgb(LINK_COLOR)))
             .child(crate::i18n::text("start.open"))
             .on_click(cx.listener(|this, _, window, cx| this.open_file(&Open, window, cx)));
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+        let open = crate::scenario::button_probe::observe_control(open, "start-open".into());
         // The first badge's left edge under 新規作成's.
         let new_files = div().flex().gap_4().ml(px(BADGE_OVERHANG - TILE_PADDING)).children(crate::format::creatable_infos().into_iter().map(|(kind, info)| self.new_file_tile(kind, info.extension, info.new_badge_color, cx)));
 
@@ -222,15 +300,18 @@ impl SlideEditor {
             .text_size(px(12.))
             .font_weight(FontWeight::BOLD)
             .child(label);
-        div()
-            .id(SharedString::from(format!("start-new-{label}")))
+        let id = SharedString::from(format!("start-new-{label}"));
+        let tile = div()
+            .id(id.clone())
             .p(px(TILE_PADDING))
             .rounded(px(6.))
             .cursor_pointer()
             .hover(|s| s.bg(rgb(0xf0f4f9)))
             .child(div().relative().child(page).child(badge))
-            .on_click(cx.listener(move |this, _, window, cx| this.new_file(kind, window, cx)))
-            .into_any_element()
+            .on_click(cx.listener(move |this, _, window, cx| this.new_file(kind, window, cx)));
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+        let tile = crate::scenario::button_probe::observe_control(tile, id.into());
+        tile.into_any_element()
     }
 
     #[cfg(not(target_family="wasm"))]

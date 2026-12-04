@@ -90,6 +90,8 @@ pub struct Piece {
     /// The East Asian language of the run (`a:rPr/@lang` and `altLang`, `ibis_doc_model::east_asian_language`): which line-start list it follows and
     /// whether its 、。 hang with `hangingPunct` (see `Kinsoku`, `hangs`).
     pub(crate) east_asian_lang: ibis_doc_model::EastAsianLang,
+    /// A line of this typeface on a worksheet's shape, in ems (`Resources::sheet_line_em`), or `None` where the lines are PowerPoint's.
+    pub sheet_line_em: Option<(f32, bool)>,
 }
 
 impl Piece {
@@ -106,7 +108,7 @@ impl Piece {
 /// PowerPoint 16.0.20527 (8 to 130 pt, radii 2.5 to 50 pt, five typefaces, within 5 %; median per size rms 1.8 %):
 /// `tasks/doc/glow-measurements-20261106.md`. Below 8 pt and above 130 pt it is an extrapolation. The user allowed this
 /// fitted formula for the glow of text (2026-11-06), an exception to the rule against ad hoc factors.
-pub(crate) fn text_glow_scale(size_pt: f32) -> f32 {
+pub fn text_glow_scale(size_pt: f32) -> f32 {
     0.0527 * size_pt.max(0.0).powf(2.0 / 3.0)
 }
 
@@ -366,6 +368,11 @@ impl LineObstacles {
             let mut blocked: Vec<(f32, f32)> = Vec::new();
             let mut bottom: Option<f32> = None;
             for (kind, [x0, y0, x1, y1]) in &self.rects {
+                // An obstacle that is not over this column (text in columns: the picture lies over another column) is no obstacle of its lines: it neither blocks them nor
+                // drops them below it (#132: a picture over the rear column made the first column's lines as wide as the room before it, and took the columns apart).
+                if *x1 - x_shift <= 0.0 || *x0 - x_shift >= width {
+                    continue;
+                }
                 if *y1 > y && *y0 < y + height {
                     blocked.push(match kind {
                         ObjectWrapKind::TopBottom | ObjectWrapKind::None => (0.0, width),
@@ -452,6 +459,7 @@ pub(crate) struct RichParagraph {
     pub hanging_punct: bool,
     /// `a:pPr/@latinLnBrk`: a line may break inside a Latin word.
     pub latin_line_break: bool,
+    pub keep_hangul_words: bool,
     /// The width the lines are broken to, in pixels, when it is known
     /// exactly (else the element's width, which the layout rounds to
     /// pixels, so that the lines would break differently at each zoom).
@@ -479,9 +487,13 @@ pub(crate) struct RichParagraph {
     /// East Asian vertical writing (`eaVert`): the text is turned a quarter
     /// turn, its East Asian characters drawn upright.
     pub upright: bool,
+    /// East Asian vertical writing bent to 四角 (`TextBody::stand_ccw`): laid out level, its East Asian characters turned a quarter turn counter-clockwise as they are collected for the warp.
+    pub stand_ccw: bool,
     /// Lines from left to right in vertical writing (`mongolianVert`):
     /// placed mirrored across the text's area.
     pub mirror: bool,
+    /// The paragraph runs from right to left (`a:pPr/@rtl`): the characters of a line are put in the order the Unicode bidirectional algorithm gives them with a right to left base (K0129 T67).
+    pub rtl: bool,
     /// Where the paragraph's text is meant to start (window pixels, unrounded
     /// by layout): corrects for GPUI layout snapping to whole device pixels.
     pub at_x: Option<f32>,
@@ -558,11 +570,24 @@ pub struct Warp {
     pub glyphs: Vec<(Vec<Vec<(f32, f32)>>, Hsla, usize)>,
     /// Each line's left and right ends, top and bottom, and its baseline.
     pub lines: Vec<(f32, f32, f32, f32, f32)>,
+    /// A text along a curve keeps its place across the box (a Word text box: Word's PDFs of an arch put left-aligned text at the start of the curve, not
+    /// the middle of the text at the curve's middle, as PowerPoint's centred WordArt has it).
+    pub in_place: bool,
+    /// The outlines of the glyphs that have one (Word's text outline): their contours, the outline's colour and width in pixels, and the line.
+    pub outlines: Vec<(Vec<Vec<(f32, f32)>>, Hsla, f32, usize)>,
+    /// How the text is turned with its shape, after it is bent (set when it is painted).
+    pub turn: Option<Turn>,
 }
 
 impl Warp {
-    pub fn new(geometry: ibis_doc_model::FormulaGeometry) -> Self {
-        Self { geometry, glyphs: Vec::new(), lines: Vec::new() }
+    pub fn new(geometry: ibis_doc_model::FormulaGeometry, in_place: bool) -> Self {
+        Self { geometry, glyphs: Vec::new(), lines: Vec::new(), in_place, outlines: Vec::new(), turn: None }
+    }
+
+    /// The window point for (`x`, `y`) of the bent text, turned as the text is.
+    fn at(&self, x: f32, y: f32) -> Point<Pixels> {
+        let (x, y) = self.turn.map_or((x, y), |t| t.apply(x, y));
+        point(px(x), px(y))
     }
 }
 
@@ -584,6 +609,7 @@ fn along(curve: &[(f32, f32)], lengths: &[f32], u: f32) -> (f32, f32) {
 }
 
 /// The cumulative lengths of the polyline `curve`.
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
 fn cumulative(curve: &[(f32, f32)]) -> Vec<f32> {
     let mut out = Vec::with_capacity(curve.len());
     let mut total = 0.0;
@@ -598,7 +624,8 @@ fn cumulative(curve: &[(f32, f32)]) -> Vec<f32> {
 
 /// A text along one guide curve (an arch): its baseline runs along the curve, scaled so that the text
 /// is as long as the curve, each glyph standing at right angles to it.
-fn paint_warp_on_path(window: &mut Window, warp: &Warp, (ax, ay, _aw, _ah): (f32, f32, f32, f32), curve: &[(f32, f32)], on_curve: &dyn Fn(usize) -> bool) {
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
+fn paint_warp_on_path(window: &mut Window, warp: &Warp, (ax, ay, aw, _ah): (f32, f32, f32, f32), curve: &[(f32, f32)], on_curve: &dyn Fn(usize) -> bool) {
     let lengths = cumulative(curve);
     let total = *lengths.last().unwrap_or(&0.0);
     let (x0, x1) = warp.glyphs.iter().filter(|g| on_curve(g.2)).flat_map(|(g, _, _)| g.iter().flatten()).fold((f32::MAX, f32::MIN), |(a, b), p| (a.min(p.0), b.max(p.0)));
@@ -610,7 +637,15 @@ fn paint_warp_on_path(window: &mut Window, warp: &Warp, (ax, ay, _aw, _ah): (f32
     let k = 1.0f32;
     let map = |(x, y): (f32, f32)| -> (f32, f32) {
         // The text keeps its size, its middle at the curve's middle.
-        let s = (total / 2.0 + (x - (x0 + x1) / 2.0) * k).clamp(0.0, total);
+        // Word keeps the text's size and its place across the box: a distance along the curve is the distance across the box, with the curve's extra length shared out by where the
+        // text stands in the box (flush left: the text starts at the curve's start; centred: its middle is at the curve's middle; flush right: it ends at the curve's end).
+        let s = if warp.in_place {
+            let room = (aw - (x1 - x0)).max(1.0);
+            let fraction = ((x0 - ax) / room).clamp(0.0, 1.0);
+            ((x - ax) + (total - aw) * fraction).clamp(0.0, total)
+        } else {
+            (total / 2.0 + (x - (x0 + x1) / 2.0) * k).clamp(0.0, total)
+        };
         let at = along(curve, &lengths, s / total);
         let before = along(curve, &lengths, ((s - 0.5) / total).max(0.0));
         let after = along(curve, &lengths, ((s + 0.5) / total).min(1.0));
@@ -650,11 +685,33 @@ fn paint_warp_on_path(window: &mut Window, warp: &Warp, (ax, ay, _aw, _ah): (f32
     let (fit, ox, oy) = (1.0f32, ax, ay);
     let mut grouped: Vec<(Hsla, Vec<(Vec<Point<Pixels>>, bool)>)> = colours.into_iter().map(|c| (c, Vec::new())).collect();
     for (points, slot) in shaped {
-        grouped[slot].1.push((points.into_iter().map(|(x, y)| point(px(ox + x * fit), px(oy + y * fit))).collect(), true));
+        grouped[slot].1.push((points.into_iter().map(|(x, y)| warp.at(ox + x * fit, oy + y * fit)).collect(), true));
     }
     for (color, subpaths) in grouped {
         if let Some(path) = crate::shape_view::compound_path(&subpaths, None) {
             window.paint_path(path, color);
+        }
+    }
+    // The outlines over the fills: the glyphs' contours bent the same way, stroked.
+    for (polygons, color, width, _) in warp.outlines.iter().filter(|g| on_curve(g.3)) {
+        let subpaths: Vec<(Vec<Point<Pixels>>, bool)> = polygons
+            .iter()
+            .map(|polygon| {
+                let mut points: Vec<Point<Pixels>> = Vec::with_capacity(polygon.len() * 2);
+                for (i, &a) in polygon.iter().enumerate() {
+                    let b = polygon[(i + 1) % polygon.len()];
+                    let n = ((b.0 - a.0).hypot(b.1 - a.1) / 2.0).ceil().max(1.0) as usize;
+                    for j in 0..n {
+                        let f = j as f32 / n as f32;
+                        let (x, y) = map((a.0 + (b.0 - a.0) * f, a.1 + (b.1 - a.1) * f));
+                        points.push(warp.at(ox + x * fit, oy + y * fit));
+                    }
+                }
+                (points, true)
+            })
+            .collect();
+        if let Some(path) = crate::shape_view::compound_path_styled(&subpaths, Some(px(*width)), ibis_doc_model::LineCap::Flat, ibis_doc_model::LineJoin::Round) {
+            window.paint_path(path, *color);
         }
     }
 }
@@ -662,6 +719,7 @@ fn paint_warp_on_path(window: &mut Window, warp: &Warp, (ax, ay, _aw, _ah): (f32
 /// Paint the glyphs collected in `warp`, bent: the box the text fills (the lines' union) is stretched over
 /// the region between the warp's two guide curves, `area` (left, top, width, height in window pixels)
 /// being the box the guides are drawn in. Nothing is painted if the warp has no two guide curves.
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
 pub(crate) fn paint_warp(window: &mut Window, warp: &Warp, (ax, ay, aw, ah): (f32, f32, f32, f32)) {
     if warp.glyphs.is_empty() || warp.lines.is_empty() {
         return;
@@ -712,7 +770,7 @@ pub(crate) fn paint_warp(window: &mut Window, warp: &Warp, (ax, ay, aw, ah): (f3
             let (u, v) = ((x - x0) / bw, (y - y0) / bh);
             let (ta, tb) = (along(top, lt, u), along(bottom, lb, u));
             let (mx, my) = (ta.0 + (tb.0 - ta.0) * v, ta.1 + (tb.1 - ta.1) * v);
-            point(px(ax + (mx - cx0) * fx), px(ay + (my - cy0) * fy))
+            warp.at(ax + (mx - cx0) * fx, ay + (my - cy0) * fy)
         };
         for (polygons, color, _) in members {
             let slot = match colours.iter().position(|(c, _)| c == color) {
@@ -740,6 +798,43 @@ pub(crate) fn paint_warp(window: &mut Window, warp: &Warp, (ax, ay, aw, ah): (f3
     for (color, subpaths) in colours {
         if let Some(path) = crate::shape_view::compound_path(&subpaths, None) {
             window.paint_path(path, color);
+        }
+    }
+    // The outlines over the fills (bent with the pair of curves the glyph's line is on).
+    for pair in 0..pairs {
+        let members: Vec<&(Vec<Vec<(f32, f32)>>, Hsla, usize)> = warp.glyphs.iter().filter(|g| pair_of(g.2) == pair).collect();
+        let (_, _, y0, y1) = members.iter().flat_map(|(g, _, _)| g.iter().flatten()).fold((f32::MAX, f32::MIN, f32::MAX, f32::MIN), |(a, b, c, d), p| (a.min(p.0), b.max(p.0), c.min(p.1), d.max(p.1)));
+        let (x0, x1, _, _) = warp.glyphs.iter().flat_map(|(g, _, _)| g.iter().flatten()).fold((f32::MAX, f32::MIN, f32::MAX, f32::MIN), |(a, b, c, d), p| (a.min(p.0), b.max(p.0), c.min(p.1), d.max(p.1)));
+        if x1 <= x0 || y1 <= y0 {
+            continue;
+        }
+        let (bw, bh) = (x1 - x0, y1 - y0);
+        let (top, bottom, lt, lb) = (&curves[pair * 2], &curves[pair * 2 + 1], &lengths[pair * 2], &lengths[pair * 2 + 1]);
+        let map = |(x, y): (f32, f32)| -> Point<Pixels> {
+            let (u, v) = ((x - x0) / bw, (y - y0) / bh);
+            let (ta, tb) = (along(top, lt, u), along(bottom, lb, u));
+            let (mx, my) = (ta.0 + (tb.0 - ta.0) * v, ta.1 + (tb.1 - ta.1) * v);
+            warp.at(ax + (mx - cx0) * fx, ay + (my - cy0) * fy)
+        };
+        for (polygons, color, width, _) in warp.outlines.iter().filter(|g| pair_of(g.3) == pair) {
+            let subpaths: Vec<(Vec<Point<Pixels>>, bool)> = polygons
+                .iter()
+                .map(|polygon| {
+                    let mut points: Vec<Point<Pixels>> = Vec::with_capacity(polygon.len() * 2);
+                    for (i, &a) in polygon.iter().enumerate() {
+                        let b = polygon[(i + 1) % polygon.len()];
+                        let n = ((b.0 - a.0).hypot(b.1 - a.1) / 2.0).ceil().max(1.0) as usize;
+                        for k in 0..n {
+                            let f = k as f32 / n as f32;
+                            points.push(map((a.0 + (b.0 - a.0) * f, a.1 + (b.1 - a.1) * f)));
+                        }
+                    }
+                    (points, true)
+                })
+                .collect();
+            if let Some(path) = crate::shape_view::compound_path_styled(&subpaths, Some(px(*width)), ibis_doc_model::LineCap::Flat, ibis_doc_model::LineJoin::Round) {
+                window.paint_path(path, *color);
+            }
         }
     }
 }
@@ -811,32 +906,44 @@ pub struct Turn {
     /// A lean before the turn (the slide show's ライト スピード): a point moves right by `shear` times how far it is below `shear_cy`.
     pub shear: f32,
     pub(crate) shear_cy: f32,
+    /// The text's x and y swapped before the rotation (`p` → `R·F·p + t`): the stacked columns of WordArt vertical writing (`wordArtVert`), whose characters go down a column and whose columns
+    /// follow each other to the right, are lines of a text laid out along x and stacked along y, seen across the diagonal. Only the positions of the text use it (nothing is painted with it).
+    pub(crate) flip: bool,
 }
 
 impl Turn {
+    /// The text's x and y swapped (a reflection across the diagonal).
+    pub(crate) fn swapped() -> Self {
+        Self { cos: 1.0, sin: 0.0, tx: 0.0, ty: 0.0, shape_turned: false, shear: 0.0, shear_cy: 0.0, flip: true }
+    }
+
     /// `degrees` clockwise about (`cx`, `cy`).
     pub fn about(cx: f32, cy: f32, degrees: f32) -> Self {
         let (sin, cos) = degrees.to_radians().sin_cos();
-        Self { cos, sin, tx: cx - cos * cx + sin * cy, ty: cy - sin * cx - cos * cy, shape_turned: false, shear: 0.0, shear_cy: 0.0 }
+        Self { cos, sin, tx: cx - cos * cx + sin * cy, ty: cy - sin * cx - cos * cy, shape_turned: false, shear: 0.0, shear_cy: 0.0, flip: false }
     }
 
     /// This turn, then `next`.
     pub fn then(self, next: Turn) -> Self {
         let (tx, ty) = next.apply(self.tx, self.ty);
+        // (`next` after `self`: R2·F2·(R1·F1·p + t1) + t2 = R2·R1^(±1)·F1·F2... `next` has a swap only when it is the one that makes it: the rotation of `self` is then taken the other way.)
+        let own_sin = if next.flip { -self.sin } else { self.sin };
         Self {
-            cos: next.cos * self.cos - next.sin * self.sin,
-            sin: next.sin * self.cos + next.cos * self.sin,
+            cos: next.cos * self.cos - next.sin * own_sin,
+            sin: next.sin * self.cos + next.cos * own_sin,
             tx,
             ty,
             shape_turned: self.shape_turned || next.shape_turned,
             shear: 0.0,
             shear_cy: 0.0,
+            flip: self.flip != next.flip,
         }
     }
 
     /// Where the turn takes (`x`, `y`).
     pub fn apply(&self, x: f32, y: f32) -> (f32, f32) {
         let x = x + self.shear * (y - self.shear_cy);
+        let (x, y) = if self.flip { (y, x) } else { (x, y) };
         (self.cos * x - self.sin * y + self.tx, self.sin * x + self.cos * y + self.ty)
     }
 
@@ -844,6 +951,7 @@ impl Turn {
     pub fn invert(&self, x: f32, y: f32) -> (f32, f32) {
         let (dx, dy) = (x - self.tx, y - self.ty);
         let (ux, uy) = (self.cos * dx + self.sin * dy, -self.sin * dx + self.cos * dy);
+        let (ux, uy) = if self.flip { (uy, ux) } else { (ux, uy) };
         (ux - self.shear * (uy - self.shear_cy), uy)
     }
 
@@ -853,7 +961,7 @@ impl Turn {
 
     /// Whether it moves anything.
     pub fn turns(&self) -> bool {
-        self.sin.abs() > 1e-6 || self.cos < 0.0 || self.tx.abs() > 1e-3 || self.ty.abs() > 1e-3 || self.shear.abs() > 1e-6
+        self.flip || self.sin.abs() > 1e-6 || self.cos < 0.0 || self.tx.abs() > 1e-3 || self.ty.abs() > 1e-3 || self.shear.abs() > 1e-6
     }
 
 
@@ -884,6 +992,8 @@ pub(crate) struct BulletMark {
     pub size: f32,
     pub color: Hsla,
     pub x: f32,
+    /// In a right to left paragraph: how far the bullet's right edge is past the right end of the first line's text.
+    pub rtl_hang: Option<f32>,
     pub drop: f32,
 }
 
@@ -921,6 +1031,8 @@ pub struct ParagraphPositions {
     /// caret or selection is a turned rectangle), and a click with
     /// `text_point` before `index_at`.
     pub turn: Option<Turn>,
+    /// The paragraph runs from right to left (its base direction): the arrow keys, Home and End follow the drawn order (K0129 T71).
+    pub rtl: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -928,6 +1040,8 @@ pub struct CharPosition {
     pub x: f32,
     pub advance: f32,
     pub line: usize,
+    /// The character is drawn right to left (an odd embedding level of a right to left paragraph): `x` is still its left edge, and a caret before it is at its right edge (K0129 T71).
+    pub rtl: bool,
     /// The box of the glyph's ink (the glyph's box in the typeface's file, `xMin`, `xMax`, `yMax`, `yMin`), as (left, right, top, bottom) in pixels: left and right from `x`,
     /// top and bottom from the line's baseline (down is positive). `None` for a character with no ink (a space) or a typeface whose file cannot be read.
     pub ink: Option<(f32, f32, f32, f32)>,
@@ -973,11 +1087,11 @@ impl ParagraphPositions {
     /// of characters: after the last): its x and line.
     pub fn caret(&self, index: usize) -> (f32, usize) {
         if let Some(c) = self.chars.get(index) {
-            // At a line's start, the caret is on that line.
-            return (c.x, c.line);
+            // At a line's start, the caret is on that line. Before a character drawn right to left is its right edge.
+            return (if c.rtl { c.x + c.advance } else { c.x }, c.line);
         }
         match self.chars.last() {
-            Some(c) => (c.x + c.advance, c.line),
+            Some(c) => (if c.rtl { c.x } else { c.x + c.advance }, c.line),
             None => (self.lines.first().map_or(f32::from(self.bounds.origin.x), |l| l.x), 0),
         }
     }
@@ -1013,6 +1127,20 @@ impl ParagraphPositions {
     /// The character before which a click at `x` on `line` puts the caret (see `index_at`).
     pub fn index_in_line(&self, x: f32, line: &LinePosition) -> usize {
         let wrapped = line.end < self.chars.len();
+        if self.chars[line.start..line.end].iter().any(|c| c.rtl) {
+            // Drawn out of the order of the text: the character under `x` (a left half of one drawn right to left is after it), else the one at the end where `x` is.
+            let line_chars = line.start..line.end;
+            let at = |i: usize| self.chars[i];
+            let after = |i: usize, left_side: bool| if at(i).rtl == left_side { i + 1 } else { i };
+            let found = line_chars.clone().find(|&i| x >= at(i).x && x < at(i).x + at(i).advance).map(|i| after(i, x < at(i).x + at(i).advance / 2.0));
+            let edge = || {
+                let leftmost = line_chars.clone().min_by(|&a, &b| at(a).x.total_cmp(&at(b).x)).unwrap();
+                let rightmost = line_chars.clone().max_by(|&a, &b| (at(a).x + at(a).advance).total_cmp(&(at(b).x + at(b).advance))).unwrap();
+                if x < at(leftmost).x { after(leftmost, true) } else { after(rightmost, false) }
+            };
+            let index = found.unwrap_or_else(edge);
+            return if wrapped && line.end > line.start && index == line.end { line.end - 1 } else { index };
+        }
         for i in line.start..line.end {
             let c = self.chars[i];
             if x < c.x + c.advance / 2.0 {
@@ -1113,7 +1241,46 @@ struct Layout {
 }
 
 pub(crate) fn rich_paragraph(paragraph: RichParagraph) -> RichParagraphElement {
+    let paragraph = clusters_in_one_piece(&paragraph).unwrap_or(paragraph);
     RichParagraphElement { paragraph: Rc::new(paragraph), layout: Default::default() }
+}
+
+/// The texts of consecutive runs (an empty one stands for what no text moves across: a picture, a formula) with the characters that continue a cluster at the start of a text (a selector, a
+/// joiner and what it joins, a skin tone, a combining mark) moved to the end of the text before it (K0121 R7: a cluster that crosses runs is laid out and drawn in the format of its first
+/// character's run, whichever run the file keeps the rest in). Whether anything moved.
+pub fn move_cluster_tails(texts: &mut [String]) -> bool {
+    let mut moved_any = false;
+    for i in 1..texts.len() {
+        if texts[i - 1].is_empty() || texts[i].is_empty() {
+            continue;
+        }
+        let before_chars = texts[i - 1].chars().count();
+        let all: Vec<char> = texts[i - 1].chars().chain(texts[i].chars()).collect();
+        let end = cluster_bounds(&all, before_chars - 1).1;
+        if end <= before_chars {
+            continue;
+        }
+        let moved: String = all[before_chars..end].iter().collect();
+        texts[i] = all[end..].iter().collect();
+        texts[i - 1].push_str(&moved);
+        moved_any = true;
+    }
+    moved_any
+}
+
+/// `paragraph` with its cluster tails in the piece of the cluster's first character (`move_cluster_tails`). `None` when no piece starts with one.
+pub(crate) fn clusters_in_one_piece(paragraph: &RichParagraph) -> Option<RichParagraph> {
+    let mut texts: Vec<String> = paragraph.pieces.iter().map(|p| if p.math.is_some() { String::new() } else { p.text.clone() }).collect();
+    if !move_cluster_tails(&mut texts) {
+        return None;
+    }
+    let mut fixed = paragraph.clone();
+    for (piece, text) in fixed.pieces.iter_mut().zip(texts) {
+        if piece.math.is_none() {
+            piece.text = text;
+        }
+    }
+    Some(fixed)
 }
 
 pub(crate) struct RichParagraphElement {
@@ -1206,6 +1373,7 @@ impl Element for RichParagraphElement {
         }
     }
 
+    // limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
     fn paint(
         &mut self,
         _id: Option<&GlobalElementId>,
@@ -1243,7 +1411,7 @@ impl Element for RichParagraphElement {
             t.block.next.set(top + text_height(paragraph, &layout.lines) + t.after);
         }
         let turn = paragraph.text_top.as_ref().and_then(|t| t.block.turn.get());
-        let mut positions = paragraph.positions.as_ref().map(|_| ParagraphPositions { bounds, turn, ..Default::default() });
+        let mut positions = paragraph.positions.as_ref().map(|_| ParagraphPositions { bounds, turn, rtl: paragraph.rtl, ..Default::default() });
         let x_correction = match (paragraph.at_x, paragraph.align) {
             // Where the text is meant to start, not where the box was snapped to (the box sits on its parent's snapped edge plus its
             // padding, which can round the other way than the exact position does: half a pixel off).
@@ -1257,6 +1425,9 @@ impl Element for RichParagraphElement {
             let q = quota.get_or_insert_with(|| balanced_quota(&t.block.line_boxes.borrow(), column_height, count));
             (!q.is_empty()).then(|| q.clone())
         });
+        // The embedding level of each character of an rtl paragraph (UAX #9, base level 1), by character.
+        // limit-ok: one level for each character of `layout.chars`, which this paragraph has already laid out (the same length).
+        let bidi_levels: Option<Vec<unicode_bidi::Level>> = paragraph.rtl.then(|| bidi_levels_of(layout.chars.iter().map(|c| c.c)));
         for (n, line) in layout.lines.iter().enumerate() {
             let mut column_shift = 0.0;
             if let Some((t, (column_height, pitch, count))) = flow {
@@ -1320,9 +1491,11 @@ impl Element for RichParagraphElement {
                 + column_shift
                 + x_correction
                 + line.offset
-                + start
+                + if paragraph.rtl { 0.0 } else { start }
                 + match paragraph.align {
-                    TextAlign::Left | TextAlign::Justify => 0.0,
+                    TextAlign::Left => 0.0,
+                    // A justified line that is not spread (the last one) is at its paragraph's start side: the right one in a paragraph that runs right to left (PowerPoint 365's PDF).
+                    TextAlign::Justify => if paragraph.rtl && !spread { room - line.width } else { 0.0 },
                     TextAlign::Distributed if shown_chars == 1 && spread => (room - shown_width) / 2.0,
                     TextAlign::Distributed => 0.0,
                     TextAlign::Center => (room - line.width) / 2.0,
@@ -1345,11 +1518,28 @@ impl Element for RichParagraphElement {
                 let n = p.lines.len();
                 let (left, column) = (f32::from(bounds.origin.x) + column_shift, flow.map_or(0, |(t, _)| t.block.column.get()));
                 p.lines.push(LinePosition { start: line.start, end: line.end, x, top: line_top, baseline, height: line.height, column, left: left + line.offset, right: left + line.offset + line.avail.unwrap_or(box_width) });
+                // Where each character is drawn: in the order the line is drawn in (UAX #9) in a paragraph that runs right to left, a stretch of an odd level from its right end.
+                let drawn: Option<Vec<(f32, bool)>> = bidi_levels.as_ref().map(|_| {
+                    // limit-ok: one slot for each character of a line of text that is already in memory (its length is not a number read from a file)
+                    let mut at = vec![(0.0, false); line.end - line.start];
+                    for (a, b, from, odd) in visual_segments(&layout.chars, line.start, line.end, bidi_levels.as_deref(), |k| layout.chars[k].advance + char_extra(k)) {
+                        let from = from.unwrap_or(0.0);
+                        let total: f32 = (a..b).map(|k| layout.chars[k].advance + char_extra(k)).sum();
+                        let mut before = 0.0;
+                        for k in a..b {
+                            let w = layout.chars[k].advance + char_extra(k);
+                            before += w;
+                            at[k - line.start] = (if odd { from + total - before } else { from + before - w }, odd);
+                        }
+                    }
+                    at
+                });
                 let mut at = x;
                 for (k, c) in layout.chars[line.start..line.end].iter().enumerate() {
                     let adv = c.advance + char_extra(line.start + k);
                     let ink = glyph_ink_box(window, &paragraph.pieces[c.piece], c);
-                    p.chars.push(CharPosition { x: at, advance: adv, line: n, ink });
+                    let (cx, rtl) = drawn.as_ref().map_or((at, false), |d| (x + d[k].0, d[k].1));
+                    p.chars.push(CharPosition { x: cx, advance: adv, line: n, rtl, ink });
                     at += adv;
                 }
             }
@@ -1363,9 +1553,11 @@ impl Element for RichParagraphElement {
                 w.lines.push((x, x + line.width, line_top, line_top + line.height, baseline));
             }
             if let (0, Some(b)) = (n, &paragraph.bullet) {
+                // (A right to left paragraph's bullet is after the text's end: its right edge is `rtl_hang` past the end of the shown text.)
+                let rtl_left = b.rtl_hang.map(|hang| x + shown_width + hang - bullet_width(b, window));
                 match turn {
-                    Some(turn) => paint_turned_bullet(b, f32::from(bounds.origin.x) + b.x, baseline + b.drop, turn, window),
-                    None => paint_bullet(b, f32::from(bounds.origin.x) + column_shift + b.x, baseline + b.drop, window),
+                    Some(turn) => paint_turned_bullet(b, rtl_left.unwrap_or(f32::from(bounds.origin.x) + b.x), baseline + b.drop, turn, window),
+                    None => paint_bullet(b, rtl_left.unwrap_or(f32::from(bounds.origin.x) + column_shift + b.x), baseline + b.drop, window),
                 }
             }
             // Where text painted with a gradient or a pattern spans along
@@ -1403,15 +1595,20 @@ impl Element for RichParagraphElement {
                 }
             };
             // Each stretch of the line that belongs to one piece.
-            let mut i = line.start;
-            while i < line.end {
-                let piece_index = layout.chars[i].piece;
-                let mut j = i;
-                while j < line.end && layout.chars[j].piece == piece_index {
-                    j += 1;
+            let line_x = x;
+            let segments = visual_segments(&layout.chars, line.start, line.end, bidi_levels.as_deref(), |k| layout.chars[k].advance + char_extra(k));
+            for (seg_i, seg_j, seg_x, odd) in segments {
+                let i = seg_i;
+                let j = seg_j;
+                if let Some(at) = seg_x {
+                    x = line_x + at;
                 }
+                let piece_index = layout.chars[i].piece;
                 let piece = &paragraph.pieces[piece_index];
                 let text = &piece.text[layout.chars[i].start..layout.chars[j - 1].end];
+                // The brackets of an odd level are drawn as their mirror images.
+                let mirrored;
+                let text: &str = if odd && !is_rtl_letter(layout.chars[i].c) { mirrored = mirror_brackets(text); &mirrored } else { text };
                 if let Some(boxed) = &layout.maths[piece_index] {
                     // A formula, from its first character's place.
                     if layout.chars[i].start == 0 {
@@ -1419,7 +1616,6 @@ impl Element for RichParagraphElement {
                         math_view::paint(boxed, point(px(x), px(y)), piece.color, &piece.font, window, cx);
                     }
                     x += (i..j).map(|k| layout.chars[k].advance + char_extra(k)).sum::<f32>();
-                    i = j;
                     continue;
                 }
                 let run = TextRun {
@@ -1450,6 +1646,7 @@ impl Element for RichParagraphElement {
                 ul_state.set(piece.underline.then_some((origin, x + advance, piece.underline_kind, piece.strike_size)));
                 if let Some(w) = &warp {
                     let mut taken: Vec<(Vec<Vec<(f32, f32)>>, Hsla)> = Vec::new();
+                    let mut taken_outlines: Vec<(Vec<Vec<(f32, f32)>>, Hsla, f32)> = Vec::new();
                     let mut readable = true;
                     'glyphs: for run in &shaped.runs {
                         let Some((data, index)) = window.text_system().font_data(run.font_id) else { readable = false; break };
@@ -1458,30 +1655,60 @@ impl Element for RichParagraphElement {
                             let (gx, gy) = (x + f32::from(glyph.position.x) + piece.spacing_px() * before, y + f32::from(glyph.position.y));
                             let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size) else { readable = false; break 'glyphs };
                             let polygons = slanted_if_synthetic(polygons, window.text_system().synthetic_style(run.font_id).1);
-                            taken.push((polygons.into_iter().map(|p| p.into_iter().map(|(a, b)| (gx + a, gy + b)).collect()).collect(), piece.color));
+                            let mut polygons: Vec<Vec<(f32, f32)>> = polygons.into_iter().map(|p| p.into_iter().map(|(a, b)| (gx + a, gy + b)).collect()).collect();
+                            // East Asian vertical writing bent to 四角: an East Asian character is turned a quarter turn counter-clockwise about the middle of its cell (the screen's y runs down:
+                            // (x, y) goes to (y, -x) about it).
+                            if paragraph.stand_ccw && text[glyph.index.min(text.len())..].chars().next().is_some_and(crate::vertical_text::powerpoint_upright) {
+                                let (cx, cy) = (gx + piece.size / 2.0, gy - (f32::from(shaped.ascent) - f32::from(shaped.descent)) / 2.0);
+                                for p in polygons.iter_mut().flatten() {
+                                    let (dx, dy) = (p.0 - cx, p.1 - cy);
+                                    *p = (cx + dy, cy - dx);
+                                }
+                            }
+                            // A gradient fill (Word's text fill): the colour at the glyph's middle, along the gradient's direction over the stretch's box.
+                            let color = match (&piece.fill, fill_box(i)) {
+                                (Some(ibis_doc_model::Fill::Linear { angle, stops, .. }), Some((bx, by, bw, bh))) if !polygons.is_empty() => {
+                                    let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
+                                    for &(a, b) in polygons.iter().flatten() {
+                                        (x0, y0, x1, y1) = (x0.min(a), y0.min(b), x1.max(a), y1.max(b));
+                                    }
+                                    let (cx, cy) = ((x0 + x1) / 2.0 - bx, (y0 + y1) / 2.0 - by);
+                                    let theta = (*angle as f32 / 60_000.0).to_radians();
+                                    let (dx, dy) = (theta.cos(), theta.sin());
+                                    let (half_w, half_h) = (bw / 2.0, bh / 2.0);
+                                    let reach = (dx.abs() * half_w + dy.abs() * half_h).max(0.001);
+                                    let t = 0.5 + ((cx - half_w) * dx + (cy - half_h) * dy) / (2.0 * reach);
+                                    crate::gradient::color_at(stops, t.clamp(0.0, 1.0))
+                                }
+                                _ => piece.color,
+                            };
+                            if let Some((outline_color, outline_width)) = piece.outline {
+                                taken_outlines.push((polygons.clone(), outline_color, outline_width));
+                            }
+                            taken.push((polygons, color));
                         }
                     }
                     if readable && let Some(w) = w.borrow_mut().as_mut() {
                         let line_index = w.lines.len().saturating_sub(1);
                         w.glyphs.extend(taken.into_iter().map(|(g, c)| (g, c, line_index)));
+                        w.outlines.extend(taken_outlines.into_iter().map(|(g, c, width)| (g, c, width, line_index)));
                         x += advance;
-                        i = j;
                         continue;
                     }
                 }
-                if let (Some(fill), Some(area)) = (&piece.fill, fill_box(i))
+                // A gradient-filled piece with an outline, a glow or a shadow (Word's text effects) is painted where its plain text would be, over them.
+                let has_effects = piece.outline.is_some() || piece.glow.is_some() || piece.shadow.is_some() || piece.inner_shadow.is_some();
+                if let (Some(fill), Some(area), false) = (&piece.fill, fill_box(i), has_effects)
                     && paint_filled(&shaped, text, piece, fill, (x, y), area, turn, paragraph.px_per_point, window)
                 {
                     paint_decorations(piece, (x, baseline - piece.raise), struck, origin, paragraph.px_per_point, turn, window);
                     x += advance;
-                    i = j;
                     continue;
                 }
                 if let Some(turn) = turn {
                     paint_turned(&shaped, text, &layout.chars[i..j], piece, (x, y), advance, line.height, turn, paragraph.upright, window);
                     paint_decorations(piece, (x, baseline - piece.raise), struck, origin, paragraph.px_per_point, Some(turn), window);
                     x += advance;
-                    i = j;
                     continue;
                 }
                 if let Some(color) = piece.highlight {
@@ -1618,7 +1845,13 @@ impl Element for RichParagraphElement {
                         }
                     }
                 }
-                if piece.spacing_px() == 0.0 && extra == 0.0 && space_extra == 0.0 && piece.kana_widths.is_none() && piece.advance_table.is_none() && !piece.proportional_alnum && !text.contains('\t') && !(crate::glyph_text::recording() && piece.font.features.0.iter().any(|(tag, on)| tag.as_str() == "palt" && *on != 0)) {
+                let painted_filled = has_effects
+                    && match (&piece.fill, fill_box(i)) {
+                        (Some(fill), Some(area)) => paint_filled(&shaped, text, piece, fill, (x, y), area, turn, paragraph.px_per_point, window),
+                        _ => false,
+                    };
+                if painted_filled {
+                } else if piece.spacing_px() == 0.0 && extra == 0.0 && space_extra == 0.0 && piece.kana_widths.is_none() && piece.advance_table.is_none() && !piece.proportional_alnum && !text.contains('\t') && !(crate::glyph_text::recording() && piece.font.features.0.iter().any(|(tag, on)| tag.as_str() == "palt" && *on != 0)) {
                     let height = shaped.ascent + shaped.descent;
                     let _ = shaped.paint(point(px(x), px(y) - shaped.ascent), height, gpui_kit::TextAlign::Left, None, window, cx);
                 } else {
@@ -1635,7 +1868,6 @@ impl Element for RichParagraphElement {
                 }
                 paint_decorations(piece, (x, baseline - piece.raise), struck, origin, paragraph.px_per_point, None, window);
                 x += advance;
-                i = j;
             }
             top += line.height;
         }
@@ -1705,7 +1937,7 @@ fn vertical_advance_em(data: &[u8], index: u32, glyph: u32) -> Option<f32> {
 
 /// Paint `glyph` with its origin at (`tx`, `ty`) (window pixels), turned
 /// `angle` radians clockwise about its origin.
-fn paint_glyph_at(window: &mut Window, at: (f32, f32), angle: f32, font_id: FontId, glyph: GlyphId, size: f32, color: Hsla, trace: Option<&Trace>) {
+pub(crate) fn paint_glyph_at(window: &mut Window, at: (f32, f32), angle: f32, font_id: FontId, glyph: GlyphId, size: f32, color: Hsla, trace: Option<&Trace>) {
     paint_glyph_scaled(window, at, angle, 1.0, font_id, glyph, size, color, trace);
 }
 
@@ -1780,6 +2012,7 @@ fn paint_turned_rect(window: &mut Window, (x, y, w, h): (f32, f32, f32, f32), co
 /// A stretch of a turned line: `shaped` (of `text`, in `piece`) from its
 /// baseline's start (`x`, `y`), `advance` wide, with its highlight and
 /// outline (`paint_decorations` draws its underline and strike).
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
 fn paint_turned(shaped: &ShapedLine, text: &str, chars: &[Char], piece: &Piece, (x, y): (f32, f32), advance: f32, line_height: f32, turn: Turn, upright: bool, window: &mut Window) {
     if let Some(color) = piece.highlight {
         paint_turned_rect(window, (x, y - piece.ascent, advance, piece.ascent + piece.descent), color, turn);
@@ -1868,7 +2101,8 @@ fn paint_turned(shaped: &ShapedLine, text: &str, chars: &[Char], piece: &Piece, 
                         Some((picture, _)) => {
                             let (mx, my) = turn.apply(gx + piece.size / 2.0, gy - 0.38 * piece.size);
                             let area = Bounds::new(point(px(mx - piece.size), px(my - piece.size)), size(px(2.0 * piece.size), px(2.0 * piece.size)));
-                            let _ = window.paint_image(area, area, Corners::default(), picture, 0, false);
+                            // body-picture-ok: a character of the browser's vertical text drawn as a picture, not a picture of the body.
+                                        let _ = window.paint_image(area, area, Corners::default(), picture, 0, false);
                             continue;
                         }
                         None if crate::browser_raster::pending() => window.request_animation_frame(),
@@ -1964,6 +2198,12 @@ fn paint_filled(
     true
 }
 
+/// How wide a bullet's text is, pixels.
+fn bullet_width(b: &BulletMark, window: &mut Window) -> f32 {
+    let run = TextRun { len: b.text.len(), font: b.font.clone(), color: b.color, background_color: None, underline: None, strikethrough: None };
+    f32::from(window.text_system().shape_line(b.text.clone().into(), px(b.size), &[run], None).width)
+}
+
 /// A bullet (a number) with its baseline's start at (`x`, `y`).
 fn paint_bullet(b: &BulletMark, x: f32, y: f32, window: &mut Window) {
     let run = TextRun { len: b.text.len(), font: b.font.clone(), color: b.color, background_color: None, underline: None, strikethrough: None };
@@ -1989,6 +2229,7 @@ fn paint_turned_bullet(b: &BulletMark, x: f32, y: f32, turn: Turn, window: &mut 
 /// Paint an inner shadow (`a:innerShdw`) inside the glyphs of `shaped`: pixels inside the glyph
 /// whose shifted neighbours `(px - dx, py - dy)` within the blur radius lie outside the glyph
 /// are tinted with `sh_color`.
+// limit-ok: the mask is the glyph box of one text run on the screen (a size the layout has made), not a file number
 fn paint_inner_shadow(
     shaped: &ShapedLine,
     text: &str,
@@ -2239,6 +2480,7 @@ fn lay_out(paragraph: &RichParagraph, width: Option<f32>, top_above: f32, window
 
 /// `lay_out` with the text system alone (no window): the lines of a paragraph can be measured where nothing is painted
 /// (the flow of linked text boxes).
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
 fn lay_out_in(paragraph: &RichParagraph, width: Option<f32>, top_above: f32, text: &gpui_kit::WindowTextSystem) -> Layout {
     let mut chars = Vec::new();
     let mut maths: Vec<Option<MathBox>> = vec![None; paragraph.pieces.len()];
@@ -2359,7 +2601,7 @@ fn lay_out_in(paragraph: &RichParagraph, width: Option<f32>, top_above: f32, tex
         (Some(_), Some(room)) => (Some(room), 0.02 * paragraph.px_per_point.max(0.05)),
         _ => (width, 0.5),
     };
-    let rules = Breaks { hang: paragraph.hanging_punct, latin: LatinBreaks { anywhere: paragraph.latin_line_break, ..LatinBreaks::default() }, hang_tab: !paragraph.word_lines };
+    let rules = Breaks { hang: paragraph.hanging_punct, latin: LatinBreaks { anywhere: paragraph.latin_line_break, ..LatinBreaks::default() }, hang_tab: !paragraph.word_lines, keep_hangul_words: paragraph.keep_hangul_words };
     // Among obstacles (text wrap round pictures): a line is looked for room at the place it would have, `top_above` pixels
     // below the top of the text area for the paragraph's first; the lines are taken to be as high as the paragraph's largest
     // characters make them (their real heights come after the breaks) and need room for one of them.
@@ -2418,9 +2660,19 @@ fn lay_out_in(paragraph: &RichParagraph, width: Option<f32>, top_above: f32, tex
             };
             let largest = sized_by_mark.map_or(largest, |m| m.2);
             // (Word's SmartArt: a line of a font is the font's ascent plus descent, and the percentage is of that.)
-            let single = if paragraph.font_lines && a + d > 0.0 { a + d } else { POWERPOINT_SINGLE * largest };
+            // A line of an East Asian typeface of a shape on a worksheet (Excel for Windows): its em times the pixels of the printer the run's size is (`sheet_line_em`).
+            let sheet_single = if start == end {
+                paragraph.pieces.first()
+            } else {
+                chars[start..end].iter().map(|c| &paragraph.pieces[c.piece]).max_by(|x, y| x.size.total_cmp(&y.size))
+            }
+            .and_then(|p| {
+                p.sheet_line_em.map(|(em, whole)| if whole { (em * (p.size / paragraph.px_per_point * 600.0 / 72.0).round()).floor() * (72.0 / 600.0) * paragraph.px_per_point } else { em * p.size })
+            });
+            let single = if let Some(h) = sheet_single { h } else if paragraph.font_lines && a + d > 0.0 { a + d } else { POWERPOINT_SINGLE * largest };
+            let font_lines = paragraph.font_lines || sheet_single.is_some();
             let height = match paragraph.line {
-                LineRule::Multiple(m) if paragraph.font_lines => m / POWERPOINT_SINGLE * single,
+                LineRule::Multiple(m) if font_lines => m / POWERPOINT_SINGLE * single,
                 LineRule::Multiple(m) => m * largest,
                 LineRule::Fixed(h) => h,
             };
@@ -2621,7 +2873,7 @@ fn break_lines_in(
             }
         }
         let c = chars[i];
-        if i > start && may_break_between(chars, i, rules.latin) {
+        if i > start && may_break_between(chars, i, rules) {
             last_break = Some(i);
         }
         // Spaces, and with `hangingPunct` the commas and full stops, hang past the edge: one of them, after characters that fit (PowerPoint's
@@ -2630,7 +2882,7 @@ fn break_lines_in(
         let room = if lines.is_empty() { width - first_line } else { width };
         // Only where the line may end after it (or after the spaces that follow it): the full stop inside "figshare.com" does not hang, the word
         // breaks before it (PowerPoint's PDF of corpus 152); "words, and" hangs its comma (`kinsoku-*-hang1-probe.pptx`).
-        let ends_here = chars.get(i + 1).is_none_or(|n| n.c.is_whitespace() || may_break_between(chars, i + 1, rules.latin));
+        let ends_here = chars.get(i + 1).is_none_or(|n| n.c.is_whitespace() || may_break_between(chars, i + 1, rules));
         // The Latin comma and full stop hang only in a run of an East Asian language (PowerPoint's PDFs: "words," of `kinsoku-*-hang1-probe.pptx`,
         // lang ja-JP, hangs; "range," of corpus 139, English, goes down with its word).
         // Hanging punctuation is, like the kinsoku lists, for a run of an East Asian language: in en-US or with no lang a 。 that does not fit goes
@@ -2640,7 +2892,12 @@ fn break_lines_in(
         // and the spaces after it follow (PowerPoint's PDF of 079.ppt, slide 13: "…その時期<tab>    に取組め…", the second line begins in from the margin).
         let tab_wraps = c.c == '\t';
         if (!c.c.is_whitespace() || tab_wraps) && !hang && used + c.advance > room + slack && i > start {
-            let end = if tab_wraps { i } else { last_break.filter(|&b| b > start).unwrap_or(i) };
+            let end = if tab_wraps {
+                i
+            } else {
+                // No place to break: the line is cut at the character that does not fit, but not inside a cluster (K0121 E03): before it, or after it when it is the line's only one.
+                last_break.filter(|&b| b > start).unwrap_or_else(|| cluster_safe_cut(&chars.iter().map(|c| c.c).collect::<Vec<_>>(), start, i))
+            };
             lines.push((start, end));
             if let (Some((f, est_height)), Some(l)) = (lane, here) {
                 line_y += l.drop + l.jump + est_height;
@@ -2650,6 +2907,7 @@ fn break_lines_in(
             }
             start = end;
             used = 0.0;
+            i = i.max(end);
             for k in start..i {
                 if chars[k].c == '\t' {
                     let abs_x = margin_left + used;
@@ -2669,16 +2927,38 @@ fn break_lines_in(
     (lines, lanes)
 }
 
+/// Where a line that starts at `start` and has no place to break is cut when `plain[i]` does not fit (`plain` the line's characters): at `i`, moved back to the beginning of its cluster, or
+/// past the cluster when that is `start` (a cluster wider than the line stands alone on it). K0121 E03.
+pub fn cluster_safe_cut(plain: &[char], start: usize, i: usize) -> usize {
+    let (first, end) = cluster_bounds(plain, i);
+    if first > start {
+        first
+    } else if first == start {
+        end
+    } else {
+        i
+    }
+}
+
 /// Whether a line may break between `chars[at - 1]` and `chars[at]` in PowerPoint's text: the rule of `may_break`, and a run of
 /// ideographic spaces is not parted from the character after it when a line may not start with that character ("(　　　)": the
 /// brackets and the spaces go to the next line together, and a line does not start with the spaces and a lone ")": PowerPoint's PDF of
 /// corpus pptx-C011-b1).
-fn may_break_between(chars: &[Char], at: usize, latin: LatinBreaks) -> bool {
+fn may_break_between(chars: &[Char], at: usize, rules: Breaks) -> bool {
+    let left = chars[at - 1].c;
+    let right = chars[at].c;
+    let hangul = |c| matches!(c, '\u{1100}'..='\u{11ff}' | '\u{3130}'..='\u{318f}' | '\u{ac00}'..='\u{d7ff}');
+    if rules.keep_hangul_words && left.is_alphanumeric() && right.is_alphanumeric() && (hangul(left) || hangul(right)) {
+        return false;
+    }
     // The line-start and line-end lists (禁則, `p:kinsoku` of a language) apply to the text of a Japanese, Chinese or Korean run (`a:rPr@lang`): a
     // line may start with 。 in a run of lang en-US or with none (PowerPoint's PDF of test/editing/pptx-text-turn-matrix4.pptx: the same sentence in
     // ja-JP breaks before the word the 。 follows, in en-US and without lang it breaks before the 。).
+    if splits_flag(chars[..at].iter().map(|c| c.c), right) {
+        return false;
+    }
     let kinsoku = kinsoku_of(chars[at].east_asian);
-    if !may_break(chars[at - 1].c, chars[at].c, kinsoku, latin) {
+    if !may_break(left, right, kinsoku, rules.latin) {
         return false;
     }
     if chars[at].c == '\u{3000}'
@@ -2694,6 +2974,7 @@ fn may_break_between(chars: &[Char], at: usize, latin: LatinBreaks) -> bool {
 pub struct Breaks {
     pub hang: bool,
     pub latin: LatinBreaks,
+    pub keep_hangul_words: bool,
     /// The hanging indent's margin is a tab stop on the first line (PowerPoint's lines; TODO: Word's lines too, where the hanging indent's position
     /// is an implicit tab stop, once the docx corpus is measured with it).
     pub(crate) hang_tab: bool,
@@ -2701,7 +2982,7 @@ pub struct Breaks {
 
 impl Default for Breaks {
     fn default() -> Self {
-        Breaks { hang: true, latin: LatinBreaks::default(), hang_tab: false }
+        Breaks { hang: true, latin: LatinBreaks::default(), hang_tab: false, keep_hangul_words: false }
     }
 }
 
@@ -2750,14 +3031,55 @@ pub fn is_cjk(c: char) -> bool {
     matches!(c as u32, 0x2460..=0x24ff | 0x25a0..=0x25ff | 0x2e80..=0x9fff | 0xf900..=0xfaff | 0xfe30..=0xfe4f | 0xff00..=0xffef | 0x20000..=0x3ffff)
 }
 
-/// Whether `c` goes with the character before it into one glyph and takes no room of its own: a variation selector
-/// (U+FE00..FE0F, and the ideographic ones U+E0100..E01EF that make an IVS with a kanji), the zero width joiner, an emoji
-/// modifier (skin tone), a tag character (U+E0020..E007F) or the combining enclosing keycap.
-pub(crate) fn is_cluster_extender(c: char) -> bool {
-    matches!(c as u32, 0xFE00..=0xFE0F | 0xE0100..=0xE01EF | 0x200D | 0x1F3FB..=0x1F3FF | 0xE0020..=0xE007F | 0x20E3)
-        // The combining marks (Unicode's Mn blocks for the Latin and Japanese text: accents, the voiced and semi-voiced marks of kana, the ideographic tone
-        // marks, symbol marks, half marks): part of the character before them, with no advance of their own (E5).
-        || matches!(c as u32, 0x0300..=0x036F | 0x1AB0..=0x1AFF | 0x1DC0..=0x1DFF | 0x20D0..=0x20FF | 0x302A..=0x302F | 0x3099..=0x309A | 0xFE20..=0xFE2F)
+/// Whether `c` goes with the character before it into one glyph and takes no room of its own: what UAX #29 calls Extend (a variation selector, the zero width joiner and non-joiner,
+/// an emoji modifier, a tag character, a combining mark of every script, the combining enclosing keycap) or SpacingMark (K0121: the kinds are the ones of the Unicode data
+/// `unicode-segmentation` has, not a table of ours).
+pub fn is_cluster_extender(c: char) -> bool {
+    if (c as u32) < 0x300 {
+        return false;
+    }
+    // The half width voiced and semi-voiced marks (ﾞ ﾟ, U+FF9E and U+FF9F) are Extend in UAX #29 but characters of their own in Word (this PC's Word 365, 2026-11-30, ｶﾞ and ﾊﾟ:
+    // Delete takes the base alone, MoveRight goes one unit, Backspace takes the mark alone; and the quarter em of 和欧間 stands beside them: GitHub issue #304).
+    if matches!(c as u32, 0xFF9E | 0xFF9F) {
+        return false;
+    }
+    thread_local! {
+        static EXTENDS: RefCell<std::collections::HashMap<char, bool>> = RefCell::new(std::collections::HashMap::new());
+    }
+    EXTENDS.with(|cache| *cache.borrow_mut().entry(c).or_insert_with(|| one_cluster('a', c)))
+}
+
+/// Whether `a` and `b`, one after the other, are one extended grapheme cluster of UAX #29 (without the context of the characters before them).
+fn one_cluster(a: char, b: char) -> bool {
+    use unicode_segmentation::UnicodeSegmentation;
+    let mut buffer = [0u8; 8];
+    let mut at = a.encode_utf8(&mut buffer).len();
+    at += b.encode_utf8(&mut buffer[at..]).len();
+    std::str::from_utf8(&buffer[..at]).is_ok_and(|s| s.graphemes(true).count() == 1)
+}
+
+/// Whether `c` is a character of Hangul's jamo or a syllable, which join by their own rules (L V T, LV T).
+fn is_hangul(c: char) -> bool {
+    matches!(c as u32, 0x1100..=0x11FF | 0xA960..=0xA97F | 0xD7B0..=0xD7FF | 0xAC00..=0xD7A3)
+}
+
+/// Whether `c` is a pictograph (UAX #29's Extended_Pictographic): what a joiner joins to the character before it.
+fn is_pictograph(c: char) -> bool {
+    thread_local! {
+        static PICTOGRAPHS: RefCell<std::collections::HashMap<char, bool>> = RefCell::new(std::collections::HashMap::new());
+    }
+    PICTOGRAPHS.with(|cache| {
+        *cache.borrow_mut().entry(c).or_insert_with(|| {
+            use unicode_segmentation::UnicodeSegmentation;
+            let s: String = ['\u{1F468}', '\u{200D}', c].iter().collect();
+            s.graphemes(true).count() == 1
+        })
+    })
+}
+
+/// Whether `c` is a control (UAX #29's Control, CR and LF): nothing joins to it and it joins to nothing, but CR LF.
+fn is_control(c: char) -> bool {
+    !is_cluster_extender(c) && c != '\u{200D}' && !one_cluster(c, '\u{301}')
 }
 
 /// Whether `c` is a combining mark of the Latin range (U+0300..036F) that ＭＳ 明朝 and ＭＳ ゴシック have a glyph of, an ordinary 0.5 em one (the half of
@@ -2787,36 +3109,85 @@ pub fn is_variation_selector(c: char) -> bool {
     matches!(c as u32, 0xFE00..=0xFE0F | 0xE0100..=0xE01EF)
 }
 
-/// The caret position after the character at `i` of `chars` and the variation selectors that follow it (an IVS is one character for
-/// the caret, Backspace and Delete). `chars.len()` stays put. Shared by the sheet's cell editor and the presentation's text editing.
-pub fn next_selector_boundary(chars: &[char], i: usize) -> usize {
-    let n = chars.len();
-    if i >= n {
-        return n;
-    }
-    let mut o = i + 1;
-    while o < n && is_variation_selector(chars[o]) {
-        o += 1;
-    }
-    o
+/// Whether PowerPoint's Find takes `a` of the text for `b` of the searched string (K0121 C02, measured with 365: `pptx_find_truth_win.ps1`): the same character, or two variation
+/// selectors of any kind (an IVS finds another IVS of the kanji, a text selector finds an emoji selector). Word's and Excel's Find compare code points.
+pub fn find_chars_match_pptx(a: char, b: char) -> bool {
+    a == b || (is_variation_selector(a) && is_variation_selector(b))
 }
 
-/// The caret position before the character that ends at `i` of `chars`, with the variation selectors after its base character.
-pub fn prev_selector_boundary(chars: &[char], i: usize) -> usize {
-    let mut o = i.min(chars.len());
-    if o == 0 {
+/// Whether a line break between `before` (the characters of the line's text before the break, nearest last) and `after` would split a flag: `after` is a regional indicator
+/// and an odd number of them come right before it (they pair two by two, `cluster_bounds`). `line_break::may_break` knows one pair of characters; the layouts ask this too.
+pub fn splits_flag(before: impl DoubleEndedIterator<Item = char>, after: char) -> bool {
+    is_regional_indicator(after) && before.rev().take_while(|&c| is_regional_indicator(c)).count() % 2 == 1
+}
+
+/// The caret position after the character cluster that holds `chars[i]` (the base character with its variation selectors, joiners, skin tone, combining marks; a flag; a keycap;
+/// a sequence of emoji joined): the step of the caret, Backspace and Delete in every editor (K0121: one part for all of them, the layout and the drawing use `cluster_bounds` too).
+/// `chars.len()` stays put.
+pub fn next_cluster_boundary(chars: &[char], i: usize) -> usize {
+    if i >= chars.len() {
+        return chars.len();
+    }
+    cluster_bounds(chars, i).1
+}
+
+/// The caret position before the character cluster that ends at `i` of `chars` (or holds `chars[i - 1]`). 0 stays put.
+pub fn prev_cluster_boundary(chars: &[char], i: usize) -> usize {
+    let i = i.min(chars.len());
+    if i == 0 {
         return 0;
     }
-    o -= 1;
-    while o > 0 && is_variation_selector(chars[o]) {
-        o -= 1;
-    }
-    o
+    cluster_bounds(chars, i - 1).0
 }
 
-/// Whether `c` (after `prev`) is a part of the character cluster `prev` is in: an extender, or the character a joiner joins.
+/// Where Backspace from `i` of `chars` cuts: the start of the cluster before `i`, except what Word's Backspace leaves behind (measured on Word 365, K0121 B06,
+/// `scripts/corpus/word_cluster_truth_win.ps1`): a flag loses its last regional indicator only, a base with combining marks (e + U+0301, か + U+3099) loses its last mark only.
+/// Every other cluster (an IVS, a skin tone, a ZWJ sequence, a keycap, a variation selector) goes whole. Delete and the caret take the whole cluster (`next_cluster_boundary`).
+pub fn backspace_boundary(chars: &[char], i: usize) -> usize {
+    let i = i.min(chars.len());
+    let start = prev_cluster_boundary(chars, i);
+    if i - start >= 2 {
+        let last = chars[i - 1];
+        let is_mark = is_cluster_extender(last) && !is_variation_selector(last) && !matches!(last as u32, 0x200D | 0x1F3FB..=0x1F3FF | 0xE0020..=0xE007F | 0x20E3);
+        let is_flag = matches!(chars[start] as u32, 0x1F1E6..=0x1F1FF);
+        if is_mark || is_flag {
+            return i - 1;
+        }
+    }
+    start
+}
+
+/// `i` moved back to the start of the cluster it is inside (an `i` at a cluster boundary, 0 and the end stay): the start of a range an IME or the system gives, which must not cut a cluster.
+pub fn snap_back_to_cluster(chars: &[char], i: usize) -> usize {
+    if i == 0 || i >= chars.len() {
+        return i.min(chars.len());
+    }
+    cluster_bounds(chars, i).0
+}
+
+/// `i` moved on to the end of the cluster it is inside (a boundary stays): the end of a range.
+pub fn snap_on_to_cluster(chars: &[char], i: usize) -> usize {
+    if i == 0 || i >= chars.len() {
+        return i.min(chars.len());
+    }
+    let (start, end) = cluster_bounds(chars, i);
+    if start < i { end } else { i }
+}
+
+/// Whether `c` (after `prev`) is a part of the character cluster `prev` is in (UAX #29's rules for pairs: an Extend or a SpacingMark after anything but a control, CR LF, the Hangul
+/// jamo, a pictograph after a joiner; a joiner's pictograph joins whatever the character before the joiner was, a difference from UAX #29's GB11 that costs nothing here).
 pub fn joins_previous(prev: Option<char>, c: char) -> bool {
-    is_cluster_extender(c) || prev == Some('\u{200D}')
+    let Some(p) = prev else { return is_cluster_extender(c) };
+    if (p as u32) < 0x300 && (c as u32) < 0x300 {
+        return p == '\r' && c == '\n';
+    }
+    if is_cluster_extender(c) {
+        return !is_control(p);
+    }
+    if p == '\u{200D}' {
+        return is_pictograph(c);
+    }
+    (is_hangul(p) || is_hangul(c)) && one_cluster(p, c)
 }
 
 /// A regional indicator (U+1F1E6..1F1FF): two of them, one after the other, are a flag (🇯🇵), one cluster.
@@ -2902,6 +3273,35 @@ pub fn emoji_family_of(os: &str) -> &'static str {
         "windows" => "Segoe UI Emoji",
         // Linux, Android (the Noto Color Emoji of the system).
         _ => "Noto Color Emoji",
+    }
+}
+
+/// The typeface an emoji cluster is drawn in on the OS `os` when the colour emoji typeface may be missing (K0066 E9): `installed` says whether a typeface is on this machine, `has_glyph` whether it
+/// has the character (true when not known). The colour emoji typeface when it is there; else the monochrome emoji or symbol typeface of the OS that has the cluster's characters, so that a
+/// missing colour typeface gives a plain glyph and not a box; when none is there, the colour one as before (the system's own fallback finds what it can).
+pub fn emoji_family_with(os: &str, cluster: &[char], installed: &dyn Fn(&str) -> bool, has_glyph: &dyn Fn(&str, char) -> bool) -> &'static str {
+    let chain = emoji_family_chain(os);
+    // The characters that need a glyph of their own: not the selectors, the joiner, the skin tones and the keycap (a plain typeface draws those parts as they are, or not at all).
+    let needed: Vec<char> = cluster.iter().copied().filter(|&c| !matches!(c as u32, 0xFE0E | 0xFE0F | 0x200D | 0x20E3 | 0x1F3FB..=0x1F3FF)).collect();
+    chain
+        .iter()
+        .copied()
+        .find(|family| installed(family) && needed.iter().all(|&c| has_glyph(family, c)))
+        // Nothing has it: the first that is there (the system's fallback does what it can), else the colour typeface as before.
+        .or_else(|| chain.iter().copied().find(|family| installed(family)))
+        .unwrap_or(chain[0])
+}
+
+/// The typefaces an emoji may be drawn in on `os`, the best first: the colour emoji typeface (`emoji_family_of`), then the monochrome emoji and symbol typefaces of the OS (their glyphs are
+/// plain, in the text's colour: Unicode's emoji drawn as text), which a machine may have when it has not the colour one (Windows N editions, a minimal Linux, an old Android).
+pub fn emoji_family_chain(os: &str) -> &'static [&'static str] {
+    match os {
+        "macos" | "ios" => &["Apple Color Emoji", "Apple Symbols"],
+        "windows" => &["Segoe UI Emoji", "Segoe UI Symbol"],
+        "linux" => &["Noto Color Emoji", "Twemoji Mozilla", "Noto Emoji", "Symbola", "Noto Sans Symbols2", "DejaVu Sans"],
+        "android" => &["Noto Color Emoji", "Noto Emoji", "Noto Sans Symbols"],
+        // The browser (and any other): its own colour emoji typefaces, then a plain one.
+        _ => &["Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Noto Emoji", "Segoe UI Symbol", "Apple Symbols"],
     }
 }
 
@@ -3009,7 +3409,7 @@ mod tests {
     /// "ab c" wrapped after "ab " (10 px a character), then "de".
     fn positions() -> ParagraphPositions {
         let chars = [(0.0, 0), (10.0, 0), (20.0, 0), (0.0, 1), (10.0, 1)]
-            .map(|(x, line)| CharPosition { x, advance: 10.0, line, ink: None })
+            .map(|(x, line)| CharPosition { x, advance: 10.0, line, rtl: false, ink: None })
             .to_vec();
         let lines = vec![
             LinePosition { start: 0, end: 3, x: 0.0, top: 0.0, baseline: 8.0, height: 12.0, column: 0, left: 0.0, right: 100.0 },
@@ -3050,6 +3450,26 @@ mod tests {
         assert_eq!(p.index_at(100.0, 5.0), 2);
         assert_eq!(p.index_at(100.0, 15.0), 5);
         assert_eq!(p.index_at(12.0, 100.0), 4);
+    }
+
+    /// K0129 T71: a line of three Hebrew letters is drawn from the right (the first at x 20), a caret before a letter is at its right edge, after the last at the left edge of the line's
+    /// drawing, and a click in the left half of a letter puts the caret after it.
+    #[test]
+    fn a_right_to_left_line_has_its_caret_from_the_right() {
+        let chars = [20.0, 10.0, 0.0].map(|x| CharPosition { x, advance: 10.0, line: 0, rtl: true, ink: None }).to_vec();
+        let lines = vec![LinePosition { start: 0, end: 3, x: 0.0, top: 0.0, baseline: 8.0, height: 12.0, column: 0, left: 0.0, right: 30.0 }];
+        let p = ParagraphPositions { chars, lines, ..Default::default() };
+        assert_eq!([0, 1, 2, 3].map(|i| p.caret(i).0), [30.0, 20.0, 10.0, 0.0]);
+        assert_eq!(p.index_at(28.0, 5.0), 0, "the right half of the first letter");
+        assert_eq!(p.index_at(22.0, 5.0), 1, "its left half");
+        assert_eq!(p.index_at(-5.0, 5.0), 3, "left of the line: its end");
+        assert_eq!(p.index_at(100.0, 5.0), 0, "right of the line: its start");
+        // A Latin word in it (logical 0..2, left to right) at the left of a letter at the right: the word's letters go left to right.
+        let mixed = [(0.0, false), (10.0, false), (20.0, true)].map(|(x, rtl)| CharPosition { x, advance: 10.0, line: 0, rtl, ink: None }).to_vec();
+        let q = ParagraphPositions { chars: mixed, lines: p.lines.clone(), ..Default::default() };
+        assert_eq!([0, 1, 2].map(|i| q.caret(i).0), [0.0, 10.0, 30.0]);
+        assert_eq!(q.index_at(4.0, 5.0), 0);
+        assert_eq!(q.index_at(16.0, 5.0), 2, "the right half of the second Latin letter");
     }
 
     fn chars(text: &str, advance: f32) -> Vec<Char> {
@@ -3128,11 +3548,43 @@ mod tests {
         assert!(!super::hangs_char('.', Other, Some('d')));
     }
 
+    /// K0121 E03: a line breaks between clusters only (an IVS, a combining mark, a ZWJ family, a flag), also where the word has no place to break and is cut at the edge; a cluster
+    /// wider than the line stands on a line of its own.
+    #[test]
+    fn k0121_e03_a_line_never_breaks_inside_a_cluster() {
+        let wrap = |text: &str, width: f32| break_lines(&mut chars(text, 1.0), Some(width), 0.0, 0.0, &[], 0.0, 0.01, Breaks::default());
+        // A kanji and its IVS selector (index 1, 2) are not parted: the line breaks before the kanji.
+        assert_eq!(wrap("あ葛\u{E0100}い", 2.0), [(0, 1), (1, 3), (3, 4)]);
+        // A Latin word cut at the edge: not between e and its accent.
+        assert_eq!(wrap("abcde\u{301}f", 5.0), [(0, 4), (4, 7)]);
+        // A family wider than the line: alone on its line.
+        let family = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}\u{200D}\u{1F466}";
+        assert_eq!(wrap(&format!("ab{family}cd"), 3.0), [(0, 2), (2, 9), (9, 11)]);
+        // Two flags: a line may break between them, not between the indicators of one.
+        let flags = "\u{1F1EF}\u{1F1F5}\u{1F1FA}\u{1F1F8}";
+        assert_eq!(wrap(flags, 3.0), [(0, 2), (2, 4)]);
+        // A skin tone and a keycap stay with their base.
+        assert_eq!(wrap("あ\u{1F44D}\u{1F3FD}い", 2.0), [(0, 1), (1, 3), (3, 4)]);
+        assert_eq!(wrap("あ1\u{FE0F}\u{20E3}い", 2.0), [(0, 1), (1, 4), (4, 5)]);
+    }
+
     #[test]
     fn breaks_at_spaces() {
         let mut c = chars("ab cd ef", 1.0);
         // The space after "cd" hangs past the edge.
         assert_eq!(break_lines(&mut c, Some(5.0), 0.0, 0.0, &[], 0.0, 0.5, Breaks::default()), vec![(0, 6), (6, 8)]);
+    }
+
+    #[test]
+    fn hangul_word_wrap_reflows_when_the_text_or_width_changes() {
+        let rules = Breaks { keep_hangul_words: true, ..Breaks::default() };
+        let wrap = |text, width| {
+            break_lines(&mut chars(text, 1.0), Some(width), 0.0, 0.0, &[], 0.0, 0.01, rules)
+        };
+        assert_eq!(wrap("묶음 안 글상자 가나다", 5.0), [(0, 5), (5, 9), (9, 12)]);
+        assert_eq!(wrap("묶음 안 글상자 가나다", 8.0), [(0, 9), (9, 12)]);
+        assert_eq!(wrap("묶음 글상자 가나다", 6.0), [(0, 7), (7, 10)]);
+        assert_eq!(wrap("대한민국", 3.0), [(0, 3), (3, 4)]);
     }
 
     #[test]
@@ -3179,6 +3631,38 @@ mod tests {
             assert_eq!(super::emoji_family_of(os), family, "{os}");
         }
         assert_eq!(super::emoji_family(), super::emoji_family_of(std::env::consts::OS));
+    }
+
+    /// K0066 (E9): where the colour emoji typeface is missing an emoji is drawn in a monochrome emoji or symbol typeface the OS has, not in a box; where it is there, nothing changes.
+    #[test]
+    fn a_missing_colour_emoji_typeface_gives_a_plain_glyph_not_a_box() {
+        let smile: Vec<char> = "😀".chars().collect();
+        let all_glyphs = |_: &str, _: char| true;
+        // The colour typeface is there: it is drawn in (every OS).
+        for os in ["macos", "ios", "windows", "linux", "android", "unknown"] {
+            let colour = super::emoji_family_of(os);
+            assert_eq!(super::emoji_family_with(os, &smile, &|f| f == colour, &all_glyphs), colour, "{os}: the colour typeface when there");
+        }
+        // It is not: the first plain emoji or symbol typeface that is there (Windows' Segoe UI Symbol, a Mac's Apple Symbols, Linux's Noto Emoji, Android's Noto Sans Symbols).
+        assert_eq!(super::emoji_family_with("windows", &smile, &|f| f == "Segoe UI Symbol", &all_glyphs), "Segoe UI Symbol");
+        assert_eq!(super::emoji_family_with("macos", &smile, &|f| f == "Apple Symbols", &all_glyphs), "Apple Symbols");
+        assert_eq!(super::emoji_family_with("ios", &smile, &|f| f == "Apple Symbols", &all_glyphs), "Apple Symbols");
+        assert_eq!(super::emoji_family_with("linux", &smile, &|f| f == "Noto Emoji", &all_glyphs), "Noto Emoji");
+        assert_eq!(super::emoji_family_with("android", &smile, &|f| f == "Noto Sans Symbols", &all_glyphs), "Noto Sans Symbols");
+        // Linux: a monochrome emoji typeface before the general ones.
+        assert_eq!(super::emoji_family_with("linux", &smile, &|f| f == "Noto Emoji" || f == "DejaVu Sans", &all_glyphs), "Noto Emoji");
+        assert_eq!(super::emoji_family_with("linux", &smile, &|f| f == "DejaVu Sans", &all_glyphs), "DejaVu Sans");
+    }
+
+    /// K0066 (E9): a typeface that is there but has not the character (an old Noto Color Emoji without a new emoji) is passed over; one that has it is taken; and with none there the colour
+    /// typeface is named as before.
+    #[test]
+    fn a_typeface_without_the_character_is_passed_over() {
+        let new: Vec<char> = "🫨".chars().collect(); // U+1FAE8, Unicode 15
+        let colour_lacks = |f: &str, _: char| f != "Segoe UI Emoji";
+        assert_eq!(super::emoji_family_with("windows", &new, &|_| true, &colour_lacks), "Segoe UI Symbol");
+        assert_eq!(super::emoji_family_with("windows", &new, &|f| f == "Segoe UI Emoji", &colour_lacks), "Segoe UI Emoji", "only the colour one is there: it is named (the system's fallback does what it can)");
+        assert_eq!(super::emoji_family_with("windows", &new, &|_| false, &|_, _| true), "Segoe UI Emoji", "none is there: the colour one, as before");
     }
 
     /// K0066 (E2, E7): two regional indicators are one cluster (a flag), pair by pair; a lone one is a cluster of its own.
@@ -3282,13 +3766,40 @@ mod tests {
         let (bx, by) = t.invert(x, y);
         assert!((bx - 12.0).abs() < 1e-3 && (by - 7.0).abs() < 1e-3, "{bx} {by}");
     }
+
+    /// The swapped turn of WordArt vertical writing (`wordArtVert`: the characters go down a column, the columns to the right): along the text (x) is down, across (y) is to the right; with a
+    /// shape's turn after it, `invert` undoes it all, and a quarter turn then the swap is the swap then the quarter turn the other way.
+    #[test]
+    fn a_swapped_turn_maps_the_text_down_and_across() {
+        let swapped = crate::rich_text::Turn::swapped();
+        assert!(swapped.turns());
+        assert_eq!(swapped.apply(10.0, 3.0), (3.0, 10.0), "(x along, y across) is x = across, y = along");
+        let shape = crate::rich_text::Turn::about(50.0, 40.0, 30.0);
+        let both = swapped.then(shape);
+        for (x, y) in [(10.0, 3.0), (-4.0, 22.0), (0.0, 0.0)] {
+            let by_steps = { let (a, b) = swapped.apply(x, y); shape.apply(a, b) };
+            let (wx, wy) = both.apply(x, y);
+            assert!((wx - by_steps.0).abs() < 1e-3 && (wy - by_steps.1).abs() < 1e-3, "{x} {y}: {wx} {wy} against {by_steps:?}");
+            let (bx, by) = both.invert(wx, wy);
+            assert!((bx - x).abs() < 1e-3 && (by - y).abs() < 1e-3, "invert {bx} {by}");
+        }
+        // The other way round: the turn first and then the swap.
+        let quarter = crate::rich_text::Turn::about(0.0, 0.0, 90.0);
+        let turned_then_swapped = quarter.then(swapped);
+        let (x, y) = (7.0, 2.0);
+        let (qx, qy) = quarter.apply(x, y);
+        let want = swapped.apply(qx, qy);
+        let got = turned_then_swapped.apply(x, y);
+        assert!((got.0 - want.0).abs() < 1e-3 && (got.1 - want.1).abs() < 1e-3, "{got:?} against {want:?}");
+    }
 }
 
 /// The lines of a paragraph as they are broken: for each, its first and last character (`start..end` of the paragraph's text,
 /// counted in characters) and its height in pixels; `top` pixels below the top of the text area (for obstacles) and `width`
 /// wide (`None`: no wrap). What a text box's lines are without painting it.
 pub(crate) fn measure_lines(paragraph: &RichParagraph, width: Option<f32>, top: f32, text: &gpui_kit::WindowTextSystem) -> Vec<MeasuredLine> {
-    let layout = lay_out_in(paragraph, width, top, text);
+    let fixed = clusters_in_one_piece(paragraph);
+    let layout = lay_out_in(fixed.as_ref().unwrap_or(paragraph), width, top, text);
     let to_char = |byte_index: usize| -> usize {
         // (`chars` are the paragraph's characters in order: a line's index into them is its number of characters.)
         byte_index
@@ -3316,7 +3827,10 @@ pub(crate) struct ParagraphBoxes {
 }
 
 /// Where the characters of `paragraph` are when it is laid out `width` wide with its first line `top` pixels below the text's top.
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
 pub(crate) fn paragraph_char_boxes(paragraph: &RichParagraph, width: Option<f32>, top: f32, text: &gpui_kit::WindowTextSystem) -> ParagraphBoxes {
+    let fixed = clusters_in_one_piece(paragraph);
+    let paragraph = fixed.as_ref().unwrap_or(paragraph);
     let layout = lay_out_in(paragraph, width, top, text);
     let mut chars = Vec::with_capacity(layout.chars.len());
     let mut y = top;
@@ -3328,9 +3842,10 @@ pub(crate) fn paragraph_char_boxes(paragraph: &RichParagraph, width: Option<f32>
         let shift = match paragraph.align {
             TextAlign::Center => (room - line.width) / 2.0,
             TextAlign::Right => room - line.width,
+            TextAlign::Justify if paragraph.rtl => room - line.width,
             _ => 0.0,
         };
-        let mut x = paragraph.margin_left + line.offset + start + shift;
+        let mut x = paragraph.margin_left + line.offset + if paragraph.rtl { 0.0 } else { start } + shift;
         for (k, c) in layout.chars[line.start..line.end].iter().enumerate() {
             chars.push(CharBox { paragraph: 0, index: line.start + k, x, y, width: c.advance, height: line.height });
             x += c.advance;
@@ -3351,6 +3866,10 @@ pub(crate) struct MeasuredLine {
 }
 
 #[cfg(test)]
+#[path = "tests/k0121_clusters.rs"]
+mod k0121_clusters;
+
+#[cfg(test)]
 mod mark_composes_tests {
     use super::mark_composes;
 
@@ -3362,5 +3881,136 @@ mod mark_composes_tests {
         assert!(!mark_composes(&['\u{1f73}', '\u{361}']));
         assert!(!mark_composes(&['e', '\u{301}', '\u{301}']));
         assert!(!mark_composes(&['\u{2e5}', '\u{300}']));
+    }
+}
+
+/// The embedding levels (UAX #9, with a right to left base level) of `chars`, one for each.
+fn bidi_levels_of(chars: impl Iterator<Item = char>) -> Vec<unicode_bidi::Level> {
+    let text: String = chars.collect();
+    let info = unicode_bidi::BidiInfo::new(&text, Some(unicode_bidi::Level::rtl()));
+    text.char_indices().map(|(at, _)| info.levels[at]).collect()
+}
+
+/// The stretches of a line (`start..end`) of characters, each of one piece and one level, in the order they are drawn from the left, with where each begins
+/// from the line's start (`None`: where the one before it ended, a left to right line) and whether its level is odd. `advance` is a character's width.
+fn visual_segments(chars: &[Char], start: usize, end: usize, levels: Option<&[unicode_bidi::Level]>, advance: impl Fn(usize) -> f32) -> Vec<(usize, usize, Option<f32>, bool)> {
+    let level = |k: usize| levels.and_then(|l| l.get(k)).copied();
+    let mut logical: Vec<(usize, usize)> = Vec::new();
+    let mut i = start;
+    while i < end {
+        let mut j = i;
+        // In a right to left level the letters of a right to left script and what lies between them are drawn apart: the text system sets each piece it is given from the left,
+        // so a run is only left to the system when it is of one kind, and the runs are put in the order the level gives.
+        let letters = |k: usize| level(k).is_some_and(|l| l.is_rtl()) && is_rtl_letter(chars[k].c);
+        while j < end && chars[j].piece == chars[i].piece && level(j) == level(i) && letters(j) == letters(i) {
+            j += 1;
+        }
+        logical.push((i, j));
+        i = j;
+    }
+    let Some(_) = levels else {
+        return logical.into_iter().map(|(a, b)| (a, b, None, false)).collect();
+    };
+    let seg_levels: Vec<unicode_bidi::Level> = logical.iter().map(|&(a, _)| level(a).unwrap_or(unicode_bidi::Level::rtl())).collect();
+    let order = unicode_bidi::BidiInfo::reorder_visual(&seg_levels);
+    let mut at = 0.0;
+    order
+        .into_iter()
+        .map(|n| {
+            let (a, b) = logical[n];
+            let from = at;
+            at += (a..b).map(&advance).sum::<f32>();
+            (a, b, Some(from), seg_levels[n].is_rtl())
+        })
+        .collect()
+}
+
+/// K0129 T71: the order a line of text is drawn in (UAX #9 with the paragraph's base level), for a line that is laid out one unit at a time (the document screen's flow): the logical
+/// index of each unit from the left, and whether its level is odd (a right to left one, which is drawn mirrored where it has a mirror image: `mirrored`). `None` when the line is
+/// drawn in the order it is written (no unit of a right to left level and a left to right paragraph, or an order that is the same). A unit that is not a character (a tab, a picture)
+/// is given as U+FFFC (a neutral), a tab as itself.
+pub fn line_bidi_order(chars: &[char], rtl_base: bool) -> Option<Vec<(usize, bool)>> {
+    if chars.is_empty() || (!rtl_base && !chars.iter().any(|&c| is_rtl_letter(c) && !matches!(unicode_bidi::bidi_class(c), unicode_bidi::BidiClass::NSM))) {
+        return None;
+    }
+    let text: String = chars.iter().collect();
+    let info = unicode_bidi::BidiInfo::new(&text, Some(if rtl_base { unicode_bidi::Level::rtl() } else { unicode_bidi::Level::ltr() }));
+    let para = info.paragraphs.first()?;
+    let levels = info.reordered_levels_per_char(para, para.range.clone());
+    if levels.len() != chars.len() {
+        return None;
+    }
+    let order = unicode_bidi::BidiInfo::reorder_visual(&levels);
+    if levels.iter().all(|l| !l.is_rtl()) && order.iter().enumerate().all(|(i, &k)| i == k) {
+        return None;
+    }
+    Some(order.into_iter().map(|k| (k, levels[k].is_rtl())).collect())
+}
+
+/// The mirror image of a bracket or angle sign drawn in a right to left level (UAX #9 rule L4, the ASCII ones as `mirror_brackets`).
+pub fn mirrored(c: char) -> char {
+    match c { '(' => ')', ')' => '(', '[' => ']', ']' => '[', '{' => '}', '}' => '{', '<' => '>', '>' => '<', c => c }
+}
+
+/// A letter of a right to left script (or a mark on one).
+fn is_rtl_letter(c: char) -> bool {
+    matches!(unicode_bidi::bidi_class(c), unicode_bidi::BidiClass::R | unicode_bidi::BidiClass::AL | unicode_bidi::BidiClass::NSM)
+}
+
+/// What lies between the letters of a right to left level (spaces, brackets, signs) as it is drawn from the left: in the reverse order, with the brackets and angle signs swapped
+/// for their mirror images (UAX #9 rules L2 and L4, ASCII ones).
+fn mirror_brackets(text: &str) -> String {
+    text.chars().rev().map(|c| match c { '(' => ')', ')' => '(', '[' => ']', ']' => '[', '{' => '}', '}' => '{', '<' => '>', '>' => '<', c => c }).collect()
+}
+
+/// K0129 T67: the characters of a right to left paragraph's line are drawn in the order UAX #9 gives with a right to left base (Hebrew from the right, a Latin word and its digits kept
+/// left to right, brackets mirrored), and a left to right paragraph's line is drawn as it was.
+#[cfg(test)]
+mod k0129_rtl_paragraph_layout {
+    use super::{Char, Tcy, bidi_levels_of, is_rtl_letter, mirror_brackets, visual_segments};
+
+    fn chars_of(text: &str) -> Vec<Char> {
+        text.char_indices()
+            .map(|(at, c)| Char { piece: 0, start: at, end: at + c.len_utf8(), c, raw: 10.0, advance: 10.0, shift: 0.0, squeeze: 1.0, lift: None, tcy: Tcy::No, east_asian: Default::default() })
+            .collect()
+    }
+
+    /// The text of each stretch in the order drawn from the left (the characters of the right to left levels as they are drawn).
+    fn drawn(text: &str, rtl: bool) -> Vec<String> {
+        let chars = chars_of(text);
+        let levels = rtl.then(|| bidi_levels_of(chars.iter().map(|c| c.c)));
+        let all: Vec<char> = text.chars().collect();
+        visual_segments(&chars, 0, chars.len(), levels.as_deref(), |_| 10.0)
+            .into_iter()
+            .map(|(a, b, _, odd)| {
+                let part: String = all[a..b].iter().collect();
+                if odd && !is_rtl_letter(all[a]) { mirror_brackets(&part) } else { part }
+            })
+            .collect()
+    }
+
+    const WORD: &str = "\u{5e9}\u{5dc}\u{5d5}\u{5dd}"; // i18n-ok（試験の入力のヘブライ語）
+
+    #[test]
+    fn a_right_to_left_line_is_drawn_in_the_order_of_a_right_to_left_base() {
+        // Logical: the word, a space, "ab 12", a space, the word in brackets. From the left: the bracketed word, a space, "ab 12" (kept left to right), a space, the word.
+        let text = format!("{WORD} ab 12 ({WORD})");
+        assert_eq!(drawn(&text, true).concat(), format!("({WORD}) ab 12 {WORD}"));
+    }
+
+    #[test]
+    fn a_left_to_right_line_is_drawn_as_it_is() {
+        let text = format!("{WORD} ab 12 ({WORD})");
+        assert_eq!(drawn(&text, false), vec![text]);
+    }
+
+    #[test]
+    fn the_stretches_of_a_right_to_left_line_start_after_the_widths_of_those_drawn_before_them() {
+        let chars = chars_of(&format!("{WORD} ab"));
+        let levels = bidi_levels_of(chars.iter().map(|c| c.c));
+        let segments = visual_segments(&chars, 0, chars.len(), Some(&levels), |_| 10.0);
+        // From the left: "ab" (2 characters), the space, the word: they start at 0, 20 and 30.
+        let starts: Vec<f32> = segments.iter().map(|s| s.2.unwrap()).collect();
+        assert_eq!(starts, vec![0.0, 20.0, 30.0]);
     }
 }

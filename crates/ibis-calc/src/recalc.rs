@@ -113,7 +113,12 @@ fn dependencies(book: &dyn Book, sheet: usize, at: (u32, u32), expr: &Expr, out:
                 None => out.volatile = true,
             }
         }
-        Expr::Binary(_, a, b) | Expr::Range(a, b) | Expr::Intersect(a, b) => {
+        Expr::Binary(..) => {
+            for operand in expr.binary_operands().unwrap_or_default() {
+                dependencies(book, sheet, at, operand, out, depth);
+            }
+        }
+        Expr::Range(a, b) | Expr::Intersect(a, b) => {
             dependencies(book, sheet, at, a, out, depth);
             dependencies(book, sheet, at, b, out, depth);
         }
@@ -824,8 +829,9 @@ pub fn evaluate(book: &dyn Book, cell: CellId, formula: &str) -> (CellValue, boo
     }
 }
 
-/// The values a formula gives for a cell, as a list (a range's or an array's values row by row, blank ones left out; one value as
-/// one): what a data validation list takes from a formula such as `OFFSET(A1,0,0,3,1)` or `INDIRECT("B1:B3")`. `None` when the
+/// The values a formula gives for a cell, as a list (a range's or an array's values row by row; one value as
+/// one). A blank cell of a reference the formula gives (`OFFSET`, `INDIRECT`, a defined name, ...) stays a blank item, as it does in a
+/// range written directly (Excel measured in GitHub issue #284); the blanks of a computed array (`TAKE`, `SORT`, ...) are left out: what a data validation list takes from a formula such as `OFFSET(A1,0,0,3,1)` or `INDIRECT("B1:B3")`. `None` when the
 /// engine cannot work it out or it gives an error.
 pub fn evaluate_list(book: &dyn Book, cell: CellId, formula: &str) -> Option<Vec<CellValue>> {
     let expr = parse(formula).ok()?;
@@ -834,6 +840,8 @@ pub fn evaluate_list(book: &dyn Book, cell: CellId, formula: &str) -> Option<Vec
     if ctx.unsupported || ctx.aborted {
         return None;
     }
+    // TAKE and DROP give a reference in Excel (its drop-down keeps the blank cells, measured in GitHub issue #284), the other array functions values.
+    let from_ref = matches!(&v, crate::eval::Value::Ref(_)) || matches!(&expr, crate::formula::parser::Expr::Call { name, .. } if matches!(name.as_str(), "TAKE" | "DROP"));
     let array = match &v {
         crate::eval::Value::Array(a) => Some(a.clone()),
         crate::eval::Value::Ref(r) => match ctx.ref_to_array(r) {
@@ -843,7 +851,12 @@ pub fn evaluate_list(book: &dyn Book, cell: CellId, formula: &str) -> Option<Vec
         _ => None,
     };
     let values = match array {
-        Some(a) => a.data.iter().filter(|x| !matches!(x, crate::eval::Value::Empty | crate::eval::Value::Omitted)).map(|x| x.to_cell()).collect(),
+        Some(a) => a
+            .data
+            .iter()
+            .filter(|x| !matches!(x, crate::eval::Value::Omitted) && (from_ref || !matches!(x, crate::eval::Value::Empty)))
+            .map(|x| x.to_cell())
+            .collect(),
         None => match ctx.cell_result(v) {
             CellValue::Error(_) => return None,
             one => vec![one],
@@ -1470,6 +1483,26 @@ mod tests {
                 let n = if formula.starts_with("FILTER") { 2 } else { 3 };
                 assert_eq!(got.as_ref().map(|v| v.len()), Some(n), "dynamic={dynamic} {formula}: {got:?}");
             }
+        }
+    }
+
+    /// GitHub issue #284 (Excel measured): TAKE and OFFSET keep a range's blank cells as blank items; the array functions give values, and their
+    /// lists are not opened.
+    #[test]
+    fn a_list_keeps_blanks_of_references_and_array_functions_do_not_open_it() {
+        let mut book = MockBook::new(false);
+        book.dynamic = true;
+        for (i, v) in [Some("a"), None, Some("c")].into_iter().enumerate() {
+            if let Some(v) = v {
+                book.values.insert((0, i as u32, 0), CellValue::Text(v.into()));
+            }
+        }
+        for formula in ["TAKE(A1:A3,3)", "OFFSET(A1,0,0,3,1)", "A1:A3"] {
+            assert_eq!(evaluate_list(&book, (0, 5, 5), formula).map(|v| v.len()), Some(3), "{formula}");
+        }
+        for (formula, values) in [("SORT(A1:A3)", true), ("UNIQUE(A1:A3)", true), ("FILTER(A1:A3,A1:A3<>\"\")", true), ("CHOOSECOLS(A1:A3,1)", true), ("TAKE(A1:A3,2)", false), ("OFFSET(A1,0,0,3,1)", false), ("INDEX(A1:A3,0,1)", false), ("A1:A3", false)] {
+            assert_eq!(list_formula_gives_values(formula), values, "{formula}");
+            assert_eq!(list_formula_gives_values(&format!("={formula}")), values, "={formula}");
         }
     }
 
@@ -3753,6 +3786,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::approx_constant)] // the test's inputs and expected values are the rounded numbers a user types (3.141593 ...), not pi
     fn test_trigonometric_hyperbolic_and_distribution_edge_cases() {
         let mut book = MockBook::new(false);
 
@@ -6114,6 +6148,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::approx_constant)] // the test's inputs and expected values are the rounded numbers a user types (3.1416 ...), not pi
     fn test_probability_distributions_and_statistical_tests_edge_cases() {
         let mut book = MockBook::new(false);
 
@@ -7520,3 +7555,11 @@ mod tests {
 
 
 
+
+/// Whether the formula of a validation list gives an array of values (`SORT`, `UNIQUE`, `FILTER`, `CHOOSECOLS`, ...): Excel shows the drop-down arrow for
+/// such a list but does not open it (measured in GitHub issue #284). The functions that give a reference (`OFFSET`, `INDEX`, `TAKE`, ...) do open.
+pub fn list_formula_gives_values(formula: &str) -> bool {
+    let Ok(expr) = parse(formula.trim().trim_start_matches('=')) else { return false };
+    matches!(&expr, crate::formula::parser::Expr::Call { name, .. } if matches!(name.as_str(),
+        "SORT" | "SORTBY" | "UNIQUE" | "FILTER" | "CHOOSECOLS" | "CHOOSEROWS" | "TRANSPOSE" | "VSTACK" | "HSTACK" | "WRAPCOLS" | "WRAPROWS" | "TOCOL" | "TOROW" | "EXPAND" | "SEQUENCE" | "RANDARRAY" | "TEXTSPLIT"))
+}

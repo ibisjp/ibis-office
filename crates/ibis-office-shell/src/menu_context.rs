@@ -6,12 +6,12 @@
 //! shape, a chart and so on is selected, and go away when it is not.
 //!
 //! [`visible_contexts`] is a pure function of a [`ContextState`] (the selection as data), so the rule table of the
-//! spec can be tested without a window. [`SlideEditor::context_state`] reads the selection of the open screen into
+//! spec can be tested without a window. [`BaseEditor::context_state`] reads the selection of the open screen into
 //! the state; the lines of each menu are the tables of `menu_layout_data.rs` (`layout_context`).
 use gpui_kit::SharedString;
 use ibis_formats::Kind;
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 
 /// A context menu, in the words of the spec (section 3, stage 3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -200,7 +200,7 @@ impl ObjectKind {
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The selection of the open screen, as data. Everything is read from the state the screens keep for their
     /// right panes and toolbars, so the menus and the panes agree: the format fills it in
     /// (`FormatEditor::selection_context`).

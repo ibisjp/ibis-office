@@ -110,7 +110,7 @@ fn expected_kinds()->Vec<Underline>{let mut v=vec![Underline::Heavy;3];v.push(Un
 
 fn in_docx_box(){
     let mut s=Scenario::open("test/editing/docx-report.docx");
-    s.menu("insert.text-box");s.settle();
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }s.settle();
     let rect=crate::scenario_list::scenario_fix::docx_box_win_rect(&mut s);
     s.double_click((rect.0+rect.2/2.,rect.1+rect.3/2.));s.settle();
     assert!(s.with(|e,_|e.doc_state().is_some_and(|d|d.box_edit.is_some())),"entered the text box");
@@ -125,7 +125,7 @@ fn in_docx_box(){
 }
 
 fn pptx_text_box(s:&mut Scenario){
-    s.menu("pptx.new-slide");s.settle();s.menu("insert.text-box");s.settle();
+    s.menu("pptx.new-slide");s.settle();s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }s.settle();
     let at=s.with(|e,_|{let l=e.slide_layout().unwrap();(f32::from(l.origin.x)+150.,f32::from(l.origin.y)+150.)});
     s.drag(at,(at.0+220.,at.1+90.));s.settle();
     assert!(s.with(|e,_|e.text_editing().is_some()),"the new text box is edited");
@@ -171,7 +171,7 @@ fn in_xlsx_cell(){
 
 fn in_xlsx_box(){
     let mut s=Scenario::open("test/editing/xlsx-sales.xlsx");
-    s.menu("insert.text-box");s.place_armed();s.settle();
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }s.place_armed();s.settle();
     s.update(|e,_,cx|e.input_mark(TEXT,cx));
     s.update(|e,w,cx|with_format!(e,set_ime_clauses(e,word_like(),w,cx)));
     s.settle();

@@ -14,3 +14,7 @@ fancy-regex = "0.17"
 [[bin]]
 name = "ibis-numfmt-check"
 path = "src/bin/numfmt_check.rs"
+
+[[bin]]
+name = "ibis-region-read"
+path = "src/bin/region_read.rs"

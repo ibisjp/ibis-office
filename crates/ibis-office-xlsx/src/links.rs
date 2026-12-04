@@ -14,7 +14,7 @@ use crate::shell::palette::rgb;
 use ibis_doc_model::{CellEdit, CellInput, CellValue, Command, Hyperlink, Rgb, SheetCommand, StyleChange};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// Excel's 「ハイパーリンク」 style colour (the Office theme's hyperlink).
@@ -27,7 +27,7 @@ pub struct LinkPanel {
 }
 
 #[ibis_office_macros::editor_ext(Links)]
-impl SlideEditor {
+impl BaseEditor {
     /// The link of the selected cell.
     pub fn current_link(&self) -> Option<Hyperlink> {
         let (column, row) = self.current_cell()?;

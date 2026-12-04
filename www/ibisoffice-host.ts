@@ -16,8 +16,8 @@ export const IBISOFFICE_HOST_PROTOCOL = 1 as const;
 // ---------- Options (host -> ibisOffice) ----------
 
 export interface IbisOfficeOptions {
-  /** The display language. Default 'auto' (the browser's). */
-  locale?: 'ja' | 'en' | 'auto';
+  /** The display language: one of the 19 (the code of ibisOffice's languages) or 'auto' (the browser's, the default). A language the page does not hold is fetched (`i18n/<code>.tsv`). */
+  locale?: 'en' | 'ja' | 'id' | 'de' | 'es' | 'fr' | 'it' | 'nl' | 'pt' | 'ru' | 'vi' | 'tr' | 'he' | 'ar' | 'hi' | 'th' | 'zh-Hans' | 'zh-Hant' | 'ko' | 'auto';
   /** The colour scheme. Default 'auto' (the OS's). */
   theme?: 'light' | 'dark' | 'auto';
   /** The menu bar, the toolbar, the close button and the like. */
@@ -37,6 +37,15 @@ export interface IbisOfficeOptions {
     print?: boolean;
     /** Export (saved to the host's storage with saveFileAs). false: all off. An array: only those formats (e.g. ['pdf']). */
     export?: boolean | string[];
+    /**
+     * Where an export and a conversion (PDF, the document's other formats, HTML, a JTD's docx and HTML, a drawing's edited copy) goes:
+     * 'host': the host's storage only (the file window of `listFolder` and `saveFileAs`, without 「ローカルに保存」);
+     * 'local': the user's computer only (a download, with no file window; `beforeLocalSave` is asked first when the host has it);
+     * 'both': the file window, which also has 「ローカルに保存」.
+     * Not given: what `localFiles` has always made of it: on (the default) 'both', off 'host'. A host that gave no `saveFileAs` (or no `listFolder`) cannot store an export:
+     * it is downloaded, whatever this says. File > コピーを作成 and the Download button do not follow it.
+     */
+    exportDestination?: 'both' | 'host' | 'local';
     /** Opening links to the outside. */
     openLinks?: boolean;
     /** Downloading the extra fonts (the setup). */
@@ -259,6 +268,19 @@ export interface IbisOfficeHost {
   addRecentFile?(req: HostRecentFile): Promise<{ ok: true } | HostFailure>;
 
   /**
+   * K0110: whether this user may use the AIアシスタント here, and how it is shown. The host stands in for the AI service (ibisWorks: the administrator allows it or not, and the
+   * address it calls is the host's own and fixed; the user chooses nothing and the browser holds no key). Without this and `aiStreamChat`, ibisOffice shows no AIアシスタント.
+   */
+  aiGetStatus?(): Promise<{ ok: true; enabled: boolean; label?: string; destination?: string; limits?: { maxChars?: number } } | HostFailure>;
+
+  /**
+   * K0110: ask the AI and give the answer as events, a piece at a time. `request` is the conversation (`system`, `messages`, `tools`); the host sends it to its AI and turns the answer into
+   * these events. The returned promise ends when the answer has (it need not carry anything). `signal` is aborted when the user stops: the host closes its connection and gives no more events.
+   * After a `done` or an `error` no event is given.
+   */
+  aiStreamChat?(request: HostAiRequest, onEvent: (event: HostAiEvent) => void, signal: AbortSignal): Promise<void>;
+
+  /**
    * Open an external URL (the help's 'source code (AGPL)', a link in a document). The host opens a new tab.
    * The check of the scheme and `noopener,noreferrer` are the host's, in one place; ibisOffice does not open it itself.
    * A host without it: opening links is off.
@@ -271,6 +293,17 @@ export interface IbisOfficeHost {
    * The host shows the PDF there, or (tab null) opens a tab itself. A host without it: the bridge's default is used.
    */
   printPdf?(req: { name: string; bytes: ArrayBuffer; tab: WindowProxy | null }): Promise<{ ok: true } | HostFailure>;
+
+  /**
+   * Asked before a file leaves for the user's own computer (the download of the browser). Optional (K0130).
+   * Called once for each save or export that would be downloaded: 保存 as a download from the file window (features.localFiles), a copy, an export (PDF, images, CSV, TSV, HTML, ...).
+   * `name` is the name the file will have (with its extension, as the user typed it); `kind` is 'save' (保存, コピーを作成: the document itself) or 'export' (書き出し: another format of it).
+   * `{ ok: true }`: the file is downloaded. A `HostFailure`, a rejection, a throw, a time-out or any other answer: nothing is written, and the user is shown the failure's `message`
+   * (or a standard text when there is none).
+   * Not called for: the download button (the `download` event, which the host already has), printing, and what goes to the host's storage (saveFile, saveFileAs).
+   * A host without it (or no host): the file is downloaded as before.
+   */
+  beforeLocalSave?(req: { name: string; kind: 'save' | 'export' }): Promise<{ ok: true } | HostFailure>;
 }
 
 // ---------- Notices (ibisOffice -> host; no answer) ----------
@@ -281,6 +314,7 @@ export type IbisOfficeEvent =
   | { type: 'dirty'; dirty: boolean } // whether there are unsaved changes changed
   | { type: 'documentChanged'; source: 'local' | 'host' | 'new' } // the document was replaced (opened from local, a new one)
   | { type: 'saved'; trigger: 'user' | 'auto' | 'close' } // saved (the host's saveFile returned ok)
+  | { type: 'openFailed'; name: string; error: string } // a document could not be opened (the name it was given, the reason)
   | { type: 'closeRequested' } // the close button (the question about unsaved changes is done)
   | { type: 'download'; name: string; bytes: ArrayBuffer } // the download button (existing)
   | { type: 'error'; message: string }; // a failure to start or load
@@ -299,6 +333,26 @@ export interface IbisOfficeHandle {
   /** Clean up (call before removing the iframe). */
   destroy(): void;
 }
+
+/** What `aiStreamChat` is given (`tool` turns carry the result of a tool the AI called; `args` is JSON text). */
+export interface HostAiRequest {
+  system: string;
+  messages: {
+    role: 'user' | 'assistant' | 'tool';
+    text: string;
+    calls?: { id: string; name: string; args: string }[];
+    callId?: string;
+    toolName?: string;
+  }[];
+  tools?: { name: string; description: string; parameters: unknown }[];
+}
+
+/** An event of the answer. A tool call comes in pieces (the same `index` is the same call; `args` is a piece of the JSON text). */
+export type HostAiEvent =
+  | { type: 'text'; text: string }
+  | { type: 'tool_call'; index: number; id?: string; name?: string; args?: string }
+  | { type: 'done' }
+  | { type: 'error'; code: 'disabled' | 'limit' | 'unauthorized' | 'unavailable' | 'other'; message: string };
 
 export interface IbisOfficeMount {
   options?: IbisOfficeOptions;
@@ -341,7 +395,7 @@ export function mount(container: HTMLElement, init: IbisOfficeMount): Promise<Ib
 // ---------- The bridge: attachIframe ----------
 
 /** The names of the functions of `IbisOfficeHost`. */
-export const HOST_METHODS = ['listFolder', 'checkSaveTarget', 'openFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'listRecentFiles', 'addRecentFile'] as const;
+export const HOST_METHODS = ['listFolder', 'checkSaveTarget', 'openFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'beforeLocalSave', 'listRecentFiles', 'addRecentFile', 'aiGetStatus', 'aiStreamChat'] as const;
 export type HostMethod = (typeof HOST_METHODS)[number];
 
 const PRINT_TAB_URL_LIFETIME_MS = 10 * 60 * 1000;
@@ -586,6 +640,8 @@ async function attachCrossOrigin(iframe: HTMLIFrameElement, init: AttachIframeIn
   const pending = new Map<number, { resolve(value: unknown): void; reject(error: Error): void; timer: ReturnType<typeof setTimeout> }>();
   let destroyed = false;
   let onEvent = init.onEvent;
+  /** The streams being answered (K0110: `aiStreamChat`), to be aborted by the iframe's `{ abort: id }`. */
+  const streams = new Map<number, AbortController>();
 
   const ready = new Promise<void>((resolve, reject) => {
     const timer = setTimeout(() => reject(new IbisOfficeConnectError('connectTimeout', 'ibisOffice: the iframe did not answer connect in time')), timeoutMs);
@@ -620,6 +676,10 @@ async function attachCrossOrigin(iframe: HTMLIFrameElement, init: AttachIframeIn
     if (!data || typeof data !== 'object') {
       return;
     }
+    if (typeof (data as { abort?: unknown }).abort === 'number') {
+      streams.get((data as { abort: number }).abort)?.abort();
+      return;
+    }
     if (data.event) {
       try {
         onEvent?.(data.event);
@@ -645,6 +705,24 @@ async function attachCrossOrigin(iframe: HTMLIFrameElement, init: AttachIframeIn
       const fn = (HOST_METHODS as readonly string[]).includes(method) ? host[method] : undefined;
       if (typeof fn !== 'function') {
         answer(id, { error: { message: `no such function: ${String(data.method)}` } });
+        return;
+      }
+      if ((data as { stream?: boolean }).stream === true && method === 'aiStreamChat') {
+        // K0110: the events go back over the port as they come (`{ id, stream: event }`); the call ends with `{ id, result }`. An abort comes as `{ abort: id }`.
+        const controller = new AbortController();
+        streams.set(id, controller);
+        const send = (event: unknown): void => {
+          if (!destroyed && !controller.signal.aborted) {
+            port.postMessage({ id, stream: event });
+          }
+        };
+        Promise.resolve()
+          .then(() => (fn as (request: unknown, onEvent: (e: unknown) => void, signal: AbortSignal) => Promise<void>).call(host, (data.params as { request?: unknown } | undefined)?.request ?? {}, send, controller.signal))
+          .catch((error) => send({ type: 'error', code: 'unavailable', message: describeError(error) }))
+          .then(() => {
+            streams.delete(id);
+            answer(id, { result: { ok: true } });
+          });
         return;
       }
       Promise.resolve()

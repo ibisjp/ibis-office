@@ -57,7 +57,7 @@ pub(crate) mod morph_text;
 pub(crate) mod menu_items;
 /// The screen's rows of the sidebar table.
 pub(crate) mod sidebars;
-/// The extension traits of this folder's `impl SlideEditor` blocks, written by `scripts/gen-editor-ext.py`.
+/// The extension traits of this folder's `impl BaseEditor` blocks, written by `scripts/gen-editor-ext.py`.
 pub mod ext;
 pub(crate) mod edit_points;
 pub mod outline_edit;
@@ -75,10 +75,15 @@ pub(crate) mod properties_panel;
 pub(crate) mod inspect_panel;
 pub(crate) mod accessibility_panel;
 pub(crate) mod compatibility_panel;
+#[cfg(target_family = "wasm")] // Only the browser build rasterizes glyphs ahead of a slide's animation (`slideshow.rs`).
 pub(crate) mod glyph_prewarm;
 pub mod slideshow;
 pub(crate) mod turn3d;
 pub(crate) mod turn3d_cloth;
+pub(crate) mod turn3d_shade;
+pub(crate) mod turn3d_curl;
+pub(crate) mod turn3d_drape;
+pub(crate) mod turn3d_wind;
 pub(crate) mod turn3d_crush;
 pub(crate) mod turn3d_fracture;
 pub(crate) mod turn3d_ripple;
@@ -99,7 +104,7 @@ pub(crate) mod threed_and_nav;
 use gpui_kit::*;
 use ibis_doc_model::Presentation as Model;
 
-use crate::shell::editor::{SlideEditor, WorkspaceContent};
+use crate::shell::editor::{BaseEditor, WorkspaceContent};
 use crate::shell::chrome::{Menus, SidebarPanel, ToolItem};
 use crate::shell::format::{FormatEditor, FormatState, impl_format_state};
 use crate::ext::*;
@@ -160,6 +165,8 @@ pub struct State {
     pub(crate) transition_sound: Option<clips::TransitionPlaying>,
     /// The clip the pointer is over (or whose control bar it is over): its control bar shows (clip_bar.rs).
     pub(crate) clip_hover: Option<ibis_doc_model::ShapeId>,
+    /// The border of the selected table the pointer is over (its cursor, `border_drag`).
+    pub(crate) table_border_hover: Option<crate::shell::border_drag::BorderAxis>,
     /// The clip whose seek bar is being dragged.
     pub(crate) clip_seek: Option<(ibis_doc_model::ShapeId, bool)>,
     /// The bar's volume of each clip (a playback aid of the editor, not the document).
@@ -219,15 +226,13 @@ pub struct State {
     pub(crate) record_preview: Option<threed_and_nav::RecordPreviewPanel>,
     /// スクリーンリーダー操作パネル (Screen Reader Navigation Panel), while open.
     pub(crate) screen_reader: Option<threed_and_nav::PptxScreenReaderState>,
-    /// リボンとクイックアクセスの設定パネル (Ribbon & QAT Customization Panel), while open.
-    pub(crate) ribbon_qat: Option<threed_and_nav::PptxRibbonQatState>,
     /// セキュリティ センター パネル (Trust Center Panel), while open.
     pub(crate) trust_center: Option<threed_and_nav::PptxTrustCenterState>,
 }
 
 impl Default for State {
     fn default() -> Self {
-        Self { slideshow: None, master_view: None, notes_format: None, animation_copy: None, photo_album: None, section_panel: None, layout_panel: None, print_panel: None, #[cfg(feature = "export")] edit_points: None, path_draw: None, notes_marks_panel: None, print_settings: Default::default(), folded_sections: Default::default(), section_selection: None, cell_size_panel: None, grid_guides_panel: None, comments: None, animation_pane: false, animation_expanded: Default::default(), animation_drag_folded: Vec::new(), animation_table: Default::default(), animation_dnd: Default::default(), sidebar_settings: None, smartart_text_pane: false, smartart_reorder: Default::default(), animation_options_panel: None, reading_order_pane: None, link_panel: None, clips: Vec::new(), transition_sound: None, clip_hover: None, clip_seek: None, clip_volume: Default::default(), timing_panel: None, show_panel: None, notes_field: None, notes_hidden: false, notes_touched: Default::default(), pane_width: None, notes_height: notes::PANE_HEIGHT, notes_open_percent: None, pane_drag: None, grid_view: false, outline_view: false, outline_edit: None, ink: None, math_panel: None, notes_page_view: false, slide_selection: Vec::new(), properties_panel: None, inspect_panel: None, accessibility_panel: None, compatibility_panel: None, slide_zoom_dialog: None, section_zoom_dialog: None, summary_zoom_dialog: None, compare_panel: None, audio_record: None, threed_panel: None, record_preview: None, screen_reader: None, ribbon_qat: None, trust_center: None }
+        Self { slideshow: None, master_view: None, notes_format: None, animation_copy: None, photo_album: None, section_panel: None, layout_panel: None, print_panel: None, #[cfg(feature = "export")] edit_points: None, path_draw: None, notes_marks_panel: None, print_settings: Default::default(), folded_sections: Default::default(), section_selection: None, cell_size_panel: None, grid_guides_panel: None, comments: None, animation_pane: false, animation_expanded: Default::default(), animation_drag_folded: Vec::new(), animation_table: Default::default(), animation_dnd: Default::default(), sidebar_settings: None, smartart_text_pane: false, smartart_reorder: Default::default(), animation_options_panel: None, reading_order_pane: None, link_panel: None, clips: Vec::new(), transition_sound: None, clip_hover: None, table_border_hover: None, clip_seek: None, clip_volume: Default::default(), timing_panel: None, show_panel: None, notes_field: None, notes_hidden: false, notes_touched: Default::default(), pane_width: None, notes_height: notes::PANE_HEIGHT, notes_open_percent: None, pane_drag: None, grid_view: false, outline_view: false, outline_edit: None, ink: None, math_panel: None, notes_page_view: false, slide_selection: Vec::new(), properties_panel: None, inspect_panel: None, accessibility_panel: None, compatibility_panel: None, slide_zoom_dialog: None, section_zoom_dialog: None, summary_zoom_dialog: None, compare_panel: None, audio_record: None, threed_panel: None, record_preview: None, screen_reader: None, trust_center: None }
     }
 }
 
@@ -235,6 +240,7 @@ impl Default for State {
 pub struct Presentation;
 
 mod dialog_hooks;
+pub(crate) mod document_values;
 pub(crate) mod view_state;
 mod view_menu;
 mod title_buttons;
@@ -290,6 +296,7 @@ impl crate::shell::format::GestureView for State {
             clips: _,
             transition_sound: _,
             clip_hover: _,
+            table_border_hover: _,
             clip_seek: _,
             clip_volume: _,
             animation_copy: _,
@@ -320,7 +327,6 @@ impl crate::shell::format::GestureView for State {
             threed_panel: _,
             record_preview: _,
             screen_reader: _,
-            ribbon_qat: _,
             trust_center: _,
         } = self;
         GestureSnapshot {
@@ -346,7 +352,7 @@ impl crate::shell::format::GestureView for State {
 impl_format_state!(State, ibis_formats::Kind::Presentation);
 
 impl State {
-    /// The presentation's state out of `format`, the editor's `format` field. `SlideEditor::pptx` borrows the whole editor; this
+    /// The presentation's state out of `format`, the editor's `format` field. `BaseEditor::pptx` borrows the whole editor; this
     /// borrows that one field, so the editor's other fields (the document, the slide shown) can be used beside what is borrowed.
     pub(crate) fn of(format: &dyn FormatState) -> Option<&State> {
         format.as_any().downcast_ref()
@@ -412,17 +418,17 @@ impl FormatEditor for Presentation {
     };
 
     /// A window's view over a reload: the shown slide and the selected shapes (`view_state.rs`).
-    fn view_kept(editor: &SlideEditor) -> Option<Box<dyn std::any::Any>> {
+    fn view_kept(editor: &BaseEditor) -> Option<Box<dyn std::any::Any>> {
         Some(Box::new(editor.keep_slide_view()))
     }
 
-    fn view_put_back(editor: &mut SlideEditor, kept: &dyn std::any::Any, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn view_put_back(editor: &mut BaseEditor, kept: &dyn std::any::Any, window: &mut Window, cx: &mut Context<BaseEditor>) {
         if let Some(view) = kept.downcast_ref::<view_state::KeptView>() {
             editor.put_slide_view_back(view, window, cx);
         }
     }
 
-    fn open_print_panel(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn open_print_panel(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         // What is printed is the file, as what is saved is: the master view and the notes formatting are closed first.
         if editor.refuse_as(crate::shell::save::RefusedWay::Print, cx) {
             return true;
@@ -434,7 +440,7 @@ impl FormatEditor for Presentation {
 
     /// A presentation as .odp (OpenDocument), as a template, as a slide show (.ppsx) and as .pptx (whatever it was opened as).
     #[cfg(not(target_family = "wasm"))]
-    fn bytes_for_path(editor: &SlideEditor, path: &std::path::Path, source: &ibis_formats::Source, copy: bool) -> Option<Result<crate::shell::format::FileBytes, String>> {
+    fn bytes_for_path(editor: &BaseEditor, path: &std::path::Path, source: &ibis_formats::Source, copy: bool) -> Option<Result<crate::shell::format::FileBytes, String>> {
         use crate::shell::format::FileBytes;
         // Every kind of file made here (.odp, templates, slide shows, packages) is refused while the master view or the notes formatting is open.
         if let Some(why) = Self::save_refused(editor) {
@@ -460,7 +466,7 @@ impl FormatEditor for Presentation {
         None
     }
 
-    fn pdf_job(editor: &SlideEditor, printing: bool) -> Result<crate::shell::format::PdfJob, String> {
+    fn pdf_job(editor: &BaseEditor, printing: bool) -> Result<crate::shell::format::PdfJob, String> {
         let bytes = editor.current_bytes()?;
         // A presentation's print: the settings' slides, and pictures when the colour, a frame or handouts ask for them.
         if !printing {
@@ -477,65 +483,70 @@ impl FormatEditor for Presentation {
     }
 
     /// The title bar's button of the notes pane (below the slide), filled while the pane is shown.
-    fn title_buttons(editor: &SlideEditor) -> Vec<crate::shell::format::TitleButton> {
+    fn title_buttons(editor: &BaseEditor) -> Vec<crate::shell::format::TitleButton> {
         let open = editor.notes_shown();
         vec![crate::shell::format::TitleButton {
             id: "notes-pane",
             icon: "dock_to_bottom",
             on: open,
             tooltip: if open { "_shell.hide-notes-pane" } else { "_shell.show-notes-pane" },
-            handler: std::rc::Rc::new(|this: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>| this.toggle_notes(window, cx)),
+            handler: std::rc::Rc::new(|this: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>| this.toggle_notes(window, cx)),
         }]
     }
 
-    fn title_mode_button(editor: &SlideEditor, weak: &WeakEntity<SlideEditor>, icon_only: bool) -> Option<AnyElement> {
+    fn title_mode_button(editor: &BaseEditor, weak: &WeakEntity<BaseEditor>, icon_only: bool) -> Option<AnyElement> {
         Some(editor.render_slideshow_or_close_button(weak, icon_only))
     }
 
-    fn dialog_background_panel(editor: &mut SlideEditor, child_key: Option<&'static str>, cx: &mut Context<SlideEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
+    fn dialog_background_panel(editor: &mut BaseEditor, child_key: Option<&'static str>, cx: &mut Context<BaseEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
         let retain_animation = child_key == Some("animation_options_panel") && editor.pptx().is_some_and(|s| s.animation_pane);
         if retain_animation { editor.animation_pane(cx) } else { None }
     }
 
-    fn sidebar_blocked_by_dialog(editor: &SlideEditor) -> bool {
+    /// The autocorrect list stays behind the form of an entry (K0134 P-28).
+    fn dialog_parent_panel(editor: &mut BaseEditor, child_key: Option<&'static str>, cx: &mut Context<BaseEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
+        if child_key == Some(crate::shell::autocorrect::ENTRY_DIALOG_KEY) { editor.pptx_autocorrect_list_panel(cx) } else { None }
+    }
+
+    fn sidebar_blocked_by_dialog(editor: &BaseEditor) -> bool {
         editor.dialog.active && editor.dialog.key == Some("animation_options_panel")
     }
 
-    fn show_start(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn show_start(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.start_slideshow(window, cx);
     }
 
-    fn show_end(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn show_end(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.end_slideshow(window, cx);
     }
 
-    fn show_running(editor: &SlideEditor) -> bool {
+    fn show_running(editor: &BaseEditor) -> bool {
         editor.slideshow().is_some()
     }
 
-    fn show_step(editor: &mut SlideEditor, forward: bool, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn show_step(editor: &mut BaseEditor, forward: bool, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.step_slideshow(forward, window, cx);
     }
 
-    fn show_to_end(editor: &mut SlideEditor, last: bool, cx: &mut Context<SlideEditor>) {
+    fn show_to_end(editor: &mut BaseEditor, last: bool, cx: &mut Context<BaseEditor>) {
         editor.slideshow_to_end(last, cx);
     }
 
-    fn show_element(editor: &SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> Option<AnyElement> {
+    fn show_element(editor: &BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<AnyElement> {
         editor.render_slideshow(window, cx)
     }
 
-    fn show_in_main(editor: &SlideEditor) -> bool {
+    fn show_in_main(editor: &BaseEditor) -> bool {
         editor.show_in_main()
     }
 
-    fn open_link_panel_for_page(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn open_link_panel_for_page(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         if editor.slideshow().is_none() {
             editor.slide_open_link_panel(window, cx);
         }
     }
 
-    fn panel_opening(editor: &mut SlideEditor, panel: crate::shell::shape_state::ShapePanel) {
+    fn panel_opening(editor: &mut BaseEditor, panel: crate::shell::shape_state::ShapePanel) {
         use crate::shell::shape_state::ShapePanel;
         let Some(s) = editor.pptx_mut() else { return };
         match panel {
@@ -563,28 +574,28 @@ impl FormatEditor for Presentation {
         }
     }
 
-    fn panel_closed(editor: &mut SlideEditor, panel: crate::shell::shape_state::ShapePanel) {
+    fn panel_closed(editor: &mut BaseEditor, panel: crate::shell::shape_state::ShapePanel) {
         if panel == crate::shell::shape_state::ShapePanel::Gradient && let Some(s) = editor.pptx_mut() {
             s.section_panel = None;
         }
     }
 
-    fn edit_blocked_by_file(editor: &SlideEditor) -> bool {
+    fn edit_blocked_by_file(editor: &BaseEditor) -> bool {
         editor.is_pptx_mark_as_final()
     }
 
-    fn add_page_blocked(editor: &SlideEditor) -> bool {
+    fn add_page_blocked(editor: &BaseEditor) -> bool {
         editor.is_pptx_mark_as_final() || editor.is_pptx_read_only_blocked()
     }
 
     // The master view and the notes formatting are closed first: what is saved is the file, with what was made in it.
-    fn save_refused(editor: &SlideEditor) -> Option<String> {
+    fn save_refused(editor: &BaseEditor) -> Option<String> {
         (editor.is_master_view() || editor.is_page_view()).then(|| crate::shell::i18n::text("_shell.close-slide-master-view-and-notes-formatting-bef").to_string())
     }
 
     // The notes pane as the user left it is put in the copy the file is written from (the border moved, hidden or shown): the file keeps its own
     // `normalViewPr` when the pane was not touched.
-    fn model_for_save(editor: &SlideEditor) -> std::borrow::Cow<'_, ibis_doc_model::Presentation> {
+    fn model_for_save(editor: &BaseEditor) -> std::borrow::Cow<'_, ibis_doc_model::Presentation> {
         let Some(state) = editor.pptx() else { return std::borrow::Cow::Borrowed(editor.presentation()) };
         let share = state.notes_slide_share_thousandths(editor.workspace_bounds.map(|b| f32::from(b.size.height)));
         // グリッドとガイド: what is on in the window (snap, guides) and the spacing are the file's view settings.
@@ -604,7 +615,7 @@ impl FormatEditor for Presentation {
     // The notes pane opens as the file's normal view left it (`viewProps.xml`, measured in PowerPoint): folded (no viewProps, or
     // the slide pane 95% or more) is the thin strip, which here is no pane (the title row's notes button shows it); open with
     // the share `100 - restoredTop`; `maximized` has none.
-    fn file_opened(editor: &mut SlideEditor) {
+    fn file_opened(editor: &mut BaseEditor) {
         editor.take_view_grid_from_file();
         let opening = editor.presentation().notes_pane;
         if let Some(state) = editor.pptx_mut() {
@@ -621,19 +632,19 @@ impl FormatEditor for Presentation {
         }
     }
 
-    fn new_file_shown(editor: &mut SlideEditor, _: &mut Context<SlideEditor>) {
+    fn new_file_shown(editor: &mut BaseEditor, _: &mut Context<BaseEditor>) {
         if let Some(state) = editor.pptx_mut() {
             state.notes_hidden = true;
         }
     }
 
     // The section headings are rows of the list too, and a folded section's slides have none.
-    fn page_list_row(editor: &SlideEditor, index: usize) -> usize {
+    fn page_list_row(editor: &BaseEditor, index: usize) -> usize {
         editor.row_of_slide(index)
     }
 
     // Those chosen with Shift or ⌘ in the list, else the one shown.
-    fn selected_pages(editor: &SlideEditor) -> Vec<ibis_doc_model::SlideId> {
+    fn selected_pages(editor: &BaseEditor) -> Vec<ibis_doc_model::SlideId> {
         let chosen = editor.pptx().map(|s| s.slide_selection.clone()).unwrap_or_default();
         if chosen.len() > 1 && chosen.contains(&editor.current_slide) {
             editor.presentation().slides.iter().map(|s| s.id).filter(|id| chosen.contains(id)).collect()
@@ -642,38 +653,38 @@ impl FormatEditor for Presentation {
         }
     }
 
-    fn clear_page_selection(editor: &mut SlideEditor) {
+    fn clear_page_selection(editor: &mut BaseEditor) {
         if let Some(s) = editor.pptx_mut() {
             s.slide_selection.clear();
         }
     }
 
     // (The slide's text takes the keys and the typing from the outline's line.)
-    fn text_edit_starting(editor: &mut SlideEditor) {
+    fn text_edit_starting(editor: &mut BaseEditor) {
         if let Some(s) = editor.pptx_mut() {
             s.outline_edit = None;
         }
     }
 
-    fn text_key_early(editor: &mut SlideEditor, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn text_key_early(editor: &mut BaseEditor, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.pptx_text_key_early(event, window, cx)
     }
 
-    fn own_text_copy(editor: &mut SlideEditor, cut: bool, cx: &mut Context<SlideEditor>) -> Option<bool> {
+    fn own_text_copy(editor: &mut BaseEditor, cut: bool, cx: &mut Context<BaseEditor>) -> Option<bool> {
         editor.is_outline_editing().then(|| editor.outline_copy(cut, cx))
     }
 
-    fn own_text_paste(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) -> Option<bool> {
+    fn own_text_paste(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) -> Option<bool> {
         editor.is_outline_editing().then(|| editor.outline_paste(cx))
     }
 
-    fn link_under_pointer(editor: &SlideEditor, position: Point<Pixels>) -> bool {
+    fn link_under_pointer(editor: &BaseEditor, position: Point<Pixels>) -> bool {
         editor.slide_layout().is_some_and(|l| editor.slide_link_at(l.to_emu(position)).is_some())
     }
 
     /// The context menus' state: the master view, and the shapes selected on the slide (a picture that is a clip is a
     /// video, the shapes of a SmartArt selected are a SmartArt).
-    fn selection_context(editor: &SlideEditor, state: &mut crate::shell::menu_context::ContextState) {
+    fn selection_context(editor: &BaseEditor, state: &mut crate::shell::menu_context::ContextState) {
         use crate::shell::menu_context::ObjectKind;
         state.master_view = editor.is_master_view();
         let smartart = editor.selected_smartart_group().is_some();
@@ -681,7 +692,7 @@ impl FormatEditor for Presentation {
             .selected_shapes()
             .into_iter()
             .map(|shape| match ObjectKind::of(shape) {
-                ObjectKind::Picture if SlideEditor::clip_of(shape).is_some() => ObjectKind::Video,
+                ObjectKind::Picture if BaseEditor::clip_of(shape).is_some() => ObjectKind::Video,
                 ObjectKind::Shape if smartart => ObjectKind::SmartArt,
                 kind => kind,
             })
@@ -690,7 +701,7 @@ impl FormatEditor for Presentation {
     }
 
     /// Where the user types, for the toolbar over the soft keyboard (K0064): a table's cell, the notes page, or the text of a shape.
-    fn soft_keyboard_target(editor: &SlideEditor) -> Option<crate::shell::keyboard_toolbar::Target> {
+    fn soft_keyboard_target(editor: &BaseEditor) -> Option<crate::shell::keyboard_toolbar::Target> {
         use crate::shell::keyboard_toolbar::Target;
         if editor.text_editing().is_some_and(|e| e.cell.is_some()) {
             Some(Target::Table)
@@ -702,7 +713,7 @@ impl FormatEditor for Presentation {
     }
 
 
-    fn panel_menu_extras(_: &SlideEditor, panel: crate::shell::shape_state::ShapePanel) -> Vec<crate::shell::chrome::MenuEntry> {
+    fn panel_menu_extras(_: &BaseEditor, panel: crate::shell::shape_state::ShapePanel) -> Vec<crate::shell::chrome::MenuEntry> {
         use crate::shell::chrome::MenuItem;
         use crate::shell::shape_state::ShapePanel;
         match panel {
@@ -714,27 +725,27 @@ impl FormatEditor for Presentation {
         }
     }
 
-    fn set_font_size(editor: &mut SlideEditor, pt: f32, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn set_font_size(editor: &mut BaseEditor, pt: f32, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.pptx_set_font_size(pt, window, cx);
     }
 
-    fn cancel_tool_early(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn cancel_tool_early(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.pptx_cancel_tool_early(window, cx)
     }
 
-    fn cancel_tool_late(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn cancel_tool_late(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.pptx_cancel_tool_late(window, cx)
     }
 
-    fn format_key(editor: &mut SlideEditor, keystroke: &Keystroke, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn format_key(editor: &mut BaseEditor, keystroke: &Keystroke, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.slideshow_question_key(keystroke, window, cx) || editor.master_grid_key(keystroke, window, cx)
     }
 
-    fn workspace_wheel(editor: &mut SlideEditor, event: &ScrollWheelEvent, _: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn workspace_wheel(editor: &mut BaseEditor, event: &ScrollWheelEvent, _: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.pptx_ink_wheel(event, cx)
     }
 
-    fn register_actions(root: Stateful<Div>, cx: &mut Context<SlideEditor>) -> Stateful<Div> {
+    fn register_actions(root: Stateful<Div>, cx: &mut Context<BaseEditor>) -> Stateful<Div> {
         root
             .on_action(cx.listener(|e,_:&crate::shell::actions::DuplicatePresentationSelection,w,cx|{if e.kind()==ibis_formats::Kind::Presentation{if e.selected_shapes().is_empty(){e.duplicate_current_slide(w,cx);}else{e.duplicate_selected(cx);}}}))
             .on_action(cx.listener(|this, _: &crate::shell::actions::StartSlideshow, window, cx| this.start_slideshow(window, cx)))
@@ -769,11 +780,11 @@ impl FormatEditor for Presentation {
             .on_action(cx.listener(|this, _: &crate::shell::actions::PasteAnimation, _, cx| this.paste_shape_animations(cx)))
     }
 
-    fn infobar_kind(editor: &SlideEditor) -> Option<crate::shell::infobar::InfoBarKind> {
+    fn infobar_kind(editor: &BaseEditor) -> Option<crate::shell::infobar::InfoBarKind> {
         editor.pptx_infobar_kind()
     }
 
-    fn infobar_action(editor: &mut SlideEditor, kind: crate::shell::infobar::InfoBarKind, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn infobar_action(editor: &mut BaseEditor, kind: crate::shell::infobar::InfoBarKind, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.pptx_infobar_action(kind, window, cx);
     }
 
@@ -788,23 +799,27 @@ impl FormatEditor for Presentation {
         }
     }
 
-    fn discard_dialog(editor: &mut SlideEditor, key: &'static str) {
+    fn discard_dialog(editor: &mut BaseEditor, key: &'static str) {
         editor.discard_pptx_dialog(key);
     }
 
-    fn autocorrect_dialog_parent_open(editor: &SlideEditor) -> bool {
+    fn autocorrect_dialog_parent_open(editor: &BaseEditor) -> bool {
         editor.shape_edit.autocorrect.as_ref().is_some_and(|p| !p.entry_open)
     }
 
-    fn menu_buttons(editor: &SlideEditor) -> Vec<crate::shell::chrome::ToolItem> {
+    fn menu_buttons(editor: &BaseEditor) -> Vec<crate::shell::chrome::ToolItem> {
         chrome::menu_buttons(editor)
+    }
+
+    fn find_query_input(editor: &BaseEditor) -> Option<Entity<gpui_kit::component::input::InputState>> {
+        editor.shape_edit.find.as_ref().map(|f| f.query.clone())
     }
 
     const PAGE_NOUN: &'static str = "menu.slide";
     const FIT_TOOLTIP: &'static str = "pptx.mod.fit-slide-window";
     const SLIDES: bool = true;
 
-    fn new_state(_: &Model, _: &mut Window, cx: &mut Context<SlideEditor>) -> Box<dyn FormatState> {
+    fn new_state(_: &Model, _: &mut Window, cx: &mut Context<BaseEditor>) -> Box<dyn FormatState> {
         for context in [slide_view::CONTEXT,crate::shell::editor::WORKSPACE_CONTEXT,crate::shell::editor::LIST_CONTEXT] {
             cx.bind_keys([
                 KeyBinding::new("ctrl-m",crate::shell::actions::AddSlide,Some(context)),
@@ -822,6 +837,9 @@ impl FormatEditor for Presentation {
         cx.bind_keys([
             KeyBinding::new(if crate::shell::app::is_mac() { "cmd-shift-h" } else { "ctrl-h" }, slide_view::OpenFind, Some(slide_view::CONTEXT)),
             KeyBinding::new(if crate::shell::app::is_mac() { "cmd-f" } else { "ctrl-f" }, slide_view::OpenFind, Some(slide_view::CONTEXT)),
+            // A presentation opens with the keys on the slide list, which is not inside the slide workspace: the find keys work there too (#310).
+            KeyBinding::new(if crate::shell::app::is_mac() { "cmd-shift-h" } else { "ctrl-h" }, slide_view::OpenFind, Some(crate::shell::editor::LIST_CONTEXT)),
+            KeyBinding::new(if crate::shell::app::is_mac() { "cmd-f" } else { "ctrl-f" }, slide_view::OpenFind, Some(crate::shell::editor::LIST_CONTEXT)),
             // ⌘G / ⇧⌘G: Mac only (PowerPoint for Mac). Windows and Linux have no such key here.
             KeyBinding::new(if crate::shell::app::is_mac() { "cmd-f" } else { "ctrl-f" }, slide_view::OpenFind, Some(find::FIND_PANEL_CONTEXT)),
             KeyBinding::new(if crate::shell::app::is_mac() { "cmd-shift-h" } else { "ctrl-h" }, slide_view::OpenFind, Some(find::FIND_PANEL_CONTEXT)),
@@ -859,14 +877,18 @@ impl FormatEditor for Presentation {
 
     /// A slide is centred with a margin around it, and opens fitted, as in
     /// PowerPoint.
-    fn workspace_content(editor: &SlideEditor, workspace: Size<Pixels>) -> WorkspaceContent {
+    fn shape_guide_targets(editor: &BaseEditor) -> (Vec<i64>, Vec<i64>) {
+        editor.guide_snap_targets()
+    }
+
+    fn workspace_content(editor: &BaseEditor, workspace: Size<Pixels>) -> WorkspaceContent {
         let margin = editor.slide_margin();
         let page = editor.presentation().size_of(editor.slide());
         editor.page_content(workspace, page, point(margin, margin), point(margin, margin), false)
     }
 
     /// The slide list beside the slide, or the slide sorter grid view.
-    fn render_body(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> AnyElement {
+    fn render_body(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> AnyElement {
         // The slide list is not on screen (a narrow window, K0083): the focus it had goes back to the editor, or the keys (the menu bar's Alt+letter)
         // have nowhere to go.
         if !editor.slide_list_shown() && editor.list_focus.is_focused(window) {
@@ -885,16 +907,26 @@ impl FormatEditor for Presentation {
                 .children(popup)
                 .into_any_element()
         } else if editor.is_notes_page_view() {
+            // The body is built before the thumbnails, so that it asks for its pictures first and what does not fit the memory is the thumbnails' (#323).
+            let workspace = editor.render_notes_page_workspace(window, cx);
             div()
                 .flex()
                 .flex_row()
                 .flex_1()
                 .min_h_0()
                 .children(editor.slide_list_shown().then(|| editor.render_thumbnails(cx).into_any_element()))
-                .child(editor.render_notes_page_workspace(window, cx))
+                .child(workspace)
                 .children(popup)
                 .into_any_element()
         } else {
+            // The body is built before the thumbnails, so that it asks for its pictures first and what does not fit the memory is the thumbnails' (#323).
+            let body = gpui_kit::component::v_flex()
+                .flex_1()
+                .min_w_0()
+                .min_h_0()
+                .child(editor.render_slide_workspace(window, cx))
+                .children(editor.render_notes_divider(cx))
+                .children(editor.render_notes_pane(window, cx));
             div()
                 .flex()
                 .flex_row()
@@ -902,15 +934,7 @@ impl FormatEditor for Presentation {
                 .min_h_0()
                 .children(editor.slide_list_shown().then(|| editor.render_thumbnails(cx).into_any_element()))
                 .children(editor.slide_list_shown().then(|| editor.render_pane_divider(cx)))
-                .child(
-                    gpui_kit::component::v_flex()
-                        .flex_1()
-                        .min_w_0()
-                        .min_h_0()
-                        .child(editor.render_slide_workspace(window, cx))
-                        .children(editor.render_notes_divider(cx))
-                        .children(editor.render_notes_pane(window, cx)),
-                )
+                .child(body)
                 .children(popup)
                 .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| this.drag_pane(event, cx)))
                 .on_mouse_up(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, cx| this.end_pane_drag(cx)))
@@ -925,12 +949,12 @@ impl FormatEditor for Presentation {
             .into_any_element()
     }
 
-    fn before_render(editor: &mut SlideEditor, _window: &mut Window, _cx: &mut Context<SlideEditor>) {
+    fn before_render(editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) {
         editor.sync_selection();
     }
 
     /// The tool's hint (the mock's status bar).
-    fn status_items(editor: &SlideEditor) -> Vec<SharedString> {
+    fn status_items(editor: &BaseEditor) -> Vec<SharedString> {
         if editor.text_editing().is_some() {
             return vec![crate::shell::i18n::text("status.hint.esc")];
         }
@@ -939,39 +963,39 @@ impl FormatEditor for Presentation {
 
     // The text input (typing, the input method) of the text being edited.
 
-    fn wants_text_input(editor: &mut SlideEditor, _window: &mut Window, _cx: &mut Context<SlideEditor>) -> bool {
+    fn wants_text_input(editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool {
         editor.text_editing().is_some() || editor.is_outline_editing()
     }
 
-    fn text_for_range(editor: &mut SlideEditor, range: std::ops::Range<usize>, adjusted: &mut Option<std::ops::Range<usize>>, _window: &mut Window, _cx: &mut Context<SlideEditor>) -> Option<String> {
+    fn text_for_range(editor: &mut BaseEditor, range: std::ops::Range<usize>, adjusted: &mut Option<std::ops::Range<usize>>, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<String> {
         if editor.is_outline_editing() {
             return editor.outline_text_for_range(range, adjusted);
         }
         editor.input_text_for_range(range, adjusted)
     }
 
-    fn selected_text_range(editor: &mut SlideEditor, _ignore_disabled_input: bool, _window: &mut Window, _cx: &mut Context<SlideEditor>) -> Option<UTF16Selection> {
+    fn selected_text_range(editor: &mut BaseEditor, _ignore_disabled_input: bool, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<UTF16Selection> {
         if editor.is_outline_editing() {
             return editor.outline_selected_range();
         }
         editor.input_selected_range()
     }
 
-    fn marked_text_range(editor: &mut SlideEditor, _window: &mut Window, _cx: &mut Context<SlideEditor>) -> Option<std::ops::Range<usize>> {
+    fn marked_text_range(editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<std::ops::Range<usize>> {
         if editor.is_outline_editing() {
             return editor.outline_marked_range();
         }
         editor.input_marked_range()
     }
 
-    fn unmark_text(editor: &mut SlideEditor, _window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn unmark_text(editor: &mut BaseEditor, _window: &mut Window, cx: &mut Context<BaseEditor>) {
         if editor.is_outline_editing() {
             return editor.outline_input_unmark(cx);
         }
         editor.input_unmark(cx);
     }
 
-    fn replace_text_in_range(editor: &mut SlideEditor, range: Option<std::ops::Range<usize>>, text: &str, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn replace_text_in_range(editor: &mut BaseEditor, range: Option<std::ops::Range<usize>>, text: &str, window: &mut Window, cx: &mut Context<BaseEditor>) {
         // A tab typed in a table cell goes to the next cell (Shift+Tab is
         // the action `PreviousTableCell`).
         if text == "\t" && editor.text_editing().is_some_and(|e| e.cell.is_some()) {
@@ -983,11 +1007,11 @@ impl FormatEditor for Presentation {
         editor.input_replace(range, text, cx);
     }
 
-    fn insert_symbol(editor: &mut SlideEditor, c: char, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn insert_symbol(editor: &mut BaseEditor, c: char, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.insert_symbol_in_slide(c, window, cx);
     }
 
-    fn set_ime_clauses(editor: &mut SlideEditor, clauses: Vec<ImeClause>, _window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn set_ime_clauses(editor: &mut BaseEditor, clauses: Vec<ImeClause>, _window: &mut Window, cx: &mut Context<BaseEditor>) {
         if editor.is_outline_editing() {
             editor.outline_set_clauses(clauses, cx);
         } else {
@@ -995,46 +1019,46 @@ impl FormatEditor for Presentation {
         }
     }
 
-    fn replace_and_mark_text_in_range(editor: &mut SlideEditor, _range: Option<std::ops::Range<usize>>, text: &str, _selected: Option<std::ops::Range<usize>>, _window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn replace_and_mark_text_in_range(editor: &mut BaseEditor, _range: Option<std::ops::Range<usize>>, text: &str, _selected: Option<std::ops::Range<usize>>, _window: &mut Window, cx: &mut Context<BaseEditor>) {
         if editor.is_outline_editing() {
             return editor.outline_input_mark(text, cx);
         }
         editor.input_mark(text, cx);
     }
 
-    fn bounds_for_range(editor: &mut SlideEditor, _range: std::ops::Range<usize>, _element: Bounds<Pixels>, _window: &mut Window, _cx: &mut Context<SlideEditor>) -> Option<Bounds<Pixels>> {
-        editor.caret_bounds()
+    fn bounds_for_range(editor: &mut BaseEditor, range: std::ops::Range<usize>, _element: Bounds<Pixels>, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<Bounds<Pixels>> {
+        editor.composing_bounds(range)
     }
 
-    fn character_index_for_point(editor: &mut SlideEditor, point: Point<Pixels>, _window: &mut Window, _cx: &mut Context<SlideEditor>) -> Option<usize> {
+    fn character_index_for_point(editor: &mut BaseEditor, point: Point<Pixels>, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<usize> {
         editor.input_index_for_point(point)
     }
 
-    fn menus(editor: &SlideEditor, menus: &mut Menus) {
+    fn menus(editor: &BaseEditor, menus: &mut Menus) {
         view_menu::connect(editor, menus);
         chrome::menus(editor, menus);
         threed_and_nav::append_menus(editor, menus);
     }
 
-    fn menu_items(editor: &SlideEditor, part: crate::shell::chrome::MenuPart) -> Vec<crate::shell::chrome::MenuEntry> {
+    fn menu_items(editor: &BaseEditor, part: crate::shell::chrome::MenuPart) -> Vec<crate::shell::chrome::MenuEntry> {
         menu_items::menu_items(editor, part)
     }
 
-    fn toolbar_left(editor: &SlideEditor) -> Vec<ToolItem> {
+    fn toolbar_left(editor: &BaseEditor) -> Vec<ToolItem> {
         menu_items::toolbar_left(editor)
     }
 
     /// The title bar's コメントを追加: a comment on the selected shape or the slide.
-    fn add_comment(_: &SlideEditor) -> Option<crate::shell::chrome::Handler> {
-        Some(std::rc::Rc::new(|this: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>| this.open_slide_comments(window, cx)))
+    fn add_comment(_: &BaseEditor) -> Option<crate::shell::chrome::Handler> {
+        Some(std::rc::Rc::new(|this: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>| this.open_slide_comments(window, cx)))
     }
 
     /// The title bar's コメントを表示: the comments' panel shown or hidden.
-    fn show_comments(editor: &SlideEditor) -> Option<(bool, crate::shell::chrome::Handler)> {
+    fn show_comments(editor: &BaseEditor) -> Option<(bool, crate::shell::chrome::Handler)> {
         let shown = editor.sidebar_open && editor.pptx().is_some_and(|s| s.comments.is_some());
         Some((
             shown,
-            std::rc::Rc::new(move |this: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>| {
+            std::rc::Rc::new(move |this: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>| {
                 if shown {
                     this.close_slide_comments(cx);
                 } else {
@@ -1044,11 +1068,11 @@ impl FormatEditor for Presentation {
         ))
     }
 
-    fn toolbar_right(editor: &SlideEditor) -> Vec<ToolItem> {
+    fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
         chrome::toolbar_right(editor)
     }
 
-    fn toolbar_scene(editor: &SlideEditor) -> &'static str {
+    fn toolbar_scene(editor: &BaseEditor) -> &'static str {
         chrome::toolbar_scene(editor)
     }
 
@@ -1058,22 +1082,22 @@ impl FormatEditor for Presentation {
     }
 
     // A presentation's pane, asked for by this button, is the アニメーション ウィンドウ (another panel that is open comes first).
-    fn ink_panel_open(editor: &SlideEditor) -> bool {
+    fn ink_panel_open(editor: &BaseEditor) -> bool {
         editor.sidebar_open && editor.pptx().is_some_and(|s| s.ink.is_some())
     }
 
-    fn close_ink_panel(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) {
+    fn close_ink_panel(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) {
         editor.close_pptx_ink_panel(cx);
     }
 
-    fn sidebar_toggled(editor: &mut SlideEditor) {
+    fn sidebar_toggled(editor: &mut BaseEditor) {
         if editor.sidebar_open && let Some(s) = editor.pptx_mut() {
             s.animation_pane = true;
         }
     }
 
     // The sections or the slides' order changed: the summary zooms follow. The notes field's next typing is a new undo step.
-    fn commands_ran(editor: &mut SlideEditor, structural: bool, cx: &mut Context<SlideEditor>) {
+    fn commands_ran(editor: &mut BaseEditor, structural: bool, cx: &mut Context<BaseEditor>) {
         if structural {
             editor.refresh_summary_zooms(cx);
         }
@@ -1081,7 +1105,7 @@ impl FormatEditor for Presentation {
     }
 
     // 頂点の編集: Delete takes the vertex away, not the shape.
-    fn delete_own_selection(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) -> bool {
+    fn delete_own_selection(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) -> bool {
         if editor.is_editing_points() {
             editor.delete_selected_vertex(cx);
             return true;
@@ -1089,8 +1113,8 @@ impl FormatEditor for Presentation {
         false
     }
 
-    fn sidebar(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> Option<SidebarPanel> {
-        editor.threed_model_panel(cx).or_else(|| editor.record_preview_panel(cx)).or_else(|| editor.pptx_screen_reader_panel(cx)).or_else(|| editor.pptx_ribbon_qat_panel(cx)).or_else(|| editor.pptx_trust_center_panel(cx).map(|panel| panel.modal_named("pptx_trust_center_panel"))).or_else(|| editor.audio_record_panel(cx).map(|panel| panel.modal_named("audio_record_panel"))).or_else(|| editor.compare_panel(cx).map(|panel| panel.modal_named("compare_panel"))).or_else(|| editor.smartart_text_pane(cx)).or_else(|| editor.photo_album_panel(cx).map(|panel| panel.modal_named("photo_album_panel"))).or_else(|| editor.pptx_ink_panel(cx)).or_else(|| editor.pptx_autocorrect_panel(cx).map(|panel| panel.modal_named("pptx_autocorrect_panel"))).or_else(|| editor.pptx_math_panel(cx).map(|panel| panel.modal_named("pptx_math_panel"))).or_else(|| editor.master_view_panel(cx)).or_else(|| editor.notes_format_panel(cx)).or_else(|| editor.autorecover_settings_panel(cx).map(|panel| panel.modal_named("autorecover_settings_panel"))).or_else(|| editor.recover_unsaved_panel(cx).map(|panel| panel.modal_named("recover_unsaved_panel"))).or_else(|| editor.animation_options_panel(cx).map(|panel| panel.modal_named("animation_options_panel"))).or_else(|| editor.pptx_compatibility_panel(cx).map(|panel| panel.modal_named("pptx_compatibility_panel"))).or_else(|| editor.pptx_accessibility_panel(cx)).or_else(|| editor.presentation_inspect_panel(cx).map(|panel| panel.modal_named("presentation_inspect_panel"))).or_else(|| editor.presentation_properties_panel(cx).map(|panel| panel.modal_named("presentation_properties_panel"))).or_else(|| editor.symbol_panel(cx).map(|panel| panel.modal_named("symbol_panel"))).or_else(|| editor.notes_marks_panel(cx).map(|panel| panel.modal_named("notes_marks_panel"))).or_else(|| editor.spelling_panel(cx)).or_else(|| editor.pptx_thesaurus_panel(cx)).or_else(|| editor.compress_panel(cx).map(|panel| panel.modal_named("compress_panel"))).or_else(|| editor.print_panel(cx).map(|panel| panel.modal_named("print_panel"))).or_else(|| editor.layout_name_panel(cx).map(|panel| panel.modal_named("layout_name_panel"))).or_else(|| editor.pptx_section_panel(cx).map(|panel| panel.modal_named("pptx_section_panel"))).or_else(|| editor.pptx_gradient_panel(cx).map(|panel| panel.modal_named("pptx_gradient_panel"))).or_else(|| editor.shadow_panel(cx).map(|panel| panel.modal_named("shadow_panel"))).or_else(|| editor.glow_panel(cx).map(|panel| panel.modal_named("glow_panel"))).or_else(|| editor.pptx_paragraph_panel(cx).map(|panel| panel.modal_named("pptx_paragraph_panel"))).or_else(|| editor.timing_panel(cx).map(|panel| panel.modal_named("timing_panel"))).or_else(|| editor.show_panel(cx).map(|panel| panel.modal_named("show_panel"))).or_else(|| editor.crop_panel(cx).map(|panel| panel.modal_named("crop_panel"))).or_else(|| editor.frame_panel(cx).map(|panel| panel.modal_named("frame_panel"))).or_else(|| editor.cell_size_panel(cx).map(|panel| panel.modal_named("cell_size_panel"))).or_else(|| editor.grid_guides_panel(cx).map(|panel| panel.modal_named("grid_guides_panel"))).or_else(|| editor.alt_text_panel(cx).map(|panel| panel.modal_named("alt_text_panel"))).or_else(|| editor.chart_panel(cx).map(|panel| panel.modal_named("chart_panel"))).or_else(|| editor.header_footer_panel(cx).map(|panel| panel.modal_named("header_footer_panel"))).or_else(|| editor.text_insets_panel(cx).map(|panel| panel.modal_named("text_insets_panel"))).or_else(|| editor.slide_link_panel(cx).map(|panel| panel.modal_named("slide_link_panel"))).or_else(|| editor.slide_zoom_panel(cx).map(|panel| panel.modal_named("slide_zoom_dialog"))).or_else(|| editor.section_zoom_panel(cx).map(|panel| panel.modal_named("section_zoom_dialog"))).or_else(|| editor.summary_zoom_panel(cx).map(|panel| panel.modal_named("summary_zoom_dialog"))).or_else(|| editor.theme_panel(cx).map(|panel| panel.modal_named("theme_panel"))).or_else(|| editor.slide_size_panel(cx).map(|panel| panel.modal_named("slide_size_panel"))).or_else(|| editor.animation_pane(cx)).or_else(|| editor.reading_order_pane(cx)).or_else(|| editor.selection_pane(cx)).or_else(|| editor.pptx_find_panel(cx)).or_else(|| editor.slide_comments_panel(cx)).or_else(|| chrome::sidebar(editor, window, cx)).or_else(|| menu_items::size_sidebar(editor))
+    fn sidebar(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
+        editor.threed_model_panel(cx).or_else(|| editor.record_preview_panel(cx)).or_else(|| editor.pptx_screen_reader_panel(cx)).or_else(|| editor.pptx_trust_center_panel(cx).map(|panel| panel.modal_named("pptx_trust_center_panel"))).or_else(|| editor.audio_record_panel(cx).map(|panel| panel.modal_named("audio_record_panel"))).or_else(|| editor.compare_panel(cx).map(|panel| panel.modal_named("compare_panel"))).or_else(|| editor.smartart_text_pane(cx)).or_else(|| editor.photo_album_panel(cx).map(|panel| panel.modal_named("photo_album_panel"))).or_else(|| editor.pptx_ink_panel(cx)).or_else(|| editor.pptx_autocorrect_panel(cx).map(|panel| panel.modal_named(crate::shell::autocorrect::dialog_key(editor.shape_edit.autocorrect.as_ref().is_some_and(|p| p.entry_open), "pptx_autocorrect_panel")))).or_else(|| editor.pptx_math_panel(cx).map(|panel| panel.modal_named("pptx_math_panel"))).or_else(|| editor.master_view_panel(cx)).or_else(|| editor.notes_format_panel(cx)).or_else(|| editor.autorecover_settings_panel(cx).map(|panel| panel.modal_named("autorecover_settings_panel"))).or_else(|| editor.recover_unsaved_panel(cx).map(|panel| panel.modal_named("recover_unsaved_panel"))).or_else(|| editor.animation_options_panel(cx).map(|panel| panel.modal_named("animation_options_panel"))).or_else(|| editor.pptx_compatibility_panel(cx).map(|panel| panel.modal_named("pptx_compatibility_panel"))).or_else(|| editor.pptx_accessibility_panel(cx)).or_else(|| editor.presentation_inspect_panel(cx).map(|panel| panel.modal_named("presentation_inspect_panel"))).or_else(|| editor.presentation_properties_panel(cx).map(|panel| panel.modal_named("presentation_properties_panel"))).or_else(|| editor.symbol_panel(cx).map(|panel| panel.modal_named("symbol_panel"))).or_else(|| editor.notes_marks_panel(cx).map(|panel| panel.modal_named("notes_marks_panel"))).or_else(|| editor.spelling_panel(cx)).or_else(|| editor.pptx_thesaurus_panel(cx)).or_else(|| editor.compress_panel(cx).map(|panel| panel.modal_named("compress_panel"))).or_else(|| editor.print_panel(cx).map(|panel| panel.modal_named("print_panel"))).or_else(|| editor.layout_name_panel(cx).map(|panel| panel.modal_named("layout_name_panel"))).or_else(|| editor.pptx_section_panel(cx).map(|panel| panel.modal_named("pptx_section_panel"))).or_else(|| editor.pptx_gradient_panel(cx).map(|panel| panel.modal_named("pptx_gradient_panel"))).or_else(|| editor.shadow_panel(cx).map(|panel| panel.modal_named("shadow_panel"))).or_else(|| editor.glow_panel(cx).map(|panel| panel.modal_named("glow_panel"))).or_else(|| editor.pptx_paragraph_panel(cx).map(|panel| panel.modal_named("pptx_paragraph_panel"))).or_else(|| editor.timing_panel(cx).map(|panel| panel.modal_named("timing_panel"))).or_else(|| editor.show_panel(cx).map(|panel| panel.modal_named("show_panel"))).or_else(|| editor.crop_panel(cx).map(|panel| panel.modal_named("crop_panel"))).or_else(|| editor.frame_panel(cx).map(|panel| panel.modal_named("frame_panel"))).or_else(|| editor.cell_size_panel(cx).map(|panel| panel.modal_named("cell_size_panel"))).or_else(|| editor.grid_guides_panel(cx).map(|panel| panel.modal_named("grid_guides_panel"))).or_else(|| editor.alt_text_panel(cx).map(|panel| panel.modal_named("alt_text_panel"))).or_else(|| editor.chart_panel(cx).map(|panel| panel.modal_named("chart_panel"))).or_else(|| editor.header_footer_panel(cx).map(|panel| panel.modal_named("header_footer_panel"))).or_else(|| editor.text_insets_panel(cx).map(|panel| panel.modal_named("text_insets_panel"))).or_else(|| editor.slide_link_panel(cx).map(|panel| panel.modal_named("slide_link_panel"))).or_else(|| editor.slide_zoom_panel(cx).map(|panel| panel.modal_named("slide_zoom_dialog"))).or_else(|| editor.section_zoom_panel(cx).map(|panel| panel.modal_named("section_zoom_dialog"))).or_else(|| editor.summary_zoom_panel(cx).map(|panel| panel.modal_named("summary_zoom_dialog"))).or_else(|| editor.theme_panel(cx).map(|panel| panel.modal_named("theme_panel"))).or_else(|| editor.slide_size_panel(cx).map(|panel| panel.modal_named("slide_size_panel"))).or_else(|| editor.animation_pane(cx)).or_else(|| editor.reading_order_pane(cx)).or_else(|| editor.selection_pane(cx)).or_else(|| editor.pptx_find_panel(cx)).or_else(|| editor.slide_comments_panel(cx)).or_else(|| chrome::sidebar(editor, window, cx)).or_else(|| menu_items::size_sidebar(editor))
     }
 
     #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]

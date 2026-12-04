@@ -17,6 +17,10 @@ use super::row_dnd::{DropHandler, DropKind, RowDnd};
 pub(crate) const GROUP_ROW_BG: u32 = 0xf8f9fb;
 /// The size of a row-end action button, and the gap between two.
 const ACTION_SIZE: f32 = 28.;
+/// The size of a row's action button now (K0113 D).
+fn action_size() -> f32 {
+    ibis_office_base::touch_mode::control_size(ACTION_SIZE)
+}
 /// The room of the grip at the end of a draggable row (`DataTable::drag_handles`).
 const GRIP_WIDTH: f32 = 24.;
 /// A table is "wide" (its `TableRow::action_when_wide` buttons show) when, with every button and the grip in place, the flex
@@ -299,7 +303,7 @@ fn cell_box(column: &TableColumn, width: f32) -> Div {
     }
 }
 
-pub(crate) fn render(id: &'static str, height: f32, v: Virtual, editor: WeakEntity<SlideEditor>, header_bg: u32) -> Stateful<Div> {
+pub(crate) fn render(id: &'static str, height: f32, v: Virtual, editor: WeakEntity<BaseEditor>, header_bg: u32) -> Stateful<Div> {
     let Virtual { columns, header, state, count, build, empty, dnd, row_actions: all_actions, wide_actions, drag_handle, live_reorder, fit_rows, headerless } = v;
     let grip_width = if drag_handle { GRIP_WIDTH } else { 0. };
     let widths: Vec<f32> = columns.iter().map(|c| state.width(c)).collect();
@@ -308,9 +312,9 @@ pub(crate) fn render(id: &'static str, height: f32, v: Virtual, editor: WeakEnti
     }
     // The buttons that show only in a wide table: wide when the flex column keeps `WIDE_FLEX_MIN` with everything in place.
     let fixed: f32 = widths.iter().sum::<f32>() + grip_width + 2. * 4.; // `px_1` of a row, both sides
-    let wide = wide_actions > 0 && state.body_width.get() - fixed - all_actions as f32 * ACTION_SIZE >= WIDE_FLEX_MIN;
+    let wide = wide_actions > 0 && state.body_width.get() - fixed - all_actions as f32 * action_size() >= WIDE_FLEX_MIN;
     let row_actions = if wide { all_actions } else { all_actions - wide_actions.min(all_actions) };
-    let actions_width = row_actions as f32 * ACTION_SIZE;
+    let actions_width = row_actions as f32 * action_size();
 
     // The heading row: fixed. Each resizable column ends in a handle.
     let head_height = if headerless { 0. } else { height };
@@ -492,7 +496,7 @@ pub(crate) fn render(id: &'static str, height: f32, v: Virtual, editor: WeakEnti
                             actions = actions.child(
                                 div()
                                     .id((a.id, i))
-                                    .size(px(ACTION_SIZE))
+                                    .size(px(action_size()))
                                     .flex_none()
                                     .flex()
                                     .items_center()
@@ -504,12 +508,12 @@ pub(crate) fn render(id: &'static str, height: f32, v: Virtual, editor: WeakEnti
                                     .child(icon(a.icon, 18., rgb(0x1f1f1f).into()))
                                     .children({
                                         // Scenario tests click the row's buttons where they were painted.
-                                        #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+                                        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                                         {
                                             let key = format!("{id}-{}-{i}", a.id);
                                             Some(canvas(|_, _, _| (), move |b, _, _, _| crate::scenario::button_probe::record_bounds(&key, b)).absolute().inset_0())
                                         }
-                                        #[cfg(not(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows))))]
+                                        #[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
                                         {
                                             None::<Div>
                                         }
@@ -602,7 +606,7 @@ pub(crate) fn render(id: &'static str, height: f32, v: Virtual, editor: WeakEnti
             if (measured.get() - w).abs() > 0.5 {
                 measured.set(w);
                 // Whether the wide buttons show may have changed with the width: lay out again.
-                let fixed_now = fixed + all_actions as f32 * ACTION_SIZE;
+                let fixed_now = fixed + all_actions as f32 * action_size();
                 if wide_actions > 0 && ((w - fixed_now >= WIDE_FLEX_MIN) != seen) {
                     let ed = ed.clone();
                     cx.defer(move |cx| { let _ = ed.update(cx, |_, cx| cx.notify()); });

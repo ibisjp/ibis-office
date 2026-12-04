@@ -9,7 +9,7 @@ use gpui_kit::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use ibis_doc_model::{CellRange, CfKind, CfRule, CfStyle, Command, ConditionalFormat, Rgb, SheetCommand, SlideId};
 use crate::shell::chrome::{SidebarPanel, MenuEntry, MenuItem};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 pub(crate) mod manager;
@@ -48,7 +48,7 @@ pub(crate) struct ConditionalPanel {
 }
 
 #[ibis_office_macros::editor_ext(ConditionalEdit)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_conditional(&mut self, index: Option<usize>, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let Some(range) = self.selected_range() else { return };
@@ -114,10 +114,10 @@ impl SlideEditor {
         let mut panel = panel;
         panel.parent = self.wb_mut().conditional_edit.take().filter(|p| p.manager).map(Box::new);
         if panel.parent.is_some() {
-            let manager_dialog = std::mem::take(&mut self.dialog);
-            self.dialog.parent = Some(Box::new(manager_dialog));
+            // The shared mechanism (`BaseEditor::open_child_dialog`) keeps the manager's dialog behind this one.
+            self.open_child_dialog(|_| {});
         } else {
-            self.dialog.parent = None;
+            self.clear_dialog_parent();
         }
         let state = self.wb_mut();
         state.custom_format = None;
@@ -248,10 +248,8 @@ impl SlideEditor {
         let parent = self.wb_mut().conditional_edit.as_mut().and_then(|p| p.parent.take());
         let had_parent = parent.is_some();
         self.wb_mut().conditional_edit = parent.map(|b| *b);
-        if had_parent && let Some(manager_dialog) = self.dialog.parent.take() {
-            self.dialog = *manager_dialog;
-            self.dialog.overlay = None;
-            self.dialog.drag = None;
+        if had_parent {
+            self.close_child_dialog();
         }
     }
 
@@ -319,14 +317,14 @@ impl SlideEditor {
         let is_italic = p.italic;
         let body = v_flex().gap_2().px(px(18.)).py(px(8.))
             .p_0().child(div().text_sm().child(SharedString::from(crate::shell::i18n::format("_xlsx.applies-to-range", &[("range", &range)]))))
-            .child(mark("kind", div().w(px(224.)).max_w(px(224.)).child(crate::shell::chrome::Dropdown::from_entries("conditional-kind",kind_label,choices,true,0,&editor).into_any_element()).into_any_element()))
+            .child(crate::shell::chrome::dropdown_row("", mark("kind", crate::shell::chrome::Dropdown::from_entries("conditional-kind",kind_label,choices,true,0,&editor).wide().into_any_element())))
             .child(mark("range", super::range_field::local_range_field(&p.range,"conditional_edit-p-range",false,cx).into_any_element()))
             .child(mark("formula", {
                 // 上位/下位 N: the box is the rank, a count (1–1000 items, 1–100 percent) with ▲▼. The rule is made by OK, not on
                 // Enter, so a step only changes the box. A value or a formula has none.
                 let field = crate::shell::chrome::text_field(&p.formula).full_width();
                 match top10 {
-                    Some((_, percent)) => field.spinner("conditional-top10-rank", crate::shell::chrome::SpinnerSpec::new(1.0).range(1.0, if percent { 100.0 } else { 1000.0 }).integer_only(), cx, |_, _, _, _| {}),
+                    Some((_, percent)) => field.spinner("conditional-top10-rank", crate::shell::chrome::SpinnerSpec::new(1.0, 4).range(1.0, if percent { 100.0 } else { 1000.0 }).integer_only(), cx, |_, _, _, _| {}),
                     None => field,
                 }
                 .into_any_element()
@@ -369,10 +367,10 @@ impl SlideEditor {
                 crate::shell::chrome::ToolbarItem::icon("conditional-italic", "format_italic").on(is_italic).tooltip(crate::shell::i18n::text("_shell.italic-i"))
                     .on_click(cx.listener(|this, _, _, cx| { if let Some(p) = this.wb_mut().conditional_edit.as_mut() { p.italic = !p.italic; } cx.notify(); })),
             ]).into_any_element()))
-            .child(mark("stop", crate::shell::chrome::checkbox_button("conditional-stop", crate::shell::i18n::text("xlsx.cf.stop-if-true"), p.stop, false, cx.listener(|this, _, _, cx| {
+            .child(crate::shell::chrome::checkbox_row("", [mark("stop", crate::shell::chrome::checkbox_button("conditional-stop", crate::shell::i18n::text("xlsx.cf.stop-if-true"), p.stop, false, cx.listener(|this, _, _, cx| {
                 if let Some(p) = this.wb_mut().conditional_edit.as_mut() { p.stop = !p.stop; }
                 cx.notify();
-            })).into_any_element()))
+            })).into_any_element())]))
             .child(div().text_sm().child(SharedString::from(p.error.clone())))
 ;
         let footer=crate::shell::chrome::action_bar()

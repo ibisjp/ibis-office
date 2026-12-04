@@ -10,12 +10,12 @@
 //! replaces, adds the copies' alphas up unevenly (the shadow of a 60 % black came out 52 % where it should be 60 %) and steps at the edges.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use gpui_kit::*;
+use ibis_office_base::body_picture;
 
 /// A deviation of a mask pixel at most this many pixels: a shadow is smooth, so its picture is as coarse as keeps the blur at about this many of
 /// its pixels (and the picture is stretched back up when painted).
@@ -91,7 +91,13 @@ pub(crate) fn round_grow(points: &[(f32, f32)], grow: f32) -> Vec<Polygons> {
 }
 
 thread_local! {
-    static PICTURES: RefCell<HashMap<u64, Arc<RenderImage>>> = RefCell::new(HashMap::new());
+    /// The pictures of blurred shadows, in the shared picture cache (one total and one limit for all the pictures: #323).
+    static PICTURES: RefCell<crate::picture_cache::PictureCache<u64, Arc<RenderImage>>> = RefCell::new(Default::default());
+}
+
+/// Forgets the pictures made (a test's end: what one scenario drew is not the next one's start).
+pub fn forget_all() {
+    PICTURES.with(|p| p.borrow_mut().clear());
 }
 
 /// Paint the shadow of `outlines` (their union), blurred by a Gaussian of deviation `sigma` (logical pixels), in `color` (whose alpha is the shadow's).
@@ -140,19 +146,16 @@ pub fn paint(window: &mut Window, outlines: &[Polygons], sigma: f32, color: Hsla
             bytes.extend_from_slice(&[b as u8, g as u8, r as u8, (a * 255.0).round() as u8]);
         }
         let buffer = image::RgbaImage::from_raw(cols as u32, rows as u32, bytes)?;
+        // picture-source-ok: the picture goes into the shared picture cache (PICTURES) just after, or is the one a caller keeps in it.
         let picture = Arc::new(RenderImage::new([image::Frame::new(buffer)]));
         PICTURES.with(|cache| {
-            let mut cache = cache.borrow_mut();
-            if cache.len() >= 128 {
-                cache.clear();
-            }
-            cache.insert(key, picture.clone());
+            cache.borrow_mut().insert(key, picture.clone());
         });
         Some(picture)
     });
     if let Some(picture) = picture {
         let area = Bounds::new(point(px(left), px(top)), size(px(cols as f32 * pitch), px(rows as f32 * pitch)));
-        let _ = window.paint_image(area, area, Corners::default(), picture, 0, false);
+        let _ = body_picture::paint(window, area, area, Corners::default(), picture, 0, false);
     }
 }
 
@@ -177,27 +180,25 @@ pub fn paint_mask(window: &mut Window, key: u64, (left, top): (f32, f32), pitch:
         blur_coverage(&mut mask, cols, rows, sigma.max(0.0) / pitch);
         let picture = coverage_picture(&mask, cols, rows, rgba)?;
         PICTURES.with(|cache| {
-            let mut cache = cache.borrow_mut();
-            if cache.len() >= 128 {
-                cache.clear();
-            }
-            cache.insert(key, picture.clone());
+            cache.borrow_mut().insert(key, picture.clone());
         });
         Some(picture)
     });
     if let Some(picture) = picture {
         let area = Bounds::new(point(px(left), px(top)), size(px(cols as f32 * pitch), px(rows as f32 * pitch)));
-        let _ = window.paint_image(area, area, Corners::default(), picture, 0, false);
+        let _ = body_picture::paint(window, area, area, Corners::default(), picture, 0, false);
     }
 }
 
 /// A picture of `cols` x `rows` pixels from `bytes` (BGRA, the colour NOT premultiplied; the picture painter multiplies the alpha in).
 pub fn bgra_picture(cols: usize, rows: usize, bytes: Vec<u8>) -> Option<Arc<RenderImage>> {
     let buffer = image::RgbaImage::from_raw(cols as u32, rows as u32, bytes)?;
+    // picture-source-ok: the picture goes into the shared picture cache (PICTURES) just after, or is the one a caller keeps in it.
     Some(Arc::new(RenderImage::new([image::Frame::new(buffer)])))
 }
 
 /// The picture of `coverage` in `rgba`: the colour's alpha times the coverage (the colour not premultiplied, see `paint`).
+// limit-ok: the grids of this effect are capped by MAX_CELLS in this file (1500 cells a side for the shadow, 2048 for the soft edge), so cols * rows is at most a few million
 fn coverage_picture(coverage: &[f32], cols: usize, rows: usize, rgba: Rgba) -> Option<Arc<RenderImage>> {
     let (r, g, b) = ((rgba.r * 255.0).round(), (rgba.g * 255.0).round(), (rgba.b * 255.0).round());
     let mut bytes = Vec::with_capacity(cols * rows * 4);
@@ -206,6 +207,7 @@ fn coverage_picture(coverage: &[f32], cols: usize, rows: usize, rgba: Rgba) -> O
         bytes.extend_from_slice(&[b as u8, g as u8, r as u8, (a * 255.0).round() as u8]);
     }
     let buffer = image::RgbaImage::from_raw(cols as u32, rows as u32, bytes)?;
+    // picture-source-ok: the picture goes into the shared picture cache (PICTURES) just after, or is the one a caller keeps in it.
     Some(Arc::new(RenderImage::new([image::Frame::new(buffer)])))
 }
 
@@ -218,6 +220,7 @@ fn blurred_coverage(outlines: &[Polygons], left: f32, top: f32, pitch: f32, cols
 }
 
 /// The coverage (0 to 1) of the union of `outlines` on a grid of `cols` x `rows` cells of `pitch` pixels from (`left`, `top`).
+// limit-ok: the grids of this effect are capped by MAX_CELLS in this file (1500 cells a side for the shadow, 2048 for the soft edge), so cols * rows is at most a few million
 pub(crate) fn coverage(outlines: &[Polygons], left: f32, top: f32, pitch: f32, cols: usize, rows: usize) -> Vec<f32> {
     let mut mask = vec![0f32; cols * rows];
     let mut one = vec![0f32; cols * rows];
@@ -272,6 +275,7 @@ pub(crate) fn coverage(outlines: &[Polygons], left: f32, top: f32, pitch: f32, c
 }
 
 /// `mask` (coverage, 0 to 1, `cols` x `rows` cells) blurred in place by a Gaussian of `deviation` cells.
+// limit-ok: the grids of this effect are capped by MAX_CELLS in this file (1500 cells a side for the shadow, 2048 for the soft edge), so cols * rows is at most a few million
 fn blur_coverage(mask: &mut [f32], cols: usize, rows: usize, deviation: f32) {
     if deviation > 0.3 {
         let reach = (3.0 * deviation).ceil() as isize;

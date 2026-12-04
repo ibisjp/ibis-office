@@ -814,6 +814,7 @@ fn group(cx: &mut Cx, n: Node, out: &mut String) {
 }
 
 /// The box of a drawing object (a line's two ends, or its position and size).
+// limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
 pub(crate) fn child_bounds(n: Node) -> Option<Geom> {
     if n.tag_name().namespace() != Some(DRAW) {
         return None;
@@ -1030,6 +1031,7 @@ fn table(cx: &mut Cx, frame: Node, table: Node, g: Geom, out: &mut String) {
     let mut body = String::new();
     let mut total_h = 0;
     // The rows covered by a cell spanning down, per column.
+    // limit-ok: one for each column of a table of the document in memory
     let mut covered_down = vec![0usize; columns.len()];
     for row in &rows {
         let height = attr(*row, TABLE, "style-name").and_then(|s| cx.st.prop("table-row", s, STYLE, "row-height").or_else(|| cx.st.prop("table-row", s, STYLE, "min-row-height"))).and_then(emu).unwrap_or(370_840);
@@ -1099,7 +1101,7 @@ fn table(cx: &mut Cx, frame: Node, table: Node, g: Geom, out: &mut String) {
                 }
                 let paras = if covered { "<a:p><a:endParaRPr lang=\"en-US\"/></a:p>".to_string() } else { paragraphs(cx, cell, &text_chain, Body::default()) };
                 let _ = write!(cells, r#"<a:tc{attrs}><a:txBody><a:bodyPr/><a:lstStyle/>{paras}</a:txBody><a:tcPr{tc_pr_attrs}>{inner}</a:tcPr></a:tc>"#);
-                col += colspan.max(1).min(1) ;
+                col += 1; // (`colspan.max(1).min(1)` was always 1)
             }
         }
         let _ = write!(body, r#"<a:tr h="{height}">{cells}</a:tr>"#);

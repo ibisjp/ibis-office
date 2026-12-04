@@ -10,7 +10,7 @@ use crate::palette::rgb;
 use gpui_kit::component::Disableable as _;
 use ibis_doc_model::{Color,Command,Fill,GradientPath,GradientStop,Rgb,Shape,ShapeId,ShapeKind,SlideId};
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 // UI choices from the existing model pattern_tile names; no new pattern data.
@@ -92,7 +92,7 @@ pub struct GradientPanel {
     error:Option<SharedString>,
 }
 /// The opacity slider (0 to 100 %) of a row: a drag (or a typed number) writes the row's opacity field.
-pub(super) fn alpha_slider(field:&Entity<InputState>,window:&mut Window,cx:&mut Context<SlideEditor>,subscriptions:&mut Vec<Subscription>)->Entity<SliderState> {
+pub(super) fn alpha_slider(field:&Entity<InputState>,window:&mut Window,cx:&mut Context<BaseEditor>,subscriptions:&mut Vec<Subscription>)->Entity<SliderState> {
     // An empty field (a mixed opacity of several shapes) starts the slider at its minimum; `ValueSlider::mixed` draws it blank.
     let text=field.read(cx).value();let percent=if text.trim().is_empty() {0.} else {text.trim().parse::<f32>().unwrap_or(100.).clamp(0.,100.)};
     let slider=cx.new(|_|SliderState::new().min(0.).max(100.).step(1.).default_value(percent));
@@ -119,7 +119,7 @@ fn color(rgb_field:&Entity<InputState>,opacity_field:&Entity<InputState>,cx:&App
     Some(Color {rgb,alpha:(opacity*255./100.).round() as u8, theme: None })
 }
 
-fn row(stop:GradientStop,window:&mut Window,cx:&mut Context<SlideEditor>)->Row {
+fn row(stop:GradientStop,window:&mut Window,cx:&mut Context<BaseEditor>)->Row {
     [format!("{:.3}",stop.position as f64/1000.),format!("{:06X}",stop.color.rgb.0),format!("{:.8}",stop.color.alpha as f64*100./255.)].map(|v|cx.new(|cx|InputState::new(window,cx).default_value(v)))
 }
 fn value(panel:&GradientPanel,cx:&App)->Option<Fill> {
@@ -150,7 +150,7 @@ fn value(panel:&GradientPanel,cx:&App)->Option<Fill> {
         Some(Fill::Path {path,focus,stops})
     } else {Some(Fill::Linear {angle:units as i32,scaled:false,stops})}
 }
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_gradient_panel(&mut self,background:bool,window:&mut Window,cx:&mut Context<Self>) {
         self.open_gradient_panel_mode(background,false,false,window,cx);
     }
@@ -161,7 +161,7 @@ impl SlideEditor {
         self.open_gradient_panel_mode(background,false,true,window,cx);
     }
     fn open_gradient_panel_mode(&mut self,background:bool,path_mode:bool,pattern_mode:bool,window:&mut Window,cx:&mut Context<Self>) {
-        self.commit_marked(cx);
+        self.end_composing(cx);
         self.drop_untouched_body();
         let (target,fill)=if background {
             let fill=self.slide().background.clone();(Target::Background {slide:self.current_slide,fill:fill.clone()},fill)
@@ -275,16 +275,16 @@ impl SlideEditor {
                 .map(|(id,label,path)|crate::chrome::segment_control::SegmentItem::label(id,crate::i18n::text(label),path==selected).on_click(cx.listener(move|e,_,_,cx|e.set_gradient_path(path,cx))));
             body=body.child(crate::chrome::segment_control_row(crate::i18n::text("pptx.gradient-panel.path-shape"),items));
             for (i,(label,field)) in [crate::i18n::text("pptx.gradient-panel.focus-left-percent"),crate::i18n::text("pptx.gradient-panel.focus-top-percent"),crate::i18n::text("pptx.gradient-panel.focus-right-percent"),crate::i18n::text("pptx.gradient-panel.focus-bottom-percent")].into_iter().zip(focus).enumerate() {
-                body=body.child(crate::chrome::text_field_row(label,crate::glow_panel::effect_field(&field,format!("pptx-gradient-focus-{i}"),Some(crate::chrome::SpinnerSpec::new(1.0).range(0.0,100.0)),None,cx).unit("%",px(24.))));
+                body=body.child(crate::chrome::text_field_row(label,crate::glow_panel::effect_field(&field,format!("pptx-gradient-focus-{i}"),Some(crate::chrome::SpinnerSpec::new(1.0, 5).range(0.0,100.0)),None,cx).unit("%",px(24.))));
             }
         } else {
-            body=body.child(crate::chrome::text_field_row(crate::i18n::text("pptx.gradient-panel.angle-degrees"),crate::glow_panel::effect_field(&angle,"pptx-gradient-angle".into(),Some(crate::chrome::SpinnerSpec::new(1.0).range(0.0,359.0)),None,cx).unit("°",px(24.))));
+            body=body.child(crate::chrome::text_field_row(crate::i18n::text("pptx.gradient-panel.angle-degrees"),crate::glow_panel::effect_field(&angle,"pptx-gradient-angle".into(),Some(crate::chrome::SpinnerSpec::new(1.0, 5).range(0.0,359.0)),None,cx).unit("°",px(24.))));
         }
         let can_remove=stops.len()>2;
         let alphas=p_alphas;
         // A colour is chosen with the shared colour field (swatch dropdown + code), an opacity with the shared slider (value at its left).
-        let colour_row=|id:&'static str,input:&Entity<InputState>,cx:&Context<SlideEditor>|crate::chrome::color_row(crate::i18n::text("pptx.gradient-panel.color-rgb-rrggbb"),crate::chrome::panel_color_field(id,input,cx));
-        let opacity_row=|id:&'static str,slider:Option<&Entity<SliderState>>,cx:&Context<SlideEditor>|slider.map(|s|crate::chrome::slider_row(crate::i18n::text("pptx.gradient-panel.intensity-percent"),crate::chrome::slider(id,s).value(cx).unit("%")));
+        let colour_row=|id:&'static str,input:&Entity<InputState>,cx:&Context<BaseEditor>|crate::chrome::color_row(crate::i18n::text("pptx.gradient-panel.color-rgb-rrggbb"),crate::chrome::panel_color_field(id,input,cx));
+        let opacity_row=|id:&'static str,slider:Option<&Entity<SliderState>>,cx:&Context<BaseEditor>|slider.map(|s|crate::chrome::slider_row(crate::i18n::text("pptx.gradient-panel.intensity-percent"),crate::chrome::slider(id,s).value(cx).unit("%")));
         if pattern.is_some() {
             for (side,(label,fields)) in [crate::i18n::text("pptx.gradient-panel.foreground"),crate::i18n::text("_shell.background")].into_iter().zip(stops).enumerate() {
                 body=body.child(div().child(label))
@@ -294,7 +294,7 @@ impl SlideEditor {
         } else {
         for (i,fields) in stops.into_iter().enumerate() {
             body=body.child(h_flex().justify_between().child(div().child(crate::i18n::format("pptx.gradient-panel.stop-n",&[("n",&(i+1))]))).child(crate::chrome::destructive_button(ElementId::Name(format!("pptx-gradient-remove-{i}").into()),cx).small().label(crate::i18n::text("_shell.delete")).disabled(!can_remove).on_click(cx.listener(move|e,_,w,cx|e.remove_gradient_stop(i,w,cx)))))
-                .child(crate::chrome::text_field_row(crate::i18n::text("pptx.gradient-panel.position-percent"),crate::glow_panel::effect_field(&fields[0],format!("pptx-gradient-stop-{i}-0"),Some(crate::chrome::SpinnerSpec::new(1.0).range(0.0,100.0)),None,cx).unit("%",px(24.))))
+                .child(crate::chrome::text_field_row(crate::i18n::text("pptx.gradient-panel.position-percent"),crate::glow_panel::effect_field(&fields[0],format!("pptx-gradient-stop-{i}-0"),Some(crate::chrome::SpinnerSpec::new(1.0, 5).range(0.0,100.0)),None,cx).unit("%",px(24.))))
                 .child(colour_row(static_id("pptx-gradient-stop-color",i),&fields[1],cx))
                 .children(opacity_row(static_id("pptx-gradient-stop-opacity",i),alphas.get(i),cx));
         }
@@ -310,7 +310,7 @@ impl SlideEditor {
                 crate::chrome::preview_dropdown::PreviewChoice {
                     label:label.clone(),
                     content:std::rc::Rc::new(move||h_flex().w_full().items_center().gap(px(8.)).child(div().w(px(PATTERN_PICTURE_WIDTH)).flex_none().flex().child(crate::chrome::preview_dropdown::pattern_preview(ibis_doc_model::pattern_tile(preset),fg,bg,name.clone()))).child(div().flex_1().min_w_0().truncate().text_size(px(13.)).child(name.clone())).into_any_element()),
-                    choose:std::rc::Rc::new(move|e:&mut SlideEditor,_,cx|e.set_pattern_preset(preset,cx)),
+                    choose:std::rc::Rc::new(move|e:&mut BaseEditor,_,cx|e.set_pattern_preset(preset,cx)),
                 }
             }).collect();
             let index=PATTERN_CHOICES.iter().position(|c|c.1==selected).unwrap_or(0);

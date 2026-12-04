@@ -42,6 +42,7 @@ fn kept(data: &[u8], saved: &[u8], main: &str, content_type: &str) {
 
 #[test]
 fn macro_files_open_and_save_unchanged() {
+    if !fixtures_present() { return; }
     for (file, main, content_type, kind) in [
         ("editing/docx-report.docx", "word/document.xml", "application/vnd.ms-word.document.macroEnabled.main+xml", ibis_formats::Kind::Document),
         ("editing/xlsx-sales.xlsx", "xl/workbook.xml", "application/vnd.ms-excel.sheet.macroEnabled.main+xml", ibis_formats::Kind::Workbook),
@@ -58,6 +59,7 @@ fn macro_files_open_and_save_unchanged() {
 
 #[test]
 fn edited_docm_keeps_its_macros() {
+    if !fixtures_present() { return; }
     let (main, content_type) = ("word/document.xml", "application/vnd.ms-word.document.macroEnabled.main+xml");
     let data = with_macros("editing/docx-report.docx", main, content_type);
     let opened = ibis_formats::open(data.clone()).unwrap();
@@ -73,6 +75,7 @@ fn edited_docm_keeps_its_macros() {
 
 #[test]
 fn pptm_save_as_ppsm() {
+    if !fixtures_present() { return; }
     let (main, content_type) = ("ppt/presentation.xml", "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml");
     let data = with_macros("editing/pptx-plan.pptx", main, content_type);
     let opened = ibis_formats::open(data.clone()).unwrap();
@@ -86,6 +89,7 @@ fn pptm_save_as_ppsm() {
 
 #[test]
 fn pptm_save_as_potm() {
+    if !fixtures_present() { return; }
     let (main, content_type) = ("ppt/presentation.xml", "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml");
     let data = with_macros("editing/pptx-plan.pptx", main, content_type);
     let opened = ibis_formats::open(data.clone()).unwrap();
@@ -95,4 +99,9 @@ fn pptm_save_as_potm() {
         pkg.content_type(main).unwrap().as_deref(),
         Some("application/vnd.ms-powerpoint.template.macroEnabled.main+xml")
     );
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

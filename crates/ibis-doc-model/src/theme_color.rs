@@ -141,6 +141,16 @@ impl ThemeRef {
         Some(color)
     }
 
+    /// This reference with its transparency (`a:alpha`) set to `alpha` (255 opaque: the transform is left out) and the other transforms kept, in their order. `None` when the
+    /// transforms would be more than [`MAX_MODS`] (the colour then stands for its RGB, as a colour chosen directly).
+    pub fn with_alpha(&self, alpha: u8) -> Option<Self> {
+        let mut mods: Vec<ThemeMod> = self.mods().filter(|m| !matches!(m.name(), "alpha" | "alphaMod" | "alphaOff")).collect();
+        if alpha < 255 {
+            mods.push(ThemeMod::new("alpha", (alpha as f64 / 255.0 * 100_000.0).round() as i32)?);
+        }
+        Some(Self::new(self.name, self.via, &mods)?.resolved_to(self.resolved_rgb, alpha))
+    }
+
     /// This reference with the colour it resolved to recorded.
     pub fn resolved_to(mut self, rgb: Rgb, alpha: u8) -> Self {
         self.resolved_rgb = rgb;

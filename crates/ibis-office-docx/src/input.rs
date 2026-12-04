@@ -16,10 +16,11 @@ use std::ops::Range;
 use gpui_kit::*;
 use ibis_doc_model::FlowPos;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// UTF-16 offset of each character position of `text`, and the end.
+// limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
 fn utf16_offsets(text: &str) -> Vec<usize> {
     let mut out = Vec::with_capacity(text.len() + 1);
     let mut at = 0;
@@ -36,7 +37,7 @@ fn to_position(offsets: &[usize], utf16: usize) -> usize {
 }
 
 #[ibis_office_macros::editor_ext(Input)]
-impl SlideEditor {
+impl BaseEditor {
     /// The caret's paragraph text and its UTF-16 offsets, when editing.
     fn input_paragraph(&self) -> Option<(FlowPos, String, Vec<usize>)> {
         let (_, caret) = self.text_selection()?;
@@ -49,7 +50,7 @@ impl SlideEditor {
 
 /// The input hooks of `FormatEditor` for a document (see `mod.rs`).
 #[ibis_office_macros::editor_ext(Input2)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn doc_text_for_range(&mut self, range: Range<usize>, adjusted: &mut Option<Range<usize>>, _: &mut Window, _: &mut Context<Self>) -> Option<String> {
         if self.doc_state().is_some_and(|s| s.box_edit.is_some()) {
             return self.input_text_for_range(range, adjusted);
@@ -148,7 +149,14 @@ impl SlideEditor {
                 self.set_caret(FlowPos::new(caret.para, b), true, cx);
             }
         }
-        if !text.is_empty() {
+        // A composition committed as a whole (`**あ**`, the input method sends it at once) ends with the character that closes a Markdown marker: what comes before it is put in as it is, and that
+        // character is typed as a key's would be, so the conversion is the one of the keys (GitHub issue #329 T11).
+        let last = text.chars().last().filter(|c| matches!(c, '*' | '_' | '~' | '`'));
+        if composing && text.chars().count() > 1 && !text.contains('\n') && let Some(last) = last {
+            let prefix: String = text.chars().take(text.chars().count() - 1).collect();
+            self.type_text(&prefix, cx);
+            self.type_text(&last.to_string(), cx);
+        } else if !text.is_empty() {
             self.type_text(text, cx);
         } else if self.ordered_selection().is_some_and(|(a, b)| a != b) {
             // A range replaced by nothing is a deletion (iOS and Android send a backspace, or the word a suggestion replaces, as
@@ -182,9 +190,20 @@ impl SlideEditor {
         cx.notify();
     }
 
+    /// Where the text box being edited is in the window (its frame), and the pixels one EMU is there: the shell lays the box's text out in it for the input method's place before the text is painted.
+    pub(crate) fn docx_box_window_frame(&self) -> Option<(Bounds<Pixels>, f32)> {
+        let edit = self.doc_state()?.box_edit.as_ref()?;
+        let frame = self.floating_text_box_frame_of(edit.at).map(|(_, f, _)| f).unwrap_or(edit.frame);
+        let (origin, k) = self.page_origin(edit.page)?;
+        // The frame is in points (a page is drawn at `k` pixels a point).
+        Some((Bounds::new(point(origin.x + px(frame.0 * k), origin.y + px(frame.1 * k)), size(px(frame.2 * k), px(frame.3 * k))), k / ibis_doc_model::EMU_PER_POINT as f32))
+    }
+
     pub(crate) fn doc_bounds_for_range(&mut self, range: Range<usize>, _: Bounds<Pixels>, _: &mut Window, _: &mut Context<Self>) -> Option<Bounds<Pixels>> {
         if self.doc_state().is_some_and(|s| s.box_edit.is_some()) {
-            return self.caret_bounds();
+            // The place of the text being composed, as the slide's and the sheet's are given (`composing_bounds`): from what was painted when that is this text, else worked out from the box's frame and its text
+            // (`text_geometry`: the first letter typed into a text box just made is asked for before any frame; with no place the candidates open at the top left of the screen: K0140).
+            return self.composing_bounds(range);
         }
         let (_, mut caret) = self.text_selection()?;
         // The text being composed is laid out in the paragraph after the caret, so a position inside it is that many characters on

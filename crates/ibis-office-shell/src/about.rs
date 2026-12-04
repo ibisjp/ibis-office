@@ -8,7 +8,7 @@
 //! are the additional term under AGPL-3.0 section 7(b) (NOTICE,
 //! docs/TRADEMARK.md): a derivative keeps them on its own About screen.
 use gpui_kit::component::{ActiveTheme as _, Root, v_flex};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
@@ -39,10 +39,10 @@ pub fn open(cx: &mut App) {
 }
 
 /// The editor window to show the dialog in: the active window when it is one, else the first.
-fn editor_window(cx: &mut App) -> Option<(AnyWindowHandle, Entity<SlideEditor>)> {
-    let of = |handle: AnyWindowHandle, cx: &mut App| -> Option<(AnyWindowHandle, Entity<SlideEditor>)> {
+fn editor_window(cx: &mut App) -> Option<(AnyWindowHandle, Entity<BaseEditor>)> {
+    let of = |handle: AnyWindowHandle, cx: &mut App| -> Option<(AnyWindowHandle, Entity<BaseEditor>)> {
         let root = handle.downcast::<Root>()?;
-        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<SlideEditor>().ok()).ok().flatten()?;
+        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<BaseEditor>().ok()).ok().flatten()?;
         Some((handle, editor))
     };
     if let Some(found) = cx.active_window().and_then(|w| of(w, cx)) {
@@ -69,6 +69,11 @@ fn offer_update_again(_cx: &mut App) {
     crate::update::offer_again(_cx);
 }
 
+/// The version number alone (`ibisOffice --version`; the version line below is this, in the words of the language).
+pub fn version() -> &'static str {
+    env!("IBIS_VERSION")
+}
+
 /// The version line, as shown.
 pub fn version_line() -> String {
     i18n::format("about.version", &[("version", &env!("IBIS_VERSION"))])
@@ -82,7 +87,7 @@ fn about_body(cx: &App) -> Div {
         .items_center()
         .justify_center()
         .gap_2()
-        .child(img(crate::chrome::app_logo()).h(px(34.)).w(px(34.0 * crate::chrome::LOGO_ASPECT)))
+        .child(img(crate::chrome::app_logo()).h(px(34.)).w(px(34.0 * crate::chrome::LOGO_ASPECT))) // body-picture-ok: the application logo of the About dialog, not a picture of a document
         .child(div().text_color(theme.muted_foreground).child(version_line()))
         // A newer version was found at start-up: a link-like button (no frame, no underline) asks the question again.
         .when(update_available(), |d| {
@@ -92,6 +97,9 @@ fn about_body(cx: &App) -> Div {
         .child(probed_link(div().id("about-url").text_size(px(12.)).text_color(theme.link).cursor_pointer().child(PROJECT_URL).on_click(|_, _, cx| crate::external::open_url(PROJECT_URL, cx)), "about-url"))
         .child(div().mt_3().text_size(px(12.)).text_color(theme.muted_foreground).child("Copyright (c) ibis inc."))
         .child(div().text_size(px(12.)).text_color(theme.muted_foreground).child(i18n::text("about.license")))
+        // Hancom asks for this notice (and the line in the user's language) for products built on its published HWP specification.
+        .child(div().mt_2().text_size(px(12.)).text_color(theme.muted_foreground).text_center().child(i18n::text("about.hwp-spec-credit")))
+        .child(div().text_size(px(12.)).text_color(theme.muted_foreground).text_center().child(ibis_formats::hwp::SPEC_CREDIT))
 }
 
 /// The About screen: a modal dialog inside the window (shell/dialog.rs `InteractionLayer::About`), over the window's
@@ -118,7 +126,7 @@ pub(crate) fn render_modal(on_close: impl Fn(&ClickEvent, &mut Window, &mut App)
 
 /// The scenario tests (K0087) find a link by where it is drawn; otherwise the link as it is.
 fn probed_link(link: gpui_kit::Stateful<gpui_kit::Div>, _id: &'static str) -> gpui_kit::Stateful<gpui_kit::Div> {
-    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
     let link = crate::scenario::button_probe::observe_control(link, _id.into());
     link
 }

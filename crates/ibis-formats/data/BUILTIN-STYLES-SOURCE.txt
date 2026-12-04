@@ -1,0 +1,11 @@
+The built-in styles of Word (K0144): crates/ibis-formats/data/builtin_styles.xml
+Made by scripts/corpus/extract_builtin_styles.py from the styles part Word wrote for a blank document with each built-in style applied once
+(scripts/corpus/measure_word_builtin_styles_win.ps1, Range.WordOpenXML of the document), on 2026-12-01.
+Word: Microsoft 365 desktop, version, 16.0, build 16.0.20625, language 1041 (the Japanese UI; the template Normal.dotm of that Word).
+SHA-256 of the styles part Word wrote: 3f64f15000dc14e17893157b2717de1783a8d53c3ccd6941fda6bb53b5dd55f9
+Applied (see applied.tsv of the run): 64 built-in styles; Word gave no definition for: none.
+What is in the data: the w:style elements of the measured built-in paragraph and character styles and Normal, and the character styles Word linked to them (Heading 1 Char...), as Word wrote them.
+Changed: the style ids are Word's English ids (the name with the spaces taken out: heading 1 is Heading1) in place of the Japanese Word's own ids (1, a1...), the references follow, the rsid elements and the
+customStyle mark of a linked style are left out, and the name of a linked character style is "<its style's name> Char" (the Japanese Word wrote it in Japanese). No value is edited.
+The values of the fonts are theme fonts (majorHAnsi...), as Word wrote them; the document's theme gives the face.
+ECMA-376 (tasks/doc/ecma-data.md) has no data for the built-in styles' definitions.

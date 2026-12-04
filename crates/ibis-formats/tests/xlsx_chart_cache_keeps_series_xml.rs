@@ -31,6 +31,7 @@ fn without_values(xml: &[u8]) -> String {
 
 #[test]
 fn changed_cell_rewrites_the_chart_cache_only() {
+    if !fixtures_present() { return; }
     let data = sales();
     let original = Package::open(data.clone()).unwrap().read(CHART).unwrap();
     assert!(!String::from_utf8_lossy(&original).contains("spPr><a:solidFill"), "the fixture's series have no fill of their own");
@@ -45,4 +46,9 @@ fn changed_cell_rewrites_the_chart_cache_only() {
     assert!(text.contains("<c:v>1260000</c:v>"), "the cache holds the new number: {text}");
     assert!(!text.contains("<c:v>1250000</c:v>"), "the old number is gone: {text}");
     assert_eq!(without_values(&chart), without_values(&original), "only cached values change");
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

@@ -15,10 +15,10 @@ use std::borrow::Cow;
 use gpui_kit::*;
 use ibis_doc_model::Presentation;
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::actions::{Save, SaveAs};
 
-/// What a refused save was asked as (`SlideEditor::refuse_as`): the words of the status differ.
+/// What a refused save was asked as (`BaseEditor::refuse_as`): the words of the status differ.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum RefusedWay {
     Save,
@@ -27,12 +27,14 @@ pub enum RefusedWay {
     Print,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// What is typed and not yet entered (a workbook's cell being edited, `FormatEditor::enter_pending_edit`) is entered, then the
     /// shell's own edit (a shape's text) is finished: what a save, a copy or an export that follows writes or shows is the document
     /// as it is now. Every way out of the window that writes the document starts here (⌘S used only `commit_edit`: the cell stayed
     /// open and was not in the saved file).
     pub(crate) fn commit_pending_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // K0140: what the input method is composing goes in before the file is written.
+        self.commit_composition(window, cx);
         crate::format::with_format!(self, enter_pending_edit(self, cx));
         self.commit_edit(window, cx);
     }
@@ -60,16 +62,65 @@ impl SlideEditor {
                     RefusedWay::Copy => "file.copy-failed",
                     RefusedWay::Print => "file.print-failed",
                 };
-                self.status = Some(crate::i18n::format(key, &[("error", &why)]).into());
-                cx.notify();
+                if way == RefusedWay::Print {
+                    self.status = Some(crate::i18n::format(key, &[("error", &why)]).into());
+                    cx.notify();
+                } else {
+                    self.tell_save_failure(&why, cx);
+                }
                 true
             }
             None => false,
         }
     }
 
+    /// The extension (lower case) of a name that says a format the program does not write under that name, or `None`: the older binary formats (`.doc` ...), and with `host` (the browser's and the
+/// host's save, which writes the file's own package whatever the name says) the OpenDocument ones as well. A file written so would have a name that says one thing and a content another.
+pub(crate) fn unwritten_extension(extension: &str, host: bool) -> Option<String> {
+    let e = extension.to_ascii_lowercase();
+    let older = matches!(e.as_str(), "doc" | "dot" | "xls" | "xlt" | "ppt" | "pps" | "pot");
+    let opendocument = matches!(e.as_str(), "odt" | "ott" | "ods" | "ots" | "odp" | "otp");
+    (older || (host && opendocument)).then_some(e)
+}
+
+/// Goes on to `go` (the save under `path`) at once; or, when the file written under `path` does not keep something the document has (`FormatEditor::save_loss`: a document saved as .odt), asks
+    /// first, once for the document, and goes on to `go` after 続ける (キャンセル drops the save), as Office's compatibility check does.
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn after_save_loss_confirmed(&mut self, path: std::path::PathBuf, window: &mut Window, cx: &mut Context<Self>, go: Box<dyn FnOnce(&mut Self, &mut Window, &mut Context<Self>)>) {
+        use std::rc::Rc;
+        let list = if self.save_loss_acknowledged { None } else { crate::format::with_format!(self, save_loss(self, &path)) };
+        let Some(list) = list else { return go(self, window, cx) };
+        let handle = window.window_handle();
+        let go = Rc::new(std::cell::RefCell::new(Some(go)));
+        self.ask_with_buttons(
+            crate::i18n::text("shell.save-loss.title"),
+            crate::i18n::format("shell.save-loss.message", &[("ext", &path.extension().map(|e| e.to_string_lossy().to_string()).unwrap_or_default()), ("list", &list)]).into(),
+            crate::i18n::text("shell.save-loss.continue"),
+            crate::i18n::text("_shell.cancel"),
+            Rc::new(move |this: &mut Self, cx: &mut Context<Self>| {
+                this.save_loss_acknowledged = true;
+                let go = go.clone();
+                // The answer has no window; the save goes on in the window it was asked in.
+                cx.spawn(async move |this, cx| {
+                    cx.update_window(handle, |_, window, cx| {
+                        this.update(cx, |this, cx| {
+                            if let Some(go) = go.borrow_mut().take() {
+                                go(this, window, cx);
+                            }
+                        })
+                        .ok();
+                    })
+                    .ok();
+                })
+                .detach();
+            }),
+            cx,
+        );
+    }
+
     /// ⌘S: save to the file it was opened from (or ask where, for a file
     /// that has no path yet).
+    // limit-ok: not recursion: the match is the word in a comment
     pub fn save(&mut self, _: &Save, window: &mut Window, cx: &mut Context<Self>) {
         if self.is_jtd_read_only() {
             self.set_status(crate::i18n::text("file.jtd-read-only").to_string(), cx);
@@ -88,12 +139,12 @@ impl SlideEditor {
             return;
         }
         #[cfg(not(target_family = "wasm"))]
-        // A file opened read-only for its password to modify is not written over: 名前を付けて保存 (as Office does).
-        match self.path.clone().filter(|_| !self.is_modify_locked()) {
-            Some(path) => {
-                let result = self.save_to(path, window);
-                self.report_save(result, cx);
-            }
+        // A file opened read-only for its password to modify, or with the read-only attribute, is not written over: 名前を付けて保存 (as Office does).
+        match self.path.clone().filter(|_| self.can_overwrite_own_file()) {
+            Some(path) => self.after_save_loss_confirmed(path.clone(), window, cx, Box::new(move |this, window, cx| {
+                let result = this.save_to(path, window);
+                this.report_save(result, cx);
+            })),
             None => self.save_as(&SaveAs, window, cx),
         }
         #[cfg(target_family = "wasm")]
@@ -146,29 +197,31 @@ impl SlideEditor {
         #[cfg(not(target_family = "wasm"))]
         {
             let directory = self.save_dialog_folder();
-            let name = self.file_name.clone().unwrap_or_default();
-            let picked = cx.prompt_for_new_path_with_formats(&directory, Some(&name), &self.save_formats());
+            let name = self.save_dialog_name();
+            let picked = prompt_new_path(cx, &directory, Some(&name), &self.save_formats());
             cx.spawn_in(window, async move |this, cx| {
                 // The dialog failing to open is told in a message box (not taken for a cancel).
                 let path = match picked.await {
                     Ok(Ok(Some(path))) => path,
                     Ok(Err(error)) => {
-                        this.update(cx, |this, cx| this.show_alert(crate::i18n::text("shell.save-failed.title"), error.to_string().into(), cx)).ok();
+                        this.update(cx, |this, cx| this.tell_save_failure(&error.to_string(), cx)).ok();
                         return;
                     }
                     _ => return,
                 };
                 this.update_in(cx, |this, window, cx| {
                     let remembered = path.clone();
-                    let result = this.save_to(path, window);
-                    let saved = result.is_ok();
-                    if saved {
-                        crate::save_location::remember_save_folder(&remembered);
-                    }
-                    this.report_save(result, cx);
-                    if saved {
-                        then(this, window, cx);
-                    }
+                    this.after_save_loss_confirmed(path.clone(), window, cx, Box::new(move |this, window, cx| {
+                        let result = this.save_to(path, window);
+                        let saved = result.is_ok();
+                        if saved {
+                            crate::save_location::remember_save_folder(&remembered);
+                        }
+                        this.report_save(result, cx);
+                        if saved {
+                            then(this, window, cx);
+                        }
+                    }));
                 })
                 .ok();
             })
@@ -213,13 +266,15 @@ impl SlideEditor {
         let then = then.take().expect("kept when the host did not take the save");
         #[cfg(not(target_family = "wasm"))]
         {
-            if let Some(path) = self.path.clone().filter(|_| !self.is_modify_locked()) {
-                let result = self.save_to(path, window);
-                let saved = result.is_ok();
-                self.report_save(result, cx);
-                if saved {
-                    then(self, window, cx);
-                }
+            if let Some(path) = self.path.clone().filter(|_| self.can_overwrite_own_file()) {
+                self.after_save_loss_confirmed(path.clone(), window, cx, Box::new(move |this, window, cx| {
+                    let result = this.save_to(path, window);
+                    let saved = result.is_ok();
+                    this.report_save(result, cx);
+                    if saved {
+                        then(this, window, cx);
+                    }
+                }));
                 return;
             }
             if self.source.is_none() {
@@ -227,29 +282,31 @@ impl SlideEditor {
                 return cx.notify();
             }
             let directory = self.new_file_save_folder();
-            let name = self.file_name.clone().unwrap_or_default();
-            let picked = cx.prompt_for_new_path_with_formats(&directory, Some(&name), &self.save_formats());
+            let name = self.save_dialog_name();
+            let picked = prompt_new_path(cx, &directory, Some(&name), &self.save_formats());
             cx.spawn_in(window, async move |this, cx| {
                 // The dialog failing to open is told in a message box (not taken for a cancel).
                 let path = match picked.await {
                     Ok(Ok(Some(path))) => path,
                     Ok(Err(error)) => {
-                        this.update(cx, |this, cx| this.show_alert(crate::i18n::text("shell.save-failed.title"), error.to_string().into(), cx)).ok();
+                        this.update(cx, |this, cx| this.tell_save_failure(&error.to_string(), cx)).ok();
                         return;
                     }
                     _ => return,
                 };
                 this.update_in(cx, |this, window, cx| {
                     let remembered = path.clone();
-                    let result = this.save_to(path, window);
-                    let saved = result.is_ok();
-                    if saved {
-                        crate::save_location::remember_save_folder(&remembered);
-                    }
-                    this.report_save(result, cx);
-                    if saved {
-                        then(this, window, cx);
-                    }
+                    this.after_save_loss_confirmed(path.clone(), window, cx, Box::new(move |this, window, cx| {
+                        let result = this.save_to(path, window);
+                        let saved = result.is_ok();
+                        if saved {
+                            crate::save_location::remember_save_folder(&remembered);
+                        }
+                        this.report_save(result, cx);
+                        if saved {
+                            then(this, window, cx);
+                        }
+                    }));
                 })
                 .ok();
             })
@@ -272,6 +329,7 @@ impl SlideEditor {
     /// The folder the save dialog opens in for a file with no folder: the one a workbook's setting names (ツール > 設定,
     /// the user's own choice), else the folder saved to last, else the OS's documents folder (`save_location.rs`).
     #[cfg(not(target_family = "wasm"))]
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     pub fn new_file_save_folder(&self) -> std::path::PathBuf {
         if let Some(custom) = crate::format::with_format!(self, new_file_save_folder(self)) {
             return custom;
@@ -312,6 +370,8 @@ impl SlideEditor {
         let source = self.source.clone().ok_or(crate::i18n::text("_shell.saving-new-documents-is-not-yet-supported").to_string())?;
         // The format's own package, or what the format writes under this extension (a workbook saved as .csv is the sheet shown, as
         // Excel's 「CSV UTF-8」).
+        let mut streamed_hash = None;
+        let mut backed_up = false;
         let (bytes, may_protect) = match crate::format::with_format!(self, bytes_for_path(self, &path, &source, false)) {
             Some(other) => {
                 let other = other?;
@@ -320,28 +380,50 @@ impl SlideEditor {
                 }
                 (other.bytes, other.protect)
             }
-            None => (source.save(&self.presentation_for_save(), ibis_formats::SaveOptions::default()).map_err(|e| e.to_string())?, true),
+            None => {
+                // A file read by position (#323 (d)) is saved by position too: what was not changed goes from the file to the new file as it is, and the saved file is never held in
+                // memory. Not when a step of the save works on the whole file (signatures to strip, a password to protect it with, a theme that changed): those are saved as before.
+                if source.is_file_backed() && !self.signature.present && self.protection_password.is_none() {
+                    crate::format::with_format!(self, backup_before_write(self, &path));
+                    backed_up = true;
+                    streamed_hash = stream_save(&source, &self.presentation_for_save(), &path)?;
+                }
+                // The format's own package under a name that says an older binary format that this screen does not write (`.doc` on the document screen): refused, as it would be a file
+                // whose name says one thing and whose content another.
+                if let Some(ext) = path.extension().and_then(|e| e.to_str()).and_then(|e| Self::unwritten_extension(e, false)) {
+                    return Err(crate::i18n::format("file.save-extension-not-written", &[("ext", &ext)]));
+                }
+                match streamed_hash {
+                    Some(_) => (Vec::new(), false),
+                    None => (source.save(&self.presentation_for_save(), ibis_formats::SaveOptions::default()).map_err(|e| e.to_string())?, true),
+                }
+            }
         };
         // A signed file that was edited (or is written as another kind of file): written without the signatures, as Office does.
         let other_kind = self.path.as_deref().and_then(|own| own.extension()).map(|e| e.to_ascii_lowercase()) != path.extension().map(|e| e.to_ascii_lowercase());
         let (bytes, signatures_removed) = self.without_signatures(bytes, other_kind);
         // 常にバックアップ コピーを作成する: what the file is now is kept, where the format has the option.
-        crate::format::with_format!(self, backup_before_write(self, &path));
+        if !backed_up {
+            crate::format::with_format!(self, backup_before_write(self, &path));
+        }
         // Protected with the password the file has (パスワードを使用して暗号化).
         let bytes = if let (Some(password), true) = (&self.protection_password, may_protect) { protect(&bytes, password)? } else { bytes };
-        write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)]))?;
+        if streamed_hash.is_none() {
+            write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)]))?;
+        }
         let name: SharedString = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default().into();
-        window.set_window_title(&format!("{name} - ibisOffice"));
         self.file_name = Some(name);
         // A newly created file becomes recent as soon as its first save succeeds.
         self.recent_files = crate::recent_files::add(&path);
         self.set_file_path(Some(path.clone()));
-        // Written in a current format: no longer Compatibility Mode.
-        if !path.extension().and_then(|e| e.to_str()).is_some_and(|x| ["xls", "ppt", "pps", "pot", "doc", "dot"].iter().any(|o| x.eq_ignore_ascii_case(o))) {
-            self.opened_from_legacy = false;
-        }
+        self.refresh_window_title(window);
+        // Saved in a current format: still Compatibility Mode, as Word keeps it (measured, `tasks/doc/reports/2026-11-29-k0122-word-saveas.md`: SaveAs2 of a .doc as .docx leaves CompatibilityMode
+        // and the title's 互換モード). Only the bar's 最新の形式に変換 ends it (`run_infobar_action`), as Word's 変換 does.
         // The file as written here: the watching for other apps' changes (shell/file_watch.rs) does not take it for one.
-        self.watch.known = crate::file_watch::DiskStamp::after_write(&path, &bytes);
+        self.watch.known = match streamed_hash {
+            Some(hash) => crate::file_watch::DiskStamp::after_write_hash(&path, hash),
+            None => crate::file_watch::DiskStamp::after_write(&path, &bytes),
+        };
         self.watch.asked = None;
         if signatures_removed {
             self.signatures_removed();
@@ -359,12 +441,44 @@ impl SlideEditor {
         if result.is_ok() {
             crate::app::set_app_menus(cx);
         }
-        self.status = Some(match result {
-            Ok(()) => self.save_note.take().unwrap_or_else(|| crate::i18n::text("_shell.saved").into()),
-            Err(err) => crate::i18n::format("file.save-failed", &[("error", &err)]).into(),
-        });
+        // A save that failed is told in a message box too (a status line is not noticed: the file is not written, and the window looks as it did).
+        match result {
+            Ok(()) => {
+                self.status = Some(self.save_note.take().unwrap_or_else(|| crate::i18n::text("_shell.saved").into()));
+                cx.notify();
+            }
+            Err(err) => self.tell_save_failure(&err, cx),
+        }
+    }
+
+    /// A failure to write a file, of any save (save, save as, a copy, an export, an autosave, a host's save): one message box, "ファイルの保存に失敗しました。" and, on the next
+    /// line, "詳細: " and the reason (the app's own when it knows one, else the system's error), and the status line.
+    pub fn tell_save_failure(&mut self, detail: impl std::fmt::Display, cx: &mut Context<Self>) {
+        let detail = detail.to_string();
+        let detail = detail.as_str();
+        self.show_alert(crate::i18n::text("shell.save-failed.title"), save_failure_message(detail).into(), cx);
+        self.status = Some(crate::i18n::format("file.save-failed", &[("error", &detail)]).into());
         cx.notify();
     }
+}
+
+/// The dialog that asks where to write a file (with the formats to choose from where the platform has such a dialog, when `formats` is not empty). Every save, copy and export asks
+/// here: a scenario answers it with a path of its own (`button_probe::answer_paths_with`).
+#[cfg(not(target_family = "wasm"))]
+pub fn prompt_new_path(cx: &gpui_kit::App, directory: &std::path::Path, suggested_name: Option<&str>, formats: &[SaveFormat]) -> futures::channel::oneshot::Receiver<anyhow::Result<Option<std::path::PathBuf>>> {
+    #[cfg(feature = "scenarios")]
+    if let Some(path) = crate::scenario::button_probe::answered_path() {
+        let (sender, receiver) = futures::channel::oneshot::channel();
+        let _ = sender.send(Ok(Some(path)));
+        return receiver;
+    }
+    if formats.is_empty() { cx.prompt_for_new_path(directory, suggested_name) } else { cx.prompt_for_new_path_with_formats(directory, suggested_name, formats) }
+}
+
+/// The text of the message box of a failed save: the sentence, a line break and the reason.
+pub fn save_failure_message(detail: &str) -> String {
+    format!("{}
+{}", crate::i18n::text("file.save-failed-dialog"), crate::i18n::format("file.save-failed-detail", &[("error", &detail)]))
 }
 
 /// `package` protected with `password`: an OOXML package kept encrypted in a compound file.
@@ -381,6 +495,61 @@ pub(crate) fn protect(package: &[u8], password: &str) -> Result<Vec<u8>, String>
         return Err(crate::i18n::text("_shell.passwords-cannot-be-set-in-this-environment").to_string());
     }
     Ok(encrypted)
+}
+
+/// A writer that gives what it is written to a file and keeps the content hash of it (`file_watch::content_hash`) in `hash`.
+#[cfg(not(target_family = "wasm"))]
+struct HashingFile {
+    file: std::fs::File,
+    hash: std::sync::Arc<std::sync::atomic::AtomicU64>,
+}
+
+#[cfg(not(target_family = "wasm"))]
+impl std::io::Write for HashingFile {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        let n = self.file.write(bytes)?;
+        let hash = crate::file_watch::content_hash_update(self.hash.load(std::sync::atomic::Ordering::Relaxed), &bytes[..n]);
+        self.hash.store(hash, std::sync::atomic::Ordering::Relaxed);
+        Ok(n)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.file.flush()
+    }
+}
+
+/// `source` saved to `path` as a stream (#323 (d)): written to a new file next to `path` as the file is made, then moved over `path`. The content hash of the file, or `None` when this save is
+/// not one to stream (a theme changed) or the move over `path` failed as `write_replacing` falls back from: the caller saves as before.
+#[cfg(not(target_family = "wasm"))]
+fn stream_save(source: &ibis_formats::Source, current: &ibis_doc_model::Presentation, path: &std::path::Path) -> Result<Option<u64>, String> {
+    let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let temporary = path.with_file_name(format!(".{name}.ibis-saving"));
+    let cannot = |e: &dyn std::fmt::Display| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", e)]);
+    let file = std::fs::File::create(&temporary).map_err(|e| cannot(&e))?;
+    let hash = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0xcbf2_9ce4_8422_2325));
+    let written = source.save_streaming(current, ibis_formats::SaveOptions::default(), HashingFile { file, hash: hash.clone() });
+    let done = match written {
+        Ok(Some(_)) => true,
+        Ok(None) => false,
+        Err(e) => {
+            let _ = std::fs::remove_file(&temporary);
+            return Err(e.to_string());
+        }
+    };
+    if !done {
+        let _ = std::fs::remove_file(&temporary);
+        return Ok(None);
+    }
+    if let Err(error) = std::fs::rename(&temporary, path) {
+        let _ = std::fs::remove_file(&temporary);
+        // As `write_replacing`: only "not found" is met by the other way (writing in place); any other error is the save's.
+        return if falls_back_to_writing_in_place(&error) { Ok(None) } else { Err(cannot(&error)) };
+    }
+    #[cfg(target_os = "android")]
+    gpui_android::sync_saved_file(path);
+    #[cfg(target_os = "ios")]
+    gpui_ios::sync_saved_file(path);
+    Ok(Some(hash.load(std::sync::atomic::Ordering::Relaxed)))
 }
 
 /// Write `bytes` to a new file next to `path`, then move it over `path`.
@@ -444,7 +613,7 @@ fn write_in_place(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
 
 /// Whether `a` and `b` are one file (the same path, or one that links to the other).
 #[cfg(not(target_family = "wasm"))]
-pub(crate) fn same_file(a: &std::path::Path, b: &std::path::Path) -> bool {
+pub fn same_file(a: &std::path::Path, b: &std::path::Path) -> bool {
     a == b || same_file::is_same_file(a, b).unwrap_or(false) || matches!((std::fs::canonicalize(a), std::fs::canonicalize(b)), (Ok(x), Ok(y)) if x == y)
 }
 
@@ -527,5 +696,12 @@ mod protect_tests {
         let opened = ibis_formats::decrypt(&locked, "ibis123").expect("opens with the password");
         assert_eq!(opened, package);
         assert!(ibis_formats::decrypt(&locked, "wrong").is_err());
+    }
+}
+
+impl BaseEditor {
+    /// The name the save dialogs suggest: the file's name, and for the update log's window (no file; K0125) `updater-log.docx`, never `updater.log`.
+    pub fn save_dialog_name(&self) -> SharedString {
+        if self.update_log { "updater-log.docx".into() } else { self.file_name.clone().unwrap_or_default() }
     }
 }

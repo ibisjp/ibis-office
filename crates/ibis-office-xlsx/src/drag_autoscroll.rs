@@ -12,7 +12,7 @@ use std::time::Duration;
 use gpui_kit::*;
 use ibis_doc_model::{CellRange, sheet_command::Axis};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The time between two beats of the scrolling.
@@ -51,10 +51,10 @@ fn axis_step(at: f32, low: f32, high: f32, low_scrolls: bool) -> i32 {
 }
 
 #[ibis_office_macros::editor_ext(DragAutoscroll)]
-impl SlideEditor {
+impl BaseEditor {
     /// The part of the window the cells are shown in (left, top, right, bottom), past the headers, and the left and top
     /// edges' ends of the frozen panes; `None` away from a sheet in the normal view.
-    fn drag_viewport(&self) -> Option<(f32, f32, f32, f32)> {
+    pub(crate) fn drag_viewport(&self) -> Option<(f32, f32, f32, f32)> {
         if self.page_layout_shown() {
             return None;
         }
@@ -62,12 +62,18 @@ impl SlideEditor {
         let (_, sheet) = self.current_sheet()?;
         let content = self.workspace_content()?;
         let (split_x, split_y) = self.frozen_split(content).unwrap_or((None, None));
-        let head_w = if sheet.headings { crate::shell::sheet_metrics::row_header_width(sheet) } else { 0.0 };
+        let (head_w, room_right) = crate::shell::sheet_metrics::row_header_room(sheet);
         let head_h = if sheet.headings { crate::shell::sheet_metrics::column_header_height(sheet) } else { 0.0 };
+        // (The frozen columns are at the right of a sheet that runs right to left: the cells scroll left of where they begin.)
+        let (left, right) = if sheet.right_to_left {
+            (f32::from(ws.origin.x) + head_w, f32::from(ws.origin.x) + split_x.unwrap_or(f32::from(ws.size.width) - room_right - super::sheet_ui::SCROLLBAR_ROOM))
+        } else {
+            (f32::from(ws.origin.x) + split_x.unwrap_or(head_w), f32::from(ws.origin.x + ws.size.width) - room_right - super::sheet_ui::SCROLLBAR_ROOM)
+        };
         Some((
-            f32::from(ws.origin.x) + split_x.unwrap_or(head_w),
+            left,
             f32::from(ws.origin.y) + split_y.unwrap_or(head_h),
-            f32::from(ws.origin.x + ws.size.width) - super::sheet_ui::SCROLLBAR_ROOM,
+            right,
             f32::from(ws.origin.y + ws.size.height) - super::sheet_ui::SCROLLBAR_ROOM,
         ))
     }
@@ -84,8 +90,10 @@ impl SlideEditor {
     pub(crate) fn drag_scroll_steps(&self, pointer: Point<Pixels>) -> (i32, i32) {
         let Some((left, top, right, bottom)) = self.drag_viewport() else { return (0, 0) };
         let (low_x, low_y) = self.drag_low_scrolls();
+        // A right to left sheet's later columns are at the left: past the left edge goes on, past the right one goes back (the x taken negated).
+        let rtl = self.current_sheet().is_some_and(|(_, s)| s.right_to_left);
         (
-            axis_step(f32::from(pointer.x), left, right, low_x),
+            if rtl { axis_step(-f32::from(pointer.x), -right, -left, low_x) } else { axis_step(f32::from(pointer.x), left, right, low_x) },
             axis_step(f32::from(pointer.y), top, bottom, low_y),
         )
     }
@@ -95,9 +103,12 @@ impl SlideEditor {
     pub(crate) fn drag_clamped(&self, pointer: Point<Pixels>) -> Point<Pixels> {
         let Some((left, top, right, bottom)) = self.drag_viewport() else { return pointer };
         let (low_x, low_y) = self.drag_low_scrolls();
-        let x = f32::from(pointer.x).min(right - 1.0);
+        let rtl = self.current_sheet().is_some_and(|(_, s)| s.right_to_left);
+        let x = f32::from(pointer.x);
+        // The side the cells before a frozen part are on (the left, the right in a right to left sheet) is clamped only when they scroll.
+        let x = if rtl { (if low_x { x.min(right - 1.0) } else { x }).max(left + 1.0) } else { (if low_x { x.max(left + 1.0) } else { x }).min(right - 1.0) };
         let y = f32::from(pointer.y).min(bottom - 1.0);
-        point(px(if low_x { x.max(left + 1.0) } else { x }), px(if low_y { y.max(top + 1.0) } else { y }))
+        point(px(x), px(if low_y { y.max(top + 1.0) } else { y }))
     }
 
     fn drag_unit_px(&self) -> (f32, f32) {
@@ -208,7 +219,9 @@ impl SlideEditor {
         }
         let Some((anchor, slide)) = self.current_cell().map(|c| (c, self.current_slide)) else { return };
         let end = self.sheet_state().and_then(|s| s.cell_ends.get(&slide).copied()).unwrap_or(anchor);
-        let Some((_, sheet)) = self.current_sheet() else { return };
+        if self.current_sheet().is_none() {
+            return;
+        }
         // To Excel's last column and row, not only the cells the sheet holds (the view grows its grid as the drag goes on).
         let (columns, rows) = (super::sheet_ui::MAX_SHEET_COLUMNS as i64, super::sheet_ui::MAX_SHEET_ROWS as i64);
         let to = ((end.0 as i64 + dx as i64).clamp(0, columns - 1) as u32, (end.1 as i64 + dy as i64).clamp(0, rows - 1) as u32);
@@ -238,7 +251,14 @@ impl SlideEditor {
             Axis::Columns => (&geometry.columns, left, right),
             Axis::Rows => (&geometry.rows, top, bottom),
         };
-        let edge = if step > 0 { spans.iter().rev().find(|s| s.1 < high) } else { spans.iter().find(|s| s.2 > low) };
+        // A right to left sheet's columns come the other way: the last one shown is the one at the left edge.
+        let turned = axis == Axis::Columns && geometry.flipped;
+        let edge = match (step > 0, turned) {
+            (true, false) => spans.iter().rev().find(|s| s.1 < high),
+            (false, false) => spans.iter().find(|s| s.2 > low),
+            (true, true) => spans.iter().rev().find(|s| s.2 > low),
+            (false, true) => spans.iter().find(|s| s.1 < high),
+        };
         let Some(&(base, _, _)) = edge else { return };
         let to = (base as i64 + step as i64).clamp(0, limit.saturating_sub(1) as i64) as u32;
         let was_kept = self.selected_ranges().len() > 1;

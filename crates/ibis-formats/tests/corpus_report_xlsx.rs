@@ -14,6 +14,9 @@
 //! `text_bullets_and_runs.rs`）。
 //! 崩れが残っている試験（赤）はここに置いたままにする。
 
+#[path = "common/fixtures.rs"]
+mod fixtures;
+
 use ibis_doc_model::{CfKind, EMU_PER_POINT, EmuRect, Presentation, Sheet, ShapeKind, Slide, sheet_calc::sheet_of_slide};
 
 fn path(name: &str) -> std::path::PathBuf {
@@ -67,6 +70,9 @@ fn work_out_conditional_formulas(sheet: &Sheet) -> usize {
 
 #[test]
 fn corpus_report_xlsx_x1a_cf_ref_error_before_multibyte_text() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // X1a 条件付き書式の数式に `#REF!="はい"` のように `#` と多バイト文字が9バイト以内に並ぶと、
     // エラー値の判定のバイト切り出しで panic し、ファイルを開けない（exit 101）。
     // Excel は普通に開く（規則が成り立たないだけ）。ASCII の "yes" は今も落ちない（対照）。
@@ -78,6 +84,9 @@ fn corpus_report_xlsx_x1a_cf_ref_error_before_multibyte_text() {
 
 #[test]
 fn corpus_report_xlsx_x1c_cf_multibyte_function_name() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // X1c 関数名に多バイト文字が混じる（`xあい(…)`）と、`_xlfn.` などの接頭辞を外す処理の
     // バイト切り出しで panic する。Excel なら知らない関数は #NAME? になるだけで開ける。
     let p = open("cf-function-name.xlsx");
@@ -86,6 +95,9 @@ fn corpus_report_xlsx_x1c_cf_multibyte_function_name() {
 
 #[test]
 fn corpus_report_xlsx_x2a_header_footer_xstring_escape() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // X2a ヘッダー・フッターの `_xHHHH_` エスケープが元の文字に戻らず、フッターに `_x000D_` がそのまま印刷される。
     // ST_Xstring の `_x000D_` は CR、`_x005F_` は `_` そのもの（Excel は「SAMPLE LABEL」「_x0041_ end」と印刷する）。
     let p = open("xstring-escape.xlsx");
@@ -99,6 +111,9 @@ fn corpus_report_xlsx_x2a_header_footer_xstring_escape() {
 
 #[test]
 fn corpus_report_xlsx_x3e_chart_axis_format_escaped_space() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // X3e グラフの軸の書式 `###\ ###` の空白から後ろを文字として扱い、目盛りの数値が「10000 ###」になる。
     // 再現ファイルは無いので、値軸の書式だけ `###\ ###` にしたグラフを作る（171 の chart4.xml と同じ書き方）。
     // Excel の目盛りは「10 000」「9 500」（171 p.5 の正解の文字）。
@@ -117,6 +132,9 @@ fn corpus_report_xlsx_x3e_chart_axis_format_escaped_space() {
 
 #[test]
 fn corpus_report_xlsx_x5f_rows_without_ht_use_default_row_height() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // X5f 高さの指定が無い行を、宣言された `defaultRowHeight`（12.75〜15pt）ではなく 18pt で数えるため、行が高くなる。
     // Arial 10・defaultRowHeight=12.75（customHeight なし）・ht の無い50行。Excel for the web は宣言どおり
     // 12.75pt で並べる（151 で (527−59)/34 行 ≒ 13.8pt と宣言値が合う）。許容差は 0.01pt（EMU の丸め）。
@@ -129,6 +147,9 @@ fn corpus_report_xlsx_x5f_rows_without_ht_use_default_row_height() {
 
 #[test]
 fn corpus_report_xlsx_x5f_chart_anchored_to_rows_without_ht() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // X5f 高さの指定が無い行を 18pt で数えるため、行に固定したグラフも縦に 1.2〜1.4 倍に伸びる。
     // 行1〜20（twoCellAnchor の row 0〜20）に固定した縦棒。Excel なら 20 × 12.75 = 255pt
     // （ibisOffice は約 359pt）。許容差は 1pt（行の高さの丸め）。
@@ -140,6 +161,9 @@ fn corpus_report_xlsx_x5f_chart_anchored_to_rows_without_ht() {
 
 #[test]
 fn corpus_report_xlsx_x6a_merged_wrapped_note_keeps_file_row_height() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // X6a 高さが自動の行で、結合セルの折り返し文字（ＭＳ／メイリオ系）の行の高さを先頭の1列の幅だけで測り直すため、
     // 行が数百 pt に伸びる。A:E を結合した注記4行（ＭＳ 明朝、折り返し、ht=13.5、customHeight なし）。
     // Excel は結合セルに合わせて行の高さを変えないので、44行 × 13.5 = 594pt（ibisOffice は 3682pt）。
@@ -156,6 +180,9 @@ fn corpus_report_xlsx_x6a_merged_wrapped_note_keeps_file_row_height() {
 
 #[test]
 fn corpus_report_xlsx_x6a_merged_wrapped_text_does_not_grow_rows() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // X6a 高さが自動の行で、結合セルの折り返し文字の行の高さを先頭の1列の幅だけで測り直すため、行が数百 pt に伸びる。
     // B:H を2行分結合し折り返す長文を入れた区画が8つ（ht なし、defaultRowHeight=15 customHeight=1、Calibri 11）。
     // Excel は結合セルに合わせて行の高さを変えないので、16行とも 15pt で1ページ（ibisOffice は8ページ）。
@@ -168,6 +195,9 @@ fn corpus_report_xlsx_x6a_merged_wrapped_text_does_not_grow_rows() {
 
 #[test]
 fn corpus_report_xlsx_x7a_column_width_in_windows_pixels() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // X7a 列の幅を Excel for Mac の「1画素＝1pt、数字の幅 6pt」で数えるため、どの列も Excel（Windows・web）より約9%広くなる。
     // Calibri 11（数字の幅 mdw = 7px）、width=12 の列。Excel は px = trunc((256*w + trunc(128/mdw))/256 * mdw) = 84px、
     // ×0.75 で 63pt（比べた9文書のページ割りがこの式と合う）。ibisOffice は 72pt。許容差は 1px（0.75pt）。
@@ -181,6 +211,9 @@ fn corpus_report_xlsx_x7a_column_width_in_windows_pixels() {
 
 #[test]
 fn corpus_report_xlsx_x7c_unknown_paper_size_is_the_machines_paper() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // X7c `paperSize` が知らない番号（257 など）のシートを A4 にするが、Excel for the web は Letter にする。
     // Windows の Excel は、その PC の既定の用紙に印刷する（151（paperSize="257"）の Windows の Excel の正解は A4 595.3×841.9pt、
     // 日本の PC）。既定の用紙は地域の設定（locale_paper）から取る。
@@ -192,6 +225,9 @@ fn corpus_report_xlsx_x7c_unknown_paper_size_is_the_machines_paper() {
 
 #[test]
 fn corpus_report_xlsx_x8a_form_controls_are_shown() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // X8a チェックボックスとオプションボタン（フォームのコントロール）が描かれず、☑ や ○1〜○4 が出ない。
     // C3:H5 にチェックボックス2列とオプションボタン4列 × 3行（18個）。Excel はどれも描く。
     // 描かれることを、コントロールの置き場所に見えている図形があることで見る（DrawingML の影は隠れたまま）。
@@ -208,6 +244,9 @@ fn corpus_report_xlsx_x8a_form_controls_are_shown() {
 
 #[test]
 fn corpus_report_xlsx_x8b_ole_object_preview_is_shown() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // X8b 埋め込み OLE オブジェクトの表示用の絵（EMF）が描かれず、写真欄の枠と「写真貼付」が出ない。
     // B3:D9 に OLE オブジェクト（objectPr の表示用の PNG は枠と十字）。Excel は絵を重ねて描く。
     let p = open("x8b-ole-preview.xlsx");
@@ -219,6 +258,9 @@ fn corpus_report_xlsx_x8b_ole_object_preview_is_shown() {
 
 #[test]
 fn corpus_report_xlsx_rows_of_only_a_height_are_not_printed() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // 050 の最後の 2 行（647・648 行）や 066 の 20〜119 行のように、`<row ht=.. customHeight/>` だけでセルの無い行は、
     // Excel の PDF にページを作らない（印刷の範囲はセルのある所まで）。1 行目だけに文字があり、2〜40 行目は高さだけの行。
     let p = open("print-extent-height-only-rows.xlsx");
@@ -229,6 +271,9 @@ fn corpus_report_xlsx_rows_of_only_a_height_are_not_printed() {
 
 #[test]
 fn corpus_report_xlsx_custom_row_heights_keep_their_pixels() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // Excel for Windows keeps a custom row to a whole pixel (0.75 pt), not a whole point: rows stored 37.5, 39.75 and
     // 13.5 pt are those heights, 5.85 pt (7.8 px) is 7 px = 5.25 pt (a page of 118's rows came out 1.8 % short, and a page too few, when they were floored).
     let p = open("custom-row-height-in-pixels.xlsx");
@@ -241,6 +286,9 @@ fn corpus_report_xlsx_custom_row_heights_keep_their_pixels() {
 
 #[test]
 fn corpus_report_xlsx_line_feeds_in_a_drawing_run_break_lines() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // A text box of a worksheet's drawing whose one `a:t` holds "first\r\nsecond\r\nthird": Excel for Windows' PDF puts
     // each on its own line (a run is shaped without a newline; 061 asserted in debug while laying it out).
     let p = open("drawing-text-line-feeds.xlsx");
@@ -258,6 +306,9 @@ fn corpus_report_xlsx_line_feeds_in_a_drawing_run_break_lines() {
 
 #[test]
 fn corpus_report_xlsx_page_setup_without_paper_size_prints_on_the_regions_paper() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // `<pageSetup orientation="portrait"/>` with no `paperSize`: Excel for Windows prints on the machine's default paper (A4
     // in the corpus' PDFs, from a Japanese PC), not on the format's Letter. The region's paper is asked of Windows
     // (`LOCALE_IPAPERSIZE`: 9 A4, 1 Letter), so this holds on whichever PC it runs on.
@@ -270,6 +321,9 @@ fn corpus_report_xlsx_page_setup_without_paper_size_prints_on_the_regions_paper(
 
 #[test]
 fn corpus_report_xlsx_letter_named_sheet_prints_on_the_a4_of_an_a4_printer() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // `paperSize="1"` (Letter) or none prints on A4 in Excel for Windows' PDFs of the pagesetup probes (MediaBox 595.32 x 841.92;
     // Legal, A3 and A5 print on their own). (The region's paper is asked of Windows (`locale_paper`).)
     let a4 = ibis_formats::locale_paper::default_paper_size() == 9;
@@ -282,6 +336,9 @@ fn corpus_report_xlsx_letter_named_sheet_prints_on_the_a4_of_an_a4_printer() {
 
 #[test]
 fn corpus_report_xlsx_a_sheet_naming_letter_is_laid_out_on_letter_and_drawn_on_a4() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // paperSize none or 1 (Letter) on an A4 printer: Excel for Windows breaks the pages where Letter's would and draws them on
     // the A4 paper smaller (letter-a4 probes: 49 rows a page of 200 rows against A4's 52; columns, rows and text at 0.95 of the
     // scale, rounded down to a whole percent); not when the sheet is fitted to pages (paper1fit prints as paper9). The region's
@@ -296,6 +353,9 @@ fn corpus_report_xlsx_a_sheet_naming_letter_is_laid_out_on_letter_and_drawn_on_a
 
 #[test]
 fn corpus_report_xlsx_default_column_width_is_a_multiple_of_8_pixels() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // A column without `defaultColWidth` is 8 digits and 5 pixels wide, rounded up to a multiple of 8 pixels (ECMA-376 on
     // `baseColWidth`; Excel for Windows' PDF of 041: a default column of a ＭＳ Ｐゴシック 11 workbook is 72 px, 49.7 pt, where
     // 8 × 8 + 5 = 69 px made 47.6 pt). Calibri 11 (7 px digits): 61 -> 64 px.
@@ -307,6 +367,9 @@ fn corpus_report_xlsx_default_column_width_is_a_multiple_of_8_pixels() {
 
 #[test]
 fn corpus_report_xlsx_rows_excel_measures_are_marked_and_wrapped_rows_are_not() {
+    if fixtures::folder("corpus-report/xlsx").is_none() {
+        return;
+    }
     // 高さが自動の行（customHeight なし）は Microsoft Excel が書体から測り直すので印を付ける（アプリが書体の式で置き換える）。
     // 折り返しのある行は印を付けず、保存の高さのまま。X6a の注記 4 行（ＭＳ 明朝、折り返し、ht=13.5）は印なし。
     let p = open("X6a-merged-wrap-note-refit.xlsx");

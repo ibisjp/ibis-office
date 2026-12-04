@@ -4,7 +4,7 @@
 //! Shared external-link dispatch and hyperlink context menus.
 use super::{
     chrome::{MenuEntry, fill_menu},
-    editor::SlideEditor,
+    editor::BaseEditor,
 };
 use gpui_kit::component::menu::PopupMenu;
 use gpui_kit::*;
@@ -33,7 +33,7 @@ pub struct LinkPopup {
     pub position: Point<Pixels>,
     _dismiss: Subscription,
 }
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_hyperlink_context(
         &mut self,
         position: Point<Pixels>,

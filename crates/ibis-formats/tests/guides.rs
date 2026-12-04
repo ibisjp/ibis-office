@@ -21,6 +21,7 @@ fn guide(id: u32, horizontal: bool, pos: i32) -> SlideGuide {
 
 #[test]
 fn the_guides_of_a_layout_page_are_read() {
+    if !fixtures_present() { return; }
     // PowerPoint's layout guides: the middle (2160 horizontal, 3840 vertical) and the edges, in 1/8 pt.
     let data = file("benchmark/earnings-presentation.pptx");
     let pages = master_page::pages(&data).unwrap();
@@ -38,6 +39,7 @@ fn the_guides_of_a_layout_page_are_read() {
 
 #[test]
 fn guides_of_a_layout_stay_when_the_page_is_edited_and_put_back() {
+    if !fixtures_present() { return; }
     let data = file("benchmark/earnings-presentation.pptx");
     let pages = master_page::pages(&data).unwrap();
     for page in &pages {
@@ -54,6 +56,7 @@ fn guides_of_a_layout_stay_when_the_page_is_edited_and_put_back() {
 
 #[test]
 fn guides_added_on_a_master_page_are_the_masters() {
+    if !fixtures_present() { return; }
     let data = file("editing/pptx-plan.pptx");
     let pages = master_page::pages(&data).unwrap();
     let master = pages.iter().find(|p| p.master).unwrap();
@@ -80,6 +83,7 @@ fn guides_added_on_a_master_page_are_the_masters() {
 
 #[test]
 fn the_guides_of_the_normal_view_are_read_and_written() {
+    if !fixtures_present() { return; }
     let data = file("editing/pptx-footer-by-powerpoint.pptx");
     let opened = ibis_formats::open(data.clone()).unwrap();
     assert!(opened.presentation.guides.is_empty());
@@ -124,6 +128,7 @@ fn the_guides_of_the_normal_view_are_read_and_written() {
 
 #[test]
 fn guides_in_the_extension_of_the_presentation_only_are_read_and_written_to_both() {
+    if !fixtures_present() { return; }
     // A deck of an older writer: the normal view's guides in `presentation.xml`.
     let data = file("editing/pptx-footer-by-powerpoint.pptx");
     let mut package = ibis_ooxml::Package::open(data).unwrap();
@@ -149,6 +154,7 @@ fn guides_in_the_extension_of_the_presentation_only_are_read_and_written_to_both
 
 #[test]
 fn a_deck_with_guides_keeps_them_through_an_edit_and_a_save() {
+    if !fixtures_present() { return; }
     let data = file("benchmark/earnings-presentation.pptx");
     let opened = ibis_formats::open(data.clone()).unwrap();
     let before = opened.presentation.guides.clone();
@@ -163,6 +169,7 @@ fn a_deck_with_guides_keeps_them_through_an_edit_and_a_save() {
 
 #[test]
 fn a_layout_carries_its_own_guides_and_its_masters() {
+    if !fixtures_present() { return; }
     // A deck whose layouts have guides of their own: kept in the layout, and none from the master.
     let opened = ibis_formats::open(file("benchmark/earnings-presentation.pptx")).unwrap();
     let first = &opened.presentation.layouts[0];
@@ -195,4 +202,9 @@ fn a_layout_carries_its_own_guides_and_its_masters() {
     let whole = ibis_formats::open(back).unwrap();
     assert_eq!(whole.presentation.layouts.iter().filter(|l| l.guides == own).count(), 1);
     assert!(whole.presentation.layouts.iter().all(|l| l.master_guides == made));
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

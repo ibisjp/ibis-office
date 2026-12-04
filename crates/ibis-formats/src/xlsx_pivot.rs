@@ -472,7 +472,7 @@ pub fn rebuilt_pivot(presentation: &ibis_doc_model::Presentation, slide: ibis_do
     let theme_colors = workbook.map(|w| w.theme_colors.clone()).unwrap_or_default();
     let fallback;
     let theme = if theme_colors.is_empty() {
-        fallback = crate::new_file::theme_colours();
+        fallback = crate::new_file::theme_365_model().0;
         crate::theme::Theme::from_colors(&fallback)
     } else {
         crate::theme::Theme::from_colors(&theme_colors)

@@ -12,7 +12,7 @@ use std::ops::Range;
 use gpui_kit::*;
 use ibis_doc_model::{Command, ParagraphFormat, Shape, ShapeId, Slide, SlideId, TextBody};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// What a line of the outline is.
@@ -150,7 +150,7 @@ fn is_blank(body: &TextBody) -> bool {
 }
 
 #[ibis_office_macros::editor_ext(OutlineEditExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// The lines of the outline: for each slide its title, then its body's paragraphs.
     pub(crate) fn outline_lines(&self) -> Vec<OutlineLine> {
         let mut lines = Vec::new();
@@ -338,7 +338,7 @@ impl SlideEditor {
         let (at, caret_line, caret) = match (forward, line.kind) {
             (false, _) if edit.caret > 0 => {
                 // One character; a kanji with its variation selectors (an IVS, #158) goes whole.
-                let from = crate::render::rich_text::prev_selector_boundary(&line.text.chars().collect::<Vec<char>>(), edit.caret);
+                let from = crate::render::rich_text::backspace_boundary(&line.text.chars().collect::<Vec<char>>(), edit.caret);
                 remove = edit.caret - from;
                 (base + from, edit.line, from)
             }
@@ -348,7 +348,7 @@ impl SlideEditor {
                 (base - 1, edit.line - 1, before)
             }
             (true, _) if edit.caret < len => {
-                remove = crate::render::rich_text::next_selector_boundary(&line.text.chars().collect::<Vec<char>>(), edit.caret) - edit.caret;
+                remove = crate::render::rich_text::next_cluster_boundary(&line.text.chars().collect::<Vec<char>>(), edit.caret) - edit.caret;
                 (base + edit.caret, edit.line, edit.caret)
             }
             (true, LineKind::Body(n)) if n + 1 < body.paragraphs.len() => (base + len, edit.line, edit.caret),
@@ -637,7 +637,7 @@ impl SlideEditor {
                     set(self, edit.line - 1, up, shift, window, cx);
                 } else {
                     let chars: Vec<char> = line.text.chars().collect();
-                    set(self, edit.line, crate::render::rich_text::prev_selector_boundary(&chars, edit.caret), shift, window, cx);
+                    set(self, edit.line, crate::render::rich_text::prev_cluster_boundary(&chars, edit.caret), shift, window, cx);
                 }
             }
             "right" => {
@@ -648,7 +648,7 @@ impl SlideEditor {
                     set(self, edit.line + 1, 0, shift, window, cx);
                 } else {
                     let chars: Vec<char> = line.text.chars().collect();
-                    set(self, edit.line, crate::render::rich_text::next_selector_boundary(&chars, edit.caret), shift, window, cx);
+                    set(self, edit.line, crate::render::rich_text::next_cluster_boundary(&chars, edit.caret), shift, window, cx);
                 }
             }
             "up" if modifiers.alt && shift => self.outline_move(false, window, cx),
@@ -814,6 +814,7 @@ impl SlideEditor {
     }
 }
 
+// limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
 fn utf16_offsets(text: &str) -> Vec<usize> {
     let mut out = Vec::with_capacity(text.len() + 1);
     let mut at = 0;

@@ -1,0 +1,600 @@
+# ibisOffice UI text (Thai): fix worker. key<TAB>text (shell/i18n.rs).
+fix.dedupe-edit.my-data-has-headers	ข้อมูลของฉันมีส่วนหัว: เปิด
+fix.dedupe-edit.my-data-has-headers-off	ข้อมูลของฉันมีส่วนหัว: ปิด
+fix.dedupe-edit.columns-compare	คอลัมน์ที่ต้องเปรียบเทียบ
+fix.dedupe-edit.unselect-all	ยกเลิกการเลือกทั้งหมด
+fix.dedupe-edit.remove-duplicates	ลบรายการซ้ำ
+fix.goto-special.select	เลือก
+fix.goto-special.constants	ค่าคงที่
+fix.goto-special.blanks	ช่องว่าง
+fix.goto-special.current-region	ช่วงปัจจุบัน
+fix.goto-special.last-cell	เซลล์สุดท้าย
+fix.goto-special.visible-cells-only	เฉพาะเซลล์ที่มองเห็น
+fix.goto-special.text	ข้อความ
+fix.goto-special.logicals	ค่าตรรกะ
+fix.goto-special.errors	ข้อผิดพลาด
+fix.goto-special.go-special	ไปที่แบบพิเศษ
+fix.text-columns.enter-break-positions-character	ป้อนตำแหน่งที่ตัดเป็นจำนวนอักขระตั้งแต่ 1 ขึ้นไป คั่นด้วยจุลภาค (เช่น 3, 8)
+fix.text-columns.enter-break-positions-e-g	ป้อนตำแหน่งที่ตัด (เช่น 3, 8)
+fix.text-columns.select-least-one-delimiter	เลือกตัวคั่นอย่างน้อยหนึ่งตัว
+fix.text-columns.other-1-character	อื่นๆ (1 อักขระ)
+fix.text-columns.only-one-column-can-converted	แปลงได้ทีละหนึ่งคอลัมน์เท่านั้น
+fix.text-columns.enter-destination-cell-e-g	ป้อนเซลล์ปลายทาง (เช่น B1)
+fix.text-columns.there-no-data-split	ไม่มีข้อมูลที่จะแยก
+fix.text-columns.there-already-data-here-replace	มีข้อมูลอยู่ตรงนี้แล้ว หากต้องการแทนที่ ให้คลิกแยกอีกครั้ง
+fix.text-columns.delimiters	ตัวคั่น
+fix.text-columns.fixed-width	ความกว้างคงที่
+fix.text-columns.break-positions-characters-start	ตำแหน่งที่ตัด (จำนวนอักขระจากจุดเริ่มต้น)
+fix.text-columns.tab	แท็บ
+fix.text-columns.semicolon	เซมิโคลอน
+fix.text-columns.comma	จุลภาค
+fix.text-columns.space	เว้นวรรค
+fix.text-columns.treat-consecutive-delimiters-one	ถือว่าตัวคั่นที่ต่อกันเป็นตัวเดียว
+fix.text-columns.destination	ปลายทาง
+fix.text-columns.preview	ตัวอย่าง
+fix.text-columns.replace	แทนที่
+fix.text-columns.split	แยก
+fix.text-columns.text-columns	ข้อความเป็นคอลัมน์
+fix.validation.value-does-not-match-data	ค่านี้ไม่ตรงกับข้อจำกัดการตรวจสอบความถูกต้องของข้อมูลที่กำหนดไว้สำหรับเซลล์นี้
+fix.validation.input-message-optional	ข้อความป้อนข้อมูล (ไม่บังคับ)
+fix.pivot-options.data	ข้อมูล
+fix.goto.footnote	เชิงอรรถ
+fix.goto.endnote	เชิงท้ายเรื่อง
+fix.help-panels.start	เริ่มที่
+fix.dedupe-edit.select-all	เลือกทั้งหมด
+fix.validation.clear-all	ล้างทั้งหมด
+fix.pivot.settings	การตั้งค่า
+dedupe.done	พบและลบค่าซ้ำ {gone} ค่าแล้ว ค่าที่ไม่ซ้ำเหลืออยู่ {left} ค่า
+dedupe.column-heading	คอลัมน์ {column} ({heading})
+dedupe.column	คอลัมน์ {column}
+text-columns.done	แยก {rows} แถวแล้ว
+text-columns.source	เซลล์ที่จะแยก: {cells}
+text-columns.quote	ตัวระบุข้อความ: {quote}
+text-columns.format	รูปแบบข้อมูลคอลัมน์: {format}
+goto-special.done	เลือกเซลล์ {count} เซลล์แล้ว
+edit.refused	ไม่สามารถดำเนินการได้ ({error})
+flash-fill.done	Flash Fill: เติมเซลล์ {count} เซลล์แล้ว
+fix.misc.flash-fill-couldn-t-recognize	Flash Fill จดจำรูปแบบไม่ได้ พิมพ์ตัวอย่างในคอลัมน์แล้วลองอีกครั้ง
+fix.validation.any-value	ค่าใดก็ได้
+fix.validation.whole-number	จำนวนเต็ม
+fix.validation.decimal	ทศนิยม
+fix.validation.list	รายการ
+fix.validation.text-length	ความยาวข้อความ
+fix.validation.between	ระหว่าง
+fix.validation.not-between	ไม่อยู่ระหว่าง
+fix.validation.equal	เท่ากับ
+fix.validation.not-equal	ไม่เท่ากับ
+fix.validation.greater-than	มากกว่า
+fix.validation.less-than	น้อยกว่า
+fix.validation.greater-than-equal	มากกว่าหรือเท่ากับ
+fix.validation.less-than-equal	น้อยกว่าหรือเท่ากับ
+fix.validation.stop	หยุด
+fix.validation.warning	คำเตือน
+fix.validation.information	ข้อมูล
+fix.validation.allow	อนุญาต
+fix.validation.source	แหล่งที่มา
+fix.validation.ignore-blank	ละเว้นช่องว่าง
+fix.validation.cell-dropdown	รายการแบบดรอปดาวน์ในเซลล์
+fix.validation.input-message	ข้อความป้อนข้อมูล
+fix.validation.error-alert	การแจ้งเตือนข้อผิดพลาด
+fix.validation.show-input-message-when-cell	แสดงข้อความป้อนข้อมูลเมื่อเลือกเซลล์
+fix.validation.show-error-alert-after-invalid	แสดงการแจ้งเตือนข้อผิดพลาดเมื่อป้อนข้อมูลที่ไม่ถูกต้อง
+fix.validation.value-range-formula-list-comma	ค่า ช่วง หรือสูตร (รายการ: คั่นด้วยจุลภาค)
+fix.validation.second-value-between	ค่าที่สอง (สำหรับ ระหว่าง)
+fix.validation.enter-source	ป้อนแหล่งที่มา
+fix.validation.enter-formula	ป้อนสูตร
+fix.validation.validation-rule-set	ตั้งกฎการตรวจสอบความถูกต้องแล้ว
+fix.validation.validation-rules-cleared	ล้างกฎการตรวจสอบความถูกต้องแล้ว
+xlsx.protect-sheet	ป้องกันแผ่นงาน…
+xlsx.unprotect-sheet	ยกเลิกการป้องกันแผ่นงาน…
+xlsx.lock-cells	ล็อกเซลล์
+xlsx.hide-formulas	ซ่อนสูตร
+fix.protection.cell-chart-you-re-trying	เซลล์หรือแผนภูมิที่คุณพยายามเปลี่ยนอยู่ในแผ่นงานที่ป้องกันไว้ หากต้องการเปลี่ยน ให้ยกเลิกการป้องกันแผ่นงาน อาจมีการขอให้ป้อนรหัสผ่าน
+fix.protection.select-locked-cells	เลือกเซลล์ที่ล็อก
+fix.protection.select-unlocked-cells	เลือกเซลล์ที่ไม่ได้ล็อก
+fix.protection.format-cells	จัดรูปแบบเซลล์
+fix.protection.format-columns	จัดรูปแบบคอลัมน์
+fix.protection.format-rows	จัดรูปแบบแถว
+fix.protection.insert-columns	แทรกคอลัมน์
+fix.protection.insert-rows	แทรกแถว
+fix.protection.insert-hyperlinks	แทรกไฮเพอร์ลิงก์
+fix.protection.delete-columns	ลบคอลัมน์
+fix.protection.delete-rows	ลบแถว
+fix.protection.use-autofilter	ใช้ AutoFilter
+fix.protection.use-pivottable-pivotchart	ใช้ PivotTable & PivotChart
+fix.protection.edit-objects	แก้ไขออบเจ็กต์
+fix.protection.edit-scenarios	แก้ไขสถานการณ์จำลอง
+fix.protection.password-optional	รหัสผ่าน (ไม่บังคับ)
+fix.protection.reenter-password	ป้อนรหัสผ่านอีกครั้ง
+fix.protection.protect-worksheet-contents-locked	ป้องกันแผ่นงานและเนื้อหาของเซลล์ที่ล็อก
+fix.protection.allow-all-users-worksheet	อนุญาตให้ผู้ใช้ทุกคนของแผ่นงานนี้
+fix.protection.unprotect-sheet	ยกเลิกการป้องกันแผ่นงาน
+fix.protection.protect-sheet	ป้องกันแผ่นงาน
+fix.protection.unprotect	ยกเลิกการป้องกัน
+fix.protection.protect-sheet-2	ป้องกันแผ่นงาน
+fix.protection.confirmation-password-not	รหัสผ่านยืนยันไม่ตรงกัน
+fix.protection.password-you-supplied-not-correct	รหัสผ่านที่ป้อนไม่ถูกต้อง
+xlsx.series	ชุดข้อมูล…
+fix.series.series	ชุดข้อมูล
+fix.series.type	ประเภท
+fix.series.date-unit	หน่วยวันที่
+fix.series.day	วัน
+fix.series.weekday	วันในสัปดาห์
+fix.series.month	เดือน
+fix.series.year	ปี
+fix.series.step-value	ค่าเพิ่มทีละ
+fix.series.stop-value	ค่าสิ้นสุด
+fix.series.enter-step-value	ป้อนค่าเพิ่มทีละ
+fix.series.enter-number-date-stop-value	ป้อนตัวเลขหรือวันที่เป็นค่าสิ้นสุด
+fix.series.enter-stop-value-fill-one	ป้อนค่าสิ้นสุดเพื่อเติมจากเซลล์เดียว
+fix.series.enter-number-date-first-cell	ป้อนตัวเลขหรือวันที่ในเซลล์แรก
+page-setup.bad	ป้อนตัวเลข 0 ขึ้นไป (มม.) สำหรับ {field}
+fix.help-panels.left-inside	ซ้าย (ด้านใน)
+fix.help-panels.right-outside	ขวา (ด้านนอก)
+fix.help-panels.gutter	ระยะเย็บเล่ม
+fix.help-panels.gutter-position	ตำแหน่งระยะเย็บเล่ม
+fix.help-panels.mirror-margins	ระยะขอบแบบสะท้อน
+fix.help-panels.header-footer-edge	ส่วนหัวและส่วนท้าย (จากขอบ)
+fix.help-panels.top	บน
+fix.help-panels.center	กึ่งกลาง
+fix.help-panels.bottom	ล่าง
+fix.help-panels.margins-too-large-paper	ระยะขอบใหญ่เกินไปสำหรับกระดาษ
+fix.help-panels.page-setup-changed	เปลี่ยนการตั้งค่าหน้ากระดาษแล้ว
+fix.help-panels.footnote-endnote	เชิงอรรถและเชิงท้ายเรื่อง
+fix.help-panels.location	ตำแหน่ง
+fix.help-panels.bottom-page	ล่างของหน้า
+fix.help-panels.below-text	ใต้ข้อความ
+fix.help-panels.end-section	สิ้นสุดส่วน
+fix.help-panels.end-document	สิ้นสุดเอกสาร
+fix.help-panels.number-format	รูปแบบตัวเลข
+fix.help-panels.numbering	การใส่หมายเลข
+fix.help-panels.continuous	ต่อเนื่อง
+fix.help-panels.restart-each-section	เริ่มใหม่ทุกส่วน
+fix.help-panels.restart-each-page	เริ่มใหม่ทุกหน้า
+fix.help-panels.enter-whole-number-1-more	ป้อนจำนวนเต็มตั้งแต่ 1 ขึ้นไปสำหรับ เริ่มที่
+fix.help-panels.footnote-endnote-settings-changed	เปลี่ยนการตั้งค่าเชิงอรรถและเชิงท้ายเรื่องแล้ว
+docx.list.format	รูปแบบตัวเลข
+docx.list.suffix	ตามด้วยหมายเลข
+docx.list.suffix-tab	อักขระแท็บ
+docx.list.suffix-space	เว้นวรรค
+docx.list.suffix-none	ไม่มี
+docx.bookmark	บุ๊กมาร์ก…
+fix.help-panels.bookmark	บุ๊กมาร์ก
+fix.help-panels.bookmark-name	ชื่อบุ๊กมาร์ก
+fix.common.add	เพิ่ม
+fix.help-panels.hidden-bookmarks	บุ๊กมาร์กที่ซ่อนอยู่
+fix.help-panels.bookmark-name-must-begin-letter	ชื่อบุ๊กมาร์กต้องขึ้นต้นด้วยตัวอักษร และประกอบด้วยตัวอักษร ตัวเลข และ _ เท่านั้น (ไม่เกิน 40 อักขระ)
+fix.help-panels.bookmark-added	เพิ่มบุ๊กมาร์กแล้ว
+fix.help-panels.bookmark-deleted	ลบบุ๊กมาร์กแล้ว
+fix.list-formats.japanese-counting	การนับแบบญี่ปุ่น
+fix.list-formats.iroha	อิโรฮะ
+docx.watermark	ลายน้ำ…
+fix.help-panels.watermark	ลายน้ำ
+fix.help-panels.remove-watermark	ลบลายน้ำ
+fix.help-panels.semitransparent	กึ่งโปร่งใส
+fix.help-panels.diagonal	ทแยง
+fix.print.horizontal	แนวนอน
+fix.help-panels.confidential	ลับ
+fix.help-panels.do-not-copy	ห้ามคัดลอก
+fix.help-panels.asap	ด่วนที่สุด
+fix.help-panels.draft	ฉบับร่าง
+fix.help-panels.sample	ตัวอย่าง
+fix.help-panels.urgent	เร่งด่วน
+fix.help-panels.silver	เงิน
+docx.style.new	สไตล์ใหม่…
+fix.style-new.new-style	สไตล์ใหม่
+fix.style-new.paragraph	ย่อหน้า
+fix.style-new.style-based	สไตล์ยึดตาม
+fix.style-new.style-following-paragraph	สไตล์ของย่อหน้าถัดไป
+fix.style-new.change-base	เปลี่ยนฐาน
+fix.style-new.style-name-based	สไตล์ “{name}” ยึดตาม
+fix.style-new.enter-name-style	ป้อนชื่อสไตล์
+fix.style-new.style-name-already-exists	มีสไตล์ที่ชื่อนี้อยู่แล้ว
+fix.style-new.there-no-style-named-name	ไม่มีสไตล์ชื่อ “{name}”
+fix.misc.style-name-created	สร้างสไตล์ “{name}” แล้ว
+fix.style-new.style-can-t-base-based	สไตล์นั้นเป็นฐานไม่ได้ (ยึดตามสไตล์นี้อยู่)
+fix.style-new.base-style-changed	เปลี่ยนสไตล์ฐานแล้ว
+docx.cstyle	สไตล์อักขระ
+docx.cstyle.clear	ล้างสไตล์อักขระ
+app.settings	การตั้งค่า…
+fix.right-tabs.chart-editor	ตัวแก้ไขแผนภูมิ
+fix.right-tabs.format	รูปแบบ
+fix.file-actions.opened-preview-press-p-print	เปิดในแอปดูตัวอย่างแล้ว กด ⌘P เพื่อพิมพ์
+app.file.print	พิมพ์…
+fix.symbols.punctuation-symbols	เครื่องหมายวรรคตอนและสัญลักษณ์
+fix.symbols.mathematical-operators	ตัวดำเนินการทางคณิตศาสตร์
+fix.symbols.greek	กรีก
+fix.symbols.box-drawing-shapes	การวาดกล่องและรูปร่าง
+fix.symbols.circled-numbers-units	ตัวเลขในวงกลมและหน่วย
+fix.symbols.symbols-special-characters	สัญลักษณ์และอักขระพิเศษ
+about.version	เวอร์ชัน {version}
+about.license	เผยแพร่ภายใต้ AGPL-3.0-only หรือใบอนุญาตเชิงพาณิชย์
+about.hwp-spec-credit	การนำเข้า HWP พัฒนาโดยอ้างอิงจากข้อกำหนดที่ Hancom เผยแพร่
+about.update-available	มีเวอร์ชันใหม่พร้อมใช้งาน
+fix.picture-panel.rotate-flip	หมุนและพลิก
+fix.picture-panel.rotate-left-90	หมุนซ้าย 90°
+fix.picture-panel.rotate-right-90	หมุนขวา 90°
+fix.picture-panel.flip-horizontal	พลิกแนวนอน
+fix.picture-panel.flip-vertical	พลิกแนวตั้ง
+fix.picture-panel.crop	ครอบตัด
+fix.picture-panel.apply-crop	ใช้การครอบตัด
+fix.picture-panel.enter-crop-number-0-up	ป้อนค่าการครอบตัดเป็นตัวเลขตั้งแต่ 0 ถึงต่ำกว่า 100 (%)
+fix.picture-panel.top-plus-bottom-left-plus	บนรวมล่าง และซ้ายรวมขวา ต้องต่ำกว่า 100% ทั้งคู่
+fix.toolbar.don-t-add-space-between	ไม่เพิ่มช่องว่างระหว่างย่อหน้าที่มีสไตล์เดียวกัน
+fix.toolbar.none-0-pt	ไม่มี (0 พอยต์)
+fix.toolbar.1-pt-above	1 พอยต์ขึ้นไป
+fix.toolbar.10-pt-above	10 พอยต์ขึ้นไป
+fix.toolbar.12-pt-above-default	12 พอยต์ขึ้นไป (ค่าเริ่มต้น)
+fix.toolbar.14-pt-above	14 พอยต์ขึ้นไป
+fix.toolbar.16-pt-above	16 พอยต์ขึ้นไป
+fix.toolbar.18-pt-above	18 พอยต์ขึ้นไป
+fix.toolbar.clear-setting	ล้างการตั้งค่า
+xlsx.print-options	ตัวเลือกการพิมพ์
+xlsx.print.gridlines	เส้นตาราง
+xlsx.print.headings	หัวเรื่อง
+xlsx.print.black-white	ขาวดำ
+xlsx.print.draft	ฉบับร่าง
+fix.print.columns-repeat-left	คอลัมน์ที่ทำซ้ำทางซ้าย
+fix.print.use-selected-columns	ใช้คอลัมน์ที่เลือก
+fix.print.columns-repeat-left-cols-printed	คอลัมน์ที่ทำซ้ำทางซ้าย: {cols} (พิมพ์ที่ด้านซ้ายของทุกหน้า)
+fix.print.columns-repeat-left-none	คอลัมน์ที่ทำซ้ำทางซ้าย: ไม่มี
+fix.print.postcard	โปสการ์ด
+fix.print.center-page	จัดกึ่งกลางในหน้า
+fix.print.vertical	แนวตั้ง
+pptx.insert-chart.pie-of-pie	พายของพาย
+pptx.insert-chart.bar-of-pie	แท่งของพาย
+fix.chart-edit.pie-chart-type	ประเภทแผนภูมิพาย
+fix.chart-edit.pie-pie	พายของพาย
+fix.chart-edit.bar-pie	แท่งของพาย
+fix.chart-edit.split-series	แยกชุดข้อมูลตาม
+fix.chart-edit.percent	%
+fix.chart-edit.split-position-value	ตำแหน่งการแยก / ค่า
+fix.chart-edit.second-plot-size	ขนาดพล็อตที่สอง
+fix.chart-edit.enter-number-split-position-value	ป้อนตัวเลขสำหรับตำแหน่งการแยก / ค่า
+fix.chart-edit.enter-integer-between-5-200	ป้อนจำนวนเต็มระหว่าง 5 ถึง 200 สำหรับขนาดพล็อตที่สอง
+pptx.insert-chart.stock-hlc	หุ้น (สูง-ต่ำ-ปิด)
+pptx.insert-chart.stock-ohlc	หุ้น (เปิด-สูง-ต่ำ-ปิด)
+pptx.insert-chart.stock-vhlc	หุ้น (ปริมาณ-สูง-ต่ำ-ปิด)
+pptx.insert-chart.stock-vohlc	หุ้น (ปริมาณ-เปิด-สูง-ต่ำ-ปิด)
+fix.chart-edit.stock-chart-options	ตัวเลือกแผนภูมิหุ้น
+fix.chart-edit.high-low-lines	เส้นสูง-ต่ำ
+fix.chart-edit.up-down-bars	แท่งขึ้น/ลง
+fix.chart-edit.drop-lines	เส้นดิ่ง
+xlsx.chart-series	ชุดข้อมูล
+xlsx.chart-series-add	+ เพิ่มชุดข้อมูล
+xlsx.chart-series-last-error	ลบชุดข้อมูลสุดท้ายไม่ได้
+xlsx.chart-series-reorder-error	เรียงลำดับชุดข้อมูลของแผนภูมินี้ไม่ได้
+xlsx.chart-series-add-error	เพิ่มชุดข้อมูลในแผนภูมินี้ไม่ได้
+xlsx.chart-series-delete-error	ลบชุดข้อมูลของแผนภูมินี้ไม่ได้
+xlsx.arrange-all	จัดเรียงทั้งหมด...
+xlsx.arrange-windows	จัดเรียงหน้าต่าง
+xlsx.arrange-tiled	เรียงต่อกัน
+xlsx.arrange-horizontal	แนวนอน
+xlsx.arrange-vertical	แนวตั้ง
+xlsx.arrange-cascade	ซ้อนกัน
+xlsx.arrange-active-only	หน้าต่างของสมุดงานที่ใช้งานอยู่
+fix.arrange-windows.arrange-windows	จัดเรียงหน้าต่าง
+fix.arrange-windows.arrange	จัดเรียง
+fix.arrange-windows.tiled	เรียงต่อกัน
+fix.arrange-windows.horizontal	แนวนอน
+fix.arrange-windows.vertical	แนวตั้ง
+fix.arrange-windows.cascade	ซ้อนกัน
+fix.arrange-windows.windows-active-workbook	หน้าต่างของสมุดงานที่ใช้งานอยู่
+xlsx.new-window	หน้าต่างใหม่
+fix.misc.new-window	หน้าต่างใหม่
+fix.editor.do-you-want-save-changes	คุณต้องการบันทึกการเปลี่ยนแปลงหรือไม่
+fix.editor.don-t-save	ไม่บันทึก
+xlsx.sync-scrolling	การเลื่อนพร้อมกัน
+xlsx.reset-window-position	รีเซ็ตตำแหน่งหน้าต่าง
+fix.misc.view-side-side	ดูเคียงข้างกัน
+fix.misc.synchronous-scrolling	การเลื่อนพร้อมกัน
+fix.misc.reset-window-position	รีเซ็ตตำแหน่งหน้าต่าง
+xlsx.compatibility.title	ตัวตรวจสอบความเข้ากันได้
+xlsx.compatibility.desc	ตรวจสอบสมุดงานหาคุณสมบัติที่ Excel รุ่นก่อนหน้า (97-2003) ไม่รองรับ และสรุปปัญหา
+xlsx.compatibility.passed	ไม่พบปัญหาด้านความเข้ากันได้
+xlsx.compatibility.passed-sub	สมุดงานนี้ไม่มีคุณสมบัติที่ทำให้ Excel 97-2003 สูญเสียฟังก์ชันการทำงานอย่างมาก
+xlsx.compatibility.significant	สูญเสียฟังก์ชันการทำงานอย่างมาก
+xlsx.compatibility.minor	สูญเสียความถูกต้องของการแสดงผลเล็กน้อย
+xlsx.compatibility.recheck	ตรวจสอบอีกครั้ง
+xlsx.compatibility.recheck-done	ประเมินการตรวจสอบความเข้ากันได้ใหม่แล้ว
+fix.misc.check-compatibility	ตรวจสอบความเข้ากันได้…
+fix.misc.compatibility-checker	ตัวตรวจสอบความเข้ากันได้
+fix.misc.significant-loss-functionality	สูญเสียฟังก์ชันการทำงานอย่างมาก
+fix.misc.minor-loss-fidelity	สูญเสียความถูกต้องของการแสดงผลเล็กน้อย
+fix.misc.recheck	ตรวจสอบอีกครั้ง
+xlsx.autorecover-settings	การตั้งค่ากู้คืนอัตโนมัติ…
+xlsx.autorecover.settings-title	การตั้งค่ากู้คืนอัตโนมัติ
+xlsx.autorecover.section-general	การตั้งค่าทั่วไป
+xlsx.autorecover.enabled-label	บันทึกข้อมูลการกู้คืนอัตโนมัติทุก
+xlsx.autorecover.interval-label	ช่วงเวลา
+xlsx.autorecover.interval-minutes-unit	นาที
+xlsx.autorecover.keep-unsaved-label	เก็บเวอร์ชันการกู้คืนอัตโนมัติล่าสุดไว้หากปิดโดยไม่บันทึก
+xlsx.autorecover.section-location	ตำแหน่งไฟล์
+xlsx.autorecover.location-label	ตำแหน่งไฟล์การกู้คืนอัตโนมัติ
+xlsx.autorecover.reset-location	รีเซ็ตเป็นค่าเริ่มต้น
+xlsx.autorecover.section-workbook	สมุดงานปัจจุบัน
+xlsx.autorecover.disable-workbook-label	ปิดการกู้คืนอัตโนมัติเฉพาะสมุดงานนี้
+xlsx.autorecover.save-now-btn	บันทึกข้อมูลการกู้คืนอัตโนมัติตอนนี้
+xlsx.autorecover.save-btn	บันทึกการตั้งค่า
+xlsx.autorecover.saved-msg	บันทึกการตั้งค่าแล้ว
+xlsx.autorecover.error-interval	โปรดระบุช่วงเวลาระหว่าง 1 ถึง 120 นาที
+xlsx.autorecover.error-path	ไม่สามารถสร้างโฟลเดอร์ปลายทางได้
+xlsx.autorecover.now-done	บันทึกสแนปช็อตการกู้คืนอัตโนมัติแล้ว
+xlsx.autorecover.now-failed	บันทึกสแนปช็อตการกู้คืนอัตโนมัติไม่สำเร็จ
+xlsx.autorecover.banner-text	[กู้คืนอัตโนมัติ] สมุดงานนี้ถูกกู้คืนหลังปิดโดยไม่คาดคิด บันทึกเพื่อเก็บการเปลี่ยนแปลงของคุณ
+xlsx.autorecover.save-as	บันทึกเป็น
+xlsx.autorecover.discard	ทิ้ง
+xlsx.autorecover.wasm-save-unsupported	เวอร์ชันเบราว์เซอร์ไม่รองรับสแนปช็อตการกู้คืนอัตโนมัติ
+xlsx.recover-unsaved	กู้คืนสมุดงานที่ยังไม่ได้บันทึก…
+xlsx.recover.title	กู้คืนสมุดงานที่ยังไม่ได้บันทึก
+xlsx.recover.panel-desc	รายการสำรองอัตโนมัติของสมุดงานที่ปิดโดยไม่บันทึก
+xlsx.recover.empty-title	ไม่มีสมุดงานที่ยังไม่ได้บันทึกให้กู้คืน
+xlsx.recover.empty-desc	ไฟล์ที่ปิดโดยไม่บันทึกหรือหลังปิดโปรแกรมโดยไม่คาดคิดจะปรากฏที่นี่
+xlsx.recover.date-label	วันที่
+xlsx.recover.size-label	ขนาด
+xlsx.recover.opened-status	เปิดสมุดงานที่กู้คืนแล้ว
+xlsx.recover.open-failed	เปิดไฟล์ไม่สำเร็จ
+xlsx.recover.deleted-msg	ลบไฟล์ที่กู้คืนแล้ว
+xlsx.recover.all-deleted-msg	ลบไฟล์ที่กู้คืนทั้งหมดแล้ว
+xlsx.recover.clear-all	ล้างทั้งหมด
+xlsx.recover.rescan	สแกนใหม่
+xlsx.recover.wasm-unsupported	เวอร์ชันเบราว์เซอร์ไม่รองรับการกู้คืนสมุดงานที่ยังไม่ได้บันทึก
+xlsx.backup-save-settings	การตั้งค่าการสำรองและการบันทึก…
+xlsx.backupsave.panel-title	การตั้งค่าการสำรองและการบันทึก
+xlsx.backupsave.section-default-loc	ตำแหน่งบันทึกเริ่มต้น
+xlsx.backupsave.default-loc-desc	ระบุโฟลเดอร์เริ่มต้นเมื่อบันทึกสมุดงานใหม่
+xlsx.backupsave.reset-default-loc	รีเซ็ตเป็นค่าเริ่มต้น
+xlsx.backupsave.section-backup	สร้างสำเนาสำรอง
+xlsx.backupsave.always-backup-label	สร้างสำเนาสำรองทุกครั้งเมื่อบันทึก
+xlsx.backupsave.backup-format-label	รูปแบบการสำรอง
+xlsx.backupsave.format-xlk	เข้ากันได้กับ Excel (.xlk)
+xlsx.backupsave.format-xlsx	สมุดงาน Excel (.xlsx)
+xlsx.backupsave.backup-location-label	ตำแหน่ง
+xlsx.backupsave.loc-same-folder	เหมือนไฟล์ต้นฉบับ
+xlsx.backupsave.loc-custom-folder	โฟลเดอร์เฉพาะ
+xlsx.backupsave.custom-folder-label	โฟลเดอร์ปลายทางการสำรอง
+xlsx.backupsave.section-workbook	การตั้งค่าสมุดงานปัจจุบัน
+xlsx.backupsave.wb-backup-label	สร้างการสำรองของสมุดงานนี้ทุกครั้ง
+xlsx.backupsave.backup-now-btn	สร้างการสำรองตอนนี้
+xlsx.backupsave.error-default-path	ไม่สามารถสร้างโฟลเดอร์บันทึกเริ่มต้นได้
+xlsx.backupsave.error-backup-path	ไม่สามารถสร้างโฟลเดอร์ปลายทางการสำรองได้
+xlsx.backupsave.save-failed	บันทึกการตั้งค่าไม่สำเร็จ
+xlsx.backupsave.saved-msg	บันทึกการตั้งค่าแล้ว
+xlsx.backupsave.wasm-unsupported	เวอร์ชันเบราว์เซอร์ไม่รองรับการตั้งค่าการสำรอง
+xlsx.backupsave.backup-now-done	สร้างการสำรองแล้ว
+xlsx.backupsave.backup-now-failed	สร้างการสำรองไม่สำเร็จ
+xlsx.backupsave.need-save-first	ยังไม่ได้บันทึกสมุดงาน โปรดบันทึกสมุดงานก่อน
+xlsx.backupsave.save-settings-btn	บันทึกการตั้งค่า
+xlsx.open-and-repair	ซ่อมแซมสมุดงานที่เสียหาย…
+xlsx.repair.title	ซ่อมแซมสมุดงานที่เสียหาย
+xlsx.repair.desc	ซ่อมแซมสมุดงาน Excel ที่เสียหาย หรือดึงสูตรและค่า
+xlsx.repair.file-label	สมุดงานที่จะซ่อมแซม
+xlsx.repair.browse-btn	เรียกดู…
+xlsx.repair.prompt-file	เลือกสมุดงานที่จะซ่อมแซม
+xlsx.repair.mode-label	ตัวเลือกการซ่อมแซม
+xlsx.repair.mode-repair	ซ่อมแซม (แนะนำ)
+xlsx.repair.mode-repair-desc	กู้คืนข้อมูล การจัดรูปแบบ และสูตรให้ได้มากที่สุด
+xlsx.repair.mode-formulas	ดึงข้อมูล: กู้คืนสูตร
+xlsx.repair.mode-formulas-desc	ดึงสูตรและค่า โดยลบสไตล์และออบเจ็กต์
+xlsx.repair.mode-values	ดึงข้อมูล: แปลงเป็นค่า
+xlsx.repair.mode-values-desc	แปลงสูตรเป็นค่าที่คำนวณแล้วแบบคงที่ และดึงอย่างปลอดภัย
+xlsx.repair.execute-btn	ซ่อมแซมและเปิด
+xlsx.repair.close-btn	ปิด
+xlsx.repair.error-no-file	ไม่ได้ระบุไฟล์
+xlsx.repair.error-not-found	ไม่พบไฟล์ที่ระบุ
+xlsx.repair.error-read	อ่านไฟล์ไม่สำเร็จ
+xlsx.repair.error-failed	ซ่อมแซมสมุดงานไม่สำเร็จ
+xlsx.repair.success-msg	ซ่อมแซมสมุดงานสำเร็จ
+xlsx.repair.banner-default	[ซ่อมแซมแล้ว] สมุดงานนี้ถูกซ่อมแซมจากความเสียหาย โปรดตรวจสอบผลลัพธ์และบันทึกเป็นไฟล์ใหม่
+xlsx.repair.banner-tag	ซ่อมแซมแล้ว
+xlsx.repair.banner-advice	โปรดตรวจสอบผลลัพธ์และบันทึกเป็นไฟล์ใหม่
+xlsx.repair.show-report-btn	แสดงรายงาน
+xlsx.repair.banner-close	ปิด
+xlsx.insert.wordart	WordArt
+xlsx.insert.wordart-styles	สไตล์ WordArt
+xlsx.text.warp	แปลงรูปร่าง
+xlsx.text.wordart-styles	สไตล์ WordArt
+xlsx.wordart.style1	เติม: ดำ, ข้อความ 1
+xlsx.wordart.style2	เติม: น้ำเงิน, เน้น 1, เงา
+xlsx.wordart.style3	เติม: ส้ม, เน้น 2, เส้นขอบ
+xlsx.wordart.style4	เติม: ขาว, เส้นขอบ: ดำ
+xlsx.wordart.style5	เติม: ทอง, เงา
+xlsx.wordart.style6	เติม: น้ำเงิน, เส้นขอบ: ขาว, เงา
+xlsx.text.warp.none	ไม่มีการแปลงรูปร่าง
+xlsx.text.warp.arch-up	โค้งขึ้น
+xlsx.text.warp.arch-down	โค้งลง
+xlsx.text.warp.circle	วงกลม
+xlsx.text.warp.button	ปุ่ม
+xlsx.text.warp.curve-up	โค้งขึ้น
+xlsx.text.warp.curve-down	โค้งลง
+xlsx.text.warp.wave1	คลื่น 1
+xlsx.text.warp.wave2	คลื่น 2
+xlsx.text.warp.double-wave1	คลื่นคู่ 1
+xlsx.text.warp.inflate	พอง
+xlsx.text.warp.deflate	ยุบ
+xlsx.text.warp.stop	หยุด
+xlsx.text.warp.triangle	สามเหลี่ยม
+xlsx.text.warp.triangle-inverted	สามเหลี่ยมกลับหัว
+xlsx.text.warp.chevron	รูปลูกศรพับ
+xlsx.text.warp.chevron-inverted	รูปลูกศรพับกลับหัว
+xlsx.text.warp.fade-right	จางไปทางขวา
+xlsx.text.warp.fade-left	จางไปทางซ้าย
+xlsx.text.warp.fade-up	จางขึ้น
+xlsx.text.warp.fade-down	จางลง
+xlsx.chart.save-template	บันทึกเป็นเทมเพลต…
+xlsx.chart-save-template	บันทึกเป็นเทมเพลต…
+xlsx.chart.apply-template	ใช้เทมเพลต…
+xlsx.chart-apply-template	ใช้เทมเพลต…
+fix.chart-template.chart-template	เทมเพลตแผนภูมิ
+fix.chart-template.apply-template	ใช้เทมเพลต
+fix.chart-template.save-template	บันทึกเป็นเทมเพลต
+fix.chart-template.template-name	ชื่อเทมเพลต
+fix.chart-template.saved-templates	เทมเพลตที่บันทึกไว้
+fix.chart-template.no-saved-templates-found	ไม่พบเทมเพลตที่บันทึกไว้
+fix.chart-template.apply-file	ใช้จากไฟล์…
+fix.chart-template.select-chart-template	เลือกเทมเพลตแผนภูมิ
+fix.chart-template.invalid-template-name	ชื่อเทมเพลตไม่ถูกต้อง
+fix.chart-template.please-select-template-apply	โปรดเลือกเทมเพลตที่จะใช้
+fix.chart-edit.surface-type	ประเภทพื้นผิว
+fix.chart-edit.3-d-surface	พื้นผิว 3 มิติ
+fix.chart-edit.3-d-wireframe	โครงลวด 3 มิติ
+fix.chart-edit.contour	เส้นชั้นความสูง
+fix.chart-edit.wireframe-contour	เส้นชั้นความสูงแบบโครงลวด
+pptx.insert-chart.surface-3d	พื้นผิว 3 มิติ
+pptx.insert-chart.surface-3d-wireframe	พื้นผิวโครงลวด 3 มิติ
+pptx.insert-chart.contour	เส้นชั้นความสูง
+pptx.insert-chart.contour-wireframe	เส้นชั้นความสูงแบบโครงลวด
+xlsx.insert-pivot-chart	PivotChart…
+xlsx.pivot-chart	PivotChart
+xlsx.pivot-chart-source	PivotTable ที่เชื่อมต่อ
+xlsx.pivot-chart-open-fields	ฟิลด์ PivotTable…
+xlsx.pivot-chart-inserted	แทรก PivotChart แล้ว
+xlsx.toggle-phonetic	แสดง/ซ่อนฟุริงานะ
+xlsx.phonetic-edit	แก้ไขฟุริงานะ…
+fix.phonetic.edit-furigana	แก้ไขฟุริงานะ
+fix.phonetic.furigana	ฟุริงานะ
+fix.phonetic.cell	เซลล์
+
+
+fix.font-name.yu-mincho	Yu Mincho
+fix.font-name.yu-gothic	Yu Gothic
+fix.font-name.ms-mincho	MS Mincho
+fix.font-name.ms-gothic	MS Gothic
+fix.font-name.biz-udp-mincho	BIZ UDPMincho
+fix.font-name.biz-udp-gothic	BIZ UDPGothic
+help.update-log	แสดงบันทึกการอัปเดต
+fix.update.found	มี ibisOffice เวอร์ชันใหม่ ต้องการอัปเดตหรือไม่
+fix.update.found.detail	เวอร์ชัน {version} (คุณใช้ {current}) ibisOffice จะปิดและเปิดใหม่เพื่ออัปเดต
+fix.update.yes	ใช่
+fix.update.open-site	เปิดหน้าดาวน์โหลด
+fix.update.no	ไม่
+fix.update.failed	อัปเดต ibisOffice ไม่สำเร็จ
+fix.update.failed.detail	โปรดดาวน์โหลดและติดตั้งใหม่จากหน้าดาวน์โหลด: {url}
+fix.update.translocated.detail	ย้าย ibisOffice.app ไปยังโฟลเดอร์ Applications แล้วเปิดใหม่ จากนั้นจะอัปเดตตัวเองโดยอัตโนมัติได้
+fix.update.setting	ตรวจสอบการอัปเดตตอนเริ่มโปรแกรม
+fix.update.setting.note	หากมีเวอร์ชันใหม่กว่า ibisOffice จะดาวน์โหลดและถามว่าต้องการอัปเดตหรือไม่
+fix.update.log-path	บันทึกการอัปเดต: {log}
+fix.formula-bar.expand	ขยายแถบสูตร
+fix.formula-bar.collapse	ยุบแถบสูตร
+xlsx.chart-type	ประเภทแผนภูมิ
+fix.validation.continue	ดำเนินการต่อหรือไม่
+fix.validation.cancel	ยกเลิก
+fix.move.overwrite	คุณต้องการแทนที่เนื้อหาในเซลล์ปลายทางหรือไม่
+fix.move.ok	ตกลง
+fix.menu.search-placeholder	ค้นหา
+fix.menu.not-found	ไม่พบ
+help.check-update	ตรวจสอบการอัปเดต
+fix.update.latest	ibisOffice เป็นเวอร์ชันล่าสุดแล้ว
+fix.update.latest.detail	คุณใช้เวอร์ชัน {current}
+fix.update.check-failed	ตรวจสอบการอัปเดตไม่สำเร็จ
+fix.update.check-failed.detail	โปรดตรวจสอบว่าเชื่อมต่ออินเทอร์เน็ตอยู่ แล้วลองอีกครั้ง
+
+# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+access.file.new	n
+access.file.open	o
+access.file.recent	r
+access.file.save	s
+access.file.save-as	a
+access.file.copy	y
+access.file.export	e
+access.file.print	p
+access.file.info	i
+access.tools.settings	t
+access.file.close	c
+access.file.page-setup	u
+access.edit.undo	u
+access.edit.redo	r
+access.edit.cut	t
+access.edit.copy	c
+access.edit.paste	p
+access.docx.paste-special	s
+access.edit.copy-format	o
+access.edit.paste-format	m
+access.edit.select-all	a
+access.edit.delete	d
+access.edit.duplicate	i
+access.edit.find-replace	f
+access.docx.find.next	n
+access.docx.find.previous	v
+access.docx.go-to	g
+access.insert.table	t
+access.insert.image	p
+access.insert.shape	s
+access.insert.chart	c
+access.insert.link	l
+access.insert.comment	m
+access.review.comments	c
+access.insert.text-box	x
+access.insert.equation	q
+access.insert.symbol	y
+access.docx.bookmark	k
+access.docx.xref	r
+access.docx.header-footer	h
+access.docx.page-break	b
+access.pptx.insert.wordart	w
+access.view.zoom	z
+access.view.fullscreen	f
+access.window.new-window	n
+access.window.arrange-all	a
+access.window.cascade	c
+access.window.tile-side-by-side	s
+access.window.tile-stacked	t
+access.help.help	h
+access.help.search	s
+access.help.shortcuts	k
+access.help.check-update	u
+access.help.about	a
+access.tools.spelling	s
+access.tools.word-count	w
+access.tools.dictionary	d
+access.tools.accessibility	a
+fix.update.user-files	โฟลเดอร์นี้มีไฟล์ {count} ไฟล์ที่ไม่ใช่ส่วนหนึ่งของ ibisOffice การอัปเดตจะไม่ลบไฟล์เหล่านี้ เพื่อความปลอดภัย แนะนำให้ย้ายไปยังโฟลเดอร์อื่น
+fix.update.manual	มีเวอร์ชัน {version} พร้อมใช้งาน
+fix.update.flatpak.detail	จากหน้าดาวน์โหลด ดาวน์โหลดไฟล์ .flatpak สำหรับระบบของคุณ (x86_64 หรือ aarch64) แล้วติดตั้งใหม่ด้วยคำสั่งนี้: {command}
+fix.update.source.detail	อัปเดตซอร์สแล้วคอมไพล์ใหม่ หน้าดาวน์โหลด: {url}
+fix.update.copy-command	คัดลอกคำสั่ง
+menu.group.wrap-text	การตัดข้อความ
+help.register-desktop	เพิ่มในรายการแอป
+help.setup	การติดตั้ง
+pptx.print-panel.paper	กระดาษ
+pptx.print-panel.paper-own	ขนาดสไลด์เอง
+pptx.print-panel.fit-paper	ย่อขยายหน้าให้พอดีกับกระดาษ
+docx.show-form-fill	การป้อนแบบฟอร์ม…
+docx.form-fill.title	การป้อนแบบฟอร์ม
+docx.form-fill.empty	เอกสารนี้ไม่มีฟิลด์สำหรับป้อนข้อมูล ให้วางเคอร์เซอร์ในตัวควบคุมเนื้อหาแบบข้อความธรรมดา แล้วกำหนดรหัสฟิลด์ด้านล่าง กล่องจะปรากฏที่นี่
+docx.form-fill.count	ฟิลด์สำหรับป้อนข้อมูล: {count}
+docx.form-fill.define	การตั้งค่าฟิลด์
+docx.form-fill.define-hint	กำหนดรหัสฟิลด์ (ตัวอักษร ตัวเลข . _ -) ให้ตัวควบคุมแบบข้อความธรรมดาที่เคอร์เซอร์อยู่ ตัวควบคุมที่มีรหัสเดียวกันจะถูกเติมพร้อมกัน
+docx.form-fill.tag	ทำให้ตัวควบคุมที่เคอร์เซอร์เป็นฟิลด์
+docx.form-fill.tagged	ตัวควบคุมนี้เป็นฟิลด์สำหรับป้อนข้อมูลแล้ว
+docx.form-fill.bad-id	ใช้ได้เฉพาะตัวอักษร ตัวเลข . _ - ในรหัสฟิลด์
+docx.form-fill.not-in-control	เคอร์เซอร์ไม่ได้อยู่ในตัวควบคุมเนื้อหาแบบข้อความธรรมดา
+docx.form-fill.form-id	รหัสฟอร์มของระเบียนที่จะเขียน
+docx.form-fill.bad-form-id	ใช้ได้เฉพาะตัวอักษร ตัวเลข . _ - ในรหัสฟอร์ม
+docx.form-fill.export-csv	เขียนเป็น CSV
+docx.form-fill.export-json	เขียนเป็น JSON
+docx.form-fill.exported	เขียนแล้ว
+docx.form-fill.load-csv	อ่าน CSV
+docx.form-fill.csv-loaded	อ่านแถว {count} แถวจาก CSV แถวแรกจะเติมลงในฟอร์ม
+docx.form-fill.csv-empty	ไฟล์ CSV ไม่มีแถว
+docx.form-fill.csv-native-only	ยังไม่รองรับการอ่าน CSV ในเบราว์เซอร์
+docx.form-fill.prev	แถวก่อนหน้า
+docx.form-fill.next	แถวถัดไป
+docx.form-fill.write-documents	เขียนเอกสารที่กรอกแล้ว
+docx.form-fill.write-needs-file	บันทึกฟอร์มก่อน ไฟล์ของฟอร์มเป็นเทมเพลตของเอกสาร
+docx.form-fill.write-needs-csv	อ่าน CSV ก่อน แต่ละแถวจะสร้างเอกสารหนึ่งฉบับ
+docx.form-fill.write-definition	เลือกนิยามฟอร์ม (JSON หรือ YAML)
+docx.form-fill.write-done	เขียนเอกสาร {count} ฉบับ (record-1.docx ...) ลงในโฟลเดอร์แล้ว
+docx.form-fill.load-definition	อ่านนิยามฟอร์ม
+docx.form-fill.make-definition	สร้างนิยามฟอร์ม (ทุกฟิลด์เป็นข้อความ)
+docx.form-fill.definition-loaded	อ่านนิยามของฟิลด์ {count} ฟิลด์ (type, maxChars, format)
+docx.form-fill.too-long	{chars} อักขระ ขีดจำกัดคือ {max}
+docx.form-fill.not-number	ป้อนตัวเลข (ตัวเลขและจุดทศนิยม ไม่มีจุลภาคหรือหน่วย)
+docx.form-fill.export-refused	ยังไม่ได้เขียน: แก้ไขฟิลด์เหล่านี้ก่อน: {fields}
+fix.update.log-none	ยังไม่มีบันทึกการอัปเดต
+fix.update.log-unreadable	ไม่สามารถอ่านบันทึกการอัปเดตได้: {reason}
+fix.update.log-title	{name} (อ่านอย่างเดียว)
+shape.fill-transparency	ความโปร่งใสของการเติม
+shape.line-transparency	ความโปร่งใสของเส้น
+shape.picture-transparency	ความโปร่งใสของรูปภาพ
+xlsx.chart.select-data	เลือกข้อมูล…

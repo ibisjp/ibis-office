@@ -14,6 +14,9 @@ name = "ibisOffice"
 path = "src/main.rs"
 
 [dependencies]
+# The AIアシスタント's tools (the catalog of the MCP server), in the browser too (K0110).
+ibis-doc-service.workspace = true
+serde_json = "1"
 unicode-vo = "0.1.0" # MIT: Unicode vertical orientation, already in the dependency graph.
 unicode-width = "0.2" # MIT OR Apache-2.0: East Asian Width, already in the dependency graph.
 ibis-calc.workspace = true
@@ -28,12 +31,15 @@ ibis-office-docx.workspace = true
 # The workbook screen (XLSX), a crate of its own (tasks/doc/crate-split-plan.md, 16).
 ibis-office-xlsx.workspace = true
 ibis-office-pdf = { path = "../ibis-office-pdf" }
+ibis-office-vsdx = { path = "../ibis-office-vsdx" }
 # `#[editor_ext]`: the methods a format writes for the editor become extension traits (tasks/doc/crate-split-plan.md, 10).
 ibis-office-macros.workspace = true
 ibis-doc-model.workspace = true
 # ICC profiles for CMYK colours (pure Rust; BSD-3-Clause OR Apache-2.0; also in the tree through `image`).
 moxcms = "0.8"
 ibis-formats.workspace = true
+# The Visio scenario tests read the pages of the drawings they save (scenarios feature only; MIT OR Apache-2.0, already in the tree).
+roxmltree = { version = "0.21", optional = true }
 ibis-odf.workspace = true
 ibis-jtd.workspace = true
 ibis-emf.workspace = true
@@ -108,12 +114,21 @@ core-graphics = "0.24"
 windows = { version = "0.61.3", features = ["Foundation", "Graphics_DirectX_Direct3D11", "Media_Core", "Media_Playback", "Win32_Foundation", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_System_Com", "Win32_System_WinRT", "Win32_System_WinRT_Direct3D11", "Win32_UI_Shell", "Win32_System_Threading", "Win32_System_DataExchange", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_Security"] }
 
 gpui-pre-windows = { version = "=0.3.6", features = ["test-support"], optional = true }
+# Carries a key an older version kept in the Credential Manager to the sealed place at startup (once; the shell itself uses no store of the operating system).
+ibis-secret-store.workspace = true
 
 [features]
 default = ["export"]
+# The browser version only (scripts/build-web.sh --test-hooks): `test_run_command`, which runs a menu command by its id, for the browser tests (scripts/test-web-browser.mjs).
+# Not in any distributed build.
+web-test = ["ibis-office-shell/web-test", "ibis-office-xlsx/web-test"]
+# The settings window's 「スクロール感」 section and the use of the values saved from it (K0153 item 4): off in the default build, which scrolls by the defaults (0.996 and the rest); on to tune the feel on a phone.
+momentum-tuning = ["ibis-office-shell/momentum-tuning"]
+# iOS only: the PDF of a file's first page for the Quick Look extension (ibis-quicklook; build.rs sets `cfg(quicklook_export)`).
+quicklook-export = ["dep:krilla", "dep:subsetter", "dep:miniz_oxide", "dep:skrifa", "dep:image", "dep:gpui-pre"]
 # The scenario tests' driver (ibis-office-shell's `scenario.rs`) and their list (`src/scenario_list.rs`), for tests/scenarios.rs;
 # turned on for this crate's own tests by the dev-dependency below.
-scenarios = ["export", "ibis-office-docx/scenarios", "ibis-office-xlsx/scenarios", "ibis-office-pptx/scenarios", "ibis-office-shell/scenarios", "ibis-office-base/scenarios", "ibis-office-render/scenarios"]
+scenarios = ["export", "dep:roxmltree", "ibis-office-docx/scenarios", "ibis-office-xlsx/scenarios", "ibis-office-pptx/scenarios", "ibis-office-shell/scenarios", "ibis-office-base/scenarios", "ibis-office-render/scenarios"]
 # `--export png|pdf|pdf-image|ui` on the command line (macOS, Windows and Linux;
 # build.rs sets `cfg(headless_export)` for it).
 export = ["dep:gpui-pre-platform", "dep:gpui-pre-windows", "dep:gpui-pre-wgpu", "dep:image", "dep:miniz_oxide", "dep:zune-jpeg", "dep:zune-core", "dep:krilla", "dep:skrifa", "dep:subsetter", "dep:usvg", "dep:gpui-pre-macos", "ibis-office-docx/export", "ibis-office-xlsx/export", "ibis-office-pptx/export", "ibis-office-shell/export", "ibis-office-render/export"]
@@ -132,6 +147,12 @@ gpui-android = { path = "../gpui-android" }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 gpui-ios = { path = "../gpui-ios" }
+# The Quick Look extension's PDF of a file's first page (`quicklook-export`): the export's writer, as in the browser version, with the platform's text system and no renderer.
+subsetter = { version = "=0.2.6", optional = true }
+miniz_oxide = { version = "0.8", optional = true }
+skrifa = { version = "=0.42.1", optional = true }
+image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg", "tiff"], optional = true }
+gpui-pre = { version = "=0.3.6", features = ["headless-app"], optional = true }
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 # The browser version's vector PDF (export.rs): the desktop's writer without its threads (one thread in the browser).

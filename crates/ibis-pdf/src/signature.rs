@@ -77,7 +77,7 @@ pub fn inspect_signatures(container: &mut PdfContainer) -> Result<Vec<SignatureR
     let mut out = Vec::new();
     for field_ref in fields {
         if let Some(field_id) = field_ref.as_ref() {
-            collect_field_signatures(container, field_id, "", &mut out)?;
+            collect_field_signatures(container, field_id, "", &mut out, 0)?;
         }
     }
     Ok(out)
@@ -88,7 +88,12 @@ fn collect_field_signatures(
     field_id: ObjectId,
     parent_name: &str,
     out: &mut Vec<SignatureRecord>,
+    depth: usize,
 ) -> Result<()> {
+    // A field tree that names itself or goes on without end is not followed past `MAX_OBJECT_DEPTH` levels (GitHub issues #350, #351).
+    if depth > crate::cos::MAX_OBJECT_DEPTH {
+        return Ok(());
+    }
     let field_obj = container.resolve(field_id)?;
     let Some(dict) = field_obj.as_dict().cloned() else {
         return Ok(());
@@ -116,7 +121,7 @@ fn collect_field_signatures(
     if let Some(kids) = dict.get_array(b"Kids").map(|k| k.to_vec()) {
         for kid in kids {
             if let Some(kid_id) = kid.as_ref() {
-                collect_field_signatures(container, kid_id, &full_name, out)?;
+                collect_field_signatures(container, kid_id, &full_name, out, depth + 1)?;
             }
         }
     }

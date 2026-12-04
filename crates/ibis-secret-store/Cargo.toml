@@ -1,0 +1,24 @@
+[package]
+name = "ibis-secret-store"
+description = "A thin layer over the operating system's vault for secrets (API keys): Windows Credential Manager, the macOS and iOS Keychain, the Linux Secret Service; nothing elsewhere (the caller keeps the secret in memory for the session)."
+license = "AGPL-3.0-only"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61.3", features = ["Win32_Foundation", "Win32_Security_Credentials"] }
+
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+security-framework = "3"
+
+# Linux: the Secret Service (GNOME Keyring, KWallet) over D-Bus, spoken directly (not through the `keyring` crate, which is not used).
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = "5"
+
+# Android: the Keystore through `SecretVault.java` (apps/android), over JNI with the application context android-activity gives ndk-context.
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+ndk-context = "0.1"

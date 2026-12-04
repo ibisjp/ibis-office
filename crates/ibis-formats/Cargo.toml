@@ -12,12 +12,21 @@ ibis-calc.workspace = true
 ibis-doc-model.workspace = true
 j2k-rs.workspace = true
 ibis-ooxml.workspace = true
+# The CommonMark guard (markdown/guard.rs, #286) cuts a Markdown text into its blocks and compares what the reader writes back (MIT).
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+# Hangul import (hangul_structure.rs): decodes the pictures it shears (MIT OR Apache-2.0)
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp"] }
 miniz_oxide = "0.8"
 roxmltree = "0.21"
+percent-encoding = "2"
+serde = { version = "1", features = ["derive"] }
 encoding_rs = "0.8"
 pure_jpegls = "2.1"
 jxl-oxide = { version = "0.12", default-features = false }
 dicom-object = { version = "0.10.1", default-features = false, features = ["deflate"] }
+# The tag names of the medical image dialog's table (list_tags; Apache-2.0 OR MIT, already a dependency of dicom-object).
+dicom-core = "0.10.1"
+dicom-dictionary-std = "0.10.1"
 serde_json = { version = "1", features = ["arbitrary_precision", "preserve_order"] }
 sha2 = "0.10"
 # YAML form definitions and records (#270; MIT, libyaml port). Parsed into serde_json::Value.
@@ -28,7 +37,6 @@ lewton = "0.10"
 [dev-dependencies]
 # Tests of ibis-formats that read an OpenDocument file or convert to .odt (ibis-odf sits above this crate).
 ibis-odf.workspace = true
-dicom-core = "0.10.1"
 
 [[bin]]
 name = "ibis-office-roundtrip"

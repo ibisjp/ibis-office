@@ -1,0 +1,2716 @@
+# ibisOffice UI text (Arabic): pptx. key<TAB>text (shell/i18n.rs).
+pptx.text.wrap	التفاف النص داخل الشكل
+pptx.text.autofit-none	عدم الملاءمة التلقائية
+pptx.text.autofit-shrink	تصغير النص عند التجاوز
+pptx.text.autofit-resize-shape	تغيير حجم الشكل ليلائم النص
+pptx.text.columns	الأعمدة
+pptx.text.columns.1	عمود واحد
+pptx.text.columns.2	عمودان
+pptx.text.columns.3	3 أعمدة
+pptx.text.columns.4	4 أعمدة
+pptx.text.columns.spacing	التباعد
+pptx.text.columns.spacing.0	0 سم
+pptx.text.columns.spacing.0-5cm	0.5 سم
+pptx.text.columns.spacing.1cm	1 سم
+pptx.text.columns.spacing.2cm	2 سم
+pptx.text.indent	المسافة البادئة
+pptx.text.indent.first-line	مسافة بادئة للسطر الأول
+pptx.text.indent.hanging	مسافة بادئة معلّقة
+pptx.text.indent.none	بدون مسافة بادئة
+pptx.text.tabs	توقفات الجدولة
+pptx.text.tabs.default	الجدولات الافتراضية (2 سم)
+pptx.text.tabs.clear	مسح كل الجدولات
+pptx.text.insets-none	بدون هوامش داخلية
+pptx.text.insets-default	الهوامش الداخلية الافتراضية
+pptx.text.insets-custom	الهوامش الداخلية ومقياس النص…
+pptx.paragraph-copy	نسخ تنسيق الفقرة
+pptx.paragraph-paste	لصق تنسيق الفقرة
+pptx.format-copy	نسخ تنسيق النص
+pptx.format-paste	لصق تنسيق النص
+pptx.crop.custom	إعدادات القص…
+image.file	رفع من الكمبيوتر
+pptx.line	خط
+pptx.arrow	سهم
+pptx.double-arrow	سهم مزدوج
+pptx.connector.bent	موصل متعرج
+pptx.connector.bent-arrow	موصل متعرج بسهم
+pptx.connector.bent-double-arrow	موصل متعرج بسهم مزدوج
+pptx.connector.curved	موصل منحنٍ
+pptx.connector.curved-arrow	موصل منحنٍ بسهم
+pptx.connector.curved-double-arrow	موصل منحنٍ بسهم مزدوج
+pptx.line.freehand	شكل حر: خربشة
+pptx.lines-and-connectors	الخطوط والموصلات
+pptx.section.apply	تطبيق
+pptx.section.cancel	إلغاء
+pptx.slide-size.apply	تطبيق
+pptx.slide-size.cancel	إلغاء
+pptx.insets.apply	تطبيق
+pptx.insets.cancel	إلغاء
+pptx.frame.apply	تطبيق
+pptx.frame.cancel	إلغاء
+pptx.crop.apply	تطبيق
+pptx.crop.cancel	إلغاء
+pptx.gradient.apply	تطبيق
+pptx.gradient.cancel	إلغاء
+pptx.gradient.add	إضافة توقف
+pptx.gradient.remove-first	حذف التوقف الأول
+pptx.gradient.remove-last	حذف التوقف الأخير
+pptx.glow.apply	تطبيق
+pptx.glow.cancel	إلغاء
+pptx.shadow.apply	تطبيق
+pptx.shadow.cancel	إلغاء
+pptx.timing.auto	تلقائيًا
+pptx.timing.click	عند النقر
+pptx.timing.apply	تطبيق
+pptx.timing.cancel	إلغاء
+pptx.text-outline.none	بدون مخطط
+pptx.text-outline.black	أسود
+pptx.text-outline.white	أبيض
+pptx.text-outline.red	أحمر
+pptx.text-outline.blue	أزرق
+pptx.text-outline.yellow	أصفر
+pptx.text-outline.green	أخضر
+pptx.text-outline.weight	السُّمك
+pptx.text-outline.0-5pt	0.5 نقطة
+pptx.text-outline.1pt	1 نقطة
+pptx.text-outline.1-5pt	1.5 نقطة
+pptx.text-outline.2-25pt	2.25 نقطة
+pptx.text-outline.3pt	3 نقاط
+pptx.text-outline.4-5pt	4.5 نقطة
+pptx.text-outline.6pt	6 نقاط
+pptx.frame.settings	الحجم والموضع…
+pptx.paragraph.settings	خيارات تباعد الأسطر والفقرات…
+pptx.paragraph.default	افتراضي
+pptx.paragraph.multiple	متعدد
+pptx.paragraph.points	بالضبط
+pptx.paragraph.apply	تطبيق
+pptx.paragraph.cancel	إلغاء
+pptx.find-case	مطابقة حالة الأحرف
+pptx.find-word	البحث عن الكلمات الكاملة فقط
+pptx.find-next	بحث عن التالي
+pptx.find-previous	بحث عن السابق
+pptx.replace-one	استبدال
+pptx.replace-all	استبدال الكل
+pptx.center.h	توسيط أفقي
+pptx.center.v	توسيط عمودي
+pptx.distribute.h	توزيع أفقي
+pptx.distribute.v	توزيع عمودي
+text.superscript	حرف مرتفع
+text.subscript	حرف منخفض
+text.spacing-very-tight	تباعد الأحرف: ضيق جدًا
+text.spacing-tight	تباعد الأحرف: ضيق
+text.spacing-normal	تباعد الأحرف: عادي
+text.spacing-loose	تباعد الأحرف: واسع
+text.spacing-very-loose	تباعد الأحرف: واسع جدًا
+pptx.text.character-spacing	تباعد الأحرف
+pptx.spacing.very-tight	ضيق جدًا (-3 نقاط)
+pptx.spacing.tight	ضيق (-1.5 نقطة)
+pptx.spacing.normal	عادي (0 نقطة)
+pptx.spacing.loose	واسع (+3 نقاط)
+pptx.spacing.very-loose	واسع جدًا (+6 نقاط)
+text.caps	أحرف كبيرة
+text.small-caps	أحرف صغيرة كبيرة
+pptx.text.case	تغيير حالة الأحرف
+pptx.case.sentence	حالة الجملة
+pptx.case.lower	أحرف صغيرة
+pptx.case.upper	أحرف كبيرة
+pptx.case.title	تكبير أول حرف في كل كلمة
+pptx.case.toggle	تبديل حالة الأحرف
+pptx.fill.custom	خيارات التدرج الخطي…
+pptx.background.custom	خيارات التدرج الخطي للخلفية…
+pptx.fill.custom-path	خيارات التدرج المساري…
+pptx.background.custom-path	خيارات التدرج المساري للخلفية…
+pptx.fill.custom-pattern	خيارات النقش…
+pptx.background.custom-pattern	خيارات النقش للخلفية…
+pptx.fill.picture	صورة…
+pptx.background.picture	صورة الخلفية…
+pptx.glow.custom	خيارات التوهج…
+pptx.shadow.custom	خيارات الظل…
+pptx.picture.convert-to-shape	التحويل إلى شكل
+pptx.picture.color	لون الصورة
+pptx.picture.color.none	بدون تأثير لوني
+pptx.picture.color.grayscale	تدرج الرمادي
+pptx.picture.color.sepia	بني داكن (سيبيا)
+pptx.picture.color.blue	أزرق (أحادي اللون)
+pptx.picture.color.green	أخضر (أحادي اللون)
+pptx.picture.color.red	أحمر (أحادي اللون)
+pptx.picture.color.transparent-white	تعيين لون شفاف (أبيض)
+pptx.picture.color.transparent-black	تعيين لون شفاف (أسود)
+pptx.picture.color.transparent-clear	إعادة تعيين اللون الشفاف
+pptx.picture.remove-background	إزالة الخلفية (لون شفاف)
+pptx.picture.reset-colors	إعادة تعيين تأثيرات لون الصورة
+pptx.picture.correction	تصحيحات الصورة (السطوع والتباين)
+pptx.picture.lum.normal	عادي (السطوع 0%، التباين 0%)
+pptx.picture.lum.bright-p40	السطوع: +40%
+pptx.picture.lum.bright-p20	السطوع: +20%
+pptx.picture.lum.bright-m20	السطوع: -20%
+pptx.picture.lum.bright-m40	السطوع: -40%
+pptx.picture.lum.contrast-p40	التباين: +40%
+pptx.picture.lum.contrast-p20	التباين: +20%
+pptx.picture.lum.contrast-m20	التباين: -20%
+pptx.picture.lum.contrast-m40	التباين: -40%
+pptx.picture.lum.bright-contrast-high	السطوع: +20%، التباين: +20%
+pptx.picture.lum.bright-contrast-low	السطوع: -20%، التباين: -20%
+pptx.picture.artistic-effect	التأثيرات الفنية
+pptx.picture.artistic.none	بدون
+pptx.picture.artistic.marker	قلم تأشير
+pptx.picture.artistic.chalk-sketch	رسم بالطباشير
+pptx.picture.artistic.crisscross-etching	نقش متقاطع
+pptx.picture.artistic.pencil-grayscale	قلم رصاص بتدرج رمادي
+pptx.picture.artistic.pencil-sketch	رسم بقلم رصاص
+pptx.picture.artistic.line-drawing	رسم بالخطوط
+pptx.picture.artistic.watercolor-sponge	ألوان مائية بإسفنجة
+pptx.picture.artistic.paint-brush	فرشاة رسم
+pptx.picture.artistic.paint-strokes	ضربات فرشاة
+pptx.picture.artistic.blur	طمس
+pptx.picture.artistic.glow-diffused	توهج منتشر
+pptx.picture.artistic.glow-edges	حواف متوهجة
+pptx.picture.artistic.glass	زجاج
+pptx.picture.artistic.pastels-smooth	باستيل ناعم
+pptx.picture.artistic.plastic-wrap	غلاف بلاستيكي
+pptx.picture.artistic.mosaic-bubbles	فقاعات فسيفسائية
+pptx.picture.artistic.texturizer	تأثير الملمس
+pptx.picture.artistic.film-grain	حبيبات الفيلم
+pptx.picture.artistic.cutout	قص فني
+pptx.picture.artistic.photocopy	نسخة ضوئية
+pptx.picture.artistic.cement	إسمنت
+pptx.picture.artistic.light-screen	شاشة ضوئية
+pptx.reset-slide	إعادة تعيين الشريحة
+pptx.reset-placement	إعادة تعيين موضع العنصر النائب
+pptx.section.add	إضافة مقطع…
+pptx.section.rename	إعادة تسمية…
+pptx.section.fold	طي/توسيع
+pptx.section.move-up	نقل المقطع لأعلى
+pptx.section.move-down	نقل المقطع لأسفل
+pptx.section.remove	إزالة المقطع
+pptx.slide-size.standard	قياسي (4:3)
+pptx.slide-size.wide	شاشة عريضة (16:9)
+pptx.slide-size.custom	حجم الشريحة المخصص…
+background.reset	إعادة تعيين إلى السمة
+table.merge	دمج الخلايا (الخلايا المحددة بـ Shift+نقر)
+table.split	تقسيم الخلايا
+transition.none	بدون
+transition.on-click	عند النقر بالفأرة
+transition.timing	خيارات التوقيت…
+transition.all	تطبيق على كل الشرائح
+pptx.section-actions	إدخال المقطع
+pptx.slide-size-actions	إدخال حجم الشريحة
+pptx.insets-actions	إدخال الهوامش الداخلية
+pptx.frame-actions	إدخال الحجم والموضع
+pptx.crop-actions	إدخال القص
+pptx.glow-actions	إدخال التوهج
+pptx.shadow-actions	إدخال الظل
+pptx.timing-actions	إدخال التوقيت
+pptx.text-outline	مخطط النص
+pptx.paragraph-actions	إدخال تباعد الفقرات
+pptx.paragraph.font-align	محاذاة حجم الخط
+pptx.find-menu	إجراءات البحث والاستبدال
+pptx.format-copy-menu	نسخ/لصق التنسيق
+pptx.text-body	مربع نص
+pptx.text.shadow	ظل النص
+pptx.shadow	ظل خارجي
+pptx.glow	توهج
+pptx.reflection	انعكاس
+pptx.soft-edge	حواف ناعمة
+pptx.bevel	حواف مائلة
+pptx.3d-rotation	تدوير ثلاثي الأبعاد
+pptx.3d-depth	عمق ثلاثي الأبعاد
+pptx.sections	المقاطع
+pptx.slide-size	حجم الشريحة (الاحتفاظ بحجم الشكل)
+pptx.new-slide-layout	شريحة جديدة بتخطيط
+pptx.fill-gradients	تدرج
+pptx.fill-patterns	نقش
+pptx.stroke-caps	نوع الطرف
+pptx.stroke-compound	نوع الخط المركّب
+pptx.new-slide.blank	شريحة جديدة
+pptx.motion	الحركة
+pptx.normal-view	العرض العادي
+pptx.grid-view	عرض الشبكة
+pptx.reading-view	عرض القراءة
+pptx.reading.slide-count	الشريحة {current} من {total}
+pptx.notes	إظهار ملاحظات المتحدث
+pptx.new-slide	شريحة جديدة
+pptx.duplicate-slide	تكرار الشريحة
+pptx.delete-slide	حذف الشريحة
+pptx.skip-slide	إخفاء الشريحة
+pptx.transition	تغيير الانتقال
+pptx.background	تغيير الخلفية
+pptx.theme	تغيير السمة
+pptx.edit-theme	تحرير السمة
+pptx.rotate.right	تدوير لليمين 90°
+pptx.rotate.left	تدوير لليسار 90°
+pptx.rotate.flip-h	قلب أفقي
+pptx.rotate.flip-v	قلب عمودي
+pptx.group	تجميع
+pptx.ungroup	إلغاء التجميع
+pptx.layout	تطبيق تخطيط
+pptx.order	الترتيب
+pptx.align	محاذاة
+pptx.distribute	توزيع
+pptx.center	توسيط في الصفحة
+pptx.rotate	تدوير
+pptx.chrome.no-name	(بدون اسم)
+pptx.common.circle	دائرة
+pptx.chrome.square	مربع
+pptx.chrome.pattern-fill	تعبئة بنقش
+pptx.chrome.gradient-fill	تعبئة بتدرج
+pptx.chrome.baseline	خط الأساس
+pptx.chrome.black-white-25-percent	أبيض وأسود · 25%
+pptx.chrome.black-white-50-percent	أبيض وأسود · 50%
+pptx.chrome.black-white-75-percent	أبيض وأسود · 75%
+pptx.chrome.black-white-horizontal-lines	أبيض وأسود · خطوط أفقية
+pptx.chrome.black-white-vertical-lines	أبيض وأسود · خطوط عمودية
+pptx.chrome.black-white-diagonal-grid	أبيض وأسود · شبكة قطرية
+pptx.chrome.rows-columns	الصفوف والأعمدة
+pptx.chrome.none-timing-only	بدون (التوقيت فقط)
+pptx.chrome.line-weight	سُمك الخط
+pptx.chrome.border-weight	سُمك الحدّ
+pptx.chrome.border-style	نمط الحدّ
+pptx.chrome.solid	متصل
+pptx.chrome.dotted-round	منقّط (دائري)
+pptx.chrome.long-dash	شرطة طويلة
+pptx.chrome.long-dash-dot	شرطة طويلة-نقطة
+pptx.chrome.dashed-fine	متقطع (رفيع)
+pptx.chrome.dotted-square	منقّط (مربع)
+pptx.chrome.dash-dot-fine	شرطة-نقطة (رفيع)
+pptx.chrome.dash-dot-dot-fine	شرطة-نقطة-نقطة (رفيع)
+pptx.chrome.no-border	بدون حدود
+pptx.chrome.theme-fonts	خطوط السمة
+pptx.chrome.highlight-color	لون التمييز
+pptx.common.fill	التعبئة
+pptx.chrome.format-options-sidebar	خيارات التنسيق (الشريط الجانبي)
+pptx.chrome.animations	الحركات
+pptx.chrome.animations-motion	الحركات (الحركة)
+pptx.chrome.crop-picture	قص الصورة
+pptx.chrome.reset-crop	إعادة تعيين القص
+pptx.chrome.replace-picture	استبدال الصورة
+pptx.chrome.begin-arrow	سهم البداية
+pptx.chrome.end-arrow	سهم النهاية
+pptx.chrome.dashed	· متقطع
+pptx.chrome.fill-line	التعبئة والخط
+pptx.chrome.slide-size	حجم الشريحة
+pptx.crop-panel.enter-finite-numbers-left-right	أدخل أرقامًا محددة؛ ويجب أن يكون مجموع اليسار واليمين، ومجموع الأعلى والأسفل، أقل من 100% لكل منهما.
+pptx.crop-panel.keeps-picture-frame-negative	يحافظ على إطار الصورة. القيم السالبة تضيف هوامش.
+pptx.crop-panel.left-percent	يسار
+pptx.crop-panel.top-percent	أعلى
+pptx.crop-panel.right-percent	يمين
+pptx.crop-panel.bottom-percent	أسفل
+pptx.crop-panel.crop-picture	قص الصورة
+pptx.crop-panel.unit	الوحدة
+pptx.crop-panel.size	الحجم: {width} × {height}
+pptx.editing.click-drag-place-text-box	انقر أو اسحب لوضع مربع نص (Esc للإلغاء)
+pptx.editing.drag-place-shape-shift-square	اسحب لوضع شكل (Shift للمربع/الدائرة، Esc للإلغاء)
+pptx.misc.drag-draw-line-shift-45	اسحب لرسم خط (Shift لخطوات 45°، Esc للإلغاء)
+pptx.editing.group	مجموعة
+pptx.find.match-case	✓ مطابقة حالة الأحرف
+pptx.find.whole-words	✓ كلمات كاملة
+pptx.frame-panel.height-width-must-0-1584	يجب أن يكون الارتفاع والعرض بين 0 و1584 سم، والموضع بين -1584 و1584 سم، والتدوير زاوية بالدرجات.
+pptx.frame-panel.height-cm	الارتفاع
+pptx.frame-panel.width-cm	العرض
+pptx.frame-panel.scale-height-percent	مقياس الارتفاع
+pptx.frame-panel.scale-width-percent	مقياس العرض
+pptx.frame-panel.rotation-degrees	التدوير
+pptx.frame-panel.horizontal-position-cm-top-left	الموضع الأفقي
+pptx.frame-panel.vertical-position-cm-top-left	الموضع العمودي
+pptx.frame-panel.size-position	الحجم والموضع
+pptx.glow-panel.target-shape-has-changed-reopen	تغيّر الشكل المستهدف. أعد فتح الإعدادات.
+pptx.glow-panel.enter-radius-0-169093-20055118	أدخل نصف قطر من 0 إلى 169093.20055118 نقطة، ولونًا من 6 خانات بنظام RGB، وشدة من 0 إلى 100%.
+pptx.glow-panel.glow-cannot-saved-selected-shape	لا يمكن حفظ هذا التوهج للشكل المحدد.
+pptx.glow-panel.radius-pt	نصف القطر
+pptx.gradient-panel.color-rgb-rrggbb	اللون
+pptx.gradient-panel.intensity-percent	العتامة
+pptx.gradient-panel.horizontal-lines	خطوط أفقية
+pptx.gradient-panel.vertical-lines	خطوط عمودية
+pptx.gradient-panel.light-horizontal-lines	خطوط أفقية فاتحة
+pptx.gradient-panel.light-vertical-lines	خطوط عمودية فاتحة
+pptx.gradient-panel.dark-horizontal-lines	خطوط أفقية داكنة
+pptx.gradient-panel.dark-vertical-lines	خطوط عمودية داكنة
+pptx.gradient-panel.narrow-horizontal-lines	خطوط أفقية ضيقة
+pptx.gradient-panel.narrow-vertical-lines	خطوط عمودية ضيقة
+pptx.gradient-panel.dashed-horizontal-lines	خطوط أفقية متقطعة
+pptx.gradient-panel.dashed-vertical-lines	خطوط عمودية متقطعة
+pptx.gradient-panel.cross	صليب
+pptx.gradient-panel.large-grid	شبكة كبيرة
+pptx.gradient-panel.small-grid	شبكة صغيرة
+pptx.gradient-panel.dotted-grid	شبكة منقّطة
+pptx.gradient-panel.downward-diagonal	قطري هابط
+pptx.gradient-panel.upward-diagonal	قطري صاعد
+pptx.gradient-panel.light-downward-diagonal	قطري هابط فاتح
+pptx.gradient-panel.light-upward-diagonal	قطري صاعد فاتح
+pptx.gradient-panel.dark-downward-diagonal	قطري هابط داكن
+pptx.gradient-panel.dark-upward-diagonal	قطري صاعد داكن
+pptx.gradient-panel.wide-downward-diagonal	قطري هابط عريض
+pptx.gradient-panel.wide-upward-diagonal	قطري صاعد عريض
+pptx.gradient-panel.dashed-downward-diagonal	قطري هابط متقطع
+pptx.gradient-panel.dashed-upward-diagonal	قطري صاعد متقطع
+pptx.gradient-panel.diagonal-cross	صليب قطري
+pptx.gradient-panel.small-checker-board	رقعة شطرنج صغيرة
+pptx.gradient-panel.large-checker-board	رقعة شطرنج كبيرة
+pptx.gradient-panel.small-confetti	قصاصات ملونة صغيرة
+pptx.gradient-panel.large-confetti	قصاصات ملونة كبيرة
+pptx.gradient-panel.horizontal-brick	طوب أفقي
+pptx.gradient-panel.diagonal-brick	طوب قطري
+pptx.gradient-panel.solid-diamond	معيّنات مصمتة
+pptx.gradient-panel.outlined-diamond	معيّنات مخططة
+pptx.gradient-panel.dotted-diamond	معيّنات منقّطة
+pptx.gradient-panel.plaid	منقوش مربعات
+pptx.gradient-panel.sphere	كرة
+pptx.gradient-panel.weave	نسيج
+pptx.gradient-panel.divot	حفرة
+pptx.gradient-panel.shingle	قرميد
+pptx.gradient-panel.trellis	شبكة عريشة
+pptx.gradient-panel.zig-zag	متعرج
+pptx.gradient-panel.target-has-changed-reopen-settings	تغيّر الهدف. أعد فتح الإعدادات.
+pptx.gradient-panel.enter-6-digit-rgb-color	أدخل لونًا من 6 خانات بنظام RGB وعتامة من 0 إلى 100%.
+pptx.gradient-panel.enter-position-intensity-0-100	أدخل موضعًا وشدة من 0 إلى 100%، ولونًا من 6 خانات بنظام RGB، وبؤرة من -2147483.648 إلى 2147483.647%.
+pptx.gradient-panel.enter-angle-0-more-less	أدخل زاوية من 0 فأكثر وأقل من 360 درجة، وموضعًا وعتامة من 0 إلى 100%، ولونًا من 6 خانات بنظام RGB.
+pptx.gradient-panel.fill-cannot-saved-selected-target	لا يمكن حفظ هذه التعبئة للهدف المحدد.
+pptx.gradient-panel.path-gradient	تدرج مساري
+pptx.gradient-panel.linear-gradient	تدرج خطي
+pptx.gradient-panel.not-supported	غير مدعوم
+pptx.gradient-panel.focus-left-percent	البؤرة يسار
+pptx.gradient-panel.focus-top-percent	البؤرة أعلى
+pptx.gradient-panel.focus-right-percent	البؤرة يمين
+pptx.gradient-panel.focus-bottom-percent	البؤرة أسفل
+pptx.gradient-panel.angle-degrees	الزاوية
+pptx.gradient-panel.foreground	المقدمة
+pptx.gradient-panel.position-percent	الموضع
+pptx.gradient-panel.select-type	النوع
+pptx.insets-panel.enter-finite-number-0-more	أدخل رقمًا محددًا يساوي 0 أو أكبر للهوامش.
+pptx.paragraph-panel.target-text-has-changed-confirm	تغيّر النص المستهدف. أكّد إدخالك وأعد فتح اللوحة.
+pptx.insets-panel.enter-text-scale-1-100	أدخل مقياس نص من 1 إلى 100%، أو اتركه فارغًا للإبقاء على القيمة الحالية.
+pptx.insets-panel.text-scale-cannot-changed-target	لا يمكن تغيير مقياس النص لهذا الهدف. لم تُطبَّق الإعدادات.
+pptx.insets-panel.left-cm	يسار
+pptx.insets-panel.top-cm	أعلى
+pptx.insets-panel.right-cm	يمين
+pptx.insets-panel.bottom-cm	أسفل
+pptx.insets-panel.text-zoom-percent-blank-keep	مقياس النص
+pptx.insets-panel.internal-margins-text-zoom	الهوامش الداخلية وتكبير النص
+pptx.insets-panel.columns	الأعمدة
+pptx.insets-panel.column-spacing-cm	المسافة بين الأعمدة
+pptx.insets-panel.enter-columns-1-16	أدخل عددًا من 1 إلى 16 للأعمدة، و0 أو أكثر للمسافة.
+pptx.mod.fit-slide-window	ملاءمة الشريحة للنافذة
+pptx.notes.click-add-notes	انقر لإضافة ملاحظات
+pptx.misc.enter-line-spacing-multiple	أدخل مضاعفًا لتباعد الأسطر أكبر من 0 (حتى 10) أو بالنقاط، وتباعدًا قبل/بعد من 0 إلى 4000 نقطة.
+pptx.paragraph-panel.default-line-spacing	تباعد الأسطر الافتراضي
+pptx.paragraph-panel.exactly-pt	بالضبط
+pptx.paragraph-panel.alignment-mixed-font-sizes-keep	محاذاة الخطوط المختلطة
+pptx.paragraph-panel.line-spacing-value	قيمة تباعد الأسطر
+pptx.paragraph-panel.before-pt	قبل
+pptx.paragraph-panel.after-pt	بعد
+pptx.paragraph-panel.start-at	البدء من الرقم
+pptx.paragraph-panel.invalid-start-at	يجب أن يكون رقم البدء عددًا صحيحًا بين 1 و32767
+pptx.misc.line-paragraph-spacing	تباعد الأسطر والفقرات
+pptx.section-panel.new-section	مقطع جديد
+pptx.section-panel.slide-structure-has-changed	تغيّرت بنية الشرائح. أكّد إدخالك وأعد فتح اللوحة.
+pptx.section-panel.enter-name	أدخل اسمًا
+pptx.section-panel.default-section	المقطع الافتراضي
+pptx.section-panel.cannot-apply-because-original	لا يمكن التطبيق لأن الأصل لا يمكن الاحتفاظ به عند الحفظ
+pptx.shadow-panel.enter-blur-distance-0-169093	أدخل طمسًا ومسافة من 0 إلى 169093.20055118 نقطة، وزاوية من 0 فأكثر وأقل من 360 درجة، ولونًا من 6 خانات بنظام RGB، وشدة من 0 إلى 100%.
+pptx.shadow-panel.outer-shadow-cannot-saved-selected	لا يمكن حفظ هذا الظل الخارجي للشكل المحدد.
+pptx.shadow-panel.blur-pt	الطمس
+pptx.shadow-panel.distance-pt	المسافة
+pptx.size-panel.width-cm	العرض (سم)
+pptx.size-panel.height-cm	الارتفاع (سم)
+pptx.size-panel.enter-width-height-between-2	أدخل عرضًا وارتفاعًا بين 2.54 و142.24 سم.
+pptx.size-panel.keeps-position-size-shapes	يحافظ على موضع وحجم الأشكال
+pptx.size-panel.custom-slide-size	حجم الشريحة المخصص
+pptx.slideshow.end-slide-show-click-exit	نهاية عرض الشرائح. انقر للخروج.
+pptx.links.next-slide	الشريحة التالية
+pptx.slideshow.last-slide	(الشريحة الأخيرة)
+pptx.slideshow.no-notes	(بدون ملاحظات)
+pptx.timing-panel.enter-finite-numbers-duration-0	أدخل أرقامًا محددة: المدة من 0 إلى 4294967.295 ثانية، والانتقال التلقائي من 0 إلى 2147483.647 ثانية.
+pptx.timing-panel.target-slide-transition-settings	تغيّرت الشريحة المستهدفة أو إعدادات الانتقال. أعد فتح اللوحة.
+pptx.timing-panel.timing-deleted-slide	توقيت الشريحة المحذوفة
+pptx.timing-panel.transition-duration-s	مدة الانتقال
+pptx.timing-panel.mouse-click	✓ عند النقر بالفأرة
+pptx.timing-panel.mouse-click-2	عند النقر بالفأرة
+pptx.timing-panel.after	✓ بعد
+pptx.timing-panel.after-2	بعد
+pptx.timing-panel.advance-after-s	الانتقال بعد
+pptx.chrome.strikethrough	يتوسطه خط
+pptx.goto.section	المقطع
+pptx.chrome.add-stop	إضافة توقف
+pptx.chrome.find-whole-words-only	البحث عن الكلمات الكاملة فقط
+pptx.chrome.standard-4-3	قياسي (4:3)
+pptx.chrome.widescreen-16-9	شاشة عريضة (16:9)
+pptx.chrome.gradient	تدرج
+pptx.chrome.pattern	نقش
+pptx.chrome.picture	صورة
+pptx.chrome.order	الترتيب
+pptx.chrome.no-color	بدون لون
+pptx.chrome.border-style-2	نمط الحدّ
+pptx.chrome.border-color	لون الحدّ
+pptx.chart-actions	إدخال بيانات المخطط
+pptx.chart.apply	تطبيق
+pptx.chart.cancel	إلغاء
+pptx.chart.data	تحرير البيانات…
+pptx.chart.data-quick	تحرير البيانات (سريع)…
+pptx.insert-chart.column	أعمدة متجمعة
+pptx.insert-chart.stacked-column	أعمدة مكدّسة
+pptx.insert-chart.percent-stacked-column	أعمدة مكدّسة 100%
+pptx.insert-chart.3d-clustered-column	أعمدة متجمعة ثلاثية الأبعاد
+pptx.insert-chart.3d-stacked-column	أعمدة مكدّسة ثلاثية الأبعاد
+pptx.insert-chart.3d-percent-stacked-column	أعمدة مكدّسة 100% ثلاثية الأبعاد
+pptx.insert-chart.3d-column	أعمدة ثلاثية الأبعاد
+pptx.insert-chart.bar	أشرطة متجمعة
+pptx.insert-chart.stacked-bar	أشرطة مكدّسة
+pptx.insert-chart.percent-stacked-bar	أشرطة مكدّسة 100%
+pptx.insert-chart.3d-clustered-bar	أشرطة متجمعة ثلاثية الأبعاد
+pptx.insert-chart.3d-stacked-bar	أشرطة مكدّسة ثلاثية الأبعاد
+pptx.insert-chart.3d-percent-stacked-bar	أشرطة مكدّسة 100% ثلاثية الأبعاد
+pptx.insert-chart.line	خطي
+pptx.insert-chart.stacked-line	خطي مكدّس
+pptx.insert-chart.percent-stacked-line	خطي مكدّس 100%
+pptx.insert-chart.3d-line	خطي ثلاثي الأبعاد
+pptx.insert-chart.area	مساحي
+pptx.insert-chart.stacked-area	مساحي مكدّس
+pptx.insert-chart.percent-stacked-area	مساحي مكدّس 100%
+pptx.insert-chart.3d-area	مساحي ثلاثي الأبعاد
+pptx.insert-chart.3d-stacked-area	مساحي مكدّس ثلاثي الأبعاد
+pptx.insert-chart.3d-percent-stacked-area	مساحي مكدّس 100% ثلاثي الأبعاد
+pptx.insert-chart.pie	دائري
+pptx.insert-chart.3d-pie	دائري ثلاثي الأبعاد
+pptx.insert-chart.doughnut	حلقي
+pptx.insert-chart.scatter	مبعثر
+pptx.insert-chart.scatter-smooth	مبعثر بخطوط ناعمة
+pptx.insert-chart.scatter-lines	مبعثر بخطوط مستقيمة
+pptx.insert-chart.bubble	فقاعي
+pptx.insert-chart.combo-column-line	أعمدة متجمعة - خطي
+pptx.insert-chart.combo-column-line-secondary	أعمدة متجمعة - خطي على المحور الثانوي
+pptx.insert-chart.combo-area-column	مساحي مكدّس - أعمدة متجمعة
+chart.labels.value	إظهار القيم
+chart.labels.none	بدون
+chart.labels.center	وسط
+chart.labels.inside-end	داخل الطرف
+chart.labels.inside-base	داخل القاعدة
+chart.labels.outside-end	خارج الطرف
+chart.labels.above	أعلى
+chart.labels.below	أسفل
+chart.labels.left	يسار
+chart.labels.right	يمين
+chart.labels.best-fit	أفضل ملاءمة
+chart.labels.content-menu	خيارات التسمية
+chart.labels.show-value	القيمة
+chart.labels.show-category	اسم الفئة
+chart.labels.show-series-name	اسم السلسلة
+chart.labels.show-percent	النسبة المئوية
+chart.title.none	بدون
+chart.title.above	أعلى المخطط
+chart.legend.none	بدون
+chart.legend.right	يمين
+chart.legend.top	أعلى
+chart.legend.left	يسار
+chart.legend.bottom	أسفل
+pptx.chart.title-menu	عنوان المخطط
+pptx.chart.legend-menu	وسيلة الإيضاح
+pptx.chart.labels-menu	تسميات البيانات
+pptx.chart.axis-settings	إعدادات المحاور
+pptx.chart.axis-menu	المحور
+pptx.chart.val-axis	المحور الرأسي (القيم)
+pptx.chart.cat-axis	المحور الأفقي (الفئات)
+pptx.chart.axis.min	الحد الأدنى
+pptx.chart.axis.min-auto	تلقائي
+pptx.chart.axis.min-0	ثابت عند 0
+pptx.chart.axis.max	الحد الأقصى
+pptx.chart.axis.max-auto	تلقائي
+pptx.chart.axis.max-100	100
+pptx.chart.axis.max-1000	1,000
+pptx.chart.axis.major	الوحدة الرئيسية
+pptx.chart.axis.major-auto	تلقائي
+pptx.chart.axis.major-10	10
+pptx.chart.axis.major-20	20
+pptx.chart.axis.major-50	50
+pptx.chart.axis.major-100	100
+pptx.chart.axis.display-units	وحدات العرض
+pptx.chart.axis.disp-none	بدون
+pptx.chart.axis.disp-hundreds	مئات
+pptx.chart.axis.disp-thousands	آلاف
+pptx.chart.axis.disp-millions	ملايين
+pptx.chart.axis.disp-billions	مليارات
+pptx.chart.axis.log-scale	مقياس لوغاريتمي
+pptx.chart.axis.reversed	القيم بترتيب عكسي
+pptx.chart.trendline-menu	خط الاتجاه
+pptx.chart.trendline.none	بدون
+pptx.chart.trendline.linear	خطي
+pptx.chart.trendline.exp	أُسّي
+pptx.chart.trendline.log	لوغاريتمي
+pptx.chart.trendline.poly	متعدد الحدود
+pptx.chart.trendline.power	قوة
+pptx.chart.trendline.moving-avg	المتوسط المتحرك
+pptx.chart.trendline.disp-eq	عرض المعادلة على المخطط
+pptx.chart.trendline.disp-rsqr	عرض قيمة R تربيع على المخطط
+pptx.chart.error-bars-menu	أشرطة الخطأ
+pptx.chart.error-bars.none	بدون
+pptx.chart.error-bars.std-err	الخطأ المعياري
+pptx.chart.error-bars.fixed	قيمة ثابتة
+pptx.chart.error-bars.percent	النسبة المئوية
+pptx.chart.error-bars.std-dev	الانحراف المعياري
+pptx.chart.error-bars.both	كلاهما
+pptx.chart.error-bars.plus	موجب
+pptx.chart.error-bars.minus	سالب
+pptx.chart.error-bars.end-cap	إظهار طرف النهاية
+pptx.chart.series-format-menu	تنسيق السلسلة
+pptx.chart.plot-area-menu	تنسيق منطقة الرسم
+pptx.chart.series.fill	تعبئة السلسلة
+pptx.chart.series.outline	مخطط السلسلة
+pptx.chart.series.marker	العلامات
+pptx.chart.marker.none	بدون
+pptx.chart.marker.circle	دائرة
+pptx.chart.marker.square	مربع
+pptx.chart.marker.diamond	معيّن
+pptx.chart.marker.triangle	مثلث
+pptx.chart.stroke.0-75	0.75 نقطة
+pptx.chart.stroke.1-5	1.5 نقطة
+pptx.chart.stroke.2-25	2.25 نقطة
+pptx.chart.stroke.3-0	3 نقاط
+pptx.chart.stroke.4-5	4.5 نقطة
+pptx.chart.stroke.6-0	6 نقاط
+pptx.chart.plot-area.fill	تعبئة منطقة الرسم
+pptx.chart.no-series	لا توجد سلاسل
+pptx.chart.style-menu	أنماط المخطط
+pptx.chart.style.none	بدون نمط
+pptx.chart.style.1	النمط 1
+pptx.chart.style.2	النمط 2
+pptx.chart.style.3	النمط 3
+pptx.chart.style.4	النمط 4
+pptx.chart.style.5	النمط 5
+pptx.chart.style.6	النمط 6
+pptx.chart.style.7	النمط 7
+pptx.chart.style.8	النمط 8
+pptx.chart.palette-menu	ألوان المخطط
+pptx.chart.palette.1	ملوّنة 1
+pptx.chart.palette.2	ملوّنة 2
+pptx.chart.palette.3	ملوّنة 3
+pptx.chart.palette.4	ملوّنة 4
+pptx.chart.palette.5	أحادية اللون 1
+pptx.chart.palette.6	أحادية اللون 2
+pptx.chart.palette.7	أحادية اللون 3
+pptx.chart.palette.8	أحادية اللون 4
+pptx.chart.palette.9	أحادية اللون 5
+pptx.chart.palette.10	أحادية اللون 6
+pptx.chart.first-angle-menu	زاوية الشريحة الأولى
+pptx.chart.first-angle.0	0°
+pptx.chart.first-angle.45	45°
+pptx.chart.first-angle.90	90°
+pptx.chart.first-angle.180	180°
+pptx.chart.first-angle.270	270°
+pptx.chart.hole-size-menu	حجم فتحة الحلقة
+pptx.chart.hole-size.25	25%
+pptx.chart.hole-size.50	50%
+pptx.chart.hole-size.75	75%
+pptx.chart.bubble-scale-menu	حجم الفقاعة
+pptx.chart.bubble-scale.50	50%
+pptx.chart.bubble-scale.100	100%
+pptx.chart.bubble-scale.150	150%
+pptx.chart.bubble-scale.200	200%
+pptx.chart.bubble-scale.250	250%
+pptx.chart.scatter-smooth-menu	خطوط ناعمة
+pptx.chart.scatter-smooth.straight	خطوط مستقيمة
+pptx.chart.scatter-smooth.smooth	خطوط ناعمة
+pptx.chrome.change-colors	تغيير الألوان
+pptx.chrome.change-chart-colors	تغيير ألوان المخطط
+pptx.chrome.series-format	تنسيق السلسلة
+pptx.chrome.format-data-series	تنسيق سلسلة البيانات
+pptx.chrome.plot-area	منطقة الرسم
+pptx.chrome.format-plot-area	تنسيق منطقة الرسم
+pptx.chrome.all-series	كل السلاسل
+pptx.chrome.trendline	خط الاتجاه
+pptx.chrome.error-bars	أشرطة الخطأ
+pptx.chrome.axis	المحور
+pptx.chrome.format-axis	تنسيق المحور
+pptx.chart-panel.values-must-numeric-blank-auto	يجب أن تكون القيم رقمية (فارغ للتلقائي)
+pptx.misc.enter-number-value-leave-blank	أدخل رقمًا للقيمة (اتركه فارغًا لعدم وجود قيمة)
+pptx.pivot.category	الفئة
+pptx.chart-panel.series-names-categories-values	أسماء السلاسل والفئات والقيم (اتركها فارغة لعدم وجود قيمة)
+pptx.chart-data.chart-data	بيانات المخطط
+pptx.chrome.edit-data	تحرير البيانات
+pptx.chrome.edit-chart-data	تحرير بيانات المخطط
+pptx.chrome.data-labels	تسميات البيانات
+pptx.misc.click-add-title	انقر لإضافة عنوان
+pptx.misc.click-add-subtitle	انقر لإضافة عنوان فرعي
+pptx.misc.click-add-text	انقر لإضافة نص
+shape.rect	مستطيل
+shape.roundRect	مستطيل بزوايا مستديرة
+shape.ellipse	بيضاوي
+shape.triangle	مثلث متساوي الساقين
+shape.rtTriangle	مثلث قائم الزاوية
+shape.diamond	معيّن
+shape.pentagon	خماسي
+shape.hexagon	سداسي
+shape.rightArrow	سهم: يمين
+shape.leftArrow	سهم: يسار
+shape.upArrow	سهم: أعلى
+shape.downArrow	سهم: أسفل
+shape.star5	نجمة: 5 رؤوس
+shape.wedgeRectCallout	فقاعة كلام: مستطيل
+shape.cloud	سحابة
+shape.heart	قلب
+color.black	أسود
+color.dark-gray	رمادي داكن
+color.gray	رمادي
+color.light-gray	رمادي فاتح
+color.white	أبيض
+color.dark-red	أحمر داكن
+color.red	أحمر
+color.orange	برتقالي
+color.yellow	أصفر
+color.light-green	أخضر فاتح
+color.green	أخضر
+color.light-blue	أزرق فاتح
+color.blue	أزرق
+color.dark-blue	أزرق داكن
+color.purple	بنفسجي
+color.accent1	التمييز 1 (أزرق)
+pptx.text.top	أعلى
+pptx.text.middle	وسط
+pptx.text.bottom	أسفل
+pptx.text.horizontal	أفقي
+pptx.text.vertical	عمودي
+pptx.text.clockwise	تدوير كل النص 90°
+pptx.text.counterclockwise	تدوير كل النص 270°
+pptx.text.scale100	مقياس النص 100%
+pptx.text.scale80	مقياس النص 80%
+pptx.text.scale50	مقياس النص 50%
+pptx.crop.left	قص 10% من اليسار
+pptx.crop.right	قص 10% من اليمين
+pptx.crop.top	قص 10% من الأعلى
+pptx.crop.bottom	قص 10% من الأسفل
+pptx.crop.center	قص 10% من كل الجوانب
+pptx.crop.aspect	نسبة الأبعاد
+pptx.crop.aspect.1-1	1:1 (مربع)
+pptx.crop.aspect.portrait	عمودي
+pptx.crop.aspect.2-3	2:3
+pptx.crop.aspect.3-4	3:4
+pptx.crop.aspect.3-5	3:5
+pptx.crop.aspect.4-5	4:5
+pptx.crop.aspect.9-16	9:16
+pptx.crop.aspect.landscape	أفقي
+pptx.crop.aspect.3-2	3:2
+pptx.crop.aspect.4-3	4:3
+pptx.crop.aspect.5-3	5:3
+pptx.crop.aspect.5-4	5:4
+pptx.crop.aspect.16-9	16:9
+pptx.crop.aspect.16-10	16:10
+pptx.crop.shape	قص إلى شكل
+pptx.crop.shape.rect	مستطيل (زوايا حادة)
+pptx.crop.shape.round-small	مستطيل بزوايا مستديرة (صغير: 10%)
+pptx.crop.shape.round-medium	مستطيل بزوايا مستديرة (متوسط: 20%)
+pptx.crop.shape.round-large	مستطيل بزوايا مستديرة (كبير: 33%)
+pptx.crop.shape.round-full	مستطيل بزوايا مستديرة (كامل: 50%)
+pptx.gradient.circle	دائرة
+pptx.gradient.rect	مستطيل
+pptx.gradient.shape	شكل
+pptx.paragraph.font-auto	تلقائي
+pptx.paragraph.font-top	أعلى
+pptx.paragraph.font-center	في الوسط
+pptx.paragraph.font-baseline	خط الأساس
+pptx.paragraph.font-bottom	أسفل
+pptx.shadow.none	بدون ظل
+pptx.shadow.right	يمين، 4 نقاط
+pptx.shadow.diagonal	أسفل يمين، 4 نقاط
+pptx.shadow.soft	أسفل يمين، طمس 4 نقاط
+pptx.text.shadow.none	بدون ظل
+pptx.text.shadow.offset-diagonal-bottom-right	إزاحة: أسفل يمين
+pptx.text.shadow.offset-bottom	إزاحة: أسفل
+pptx.text.shadow.offset-right	إزاحة: يمين
+pptx.text.shadow.offset-diagonal-bottom-left	إزاحة: أسفل يسار
+pptx.glow.none	بدون توهج
+pptx.glow.blue5	أزرق، 5 نقاط
+pptx.glow.blue10	أزرق، 10 نقاط
+pptx.glow.yellow10	أصفر، 10 نقاط
+pptx.reflection.none	بدون انعكاس
+pptx.reflection.tight	انعكاس ملاصق
+pptx.reflection.half	انعكاس نصفي
+pptx.reflection.full	انعكاس كامل
+pptx.soft-edge.none	بدون حواف ناعمة
+pptx.soft-edge.1pt	1 نقطة
+pptx.soft-edge.2-5pt	2.5 نقطة
+pptx.soft-edge.5pt	5 نقاط
+pptx.soft-edge.10pt	10 نقاط
+pptx.soft-edge.25pt	25 نقطة
+pptx.soft-edge.50pt	50 نقطة
+pptx.bevel.none	بدون حواف مائلة
+pptx.bevel.circle	دائرة
+pptx.bevel.relaxed-inset	تضمين مريح
+pptx.bevel.slope	منحدر
+pptx.bevel.cross	صليب
+pptx.bevel.angle	زاوية
+pptx.bevel.soft-round	مستدير ناعم
+pptx.bevel.convex	محدب
+pptx.bevel.cool-slant	ميل بارد
+pptx.bevel.hard-edge	حافة صلبة
+pptx.bevel.art-deco	آرت ديكو
+pptx.3d-rotation.none	بدون تدوير
+pptx.3d-rotation.isometric-right-up	متساوي القياس: يمين لأعلى
+pptx.3d-rotation.isometric-left-up	متساوي القياس: يسار لأعلى
+pptx.3d-rotation.isometric-top-up	متساوي القياس: أعلى لأعلى
+pptx.3d-rotation.off-axis-1-top	محور خارج 1: أعلى
+pptx.3d-rotation.off-axis-1-left	محور خارج 1: يسار
+pptx.3d-rotation.off-axis-1-right	محور خارج 1: يمين
+pptx.3d-rotation.perspective-front	منظور: من الأمام
+pptx.3d-rotation.perspective-above	منظور: من الأعلى
+pptx.3d-rotation.perspective-below	منظور: من الأسفل
+pptx.3d-rotation.perspective-left	منظور: من اليسار
+pptx.3d-rotation.perspective-right	منظور: من اليمين
+pptx.3d-rotation.oblique-top-left	مائل: أعلى اليسار
+pptx.3d-rotation.oblique-top-right	مائل: أعلى اليمين
+pptx.3d-depth.none	بدون عمق
+pptx.3d-depth.10pt	10 نقاط
+pptx.3d-depth.20pt	20 نقطة
+pptx.3d-depth.36pt	36 نقطة
+pptx.3d-depth.72pt	72 نقطة
+table.new.2x2	صفان × عمودان
+table.new.3x3	3 صفوف × 3 أعمدة
+table.new.3x4	3 صفوف × 4 أعمدة
+table.new.4x4	4 صفوف × 4 أعمدة
+table.new.5x5	5 صفوف × 5 أعمدة
+table.new.6x4	6 صفوف × 4 أعمدة
+table.insert-above	إدراج صف أعلى
+table.insert-below	إدراج صف أسفل
+table.insert-left	إدراج عمود إلى اليسار
+table.insert-right	إدراج عمود إلى اليمين
+table.remove-row	حذف الصف
+table.remove-column	حذف العمود
+table.borders	الحدود
+table.borders.all	كل الحدود
+table.borders.none	بدون حدود
+table.borders.outside	الحدود الخارجية
+table.borders.inside	الحدود الداخلية
+table.borders.top	الحد العلوي
+table.borders.bottom	الحد السفلي
+table.borders.left	الحد الأيسر
+table.borders.right	الحد الأيمن
+table.borders.diagonal-down	حد قطري هابط
+table.borders.diagonal-up	حد قطري صاعد
+table.borders.weight	السُّمك
+table.borders.0-5pt	0.5 نقطة
+table.borders.1pt	1 نقطة
+table.borders.1-5pt	1.5 نقطة
+table.borders.2-25pt	2.25 نقطة
+table.borders.3pt	3 نقاط
+table.borders.4-5pt	4.5 نقطة
+table.borders.6pt	6 نقاط
+table.borders.color	اللون
+table.borders.black	أسود
+table.borders.white	أبيض
+table.borders.red	أحمر
+table.borders.blue	أزرق
+table.borders.yellow	أصفر
+table.borders.green	أخضر
+transition.cut	قطع
+transition.fade	تلاشٍ
+transition.push	دفع
+transition.wipe	مسح
+transition.split	انقسام
+transition.cover	تغطية
+transition.pull	كشف
+transition.randomBar	أشرطة عشوائية
+transition.circle	شكل
+transition.dissolve	تذويب
+transition.zoom	تكبير
+transition.vortex	دوامة
+transition.ripple	تموّج
+transition.glitter	بريق
+transition.wheel	عجلة
+transition.duration.500	المدة: 0.5 ث
+transition.duration.1000	المدة: 1 ث
+transition.duration.2000	المدة: 2 ث
+transition.after.none	عدم الانتقال تلقائيًا
+transition.after.0	الانتقال تلقائيًا بعد 0 ث
+transition.after.1000	الانتقال تلقائيًا بعد 1 ث
+transition.after.5000	الانتقال تلقائيًا بعد 5 ث
+transition.after.10000	الانتقال تلقائيًا بعد 10 ث
+cap.flat	مسطح
+cap.round	دائري
+cap.square	مربع
+compound.single	مفرد
+compound.double	مزدوج
+compound.thick-thin	سميك ورفيع
+compound.thin-thick	رفيع وسميك
+compound.triple	ثلاثي
+end.none	بدون
+end.triangle	سهم مثلثي
+end.arrow	سهم مفتوح
+end.stealth	سهم خفي
+end.diamond	سهم معيّن
+end.oval	سهم بيضاوي
+end.width	العرض
+end.length	الطول
+end.width.small	صغير
+end.width.medium	متوسط
+end.width.large	كبير
+end.length.small	صغير
+end.length.medium	متوسط
+end.length.large	كبير
+order.front	إحضار إلى الأمام
+order.forward	تقديم للأمام
+order.backward	إرسال للخلف
+order.back	إرسال إلى الخلف
+arrange.left	محاذاة لليسار
+arrange.center	توسيط
+arrange.right	محاذاة لليمين
+arrange.top	محاذاة للأعلى
+arrange.middle	محاذاة للوسط
+arrange.bottom	محاذاة للأسفل
+fill.gradient.0	من الأزرق إلى الأبيض، 0°
+fill.gradient.90	من الأزرق إلى الأبيض، 90°
+fill.gradient.180	من الأزرق إلى الأبيض، 180°
+fill.gradient.270	من الأزرق إلى الأبيض، 270°
+fill.path.circle	من الأزرق إلى الأبيض من المركز، دائرة
+fill.path.rect	من الأزرق إلى الأبيض من المركز، مستطيل
+fill.path.shape	من الأزرق إلى الأبيض من المركز، شكل
+pptx.chrome.clear-all-formatting	مسح كل التنسيقات (⌘\)
+pptx.chrome.name-sec-s	{name} · {sec} ث
+pptx.chrome.count-shapes-selected	تم تحديد {count} شكلًا
+pptx.chrome.pattern-preset	نقش ({preset})
+pptx.chrome.slide-index	الشريحة {index}
+pptx.grid-view.slide-n	الشريحة {n}
+pptx.timing-panel.transition-timing-slide-index	توقيت انتقال الشريحة {index}
+pptx.copy-slide	نسخ الشريحة
+pptx.cut-slide	قص الشريحة
+pptx.paste-slide	لصق الشريحة
+xlsx.new-note	ملاحظة جديدة
+xlsx.note-edit	تحرير الملاحظة
+xlsx.note-delete	حذف الملاحظة
+xlsx.clear-comments	مسح التعليقات والملاحظات
+pptx.animation.preview	معاينة
+pptx.animation.play-all	تشغيل الكل
+pptx.animation.entrance	الدخول
+pptx.animation.emphasis	التأكيد
+pptx.animation.exit	الخروج
+pptx.animation.in.appear	ظهور
+pptx.animation.in.fade	تلاشٍ
+pptx.animation.in.fly-bottom	طيران للداخل (من الأسفل)
+pptx.animation.in.fly-left	طيران للداخل (من اليسار)
+pptx.animation.in.fly-right	طيران للداخل (من اليمين)
+pptx.animation.in.fly-top	طيران للداخل (من الأعلى)
+pptx.animation.in.float	طفو للداخل
+pptx.animation.in.float-down	طفو للداخل (للأسفل)
+pptx.animation.in.wipe	مسح
+pptx.animation.in.wipe-bottom	مسح (من الأسفل)
+pptx.animation.in.wipe-left	مسح (من اليسار)
+pptx.animation.in.wipe-right	مسح (من اليمين)
+pptx.animation.in.wipe-top	مسح (من الأعلى)
+pptx.animation.in.zoom	تكبير
+pptx.animation.in.replay	إعادة التشغيل
+pptx.animation.em.spin	دوران
+pptx.animation.em.grow	تكبير/تصغير
+pptx.animation.out.disappear	اختفاء
+pptx.animation.out.fade	تلاشٍ
+pptx.animation.out.fly-bottom	طيران للخارج (إلى الأسفل)
+pptx.animation.out.fly-left	طيران للخارج (إلى اليسار)
+pptx.animation.out.fly-right	طيران للخارج (إلى اليمين)
+pptx.animation.out.fly-top	طيران للخارج (إلى الأعلى)
+pptx.animation.out.float	طفو للخارج
+pptx.animation.out.float-up	طفو للخارج (للأعلى)
+pptx.animation.out.wipe	مسح
+pptx.animation.out.wipe-bottom	مسح (إلى الأسفل)
+pptx.animation.out.wipe-left	مسح (إلى اليسار)
+pptx.animation.out.wipe-right	مسح (إلى اليمين)
+pptx.animation.out.wipe-top	مسح (إلى الأعلى)
+pptx.animation.out.zoom	تكبير
+pptx.animation.out.rewind	إرجاع
+pptx.animation.start	البدء
+pptx.animation.start.click	عند النقر
+pptx.animation.start.with	مع السابق
+pptx.animation.start.after	بعد السابق
+pptx.animation.duration	المدة
+pptx.animation.duration.500	0.5 ثانية
+pptx.animation.duration.1000	ثانية واحدة
+pptx.animation.duration.2000	ثانيتان
+pptx.animation.delay	التأخير
+pptx.animation.delay.0	بدون
+pptx.animation.delay.500	0.5 ثانية
+pptx.animation.delay.1000	ثانية واحدة
+pptx.animation.delay.2000	ثانيتان
+pptx.animation.repeat	التكرار
+pptx.animation.repeat.none	بدون
+pptx.animation.repeat.2	2
+pptx.animation.repeat.3	3
+pptx.animation.repeat.4	4
+pptx.animation.repeat.5	5
+pptx.animation.repeat.10	10
+pptx.animation.repeat.until-click	حتى النقر التالي
+pptx.animation.repeat.until-end	حتى نهاية الشريحة
+pptx.animation.autoreverse	عكس تلقائي
+pptx.animation.rewind	الرجوع عند انتهاء التشغيل
+pptx.animation.smooth	السلاسة
+pptx.animation.smooth.none	بدون (خطي)
+pptx.animation.smooth.start	بداية سلسة (50%)
+pptx.animation.smooth.end	نهاية سلسة (50%)
+pptx.animation.smooth.both	كلاهما (البداية والنهاية)
+pptx.animation.smooth-start	بداية سلسة
+pptx.animation.smooth-end	نهاية سلسة
+pptx.animation.after	بعد الحركة
+pptx.animation.after.hold	الإبقاء على الظهور
+pptx.animation.after.hide	إخفاء بعد الحركة
+pptx.animation.after.dim	التعتيم بلون
+pptx.animation.after.hide-next	إخفاء عند النقر التالي
+pptx.animation.remove	إزالة الحركة
+pptx.animation.order.earlier	نقل للأسبق
+pptx.animation.order.later	نقل للاحق
+pptx.animation.trigger	المحفّز
+pptx.animation.trigger.click	عند النقر على
+pptx.animation.trigger.bookmark	عند الإشارة المرجعية
+pptx.animation.trigger.none	بدون
+pptx.chrome.change-shape	تغيير الشكل
+pptx.paste-slide-keep	لصق الشريحة (الاحتفاظ بتنسيق المصدر)
+table.distribute-rows	توزيع الصفوف
+table.distribute-columns	توزيع الأعمدة
+background.apply-all	تطبيق على الكل
+pptx.header-footer	الترويسة والتذييل…
+pptx.header-footer.slide-number	رقم الشريحة
+pptx.header-footer.don-t-show-title-slide	عدم العرض في شريحة العنوان
+pptx.notes-marks-panel.apply-all	تطبيق على الكل
+pptx.animation.add	إضافة حركة
+pptx.animation.pane	جزء الحركات
+pptx.animation.path	مسار الحركة
+pptx.animation.path.down	خط (للأسفل)
+pptx.animation.path.left	خط (لليسار)
+pptx.animation.path.right	خط (لليمين)
+pptx.animation.path.up	خط (للأعلى)
+pptx.animation.other	تأثير آخر
+pptx.animation.options-dialog	خيارات التأثير…
+pptx.animation.panel.effect	التأثير
+pptx.animation.panel.timing	التوقيت
+pptx.menu.animation	الحركة
+pptx.animation-ui.there-no-animations-slide	لا توجد حركات في هذه الشريحة.
+pptx.selection-pane.shape-n	الشكل {n}
+pptx.animation-ui.animation-pane	جزء الحركات
+pptx.chart-data.cannot-open-chart-data	تعذّر فتح بيانات المخطط
+pptx.chart-data.cannot-apply-chart-data	تعذّر تطبيق بيانات المخطط
+pptx.selection-pane	جزء التحديد
+pptx.selection-pane.hide	إخفاء
+pptx.selection-pane.rename	إعادة التسمية
+pptx.selection-pane.show-all	إظهار الكل
+pptx.selection-pane.hide-all	إخفاء الكل
+pptx.selection-pane.selection-pane	جزء التحديد
+pptx.selection-pane.no-shapes-slide	لا توجد أشكال في هذه الشريحة
+align.distributed	موزّع
+background.hide-graphics	إخفاء رسومات الخلفية
+pptx.notes-marks-panel.update-automatically	التحديث تلقائيًا
+pptx.link	ارتباط…
+pptx.links.links-text-table-cells-not	الارتباطات في النص داخل خلايا الجدول غير مدعومة بعد
+pptx.links.web-page-file	صفحة ويب أو ملف
+pptx.links.place-document	ضع في هذا المستند
+pptx.links.address	العنوان
+pptx.links.first-slide	الشريحة الأولى
+pptx.links.last-slide	الشريحة الأخيرة
+pptx.links.previous-slide	الشريحة السابقة
+pptx.links.last-slide-viewed	آخر شريحة تم عرضها
+pptx.links.end-show	إنهاء العرض
+pptx.links.remove-link	إزالة الارتباط
+pptx.links.hyperlink	ارتباط تشعبي
+pptx.slide-size.landscape	اتجاه الشريحة: أفقي
+pptx.slide-size.portrait	اتجاه الشريحة: عمودي
+pptx.size-panel.keep	الاحتفاظ
+pptx.size-panel.maximize	تكبير إلى الحد الأقصى
+pptx.size-panel.ensure-fit	ضمان الملاءمة
+pptx.size-panel.shapes-scaled-fill-new-size	يتم قياس الأشكال لتملأ الحجم الجديد
+pptx.size-panel.shapes-scaled-fit-new-size	يتم قياس الأشكال لتلائم الحجم الجديد
+pptx.theme-colors	ألوان السمة والخطوط…
+pptx.theme.palette	لوحة ألوان السمة
+pptx.theme.palette-selected	تطبيق ألوان السمة على الشرائح المحددة
+pptx.theme.palette.office	Office (قياسي)
+pptx.theme.palette.office_2013_2022	Office 2013 - 2022
+pptx.theme.palette.aspect	الجانب
+pptx.theme.palette.apex	Apex
+pptx.theme.palette.slate	الأردواز
+pptx.theme.palette.median	الوسيط
+pptx.theme.palette.orient	أورينت
+pptx.theme.palette.blue	أزرق II
+pptx.theme.save-theme	حفظ السمة الحالية...
+pptx.theme.effects	تأثيرات السمة
+pptx.theme.effects.office	Office (قياسي)
+pptx.theme.effects.office-2007-2010	Office 2007 - 2010
+pptx.theme.effects.metro	Metro
+pptx.theme.effects.aspect	الجانب
+pptx.theme.effects.apex	Apex
+pptx.theme.effects.slate	الأردواز
+pptx.theme.effects.median	الوسيط
+pptx.theme.effects.glossy	لامع
+pptx.theme.effects.bubbles	فقاعات
+pptx.theme.effects.shadow	الظل
+pptx.theme-panel.file-has-no-theme-colors	لا تحتوي هذه الملف على ألوان سمة
+pptx.theme-panel.enter-colors-rrggbb	أدخل الألوان بالصيغة #RRGGBB
+pptx.theme-panel.text-background-dark-1	النص/الخلفية - داكن 1
+pptx.theme-panel.text-background-light-1	النص/الخلفية - فاتح 1
+pptx.theme-panel.text-background-dark-2	النص/الخلفية - داكن 2
+pptx.theme-panel.text-background-light-2	النص/الخلفية - فاتح 2
+pptx.theme-panel.followed-hyperlink	ارتباط تشعبي تمت زيارته
+pptx.theme-panel.heading-font-latin	خط العناوين (لاتيني)
+pptx.theme-panel.heading-font-east-asian	خط العناوين (آسيوي شرقي)
+pptx.theme-panel.body-font-latin	خط النص الأساسي (لاتيني)
+pptx.theme-panel.body-font-east-asian	خط النص الأساسي (آسيوي شرقي)
+pptx.theme-panel.theme-colors-fonts	ألوان السمة والخطوط
+chart.type.column	أعمدة متجمعة
+chart.type.column-stacked	أعمدة مكدّسة
+chart.type.column-percent	أعمدة مكدّسة 100%
+chart.type.bar	أشرطة متجمعة
+chart.type.bar-stacked	أشرطة مكدّسة
+chart.type.bar-percent	أشرطة مكدّسة 100%
+chart.type.line	خطي
+chart.type.area	مساحي
+chart.type.area-stacked	مساحي مكدّس
+chart.type.pie	دائري
+chart.type.doughnut	حلقي
+chart.type.scatter	مبعثر
+chart.type.scatter-smooth	مبعثر بخطوط ناعمة
+chart.type.bubble	فقاعي
+pptx.chrome.chart-type	نوع المخطط
+pptx.chrome.change-chart-type	تغيير نوع المخطط
+pptx.chart-panel.type-combo-chart-cannot-changed	لا يمكن تغيير نوع المخطط المركب
+pptx.chart-panel.chart-type-cannot-changed	لا يمكن تغيير نوع هذا المخطط
+pptx.misc.cannot-convert-between-axis-charts	لا يمكن التحويل بين المخططات ذات المحاور والمخططات الدائرية
+pptx.chart-panel.cannot-convert-between-charts	لا يمكن التحويل بين مخططات من أنواع مختلفة
+pptx.chrome.slice-angle	زاوية الشريحة
+pptx.chrome.angle-first-slice	زاوية الشريحة الأولى
+pptx.chrome.hole-size	حجم الفتحة
+pptx.chrome.doughnut-hole-size	حجم فتحة الحلقة
+pptx.chrome.bubble-size	حجم الفقاعة
+pptx.chrome.bubble-size-scale	حجم الفقاعة (المقياس)
+pptx.chrome.smooth-lines	خطوط ناعمة
+pptx.clips.cannot-played-here	لا يمكن تشغيل هذا هنا
+pptx.clips.file-cannot-inserted	لا يمكن إدراج هذا الملف
+pptx.clips.web-format-unsupported	تنسيق الملف هذا غير مدعوم. يرجى استخدام نسخة سطح المكتب من ibisOffice.
+pptx.clips.web-playback-failed	تعذّر على المتصفح تشغيله ({reason})
+pptx.misc.play	تشغيل
+pptx.slideshow.swap-displays	تبديل الشاشات
+bullet.type.disc	قرص
+bullet.type.circle	دائرة
+bullet.type.square	مربع
+bullet.type.box	صندوق
+bullet.type.diamond	معيّن
+bullet.type.arrow	سهم
+bullet.type.dash	شرطة
+bullet.type.star	نجمة
+bullet.type.starOutline	نجمة مخططة
+bullet.type.checkHeavy	علامة اختيار عريضة
+bullet.type.fourDiamonds	أربعة معينات
+bullet.type.sparkle	ومضة
+bullet.type.arrowRight	سهم لليمين
+bullet.type.diamondOutline	معيّن مخطط
+bullet.type.check	علامة اختيار
+number.type.arabicPeriod	1. 2. 3.
+number.type.arabicParenR	1) 2) 3)
+number.type.alphaLcPeriod	أ. ب. ت.
+number.type.alphaUcPeriod	A. B. C.
+number.type.alphaLcParenR	أ) ب) ت)
+number.type.romanLcPeriod	i. ii. iii.
+number.type.romanUcPeriod	I. II. III.
+pptx.numbering.start-at	البدء من
+pptx.numbering.start-at-1	البدء من 1
+pptx.numbering.start-at-2	البدء من 2
+pptx.numbering.start-at-3	البدء من 3
+pptx.numbering.start-at-4	البدء من 4
+pptx.numbering.start-at-5	البدء من 5
+pptx.numbering.start-at-10	البدء من 10
+pptx.numbering.options	خيارات التعداد النقطي والترقيم...
+pptx.index-fields.bullets	التعداد النقطي
+pptx.chrome.bullet-symbol	رمز التعداد
+pptx.chrome.numbering	الترقيم
+pptx.chrome.numbering-style	نمط الترقيم
+pptx.size-panel.first-slide-number	رقم الشريحة الأولى
+pptx.size-panel.enter-whole-number-0-9999	أدخل عددًا صحيحًا من 0 إلى 9999 لرقم الشريحة الأولى
+pptx.action-buttons	أزرار الإجراءات
+pptx.action.previous	رجوع أو السابق
+pptx.action.next	تقدّم أو التالي
+pptx.action.first	البداية
+pptx.action.last	النهاية
+pptx.action.home	الصفحة الرئيسية
+pptx.action.return	عودة
+pptx.action.help	مساعدة
+pptx.action.information	معلومات
+pptx.action.document	مستند
+pptx.action.sound	صوت
+pptx.action.movie	فيلم
+pptx.action.blank	مخصص
+pptx.frame-panel.lock-aspect-ratio	قفل نسبة الأبعاد
+pptx.default-shape	تعيين كشكل افتراضي (خط)
+pptx.editing.set-default-shape-line	تعيين كشكل الافتراضي (خط)
+pptx.export-slide-png	تصدير الشريحة الحالية كصورة…
+pptx.export-all-slides-png	تصدير كل الشرائح كصور…
+pptx.export-gif	تصدير كصورة GIF متحركة…
+pptx.export-ppsx	عرض شرائح PowerPoint (.ppsx)
+pptx.export-potx	قالب PowerPoint (.potx)
+pptx.export-thmx	سمة Office (.thmx)
+pptx.new-from-template	جديد من قالب...
+pptx.outline-view	عرض المخطط
+pptx.notes-page-view	صفحة الملاحظات
+pptx.thumbnails-view	الصور المصغرة
+pptx.outline.untitled	(شريحة بلا عنوان)
+pptx.replace-fonts	استبدال الخطوط…
+pptx.replace-fonts.with	بـ
+pptx.replace-fonts.replace	استبدال بـ
+pptx.replace-fonts.fonts-used-presentation	الخطوط المستخدمة في العرض التقديمي
+pptx.replace-fonts.replaced-fonts-n-location-s	تم استبدال الخطوط في {n} موقعًا
+pptx.replace-fonts.font-replace-was-not-found	لم يُعثر على الخط المراد استبداله
+pptx.table-style-options	خيارات نمط الجدول
+pptx.table-style	نمط الجدول
+pptx.table-style.none	بدون نمط
+pptx.table-style.grid	شبكة الجدول
+pptx.table-style.medium2-accent1	نمط متوسط 2 - التمييز 1
+pptx.table-style.medium1	نمط متوسط 1
+pptx.table-style.medium1-accent1	نمط متوسط 1 - التمييز 1
+pptx.table-style.light1	نمط فاتح 1
+pptx.table-style.light1-accent1	نمط فاتح 1 - التمييز 1
+pptx.table-style.dark1	نمط داكن 1
+pptx.table-style.dark1-accent1	نمط داكن 1 - التمييز 1
+transition.effect-options	خيارات التأثير
+transition.dir.down	من الأسفل
+transition.dir.left	من اليسار
+transition.dir.right	من اليمين
+transition.dir.up	من الأعلى
+transition.dir.split-in	عمودي للداخل
+transition.dir.split-out	عمودي للخارج
+transition.dir.horz-in	أفقي للداخل
+transition.dir.horz-out	أفقي للخارج
+transition.dir.horz	أفقي
+transition.dir.vert	عمودي
+transition.dir.in	للداخل
+transition.dir.out	للخارج
+transition.dir.spokes-1	شعاع واحد
+transition.dir.spokes-2	شعاعان
+transition.dir.spokes-3	3 أشعة
+transition.dir.spokes-4	4 أشعة
+transition.dir.spokes-8	8 أشعة
+pptx.show-settings-actions	إدخال إعدادات عرض الشرائح
+pptx.show-settings.apply	تطبيق
+pptx.show-settings.cancel	إلغاء
+pptx.show-panel.set-up-slide-show	إعداد عرض الشرائح
+pptx.show.type	نوع العرض
+pptx.show-panel.presented-speaker-full-screen	● يقدّمه متحدث (ملء الشاشة)
+pptx.show-panel.presented-speaker-full-screen-2	يقدّمه متحدث (ملء الشاشة)
+pptx.show-panel.browsed-individual-window	● يتصفحه فرد (نافذة)
+pptx.show-panel.browsed-individual-window-2	يتصفحه فرد (نافذة)
+pptx.show-panel.browsed-kiosk-full-screen	● يتصفحه الجمهور في كشك (ملء الشاشة)
+pptx.show-panel.browsed-kiosk-full-screen-2	يتصفحه الجمهور في كشك (ملء الشاشة)
+pptx.show-panel.show-slides	عرض الشرائح
+pptx.show-panel.all	● الكل
+pptx.show-panel.all-2	الكل
+pptx.show-panel.from	● من
+pptx.show-panel.from-2	من
+pptx.animation-ui.from	من
+pptx.show-panel.to	إلى
+pptx.show-panel.show-options	خيارات العرض
+pptx.show-panel.loop-continuously-until-esc	☑ التكرار المستمر حتى 'Esc'
+pptx.show-panel.loop-continuously-until-esc-2	التكرار المستمر حتى 'Esc'
+pptx.show-panel.show-without-animation	☑ العرض بدون حركة
+pptx.show-panel.show-without-animation-2	العرض بدون حركة
+pptx.show-panel.show-without-narration	☑ العرض بدون تعليق صوتي
+pptx.show-panel.show-without-narration-2	العرض بدون تعليق صوتي
+pptx.show-panel.use-timings	☑ استخدام التوقيتات
+pptx.show-panel.use-timings-2	استخدام التوقيتات
+pptx.show-panel.please-enter-valid-slide-number	يرجى إدخال رقم شريحة صالح (1 أو أكبر)
+pptx.misc.pause	إيقاف مؤقت
+pptx.slideshow.reset	إعادة تعيين
+pptx.animation.options	خيارات التأثير
+pptx.animation.options.tooltip	خيارات التأثير
+pptx.animation.painter	فرشاة الحركة
+pptx.animation.painter.tooltip	فرشاة الحركة (نسخ الحركات ولصقها)
+pptx.animation.opt.fly-bottom	من الأسفل
+pptx.animation.opt.fly-left	من اليسار
+pptx.animation.opt.fly-right	من اليمين
+pptx.animation.opt.fly-top	من الأعلى
+pptx.animation.opt.float-up	طفو للأعلى
+pptx.animation.opt.float-down	طفو للأسفل
+pptx.animation.opt.wipe-bottom	من الأسفل
+pptx.animation.opt.wipe-left	من اليسار
+pptx.animation.opt.wipe-right	من اليمين
+pptx.animation.opt.wipe-top	من الأعلى
+pptx.animation.opt.spin-360-cw	360° باتجاه عقارب الساعة
+pptx.animation.opt.spin-360-ccw	360° عكس اتجاه عقارب الساعة
+pptx.animation.opt.spin-180	نصف دوران (180°)
+pptx.animation.opt.spin-720	دورانان (720°)
+pptx.animation.opt.scale-150	أكبر (150%)
+pptx.animation.opt.scale-200	ضعفان (200%)
+pptx.animation.opt.scale-50	أصغر (50%)
+pptx.animation.opt.scale-25	صغير جدًا (25%)
+pptx.animation.opt.path-down	لأسفل
+pptx.animation.opt.path-left	لليسار
+pptx.animation.opt.path-right	لليمين
+pptx.animation.opt.path-up	لأعلى
+pptx.alt-text	النص البديل…
+pptx.alt-text.title	العنوان
+pptx.alt-text.description	الوصف
+pptx.alt-text.hint	أدخل وصفًا للصورة أو الشكل لتقرأه برامج قراءة الشاشة.
+pptx.alt-text.decorative	وضع علامة كزخرفي
+pptx.alt-text.decorative.hint	لا تحتاج الكائنات الزخرفية إلى وصف، وتتجاهلها برامج قراءة الشاشة.
+pptx.alt-text.apply	تطبيق
+pptx.misc.laser-pointer	مؤشر ليزر
+pptx.misc.pen	قلم
+pptx.misc.highlighter	قلم تمييز
+pptx.misc.eraser	ممحاة
+pptx.misc.clear-all-ink-slide	مسح كل الحبر في الشريحة
+pptx.slideshow.see-all-slides	عرض كل الشرائح
+pptx.misc.see-all-slides	عرض كل الشرائح
+pptx.grid-view.slide-sorter	فارز الشرائح
+pptx.grid-view.n-slides	{n} شرائح
+pptx.gridlines	خطوط الشبكة
+pptx.guides	الأدلة
+pptx.snap-to-grid	المحاذاة إلى الشبكة
+pptx.snap-to-shape	المحاذاة إلى الشكل
+pptx.animation.copy	فرشاة الحركة (نسخ)
+pptx.animation.paste	فرشاة الحركة (لصق)
+pptx.animation.copied	تم نسخ فرشاة الحركة
+pptx.animation.pasted	تم لصق فرشاة الحركة
+pptx.mark-as-final	وضع علامة كنهائي
+pptx.read-only-recommended	يُوصى بالقراءة فقط
+pptx.infobar.final.title	تم وضع علامة كنهائي
+pptx.infobar.final.message	وضع المؤلف علامة "نهائي" على هذا العرض التقديمي لتقليل التحرير.
+pptx.infobar.final.edit-anyway	التحرير على أي حال
+pptx.infobar.legacy.title	[وضع التوافق] (PowerPoint 97-2003)
+pptx.infobar.legacy.message	فُتح هذا العرض التقديمي بالتنسيق القديم (وضع التوافق). حوّله إلى التنسيق الحالي لاستخدام جميع الميزات الجديدة.
+pptx.infobar.legacy.convert	التحويل إلى أحدث تنسيق
+pptx.infobar.readonly.title	يُوصى بالقراءة فقط
+pptx.infobar.readonly.message	يطلب المؤلف فتح هذا العرض التقديمي للقراءة فقط ما لم تكن بحاجة إلى إجراء تغييرات.
+pptx.infobar.readonly.enable-editing	تمكين التحرير
+pptx.properties-panel.presentation-properties	خصائص العرض التقديمي
+pptx.properties-panel.slides	الشرائح
+pptx.properties-panel.shapes	الأشكال
+pptx.properties-panel.notes	الملاحظات
+pptx.properties-panel.sections	المقاطع
+pptx.properties-panel.custom-properties	خصائص مخصصة
+pptx.properties-panel.created	تاريخ الإنشاء
+pptx.properties-panel.modified	تاريخ التعديل
+pptx.properties-panel.author	المؤلف
+pptx.properties-panel.subject	الموضوع
+pptx.properties-panel.fonts-section	الخطوط
+pptx.properties-panel.embed-fonts	تضمين الخطوط في الملف
+pptx.inspect-document	فحص العرض التقديمي…
+pptx.inspect-panel.inspect-presentation	فحص العرض التقديمي
+pptx.inspect-panel.inspect-presentation-personal	افحص العرض التقديمي بحثًا عن معلومات شخصية ومحتوى مخفي، ثم أزلها.
+pptx.inspect-panel.document-properties-personal	خصائص المستند والمعلومات الشخصية
+pptx.inspect-panel.removed-document-properties	تمت إزالة خصائص المستند والمعلومات الشخصية.
+pptx.inspect-panel.no-document-properties-personal	لم يُعثر على خصائص مستند أو معلومات شخصية.
+pptx.inspect-panel.removed-all-comments	تمت إزالة جميع التعليقات.
+pptx.inspect-panel.no-comments-were-found	لم يُعثر على تعليقات.
+pptx.inspect-panel.presentation-notes	ملاحظات العرض التقديمي
+pptx.inspect-panel.removed-all-presentation-notes	تمت إزالة جميع ملاحظات العرض التقديمي.
+pptx.inspect-panel.no-presentation-notes-were-found	لم يُعثر على ملاحظات في العرض التقديمي.
+pptx.inspect-panel.hidden-slides	الشرائح المخفية
+pptx.inspect-panel.removed-hidden-slides	تمت إزالة الشرائح المخفية.
+pptx.inspect-panel.no-hidden-slides-were-found	لم يُعثر على شرائح مخفية.
+pptx.inspect-panel.off-slide-content	محتوى خارج الشريحة
+pptx.inspect-panel.removed-off-slide-content	تمت إزالة المحتوى الخارج عن الشريحة.
+pptx.inspect-panel.no-off-slide-objects-were	لم يُعثر على كائنات خارج الشريحة.
+pptx.inspect.remove-all	إزالة الكل
+pptx.inspect-panel.reinspect	إعادة الفحص
+pptx.inspect-panel.reinspection-complete	اكتملت إعادة الفحص.
+pptx.accessibility-panel.accessibility	إمكانية الوصول
+pptx.accessibility-panel.check-presentation-accessibility	تحقّق من مشكلات إمكانية الوصول في العرض التقديمي لضمان سهولة قراءته للجميع.
+pptx.accessibility-panel.no-accessibility-issues-found	لم يُعثر على مشكلات في إمكانية الوصول.
+pptx.accessibility-panel.all-images-have-alternative-text	جميع الصور لها نص بديل، والجداول لها صفوف ترويسة، والشرائح لها عناوين.
+pptx.slide.add-hidden-title	إضافة عنوان مخفي للشريحة
+pptx.accessibility-panel.add-hidden-title	إضافة عنوان مخفي
+pptx.links.screentip	تلميح الشاشة
+pptx.links.screentip-text	نص تلميح الشاشة
+pptx.reading-order	ترتيب القراءة
+pptx.reading-order-pane.reading-order	ترتيب القراءة
+pptx.reading-order-pane.order-which-objects-will-read	الترتيب الذي ستقرأ به برامج قراءة الشاشة الكائنات، من الأعلى إلى الأسفل.
+pptx.reading-order-pane.decorative-skipped	زخرفي (يُتخطى)
+pptx.reading-order-pane.move-up-read-earlier	نقل لأعلى (يُقرأ مبكرًا)
+pptx.reading-order-pane.move-down-read-later	نقل لأسفل (يُقرأ لاحقًا)
+pptx.reading-order-pane.auto-order-top-bottom	ترتيب تلقائي (من الأعلى إلى الأسفل)
+pptx.reading-order-pane.automatically-orders-reading-order	يرتّب ترتيب القراءة تلقائيًا، مع وضع العنوان أولًا، ثم حسب موضع العناصر في الشريحة.
+pptx.reading-order-pane.selection-pane	جزء التحديد…
+pptx.reading-order-pane.open-selection-pane-manage-z	افتح جزء التحديد لإدارة ترتيب الطبقات والرؤية.
+pptx.accessibility-panel.check-reading-order	تحقّق من ترتيب القراءة
+pptx.accessibility-panel.check-reading-order-pane-ensure	تحقّق من جزء ترتيب القراءة لضمان عرض الكائنات بتسلسل منطقي لبرامج قراءة الشاشة.
+pptx.proofing-language	لغة التدقيق
+pptx.proofing-lang.ja-JP	اليابانية
+pptx.proofing-lang.en-US	الإنجليزية (الولايات المتحدة)
+pptx.proofing-lang.en-GB	الإنجليزية (المملكة المتحدة)
+pptx.proofing-lang.zh-CN	الصينية (المبسطة)
+pptx.proofing-lang.zh-TW	الصينية (التقليدية)
+pptx.proofing-lang.fr-FR	الفرنسية
+pptx.proofing-lang.de-DE	الألمانية
+pptx.proofing-lang.es-ES	الإسبانية
+pptx.proofing-lang.ko-KR	الكورية
+pptx.proofing-lang.it-IT	الإيطالية
+pptx.proofing-lang.none	عدم التحقق من اللغة
+transition.sound	الصوت
+transition.sound.none	[بدون صوت]
+transition.sound.applause	تصفيق
+transition.sound.arrow	سهم
+transition.sound.bomb	قنبلة
+transition.sound.breeze	نسيم
+transition.sound.camera	كاميرا
+transition.sound.cash-register	آلة تسجيل النقود
+transition.sound.chime	رنين
+transition.sound.click	نقرة
+transition.sound.coin	عملة
+transition.sound.drum-roll	قرع طبول
+transition.sound.explosion	انفجار
+transition.sound.hammer	مطرقة
+transition.sound.laser	ليزر
+transition.sound.push	دفع
+transition.sound.suction	شفط
+transition.sound.typewriter	آلة كاتبة
+transition.sound.voltage	جهد كهربائي
+transition.sound.wind	رياح
+transition.sound.stop	[إيقاف الصوت السابق]
+transition.sound.loop	تكرار حتى الصوت التالي
+pptx.chrome.transition-effect-options	خيارات تأثير الانتقال
+pptx.chrome.effect-options	خيارات التأثير
+pptx.chrome.transition-sound	صوت الانتقال
+pptx.editing.sound	الصوت
+pptx.chrome.picture-color	لون الصورة
+pptx.chrome.brightness-contrast	السطوع والتباين
+pptx.chrome.artistic-effects	التأثيرات الفنية
+pptx.custom-format.borders	الحدود
+pptx.chrome.table-styles	أنماط الجدول
+pptx.chrome.table-style-options	خيارات نمط الجدول
+pptx.clip.playback	التشغيل
+pptx.clip.play	تشغيل/إيقاف مؤقت
+pptx.clip.bar.play	تشغيل
+pptx.clip.bar.pause	إيقاف مؤقت
+pptx.clip.bar.seek	البحث
+pptx.clip.bar.back	العودة إلى البداية
+pptx.clip.bar.mute	كتم الصوت
+pptx.clip.bar.unmute	إلغاء الكتم
+pptx.clip.bar.volume	مستوى الصوت
+pptx.clip.bar.time	{current} / {total}
+pptx.clip.start	البدء
+pptx.clip.start.on-click	عند النقر
+pptx.clip.start.auto	تلقائيًا
+pptx.clip.volume	مستوى الصوت
+pptx.clip.volume.high	مرتفع
+pptx.clip.volume.medium	متوسط
+pptx.clip.volume.low	منخفض
+pptx.clip.volume.mute	كتم
+pptx.clip.loop	تكرار حتى الإيقاف
+pptx.clip.rewind	الرجوع بعد التشغيل
+pptx.clip.fullscreen	التشغيل بملء الشاشة
+pptx.clip.hide-stopped	إخفاء عند عدم التشغيل
+pptx.clip.hide-show	إخفاء أثناء العرض
+pptx.clip.play-across	التشغيل عبر الشرائح
+pptx.clip.background	التشغيل في الخلفية
+pptx.clip.poster	إطار الملصق
+pptx.clip.poster.from-file	صورة من ملف...
+pptx.clip.poster.reset	إعادة تعيين
+pptx.clip.trim	اقتصاص
+pptx.clip.trim.none	بدون اقتصاص
+pptx.clip.trim.start-1s	قص أول ثانية
+pptx.clip.trim.start-2s	قص أول ثانيتين
+pptx.clip.trim.start-5s	قص أول 5 ثوانٍ
+pptx.clip.trim.first-5s	أول 5 ثوانٍ فقط
+pptx.clip.trim.first-10s	أول 10 ثوانٍ فقط
+pptx.clip.fade	تلاشٍ
+pptx.clip.fade-in	تلاشٍ للداخل
+pptx.clip.fade-out	تلاشٍ للخارج
+pptx.clip.fade.none	بدون
+pptx.clip.fade.05s	0.5 ث
+pptx.clip.fade.1s	1.0 ث
+pptx.clip.fade.2s	2.0 ث
+pptx.clip.bookmarks	الإشارات المرجعية
+pptx.clip.bookmark.add	إضافة إشارة مرجعية
+pptx.clip.bookmark.clear	مسح كل الإشارات المرجعية
+pptx.video.styles	أنماط الفيديو
+pptx.video.shape	شكل الفيديو
+pptx.video.effects	تأثيرات الفيديو
+pptx.video.style.none	بدون نمط
+pptx.video.style.simple-white	إطار بسيط، أبيض
+pptx.video.style.simple-black	إطار بسيط، أسود
+pptx.video.style.rounded	مستطيل بزوايا مستديرة
+pptx.video.style.rounded-frame	إطار بزوايا مستديرة
+pptx.video.style.shadow	ظل خارجي
+pptx.video.style.reflection	انعكاس
+pptx.video.style.rounded-reflection	بزوايا مستديرة مع انعكاس
+pptx.video.style.rounded-shadow	بزوايا مستديرة مع ظل
+pptx.video.style.soft-edge	حافة ناعمة
+pptx.video.reset-effects	إعادة تعيين الفيديو
+pptx.insert.wordart	WordArt
+pptx.insert.wordart-styles	أنماط WordArt
+pptx.text.warp	التحويل
+pptx.text.wordart-styles	أنماط WordArt
+pptx.wordart.style1	التعبئة: أسود، النص 1
+pptx.wordart.style2	التعبئة: أزرق، التمييز 1، ظل
+pptx.wordart.style3	التعبئة: برتقالي، التمييز 2، مخطط
+pptx.wordart.style4	التعبئة: أبيض، المخطط: أسود
+pptx.wordart.style5	التعبئة: ذهبي، ظل
+pptx.wordart.style6	التعبئة: أزرق، المخطط: أبيض، ظل
+pptx.text.warp.none	بدون تحويل
+pptx.text.warp.plain	عادي
+pptx.text.warp.arch-up	قوس لأعلى
+pptx.text.warp.arch-down	قوس لأسفل
+pptx.text.warp.circle	دائرة
+pptx.text.warp.button	زر
+pptx.text.warp.curve-up	منحنى لأعلى
+pptx.text.warp.curve-down	منحنى لأسفل
+pptx.text.warp.wave1	موجة 1
+pptx.text.warp.wave2	موجة 2
+pptx.text.warp.double-wave1	موجة مزدوجة 1
+pptx.text.warp.inflate	انتفاخ
+pptx.text.warp.deflate	انكماش
+pptx.text.warp.stop	توقف
+pptx.text.warp.triangle	مثلث
+pptx.text.warp.triangle-inverted	مثلث مقلوب
+pptx.text.warp.chevron	شيفرون
+pptx.text.warp.chevron-inverted	شيفرون مقلوب
+pptx.text.warp.fade-right	تلاشٍ لليمين
+pptx.text.warp.fade-left	تلاشٍ لليسار
+pptx.text.warp.fade-up	تلاشٍ لأعلى
+pptx.text.warp.fade-down	تلاشٍ لأسفل
+pptx.insert.screenshot	لقطة شاشة
+pptx.insert.screenshot.available-windows	النوافذ المتاحة
+pptx.insert.screenshot.clipping	قص الشاشة…
+pptx.insert.screenshot.clipboard	لقطة شاشة من الحافظة
+pptx.insert.icon	أيقونات…
+pptx.icon-category.arrows	الأسهم والتنقل
+pptx.icon-category.business	الأعمال والمكتب
+pptx.icon-category.media	الوسائط والاتصال
+pptx.icon-category.symbols	الرموز والحالة
+pptx.icon.arrow-right	سهم لليمين
+pptx.icon.arrow-left	سهم لليسار
+pptx.icon.arrow-up	سهم لأعلى
+pptx.icon.arrow-down	سهم لأسفل
+pptx.icon.arrow-right-alt	سهم لليمين (رفيع)
+pptx.icon.turn-right	الانعطاف يمينًا
+pptx.icon.swap-horiz	تبديل أفقي
+pptx.icon.document	مستند
+pptx.icon.folder	مجلد
+pptx.icon.chart	مخطط
+pptx.icon.table	جدول
+pptx.icon.bar-chart	مخطط أعمدة
+pptx.icon.schedule	الجدول الزمني
+pptx.icon.edit	تحرير
+pptx.icon.save	حفظ
+pptx.icon.print	طباعة
+pptx.icon.search	بحث
+pptx.icon.image	صورة
+pptx.icon.movie	فيلم
+pptx.icon.music	موسيقى
+pptx.icon.camera	كاميرا
+pptx.icon.play	تشغيل
+pptx.icon.link	ارتباط
+pptx.icon.globe	كرة أرضية
+pptx.icon.chat	فقاعة محادثة
+pptx.icon.presentation	عرض تقديمي
+pptx.icon.check	علامة صح
+pptx.icon.close	إغلاق
+pptx.icon.add	إضافة
+pptx.icon.info	معلومات
+pptx.icon.help	مساعدة
+pptx.icon.settings	الإعدادات
+pptx.icon.palette	لوحة ألوان
+pptx.icon.lock	قفل
+pptx.icon.sparkle	ومضة
+pptx.icon.badge	شارة
+slideshow.ink.title	تعليقات الحبر
+slideshow.ink.prompt	هل تريد الاحتفاظ بتعليقات الحبر؟
+slideshow.ink.keep	الاحتفاظ
+slideshow.ink.discard	تجاهل
+pptx.insert.zoom	تكبير
+pptx.insert.slide-zoom	تكبير الشريحة…
+pptx.insert.section-zoom	تكبير المقطع…
+pptx.zoom.dialog.title	إدراج تكبير الشريحة
+pptx.zoom.dialog.prompt	حدّد الشريحة التي تريد التكبير إليها من الشريحة الحالية
+pptx.zoom.section.dialog.title	إدراج تكبير المقطع
+pptx.zoom.section.dialog.prompt	حدّد المقطع الذي تريد التكبير إليه من الشريحة الحالية
+pptx.zoom.summary.dialog.title	إدراج تكبير الملخص
+pptx.zoom.summary.dialog.prompt	حدّد الشرائح التي تريد تضمينها في تكبير الملخص
+pptx.insert.summary-zoom	تكبير الملخص...
+pptx.zoom.insert	إدراج
+pptx.zoom.cancel	إلغاء
+pptx.zoom.return-to-zoom	العودة إلى التكبير
+pptx.zoom.change-image	تغيير صورة التكبير...
+pptx.zoom.reset-image	إعادة تعيين صورة التكبير
+pptx.zoom.background	خلفية التكبير
+pptx.zoom.duration	المدة
+pptx.zoom.duration-500	0.50 ثانية
+pptx.zoom.duration-1000	ثانية واحدة
+pptx.zoom.duration-1500	1.50 ثانية
+pptx.zoom.duration-2000	2.00 ثانية
+pptx.zoom.duration-2500	2.50 ثانية
+pptx.chrome.radar	رادار
+pptx.chrome.filled-radar	رادار معبأ
+pptx.compat.recheck	إعادة الفحص
+pptx.compat.summary-hint	يفحص الميزات غير المدعومة في الإصدارات الأقدم من PowerPoint.
+pptx.compat.no-issues	لم يُعثر على مشكلات توافق.
+pptx.compat.clean-desc	هذا العرض التقديمي متوافق تمامًا مع الإصدارات الأقدم من PowerPoint.
+pptx.compat.significant-loss	فقدان كبير في الوظائف
+pptx.compat.minor-loss	فقدان طفيف في الدقة
+pptx.compat.media-title	وسائط مرتبطة (فيديو/صوت)
+pptx.compat.media-desc	لن تُشغَّل الوسائط على جهاز لا يحتوي على الملف المرتبط. قم بتضمينها لتُحمل مع العرض التقديمي.
+pptx.compat.svg-title	رسم SVG
+pptx.compat.svg-desc	صور SVG غير مدعومة في PowerPoint 2016 وما قبله، وستُحوَّل إلى صور نقطية أو تُفقد.
+pptx.compat.advanced-chart-title	نوع مخطط حديث
+pptx.compat.advanced-chart-desc	لا يمكن تحرير هذه المخططات في الإصدارات الأقدم من PowerPoint، وستظهر كصور ثابتة.
+pptx.compat.text-warp-title	تحويل نص WordArt
+pptx.compat.text-warp-desc	ستُحوَّل تحويلات النص إلى تأثيرات نص قياسية في الإصدارات الأقدم.
+pptx.compat.cust-geom-title	هندسة مخصصة
+pptx.compat.cust-geom-desc	قد تُقرَّب مسارات الأشكال المخصصة أو لا يمكن تحريرها في الإصدارات الأقدم.
+pptx.compat.effects-title	تأثيرات مرئية متقدمة (انعكاس/حافة ناعمة/تشطيب)
+pptx.compat.effects-desc	ستُبسَّط هذه التأثيرات المرئية أو تُزال في الإصدارات الأقدم.
+pptx.clip.captions	التسميات التوضيحية
+pptx.clip.caption.add	إدراج تسميات توضيحية…
+pptx.clip.caption.clear	إزالة كل التسميات التوضيحية
+pptx.autorecover-settings	إعدادات الاسترداد التلقائي…
+pptx.recover-unsaved	استرداد العروض التقديمية غير المحفوظة…
+pptx.autorecover.settings-title	إعدادات الاسترداد التلقائي
+pptx.autorecover.section-general	الإعدادات العامة
+pptx.autorecover.enable-label	حفظ معلومات الاسترداد التلقائي كل
+pptx.autorecover.minutes-label	دقائق (1-120)
+pptx.autorecover.keep-unsaved-label	الاحتفاظ بآخر نسخة تم استردادها تلقائيًا إذا أغلقت دون حفظ
+pptx.autorecover.location-label	موقع ملف الاسترداد التلقائي
+pptx.autorecover.reset-location-btn	استعادة الافتراضي
+pptx.autorecover.section-presentation	استثناءات العرض التقديمي
+pptx.autorecover.disable-presentation-label	تعطيل الاسترداد التلقائي لهذا العرض التقديمي فقط
+pptx.autorecover.save-now-btn	حفظ لقطة الاسترداد التلقائي الآن
+pptx.autorecover.cancel	إلغاء
+pptx.autorecover.save-btn	حفظ الإعدادات
+pptx.autorecover.saved-msg	تم حفظ إعدادات الاسترداد التلقائي
+pptx.autorecover.now-done	تم حفظ لقطة الاسترداد التلقائي
+pptx.autorecover.now-failed	تعذّر حفظ لقطة الاسترداد التلقائي
+pptx.autorecover.error-interval	يجب أن يكون الفاصل الزمني بين 1 و120 دقيقة
+pptx.autorecover.error-path	تعذّر إنشاء المجلد المحدد
+pptx.autorecover.banner-title	عرض تقديمي تم استرداده
+pptx.autorecover.banner-desc	هذه نسخة تم استردادها تلقائيًا ولم تُحفظ. احفظها كملف جديد للاحتفاظ بتغييراتك.
+pptx.autorecover.save-as	حفظ باسم…
+pptx.autorecover.discard	إغلاق
+pptx.recover.panel-title	استرداد العروض التقديمية غير المحفوظة
+pptx.recover.empty	لم يُعثر على عروض تقديمية مستردة تلقائيًا
+pptx.recover.refresh-btn	تحديث
+pptx.recover.open-btn	فتح
+pptx.recover.delete-btn	حذف
+pptx.recover.opened-status	تم فتح العرض التقديمي المسترد
+pptx.recover.open-failed	تعذّر فتح الملف
+pptx.recover.delete-done	تم حذف ملف الاسترداد
+pptx.recover.delete-failed	تعذّر حذف ملف الاسترداد
+
+pptx.layout.rename	إعادة تسمية التخطيط…
+pptx.layout.duplicate	تكرار التخطيط
+pptx.layout-panel.layout-not-found	لم يُعثر على التخطيط
+pptx.misc.layout-name	اسم التخطيط
+pptx.layout-panel.copy-name	نسخة من {name}
+pptx.layout.masters	إدارة القوالب الرئيسية للشرائح
+pptx.layout.master.rename	إعادة تسمية القالب الرئيسي…
+pptx.layout.master.duplicate	تكرار القالب الرئيسي
+pptx.layout.master.remove	حذف القالب الرئيسي
+pptx.print-panel.slides-print	الشرائح المراد طباعتها
+pptx.print-panel.current-slide	الشريحة الحالية
+pptx.print-panel.custom-range	نطاق مخصص
+pptx.print-panel.slides-placeholder	مثل 1,3,5-8
+pptx.print-panel.full-page-slides	شرائح بملء الصفحة
+pptx.print-panel.handouts-n-slides-per-page	المطبوعات ({n} شرائح لكل صفحة)
+pptx.print-panel.color	لون
+pptx.print-panel.grayscale	تدرج الرمادي
+pptx.print-panel.pure-black-white	أبيض وأسود خالص
+pptx.print-panel.frame-slides	تأطير الشرائح
+pptx.print-panel.print	طباعة
+pptx.print-panel.enter-slides-like-1-3	أدخل شرائح مثل 1,3,5-8، من 1 إلى {n}
+pptx.merge	دمج الأشكال
+pptx.merge.union	اتحاد
+pptx.merge.combine	دمج
+pptx.merge.fragment	تجزئة
+pptx.merge.intersect	تقاطع
+pptx.merge.subtract	طرح
+pptx.notes-header-footer	ترويسة وتذييل الملاحظات…
+pptx.notes-marks-panel.notes-header-footer	ترويسة وتذييل الملاحظات
+pptx.edit-points	تحرير النقاط
+pptx.picture.compress	ضغط الصور…
+pptx.compress.compression-options	خيارات الضغط
+pptx.compress.delete-cropped-areas-pictures	حذف المناطق المقصوصة من الصور
+pptx.compress.apply-only-selected-pictures	التطبيق على الصور المحددة فقط
+pptx.compress.resolution	الدقة
+pptx.compress.print-220-ppi	طباعة (220 ppi)
+pptx.compress.web-150-ppi	ويب (150 ppi)
+pptx.compress.e-mail-96-ppi	بريد إلكتروني (96 ppi)
+pptx.compress.compress-pictures	ضغط الصور
+pptx.compress.no-pictures-can-made-smaller	لا يمكن تصغير أي صورة
+pptx.compress.compressed-n-picture-s-before	تم ضغط {n} صورة ({before} كيلوبايت إلى {after} كيلوبايت)
+transition.morph	تحوّل
+transition.dir.by-object	الكائنات
+transition.dir.by-word	الكلمات
+transition.dir.by-char	الأحرف
+pptx.video-link	فيديو (ارتباط بملف)…
+pptx.audio-link	صوت (ارتباط بملف)…
+pptx.clips.linked-file-was-not-found	لم يُعثر على الملف المرتبط: {path}
+pptx.clips.linking-file-not-available-here	الربط بملف غير متاح هنا
+pptx.spelling.check	التدقيق الإملائي…
+pptx.autocorrect-options	خيارات التصحيح التلقائي…
+pptx.math.title	معادلة
+pptx.math.hint	اكتب المعادلة بالشكل الخطي (UnicodeMath) أو بصيغة LaTeX (مثل a/b، \frac{a}{b}، x^2، \sqrt{x+1}، \sum_{i=1}^n x)
+pptx.math.insert	إدراج
+pptx.ink.pen	قلم
+pptx.ink.pencil	قلم رصاص
+pptx.ink.highlighter	قلم تمييز
+pptx.ink.eraser	ممحاة
+pptx.ink.ruler	مسطرة
+pptx.ink.ruler-angle	الزاوية
+pptx.ink.ruler-length	الطول
+pptx.ink.ruler-level	المستوى
+pptx.ink.replay	إعادة التشغيل
+pptx.ink.replayed	تم تعيين حركة إعادة تشغيل الحبر
+pptx.ink.to-shape	تحويل الحبر إلى شكل
+pptx.ink.to-text	تحويل الحبر إلى نص
+pptx.ink.to-math	تحويل الحبر إلى معادلة
+pptx.ink.message.converted-text	تم تحويل الحبر إلى نص
+pptx.ink.message.converted-math	تم تحويل الحبر إلى معادلة
+pptx.spelling-panel.spelling	التدقيق الإملائي
+pptx.spelling-panel.suggestions	الاقتراحات
+pptx.spelling-panel.no-suggestions	لا توجد اقتراحات
+pptx.spelling-panel.change-all	تغيير الكل
+pptx.spelling-panel.ignore	تجاهل
+pptx.spelling-panel.ignore-all	تجاهل الكل
+pptx.spelling-panel.add-dictionary	إضافة إلى القاموس
+pptx.spelling-panel.spell-checking-not-available	التدقيق الإملائي غير متاح في هذه البيئة
+pptx.spelling-panel.no-spelling-errors-found	لم يُعثر على أخطاء إملائية
+pptx.print-panel.landscape-handouts	المطبوعات بالاتجاه الأفقي
+pptx.print-panel.vertical-order-handouts	المطبوعات بالترتيب العمودي
+pptx.master-view	قالب الشريحة الرئيسي
+pptx.master-view.slide-master	قالب الشريحة الرئيسي
+pptx.master-view.master-document-cannot-edited-yet	لا يمكن تحرير القالب الرئيسي لهذا المستند بعد
+pptx.master-view.there-no-slide-master	لا يوجد قالب شريحة رئيسي
+pptx.master-view.slide-master-view-undo-history	عرض قالب الشريحة الرئيسي: يُمسح سجل التراجع عند إغلاقه
+pptx.master-view.slide-master-name	قالب الشريحة الرئيسي: {name}
+pptx.master-view.close-master-view	إغلاق عرض القالب الرئيسي
+pptx.master-view.master-could-not-saved-error	تعذّر حفظ القالب الرئيسي: {error}
+pptx.master-view.slide-master-view-closed-undo	تم إغلاق عرض قالب الشريحة الرئيسي (تم مسح سجل التراجع)
+pptx.misc.close-slide-master-view-before	أغلق عرض قالب الشريحة الرئيسي قبل الحفظ
+pptx.master-view.size-pt	الحجم
+pptx.master-view.color-rrggbb	اللون (RRGGBB)
+pptx.master-view.text-styles	أنماط النص
+pptx.master-view.body	النص الأساسي
+pptx.master-view.level	المستوى
+pptx.master-view.apply-style	تطبيق هذا النمط
+pptx.notes-format	تنسيق نص الملاحظات
+pptx.notes-format.notes-document-cannot-formatted	لا يمكن تنسيق ملاحظات هذا المستند بعد
+pptx.notes-format.notes-formatting-undo-history	تنسيق الملاحظات: يُمسح سجل التراجع عند إغلاقه
+pptx.notes-format.notes-could-not-saved-error	تعذّر حفظ الملاحظات: {error}
+pptx.notes-format.notes-formatting-closed-undo	أُغلق تنسيق الملاحظات (تم مسح سجل التراجع)
+pptx.notes-format.select-notes-text-set-bold	حدّد نص الملاحظات وعيّن الغامق واللون والحجم والتعداد وغيرها كما تفعل مع نص الشريحة.
+pptx.notes-format.notes-formatting	تنسيق الملاحظات
+pptx.notes-format.close-notes-formatting	الخروج من وضع التنسيق
+pptx.notes.edit-notes-formatting	تحرير تنسيق الملاحظات
+pptx.animation.path.custom	مسار مخصص
+pptx.path-draw.custom-path-click-slide-place	مسار مخصص: انقر على الشريحة لوضع النقاط؛ انقر مرتين أو اضغط Enter للإنهاء (Esc للإلغاء)
+pptx.smartart-to-shapes	تحويل SmartArt إلى أشكال
+pptx.smartart.smartart-has-parts-cannot	يحتوي SmartArt هذا على أجزاء لا يمكن تحويلها إلى أشكال
+pptx.animation.build	حركة النص
+pptx.animation.build.whole	ككائن واحد
+pptx.animation.build.paragraph	حسب الفقرة
+pptx.handout-master	قالب المطبوعات
+pptx.notes-format.handout-master-undo-history	قالب المطبوعات: يُمسح سجل التراجع عند إغلاقه
+pptx.notes-format.handout-master-closed-undo-history	أُغلق قالب المطبوعات (تم مسح سجل التراجع)
+pptx.notes-format.move-resize-boxes-set-size	انقل المربعات وغيّر حجمها، وعيّن حجم نصها ولونه ومحاذاته (الترويسة في أعلى اليسار، التاريخ في أعلى اليمين، التذييل في أسفل اليسار، رقم الصفحة في أسفل اليمين). تستخدم المطبوعات هذه المربعات.
+pptx.notes-format.close-handout-master	الخروج من وضع التنسيق
+pptx.notes-format.handout-master	قالب المطبوعات
+pptx.print-panel.notes-pages-1-slide-its	صفحات الملاحظات (شريحة واحدة مع ملاحظاتها في كل صفحة)
+pptx.modify-password	كلمة المرور للتعديل…
+pptx.infobar.modify.title	كلمة المرور للتعديل
+pptx.infobar.modify.message	هذا الملف محمي بكلمة مرور للتعديل. أدخل كلمة المرور لتحريره.
+pptx.infobar.modify.unlock	إدخال كلمة المرور للتحرير…
+pptx.modify-password.password-modify-uses-method-not	كلمة المرور للتعديل هذه تستخدم طريقة غير مدعومة
+pptx.modify-password.password-information-file-damaged	معلومات كلمة المرور في الملف تالفة
+pptx.modify-password.password-was-accepted-you-can	تم قبول كلمة المرور. يمكنك التحرير الآن
+pptx.modify-password.password-modify-set-goes-into	تم تعيين كلمة المرور للتعديل (ستُحفظ في الملف عند الحفظ)
+pptx.modify-password.password-modify-removed	تمت إزالة كلمة المرور للتعديل
+pptx.password-window.enter-password-modify	إدخال كلمة المرور للتعديل
+pptx.password-window.set-password-modify	تعيين كلمة المرور للتعديل
+pptx.password-window.password-needed-edit-file	كلمة المرور مطلوبة لتحرير الملف
+pptx.password-window.password-needed-edit-file-2	كلمة المرور مطلوبة لتحرير هذا الملف
+pptx.password-window.open-read-only	فتح للقراءة فقط (&R)
+pptx.password-window.remove-password-modify	إزالة كلمة المرور للتعديل (&R)
+pptx.insert-chart.waterfall	شلالي
+pptx.insert-chart.histogram	مدرج تكراري
+pptx.insert-chart.pareto	باريتو
+pptx.insert-chart.funnel	قمعي
+table.cell-size	حجم الخلية…
+pptx.cell-size-panel.row-height-cm	ارتفاع الصف
+pptx.cell-size-panel.column-width-cm	عرض العمود
+pptx.cell-size-panel.cell-size	حجم الخلية
+pptx.cell-size-panel.height-width-must-numbers-0	يجب أن يكون الارتفاع والعرض أرقامًا من 0.25 إلى 1584 سم
+pptx.align.to-slide	المحاذاة إلى الشريحة
+pptx.autorecover.wasm-save-unsupported	حفظ الاسترداد التلقائي غير متاح في نسخة الويب.
+color.palette.theme	ألوان السمة
+color.palette.standard	الألوان القياسية
+color.palette.recent	الألوان الأخيرة
+color.theme.bg1	الخلفية 1
+color.theme.text1	النص 1
+color.theme.bg2	الخلفية 2
+color.theme.text2	النص 2
+color.theme.accent1	التمييز 1
+color.theme.accent2	التمييز 2
+color.theme.accent3	التمييز 3
+color.theme.accent4	التمييز 4
+color.theme.accent5	التمييز 5
+color.theme.accent6	التمييز 6
+color.theme.lighter	{name}، أفتح {n}%
+color.theme.darker	{name}، أغمق {n}%
+_pptx.title-value	العنوان: {value}
+_pptx.author-value	المؤلف: {value}
+_pptx.subject-value	الموضوع: {value}
+_pptx.keywords-value	الكلمات المفتاحية: {value}
+_pptx.comments-value	التعليقات: {value}
+_pptx.category-value	الفئة: {value}
+_pptx.manager-value	المدير: {value}
+_pptx.company-value	الشركة: {value}
+_pptx.last-modified-by-value	آخر تعديل بواسطة: {value}
+_pptx.custom-properties-count	الخصائص المخصصة ({count})
+_pptx.found-details	تم العثور على: {details}
+_pptx.count-comments-found	تم العثور على {count} تعليقات
+_pptx.speaker-notes-found-on-count-slides	تم العثور على ملاحظات متحدث في {count} شرائح
+_pptx.count-hidden-slides-found	تم العثور على {count} شرائح مخفية
+_pptx.count-off-slide-objects-found	تم العثور على {count} كائنات خارج الشريحة
+_pptx.series-number	السلسلة {number}
+_pptx.hex-width-pt-dash	#{hex}، {width} نقطة{dash}
+_pptx.count-slides	({count} شرائح)
+_pptx.shape-n	الشكل {n}
+_pptx.n-times	🔁{n} مرات
+_pptx.start-s-end-s	{start} ث–{end} ث
+_pptx.value-s	{value} ث
+_pptx.on-click-name	⚡️ عند النقر: {name}
+_pptx.on-bookmark-bookmark	🔖 عند الإشارة المرجعية: {bookmark}
+_pptx.recovered-file-name	[مسترد] {file_name}
+_pptx.slide-slide-num-missing-slide-title	الشريحة {slide_num}: عنوان الشريحة مفقود
+_pptx.slide-slide-num-missing-alternative-text-shape-n	الشريحة {slide_num}: النص البديل مفقود ({shape_name})
+_pptx.slide-slide-num-media-is-missing-captions-shape	الشريحة {slide_num}: الوسائط بلا تسميات توضيحية ({shape_name})
+_pptx.slide-slide-num-table-header-row-is-not-set	الشريحة {slide_num}: لم يتم تحديد صف ترويسة الجدول
+_pptx.slide-slide-num-use-descriptive-link-text-displa	الشريحة {slide_num}: استخدم نص ارتباط وصفيًا ({display_label})
+_pptx.slide-slide-num-text-contrast-is-insufficient-sh	الشريحة {slide_num}: تباين النص غير كافٍ ({shape_name})
+_pptx.the-contrast-between-the-text-color-text-and-the	التباين بين لون النص (#{text}) ولون الخلفية (#{background}) منخفض ({ratio}:1؛ يُوصى بـ {recommended}:1 أو أكثر)، لذلك قد يصعب قراءة النص. عدّل لون النص أو الخلفية.
+_pptx.slide-slide-num-check-the-reading-order	الشريحة {slide_num}: تحقّق من ترتيب القراءة
+_pptx.slide-slide-num-duplicate-slide-title-title	الشريحة {slide_num}: عنوان شريحة مكرر ({title})
+_pptx.checked-again-count-issues	تم الفحص مرة أخرى: {count} مشكلة
+_pptx.slide-slide-num-shape-name	الشريحة {slide_num} - {shape_name}
+_pptx.group-n	المجموعة {n}
+_pptx.name-text	{name}: {text}
+_pptx.caption-track-language	العربية
+_pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[تسمية توضيحية]
+_pptx.stop	إيقاف
+_pptx.timeline	الجدول الزمني
+_pptx.with-previous	مع السابق
+_pptx.after-previous	بعد السابق
+_pptx.entrance	الدخول
+_pptx.emphasis	التأكيد
+_pptx.exit	الخروج
+_pptx.motion-path	مسار الحركة
+_pptx.once	مرة واحدة
+_pptx.until-next-click	🔁 حتى النقر التالي
+_pptx.until-end-of-slide	🔁 حتى نهاية الشريحة
+_pptx.reverse	↩️ عكس
+_pptx.none	↩️ بدون
+_pptx.rewind	⏪ الرجوع
+_pptx.none-2	⏪ بدون
+_pptx.both	🌊 كلاهما
+_pptx.start	🌊 البداية
+_pptx.end	🌊 النهاية
+_pptx.constant	🌊 ثابت
+_pptx.hold	⏹️ الإبقاء
+_pptx.hide	👻 إخفاء
+_pptx.dim	🔅 تعتيم
+_pptx.hide-on-next-click	⏭️ إخفاء عند النقر التالي
+_pptx.time	الوقت
+_pptx.delay	التأخير
+_pptx.direction	الاتجاه
+_pptx.smooth-start	✓ بداية سلسة
+_pptx.smooth-end	✓ نهاية سلسة
+_pptx.auto-reverse	✓ عكس تلقائي
+_pptx.auto-reverse-2	عكس تلقائي
+_pptx.don-t-hide	الإبقاء على الظهور
+_pptx.dim-2	تعتيم
+_pptx.after-animation	بعد الحركة
+_pptx.dim-color	لون التعتيم
+_pptx.with-previous-2	مع السابق
+_pptx.after-previous-2	بعد السابق
+_pptx.duration	المدة
+_pptx.2-times	مرتين
+_pptx.3-times	3 مرات
+_pptx.5-times	5 مرات
+_pptx.10-times	10 مرات
+_pptx.multiple-times	عدة مرات
+_pptx.repeat	التكرار
+_pptx.rewind-when-done-playing	✓ الرجوع عند انتهاء التشغيل
+_pptx.rewind-when-done-playing-2	الرجوع عند انتهاء التشغيل
+_pptx.normal-click-or-auto	عادي (نقرة أو تلقائي)
+_pptx.trigger-2	المحفّز
+_pptx.clear	مسح
+_pptx.give-each-slide-a-title-so-screen-reader-users-c	أعطِ كل شريحة عنوانًا ليتمكن مستخدمو قارئ الشاشة من التنقل بين الشرائح.
+_pptx.add-alternative-text-so-people-with-low-vision-c	أضف نصًا بديلًا ليتمكن ضعاف البصر من فهم الصور والمخططات، أو ضع علامة عليها كزخرفية.
+_pptx.add-closed-captions-webvtt-so-people-who-are-dea	أضف تسميات توضيحية مغلقة (WebVTT) ليتمكن الصم وضعاف السمع، أو من لا يستطيعون تشغيل الصوت، من متابعة المحتوى.
+_pptx.add-alternative-text-to-the-shape-or-mark-it-as	أضف نصًا بديلًا للشكل، أو ضع علامة عليه كزخرفي.
+_pptx.turn-on-the-header-row-option-so-screen-readers	فعّل خيار صف الترويسة ليتمكن قارئ الشاشة من تحديد محتويات أعمدة الجدول.
+_pptx.instead-of-showing-a-url-or-using-general-phrase	بدلًا من عرض عنوان URL أو استخدام عبارات عامة مثل "انقر هنا"، اكتب نصًا يصف المحتوى المرتبط أو غرضه.
+_pptx.give-each-slide-a-unique-title-such-as-a-number	أعطِ كل شريحة عنوانًا فريدًا، مثل رقم أو عنوان فرعي، ليتمكن مستخدمو قارئ الشاشة من التمييز بين الشرائح.
+_pptx.insert-table	إدراج جدول
+_pptx.insert-chart	إدراج مخطط
+_pptx.insert-picture	إدراج صورة
+_pptx.insert-video	إدراج فيديو
+_pptx.drag-to-draw-a-line-shift-for-45-steps-esc-to-ca	اسحب لرسم خط (Shift لخطوات 45°، Esc للإلغاء)
+_pptx.drag-to-draw-an-elbow-connector-esc-to-cancel	اسحب لرسم موصل متعرج (Esc للإلغاء)
+_pptx.drag-to-draw-a-curved-connector-esc-to-cancel	اسحب لرسم موصل منحنٍ (Esc للإلغاء)
+_pptx.drag-to-draw-freehand-esc-to-cancel	اسحب للرسم الحر (Esc للإلغاء)
+_pptx.wordart-default-text	نصّك هنا
+_pptx.slide-n	الشريحة {n}
+_pptx.poster-image	صورة الملصق
+_pptx.kind-background	خلفية {kind}
+_pptx.slide-n-of-total	الشريحة {n} من {total}
+_pptx.left-indent-pt	المسافة البادئة من اليسار
+_pptx.outer-shadow-count-shapes	ظل خارجي ({count} أشكال)
+_pptx.100	100%
+_pptx.items	عناصر
+_pptx.kind-count-shapes	{kind} ({count} أشكال)
+_pptx.return-to-normal-view	العودة إلى العرض العادي
+_pptx.first-line-indent-pt	المسافة البادئة للسطر الأول
+_pptx.custom-show	عرض مخصص
+_pptx.add-captions	إضافة تسميات توضيحية
+_pptx.n-of-total	{n} من {total}
+_pptx.speaker-notes	ملاحظات المتحدث
+_pptx.paragraph-line-spacing-spacing-indentation	الفقرة (تباعد الأسطر، التباعد، المسافة البادئة)
+_pptx.this-file-is-not-a-picture	هذا الملف ليس صورة.
+_pptx.glow-count-shapes	توهج ({count} أشكال)
+_pptx.can-t-save	تعذّر الحفظ.
+_pptx.enter-valid-values-in-points-for-line-spacing-pa	أدخل قيمًا صالحة بالنقاط لتباعد الأسطر أو تباعد الفقرات أو المسافة البادئة.
+_pptx.replace-fonts	استبدال الخطوط
+_pptx.no-custom-shows-have-been-defined	(لم يتم تعريف أي عروض مخصصة.)
+pptx.master-view.placeholder.insert	إدراج عنصر نائب
+pptx.master-view.placeholder.title	العنوان
+pptx.master-view.placeholder.text	النص
+pptx.master-view.placeholder.content	المحتوى
+pptx.master-view.placeholder.picture	صورة
+pptx.master-view.placeholder.chart	مخطط
+pptx.master-view.placeholder.table	جدول
+pptx.master-view.placeholder.media	وسائط
+pptx.notes-master	قالب الملاحظات
+pptx.notes-format.notes-master-undo-history	قالب الملاحظات: يُمسح سجل التراجع عند إغلاقه
+pptx.notes-format.notes-master-closed-undo-history	أُغلق قالب الملاحظات (تم مسح سجل التراجع)
+pptx.notes-format.notes-master-help	انقل مربعات صورة الشريحة والملاحظات والترويسة والتاريخ والتذييل ورقم الصفحة وغيّر حجمها، وغيّر تنسيق نصها. لا تتغير أنماط نص الملاحظات حسب المستوى
+pptx.notes-format.close-notes-master	الخروج من وضع التنسيق
+pptx.notes-format.notes-master	قالب الملاحظات
+pptx.slideshow.notes-smaller	نص أصغر
+pptx.slideshow.notes-larger	نص أكبر
+pptx.slideshow.teleprompter	جهاز الإلقاء
+pptx.slideshow.teleprompter-speed	{n} نقطة/ث
+pptx.edit-points.smooth	نقطة ناعمة
+pptx.edit-points.straight	نقطة مستقيمة
+pptx.edit-points.corner	نقطة زاوية
+pptx.insert-chart.box-whisker	صندوق وخطوط
+pptx.insert-chart.treemap	خريطة شجرية
+pptx.insert-chart.sunburst	الشعاع الشمسي
+pptx.print-panel.outline	المخطط (عناوين الشرائح ونصوصها)
+pptx.animation.build.word	حسب الكلمة
+pptx.animation.build.letter	حسب الحرف
+pptx.chart.ex.own-color	لون المخطط الخاص
+pptx.chart.ex.increase	زيادة
+pptx.chart.ex.decrease	نقصان
+pptx.chart.ex.total	الإجمالي
+pptx.math.insert-inline	إدراج ضمن السطر (في نهاية نص الشكل المحدد)
+pptx.math.format-unicodemath	UnicodeMath
+pptx.math.format-latex	LaTeX
+pptx.math.copy-latex	نسخ LaTeX
+pptx.math.copy-selection-latex	نسخ المعادلة كـ LaTeX
+pptx.math.latex-copied	تم نسخ LaTeX إلى الحافظة
+pptx.color-mode	ملوّن/تدرج الرمادي
+pptx.view.color	ملوّن
+pptx.view.grayscale	تدرج الرمادي
+pptx.view.high-contrast	أبيض وأسود
+pptx.accessibility-panel.high-contrast	عرض التباين العالي
+pptx.accessibility-panel.color-view	العرض الملوّن
+pptx.ink.effects	التأثيرات
+pptx.ink.custom-color	لون مخصص
+pptx.ink.effect.rainbow	قوس قزح
+pptx.ink.effect.galaxy	مجرّة
+pptx.ink.effect.lava	حمم
+pptx.ink.effect.ocean	محيط
+pptx.ink.effect.rose-gold	ذهبي وردي
+pptx.ink.effect.gold	ذهبي
+pptx.ink.effect.silver	فضي
+pptx.ink.effect.bronze	برونزي
+pptx.replace-fonts.substitute	تعيين كبديل
+pptx.replace-fonts.substitute-success	تم تعيين الخط البديل لـ "{target}" إلى "{substitute}"
+pptx.replace-fonts.substitute-removed	تمت إزالة الخط البديل لـ "{target}"
+pptx.replace-fonts.substitutions-title	الاستبدالات النشطة للخطوط
+pptx.replace-fonts.missing-fonts-title	الخطوط المفقودة (يُوصى بالاستبدال أو التضمين)
+pptx.replace-fonts.embedded-fonts-title	الخطوط المضمنة في الملف
+pptx.replace-fonts.embed-button	تضمين الخط
+pptx.replace-fonts.embed-success	تم تضمين الخط "{name}" في العرض التقديمي
+pptx.replace-fonts.remove-embed	إزالة التضمين
+pptx.replace-fonts.remove-embed-success	تمت إزالة الخط المضمّن "{name}"
+pptx.photo-album	ألبوم الصور...
+pptx.photo-album.title	ألبوم الصور
+pptx.photo-album.pictures-in-album	الصور في الألبوم
+pptx.photo-album.move-up	نقل لأعلى
+pptx.photo-album.move-down	نقل لأسفل
+pptx.photo-album.remove	إزالة
+pptx.photo-album.picture-options	خيارات الصورة
+pptx.photo-album.bw-on	☑ كل الصور بالأبيض والأسود
+pptx.photo-album.bw-off	كل الصور بالأبيض والأسود
+pptx.photo-album.captions-on	☑ تسميات توضيحية أسفل كل الصور
+pptx.photo-album.captions-off	تسميات توضيحية أسفل كل الصور
+pptx.photo-album.album-layout	تخطيط الألبوم
+pptx.photo-album.layout.fit-to-slide	ملاءمة للشريحة
+pptx.photo-album.layout.1pic	صورة واحدة
+pptx.photo-album.layout.2pic	صورتان
+pptx.photo-album.layout.4pic	4 صور
+pptx.photo-album.layout.1pic-title	صورة واحدة مع عنوان
+pptx.photo-album.layout.2pic-title	صورتان مع عنوان
+pptx.photo-album.layout.4pic-title	4 صور مع عنوان
+pptx.photo-album.frame-shape	شكل الإطار
+pptx.photo-album.frame.rect	مستطيل
+pptx.photo-album.frame.round-rect	مستطيل بزوايا مستديرة
+pptx.photo-album.frame.simple-white	إطار بسيط، أبيض
+pptx.photo-album.frame.simple-black	إطار بسيط، أسود
+pptx.photo-album.frame.compound-black	إطار مركّب، أسود
+pptx.photo-album.frame.center-shadow	ظل في المركز
+pptx.photo-album.frame.soft-edge	حافة ناعمة
+pptx.photo-album.create	إنشاء
+pptx.photo-album.create-success	تم إنشاء ألبوم الصور بنجاح
+pptx.photo-album.no-pictures	أضف صورًا إلى الألبوم أولًا.
+pptx.animation.chart-build	حركة المخطط
+pptx.animation.chart.whole	ككائن واحد
+pptx.animation.chart.series	حسب السلسلة
+pptx.animation.chart.category	حسب الفئة
+pptx.animation.chart.series-el	حسب العنصر في السلسلة
+pptx.animation.chart.category-el	حسب العنصر في الفئة
+pptx.animation.chart.anim-bg	البدء برسم خلفية المخطط
+pptx.animation.dgm-build	حركة SmartArt
+pptx.animation.dgm.whole	ككائن واحد
+pptx.animation.dgm.all	الكل دفعة واحدة
+pptx.animation.dgm.one-by-one	واحد تلو الآخر
+pptx.animation.dgm.level-at-once	المستوى دفعة واحدة
+pptx.animation.dgm.level-one-by-one	المستوى واحدًا تلو الآخر
+pptx.insert.smartart.list	قائمة كتل أساسية
+pptx.insert.smartart.vlist	قائمة نقطية عمودية
+pptx.insert.smartart.process	عملية أساسية
+pptx.insert.smartart.chevron	أسهم شيفرون متصلة
+pptx.insert.smartart.cycle	دورة أساسية
+pptx.insert.smartart.hierarchy	مخطط تنظيمي
+pptx.insert.smartart.relationship	علاقة أساسية
+pptx.insert.smartart.matrix	مصفوفة أساسية
+pptx.insert.smartart.pyramid	هرم أساسي
+pptx.insert.smartart.picture	قائمة تمييز الصور
+pptx.smartart.convert-text	التحويل إلى SmartArt
+pptx.smartart.add-shape	إضافة عنصر إلى SmartArt
+pptx.smartart.remove-shape	إزالة عنصر من SmartArt
+pptx.smartart.add-assistant	إضافة مساعد
+pptx.smartart.move-up	نقل لأعلى
+pptx.smartart.move-down	نقل لأسفل
+pptx.smartart.promote	رفع المستوى
+pptx.smartart.demote	خفض المستوى
+pptx.smartart.text-pane	جزء النص
+pptx.smartart.change-layout	تغيير التخطيط
+pptx.smartart.layout.list	قائمة كتل أساسية
+pptx.smartart.layout.vlist	قائمة نقطية عمودية
+pptx.smartart.layout.process	عملية أساسية
+pptx.smartart.layout.chevron	أسهم شيفرون متصلة
+pptx.smartart.layout.cycle	دورة أساسية
+pptx.smartart.layout.hierarchy	مخطط تنظيمي
+pptx.smartart.layout.relationship	علاقة أساسية
+pptx.smartart.layout.matrix	مصفوفة أساسية
+pptx.smartart.layout.pyramid	هرم أساسي
+pptx.smartart.layout.picture	قائمة تمييز الصور
+pptx.smartart.color	تغيير الألوان
+pptx.smartart.color.colorful	ملوّن
+pptx.smartart.color.accent1	التمييز 1 (أزرق)
+pptx.smartart.color.accent2	التمييز 2 (برتقالي)
+pptx.smartart.color.accent3	التمييز 3 (أخضر)
+pptx.smartart.color.outline	مخطط
+pptx.review.compare	مقارنة العروض التقديمية…
+pptx.review.accept	قبول التغيير
+pptx.review.accept-all	قبول كل التغييرات
+pptx.review.reject	رفض التغيير
+pptx.review.reject-all	رفض كل التغييرات
+pptx.review.end-review	إنهاء المراجعة
+pptx.compare.title	مقارنة العروض التقديمية
+pptx.compare.no-changes	لم يُعثر على فروق. العرضان متطابقان.
+pptx.compare.accept	قبول
+pptx.compare.reject	رفض
+pptx.compare.cannot-read	تعذّرت قراءة ملف العرض التقديمي للمقارنة.
+pptx.thesaurus	المرادفات
+pptx.thesaurus.select-word	حدّد شكلًا أو نصًا يحتوي على كلمة
+pptx.thesaurus.lookup	البحث عن مرادفات لـ "{word}"
+pptx.audio.record	تسجيل
+pptx.audio.stop	إيقاف
+pptx.audio.record-title	تسجيل صوت
+pptx.audio.recorded-sound-default	صوت مسجّل
+pptx.audio.sound-name	الاسم
+pptx.audio.total-sound-length	المدة الإجمالية للصوت
+pptx.audio.status-ready	جاهز
+pptx.audio.status-recording	جارٍ التسجيل...
+pptx.audio.status-recorded	تم التسجيل
+pptx.audio.insert-to-slide	إدراج في الشريحة
+pptx.audio.recorded-inserted	تم إدراج الصوت "{name}"
+pptx.audio-record	تسجيل صوت…
+pptx.media.section-title	ضغط الوسائط والتوافق
+pptx.media.media-count	{count} ملفات وسائط
+pptx.media.compress	ضغط الوسائط
+pptx.media.compress-1080p	عالية الدقة كاملة (1080p)
+pptx.media.compress-720p	عالية الدقة (720p)
+pptx.media.compress-480p	قياسية (480p)
+pptx.media.optimize-compatibility	تحسين التوافق
+pptx.media.no-media-found	لم يُعثر على وسائط في هذا العرض التقديمي
+pptx.media.already-compressed	الوسائط مضغوطة بالفعل
+pptx.media.compressed-report	تم ضغط الوسائط: تم توفير {saved} كيلوبايت
+pptx.media.optimized-compatible	تم تحسين كل الوسائط للتوافق
+pptx.3d-model	نموذج ثلاثي الأبعاد…
+pptx.3d-model.not-available-here	إدراج النماذج ثلاثية الأبعاد غير متاح في هذه البيئة.
+pptx.insert-object	إدراج كائن…
+pptx.insert-object.not-available-here	إدراج الكائنات غير متاح في هذه البيئة.
+pptx.table.distribute	توزيع
+table.remove-table	حذف الجدول
+pptx.text.edit	تحرير النص
+pptx.grid-and-guides	الشبكة والأدلة
+pptx.format-shape	تنسيق الشكل…
+pptx.format-picture	تنسيق الصورة…
+pptx.text-direction	اتجاه النص
+pptx.text.autofit	ملاءمة النص تلقائيًا
+pptx.3d-model.panel	إعدادات النموذج ثلاثي الأبعاد…
+pptx.3d-model.title	إعدادات النموذج ثلاثي الأبعاد
+pptx.3d-model.views	عروض النموذج المحددة مسبقًا
+pptx.3d-model.view.default	الافتراضي (من الأمام)
+pptx.3d-model.view.above	من الأعلى
+pptx.3d-model.view.below	من الأسفل
+pptx.3d-model.view.left	من اليسار
+pptx.3d-model.view.right	من اليمين
+pptx.3d-model.view.iso-top-left	متساوي القياس (أعلى اليسار)
+pptx.3d-model.view.iso-top-right	متساوي القياس (أعلى اليمين)
+pptx.3d-model.view.iso-bottom-left	متساوي القياس (أسفل اليسار)
+pptx.3d-model.view.iso-bottom-right	متساوي القياس (أسفل اليمين)
+pptx.3d-model.view.front-ortho	عمودي (من الأمام)
+pptx.3d-model.rotation	تدوير على 3 محاور (X / Y / Z)
+pptx.3d-model.rot-x	تدوير X
+pptx.3d-model.rot-y	تدوير Y
+pptx.3d-model.rot-z	تدوير Z
+pptx.3d-model.pan-zoom	تحريك وتكبير
+pptx.3d-model.pan-left	← تحريك لليسار
+pptx.3d-model.pan-right	تحريك لليمين →
+pptx.3d-model.pan-up	↑ تحريك لأعلى
+pptx.3d-model.pan-down	↓ تحريك لأسفل
+pptx.3d-model.zoom-in	تكبير (+25%)
+pptx.3d-model.zoom-out	تصغير (-25%)
+pptx.3d-model.pos-size	موضع النموذج وحجمه
+pptx.3d-model.width-plus	العرض +10%
+pptx.3d-model.width-minus	العرض -10%
+pptx.3d-model.height-plus	الارتفاع +10%
+pptx.3d-model.height-minus	الارتفاع -10%
+pptx.3d-model.reset	إعادة تعيين النموذج ثلاثي الأبعاد
+pptx.3d-model.reset-size	إعادة تعيين النموذج والحجم
+pptx.3d-model.scenes	اختيار المشهد والتشغيل
+pptx.3d-model.scene.1	المشهد 1 (افتراضي)
+pptx.3d-model.scene.2	المشهد 2 (تفجير)
+pptx.3d-model.scene.3	المشهد 3 (دوران)
+pptx.3d-model.scene.4	المشهد 4 (نبض)
+pptx.3d-model.play	تشغيل
+pptx.3d-model.pause	إيقاف مؤقت
+pptx.3d-model.animations	تأثيرات حركة ثلاثية الأبعاد
+pptx.3d-model.anim.arrive	الوصول
+pptx.3d-model.anim.turntable	طاولة دوارة
+pptx.3d-model.anim.swing	تأرجح
+pptx.3d-model.anim.jump-turn	قفز ودوران
+pptx.3d-model.anim.leave	المغادرة
+pptx.record-preview	معاينة التسجيل…
+pptx.record-preview.title	معاينة التسجيل
+pptx.record-preview.play	تشغيل
+pptx.record-preview.pause	إيقاف مؤقت
+pptx.record-preview.prev-slide	السابق
+pptx.record-preview.next-slide	التالي
+pptx.record-preview.seconds	وقت الشريحة
+pptx.record-preview.on-click	عند النقر
+pptx.record-preview.automatic	تلقائي
+pptx.record-preview.start-show	بدء العرض من الشريحة الحالية
+pptx.screen-reader	التنقل في قارئ الشاشة…
+pptx.screen-reader.title	التنقل في قارئ الشاشة
+pptx.screen-reader.current	الإعلان الحالي
+pptx.screen-reader.prev	السابق
+pptx.screen-reader.next	التالي
+pptx.screen-reader.read-aloud	قراءة العنصر الحالي بصوت عالٍ
+pptx.screen-reader.stop-aloud	إيقاف القراءة
+pptx.screen-reader.filter.all	الكل
+pptx.screen-reader.filter.title	العناوين
+pptx.screen-reader.filter.text	النص الأساسي والنص
+pptx.screen-reader.filter.table	الجداول
+pptx.screen-reader.filter.chart	المخططات
+pptx.screen-reader.filter.media	الصور والوسائط
+pptx.screen-reader.filter.notes	الملاحظات والتعليقات
+pptx.trust-center	مركز الثقة…
+pptx.trust-center.title	مركز الثقة وإعدادات الأمان
+pptx.trust-center.links-warning	إظهار تحذير عند فتح عروض تقديمية تحتوي على روابط خارجية
+pptx.trust-center.media-warning	طلب التأكيد قبل تشغيل وسائط خارجية أو مقاطع مرتبطة
+pptx.trust-center.protected-view	فتح الملفات من مواقع غير موثوقة في العرض المحمي (للقراءة فقط)
+pptx.trust-center.macro-note	تُحفظ الملفات التي تحتوي على ماكرو (.pptm / .ppsm / .potm) بأمان عند الفتح والحفظ دون تنفيذ شيفرة VBA.
+pptx.common.close	إغلاق
+pptx.compare.kind.text-box	مربع نص
+pptx.compare.kind.picture	صورة
+pptx.compare.kind.chart	مخطط
+pptx.compare.kind.line	خط
+pptx.compare.kind.shape	شكل
+pptx.compare.kind.table	جدول
+pptx.compare.kind.object	كائن
+pptx.compare.title-count	{title} ({n} تغييرات)
+pptx.compare.slide-added	➕ [تمت إضافة شريحة] الشريحة {n}: {title}
+pptx.compare.slide-deleted	➖ [تم حذف شريحة] الشريحة {n}: {title}
+pptx.compare.slide-modified	📝 الشريحة {n}: {title}
+pptx.compare.shape-added	  - تمت إضافة شكل: {kind}
+pptx.compare.shape-deleted	  - تم حذف شكل: {name}
+pptx.compare.text-changed	  - تغيّر النص ({name}): "{old}" ← "{new}"
+pptx.compare.frame-changed	  - تغيّر الموضع والحجم: {name}
+pptx.compare.notes-changed	  - تغيّرت الملاحظات: "{old}" ← "{new}"
+pptx.smartart.item.item-n	العنصر {n}
+pptx.smartart.item.step-n	الخطوة {n}
+pptx.smartart.item.plan	التخطيط
+pptx.smartart.item.do	التنفيذ
+pptx.smartart.item.evaluate	التقييم
+pptx.smartart.item.improve	التحسين
+pptx.smartart.item.leader	القائد
+pptx.smartart.item.member-a	العضو A
+pptx.smartart.item.member-b	العضو B
+pptx.smartart.item.element-a	العنصر A
+pptx.smartart.item.element-b	العنصر B
+pptx.smartart.item.quadrant-n	الربع {n}
+pptx.smartart.item.quadrant	الربع
+pptx.smartart.item.top	أعلى
+pptx.smartart.item.middle	وسط
+pptx.smartart.item.base	القاعدة
+pptx.smartart.item.item-a	العنصر A
+pptx.smartart.item.assistant	المساعد
+pptx.smartart.color.blue-short	أزرق
+pptx.smartart.color.orange-short	برتقالي
+pptx.smartart.color.green-short	أخضر
+pptx.smartart.color.outline-short	مخطط
+pptx.smartart.select-prompt	حدّد رسم SmartArt.
+pptx.smartart.item.item-b	العنصر B
+pptx.find.clear	مسح
+pptx.inspect.remove-properties	إزالة الخصائص والمعلومات الشخصية
+pptx.chart.legend.trendline.linear	خطي ({series})
+pptx.chart.legend.trendline.exp	أُسّي ({series})
+pptx.chart.legend.trendline.log	لوغاريتمي ({series})
+pptx.chart.legend.trendline.poly	متعدد الحدود ({series})
+pptx.chart.legend.trendline.power	قوة ({series})
+pptx.chart.legend.trendline.moving-avg	متوسط متحرك لـ {period} فترة ({series})
+pptx.tools.word-count	الشرائح: {slides}، الكلمات: {words}، الأحرف (بدون مسافات): {chars}
+
+pptx.common.automatic	تلقائي
+pptx.common.seconds-unit	ث
+pptx.paragraph-panel.keep-existing	الاحتفاظ بالحالي
+pptx.smartart.add-item-short	إضافة
+pptx.3d-model.zoom	تكبير
+pptx.guides.add-vertical	إضافة دليل عمودي
+pptx.guides.add-horizontal	إضافة دليل أفقي
+pptx.guides.remove-all	حذف كل الأدلة
+pptx.master-view.rename	إعادة التسمية
+pptx.master-view.duplicate-layout	تكرار التخطيط
+pptx.master-view.delete-layout	حذف التخطيط
+pptx.master-view.apply-to-slide	تطبيق على الشريحة وإغلاق
+pptx.master-view.layout-in-use	لا يمكن حذف تخطيط تستخدمه شريحة.
+pptx.animation.preset.blinds	ستائر
+pptx.animation.preset.blinds.horizontal	أفقي
+pptx.animation.preset.blinds.vertical	عمودي
+pptx.animation.preset.box	مربع
+pptx.animation.preset.box.in	للداخل
+pptx.animation.preset.box.out	للخارج
+pptx.animation.preset.checkerboard	رقعة شطرنج
+pptx.animation.preset.checkerboard.across	أفقيًا
+pptx.animation.preset.checkerboard.down	عموديًا
+pptx.animation.preset.circle	دائرة
+pptx.animation.preset.circle.in	للداخل
+pptx.animation.preset.circle.out	للخارج
+pptx.animation.preset.diamond	معيّن
+pptx.animation.preset.diamond.in	للداخل
+pptx.animation.preset.diamond.out	للخارج
+pptx.animation.preset.peek	الإطلالة
+pptx.animation.preset.peek.bottom	من الأسفل
+pptx.animation.preset.peek.left	من اليسار
+pptx.animation.preset.peek.right	من اليمين
+pptx.animation.preset.peek.top	من الأعلى
+pptx.animation.preset.plus	علامة الجمع
+pptx.animation.preset.plus.in	للداخل
+pptx.animation.preset.plus.out	للخارج
+pptx.animation.preset.randombar	أشرطة عشوائية
+pptx.animation.preset.randombar.horizontal	أفقي
+pptx.animation.preset.randombar.vertical	عمودي
+pptx.animation.preset.split	انقسام
+pptx.animation.preset.split.out-vertical	عمودي للخارج
+pptx.animation.preset.split.in-vertical	عمودي للداخل
+pptx.animation.preset.split.out-horizontal	أفقي للخارج
+pptx.animation.preset.split.in-horizontal	أفقي للداخل
+pptx.animation.preset.strips	شرائط
+pptx.animation.preset.strips.down-left	لأسفل ولليسار
+pptx.animation.preset.strips.up-left	لأعلى ولليسار
+pptx.animation.preset.strips.down-right	لأسفل ولليمين
+pptx.animation.preset.strips.up-right	لأعلى ولليمين
+pptx.animation.preset.other	تأثير آخر
+transition.checker	رقعة شطرنج
+transition.blinds	ستائر
+transition.comb	مشط
+transition.strips	شرائط
+transition.wedge	إسفين
+transition.diamond	معيّن
+transition.plus	علامة الجمع
+transition.random	عشوائي
+transition.newsflash	نشرة إخبارية
+transition.switch	تبديل
+transition.flip	قلب
+transition.honeycomb	خلية نحل
+transition.cube	مكعب
+transition.box	مربع
+transition.rotate	تدوير
+transition.orbit	مدار
+transition.doors	أبواب
+transition.window	نافذة
+transition.ferris	عجلة فيرس
+transition.gallery	معرض
+transition.conveyor	ناقل
+transition.pan	بانوراما
+transition.warp	تشويه
+transition.flythrough	تحليق عبر
+transition.flash	وميض
+transition.shred	تمزيق
+transition.reveal	كشف
+transition.wheelReverse	ساعة
+transition.curtains	ستائر
+transition.wind	رياح
+transition.prestige	هيبة
+transition.fracture	كسر
+transition.crush	سحق
+transition.peelOff	تقشير
+transition.pageCurlDouble	طي صفحة مزدوج
+transition.pageCurlSingle	طي صفحة مفرد
+transition.airplane	طائرة
+transition.origami	أوريغامي
+transition.fallOver	سقوط
+transition.drape	ستارة مسدلة
+transition.dir.left-down	من الأسفل اليسار
+transition.dir.left-up	من الأعلى اليسار
+transition.dir.right-down	من الأسفل اليمين
+transition.dir.right-up	من الأعلى اليمين
+transition.dir.center	من المركز
+transition.dir.smoothly	بسلاسة
+transition.dir.through-black	عبر الأسود
+transition.dir.strips-in	شرائط للداخل
+transition.dir.strips-out	شرائط للخارج
+transition.dir.rects-in	مستطيلات للداخل
+transition.dir.rects-out	مستطيلات للخارج
+pptx.animation.trigger.shape-click	عند النقر على شكل
+pptx.animation.trigger.target	الشكل
+pptx.animation.unit.seconds	ث
+pptx.gradient-panel.path-shape	شكل
+pptx.gradient-panel.stop-n	توقف {n}
+pptx.animation.pane.col.order	الترتيب
+pptx.animation.pane.col.effect	الشكل والتأثير
+pptx.animation.pane.total	الإجمالي {s} ث
+pptx.zoom.summary-section	مقطع الملخص
+pptx.zoom.summary-needs-sections	يحتاج تكبير الملخص إلى مقاطع. أضف المقاطع أولًا.
+pptx.notes-format.close-format-editing	إغلاق تحرير التنسيق
+pptx.animation.media.play	تشغيل
+pptx.animation.media.pause	إيقاف مؤقت
+pptx.animation.media.stop	إيقاف
+pptx.animation.media.class	وسائط
+pptx.animation.panel.effect-change	تغيير التأثير
+transition.dir.smoothly-left	بسلاسة من اليسار
+transition.dir.smoothly-right	بسلاسة من اليمين
+transition.dir.through-black-left	عبر الأسود من اليسار
+transition.dir.through-black-right	عبر الأسود من اليمين
+transition.dir.diamonds-right	معينات من اليمين
+transition.dir.diamonds-down	معينات من الأسفل
+transition.dir.diamonds-left	معينات من اليسار
+transition.dir.diamonds-up	معينات من الأعلى
+transition.dir.hexagons-right	سداسيات من اليمين
+transition.dir.hexagons-down	سداسيات من الأسفل
+transition.dir.hexagons-left	سداسيات من اليسار
+transition.dir.hexagons-up	سداسيات من الأعلى
+transition.dir.in-bounce	للداخل مع ارتداد
+transition.dir.out-bounce	للخارج مع ارتداد
+# Names of PowerPoint's animation effects (made by scripts/gen-animation-presets.py)
+pptx.animation.cat.entr.1	الظهور
+pptx.animation.cat.entr.2	طيران للداخل
+pptx.animation.cat.entr.2.1	لأعلى
+pptx.animation.cat.entr.2.2	لليمين
+pptx.animation.cat.entr.2.4	لأسفل
+pptx.animation.cat.entr.2.8	لليسار
+pptx.animation.cat.entr.2.9	لأعلى-لليسار
+pptx.animation.cat.entr.2.3	لأعلى-لليمين
+pptx.animation.cat.entr.2.6	لأسفل-لليمين
+pptx.animation.cat.entr.2.12	لأسفل-لليسار
+pptx.animation.cat.entr.3	ستائر
+pptx.animation.cat.entr.3.10	أفقي
+pptx.animation.cat.entr.3.5	عمودي
+pptx.animation.cat.entr.4	مربع
+pptx.animation.cat.entr.4.16	للداخل
+pptx.animation.cat.entr.4.32	للخارج
+pptx.animation.cat.entr.5	رقعة شطرنج
+pptx.animation.cat.entr.5.10	أفقي
+pptx.animation.cat.entr.5.5	عمودي
+pptx.animation.cat.entr.6	دائرة
+pptx.animation.cat.entr.6.16	للداخل
+pptx.animation.cat.entr.6.32	للخارج
+pptx.animation.cat.entr.7	زحف للداخل
+pptx.animation.cat.entr.7.1	لأعلى
+pptx.animation.cat.entr.7.2	لليمين
+pptx.animation.cat.entr.7.4	لأسفل
+pptx.animation.cat.entr.7.8	لليسار
+pptx.animation.cat.entr.8	معيّن
+pptx.animation.cat.entr.8.16	للداخل
+pptx.animation.cat.entr.8.32	للخارج
+pptx.animation.cat.entr.9	تذويب للداخل
+pptx.animation.cat.entr.10	تلاشٍ
+pptx.animation.cat.entr.11	وميض مرة واحدة
+pptx.animation.cat.entr.12	إطلالة للداخل
+pptx.animation.cat.entr.12.1	لأعلى
+pptx.animation.cat.entr.12.2	لليمين
+pptx.animation.cat.entr.12.4	لأسفل
+pptx.animation.cat.entr.12.8	لليسار
+pptx.animation.cat.entr.13	علامة الجمع
+pptx.animation.cat.entr.13.16	للداخل
+pptx.animation.cat.entr.13.32	للخارج
+pptx.animation.cat.entr.14	أشرطة عشوائية
+pptx.animation.cat.entr.14.10	أفقي
+pptx.animation.cat.entr.14.5	عمودي
+pptx.animation.cat.entr.15	حلزون للداخل
+pptx.animation.cat.entr.16	انقسام
+pptx.animation.cat.entr.16.26	أفقي للداخل
+pptx.animation.cat.entr.16.42	أفقي للخارج
+pptx.animation.cat.entr.16.21	عمودي للداخل
+pptx.animation.cat.entr.16.37	عمودي للخارج
+pptx.animation.cat.entr.17	تمدد
+pptx.animation.cat.entr.17.1	لأعلى
+pptx.animation.cat.entr.17.2	لليمين
+pptx.animation.cat.entr.17.4	لأسفل
+pptx.animation.cat.entr.17.8	لليسار
+pptx.animation.cat.entr.17.10	أفقي
+pptx.animation.cat.entr.18	شرائط
+pptx.animation.cat.entr.18.9	لأعلى-لليسار
+pptx.animation.cat.entr.18.3	لأعلى-لليمين
+pptx.animation.cat.entr.18.6	لأسفل-لليمين
+pptx.animation.cat.entr.18.12	لأسفل-لليسار
+pptx.animation.cat.entr.19	دوران جانبي
+pptx.animation.cat.entr.19.10	أفقي
+pptx.animation.cat.entr.19.5	عمودي
+pptx.animation.cat.entr.20	إسفين
+pptx.animation.cat.entr.21	عجلة
+pptx.animation.cat.entr.21.1	شعاع واحد
+pptx.animation.cat.entr.21.2	شعاعان
+pptx.animation.cat.entr.21.3	3 أشعة
+pptx.animation.cat.entr.21.4	4 أشعة
+pptx.animation.cat.entr.21.8	8 أشعة
+pptx.animation.cat.entr.22	مسح
+pptx.animation.cat.entr.22.1	لأعلى
+pptx.animation.cat.entr.22.2	لليمين
+pptx.animation.cat.entr.22.4	لأسفل
+pptx.animation.cat.entr.22.8	لليسار
+pptx.animation.cat.entr.23	تكبير أساسي
+pptx.animation.cat.entr.23.16	للداخل
+pptx.animation.cat.entr.23.32	للخارج
+pptx.animation.cat.entr.23.272	للداخل قليلًا
+pptx.animation.cat.entr.23.528	للداخل من المركز
+pptx.animation.cat.entr.23.288	للخارج قليلًا
+pptx.animation.cat.entr.23.36	للخارج إلى الأسفل
+pptx.animation.cat.entr.24	تأثيرات عشوائية
+pptx.animation.cat.entr.25	عودة ارتداد
+pptx.animation.cat.entr.26	ارتداد
+pptx.animation.cat.entr.27	كشف الألوان
+pptx.animation.cat.entr.28	شارة الختام
+pptx.animation.cat.entr.29	دخول سلس
+pptx.animation.cat.entr.30	طفو
+pptx.animation.cat.entr.31	تكبير ودوران
+pptx.animation.cat.entr.34	سرعة الضوء
+pptx.animation.cat.entr.35	دولاب هواء
+pptx.animation.cat.entr.37	صعود
+pptx.animation.cat.entr.38	انزلاق
+pptx.animation.cat.entr.39	خط رفيع
+pptx.animation.cat.entr.40	انبساط
+pptx.animation.cat.entr.41	جلد
+pptx.animation.cat.entr.42	طفو للأعلى
+pptx.animation.cat.entr.43	دوران حول المركز
+pptx.animation.cat.entr.45	دوران جانبي باهت
+pptx.animation.cat.entr.47	طفو للأسفل
+pptx.animation.cat.entr.48	مقلاع
+pptx.animation.cat.entr.49	دوّامة
+pptx.animation.cat.entr.50	تمدد مرن
+pptx.animation.cat.entr.51	سحّاب
+pptx.animation.cat.entr.52	قوس للأعلى
+pptx.animation.cat.entr.53	تكبير (تكبير باهت)
+pptx.animation.cat.entr.53.16	للداخل
+pptx.animation.cat.entr.53.528	للداخل من المركز
+pptx.animation.cat.entr.54	انزلاق
+pptx.animation.cat.entr.55	توسيع
+pptx.animation.cat.entr.56	قلب
+pptx.animation.cat.entr.58	طي
+pptx.animation.cat.exit.1	الاختفاء
+pptx.animation.cat.exit.2	طيران للخارج
+pptx.animation.cat.exit.2.1	لأعلى
+pptx.animation.cat.exit.2.2	لليمين
+pptx.animation.cat.exit.2.4	لأسفل
+pptx.animation.cat.exit.2.8	لليسار
+pptx.animation.cat.exit.2.9	لأعلى-لليسار
+pptx.animation.cat.exit.2.3	لأعلى-لليمين
+pptx.animation.cat.exit.2.6	لأسفل-لليمين
+pptx.animation.cat.exit.2.12	لأسفل-لليسار
+pptx.animation.cat.exit.3	ستائر
+pptx.animation.cat.exit.3.10	أفقي
+pptx.animation.cat.exit.3.5	عمودي
+pptx.animation.cat.exit.4	مربع
+pptx.animation.cat.exit.4.16	للداخل
+pptx.animation.cat.exit.4.32	للخارج
+pptx.animation.cat.exit.5	رقعة شطرنج
+pptx.animation.cat.exit.5.10	أفقي
+pptx.animation.cat.exit.5.5	عمودي
+pptx.animation.cat.exit.6	دائرة
+pptx.animation.cat.exit.6.16	للداخل
+pptx.animation.cat.exit.6.32	للخارج
+pptx.animation.cat.exit.7	زحف للخارج
+pptx.animation.cat.exit.7.1	لأعلى
+pptx.animation.cat.exit.7.2	لليمين
+pptx.animation.cat.exit.7.4	لأسفل
+pptx.animation.cat.exit.7.8	لليسار
+pptx.animation.cat.exit.8	معيّن
+pptx.animation.cat.exit.8.16	للداخل
+pptx.animation.cat.exit.8.32	للخارج
+pptx.animation.cat.exit.9	تذويب للخارج
+pptx.animation.cat.exit.10	تلاشٍ
+pptx.animation.cat.exit.11	وميض مرة واحدة
+pptx.animation.cat.exit.12	إطلالة للخارج
+pptx.animation.cat.exit.12.1	لأعلى
+pptx.animation.cat.exit.12.2	لليمين
+pptx.animation.cat.exit.12.4	لأسفل
+pptx.animation.cat.exit.12.8	لليسار
+pptx.animation.cat.exit.13	علامة الجمع
+pptx.animation.cat.exit.13.16	للداخل
+pptx.animation.cat.exit.13.32	للخارج
+pptx.animation.cat.exit.14	أشرطة عشوائية
+pptx.animation.cat.exit.14.10	أفقي
+pptx.animation.cat.exit.14.5	عمودي
+pptx.animation.cat.exit.15	حلزون للخارج
+pptx.animation.cat.exit.16	انقسام
+pptx.animation.cat.exit.16.26	أفقي للداخل
+pptx.animation.cat.exit.16.42	أفقي للخارج
+pptx.animation.cat.exit.16.21	عمودي للداخل
+pptx.animation.cat.exit.16.37	عمودي للخارج
+pptx.animation.cat.exit.17	تمدد
+pptx.animation.cat.exit.17.1	لأعلى
+pptx.animation.cat.exit.17.2	لليمين
+pptx.animation.cat.exit.17.4	لأسفل
+pptx.animation.cat.exit.17.8	لليسار
+pptx.animation.cat.exit.17.10	أفقي
+pptx.animation.cat.exit.18	شرائط
+pptx.animation.cat.exit.18.9	لأعلى-لليسار
+pptx.animation.cat.exit.18.3	لأعلى-لليمين
+pptx.animation.cat.exit.18.6	لأسفل-لليمين
+pptx.animation.cat.exit.18.12	لأسفل-لليسار
+pptx.animation.cat.exit.19	دوران جانبي
+pptx.animation.cat.exit.19.10	أفقي
+pptx.animation.cat.exit.19.5	عمودي
+pptx.animation.cat.exit.20	إسفين
+pptx.animation.cat.exit.21	عجلة
+pptx.animation.cat.exit.21.1	شعاع واحد
+pptx.animation.cat.exit.21.2	شعاعان
+pptx.animation.cat.exit.21.3	3 أشعة
+pptx.animation.cat.exit.21.4	4 أشعة
+pptx.animation.cat.exit.21.8	8 أشعة
+pptx.animation.cat.exit.22	مسح
+pptx.animation.cat.exit.22.1	لأعلى
+pptx.animation.cat.exit.22.2	لليمين
+pptx.animation.cat.exit.22.4	لأسفل
+pptx.animation.cat.exit.22.8	لليسار
+pptx.animation.cat.exit.23	تكبير أساسي
+pptx.animation.cat.exit.23.16	للداخل
+pptx.animation.cat.exit.23.32	للخارج إلى الأسفل
+pptx.animation.cat.exit.23.272	للداخل قليلًا
+pptx.animation.cat.exit.23.288	للخارج قليلًا
+pptx.animation.cat.exit.24	تأثيرات عشوائية
+pptx.animation.cat.exit.25	عودة ارتداد
+pptx.animation.cat.exit.26	ارتداد
+pptx.animation.cat.exit.27	كشف الألوان
+pptx.animation.cat.exit.28	إرجاع
+pptx.animation.cat.exit.29	دخول سلس
+pptx.animation.cat.exit.30	طفو
+pptx.animation.cat.exit.31	تكبير ودوران
+pptx.animation.cat.exit.34	سرعة الضوء
+pptx.animation.cat.exit.35	دولاب هواء
+pptx.animation.cat.exit.37	صعود
+pptx.animation.cat.exit.38	انزلاق
+pptx.animation.cat.exit.39	خط رفيع
+pptx.animation.cat.exit.40	انبساط
+pptx.animation.cat.exit.41	جلد
+pptx.animation.cat.exit.42	طفو للخارج
+pptx.animation.cat.exit.43	دوران حول المركز
+pptx.animation.cat.exit.45	دوران جانبي باهت
+pptx.animation.cat.exit.47	طفو للخارج للأسفل
+pptx.animation.cat.exit.48	مقلاع
+pptx.animation.cat.exit.49	دوّامة
+pptx.animation.cat.exit.50	تمدد مرن
+pptx.animation.cat.exit.51	سحّاب
+pptx.animation.cat.exit.52	قوس للأعلى
+pptx.animation.cat.exit.53	تكبير (تكبير باهت)
+pptx.animation.cat.exit.53.32	للخارج من المركز
+pptx.animation.cat.exit.54	انزلاق
+pptx.animation.cat.exit.55	توسيع
+pptx.animation.cat.exit.56	قلب
+pptx.animation.cat.exit.58	طي
+pptx.animation.cat.emph.36	بريق
+pptx.animation.cat.emph.1	تغيير لون التعبئة
+pptx.animation.cat.emph.2	تغيير الخط
+pptx.animation.cat.emph.3	تغيير لون الخط
+pptx.animation.cat.emph.4	تغيير حجم الخط
+pptx.animation.cat.emph.5	تغيير نمط الخط
+pptx.animation.cat.emph.6	تكبير/تصغير
+pptx.animation.cat.emph.7	تغيير لون الخط الخارجي
+pptx.animation.cat.emph.8	دوران
+pptx.animation.cat.emph.9	الشفافية
+pptx.animation.cat.emph.10	وميض غامق
+pptx.animation.cat.emph.14	انفجار
+pptx.animation.cat.emph.15	كشف غامق
+pptx.animation.cat.emph.16	فرشاة لون
+pptx.animation.cat.emph.18	فرشاة تسطير
+pptx.animation.cat.emph.19	مزج الألوان
+pptx.animation.cat.emph.20	موجة لونية
+pptx.animation.cat.emph.21	لون متمم
+pptx.animation.cat.emph.22	لون متمم 2
+pptx.animation.cat.emph.23	لون متباين
+pptx.animation.cat.emph.24	تعتيم
+pptx.animation.cat.emph.25	إزالة التشبع
+pptx.animation.cat.emph.26	وميض مصباح
+pptx.animation.cat.emph.27	وميض متقطع
+pptx.animation.cat.emph.28	تكبير مع اللون
+pptx.animation.cat.emph.30	تفتيح
+pptx.animation.cat.emph.31	تأكيد النمط
+pptx.animation.cat.emph.32	ترنح
+pptx.animation.cat.emph.33	تكبير عمودي
+pptx.animation.cat.emph.34	موجة
+pptx.animation.cat.path.1	دائرة
+pptx.animation.cat.path.2	مثلث قائم الزاوية
+pptx.animation.cat.path.3	معيّن
+pptx.animation.cat.path.4	سداسي
+pptx.animation.cat.path.5	نجمة 5 رؤوس
+pptx.animation.cat.path.6	هلال
+pptx.animation.cat.path.7	مربع
+pptx.animation.cat.path.8	شبه منحرف
+pptx.animation.cat.path.9	قلب
+pptx.animation.cat.path.10	ثماني
+pptx.animation.cat.path.11	نجمة 6 رؤوس
+pptx.animation.cat.path.12	كرة قدم أمريكية
+pptx.animation.cat.path.13	مثلث متساوي الأضلاع
+pptx.animation.cat.path.14	متوازي أضلاع
+pptx.animation.cat.path.15	خماسي
+pptx.animation.cat.path.16	نجمة 4 رؤوس
+pptx.animation.cat.path.17	نجمة 8 رؤوس
+pptx.animation.cat.path.18	قطرة
+pptx.animation.cat.path.19	نجمة حادة
+pptx.animation.cat.path.20	مربع منحنٍ
+pptx.animation.cat.path.21	X منحنٍ
+pptx.animation.cat.path.22	شكل 8 عمودي
+pptx.animation.cat.path.23	نجمة منحنية
+pptx.animation.cat.path.24	حلقة
+pptx.animation.cat.path.25	منشار
+pptx.animation.cat.path.26	شكل 8 أفقي
+pptx.animation.cat.path.27	فول سوداني
+pptx.animation.cat.path.28	شكل 8 رباعي
+pptx.animation.cat.path.29	نيوترون
+pptx.animation.cat.path.30	انسياب
+pptx.animation.cat.path.31	فاصوليا
+pptx.animation.cat.path.32	علامة الجمع
+pptx.animation.cat.path.33	مثلث مقلوب
+pptx.animation.cat.path.34	مربع مقلوب
+pptx.animation.cat.path.35	لليسار
+pptx.animation.cat.path.36	انعطاف لليمين
+pptx.animation.cat.path.37	قوس للأسفل
+pptx.animation.cat.path.38	متعرج
+pptx.animation.cat.path.39	منحنى S 2
+pptx.animation.cat.path.40	موجة جيبية
+pptx.animation.cat.path.41	ارتداد لليسار
+pptx.animation.cat.path.42	لأسفل
+pptx.animation.cat.path.43	انعطاف لأعلى
+pptx.animation.cat.path.44	قوس لأعلى
+pptx.animation.cat.path.45	نبضة قلب
+pptx.animation.cat.path.46	لولب لليمين
+pptx.animation.cat.path.47	موجة
+pptx.animation.cat.path.48	منحنٍ لليسار
+pptx.animation.cat.path.49	قطري لأسفل يمينًا
+pptx.animation.cat.path.50	انعطاف لأسفل
+pptx.animation.cat.path.51	قوس لليسار
+pptx.animation.cat.path.52	قمع
+pptx.animation.cat.path.53	نابض
+pptx.animation.cat.path.54	ارتداد لليمين
+pptx.animation.cat.path.55	لولب لليسار
+pptx.animation.cat.path.56	قطري لأعلى يمينًا
+pptx.animation.cat.path.57	انعطاف لأعلى يمينًا
+pptx.animation.cat.path.58	قوس لليمين
+pptx.animation.cat.path.59	منحنى S 1
+pptx.animation.cat.path.60	موجة متلاشية
+pptx.animation.cat.path.61	منحنٍ لليمين
+pptx.animation.cat.path.62	درج لأسفل
+pptx.animation.cat.path.64	لأعلى
+pptx.animation.cat.path.63	لليمين
+pptx.animation.more-effects	تأثيرات أخرى
+transition.dir.from-top	من الأعلى
+transition.dir.from-right	من اليمين
+transition.dir.from-left	من اليسار
+transition.dir.from-bottom	من الأسفل
+transition.dir.from-right-up	من الأعلى اليمين
+transition.dir.from-right-down	من الأسفل اليمين
+transition.dir.from-left-up	من الأعلى اليسار
+transition.dir.from-left-down	من الأسفل اليسار
+transition.dir.toward-left-down	لليسار والأسفل
+transition.dir.toward-left-up	لليسار والأعلى
+transition.dir.toward-right-down	لليمين والأسفل
+transition.dir.toward-right-up	لليمين والأعلى
+pptx.wrap.menu	التفاف النص
+pptx.wrap.none	بدون
+pptx.wrap.square	مربع
+pptx.wrap.top-bottom	أعلى وأسفل
+pptx.wrap.margin-0	المسافة 0 مم
+pptx.wrap.margin-2	المسافة 2 مم
+pptx.wrap.margin-5	المسافة 5 مم
+pptx.wrap.margin-10	المسافة 10 مم
+pptx.wrap.ignore	تجاهل التفاف النص
+pptx.chain.menu	ربط مربعات النص
+pptx.chain.link	إنشاء ربط
+pptx.chain.unlink	قطع الربط
+pptx.chain.next	الانتقال إلى المربع التالي
+pptx.chain.previous	الانتقال إلى المربع السابق
+pptx.frame-panel.wrap-section	التفاف النص
+pptx.frame-panel.wrap-left-mm	مسافة الالتفاف من اليسار (مم)
+pptx.frame-panel.wrap-top-mm	مسافة الالتفاف من الأعلى (مم)
+pptx.frame-panel.wrap-right-mm	مسافة الالتفاف من اليمين (مم)
+pptx.frame-panel.wrap-bottom-mm	مسافة الالتفاف من الأسفل (مم)
+pptx.frame-panel.wrap-distance-range	أدخل مسافة التفاف من 0 إلى 50 مم.
+slideshow.narration	تشغيل التعليقات الصوتية
+slideshow.use-timings	استخدام التوقيتات
+slideshow.media-controls	إظهار عناصر التحكم بالوسائط
+slideshow.captions-always	استخدام الترجمة دائمًا
+slideshow.captions-settings	إعدادات الترجمة
+slideshow.monitor	الشاشة
+slideshow.presenter-tools	استخدام عرض المقدّم
+transition.duration	المدة
+transition.after	الانتقال إلى الشريحة التالية
+shape.effects.title-text-outline	مخطط النص
+shape.effects.title-text-shadow	ظل النص
+shape.effects.title-text-glow	توهج النص
+shape.effects.enable-5	تفعيل مخطط النص
+shape.effects.enable-6	تفعيل ظل النص
+shape.effects.enable-7	تفعيل توهج النص
+shape.effects.text-outline-color	اللون
+shape.effects.text-outline-width	العرض
+shape.effects.text-shadow-color	اللون
+shape.effects.text-shadow-transparency	الشفافية
+shape.effects.text-shadow-size	الحجم
+shape.effects.text-shadow-blur	الطمس
+shape.effects.text-shadow-angle	الزاوية
+shape.effects.text-shadow-distance	المسافة
+shape.effects.text-glow-color	اللون
+shape.effects.text-glow-transparency	الشفافية
+shape.effects.text-glow-size	الحجم
+pptx.sidebar.text-fill	تعبئة النص
+shape.effects.panel-title	تنسيق الشكل
+shape.effects.text	النص
+pptx.export-html	صفحة ويب (.html)
+pptx.html-label-chart	مخطط
+pptx.html-label-diagram	SmartArt
+pptx.html-label-picture	صورة
+pptx.html-label-object	كائن
+pptx.html-label-slide	الشريحة {n}
+pptx.html-no-slides	لا توجد شرائح للتصدير (كلها مخفية)
+pptx.html-too-large	الصور كبيرة جدًا للتصدير كصفحة ويب
+pptx.html-exported	تم التصدير إلى {path}
+pptx.html-export-failed	تعذّر التصدير: {error}
+pptx.grid-guides.settings	إعدادات الشبكة والأدلة...
+pptx.grid-guides-panel.snap-to-grid	محاذاة الكائنات إلى الشبكة
+pptx.grid-guides-panel.snap-to-objects	محاذاة الكائنات إلى كائنات أخرى
+pptx.grid-guides-panel.spacing-cm	تباعد الشبكة
+pptx.grid-guides-panel.show-grid	إظهار الشبكة على الشاشة
+pptx.grid-guides-panel.show-guides	إظهار أدلة الرسم على الشاشة
+pptx.grid-guides-panel.smart-guides	إظهار الأدلة الذكية عند محاذاة الأشكال
+pptx.grid-guides-panel.spacing-error	أدخل تباعد الشبكة كرقم من 0.03 سم إلى 14.2 سم
+pptx.links.enter-address	أدخل عنوان الارتباط، أو اختر موضعًا في هذا المستند.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! K0065: on a touch device one finger on the main content selects and moves (never scrolls), two fingers scroll, and every scroll has
+//! K0065 (Q1 rewritten and Q1b to Q1d added for GitHub issue #330: one finger on the body now scrolls; it selects only by a tap, a double tap and drag, or on a selected shape): every scroll has
 //! inertia and a bounce at the edge that match the iPhone (design: `tasks/doc/test-design/K0065.md`; the numbers Q1... are that document's).
 //! Every test is in `all()` (K0065 is implemented; before it Q1, Q3, Q4 and Q6 to Q8 failed).
 //!
@@ -9,8 +9,8 @@
 //! Windows platforms are to deliver the same). A platform's own path (iOS's `touch_*`, Windows's `WM_POINTER`) is not exercised here: it is
 //! checked on the device (the design's D-tests), and no scenario here may be taken as proof of it.
 //!
-//! The numbers come from Apple's published UIScrollView constants: `UIScrollView.DecelerationRate.normal` is 0.998 per millisecond, so a velocity
-//! `v` (px/ms) coasts `v * 0.998 / (1 - 0.998)` = 499 v px in all, and in `t` ms `v * (1 - 0.998^t) / -ln(0.998)`; the rubber band pulls a finger
+//! The numbers were Apple's published UIScrollView constants (0.998 per millisecond); K0133 item 19 changed the rate to 0.9984 (a short flick, 1000 px/s, goes about a screen: the user's measure), so a velocity
+//! `v` (px/ms) coasts `v / -ln(0.9984 per ms * 1000)` = 249.5 v px in all, and in `t` ms `v * (1 - 0.9984^t) / -ln(0.9984)`; the rubber band pulls a finger
 //! travel `x` beyond the edge to `x * d * 0.55 / (d + 0.55 * x)` for a view `d` long (WWDC 2018 "Designing Fluid Interfaces",
 //! https://developer.apple.com/videos/play/wwdc2018/803/; the page was not read: the formula is the one the design's section 4 gives, to be
 //! confirmed against an iPhone), and the way back is the critically damped spring `(x0 + (v0 + w x0) t) e^(-w t)` with w = 2 pi / 0.5 s.
@@ -22,7 +22,10 @@ use crate::shell::scenario::Scenario;
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
-        ("shell::k0065_q1_one_finger_on_the_body_selects_and_does_not_scroll", q1_one_finger_selects),
+        ("shell::k0065_q1_one_finger_on_the_body_scrolls_and_selects_nothing", q1_one_finger_selects),
+        ("shell::k0065_q1b_a_selected_shape_is_moved_by_one_finger", q1b_a_selected_shape_is_moved),
+        ("shell::k0065_q1c_a_tap_places_the_caret_and_selects_the_cell", q1c_a_tap_selects),
+        ("shell::k0065_q1d_a_double_tap_and_drag_selects_by_words", q1d_double_tap_and_drag_selects),
         ("shell::k0065_q2_two_fingers_scroll_the_body_on_the_three_screens", q2_two_fingers_scroll),
         ("shell::k0065_q3_one_finger_outside_the_body_scrolls_with_inertia", q3_outside_the_body),
         ("shell::k0065_q4_a_fling_coasts_as_uiscrollview_does", q4_fling_distance),
@@ -38,6 +41,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0065_q6b_the_bottom_edge_and_the_side_edge_stretch_and_return", q6b_other_edges),
         ("shell::k0065_q8b_a_fling_into_the_bottom_bounces_and_comes_back", q8b_fling_into_the_bottom),
         ("shell::k0065_q13_the_wheel_and_trackpad_do_not_bounce", q13_wheel_no_bounce),
+        // #330 (A04, A05): the inertia and the bounce are the same for one finger on the body as they were for two.
+        ("shell::k0065_q4c_one_finger_fling_coasts_as_uiscrollview_does", q4c_one_finger_fling),
+        ("shell::k0065_q6c_one_finger_pull_past_the_edge_follows_the_rubber_band_and_returns", q6c_one_finger_rubber_band),
     ]
 }
 
@@ -104,6 +110,15 @@ fn screen_with(kind: &str, top: bool) -> (Scenario, Point<Pixels>) {
         s.settle();
         assert_eq!(s.with(|e, _| e.touch_overscroll()), (0.0, 0.0), "the slide starts at the top with no stretch (before any reading)");
     }
+    if kind == "xlsx" {
+        // A workbook's sheet tabs and formula bar are a finger's size with fingers (K0113): the window is used with fingers from the start, so the first lifted finger does not change the
+        // size of the bars (the body shorter by 20 px) under the gesture that is measured.
+        s.update(|e, _, cx| {
+            e.set_touch_seen(true);
+            cx.notify();
+        });
+        s.settle();
+    }
     SHEET_FIRST_ROW_Y.with(|y| y.set(s.with(|e, _| e.cell_center(0, 0).map(|p| f32::from(p.y))).unwrap_or(0.0)));
     let middle = s.with(|e, _| e.workspace_bounds).map(|b| b.center()).expect("the workspace is laid out");
     (s, middle)
@@ -157,27 +172,103 @@ fn selection_of(s: &mut Scenario, kind: &str) -> String {
     }
 }
 
-/// Q1: one finger dragged across the body (text, cells, a shape) selects or moves and the body does not scroll, however long the drag.
+/// Q1 (rewritten for GitHub issue #330; it was "one finger selects and moves"): one finger dragged across the body (text, cells, a shape that is not selected) scrolls it and
+/// selects nothing, on the three screens, the way Word's and Excel's phone versions do.
 fn q1_one_finger_selects() {
     for kind in ["docx", "xlsx", "pptx"] {
         let (mut s, middle) = screen(kind);
         if kind == "pptx" {
-            // A shape to drag: the slide's first one, grabbed in its middle.
+            // A shape under the finger that is not selected.
+            add_shape(&mut s);
             s.update(|e, _, cx| {
-                let id = e.document.ids().new_shape_id();
-                let shape = ibis_doc_model::Shape::new(id, ibis_doc_model::EmuRect::new(500_000, 500_000, 800_000, 600_000), ibis_doc_model::ShapeKind::Auto(ibis_doc_model::AutoShape::new(ibis_doc_model::Geometry::Rect, ibis_doc_model::Fill::Solid(ibis_doc_model::Color::BLACK), None)));
-                e.insert_shape(shape, cx);
+                e.set_selection(Vec::new());
                 cx.notify();
             });
             s.settle();
         }
         let before = (selection_of(&mut s, kind), scrolled(&mut s));
         let start = if kind == "pptx" { let (x, y) = s.shape_position(0); pt(x, y) } else { middle };
-        one_finger(&mut s, start, pt(f32::from(start.x) + 150.0, f32::from(start.y) + 160.0), 400, true);
-        run(&mut s, 1500);
-        assert_eq!(scrolled(&mut s), before.1, "{kind}: one finger on the body does not scroll it (not even by coasting)");
-        assert_ne!(selection_of(&mut s, kind), before.0, "{kind}: the drag selects or moves something");
+        // Up: the content follows the finger (it scrolls down), 200 px, then holds so that nothing coasts.
+        one_finger(&mut s, start, pt(f32::from(start.x), f32::from(start.y) - 200.0), 800, false);
+        s.advance_ms(200);
+        s.dispatch(vec![touch(1, TouchPhase::Ended, pt(f32::from(start.x), f32::from(start.y) - 200.0))]);
+        run(&mut s, 1000);
+        let moved = scrolled(&mut s) - before.1;
+        assert!((moved - 200.0).abs() < 8.0, "{kind}: one finger up 200 px scrolls the body down about 200 px ({moved})");
+        assert_eq!(selection_of(&mut s, kind), before.0, "{kind}: the drag selects and moves nothing");
     }
+}
+
+fn add_shape(s: &mut Scenario) {
+    s.update(|e, _, cx| {
+        let id = e.document.ids().new_shape_id();
+        let shape = ibis_doc_model::Shape::new(id, ibis_doc_model::EmuRect::new(500_000, 500_000, 800_000, 600_000), ibis_doc_model::ShapeKind::Auto(ibis_doc_model::AutoShape::new(ibis_doc_model::Geometry::Rect, ibis_doc_model::Fill::Solid(ibis_doc_model::Color::BLACK), None)));
+        e.insert_shape(shape, cx);
+        cx.notify();
+    });
+    s.settle();
+}
+
+/// Q1b (#330, B06): a shape that is selected is moved by one finger on it (and the body does not scroll); one that is not selected is scrolled over (Q1).
+fn q1b_a_selected_shape_is_moved() {
+    let (mut s, _) = screen("pptx");
+    add_shape(&mut s);
+    // The shape is selected (as the insert leaves it); a tap on it keeps it selected.
+    let (x, y) = s.shape_position(0);
+    let start = pt(x, y);
+    assert_eq!(s.with(|e, _| e.selected_ids().len()), 1, "the shape is selected");
+    let before = (selection_of(&mut s, "pptx"), scrolled(&mut s));
+    one_finger(&mut s, start, pt(f32::from(start.x) + 150.0, f32::from(start.y) + 160.0), 400, true);
+    run(&mut s, 1500);
+    assert_eq!(scrolled(&mut s), before.1, "one finger on the selected shape does not scroll the body");
+    assert_ne!(selection_of(&mut s, "pptx"), before.0, "it moves the shape");
+    // Not selected any more: the same drag from where the shape is now scrolls.
+    s.update(|e, _, cx| {
+        e.set_selection(Vec::new());
+        cx.notify();
+    });
+    s.settle();
+    let (x, y) = s.shape_position(0);
+    let from = pt(x, y);
+    let shapes = selection_of(&mut s, "pptx");
+    let top = scrolled(&mut s);
+    one_finger(&mut s, from, pt(f32::from(from.x), f32::from(from.y) - 100.0), 800, false);
+    s.advance_ms(200);
+    s.dispatch(vec![touch(1, TouchPhase::Ended, pt(f32::from(from.x), f32::from(from.y) - 100.0))]);
+    run(&mut s, 1000);
+    assert!(scrolled(&mut s) > top + 60.0, "a shape that is not selected is scrolled over");
+    assert_eq!(selection_of(&mut s, "pptx"), shapes, "and is not moved");
+}
+
+/// Q1c (#330, T3): a tap still places the caret and selects the cell (a finger that stays within the slop is no scroll), and the body is not scrolled by it.
+fn q1c_a_tap_selects() {
+    for kind in ["docx", "xlsx"] {
+        let (mut s, middle) = screen(kind);
+        let before = (selection_of(&mut s, kind), scrolled(&mut s));
+        let at = pt(f32::from(middle.x) + 40.0, f32::from(middle.y) + 30.0);
+        s.dispatch(vec![touch(1, TouchPhase::Started, at)]);
+        s.advance_ms(70);
+        s.dispatch(vec![touch(1, TouchPhase::Ended, at)]);
+        run(&mut s, 700);
+        assert_ne!(selection_of(&mut s, kind), before.0, "{kind}: a tap places the caret or selects the cell");
+        assert_eq!(scrolled(&mut s), before.1, "{kind}: and does not scroll");
+    }
+}
+
+/// Q1d (#330, T4): the second touch of a double tap, held and dragged, is the page's mouse (it selects the word and widens it by words); a drag that is not a repeat scrolls.
+fn q1d_double_tap_and_drag_selects() {
+    let (mut s, middle) = screen("docx");
+    let at = pt(f32::from(middle.x) - 100.0, f32::from(middle.y) - 200.0);
+    s.dispatch(vec![touch(1, TouchPhase::Started, at)]);
+    s.advance_ms(60);
+    s.dispatch(vec![touch(1, TouchPhase::Ended, at)]);
+    s.advance_ms(120);
+    let before = scrolled(&mut s);
+    one_finger(&mut s, at, pt(f32::from(at.x) + 200.0, f32::from(at.y)), 400, true);
+    run(&mut s, 800);
+    let (caret, anchor) = s.with(|e, _| e.doc_state().map(|st| (format!("{:?}", st.caret), format!("{:?}", st.anchor)))).expect("a document");
+    assert_ne!(caret, anchor, "the drag after the double tap selects a range");
+    assert_eq!(scrolled(&mut s), before, "and does not scroll");
 }
 
 /// Q2: two fingers moving up 200 px scroll the body down by 200 px (the content follows the fingers) on the three screens, and sideways too.
@@ -200,7 +291,7 @@ fn q3_outside_the_body() {
     let mut s = Scenario::new_document(ibis_formats::Kind::Document);
     s.size(400., 700.);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();
@@ -214,7 +305,7 @@ fn q3_outside_the_body() {
     assert!(later < just_after - 40.0, "it coasts on after the finger lifts: {just_after} -> {later}");
 }
 
-/// Q4: a fling of 1 px/ms (two fingers, the body) coasts 0.998 / (1 - 0.998) = 499 px after it lifts, 90.6 px in the first 100 ms, within 10 %.
+/// Q4: a fling of 1 px/ms (two fingers, the body) coasts 249.5 px after it lifts (0.996 per ms: K0153 item 4 changed the rate from K0133's 0.9984, 249.5 px), 83.0 px in the first 100 ms, within 10 %.
 fn q4_fling_distance() {
     let (mut s, middle) = screen("docx");
     two_fingers(&mut s, middle, (0.0, -300.0), 300, false); // 1 px/ms
@@ -222,15 +313,60 @@ fn q4_fling_distance() {
     s.dispatch(vec![touch(1, TouchPhase::Ended, pt(f32::from(middle.x) - 60.0, f32::from(middle.y) - 300.0)), touch(2, TouchPhase::Ended, pt(f32::from(middle.x) + 60.0, f32::from(middle.y) - 300.0))]);
     run(&mut s, 100);
     let first_100 = scrolled(&mut s) - at_lift;
-    assert!((first_100 - 90.6).abs() < 9.0, "in the first 100 ms it coasts about 90.6 px ({first_100})");
+    assert!((first_100 - 83.0).abs() < 8.3, "in the first 100 ms it coasts about 83.0 px ({first_100})");
     run(&mut s, 5000);
     let total = scrolled(&mut s) - at_lift;
-    assert!((total - 499.0).abs() < 50.0, "in all it coasts about 499 px ({total})");
+    assert!((total - 249.5).abs() < 25.0, "in all it coasts about 249.5 px ({total})");
     let later = {
         run(&mut s, 2000);
         scrolled(&mut s) - at_lift
     };
     assert!((later - total).abs() < 1.0, "and it has stopped ({total} -> {later})");
+}
+
+/// Q4c (#330, A04): the fling of Q4 with one finger on the body (it scrolls now): the same 83.0 px in the first 100 ms and 249.5 px in all, within 10 % (the rate of K0153 item 4).
+fn q4c_one_finger_fling() {
+    for kind in ["docx", "xlsx", "pptx"] {
+        let (mut s, middle) = screen(kind);
+        let (x, y) = (f32::from(middle.x), f32::from(middle.y));
+        one_finger(&mut s, middle, pt(x, y - 300.0), 300, false); // 1 px/ms
+        let at_lift = scrolled(&mut s);
+        s.dispatch(vec![touch(1, TouchPhase::Ended, pt(x, y - 300.0))]);
+        run(&mut s, 100);
+        let first_100 = scrolled(&mut s) - at_lift;
+        assert!((first_100 - 83.0).abs() < 8.3, "{kind}: in the first 100 ms it coasts about 83.0 px ({first_100})");
+        run(&mut s, 5000);
+        let total = scrolled(&mut s) - at_lift;
+        assert!((total - 249.5).abs() < 25.0, "{kind}: in all it coasts about 249.5 px ({total})");
+        run(&mut s, 2000);
+        assert!((scrolled(&mut s) - at_lift - total).abs() < 1.0, "{kind}: and it has stopped");
+    }
+}
+
+/// Q6c (#330, A05): at the top, one finger pulling 100 px down shows the body 100 d 0.55 / (d + 55) px past it (Q6's band), and lifting it the body returns to the edge without
+/// going to the other side or away from it, within 700 ms (Q7).
+fn q6c_one_finger_rubber_band() {
+    for kind in ["docx", "xlsx", "pptx"] {
+        let (mut s, middle) = screen(kind);
+        let d = s.with(|e, _| e.workspace_bounds).map(|b| f32::from(b.size.height)).unwrap();
+        let (x, y) = (f32::from(middle.x), f32::from(middle.y));
+        one_finger(&mut s, middle, pt(x, y + 100.0), 800, false);
+        s.advance_ms(200);
+        s.settle();
+        let past = -scrolled(&mut s);
+        let expect = 100.0 * d * 0.55 / (d + 0.55 * 100.0);
+        assert!((past - expect).abs() < expect * 0.1 + 2.0, "{kind}: the body is {past} px past the top with one finger, the rubber band gives {expect}");
+        s.dispatch(vec![touch(1, TouchPhase::Ended, pt(x, y + 100.0))]);
+        let mut last = past;
+        for step in 1..=43 {
+            run(&mut s, STEP_MS);
+            let now = -scrolled(&mut s);
+            assert!(now >= -0.5, "{kind}: it never goes past the edge to the other side ({now} at {} ms)", step * 16);
+            assert!(now <= last + 0.5, "{kind}: it never moves away from the edge on its way back ({last} -> {now})");
+            last = now;
+        }
+        assert!(last < 1.0, "{kind}: back within 700 ms ({last})");
+    }
 }
 
 /// Q5: a finger put down while the body coasts stops it at once (and a tap there is not a scroll).

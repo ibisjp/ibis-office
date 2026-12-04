@@ -1,0 +1,600 @@
+# ibisOffice UI text (Spanish): fix. Key<TAB>text (shell/i18n.rs).
+fix.dedupe-edit.my-data-has-headers	Mis datos tienen encabezados: Sí
+fix.dedupe-edit.my-data-has-headers-off	Mis datos tienen encabezados: No
+fix.dedupe-edit.columns-compare	Columnas que comparar
+fix.dedupe-edit.unselect-all	Desmarcar todo
+fix.dedupe-edit.remove-duplicates	Quitar duplicados
+fix.goto-special.select	Seleccionar
+fix.goto-special.constants	Constantes
+fix.goto-special.blanks	Celdas en blanco
+fix.goto-special.current-region	Región actual
+fix.goto-special.last-cell	Última celda
+fix.goto-special.visible-cells-only	Solo celdas visibles
+fix.goto-special.text	Texto
+fix.goto-special.logicals	Valores lógicos
+fix.goto-special.errors	Errores
+fix.goto-special.go-special	Ir a Especial
+fix.text-columns.enter-break-positions-character	Escriba las posiciones de división como recuentos de caracteres de 1 o más, separados por comas (por ejemplo, 3, 8).
+fix.text-columns.enter-break-positions-e-g	Escriba las posiciones de división (por ejemplo, 3, 8).
+fix.text-columns.select-least-one-delimiter	Seleccione al menos un delimitador.
+fix.text-columns.other-1-character	Otro (1 carácter)
+fix.text-columns.only-one-column-can-converted	Solo se puede convertir una columna a la vez.
+fix.text-columns.enter-destination-cell-e-g	Escriba la celda de destino (por ejemplo, B1).
+fix.text-columns.there-no-data-split	No hay datos que dividir.
+fix.text-columns.there-already-data-here-replace	Ya hay datos aquí. Para reemplazarlos, haga clic de nuevo en Dividir.
+fix.text-columns.delimiters	Delimitadores
+fix.text-columns.fixed-width	Ancho fijo
+fix.text-columns.break-positions-characters-start	Posiciones de división (caracteres desde el inicio)
+fix.text-columns.tab	Tabulación
+fix.text-columns.semicolon	Punto y coma
+fix.text-columns.comma	Coma
+fix.text-columns.space	Espacio
+fix.text-columns.treat-consecutive-delimiters-one	Tratar delimitadores consecutivos como uno solo
+fix.text-columns.destination	Destino
+fix.text-columns.preview	Vista previa
+fix.text-columns.replace	Reemplazar
+fix.text-columns.split	Dividir
+fix.text-columns.text-columns	Texto en columnas
+fix.validation.value-does-not-match-data	Este valor no cumple las restricciones de validación de datos definidas para esta celda.
+fix.validation.input-message-optional	Mensaje de entrada (opcional)
+fix.pivot-options.data	Datos
+fix.goto.footnote	Nota al pie
+fix.goto.endnote	Nota al final
+fix.help-panels.start	Comenzar en
+fix.dedupe-edit.select-all	Seleccionar todo
+fix.validation.clear-all	Borrar todo
+fix.pivot.settings	Configuración
+dedupe.done	Se encontraron y eliminaron {gone} valores duplicados; quedan {left} valores únicos.
+dedupe.column-heading	Columna {column} ({heading})
+dedupe.column	Columna {column}
+text-columns.done	Se dividieron {rows} filas.
+text-columns.source	Celdas que dividir: {cells}
+text-columns.quote	Calificador de texto: {quote}
+text-columns.format	Formato de datos de la columna: {format}
+goto-special.done	Se seleccionaron {count} celdas.
+edit.refused	No se puede realizar esta acción ({error}).
+flash-fill.done	Relleno rápido: se rellenaron {count} celdas.
+fix.misc.flash-fill-couldn-t-recognize	Relleno rápido no pudo reconocer un patrón. Escriba un ejemplo en la columna e inténtelo de nuevo.
+fix.validation.any-value	Cualquier valor
+fix.validation.whole-number	Número entero
+fix.validation.decimal	Decimal
+fix.validation.list	Lista
+fix.validation.text-length	Longitud del texto
+fix.validation.between	entre
+fix.validation.not-between	no entre
+fix.validation.equal	igual a
+fix.validation.not-equal	distinto de
+fix.validation.greater-than	mayor que
+fix.validation.less-than	menor que
+fix.validation.greater-than-equal	mayor o igual que
+fix.validation.less-than-equal	menor o igual que
+fix.validation.stop	Detener
+fix.validation.warning	Advertencia
+fix.validation.information	Información
+fix.validation.allow	Permitir
+fix.validation.source	Origen
+fix.validation.ignore-blank	Omitir blancos
+fix.validation.cell-dropdown	Lista desplegable en la celda
+fix.validation.input-message	Mensaje de entrada
+fix.validation.error-alert	Alerta de error
+fix.validation.show-input-message-when-cell	Mostrar mensaje de entrada al seleccionar la celda
+fix.validation.show-error-alert-after-invalid	Mostrar alerta de error al escribir datos no válidos
+fix.validation.value-range-formula-list-comma	Valor, rango o fórmula (una lista separada por comas)
+fix.validation.second-value-between	Segundo valor (para entre)
+fix.validation.enter-source	Escriba el origen.
+fix.validation.enter-formula	Escriba una fórmula.
+fix.validation.validation-rule-set	La regla de validación está establecida.
+fix.validation.validation-rules-cleared	Se borraron las reglas de validación.
+xlsx.protect-sheet	Proteger hoja…
+xlsx.unprotect-sheet	Desproteger hoja…
+xlsx.lock-cells	Bloquear celda
+xlsx.hide-formulas	Ocultar fórmulas
+fix.protection.cell-chart-you-re-trying	La celda o el gráfico que intenta cambiar está en una hoja protegida. Para hacer cambios, desproteja la hoja. Es posible que se le pida una contraseña.
+fix.protection.select-locked-cells	Seleccionar celdas bloqueadas
+fix.protection.select-unlocked-cells	Seleccionar celdas desbloqueadas
+fix.protection.format-cells	Formato de celdas
+fix.protection.format-columns	Formato de columnas
+fix.protection.format-rows	Formato de filas
+fix.protection.insert-columns	Insertar columnas
+fix.protection.insert-rows	Insertar filas
+fix.protection.insert-hyperlinks	Insertar hipervínculos
+fix.protection.delete-columns	Eliminar columnas
+fix.protection.delete-rows	Eliminar filas
+fix.protection.use-autofilter	Usar autofiltro
+fix.protection.use-pivottable-pivotchart	Usar tabla dinámica y gráfico dinámico
+fix.protection.edit-objects	Editar objetos
+fix.protection.edit-scenarios	Editar escenarios
+fix.protection.password-optional	Contraseña (opcional)
+fix.protection.reenter-password	Vuelva a escribir la contraseña
+fix.protection.protect-worksheet-contents-locked	Proteger hoja de cálculo y contenido de las celdas bloqueadas
+fix.protection.allow-all-users-worksheet	Permitir a todos los usuarios de esta hoja de cálculo
+fix.protection.unprotect-sheet	Desproteger hoja
+fix.protection.protect-sheet	Proteger hoja
+fix.protection.unprotect	Desproteger
+fix.protection.protect-sheet-2	Proteger hoja
+fix.protection.confirmation-password-not	La contraseña de confirmación no es idéntica.
+fix.protection.password-you-supplied-not-correct	La contraseña que escribió no es correcta.
+xlsx.series	Serie…
+fix.series.series	Serie
+fix.series.type	Tipo
+fix.series.date-unit	Unidad de fecha
+fix.series.day	Día
+fix.series.weekday	Día de la semana
+fix.series.month	Mes
+fix.series.year	Año
+fix.series.step-value	Valor de incremento
+fix.series.stop-value	Valor límite
+fix.series.enter-step-value	Escriba un valor de incremento.
+fix.series.enter-number-date-stop-value	Escriba un número o una fecha como valor límite.
+fix.series.enter-stop-value-fill-one	Escriba un valor límite para rellenar desde una celda.
+fix.series.enter-number-date-first-cell	Escriba un número o una fecha en la primera celda.
+page-setup.bad	Escriba un número de 0 o más (mm) para {field}.
+fix.help-panels.left-inside	Izquierda (interior)
+fix.help-panels.right-outside	Derecha (exterior)
+fix.help-panels.gutter	Encuadernación
+fix.help-panels.gutter-position	Posición de la encuadernación
+fix.help-panels.mirror-margins	Márgenes simétricos
+fix.help-panels.header-footer-edge	Encabezado y pie de página (desde el borde)
+fix.help-panels.top	Superior
+fix.help-panels.center	Centro
+fix.help-panels.bottom	Inferior
+fix.help-panels.margins-too-large-paper	Los márgenes son demasiado grandes para el papel.
+fix.help-panels.page-setup-changed	Se cambió la configuración de página.
+fix.help-panels.footnote-endnote	Nota al pie y nota al final
+fix.help-panels.location	Ubicación
+fix.help-panels.bottom-page	Final de página
+fix.help-panels.below-text	Debajo del texto
+fix.help-panels.end-section	Final de sección
+fix.help-panels.end-document	Final del documento
+fix.help-panels.number-format	Formato de número
+fix.help-panels.numbering	Numeración
+fix.help-panels.continuous	Continua
+fix.help-panels.restart-each-section	Reiniciar en cada sección
+fix.help-panels.restart-each-page	Reiniciar en cada página
+fix.help-panels.enter-whole-number-1-more	Escriba un número entero de 1 o más para Comenzar en.
+fix.help-panels.footnote-endnote-settings-changed	Se cambió la configuración de notas al pie y notas al final.
+docx.list.format	Formato de número
+docx.list.suffix	Seguir el número con
+docx.list.suffix-tab	Carácter de tabulación
+docx.list.suffix-space	Espacio
+docx.list.suffix-none	Nada
+docx.bookmark	Marcador…
+fix.help-panels.bookmark	Marcador
+fix.help-panels.bookmark-name	Nombre del marcador
+fix.common.add	Agregar
+fix.help-panels.hidden-bookmarks	Marcadores ocultos
+fix.help-panels.bookmark-name-must-begin-letter	El nombre de un marcador debe empezar por una letra y contener solo letras, números y _ (hasta 40 caracteres).
+fix.help-panels.bookmark-added	Se agregó el marcador.
+fix.help-panels.bookmark-deleted	Se eliminó el marcador.
+fix.list-formats.japanese-counting	Numeración japonesa
+fix.list-formats.iroha	Iroha
+docx.watermark	Marca de agua…
+fix.help-panels.watermark	Marca de agua
+fix.help-panels.remove-watermark	Quitar marca de agua
+fix.help-panels.semitransparent	Semitransparente
+fix.help-panels.diagonal	Diagonal
+fix.print.horizontal	Horizontal
+fix.help-panels.confidential	CONFIDENCIAL
+fix.help-panels.do-not-copy	NO COPIAR
+fix.help-panels.asap	URGENTE
+fix.help-panels.draft	BORRADOR
+fix.help-panels.sample	MUESTRA
+fix.help-panels.urgent	URGENTE
+fix.help-panels.silver	Plata
+docx.style.new	Nuevo estilo…
+fix.style-new.new-style	Nuevo estilo
+fix.style-new.paragraph	Párrafo
+fix.style-new.style-based	Estilo basado en
+fix.style-new.style-following-paragraph	Estilo para el párrafo siguiente
+fix.style-new.change-base	Cambiar base
+fix.style-new.style-name-based	El estilo “{name}” se basa en
+fix.style-new.enter-name-style	Escriba un nombre para el estilo.
+fix.style-new.style-name-already-exists	Ya existe un estilo con ese nombre.
+fix.style-new.there-no-style-named-name	No hay ningún estilo llamado “{name}”.
+fix.misc.style-name-created	Se creó el estilo “{name}”.
+fix.style-new.style-can-t-base-based	Ese estilo no puede ser la base (se basa en este).
+fix.style-new.base-style-changed	Se cambió el estilo base.
+docx.cstyle	Estilos de carácter
+docx.cstyle.clear	Borrar estilo de carácter
+app.settings	Configuración…
+fix.right-tabs.chart-editor	Editor de gráficos
+fix.right-tabs.format	Formato
+fix.file-actions.opened-preview-press-p-print	Abierto en Vista previa. Pulse ⌘P para imprimir.
+app.file.print	Imprimir…
+fix.symbols.punctuation-symbols	Puntuación y símbolos
+fix.symbols.mathematical-operators	Operadores matemáticos
+fix.symbols.greek	Griego
+fix.symbols.box-drawing-shapes	Dibujo de cuadros y formas
+fix.symbols.circled-numbers-units	Números en círculo y unidades
+fix.symbols.symbols-special-characters	Símbolos y caracteres especiales
+about.version	Versión {version}
+about.license	Distribuido bajo AGPL-3.0-only o con licencia comercial.
+about.hwp-spec-credit	La importación de HWP se basa en la especificación publicada por Hancom.
+about.update-available	Hay una nueva versión disponible.
+fix.picture-panel.rotate-flip	Girar y voltear
+fix.picture-panel.rotate-left-90	Girar 90° a la izquierda
+fix.picture-panel.rotate-right-90	Girar 90° a la derecha
+fix.picture-panel.flip-horizontal	Voltear horizontalmente
+fix.picture-panel.flip-vertical	Voltear verticalmente
+fix.picture-panel.crop	Recortar
+fix.picture-panel.apply-crop	Aplicar recorte
+fix.picture-panel.enter-crop-number-0-up	Escriba el recorte como un número de 0 a menos de 100 (%).
+fix.picture-panel.top-plus-bottom-left-plus	La suma de superior e inferior, y la de izquierda y derecha, deben ser cada una menor que 100 %.
+fix.toolbar.don-t-add-space-between	No agregar espacio entre párrafos del mismo estilo
+fix.toolbar.none-0-pt	Ninguno (0 pt)
+fix.toolbar.1-pt-above	1 pt o más
+fix.toolbar.10-pt-above	10 pt o más
+fix.toolbar.12-pt-above-default	12 pt o más (predeterminado)
+fix.toolbar.14-pt-above	14 pt o más
+fix.toolbar.16-pt-above	16 pt o más
+fix.toolbar.18-pt-above	18 pt o más
+fix.toolbar.clear-setting	Borrar configuración
+xlsx.print-options	Opciones de impresión
+xlsx.print.gridlines	Líneas de cuadrícula
+xlsx.print.headings	Encabezados
+xlsx.print.black-white	Blanco y negro
+xlsx.print.draft	Borrador
+fix.print.columns-repeat-left	Columnas que repetir a la izquierda
+fix.print.use-selected-columns	Usar columnas seleccionadas
+fix.print.columns-repeat-left-cols-printed	Columnas que repetir a la izquierda: {cols} (impresas a la izquierda de cada página)
+fix.print.columns-repeat-left-none	Columnas que repetir a la izquierda: ninguna
+fix.print.postcard	Tarjeta postal
+fix.print.center-page	Centrar en la página
+fix.print.vertical	Vertical
+pptx.insert-chart.pie-of-pie	Circular de circular
+pptx.insert-chart.bar-of-pie	Barra de circular
+fix.chart-edit.pie-chart-type	Tipo de gráfico circular secundario
+fix.chart-edit.pie-pie	Circular de circular
+fix.chart-edit.bar-pie	Barra de circular
+fix.chart-edit.split-series	Dividir series por
+fix.chart-edit.percent	%
+fix.chart-edit.split-position-value	Posición / valor de división
+fix.chart-edit.second-plot-size	Tamaño del segundo gráfico
+fix.chart-edit.enter-number-split-position-value	Escriba un número para la posición / valor de división.
+fix.chart-edit.enter-integer-between-5-200	Escriba un número entero entre 5 y 200 para el tamaño del segundo gráfico.
+pptx.insert-chart.stock-hlc	Bursátil (máximo-mínimo-cierre)
+pptx.insert-chart.stock-ohlc	Bursátil (apertura-máximo-mínimo-cierre)
+pptx.insert-chart.stock-vhlc	Bursátil (volumen-máximo-mínimo-cierre)
+pptx.insert-chart.stock-vohlc	Bursátil (volumen-apertura-máximo-mínimo-cierre)
+fix.chart-edit.stock-chart-options	Opciones del gráfico bursátil
+fix.chart-edit.high-low-lines	Líneas máximo-mínimo
+fix.chart-edit.up-down-bars	Barras de subida/bajada
+fix.chart-edit.drop-lines	Líneas de caída
+xlsx.chart-series	Serie
+xlsx.chart-series-add	+ Agregar serie
+xlsx.chart-series-last-error	No se puede eliminar la última serie.
+xlsx.chart-series-reorder-error	No se puede reordenar las series de este gráfico.
+xlsx.chart-series-add-error	No se pueden agregar series a este gráfico.
+xlsx.chart-series-delete-error	No se pueden eliminar series de este gráfico.
+xlsx.arrange-all	Organizar todo...
+xlsx.arrange-windows	Organizar ventanas
+xlsx.arrange-tiled	En mosaico
+xlsx.arrange-horizontal	Horizontal
+xlsx.arrange-vertical	Vertical
+xlsx.arrange-cascade	En cascada
+xlsx.arrange-active-only	Ventanas del libro activo
+fix.arrange-windows.arrange-windows	Organizar ventanas
+fix.arrange-windows.arrange	Organizar
+fix.arrange-windows.tiled	En mosaico
+fix.arrange-windows.horizontal	Horizontal
+fix.arrange-windows.vertical	Vertical
+fix.arrange-windows.cascade	En cascada
+fix.arrange-windows.windows-active-workbook	Ventanas del libro activo
+xlsx.new-window	Nueva ventana
+fix.misc.new-window	Nueva ventana
+fix.editor.do-you-want-save-changes	¿Desea guardar los cambios?
+fix.editor.don-t-save	No guardar
+xlsx.sync-scrolling	Desplazamiento sincronizado
+xlsx.reset-window-position	Restablecer posición de la ventana
+fix.misc.view-side-side	Ver en paralelo
+fix.misc.synchronous-scrolling	Desplazamiento sincronizado
+fix.misc.reset-window-position	Restablecer posición de la ventana
+xlsx.compatibility.title	Comprobador de compatibilidad
+xlsx.compatibility.desc	Analiza el libro en busca de funciones no admitidas por versiones anteriores de Excel (97-2003) y resume los problemas.
+xlsx.compatibility.passed	No se encontraron problemas de compatibilidad
+xlsx.compatibility.passed-sub	Este libro no contiene funciones que causen una pérdida significativa de funcionalidad en Excel 97-2003.
+xlsx.compatibility.significant	Pérdida significativa de funcionalidad
+xlsx.compatibility.minor	Pequeña pérdida de fidelidad
+xlsx.compatibility.recheck	Volver a comprobar
+xlsx.compatibility.recheck-done	Se volvió a evaluar la comprobación de compatibilidad.
+fix.misc.check-compatibility	Comprobar compatibilidad…
+fix.misc.compatibility-checker	Comprobador de compatibilidad
+fix.misc.significant-loss-functionality	Pérdida significativa de funcionalidad
+fix.misc.minor-loss-fidelity	Pequeña pérdida de fidelidad
+fix.misc.recheck	Volver a comprobar
+xlsx.autorecover-settings	Configuración de recuperación automática…
+xlsx.autorecover.settings-title	Configuración de recuperación automática
+xlsx.autorecover.section-general	Configuración general
+xlsx.autorecover.enabled-label	Guardar información de recuperación automática cada
+xlsx.autorecover.interval-label	Intervalo
+xlsx.autorecover.interval-minutes-unit	minutos
+xlsx.autorecover.keep-unsaved-label	Conservar la última versión recuperada automáticamente si cierro sin guardar
+xlsx.autorecover.section-location	Ubicación del archivo
+xlsx.autorecover.location-label	Ubicación del archivo de recuperación automática
+xlsx.autorecover.reset-location	Restablecer a la predeterminada
+xlsx.autorecover.section-workbook	Libro actual
+xlsx.autorecover.disable-workbook-label	Desactivar la recuperación automática solo para este libro
+xlsx.autorecover.save-now-btn	Guardar datos de recuperación automática ahora
+xlsx.autorecover.save-btn	Guardar configuración
+xlsx.autorecover.saved-msg	Configuración guardada.
+xlsx.autorecover.error-interval	Especifique un intervalo entre 1 y 120 minutos.
+xlsx.autorecover.error-path	No se pudo crear la carpeta de destino
+xlsx.autorecover.now-done	Se guardó la copia de recuperación automática
+xlsx.autorecover.now-failed	No se pudo guardar la copia de recuperación automática
+xlsx.autorecover.banner-text	[Recuperación automática] Este libro se recuperó tras un cierre inesperado. Guárdelo para conservar sus cambios.
+xlsx.autorecover.save-as	Guardar como
+xlsx.autorecover.discard	Descartar
+xlsx.autorecover.wasm-save-unsupported	Las copias de recuperación automática no se admiten en la versión para navegador
+xlsx.recover-unsaved	Recuperar libros no guardados…
+xlsx.recover.title	Recuperar libros no guardados
+xlsx.recover.panel-desc	Lista de copias de seguridad automáticas de los libros cerrados sin guardar.
+xlsx.recover.empty-title	No hay libros no guardados que recuperar
+xlsx.recover.empty-desc	Aquí aparecerán los archivos cerrados sin guardar o tras un cierre inesperado.
+xlsx.recover.date-label	Fecha
+xlsx.recover.size-label	Tamaño
+xlsx.recover.opened-status	Se abrió el libro recuperado
+xlsx.recover.open-failed	No se pudo abrir el archivo
+xlsx.recover.deleted-msg	Se eliminó el archivo recuperado.
+xlsx.recover.all-deleted-msg	Se eliminaron todos los archivos recuperados.
+xlsx.recover.clear-all	Borrar todo
+xlsx.recover.rescan	Volver a buscar
+xlsx.recover.wasm-unsupported	La recuperación de libros no guardados no se admite en la versión para navegador
+xlsx.backup-save-settings	Configuración de copia de seguridad y guardado…
+xlsx.backupsave.panel-title	Configuración de copia de seguridad y guardado
+xlsx.backupsave.section-default-loc	Ubicación de guardado predeterminada
+xlsx.backupsave.default-loc-desc	Especifique la carpeta predeterminada al guardar libros nuevos.
+xlsx.backupsave.reset-default-loc	Restablecer a la predeterminada
+xlsx.backupsave.section-backup	Crear copia de seguridad
+xlsx.backupsave.always-backup-label	Crear siempre una copia de seguridad al guardar
+xlsx.backupsave.backup-format-label	Formato de la copia de seguridad
+xlsx.backupsave.format-xlk	Compatible con Excel (.xlk)
+xlsx.backupsave.format-xlsx	Libro de Excel (.xlsx)
+xlsx.backupsave.backup-location-label	Ubicación
+xlsx.backupsave.loc-same-folder	La misma que el archivo original
+xlsx.backupsave.loc-custom-folder	Carpeta dedicada
+xlsx.backupsave.custom-folder-label	Carpeta de destino de la copia de seguridad
+xlsx.backupsave.section-workbook	Configuración del libro actual
+xlsx.backupsave.wb-backup-label	Crear siempre una copia de seguridad de este libro
+xlsx.backupsave.backup-now-btn	Crear copia de seguridad ahora
+xlsx.backupsave.error-default-path	No se pudo crear la carpeta de guardado predeterminada
+xlsx.backupsave.error-backup-path	No se pudo crear la carpeta de destino de la copia de seguridad
+xlsx.backupsave.save-failed	No se pudo guardar la configuración
+xlsx.backupsave.saved-msg	Configuración guardada.
+xlsx.backupsave.wasm-unsupported	La configuración de copias de seguridad no se admite en la versión para navegador
+xlsx.backupsave.backup-now-done	Se creó la copia de seguridad
+xlsx.backupsave.backup-now-failed	No se pudo crear la copia de seguridad
+xlsx.backupsave.need-save-first	El libro todavía no está guardado. Guárdelo primero.
+xlsx.backupsave.save-settings-btn	Guardar configuración
+xlsx.open-and-repair	Reparar libro dañado…
+xlsx.repair.title	Reparar libro dañado
+xlsx.repair.desc	Repare libros de Excel dañados o extraiga fórmulas y valores.
+xlsx.repair.file-label	Libro que reparar
+xlsx.repair.browse-btn	Examinar…
+xlsx.repair.prompt-file	Seleccione el libro que reparar
+xlsx.repair.mode-label	Opciones de reparación
+xlsx.repair.mode-repair	Reparar (recomendado)
+xlsx.repair.mode-repair-desc	Recupere todos los datos, el formato y las fórmulas posibles.
+xlsx.repair.mode-formulas	Extraer datos: recuperar fórmulas
+xlsx.repair.mode-formulas-desc	Extraiga fórmulas y valores, eliminando estilos y objetos.
+xlsx.repair.mode-values	Extraer datos: convertir en valores
+xlsx.repair.mode-values-desc	Convierta las fórmulas en valores calculados fijos y extráigalos de forma segura.
+xlsx.repair.execute-btn	Reparar y abrir
+xlsx.repair.close-btn	Cerrar
+xlsx.repair.error-no-file	No se especificó ningún archivo.
+xlsx.repair.error-not-found	No se encontró el archivo especificado.
+xlsx.repair.error-read	No se pudo leer el archivo
+xlsx.repair.error-failed	No se pudo reparar el libro
+xlsx.repair.success-msg	El libro se reparó correctamente.
+xlsx.repair.banner-default	[Reparado] Este libro se reparó tras una corrupción. Revise el resultado y guárdelo como un archivo nuevo.
+xlsx.repair.banner-tag	Reparado
+xlsx.repair.banner-advice	Revise el resultado y guárdelo como un archivo nuevo.
+xlsx.repair.show-report-btn	Mostrar informe
+xlsx.repair.banner-close	Descartar
+xlsx.insert.wordart	WordArt
+xlsx.insert.wordart-styles	Estilos de WordArt
+xlsx.text.warp	Transformar
+xlsx.text.wordart-styles	Estilos de WordArt
+xlsx.wordart.style1	Relleno: negro, texto 1
+xlsx.wordart.style2	Relleno: azul, énfasis 1, sombra
+xlsx.wordart.style3	Relleno: naranja, énfasis 2, contorno
+xlsx.wordart.style4	Relleno: blanco, contorno: negro
+xlsx.wordart.style5	Relleno: dorado, sombra
+xlsx.wordart.style6	Relleno: azul, contorno: blanco, sombra
+xlsx.text.warp.none	Sin transformar
+xlsx.text.warp.arch-up	Arco hacia arriba
+xlsx.text.warp.arch-down	Arco hacia abajo
+xlsx.text.warp.circle	Círculo
+xlsx.text.warp.button	Botón
+xlsx.text.warp.curve-up	Curva hacia arriba
+xlsx.text.warp.curve-down	Curva hacia abajo
+xlsx.text.warp.wave1	Onda 1
+xlsx.text.warp.wave2	Onda 2
+xlsx.text.warp.double-wave1	Doble onda 1
+xlsx.text.warp.inflate	Inflar
+xlsx.text.warp.deflate	Desinflar
+xlsx.text.warp.stop	Detener
+xlsx.text.warp.triangle	Triángulo
+xlsx.text.warp.triangle-inverted	Triángulo invertido
+xlsx.text.warp.chevron	Cheurón
+xlsx.text.warp.chevron-inverted	Chevron invertido
+xlsx.text.warp.fade-right	Desvanecer a la derecha
+xlsx.text.warp.fade-left	Desvanecer a la izquierda
+xlsx.text.warp.fade-up	Desvanecer hacia arriba
+xlsx.text.warp.fade-down	Desvanecer hacia abajo
+xlsx.chart.save-template	Guardar como plantilla…
+xlsx.chart-save-template	Guardar como plantilla…
+xlsx.chart.apply-template	Aplicar plantilla…
+xlsx.chart-apply-template	Aplicar plantilla…
+fix.chart-template.chart-template	Plantilla de gráfico
+fix.chart-template.apply-template	Aplicar plantilla
+fix.chart-template.save-template	Guardar como plantilla
+fix.chart-template.template-name	Nombre de la plantilla
+fix.chart-template.saved-templates	Plantillas guardadas
+fix.chart-template.no-saved-templates-found	No se encontraron plantillas guardadas.
+fix.chart-template.apply-file	Aplicar desde un archivo…
+fix.chart-template.select-chart-template	Seleccionar plantilla de gráfico
+fix.chart-template.invalid-template-name	Nombre de plantilla no válido.
+fix.chart-template.please-select-template-apply	Seleccione una plantilla que aplicar.
+fix.chart-edit.surface-type	Tipo de superficie
+fix.chart-edit.3-d-surface	Superficie 3D
+fix.chart-edit.3-d-wireframe	Malla 3D
+fix.chart-edit.contour	Contorno
+fix.chart-edit.wireframe-contour	Contorno de malla
+pptx.insert-chart.surface-3d	Superficie 3D
+pptx.insert-chart.surface-3d-wireframe	Superficie de malla 3D
+pptx.insert-chart.contour	Contorno
+pptx.insert-chart.contour-wireframe	Contorno de malla
+xlsx.insert-pivot-chart	Gráfico dinámico…
+xlsx.pivot-chart	Gráfico dinámico
+xlsx.pivot-chart-source	Tabla dinámica conectada
+xlsx.pivot-chart-open-fields	Campos de tabla dinámica…
+xlsx.pivot-chart-inserted	Se insertó el gráfico dinámico
+xlsx.toggle-phonetic	Mostrar/ocultar furigana
+xlsx.phonetic-edit	Editar furigana…
+fix.phonetic.edit-furigana	Editar furigana
+fix.phonetic.furigana	Furigana
+fix.phonetic.cell	Celda
+
+
+fix.font-name.yu-mincho	Yu Mincho
+fix.font-name.yu-gothic	Yu Gothic
+fix.font-name.ms-mincho	MS Mincho
+fix.font-name.ms-gothic	MS Gothic
+fix.font-name.biz-udp-mincho	BIZ UDPMincho
+fix.font-name.biz-udp-gothic	BIZ UDPGothic
+help.update-log	Mostrar registro de actualizaciones
+fix.update.found	Hay una nueva versión de ibisOffice disponible. ¿Desea actualizar?
+fix.update.found.detail	Versión {version} (tiene la {current}). ibisOffice se cerrará y se volverá a abrir para actualizarse.
+fix.update.yes	Sí
+fix.update.open-site	Abrir la página de descarga
+fix.update.no	No
+fix.update.failed	No se pudo actualizar ibisOffice.
+fix.update.failed.detail	Descárguelo e instálelo de nuevo desde la página de descarga: {url}
+fix.update.translocated.detail	Mueva ibisOffice.app a la carpeta Aplicaciones y ábralo de nuevo; así podrá actualizarse automáticamente.
+fix.update.setting	Buscar actualizaciones al iniciar
+fix.update.setting.note	Si hay una versión más reciente, ibisOffice la descarga y le pregunta si desea actualizar.
+fix.update.log-path	Registro de actualización: {log}
+fix.formula-bar.expand	Expandir barra de fórmulas
+fix.formula-bar.collapse	Contraer barra de fórmulas
+xlsx.chart-type	Tipo de gráfico
+fix.validation.continue	¿Continuar?
+fix.validation.cancel	Cancelar
+fix.move.overwrite	¿Desea reemplazar el contenido de las celdas de destino?
+fix.move.ok	Aceptar
+fix.menu.search-placeholder	Buscar
+fix.menu.not-found	No encontrado
+help.check-update	Buscar actualizaciones
+fix.update.latest	ibisOffice está actualizado.
+fix.update.latest.detail	Tiene la versión {current}.
+fix.update.check-failed	No se pudo buscar actualizaciones.
+fix.update.check-failed.detail	Compruebe que tiene conexión a Internet e inténtelo de nuevo.
+
+# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+access.file.new	n
+access.file.open	o
+access.file.recent	r
+access.file.save	s
+access.file.save-as	a
+access.file.copy	y
+access.file.export	e
+access.file.print	p
+access.file.info	i
+access.tools.settings	t
+access.file.close	c
+access.file.page-setup	u
+access.edit.undo	u
+access.edit.redo	r
+access.edit.cut	t
+access.edit.copy	c
+access.edit.paste	p
+access.docx.paste-special	s
+access.edit.copy-format	o
+access.edit.paste-format	m
+access.edit.select-all	a
+access.edit.delete	d
+access.edit.duplicate	i
+access.edit.find-replace	f
+access.docx.find.next	n
+access.docx.find.previous	v
+access.docx.go-to	g
+access.insert.table	t
+access.insert.image	p
+access.insert.shape	s
+access.insert.chart	c
+access.insert.link	l
+access.insert.comment	m
+access.review.comments	c
+access.insert.text-box	x
+access.insert.equation	q
+access.insert.symbol	y
+access.docx.bookmark	k
+access.docx.xref	r
+access.docx.header-footer	h
+access.docx.page-break	b
+access.pptx.insert.wordart	w
+access.view.zoom	z
+access.view.fullscreen	f
+access.window.new-window	n
+access.window.arrange-all	a
+access.window.cascade	c
+access.window.tile-side-by-side	s
+access.window.tile-stacked	t
+access.help.help	h
+access.help.search	s
+access.help.shortcuts	k
+access.help.check-update	u
+access.help.about	a
+access.tools.spelling	s
+access.tools.word-count	w
+access.tools.dictionary	d
+access.tools.accessibility	a
+fix.update.user-files	Esta carpeta contiene {count} archivo(s) que no forman parte de ibisOffice. La actualización no los eliminará. Por seguridad, le recomendamos moverlos a otra carpeta.
+fix.update.manual	Hay una nueva versión {version} disponible.
+fix.update.flatpak.detail	Desde la página de descarga, obtenga el .flatpak para su sistema (x86_64 o aarch64) e instálelo de nuevo con este comando: {command}
+fix.update.source.detail	Actualice el código fuente y vuelva a compilarlo. Página de descarga: {url}
+fix.update.copy-command	Copiar el comando
+menu.group.wrap-text	Ajuste de texto
+help.register-desktop	Agregar a la lista de aplicaciones
+help.setup	Configuración
+pptx.print-panel.paper	Papel
+pptx.print-panel.paper-own	El tamaño propio de las diapositivas
+pptx.print-panel.fit-paper	Ajustar las páginas al papel
+docx.show-form-fill	Entrada de formulario…
+docx.form-fill.title	Entrada de formulario
+docx.form-fill.empty	Este documento no tiene campos de entrada. Coloque el cursor en un control de contenido de texto sin formato e indique abajo un ID de campo; su cuadro aparecerá aquí.
+docx.form-fill.count	Campos de entrada: {count}
+docx.form-fill.define	Configuración de campos
+docx.form-fill.define-hint	Asigna un ID de campo al control de texto sin formato donde está el cursor (letras, dígitos, . _ -). Los controles con el mismo ID se rellenan juntos.
+docx.form-fill.tag	Convertir el control del cursor en un campo
+docx.form-fill.tagged	El control ya es un campo de entrada.
+docx.form-fill.bad-id	En un ID de campo use solo letras, dígitos, . _ -.
+docx.form-fill.not-in-control	El cursor no está en un control de contenido de texto sin formato.
+docx.form-fill.form-id	ID del formulario del registro que escribir
+docx.form-fill.bad-form-id	En el ID del formulario use solo letras, dígitos, . _ -.
+docx.form-fill.export-csv	Escribir como CSV
+docx.form-fill.export-json	Escribir como JSON
+docx.form-fill.exported	Escrito
+docx.form-fill.load-csv	Leer un CSV
+docx.form-fill.csv-loaded	Se leyeron {count} filas del CSV; la primera rellena el formulario.
+docx.form-fill.csv-empty	El CSV no tiene filas.
+docx.form-fill.csv-native-only	Leer un CSV todavía no está disponible en el navegador.
+docx.form-fill.prev	Fila anterior
+docx.form-fill.next	Fila siguiente
+docx.form-fill.write-documents	Escribir documentos rellenados
+docx.form-fill.write-needs-file	Guarde primero el formulario; su archivo es la plantilla de los documentos.
+docx.form-fill.write-needs-csv	Lea primero un CSV; cada fila genera un documento.
+docx.form-fill.write-definition	Elija la definición del formulario (JSON o YAML)
+docx.form-fill.write-done	Se escribieron {count} documentos (record-1.docx ...) en la carpeta.
+docx.form-fill.load-definition	Leer una definición de formulario
+docx.form-fill.make-definition	Crear una definición de formulario (cada campo como texto)
+docx.form-fill.definition-loaded	Se leyó la definición de {count} campos (tipo, maxChars, formato).
+docx.form-fill.too-long	{chars} caracteres; el límite es {max}.
+docx.form-fill.not-number	Escriba un número (dígitos y un punto decimal, sin comas ni unidades).
+docx.form-fill.export-refused	No se escribió: corrija antes estos campos: {fields}
+fix.update.log-none	Todavía no hay registro de actualización.
+fix.update.log-unreadable	No se pudo leer el registro de actualización: {reason}
+fix.update.log-title	{name} (solo lectura)
+shape.fill-transparency	Transparencia del relleno
+shape.line-transparency	Transparencia de la línea
+shape.picture-transparency	Transparencia de la imagen
+xlsx.chart.select-data	Seleccionar datos…

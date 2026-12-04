@@ -12,3 +12,7 @@ ibis-formats.workspace = true
 ibis-ooxml.workspace = true
 # LHA (LH5) decompression for the compressed .jttc / .jtdc form (MIT OR Apache-2.0).
 delharc = { version = "0.8", default-features = false }
+log = "0.4"
+
+[dev-dependencies]
+sha2 = "0.10"

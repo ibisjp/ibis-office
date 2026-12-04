@@ -39,6 +39,7 @@ impl ImeSpan {
 
 /// The spans of `text` (the composing text) from the clauses the platform gave (UTF-16 units). Characters no clause covers, and all of
 /// them when the platform said nothing (Linux, the web), get a thin solid line, as composing text always had.
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
 pub fn spans(text: &str, clauses: &[ImeClause]) -> Vec<ImeSpan> {
     let count = text.chars().count();
     let mut units = Vec::with_capacity(count + 1);

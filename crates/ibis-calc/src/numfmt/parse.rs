@@ -174,6 +174,7 @@ fn push_literal(tokens: &mut Vec<Token>, s: &str) {
     }
 }
 
+// limit-ok: one step: the system's format is a code of this program, which has no system part
 fn parse_section(s: &str) -> Section {
     let mut section = Section::default();
     let mut system: Option<&str> = None;

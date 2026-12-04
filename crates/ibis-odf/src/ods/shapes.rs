@@ -127,6 +127,7 @@ fn run_of(p: &HashMap<String, String>) -> Run {
 }
 
 /// The runs of the content of `n` (a `text:p` or a `text:span`), whose properties are `props`.
+// limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
 fn runs_of(n: Node, styles: &Styles, inherited: &HashMap<String, String>, out: &mut Vec<Run>) {
     for child in n.children() {
         if child.is_text() {

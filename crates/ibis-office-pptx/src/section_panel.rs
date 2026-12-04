@@ -7,7 +7,7 @@ use crate::shell::palette::rgb;
 use gpui_kit::component::v_flex;
 use gpui_kit::component::input::InputState;
 use ibis_doc_model::{Command,Section,SlideId};
-use crate::shell::{chrome::SidebarPanel,editor::SlideEditor};
+use crate::shell::{chrome::SidebarPanel,editor::BaseEditor};
 use crate::ext::*;
 pub(crate) struct SectionPanel {
     pub(crate) name:Entity<InputState>,
@@ -22,7 +22,7 @@ fn fresh(sections:&[Section])->String {
     loop {let h=format!("{value:032X}");let id=format!("{{{}-{}-{}-{}-{}}}",&h[..8],&h[8..12],&h[12..16],&h[16..20],&h[20..]);if !sections.iter().any(|s|s.id.eq_ignore_ascii_case(&id)) {return id;}value=value.wrapping_add(1);}
 }
 #[ibis_office_macros::editor_ext(SectionPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn current_section(&self)->Option<usize> {
         if let Some((id,anchor))=self.pptx().and_then(|s|s.section_selection.as_ref()) {if *anchor==self.current_slide {if let Some(index)=self.presentation().sections.iter().position(|s|&s.id==id) {return Some(index);}}}
         self.presentation().sections.iter().position(|s|s.slides.contains(&self.current_slide))

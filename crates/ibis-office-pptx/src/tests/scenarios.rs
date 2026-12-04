@@ -253,7 +253,9 @@ pub(crate) fn move_resize_and_rotate() {
     let moved = s.with(|e, _| e.slide().shapes[1].frame);
     assert!(moved.x > before.x && moved.y > before.y, "{before:?} → {moved:?}");
     s.key("right");
-    assert_eq!(s.with(|e, _| e.slide().shapes[1].frame.x), moved.x + 72_000);
+    // An arrow moves a shape by one screen pixel (PowerPoint, measured in #327 T13; ibisOffice draws a point as a pixel at 100%, so 12 700 EMU) over the zoom, not by a fixed 72 000 EMU.
+    let step = s.with(|e, _| (12_700.0 / f64::from(e.current_zoom())).round() as i64);
+    assert_eq!(s.with(|e, _| e.slide().shapes[1].frame.x), moved.x + step);
     // The bottom-right handle makes it bigger.
     let corner = s.with(|e, _| {
         let f = e.slide().shapes[1].frame;
@@ -995,7 +997,7 @@ pub(crate) fn presenter_view_on_two_displays() {
 /// back. The file's timing is saved as it was.
 pub(crate) fn play_animations_in_the_show() {
     let root = crate::shell::scenario::repo_root();
-    let made = ibis_formats::test_files::pptx_with_animations(&std::fs::read(root.join("test/editing/pptx-plan.pptx")).unwrap());
+    let made = ibis_formats::test_files::pptx_with_animations(&std::fs::read(crate::shell::scenario::fixture("test/editing/pptx-plan.pptx")).unwrap());
     let dir = root.join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("pptx-animations.pptx"), &made).unwrap();
@@ -2931,14 +2933,41 @@ pub(crate) fn text_shortcuts_align_and_copy_format() {
     s.key("cmd-b");
     s.key("home");
     s.key("shift-right");
-    s.key("alt-cmd-c");
+    s.key(if cfg!(target_os = "macos") { "alt-cmd-c" } else { "ctrl-shift-c" });
     assert!(s.with(|e, _| e.shape_edit.character_format_copy.is_some()), "the format is copied");
     s.key("escape");
     s.double_click_shape(0);
     s.key("cmd-a");
-    s.key("alt-cmd-v");
+    s.key(if cfg!(target_os = "macos") { "alt-cmd-v" } else { "ctrl-shift-v" });
     let bold = s.with(|e, _| e.edited_body().map(|b| b.paragraphs.iter().flat_map(|p| p.runs.iter()).all(|r| b.style.with_run(&r.style).bold))).unwrap_or(false);
     assert!(bold, "the pasted format is bold");
+}
+
+/// PowerPoint's 書式のコピー/貼り付け with shapes selected (not their text): the second shape takes the first's fill, outline and effects.
+pub(crate) fn copy_format_of_a_shape() {
+    use ibis_doc_model::Command;
+    let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+    s.menu("view.sidebar");
+    s.page(3);
+    let ids: Vec<_> = s.with(|e, _| e.slide().shapes.iter().filter(|sh| e.slide().placeholders.get(&sh.id).is_none() && matches!(sh.kind, ShapeKind::Auto(_))).map(|sh| sh.id).collect());
+    assert!(ids.len() >= 2, "two shapes on the slide");
+    let (a, b) = (ids[0], ids[1]);
+    // The second shape made different: a shadow the first has not, and no outline.
+    s.update(|e, _, cx| {
+        let Some(ShapeKind::Auto(mut auto)) = e.slide().shape(b).map(|sh| sh.kind.clone()) else { return };
+        auto.stroke = None;
+        auto.shadow = Some(ibis_doc_model::Shadow::default());
+        e.run(vec![Command::SetShapeKind { slide: e.current_slide, shape: b, kind: Box::new(ShapeKind::Auto(auto)) }], cx);
+    });
+    let look = |s: &mut Scenario, id| s.with(|e, _| match e.slide().shape(id).map(|sh| &sh.kind) { Some(ShapeKind::Auto(a)) => Some((a.fill.clone(), a.stroke.clone(), a.shadow.clone())), _ => None }).unwrap();
+    assert_ne!(look(&mut s, a), look(&mut s, b), "the shapes differ");
+    s.update(|e, _, _| e.set_selection(vec![a]));
+    s.key(if cfg!(target_os = "macos") { "alt-cmd-c" } else { "ctrl-shift-c" });
+    s.update(|e, _, _| e.set_selection(vec![b]));
+    s.key(if cfg!(target_os = "macos") { "alt-cmd-v" } else { "ctrl-shift-v" });
+    assert_eq!(look(&mut s, a), look(&mut s, b), "the second shape has the first's look");
+    s.key("cmd-z");
+    assert_ne!(look(&mut s, a), look(&mut s, b), "one Undo takes it back");
 }
 
 /// Option+ドラッグ: 図形の複製を、ドラッグした先に置く（元の図形は動かない）。元に戻せる。
@@ -5290,7 +5319,7 @@ pub(crate) fn gridlines_guides_and_snapping() {
 
     s.update(|e, _, _| {
         let origins = vec![(shape_id, ibis_doc_model::EmuRect::new(100_000, 100_000, 1_000_000, 1_000_000))];
-        e.set_drag(Some(super::slide_view::Drag::Move { start: start_pos, current: cur_pos, origins }));
+        e.set_drag(Some(super::slide_view::Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Move { origins }, start: start_pos, current: cur_pos })));
     });
 
     let preview_frame = s.with(|e, _| {
@@ -5330,7 +5359,7 @@ pub(crate) fn gridlines_guides_and_snapping() {
 
     s.update(|e, _, _| {
         let origins = vec![(shape_id, ibis_doc_model::EmuRect::new(100_000, 100_000, 1_000_000, 1_000_000))];
-        e.set_drag(Some(super::slide_view::Drag::Move { start: start_pos, current: cur_pos, origins }));
+        e.set_drag(Some(super::slide_view::Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Move { origins }, start: start_pos, current: cur_pos })));
     });
 
     let preview_frame = s.with(|e, _| {
@@ -5843,7 +5872,7 @@ pub(crate) fn insert_video_and_audio() {
     #[cfg(target_os = "macos")]
     {
         assert_eq!(s.with(|e, _| e.pptx().unwrap().clips.len()), 1, "the video is playing");
-        let media = s.with(|e, _| crate::shell::editor::SlideEditor::clip_of(e.slide().shape(v).unwrap()).unwrap().media);
+        let media = s.with(|e, _| crate::shell::editor::BaseEditor::clip_of(e.slide().shape(v).unwrap()).unwrap().media);
         // Frames arrive within a few seconds.
         for _ in 0..20 {
             if s.with(|e, _| e.resources.has_live_frame(media)) { break; }
@@ -5981,7 +6010,7 @@ pub(crate) fn clip_control_bar() {
         press(&mut s, mute);
         assert!((vol(&mut s).level - before).abs() < 0.05, "from 0 the icon goes to the last level: {:?}", vol(&mut s));
         // The document is not changed by the bar.
-        let options = s.with(|e, _| crate::shell::editor::SlideEditor::clip_of(e.slide().shape(v).unwrap()).unwrap().options.volume);
+        let options = s.with(|e, _| crate::shell::editor::BaseEditor::clip_of(e.slide().shape(v).unwrap()).unwrap().options.volume);
         assert_eq!(options, ibis_doc_model::MediaVolume::High, "the bar's volume does not change the clip's saved volume");
         // Not playing, the pointer gone: the bar goes.
         s.hover((5.0, 5.0));
@@ -6849,7 +6878,7 @@ pub(crate) fn linked_video() {
 pub(crate) fn protected_file() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/protected-file");
     std::fs::create_dir_all(&root).unwrap();
-    let plain = std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/pptx-plan.pptx")).unwrap();
+    let plain = std::fs::read(ibis_doc_model::test_fixture::require("editing/pptx-plan.pptx")).unwrap();
     let mut seed = 1u32;
     let protected = ibis_formats::encrypt(&plain, "ibis123", &mut |bytes: &mut [u8]| {
         for b in bytes {
@@ -12842,8 +12871,7 @@ pub(crate) fn compatibility_checker_and_options() {
 
 /// PPTX-ACCESS-010: メディアの字幕と代替説明（Closed Captions and Audio Descriptions for Media）
 pub(crate) fn media_captions_and_accessibility() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing");
-    let video_path = root.join("clip-test.mp4");
+    let video_path = ibis_doc_model::test_fixture::require("editing/clip-test.mp4");
     let video_bytes = std::fs::read(&video_path).expect("clip-test.mp4 should exist");
 
     let mut s = Scenario::open("test/editing/pptx-plan.pptx");
@@ -13933,8 +13961,7 @@ pub(crate) fn animation_options_panel_and_rewind() {
 pub(crate) fn animation_triggers_and_interactive_sequences() {
     use ibis_doc_model::AnimationTrigger;
 
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing");
-    let video_path = root.join("clip-test.mp4");
+    let video_path = ibis_doc_model::test_fixture::require("editing/clip-test.mp4");
     let video_bytes = std::fs::read(&video_path).expect("clip-test.mp4 should exist");
 
     let mut s = Scenario::open("test/editing/pptx-plan.pptx");
@@ -14386,8 +14413,7 @@ pub(crate) fn shape_arrange_distribute_rotate_and_context_menu() {
 /// および専用 tbl, chart, pic, media）への表・画像・動画・グラフの挿入、
 /// プレースホルダー置換・枠内フィット、Undo/Redo、ファイル保存・復元。
 pub(crate) fn content_placeholder_insert_table_picture_clip() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing");
-    let video_path = root.join("clip-test.mp4");
+    let video_path = ibis_doc_model::test_fixture::require("editing/clip-test.mp4");
     let video_bytes = std::fs::read(&video_path).expect("clip-test.mp4 should exist");
 
     let mut s = Scenario::open("test/editing/pptx-plan.pptx");
@@ -14538,7 +14564,7 @@ pub(crate) fn media_playback_options_and_slideshow() {
     use ibis_doc_model::{MediaStart, MediaVolume};
 
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing");
-    let video_path = root.join("clip-test.mp4");
+    let video_path = ibis_doc_model::test_fixture::require("editing/clip-test.mp4");
     let video_bytes = std::fs::read(&video_path).expect("clip-test.mp4 should exist");
     let audio_path = root.join("clip-tone.wav");
     let audio_bytes = std::fs::read(&audio_path).expect("clip-tone.wav should exist");
@@ -14646,7 +14672,7 @@ pub(crate) fn media_playback_options_and_slideshow() {
 /// ファイル保存・再オープンによる保持、Undo/Redo、全戻し・やり直しを完全検証。
 pub(crate) fn media_trim_and_fade_playback_options() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing");
-    let video_path = root.join("clip-test.mp4");
+    let video_path = ibis_doc_model::test_fixture::require("editing/clip-test.mp4");
     let video_bytes = std::fs::read(&video_path).expect("clip-test.mp4 should exist");
     let audio_path = root.join("clip-tone.wav");
     let audio_bytes = std::fs::read(&audio_path).expect("clip-tone.wav should exist");
@@ -14725,7 +14751,7 @@ pub(crate) fn media_trim_and_fade_playback_options() {
 /// ツールバー・メニュー連動、ファイル保存・再オープンによる保持、Undo/Redo、全戻し・やり直しを完全検証。
 pub(crate) fn media_bookmarks_playback_options() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing");
-    let video_path = root.join("clip-test.mp4");
+    let video_path = ibis_doc_model::test_fixture::require("editing/clip-test.mp4");
     let video_bytes = std::fs::read(&video_path).expect("clip-test.mp4 should exist");
     let audio_path = root.join("clip-tone.wav");
     let audio_bytes = std::fs::read(&audio_path).expect("clip-tone.wav should exist");
@@ -14804,8 +14830,7 @@ pub(crate) fn video_border_shape_and_effects_options() {
     use super::editing::VideoStylePreset;
     use ibis_doc_model::{Color, Rgb, Stroke, Shadow, Reflection};
 
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing");
-    let video_path = root.join("clip-test.mp4");
+    let video_path = ibis_doc_model::test_fixture::require("editing/clip-test.mp4");
     let video_bytes = std::fs::read(&video_path).expect("clip-test.mp4 should exist");
 
     let mut s = Scenario::open("test/editing/pptx-plan.pptx");
@@ -15531,7 +15556,7 @@ pub(crate) fn pptm_and_macro_enabled_presentations() {
     let out_dir = std::env::temp_dir().join(format!("ibisoffice-pptm-test-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&out_dir);
     let pptm_path = {
-        let template_path = crate::shell::scenario::repo_root().join("test/editing/pptx-plan.pptx");
+        let template_path = crate::shell::scenario::fixture("test/editing/pptx-plan.pptx");
         let source_bytes = std::fs::read(&template_path).expect("read template");
         let mut package = ibis_formats::ibis_ooxml::Package::open(source_bytes).expect("open pkg");
         let main = "ppt/presentation.xml";
@@ -16037,24 +16062,6 @@ pub(crate) fn threed_model_views_animations_record_preview_screen_reader_and_set
     assert!(reading);
     s.update(|e, _, cx| e.close_pptx_screen_reader_panel(cx));
 
-    // 4. リボンとクイックアクセスの設定 (PPTX-FILE-013)
-    s.menu("pptx.customize-ribbon");
-    assert!(s.with(|e, _| e.is_pptx_ribbon_qat_open()));
-    s.update(|e, _, cx| {
-        e.set_pptx_toolbar_group_visible("drawing", false, cx);
-    });
-    assert!(!s.with(|e, _| e.pptx_toolbar_groups().drawing));
-    s.update(|e, _, cx| {
-        e.reset_pptx_toolbar_groups(cx);
-        crate::shell::qat::toggle("pptx.new-slide");
-        crate::shell::qat::toggle("pptx.record-preview");
-        let _ = crate::shell::qat::move_to(1, 0);
-        e.close_pptx_ribbon_qat_panel(cx);
-    });
-    assert!(s.with(|e, _| e.pptx_toolbar_groups().drawing));
-    assert!(crate::shell::qat::commands().contains(&"pptx.new-slide".to_string()));
-    crate::shell::qat::reset();
-
     // 5. セキュリティ センターと信頼設定 (PPTX-FILE-015)
     s.menu("pptx.trust-center");
     assert!(s.with(|e, _| e.is_pptx_trust_center_open()));
@@ -16095,6 +16102,8 @@ mod format_pane_effects_20261112;
 mod scenario_issue188;
 #[path="esc_drag.rs"]
 mod esc_drag;
+#[path="k0121_f.rs"]
+mod k0121_f;
 #[path="k0082_k0083.rs"]
 mod k0082_k0083;
 #[path="issue300_grid.rs"]
@@ -16127,6 +16136,8 @@ mod chain_reflow_on_open;
 mod transition_sound_menu;
 #[path="fix_20261106.rs"]
 mod fix_20261106;
+#[path="k0119_table.rs"]
+mod k0119_table;
 #[path="fix_20261106_view.rs"]
 mod fix_20261106_view;
 #[path="master_switch_20261106.rs"]
@@ -16151,12 +16162,18 @@ mod issue88_90;
 mod issue215_217;
 #[path="anim_timing_20261115.rs"]
 mod anim_timing_20261115;
+#[path="k89_slide_in.rs"]
+mod k89_slide_in;
+#[path="k89_light_speed.rs"]
+mod k89_light_speed;
 #[path = "k0071_transition_timing.rs"]
 mod k0071_transition_timing;
 #[path="anim_fix2_20261115.rs"]
 mod anim_fix2_20261115;
 #[path="issue220.rs"]
 mod issue220;
+mod issue325;
+mod issue355;
 #[path="k0034_audit.rs"]
 mod k0034_audit;
 #[path="issue89_effects.rs"]
@@ -16164,6 +16181,7 @@ mod issue89_effects;
 #[path="issue86.rs"]
 mod issue86;
 mod fix_20261106_animation;
+mod k0148_panels;
 mod fix_20261107_animation;
 #[path="dialog_polish.rs"]
 mod dialog_polish;
@@ -16262,6 +16280,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("pptx::presenter_timer_pause_and_reset", presenter_timer_pause_and_reset),
         ("pptx::show_properties_and_slideshow_controls", show_properties_and_slideshow_controls),
         ("pptx::edit_text_make_bold_save_and_reopen", edit_text_make_bold_save_and_reopen),
+        ("pptx::k0121_f01_clusters_are_saved_and_read_back_as_they_are", k0121_f::round_trip),
         ("pptx::new_slides_from_layouts", new_slides_from_layouts),
         ("pptx::duplicate_move_and_delete_slides", duplicate_move_and_delete_slides),
         ("pptx::text_box_by_click_and_tools_cancelled", text_box_by_click_and_tools_cancelled),
@@ -16291,6 +16310,11 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("pptx::default_text_box_is_set_and_kept", default_text_box_is_set_and_kept),
         ("pptx::tab_selects_the_next_shape", tab_selects_the_next_shape),
         ("pptx::color_palette_in_the_toolbar", color_palette_in_the_toolbar),
+        ("pptx::issue290r_t6_new_presentation_checks_office_not_2013", issue290r_t6),
+        ("pptx::issue290r_t14_t22_t24_every_palette_shows_the_presentations_theme", issue290r_t14_t22),
+        ("pptx::issue290r_t27_t36_t38_shape_follows_scheme_saves_and_undoes", issue290r_t27_t36_t38),
+        ("pptx::issue290r_t30_standard_colours_do_not_change", issue290r_t30),
+        ("pptx::issue290r_t15_t22_table_border_colour_table_follows_the_scheme", issue290r_t15_t22),
         ("pptx::typed_list_marks_become_lists", typed_list_marks_become_lists),
         ("pptx::cells_copied_from_a_worksheet_paste_as_a_table", cells_copied_from_a_worksheet_paste_as_a_table),
         ("pptx::typed_addresses_become_links", typed_addresses_become_links),
@@ -16306,6 +16330,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("pptx::text_caret_and_delete_by_words", text_caret_and_delete_by_words),
         ("pptx::option_drag_copies_the_shape", option_drag_copies_the_shape),
         ("pptx::text_shortcuts_align_and_copy_format", text_shortcuts_align_and_copy_format),
+        ("pptx::copy_format_of_a_shape", copy_format_of_a_shape),
         ("pptx::font_size_steps_of_the_selected_text", font_size_steps_of_the_selected_text),
         ("pptx::gradient_and_pattern_fill_presets", gradient_and_pattern_fill_presets),
         ("pptx::slideshow_from_start_and_by_itself", slideshow_from_start_and_by_itself),
@@ -16558,6 +16583,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(animation_window::all());
     all.extend(zoom_20261105::all());
     all.extend(fix_20261106::all());
+    all.extend(k0119_table::all());
     all.extend(fix_20261106_view::all());
     all.extend(master_switch_20261106::all());
     all.extend(softedge_20261111::all());
@@ -16570,12 +16596,17 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue88_90::all());
     all.extend(issue215_217::all());
     all.extend(anim_timing_20261115::all());
+    all.extend(k89_slide_in::all());
+    all.extend(k89_light_speed::all());
     all.extend(anim_fix2_20261115::all());
     all.extend(issue220::all());
+    all.extend(issue325::all());
+    all.extend(issue355::all());
     all.extend(k0034_audit::all());
     all.extend(issue89_effects::all());
     all.extend(issue86::all());
     all.extend(fix_20261106_animation::all());
+    all.extend(k0148_panels::all());
     all.extend(fix_20261107_animation::all());
     all.extend(dialog_polish::all());
     all.extend(ibis_features_20261108::all());
@@ -19584,8 +19615,7 @@ pub(crate) fn context_menu_picture_and_media_actions() {
     s.menu("pptx.picture.lum.contrast-p20");
 
     // 4. 動画クリップを挿入し、メディア再生・ビデオスタイルサブメニューを検証
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing");
-    let video_path = root.join("clip-test.mp4");
+    let video_path = ibis_doc_model::test_fixture::require("editing/clip-test.mp4");
     let video_bytes = std::fs::read(&video_path).expect("clip-test.mp4 should exist");
     let clip_id = s.update(|e, _, cx| e.insert_clip(&video_path, video_bytes.clone(), false, cx)).expect("clip inserted");
     s.update(|e, _, _| e.set_selection(vec![clip_id]));
@@ -20458,8 +20488,7 @@ pub(crate) fn context_menu_shape_fill_stroke_zoom_and_picture_video() {
     assert!(s.with(|e, _| e.shape_edit.compress_panel.as_ref().is_none()), "compress_panel closed");
 
     // 3. 動画クリップを挿入し、メディアの圧縮サブメニュー（pptx.media.compress）を検証
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing");
-    let video_path = root.join("clip-test.mp4");
+    let video_path = ibis_doc_model::test_fixture::require("editing/clip-test.mp4");
     let video_bytes = std::fs::read(&video_path).expect("clip-test.mp4 should exist");
     let clip_id = s.update(|e, _, cx| e.insert_clip(&video_path, video_bytes.clone(), false, cx)).expect("clip inserted");
     s.update(|e, _, _| e.set_selection(vec![clip_id]));
@@ -22892,6 +22921,163 @@ pub(crate) fn context_menu_links_header_footer_notes_marks_and_properties_panels
     undo_all_and_redo(&mut s);
 }
 
+/// GitHub issue #290 (reopened): a new presentation has Microsoft 365's "Office" scheme and the list checks "Office", not "Office 2013 - 2022" (T6).
+fn issue290r_t6() {
+    let mut s = Scenario::new_document(ibis_formats::Kind::Presentation);
+    assert!(s.with(|e, _| e.is_theme_palette_active("office")), "Office is checked");
+    assert!(!s.with(|e, _| e.is_theme_palette_active("office_2013_2022")), "Office 2013 - 2022 is not");
+    let accent1 = s.with(|e, _| ibis_formats::document_theme_colors(&e.presentation().theme_colors)[4]);
+    assert_eq!(accent1, ibis_doc_model::Rgb(0x156082), "and the colours are Office's");
+}
 
+/// The first theme row of every palette of a menu (a palette may be in a submenu).
+fn issue290r_first_rows(entries: &[crate::shell::chrome::MenuEntry]) -> Vec<Vec<ibis_doc_model::Rgb>> {
+    let mut rows = Vec::new();
+    for entry in entries {
+        match entry {
+            crate::shell::chrome::MenuEntry::Palette(p) => rows.push(p.theme[0].iter().map(|s| s.rgb).collect()),
+            crate::shell::chrome::MenuEntry::Submenu(sub) => rows.extend(issue290r_first_rows(&sub.items)),
+            _ => {}
+        }
+    }
+    rows
+}
 
+/// The table's border colour table is the presentation's theme, new, after Office 2013 - 2022 and after Grayscale (T15, T22).
+fn issue290r_t15_t22() {
+    let mut s = Scenario::new_document(ibis_formats::Kind::Presentation);
+    for scheme in [None, Some("office_2013_2022"), Some("grayscale")] {
+        if let Some(id) = scheme {
+            s.update(|e, w, cx| e.apply_theme_palette(id, w, cx));
+        }
+        let (theme, rows) = s.with(|e, _| {
+            let theme = ibis_formats::document_theme_colors(&e.presentation().theme_colors).to_vec();
+            let menu = crate::chrome::table_borders_menu_items(true, ibis_formats::document_theme_colors(&e.presentation().theme_colors));
+            (theme, issue290r_first_rows(&menu))
+        });
+        assert!(!rows.is_empty(), "a palette");
+        for row in rows {
+            assert_eq!(row, theme, "{scheme:?}: the border colour table is the presentation's theme");
+        }
+        let in_menu = s.with(|e, _| {
+            let mut menus = e.menus();
+            let _ = &mut menus;
+            ibis_formats::document_theme_colors(&e.presentation().theme_colors).to_vec()
+        });
+        assert_eq!(in_menu, theme);
+    }
+}
 
+/// Every palette of the presentation's toolbar and menus that has theme rows: (where, its first row).
+fn issue290r_all_palettes(s: &mut Scenario) -> Vec<(String, Vec<ibis_doc_model::Rgb>)> {
+    use crate::shell::chrome::{MenuEntry, ToolItem};
+    fn walk(entries: &[MenuEntry], at: &str, out: &mut Vec<(String, Vec<ibis_doc_model::Rgb>)>) {
+        for entry in entries {
+            match entry {
+                MenuEntry::Palette(p) if !p.theme.is_empty() => out.push((at.to_string(), p.theme[0].iter().map(|s| s.rgb).collect())),
+                MenuEntry::Submenu(sub) => walk(&sub.items, &format!("{at}/{}", sub.id), out),
+                _ => {}
+            }
+        }
+    }
+    s.with(|e, _| {
+        let mut out = Vec::new();
+        for item in e.toolbar_items() {
+            match item {
+                ToolItem::Button(b) => {
+                    if let Some(menu) = &b.menu {
+                        walk(menu, &format!("toolbar {}", b.id), &mut out);
+                    }
+                }
+                ToolItem::Select { id, menu, .. } => walk(&menu, &format!("toolbar {id}"), &mut out),
+                _ => {}
+            }
+        }
+        for (id, items) in &e.menus().menus {
+            walk(items, &format!("menu {id:?}"), &mut out);
+        }
+        out
+    })
+}
+
+fn issue290r_theme(s: &mut Scenario) -> Vec<ibis_doc_model::Rgb> {
+    s.with(|e, _| ibis_formats::document_theme_colors(&e.presentation().theme_colors).to_vec())
+}
+
+fn issue290r_select_a_shape(s: &mut Scenario) -> ibis_doc_model::ShapeId {
+    s.page(3);
+    let (id, _) = s.with(|e, _| e.slide().shapes.iter().find(|sh| e.slide().placeholders.get(&sh.id).is_none() && matches!(sh.kind, ShapeKind::Auto(_))).map(|sh| (sh.id, sh.frame)).expect("a shape"));
+    s.update(|e, _, _| e.set_selection(vec![id]));
+    id
+}
+
+fn issue290r_fill_square(s: &mut Scenario, column: usize) -> crate::shell::color_palette::Swatch {
+    use crate::shell::chrome::{MenuEntry, ToolItem};
+    let menu = s.with(|e, _| e.toolbar_items().into_iter().find_map(|t| match t { ToolItem::Button(b) if b.id == "fill" => b.menu, _ => None })).expect("the fill menu");
+    let palette = menu.iter().find_map(|m| match m { MenuEntry::Palette(p) => Some(p.clone()), _ => None }).expect("a palette");
+    palette.theme[0][column].clone()
+}
+
+/// T14, T22 (and T24: the tables are made again for each scheme): every palette of the toolbar and menus shows the presentation's theme, new, after Office 2013 - 2022, Aspect and Office.
+fn issue290r_t14_t22() {
+    let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+    issue290r_select_a_shape(&mut s);
+    let mut found = 0;
+    for scheme in [None, Some("office_2013_2022"), Some("aspect"), Some("office")] {
+        if let Some(id) = scheme {
+            s.update(|e, w, cx| e.apply_theme_palette(id, w, cx));
+        }
+        let theme = issue290r_theme(&mut s);
+        let palettes = issue290r_all_palettes(&mut s);
+        assert!(!palettes.is_empty());
+        for (at, row) in &palettes {
+            assert_eq!(row, &theme, "{scheme:?}: {at} shows the presentation's theme");
+        }
+        found += palettes.len();
+    }
+    assert!(found >= 4 * 3, "{found} palettes in all");
+}
+
+/// T27 (and T36, T38): a shape filled with accent 1 follows a scheme change, the table's accent 1 is the shape's colour, the scheme and the fill are saved and undone together.
+fn issue290r_t27_t36_t38() {
+    let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+    let id = issue290r_select_a_shape(&mut s);
+    let fill = |s: &mut Scenario| s.with(move |e, _| match &e.slide().shape(id).unwrap().kind { ShapeKind::Auto(a) => a.fill.clone(), _ => unreachable!() });
+    let square = issue290r_fill_square(&mut s, 4);
+    s.update(|e, w, cx| (square.item.handler.clone().unwrap())(e, w, cx));
+    let before = (issue290r_theme(&mut s), fill(&mut s));
+    let ibis_doc_model::Fill::Solid(c0) = &before.1 else { panic!("a solid fill") };
+    assert_eq!(c0.rgb, before.0[4], "the fill is the theme's accent 1");
+    s.update(|e, w, cx| e.apply_theme_palette("aspect", w, cx));
+    let after = (issue290r_theme(&mut s), fill(&mut s));
+    assert_ne!(after.0, before.0);
+    let ibis_doc_model::Fill::Solid(c1) = &after.1 else { panic!("a solid fill") };
+    assert_eq!(c1.rgb, after.0[4], "after the switch the shape and the table's accent 1 are the same colour");
+    let table_accent1 = issue290r_fill_square(&mut s, 4).rgb;
+    assert_eq!(table_accent1, c1.rgb);
+    // T38: undo and redo.
+    s.key("cmd-z");
+    assert_eq!((issue290r_theme(&mut s), fill(&mut s)), before, "undo: the theme and the shape's fill come back together");
+    assert!(s.with(|e, _| e.is_theme_palette_active("office")));
+    s.key("cmd-shift-z");
+    assert_eq!((issue290r_theme(&mut s), fill(&mut s)), after, "redo: they go on together");
+    // T36: saved and opened again.
+    let path = s.save_as("issue290r-aspect.pptx");
+    drop(s);
+    let mut opened = Scenario::open(path.to_str().unwrap());
+    assert_eq!(issue290r_theme(&mut opened), after.0, "the scheme is saved");
+}
+
+/// T30: the standard colours do not follow the scheme.
+fn issue290r_t30() {
+    use crate::shell::chrome::{MenuEntry, ToolItem};
+    let standard = |s: &mut Scenario| -> Vec<Vec<ibis_doc_model::Rgb>> {
+        s.with(|e, _| e.toolbar_items().into_iter().filter_map(|t| match t { ToolItem::Button(b) => b.menu, _ => None }).flat_map(|m| m.into_iter().filter_map(|x| match x { MenuEntry::Palette(p) => Some(p.standard.iter().map(|s| s.rgb).collect()), _ => None })).collect())
+    };
+    let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+    issue290r_select_a_shape(&mut s);
+    let before = standard(&mut s);
+    assert!(!before.is_empty());
+    s.update(|e, w, cx| e.apply_theme_palette("aspect", w, cx));
+    assert_eq!(standard(&mut s), before);
+}

@@ -109,6 +109,7 @@ const STROKE_GROW: f32 = 0.5;
 pub type Piece = (Vec<(f32, f32)>, [u8; 3]);
 
 /// The outline without repeated points, and the unit normals of its edges pointing inside.
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
 fn prepared(points: &[(f32, f32)]) -> Option<(Vec<(f32, f32)>, Vec<(f32, f32)>)> {
     let mut pts: Vec<(f32, f32)> = Vec::with_capacity(points.len());
     for &p in points {
@@ -169,6 +170,7 @@ pub(crate) fn stroke_pieces(points: &[(f32, f32)], width: f32, ratio: f32, prese
 
 /// The pieces to paint over a shape's fill (in this order) for its bevel: `points` the closed outline in pixels, `width` the
 /// bevel's width in pixels, `ratio` its height over its width, `base` the colour of the shape's face.
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
 pub fn pieces(points: &[(f32, f32)], width: f32, ratio: f32, preset: BevelPreset, base: [u8; 3], repaint_face: bool) -> Vec<Piece> {
     let face = face_color(base);
     let Some((pts, inward)) = prepared(points) else { return Vec::new() };

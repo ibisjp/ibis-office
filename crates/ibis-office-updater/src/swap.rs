@@ -45,6 +45,7 @@ fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
 }
 
 #[allow(dead_code)] // macOS copies with ditto
+// limit-ok: walks a folder tree this program made (its own cache, data or install folder: a few levels)
 fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(to)?;
     for entry in std::fs::read_dir(from)? {
@@ -136,6 +137,7 @@ fn is_safe(rel: &str) -> bool {
 
 /// Every file under `root` (relative paths with `/`); folders are not listed.
 pub fn files_under(root: &Path) -> std::io::Result<Vec<String>> {
+    // limit-ok: walks a folder tree this program made (its own cache, data or install folder: a few levels)
     fn walk(root: &Path, dir: &Path, out: &mut Vec<String>) -> std::io::Result<()> {
         for entry in std::fs::read_dir(dir)? {
             let entry = entry?;
@@ -246,6 +248,7 @@ fn move_aside(from: &Path, to: &Path, _done: &mut Journal, rel: &str) -> Result<
 }
 
 /// Make `dir` and the folders above it that are missing (below `root`), noting each one made.
+// limit-ok: walks a folder tree this program made (its own cache, data or install folder: a few levels)
 fn make_dirs(dir: &Path, root: &Path, done: &mut Journal) -> Result<(), String> {
     if dir.is_dir() || dir == root {
         return Ok(());
@@ -307,6 +310,7 @@ pub fn cleanup_files(old: &Path) -> Result<(), String> {
 }
 
 /// Remove a folder of ours file by file, making read-only files writable first.
+// limit-ok: walks a folder tree this program made (its own cache, data or install folder: a few levels)
 fn remove_tree(dir: &Path) -> std::io::Result<()> {
     for entry in std::fs::read_dir(dir)? {
         let entry = entry?;
@@ -323,6 +327,23 @@ fn remove_tree(dir: &Path) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A folder tree 40 levels deep is copied and removed (GitHub issues #350, #351: the walks call themselves once for each level of a tree this program made).
+    #[test]
+    fn a_deep_folder_tree_is_copied_and_removed() {
+        let root = std::env::temp_dir().join(format!("ibis-updater-deep-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let mut deep = root.join("from");
+        for _ in 0..40 {
+            deep = deep.join("d");
+        }
+        std::fs::create_dir_all(&deep).unwrap();
+        std::fs::write(deep.join("f.txt"), b"x").unwrap();
+        copy_dir(&root.join("from"), &root.join("to")).unwrap();
+        assert!(root.join("to").join(vec!["d"; 40].join("/")).join("f.txt").exists());
+        remove_tree(&root).unwrap();
+        assert!(!root.exists());
+    }
 
     fn tree(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("ibis-updater-swap-{name}-{}", std::process::id()));

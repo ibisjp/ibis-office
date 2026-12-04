@@ -10,7 +10,7 @@ use ibis_doc_model::pivot::PivotLabel;
 use ibis_doc_model::{EMU_PER_POINT, PivotTable, SlideId};
 
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -31,7 +31,7 @@ pub(crate) fn drill_button_rect(g: &super::headers::HeaderGeometry, l: &PivotLab
 }
 
 #[ibis_office_macros::editor_ext(PivotDrill)]
-impl SlideEditor {
+impl BaseEditor {
     /// The +/− buttons of the current sheet's pivot tables, over the cells of their labels.
     pub(crate) fn pivot_drill_buttons(&self, cx: &mut Context<Self>) -> Vec<gpui_kit::AnyElement> {
         use gpui_kit::{InteractiveElement as _, MouseButton, MouseDownEvent, rgb};

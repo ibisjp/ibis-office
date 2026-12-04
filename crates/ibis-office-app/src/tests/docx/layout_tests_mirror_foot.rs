@@ -10,6 +10,7 @@ use crate::docx::flow_layout::Item;
 
 #[test]
 fn the_foot_box_of_a_vertical_section_swaps_its_margins_on_even_pages_with_mirror_margins() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let mut bad = Vec::new();
     for (gutter, g) in [(0, 0.0f32), (720, 36.0)] {
         let (odd, even) = ((72.0f32, 595.32 - 108.0 - g), (108.0 + g, 595.32 - 72.0));

@@ -365,6 +365,7 @@ fn bullet_xml(cx: &Cx, level: &Level) -> String {
 }
 
 /// The text of a text content node as runs, appended to `out`.
+// limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
 fn runs(cx: &mut Cx, node: Node, chain: &Chain, out: &mut String, link: Option<&str>) {
     for child in node.children() {
         if child.is_text() {
@@ -428,6 +429,7 @@ fn runs(cx: &mut Cx, node: Node, chain: &Chain, out: &mut String, link: Option<&
 
 /// ODF white-space handling: runs of blanks (and line ends) are one space.
 fn collapse(text: &str) -> String {
+    // limit-ok: one for each column of a table of the document in memory
     let mut out = String::with_capacity(text.len());
     let mut blank = false;
     for c in text.chars() {
@@ -468,6 +470,7 @@ fn paragraph(cx: &mut Cx, p: Node, base: &Chain, list: Option<(&str, usize)>, bo
     let _ = write!(out, "<a:p>{ppr}{content}{end}</a:p>");
 }
 
+// limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
 fn list(cx: &mut Cx, l: Node, base: &Chain, parent: Option<(&str, usize)>, body: Body, out: &mut String, frame_list: Option<&str>) {
     let style = attr(l, TEXT, "style-name").map(str::to_string).or_else(|| parent.map(|(s, _)| s.to_string())).or_else(|| frame_list.map(str::to_string)).unwrap_or_default();
     let level = parent.map_or(0, |(_, lv)| lv + 1);

@@ -3,14 +3,41 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Open and save without an edit, by the window's own path (review 0.8.5, 「開いた直後にフィールドの更新などでモデルを書き換える」).
 //! `crates/ibis-formats/tests/roundtrip_corpus.rs` opens the bytes and saves the model as it was read. The window does more as it
-//! opens a file (`SlideEditor::load`: fields, tables of contents, indexes, pages, pivots, row heights, dates), so a file nobody
+//! opens a file (`BaseEditor::load`: fields, tables of contents, indexes, pages, pivots, row heights, dates), so a file nobody
 //! edited could be saved as another file, or not be saved. Here every public test file is opened as the window opens it, saved
 //! as 保存 saves it, and the saved file is compared with the original part by part. The result goes to
 //! `target/roundtrip/app-result.tsv`.
 use crate::shell::scenario::Scenario;
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
-    vec![("shell::open_and_save_without_an_edit_keeps_every_part", open_and_save_without_an_edit_keeps_every_part)]
+    vec![
+        ("shell::open_and_save_without_an_edit_keeps_every_part", open_and_save_without_an_edit_keeps_every_part),
+        ("shell::csv_opened_then_saved_as_xlsx_has_its_cells", csv_opened_then_saved_as_xlsx_has_its_cells),
+    ]
+}
+
+/// ibisWorks report (browser 0.8.10.1): a CSV opened, then 名前を付けて保存 as .xlsx (and the copy, the PDF), came out empty: the window rebased the source onto the model it had made of the
+/// file, so the cells were no change to save. The browser's flow (`host_load`, `apply_opened`) is the same `load` + `set_loaded_source` as here.
+fn csv_opened_then_saved_as_xlsx_has_its_cells() {
+    let out = crate::shell::scenario::repo_root().join("target/roundtrip");
+    let _ = std::fs::create_dir_all(&out);
+    let csv = out.join("csv-report.csv");
+    std::fs::write(&csv, "name,qty\nalpha,11\nbeta,22\ngamma,33\n").unwrap();
+    let loaded = crate::read_file(&csv).expect("the csv is read");
+    let mut s = Scenario::open("test/editing/docx-report.docx");
+    s.update(|e, window, cx| {
+        e.load(loaded.presentation, "csv-report.csv".into(), window, cx);
+        e.set_loaded_source(loaded.source);
+        e.set_file_path(Some(csv.clone()));
+    });
+    s.settle();
+    let target = out.join("csv-report-saved.xlsx");
+    s.update(|e, window, _| e.save_to(target.clone(), window)).expect("saved as xlsx");
+    let reopened = ibis_formats::open(std::fs::read(&target).unwrap()).expect("the saved xlsx opens");
+    let text = format!("{:?}", reopened.presentation.slides);
+    let _ = std::fs::remove_file(&csv);
+    let _ = std::fs::remove_file(&target);
+    assert!(text.contains("alpha") && text.contains("beta") && text.contains("gamma"), "the saved xlsx has the cells: {}", &text[..text.len().min(300)]);
 }
 
 /// (file name, why it differs and where it is tracked): defects not mended yet.

@@ -13,6 +13,7 @@ fn test_file(name: &str) -> std::path::PathBuf {
 
 #[test]
 fn animations_are_read_in_order() {
+    if !fixtures_present() { return; }
     let data = ibis_formats::test_files::pptx_with_animations(&std::fs::read(test_file("pptx-plan.pptx")).unwrap());
     let p = ibis_formats::read(&data).unwrap();
     let a = &p.slides[0].animations;
@@ -28,4 +29,9 @@ fn animations_are_read_in_order() {
     let opened = ibis_formats::open(data).unwrap();
     let saved = opened.source.save(&opened.presentation, ibis_formats::SaveOptions::default()).unwrap();
     assert_eq!(ibis_formats::read(&saved).unwrap().slides[0].animations, *a);
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

@@ -68,6 +68,26 @@ pub struct DecodedText {
     pub piece_list_trailer: Option<u32>,
 }
 
+/// The number of the frame a record of class 0 anchors in the text, `None` for any other: the payload is (0, 0x30, 0xffff, a type, a length, the number of the frame, 0),
+/// as in the documents of Akita city read so far (#80: the anchors of the frames 0 to 5 of a form, in the paragraphs they are on).
+pub fn frame_anchor(payload: &[u16]) -> Option<u32> {
+    match payload {
+        [0, 0x30, 0xffff, _, _, number, 0] => Some(u32::from(*number)),
+        _ => None,
+    }
+}
+
+/// The numbers of the frames anchored in the text, in the order of the anchors.
+pub fn frame_anchors(text: &DecodedText) -> Vec<u32> {
+    text.records
+        .iter()
+        .filter_map(|record| match &record.kind {
+            RecordKind::Record { class: 0, payload } => text.units.get(payload.clone()).and_then(frame_anchor),
+            _ => None,
+        })
+        .collect()
+}
+
 fn invalid() -> Error {
     Error::new("JTD本文の構造または長さが不正です")
 }
@@ -91,6 +111,29 @@ struct Substream {
 }
 
 pub fn decode(data: &[u8]) -> Result<DecodedText, Error> {
+    decode_root(data, 0)
+}
+
+/// The indexes of the streams of a container, in order (the container's own checks are `decode_root`'s).
+pub fn stream_indexes(data: &[u8]) -> Vec<u32> {
+    let mut found = Vec::new();
+    let (Ok(count), Ok(size), Ok(blocks)) = (u32_at(data, 8), u32_at(data, 12), u32_at(data, 16)) else { return found };
+    if data.get(..8) != Some(b"SsmgV.01") || size == 0 || count as usize > data.len() / 20 {
+        return found;
+    }
+    let Some(mut at) = (size as usize).checked_mul(blocks as usize).and_then(|n| n.checked_add(20)) else { return found };
+    for _ in 0..count {
+        let (Ok(index), Ok(n)) = (u32_at(data, at), u32_at(data, at + 12)) else { break };
+        found.push(index);
+        let Some(next) = (n as usize).checked_mul(4).and_then(|k| at.checked_add(20 + k)) else { break };
+        at = next;
+    }
+    found
+}
+
+/// The text of the stream `root_index` of the container (stream 0 is the body of a document; the boxes of `LayoutBoxText` are the numbered streams, each a text of
+/// its own).
+pub fn decode_root(data: &[u8], root_index: u32) -> Result<DecodedText, Error> {
     if data.len() > LIMIT || data.get(..8) != Some(b"SsmgV.01") {
         return Err(invalid());
     }
@@ -152,10 +195,10 @@ pub fn decode(data: &[u8]) -> Result<DecodedText, Error> {
     if data.get(at..) != Some(&[0, 0, 0, 0]) {
         return Err(invalid());
     }
-    let root = &streams.get(&0).ok_or_else(invalid)?.bytes;
+    let root = &streams.get(&root_index).ok_or_else(invalid)?.bytes;
     let mut trailer = None;
     let pieces = match root.get(..8) {
-        Some(b"TextV.01") => vec![(u32_at(root, 8)? as usize, 0, 12usize)],
+        Some(b"TextV.01") => vec![(u32_at(root, 8)? as usize, root_index, 12usize)],
         Some(b"QLSTV.01") => {
             let n = u32_at(root, 8)? as usize;
             let end = 12usize
@@ -338,6 +381,7 @@ fn parse_styles(
 fn records(units: &[u16]) -> Result<Vec<Record>, Error> {
     let mut at = 0usize;
     let mut result = Vec::new();
+    let mut unreadable = 0usize;
     while at < units.len() {
         if result.len() >= 1_000_000 {
             return Err(invalid());
@@ -372,17 +416,24 @@ fn records(units: &[u16]) -> Result<Vec<Record>, Error> {
                         text: text..end,
                     }
                 } else {
-                    let end = at
-                        .checked_add(count)
-                        .filter(|end| *end <= units.len())
-                        .ok_or_else(invalid)?;
-                    if count < 7 || units.get(end - 4..end) != Some(&[count as u16, 0, class, 0x1f])
-                    {
-                        return Err(invalid());
+                    let declared = at.checked_add(count).filter(|end| *end <= units.len());
+                    match declared {
+                        Some(end) if count >= 7 && units.get(end - 4..end) == Some(&[count as u16, 0, class, 0x1f]) => {
+                            let payload = at + 3..end - 4;
+                            at = end;
+                            RecordKind::Record { class, payload }
+                        }
+                        // A record whose length or end mark is not the one the format notes give (a variant seen in a public document: a type 0x30 record
+                        // that ends with 0x20 where 0x1f is expected, #80): only that record is left undecoded, and the text after it is read as it is. The
+                        // record is kept in the logical text with the class marked (`0x8000 | class`), so it is a diagnostic ("未解読の本文要素"), not a lost
+                        // document. A length that does not fit the text leaves just the opening unit.
+                        _ => {
+                            let end = declared.filter(|end| count >= 3 && *end > at + 2).unwrap_or(at + 1);
+                            unreadable += 1;
+                            at = end;
+                            RecordKind::Record { class: 0x8000 | class, payload: start + 1..end }
+                        }
                     }
-                    let payload = at + 3..end - 4;
-                    at = end;
-                    RecordKind::Record { class, payload }
                 }
             }
             n if n < 0x20 => {
@@ -401,6 +452,9 @@ fn records(units: &[u16]) -> Result<Vec<Record>, Error> {
             units: start..at,
             kind,
         });
+    }
+    if unreadable > 0 {
+        log::warn!("JTD: {unreadable} records could not be decoded and were kept as they are (the rest of the text was read)");
     }
     Ok(result)
 }
@@ -475,6 +529,44 @@ pub(super) fn fixture(units: &[u16]) -> Vec<u8> {
     let mut styles = vec![0];
     styles.extend_from_slice(&(units.len() as u32).to_be_bytes());
     fixture_with_styles(units, &styles)
+}
+
+/// A container with several texts, each a numbered stream (the form of `LayoutBoxText`: one stream for each box).
+#[cfg(test)]
+pub(super) fn fixture_streams(streams: &[(u32, &[u16])]) -> Vec<u8> {
+    let size = 256usize;
+    let mut blocks: Vec<u8> = Vec::new();
+    let mut entries: Vec<(u32, usize, Vec<u32>)> = Vec::new();
+    for (index, units) in streams {
+        let mut text = b"TextV.01".to_vec();
+        text.extend_from_slice(&(units.len() as u32).to_be_bytes());
+        for n in *units {
+            text.extend_from_slice(&n.to_be_bytes());
+        }
+        text.push(0);
+        text.extend_from_slice(&(units.len() as u32).to_be_bytes());
+        let length = text.len();
+        let n = length.div_ceil(size);
+        let first = blocks.len() / size;
+        text.resize(n * size, 0);
+        blocks.extend(text);
+        entries.push((*index, length, (first as u32..(first + n) as u32).collect()));
+    }
+    let mut data = b"SsmgV.01".to_vec();
+    for value in [entries.len() as u32, size as u32, (blocks.len() / size) as u32] {
+        data.extend_from_slice(&value.to_be_bytes());
+    }
+    data.extend(blocks);
+    for (index, length, ids) in &entries {
+        for value in [*index, 0, *length as u32, ids.len() as u32, ids.len() as u32] {
+            data.extend_from_slice(&value.to_be_bytes());
+        }
+        for id in ids {
+            data.extend_from_slice(&id.to_be_bytes());
+        }
+    }
+    data.extend_from_slice(&0u32.to_be_bytes());
+    data
 }
 
 #[cfg(test)]
@@ -616,7 +708,10 @@ mod tests {
         let mut overflow = original;
         overflow[16..20].copy_from_slice(&u32::MAX.to_be_bytes());
         assert!(decode(&overflow).is_err());
-        assert!(decode(&fixture(&[0x1c, 0x10, 20, 0])).is_err());
+        // A record whose length does not fit the text is left undecoded and kept (#80), not a reason to refuse the document.
+        let kept = decode(&fixture(&[0x1c, 0x10, 20, 0])).unwrap();
+        assert_eq!(kept.units, vec![0x1c, 0x10, 20, 0]);
+        assert!(!kept.diagnostics.is_empty());
         assert!(decode(&fixture(&[0x1c, 1, 7, 0, 0, 3, 0x1d, 0x7532, 0x1e])).is_err());
     }
 

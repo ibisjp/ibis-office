@@ -17,6 +17,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::justify165_squeeze_and_spread_amounts_follow_word", squeeze_and_spread_amounts_follow_word),
         ("docx::justify164_a_number_and_an_indent_keep_their_spaces", a_number_and_an_indent_keep_their_spaces),
         ("docx::justify164_colons_are_squeezed_only_in_mode_15", colons_are_squeezed_only_in_mode_15),
+        ("docx::justify164_a_colon_or_a_space_of_mode_14_gives_what_the_line_needs", a_colon_or_a_space_gives_what_the_line_needs),
         ("docx::justify164_without_the_balance_setting_a_leading_space_is_squeezed", without_the_balance_setting_a_leading_space_is_squeezed),
     ]
 }
@@ -159,6 +160,30 @@ fn colons_are_squeezed_only_in_mode_15() {
     let word = [46usize, 46, 44, 46, 46, 44, 46, 45];
     for (n, &w) in word.iter().enumerate() {
         assert_eq!(count(&lines[n]), w, "paragraph {} of the mode 14 file: {} characters, Word has {w}", n + 1, count(&lines[n]));
+    }
+}
+
+/// Mode 14, Word's PDF of `justify-squeeze-or-break-compat14.docx` (GitHub issue #164, DrK-Labo's measure): the first line of paragraphs 5, 7 and 8 needs 2.04 pt, and the colon,
+/// semicolon or full-width space gives that and no more (と to ： and ： to な 9.48 pt each, と to な past the space 18.96 pt); the other characters keep their advances
+/// (10.44 to 10.56 pt), nothing is spread over them. Gaps within 0.25 pt, the line's last character within 1.0 pt of Word's 524.75.
+fn a_colon_or_a_space_gives_what_the_line_needs() {
+    let lines = first_lines("test/editing/justify-squeeze-or-break-compat14.docx");
+    for (n, special) in [(4usize, 2usize), (6, 2), (7, 1)] {
+        let l = &lines[n];
+        let at = l.iter().position(|g| matches!(g.0, '\u{ff1a}' | '\u{ff1b}' | '\u{3000}')).expect("the special character");
+        let step = |k: usize| l[k + 1].1 - l[k].1;
+        if special == 2 {
+            assert!((step(at - 1) - 9.48).abs() < 0.25 && (step(at) - 9.48).abs() < 0.25, "paragraph {}: {:.2} and {:.2} pt, Word has 9.48 each", n + 1, step(at - 1), step(at));
+        } else {
+            assert!((l[at + 1].1 - l[at - 1].1 - 18.96).abs() < 0.25, "paragraph {}: {:.2} pt past the space, Word has 18.96", n + 1, l[at + 1].1 - l[at - 1].1);
+        }
+        for k in 0..l.len() - 1 {
+            if k + 1 == at || k == at || (special == 1 && k == at - 1) {
+                continue;
+            }
+            assert!((step(k) - 10.5).abs() < 0.25, "paragraph {}: the advance {} is {:.2} pt, Word keeps 10.5", n + 1, k, step(k));
+        }
+        assert!((l.last().unwrap().1 - 524.75).abs() < 1.0, "paragraph {}: the last character at {:.2}", n + 1, l.last().unwrap().1);
     }
 }
 

@@ -1,0 +1,2417 @@
+# ibisOffice UI text (Russian): docx. Key<TAB>text (shell/i18n.rs).
+docx.cell.border.none	Без границ
+docx.cell.diagonal.down	Диагональная граница для выделенных ячеек ↘
+docx.cell.diagonal.up	Диагональная граница для выделенных ячеек ↗
+docx.cell.border-edge	Применить границу к краю выделенных ячеек
+docx.cell.border.types	Границы выделенных ячеек
+docx.cell.border.width	Толщина линии для выделенных ячеек
+docx.cell.border.color	Цвет линии для выделенных ячеек
+docx.paragraph.fill.none	Нет
+docx.paragraph.border.none	Нет
+docx.paragraph.border-edge	Применить границу к краю
+docx.paragraph.fill	Заливка абзаца
+docx.paragraph.border	Стиль границы
+docx.paragraph.border-width	Толщина границы
+docx.paragraph.border-color	Цвет границы
+docx.style.modify	Изменить стиль…
+docx.font.custom	Шрифты латиницы, азиатского и сложного письма…
+docx.font.cs	Шрифт сложного письма
+docx.color.custom	Другие цвета…
+docx.highlight-none	Нет
+docx.paragraph.details	Параметры абзаца…
+docx.spacing.before-add	Добавить интервал перед абзацем (12 пт)
+docx.spacing.after-remove	Удалить интервал после абзаца
+docx.spacing.contextual	Не добавлять интервал между абзацами одного стиля
+docx.fill.none	Нет
+docx.cell.valign-top	По верхнему краю
+docx.cell.valign-center	По центру по вертикали
+docx.cell.valign-bottom	По нижнему краю
+docx.format-brush.apply	Применить скопированное форматирование
+docx.format-brush.lock	Повторять формат по образцу
+docx.format-brush.cancel	Отменить формат по образцу
+docx.picture.size	Размер рисунка…
+docx.picture.alt-text	Альтернативный текст…
+docx.picture.alt-text.heading	Альтернативный текст
+docx.picture.alt-text.hint	Введите альтернативный текст, описывающий это изображение.
+docx.picture.alt-text.title	Заголовок
+docx.picture.alt-text.desc	Описание
+docx.picture.alt-text.apply	Применить альтернативный текст
+docx.picture.decorative	Отметить как декоративное
+docx.picture.decorative.hint	Декоративные изображения служат только для оформления и игнорируются программами чтения с экрана.
+docx.picture.replace	Заменить рисунок…
+docx.picture.ratio	Сохранять пропорции
+docx.underline.none	Нет
+docx.underline.auto	Автоматически
+docx.underline.custom	Другие цвета…
+docx.text.strike	Зачеркивание
+docx.text.double-strike	Двойное зачеркивание
+docx.text.caps	Все прописные
+docx.text.small-caps	Малые прописные
+docx.text.hidden	Скрытый
+docx.format.hidden	Скрытый
+docx.text.outline	Контур
+docx.text.shadow	Тень
+docx.text.emboss	Рельеф
+docx.text.imprint	Выгравированный
+docx.text.baseline	Смещение
+docx.text.border	Граница символов
+docx.text.shading	Заливка символов
+docx.text.case	Регистр
+docx.text.case.sentence	Как в предложении
+docx.text.case.lower	строчные
+docx.text.case.upper	ПРОПИСНЫЕ
+docx.text.case.title	Начинать С Прописных
+docx.text.case.toggle	иНВЕРТИРОВАТЬ РЕГИСТР
+docx.text.case.half-width	Половинная ширина
+docx.text.case.full-width	Полная ширина
+docx.text.case.katakana	Катакана
+docx.text.case.hiragana	Хирагана
+docx.text.enclose.none	(нет)
+docx.paragraph.details#2	Параметры…
+docx.table-of-contents.update-menu	Обновить оглавление
+docx.table-of-contents.update-dialog	Обновить оглавление…
+docx.table-of-contents.update-dialog.title	Обновить оглавление
+docx.table-of-contents.update-dialog.prompt	Word обновляет оглавление. Выберите один из следующих вариантов
+docx.table-of-contents.update-page-numbers-only	Обновить только номера страниц
+docx.table-of-contents.update-entire-table	Обновить оглавление полностью
+docx.table-of-contents.update-ok	ОК
+docx.table-of-contents.update-cancel	Отмена
+docx.table-of-figures	Таблица иллюстраций
+docx.table-of-figures.figure	Таблица иллюстраций (рисунки)
+docx.table-of-figures.table	Таблица иллюстраций (таблицы)
+docx.table-of-figures.equation	Таблица иллюстраций (формулы)
+docx.cross-reference.none	Подписи не найдены
+docx.caption.figure	Подпись (рисунок)
+docx.caption.table	Подпись (таблица)
+docx.caption.equation	Подпись (формула)
+docx.caption.insert	Вставить подпись…
+docx.fields.insert	Поле…
+docx.fields.edit	Изменить поле…
+docx.fields.update	Обновить поля
+docx.fields.unlink	Разорвать связь полей
+docx.fields.toggle	Коды полей
+docx.fields.toggle-all	Коды всех полей
+docx.fields.lock	Заблокировать поле
+docx.fields.unlock	Разблокировать поле
+docx.footnote	Вставить сноску
+docx.endnote	Концевая сноска
+docx.notes.to-endnotes	Преобразовать сноски в концевые сноски
+docx.notes.to-footnotes	Преобразовать концевые сноски в сноски
+docx.date.update	Обновлять автоматически
+docx.track.record	Исправления
+docx.compare	Сравнить документы…
+docx.compare.new-doc	Сравнить с созданием нового документа…
+docx.compare.result-title	Результат сравнения
+docx.combine	Объединить документы…
+docx.compare.format	Сравнение: учитывать изменения форматирования
+docx.compare.case	Сравнение: учитывать изменения регистра
+docx.compare.white-space	Сравнение: учитывать изменения пробелов
+docx.compare.tables	Сравнение: учитывать таблицы
+docx.compare.headers	Сравнение: учитывать колонтитулы
+docx.compare.footnotes	Сравнение: учитывать сноски и концевые сноски
+docx.compare.comments	Сравнение: учитывать примечания
+docx.compare.fields	Сравнение: учитывать поля
+docx.track.lock	Защитить исправления
+docx.track.display	Отображение для проверки
+docx.track.display.simple	Простая разметка
+docx.track.display.all	Вся разметка
+docx.track.display.none	Без разметки
+docx.track.display.original	Исходный
+docx.track.show	Показывать исправления (выкл. — итоговый документ)
+docx.track.accept	Принять выбранное исправление
+docx.track.reject	Отклонить выбранное исправление
+docx.track.accept-shown	Принять все показанные исправления
+docx.track.reject-shown	Отклонить все показанные исправления
+docx.track.accept-all	Принять все исправления
+docx.track.reject-all	Отклонить все исправления
+docx.track.accept-all-stop	Принять все исправления и отключить запись
+docx.track.reject-all-stop	Отклонить все исправления и отключить запись
+docx.track.reviewers	Конкретные пользователи
+docx.track.reviewers.all	Все рецензенты
+docx.comments.show	Показывать примечания
+docx.section-next	Разрыв раздела (со следующей страницы)
+docx.section-continuous	Разрыв раздела (непрерывный)
+docx.section-odd	Разрыв раздела (нечетная страница)
+docx.section-even	Разрыв раздела (четная страница)
+docx.picture.file	Из файла…
+docx.cell.merge-right	Объединить с ячейкой справа
+docx.cell.split-grid	Разделить ячейки по столбцам сетки
+docx.table.repeat-header	Повторять строки заголовка
+docx.table.cant-split	Не разрывать строку между страницами
+docx.table.size	Ширина столбца и высота строки…
+docx.table.gridlines	Показать линии сетки таблицы
+docx.heading-numbers	Нумеровать заголовки (1 / 1.1 / 1.1.1)
+docx.page.direction.horizontal	Горизонтально
+docx.page.direction.vertical	Вертикально
+docx.page.portrait	Книжная
+docx.page.landscape	Альбомная
+docx.page.letter	Letter
+docx.page.margins-normal	Поля: обычные
+docx.page.margins-narrow	Поля: узкие
+docx.page.margins-wide	Поля: широкие
+docx.page.color	Цвет страницы
+docx.page.color.none	Без цвета
+docx.page.multiple-pages	Несколько страниц
+docx.page.multiple-pages.normal	Обычный
+docx.page.multiple-pages.mirror-margins	Зеркальные поля
+docx.page.multiple-pages.book-fold	Книжный разворот
+docx.page.multiple-pages.reverse-book-fold	Книжный разворот (обратный)
+docx.page.multiple-pages.two-on-one	2 страницы на листе
+docx.page.book-fold-sheets	Листов в брошюре
+docx.page.book-fold-sheets.all	Все
+docx.help-panels.book-fold-sheets-hint	(0 или пусто — все)
+docx.columns	Колонки
+docx.columns.1	Одна
+docx.columns.2	Две
+docx.columns.3	Три
+docx.columns.separator	Разделительная линия
+docx.section.title-page	Особый колонтитул для первой страницы
+docx.section.even-odd	Разные колонтитулы для четных и нечетных страниц
+docx.section.show-document-text	Показывать текст документа
+docx.section.restart	Начинать нумерацию страниц с 1
+docx.section.start-page	Начальный номер страницы
+docx.section.page-start-continue	Продолжить из предыдущего раздела
+docx.section.page-start-1	Начать с: 1
+docx.section.page-start-2	Начать с: 2
+docx.section.page-start-3	Начать с: 3
+docx.section.page-start-5	Начать с: 5
+docx.section.page-start-10	Начать с: 10
+docx.section.page-start-custom	Указать в параметрах страницы…
+docx.underline.types	Стиль подчеркивания
+docx.underline.colors	Цвет подчеркивания
+docx.text.scale_menu	Масштаб символов
+docx.text.spacing_menu	Интервал между символами
+docx.text.kern_menu	Кернинг
+docx.text.opentype	Функции OpenType
+docx.text.opentype.ligatures	Лигатуры
+docx.text.opentype.ligatures.none	Нет
+docx.text.opentype.ligatures.standard	Только стандартные
+docx.text.opentype.ligatures.standard-contextual	Стандартные и контекстные
+docx.text.opentype.ligatures.historical-discretional	Исторические и необязательные
+docx.text.opentype.ligatures.all	Все
+docx.text.opentype.num-spacing	Интервалы цифр
+docx.text.opentype.num-spacing.default	По умолчанию
+docx.text.opentype.num-spacing.proportional	Пропорциональные
+docx.text.opentype.num-spacing.tabular	Табличные
+docx.text.opentype.num-form	Начертание цифр
+docx.text.opentype.num-form.default	По умолчанию
+docx.text.opentype.num-form.lining	Линейные
+docx.text.opentype.num-form.old-style	Старого стиля
+docx.text.opentype.cntxt-alts	Использовать контекстные альтернативы
+docx.table-of-contents.levels	Уровни в оглавлении
+docx.cross-reference	Перекрестная ссылка
+docx.cross-reference.dialog	Перекрестная ссылка…
+docx.cross-reference.title	Перекрестная ссылка
+docx.cross-reference.type	Тип ссылки
+docx.cross-reference.type.heading	Заголовок
+docx.cross-reference.type.bookmark	Закладка
+docx.cross-reference.type.footnote	Сноска
+docx.cross-reference.type.endnote	Концевая сноска
+docx.cross-reference.type.caption	Рисунок/таблица
+docx.cross-reference.kind	Вставить ссылку на
+docx.cross-reference.kind.text	Текст
+docx.cross-reference.kind.page	Номер страницы
+docx.cross-reference.kind.paragraph	Номер абзаца
+docx.cross-reference.kind.note	Номер сноски
+docx.cross-reference.kind.label_number	Только подпись и номер
+docx.cross-reference.kind.entire_caption	Всю подпись
+docx.cross-reference.kind.caption_text	Только текст подписи
+docx.cross-reference.kind.relative	Относительное положение
+docx.cross-reference.hyperlink	Вставить как гиперссылку
+docx.cross-reference.insert	Вставить
+docx.cross-reference.close	Закрыть
+docx.cross-reference.empty	(Объекты для ссылок не найдены)
+docx.cross-reference.inserted	Перекрестная ссылка вставлена.
+docx.date	Дата и время
+docx.track	Исправления
+docx.table	Таблица
+docx.list.start	Начать с
+docx.list	Начать нумерацию заново
+docx.paragraph.pagination	Положение строк и разрывы страниц
+docx.paragraph.suppress-auto-hyphens	Не переносить слова
+docx.paragraph.overflow-punct	Висячая пунктуация
+docx.paragraph.auto-space-de	Автоматически регулировать интервал между азиатским и латинским текстом
+docx.paragraph.auto-space-dn	Автоматически регулировать интервал между азиатским текстом и числами
+docx.paragraph.kinsoku	Использовать азиатские правила для первых и последних символов
+docx.paragraph.word-wrap	Разрешить перенос латинского текста внутри слова
+docx.paragraph.bidi	Направление текста справа налево
+docx.paragraph.snap-to-grid	Привязка к сетке
+docx.page	Параметры страницы
+docx.line-numbers	Нумерация строк
+docx.line-numbers.none	Нет
+docx.line-numbers.continuous	Непрерывно
+docx.line-numbers.restart-page	Начинать на каждой странице
+docx.line-numbers.restart-section	Начинать в каждом разделе
+docx.context.font	Шрифт…
+docx.context.paragraph	Абзац…
+docx.line-numbers.count-by	Шаг нумерации
+docx.line-numbers.every-1	Каждую строку
+docx.line-numbers.every-5	Каждые 5 строк
+docx.line-numbers.every-10	Каждые 10 строк
+docx.line-numbers.distance	От текста
+docx.line-numbers.distance-auto	Авто
+docx.line-numbers.distance-5	5 мм
+docx.line-numbers.distance-10	10 мм
+docx.section	Раздел
+docx.print-layout	Разметка страницы
+docx.view.read-mode	Режим чтения
+docx.view.web-layout	Веб-документ
+docx.view.outline	Структура
+docx.view.draft	Черновик
+docx.view.focus	Фокус
+docx.ruler	Линейка
+docx.vertical-ruler	Вертикальная линейка
+docx.ruler-unit	Единицы линейки
+docx.ruler-unit.cm	Сантиметры (см)
+docx.ruler-unit.mm	Миллиметры (мм)
+docx.ruler-unit.inch	Дюймы (дюйм)
+docx.ruler-unit.point	Пункты (пт)
+docx.ruler-unit.pica	Пики (pica)
+docx.gridlines	Линии сетки
+docx.formatting-marks	Показывать непечатаемые символы
+docx.white-space	Пробел между страницами
+docx.page-movement	Перемещение по страницам
+docx.page-movement.vertical	По вертикали
+docx.page-movement.side-to-side	Рядом
+docx.view.marks-options	Параметры непечатаемых символов
+docx.view.marks.spaces	Пробелы
+docx.view.marks.tabs	Символы табуляции
+docx.view.marks.paragraph	Знаки конца абзаца
+docx.view.marks.line-breaks	Разрывы строк
+docx.view.marks.hidden	Скрытый текст
+docx.page-break	Разрыв страницы
+docx.column-break	Разрыв колонки
+docx.header-footer	Колонтитулы
+docx.page-number	Номер страницы
+docx.page-number.position	Положение номера страницы
+docx.page-number.bottom	Внизу страницы (нижний колонтитул)
+docx.page-number.bottom-left	Слева
+docx.page-number.bottom-center	По центру
+docx.page-number.bottom-right	Справа
+docx.page-number.top	Вверху страницы (верхний колонтитул)
+docx.page-number.top-left	Слева
+docx.page-number.top-center	По центру
+docx.page-number.top-right	Справа
+docx.page-number.current	Текущее положение
+docx.table-of-contents	Оглавление
+docx.cell-borders.all-borders	Все границы
+docx.color-panel.check-6-digit-rgb-value	Проверьте 6-значное значение RGB (например, 2A7FC1) и выделение текста.
+docx.color-panel.rgb-6-digit-hex	RGB (6 знаков, шестнадцатеричный код)
+docx.editing.replacing-deleting-across-multiple	Замена или удаление текста в нескольких абзацах с исправлениями не поддерживается. Редактируйте по одному абзацу.
+docx.editing.select-changes-accept-reject	Выберите исправления для принятия или отклонения в пределах одного текста, колонтитула или сноски.
+docx.find.replacing-across-multiple	Замена в нескольких абзацах при включенной записи исправлений не поддерживается.
+docx.find.search-results-have-changed-check	Результаты поиска изменились. Проверьте элементы для замены.
+docx.find.not-found	Не найдено
+docx.find.find-whole-words-only	Только слова целиком
+docx.find.use-wildcards	Подстановочные знаки
+docx.font-panel.check-font-name-selection-if	Проверьте название шрифта и выделение. Если документ изменился, откройте настройки заново.
+docx.font-panel.blank-means-not-specified-mixed	Пусто — не задано или смешано. Применяются только измененные названия шрифтов.
+docx.font-panel.latin-font	Шрифт латиницы
+docx.font-panel.east-asian-font	Шрифт восточноазиатского текста
+docx.font-panel.complex-script-font	Шрифт сложного письма
+docx.link-panel.https-start-bookmark	https://… (для закладки начните с #)
+docx.mod.page	Страница
+docx.mod.zoom-page-width	По ширине страницы
+docx.misc.outline	Структура
+docx.paragraph-decorations.single	Одинарная
+docx.chrome.triple	Тройная
+docx.paragraph-decorations.fine-dashed	Тонкий пунктир
+docx.paragraph-decorations.dash-dot-stroked	Штрих-пунктир
+docx.paragraph-decorations.thin-thick-narrow-gap	Тонкая-толстая (узкий промежуток)
+docx.paragraph-decorations.thick-thin-narrow-gap	Толстая-тонкая (узкий промежуток)
+docx.paragraph-decorations.thin-thick-thin-narrow-gap	Тонкая-толстая-тонкая (узкий промежуток)
+docx.paragraph-decorations.thin-thick-medium-gap	Тонкая-толстая (средний промежуток)
+docx.paragraph-decorations.thick-thin-medium-gap	Толстая-тонкая (средний промежуток)
+docx.paragraph-decorations.thin-thick-thin-medium-gap	Тонкая-толстая-тонкая (средний промежуток)
+docx.paragraph-decorations.thin-thick-wide-gap	Тонкая-толстая (широкий промежуток)
+docx.paragraph-decorations.thick-thin-wide-gap	Толстая-тонкая (широкий промежуток)
+docx.paragraph-decorations.thin-thick-thin-wide-gap	Тонкая-толстая-тонкая (широкий промежуток)
+docx.paragraph-decorations.double-wave	Двойная волна
+docx.paragraph-decorations.emboss	Рельеф
+docx.paragraph-decorations.engrave	Выгравированный
+docx.paragraph-decorations.outset	Выступающий
+docx.paragraph-decorations.inset	Утопленный
+docx.paragraph-decorations.light-red	Светло-красный
+docx.paragraph-panel.document-has-changed-reopen	Документ изменился. Откройте параметры абзаца заново.
+docx.paragraph-panel.check-numbers-paragraph-selection	Проверьте числа, выделение абзаца и тип междустрочного интервала.
+docx.paragraph-panel.spacing-indent-unit-pt-use	Единица интервала и отступа: пт. Для выступа первой строки используйте отрицательное значение.
+docx.paragraph-panel.before	Перед
+docx.paragraph-panel.after	После
+docx.paragraph-panel.left-indent	Отступ слева
+docx.paragraph-panel.right-indent	Отступ справа
+docx.paragraph-panel.first-line	Первая строка
+docx.paragraph-panel.line-spacing-mixed	Междустрочный интервал (смешанный)
+docx.paragraph-panel.line-spacing-multiple	Междустрочный интервал
+docx.paragraph-panel.line-spacing-pt	Междустрочный интервал
+docx.paragraph-panel.line-spacing-multiple-unit	×
+docx.paragraph-panel.blank-means-mixed-only-changed	Пусто — смешано. Применяются только измененные элементы.
+docx.picture-panel.check-picture-selection-value	Проверьте выделение рисунка и значение от 0,01 до 1584 пт. При заблокированных пропорциях меняйте ширину или высоту.
+docx.picture-panel.width-pt	Ширина
+docx.picture-panel.height-pt	Высота
+docx.picture-panel.lock-aspect-ratio	Сохранять пропорции
+docx.picture-panel.picture-size	Размер рисунка
+docx.common.color	Цвет
+docx.common.italic	Курсив
+docx.style-panel.justify	По ширине
+docx.style-panel.update-match-selection	Обновить по выделенному
+docx.table-size-panel.check-table-selection-values-width	Проверьте выделение таблицы и значения (ширина/высота от 0,05 до 1584 пт; 0 — автоматическая высота).
+docx.table-size-panel.changes-width-column-where	Изменяет ширину столбца, в котором начинается выделенная ячейка, и высоту ее строки.
+docx.table-size-panel.column-width-pt	Ширина столбца
+docx.table-size-panel.row-height-pt	Высота строки
+docx.table-size-panel.table-column-width-row-height	Ширина столбца и высота строки таблицы
+docx.toolbar.subtitle	Подзаголовок
+docx.toolbar.heading-1	Заголовок 1
+docx.toolbar.heading-2	Заголовок 2
+docx.toolbar.heading-3	Заголовок 3
+docx.toolbar.automatic-black	Авто (черный)
+docx.toolbar.bright-green	Ярко-зеленый
+docx.toolbar.pink	Розовый
+docx.toolbar.gray-25-percent	Серый 25%
+docx.toolbar.dark-teal	Темно-бирюзовый
+docx.toolbar.dark-green	Темно-зеленый
+docx.toolbar.dark-pink	Темно-розовый
+docx.toolbar.dark-yellow	Темно-желтый
+docx.toolbar.gray-50-percent	Серый 50%
+docx.toolbar.quote	Цитата
+docx.toolbar.intense-quote	Выделенная цитата
+docx.toolbar.list-paragraph	Абзац списка
+docx.help-panels.caption	Название
+docx.toolbar.no-spacing	Без интервала
+docx.toolbar.toc-heading	Заголовок оглавления
+docx.toolbar.update-style-match-selection	Обновить стиль по выделенному
+docx.toolbar.highlight-color	Цвет выделения
+docx.toolbar.insert-link-k	Вставить гиперссылку (⌘K)
+docx.toolbar.align-left-l	По левому краю (⌘L)
+docx.toolbar.center-e	По центру (⌘E)
+docx.toolbar.align-right-r	По правому краю (⌘R)
+docx.toolbar.justify-j	По ширине (⌘J)
+docx.toolbar.checklist	Контрольный список
+docx.toolbar.shading-cell	Заливка (ячейка)
+docx.toolbar.words-only	Только слова
+docx.toolbar.thick-dotted	Толстый пунктир
+docx.toolbar.thick-dashed	Толстый штриховой
+docx.toolbar.long-dashed	Длинный штрих
+docx.toolbar.thick-long-dashed	Толстый длинный штрих
+docx.toolbar.thick-dash-dot	Толстый штрих-пунктир
+docx.toolbar.thick-dash-dot-dot	Толстый штрих-два пунктира
+docx.toolbar.thick-wave	Толстая волна
+docx.toolbar.100-percent-normal	100% (обычный)
+docx.toolbar.normal-0-pt	Обычный (0 пт)
+docx.toolbar.expanded-plus-0-5-pt	Разреженный (+0,5 пт)
+docx.toolbar.expanded-plus-1-pt	Разреженный (+1 пт)
+docx.toolbar.expanded-plus-1-5-pt	Разреженный (+1,5 пт)
+docx.toolbar.expanded-plus-2-pt	Разреженный (+2 пт)
+docx.toolbar.expanded-plus-3-pt	Разреженный (+3 пт)
+docx.toolbar.expanded-plus-4-pt	Разреженный (+4 пт)
+docx.toolbar.condensed-0-5-pt	Уплотненный (-0,5 пт)
+docx.toolbar.condensed-1-pt	Уплотненный (-1 пт)
+docx.toolbar.condensed-1-5-pt	Уплотненный (-1,5 пт)
+docx.toolbar.condensed-2-pt	Уплотненный (-2 пт)
+docx.toolbar.multiple	Множитель…
+docx.toolbar.least	Минимум…
+docx.toolbar.exactly	Точно…
+docx.toolbar.up-heading-1	До заголовка 1
+docx.toolbar.up-heading-2	До заголовка 2
+docx.toolbar.up-heading-3	До заголовка 3
+docx.toolbar.up-heading-4	До заголовка 4
+docx.common.figure	Рисунок
+docx.toolbar.5-rows-times-3-columns	5 строк × 3 столбца
+docx.toolbar.delete-table	Удалить таблицу
+docx.toolbar.row-height-auto	Высота строки: авто
+docx.toolbar.row-height-least	Высота строки: не менее
+docx.toolbar.row-height-exactly	Высота строки: точно
+docx.toolbar.cell-vertical-alignment-top	Вертикальное выравнивание ячейки: по верху
+docx.toolbar.cell-vertical-alignment-center	Вертикальное выравнивание ячейки: по центру
+docx.toolbar.cell-vertical-alignment-bottom	Вертикальное выравнивание ячейки: по низу
+docx.toolbar.restart-1	Начать с 1
+docx.toolbar.continue-previous-list	Продолжить предыдущий список
+docx.toolbar.keep-next	Не отрывать от следующего
+docx.toolbar.keep-lines-together	Не разрывать абзац
+docx.toolbar.page-break-before	Разрыв страницы перед
+docx.toolbar.hanging-punctuation	Висячая пунктуация
+docx.toolbar.automatically-adjust-space-between	Автоматически регулировать интервал между азиатским и латинским текстом
+docx.toolbar.automatically-adjust-space-between-2	Автоматически регулировать интервал между азиатским текстом и числами
+docx.toolbar.use-asian-rules-controlling-first	Использовать азиатские правила для первых и последних символов
+docx.toolbar.allow-latin-text-wrap-middle	Разрешить перенос латинского текста внутри слова
+docx.toolbar.edit-header-section	Изменить верхний колонтитул для этого раздела
+docx.toolbar.edit-footer-section	Изменить нижний колонтитул для этого раздела
+docx.toolbar.edit-first-page-header	Изменить верхний колонтитул первой страницы
+docx.toolbar.edit-first-page-footer	Изменить нижний колонтитул первой страницы
+docx.toolbar.edit-even-page-header	Изменить верхний колонтитул четной страницы
+docx.toolbar.edit-even-page-footer	Изменить нижний колонтитул четной страницы
+docx.toolbar.link-header-previous	Связать с предыдущим верхним колонтитулом
+docx.toolbar.link-footer-previous	Связать с предыдущим нижним колонтитулом
+docx.toolbar.page-number-1-2-3	Номер страницы: 1, 2, 3
+docx.toolbar.page-number-i-ii-iii	Номер страницы: i, ii, iii
+docx.toolbar.page-number-i-ii-iii-2	Номер страницы: I, II, III
+docx.toolbar.page-number-b-c	Номер страницы: a, b, c
+docx.toolbar.page-number-b-c-2	Номер страницы: A, B, C
+docx.toolbar.automatic	Автоматически
+docx.color-panel.underline-color	Цвет подчеркивания
+docx.misc.track-changes	Исправления
+docx.common.table	Таблица
+docx.common.exactly	Точно
+docx.chrome.superscript	Надстрочный
+docx.chrome.subscript	Подстрочный
+docx.context-menu.delete-row	Удалить строки
+docx.context-menu.delete-column	Удалить столбцы
+docx.paragraph-panel.align-indent	Выравнивание и отступы
+docx.cell-structure.merging-splitting-cells-can-t	Объединение или разделение ячеек нельзя сохранить в этом документе: {error}
+docx.find.i-n	{i} из {n}
+docx.find.n-results	Результатов: {n}
+docx.mod.n-characters	Символов: {n}
+docx.style-panel.modify-style-name	Изменить стиль: {name}
+docx.help-panels.heading-n	Заголовок {n}
+docx.toolbar.toc-n	Оглавление {n}
+docx.toolbar.update-name-match-selection	Обновить {name} по выделенному
+docx.toolbar.emphasis-mark	Знак выделения
+docx.toolbar.none	(нет)
+docx.toolbar.dot	Точка
+docx.toolbar.comma	Запятая
+docx.toolbar.circle	Кружок
+docx.toolbar.under-dot	Точка под текстом
+docx.toolbar.phonetic-guide	Фонетические подсказки…
+docx.ruby-panel.phonetic-guide	Фонетические подсказки
+docx.ruby-panel.ruby-text	Текст подсказки (руби)
+docx.ruby-panel.remove-ruby	Удалить руби
+docx.ruby-panel.select-text-add-phonetic-guide	Выберите текст, для которого нужно добавить фонетическую подсказку
+xlsx.table-to-range	Преобразовать в диапазон
+xlsx.conditional-menu	Условное форматирование
+xlsx.cf-highlight	Правила выделения ячеек
+xlsx.cf-top-bottom	Правила отбора первых и последних значений
+xlsx.cf-bars	Гистограммы
+xlsx.cf-scales	Цветовые шкалы
+xlsx.cf-icon-sets	Наборы значков
+docx.conditional-quick.text-contains	Текст, содержащий…
+docx.conditional-quick.duplicate-values	Повторяющиеся значения
+docx.conditional-quick.unique-values	Уникальные значения
+docx.conditional-quick.top-10-items	Первые 10 элементов
+docx.conditional-quick.top-10-percent	Первые 10%
+docx.conditional-quick.bottom-10-items	Последние 10 элементов
+docx.conditional-quick.bottom-10-percent	Последние 10%
+docx.conditional-quick.green-yellow-red	Зелено-желто-красная
+docx.conditional-quick.red-yellow-green	Красно-желто-зеленая
+docx.conditional-quick.green-white-red	Зелено-бело-красная
+docx.conditional-quick.red-white-green	Красно-бело-зеленая
+docx.conditional-quick.blue-white-red	Сине-бело-красная
+docx.conditional-quick.red-white-blue	Красно-бело-синяя
+docx.conditional-quick.white-green	Бело-зеленая
+docx.conditional-quick.green-yellow	Зелено-желтая
+docx.conditional-quick.3-arrows-colored	3 стрелки (цветные)
+docx.conditional-quick.3-traffic-lights-unrimmed	3 светофора (без обводки)
+docx.conditional-quick.3-symbols-circled	3 символа (в кружках)
+docx.conditional-quick.3-flags	3 флага
+docx.conditional-quick.4-arrows-colored	4 стрелки (цветные)
+docx.conditional-quick.5-arrows-colored	5 стрелок (цветные)
+docx.conditional-quick.5-ratings	5 оценок
+docx.conditional-quick.clear-rules-selected-cells	Очистить правила в выделенных ячейках
+docx.conditional-quick.clear-rules-entire-sheet	Очистить правила на всем листе
+docx.page.setup	Параметры страницы…
+docx.notes.settings	Параметры сносок и концевых сносок…
+docx.toolbar.table-style-options	Параметры стиля таблицы
+docx.table-design.header-row	Строка заголовка
+docx.table-design.total-row	Строка итогов
+docx.table-design.first-column	Первый столбец
+docx.table-design.last-column	Последний столбец
+docx.toolbar.banded-rows	Чередующиеся строки
+docx.toolbar.banded-columns	Чередующиеся столбцы
+docx.toolbar.combine-characters	Объединить символы
+docx.toolbar.none-2	(нет)
+docx.toolbar.no-brackets	Без скобок
+docx.toolbar.enclose-characters	Обрамить символы
+docx.ruby-panel.select-1-2-characters-enclose	Выберите 1 или 2 символа для обрамления
+docx.cell.merge-below	Объединить с ячейкой снизу
+docx.cell.unmerge-below	Разделить по вертикали
+docx.toolbar.distribute-columns-evenly	Выровнять ширину столбцов
+docx.help-panels.enter-whole-number-1-more	Введите целое число 1 или больше — начальный номер страницы.
+docx.chrome.text-direction	Направление текста
+docx.help-panels.blank-continue	пусто = продолжить
+docx.table.select-cell	Выделить ячейку
+docx.table.select-row	Выделить строку
+docx.table.select-table	Выделить таблицу
+docx.table.to-text	Преобразовать таблицу в текст (табуляция)
+docx.table.from-text	Преобразовать текст в таблицу (табуляция)
+docx.table-convert.document-cannot-save-table-text	Этот документ не может сохранить преобразование таблицы и текста: {error}
+docx.paragraph-panel.widow-orphan-control	Запрет висячих строк
+docx.paragraph-panel.suppress-line-numbers	Отключить нумерацию строк
+docx.paragraph-panel.don-t-hyphenate	Не переносить
+docx.toolbar.distribute-rows-evenly	Выровнять высоту строк
+docx.table.equal-columns	Выровнять ширину столбцов
+docx.table.equal-rows	Выровнять высоту строк
+docx.table.autofit	Автоподбор
+docx.table.autofit-contents	Автоподбор по содержимому
+docx.table.autofit-window	Автоподбор по ширине окна
+docx.table.autofit-fixed	Фиксированная ширина столбцов
+docx.toolbar.autofit-contents	Автоподбор по содержимому
+docx.toolbar.autofit-window	Автоподбор по ширине окна
+docx.toolbar.fixed-column-width	Фиксированная ширина столбцов
+docx.bullet	Маркеры
+docx.bullet.toggle	Маркеры
+docx.list.toggle	Нумерация
+docx.bullet.format	Формат маркера
+docx.bullet.suffix	Знак после маркера
+docx.bullet.disc	Закрашенный круг
+docx.bullet.circle	Кружок
+docx.bullet.square	Квадрат
+docx.bullet.diamond	Ромб
+docx.bullet.arrow	Стрелка
+docx.bullet.check	Галочка
+docx.bullet.dash	Тире
+docx.bullet.box	Рамка
+docx.bullet.diamond-outline	Ромб контуром
+docx.bullet.star	Звезда
+docx.bullet.star-outline	Звезда контуром
+docx.bullet.check-heavy	Жирная галочка
+docx.bullet.four-diamonds	Четыре ромба
+docx.bullet.sparkle	Искра
+docx.bullet.arrow-right	Стрелка вправо
+docx.bullet.suffix-tab	Символ табуляции
+docx.bullet.suffix-space	Пробел
+docx.bullet.suffix-none	Ничего
+docx.cell.direction	Направление текста
+docx.cell.direction.lrtb	Горизонтально
+docx.cell.direction.tbrl	Вертикально (справа налево)
+docx.cell.direction.tblrv	Вертикально (слева направо)
+docx.cell.direction.btlr	Поворот на 270° (снизу вверх)
+docx.cell.margins	Поля ячейки
+docx.cell.margins.normal	Обычные (слева/справа 5,4 пт)
+docx.cell.margins.none	Нет (0 пт)
+docx.cell.margins.narrow	Узкие (сверху/снизу 2 пт, слева/справа 3 пт)
+docx.cell.margins.wide	Широкие (сверху/снизу 4 пт, слева/справа 8 пт)
+docx.cell.wrap-text	Переносить текст в ячейке
+docx.toolbar.cell-margins	Поля ячейки
+docx.toolbar.wrap-text-cell	Переносить текст в ячейке
+docx.table.align	Выравнивание таблицы
+docx.table.align.left	По левому краю
+docx.table.align.center	По центру
+docx.table.align.right	По правому краю
+docx.table.indent	Отступ таблицы слева
+docx.table.indent.0	Нет (0 пт)
+docx.table.indent.1	1 символ (10,5 пт)
+docx.table.indent.2	2 символа (21 пт)
+docx.table.indent.3	3 символа (31,5 пт)
+docx.table.indent.4	4 символа (42 пт)
+docx.table.indent.none	Нет (0 мм)
+docx.table.indent.5mm	5 мм
+docx.table.indent.10mm	10 мм
+docx.table.indent.15mm	15 мм
+docx.table.indent.20mm	20 мм
+docx.toolbar.table-alignment	Выравнивание таблицы
+docx.toolbar.table-indent	Отступ таблицы
+docx.table.split	Разделить таблицу
+docx.table.select	Выделить
+docx.table.select.cell	Выделить ячейку
+docx.table.select.column	Выделить столбец
+docx.table.select.row	Выделить строку
+docx.table.select.table	Выделить таблицу
+docx.table.cell-insert	Вставить ячейки
+docx.table.cell-insert.shift-right	Вставить ячейки (со сдвигом вправо)
+docx.table.cell-insert.shift-down	Вставить ячейки (со сдвигом вниз)
+docx.table.delete-cell	Удалить ячейки
+docx.table.cell-delete.shift-left	Удалить ячейки (со сдвигом влево)
+docx.table.cell-delete.shift-up	Удалить ячейки (со сдвигом вверх)
+docx.toolbar.select-cell	Выделить ячейку
+docx.toolbar.select-column	Выделить столбец
+docx.toolbar.select-row	Выделить строку
+docx.misc.insert-cells	Вставить ячейки
+docx.context-menu.insert-cells-shift-down	Вставить ячейки (со сдвигом вниз)
+docx.misc.delete-cells	Удалить ячейки
+docx.context-menu.delete-cells-shift-up	Удалить ячейки (со сдвигом вверх)
+docx.toolbar.select-table	Выделить таблицу
+docx.picture.border	Граница рисунка
+docx.picture.border.none	Без границы
+docx.picture.border.width	Толщина
+docx.picture.border.w050	0,5 пт
+docx.picture.border.w100	1 пт
+docx.picture.border.w150	1,5 пт
+docx.picture.border.w225	2,25 пт
+docx.picture.border.w300	3 пт
+docx.picture.border.w450	4,5 пт
+docx.picture.border.w600	6 пт
+docx.picture.border.color	Цвет
+docx.picture.border.color.black	Черный
+docx.picture.border.color.gray	Серый
+docx.picture.border.color.red	Красный
+docx.picture.border.color.blue	Синий
+docx.picture.border.color.green	Зеленый
+docx.picture.border.color.orange	Оранжевый
+docx.picture.border.dash	Штрихи
+docx.picture.border.dash.solid	Сплошная
+docx.picture.border.dash.dot	Круглые точки
+docx.picture.border.dash.dash	Штрих
+docx.picture.border.dash.lgdash	Длинный штрих
+docx.picture.border.dash.dashdot	Штрих-точка
+docx.picture.border.label	Граница
+docx.picture.crop-to-shape	Обрезать по фигуре
+docx.picture.crop-to-shape.label	Обрезать по фигуре
+docx.picture.crop-to-shape.rect	Прямоугольник
+docx.picture.crop-to-shape.round-rect	Скругленный прямоугольник
+docx.picture.crop-to-shape.ellipse	Овал
+docx.picture.crop-to-shape.triangle	Равнобедренный треугольник
+docx.picture.crop-to-shape.diamond	Ромб
+docx.picture.crop-to-shape.parallelogram	Параллелограмм
+docx.picture.crop-to-shape.trapezoid	Трапеция
+docx.picture.crop-to-shape.hexagon	Шестиугольник
+docx.picture.crop-to-shape.octagon	Восьмиугольник
+docx.picture.crop-to-shape.heart	Сердце
+docx.picture.crop-to-shape.star5	Звезда: 5 лучей
+docx.picture.crop-to-shape.cloud	Облако
+docx.picture.crop-to-shape.arrow	Стрелка вправо
+docx.picture.crop-to-shape.teardrop	Капля
+docx.picture.crop-to-shape.callout	Выноска в скругленном прямоугольнике
+docx.picture.recolor	Перекрасить
+docx.picture.recolor.none	Без перекраски
+docx.picture.recolor.grayscale	Оттенки серого
+docx.picture.recolor.sepia	Сепия
+docx.picture.recolor.washout	Выцветание
+docx.picture.recolor.bw50	Черно-белое 50%
+docx.picture.recolor.blue	Синий
+docx.picture.recolor.green	Зеленый
+docx.picture.recolor.red	Красный
+docx.picture.recolor.orange	Оранжевый
+docx.picture.recolor.purple	Фиолетовый
+docx.picture.saturation	Насыщенность цвета
+docx.picture.saturation.0	Насыщенность 0%
+docx.picture.saturation.50	Насыщенность 50%
+docx.picture.saturation.100	Насыщенность 100% (обычная)
+docx.picture.saturation.200	Насыщенность 200%
+docx.picture.saturation.300	Насыщенность 300%
+docx.picture.transparency	Прозрачность рисунка
+docx.picture.transparency.0	Прозрачность 0% (непрозрачный)
+docx.picture.transparency.15	Прозрачность 15%
+docx.picture.transparency.30	Прозрачность 30%
+docx.picture.transparency.50	Прозрачность 50%
+docx.picture.transparency.65	Прозрачность 65%
+docx.picture.transparency.80	Прозрачность 80%
+docx.picture.soft-edge	Мягкие края
+docx.picture.soft-edge.none	Нет
+docx.picture.soft-edge.1pt	1 пт
+docx.picture.soft-edge.2pt5	2,5 пт
+docx.picture.soft-edge.5pt	5 пт
+docx.picture.soft-edge.10pt	10 пт
+docx.table.cell-spacing	Интервал между ячейками
+docx.table.cell-spacing.none	Нет (0 пт)
+docx.table.cell-spacing.1pt	1 пт
+docx.table.cell-spacing.2pt	2 пт
+docx.table.cell-spacing.3pt	3 пт
+docx.table.cell-spacing.4pt	4 пт
+docx.table.cell-spacing.6pt	6 пт
+docx.toolbar.cell-spacing	Интервал между ячейками
+docx.help-panels.word-count	Статистика
+docx.help-panels.selected-text	Выделенный текст
+docx.help-panels.entire-document	Весь документ
+docx.help-panels.pages	Страницы
+docx.help-panels.words	Слова
+docx.help-panels.characters-no-spaces	Знаки (без пробелов)
+docx.help-panels.characters-spaces	Знаки (с пробелами)
+docx.help-panels.paragraphs	Абзацы
+docx.help-panels.lines	Строки
+docx.help-panels.half-width-words	Слова из однобайтовых букв и цифр
+docx.help-panels.full-width-chars	Двухбайтовые символы и полуширинная катакана
+docx.help-panels.include-notes	Учитывать текстовые поля, сноски и концевые сноски
+docx.paste-special	Специальная вставка
+docx.paste-special.keep-source	Сохранить исходное форматирование
+docx.paste-special.match-format	Использовать форматирование конечного документа
+docx.paste-special.text-only	Сохранить только текст
+docx.paste-special.format-only	Вставить только форматирование
+docx.paste-special.markdown	Вставить как Markdown
+docx.edit.copy-markdown	Копировать как Markdown
+docx.options.paste-default	Поведение вставки по умолчанию
+docx.options.paste-default.keep-source	Сохранять исходное форматирование (по умолчанию)
+docx.options.paste-default.merge-format	Объединить форматирование
+docx.options.paste-default.text-only	Сохранять только текст
+docx.edit.overtype	Замена
+docx.status.insert	Вставка
+docx.status.overtype	Замена
+docx.status.read-mode	Режим чтения
+docx.status.web-layout	Веб-документ
+docx.status.outline	Структура
+docx.status.draft	Черновик
+docx.table.sort	Сортировка
+docx.table.sort.asc	Сортировать по возрастанию (без строки заголовка)
+docx.table.sort.desc	Сортировать по убыванию (без строки заголовка)
+docx.table.sort.asc-all	Сортировать по возрастанию (со строкой заголовка)
+docx.table.sort.desc-all	Сортировать по убыванию (со строкой заголовка)
+align.distribute	По распределению
+docx.table.wrap	Обтекание текстом
+docx.table.wrap.none	Нет (в тексте)
+docx.table.wrap.around-left	Вокруг (слева)
+docx.table.wrap.around-center	Вокруг (по центру)
+docx.table.wrap.around-right	Вокруг (справа)
+docx.table.float-distance	Расстояние от окружающего текста
+docx.table.float-distance.none	Нет (0 пт)
+docx.table.float-distance.standard	Стандартное (слева/справа 9 пт, сверху/снизу 0 пт)
+docx.table.float-distance.medium	Среднее (слева/справа 9 пт, сверху/снизу 6 пт)
+docx.table.float-distance.large	Большое (слева/справа 18 пт, сверху/снизу 12 пт)
+docx.toolbar.text-wrapping-table	Обтекание текстом (таблица)
+docx.table.style	Стиль таблицы
+docx.table.style.none	Обычная таблица (нет)
+docx.table.style.table-grid	Сетка таблицы
+docx.toolbar.table-style	Стиль таблицы
+docx.picture.wrap	Обтекание текстом (рисунок)
+docx.picture.wrap.inline	В тексте
+docx.picture.wrap.square	Вокруг рамки
+docx.picture.wrap.tight	По контуру
+docx.picture.wrap.through	Сквозное
+docx.picture.wrap.top-and-bottom	Сверху и снизу
+docx.picture.wrap.behind-text	За текстом
+docx.picture.wrap.in-front-of-text	Перед текстом
+docx.picture.distance	Расстояние от окружающего текста (рисунок)
+docx.picture.distance.none	Нет (0 пт)
+docx.picture.distance.standard	Стандартное (слева/справа 9 пт, сверху/снизу 0 пт)
+docx.picture.distance.medium	Среднее (слева/справа 9 пт, сверху/снизу 6 пт)
+docx.picture.distance.large	Большое (слева/справа 18 пт, сверху/снизу 12 пт)
+docx.picture.align-h	Горизонтальное выравнивание (рисунок)
+docx.picture.align-h.left	Слева
+docx.picture.align-h.center	По центру
+docx.picture.align-h.right	Справа
+docx.toolbar.text-wrapping-picture	Обтекание текстом (рисунок)
+docx.misc.distance-surrounding-text-picture	Расстояние от окружающего текста (рисунок)
+docx.toolbar.horizontal-alignment-picture	Горизонтальное выравнивание (рисунок)
+docx.toolbar.distance-text-picture	Расстояние от текста (рисунок)
+docx.picture.align-v	Вертикальное выравнивание (рисунок)
+docx.picture.align-v.top	По верхнему краю
+docx.picture.align-v.center	По центру
+docx.picture.align-v.bottom	По нижнему краю
+docx.toolbar.vertical-alignment-picture	Вертикальное выравнивание (рисунок)
+docx.picture.allow-overlap	Разрешить перекрытие
+docx.picture.lock-anchor	Закрепить якорь
+docx.picture.layout-in-cell	Расположение в ячейке таблицы
+docx.picture.move-with-text	Перемещать вместе с текстом
+docx.picture.fix-position-on-page	Зафиксировать положение на странице
+docx.picture.zorder	Порядок (рисунок)
+docx.toolbar.order-picture	Порядок (рисунок)
+docx.picture.align-distribute	Выравнивание и распределение (рисунок)
+docx.picture.align.left	По левому краю
+docx.picture.align.center	По центру
+docx.picture.align.right	По правому краю
+docx.picture.align.top	По верхнему краю
+docx.picture.align.middle	По середине
+docx.picture.align.bottom	По нижнему краю
+docx.picture.distribute.horizontally	Распределить по горизонтали
+docx.picture.distribute.vertically	Распределить по вертикали
+docx.picture.align-to.margin	Относительно полей
+docx.picture.align-to.page	Относительно страницы
+docx.toolbar.align-distribute-picture	Выравнивание и распределение (рисунок)
+docx.page.borders	Границы страницы
+docx.page.borders.none	Нет
+docx.page.borders.box-thin	Рамка (0,5 пт)
+docx.page.borders.box-medium	Рамка (1 пт)
+docx.page.borders.box-thick	Рамка (2 пт)
+docx.page.borders.box-double	Рамка (двойная)
+docx.page.borders.top-bottom	Сверху и снизу
+docx.page.borders.from-page	От края страницы
+docx.page.borders.from-text	От текста
+docx.design.style-set	Набор стилей
+docx.design.style-set.default	По умолчанию
+docx.design.style-set.casual	Повседневный
+docx.design.style-set.centered	По центру
+docx.design.style-set.formal	Официальный
+docx.design.style-set.elegant	Элегантный
+docx.design.style-set.modern	Современный
+docx.design.style-set.simple	Простой
+docx.design.style-set.minimalist	Минимализм
+docx.design.paragraph-spacing	Интервал между абзацами
+docx.design.paragraph-spacing.default	По умолчанию
+docx.design.paragraph-spacing.none	Без интервала между абзацами
+docx.design.paragraph-spacing.compact	Компактный
+docx.design.paragraph-spacing.tight	Плотный
+docx.design.paragraph-spacing.open	Открытый
+docx.design.paragraph-spacing.relaxed	Свободный
+docx.design.paragraph-spacing.double	Двойной
+docx.design.theme-fonts	Шрифты
+docx.design.theme-fonts.office	Office (Aptos)
+docx.design.theme-fonts.calibri	Office 2007–2022 (Calibri)
+docx.design.theme-fonts.arial	Arial
+docx.design.theme-fonts.times	Times New Roman
+docx.design.theme-fonts.century-gothic	Century Gothic
+docx.design.theme-fonts.meiryo	Meiryo
+docx.design.set-as-default	Использовать по умолчанию
+docx.design.set-as-default.done	Текущие стили и тема установлены по умолчанию для новых документов.
+docx.toolbar.right-left-text-direction	Направление текста справа налево
+docx.toolbar.snap-grid	Привязка к сетке
+docx.field.page	Номер страницы
+docx.field.numpages	Всего страниц
+docx.field.date	Дата
+docx.field.time	Время
+docx.field.createdate	Дата создания
+docx.field.savedate	Дата сохранения
+docx.field.filename	Имя файла
+docx.field.filesize	Размер файла
+docx.field.docvariable	Переменная документа (DOCVARIABLE)
+docx.field.username	Имя пользователя (USERNAME)
+docx.field.userinitials	Инициалы пользователя (USERINITIALS)
+docx.field.quote	Текст без изменений (QUOTE)
+docx.field.symbol	Символ (SYMBOL)
+docx.field.set	Задать закладку (SET)
+docx.field.ask	Запрос значения (ASK)
+docx.field.fillin	Текст для заполнения (FILLIN)
+docx.field.hyperlink	Гиперссылка (HYPERLINK)
+docx.field.template	Шаблон (TEMPLATE)
+docx.field.advance	Смещение текста (ADVANCE)
+docx.field.info	Сведения о документе (INFO)
+docx.field.nested-page-calc	Вложенная формула (= { PAGE } + 1)
+docx.field.author	Автор
+docx.field.title	Название
+docx.field.subject	Тема
+docx.field.docprop-author	Автор (свойство)
+docx.field.docprop-title	Название (свойство)
+docx.field.seq-figure	Порядковый номер
+docx.field.listnum	Номер списка в строке (LISTNUM)
+docx.field.autonum	Номер абзаца (AUTONUM)
+docx.field.autonumout	Номер структуры (AUTONUMOUT)
+docx.field.pageref	Ссылка на страницу
+docx.field.noteref	Ссылка на сноску или концевую сноску
+docx.field.if	Условие (IF)
+docx.field.compare	Условное сравнение (COMPARE)
+docx.field.toc	Оглавление (TOC)
+docx.field.toc-custom	Оглавление с пользовательскими стилями (TOC \t)
+docx.help-panels.document-properties	Свойства документа
+docx.properties	Свойства документа
+docx.properties.apply	Применить
+docx.properties.reset	Сбросить
+docx.properties-panel.keywords	Ключевые слова
+docx.properties-panel.manager	Руководитель
+docx.properties-panel.company	Организация
+docx.properties-panel.category	Категория
+docx.properties-panel.last-printed	Последняя печать
+docx.properties-panel.revision	Номер редакции
+docx.properties-panel.document-properties-updated	Свойства документа обновлены.
+docx.properties-panel.fonts-section	Шрифты
+docx.selection-pane	Область выделения…
+docx.selection-pane.title	Выделение
+docx.selection-pane.empty	В этом документе нет фигур и рисунков.
+docx.picture.name	Имя объекта
+docx.accessibility.title	Специальные возможности
+docx.accessibility.passed	Проблем специальных возможностей не найдено.
+docx.accessibility.missing-alt	Нет альтернативного текста
+docx.accessibility.missing-alt.desc	Добавьте описание изображения или отметьте его как декоративное.
+docx.accessibility.table-header	Не указана строка заголовка таблицы
+docx.accessibility.table-header.desc	Сделайте первую строку строкой заголовка.
+docx.accessibility.heading-skip	Пропущен уровень заголовка
+docx.accessibility.ambiguous-link	Неясный текст гиперссылки
+docx.navigation-pane	Область навигации
+docx.navigation.title	Навигация
+docx.navigation.headings	Заголовки
+docx.navigation.pages	Страницы
+docx.navigation.results	Результаты
+docx.navigation.no-headings	В этом документе заголовки не найдены.
+docx.navigation.search-prompt	Введите текст для поиска.
+docx.mark-as-final	Пометить как окончательный
+docx.read-only-recommended	Рекомендуется только чтение
+docx.infobar.final.title	Помечено как окончательное
+docx.infobar.final.message	Автор пометил этот документ как окончательный, чтобы не допускать изменений.
+docx.infobar.final.edit-anyway	Все равно редактировать
+docx.infobar.readonly.title	Рекомендуется только чтение
+docx.infobar.readonly.message	Автор рекомендует открыть документ только для чтения, если вам не нужно вносить изменения.
+docx.infobar.readonly.enable-editing	Разрешить редактирование
+docx.infobar.readmode.title	Режим чтения
+docx.infobar.readmode.message	Документ отображается в режиме только для чтения.
+docx.infobar.readmode.exit	Вернуться к разметке страницы
+docx.focus.exit	Выйти из режима фокуса (Esc)
+docx.protect	Ограничить редактирование
+docx.protect.formatting	Ограничить форматирование
+docx.protect.read-only	Только чтение (без изменений)
+docx.protect.comments	Только примечания
+docx.protect.forms	Только заполнение форм
+docx.protect.stop	Снять защиту
+docx.infobar.protect.readonly.title	Ограничение редактирования
+docx.infobar.protect.readonly.message	Этот документ защищен от изменений (только чтение).
+docx.infobar.protect.comments.title	Защита примечаний
+docx.infobar.protect.comments.message	В этом документе разрешено только добавлять и изменять примечания.
+docx.infobar.protect.forms.title	Защита формы
+docx.infobar.protect.forms.message	В этом документе разрешено только заполнять поля формы.
+docx.infobar.protect.formatting.title	Ограничения форматирования
+docx.infobar.protect.formatting.message	Форматирование в этом документе ограничено.
+docx.infobar.protect.stop	Снять защиту
+docx.page.doc-grid	Сетка документа…
+docx.help-panels.document-grid	Сетка документа
+docx.help-panels.no-grid	Без сетки
+docx.help-panels.lines-only	Только строки
+docx.help-panels.line-pitch	Шаг строки
+docx.help-panels.characters	Символы
+docx.help-panels.character-pitch	Шаг символов
+docx.help-panels.please-enter-positive-number-line	Введите положительное число для шага строки или количества строк.
+docx.paragraph-panel.indent-units	Единицы отступов
+docx.paragraph-panel.characters	Символы
+docx.misc.spacing-pt-indents-ch-pt	Интервалы: пт. Отступы: симв. / пт. Отрицательное значение — для выступа.
+docx.table.formula	Формула…
+docx.table-formula-panel.formula	Формула
+docx.table-formula-panel.formula-2	Формула
+docx.table-formula-panel.insert-formula-into-table-cell	Вставьте формулу в ячейку таблицы.
+docx.table-formula-panel.please-enter-formula	Введите формулу.
+docx.table-formula-panel.paste-function	Вставить функцию
+docx.table-formula-panel.direction-keywords	Ключевые слова направления
+docx.toolbar.sort-ascending-header-row	Сортировать по возрастанию (со строкой заголовка)
+docx.toolbar.sort-descending-header-row	Сортировать по убыванию (со строкой заголовка)
+docx.toolbar.sort-ascending-no-header-row	Сортировать по возрастанию (без строки заголовка)
+docx.toolbar.sort-descending-no-header-row	Сортировать по убыванию (без строки заголовка)
+docx.toolbar.none-0-pt	Нет (0 пт)
+docx.toolbar.1-character-10-5-pt	1 символ (10,5 пт)
+docx.toolbar.2-characters-21-pt	2 символа (21 пт)
+docx.toolbar.3-characters-31-5-pt	3 символа (31,5 пт)
+docx.toolbar.4-characters-42-pt	4 символа (42 пт)
+docx.toolbar.standard-left-right-9-pt	Стандартное (слева/справа 9 пт, сверху/снизу 0 пт)
+docx.toolbar.medium-left-right-9-pt	Среднее (слева/справа 9 пт, сверху/снизу 6 пт)
+docx.toolbar.large-left-right-18-pt	Большое (слева/справа 18 пт, сверху/снизу 12 пт)
+docx.editing.table-grid	Сетка таблицы
+docx.toolbar.continue-previous-section	Продолжить из предыдущего раздела
+docx.toolbar.start-1	Начать с: 1
+docx.toolbar.start-2	Начать с: 2
+docx.toolbar.start-3	Начать с: 3
+docx.toolbar.start-5	Начать с: 5
+docx.toolbar.start-10	Начать с: 10
+docx.toolbar.page-setup	Параметры страницы…
+docx.toolbar.theme-colors	Цвета темы
+docx.toolbar.text-1-black	Текст 1 (черный)
+docx.toolbar.background-1-white	Фон 1 (белый)
+docx.toolbar.text-2-dark-blue-gray	Текст 2 (темно-сине-серый)
+docx.toolbar.background-2-light-gray	Фон 2 (светло-серый)
+docx.toolbar.accent-2-orange	Акцент 2 (оранжевый)
+docx.toolbar.accent-3-gray	Акцент 3 (серый)
+docx.toolbar.accent-4-yellow	Акцент 4 (желтый)
+docx.toolbar.accent-5-light-blue	Акцент 5 (светло-синий)
+docx.toolbar.accent-6-green	Акцент 6 (зеленый)
+docx.toolbar.accent-1-lighter-80-percent	Акцент 1 (светлее 80%)
+docx.toolbar.accent-1-darker-25-percent	Акцент 1 (темнее 25%)
+docx.toolbar.accent-2-lighter-80-percent	Акцент 2 (светлее 80%)
+docx.toolbar.accent-2-darker-25-percent	Акцент 2 (темнее 25%)
+docx.toolbar.accent-5-lighter-80-percent	Акцент 5 (светлее 80%)
+docx.toolbar.accent-6-lighter-80-percent	Акцент 6 (светлее 80%)
+docx.toolbar.horizontal-vertical	Горизонтальный текст в вертикальном
+docx.paragraph-panel.tabs	Табуляция…
+docx.toolbar.light-gray	Светло-серый
+docx.toolbar.show-formatting-marks-8	Показывать непечатаемые символы (⌘8)
+docx.track.change-user-name	Изменить имя пользователя...
+docx.options.user-info	Сведения о пользователе...
+docx.user-info.title	Сведения о пользователе
+docx.user-info.description	Сведения о пользователе, записываемые в документы (имя и инициалы)
+docx.user-info.name	Имя пользователя
+docx.user-info.initials	Инициалы
+docx.user-info.name-placeholder	Введите имя пользователя
+docx.user-info.initials-placeholder	Введите инициалы
+docx.user-info.apply	Применить
+docx.user-info.cancel	Отмена
+docx.user-info.reset-default	Восстановить значения по умолчанию
+docx.print-options	Параметры печати
+docx.options.print.update-fields	Обновлять поля перед печатью
+docx.options.print.update-links	Обновлять связанные данные перед печатью
+docx.options.print.backgrounds	Печатать цвета и рисунки фона
+docx.options.print.hidden-text	Печатать скрытый текст
+docx.options.print.markup	Печатать разметку
+docx.goto.title	Переход
+docx.goto.what	Что перейти
+docx.goto.page	Страница
+docx.goto.section	Раздел
+docx.goto.line	Строка
+docx.goto.bookmark	Закладка
+docx.goto.comment	Примечание
+docx.goto.footnote	Сноска
+docx.goto.endnote	Концевая сноска
+docx.goto.heading	Заголовок
+docx.goto.table	Таблица
+docx.goto.graphic	Рисунок
+docx.goto.btn-jump	Перейти
+docx.goto.btn-prev	Назад
+docx.goto.btn-next	Далее
+docx.goto.btn-close	Закрыть
+docx.goto.enter-page	Введите номер страницы
+docx.goto.enter-section	Введите номер раздела
+docx.goto.enter-line	Введите номер строки
+docx.goto.enter-bookmark	Введите или выберите имя закладки
+docx.goto.enter-comment	Введите номер примечания
+docx.goto.enter-footnote	Введите номер сноски
+docx.goto.enter-endnote	Введите номер концевой сноски
+docx.goto.enter-heading	Введите номер заголовка или выберите
+docx.goto.enter-table	Введите номер таблицы
+docx.goto.enter-graphic	Введите номер рисунка
+docx.goto.placeholder	Введите номер или имя (например, 2, +1, -1)
+docx.goto.not-found	Указанный объект не найден.
+docx.find.next	Найти далее
+docx.find.previous	Найти назад
+docx.find.direction	Направление поиска
+docx.find.dir.all	Все
+docx.find.dir.down	Вниз
+docx.find.dir.up	Вверх
+docx.find.scope	Область поиска
+docx.find.scope.all	Весь документ
+docx.find.scope.main	Основной текст
+docx.find.scope.headers-footers	Колонтитулы
+docx.find.scope.notes	Сноски и концевые сноски
+docx.find.scope.comments	Примечания
+docx.find.scope.selection	Выделенный фрагмент
+docx.find.no-selection	Нет выделения
+docx.view.one-page	Одна страница
+docx.view.multiple-pages	Несколько страниц
+docx.view.page-width	По ширине страницы
+insert.rich-text	Форматированный текст
+insert.plain-text	Обычный текст
+insert.picture-control	Элемент управления изображением
+insert.building-block-gallery	Коллекция блоков
+insert.repeating-section	Повторяющийся раздел
+insert.group	Группа
+insert.checkbox	Флажок
+docx.form.checkbox.toggle	Переключить флажок
+checklist	Контрольный список
+insert.dropdown-list	Раскрывающийся список
+docx.form.dropdown.cycle	Выбрать следующий элемент
+insert.combo-box	Поле со списком
+insert.date-picker	Выбор даты
+docx.form.date.step	Сдвинуть дату на завтра
+insert.form-text	Текстовое поле формы
+insert.form-checkbox	Поле флажка формы
+insert.form-dropdown	Раскрывающийся список формы
+docx.form.legacy-dropdown.cycle	Выбрать следующий элемент списка
+docx.form.picture.replace	Заменить рисунок…
+docx.form.picture.reset	Сбросить элемент управления изображением до заполнителя
+docx.form.picture.replaced	Рисунок заменен
+docx.form.picture.reset-done	Сброшено до заполнителя
+docx.form.gallery.cycle	Выбрать следующий блок
+docx.form.gallery.reset	Сбросить коллекцию блоков до заполнителя
+docx.form.gallery.cycled	Выбран блок "{part}"
+docx.form.gallery.reset-done	Сброшено до заполнителя
+docx.form.repeating.add	Добавить раздел
+docx.form.repeating.delete	Удалить раздел
+docx.form.repeating.cycle	Выбрать следующий раздел
+docx.form.repeating.added	Добавлен раздел "{section}"
+docx.form.repeating.deleted	Удален раздел "{section}"
+docx.form.repeating.cycled	Выбран раздел "{section}"
+docx.form.group	Сгруппировать элементы управления
+docx.form.ungroup	Разгруппировать элементы управления
+docx.form.grouped	Элементы управления сгруппированы
+docx.form.ungrouped	Группировка элементов управления снята
+docx.form.design-mode	Режим конструктора
+docx.form.design-mode.enabled	Режим конструктора включен
+docx.form.design-mode.disabled	Режим конструктора выключен
+docx.new-window	Новое окно
+docx.arrange-all	Упорядочить все
+docx.split	Разделить
+docx.remove-split	Убрать разделение
+docx.sync-scrolling	Синхронная прокрутка
+docx.reset-window-position	Сбросить положение окна
+docx.interaction	Режим
+docx.interaction.editing	Редактирование
+docx.interaction.reviewing	Рецензирование
+docx.interaction.viewing	Просмотр
+docx.status.interaction-editing	Редактирование
+docx.status.interaction-reviewing	Рецензирование
+docx.status.interaction-viewing	Просмотр
+docx.infobar.viewing.title	Просмотр
+docx.infobar.viewing.message	Документ открыт в режиме просмотра. Чтобы внести изменения, переключитесь в режим редактирования.
+docx.infobar.viewing.edit	Перейти в режим редактирования
+docx.interaction.locked-warning	Запись исправлений заблокирована. Переключение в режим редактирования невозможно.
+docx.find.format.toggle	Формат
+docx.find.format.find-label	Формат поиска
+docx.find.format.replace-label	Формат замены
+docx.find.format.bold	Полужирный
+docx.find.format.italic	Курсив
+docx.find.format.underline	Подчеркнутый
+docx.find.format.strike	Зачеркнутый
+docx.find.format.clear	Без форматирования
+docx.find.format.find-active	Формат поиска
+docx.find.format.replace-active	Формат замены
+docx.toolbar.shape-text-box-format	Формат фигуры и текстового поля…
+docx.text-box-panel.place-cursor-before-after-text	Поместите курсор перед текстовым полем или после него
+docx.table-of-contents.manual	Оглавление вручную
+docx.language	Язык
+docx.language.ja	Японский
+docx.language.en-US	Английский (США)
+docx.language.en-GB	Английский (Великобритания)
+docx.language.fr	Французский
+docx.language.de	Немецкий
+docx.language.zh	Китайский (упрощенный)
+docx.language.ko	Корейский
+docx.language.ar	Арабский
+docx.language.he	Иврит
+docx.language.set-default	Установить язык по умолчанию…
+docx.language.default-set	Язык по умолчанию установлен
+docx.text-box-panel.left-pt	Слева
+docx.text-box-panel.top-pt	Сверху
+docx.text-box-panel.font-size	Размер шрифта
+docx.text-box-panel.text-color	Цвет текста
+docx.outline.promote	Повысить уровень заголовка
+docx.outline.demote	Понизить уровень заголовка
+docx.outline.move-up	Переместить заголовок вверх
+docx.outline.move-down	Переместить заголовок вниз
+docx.outline-ops.cannot-move-any-further	Дальше переместить нельзя
+docx.outline-ops.cannot-move-across-section-break	Нельзя переместить через разрыв раздела
+docx.outline-ops.heading-level-cannot-changed-any	Уровень заголовка больше не может быть изменен
+docx.outline.collapse	Свернуть или развернуть заголовок
+docx.outline.collapse-all	Свернуть все заголовки
+docx.outline.expand-all	Развернуть все заголовки
+docx.style-panel.automatically-update-style	Обновлять стиль автоматически
+docx.text-box-panel.fill-color	Цвет заливки
+docx.text-box-panel.outline-color	Цвет контура
+docx.text-box-panel.line-width-pt	Толщина линии
+docx.shape.line	Линия
+docx.shape.arrow	Стрелка
+docx.shape.elbow	Соединитель с изломом
+docx.shape.elbow-arrow	Соединитель с изломом и стрелкой
+docx.shape.curved	Изогнутый соединитель
+docx.shape.curved-arrow	Изогнутый соединитель со стрелкой
+docx.text-box-panel.arrow-start	Стрелка в начале
+docx.text-box-panel.arrow-end	Стрелка в конце
+docx.text-box-panel.apply-selection	Применить к выделенному тексту
+docx.merge-panel.recipient-list-first-line-field	Список получателей (первая строка — названия полей; разделители — запятая или табуляция)
+docx.merge-panel.insert-merge-field	Вставить поле слияния
+docx.merge-panel.preview-results	Просмотр результатов
+docx.merge-panel.create-individual-documents	Создать отдельные документы…
+docx.merge-panel.no-recipients	Нет получателей
+docx.merge-panel.cannot-read-file	Не удалось прочитать файл
+docx.merge-panel.there-no-recipient-list	Список получателей отсутствует
+docx.merge-panel.there-no-document	Документ отсутствует
+docx.merge-panel.mail-merge	Слияние
+docx.mail-merge	Слияние…
+merge.done	Результаты для получателей: {n} сохранены
+docx.picture-panel.picture-corrections	Коррекция рисунка
+docx.picture-panel.brightness-10-percent	Яркость −10%
+docx.picture-panel.brightness-plus-10-percent	Яркость +10%
+docx.picture-panel.contrast-10-percent	Контрастность −10%
+docx.picture-panel.contrast-plus-10-percent	Контрастность +10%
+docx.picture-panel.no-recolor	Без перекраски
+docx.picture-panel.sepia	Сепия
+docx.picture-panel.color-recolor	Перекрасить
+docx.picture-panel.washout	Выцветание
+docx.picture-panel.black-and-white	Ч/Б 50%
+docx.picture-panel.purple	Фиолетовый
+docx.picture-panel.saturation	Насыщенность цвета
+docx.picture-panel.transparency	Прозрачность
+docx.picture-panel.soft-edge	Мягкие края
+docx.merge-panel.field-sort	Поле для сортировки
+docx.merge-panel.field-value-contains-field-value	поле=значение (содержит: поле~значение)
+docx.merge-panel.filter	Фильтр
+docx.merge-panel.recipients-click-leave-out-add	Получатели (щелкните, чтобы исключить или добавить)
+docx.index	Указатель
+docx.index.mark	Пометить элемент указателя
+docx.editing.select-text-mark-index-entry	Выберите текст в одном абзаце, который нужно пометить как элемент указателя
+docx.editing.changes-were-marked-tracked	Изменения помечены как исправления
+docx.editing.documents-combined	Документы объединены
+docx.kinsoku.menu	Символы разрыва строки…
+docx.kinsoku.mode	Режим правил кинсоку
+docx.kinsoku.mode.normal	Обычный
+docx.kinsoku.mode.strict	Строгий
+docx.kinsoku.rule_label	Наборы кинсоку
+docx.kinsoku.rule_normal	Обычный (допускать малые кана)
+docx.kinsoku.rule_strict	Строгий (стандарт JIS)
+docx.kinsoku.rule_custom	(пользовательский)
+docx.kinsoku.title	Символы разрыва строки
+docx.kinsoku.description	Символы, с которых и на которые не может начинаться или заканчиваться строка (для всего документа). Пустой список восстанавливает стандартные
+docx.kinsoku.start	Не в начале строки
+docx.kinsoku.end	Не в конце строки
+docx.kinsoku.apply	Применить
+docx.kinsoku.cancel	Закрыть
+docx.kinsoku.reset	Восстановить стандартные
+docx.format.text.color.custom	Другие цвета…
+_docx.start-number-first-page	Начальный номер: {first_page}
+_docx.moved-to-page-page	Переход на страницу {page}
+_docx.moved-to-section-section	Переход к разделу {section}
+_docx.moved-to-line-line	Переход к строке {line}
+_docx.moved-to-bookmark-bm-name	Переход к закладке "{bm_name}"
+_docx.moved-to-heading-title	Переход к заголовку "{title}"
+_docx.item-name-was-not-found	{item_name} не найден.
+_docx.moved-to-item-name-n	Переход к: {item_name} {n}
+_docx.moved-to-item-name-idx	Переход к: {item_name} {idx}
+_docx.moved-to-bookmark-name	Переход к закладке "{name}"
+_docx.picture-n	Рисунок {n}
+_docx.heading-level	Заголовок {level}
+_docx.table-rows-rows-columns-columns	Таблица ({rows} строк × {columns} столбцов)
+_docx.author-text	{author}: {text}
+_docx.merged-result-n	Результат слияния {n}
+_docx.style-st	Стиль: {st}
+_docx.label-clear	{label} (очистить)
+_docx.page-page	Страница {page}
+_docx.blue-accent-1	Синий, акцент 1
+_docx.distribute-j	Распределить (⇧⌘J)
+_docx.double-underline	Двойное подчеркивание
+_docx.thick-underline	Жирное подчеркивание
+_docx.dash-dot-dot	Штрих-два пунктира
+_docx.form-choice-1	Вариант 1
+_docx.form-choice-2	Вариант 2
+_docx.form-choice-3	Вариант 3
+_docx.form-item-1	Элемент 1
+_docx.form-item-2	Элемент 2
+_docx.form-item-3	Элемент 3
+_docx.heading-level-skipped-from-prev-to-curr-title	Пропущен уровень заголовка: с {prev} на {curr} ({title})
+_docx.unclear-link-text-text-use-descriptive-text-that	Неясный текст гиперссылки ("{text}"). Используйте текст, поясняющий, куда ведет ссылка.
+_docx.check-results-errors-errors-warnings-warnings-no	Результаты проверки: ошибок: {errors}, предупреждений: {warnings}, подсказок: {notices}
+_docx.index-heading-symbols	Символы
+_docx.no-index-entries-found	Элементы указателя не найдены.
+_docx.hyphen	Дефис
+_docx.period	Точка
+_docx.colon	Двоеточие
+_docx.em-dash	Длинное тире
+_docx.en-dash	Среднее тире
+_docx.caption-seq-figure	SEQ Рисунок
+_docx.heading-reference-heading-1	Ссылка на заголовок (заголовок 1)
+_docx.edit-field	Изменить поле
+_docx.decimal	Десятичные
+_docx.dotted-2	Пунктир (…)
+_docx.thick-line	Толстая линия
+_docx.double-line	Двойная линия
+_docx.dotted-line	Пунктирная линия
+_docx.dashed-line	Штриховая линия
+_docx.dash-dot-line	Штрихпунктирная линия
+_docx.dash-dot-dot-line	Линия «штрих-два пунктира»
+_docx.wavy-line	Волнистая линия
+_docx.merged-result-docx	Результат слияния.docx
+_docx.none-2	Нет
+_docx.not-bold	Не полужирный
+_docx.not-italic	Не курсив
+_docx.not-underline	Не подчеркнутый
+_docx.not-strikethrough	Не зачеркнутый
+_docx.remove-bold	Убрать полужирный
+_docx.remove-italic	Убрать курсив
+_docx.remove-underline	Убрать подчеркивание
+_docx.remove-strikethrough	Убрать зачеркивание
+_docx.content-control-placeholder	Щелкните или коснитесь здесь, чтобы ввести текст.
+_docx.building-block-gallery-placeholder	Щелкните или коснитесь здесь, чтобы вставить элемент коллекции блоков.
+_docx.repeating-section-placeholder	Щелкните или коснитесь здесь, чтобы ввести содержимое раздела.
+_docx.group-placeholder	Щелкните или коснитесь здесь, чтобы ввести сгруппированный текст.
+_docx.black	Черный
+_docx.gray-2	Серый
+_docx.red	Красный
+_docx.blue	Синий
+_docx.green	Зеленый
+_docx.orange	Оранжевый
+_docx.round-dot	Круглые точки
+_docx.dash	Штрих
+_docx.dash-dot	Штрих-точка
+_docx.dotted	Пунктир
+_docx.cannot-accept-or-reject-changes-because-track-ch	Нельзя принять или отклонить исправления: запись исправлений заблокирована.
+_docx.enter-a-field-code	Введите код поля.
+_docx.caption-text	Текст подписи
+_docx.caption-text-2	Текст подписи
+_docx.count-results	Результатов: {count}
+_docx.in-line-with-text	В тексте
+_docx.tab-stop-position-pt	Положение позиции табуляции
+_docx.distribute-horizontally	Распределить по горизонтали
+_docx.no-accessibility-issues-were-found-in-the-docume	Проблем специальных возможностей в документе не найдено.
+_docx.existing-bookmarks	Существующие закладки
+_docx.enter-a-label	Введите подпись.
+_docx.number-format	Формат номера
+_docx.change-picture	Заменить рисунок…
+_docx.enter-a-number-for-the-tab-position	Введите число для положения позиции табуляции.
+_docx.leader	Заполнитель
+_docx.distribute-vertically	Распределить по вертикали
+_docx.headings-in-document	Заголовки в документе
+_docx.field-codes	Коды полей
+_docx.insert-caption	Вставить подпись
+_docx.exclude-label-from-caption	Исключить название из подписи
+_docx.shapes-and-pictures-n	Фигуры и рисунки ({n})
+_docx.enter-a-value-greater-than-0-and-up-to-1584	Введите значение больше 0 и не более 1584.
+_docx.tabs-and-leaders	Табуляция и заполнители
+_docx.align-to-margin	Относительно полей
+_docx.track-changes-is-locked-so-it-can-t-be-turned-of	Запись исправлений заблокирована, поэтому ее нельзя выключить.
+_docx.field-code	Код поля
+_docx.label	Название
+_docx.label-2	Название
+_docx.include-chapter-number	Включить номер главы
+_docx.floating	Плавающий
+_docx.the-document-has-changed-reopen-the-tabs-setting	Документ изменился. Откройте параметры табуляции заново.
+_docx.select-the-target-cell-in-the-table	Выберите целевую ячейку в таблице.
+_docx.align-to-page	Относительно страницы
+docx.form.properties	Свойства элемента управления содержимым…
+docx.control-panel.panel-title	Свойства элемента управления содержимым
+docx.control-panel.title	Заголовок
+docx.control-panel.tag	Тег
+docx.control-panel.gallery	Коллекция
+docx.control-panel.category	Категория
+docx.control-panel.section-title	Заголовок раздела
+docx.control-panel.no-insert-delete	Не разрешать вставку и удаление разделов
+docx.control-panel.lock	Блокировка
+docx.control-panel.lock-none	Не заблокировано
+docx.control-panel.lock-control	Элемент управления нельзя удалить
+docx.control-panel.lock-content	Содержимое нельзя редактировать
+docx.control-panel.lock-both	Нельзя удалить и редактировать
+docx.control-panel.select-control	Поместите курсор в элемент управления содержимым
+docx.new-from-template	Создать из шаблона…
+docx.merge-panel.address-block	Блок адреса
+docx.merge-panel.greeting-line	Строка приветствия
+docx.merge-panel.address-block-shown	«Блок адреса»
+docx.merge-panel.greeting-line-shown	«Строка приветствия»
+docx.merge-panel.rule-placeholder	Правило (например, IF { MERGEFIELD Age } >= 20 "Взрослый" "Несовершеннолетний")
+docx.merge-panel.insert-rule	Вставить правило
+docx.merge-panel.create-separate-documents	Создать отдельные файлы для каждого получателя…
+_docx.merged-result-stem	Результат слияния
+docx.edit.autocorrect	Автозамена при вводе
+docx.autocorrect-options	Параметры автозамены…
+docx.autorecover-settings	Параметры автовосстановления…
+docx.recover-unsaved	Восстановить несохраненные файлы…
+docx.insert.draw-table	Нарисовать таблицу
+docx.backup-always	Всегда создавать резервную копию
+_docx.backup-of-stem	Резервная копия {stem}.wbk
+docx.table-of-contents.mark-entry	Пометить элемент оглавления
+docx.table-of-contents.mark-level-1	Уровень 1
+docx.table-of-contents.mark-level-2	Уровень 2
+docx.table-of-contents.mark-level-3	Уровень 3
+docx.table-of-contents.from-entries	Оглавление из элементов
+docx.editing.select-text-mark-toc-entry	Выберите текст в одном абзаце, который нужно пометить как элемент оглавления
+docx.table-of-authorities.mark	Пометить ссылку на источник
+docx.table-of-authorities.mark-category-1	Судебные решения
+docx.table-of-authorities.mark-category-2	Законы
+docx.table-of-authorities.mark-category-3	Прочие источники
+docx.table-of-authorities.mark-category-4	Правила
+docx.table-of-authorities.mark-category-5	Научные труды
+docx.table-of-authorities.mark-category-6	Нормативные акты
+docx.table-of-authorities	Таблица источников
+docx.table-of-authorities.update	Обновить таблицу источников
+docx.editing.select-text-mark-citation	Выберите текст в одном абзаце, который нужно пометить как ссылку на источник
+_docx.toa-category-1	Судебные решения
+_docx.toa-category-2	Законы
+_docx.toa-category-3	Прочие источники
+_docx.toa-category-4	Правила
+_docx.toa-category-5	Научные труды
+_docx.toa-category-6	Нормативные акты
+_docx.toa-category-custom	Категория
+_docx.toa-passim	passim
+_docx.no-toa-entries-found	Элементы таблицы источников не найдены.
+docx.outline.to-heading	Сделать текст заголовком
+docx.outline.to-body	Сделать заголовок обычным текстом
+docx.merge-panel.new-field-name	Имя столбца
+docx.merge-panel.go-to-number	Номер
+docx.merge-panel.find-recipient-placeholder	Текст для поиска получателя
+docx.merge-panel.recipient-not-found	Нет получателя с таким текстом
+docx.merge-panel.add-recipient	Добавить получателя
+docx.merge-panel.select-all	Выбрать все
+docx.merge-panel.select-none	Снять все
+docx.merge-panel.add-field	Добавить столбец
+docx.merge-panel.go-to	Перейти
+docx.merge-panel.find-recipient	Найти
+docx.merge-panel.document-type	Тип документа
+docx.merge-panel.type-letters	Письма
+docx.merge-panel.type-email	Сообщения электронной почты
+docx.merge-panel.type-envelopes	Конверты
+docx.merge-panel.type-labels	Наклейки
+docx.merge-panel.type-directory	Каталог
+docx.merge-panel.type-normal	Обычный документ Word
+docx.merge-panel.envelope-setup	Настройка конверта
+docx.merge-panel.apply-envelope	Применить конверт
+docx.merge-panel.sender-address	Адрес отправителя (необязательно)
+docx.merge-panel.label-setup	Настройка стандартов наклеек
+docx.merge-panel.create-labels	Создать лист наклеек
+docx.merge.match-fields	Сопоставить поля…
+docx.merge.auto-match-fields	Автоматическое сопоставление полей
+docx.merge.clear-match-fields	Очистить сопоставление полей
+docx.merge-panel.match-fields	Сопоставить поля…
+docx.merge-panel.auto-match	Автосопоставление
+docx.merge-panel.clear-match	Очистить
+docx.merge-panel.match-fields-guide	Щелкните стандартное поле, чтобы переключить сопоставление столбцов получателей
+docx.merge-panel.unmatched	(не сопоставлено)
+docx.merge.print	Печать результатов слияния…
+docx.merge.envelopes	Конверты…
+docx.merge.labels	Наклейки…
+docx.merge.select-recipients	Выбрать получателей…
+docx.merge.insert-field	Вставить поле слияния
+docx.merge.preview	Просмотр результатов
+docx.merge.export-pdf	Экспорт результатов слияния в PDF…
+docx.merge-panel.print-range	Диапазон печати
+docx.merge-panel.print-documents	Печать документов…
+docx.merge-panel.export-pdf	Экспорт результатов слияния в PDF…
+docx.merge-panel.range-all	Все
+docx.merge-panel.range-current	Текущий получатель
+docx.merge-panel.range-from-to	С - по
+docx.merge-panel.print-from	С
+docx.merge-panel.print-to	По
+docx.merge.printed-count	Напечатано документов слияния: {n}
+docx.merge.exported-pdf-count	Экспортировано в PDF документов слияния: {n}
+docx.merge.print-failed	Не удалось напечатать документы слияния: {error}
+docx.merge.pdf-failed	Не удалось экспортировать PDF слияния: {error}
+docx.merge.printing	Обработка документов слияния…
+docx.section.chapter	Включить номер главы в номера страниц
+docx.section.chapter-none	Не включать
+docx.section.chapter-level-1	Номер заголовка 1
+docx.section.chapter-level-2	Номер заголовка 2
+docx.section.chapter-level-3	Номер заголовка 3
+docx.section.chapter-sep-hyphen	Разделитель: дефис (-)
+docx.section.chapter-sep-period	Разделитель: точка (.)
+docx.section.chapter-sep-colon	Разделитель: двоеточие (:)
+docx.section.chapter-sep-emdash	Разделитель: длинное тире
+docx.section.chapter-sep-endash	Разделитель: среднее тире
+docx.view.dark-page	Темный режим (страница)
+docx.notes.separator-footnote	Разделитель сносок
+docx.notes.separator-endnote	Разделитель концевых сносок
+docx.notes.separator-standard	Короткая линия
+docx.notes.separator-full	Линия во всю ширину текста
+docx.notes.separator-none	Нет
+docx.language.no-proof	Не проверять правописание
+docx.bullet.picture	Рисунки в качестве маркеров…
+docx.text-box-panel.line-style	Стиль линии
+docx.text-box-panel.line-solid	Сплошная
+docx.text-box-panel.line-dash	Штриховая
+docx.text-box-panel.line-dot	Пунктирная
+docx.text-box-panel.line-dash-dot	Штрихпунктирная
+docx.text-box-panel.gradient	Градиент
+docx.text-box-panel.shadow	Тень
+docx.text-box-panel.glow	Свечение
+docx.text-box-panel.soft-edge	Мягкие края
+docx.text-box-panel.reflection	Отражение
+docx.footnote.next	Следующая сноска
+docx.footnote.previous	Предыдущая сноска
+docx.notes.show	Показать сноски
+docx.comments.next	Следующее примечание
+docx.comments.previous	Предыдущее примечание
+docx.blank-page	Пустая страница
+docx.picture.reset	Сбросить рисунок
+docx.text-box-panel.shape-styles	Стили фигур
+docx.cover	Титульная страница
+docx.cover.1	Простая
+docx.cover.2	Полоса
+docx.cover.3	Современная
+docx.cover.title-placeholder	Название документа
+docx.cover.inserted	Титульная страница вставлена.
+docx.picture.compress	Сжать рисунки…
+docx.compress.title	Сжатие рисунков
+docx.compress.options	Параметры сжатия
+docx.compress.apply-only-selected	Применить только к этому рисунку
+docx.compress.delete-cropped	Удалить обрезанные области рисунков
+docx.compress.resolution	Разрешение
+docx.compress.hd-330-ppi	HD (330 ppi)
+docx.compress.print-220-ppi	Печать (220 ppi)
+docx.compress.web-150-ppi	Веб (150 ppi)
+docx.compress.email-96-ppi	Эл. почта (96 ppi)
+docx.compress.no-smaller	Рисунки нельзя уменьшить
+docx.compress.compressed-n	Сжато рисунков: {n} ({before} КБ → {after} КБ)
+docx.options.image-quality	Размер и качество изображений…
+docx.options.image-quality.heading	Размер и качество изображений
+docx.options.image.do-not-compress	Не сжимать изображения в файле
+docx.options.image.discard-cropped	Удалять данные правки
+docx.options.image.default-resolution	Разрешение по умолчанию
+docx.options.image.res-high-fidelity	Высокая точность
+docx.options.image.res-hd	HD (330 ppi)
+docx.options.image.res-print	Печать (220 ppi)
+docx.options.image.res-web	Веб (150 ppi)
+docx.options.image.res-email	Эл. почта (96 ppi)
+docx.options.autorecover	Автовосстановление и параметры сохранения…
+docx.options.autorecover.interval	Сохранять данные автовосстановления каждые
+docx.options.save-frequency.default	Интервал по умолчанию (из настроек приложения)
+docx.options.save-frequency.5min	Каждые 5 минут
+docx.options.save-frequency.10min	Каждые 10 минут
+docx.options.save-frequency.15min	Каждые 15 минут
+docx.options.save-frequency.20min	Каждые 20 минут
+docx.options.save-frequency.30min	Каждые 30 минут
+docx.options.save-frequency.off	Отключить автовосстановление для этого документа
+docx.options.autorecover.disable-doc	Отключить автовосстановление только для этого документа
+docx.options.font-embedding	Внедрить шрифты в файл…
+docx.options.font.embed	Внедрять шрифты в файл
+docx.options.font.save-subset	Внедрять только символы, использованные в документе (лучше для уменьшения размера файла)
+docx.options.font.embed-system	Не внедрять стандартные системные шрифты
+docx.options.compatibility	Параметры совместимости…
+docx.options.compat.mode	Оформить этот документ так, как если бы он был создан в
+docx.options.compat.mode-word2013	Microsoft Word 2013–2021 / 365 (режим 15)
+docx.options.compat.mode-word2010	Microsoft Word 2010 (режим 14)
+docx.options.compat.mode-word2007	Microsoft Word 2007 (режим 12)
+docx.options.compat.mode-word2003	Microsoft Word 2003 (режим 11)
+docx.options.compat.use-fe-layout	Использовать правила переноса строк для восточноазиатского текста
+docx.options.compat.shift-return	Не растягивать пробелы между символами в строке, оканчивающейся SHIFT-RETURN
+docx.drop-cap	Буквица
+docx.drop-cap.none	Нет
+docx.drop-cap.drop	В тексте
+docx.drop-cap.margin	На поле
+docx.drop-cap.lines	Высота в строках
+docx.drop-cap.lines.2	2 строки
+docx.drop-cap.lines.3	3 строки
+docx.drop-cap.lines.4	4 строки
+docx.drop-cap.lines.5	5 строк
+docx.drop-cap.distance	Расстояние от текста
+docx.drop-cap.distance.0	0 пт
+docx.drop-cap.distance.3	3 пт
+docx.drop-cap.distance.6	6 пт
+docx.drop-cap.distance.12	12 пт
+docx.shape.align-text	Выравнивание текста
+docx.shape.align-text.top	По верхнему краю
+docx.shape.align-text.middle	По середине
+docx.shape.align-text.bottom	По нижнему краю
+docx.design.effects	Эффекты
+docx.design.effects.applied	Эффекты темы изменены на "{name}"
+docx.design.effects.office	Office (стандартные)
+docx.design.effects.office_2007_2010	Office 2007–2010
+docx.design.effects.metro	Metro
+docx.design.effects.aspect	Аспект
+docx.design.effects.apex	Апекс
+docx.design.effects.slate	Сланец
+docx.design.effects.median	Медиана
+docx.design.effects.glossy	Блеск
+docx.design.effects.bubbles	Пузыри
+docx.design.effects.shadow	Тень
+docx.merge.check-errors	Проверить ошибки
+docx.merge-panel.check-errors	Проверить ошибки
+docx.merge-panel.error-check.no-recipients	Список получателей не загружен.
+docx.merge-panel.error-check.no-fields	В документе не найдены поля слияния.
+docx.merge-panel.error-check.missing-fields	Поля не найдены в списке получателей: {fields}
+docx.merge-panel.error-check.empty-records	Найдено пустых записей: {count}.
+docx.merge-panel.error-check.passed	Ошибок слияния не найдено (записей: {count}, полей: {field_count}).
+docx.picture.artistic-effects	Художественные эффекты
+docx.picture.artistic-effects.applied	Художественный эффект применен.
+docx.picture.artistic-effects.none	Нет
+docx.picture.artistic-effects.marker	Маркер
+docx.picture.artistic-effects.pencil-grayscale	Карандаш (оттенки серого)
+docx.picture.artistic-effects.chalk-sketch	Набросок мелом
+docx.picture.artistic-effects.blur	Размытие
+docx.picture.artistic-effects.glass	Стекло
+docx.picture.artistic-effects.paint-strokes	Мазки кисти
+docx.picture.artistic-effects.cutout	Вырезание
+docx.picture.artistic-effects.mosaic-bubbles	Мозаика (пузыри)
+docx.picture.artistic-effects.glow-edges	Свечение краев
+docx.picture.styles	Стили рисунков
+docx.picture.styles.applied	Стиль рисунка применен.
+docx.picture.styles.simple-white	Простая рамка, белая
+docx.picture.styles.simple-black	Простая рамка, черная
+docx.picture.styles.thick-black	Толстая рамка, черная
+docx.picture.styles.round-rect	Скругленный прямоугольник
+docx.picture.styles.ellipse	Овал / эллипс
+docx.picture.styles.soft-edge	Рамка с мягкими краями
+docx.picture.styles.drop-shadow	Рамка с тенью
+docx.picture.styles.reflection	Рамка с отражением
+docx.picture.effects	Эффекты рисунка
+docx.picture.effects.applied	Эффект рисунка применен.
+docx.picture.effects.shadow	Тень
+docx.picture.effects.shadow.none	Нет
+docx.picture.effects.shadow.outer	Внешняя
+docx.picture.effects.shadow.inner	Внутренняя
+docx.picture.effects.reflection	Отражение
+docx.picture.effects.reflection.none	Нет
+docx.picture.effects.reflection.tight	Отражение (плотное)
+docx.picture.effects.reflection.half	Отражение (половинное)
+docx.picture.effects.glow	Свечение
+docx.picture.effects.glow.none	Нет
+docx.picture.effects.glow.blue	Синее
+docx.picture.effects.glow.orange	Оранжевое
+docx.picture.effects.glow.yellow	Желтое
+docx.picture.effects.soft-edge	Мягкие края
+docx.picture.effects.soft-edge.none	Нет
+docx.picture.effects.soft-edge.1pt	1 пт
+docx.picture.effects.soft-edge.2_5pt	2,5 пт
+docx.picture.effects.soft-edge.5pt	5 пт
+docx.picture.effects.soft-edge.10pt	10 пт
+docx.picture.effects.soft-edge.25pt	25 пт
+docx.picture.effects.soft-edge.50pt	50 пт
+docx.picture.remove-background	Удалить фон (прозрачный цвет)
+docx.picture.remove-background.applied	Задан прозрачный цвет фона рисунка.
+docx.picture.remove-background.reset	Сброшен прозрачный цвет фона рисунка.
+docx.shape.edit-shape	Изменить фигуру
+docx.shape.edit-shape.applied	Геометрия фигуры изменена.
+docx.shape.edit-shape.change-shape	Изменить фигуру
+docx.shape.edit-shape.rect	Прямоугольник
+docx.shape.edit-shape.round-rect	Скругленный прямоугольник
+docx.shape.edit-shape.ellipse	Овал
+docx.shape.edit-shape.triangle	Равнобедренный треугольник
+docx.shape.edit-shape.diamond	Ромб
+docx.shape.edit-shape.right-arrow	Стрелка вправо
+docx.shape.edit-shape.heart	Сердце
+docx.shape.edit-shape.star5	5-лучевая звезда
+docx.shape.edit-shape.callout	Выноска в скругленном прямоугольнике
+docx.shape.edit-shape.edit-points	Изменить узлы
+docx.shape.edit-shape.points-on	Включено редактирование узлов фигуры.
+docx.shape.edit-shape.points-off	Редактирование узлов фигуры завершено.
+docx.shape.wordart-styles	Стили WordArt
+docx.shape.wordart-styles.applied	Стиль WordArt применен.
+docx.shape.wordart-styles.style1	Заливка: черная, текст 1
+docx.shape.wordart-styles.style2	Заливка: синяя, акцент 1, тень
+docx.shape.wordart-styles.style3	Заливка: оранжевая, акцент 2, контур
+docx.shape.wordart-styles.style4	Заливка: фиолетовая, отражение
+docx.shape.wordart-styles.style5	Заливка: золотая, акцент 4, полужирный
+docx.shape.text-effects	Эффекты текста
+docx.shape.text-effects.applied	Эффект текста применен.
+docx.shape.text-effects.fill	Заливка текста
+docx.shape.text-effects.fill.black	Черный
+docx.shape.text-effects.fill.blue	Синий
+docx.shape.text-effects.fill.orange	Оранжевый
+docx.shape.text-effects.fill.red	Красный
+docx.shape.text-effects.fill.green	Зеленый
+docx.shape.text-effects.fill.white	Белый
+docx.shape.text-effects.outline	Контур текста
+docx.shape.text-effects.outline.none	Без контура
+docx.shape.text-effects.outline.black	Черный
+docx.shape.text-effects.outline.blue	Синий
+docx.shape.text-effects.outline.orange	Оранжевый
+docx.shape.text-effects.shadow	Тень
+docx.shape.text-effects.shadow.none	Нет
+docx.shape.text-effects.shadow.outer	Внешняя
+docx.shape.text-effects.shadow.inner	Внутренняя
+docx.shape.text-effects.reflection	Отражение
+docx.shape.text-effects.glow	Свечение
+docx.reference.insert-citation	Вставить ссылку на источник
+docx.reference.bibliography	Список литературы
+docx.reference.bibliography.update	Обновить список литературы
+docx.reference.citation.inserted	Вставлена ссылка на источник "{tag}".
+docx.reference.bibliography.inserted	Вставлен список литературы (записей: {count}).
+docx.reference.bibliography.updated	Список литературы обновлен (записей: {count}).
+docx.reference.bibliography.heading	Список литературы
+docx.reference.bibliography.no-citations	В текущем документе нет источников.
+docx.reference.citation.default-tag	Источник
+docx.quick-parts	Экспресс-блоки
+docx.quick-parts.panel	Панель экспресс-блоков...
+docx.quick-parts.autotext	Автотекст
+docx.quick-parts.prop	Свойство документа
+docx.quick-parts.prop.title	Название
+docx.quick-parts.prop.author	Автор
+docx.quick-parts.prop.subject	Тема
+docx.quick-parts.prop.company	Организация
+docx.quick-parts.prop.comments	Примечания
+docx.quick-parts.prop.createdate	Дата создания
+docx.quick-parts.prop.savedate	Дата сохранения
+docx.quick-parts.prop.page	Номер страницы
+docx.quick-parts.prop.numpages	Всего страниц
+docx.quick-parts.prop.filename	Имя файла
+docx.quick-parts.field	Поле...
+docx.quick-parts.organizer	Organizer стандартных блоков...
+docx.quick-parts.author	Автор
+docx.quick-parts.title	Название
+docx.quick-parts.subject	Тема
+docx.quick-parts.createdate	Дата создания
+docx.quick-parts.filename	Имя файла
+docx.quick-parts.numpages	Число страниц
+docx.quick-parts.save-selection	Сохранить выделенное в коллекцию экспресс-блоков...
+docx.quick-parts.building-blocks	Стандартные блоки и автотекст
+docx.quick-parts.name	Имя
+docx.quick-parts.gallery	Коллекция
+docx.quick-parts.category	Категория
+docx.quick-parts.description	Описание
+docx.quick-parts.content	Содержимое
+docx.quick-parts.scope	Сохранить в
+docx.quick-parts.options	Параметры
+docx.quick-parts.save	Сохранить
+docx.quick-parts.cancel	Отмена
+docx.quick-parts.insert	Вставить
+docx.quick-parts.delete	Удалить
+docx.quick-parts.filter-placeholder	Поиск стандартных блоков...
+docx.quick-parts.no-blocks	Стандартные блоки не зарегистрированы
+docx.math.panel	Панель формул...
+docx.math.builtin	Встроенные формулы
+docx.math.builtin.quadratic	Формула корней квадратного уравнения
+docx.math.builtin.binomial	Бином Ньютона
+docx.math.builtin.circle-area	Площадь круга
+docx.math.builtin.pythagorean	Теорема Пифагора
+docx.math.builtin.fourier	Ряд Фурье
+docx.math.builtin.taylor	Ряд Тейлора
+docx.math.structures	Структуры
+docx.math.convert	Преобразования
+docx.math.struct.fraction	Дробь
+docx.math.struct.script	Индекс
+docx.math.struct.radical	Радикал
+docx.math.struct.integral	Интеграл
+docx.math.struct.large-op	Крупный оператор
+docx.math.struct.brackets	Скобки
+docx.math.struct.function	Функция
+docx.math.struct.accent	Надстрочный знак
+docx.math.struct.limit	Предел
+docx.math.struct.matrix	Матрица
+docx.math.convert.professional	Профессиональный (2D)
+docx.math.convert.linear	Линейный (1D)
+docx.math.convert.display	Отдельная строка
+docx.math.convert.inline	В строке
+docx.math.mode.unicodemath	UnicodeMath
+docx.math.mode.latex	LaTeX
+docx.math.mode.display	Отдельная строка
+docx.math.insert	Вставить формулу
+docx.math.error.empty	Введите математическое выражение.
+docx.math.error.invalid	Недопустимое математическое выражение.
+docx.math.title	Формула
+docx.math.hint	Введите формулу (UnicodeMath или LaTeX)
+docx.math.format-label	Формат ввода
+docx.math.layout-label	Расположение
+docx.quick-parts.doc-property	Свойства документа
+docx.quick-parts.custom-field	Код пользовательского поля
+docx.math.inline	В строке
+docx.math.display	Отдельная строка
+docx.insert.icon	Значки…
+docx.insert.smartart	SmartArt
+docx.insert.wordart	WordArt
+docx.insert.wordart-styles	Стили WordArt
+docx.wordart.style1	Стиль 1
+docx.wordart.style2	Стиль 2
+docx.wordart.style3	Стиль 3
+docx.wordart.style4	Стиль 4
+docx.wordart.style5	Стиль 5
+docx.wordart.style6	Стиль 6
+_docx.smartart-step-1	Шаг 1
+_docx.smartart-step-2	Шаг 2
+_docx.smartart-step-3	Шаг 3
+_docx.smartart-item-1	Элемент 1
+_docx.smartart-item-2	Элемент 2
+_docx.smartart-item-3	Элемент 3
+_docx.smartart-phase-1	Этап 1
+_docx.smartart-phase-2	Этап 2
+_docx.smartart-phase-3	Этап 3
+_docx.smartart-leader	Руководитель
+_docx.smartart-manager	Менеджер
+_docx.smartart-member	Участник
+_docx.smartart-elem-a	Элемент A
+_docx.smartart-elem-b	Элемент B
+_docx.smartart-quad-1	Квадрант 1
+_docx.smartart-quad-2	Квадрант 2
+_docx.smartart-quad-3	Квадрант 3
+_docx.smartart-quad-4	Квадрант 4
+_docx.smartart-top	Верх
+_docx.smartart-middle	Середина
+_docx.smartart-base	Основание
+docx.insert.icon-categories	Значки по категориям…
+docx.inspect-document	Инспектирование документа…
+docx.inspect-panel.title	Инспектор документов
+docx.inspect-panel.inspect-hint	Проверьте документ на наличие личных данных и скрытого содержимого и удалите его.
+docx.inspect-panel.document-properties	Свойства документа и личные сведения
+docx.inspect-panel.removed-properties	Свойства документа и личные сведения удалены
+docx.inspect-panel.no-properties	Свойства документа и личные сведения не найдены
+docx.inspect-panel.comments	Примечания
+docx.inspect-panel.removed-comments	Все примечания удалены
+docx.inspect-panel.no-comments	Примечания не найдены
+docx.inspect-panel.revisions	Рецензирование и исправления
+docx.inspect-panel.removed-revisions	Все исправления приняты
+docx.inspect-panel.no-revisions	Исправления не найдены
+docx.inspect-panel.headers-footers	Колонтитулы
+docx.inspect-panel.removed-headers-footers	Все колонтитулы удалены
+docx.inspect-panel.no-headers-footers	Колонтитулы не найдены
+docx.inspect-panel.hidden-text	Скрытый текст
+docx.inspect-panel.removed-hidden-text	Весь скрытый текст удален
+docx.inspect-panel.no-hidden-text	Скрытый текст не найден
+docx.inspect.remove-all	Удалить все
+docx.inspect-panel.reinspect	Проверить снова
+docx.inspect-panel.reinspection-complete	Повторная проверка завершена
+docx.compat.title	Проверка совместимости
+docx.compat.summary-hint	Проверка на функции, которые могут быть утрачены или искажены в более ранних версиях Word
+docx.compat.recheck	Проверить снова
+docx.compat.no-issues	Проблем совместимости не найдено
+docx.compat.clean-desc	Этот документ полностью совместим с более ранними версиями Word.
+docx.compat.significant-loss	Значительная потеря функциональности
+docx.compat.minor-loss	Незначительная потеря точности
+docx.compat.jump	Перейти
+docx.compat.math-title	Формулы (OMML)
+docx.compat.math-desc	Формулы будут преобразованы в изображения и не смогут редактироваться в версиях Word ранее Office 2007.
+docx.compat.smartart-title	Графика SmartArt
+docx.compat.smartart-desc	Графика SmartArt будет преобразована в один графический объект и больше не сможет редактироваться.
+docx.compat.content-control-title	Элементы управления содержимым
+docx.compat.content-control-desc	Элементы управления содержимым будут преобразованы в обычный текст, их свойства и защита будут утрачены.
+docx.compat.text-effects-title	Расширенные эффекты шрифта и функции OpenType
+docx.compat.text-effects-desc	Функции OpenType и эффекты шрифта не поддерживаются в более ранних версиях и будут отображаться как обычный текст.
+docx.compat.shape-effects-title	Расширенные эффекты фигур
+docx.compat.shape-effects-desc	Отражения, мягкие края и объемные эффекты фигур в более ранних версиях будут упрощены или удалены.
+_docx.title-value	Название: {value}
+_docx.author-value	Автор: {value}
+_docx.subject-value	Тема: {value}
+_docx.keywords-value	Ключевые слова: {value}
+_docx.comments-value	Примечания: {value}
+_docx.category-value	Категория: {value}
+_docx.manager-value	Руководитель: {value}
+_docx.company-value	Организация: {value}
+_docx.last-modified-by-value	Последнее изменение: {value}
+_docx.custom-properties-count	Пользовательские свойства ({count})
+_docx.found-details	Найдено: {details}
+_docx.count-comments-found	Найдено примечаний: {count}
+_docx.count-revisions-found	Найдено исправлений: {count}
+_docx.count-headers-footers-found	Найдено колонтитулов: {count}
+_docx.count-hidden-text-found	Найдено фрагментов скрытого текста: {count}
+_docx.items	элементов
+_docx.para-item	Абзац {para}
+docx.print-settings	Параметры печати…
+docx.print-panel.title	Параметры печати
+docx.print-panel.section.range	Диапазон печати
+docx.print-panel.range.all	Печатать все страницы
+docx.print-panel.range.current	Печатать текущую страницу
+docx.print-panel.range.selection	Печатать выделенный фрагмент
+docx.print-panel.range.custom	Пользовательский диапазон
+docx.print-panel.custom-placeholder	например, 1-3, 5, s2, p1s2-p3s2
+docx.print-panel.custom-hint	Введите номера страниц и/или разделов (например, 1-3, 5, s2, p1s2-p3s2)
+docx.print-panel.section.subset	Выбор страниц
+docx.print-panel.subset.all	Все страницы диапазона
+docx.print-panel.subset.odd	Печатать только нечетные страницы
+docx.print-panel.subset.even	Печатать только четные страницы
+docx.print-panel.section.copies-duplex	Копии и двусторонняя печать
+docx.print-panel.copies	Копии
+docx.print-panel.collate	Разобрать по копиям (1,2,3  1,2,3)
+docx.print-panel.duplex.one-sided	Печать на одной стороне
+docx.print-panel.duplex.both-long	Печать на обеих сторонах (по длинному краю)
+docx.print-panel.duplex.both-short	Печать на обеих сторонах (по короткому краю)
+docx.print-panel.duplex.manual	Печать на обеих сторонах вручную
+docx.print-panel.section.nup	Страниц на листе
+docx.print-panel.nup.1	1 страница на листе
+docx.print-panel.nup.2	2 страницы на листе
+docx.print-panel.nup.4	4 страницы на листе
+docx.print-panel.nup.6	6 страниц на листе
+docx.print-panel.nup.8	8 страниц на листе
+docx.print-panel.nup.16	16 страниц на листе
+docx.print-panel.page-border	Печатать рамки страниц
+docx.print-panel.section.options	Параметры печати
+docx.print-panel.summary	{pages} из {total} страниц (копий: {copies})
+docx.print-panel.print	Печать
+docx.print-panel.no-pages-selected	Не выбрано страниц для печати.
+docx.print-panel.invalid-range-token	Недопустимая спецификация страниц: '{token}'
+docx.print-panel.section-not-found	Указанный раздел не найден: '{section}'
+docx.print-panel.page-in-section-not-found	Страница {page} не найдена в разделе {section}
+docx.print-panel.page-out-of-range	Указанная страница {page} вне диапазона (всего страниц: {total})
+docx.reference.source-manager	Диспетчер источников…
+docx.source-manager.title	Диспетчер источников
+docx.source-manager.master-list	Главный список
+docx.source-manager.current-list	Текущий список
+docx.source-manager.copy-to-current	Копировать в документ
+docx.source-manager.copy-to-master	Копировать в главный список
+docx.source-manager.new	Создать…
+docx.source-manager.edit	Изменить…
+docx.source-manager.delete	Удалить
+docx.source-manager.insert-citation	Вставить ссылку на источник
+docx.source-manager.preview-title	Просмотр
+docx.source-manager.citation-preview	Ссылка
+docx.source-manager.bib-preview	Список литературы
+docx.source-manager.form.new-title	Создание источника
+docx.source-manager.form.edit-title	Изменение источника
+docx.source-manager.form.tag	Имя тега
+docx.source-manager.form.type	Тип источника
+docx.source-manager.form.author	Автор
+docx.source-manager.form.title	Название
+docx.source-manager.form.year	Год
+docx.source-manager.form.publisher	Издатель
+docx.source-manager.form.city	Город
+docx.source-manager.form.url	URL
+docx.source-manager.form.save	Сохранить
+docx.source-manager.filter-placeholder	Поиск (тег, автор, название)…
+docx.reference.source.type.book	Книга
+docx.reference.source.type.book-section	Раздел книги
+docx.reference.source.type.journal-article	Статья в журнале
+docx.reference.source.type.report	Отчет
+docx.reference.source.type.website	Веб-сайт
+docx.reference.source.type.proceedings	Материалы конференции
+docx.reference.source.type.misc	Прочее
+docx.review.spelling-grammar	Правописание и грамматика…
+docx.review.thesaurus	Тезаурус…
+docx.thesaurus.title	Тезаурус
+docx.thesaurus.search-placeholder	Введите слово для поиска…
+docx.thesaurus.search-btn	Поиск
+docx.thesaurus.insert	Вставить
+docx.thesaurus.insert-tooltip	Заменить выделенный текст этим синонимом
+docx.thesaurus.copy-tooltip	Копировать в буфер обмена
+docx.thesaurus.lookup-tooltip	Найти синонимы для этого слова
+docx.thesaurus.no-results	Синонимы для "{word}" не найдены.
+docx.thesaurus.hint	Попробуйте искать другое слово или начальную форму.
+docx.thesaurus.empty-prompt	Выделите слово в документе или введите слово выше для поиска.
+docx.thesaurus.no-selection-error	Не выделено текста или слова для замены.
+docx.thesaurus.replaced-msg	Заменено на "{word}".
+docx.thesaurus.copied-msg	"{word}" скопировано в буфер обмена.
+docx.view.immersive-reader	Режим чтения вслух
+docx.immersive.title	Режим чтения вслух
+docx.immersive.close	✕ Закрыть режим чтения вслух
+docx.immersive.column-width	Ширина столбца
+docx.immersive.width.very-narrow	Очень узкая
+docx.immersive.width.narrow	Узкая
+docx.immersive.width.moderate	Средняя
+docx.immersive.width.wide	Широкая
+docx.immersive.page-color	Цвет страницы
+docx.immersive.color.none	Нет
+docx.immersive.color.sepia	Сепия
+docx.immersive.color.inverse	Инверсия
+docx.immersive.color.soft-yellow	Мягкий желтый
+docx.immersive.color.soft-blue	Мягкий синий
+docx.immersive.text-spacing	Интервал текста
+docx.immersive.syllables	Слоги
+docx.immersive.syllables-active	Слоги включены
+docx.immersive.line-focus	Фокус на строке
+docx.immersive.focus.off	Нет
+docx.immersive.focus.one-line	1 строка
+docx.immersive.focus.three-lines	3 строки
+docx.immersive.focus.five-lines	5 строк
+docx.immersive.focus.up	Предыдущая строка
+docx.immersive.focus.down	Следующая строка
+docx.view.mini-toolbar	Мини-панель инструментов
+docx.mini.grow-font	Увеличить размер шрифта
+docx.mini.shrink-font	Уменьшить размер шрифта
+docx.mini.bold	Полужирный
+docx.mini.italic	Курсив
+docx.mini.underline	Подчеркнутый
+docx.mini.strikethrough	Зачеркнутый
+docx.mini.highlight	Цвет выделения текста
+docx.mini.font-color	Цвет шрифта
+docx.mini.bullet	Маркеры
+docx.mini.numbered	Нумерация
+docx.mini.format-painter	Формат по образцу
+docx.view.screentips	Подсказки
+docx.view.screentips.show-descriptions	Показывать описания функций в подсказках
+docx.view.screentips.dont-show-descriptions	Не показывать описания функций в подсказках
+docx.view.screentips.dont-show	Не показывать подсказки
+docx.tip.desc.bold	Сделайте текст полужирным.
+docx.tip.desc.italic	Выделите текст курсивом.
+docx.tip.desc.underline	Подчеркните текст.
+docx.tip.desc.strikethrough	Зачеркните текст, проведя линию по нему.
+docx.tip.desc.highlight	Выделите текст яркого цвета, чтобы он был заметнее.
+docx.tip.desc.font-color	Измените цвет текста.
+docx.edit.drag-select	Перетаскивание и параметры выделения
+docx.edit.drag-drop	Разрешить перетаскивание текста мышью
+docx.edit.select-word	При выделении автоматически выделять слово целиком
+docx.file.repair	Открыть и восстановить документ…
+docx.repair.title	Восстановление документа
+docx.repair.desc	Автоматически исправляет синтаксис XML, отсутствующие части и структуру поврежденных документов Word (.docx).
+docx.repair.file-label	Документ для восстановления
+docx.repair.browse-btn	Обзор…
+docx.repair.prompt-file	Выберите поврежденный документ Word
+docx.repair.mode-label	Режим восстановления
+docx.repair.mode-repair	Открыть и восстановить (стандартный)
+docx.repair.mode-repair-desc	Исправляет баланс тегов XML и восстанавливает отсутствующие части, сохраняя форматирование.
+docx.repair.mode-recover-text	Восстановить текст из любого файла
+docx.repair.mode-recover-text-desc	Извлекает и восстанавливает все доступные фрагменты текста и абзацы из любого поврежденного файла.
+docx.repair.execute-btn	Восстановить и открыть
+docx.repair.success-msg	Документ восстановлен и открыт.
+docx.repair.error-no-file	Укажите файл для восстановления.
+docx.repair.error-not-found	Указанный файл не найден.
+docx.repair.error-read	Не удалось прочитать файл
+docx.repair.error-failed	Восстановление не удалось
+docx.repair.close-btn	Закрыть
+docx.repair.show-report-btn	Показать отчет о восстановлении
+docx.repair.banner-default	Поврежденный документ восстановлен и открыт.
+docx.repair.banner-tag	Восстановлено
+docx.repair.banner-advice	Проверьте содержимое и сохраните под новым именем файла.
+docx.repair.banner-close	Скрыть
+docx.template.attach	Шаблоны и надстройки…
+docx.template.title	Шаблоны и надстройки
+docx.template.desc	Прикрепите шаблон документа, чтобы стили обновлялись автоматически.
+docx.template.current_status	Текущий шаблон
+docx.template.attached_file	Прикреплен
+docx.template.normal_template	Обычный шаблон (по умолчанию)
+docx.template.path_label	Путь к шаблону (.dotx, .dotm, .docx)
+docx.template.path_placeholder	Введите путь к файлу
+docx.template.apply	Прикрепить
+docx.template.detach	Открепить
+docx.template.link_styles	Автоматически обновлять стили документа
+docx.template.link_styles_desc	Обновлять стили документа из шаблона при открытии (w:linkStyles)
+docx.template.update_now	Обновить стили сейчас
+docx.template.update_now_desc	Сразу загрузить последние стили из указанного файла шаблона
+docx.template.attached	Шаблон успешно прикреплен
+docx.template.detached	Шаблон успешно откреплен
+docx.template.updated	Стили успешно обновлены
+docx.template.no_path	Укажите путь к файлу шаблона
+docx.template.close	Закрыть
+docx.list.define-style	Определить новый стиль списка…
+docx.list.define-style.title	Определение нового стиля списка
+docx.list.define-style.name	Имя
+docx.list.define-style.name-placeholder	Имя стиля списка
+docx.list.define-style.level	Уровень для изменения
+docx.list.define-style.format	Формат номера для этого уровня
+docx.list.define-style.prefix	Префикс
+docx.list.define-style.suffix-text	Суффикс
+docx.list.define-style.start-at	Начать с
+docx.list.define-style.align	Выравнивание
+docx.list.define-style.follow-number	Знак после номера
+docx.list.define-style.indent-left	Отступ слева
+docx.list.define-style.indent-hanging	Выступ
+docx.list.define-style.add	Добавить
+docx.list.define-style.cancel	Отмена
+docx.list.styles	Стили списков
+docx.list.styles.empty	(Стилей списков нет)
+docx.align.left	По левому краю
+docx.align.center	По центру
+docx.align.right	По правому краю
+docx.file.convert	Преобразовать режим совместимости
+docx.file.convert.done	Документ преобразован в последний формат (Word 2013–2024)
+docx.infobar.compat.title	[Режим совместимости]
+docx.infobar.compat.message	Этот документ открыт в режиме совместимости. Преобразуйте его в текущий формат, чтобы использовать все новые возможности.
+docx.infobar.compat.convert	Преобразовать в последний формат
+docx.compat.current-mode	Текущий формат документа
+docx.design.themes	Темы
+docx.design.themes.office	Office
+docx.design.themes.office_2013_2022	Office 2013–2022
+docx.design.themes.office_2007_2010	Office 2007–2010
+docx.design.themes.facet	Грань
+docx.design.themes.gallery	Галерея
+docx.design.themes.integral	Интеграл
+docx.design.themes.ion	Ion
+docx.design.themes.organic	Органика
+docx.design.themes.retrospect	Ретроспектива
+docx.design.themes.slice	Срез
+docx.design.themes.customize	Изменить цвета и шрифты темы…
+docx.design.themes.applied	Применена тема "{name}"
+docx.design.theme-colors	Цвета
+docx.design.theme-colors.office	Office
+docx.design.theme-colors.office_2013_2022	Office 2013–2022
+docx.design.theme-colors.office_2007_2010	Office 2007–2010
+docx.design.theme-colors.grayscale	Оттенки серого
+docx.design.theme-colors.blue_warm	Синяя теплая
+docx.design.theme-colors.blue	Синяя
+docx.design.theme-colors.blue_green	Сине-зеленая
+docx.design.theme-colors.green	Зеленая
+docx.design.theme-colors.orange	Оранжевая
+docx.design.theme-colors.red_orange	Красно-оранжевая
+docx.design.theme-colors.violet	Фиолетовая
+docx.design.theme-colors.aspect	Аспект
+docx.design.theme-colors.median	Медиана
+docx.design.theme-colors.customize	Настроить цвета…
+docx.design.theme-colors.applied	Применены цвета темы "{name}"
+docx.design.theme-colors.custom-applied	Применены пользовательские цвета и шрифты темы
+docx.picture.edit-wrap-points	Изменить точки обтекания
+docx.picture.wrap-points.rect	Прямоугольник
+docx.picture.wrap-points.diamond	Ромб
+docx.picture.wrap-points.octagon	Восьмиугольник
+docx.picture.wrap-points.inset	Внутренняя
+docx.picture.wrap-points.reset	Сбросить точки обтекания
+docx.picture.wrap-points.add-vertex	Добавить вершину
+docx.master-doc	Главный документ
+docx.master-doc.panel	Главный документ и вложенные документы…
+docx.master-doc.title	Главный документ и вложенные документы
+docx.master-doc.target-label	Путь к файлу вложенного документа (.docx)
+docx.master-doc.insert	Вставить вложенный документ
+docx.master-doc.create-from-heading	Создать вложенный документ из заголовка
+docx.master-doc.toggle-expand	Развернуть / свернуть вложенные документы
+docx.master-doc.lock	Заблокировать вложенный документ
+docx.master-doc.unlink	Отсоединить вложенный документ (объединить с главным)
+docx.master-doc.merge	Объединить соседние вложенные документы
+docx.master-doc.split	Разделить вложенный документ
+docx.master-doc.empty	(Вложенных документов нет)
+docx.master-doc.collapsed-tag	[Свернуто]
+docx.ink	Рисование (рукописный ввод)
+docx.ink.panel	Панель рукописных аннотаций и инструментов рисования…
+docx.ink.title	Рисование (рукописный ввод)
+docx.ink.tools	Инструменты рисования
+docx.ink.pen	Ручка
+docx.ink.pencil	Карандаш
+docx.ink.highlighter	Маркер
+docx.ink.eraser	Ластик
+docx.ink.lasso	Выделение лассо
+docx.ink.draw-with-mouse	Рисовать касанием или мышью
+docx.ink.ink-to-shape	Рукописный ввод в фигуру (автоматически)
+docx.ink.convert-now	Преобразовать выделенный рукописный ввод в фигуру
+docx.ink.ink-editor	Редактор рукописного ввода (жесты)
+docx.ink.thickness	Толщина
+docx.ink.color	Цвет ручки
+docx.ink.effects	Эффекты рукописного ввода
+docx.ink.effect.none	Сплошной
+docx.ink.effect.rainbow	Радуга
+docx.ink.effect.galaxy	Галактика
+docx.ink.effect.lava	Лава
+docx.ink.effect.ocean	Океан
+docx.ink.effect.rosegold	Розовое золото
+docx.ink.effect.gold	Золото
+docx.ink.effect.silver	Серебро
+docx.ink.effect.bronze	Бронза
+docx.ink.actions	Действия с выделенным рукописным вводом
+docx.ink.select-all	Выделить весь рукописный ввод
+docx.ink.erase-selected	Стереть выделенный рукописный ввод
+docx.ink.erase-all	Стереть весь рукописный ввод
+docx.ink.status.drawn	Добавлен штрих рукописного ввода
+docx.ink.status.converted-shape	Рукописный ввод преобразован в фигуру
+docx.ink.status.erased	Рукописный ввод стерт
+docx.ink.status.selected-count	Выделено штрихов рукописного ввода: {count}
+docx.ink.status.gesture-delete	Жест: текст удален зачеркиванием
+docx.ink.status.gesture-select	Жест: текст выделен обводкой
+docx.ink.status.gesture-highlight	Жест: текст выделен
+docx.ink.status.gesture-space	Жест: вставлен пробел
+docx.file.convert-format	Преобразовать и экспортировать формат документа…
+docx.convert.title	Преобразование формата документа
+docx.convert.desc	Экспорт в Word 97–2003 (.doc), RTF, простой текст, HTML или OpenDocument (.odt), либо импорт из этих форматов и PDF.
+docx.convert.format.doc	Документ Word 97–2003 (.doc)
+docx.convert.format.rtf	Форматированный текст (.rtf)
+docx.convert.format.txt	Простой текст (.txt)
+docx.convert.format.html	Веб-страница (.html)
+docx.convert.format.odt	Текст OpenDocument (.odt)
+docx.convert.format.md	Документ Markdown (.md)
+docx.convert.export-title	Экспорт в другой формат
+docx.convert.export-path	Путь к выходному файлу
+docx.convert.export-btn	Экспорт
+docx.convert.import-title	Импорт и преобразование из внешнего формата или PDF
+docx.convert.import-desc	Путь к исходному файлу (.doc / .rtf / .txt / .html / .odt / .pdf)
+docx.convert.import-btn	Преобразовать и открыть
+docx.convert.exported	Документ экспортирован
+docx.convert.imported	Документ импортирован и преобразован
+docx.convert.error-no-path	Введите путь к файлу
+docx.convert.close	Закрыть
+docx.screen-reader	Навигация для программы чтения с экрана…
+docx.screen-reader.title	Навигация для программы чтения с экрана
+docx.screen-reader.current	Объявление текущей позиции курсора
+docx.screen-reader.prev	Предыдущий ориентир
+docx.screen-reader.next	Следующий ориентир
+docx.screen-reader.filter.all	Все
+docx.screen-reader.filter.headings	Заголовки
+docx.screen-reader.filter.tables	Таблицы
+docx.screen-reader.filter.graphics	Графика
+docx.screen-reader.filter.links	Ссылки
+docx.screen-reader.filter.lists	Списки
+docx.screen-reader.filter.comments	Примечания
+docx.screen-reader.filter.footnotes	Сноски
+docx.screen-reader.filter.fields	Поля
+docx.read-aloud	Чтение вслух…
+docx.read-aloud.title	Чтение вслух
+docx.read-aloud.speaking	Абзац, который читается сейчас
+docx.read-aloud.prev	Назад
+docx.read-aloud.next	Далее
+docx.read-aloud.play	Воспроизвести
+docx.read-aloud.pause	Пауза
+docx.read-aloud.speed	Скорость чтения
+docx.read-aloud.voice	Выбор голоса
+docx.read-aloud.voice.default	Голос системы по умолчанию
+docx.read-aloud.voice.kyoko	Kyoko (японский, женский)
+docx.read-aloud.voice.otoya	Otoya (японский, мужской)
+docx.read-aloud.voice.samantha	Samantha (английский, женский)
+docx.read-aloud.voice.alex	Alex (английский, мужской)
+docx.quick-parts.gallery.quick-parts	Экспресс-блоки
+docx.quick-parts.gallery.auto-text	Автотекст
+docx.quick-parts.gallery.custom	Пользовательские
+docx.quick-parts.option.content-only	Вставлять только содержимое
+docx.quick-parts.option.paragraph	Вставлять содержимое в отдельный абзац
+docx.quick-parts.option.page	Вставлять содержимое на отдельную страницу
+docx.quick-parts.scope.global	Все документы
+docx.quick-parts.scope.document	Этот документ
+docx.quick-parts.default-category	Общие
+docx.quick-parts.default-name	Новый стандартный блок
+docx.quick-parts.name-required	Введите имя.
+docx.quick-parts.registered	Стандартный блок "{name}" сохранен.
+docx.quick-parts.inserted	Стандартный блок "{name}" вставлен.
+docx.quick-parts.deleted	Стандартный блок "{name}" удален.
+docx.quick-parts.save-title	Создание нового стандартного блока
+docx.quick-parts.field.page	PAGE (номер страницы)
+docx.quick-parts.field.numpages	NUMPAGES (всего страниц)
+docx.quick-parts.field.filename	FILENAME (имя файла)
+docx.quick-parts.field.autotext	AUTOTEXT (автотекст)
+docx.quick-parts.field.date	DATE (сегодняшняя дата)
+docx.quick-parts.field.time	TIME (текущее время)
+docx.source-manager.added-current	"{tag}" добавлен в текущий документ.
+docx.source-manager.saved-master	"{tag}" сохранен в главный список.
+docx.source-manager.deleted-master	"{tag}" удален из главного списка.
+docx.source-manager.deleted-current	"{tag}" удален из текущего документа.
+docx.source-manager.tag-placeholder	Тег (например, Smith2024)
+docx.source-manager.author-placeholder	Автор (например, Иван Петров)
+docx.source-manager.title-placeholder	Название
+docx.source-manager.year-placeholder	Год (например, 2024)
+docx.source-manager.publisher-placeholder	Издатель
+docx.source-manager.city-placeholder	Город (например, Токио)
+docx.source-manager.tag-required	Введите имя тега.
+docx.source-manager.saved-master2	"{tag}" сохранен в главный список.
+docx.source-manager.saved-current	"{tag}" сохранен в текущий документ.
+docx.source-manager.citation-inserted	Ссылка "{tag}" вставлена.
+docx.list-style.default-name	Пользовательский список
+docx.print-panel.range.no-selection	нет выделения
+docx.print-panel.pages-of-total	из {total} страниц
+docx.template.parse-error	Ошибка разбора: {error}
+docx.template.no-word-data	В шаблоне нет данных документа Word.
+docx.template.no-document	Нет открытого документа.
+docx.template.updated-count	{title} ({n})
+docx.view.view-mode	Режим просмотра
+docx.color-panel.text-color	Цвет шрифта
+
+docx.ruler.horizontal	Горизонтальная линейка
+docx.compress.target	Цель
+docx.compress.entire-file	Весь файл
+docx.compress.selected-picture	Выбранный рисунок
+docx.paragraph-panel.line-type	Тип междустрочного интервала
+docx.tab-panel.registered-stops	Зарегистрированные позиции табуляции
+docx.tab-panel.no-stops	Введите позицию и выберите "Задать", чтобы добавить позицию табуляции
+color.editor.palette	Палитра
+color.editor.current	Текущий цвет
+color.editor.previous	Предыдущий цвет
+color.editor.hue	Тон
+color.editor.saturation	Насыщенность
+color.editor.brightness	Яркость
+color.editor.red	Красный
+color.editor.green	Зеленый
+color.editor.blue	Синий
+
+docx.tab-panel.operation-help	"Задать" регистрирует позицию, выравнивание и заполнитель вместе и заменяет позицию с тем же значением. Выберите строку и нажмите "Очистить", чтобы удалить ее. "Применить" записывает список в документ.
+merge.flow.title	Создание документов слияния
+merge.flow.recipients	Получатели
+merge.flow.compose	Составление
+merge.flow.preview	Просмотр
+merge.flow.output	Вывод
+merge.flow.start-title	Подготовка получателей
+merge.flow.start-help	Создайте персонализированный документ для каждого получателя из списка.
+merge.flow.load	Загрузить файл получателей…
+merge.flow.formats	Форматы: XLSX, CSV, TSV, XLS, XLSM
+merge.flow.equation	Список получателей + этот документ → персонализированные письма
+merge.flow.edit-recipients	Изменить получателей…
+merge.flow.count	Выбрано: {n} из {total}
+merge.flow.target-count	Выбрано получателей: {n}
+merge.flow.new-list	Создать список получателей…
+merge.flow.name	Имя
+merge.flow.company	Организация
+merge.flow.address	Адрес
+merge.flow.compose-title	Вставка полей в документ
+merge.flow.compose-help	Щелкните место вставки в документе, затем выберите поле ниже.
+merge.flow.advanced	Адрес, приветствие и условия
+merge.flow.condition	Вставить условный текст…
+merge.flow.preview-title	Проверка результатов
+merge.flow.preview-help	Переключайте получателей, чтобы просмотреть персонализированный документ.
+merge.flow.fields	Поля
+merge.flow.result	Результаты
+merge.flow.output-title	Создание или печать
+merge.flow.output-help	Выберите способ вывода, затем укажите получателей для включения.
+merge.flow.document	Создать документ
+merge.flow.pdf	Сохранить в PDF
+merge.flow.print	Печать
+merge.flow.back	Назад
+merge.flow.next-compose	Составление
+merge.flow.next-preview	Проверка
+merge.flow.next-output	Вывод
+merge.flow.settings	Параметры вывода
+merge.flow.recipient-help	Отмеченные получатели будут включены. Перетащите маркер с тремя линиями, чтобы изменить порядок.
+merge.flow.filter	Фильтр получателей…
+merge.flow.columns	Изменить столбцы…
+merge.flow.confirm-recipients	ОК
+merge.flow.import-title	Проверка файла получателей
+merge.flow.import-help	Проверьте лист и строку заголовков. В предварительном просмотре показаны первые пять записей.
+merge.flow.sheet	Лист для импорта
+merge.flow.header	Использовать первую строку как имена столбцов
+merge.flow.import-confirm	Импорт
+merge.flow.columns-help	Добавьте или удалите столбцы. Поля, уже вставленные в документ, не изменятся.
+merge.flow.recipient-draft	Изменения будут сохранены после подтверждения списка получателей.
+merge.flow.filter-help	Используйте Столбец=Значение для точного совпадения или Столбец~Значение для частичного. Оставьте поле пустым, чтобы очистить фильтр.
+merge.flow.condition-help	Вставьте разный текст в зависимости от значения поля.
+merge.flow.condition-field	Поле для проверки
+merge.flow.equals	Когда значение равно
+merge.flow.yes	Текст при совпадении
+merge.flow.no	Текст в остальных случаях
+merge.flow.kind-help	Выберите тип документа. Конверты и наклейки также меняют разметку документа.
+merge.flow.combine	Группировка документов
+merge.flow.one-file	Объединить в один файл
+merge.flow.separate-file	Создать файл для каждого получателя
+merge.flow.output-location	Место сохранения или принтер выбираются в следующем окне.
+merge.flow.column-number	Столбец {n}
+merge.flow.data	Данные
+merge.flow.unsupported	Выберите файл получателей XLSX, CSV, TSV, XLS или XLSM.
+merge.flow.invalid-data	Имена столбцов должны быть уникальными и непустыми, а получателей должно быть не меньше одного.
+merge.flow.filter-simple-help	Выберите поле и условие сравнения, затем введите значение. Оставьте поле пустым, чтобы очистить фильтр.
+merge.flow.contains	Содержит
+merge.flow.exact	Равно
+merge.flow.filter-value	Значение для поиска
+merge.review.fields-list	Поля слияния для вставки
+merge.review.row-number	Получатель {n}
+merge.review.no-issues	Проблем с полями слияния не найдено.
+merge.review.issue-count	Элементов для проверки: {n}
+merge.review.empty-field	{name}: поле {field} пусто
+merge.review.missing-field	Поле «{field}» отсутствует в списке получателей
+merge.review.more-issues	Остались пустые поля. Проверьте список получателей.
+merge.review.continue-empty	Вывести с пустыми полями
+merge.review.fix-missing	Выберите элемент, чтобы просмотреть документ и исправить поле или список получателей.
+merge.review.actual-output	Этот вывод: получателей {n}
+merge.review.more-recipients	и еще {n}
+merge.review.invalid-range	Введите корректные начальную и конечную позиции в пределах выбранного списка получателей.
+merge.review.output-range	Получатели для вывода (позиции в целевом списке)
+merge.review.current-recipient	Текущий получатель: {name}
+merge.review.all-view	Показать все
+merge.review.targets-view	Только целевые
+merge.review.filtered-out	Отфильтровано
+merge.review.included	Включен
+merge.review.excluded	Исключен
+merge.review.target	Цель
+merge.review.edit-row	Изменить этого получателя
+merge.review.delete-row	Удалить этого получателя
+merge.review.move-up	Переместить получателя вверх
+merge.review.move-down	Переместить получателя вниз
+merge.review.drag-row	Перетащите, чтобы изменить порядок получателей
+merge.review.recipient-help	Отмеченные получатели будут выведены. Очистите фильтр, чтобы вернуть получателей, исключенных его условиями.
+merge.review.recipients-title	Изменение списка получателей
+merge.review.clear-filter	Очистить фильтр
+merge.review.list-counts	Показано {shown} · Целевых {target} · Всего {total}
+merge.review.select-visible	Включить показанных получателей
+merge.review.clear-visible	Исключить показанные цели
+merge.review.header-row	Использовать первую строку диапазона импорта как заголовки
+merge.review.import-advanced	Изменить диапазон и заголовки…
+merge.review.import-range-help	Строки и столбцы нумеруются с 1 по исходному файлу. Примените диапазон, чтобы обновить предварительный просмотр.
+merge.review.start-row	Первая строка
+merge.review.end-row	Последняя строка
+merge.review.start-column	Первый столбец
+merge.review.end-column	Последний столбец
+merge.review.apply-range	Применить диапазон
+merge.review.rename-headers	Изменить имена заголовков
+merge.review.invalid-headers	Исправьте пустые или повторяющиеся имена заголовков.
+merge.review.invalid-import-range	Введите корректный диапазон строк и столбцов в пределах файла.
+merge.review.save-list	Сохранить список получателей как XLSX…
+merge.review.copy-help	Вы редактируете импортированную копию. Исходный файл не изменен.
+merge.review.resume-help	Сохраните изменения списка получателей в XLSX и загрузите его в следующий раз. Сохраняются значения всех строк; фильтры и выбор включения — нет.
+merge.review.list-saved	Список получателей сохранен как XLSX.
+merge.review.kind-help	Выберите тип документа. Конверты и наклейки заменяют текст текущего документа.
+merge.review.replace-warning	Это удалит весь текущий текст и заменит его разметкой конверта или наклейки. Изменением размера бумаги дело не ограничивается. После применения можно отменить действие.
+merge.review.replace-ack	Заменить текст текущего документа
+merge.review.replace-action	Заменить текст и применить
+merge.review.resume-short	Получатели не сохраняются в документе. Сохраните как XLSX и загрузите его, чтобы продолжить позже.
+merge.review.select-all-header	Выбрать всех показанных получателей
+
+docx.list.define-style.text-example	Например, префикс «Глава» и суффикс «:» дают «Глава 1:», «Глава 2:» и т. д.
+
+shape.effects.basic	Основные
+shape.effects.decoration	Оформление
+shape.effects.gradient-angle	Угол
+shape.effects.stop-position	Положение остановки
+shape.effects.stop-color	Цвет остановки
+shape.effects.shadow-color	Цвет
+shape.effects.shadow-transparency	Прозрачность
+shape.effects.shadow-size	Размер
+shape.effects.shadow-blur	Размытие
+shape.effects.shadow-angle	Угол
+shape.effects.shadow-distance	Расстояние
+shape.effects.glow-color	Цвет
+shape.effects.glow-transparency	Прозрачность
+shape.effects.glow-size	Размер
+shape.effects.soft-size	Ширина
+shape.effects.reflection-transparency	Прозрачность
+shape.effects.reflection-size	Размер
+shape.effects.reflection-blur	Размытие
+shape.effects.reflection-distance	Расстояние
+shape.effects.remove-stop	Удалить остановку
+shape.effects.enable-0	Включить градиент
+shape.effects.enable-1	Включить тень
+shape.effects.enable-2	Включить свечение
+shape.effects.enable-3	Включить мягкие края
+shape.effects.enable-4	Включить отражение
+
+docx.find.replace-next	Заменить текущее совпадение и найти следующее
+docx.quick-parts.tab.parts	Части
+docx.quick-parts.tab.properties	Свойства
+docx.quick-parts.tab.fields	Поля
+docx.selection-pane.object-number	Объект {number}
+docx.selection-pane.object-name	Объект
+
+docx.fit-text.title	Вписать текст
+docx.fit-text.width	Ширина
+docx.fit-text.characters	симв.
+docx.fit-text.no-selection	Выделения нет. Выделите текст и повторите попытку.
+docx.align.distribute-line	По распределению (строка)
+docx.tate-chu-yoko.fit-line	Вписать в строку
+_docx.tab-leader-hyphen	Дефисы
+_docx.tab-leader-underscore	Подчеркивания
+_docx.tab-leader-heavy	Жирная линия
+_docx.tab-leader-middle-dot	Средние точки
+_docx.tab-bar	Вертикальная черта
+_docx.tab-num	Список
+docx.marks.page-break	Разрыв страницы
+docx.marks.column-break	Разрыв колонки
+docx.header-footer.close	Закрыть колонтитулы
+docx.view.marks.optional-hyphens	Необязательные переносы
+docx.view.marks.anchors	Якоря объектов
+docx.page-setup.tab-other	Разметка
+docx.page-setup.columns	Колонки
+docx.page-setup.columns-unit	колонок
+docx.page-setup.grid-spec	Сетка
+docx.page-setup.grid-default	Без сетки
+docx.page-setup.grid-lines	Только линейная сетка
+docx.page-setup.grid-lines-chars	Линейная и символьная сетка
+docx.page-setup.grid-snap	Бланк рукописи (привязка к символам)
+docx.page-setup.orientation	Ориентация
+docx.page-setup.paper-kind	Размер бумаги
+docx.page-setup.paper-a5	A5 (148 x 210 мм)
+docx.page-setup.paper-b4	B4 (257 x 364 мм)
+docx.page-setup.paper-legal	Legal (8,5 x 14 дюймов)
+docx.page-setup.paper-custom	Пользовательский
+docx.page-setup.apply-to	Применить к
+docx.page-setup.apply-all	Весь документ
+docx.page-setup.apply-section	Этот раздел
+docx.page-setup.bad-columns	Введите целое число колонок от 1 до 12.
+docx.page-setup.bad-char-pitch	Введите шаг символов больше 0.
+docx.page-setup.genko-style	Стиль бланка рукописи
+docx.page-setup.genko-none	Без бланка рукописи
+docx.page-setup.genko-grid	Бланк рукописи с клетками
+docx.page-setup.genko-underline	Бланк рукописи с линиями
+docx.page-setup.genko-frame	Бланк рукописи с внешней рамкой
+docx.page-setup.genko-color	Цвет линий
+docx.page-setup.genko-color-green	Зеленый
+docx.page-setup.genko-color-black	Черный
+docx.page-setup.genko-color-red	Красный
+docx.page-setup.genko-color-blue	Синий
+docx.page-setup.genko-color-gray	Серый
+docx.font-panel.nothing-changed	Нет изменений для применения.
+docx.paragraph-panel.nothing-changed	Нет изменений для применения.
+docx.edit-blocked.protected	Документ защищен (или помечен как окончательный, только для чтения), поэтому это изменение невозможно.
+docx.style-panel.east-asian-font	Восточноазиатский
+docx.style-panel.latin-font	Латиница
+docx.style-panel.theme-body-latin	+Основной текст
+docx.style-panel.theme-heading-latin	+Заголовки
+docx.style-panel.theme-body-east-asian	+Основной текст (азиатский)
+docx.style-panel.theme-heading-east-asian	+Заголовки (азиатский)
+docx.odt-unkept.headers	колонтитулы
+docx.odt-unkept.notes	сноски и концевые сноски
+docx.odt-unkept.comments	примечания
+docx.odt-unkept.shapes	фигуры и надписи
+docx.odt-unkept.layout	параметры страницы, отступы и интервалы абзацев, нумерацию, границы и ширину таблиц
+docx.odt-unkept.controls	элементы управления формы и содержимого (флажки, раскрывающиеся списки и др.; то, что они показывают, остаётся текстом)
+docx.odt-unkept.table-styles	стили таблиц (оформление строк заголовка и полос; таблицы сохраняют свой вид)

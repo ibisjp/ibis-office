@@ -11,7 +11,7 @@ use gpui_kit::component::v_flex;
 use gpui_kit::*;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// Which page the view edits.
@@ -39,7 +39,7 @@ pub(crate) struct NotesFormat {
 }
 
 #[ibis_office_macros::editor_ext(NotesFormatExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// The view of the notes page, the notes master or the handout master, while it is open (the presentation's state has it).
     fn notes_format(&self) -> Option<&NotesFormat> {
         self.pptx()?.notes_format.as_ref()
@@ -97,7 +97,7 @@ impl SlideEditor {
         };
         let bytes = match source.save(self.presentation(), ibis_formats::SaveOptions::default()) {
             Ok(bytes) => bytes,
-            Err(err) => return self.set_status(crate::shell::i18n::format("file.save-failed", &[("error", &err)]), cx),
+            Err(err) => return self.tell_save_failure(&err.to_string(), cx),
         };
         let slide_index = self.presentation().slide_index(self.current_slide).unwrap_or(0);
         let built = match kind {

@@ -29,7 +29,7 @@
 use gpui_kit::*;
 use ibis_doc_model::{Command, EmuRect, Fill, Placeholder, Rgb, Shape, ShapeGroup, ShapeId, ShapeKind, Stroke};
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 
 /// Kinds of SmartArt layouts available for insertion.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -245,7 +245,7 @@ fn union_rect(a: EmuRect, b: EmuRect) -> EmuRect {
     EmuRect::new(x, y, right - x, bottom - y)
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The selected SmartArt graphic's frame and the shapes drawn for it.
     fn selected_diagram(&self) -> Option<(ShapeId, Vec<Shape>)> {
         let selected = self.selected_shapes();
@@ -788,10 +788,10 @@ impl SlideEditor {
 
 /// Helper function to parse SmartArt kind and color style from group name.
 pub fn smartart_info_from_group_name(name: &str) -> Option<(SmartArtKind, SmartArtColorStyle)> {
-    SlideEditor::smartart_info_from_group_name(name)
+    BaseEditor::smartart_info_from_group_name(name)
 }
 
-impl SlideEditor {
+impl BaseEditor {
 
     /// レイアウト変更 (PPTX-SMART-013): 既存テキスト・枠サイズを維持して別の SmartArt プリセットへ変換。
     pub fn change_smartart_layout(&mut self, new_kind: SmartArtKind, cx: &mut Context<Self>) {

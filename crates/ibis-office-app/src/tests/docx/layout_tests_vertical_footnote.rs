@@ -55,6 +55,7 @@ fn glyphs(page: &Page) -> Vec<Glyph> {
 #[test]
 #[ignore = "a tool: needs IBIS_VFN_FILE"]
 fn dump_vertical_footnotes() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let Ok(file) = std::env::var("IBIS_VFN_FILE") else { return };
     let page: usize = std::env::var("IBIS_VFN_PAGE").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
     let pages = laid_out(&file);
@@ -98,6 +99,7 @@ fn note_columns(gs: &[Glyph], limit: f32) -> Vec<f32> {
 /// vertical rule 144.02 pt long from the top margin, in the column right of the first line (the line's origin + 18.36 pt).
 #[test]
 fn the_notes_of_a_vertical_page_are_at_its_left_and_the_separator_is_a_vertical_rule() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("vertical-footnote-base.docx");
     let page = &pages.pages[0];
     let gs = glyphs(page);
@@ -119,6 +121,7 @@ fn the_notes_of_a_vertical_page_are_at_its_left_and_the_separator_is_a_vertical_
 /// of the column's origin, and it takes half its size (3.24 pt): the kana after it starts where it ends, with no quarter em between Japanese and a digit.
 #[test]
 fn the_reference_mark_of_a_vertical_line_is_turned_and_takes_half_its_size() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("vertical-footnote-base.docx");
     let gs = glyphs(&pages.pages[0]);
     let marks: Vec<&Glyph> = gs.iter().filter(|g| (g.size - 6.5).abs() < 0.01 && g.x > 200.0).collect();
@@ -139,6 +142,7 @@ fn the_reference_mark_of_a_vertical_line_is_turned_and_takes_half_its_size() {
 /// its width to the notes; the rest go on at the left of the next page (17 lines, 14 columns of text) with the separator again, the same length, from the top margin.
 #[test]
 fn a_note_longer_than_the_page_goes_on_at_the_next_pages_left_with_its_separator() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("vertical-footnote-continue.docx");
     assert_eq!(pages.pages.len(), 3, "three pages");
     let body_columns = |page: &Page| -> usize {
@@ -163,6 +167,7 @@ fn a_note_longer_than_the_page_goes_on_at_the_next_pages_left_with_its_separator
 /// 4 lines thick: the separator is right of the first line as with one column, and the text's last column is at the area's edge (Word: 142.4 pt, past 139.76).
 #[test]
 fn the_notes_of_a_two_column_vertical_section_run_in_its_two_columns() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("vertical-footnote-cols2.docx");
     let page = &pages.pages[0];
     let gs = glyphs(page);
@@ -180,6 +185,7 @@ fn the_notes_of_a_two_column_vertical_section_run_in_its_two_columns() {
 /// `vertical-footnote-endnote.docx` (`lowerRoman`, turned).
 #[test]
 fn notes_beneath_the_text_and_end_notes_follow_the_texts_last_column() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for file in ["vertical-footnote-beneath.docx", "vertical-footnote-endnote.docx"] {
         let pages = laid_out(file);
         let page = &pages.pages[0];
@@ -199,6 +205,7 @@ fn notes_beneath_the_text_and_end_notes_follow_the_texts_last_column() {
 /// plus the ascent of its size (77.16 = 72 + 0.859 × 6.0), and the note's text starts after the number's em and a space (91.58 for its first character's origin).
 #[test]
 fn kanji_and_circled_numbers_of_notes_stand_upright() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for (file, first) in [("vertical-footnote-kanji.docx", '一'), ("vertical-footnote-circ.docx", '①')] {
         let pages = laid_out(file);
         let gs = glyphs(&pages.pages[0]);
@@ -220,6 +227,7 @@ fn kanji_and_circled_numbers_of_notes_stand_upright() {
 /// the separator's column is not (14.1 pt): the separator 168.62 pt, the first line's origin 147.98.
 #[test]
 fn the_notes_of_a_grid_page_are_on_the_grid_and_the_separator_is_not() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("vertical-footnote-grid.docx");
     let page = &pages.pages[0];
     let lines = note_columns(&glyphs(page), 200.0);
@@ -234,6 +242,7 @@ fn the_notes_of_a_grid_page_are_on_the_grid_and_the_separator_is_not() {
 /// ignores them there: Arabic numbers (turned), and the notes at the page's left (the separator 145.82 pt).
 #[test]
 fn the_notes_format_and_place_of_settings_xml_are_not_words() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("vertical-footnote-kanji-in-settings.docx");
     let gs = glyphs(&pages.pages[0]);
     let number = gs.iter().find(|g| g.size < 6.1 && g.x < 200.0).expect("a number");
@@ -249,6 +258,7 @@ fn the_notes_format_and_place_of_settings_xml_are_not_words() {
 /// and the text starts there: no quarter em between it and a Japanese character (the note's mark, as the mark in the text).
 #[test]
 fn a_note_of_smaller_text_after_a_mark_of_larger_text_takes_the_marks_room() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("vertical-footnote-mixed-size.docx");
     let page = &pages.pages[0];
     let gs = glyphs(page);
@@ -264,6 +274,7 @@ fn a_note_of_smaller_text_after_a_mark_of_larger_text_takes_the_marks_room() {
 /// of its line, the centre of the box 0.35 of that size from the baseline, not 0.35 of its own size (which put the 9 pt character 0.61 pt left, 78.43).
 #[test]
 fn an_upright_character_of_a_line_stands_by_the_largest_size_of_the_line() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("vertical-footnote-mixed-size.docx");
     let gs = glyphs(&pages.pages[0]);
     let first = gs.iter().find(|g| g.c == 'さ').expect("the note's first character");

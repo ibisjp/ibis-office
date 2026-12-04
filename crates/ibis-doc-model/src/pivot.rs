@@ -233,6 +233,7 @@ impl PivotFilter {
                     if self.top { y.partial_cmp(&x) } else { x.partial_cmp(&y) }.unwrap_or(std::cmp::Ordering::Equal)
                 });
                 let total: f64 = order.iter().map(|&i| values[i].unwrap_or(0.0)).sum();
+                // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
                 let mut keep = vec![false; values.len()];
                 let mut running = 0.0;
                 for (k, &i) in order.iter().enumerate() {
@@ -249,6 +250,7 @@ impl PivotFilter {
                 }
                 keep
             }
+            // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
             _ => vec![true; values.len()],
         }
     }
@@ -1040,6 +1042,7 @@ impl PivotTable {
 
     /// The column of the data holding field `f`: by its name among the
     /// headings, else its place. (Returns None for calculated fields).
+    // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
     fn data_column(&self, f: usize, data: &PivotData) -> Option<usize> {
         let field = self.fields.get(f)?;
         if field.formula.is_some() {
@@ -2102,10 +2105,23 @@ fn cell_value_matches(val: &CellValue, query: &str) -> bool {
     }
 }
 
+/// The most cells of a pivot table's source range that are made into records blank or not (a sheet has 17,179,869,184; the cells of a sheet in memory are far fewer).
+const MAX_SOURCE_CELLS: u64 = 16 << 20;
+
 /// The data of `range` on `sheet`: its first row the headings, the rest the
 /// records.
 pub fn source_data(sheet: &crate::sheet::Sheet, range: CellRange) -> PivotData {
+    // A range of a hostile file (`A1:XFD1048576`) is 17,000,000,000 cells: past `MAX_SOURCE_CELLS` the range ends where the sheet's cells do (the blank records after them are not made).
+    let mut range = range;
+    let cells = (range.last_row - range.first_row + 1) as u64 * (range.last_column - range.first_column + 1) as u64;
+    if cells > MAX_SOURCE_CELLS {
+        let whole = range;
+        let inside = |c: &&crate::sheet::SheetCell| (whole.first_row..=whole.last_row).contains(&c.row) && (whole.first_column..=whole.last_column).contains(&c.column);
+        range.last_row = sheet.cells.iter().filter(inside).map(|c| c.row).max().unwrap_or(whole.first_row);
+        range.last_column = sheet.cells.iter().filter(inside).map(|c| c.column).max().unwrap_or(whole.first_column);
+    }
     let width = (range.last_column - range.first_column + 1) as usize;
+    // limit-ok: at most MAX_SOURCE_CELLS cells (the range is cut to the cells of the sheet above) 
     let mut grid: Vec<Vec<CellValue>> = vec![vec![CellValue::Empty; width]; (range.last_row - range.first_row + 1) as usize];
     for c in &sheet.cells {
         if (range.first_row..=range.last_row).contains(&c.row) && (range.first_column..=range.last_column).contains(&c.column) {
@@ -2923,6 +2939,7 @@ impl PivotTable {
 }
 
 fn eval_calc_expr(expr: &ibis_calc::formula::Expr, fields: &std::collections::HashMap<String, f64>) -> Result<f64, CellError> {
+    let Some(_depth) = crate::depth::Depth::enter() else { return Err(CellError::Value) };
     use ibis_calc::formula::{BinaryOp, Expr};
     match expr {
         Expr::Number(n) => Ok(*n),

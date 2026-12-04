@@ -21,7 +21,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use crate::chrome::{ActionButtonKind, ActionDefinition, SidebarPanel, action_bar};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::i18n::{format as i18n_format, text};
 use crate::palette::rgb;
 
@@ -91,7 +91,7 @@ pub(crate) type CommentBounds = Rc<std::cell::RefCell<std::collections::BTreeMap
 /// A delete waiting for the answer of the question (the editor shows it as a message box).
 pub struct PendingDelete {
     pub ui: CommentBounds,
-    pub confirm: Rc<dyn Fn(&mut SlideEditor, &mut Context<SlideEditor>)>,
+    pub confirm: Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>,
 }
 
 /// What a format gives the comments' panel. Everything takes the editor: the format's state and
@@ -100,42 +100,42 @@ pub trait CommentFormat: 'static {
     /// Where a new comment goes: a text range, a shape, a cell.
     type Anchor: Clone + PartialEq + 'static;
 
-    fn state(editor: &SlideEditor) -> Option<&CommentPanelState<Self::Anchor>>;
-    fn state_mut(editor: &mut SlideEditor) -> Option<&mut CommentPanelState<Self::Anchor>>;
+    fn state(editor: &BaseEditor) -> Option<&CommentPanelState<Self::Anchor>>;
+    fn state_mut(editor: &mut BaseEditor) -> Option<&mut CommentPanelState<Self::Anchor>>;
     /// Keep the state as the format's open panel (and close the panels it replaces).
-    fn install(editor: &mut SlideEditor, state: CommentPanelState<Self::Anchor>);
+    fn install(editor: &mut BaseEditor, state: CommentPanelState<Self::Anchor>);
     /// Close the panels that cannot show with this one.
-    fn close_others(editor: &mut SlideEditor);
+    fn close_others(editor: &mut BaseEditor);
     /// The panel closed.
-    fn close(editor: &mut SlideEditor);
+    fn close(editor: &mut BaseEditor);
 
     /// The threads in the order to list them.
-    fn threads(editor: &SlideEditor) -> Vec<CommentThread>;
+    fn threads(editor: &BaseEditor) -> Vec<CommentThread>;
     /// The thread to mark: the user's choice, else the one at the caret, cell or selection.
-    fn active_thread(editor: &SlideEditor) -> Option<String>;
+    fn active_thread(editor: &BaseEditor) -> Option<String>;
     /// The words above the field for a new comment on `anchor`.
-    fn new_prompt(editor: &SlideEditor, anchor: Option<&Self::Anchor>) -> SharedString;
+    fn new_prompt(editor: &BaseEditor, anchor: Option<&Self::Anchor>) -> SharedString;
     /// The words in the place of the field while it is not for anything (None: nothing).
     fn idle_hint() -> Option<&'static str> { None }
     /// What the field is for when the panel opens at `anchor`.
-    fn open_target(_editor: &SlideEditor, anchor: Option<&Self::Anchor>) -> Option<CommentTarget> {
+    fn open_target(_editor: &BaseEditor, anchor: Option<&Self::Anchor>) -> Option<CommentTarget> {
         anchor.map(|_| CommentTarget::New)
     }
     /// What the field is for after a post or a cancel.
-    fn rest_target(_editor: &SlideEditor) -> Option<CommentTarget> { None }
+    fn rest_target(_editor: &BaseEditor) -> Option<CommentTarget> { None }
     /// What the field is for while the state says nothing (a format whose field follows the selection, as the
     /// cell of a workbook does).
-    fn live_target(_editor: &SlideEditor) -> Option<CommentTarget> { None }
+    fn live_target(_editor: &BaseEditor) -> Option<CommentTarget> { None }
     /// Where a new comment goes now, when that follows the selection (it wins over the state's anchor).
-    fn anchor_now(_editor: &SlideEditor) -> Option<Self::Anchor> { None }
+    fn anchor_now(_editor: &BaseEditor) -> Option<Self::Anchor> { None }
 
-    fn add(editor: &mut SlideEditor, anchor: &Self::Anchor, text: &str, cx: &mut Context<SlideEditor>) -> bool;
-    fn reply(editor: &mut SlideEditor, thread: &str, text: &str, cx: &mut Context<SlideEditor>) -> bool;
-    fn edit(editor: &mut SlideEditor, thread: &str, post: &str, text: &str, cx: &mut Context<SlideEditor>) -> bool;
-    fn set_resolved(editor: &mut SlideEditor, thread: &str, resolved: bool, cx: &mut Context<SlideEditor>);
-    fn delete(editor: &mut SlideEditor, thread: &str, cx: &mut Context<SlideEditor>);
+    fn add(editor: &mut BaseEditor, anchor: &Self::Anchor, text: &str, cx: &mut Context<BaseEditor>) -> bool;
+    fn reply(editor: &mut BaseEditor, thread: &str, text: &str, cx: &mut Context<BaseEditor>) -> bool;
+    fn edit(editor: &mut BaseEditor, thread: &str, post: &str, text: &str, cx: &mut Context<BaseEditor>) -> bool;
+    fn set_resolved(editor: &mut BaseEditor, thread: &str, resolved: bool, cx: &mut Context<BaseEditor>);
+    fn delete(editor: &mut BaseEditor, thread: &str, cx: &mut Context<BaseEditor>);
     /// Go to the thread's place in the body (select the range, the shape, the cell).
-    fn goto(editor: &mut SlideEditor, thread: &str, cx: &mut Context<SlideEditor>);
+    fn goto(editor: &mut BaseEditor, thread: &str, cx: &mut Context<BaseEditor>);
 }
 
 // ----- Words and times -----------------------------------------------------------------------
@@ -150,9 +150,15 @@ pub fn comment_date_label(raw: &str) -> String {
         return raw.to_string();
     }
     let (y, m, day) = (d[0], d[1], d[2]);
+    // Japanese writes year first and English month first; any other language follows the region setting's order (K0129).
     let day_text = match crate::i18n::language() {
         crate::i18n::Language::English => format!("{m}/{day}/{y}"),
         crate::i18n::Language::Japanese => format!("{y}/{m}/{day}"),
+        _ => match crate::region_setting::from_setting().date_order {
+            ibis_calc::input::DateOrder::Mdy => format!("{m}/{day}/{y}"),
+            ibis_calc::input::DateOrder::Dmy => format!("{day}/{m}/{y}"),
+            _ => format!("{y}/{m}/{day}"),
+        },
     };
     let mut hm = time.split(':');
     match (hm.next().filter(|h| !h.is_empty()), hm.next()) {
@@ -182,7 +188,7 @@ pub fn is_own(author: &str) -> bool {
 // ----- The panel's life ----------------------------------------------------------------------
 
 impl<A> CommentPanelState<A> {
-    fn make<F: CommentFormat<Anchor = A>>(window: &mut Window, cx: &mut Context<SlideEditor>) -> Self {
+    fn make<F: CommentFormat<Anchor = A>>(window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
         let input = cx.new(|cx| TextareaState::new(window, cx).auto_grow(1, 8).placeholder(text("shell.comments.placeholder")));
         let subscription = cx.subscribe_in(&input, window, |this, input, event: &InputEvent, window, cx| {
             if let InputEvent::PressEnter { secondary, .. } = event
@@ -197,17 +203,17 @@ impl<A> CommentPanelState<A> {
 }
 
 /// What the field is for: the state's, else the format's live one.
-pub(crate) fn target_of<F: CommentFormat>(editor: &SlideEditor) -> Option<CommentTarget> {
+pub(crate) fn target_of<F: CommentFormat>(editor: &BaseEditor) -> Option<CommentTarget> {
     F::state(editor)?.target.clone().or_else(|| F::live_target(editor))
 }
 
 /// Where a new comment goes: the format's live place, else the state's.
-pub(crate) fn anchor_of<F: CommentFormat>(editor: &SlideEditor) -> Option<F::Anchor> {
+pub(crate) fn anchor_of<F: CommentFormat>(editor: &BaseEditor) -> Option<F::Anchor> {
     F::anchor_now(editor).or_else(|| F::state(editor).and_then(|s| s.anchor.clone()))
 }
 
 /// Open the panel (挿入 > コメント): its field for a new comment on `anchor` (or what the format makes of it).
-pub fn open<F: CommentFormat>(editor: &mut SlideEditor, anchor: Option<F::Anchor>, window: &mut Window, cx: &mut Context<SlideEditor>) {
+pub fn open<F: CommentFormat>(editor: &mut BaseEditor, anchor: Option<F::Anchor>, window: &mut Window, cx: &mut Context<BaseEditor>) {
     // The others first: closing them may clear the format's panels with them.
     let had = F::state(editor).is_some();
     F::close_others(editor);
@@ -231,7 +237,7 @@ pub fn open<F: CommentFormat>(editor: &mut SlideEditor, anchor: Option<F::Anchor
 }
 
 /// The field's text written as what it is for (a new comment, an answer, a new text).
-pub fn send<F: CommentFormat>(editor: &mut SlideEditor, body: &str, window: &mut Window, cx: &mut Context<SlideEditor>) {
+pub fn send<F: CommentFormat>(editor: &mut BaseEditor, body: &str, window: &mut Window, cx: &mut Context<BaseEditor>) {
     let body = body.trim().to_string();
     let (target, anchor) = (target_of::<F>(editor), anchor_of::<F>(editor));
     let Some(target) = target else { return };
@@ -254,17 +260,17 @@ pub fn send<F: CommentFormat>(editor: &mut SlideEditor, body: &str, window: &mut
 }
 
 /// The field for an answer to `thread`.
-pub fn begin_reply<F: CommentFormat>(editor: &mut SlideEditor, thread: &str, window: &mut Window, cx: &mut Context<SlideEditor>) {
+pub fn begin_reply<F: CommentFormat>(editor: &mut BaseEditor, thread: &str, window: &mut Window, cx: &mut Context<BaseEditor>) {
     begin::<F>(editor, CommentTarget::Reply(thread.to_string()), "", window, cx);
 }
 
 /// The field for a new text of the post `post` of `thread`, with its text in it.
-pub(crate) fn begin_edit<F: CommentFormat>(editor: &mut SlideEditor, thread: &str, post: &str, window: &mut Window, cx: &mut Context<SlideEditor>) {
+pub(crate) fn begin_edit<F: CommentFormat>(editor: &mut BaseEditor, thread: &str, post: &str, window: &mut Window, cx: &mut Context<BaseEditor>) {
     let current = F::threads(editor).into_iter().find(|t| t.id == thread).and_then(|t| t.posts.into_iter().find(|p| p.id == post)).map(|p| p.text).unwrap_or_default();
     begin::<F>(editor, CommentTarget::Edit { thread: thread.to_string(), post: post.to_string() }, &current, window, cx);
 }
 
-fn begin<F: CommentFormat>(editor: &mut SlideEditor, target: CommentTarget, initial: &str, window: &mut Window, cx: &mut Context<SlideEditor>) {
+fn begin<F: CommentFormat>(editor: &mut BaseEditor, target: CommentTarget, initial: &str, window: &mut Window, cx: &mut Context<BaseEditor>) {
     if F::state(editor).is_none() {
         F::close_others(editor);
         let state = CommentPanelState::<F::Anchor>::make::<F>(window, cx);
@@ -283,7 +289,7 @@ fn begin<F: CommentFormat>(editor: &mut SlideEditor, target: CommentTarget, init
 }
 
 /// The field put away (キャンセル).
-pub(crate) fn cancel<F: CommentFormat>(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+pub(crate) fn cancel<F: CommentFormat>(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
     let rest = F::rest_target(editor);
     if let Some(state) = F::state_mut(editor) {
         state.target = rest;
@@ -293,7 +299,7 @@ pub(crate) fn cancel<F: CommentFormat>(editor: &mut SlideEditor, window: &mut Wi
 }
 
 /// Choose a thread in the panel and go to its place in the body.
-pub fn activate<F: CommentFormat>(editor: &mut SlideEditor, thread: &str, cx: &mut Context<SlideEditor>) {
+pub fn activate<F: CommentFormat>(editor: &mut BaseEditor, thread: &str, cx: &mut Context<BaseEditor>) {
     if let Some(state) = F::state_mut(editor) {
         state.active = Some(thread.to_string());
         // The user chose it here: it is where they are looking, no scrolling to it.
@@ -304,14 +310,14 @@ pub fn activate<F: CommentFormat>(editor: &mut SlideEditor, thread: &str, cx: &m
 }
 
 /// Ask before deleting `thread` (the message box of `render_delete_confirm`).
-pub fn ask_delete<F: CommentFormat>(editor: &mut SlideEditor, thread: &str, cx: &mut Context<SlideEditor>) {
+pub fn ask_delete<F: CommentFormat>(editor: &mut BaseEditor, thread: &str, cx: &mut Context<BaseEditor>) {
     let thread = thread.to_string();
     let ui = F::state(editor).map(|s| s.ui.clone()).unwrap_or_default();
     editor.comment_delete = Some(PendingDelete { ui, confirm: Rc::new(move |editor, cx| F::delete(editor, &thread, cx)) });
     cx.notify();
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The question before a comment is deleted (modal; Escape or キャンセル: no).
     pub(crate) fn render_delete_confirm(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let ui = self.comment_delete.as_ref().map(|p| p.ui.clone()).unwrap_or_default();
@@ -369,7 +375,7 @@ fn post_box() -> Div {
 }
 
 /// The comments' panel of format `F`: the field, the threads as cards, with their buttons.
-pub fn panel<F: CommentFormat>(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) -> Option<SidebarPanel> {
+pub fn panel<F: CommentFormat>(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
     let (input, ui) = { let st = F::state(editor)?; (st.input.clone(), st.ui.clone()) };
     let (target, anchor) = (target_of::<F>(editor), anchor_of::<F>(editor));
     // A new place (another cell was chosen in the body): the field for a new comment is at the top, so show the top.
@@ -555,7 +561,7 @@ fn post_menu<F: CommentFormat>(
     first: bool,
     done: bool,
     ui: &CommentBounds,
-    owner: &WeakEntity<SlideEditor>,
+    owner: &WeakEntity<BaseEditor>,
 ) -> Option<AnyElement> {
     let mut items: Vec<DropdownItem> = Vec::new();
     if post.editable {
@@ -622,7 +628,7 @@ fn field_box<F: CommentFormat>(
     input: &Entity<TextareaState>,
     ui: &CommentBounds,
     target: &Option<CommentTarget>,
-    cx: &mut Context<SlideEditor>,
+    cx: &mut Context<BaseEditor>,
 ) -> AnyElement {
     let id: FieldId = id.into();
     let editing = matches!(target, Some(CommentTarget::Edit { .. }));

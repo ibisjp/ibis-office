@@ -592,6 +592,8 @@ pub mod test_support {
     pub struct Server {
         pub port: u16,
         stop: Arc<AtomicBool>,
+        /// The requests the server has received so far (whatever the path).
+        hits: Arc<std::sync::atomic::AtomicUsize>,
     }
 
     impl Server {
@@ -602,12 +604,14 @@ pub mod test_support {
             let stop = Arc::new(AtomicBool::new(false));
             let routes: HashMap<String, Route> = routes.into_iter().map(|(p, r)| (p.to_string(), r)).collect();
             let flag = stop.clone();
+            let hits = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+            let counted = hits.clone();
             std::thread::spawn(move || {
                 while !flag.load(Ordering::SeqCst) {
                     match listener.accept() {
                         Ok((mut stream, _)) => {
                             stream.set_nonblocking(false).ok();
-                            let (routes, flag) = (routes.clone(), flag.clone());
+                            let (routes, flag, counted) = (routes.clone(), flag.clone(), counted.clone());
                             std::thread::spawn(move || {
                                 let mut request = Vec::new();
                                 let mut buf = [0u8; 1024];
@@ -617,6 +621,7 @@ pub mod test_support {
                                         Ok(n) => request.extend_from_slice(&buf[..n]),
                                     }
                                 }
+                                counted.fetch_add(1, Ordering::SeqCst);
                                 let line = String::from_utf8_lossy(&request).lines().next().unwrap_or("").to_string();
                                 let path = line.split_whitespace().nth(1).unwrap_or("/").to_string();
                                 match routes.get(&path) {
@@ -645,7 +650,12 @@ pub mod test_support {
                     }
                 }
             });
-            Server { port, stop }
+            Server { port, stop, hits }
+        }
+
+        /// How many requests the server has received.
+        pub fn requests(&self) -> usize {
+            self.hits.load(Ordering::SeqCst)
         }
 
         /// The address of `path` on this server.
@@ -739,6 +749,25 @@ mod tests {
             "{\"name_en\":\"Broken\",\"file\":\"b.ttf\",\"url\":\"https://x.example/b.ttf\"\n",
         ));
         assert_eq!(list.iter().map(|f| f.file.as_str()).collect::<Vec<_>>(), ["l.ttf"], "one font, the first of the same file name");
+    }
+
+    /// K0136: the published list offers Noto Sans CJK KR and Noto Serif CJK KR (SIL OFL 1.1, the Google/Adobe files as distributed, from github.com/notofonts/noto-cjk), in the form
+    /// of the BIZ UD entries (id, names, file, size, sha256, a Pages address and a licence address); a PC that has the family is not offered it (#233).
+    #[test]
+    fn the_list_offers_the_noto_cjk_korean_faces() {
+        let text = include_str!("../../../publish/docs/font-list.txt");
+        let list = parse_list_at(text, Some("https://raw.githubusercontent.com/ibisjp/ibis-office/main/docs/font-list.txt"));
+        for (id, name, file) in [("NotoSansCJKkr", "Noto Sans CJK KR", "NotoSansCJKkr-Regular.otf"), ("NotoSerifCJKkr", "Noto Serif CJK KR", "NotoSerifCJKkr-Regular.otf")] {
+            let e = list.iter().find(|e| e.id == id).unwrap_or_else(|| panic!("{id} is in the list"));
+            assert_eq!((e.name_en.as_str(), e.file.as_str(), e.license.as_str()), (name, file, "SIL OFL 1.1"));
+            assert!(e.size > 10_000_000, "the file's size is given: {}", e.size);
+            assert!(e.sha256.as_deref().is_some_and(|h| h.len() == 64 && h.bytes().all(|b| b.is_ascii_hexdigit())), "the sha256");
+            assert_eq!(e.url, format!("https://ibisjp.github.io/ibis-office/fonts/{id}/{file}"));
+            assert_eq!(e.license_url, format!("https://ibisjp.github.io/ibis-office/fonts/{id}/LICENSE"));
+            let has = |names: &[&str]| names.iter().map(|n| n.to_string()).collect::<std::collections::HashSet<_>>();
+            assert!(is_installed_on_pc(e, &has(&["Arial", name])), "{name} on the PC: not offered");
+            assert!(!is_installed_on_pc(e, &has(&["Arial", "Malgun Gothic"])), "{name} not on the PC: offered");
+        }
     }
 
     /// #233: a font the PC already has (by its family's name, English or Japanese) is not offered.
@@ -959,8 +988,9 @@ mod tests {
         #[test]
         fn the_list_in_the_repository_is_a_valid_list_and_starts_with_ipamj_mincho() {
             let list = parse_list(include_str!("../../../publish/docs/font-list.txt"));
-            // IPAmj Mincho, then the Digital Agency's Add Character_GJMincho (the characters MJ lacks, #158).
-            assert_eq!(list.len(), 4);
+            // IPAmj Mincho, then the Digital Agency's Add Character_GJMincho (the characters MJ lacks, #158), then the PDF stand-ins BIZ UDGothic / BIZ UDMincho
+            // and the Korean stand-ins Noto Sans / Serif CJK KR (K0136, #297): six lines.
+            assert_eq!(list.len(), 6);
             let b = list.iter().find(|e| e.id == PDF_FALLBACK_GOTHIC.0).unwrap();
             assert_eq!((b.file.as_str(), b.size, b.license.as_str()), (PDF_FALLBACK_GOTHIC.1, 4_667_380, "SIL OFL 1.1"));
             let b = list.iter().find(|e| e.id == PDF_FALLBACK_MINCHO.0).unwrap();

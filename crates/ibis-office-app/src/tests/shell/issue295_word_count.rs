@@ -9,19 +9,18 @@
 use super::Scenario;
 use ibis_office_docx::ext::*;
 
-/// C1 and C3 pass (C3 again since the -1 of c38 is read as Word's own value, 3c8f44977).
+/// C1, C2 and C3 pass (the lines: a page break and a section break take a line each, `help_panels::line_count_adjust`).
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
         ("shell::issue295_c1_the_issues_own_document_gives_words_numbers", c1_issue_document),
+        ("shell::issue295_c2_every_case_gives_words_numbers", c2_every_case),
         ("shell::issue295_c3_without_notes_gives_words_numbers", c3_without_notes),
     ]
 }
 
-/// C2 stays here while five documents differ from Word (c05, c14, c15, c16, c17).
+/// Nothing is left out.
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
-    vec![
-        ("shell::issue295_c2_every_case_gives_words_numbers", c2_every_case),
-    ]
+    Vec::new()
 }
 
 /// The eight numbers of Word's 文字カウント, in the dialog's order.
@@ -86,7 +85,7 @@ fn word_rows() -> Vec<(String, Counts)> {
 }
 
 fn word_rows_with(include_notes: &str) -> Vec<(String, Counts)> {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/wc295/word-counts.tsv");
+    let path = ibis_doc_model::test_fixture::require("editing/wc295/word-counts.tsv");
     let Ok(text) = std::fs::read_to_string(path) else { return Vec::new() };
     text.lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("id\t") && !l.is_empty())
@@ -102,7 +101,7 @@ fn word_rows_with(include_notes: &str) -> Vec<(String, Counts)> {
 
 /// C2: every document of `cases.tsv`, the eight numbers against Word's (the box checked). All differences are reported.
 fn c2_every_case() {
-    let cases = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/wc295/cases.tsv")).unwrap();
+    let cases = std::fs::read_to_string(ibis_doc_model::test_fixture::require("editing/wc295/cases.tsv")).unwrap();
     let ids: Vec<&str> = cases.lines().skip(1).filter_map(|l| l.split('\t').next()).collect();
     let word = word_rows();
     let missing: Vec<&&str> = ids.iter().filter(|i| !word.iter().any(|(w, _)| w == **i)).collect();

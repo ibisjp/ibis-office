@@ -22,7 +22,7 @@ use ibis_doc_model::{Command, Sheet, SheetCommand, SlideId};
 
 use super::paste_names::{Answer, Brought, NameSource};
 use crate::shell::chrome::{ActionButtonKind, ActionDefinition, Dropdown, DropdownItem, SidebarPanel};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::ext::*;
 
@@ -32,7 +32,7 @@ pub(crate) struct BookChoice {
     /// The name the workbook's window shows.
     pub(crate) name: String,
     /// The window's editor (`None` for the workbook of this window).
-    pub(crate) editor: Option<WeakEntity<SlideEditor>>,
+    pub(crate) editor: Option<WeakEntity<BaseEditor>>,
     /// The sheets that are shown: (their place among all the sheets, name).
     pub(crate) sheets: Vec<(usize, String)>,
     /// How many sheets the workbook has, the hidden ones too.
@@ -64,10 +64,10 @@ pub(crate) struct PendingSheet {
     /// The formulas to look for names in: the sheet's, and its own names (sheet scope), which all come along.
     pub(crate) formulas: Vec<String>,
     /// For a move: the workbook the sheet leaves, once it is here.
-    pub(crate) from: Option<(WeakEntity<SlideEditor>, SlideId)>,
+    pub(crate) from: Option<(WeakEntity<BaseEditor>, SlideId)>,
 }
 
-fn book_choice(editor: &SlideEditor, entity: Option<WeakEntity<SlideEditor>>) -> BookChoice {
+fn book_choice(editor: &BaseEditor, entity: Option<WeakEntity<BaseEditor>>) -> BookChoice {
     let name = editor.file_name.clone().map(|n| n.to_string()).unwrap_or_else(|| editor.workbook_display_name());
     let (sheets, total) = match editor.presentation().workbook.as_ref() {
         Some(wb) => (wb.sheets.iter().enumerate().filter(|(_, s)| s.slide.is_some()).map(|(i, s)| (i, s.name.clone())).collect(), wb.sheets.len()),
@@ -77,12 +77,12 @@ fn book_choice(editor: &SlideEditor, entity: Option<WeakEntity<SlideEditor>>) ->
 }
 
 /// The editors of the other workbooks open in the app's windows (the windows of this workbook are left out).
-pub(crate) fn other_workbooks(me: gpui::EntityId, workbook_id: u64, cx: &mut App) -> Vec<(AnyWindowHandle, Entity<SlideEditor>)> {
+pub(crate) fn other_workbooks(me: gpui::EntityId, workbook_id: u64, cx: &mut App) -> Vec<(AnyWindowHandle, Entity<BaseEditor>)> {
     let mut found = Vec::new();
     for &w in &cx.windows() {
         let Some(root) = w.downcast::<gpui_kit::component::Root>() else { continue };
         if let Ok(Some(entity)) = root.update(cx, |root, _, app| {
-            let entity = root.view().clone().downcast::<SlideEditor>().ok()?;
+            let entity = root.view().clone().downcast::<BaseEditor>().ok()?;
             if entity.entity_id() == me {
                 return None;
             }
@@ -96,7 +96,7 @@ pub(crate) fn other_workbooks(me: gpui::EntityId, workbook_id: u64, cx: &mut App
 }
 
 #[ibis_office_macros::editor_ext(SheetTransfer)]
-impl SlideEditor {
+impl BaseEditor {
     /// 移動またはコピー…: open the dialog for the current sheet.
     pub(crate) fn open_sheet_transfer(&mut self, cx: &mut Context<Self>) {
         if self.workbook_protection_refuses(cx) {
@@ -348,7 +348,7 @@ impl SlideEditor {
             .enumerate()
             .map(|(i, b)| {
                 let label = if i == 0 { format("xlsx.sheet-transfer.this-book", &[("name", &b.name)]).to_string() } else { b.name.clone() };
-                DropdownItem::new(label).checked(i == p.dest).on_select(std::rc::Rc::new(move |e: &mut SlideEditor, _, cx| e.set_sheet_transfer_book(i, cx)))
+                DropdownItem::new(label).checked(i == p.dest).on_select(std::rc::Rc::new(move |e: &mut BaseEditor, _, cx| e.set_sheet_transfer_book(i, cx)))
             })
             .collect();
         let book_label = if p.dest == 0 { format("xlsx.sheet-transfer.this-book", &[("name", &dest.name)]).to_string() } else { dest.name.clone() };
@@ -356,10 +356,10 @@ impl SlideEditor {
             .sheets
             .iter()
             .enumerate()
-            .map(|(i, (_, name))| DropdownItem::new(name.clone()).checked(i == p.before).on_select(std::rc::Rc::new(move |e: &mut SlideEditor, _, cx| e.set_sheet_transfer_before(i, cx))))
+            .map(|(i, (_, name))| DropdownItem::new(name.clone()).checked(i == p.before).on_select(std::rc::Rc::new(move |e: &mut BaseEditor, _, cx| e.set_sheet_transfer_before(i, cx))))
             .collect();
         let last = dest.sheets.len();
-        before_items.push(DropdownItem::new(text("xlsx.sheet-transfer.to-end")).checked(p.before == last).on_select(std::rc::Rc::new(move |e: &mut SlideEditor, _, cx| e.set_sheet_transfer_before(last, cx))));
+        before_items.push(DropdownItem::new(text("xlsx.sheet-transfer.to-end")).checked(p.before == last).on_select(std::rc::Rc::new(move |e: &mut BaseEditor, _, cx| e.set_sheet_transfer_before(last, cx))));
         let before_label = dest.sheets.get(p.before).map(|(_, n)| n.clone()).unwrap_or_else(|| text("xlsx.sheet-transfer.to-end").to_string());
         let copy = p.copy;
         let message = p.message.clone();
@@ -367,7 +367,7 @@ impl SlideEditor {
             .gap_3()
             .child(crate::shell::chrome::dropdown_row(text("xlsx.sheet-transfer.book"), Dropdown::new("sheet-transfer-book", book_label, book_items, &owner).fill_width()))
             .child(crate::shell::chrome::dropdown_row(text("xlsx.sheet-transfer.before"), Dropdown::new("sheet-transfer-before", before_label, before_items, &owner).fill_width()))
-            .child(crate::shell::chrome::checkbox_button("sheet-transfer-copy", text("xlsx.sheet-transfer.copy"), copy, false, cx.listener(move |e, _, _, cx| e.set_sheet_transfer_copy(!copy, cx))));
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("sheet-transfer-copy", text("xlsx.sheet-transfer.copy"), copy, false, cx.listener(move |e, _, _, cx| e.set_sheet_transfer_copy(!copy, cx)))]));
         body = body.children(crate::shell::chrome::panel_message(&message));
         let footer = crate::shell::chrome::action_bar()
             .action(ActionDefinition::new("sheet-transfer-ok", text("shell.action.ok"), ActionButtonKind::Primary).on_click(cx.listener(|e, _, _, cx| e.confirm_sheet_transfer(cx))))

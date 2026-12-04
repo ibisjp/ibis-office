@@ -76,22 +76,26 @@ fn check(face: &str, column: usize) {
 
 #[test]
 fn the_spaces_of_meiryo_go_by_its_en_dash_and_em_dash_as_word() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     check("meiryo", 0);
 }
 
 #[test]
 fn the_spaces_of_yu_mincho_go_by_its_en_dash_and_em_dash_as_word() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     check("yumincho", 1);
 }
 
 #[test]
 fn the_spaces_of_ms_p_mincho_go_by_its_en_dash_and_em_dash_as_word() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     check("mspmincho", 2);
 }
 
 /// Arial and Calibri (Word's XPS at 36 pt, em: U+2002 0.5561 / 0.4974, U+2003 1.0003 / 0.9063, U+2004 0.3333 / 0.3027): the EN DASH's and EM DASH's advance, a third of it, ...
 #[test]
 fn the_spaces_of_arial_and_calibri_go_by_their_dashes() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for (face, em) in [("arial", [0.5561f32, 1.0003, 0.3333, 0.2501, 0.1667]), ("calibri", [0.4974, 0.9063, 0.3027, 0.2268, 0.1512])] {
         for vertical in [false, true] {
             let got = advances(&format!("space-advance-{face}-{}.docx", if vertical { "v" } else { "h" }), vertical);

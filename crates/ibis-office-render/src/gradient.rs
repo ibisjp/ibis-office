@@ -68,6 +68,7 @@ pub fn color_at_mode(stops: &[GradientStop], t: f32, powerpoint: bool) -> Hsla {
 }
 
 /// `polygon` cut to the side of a line where `inside` is not negative.
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
 fn clip_half(polygon: &[Pt], inside: impl Fn(Pt) -> f32) -> Vec<Pt> {
     let mut out = Vec::with_capacity(polygon.len() + 4);
     for (i, &p) in polygon.iter().enumerate() {
@@ -80,6 +81,133 @@ fn clip_half(polygon: &[Pt], inside: impl Fn(Pt) -> f32) -> Vec<Pt> {
             let f = dp / (dp - dq);
             out.push((p.0 + (q.0 - p.0) * f, p.1 + (q.1 - p.1) * f));
         }
+    }
+    out
+}
+
+/// `polygon` (simple, not necessarily convex) cut to the side of a line where `inside` (an affine function) is not negative, as the separate polygons it falls into
+/// (`clip_half_multi` of one contour).
+#[cfg(test)]
+pub(crate) fn clip_half_all(polygon: &[Pt], inside: impl Fn(Pt) -> f32) -> Vec<Vec<Pt>> {
+    clip_half_multi(&[polygon.to_vec()], inside)
+}
+
+/// The contours of a shape (a glyph's outer contours and its holes, together) cut to the side of a line where `inside` (an affine function) is not negative, as the polygons
+/// the shape's part there is. Each contour cut alone (`clip_half`) leaves its parts joined by edges that run along the line twice, and a hole's piece lies on the outer
+/// contour's piece with its edges on the line over the outer's: poppler, which snaps such edges to pixels per piece, left a hair of the fill across the glyph's open places (the
+/// stripes over 文 in the PDF). The ends of the chains of the contours inside, sorted along the line, are the line's way through the shape in pairs: they close the chains
+/// into polygons that have the holes cut in, with no edge twice.
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
+pub(crate) fn clip_half_multi(contours: &[Vec<Pt>], inside: impl Fn(Pt) -> f32) -> Vec<Vec<Pt>> {
+    let one_piece = |contours: &[Vec<Pt>]| -> Vec<Vec<Pt>> { contours.iter().map(|c| clip_half(c, &inside)).filter(|c| c.len() >= 3).collect() };
+    // The way along the line: the line's direction, from the function's gradient.
+    let base = inside((0.0, 0.0));
+    let g = (inside((1.0, 0.0)) - base, inside((0.0, 1.0)) - base);
+    let along = |p: Pt| -g.1 * p.0 + g.0 * p.1;
+    let mut whole: Vec<Vec<Pt>> = Vec::new();
+    let mut chains: Vec<Vec<Pt>> = Vec::new();
+    for polygon in contours {
+        let n = polygon.len();
+        if n < 3 {
+            continue;
+        }
+        let d: Vec<f32> = polygon.iter().map(|&p| inside(p)).collect();
+        if d.iter().all(|&v| v >= 0.0) {
+            whole.push(polygon.clone());
+            continue;
+        }
+        if d.iter().all(|&v| v < 0.0) {
+            continue;
+        }
+        let cross = |i: usize| {
+            let (p, q) = (polygon[i], polygon[(i + 1) % n]);
+            let f = d[i] / (d[i] - d[(i + 1) % n]);
+            (p.0 + (q.0 - p.0) * f, p.1 + (q.1 - p.1) * f)
+        };
+        // The chains of the contour inside: from where it enters to where it leaves.
+        let start = (0..n).find(|&i| d[i] < 0.0 && d[(i + 1) % n] >= 0.0).unwrap_or(0);
+        let mut k = 0;
+        while k < n {
+            let i = (start + k) % n;
+            if d[i] < 0.0 && d[(i + 1) % n] >= 0.0 {
+                let mut chain = vec![cross(i)];
+                let mut j = (i + 1) % n;
+                let mut steps = k + 1;
+                loop {
+                    chain.push(polygon[j]);
+                    let next = (j + 1) % n;
+                    if d[next] < 0.0 {
+                        chain.push(cross(j));
+                        break;
+                    }
+                    j = next;
+                    steps += 1;
+                    if steps > n + 1 {
+                        return one_piece(contours);
+                    }
+                }
+                chains.push(chain);
+                k = steps;
+            } else {
+                k += 1;
+            }
+        }
+    }
+    let mut ends: Vec<(f32, usize, bool)> = Vec::new();
+    for (c, chain) in chains.iter().enumerate() {
+        ends.push((along(chain[0]), c, true));
+        ends.push((along(*chain.last().expect("a chain")), c, false));
+    }
+    ends.sort_by(|a, b| a.0.total_cmp(&b.0));
+    // Where each chain's entry and exit stand in the sorted order (`2 * chain + entry`).
+    let mut rank = vec![0usize; chains.len() * 2];
+    for (at, e) in ends.iter().enumerate() {
+        rank[2 * e.1 + usize::from(e.2)] = at;
+    }
+    let partner = |c: usize, entry: bool| -> Option<(usize, bool)> {
+        let other = ends.get(rank[2 * c + usize::from(entry)] ^ 1)?;
+        Some((other.1, other.2))
+    };
+    let mut done = vec![false; chains.len()];
+    let mut out = whole;
+    for c0 in 0..chains.len() {
+        if done[c0] {
+            continue;
+        }
+        let mut poly: Vec<Pt> = Vec::new();
+        let mut c = c0;
+        loop {
+            done[c] = true;
+            poly.extend(chains[c].iter().copied());
+            match partner(c, false) {
+                // The way along the line from this chain's exit comes to another chain's entry.
+                Some((next, true)) if next == c0 => break,
+                Some((next, true)) if !done[next] => c = next,
+                // The ends do not alternate (contours that cross): each contour on its own.
+                _ => return one_piece(contours),
+            }
+        }
+        if poly.len() >= 3 {
+            out.push(poly);
+        }
+    }
+    out
+}
+
+/// The contours of a shape cut to the inside of the convex polygon `clip` (`clip_half_multi` by each side: holes are cut into the polygons).
+pub(crate) fn clip_convex_multi(contours: &[Vec<Pt>], clip: &[Pt]) -> Vec<Vec<Pt>> {
+    let area: f32 = clip.iter().enumerate().map(|(i, a)| {
+        let b = clip[(i + 1) % clip.len()];
+        a.0 * b.1 - b.0 * a.1
+    }).sum();
+    let sign = if area >= 0.0 { 1.0 } else { -1.0 };
+    let mut out = contours.to_vec();
+    for (i, &a) in clip.iter().enumerate() {
+        if out.is_empty() {
+            break;
+        }
+        let b = clip[(i + 1) % clip.len()];
+        out = clip_half_multi(&out, |p| sign * ((b.0 - a.0) * (p.1 - a.1) - (b.1 - a.1) * (p.0 - a.0)));
     }
     out
 }
@@ -355,13 +483,8 @@ pub(crate) fn gradient_pieces(
                 let overlap = if color.a >= 1.0 { overlap } else { 0.0 };
                 let lo = t0 + step * i as f32;
                 let hi = if i + 1 == bands { t1 + overlap } else { lo + step + overlap };
-                let pieces = subpaths
-                    .iter()
-                    .map(|s| {
-                        let s = if i == 0 { s.clone() } else { clip_half(s, |p| t(p) - lo) };
-                        if i + 1 == bands { s } else { clip_half(&s, |p| hi - t(p)) }
-                    })
-                    .collect();
+                let parts = if i == 0 { subpaths.to_vec() } else { clip_half_multi(subpaths, |p| t(p) - lo) };
+                let pieces: Vec<Vec<Pt>> = if i + 1 == bands { parts } else { clip_half_multi(&parts, |p| hi - t(p)) };
                 paint(pieces, color);
             }
         }
@@ -441,10 +564,7 @@ pub(crate) fn gradient_pieces(
                         let overlap = if color.a >= 1.0 { overlap } else { 0.0 };
                         let lo = t0 + step * i as f32;
                         let hi = if i + 1 == bands { t1 + overlap } else { lo + step + overlap };
-                        let pieces = tile_subpaths
-                            .iter()
-                            .map(|s| clip_half(&clip_half(s, |p| t_proj(p) - lo), |p| hi - t_proj(p)))
-                            .collect();
+                        let pieces: Vec<Vec<Pt>> = clip_half_multi(&clip_half_multi(&tile_subpaths, |p| t_proj(p) - lo), |p| hi - t_proj(p));
                         paint(pieces, color);
                     }
                 }
@@ -499,7 +619,7 @@ pub(crate) fn gradient_pieces(
                             (lerp(inner.2, w, s), lerp(inner.3, h, s)),
                             (lerp(inner.0, 0.0, s), lerp(inner.3, h, s)),
                         ];
-                        subpaths.iter().map(|sub| clip_convex(sub, &rect)).collect()
+                        clip_convex_multi(subpaths, &rect)
                     }
                     GradientPath::Circle => {
                         // The last stop is on the circle through the box's
@@ -514,7 +634,7 @@ pub(crate) fn gradient_pieces(
                                 (c.0 + rx * a.cos(), c.1 + ry * a.sin())
                             })
                             .collect();
-                        subpaths.iter().map(|sub| clip_convex(sub, &ellipse)).collect()
+                        clip_convex_multi(subpaths, &ellipse)
                     }
                 };
                 paint(pieces, color);
@@ -526,7 +646,58 @@ pub(crate) fn gradient_pieces(
 
 #[cfg(test)]
 mod tests {
-    use super::{DocColor, GradientStop, clip_convex, clip_half, color_at};
+
+    // (Timing only: cargo test --release gradient_clip_timing -- --ignored --nocapture)
+    #[test]
+    #[ignore]
+    fn gradient_clip_timing() {
+        let contours: Vec<Vec<(f32, f32)>> = (0..300)
+            .map(|k| {
+                let (cx, cy) = ((k % 20) as f32 * 30.0, (k / 20) as f32 * 30.0);
+                (0..48).map(|i| { let a = i as f32 / 48.0 * std::f32::consts::TAU; (cx + 12.0 * a.cos() * (1.0 + 0.3 * (3.0 * a).sin()), cy + 12.0 * a.sin()) }).collect()
+            })
+            .collect();
+        let now = ibis_office_base::clock::Instant::now();
+        let mut n = 0;
+        for b in 0..256 {
+            let lo = b as f32 * 2.4;
+            let parts = super::clip_half_multi(&contours, |p| p.0 - lo);
+            n += super::clip_half_multi(&parts, |p| lo + 2.4 - p.0).len();
+        }
+        println!("multi: {:?} ({n} polygons)", now.elapsed());
+        let now = ibis_office_base::clock::Instant::now();
+        let mut m = 0;
+        for b in 0..256 {
+            let lo = b as f32 * 2.4;
+            for c in &contours {
+                let a = clip_half(c, |p| p.0 - lo);
+                m += clip_half(&a, |p| lo + 2.4 - p.0).len().min(1);
+            }
+        }
+        println!("single: {:?} ({m})", now.elapsed());
+    }
+
+    // A band across the notch of a U cuts it into two polygons, with no edge run twice along the band's side (which poppler draws as a hair).
+    #[test]
+    fn a_band_across_a_notch_leaves_separate_polygons() {
+        // A U: 0..6 wide, 0..6 high, with the notch 2..4 wide from the top down to y = 2.
+        let u = vec![(0.0, 0.0), (6.0, 0.0), (6.0, 6.0), (4.0, 6.0), (4.0, 2.0), (2.0, 2.0), (2.0, 6.0), (0.0, 6.0)];
+        let upper = clip_half_all(&u, |p| p.1 - 3.0);
+        assert_eq!(upper.len(), 2, "two arms: {upper:?}");
+        let area = |p: &Vec<(f32, f32)>| p.iter().enumerate().map(|(i, a)| { let b = p[(i + 1) % p.len()]; a.0 * b.1 - b.0 * a.1 }).sum::<f32>().abs() / 2.0;
+        let total: f32 = upper.iter().map(area).sum();
+        assert!((total - 2.0 * 2.0 * 3.0).abs() < 1e-3, "{total}");
+        assert!(upper.iter().all(|p| p.iter().all(|q| q.1 >= 3.0 - 1e-4)));
+        // A ring (an outer square and a hole the other way round): the band across the hole is two polygons that have no edge on the other's.
+        let ring = vec![vec![(0.0, 0.0), (6.0, 0.0), (6.0, 6.0), (0.0, 6.0)], vec![(2.0, 2.0), (2.0, 4.0), (4.0, 4.0), (4.0, 2.0)]];
+        let band = super::clip_half_multi(&super::clip_half_multi(&ring, |p| p.0 - 2.5), |p| 3.5 - p.0);
+        assert_eq!(band.len(), 2, "{band:?}");
+        assert!((band.iter().map(area).sum::<f32>() - 4.0).abs() < 1e-3, "the band of the ring is 1 wide and 6 - 2 high: {band:?}");
+        // The whole of it above the cut and none above it are not split.
+        assert_eq!(clip_half_all(&u, |p| p.1 + 1.0).len(), 1);
+        assert!(clip_half_all(&u, |p| p.1 - 7.0).is_empty());
+    }
+    use super::{DocColor, GradientStop, clip_convex, clip_half, clip_half_all, color_at};
     use gpui_kit::Rgba;
     use ibis_doc_model::Rgb;
 

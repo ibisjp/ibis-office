@@ -29,7 +29,7 @@ use std::rc::Rc;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 
 /// When a typed value is written to the document.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -45,10 +45,10 @@ pub struct FieldSpec<V: 'static> {
     pub id: &'static str,
     pub placeholder: &'static str,
     pub commit: Commit,
-    pub read: fn(&SlideEditor) -> V,
+    pub read: fn(&BaseEditor) -> V,
     pub show: fn(&V) -> String,
     pub parse: fn(&str) -> Option<V>,
-    pub write: fn(&mut SlideEditor, V, &mut Context<SlideEditor>),
+    pub write: fn(&mut BaseEditor, V, &mut Context<BaseEditor>),
 }
 
 /// One registered field, seen without its value type.
@@ -56,9 +56,9 @@ trait Entry {
     fn id(&self) -> &'static str;
     fn input(&self) -> &Entity<InputState>;
     /// Put the document's value in the field when it is not in step (the draft rule above).
-    fn sync(&self, editor: &SlideEditor, history_moved: bool, window: &mut Window, cx: &mut App);
+    fn sync(&self, editor: &BaseEditor, history_moved: bool, window: &mut Window, cx: &mut App);
     /// `None` when the field shows the document's value; else what is wrong.
-    fn check(&self, editor: &SlideEditor, cx: &App) -> Option<String>;
+    fn check(&self, editor: &BaseEditor, cx: &App) -> Option<String>;
 }
 
 struct TypedEntry<V: Clone + PartialEq + 'static> {
@@ -81,7 +81,7 @@ impl<V: Clone + PartialEq + 'static> Entry for TypedEntry<V> {
     fn input(&self) -> &Entity<InputState> {
         &self.input
     }
-    fn sync(&self, editor: &SlideEditor, history_moved: bool, window: &mut Window, cx: &mut App) {
+    fn sync(&self, editor: &BaseEditor, history_moved: bool, window: &mut Window, cx: &mut App) {
         let derived = (self.spec.read)(editor);
         let changed = history_moved || self.last.borrow().as_ref() != Some(&derived);
         *self.last.borrow_mut() = Some(derived.clone());
@@ -96,7 +96,7 @@ impl<V: Clone + PartialEq + 'static> Entry for TypedEntry<V> {
         let shown = (self.spec.show)(&derived);
         self.input.update(cx, |i, cx| i.set_value(shown, window, cx));
     }
-    fn check(&self, editor: &SlideEditor, cx: &App) -> Option<String> {
+    fn check(&self, editor: &BaseEditor, cx: &App) -> Option<String> {
         let derived = (self.spec.read)(editor);
         let text = self.input.read(cx).value().to_string();
         (!self.in_step(&text, &derived)).then(|| format!("{}: the field shows {:?}, the document has {:?}", self.spec.id, text, (self.spec.show)(&derived)))
@@ -121,10 +121,10 @@ impl SyncedFields {
     pub fn add<V: Clone + PartialEq + 'static>(
         &self,
         spec: FieldSpec<V>,
-        editor: &SlideEditor,
+        editor: &BaseEditor,
         subscriptions: &mut Vec<Subscription>,
         window: &mut Window,
-        cx: &mut Context<SlideEditor>,
+        cx: &mut Context<BaseEditor>,
     ) -> Entity<InputState> {
         let placeholder = spec.placeholder;
         let input = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
@@ -133,7 +133,7 @@ impl SyncedFields {
         input.update(cx, |i, cx| i.set_value(initial, window, cx));
         let entry = Rc::new(TypedEntry { spec, input: input.clone(), last: RefCell::new(Some(derived)) });
         let handler = entry.clone();
-        subscriptions.push(cx.subscribe_in(&input, window, move |this: &mut SlideEditor, input, event: &InputEvent, _, cx| {
+        subscriptions.push(cx.subscribe_in(&input, window, move |this: &mut BaseEditor, input, event: &InputEvent, _, cx| {
             let enter = matches!(event, InputEvent::PressEnter { .. });
             if !(enter || (handler.spec.commit == Commit::Typing && matches!(event, InputEvent::Change))) {
                 return;
@@ -155,7 +155,7 @@ impl SyncedFields {
     }
 
     /// Put the document's values in the fields (render of the panel; see the module comment for the draft rule).
-    pub fn sync(&self, editor: &SlideEditor, window: &mut Window, cx: &mut App) {
+    pub fn sync(&self, editor: &BaseEditor, window: &mut Window, cx: &mut App) {
         let entries: Vec<_> = self.entries.borrow().clone();
         // Undo and Redo move the history mark (a new edit moves it too, but that comes from a field that is in step).
         let mark = (editor.document.undo_len(), editor.document.can_redo());
@@ -184,7 +184,7 @@ impl SyncedFields {
 
     /// The invariant "every field shows the document's value" (for the scenarios): the fields that do not.
     #[allow(dead_code)]
-    pub fn mismatches(&self, editor: &SlideEditor, cx: &App) -> Vec<String> {
+    pub fn mismatches(&self, editor: &BaseEditor, cx: &App) -> Vec<String> {
         self.entries.borrow().iter().filter_map(|e| e.check(editor, cx)).collect()
     }
 

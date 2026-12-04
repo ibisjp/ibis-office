@@ -8,18 +8,18 @@
 use gpui_kit::*;
 
 use super::slideshow::{SLIDESHOW_CONTEXT, ShowKind};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 pub(crate) struct ShowView {
-    editor: Entity<SlideEditor>,
+    editor: Entity<BaseEditor>,
     kind: ShowKind,
     focus: FocusHandle,
     _follow: Subscription,
 }
 
 impl ShowView {
-    pub(crate) fn new(editor: Entity<SlideEditor>, kind: ShowKind, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub(crate) fn new(editor: Entity<BaseEditor>, kind: ShowKind, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
         // Whatever the show does (a slide, an animation, a frame of a video, the clock) is drawn here too.
@@ -31,7 +31,7 @@ impl ShowView {
 impl Render for ShowView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let kind = self.kind;
-        SlideEditor::begin_message_box_frame(window);
+        BaseEditor::begin_message_box_frame(window);
         let content = self.editor.update(cx, |editor, ecx| editor.render_slideshow_for(kind, window, ecx));
         div()
             .size_full()

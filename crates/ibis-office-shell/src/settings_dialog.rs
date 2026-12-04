@@ -7,41 +7,47 @@
 //! left pane's width is kept in the app's settings file: `settings.nav-width`). 一般 > 言語 chooses the UI's language (the
 //! system's, English or Japanese); every window shows it at once. The クイック アクセス ツール バー's commands are a reorderable
 //! table (rows dragged, a trash button per row) with an add button that opens the common searchable menu, centred in the dialog.
-use std::rc::Rc;
-
 use gpui_kit::component::scroll::ScrollbarMode;
 use gpui_kit::component::theme::Theme;
-use gpui_kit::component::{ActiveTheme as _, Icon, Sizable as _};
+use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use crate::chrome::data_table::{DataTable, ListState};
-use crate::chrome::dropdown::{ListSpec, ListWidth};
-use crate::chrome::virtual_table::{TableColumn, TableRow};
 use crate::chrome::{
-    BORDER, Dropdown, DropdownItem, FontDropdown, MenuEntry, MenuItem, SELECTED_ROW_BG, SidebarPanel, TEXT, action_button, checkbox_button, dropdown_row, icon, panel_note, section_heading,
+    BORDER, FontDropdown, MenuEntry, MenuItem, SELECTED_ROW_BG, SidebarPanel, TEXT, action_button, dropdown_row, panel_note, section_heading,
 };
 use crate::chrome::control_row;
-use crate::editor::SlideEditor;
+use crate::chrome::binding::{Binding, settings_checkbox, settings_choice, settings_number};
+use crate::editor::BaseEditor;
 use crate::i18n::{self, Language, LanguageSetting, text};
-use crate::icons::Material;
 use crate::palette::rgb;
 
 /// The categories on the left (the ids of their names).
-const CATEGORIES: [&str; 8] =
-    ["settings.general", "settings.save", "settings.trust", "settings.qat", "settings.cmyk", "settings.document", "settings.spreadsheet", "settings.presentation"];
+pub(crate) const CATEGORIES: [&str; 10] = [
+    "settings.general", "settings.save", "settings.trust", "settings.qat", "settings.cmyk", "settings.ai", "settings.associations", "settings.document", "settings.spreadsheet",
+    "settings.presentation",
+];
 /// The categories from this one on are the formats' (the others are the whole app's): the list leaves a gap before them.
-const FIRST_FORMAT_CATEGORY: usize = 5;
+const FIRST_FORMAT_CATEGORY: usize = 7;
+/// 拡張子の関連付け (K0106): the Explorer's thumbnails and previews; for Windows only (the others do not list it).
+pub const CATEGORY_ASSOCIATIONS: usize = 6;
+
+/// Whether the category is listed on this OS.
+pub fn category_listed(index: usize) -> bool {
+    index != CATEGORY_ASSOCIATIONS || crate::settings_associations::available()
+}
 /// The index of クイック アクセス ツール バー in [`CATEGORIES`].
-pub(crate) const CATEGORY_QAT: usize = 3;
+pub const CATEGORY_QAT: usize = 3;
 /// The index of CMYK のプロファイル in [`CATEGORIES`].
 pub const CATEGORY_CMYK: usize = 4;
 /// The index of スプレッドシート in [`CATEGORIES`].
-pub const CATEGORY_SPREADSHEET: usize = 6;
+/// The index of AI in [`CATEGORIES`] (設定 > AI: the AI接続情報, #229).
+pub const CATEGORY_AI: usize = 5;
+pub const CATEGORY_SPREADSHEET: usize = 8;
 /// The index of ドキュメント and of プレゼンテーション.
-pub(crate) const CATEGORY_DOCUMENT: usize = 5;
-pub(crate) const CATEGORY_PRESENTATION: usize = 7;
+pub(crate) const CATEGORY_DOCUMENT: usize = 7;
+pub(crate) const CATEGORY_PRESENTATION: usize = 9;
 
 /// The key of the left pane's width (px) in the app's settings file; an absent or unreadable value is [`NAV_WIDTH_DEFAULT`].
 pub(crate) const NAV_WIDTH_KEY: &str = "settings.nav-width";
@@ -50,7 +56,8 @@ pub(crate) const NAV_WIDTH_MIN: f32 = 120.;
 pub(crate) const NAV_WIDTH_MAX: f32 = 320.;
 /// The dialog's size when it opens (it can be moved and resized as the common dialogs are).
 pub(crate) const DIALOG_WIDTH: f32 = 720.;
-pub(crate) const DIALOG_HEIGHT: f32 = 480.;
+// 520 (it was 480): the list of the pages on the left fits at this height (K0147; at 480 the last pages were cut by 30 px).
+pub(crate) const DIALOG_HEIGHT: f32 = 520.;
 
 /// The left pane's width kept in the settings file, within its limits.
 pub(crate) fn nav_width() -> f32 {
@@ -60,6 +67,21 @@ pub(crate) fn nav_width() -> f32 {
 /// Keep the left pane's width (whole pixels) in the settings file.
 pub(crate) fn set_nav_width(width: f32) {
     crate::settings::set(NAV_WIDTH_KEY, &format!("{}", width.clamp(NAV_WIDTH_MIN, NAV_WIDTH_MAX).round() as i32));
+}
+
+/// The keys of the list of the pages that the window also binds (page down and page up are the slides' next and previous, home and end the line's): in this context they are the list's own, and the list's row is brought into view.
+pub(crate) const NAV_KEY_CONTEXT: &str = "SettingsNav";
+
+actions!(settings_nav, [SettingsNavPageDown, SettingsNavPageUp, SettingsNavHome, SettingsNavEnd]);
+
+/// The keys of the list of the pages (called with the dialog's own, `dialog::init`).
+pub(crate) fn bind_keys(cx: &mut App) {
+    cx.bind_keys([
+        KeyBinding::new("pagedown", SettingsNavPageDown, Some(NAV_KEY_CONTEXT)),
+        KeyBinding::new("pageup", SettingsNavPageUp, Some(NAV_KEY_CONTEXT)),
+        KeyBinding::new("home", SettingsNavHome, Some(NAV_KEY_CONTEXT)),
+        KeyBinding::new("end", SettingsNavEnd, Some(NAV_KEY_CONTEXT)),
+    ]);
 }
 
 /// What the dialog keeps while it is open (the editor's `settings`).
@@ -75,6 +97,15 @@ pub struct SettingsDialog {
     /// The CMYK profiles found in the OS's places (scanned when the category is first shown), and what the last choice said.
     pub cmyk_found: Option<Vec<crate::cmyk_profile::ProfileInfo>>,
     pub(crate) cmyk_message: Option<SharedString>,
+    /// The dialog AI接続情報編集 while it is open (it is drawn instead of the settings).
+    pub(crate) ai_edit: Option<crate::ai::settings_page::AiEdit>,
+    /// The AI接続情報 table: the focus its keys work under, and the row they are on.
+    pub(crate) ai_focus: FocusHandle,
+    pub(crate) ai_row: Option<usize>,
+    /// The scrolling of the left pane (the list of the pages) and of the right pane (the page), and the focus the left pane's keys (up and down) work under. Both panes show a scroll bar for as long as their content is cut.
+    pub(crate) nav_scroll: ScrollHandle,
+    pub(crate) detail_scroll: ScrollHandle,
+    pub(crate) nav_focus: FocusHandle,
 }
 
 /// ツール > 設定… (and the app menu's 設定…): open the dialog in the editor window the user is in (the active one, else any editor
@@ -102,11 +133,11 @@ pub(crate) fn open_at(category: usize, cx: &mut App) {
 }
 
 /// The editor window to show the dialog in: the active window when it is one, else the first.
-fn editor_window(cx: &mut App) -> Option<(AnyWindowHandle, Entity<SlideEditor>)> {
+fn editor_window(cx: &mut App) -> Option<(AnyWindowHandle, Entity<BaseEditor>)> {
     use gpui_kit::component::Root;
-    let of = |handle: AnyWindowHandle, cx: &mut App| -> Option<(AnyWindowHandle, Entity<SlideEditor>)> {
+    let of = |handle: AnyWindowHandle, cx: &mut App| -> Option<(AnyWindowHandle, Entity<BaseEditor>)> {
         let root = handle.downcast::<Root>()?;
-        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<SlideEditor>().ok()).ok().flatten()?;
+        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<BaseEditor>().ok()).ok().flatten()?;
         Some((handle, editor))
     };
     if let Some(found) = cx.active_window().and_then(|w| of(w, cx)) {
@@ -123,14 +154,58 @@ pub fn choose_language(setting: LanguageSetting, cx: &mut App) {
     cx.refresh_windows();
 }
 
+/// 地域の設定 was chosen: the setting is written and the reading of numbers and dates changes at once.
+pub fn choose_region(value: &str, cx: &mut App) {
+    crate::settings::set(crate::region_setting::KEY, value);
+    crate::region_setting::apply();
+    cx.refresh_windows();
+}
+
+/// 操作（タッチ）was chosen (K0113): the setting `app.input.touch-mode` is written and every open window draws again with the new value (the value is read from the setting
+/// each time, so the windows of the process, the start window and the dialogs included, follow at once).
+pub fn choose_touch_mode(setting: ibis_office_base::touch_mode::Setting, cx: &mut App) {
+    crate::settings::set(ibis_office_base::touch_mode::SETTING_KEY, setting.value());
+    cx.refresh_windows();
+}
+
+/// The name of a choice of 操作 (自動 shows what the value is now).
+fn touch_mode_label(setting: ibis_office_base::touch_mode::Setting, now_touch: bool) -> SharedString {
+    use ibis_office_base::touch_mode::Setting;
+    match setting {
+        Setting::Auto => i18n::format("settings.touch-mode.auto", &[("now", &i18n::text(if now_touch { "settings.touch-mode.now-touch" } else { "settings.touch-mode.now-mouse" }))]).into(),
+        Setting::Touch => i18n::text("settings.touch-mode.touch"),
+        Setting::Mouse => i18n::text("settings.touch-mode.mouse"),
+    }
+}
+
+/// The name of a choice of 地域の設定.
+fn region_label(value: &str) -> SharedString {
+    match value {
+        crate::region_setting::SYSTEM => i18n::text("settings.region.system"),
+        name => name.to_string().into(), // i18n-ok（地域の名前（ja-JP など）。どの言語でも同じ）
+    }
+}
+
+/// The choices of the language list: the system's, then the 19 languages by their own names (the order of `languages.tsv`), with the labels shown.
+pub fn language_choices() -> Vec<(LanguageSetting, SharedString)> {
+    std::iter::once(LanguageSetting::System).chain(Language::ALL.into_iter().map(LanguageSetting::Fixed)).map(|choice| (choice, choice_label(choice))).collect()
+}
+
 /// The name of a choice of language, in the UI's language.
 fn choice_label(setting: LanguageSetting) -> SharedString {
     match setting {
         LanguageSetting::System => i18n::text("settings.language.system"),
         // A language's own name, as systems list them.
-        LanguageSetting::Fixed(Language::English) => "English".into(),
-        LanguageSetting::Fixed(Language::Japanese) => "日本語".into(), // i18n-ok（言語の自称（母語での表記）。English と並べて自称のまま。迷った：母語表記）
+        LanguageSetting::Fixed(language) => ibis_office_base::i18n::own_name(language).into(), // i18n-ok（言語の自称（母語での表記）。English と並べて自称のまま。迷った：母語表記）
     }
+}
+
+/// Changes the auto-recovery's config and keeps it.
+#[cfg(not(target_family = "wasm"))]
+fn autorecover_update(change: impl FnOnce(&mut crate::autorecover::AutoRecoverConfig)) {
+    let mut c = crate::autorecover::load_autorecover_config();
+    change(&mut c);
+    crate::autorecover::save_autorecover_config(&c);
 }
 
 /// The key of 起動時のリンクの確認 (the warning bar of a workbook that links others): off when `0`.
@@ -205,15 +280,16 @@ pub fn csv_font() -> Option<ibis_formats::csv::CsvFont> {
 }
 
 /// 編集記号 (GitHub issue #262): the marks a document window always shows, as Word's オプション > 表示 > 常に画面に表示する編集記号 lists them. Each is
-/// kept as `1` or `0` under `docx.marks.<name>`; the third is the default when the key is absent (the marks are shown at first: the
-/// paragraph mark is what tells where a paragraph ends; 隠し文字 is not, as in Word, because it changes what the page shows).
+/// kept as `1` or `0` under `docx.marks.<name>`; the third is the default when the key is absent, Word's: タブ・スペース・隠し文字・任意指定のハイフン・任意指定の改行 are off (GitHub issue #262's
+/// reopen: Word shows them only with ［編集記号の表示/非表示］ or its setting; only the items a user changed are written, so nothing is migrated). 段落記号・アンカー are on (Word 16.0.20625, Japanese, 2026-12-02: オプション > 表示 > 常に画面に表示する編集記号 of a profile whose marks nobody had set:
+/// タブ off, スペース off, 段落記号 on, 隠し文字 on (this PC's registry has `ShowHiddenText`; the reporter and the code say off), 任意指定のハイフン off, アンカー記号 on, 任意指定の改行 off) (`test/fixtures/issue262/expected_default_marks.rs` is the one table the tests check them against).
 pub const DOCX_MARKS: [(&str, &str, bool); 7] = [
-    ("docx.marks.tabs", "docx.view.marks.tabs", true),
-    ("docx.marks.spaces", "docx.view.marks.spaces", true),
+    ("docx.marks.tabs", "docx.view.marks.tabs", false),
+    ("docx.marks.spaces", "docx.view.marks.spaces", false),
     ("docx.marks.paragraph", "docx.view.marks.paragraph", true),
-    ("docx.marks.line-breaks", "docx.view.marks.line-breaks", true),
+    ("docx.marks.line-breaks", "docx.view.marks.line-breaks", false),
     ("docx.marks.hidden-text", "docx.view.marks.hidden", false),
-    ("docx.marks.optional-hyphens", "docx.view.marks.optional-hyphens", true),
+    ("docx.marks.optional-hyphens", "docx.view.marks.optional-hyphens", false),
     ("docx.marks.anchors", "docx.view.marks.anchors", true),
 ];
 
@@ -243,6 +319,55 @@ pub fn docx_marks_generation() -> u64 {
 
 /// The key of 限られたグリッド表示 (GitHub issue #273): on when `1`; off by default. On, a sheet shows its used range and a margin, and the grid grows as the selection nears its edge.
 pub const LIMITED_GRID_KEY: &str = "xlsx.grid.limited";
+/// Whether opening a CSV or TSV reads each field as Excel would (a date, a number, a formula; K0149): `1` for yes, anything else (the default) keeps every field as the text it is in the file.
+pub const CSV_EXCEL_COMPAT_KEY: &str = "xlsx.csv.excel-compat";
+
+/// The keys of the spreadsheet page, as values of the settings window (K0148 item 17): what is kept and what is read stay as they were.
+pub(crate) static CSV_FONT_SIZE: crate::chrome::binding::SettingKey<f32> = crate::chrome::binding::SettingKey::new(CSV_FONT_SIZE_KEY, || CSV_FONT_SIZE_DEFAULT).valid(|v| v.is_finite()).normalized(|v| v.clamp(CSV_FONT_SIZE_RANGE.0, CSV_FONT_SIZE_RANGE.1));
+pub(crate) static CSV_EXCEL_COMPAT: crate::chrome::binding::SettingKey<bool> = crate::chrome::binding::SettingKey::new(CSV_EXCEL_COMPAT_KEY, || false);
+pub(crate) static SHEET_LIST_SEARCH_MIN: crate::chrome::binding::SettingKey<usize> = crate::chrome::binding::SettingKey::new(SHEET_LIST_SEARCH_MIN_KEY, || SHEET_LIST_SEARCH_MIN_DEFAULT)
+    .normalized(|n| n.clamp(SHEET_LIST_SEARCH_MIN_RANGE.0 as usize, SHEET_LIST_SEARCH_MIN_RANGE.1 as usize));
+pub(crate) static SNAP_TO_GRID: crate::chrome::binding::SettingKey<bool> = crate::chrome::binding::SettingKey::new(SNAP_TO_GRID_KEY, || false);
+pub(crate) static LIMITED_GRID: crate::chrome::binding::SettingKey<bool> = crate::chrome::binding::SettingKey::new(LIMITED_GRID_KEY, || false).after_store(note_limited_grid_changed);
+pub(crate) static GRID_DEFAULT_COLUMNS_SETTING: crate::chrome::binding::SettingKey<u32> =
+    crate::chrome::binding::SettingKey::new(GRID_DEFAULT_COLUMNS_KEY, || GRID_DEFAULT_COLUMNS).normalized(|n| n.clamp(1, ibis_doc_model::grid_size::MAX_GRID_COLUMNS));
+pub(crate) static GRID_DEFAULT_ROWS_SETTING: crate::chrome::binding::SettingKey<u32> =
+    crate::chrome::binding::SettingKey::new(GRID_DEFAULT_ROWS_KEY, || GRID_DEFAULT_ROWS).normalized(|n| n.clamp(1, ibis_doc_model::grid_size::MAX_GRID_ROWS));
+
+/// The setting `CSV_EXCEL_COMPAT_KEY` (off unless the user turned it on).
+pub fn csv_excel_compat() -> bool {
+    crate::settings::get(CSV_EXCEL_COMPAT_KEY).as_deref() == Some("1")
+}
+/// The resolution (dots per inch) of the pictures the export writes (PNG, the pictures of a PDF): a page's picture is its size in inches times this (#358).
+pub const EXPORT_DPI_KEY: &str = "app.export.resolution";
+/// The resolution of the export when the settings have none (the user's choice, 2026-12-02).
+pub const DEFAULT_EXPORT_DPI: u32 = 400;
+/// The most the resolution's field takes: PowerPoint has no upper dots per inch (only the pixels of the picture are limited, 100 million), and at this the smallest slide
+/// (1 x 1 inch) is already 100 million pixels, so more is only scaled down again (measured 2026-12-02, `tasks/doc/reports/2026-12-02-358-powerpoint-export-rules.md`).
+pub const EXPORT_DPI_MAX: u32 = 10_000;
+
+/// The resolution of the export's pictures (dots per inch).
+pub fn export_dpi() -> u32 {
+    crate::settings::get(EXPORT_DPI_KEY).and_then(|v| v.trim().parse::<u32>().ok()).filter(|d| *d > 0).map(|d| d.min(EXPORT_DPI_MAX)).unwrap_or(DEFAULT_EXPORT_DPI)
+}
+
+/// The key of "snap to grid" for shapes (#327): the arrow keys, and later the pointer, move a selected shape to the next line of the grid of the screen (the slide's, the document's, the sheet's cell borders) as Word, Excel
+/// and PowerPoint do when it is on. One setting for the three screens; off by default, as in the three.
+pub const SNAP_TO_GRID_KEY: &str = "app.shapes.snap-to-grid";
+
+pub fn snap_to_grid() -> bool {
+    crate::settings::get(SNAP_TO_GRID_KEY).as_deref() == Some("1")
+}
+
+pub fn set_snap_to_grid(on: bool, cx: &mut App) {
+    crate::settings::set(SNAP_TO_GRID_KEY, if on { "1" } else { "0" });
+    cx.refresh_windows();
+}
+
+/// The row of the setting, the same in the pages of the three screens.
+fn snap_to_grid_row(cx: &mut Context<BaseEditor>) -> impl IntoElement {
+    settings_checkbox("settings-snap-to-grid", text("settings.shapes.snap-to-grid"), Binding::setting(&SNAP_TO_GRID), cx)
+}
 
 /// What the setting was when last read: 0 not read, 1 off, 2 on (the sheets ask on every frame, so the file is read once until the dialog changes it).
 static LIMITED_GRID_CACHE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
@@ -265,6 +390,19 @@ pub fn set_limited_grid(on: bool, cx: &mut App) {
     crate::settings::set(LIMITED_GRID_KEY, if on { "1" } else { "0" });
     note_limited_grid_changed();
     cx.refresh_windows();
+}
+
+/// The keys of the size of a new sheet's limited grid (#273): columns 1 to 100 (5 by default), rows 1 to 1000 (10 by default).
+pub const GRID_DEFAULT_COLUMNS_KEY: &str = "xlsx.grid.default-columns";
+pub const GRID_DEFAULT_ROWS_KEY: &str = "xlsx.grid.default-rows";
+pub const GRID_DEFAULT_COLUMNS: u32 = 5;
+pub const GRID_DEFAULT_ROWS: u32 = 10;
+
+/// The columns and rows a new sheet's limited grid has: the settings, each kept within its range (a value that is not a number, or is out of it, is the nearest in it; a missing one
+/// is the default).
+pub fn grid_default() -> (u32, u32) {
+    let read = |key: &str, default: u32, max: u32| crate::settings::get(key).and_then(|v| v.trim().parse::<i64>().ok()).map_or(default, |n| n.clamp(1, i64::from(max)) as u32);
+    (read(GRID_DEFAULT_COLUMNS_KEY, GRID_DEFAULT_COLUMNS, ibis_doc_model::grid_size::MAX_GRID_COLUMNS), read(GRID_DEFAULT_ROWS_KEY, GRID_DEFAULT_ROWS, ibis_doc_model::grid_size::MAX_GRID_ROWS))
 }
 
 /// The setting was changed outside `set_limited_grid`: read it again.
@@ -312,11 +450,11 @@ pub(crate) fn apply_scrollbar_mode_only(cx: &mut App) {
 
 
 
-impl SlideEditor {
+impl BaseEditor {
     /// Show the settings dialog (modal) with the category `category` selected.
     pub fn open_settings(&mut self, category: usize, _window: &mut Window, cx: &mut Context<Self>) {
         crate::render::shape_view::ensure_system_font_names(cx);
-        self.settings = Some(SettingsDialog { category: category.min(CATEGORIES.len() - 1), nav_width: nav_width(), nav_drag: None, customize: None, cmyk_found: None, cmyk_message: None });
+        self.settings = Some(SettingsDialog { category: category.min(CATEGORIES.len() - 1), nav_width: nav_width(), nav_drag: None, customize: None, cmyk_found: None, cmyk_message: None, ai_edit: None, ai_focus: cx.focus_handle().tab_stop(true), ai_row: None, nav_scroll: ScrollHandle::new(), detail_scroll: ScrollHandle::new(), nav_focus: cx.focus_handle().tab_stop(true) });
         self.sidebar_open = true;
         self.dialog.bounds = None;
         self.dialog.drag = None;
@@ -333,8 +471,10 @@ impl SlideEditor {
         let category = state.category.min(CATEGORIES.len() - 1);
         let nav_width = state.nav_width;
         let editor = cx.weak_entity();
-        let nav = v_flex().w(px(nav_width)).flex_none().h_full().gap(px(2.)).children(CATEGORIES.iter().enumerate().map(|(i, key)| {
+        let (nav_scroll, detail_scroll, nav_focus) = (state.nav_scroll.clone(), state.detail_scroll.clone(), state.nav_focus.clone());
+        let rows = CATEGORIES.iter().enumerate().filter(|(i, _)| category_listed(*i)).map(|(i, key)| {
             let selected = i == category;
+            let focus = nav_focus.clone();
             div()
                 .id(("settings-category", i))
                 .when(i == FIRST_FORMAT_CATEGORY, |d| d.mt(px(10.)))
@@ -345,13 +485,42 @@ impl SlideEditor {
                 .when(selected, |d| d.bg(rgb(SELECTED_ROW_BG)))
                 .when(!selected, |d| d.hover(|s| s.bg(crate::palette::shade(0.0, 0.05))))
                 .child(text(key))
-                .on_click(cx.listener(move |e, _, _, cx| {
-                    if let Some(s) = e.settings.as_mut() {
-                        s.category = i;
-                    }
-                    cx.notify();
+                .on_click(cx.listener(move |e, _, window, cx| {
+                    window.focus(&focus, cx);
+                    e.settings_choose_category(i, cx);
                 }))
-        }));
+        });
+        // The list scrolls (a scroll bar for as long as it is cut, the wheel, a finger's flick) and its keys (up, down) move the choice and bring it into view.
+        let nav = div()
+            .relative()
+            .w(px(nav_width))
+            .flex_none()
+            .h_full()
+            .child(
+                v_flex()
+                    .id("settings-nav-scroll")
+                    .size_full()
+                    .gap(px(2.))
+                    .overflow_y_scroll()
+                    .track_scroll(&nav_scroll)
+                    .track_focus(&nav_focus)
+                    .key_context(NAV_KEY_CONTEXT)
+                    .capture_key_down(cx.listener(|e, event: &KeyDownEvent, _, cx| {
+                        let step = match event.keystroke.key.as_str() {
+                            "down" => 1,
+                            "up" => -1,
+                            _ => return,
+                        };
+                        e.settings_step_category(step, cx);
+                        cx.stop_propagation();
+                    }))
+                    .on_action(cx.listener(|e, _: &SettingsNavPageDown, _, cx| e.settings_step_category(5, cx)))
+                    .on_action(cx.listener(|e, _: &SettingsNavPageUp, _, cx| e.settings_step_category(-5, cx)))
+                    .on_action(cx.listener(|e, _: &SettingsNavHome, _, cx| e.settings_step_category(isize::MIN / 2, cx)))
+                    .on_action(cx.listener(|e, _: &SettingsNavEnd, _, cx| e.settings_step_category(isize::MAX / 2, cx)))
+                    .children(rows),
+            )
+            .child(crate::chrome::always_visible_scrollbar_overlay("settings-nav-scrollbar", nav_scroll, None));
         let detail = match category {
             0 => self.settings_scrolled(self.settings_general(&editor, cx)),
             1 => self.settings_scrolled(self.settings_saving(cx)),
@@ -359,54 +528,133 @@ impl SlideEditor {
             CATEGORY_DOCUMENT => self.settings_scrolled(self.settings_toolbar_page(CATEGORY_DOCUMENT, "docx", cx)),
             CATEGORY_PRESENTATION => self.settings_scrolled(self.settings_toolbar_page(CATEGORY_PRESENTATION, "pptx", cx)),
             CATEGORY_SPREADSHEET => self.settings_scrolled(self.settings_spreadsheet(cx)),
+            CATEGORY_AI => self.settings_scrolled(self.settings_ai(cx)),
+            CATEGORY_ASSOCIATIONS => self.settings_scrolled(self.settings_associations(cx)),
             CATEGORY_CMYK => {
                 let (found, message) = self.settings.as_ref().map(|s| (s.cmyk_found.clone().unwrap_or_default(), s.cmyk_message.clone())).unwrap_or_default();
                 self.settings_scrolled(self.cmyk_profile_controls(&found, message, cx))
             }
             _ => self.settings_scrolled(self.settings_qat_page(cx)),
         };
-        let body = div()
-            .relative()
-            .size_full()
-            .text_sm()
-            .text_color(rgb(TEXT))
-            .child(h_flex().size_full().items_stretch().child(nav).child(settings_splitter(&editor, self.splitter_mark(), cx)).child(v_flex().flex_1().min_w_0().h_full().child(detail)))
-;
+        let detail_pane = v_flex().flex_1().min_w_0().h_full().relative().child(detail).child(crate::chrome::always_visible_scrollbar_overlay("settings-detail-scrollbar", detail_scroll, None));
+        // Narrow (the dialog under 720 px): the categories are tabs over the page, not a list beside it (K0061; K0148 item 11: tabs that scroll sideways, each at most a third of the width).
+        let inner = if self.settings_is_narrow() {
+            let listed: Vec<usize> = (0..CATEGORIES.len()).filter(|i| category_listed(*i)).collect();
+            let selected = listed.iter().position(|i| *i == category).unwrap_or(0);
+            let pages = listed.clone();
+            let tabs = crate::chrome::tab_control_scrolling(listed.iter().map(|i| text(CATEGORIES[*i])), selected, "settings-tab", 1.0 / 3.0, move |e: &mut BaseEditor, index, cx| e.settings_choose_category(pages[index], cx), cx);
+            v_flex().size_full().gap_2().child(tabs).child(detail_pane)
+        } else {
+            h_flex().size_full().items_stretch().child(nav).child(settings_splitter(&editor, self.splitter_mark(), cx)).child(detail_pane)
+        };
+        let body = div().relative().size_full().text_sm().text_color(rgb(TEXT)).child(inner);
         Some(SidebarPanel { title: text("settings.title"), body: body.into_any_element() })
+    }
+
+    /// Choose the page `index` (from the list, its keys or the narrow layout's dropdown): the page starts at its top and the list brings the page's row into view.
+    pub fn settings_choose_category(&mut self, index: usize, cx: &mut Context<Self>) {
+        if let Some(s) = self.settings.as_mut() {
+            s.category = index;
+            s.detail_scroll.set_offset(point(px(0.), px(0.)));
+            if let Some(position) = (0..CATEGORIES.len()).filter(|i| category_listed(*i)).position(|i| i == index) {
+                s.nav_scroll.scroll_to_item(position);
+            }
+        }
+        cx.notify();
+    }
+
+    /// The key down or up in the list of the pages: the next page shown on this OS.
+    pub(crate) fn settings_step_category(&mut self, step: isize, cx: &mut Context<Self>) {
+        let Some(current) = self.settings.as_ref().map(|s| s.category) else { return };
+        let listed: Vec<usize> = (0..CATEGORIES.len()).filter(|i| category_listed(*i)).collect();
+        let position = listed.iter().position(|i| *i == current).unwrap_or(0) as isize;
+        let next = position.saturating_add(step).clamp(0, listed.len() as isize - 1) as usize;
+        self.settings_choose_category(listed[next], cx);
+    }
+
+    /// For the scenarios: the scroll of the left and of the right pane.
+    #[cfg(any(test, feature = "scenarios"))]
+    pub fn settings_scrolls_for_scenarios(&self) -> Option<(ScrollHandle, ScrollHandle)> {
+        let s = self.settings.as_ref()?;
+        Some((s.nav_scroll.clone(), s.detail_scroll.clone()))
+    }
+
+    /// The dialog is narrower than its opening width (720 px): the layout of the narrow window.
+    pub(crate) fn settings_is_narrow(&self) -> bool {
+        self.dialog.bounds.is_some_and(|b| f32::from(b.size.width) < DIALOG_WIDTH - 0.5)
     }
 
     /// A category's controls, scrolling inside the detail pane when they do not fit.
     fn settings_scrolled(&self, body: Div) -> AnyElement {
-        div().id("settings-detail-scroll").flex_1().min_h_0().overflow_y_scroll().child(body).into_any_element()
+        // (The room at the right is the scroll bar's: a control at the right of a row is not under it. A little room at both sides: the ink of a conjunct, a vowel sign, a tall letter reaches past the advance of the first and the last character of a line, and the scrolled area would cut it.)
+        let scroll = self.settings.as_ref().map(|s| s.detail_scroll.clone()).unwrap_or_default();
+        div().id("settings-detail-scroll").flex_1().min_h_0().overflow_y_scroll().track_scroll(&scroll).child(crate::text_field_registry::scroll_scope(scroll.clone(), div().pl(px(6.)).pr(px(ibis_office_base::touch_mode::control_size(10.) + 4.)).child(body))).into_any_element()
     }
 
     /// 一般: the language, the scroll bars, the update check.
-    fn settings_general(&self, editor: &WeakEntity<SlideEditor>, cx: &mut Context<Self>) -> Div {
-        let current = i18n::setting();
-        let choices = [LanguageSetting::System, LanguageSetting::Fixed(Language::English), LanguageSetting::Fixed(Language::Japanese)];
-        let items = choices
-            .into_iter()
-            .map(|choice| DropdownItem::new(choice_label(choice)).checked(choice == current).on_select(Rc::new(move |_, _, cx| choose_language(choice, cx))))
-            .collect();
-        let language = dropdown_row(text("settings.language"), Dropdown::new("settings-language", choice_label(current), items, editor).fill_width());
+    fn settings_general(&self, editor: &WeakEntity<BaseEditor>, cx: &mut Context<Self>) -> Div {
+        let language = settings_choice("settings-language", text("settings.language"), choice_label(i18n::setting()), language_choices(), Binding::saved_by(|_| i18n::setting(), choose_language), editor, cx);
+        let region_now = crate::region_setting::chosen();
+        let region_choices = crate::region_setting::choices().into_iter().map(|value| (value.clone(), region_label(&value))).collect();
+        let region = settings_choice("settings-region", text("settings.region"), region_label(&region_now), region_choices, Binding::saved_by(|_| crate::region_setting::chosen(), |value, cx| choose_region(&value, cx)), editor, cx);
+        // 操作（K0113）: automatic, touch or mouse; automatic shows what the value is now.
+        let touch_now = ibis_office_base::touch_mode::now();
+        let touch_setting = ibis_office_base::touch_mode::setting();
+        let touch_choices = [ibis_office_base::touch_mode::Setting::Auto, ibis_office_base::touch_mode::Setting::Touch, ibis_office_base::touch_mode::Setting::Mouse].into_iter().map(|choice| (choice, touch_mode_label(choice, touch_now))).collect();
+        let touch_mode = settings_choice("settings-touch-mode", text("settings.touch-mode"), touch_mode_label(touch_setting, touch_now), touch_choices, Binding::saved_by(|_| ibis_office_base::touch_mode::setting(), choose_touch_mode), editor, cx);
         let body = v_flex()
             .gap_2()
             .child(language)
             .child(panel_note(text("settings.language.note")))
-            .child(checkbox_button("settings-scrollbars-always", text("settings.view.scrollbars-always"), scrollbars_always(), false, cx.listener(|_, _, _, cx| {
-                crate::settings::set(SCROLLBARS_ALWAYS_KEY, if scrollbars_always() { "0" } else { "1" });
+            .child(region)
+            .child(panel_note(text("settings.region.note")))
+            .child(touch_mode)
+            .child(panel_note(text("settings.touch-mode.note")))
+            .child(settings_checkbox("settings-scrollbars-always", text("settings.view.scrollbars-always"), Binding::saved_by(|_| scrollbars_always(), |on, cx| {
+                crate::settings::set(SCROLLBARS_ALWAYS_KEY, if on { "1" } else { "0" });
                 apply_scrollbar_mode(cx);
-                cx.notify();
-            })));
+            }), cx));
         // 起動時に更新を確かめる (no update in the browser).
         #[cfg(not(target_family = "wasm"))]
         let body = body
-            .child(checkbox_button("settings-check-updates", text("fix.update.setting"), crate::update::check_enabled(), false, cx.listener(|_, _, _, cx| {
-                crate::update::set_check_enabled(!crate::update::check_enabled());
-                cx.notify();
-            })))
+            .child(settings_checkbox("settings-check-updates", text("fix.update.setting"), Binding::saved_by(|_| crate::update::check_enabled(), |on, _| crate::update::set_check_enabled(on)), cx))
             .child(panel_note(text("fix.update.setting.note")));
+        // 表示定義フォルダー: the shared XML view definitions (#293).
+        #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+        let body = body
+            .child(section_heading(text("settings.xml-views")))
+            .child(panel_note(text("settings.xml-views.note")))
+            .child(div().child(action_button("settings-xml-views-open").label(text("settings.xml-views.open")).on_click(cx.listener(|editor, _, _, cx| {
+                if let Err(error) = crate::xml_preview::open_shared_directory(cx) {
+                    editor.set_status(i18n::format("settings.xml-views.failure", &[("error", &error)]), cx);
+                }
+            }))));
+        // The scroll feel's numbers at the end of the General page: only in a build with the feature `momentum-tuning` (K0153 item 4).
+        #[cfg(feature = "momentum-tuning")]
+        let body = body.child(self.settings_momentum(cx));
         body
+    }
+
+    /// The numbers of the coasting and the bounce, for the user to tune on a phone (`momentum_settings`); in a build with the feature `momentum-tuning` only (K0153 item 4).
+    #[cfg(feature = "momentum-tuning")]
+    fn settings_momentum(&self, cx: &mut Context<Self>) -> Div {
+        let mut section = v_flex().gap_2().mt_2().child(section_heading(text("settings.momentum"))).child(panel_note(text("settings.momentum.note")));
+        for (index, p) in crate::momentum_settings::momentum_params().into_iter().enumerate() {
+            section = section.child(control_row(
+                text(p.label),
+                settings_number(
+                    SharedString::from(format!("settings-momentum-{}", p.name)),
+                    crate::chrome::SpinnerSpec::new(p.step, 7).range(p.min, p.max).decimals(p.decimals as u8),
+                    Binding::saved_by(move |_| crate::momentum_settings::value(index), move |v, _| crate::momentum_settings::set(index, v)),
+                    cx,
+                )
+                .every_edit(),
+            ));
+        }
+        section.child(div().child(action_button("settings-momentum-reset").label(text("settings.momentum.reset")).on_click(cx.listener(|_, _, _, cx| {
+            crate::momentum_settings::reset();
+            cx.notify();
+        }))))
     }
 
     /// スプレッドシート: the formula bar's font.
@@ -421,35 +669,29 @@ impl SlideEditor {
             .child(dropdown_row(text("settings.spreadsheet.csv-font"), FontDropdown::new("settings-csv-font", &csv_current, csv_entries, 0, &cx.weak_entity()).fill_width()))
             .child(control_row(
                 text("settings.spreadsheet.csv-font-size"),
-                crate::chrome::number_stepper("settings-csv-font-size", csv_cell_pt(), cx, |_, size, _, cx| {
-                    crate::settings::set(CSV_FONT_SIZE_KEY, &format!("{}", (size * 10.).round() / 10.));
-                    cx.notify();
-                })
-                .range(CSV_FONT_SIZE_RANGE.0, CSV_FONT_SIZE_RANGE.1)
-                .step(1.)
-                .decimals(1)
-                .unit(text("settings.spreadsheet.csv-font-size-unit")),
+                settings_number("settings-csv-font-size", crate::chrome::SpinnerSpec::new(1., 5).range(CSV_FONT_SIZE_RANGE.0, CSV_FONT_SIZE_RANGE.1).decimals(1), Binding::setting(&CSV_FONT_SIZE), cx).unit(text("settings.spreadsheet.csv-font-size-unit")),
             ))
             .child(panel_note(text("settings.spreadsheet.csv-note")))
+            .child(settings_checkbox("settings-csv-excel-compat", text("settings.spreadsheet.csv-excel-compat"), Binding::setting(&CSV_EXCEL_COMPAT), cx))
+            .child(panel_note(text("settings.spreadsheet.csv-excel-compat-note")))
             .child(section_heading(text("settings.spreadsheet.sheet-list")))
             .child(control_row(
                 text("settings.spreadsheet.sheet-list-search-min"),
-                crate::chrome::number_stepper("settings-sheet-list-search-min", sheet_list_search_min() as f32, cx, |_, n, _, cx| {
-                    crate::settings::set(SHEET_LIST_SEARCH_MIN_KEY, &format!("{}", n.round() as usize));
-                    cx.notify();
-                })
-                .range(SHEET_LIST_SEARCH_MIN_RANGE.0, SHEET_LIST_SEARCH_MIN_RANGE.1)
-                .step(1.)
-                .decimals(0)
-                .unit(text("settings.spreadsheet.sheet-list-search-min-unit")),
+                settings_number("settings-sheet-list-search-min", crate::chrome::SpinnerSpec::new(1., 5).range(SHEET_LIST_SEARCH_MIN_RANGE.0, SHEET_LIST_SEARCH_MIN_RANGE.1).decimals(0), Binding::setting(&SHEET_LIST_SEARCH_MIN), cx).unit(text("settings.spreadsheet.sheet-list-search-min-unit")),
             ))
             .child(panel_note(text("settings.spreadsheet.sheet-list-note")))
+            .child(snap_to_grid_row(cx))
             .child(section_heading(text("settings.spreadsheet.grid")))
-            .child(checkbox_button("settings-limited-grid", text("settings.spreadsheet.limited-grid"), limited_grid(), false, cx.listener(|_, _, _, cx| {
-                set_limited_grid(!limited_grid(), cx);
-                cx.notify();
-            })))
+            .child(settings_checkbox("settings-limited-grid", text("settings.spreadsheet.limited-grid"), Binding::setting(&LIMITED_GRID), cx))
             .child(panel_note(text("settings.spreadsheet.limited-grid-note")))
+            .child(control_row(
+                text("settings.spreadsheet.grid-default-columns"),
+                settings_number("settings-grid-default-columns", crate::chrome::SpinnerSpec::new(1., 5).range(1., ibis_doc_model::grid_size::MAX_GRID_COLUMNS as f32).decimals(0), Binding::setting(&GRID_DEFAULT_COLUMNS_SETTING), cx).disabled(!limited_grid()).unit(text("settings.spreadsheet.grid-default-columns-unit")),
+            ))
+            .child(control_row(
+                text("settings.spreadsheet.grid-default-rows"),
+                settings_number("settings-grid-default-rows", crate::chrome::SpinnerSpec::new(1., 7).range(1., ibis_doc_model::grid_size::MAX_GRID_ROWS as f32).decimals(0), Binding::setting(&GRID_DEFAULT_ROWS_SETTING), cx).disabled(!limited_grid()).unit(text("settings.spreadsheet.grid-default-rows-unit")),
+            ))
             .child(self.settings_toolbar_section("xlsx", cx))
     }
 
@@ -457,7 +699,7 @@ impl SlideEditor {
     fn settings_toolbar_page(&self, _category: usize, ext: &'static str, cx: &mut Context<Self>) -> Div {
         let page = v_flex().gap_2();
         let page = if ext == "docx" { page.child(self.settings_marks_section(cx)) } else { page };
-        page.child(self.settings_toolbar_section(ext, cx))
+        page.child(snap_to_grid_row(cx)).child(self.settings_toolbar_section(ext, cx))
     }
 
     /// 編集記号 of the document's page: which marks are always shown (Word's オプション > 表示), kept for every document window.
@@ -465,12 +707,18 @@ impl SlideEditor {
         let section = v_flex().gap_2().child(section_heading(text("settings.document.marks"))).child(panel_note(text("settings.document.marks-note")));
         DOCX_MARKS.iter().enumerate().fold(section, |section, (i, (key, label, _))| {
             let key: &'static str = key;
-            section.child(checkbox_button(SharedString::from(format!("settings-marks-{i}")), text(label), docx_mark_shown(key), false, cx.listener(move |_, _, _, cx| {
-                crate::settings::set(key, if docx_mark_shown(key) { "0" } else { "1" });
-                note_docx_marks_changed();
-                cx.refresh_windows();
-                cx.notify();
-            })))
+            section.child(settings_checkbox(
+                SharedString::from(format!("settings-marks-{i}")),
+                text(label),
+                Binding::saved_by(
+                    move |_| docx_mark_shown(key),
+                    move |on, _| {
+                        crate::settings::set(key, if on { "1" } else { "0" });
+                        note_docx_marks_changed();
+                    },
+                ),
+                cx,
+            ))
         })
     }
 
@@ -484,8 +732,11 @@ impl SlideEditor {
             .child(section_heading(text("settings.toolbar")))
             .child(panel_note(text("settings.toolbar.note")))
             .child(
+                // (The state goes under the button when the two do not fit side by side.)
                 h_flex()
-                    .gap_3()
+                    .flex_wrap()
+                    .gap_x_3()
+                    .gap_y_1()
                     .items_center()
                     .child(action_button(SharedString::from(format!("settings-toolbar-customize-{ext}"))).label(text("settings.toolbar.customize")).on_click(cx.listener(move |e, _, window, cx| e.open_toolbar_customize(ext, window, cx))))
                     .child(panel_note(state)),
@@ -496,42 +747,46 @@ impl SlideEditor {
     fn settings_saving(&self, cx: &mut Context<Self>) -> Div {
         #[cfg(not(target_family = "wasm"))]
         {
-            use crate::autorecover::{load_autorecover_config, save_autorecover_config};
-            let config = load_autorecover_config();
-            let backup = crate::backup_save::load_backup_save_config();
+            use crate::autorecover::load_autorecover_config;
             return v_flex()
                 .gap_2()
-                .child(checkbox_button("settings-autorecover", text("settings.save.autorecover"), config.enabled, false, cx.listener(|_, _, _, cx| {
-                    let mut c = load_autorecover_config();
-                    c.enabled = !c.enabled;
-                    save_autorecover_config(&c);
-                    cx.notify();
-                })))
+                .child(settings_checkbox("settings-autorecover", text("settings.save.autorecover"), Binding::saved_by(|_| load_autorecover_config().enabled, |on, _| autorecover_update(|c| c.enabled = on)), cx))
                 .child(control_row(
                     text("settings.save.interval"),
-                    crate::chrome::number_stepper("settings-interval", config.interval_minutes as f32, cx, |_, minutes, _, cx| {
-                        let mut c = load_autorecover_config();
-                        c.interval_minutes = (minutes.round() as u32).clamp(1, 120);
-                        save_autorecover_config(&c);
-                        cx.notify();
-                    })
-                    .range(1., 120.)
-                    .step(1.)
-                    .decimals(0)
+                    settings_number(
+                        "settings-interval",
+                        crate::chrome::SpinnerSpec::new(1., 3).range(1., 120.).decimals(0),
+                        Binding::saved_by(|_| load_autorecover_config().interval_minutes, |minutes: u32, _| autorecover_update(|c| c.interval_minutes = minutes.clamp(1, 120))),
+                        cx,
+                    )
                     .unit(text("settings.save.minutes")),
                 ))
-                .child(checkbox_button("settings-keep-unsaved", text("settings.save.keep-unsaved"), config.keep_last_unsaved, false, cx.listener(|_, _, _, cx| {
-                    let mut c = load_autorecover_config();
-                    c.keep_last_unsaved = !c.keep_last_unsaved;
-                    save_autorecover_config(&c);
-                    cx.notify();
-                })))
-                .child(checkbox_button("settings-backup", text("settings.save.backup"), backup.always_create_backup, false, cx.listener(|_, _, _, cx| {
-                    let mut c = crate::backup_save::load_backup_save_config();
-                    c.always_create_backup = !c.always_create_backup;
-                    let _ = crate::backup_save::save_backup_save_config(&c);
-                    cx.notify();
-                })))
+                .child(settings_checkbox("settings-keep-unsaved", text("settings.save.keep-unsaved"), Binding::saved_by(|_| load_autorecover_config().keep_last_unsaved, |on, _| autorecover_update(|c| c.keep_last_unsaved = on)), cx))
+                .child(settings_checkbox(
+                    "settings-backup",
+                    text("settings.save.backup"),
+                    Binding::saved_by(
+                        |_| crate::backup_save::load_backup_save_config().always_create_backup,
+                        |on, _| {
+                            let mut c = crate::backup_save::load_backup_save_config();
+                            c.always_create_backup = on;
+                            let _ = crate::backup_save::save_backup_save_config(&c);
+                        },
+                    ),
+                    cx,
+                ))
+                .child(control_row(
+                    text("settings.save.export-resolution"),
+                    settings_number(
+                        "settings-export-resolution",
+                        crate::chrome::SpinnerSpec::new(1., 3).range(1., EXPORT_DPI_MAX as f32).decimals(0),
+                        Binding::saved_by(|_| export_dpi(), |dpi: u32, _| crate::settings::set(EXPORT_DPI_KEY, &dpi.max(1).to_string())),
+                        cx,
+                    )
+                    .every_edit()
+                    .unit(text("settings.save.dpi")),
+                ))
+                .child(panel_note(text("settings.save.export-resolution-note")))
                 .child(panel_note(text("settings.save.note")));
         }
         #[cfg(target_family = "wasm")]
@@ -545,10 +800,7 @@ impl SlideEditor {
     fn settings_trust(&self, cx: &mut Context<Self>) -> Div {
         v_flex()
             .gap_2()
-            .child(checkbox_button("settings-links-warning", text("settings.trust.links-warning"), links_warning_enabled(), false, cx.listener(|_, _, _, cx| {
-                crate::settings::set(LINKS_WARNING_KEY, if links_warning_enabled() { "0" } else { "1" });
-                cx.notify();
-            })))
+            .child(settings_checkbox("settings-links-warning", text("settings.trust.links-warning"), Binding::saved_by(|_| links_warning_enabled(), |on, _| crate::settings::set(LINKS_WARNING_KEY, if on { "1" } else { "0" })), cx))
             .child(panel_note(text("settings.trust.links-note")))
             .child(div().mt_2().child(section_heading(text("settings.trust.macros"))))
             .child(panel_note(text("settings.trust.macros-note")))
@@ -561,8 +813,11 @@ impl SlideEditor {
             .gap_2()
             .child(panel_note(text("settings.qat.note")))
             .child(
+                // (The state goes under the button when the two do not fit side by side.)
                 h_flex()
-                    .gap_3()
+                    .flex_wrap()
+                    .gap_x_3()
+                    .gap_y_1()
                     .items_center()
                     .child(action_button("settings-qat-customize").label(text("settings.qat.customize")).on_click(cx.listener(|e, _, window, cx| e.open_toolbar_customize("qat", window, cx))))
                     .child(panel_note(state)),
@@ -572,7 +827,7 @@ impl SlideEditor {
 
 /// The splitter between the categories and the detail: the pointer drags it to change the left pane's width (within
 /// [`NAV_WIDTH_MIN`] and [`NAV_WIDTH_MAX`]); letting go keeps the width in the settings file.
-fn settings_splitter(editor: &WeakEntity<SlideEditor>, mark: impl IntoElement, cx: &mut Context<SlideEditor>) -> impl IntoElement {
+fn settings_splitter(editor: &WeakEntity<BaseEditor>, mark: impl IntoElement, cx: &mut Context<BaseEditor>) -> impl IntoElement {
     let tracker = editor.clone();
     let splitter = div()
         .id("settings-splitter")
@@ -628,7 +883,7 @@ fn settings_splitter(editor: &WeakEntity<SlideEditor>, mark: impl IntoElement, c
             .size_0(),
         );
     // The scenario tests (K0084) read where it is drawn.
-    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
     let splitter = splitter.child(canvas(|_, _, _| (), |bounds, _, _, _| crate::scenario::button_probe::record_bounds("settings-splitter", bounds)).absolute().inset_0());
     splitter
 }
@@ -682,18 +937,46 @@ mod tests_262 {
         assert!(found("zzz").is_empty());
     }
 
-    /// The marks' settings: the defaults, and each key's own value.
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/fixtures/issue262/expected_default_marks.rs"));
+
+    /// T1 to T21 (GitHub issue #262's reopen): each of the 7 marks with no setting, with `1` and with `0`. The default is the table's, written apart from `DOCX_MARKS`.
     #[test]
-    fn the_marks_settings_have_defaults_and_each_its_own_key() {
+    fn the_marks_settings_have_words_defaults_and_each_its_own_key() {
         let _one = isolated();
-        for (key, _, default) in DOCX_MARKS {
+        assert_eq!(DOCX_MARKS.len(), EXPECTED_DEFAULT.len());
+        for (i, (key, default)) in EXPECTED_DEFAULT.iter().enumerate() {
+            assert_eq!(DOCX_MARKS[i].0, *key, "the order of the marks");
             crate::settings::remove(key);
-            assert_eq!(docx_mark_shown(key), default, "{key} by default");
-            crate::settings::set(key, if default { "0" } else { "1" });
-            assert_eq!(docx_mark_shown(key), !default, "{key} set");
+            assert_eq!(docx_mark_shown(key), *default, "{key} with no setting");
+            crate::settings::set(key, "1");
+            assert!(docx_mark_shown(key), "{key} set to 1");
+            crate::settings::set(key, "0");
+            assert!(!docx_mark_shown(key), "{key} set to 0");
+            // T22: a value that is not 1 or 0 is no setting.
+            for odd in ["", "2", "true"] {
+                crate::settings::set(key, odd);
+                assert_eq!(docx_mark_shown(key), *default, "{key} set to {odd:?}");
+            }
             crate::settings::remove(key);
         }
-        assert!(!docx_mark_shown("docx.marks.hidden-text"), "hidden text is not shown by default");
-        assert!(docx_mark_shown("docx.marks.paragraph"));
+        // T24: a key that is not a mark is not shown.
+        assert!(!docx_mark_shown("docx.marks.nothing"));
+    }
+
+    /// T40 and T41: nothing is migrated and reading writes nothing: a `1` kept from before stays shown, and asking for the marks puts no key in the settings.
+    #[test]
+    fn reading_the_marks_writes_nothing_and_an_old_setting_stays() {
+        let _one = isolated();
+        for (key, _) in EXPECTED_DEFAULT {
+            crate::settings::remove(key);
+        }
+        for (key, _) in EXPECTED_DEFAULT {
+            let _ = docx_mark_shown(key);
+            assert_eq!(crate::settings::get(key), None, "{key} was not written by a read");
+        }
+        crate::settings::set("docx.marks.tabs", "1");
+        assert!(docx_mark_shown("docx.marks.tabs"), "a 1 kept from the old default is the user's");
+        assert_eq!(crate::settings::get("docx.marks.tabs").as_deref(), Some("1"));
+        crate::settings::remove("docx.marks.tabs");
     }
 }

@@ -56,6 +56,7 @@ pub(crate) fn text_coverage(font: &str, clusters: &[(String, f32)], baseline: f3
 // asynchronously: a glyph not ready yet is drawn the old way, and `pending` asks the page for another frame.
 
 use std::cell::{Cell, RefCell};
+#[cfg_attr(target_family = "wasm", allow(unused_imports))] // Only the desktop build uses it.
 use std::collections::HashMap;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -69,8 +70,31 @@ enum Slot {
     Failed,
 }
 
+impl crate::picture_cache::Picture for Slot {
+    fn picture_bytes(&self) -> usize {
+        match self {
+            Slot::Ready(image, _) => crate::picture_cache::Picture::picture_bytes(image),
+            _ => 0,
+        }
+    }
+    fn held_elsewhere(&self) -> bool {
+        // A picture still being loaded is never dropped: it would be asked for again at once.
+        match self {
+            Slot::Ready(image, _) => Arc::strong_count(image) > 1,
+            _ => true,
+        }
+    }
+    fn atlas_image(&self) -> Option<Arc<RenderImage>> {
+        match self {
+            Slot::Ready(image, _) => Some(image.clone()),
+            _ => None,
+        }
+    }
+}
+
 thread_local! {
-    static SLOTS: RefCell<HashMap<u64, Slot>> = RefCell::new(HashMap::new());
+    /// The text pictures made by the browser, in the shared picture cache (one total and one limit for all the pictures: #323).
+    static SLOTS: RefCell<crate::picture_cache::PictureCache<u64, Slot>> = RefCell::new(Default::default());
     static LOADING: Cell<usize> = const { Cell::new(0) };
 }
 
@@ -115,6 +139,7 @@ pub fn vertical_glyph(font: &str, ch: &str, size: f32, color: &str, sideways: bo
     None
 }
 
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
 fn make_slot(result: &JsValue) -> Option<Slot> {
     let field = |name: &str| js_sys::Reflect::get(result, &JsValue::from_str(name)).ok();
     let px = field("px")?.as_f64()? as u32;
@@ -126,5 +151,6 @@ fn make_slot(result: &JsValue) -> Option<Slot> {
         bytes.extend_from_slice(&[p[2], p[1], p[0], p[3]]);
     }
     let buffer = image::RgbaImage::from_raw(px, px, bytes)?;
+    // picture-source-ok: the picture is kept in the shared picture cache (SLOTS).
     Some(Slot::Ready(Arc::new(RenderImage::new([image::Frame::new(buffer)])), ascent))
 }

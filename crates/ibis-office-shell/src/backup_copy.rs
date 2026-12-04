@@ -9,7 +9,7 @@ use std::sync::Mutex;
 
 use gpui_kit::*;
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 
 static ON: Mutex<Option<bool>> = Mutex::new(None);
 
@@ -59,7 +59,7 @@ pub fn make_backup(path: &Path) -> Result<Option<PathBuf>, String> {
     Ok(Some(to))
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// ファイル > 常にバックアップ コピーを作成する: on or off.
     pub fn toggle_doc_backup(&mut self, cx: &mut Context<Self>) {
         set_backup_enabled(!backup_enabled());

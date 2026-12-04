@@ -7,19 +7,68 @@ use gpui_kit::component::Root;
 use gpui_kit::*;
 
 use crate::actions::*;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::linux_desktop;
 
-/// The last window has closed (⌘W / ファイル > 閉じる on the start window, or the red button): the app ends with it,
-/// on a Mac too. The scenarios record the request in `QUIT_REQUESTED` instead of ending.
+/// Whether the app ends with its last window: on Windows and Linux it does; on a Mac it stays, as the document apps of macOS do (Pages, Word, TextEdit): the menu bar and the Dock's icon remain,
+/// the Dock's icon brings the start window back (`reopen`), and the app ends with ⌘Q, ibisOffice > 終了 or the Dock's 終了 (K0150, 2026-12-02).
+pub fn last_window_closed_ends_the_app() -> bool {
+    !cfg!(target_os = "macos")
+}
+
+/// The Dock's icon pressed (macOS: the app is running with no window to show, or only minimised ones): a window is made when there is none, else the one in front comes forward.
+pub fn reopen(cx: &mut App) {
+    if let Some(window) = cx.windows().into_iter().next() {
+        let _ = window.update(cx, |_, window, _| window.activate_window());
+        cx.activate(true);
+        return;
+    }
+    open_editor(None, None, cx);
+}
+
+/// A new file of `kind` in a window of its own (ファイル > 新規 with no window open: the menu bar of a Mac's app that has none, K0150).
+#[cfg(not(target_family = "wasm"))]
+pub fn new_file_window(kind: ibis_formats::Kind, cx: &mut App) {
+    open_window_with(cx, move |editor, window, cx| editor.new_file(kind, window, cx));
+}
+
+/// ファイル > 開く… with no window open: the OS's picker, and the file in a window of its own.
+#[cfg(not(target_family = "wasm"))]
+pub fn open_file_dialog(cx: &mut App) {
+    let picked = cx.prompt_for_paths(PathPromptOptions {
+        files: true,
+        directories: false,
+        extensions: ibis_formats::Kind::OPENABLE_EXTENSIONS.iter().map(|e| e.to_string()).collect(),
+        multiple: false,
+        prompt: Some(crate::i18n::text("_shell.open").into()),
+    });
+    cx.spawn(async move |cx| {
+        let Ok(Ok(Some(paths))) = picked.await else { return };
+        let Some(path) = paths.into_iter().next() else { return };
+        cx.update(|cx| open_path_in_app(path, cx));
+    })
+    .detach();
+}
+
+/// The last window has closed (⌘W / ファイル > 閉じる on the start window, or the red button): the app ends with it, except on a Mac (`last_window_closed_ends_the_app`).
+/// The scenarios record the request in `QUIT_REQUESTED` instead of ending.
 pub fn quit_if_last_window_closed(cx: &mut App) {
-    if !cx.windows().is_empty() {
+    // A Mac's app stays with its last window, unless ⌘Q (or the Dock's 終了) was waiting for the answers to the questions about unsaved work: the last answer ends it (`QUIT_PENDING`).
+    if !cx.windows().is_empty() || !(last_window_closed_ends_the_app() || QUIT_PENDING.load(std::sync::atomic::Ordering::Relaxed)) {
         return;
     }
     #[cfg(feature = "scenarios")]
     QUIT_REQUESTED.store(true, std::sync::atomic::Ordering::Relaxed);
     #[cfg(not(feature = "scenarios"))]
     cx.quit();
+}
+
+/// ⌘Q asked a window whether to save, and the app ends when the last window has closed (on a Mac, where it stays with its last window otherwise; K0150). Cancelled by 「キャンセル」 (`cancel_pending_quit`).
+static QUIT_PENDING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The question about unsaved work was answered with キャンセル: the quit that asked it is given up.
+pub fn cancel_pending_quit() {
+    QUIT_PENDING.store(false, std::sync::atomic::Ordering::Relaxed);
 }
 
 #[cfg(feature = "scenarios")]
@@ -31,7 +80,7 @@ pub fn native_quit_allowed(cx: &mut App) -> bool {
     let mut unsaved = false;
     for handle in cx.windows() {
         let Some(root) = handle.downcast::<Root>() else { continue };
-        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<SlideEditor>().ok());
+        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<BaseEditor>().ok());
         match editor {
             Ok(Some(editor)) => unsaved |= editor.read(cx).is_dirty(),
             Ok(None) => {},
@@ -66,7 +115,7 @@ fn quit_asking_to_save_now(cx: &mut App) {
     let mut asking = false;
     for handle in cx.windows() {
         let Some(root) = handle.downcast::<Root>() else { continue };
-        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<SlideEditor>().ok()).ok().flatten();
+        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<BaseEditor>().ok()).ok().flatten();
         let Some(editor) = editor else { continue };
         // A window that may close goes now; one that may not has opened the question.
         // (a window with the question is brought to the front, one after another, issue #201)
@@ -77,6 +126,8 @@ fn quit_asking_to_save_now(cx: &mut App) {
             asking = true;
         }
     }
+    // A window that asks goes on asking: the app ends when the last one has closed (a Mac's app would otherwise stay, K0150).
+    QUIT_PENDING.store(asking, std::sync::atomic::Ordering::Relaxed);
     if !asking {
         #[cfg(feature = "scenarios")]
         QUIT_REQUESTED.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -105,6 +156,11 @@ pub fn set_app_menus(cx: &mut App) {
     };
     #[cfg(target_family = "wasm")]
     let recent: Vec<MenuItem> = vec![MenuItem::action(text("file.recent.none"), OpenStartWindow).disabled(true)];
+    // The update check, and its log (K0125: shown in a window); the browser has neither.
+    #[allow(unused_mut)]
+    let mut help_menu = vec![MenuItem::action(text("help.check-update"), CheckForUpdates)];
+    #[cfg(not(target_family = "wasm"))]
+    help_menu.push(MenuItem::action(text("help.update-log"), ShowUpdateLog));
     cx.set_menus([
         Menu::new("ibisOffice").items([
             MenuItem::action(text("help.about"), OpenAbout),
@@ -123,6 +179,7 @@ pub fn set_app_menus(cx: &mut App) {
             MenuItem::action(text("file.new-document"), StartNewDocument),
             MenuItem::action(text("file.new-workbook"), StartNewWorkbook),
             MenuItem::action(text("file.new-presentation"), StartNewPresentation),
+            MenuItem::action(text("file.new-drawing"), StartNewDrawing),
             MenuItem::action(text("app.file.open"), Open),
             MenuItem::submenu(Menu::new(text("file.recent")).items(recent)),
             MenuItem::separator(),
@@ -133,7 +190,7 @@ pub fn set_app_menus(cx: &mut App) {
             MenuItem::action(text("file.close-window"), CloseFile),
         ]),
         Menu::new(text("menu.window")).items([MenuItem::action(text("window.minimize"), MinimizeWindow), MenuItem::action(text("window.list"), WindowList)]),
-        Menu::new(text("menu.help")).items([MenuItem::action(text("help.check-update"), CheckForUpdates)]),
+        Menu::new(text("menu.help")).items(help_menu),
     ]);
 }
 
@@ -179,7 +236,7 @@ pub fn open_editor(document: Option<(ibis_doc_model::Presentation, SharedString)
     if document.is_none() {
         crate::update::check_for_start_window(cx);
     }
-    open_window_sized(width, document.is_some(), cx, move |editor, window, cx| {
+    open_window_sized(width, document.is_some(), false, cx, move |editor, window, cx| {
         if let Some((presentation, name)) = document {
             editor.load(presentation, name, window, cx);
         }
@@ -189,9 +246,66 @@ pub fn open_editor(document: Option<(ibis_doc_model::Presentation, SharedString)
     });
 }
 
-/// A new editor window, its editor set up by `setup`.
-pub fn open_window_with(cx: &mut App, setup: impl FnOnce(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>) + 'static) {
-    open_window_sized(1280., true, cx, setup);
+/// A new editor window, its editor set up by `setup`: a new document, a copy, the same document in another window. With a document window in front it opens a step right of and below it (GitHub issue #353).
+pub fn open_window_with(cx: &mut App, setup: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static) {
+    open_window_sized(1280., true, true, cx, setup);
+}
+
+/// A new editor window for a file that is opened: where the last window was, not a step from the one in front (Word's `Documents.Open` does not move the window it opens: issue #353).
+pub fn open_file_window_with(cx: &mut App, setup: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static) {
+    open_window_sized(1280., true, false, cx, setup);
+}
+
+/// What `bounds_from_front_window` found.
+#[cfg(not(target_family = "wasm"))]
+enum FrontBounds {
+    /// No window is in front, or the one in front is a start window: the new window opens where the last one was.
+    Absent,
+    /// A step from the window in front (or the work area, as the style says).
+    Placed(WindowBounds),
+    /// The window in front is being updated (the call comes from its own key, menu or command: the app has lent it out, and asking it for its bounds fails): ask again when the update is over.
+    Busy,
+}
+
+/// Where a new document window opens from the window in front: a step right of and below it, in its size and shown as it is (a maximised one gives a maximised one); `Absent` when no window is in
+/// front, or the one in front is a start window (those open where the last document window was, GitHub issue #353); `Busy` when the window in front cannot be asked now (see `FrontBounds::Busy`).
+#[cfg(not(target_family = "wasm"))]
+fn bounds_from_front_window(cx: &mut App) -> FrontBounds {
+    use crate::window_cascade::{BaseState, Placement};
+    let Some(front) = cx.active_window() else { return FrontBounds::Absent };
+    if cx.try_global::<StartWindows>().is_some_and(|s| s.0.values().any(|(w, start)| *start && *w == front)) {
+        return FrontBounds::Absent;
+    }
+    let Ok((base, state, scale)) = front.update(cx, |_, window, _| {
+        let (bounds, state) = match window.window_bounds() {
+            WindowBounds::Windowed(b) => (b, BaseState::Windowed),
+            WindowBounds::Maximized(b) => (b, BaseState::Maximized),
+            WindowBounds::Fullscreen(b) => (b, BaseState::Fullscreen),
+        };
+        (bounds, state, window.scale_factor())
+    }) else {
+        return FrontBounds::Busy;
+    };
+    let rect = |b: Bounds<Pixels>| (f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width), f32::from(b.size.height));
+    let (x, y, w, h) = rect(base);
+    let (cxm, cym) = (x + w / 2., y + h / 2.);
+    let displays = cx.displays();
+    let display = displays
+        .iter()
+        .find(|d| {
+            let (dx, dy, dw, dh) = rect(d.visible_bounds());
+            cxm >= dx && cxm < dx + dw && cym >= dy && cym < dy + dh
+        })
+        .cloned()
+        .or_else(|| cx.primary_display());
+    let Some(display) = display else { return FrontBounds::Absent };
+    let work = rect(display.visible_bounds());
+    let make = |r: (f32, f32, f32, f32)| Bounds::new(point(px(r.0), px(r.1)), size(px(r.2), px(r.3)));
+    FrontBounds::Placed(match crate::window_cascade::placed(crate::window_cascade::cascade_style(), (x, y, w, h), state, work, crate::window_cascade::step_logical(scale)) {
+        Placement::Windowed(r) => WindowBounds::Windowed(make(r)),
+        Placement::Maximized(r) => WindowBounds::Maximized(make(r)),
+        Placement::Fullscreen(r) => WindowBounds::Fullscreen(make(r)),
+    })
 }
 
 /// The key of the size and place of the last window that showed a file in the app's settings: `x,y,width,height` in logical pixels.
@@ -242,7 +356,34 @@ pub(crate) fn keep_bounds(bounds: Bounds<Pixels>) {
 
 /// A new editor window `width` pixels wide, its editor set up by `setup`. A window that shows a file (`remember`) opens where the last one was,
 /// as large as it was (the start window is as wide as its view and centred).
-fn open_window_sized(width: f32, remember: bool, cx: &mut App, setup: impl FnOnce(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>) + 'static) {
+fn open_window_sized(width: f32, remember: bool, cascade: bool, cx: &mut App, setup: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static) {
+    open_window_at(width, remember, cascade, false, cx, setup);
+}
+
+/// `open_window_sized`, the one place every way to a new window goes through (⌘N, the menus, the command search, a file the system hands over, the MCP). A window that is to be a step from the one in
+/// front needs that window's bounds; when the call comes from the front window's own processing (its key, menu or command) the window is lent out and cannot be asked, so the opening is put off to
+/// the end of that update (`cx.defer`: `deferred` says it is the second time) and the bounds are read then (GitHub issue #353, the nested ⌘N). No entry passes bounds of its own.
+fn open_window_at(width: f32, remember: bool, cascade: bool, deferred: bool, cx: &mut App, setup: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static) {
+    #[cfg(not(target_family = "wasm"))]
+    let from_front = if remember && cascade {
+        match bounds_from_front_window(cx) {
+            FrontBounds::Placed(bounds) => Some(bounds),
+            FrontBounds::Absent => None,
+            FrontBounds::Busy if !deferred => {
+                // limit-ok: it calls itself once, with `deferred` set, which stops the second call from deferring again (depth 2).
+                cx.defer(move |cx| open_window_at(width, remember, cascade, true, cx, setup));
+                return;
+            }
+            FrontBounds::Busy => None,
+        }
+    } else {
+        None
+    };
+    #[cfg(target_family = "wasm")]
+    let from_front: Option<WindowBounds> = {
+        let _ = (cascade, deferred);
+        None
+    };
     #[cfg(not(target_family = "wasm"))]
     let remembered = if remember { remembered_bounds(cx) } else { None };
     #[cfg(target_family = "wasm")]
@@ -252,11 +393,11 @@ fn open_window_sized(width: f32, remember: bool, cx: &mut App, setup: impl FnOnc
         None
     };
     let mut options = WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(remembered.unwrap_or_else(|| Bounds::centered(
+        window_bounds: Some(from_front.unwrap_or_else(|| WindowBounds::Windowed(remembered.unwrap_or_else(|| Bounds::centered(
             None,
             size(px(width), px(800.)),
             cx,
-        )))),
+        ))))),
         titlebar: Some(TitlebarOptions {
             appears_transparent: true,
             ..Default::default()
@@ -267,7 +408,7 @@ fn open_window_sized(width: f32, remember: bool, cx: &mut App, setup: impl FnOnc
     cx.open_window(options, |window, cx| {
         crate::palette::watch(window, cx);
         let view = cx.new(|cx| {
-            let mut editor = SlideEditor::new(ibis_doc_model::Presentation::new(), window, cx);
+            let mut editor = BaseEditor::new(ibis_doc_model::Presentation::new(), window, cx);
             setup(&mut editor, window, cx);
             editor
         });
@@ -299,6 +440,19 @@ fn open_window_sized(width: f32, remember: bool, cx: &mut App, setup: impl FnOnc
 /// is not opened again: that window is raised.
 #[cfg(not(target_family = "wasm"))]
 pub fn open_path_in_app(path: std::path::PathBuf, cx: &mut App) {
+    open_path_with(path, false, cx);
+}
+
+/// `open_path_in_app` for a file the system hands over (a double-click in the Explorer, another launch of the program, the Finder): a window it opens is a step from the window in front, as
+/// Word's is when `WINWORD.EXE <file>` runs while a Word window is open (GitHub issue #353, measured: `tasks/doc/test-design/issue-353-word-values.md`); a file opened from inside the program
+/// (Word's Open and Recent: `Documents.Open`) is not moved.
+#[cfg(not(target_family = "wasm"))]
+pub fn open_path_from_launch(path: std::path::PathBuf, cx: &mut App) {
+    open_path_with(path, true, cx);
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn open_path_with(path: std::path::PathBuf, cascade: bool, cx: &mut App) {
     // A file already open is not opened again (each window edits its own copy in memory, and saving one would
     // overwrite the other): its window comes to the front.
     if crate::open_guard::raise_if_open(&path, None, cx) {
@@ -306,7 +460,7 @@ pub fn open_path_in_app(path: std::path::PathBuf, cx: &mut App) {
     }
     for window in cx.windows() {
         let Some(root) = window.downcast::<Root>() else { continue };
-        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<SlideEditor>().ok()).ok().flatten();
+        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<BaseEditor>().ok()).ok().flatten();
         if let Some(editor) = editor
             && editor.read(cx).replaceable_by_open()
         {
@@ -316,7 +470,11 @@ pub fn open_path_in_app(path: std::path::PathBuf, cx: &mut App) {
             return;
         }
     }
-    open_editor_for(path, None, cx);
+    if cascade {
+        open_window_with(cx, move |editor, window, cx| editor.open_path(path, None, window, cx));
+    } else {
+        open_editor_for(path, None, cx);
+    }
 }
 
 /// The Web version, opened as `?new=<ext>` (a new tab of ファイル > 新規作成): the page's editor shows a new file of `kind` (K0016).
@@ -324,7 +482,7 @@ pub fn open_path_in_app(path: std::path::PathBuf, cx: &mut App) {
 pub fn new_file_in_page(kind: ibis_formats::Kind, cx: &mut App) {
     for window in cx.windows() {
         let Some(root) = window.downcast::<Root>() else { continue };
-        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<SlideEditor>().ok()).ok().flatten();
+        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<BaseEditor>().ok()).ok().flatten();
         if let Some(editor) = editor {
             window.update(cx, |_, window, cx| editor.update(cx, |e, cx| e.new_file(kind, window, cx))).ok();
             return;
@@ -335,6 +493,6 @@ pub fn new_file_in_page(kind: ibis_formats::Kind, cx: &mut App) {
 /// A new editor window that opens `path`, showing an empty document of its
 /// kind while it loads, then slide `slide` (1-based) if given.
 #[cfg(not(target_family = "wasm"))]
-pub(crate) fn open_editor_for(path: std::path::PathBuf, slide: Option<usize>, cx: &mut App) {
-    open_window_with(cx, move |editor, window, cx| editor.open_path(path, slide, window, cx));
+pub fn open_editor_for(path: std::path::PathBuf, slide: Option<usize>, cx: &mut App) {
+    open_file_window_with(cx, move |editor, window, cx| editor.open_path(path, slide, window, cx));
 }

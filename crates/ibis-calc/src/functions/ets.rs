@@ -53,6 +53,7 @@ pub(crate) struct Fit {
 }
 
 /// Run the smoother over `y` with the parameters, giving the squared error and the state.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn run(y: &[f64], m: usize, alpha: f64, beta: f64, gamma: f64, init: &Init) -> Fit {
     let mut level = init.level;
     let mut trend = init.trend;
@@ -89,6 +90,7 @@ struct Init {
 
 /// The starting state: the level and trend from the first points (the first season's mean and the change from
 /// one season to the next), the season from the first season's departure from that line.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn initial(y: &[f64], m: usize) -> Init {
     let n = y.len();
     if m > 1 && n >= 2 * m {
@@ -521,6 +523,7 @@ fn option(c: &mut Ctx, a: &[Expr], i: usize, default: i64, max: i64) -> Res<i64>
 
 /// The values and the timeline made one regular series: taken as Excel takes them (errors by what is wrong), the
 /// points of the same time put together by `aggregation`, the gaps filled by `completion`.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn series(c: &mut Ctx, values: &Expr, timeline: &Expr, completion: i64, aggregation: i64) -> Res<Series> {
     let date1904 = c.date1904();
     let vals = arg_array(c, values)?;

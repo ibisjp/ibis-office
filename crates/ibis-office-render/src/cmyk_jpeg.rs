@@ -127,6 +127,7 @@ impl CmykConverter for EmbeddedProfile {
 }
 
 /// The converter sampled on the grid: sRGB (0 to 255) at each point `[c][m][y][k]`.
+// limit-ok: GRID is a constant of this file
 fn sample(converter: &dyn CmykConverter) -> Vec<[f32; 3]> {
     let mut grid = Vec::with_capacity(GRID * GRID * GRID * GRID);
     let at = |i: usize| i as f64 / (GRID - 1) as f64;

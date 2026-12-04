@@ -13,7 +13,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use gpui_kit::{Background, BorderStyle, Bounds, Corners, DrawnGlyph, FontId, Hsla, OutlineVerb, PaintRecord, Pixels, Rgba, TextSystem};
+use gpui_kit::{Background, BorderStyle, Bounds, Corners, FontId, Hsla, OutlineVerb, PaintRecord, Pixels, Rgba, TextSystem};
 use krilla::Document;
 use krilla::color::rgb;
 use krilla::geom::{Path, PathBuilder, Point, Size, Transform};
@@ -24,10 +24,6 @@ use crate::export_print::PaintKind;
 use krilla::paint::{Fill, FillRule, LineCap, LineJoin, LinearGradient, SpreadMethod, Stop, Stroke, StrokeDash};
 use krilla::surface::Surface;
 use krilla::text::{Font, GlyphId, KrillaGlyph};
-
-/// The font data of a font GPUI drew with: the file's bytes and the font's
-/// index in it.
-pub type FontData = Option<(Arc<Vec<u8>>, u32)>;
 
 /// The axis values (OpenType tag, value) a variable font is drawn at; empty for a font that is not variable.
 pub type Variations = Vec<([u8; 4], f32)>;
@@ -120,12 +116,53 @@ pub struct PdfWriter {
     given_fonts: HashMap<FontId, (Arc<Vec<u8>>, u32)>,
     /// How the colours are printed (see `PRINT_COLOR`).
     print_color: crate::export_print::PrintColor,
+    /// The page is put on a paper (`fit_to_paper`): every line is drawn in whole device pixels of the printer (`printed_line_width`), as PowerPoint's print does.
+    round_lines: bool,
+    /// Take every font's data as a copy from the text system (`font_data`, the way before K0068) instead of mapping the file an installed font comes from. For the tests that
+    /// compare the two (`COPY_FONTS`).
+    copy_fonts: bool,
+}
+
+thread_local! {
+    /// The tests set it (`copy_fonts_for_tests`) before an export; a new `PdfWriter` takes it.
+    static COPY_FONTS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// For the tests: the PDFs written on this thread from now on take their fonts as copies (`true`) or as mappings of the font files (`false`, what the app does).
+#[cfg(any(test, feature = "scenarios"))]
+pub(crate) fn copy_fonts_for_tests(copy: bool) {
+    COPY_FONTS.with(|c| c.set(copy));
+}
+
+/// The bytes of a font as the PDF writer holds them: a copy the text system gave, or the font file mapped (never unmapped: see `shape_view::mapped_font_file`).
+enum FontBytes {
+    Shared(Arc<Vec<u8>>),
+    Mapped(&'static [u8]),
+}
+
+impl std::ops::Deref for FontBytes {
+    type Target = [u8];
+    fn deref(&self) -> &[u8] {
+        match self {
+            FontBytes::Shared(data) => data,
+            FontBytes::Mapped(data) => data,
+        }
+    }
+}
+
+impl FontBytes {
+    fn krilla_data(&self) -> krilla::Data {
+        match self {
+            FontBytes::Shared(data) => data.clone().into(),
+            FontBytes::Mapped(data) => (*data).into(),
+        }
+    }
 }
 
 impl PdfWriter {
     pub fn new(text_system: Arc<TextSystem>) -> Self {
         crate::render::glyph_text::set_recording(true);
-        Self { pages: Vec::new(), document: Document::new(), fonts: HashMap::new(), images: HashMap::new(), images_by_content: HashMap::new(), missing_glyphs: 0, text_system, given_fonts: HashMap::new(), print_color: crate::export_print::PrintColor::Color }
+        Self { pages: Vec::new(), document: Document::new(), fonts: HashMap::new(), images: HashMap::new(), images_by_content: HashMap::new(), missing_glyphs: 0, text_system, given_fonts: HashMap::new(), print_color: crate::export_print::PrintColor::Color, round_lines: false, copy_fonts: COPY_FONTS.with(|c| c.get()) }
     }
 
     /// Add a page `page_pt` points large from `records`, painted in a window
@@ -153,9 +190,15 @@ impl PdfWriter {
         self.pages.push(PendingPage { page_pt, number: None, links: Vec::new(), layers: vec![layer] });
     }
 
+    /// Draw every line in whole device pixels of the printer, as PowerPoint's print does (the pages are on a paper).
+    pub fn print_lines_in_device_pixels(&mut self) {
+        self.round_lines = true;
+    }
+
     /// Put every page on `paper` (`--print-paper`): the page's drawing scaled and moved as `Paper::fit` says, its layers' scale and place, clip and links with it. What the
     /// layers hold in window pixels (`hairline`, `charts`) stays, as they go with `k`.
     pub fn fit_to_paper(&mut self, paper: crate::export_print::Paper, fit: bool) {
+        self.print_lines_in_device_pixels();
         for page in &mut self.pages {
             let f = paper.fit(page.page_pt, fit);
             let (s, (dx, dy)) = (f.scale, f.shift);
@@ -208,7 +251,8 @@ impl PdfWriter {
 
     /// The glyphs the platform drew itself, with what they drew and the font asked for (the browser version's Canvas text): each
     /// distinct (font, glyph) once. Their fonts have no file; `substitute_drawn` gives them one.
-    pub fn drawn_glyphs(&self) -> Vec<(FontId, gpui_kit::GlyphId, DrawnGlyph)> {
+    #[cfg(target_family = "wasm")]
+    pub fn drawn_glyphs(&self) -> Vec<(FontId, gpui_kit::GlyphId, gpui_kit::DrawnGlyph)> {
         let mut seen = std::collections::HashSet::new();
         let mut found = Vec::new();
         for record in self.pages.iter().flat_map(|page| page.layers.iter().flat_map(|layer| &layer.records)) {
@@ -223,12 +267,14 @@ impl PdfWriter {
     }
 
     /// Give the font file `data` (face `index`) for the id `font_id`, which the caller made up.
+    #[cfg(target_family = "wasm")]
     pub fn give_font(&mut self, font_id: FontId, data: Arc<Vec<u8>>, index: u32) {
         self.given_fonts.insert(font_id, (data, index));
     }
 
     /// Replace the font and glyph of the drawn glyphs `replace` has an answer for (a font given with `give_font` and the glyph of its
     /// own that draws the same text).
+    #[cfg(target_family = "wasm")]
     pub fn substitute_drawn(&mut self, replace: &mut dyn FnMut(FontId, gpui_kit::GlyphId) -> Option<(FontId, gpui_kit::GlyphId)>) {
         for record in self.pages.iter_mut().flat_map(|page| page.layers.iter_mut().flat_map(|layer| &mut layer.records)) {
             if let PaintRecord::Glyph { font_id, glyph_id, emoji: false, .. } = record
@@ -249,19 +295,40 @@ impl PdfWriter {
         }
         for (font_id, glyph_id) in used {
             let font = self.fonts.entry(font_id).or_insert_with(|| {
-                let (data, synthetic, variations) = match self.given_fonts.get(&font_id) {
-                    Some(given) => (Some(given.clone()), (false, false), Vec::new()),
-                    None => (self.text_system.font_data(font_id), self.text_system.synthetic_style(font_id), self.text_system.font_variations(font_id)),
+                let (source, synthetic, variations) = match self.given_fonts.get(&font_id) {
+                    Some((data, index)) => (Some((FontBytes::Shared(data.clone()), *index, None)), (false, false), Vec::new()),
+                    None => {
+                        // An installed font's file is mapped, not copied (K0068: a copy of a 25 MB file, and the copy krilla patches, were 50 MB and more of the app's memory).
+                        let mapped = (!self.copy_fonts)
+                            .then(|| self.text_system.font_file(font_id))
+                            .flatten()
+                            .and_then(|(path, index)| Some((FontBytes::Mapped(crate::render::shape_view::mapped_font_file(&path)?), index, Some(path))));
+                        let source = mapped.or_else(|| self.text_system.font_data(font_id).map(|(data, index)| (FontBytes::Shared(data), index, None)));
+                        (source, self.text_system.synthetic_style(font_id), self.text_system.font_variations(font_id))
+                    }
                 };
-                data.and_then(|(data, index)| {
+                source.and_then(|(data, index, path)| {
                     let characters = Arc::new(glyph_characters(&data, index));
                     let glyph_count = glyph_count(&data, index);
                     let extent = vertical_extent(&data, index);
                     let advances = glyph_advances(&data, index, &variations);
                     let coords: Vec<(krilla::text::Tag, f32)> = variations.iter().map(|(tag, value)| (krilla::text::Tag::new(tag), *value)).collect();
-                    let font = match descriptor_metrics_font(&data, index) {
-                        Some(patched) => Font::new_variable(Arc::new(patched).into(), index, &coords)?,
-                        None => Font::new_variable(data.clone().into(), index, &coords)?,
+                    let mut metrics_patches = descriptor_metrics_patches(&data, index).unwrap_or_default();
+                    metrics_patches.extend(hangul_advance_patches(&data, index, &characters));
+                    let font = match (!metrics_patches.is_empty()).then_some(metrics_patches) {
+                        // The two fields of the descriptor patched: in a private mapping of the file (only its two pages are copies), else in a copy of the data.
+                        Some(patches) => {
+                            let patched: krilla::Data = match path.as_deref().and_then(|p| crate::render::shape_view::private_patched_font(p, &patches)) {
+                                Some(mapped) => mapped.into(),
+                                None => {
+                                    let mut copy = data.to_vec();
+                                    apply_patches(&mut copy, &patches);
+                                    Arc::new(copy).into()
+                                }
+                            };
+                            Font::new_variable(patched, index, &coords)?
+                        }
+                        None => Font::new_variable(data.krilla_data(), index, &coords)?,
                     };
                     Some(PdfFont { font, characters, data, index, glyph_count, extent, advances, glyphs: Vec::new(), outlined: false, synthetic })
                 })
@@ -274,6 +341,7 @@ impl PdfWriter {
         }
     }
 
+    // limit-ok: the buffer is as long as the picture bytes in memory
     fn write_page(&mut self, pending: &PendingPage, index_of: &HashMap<usize, usize>) {
         let page_pt = pending.page_pt;
         let Some(settings) = PageSettings::from_wh(page_pt.0, page_pt.1) else { return };
@@ -283,6 +351,7 @@ impl PdfWriter {
         let (records, scale_factor, k, shift) = (layer.records.as_slice(), layer.scale_factor, layer.k, layer.origin);
         let hairline = print_color() == crate::export_print::PrintColor::BlackWhite;
         PAGE_MAP.with(|m| m.set((k, shift)));
+        ROUND_LINES.with(|r| r.set(self.round_lines));
         let in_chart = |bounds: &Bounds<Pixels>| layer.charts.iter().any(|f| f32::from(bounds.left()) >= f.0 - 1.5 && f32::from(bounds.top()) >= f.1 - 1.5 && f32::from(bounds.right()) <= f.0 + f.2 + 1.5 && f32::from(bounds.bottom()) <= f.1 + f.3 + 1.5);
         let edge = |bounds: &Bounds<Pixels>| hairline && layer.hairline.iter().any(|f| (f.0 - f32::from(bounds.left())).abs() < 1.5 && (f.1 - f32::from(bounds.top())).abs() < 1.5 && (f.2 - f32::from(bounds.size.width)).abs() < 1.5 && (f.3 - f32::from(bounds.size.height)).abs() < 1.5);
         let clipped = match layer.clip {
@@ -318,7 +387,8 @@ impl PdfWriter {
                                 draw_hairline(s, path, k);
                             }
                         }
-                        let widths = [border_widths.top, border_widths.right, border_widths.bottom, border_widths.left].map(f32::from);
+                        let rounded = ROUND_LINES.with(|r| r.get()) && !layer.fixed_lines;
+                        let widths = [border_widths.top, border_widths.right, border_widths.bottom, border_widths.left].map(f32::from).map(|w| if rounded && w > 0.0 { printed_line_width(w, k) } else { w });
                         if widths.iter().all(|w| *w <= 0.0) || border_color.a <= 0.0 {
                             return;
                         }
@@ -374,7 +444,7 @@ impl PdfWriter {
                                 s.set_fill(None);
                                 s.set_stroke(Some(Stroke {
                                     paint: fill.paint,
-                                    width: if IN_CHART.with(|c| c.get()) { printed_line_width(f32::from(stroke.width), k) } else { f32::from(stroke.width) },
+                                    width: if IN_CHART.with(|c| c.get()) || ROUND_LINES.with(|r| r.get()) { printed_line_width(f32::from(stroke.width), k) } else { f32::from(stroke.width) },
                                     opacity: fill.opacity,
                                     line_cap: if stroke.round_caps { LineCap::Round } else { LineCap::Butt },
                                     line_join: if stroke.round_joins { LineJoin::Round } else { LineJoin::Miter },
@@ -474,15 +544,19 @@ impl PdfWriter {
                         }
                     });
                 }
-                PaintRecord::Image { bounds, clip, corner_radii, image, frame_index, opacity, .. } => {
-                    let key = Arc::as_ptr(image) as *const u8 as usize;
+                PaintRecord::Image { bounds, clip, crop, rotation, flip_h, flip_v, color, elliptical, outline, grayscale, corner_radii, image, frame_index, opacity, .. } => {
+                    // The color transform (the GPU's, K0119) is put on the pixels of the embedded picture: one picture for each transform it is drawn with.
+                    let color = if *grayscale && color.kind == 0 { gpui_kit::ColorTransform::grayscale() } else { *color };
+                    let color_key = color_hash(&color);
+                    let key = (Arc::as_ptr(image) as *const u8 as usize).wrapping_add(color_key as usize);
                     let pdf_image = match self.images.get(&key) {
                         Some(i) => i.clone(),
                         None => {
-                            let Some(bytes) = image.as_bytes(*frame_index) else { continue };
+                            let Some(pixel_bytes) = image.pixels(*frame_index) else { continue };
+                            let bytes: &[u8] = &pixel_bytes;
                             let size = image.size(*frame_index);
                             let (w, h) = (size.width.0.max(1) as u32, size.height.0.max(1) as u32);
-                            let content = (w, h, pixel_hash(bytes));
+                            let content = (w, h, pixel_hash(bytes) ^ color_key);
                             let same = self.images_by_content.get(&content).and_then(|v| v.iter().find(|(held, _)| held.as_slice() == bytes).map(|(_, i)| i.clone()));
                             let i = match same {
                                 Some(i) => i,
@@ -497,6 +571,7 @@ impl PdfWriter {
                                         to[2] = b;
                                         to[3] = from[3];
                                     }
+                                    apply_color_transform(&mut rgba, &color);
                                     let i = Image::from_rgba8(rgba, w, h);
                                     self.images_by_content.entry(content).or_default().push((bytes.to_vec(), i.clone()));
                                     i
@@ -506,10 +581,24 @@ impl PdfWriter {
                             i
                         }
                     };
-                    with_clip(&mut surface, clip, within(bounds, clip), |s| {
+                    // A turned or mirrored picture: the same turn is put on the page (a matrix and the crop as a clip), as the GPU turns the sprite
+                    // about the middle of the part that shows. The picture itself is embedded once, as it is.
+                    let turn = if *rotation != 0.0 || *flip_h || *flip_v { Some(turn_about(crop, *rotation, *flip_h, *flip_v)) } else { None };
+                    let (clip_to, inside) = if turn.is_some() { (clip, false) } else { (clip, within(bounds, clip)) };
+                    with_clip(&mut surface, clip_to, inside, |s| {
+                        if let Some(turn) = turn {
+                            s.push_transform(&turn);
+                            if let Some(path) = rect_path(f32::from(crop.left()), f32::from(crop.top()), f32::from(crop.right()), f32::from(crop.bottom())) {
+                                s.push_clip_path(&path, &FillRule::NonZero);
+                            }
+                        }
                         let rounded = corner_radii.top_left > Pixels::ZERO || corner_radii.top_right > Pixels::ZERO || corner_radii.bottom_left > Pixels::ZERO || corner_radii.bottom_right > Pixels::ZERO;
-                        if rounded && let Some(path) = rounded_rect(bounds, corner_radii) {
-                            s.push_clip_path(&path, &FillRule::NonZero);
+                        let shape_area = if turn.is_some() { crop } else { bounds };
+                        let clip_path = if let Some(outline) = outline { cut_outline_path(outline, shape_area) } else if *elliptical { ellipse_path(shape_area) } else if rounded { rounded_rect(shape_area, corner_radii) } else { None };
+                        let clipped = clip_path.is_some();
+                        if let Some(path) = clip_path {
+                            // (An outline is by the even-odd rule: a contour inside another is a hole.)
+                            s.push_clip_path(&path, if outline.is_some() { &FillRule::EvenOdd } else { &FillRule::NonZero });
                         }
                         let faded = *opacity < 1.0;
                         if faded {
@@ -523,7 +612,11 @@ impl PdfWriter {
                         if faded {
                             s.pop();
                         }
-                        if rounded {
+                        if clipped {
+                            s.pop();
+                        }
+                        if turn.is_some() {
+                            s.pop();
                             s.pop();
                         }
                     });
@@ -610,7 +703,7 @@ impl PdfWriter {
 struct PdfFont {
     font: Font,
     characters: Arc<HashMap<u32, String>>,
-    data: Arc<Vec<u8>>,
+    data: FontBytes,
     index: u32,
     glyph_count: u32,
     /// How far the glyphs reach above and below the baseline, in ems (the
@@ -649,6 +742,74 @@ fn shows(record: &PaintRecord) -> bool {
         }
     };
     bounds.intersects(clip)
+}
+
+/// The outline a picture is cut to (contours in 0..1 of `area`) as a path.
+fn cut_outline_path(outline: &gpui_kit::ShapeOutline, area: &Bounds<Pixels>) -> Option<Path> {
+    let (x0, y0, w, h) = (f32::from(area.left()), f32::from(area.top()), f32::from(area.size.width), f32::from(area.size.height));
+    let mut pb = PathBuilder::new();
+    let mut any = false;
+    for contour in outline.contours.iter().filter(|c| c.len() >= 3) {
+        for (i, p) in contour.iter().enumerate() {
+            let (x, y) = (x0 + p[0] * w, y0 + p[1] * h);
+            if i == 0 {
+                pb.move_to(x, y);
+            } else {
+                pb.line_to(x, y);
+            }
+        }
+        pb.close();
+        any = true;
+    }
+    if any { pb.finish() } else { None }
+}
+
+/// The ellipse inscribed in `area`, as four cubic curves.
+fn ellipse_path(area: &Bounds<Pixels>) -> Option<Path> {
+    let (x0, y0, x1, y1) = (f32::from(area.left()), f32::from(area.top()), f32::from(area.right()), f32::from(area.bottom()));
+    let (cx, cy, rx, ry) = ((x0 + x1) / 2.0, (y0 + y1) / 2.0, (x1 - x0) / 2.0, (y1 - y0) / 2.0);
+    if rx <= 0.0 || ry <= 0.0 {
+        return None;
+    }
+    // The control points' distance for a quarter of an ellipse: 4 (sqrt 2 - 1) / 3 of the radius.
+    let k = 0.552_284_75_f32;
+    let mut pb = PathBuilder::new();
+    pb.move_to(cx + rx, cy);
+    pb.cubic_to(cx + rx, cy + k * ry, cx + k * rx, cy + ry, cx, cy + ry);
+    pb.cubic_to(cx - k * rx, cy + ry, cx - rx, cy + k * ry, cx - rx, cy);
+    pb.cubic_to(cx - rx, cy - k * ry, cx - k * rx, cy - ry, cx, cy - ry);
+    pb.cubic_to(cx + k * rx, cy - ry, cx + rx, cy - k * ry, cx + rx, cy);
+    pb.close();
+    pb.finish()
+}
+
+/// A number that tells color transforms apart (0 for none).
+fn color_hash(color: &gpui_kit::ColorTransform) -> u64 {
+    if color.kind == 0 {
+        return 0;
+    }
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    color.kind.hash(&mut hasher);
+    for v in color.params {
+        v.to_bits().hash(&mut hasher);
+    }
+    hasher.finish() | 1
+}
+
+/// Put a color transform on RGBA pixels as the GPU's shader does (`ColorTransform::apply_rgba`, the reference of the shaders).
+fn apply_color_transform(rgba: &mut [u8], color: &gpui_kit::ColorTransform) {
+    color.apply_rgba(rgba);
+}
+
+/// The matrix that mirrors (left-right, top-bottom) and then turns clockwise by `rotation` radians, about the middle of `area` (as the GPU does a sprite).
+fn turn_about(area: &Bounds<Pixels>, rotation: f32, flip_h: bool, flip_v: bool) -> Transform {
+    let (cx, cy) = (f32::from(area.left() + area.right()) / 2.0, f32::from(area.top() + area.bottom()) / 2.0);
+    let (sx, sy) = (if flip_h { -1.0 } else { 1.0 }, if flip_v { -1.0 } else { 1.0 });
+    let (s, c) = rotation.sin_cos();
+    let (a, b, cc, d) = (c * sx, s * sx, -s * sy, c * sy);
+    // x' = a x + cc y + tx, y' = b x + d y + ty, fixing the middle.
+    Transform::from_row(a, b, cc, d, cx - (a * cx + cc * cy), cy - (b * cx + d * cy))
 }
 
 /// Whether `bounds` lie within `clip` (then drawn without it).
@@ -693,6 +854,7 @@ impl Grid {
     }
 
     /// The coverage (0 to 1, anti-aliased by a pixel) of the rounded rectangle `bounds` at each cell.
+    // limit-ok: the grid is made by `Grid::over`, at most 1500 cells across and down
     fn coverage(&self, bounds: &Bounds<Pixels>, radii: &Corners<Pixels>) -> Vec<f32> {
         let (bw, bh) = (f32::from(bounds.size.width), f32::from(bounds.size.height));
         let (cx, cy) = (f32::from(bounds.left()) + bw / 2.0, f32::from(bounds.top()) + bh / 2.0);
@@ -721,6 +883,7 @@ impl Grid {
     }
 
     /// `coverage` blurred by a Gaussian of deviation `sigma` (pixels).
+    // limit-ok: the grid is made by `Grid::over`, at most 1500 cells across and down
     fn blur(&self, coverage: &mut [f32], sigma: f32) {
         let (cols, rows) = (self.cols, self.rows);
         let deviation = sigma / self.pitch;
@@ -943,6 +1106,11 @@ thread_local! {
 }
 
 thread_local! {
+    /// The page is on a paper: all lines are drawn in whole device pixels (`PdfWriter::fit_to_paper`).
+    static ROUND_LINES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+thread_local! {
     /// What is being drawn is inside a chart (the pure black and white print keeps a chart's fills in grey).
     static IN_CHART: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
@@ -955,7 +1123,10 @@ const DEVICE_PIXEL_PT: f32 = 72.0 / 600.0;
 /// `n = round(pt x s x 6.25)` with `s` the units of its PDF per point of the slide; `tasks/doc/requests/2026-11-20-225-chart-print-result.md`).
 pub(crate) fn printed_line_width(width_px: f32, k: f32) -> f32 {
     let k = k.max(1e-6);
-    let n = (width_px * k / DEVICE_PIXEL_PT).round();
+    // A half is rounded down: the lines of exactly n + 0.5 pixels (3 pt at 2/3 of the PDF's units to a point, 1.5 pt at 4/3, 3 pt at 22/15) are all n pixels in
+    // Microsoft 365's PDFs on 5 papers; `TIE` takes the arithmetic's noise (an f32's, about 1e-5) for the tie it is.
+    const TIE: f32 = 1e-3;
+    let n = (width_px * k / DEVICE_PIXEL_PT - 0.5 - TIE).ceil();
     (if n >= 2.0 { n * DEVICE_PIXEL_PT } else { HAIRLINE_PT }) / k
 }
 
@@ -1113,6 +1284,15 @@ fn vertical_extent(data: &[u8], index: u32) -> (f32, f32) {
 /// `/FontBBox` (Word: head xMin, sTypoDescender, head xMax, sTypoAscender) is the union of the used glyphs' outlines in krilla and cannot be
 /// reached from the font's bytes.
 pub(crate) fn descriptor_metrics_font(data: &[u8], index: u32) -> Option<Vec<u8>> {
+    let patches = descriptor_metrics_patches(data, index)?;
+    let mut copy = data.to_vec();
+    apply_patches(&mut copy, &patches);
+    Some(copy)
+}
+
+/// What `descriptor_metrics_font` changes in the copy, as a position and two bytes each (`OS/2.sTypoAscender` and `sCapHeight`), so that a mapped font file can be patched in a
+/// private mapping (`shape_view::private_patched_font`) without a copy of the whole. `None` when the font is left as it is.
+pub(crate) fn descriptor_metrics_patches(data: &[u8], index: u32) -> Option<Vec<(usize, [u8; 2])>> {
     let u16_at = |at: usize| data.get(at..at + 2).map(|b| u16::from_be_bytes([b[0], b[1]]) as usize);
     let u32_at = |at: usize| data.get(at..at + 4).map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as usize);
     // A collection's directory starts at the face's offset.
@@ -1131,10 +1311,49 @@ pub(crate) fn descriptor_metrics_font(data: &[u8], index: u32) -> Option<Vec<u8>
     if hhea_ascender == typo_ascender && cap_height == typo_ascender {
         return None;
     }
-    let mut copy = data.to_vec();
-    copy[os2 + 68..os2 + 70].copy_from_slice(&(hhea_ascender as u16).to_be_bytes());
-    copy[os2 + 88..os2 + 90].copy_from_slice(&(typo_ascender as u16).to_be_bytes());
-    Some(copy)
+    Some(vec![(os2 + 68, (hhea_ascender as u16).to_be_bytes()), (os2 + 88, (typo_ascender as u16).to_be_bytes())])
+}
+
+/// The positions and bytes that make the PDF's width (`W`) of each Hangul syllable of a font its whole em, in a copy of the font's `hmtx` (#297): the layout puts the syllables an em apart (Word's
+/// layout of Hangul is by the em, and the stand-in typeface's own advance, Apple SD Gothic Neo's 0.865 em, is narrower), and a PDF whose widths are narrower than the distance between the
+/// glyphs reads as a gap, a space, to the program that extracts its text (`종 이 상 자`). With the width the em the gap is part of the glyph, and the word is one. Only the glyphs of the
+/// syllables (U+AC00 to U+D7A3) that a font has in its long metrics and whose advance is under the em are patched; a variable font keeps its advances (its `HVAR` would not follow
+/// the table). `characters` maps a glyph to the characters it draws.
+pub(crate) fn hangul_advance_patches(data: &[u8], index: u32, characters: &HashMap<u32, String>) -> Vec<(usize, [u8; 2])> {
+    let u16_at = |at: usize| data.get(at..at + 2).map(|b| u16::from_be_bytes([b[0], b[1]]) as usize);
+    let u32_at = |at: usize| data.get(at..at + 4).map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as usize);
+    let patches = || -> Option<Vec<(usize, [u8; 2])>> {
+        let start = if data.get(0..4) == Some(b"ttcf") { u32_at(12 + 4 * index as usize)? } else { 0 };
+        let tables = u16_at(start + 4)?;
+        let table = |tag: &[u8; 4]| (0..tables).find_map(|i| (data.get(start + 12 + 16 * i..start + 16 + 16 * i)? == tag).then(|| u32_at(start + 20 + 16 * i)).flatten());
+        if table(b"fvar").is_some() {
+            return None;
+        }
+        let (head, hhea, hmtx) = (table(b"head")?, table(b"hhea")?, table(b"hmtx")?);
+        let em = u16_at(head + 18)?;
+        let long_metrics = u16_at(hhea + 34)?;
+        let mut out = Vec::new();
+        for (glyph, text) in characters {
+            let glyph = *glyph as usize;
+            let mut chars = text.chars();
+            let (Some(c), None) = (chars.next(), chars.next()) else { continue };
+            if !('\u{AC00}'..='\u{D7A3}').contains(&c) || glyph >= long_metrics {
+                continue;
+            }
+            let at = hmtx + 4 * glyph;
+            if u16_at(at)? < em {
+                out.push((at, (em as u16).to_be_bytes()));
+            }
+        }
+        Some(out)
+    };
+    patches().unwrap_or_default()
+}
+
+fn apply_patches(data: &mut [u8], patches: &[(usize, [u8; 2])]) {
+    for (at, bytes) in patches {
+        data[*at..*at + 2].copy_from_slice(bytes);
+    }
 }
 
 /// The advances of a font's glyphs, in ems (`hmtx`); empty when they
@@ -1284,12 +1503,20 @@ fn glyph_characters(data: &[u8], index: u32) -> HashMap<u32, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A blur over a rectangle a trillion points wide is held to a grid of at most 1500 cells a side (GitHub issues #350, #351).
+    #[test]
+    fn a_grid_over_a_huge_rectangle_is_held_to_1500_cells() {
+        let grid = Grid::over(0.0, 0.0, 1e12, 1e12, 1.0);
+        assert!(grid.cols <= 1502 && grid.rows <= 1502, "{} x {}", grid.cols, grid.rows);
+    }
     use gpui_kit::{point, px, size};
 
     /// A glyph that the font's GSUB ligature lookup makes of several characters is copied as all of them, not as nothing (GitHub issue #163, か゚
     /// as Yu Gothic makes it of か and U+309A): Carlito's `ch` and `ffb` ligatures, which no cmap entry reaches.
     #[test]
     fn a_glyph_made_of_several_characters_is_copied_as_them() {
+    if !["github-issue"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
         let path = ["fonts/carlito/Carlito-Regular.ttf", "../ibis-office-render/fonts/carlito/Carlito-Regular.ttf"].into_iter().map(|p| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(p)).find(|p| p.exists()).expect("Carlito");
         let data = std::fs::read(path).unwrap();
         let characters = glyph_characters(&data, 0);
@@ -1303,6 +1530,7 @@ mod tests {
     /// Setup dialog downloaded (or the one under test/github-issue/158) and does nothing when this machine has none.
     #[test]
     fn a_glyph_an_ivs_reaches_is_copied_as_the_pair() {
+    if !["github-issue"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let candidates = [root.join("test/github-issue/158/ipamj-00601/ipamjm.ttf")];
         let Some(path) = candidates.iter().find(|p| p.exists()) else { return };
@@ -1331,6 +1559,7 @@ mod tests {
     /// along the shape's top and left edges inside it, and nowhere else (not in the middle, not along the bottom and right edges, not outside).
     #[test]
     fn an_inner_shadow_falls_inside_the_shape_along_the_edges_the_offset_uncovers() {
+    if !["github-issue"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
         let element = bounds(10.0, 10.0, 60.0, 60.0);
         let hole = bounds(16.0, 16.0, 60.0, 60.0);
         let (grid, alpha) = inner_shadow_alpha(&element, &Corners::default(), &hole, &Corners::default(), 0.1).expect("a shadow");
@@ -1357,5 +1586,72 @@ mod tests {
         // The picture is made, and covers the shape.
         let (_, rect) = inner_shadow_image(&element, &Corners::default(), &hole, &Corners::default(), gpui_kit::rgba(0x000000ff).into(), 0.1).expect("a picture");
         assert!(rect.left() <= element.left() && rect.right() >= element.right());
+    }
+}
+
+#[cfg(test)]
+mod turn_tests {
+    use super::*;
+
+    fn map(t: &Transform, x: f32, y: f32) -> (f32, f32) {
+        (t.sx() * x + t.kx() * y + t.tx(), t.ky() * x + t.sy() * y + t.ty())
+    }
+
+    /// The turn put on a page is the one the GPU does: mirrored first, then clockwise (y down) about the middle of the part that shows.
+    #[test]
+    fn a_picture_is_turned_on_the_page_as_the_gpu_turns_it() {
+    if !["github-issue"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+        let area = Bounds::new(gpui_kit::point(gpui_kit::px(100.), gpui_kit::px(100.)), gpui_kit::size(gpui_kit::px(80.), gpui_kit::px(60.)));
+        let quarter = turn_about(&area, std::f32::consts::FRAC_PI_2, false, false);
+        let (x, y) = map(&quarter, 140.0, 130.0);
+        assert!((x - 140.0).abs() < 1e-3 && (y - 130.0).abs() < 1e-3);
+        // The left of the middle goes up.
+        let (x, y) = map(&quarter, 120.0, 130.0);
+        assert!((x - 140.0).abs() < 1e-3 && (y - 110.0).abs() < 1e-3, "{x} {y}");
+        let mirrored = turn_about(&area, 0.0, true, false);
+        let (x, y) = map(&mirrored, 110.0, 120.0);
+        assert!((x - 170.0).abs() < 1e-3 && (y - 120.0).abs() < 1e-3, "{x} {y}");
+        let both = turn_about(&area, std::f32::consts::PI, true, false);
+        let (x, y) = map(&both, 110.0, 120.0);
+        // Mirrored to (170, 120), then half a turn about (140, 130): (110, 140).
+        assert!((x - 110.0).abs() < 1e-3 && (y - 140.0).abs() < 1e-3, "{x} {y}");
+    }
+
+    /// The color transform of the picture embedded in a PDF is the shader's: gray is the luminance, a duotone maps it between two colors, the alpha is kept (K0119).
+    #[test]
+    fn a_picture_embedded_in_a_pdf_has_the_color_transform_of_the_gpu() {
+    if !["github-issue"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+        let mut pixels = vec![255, 0, 0, 255, 0, 255, 0, 255, 255, 0, 0, 128];
+        apply_color_transform(&mut pixels, &gpui_kit::ColorTransform::grayscale());
+        assert_eq!(&pixels[0..4], &[54, 54, 54, 255]);
+        assert_eq!(&pixels[4..8], &[182, 182, 182, 255]);
+        assert_eq!(pixels[11], 128, "the alpha is kept");
+        let mut duo = vec![255, 0, 0, 255];
+        apply_color_transform(&mut duo, &gpui_kit::ColorTransform::duotone([0.0, 0.0, 1.0], [1.0, 1.0, 0.0]));
+        assert_eq!(&duo, &[54, 54, 201, 255]);
+        // A color made transparent (white, slope 85): white goes, black stays, and a color halfway is half; an opacity multiplies every channel.
+        let mut clear = vec![255, 255, 255, 255, 0, 0, 0, 255];
+        apply_color_transform(&mut clear, &gpui_kit::ColorTransform::transparent_color([1.0, 1.0, 1.0], 85.0));
+        assert_eq!(&clear, &[255, 255, 255, 0, 0, 0, 0, 255]);
+        let mut half = vec![200, 100, 50, 255];
+        apply_color_transform(&mut half, &gpui_kit::ColorTransform::opacity(0.5));
+        assert_eq!(&half, &[200, 100, 50, 128]);
+        // A changed colour (red to blue): the red pixel is blue, a green one stays, a red one that is half transparent keeps its half (K0119 kind 4).
+        let mut change = vec![255, 0, 0, 255, 0, 255, 0, 255, 255, 0, 0, 128];
+        apply_color_transform(&mut change, &gpui_kit::ColorTransform::color_change([1.0, 0.0, 0.0], [0.0, 0.0, 1.0], 255.0 / 4.0));
+        assert_eq!(&change[0..4], &[0, 0, 255, 255]);
+        assert_eq!(&change[4..8], &[0, 255, 0, 255]);
+        assert_eq!(&change[8..12], &[0, 0, 255, 128]);
+        // A matrix with an opacity from the colour (kind 5): a gray at half opacity.
+        let mut gray_half = vec![255, 0, 0, 255];
+        apply_color_transform(&mut gray_half, &gpui_kit::ColorTransform::matrix_with_opacity([[0.2126, 0.7152, 0.0722]; 3], [0.0; 3], [0.0; 3], 0.5));
+        assert_eq!(&gray_half, &[54, 54, 54, 128]);
+        assert_ne!(color_hash(&gpui_kit::ColorTransform::color_change([1.0, 0.0, 0.0], [0.0, 0.0, 1.0], 63.75)), color_hash(&gpui_kit::ColorTransform::color_change([0.0, 0.0, 1.0], [1.0, 0.0, 0.0], 63.75)));
+        assert_ne!(color_hash(&gpui_kit::ColorTransform::matrix_with_opacity([[0.0; 3]; 3], [0.0; 3], [0.0; 3], 0.5)), color_hash(&gpui_kit::ColorTransform::matrix_with_opacity([[0.0; 3]; 3], [0.0; 3], [0.0; 3], 0.6)));
+        let mut none = vec![10, 20, 30, 255];
+        apply_color_transform(&mut none, &gpui_kit::ColorTransform::default());
+        assert_eq!(&none, &[10, 20, 30, 255]);
+        assert_eq!(color_hash(&gpui_kit::ColorTransform::default()), 0);
+        assert_ne!(color_hash(&gpui_kit::ColorTransform::grayscale()), color_hash(&gpui_kit::ColorTransform::duotone([0.0, 0.0, 1.0], [1.0, 1.0, 0.0])));
     }
 }

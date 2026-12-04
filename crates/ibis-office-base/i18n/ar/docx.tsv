@@ -1,0 +1,2417 @@
+# ibisOffice UI text (Arabic): docx. key<TAB>text (shell/i18n.rs).
+docx.cell.border.none	بدون حدود
+docx.cell.diagonal.down	حدّ قطري للخلايا المحددة ↘
+docx.cell.diagonal.up	حدّ قطري للخلايا المحددة ↗
+docx.cell.border-edge	تطبيق حدّ على حافة الخلايا المحددة
+docx.cell.border.types	حدود الخلايا المحددة
+docx.cell.border.width	سُمك الخط للخلايا المحددة
+docx.cell.border.color	لون الخط للخلايا المحددة
+docx.paragraph.fill.none	بدون
+docx.paragraph.border.none	بدون
+docx.paragraph.border-edge	تطبيق حدّ على الحافة
+docx.paragraph.fill	تظليل الفقرة
+docx.paragraph.border	نمط الحدّ
+docx.paragraph.border-width	سُمك الحدّ
+docx.paragraph.border-color	لون الحدّ
+docx.style.modify	تعديل النمط…
+docx.font.custom	خطوط لاتينية وآسيوية ومعقدة النص…
+docx.font.cs	خط النص المعقد
+docx.color.custom	ألوان أخرى…
+docx.highlight-none	بدون
+docx.paragraph.details	تفاصيل الفقرة…
+docx.spacing.before-add	إضافة مسافة قبل الفقرة (12 نقطة)
+docx.spacing.after-remove	إزالة المسافة بعد الفقرة
+docx.spacing.contextual	عدم إضافة مسافة بين الفقرات ذات النمط نفسه
+docx.fill.none	بدون
+docx.cell.valign-top	محاذاة للأعلى
+docx.cell.valign-center	محاذاة عمودية للوسط
+docx.cell.valign-bottom	محاذاة للأسفل
+docx.format-brush.apply	تطبيق التنسيق المنسوخ
+docx.format-brush.lock	تكرار أداة نسخ التنسيق
+docx.format-brush.cancel	إلغاء أداة نسخ التنسيق
+docx.picture.size	حجم الصورة…
+docx.picture.alt-text	النص البديل…
+docx.picture.alt-text.heading	النص البديل
+docx.picture.alt-text.hint	أدخل نصًا بديلًا يصف هذه الصورة.
+docx.picture.alt-text.title	العنوان
+docx.picture.alt-text.desc	الوصف
+docx.picture.alt-text.apply	تطبيق النص البديل
+docx.picture.decorative	وضع علامة كصورة زخرفية
+docx.picture.decorative.hint	الصور الزخرفية بصرية بحتة وستتجاهلها برامج قراءة الشاشة.
+docx.picture.replace	تغيير الصورة…
+docx.picture.ratio	قفل نسبة الأبعاد
+docx.underline.none	بدون
+docx.underline.auto	تلقائي
+docx.underline.custom	ألوان أخرى…
+docx.text.strike	يتوسطه خط
+docx.text.double-strike	يتوسطه خطان
+docx.text.caps	أحرف كبيرة
+docx.text.small-caps	أحرف صغيرة كبيرة
+docx.text.hidden	مخفي
+docx.format.hidden	مخفي
+docx.text.outline	مخطط
+docx.text.shadow	ظل
+docx.text.emboss	نقش بارز
+docx.text.imprint	نقش غائر
+docx.text.baseline	خط الأساس
+docx.text.border	حدّ الحرف
+docx.text.shading	تظليل الحرف
+docx.text.case	تغيير حالة الأحرف
+docx.text.case.sentence	حالة الجملة
+docx.text.case.lower	أحرف صغيرة
+docx.text.case.upper	أحرف كبيرة
+docx.text.case.title	تكبير أول حرف في كل كلمة
+docx.text.case.toggle	تبديل حالة الأحرف
+docx.text.case.half-width	نصف عرض
+docx.text.case.full-width	عرض كامل
+docx.text.case.katakana	كاتاكانا
+docx.text.case.hiragana	هيراغانا
+docx.text.enclose.none	(بدون)
+docx.paragraph.details#2	التفاصيل…
+docx.table-of-contents.update-menu	تحديث جدول المحتويات
+docx.table-of-contents.update-dialog	تحديث جدول المحتويات…
+docx.table-of-contents.update-dialog.title	تحديث جدول المحتويات
+docx.table-of-contents.update-dialog.prompt	يقوم Word بتحديث جدول المحتويات. اختر أحد الخيارات التالية
+docx.table-of-contents.update-page-numbers-only	تحديث أرقام الصفحات فقط
+docx.table-of-contents.update-entire-table	تحديث الجدول بأكمله
+docx.table-of-contents.update-ok	موافق
+docx.table-of-contents.update-cancel	إلغاء
+docx.table-of-figures	جدول الأشكال
+docx.table-of-figures.figure	جدول الأشكال (الأشكال)
+docx.table-of-figures.table	جدول الأشكال (الجداول)
+docx.table-of-figures.equation	جدول الأشكال (المعادلات)
+docx.cross-reference.none	لم يُعثر على تسميات توضيحية
+docx.caption.figure	تسمية توضيحية (شكل)
+docx.caption.table	تسمية توضيحية (جدول)
+docx.caption.equation	تسمية توضيحية (معادلة)
+docx.caption.insert	إدراج تسمية توضيحية…
+docx.fields.insert	حقل…
+docx.fields.edit	تحرير الحقل…
+docx.fields.update	تحديث الحقول
+docx.fields.unlink	إلغاء ربط الحقول
+docx.fields.toggle	إظهار/إخفاء رموز الحقول
+docx.fields.toggle-all	إظهار/إخفاء جميع رموز الحقول
+docx.fields.lock	قفل الحقل
+docx.fields.unlock	إلغاء قفل الحقل
+docx.footnote	إدراج حاشية سفلية
+docx.endnote	حاشية ختامية
+docx.notes.to-endnotes	تحويل الحواشي السفلية إلى حواشٍ ختامية
+docx.notes.to-footnotes	تحويل الحواشي الختامية إلى حواشٍ سفلية
+docx.date.update	تحديث تلقائي
+docx.track.record	تتبع التغييرات
+docx.compare	مقارنة المستندات…
+docx.compare.new-doc	المقارنة في مستند جديد…
+docx.compare.result-title	نتيجة المقارنة
+docx.combine	دمج المستندات…
+docx.compare.format	المقارنة: التحقق من تغييرات التنسيق
+docx.compare.case	المقارنة: التحقق من تغييرات حالة الأحرف
+docx.compare.white-space	المقارنة: التحقق من تغييرات المسافات البيضاء
+docx.compare.tables	المقارنة: التحقق من الجداول
+docx.compare.headers	المقارنة: التحقق من الترويسات والتذييلات
+docx.compare.footnotes	المقارنة: التحقق من الحواشي السفلية والختامية
+docx.compare.comments	المقارنة: التحقق من التعليقات
+docx.compare.fields	المقارنة: التحقق من الحقول
+docx.track.lock	قفل التتبع
+docx.track.display	العرض للمراجعة
+docx.track.display.simple	تمييز مبسّط
+docx.track.display.all	كل التمييزات
+docx.track.display.none	بدون تمييز
+docx.track.display.original	الأصل
+docx.track.show	إظهار التمييزات (إيقافه يعرض المستند النهائي)
+docx.track.accept	قبول التغيير المحدد
+docx.track.reject	رفض التغيير المحدد
+docx.track.accept-shown	قبول كل التغييرات المعروضة
+docx.track.reject-shown	رفض كل التغييرات المعروضة
+docx.track.accept-all	قبول كل التغييرات
+docx.track.reject-all	رفض كل التغييرات
+docx.track.accept-all-stop	قبول كل التغييرات وإيقاف التتبع
+docx.track.reject-all-stop	رفض كل التغييرات وإيقاف التتبع
+docx.track.reviewers	أشخاص محددون
+docx.track.reviewers.all	كل المراجعين
+docx.comments.show	إظهار التعليقات
+docx.section-next	فاصل مقطع (الصفحة التالية)
+docx.section-continuous	فاصل مقطع (مستمر)
+docx.section-odd	فاصل مقطع (صفحة فردية)
+docx.section-even	فاصل مقطع (صفحة زوجية)
+docx.picture.file	من ملف…
+docx.cell.merge-right	دمج مع الخلية اليمنى
+docx.cell.split-grid	تقسيم الخلايا حسب عمود الشبكة
+docx.table.repeat-header	تكرار صفوف الترويسة
+docx.table.cant-split	عدم السماح للصف بالامتداد عبر الصفحات
+docx.table.size	عرض العمود وارتفاع الصف…
+docx.table.gridlines	عرض خطوط شبكة الجدول
+docx.heading-numbers	ترقيم العناوين (1 / 1.1 / 1.1.1)
+docx.page.direction.horizontal	أفقي
+docx.page.direction.vertical	عمودي
+docx.page.portrait	عمودي
+docx.page.landscape	أفقي
+docx.page.letter	Letter
+docx.page.margins-normal	الهوامش: عادية
+docx.page.margins-narrow	الهوامش: ضيقة
+docx.page.margins-wide	الهوامش: واسعة
+docx.page.color	لون الصفحة
+docx.page.color.none	بدون لون
+docx.page.multiple-pages	صفحات متعددة
+docx.page.multiple-pages.normal	عادي
+docx.page.multiple-pages.mirror-margins	هوامش متقابلة
+docx.page.multiple-pages.book-fold	طي كتاب
+docx.page.multiple-pages.reverse-book-fold	طي كتاب عكسي
+docx.page.multiple-pages.two-on-one	صفحتان لكل ورقة
+docx.page.book-fold-sheets	أوراق لكل كراس
+docx.page.book-fold-sheets.all	الكل
+docx.help-panels.book-fold-sheets-hint	(0 أو فارغ للكل)
+docx.columns	الأعمدة
+docx.columns.1	واحد
+docx.columns.2	اثنان
+docx.columns.3	ثلاثة
+docx.columns.separator	خط بين الأعمدة
+docx.section.title-page	صفحة أولى مختلفة
+docx.section.even-odd	صفحات زوجية وفردية مختلفة
+docx.section.show-document-text	إظهار نص المستند
+docx.section.restart	إعادة ترقيم الصفحات من 1
+docx.section.start-page	رقم بداية الصفحة
+docx.section.page-start-continue	المتابعة من المقطع السابق
+docx.section.page-start-1	البدء من: 1
+docx.section.page-start-2	البدء من: 2
+docx.section.page-start-3	البدء من: 3
+docx.section.page-start-5	البدء من: 5
+docx.section.page-start-10	البدء من: 10
+docx.section.page-start-custom	تحديد في إعداد الصفحة…
+docx.underline.types	نمط التسطير
+docx.underline.colors	لون التسطير
+docx.text.scale_menu	مقياس الأحرف
+docx.text.spacing_menu	تباعد الأحرف
+docx.text.kern_menu	تقريب الأحرف (Kerning)
+docx.text.opentype	ميزات OpenType
+docx.text.opentype.ligatures	الروابط (Ligatures)
+docx.text.opentype.ligatures.none	بدون
+docx.text.opentype.ligatures.standard	القياسية فقط
+docx.text.opentype.ligatures.standard-contextual	القياسية والسياقية
+docx.text.opentype.ligatures.historical-discretional	التاريخية والاختيارية
+docx.text.opentype.ligatures.all	الكل
+docx.text.opentype.num-spacing	تباعد الأرقام
+docx.text.opentype.num-spacing.default	افتراضي
+docx.text.opentype.num-spacing.proportional	متناسب
+docx.text.opentype.num-spacing.tabular	جدولي
+docx.text.opentype.num-form	أشكال الأرقام
+docx.text.opentype.num-form.default	افتراضي
+docx.text.opentype.num-form.lining	بخط سطر
+docx.text.opentype.num-form.old-style	بالنمط القديم
+docx.text.opentype.cntxt-alts	استخدام البدائل السياقية
+docx.table-of-contents.levels	المستويات المعروضة في جدول المحتويات
+docx.cross-reference	مرجع متبادل
+docx.cross-reference.dialog	مرجع متبادل…
+docx.cross-reference.title	مرجع متبادل
+docx.cross-reference.type	نوع المرجع
+docx.cross-reference.type.heading	عنوان
+docx.cross-reference.type.bookmark	إشارة مرجعية
+docx.cross-reference.type.footnote	حاشية سفلية
+docx.cross-reference.type.endnote	حاشية ختامية
+docx.cross-reference.type.caption	شكل/جدول
+docx.cross-reference.kind	إدراج مرجع إلى
+docx.cross-reference.kind.text	النص
+docx.cross-reference.kind.page	رقم الصفحة
+docx.cross-reference.kind.paragraph	رقم الفقرة
+docx.cross-reference.kind.note	رقم الحاشية
+docx.cross-reference.kind.label_number	التسمية والرقم فقط
+docx.cross-reference.kind.entire_caption	التسمية التوضيحية كاملة
+docx.cross-reference.kind.caption_text	نص التسمية التوضيحية فقط
+docx.cross-reference.kind.relative	الموقع النسبي
+docx.cross-reference.hyperlink	إدراج كارتباط تشعبي
+docx.cross-reference.insert	إدراج
+docx.cross-reference.close	إغلاق
+docx.cross-reference.empty	(لم يُعثر على عناصر قابلة للإشارة)
+docx.cross-reference.inserted	تم إدراج المرجع المتبادل.
+docx.date	التاريخ والوقت
+docx.track	تتبع التغييرات
+docx.table	جدول
+docx.list.start	ابدأ من
+docx.list	إعادة بدء الترقيم
+docx.paragraph.pagination	فواصل الأسطر والصفحات
+docx.paragraph.suppress-auto-hyphens	عدم وضع واصلة
+docx.paragraph.overflow-punct	علامات الترقيم المعلقة
+docx.paragraph.auto-space-de	ضبط المسافة تلقائيًا بين النص الآسيوي واللاتيني
+docx.paragraph.auto-space-dn	ضبط المسافة تلقائيًا بين النص الآسيوي والأرقام
+docx.paragraph.kinsoku	استخدام قواعد آسيوية للتحكم في الحرفين الأول والأخير
+docx.paragraph.word-wrap	السماح بكسر النص اللاتيني في منتصف الكلمة
+docx.paragraph.bidi	اتجاه النص من اليمين إلى اليسار
+docx.paragraph.snap-to-grid	المحاذاة إلى الشبكة
+docx.page	إعداد الصفحة
+docx.line-numbers	أرقام الأسطر
+docx.line-numbers.none	بدون
+docx.line-numbers.continuous	مستمر
+docx.line-numbers.restart-page	إعادة البدء في كل صفحة
+docx.line-numbers.restart-section	إعادة البدء في كل مقطع
+docx.context.font	الخط…
+docx.context.paragraph	الفقرة…
+docx.line-numbers.count-by	العد بمقدار
+docx.line-numbers.every-1	كل سطر
+docx.line-numbers.every-5	كل 5 أسطر
+docx.line-numbers.every-10	كل 10 أسطر
+docx.line-numbers.distance	المسافة عن النص
+docx.line-numbers.distance-auto	تلقائي
+docx.line-numbers.distance-5	5 مم
+docx.line-numbers.distance-10	10 مم
+docx.section	المقطع
+docx.print-layout	تخطيط الطباعة
+docx.view.read-mode	وضع القراءة
+docx.view.web-layout	تخطيط الويب
+docx.view.outline	المخطط
+docx.view.draft	مسودة
+docx.view.focus	التركيز
+docx.ruler	المسطرة
+docx.vertical-ruler	المسطرة العمودية
+docx.ruler-unit	وحدات المسطرة
+docx.ruler-unit.cm	سنتيمترات (سم)
+docx.ruler-unit.mm	ملليمترات (مم)
+docx.ruler-unit.inch	بوصات (in)
+docx.ruler-unit.point	نقاط (pt)
+docx.ruler-unit.pica	بيكا (pica)
+docx.gridlines	خطوط الشبكة
+docx.formatting-marks	إظهار علامات التنسيق
+docx.white-space	المسافة البيضاء بين الصفحات
+docx.page-movement	حركة الصفحات
+docx.page-movement.vertical	عمودي
+docx.page-movement.side-to-side	جنبًا إلى جنب
+docx.view.marks-options	خيارات علامات التنسيق
+docx.view.marks.spaces	المسافات
+docx.view.marks.tabs	أحرف الجدولة
+docx.view.marks.paragraph	علامات الفقرة
+docx.view.marks.line-breaks	فواصل الأسطر
+docx.view.marks.hidden	النص المخفي
+docx.page-break	فاصل صفحة
+docx.column-break	فاصل عمود
+docx.header-footer	الترويسة والتذييل
+docx.page-number	رقم الصفحة
+docx.page-number.position	موضع رقم الصفحة
+docx.page-number.bottom	أسفل الصفحة (التذييل)
+docx.page-number.bottom-left	يسار
+docx.page-number.bottom-center	وسط
+docx.page-number.bottom-right	يمين
+docx.page-number.top	أعلى الصفحة (الترويسة)
+docx.page-number.top-left	يسار
+docx.page-number.top-center	وسط
+docx.page-number.top-right	يمين
+docx.page-number.current	الموضع الحالي
+docx.table-of-contents	جدول المحتويات
+docx.cell-borders.all-borders	كل الحدود
+docx.color-panel.check-6-digit-rgb-value	تحقّق من قيمة RGB المكوّنة من 6 خانات (مثل 2A7FC1) ومن تحديد النص.
+docx.color-panel.rgb-6-digit-hex	RGB (سداسي عشري من 6 خانات)
+docx.editing.replacing-deleting-across-multiple	الاستبدال أو الحذف عبر عدة فقرات مع تتبع التغييرات غير مدعوم. حرّر فقرة واحدة في كل مرة.
+docx.editing.select-changes-accept-reject	حدّد التغييرات لقبولها أو رفضها ضمن النص الأساسي نفسه أو الترويسة أو الحاشية السفلية نفسها.
+docx.find.replacing-across-multiple	الاستبدال عبر عدة فقرات أثناء تتبع التغييرات غير مدعوم.
+docx.find.search-results-have-changed-check	تغيّرت نتائج البحث. تحقّق من العناصر المراد استبدالها.
+docx.find.not-found	لم يُعثر عليه
+docx.find.find-whole-words-only	البحث عن الكلمات الكاملة فقط
+docx.find.use-wildcards	استخدام أحرف البدل
+docx.font-panel.check-font-name-selection-if	تحقّق من اسم الخط والتحديد. إذا تغيّر المستند، فأعد فتح الإعدادات.
+docx.font-panel.blank-means-not-specified-mixed	الحقل الفارغ يعني غير محدد أو مختلط. تُطبَّق أسماء الخطوط المتغيرة فقط.
+docx.font-panel.latin-font	الخط اللاتيني
+docx.font-panel.east-asian-font	الخط الآسيوي الشرقي
+docx.font-panel.complex-script-font	خط النص المعقد
+docx.link-panel.https-start-bookmark	https://… (ابدأ بـ # للإشارة المرجعية)
+docx.mod.page	صفحة
+docx.mod.zoom-page-width	تكبير إلى عرض الصفحة
+docx.misc.outline	المخطط
+docx.paragraph-decorations.single	مفرد
+docx.chrome.triple	ثلاثي
+docx.paragraph-decorations.fine-dashed	متقطع رفيع
+docx.paragraph-decorations.dash-dot-stroked	شرطة-نقطة مخطط
+docx.paragraph-decorations.thin-thick-narrow-gap	رفيع-سميك (فجوة ضيقة)
+docx.paragraph-decorations.thick-thin-narrow-gap	سميك-رفيع (فجوة ضيقة)
+docx.paragraph-decorations.thin-thick-thin-narrow-gap	رفيع-سميك-رفيع (فجوة ضيقة)
+docx.paragraph-decorations.thin-thick-medium-gap	رفيع-سميك (فجوة متوسطة)
+docx.paragraph-decorations.thick-thin-medium-gap	سميك-رفيع (فجوة متوسطة)
+docx.paragraph-decorations.thin-thick-thin-medium-gap	رفيع-سميك-رفيع (فجوة متوسطة)
+docx.paragraph-decorations.thin-thick-wide-gap	رفيع-سميك (فجوة عريضة)
+docx.paragraph-decorations.thick-thin-wide-gap	سميك-رفيع (فجوة عريضة)
+docx.paragraph-decorations.thin-thick-thin-wide-gap	رفيع-سميك-رفيع (فجوة عريضة)
+docx.paragraph-decorations.double-wave	موجة مزدوجة
+docx.paragraph-decorations.emboss	نقش بارز
+docx.paragraph-decorations.engrave	نقش غائر
+docx.paragraph-decorations.outset	بارز
+docx.paragraph-decorations.inset	غائر
+docx.paragraph-decorations.light-red	أحمر فاتح
+docx.paragraph-panel.document-has-changed-reopen	تغيّر المستند. أعد فتح إعدادات الفقرة.
+docx.paragraph-panel.check-numbers-paragraph-selection	تحقّق من الأرقام وتحديد الفقرة ونوع تباعد الأسطر.
+docx.paragraph-panel.spacing-indent-unit-pt-use	وحدة التباعد والمسافة البادئة: نقطة. استخدم قيمة سالبة للسطر الأول المعلّق.
+docx.paragraph-panel.before	قبل
+docx.paragraph-panel.after	بعد
+docx.paragraph-panel.left-indent	مسافة بادئة من اليسار
+docx.paragraph-panel.right-indent	مسافة بادئة من اليمين
+docx.paragraph-panel.first-line	السطر الأول
+docx.paragraph-panel.line-spacing-mixed	تباعد الأسطر (مختلط)
+docx.paragraph-panel.line-spacing-multiple	تباعد الأسطر
+docx.paragraph-panel.line-spacing-pt	تباعد الأسطر
+docx.paragraph-panel.line-spacing-multiple-unit	×
+docx.paragraph-panel.blank-means-mixed-only-changed	الحقل الفارغ يعني مختلط. تُطبَّق العناصر المتغيرة فقط.
+docx.picture-panel.check-picture-selection-value	تحقّق من تحديد الصورة وقيمة بين 0.01 و1584 نقطة. مع قفل نسبة الأبعاد، غيّر العرض أو الارتفاع.
+docx.picture-panel.width-pt	العرض
+docx.picture-panel.height-pt	الارتفاع
+docx.picture-panel.lock-aspect-ratio	قفل نسبة الأبعاد
+docx.picture-panel.picture-size	حجم الصورة
+docx.common.color	اللون
+docx.common.italic	مائل
+docx.style-panel.justify	ضبط
+docx.style-panel.update-match-selection	تحديث ليطابق التحديد
+docx.table-size-panel.check-table-selection-values-width	تحقّق من تحديد الجدول والقيم (العرض/الارتفاع من 0.05 إلى 1584 نقطة؛ 0 للارتفاع التلقائي).
+docx.table-size-panel.changes-width-column-where	يغيّر عرض العمود الذي يبدأ فيه الخلية المحددة وارتفاع صفها.
+docx.table-size-panel.column-width-pt	عرض العمود
+docx.table-size-panel.row-height-pt	ارتفاع الصف
+docx.table-size-panel.table-column-width-row-height	عرض عمود الجدول وارتفاع الصف
+docx.toolbar.subtitle	عنوان فرعي
+docx.toolbar.heading-1	العنوان 1
+docx.toolbar.heading-2	العنوان 2
+docx.toolbar.heading-3	العنوان 3
+docx.toolbar.automatic-black	تلقائي (أسود)
+docx.toolbar.bright-green	أخضر فاتح
+docx.toolbar.pink	وردي
+docx.toolbar.gray-25-percent	رمادي 25%
+docx.toolbar.dark-teal	أزرق مخضر داكن
+docx.toolbar.dark-green	أخضر داكن
+docx.toolbar.dark-pink	وردي داكن
+docx.toolbar.dark-yellow	أصفر داكن
+docx.toolbar.gray-50-percent	رمادي 50%
+docx.toolbar.quote	اقتباس
+docx.toolbar.intense-quote	اقتباس مكثّف
+docx.toolbar.list-paragraph	فقرة قائمة
+docx.help-panels.caption	تسمية توضيحية
+docx.toolbar.no-spacing	بدون تباعد
+docx.toolbar.toc-heading	عنوان جدول المحتويات
+docx.toolbar.update-style-match-selection	تحديث النمط ليطابق التحديد
+docx.toolbar.highlight-color	لون التمييز
+docx.toolbar.insert-link-k	إدراج ارتباط تشعبي (⌘K)
+docx.toolbar.align-left-l	محاذاة لليسار (⌘L)
+docx.toolbar.center-e	توسيط (⌘E)
+docx.toolbar.align-right-r	محاذاة لليمين (⌘R)
+docx.toolbar.justify-j	ضبط (⌘J)
+docx.toolbar.checklist	قائمة مهام
+docx.toolbar.shading-cell	التظليل (الخلية)
+docx.toolbar.words-only	الكلمات فقط
+docx.toolbar.thick-dotted	منقّط سميك
+docx.toolbar.thick-dashed	متقطع سميك
+docx.toolbar.long-dashed	متقطع طويل
+docx.toolbar.thick-long-dashed	متقطع طويل سميك
+docx.toolbar.thick-dash-dot	شرطة-نقطة سميك
+docx.toolbar.thick-dash-dot-dot	شرطة-نقطة-نقطة سميك
+docx.toolbar.thick-wave	موجة سميكة
+docx.toolbar.100-percent-normal	100% (عادي)
+docx.toolbar.normal-0-pt	عادي (0 نقطة)
+docx.toolbar.expanded-plus-0-5-pt	موسّع (+0.5 نقطة)
+docx.toolbar.expanded-plus-1-pt	موسّع (+1 نقطة)
+docx.toolbar.expanded-plus-1-5-pt	موسّع (+1.5 نقطة)
+docx.toolbar.expanded-plus-2-pt	موسّع (+2 نقطة)
+docx.toolbar.expanded-plus-3-pt	موسّع (+3 نقاط)
+docx.toolbar.expanded-plus-4-pt	موسّع (+4 نقاط)
+docx.toolbar.condensed-0-5-pt	مضغوط (-0.5 نقطة)
+docx.toolbar.condensed-1-pt	مضغوط (-1 نقطة)
+docx.toolbar.condensed-1-5-pt	مضغوط (-1.5 نقطة)
+docx.toolbar.condensed-2-pt	مضغوط (-2 نقطة)
+docx.toolbar.multiple	متعدد…
+docx.toolbar.least	على الأقل…
+docx.toolbar.exactly	بالضبط…
+docx.toolbar.up-heading-1	حتى العنوان 1
+docx.toolbar.up-heading-2	حتى العنوان 2
+docx.toolbar.up-heading-3	حتى العنوان 3
+docx.toolbar.up-heading-4	حتى العنوان 4
+docx.common.figure	شكل
+docx.toolbar.5-rows-times-3-columns	5 صفوف × 3 أعمدة
+docx.toolbar.delete-table	حذف الجدول
+docx.toolbar.row-height-auto	ارتفاع الصف: تلقائي
+docx.toolbar.row-height-least	ارتفاع الصف: على الأقل
+docx.toolbar.row-height-exactly	ارتفاع الصف: بالضبط
+docx.toolbar.cell-vertical-alignment-top	المحاذاة العمودية للخلية: أعلى
+docx.toolbar.cell-vertical-alignment-center	المحاذاة العمودية للخلية: وسط
+docx.toolbar.cell-vertical-alignment-bottom	المحاذاة العمودية للخلية: أسفل
+docx.toolbar.restart-1	إعادة البدء من 1
+docx.toolbar.continue-previous-list	متابعة القائمة السابقة
+docx.toolbar.keep-next	الاحتفاظ مع التالية
+docx.toolbar.keep-lines-together	إبقاء الأسطر معًا
+docx.toolbar.page-break-before	فاصل صفحة قبل
+docx.toolbar.hanging-punctuation	علامات الترقيم المعلقة
+docx.toolbar.automatically-adjust-space-between	ضبط المسافة تلقائيًا بين النص الآسيوي واللاتيني
+docx.toolbar.automatically-adjust-space-between-2	ضبط المسافة تلقائيًا بين النص الآسيوي والأرقام
+docx.toolbar.use-asian-rules-controlling-first	استخدام قواعد آسيوية للتحكم في الحرفين الأول والأخير
+docx.toolbar.allow-latin-text-wrap-middle	السماح بكسر النص اللاتيني في منتصف الكلمة
+docx.toolbar.edit-header-section	تحرير الترويسة لهذا المقطع
+docx.toolbar.edit-footer-section	تحرير التذييل لهذا المقطع
+docx.toolbar.edit-first-page-header	تحرير ترويسة الصفحة الأولى
+docx.toolbar.edit-first-page-footer	تحرير تذييل الصفحة الأولى
+docx.toolbar.edit-even-page-header	تحرير ترويسة الصفحات الزوجية
+docx.toolbar.edit-even-page-footer	تحرير تذييل الصفحات الزوجية
+docx.toolbar.link-header-previous	ربط الترويسة بالسابقة
+docx.toolbar.link-footer-previous	ربط التذييل بالسابق
+docx.toolbar.page-number-1-2-3	رقم الصفحة: 1، 2، 3
+docx.toolbar.page-number-i-ii-iii	رقم الصفحة: i، ii، iii
+docx.toolbar.page-number-i-ii-iii-2	رقم الصفحة: I، II، III
+docx.toolbar.page-number-b-c	رقم الصفحة: a، b، c
+docx.toolbar.page-number-b-c-2	رقم الصفحة: A، B، C
+docx.toolbar.automatic	تلقائي
+docx.color-panel.underline-color	لون التسطير
+docx.misc.track-changes	تتبع التغييرات
+docx.common.table	جدول
+docx.common.exactly	بالضبط
+docx.chrome.superscript	حرف مرتفع
+docx.chrome.subscript	حرف منخفض
+docx.context-menu.delete-row	حذف الصف
+docx.context-menu.delete-column	حذف العمود
+docx.paragraph-panel.align-indent	المحاذاة والمسافة البادئة
+docx.cell-structure.merging-splitting-cells-can-t	لا يمكن حفظ دمج الخلايا أو تقسيمها في هذا المستند: {error}
+docx.find.i-n	{i} من {n}
+docx.find.n-results	{n} نتيجة
+docx.mod.n-characters	{n} حرف
+docx.style-panel.modify-style-name	تعديل النمط: {name}
+docx.help-panels.heading-n	العنوان {n}
+docx.toolbar.toc-n	جدول المحتويات {n}
+docx.toolbar.update-name-match-selection	تحديث {name} ليطابق التحديد
+docx.toolbar.emphasis-mark	علامة التوكيد
+docx.toolbar.none	(بدون)
+docx.toolbar.dot	نقطة
+docx.toolbar.comma	فاصلة
+docx.toolbar.circle	دائرة
+docx.toolbar.under-dot	نقطة تحت الحرف
+docx.toolbar.phonetic-guide	الدليل الصوتي…
+docx.ruby-panel.phonetic-guide	الدليل الصوتي
+docx.ruby-panel.ruby-text	نص الدليل الصوتي
+docx.ruby-panel.remove-ruby	حذف الدليل الصوتي
+docx.ruby-panel.select-text-add-phonetic-guide	حدّد النص الذي تريد إضافة دليل صوتي إليه
+xlsx.table-to-range	التحويل إلى نطاق
+xlsx.conditional-menu	التنسيق الشرطي
+xlsx.cf-highlight	قواعد تمييز الخلايا
+xlsx.cf-top-bottom	قواعد أعلى/أدنى القيم
+xlsx.cf-bars	أشرطة البيانات
+xlsx.cf-scales	مقاييس الألوان
+xlsx.cf-icon-sets	مجموعات الرموز
+docx.conditional-quick.text-contains	نص يحتوي على…
+docx.conditional-quick.duplicate-values	القيم المكررة
+docx.conditional-quick.unique-values	القيم الفريدة
+docx.conditional-quick.top-10-items	أعلى 10 عناصر
+docx.conditional-quick.top-10-percent	أعلى 10%
+docx.conditional-quick.bottom-10-items	أدنى 10 عناصر
+docx.conditional-quick.bottom-10-percent	أدنى 10%
+docx.conditional-quick.green-yellow-red	أخضر - أصفر - أحمر
+docx.conditional-quick.red-yellow-green	أحمر - أصفر - أخضر
+docx.conditional-quick.green-white-red	أخضر - أبيض - أحمر
+docx.conditional-quick.red-white-green	أحمر - أبيض - أخضر
+docx.conditional-quick.blue-white-red	أزرق - أبيض - أحمر
+docx.conditional-quick.red-white-blue	أحمر - أبيض - أزرق
+docx.conditional-quick.white-green	أبيض - أخضر
+docx.conditional-quick.green-yellow	أخضر - أصفر
+docx.conditional-quick.3-arrows-colored	3 أسهم (ملوّنة)
+docx.conditional-quick.3-traffic-lights-unrimmed	3 إشارات مرور (بلا إطار)
+docx.conditional-quick.3-symbols-circled	3 رموز (محاطة بدائرة)
+docx.conditional-quick.3-flags	3 أعلام
+docx.conditional-quick.4-arrows-colored	4 أسهم (ملوّنة)
+docx.conditional-quick.5-arrows-colored	5 أسهم (ملوّنة)
+docx.conditional-quick.5-ratings	5 تقييمات
+docx.conditional-quick.clear-rules-selected-cells	مسح القواعد من الخلايا المحددة
+docx.conditional-quick.clear-rules-entire-sheet	مسح القواعد من الورقة بأكملها
+docx.page.setup	إعداد الصفحة…
+docx.notes.settings	إعدادات الحواشي السفلية والختامية…
+docx.toolbar.table-style-options	خيارات نمط الجدول
+docx.table-design.header-row	صف الترويسة
+docx.table-design.total-row	صف الإجمالي
+docx.table-design.first-column	العمود الأول
+docx.table-design.last-column	العمود الأخير
+docx.toolbar.banded-rows	صفوف متناوبة
+docx.toolbar.banded-columns	أعمدة متناوبة
+docx.toolbar.combine-characters	دمج الأحرف
+docx.toolbar.none-2	(بدون)
+docx.toolbar.no-brackets	بدون أقواس
+docx.toolbar.enclose-characters	إحاطة الأحرف
+docx.ruby-panel.select-1-2-characters-enclose	حدّد حرفًا أو حرفين لإحاطتهما
+docx.cell.merge-below	دمج مع الخلية أدناه
+docx.cell.unmerge-below	إلغاء الدمج عموديًا
+docx.toolbar.distribute-columns-evenly	توزيع الأعمدة بالتساوي
+docx.help-panels.enter-whole-number-1-more	أدخل عددًا صحيحًا يساوي 1 أو أكبر لرقم الصفحة الأولى.
+docx.chrome.text-direction	اتجاه النص
+docx.help-panels.blank-continue	فارغ = متابعة
+docx.table.select-cell	تحديد الخلية
+docx.table.select-row	تحديد الصف
+docx.table.select-table	تحديد الجدول
+docx.table.to-text	تحويل الجدول إلى نص (بجدولة)
+docx.table.from-text	تحويل النص إلى جدول (بجدولة)
+docx.table-convert.document-cannot-save-table-text	لا يمكن لهذا المستند حفظ تحويل الجدول والنص: {error}
+docx.paragraph-panel.widow-orphan-control	التحكم في الأسطر الوحيدة في أول الصفحة أو آخرها
+docx.paragraph-panel.suppress-line-numbers	منع ترقيم الأسطر
+docx.paragraph-panel.don-t-hyphenate	عدم وضع واصلة
+docx.toolbar.distribute-rows-evenly	توزيع الصفوف بالتساوي
+docx.table.equal-columns	توزيع الأعمدة بالتساوي
+docx.table.equal-rows	توزيع الصفوف بالتساوي
+docx.table.autofit	ملاءمة تلقائية
+docx.table.autofit-contents	ملاءمة تلقائية للمحتوى
+docx.table.autofit-window	ملاءمة تلقائية للنافذة
+docx.table.autofit-fixed	عرض عمود ثابت
+docx.toolbar.autofit-contents	ملاءمة تلقائية للمحتوى
+docx.toolbar.autofit-window	ملاءمة تلقائية للنافذة
+docx.toolbar.fixed-column-width	عرض عمود ثابت
+docx.bullet	التعداد النقطي
+docx.bullet.toggle	التعداد النقطي
+docx.list.toggle	الترقيم
+docx.bullet.format	تنسيق النقطة
+docx.bullet.suffix	الحرف بعد النقطة
+docx.bullet.disc	قرص
+docx.bullet.circle	دائرة
+docx.bullet.square	مربع
+docx.bullet.diamond	معيّن
+docx.bullet.arrow	سهم
+docx.bullet.check	علامة اختيار
+docx.bullet.dash	شرطة
+docx.bullet.box	مربع فارغ
+docx.bullet.diamond-outline	معيّن مخطط
+docx.bullet.star	نجمة
+docx.bullet.star-outline	نجمة مخططة
+docx.bullet.check-heavy	علامة اختيار عريضة
+docx.bullet.four-diamonds	أربعة معينات
+docx.bullet.sparkle	ومضة
+docx.bullet.arrow-right	سهم لليمين
+docx.bullet.suffix-tab	حرف الجدولة
+docx.bullet.suffix-space	مسافة
+docx.bullet.suffix-none	لا شيء
+docx.cell.direction	اتجاه النص
+docx.cell.direction.lrtb	أفقي
+docx.cell.direction.tbrl	عمودي (من اليمين إلى اليسار)
+docx.cell.direction.tblrv	عمودي (من اليسار إلى اليمين)
+docx.cell.direction.btlr	تدوير 270° (من الأسفل إلى الأعلى)
+docx.cell.margins	هوامش الخلية
+docx.cell.margins.normal	عادية (يسار/يمين 5.4 نقطة)
+docx.cell.margins.none	بدون (0 نقطة)
+docx.cell.margins.narrow	ضيقة (أعلى/أسفل 2 نقطة، يسار/يمين 3 نقاط)
+docx.cell.margins.wide	واسعة (أعلى/أسفل 4 نقاط، يسار/يمين 8 نقاط)
+docx.cell.wrap-text	التفاف النص داخل الخلية
+docx.toolbar.cell-margins	هوامش الخلية
+docx.toolbar.wrap-text-cell	التفاف النص داخل الخلية
+docx.table.align	محاذاة الجدول
+docx.table.align.left	محاذاة لليسار
+docx.table.align.center	توسيط
+docx.table.align.right	محاذاة لليمين
+docx.table.indent	المسافة البادئة للجدول من اليسار
+docx.table.indent.0	بدون (0 نقطة)
+docx.table.indent.1	حرف واحد (10.5 نقطة)
+docx.table.indent.2	حرفان (21 نقطة)
+docx.table.indent.3	3 أحرف (31.5 نقطة)
+docx.table.indent.4	4 أحرف (42 نقطة)
+docx.table.indent.none	بدون (0 مم)
+docx.table.indent.5mm	5 مم
+docx.table.indent.10mm	10 مم
+docx.table.indent.15mm	15 مم
+docx.table.indent.20mm	20 مم
+docx.toolbar.table-alignment	محاذاة الجدول
+docx.toolbar.table-indent	المسافة البادئة للجدول
+docx.table.split	تقسيم الجدول
+docx.table.select	تحديد
+docx.table.select.cell	تحديد الخلية
+docx.table.select.column	تحديد العمود
+docx.table.select.row	تحديد الصف
+docx.table.select.table	تحديد الجدول
+docx.table.cell-insert	إدراج خلايا
+docx.table.cell-insert.shift-right	إدراج خلايا (إزاحة لليمين)
+docx.table.cell-insert.shift-down	إدراج خلايا (إزاحة لأسفل)
+docx.table.delete-cell	حذف الخلايا
+docx.table.cell-delete.shift-left	حذف الخلايا (إزاحة لليسار)
+docx.table.cell-delete.shift-up	حذف الخلايا (إزاحة لأعلى)
+docx.toolbar.select-cell	تحديد الخلية
+docx.toolbar.select-column	تحديد العمود
+docx.toolbar.select-row	تحديد الصف
+docx.misc.insert-cells	إدراج خلايا
+docx.context-menu.insert-cells-shift-down	إدراج خلايا (إزاحة لأسفل)
+docx.misc.delete-cells	حذف الخلايا
+docx.context-menu.delete-cells-shift-up	حذف الخلايا (إزاحة لأعلى)
+docx.toolbar.select-table	تحديد الجدول
+docx.picture.border	حدود الصورة
+docx.picture.border.none	بدون حدود
+docx.picture.border.width	السُّمك
+docx.picture.border.w050	0.5 نقطة
+docx.picture.border.w100	1 نقطة
+docx.picture.border.w150	1.5 نقطة
+docx.picture.border.w225	2.25 نقطة
+docx.picture.border.w300	3 نقاط
+docx.picture.border.w450	4.5 نقطة
+docx.picture.border.w600	6 نقاط
+docx.picture.border.color	اللون
+docx.picture.border.color.black	أسود
+docx.picture.border.color.gray	رمادي
+docx.picture.border.color.red	أحمر
+docx.picture.border.color.blue	أزرق
+docx.picture.border.color.green	أخضر
+docx.picture.border.color.orange	برتقالي
+docx.picture.border.dash	الشرطات
+docx.picture.border.dash.solid	متصل
+docx.picture.border.dash.dot	نقاط دائرية
+docx.picture.border.dash.dash	شرطات
+docx.picture.border.dash.lgdash	شرطات طويلة
+docx.picture.border.dash.dashdot	شرطة ونقطة
+docx.picture.border.label	الحدود
+docx.picture.crop-to-shape	قص إلى شكل
+docx.picture.crop-to-shape.label	قص إلى شكل
+docx.picture.crop-to-shape.rect	مستطيل
+docx.picture.crop-to-shape.round-rect	مستطيل بزوايا مستديرة
+docx.picture.crop-to-shape.ellipse	بيضاوي
+docx.picture.crop-to-shape.triangle	مثلث متساوي الساقين
+docx.picture.crop-to-shape.diamond	معيّن
+docx.picture.crop-to-shape.parallelogram	متوازي أضلاع
+docx.picture.crop-to-shape.trapezoid	شبه منحرف
+docx.picture.crop-to-shape.hexagon	سداسي
+docx.picture.crop-to-shape.octagon	ثماني
+docx.picture.crop-to-shape.heart	قلب
+docx.picture.crop-to-shape.star5	نجمة: 5 رؤوس
+docx.picture.crop-to-shape.cloud	سحابة
+docx.picture.crop-to-shape.arrow	سهم لليمين
+docx.picture.crop-to-shape.teardrop	قطرة
+docx.picture.crop-to-shape.callout	وسيلة شرح مستطيلة بزوايا مستديرة
+docx.picture.recolor	إعادة تلوين
+docx.picture.recolor.none	بدون إعادة تلوين
+docx.picture.recolor.grayscale	تدرج الرمادي
+docx.picture.recolor.sepia	بني داكن (سيبيا)
+docx.picture.recolor.washout	باهت
+docx.picture.recolor.bw50	أبيض وأسود 50%
+docx.picture.recolor.blue	أزرق
+docx.picture.recolor.green	أخضر
+docx.picture.recolor.red	أحمر
+docx.picture.recolor.orange	برتقالي
+docx.picture.recolor.purple	بنفسجي
+docx.picture.saturation	تشبع الألوان
+docx.picture.saturation.0	تشبع 0%
+docx.picture.saturation.50	تشبع 50%
+docx.picture.saturation.100	تشبع 100% (عادي)
+docx.picture.saturation.200	تشبع 200%
+docx.picture.saturation.300	تشبع 300%
+docx.picture.transparency	شفافية الصورة
+docx.picture.transparency.0	الشفافية 0% (معتمة)
+docx.picture.transparency.15	الشفافية 15%
+docx.picture.transparency.30	الشفافية 30%
+docx.picture.transparency.50	الشفافية 50%
+docx.picture.transparency.65	الشفافية 65%
+docx.picture.transparency.80	الشفافية 80%
+docx.picture.soft-edge	حواف ناعمة
+docx.picture.soft-edge.none	بدون
+docx.picture.soft-edge.1pt	1 نقطة
+docx.picture.soft-edge.2pt5	2.5 نقطة
+docx.picture.soft-edge.5pt	5 نقاط
+docx.picture.soft-edge.10pt	10 نقاط
+docx.table.cell-spacing	تباعد الخلايا
+docx.table.cell-spacing.none	بدون (0 نقطة)
+docx.table.cell-spacing.1pt	1 نقطة
+docx.table.cell-spacing.2pt	2 نقطة
+docx.table.cell-spacing.3pt	3 نقاط
+docx.table.cell-spacing.4pt	4 نقاط
+docx.table.cell-spacing.6pt	6 نقاط
+docx.toolbar.cell-spacing	تباعد الخلايا
+docx.help-panels.word-count	عدد الكلمات
+docx.help-panels.selected-text	النص المحدد
+docx.help-panels.entire-document	المستند بأكمله
+docx.help-panels.pages	الصفحات
+docx.help-panels.words	الكلمات
+docx.help-panels.characters-no-spaces	الأحرف (بدون مسافات)
+docx.help-panels.characters-spaces	الأحرف (مع المسافات)
+docx.help-panels.paragraphs	الفقرات
+docx.help-panels.lines	الأسطر
+docx.help-panels.half-width-words	الكلمات الأبجدية الرقمية بنصف عرض
+docx.help-panels.full-width-chars	الأحرف بعرض كامل + الكاتاكانا بنصف عرض
+docx.help-panels.include-notes	تضمين مربعات النص والحواشي السفلية والختامية
+docx.paste-special	لصق خاص
+docx.paste-special.keep-source	الاحتفاظ بتنسيق المصدر
+docx.paste-special.match-format	مطابقة تنسيق الوجهة
+docx.paste-special.text-only	الاحتفاظ بالنص فقط
+docx.paste-special.format-only	لصق التنسيق فقط
+docx.paste-special.markdown	لصق كـ Markdown
+docx.edit.copy-markdown	نسخ كـ Markdown
+docx.options.paste-default	سلوك اللصق الافتراضي
+docx.options.paste-default.keep-source	الاحتفاظ بتنسيق المصدر (افتراضي)
+docx.options.paste-default.merge-format	دمج التنسيق
+docx.options.paste-default.text-only	الاحتفاظ بالنص فقط
+docx.edit.overtype	الكتابة فوق النص
+docx.status.insert	إدراج
+docx.status.overtype	الكتابة فوق النص
+docx.status.read-mode	وضع القراءة
+docx.status.web-layout	تخطيط الويب
+docx.status.outline	المخطط
+docx.status.draft	مسودة
+docx.table.sort	فرز
+docx.table.sort.asc	فرز تصاعدي (دون الترويسة)
+docx.table.sort.desc	فرز تنازلي (دون الترويسة)
+docx.table.sort.asc-all	فرز تصاعدي (مع الترويسة)
+docx.table.sort.desc-all	فرز تنازلي (مع الترويسة)
+align.distribute	موزّع
+docx.table.wrap	التفاف النص
+docx.table.wrap.none	بدون (مضمّن في السطر)
+docx.table.wrap.around-left	حول الجدول (يسار)
+docx.table.wrap.around-center	حول الجدول (وسط)
+docx.table.wrap.around-right	حول الجدول (يمين)
+docx.table.float-distance	المسافة من النص المحيط
+docx.table.float-distance.none	بدون (0 نقطة)
+docx.table.float-distance.standard	قياسية (يسار/يمين 9 نقاط، أعلى/أسفل 0 نقطة)
+docx.table.float-distance.medium	متوسطة (يسار/يمين 9 نقاط، أعلى/أسفل 6 نقاط)
+docx.table.float-distance.large	كبيرة (يسار/يمين 18 نقطة، أعلى/أسفل 12 نقطة)
+docx.toolbar.text-wrapping-table	التفاف النص (جدول)
+docx.table.style	نمط الجدول
+docx.table.style.none	جدول عادي (بدون)
+docx.table.style.table-grid	شبكة الجدول
+docx.toolbar.table-style	نمط الجدول
+docx.picture.wrap	التفاف النص (صورة)
+docx.picture.wrap.inline	في السطر مع النص
+docx.picture.wrap.square	مربع
+docx.picture.wrap.tight	ملاصق
+docx.picture.wrap.through	عبر النص
+docx.picture.wrap.top-and-bottom	أعلى النص وأسفله
+docx.picture.wrap.behind-text	خلف النص
+docx.picture.wrap.in-front-of-text	أمام النص
+docx.picture.distance	المسافة من النص المحيط (صورة)
+docx.picture.distance.none	بدون (0 نقطة)
+docx.picture.distance.standard	قياسية (يسار/يمين 9 نقاط، أعلى/أسفل 0 نقطة)
+docx.picture.distance.medium	متوسطة (يسار/يمين 9 نقاط، أعلى/أسفل 6 نقاط)
+docx.picture.distance.large	كبيرة (يسار/يمين 18 نقطة، أعلى/أسفل 12 نقطة)
+docx.picture.align-h	المحاذاة الأفقية (صورة)
+docx.picture.align-h.left	يسار
+docx.picture.align-h.center	وسط
+docx.picture.align-h.right	يمين
+docx.toolbar.text-wrapping-picture	التفاف النص (صورة)
+docx.misc.distance-surrounding-text-picture	المسافة من النص المحيط (صورة)
+docx.toolbar.horizontal-alignment-picture	المحاذاة الأفقية (صورة)
+docx.toolbar.distance-text-picture	المسافة من النص (صورة)
+docx.picture.align-v	المحاذاة العمودية (صورة)
+docx.picture.align-v.top	أعلى
+docx.picture.align-v.center	وسط
+docx.picture.align-v.bottom	أسفل
+docx.toolbar.vertical-alignment-picture	المحاذاة العمودية (صورة)
+docx.picture.allow-overlap	السماح بالتداخل
+docx.picture.lock-anchor	قفل المرساة
+docx.picture.layout-in-cell	التخطيط داخل خلية الجدول
+docx.picture.move-with-text	التحرك مع النص
+docx.picture.fix-position-on-page	تثبيت الموضع في الصفحة
+docx.picture.zorder	الترتيب (صورة)
+docx.toolbar.order-picture	الترتيب (صورة)
+docx.picture.align-distribute	المحاذاة والتوزيع (صورة)
+docx.picture.align.left	محاذاة لليسار
+docx.picture.align.center	توسيط
+docx.picture.align.right	محاذاة لليمين
+docx.picture.align.top	محاذاة للأعلى
+docx.picture.align.middle	محاذاة للوسط
+docx.picture.align.bottom	محاذاة للأسفل
+docx.picture.distribute.horizontally	توزيع أفقي
+docx.picture.distribute.vertically	توزيع عمودي
+docx.picture.align-to.margin	المحاذاة إلى الهامش
+docx.picture.align-to.page	المحاذاة إلى الصفحة
+docx.toolbar.align-distribute-picture	المحاذاة والتوزيع (صورة)
+docx.page.borders	حدود الصفحة
+docx.page.borders.none	بدون
+docx.page.borders.box-thin	مربع (0.5 نقطة)
+docx.page.borders.box-medium	مربع (1 نقطة)
+docx.page.borders.box-thick	مربع (2 نقطة)
+docx.page.borders.box-double	مربع (مزدوج)
+docx.page.borders.top-bottom	أعلى وأسفل
+docx.page.borders.from-page	من حافة الصفحة
+docx.page.borders.from-text	من النص
+docx.design.style-set	مجموعة الأنماط
+docx.design.style-set.default	افتراضي
+docx.design.style-set.casual	غير رسمي
+docx.design.style-set.centered	متوسط
+docx.design.style-set.formal	رسمي
+docx.design.style-set.elegant	أنيق
+docx.design.style-set.modern	عصري
+docx.design.style-set.simple	بسيط
+docx.design.style-set.minimalist	بسيط جدًا
+docx.design.paragraph-spacing	تباعد الفقرات
+docx.design.paragraph-spacing.default	افتراضي
+docx.design.paragraph-spacing.none	بدون تباعد فقرات
+docx.design.paragraph-spacing.compact	مضغوط
+docx.design.paragraph-spacing.tight	ضيق
+docx.design.paragraph-spacing.open	مفتوح
+docx.design.paragraph-spacing.relaxed	مريح
+docx.design.paragraph-spacing.double	مزدوج
+docx.design.theme-fonts	الخطوط
+docx.design.theme-fonts.office	Office (Aptos)
+docx.design.theme-fonts.calibri	Office 2007-2022 (Calibri)
+docx.design.theme-fonts.arial	Arial
+docx.design.theme-fonts.times	Times New Roman
+docx.design.theme-fonts.century-gothic	Century Gothic
+docx.design.theme-fonts.meiryo	Meiryo
+docx.design.set-as-default	تعيين كافتراضي
+docx.design.set-as-default.done	تم تعيين الأنماط والسمة الحالية كافتراضية للمستندات الجديدة.
+docx.toolbar.right-left-text-direction	اتجاه النص من اليمين إلى اليسار
+docx.toolbar.snap-grid	المحاذاة إلى الشبكة
+docx.field.page	رقم الصفحة
+docx.field.numpages	إجمالي الصفحات
+docx.field.date	التاريخ
+docx.field.time	الوقت
+docx.field.createdate	تاريخ الإنشاء
+docx.field.savedate	تاريخ الحفظ
+docx.field.filename	اسم الملف
+docx.field.filesize	حجم الملف
+docx.field.docvariable	متغير المستند (DOCVARIABLE)
+docx.field.username	اسم المستخدم (USERNAME)
+docx.field.userinitials	الأحرف الأولى للمستخدم (USERINITIALS)
+docx.field.quote	نص حرفي (QUOTE)
+docx.field.symbol	رمز / حرف (SYMBOL)
+docx.field.set	تعيين إشارة مرجعية (SET)
+docx.field.ask	متغير مطالبة (ASK)
+docx.field.fillin	نص للملء (FILLIN)
+docx.field.hyperlink	ارتباط تشعبي (HYPERLINK)
+docx.field.template	القالب (TEMPLATE)
+docx.field.advance	إزاحة النص (ADVANCE)
+docx.field.info	معلومات المستند (INFO)
+docx.field.nested-page-calc	صيغة متداخلة (= { PAGE } + 1)
+docx.field.author	المؤلف
+docx.field.title	العنوان
+docx.field.subject	الموضوع
+docx.field.docprop-author	المؤلف (خاصية)
+docx.field.docprop-title	العنوان (خاصية)
+docx.field.seq-figure	رقم التسلسل
+docx.field.listnum	رقم القائمة المضمّن (LISTNUM)
+docx.field.autonum	رقم الفقرة (AUTONUM)
+docx.field.autonumout	رقم المخطط (AUTONUMOUT)
+docx.field.pageref	مرجع الصفحة
+docx.field.noteref	مرجع الحاشية السفلية/الختامية
+docx.field.if	فرع شرطي (IF)
+docx.field.compare	مقارنة شرطية (COMPARE)
+docx.field.toc	جدول المحتويات (TOC)
+docx.field.toc-custom	جدول المحتويات مع أنماط مخصصة (TOC \t)
+docx.help-panels.document-properties	خصائص المستند
+docx.properties	خصائص المستند
+docx.properties.apply	تطبيق
+docx.properties.reset	إعادة تعيين
+docx.properties-panel.keywords	الكلمات المفتاحية
+docx.properties-panel.manager	المدير
+docx.properties-panel.company	الشركة
+docx.properties-panel.category	الفئة
+docx.properties-panel.last-printed	آخر طباعة
+docx.properties-panel.revision	المراجعة
+docx.properties-panel.document-properties-updated	تم تحديث خصائص المستند.
+docx.properties-panel.fonts-section	الخطوط
+docx.selection-pane	جزء التحديد…
+docx.selection-pane.title	التحديد
+docx.selection-pane.empty	لا توجد أشكال أو صور في هذا المستند.
+docx.picture.name	اسم الكائن
+docx.accessibility.title	إمكانية الوصول
+docx.accessibility.passed	لم يُعثر على مشكلات في إمكانية الوصول.
+docx.accessibility.missing-alt	النص البديل مفقود
+docx.accessibility.missing-alt.desc	أضف وصفًا للصورة أو ضع علامة عليها كصورة زخرفية.
+docx.accessibility.table-header	لم يُحدَّد صف ترويسة الجدول
+docx.accessibility.table-header.desc	حدّد الصف الأول كصف ترويسة.
+docx.accessibility.heading-skip	تم تخطي مستوى عنوان
+docx.accessibility.ambiguous-link	نص ارتباط غير واضح
+docx.navigation-pane	جزء التنقل
+docx.navigation.title	التنقل
+docx.navigation.headings	العناوين
+docx.navigation.pages	الصفحات
+docx.navigation.results	النتائج
+docx.navigation.no-headings	لم يُعثر على عناوين في هذا المستند.
+docx.navigation.search-prompt	اكتب نصًا للبحث.
+docx.mark-as-final	وضع علامة كنهائي
+docx.read-only-recommended	يُوصى بالقراءة فقط
+docx.infobar.final.title	تم وضع علامة كنهائي
+docx.infobar.final.message	وضع المؤلف علامة "نهائي" على هذا المستند لتقليل التحرير.
+docx.infobar.final.edit-anyway	التحرير على أي حال
+docx.infobar.readonly.title	يُوصى بالقراءة فقط
+docx.infobar.readonly.message	يطلب المؤلف فتح هذا المستند للقراءة فقط ما لم تكن بحاجة إلى إجراء تغييرات.
+docx.infobar.readonly.enable-editing	تمكين التحرير
+docx.infobar.readmode.title	وضع القراءة
+docx.infobar.readmode.message	يُعرض المستند في وضع القراءة فقط.
+docx.infobar.readmode.exit	العودة إلى تخطيط الطباعة
+docx.focus.exit	إنهاء وضع التركيز (Esc)
+docx.protect	تقييد التحرير
+docx.protect.formatting	تقييد التنسيق
+docx.protect.read-only	للقراءة فقط (بدون تغييرات)
+docx.protect.comments	التعليقات فقط
+docx.protect.forms	ملء النماذج فقط
+docx.protect.stop	إيقاف الحماية
+docx.infobar.protect.readonly.title	تقييد التحرير
+docx.infobar.protect.readonly.message	هذا المستند محمي للقراءة فقط.
+docx.infobar.protect.comments.title	حماية التعليقات
+docx.infobar.protect.comments.message	لا يُسمح في هذا المستند إلا بإضافة التعليقات وتحريرها.
+docx.infobar.protect.forms.title	حماية النموذج
+docx.infobar.protect.forms.message	لا يُسمح في هذا المستند إلا بملء حقول النموذج.
+docx.infobar.protect.formatting.title	قيود التنسيق
+docx.infobar.protect.formatting.message	التنسيق مقيّد في هذا المستند.
+docx.infobar.protect.stop	إيقاف الحماية
+docx.page.doc-grid	شبكة المستند…
+docx.help-panels.document-grid	شبكة المستند
+docx.help-panels.no-grid	بدون شبكة
+docx.help-panels.lines-only	الأسطر فقط
+docx.help-panels.line-pitch	تباعد الأسطر
+docx.help-panels.characters	الأحرف
+docx.help-panels.character-pitch	تباعد الأحرف
+docx.help-panels.please-enter-positive-number-line	أدخل رقمًا موجبًا لتباعد الأسطر أو لعدد الأسطر.
+docx.paragraph-panel.indent-units	وحدات المسافة البادئة
+docx.paragraph-panel.characters	أحرف
+docx.misc.spacing-pt-indents-ch-pt	التباعد: نقطة. المسافات البادئة: ch / نقطة. القيمة السالبة للمعلّق.
+docx.table.formula	صيغة…
+docx.table-formula-panel.formula	الصيغة
+docx.table-formula-panel.formula-2	الصيغة
+docx.table-formula-panel.insert-formula-into-table-cell	أدرج صيغة في خلية الجدول.
+docx.table-formula-panel.please-enter-formula	أدخل صيغة.
+docx.table-formula-panel.paste-function	لصق دالة
+docx.table-formula-panel.direction-keywords	كلمات الاتجاه المفتاحية
+docx.toolbar.sort-ascending-header-row	فرز تصاعدي (صف الترويسة)
+docx.toolbar.sort-descending-header-row	فرز تنازلي (صف الترويسة)
+docx.toolbar.sort-ascending-no-header-row	فرز تصاعدي (بدون صف ترويسة)
+docx.toolbar.sort-descending-no-header-row	فرز تنازلي (بدون صف ترويسة)
+docx.toolbar.none-0-pt	بدون (0 نقطة)
+docx.toolbar.1-character-10-5-pt	حرف واحد (10.5 نقطة)
+docx.toolbar.2-characters-21-pt	حرفان (21 نقطة)
+docx.toolbar.3-characters-31-5-pt	3 أحرف (31.5 نقطة)
+docx.toolbar.4-characters-42-pt	4 أحرف (42 نقطة)
+docx.toolbar.standard-left-right-9-pt	قياسية (يسار/يمين 9 نقاط، أعلى/أسفل 0 نقطة)
+docx.toolbar.medium-left-right-9-pt	متوسطة (يسار/يمين 9 نقاط، أعلى/أسفل 6 نقاط)
+docx.toolbar.large-left-right-18-pt	كبيرة (يسار/يمين 18 نقطة، أعلى/أسفل 12 نقطة)
+docx.editing.table-grid	شبكة الجدول
+docx.toolbar.continue-previous-section	المتابعة من المقطع السابق
+docx.toolbar.start-1	البدء من: 1
+docx.toolbar.start-2	البدء من: 2
+docx.toolbar.start-3	البدء من: 3
+docx.toolbar.start-5	البدء من: 5
+docx.toolbar.start-10	البدء من: 10
+docx.toolbar.page-setup	إعداد الصفحة…
+docx.toolbar.theme-colors	ألوان السمة
+docx.toolbar.text-1-black	النص 1 (أسود)
+docx.toolbar.background-1-white	الخلفية 1 (أبيض)
+docx.toolbar.text-2-dark-blue-gray	النص 2 (رمادي مزرق داكن)
+docx.toolbar.background-2-light-gray	الخلفية 2 (رمادي فاتح)
+docx.toolbar.accent-2-orange	التمييز 2 (برتقالي)
+docx.toolbar.accent-3-gray	التمييز 3 (رمادي)
+docx.toolbar.accent-4-yellow	التمييز 4 (أصفر)
+docx.toolbar.accent-5-light-blue	التمييز 5 (أزرق فاتح)
+docx.toolbar.accent-6-green	التمييز 6 (أخضر)
+docx.toolbar.accent-1-lighter-80-percent	التمييز 1 (أفتح 80%)
+docx.toolbar.accent-1-darker-25-percent	التمييز 1 (أغمق 25%)
+docx.toolbar.accent-2-lighter-80-percent	التمييز 2 (أفتح 80%)
+docx.toolbar.accent-2-darker-25-percent	التمييز 2 (أغمق 25%)
+docx.toolbar.accent-5-lighter-80-percent	التمييز 5 (أفتح 80%)
+docx.toolbar.accent-6-lighter-80-percent	التمييز 6 (أفتح 80%)
+docx.toolbar.horizontal-vertical	أفقي داخل عمودي
+docx.paragraph-panel.tabs	الجدولات…
+docx.toolbar.light-gray	رمادي فاتح
+docx.toolbar.show-formatting-marks-8	إظهار علامات التنسيق (⌘8)
+docx.track.change-user-name	تغيير اسم المستخدم...
+docx.options.user-info	معلومات المستخدم...
+docx.user-info.title	معلومات المستخدم
+docx.user-info.description	تفاصيل المستخدم المسجلة في المستندات (الاسم والأحرف الأولى)
+docx.user-info.name	اسم المستخدم
+docx.user-info.initials	الأحرف الأولى
+docx.user-info.name-placeholder	أدخل اسم المستخدم
+docx.user-info.initials-placeholder	أدخل الأحرف الأولى
+docx.user-info.apply	تطبيق
+docx.user-info.cancel	إلغاء
+docx.user-info.reset-default	إعادة الإعدادات الافتراضية
+docx.print-options	خيارات الطباعة
+docx.options.print.update-fields	تحديث الحقول قبل الطباعة
+docx.options.print.update-links	تحديث البيانات المرتبطة قبل الطباعة
+docx.options.print.backgrounds	طباعة ألوان الخلفية والصور
+docx.options.print.hidden-text	طباعة النص المخفي
+docx.options.print.markup	طباعة التمييزات
+docx.goto.title	الانتقال إلى
+docx.goto.what	الانتقال إلى
+docx.goto.page	الصفحة
+docx.goto.section	المقطع
+docx.goto.line	السطر
+docx.goto.bookmark	إشارة مرجعية
+docx.goto.comment	تعليق
+docx.goto.footnote	حاشية سفلية
+docx.goto.endnote	حاشية ختامية
+docx.goto.heading	عنوان
+docx.goto.table	جدول
+docx.goto.graphic	رسم
+docx.goto.btn-jump	انتقال
+docx.goto.btn-prev	السابق
+docx.goto.btn-next	التالي
+docx.goto.btn-close	إغلاق
+docx.goto.enter-page	أدخل رقم الصفحة
+docx.goto.enter-section	أدخل رقم المقطع
+docx.goto.enter-line	أدخل رقم السطر
+docx.goto.enter-bookmark	أدخل اسم الإشارة المرجعية أو حدده
+docx.goto.enter-comment	أدخل رقم التعليق
+docx.goto.enter-footnote	أدخل رقم الحاشية السفلية
+docx.goto.enter-endnote	أدخل رقم الحاشية الختامية
+docx.goto.enter-heading	أدخل رقم العنوان أو حدده
+docx.goto.enter-table	أدخل رقم الجدول
+docx.goto.enter-graphic	أدخل رقم الرسم
+docx.goto.placeholder	أدخل رقمًا أو اسمًا (مثل 2، +1، -1)
+docx.goto.not-found	لم يُعثر على الهدف المحدد.
+docx.find.next	بحث عن التالي
+docx.find.previous	بحث عن السابق
+docx.find.direction	اتجاه البحث
+docx.find.dir.all	الكل
+docx.find.dir.down	لأسفل
+docx.find.dir.up	لأعلى
+docx.find.scope	البحث في
+docx.find.scope.all	المستند بأكمله
+docx.find.scope.main	المستند الرئيسي
+docx.find.scope.headers-footers	الترويسات والتذييلات
+docx.find.scope.notes	الحواشي السفلية والختامية
+docx.find.scope.comments	التعليقات
+docx.find.scope.selection	التحديد
+docx.find.no-selection	لا يوجد تحديد
+docx.view.one-page	صفحة واحدة
+docx.view.multiple-pages	صفحات متعددة
+docx.view.page-width	عرض الصفحة
+insert.rich-text	نص منسّق
+insert.plain-text	نص عادي
+insert.picture-control	عنصر تحكم بمحتوى صورة
+insert.building-block-gallery	معرض كتل الإنشاء
+insert.repeating-section	مقطع متكرر
+insert.group	مجموعة
+insert.checkbox	خانة اختيار
+docx.form.checkbox.toggle	تبديل خانة الاختيار
+checklist	قائمة مراجعة
+insert.dropdown-list	قائمة منسدلة
+docx.form.dropdown.cycle	تحديد العنصر التالي
+insert.combo-box	مربع تحرير وسرد
+insert.date-picker	أداة اختيار التاريخ
+docx.form.date.step	نقل التاريخ إلى الغد
+insert.form-text	حقل نص في نموذج
+insert.form-checkbox	حقل خانة اختيار في نموذج
+insert.form-dropdown	حقل قائمة منسدلة في نموذج
+docx.form.legacy-dropdown.cycle	تحديد عنصر القائمة المنسدلة التالي
+docx.form.picture.replace	استبدال الصورة…
+docx.form.picture.reset	إعادة عنصر تحكم الصورة إلى النص النائب
+docx.form.picture.replaced	تم استبدال الصورة
+docx.form.picture.reset-done	أُعيد إلى النص النائب
+docx.form.gallery.cycle	تحديد كتلة الإنشاء التالية
+docx.form.gallery.reset	إعادة معرض كتل الإنشاء إلى النص النائب
+docx.form.gallery.cycled	تم تحديد كتلة الإنشاء "{part}"
+docx.form.gallery.reset-done	أُعيد إلى النص النائب
+docx.form.repeating.add	إضافة مقطع
+docx.form.repeating.delete	حذف مقطع
+docx.form.repeating.cycle	تحديد المقطع التالي
+docx.form.repeating.added	تمت إضافة المقطع "{section}"
+docx.form.repeating.deleted	تم حذف المقطع "{section}"
+docx.form.repeating.cycled	تم تحديد المقطع "{section}"
+docx.form.group	تجميع عناصر التحكم
+docx.form.ungroup	إلغاء تجميع عناصر التحكم
+docx.form.grouped	تم تجميع عنصر تحكم المحتوى
+docx.form.ungrouped	تم إلغاء تجميع عنصر تحكم المحتوى
+docx.form.design-mode	وضع التصميم
+docx.form.design-mode.enabled	تم تفعيل وضع التصميم
+docx.form.design-mode.disabled	تم إيقاف وضع التصميم
+docx.new-window	نافذة جديدة
+docx.arrange-all	ترتيب الكل
+docx.split	تقسيم
+docx.remove-split	إزالة التقسيم
+docx.sync-scrolling	التمرير المتزامن
+docx.reset-window-position	إعادة تعيين موضع النافذة
+docx.interaction	الوضع
+docx.interaction.editing	التحرير
+docx.interaction.reviewing	المراجعة
+docx.interaction.viewing	العرض
+docx.status.interaction-editing	التحرير
+docx.status.interaction-reviewing	المراجعة
+docx.status.interaction-viewing	العرض
+docx.infobar.viewing.title	العرض
+docx.infobar.viewing.message	هذا المستند في وضع العرض. انتقل إلى وضع التحرير لإجراء التغييرات.
+docx.infobar.viewing.edit	التبديل إلى التحرير
+docx.interaction.locked-warning	تتبع التغييرات مقفل. لا يمكن التبديل إلى وضع التحرير.
+docx.find.format.toggle	التنسيق
+docx.find.format.find-label	تنسيق البحث
+docx.find.format.replace-label	تنسيق الاستبدال
+docx.find.format.bold	غامق
+docx.find.format.italic	مائل
+docx.find.format.underline	تسطير
+docx.find.format.strike	يتوسطه خط
+docx.find.format.clear	بدون تنسيق
+docx.find.format.find-active	تنسيق البحث
+docx.find.format.replace-active	تنسيق الاستبدال
+docx.toolbar.shape-text-box-format	تنسيق الشكل ومربع النص…
+docx.text-box-panel.place-cursor-before-after-text	ضع المؤشر قبل مربع النص أو بعده
+docx.table-of-contents.manual	جدول محتويات يدوي
+docx.language	اللغة
+docx.language.ja	اليابانية
+docx.language.en-US	الإنجليزية (الولايات المتحدة)
+docx.language.en-GB	الإنجليزية (المملكة المتحدة)
+docx.language.fr	الفرنسية
+docx.language.de	الألمانية
+docx.language.zh	الصينية (المبسطة)
+docx.language.ko	الكورية
+docx.language.ar	العربية
+docx.language.he	العبرية
+docx.language.set-default	تعيين كلغة افتراضية…
+docx.language.default-set	تم تعيين اللغة الافتراضية
+docx.text-box-panel.left-pt	يسار
+docx.text-box-panel.top-pt	أعلى
+docx.text-box-panel.font-size	حجم الخط
+docx.text-box-panel.text-color	لون النص
+docx.outline.promote	ترقية العنوان
+docx.outline.demote	تخفيض العنوان
+docx.outline.move-up	نقل العنوان لأعلى
+docx.outline.move-down	نقل العنوان لأسفل
+docx.outline-ops.cannot-move-any-further	لا يمكن النقل أكثر من ذلك
+docx.outline-ops.cannot-move-across-section-break	لا يمكن النقل عبر فاصل مقطع
+docx.outline-ops.heading-level-cannot-changed-any	لا يمكن تغيير مستوى العنوان أكثر من ذلك
+docx.outline.collapse	طي العنوان أو توسيعه
+docx.outline.collapse-all	طي كل العناوين
+docx.outline.expand-all	توسيع كل العناوين
+docx.style-panel.automatically-update-style	تحديث النمط تلقائيًا
+docx.text-box-panel.fill-color	لون التعبئة
+docx.text-box-panel.outline-color	لون المخطط
+docx.text-box-panel.line-width-pt	عرض الخط
+docx.shape.line	خط
+docx.shape.arrow	سهم
+docx.shape.elbow	موصل متعرج
+docx.shape.elbow-arrow	موصل متعرج بسهم
+docx.shape.curved	موصل منحنٍ
+docx.shape.curved-arrow	موصل منحنٍ بسهم
+docx.text-box-panel.arrow-start	سهم في البداية
+docx.text-box-panel.arrow-end	سهم في النهاية
+docx.text-box-panel.apply-selection	تطبيق على النص المحدد
+docx.merge-panel.recipient-list-first-line-field	قائمة المستلمين (السطر الأول هو أسماء الحقول؛ مفصولة بفاصلة أو بجدولة)
+docx.merge-panel.insert-merge-field	إدراج حقل دمج
+docx.merge-panel.preview-results	معاينة النتائج
+docx.merge-panel.create-individual-documents	إنشاء مستندات فردية…
+docx.merge-panel.no-recipients	لا يوجد مستلمون
+docx.merge-panel.cannot-read-file	تعذّرت قراءة الملف
+docx.merge-panel.there-no-recipient-list	لا توجد قائمة مستلمين
+docx.merge-panel.there-no-document	لا يوجد مستند
+docx.merge-panel.mail-merge	دمج المراسلات
+docx.mail-merge	دمج المراسلات…
+merge.done	تم حفظ نتائج {n} من المستلمين
+docx.picture-panel.picture-corrections	تصحيحات الصورة
+docx.picture-panel.brightness-10-percent	السطوع −10%
+docx.picture-panel.brightness-plus-10-percent	السطوع +10%
+docx.picture-panel.contrast-10-percent	التباين −10%
+docx.picture-panel.contrast-plus-10-percent	التباين +10%
+docx.picture-panel.no-recolor	بدون إعادة تلوين
+docx.picture-panel.sepia	بني داكن (سيبيا)
+docx.picture-panel.color-recolor	إعادة تلوين
+docx.picture-panel.washout	باهت
+docx.picture-panel.black-and-white	أبيض وأسود 50%
+docx.picture-panel.purple	بنفسجي
+docx.picture-panel.saturation	تشبع الألوان
+docx.picture-panel.transparency	الشفافية
+docx.picture-panel.soft-edge	حواف ناعمة
+docx.merge-panel.field-sort	الحقل المراد الفرز حسبه
+docx.merge-panel.field-value-contains-field-value	حقل=قيمة (يحتوي: حقل~قيمة)
+docx.merge-panel.filter	تصفية
+docx.merge-panel.recipients-click-leave-out-add	المستلمون (انقر للاستبعاد أو الإضافة)
+docx.index	الفهرس
+docx.index.mark	وضع علامة على إدخال الفهرس
+docx.editing.select-text-mark-index-entry	حدّد النص المراد وضع علامة عليه كإدخال فهرس، ضمن فقرة واحدة
+docx.editing.changes-were-marked-tracked	تم وضع علامة على التغييرات كتغييرات متتبعة
+docx.editing.documents-combined	تم دمج المستندات
+docx.kinsoku.menu	أحرف كسر السطر…
+docx.kinsoku.mode	وضع قاعدة كسر السطر
+docx.kinsoku.mode.normal	عادي
+docx.kinsoku.mode.strict	صارم
+docx.kinsoku.rule_label	الإعدادات المسبقة
+docx.kinsoku.rule_normal	عادي (السماح بالأحرف الصغيرة)
+docx.kinsoku.rule_strict	صارم (JIS القياسي)
+docx.kinsoku.rule_custom	(معرّف من المستخدم)
+docx.kinsoku.title	أحرف كسر السطر
+docx.kinsoku.description	الأحرف التي لا يجوز أن يبدأ السطر أو ينتهي بها (في المستند بأكمله). الحقل الفارغ يستعيد الأحرف القياسية
+docx.kinsoku.start	ليس في بداية السطر
+docx.kinsoku.end	ليس في نهاية السطر
+docx.kinsoku.apply	تطبيق
+docx.kinsoku.cancel	إغلاق
+docx.kinsoku.reset	استعادة القياسي
+docx.format.text.color.custom	ألوان أخرى…
+_docx.start-number-first-page	رقم البداية: {first_page}
+_docx.moved-to-page-page	تم النقل إلى الصفحة {page}
+_docx.moved-to-section-section	تم النقل إلى المقطع {section}
+_docx.moved-to-line-line	تم النقل إلى السطر {line}
+_docx.moved-to-bookmark-bm-name	تم النقل إلى الإشارة المرجعية "{bm_name}"
+_docx.moved-to-heading-title	تم النقل إلى العنوان "{title}"
+_docx.item-name-was-not-found	لم يُعثر على {item_name}.
+_docx.moved-to-item-name-n	تم النقل إلى {item_name} {n}
+_docx.moved-to-item-name-idx	تم النقل إلى {item_name} {idx}
+_docx.moved-to-bookmark-name	تم النقل إلى الإشارة المرجعية "{name}"
+_docx.picture-n	الصورة {n}
+_docx.heading-level	العنوان {level}
+_docx.table-rows-rows-columns-columns	جدول ({rows} صفوف × {columns} أعمدة)
+_docx.author-text	{author}: {text}
+_docx.merged-result-n	نتيجة الدمج {n}
+_docx.style-st	النمط: {st}
+_docx.label-clear	{label} (مسح)
+_docx.page-page	الصفحة {page}
+_docx.blue-accent-1	أزرق، التمييز 1
+_docx.distribute-j	توزيع (⇧⌘J)
+_docx.double-underline	تسطير مزدوج
+_docx.thick-underline	تسطير سميك
+_docx.dash-dot-dot	شرطة-نقطة-نقطة
+_docx.form-choice-1	الخيار 1
+_docx.form-choice-2	الخيار 2
+_docx.form-choice-3	الخيار 3
+_docx.form-item-1	العنصر 1
+_docx.form-item-2	العنصر 2
+_docx.form-item-3	العنصر 3
+_docx.heading-level-skipped-from-prev-to-curr-title	تم تخطي مستوى العنوان من {prev} إلى {curr} ({title})
+_docx.unclear-link-text-text-use-descriptive-text-that	نص ارتباط غير واضح ("{text}"). استخدم نصًا وصفيًا يوضح وجهة الارتباط.
+_docx.check-results-errors-errors-warnings-warnings-no	نتائج الفحص: {errors} أخطاء، {warnings} تحذيرات، {notices} تلميحات
+_docx.index-heading-symbols	رموز
+_docx.no-index-entries-found	لم يُعثر على إدخالات فهرس.
+_docx.hyphen	شرطة واصلة
+_docx.period	نقطة
+_docx.colon	نقطتان
+_docx.em-dash	شرطة طويلة
+_docx.en-dash	شرطة متوسطة
+_docx.caption-seq-figure	SEQ شكل
+_docx.heading-reference-heading-1	مرجع العنوان (العنوان 1)
+_docx.edit-field	تحرير الحقل
+_docx.decimal	عشري
+_docx.dotted-2	منقّط (…)
+_docx.thick-line	خط سميك
+_docx.double-line	خط مزدوج
+_docx.dotted-line	خط منقّط
+_docx.dashed-line	خط متقطع
+_docx.dash-dot-line	خط شرطة-نقطة
+_docx.dash-dot-dot-line	خط شرطة-نقطة-نقطة
+_docx.wavy-line	خط متموج
+_docx.merged-result-docx	نتيجة الدمج.docx
+_docx.none-2	بدون
+_docx.not-bold	غير غامق
+_docx.not-italic	غير مائل
+_docx.not-underline	غير مسطّر
+_docx.not-strikethrough	غير متوسط بخط
+_docx.remove-bold	إزالة الغامق
+_docx.remove-italic	إزالة المائل
+_docx.remove-underline	إزالة التسطير
+_docx.remove-strikethrough	إزالة الخط المتوسط
+_docx.content-control-placeholder	انقر أو اضغط هنا لإدخال نص.
+_docx.building-block-gallery-placeholder	انقر أو اضغط هنا لإدراج عنصر من معرض كتل الإنشاء.
+_docx.repeating-section-placeholder	انقر أو اضغط هنا لإدخال محتوى المقطع.
+_docx.group-placeholder	انقر أو اضغط هنا لإدخال النص المجمّع.
+_docx.black	أسود
+_docx.gray-2	رمادي
+_docx.red	أحمر
+_docx.blue	أزرق
+_docx.green	أخضر
+_docx.orange	برتقالي
+_docx.round-dot	نقاط دائرية
+_docx.dash	شرطة
+_docx.dash-dot	شرطة-نقطة
+_docx.dotted	منقّط
+_docx.cannot-accept-or-reject-changes-because-track-ch	لا يمكن قبول التغييرات أو رفضها لأن تتبع التغييرات مقفل.
+_docx.enter-a-field-code	أدخل رمز حقل.
+_docx.caption-text	نص التسمية التوضيحية
+_docx.caption-text-2	نص التسمية التوضيحية
+_docx.count-results	{count} نتيجة
+_docx.in-line-with-text	في السطر مع النص
+_docx.tab-stop-position-pt	موضع توقف الجدولة
+_docx.distribute-horizontally	توزيع أفقي
+_docx.no-accessibility-issues-were-found-in-the-docume	لم يُعثر على مشكلات في إمكانية الوصول في المستند.
+_docx.existing-bookmarks	الإشارات المرجعية الموجودة
+_docx.enter-a-label	أدخل تسمية.
+_docx.number-format	تنسيق الرقم
+_docx.change-picture	تغيير الصورة…
+_docx.enter-a-number-for-the-tab-position	أدخل رقمًا لموضع الجدولة.
+_docx.leader	الخط الرابط
+_docx.distribute-vertically	توزيع عمودي
+_docx.headings-in-document	العناوين في المستند
+_docx.field-codes	رموز الحقول
+_docx.insert-caption	إدراج تسمية توضيحية
+_docx.exclude-label-from-caption	استبعاد التسمية من التسمية التوضيحية
+_docx.shapes-and-pictures-n	الأشكال والصور ({n})
+_docx.enter-a-value-greater-than-0-and-up-to-1584	أدخل قيمة أكبر من 0 وحتى 1584.
+_docx.tabs-and-leaders	الجداولات والخطوط الرابطة
+_docx.align-to-margin	المحاذاة إلى الهامش
+_docx.track-changes-is-locked-so-it-can-t-be-turned-of	تتبع التغييرات مقفل، لذلك لا يمكن إيقافه.
+_docx.field-code	رمز الحقل
+_docx.label	التسمية
+_docx.label-2	التسمية
+_docx.include-chapter-number	تضمين رقم الفصل
+_docx.floating	عائم
+_docx.the-document-has-changed-reopen-the-tabs-setting	تغيّر المستند. أعد فتح إعدادات الجدولات.
+_docx.select-the-target-cell-in-the-table	حدّد الخلية الهدف في الجدول.
+_docx.align-to-page	المحاذاة إلى الصفحة
+docx.form.properties	خصائص عنصر تحكم المحتوى…
+docx.control-panel.panel-title	خصائص عنصر تحكم المحتوى
+docx.control-panel.title	العنوان
+docx.control-panel.tag	الوسم
+docx.control-panel.gallery	المعرض
+docx.control-panel.category	الفئة
+docx.control-panel.section-title	عنوان المقطع
+docx.control-panel.no-insert-delete	عدم السماح بإدراج المقاطع أو حذفها
+docx.control-panel.lock	القفل
+docx.control-panel.lock-none	غير مقفل
+docx.control-panel.lock-control	لا يمكن حذف عنصر تحكم المحتوى
+docx.control-panel.lock-content	لا يمكن تحرير المحتوى
+docx.control-panel.lock-both	لا يمكن الحذف أو التحرير
+docx.control-panel.select-control	ضع المؤشر داخل عنصر تحكم بالمحتوى
+docx.new-from-template	جديد من قالب…
+docx.merge-panel.address-block	كتلة العنوان
+docx.merge-panel.greeting-line	سطر التحية
+docx.merge-panel.address-block-shown	«كتلة العنوان»
+docx.merge-panel.greeting-line-shown	«سطر التحية»
+docx.merge-panel.rule-placeholder	قاعدة (مثال: IF { MERGEFIELD Age } >= 20 "Adult" "Minor")
+docx.merge-panel.insert-rule	إدراج قاعدة
+docx.merge-panel.create-separate-documents	إنشاء ملف منفصل لكل مستلم…
+_docx.merged-result-stem	نتيجة الدمج
+docx.edit.autocorrect	التصحيح التلقائي أثناء الكتابة
+docx.autocorrect-options	خيارات التصحيح التلقائي…
+docx.autorecover-settings	إعدادات الاسترداد التلقائي…
+docx.recover-unsaved	استرداد الملفات غير المحفوظة…
+docx.insert.draw-table	رسم جدول
+docx.backup-always	إنشاء نسخة احتياطية دائمًا
+_docx.backup-of-stem	نسخة احتياطية من {stem}.wbk
+docx.table-of-contents.mark-entry	وضع علامة على مدخل جدول المحتويات
+docx.table-of-contents.mark-level-1	المستوى 1
+docx.table-of-contents.mark-level-2	المستوى 2
+docx.table-of-contents.mark-level-3	المستوى 3
+docx.table-of-contents.from-entries	جدول المحتويات من المدخلات
+docx.editing.select-text-mark-toc-entry	حدّد النص لوضع علامة عليه كمدخل في جدول المحتويات، ضمن فقرة واحدة
+docx.table-of-authorities.mark	وضع علامة على الاستشهاد
+docx.table-of-authorities.mark-category-1	القضايا
+docx.table-of-authorities.mark-category-2	التشريعات
+docx.table-of-authorities.mark-category-3	مراجع أخرى
+docx.table-of-authorities.mark-category-4	القواعد
+docx.table-of-authorities.mark-category-5	الدراسات
+docx.table-of-authorities.mark-category-6	اللوائح
+docx.table-of-authorities	جدول المراجع
+docx.table-of-authorities.update	تحديث جدول المراجع
+docx.editing.select-text-mark-citation	حدّد النص لوضع علامة عليه كاستشهاد، ضمن فقرة واحدة
+_docx.toa-category-1	القضايا
+_docx.toa-category-2	التشريعات
+_docx.toa-category-3	مراجع أخرى
+_docx.toa-category-4	القواعد
+_docx.toa-category-5	الدراسات
+_docx.toa-category-6	اللوائح
+_docx.toa-category-custom	الفئة
+_docx.toa-passim	passim
+_docx.no-toa-entries-found	لم يُعثر على مدخلات في جدول المراجع.
+docx.outline.to-heading	تحويل نص الجسم إلى عنوان
+docx.outline.to-body	تحويل العنوان إلى نص جسم
+docx.merge-panel.new-field-name	اسم العمود
+docx.merge-panel.go-to-number	الرقم
+docx.merge-panel.find-recipient-placeholder	نص للبحث عن مستلم به
+docx.merge-panel.recipient-not-found	لا يوجد مستلم بهذا النص
+docx.merge-panel.add-recipient	إضافة مستلم
+docx.merge-panel.select-all	تحديد الكل
+docx.merge-panel.select-none	مسح الكل
+docx.merge-panel.add-field	إضافة عمود
+docx.merge-panel.go-to	انتقال
+docx.merge-panel.find-recipient	بحث
+docx.merge-panel.document-type	نوع المستند
+docx.merge-panel.type-letters	رسائل
+docx.merge-panel.type-email	رسائل البريد الإلكتروني
+docx.merge-panel.type-envelopes	ظروف
+docx.merge-panel.type-labels	ملصقات
+docx.merge-panel.type-directory	دليل
+docx.merge-panel.type-normal	مستند Word عادي
+docx.merge-panel.envelope-setup	إعداد الظرف
+docx.merge-panel.apply-envelope	تطبيق الظرف
+docx.merge-panel.sender-address	عنوان المرسل (اختياري)
+docx.merge-panel.label-setup	إعداد معايير الملصقات
+docx.merge-panel.create-labels	إنشاء ورقة ملصقات
+docx.merge.match-fields	مطابقة الحقول…
+docx.merge.auto-match-fields	مطابقة الحقول تلقائيًا
+docx.merge.clear-match-fields	مسح مطابقة الحقول
+docx.merge-panel.match-fields	مطابقة الحقول…
+docx.merge-panel.auto-match	مطابقة تلقائية
+docx.merge-panel.clear-match	مسح
+docx.merge-panel.match-fields-guide	انقر على حقل قياسي للتنقل بين أعمدة المستلمين المرتبطة به
+docx.merge-panel.unmatched	(غير مطابق)
+docx.merge.print	طباعة المستندات المدمجة…
+docx.merge.envelopes	الظروف…
+docx.merge.labels	الملصقات…
+docx.merge.select-recipients	تحديد المستلمين…
+docx.merge.insert-field	إدراج حقل دمج
+docx.merge.preview	معاينة النتائج
+docx.merge.export-pdf	تصدير PDF مدمج…
+docx.merge-panel.print-range	نطاق الطباعة
+docx.merge-panel.print-documents	طباعة المستندات…
+docx.merge-panel.export-pdf	تصدير PDF مدمج…
+docx.merge-panel.range-all	الكل
+docx.merge-panel.range-current	المستلم الحالي
+docx.merge-panel.range-from-to	من - إلى
+docx.merge-panel.print-from	من
+docx.merge-panel.print-to	إلى
+docx.merge.printed-count	تمت طباعة {n} مستندات مدمجة
+docx.merge.exported-pdf-count	تم تصدير {n} مستندات مدمجة إلى PDF
+docx.merge.print-failed	تعذّرت طباعة المستندات المدمجة: {error}
+docx.merge.pdf-failed	تعذّر تصدير PDF المدمج: {error}
+docx.merge.printing	جارٍ معالجة المستندات المدمجة…
+docx.section.chapter	تضمين رقم الفصل في أرقام الصفحات
+docx.section.chapter-none	عدم التضمين
+docx.section.chapter-level-1	رقم العنوان 1
+docx.section.chapter-level-2	رقم العنوان 2
+docx.section.chapter-level-3	رقم العنوان 3
+docx.section.chapter-sep-hyphen	الفاصل: شرطة (-)
+docx.section.chapter-sep-period	الفاصل: نقطة (.)
+docx.section.chapter-sep-colon	الفاصل: نقطتان (:)
+docx.section.chapter-sep-emdash	الفاصل: شرطة طويلة
+docx.section.chapter-sep-endash	الفاصل: شرطة متوسطة
+docx.view.dark-page	الوضع الداكن (الصفحة)
+docx.notes.separator-footnote	فاصل الحواشي السفلية
+docx.notes.separator-endnote	فاصل الحواشي الختامية
+docx.notes.separator-standard	خط قصير
+docx.notes.separator-full	خط عبر النص
+docx.notes.separator-none	بدون
+docx.language.no-proof	عدم التدقيق الإملائي
+docx.bullet.picture	تعداد نقطي بصور…
+docx.text-box-panel.line-style	نمط الخط
+docx.text-box-panel.line-solid	متصل
+docx.text-box-panel.line-dash	متقطع
+docx.text-box-panel.line-dot	منقّط
+docx.text-box-panel.line-dash-dot	شرطة-نقطة
+docx.text-box-panel.gradient	تدرج
+docx.text-box-panel.shadow	ظل
+docx.text-box-panel.glow	توهج
+docx.text-box-panel.soft-edge	حواف ناعمة
+docx.text-box-panel.reflection	انعكاس
+docx.footnote.next	الحاشية السفلية التالية
+docx.footnote.previous	الحاشية السفلية السابقة
+docx.notes.show	إظهار الملاحظات
+docx.comments.next	التعليق التالي
+docx.comments.previous	التعليق السابق
+docx.blank-page	صفحة فارغة
+docx.picture.reset	إعادة تعيين الصورة
+docx.text-box-panel.shape-styles	أنماط الأشكال
+docx.cover	صفحة الغلاف
+docx.cover.1	بسيط
+docx.cover.2	شريط
+docx.cover.3	عصري
+docx.cover.title-placeholder	عنوان المستند
+docx.cover.inserted	تم إدراج صفحة الغلاف.
+docx.picture.compress	ضغط الصور…
+docx.compress.title	ضغط الصور
+docx.compress.options	خيارات الضغط
+docx.compress.apply-only-selected	تطبيق على هذه الصورة فقط
+docx.compress.delete-cropped	حذف المناطق المقصوصة من الصور
+docx.compress.resolution	الدقة
+docx.compress.hd-330-ppi	عالية الدقة (330 ppi)
+docx.compress.print-220-ppi	طباعة (220 ppi)
+docx.compress.web-150-ppi	ويب (150 ppi)
+docx.compress.email-96-ppi	بريد إلكتروني (96 ppi)
+docx.compress.no-smaller	لا يمكن تصغير أي صورة
+docx.compress.compressed-n	تم ضغط {n} صورة ({before} كيلوبايت ← {after} كيلوبايت)
+docx.options.image-quality	حجم الصورة وجودتها…
+docx.options.image-quality.heading	حجم الصورة وجودتها
+docx.options.image.do-not-compress	عدم ضغط الصور في الملف
+docx.options.image.discard-cropped	حذف بيانات التحرير
+docx.options.image.default-resolution	الدقة الافتراضية
+docx.options.image.res-high-fidelity	دقة عالية الأمانة
+docx.options.image.res-hd	عالية الدقة (330 ppi)
+docx.options.image.res-print	طباعة (220 ppi)
+docx.options.image.res-web	ويب (150 ppi)
+docx.options.image.res-email	بريد إلكتروني (96 ppi)
+docx.options.autorecover	خيارات الاسترداد التلقائي والحفظ…
+docx.options.autorecover.interval	حفظ معلومات الاسترداد التلقائي كل
+docx.options.save-frequency.default	الفاصل الافتراضي (استخدام إعدادات التطبيق)
+docx.options.save-frequency.5min	كل 5 دقائق
+docx.options.save-frequency.10min	كل 10 دقائق
+docx.options.save-frequency.15min	كل 15 دقيقة
+docx.options.save-frequency.20min	كل 20 دقيقة
+docx.options.save-frequency.30min	كل 30 دقيقة
+docx.options.save-frequency.off	تعطيل الاسترداد التلقائي لهذا المستند
+docx.options.autorecover.disable-doc	تعطيل الاسترداد التلقائي لهذا المستند فقط
+docx.options.font-embedding	تضمين الخطوط في الملف…
+docx.options.font.embed	تضمين الخطوط في الملف
+docx.options.font.save-subset	تضمين الأحرف المستخدمة في المستند فقط (الأفضل لتقليل حجم الملف)
+docx.options.font.embed-system	عدم تضمين خطوط النظام الشائعة
+docx.options.compatibility	خيارات التوافق…
+docx.options.compat.mode	تخطيط هذا المستند كما لو أُنشئ في
+docx.options.compat.mode-word2013	Microsoft Word 2013-2021 / 365 (الوضع 15)
+docx.options.compat.mode-word2010	Microsoft Word 2010 (الوضع 14)
+docx.options.compat.mode-word2007	Microsoft Word 2007 (الوضع 12)
+docx.options.compat.mode-word2003	Microsoft Word 2003 (الوضع 11)
+docx.options.compat.use-fe-layout	استخدام قواعد كسر الأسطر للشرق الأقصى
+docx.options.compat.shift-return	عدم توسيع المسافات بين الأحرف في السطر الذي ينتهي بـ SHIFT-RETURN
+docx.drop-cap	الحرف الأول المكبّر
+docx.drop-cap.none	بدون
+docx.drop-cap.drop	داخل الفقرة
+docx.drop-cap.margin	في الهامش
+docx.drop-cap.lines	عدد الأسطر الممتدة
+docx.drop-cap.lines.2	سطران
+docx.drop-cap.lines.3	3 أسطر
+docx.drop-cap.lines.4	4 أسطر
+docx.drop-cap.lines.5	5 أسطر
+docx.drop-cap.distance	المسافة من النص
+docx.drop-cap.distance.0	0 نقطة
+docx.drop-cap.distance.3	3 نقاط
+docx.drop-cap.distance.6	6 نقاط
+docx.drop-cap.distance.12	12 نقطة
+docx.shape.align-text	محاذاة النص
+docx.shape.align-text.top	أعلى
+docx.shape.align-text.middle	وسط
+docx.shape.align-text.bottom	أسفل
+docx.design.effects	التأثيرات
+docx.design.effects.applied	تم تغيير تأثيرات السمة إلى "{name}"
+docx.design.effects.office	Office (قياسي)
+docx.design.effects.office_2007_2010	Office 2007 - 2010
+docx.design.effects.metro	Metro
+docx.design.effects.aspect	الجانب
+docx.design.effects.apex	القمة
+docx.design.effects.slate	الأردواز
+docx.design.effects.median	الوسيط
+docx.design.effects.glossy	لامع
+docx.design.effects.bubbles	فقاعات
+docx.design.effects.shadow	الظل
+docx.merge.check-errors	التحقق من الأخطاء
+docx.merge-panel.check-errors	التحقق من الأخطاء
+docx.merge-panel.error-check.no-recipients	لم يتم تحميل قائمة مستلمين.
+docx.merge-panel.error-check.no-fields	لم يُعثر على حقول دمج في المستند.
+docx.merge-panel.error-check.missing-fields	حقول غير موجودة في قائمة المستلمين: {fields}
+docx.merge-panel.error-check.empty-records	تم العثور على {count} سجلات فارغة.
+docx.merge-panel.error-check.passed	لم يُعثر على أخطاء في دمج المراسلات ({count} سجلات، {field_count} حقول).
+docx.picture.artistic-effects	التأثيرات الفنية
+docx.picture.artistic-effects.applied	تم تطبيق التأثير الفني.
+docx.picture.artistic-effects.none	بدون
+docx.picture.artistic-effects.marker	قلم تأشير
+docx.picture.artistic-effects.pencil-grayscale	قلم رصاص بتدرج رمادي
+docx.picture.artistic-effects.chalk-sketch	رسم بالطباشير
+docx.picture.artistic-effects.blur	طمس
+docx.picture.artistic-effects.glass	زجاج
+docx.picture.artistic-effects.paint-strokes	ضربات فرشاة
+docx.picture.artistic-effects.cutout	قص فني
+docx.picture.artistic-effects.mosaic-bubbles	فقاعات فسيفسائية
+docx.picture.artistic-effects.glow-edges	حواف متوهجة
+docx.picture.styles	أنماط الصورة
+docx.picture.styles.applied	تم تطبيق نمط الصورة.
+docx.picture.styles.simple-white	إطار بسيط، أبيض
+docx.picture.styles.simple-black	إطار بسيط، أسود
+docx.picture.styles.thick-black	إطار سميك، أسود
+docx.picture.styles.round-rect	مستطيل بزوايا مستديرة
+docx.picture.styles.ellipse	بيضاوي / قطع ناقص
+docx.picture.styles.soft-edge	إطار بحواف ناعمة
+docx.picture.styles.drop-shadow	إطار بظل
+docx.picture.styles.reflection	إطار بانعكاس
+docx.picture.effects	تأثيرات الصورة
+docx.picture.effects.applied	تم تطبيق تأثير الصورة.
+docx.picture.effects.shadow	ظل
+docx.picture.effects.shadow.none	بدون
+docx.picture.effects.shadow.outer	خارجي
+docx.picture.effects.shadow.inner	داخلي
+docx.picture.effects.reflection	انعكاس
+docx.picture.effects.reflection.none	بدون
+docx.picture.effects.reflection.tight	انعكاس ملاصق
+docx.picture.effects.reflection.half	انعكاس نصفي
+docx.picture.effects.glow	توهج
+docx.picture.effects.glow.none	بدون
+docx.picture.effects.glow.blue	أزرق
+docx.picture.effects.glow.orange	برتقالي
+docx.picture.effects.glow.yellow	أصفر
+docx.picture.effects.soft-edge	حواف ناعمة
+docx.picture.effects.soft-edge.none	بدون
+docx.picture.effects.soft-edge.1pt	1 نقطة
+docx.picture.effects.soft-edge.2_5pt	2.5 نقطة
+docx.picture.effects.soft-edge.5pt	5 نقاط
+docx.picture.effects.soft-edge.10pt	10 نقاط
+docx.picture.effects.soft-edge.25pt	25 نقطة
+docx.picture.effects.soft-edge.50pt	50 نقطة
+docx.picture.remove-background	إزالة الخلفية (لون شفاف)
+docx.picture.remove-background.applied	تم تعيين لون خلفية شفاف للصورة.
+docx.picture.remove-background.reset	تمت إعادة تعيين لون الخلفية الشفاف للصورة.
+docx.shape.edit-shape	تحرير الشكل
+docx.shape.edit-shape.applied	تم تغيير هندسة الشكل.
+docx.shape.edit-shape.change-shape	تغيير الشكل
+docx.shape.edit-shape.rect	مستطيل
+docx.shape.edit-shape.round-rect	مستطيل بزوايا مستديرة
+docx.shape.edit-shape.ellipse	بيضاوي
+docx.shape.edit-shape.triangle	مثلث متساوي الساقين
+docx.shape.edit-shape.diamond	معيّن
+docx.shape.edit-shape.right-arrow	سهم لليمين
+docx.shape.edit-shape.heart	قلب
+docx.shape.edit-shape.star5	نجمة ذات 5 رؤوس
+docx.shape.edit-shape.callout	وسيلة شرح مستطيلة بزوايا مستديرة
+docx.shape.edit-shape.edit-points	تحرير النقاط
+docx.shape.edit-shape.points-on	بدأ تحرير نقاط الشكل.
+docx.shape.edit-shape.points-off	انتهى تحرير نقاط الشكل.
+docx.shape.wordart-styles	أنماط WordArt
+docx.shape.wordart-styles.applied	تم تطبيق نمط WordArt.
+docx.shape.wordart-styles.style1	التعبئة: أسود، النص 1
+docx.shape.wordart-styles.style2	التعبئة: أزرق، التمييز 1، ظل
+docx.shape.wordart-styles.style3	التعبئة: برتقالي، التمييز 2، مخطط
+docx.shape.wordart-styles.style4	التعبئة: بنفسجي، انعكاس
+docx.shape.wordart-styles.style5	التعبئة: ذهبي، التمييز 4، غامق
+docx.shape.text-effects	تأثيرات النص
+docx.shape.text-effects.applied	تم تطبيق تأثير النص.
+docx.shape.text-effects.fill	تعبئة النص
+docx.shape.text-effects.fill.black	أسود
+docx.shape.text-effects.fill.blue	أزرق
+docx.shape.text-effects.fill.orange	برتقالي
+docx.shape.text-effects.fill.red	أحمر
+docx.shape.text-effects.fill.green	أخضر
+docx.shape.text-effects.fill.white	أبيض
+docx.shape.text-effects.outline	مخطط النص
+docx.shape.text-effects.outline.none	بدون مخطط
+docx.shape.text-effects.outline.black	أسود
+docx.shape.text-effects.outline.blue	أزرق
+docx.shape.text-effects.outline.orange	برتقالي
+docx.shape.text-effects.shadow	ظل
+docx.shape.text-effects.shadow.none	بدون
+docx.shape.text-effects.shadow.outer	خارجي
+docx.shape.text-effects.shadow.inner	داخلي
+docx.shape.text-effects.reflection	انعكاس
+docx.shape.text-effects.glow	توهج
+docx.reference.insert-citation	إدراج استشهاد
+docx.reference.bibliography	المراجع
+docx.reference.bibliography.update	تحديث المراجع
+docx.reference.citation.inserted	تم إدراج الاستشهاد "{tag}".
+docx.reference.bibliography.inserted	تم إدراج قائمة المراجع ({count} مدخلات).
+docx.reference.bibliography.updated	تم تحديث قائمة المراجع ({count} مدخلات).
+docx.reference.bibliography.heading	المراجع
+docx.reference.bibliography.no-citations	لا توجد مصادر في المستند الحالي.
+docx.reference.citation.default-tag	مصدر
+docx.quick-parts	الأجزاء السريعة
+docx.quick-parts.panel	لوحة الأجزاء السريعة...
+docx.quick-parts.autotext	النص التلقائي
+docx.quick-parts.prop	خاصية المستند
+docx.quick-parts.prop.title	العنوان
+docx.quick-parts.prop.author	المؤلف
+docx.quick-parts.prop.subject	الموضوع
+docx.quick-parts.prop.company	الشركة
+docx.quick-parts.prop.comments	التعليقات
+docx.quick-parts.prop.createdate	تاريخ الإنشاء
+docx.quick-parts.prop.savedate	تاريخ الحفظ
+docx.quick-parts.prop.page	رقم الصفحة
+docx.quick-parts.prop.numpages	إجمالي الصفحات
+docx.quick-parts.prop.filename	اسم الملف
+docx.quick-parts.field	حقل...
+docx.quick-parts.organizer	منظم كتل الإنشاء...
+docx.quick-parts.author	المؤلف
+docx.quick-parts.title	العنوان
+docx.quick-parts.subject	الموضوع
+docx.quick-parts.createdate	تاريخ الإنشاء
+docx.quick-parts.filename	اسم الملف
+docx.quick-parts.numpages	عدد الصفحات
+docx.quick-parts.save-selection	حفظ التحديد في معرض الأجزاء السريعة...
+docx.quick-parts.building-blocks	كتل الإنشاء والنص التلقائي
+docx.quick-parts.name	الاسم
+docx.quick-parts.gallery	المعرض
+docx.quick-parts.category	الفئة
+docx.quick-parts.description	الوصف
+docx.quick-parts.content	المحتوى
+docx.quick-parts.scope	الحفظ في
+docx.quick-parts.options	الخيارات
+docx.quick-parts.save	حفظ
+docx.quick-parts.cancel	إلغاء
+docx.quick-parts.insert	إدراج
+docx.quick-parts.delete	حذف
+docx.quick-parts.filter-placeholder	البحث في كتل الإنشاء...
+docx.quick-parts.no-blocks	لا توجد كتل إنشاء مسجلة
+docx.math.panel	لوحة المعادلات...
+docx.math.builtin	معادلات مضمّنة
+docx.math.builtin.quadratic	صيغة المعادلة التربيعية
+docx.math.builtin.binomial	نظرية ذات الحدين
+docx.math.builtin.circle-area	مساحة الدائرة
+docx.math.builtin.pythagorean	نظرية فيثاغورس
+docx.math.builtin.fourier	متسلسلة فورييه
+docx.math.builtin.taylor	مفكوك تايلور
+docx.math.structures	البُنى
+docx.math.convert	التحويلات
+docx.math.struct.fraction	كسر
+docx.math.struct.script	أس وأدنى
+docx.math.struct.radical	جذر
+docx.math.struct.integral	تكامل
+docx.math.struct.large-op	عامل كبير
+docx.math.struct.brackets	أقواس
+docx.math.struct.function	دالة
+docx.math.struct.accent	تشكيل
+docx.math.struct.limit	نهاية
+docx.math.struct.matrix	مصفوفة
+docx.math.convert.professional	احترافي (ثنائي الأبعاد)
+docx.math.convert.linear	خطي (أحادي البعد)
+docx.math.convert.display	عرض
+docx.math.convert.inline	ضمن السطر
+docx.math.mode.unicodemath	UnicodeMath
+docx.math.mode.latex	LaTeX
+docx.math.mode.display	عرض
+docx.math.insert	إدراج معادلة
+docx.math.error.empty	أدخل تعبيرًا رياضيًا.
+docx.math.error.invalid	تعبير رياضي غير صالح.
+docx.math.title	معادلة
+docx.math.hint	أدخل معادلة (UnicodeMath أو LaTeX)
+docx.math.format-label	تنسيق الإدخال
+docx.math.layout-label	التخطيط
+docx.quick-parts.doc-property	خصائص المستند
+docx.quick-parts.custom-field	رمز حقل مخصص
+docx.math.inline	ضمن السطر
+docx.math.display	عرض
+docx.insert.icon	الرموز…
+docx.insert.smartart	SmartArt
+docx.insert.wordart	WordArt
+docx.insert.wordart-styles	أنماط WordArt
+docx.wordart.style1	النمط 1
+docx.wordart.style2	النمط 2
+docx.wordart.style3	النمط 3
+docx.wordart.style4	النمط 4
+docx.wordart.style5	النمط 5
+docx.wordart.style6	النمط 6
+_docx.smartart-step-1	الخطوة 1
+_docx.smartart-step-2	الخطوة 2
+_docx.smartart-step-3	الخطوة 3
+_docx.smartart-item-1	العنصر 1
+_docx.smartart-item-2	العنصر 2
+_docx.smartart-item-3	العنصر 3
+_docx.smartart-phase-1	المرحلة 1
+_docx.smartart-phase-2	المرحلة 2
+_docx.smartart-phase-3	المرحلة 3
+_docx.smartart-leader	القائد
+_docx.smartart-manager	المدير
+_docx.smartart-member	العضو
+_docx.smartart-elem-a	العنصر A
+_docx.smartart-elem-b	العنصر B
+_docx.smartart-quad-1	الربع 1
+_docx.smartart-quad-2	الربع 2
+_docx.smartart-quad-3	الربع 3
+_docx.smartart-quad-4	الربع 4
+_docx.smartart-top	أعلى
+_docx.smartart-middle	وسط
+_docx.smartart-base	قاعدة
+docx.insert.icon-categories	الرموز حسب الفئة…
+docx.inspect-document	فحص المستند…
+docx.inspect-panel.title	مفتش المستندات
+docx.inspect-panel.inspect-hint	افحص المستند بحثًا عن معلومات شخصية ومحتوى مخفي، ثم أزلها.
+docx.inspect-panel.document-properties	خصائص المستند والمعلومات الشخصية
+docx.inspect-panel.removed-properties	تمت إزالة خصائص المستند والمعلومات الشخصية
+docx.inspect-panel.no-properties	لم يُعثر على خصائص مستند أو معلومات شخصية
+docx.inspect-panel.comments	التعليقات
+docx.inspect-panel.removed-comments	تمت إزالة جميع التعليقات
+docx.inspect-panel.no-comments	لم يُعثر على تعليقات
+docx.inspect-panel.revisions	المراجعات والتغييرات المتتبعة
+docx.inspect-panel.removed-revisions	تم قبول جميع المراجعات
+docx.inspect-panel.no-revisions	لم يُعثر على مراجعات
+docx.inspect-panel.headers-footers	الترويسات والتذييلات
+docx.inspect-panel.removed-headers-footers	تمت إزالة جميع الترويسات والتذييلات
+docx.inspect-panel.no-headers-footers	لم يُعثر على ترويسات أو تذييلات
+docx.inspect-panel.hidden-text	النص المخفي
+docx.inspect-panel.removed-hidden-text	تمت إزالة كل النص المخفي
+docx.inspect-panel.no-hidden-text	لم يُعثر على نص مخفي
+docx.inspect.remove-all	إزالة الكل
+docx.inspect-panel.reinspect	إعادة الفحص
+docx.inspect-panel.reinspection-complete	اكتملت إعادة الفحص
+docx.compat.title	أداة فحص التوافق
+docx.compat.summary-hint	تحقّق من الميزات التي قد تُفقد أو تتدهور في الإصدارات الأقدم من Word
+docx.compat.recheck	إعادة الفحص
+docx.compat.no-issues	لم يُعثر على مشكلات توافق
+docx.compat.clean-desc	هذا المستند متوافق تمامًا مع الإصدارات الأقدم من Word.
+docx.compat.significant-loss	فقدان كبير في الوظائف
+docx.compat.minor-loss	فقدان طفيف في الدقة
+docx.compat.jump	انتقال إلى
+docx.compat.math-title	المعادلات (OMML)
+docx.compat.math-desc	ستُحوَّل المعادلات إلى صور ولن يمكن تحريرها في إصدارات Word السابقة لـ Office 2007.
+docx.compat.smartart-title	رسومات SmartArt
+docx.compat.smartart-desc	ستُحوَّل رسومات SmartArt إلى كائن رسم واحد ولن يمكن تحريرها بعد ذلك.
+docx.compat.content-control-title	عناصر التحكم بالمحتوى
+docx.compat.content-control-desc	ستُحوَّل عناصر التحكم بالمحتوى إلى نص عادي، وستفقد خصائصها وحمايتها.
+docx.compat.text-effects-title	تأثيرات الخط المتقدمة وميزات OpenType
+docx.compat.text-effects-desc	ميزات OpenType وتأثيرات الخط غير مدعومة في الإصدارات الأقدم وستظهر كنص عادي.
+docx.compat.shape-effects-title	تأثيرات الأشكال المتقدمة
+docx.compat.shape-effects-desc	سيتم تبسيط انعكاس الأشكال والحواف الناعمة والتأثيرات ثلاثية الأبعاد أو إزالتها في الإصدارات الأقدم.
+_docx.title-value	العنوان: {value}
+_docx.author-value	المؤلف: {value}
+_docx.subject-value	الموضوع: {value}
+_docx.keywords-value	الكلمات المفتاحية: {value}
+_docx.comments-value	التعليقات: {value}
+_docx.category-value	الفئة: {value}
+_docx.manager-value	المدير: {value}
+_docx.company-value	الشركة: {value}
+_docx.last-modified-by-value	آخر تعديل بواسطة: {value}
+_docx.custom-properties-count	الخصائص المخصصة ({count})
+_docx.found-details	تم العثور على: {details}
+_docx.count-comments-found	تم العثور على {count} تعليقات
+_docx.count-revisions-found	تم العثور على {count} تغييرات متتبعة
+_docx.count-headers-footers-found	تم العثور على {count} ترويسات وتذييلات
+_docx.count-hidden-text-found	تم العثور على {count} مقاطع نص مخفية
+_docx.items	عناصر
+_docx.para-item	الفقرة {para}
+docx.print-settings	إعدادات الطباعة…
+docx.print-panel.title	إعدادات الطباعة
+docx.print-panel.section.range	نطاق الطباعة
+docx.print-panel.range.all	طباعة كل الصفحات
+docx.print-panel.range.current	طباعة الصفحة الحالية
+docx.print-panel.range.selection	طباعة التحديد
+docx.print-panel.range.custom	نطاق مخصص
+docx.print-panel.custom-placeholder	مثل 1-3، 5، s2، p1s2-p3s2
+docx.print-panel.custom-hint	أدخل أرقام الصفحات و/أو أرقام المقاطع (مثل 1-3، 5، s2، p1s2-p3s2)
+docx.print-panel.section.subset	اختيار الصفحات
+docx.print-panel.subset.all	كل الصفحات في النطاق
+docx.print-panel.subset.odd	طباعة الصفحات الفردية فقط
+docx.print-panel.subset.even	طباعة الصفحات الزوجية فقط
+docx.print-panel.section.copies-duplex	النسخ والطباعة على الوجهين
+docx.print-panel.copies	النسخ
+docx.print-panel.collate	تجميع النسخ (1،2،3  1،2،3)
+docx.print-panel.duplex.one-sided	طباعة على وجه واحد
+docx.print-panel.duplex.both-long	طباعة على الوجهين (الحافة الطويلة)
+docx.print-panel.duplex.both-short	طباعة على الوجهين (الحافة القصيرة)
+docx.print-panel.duplex.manual	طباعة يدوية على الوجهين
+docx.print-panel.section.nup	الصفحات لكل ورقة
+docx.print-panel.nup.1	صفحة واحدة لكل ورقة
+docx.print-panel.nup.2	صفحتان لكل ورقة
+docx.print-panel.nup.4	4 صفحات لكل ورقة
+docx.print-panel.nup.6	6 صفحات لكل ورقة
+docx.print-panel.nup.8	8 صفحات لكل ورقة
+docx.print-panel.nup.16	16 صفحة لكل ورقة
+docx.print-panel.page-border	رسم حدود الصفحة
+docx.print-panel.section.options	خيارات الطباعة
+docx.print-panel.summary	{pages} من {total} صفحة ({copies} نسخة)
+docx.print-panel.print	طباعة
+docx.print-panel.no-pages-selected	لم يتم تحديد صفحات للطباعة.
+docx.print-panel.invalid-range-token	مواصفات صفحات غير صالحة: '{token}'
+docx.print-panel.section-not-found	المقطع المحدد غير موجود: '{section}'
+docx.print-panel.page-in-section-not-found	الصفحة {page} غير موجودة في المقطع {section}
+docx.print-panel.page-out-of-range	الصفحة المحددة {page} خارج النطاق (إجمالي {total} صفحة)
+docx.reference.source-manager	مدير المصادر…
+docx.source-manager.title	مدير المصادر
+docx.source-manager.master-list	القائمة الرئيسية
+docx.source-manager.current-list	القائمة الحالية
+docx.source-manager.copy-to-current	نسخ إلى المستند
+docx.source-manager.copy-to-master	نسخ إلى القائمة الرئيسية
+docx.source-manager.new	جديد…
+docx.source-manager.edit	تحرير…
+docx.source-manager.delete	حذف
+docx.source-manager.insert-citation	إدراج استشهاد
+docx.source-manager.preview-title	معاينة
+docx.source-manager.citation-preview	الاستشهاد
+docx.source-manager.bib-preview	المراجع
+docx.source-manager.form.new-title	إنشاء مصدر
+docx.source-manager.form.edit-title	تحرير المصدر
+docx.source-manager.form.tag	اسم الوسم
+docx.source-manager.form.type	نوع المصدر
+docx.source-manager.form.author	المؤلف
+docx.source-manager.form.title	العنوان
+docx.source-manager.form.year	السنة
+docx.source-manager.form.publisher	الناشر
+docx.source-manager.form.city	المدينة
+docx.source-manager.form.url	عنوان URL
+docx.source-manager.form.save	حفظ
+docx.source-manager.filter-placeholder	بحث (الوسم، المؤلف، العنوان)…
+docx.reference.source.type.book	كتاب
+docx.reference.source.type.book-section	فصل من كتاب
+docx.reference.source.type.journal-article	مقالة في دورية
+docx.reference.source.type.report	تقرير
+docx.reference.source.type.website	موقع ويب
+docx.reference.source.type.proceedings	أعمال مؤتمر
+docx.reference.source.type.misc	متنوع
+docx.review.spelling-grammar	التدقيق الإملائي والنحوي…
+docx.review.thesaurus	المرادفات…
+docx.thesaurus.title	المرادفات
+docx.thesaurus.search-placeholder	أدخل كلمة للبحث…
+docx.thesaurus.search-btn	بحث
+docx.thesaurus.insert	إدراج
+docx.thesaurus.insert-tooltip	استبدال النص المحدد بهذا المرادف
+docx.thesaurus.copy-tooltip	نسخ إلى الحافظة
+docx.thesaurus.lookup-tooltip	البحث عن مرادفات لهذه الكلمة
+docx.thesaurus.no-results	لم يُعثر على مرادفات لـ "{word}".
+docx.thesaurus.hint	جرّب البحث بكلمة أخرى أو بصيغة الأصل.
+docx.thesaurus.empty-prompt	حدّد كلمة في المستند أو اكتب كلمة أعلاه للبحث.
+docx.thesaurus.no-selection-error	لم يتم تحديد نص أو كلمة للاستبدال.
+docx.thesaurus.replaced-msg	تم الاستبدال بـ "{word}".
+docx.thesaurus.copied-msg	تم نسخ "{word}" إلى الحافظة.
+docx.view.immersive-reader	القارئ الغامر
+docx.immersive.title	القارئ الغامر
+docx.immersive.close	✕ إغلاق القارئ الغامر
+docx.immersive.column-width	عرض العمود
+docx.immersive.width.very-narrow	ضيق جدًا
+docx.immersive.width.narrow	ضيق
+docx.immersive.width.moderate	متوسط
+docx.immersive.width.wide	عريض
+docx.immersive.page-color	لون الصفحة
+docx.immersive.color.none	بدون
+docx.immersive.color.sepia	بني داكن (سيبيا)
+docx.immersive.color.inverse	معكوس
+docx.immersive.color.soft-yellow	أصفر ناعم
+docx.immersive.color.soft-blue	أزرق ناعم
+docx.immersive.text-spacing	تباعد النص
+docx.immersive.syllables	المقاطع
+docx.immersive.syllables-active	المقاطع مفعّلة
+docx.immersive.line-focus	تركيز السطر
+docx.immersive.focus.off	بدون
+docx.immersive.focus.one-line	سطر واحد
+docx.immersive.focus.three-lines	3 أسطر
+docx.immersive.focus.five-lines	5 أسطر
+docx.immersive.focus.up	السطر السابق
+docx.immersive.focus.down	السطر التالي
+docx.view.mini-toolbar	شريط الأدوات المصغّر
+docx.mini.grow-font	تكبير حجم الخط
+docx.mini.shrink-font	تصغير حجم الخط
+docx.mini.bold	غامق
+docx.mini.italic	مائل
+docx.mini.underline	تسطير
+docx.mini.strikethrough	يتوسطه خط
+docx.mini.highlight	لون تمييز النص
+docx.mini.font-color	لون الخط
+docx.mini.bullet	التعداد النقطي
+docx.mini.numbered	الترقيم
+docx.mini.format-painter	أداة نسخ التنسيق
+docx.view.screentips	التلميحات على الشاشة
+docx.view.screentips.show-descriptions	إظهار أوصاف الميزات في التلميحات على الشاشة
+docx.view.screentips.dont-show-descriptions	عدم إظهار أوصاف الميزات في التلميحات على الشاشة
+docx.view.screentips.dont-show	عدم إظهار التلميحات على الشاشة
+docx.tip.desc.bold	اجعل نصك غامقًا.
+docx.tip.desc.italic	اجعل نصك مائلًا.
+docx.tip.desc.underline	سطّر نصك.
+docx.tip.desc.strikethrough	شطب شيء ما برسم خط يتوسطه.
+docx.tip.desc.highlight	أبرز نصك بتظليله بلون فاتح.
+docx.tip.desc.font-color	غيّر لون نصك.
+docx.edit.drag-select	خيارات السحب والتحديد
+docx.edit.drag-drop	السماح بتحرير النص بالسحب والإفلات
+docx.edit.select-word	عند التحديد، حدّد الكلمة كاملة تلقائيًا
+docx.file.repair	فتح المستند وإصلاحه…
+docx.repair.title	إصلاح المستند
+docx.repair.desc	يُصلح تلقائيًا بنية XML والأجزاء المفقودة وهيكل مستندات Word التالفة (.docx).
+docx.repair.file-label	المستند المراد إصلاحه
+docx.repair.browse-btn	استعراض…
+docx.repair.prompt-file	حدّد مستند Word التالف
+docx.repair.mode-label	وضع الإصلاح
+docx.repair.mode-repair	فتح وإصلاح (قياسي)
+docx.repair.mode-repair-desc	يصلح توازن وسوم XML ويعيد بناء الأجزاء المفقودة مع الحفاظ على التنسيق.
+docx.repair.mode-recover-text	استرداد النص من أي ملف
+docx.repair.mode-recover-text-desc	يستخرج ويسترد جميع مقاطع النص والفقرات المتاحة من أي ملف تالف.
+docx.repair.execute-btn	إصلاح وفتح
+docx.repair.success-msg	تم إصلاح المستند وفتحه بنجاح.
+docx.repair.error-no-file	يرجى تحديد ملف للإصلاح.
+docx.repair.error-not-found	الملف المحدد غير موجود.
+docx.repair.error-read	تعذّرت قراءة الملف
+docx.repair.error-failed	فشل الإصلاح
+docx.repair.close-btn	إغلاق
+docx.repair.show-report-btn	عرض تقرير الإصلاح
+docx.repair.banner-default	تم إصلاح المستند التالف وفتحه.
+docx.repair.banner-tag	تم الإصلاح
+docx.repair.banner-advice	يرجى التحقق من المحتوى والحفظ باسم ملف جديد.
+docx.repair.banner-close	تجاهل
+docx.template.attach	القوالب والإضافات…
+docx.template.title	القوالب والإضافات
+docx.template.desc	أرفِق قالب مستند لتحديث الأنماط تلقائيًا.
+docx.template.current_status	القالب الحالي
+docx.template.attached_file	مرفق
+docx.template.normal_template	القالب العادي (افتراضي)
+docx.template.path_label	مسار القالب (.dotx، .dotm، .docx)
+docx.template.path_placeholder	أدخل مسار الملف
+docx.template.apply	إرفاق
+docx.template.detach	فصل
+docx.template.link_styles	تحديث أنماط المستند تلقائيًا
+docx.template.link_styles_desc	تحديث أنماط المستند من القالب عند الفتح (w:linkStyles)
+docx.template.update_now	تحديث الأنماط الآن
+docx.template.update_now_desc	استيراد أحدث الأنماط فورًا من ملف القالب المحدد
+docx.template.attached	تم إرفاق القالب بنجاح
+docx.template.detached	تم فصل القالب بنجاح
+docx.template.updated	تم تحديث الأنماط بنجاح
+docx.template.no_path	يرجى تحديد مسار ملف القالب
+docx.template.close	إغلاق
+docx.list.define-style	تحديد نمط قائمة جديد…
+docx.list.define-style.title	تحديد نمط قائمة جديد
+docx.list.define-style.name	الاسم
+docx.list.define-style.name-placeholder	اسم نمط القائمة
+docx.list.define-style.level	المستوى المراد تعديله
+docx.list.define-style.format	نمط الترقيم لهذا المستوى
+docx.list.define-style.prefix	البادئة
+docx.list.define-style.suffix-text	اللاحقة
+docx.list.define-style.start-at	ابدأ من
+docx.list.define-style.align	المحاذاة
+docx.list.define-style.follow-number	يتبع الرقم بـ
+docx.list.define-style.indent-left	مسافة بادئة من اليسار
+docx.list.define-style.indent-hanging	مسافة بادئة معلّقة
+docx.list.define-style.add	إضافة
+docx.list.define-style.cancel	إلغاء
+docx.list.styles	أنماط القوائم
+docx.list.styles.empty	(لا توجد أنماط قوائم)
+docx.align.left	يسار
+docx.align.center	وسط
+docx.align.right	يمين
+docx.file.convert	تحويل وضع التوافق
+docx.file.convert.done	تم تحويل المستند إلى أحدث تنسيق (Word 2013-2024)
+docx.infobar.compat.title	[وضع التوافق]
+docx.infobar.compat.message	هذا المستند في وضع التوافق. حوّله إلى التنسيق الحالي لاستخدام جميع الميزات الجديدة.
+docx.infobar.compat.convert	التحويل إلى أحدث تنسيق
+docx.compat.current-mode	تنسيق المستند الحالي
+docx.design.themes	السمات
+docx.design.themes.office	Office
+docx.design.themes.office_2013_2022	Office 2013 - 2022
+docx.design.themes.office_2007_2010	Office 2007 - 2010
+docx.design.themes.facet	الوجه
+docx.design.themes.gallery	المعرض
+docx.design.themes.integral	متكامل
+docx.design.themes.ion	Ion
+docx.design.themes.organic	عضوي
+docx.design.themes.retrospect	استرجاع
+docx.design.themes.slice	شريحة
+docx.design.themes.customize	تحرير ألوان السمة وخطوطها…
+docx.design.themes.applied	تم تطبيق السمة "{name}"
+docx.design.theme-colors	الألوان
+docx.design.theme-colors.office	Office
+docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
+docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
+docx.design.theme-colors.grayscale	تدرج الرمادي
+docx.design.theme-colors.blue_warm	أزرق دافئ
+docx.design.theme-colors.blue	أزرق
+docx.design.theme-colors.blue_green	أزرق مخضر
+docx.design.theme-colors.green	أخضر
+docx.design.theme-colors.orange	برتقالي
+docx.design.theme-colors.red_orange	أحمر برتقالي
+docx.design.theme-colors.violet	بنفسجي
+docx.design.theme-colors.aspect	الجانب
+docx.design.theme-colors.median	الوسيط
+docx.design.theme-colors.customize	تخصيص الألوان…
+docx.design.theme-colors.applied	تم تطبيق ألوان السمة "{name}"
+docx.design.theme-colors.custom-applied	تم تطبيق ألوان وخطوط سمة مخصصة
+docx.picture.edit-wrap-points	تحرير نقاط الالتفاف
+docx.picture.wrap-points.rect	مستطيل
+docx.picture.wrap-points.diamond	معيّن
+docx.picture.wrap-points.octagon	ثماني
+docx.picture.wrap-points.inset	غائر
+docx.picture.wrap-points.reset	إعادة تعيين نقاط الالتفاف
+docx.picture.wrap-points.add-vertex	إضافة رأس
+docx.master-doc	المستند الرئيسي
+docx.master-doc.panel	المستند الرئيسي والمستندات الفرعية…
+docx.master-doc.title	المستند الرئيسي والمستندات الفرعية
+docx.master-doc.target-label	مسار ملف المستند الفرعي (.docx)
+docx.master-doc.insert	إدراج مستند فرعي
+docx.master-doc.create-from-heading	إنشاء مستند فرعي من عنوان
+docx.master-doc.toggle-expand	توسيع / طي المستندات الفرعية
+docx.master-doc.lock	قفل المستند الفرعي
+docx.master-doc.unlink	إلغاء ربط المستند الفرعي (دمجه في المستند الرئيسي)
+docx.master-doc.merge	دمج المستندات الفرعية المتجاورة
+docx.master-doc.split	تقسيم المستند الفرعي
+docx.master-doc.empty	(لا توجد مستندات فرعية)
+docx.master-doc.collapsed-tag	[مطوي]
+docx.ink	رسم (حبر)
+docx.ink.panel	أدوات التعليق والرسم بالحبر…
+docx.ink.title	رسم (حبر)
+docx.ink.tools	أدوات الرسم
+docx.ink.pen	قلم
+docx.ink.pencil	قلم رصاص
+docx.ink.highlighter	قلم تمييز
+docx.ink.eraser	ممحاة
+docx.ink.lasso	تحديد حر
+docx.ink.draw-with-mouse	الرسم باللمس / الماوس
+docx.ink.ink-to-shape	تحويل الحبر إلى شكل (تلقائي)
+docx.ink.convert-now	تحويل الحبر المحدد إلى شكل
+docx.ink.ink-editor	محرّر الحبر (الإيماءات)
+docx.ink.thickness	السُّمك
+docx.ink.color	لون القلم
+docx.ink.effects	تأثيرات الحبر
+docx.ink.effect.none	صلب
+docx.ink.effect.rainbow	قوس قزح
+docx.ink.effect.galaxy	مجرّة
+docx.ink.effect.lava	حمم
+docx.ink.effect.ocean	محيط
+docx.ink.effect.rosegold	ذهبي وردي
+docx.ink.effect.gold	ذهبي
+docx.ink.effect.silver	فضي
+docx.ink.effect.bronze	برونزي
+docx.ink.actions	إجراءات الحبر المحدد
+docx.ink.select-all	تحديد كل الحبر
+docx.ink.erase-selected	مسح الحبر المحدد
+docx.ink.erase-all	مسح كل الحبر
+docx.ink.status.drawn	تمت إضافة خط حبر
+docx.ink.status.converted-shape	تم تحويل الحبر إلى شكل
+docx.ink.status.erased	تم مسح الحبر
+docx.ink.status.selected-count	تم تحديد {count} خط حبر
+docx.ink.status.gesture-delete	إيماءة: تم حذف النص بخط يتوسطه
+docx.ink.status.gesture-select	إيماءة: تم تحديد النص بدائرة
+docx.ink.status.gesture-highlight	إيماءة: تم تمييز النص
+docx.ink.status.gesture-space	إيماءة: تمت إضافة مسافة
+docx.file.convert-format	تحويل المستند وتصديره…
+docx.convert.title	تحويل تنسيق المستند
+docx.convert.desc	التصدير إلى Word 97-2003 (.doc) أو RTF أو نص عادي أو HTML أو OpenDocument (.odt)، أو الاستيراد من هذه التنسيقات ومن PDF.
+docx.convert.format.doc	مستند Word 97-2003 (.doc)
+docx.convert.format.rtf	تنسيق النص الغني (.rtf)
+docx.convert.format.txt	نص عادي (.txt)
+docx.convert.format.html	صفحة ويب (.html)
+docx.convert.format.odt	نص OpenDocument (.odt)
+docx.convert.format.md	مستند Markdown (.md)
+docx.convert.export-title	التصدير إلى تنسيق آخر
+docx.convert.export-path	مسار ملف الإخراج
+docx.convert.export-btn	تصدير
+docx.convert.import-title	الاستيراد والتحويل من تنسيق خارجي أو PDF
+docx.convert.import-desc	مسار ملف المصدر (.doc / .rtf / .txt / .html / .odt / .pdf)
+docx.convert.import-btn	تحويل وفتح
+docx.convert.exported	تم تصدير المستند
+docx.convert.imported	تم استيراد المستند وتحويله
+docx.convert.error-no-path	أدخل مسار ملف
+docx.convert.close	إغلاق
+docx.screen-reader	التنقل في قارئ الشاشة…
+docx.screen-reader.title	التنقل في قارئ الشاشة
+docx.screen-reader.current	الإعلان عن موضع المؤشر الحالي
+docx.screen-reader.prev	المعلم السابق
+docx.screen-reader.next	المعلم التالي
+docx.screen-reader.filter.all	الكل
+docx.screen-reader.filter.headings	العناوين
+docx.screen-reader.filter.tables	الجداول
+docx.screen-reader.filter.graphics	الرسومات
+docx.screen-reader.filter.links	الروابط
+docx.screen-reader.filter.lists	القوائم
+docx.screen-reader.filter.comments	التعليقات
+docx.screen-reader.filter.footnotes	الحواشي السفلية
+docx.screen-reader.filter.fields	الحقول
+docx.read-aloud	القراءة بصوت عالٍ…
+docx.read-aloud.title	القراءة بصوت عالٍ
+docx.read-aloud.speaking	الفقرة التي يتم نطقها حاليًا
+docx.read-aloud.prev	السابق
+docx.read-aloud.next	التالي
+docx.read-aloud.play	تشغيل
+docx.read-aloud.pause	إيقاف مؤقت
+docx.read-aloud.speed	سرعة القراءة
+docx.read-aloud.voice	اختيار الصوت
+docx.read-aloud.voice.default	الصوت الافتراضي للنظام
+docx.read-aloud.voice.kyoko	Kyoko (ياباني، أنثى)
+docx.read-aloud.voice.otoya	Otoya (ياباني، ذكر)
+docx.read-aloud.voice.samantha	Samantha (إنجليزي، أنثى)
+docx.read-aloud.voice.alex	Alex (إنجليزي، ذكر)
+docx.quick-parts.gallery.quick-parts	الأجزاء السريعة
+docx.quick-parts.gallery.auto-text	النص التلقائي
+docx.quick-parts.gallery.custom	مخصص
+docx.quick-parts.option.content-only	إدراج المحتوى فقط
+docx.quick-parts.option.paragraph	إدراج المحتوى في فقرة خاصة به
+docx.quick-parts.option.page	إدراج المحتوى في صفحة خاصة به
+docx.quick-parts.scope.global	كل المستندات
+docx.quick-parts.scope.document	هذا المستند
+docx.quick-parts.default-category	عام
+docx.quick-parts.default-name	كتلة إنشاء جديدة
+docx.quick-parts.name-required	أدخل اسمًا.
+docx.quick-parts.registered	تم حفظ كتلة الإنشاء "{name}".
+docx.quick-parts.inserted	تم إدراج كتلة الإنشاء "{name}".
+docx.quick-parts.deleted	تم حذف كتلة الإنشاء "{name}".
+docx.quick-parts.save-title	إنشاء كتلة إنشاء جديدة
+docx.quick-parts.field.page	PAGE (رقم الصفحة)
+docx.quick-parts.field.numpages	NUMPAGES (إجمالي الصفحات)
+docx.quick-parts.field.filename	FILENAME (اسم الملف)
+docx.quick-parts.field.autotext	AUTOTEXT (النص التلقائي)
+docx.quick-parts.field.date	DATE (تاريخ اليوم)
+docx.quick-parts.field.time	TIME (الوقت الحالي)
+docx.source-manager.added-current	تمت إضافة "{tag}" إلى المستند الحالي.
+docx.source-manager.saved-master	تم حفظ "{tag}" في القائمة الرئيسية.
+docx.source-manager.deleted-master	تم حذف "{tag}" من القائمة الرئيسية.
+docx.source-manager.deleted-current	تم حذف "{tag}" من المستند الحالي.
+docx.source-manager.tag-placeholder	الوسم (مثل Smith2024)
+docx.source-manager.author-placeholder	المؤلف (مثل John Smith)
+docx.source-manager.title-placeholder	العنوان
+docx.source-manager.year-placeholder	السنة (مثل 2024)
+docx.source-manager.publisher-placeholder	الناشر
+docx.source-manager.city-placeholder	المدينة (مثل Tokyo)
+docx.source-manager.tag-required	أدخل اسم الوسم.
+docx.source-manager.saved-master2	تم حفظ "{tag}" في القائمة الرئيسية.
+docx.source-manager.saved-current	تم حفظ "{tag}" في المستند الحالي.
+docx.source-manager.citation-inserted	تم إدراج الاستشهاد "{tag}".
+docx.list-style.default-name	قائمة مخصصة
+docx.print-panel.range.no-selection	لا يوجد تحديد
+docx.print-panel.pages-of-total	من {total} صفحة
+docx.template.parse-error	خطأ في التحليل: {error}
+docx.template.no-word-data	لا تحتوي القالب على بيانات مستند Word.
+docx.template.no-document	لا يوجد مستند مفتوح.
+docx.template.updated-count	{title} ({n})
+docx.view.view-mode	وضع العرض
+docx.color-panel.text-color	لون الخط
+
+docx.ruler.horizontal	المسطرة الأفقية
+docx.compress.target	الهدف
+docx.compress.entire-file	الملف بأكمله
+docx.compress.selected-picture	الصورة المحددة
+docx.paragraph-panel.line-type	نوع تباعد الأسطر
+docx.tab-panel.registered-stops	توقفات الجدولة المسجلة
+docx.tab-panel.no-stops	أدخل موضعًا واختر تعيين لإضافة توقف جدولة
+color.editor.palette	لوحة الألوان
+color.editor.current	اللون الحالي
+color.editor.previous	اللون السابق
+color.editor.hue	درجة اللون
+color.editor.saturation	التشبع
+color.editor.brightness	السطوع
+color.editor.red	أحمر
+color.editor.green	أخضر
+color.editor.blue	أزرق
+
+docx.tab-panel.operation-help	يسجّل "تعيين" الموضع والمحاذاة والخط الرابط معًا، ويستبدل أي توقف في الموضع نفسه. حدّد صفًا واختر "مسح" لحذفه. يطبّق "تطبيق" القائمة على المستند.
+merge.flow.title	إنشاء مستندات مدمجة
+merge.flow.recipients	المستلمون
+merge.flow.compose	تحرير
+merge.flow.preview	معاينة
+merge.flow.output	الإخراج
+merge.flow.start-title	إعداد المستلمين
+merge.flow.start-help	أنشئ مستندًا مخصصًا لكل مستلم في القائمة.
+merge.flow.load	تحميل ملف المستلمين…
+merge.flow.formats	التنسيقات: XLSX, CSV, TSV, XLS, XLSM
+merge.flow.equation	قائمة المستلمين + هذا المستند ← رسائل مخصصة
+merge.flow.edit-recipients	تحرير المستلمين…
+merge.flow.count	{n} محدد / {total} إجمالاً
+merge.flow.target-count	تم تحديد {n} مستلمين
+merge.flow.new-list	إنشاء قائمة مستلمين…
+merge.flow.name	الاسم
+merge.flow.company	الشركة
+merge.flow.address	العنوان
+merge.flow.compose-title	إدراج الحقول في المستند
+merge.flow.compose-help	انقر على موضع الإدراج في المستند، ثم اختر حقلًا أدناه.
+merge.flow.advanced	العنوان والتحية والشروط
+merge.flow.condition	إدراج نص شرطي…
+merge.flow.preview-title	مراجعة النتائج
+merge.flow.preview-help	بدّل بين المستلمين لمراجعة المستند المخصص.
+merge.flow.fields	الحقول
+merge.flow.result	النتائج
+merge.flow.output-title	إنشاء أو طباعة
+merge.flow.output-help	اختر طريقة الإخراج، ثم حدّد المستلمين المراد تضمينهم.
+merge.flow.document	إنشاء مستند
+merge.flow.pdf	حفظ كملف PDF
+merge.flow.print	طباعة
+merge.flow.back	رجوع
+merge.flow.next-compose	تحرير
+merge.flow.next-preview	مراجعة
+merge.flow.next-output	الإخراج
+merge.flow.settings	إعدادات الإخراج
+merge.flow.recipient-help	سيتم تضمين المستلمين المحددين. اسحب المقبض ذا الأسطر الثلاثة لإعادة الترتيب.
+merge.flow.filter	تصفية المستلمين…
+merge.flow.columns	تحرير الأعمدة…
+merge.flow.confirm-recipients	موافق
+merge.flow.import-title	مراجعة ملف المستلمين
+merge.flow.import-help	تحقّق من الورقة وصف الترويسة. تعرض المعاينة أول خمسة سجلات.
+merge.flow.sheet	الورقة المراد استيرادها
+merge.flow.header	استخدام الصف الأول كأسماء أعمدة
+merge.flow.import-confirm	استيراد
+merge.flow.columns-help	أضِف أعمدة أو احذفها. الحقول التي أُدرجت في المستند تبقى دون تغيير.
+merge.flow.recipient-draft	تُحفظ التغييرات عند تأكيد قائمة المستلمين.
+merge.flow.filter-help	استخدم عمود=قيمة للمطابقة التامة، أو عمود~قيمة للمطابقة الجزئية. اتركه فارغًا للمسح.
+merge.flow.condition-help	أدرِج نصًا مختلفًا حسب قيمة حقل.
+merge.flow.condition-field	الحقل المراد اختباره
+merge.flow.equals	عندما تساوي القيمة
+merge.flow.yes	النص عند التطابق
+merge.flow.no	النص في غير ذلك
+merge.flow.kind-help	اختر نوع المستند. تغيّر الظروف والملصقات تخطيط المستند أيضًا.
+merge.flow.combine	تجميع المستندات
+merge.flow.one-file	دمج في ملف واحد
+merge.flow.separate-file	إنشاء ملف لكل مستلم
+merge.flow.output-location	اختر موقع الحفظ أو الطابعة في الحوار التالي.
+merge.flow.column-number	العمود {n}
+merge.flow.data	البيانات
+merge.flow.unsupported	اختر ملف مستلمين بتنسيق XLSX أو CSV أو TSV أو XLS أو XLSM.
+merge.flow.invalid-data	يجب أن تكون أسماء الأعمدة فريدة وغير فارغة، ويجب وجود مستلم واحد على الأقل.
+merge.flow.filter-simple-help	اختر حقلًا ومقارنة، ثم أدخل قيمة. اتركه فارغًا للمسح.
+merge.flow.contains	يحتوي على
+merge.flow.exact	يساوي
+merge.flow.filter-value	القيمة المطابقة
+merge.review.fields-list	حقول الدمج للإدراج
+merge.review.row-number	المستلم {n}
+merge.review.no-issues	لم يُعثر على مشكلات في حقول الدمج.
+merge.review.issue-count	{n} عناصر تحتاج إلى مراجعة
+merge.review.empty-field	{name}: {field} فارغ
+merge.review.missing-field	الحقل "{field}" غير موجود في قائمة المستلمين
+merge.review.more-issues	لا تزال هناك حقول فارغة. راجع قائمة المستلمين.
+merge.review.continue-empty	الإخراج مع حقول فارغة
+merge.review.fix-missing	حدّد عنصرًا لفحص المستند وتصحيح الحقل أو قائمة المستلمين.
+merge.review.actual-output	هذا الإخراج: {n} مستلمين
+merge.review.more-recipients	و{n} آخرين
+merge.review.invalid-range	أدخل موضع بداية ونهاية صالحين ضمن قائمة المستلمين المحددة.
+merge.review.output-range	المستلمون المراد إخراجهم (المواضع في قائمة الهدف)
+merge.review.current-recipient	المستلم الحالي: {name}
+merge.review.all-view	عرض الكل
+merge.review.targets-view	الأهداف فقط
+merge.review.filtered-out	مستبعد بالتصفية
+merge.review.included	مُضمَّن
+merge.review.excluded	مستثنى
+merge.review.target	الهدف
+merge.review.edit-row	تحرير هذا المستلم
+merge.review.delete-row	حذف هذا المستلم
+merge.review.move-up	نقل المستلم لأعلى
+merge.review.move-down	نقل المستلم لأسفل
+merge.review.drag-row	اسحب لإعادة ترتيب المستلمين
+merge.review.recipient-help	سيتم إخراج المستلمين المحددين. امسح التصفية لاستعادة المستلمين المستبعدين بشروطها.
+merge.review.recipients-title	تحرير قائمة المستلمين
+merge.review.clear-filter	مسح التصفية
+merge.review.list-counts	المعروض {shown} · الأهداف {target} · الإجمالي {total}
+merge.review.select-visible	تضمين المستلمين المعروضين
+merge.review.clear-visible	استثناء الأهداف المعروضة
+merge.review.header-row	استخدام الصف الأول من نطاق الاستيراد كترويسات
+merge.review.import-advanced	تغيير النطاق والترويسات…
+merge.review.import-range-help	تستخدم الصفوف والأعمدة مواضع المصدر بدءًا من 1. طبّق النطاق لتحديث المعاينة.
+merge.review.start-row	الصف الأول
+merge.review.end-row	الصف الأخير
+merge.review.start-column	العمود الأول
+merge.review.end-column	العمود الأخير
+merge.review.apply-range	تطبيق النطاق
+merge.review.rename-headers	تحرير أسماء الترويسات
+merge.review.invalid-headers	صحّح أسماء الترويسات الفارغة أو المكررة.
+merge.review.invalid-import-range	أدخل نطاق صفوف وأعمدة صالحًا ضمن الملف.
+merge.review.save-list	حفظ قائمة المستلمين بتنسيق XLSX…
+merge.review.copy-help	أنت تحرّر نسخة مستوردة. ملف المصدر لم يتغير.
+merge.review.resume-help	احفظ المستلمين المعدّلين بتنسيق XLSX وحمّله في المرة القادمة. تُحفظ جميع قيم الصفوف؛ ولا تُحفظ المرشحات وخيارات الإدراج.
+merge.review.list-saved	تم حفظ قائمة المستلمين بتنسيق XLSX.
+merge.review.kind-help	اختر نوع المستند. تستبدل الظروف والملصقات متن المستند الحالي.
+merge.review.replace-warning	يزيل هذا الإجراء متن المستند الحالي بالكامل ويستبدله بتخطيط الظرف أو الملصق. لا يقتصر الأمر على تغيير حجم الورق. يمكنك التراجع بعد التطبيق.
+merge.review.replace-ack	استبدال متن المستند الحالي
+merge.review.replace-action	استبدال المتن والتطبيق
+merge.review.resume-short	لا يتم تخزين المستلمين في المستند. احفظ بتنسيق XLSX وحمّله لمتابعة العمل لاحقًا.
+merge.review.select-all-header	تحديد كل المستلمين المعروضين
+
+docx.list.define-style.text-example	على سبيل المثال، البادئة فصل واللاحقة : تنتج فصل 1:، فصل 2:، وهكذا.
+
+shape.effects.basic	أساسي
+shape.effects.decoration	زخرفة
+shape.effects.gradient-angle	الزاوية
+shape.effects.stop-position	موضع التوقف
+shape.effects.stop-color	لون التوقف
+shape.effects.shadow-color	اللون
+shape.effects.shadow-transparency	الشفافية
+shape.effects.shadow-size	الحجم
+shape.effects.shadow-blur	الطمس
+shape.effects.shadow-angle	الزاوية
+shape.effects.shadow-distance	المسافة
+shape.effects.glow-color	اللون
+shape.effects.glow-transparency	الشفافية
+shape.effects.glow-size	الحجم
+shape.effects.soft-size	العرض
+shape.effects.reflection-transparency	الشفافية
+shape.effects.reflection-size	الحجم
+shape.effects.reflection-blur	الطمس
+shape.effects.reflection-distance	المسافة
+shape.effects.remove-stop	إزالة التوقف
+shape.effects.enable-0	تفعيل التدرج
+shape.effects.enable-1	تفعيل الظل
+shape.effects.enable-2	تفعيل التوهج
+shape.effects.enable-3	تفعيل الحواف الناعمة
+shape.effects.enable-4	تفعيل الانعكاس
+
+docx.find.replace-next	استبدال التطابق الحالي والبحث عن التالي
+docx.quick-parts.tab.parts	الأجزاء
+docx.quick-parts.tab.properties	الخصائص
+docx.quick-parts.tab.fields	الحقول
+docx.selection-pane.object-number	الكائن {number}
+docx.selection-pane.object-name	الكائن
+
+docx.fit-text.title	ملاءمة النص
+docx.fit-text.width	العرض
+docx.fit-text.characters	حرف
+docx.fit-text.no-selection	لا يوجد تحديد. حدّد نصًا وحاول مرة أخرى.
+docx.align.distribute-line	موزّع (السطر)
+docx.tate-chu-yoko.fit-line	ملاءمة ضمن السطر
+_docx.tab-leader-hyphen	شرطات
+_docx.tab-leader-underscore	خطوط سفلية
+_docx.tab-leader-heavy	خط عريض
+_docx.tab-leader-middle-dot	نقاط وسطية
+_docx.tab-bar	شريط
+_docx.tab-num	قائمة
+docx.marks.page-break	فاصل صفحة
+docx.marks.column-break	فاصل عمود
+docx.header-footer.close	إغلاق الترويسة والتذييل
+docx.view.marks.optional-hyphens	الواصلات الاختيارية
+docx.view.marks.anchors	مراسي الكائنات
+docx.page-setup.tab-other	التخطيط
+docx.page-setup.columns	الأعمدة
+docx.page-setup.columns-unit	أعمدة
+docx.page-setup.grid-spec	الشبكة
+docx.page-setup.grid-default	بدون شبكة
+docx.page-setup.grid-lines	تحديد شبكة الأسطر فقط
+docx.page-setup.grid-lines-chars	تحديد شبكة الأسطر والأحرف
+docx.page-setup.grid-snap	ورق مخطوطات (محاذاة إلى الأحرف)
+docx.page-setup.orientation	الاتجاه
+docx.page-setup.paper-kind	حجم الورق
+docx.page-setup.paper-a5	A5 (148 × 210 مم)
+docx.page-setup.paper-b4	B4 (257 × 364 مم)
+docx.page-setup.paper-legal	Legal (8.5 × 14 بوصة)
+docx.page-setup.paper-custom	مخصص
+docx.page-setup.apply-to	التطبيق على
+docx.page-setup.apply-all	المستند بأكمله
+docx.page-setup.apply-section	هذا المقطع
+docx.page-setup.bad-columns	أدخل عددًا صحيحًا للأعمدة من 1 إلى 12.
+docx.page-setup.bad-char-pitch	أدخل تباعد أحرف أكبر من 0.
+docx.page-setup.genko-style	نمط ورق المخطوطات
+docx.page-setup.genko-none	بدون ورق مخطوطات
+docx.page-setup.genko-grid	ورق مخطوطات بمربعات
+docx.page-setup.genko-underline	ورق مخطوطات بخطوط سفلية
+docx.page-setup.genko-frame	ورق مخطوطات بإطار خارجي
+docx.page-setup.genko-color	لون الخط
+docx.page-setup.genko-color-green	أخضر
+docx.page-setup.genko-color-black	أسود
+docx.page-setup.genko-color-red	أحمر
+docx.page-setup.genko-color-blue	أزرق
+docx.page-setup.genko-color-gray	رمادي
+docx.font-panel.nothing-changed	لا توجد تغييرات لتطبيقها.
+docx.paragraph-panel.nothing-changed	لا توجد تغييرات لتطبيقها.
+docx.edit-blocked.protected	المستند محمي (أو موسوم كنهائي، للقراءة فقط)، لذلك لا يمكن إجراء هذا التغيير.
+docx.style-panel.east-asian-font	آسيوي شرقي
+docx.style-panel.latin-font	لاتيني
+docx.style-panel.theme-body-latin	+النص الأساسي
+docx.style-panel.theme-heading-latin	+العناوين
+docx.style-panel.theme-body-east-asian	+النص الأساسي الآسيوي
+docx.style-panel.theme-heading-east-asian	+العناوين الآسيوية
+docx.odt-unkept.headers	الرؤوس والتذييلات
+docx.odt-unkept.notes	الحواشي السفلية والحواشي الختامية
+docx.odt-unkept.comments	التعليقات
+docx.odt-unkept.shapes	الأشكال ومربعات النص
+docx.odt-unkept.layout	إعداد الصفحة، وتباعد الفقرات وإزاحتها، والترقيم، وحدود الجداول وعرضها
+docx.odt-unkept.controls	عناصر تحكم النماذج والمحتوى (خانات الاختيار والقوائم المنسدلة وغيرها؛ يبقى ما تعرضه كنص)
+docx.odt-unkept.table-styles	أنماط الجداول (تنسيق صفوف العناوين والأشرطة؛ تحتفظ الجداول بمظهرها)

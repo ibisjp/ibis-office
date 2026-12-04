@@ -1,0 +1,600 @@
+# ibisOffice UI text (Russian): fix. Key<TAB>text (shell/i18n.rs).
+fix.dedupe-edit.my-data-has-headers	Мои данные содержат заголовки: Да
+fix.dedupe-edit.my-data-has-headers-off	Мои данные содержат заголовки: Нет
+fix.dedupe-edit.columns-compare	Столбцы для сравнения
+fix.dedupe-edit.unselect-all	Снять все
+fix.dedupe-edit.remove-duplicates	Удалить дубликаты
+fix.goto-special.select	Выбрать
+fix.goto-special.constants	Константы
+fix.goto-special.blanks	Пустые ячейки
+fix.goto-special.current-region	Текущая область
+fix.goto-special.last-cell	Последняя ячейка
+fix.goto-special.visible-cells-only	Только видимые ячейки
+fix.goto-special.text	Текст
+fix.goto-special.logicals	Логические значения
+fix.goto-special.errors	Ошибки
+fix.goto-special.go-special	Выделение группы ячеек
+fix.text-columns.enter-break-positions-character	Введите позиции разрыва как количество символов от 1 и больше, через запятую (например, 3, 8).
+fix.text-columns.enter-break-positions-e-g	Введите позиции разрыва (например, 3, 8).
+fix.text-columns.select-least-one-delimiter	Выберите хотя бы один разделитель.
+fix.text-columns.other-1-character	Другой (1 символ)
+fix.text-columns.only-one-column-can-converted	За раз можно преобразовать только один столбец.
+fix.text-columns.enter-destination-cell-e-g	Введите целевую ячейку (например, B1).
+fix.text-columns.there-no-data-split	Нет данных для разделения.
+fix.text-columns.there-already-data-here-replace	Здесь уже есть данные. Чтобы заменить их, снова нажмите «Разделить».
+fix.text-columns.delimiters	Разделители
+fix.text-columns.fixed-width	Фиксированная ширина
+fix.text-columns.break-positions-characters-start	Позиции разрыва (символы от начала)
+fix.text-columns.tab	Табуляция
+fix.text-columns.semicolon	Точка с запятой
+fix.text-columns.comma	Запятая
+fix.text-columns.space	Пробел
+fix.text-columns.treat-consecutive-delimiters-one	Считать подряд идущие разделители одним
+fix.text-columns.destination	Назначение
+fix.text-columns.preview	Предварительный просмотр
+fix.text-columns.replace	Заменить
+fix.text-columns.split	Разделить
+fix.text-columns.text-columns	Текст по столбцам
+fix.validation.value-does-not-match-data	Это значение не соответствует ограничениям проверки данных, заданным для этой ячейки.
+fix.validation.input-message-optional	Сообщение для ввода (необязательно)
+fix.pivot-options.data	Данные
+fix.goto.footnote	Сноска
+fix.goto.endnote	Концевая сноска
+fix.help-panels.start	Начать с
+fix.dedupe-edit.select-all	Выделить все
+fix.validation.clear-all	Очистить все
+fix.pivot.settings	Параметры
+dedupe.done	Найдено и удалено повторяющихся значений: {gone}; осталось уникальных значений: {left}.
+dedupe.column-heading	Столбец {column} ({heading})
+dedupe.column	Столбец {column}
+text-columns.done	Разделено строк: {rows}.
+text-columns.source	Ячейки для разделения: {cells}
+text-columns.quote	Текстовый разделитель: {quote}
+text-columns.format	Формат данных столбца: {format}
+goto-special.done	Выделено ячеек: {count}.
+edit.refused	Это невозможно выполнить ({error}).
+flash-fill.done	Мгновенное заполнение: заполнено ячеек: {count}.
+fix.misc.flash-fill-couldn-t-recognize	Мгновенное заполнение не смогло распознать шаблон. Введите пример в столбце и повторите попытку.
+fix.validation.any-value	Любое значение
+fix.validation.whole-number	Целое число
+fix.validation.decimal	Десятичное число
+fix.validation.list	Список
+fix.validation.text-length	Длина текста
+fix.validation.between	между
+fix.validation.not-between	не между
+fix.validation.equal	равно
+fix.validation.not-equal	не равно
+fix.validation.greater-than	больше
+fix.validation.less-than	меньше
+fix.validation.greater-than-equal	больше или равно
+fix.validation.less-than-equal	меньше или равно
+fix.validation.stop	Останов
+fix.validation.warning	Предупреждение
+fix.validation.information	Сообщение
+fix.validation.allow	Разрешить
+fix.validation.source	Источник
+fix.validation.ignore-blank	Игнорировать пустые
+fix.validation.cell-dropdown	Раскрывающийся список в ячейке
+fix.validation.input-message	Сообщение для ввода
+fix.validation.error-alert	Предупреждение об ошибке
+fix.validation.show-input-message-when-cell	Показывать сообщение для ввода при выборе ячейки
+fix.validation.show-error-alert-after-invalid	Показывать предупреждение об ошибке после ввода неверных данных
+fix.validation.value-range-formula-list-comma	Значение, диапазон или формула (список: через запятую)
+fix.validation.second-value-between	Второе значение (для «между»)
+fix.validation.enter-source	Введите источник.
+fix.validation.enter-formula	Введите формулу.
+fix.validation.validation-rule-set	Правило проверки задано.
+fix.validation.validation-rules-cleared	Правила проверки очищены.
+xlsx.protect-sheet	Защитить лист…
+xlsx.unprotect-sheet	Снять защиту листа…
+xlsx.lock-cells	Заблокировать ячейку
+xlsx.hide-formulas	Скрыть формулы
+fix.protection.cell-chart-you-re-trying	Ячейка или диаграмма, которую вы пытаетесь изменить, находится на защищенном листе. Чтобы внести изменение, снимите защиту листа. Может потребоваться ввести пароль.
+fix.protection.select-locked-cells	Выделение заблокированных ячеек
+fix.protection.select-unlocked-cells	Выделение разблокированных ячеек
+fix.protection.format-cells	Форматирование ячеек
+fix.protection.format-columns	Форматирование столбцов
+fix.protection.format-rows	Форматирование строк
+fix.protection.insert-columns	Вставка столбцов
+fix.protection.insert-rows	Вставка строк
+fix.protection.insert-hyperlinks	Вставка гиперссылок
+fix.protection.delete-columns	Удаление столбцов
+fix.protection.delete-rows	Удаление строк
+fix.protection.use-autofilter	Использование автофильтра
+fix.protection.use-pivottable-pivotchart	Использование сводной таблицы и сводной диаграммы
+fix.protection.edit-objects	Изменение объектов
+fix.protection.edit-scenarios	Изменение сценариев
+fix.protection.password-optional	Пароль (необязательно)
+fix.protection.reenter-password	Повторите пароль
+fix.protection.protect-worksheet-contents-locked	Защитить содержимое листа и заблокированных ячеек
+fix.protection.allow-all-users-worksheet	Разрешить всем пользователям этого листа
+fix.protection.unprotect-sheet	Снять защиту листа
+fix.protection.protect-sheet	Защитить лист
+fix.protection.unprotect	Снять защиту
+fix.protection.protect-sheet-2	Защитить лист
+fix.protection.confirmation-password-not	Подтверждение пароля не совпадает.
+fix.protection.password-you-supplied-not-correct	Введенный пароль неверен.
+xlsx.series	Заполнить…
+fix.series.series	Ряд
+fix.series.type	Тип
+fix.series.date-unit	Единица даты
+fix.series.day	День
+fix.series.weekday	День недели
+fix.series.month	Месяц
+fix.series.year	Год
+fix.series.step-value	Шаг
+fix.series.stop-value	Предельное значение
+fix.series.enter-step-value	Введите шаг.
+fix.series.enter-number-date-stop-value	Введите число или дату как предельное значение.
+fix.series.enter-stop-value-fill-one	Введите предельное значение, чтобы заполнить из одной ячейки.
+fix.series.enter-number-date-first-cell	Введите число или дату в первой ячейке.
+page-setup.bad	Введите число 0 или больше (мм) для {field}.
+fix.help-panels.left-inside	Слева (внутри)
+fix.help-panels.right-outside	Справа (снаружи)
+fix.help-panels.gutter	Переплет
+fix.help-panels.gutter-position	Положение переплета
+fix.help-panels.mirror-margins	Зеркальные поля
+fix.help-panels.header-footer-edge	Колонтитулы (от края)
+fix.help-panels.top	Верх
+fix.help-panels.center	Центр
+fix.help-panels.bottom	Низ
+fix.help-panels.margins-too-large-paper	Поля слишком велики для бумаги.
+fix.help-panels.page-setup-changed	Параметры страницы изменены.
+fix.help-panels.footnote-endnote	Сноска и концевая сноска
+fix.help-panels.location	Расположение
+fix.help-panels.bottom-page	Внизу страницы
+fix.help-panels.below-text	Под текстом
+fix.help-panels.end-section	Конец раздела
+fix.help-panels.end-document	Конец документа
+fix.help-panels.number-format	Формат номера
+fix.help-panels.numbering	Нумерация
+fix.help-panels.continuous	Непрерывно
+fix.help-panels.restart-each-section	Начинать в каждом разделе
+fix.help-panels.restart-each-page	Начинать на каждой странице
+fix.help-panels.enter-whole-number-1-more	Введите целое число 1 или больше для «Начать с».
+fix.help-panels.footnote-endnote-settings-changed	Параметры сносок и концевых сносок изменены.
+docx.list.format	Формат номера
+docx.list.suffix	Знак после номера
+docx.list.suffix-tab	Символ табуляции
+docx.list.suffix-space	Пробел
+docx.list.suffix-none	Ничего
+docx.bookmark	Закладка…
+fix.help-panels.bookmark	Закладка
+fix.help-panels.bookmark-name	Имя закладки
+fix.common.add	Добавить
+fix.help-panels.hidden-bookmarks	Скрытые закладки
+fix.help-panels.bookmark-name-must-begin-letter	Имя закладки должно начинаться с буквы и содержать только буквы, цифры и _ (до 40 символов).
+fix.help-panels.bookmark-added	Закладка добавлена.
+fix.help-panels.bookmark-deleted	Закладка удалена.
+fix.list-formats.japanese-counting	Японская нумерация
+fix.list-formats.iroha	Iroha
+docx.watermark	Подложка…
+fix.help-panels.watermark	Подложка
+fix.help-panels.remove-watermark	Удалить подложку
+fix.help-panels.semitransparent	Полупрозрачная
+fix.help-panels.diagonal	По диагонали
+fix.print.horizontal	Горизонтально
+fix.help-panels.confidential	КОНФИДЕНЦИАЛЬНО
+fix.help-panels.do-not-copy	НЕ КОПИРОВАТЬ
+fix.help-panels.asap	СРОЧНО
+fix.help-panels.draft	ЧЕРНОВИК
+fix.help-panels.sample	ОБРАЗЕЦ
+fix.help-panels.urgent	ВАЖНО
+fix.help-panels.silver	Серебряная
+docx.style.new	Создать стиль…
+fix.style-new.new-style	Новый стиль
+fix.style-new.paragraph	Абзац
+fix.style-new.style-based	Основан на стиле
+fix.style-new.style-following-paragraph	Стиль следующего абзаца
+fix.style-new.change-base	Изменить основу
+fix.style-new.style-name-based	Стиль «{name}» основан на
+fix.style-new.enter-name-style	Введите имя стиля.
+fix.style-new.style-name-already-exists	Стиль с таким именем уже существует.
+fix.style-new.there-no-style-named-name	Стиля с именем «{name}» нет.
+fix.misc.style-name-created	Стиль «{name}» создан.
+fix.style-new.style-can-t-base-based	Этот стиль не может быть основой (он основан на текущем стиле).
+fix.style-new.base-style-changed	Основа стиля изменена.
+docx.cstyle	Стили знаков
+docx.cstyle.clear	Очистить стиль знаков
+app.settings	Настройки…
+fix.right-tabs.chart-editor	Редактор диаграммы
+fix.right-tabs.format	Формат
+fix.file-actions.opened-preview-press-p-print	Открыто в Просмотре. Нажмите ⌘P для печати.
+app.file.print	Печать…
+fix.symbols.punctuation-symbols	Знаки препинания и символы
+fix.symbols.mathematical-operators	Математические операторы
+fix.symbols.greek	Греческие
+fix.symbols.box-drawing-shapes	Рисование блоков и фигуры
+fix.symbols.circled-numbers-units	Обведенные числа и единицы
+fix.symbols.symbols-special-characters	Символы и специальные знаки
+about.version	Версия {version}
+about.license	Распространяется по лицензии AGPL-3.0-only или коммерческой лицензии.
+about.hwp-spec-credit	Импорт HWP основан на опубликованной Hancom спецификации.
+about.update-available	Доступна новая версия.
+fix.picture-panel.rotate-flip	Поворот и отражение
+fix.picture-panel.rotate-left-90	Повернуть влево на 90°
+fix.picture-panel.rotate-right-90	Повернуть вправо на 90°
+fix.picture-panel.flip-horizontal	Отразить по горизонтали
+fix.picture-panel.flip-vertical	Отразить по вертикали
+fix.picture-panel.crop	Обрезка
+fix.picture-panel.apply-crop	Применить обрезку
+fix.picture-panel.enter-crop-number-0-up	Введите обрезку числом от 0 до менее 100 (%).
+fix.picture-panel.top-plus-bottom-left-plus	Сумма верхней и нижней, а также левой и правой обрезки должна быть меньше 100% для каждой.
+fix.toolbar.don-t-add-space-between	Не добавлять интервал между абзацами одного стиля
+fix.toolbar.none-0-pt	Нет (0 пт)
+fix.toolbar.1-pt-above	От 1 пт
+fix.toolbar.10-pt-above	От 10 пт
+fix.toolbar.12-pt-above-default	От 12 пт (по умолчанию)
+fix.toolbar.14-pt-above	От 14 пт
+fix.toolbar.16-pt-above	От 16 пт
+fix.toolbar.18-pt-above	От 18 пт
+fix.toolbar.clear-setting	Очистить настройку
+xlsx.print-options	Параметры печати
+xlsx.print.gridlines	Линии сетки
+xlsx.print.headings	Заголовки
+xlsx.print.black-white	Черно-белая
+xlsx.print.draft	Черновик
+fix.print.columns-repeat-left	Сквозные столбцы слева
+fix.print.use-selected-columns	Использовать выделенные столбцы
+fix.print.columns-repeat-left-cols-printed	Сквозные столбцы слева: {cols} (печатаются слева на каждой странице)
+fix.print.columns-repeat-left-none	Сквозные столбцы слева: нет
+fix.print.postcard	Открытка
+fix.print.center-page	Центрировать на странице
+fix.print.vertical	Вертикально
+pptx.insert-chart.pie-of-pie	Круговая с вторичной круговой
+pptx.insert-chart.bar-of-pie	Круговая с вторичной гистограммой
+fix.chart-edit.pie-chart-type	Тип круговой диаграммы с вторичной
+fix.chart-edit.pie-pie	Круговая с вторичной круговой
+fix.chart-edit.bar-pie	Круговая с вторичной гистограммой
+fix.chart-edit.split-series	Разделить ряд по
+fix.chart-edit.percent	%
+fix.chart-edit.split-position-value	Позиция разделения / значение
+fix.chart-edit.second-plot-size	Размер второй области построения
+fix.chart-edit.enter-number-split-position-value	Введите число для позиции разделения / значения.
+fix.chart-edit.enter-integer-between-5-200	Введите целое число от 5 до 200 для размера второй области построения.
+pptx.insert-chart.stock-hlc	Биржевая (макс-мин-закрытие)
+pptx.insert-chart.stock-ohlc	Биржевая (открытие-макс-мин-закрытие)
+pptx.insert-chart.stock-vhlc	Биржевая (объем-макс-мин-закрытие)
+pptx.insert-chart.stock-vohlc	Биржевая (объем-открытие-макс-мин-закрытие)
+fix.chart-edit.stock-chart-options	Параметры биржевой диаграммы
+fix.chart-edit.high-low-lines	Линии максимум-минимум
+fix.chart-edit.up-down-bars	Полосы повышения/понижения
+fix.chart-edit.drop-lines	Линии проекции
+xlsx.chart-series	Ряды
+xlsx.chart-series-add	+ Добавить ряд
+xlsx.chart-series-last-error	Нельзя удалить последний ряд.
+xlsx.chart-series-reorder-error	Нельзя изменить порядок рядов для этой диаграммы.
+xlsx.chart-series-add-error	Нельзя добавить ряд в эту диаграмму.
+xlsx.chart-series-delete-error	Нельзя удалить ряды этой диаграммы.
+xlsx.arrange-all	Упорядочить все...
+xlsx.arrange-windows	Упорядочение окон
+xlsx.arrange-tiled	Мозаика
+xlsx.arrange-horizontal	Горизонтально
+xlsx.arrange-vertical	Вертикально
+xlsx.arrange-cascade	Каскад
+xlsx.arrange-active-only	Окна активной книги
+fix.arrange-windows.arrange-windows	Упорядочение окон
+fix.arrange-windows.arrange	Упорядочить
+fix.arrange-windows.tiled	Мозаика
+fix.arrange-windows.horizontal	Горизонтально
+fix.arrange-windows.vertical	Вертикально
+fix.arrange-windows.cascade	Каскад
+fix.arrange-windows.windows-active-workbook	Окна активной книги
+xlsx.new-window	Новое окно
+fix.misc.new-window	Новое окно
+fix.editor.do-you-want-save-changes	Сохранить изменения?
+fix.editor.don-t-save	Не сохранять
+xlsx.sync-scrolling	Синхронная прокрутка
+xlsx.reset-window-position	Сбросить положение окна
+fix.misc.view-side-side	Просмотр рядом
+fix.misc.synchronous-scrolling	Синхронная прокрутка
+fix.misc.reset-window-position	Сбросить положение окна
+xlsx.compatibility.title	Проверка совместимости
+xlsx.compatibility.desc	Проверяет книгу на функции, не поддерживаемые более ранними версиями Excel (97–2003), и выводит сводку проблем.
+xlsx.compatibility.passed	Проблем совместимости не найдено
+xlsx.compatibility.passed-sub	Эта книга не содержит функций, которые приводят к значительной потере функциональности в Excel 97–2003.
+xlsx.compatibility.significant	Значительная потеря функциональности
+xlsx.compatibility.minor	Незначительная потеря точности
+xlsx.compatibility.recheck	Проверить снова
+xlsx.compatibility.recheck-done	Проверка совместимости выполнена повторно.
+fix.misc.check-compatibility	Проверить совместимость…
+fix.misc.compatibility-checker	Проверка совместимости
+fix.misc.significant-loss-functionality	Значительная потеря функциональности
+fix.misc.minor-loss-fidelity	Незначительная потеря точности
+fix.misc.recheck	Проверить снова
+xlsx.autorecover-settings	Параметры автовосстановления…
+xlsx.autorecover.settings-title	Параметры автовосстановления
+xlsx.autorecover.section-general	Общие параметры
+xlsx.autorecover.enabled-label	Сохранять данные автовосстановления каждые
+xlsx.autorecover.interval-label	Интервал
+xlsx.autorecover.interval-minutes-unit	мин.
+xlsx.autorecover.keep-unsaved-label	Сохранить последнюю автовосстановленную версию, если я закрою без сохранения
+xlsx.autorecover.section-location	Расположение файла
+xlsx.autorecover.location-label	Расположение файла автовосстановления
+xlsx.autorecover.reset-location	Восстановить по умолчанию
+xlsx.autorecover.section-workbook	Текущая книга
+xlsx.autorecover.disable-workbook-label	Отключить автовосстановление только для этой книги
+xlsx.autorecover.save-now-btn	Сохранить данные автовосстановления сейчас
+xlsx.autorecover.save-btn	Сохранить параметры
+xlsx.autorecover.saved-msg	Параметры сохранены.
+xlsx.autorecover.error-interval	Укажите интервал от 1 до 120 минут.
+xlsx.autorecover.error-path	Не удалось создать папку назначения
+xlsx.autorecover.now-done	Снимок автовосстановления сохранен
+xlsx.autorecover.now-failed	Не удалось сохранить снимок автовосстановления
+xlsx.autorecover.banner-text	[Автовосстановление] Эта книга восстановлена после неожиданного закрытия. Сохраните ее, чтобы сохранить изменения.
+xlsx.autorecover.save-as	Сохранить как
+xlsx.autorecover.discard	Отменить
+xlsx.autorecover.wasm-save-unsupported	Снимки автовосстановления не поддерживаются в веб-версии
+xlsx.recover-unsaved	Восстановить несохраненные книги…
+xlsx.recover.title	Восстановление несохраненных книг
+xlsx.recover.panel-desc	Список автоматических копий книг, закрытых без сохранения.
+xlsx.recover.empty-title	Нет несохраненных книг для восстановления
+xlsx.recover.empty-desc	Здесь появятся файлы, закрытые без сохранения или после неожиданного завершения работы.
+xlsx.recover.date-label	Дата
+xlsx.recover.size-label	Размер
+xlsx.recover.opened-status	Восстановленная книга открыта
+xlsx.recover.open-failed	Не удалось открыть файл
+xlsx.recover.deleted-msg	Восстановленный файл удален.
+xlsx.recover.all-deleted-msg	Все восстановленные файлы удалены.
+xlsx.recover.clear-all	Очистить все
+xlsx.recover.rescan	Повторно проверить
+xlsx.recover.wasm-unsupported	Восстановление несохраненных книг не поддерживается в веб-версии
+xlsx.backup-save-settings	Параметры резервного копирования и сохранения…
+xlsx.backupsave.panel-title	Параметры резервного копирования и сохранения
+xlsx.backupsave.section-default-loc	Расположение сохранения по умолчанию
+xlsx.backupsave.default-loc-desc	Укажите папку по умолчанию для сохранения новых книг.
+xlsx.backupsave.reset-default-loc	Восстановить по умолчанию
+xlsx.backupsave.section-backup	Создание резервной копии
+xlsx.backupsave.always-backup-label	Всегда создавать резервную копию при сохранении
+xlsx.backupsave.backup-format-label	Формат резервной копии
+xlsx.backupsave.format-xlk	Совместимый с Excel (.xlk)
+xlsx.backupsave.format-xlsx	Книга Excel (.xlsx)
+xlsx.backupsave.backup-location-label	Расположение
+xlsx.backupsave.loc-same-folder	Та же папка, что и у исходного файла
+xlsx.backupsave.loc-custom-folder	Отдельная папка
+xlsx.backupsave.custom-folder-label	Папка для резервных копий
+xlsx.backupsave.section-workbook	Параметры текущей книги
+xlsx.backupsave.wb-backup-label	Всегда создавать резервную копию для этой книги
+xlsx.backupsave.backup-now-btn	Создать резервную копию сейчас
+xlsx.backupsave.error-default-path	Не удалось создать папку сохранения по умолчанию
+xlsx.backupsave.error-backup-path	Не удалось создать папку для резервных копий
+xlsx.backupsave.save-failed	Не удалось сохранить параметры
+xlsx.backupsave.saved-msg	Параметры сохранены.
+xlsx.backupsave.wasm-unsupported	Параметры резервного копирования не поддерживаются в веб-версии
+xlsx.backupsave.backup-now-done	Резервная копия создана
+xlsx.backupsave.backup-now-failed	Не удалось создать резервную копию
+xlsx.backupsave.need-save-first	Книга еще не сохранена. Сначала сохраните книгу.
+xlsx.backupsave.save-settings-btn	Сохранить параметры
+xlsx.open-and-repair	Восстановить поврежденную книгу…
+xlsx.repair.title	Восстановление поврежденной книги
+xlsx.repair.desc	Восстановление поврежденных книг Excel или извлечение формул и значений.
+xlsx.repair.file-label	Книга для восстановления
+xlsx.repair.browse-btn	Обзор…
+xlsx.repair.prompt-file	Выберите книгу для восстановления
+xlsx.repair.mode-label	Параметры восстановления
+xlsx.repair.mode-repair	Восстановить (рекомендуется)
+xlsx.repair.mode-repair-desc	Восстановить как можно больше данных, форматирования и формул.
+xlsx.repair.mode-formulas	Извлечь данные: восстановить формулы
+xlsx.repair.mode-formulas-desc	Извлечь формулы и значения, удалив стили и объекты.
+xlsx.repair.mode-values	Извлечь данные: преобразовать в значения
+xlsx.repair.mode-values-desc	Преобразовать формулы в статические вычисленные значения и безопасно извлечь их.
+xlsx.repair.execute-btn	Восстановить и открыть
+xlsx.repair.close-btn	Закрыть
+xlsx.repair.error-no-file	Файл не указан.
+xlsx.repair.error-not-found	Указанный файл не найден.
+xlsx.repair.error-read	Не удалось прочитать файл
+xlsx.repair.error-failed	Не удалось восстановить книгу
+xlsx.repair.success-msg	Книга успешно восстановлена.
+xlsx.repair.banner-default	[Восстановлено] Эта книга восстановлена после повреждения. Проверьте результат и сохраните как новый файл.
+xlsx.repair.banner-tag	Восстановлено
+xlsx.repair.banner-advice	Проверьте результат и сохраните как новый файл.
+xlsx.repair.show-report-btn	Показать отчет
+xlsx.repair.banner-close	Скрыть
+xlsx.insert.wordart	WordArt
+xlsx.insert.wordart-styles	Стили WordArt
+xlsx.text.warp	Преобразование
+xlsx.text.wordart-styles	Стили WordArt
+xlsx.wordart.style1	Заливка: черная, текст 1
+xlsx.wordart.style2	Заливка: синяя, акцент 1, тень
+xlsx.wordart.style3	Заливка: оранжевая, акцент 2, контур
+xlsx.wordart.style4	Заливка: белая, контур: черный
+xlsx.wordart.style5	Заливка: золотая, тень
+xlsx.wordart.style6	Заливка: синяя, контур: белый, тень
+xlsx.text.warp.none	Без преобразования
+xlsx.text.warp.arch-up	Дуга вверх
+xlsx.text.warp.arch-down	Дуга вниз
+xlsx.text.warp.circle	Круг
+xlsx.text.warp.button	Кнопка
+xlsx.text.warp.curve-up	Изгиб вверх
+xlsx.text.warp.curve-down	Изгиб вниз
+xlsx.text.warp.wave1	Волна 1
+xlsx.text.warp.wave2	Волна 2
+xlsx.text.warp.double-wave1	Двойная волна 1
+xlsx.text.warp.inflate	Раздувание
+xlsx.text.warp.deflate	Сжатие
+xlsx.text.warp.stop	Остановка
+xlsx.text.warp.triangle	Треугольник
+xlsx.text.warp.triangle-inverted	Перевернутый треугольник
+xlsx.text.warp.chevron	Шеврон
+xlsx.text.warp.chevron-inverted	Перевернутый шеврон
+xlsx.text.warp.fade-right	Затухание вправо
+xlsx.text.warp.fade-left	Затухание влево
+xlsx.text.warp.fade-up	Затухание вверх
+xlsx.text.warp.fade-down	Затухание вниз
+xlsx.chart.save-template	Сохранить как шаблон…
+xlsx.chart-save-template	Сохранить как шаблон…
+xlsx.chart.apply-template	Применить шаблон…
+xlsx.chart-apply-template	Применить шаблон…
+fix.chart-template.chart-template	Шаблон диаграммы
+fix.chart-template.apply-template	Применить шаблон
+fix.chart-template.save-template	Сохранить как шаблон
+fix.chart-template.template-name	Имя шаблона
+fix.chart-template.saved-templates	Сохраненные шаблоны
+fix.chart-template.no-saved-templates-found	Сохраненные шаблоны не найдены.
+fix.chart-template.apply-file	Применить из файла…
+fix.chart-template.select-chart-template	Выберите шаблон диаграммы
+fix.chart-template.invalid-template-name	Недопустимое имя шаблона.
+fix.chart-template.please-select-template-apply	Выберите шаблон для применения.
+fix.chart-edit.surface-type	Тип поверхности
+fix.chart-edit.3-d-surface	Объемная поверхность
+fix.chart-edit.3-d-wireframe	Объемная проволочная поверхность
+fix.chart-edit.contour	Контурная
+fix.chart-edit.wireframe-contour	Контурная проволочная
+pptx.insert-chart.surface-3d	Объемная поверхность
+pptx.insert-chart.surface-3d-wireframe	Объемная проволочная поверхность
+pptx.insert-chart.contour	Контурная
+pptx.insert-chart.contour-wireframe	Контурная проволочная
+xlsx.insert-pivot-chart	Сводная диаграмма…
+xlsx.pivot-chart	Сводная диаграмма
+xlsx.pivot-chart-source	Связанная сводная таблица
+xlsx.pivot-chart-open-fields	Поля сводной таблицы…
+xlsx.pivot-chart-inserted	Сводная диаграмма вставлена
+xlsx.toggle-phonetic	Показать/скрыть фуригану
+xlsx.phonetic-edit	Изменить фуриганы…
+fix.phonetic.edit-furigana	Изменить фуриганы
+fix.phonetic.furigana	Фуриганы
+fix.phonetic.cell	Ячейка
+
+
+fix.font-name.yu-mincho	Yu Mincho
+fix.font-name.yu-gothic	Yu Gothic
+fix.font-name.ms-mincho	MS Mincho
+fix.font-name.ms-gothic	MS Gothic
+fix.font-name.biz-udp-mincho	BIZ UDPMincho
+fix.font-name.biz-udp-gothic	BIZ UDPGothic
+help.update-log	Показать журнал обновления
+fix.update.found	Доступна новая версия ibisOffice. Обновить?
+fix.update.found.detail	Версия {version} (у вас {current}). ibisOffice закроется и откроется снова для обновления.
+fix.update.yes	Да
+fix.update.open-site	Открыть страницу загрузки
+fix.update.no	Нет
+fix.update.failed	Не удалось обновить ibisOffice.
+fix.update.failed.detail	Скачайте и установите его заново со страницы загрузки: {url}
+fix.update.translocated.detail	Переместите ibisOffice.app в папку «Программы» и откройте его снова, после этого он сможет обновиться автоматически.
+fix.update.setting	Проверять обновления при запуске
+fix.update.setting.note	Если есть более новая версия, ibisOffice загрузит ее и спросит, обновлять ли.
+fix.update.log-path	Журнал обновления: {log}
+fix.formula-bar.expand	Развернуть строку формул
+fix.formula-bar.collapse	Свернуть строку формул
+xlsx.chart-type	Тип диаграммы
+fix.validation.continue	Продолжить?
+fix.validation.cancel	Отмена
+fix.move.overwrite	Заменить содержимое ячеек назначения?
+fix.move.ok	ОК
+fix.menu.search-placeholder	Поиск
+fix.menu.not-found	Не найдено
+help.check-update	Проверить обновления
+fix.update.latest	ibisOffice актуален.
+fix.update.latest.detail	У вас версия {current}.
+fix.update.check-failed	Не удалось проверить обновления.
+fix.update.check-failed.detail	Проверьте подключение к интернету и повторите попытку.
+
+# Клавиши доступа для строк меню (Windows и Linux): буква, которая используется в клавишах меню без Alt для строки, чей id совпадает с окончанием ключа. Одна латинская буква или цифра ASCII; в английском языке это буква надписи. Для строк без такой буквы выбирается автоматически (shell/access_key.rs).
+access.file.new	n
+access.file.open	o
+access.file.recent	r
+access.file.save	s
+access.file.save-as	a
+access.file.copy	y
+access.file.export	e
+access.file.print	p
+access.file.info	i
+access.tools.settings	t
+access.file.close	c
+access.file.page-setup	u
+access.edit.undo	u
+access.edit.redo	r
+access.edit.cut	t
+access.edit.copy	c
+access.edit.paste	p
+access.docx.paste-special	s
+access.edit.copy-format	o
+access.edit.paste-format	m
+access.edit.select-all	a
+access.edit.delete	d
+access.edit.duplicate	i
+access.edit.find-replace	f
+access.docx.find.next	n
+access.docx.find.previous	v
+access.docx.go-to	g
+access.insert.table	t
+access.insert.image	p
+access.insert.shape	s
+access.insert.chart	c
+access.insert.link	l
+access.insert.comment	m
+access.review.comments	c
+access.insert.text-box	x
+access.insert.equation	q
+access.insert.symbol	y
+access.docx.bookmark	k
+access.docx.xref	r
+access.docx.header-footer	h
+access.docx.page-break	b
+access.pptx.insert.wordart	w
+access.view.zoom	z
+access.view.fullscreen	f
+access.window.new-window	n
+access.window.arrange-all	a
+access.window.cascade	c
+access.window.tile-side-by-side	s
+access.window.tile-stacked	t
+access.help.help	h
+access.help.search	s
+access.help.shortcuts	k
+access.help.check-update	u
+access.help.about	a
+access.tools.spelling	s
+access.tools.word-count	w
+access.tools.dictionary	d
+access.tools.accessibility	a
+fix.update.user-files	Эта папка содержит {count} файл(ов), которые не относятся к ibisOffice. Обновление их не удалит. Для надежности рекомендуем перенести их в другую папку.
+fix.update.manual	Доступна новая версия {version}.
+fix.update.flatpak.detail	Со страницы загрузки получите .flatpak для вашей системы (x86_64 или aarch64) и установите его заново этой командой: {command}
+fix.update.source.detail	Обновите исходный код и соберите его заново. Страница загрузки: {url}
+fix.update.copy-command	Скопировать команду
+menu.group.wrap-text	Обтекание текстом
+help.register-desktop	Добавить в список приложений
+help.setup	Настройка
+pptx.print-panel.paper	Бумага
+pptx.print-panel.paper-own	Собственный размер слайдов
+pptx.print-panel.fit-paper	Масштабировать страницы под размер бумаги
+docx.show-form-fill	Ввод формы…
+docx.form-fill.title	Ввод формы
+docx.form-fill.empty	В этом документе нет полей ввода. Поместите курсор в элемент управления обычным текстом и задайте ему идентификатор поля ниже; его окно появится здесь.
+docx.form-fill.count	Полей ввода: {count}
+docx.form-fill.define	Настройка полей
+docx.form-fill.define-hint	Задает элементу управления обычным текстом у курсора идентификатор поля (буквы, цифры, . _ -). Элементы с одинаковым идентификатором заполняются вместе.
+docx.form-fill.tag	Сделать элемент управления у курсора полем
+docx.form-fill.tagged	Элемент управления стал полем ввода.
+docx.form-fill.bad-id	Для идентификатора поля используйте только буквы, цифры и . _ -.
+docx.form-fill.not-in-control	Курсор не находится в элементе управления обычным текстом.
+docx.form-fill.form-id	Идентификатор формы записи для вывода
+docx.form-fill.bad-form-id	Для идентификатора формы используйте только буквы, цифры и . _ -.
+docx.form-fill.export-csv	Записать в CSV
+docx.form-fill.export-json	Записать в JSON
+docx.form-fill.exported	Записано
+docx.form-fill.load-csv	Прочитать CSV
+docx.form-fill.csv-loaded	Прочитано строк CSV: {count}; первая строка заполняет форму.
+docx.form-fill.csv-empty	В CSV нет строк.
+docx.form-fill.csv-native-only	Чтение CSV пока недоступно в браузере.
+docx.form-fill.prev	Предыдущая строка
+docx.form-fill.next	Следующая строка
+docx.form-fill.write-documents	Записать заполненные документы
+docx.form-fill.write-needs-file	Сначала сохраните форму; ее файл является шаблоном документов.
+docx.form-fill.write-needs-csv	Сначала прочитайте CSV; каждая строка создает один документ.
+docx.form-fill.write-definition	Выберите описание формы (JSON или YAML)
+docx.form-fill.write-done	Записано документов: {count} (record-1.docx ...) в папку.
+docx.form-fill.load-definition	Прочитать описание формы
+docx.form-fill.make-definition	Создать описание формы (каждое поле как текст)
+docx.form-fill.definition-loaded	Прочитано описание полей: {count} (тип, maxChars, format).
+docx.form-fill.too-long	{chars} символов; предел — {max}.
+docx.form-fill.not-number	Введите число (цифры и десятичная точка, без запятых и единиц).
+docx.form-fill.export-refused	Не записано: сначала исправьте эти поля: {fields}
+fix.update.log-none	Журнала обновлений пока нет.
+fix.update.log-unreadable	Не удалось прочитать журнал обновлений: {reason}
+fix.update.log-title	{name} (только чтение)
+shape.fill-transparency	Прозрачность заливки
+shape.line-transparency	Прозрачность линии
+shape.picture-transparency	Прозрачность рисунка
+xlsx.chart.select-data	Выбор данных…

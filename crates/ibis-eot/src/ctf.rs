@@ -83,6 +83,7 @@ fn be32(out: &mut Vec<u8>, v: u32) {
 fn read_push_data(r: &mut Reader, count: usize) -> Result<Vec<i16>, Error> {
     const HOP3: u8 = 251;
     const HOP4: u8 = 252;
+    // limit-ok: a 16-bit number of the table (65,535 at most) or the length of data in memory
     let mut values: Vec<i16> = Vec::with_capacity(count);
     while values.len() < count {
         let code = *r.data.get(r.pos).ok_or(err("プッシュ データが途中で終わっています"))?;
@@ -198,6 +199,7 @@ fn simple_glyph(contours: i16, glyf: &mut Reader, streams: &mut Streams, out: &m
         return Err(err("輪郭の数が不正です"));
     }
     // End point of the first contour, then point counts of the others.
+    // limit-ok: a 16-bit number of the table (65,535 at most) or the length of data in memory
     let mut end_points = Vec::with_capacity(contours as usize);
     let mut last: i64 = -1;
     for i in 0..contours {
@@ -207,6 +209,7 @@ fn simple_glyph(contours: i16, glyf: &mut Reader, streams: &mut Streams, out: &m
     }
     let points = (last + 1).max(0) as usize;
     let flags = glyf.bytes(points)?;
+    // limit-ok: a 16-bit number of the table (65,535 at most) or the length of data in memory
     let mut coords = Vec::with_capacity(points);
     let (mut x, mut y) = (0i32, 0i32);
     for &flag in flags {
@@ -306,7 +309,9 @@ fn composite_glyph(glyf: &mut Reader, streams: &mut Streams, out: &mut Vec<u8>) 
 fn decode_glyf(glyf: &[u8], num_glyphs: usize, push: &[u8], code: &[u8]) -> Result<(Vec<u8>, Vec<u8>, usize), Error> {
     let mut r = Reader::new(glyf);
     let mut streams = Streams { push: Reader::new(push), code: Reader::new(code), max_instructions: 0 };
+    // limit-ok: a 16-bit number of the table (65,535 at most) or the length of data in memory
     let mut out = Vec::with_capacity(glyf.len() * 2);
+    // limit-ok: a 16-bit number of the table (65,535 at most) or the length of data in memory
     let mut loca = Vec::with_capacity((num_glyphs + 1) * 4);
     for _ in 0..num_glyphs {
         be32(&mut loca, out.len() as u32);
@@ -328,6 +333,7 @@ fn decode_glyf(glyf: &[u8], num_glyphs: usize, push: &[u8], code: &[u8]) -> Resu
 fn decode_cvt(data: &[u8]) -> Result<Vec<u8>, Error> {
     let mut r = Reader::new(data);
     let count = r.u16()? as usize;
+    // limit-ok: a 16-bit number of the table (65,535 at most) or the length of data in memory
     let mut out = Vec::with_capacity(count * 2);
     let mut last: u16 = 0;
     for _ in 0..count {
@@ -358,6 +364,7 @@ pub(crate) fn to_truetype(block1: &[u8], block2: &[u8], block3: &[u8]) -> Result
     let version = u32::from_be_bytes(r.bytes(4)?.try_into().expect("4 bytes"));
     let count = r.u16()? as usize;
     r.bytes(6)?;
+    // limit-ok: a 16-bit number of the table (65,535 at most) or the length of data in memory
     let mut tables: Vec<([u8; 4], &[u8])> = Vec::with_capacity(count);
     for _ in 0..count {
         let tag: [u8; 4] = r.bytes(4)?.try_into().expect("4 bytes");

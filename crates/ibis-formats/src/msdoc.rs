@@ -28,6 +28,7 @@ fn u32_at(b: &[u8], o: usize) -> Option<u32> {
 }
 
 fn esc(s: &str) -> String {
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
         match c {
@@ -374,6 +375,9 @@ fn apply_chp(rp: &mut RunProps, grpprl: &[u8], fonts: &[String], styles: &Styles
     }
 }
 
+/// The deepest table in a table that is made of a paragraph's `sprmPItap` (see there).
+const MAX_TABLE_DEPTH: u32 = ibis_doc_model::MAX_TABLE_NESTING as u32;
+
 /// A paragraph's properties (`w:pPr`) and its table marks.
 #[derive(Clone, Default)]
 struct ParaProps {
@@ -552,7 +556,9 @@ fn apply_pap(pp: &mut ParaProps, grpprl: &[u8], styles: &Styles) {
             0x460B => pp.ilfo = Some(s.u16()),
             0x2416 => pp.in_table = s.u8() != 0,
             0x2417 => pp.ttp = s.u8() != 0,
-            0x6649 => pp.itap = u32_at(s.arg, 0).unwrap_or(0),
+            // [MS-DOC] sprmPItap: the depth of the table the paragraph is in. A 4-byte number of a damaged file (up to 2^32 - 1) took the memory and never ended (GitHub issue #351: a table of every depth
+            // up to it is made): the depth Word itself makes is the limit (Word 365 through COM, 2026-12-01: tables nested 1000 deep were made without a refusal; the loop stopped there).
+            0x6649 => pp.itap = u32_at(s.arg, 0).unwrap_or(0).min(MAX_TABLE_DEPTH),
             0x244B => pp.inner_cell = s.u8() != 0,
             0x244C => pp.inner_ttp = s.u8() != 0,
             _ => {}
@@ -1427,6 +1433,9 @@ struct Art {
     /// The groups: a group shape's id, and the ids of the shapes and groups in it.
     groups: std::collections::HashMap<u32, Vec<u32>>,
     spa: Vec<(usize, Fspa)>,
+    /// The shapes of the header drawing (the owner 1 of the drawings): Word's 原稿用紙設定 is a group of them named `Genko:…`.
+    header_shapes: std::collections::HashMap<u32, Shape>,
+    header_groups: std::collections::HashMap<u32, Vec<u32>>,
     textboxes: Vec<(u32, String)>,
     media: std::cell::RefCell<Vec<(String, Vec<u8>)>>,
     next_id: std::cell::Cell<u32>,
@@ -1442,6 +1451,8 @@ struct Shape {
     line: Option<u32>,
     line_on: Option<bool>,
     line_width: Option<u32>,
+    /// The shape's name (`ShapeName`, 0x0380, a complex property: UTF-16).
+    name: Option<String>,
     insets: [Option<i32>; 4],
     /// txflTextFlow ([MS-ODRAW] 2.3.21.13, an `MSOTXFL`, 2.4.32): how the text runs.
     text_flow: Option<u32>,
@@ -1575,8 +1586,20 @@ fn blip(buf: &[u8], at: usize) -> Option<(&'static str, Vec<u8>)> {
 
 /// A shape's properties (`OfficeArtFOPT`): the ones read are its picture, its text, its fill and its line.
 fn shape_props(buf: &[u8], body: usize, count: u16, shape: &mut Shape) {
+    // A complex property's data follows the entries, in their order; its entry's value is its length.
+    let mut complex = body + count as usize * 6;
     for k in 0..count as usize {
         let (Some(id), Some(value)) = (u16_at(buf, body + k * 6), u32_at(buf, body + k * 6 + 2)) else { break };
+        if id & 0x8000 != 0 {
+            if id & 0x3FFF == 0x0380 {
+                if let Some(bytes) = buf.get(complex..complex + value as usize) {
+                    let units: Vec<u16> = bytes.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).take_while(|u| *u != 0).collect();
+                    shape.name = Some(String::from_utf16_lossy(&units));
+                }
+            }
+            complex += value as usize;
+            continue;
+        }
         match id & 0x3FFF {
             0x0004 => shape.rotation = value as i32,
             0x0080 => shape.txid = Some(value),
@@ -1637,11 +1660,20 @@ fn read_shape(buf: &[u8], body: usize, len: usize, shapes: &mut std::collections
 /// The shapes of a container; a group container (`OfficeArtSpgrContainer`) is its first shape, the group, and the shapes
 /// and groups after it, which are the group's. The group's id is returned.
 fn read_shapes(buf: &[u8], at: usize, end: usize, shapes: &mut std::collections::HashMap<u32, Shape>, groups: &mut std::collections::HashMap<u32, Vec<u32>>) -> Option<u32> {
+    read_shapes_nested(buf, at, end, shapes, groups, 0)
+}
+
+/// `read_shapes` with the number of groups it is inside: past `MAX_ELEMENT_NESTING` (`ibis_ooxml::nesting`) a group is not read (a damaged file with groups in groups without end cannot overflow
+/// the stack; GitHub issues #350, #351).
+fn read_shapes_nested(buf: &[u8], at: usize, end: usize, shapes: &mut std::collections::HashMap<u32, Shape>, groups: &mut std::collections::HashMap<u32, Vec<u32>>, depth: usize) -> Option<u32> {
+    if depth > ibis_ooxml::nesting::MAX_ELEMENT_NESTING {
+        return None;
+    }
     let mut group = None;
     let mut members = Vec::new();
     for (_, kind, body, len) in children(buf, at, end) {
         let id = match kind {
-            0xF003 => read_shapes(buf, body, body + len, shapes, groups),
+            0xF003 => read_shapes_nested(buf, body, body + len, shapes, groups, depth + 1),
             0xF004 => read_shape(buf, body, len, shapes, groups),
             _ => continue,
         };
@@ -1694,6 +1726,8 @@ impl Art {
                     let Some((_, kind, b, l)) = record(table, at + 1) else { break };
                     if kind == 0xF002 && owner == 0 {
                         read_shapes(table, b, b + l, &mut art.shapes, &mut art.groups);
+                    } else if kind == 0xF002 && owner == 1 {
+                        read_shapes(table, b, b + l, &mut art.header_shapes, &mut art.header_groups);
                     }
                     at = b + l;
                 }
@@ -1723,6 +1757,15 @@ impl Art {
         let n = media.len() + 1;
         media.push((format!("image{n}.{}", image.0), image.1.clone()));
         format!("rIdImg{n}")
+    }
+
+    /// Word's 原稿用紙設定 of the header drawing: the group named `Genko:<paper>:<chars>:<lines>:<L|P>:<style>::` and the colour (`RRGGBB`) of its lines.
+    fn genko(&self) -> Option<(String, String)> {
+        let (id, group) = self.header_shapes.iter().find(|(_, s)| s.name.as_deref().is_some_and(|n| n.starts_with("Genko:")))?;
+        let name = group.name.clone()?;
+        // (`OfficeArtCOLORREF`: red, green, blue, and a byte of flags.)
+        let color = self.header_groups.get(id).into_iter().flatten().filter_map(|m| self.header_shapes.get(m)).find_map(|m| m.line).map_or("009300".to_string(), |v| format!("{:02X}{:02X}{:02X}", v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF));
+        Some((name, color))
     }
 
     fn id(&self) -> u32 {
@@ -2247,6 +2290,59 @@ pub(crate) fn to_docx(data: &[u8]) -> Option<Vec<u8>> {
         return None;
     }
     let table = cfb::stream(data, if flags & 0x0200 != 0 { "1Table" } else { "0Table" }).ok()?;
+    let data_stream = cfb::stream(data, "Data").map(|d| d.to_vec()).unwrap_or_default();
+    to_docx_streams(&wd, &table, data_stream)
+}
+
+/// Whether `data` is a Word 97-2003 document that is encrypted (the FIB's `fEncrypted`).
+pub fn is_encrypted(data: &[u8]) -> bool {
+    cfb::is_cfb(data)
+        && cfb::stream(data, "WordDocument").ok().is_some_and(|wd| u16_at(&wd, 0) == Some(0xA5EC) && u16_at(&wd, 10).is_some_and(|flags| flags & 0x0100 != 0))
+}
+
+/// An encrypted Word 97-2003 document opened with `password` ([MS-DOC] 2.2.6; the RC4 methods of [MS-OFFCRYPTO]): the `.docx` bytes of it. The `WordDocument` stream is encrypted
+/// from its 68th byte, the table stream after the encryption header (`FibBase.lKey` bytes), the `Data` stream from its start; the key stream is that of the blocks of 512 bytes of the
+/// stream.
+pub fn decrypt(data: &[u8], password: &str) -> Result<Vec<u8>, ibis_ooxml::encryption::DecryptError> {
+    use ibis_ooxml::encryption::DecryptError;
+    use ibis_ooxml::legacy_crypt::{Rc4Keys, parse_rc4};
+    let damaged = |what: &str| DecryptError::Damaged(what.to_string());
+    let wd = cfb::stream(data, "WordDocument").map_err(|_| damaged("WordDocument"))?.to_vec();
+    let flags = u16_at(&wd, 10).ok_or_else(|| damaged("FIB"))?;
+    if flags & 0x0100 == 0 {
+        return Err(damaged("not encrypted"));
+    }
+    if flags & 0x8000 != 0 {
+        return Err(DecryptError::Unsupported("XOR obfuscation".into()));
+    }
+    let mut table = cfb::stream(data, if flags & 0x0200 != 0 { "1Table" } else { "0Table" }).map_err(|_| damaged("Table"))?.to_vec();
+    let l_key = u32_at(&wd, 14).ok_or_else(|| damaged("lKey"))? as usize;
+    let info = table.get(..l_key).ok_or_else(|| damaged("EncryptionHeader"))?;
+    let keys = Rc4Keys::new(&parse_rc4(info)?, password)?;
+    let apply = |stream: &mut [u8], from: usize| {
+        let mut at = from;
+        while at < stream.len() {
+            let block = (at / 512) as u32;
+            let end = ((block as usize + 1) * 512).min(stream.len());
+            let mut cipher = keys.block_cipher(block);
+            cipher.skip(at - block as usize * 512);
+            cipher.apply(&mut stream[at..end]);
+            at = end;
+        }
+    };
+    let mut wd = wd;
+    apply(&mut wd, 68);
+    apply(&mut table, l_key);
+    let mut data_stream = cfb::stream(data, "Data").map(|d| d.to_vec()).unwrap_or_default();
+    apply(&mut data_stream, 0);
+    // The FIB is plain from here on.
+    let flags = flags & !0x0100;
+    wd[10..12].copy_from_slice(&flags.to_le_bytes());
+    to_docx_streams(&wd, &table, data_stream).ok_or_else(|| damaged("document"))
+}
+
+fn to_docx_streams(wd: &[u8], table: &[u8], data_stream: Vec<u8>) -> Option<Vec<u8>> {
+    let (wd, table) = (wd, table);
     let cb_rg = u16_at(&wd, 152)? as usize;
     let pair = |i: usize| -> (usize, usize) {
         if i >= cb_rg {
@@ -2267,7 +2363,6 @@ pub(crate) fn to_docx(data: &[u8]) -> Option<Vec<u8>> {
 
     let fonts = read_fonts(&table, fc_ffn, lcb_ffn);
     let styles = read_styles(&table, fc_stshf, lcb_stshf);
-    let data_stream = cfb::stream(data, "Data").map(|d| d.to_vec()).unwrap_or_default();
     let chpx = read_fkps(&wd, &table, &data_stream, fc_chpx, lcb_chpx, false);
     let papx = read_fkps(&wd, &table, &data_stream, fc_papx, lcb_papx, true);
     let (all_text, prcs) = read_text(&wd, &table, fc_clx, lcb_clx)?;
@@ -2320,6 +2415,7 @@ pub(crate) fn to_docx(data: &[u8]) -> Option<Vec<u8>> {
     let no_sections = |_: usize| String::new();
     let mut parts: Vec<(String, String)> = Vec::new();
     let mut refs: Vec<String> = Vec::new();
+    let mut genko_run = art.genko();
     for sec in 0..sections.len() {
         let mut r = String::new();
         for (k, (kind, footer)) in [("even", false), ("default", false), ("even", true), ("default", true), ("first", false), ("first", true)].into_iter().enumerate() {
@@ -2332,9 +2428,17 @@ pub(crate) fn to_docx(data: &[u8]) -> Option<Vec<u8>> {
             let blocks = blocks_of(all_text, header_base + a, header_base + b - 1, &prcs, &chpx, &papx, &styles, &fonts, &[], &no_sections, Some(&art), &|_| None);
             let n = parts.len() + 1;
             let (root, tag) = if footer { ("ftr", "footer") } else { ("hdr", "header") };
+            let mut body = blocks_xml(&blocks);
+            // 原稿用紙設定: the drawing of the header, as the .docx reader takes it (a drawing named `Genko:…`, its line colour), in the first paragraph of the first header.
+            if let Some((name, color)) = genko_run.take().filter(|_| !footer) {
+                let run = format!(r#"<w:r><w:drawing><wp:anchor><wp:docPr id="1" name="{name}"/><a:ln><a:solidFill><a:srgbClr val="{color}"/></a:solidFill></a:ln></wp:anchor></w:drawing></w:r>"#);
+                match body.find("</w:p>") {
+                    Some(at) => body.insert_str(at, &run),
+                    None => body.push_str(&format!("<w:p>{run}</w:p>")),
+                }
+            }
             let xml = format!(
-                r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:{root} {{NS}}>{}</w:{root}>"#,
-                blocks_xml(&blocks)
+                r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:{root} {{NS}}>{body}</w:{root}>"#
             )
             .replace("{NS}", NAMESPACES);
             parts.push((format!("{tag}{n}.xml"), xml));

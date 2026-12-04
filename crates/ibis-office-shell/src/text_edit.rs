@@ -14,7 +14,7 @@ use std::ops::Range;
 use gpui_kit::*;
 use ibis_doc_model::{Command, ShapeId, ShapeKind, TextBody};
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 /// The text edit in progress.
@@ -52,6 +52,7 @@ impl TextEditing {
 }
 
 /// The UTF-16 offset of each character position of `text`, and the end.
+// limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
 fn utf16_offsets(text: &str) -> Vec<usize> {
     let mut out = Vec::with_capacity(text.len() + 1);
     let mut at = 0;
@@ -75,7 +76,7 @@ pub fn caret_blink_visible() -> bool {
     CARET_BLINK_VISIBLE.load(std::sync::atomic::Ordering::Relaxed)
 }
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn restart_caret_blink(&self, cx: &mut Context<Self>) {
         use std::sync::atomic::Ordering::Relaxed;
         CARET_BLINK_VISIBLE.store(true, Relaxed);
@@ -155,7 +156,8 @@ impl SlideEditor {
 
     /// The text being edited.
     pub fn edited_text(&self) -> Option<String> {
-        self.edited_body().map(TextBody::text)
+        // A shape with no text body yet is edited as an empty text (the input method asks for its text and its places).
+        self.edited_body().map(TextBody::text).or_else(|| self.text_editing().filter(|e| e.cell.is_none()).map(|_| String::new()))
     }
 
     /// `commands` on the edited shape's text as commands on the edited
@@ -239,22 +241,7 @@ impl SlideEditor {
         }
         self.end_text_edit(window, cx);
         crate::format::with_format!(self, text_edit_starting(self));
-        let slide = self.current_slide;
-        let mut added_body = None;
-        // A shape with no text yet gets a body to type into.
-        if let Some(s) = self.slide().shape(shape)
-            && s.text_body().is_none()
-            && let ShapeKind::Auto(auto) = &s.kind
-        {
-            let mut auto = auto.clone();
-            auto.text = Some(crate::shape_items::centred_body());
-            let kind = Box::new(ShapeKind::Auto(auto));
-            if let Err(err) = self.document.execute(vec![Command::SetShapeKind { slide, shape, kind }]) {
-                log::warn!("edit rejected: {err}");
-                return;
-            }
-            added_body = Some(self.document.undo_len());
-        }
+        let Ok(added_body) = self.give_text_body(shape) else { return };
         let Some(len) = self.slide().shape(shape).and_then(|s| s.text_body()).map(|b| b.text().chars().count()) else { return };
         let anchor = if select_all { 0 } else { len };
         if self.uses_shape_edit() {
@@ -266,14 +253,37 @@ impl SlideEditor {
         cx.notify();
     }
 
+    /// A shape with no text body yet (made by another program, pasted from one) gets an empty one to type into (`TextBody::in_a_shape`), on the sheet and the slide alike (the document's own shapes get
+    /// it from `SetShapeText`). The undo step the body was added at, to `body_added_and_untouched`; `Err` where the edit was refused.
+    pub fn give_text_body(&mut self, shape: ShapeId) -> Result<Option<usize>, ()> {
+        let slide = self.current_slide;
+        let Some(s) = self.slide().shape(shape) else { return Ok(None) };
+        let ShapeKind::Auto(auto) = &s.kind else { return Ok(None) };
+        if s.text_body().is_some() {
+            return Ok(None);
+        }
+        let mut auto = auto.clone();
+        auto.text = Some(crate::shape_items::centred_body());
+        let kind = Box::new(ShapeKind::Auto(auto));
+        if let Err(err) = self.document.execute(vec![Command::SetShapeKind { slide, shape, kind }]) {
+            log::warn!("edit rejected: {err}");
+            return Err(());
+        }
+        Ok(Some(self.document.undo_len()))
+    }
+
+    /// Whether the body `give_text_body` added is still empty and nothing was done since: it is then taken back (`retract_last`, no redo step).
+    pub fn body_added_and_untouched(&self, shape: ShapeId, added_body: Option<usize>) -> bool {
+        added_body.is_some_and(|n| n == self.document.undo_len()) && self.slide().shape(shape).and_then(|s| s.text_body()).is_none_or(|b| b.text().trim().is_empty())
+    }
+
     /// Take back the empty text body that a click gave a shape, when nothing
     /// was typed, and leave the text edit. A change of the shape other than
     /// its text (a fill, say) then sees the shape as it was, which the saved
     /// file can hold. Returns whether it did.
     pub fn drop_untouched_body(&mut self) -> bool {
         let untouched = self.text_editing().is_some_and(|e| {
-            e.cell.is_none() && e.marked.is_none() && e.added_body.is_some_and(|n| n == self.document.undo_len())
-                && self.slide().shape(e.shape).and_then(|s| s.text_body()).is_none_or(|b| b.text().trim().is_empty())
+            e.cell.is_none() && e.marked.is_none() && self.body_added_and_untouched(e.shape, e.added_body)
         });
         if !untouched || with_format!(self, box_edit_active(self)) || self.editing.is_some() {
             return false;
@@ -292,9 +302,8 @@ impl SlideEditor {
     pub fn end_text_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // Composed text not committed yet is put in first.
         if self.text_editing().is_some_and(|e| e.marked.is_some()) {
-            self.commit_marked(cx);
             // The input method's session ends with it: what it was composing is not carried on to the next place (#202).
-            window.discard_marked_text();
+            self.end_composing(cx);
         }
         if with_format!(self, box_edit_active(self)) {
             with_format!(self, box_edit_commit(self, window, cx));
@@ -318,7 +327,7 @@ impl SlideEditor {
         if edit.is_new && empty {
             self.document.retract_last();
             self.set_selection(Vec::new());
-        } else if empty && edit.added_body.is_some_and(|n| n == self.document.undo_len()) {
+        } else if empty && self.body_added_and_untouched(edit.shape, edit.added_body) {
             // Nothing was typed: the body the edit added goes (no redo step).
             self.document.retract_last();
         }
@@ -477,9 +486,9 @@ impl SlideEditor {
         if range.is_empty() {
             // One character; a kanji with its variation selectors (an IVS, #158) goes whole.
             range = if forward {
-                range.start..crate::render::rich_text::next_selector_boundary(&chars, range.start)
+                range.start..crate::render::rich_text::next_cluster_boundary(&chars, range.start)
             } else {
-                crate::render::rich_text::prev_selector_boundary(&chars, range.start)..range.start
+                crate::render::rich_text::backspace_boundary(&chars, range.start)..range.start
             };
         }
         if range.is_empty() {
@@ -515,6 +524,10 @@ impl SlideEditor {
 
     /// ⌘V in a text: the clipboard's text put in (paragraphs as they are), in place of the selection. `false` if none.
     pub fn paste_edited_text(&mut self, cx: &mut Context<Self>) -> bool {
+        // Shapes copied last (nothing was copied since, text included): they are pasted as shapes, whatever text is being edited (K0132, question 7: the same on every screen).
+        if self.text_editing().is_some() && self.shape_edit.clipboard_stamp == Some(Self::system_clipboard_stamp(cx)) && (self.paste_shapes(cx) || self.paste_office_shapes(cx)) {
+            return true;
+        }
         if let Some(done) = crate::format::with_format!(self, own_text_paste(self, cx)) {
             return done;
         }
@@ -587,6 +600,12 @@ impl SlideEditor {
     /// picture's image (one picture selected), else the text of the shapes (paragraphs; shapes
     /// apart by a blank line). The shapes themselves are kept here (for pasting here).
     pub fn write_shapes_to_system_clipboard(&mut self, cx: &mut Context<Self>) {
+        self.write_shapes_to_system_clipboard_only(cx);
+        // The shapes are what was copied last: ⌘V over a text being edited pastes them as shapes (`paste_edited_text`).
+        self.stamp_shape_clipboard(cx);
+    }
+
+    fn write_shapes_to_system_clipboard_only(&mut self, cx: &mut Context<Self>) {
         let shapes: Vec<ibis_doc_model::Shape> = self.selected_shapes().into_iter().cloned().collect();
         if self.copy_office_shapes(&shapes,cx){return;}
         let picture = match shapes.as_slice() {
@@ -618,9 +637,7 @@ impl SlideEditor {
     /// The shapes copied: what the system's clipboard holds now is noted, so a later copy in another application is told.
     pub fn stamp_shape_clipboard(&mut self, cx: &mut Context<Self>) {
         let stamp = Self::system_clipboard_stamp(cx);
-        if self.uses_shape_edit() {
-            self.shape_edit.clipboard_stamp = Some(stamp);
-        }
+        self.shape_edit.clipboard_stamp = Some(stamp);
     }
 
     /// ⌘V on the slide: what was copied last, the shapes (copied here) or what another application put on the clipboard since.
@@ -752,7 +769,16 @@ impl SlideEditor {
 
     /// Move the caret to `to`; with `extend`, the selection's end.
     pub fn shape_move_caret(&mut self, to: usize, extend: bool, cx: &mut Context<Self>) {
-        let len = self.edited_text().map_or(0, |t| t.chars().count());
+        let chars: Vec<char> = self.edited_text().map(|t| t.chars().collect()).unwrap_or_default();
+        let len = chars.len();
+        // A caret dropped inside a character cluster (a finger's handle dragged into an IVS, an emoji family, a letter and its mark) goes to the nearer border of the cluster (K0116 H10, K0121).
+        let to = to.min(len);
+        let to = if to > 0 && to < len {
+            let (start, end) = crate::render::rich_text::cluster_bounds(&chars, to);
+            if start < to { if to - start <= end - to { start } else { end } } else { to }
+        } else {
+            to
+        };
         if let Some(e) = self.text_editing_mut() {
             e.caret = to.min(len);
             if !extend {
@@ -772,6 +798,13 @@ impl SlideEditor {
         let text = self.edited_text()?;
         let chars: Vec<char> = text.chars().collect();
         let caret = edit.caret.min(chars.len());
+        // In a paragraph that runs right to left Left is the next character of the text and Right the one before, mixed lines too (measured on
+        // PowerPoint 365: Left from the start of a Hebrew word, "abc" and another Hebrew word goes 0, 1, 2 ... 11; over a selection Left is its end and Right its start; Home
+        // is the line's start and End its end, K0129 T71).
+        let key = match key {
+            "left" | "right" if !whole && self.caret_marks().is_some_and(|m| m.paragraph_rtl(caret)) => if key == "left" { "right" } else { "left" },
+            _ => key,
+        };
         let start_of_line = chars[..caret].iter().rposition(|&c| c == '\n').map_or(0, |i| i + 1);
         let end_of_line = chars[caret..].iter().position(|&c| c == '\n').map_or(chars.len(), |i| caret + i);
         let column = caret - start_of_line;
@@ -788,11 +821,11 @@ impl SlideEditor {
             // Without Shift, a selection collapses to its end first.
             ("left", _) => {
                 let r = edit.range();
-                if !r.is_empty() && !extend { r.start } else { crate::render::rich_text::prev_selector_boundary(&chars, caret) }
+                if !r.is_empty() && !extend { r.start } else { crate::render::rich_text::prev_cluster_boundary(&chars, caret) }
             }
             ("right", _) => {
                 let r = edit.range();
-                if !r.is_empty() && !extend { r.end } else { crate::render::rich_text::next_selector_boundary(&chars, caret) }
+                if !r.is_empty() && !extend { r.end } else { crate::render::rich_text::next_cluster_boundary(&chars, caret) }
             }
             ("home", false) => start_of_line,
             ("end", false) => end_of_line,
@@ -835,7 +868,8 @@ impl SlideEditor {
         }
         let edit = self.text_editing().filter(|e| e.shape == shape)?;
         let marked = edit.marked.as_ref()?;
-        let mut body = self.edited_body()?.clone();
+        // A shape with no text body yet (a program that writes none): what is composed is drawn in the body the first typed text will give it (`give_text_body`, centred), so the composing text shows and has a place for the candidates (K0140 D8).
+        let mut body = self.edited_body().cloned().or_else(|| edit.cell.is_none().then(crate::shape_items::centred_body))?;
         let range = edit.range();
         body.splice(range.start, range.len(), marked);
         ime_formats(&mut body, range.start, marked, &edit.marked_clauses, word_box);
@@ -896,15 +930,11 @@ impl SlideEditor {
         if let (Some(range), Some(all)) = (range, self.edited_text()) {
             let offsets = utf16_offsets(&all);
             let (start, end) = (to_char(&offsets, range.start), to_char(&offsets, range.end));
-            // A range between a kanji and its variation selector (an IVS) takes the whole character.
+            // A range inside a character cluster (a kanji and its variation selector, an emoji family, a base and its combining mark) takes the whole cluster.
             let chars: Vec<char> = all.chars().collect();
             let (mut start, mut end) = (start.min(chars.len()), end.min(chars.len()));
-            while start > 0 && start < chars.len() && crate::render::rich_text::is_variation_selector(chars[start]) {
-                start -= 1;
-            }
-            while end > 0 && end < chars.len() && crate::render::rich_text::is_variation_selector(chars[end]) {
-                end += 1;
-            }
+            start = crate::render::rich_text::snap_back_to_cluster(&chars, start);
+            end = crate::render::rich_text::snap_on_to_cluster(&chars, end);
             if let Some(e) = self.text_editing_mut() {
                 e.anchor = start;
                 e.caret = end;
@@ -930,6 +960,17 @@ impl SlideEditor {
         }
         with_format!(self, box_edit_changed(self));
         cx.notify();
+    }
+
+    /// The text being composed is put in and the input method's session ends with it (K0140: the focus goes to another place, a click on the page, a panel, a button): the system's
+    /// input method keeps showing its candidates and carries what it composed on to the next place unless it is told. For what the app itself does to the editor; what the input method sends
+    /// (`input_unmark`) is its own end of the session. Deferred: the window is borrowed while the editor updates.
+    pub fn end_composing(&mut self, cx: &mut Context<Self>) {
+        let composing = self.text_editing().and_then(|e| e.marked.clone());
+        self.commit_marked(cx);
+        if composing.is_some() {
+            self.end_ime_session(composing, cx);
+        }
     }
 
     pub fn input_unmark(&mut self, cx: &mut Context<Self>) {
@@ -963,16 +1004,25 @@ pub struct CaretGeometry {
     pub selection: Vec<Bounds<Pixels>>,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The caret and selection, laid out as the text is drawn: each
     /// paragraph a line (long lines are not wrapped here yet), placed by
     /// the body's insets, vertical anchor and each paragraph's alignment.
     /// (Until the drawn text's positions are recorded by the renderer.)
     pub fn caret_geometry(&self, scale: f32) -> Option<CaretGeometry> {
-        use ibis_doc_model::{EMU_PER_POINT, LineSpacing, TextAlign, VerticalAnchor};
         let edit = self.text_editing()?;
         let shape = self.slide().shape(edit.shape)?;
         let body = shape.text_body()?;
+        let f = shape.frame;
+        let frame = Bounds::new(point(px(f.x as f32 * scale), px(f.y as f32 * scale)), size(px(f.width as f32 * scale), px(f.height as f32 * scale)));
+        self.text_geometry(body, frame, scale, edit.caret, edit.range())
+    }
+
+    /// Where the characters of `body` are, worked out from the body and its frame (`frame`, in the pixels the caller's rectangles are in; `scale`: pixels per EMU, which the insets and the font sizes are
+    /// in): the caret at character `caret` and the selection `range`. The ONE layout of a shape's text that is not read from what was painted (the painted positions are those of the frame before: an input
+    /// method asks where its text is as it is marked, before the next frame): for a slide's shape, a sheet's, and a document's (K0140 D8).
+    pub fn text_geometry(&self, body: &TextBody, frame: Bounds<Pixels>, scale: f32, caret_at: usize, range: Range<usize>) -> Option<CaretGeometry> {
+        use ibis_doc_model::{EMU_PER_POINT, LineSpacing, TextAlign, VerticalAnchor};
         let px_per_point = scale * EMU_PER_POINT as f32;
         // Each paragraph: (its text, its line height and space above, in px).
         let mut lines = Vec::new();
@@ -990,10 +1040,9 @@ impl SlideEditor {
             lines.push((p.text(), height, above, style, size, font, p.align.unwrap_or(body.style.align), p.margin_left, p.indent));
             total += height + above;
         }
-        let f = shape.frame;
-        let (left, top) = (f.x as f32 * scale, f.y as f32 * scale);
-        let inner_w = (f.width - body.insets.left - body.insets.right) as f32 * scale;
-        let inner_h = (f.height - body.insets.top - body.insets.bottom) as f32 * scale;
+        let (left, top) = (f32::from(frame.origin.x), f32::from(frame.origin.y));
+        let inner_w = f32::from(frame.size.width) - (body.insets.left + body.insets.right) as f32 * scale;
+        let inner_h = f32::from(frame.size.height) - (body.insets.top + body.insets.bottom) as f32 * scale;
         let x0 = left + body.insets.left as f32 * scale;
         let mut y = top + body.insets.top as f32 * scale
             + match body.anchor {
@@ -1001,7 +1050,6 @@ impl SlideEditor {
                 VerticalAnchor::Middle => ((inner_h - total) / 2.0).max(0.0),
                 VerticalAnchor::Bottom => (inner_h - total).max(0.0),
             };
-        let range = edit.range();
         let mut at = 0usize;
         let mut caret = None;
         let mut selection = Vec::new();
@@ -1019,8 +1067,8 @@ impl SlideEditor {
             };
             let x_of = |n: usize| start_x + offset + width(n);
             let end = at + chars.len();
-            if edit.caret >= at && edit.caret <= end && caret.is_none() {
-                caret = Some(Bounds::new(point(px(x_of(edit.caret - at)), px(y)), size(px(1.5), px(*height))));
+            if caret_at >= at && caret_at <= end && caret.is_none() {
+                caret = Some(Bounds::new(point(px(x_of(caret_at - at)), px(y)), size(px(1.5), px(*height))));
             }
             let (a, b) = (range.start.max(at), range.end.min(end));
             if a < b || (range.start <= at && range.end > end) {
@@ -1123,7 +1171,7 @@ impl SlideEditor {
         // Letters and digits, hiragana, katakana and kanji each make words.
         let class = |c: char| match c {
             '\n' => 0,
-            c if crate::render::rich_text::is_variation_selector(c) => 5,
+            c if crate::render::rich_text::is_cluster_extender(c) => 5,
             c if c.is_whitespace() => 1,
             '\u{3040}'..='\u{309F}' => 3,
             '\u{30A0}'..='\u{30FF}' | '\u{FF66}'..='\u{FF9F}' => 4,
@@ -1190,19 +1238,74 @@ impl SlideEditor {
         }
     }
 
+    /// The place of the text being composed for the input method's candidate window (`bounds_for_range`, K0140 D8): the rectangle of the character the input method asks about (`range`, in the UTF-16 units of the edited
+    /// text, the composing text in it), as the document's body gives it (`doc_bounds_for_range`: the candidates open under the clause that is being converted, not always under the end of the text); outside a composition, the caret.
+    /// The one function of every text being edited on a shape, a text box, a slide or a sheet.
+    pub fn composing_bounds(&self, range: Range<usize>) -> Option<Bounds<Pixels>> {
+        let edit = self.text_editing()?;
+        let Some(marked) = edit.marked.as_ref() else { return self.caret_bounds() };
+        let base = self.edited_text()?;
+        let offsets = utf16_offsets(&base);
+        let first = edit.range().start.min(offsets.len() - 1);
+        let (start_u, marked_u) = (offsets[first], marked.encode_utf16().count());
+        let index = if range.start <= start_u {
+            to_char(&offsets, range.start)
+        } else if range.start < start_u + marked_u {
+            let (mut units, mut chars) = (0, 0);
+            for c in marked.chars() {
+                if start_u + units >= range.start {
+                    break;
+                }
+                units += c.len_utf16();
+                chars += 1;
+            }
+            first + chars
+        } else {
+            first + marked.chars().count() + to_char(&offsets, range.start - marked_u).saturating_sub(first)
+        };
+        // What was painted gives the place (wrapped lines, turned text) when it is the painted text of this composition; before the next frame has painted it (an input method asks as it marks) the place is worked out
+        // by `text_geometry` from the composing text and its frame, the same for the three screens.
+        if let Some((Some(caret), _)) = self.caret_marks().map(|m| m.with_caret(index)).and_then(|m| m.polygons(true)) {
+            return Some(Self::quad_bounds(caret));
+        }
+        let (frame, scale) = self.edited_frame()?;
+        let body = self.composing_body(edit.shape)?;
+        let geometry = self.text_geometry(&body, frame, scale, index, 0..0)?;
+        Some(geometry.caret)
+    }
+
+    /// The frame of the shape being edited in the window and the pixels one EMU is: a slide's or a sheet's shape from the layout, a text box of a document from its page (`FormatEditor::box_edit_window_frame`).
+    pub fn edited_frame(&self) -> Option<(Bounds<Pixels>, f32)> {
+        if with_format!(self, box_edit_active(self)) {
+            return with_format!(self, box_edit_window_frame(self));
+        }
+        let layout = self.slide_layout()?;
+        let shape = self.slide().shape(self.text_editing()?.shape)?;
+        let f = shape.frame;
+        let s = layout.scale;
+        Some((Bounds::new(layout.origin + point(px(f.x as f32 * s), px(f.y as f32 * s)), size(px(f.width as f32 * s), px(f.height as f32 * s))), s))
+    }
+
+    /// The rectangle around a (perhaps turned) four-cornered caret.
+    fn quad_bounds(caret: [(f32, f32); 4]) -> Bounds<Pixels> {
+        let xs = caret.map(|p| p.0);
+        let ys = caret.map(|p| p.1);
+        let (l, r) = (xs.iter().copied().fold(f32::MAX, f32::min), xs.iter().copied().fold(f32::MIN, f32::max));
+        let (t, b) = (ys.iter().copied().fold(f32::MAX, f32::min), ys.iter().copied().fold(f32::MIN, f32::max));
+        Bounds::new(point(px(l), px(t)), size(px(r - l), px(b - t)))
+    }
+
     /// The caret in the window (for the input method's candidate window).
     pub fn caret_bounds(&self) -> Option<Bounds<Pixels>> {
         if let Some((Some(caret), _)) = self.caret_marks().and_then(|m| m.polygons(true)) {
             // Around the (perhaps turned) caret.
-            let xs = caret.map(|p| p.0);
-            let ys = caret.map(|p| p.1);
-            let (l, r) = (xs.iter().copied().fold(f32::MAX, f32::min), xs.iter().copied().fold(f32::MIN, f32::max));
-            let (t, b) = (ys.iter().copied().fold(f32::MAX, f32::min), ys.iter().copied().fold(f32::MIN, f32::max));
-            return Some(Bounds::new(point(px(l), px(t)), size(px(r - l), px(b - t))));
+            return Some(Self::quad_bounds(caret));
         }
-        let layout = self.slide_layout()?;
-        let g = self.caret_geometry(layout.scale)?;
-        Some(Bounds::new(layout.origin + g.caret.origin, g.caret.size))
+        // Before the text has been painted: worked out from the text and the frame (`text_geometry`).
+        let edit = self.text_editing()?;
+        let (frame, scale) = self.edited_frame()?;
+        let body = self.edited_body().cloned().or_else(|| edit.cell.is_none().then(crate::shape_items::centred_body))?;
+        Some(self.text_geometry(&body, frame, scale, edit.caret, edit.range())?.caret)
     }
 }
 
@@ -1219,6 +1322,11 @@ pub struct CaretMarks {
 }
 
 impl CaretMarks {
+    /// These marks with the caret at character `index` and nothing selected (the rectangle of a character asked by the input method).
+    fn with_caret(&self, index: usize) -> CaretMarks {
+        CaretMarks { positions: self.positions.clone(), lengths: self.lengths.clone(), caret: Some(index), selection: 0..0 }
+    }
+
     /// These marks with characters `range` as the selection and no caret (for the rectangles of a word).
     pub fn with_selection(&self, range: Range<usize>) -> CaretMarks {
         CaretMarks { positions: self.positions.clone(), lengths: self.lengths.clone(), caret: None, selection: range }
@@ -1263,6 +1371,13 @@ impl CaretMarks {
             "down" => total,
             _ => return None,
         })
+    }
+
+    /// Whether the paragraph that has the character `caret` runs from right to left (its base direction, `a:pPr/@rtl`).
+    pub(crate) fn paragraph_rtl(&self, caret: usize) -> bool {
+        let Some(list) = self.painted() else { return false };
+        let starts: Vec<usize> = self.lengths.iter().scan(0, |at, n| { let s = *at; *at += n + 1; Some(s) }).collect();
+        starts.iter().rposition(|&s| s <= caret).is_some_and(|n| list[n].rtl)
     }
 
     /// `rects` in the window: each a four-cornered polygon (turned with the
@@ -1316,16 +1431,38 @@ impl CaretMarks {
                         continue;
                     }
                     let end_of = |i: usize| p.chars.get(i).map_or(line.x, |c| c.x + c.advance);
-                    let (xa, mut xb) = if s < e {
-                        (p.chars[s].x, end_of(e - 1))
+                    // The drawn pieces of the selected characters: characters next to each other as drawn are one rectangle, so a selection
+                    // across right to left and left to right text is the rectangles of its pieces (K0129 T71).
+                    let mut pieces: Vec<(f32, f32)> = Vec::new();
+                    if s < e && !p.rtl && !p.chars[s..e].iter().any(|c| c.rtl) {
+                        pieces.push((p.chars[s].x, end_of(e - 1)));
+                    } else if s < e {
+                        let mut spans: Vec<(f32, f32)> = p.chars[s..e].iter().map(|c| (c.x, c.x + c.advance)).collect();
+                        spans.sort_by(|a, b| a.0.total_cmp(&b.0));
+                        for (l, r) in spans {
+                            match pieces.last_mut() {
+                                Some(last) if l <= last.1 + 0.5 => last.1 = last.1.max(r),
+                                _ => pieces.push((l, r)),
+                            }
+                        }
                     } else {
-                        let x = if line.end > line.start { end_of(line.end - 1) } else { line.x };
-                        (x, x)
-                    };
-                    if at_end {
-                        xb += line.height * 0.25;
+                        let x = if line.end > line.start { if p.rtl { p.chars[line.end - 1].x } else { end_of(line.end - 1) } } else { line.x };
+                        pieces.push((x, x));
                     }
-                    selection.push(Bounds::new(point(px(xa), px(line.top)), size(px((xb - xa).max(1.0)), px(line.height))));
+                    if at_end {
+                        // The paragraph's end mark is at the end of the line as the paragraph runs (the left of a right to left paragraph).
+                        let extra = line.height * 0.25;
+                        if p.rtl {
+                            let first = pieces.first_mut().unwrap();
+                            first.0 -= extra;
+                        } else {
+                            let last = pieces.last_mut().unwrap();
+                            last.1 += extra;
+                        }
+                    }
+                    for (xa, xb) in pieces {
+                        selection.push(Bounds::new(point(px(xa), px(line.top)), size(px((xb - xa).max(1.0)), px(line.height))));
+                    }
                 }
             }
         }
@@ -1338,7 +1475,7 @@ impl CaretMarks {
 fn word_class(c: char) -> u8 {
     match c {
         // A variation selector belongs to the character before it.
-        c if crate::render::rich_text::is_variation_selector(c) => 4,
+        c if crate::render::rich_text::is_cluster_extender(c) => 4,
         c if c.is_whitespace() => 0,
         '\u{3041}'..='\u{309f}' => 2,
         '\u{30a0}'..='\u{30ff}' | '\u{ff66}'..='\u{ff9f}' => 3,
@@ -1348,28 +1485,44 @@ fn word_class(c: char) -> u8 {
     }
 }
 
+/// The word class of each character (K0121 F05): that of the base of its character cluster, so that a word runs on over an IVS, a combining mark, a ZWJ emoji or a flag
+/// (the selectors and marks are no word of their own) and a caret that moves by words never stops inside a cluster.
+// limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
+fn cluster_classes(chars: &[char]) -> Vec<u8> {
+    let mut classes = Vec::with_capacity(chars.len());
+    let mut at = 0;
+    while at < chars.len() {
+        let end = crate::render::rich_text::next_cluster_boundary(chars, at).max(at + 1);
+        let class = word_class(chars[at]);
+        classes.extend(std::iter::repeat_n(class, end - at));
+        at = end;
+    }
+    classes
+}
+
 /// Where the caret goes from `from` by a word: to the end of the next one (`forward`), or the start of
 /// the previous one, over the spaces before it.
 pub fn word_boundary(chars: &[char], from: usize, forward: bool) -> usize {
     let n = chars.len();
+    let cls = cluster_classes(chars);
     let mut i = from.min(n);
     if forward {
-        while i < n && word_class(chars[i]) == 0 {
+        while i < n && cls[i] == 0 {
             i += 1;
         }
         if i < n {
-            let class = word_class(chars[i]);
-            while i < n && word_class(chars[i]) == class {
+            let class = cls[i];
+            while i < n && cls[i] == class {
                 i += 1;
             }
         }
     } else {
-        while i > 0 && word_class(chars[i - 1]) == 0 {
+        while i > 0 && cls[i - 1] == 0 {
             i -= 1;
         }
         if i > 0 {
-            let class = word_class(chars[i - 1]);
-            while i > 0 && word_class(chars[i - 1]) == class {
+            let class = cls[i - 1];
+            while i > 0 && cls[i - 1] == class {
                 i -= 1;
             }
         }
@@ -1382,15 +1535,16 @@ pub fn word_boundary(chars: &[char], from: usize, forward: bool) -> usize {
 /// character classes' here).
 pub fn word_start(chars: &[char], from: usize, forward: bool) -> usize {
     let n = chars.len();
+    let cls = cluster_classes(chars);
     let mut i = from.min(n);
     if forward {
         if i < n {
-            let class = word_class(chars[i]);
-            while i < n && word_class(chars[i]) == class && class != 0 {
+            let class = cls[i];
+            while i < n && cls[i] == class && class != 0 {
                 i += 1;
             }
         }
-        while i < n && word_class(chars[i]) == 0 {
+        while i < n && cls[i] == 0 {
             i += 1;
         }
         i
@@ -1520,5 +1674,34 @@ mod autolink_tests {
         for not in ["example", "http://", "www.", "a@b", "@example.com", "100.5", "日本語.jp"] {
             assert_eq!(autolink_target(not), None, "{not}");
         }
+    }
+}
+
+#[cfg(test)]
+mod k0121_f05_tests {
+    use super::{word_boundary, word_start};
+    use crate::render::rich_text::{next_cluster_boundary, prev_cluster_boundary};
+
+    /// K0121 F05: a caret that moves by words (Ctrl+arrows, and the ends of a double-click word, `word_boundary`) never stops inside a character cluster, and a word runs on over the
+    /// marks and selectors of its characters.
+    #[test]
+    fn word_moves_never_stop_inside_a_cluster() {
+        let samples = [
+            "\u{845B}\u{E0100}", "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}\u{200D}\u{1F466}", "\u{1F1EF}\u{1F1F5}", "1\u{FE0F}\u{20E3}", "e\u{301}", "\u{304B}\u{3099}", "\u{1F44D}\u{1F3FD}",
+        ];
+        for sample in samples {
+            let text: Vec<char> = format!("ab {sample}cd {sample} {sample}{sample}").chars().collect();
+            let on_boundary = |i: usize| i == 0 || i >= text.len() || next_cluster_boundary(&text, prev_cluster_boundary(&text, i)) == i;
+            for from in (0..=text.len()).filter(|&i| on_boundary(i)) {
+                for forward in [true, false] {
+                    for to in [word_boundary(&text, from, forward), word_start(&text, from, forward)] {
+                        assert!(on_boundary(to), "{sample:?}: from {from} {forward} to {to} is inside a cluster");
+                    }
+                }
+            }
+        }
+        // A word runs on over a combining mark: "é" and "abc" are one.
+        let text: Vec<char> = "e\u{301}abc d".chars().collect();
+        assert_eq!(word_boundary(&text, 0, true), 5);
     }
 }

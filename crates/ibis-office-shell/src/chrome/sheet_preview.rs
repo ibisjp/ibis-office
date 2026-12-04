@@ -5,6 +5,7 @@
 use super::*;
 use ibis_doc_model::{CellKind, CellStyle, CellValue, EMU_PER_POINT, EmuRect, Sheet, SheetCell};
 use std::sync::Arc;
+// limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
 pub fn sheet_preview(
     id: &'static str,
     fields: &[String],

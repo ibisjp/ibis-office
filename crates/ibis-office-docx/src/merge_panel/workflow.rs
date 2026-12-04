@@ -196,7 +196,7 @@ fn heading(key: &str) -> Div {
         .child(tr(key))
 }
 #[ibis_office_macros::editor_ext(Workflow)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn sort_merge_table(&mut self, field: usize, cx: &mut Context<Self>) {
         if let Some(m) = self.doc_state_mut().and_then(|s| s.merge.as_mut()) {
             let ascending = !m.table_sort.is_some_and(|(j, a)| j == field && a);
@@ -455,19 +455,19 @@ impl SlideEditor {
                                 let m=e.doc_state_mut().unwrap().merge.as_mut().unwrap();m.kind_draft=Some(value);m.replace_body_ack=false;
                                 if !matches!(value,"envelopes"|"mailingLabels"){e.set_mail_merge_type(Some(value),cx);}cx.notify();
                             }).into()).collect();
-                            chrome::Dropdown::from_entries("merge-kind",label,entries,true,0,&cx.weak_entity()).into_any_element()
+                            chrome::dropdown_row("", chrome::Dropdown::from_entries("merge-kind",label,entries,true,0,&cx.weak_entity()))
                         },
                     );
                 if m.kind_draft.is_some_and(|k|matches!(k,"envelopes"|"mailingLabels")){
                     if m.kind_draft==Some("envelopes"){
                         let entries=EnvelopePreset::ALL.into_iter().map(|p|chrome::MenuItem::new("merge.envelope.preset",p.label()).on(move|e,_,cx|{e.doc_state_mut().unwrap().merge.as_mut().unwrap().envelope_preset=p;cx.notify();}).into()).collect();
-                        body=body.child(chrome::Dropdown::from_entries("merge-envelope-preset",m.envelope_preset.label(),entries,true,0,&cx.weak_entity()).into_any_element()).child(text_field(&m.sender_field).full_width());
+                        body=body.child(chrome::dropdown_row("", chrome::Dropdown::from_entries("merge-envelope-preset",m.envelope_preset.label(),entries,true,0,&cx.weak_entity()))).child(chrome::text_field_row(tr("docx.merge-panel.sender-address"), text_field(&m.sender_field).full_width()));
                     }else{
                         let entries=LabelPreset::ALL.into_iter().map(|p|chrome::MenuItem::new("merge.label.preset",p.label()).on(move|e,_,cx|{e.doc_state_mut().unwrap().merge.as_mut().unwrap().label_preset=p;cx.notify();}).into()).collect();
-                        body=body.child(chrome::Dropdown::from_entries("merge-label-preset",m.label_preset.label(),entries,true,0,&cx.weak_entity()).into_any_element());
+                        body=body.child(chrome::dropdown_row("", chrome::Dropdown::from_entries("merge-label-preset",m.label_preset.label(),entries,true,0,&cx.weak_entity())));
                     }
                     body=body.child(note("merge.review.replace-warning"))
-                        .child(chrome::checkbox_button("merge-inline-replace-ack",tr("merge.review.replace-ack"),m.replace_body_ack,false,cx.listener(|e,_,_,cx|{let m=e.doc_state_mut().unwrap().merge.as_mut().unwrap();m.replace_body_ack=!m.replace_body_ack;cx.notify();})))
+                        .child(chrome::checkbox_row("", [chrome::checkbox_button("merge-inline-replace-ack",tr("merge.review.replace-ack"),m.replace_body_ack,false,cx.listener(|e,_,_,cx|{let m=e.doc_state_mut().unwrap().merge.as_mut().unwrap();m.replace_body_ack=!m.replace_body_ack;cx.notify();}))]))
                         .child(action_button("merge-inline-kind-apply").disabled(!m.replace_body_ack).label(tr("merge.review.replace-action")).on_click(cx.listener(|e,_,_,cx|{e.apply_merge_kind_review(cx);if let Some(m)=e.doc_state_mut().and_then(|s|s.merge.as_mut()){m.kind_draft=None;}})));
                 }
                 if m.records.is_empty() {
@@ -673,7 +673,7 @@ impl SlideEditor {
                 .child(heading("merge.flow.output-title"))
                 .child(note("merge.flow.output-help"))
                 .child(tf("merge.flow.target-count", &[("n", &count.to_string())]))
-                .children(
+                .child(chrome::radio_group_row("",
                     [
                         (MergeOutput::Document, "merge.flow.document"),
                         (MergeOutput::Pdf, "merge.flow.pdf"),
@@ -695,7 +695,7 @@ impl SlideEditor {
                             }),
                         )
                     }),
-                )
+                ))
                 .into_any_element(),
         };
         let index = MergeStep::ALL.iter().position(|&s| s == step).unwrap_or(0);
@@ -738,6 +738,25 @@ impl SlideEditor {
             footer,
         ))
     }
+    /// The merge's dialogs from the bottom: the recipients' list is under the dialogs it opens (the row editor, the filter, the columns, the import; K0134 P-08, P-09, P-30),
+    /// which are its children (`Format::extra_dialogs` draws the last over the rest).
+    pub(crate) fn merge_workflow_dialogs(&mut self, cx: &mut Context<Self>) -> Vec<(SidebarPanel, &'static str, crate::shell::chrome::HeldChrome)> {
+        let Some(m) = self.merge_state() else { return Vec::new() };
+        if !m.visible {
+            return Vec::new();
+        }
+        let recipients_below = if m.row_editor.is_some() {
+            m.dialog == Some(MergeDialog::Recipients)
+        } else {
+            matches!(m.dialog, Some(MergeDialog::Filter | MergeDialog::Columns | MergeDialog::Import)) && m.dialog_return == Some(MergeDialog::Recipients)
+        };
+        let mut dialogs = Vec::new();
+        if recipients_below {
+            dialogs.extend(self.review_recipient_dialog(cx).map(|p| (p, "merge_recipients", crate::shell::chrome::HeldChrome::take())));
+        }
+        dialogs.extend(self.merge_workflow_dialog(cx).map(|(p, key)| (p, key, crate::shell::chrome::HeldChrome::take())));
+        dialogs
+    }
     pub(crate) fn merge_workflow_dialog(
         &mut self,
         cx: &mut Context<Self>,
@@ -777,10 +796,7 @@ impl SlideEditor {
                         )
                     }))
                     .child(
-                        h_flex()
-                            .gap_2()
-                            .child(text_field(&m.new_field).full_width())
-                            .child(
+                        chrome::control_action_row("", text_field(&m.new_field).full_width(), [
                                 action_button("merge-add-field")
                                     .label(tr("docx.merge-panel.add-field"))
                                     .on_click(cx.listener(|e, _, w, cx| {
@@ -793,7 +809,7 @@ impl SlideEditor {
                                             .to_string();
                                         e.add_merge_field(&name, w, cx);
                                     })),
-                            ),
+                        ]),
                     )
                     .child(note("merge.flow.recipient-draft"));
                 (
@@ -808,7 +824,7 @@ impl SlideEditor {
                     .p_3()
                     .gap_3()
                     .child(note("merge.flow.filter-simple-help"))
-                    .children(m.fields.iter().enumerate().map(|(i, f)| {
+                    .child(chrome::radio_group_row("", m.fields.iter().enumerate().map(|(i, f)| {
                         radio_button(
                             ("merge-filter-field", i),
                             m.filter_column == i,
@@ -824,7 +840,7 @@ impl SlideEditor {
                                 cx.notify();
                             }),
                         )
-                    }))
+                    })))
                     .child(
                         chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic)
                             .child(
@@ -864,7 +880,7 @@ impl SlideEditor {
                                 )),
                             ),
                     )
-                    .child(text_field(&m.filter_field).full_width());
+                    .child(chrome::text_field_row("", text_field(&m.filter_field).full_width()));
                 (
                     "merge_filter",
                     "merge.flow.filter",
@@ -908,7 +924,7 @@ impl SlideEditor {
                     .gap_3()
                     .child(note("merge.flow.condition-help"))
                     .child(note("merge.flow.condition-field"))
-                    .children(m.fields.iter().enumerate().map(|(i, f)| {
+                    .child(chrome::radio_group_row("", m.fields.iter().enumerate().map(|(i, f)| {
                         radio_button(
                             ("merge-condition-field", i),
                             m.condition_column == i,
@@ -921,13 +937,10 @@ impl SlideEditor {
                                 cx.notify();
                             }),
                         )
-                    }))
-                    .child(note("merge.flow.equals"))
-                    .child(text_field(&m.condition_value).full_width())
-                    .child(note("merge.flow.yes"))
-                    .child(text_field(&m.condition_yes).full_width())
-                    .child(note("merge.flow.no"))
-                    .child(text_field(&m.condition_no).full_width());
+                    })))
+                    .child(chrome::text_field_row(tr("merge.flow.equals"), text_field(&m.condition_value).full_width()))
+                    .child(chrome::text_field_row(tr("merge.flow.yes"), text_field(&m.condition_yes).full_width()))
+                    .child(chrome::text_field_row(tr("merge.flow.no"), text_field(&m.condition_no).full_width()));
                 (
                     "merge_condition",
                     "merge.flow.condition",
@@ -1006,7 +1019,7 @@ impl SlideEditor {
                             crate::shell::chrome::ActionDefinition::new("merge-mapping-ok", tr("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary)
                                 .on_click(cx.listener(|e, _, _, cx| {
                                     let map = e.merge_state().unwrap().mapping_draft.clone();
-                                    e.run_flow(vec![FlowCommand::SetMailMergeFieldMap(map)], cx);
+                                    crate::document_values::APPLY_MERGE_FIELD_MAP.run(e, vec![FlowCommand::SetMailMergeFieldMap(map)], cx);
                                     e.sync_merge_preview(cx);
                                     e.finish_merge_task(cx);
                                 })),
@@ -1032,7 +1045,7 @@ impl SlideEditor {
                                 .text_sm()
                                 .child(tr("merge.review.replace-warning")),
                         )
-                        .child(chrome::checkbox_button(
+                        .child(chrome::checkbox_row("", [chrome::checkbox_button(
                             "merge-replace-ack",
                             tr("merge.review.replace-ack"),
                             m.replace_body_ack,
@@ -1042,9 +1055,9 @@ impl SlideEditor {
                                 m.replace_body_ack = !m.replace_body_ack;
                                 cx.notify();
                             }),
-                        ))
+                        )]))
                     })
-                    .children(
+                    .child(chrome::radio_group_row("",
                         [
                             ("docx.merge-panel.type-letters", "formLetters"),
                             ("docx.merge-panel.type-envelopes", "envelopes"),
@@ -1071,10 +1084,10 @@ impl SlideEditor {
                                 }),
                             )
                         }),
-                    )
+                    ))
                     .when(kind == Some("envelopes"), |d| {
                         d.child(note("docx.merge-panel.envelope-setup"))
-                            .child(h_flex().gap_1().flex_wrap().children(
+                            .child(chrome::radio_group_row("",
                                 EnvelopePreset::ALL.into_iter().enumerate().map(|(i, p)| {
                                     radio_button(("merge-env-preset", i),m.envelope_preset == p,false,p.label(),cx.listener(move |e, _, _, cx| {
                                             e.doc_state_mut()
@@ -1087,11 +1100,11 @@ impl SlideEditor {
                                         }))
                                 }),
                             ))
-                            .child(text_field(&m.sender_field).full_width())
+                            .child(chrome::text_field_row(tr("docx.merge-panel.sender-address"), text_field(&m.sender_field).full_width()))
                     })
                     .when(kind == Some("mailingLabels"), |d| {
                         d.child(note("docx.merge-panel.label-setup")).child(
-                            h_flex().gap_1().flex_wrap().children(
+                            chrome::radio_group_row("",
                                 LabelPreset::ALL.into_iter().enumerate().map(|(i, p)| {
                                     radio_button(("merge-lbl-preset", i),m.label_preset == p,false,p.label(),cx.listener(move |e, _, _, cx| {
                                             e.doc_state_mut()
@@ -1130,7 +1143,7 @@ impl SlideEditor {
                     .child(self.review_output_summary(cx))
                     .when(m.output == MergeOutput::Document, |d| {
                         d.child(note("merge.flow.combine"))
-                            .child(radio_button(
+                            .child(crate::shell::chrome::radio_group_row("", vec![(radio_button(
                                 "merge-one-file",
                                 !m.separate,
                                 false,
@@ -1140,8 +1153,7 @@ impl SlideEditor {
                                         false;
                                     cx.notify();
                                 }),
-                            ))
-                            .child(radio_button(
+                            )).into_any_element(), (radio_button(
                                 "merge-separate-file",
                                 m.separate,
                                 false,
@@ -1151,10 +1163,10 @@ impl SlideEditor {
                                         true;
                                     cx.notify();
                                 }),
-                            ))
+                            )).into_any_element()]))
                     })
                     .child(note("merge.review.output-range"))
-                    .children(
+                    .child(chrome::radio_group_row("",
                         [
                             (MergePrintRange::All, "docx.merge-panel.range-all"),
                             (MergePrintRange::Current, "docx.merge-panel.range-current"),
@@ -1175,33 +1187,28 @@ impl SlideEditor {
                                 cx.listener(move |e, _, _, cx| e.set_merge_print_range(r, cx)),
                             )
                         }),
-                    )
+                    ))
                     .when(matches!(m.print_range, MergePrintRange::FromTo(..)), |d| {
                         d.child(
-                            h_flex()
-                                .gap_2()
-                                .flex_wrap()
-                                .child(
-                                    text_field(&m.print_from_field).spinner(
-                                        "merge-print-from",
-                                        chrome::SpinnerSpec::new(1.)
-                                            .range(1., m.selected().len().max(1) as f32)
-                                            .integer_only(),
-                                        cx,
-                                        |_, _, _, _| {},
-                                    ),
-                                )
-                                .child(div().child("–"))
-                                .child(
-                                    text_field(&m.print_to_field).spinner(
-                                        "merge-print-to",
-                                        chrome::SpinnerSpec::new(1.)
-                                            .range(1., m.selected().len().max(1) as f32)
-                                            .integer_only(),
-                                        cx,
-                                        |_, _, _, _| {},
-                                    ),
-                                ),
+                            chrome::inline_row("", [
+                                text_field(&m.print_from_field).spinner(
+                                    "merge-print-from",
+                                    chrome::SpinnerSpec::new(1., 2)
+                                        .range(1., m.selected().len().max(1) as f32)
+                                        .integer_only(),
+                                    cx,
+                                    |_, _, _, _| {},
+                                ).into_any_element(),
+                                div().child("–").into_any_element(),
+                                text_field(&m.print_to_field).spinner(
+                                    "merge-print-to",
+                                    chrome::SpinnerSpec::new(1., 2)
+                                        .range(1., m.selected().len().max(1) as f32)
+                                        .integer_only(),
+                                    cx,
+                                    |_, _, _, _| {},
+                                ).into_any_element(),
+                            ]),
                         )
                     })
                     .child(note("merge.flow.output-location"));

@@ -8,7 +8,7 @@ use gpui_kit::*;
 use crate::palette::rgb;
 use ibis_doc_model::{Command, FontAlign, LineSpacing, ParagraphFormat, ShapeId, ShapeKind, SlideId, TextBody};
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -35,9 +35,9 @@ fn signed_amount(value: &str, scale: f64, max: f64) -> Option<i64> {
 const LABEL_SCALE: f32 = 1.5;
 const DROPDOWN_SCALE: f32 = 1.5;
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_paragraph_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.commit_marked(cx);
+        self.end_composing(cx);
         let (targets, paragraph) = if let Some(edit) = self.text_editing() {
             let range = edit.range();
             let Some(body) = self.edited_body() else { return };
@@ -185,12 +185,12 @@ impl SlideEditor {
             // The values are applied with 適用, so ▲▼ only change the field.
             use crate::chrome::SpinnerSpec;
             let spec = match i {
-                0 if mode == Mode::Points => SpinnerSpec::new(1.0).range(0.0, 4000.0),
-                0 => SpinnerSpec::new(0.1).range(0.0, 10.0),
-                1 | 2 => SpinnerSpec::new(6.0).range(0.0, 4000.0),
-                3 => SpinnerSpec::new(1.0).range(0.0, 4032.0),
-                4 => SpinnerSpec::new(1.0).range(-4032.0, 4032.0),
-                _ => SpinnerSpec::new(1.0).range(1.0, 9999.0).integer_only(),
+                0 if mode == Mode::Points => SpinnerSpec::new(1.0, 6).range(0.0, 4000.0),
+                0 => SpinnerSpec::new(0.1, 4).range(0.0, 10.0),
+                1 | 2 => SpinnerSpec::new(6.0, 6).range(0.0, 4000.0),
+                3 => SpinnerSpec::new(1.0, 6).range(0.0, 4032.0),
+                4 => SpinnerSpec::new(1.0, 6).range(-4032.0, 4032.0),
+                _ => SpinnerSpec::new(1.0, 4).range(1.0, 9999.0).integer_only(),
             };
             let mut field = crate::chrome::text_field(&field).spinner(format!("pptx-paragraph-field-{i}"), spec, cx, |_, _, _, _| {});
             if (i == 0 && mode == Mode::Points) || (1..=4).contains(&i) { field = field.unit("pt", px(24.)); }

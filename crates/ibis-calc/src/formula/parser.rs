@@ -12,6 +12,13 @@ use crate::value::CellError;
 
 /// The last row and column of a worksheet (0-based).
 pub const MAX_ROW: u32 = 1_048_575;
+/// Excel's limit on how deep a formula nests (parentheses, function arguments, array constants, a chain of unary signs): 64 levels
+/// (support.microsoft.com, "Excel specifications and limits"). A formula nested deeper does not parse (`#NAME?` in the cell): a damaged file
+/// with 100,000 `(` takes a frame of the stack for each, and overflows it.
+pub const MAX_FORMULA_NESTING: usize = 64;
+/// Excel's limit on the length of a formula: 8,192 characters (same page). A longer text does not parse: `1+1+1+...` with 100,000 terms
+/// makes a tree 100,000 deep that the evaluation and the drop of it walk with the stack.
+pub const MAX_FORMULA_LENGTH: usize = 8192;
 pub const MAX_COLUMN: u32 = 16_383;
 
 /// One corner of a reference: a row and a column (0-based), each fixed
@@ -105,6 +112,26 @@ pub enum Expr {
     Implicit(Box<Expr>),
 }
 
+impl Expr {
+    /// The operands of a chain of binary operators on the left (`1+2*3-4`: the left side of the outermost is the chain), in order, innermost first.
+    /// Walks the chain with a list: a formula of 8,192 characters is a tree 4,000 deep, too deep for a function that calls itself on a small stack.
+    /// `None` when this is not a binary operation.
+    // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+    pub fn binary_operands(&self) -> Option<Vec<&Expr>> {
+        let Expr::Binary(_, first, right) = self else { return None };
+        let mut left: &Expr = first;
+        let mut rights = vec![&**right];
+        while let Expr::Binary(_, a, b) = left {
+            rights.push(&**b);
+            left = a;
+        }
+        let mut out = Vec::with_capacity(rights.len() + 1);
+        out.push(left);
+        out.extend(rights.into_iter().rev());
+        Some(out)
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ParseError {
     pub at: usize,
@@ -119,18 +146,29 @@ impl std::fmt::Display for ParseError {
 
 /// Parse a formula (without the leading `=`).
 pub fn parse(text: &str) -> Result<Expr, ParseError> {
+    check_length(text)?;
     parse_with_implicit_spans(text).map(|(expr, _)| expr)
 }
 
+fn check_length(text: &str) -> Result<(), ParseError> {
+    // Every character is at most 4 bytes: only count the characters of a text that could be too long.
+    if text.len() > MAX_FORMULA_LENGTH && text.chars().count() > MAX_FORMULA_LENGTH {
+        return Err(ParseError { at: MAX_FORMULA_LENGTH, message: "数式が長すぎます（8192 文字まで）".into() });
+    }
+    Ok(())
+}
+
 pub(super) fn implicit_spans(text: &str) -> Result<Vec<(usize, usize)>, ParseError> {
+    check_length(text)?;
     parse_with_implicit_spans(text).map(|(_, spans)| spans)
 }
 
 /// Where the trim operators `.:.` `.:` `:.` are in a formula: (start of the left operand, start and end of the operator,
 /// end of the right operand, the operator), in the order the parser meets them (the inner one of a chain first).
 pub(super) fn trim_spans(text: &str) -> Result<Vec<(usize, usize, usize, usize, Op)>, ParseError> {
+    check_length(text)?;
     let tokens = tokenize(text).map_err(|e| ParseError { at: e.at, message: e.message.to_string() })?;
-    let mut p = Parser { tokens, i: 0, end: text.len(), implicit_spans: Vec::new(), trim_spans: Vec::new() };
+    let mut p = Parser::new(tokens, text.len());
     if p.tokens.is_empty() {
         return Err(ParseError { at: 0, message: "数式がありません".into() });
     }
@@ -143,7 +181,7 @@ pub(super) fn trim_spans(text: &str) -> Result<Vec<(usize, usize, usize, usize, 
 
 fn parse_with_implicit_spans(text: &str) -> Result<(Expr, Vec<(usize, usize)>), ParseError> {
     let tokens = tokenize(text).map_err(|e| ParseError { at: e.at, message: e.message.to_string() })?;
-    let mut p = Parser { tokens, i: 0, end: text.len(), implicit_spans: Vec::new(), trim_spans: Vec::new() };
+    let mut p = Parser::new(tokens, text.len());
     if p.tokens.is_empty() {
         return Err(ParseError { at: 0, message: "数式がありません".into() });
     }
@@ -154,15 +192,95 @@ fn parse_with_implicit_spans(text: &str) -> Result<(Expr, Vec<(usize, usize)>), 
     Ok((e, p.implicit_spans))
 }
 
+/// What an operand is wanted as, for where Excel shows `@` in a formula it keeps as a plain (not dynamic array) one (`legacy_at_positions`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) enum Want {
+    /// One value: a range here is intersected with the cell's row or column (the `@`).
+    Value,
+    /// A range or array as it is (SUM's arguments, a branch of IF).
+    Range,
+    /// Calculated as an array (SUMPRODUCT's arguments and what is in them).
+    Array,
+}
+
+/// A range or array operand that may need an `@` before it.
+pub(super) struct AtMark {
+    pub start: usize,
+    pub want: Want,
+    /// The defined name it is (it is a range only when the name stands for one).
+    pub name: Option<String>,
+    /// How many functions' arguments it is in.
+    depth: usize,
+}
+
 struct Parser {
     tokens: Vec<Spanned>,
     i: usize,
     end: usize,
     implicit_spans: Vec<(usize, usize)>,
     trim_spans: Vec<(usize, usize, usize, usize, Op)>,
+    want: Want,
+    depth: usize,
+    /// How many `expr` and `unary` are open now (against [`MAX_FORMULA_NESTING`]).
+    nest: usize,
+    marks: Vec<AtMark>,
 }
 
 impl Parser {
+    fn new(tokens: Vec<Spanned>, end: usize) -> Self {
+        Parser { tokens, i: 0, end, implicit_spans: Vec::new(), trim_spans: Vec::new(), want: Want::Value, depth: 0, nest: 0, marks: Vec::new() }
+    }
+
+    /// The operands of an operator: one value each (inside an array calculation they stay arrays).
+    fn operand_want(&self) -> Want {
+        if self.want == Want::Array { Want::Array } else { Want::Value }
+    }
+
+    /// An operator was met: the marks of the operand just parsed (at this function depth) are values.
+    fn operand_marks_are_values(&mut self, from: usize) {
+        let (depth, keep) = (self.depth, self.want == Want::Array);
+        for m in &mut self.marks[from..] {
+            if m.depth == depth && m.want != Want::Array && !keep {
+                m.want = Want::Value;
+            }
+        }
+    }
+
+    /// Parse an operand of an operator (one value wanted).
+    fn operand(&mut self, parse: fn(&mut Self) -> Result<Expr, ParseError>) -> Result<Expr, ParseError> {
+        let want = self.operand_want();
+        self.operand_as(want, parse)
+    }
+
+    fn operand_as(&mut self, want: Want, parse: fn(&mut Self) -> Result<Expr, ParseError>) -> Result<Expr, ParseError> {
+        let saved = std::mem::replace(&mut self.want, want);
+        let e = parse(self);
+        self.want = saved;
+        e
+    }
+
+    /// A range or array operand begins at `start`: remember it when it is more than one cell.
+    fn mark(&mut self, start: usize, e: &Expr) {
+        let multi = match e {
+            // A 3-D reference (`Sheet1:Sheet2!A1`) is more than one cell even when it is one cell on each sheet.
+            Expr::Ref(r) => !r.is_cell() || r.sheet.as_ref().is_some_and(|s| s.last.is_some()),
+            Expr::Spill(_) | Expr::Range(..) => true,
+            Expr::Array(rows) => rows.len() > 1 || rows.first().is_some_and(|r| r.len() > 1),
+            Expr::Structured { spec, .. } => !spec.contains('@') && !spec.to_lowercase().contains("#this row"),
+            Expr::Name { name, .. } if !name.starts_with('\u{0}') => true,
+            _ => false,
+        };
+        if multi {
+            let name = if let Expr::Name { name, .. } = e { Some(name.clone()) } else { None };
+            // The column of a table where one value is wanted is its cell in the formula's row: Excel writes `Tbl[@Qty]`, with the `@` inside the bracket.
+            let start = match e {
+                Expr::Structured { table, spec } if spec.strip_prefix('[').and_then(|s| s.strip_suffix(']')).is_some_and(|inner| !inner.is_empty() && !inner.contains(['[', ']', '#', ':', ',', '@'])) => start + table.len() + 1,
+                _ => start,
+            };
+            self.marks.push(AtMark { start, want: self.want, depth: self.depth, name });
+        }
+    }
+
     fn peek(&self) -> Option<&Token> {
         self.tokens.get(self.i).map(|s| &s.token)
     }
@@ -187,10 +305,22 @@ impl Parser {
     }
 
     fn expr(&mut self) -> Result<Expr, ParseError> {
-        self.comparison()
+        self.nested(Self::comparison)
+    }
+
+    /// Run one level of nesting, within [`MAX_FORMULA_NESTING`].
+    fn nested(&mut self, f: fn(&mut Self) -> Result<Expr, ParseError>) -> Result<Expr, ParseError> {
+        if self.nest >= MAX_FORMULA_NESTING {
+            return Err(self.error("数式の入れ子が深すぎます（64 段まで）"));
+        }
+        self.nest += 1;
+        let r = f(self);
+        self.nest -= 1;
+        r
     }
 
     fn comparison(&mut self) -> Result<Expr, ParseError> {
+        let from = self.marks.len();
         let mut left = self.concat()?;
         loop {
             let op = match self.peek() {
@@ -203,22 +333,26 @@ impl Parser {
                 _ => return Ok(left),
             };
             self.i += 1;
-            let right = self.concat()?;
+            self.operand_marks_are_values(from);
+            let right = self.operand(Self::concat)?;
             left = Expr::Binary(op, Box::new(left), Box::new(right));
         }
     }
 
     fn concat(&mut self) -> Result<Expr, ParseError> {
+        let from = self.marks.len();
         let mut left = self.additive()?;
         while self.peek() == Some(&Token::Op(Op::Concat)) {
             self.i += 1;
-            let right = self.additive()?;
+            self.operand_marks_are_values(from);
+            let right = self.operand(Self::additive)?;
             left = Expr::Binary(BinaryOp::Concat, Box::new(left), Box::new(right));
         }
         Ok(left)
     }
 
     fn additive(&mut self) -> Result<Expr, ParseError> {
+        let from = self.marks.len();
         let mut left = self.multiplicative()?;
         loop {
             let op = match self.peek() {
@@ -227,12 +361,14 @@ impl Parser {
                 _ => return Ok(left),
             };
             self.i += 1;
-            let right = self.multiplicative()?;
+            self.operand_marks_are_values(from);
+            let right = self.operand(Self::multiplicative)?;
             left = Expr::Binary(op, Box::new(left), Box::new(right));
         }
     }
 
     fn multiplicative(&mut self) -> Result<Expr, ParseError> {
+        let from = self.marks.len();
         let mut left = self.power()?;
         loop {
             let op = match self.peek() {
@@ -241,48 +377,78 @@ impl Parser {
                 _ => return Ok(left),
             };
             self.i += 1;
-            let right = self.power()?;
+            self.operand_marks_are_values(from);
+            let right = self.operand(Self::power)?;
             left = Expr::Binary(op, Box::new(left), Box::new(right));
         }
     }
 
     fn power(&mut self) -> Result<Expr, ParseError> {
+        let from = self.marks.len();
         let mut left = self.percent()?;
         while self.peek() == Some(&Token::Op(Op::Pow)) {
             self.i += 1;
-            let right = self.percent()?;
+            self.operand_marks_are_values(from);
+            let right = self.operand(Self::percent)?;
             left = Expr::Binary(BinaryOp::Pow, Box::new(left), Box::new(right));
         }
         Ok(left)
     }
 
     fn percent(&mut self) -> Result<Expr, ParseError> {
+        let from = self.marks.len();
         let mut e = self.unary()?;
+        let mut chain = 0usize;
         while self.peek() == Some(&Token::Op(Op::Percent)) {
+            chain += 1;
+            if chain > MAX_FORMULA_NESTING {
+                return Err(self.error("数式の入れ子が深すぎます（64 段まで）"));
+            }
             self.i += 1;
+            self.operand_marks_are_values(from);
             e = Expr::Percent(Box::new(e));
         }
         Ok(e)
     }
 
     fn unary(&mut self) -> Result<Expr, ParseError> {
+        // Only a sign nests (a chain of them); the rest is not one more level.
+        if matches!(self.peek(), Some(Token::Op(Op::Sub | Op::Add))) { self.nested(Self::unary_level) } else { self.intersection() }
+    }
+
+    fn unary_level(&mut self) -> Result<Expr, ParseError> {
         match self.peek() {
             Some(Token::Op(Op::Sub)) => {
                 self.i += 1;
-                Ok(Expr::Neg(Box::new(self.unary()?)))
+                Ok(Expr::Neg(Box::new(self.operand(Self::unary)?)))
             }
             Some(Token::Op(Op::Add)) => {
                 self.i += 1;
-                Ok(Expr::Plus(Box::new(self.unary()?)))
+                Ok(Expr::Plus(Box::new(self.operand(Self::unary)?)))
             }
             _ => self.intersection(),
         }
     }
 
     fn intersection(&mut self) -> Result<Expr, ParseError> {
+        let from = self.marks.len();
+        let start = self.tokens.get(self.i).map_or(self.end, |t| t.start);
         let mut left = self.range()?;
+        self.mark(start, &left);
+        let mut chain = 0usize;
         while self.peek() == Some(&Token::Op(Op::Intersect)) {
+            chain += 1;
+            if chain > MAX_FORMULA_NESTING {
+                return Err(self.error("数式の入れ子が深すぎます（64 段まで）"));
+            }
             self.i += 1;
+            // The operands of an intersection are references (Excel puts one @ before them all).
+            let depth = self.depth;
+            for m in &mut self.marks[from..] {
+                if m.depth == depth && m.want != Want::Array {
+                    m.want = Want::Range;
+                }
+            }
             let right = self.range()?;
             left = Expr::Intersect(Box::new(left), Box::new(right));
         }
@@ -292,7 +458,12 @@ impl Parser {
     /// `a:b`. The trim operators bind tighter than `:` (Excel: `A:B.:.C` is `A:(B.:.C)`, `A1.:.A10:B10` is `(A1.:.A10):B10`).
     fn range(&mut self) -> Result<Expr, ParseError> {
         let mut left = self.trim_range()?;
+        let mut chain = 0usize;
         while self.peek() == Some(&Token::Op(Op::Range)) {
+            chain += 1;
+            if chain > MAX_FORMULA_NESTING {
+                return Err(self.error("数式の入れ子が深すぎます（64 段まで）"));
+            }
             self.i += 1;
             let before = self.trim_spans.len();
             let at = self.i;
@@ -312,10 +483,15 @@ impl Parser {
     fn trim_range(&mut self) -> Result<Expr, ParseError> {
         let left_start = self.tokens.get(self.i).map_or(self.end, |t| t.start);
         let mut left = self.postfix()?;
+        let mut chain = 0usize;
         while let Some(&Token::Op(op)) = self.peek()
             && op.is_range()
             && op != Op::Range
         {
+            chain += 1;
+            if chain > MAX_FORMULA_NESTING {
+                return Err(self.error("数式の入れ子が深すぎます（64 段まで）"));
+            }
             let op_at = self.tokens[self.i].start;
             let op_end = self.tokens[self.i].end;
             if !is_trim_end(&left) {
@@ -350,7 +526,14 @@ impl Parser {
 
     fn postfix(&mut self) -> Result<Expr, ParseError> {
         let mut e = self.primary()?;
+        let mut chain = 0usize;
         loop {
+            if matches!(self.peek(), Some(Token::Spill | Token::LParen)) {
+                chain += 1;
+                if chain > MAX_FORMULA_NESTING {
+                    return Err(self.error("数式の入れ子が深すぎます（64 段まで）"));
+                }
+            }
             match self.peek() {
                 Some(Token::Spill) => {
                     self.i += 1;
@@ -359,7 +542,7 @@ impl Parser {
                 // A value called: LAMBDA(x,x)(1), or a name bound by LET.
                 Some(Token::LParen) if matches!(e, Expr::Call { .. } | Expr::Invoke { .. }) => {
                     self.i += 1;
-                    let args = self.arguments()?;
+                    let args = self.arguments(None)?;
                     e = Expr::Invoke { callee: Box::new(e), args };
                 }
                 _ => return Ok(e),
@@ -368,7 +551,7 @@ impl Parser {
     }
 
     /// Arguments after `(`, up to and including `)`.
-    fn arguments(&mut self) -> Result<Vec<Expr>, ParseError> {
+    fn arguments(&mut self, function: Option<&str>) -> Result<Vec<Expr>, ParseError> {
         let mut args = Vec::new();
         if self.peek() == Some(&Token::RParen) {
             self.i += 1;
@@ -378,7 +561,13 @@ impl Parser {
             if matches!(self.peek(), Some(Token::Comma | Token::RParen)) {
                 args.push(Expr::Missing);
             } else {
-                args.push(self.expr()?);
+                let (saved, depth) = (self.want, self.depth);
+                self.want = if saved == Want::Array { Want::Array } else { function.map_or(Want::Range, |f| argument_want(f, args.len())) };
+                self.depth += 1;
+                let arg = self.expr();
+                self.want = saved;
+                self.depth = depth;
+                args.push(arg?);
             }
             match self.next() {
                 Some(Token::Comma) => continue,
@@ -401,7 +590,7 @@ impl Parser {
             Token::Error(e) => Ok(Expr::Error(e)),
             Token::At => {
                 let start = self.tokens[self.i - 1].start;
-                let operand = self.range()?;
+                let operand = self.operand_as(Want::Range, Self::range)?;
                 let end = self.tokens[self.i - 1].end;
                 self.implicit_spans.push((start, end));
                 Ok(Expr::Implicit(Box::new(operand)))
@@ -436,8 +625,9 @@ impl Parser {
             Token::Word(w) => {
                 if self.peek() == Some(&Token::LParen) {
                     self.i += 1;
-                    let args = self.arguments()?;
-                    return Ok(Expr::Call { name: function_name(&w), args });
+                    let name = function_name(&w);
+                    let args = self.arguments(Some(&name))?;
+                    return Ok(Expr::Call { name, args });
                 }
                 if let Some(Token::Brackets(_)) = self.peek() {
                     let Some(Token::Brackets(spec)) = self.next() else { unreachable!() };
@@ -492,6 +682,18 @@ impl Parser {
         }
         Ok(Expr::Array(rows))
     }
+}
+
+/// What argument `i` of `function` is wanted as. Where the function takes ranges as they are (SUM's, VLOOKUP's table) or gives them back (the dynamic array
+/// functions, IF's branches) a range stays; a function that calculates its arguments as arrays (SUMPRODUCT) has arrays; all others want one value.
+fn argument_want(function: &str, i: usize) -> Want {
+    if super::arrays::array_evaluated(function) {
+        return Want::Array;
+    }
+    if super::arrays::takes_range_at(function, i) {
+        return Want::Range;
+    }
+    Want::Value
 }
 
 /// A function's name as the engine knows it: upper case, without the
@@ -782,4 +984,28 @@ mod tests {
         assert!(parse("SUM(1,").is_err());
         assert!(parse("1+").is_err());
     }
+}
+
+/// Where Excel shows `@` in a formula kept as a plain one (the file has no dynamic array mark): before each range or array operand that is wanted as one
+/// value, and before the whole formula when what it gives can be more than one value. `None`: the formula does not parse.
+pub(super) fn legacy_at_positions(text: &str, multi_name: &dyn Fn(&str) -> bool) -> Option<Vec<usize>> {
+    check_length(text).ok()?;
+    let tokens = tokenize(text).ok()?;
+    let mut p = Parser::new(tokens, text.len());
+    if p.tokens.is_empty() {
+        return None;
+    }
+    let start = p.tokens[0].start;
+    let e = p.expr().ok()?;
+    if p.i < p.tokens.len() {
+        return None;
+    }
+    let mut at: Vec<usize> = p.marks.iter().filter(|m| m.want == Want::Value && m.name.as_deref().is_none_or(multi_name)).map(|m| m.start).collect();
+    // The formula's own result: a function that gives an array, an intersection of ranges.
+    if super::arrays::gives_array_when_plain(&e, multi_name) && !at.contains(&start) {
+        at.push(start);
+    }
+    at.sort_unstable();
+    at.dedup();
+    Some(at)
 }

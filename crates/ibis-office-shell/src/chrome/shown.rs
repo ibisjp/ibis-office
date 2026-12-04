@@ -62,6 +62,7 @@ impl<V> Shown<V> {
     }
 
     /// The text of a dropdown's button: the label of the common value; empty when the objects differ.
+    // limit-ok: not a call of itself: the closure passed in is called
     pub(crate) fn label(&self, label: impl FnOnce(&V) -> gpui_kit::SharedString) -> gpui_kit::SharedString {
         match self {
             Shown::One(v) => label(v),

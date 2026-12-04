@@ -1,0 +1,600 @@
+# ibisOffice UI text (Hebrew): fix. key<TAB>text (shell/i18n.rs).
+fix.dedupe-edit.my-data-has-headers	לנתונים שלי יש כותרות: כן
+fix.dedupe-edit.my-data-has-headers-off	לנתונים שלי יש כותרות: לא
+fix.dedupe-edit.columns-compare	עמודות להשוואה
+fix.dedupe-edit.unselect-all	בטל את בחירת הכול
+fix.dedupe-edit.remove-duplicates	הסר כפילויות
+fix.goto-special.select	בחר
+fix.goto-special.constants	קבועים
+fix.goto-special.blanks	תאים ריקים
+fix.goto-special.current-region	האזור הנוכחי
+fix.goto-special.last-cell	התא האחרון
+fix.goto-special.visible-cells-only	תאים גלויים בלבד
+fix.goto-special.text	טקסט
+fix.goto-special.logicals	ערכים לוגיים
+fix.goto-special.errors	שגיאות
+fix.goto-special.go-special	מעבר מיוחד
+fix.text-columns.enter-break-positions-character	הזן מיקומי פיצול כמספר תווים של 1 ומעלה, מופרדים בפסיקים (למשל 3, 8).
+fix.text-columns.enter-break-positions-e-g	הזן מיקומי פיצול (למשל 3, 8).
+fix.text-columns.select-least-one-delimiter	בחר לפחות מפריד אחד.
+fix.text-columns.other-1-character	אחר (תו 1)
+fix.text-columns.only-one-column-can-converted	ניתן להמיר עמודה אחת בלבד בכל פעם.
+fix.text-columns.enter-destination-cell-e-g	הזן את התא היעד (למשל B1).
+fix.text-columns.there-no-data-split	אין נתונים לפיצול.
+fix.text-columns.there-already-data-here-replace	כבר יש נתונים כאן. כדי להחליף אותם, לחץ שוב על פצל.
+fix.text-columns.delimiters	מפרידים
+fix.text-columns.fixed-width	רוחב קבוע
+fix.text-columns.break-positions-characters-start	מיקומי פיצול (תווים מההתחלה)
+fix.text-columns.tab	טאב
+fix.text-columns.semicolon	נקודה-פסיק
+fix.text-columns.comma	פסיק
+fix.text-columns.space	רווח
+fix.text-columns.treat-consecutive-delimiters-one	התייחס למפרידים רצופים כאחד
+fix.text-columns.destination	יעד
+fix.text-columns.preview	תצוגה מקדימה
+fix.text-columns.replace	החלף
+fix.text-columns.split	פצל
+fix.text-columns.text-columns	טקסט לעמודות
+fix.validation.value-does-not-match-data	ערך זה אינו תואם להגבלות אימות הנתונים שהוגדרו לתא זה.
+fix.validation.input-message-optional	הודעת קלט (אופציונלי)
+fix.pivot-options.data	נתונים
+fix.goto.footnote	הערת שוליים
+fix.goto.endnote	הערת סיום
+fix.help-panels.start	התחל מ
+fix.dedupe-edit.select-all	בחר הכול
+fix.validation.clear-all	נקה הכול
+fix.pivot.settings	הגדרות
+dedupe.done	נמצאו והוסרו {gone} ערכים כפולים; נותרו {left} ערכים ייחודיים.
+dedupe.column-heading	עמודה {column} ({heading})
+dedupe.column	עמודה {column}
+text-columns.done	פוצלו {rows} שורות.
+text-columns.source	תאים לפיצול: {cells}
+text-columns.quote	מזהה טקסט: {quote}
+text-columns.format	תבנית נתוני עמודה: {format}
+goto-special.done	נבחרו {count} תאים.
+edit.refused	לא ניתן לבצע פעולה זו ({error}).
+flash-fill.done	מילוי מהיר: מולאו {count} תאים.
+fix.misc.flash-fill-couldn-t-recognize	מילוי מהיר לא זיהה תבנית. הקלד דוגמה בעמודה ונסה שוב.
+fix.validation.any-value	כל ערך
+fix.validation.whole-number	מספר שלם
+fix.validation.decimal	עשרוני
+fix.validation.list	רשימה
+fix.validation.text-length	אורך טקסט
+fix.validation.between	בין
+fix.validation.not-between	לא בין
+fix.validation.equal	שווה ל
+fix.validation.not-equal	שונה מ
+fix.validation.greater-than	גדול מ
+fix.validation.less-than	קטן מ
+fix.validation.greater-than-equal	גדול או שווה ל
+fix.validation.less-than-equal	קטן או שווה ל
+fix.validation.stop	עצור
+fix.validation.warning	אזהרה
+fix.validation.information	מידע
+fix.validation.allow	אפשר
+fix.validation.source	מקור
+fix.validation.ignore-blank	התעלם מתאים ריקים
+fix.validation.cell-dropdown	רשימה נפתחת בתא
+fix.validation.input-message	הודעת קלט
+fix.validation.error-alert	התראת שגיאה
+fix.validation.show-input-message-when-cell	הצג הודעת קלט כשהתא נבחר
+fix.validation.show-error-alert-after-invalid	הצג התראת שגיאה לאחר הזנת נתונים לא תקינים
+fix.validation.value-range-formula-list-comma	ערך, טווח או נוסחה (רשימה: מופרדת בפסיקים)
+fix.validation.second-value-between	ערך שני (עבור בין)
+fix.validation.enter-source	הזן את המקור.
+fix.validation.enter-formula	הזן נוסחה.
+fix.validation.validation-rule-set	כלל האימות הוגדר.
+fix.validation.validation-rules-cleared	כללי האימות נוקו.
+xlsx.protect-sheet	הגן על גיליון…
+xlsx.unprotect-sheet	בטל הגנה על גיליון…
+xlsx.lock-cells	נעל תא
+xlsx.hide-formulas	הסתר נוסחאות
+fix.protection.cell-chart-you-re-trying	התא או התרשים שאתה מנסה לשנות נמצאים בגיליון מוגן. כדי לבצע שינוי, בטל את ההגנה על הגיליון. ייתכן שתידרש להזין סיסמה.
+fix.protection.select-locked-cells	בחר תאים נעולים
+fix.protection.select-unlocked-cells	בחר תאים לא נעולים
+fix.protection.format-cells	עצב תאים
+fix.protection.format-columns	עצב עמודות
+fix.protection.format-rows	עצב שורות
+fix.protection.insert-columns	הוסף עמודות
+fix.protection.insert-rows	הוסף שורות
+fix.protection.insert-hyperlinks	הוסף קישורים
+fix.protection.delete-columns	מחק עמודות
+fix.protection.delete-rows	מחק שורות
+fix.protection.use-autofilter	השתמש במסנן אוטומטי
+fix.protection.use-pivottable-pivotchart	השתמש בטבלת ציר ובתרשים ציר
+fix.protection.edit-objects	ערוך אובייקטים
+fix.protection.edit-scenarios	ערוך תרחישים
+fix.protection.password-optional	סיסמה (אופציונלי)
+fix.protection.reenter-password	הזן שוב את הסיסמה
+fix.protection.protect-worksheet-contents-locked	הגן על גיליון העבודה ועל התוכן של תאים נעולים
+fix.protection.allow-all-users-worksheet	אפשר לכל המשתמשים בגיליון זה ל
+fix.protection.unprotect-sheet	בטל הגנה על גיליון
+fix.protection.protect-sheet	הגן על גיליון
+fix.protection.unprotect	בטל הגנה
+fix.protection.protect-sheet-2	הגן על גיליון
+fix.protection.confirmation-password-not	הסיסמה לאישור אינה זהה.
+fix.protection.password-you-supplied-not-correct	הסיסמה שהזנת אינה נכונה.
+xlsx.series	סדרה…
+fix.series.series	סדרה
+fix.series.type	סוג
+fix.series.date-unit	יחידת תאריך
+fix.series.day	יום
+fix.series.weekday	יום בשבוע
+fix.series.month	חודש
+fix.series.year	שנה
+fix.series.step-value	ערך צעד
+fix.series.stop-value	ערך סיום
+fix.series.enter-step-value	הזן ערך צעד.
+fix.series.enter-number-date-stop-value	הזן מספר או תאריך כערך סיום.
+fix.series.enter-stop-value-fill-one	הזן ערך סיום כדי למלא מתא אחד.
+fix.series.enter-number-date-first-cell	הזן מספר או תאריך בתא הראשון.
+page-setup.bad	הזן מספר של 0 ומעלה (מ״מ) עבור {field}.
+fix.help-panels.left-inside	שמאל (פנימי)
+fix.help-panels.right-outside	ימין (חיצוני)
+fix.help-panels.gutter	שוליי כריכה
+fix.help-panels.gutter-position	מיקום שוליי כריכה
+fix.help-panels.mirror-margins	שוליים מראה
+fix.help-panels.header-footer-edge	כותרת עליונה ותחתונה (מהקצה)
+fix.help-panels.top	למעלה
+fix.help-panels.center	מרכז
+fix.help-panels.bottom	למטה
+fix.help-panels.margins-too-large-paper	השוליים גדולים מדי עבור הנייר.
+fix.help-panels.page-setup-changed	הגדרות העמוד השתנו.
+fix.help-panels.footnote-endnote	הערת שוליים והערת סיום
+fix.help-panels.location	מיקום
+fix.help-panels.bottom-page	תחתית העמוד
+fix.help-panels.below-text	מתחת לטקסט
+fix.help-panels.end-section	סוף המקטע
+fix.help-panels.end-document	סוף המסמך
+fix.help-panels.number-format	תבנית מספר
+fix.help-panels.numbering	מספור
+fix.help-panels.continuous	רציף
+fix.help-panels.restart-each-section	התחל מחדש בכל מקטע
+fix.help-panels.restart-each-page	התחל מחדש בכל עמוד
+fix.help-panels.enter-whole-number-1-more	הזן מספר שלם של 1 ומעלה עבור התחל מ.
+fix.help-panels.footnote-endnote-settings-changed	הגדרות הערות השוליים והערות הסיום השתנו.
+docx.list.format	תבנית מספר
+docx.list.suffix	אחרי המספר הוסף
+docx.list.suffix-tab	תו טאב
+docx.list.suffix-space	רווח
+docx.list.suffix-none	כלום
+docx.bookmark	סימנייה…
+fix.help-panels.bookmark	סימנייה
+fix.help-panels.bookmark-name	שם סימנייה
+fix.common.add	הוסף
+fix.help-panels.hidden-bookmarks	סימניות מוסתרות
+fix.help-panels.bookmark-name-must-begin-letter	שם סימנייה חייב להתחיל באות ולהכיל רק אותיות, מספרים ו-_ (עד 40 תווים).
+fix.help-panels.bookmark-added	הסימנייה נוספה.
+fix.help-panels.bookmark-deleted	הסימנייה נמחקה.
+fix.list-formats.japanese-counting	ספירה יפנית
+fix.list-formats.iroha	Iroha
+docx.watermark	סימן מים…
+fix.help-panels.watermark	סימן מים
+fix.help-panels.remove-watermark	הסר סימן מים
+fix.help-panels.semitransparent	שקוף למחצה
+fix.help-panels.diagonal	אלכסוני
+fix.print.horizontal	אופקי
+fix.help-panels.confidential	סודי
+fix.help-panels.do-not-copy	אין להעתיק
+fix.help-panels.asap	דחוף
+fix.help-panels.draft	טיוטה
+fix.help-panels.sample	דוגמה
+fix.help-panels.urgent	דחוף מאוד
+fix.help-panels.silver	כסף
+docx.style.new	סגנון חדש…
+fix.style-new.new-style	סגנון חדש
+fix.style-new.paragraph	פסקה
+fix.style-new.style-based	סגנון המבוסס על
+fix.style-new.style-following-paragraph	סגנון לפסקה הבאה
+fix.style-new.change-base	שנה בסיס
+fix.style-new.style-name-based	הסגנון "{name}" מבוסס על
+fix.style-new.enter-name-style	הזן שם לסגנון.
+fix.style-new.style-name-already-exists	כבר קיים סגנון בשם זה.
+fix.style-new.there-no-style-named-name	אין סגנון בשם "{name}".
+fix.misc.style-name-created	הסגנון "{name}" נוצר.
+fix.style-new.style-can-t-base-based	סגנון זה לא יכול להיות הבסיס (הוא מבוסס על סגנון זה).
+fix.style-new.base-style-changed	סגנון הבסיס השתנה.
+docx.cstyle	סגנונות תו
+docx.cstyle.clear	נקה סגנון תו
+app.settings	הגדרות…
+fix.right-tabs.chart-editor	עורך תרשימים
+fix.right-tabs.format	עיצוב
+fix.file-actions.opened-preview-press-p-print	נפתח בתצוגה מקדימה. לחץ ⌘P כדי להדפיס.
+app.file.print	הדפס…
+fix.symbols.punctuation-symbols	סימני פיסוק וסמלים
+fix.symbols.mathematical-operators	אופרטורים מתמטיים
+fix.symbols.greek	יווני
+fix.symbols.box-drawing-shapes	שרטוט תיבות וצורות
+fix.symbols.circled-numbers-units	מספרים ויחידות בעיגול
+fix.symbols.symbols-special-characters	סמלים ותווים מיוחדים
+about.version	גרסה {version}
+about.license	מסופק לפי AGPL-3.0-only או רישיון מסחרי.
+about.hwp-spec-credit	ייבוא HWP מבוסס על המפרט שפורסם על ידי Hancom.
+about.update-available	גרסה חדשה זמינה.
+fix.picture-panel.rotate-flip	סיבוב והיפוך
+fix.picture-panel.rotate-left-90	סובב שמאלה ב-90°
+fix.picture-panel.rotate-right-90	סובב ימינה ב-90°
+fix.picture-panel.flip-horizontal	הפוך אופקית
+fix.picture-panel.flip-vertical	הפוך אנכית
+fix.picture-panel.crop	חיתוך
+fix.picture-panel.apply-crop	החל חיתוך
+fix.picture-panel.enter-crop-number-0-up	הזן את החיתוך כמספר מ-0 ועד מתחת ל-100 (%).
+fix.picture-panel.top-plus-bottom-left-plus	סכום העליון והתחתון, וסכום השמאלי והימני, חייבים להיות כל אחד מתחת ל-100%.
+fix.toolbar.don-t-add-space-between	אל תוסיף רווח בין פסקאות באותו סגנון
+fix.toolbar.none-0-pt	ללא (0 נק׳)
+fix.toolbar.1-pt-above	1 נק׳ ומעלה
+fix.toolbar.10-pt-above	10 נק׳ ומעלה
+fix.toolbar.12-pt-above-default	12 נק׳ ומעלה (ברירת מחדל)
+fix.toolbar.14-pt-above	14 נק׳ ומעלה
+fix.toolbar.16-pt-above	16 נק׳ ומעלה
+fix.toolbar.18-pt-above	18 נק׳ ומעלה
+fix.toolbar.clear-setting	נקה הגדרה
+xlsx.print-options	אפשרויות הדפסה
+xlsx.print.gridlines	קווי רשת
+xlsx.print.headings	כותרות
+xlsx.print.black-white	שחור-לבן
+xlsx.print.draft	טיוטה
+fix.print.columns-repeat-left	עמודות לחזרה בצד שמאל
+fix.print.use-selected-columns	השתמש בעמודות שנבחרו
+fix.print.columns-repeat-left-cols-printed	עמודות לחזרה בצד שמאל: {cols} (מודפסות בצד שמאל של כל עמוד)
+fix.print.columns-repeat-left-none	עמודות לחזרה בצד שמאל: ללא
+fix.print.postcard	כרטיס ברכה
+fix.print.center-page	מרכז בעמוד
+fix.print.vertical	אנכי
+pptx.insert-chart.pie-of-pie	עוגה של עוגה
+pptx.insert-chart.bar-of-pie	עמודות של עוגה
+fix.chart-edit.pie-chart-type	סוג תרשים עוגה ממוקד
+fix.chart-edit.pie-pie	עוגה של עוגה
+fix.chart-edit.bar-pie	עמודות של עוגה
+fix.chart-edit.split-series	פצל סדרות לפי
+fix.chart-edit.percent	%
+fix.chart-edit.split-position-value	מיקום פיצול / ערך
+fix.chart-edit.second-plot-size	גודל תרשים משני
+fix.chart-edit.enter-number-split-position-value	הזן מספר למיקום הפיצול / לערך.
+fix.chart-edit.enter-integer-between-5-200	הזן מספר שלם בין 5 ל-200 לגודל התרשים המשני.
+pptx.insert-chart.stock-hlc	מניות (גבוה-נמוך-סגירה)
+pptx.insert-chart.stock-ohlc	מניות (פתיחה-גבוה-נמוך-סגירה)
+pptx.insert-chart.stock-vhlc	מניות (נפח-גבוה-נמוך-סגירה)
+pptx.insert-chart.stock-vohlc	מניות (נפח-פתיחה-גבוה-נמוך-סגירה)
+fix.chart-edit.stock-chart-options	אפשרויות תרשים מניות
+fix.chart-edit.high-low-lines	קווי גבוה-נמוך
+fix.chart-edit.up-down-bars	עמודות עלייה/ירידה
+fix.chart-edit.drop-lines	קווי ירידה
+xlsx.chart-series	סדרה
+xlsx.chart-series-add	+ הוסף סדרה
+xlsx.chart-series-last-error	לא ניתן למחוק את הסדרה האחרונה.
+xlsx.chart-series-reorder-error	לא ניתן לסדר מחדש את הסדרות בתרשים זה.
+xlsx.chart-series-add-error	לא ניתן להוסיף סדרות לתרשים זה.
+xlsx.chart-series-delete-error	לא ניתן למחוק סדרות מתרשים זה.
+xlsx.arrange-all	סדר הכול...
+xlsx.arrange-windows	סידור חלונות
+xlsx.arrange-tiled	אריחים
+xlsx.arrange-horizontal	אופקי
+xlsx.arrange-vertical	אנכי
+xlsx.arrange-cascade	מדורג
+xlsx.arrange-active-only	חלונות של החוברת הפעילה
+fix.arrange-windows.arrange-windows	סידור חלונות
+fix.arrange-windows.arrange	סדר
+fix.arrange-windows.tiled	אריחים
+fix.arrange-windows.horizontal	אופקי
+fix.arrange-windows.vertical	אנכי
+fix.arrange-windows.cascade	מדורג
+fix.arrange-windows.windows-active-workbook	חלונות של החוברת הפעילה
+xlsx.new-window	חלון חדש
+fix.misc.new-window	חלון חדש
+fix.editor.do-you-want-save-changes	האם לשמור את השינויים?
+fix.editor.don-t-save	אל תשמור
+xlsx.sync-scrolling	גלילה מסונכרנת
+xlsx.reset-window-position	איפוס מיקום החלון
+fix.misc.view-side-side	הצג זה לצד זה
+fix.misc.synchronous-scrolling	גלילה מסונכרנת
+fix.misc.reset-window-position	איפוס מיקום החלון
+xlsx.compatibility.title	בודק תאימות
+xlsx.compatibility.desc	סורק את החוברת לאיתור תכונות שאינן נתמכות בגרסאות קודמות של Excel (97-2003) ומסכם את הבעיות.
+xlsx.compatibility.passed	לא נמצאו בעיות תאימות
+xlsx.compatibility.passed-sub	חוברת זו אינה מכילה תכונות שגורמות לאובדן משמעותי של פונקציונליות ב-Excel 97-2003.
+xlsx.compatibility.significant	אובדן משמעותי של פונקציונליות
+xlsx.compatibility.minor	אובדן קל של נאמנות
+xlsx.compatibility.recheck	בדוק שוב
+xlsx.compatibility.recheck-done	בדיקת התאימות חושבה מחדש.
+fix.misc.check-compatibility	בדוק תאימות…
+fix.misc.compatibility-checker	בודק תאימות
+fix.misc.significant-loss-functionality	אובדן משמעותי של פונקציונליות
+fix.misc.minor-loss-fidelity	אובדן קל של נאמנות
+fix.misc.recheck	בדוק שוב
+xlsx.autorecover-settings	הגדרות שחזור אוטומטי…
+xlsx.autorecover.settings-title	הגדרות שחזור אוטומטי
+xlsx.autorecover.section-general	הגדרות כלליות
+xlsx.autorecover.enabled-label	שמור מידע לשחזור אוטומטי כל
+xlsx.autorecover.interval-label	מרווח
+xlsx.autorecover.interval-minutes-unit	דקות
+xlsx.autorecover.keep-unsaved-label	שמור את הגרסה האחרונה ששוחזרה אוטומטית אם אסגור ללא שמירה
+xlsx.autorecover.section-location	מיקום הקובץ
+xlsx.autorecover.location-label	מיקום קובץ השחזור האוטומטי
+xlsx.autorecover.reset-location	איפוס לברירת המחדל
+xlsx.autorecover.section-workbook	החוברת הנוכחית
+xlsx.autorecover.disable-workbook-label	השבת שחזור אוטומטי לחוברת זו בלבד
+xlsx.autorecover.save-now-btn	שמור כעת נתוני שחזור אוטומטי
+xlsx.autorecover.save-btn	שמור הגדרות
+xlsx.autorecover.saved-msg	ההגדרות נשמרו.
+xlsx.autorecover.error-interval	ציין מרווח בין 1 ל-120 דקות.
+xlsx.autorecover.error-path	לא ניתן ליצור את תיקיית היעד
+xlsx.autorecover.now-done	תמונת השחזור האוטומטי נשמרה
+xlsx.autorecover.now-failed	שמירת תמונת השחזור האוטומטי נכשלה
+xlsx.autorecover.banner-text	[שחזור אוטומטי] חוברת זו שוחזרה לאחר סגירה בלתי צפויה. שמור אותה כדי לשמור את השינויים.
+xlsx.autorecover.save-as	שמור בשם
+xlsx.autorecover.discard	מחק
+xlsx.autorecover.wasm-save-unsupported	תמונות שחזור אוטומטי אינן נתמכות בגרסת הדפדפן
+xlsx.recover-unsaved	שחזר חוברות שלא נשמרו…
+xlsx.recover.title	שחזור חוברות שלא נשמרו
+xlsx.recover.panel-desc	רשימת גיבויים אוטומטיים של חוברות שנסגרו ללא שמירה.
+xlsx.recover.empty-title	אין חוברות שלא נשמרו לשחזור
+xlsx.recover.empty-desc	קבצים שנסגרו ללא שמירה או לאחר סיום בלתי צפוי יופיעו כאן.
+xlsx.recover.date-label	תאריך
+xlsx.recover.size-label	גודל
+xlsx.recover.opened-status	החוברת ששוחזרה נפתחה
+xlsx.recover.open-failed	פתיחת הקובץ נכשלה
+xlsx.recover.deleted-msg	הקובץ ששוחזר נמחק.
+xlsx.recover.all-deleted-msg	כל הקבצים ששוחזרו נמחקו.
+xlsx.recover.clear-all	מחק הכול
+xlsx.recover.rescan	סרוק שוב
+xlsx.recover.wasm-unsupported	שחזור חוברות שלא נשמרו אינו נתמך בגרסת הדפדפן
+xlsx.backup-save-settings	הגדרות גיבוי ושמירה…
+xlsx.backupsave.panel-title	הגדרות גיבוי ושמירה
+xlsx.backupsave.section-default-loc	מיקום שמירה ברירת מחדל
+xlsx.backupsave.default-loc-desc	ציין את התיקייה שברירת המחדל לשמירת חוברות חדשות.
+xlsx.backupsave.reset-default-loc	איפוס לברירת המחדל
+xlsx.backupsave.section-backup	יצירת עותק גיבוי
+xlsx.backupsave.always-backup-label	צור תמיד עותק גיבוי בעת שמירה
+xlsx.backupsave.backup-format-label	פורמט הגיבוי
+xlsx.backupsave.format-xlk	תואם Excel (.xlk)
+xlsx.backupsave.format-xlsx	חוברת Excel (.xlsx)
+xlsx.backupsave.backup-location-label	מיקום
+xlsx.backupsave.loc-same-folder	זהה לקובץ המקורי
+xlsx.backupsave.loc-custom-folder	תיקייה ייעודית
+xlsx.backupsave.custom-folder-label	תיקיית יעד לגיבוי
+xlsx.backupsave.section-workbook	הגדרות החוברת הנוכחית
+xlsx.backupsave.wb-backup-label	צור תמיד גיבוי לחוברת זו
+xlsx.backupsave.backup-now-btn	צור גיבוי עכשיו
+xlsx.backupsave.error-default-path	לא ניתן ליצור את תיקיית השמירה ברירת המחדל
+xlsx.backupsave.error-backup-path	לא ניתן ליצור את תיקיית היעד לגיבוי
+xlsx.backupsave.save-failed	שמירת ההגדרות נכשלה
+xlsx.backupsave.saved-msg	ההגדרות נשמרו.
+xlsx.backupsave.wasm-unsupported	הגדרות גיבוי אינן נתמכות בגרסת הדפדפן
+xlsx.backupsave.backup-now-done	הגיבוי נוצר
+xlsx.backupsave.backup-now-failed	יצירת הגיבוי נכשלה
+xlsx.backupsave.need-save-first	החוברת עדיין לא נשמרה. שמור את החוברת תחילה.
+xlsx.backupsave.save-settings-btn	שמור הגדרות
+xlsx.open-and-repair	תיקון חוברת פגומה…
+xlsx.repair.title	תיקון חוברת פגומה
+xlsx.repair.desc	תיקון חוברות Excel פגומות, או חילוץ נוסחאות וערכים.
+xlsx.repair.file-label	חוברת לתיקון
+xlsx.repair.browse-btn	עיון…
+xlsx.repair.prompt-file	בחר חוברת לתיקון
+xlsx.repair.mode-label	אפשרויות תיקון
+xlsx.repair.mode-repair	תיקון (מומלץ)
+xlsx.repair.mode-repair-desc	שחזור מירבי של נתונים, עיצוב ונוסחאות.
+xlsx.repair.mode-formulas	חילוץ נתונים: שחזור נוסחאות
+xlsx.repair.mode-formulas-desc	חילוץ נוסחאות וערכים, תוך הסרת סגנונות ואובייקטים.
+xlsx.repair.mode-values	חילוץ נתונים: המרה לערכים
+xlsx.repair.mode-values-desc	המרת נוסחאות לערכים מחושבים סטטיים וחילוץ בטוח.
+xlsx.repair.execute-btn	תקן ופתח
+xlsx.repair.close-btn	סגירה
+xlsx.repair.error-no-file	לא צוין קובץ.
+xlsx.repair.error-not-found	הקובץ שצוין לא נמצא.
+xlsx.repair.error-read	קריאת הקובץ נכשלה
+xlsx.repair.error-failed	תיקון החוברת נכשל
+xlsx.repair.success-msg	החוברת תוקנה בהצלחה.
+xlsx.repair.banner-default	[תוקן] חוברת זו תוקנה מנזק. בדוק את התוצאה ושמור כקובץ חדש.
+xlsx.repair.banner-tag	תוקן
+xlsx.repair.banner-advice	בדוק את התוצאה ושמור כקובץ חדש.
+xlsx.repair.show-report-btn	הצג דוח
+xlsx.repair.banner-close	סגור
+xlsx.insert.wordart	WordArt
+xlsx.insert.wordart-styles	סגנונות WordArt
+xlsx.text.warp	טרנספורמציה
+xlsx.text.wordart-styles	סגנונות WordArt
+xlsx.wordart.style1	מילוי: שחור, טקסט 1
+xlsx.wordart.style2	מילוי: כחול, הדגשה 1, צל
+xlsx.wordart.style3	מילוי: כתום, הדגשה 2, מתאר
+xlsx.wordart.style4	מילוי: לבן, מתאר: שחור
+xlsx.wordart.style5	מילוי: זהב, צל
+xlsx.wordart.style6	מילוי: כחול, מתאר: לבן, צל
+xlsx.text.warp.none	ללא טרנספורמציה
+xlsx.text.warp.arch-up	קשת למעלה
+xlsx.text.warp.arch-down	קשת למטה
+xlsx.text.warp.circle	עיגול
+xlsx.text.warp.button	כפתור
+xlsx.text.warp.curve-up	עקומה למעלה
+xlsx.text.warp.curve-down	עקומה למטה
+xlsx.text.warp.wave1	גל 1
+xlsx.text.warp.wave2	גל 2
+xlsx.text.warp.double-wave1	גל כפול 1
+xlsx.text.warp.inflate	נפיחה
+xlsx.text.warp.deflate	הצרה
+xlsx.text.warp.stop	עצירה
+xlsx.text.warp.triangle	משולש
+xlsx.text.warp.triangle-inverted	משולש הפוך
+xlsx.text.warp.chevron	שברון
+xlsx.text.warp.chevron-inverted	שברון הפוך
+xlsx.text.warp.fade-right	דהייה ימינה
+xlsx.text.warp.fade-left	דהייה שמאלה
+xlsx.text.warp.fade-up	דהייה למעלה
+xlsx.text.warp.fade-down	דהייה למטה
+xlsx.chart.save-template	שמור כתבנית…
+xlsx.chart-save-template	שמור כתבנית…
+xlsx.chart.apply-template	החל תבנית…
+xlsx.chart-apply-template	החל תבנית…
+fix.chart-template.chart-template	תבנית תרשים
+fix.chart-template.apply-template	החל תבנית
+fix.chart-template.save-template	שמור כתבנית
+fix.chart-template.template-name	שם התבנית
+fix.chart-template.saved-templates	תבניות שמורות
+fix.chart-template.no-saved-templates-found	לא נמצאו תבניות שמורות.
+fix.chart-template.apply-file	החל מקובץ…
+fix.chart-template.select-chart-template	בחר תבנית תרשים
+fix.chart-template.invalid-template-name	שם תבנית לא תקין.
+fix.chart-template.please-select-template-apply	בחר תבנית להחלה.
+fix.chart-edit.surface-type	סוג משטח
+fix.chart-edit.3-d-surface	משטח תלת-ממדי
+fix.chart-edit.3-d-wireframe	שלד תלת-ממדי
+fix.chart-edit.contour	קווי גובה
+fix.chart-edit.wireframe-contour	קווי גובה שלד
+pptx.insert-chart.surface-3d	משטח תלת-ממדי
+pptx.insert-chart.surface-3d-wireframe	משטח שלד תלת-ממדי
+pptx.insert-chart.contour	קווי גובה
+pptx.insert-chart.contour-wireframe	קווי גובה שלד
+xlsx.insert-pivot-chart	תרשים ציר…
+xlsx.pivot-chart	תרשים ציר
+xlsx.pivot-chart-source	טבלת ציר מקושרת
+xlsx.pivot-chart-open-fields	שדות טבלת ציר…
+xlsx.pivot-chart-inserted	תרשים ציר נוסף
+xlsx.toggle-phonetic	הצג/הסתר פוריגנה
+xlsx.phonetic-edit	ערוך פוריגנה…
+fix.phonetic.edit-furigana	עריכת פוריגנה
+fix.phonetic.furigana	פוריגנה
+fix.phonetic.cell	תא
+
+
+fix.font-name.yu-mincho	Yu Mincho
+fix.font-name.yu-gothic	Yu Gothic
+fix.font-name.ms-mincho	MS Mincho
+fix.font-name.ms-gothic	MS Gothic
+fix.font-name.biz-udp-mincho	BIZ UDPMincho
+fix.font-name.biz-udp-gothic	BIZ UDPGothic
+help.update-log	הצג יומן עדכונים
+fix.update.found	גרסה חדשה של ibisOffice זמינה. האם לעדכן?
+fix.update.found.detail	גרסה {version} (אצלך גרסה {current}). ibisOffice ייסגר ויפתח מחדש כדי להתעדכן.
+fix.update.yes	כן
+fix.update.open-site	פתח את דף ההורדה
+fix.update.no	לא
+fix.update.failed	לא ניתן לעדכן את ibisOffice.
+fix.update.failed.detail	הורד והתקן מחדש מדף ההורדה: {url}
+fix.update.translocated.detail	העבר את ibisOffice.app לתיקיית היישומים ופתח אותו מחדש, והוא יוכל להתעדכן באופן אוטומטי.
+fix.update.setting	בדוק עדכונים בעת ההפעלה
+fix.update.setting.note	אם קיימת גרסה חדשה יותר, ibisOffice מוריד אותה ושואל אם לעדכן.
+fix.update.log-path	יומן עדכונים: {log}
+fix.formula-bar.expand	הרחב שורת נוסחאות
+fix.formula-bar.collapse	כווץ שורת נוסחאות
+xlsx.chart-type	סוג תרשים
+fix.validation.continue	להמשיך?
+fix.validation.cancel	ביטול
+fix.move.overwrite	האם להחליף את התוכן של התאים היעד?
+fix.move.ok	אישור
+fix.menu.search-placeholder	חיפוש
+fix.menu.not-found	לא נמצא
+help.check-update	בדוק עדכונים
+fix.update.latest	ibisOffice מעודכן.
+fix.update.latest.detail	אצלך גרסה {current}.
+fix.update.check-failed	לא ניתן לבדוק עדכונים.
+fix.update.check-failed.detail	ודא שאתה מחובר לאינטרנט ונסה שוב.
+
+# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+access.file.new	n
+access.file.open	o
+access.file.recent	r
+access.file.save	s
+access.file.save-as	a
+access.file.copy	y
+access.file.export	e
+access.file.print	p
+access.file.info	i
+access.tools.settings	t
+access.file.close	c
+access.file.page-setup	u
+access.edit.undo	u
+access.edit.redo	r
+access.edit.cut	t
+access.edit.copy	c
+access.edit.paste	p
+access.docx.paste-special	s
+access.edit.copy-format	o
+access.edit.paste-format	m
+access.edit.select-all	a
+access.edit.delete	d
+access.edit.duplicate	i
+access.edit.find-replace	f
+access.docx.find.next	n
+access.docx.find.previous	v
+access.docx.go-to	g
+access.insert.table	t
+access.insert.image	p
+access.insert.shape	s
+access.insert.chart	c
+access.insert.link	l
+access.insert.comment	m
+access.review.comments	c
+access.insert.text-box	x
+access.insert.equation	q
+access.insert.symbol	y
+access.docx.bookmark	k
+access.docx.xref	r
+access.docx.header-footer	h
+access.docx.page-break	b
+access.pptx.insert.wordart	w
+access.view.zoom	z
+access.view.fullscreen	f
+access.window.new-window	n
+access.window.arrange-all	a
+access.window.cascade	c
+access.window.tile-side-by-side	s
+access.window.tile-stacked	t
+access.help.help	h
+access.help.search	s
+access.help.shortcuts	k
+access.help.check-update	u
+access.help.about	a
+access.tools.spelling	s
+access.tools.word-count	w
+access.tools.dictionary	d
+access.tools.accessibility	a
+fix.update.user-files	תיקייה זו מכילה {count} קבצים שאינם חלק מ-ibisOffice. העדכון לא ימחק אותם. לביטחון, מומלץ להעביר אותם לתיקייה אחרת.
+fix.update.manual	גרסה חדשה {version} זמינה.
+fix.update.flatpak.detail	מדף ההורדה, קבל את קובץ ה-.flatpak המתאים למערכת שלך (x86_64 או aarch64) והתקן אותו מחדש בעזרת הפקודה: {command}
+fix.update.source.detail	עדכן את קוד המקור ובנה אותו מחדש. דף ההורדה: {url}
+fix.update.copy-command	העתק את הפקודה
+menu.group.wrap-text	עטיפת טקסט
+help.register-desktop	הוסף לרשימת היישומים
+help.setup	הגדרה
+pptx.print-panel.paper	נייר
+pptx.print-panel.paper-own	הגודל של השקפים עצמם
+pptx.print-panel.fit-paper	התאם את גודל העמודים לנייר
+docx.show-form-fill	הזנת טופס…
+docx.form-fill.title	הזנת טופס
+docx.form-fill.empty	למסמך זה אין שדות קלט. הנח את הסמן בבקרת תוכן של טקסט פשוט והגדר לה מזהה שדה למטה; הקופסה שלה תופיע כאן.
+docx.form-fill.count	שדות קלט: {count}
+docx.form-fill.define	הגדרת שדה
+docx.form-fill.define-hint	נותן לבקרת הטקסט הפשוט שבסמן מזהה שדה (אותיות, ספרות, . _ -). בקרות עם אותו מזהה ימולאו יחד.
+docx.form-fill.tag	הפוך את הבקרה שבסמן לשדה
+docx.form-fill.tagged	הבקרה היא כעת שדה קלט.
+docx.form-fill.bad-id	השתמש רק באותיות, ספרות, . _ - במזהה שדה.
+docx.form-fill.not-in-control	הסמן אינו נמצא בבקרת תוכן של טקסט פשוט.
+docx.form-fill.form-id	מזהה הטופס של הרשומה לכתיבה
+docx.form-fill.bad-form-id	השתמש רק באותיות, ספרות, . _ - במזהה הטופס.
+docx.form-fill.export-csv	כתוב כ-CSV
+docx.form-fill.export-json	כתוב כ-JSON
+docx.form-fill.exported	נכתב
+docx.form-fill.load-csv	קרא CSV
+docx.form-fill.csv-loaded	נקראו {count} שורות מה-CSV; הראשונה ממלאת את הטופס.
+docx.form-fill.csv-empty	ה-CSV לא מכיל שורות.
+docx.form-fill.csv-native-only	קריאת CSV עדיין אינה זמינה בדפדפן.
+docx.form-fill.prev	השורה הקודמת
+docx.form-fill.next	השורה הבאה
+docx.form-fill.write-documents	כתוב מסמכים מלאים
+docx.form-fill.write-needs-file	שמור תחילה את הטופס; הקובץ שלו הוא התבנית של המסמכים.
+docx.form-fill.write-needs-csv	קרא תחילה CSV; כל שורה יוצרת מסמך אחד.
+docx.form-fill.write-definition	בחר את הגדרת הטופס (JSON או YAML)
+docx.form-fill.write-done	נכתבו {count} מסמכים (record-1.docx ...) לתיקייה.
+docx.form-fill.load-definition	קרא הגדרת טופס
+docx.form-fill.make-definition	צור הגדרת טופס (כל שדה כטקסט)
+docx.form-fill.definition-loaded	נקראה הגדרה של {count} שדות (סוג, maxChars, format).
+docx.form-fill.too-long	{chars} תווים; המגבלה היא {max}.
+docx.form-fill.not-number	הזן מספר (ספרות ונקודה עשרונית, בלי פסיקים או יחידות).
+docx.form-fill.export-refused	לא נכתב: תקן תחילה את השדות האלה: {fields}
+fix.update.log-none	עדיין אין יומן עדכון.
+fix.update.log-unreadable	לא ניתן לקרוא את יומן העדכון: {reason}
+fix.update.log-title	{name} (לקריאה בלבד)
+shape.fill-transparency	שקיפות מילוי
+shape.line-transparency	שקיפות קו
+shape.picture-transparency	שקיפות תמונה
+xlsx.chart.select-data	בחר נתונים…

@@ -1,0 +1,1942 @@
+# ibisOffice UI text (Turkish): common (shell). Key<TAB>text (shell/i18n.rs).
+menu.file	Dosya
+menu.edit	Düzen
+menu.view	Görünüm
+menu.insert	Ekle
+menu.format	Biçim
+menu.data	Veri
+menu.slide	Slayt
+menu.arrange	Düzenle
+menu.tools	Araçlar
+menu.help	Yardım
+slideshow.from-start	Baştan Oynat
+slideshow.from-current	Geçerli Slaytan Oynat
+slideshow.presenter	Sunucu Görünümü
+slideshow.settings	Slayt Gösterisini Ayarla…
+slideshow.custom-shows	Özel Slayt Gösterileri
+slideshow.rehearse-timings	Zamanlamaları Prova Et
+slideshow.rehearsal.prompt	Slayt gösterinizin toplam süresi {time}. Gösteriyi izlerken kullanmak üzere yeni slayt zamanlamalarını kaydetmek ister misiniz?
+slideshow.rehearsal.yes	Evet
+slideshow.rehearsal.no	Hayır
+slideshow.rehearsal.repeat	Yinele
+slideshow.rehearsal.pause	Duraklat
+slideshow.rehearsal.resume	Sürdür
+file.recent.none	Son dosya yok
+view.sidebar	Kenar Çubuğunu Göster
+view.menus	Menüleri Gizle
+view.zoom-100	%100
+tools.dictionary	Sözlük
+tools.word-count	Sözcük Sayısı…
+compare.law-command	Kanun Karşılaştırması Oluştur…
+compare.pick-baseline	Geçerli kanunu seçin (kanun XML, Lawtext veya kanun Markdown)
+compare.failed	Belgeler karşılaştırılamadı
+compare.different-laws	İki belgenin kanun numaraları farklı.
+compare.current	Geçerli
+compare.amended	Değiştirilmiş
+compare.open-result	Belge Olarak Aç
+compare.swap	Sürümleri Değiştir
+compare.law-preview	Kanun Karşılaştırması Oluştur
+compare.law-result	Kanun Karşılaştırması
+compare.no-law-body	Geçerli belgede karşılaştırılacak ana hükümler, ek hükümler veya ekli tablolar yok.
+tools.accessibility	Erişilebilirlik
+tools.settings	Ayarlar…
+help.search	Menülerde Ara
+help.help	Yardım
+help.shortcuts	Klavye Kısayolları
+help.source-code	Kaynak Kodu (AGPL)…
+help.about	ibisOffice Hakkında
+file.new.document	Belge (.docx)
+file.new.workbook	Çalışma Kitabı (.xlsx)
+file.new.presentation	Sunum (.pptx)
+file.new.diagram	Çizim (.vsdx)
+file.open	Aç…
+file.save	Kaydet
+file.save-as	Farklı Kaydet…
+file.copy	Kopyasını Oluştur…
+file.export.pdf	PDF (.pdf)
+file.export.png	PNG Resmi (.png)
+file.export.gif	Hareketli GIF (.gif)
+file.export.svg	SVG Resmi (.svg)
+file.export.odp	OpenDocument Sunumu (.odp)
+file.export.thmx	Office Teması (.thmx)
+file.print	Yazdır…
+file.info	Dosya Bilgisi
+file.language	Dil
+file.page-setup	Sayfa Yapısı…
+file.close	Kapat
+file.back	Geri
+file.quit	Çıkış
+edit.undo	Geri Al
+edit.redo	Yinele
+edit.cut	Kes
+edit.copy	Kopyala
+edit.paste	Yapıştır
+edit.paste-plain	Düz Metin Olarak Yapıştır
+edit.paste-match	Yapıştır ve Stili Eşleştir
+edit.copy-format	Biçimi Kopyala
+edit.paste-format	Biçimi Yapıştır
+edit.select-all	Tümünü Seç
+edit.delete	Sil
+edit.duplicate	Çoğalt
+edit.find-replace	Bul ve Değiştir…
+edit.replace-fonts	Yazı Tiplerini Değiştir…
+view.slideshow	Slayt Gösterisi
+view.zoom-in	Yakınlaştır
+view.zoom-out	Uzaklaştır
+view.zoom-400	%400
+view.zoom-200	%200
+view.zoom-66	%66
+view.zoom-50	%50
+view.zoom-33	%33
+view.zoom-fit	Pencereye Sığdır
+view.zoom-dialog	Yakınlaştırma…
+view.zoom-menu	Yakınlaştırma Düzeyleri
+view.zoom-custom	Özel
+view.window	Pencere
+window.new-window	Yeni Pencere
+window.arrange-all	Tümünü Düzenle
+window.cascade	Basamaklı
+window.split	Böl
+zoom.dialog.title	Yakınlaştırma
+zoom.dialog.percent	Yüzde
+zoom.dialog.fit	Pencereye Sığdır
+zoom.dialog.presets	Ön Ayarlar
+view.fullscreen	Tam Ekran
+insert.text-box	Metin Kutusu
+insert.video	Video…
+insert.audio	Ses…
+insert.equation	Denklem
+insert.symbol	Simge…
+insert.link	Bağlantı
+insert.comment	Açıklama
+review.new-comment	Yeni Açıklama
+review.comments	Açıklamalar
+format.options	Biçim Seçenekleri
+format.clear	Biçimlendirmeyi Temizle
+tools.spelling	Yazım
+file.start-window	Başlangıç Penceresi
+file.new	Yeni
+file.recent	Son Kullanılanları Aç
+file.export	Dışa Aktar
+view.zoom	Yakınlaştırma
+insert.image	Resim
+insert.shape	Şekil
+insert.table	Tablo
+insert.chart	Grafik
+insert.smartart	SmartArt
+format.text	Metin
+format.align	Hizalama ve Girinti
+format.spacing	Satır ve Paragraf Aralığı
+format.lists	Madde İşaretleri ve Numaralandırma
+format.borders	Kenarlıklar ve Çizgiler
+settings.title	Ayarlar
+settings.general	Genel
+settings.language	Dil
+settings.language.system	Sistem Ayarını Kullan
+settings.language.note	Menülerin, araç çubuklarının ve bölmelerin dili. Hemen değişir.
+app.quit	ibisOffice'den Çık
+app.file.new	Yeni Belge
+app.file.open	Aç…
+app.file.save	Kaydet
+app.file.save-as	Farklı Kaydet…
+app.file.close	Kapat
+_shell.top	Üst
+_shell.right	Sağ
+_shell.bottom	Alt
+_shell.left	Sol
+_shell.black	Siyah
+_shell.red	Kırmızı
+_shell.blue	Mavi
+_shell.green	Yeşil
+_shell.reply	Yanıtla
+_shell.resolved	(Çözüldü)
+pptx.comments.reopen	Yeniden Aç
+_shell.resolve	Çöz
+_shell.find-what	Bulunacak metin
+_shell.replace-with	Şununla değiştir
+_shell.previous	Önceki
+_shell.next	Sonraki
+_shell.find-and-replace	Bul ve Değiştir
+_shell.font	Yazı Tipi
+_shell.remove-link	Bağlantıyı Kaldır
+_shell.thick	Kalın
+_shell.double	Çift
+_shell.dotted	Noktalı
+_shell.dashed	Kesikli
+_shell.dash-dot	Kesik-Nokta
+_shell.dash-dot-dot	Kesik-Nokta-Nokta
+_shell.wave	Dalga
+_shell.light-blue	Açık Mavi
+_shell.light-green	Açık Yeşil
+_shell.light-yellow	Açık Sarı
+_shell.gray	Gri
+_shell.at-least	En Az
+_shell.size	Boyut
+_shell.bold	Kalın
+_shell.center	Ortala
+_shell.auto	Otomatik
+_shell.normal	Normal
+_shell.title	Başlık
+_shell.dark-red	Koyu Kırmızı
+_shell.orange	Turuncu
+_shell.yellow	Sarı
+_shell.dark-blue	Koyu Mavi
+_shell.purple	Mor
+_shell.light-blue-2	Açık Mavi
+_shell.white	Beyaz
+_shell.header	Üst Bilgi
+_shell.footer	Alt Bilgi
+_shell.styles	Stiller
+_shell.bold-b	Kalın (⌘B)
+_shell.italic-i	İtalik (⌘I)
+_shell.underline-u	Altı Çizili (⌘U)
+_shell.font-color	Yazı Tipi Rengi
+_shell.insert-picture	Resim Ekle
+_shell.distributed	Dağıtılmış
+_shell.bullets	Madde İşaretleri
+_shell.numbering	Numaralandırma
+_shell.decrease-indent	Girintiyi Azalt
+_shell.increase-indent	Girintiyi Artır
+_shell.vertical-alignment	Dikey Hizalama
+_shell.align-left	Sola Hizala
+_shell.center-2	Ortala
+_shell.align-right	Sağa Hizala
+_shell.justify	İki Yana Yasla
+_shell.picture-fill-for-shape	Şekil için Resim Dolgusu
+_shell.horizontal	Yatay
+_shell.vertical	Dikey
+_shell.rotate-right-90	Sağa 90° Döndür
+_shell.rotate-left-90	Sola 90° Döndür
+_shell.text-zoom-100	Metin Yakınlaştırma %100
+_shell.text-zoom-80	Metin Yakınlaştırma %80
+_shell.text-zoom-50	Metin Yakınlaştırma %50
+_shell.crop-10-from-left	Soldan %10 Kırp
+_shell.crop-10-from-right	Sağdan %10 Kırp
+_shell.crop-10-from-top	Üstten %10 Kırp
+_shell.crop-10-from-bottom	Alttan %10 Kırp
+_shell.crop-10-from-all-sides	Tüm Kenarlardan %10 Kırp
+_shell.align-center	Ortala
+_shell.no-outer-shadow	Dış Gölge Yok
+_shell.right-4-pt	Sağ · 4 nk
+_shell.bottom-right-4-pt	Sağ Alt · 4 nk
+_shell.bottom-right-blur-4-pt	Sağ Alt · Bulanıklık 4 nk
+_shell.no-glow	Parıltı Yok
+_shell.blue-5-pt	Mavi · 5 nk
+_shell.blue-10-pt	Mavi · 10 nk
+_shell.yellow-10-pt	Sarı · 10 nk
+_shell.blue-to-white-0	Mavi'den Beyaza · 0°
+_shell.blue-to-white-90	Mavi'den Beyaza · 90°
+_shell.blue-to-white-180	Mavi'den Beyaza · 180°
+_shell.blue-to-white-270	Mavi'den Beyaza · 270°
+_shell.center-blue-to-white-radial	Ortadan Mavi'den Beyaza · Radyal
+_shell.center-blue-to-white-rectangular	Ortadan Mavi'den Beyaza · Dikdörtgen
+_shell.center-blue-to-white-path	Ortadan Mavi'den Beyaza · Yol
+_shell.2-rows-2-columns	2 satır × 2 sütun
+_shell.3-rows-3-columns	3 satır × 3 sütun
+_shell.3-rows-4-columns	3 satır × 4 sütun
+_shell.4-rows-4-columns	4 satır × 4 sütun
+_shell.5-rows-5-columns	5 satır × 5 sütun
+_shell.6-rows-4-columns	6 satır × 4 sütun
+_shell.cut	Kes
+_shell.fade	Solma
+_shell.push	İtme
+_shell.wipe	Silme
+_shell.split	Bölme
+_shell.cover	Örtme
+_shell.uncover	Açma
+_shell.random-bars	Rastgele Çubuklar
+_shell.dissolve	Eriyerek Kaybolma
+_shell.swirl	Girdap
+_shell.ripple	Dalgalanma
+_shell.glitter	Parıltı
+_shell.wheel	Tekerlek
+_shell.duration-0-5-s	Süre 0,5 sn
+_shell.duration-1-s	Süre 1 sn
+_shell.duration-2-s	Süre 2 sn
+_shell.do-not-advance-automatically	Otomatik ilerleme
+_shell.advance-after-0-s	0 sn sonra ilerle
+_shell.advance-after-1-s	1 sn sonra ilerle
+_shell.advance-after-5-s	5 sn sonra ilerle
+_shell.advance-after-10-s	10 sn sonra ilerle
+_shell.border-color	Kenarlık Rengi
+_shell.flat	Düz
+_shell.round	Yuvarlak
+_shell.single	Tek
+_shell.thick-thin	Kalın-İnce
+_shell.thin-thick	İnce-Kalın
+_shell.triangle	Üçgen
+_shell.open-arrow	Açık Ok
+_shell.sharp-arrow	Keskin Ok
+_shell.diamond	Elmas
+_shell.width	Genişlik
+_shell.length	Uzunluk
+_shell.small	Küçük
+_shell.medium	Orta
+_shell.large	Büyük
+_shell.select-esc	Seç (Esc)
+_shell.background	Arka Plan
+_shell.layout	Düzen
+_shell.theme	Tema
+_shell.transitions	Geçişler
+_shell.line	Çizgi
+_shell.size-rotation	Boyut ve Döndürme
+_shell.height	Yükseklik
+_shell.position	Konum
+_shell.custom	Özel
+_shell.rectangle	Dikdörtgen
+_shell.rounded-rectangle	Yuvarlatılmış Dikdörtgen
+_shell.oval	Oval
+_shell.isosceles-triangle	İkizkenar Üçgen
+_shell.right-triangle	Dik Üçgen
+_shell.pentagon	Beşgen
+_shell.hexagon	Altıgen
+_shell.right-arrow	Sağ Ok
+_shell.left-arrow	Sol Ok
+_shell.up-arrow	Yukarı Ok
+_shell.down-arrow	Aşağı Ok
+_shell.5-point-star	5 Köşeli Yıldız
+_shell.speech-bubble-rectangle	Konuşma Balonu (Dikdörtgen)
+_shell.cloud	Bulut
+_shell.heart	Kalp
+_shell.dark-gray	Koyu Gri
+_shell.accent-1-blue	Vurgu 1 (Mavi)
+_shell.press-esc-to-finish-editing	Düzenlemeyi bitirmek için Esc tuşuna basın
+_shell.name	Ad
+_shell.chart-not-supported	Grafik (desteklenmiyor)
+_shell.table-not-supported	Tablo (desteklenmiyor)
+_shell.emf-picture-not-supported	EMF Resim (desteklenmiyor)
+_shell.wmf-picture-not-supported	WMF Resim (desteklenmiyor)
+_shell.picture-not-supported	Resim (desteklenmiyor)
+_shell.open	Aç
+_shell.hide-comments	Açıklamaları Gizle
+_shell.hide-ink-panel	Mürekkep Panelini Kapat
+_shell.hide-sidebar	Kenar Çubuğunu Gizle
+_shell.undo-z	Geri Al (⌘Z)
+_shell.redo-z	Yinele (⇧⌘Z)
+_shell.play-from-current-slide	Geçerli Slayttan Oynat (⌘↩)
+_shell.choose-how-to-start	Başlatma yöntemini seçin
+_shell.more	Diğer
+_shell.show-menu-f	Menüyü Göster (⌃⇧F)
+_shell.hide-menu-f	Menüyü Gizle (⌃⇧F)
+_shell.decrease-font-size	Yazı Tipi Boyutunu Azalt
+_shell.increase-font-size	Yazı Tipi Boyutunu Artır
+_shell.search-menus	Menülerde Ara (⌥/)
+_shell.new-slide-m	Yeni Slayt (⌘M)
+_shell.spelling-and-grammar	Yazım ve Dilbilgisi
+_shell.fill-color	Dolgu Rengi
+_shell.accounting-number-format	Muhasebe Sayı Biçimi
+_shell.percent-style	Yüzde Stili
+_shell.decrease-decimal	Ondalığı Azalt
+_shell.increase-decimal	Ondalığı Artır
+_shell.more-number-formats	Diğer Sayı Biçimleri
+_shell.horizontal-alignment	Yatay Hizalama
+_shell.wrap-text	Metni Kaydır
+_shell.text-rotation	Metin Döndürme
+_shell.insert-link	Bağlantı Ekle
+_shell.insert-chart	Grafik Ekle
+_shell.functions	İşlevler
+_shell.chart-editor	Grafik Düzenleyici
+_shell.macros-in-this-file-will-not-run-they-are-preser	Bu dosyadaki makrolar çalıştırılmaz (kaydedildiğinde korunur)
+_shell.loading	Yükleniyor...
+_shell.document-1-docx	Belge1.docx
+_shell.presentation-1-pptx	Sunum1.pptx
+_shell.this-file-cannot-be-saved-yet	Bu dosya henüz kaydedilemiyor
+_shell.copy-saved	Kopya kaydedildi
+_shell.saving-is-not-yet-available-in-the-browser-versi	Kaydetme tarayıcı sürümünde henüz kullanılamıyor
+_shell.could-not-create-the-pdf	PDF oluşturulamadı
+_shell.exporting-to-pdf	PDF'ye aktarılıyor…
+_shell.exporting-is-not-yet-available-in-the-browser-ve	Dışa aktarma tarayıcı sürümünde henüz kullanılamıyor
+_shell.preparing-to-print	Yazdırmaya hazırlanılıyor…
+_shell.print-dialog-opened	Yazdırma iletişim kutusu açıldı
+_shell.printing-is-not-yet-available-in-this-environmen	Yazdırma bu ortamda henüz kullanılamıyor
+_shell.saving-new-documents-is-not-yet-supported	Yeni belgelerin kaydedilmesi henüz desteklenmiyor
+_shell.saved	Kaydedildi
+_shell.click-or-drag-on-the-slide-to-place-a-text-box	Metin kutusu yerleştirmek için slayda tıklayın veya sürükleyin
+_shell.zoom-levels	Yakınlaştırma Düzeyleri
+_shell.custom-2	Özel
+_shell.fit-to-screen	Ekrana Sığdır
+_shell.range	Aralık
+_shell.paper-size	Kağıt Boyutu
+_shell.margins	Kenar Boşlukları
+_shell.items-comma-separated	Öğeler (virgülle ayrılmış)
+_shell.list-in-selection	Liste (seçimde)
+_shell.clear-validation	Doğrulamayı Temizle
+_shell.file	Dosya
+_shell.view	Görünüm
+_shell.insert	Ekle
+_shell.format	Biçim
+_shell.slide	Slayt
+_shell.arrange	Düzenle
+_shell.tools	Araçlar
+_shell.help	Yardım
+_shell.no-borders	Kenarlık Yok
+_shell.diagonal-border-for-selected-cells	Seçili Hücreler için Çapraz Kenarlık ↘
+_shell.diagonal-border-for-selected-cells-2	Seçili Hücreler için Çapraz Kenarlık ↗
+_shell.apply-border-to-edge-of-selected-cells	Seçili Hücrelerin Kenarına Kenarlık Uygula
+_shell.borders-for-selected-cells	Seçili Hücreler için Kenarlıklar
+_shell.line-weight-for-selected-cells	Seçili Hücreler için Çizgi Kalınlığı
+_shell.line-color-for-selected-cells	Seçili Hücreler için Çizgi Rengi
+_shell.none	Yok
+_shell.apply-border-to-edge	Kenara Kenarlık Uygula
+_shell.paragraph-shading	Paragraf Gölgelendirmesi
+_shell.border-style	Kenarlık Stili
+_shell.border-weight	Kenarlık Kalınlığı
+_shell.border-color-2	Kenarlık Rengi
+_shell.modify-style	Stili Değiştir…
+_shell.latin-and-asian-fonts	Latin ve Asya Yazı Tipleri…
+_shell.more-colors	Diğer Renkler…
+_shell.paragraph-details	Paragraf Ayrıntıları…
+_shell.add-space-before-paragraph-12-pt	Paragraftan Önce Boşluk Ekle (12 nk)
+_shell.remove-space-after-paragraph	Paragraftan Sonra Boşluğu Kaldır
+_shell.align-top	Üstten Hizala
+_shell.align-center-vertically	Dikey Ortala
+_shell.align-bottom	Alttan Hizala
+_shell.apply-copied-character-formatting	Kopyalanan Karakter Biçimini Uygula
+_shell.picture-size	Resim Boyutu…
+_shell.lock-aspect-ratio	En Boy Oranını Kilitle
+_shell.all-caps	Tümü Büyük Harf
+_shell.small-caps	Küçük Büyük Harf
+_shell.baseline	Taban Hizası
+_shell.details	Ayrıntılar…
+_shell.update-table-of-contents	İçindekiler Tablosunu Güncelle
+_shell.no-captions-found	Başlık bulunamadı
+_shell.caption-figure	Başlık (Şekil)
+_shell.caption-table	Başlık (Tablo)
+_shell.update-fields	Alanları Güncelle
+_shell.convert-footnotes-to-endnotes	Dipnotları Son Notlara Dönüştür
+_shell.convert-endnotes-to-footnotes	Son Notları Dipnotlara Dönüştür
+_shell.update-automatically	Otomatik Güncelle
+_shell.track-changes	Değişiklikleri İzle
+_shell.show-markup-off-shows-final-document	Değişiklik İşaretlerini Göster (Kapalıyken son belge gösterilir)
+_shell.accept-selected-change	Seçili Değişikliği Kabul Et
+_shell.reject-selected-change	Seçili Değişikliği Reddet
+_shell.accept-all-changes	Tüm Değişiklikleri Kabul Et
+_shell.reject-all-changes	Tüm Değişiklikleri Reddet
+_shell.show-comments	Açıklamaları Göster
+_shell.show-ink-panel	Mürekkep Panelini Aç
+_shell.section-break-next-page	Bölüm Sonu (Sonraki Sayfa)
+_shell.section-break-continuous	Bölüm Sonu (Sürekli)
+_shell.section-break-odd-page	Bölüm Sonu (Tek Sayfa)
+_shell.section-break-even-page	Bölüm Sonu (Çift Sayfa)
+_shell.from-file	Dosyadan…
+_shell.merge-with-right-cell	Sağdaki Hücre ile Birleştir
+_shell.split-cells-by-grid-column	Hücreleri Izgara Sütununa Göre Böl
+_shell.repeat-header-rows	Üst Bilgi Satırlarını Yinele
+_shell.don-t-allow-row-to-break-across-pages	Satırın Sayfalara Bölünmesine İzin Verme
+_shell.column-width-and-row-height	Sütun Genişliği ve Satır Yüksekliği…
+_shell.number-headings-1-1-1-1-1-1	Başlıkları Numarala (1 / 1.1 / 1.1.1)
+_shell.margins-normal	Kenar Boşlukları: Normal
+_shell.margins-narrow	Kenar Boşlukları: Dar
+_shell.margins-wide	Kenar Boşlukları: Geniş
+_shell.different-first-page	İlk Sayfa Farklı
+_shell.different-odd-even-pages	Çift ve Tek Sayfalar Farklı
+_shell.restart-page-numbering-at-1	Sayfa Numaralandırmasını 1'den Yeniden Başlat
+_shell.character-scaling	Karakter Ölçeklendirme
+_shell.character-spacing	Karakter Aralığı
+_shell.levels-shown-in-table-of-contents	İçindekiler Tablosunda Gösterilen Düzeyler
+_shell.cross-reference	Çapraz Başvuru
+_shell.date-time	Tarih ve Saat
+_shell.restart-numbering	Numaralandırmayı Yeniden Başlat
+_shell.line-and-page-breaks	Satır ve Sayfa Sonları
+_shell.page-setup	Sayfa Yapısı
+_shell.wrap-text-in-shape	Şekilde Metin Kaydırma
+_shell.no-internal-margins	İç Boşluk Yok
+_shell.default-internal-margins	Varsayılan İç Boşluk
+_shell.internal-margins-and-text-scale	İç Boşluk ve Metin Ölçeği…
+_shell.copy-paragraph-format	Paragraf Biçimini Kopyala
+_shell.paste-paragraph-format	Paragraf Biçimini Yapıştır
+_shell.copy-text-format	Metin Biçimini Kopyala
+_shell.paste-text-format	Metin Biçimini Yapıştır
+_shell.crop-mode	Kırp
+_shell.crop-settings	Kırpma Ayarları…
+_shell.upload-from-computer	Bilgisayardan Yükle
+_shell.line-2	Çizgi
+_shell.arrow	Ok
+_shell.apply	Uygula
+_shell.cancel	İptal
+_shell.delete-first-stop	İlk Durağı Sil
+_shell.delete-last-stop	Son Durağı Sil
+_shell.automatically	Otomatik
+_shell.on-click	Tıklandığında
+_shell.black-1-pt	Siyah, 1 nk
+_shell.no-outline	Anahat Yok
+_shell.size-position	Boyut ve Konum…
+_shell.line-and-paragraph-spacing-options	Satır ve Paragraf Aralığı Seçenekleri…
+_shell.default	Varsayılan
+_shell.multiple	Çoklu
+_shell.match-case	Büyük/Küçük Harfe Duyarlı
+_shell.find-previous	Öncekini Bul
+_shell.replace	Değiştir
+_shell.replace-all	Tümünü Değiştir
+_shell.align-center-2	Ortala
+_shell.align-middle	Ortadan Hizala
+_shell.distribute-horizontally	Yatay Dağıt
+_shell.distribute-vertically	Dikey Dağıt
+_shell.character-spacing-tight	Karakter Aralığı: Sıkı
+_shell.character-spacing-normal	Karakter Aralığı: Normal
+_shell.character-spacing-loose	Karakter Aralığı: Geniş
+_shell.linear-gradient-options	Doğrusal Degrade Seçenekleri…
+_shell.background-linear-gradient-options	Arka Plan Doğrusal Degrade Seçenekleri…
+_shell.path-gradient-options	Yol Degradesi Seçenekleri…
+_shell.background-path-gradient-options	Arka Plan Yol Degradesi Seçenekleri…
+_shell.pattern-options	Desen Seçenekleri…
+_shell.background-pattern-options	Arka Plan Desen Seçenekleri…
+_shell.glow-options	Parıltı Seçenekleri…
+_shell.shadow-options	Gölge Seçenekleri…
+_shell.reset-picture-color-effects	Resim Renk Efektlerini Sıfırla
+_shell.reset-placeholder-position	Yer Tutucu Konumunu Sıfırla
+_shell.add-section	Bölüm Ekle…
+_shell.rename	Yeniden Adlandır…
+_shell.collapse-expand	Daralt/Genişlet
+_shell.move-section-up	Bölümü Yukarı Taşı
+_shell.move-section-down	Bölümü Aşağı Taşı
+_shell.remove-section	Bölümü Kaldır
+_shell.custom-slide-size	Özel Slayt Boyutu…
+_shell.reset-to-theme	Temaya Sıfırla
+_shell.merge-cells-cells-selected-with-shift-click	Hücreleri Birleştir (Shift+Tıklama ile seçilen hücreler)
+_shell.split-cells	Hücreleri Böl
+_shell.on-mouse-click	Fare Tıklamasında
+_shell.timing-options	Zamanlama Seçenekleri…
+_shell.apply-to-all-slides	Tüm Slaytlara Uygula
+_shell.section-input	Bölüm Girişi
+_shell.slide-size-input	Slayt Boyutu Girişi
+_shell.internal-margins-input	İç Boşluk Girişi
+_shell.size-position-input	Boyut ve Konum Girişi
+_shell.crop-input	Kırpma Girişi
+_shell.glow-input	Parıltı Girişi
+_shell.shadow-input	Gölge Girişi
+_shell.timing-input	Zamanlama Girişi
+_shell.text-outline	Metin Anahattı
+_shell.paragraph-spacing-input	Paragraf Aralığı Girişi
+_shell.font-size-alignment	Yazı Tipi Boyutu Hizalama
+_shell.find-and-replace-actions	Bul ve Değiştir İşlemleri
+_shell.copy-paste-formatting	Biçim Kopyala/Yapıştır
+_shell.text-box	Metin Kutusu
+_shell.outer-shadow	Dış Gölge
+_shell.glow	Parıltı
+_shell.slide-size-keep-shape-size	Slayt Boyutu (Şekil Boyutunu Koru)
+_shell.new-slide-with-layout	Düzenli Yeni Slayt
+_shell.cap-type	Uç Tipi
+_shell.compound-type	Bileşik Tip
+_shell.sort-range	Aralığı Sırala
+_shell.play-from-start	Baştan Oynat
+_shell.play-from-current-slide-2	Geçerli Slaytan Oynat
+_shell.presenter-view	Sunucu Görünümü
+_shell.show-sidebar	Kenar Çubuğunu Göster
+_shell.hide-menus	Menüleri Gizle
+_shell.new-slide	Yeni Slayt
+_shell.dictionary	Sözlük
+_shell.accessibility	Erişilebilirlik
+_shell.settings	Ayarlar…
+_shell.search-menus-2	Menülerde Ara
+_shell.keyboard-shortcuts	Klavye Kısayolları
+_shell.about-ibisoffice	ibisOffice Hakkında
+_shell.document	Belge
+_shell.spreadsheet	Çalışma Kitabı
+_shell.presentation	Sunum
+_shell.open-2	Aç…
+_shell.save	Kaydet
+_shell.save-as	Farklı Kaydet…
+_shell.make-a-copy	Kopyasını Oluştur…
+_shell.pdf-pdf	PDF (.pdf)
+_shell.png-image-png	PNG Resmi (.png)
+_shell.svg-image-svg	SVG Resmi (.svg)
+_shell.print	Yazdır…
+_shell.file-info	Dosya Bilgisi
+_shell.language	Dil
+_shell.page-setup-2	Sayfa Yapısı…
+_shell.close	Kapat
+_shell.minimize	Küçült
+_shell.maximize	Büyüt
+_shell.restore	Geri Yükle
+_shell.undo	Geri Al
+_shell.redo	Yinele
+_shell.copy	Kopyala
+_shell.paste-as-plain-text	Düz Metin Olarak Yapıştır
+_shell.delete	Sil
+_shell.duplicate	Çoğalt
+_shell.find-and-replace-2	Bul ve Değiştir…
+_shell.delete-cells	Hücreleri Sil…
+_shell.rename-sheet	Sayfayı Yeniden Adlandır…
+_shell.duplicate-sheet	Sayfayı Çoğalt
+_shell.hide-sheet	Sayfayı Gizle
+_shell.delete-sheet	Sayfayı Sil
+_shell.slide-show	Slayt Gösterisi
+_shell.motion	Hareket
+_shell.grid-view	Izgara Görünümü
+_shell.show-speaker-notes	Konuşmacı Notlarını Göster
+_shell.freeze	Dondur
+_shell.show-gridlines	Kılavuz Çizgilerini Göster
+_shell.show-formula-bar	Formül Çubuğunu Göster
+_shell.print-layout	Yazdırma Düzeni
+_shell.zoom-in	Yakınlaştır
+_shell.zoom-out	Uzaklaştır
+_shell.fit-to-window	Pencereye Sığdır
+_shell.full-screen	Tam Ekran
+_shell.insert-row-above	Üstüne Satır Ekle
+_shell.insert-row-below	Altına Satır Ekle
+_shell.insert-column-left	Soluna Sütun Ekle
+_shell.insert-column-right	Sağına Sütun Ekle
+_shell.insert-cells	Hücre Ekle…
+_shell.new-sheet	Yeni Sayfa
+_shell.table	Tablo…
+_shell.header-footer	Üst ve Alt Bilgi
+_shell.table-of-contents	İçindekiler Tablosu
+_shell.video	Video…
+_shell.audio	Ses…
+_shell.symbol	Simge…
+_shell.link	Bağlantı
+_shell.comment	Açıklama
+_shell.format-options	Biçim Seçenekleri
+_shell.clear-formatting	Biçimlendirmeyi Temizle
+_shell.create-filter	Filtre Oluştur
+_shell.protect-sheet-and-ranges	Sayfayı ve Aralıkları Koru
+_shell.named-ranges	Adlandırılmış Aralıklar
+_shell.data-validation	Veri Doğrulama
+_shell.split-text-to-columns	Metni Sütunlara Dönüştür
+_shell.duplicate-slide	Slaytı Çoğalt
+_shell.delete-slide	Slaytı Sil
+_shell.hide-slide	Slaytı Gizle
+_shell.change-transition	Geçişi Değiştir
+_shell.change-background	Arka Planı Değiştir
+_shell.change-theme	Temayı Değiştir
+_shell.edit-theme	Temayı Düzenle
+_shell.bring-to-front	Öne Getir
+_shell.bring-forward	İleri Getir
+_shell.send-backward	Geri Gönder
+_shell.send-to-back	Arkaya Gönder
+_shell.rotate-right-90-2	Sağa 90° Döndür
+_shell.rotate-left-90-2	Sola 90° Döndür
+_shell.flip-horizontal	Yatay Çevir
+_shell.flip-vertical	Dikey Çevir
+_shell.group	Grupla
+_shell.ungroup	Grubu Çöz
+_shell.spelling	Yazım
+_shell.new	Yeni
+_shell.open-recent	Son Kullanılanları Aç
+_shell.export	Dışa Aktar
+_shell.zoom	Yakınlaştırma
+_shell.shape	Şekil
+_shell.chart	Grafik
+_shell.text	Metin
+_shell.line-paragraph-spacing	Satır ve Paragraf Aralığı
+_shell.bullets-numbering	Madde İşaretleri ve Numaralandırma
+_shell.borders-lines	Kenarlıklar ve Çizgiler
+_shell.apply-layout	Düzen Uygula
+_shell.distribute	Dağıt
+_shell.center-on-page	Sayfada Ortala
+_shell.rotate	Döndür
+_shell.cell-styles	Hücre Stilleri
+_shell.clear-contents	İçeriği Temizle
+_shell.no-fill	Dolgu Yok
+_shell.custom-3	Özel…
+_shell.merge-center	Birleştir ve Ortala
+_shell.merge-across	Satırlar Boyunca Birleştir
+_shell.merge-cells	Hücreleri Birleştir
+_shell.unmerge-cells	Birleştirmeyi Kaldır
+_shell.shrink-to-fit	Sığacak Şekilde Küçült
+_shell.unhide-sheet	Sayfayı Göster
+_shell.move-sheet-left	Sayfayı Sola Taşı
+_shell.move-sheet-right	Sayfayı Sağa Taşı
+_shell.split-2	Böl
+_shell.sort-options	Sıralama Seçenekleri…
+_shell.remove-duplicates	Yinelenenleri Kaldır…
+_shell.go-to-special	Özel Git…
+_shell.text-to-columns	Metni Sütunlara Dönüştür…
+_shell.sort-range-descending	Aralığı Sırala (Azalan)
+_shell.csv-csv-current-sheet	CSV (.csv, Geçerli Sayfa)
+_shell.insert-cells-shift-cells-right	Hücre Ekle (Hücreleri Sağa Kaydır)
+_shell.delete-cells-shift-cells-left	Hücreleri Sil (Hücreleri Sola Kaydır)
+_shell.hide-detail	Ayrıntıyı Gizle
+_shell.show-detail	Ayrıntıyı Göster
+_shell.skip-blanks	Boşlukları Atla
+_shell.tab-color	Sekme Rengi
+_shell.calculation-compatibility-version	Hesaplama Uyumluluk Sürümü
+_shell.paste-special	Özel Yapıştır
+_shell.general	Genel
+_shell.use-system-setting	Sistem Ayarını Kullan
+_shell.the-language-of-the-menus-toolbars-and-panes-it	Menülerin, araç çubuklarının ve bölmelerin dili. Hemen değişir.
+_shell.quit-ibisoffice	ibisOffice'den Çık
+_shell.new-document	Yeni Belge
+_shell.legend	Açıklama (Lejant)
+file.cannot-write	{path} konumuna yazılamıyor: {error}
+file.save-failed	Kaydedilemedi: {error}
+file.save-failed-dialog	Dosya kaydedilemedi.
+file.save-failed-detail	Ayrıntılar: {error}
+file.export-failed	Dışa aktarılamadı: {error}
+file.new-failed	Yeni dosya oluşturulamadı: {error}
+file.copy-name	{name} kopyası.{ext}
+file.copy-failed	Kopya kaydedilemedi: {error}
+file.pdf-exit	PDF oluşturulamadı (çıkış kodu {status})
+file.pdf-failed	PDF'ye aktarılamadı: {error}
+file.pdf-done	PDF'ye aktarıldı: {path}
+file.png-exit	PNG oluşturulamadı (çıkış kodu {status})
+file.png-failed	PNG'ye aktarılamadı: {error}
+file.png-done	PNG'ye aktarıldı: {path}
+file.odp-failed	OpenDocument Sunumuna aktarılamadı: {error}
+file.odp-done	OpenDocument Sunumuna aktarıldı: {path}
+file.gif-failed	GIF'e aktarılamadı: {error}
+file.gif-done	GIF'e aktarıldı: {path}
+file.ppsx-done	Slayt gösterisine aktarıldı: {path}
+file.potx-done	Şablona aktarıldı: {path}
+file.thmx-done	Tema aktarıldı: {path}
+file.xltx-done	Excel şablonuna aktarıldı: {path}
+file.new-from-template-done	Şablondan yeni belge oluşturuldu
+file.print-failed	Yazdırılamadı: {error}
+file.print-exit	Önizleme ile yazdırılamadı (çıkış kodu {status})
+file.pick-failed	Dosya seçilemedi: {error}
+file.opening	{name} açılıyor…
+file.open-failed	{name} açılamadı: {error}
+file.read-crashed	Bu dosyanın içeriği okunamadı (iç hata)
+align.left	Sola Hizala
+align.center	Ortala
+align.right	Sağa Hizala
+align.justify	İki Yana Yasla
+status.hint.textbox	Metin kutusu yerleştirmek için slayda tıklayın veya sürükleyin
+status.hint.esc	Düzenlemeyi bitirmek için Esc tuşuna basın
+status.hint.shape	Şekli yerleştirmek için tıklayın veya sürükleyin (iptal için Esc)
+_shell.chart-styles	Grafik Stilleri
+file.protect	Parola ile Koru…
+_shell.password	Parola
+_shell.enter-password	Parola Girin
+_shell.protect-with-password	Parola ile Koru
+_shell.confirm-password	Parolayı Onayla
+_shell.the-password-is-not-correct	Parola doğru değil
+_shell.enter-a-password	Bir parola girin
+_shell.the-passwords-do-not-match	Parolalar eşleşmiyor
+_shell.remove-password	&Parolayı Kaldır
+OK	Tamam
+_shell.a-forgotten-password-cannot-be-recovered	Unutulan parola kurtarılamaz.
+_shell.password-required-to-open-the-file	Dosyayı açmak için parola gerekli
+_shell.this-file-is-protected-with-a-password	Bu dosya parola ile korunuyor
+_shell.passwords-cannot-be-set-in-this-environment	Bu ortamda parola ayarlanamaz
+_shell.the-password-is-applied-when-you-save-the-file	Parola dosyayı kaydettiğinizde uygulanır
+_shell.saved-with-the-password	Parolayla kaydedildi
+_shell.saved-without-a-password	Parolasız kaydedildi
+_shell.not-available-in-the-browser-version-yet	Tarayıcı sürümünde henüz kullanılamıyor
+shell.read-stopped	Yükleme durduruldu
+start.new	Yeni
+start.select	Seç
+start.open	Aç…
+start.recent	Son Dosyalar
+start.recent-none	Son dosya yok
+start.request	Yardımınıza İhtiyacımız Var
+start.request-body	ibisOffice ücretsiz bir ofis paketidir. Amacı, hem çizdiği düzenin hem de dosya yapısının uyumluluğu bakımından Word, Excel ve PowerPoint dosyalarıyla tam doğruluktur.
+start.request-more	Devamını göster
+start.request-less	Daralt
+start.request-report	Bir hata bulursanız veya bir isteğiniz varsa {link} üzerinden bildirirseniz memnun oluruz.
+start.request-link	GitHub Sorunları
+_shell.stem-slide-slide-index-png	{stem}-Slayt{slide_index}.png
+_app.cannot-write-the-pdf-error	PDF yazılamıyor: {error}
+_render.period-point-moving-average	{period} Noktalı Hareketli Ortalama
+_shell.opened-the-print-dialog	Yazdırma iletişim kutusu açıldı
+_shell.saved-with-password	Parolayla kaydedildi
+_shell.saved-without-password	Parolasız kaydedildi
+_shell.show-menus-f	Menüleri Göster (⌃⇧F)
+_shell.hide-menus-f	Menüleri Gizle (⌃⇧F)
+_shell.currency-symbols	Para Birimi Simgeleri
+_shell.arrows	Oklar
+_shell.normal-text	Normal Metin
+_shell.style	Stil
+_render.chart-unsupported	Grafik (Desteklenmiyor)
+_render.table-unsupported	Tablo (Desteklenmiyor)
+_render.emf-image-unsupported	EMF Resmi (Desteklenmiyor)
+_render.wmf-image-unsupported	WMF Resmi (Desteklenmiyor)
+_render.image-unsupported	Resim (Desteklenmiyor)
+_shell.password-required-to-open-the-file-2	Dosyayı Açmak için Parola Gerekli
+_shell.this-file-is-protected-by-a-password	Bu Dosya Parola ile Korunuyor
+_shell.could-not-create-the-png	PNG oluşturulamadı.
+_shell.close-slide-master-view-and-notes-formatting-bef	Kaydetmeden önce Slayt Ana Görünümünü ve not biçimlendirmesini kapatın.
+_shell.could-not-create-the-gif	GIF oluşturulamadı.
+_shell.exporting-png	PNG aktarılıyor…
+_shell.exporting-gif	GIF aktarılıyor…
+shell.autorecover.settings-title	Otomatik Kurtarma Ayarları
+shell.autorecover.enable	Otomatik Kurtarma bilgilerini düzenli olarak kaydet
+shell.autorecover.minutes	Şu sıklıkta kaydet (dakika, 1-120)
+shell.autorecover.keep	Kaydetmeden kapatırken son Otomatik Kurtarma sürümünü sakla
+shell.autorecover.location	Otomatik Kurtarma dosya konumu
+shell.autorecover.reset-location	Varsayılan Konuma Sıfırla
+shell.autorecover.disable-file	Bu dosya için Otomatik Kurtarmayı kapat
+shell.autorecover.save-now	Şimdi Kaydet
+shell.autorecover.save	Ayarları Kaydet
+shell.autorecover.saved	Ayarlar kaydedildi
+shell.autorecover.error-interval	1 ile 120 dakika arasında bir aralık girin
+shell.autorecover.error-path	Klasör oluşturulamıyor
+shell.autorecover.now-done	Otomatik Kurtarma bilgileri kaydedildi
+shell.autorecover.now-failed	Kaydedilemedi
+shell.autorecover.wasm	Tarayıcı sürümünde kullanılamıyor
+shell.autorecover.banner	Bu dosya Otomatik Kurtarma'dan açıldı. Bir adla kaydedin
+shell.autorecover.save-as	Farklı Kaydet
+shell.autorecover.discard	At
+shell.autorecover.recover-title	Kaydedilmemiş Dosyaları Kurtar
+shell.autorecover.refresh	Yenile
+shell.autorecover.empty	Kurtarılacak dosya yok
+shell.autorecover.open	Aç
+shell.autorecover.deleted	Silindi
+shell.autorecover.open-failed	Açılamadı
+shell.autorecover.opened	Otomatik Kurtarma dosyası açıldı. Bir adla kaydedin
+shell.autorecover.recovered-name	[Kurtarıldı] {file_name}
+file.without-macros-done	Makrolar olmadan dışa aktarıldı: {path}
+settings.save	Kaydet
+settings.trust	Güven Merkezi
+settings.qat	Araç Çubuğu Ayarı
+settings.cmyk	CMYK Profili
+settings.save.autorecover	Otomatik Kurtarma bilgilerini şu sıklıkta kaydet
+settings.save.interval	Aralık
+settings.save.minutes	dakika
+settings.save.export-resolution	Dışa aktarılan resimlerin çözünürlüğü (PNG vb.)
+settings.save.dpi	dpi
+settings.save.export-resolution-note	Bir resim, sayfanın inç cinsinden boyutunun bu çözünürlükle çarpımı kadardır. Daha büyük değer daha büyük resim ve daha yavaş dışa aktarma demektir.
+settings.save.keep-unsaved	Kaydetmeden kapatırsam son otomatik kaydedilmiş sürümü sakla
+settings.save.backup	Bir çalışma kitabının üzerine kaydederken her zaman yedek kopya oluştur
+settings.save.note	Otomatik Kurtarma konumu ile yedek biçimi ve konumu Dosya menüsündedir: Otomatik Kurtarma Ayarları ve Kaydetme Ayarları.
+settings.save.web	Tarayıcıda, kaydettiğiniz şeyi tarayıcı tutar.
+settings.trust.links-warning	Başka çalışma kitaplarına bağlantı içeren bir çalışma kitabı açtığımda uyarı çubuğu göster
+settings.trust.links-note	Bağlantıların değerleri son kayıttaki gibi kalır. Uyarı çubuğuyla veya Veri > Çalışma Kitabı Bağlantıları ile güncelleyin.
+settings.trust.macros	Makrolar
+settings.trust.macros-note	VBA makroları çalıştırılmaz. Makro içeren bir dosya (.xlsm ve benzeri) makroları olduğu gibi korunarak kaydedilir.
+settings.qat.note	Araç çubuğunun üstündeki başlık satırına, geri al ve yinele yanına koyulacak komutları seçin. Üç biçim için de aynıdır; bir belgede olmayan komut o belgede gösterilmez.
+settings.qat.order	Seçili Komutlar (Sıra)
+settings.qat.add	Ekle
+settings.qat.remove	Kaldır
+settings.qat.empty	Ekle ile komut seçin.
+settings.qat.reset	Varsayılanlara Sıfırla
+autocorrect.spell-ignore-upper	BÜYÜK HARFLİ sözcükleri atla
+autocorrect.spell-ignore-numbers	Sayı içeren sözcükleri atla
+autocorrect.spell-ignore-internet	İnternet ve dosya adreslerini atla
+autocorrect.spell-language	Yazım denetimi dili
+autocorrect.lang.auto	Otomatik
+autocorrect.lang.ja-JP	Japonca
+autocorrect.lang.en-US	İngilizce (ABD)
+autocorrect.lang.en-GB	İngilizce (İngiltere)
+autocorrect.lang.fr-FR	Fransızca
+autocorrect.lang.de-DE	Almanca
+autocorrect.lang.es-ES	İspanyolca
+autocorrect.lang.it-IT	İtalyanca
+autocorrect.lang.ko-KR	Korece
+autocorrect.lang.zh-CN	Çince (Basitleştirilmiş)
+autocorrect.smart-quotes	Düz tırnakları akıllı tırnaklarla değiştir
+autocorrect.auto-lists	* veya 1. ile başlayan paragrafları listeye dönüştür
+autocorrect.auto-borders	--- veya === yazan paragrafı Enter ile kenarlık çizgisine dönüştür
+_shell.hide-notes-pane	Notları Gizle
+_shell.show-notes-pane	Notları Göster
+shell.linux-desktop.ask	ibisOffice'i uygulama listenize eklemek ister misiniz?
+shell.linux-desktop.ask.detail	Bundan sonra uygulama listesinden başlatabilirsiniz; belgeler, çalışma kitapları ve sunumlar (.docx, .xlsx, .pptx ve diğerleri) için "Başka bir uygulamayla aç" altında görünür. Bu yapılmazsa dock'ta ibisOffice simgesi görünmeyebilir. Yalnızca ana klasörünüz değişir; bunu daha sonra Yardım > Uygulama Listesine Ekle'den yapabilirsiniz.
+shell.linux-desktop.yes	Ekle
+shell.linux-desktop.no	Ekleme
+_shell.comma-style	Virgül Stili
+_shell.font-recent	Son Kullanılan Yazı Tipleri
+_shell.font-system	Sistem Yazı Tipleri
+_shell.font-used	Bu dosyada kullanılan
+_shell.font-all	Tümü
+grammar.repeated-word	Yinelenen sözcük
+grammar.repeated-punctuation	Yinelenen noktalama
+grammar.missing-space	Eksik boşluk
+grammar.multiple-spaces	Birden çok boşluk
+grammar.capitalization	Büyük/küçük harf
+editor.csv.loading-first	CSV yükleniyor... (100.000 satır yüklendi)
+editor.csv.loaded	CSV yüklendi ({rows} satır)
+editor.csv.loading	CSV yükleniyor... ({rows} satır yüklendi)
+shell.embed.download	İndir
+shell.embed.close	Kapat
+settings.view.scrollbars-always	Kaydırma çubuklarını her zaman göster
+file.save-format.docx	Word Belgesi (.docx)
+file.save-format.dotx	Word Şablonu (.dotx)
+file.save-format.odt	OpenDocument Metni (.odt)
+file.save-format.md	Markdown Belgesi (.md)
+file.save-format.lawtext	Lawtext Kanunu (.lawtext)
+file.save-format.lawxml	Japon Standart Kanun XML'i (.xml)
+file.save-format.xlsx	Excel Çalışma Kitabı (.xlsx)
+file.save-format.xltx	Excel Şablonu (.xltx)
+file.save-format.xls	Excel 97-2003 Çalışma Kitabı (.xls)
+file.save-format.ods	OpenDocument Elektronik Tablosu (.ods)
+file.save-format.csv	CSV UTF-8 (.csv)
+file.save-format.tsv	Metin (Sekmeyle ayrılmış) (.tsv)
+file.save-format.pptx	PowerPoint Sunusu (.pptx)
+file.save-format.ppsx	PowerPoint Gösterisi (.ppsx)
+file.save-format.potx	PowerPoint Şablonu (.potx)
+file.save-format.odp	OpenDocument Sunumu (.odp)
+file.print-opened-pdf	PDF varsayılan uygulamada açıldı
+menu.window	Pencere
+window.open-in-word	Word'de Aç
+window.open-in-excel	Excel'de Aç
+window.open-in-powerpoint	PowerPoint'te Aç
+window.open-in-office.confirm-title	Onayla
+window.open-in-office.specify-path	Lütfen {app} yolunu belirtin.
+
+_shell.find	Bul
+
+ui.custom	Özel
+ui.caption-label	Etiket
+ui.merge-row	Alıcıyı düzenle
+ui.add	Ekle
+
+ui.tab-duplicate	Bu konumda zaten bir sekme durağı var. Başka bir konum seçin.
+ui.merge-add-column	Sütun ekle (birleştirme alanı)
+ui.merge-csv	CSV dosyası yükle
+ui.merge-manual	El ile giriş
+ui.merge-recipient	Alıcı
+
+field.browse	Gözat…
+field.minutes	dk
+
+autocorrect.entry-title	Değiştirmeyi düzenle
+autocorrect.entry-required	Değiştirilecek metni girin.
+autocorrect.entry-duplicate	Bu değiştirme zaten var. Mevcut kuralı düzenleyin.
+
+hyperlink.menu	Köprü
+hyperlink.open	Bağlantıyı Aç
+hyperlink.edit	Bağlantıyı Düzenle…
+hyperlink.remove	Bağlantıyı Kaldır
+
+autocorrect.tab.settings	Ayarlar
+autocorrect.tab.dictionary	Değiştirme sözlüğü
+theme.custom-editor	Özel Renkleri Düzenle
+theme.palette-list	Renk Şemaları
+math.editor.title	Denklem
+math.editor.hint	UnicodeMath veya LaTeX ile bir denklem girin
+ink.panel.title	Çizim (Mürekkep)
+ink.panel.tools	Çizim aracı
+ink.panel.width	Genişlik
+ink.panel.color	Renk
+ink.panel.effects	Mürekkep efekti
+theme.custom-scheme	Özel Renkler
+ink.panel.mouse	Fare ile çiz
+
+shell.action.ok	Tamam
+shell.action.yes	Evet
+shell.action.no	Hayır
+
+start.recent.remove	Listeden kaldır
+shell.row.actions	Diğer işlemler
+
+color.palette.more	Diğer Renkler...
+color.dialog.title	Renk Seçici
+color.dialog.invalid	Altı basamaklı onaltılık bir renk girin.
+
+shell.start-window	Başlangıç Penceresi
+shell.file-changed.message	Dosya başka bir uygulama tarafından değiştirildi. Yeniden yüklemek ister misiniz?
+shell.file-changed.yes	Evet
+shell.file-changed.no	Hayır
+shell.file-changed.discard	Değişikliklerimi At ve Yeniden Yükle
+shell.file-changed.save-as	Farklı Kaydet ve Aç
+shell.save-failed.title	Kaydedilemedi
+shell.comments.post	Gönder
+shell.comments.post-tip-mac	Gönder (⌘Enter)
+shell.comments.post-tip-other	Gönder (Ctrl+Enter)
+shell.comments.save-tip-mac	Kaydet (⌘Enter)
+shell.comments.save-tip-other	Kaydet (Ctrl+Enter)
+shell.comments.cancel	İptal
+shell.comments.reply	Yanıtla
+shell.comments.edit	Düzenle
+shell.comments.resolve	Çöz
+shell.comments.reopen	Yeniden Aç
+shell.comments.delete	Sil
+shell.comments.resolved	Çözüldü
+shell.comments.reply-prompt	Yanıtla
+shell.comments.edit-prompt	Açıklamayı düzenle
+shell.comments.empty	Açıklama yok
+shell.comments.delete-title	Açıklamayı sil
+shell.comments.delete-message	Bu açıklama silinsin mi? Tüm yanıtlar da silinir.
+shell.comments.new-cell	{cell} hücresine açıklama
+shell.comments.new-selection	Seçime açıklama
+shell.comments.new-shape	Seçili şekle açıklama
+shell.comments.new-slide	Slayda açıklama
+shell.comments.hint-select-text	Metin seçin, sonra Ekle > Açıklama
+shell.comments.hint-insert	Ekle > Açıklama yeni bir açıklama ekler
+shell.comments.no-selection	Hiçbir şey seçili değil. Önce bir sözcük veya cümle seçip açıklamayı ekleyin.
+shell.comments.title	Açıklama
+shell.comments.placeholder	Bir açıklama girin
+shell.comments.save-hint-mac	Kaydetmek için +Enter
+shell.comments.save-hint-other	Kaydetmek için Ctrl+Enter
+shell.menu-search.history	Geçmiş
+shell.menu-search.commands	Komutlar
+file.modify-locked-no-overwrite	Bu dosyayı değiştirmek için parola gerekli; üzerine yazılamaz. Farklı Kaydet kullanın
+start.update	ibisOffice'i güncelle
+start.version	sür. {version}
+shell.open-failed.title	Dosya açılamadı
+shell.file-name-menu.tooltip	Dosya adı menüsü
+shell.file-name-menu.copy-name	Dosya adını kopyala
+shell.file-name-menu.copy-path	Dosya yolunu kopyala
+shell.file-name-menu.rename	Dosyayı yeniden adlandır…
+shell.file-name-menu.name-copied	Dosya adı kopyalandı
+shell.file-name-menu.path-copied	Dosya yolu kopyalandı
+shell.file-name-menu.path-copy-failed	Kopyalanamadı (panoya erişim izni yok)
+shell.file-name-menu.renamed	Dosya yeniden adlandırıldı
+shell.rename-file.title	Dosyayı Yeniden Adlandır
+shell.rename-file.name	Dosya adı
+shell.rename-file.extension-note	"{extension}" uzantısı değiştirilemez
+shell.rename-file.apply	Yeniden Adlandır
+shell.rename-file.error-title	Dosya yeniden adlandırılamadı
+shell.rename-file.error-empty	Bir dosya adı girin
+shell.rename-file.error-char	Dosya adı bu karakteri içeremez: {char}
+shell.rename-file.error-end	Dosya adı nokta veya boşlukla bitemez
+shell.rename-file.error-reserved	"{name}" sistem tarafından ayrılmış bir addır
+shell.rename-file.error-long	Dosya adı çok uzun (uzantıyla birlikte en fazla 255 bayt)
+shell.rename-file.error-missing	Dosya bulunamadı. Taşınmış veya silinmiş olabilir: {path}
+shell.rename-file.error-exists	Aynı adda bir dosya zaten var (üzerine yazılmaz): {name}
+shell.rename-file.error-permission	Bu dosyayı yeniden adlandırma izniniz yok: {path}
+shell.rename-file.error-readonly	Dosya salt okunur bir konumda; yeniden adlandırılamaz: {path}
+shell.rename-file.error-in-use	Dosyayı başka bir uygulama kullanıyor; yeniden adlandırılamaz: {path}
+shell.rename-file.error-other	Dosya yeniden adlandırılamadı: {error}
+menu.design	Tasarım
+menu.layout	Düzen
+menu.references	Başvurular
+menu.mailings	Postalar
+menu.review	Gözden Geçir
+menu.page-layout	Sayfa Düzeni
+menu.formulas	Formüller
+menu.transitions	Geçişler
+menu.animations	Animasyonlar
+menu.slide-show	Slayt Gösterisi
+menu.window.sidebar	Kenar Çubuğu
+menu.group.add-text	Metin Ekle
+menu.group.advanced-filter	Gelişmiş Filtre
+menu.group.arrange-windows	Pencereleri Düzenle
+menu.group.autosum	Otomatik Toplam
+menu.group.breaks	Kesmeler
+menu.group.changes	Değişiklikler
+menu.group.compare	Karşılaştır
+menu.group.content-controls	İçerik Denetimleri
+menu.group.control-actions	Denetim İşlemleri
+menu.group.controls	Denetimler
+menu.group.asian-layout	Asya Düzeni
+menu.group.copy	Kopyala
+menu.group.delete-cells	Hücreleri Sil
+menu.group.display-for-review	İnceleme için Görüntüle
+menu.group.document-options	Belge Seçenekleri
+menu.group.finish-merge	Bitir ve Birleştir
+menu.group.function-library	İşlev Kitaplığı
+menu.group.gridlines	Kılavuz Çizgiler
+menu.group.headings	Başlıklar
+menu.group.insert-cells	Hücre Ekle
+menu.group.insert-citation	Alıntı Ekle
+menu.group.legacy-forms	Eski Formlar
+menu.group.margins	Kenar Boşlukları
+menu.group.text-direction	Metin Yönü
+menu.group.master-views	Ana Görünümler
+menu.group.media	Ortam
+menu.group.orientation	Yön
+menu.group.page-breaks	Sayfa Sonları
+menu.group.pages	Sayfalar
+menu.group.paste-special	Özel Yapıştır
+menu.group.presentation-options	Sunum Seçenekleri
+menu.group.protect	Koru
+menu.group.protect-document	Belgeyi Koru
+menu.group.protect-presentation	Sunumu Koru
+menu.group.rows-columns	Satırlar ve Sütunlar
+menu.group.select	Seç
+menu.group.sheets	Sayfalar
+menu.group.outline-settings	Anahat Ayarları
+menu.group.show-detail	Ayrıntıyı Göster/Gizle
+menu.group.size	Boyut
+menu.group.slides	Slaytlar
+menu.group.smartart	SmartArt
+menu.group.snap	Yakalama
+menu.group.table-of-authorities	Başvuru Tablosu
+menu.group.what-if	Ne-Olur Analizi
+menu.group.workbook-options	Çalışma Kitabı Seçenekleri
+menu.group.add-chart-element	Grafik Öğesi Ekle
+menu.group.adjust	Ayarla
+menu.group.align	Hizala
+menu.group.axes	Eksenler
+menu.group.borders	Kenarlıklar
+menu.group.calculations	Hesaplamalar
+menu.group.change-shape	Şekli Değiştir
+menu.group.chart-elements	Grafik Öğeleri
+menu.group.convert	Dönüştür
+menu.group.crop	Kırp
+menu.group.edit-data	Verileri Düzenle
+menu.group.export	Dışa Aktar
+menu.group.group	Grupla
+menu.group.position	Konum
+menu.group.refresh	Yenile
+menu.group.rotate	Döndür
+menu.group.same-size	Aynı Boyuta Getir
+menu.group.show	Göster
+menu.group.symbols	Simgeler
+menu.group.wordart-styles	WordArt Stilleri
+menu.context.table-design	Tablo Tasarımı
+menu.context.table-layout	Tablo Düzeni
+menu.context.shape-format	Şekil Biçimi
+menu.context.picture-format	Resim Biçimi
+menu.context.chart-design	Grafik Tasarımı
+menu.context.chart-format	Grafik Biçimi
+menu.context.equation	Denklem
+menu.context.header-footer	Üst ve Alt Bilgi
+menu.context.outline	Anahat
+menu.context.pivot-analyze	PivotTable Analizi
+menu.context.pivot-design	PivotTable Tasarımı
+menu.context.sparkline	Mini Grafik
+menu.context.slicer	Dilim
+menu.context.smartart-design	SmartArt Tasarımı
+menu.context.smartart-format	SmartArt Biçimi
+menu.context.video-format	Video Biçimi
+menu.context.video-playback	Video Oynatma
+menu.context.slide-master	Slayt Ana Görünümü
+menu.context.empty	Bu menü için henüz öğe yok
+menu.context.gone	Hedefi kaldırıldığı için menü kapatıldı
+menu.overflow	Diğer menüler
+window.list	Pencere Listesi…
+window.next	Sonraki Pencere
+window.previous	Önceki Pencere
+window.current	Geçerli pencere
+window.more	Diğer Pencereler ({n})…
+sidebar.navigation	Gezinti Bölmesi
+sidebar.thumbnails	Slayt Küçük Resimleri ve Anahat
+sidebar.notes	Notlar Bölmesi
+sidebar.format	Biçim
+sidebar.cell-format	Hücreleri Biçimlendir
+sidebar.picture	Resim Ayarları
+sidebar.text-box	Metin Kutusu Ayarları
+sidebar.chart	Grafiği Biçimlendir
+sidebar.frame	Şekli Biçimlendir
+sidebar.table-design	Tablo Tasarımı
+sidebar.pivot-fields	PivotTable Alanları
+sidebar.tabs	Sekmeler ve Dolgu Karakterleri
+sidebar.3d-model	3B Model Ayarları
+sidebar.smartart-text	SmartArt Metin Bölmesi
+sidebar.master	Slayt Ana Görünümü
+sidebar.notes-format	Not Biçimi
+sidebar.master-doc	Ana Belge
+sidebar.header-footer	Üst ve Alt Bilgi
+sidebar.comments	Açıklamalar
+sidebar.form-fill	Form Girişi
+sidebar.find	Bul ve Değiştir
+sidebar.selection	Seçim Bölmesi
+sidebar.reading-order	Okuma Sırası Bölmesi
+sidebar.animation	Animasyon Bölmesi
+sidebar.quick-parts	Hızlı Bölümler
+sidebar.merge	Yazışma Birleştirme
+sidebar.names	Ad Yöneticisi
+sidebar.watch	Gözetleme Penceresi
+sidebar.xml-source	XML Kaynağı
+sidebar.record-preview	Kayıt Önizlemesi
+sidebar.spelling	Yazım ve Dilbilgisi
+sidebar.thesaurus	Eş Anlamlılar Sözlüğü
+sidebar.word-count	Sözcük Sayısı
+sidebar.accessibility	Erişilebilirlik Denetleyicisi
+sidebar.machine-readability	Dijital Ajansı: Makine Okunabilirlik Denetimi
+sidebar.filter	Filtre
+sidebar.screen-reader	Ekran Okuyucu Gezintisi
+sidebar.read-aloud	Sesli Oku
+sidebar.ink	Mürekkep
+sidebar.sort	Sırala
+sidebar.edit-basics	Düzenleme Temelleri
+sidebar.heading.left	Sol bölme
+sidebar.heading.bottom	Alt bölme
+sidebar.heading.right	Sağ bölme
+sidebar.reason.picture	Kullanmak için bir resim seçin
+sidebar.reason.shape	Kullanmak için bir metin kutusu veya şekil seçin
+sidebar.reason.frame	Kullanmak için bir şekil veya resim seçin
+sidebar.reason.chart	Kullanmak için bir grafik seçin
+sidebar.reason.sheet-table	Kullanmak için bir tablo hücresi seçin
+sidebar.reason.pivot	Kullanmak için bir PivotTable hücresi seçin
+sidebar.reason.outline	Anahat görünümünde kullanılabilir
+sidebar.reason.smartart	Kullanmak için bir SmartArt grafiği seçin
+sidebar.reason.master	Ana görünümde kullanılabilir
+sidebar.reason.automatic	Seçtiğinizde kendiliğinden açılır
+sidebar.reason.unavailable	Şu anda kullanılamıyor
+menu.search.where-toolbar	Giriş ▸ Araç Çubuğu
+menu.search.where-other	Komut araması
+menu.group.text	Metin
+menu.draw	Çizim
+draw.select	Seç
+draw.lasso	Kement Seçimi
+draw.pen	Kalemler
+draw.pen.black	Kalem (Siyah, 0,5 mm)
+draw.pen.pencil	Kurşun Kalem
+draw.pen.highlighter	Fosforlu Kalem
+draw.pen.add	Kalem Ekle…
+draw.eraser	Silgi
+draw.ruler	Cetvel
+draw.to-shape	Mürekkebi Şekle Dönüştür
+draw.to-math	Mürekkebi Denkleme Dönüştür
+draw.canvas	Çizim Tuvali
+draw.replay	Mürekkep Tekrarı
+draw.hide-ink	Mürekkebi Gizle
+draw.ink-panel	Mürekkep Panelini Aç…
+draw.reason.not-yet	Henüz kullanılamıyor
+draw.reason.ink	Kullanmak için mürekkep seçin
+draw.reason.document-only	Yalnızca belge ekranında kullanılabilir
+window.tile-side-by-side	Yan Yana Döşe
+window.tile-stacked	Üstten Alta Döşe
+window.bring-all-front	Tümünü Öne Getir
+window.close-all	Tüm Belgeleri Kapat
+shell.infobar.cmyk.title	CMYK
+shell.infobar.cmyk.hint.message	Baskıya yakın renkleri göstermek için bir profil (ICC) seçin. Şu anda basit bir dönüşüm kullanılıyor.
+shell.infobar.cmyk.missing.message	Bu dosya {name} kullanıyor. Bulunamadı.
+shell.infobar.cmyk.choose	Profil Seç
+shell.infobar.cmyk.choose-short	Seç
+shell.infobar.cmyk.source	İndirme Sayfasını Aç
+shell.infobar.cmyk.later	Daha Sonra
+shell.infobar.cmyk.simple	Basit Dönüşümle Devam Et
+shell.cmyk.profile.title	CMYK Profili
+shell.cmyk.profile.simple	Basit dönüşüm (profil yok)
+shell.cmyk.profile.choose-file	Dosya Seç…
+shell.cmyk.profile.not-cmyk	Seçtiğiniz dosya bir CMYK ICC profili değil.
+shell.cmyk.profile.in-use	Kullanımda: {name}
+shell.cmyk.profile.steps	İndirme sayfasından bir profil (ICC dosyası) indirin, ardından bu dosyayı "Dosya Seç…" ile seçin. Bu bilgisayarda zaten bulunan profiller aşağıdaki listede görünür.
+shell.cmyk.profile.reset	Varsayılana Sıfırla
+shell.cmyk.profile.found	Bu bilgisayarda {count} CMYK profili bulundu (aranan yerler: {places}).
+shell.cmyk.profile.none-found	Bu bilgisayarda CMYK profili bulunamadı (aranan yerler: {places}). Bunun yerine bir dosya seçin.
+shell.cmyk.profile.web-note	Tarayıcı bu bilgisayardaki profilleri arayamaz. Seçtiğiniz dosya bu tarayıcıda saklanır.
+shell.action.cancel	İptal
+shell.ibis-ext.title	ibisOffice özelliği
+shell.ibis-ext.message	Bu özellik Microsoft Office'te yok. Açmak ister misiniz?
+view.print-colors	Baskı Renklerinde Göster
+shell.print.cmyk-heading	Renk (CMYK)
+shell.print.cmyk-mode	CMYK modu (baskı gamı)
+shell.print.cmyk-note	Ekranda renkler yazdırıldığındaki gibi gösterilir. CMYK'ya dönüşümü yazıcı sürücüsü yapar.
+shell.print.save-settings	Ayarları Kaydet
+shell.find.previous-tip	Önceki
+shell.find.next-tip	Sonraki
+shell.find.all-tip	Tümünü Bul
+shell.find.with-key	{name} ({key})
+settings.spreadsheet	Çalışma Sayfası
+settings.spreadsheet.formula-bar-font	Formül çubuğu harf ve rakam yazı tipi
+settings.spreadsheet.formula-bar-font-note	Formül çubuğunda harf ve rakamlar için yazı tipi; örneğin nokta ile virgülü ayırt eden bir yazı tipi. Seçilen yazı tipinde bulunmayan karakterler (ör. Japonca) her zamanki yazı tipiyle gösterilir.
+settings.spreadsheet.formula-bar-font-default	Varsayılan (uygulama yazı tipi)
+settings.spreadsheet.csv	CSV, TSV ve metin dosyaları açılırken
+settings.spreadsheet.csv-font	Görüntüleme yazı tipi
+settings.spreadsheet.csv-font-default	Varsayılan (Yu Gothic)
+settings.spreadsheet.csv-font-size	Yazı tipi boyutu
+settings.spreadsheet.csv-font-size-unit	nk
+settings.spreadsheet.csv-note	CSV (csv, tsv, txt) dosyası açıldığında hücrelerin gösterildiği yazı tipi ve boyut. Zaten açık dosyalar değişmez.
+settings.spreadsheet.csv-excel-compat	Değerleri Excel gibi dönüştür (tarihler, sayılar, formüller)
+settings.spreadsheet.csv-excel-compat-note	Kapalı (varsayılan): her alan dosyadaki haliyle kalır, böylece dosya düz CSV olarak düzenlenebilir. Açık: `12/31` tarihe, `=A1+B1` formüle, `007` ise 7 sayısına dönüşür, tıpkı Excel'de olduğu gibi. Bundan sonra açılan CSV, TSV ve metin dosyaları için geçerlidir; zaten açık olan dosyalar değişmez.
+shell.font-setup.title	Kurulum
+shell.font-setup.heading	Yazı Tiplerini İndir
+shell.font-setup.col.name	Yazı Tipi Adı
+shell.font-setup.col.size	Boyut
+shell.font-setup.col.license	Lisans
+shell.font-setup.license-file	Lisans dosyası
+shell.font-setup.select-all	Tümünü seç
+shell.font-setup.install	Yükle
+shell.font-setup.skip	Yükleme
+shell.font-setup.cancel	İptal
+shell.font-setup.loading	Yazı tipi listesi yükleniyor.
+shell.font-setup.empty	İndirilecek yazı tipi yok (hepsi yüklü).
+shell.font-setup.list-failed	Yazı tipi listesi yüklenemedi. Ağ bağlantınızı denetleyin. ({error})
+shell.font-setup.progress	{name} indiriliyor ({index}/{count}, {received} / {total})
+shell.font-setup.failed	{name} yüklenemedi ({count} başarısız). {error}
+shell.font-setup.cancelled	İptal edildi.
+shell.font-setup.done	Yüklendi. Yazı tipleri artık yazı tipi listelerinde.
+shell.panel-message.title	İleti
+shell.host.saving	Kaydediliyor…
+shell.host.text-save-values-only	Kaydedildi. CSV veya TSV dosyası yalnızca gösterilen sayfanın değerlerini tutar (diğer sayfalar ve biçimlendirme kaydedilmez).
+shell.host.exported	Dışa aktarıldı
+shell.host.error-title	Kaydedilemedi
+shell.host.error-save-as	Kaydedilemedi. Lütfen Farklı Kaydet kullanın.
+shell.host.error-network	Sunucuyla iletişim kurulamıyor. Bağlantı geri geldiğinde yeniden kaydetmeyi deneyin.
+shell.host.error-network-status	Sunucuyla iletişim kurulamıyor. Bağlantı geri geldiğinde yeniden kaydetmeyi deneyin.
+shell.host.error-unauthorized	Oturum açma süreniz doldu. Lütfen yeniden oturum açıp kaydedin.
+shell.host.error-exists	Aynı adda bir dosya zaten var. Lütfen adı değiştirin.
+shell.host.error-too-large	Dosya kaydetmek için çok büyük.
+shell.host.error-other	Kaydedilemedi.
+shell.host-file.title-open	Aç
+shell.host-file.title-save-as	Farklı Kaydet
+shell.host-file.title-copy	Kopyasını Kaydet
+shell.host-file.title-export	Dışa Aktar
+shell.host-file.more	Daha fazlasını göster…
+shell.host-file.deferred	Kalanları göster
+shell.host-file.deferred-loading	Getiriliyor...
+shell.host-file.deferred-empty	Bağlı başka klasör yok.
+shell.host-file.loading	Yükleniyor…
+shell.host-file.empty	Dosya yok
+shell.host-file.col.folders	Klasörler
+shell.host-file.col.name	Ad
+shell.host-file.col.updated	Değiştirilme tarihi
+shell.host-file.col.size	Boyut
+shell.host-file.file-name	Dosya adı
+shell.host-file.file-type	Dosya türü
+shell.host-file.type-docx	Word Belgesi (*.docx)
+shell.host-file.type-xlsx	Excel Çalışma Kitabı (*.xlsx)
+shell.host-file.type-pptx	PowerPoint Sunumu (*.pptx)
+shell.host-file.open	Aç
+shell.host-file.opening	Açılıyor…
+shell.host-file.save	Kaydet
+shell.host-file.export	Dışa Aktar
+shell.host-file.open-local	Yerel depolamadan aç
+shell.host-file.save-local	Yerele kaydet (indir)
+shell.host-file.error-empty	Bir dosya adı girin
+shell.host-file.error-char	Dosya adında kullanılamayan bir karakter var: {char}
+shell.host-file.error-end	Dosya adı boşlukla başlayamaz veya nokta ile bitemez
+shell.host-file.error-long	Dosya adı çok uzun
+shell.host-file.error-list	Liste alınamadı
+shell.host-file.error-open-title	Açılamadı
+shell.host-file.error-open	Dosya açılamadı.
+shell.host-file.error-no-permission	Bu klasöre kaydedilemez (yazma izni yok)
+shell.host-file.overwrite-title	Üzerine yazma onayı
+shell.host-file.overwrite	{name} zaten var. Değiştirmek ister misiniz?
+shell.file-name-menu.get-path	Yolu Al
+shell.host-file.error-rename	Dosya yeniden adlandırılamadı.
+shell.host-file.error-path-title	Yol alınamıyor
+shell.host-file.error-path	Yol alınamadı.
+shell.infobar.host.readonly.title	Salt okunur
+shell.infobar.host.readonly.message	Bu belge salt okunur.
+shell.infobar.host.save-as	Farklı Kaydet
+shell.infobar.host.notice.title	Bildirim
+shell.infobar.host.notice.message	Ana bilgisayardan bir bildirim.
+shell.infobar.host.notice.error	Hata
+shell.infobar.host.notice.warn	Uyarı
+shell.infobar.host.notice.info	Bildirim
+shell.web-pdf.making	PDF oluşturuluyor…
+shell.web-pdf.exported	PDF'ye aktarıldı
+shell.web-pdf.print-opened	PDF yeni bir sekmede açıldı. Tarayıcıdan yazdırın
+shell.web-pdf.pictures-skipped	Tarayıcı sürümünde renk, çerçeve, dağıtım notları ve anahat için yazdırma ayarları PDF'ye uygulanmaz. Sayfalar olduğu gibi oluşturuldu.
+shell.web-pdf.missing-glyphs	Yazı tipi verisi alınamadı, bu nedenle PDF'de {count} karakter eksik
+shell.host.export-not-allowed	Bu biçimde dışa aktarma kapalı.
+shell.host.local-save-refused	Dosya bu bilgisayara kaydedilmedi.
+shell.infobar.signature.title	Dijital İmza
+shell.infobar.signature.message	Bu belgede dijital imzalar var. Düzenlemek ve kaydetmek bunları kaldırır.
+shell.infobar.signature.inspect	İmzaları Denetle…
+shell.signature.confirm.title	Dijital İmza
+shell.signature.confirm.save	Bu belgede dijital imzalar var. Kaydetmek dijital imzaları kaldırır. Devam etmek istiyor musunuz?
+shell.signature.confirm.export	Bu belgede dijital imzalar var. Dışa aktardığınız veya başka bir biçimde kaydettiğiniz dosya bunları taşımaz. Devam etmek istiyor musunuz?
+shell.signature.report.title	Dijital İmzaları Denetle
+shell.signature.report.none	Bu dosyada dijital imza yok.
+shell.signature.report.broken	Dijital imzalar yanlış kaydedilmiş ({reason}).
+shell.signature.report.head	İmza {n} ({part}): {result}
+shell.signature.report.signer	  İmzalayan (sertifikada yazan ad): {name}
+shell.signature.report.value	  İmza değeri: {state}
+shell.signature.report.trust	  Sertifika: {state}
+shell.signature.trust.checking	denetleniyor...
+shell.signature.trust.trusted	güvenilir (işletim sistemi güven deposuyla denetlendi; zincir, iptal veya geçerlilik süresinde sorun yok)
+shell.signature.trust.revocation-unknown	zincir güvenilir, ancak iptal denetlenemedi
+shell.signature.trust.expired	geçerlilik süresi dışında (süresi dolmuş veya henüz başlamamış)
+shell.signature.trust.partial-chain	veren ulaşılamıyor (ara sertifika eksik)
+shell.signature.trust.untrusted-root	güvenilmiyor (veren, işletim sisteminin güvendiği bir kök değil)
+shell.signature.trust.revoked	iptal edilmiş
+shell.signature.trust.not-checked	bu ortamda güven denetlenemiyor
+shell.signature.trust.failed	denetim başarısız oldu
+shell.signature.report.digests	  İmzalanan bölümlerin özetleri eşleşiyor: {matched} / {total}
+shell.signature.report.detail	  - {what}: {state}
+shell.signature.report.more	  - ve {count} tane daha
+shell.signature.report.uncovered	  İmzanın listelemediği bölümler: {count} (Microsoft Office böyle bir dosyayı yine de geçerli sayar)
+shell.signature.report.uncovered-item	  - {what}
+shell.signature.report.content-type-changed	  İçerik türü imzalanan türden farklı olan bölümler: {count}
+shell.signature.report.unlisted-relationships	  İmzalandıktan sonra eklenen ilişkiler: {count} (Microsoft Office böyle bir dosyayı geçersiz sayar)
+shell.signature.report.duplicate-names	  Dosyada adları yalnızca büyük/küçük harf farkı olan iki bölüm var (paket içinde geçerli değil): bunlardan hangisinin imzalandığı denetlenmedi
+shell.signature.report.uncovered-by-all	Dosyadaki hiçbir imzanın listelemediği bölümler: {count}
+shell.signature.report.notice	Denetlenenler: imza değeri, imzanın kapsadığı bölümlerin özetleri ve imzalayan sertifikanın güveni (zincir, iptal ve geçerlilik süresi; işletim sistemi güven deposuna göre). Zaman damgaları ve imzanın belgenin tamamını kapsayıp kapsamadığı denetlenmedi; bu nedenle imzanın geçerli olduğuna dair bir karar değildir. Belgeyi düzenledikten sonra denetlemek için kaydedin ve kaydedilen dosyayı yeniden açın.
+shell.signature.result.consistent	imza değeri ve özetler eşleşiyor
+shell.signature.result.mismatch	bir şeyler eşleşmiyor (imzalandıktan sonra dosya değiştirilmiş olabilir)
+shell.signature.result.unsupported	bir algoritma veya dönüşüm desteklenmiyor, bu nedenle bazı bölümler denetlenemedi
+shell.signature.result.uninspectable	bazı bölümler denetlenemedi
+shell.signature.result.malformed	imza bozuk ({reason})
+shell.signature.check.match	eşleşiyor
+shell.signature.check.mismatch	eşleşmiyor
+shell.signature.check.part-missing	bölüm eksik
+shell.signature.check.unsupported	desteklenmiyor ({what})
+shell.signature.check.uninspectable	denetlenemiyor ({reason})
+shell.signature.reason.external	dosyanın dışını gösteriyor; alınmadı
+shell.signature.reason.no-key	imzada sertifika veya anahtar yok
+shell.signature.reason.bad-key	sertifika okunamıyor
+shell.signature.reason.target-missing	hedef mevcut değil
+shell.signature.reason.not-xml	XML değil
+shell.signature.malformed.relationships	bir ilişki bölümü okunamıyor
+shell.signature.malformed.origin-missing	imza bölümleri var ama imza kökenine ilişki yok
+shell.signature.malformed.origin-part-missing	imza kökeni bölümü eksik
+shell.signature.malformed.signature-part-missing	bir imza bölümü eksik
+shell.signature.malformed.unreadable	imza bölümü okunamıyor
+shell.signature.malformed.xml	imza düzgün biçimlendirilmiş bir XML değil
+shell.signature.malformed.not-signature	kök öğe Signature değil
+shell.signature.malformed.no-signed-info	SignedInfo eksik
+shell.signature.malformed.no-signature-value	SignatureValue eksik
+shell.signature.malformed.no-reference	Reference yok
+shell.signature.malformed.bad-reference	bir Reference içinde DigestMethod veya DigestValue yok
+shell.signature.malformed.bad-base64	imza değeri veya bir özet base64 değil
+shell.infobar.signature.message-viewer	Bu dosyada dijital imzalar var. Olduğu gibi gösterilir ve burada değiştirilmez.
+shell.signature.report.pdf-signer	  İmzalayan (imza alanında yazan ad): {name}
+shell.signature.report.pdf-reason	  Neden: {reason}
+shell.signature.report.pdf-format	  İmza biçimi: {name}
+shell.signature.report.pdf-notice	Yalnızca yapı karşılaştırıldı: imzanın kapsadığı bayt aralığının dosyaya uyup uymadığı ve imzalandıktan sonra dosyaya ekleme yapılıp yapılmadığı. İmza değeri (sertifikanın imzası), sertifikanın güveni ve iptali ile zaman damgaları denetlenmedi; bu nedenle imzanın geçerli olduğuna dair bir karar değildir.
+shell.signature.report.xps-count	Bu dosyada {count} dijital imza var. Değerleri ve özetleri karşılaştırılmadı.
+shell.signature.result.pdf-whole	imzalı aralık dosyanın tamamını kapsıyor
+shell.signature.result.pdf-later	imzalandıktan sonra dosyaya ekleme yapılmış (revizyon {revision}, {count} nesne değişmiş)
+shell.signature.result.pdf-invalid	imzalı aralık bozuk veya dosyaya uymuyor
+shell.signature.report.ofd-algorithms	  Algoritmalar: imza {sig}, özet {check}
+toolbar.scene.doc.none	Yok
+toolbar.scene.doc.table	Tablo
+toolbar.scene.doc.image	Resim
+toolbar.scene.sheet.cell	Hücreler
+toolbar.scene.slide.none	Yok
+toolbar.scene.slide.shape	Şekil
+toolbar.scene.slide.image	Resim
+toolbar.scene.slide.video	Video
+toolbar.scene.slide.line	Çizgi
+toolbar.scene.slide.table	Tablo
+settings.document	Belge
+settings.presentation	Sunum
+settings.toolbar	Araç Çubuğu
+settings.toolbar.note	Her bağlam için bu tür dosyanın araç çubuğundaki düğmeleri seçin ve yeniden sıralayın.
+settings.toolbar.customize	Araç Çubuğunu Özelleştir
+settings.toolbar.default	Varsayılan
+settings.toolbar.customized	Özelleştirildi
+toolbar.customize.context	Bağlam
+toolbar.customize.font-size	Yazı Tipi Boyutu
+toolbar.customize.commands	Komutlar
+toolbar.customize.search	Komut ara
+toolbar.customize.count	{n} bulundu
+toolbar.customize.order	Araç Çubuğu Sırası
+toolbar.customize.add-separator	Ayırıcı Ekle
+toolbar.customize.separator	Ayırıcı
+toolbar.customize.reset	Sıfırla
+toolbar.customize.reset-scene	Bu Bağlamı Sıfırla
+toolbar.customize.reset-all	Tüm Bağlamları Sıfırla
+toolbar.customize.undo	Geri Al
+toolbar.customize.redo	Yinele
+toolbar.customize.add	Ekle
+toolbar.customize.remove	Kaldır
+toolbar.customize.added	Eklendi
+toolbar.customize.hide-added	Eklenen komutları gizle
+toolbar.customize.preview	Önizleme
+toolbar.customize.changed	Değiştirildi
+toolbar.customize.empty	Soldaki listeden komut ekleyin.
+toolbar.customize.no-hit	"{q}" ile eşleşen komut yok.
+toolbar.customize.menu-button	Alt menüyü açan bir menü düğmesi (▼) olarak yerleştirilir
+toolbar.customize.toolbar-buttons	Araç Çubuğu Düğmeleri
+toolbar.customize.unknown-default	Bu bağlamın varsayılan sırası, o durumda bir belge açıldığında bilinir.
+toolbar.customize.popular	Sık Kullanılan Komutlar
+toolbar.customize.set.align-h	Yatay Hizalama (sol, orta, sağ ve ▼)
+toolbar.customize.set.align-v	Dikey Hizalama (üst, orta, alt ve ▼)
+toolbar.customize.all-scenes	Tüm bağlamlara ekle
+settings.qat.customize	Araç Çubuğu Ayarı
+review.accessibility-check	Erişilebilirliği Denetle…
+review.compatibility-check	Uyumluluğu Denetle…
+review.pii-check	Kalan Kişisel Bilgileri Denetle…
+pii.clean	Kalan kişisel bilgi bulunamadı (gizli slaytlar veya sayfalar, notlar, açıklamalar, Bireysel Numara veya hasta kimliğine benzeyen sayılar).
+pii.found	{count} yerin incelenmesi gerekiyor.
+pii.more	{count} tane daha
+insert.medical-image	Tıbbi Görüntü (DICOM)…
+dicom.insert.title	Tıbbi Görüntüyü Anonimleştir ve Ekle (DICOM)
+dicom.insert.not-dicom	Seçilen dosya bir DICOM dosyası değil.
+dicom.insert.no-image	Bu DICOM dosyasından bir resim alınamadı.\n{reason}
+dicom.insert.read-failed	Dosya okunamadı: {error}
+dicom.insert.burned-in	Bu görüntüde hastanın adı, kimliği veya tarihlerinin piksellerine gömülü olduğu (BurnedInAnnotation) işaretli. Eklemeden önce soldaki resmin bu bölümlerinin üzerinden sürükleyerek karartın.
+dicom.insert.hint	Karartılacak bir alan eklemek için resmin üzerinden sürükleyin. Bir alanı taşımak için sürükleyin.
+dicom.insert.ranges	Karartılacak alanlar
+dicom.insert.none	Henüz alan yok.
+dicom.insert.range-label	Alan {no}   sol {x}   üst {y}   {width} × {height}
+dicom.rect.delete	Sil
+dicom.insert.strip-dates	Tarihleri kaldır (çalışma, seri, edinim ve içerik tarihleri)
+dicom.insert.extra-tags	Kaldırılacak diğer etiketler
+dicom.tags.open	Etiketleri seç...
+dicom.tags.chosen	Seçilen etiket: {count} (hasta adı, kimliği, doğum tarihi, kurum gibi etiketler her zaman kaldırılır)
+dicom.tags.title	Kaldırılacak diğer etiketler
+dicom.tags.hint	İşaretli etiketler kaldırılır. Gri işaretli satırlar her zaman kaldırılır. Bir kişiyi tanımlayabilecek etiket (*) ile gösterilir.
+dicom.tags.search	Ara (etiket, ad, VR, değer, tür)
+dicom.tags.all	Tümünü seç / tümünü temizle
+dicom.tags.col.tag	Etiket
+dicom.tags.col.name	Ad
+dicom.tags.col.vr	VR
+dicom.tags.col.value	Değer
+dicom.tags.col.kind	Tür
+dicom.tags.category.patient	Hasta
+dicom.tags.category.institution	Kurum
+dicom.tags.category.date	Tarih
+dicom.tags.category.device	Cihaz
+dicom.tags.category.other	Diğer
+dicom.insert.size	Resim boyutu: {width} × {height} piksel
+dicom.insert.note	Konferans sunumları, vaka raporları ve araştırma materyali için. Tanı amaçlı değildir. Karartılan alanlar piksellerden çıkarılır; özgün pikseller belgede tutulmaz.
+dicom.insert.apply	Ekle
+dicom.insert.inserted	Anonimleştirilmiş tıbbi görüntü eklendi (karartılan alan: {count}).
+edit.go-to	Git…
+page.paper-a3	A3 (297 x 420 mm)
+page.paper-a4	A4 (210 x 297 mm)
+page.paper-b5	B5 (182 x 257 mm)
+arrange.send-to-back	Arkaya Gönder
+arrange.send-backward	Geri Gönder
+arrange.bring-forward	İleri Getir
+arrange.bring-to-front	Öne Getir
+insert.signature-line	İmza Satırı…
+table.banded-columns	Bantlı Sütunlar
+table.first-column	İlk Sütun
+table.header-row	Üst Bilgi Satırı
+table.last-column	Son Sütun
+table.total-row	Toplam Satırı
+table.banded-rows	Bantlı Satırlar
+view.side-by-side	Yan Yana Görüntüle
+arrange.align-bottom	Alttan Hizala
+arrange.align-center	Ortala
+arrange.align-left	Sola Hizala
+arrange.align-middle	Ortadan Hizala
+arrange.align-right	Sağa Hizala
+arrange.align-top	Üstten Hizala
+shell.pdf.signatures	İmzalar: {count}
+shell.pdf.signatures-mismatch	İmzalar: {count} (değiştirilmiş veya eşleşmeyen)
+shell.pdf.signatures-verified	İmzalar: {count} (SM3 ve SM2 ile doğrulandı)
+shell.pdf.signatures-digests	İmzalar: {count} (SM3 özetleri eşleşiyor)
+window.open-pdf-in-preview	Önizlemede Aç
+window.open-pdf-in-edge	Microsoft Edge'de Aç
+shell.pdf.page-number	Sayfa numarası
+shell.pdf.page-of	/ {total}
+shell.pdf.go	Git
+file.new-document	Yeni Belge
+file.new-workbook	Yeni Çalışma Kitabı
+file.new-presentation	Yeni Sunum
+file.new-drawing	Yeni Çizim
+file.close-window	Pencereyi Kapat
+window.minimize	Küçült
+app.services	Hizmetler
+app.hide	ibisOffice'i Gizle
+file.copy-download	Kopyasını Kaydet (İndir)
+shell.action.close	Kapat
+pii.remove	Kaldır…
+pii.remove.what	Kaldırılacak: {slides} gizli slayt, {sheets} gizli sayfa, {notes} not, {comments} açıklama.
+pii.remove.confirm	Bunlar belgeden kaldırılır. Geri alabilirsiniz. Devam edilsin mi?
+vsdx.read-only	Visio çizimleri salt okunurdur.
+vsdx.preview	Visio önizlemesi · Salt okunur
+vsdx.page-error	Bu Visio sayfası görüntülenemedi.
+vsdx.draft-unsupported	Visio dışa aktarımı; iki ucundan bağlı dikdörtgen, yuvarlatılmış dikdörtgen, elips, elmas, paralelkenar ve düz bağlayıcılardan oluşan tek sayfayı destekler.
+vsdx.export-extension	.vsdx dosya uzantısını kullanın.
+edit.set-shape-label	Çizim Etiketlerini Düzenle…
+vsdx.no-editable-labels	Bu sayfada düzenlenebilir düz metin etiketi yok.
+vsdx.edit-formatted-run	Tek bir biçim çalıştırması içinde düzenle
+vsdx.label-number	Sayfa {page} · Etiket {n} / {total}
+vsdx.save-label-copy	VSDX Kopyasını Kaydet
+vsdx.keep-original	Özgün çizimi korumak için farklı bir yol seçin.
+vsdx.label-copy-saved	Güncellenmiş VSDX kopyası kaydedildi.
+arrange.move-diagram-shapes	Şekilleri taşı veya yeniden bağla…
+vsdx.geometry-command-help	Sayfa {page} · Şekil kimliklerini kullanın (üst koordinatlar, inç, yukarı pozitif)
+vsdx.geometry-command-error	move SHAPE DX DY veya connect CONNECTOR begin/end TARGET girin.
+vsdx.close-geometry-first	Etiketleri düzenlemeden önce geometri düzenleyicisini kapatın.
+vsdx.close-label-first	Geometriyi düzenlemeden önce etiket düzenleyicisini kapatın.
+vsdx.geometry-mode	Çizim düzenleme modu
+vsdx.geometry-apply	Uygula
+vsdx.geometry-applied	Önizleme güncellendi. Değişiklikleri korumak için bir kopya kaydedin.
+vsdx.geometry-discard	Değişiklikleri at
+vsdx.geometry-drop-target	Uç noktayı bir hedef şekle sürükleyin.
+vsdx.geometry-drag-help	Bir şekli veya mavi uç noktayı sürükleyin
+vsdx.hover-move	Bu şekli taşımak için sürükleyin
+vsdx.hover-endpoint	Bu uç noktayı yeniden bağlamak için sürükleyin
+vsdx.hover-formula	Bir formül bu şeklin konumunu sabitler
+vsdx.hover-connections	Bu şekli taşımak desteklenmeyen bir bağlantıyı bozar
+vsdx.hover-unsupported	Bu şekil sürüklenemez
+vsdx.stencil.title	Şablonlar
+vsdx.stencil.subtitle	Yerleştirmek ve bağlamak için tıklayın
+vsdx.stencil.section.shapes	Temel Akış Şeması
+vsdx.stencil.section.connectors	Bağlayıcılar ve Seçim
+vsdx.stencil.section.colors	Hızlı Dolgu
+vsdx.stencil.section.templates	Başlangıç Şablonları
+vsdx.stencil.section.page	Sayfa Boyutu
+vsdx.page.paper.a3	A3
+vsdx.page.paper.a4	A4
+vsdx.page.paper.a5	A5
+vsdx.page.paper.b4	B4
+vsdx.page.paper.b5	B5
+vsdx.page.paper.letter	Letter
+vsdx.page.paper.legal	Legal
+vsdx.page.landscape	Yatay
+vsdx.page.portrait	Dikey
+vsdx.page.paper.custom	Özel
+vsdx.page-setup.title	Sayfa Yapısı
+vsdx.page-setup.paper	Kağıt
+vsdx.page-setup.orientation	Yön
+vsdx.page-setup.width	Genişlik
+vsdx.page-setup.height	Yükseklik
+vsdx.page-setup.unit	mm
+vsdx.page-setup.open	Sayfa Yapısı…
+vsdx.stencil.process	İşlem
+vsdx.stencil.decision	Karar
+vsdx.stencil.terminator	Başlangıç / Bitiş
+vsdx.stencil.rounded	Yuvarlatılmış İşlem
+vsdx.stencil.data	Veri / G/Ç
+vsdx.stencil.box	Kutu
+vsdx.stencil.default.process	İşlem
+vsdx.stencil.default.decision	Karar
+vsdx.stencil.default.start	Başlangıç
+vsdx.stencil.default.end	Bitiş
+vsdx.stencil.default.rounded	Alt işlem
+vsdx.stencil.default.data	Veri
+vsdx.stencil.default.box	Öğe
+vsdx.stencil.auto-connect	Otomatik bağla
+vsdx.stencil.tool.select	Seçim Aracı
+vsdx.stencil.tool.arrow	Ok Bağlayıcı
+vsdx.stencil.tool.double-arrow	Çift Ok Bağlayıcı
+vsdx.stencil.tool.line	Çizgi Bağlayıcı
+vsdx.template.basic-flow	Temel Akış (4 adım)
+vsdx.template.decision-flow	Karar Akışı
+vsdx.template.step1	Adım 1
+vsdx.template.step2	Adım 2
+vsdx.template.approve	Onayla
+vsdx.template.revise	Düzelt
+vsdx.guide.title	Çizim Oluştur
+vsdx.guide.step1	Bir şekil yerleştirmek için soldaki şablona tıklayın
+vsdx.guide.step2	Etiketini düzenlemek için herhangi bir şekle çift tıklayın
+vsdx.guide.step3	Şekilleri bağlayıcılarla birleştirin ve .vsdx olarak kaydedin
+vsdx.drawing-1	Çizim 1
+_shell.drawing-1-vsdx	Çizim1.vsdx
+vsdx.page	Sayfa
+file.save-format.vsdx	Çizim (.vsdx)
+xdw.read-only	DocuWorks belgeleri salt okunurdur.
+xdw.preview	DocuWorks önizlemesi · Salt okunur
+xdw.page-error	Bu DocuWorks sayfası görüntülenemedi.
+xdw.error.invalid	Bu dosya DocuWorks belgesi olarak okunamaz.
+xdw.error.protected	Bu DocuWorks belgesi korumalıdır ve açılamaz.
+xdw.error.binder	Bu DocuWorks ciltleyici (.xbd) gösterilecek sayfa içermiyor.
+xdw.error.unsupported-drawing	Sayfada desteklenmeyen bir çizim var.
+xdw.error.limit	Bu DocuWorks belgesi okuma sınırlarını aşıyor.
+settings.document.marks	Biçimlendirme işaretleri
+settings.document.marks-note	Belge penceresinde her zaman gösterilecek biçimlendirme işaretlerini seçin. ¶ düğmesi hepsini gösterir; buradan seçilmeyenler de dahil.
+settings.spreadsheet.sheet-list	Sayfa listesi
+settings.spreadsheet.sheet-list-search-min	Bu kadar sayfadan itibaren arama kutusunu göster
+settings.spreadsheet.sheet-list-search-min-unit	sayfa
+settings.spreadsheet.sheet-list-note	Sayfa listesinde arama kutusu olduğunda: bu sayıda veya daha fazla sayfa olduğunda (1 her zaman gösterir). Arama, tam genişlikli ve yarım genişlikli harfleri ve rakamları ile büyük ve küçük harfleri ayırt etmez.
+settings.spreadsheet.grid	Izgara
+settings.spreadsheet.limited-grid	Sınırlı ızgara
+settings.shapes.snap-to-grid	Şekilleri ızgaraya hizala (ok tuşları seçili şekli bir sonraki ızgara çizgisine taşır)
+settings.spreadsheet.limited-grid-note	Tüm sayfa yerine kendi boyutunda bir ızgara gösterir (yeni sayfa için 5 sütun ve 10 satır). Son sütundan sonra ve son satırın altındaki + onu büyütür; daha büyük veri yapıştırmak da büyütür. Boyut dosyada saklanır. Kapalı ise tüm ızgara önceki gibi gösterilir.
+settings.spreadsheet.grid-default-columns	Yeni sayfadaki sütunlar
+settings.spreadsheet.grid-default-columns-unit	sütun
+settings.spreadsheet.grid-default-rows	Yeni sayfadaki satırlar
+settings.spreadsheet.grid-default-rows-unit	satır
+shell.back-to-start.label	Başa dön
+shell.keyboard-toolbar.hide	Klavyeyi gizle
+shell.keyboard-toolbar.undo	Geri Al
+shell.keyboard-toolbar.caret-left	İmleci sola taşı
+shell.keyboard-toolbar.caret-right	İmleci sağa taşı
+shell.keyboard-toolbar.bold	Kalın
+shell.keyboard-toolbar.bullets	Madde işaretleri
+shell.keyboard-toolbar.previous-cell	Önceki hücre
+shell.keyboard-toolbar.next-cell	Sonraki hücre
+shell.keyboard-toolbar.lower-level	Düzeyi düşür
+shell.keyboard-toolbar.raise-level	Düzeyi yükselt
+shell.keyboard-toolbar.commit-down	Gir ve aşağı in
+shell.keyboard-toolbar.commit-right	Gir ve sağa geç
+shell.keyboard-toolbar.open-paren	Açılı parantez
+shell.keyboard-toolbar.close-paren	Kapalı parantez
+shell.keyboard-toolbar.range-colon	Aralık iki noktası
+shell.keyboard-toolbar.insert-function	İşlev ekle
+shell.keyboard-toolbar.toggle-reference	Mutlak ve göreli başvuru arasında geçiş yap
+shell.keyboard-toolbar.previous-field	Önceki alan
+shell.keyboard-toolbar.next-field	Sonraki alan
+shell.keyboard-toolbar.find-previous	Öncekini bul
+shell.keyboard-toolbar.find-next	Sonrakini bul
+view.jtd-read-only-notice	Ichitaro: dikey metin, ruby ve tablolarda sınırlı destekle yalnızca okunabilir önizleme. Tablo kenarlıkları yaklaşık; biçimlendirme ve resimler gösterilmez.
+view.jtd-gallery-heading	Yerleştirilmemiş bazı gömülü resimler liste olarak gösterilir (özgün sayfalar, konum, boyut ve sıra yeniden oluşturulmaz; görüntü yaklaşıktır).
+view.jtd-gallery-item	Gömülü öğe {index}
+view.jtd-gallery-count	İncelenen {candidates} resim adayından {displayed} tanesi gösteriliyor. Diğer gömülü içerikler dahil edilmemiş olabilir.
+view.jtd-gallery-notice	Bazı gömülü resimler özgün belge olarak değil, yerleştirilmemiş bir liste olarak gösterilir.
+view.jtd-gallery-unavailable	Gösterilebilir gövde metni veya gömülü resim bulunamadı.
+file.jtd-gallery-export-disabled	Bu başvuru görünümü özgün belge değildir ve belgeye (DOCX) dönüştürülemez.
+view.show-jtd-thumbnail	Kayıtlı Ichitaro küçük resmini göster
+view.hide-jtd-thumbnail	Önceki önizlemeye dön
+view.jtd-thumbnail-loading	Kayıtlı küçük resim yükleniyor…
+view.jtd-thumbnail-unavailable	Gösterilebilir kayıtlı küçük resim bulunamadı. Geçerli görünüm değişmedi.
+view.jtd-thumbnail-heading	Kayıtlı küçük resim (eskimiş olabilir; geçerli belgenin yeniden oluşturulması değildir).
+view.jtd-thumbnail-notice	Bu kayıtlı küçük resim eskimiş olabilir veya belgenin yalnızca bir kısmını gösterebilir.
+view.show-jtd-images	Ichitaro gömülü resimlerini göster
+view.show-jtd-body	Ichitaro gövde önizlemesine dön
+view.jtd-gallery-loading	Gömülü resimler yükleniyor…
+view.jtd-no-embedded-images	Gösterilebilir gömülü resim bulunamadı. Gövde önizlemesi değişmedi.
+view.jtd-omitted-sheets	 {count} ek sayfa gösterilmiyor veya dönüştürülmüyor.
+view.jtd-omitted-objects	 {count} gömülü nesne deposu gösterilmiyor veya dönüştürülmüyor.
+view.jtd-omitted-frames	 {count} çerçevenin konumu geri yüklenmedi (metinleri gövdeyi izler).
+file.jtd-read-only	Ichitaro belgeleri salt okunurdur
+file.edit-as-docx	Belgeye (DOCX) dönüştür ve düzenle
+file.edit-as-docx-done	Belgeye (DOCX) dönüştürüldü. Desteklenmeyen biçimlendirme, resimler ve bazı tablo çizgileri atlandı. Özgün Ichitaro dosyasından ayrı kaydedin.
+file.jtd-source-protected	Ichitaro dosyası olarak kaydetme desteklenmiyor. Özgün dosyadan ayrı kaydedin.
+file.export.docx	Belge (DOCX) (önizleme; bazı satırlar atlanır)
+file.docx-done	Belgeye (DOCX) dönüştürüldü. Bazı tablo çizgileri, desteklenmeyen biçimlendirme ve resimler atlandı.
+file.export.html	HTML (önizleme; bazı satırlar atlanır)
+file.html-done	HTML'ye dönüştürüldü. Bazı tablo çizgileri, desteklenmeyen biçimlendirme ve resimler atlandı.
+settings.ai	Yapay Zekâ
+settings.associations	Dosya ilişkilendirmeleri
+settings.assoc.note	İşaretli uzantıların dosyaları "ibisOffice ile aç" altında listelenir ve Explorer, ibisOffice'in çizdiği küçük resimleri (büyük simgeler) ve önizlemeleri gösterir. Birini işaretten kaldırmak hepsini kaldırır ve başka bir programın (Office) sahip olduğunu geri verir.
+settings.assoc.default-apps	Varsayılan uygulamaları ayarla...
+settings.assoc.default-apps-note	Bir dosyanın varsayılan olarak açıldığı program Windows ayarlarında seçilir (ibisOffice bunu kendisi değiştiremez).
+settings.assoc.explorer	Dosya Gezgini
+settings.assoc.thumbnail	Küçük resimleri göster
+settings.assoc.preview	Önizleme bölmesinde göster
+settings.assoc.formats	Dosya biçimleri ve uzantılar
+settings.assoc.other	başka bir program sahip
+settings.assoc.windows-only	Bu sayfa Windows içindir.
+settings.assoc.docx	Belge (Word biçimi)
+settings.assoc.odt	Belge (OpenDocument)
+settings.assoc.rtf	Zengin metin
+settings.assoc.markdown	Markdown
+settings.assoc.text	Metin
+settings.assoc.xlsx	Elektronik tablo (Excel biçimi)
+settings.assoc.ods	Elektronik tablo (OpenDocument)
+settings.assoc.csv	CSV, TSV
+settings.assoc.pptx	Sunum (PowerPoint biçimi)
+settings.assoc.odp	Sunum (OpenDocument)
+settings.assoc.pdf	PDF
+settings.assoc.xps	XPS
+settings.assoc.ofd	OFD
+settings.assoc.xdw	DocuWorks
+settings.assoc.table-note	Her biçim için, ibisOffice'in Explorer'da "Birlikte aç" altında listelenip listelenmeyeceğini ve küçük resimlerle önizleme bölmesinin ibisOffice'in çizdiğini gösterip göstermeyeceğini seçin. Değişiklik hemen geçerli olur. Dosyayı çift tıklayarak açan uygulama (varsayılan uygulama) Windows ayarlarında seçilir.
+settings.assoc.col-format	Biçim
+settings.assoc.col-open	Birlikte aç
+settings.assoc.col-thumbnail	Küçük resim
+settings.assoc.col-preview	Önizleme
+settings.assoc.all	Tümü
+settings.assoc.footnote	* Başka bir uygulamanın (ör. Microsoft Office) küçük resimleri ve önizlemeleri kayıtlıdır, bu yüzden varsayılan olarak kapalıdır. Açmak onları ibisOffice'in kendisiyle değiştirir; kapatmak diğer uygulamanınkini geri getirir.
+settings.assoc.aria-open	{format} için ibisOffice'i "Birlikte aç" altında listele
+settings.assoc.aria-thumbnail	{format} küçük resmi
+settings.assoc.aria-preview	{format} önizlemesi
+settings.assoc.aria-all-open	Tüm biçimler için ibisOffice'i "Birlikte aç" altında listele
+settings.assoc.aria-all-thumbnail	Tüm biçimlerin küçük resimleri
+settings.assoc.aria-all-preview	Tüm biçimlerin önizlemeleri
+settings.assoc.mac-note	Finder'da burada listelenen biçimleri açmak için ibisOffice'i varsayılan uygulama yapabilirsiniz. macOS onay ister. Eski haline döndürmek için Finder'da bir dosya seçip Bilgi Al'ı seçin ve "Birlikte aç" altında uygulamayı yeniden seçin.
+settings.assoc.mac-old-os	Bu Mac'te (macOS 11) bir uygulama varsayılan uygulamayı değiştiremez. Finder'da değiştirin: Bilgi Al, "Birlikte aç".
+settings.assoc.mac-current	Varsayılan:
+settings.assoc.mac-none	Varsayılan: yok
+settings.assoc.mac-set-default	ibisOffice'i varsayılan yap
+settings.assoc.mac-restore	Geri koy
+settings.assoc.android-note	Android'de hangi uygulamanın bir biçimi açacağına sistem karar verir. ibisOffice'in varsayılanı olan biçimler bu ekranda geri alınır ("Varsayılan olarak aç").
+settings.assoc.android-open	"Varsayılan olarak aç" ayarlarını aç
+shell.ai.settings.connections	Yapay zekâ bağlantıları
+shell.ai.settings.add	Ekle
+shell.ai.settings.empty	Yapay zekâ bağlantısı yok. Yapay Zekâ Asistanı'nı kullanmak için bir tane ekleyin.
+shell.ai.table.name	Ad
+shell.ai.table.service	Hizmet
+shell.ai.table.status	Durum
+shell.ai.table.delete	Sil
+shell.ai.status.connected	Bağlandı
+shell.ai.status.untested	Sınanmadı
+shell.ai.status.failed	Bağlantı hatası
+shell.ai.status.no-variable	Değişken yok
+shell.ai.service.openai	OpenAI
+shell.ai.service.claude	Claude
+shell.ai.service.gemini	Gemini
+shell.ai.service.compat	OpenAI uyumlu
+shell.ai.service.env	Bir ortam değişkeninden oku
+shell.ai.apply.heading	Yapay zekâ metni değiştirdiğinde
+shell.ai.send.heading	Gönder
+shell.ai.apply.ask	Değişiklikleri göster ve Uygula'ya bas
+shell.ai.apply.auto	Sormadan uygula
+shell.ai.log.heading	Gönderme günlüğü
+shell.ai.log.record	Gönderme günlüğü tut
+shell.ai.log.open	Günlüğü aç
+shell.ai.log.folder-mac	Finder'da göster
+shell.ai.log.folder-windows	Dosya Gezgini'nde göster
+shell.ai.log.folder-other	Klasörü aç
+shell.ai.log.delete	Günlüğü sil
+shell.ai.log.note	Yalnızca ne zaman, nereye, kaç karakter ve hangi aralığın gönderildiği tutulur. Belgenin içeriği ve anahtar tutulmaz.
+shell.ai.log.delete.title	Gönderme günlüğünü sil
+shell.ai.log.delete.question	Gönderme günlüğü silinsin mi?
+shell.ai.log.delete.files	Günlük dosyaları: {count}, {size}
+shell.ai.log.delete.warning	Bu geri alınamaz.
+shell.ai.delete.title	Yapay zekâ bağlantısını sil
+shell.ai.delete.message	"{name}" silinsin mi? Bunun için tutulan anahtar da kaldırılır.
+shell.ai.dialog.title	Yapay zekâ bağlantısını düzenle
+shell.ai.dialog.service	Hizmet
+shell.ai.dialog.env	Değişken
+shell.ai.dialog.name	Ad
+shell.ai.dialog.url	URL
+shell.ai.dialog.key	API anahtarı
+shell.ai.dialog.model	Model
+shell.ai.dialog.model-candidates	Model seçenekleri
+shell.ai.dialog.model-choose	Listeden seç
+shell.ai.dialog.test	Bağlantıyı sına
+shell.ai.dialog.save	Kaydet
+shell.ai.dialog.key-session	Anahtar bu bilgisayara kaydedilemedi; yalnızca uygulama kapanana kadar hatırlanır.
+shell.ai.dialog.key-lost	Kayıtlı anahtar açılamıyor (mühür dosyası yok veya değiştirilmiş). Anahtarı yeniden girin.
+shell.ai.dialog.key-unset	Anahtar ayarlanmamış. Anahtarı girin.
+shell.ai.dialog.key-optional	Anahtar boş olabilir.
+shell.ai.dialog.key-env-set	{name} ayarlı (değeri gösterilmez)
+shell.ai.dialog.key-env-unset	{name} ayarlı değil
+shell.ai.url-note	Bu bilgisayarda yalnızca https:// veya http://localhost kullanılabilir.
+shell.ai.url-note.private	Bu, özel bir ağda bir adres. Verilerin nereye gönderildiğini denetleyin.
+shell.ai.url-error.empty	Bir URL girin.
+shell.ai.url-error.scheme	URL https:// ile başlamalı.
+shell.ai.url-error.no-host	URL'de hedef yok.
+shell.ai.url-error.credentials	Kullanıcı adı veya parola içeren bir URL kullanılamaz.
+shell.ai.url-error.plain-http	http:// yalnızca bu bilgisayardaki bir hedef (localhost) için kullanılabilir.
+shell.ai.url-error.malformed	URL biçimi doğru değil.
+shell.ai.test.title	Bağlantıyı sına
+shell.ai.test.running	Bağlantı denetleniyor...
+shell.ai.test.ok	Bağlandı ({model}, {millis} ms)
+shell.ai.test.ok-no-model	Bağlandı ({millis} ms)
+shell.ai.test.ok-models	Bağlandı ({count} model, {millis} ms)
+shell.ai.test.ok-unlisted	Bağlandı ({model}, {millis} ms). Model, hizmetin listesinde yok.
+shell.ai.save.question	Bir bağlantı hatası var. Yine de kaydedilsin mi?
+shell.ai.error.detail	Ayrıntılar: {detail}
+shell.ai.error.key	Bağlanılamıyor. API anahtarı yanlış görünüyor.
+shell.ai.error.key-lost	Kayıtlı anahtar açılamıyor. Anahtarı bağlantı ayarlarında yeniden girin.
+shell.ai.error.key-unset	Anahtar ayarlanmamış. Anahtarı bağlantı ayarlarında girin.
+shell.ai.error.unreachable	Bağlanılamıyor. Hedefe ulaşılamıyor.
+shell.ai.error.timeout	Bağlanılamıyor. Yanıt yok.
+shell.ai.error.tls	Bağlanılamıyor. Güvenli bağlantı kurulamıyor.
+shell.ai.error.network	Bağlanılamıyor.
+shell.ai.error.not-found	Bağlanılamıyor. Hedef veya model adı bulunamadı.
+shell.ai.error.model-not-found	Bağlanılamıyor. Model bulunamadı. Hizmetin model listesinden birini seçin.
+shell.ai.error.model-not-found-detail	{model}: hizmette {models} var
+shell.ai.error.model-unusable	Bu model kullanılamaz. Başka bir model seçin.
+shell.ai.error.rate-limit	Bağlanılamıyor. Çok fazla istek var. Daha sonra yeniden deneyin.
+shell.ai.error.busy	Bağlanılamıyor. Hizmet yoğun. Biraz bekleyin veya başka bir model seçin.
+shell.ai.error.server	Bağlanılamıyor. Hizmette bir hata var.
+shell.ai.error.redirect	Bağlanılamıyor. Başka bir yere yönlendirme kabul edilmiyor.
+shell.ai.error.other	Bağlanılamıyor.
+shell.ai.error.address	Bağlanılamıyor. Adres kullanılamıyor.
+shell.ai.error.no-variable	Bağlanılamıyor. Ortam değişkeni ayarlı değil.
+shell.ai.error.code	 ({code})
+xlsx.refresh-sbom-review	Güvenlik açığı incelemesini yenile…
+xlsx.refresh-sbom-review-failed	Güvenlik açığı incelemesi yenilenemedi: {error}
+xlsx.show-sbom-actions	Eylem gerektiren bulguları göster…
+xlsx.show-sbom-actions-failed	Güvenlik açığı eylem kuyruğu açılamadı: {error}
+sidebar.ai-assistant	Yapay Zekâ Asistanı
+shell.ai.title-button	Yapay Zekâ Asistanı
+shell.ai.panel.empty-title	Yapay Zekâ Asistanı'nı kullanmak için
+shell.ai.panel.empty-note	Bir yapay zekâ bağlantısı ekleyin.
+shell.ai.panel.connect	Bağlantı ayarları
+shell.ai.panel.connection-settings	Bağlantı ayarları
+shell.ai.panel.empty-chat	Bir ileti yazın.
+shell.ai.panel.placeholder	Yapay zekânın ne yapmasını istediğinizi yazın
+shell.ai.panel.send-key	Göndermek için {keys}
+shell.ai.panel.newline-key	Yeni satır için {keys}
+shell.ai.panel.model-loading	Modeller okunuyor…
+shell.ai.panel.model-other	Başka bir model adı yazın…
+shell.ai.panel.model-placeholder	Model adı, sonra Enter
+shell.ai.panel.model-list-failed	Hizmetin model listesi okunamadı: bunlar yaygın modellerdir, ya da başka bir ad yazın.
+shell.ai.panel.send	Gönder
+shell.ai.dialog.key-show	Anahtarı göster
+shell.ai.dialog.key-hide	Anahtarı gizle
+shell.ai.panel.waiting	...
+shell.ai.panel.retry	Yeniden dene
+shell.ai.panel.stop	Durdur
+shell.ai.error.too-long	Gönderilemiyor. Gönderilecek veri çok fazla. Aralığı daraltın.
+shell.ai.error.too-long-detail	{characters} karakter (sınır: {limit})
+shell.ai.error.service	Yapay zekâ hizmeti bir hata döndürdü.
+shell.ai.note.applied	Uygulandı: {tool}
+shell.ai.note.read	Okundu: {what}
+shell.ai.note.working	Belge okunuyor...
+shell.ai.proposal.title	Önerilen değişiklikler ({count})
+shell.ai.proposal.apply	Uygula
+shell.ai.proposal.reject	Vazgeç
+shell.ai.proposal.undo-note	Uyguladıktan sonra Geri Al bunları geri alır.
+shell.ai.error.tool-limit	Durduruldu: yapay zekâ araç turlarının sınırına ulaştı.
+shell.ai.error.tool-limit-detail	En fazla {rounds} tur
+shell.ai.proposal.now	Şimdi: {value}
+shell.ai.web-unavailable	Yapay Zekâ Asistanı tarayıcı sürümünde kullanılamaz.
+shell.ai.service.bedrock	Amazon Bedrock
+shell.ai.dialog.region	Bölge
+shell.ai.dialog.aws-note	AWS kimlik bilgileri bağlantı kullanıldığında ortamdan (AWS_ACCESS_KEY_ID vb.), profilden (AWS_PROFILE) veya aws sso login oturumundan okunur. Saklanmaz.
+shell.ai.error.aws-credentials	Bağlanılamıyor. AWS kimlik bilgileri bulunamadı.
+shell.ai.error.aws-sso-login	Bağlanılamıyor. AWS'ye giriş yapın (aws sso login).
+shell.ai.error.no-model	Bağlanılamıyor. Bir model girin.
+settings.xml-views	XML görünüm tanımları
+settings.xml-views.note	Bu klasöre .view.json dosyaları ekleyin, ardından eşleşen bir tanımı uygulamak için XML'i yeniden açın.
+settings.xml-views.open	Görünüm Tanımları Klasörünü Aç
+settings.xml-views.unavailable	Uygulama veri klasörü kullanılamıyor.
+settings.xml-views.failure	Görünüm tanımları klasörü açılamadı ({error})
+xml-preview.definition-conflict	Paylaşılan XML görünüm tanımları çakışıyor ({files}). Paylaşılan klasördeki fazla tanımları kaldırın, ardından XML'i yeniden açın.
+xml-preview.title	XML önizlemesi
+xml-preview.read-only	Salt okunur önizleme
+xml-preview.close	Kapat
+shell.ai.panel.no-variable	{label} (değişken yok)
+shell.ai.dialog.format	API biçimi
+shell.ai.dialog.effort	Akıl yürütme çabası
+shell.ai.format.auto	Otomatik
+shell.ai.format.chat	Chat Completions
+shell.ai.format.responses	Responses
+shell.ai.effort.none	Belirtilmedi
+settings.assoc.linux-note	İşaretli biçimlerin dosyalarının ibisOffice ile açılmasını sağlar. ~/.local/share/applications içine ibisoffice.desktop ve ~/.config/mimeapps.list dosyasına eklenen ilişkileri yazar (varsayılan uygulamayı değiştirmez; işareti kaldırmak ibisOffice'i o türden çıkarır; diğer programların ayarlarına dokunulmaz).
+settings.assoc.file-manager	Dosya yöneticisi
+settings.assoc.thumbnail-linux	ibisOffice küçük resimlerini dosya yöneticisinde göster
+settings.assoc.thumbnail-linux-note	~/.local/share/thumbnailers içine ibisoffice.thumbnailer yazar (Files, Nautilus, Nemo, Thunar ve diğerleri okur). Küçük resim ilk sayfanın bir resmidir.
+settings.assoc.linux-failure	İlişkiler yazılamadı ({error})
+settings.assoc.footnote-linux	* Başka bir uygulamanın (ör. LibreOffice) küçük resim oluşturucusu bu biçimi zaten çiziyor, bu yüzden küçük resmi varsayılan olarak kapalı. Açmak ibisOffice'in küçük resim oluşturucusunu ~/.local/share/thumbnailers içine yazar ve önce o okunur; kapatmak diğer uygulamanınkini geri getirir.
+settings.region	Bölgesel ayarlar (sayı ve tarih okuma)
+settings.region.system	Sistem ayarını kullan
+settings.region.note	Sayı veya tarih olarak okunan metin için (yazılan metin, CSV, VALUE, DATEVALUE ve benzerleri) ondalık ve binlik ayırıcılar ile tarih sırası. Excel gibi, varsayılan olarak bilgisayarın bölgesel ayarlarını izler.
+settings.touch-mode	Dokunmatik kullanım
+settings.touch-mode.auto	Otomatik (şu an: {now})
+settings.touch-mode.touch	Dokunmatik
+settings.touch-mode.mouse	Fare
+settings.touch-mode.now-touch	dokunmatik
+settings.touch-mode.now-mouse	fare
+settings.touch-mode.note	Düğme ve çubukların parmak mı yoksa fare için mi yapılacağı. Otomatik, makineyi (telefon veya tablet, tarayıcının ana işaretçisi, Windows tablet modu) ve en son kullanılanı izler: parmak kalkınca dokunmatiğe, fare ise geri çevirir. Dokunmatik veya Fare seçilirse sabitlenir.
+shell.ai.error.host-disabled	Bağlanılamıyor. Yöneticiniz yapay zekâya izin vermedi.
+shell.ai.error.host-unauthorized	Bağlanılamıyor. Yapay zekâyı kullanmanıza izin yok.
+shell.ai.host-managed	Yapay Zekâ Asistanı'nın kullanılıp kullanılamayacağına yöneticiniz karar verir.
+shell.ai.panel.host-label	YZ
+jtd.error.no-body	Ichitaro gövde metni bulunamadı (belgede yalnızca resim olabilir veya desteklenmeyen bir biçimde olabilir).
+jtd.error.not-container	Bu bir Ichitaro dosyası değil.
+pdf.page-error	Bu sayfa görüntülenemedi.
+pdf.error.page-panic	Sayfa okunurken beklenmeyen bir sorun oluştu.
+image.out-of-memory	Bellek yetersiz
+file.save-extension-not-written	.{ext} olarak kaydetme desteklenmiyor. Başka bir biçimde kaydedin (örneğin .docx).
+shell.save-loss.title	Kaydetmeyi onayla
+shell.save-loss.message	.{ext} dosyası şunları korumaz: {list}. Yine de .{ext} olarak kaydedilsin mi?
+shell.save-loss.continue	Devam
+pdf.copy-not-allowed	Bu PDF kopyalamaya izin vermiyor (kopyalamak için sahip parolasıyla açın).
+pdf.print-not-allowed	Bu PDF yazdırmaya izin vermiyor (yazdırmak için sahip parolasıyla açın).
+_shell.odf-protected-unsupported	Parolayla korunan OpenDocument dosyaları desteklenmez.
+_shell.hwp-protected-unsupported	Şifrelenmiş, yalnızca dağıtım amaçlı veya DRM korumalı HWP 5.0 dosyaları desteklenmez.
+_shell.ppt-protected	Bu PowerPoint 97-2003 (.ppt) sunusu parolayla korunuyor.
+_shell.xls-protected	Bu Excel 97-2003 (.xls) çalışma kitabı parolayla korunuyor.
+_shell.encryption-unsupported	Bu dosyanın şifrelemesi ({what}) desteklenmiyor.
+_shell.encryption-damaged	Şifrelenmiş dosya okunamıyor ({what}).
+settings.momentum	Coasting and bounce (for tuning)
+settings.momentum.note	The numbers of the movement after a flick and of the bounce at an end (a temporary setting for tuning; it is removed when the tuning is done). They take effect at once.
+settings.momentum.rubber-band	Rubber band coefficient (pull past an end)
+settings.momentum.deceleration	Deceleration (left per millisecond; smaller stops sooner)
+settings.momentum.fling-speed	Fastest fling (px/s)
+settings.momentum.cap-time	Time to slow to the fastest (s)
+settings.momentum.boost-ratio	Share of the fastest that arms the boost
+settings.momentum.boost-factor	Factor of the fastest for a boosted fling
+settings.momentum.spring-period	Period of the spring back (s)
+settings.momentum.reset	Reset to the defaults
+settings.momentum.release-limit	Limit of the speed at release (times the fastest)
+_shell.left-to-right-text-direction	Soldan sağa metin yönü
+_shell.right-to-left-text-direction	Sağdan sola metin yönü
+toolbar.customize.set.reading-order	Okuma sırası (soldan sağa, sağdan sola)
+shell.ai.verb.set	Değiştirildi: {object}
+shell.ai.verb.insert	Eklendi: {object}
+shell.ai.verb.delete	Silindi: {object}
+shell.ai.verb.add	Eklendi: {object}
+shell.ai.verb.copy	Kopyalandı: {object}
+shell.ai.verb.move	Taşındı: {object}
+shell.ai.verb.replace	Değiştirildi: {object}
+shell.ai.verb.show	Gösterildi: {object}
+shell.ai.verb.hide	Gizlendi: {object}
+shell.ai.verb.merge	Birleştirildi: {object}
+shell.ai.verb.apply	Uygulandı: {object}
+shell.ai.object.sheet	sayfa
+shell.ai.object.cells	hücreler
+shell.ai.object.text	metin
+shell.ai.object.comment	açıklama
+shell.ai.object.chart	grafik
+shell.ai.object.table	tablo
+shell.ai.object.slide	slayt
+shell.ai.object.shape	şekil
+shell.ai.object.rows	satırlar
+shell.ai.object.columns	sütunlar
+shell.ai.object.table_cell	tablo hücresi
+shell.ai.object.document_properties	belge özellikleri
+shell.ai.object.picture	resim
+shell.ai.object.format	biçimlendirme
+shell.ai.object.page_setup	sayfa yapısı
+shell.ai.object.name	ad
+shell.ai.object.hyperlink	köprü
+shell.ai.object.conditional_format	koşullu biçimlendirme
+shell.ai.object.animation	animasyon
+shell.ai.object.header_footer	üst bilgi veya alt bilgi
+shell.ai.object.text_box	metin kutusu
+shell.ai.object.watermark	filigran
+shell.ai.object.validation	veri doğrulama
+shell.ai.object.transition	geçiş
+shell.ai.object.notes	notlar
+shell.ai.object.line	çizgi
+shell.ai.object.fill	dolgu
+shell.ai.object.sql_query	SQL sorgusu
+shell.ai.did.other	Belge değiştirildi
+shell.ai.panel.to-bottom	En son iletiye git
+shell.ai.doing.set	Değiştiriliyor: {object}
+shell.ai.doing.insert	Ekleniyor: {object}
+shell.ai.doing.delete	Siliniyor: {object}
+shell.ai.doing.add	Ekleniyor: {object}
+shell.ai.doing.copy	Kopyalanıyor: {object}
+shell.ai.doing.move	Taşınıyor: {object}
+shell.ai.doing.replace	Değiştiriliyor: {object}
+shell.ai.doing.show	Gösteriliyor: {object}
+shell.ai.doing.hide	Gizleniyor: {object}
+shell.ai.doing.merge	Birleştiriliyor: {object}
+shell.ai.doing.apply	Uygulanıyor: {object}
+shell.ai.doing.read	Okunuyor: {object}
+shell.ai.doing.other	Belge işleniyor
+shell.ai.progress.n	İşleniyor {n}…

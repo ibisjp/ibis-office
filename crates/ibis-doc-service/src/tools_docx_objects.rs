@@ -88,6 +88,8 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                         ("rotation", json!({ "type": "number", "description": "Degrees clockwise." })),
                         ("fill", json!({ "type": ["string", "null"], "pattern": "^#[0-9A-Fa-f]{6}$" })),
                         ("line", line_schema()),
+                        ("fill_transparency", json!({ "type": "number", "minimum": 0, "maximum": 1, "description": "0 opaque to 1 clear (the transparency of the fill)." })),
+                        ("line_transparency", json!({ "type": "number", "minimum": 0, "maximum": 1, "description": "0 opaque to 1 clear (the transparency of the outline)." })),
                         ("text", string("The text (no line breaks).")),
                     ],
                     &["document_id", "at"],
@@ -109,6 +111,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                         ("height", size_schema("Points.")),
                         ("alt_text", json!({ "type": "object", "properties": { "title": { "type": "string" }, "description": { "type": "string" } } })),
                         ("decorative", boolean("The picture is decorative (no alternative text is needed).")),
+                        ("transparency", json!({ "type": "number", "minimum": 0, "maximum": 1, "description": "0 opaque to 1 clear (the picture's opacity, the same arithmetic as the panes)." })),
                     ],
                     &["document_id", "at"],
                 )
@@ -190,7 +193,7 @@ fn insert_shape(service: &mut Service, args: &Value) -> Result<Value, ToolError>
 }
 
 fn set_shape_properties(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
-    only_known(args, &["document_id", "at", "width", "height", "rotation", "fill", "line", "text"])?;
+    only_known(args, &["document_id", "at", "width", "height", "rotation", "fill", "line", "fill_transparency", "line_transparency", "text"])?;
     let id = args.str_arg("document_id")?;
     let at = at_of(service, args)?;
     let open = service.open_document(id)?;
@@ -202,12 +205,12 @@ fn set_shape_properties(service: &mut Service, args: &Value) -> Result<Value, To
     for r in &paragraph.runs {
         if let FlowRunKind::Shape(s) = &r.kind {
             if offset == at.offset {
-                found = Some(s.frame);
+                found = Some((s.frame, s.kind.clone()));
             }
         }
         offset += r.len();
     }
-    let frame = found.ok_or_else(|| ToolError::new("out_of_range", "there is no shape at that position: see docx_list_shapes"))?;
+    let (frame, kind) = found.ok_or_else(|| ToolError::new("out_of_range", "there is no shape at that position: see docx_list_shapes"))?;
     let mut commands = Vec::new();
     let (w, h) = (number(args, "width")?, number(args, "height")?);
     if w.is_some() || h.is_some() {
@@ -219,8 +222,39 @@ fn set_shape_properties(service: &mut Service, args: &Value) -> Result<Value, To
     }
     let fill = args.get("fill").map(|v| rgb_arg("fill", v)).transpose()?;
     let line = args.get("line").map(|v| line_arg("line", v)).transpose()?;
-    if fill.is_some() || line.is_some() {
-        commands.push(FlowCommand::SetShapeStyle { at, fill, line });
+    // The transparency (0 opaque to 1 clear): the arithmetic of the panes (`ibis_doc_model::transparency`); after the colour, which starts the fill and the outline opaque again.
+    let unit = |name: &str| -> Result<Option<u8>, ToolError> {
+        match args.get(name) {
+            None | Some(Value::Null) => Ok(None),
+            Some(v) => Ok(Some(ibis_doc_model::transparency::alpha_of_percent(v.as_f64().filter(|t| (0.0..=1.0).contains(t)).ok_or_else(|| ToolError::invalid(format!("{name} is 0 to 1")))? * 100.0).expect("a finite number"))),
+        }
+    };
+    let (fill_alpha, line_alpha) = (unit("fill_transparency")?, unit("line_transparency")?);
+    let new_style = (fill.is_some() || line.is_some()).then(|| (fill, line));
+    if let Some((fill, line)) = &new_style {
+        commands.push(FlowCommand::SetShapeStyle { at, fill: *fill, line: *line });
+    }
+    if let Some(alpha) = fill_alpha {
+        let ibis_doc_model::ShapeKind::Auto(auto) = &kind else { return Err(ToolError::new("unsupported_operation", "the shape has no fill to make transparent")) };
+        let base = match new_style.as_ref().and_then(|(f, _)| *f) {
+            Some(Some(rgb)) => ibis_doc_model::Fill::Solid(ibis_doc_model::Color::opaque(rgb)),
+            Some(None) => ibis_doc_model::Fill::None,
+            None => auto.fill.clone(),
+        };
+        commands.push(FlowCommand::SetShapeEffects { at, fill: Some(base.with_alpha(alpha)), shadow: None, glow: None, soft_edge: None, reflection: None });
+    }
+    if let Some(alpha) = line_alpha {
+        let current = match &kind {
+            ibis_doc_model::ShapeKind::Auto(auto) => auto.stroke.clone(),
+            ibis_doc_model::ShapeKind::Line(stroke) => Some(stroke.clone()),
+            _ => None,
+        };
+        let mut stroke = current.ok_or_else(|| ToolError::new("unsupported_operation", "the shape has no outline to make transparent"))?;
+        if let Some(Some((rgb, width))) = new_style.as_ref().and_then(|(_, l)| *l) {
+            stroke.color = ibis_doc_model::Color::opaque(rgb);
+            stroke.width = width;
+        }
+        commands.push(FlowCommand::SetShapeStroke { at, stroke: Some(stroke.with_alpha(alpha)) });
     }
     if let Some(text) = args.opt_str("text")? {
         if text.contains(['\n', '\r']) {
@@ -229,14 +263,14 @@ fn set_shape_properties(service: &mut Service, args: &Value) -> Result<Value, To
         commands.push(FlowCommand::SetShapeText { at, text: text.to_string() });
     }
     if commands.is_empty() {
-        return Err(ToolError::invalid("give at least one of width, height, rotation, fill, line, text"));
+        return Err(ToolError::invalid("give at least one of width, height, rotation, fill, line, fill_transparency, line_transparency, text"));
     }
     execute(open, vec![Command::Flow(FlowCommand::Many(commands))])?;
     Ok(edited(id, open, json!({}), Vec::new()))
 }
 
 fn set_picture_properties(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
-    only_known(args, &["document_id", "at", "width", "height", "alt_text", "decorative"])?;
+    only_known(args, &["document_id", "at", "width", "height", "alt_text", "decorative", "transparency"])?;
     let id = args.str_arg("document_id")?;
     let at = at_of(service, args)?;
     let open = service.open_document(id)?;
@@ -279,11 +313,16 @@ fn set_picture_properties(service: &mut Service, args: &Value) -> Result<Value, 
         look.decorative = parse_bool("decorative", v)?;
         look_changed = true;
     }
+    if let Some(v) = args.get("transparency").filter(|v| !v.is_null()) {
+        let t = v.as_f64().filter(|t| (0.0..=1.0).contains(t)).ok_or_else(|| ToolError::invalid("transparency is 0 to 1"))?;
+        look.effects.opacity = ibis_doc_model::transparency::opacity_of_percent(t * 100.0).expect("a finite number");
+        look_changed = true;
+    }
     if look_changed {
         commands.push(FlowCommand::SetPictureLook { at, look });
     }
     if commands.is_empty() {
-        return Err(ToolError::invalid("give at least one of width, height, alt_text, decorative"));
+        return Err(ToolError::invalid("give at least one of width, height, alt_text, decorative, transparency"));
     }
     execute(open, vec![Command::Flow(FlowCommand::Many(commands))])?;
     Ok(edited(id, open, json!({}), Vec::new()))

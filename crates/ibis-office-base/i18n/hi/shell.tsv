@@ -1,0 +1,1942 @@
+# ibisOffice UI text (Hindi): shell (common). key<TAB>text (shell/i18n.rs).
+menu.file	फ़ाइल
+menu.edit	संपादित करें
+menu.view	देखें
+menu.insert	सम्मिलित करें
+menu.format	फ़ॉर्मैट
+menu.data	डेटा
+menu.slide	स्लाइड
+menu.arrange	व्यवस्थित करें
+menu.tools	उपकरण
+menu.help	सहायता
+slideshow.from-start	शुरू से चलाएँ
+slideshow.from-current	वर्तमान स्लाइड से चलाएँ
+slideshow.presenter	प्रस्तोता दृश्य
+slideshow.settings	स्लाइड शो सेट करें…
+slideshow.custom-shows	कस्टम स्लाइड शो
+slideshow.rehearse-timings	समय का अभ्यास करें
+slideshow.rehearsal.prompt	आपके स्लाइड शो का कुल समय {time} था। स्लाइड शो देखते समय उपयोग के लिए नए स्लाइड समय सहेजना चाहते हैं?
+slideshow.rehearsal.yes	हाँ
+slideshow.rehearsal.no	नहीं
+slideshow.rehearsal.repeat	दोहराएँ
+slideshow.rehearsal.pause	रोकें
+slideshow.rehearsal.resume	फिर शुरू करें
+file.recent.none	कोई हाल की फ़ाइल नहीं
+view.sidebar	साइडबार दिखाएँ
+view.menus	मेनू छिपाएँ
+view.zoom-100	100%
+tools.dictionary	शब्दकोश
+tools.word-count	शब्द गणना…
+compare.law-command	कानून की तुलना बनाएँ…
+compare.pick-baseline	वर्तमान कानून चुनें (कानून XML, Lawtext, या कानून Markdown)
+compare.failed	दस्तावेज़ों की तुलना नहीं हो सकी
+compare.different-laws	दोनों दस्तावेज़ों में कानून की संख्याएँ अलग हैं।
+compare.current	वर्तमान
+compare.amended	संशोधित
+compare.open-result	दस्तावेज़ के रूप में खोलें
+compare.swap	संस्करण बदलें
+compare.law-preview	कानून की तुलना बनाएँ
+compare.law-result	कानून की तुलना
+compare.no-law-body	वर्तमान दस्तावेज़ में तुलना के लिए मुख्य प्रावधान, पूरक प्रावधान या संलग्न तालिकाएँ नहीं हैं।
+tools.accessibility	सुलभता
+tools.settings	सेटिंग…
+help.search	मेनू खोजें
+help.help	सहायता
+help.shortcuts	कीबोर्ड शॉर्टकट
+help.source-code	स्रोत कोड (AGPL)…
+help.about	ibisOffice के बारे में
+file.new.document	दस्तावेज़ (.docx)
+file.new.workbook	स्प्रेडशीट (.xlsx)
+file.new.presentation	प्रस्तुति (.pptx)
+file.new.diagram	ड्रॉइंग (.vsdx)
+file.open	खोलें…
+file.save	सहेजें
+file.save-as	इस नाम से सहेजें…
+file.copy	प्रति बनाएँ…
+file.export.pdf	PDF (.pdf)
+file.export.png	PNG चित्र (.png)
+file.export.gif	एनिमेटेड GIF (.gif)
+file.export.svg	SVG चित्र (.svg)
+file.export.odp	OpenDocument प्रस्तुति (.odp)
+file.export.thmx	Office थीम (.thmx)
+file.print	छापें…
+file.info	फ़ाइल जानकारी
+file.language	भाषा
+file.page-setup	पृष्ठ सेटअप…
+file.close	बंद करें
+file.back	वापस
+file.quit	बाहर निकलें
+edit.undo	पूर्ववत करें
+edit.redo	फिर से करें
+edit.cut	काटें
+edit.copy	कॉपी करें
+edit.paste	पेस्ट करें
+edit.paste-plain	सादे टेक्स्ट के रूप में पेस्ट करें
+edit.paste-match	पेस्ट करें और शैली मिलाएँ
+edit.copy-format	फ़ॉर्मैटिंग कॉपी करें
+edit.paste-format	फ़ॉर्मैटिंग पेस्ट करें
+edit.select-all	सभी चुनें
+edit.delete	हटाएँ
+edit.duplicate	प्रतिलिपि बनाएँ
+edit.find-replace	खोजें और बदलें…
+edit.replace-fonts	फ़ॉन्ट बदलें…
+view.slideshow	स्लाइड शो
+view.zoom-in	ज़ूम इन
+view.zoom-out	ज़ूम आउट
+view.zoom-400	400%
+view.zoom-200	200%
+view.zoom-66	66%
+view.zoom-50	50%
+view.zoom-33	33%
+view.zoom-fit	विंडो में फ़िट करें
+view.zoom-dialog	ज़ूम…
+view.zoom-menu	ज़ूम स्तर
+view.zoom-custom	कस्टम
+view.window	विंडो
+window.new-window	नई विंडो
+window.arrange-all	सभी व्यवस्थित करें
+window.cascade	कैस्केड
+window.split	विभाजित करें
+zoom.dialog.title	ज़ूम
+zoom.dialog.percent	प्रतिशत
+zoom.dialog.fit	विंडो में फ़िट करें
+zoom.dialog.presets	प्रीसेट
+view.fullscreen	पूर्ण स्क्रीन
+insert.text-box	टेक्स्ट बॉक्स
+insert.video	वीडियो…
+insert.audio	ऑडियो…
+insert.equation	समीकरण
+insert.symbol	प्रतीक…
+insert.link	लिंक
+insert.comment	टिप्पणी
+review.new-comment	नई टिप्पणी
+review.comments	टिप्पणियाँ
+format.options	फ़ॉर्मैट विकल्प
+format.clear	फ़ॉर्मैटिंग साफ़ करें
+tools.spelling	वर्तनी
+file.start-window	प्रारंभ विंडो
+file.new	नया
+file.recent	हाल में खोला
+file.export	निर्यात करें
+view.zoom	ज़ूम
+insert.image	चित्र
+insert.shape	आकार
+insert.table	तालिका
+insert.chart	चार्ट
+insert.smartart	SmartArt
+format.text	टेक्स्ट
+format.align	संरेखित करें & इंडेंट
+format.spacing	पंक्ति और अनुच्छेद अंतराल
+format.lists	बुलेट और क्रमांकन
+format.borders	बॉर्डर और रेखाएँ
+settings.title	सेटिंग
+settings.general	सामान्य
+settings.language	भाषा
+settings.language.system	सिस्टम सेटिंग उपयोग करें
+settings.language.note	मेनू, टूलबार और फलकों की भाषा। यह तुरंत बदल जाती है।
+app.quit	ibisOffice से बाहर निकलें
+app.file.new	नया दस्तावेज़
+app.file.open	खोलें…
+app.file.save	सहेजें
+app.file.save-as	इस नाम से सहेजें…
+app.file.close	बंद करें
+_shell.top	ऊपर
+_shell.right	दाएँ
+_shell.bottom	नीचे
+_shell.left	बाएँ
+_shell.black	काला
+_shell.red	लाल
+_shell.blue	नीला
+_shell.green	हरा
+_shell.reply	उत्तर दें
+_shell.resolved	(हल हो गया)
+pptx.comments.reopen	फिर खोलें
+_shell.resolve	हल करें
+_shell.find-what	क्या खोजें
+_shell.replace-with	इससे बदलें
+_shell.previous	पिछला
+_shell.next	अगला
+_shell.find-and-replace	खोजें और बदलें
+_shell.font	फ़ॉन्ट
+_shell.remove-link	लिंक हटाएँ
+_shell.thick	मोटी
+_shell.double	दोहरी
+_shell.dotted	बिंदुदार
+_shell.dashed	डैश
+_shell.dash-dot	डैश-डॉट
+_shell.dash-dot-dot	डैश-डॉट-डॉट
+_shell.wave	लहर
+_shell.light-blue	हल्का नीला
+_shell.light-green	हल्का हरा
+_shell.light-yellow	हल्का पीला
+_shell.gray	ग्रे
+_shell.at-least	कम से कम
+_shell.size	आकार
+_shell.bold	बोल्ड
+_shell.center	केंद्र
+_shell.auto	स्वचालित
+_shell.normal	सामान्य
+_shell.title	शीर्षक
+_shell.dark-red	गहरा लाल
+_shell.orange	नारंगी
+_shell.yellow	पीला
+_shell.dark-blue	गहरा नीला
+_shell.purple	बैंगनी
+_shell.light-blue-2	हल्का नीला
+_shell.white	सफ़ेद
+_shell.header	हेडर
+_shell.footer	फ़ुटर
+_shell.styles	शैलियाँ
+_shell.bold-b	बोल्ड (⌘B)
+_shell.italic-i	इटैलिक (⌘I)
+_shell.underline-u	रेखांकन (⌘U)
+_shell.font-color	फ़ॉन्ट रंग
+_shell.insert-picture	चित्र सम्मिलित करें
+_shell.distributed	वितरित
+_shell.bullets	बुलेट
+_shell.numbering	क्रमांकन
+_shell.decrease-indent	इंडेंट घटाएँ
+_shell.increase-indent	इंडेंट बढ़ाएँ
+_shell.vertical-alignment	लंबवत संरेखण
+_shell.align-left	बाएँ संरेखित करें
+_shell.center-2	केंद्र
+_shell.align-right	दाएँ संरेखित करें
+_shell.justify	दोनों ओर संरेखित करें
+_shell.picture-fill-for-shape	आकार के लिए चित्र भरण
+_shell.horizontal	क्षैतिज
+_shell.vertical	लंबवत
+_shell.rotate-right-90	दाईं ओर 90° घुमाएँ
+_shell.rotate-left-90	बाईं ओर 90° घुमाएँ
+_shell.text-zoom-100	टेक्स्ट ज़ूम 100%
+_shell.text-zoom-80	टेक्स्ट ज़ूम 80%
+_shell.text-zoom-50	टेक्स्ट ज़ूम 50%
+_shell.crop-10-from-left	बाएँ से 10% क्रॉप करें
+_shell.crop-10-from-right	दाएँ से 10% क्रॉप करें
+_shell.crop-10-from-top	ऊपर से 10% क्रॉप करें
+_shell.crop-10-from-bottom	नीचे से 10% क्रॉप करें
+_shell.crop-10-from-all-sides	सभी ओर से 10% क्रॉप करें
+_shell.align-center	केंद्र में संरेखित करें
+_shell.no-outer-shadow	कोई बाहरी छाया नहीं
+_shell.right-4-pt	दाएँ · 4 pt
+_shell.bottom-right-4-pt	नीचे दाएँ · 4 pt
+_shell.bottom-right-blur-4-pt	नीचे दाएँ · धुंधलापन 4 pt
+_shell.no-glow	कोई चमक नहीं
+_shell.blue-5-pt	नीला · 5 pt
+_shell.blue-10-pt	नीला · 10 pt
+_shell.yellow-10-pt	पीला · 10 pt
+_shell.blue-to-white-0	नीले से सफ़ेद · 0°
+_shell.blue-to-white-90	नीले से सफ़ेद · 90°
+_shell.blue-to-white-180	नीले से सफ़ेद · 180°
+_shell.blue-to-white-270	नीले से सफ़ेद · 270°
+_shell.center-blue-to-white-radial	केंद्र में नीले से सफ़ेद · रेडियल
+_shell.center-blue-to-white-rectangular	केंद्र में नीले से सफ़ेद · आयताकार
+_shell.center-blue-to-white-path	केंद्र में नीले से सफ़ेद · पथ
+_shell.2-rows-2-columns	2 पंक्तियाँ × 2 कॉलम
+_shell.3-rows-3-columns	3 पंक्तियाँ × 3 कॉलम
+_shell.3-rows-4-columns	3 पंक्तियाँ × 4 कॉलम
+_shell.4-rows-4-columns	4 पंक्तियाँ × 4 कॉलम
+_shell.5-rows-5-columns	5 पंक्तियाँ × 5 कॉलम
+_shell.6-rows-4-columns	6 पंक्तियाँ × 4 कॉलम
+_shell.cut	कट
+_shell.fade	फ़ेड
+_shell.push	पुश
+_shell.wipe	वाइप
+_shell.split	विभाजित
+_shell.cover	ढकें
+_shell.uncover	खोलें
+_shell.random-bars	यादृच्छिक बार
+_shell.dissolve	घुलाएँ
+_shell.swirl	भँवर
+_shell.ripple	लहर
+_shell.glitter	चमक
+_shell.wheel	पहिया
+_shell.duration-0-5-s	अवधि 0.5 s
+_shell.duration-1-s	अवधि 1 s
+_shell.duration-2-s	अवधि 2 s
+_shell.do-not-advance-automatically	स्वचालित रूप से आगे न बढ़ें
+_shell.advance-after-0-s	0 s बाद आगे बढ़ें
+_shell.advance-after-1-s	1 s बाद आगे बढ़ें
+_shell.advance-after-5-s	5 s बाद आगे बढ़ें
+_shell.advance-after-10-s	10 s बाद आगे बढ़ें
+_shell.border-color	बॉर्डर रंग
+_shell.flat	फ़्लैट
+_shell.round	गोल
+_shell.single	एकल
+_shell.thick-thin	मोटी-पतली
+_shell.thin-thick	पतली-मोटी
+_shell.triangle	त्रिभुज
+_shell.open-arrow	खुला तीर
+_shell.sharp-arrow	नुकीला तीर
+_shell.diamond	हीरा
+_shell.width	चौड़ाई
+_shell.length	लंबाई
+_shell.small	छोटा
+_shell.medium	मध्यम
+_shell.large	बड़ा
+_shell.select-esc	चुनें (Esc)
+_shell.background	पृष्ठभूमि
+_shell.layout	लेआउट
+_shell.theme	थीम
+_shell.transitions	संक्रमण
+_shell.line	रेखा
+_shell.size-rotation	आकार और घुमाव
+_shell.height	ऊँचाई
+_shell.position	स्थिति
+_shell.custom	कस्टम
+_shell.rectangle	आयत
+_shell.rounded-rectangle	गोल कोनों वाला आयत
+_shell.oval	अंडाकार
+_shell.isosceles-triangle	समद्विबाहु त्रिभुज
+_shell.right-triangle	समकोण त्रिभुज
+_shell.pentagon	पंचभुज
+_shell.hexagon	षट्भुज
+_shell.right-arrow	दायाँ तीर
+_shell.left-arrow	बायाँ तीर
+_shell.up-arrow	ऊपर तीर
+_shell.down-arrow	नीचे तीर
+_shell.5-point-star	5 कोनों वाला तारा
+_shell.speech-bubble-rectangle	संवाद बुलबुला (आयत)
+_shell.cloud	बादल
+_shell.heart	हृदय
+_shell.dark-gray	गहरा ग्रे
+_shell.accent-1-blue	एक्सेंट 1 (नीला)
+_shell.press-esc-to-finish-editing	संपादन समाप्त करने के लिए Esc दबाएँ
+_shell.name	नाम
+_shell.chart-not-supported	चार्ट (समर्थित नहीं)
+_shell.table-not-supported	तालिका (समर्थित नहीं)
+_shell.emf-picture-not-supported	EMF चित्र (समर्थित नहीं)
+_shell.wmf-picture-not-supported	WMF चित्र (समर्थित नहीं)
+_shell.picture-not-supported	चित्र (समर्थित नहीं)
+_shell.open	खोलें
+_shell.hide-comments	टिप्पणियाँ छिपाएँ
+_shell.hide-ink-panel	इंक फलक बंद करें
+_shell.hide-sidebar	साइडबार छिपाएँ
+_shell.undo-z	पूर्ववत करें (⌘Z)
+_shell.redo-z	फिर से करें (⇧⌘Z)
+_shell.play-from-current-slide	वर्तमान स्लाइड से चलाएँ (⌘↩)
+_shell.choose-how-to-start	शुरू करने का तरीका चुनें
+_shell.more	और
+_shell.show-menu-f	मेनू दिखाएँ (⌃⇧F)
+_shell.hide-menu-f	मेनू छिपाएँ (⌃⇧F)
+_shell.decrease-font-size	फ़ॉन्ट आकार घटाएँ
+_shell.increase-font-size	फ़ॉन्ट आकार बढ़ाएँ
+_shell.search-menus	मेनू खोजें (⌥/)
+_shell.new-slide-m	नई स्लाइड (⌘M)
+_shell.spelling-and-grammar	वर्तनी और व्याकरण
+_shell.fill-color	भरण रंग
+_shell.accounting-number-format	लेखा संख्या फ़ॉर्मैट
+_shell.percent-style	प्रतिशत शैली
+_shell.decrease-decimal	दशमलव घटाएँ
+_shell.increase-decimal	दशमलव बढ़ाएँ
+_shell.more-number-formats	और संख्या फ़ॉर्मैट
+_shell.horizontal-alignment	क्षैतिज संरेखण
+_shell.wrap-text	टेक्स्ट लपेटें
+_shell.text-rotation	टेक्स्ट घुमाव
+_shell.insert-link	लिंक सम्मिलित करें
+_shell.insert-chart	चार्ट सम्मिलित करें
+_shell.functions	फ़ंक्शन
+_shell.chart-editor	चार्ट संपादक
+_shell.macros-in-this-file-will-not-run-they-are-preser	इस फ़ाइल के मैक्रो नहीं चलेंगे (सहेजते समय सुरक्षित रहते हैं)
+_shell.loading	लोड हो रहा है...
+_shell.document-1-docx	दस्तावेज़ 1.docx
+_shell.presentation-1-pptx	प्रस्तुति 1.pptx
+_shell.this-file-cannot-be-saved-yet	यह फ़ाइल अभी सहेजी नहीं जा सकती
+_shell.copy-saved	प्रति सहेजी गई
+_shell.saving-is-not-yet-available-in-the-browser-versi	ब्राउज़र संस्करण में सहेजना अभी उपलब्ध नहीं है
+_shell.could-not-create-the-pdf	PDF नहीं बनाया जा सका
+_shell.exporting-to-pdf	PDF में निर्यात हो रहा है…
+_shell.exporting-is-not-yet-available-in-the-browser-ve	ब्राउज़र संस्करण में निर्यात अभी उपलब्ध नहीं है
+_shell.preparing-to-print	छापने की तैयारी हो रही है…
+_shell.print-dialog-opened	छापने का संवाद खुला
+_shell.printing-is-not-yet-available-in-this-environmen	इस वातावरण में छापना अभी उपलब्ध नहीं है
+_shell.saving-new-documents-is-not-yet-supported	नए दस्तावेज़ सहेजना अभी समर्थित नहीं है
+_shell.saved	सहेजा गया
+_shell.click-or-drag-on-the-slide-to-place-a-text-box	टेक्स्ट बॉक्स रखने के लिए स्लाइड पर क्लिक करें या खींचें
+_shell.zoom-levels	ज़ूम स्तर
+_shell.custom-2	कस्टम
+_shell.fit-to-screen	स्क्रीन में फ़िट करें
+_shell.range	सीमा
+_shell.paper-size	कागज़ का आकार
+_shell.margins	हाशिए
+_shell.items-comma-separated	आइटम (अल्पविराम से अलग)
+_shell.list-in-selection	सूची (चयन में)
+_shell.clear-validation	सत्यापन साफ़ करें
+_shell.file	फ़ाइल
+_shell.view	देखें
+_shell.insert	सम्मिलित करें
+_shell.format	फ़ॉर्मैट
+_shell.slide	स्लाइड
+_shell.arrange	व्यवस्थित करें
+_shell.tools	उपकरण
+_shell.help	सहायता
+_shell.no-borders	कोई बॉर्डर नहीं
+_shell.diagonal-border-for-selected-cells	चयनित सेलों के लिए विकर्ण बॉर्डर ↘
+_shell.diagonal-border-for-selected-cells-2	चयनित सेलों के लिए विकर्ण बॉर्डर ↗
+_shell.apply-border-to-edge-of-selected-cells	चयनित सेलों के किनारे पर बॉर्डर लागू करें
+_shell.borders-for-selected-cells	चयनित सेलों के लिए बॉर्डर
+_shell.line-weight-for-selected-cells	चयनित सेलों के लिए रेखा मोटाई
+_shell.line-color-for-selected-cells	चयनित सेलों के लिए रेखा रंग
+_shell.none	कोई नहीं
+_shell.apply-border-to-edge	किनारे पर बॉर्डर लागू करें
+_shell.paragraph-shading	अनुच्छेद शेडिंग
+_shell.border-style	बॉर्डर शैली
+_shell.border-weight	बॉर्डर मोटाई
+_shell.border-color-2	बॉर्डर रंग
+_shell.modify-style	शैली बदलें…
+_shell.latin-and-asian-fonts	लैटिन और एशियाई फ़ॉन्ट…
+_shell.more-colors	और रंग…
+_shell.paragraph-details	अनुच्छेद विवरण…
+_shell.add-space-before-paragraph-12-pt	अनुच्छेद से पहले स्थान जोड़ें (12 pt)
+_shell.remove-space-after-paragraph	अनुच्छेद के बाद का स्थान हटाएँ
+_shell.align-top	ऊपर संरेखित करें
+_shell.align-center-vertically	लंबवत केंद्र में संरेखित करें
+_shell.align-bottom	नीचे संरेखित करें
+_shell.apply-copied-character-formatting	कॉपी किया वर्ण फ़ॉर्मैट लागू करें
+_shell.picture-size	चित्र का आकार…
+_shell.lock-aspect-ratio	अनुपात लॉक करें
+_shell.all-caps	सभी बड़े अक्षर
+_shell.small-caps	स्मॉल कैप्स
+_shell.baseline	बेसलाइन
+_shell.details	विवरण…
+_shell.update-table-of-contents	विषय-सूची अद्यतन करें
+_shell.no-captions-found	कोई कैप्शन नहीं मिला
+_shell.caption-figure	कैप्शन (चित्र)
+_shell.caption-table	कैप्शन (तालिका)
+_shell.update-fields	फ़ील्ड अद्यतन करें
+_shell.convert-footnotes-to-endnotes	फ़ुटनोट को एंडनोट में बदलें
+_shell.convert-endnotes-to-footnotes	एंडनोट को फ़ुटनोट में बदलें
+_shell.update-automatically	स्वचालित रूप से अद्यतन करें
+_shell.track-changes	परिवर्तन ट्रैक करें
+_shell.show-markup-off-shows-final-document	मार्कअप दिखाएँ (बंद होने पर अंतिम दस्तावेज़ दिखेगा)
+_shell.accept-selected-change	चयनित परिवर्तन स्वीकार करें
+_shell.reject-selected-change	चयनित परिवर्तन अस्वीकार करें
+_shell.accept-all-changes	सभी परिवर्तन स्वीकार करें
+_shell.reject-all-changes	सभी परिवर्तन अस्वीकार करें
+_shell.show-comments	टिप्पणियाँ दिखाएँ
+_shell.show-ink-panel	इंक फलक खोलें
+_shell.section-break-next-page	अनुभाग विराम (अगला पृष्ठ)
+_shell.section-break-continuous	अनुभाग विराम (सतत)
+_shell.section-break-odd-page	अनुभाग विराम (विषम पृष्ठ)
+_shell.section-break-even-page	अनुभाग विराम (सम पृष्ठ)
+_shell.from-file	फ़ाइल से…
+_shell.merge-with-right-cell	दाहिने सेल के साथ मर्ज करें
+_shell.split-cells-by-grid-column	ग्रिड कॉलम के अनुसार सेल विभाजित करें
+_shell.repeat-header-rows	हेडर पंक्तियाँ दोहराएँ
+_shell.don-t-allow-row-to-break-across-pages	पंक्ति को पृष्ठों के बीच विभाजित न होने दें
+_shell.column-width-and-row-height	कॉलम की चौड़ाई और पंक्ति की ऊँचाई…
+_shell.number-headings-1-1-1-1-1-1	शीर्षकों को क्रमांकित करें (1 / 1.1 / 1.1.1)
+_shell.margins-normal	हाशिए: सामान्य
+_shell.margins-narrow	हाशिए: संकीर्ण
+_shell.margins-wide	हाशिए: चौड़े
+_shell.different-first-page	पहला पृष्ठ अलग
+_shell.different-odd-even-pages	विषम & सम पृष्ठ अलग
+_shell.restart-page-numbering-at-1	पृष्ठ क्रमांक 1 से फिर शुरू करें
+_shell.character-scaling	वर्ण स्केलिंग
+_shell.character-spacing	वर्ण अंतराल
+_shell.levels-shown-in-table-of-contents	विषय-सूची में दिखाए गए स्तर
+_shell.cross-reference	क्रॉस-संदर्भ
+_shell.date-time	दिनांक & समय
+_shell.restart-numbering	क्रमांकन फिर से शुरू करें
+_shell.line-and-page-breaks	पंक्ति और पृष्ठ विराम
+_shell.page-setup	पृष्ठ सेटअप
+_shell.wrap-text-in-shape	आकार में टेक्स्ट लपेटें
+_shell.no-internal-margins	आंतरिक हाशिए नहीं
+_shell.default-internal-margins	डिफ़ॉल्ट आंतरिक हाशिए
+_shell.internal-margins-and-text-scale	आंतरिक हाशिए और टेक्स्ट स्केल…
+_shell.copy-paragraph-format	अनुच्छेद फ़ॉर्मैट कॉपी करें
+_shell.paste-paragraph-format	अनुच्छेद फ़ॉर्मैट पेस्ट करें
+_shell.copy-text-format	टेक्स्ट फ़ॉर्मैट कॉपी करें
+_shell.paste-text-format	टेक्स्ट फ़ॉर्मैट पेस्ट करें
+_shell.crop-mode	क्रॉप
+_shell.crop-settings	क्रॉप सेटिंग…
+_shell.upload-from-computer	कंप्यूटर से अपलोड करें
+_shell.line-2	रेखा
+_shell.arrow	तीर
+_shell.apply	लागू करें
+_shell.cancel	रद्द करें
+_shell.delete-first-stop	पहला स्टॉप हटाएँ
+_shell.delete-last-stop	अंतिम स्टॉप हटाएँ
+_shell.automatically	स्वचालित रूप से
+_shell.on-click	क्लिक पर
+_shell.black-1-pt	काला, 1 pt
+_shell.no-outline	कोई रूपरेखा नहीं
+_shell.size-position	आकार और स्थिति…
+_shell.line-and-paragraph-spacing-options	पंक्ति और अनुच्छेद अंतराल विकल्प…
+_shell.default	डिफ़ॉल्ट
+_shell.multiple	एकाधिक
+_shell.match-case	केस मिलाएँ
+_shell.find-previous	पिछला खोजें
+_shell.replace	बदलें
+_shell.replace-all	सभी बदलें
+_shell.align-center-2	केंद्र में संरेखित करें
+_shell.align-middle	मध्य में संरेखित करें
+_shell.distribute-horizontally	क्षैतिज वितरित करें
+_shell.distribute-vertically	लंबवत वितरित करें
+_shell.character-spacing-tight	वर्ण अंतराल: कम
+_shell.character-spacing-normal	वर्ण अंतराल: सामान्य
+_shell.character-spacing-loose	वर्ण अंतराल: अधिक
+_shell.linear-gradient-options	रैखिक ग्रेडिएंट विकल्प…
+_shell.background-linear-gradient-options	पृष्ठभूमि रैखिक ग्रेडिएंट विकल्प…
+_shell.path-gradient-options	पाथ ग्रेडिएंट विकल्प…
+_shell.background-path-gradient-options	पृष्ठभूमि पाथ ग्रेडिएंट विकल्प…
+_shell.pattern-options	पैटर्न विकल्प…
+_shell.background-pattern-options	पृष्ठभूमि पैटर्न विकल्प…
+_shell.glow-options	चमक विकल्प…
+_shell.shadow-options	छाया विकल्प…
+_shell.reset-picture-color-effects	चित्र रंग प्रभाव रीसेट करें
+_shell.reset-placeholder-position	प्लेसहोल्डर की स्थिति रीसेट करें
+_shell.add-section	अनुभाग जोड़ें…
+_shell.rename	नाम बदलें…
+_shell.collapse-expand	संक्षिप्त/विस्तृत करें
+_shell.move-section-up	अनुभाग ऊपर ले जाएँ
+_shell.move-section-down	अनुभाग नीचे ले जाएँ
+_shell.remove-section	अनुभाग हटाएँ
+_shell.custom-slide-size	कस्टम स्लाइड आकार…
+_shell.reset-to-theme	थीम पर रीसेट करें
+_shell.merge-cells-cells-selected-with-shift-click	सेल मर्ज करें (Shift+क्लिक से चुने सेल)
+_shell.split-cells	सेल विभाजित करें
+_shell.on-mouse-click	माउस क्लिक पर
+_shell.timing-options	समय विकल्प…
+_shell.apply-to-all-slides	सभी स्लाइड पर लागू करें
+_shell.section-input	अनुभाग इनपुट
+_shell.slide-size-input	स्लाइड आकार इनपुट
+_shell.internal-margins-input	आंतरिक हाशिए इनपुट
+_shell.size-position-input	आकार और स्थिति इनपुट
+_shell.crop-input	क्रॉप इनपुट
+_shell.glow-input	चमक इनपुट
+_shell.shadow-input	छाया इनपुट
+_shell.timing-input	समय इनपुट
+_shell.text-outline	टेक्स्ट रूपरेखा
+_shell.paragraph-spacing-input	अनुच्छेद अंतराल इनपुट
+_shell.font-size-alignment	फ़ॉन्ट आकार संरेखण
+_shell.find-and-replace-actions	खोजें और बदलें क्रियाएँ
+_shell.copy-paste-formatting	फ़ॉर्मैटिंग कॉपी/पेस्ट करें
+_shell.text-box	टेक्स्ट बॉक्स
+_shell.outer-shadow	बाहरी छाया
+_shell.glow	चमक
+_shell.slide-size-keep-shape-size	स्लाइड आकार (आकार का आकार बनाए रखें)
+_shell.new-slide-with-layout	लेआउट के साथ नई स्लाइड
+_shell.cap-type	कैप प्रकार
+_shell.compound-type	कंपाउंड प्रकार
+_shell.sort-range	सीमा क्रमबद्ध करें
+_shell.play-from-start	शुरू से चलाएँ
+_shell.play-from-current-slide-2	वर्तमान स्लाइड से चलाएँ
+_shell.presenter-view	प्रस्तोता दृश्य
+_shell.show-sidebar	साइडबार दिखाएँ
+_shell.hide-menus	मेनू छिपाएँ
+_shell.new-slide	नई स्लाइड
+_shell.dictionary	शब्दकोश
+_shell.accessibility	सुलभता
+_shell.settings	सेटिंग…
+_shell.search-menus-2	मेनू खोजें
+_shell.keyboard-shortcuts	कीबोर्ड शॉर्टकट
+_shell.about-ibisoffice	ibisOffice के बारे में
+_shell.document	दस्तावेज़
+_shell.spreadsheet	स्प्रेडशीट
+_shell.presentation	प्रस्तुति
+_shell.open-2	खोलें…
+_shell.save	सहेजें
+_shell.save-as	इस नाम से सहेजें…
+_shell.make-a-copy	प्रति बनाएँ…
+_shell.pdf-pdf	PDF (.pdf)
+_shell.png-image-png	PNG चित्र (.png)
+_shell.svg-image-svg	SVG चित्र (.svg)
+_shell.print	छापें…
+_shell.file-info	फ़ाइल जानकारी
+_shell.language	भाषा
+_shell.page-setup-2	पृष्ठ सेटअप…
+_shell.close	बंद करें
+_shell.minimize	छोटा करें
+_shell.maximize	बड़ा करें
+_shell.restore	पुनर्स्थापित करें
+_shell.undo	पूर्ववत करें
+_shell.redo	फिर से करें
+_shell.copy	कॉपी करें
+_shell.paste-as-plain-text	सादे टेक्स्ट के रूप में पेस्ट करें
+_shell.delete	हटाएँ
+_shell.duplicate	प्रतिलिपि बनाएँ
+_shell.find-and-replace-2	खोजें और बदलें…
+_shell.delete-cells	सेल हटाएँ…
+_shell.rename-sheet	शीट का नाम बदलें…
+_shell.duplicate-sheet	शीट की प्रतिलिपि बनाएँ
+_shell.hide-sheet	शीट छिपाएँ
+_shell.delete-sheet	शीट हटाएँ
+_shell.slide-show	स्लाइड शो
+_shell.motion	गति
+_shell.grid-view	ग्रिड दृश्य
+_shell.show-speaker-notes	स्पीकर नोट्स दिखाएँ
+_shell.freeze	फ़्रीज़ करें
+_shell.show-gridlines	ग्रिडलाइन दिखाएँ
+_shell.show-formula-bar	सूत्र बार दिखाएँ
+_shell.print-layout	प्रिंट लेआउट
+_shell.zoom-in	ज़ूम इन
+_shell.zoom-out	ज़ूम आउट
+_shell.fit-to-window	विंडो में फ़िट करें
+_shell.full-screen	पूर्ण स्क्रीन
+_shell.insert-row-above	ऊपर पंक्ति सम्मिलित करें
+_shell.insert-row-below	नीचे पंक्ति सम्मिलित करें
+_shell.insert-column-left	बाईं ओर कॉलम सम्मिलित करें
+_shell.insert-column-right	दाईं ओर कॉलम सम्मिलित करें
+_shell.insert-cells	सेल सम्मिलित करें…
+_shell.new-sheet	नई शीट
+_shell.table	तालिका…
+_shell.header-footer	हेडर & फ़ुटर
+_shell.table-of-contents	विषय-सूची
+_shell.video	वीडियो…
+_shell.audio	ऑडियो…
+_shell.symbol	प्रतीक…
+_shell.link	लिंक
+_shell.comment	टिप्पणी
+_shell.format-options	फ़ॉर्मैट विकल्प
+_shell.clear-formatting	फ़ॉर्मैटिंग साफ़ करें
+_shell.create-filter	फ़िल्टर बनाएँ
+_shell.protect-sheet-and-ranges	शीट और सीमाएँ सुरक्षित करें
+_shell.named-ranges	नामित सीमाएँ
+_shell.data-validation	डेटा सत्यापन
+_shell.split-text-to-columns	टेक्स्ट को कॉलम में विभाजित करें
+_shell.duplicate-slide	स्लाइड की प्रतिलिपि बनाएँ
+_shell.delete-slide	स्लाइड हटाएँ
+_shell.hide-slide	स्लाइड छिपाएँ
+_shell.change-transition	संक्रमण बदलें
+_shell.change-background	पृष्ठभूमि बदलें
+_shell.change-theme	थीम बदलें
+_shell.edit-theme	थीम संपादित करें
+_shell.bring-to-front	सबसे आगे लाएँ
+_shell.bring-forward	आगे लाएँ
+_shell.send-backward	पीछे भेजें
+_shell.send-to-back	सबसे पीछे भेजें
+_shell.rotate-right-90-2	दाईं ओर 90° घुमाएँ
+_shell.rotate-left-90-2	बाईं ओर 90° घुमाएँ
+_shell.flip-horizontal	क्षैतिज पलटें
+_shell.flip-vertical	लंबवत पलटें
+_shell.group	समूह
+_shell.ungroup	समूह हटाएँ
+_shell.spelling	वर्तनी
+_shell.new	नया
+_shell.open-recent	हाल में खोला
+_shell.export	निर्यात करें
+_shell.zoom	ज़ूम
+_shell.shape	आकार
+_shell.chart	चार्ट
+_shell.text	टेक्स्ट
+_shell.line-paragraph-spacing	पंक्ति और अनुच्छेद अंतराल
+_shell.bullets-numbering	बुलेट & क्रमांकन
+_shell.borders-lines	बॉर्डर & रेखाएँ
+_shell.apply-layout	लेआउट लागू करें
+_shell.distribute	वितरित करें
+_shell.center-on-page	पृष्ठ पर केंद्रित करें
+_shell.rotate	घुमाएँ
+_shell.cell-styles	सेल शैलियाँ
+_shell.clear-contents	सामग्री साफ़ करें
+_shell.no-fill	कोई भरण नहीं
+_shell.custom-3	कस्टम…
+_shell.merge-center	मर्ज करें और केंद्र करें
+_shell.merge-across	पंक्ति में मर्ज करें
+_shell.merge-cells	सेल मर्ज करें
+_shell.unmerge-cells	सेल अमर्ज करें
+_shell.shrink-to-fit	फ़िट करने के लिए सिकोड़ें
+_shell.unhide-sheet	शीट दिखाएँ
+_shell.move-sheet-left	शीट बाईं ओर ले जाएँ
+_shell.move-sheet-right	शीट दाईं ओर ले जाएँ
+_shell.split-2	विभाजित करें
+_shell.sort-options	क्रमबद्ध विकल्प…
+_shell.remove-duplicates	डुप्लिकेट हटाएँ…
+_shell.go-to-special	विशेष पर जाएँ…
+_shell.text-to-columns	टेक्स्ट को कॉलम में बदलें…
+_shell.sort-range-descending	सीमा क्रमबद्ध करें (अवरोही)
+_shell.csv-csv-current-sheet	CSV (.csv, वर्तमान शीट)
+_shell.insert-cells-shift-cells-right	सेल सम्मिलित करें (सेल दाईं ओर खिसकाएँ)
+_shell.delete-cells-shift-cells-left	सेल हटाएँ (सेल बाईं ओर खिसकाएँ)
+_shell.hide-detail	विवरण छिपाएँ
+_shell.show-detail	विवरण दिखाएँ
+_shell.skip-blanks	खाली छोड़ें
+_shell.tab-color	टैब रंग
+_shell.calculation-compatibility-version	गणना संगतता संस्करण
+_shell.paste-special	विशेष पेस्ट करें
+_shell.general	सामान्य
+_shell.use-system-setting	सिस्टम सेटिंग उपयोग करें
+_shell.the-language-of-the-menus-toolbars-and-panes-it	मेनू, टूलबार और फलकों की भाषा। यह तुरंत बदल जाती है।
+_shell.quit-ibisoffice	ibisOffice से बाहर निकलें
+_shell.new-document	नया दस्तावेज़
+_shell.legend	लेजेंड
+file.cannot-write	{path} पर लिख नहीं सकते: {error}
+file.save-failed	सहेजा नहीं जा सका: {error}
+file.save-failed-dialog	फ़ाइल सहेजने में विफल।
+file.save-failed-detail	विवरण: {error}
+file.export-failed	निर्यात नहीं हो सका: {error}
+file.new-failed	नई फ़ाइल नहीं बनाई जा सकी: {error}
+file.copy-name	{name} की प्रति.{ext}
+file.copy-failed	प्रति सहेजी नहीं जा सकी: {error}
+file.pdf-exit	PDF नहीं बनाया जा सका (निकास कोड {status})
+file.pdf-failed	PDF में निर्यात नहीं हो सका: {error}
+file.pdf-done	PDF में निर्यात किया गया: {path}
+file.png-exit	PNG नहीं बनाया जा सका (निकास कोड {status})
+file.png-failed	PNG में निर्यात नहीं हो सका: {error}
+file.png-done	PNG में निर्यात किया गया: {path}
+file.odp-failed	OpenDocument प्रस्तुति में निर्यात नहीं हो सका: {error}
+file.odp-done	OpenDocument प्रस्तुति में निर्यात किया गया: {path}
+file.gif-failed	GIF में निर्यात नहीं हो सका: {error}
+file.gif-done	GIF में निर्यात किया गया: {path}
+file.ppsx-done	स्लाइड शो में निर्यात किया गया: {path}
+file.potx-done	टेम्पलेट में निर्यात किया गया: {path}
+file.thmx-done	थीम निर्यात की गई: {path}
+file.xltx-done	Excel टेम्पलेट में निर्यात किया गया: {path}
+file.new-from-template-done	टेम्पलेट से नया दस्तावेज़ बनाया गया
+file.print-failed	छापा नहीं जा सका: {error}
+file.print-exit	Preview से छापा नहीं जा सका (निकास कोड {status})
+file.pick-failed	फ़ाइल चुनी नहीं जा सकी: {error}
+file.opening	{name} खोला जा रहा है…
+file.open-failed	{name} खोला नहीं जा सका: {error}
+file.read-crashed	इस फ़ाइल की सामग्री नहीं पढ़ी जा सकी (आंतरिक त्रुटि)
+align.left	बाएँ संरेखित करें
+align.center	केंद्र में संरेखित करें
+align.right	दाएँ संरेखित करें
+align.justify	दोनों ओर संरेखित करें
+status.hint.textbox	टेक्स्ट बॉक्स रखने के लिए स्लाइड पर क्लिक करें या खींचें
+status.hint.esc	संपादन समाप्त करने के लिए Esc दबाएँ
+status.hint.shape	आकार रखने के लिए क्लिक करें या खींचें (रद्द करने के लिए Esc)
+_shell.chart-styles	चार्ट शैलियाँ
+file.protect	पासवर्ड से सुरक्षित करें…
+_shell.password	पासवर्ड
+_shell.enter-password	पासवर्ड लिखें
+_shell.protect-with-password	पासवर्ड से सुरक्षित करें
+_shell.confirm-password	पासवर्ड की पुष्टि करें
+_shell.the-password-is-not-correct	पासवर्ड सही नहीं है
+_shell.enter-a-password	पासवर्ड लिखें
+_shell.the-passwords-do-not-match	पासवर्ड मेल नहीं खाते
+_shell.remove-password	पासवर्ड हटाएँ (&R)
+OK	ठीक है
+_shell.a-forgotten-password-cannot-be-recovered	भूला पासवर्ड पुनर्प्राप्त नहीं किया जा सकता।
+_shell.password-required-to-open-the-file	फ़ाइल खोलने के लिए पासवर्ड चाहिए
+_shell.this-file-is-protected-with-a-password	यह फ़ाइल पासवर्ड से सुरक्षित है
+_shell.passwords-cannot-be-set-in-this-environment	इस वातावरण में पासवर्ड सेट नहीं किए जा सकते
+_shell.the-password-is-applied-when-you-save-the-file	फ़ाइल सहेजते समय पासवर्ड लागू होता है
+_shell.saved-with-the-password	पासवर्ड के साथ सहेजा गया
+_shell.saved-without-a-password	बिना पासवर्ड के सहेजा गया
+_shell.not-available-in-the-browser-version-yet	ब्राउज़र संस्करण में अभी उपलब्ध नहीं है
+shell.read-stopped	लोड करना रोका गया
+start.new	नया
+start.select	चुनें
+start.open	खोलें…
+start.recent	हाल की फ़ाइलें
+start.recent-none	कोई हाल की फ़ाइल नहीं
+start.request	आपकी सहायता चाहिए
+start.request-body	ibisOffice एक निःशुल्क ऑफ़िस सूट है। इसका लक्ष्य Word, Excel और PowerPoint फ़ाइलों के साथ पूर्ण सटीकता है, जिसमें यह जो बनाता है उसका लेआउट और फ़ाइल संरचना की संगतता दोनों शामिल हैं।
+start.request-more	और दिखाएँ
+start.request-less	संक्षिप्त करें
+start.request-report	कोई बग मिले या कोई अनुरोध हो, तो कृपया {link} पर सूचित करें। आपका आभार होगा।
+start.request-link	GitHub इश्यू
+_shell.stem-slide-slide-index-png	{stem}-स्लाइड{slide_index}.png
+_app.cannot-write-the-pdf-error	PDF लिखा नहीं जा सकता: {error}
+_render.period-point-moving-average	{period}-बिंदु चलायमान औसत
+_shell.opened-the-print-dialog	छापने का संवाद खोला गया
+_shell.saved-with-password	पासवर्ड के साथ सहेजा गया
+_shell.saved-without-password	बिना पासवर्ड के सहेजा गया
+_shell.show-menus-f	मेनू दिखाएँ (⌃⇧F)
+_shell.hide-menus-f	मेनू छिपाएँ (⌃⇧F)
+_shell.currency-symbols	मुद्रा प्रतीक
+_shell.arrows	तीर
+_shell.normal-text	सामान्य टेक्स्ट
+_shell.style	शैली
+_render.chart-unsupported	चार्ट (असमर्थित)
+_render.table-unsupported	तालिका (असमर्थित)
+_render.emf-image-unsupported	EMF चित्र (असमर्थित)
+_render.wmf-image-unsupported	WMF चित्र (असमर्थित)
+_render.image-unsupported	चित्र (असमर्थित)
+_shell.password-required-to-open-the-file-2	फ़ाइल खोलने के लिए पासवर्ड चाहिए
+_shell.this-file-is-protected-by-a-password	यह फ़ाइल पासवर्ड से सुरक्षित है
+_shell.could-not-create-the-png	PNG नहीं बनाया जा सका।
+_shell.close-slide-master-view-and-notes-formatting-bef	सहेजने से पहले स्लाइड मास्टर दृश्य और नोट्स फ़ॉर्मैटिंग बंद करें।
+_shell.could-not-create-the-gif	GIF नहीं बनाया जा सका।
+_shell.exporting-png	PNG निर्यात हो रहा है…
+_shell.exporting-gif	GIF निर्यात हो रहा है…
+shell.autorecover.settings-title	स्वतः पुनर्प्राप्ति सेटिंग
+shell.autorecover.enable	स्वतः पुनर्प्राप्ति जानकारी नियमित रूप से सहेजें
+shell.autorecover.minutes	इतने अंतराल पर सहेजें (मिनट, 1-120)
+shell.autorecover.keep	बिना सहेजे बंद करने पर अंतिम स्वतः पुनर्प्राप्त संस्करण रखें
+shell.autorecover.location	स्वतः पुनर्प्राप्ति फ़ाइल स्थान
+shell.autorecover.reset-location	डिफ़ॉल्ट स्थान पर रीसेट करें
+shell.autorecover.disable-file	इस फ़ाइल के लिए स्वतः पुनर्प्राप्ति बंद करें
+shell.autorecover.save-now	अभी सहेजें
+shell.autorecover.save	सेटिंग सहेजें
+shell.autorecover.saved	सेटिंग सहेजी गईं
+shell.autorecover.error-interval	1 से 120 मिनट का अंतराल लिखें
+shell.autorecover.error-path	फ़ोल्डर नहीं बनाया जा सकता
+shell.autorecover.now-done	स्वतः पुनर्प्राप्ति जानकारी सहेजी गई
+shell.autorecover.now-failed	सहेजा नहीं जा सका
+shell.autorecover.wasm	ब्राउज़र संस्करण में उपलब्ध नहीं
+shell.autorecover.banner	यह फ़ाइल स्वतः पुनर्प्राप्ति से खोली गई है। इसे किसी नाम से सहेजें
+shell.autorecover.save-as	इस नाम से सहेजें
+shell.autorecover.discard	त्यागें
+shell.autorecover.recover-title	बिना सहेजी फ़ाइलें पुनर्प्राप्त करें
+shell.autorecover.refresh	ताज़ा करें
+shell.autorecover.empty	पुनर्प्राप्त करने के लिए कोई फ़ाइल नहीं है
+shell.autorecover.open	खोलें
+shell.autorecover.deleted	हटाया गया
+shell.autorecover.open-failed	खोला नहीं जा सका
+shell.autorecover.opened	स्वतः पुनर्प्राप्ति फ़ाइल खोली गई। इसे किसी नाम से सहेजें
+shell.autorecover.recovered-name	[पुनर्प्राप्त] {file_name}
+file.without-macros-done	मैक्रो के बिना निर्यात किया गया: {path}
+settings.save	सहेजें
+settings.trust	ट्रस्ट सेंटर
+settings.qat	टूलबार अनुकूलन
+settings.cmyk	CMYK प्रोफ़ाइल
+settings.save.autorecover	स्वतः पुनर्प्राप्ति जानकारी इतने अंतराल पर सहेजें
+settings.save.interval	अंतराल
+settings.save.minutes	मिनट
+settings.save.export-resolution	निर्यात की गई छवियों का रिज़ॉल्यूशन (PNG आदि)
+settings.save.dpi	dpi
+settings.save.export-resolution-note	छवि का आकार पृष्ठ का आकार (इंच में) गुणा इस रिज़ॉल्यूशन के बराबर होता है। बड़ा मान बड़ी छवि और धीमा निर्यात देता है।
+settings.save.keep-unsaved	बिना सहेजे बंद करने पर अंतिम स्वतः सहेजा संस्करण रखें
+settings.save.backup	कार्यपुस्तिका पर सहेजते समय हमेशा बैकअप प्रति बनाएँ
+settings.save.note	स्वतः पुनर्प्राप्ति स्थान और बैकअप फ़ॉर्मैट तथा स्थान फ़ाइल मेनू में हैं: स्वतः पुनर्प्राप्ति सेटिंग और सहेजने की सेटिंग।
+settings.save.web	ब्राउज़र में, आप जो सहेजते हैं वह ब्राउज़र रखता है।
+settings.trust.links-warning	दूसरी कार्यपुस्तिकाओं से लिंक वाली कार्यपुस्तिका खोलते समय चेतावनी पट्टी दिखाएँ
+settings.trust.links-note	लिंक के मान अंतिम सहेजे गए रूप में रहते हैं। पट्टी से या डेटा > कार्यपुस्तिका लिंक से उन्हें अद्यतन करें।
+settings.trust.macros	मैक्रो
+settings.trust.macros-note	VBA मैक्रो नहीं चलाए जाते। मैक्रो वाली फ़ाइल (.xlsm आदि) अपने मैक्रो सहित जैसी है वैसी ही सहेजी जाती है।
+settings.qat.note	टूलबार के ऊपर, पूर्ववत और फिर से करें के साथ शीर्षक पंक्ति में रखने वाले आदेश चुनें। तीनों प्रारूपों के लिए यही है; जो आदेश दस्तावेज़ में नहीं है, वह उसमें नहीं दिखता।
+settings.qat.order	चयनित आदेश (क्रम)
+settings.qat.add	जोड़ें
+settings.qat.remove	हटाएँ
+settings.qat.empty	जोड़ें से आदेश चुनें।
+settings.qat.reset	डिफ़ॉल्ट पर रीसेट करें
+autocorrect.spell-ignore-upper	बड़े अक्षरों वाले शब्द छोड़ें
+autocorrect.spell-ignore-numbers	संख्या वाले शब्द छोड़ें
+autocorrect.spell-ignore-internet	इंटरनेट और फ़ाइल पते छोड़ें
+autocorrect.spell-language	प्रूफ़िंग भाषा
+autocorrect.lang.auto	स्वचालित
+autocorrect.lang.ja-JP	जापानी
+autocorrect.lang.en-US	अंग्रेज़ी (US)
+autocorrect.lang.en-GB	अंग्रेज़ी (UK)
+autocorrect.lang.fr-FR	Français
+autocorrect.lang.de-DE	Deutsch
+autocorrect.lang.es-ES	Español
+autocorrect.lang.it-IT	Italiano
+autocorrect.lang.ko-KR	한국어
+autocorrect.lang.zh-CN	चीनी (सरलीकृत)
+autocorrect.smart-quotes	सीधे उद्धरण चिह्नों को स्मार्ट उद्धरण चिह्नों से बदलें
+autocorrect.auto-lists	* या 1. से शुरू होने वाले अनुच्छेदों को सूची बनाएँ
+autocorrect.auto-borders	--- या === का अनुच्छेद Enter दबाने पर बॉर्डर रेखा बनाएँ
+_shell.hide-notes-pane	नोट्स छिपाएँ
+_shell.show-notes-pane	नोट्स दिखाएँ
+shell.linux-desktop.ask	ibisOffice को ऐप्स की सूची में जोड़ें?
+shell.linux-desktop.ask.detail	इसके बाद आप इसे ऐप्स की सूची से शुरू कर सकते हैं, और दस्तावेज़, कार्यपुस्तिका और प्रस्तुतियों (.docx, .xlsx, .pptx आदि) के लिए "किसी अन्य ऐप से खोलें" में दिखेगा। इसके बिना डॉक में ibisOffice का आइकन नहीं दिख सकता। केवल आपका होम फ़ोल्डर बदला जाता है, और यह बाद में सहायता > ऐप्स की सूची में जोड़ें से किया जा सकता है।
+shell.linux-desktop.yes	जोड़ें
+shell.linux-desktop.no	न जोड़ें
+_shell.comma-style	कॉमा शैली
+_shell.font-recent	हाल के फ़ॉन्ट
+_shell.font-system	सिस्टम फ़ॉन्ट
+_shell.font-used	इस फ़ाइल में उपयोग किए गए
+_shell.font-all	सभी
+grammar.repeated-word	दोहराया गया शब्द
+grammar.repeated-punctuation	दोहराया गया विराम चिह्न
+grammar.missing-space	स्पेस गायब है
+grammar.multiple-spaces	एकाधिक स्पेस
+grammar.capitalization	बड़े अक्षर का उपयोग
+editor.csv.loading-first	CSV लोड हो रहा है... (100,000 पंक्तियाँ लोड हुईं)
+editor.csv.loaded	CSV लोड हुआ ({rows} पंक्तियाँ)
+editor.csv.loading	CSV लोड हो रहा है... ({rows} पंक्तियाँ लोड हुईं)
+shell.embed.download	डाउनलोड
+shell.embed.close	बंद करें
+settings.view.scrollbars-always	हमेशा स्क्रॉल बार दिखाएँ
+file.save-format.docx	Word दस्तावेज़ (.docx)
+file.save-format.dotx	Word टेम्पलेट (.dotx)
+file.save-format.odt	OpenDocument टेक्स्ट (.odt)
+file.save-format.md	Markdown दस्तावेज़ (.md)
+file.save-format.lawtext	Lawtext कानून (.lawtext)
+file.save-format.lawxml	जापानी मानक कानून XML (.xml)
+file.save-format.xlsx	Excel कार्यपुस्तिका (.xlsx)
+file.save-format.xltx	Excel टेम्पलेट (.xltx)
+file.save-format.xls	Excel 97-2003 कार्यपुस्तिका (.xls)
+file.save-format.ods	OpenDocument स्प्रेडशीट (.ods)
+file.save-format.csv	CSV UTF-8 (.csv)
+file.save-format.tsv	टेक्स्ट (टैब से अलग) (.tsv)
+file.save-format.pptx	PowerPoint प्रस्तुति (.pptx)
+file.save-format.ppsx	PowerPoint शो (.ppsx)
+file.save-format.potx	PowerPoint टेम्पलेट (.potx)
+file.save-format.odp	OpenDocument प्रस्तुति (.odp)
+file.print-opened-pdf	PDF को डिफ़ॉल्ट ऐप में खोला गया
+menu.window	विंडो
+window.open-in-word	Word में खोलें
+window.open-in-excel	Excel में खोलें
+window.open-in-powerpoint	PowerPoint में खोलें
+window.open-in-office.confirm-title	पुष्टि करें
+window.open-in-office.specify-path	{app} का पथ निर्दिष्ट करें।
+
+_shell.find	खोजें
+
+ui.custom	कस्टम
+ui.caption-label	लेबल
+ui.merge-row	प्राप्तकर्ता संपादित करें
+ui.add	जोड़ें
+
+ui.tab-duplicate	इस स्थिति पर पहले से टैब स्टॉप है। कोई और स्थिति चुनें।
+ui.merge-add-column	कॉलम जोड़ें (मर्ज फ़ील्ड)
+ui.merge-csv	CSV फ़ाइल लोड करें
+ui.merge-manual	मैनुअल इनपुट
+ui.merge-recipient	प्राप्तकर्ता
+
+field.browse	ब्राउज़ करें…
+field.minutes	मिनट
+
+autocorrect.entry-title	बदलाव संपादित करें
+autocorrect.entry-required	बदलने वाला टेक्स्ट लिखें।
+autocorrect.entry-duplicate	यह बदलाव पहले से है। मौजूदा नियम संपादित करें।
+
+hyperlink.menu	हाइपरलिंक
+hyperlink.open	लिंक खोलें
+hyperlink.edit	लिंक संपादित करें…
+hyperlink.remove	लिंक हटाएँ
+
+autocorrect.tab.settings	सेटिंग
+autocorrect.tab.dictionary	बदलाव शब्दकोश
+theme.custom-editor	कस्टम रंग संपादित करें
+theme.palette-list	रंग योजनाएँ
+math.editor.title	समीकरण
+math.editor.hint	UnicodeMath या LaTeX में समीकरण लिखें
+ink.panel.title	ड्रॉइंग (इंक)
+ink.panel.tools	ड्रॉइंग टूल
+ink.panel.width	चौड़ाई
+ink.panel.color	रंग
+ink.panel.effects	इंक प्रभाव
+theme.custom-scheme	कस्टम रंग
+ink.panel.mouse	माउस से ड्रॉ करें
+
+shell.action.ok	ठीक है
+shell.action.yes	हाँ
+shell.action.no	नहीं
+
+start.recent.remove	सूची से हटाएँ
+shell.row.actions	और क्रियाएँ
+
+color.palette.more	और रंग...
+color.dialog.title	रंग चयनकर्ता
+color.dialog.invalid	छह अंकों का हेक्साडेसिमल रंग लिखें।
+
+shell.start-window	प्रारंभ विंडो
+shell.file-changed.message	फ़ाइल किसी दूसरे ऐप ने बदल दी है। क्या आप इसे फिर से लोड करना चाहते हैं?
+shell.file-changed.yes	हाँ
+shell.file-changed.no	नहीं
+shell.file-changed.discard	मेरे बदलाव त्यागें और फिर लोड करें
+shell.file-changed.save-as	इस नाम से सहेजें और खोलें
+shell.save-failed.title	सहेजा नहीं जा सका
+shell.comments.post	पोस्ट करें
+shell.comments.post-tip-mac	पोस्ट करें (⌘Enter)
+shell.comments.post-tip-other	पोस्ट करें (Ctrl+Enter)
+shell.comments.save-tip-mac	सहेजें (⌘Enter)
+shell.comments.save-tip-other	सहेजें (Ctrl+Enter)
+shell.comments.cancel	रद्द करें
+shell.comments.reply	उत्तर दें
+shell.comments.edit	संपादित करें
+shell.comments.resolve	हल करें
+shell.comments.reopen	फिर खोलें
+shell.comments.delete	हटाएँ
+shell.comments.resolved	हल हो गया
+shell.comments.reply-prompt	उत्तर दें
+shell.comments.edit-prompt	टिप्पणी संपादित करें
+shell.comments.empty	कोई टिप्पणी नहीं है
+shell.comments.delete-title	टिप्पणी हटाएँ
+shell.comments.delete-message	यह टिप्पणी हटाएँ? सभी उत्तर भी हट जाएँगे।
+shell.comments.new-cell	सेल {cell} पर टिप्पणी
+shell.comments.new-selection	चयन पर टिप्पणी
+shell.comments.new-shape	चयनित आकार पर टिप्पणी
+shell.comments.new-slide	स्लाइड पर टिप्पणी
+shell.comments.hint-select-text	टेक्स्ट चुनें, फिर सम्मिलित करें > टिप्पणी
+shell.comments.hint-insert	सम्मिलित करें > टिप्पणी से नई टिप्पणी जुड़ती है
+shell.comments.no-selection	कुछ भी चुना नहीं गया है। पहले कोई शब्द या वाक्य चुनें, फिर टिप्पणी जोड़ें।
+shell.comments.title	टिप्पणी
+shell.comments.placeholder	टिप्पणी लिखें
+shell.comments.save-hint-mac	सहेजने के लिए +Enter
+shell.comments.save-hint-other	सहेजने के लिए Ctrl+Enter
+shell.menu-search.history	इतिहास
+shell.menu-search.commands	आदेश
+file.modify-locked-no-overwrite	इस फ़ाइल को संशोधित करने के लिए पासवर्ड चाहिए, इसलिए इसे बदला नहीं जा सकता। इस नाम से सहेजें का उपयोग करें
+start.update	ibisOffice अपडेट करें
+start.version	संस्करण {version}
+shell.open-failed.title	फ़ाइल नहीं खोली जा सकी
+shell.file-name-menu.tooltip	फ़ाइल नाम मेनू
+shell.file-name-menu.copy-name	फ़ाइल नाम कॉपी करें
+shell.file-name-menu.copy-path	फ़ाइल पथ कॉपी करें
+shell.file-name-menu.rename	फ़ाइल का नाम बदलें…
+shell.file-name-menu.name-copied	फ़ाइल नाम कॉपी किया गया
+shell.file-name-menu.path-copied	फ़ाइल पथ कॉपी किया गया
+shell.file-name-menu.path-copy-failed	कॉपी नहीं हो सका (क्लिपबोर्ड की अनुमति नहीं)
+shell.file-name-menu.renamed	फ़ाइल का नाम बदला गया
+shell.rename-file.title	फ़ाइल का नाम बदलें
+shell.rename-file.name	फ़ाइल नाम
+shell.rename-file.extension-note	एक्सटेंशन "{extension}" नहीं बदला जा सकता
+shell.rename-file.apply	नाम बदलें
+shell.rename-file.error-title	फ़ाइल का नाम नहीं बदला जा सका
+shell.rename-file.error-empty	फ़ाइल नाम लिखें
+shell.rename-file.error-char	फ़ाइल नाम में यह वर्ण नहीं हो सकता: {char}
+shell.rename-file.error-end	फ़ाइल नाम बिंदु या स्पेस पर खत्म नहीं हो सकता
+shell.rename-file.error-reserved	"{name}" सिस्टम के लिए आरक्षित नाम है
+shell.rename-file.error-long	फ़ाइल नाम बहुत लंबा है (एक्सटेंशन सहित अधिकतम 255 बाइट)
+shell.rename-file.error-missing	फ़ाइल नहीं मिली। शायद उसे ले जाया या हटाया गया है: {path}
+shell.rename-file.error-exists	इसी नाम की फ़ाइल पहले से है (उसे बदला नहीं गया): {name}
+shell.rename-file.error-permission	इस फ़ाइल का नाम बदलने की अनुमति नहीं है: {path}
+shell.rename-file.error-readonly	फ़ाइल केवल-पठन स्थान में है, इसका नाम नहीं बदला जा सकता: {path}
+shell.rename-file.error-in-use	कोई दूसरा ऐप फ़ाइल उपयोग कर रहा है, इसलिए नाम नहीं बदला जा सकता: {path}
+shell.rename-file.error-other	फ़ाइल का नाम नहीं बदला जा सका: {error}
+menu.design	डिज़ाइन
+menu.layout	लेआउट
+menu.references	संदर्भ
+menu.mailings	मेलिंग
+menu.review	समीक्षा
+menu.page-layout	पृष्ठ लेआउट
+menu.formulas	सूत्र
+menu.transitions	संक्रमण
+menu.animations	एनिमेशन
+menu.slide-show	स्लाइड शो
+menu.window.sidebar	साइडबार
+menu.group.add-text	टेक्स्ट जोड़ें
+menu.group.advanced-filter	उन्नत फ़िल्टर
+menu.group.arrange-windows	विंडो व्यवस्थित करें
+menu.group.autosum	ऑटोसम
+menu.group.breaks	विराम
+menu.group.changes	परिवर्तन
+menu.group.compare	तुलना
+menu.group.content-controls	सामग्री नियंत्रण
+menu.group.control-actions	नियंत्रण क्रियाएँ
+menu.group.controls	नियंत्रण
+menu.group.asian-layout	एशियाई लेआउट
+menu.group.copy	कॉपी
+menu.group.delete-cells	सेल हटाएँ
+menu.group.display-for-review	समीक्षा के लिए प्रदर्शन
+menu.group.document-options	दस्तावेज़ विकल्प
+menu.group.finish-merge	समाप्त करें & मर्ज करें
+menu.group.function-library	फ़ंक्शन लाइब्रेरी
+menu.group.gridlines	ग्रिडलाइन
+menu.group.headings	शीर्षक
+menu.group.insert-cells	सेल सम्मिलित करें
+menu.group.insert-citation	उद्धरण सम्मिलित करें
+menu.group.legacy-forms	पुराने फ़ॉर्म
+menu.group.margins	हाशिए
+menu.group.text-direction	टेक्स्ट दिशा
+menu.group.master-views	मास्टर दृश्य
+menu.group.media	मीडिया
+menu.group.orientation	अभिविन्यास
+menu.group.page-breaks	विराम
+menu.group.pages	पृष्ठ
+menu.group.paste-special	विशेष पेस्ट करें
+menu.group.presentation-options	प्रस्तुति विकल्प
+menu.group.protect	सुरक्षित करें
+menu.group.protect-document	दस्तावेज़ सुरक्षित करें
+menu.group.protect-presentation	प्रस्तुति सुरक्षित करें
+menu.group.rows-columns	पंक्तियाँ और कॉलम
+menu.group.select	चुनें
+menu.group.sheets	शीट
+menu.group.outline-settings	रूपरेखा सेटिंग
+menu.group.show-detail	विवरण दिखाएँ/छिपाएँ
+menu.group.size	आकार
+menu.group.slides	स्लाइड
+menu.group.smartart	SmartArt
+menu.group.snap	स्नैप
+menu.group.table-of-authorities	प्राधिकरण सूची
+menu.group.what-if	क्या-अगर विश्लेषण
+menu.group.workbook-options	कार्यपुस्तिका विकल्प
+menu.group.add-chart-element	चार्ट तत्व जोड़ें
+menu.group.adjust	समायोजित करें
+menu.group.align	संरेखित करें
+menu.group.axes	अक्ष
+menu.group.borders	बॉर्डर
+menu.group.calculations	गणनाएँ
+menu.group.change-shape	आकार बदलें
+menu.group.chart-elements	चार्ट तत्व
+menu.group.convert	रूपांतरित करें
+menu.group.crop	क्रॉप
+menu.group.edit-data	डेटा संपादित करें
+menu.group.export	निर्यात करें
+menu.group.group	समूह
+menu.group.position	स्थिति
+menu.group.refresh	ताज़ा करें
+menu.group.rotate	घुमाएँ
+menu.group.same-size	समान आकार बनाएँ
+menu.group.show	दिखाएँ
+menu.group.symbols	प्रतीक
+menu.group.wordart-styles	WordArt शैलियाँ
+menu.context.table-design	तालिका डिज़ाइन
+menu.context.table-layout	तालिका लेआउट
+menu.context.shape-format	आकार फ़ॉर्मैट
+menu.context.picture-format	चित्र फ़ॉर्मैट
+menu.context.chart-design	चार्ट डिज़ाइन
+menu.context.chart-format	चार्ट फ़ॉर्मैट
+menu.context.equation	समीकरण
+menu.context.header-footer	हेडर & फ़ुटर
+menu.context.outline	रूपरेखा
+menu.context.pivot-analyze	PivotTable विश्लेषण
+menu.context.pivot-design	PivotTable डिज़ाइन
+menu.context.sparkline	स्पार्कलाइन
+menu.context.slicer	स्लाइसर
+menu.context.smartart-design	SmartArt डिज़ाइन
+menu.context.smartart-format	SmartArt फ़ॉर्मैट
+menu.context.video-format	वीडियो फ़ॉर्मैट
+menu.context.video-playback	वीडियो प्लेबैक
+menu.context.slide-master	स्लाइड मास्टर
+menu.context.empty	इस मेनू में अभी कोई आइटम नहीं है
+menu.context.gone	लक्ष्य न रहने के कारण मेनू बंद हुआ
+menu.overflow	और मेनू
+window.list	विंडो सूची…
+window.next	अगली विंडो
+window.previous	पिछली विंडो
+window.current	वर्तमान विंडो
+window.more	और विंडो ({n})…
+sidebar.navigation	नेविगेशन फलक
+sidebar.thumbnails	स्लाइड थंबनेल और रूपरेखा
+sidebar.notes	नोट्स फलक
+sidebar.format	फ़ॉर्मैट
+sidebar.cell-format	सेल फ़ॉर्मैट करें
+sidebar.picture	चित्र सेटिंग
+sidebar.text-box	टेक्स्ट बॉक्स सेटिंग
+sidebar.chart	चार्ट फ़ॉर्मैट करें
+sidebar.frame	आकार फ़ॉर्मैट करें
+sidebar.table-design	तालिका डिज़ाइन
+sidebar.pivot-fields	PivotTable फ़ील्ड
+sidebar.tabs	टैब और लीडर
+sidebar.3d-model	3D मॉडल सेटिंग
+sidebar.smartart-text	SmartArt टेक्स्ट फलक
+sidebar.master	स्लाइड मास्टर
+sidebar.notes-format	नोट्स फ़ॉर्मैट
+sidebar.master-doc	मास्टर दस्तावेज़
+sidebar.header-footer	हेडर और फ़ुटर
+sidebar.comments	टिप्पणियाँ
+sidebar.form-fill	फ़ॉर्म इनपुट
+sidebar.find	खोजें और बदलें
+sidebar.selection	चयन फलक
+sidebar.reading-order	पढ़ने का क्रम फलक
+sidebar.animation	एनिमेशन फलक
+sidebar.quick-parts	क्विक पार्ट्स
+sidebar.merge	मेल मर्ज
+sidebar.names	नाम प्रबंधक
+sidebar.watch	वॉच विंडो
+sidebar.xml-source	XML स्रोत
+sidebar.record-preview	रिकॉर्डिंग पूर्वावलोकन
+sidebar.spelling	वर्तनी और व्याकरण
+sidebar.thesaurus	समानार्थी शब्दकोश
+sidebar.word-count	शब्द गणना
+sidebar.accessibility	सुलभता जाँचकर्ता
+sidebar.machine-readability	Digital Agency: मशीन पठनीयता जाँच
+sidebar.filter	फ़िल्टर
+sidebar.screen-reader	स्क्रीन रीडर नेविगेशन
+sidebar.read-aloud	ज़ोर से पढ़ें
+sidebar.ink	इंक
+sidebar.sort	क्रमबद्ध करें
+sidebar.edit-basics	संपादन की मूल बातें
+sidebar.heading.left	बायाँ फलक
+sidebar.heading.bottom	नीचे का फलक
+sidebar.heading.right	दायाँ फलक
+sidebar.reason.picture	इसे उपयोग करने के लिए चित्र चुनें
+sidebar.reason.shape	इसे उपयोग करने के लिए टेक्स्ट बॉक्स या आकार चुनें
+sidebar.reason.frame	इसे उपयोग करने के लिए आकार या चित्र चुनें
+sidebar.reason.chart	इसे उपयोग करने के लिए चार्ट चुनें
+sidebar.reason.sheet-table	इसे उपयोग करने के लिए तालिका का कोई सेल चुनें
+sidebar.reason.pivot	इसे उपयोग करने के लिए PivotTable का कोई सेल चुनें
+sidebar.reason.outline	रूपरेखा दृश्य में उपलब्ध
+sidebar.reason.smartart	इसे उपयोग करने के लिए SmartArt ग्राफ़िक चुनें
+sidebar.reason.master	मास्टर दृश्य में उपलब्ध
+sidebar.reason.automatic	चुनने पर अपने-आप खुलता है
+sidebar.reason.unavailable	अभी उपलब्ध नहीं
+menu.search.where-toolbar	होम ▸ टूलबार
+menu.search.where-other	आदेश खोज
+menu.group.text	टेक्स्ट
+menu.draw	ड्रॉ
+draw.select	चुनें
+draw.lasso	लैसो चयन
+draw.pen	पेन
+draw.pen.black	पेन (काला, 0.5 mm)
+draw.pen.pencil	पेंसिल
+draw.pen.highlighter	हाइलाइटर
+draw.pen.add	पेन जोड़ें…
+draw.eraser	इरेज़र
+draw.ruler	रूलर
+draw.to-shape	इंक को आकार में बदलें
+draw.to-math	इंक को गणित में बदलें
+draw.canvas	ड्रॉइंग कैनवास
+draw.replay	इंक दोबारा चलाएँ
+draw.hide-ink	इंक छिपाएँ
+draw.ink-panel	इंक फलक खोलें…
+draw.reason.not-yet	अभी उपलब्ध नहीं
+draw.reason.ink	इसे उपयोग करने के लिए इंक चुनें
+draw.reason.document-only	केवल दस्तावेज़ स्क्रीन में उपलब्ध
+window.tile-side-by-side	साथ-साथ टाइल करें
+window.tile-stacked	ऊपर से नीचे टाइल करें
+window.bring-all-front	सभी को आगे लाएँ
+window.close-all	सभी दस्तावेज़ बंद करें
+shell.infobar.cmyk.title	CMYK
+shell.infobar.cmyk.hint.message	छपाई के निकट रंग दिखाने के लिए प्रोफ़ाइल (ICC) चुनें। अभी सरल रूपांतरण उपयोग हो रहा है।
+shell.infobar.cmyk.missing.message	यह फ़ाइल {name} उपयोग करती है। वह नहीं मिली।
+shell.infobar.cmyk.choose	प्रोफ़ाइल चुनें
+shell.infobar.cmyk.choose-short	चुनें
+shell.infobar.cmyk.source	डाउनलोड पेज खोलें
+shell.infobar.cmyk.later	बाद में
+shell.infobar.cmyk.simple	सरल रूपांतरण के साथ जारी रखें
+shell.cmyk.profile.title	CMYK प्रोफ़ाइल
+shell.cmyk.profile.simple	सरल रूपांतरण (कोई प्रोफ़ाइल नहीं)
+shell.cmyk.profile.choose-file	फ़ाइल चुनें…
+shell.cmyk.profile.not-cmyk	आपने जो फ़ाइल चुनी वह CMYK ICC प्रोफ़ाइल नहीं है।
+shell.cmyk.profile.in-use	उपयोग में: {name}
+shell.cmyk.profile.steps	डाउनलोड पेज से प्रोफ़ाइल (ICC फ़ाइल) लें, फिर “फ़ाइल चुनें…” से वह फ़ाइल चुनें। इस कंप्यूटर पर पहले से मौजूद प्रोफ़ाइल नीचे सूची में दिखती हैं।
+shell.cmyk.profile.reset	डिफ़ॉल्ट पर रीसेट करें
+shell.cmyk.profile.found	इस कंप्यूटर पर {count} CMYK प्रोफ़ाइल मिलीं (खोजा गया: {places})।
+shell.cmyk.profile.none-found	इस कंप्यूटर पर कोई CMYK प्रोफ़ाइल नहीं मिली (खोजा गया: {places})। इसके बजाय फ़ाइल चुनें।
+shell.cmyk.profile.web-note	ब्राउज़र इस कंप्यूटर पर प्रोफ़ाइल नहीं खोज सकता। आपकी चुनी फ़ाइल इसी ब्राउज़र में रखी जाती है।
+shell.action.cancel	रद्द करें
+shell.ibis-ext.title	ibisOffice सुविधा
+shell.ibis-ext.message	यह सुविधा Microsoft Office में नहीं है। क्या आप इसे चालू करना चाहते हैं?
+view.print-colors	छपाई रंग में दिखाएँ
+shell.print.cmyk-heading	रंग (CMYK)
+shell.print.cmyk-mode	CMYK मोड (छपाई रेंज)
+shell.print.cmyk-note	स्क्रीन पर रंग वैसे दिखते हैं जैसे छपने पर दिखेंगे। CMYK में रूपांतरण प्रिंटर ड्राइवर करता है।
+shell.print.save-settings	सेटिंग सहेजें
+shell.find.previous-tip	पिछला
+shell.find.next-tip	अगला
+shell.find.all-tip	सभी खोजें
+shell.find.with-key	{name} ({key})
+settings.spreadsheet	स्प्रेडशीट
+settings.spreadsheet.formula-bar-font	सूत्र बार का अक्षर और अंकों का फ़ॉन्ट
+settings.spreadsheet.formula-bar-font-note	सूत्र बार में अक्षरों और अंकों का फ़ॉन्ट, उदाहरण के लिए वह जो पूर्ण विराम और अल्पविराम में फ़र्क साफ़ दिखाए। चुने फ़ॉन्ट में न होने वाले वर्ण (जैसे जापानी) सामान्य फ़ॉन्ट में दिखते हैं।
+settings.spreadsheet.formula-bar-font-default	डिफ़ॉल्ट (ऐप फ़ॉन्ट)
+settings.spreadsheet.csv	CSV, TSV और टेक्स्ट फ़ाइलें खोलते समय
+settings.spreadsheet.csv-font	प्रदर्शन फ़ॉन्ट
+settings.spreadsheet.csv-font-default	डिफ़ॉल्ट (Yu Gothic)
+settings.spreadsheet.csv-font-size	फ़ॉन्ट आकार
+settings.spreadsheet.csv-font-size-unit	pt
+settings.spreadsheet.csv-note	CSV (csv, tsv, txt) फ़ाइल खोलने पर सेल जिस फ़ॉन्ट और आकार में दिखते हैं। पहले से खुली फ़ाइलें नहीं बदलतीं।
+settings.spreadsheet.csv-excel-compat	मानों को Excel की तरह बदलें (तिथियाँ, संख्याएँ, सूत्र)
+settings.spreadsheet.csv-excel-compat-note	बंद (डिफ़ॉल्ट): हर फ़ील्ड फ़ाइल में जैसा है वैसा ही रहता है, इसलिए फ़ाइल को सादे CSV की तरह संपादित किया जा सकता है। चालू: `12/31` तिथि बन जाता है, `=A1+B1` सूत्र और `007` संख्या 7, जैसा Excel में होता है। अब से खोली जाने वाली CSV, TSV और टेक्स्ट फ़ाइलों पर लागू होता है; पहले से खुली फ़ाइलें नहीं बदलतीं।
+shell.font-setup.title	सेटअप
+shell.font-setup.heading	फ़ॉन्ट डाउनलोड करें
+shell.font-setup.col.name	फ़ॉन्ट नाम
+shell.font-setup.col.size	आकार
+shell.font-setup.col.license	लाइसेंस
+shell.font-setup.license-file	लाइसेंस फ़ाइल
+shell.font-setup.select-all	सभी चुनें
+shell.font-setup.install	इंस्टॉल करें
+shell.font-setup.skip	इंस्टॉल न करें
+shell.font-setup.cancel	रद्द करें
+shell.font-setup.loading	फ़ॉन्ट सूची लोड हो रही है।
+shell.font-setup.empty	डाउनलोड करने के लिए कोई फ़ॉन्ट नहीं है (सभी इंस्टॉल हैं)।
+shell.font-setup.list-failed	फ़ॉन्ट सूची लोड नहीं हो सकी। नेटवर्क कनेक्शन जाँचें। ({error})
+shell.font-setup.progress	{name} डाउनलोड हो रहा है ({index}/{count}, {received} / {total})
+shell.font-setup.failed	{name} इंस्टॉल नहीं हो सका ({count} विफल)। {error}
+shell.font-setup.cancelled	रद्द किया गया।
+shell.font-setup.done	इंस्टॉल हो गया। फ़ॉन्ट अब फ़ॉन्ट सूचियों में हैं।
+shell.panel-message.title	संदेश
+shell.host.saving	सहेजा जा रहा है…
+shell.host.text-save-values-only	सहेजा गया। CSV या TSV फ़ाइल में केवल दिखाई गई शीट के मान होते हैं (अन्य शीट और फ़ॉर्मैटिंग नहीं सहेजी जातीं)।
+shell.host.exported	निर्यात किया गया
+shell.host.error-title	सहेजा नहीं जा सका
+shell.host.error-save-as	सहेजा नहीं जा सका। कृपया इस नाम से सहेजें का उपयोग करें।
+shell.host.error-network	सर्वर से संपर्क नहीं हो सकता। कनेक्शन वापस आने पर फिर से सहेजने की कोशिश करें।
+shell.host.error-network-status	सर्वर से संपर्क नहीं हो सकता। कनेक्शन वापस आने पर फिर से सहेजने की कोशिश करें।
+shell.host.error-unauthorized	आपका साइन-इन समाप्त हो गया है। फिर से साइन इन करें और फिर सहेजें।
+shell.host.error-exists	इसी नाम की फ़ाइल पहले से है। कृपया नाम बदलें।
+shell.host.error-too-large	फ़ाइल सहेजने के लिए बहुत बड़ी है।
+shell.host.error-other	सहेजा नहीं जा सका।
+shell.host-file.title-open	खोलें
+shell.host-file.title-save-as	इस नाम से सहेजें
+shell.host-file.title-copy	प्रति सहेजें
+shell.host-file.title-export	निर्यात करें
+shell.host-file.more	और दिखाएँ…
+shell.host-file.deferred	बाकी दिखाएँ
+shell.host-file.deferred-loading	लाया जा रहा है...
+shell.host-file.deferred-empty	कोई और जुड़े फ़ोल्डर नहीं थे।
+shell.host-file.loading	लोड हो रहा है…
+shell.host-file.empty	कोई फ़ाइल नहीं
+shell.host-file.col.folders	फ़ोल्डर
+shell.host-file.col.name	नाम
+shell.host-file.col.updated	संशोधन तिथि
+shell.host-file.col.size	आकार
+shell.host-file.file-name	फ़ाइल नाम
+shell.host-file.file-type	फ़ाइल प्रकार
+shell.host-file.type-docx	Word दस्तावेज़ (*.docx)
+shell.host-file.type-xlsx	Excel कार्यपुस्तिका (*.xlsx)
+shell.host-file.type-pptx	PowerPoint प्रस्तुति (*.pptx)
+shell.host-file.open	खोलें
+shell.host-file.opening	खोला जा रहा है…
+shell.host-file.save	सहेजें
+shell.host-file.export	निर्यात करें
+shell.host-file.open-local	लोकल स्टोरेज से खोलें
+shell.host-file.save-local	लोकल में सहेजें (डाउनलोड)
+shell.host-file.error-empty	फ़ाइल नाम लिखें
+shell.host-file.error-char	फ़ाइल नाम में ऐसा वर्ण है जो उपयोग नहीं हो सकता: {char}
+shell.host-file.error-end	फ़ाइल नाम स्पेस से शुरू या बिंदु पर खत्म नहीं हो सकता
+shell.host-file.error-long	फ़ाइल नाम बहुत लंबा है
+shell.host-file.error-list	सूची नहीं मिल सकी
+shell.host-file.error-open-title	खोला नहीं जा सका
+shell.host-file.error-open	फ़ाइल नहीं खोली जा सकी।
+shell.host-file.error-no-permission	इस फ़ोल्डर में सहेजा नहीं जा सकता (लिखने की अनुमति नहीं)
+shell.host-file.overwrite-title	ओवरराइट की पुष्टि करें
+shell.host-file.overwrite	{name} पहले से है। क्या आप उसे बदलना चाहते हैं?
+shell.file-name-menu.get-path	पथ प्राप्त करें
+shell.host-file.error-rename	फ़ाइल का नाम नहीं बदला जा सका।
+shell.host-file.error-path-title	पथ प्राप्त नहीं हो सकता
+shell.host-file.error-path	पथ प्राप्त नहीं हो सका।
+shell.infobar.host.readonly.title	केवल-पठन
+shell.infobar.host.readonly.message	यह दस्तावेज़ केवल-पठन है।
+shell.infobar.host.save-as	इस नाम से सहेजें
+shell.infobar.host.notice.title	सूचना
+shell.infobar.host.notice.message	होस्ट की ओर से सूचना।
+shell.infobar.host.notice.error	त्रुटि
+shell.infobar.host.notice.warn	चेतावनी
+shell.infobar.host.notice.info	सूचना
+shell.web-pdf.making	PDF बनाया जा रहा है…
+shell.web-pdf.exported	PDF में निर्यात किया गया
+shell.web-pdf.print-opened	PDF नए टैब में खोला गया। ब्राउज़र से छापें।
+shell.web-pdf.pictures-skipped	ब्राउज़र संस्करण में रंग, फ़्रेम, हैंडआउट, नोट्स और रूपरेखा की छपाई सेटिंग PDF पर लागू नहीं होतीं। पृष्ठ जैसे हैं वैसे बनाए गए
+shell.web-pdf.missing-glyphs	फ़ॉन्ट डेटा नहीं मिल सका, इसलिए PDF में {count} वर्ण नहीं हैं
+shell.host.export-not-allowed	इस प्रारूप में निर्यात बंद है।
+shell.host.local-save-refused	फ़ाइल इस कंप्यूटर पर सहेजी नहीं गई।
+shell.infobar.signature.title	डिजिटल हस्ताक्षर
+shell.infobar.signature.message	इस दस्तावेज़ में डिजिटल हस्ताक्षर हैं। इसे संपादित करके सहेजने पर वे हट जाएँगे।
+shell.infobar.signature.inspect	हस्ताक्षर जाँचें…
+shell.signature.confirm.title	डिजिटल हस्ताक्षर
+shell.signature.confirm.save	इस दस्तावेज़ में डिजिटल हस्ताक्षर हैं। सहेजने पर वे हट जाएँगे। क्या आप जारी रखना चाहते हैं?
+shell.signature.confirm.export	इस दस्तावेज़ में डिजिटल हस्ताक्षर हैं। किसी और प्रारूप में निर्यात या सहेजी गई फ़ाइल में वे नहीं होंगे। क्या आप जारी रखना चाहते हैं?
+shell.signature.report.title	डिजिटल हस्ताक्षर जाँचें
+shell.signature.report.none	इस फ़ाइल में डिजिटल हस्ताक्षर नहीं हैं।
+shell.signature.report.broken	डिजिटल हस्ताक्षर गलत तरीके से संग्रहीत हैं ({reason})।
+shell.signature.report.head	हस्ताक्षर {n} ({part}): {result}
+shell.signature.report.signer	  हस्ताक्षरकर्ता (प्रमाणपत्र में लिखा नाम): {name}
+shell.signature.report.value	  हस्ताक्षर मान: {state}
+shell.signature.report.trust	  प्रमाणपत्र: {state}
+shell.signature.trust.checking	जाँचा जा रहा है...
+shell.signature.trust.trusted	भरोसेमंद (OS के ट्रस्ट स्टोर से जाँचा; श्रृंखला, निरस्तीकरण या वैधता अवधि में कोई समस्या नहीं)
+shell.signature.trust.revocation-unknown	श्रृंखला भरोसेमंद है, पर निरस्तीकरण नहीं जाँचा जा सका
+shell.signature.trust.expired	वैधता अवधि से बाहर (समाप्त या अभी वैध नहीं)
+shell.signature.trust.partial-chain	जारीकर्ता तक पहुँच नहीं (एक मध्यवर्ती प्रमाणपत्र गायब है)
+shell.signature.trust.untrusted-root	भरोसेमंद नहीं (जारीकर्ता OS का भरोसेमंद रूट नहीं है)
+shell.signature.trust.revoked	निरस्त
+shell.signature.trust.not-checked	इस वातावरण में भरोसा नहीं जाँचा जा सकता
+shell.signature.trust.failed	जाँच विफल
+shell.signature.report.digests	  हस्ताक्षरित भागों के डाइजेस्ट: {total} में से {matched} मेल खाते हैं
+shell.signature.report.detail	  - {what}: {state}
+shell.signature.report.more	  - और {count} अन्य
+shell.signature.report.uncovered	  हस्ताक्षर में सूचीबद्ध न होने वाले भाग: {count} (Microsoft Office ऐसी फ़ाइल को अब भी वैध कहता है)
+shell.signature.report.uncovered-item	  - {what}
+shell.signature.report.content-type-changed	  जिन भागों का कंटेंट प्रकार हस्ताक्षरित नहीं है: {count}
+shell.signature.report.unlisted-relationships	  हस्ताक्षर के बाद जोड़े गए संबंध: {count} (Microsoft Office ऐसी फ़ाइल को अमान्य कहता है)
+shell.signature.report.duplicate-names	  फ़ाइल में दो भाग हैं जिनके नाम केवल अक्षर-आकार में अलग हैं (पैकेज में मान्य नहीं): उनमें से कौन हस्ताक्षरित है, यह नहीं जाँचा गया
+shell.signature.report.uncovered-by-all	फ़ाइल का कोई हस्ताक्षर सूचीबद्ध न करने वाले भाग: {count}
+shell.signature.report.notice	जाँचा गया: हस्ताक्षर मान, हस्ताक्षर द्वारा ढके भागों के डाइजेस्ट, और हस्ताक्षर प्रमाणपत्र का भरोसा (श्रृंखला, निरस्तीकरण और वैधता अवधि, OS ट्रस्ट स्टोर के आधार पर)। टाइम स्टैंप और हस्ताक्षर पूरे दस्तावेज़ को ढकता है या नहीं, यह नहीं जाँचा गया, इसलिए यह हस्ताक्षर के वैध होने का निर्णय नहीं है। संपादन के बाद दस्तावेज़ जाँचने के लिए उसे सहेजें और सहेजी फ़ाइल फिर से खोलें।
+shell.signature.result.consistent	हस्ताक्षर मान और डाइजेस्ट मेल खाते हैं
+shell.signature.result.mismatch	कुछ मेल नहीं खाता (हस्ताक्षर के बाद फ़ाइल बदली गई हो सकती है)
+shell.signature.result.unsupported	एल्गोरिदम या ट्रांसफ़ॉर्म समर्थित नहीं है, इसलिए कुछ भाग नहीं जाँचे जा सके
+shell.signature.result.uninspectable	कुछ भाग नहीं जाँचे जा सके
+shell.signature.result.malformed	हस्ताक्षर खराब है ({reason})
+shell.signature.check.match	मेल खाता है
+shell.signature.check.mismatch	मेल नहीं खाता
+shell.signature.check.part-missing	भाग गायब है
+shell.signature.check.unsupported	समर्थित नहीं ({what})
+shell.signature.check.uninspectable	जाँचा नहीं जा सकता ({reason})
+shell.signature.reason.external	यह फ़ाइल के बाहर इंगित करता है; इसे लाया नहीं गया
+shell.signature.reason.no-key	हस्ताक्षर में प्रमाणपत्र या कुंजी नहीं है
+shell.signature.reason.bad-key	प्रमाणपत्र पढ़ा नहीं जा सकता
+shell.signature.reason.target-missing	लक्ष्य मौजूद नहीं है
+shell.signature.reason.not-xml	यह XML नहीं है
+shell.signature.malformed.relationships	संबंध भाग पढ़ा नहीं जा सकता
+shell.signature.malformed.origin-missing	हस्ताक्षर भाग हैं, पर हस्ताक्षर मूल से कोई संबंध नहीं है
+shell.signature.malformed.origin-part-missing	हस्ताक्षर मूल भाग गायब है
+shell.signature.malformed.signature-part-missing	एक हस्ताक्षर भाग गायब है
+shell.signature.malformed.unreadable	हस्ताक्षर भाग पढ़ा नहीं जा सकता
+shell.signature.malformed.xml	हस्ताक्षर सही XML नहीं है
+shell.signature.malformed.not-signature	रूट Signature तत्व नहीं है
+shell.signature.malformed.no-signed-info	SignedInfo गायब है
+shell.signature.malformed.no-signature-value	SignatureValue गायब है
+shell.signature.malformed.no-reference	कोई Reference नहीं है
+shell.signature.malformed.bad-reference	Reference में DigestMethod या DigestValue नहीं है
+shell.signature.malformed.bad-base64	हस्ताक्षर मान या डाइजेस्ट base64 में नहीं है
+shell.infobar.signature.message-viewer	इस फ़ाइल में डिजिटल हस्ताक्षर हैं। इसे जैसा है वैसा दिखाया गया है; यहाँ इसमें बदलाव नहीं होता।
+shell.signature.report.pdf-signer	  हस्ताक्षरकर्ता (हस्ताक्षर फ़ील्ड में लिखा नाम): {name}
+shell.signature.report.pdf-reason	  कारण: {reason}
+shell.signature.report.pdf-format	  हस्ताक्षर प्रारूप: {name}
+shell.signature.report.pdf-notice	केवल ढाँचे की तुलना की गई: हस्ताक्षर जिस बाइट सीमा को ढकता है वह फ़ाइल में फ़िट होती है या नहीं, और हस्ताक्षर के बाद फ़ाइल में कुछ जोड़ा गया या नहीं। हस्ताक्षर मान (प्रमाणपत्र का हस्ताक्षर), प्रमाणपत्र का भरोसा और निरस्तीकरण, तथा टाइम स्टैंप नहीं जाँचे गए, इसलिए यह हस्ताक्षर के वैध होने का निर्णय नहीं है।
+shell.signature.report.xps-count	इस फ़ाइल में {count} डिजिटल हस्ताक्षर हैं। उनके मान और डाइजेस्ट की तुलना नहीं की गई।
+shell.signature.result.pdf-whole	हस्ताक्षरित सीमा पूरी फ़ाइल को ढकती है
+shell.signature.result.pdf-later	हस्ताक्षर के बाद फ़ाइल में जोड़ा गया (संशोधन {revision}, {count} ऑब्जेक्ट बदले)
+shell.signature.result.pdf-invalid	हस्ताक्षरित सीमा खराब है या फ़ाइल में फ़िट नहीं होती
+shell.signature.report.ofd-algorithms	  एल्गोरिदम: हस्ताक्षर {sig}, डाइजेस्ट {check}
+toolbar.scene.doc.none	कोई नहीं
+toolbar.scene.doc.table	तालिका
+toolbar.scene.doc.image	चित्र
+toolbar.scene.sheet.cell	सेल
+toolbar.scene.slide.none	कोई नहीं
+toolbar.scene.slide.shape	आकार
+toolbar.scene.slide.image	चित्र
+toolbar.scene.slide.video	वीडियो
+toolbar.scene.slide.line	रेखा
+toolbar.scene.slide.table	तालिका
+settings.document	दस्तावेज़
+settings.presentation	प्रस्तुति
+settings.toolbar	टूलबार
+settings.toolbar.note	हर संदर्भ के लिए इस प्रकार की फ़ाइल के टूलबार के बटन चुनें और उनका क्रम बदलें।
+settings.toolbar.customize	टूलबार अनुकूलित करें
+settings.toolbar.default	डिफ़ॉल्ट
+settings.toolbar.customized	अनुकूलित
+toolbar.customize.context	संदर्भ
+toolbar.customize.font-size	फ़ॉन्ट आकार
+toolbar.customize.commands	आदेश
+toolbar.customize.search	आदेश खोजें
+toolbar.customize.count	{n} मिले
+toolbar.customize.order	टूलबार क्रम
+toolbar.customize.add-separator	विभाजक जोड़ें
+toolbar.customize.separator	विभाजक
+toolbar.customize.reset	रीसेट करें
+toolbar.customize.reset-scene	यह संदर्भ रीसेट करें
+toolbar.customize.reset-all	सभी संदर्भ रीसेट करें
+toolbar.customize.undo	पूर्ववत करें
+toolbar.customize.redo	फिर से करें
+toolbar.customize.add	जोड़ें
+toolbar.customize.remove	हटाएँ
+toolbar.customize.added	जोड़ा गया
+toolbar.customize.hide-added	जोड़े गए आदेश छिपाएँ
+toolbar.customize.preview	पूर्वावलोकन
+toolbar.customize.changed	बदला गया
+toolbar.customize.empty	बाईं सूची से आदेश जोड़ें।
+toolbar.customize.no-hit	"{q}" से मेल खाने वाला कोई आदेश नहीं है।
+toolbar.customize.menu-button	उप-मेनू खोलने वाले मेनू बटन (▼) के रूप में रखा गया
+toolbar.customize.toolbar-buttons	टूलबार बटन
+toolbar.customize.unknown-default	इस संदर्भ का डिफ़ॉल्ट क्रम तब पता चलता है जब उस स्थिति का दस्तावेज़ एक बार खुल चुका हो।
+toolbar.customize.popular	सामान्य आदेश
+toolbar.customize.set.align-h	क्षैतिज संरेखण (बाएँ, केंद्र, दाएँ और ▼)
+toolbar.customize.set.align-v	लंबवत संरेखण (ऊपर, मध्य, नीचे और ▼)
+toolbar.customize.all-scenes	सभी संदर्भों में जोड़ें
+settings.qat.customize	टूलबार अनुकूलन
+review.accessibility-check	सुलभता जाँचें…
+review.compatibility-check	संगतता जाँचें…
+review.pii-check	बची व्यक्तिगत जानकारी जाँचें…
+pii.clean	कोई बची व्यक्तिगत जानकारी नहीं मिली (छिपी स्लाइड या शीट, नोट्स, टिप्पणियाँ, व्यक्तिगत संख्या या रोगी ID जैसी दिखने वाली संख्याएँ)।
+pii.found	{count} स्थानों को देखने की ज़रूरत है।
+pii.more	{count} और
+insert.medical-image	चिकित्सा चित्र (DICOM)…
+dicom.insert.title	चिकित्सा चित्र (DICOM) को गुमनाम करके सम्मिलित करें
+dicom.insert.not-dicom	चुनी गई फ़ाइल DICOM फ़ाइल नहीं है।
+dicom.insert.no-image	इस DICOM फ़ाइल से कोई चित्र नहीं निकाला जा सका।\n{reason}
+dicom.insert.read-failed	फ़ाइल पढ़ी नहीं जा सकी: {error}
+dicom.insert.burned-in	इस चित्र पर (BurnedInAnnotation) चिह्न है, यानी रोगी का नाम, ID या तारीखें पिक्सल में अंकित हैं। सम्मिलित करने से पहले बाईं ओर चित्र के उन हिस्सों पर खींचकर उन्हें काला करें।
+dicom.insert.hint	काला करने का क्षेत्र जोड़ने के लिए चित्र पर खींचें। क्षेत्र को हिलाने के लिए उसे खींचें।
+dicom.insert.ranges	काले किए जाने वाले क्षेत्र
+dicom.insert.none	अभी कोई क्षेत्र नहीं है।
+dicom.insert.range-label	क्षेत्र {no}   बाएँ {x}   ऊपर {y}   {width} × {height}
+dicom.rect.delete	हटाएँ
+dicom.insert.strip-dates	तारीखें हटाएँ (अध्ययन, श्रृंखला, अधिग्रहण और सामग्री की तारीखें)
+dicom.insert.extra-tags	हटाने के लिए और टैग
+dicom.tags.open	टैग चुनें...
+dicom.tags.chosen	चुने गए टैग: {count} (रोगी का नाम, ID, जन्मतिथि, संस्थान आदि हमेशा हटाए जाते हैं)
+dicom.tags.title	हटाने के लिए और टैग
+dicom.tags.hint	चिह्नित टैग हटाए जाते हैं। धूसर, चिह्नित पंक्तियाँ हमेशा हटाई जाती हैं। चिह्न (*) ऐसे टैग दिखाता है जो किसी की पहचान कर सकते हैं।
+dicom.tags.search	खोजें (टैग, नाम, VR, मान, प्रकार)
+dicom.tags.all	सभी चुनें / सभी साफ़ करें
+dicom.tags.col.tag	टैग
+dicom.tags.col.name	नाम
+dicom.tags.col.vr	VR
+dicom.tags.col.value	मान
+dicom.tags.col.kind	प्रकार
+dicom.tags.category.patient	रोगी
+dicom.tags.category.institution	संस्थान
+dicom.tags.category.date	तारीख
+dicom.tags.category.device	उपकरण
+dicom.tags.category.other	अन्य
+dicom.insert.size	चित्र आकार: {width} × {height} पिक्सल
+dicom.insert.note	सम्मेलन भाषणों, केस रिपोर्ट और शोध सामग्री के लिए। निदान के लिए नहीं। काले किए गए क्षेत्र पिक्सल से हट जाते हैं; मूल पिक्सल दस्तावेज़ में नहीं रखे जाते।
+dicom.insert.apply	सम्मिलित करें
+dicom.insert.inserted	गुमनाम चिकित्सा चित्र सम्मिलित किया गया ({count} काले किए गए क्षेत्र)।
+edit.go-to	पर जाएँ…
+page.paper-a3	A3 (297 x 420 mm)
+page.paper-a4	A4 (210 x 297 mm)
+page.paper-b5	B5 (182 x 257 mm)
+arrange.send-to-back	सबसे पीछे भेजें
+arrange.send-backward	पीछे भेजें
+arrange.bring-forward	आगे लाएँ
+arrange.bring-to-front	सबसे आगे लाएँ
+insert.signature-line	हस्ताक्षर रेखा…
+table.banded-columns	बैंड वाले कॉलम
+table.first-column	पहला कॉलम
+table.header-row	हेडर पंक्ति
+table.last-column	अंतिम कॉलम
+table.total-row	कुल पंक्ति
+table.banded-rows	बैंड वाली पंक्तियाँ
+view.side-by-side	साथ-साथ देखें
+arrange.align-bottom	नीचे संरेखित करें
+arrange.align-center	केंद्र में संरेखित करें
+arrange.align-left	बाएँ संरेखित करें
+arrange.align-middle	मध्य में संरेखित करें
+arrange.align-right	दाएँ संरेखित करें
+arrange.align-top	ऊपर संरेखित करें
+shell.pdf.signatures	हस्ताक्षर: {count}
+shell.pdf.signatures-mismatch	हस्ताक्षर: {count} (बदले गए या मेल न खाने वाले)
+shell.pdf.signatures-verified	हस्ताक्षर: {count} (SM3 और SM2 से सत्यापित)
+shell.pdf.signatures-digests	हस्ताक्षर: {count} (SM3 डाइजेस्ट मेल खाते हैं)
+window.open-pdf-in-preview	Preview में खोलें
+window.open-pdf-in-edge	Microsoft Edge में खोलें
+shell.pdf.page-number	पृष्ठ संख्या
+shell.pdf.page-of	/ {total}
+shell.pdf.go	जाएँ
+file.new-document	नया दस्तावेज़
+file.new-workbook	नई स्प्रेडशीट
+file.new-presentation	नई प्रस्तुति
+file.new-drawing	नया ड्रॉइंग
+file.close-window	विंडो बंद करें
+window.minimize	छोटा करें
+app.services	सेवाएँ
+app.hide	ibisOffice छिपाएँ
+file.copy-download	प्रति सहेजें (डाउनलोड)
+shell.action.close	बंद करें
+pii.remove	हटाएँ…
+pii.remove.what	हटाए जाने वाले: {slides} छिपी स्लाइड, {sheets} छिपी शीट, {notes} नोट्स, {comments} टिप्पणियाँ।
+pii.remove.confirm	ये दस्तावेज़ से हटा दिए जाएँगे। आप इसे पूर्ववत कर सकते हैं। जारी रखें?
+vsdx.read-only	Visio ड्रॉइंग केवल-पठन हैं।
+vsdx.preview	Visio पूर्वावलोकन · केवल-पठन
+vsdx.page-error	यह Visio पृष्ठ दिखाया नहीं जा सका।
+vsdx.draft-unsupported	Visio निर्यात में एक पृष्ठ के आयत, गोल आयत, अंडाकार, हीरे, समांतर चतुर्भुज और दोनों सिरों पर जुड़े सीधे कनेक्टर समर्थित हैं।
+vsdx.export-extension	.vsdx फ़ाइल एक्सटेंशन उपयोग करें।
+edit.set-shape-label	आरेख लेबल संपादित करें…
+vsdx.no-editable-labels	इस पृष्ठ पर संपादन योग्य सादे टेक्स्ट लेबल नहीं हैं।
+vsdx.edit-formatted-run	एक फ़ॉर्मैटिंग रन के भीतर संपादित करें
+vsdx.label-number	पृष्ठ {page} · लेबल {n} / {total}
+vsdx.save-label-copy	VSDX प्रति सहेजें
+vsdx.keep-original	मूल आरेख सुरक्षित रखने के लिए कोई दूसरा पथ चुनें।
+vsdx.label-copy-saved	अद्यतन VSDX प्रति सहेजी गई।
+arrange.move-diagram-shapes	आकार हिलाएँ या फिर से जोड़ें…
+vsdx.geometry-command-help	पृष्ठ {page} · आकार ID उपयोग करें (मूल निर्देशांक, इंच, ऊपर की ओर धनात्मक)
+vsdx.geometry-command-error	move SHAPE DX DY या connect CONNECTOR begin/end TARGET लिखें।
+vsdx.close-geometry-first	लेबल संपादित करने से पहले ज्यामिति संपादक बंद करें।
+vsdx.close-label-first	ज्यामिति संपादित करने से पहले लेबल संपादक बंद करें।
+vsdx.geometry-mode	ड्रॉइंग संपादन मोड
+vsdx.geometry-apply	लागू करें
+vsdx.geometry-applied	पूर्वावलोकन अद्यतन हो गया है। बदलाव रखने के लिए प्रति सहेजें।
+vsdx.geometry-discard	बदलाव त्यागें
+vsdx.geometry-drop-target	अंतिम बिंदु को लक्ष्य आकार पर खींचें।
+vsdx.geometry-drag-help	आकार या नीला अंतिम बिंदु खींचें
+vsdx.hover-move	इस आकार को हिलाने के लिए खींचें
+vsdx.hover-endpoint	इस अंतिम बिंदु को फिर से जोड़ने के लिए खींचें
+vsdx.hover-formula	एक सूत्र इस आकार की स्थिति तय करता है
+vsdx.hover-connections	इस आकार को हिलाने से एक असमर्थित कनेक्शन टूट जाएगा
+vsdx.hover-unsupported	इस आकार को खींचा नहीं जा सकता
+vsdx.stencil.title	स्टेंसिल
+vsdx.stencil.subtitle	रखने और जोड़ने के लिए क्लिक करें
+vsdx.stencil.section.shapes	बुनियादी फ़्लोचार्ट
+vsdx.stencil.section.connectors	कनेक्टर और चयन
+vsdx.stencil.section.colors	त्वरित भरण
+vsdx.stencil.section.templates	शुरुआती टेम्पलेट
+vsdx.stencil.section.page	पृष्ठ आकार
+vsdx.page.paper.a3	A3
+vsdx.page.paper.a4	A4
+vsdx.page.paper.a5	A5
+vsdx.page.paper.b4	B4
+vsdx.page.paper.b5	B5
+vsdx.page.paper.letter	लेटर
+vsdx.page.paper.legal	लीगल
+vsdx.page.landscape	लैंडस्केप
+vsdx.page.portrait	पोर्ट्रेट
+vsdx.page.paper.custom	कस्टम
+vsdx.page-setup.title	पृष्ठ सेटअप
+vsdx.page-setup.paper	कागज़
+vsdx.page-setup.orientation	अभिविन्यास
+vsdx.page-setup.width	चौड़ाई
+vsdx.page-setup.height	ऊँचाई
+vsdx.page-setup.unit	मिमी
+vsdx.page-setup.open	पृष्ठ सेटअप…
+vsdx.stencil.process	प्रक्रिया
+vsdx.stencil.decision	निर्णय
+vsdx.stencil.terminator	आरंभ / अंत
+vsdx.stencil.rounded	गोल प्रक्रिया
+vsdx.stencil.data	डेटा / I/O
+vsdx.stencil.box	बॉक्स
+vsdx.stencil.default.process	प्रक्रिया
+vsdx.stencil.default.decision	निर्णय
+vsdx.stencil.default.start	आरंभ
+vsdx.stencil.default.end	अंत
+vsdx.stencil.default.rounded	उप-प्रक्रिया
+vsdx.stencil.default.data	डेटा
+vsdx.stencil.default.box	आइटम
+vsdx.stencil.auto-connect	स्वतः जोड़ें
+vsdx.stencil.tool.select	चयन टूल
+vsdx.stencil.tool.arrow	तीर कनेक्टर
+vsdx.stencil.tool.double-arrow	दोहरा तीर कनेक्टर
+vsdx.stencil.tool.line	रेखा कनेक्टर
+vsdx.template.basic-flow	बुनियादी प्रवाह (4 चरण)
+vsdx.template.decision-flow	निर्णय प्रवाह
+vsdx.template.step1	चरण 1
+vsdx.template.step2	चरण 2
+vsdx.template.approve	स्वीकृत करें
+vsdx.template.revise	संशोधित करें
+vsdx.guide.title	ड्रॉइंग बनाएँ
+vsdx.guide.step1	आकार रखने के लिए बाईं ओर स्टेंसिल पर क्लिक करें
+vsdx.guide.step2	लेबल संपादित करने के लिए किसी भी आकार पर डबल-क्लिक करें
+vsdx.guide.step3	कनेक्टर से आकार जोड़ें और .vsdx के रूप में सहेजें
+vsdx.drawing-1	ड्रॉइंग 1
+_shell.drawing-1-vsdx	ड्रॉइंग 1.vsdx
+vsdx.page	पृष्ठ
+file.save-format.vsdx	ड्रॉइंग (.vsdx)
+xdw.read-only	DocuWorks दस्तावेज़ केवल-पठन हैं।
+xdw.preview	DocuWorks पूर्वावलोकन · केवल-पठन
+xdw.page-error	यह DocuWorks पृष्ठ दिखाया नहीं जा सका।
+xdw.error.invalid	यह फ़ाइल DocuWorks दस्तावेज़ के रूप में नहीं पढ़ी जा सकती।
+xdw.error.protected	यह DocuWorks दस्तावेज़ सुरक्षित है और खोला नहीं जा सकता।
+xdw.error.binder	इस DocuWorks बाइंडर (.xbd) में दिखाने के लिए कोई पृष्ठ नहीं है।
+xdw.error.unsupported-drawing	पृष्ठ पर असमर्थित ड्रॉइंग है।
+xdw.error.limit	यह DocuWorks दस्तावेज़ पढ़ने की सीमा से अधिक है।
+settings.document.marks	फ़ॉर्मैटिंग चिह्न
+settings.document.marks-note	दस्तावेज़ विंडो में हमेशा दिखने वाले फ़ॉर्मैटिंग चिह्न चुनें। ¶ बटन इन सबको दिखाता है, जिनमें यहाँ न चुने गए चिह्न भी शामिल हैं।
+settings.spreadsheet.sheet-list	शीट सूची
+settings.spreadsheet.sheet-list-search-min	इतनी शीट से खोज बॉक्स दिखाएँ
+settings.spreadsheet.sheet-list-search-min-unit	शीट
+settings.spreadsheet.sheet-list-note	शीट सूची में खोज बॉक्स तब: इतनी या अधिक शीट होने पर (1 हो तो हमेशा दिखता है)। खोज पूर्ण-चौड़ाई और आधी-चौड़ाई के अक्षरों और अंकों, या बड़े और छोटे अक्षरों में फ़र्क नहीं करती।
+settings.spreadsheet.grid	ग्रिड
+settings.spreadsheet.limited-grid	सीमित ग्रिड
+settings.shapes.snap-to-grid	आकृतियों को ग्रिड से संरेखित करें (तीर कुंजियाँ चुनी हुई आकृति को अगली ग्रिड रेखा तक ले जाती हैं)
+settings.spreadsheet.limited-grid-note	पूरी शीट की जगह अपने आकार का ग्रिड दिखाता है (नई शीट के लिए 5 कॉलम और 10 पंक्तियाँ)। अंतिम कॉलम के बाद और अंतिम पंक्ति के नीचे का + इसे बड़ा करता है; इससे बड़ा डेटा पेस्ट करने पर भी यह बढ़ता है। आकार फ़ाइल में सहेजा जाता है। बंद होने पर पहले की तरह पूरा ग्रिड दिखता है।
+settings.spreadsheet.grid-default-columns	नई शीट के कॉलम
+settings.spreadsheet.grid-default-columns-unit	कॉलम
+settings.spreadsheet.grid-default-rows	नई शीट की पंक्तियाँ
+settings.spreadsheet.grid-default-rows-unit	पंक्तियाँ
+shell.back-to-start.label	शुरुआत पर वापस
+shell.keyboard-toolbar.hide	कीबोर्ड छिपाएँ
+shell.keyboard-toolbar.undo	पूर्ववत करें
+shell.keyboard-toolbar.caret-left	कर्सर बाईं ओर ले जाएँ
+shell.keyboard-toolbar.caret-right	कर्सर दाईं ओर ले जाएँ
+shell.keyboard-toolbar.bold	बोल्ड
+shell.keyboard-toolbar.bullets	बुलेट
+shell.keyboard-toolbar.previous-cell	पिछला सेल
+shell.keyboard-toolbar.next-cell	अगला सेल
+shell.keyboard-toolbar.lower-level	स्तर घटाएँ
+shell.keyboard-toolbar.raise-level	स्तर बढ़ाएँ
+shell.keyboard-toolbar.commit-down	दर्ज करें और नीचे जाएँ
+shell.keyboard-toolbar.commit-right	दर्ज करें और दाईं ओर जाएँ
+shell.keyboard-toolbar.open-paren	खुला कोष्ठक
+shell.keyboard-toolbar.close-paren	बंद कोष्ठक
+shell.keyboard-toolbar.range-colon	रेंज कोलन
+shell.keyboard-toolbar.insert-function	फ़ंक्शन सम्मिलित करें
+shell.keyboard-toolbar.toggle-reference	निरपेक्ष और सापेक्ष संदर्भ बदलें
+shell.keyboard-toolbar.previous-field	पिछला फ़ील्ड
+shell.keyboard-toolbar.next-field	अगला फ़ील्ड
+shell.keyboard-toolbar.find-previous	पिछला खोजें
+shell.keyboard-toolbar.find-next	अगला खोजें
+view.jtd-read-only-notice	Ichitaro: सीमित लंबवत टेक्स्ट, रूबी और तालिकाओं वाला केवल-पठन पूर्वावलोकन। तालिका बॉर्डर अनुमानित हैं; फ़ॉर्मैटिंग और चित्र छोड़े गए हैं।
+view.jtd-gallery-heading	कुछ बिना स्थान वाले एम्बेडेड चित्र (मूल पृष्ठ, स्थिति, आकार और क्रम पुनरुत्पादित नहीं; रेंडरिंग अनुमानित है)।
+view.jtd-gallery-item	एम्बेडेड आइटम {index}
+view.jtd-gallery-count	जाँचे गए {candidates} चित्र उम्मीदवारों में से {displayed} दिखाए जा रहे हैं। अन्य एम्बेडेड सामग्री शामिल नहीं हो सकती।
+view.jtd-gallery-notice	कुछ एम्बेडेड चित्र मूल दस्तावेज़ की तरह नहीं, बिना स्थान की सूची के रूप में दिखाए जा रहे हैं।
+view.jtd-gallery-unavailable	दिखाने योग्य मुख्य टेक्स्ट या एम्बेडेड चित्र नहीं मिले।
+file.jtd-gallery-export-disabled	यह संदर्भ दृश्य मूल दस्तावेज़ नहीं है और इसे दस्तावेज़ (DOCX) में नहीं बदला जा सकता।
+view.show-jtd-thumbnail	सहेजा गया Ichitaro थंबनेल दिखाएँ
+view.hide-jtd-thumbnail	पिछले पूर्वावलोकन पर लौटें
+view.jtd-thumbnail-loading	सहेजा गया थंबनेल लोड हो रहा है…
+view.jtd-thumbnail-unavailable	दिखाने योग्य सहेजा गया थंबनेल नहीं मिला। वर्तमान दृश्य नहीं बदला गया।
+view.jtd-thumbnail-heading	सहेजा गया थंबनेल (यह पुराना हो सकता है और वर्तमान दस्तावेज़ का पुनर्निर्माण नहीं है)।
+view.jtd-thumbnail-notice	यह सहेजा गया थंबनेल पुराना हो सकता है या दस्तावेज़ का केवल एक भाग दिखा सकता है।
+view.show-jtd-images	Ichitaro एम्बेडेड चित्र दिखाएँ
+view.show-jtd-body	Ichitaro मुख्य भाग पूर्वावलोकन पर लौटें
+view.jtd-gallery-loading	एम्बेडेड चित्र लोड हो रहे हैं…
+view.jtd-no-embedded-images	दिखाने योग्य एम्बेडेड चित्र नहीं मिले। मुख्य भाग पूर्वावलोकन नहीं बदला गया।
+view.jtd-omitted-sheets	 {count} अतिरिक्त शीट दिखाई या बदली नहीं गईं।
+view.jtd-omitted-objects	 {count} एम्बेडेड-ऑब्जेक्ट स्टोरेज दिखाए या बदले नहीं गए।
+view.jtd-omitted-frames	 {count} फ़्रेम की स्थिति पुनर्स्थापित नहीं की गई (उनका टेक्स्ट मुख्य भाग के साथ चलता है)।
+file.jtd-read-only	Ichitaro दस्तावेज़ केवल-पठन हैं
+file.edit-as-docx	दस्तावेज़ (DOCX) में बदलें और संपादित करें
+file.edit-as-docx-done	दस्तावेज़ (DOCX) में बदला गया। असमर्थित फ़ॉर्मैटिंग, चित्र और कुछ तालिका रेखाएँ छोड़ी गई हैं। मूल Ichitaro फ़ाइल से अलग सहेजें।
+file.jtd-source-protected	Ichitaro फ़ाइल के रूप में सहेजना समर्थित नहीं है। मूल फ़ाइल से अलग सहेजें।
+file.export.docx	दस्तावेज़ (DOCX) (पूर्वावलोकन; कुछ रेखाएँ छोड़ी गईं)
+file.docx-done	दस्तावेज़ (DOCX) में बदला गया। तालिका की कुछ रेखाएँ, असमर्थित फ़ॉर्मैटिंग और चित्र छोड़े गए हैं।
+file.export.html	HTML (पूर्वावलोकन; कुछ रेखाएँ छोड़ी गईं)
+file.html-done	HTML में बदला गया। तालिका की कुछ रेखाएँ, असमर्थित फ़ॉर्मैटिंग और चित्र छोड़े गए हैं।
+settings.ai	AI
+settings.associations	फ़ाइल संबद्धता
+settings.assoc.note	चिह्नित एक्सटेंशन की फ़ाइलें "ibisOffice से खोलें" के अंतर्गत सूचीबद्ध होती हैं, और Explorer में ibisOffice द्वारा बनाए थंबनेल (बड़े आइकन) और पूर्वावलोकन दिखते हैं। किसी एक को हटाने पर वह सब हट जाता है और जो दूसरा प्रोग्राम (Office) पहले से था वह वापस मिल जाता है।
+settings.assoc.default-apps	डिफ़ॉल्ट ऐप सेट करें...
+settings.assoc.default-apps-note	फ़ाइल डिफ़ॉल्ट रूप से किस प्रोग्राम से खुलती है, यह Windows सेटिंग में चुना जाता है (ibisOffice इसे स्वयं नहीं बदल सकता)।
+settings.assoc.explorer	एक्सप्लोरर
+settings.assoc.thumbnail	थंबनेल दिखाएँ
+settings.assoc.preview	पूर्वावलोकन फलक में दिखाएँ
+settings.assoc.formats	फ़ाइल प्रारूप और एक्सटेंशन
+settings.assoc.other	कोई दूसरा प्रोग्राम इसे उपयोग करता है
+settings.assoc.windows-only	यह पेज Windows के लिए है।
+settings.assoc.docx	दस्तावेज़ (Word प्रारूप)
+settings.assoc.odt	दस्तावेज़ (OpenDocument)
+settings.assoc.rtf	समृद्ध टेक्स्ट
+settings.assoc.markdown	Markdown
+settings.assoc.text	टेक्स्ट
+settings.assoc.xlsx	स्प्रेडशीट (Excel प्रारूप)
+settings.assoc.ods	स्प्रेडशीट (OpenDocument)
+settings.assoc.csv	CSV, TSV
+settings.assoc.pptx	प्रस्तुति (PowerPoint प्रारूप)
+settings.assoc.odp	प्रस्तुति (OpenDocument)
+settings.assoc.pdf	PDF
+settings.assoc.xps	XPS
+settings.assoc.ofd	OFD
+settings.assoc.xdw	DocuWorks
+settings.assoc.table-note	प्रारूप के अनुसार चुनें कि Explorer में "इससे खोलें" में ibisOffice दिखे या नहीं, और थंबनेल तथा पूर्वावलोकन फलक में ibisOffice द्वारा बनाया दिखे या नहीं। बदलाव तुरंत लागू होता है। डबल-क्लिक से फ़ाइल जिस ऐप से खुलती है (डिफ़ॉल्ट ऐप), वह Windows की सेटिंग में चुना जाता है।
+settings.assoc.col-format	प्रारूप
+settings.assoc.col-open	इससे खोलें
+settings.assoc.col-thumbnail	थंबनेल
+settings.assoc.col-preview	पूर्वावलोकन
+settings.assoc.all	सभी
+settings.assoc.footnote	* दूसरे ऐप (उदाहरण के लिए Microsoft Office) के थंबनेल और पूर्वावलोकन पंजीकृत हैं, इसलिए ये डिफ़ॉल्ट रूप से बंद हैं। इन्हें चालू करने पर वे ibisOffice के बन जाते हैं; बंद करने पर दूसरे ऐप के वापस आ जाते हैं।
+settings.assoc.aria-open	{format} के लिए "इससे खोलें" में ibisOffice सूचीबद्ध करें
+settings.assoc.aria-thumbnail	{format} का थंबनेल
+settings.assoc.aria-preview	{format} का पूर्वावलोकन
+settings.assoc.aria-all-open	सभी प्रारूपों के लिए "इससे खोलें" में ibisOffice सूचीबद्ध करें
+settings.assoc.aria-all-thumbnail	सभी प्रारूपों के थंबनेल
+settings.assoc.aria-all-preview	सभी प्रारूपों के पूर्वावलोकन
+settings.assoc.mac-note	यहाँ सूचीबद्ध प्रारूपों को Finder में खोलने के लिए ibisOffice को डिफ़ॉल्ट ऐप बनाया जा सकता है। macOS पुष्टि माँगता है। वापस करने के लिए Finder में फ़ाइल चुनें, "जानकारी प्राप्त करें" चुनें और "इससे खोलें" में फिर से ऐप चुनें।
+settings.assoc.mac-old-os	इस Mac (macOS 11) पर ऐप डिफ़ॉल्ट ऐप नहीं बदल सकता। Finder में बदलें: जानकारी प्राप्त करें, "इससे खोलें"।
+settings.assoc.mac-current	डिफ़ॉल्ट:
+settings.assoc.mac-none	डिफ़ॉल्ट: कोई नहीं
+settings.assoc.mac-set-default	ibisOffice को डिफ़ॉल्ट बनाएँ
+settings.assoc.mac-restore	वापस करें
+settings.assoc.android-note	Android पर सिस्टम तय करता है कि कौन-सा ऐप कोई प्रारूप खोलेगा। जिन प्रारूपों का डिफ़ॉल्ट ibisOffice बन गया है, उन्हें इस स्क्रीन पर वापस किया जा सकता है ("डिफ़ॉल्ट रूप से खोलें")।
+settings.assoc.android-open	"डिफ़ॉल्ट रूप से खोलें" सेटिंग खोलें
+shell.ai.settings.connections	AI कनेक्शन
+shell.ai.settings.add	जोड़ें
+shell.ai.settings.empty	कोई AI कनेक्शन नहीं है। AI सहायक उपयोग करने के लिए एक जोड़ें।
+shell.ai.table.name	नाम
+shell.ai.table.service	सेवा
+shell.ai.table.status	स्थिति
+shell.ai.table.delete	हटाएँ
+shell.ai.status.connected	जुड़ा
+shell.ai.status.untested	जाँचा नहीं गया
+shell.ai.status.failed	कनेक्शन त्रुटि
+shell.ai.status.no-variable	कोई वेरिएबल नहीं
+shell.ai.service.openai	OpenAI
+shell.ai.service.claude	Claude
+shell.ai.service.gemini	Gemini
+shell.ai.service.compat	OpenAI-संगत
+shell.ai.service.env	एनवायरनमेंट वेरिएबल से पढ़ें
+shell.ai.apply.heading	जब AI टेक्स्ट बदले
+shell.ai.send.heading	भेजें
+shell.ai.apply.ask	बदलाव दिखाएँ और लागू करें दबाएँ
+shell.ai.apply.auto	बिना पूछे लागू करें
+shell.ai.log.heading	भेजने का लॉग
+shell.ai.log.record	भेजने का लॉग रिकॉर्ड करें
+shell.ai.log.open	लॉग खोलें
+shell.ai.log.folder-mac	Finder में दिखाएँ
+shell.ai.log.folder-windows	File Explorer में दिखाएँ
+shell.ai.log.folder-other	फ़ोल्डर खोलें
+shell.ai.log.delete	लॉग हटाएँ
+shell.ai.log.note	केवल यह रखा जाता है कि कब, कहाँ, कितने वर्ण और कौन-सी सीमा भेजी गई। दस्तावेज़ की सामग्री और कुंजी नहीं रखी जाती।
+shell.ai.log.delete.title	भेजने का लॉग हटाएँ
+shell.ai.log.delete.question	भेजने का लॉग हटाएँ?
+shell.ai.log.delete.files	लॉग फ़ाइलें: {count}, {size}
+shell.ai.log.delete.warning	इसे पूर्ववत नहीं किया जा सकता।
+shell.ai.delete.title	AI कनेक्शन हटाएँ
+shell.ai.delete.message	"{name}" हटाएँ? इसके लिए रखी कुंजी भी हट जाएगी।
+shell.ai.dialog.title	AI कनेक्शन संपादित करें
+shell.ai.dialog.service	सेवा
+shell.ai.dialog.env	वेरिएबल
+shell.ai.dialog.name	नाम
+shell.ai.dialog.url	URL
+shell.ai.dialog.key	API कुंजी
+shell.ai.dialog.model	मॉडल
+shell.ai.dialog.model-candidates	मॉडल विकल्प
+shell.ai.dialog.model-choose	सूची से चुनें
+shell.ai.dialog.test	कनेक्शन जाँचें
+shell.ai.dialog.save	सहेजें
+shell.ai.dialog.key-session	इस पीसी पर कुंजी सहेजी नहीं जा सकी, इसलिए यह ऐप बंद होने तक ही याद रखी जाती है।
+shell.ai.dialog.key-lost	सहेजी गई कुंजी खुल नहीं रही (सील फ़ाइल गुम है या बदल दी गई है)। कुंजी फिर से दर्ज करें।
+shell.ai.dialog.key-unset	कुंजी सेट नहीं है। कुंजी दर्ज करें।
+shell.ai.dialog.key-optional	कुंजी खाली हो सकती है।
+shell.ai.dialog.key-env-set	{name} सेट है (उसका मान नहीं दिखाया जाता)
+shell.ai.dialog.key-env-unset	{name} सेट नहीं है
+shell.ai.url-note	इस PC पर केवल https:// या http://localhost उपयोग किया जा सकता है।
+shell.ai.url-note.private	यह निजी नेटवर्क का पता है। जाँचें कि यह कहाँ भेजता है।
+shell.ai.url-error.empty	URL लिखें।
+shell.ai.url-error.scheme	URL https:// से शुरू होना चाहिए।
+shell.ai.url-error.no-host	URL में गंतव्य नहीं है।
+shell.ai.url-error.credentials	उपयोगकर्ता नाम या पासवर्ड वाला URL उपयोग नहीं हो सकता।
+shell.ai.url-error.plain-http	http:// केवल इस PC (localhost) के गंतव्य के लिए उपयोग हो सकता है।
+shell.ai.url-error.malformed	URL सही रूप में नहीं है।
+shell.ai.test.title	कनेक्शन जाँचें
+shell.ai.test.running	कनेक्शन जाँचा जा रहा है...
+shell.ai.test.ok	जुड़ा ({model}, {millis} ms)
+shell.ai.test.ok-no-model	जुड़ा ({millis} ms)
+shell.ai.test.ok-models	कनेक्ट हो गया ({count} मॉडल, {millis} ms)
+shell.ai.test.ok-unlisted	कनेक्ट हो गया ({model}, {millis} ms)। यह मॉडल सेवा की सूची में नहीं है।
+shell.ai.save.question	कनेक्शन में त्रुटि है। फिर भी सहेजें?
+shell.ai.error.detail	विवरण: {detail}
+shell.ai.error.key	कनेक्ट नहीं हो सकता। API कुंजी गलत लगती है।
+shell.ai.error.key-lost	सहेजी गई कुंजी खुल नहीं रही। कनेक्शन सेटिंग में कुंजी फिर से दर्ज करें।
+shell.ai.error.key-unset	कुंजी सेट नहीं है। कनेक्शन सेटिंग में कुंजी दर्ज करें।
+shell.ai.error.unreachable	कनेक्ट नहीं हो सकता। गंतव्य तक पहुँच नहीं हो सकती।
+shell.ai.error.timeout	कनेक्ट नहीं हो सकता। कोई उत्तर नहीं मिला।
+shell.ai.error.tls	कनेक्ट नहीं हो सकता। सुरक्षित कनेक्शन नहीं बन सकता।
+shell.ai.error.network	कनेक्ट नहीं हो सकता।
+shell.ai.error.not-found	कनेक्ट नहीं हो सकता। गंतव्य या मॉडल का नाम नहीं मिला।
+shell.ai.error.model-not-found	कनेक्ट नहीं हो सका। मॉडल नहीं मिला। सेवा के मॉडल की सूची में से एक चुनें।
+shell.ai.error.model-not-found-detail	{model}: सेवा में {models} हैं
+shell.ai.error.model-unusable	यह मॉडल उपयोग नहीं किया जा सकता। कोई दूसरा मॉडल चुनें।
+shell.ai.error.rate-limit	कनेक्ट नहीं हो सकता। बहुत अधिक अनुरोध हैं। बाद में फिर कोशिश करें।
+shell.ai.error.busy	कनेक्ट नहीं हो सका। सेवा व्यस्त है। थोड़ा इंतज़ार करें या कोई दूसरा मॉडल चुनें।
+shell.ai.error.server	कनेक्ट नहीं हो सकता। सेवा में त्रुटि है।
+shell.ai.error.redirect	कनेक्ट नहीं हो सकता। दूसरे स्थान पर भेजना स्वीकार नहीं है।
+shell.ai.error.other	कनेक्ट नहीं हो सकता।
+shell.ai.error.address	कनेक्ट नहीं हो सकता। पता उपयोग नहीं हो सकता।
+shell.ai.error.no-variable	कनेक्ट नहीं हो सकता। एनवायरनमेंट वेरिएबल सेट नहीं है।
+shell.ai.error.code	 ({code})
+xlsx.refresh-sbom-review	सुरक्षा समीक्षा ताज़ा करें…
+xlsx.refresh-sbom-review-failed	सुरक्षा समीक्षा ताज़ा नहीं हो सकी: {error}
+xlsx.show-sbom-actions	कार्रवाई की ज़रूरत वाले निष्कर्ष दिखाएँ…
+xlsx.show-sbom-actions-failed	सुरक्षा कार्रवाई कतार नहीं खुल सकी: {error}
+sidebar.ai-assistant	AI सहायक
+shell.ai.title-button	AI सहायक
+shell.ai.panel.empty-title	AI सहायक उपयोग करने के लिए
+shell.ai.panel.empty-note	एक AI कनेक्शन जोड़ें।
+shell.ai.panel.connect	कनेक्शन सेटिंग
+shell.ai.panel.connection-settings	कनेक्शन सेटिंग
+shell.ai.panel.empty-chat	संदेश लिखें।
+shell.ai.panel.placeholder	AI से क्या करवाना है, लिखें
+shell.ai.panel.send-key	भेजने के लिए {keys}
+shell.ai.panel.newline-key	नई पंक्ति के लिए {keys}
+shell.ai.panel.model-loading	मॉडल पढ़े जा रहे हैं…
+shell.ai.panel.model-other	कोई दूसरा मॉडल नाम लिखें…
+shell.ai.panel.model-placeholder	मॉडल का नाम लिखकर Enter दबाएँ
+shell.ai.panel.model-list-failed	सेवा के मॉडल की सूची पढ़ी नहीं जा सकी: ये आम मॉडल हैं, या कोई दूसरा नाम लिखें।
+shell.ai.panel.send	भेजें
+shell.ai.dialog.key-show	कुंजी दिखाएँ
+shell.ai.dialog.key-hide	कुंजी छिपाएँ
+shell.ai.panel.waiting	...
+shell.ai.panel.retry	फिर कोशिश करें
+shell.ai.panel.stop	रोकें
+shell.ai.error.too-long	भेजा नहीं जा सकता। भेजने के लिए बहुत अधिक है। सीमा कम करें।
+shell.ai.error.too-long-detail	{characters} वर्ण (सीमा {limit} है)
+shell.ai.error.service	AI सेवा ने त्रुटि लौटाई।
+shell.ai.note.applied	लागू किया: {tool}
+shell.ai.note.read	पढ़ा: {what}
+shell.ai.note.working	दस्तावेज़ पढ़ा जा रहा है...
+shell.ai.proposal.title	प्रस्तावित बदलाव ({count})
+shell.ai.proposal.apply	लागू करें
+shell.ai.proposal.reject	त्यागें
+shell.ai.proposal.undo-note	लागू करने के बाद पूर्ववत करने से ये वापस हो जाते हैं।
+shell.ai.error.tool-limit	रोका गया: AI टूल दौर की सीमा तक पहुँच गया।
+shell.ai.error.tool-limit-detail	अधिकतम {rounds} दौर
+shell.ai.proposal.now	अभी: {value}
+shell.ai.web-unavailable	ब्राउज़र संस्करण में AI सहायक उपलब्ध नहीं है।
+shell.ai.service.bedrock	Amazon Bedrock
+shell.ai.dialog.region	क्षेत्र
+shell.ai.dialog.aws-note	AWS क्रेडेंशियल कनेक्शन उपयोग होने पर एनवायरनमेंट (AWS_ACCESS_KEY_ID आदि), प्रोफ़ाइल (AWS_PROFILE) या aws sso login साइन-इन से पढ़े जाते हैं। वे सहेजे नहीं जाते।
+shell.ai.error.aws-credentials	कनेक्ट नहीं हो सकता। AWS क्रेडेंशियल नहीं मिले।
+shell.ai.error.aws-sso-login	कनेक्ट नहीं हो सकता। AWS में साइन इन करें (aws sso login)।
+shell.ai.error.no-model	कनेक्ट नहीं हो सकता। मॉडल लिखें।
+settings.xml-views	XML दृश्य परिभाषाएँ
+settings.xml-views.note	इस फ़ोल्डर में .view.json फ़ाइलें जोड़ें, फिर मेल खाने वाली परिभाषा लागू करने के लिए XML फिर से खोलें।
+settings.xml-views.open	दृश्य परिभाषा फ़ोल्डर खोलें
+settings.xml-views.unavailable	ऐप डेटा फ़ोल्डर उपलब्ध नहीं है।
+settings.xml-views.failure	दृश्य परिभाषा फ़ोल्डर नहीं खुल सका ({error})
+xml-preview.definition-conflict	साझा XML दृश्य परिभाषाओं में टकराव है ({files})। साझा फ़ोल्डर से अतिरिक्त परिभाषाएँ हटाएँ, फिर XML फिर से खोलें।
+xml-preview.title	XML पूर्वावलोकन
+xml-preview.read-only	केवल-पठन पूर्वावलोकन
+xml-preview.close	बंद करें
+shell.ai.panel.no-variable	{label} (कोई वेरिएबल नहीं)
+shell.ai.dialog.format	API प्रारूप
+shell.ai.dialog.effort	तर्क प्रयास (reasoning effort)
+shell.ai.format.auto	स्वचालित
+shell.ai.format.chat	Chat Completions
+shell.ai.format.responses	Responses
+shell.ai.effort.none	निर्दिष्ट नहीं
+settings.assoc.linux-note	चिह्नित प्रारूप की फ़ाइलें ibisOffice से खुलती हैं। यह ~/.local/share/applications में ibisoffice.desktop और ~/.config/mimeapps.list में जोड़े गए संबंध लिखता है (डिफ़ॉल्ट ऐप नहीं बदलता; हटाने पर उस प्रकार से ibisOffice हट जाता है; दूसरे प्रोग्रामों की सेटिंग नहीं छुई जाती)।
+settings.assoc.file-manager	फ़ाइल प्रबंधक
+settings.assoc.thumbnail-linux	फ़ाइल प्रबंधक में ibisOffice थंबनेल दिखाएँ
+settings.assoc.thumbnail-linux-note	~/.local/share/thumbnailers में ibisoffice.thumbnailer लिखता है (Files, Nautilus, Nemo, Thunar आदि इसे पढ़ते हैं)। थंबनेल पहले पृष्ठ का चित्र होता है।
+settings.assoc.linux-failure	संबंध नहीं लिखे जा सके ({error})
+settings.assoc.footnote-linux	* दूसरे ऐप (उदाहरण के लिए LibreOffice) का थंबनेलर इस प्रारूप को पहले से बनाता है, इसलिए उसका थंबनेल डिफ़ॉल्ट रूप से बंद है। इसे चालू करने पर ibisOffice का थंबनेलर ~/.local/share/thumbnailers में रखा जाता है, जो पहले पढ़ा जाता है; बंद करने पर दूसरे ऐप का वापस आ जाता है।
+settings.region	क्षेत्रीय सेटिंग (संख्या और दिनांक पढ़ना)
+settings.region.system	सिस्टम सेटिंग उपयोग करें
+settings.region.note	संख्या या दिनांक के रूप में पढ़े जाने वाले टेक्स्ट (लिखा गया टेक्स्ट, CSV, VALUE, DATEVALUE आदि) के लिए दशमलव और हज़ार विभाजक तथा दिनांक का क्रम। Excel की तरह यह डिफ़ॉल्ट रूप से कंप्यूटर की क्षेत्रीय सेटिंग का पालन करता है।
+settings.touch-mode	टच संचालन
+settings.touch-mode.auto	स्वचालित (अभी: {now})
+settings.touch-mode.touch	टच
+settings.touch-mode.mouse	माउस
+settings.touch-mode.now-touch	टच
+settings.touch-mode.now-mouse	माउस
+settings.touch-mode.note	बटन और पट्टियाँ उँगलियों के लिए बनें या माउस के लिए। स्वचालित मशीन (फ़ोन या टैबलेट, ब्राउज़र का मुख्य पॉइंटर, Windows का टैबलेट मोड) और अंत में उपयोग किए गए तरीके का पालन करता है: उँगली उठाने पर टच हो जाता है, माउस से फिर माउस। टच या माउस चुनने पर यह तय रहता है।
+shell.ai.error.host-disabled	कनेक्ट नहीं हो सकता। आपके प्रशासक ने AI की अनुमति नहीं दी है।
+shell.ai.error.host-unauthorized	कनेक्ट नहीं हो सकता। आपको AI उपयोग करने की अनुमति नहीं है।
+shell.ai.host-managed	आपका प्रशासक तय करता है कि AI सहायक उपयोग हो सकता है या नहीं।
+shell.ai.panel.host-label	AI
+jtd.error.no-body	कोई Ichitaro मुख्य टेक्स्ट नहीं मिला (दस्तावेज़ में केवल चित्र हो सकते हैं, या वह असमर्थित रूप में हो सकता है)।
+jtd.error.not-container	यह Ichitaro फ़ाइल नहीं है।
+pdf.page-error	यह पृष्ठ दिखाया नहीं जा सका।
+pdf.error.page-panic	पृष्ठ पढ़ते समय एक अप्रत्याशित समस्या आई।
+image.out-of-memory	मेमोरी खत्म
+file.save-extension-not-written	.{ext} के रूप में सहेजना समर्थित नहीं है। किसी अन्य प्रारूप (जैसे .docx) में सहेजें।
+shell.save-loss.title	सहेजने की पुष्टि
+shell.save-loss.message	.{ext} फ़ाइल में ये नहीं रहते: {list}। फिर भी .{ext} के रूप में सहेजें?
+shell.save-loss.continue	जारी रखें
+pdf.copy-not-allowed	यह PDF कॉपी करने की अनुमति नहीं देता (कॉपी करने के लिए इसे स्वामी पासवर्ड से खोलें)।
+pdf.print-not-allowed	यह PDF प्रिंट करने की अनुमति नहीं देता (प्रिंट करने के लिए इसे स्वामी पासवर्ड से खोलें)।
+_shell.odf-protected-unsupported	पासवर्ड से सुरक्षित OpenDocument फ़ाइलें समर्थित नहीं हैं।
+_shell.hwp-protected-unsupported	एन्क्रिप्टेड, केवल-वितरण और DRM-सुरक्षित HWP 5.0 फ़ाइलें समर्थित नहीं हैं।
+_shell.ppt-protected	यह PowerPoint 97-2003 (.ppt) प्रस्तुति पासवर्ड से सुरक्षित है।
+_shell.xls-protected	यह Excel 97-2003 (.xls) कार्यपुस्तिका पासवर्ड से सुरक्षित है।
+_shell.encryption-unsupported	इस फ़ाइल का एन्क्रिप्शन ({what}) समर्थित नहीं है।
+_shell.encryption-damaged	एन्क्रिप्टेड फ़ाइल पढ़ी नहीं जा सकती ({what})।
+settings.momentum	Coasting and bounce (for tuning)
+settings.momentum.note	The numbers of the movement after a flick and of the bounce at an end (a temporary setting for tuning; it is removed when the tuning is done). They take effect at once.
+settings.momentum.rubber-band	Rubber band coefficient (pull past an end)
+settings.momentum.deceleration	Deceleration (left per millisecond; smaller stops sooner)
+settings.momentum.fling-speed	Fastest fling (px/s)
+settings.momentum.cap-time	Time to slow to the fastest (s)
+settings.momentum.boost-ratio	Share of the fastest that arms the boost
+settings.momentum.boost-factor	Factor of the fastest for a boosted fling
+settings.momentum.spring-period	Period of the spring back (s)
+settings.momentum.reset	Reset to the defaults
+settings.momentum.release-limit	Limit of the speed at release (times the fastest)
+_shell.left-to-right-text-direction	बाएँ-से-दाएँ टेक्स्ट दिशा
+_shell.right-to-left-text-direction	दाएँ-से-बाएँ टेक्स्ट दिशा
+toolbar.customize.set.reading-order	पढ़ने का क्रम (बाएँ से दाएँ, दाएँ से बाएँ)
+shell.ai.verb.set	बदला गया: {object}
+shell.ai.verb.insert	सम्मिलित किया गया: {object}
+shell.ai.verb.delete	हटाया गया: {object}
+shell.ai.verb.add	जोड़ा गया: {object}
+shell.ai.verb.copy	कॉपी किया गया: {object}
+shell.ai.verb.move	स्थानांतरित किया गया: {object}
+shell.ai.verb.replace	बदल दिया गया: {object}
+shell.ai.verb.show	दिखाया गया: {object}
+shell.ai.verb.hide	छिपाया गया: {object}
+shell.ai.verb.merge	मर्ज किया गया: {object}
+shell.ai.verb.apply	लागू किया गया: {object}
+shell.ai.object.sheet	शीट
+shell.ai.object.cells	सेल
+shell.ai.object.text	पाठ
+shell.ai.object.comment	टिप्पणी
+shell.ai.object.chart	चार्ट
+shell.ai.object.table	तालिका
+shell.ai.object.slide	स्लाइड
+shell.ai.object.shape	आकृति
+shell.ai.object.rows	पंक्तियाँ
+shell.ai.object.columns	स्तंभ
+shell.ai.object.table_cell	तालिका का सेल
+shell.ai.object.document_properties	दस्तावेज़ के गुण
+shell.ai.object.picture	चित्र
+shell.ai.object.format	स्वरूपण
+shell.ai.object.page_setup	पृष्ठ सेटअप
+shell.ai.object.name	नाम
+shell.ai.object.hyperlink	हाइपरलिंक
+shell.ai.object.conditional_format	सशर्त स्वरूपण
+shell.ai.object.animation	एनिमेशन
+shell.ai.object.header_footer	शीर्षलेख या पादलेख
+shell.ai.object.text_box	पाठ बॉक्स
+shell.ai.object.watermark	वॉटरमार्क
+shell.ai.object.validation	डेटा सत्यापन
+shell.ai.object.transition	संक्रमण
+shell.ai.object.notes	नोट्स
+shell.ai.object.line	रेखा
+shell.ai.object.fill	भरण
+shell.ai.object.sql_query	SQL क्वेरी
+shell.ai.did.other	दस्तावेज़ बदला गया
+shell.ai.panel.to-bottom	नवीनतम संदेश पर जाएँ
+shell.ai.doing.set	बदल रहा है: {object}
+shell.ai.doing.insert	सम्मिलित कर रहा है: {object}
+shell.ai.doing.delete	हटा रहा है: {object}
+shell.ai.doing.add	जोड़ रहा है: {object}
+shell.ai.doing.copy	कॉपी कर रहा है: {object}
+shell.ai.doing.move	स्थानांतरित कर रहा है: {object}
+shell.ai.doing.replace	बदल रहा है: {object}
+shell.ai.doing.show	दिखा रहा है: {object}
+shell.ai.doing.hide	छिपा रहा है: {object}
+shell.ai.doing.merge	मर्ज कर रहा है: {object}
+shell.ai.doing.apply	लागू कर रहा है: {object}
+shell.ai.doing.read	पढ़ रहा है: {object}
+shell.ai.doing.other	दस्तावेज़ संसाधित कर रहा है
+shell.ai.progress.n	संसाधित हो रहा है {n}…

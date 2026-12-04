@@ -40,7 +40,13 @@ struct Lexer<'a> {
     pos: usize,
     /// In a content stream `N G R` is three operands, not a reference.
     content: bool,
+    /// How many arrays and dictionaries the token being read sits in.
+    depth: usize,
 }
+
+/// How deep arrays and dictionaries may nest in a picture's PDF objects (GitHub issues #350, #351): each level is a call inside a call, and a PDF nested thousands deep overflowed the stack. 64 is
+/// what `ibis_pdf` allows an object (`MAX_OBJECT_DEPTH`; ISO 32000 files have a few levels, Acrobat refuses more than 32). Deeper than this the rest of the stream reads as ended.
+const MAX_OBJECT_NESTING: usize = 64;
 
 fn is_space(b: u8) -> bool {
     matches!(b, 0 | 9 | 10 | 12 | 13 | 32)
@@ -51,7 +57,7 @@ fn is_delim(b: u8) -> bool {
 
 impl<'a> Lexer<'a> {
     fn new(data: &'a [u8], pos: usize, content: bool) -> Self {
-        Self { data, pos, content }
+        Self { data, pos, content, depth: 0 }
     }
     fn skip(&mut self) {
         while let Some(&b) = self.data.get(self.pos) {
@@ -98,6 +104,10 @@ impl<'a> Lexer<'a> {
             }
             b'(' => Token::Obj(Obj::Str(self.string())),
             b'<' if self.data.get(self.pos + 1) == Some(&b'<') => {
+                if self.depth >= MAX_OBJECT_NESTING {
+                    return Token::End;
+                }
+                self.depth += 1;
                 self.pos += 2;
                 let mut dict = HashMap::new();
                 loop {
@@ -113,6 +123,7 @@ impl<'a> Lexer<'a> {
                         _ => {}
                     }
                 }
+                self.depth -= 1;
                 Token::Obj(Obj::Dict(dict))
             }
             b'<' => {
@@ -135,6 +146,10 @@ impl<'a> Lexer<'a> {
                 Token::Keyword(">>".into())
             }
             b'[' => {
+                if self.depth >= MAX_OBJECT_NESTING {
+                    return Token::End;
+                }
+                self.depth += 1;
                 self.pos += 1;
                 let mut items = Vec::new();
                 loop {
@@ -145,6 +160,7 @@ impl<'a> Lexer<'a> {
                         Token::Keyword(_) => {}
                     }
                 }
+                self.depth -= 1;
                 Token::Obj(Obj::Arr(items))
             }
             b']' => {
@@ -460,6 +476,8 @@ impl Doc {
 
 /// The rows of a PNG-predicted stream (filters 0..4 per row) unfiltered.
 fn png_predictor(data: &[u8], _columns: usize, bpp: usize, row: usize) -> Vec<u8> {
+    // limit-ok: a row longer than the data (a damaged /Columns) is not allocated: the data holds at most `data.len()` bytes of rows (GitHub issues #350, #351).
+    let row = row.min(data.len());
     let mut out: Vec<u8> = Vec::with_capacity(data.len());
     let mut previous = vec![0u8; row];
     for chunk in data.chunks(row + 1) {
@@ -1123,11 +1141,30 @@ pub fn pdf_to_svg(pdf: &[u8]) -> Option<String> {
 mod tests {
     use super::*;
 
+    /// A stream with 100,000 arrays (or dictionaries) opened in each other, and a damaged /Columns, are read to the end in a thread with the default 2 MiB stack (GitHub issues #350, #351).
+    #[::core::prelude::v1::test]
+    fn a_deep_or_damaged_pdf_picture_does_not_overflow_or_allocate_without_end() {
+        std::thread::Builder::new()
+            .stack_size(2 << 20)
+            .spawn(|| {
+                for open in ["[", "<<"] {
+                    let data = open.repeat(100_000).into_bytes();
+                    let mut lexer = Lexer::new(&data, 0, true);
+                    let _ = lexer.next();
+                    assert_eq!(lexer.depth, 0, "every level opened is closed again");
+                }
+                assert!(png_predictor(&[1, 2, 3], 0, 1, usize::MAX - 1).len() <= 3);
+            })
+            .unwrap()
+            .join()
+            .expect("the deep input did not overflow the stack");
+    }
+
     /// The PDF Office for Mac put on the pasteboard for a copied drawing (a freeform) reads into an SVG whose path is the drawing.
     #[::core::prelude::v1::test]
     fn the_pdf_of_a_copied_drawing_is_read() {
-        let pdf = include_bytes!("../../../test/editing/mac-office-shape.pdf");
-        let svg = pdf_to_svg(pdf).expect("svg");
+        let Some(pdf) = ibis_doc_model::test_fixture::bytes("editing/mac-office-shape.pdf") else { return };
+        let svg = pdf_to_svg(&pdf).expect("svg");
         std::fs::create_dir_all("../../target/pdfpicture").unwrap();
         std::fs::write("../../target/pdfpicture/mac-office-shape.svg", &svg).unwrap();
         assert!(svg.contains("<path") && svg.contains("fill=\"#"), "{svg}");

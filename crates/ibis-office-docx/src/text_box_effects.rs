@@ -4,7 +4,7 @@
 //! Live shape-decoration fields, retaining OOXML parameters which the UI does not edit.
 use super::text_box_panel::TextBoxState;
 use crate::shell::{
-    editor::SlideEditor,
+    editor::BaseEditor,
     effect_editor::{self, EffectHooks, SECTIONS},
 };
 use gpui_kit::*;
@@ -30,7 +30,7 @@ pub(crate) fn hooks() -> EffectHooks {
         apply: |e, _, cx| e.apply_text_box(cx),
     }
 }
-pub(crate) fn new_editor(model: &EffectModel, window: &mut Window, cx: &mut Context<SlideEditor>) -> (EffectEditor, Vec<Subscription>) {
+pub(crate) fn new_editor(model: &EffectModel, window: &mut Window, cx: &mut Context<BaseEditor>) -> (EffectEditor, Vec<Subscription>) {
     EffectEditor::new(model, hooks(), window, cx)
 }
 pub(crate) fn enabled_flags(s: &TextBoxState) -> [bool; SECTIONS] {

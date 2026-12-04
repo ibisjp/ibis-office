@@ -303,11 +303,6 @@ fn ex_cells(current: &Presentation, refs: &[super::super::pptx_chart_data::Serie
 /// A new shape's anchor in the sheet's drawing, at its frame: a chart (`ex`: a chartEx one, in its alternate-content
 /// wrapper) or a picture or another shape, with the relationship `rel` it shows.
 fn add_anchor(package: &mut Package, drawing: &str, sheet: &ibis_doc_model::Sheet, shape: &Shape, rel: Option<String>, ex: bool, formula: Option<&str>, placement: ibis_doc_model::ObjectPlacement, name: Option<&str>) -> Result<(), Error> {
-    let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
-    let cell = |offsets: &[i64], v: i64| -> (usize, i64) {
-        let i = offsets.partition_point(|&o| o <= v).saturating_sub(1).min(offsets.len().saturating_sub(2));
-        (i, v - offsets.get(i).copied().unwrap_or(0))
-    };
     let frame = shape.frame;
     let doc = package.xml_mut(drawing)?;
     let root = doc.root_element().ok_or_else(|| Error::new("描画の XML が空です"))?;
@@ -331,9 +326,9 @@ fn add_anchor(package: &mut Package, drawing: &str, sheet: &ibis_doc_model::Shee
     } else {
         body
     };
-    let ((c0, co0), (r0, ro0)) = (cell(&xs, frame.x), cell(&ys, frame.y));
-    let ((c1, co1), (r1, ro1)) = (cell(&xs, frame.x + frame.width), cell(&ys, frame.y + frame.height));
-    let corner = |name: &str, c: usize, co: i64, r: usize, ro: i64| format!("<{xdr}{name}><{xdr}col>{c}</{xdr}col><{xdr}colOff>{co}</{xdr}colOff><{xdr}row>{r}</{xdr}row><{xdr}rowOff>{ro}</{xdr}rowOff></{xdr}{name}>");
+    let ((c0, co0), (r0, ro0)) = sheet.locate_emu(frame.x, frame.y);
+    let ((c1, co1), (r1, ro1)) = sheet.locate_emu(frame.x + frame.width, frame.y + frame.height);
+    let corner = |name: &str, c: u32, co: i64, r: u32, ro: i64| format!("<{xdr}{name}><{xdr}col>{c}</{xdr}col><{xdr}colOff>{co}</{xdr}colOff><{xdr}row>{r}</{xdr}row><{xdr}rowOff>{ro}</{xdr}rowOff></{xdr}{name}>");
     let anchor = match placement {
         ibis_doc_model::ObjectPlacement::MoveOnly if matches!(shape.kind, ShapeKind::Picture(_)) => {
             format!("<{xdr}oneCellAnchor>{}<{xdr}ext cx=\"{}\" cy=\"{}\"/>{body}<{xdr}clientData/></{xdr}oneCellAnchor>", corner("from", c0, co0, r0, ro0), frame.width, frame.height)

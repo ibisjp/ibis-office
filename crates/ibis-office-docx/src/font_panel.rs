@@ -8,7 +8,7 @@ use gpui_kit::component::v_flex;
 use ibis_doc_model::{FlowPos,RunFormat,FlowDocument,Block,RevisionKind};
 use ibis_doc_model::flow_command;
 use std::sync::Arc;
-use crate::shell::{chrome::SidebarPanel,editor::SlideEditor};
+use crate::shell::{chrome::SidebarPanel,editor::BaseEditor};
 use crate::ext::*;
 pub struct FontEditState {
     pub fields:[Entity<InputState>;3],
@@ -20,7 +20,7 @@ pub struct FontEditState {
     _subscriptions:Vec<Subscription>,
 }
 #[ibis_office_macros::editor_ext(FontPanel)]
-impl SlideEditor {
+impl BaseEditor {
     fn selected_font_names(&self)->Option<[String;3]> {
         let (start,end)=self.ordered_selection()?;
         if start==end {

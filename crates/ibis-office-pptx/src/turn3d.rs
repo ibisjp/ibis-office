@@ -120,12 +120,53 @@ pub(crate) struct Card {
     pub opacity: f32,
 }
 
+/// How many times longer than wide a slide can be (GitHub issues #350, #351): PowerPoint's Slide Size takes 1 to 56 inches on a side, so the ratio is at most 56. The meshes of the page turns
+/// have a row for every so many columns of the slide's shape, and a slide size read from a file that says 1 EMU wide would ask for billions of rows.
+pub(crate) const MAX_SLIDE_ASPECT: f32 = 56.0;
+
+/// `h / w` of a slide, held to between 1/56 and 56.
+pub(crate) fn slide_aspect(w: f32, h: f32) -> f32 {
+    (h / w).clamp(1.0 / MAX_SLIDE_ASPECT, MAX_SLIDE_ASPECT)
+}
+
+pub(crate) const TRI_INDICES: &[u32] = &[0, 1, 2];
+pub(crate) const QUAD_INDICES: &[u32] = &[0, 1, 2, 1, 3, 2];
+
+/// Vertex storage for a [`Mesh`]: inline 4-vertex array for quad tiles (zero heap allocation) or shared `Arc<Vec<MeshVertex>>` for larger sheets.
+#[derive(Clone, Debug)]
+pub(crate) enum MeshVertices {
+    Quad([MeshVertex; 4]),
+    Shared(Arc<Vec<MeshVertex>>),
+}
+
+impl std::ops::Deref for MeshVertices {
+    type Target = [MeshVertex];
+    fn deref(&self) -> &[MeshVertex] {
+        match self {
+            Self::Quad(q) => q,
+            Self::Shared(v) => v,
+        }
+    }
+}
+
+impl From<Arc<Vec<MeshVertex>>> for MeshVertices {
+    fn from(v: Arc<Vec<MeshVertex>>) -> Self {
+        Self::Shared(v)
+    }
+}
+
+impl From<Vec<MeshVertex>> for MeshVertices {
+    fn from(v: Vec<MeshVertex>) -> Self {
+        Self::Shared(Arc::new(v))
+    }
+}
+
 /// A triangle mesh of a sheet that is not flat: the vertices (shared by the several draws of one sheet, each with the triangles it
 /// shows) and the triangles' corners.
 #[derive(Clone, Debug)]
 pub(crate) struct Mesh {
-    pub vertices: Arc<Vec<MeshVertex>>,
-    pub indices: Vec<u32>,
+    pub vertices: MeshVertices,
+    pub indices: std::borrow::Cow<'static, [u32]>,
 }
 
 impl Card {
@@ -242,6 +283,24 @@ pub(crate) fn flip(motion: (f64, f64), q: f32, w: f32, h: f32) -> [Card; 2] {
     flip_at(motion, q.clamp(0.0, 1.0) * std::f32::consts::PI, w, h)
 }
 
+/// コンベヤー's ground, between the cards: the old slide's background colour going to the new one's (the share of the new one's at the video frame `frame`). Measured on PowerPoint for
+/// Windows' video of `conveyor/r` and `conveyor/l` (slides 24 and 23 of `audit-trans-3d-16x9-dur2000-720p-30fps.mp4`, 1280 x 720, 30 frames a second; the audit deck's slides have a black and a white background
+/// in turn): the most common grey that is neither the slides' black nor white in each frame went from black to white for the one and white to black for the other, the same share of the way in both (the
+/// rows are their mean, the sRGB values themselves, to 0.005). It is not a straight line (as 観覧車's half cosine, `Rigid::background_mix`, is not): 0.09 of the way at the frame 24, 0.34 at 36,
+/// 0.65 at 48, 0.90 at 60 and all of it at 69. ibisOffice's ground was white throughout (PowerPoint's is a grey at the same time: 2026-11-29, the user's picture).
+pub(crate) const CONVEYOR_GROUND: &[(f32, f32)] = &[
+    (12.0, 0.0), (18.0, 0.016), (20.0, 0.038), (24.0, 0.091), (28.0, 0.162), (32.0, 0.245), (36.0, 0.340), (40.0, 0.441), (44.0, 0.541), (48.0, 0.654),
+    (52.0, 0.743), (56.0, 0.832), (60.0, 0.903), (64.0, 0.956), (68.0, 0.990), (69.0, 1.0), (72.0, 1.0),
+];
+
+/// The share (0 to 1) of the new slide's background in コンベヤー's ground at `t` (0 to 1, linear in the video's frames 12 to 72).
+pub(crate) fn conveyor_ground_mix(t: f32) -> f32 {
+    let frame = 12.0 + t.clamp(0.0, 1.0) * 60.0;
+    let i = CONVEYOR_GROUND.windows(2).position(|p| frame <= p[1].0).unwrap_or(CONVEYOR_GROUND.len() - 2);
+    let (a, b) = (CONVEYOR_GROUND[i], CONVEYOR_GROUND[i + 1]);
+    a.1 + (b.1 - a.1) * ((frame - a.0) / (b.0 - a.0)).clamp(0.0, 1.0)
+}
+
 /// コンベヤー (`conveyor`): the cards of the two slides ride a belt. Not a rotation of one rigid body but a path of each card: the old
 /// card backs off and turns a little (-0.38 rad about the vertical axis), both slide to the side, and the new one comes forward and
 /// turns back. Fitted per frame (the card's shift along x and z in px of a 640 px slide and its turn about the vertical axis, the
@@ -326,39 +385,60 @@ pub(crate) fn conveyor(motion: (f64, f64), t: f32, w: f32, h: f32) -> Vec<Card> 
     out
 }
 
-/// ギャラリー (`gallery`): the two slides are two cards side by side in one strip (no gap) that backs off, tilts, scrolls by one slide
-/// and comes back. Fitted per frame for the left variant (the strip's scroll in px of a 640 px slide, its turn about the vertical
-/// axis, its depth and its height shift; the camera's focal length 800 px: 600, 700, 800, 1000 and 1400 gave the totals 0.568,
-/// 0.559, 0.551, 0.579 and 0.623 over 26 frames, and a gap between the cards of 40 and 60 px was worse: 0.78 and 2.66), the mean
-/// squared difference of the pictures per frame 0.0004 to 0.07 (0.021 on average; the flat stand-in 0.28). Time is linear (video frames
-/// 12 to 72); the right variant is the mirror. The floor's reflection under the cards is not drawn.
+/// ギャラリー (`gallery`): the two slides are two cards side by side in one strip, a gap apart, that backs off, tilts, scrolls by one
+/// slide and the gap and comes back. Measured from PowerPoint's video (audit deck, 2 s, 16:9; the strip of the slide that goes
+/// right, mirrored): the gap between the cards is the distance in space of the two facing edges, from the edges' places on the screen
+/// and the cards' heights there (focal length 800 px of a 640 px slide, the camera in front of the middle of the slide): in 18 frames in
+/// which both cards are in the picture (video frames 24 to 41 of the transition) 64.0 to 71.6 px, 66.2 on average (the cross of the
+/// two edges needs no turn of the strip: the same number in frames of tilts from 0.30 to 0.44 rad), so the cards are not side by side
+/// without a gap (before the gap the new card's colour showed at the picture's left edge in the first tenth of the time, and PowerPoint
+/// shows none: the card is hidden left of the picture by the gap). With the gap, each frame's strip (scroll in px of a 640 px slide,
+/// turn about the vertical axis, depth, height shift) was fitted to the edges of the cards in the picture (the left and right ends of
+/// the strip and the two facing edges, the cards' top edge heights and, where the black gap of the reflection shows it, the bottom edge's height, which
+/// tells the height shift apart from the scale; in frames 25 to 41, where the bottom is not found, the shift is carried between its
+/// neighbours), then the turn, depth, shift (and the scroll after the strip stops) were smoothed over five frames. Time is linear (video frames
+/// 12 to 72); the right variant is the mirror. The floor's reflection under the cards is drawn after them (`GALLERY_REFLECTION_*`).
 const GALLERY_FOCAL: f32 = 800.0 / 640.0;
+/// The gap between the two cards of the strip, in px of a 640 px slide.
+const GALLERY_GAP: f32 = 66.2;
 /// (frame, scroll, turn, shift z, shift y)
 const GALLERY: &[(f32, f32, f32, f32, f32)] = &[
-    (12.0, 0.0, 0.0, -9.0, 0.0),
-    (15.0, -1.9, -0.06, -34.0, 0.75),
-    (18.0, -4.4, -0.13, -63.0, 2.3),
-    (21.0, -6.7, -0.21, -84.0, 2.6),
-    (24.0, -14.8, -0.26, -110.0, 2.9),
-    (27.0, -22.8, -0.32, -138.0, 2.9),
-    (30.0, -33.7, -0.38, -162.0, 4.5),
-    (33.0, -14.0, -0.38, -164.0, 4.5),
-    (36.0, 60.6, -0.37, -165.0, 3.9),
-    (39.0, 187.0, -0.38, -167.0, 4.4),
-    (42.0, 302.0, -0.35, -165.0, 4.0),
-    (45.0, 449.0, -0.31, -169.0, 3.9),
-    (48.0, 549.0, -0.38, -172.6, 3.2),
-    (51.0, 600.0, -0.38, -172.0, 3.3),
-    (54.0, 609.0, -0.36, -158.0, 3.2),
-    (57.0, 619.0, -0.30, -133.0, 2.3),
-    (60.0, 628.0, -0.24, -101.0, 2.4),
-    (63.0, 634.0, -0.18, -77.0, 2.1),
-    (66.0, 637.0, -0.11, -49.0, 1.1),
-    (69.0, 638.0, -0.03, -24.0, 0.9),
-    (72.0, 640.0, 0.0, 0.0, 0.0),
+    (12.0, 0.0, 0.00, -9.0, 0.0),
+    (15.0, -1.1, -0.08, -37.2, 0.0),
+    (18.0, -5.7, -0.13, -65.8, -0.0),
+    (21.0, -11.4, -0.18, -93.1, 0.4),
+    (24.0, -18.5, -0.23, -119.5, 0.9),
+    (27.0, -27.8, -0.28, -146.2, 1.3),
+    (30.0, -39.7, -0.31, -169.2, 1.6),
+    (33.0, -20.0, -0.33, -178.9, 1.4),
+    (36.0, 53.2, -0.33, -183.6, 1.1),
+    (39.0, 179.5, -0.37, -190.6, 1.3),
+    (42.0, 362.0, -0.40, -190.8, 1.4),
+    (45.0, 524.6, -0.41, -184.5, 1.5),
+    (48.0, 630.7, -0.41, -177.0, 1.7),
+    (51.0, 666.4, -0.38, -175.2, 1.8),
+    (54.0, 673.6, -0.30, -159.0, 1.7),
+    (57.0, 685.6, -0.25, -126.6, 1.2),
+    (60.0, 693.8, -0.20, -99.4, 0.7),
+    (63.0, 699.7, -0.15, -71.7, 0.2),
+    (66.0, 703.7, -0.09, -43.1, 0.2),
+    (69.0, 705.3, -0.02, -20.4, 0.2),
+    (72.0, 706.2, 0.00, 0.0, 0.0),
 ];
 
-/// ギャラリー at `t` (0 to 1, linear): both cards of the strip.
+/// The floor's reflection under each card of the gallery: the card upside down below its bottom edge, a thin black gap away, fading
+/// out downward. Measured on PowerPoint's video (audit deck, 2 s, 720p) in the frames in which the card's bottom edge is in the
+/// picture (video frames 6 to 54 of the transition, a column of the lowest row of tiles, the colour just under the gap against the
+/// colour just above it): the gap is 4.4 px on average between the bottom edge and the first row of the reflection (0.0089 of the
+/// card's 495 px; 3 to 5 px in every frame, the card's size there changing by 7 percent); the reflection is as opaque as the card at
+/// its start (0.985 to 1.02) and its opacity falls in a line of 0.0166 of it per px (0.0154 to 0.0180 in 15 frames), that is 8.0
+/// (7.7 to 9.1) per card height: it reaches nothing at 0.125 of the card's height (the frame's bottom cuts it off earlier).
+const GALLERY_REFLECTION_GAP: f32 = 0.0089;
+const GALLERY_REFLECTION_FADE: f32 = 0.125;
+/// How many strips the fade is drawn in (each at one opacity, the middle of its part of the line).
+const GALLERY_REFLECTION_STRIPS: usize = 24;
+
+/// ギャラリー at `t` (0 to 1, linear): both cards of the strip, then the strips of their reflections.
 pub(crate) fn gallery(motion: (f64, f64), t: f32, w: f32, h: f32) -> Vec<Card> {
     let mirror = if motion.0 > 0.0 { -1.0 } else { 1.0 };
     let frame = 12.0 + t.clamp(0.0, 1.0) * 60.0;
@@ -370,21 +450,34 @@ pub(crate) fn gallery(motion: (f64, f64), t: f32, w: f32, h: f32) -> Vec<Card> {
     let k = w / 640.0;
     let focal = GALLERY_FOCAL * w;
     let (scroll, turn) = (scroll * k * mirror, turn * mirror);
-    [(Face::Old, 0.0), (Face::New, mirror * w)]
-        .into_iter()
-        .map(|(face, offset)| {
-            Card::flat(
+    let cards = [(Face::Old, 0.0), (Face::New, mirror * (w + GALLERY_GAP * k))];
+    let place = |offset: f32| {
+        Transform3D::translate(offset - scroll - w / 2.0, -h / 2.0, 0.0)
+            .then(Transform3D::rotate_y(turn))
+            .then(Transform3D::translate(0.0, shift * k, depth * k))
+            .then(Transform3D::perspective(focal))
+            .then(Transform3D::translate(w / 2.0, h / 2.0, 0.0))
+    };
+    let mut out: Vec<Card> = cards.iter().map(|&(face, offset)| Card::flat(face, place(offset), false, shade(turn))).collect();
+    let (top, length) = (h * (1.0 + GALLERY_REFLECTION_GAP), h * GALLERY_REFLECTION_FADE);
+    for &(face, offset) in &cards {
+        for n in 0..GALLERY_REFLECTION_STRIPS {
+            let (d0, d1) = (n as f32 / GALLERY_REFLECTION_STRIPS as f32, (n + 1) as f32 / GALLERY_REFLECTION_STRIPS as f32);
+            // The card's rows upside down: the strip at depth d (0 to 1 of the fade) shows the row at h - d * length.
+            let vertex = |x: f32, d: f32| MeshVertex::new([x, top + d * length, 0.0], [x / w, 1.0 - d * GALLERY_REFLECTION_FADE]);
+            let vertices = vec![vertex(0.0, d0), vertex(w, d0), vertex(0.0, d1), vertex(w, d1)];
+            out.push(Card {
                 face,
-                Transform3D::translate(offset - scroll - w / 2.0, -h / 2.0, 0.0)
-                    .then(Transform3D::rotate_y(turn))
-                    .then(Transform3D::translate(0.0, shift * k, depth * k))
-                    .then(Transform3D::perspective(focal))
-                    .then(Transform3D::translate(w / 2.0, h / 2.0, 0.0)),
-                false,
-                shade(turn),
-            )
-        })
-        .collect()
+                transform: place(offset),
+                cull_back: false,
+                shade: shade(turn),
+                mesh: Some(Mesh { vertices: vertices.into(), indices: vec![0u32, 1, 2, 1, 3, 2].into() }),
+                white: 0.0,
+                opacity: 1.0 - (d0 + d1) / 2.0,
+            });
+        }
+    }
+    out
 }
 
 /// A card's rigid pose: the shift (x, y, z, px of a 640 px slide; z toward the viewer is positive) of the card's middle and the turns
@@ -476,10 +569,26 @@ pub(crate) fn rigid(kind: Rigid, motion: (f64, f64), t: f32, w: f32, h: f32) -> 
         Rigid::Drape => (&[], tracks::DRAPE_NEW),
     };
     let mut cards: Vec<(f32, Card)> = Vec::new();
+    // 風's old slide is cloth (a mesh measured on the video, `turn3d_wind`): the new slide at rest, the cloth over it.
+    if kind == Rigid::Wind {
+        let mut out = vec![pose_card(Face::New, [0.0; 6], 1.0, w, h)];
+        out.extend(super::turn3d_wind::wind_old(mirror, frame, w, h));
+        return out;
+    }
+    // ドレープ's new slide is a bent sheet while it comes down (a mesh measured on the video, `turn3d_drape`): the old slide at rest under it. Before and after the mesh's
+    // frames the rigid card of the table carries it.
+    if kind == Rigid::Drape {
+        if let Some(sheet) = super::turn3d_drape::drape_new(mirror, frame, w, h) {
+            return vec![pose_card(Face::Old, [0.0; 6], 1.0, w, h), sheet];
+        }
+    }
     for (face, track) in [(Face::Old, old), (Face::New, new)] {
         let pose = if track.is_empty() { Some([0.0; 6]) } else { pose_at(track, frame) };
         if let Some(pose) = pose {
-            cards.push((pose[2], pose_card(face, pose, mirror, w, h)));
+            let card = pose_card(face, pose, mirror, w, h);
+            // The sheet that comes down is shaded (the back is dark, then its lower edge: `turn3d_drape::FALL_SHADE`).
+            let card = if kind == Rigid::Drape && face == Face::New && frame <= 23.5 { super::turn3d_drape::shade_falling(card, frame, w, h) } else { card };
+            cards.push((pose[2], card));
         }
     }
     // The nearer card is drawn last; the falling slide is drawn over the new one.
@@ -496,11 +605,17 @@ pub(crate) fn rigid(kind: Rigid, motion: (f64, f64), t: f32, w: f32, h: f32) -> 
 /// ページめくり (単一, `pageCurlSingle`): the old slide slides off while its leading edge lifts toward the viewer as a bent sheet whose height is
 /// `lift x (u / width) ^ power` (u along the slide from the edge that stays) and whose length is kept (a bent sheet's shadow is shorter). The
 /// rows are (frame, shift, lift, power) in px of a 640 px slide, fitted per frame; the new slide stays under it.
+// limit-ok: the vertex counts are constants of the transition (and the rows follow the slide's shape, held to 1/56 .. 56 by `slide_aspect`)
 pub(crate) fn page_curl_single(motion: (f64, f64), t: f32, w: f32, h: f32) -> Vec<Card> {
     use super::turn3d_tracks::PAGE_CURL_SINGLE;
     let mirror = motion.0 < 0.0;
     let frame = 12.0 + t.clamp(0.0, 1.0) * 60.0;
     let mut cards = vec![pose_card(Face::New, [0.0; 6], 1.0, w, h)];
+    // The old slide is a curled sheet, a mesh measured on the video (`turn3d_curl`), in its frames; after the last it has gone.
+    if let Some(sheet) = super::turn3d_curl::curl_old(if mirror { -1.0 } else { 1.0 }, frame, w, h) {
+        cards.push(sheet);
+        return cards;
+    }
     // Before the first row the slide is at rest (the first row is nearly so); after the last it is gone.
     let frame = frame.max(PAGE_CURL_SINGLE[0].0);
     let Some(i) = PAGE_CURL_SINGLE.windows(2).position(|p| frame <= p[1].0) else { return cards };
@@ -534,25 +649,39 @@ pub(crate) fn page_curl_single(motion: (f64, f64), t: f32, w: f32, h: f32) -> Ve
             vertices.push(MeshVertex::new([(px - 320.0) * k, v * h - h / 2.0, z * k], [ux, v]));
         }
     }
-    let mut indices = Vec::new();
+    // One card for each column of the bent sheet, each as bright as its slope lets it be (the sheet's lift is darker where it rises: `surface_shade`).
+    let vertices = Arc::new(vertices);
     for c in 0..COLUMNS - 1 {
         let (tl, bl, tr, br) = ((c * 2) as u32, (c * 2 + 1) as u32, (c * 2 + 2) as u32, (c * 2 + 3) as u32);
-        if mirror {
-            indices.extend([tr, tl, br, tl, bl, br]);
-        } else {
-            indices.extend([tl, tr, bl, tr, br, bl]);
-        }
+        let indices = if mirror { vec![tr, tl, br, tl, bl, br] } else { vec![tl, tr, bl, tr, br, bl] };
+        let (p, q) = (profile[c], profile[c + 1]);
+        let shade = surface_shade(((q.0 - p.0) * 640.0).hypot(q.2 - p.2).max(1e-6), (q.0 - p.0) * 640.0);
+        cards.push(Card {
+            face: Face::Old,
+            transform: Transform3D::perspective(RIGID_FOCAL * w).then(Transform3D::translate(w / 2.0, h / 2.0, 0.0)),
+            cull_back: false,
+            shade,
+            mesh: Some(Mesh { vertices: vertices.clone().into(), indices: indices.into() }),
+            white: 0.0,
+            opacity: 1.0,
+        });
     }
-    cards.push(Card {
-        face: Face::Old,
-        transform: Transform3D::perspective(RIGID_FOCAL * w).then(Transform3D::translate(w / 2.0, h / 2.0, 0.0)),
-        cull_back: false,
-        shade: 1.0,
-        mesh: Some(Mesh { vertices: Arc::new(vertices), indices }),
-        white: 0.0,
-        opacity: 1.0,
-    });
     cards
+}
+
+/// How much darker a page that rises edge-on to the viewer is than one that faces it, in PowerPoint's page curls and origami (a measured constant, an exception of
+/// `implimentationRule.md`'s 3D transitions). Measured on the videos of K0071's W3 (PowerPoint for Windows 16.0.20625, `CreateVideo` 1280 x 720, frames at 1000/33 a second, 775 frames each,
+/// a red slide over a blue one, every transition of 1, 2 and 3 s in both directions): the darkest red or blue pixel (its own channel, 150 to 244 of 255 counted as shaded) over the 2 s transitions
+/// (slides 6 and 8, 7.0 s to 9.7 s and 11.0 s to 13.7 s of each video) is 150 of 255 in `w3_pageCurlDouble` (at 7.66 s), 181 in `w3_pageCurlSingle` (at 8.42 s) and 154 in `w3_origami`
+/// (at 7.46 s): 0.59, 0.71 and 0.60 of the flat page's. A surface turned to the viewer by an angle is `1 - PAGE_CURL_DARK (1 - |cos|)` as bright, edge-on `1 - PAGE_CURL_DARK`: 0.6 is 153 of
+/// 255, 3 and 1 off the double's and the origami's darkest (the single's sheet does not rise edge-on: 181 is as dark as it gets). The fit of the shaded share of the picture (red or blue made darker) to
+/// the video, a 2 s transition sampled every 8 frames: PowerPoint 0.33, 0.22, 0.09, 0.19, 0.16 for the double at its peak and after, ibisOffice 0.14, 0.18, 0.10, 0.07, 0.16 (the leaf's own
+/// shape is `PAGE_CURL_DOUBLE`'s, fitted earlier; the shading is this constant's alone); the single 0.44 at the most against 0.32. It is the airplane's `AIRPLANE_SHADE` too: the one light of the 3D transitions.
+pub(crate) const PAGE_CURL_DARK: f32 = 0.4;
+
+/// The brightness of a piece of a bent sheet whose run is `dx` along a length `len` (its slope: `cos` of the angle to the plane of the page is `|dx| / len`).
+fn surface_shade(len: f32, dx: f32) -> f32 {
+    1.0 - PAGE_CURL_DARK * (1.0 - (dx / len).abs().clamp(0.0, 1.0))
 }
 
 /// The camera of the rolled sheet over the slide's width (fitted 1000 of 640 px: 500, 2000 and 6000 gave larger errors).
@@ -560,140 +689,149 @@ const ROLL_FOCAL: f32 = 1000.0 / 640.0;
 /// How much darker the part of a rolled sheet that rises from the page is, at its steepest: `1 - ROLL_DARK (1 - |cos phi|)`, `phi` the angle
 /// round the roll (fitted with the radius and the roll's place per frame on peelOff: 0.6 gave 0.0141, 0.3 0.0142 and none 0.0147).
 const ROLL_DARK: f32 = 0.6;
-/// How much of white lies over the sheet's back: none (the back shows the picture as it is: 0 gave 0.0141, 0.3 0.0177 and 0.6 higher).
-pub(crate) const BACK_WHITE: f32 = 0.0;
+
+/// A point of a page rolled over on a cylinder: see `roll_point_led` with no lead.
+#[cfg(test)]
+pub(crate) fn roll_point(c: f32, r: f32, theta: f32, u: f32, v: f32) -> ([f32; 3], f32) {
+    roll_point_led(c, r, 0.0, theta, u, v)
+}
+
+/// The profile of a sheet that bends round a roll, in its own plane (`along` the sheet's direction, `z` toward the viewer) at the arc length `s` from where it begins to bend, and the
+/// angle `phi` the sheet has turned through. The sheet is flat before `s = 0`; over the lead `lead` its curvature grows from 0 to `1 / r` (a clothoid: the paper does not go from flat
+/// to a cylinder at one line, it curls: PowerPoint's grid lines bend in front of the roll, the frames 36 to 44 of `peelOff`); then it is a cylinder of radius `r` until it has turned
+/// through `pi` and goes back over itself, flat at the height it has reached. With `lead` 0 it is the cylinder from the line itself.
+fn roll_profile(s: f32, r: f32, lead: f32) -> (f32, f32, f32) {
+    use std::f32::consts::PI;
+    if s <= 0.0 {
+        return (s, 0.0, 0.0);
+    }
+    // The end of the lead (the heading `phi` is `s^2 / (2 lead r)` over it: Simpson's rule on 12 steps for the position).
+    let (mut x0, mut z0, mut phi0) = (0.0_f32, 0.0_f32, 0.0_f32);
+    if lead > 0.0 {
+        let heading = |q: f32| q * q / (2.0 * lead * r);
+        let upto = s.min(lead);
+        const STEPS: usize = 12;
+        let h = upto / STEPS as f32;
+        let (mut sx, mut sz) = (1.0 + heading(upto).cos(), heading(upto).sin());
+        for i in 1..STEPS {
+            let w = if i % 2 == 1 { 4.0 } else { 2.0 };
+            let ph = heading(h * i as f32);
+            sx += w * ph.cos();
+            sz += w * ph.sin();
+        }
+        x0 = sx * h / 3.0;
+        z0 = sz * h / 3.0;
+        phi0 = heading(upto);
+        if s <= lead {
+            return (x0, z0, phi0);
+        }
+    }
+    let start = lead.max(0.0).min(s);
+    let phi = phi0 + (s - start) / r;
+    if phi <= PI {
+        (x0 + r * (phi.sin() - phi0.sin()), z0 + r * (phi0.cos() - phi.cos()), phi)
+    } else {
+        let (xp, zp) = (x0 + r * (0.0 - phi0.sin()), z0 + r * (phi0.cos() + 1.0));
+        let s_pi = start + (PI - phi0) * r;
+        (xp - (s - s_pi), zp, phi)
+    }
+}
 
 /// A point of a page rolled over on a cylinder: the page's point (u, v) (px of a 640 px slide) for a roll whose axis line is the line at
-/// the distance `c` along the direction `theta` (the side beyond it, positive, is the rolled one), of radius `r`. Returns the
-/// position (x, y, z; z toward the viewer) and the angle round the roll `phi` (0 where the page is flat, up to pi at the top, then
-/// the page goes back over itself at the height 2 r).
-pub(crate) fn roll_point(c: f32, r: f32, theta: f32, u: f32, v: f32) -> ([f32; 3], f32) {
+/// the distance `c` along the direction `theta` (the side beyond it, positive, is the rolled one), of radius `r`, with the lead `lead` before it where the sheet curls (`roll_profile`).
+/// Returns the position (x, y, z; z toward the viewer) and the angle round the roll `phi` (0 where the page is flat, up to pi at the top, then
+/// the page goes back over itself at the height it reached).
+pub(crate) fn roll_point_led(c: f32, r: f32, lead: f32, theta: f32, u: f32, v: f32) -> ([f32; 3], f32) {
     let (n, t) = ((theta.cos(), theta.sin()), (-theta.sin(), theta.cos()));
     let s = u * n.0 + v * n.1 - c;
     let a = u * t.0 + v * t.1;
-    let phi = (s.max(0.0) / r).max(0.0);
-    let (along, z) = if s <= 0.0 {
-        (s, 0.0)
-    } else if phi <= std::f32::consts::PI {
-        (r * phi.sin(), r * (1.0 - phi.cos()))
-    } else {
-        (-(s - std::f32::consts::PI * r), 2.0 * r)
-    };
+    let (along, z, phi) = roll_profile(s, r, lead);
     ([(c + along) * n.0 + a * t.0, (c + along) * n.1 + a * t.1, z], phi)
 }
 
-/// The sheet of the old slide rolled as `roll_point` says, as cards drawn from the flat part to the top of the roll: the flat part, the
-/// rising part in four bands of its own darkness, and the part that is back over the roll (the sheet's back, mirrored by the roll itself).
-/// The new slide lies flat under it (it is the first card). `mirror` for the roll in the mirror image of the picture.
-pub(crate) fn rolled_sheet(c: f32, r: f32, theta: f32, mirror: bool, w: f32, h: f32) -> Vec<Card> {
+/// How far along the roll's direction the sheet reaches (px of a 640 px slide): the front edge of the rolled sheet, beyond which the new slide shows.
+#[cfg(test)]
+pub(crate) fn roll_front_edge(c: f32, r: f32, lead: f32) -> f32 {
+    let steps = 1024;
+    let longest = 3.2 * std::f32::consts::PI * r + lead;
+    let reach = (0..=steps).map(|i| roll_profile(longest * i as f32 / steps as f32, r, lead).0).fold(f32::MIN, f32::max);
+    c + reach
+}
+
+/// The sheet of the old slide rolled as `roll_point_led` says, as one mesh over the new slide (the first card): the flat part, the part that curls and rises, the part past the top and the
+/// back over the roll. Its brightness is at the vertices, from their normals (`turn3d_shade::facing_shade`: a part turned from the viewer is darker by `1 - ROLL_DARK (1 - |n_z|)`), and the
+/// renderers interpolate it across each triangle (Gouraud), so it varies smoothly over the sheet, the front and the back alike. `mirror` for the roll in the mirror image of the picture.
+// limit-ok: the vertex counts are constants of the transition (and the rows follow the slide's shape, held to 1/56 .. 56 by `slide_aspect`)
+pub(crate) fn rolled_sheet(c: f32, r: f32, lead: f32, theta: f32, mirror: bool, w: f32, h: f32) -> Vec<Card> {
     const NX: usize = 96;
     let k = w / 640.0;
     let hh = h / k;
-    let ny = ((NX as f32 * hh / 640.0).round() as usize).max(2);
+    let ny = ((NX as f32 * slide_aspect(w, h)).round() as usize).max(2);
     let model_u = |u: f32| if mirror { 640.0 - u } else { u };
-    let mut vertices = Vec::with_capacity((NX + 1) * (ny + 1));
-    for j in 0..=ny {
-        for i in 0..=NX {
+    let (gx, gy) = (NX + 1, ny + 1);
+    let mut vertices = Vec::with_capacity(gx * gy);
+    for j in 0..gy {
+        for i in 0..gx {
             let (u, v) = (640.0 * i as f32 / NX as f32, hh * j as f32 / ny as f32);
-            let ([x, y, z], _) = roll_point(c, r, theta, model_u(u), v);
+            let ([x, y, z], _) = roll_point_led(c, r, lead, theta, model_u(u), v);
             let x = if mirror { 640.0 - x } else { x };
             vertices.push(MeshVertex::new([(x - 320.0) * k, (y - hh / 2.0) * k, z * k], [u / 640.0, v / hh]));
         }
     }
-    const BANDS: usize = 7;
-    let mut indices: Vec<Vec<u32>> = vec![Vec::new(); BANDS];
-    let id = |i: usize, j: usize| (j * (NX + 1) + i) as u32;
-    // The band a point of the sheet (model units) is in.
-    let band_at = |u: f32, v: f32| -> usize {
-        let (_, phi) = roll_point(c, r, theta, model_u(u), v);
-        let s = model_u(u) * theta.cos() + v * theta.sin() - c;
-        let half = std::f32::consts::FRAC_PI_2;
-        if s <= 0.0 {
-            0
-        } else if phi <= half {
-            1 + ((phi / half * 4.0) as usize).min(3)
-        } else if phi <= std::f32::consts::PI {
-            5
-        } else {
-            6
-        }
-    };
-    // A cell the border between two bands runs through is cut into SPLIT x SPLIT parts, each in the band of its middle, so the border
-    // is as fine as the parts and not a staircase of whole cells (PowerPoint's roll is smooth).
-    const SPLIT: usize = 8;
+    let id = |i: usize, j: usize| (j * gx + i) as u32;
+    let mut indices: Vec<u32> = Vec::with_capacity(NX * ny * 6);
     for j in 0..ny {
         for i in 0..NX {
-            let (u0, u1) = (640.0 * i as f32 / NX as f32, 640.0 * (i + 1) as f32 / NX as f32);
-            let (v0, v1) = (hh * j as f32 / ny as f32, hh * (j + 1) as f32 / ny as f32);
-            let band = band_at((u0 + u1) / 2.0, (v0 + v1) / 2.0);
-            let mixed = [(u0, v0), (u1, v0), (u0, v1), (u1, v1)].iter().any(|&(u, v)| band_at(u, v) != band);
-            if !mixed {
-                let (tl, tr, bl, br) = (id(i, j), id(i + 1, j), id(i, j + 1), id(i + 1, j + 1));
-                indices[band].extend([tl, tr, bl, tr, br, bl]);
-                continue;
-            }
-            let first = vertices.len() as u32;
-            for sj in 0..=SPLIT {
-                for si in 0..=SPLIT {
-                    let (u, v) = (u0 + (u1 - u0) * si as f32 / SPLIT as f32, v0 + (v1 - v0) * sj as f32 / SPLIT as f32);
-                    let ([x, y, z], _) = roll_point(c, r, theta, model_u(u), v);
-                    let x = if mirror { 640.0 - x } else { x };
-                    vertices.push(MeshVertex::new([(x - 320.0) * k, (y - hh / 2.0) * k, z * k], [u / 640.0, v / hh]));
-                }
-            }
-            let sub = |si: usize, sj: usize| first + (sj * (SPLIT + 1) + si) as u32;
-            for sj in 0..SPLIT {
-                for si in 0..SPLIT {
-                    let (u, v) = (u0 + (u1 - u0) * (si as f32 + 0.5) / SPLIT as f32, v0 + (v1 - v0) * (sj as f32 + 0.5) / SPLIT as f32);
-                    let (tl, tr, bl, br) = (sub(si, sj), sub(si + 1, sj), sub(si, sj + 1), sub(si + 1, sj + 1));
-                    indices[band_at(u, v)].extend([tl, tr, bl, tr, br, bl]);
-                }
-            }
+            let (tl, tr, bl, br) = (id(i, j), id(i + 1, j), id(i, j + 1), id(i + 1, j + 1));
+            indices.extend([tl, tr, bl, tr, br, bl]);
         }
     }
-    let vertices = Arc::new(vertices);
-    let mut cards = vec![pose_card(Face::New, [0.0; 6], 1.0, w, h)];
-    for (band, tris) in indices.into_iter().enumerate() {
-        if tris.is_empty() {
-            continue;
-        }
-        let shade = if (1..=4).contains(&band) {
-            let phi = (band as f32 - 0.5) / 4.0 * std::f32::consts::FRAC_PI_2;
-            1.0 - ROLL_DARK * (1.0 - phi.cos().abs())
-        } else {
-            1.0
-        };
-        cards.push(Card {
+    let normals = super::turn3d_shade::vertex_normals(&vertices, &indices);
+    for (vertex, normal) in vertices.iter_mut().zip(normals) {
+        vertex.shade = super::turn3d_shade::facing_shade(normal, ROLL_DARK);
+    }
+    vec![
+        pose_card(Face::New, [0.0; 6], 1.0, w, h),
+        Card {
             face: Face::Old,
             transform: Transform3D::perspective(ROLL_FOCAL * w).then(Transform3D::translate(w / 2.0, h / 2.0, 0.0)),
             cull_back: false,
-            shade,
-            mesh: Some(Mesh { vertices: vertices.clone(), indices: tris }),
-            white: if band >= 5 { BACK_WHITE } else { 0.0 },
+            shade: 1.0,
+            mesh: Some(Mesh { vertices: vertices.into(), indices: indices.into() }),
+            white: 0.0,
             opacity: 1.0,
-        });
-    }
-    cards
+        },
+    ]
 }
 
 /// ピールオフ (`peelOff`): the old slide is peeled off by a roll along a slanted line that goes across the slide. The rows of `PEEL_OFF` are
 /// (video frame, the roll's place `c`, its radius `r`), the direction `PEEL_OFF_THETA` is the same throughout (fitted per frame;
 /// the angle came out 2.35 to 2.43 when free).
 pub(crate) fn peel_off(motion: (f64, f64), t: f32, w: f32, h: f32) -> Vec<Card> {
-    use super::turn3d_tracks::{PEEL_OFF, PEEL_OFF_THETA};
+    use super::turn3d_tracks::{PEEL_OFF_LEAD, PEEL_OFF_THETA};
     let mirror = motion.0 < 0.0;
     let frame = 12.0 + t.clamp(0.0, 1.0) * 60.0;
+    match peel_off_roll(frame) {
+        Some((c, r)) => rolled_sheet(c, r, PEEL_OFF_LEAD * r, PEEL_OFF_THETA, mirror, w, h),
+        None => vec![pose_card(Face::New, [0.0; 6], 1.0, w, h)],
+    }
+}
+
+/// The roll of `peelOff` at the video frame `frame`: its line's place `c` and its radius `r` (`PEEL_OFF`, linearly between the rows; before the first row the slide
+/// is about to be peeled), `None` once the new slide shows alone.
+pub(crate) fn peel_off_roll(frame: f32) -> Option<(f32, f32)> {
+    use super::turn3d_tracks::PEEL_OFF;
     let (first, last) = (PEEL_OFF[0], PEEL_OFF[PEEL_OFF.len() - 1]);
     if frame < first.0 {
-        return rolled_sheet(2000.0, 30.0, PEEL_OFF_THETA, mirror, w, h);
+        return Some((2000.0, 30.0));
     }
     if frame > last.0 {
-        return vec![pose_card(Face::New, [0.0; 6], 1.0, w, h)];
+        return None;
     }
     let i = PEEL_OFF.windows(2).position(|p| frame <= p[1].0).unwrap_or(PEEL_OFF.len() - 2);
     let (a, b) = (PEEL_OFF[i], PEEL_OFF[i + 1]);
     let u = if b.0 > a.0 { ((frame - a.0) / (b.0 - a.0)).clamp(0.0, 1.0) } else { 0.0 };
-    rolled_sheet(a.1 + (b.1 - a.1) * u, a.2 + (b.2 - a.2) * u, PEEL_OFF_THETA, mirror, w, h)
+    Some((a.1 + (b.1 - a.1) * u, a.2 + (b.2 - a.2) * u))
 }
 
 /// The row of a table of (video frame, numbers) at `frame`, linearly between the rows (the first or last row outside them).
@@ -729,7 +867,7 @@ fn half_sheet(face: Face, left: bool, w: f32, h: f32) -> Card {
         transform: Transform3D::perspective(ROLL_FOCAL * w).then(Transform3D::translate(w / 2.0, h / 2.0, 0.0)),
         cull_back: false,
         shade: 1.0,
-        mesh: Some(Mesh { vertices: Arc::new(vertices), indices: vec![0, 1, 2, 1, 3, 2] }),
+        mesh: Some(Mesh { vertices: vertices.into(), indices: std::borrow::Cow::Borrowed(QUAD_INDICES) }),
         white: 0.0,
         opacity: 1.0,
     }
@@ -776,7 +914,10 @@ pub(crate) fn page_curl_double(motion: (f64, f64), t: f32, w: f32, h: f32) -> Ve
     // The leaf is cut into its columns, each a card of its own (its front the old slide's picture, its back the new slide's), and all are
     // drawn far to near by their depth (the camera is on the side of +z), with the slide's flat halves (depth 0): a leaf that bends over
     // itself would otherwise show its back through its front, as one list of triangles drawn front list first does.
-    let mut drawn: Vec<(f32, Card)> = vec![(0.0, half_sheet(Face::Old, !mirror, w, h)), (0.0, half_sheet(Face::New, mirror, w, h))];
+    // The flat halves are the book's pages and the leaf is over them whatever its depth: a leaf lying nearly flat has columns a little below depth 0 (a tangent
+    // past pi: the rows at frames 50 to 62), which sorted them behind the old slide's left half and let the old slide show over the leaf in the last frames
+    // (the green and yellow band, the half-black circle: #88 41).
+    let mut drawn: Vec<(f32, Card)> = vec![(f32::MIN, half_sheet(Face::Old, !mirror, w, h)), (f32::MIN, half_sheet(Face::New, mirror, w, h))];
     for (j, &is_front) in faces_front.iter().enumerate() {
         let ((x0, z0), (x1, z1)) = (points[j], points[j + 1]);
         let (s0, s1) = (j as f32 * ds, (j + 1) as f32 * ds);
@@ -789,7 +930,9 @@ pub(crate) fn page_curl_double(motion: (f64, f64), t: f32, w: f32, h: f32) -> Ve
         }
         // The vertices are (left top, left bottom, right top, right bottom).
         let face = if is_front { Face::Old } else { Face::New };
-        drawn.push(((z0 + z1) / 2.0, Card { face, transform, cull_back: false, shade: 1.0, mesh: Some(Mesh { vertices: Arc::new(vertices), indices: vec![0, 2, 1, 2, 3, 1] }), white: 0.0, opacity: 1.0 }));
+        // The column's slope (the tangent's angle `a` in the plane of the turn): a column facing the viewer is as bright as the flat page, one rising edge-on is `PAGE_CURL_DARK` darker.
+        let shade = surface_shade(((x1 - x0).powi(2) + (z1 - z0).powi(2)).sqrt().max(1e-6), x1 - x0);
+        drawn.push(((z0 + z1) / 2.0, Card { face, transform, cull_back: false, shade, mesh: Some(Mesh { vertices: vertices.into(), indices: vec![0u32, 2, 1, 2, 3, 1].into() }), white: 0.0, opacity: 1.0 }));
     }
     drawn.sort_by(|p, q| p.0.total_cmp(&q.0));
     drawn.into_iter().map(|(_, c)| c).collect()
@@ -898,7 +1041,7 @@ pub(crate) fn airplane(motion: (f64, f64), t: f32, w: f32, h: f32) -> Vec<Card> 
                 transform,
                 cull_back: false,
                 shade: 1.0 - AIRPLANE_SHADE * (1.0 - normal),
-                mesh: Some(Mesh { vertices: Arc::new(vertices), indices: vec![0, 1, 2] }),
+                mesh: Some(Mesh { vertices: vertices.into(), indices: std::borrow::Cow::Borrowed(TRI_INDICES) }),
                 white: if front { 0.0 } else { 1.0 },
                 opacity: 1.0,
             },
@@ -911,8 +1054,9 @@ pub(crate) fn airplane(motion: (f64, f64), t: f32, w: f32, h: f32) -> Vec<Card> 
 
 /// 折り紙 (`origami`): the old slide folds into a paper crane that flies off to the upper right. The slide is cut into the crane's faces
 /// (`CRANE`, from PowerPoint's video): each corner goes from its place on the slide to its place on the crane by `lam` (a straight line), the
-/// crane being turned, scaled and moved by an affine map (`ORIGAMI_POSE`, fitted per video frame); the paper's back faces are white. Seen from
+/// crane being turned, scaled and moved by an affine map (`ORIGAMI_POSE`, fitted per video frame); the paper's back faces show the old slide too (not white: K0071 W3), each face as bright as it is in PowerPoint's crane (`CRANE_SHADE`). Seen from
 /// the front, without perspective. Linear in time; the table is the file without `invX`, the other is its mirror image (the texture too).
+// limit-ok: the vertex counts are constants of the transition (and the rows follow the slide's shape, held to 1/56 .. 56 by `slide_aspect`)
 pub(crate) fn origami(motion: (f64, f64), t: f32, w: f32, h: f32) -> Vec<Card> {
     use super::turn3d_tracks::{CRANE, ORIGAMI_POSE};
     let mirror = motion.0 > 0.0;
@@ -953,8 +1097,9 @@ pub(crate) fn origami(motion: (f64, f64), t: f32, w: f32, h: f32) -> Vec<Card> {
             for p in face.poly {
                 let (bird_x, bird_y) = (p[0], p[1]);
                 let (flat_x, flat_y, u, v) = if white {
-                    // A back grows from its middle.
-                    (cx + lam * (bird_x - cx), cy + lam * (bird_y - cy), 0.0, 0.0)
+                    // A back grows from its middle; it shows the old slide (the paper's two sides are one picture: the back of the crane in PowerPoint's video of a red slide is red, not
+                    // white), the part of it that lies where the back lies on the crane.
+                    (cx + lam * (bird_x - cx), cy + lam * (bird_y - cy), (bird_x / 640.0).clamp(0.0, 1.0), (bird_y / 360.0).clamp(0.0, 1.0))
                 } else {
                     let [u0, v0, u1, v1] = face.rect;
                     let u = u0 + (p[0] - bx0) / (bx1 - bx0).max(1e-6) * (u1 - u0);
@@ -970,15 +1115,24 @@ pub(crate) fn origami(motion: (f64, f64), t: f32, w: f32, h: f32) -> Vec<Card> {
                 face: Face::Old,
                 transform,
                 cull_back: false,
-                shade: if white { 0.93 } else { 1.0 },
-                mesh: Some(Mesh { vertices: Arc::new(vertices), indices }),
-                white: if white { 1.0 } else { 0.0 },
+                // As bright as that face of the crane is (`CRANE_SHADE`) by how far the folding went: the flat slide is whole bright.
+                shade: 1.0 - (1.0 - CRANE_SHADE[n.min(CRANE_SHADE.len() - 1)]) * lam.clamp(0.0, 1.0),
+                mesh: Some(Mesh { vertices: vertices.into(), indices: indices.into() }),
+                white: 0.0,
                 opacity: 1.0,
             });
         }
     }
     cards
 }
+
+/// The brightness of each face of `CRANE` once the crane is folded, as a share of the flat slide's (measured values, an exception of `implimentationRule.md`'s 3D transitions): the median of the
+/// red channel of the pixels inside each face's outline (a 3 px grid of the outline in the 640 x 360 picture, read from the 1280 x 720 frame) in the frame of the folded crane, t = 7.66 s (frame 232
+/// at 1000/33 a second) of `w3_origami.mp4` (PowerPoint for Windows 16.0.20625, a red slide over a blue one): 218, 215, 211, 216, 208, 205 of 255 for the six faces of the slide's own colours (452, 610, 41, 1711,
+/// 754 and 243 pixels; each face's own spread 142 to 231 at the most), and 219, 214, 211 for the three backs (540, 662 and 30 pixels). The share is the median over 255, so the fit's error is
+/// the faces' own spread, 12 of 255 inside a face (0.05) and 0.01 to 0.03 between the faces. The folding's brightness between the flat slide (1) and the folded crane follows `lam` (the share of
+/// the folding): ibisOffice's crane has 0.21 of the picture shaded red at the most, PowerPoint's 0.23 (0.37 at the first frames of the folding, where the faces tilt: not drawn).
+const CRANE_SHADE: [f32; 9] = [0.855, 0.843, 0.827, 0.847, 0.816, 0.804, 0.859, 0.839, 0.827];
 
 /// 紙飛行機's creases end at x = 80 and 560 on the bottom edge of a 640 px slide (measured on the video's first frames of the motion: the line
 /// from the top edge's middle slopes 0.69 px across per px down, 0.125 of the width in).
@@ -1012,6 +1166,91 @@ mod tests {
         assert!((p.0 - 100.0).abs() < 0.01 && (p.1 - 50.0).abs() < 0.01, "{p:?}");
         let right_edge = corner(&old, 640.0, 180.0).unwrap();
         assert!(right_edge.0.abs() < 0.5, "{right_edge:?}");
+    }
+
+
+    /// #88 ピールオフ (peelOff): the front edge of the roll, `c + r` (beyond it the new slide shows), only ever moves on (the edge between the rolled page and the next did not shake
+    /// over the last frames), and follows the edge that PowerPoint's video shows at every second frame (the line along the roll's direction that leaves the share of the slide's area that
+    /// the video's frame has shown as the new slide: `target/k88p`, from `audit-trans-3d-16x9-dur2000-720p-30fps.mp4`, slide 41; the values are of 2026-11-29).
+    #[test]
+    fn the_front_edge_of_the_peeled_roll_moves_on_and_never_back() {
+        let edge = |frame: f32| peel_off_roll(frame).map(|(c, r)| roll_front_edge(c, r, crate::turn3d_tracks::PEEL_OFF_LEAD * r));
+        let mut last = f32::MAX;
+        let mut frame = 12.0_f32;
+        while frame <= 60.0 {
+            if let Some(b) = edge(frame) {
+                assert!(b <= last + 0.01, "the edge goes back at the frame {frame}: {b} after {last}");
+                last = b;
+            }
+            frame += 0.25;
+        }
+        assert!(edge(60.5).is_none(), "the new slide shows alone after the last row");
+    }
+
+    /// #88 ピールオフ: the lead before the roll (the sheet curls: its curvature grows from 0 to `1 / r`): the profile has no kink where the lead ends (the heading is continuous), is flat before it begins, and with the lead 0 is the cylinder from
+    /// the line itself.
+    #[test]
+    fn the_lead_of_the_roll_curls_the_sheet_without_a_kink() {
+        let (r, lead) = (60.0_f32, 36.0_f32);
+        let (before, _, _) = (roll_profile(-5.0, r, lead), 0, 0);
+        assert_eq!(before, (-5.0, 0.0, 0.0), "flat before it begins");
+        let end = lead;
+        let (x1, z1, phi1) = roll_profile(end - 0.01, r, lead);
+        let (x2, z2, phi2) = roll_profile(end + 0.01, r, lead);
+        assert!((x2 - x1 - 0.02).abs() < 0.01 && (z2 - z1).abs() < 0.02, "no step where the lead ends: {x1} {z1} to {x2} {z2}");
+        assert!((phi2 - phi1 - 0.02 / r).abs() < 1e-3, "the heading goes on at the curvature 1 / r: {phi1} to {phi2}");
+        assert!((phi1 - lead / (2.0 * r)).abs() < 1e-3, "the heading at the end of the lead is lead / 2 r: {phi1}");
+        let (x, z, _) = roll_profile(std::f32::consts::FRAC_PI_2 * r, r, 0.0);
+        assert!((x - r).abs() < 1e-3 && (z - r).abs() < 1e-3, "a lead of 0 is the cylinder: {x} {z}");
+        let rise = |lead: f32| roll_profile(lead + std::f32::consts::FRAC_PI_2 * r, r, lead).1;
+        assert!(rise(36.0) > rise(0.0) - 1.0, "the sheet is at least as high a quarter turn after the lead");
+    }
+
+    /// #88 スイッチ (switch): the new slide comes out from behind the old one flat: its top edge stays level (it does not turn: the slant of its top edge stays under 0.2 radians, the perspective of the turn about y being 0.1), and its four corners
+    /// do not jump from one sample to the next (the video: the new slide's edges stay level, `switch/r`, slide 8 of `audit-trans-3d-16x9-dur2000-720p-30fps.mp4`; ibisOffice's turned by up
+    /// to 1.2 radians as it came out, 2026-11-29). Both options (the left one is the mirror).
+    #[test]
+    fn the_new_slide_of_the_switch_comes_out_flat_and_its_corners_do_not_jump() {
+        for motion in [(1.0, 0.0), (-1.0, 0.0)] {
+            let mut last: Option<[(f32, f32); 4]> = None;
+            let mut frame = 12.0_f32;
+            while frame <= 72.0 {
+                let t = (frame - 12.0) / 60.0;
+                let cards = rigid(Rigid::Switch, motion, t, 640.0, 360.0);
+                if let Some(new) = cards.iter().find(|c| c.face == Face::New) {
+                    let corners = [(0.0, 0.0), (640.0, 0.0), (640.0, 360.0), (0.0, 360.0)].map(|(x, y)| new.transform.project(x - 320.0, y - 180.0, 0.0).unwrap_or((f32::NAN, f32::NAN)));
+                    let top = (corners[1].1 - corners[0].1).atan2(corners[1].0 - corners[0].0);
+                    assert!(top.abs() < 0.2 || (top.abs() - std::f32::consts::PI).abs() < 0.2, "the new slide's top edge is tilted by {top} radians at the frame {frame} ({motion:?})");
+                    if let Some(before) = last {
+                        for (a, b) in before.iter().zip(&corners) {
+                            let jump = (a.0 - b.0).hypot(a.1 - b.1);
+                            assert!(jump < 30.0, "a corner of the new slide jumps by {jump} px to the frame {frame} ({motion:?})");
+                        }
+                    }
+                    last = Some(corners);
+                }
+                frame += 0.5;
+            }
+        }
+    }
+
+
+    /// #88 コンベヤー: the ground goes from the old slide's background to the new one's, only ever towards it, following the grey PowerPoint's video shows (the share of the way at the frames
+    /// 24, 36, 48 and 60 of the video's `conveyor/r` and `conveyor/l`: 0.09, 0.34, 0.65, 0.90).
+    #[test]
+    fn the_ground_of_the_conveyor_goes_from_the_old_background_to_the_new() {
+        let at = |frame: f32| conveyor_ground_mix((frame - 12.0) / 60.0);
+        assert!(at(12.0) < 0.001 && at(72.0) > 0.999);
+        let mut last = 0.0;
+        let mut frame = 12.0_f32;
+        while frame <= 72.0 {
+            assert!(at(frame) >= last - 1e-6, "the ground goes back at the frame {frame}");
+            last = at(frame);
+            frame += 0.25;
+        }
+        for (frame, video) in [(24.0, 0.091), (36.0, 0.340), (48.0, 0.654), (60.0, 0.903)] {
+            assert!((at(frame) - video).abs() < 0.01, "the ground at the frame {frame}: {} against the video's {video}", at(frame));
+        }
     }
 
     #[test]
@@ -1112,9 +1351,13 @@ mod tests {
         let q = end[1].transform.project(100.0, 50.0, 0.0).unwrap();
         assert!((q.0 - 100.0).abs() < 0.5 && (q.1 - 50.0).abs() < 0.5, "{q:?}");
         // In the middle the strip is backed off and turned: the old card is left of the middle, the new one right of it.
+        // A gap apart (not side by side: the new card shows at the picture's edge before the middle).
         let mid = gallery((-1.0, 0.0), 0.5, 640.0, 360.0);
         let (old, new) = (mid[0].transform.project(640.0, 180.0, 0.0).unwrap().0, mid[1].transform.project(0.0, 180.0, 0.0).unwrap().0);
-        assert!((old - new).abs() < 2.0, "{old} {new}");
+        assert!(new - old > 30.0 && new - old < 90.0, "{old} {new}");
+        // The reflections are the strips after the two cards, each paler than the one above it.
+        assert_eq!(mid.len(), 2 + 2 * GALLERY_REFLECTION_STRIPS);
+        assert!(mid[2].opacity > mid[3].opacity && mid[2].opacity < 1.0 && mid[1 + GALLERY_REFLECTION_STRIPS].opacity > 0.0);
     }
 
     #[test]
@@ -1123,12 +1366,71 @@ mod tests {
         for kind in [Rigid::Switch, Rigid::Ferris, Rigid::FallOver, Rigid::Wind, Rigid::Drape] {
             let start = rigid(kind, (1.0, 0.0), 0.0, 640.0, 360.0);
             let old = start.iter().find(|c| c.face == Face::Old).expect("the old card at the start");
-            let p = at(old, 100.0, 50.0);
-            assert!((p.0 - 100.0).abs() < 8.0 && (p.1 - 50.0).abs() < 4.0, "{kind:?} {p:?}");
+            if kind == Rigid::Wind {
+                // The cloth: a mesh whose corners are the slide's (`turn3d_wind`).
+                assert!(old.mesh.is_some());
+            } else {
+                let p = at(old, 100.0, 50.0);
+                assert!((p.0 - 100.0).abs() < 8.0 && (p.1 - 50.0).abs() < 4.0, "{kind:?} {p:?}");
+            }
             let end = rigid(kind, (1.0, 0.0), 1.0, 640.0, 360.0);
             let new = end.iter().find(|c| c.face == Face::New).expect("the new card at the end");
             let q = at(new, 100.0, 50.0);
             assert!((q.0 - 100.0).abs() < 8.0 && (q.1 - 50.0).abs() < 4.0, "{kind:?} {q:?}");
+        }
+    }
+
+    #[test]
+    fn the_leaf_of_the_double_page_curl_is_drawn_over_the_flat_halves_in_every_frame() {
+        let (w, h) = (640.0f32, 360.0f32);
+        for motion in [(1.0, 0.0), (-1.0, 0.0)] {
+            for k in 0..=60 {
+                let cards = page_curl_double(motion, k as f32 / 60.0, w, h);
+                if cards.len() > 1 {
+                    // The first two are the flat halves (the old slide's, the new one's: each over half of the picture); the leaf's columns come after them.
+                    assert!(cards[0].face == Face::Old && cards[1].face == Face::New && cards[..2].iter().all(|c| c.mesh.as_ref().is_some_and(|m| (m.vertices[1].position[0] - m.vertices[0].position[0] - w / 2.0).abs() < 0.01)), "{motion:?} frame {k}: the flat halves come first");
+                    assert!(cards[2..].iter().all(|c| c.mesh.as_ref().is_some_and(|m| (m.vertices[2].position[0] - m.vertices[0].position[0]).abs() < w / 2.0 - 0.01)), "{motion:?} frame {k}: the leaf's columns are over the halves");
+                }
+            }
+        }
+        // After the last row only the new slide is there.
+        let end = page_curl_double((1.0, 0.0), 1.0, w, h);
+        assert!(end.iter().all(|c| c.face == Face::New));
+    }
+
+    #[test]
+    fn the_cloth_of_the_wind_is_over_the_new_slide_in_every_frame() {
+        let (w, h) = (640.0f32, 360.0f32);
+        for motion in [(1.0, 0.0), (-1.0, 0.0)] {
+            for k in 0..=60 {
+                let cards = rigid(Rigid::Wind, motion, k as f32 / 60.0, w, h);
+                // The new slide at rest is the first card and every card of the old slide's cloth is drawn after it: in front, to the last frame that has any cloth.
+                assert!(cards.first().is_some_and(|c| c.face == Face::New), "{motion:?} frame {k}: the new slide first");
+                assert!(cards[1..].iter().all(|c| c.face == Face::Old), "{motion:?} frame {k}: the cloth after it");
+            }
+        }
+    }
+
+    #[test]
+    fn the_falling_slide_moves_smoothly_from_frame_to_frame() {
+        // No frame (30 a second, a 2 s transition) puts the slide where its neighbours do not: each corner of the old slide is within 6 per cent of the width of
+        // the middle of its neighbours' places (before, the rows 58 and 60 of the table put the corners through turns the slide never makes: 20 to 40 per cent).
+        let (w, h) = (640.0, 360.0);
+        for motion in [(1.0, 0.0), (-1.0, 0.0)] {
+            for kind in [Rigid::FallOver] {
+                let place = |k: usize, corner: (f32, f32)| {
+                    let cards = rigid(kind, motion, k as f32 / 60.0, w, h);
+                    cards.iter().find(|c| c.face == if kind == Rigid::Drape { Face::New } else { Face::Old }).and_then(|c| c.transform.project(corner.0, corner.1, 0.0))
+                };
+                for corner in [(0.0, 0.0), (w, 0.0), (0.0, h), (w, h)] {
+                    // (After the frame 50 the slide is out of the picture but for the sliver PowerPoint keeps at the bottom: the sliver comes in at once.)
+                    for k in 1..50 {
+                        let (Some(a), Some(b), Some(c)) = (place(k - 1, corner), place(k, corner), place(k + 1, corner)) else { continue };
+                        let off = ((b.0 - (a.0 + c.0) / 2.0).powi(2) + (b.1 - (a.1 + c.1) / 2.0).powi(2)).sqrt();
+                        assert!(off < 0.06 * w, "{kind:?} {motion:?} corner {corner:?} at frame {k}: {off} px off the middle of {a:?} and {c:?} ({b:?})");
+                    }
+                }
+            }
         }
     }
 
@@ -1141,10 +1443,23 @@ mod tests {
         }
     }
 
+    /// K0071 P6: a column of the bent sheet that rises is darker than one that lies flat (`PAGE_CURL_DARK`), edge-on at the darkest.
+    #[test]
+    fn a_page_that_rises_is_darker_than_one_that_lies_flat() {
+        assert!((surface_shade(10.0, 10.0) - 1.0).abs() < 1e-6, "flat");
+        assert!((surface_shade(10.0, 0.0) - (1.0 - PAGE_CURL_DARK)).abs() < 1e-6, "edge-on");
+        assert!(surface_shade(10.0, 7.0) > surface_shade(10.0, 3.0));
+        let mid = page_curl_single((1.0, 0.0), 0.5, 640.0, 360.0);
+        assert!(mid[1..].iter().any(|c| c.shade < 0.95), "the lifted part is shaded");
+        assert!(mid[1..].iter().all(|c| c.shade >= 1.0 - PAGE_CURL_DARK - 1e-6 && c.shade <= 1.0), "every column is between the edge-on and the flat brightness");
+        let double = page_curl_double((-1.0, 0.0), 0.4, 640.0, 360.0);
+        assert!(double.iter().any(|c| c.shade < 0.9), "the leaf's bent columns are shaded");
+    }
+
     #[test]
     fn the_page_curl_lifts_the_leading_edge_and_leaves() {
         let start = page_curl_single((1.0, 0.0), 0.0, 640.0, 360.0);
-        assert_eq!(start.len(), 2, "the new slide under the old one");
+        assert!(start.len() >= 2 && start[0].mesh.is_none() && start[1..].iter().all(|c| c.mesh.is_some()), "the new slide under the old one, cut into columns");
         let mid = page_curl_single((1.0, 0.0), 0.5, 640.0, 360.0);
         let sheet = mid.iter().find(|c| c.mesh.is_some()).expect("the sheet");
         let mesh = sheet.mesh.as_ref().unwrap();
@@ -1160,11 +1475,13 @@ mod tests {
     #[test]
     fn the_single_page_curl_follows_its_fitted_rows() {
         use crate::turn3d_tracks::PAGE_CURL_SINGLE;
-        for &(frame, shift, lift, power) in &[PAGE_CURL_SINGLE[4], PAGE_CURL_SINGLE[9], PAGE_CURL_SINGLE[13]] {
+        // (The rows' frames outside the mesh's, `turn3d_curl::frames`: inside them the old slide is the measured mesh.)
+        let (mesh_first, mesh_last) = crate::turn3d_curl::frames();
+        let fitted: Vec<_> = PAGE_CURL_SINGLE.iter().filter(|r| r.0 < mesh_first || r.0 > mesh_last).collect();
+        for &&(frame, shift, lift, power) in &[fitted[2], fitted[fitted.len() / 2], fitted[fitted.len() - 3]] {
             let t = (frame - 12.0) / 60.0;
             let cards = page_curl_single((1.0, 0.0), t, 640.0, 360.0);
-            assert_eq!(cards.len(), 2, "the new slide under one sheet of the old one (frame {frame})");
-            assert!(cards[0].mesh.is_none() && cards[1].mesh.is_some());
+            assert!(cards.len() > 2 && cards[0].mesh.is_none() && cards[1..].iter().all(|c| c.mesh.is_some()), "the new slide under the sheet of the old one, cut into columns (frame {frame})");
             let v = &cards[1].mesh.as_ref().unwrap().vertices;
             // The sheet starts at the shift (x of the first column, the slide's centre at 320) and ends at the lift x 1 (u = 1).
             assert!((v[0].position[0] - (shift - 320.0)).abs() < 0.01, "frame {frame}: {:?}", v[0].position);
@@ -1190,15 +1507,26 @@ mod tests {
     }
 
     #[test]
-    fn the_rolled_sheet_has_the_flat_part_first_and_the_back_last() {
-        let cards = rolled_sheet(200.0, 40.0, 0.0, false, 640.0, 360.0);
+    fn the_rolled_sheet_is_one_mesh_over_the_new_slide_shaded_at_its_vertices() {
+        let cards = rolled_sheet(200.0, 40.0, 0.0, 0.0, false, 640.0, 360.0);
+        assert_eq!(cards.len(), 2, "the new slide, and the sheet as one mesh");
         assert_eq!(cards[0].face, Face::New);
-        assert!(cards.len() >= 4, "{}", cards.len());
-        let heights: Vec<f32> = cards[1..].iter().map(|c| c.mesh.as_ref().unwrap().indices.iter().map(|&i| c.mesh.as_ref().unwrap().vertices[i as usize].position[2]).sum::<f32>() / c.mesh.as_ref().unwrap().indices.len() as f32).collect();
-        assert!(heights.windows(2).all(|w| w[0] <= w[1] + 1e-3), "{heights:?}");
-        // At rest (the roll beyond the slide) the sheet is all flat.
-        let rest = rolled_sheet(2000.0, 40.0, 0.0, false, 640.0, 360.0);
+        let mesh = cards[1].mesh.as_ref().unwrap();
+        // Facing the viewer (the flat part, and the back flat over the roll) is shade 1; the rising part is darker, down to 1 - ROLL_DARK edge-on; the shades vary across the mesh with no
+        // jump between neighbours (Gouraud: no flat band).
+        let shades: Vec<f32> = mesh.vertices.iter().map(|v| v.shade).collect();
+        assert!(shades.iter().all(|&s| (1.0 - ROLL_DARK - 0.02..=1.0).contains(&s)), "{:?}", (shades.iter().cloned().fold(f32::MAX, f32::min), shades.iter().cloned().fold(f32::MIN, f32::max)));
+        assert!(shades.iter().cloned().fold(f32::MAX, f32::min) < 0.6, "the steepest part is dark");
+        assert_eq!(mesh.vertices[0].shade, 1.0, "the flat part is as it is");
+        let columns = 97;
+        let worst = shades.chunks(columns).flat_map(|row| row.windows(2).map(|w| (w[1] - w[0]).abs())).fold(0.0_f32, f32::max);
+        assert!(worst < 0.2, "neighbours do not jump: {worst}");
+        // The flat part comes first in the mesh's rows: no vertex is lower than the sheet's own plane.
+        assert!(mesh.vertices.iter().all(|v| v.position[2] >= -1e-3));
+        // At rest (the roll beyond the slide) the sheet is all flat and as bright as it is.
+        let rest = rolled_sheet(2000.0, 40.0, 0.0, 0.0, false, 640.0, 360.0);
         assert_eq!(rest.len(), 2);
+        assert!(rest[1].mesh.as_ref().unwrap().vertices.iter().all(|v| v.shade == 1.0));
     }
 
     #[test]
@@ -1307,7 +1635,7 @@ mod tests {
         assert_eq!(start.len(), 2);
         let crane = origami((-1.0, 0.0), 0.3, 640.0, 360.0);
         assert!(crane.len() > 5, "{} cards", crane.len());
-        assert!(crane[1..].iter().any(|c| c.white == 1.0), "the paper's white back shows");
+        assert!(crane[1..].iter().all(|c| c.white == 0.0), "the paper's back shows the old slide, not white (K0071 W3: PowerPoint's crane of a red slide has no white)");
         assert!(crane[1..].iter().all(|c| c.mesh.as_ref().is_some_and(|m| m.indices.len() % 3 == 0 && m.indices.iter().all(|&i| (i as usize) < m.vertices.len()))));
         // The mirror image is on the other side.
         let x_of = |m: (f64, f64)| {

@@ -1,0 +1,132 @@
+medical.dicom.tag.modality	סוג הדמיה (Modality)
+medical.dicom.tag.study-description	תיאור הבדיקה
+medical.dicom.tag.series-description	תיאור הסדרה
+medical.dicom.tag.slice-thickness	עובי חתך
+medical.dicom.tag.kvp	מתח צינור (KVP)
+medical.dicom.tag.photometric	פרשנות פוטומטרית
+medical.dicom.tag.rows	שורות
+medical.dicom.tag.columns	עמודות
+medical.dicom.tag.bits-allocated	ביטים שהוקצו
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES: מידע על המטופל עלול להיות משולב בפיקסלים של התמונה. ציין את האזורים להסתרה באמצעות roi_masks.
+medical.dicom.title	נכס DICOM לא אבחוני לצורכי מחקר והצגות
+medical.dicom.heading	נכס DICOM לא אבחוני (אנונימי)
+medical.dicom.notice	**לא SaMD, לא לאבחון**: תצוגה זו נועדה לעזור בהכנת מצגות לכנסים, דיווחי מקרה וחומרי מחקר קליני; אין להשתמש בה לקריאה ראשונית, לאבחון או לטיפול.
+medical.dicom.stripped-tags	תגים מזהים שהוסרו בזיכרון ({count}): `{tags}`
+medical.dicom.no-stripped-tags	תגים מזהים: לא נמצאו
+medical.dicom.note	הערה: {text}
+medical.dicom.preview-heading	תמונת תצוגה מקדימה אנונימית
+medical.dicom.params-heading	פרמטרים של הדמיה ותמונה (לא מידע אישי)
+medical.dicom.params-head	| פריט | ערך |
+medical.dicom.warning.compressed	תחביר ההעברה `{ts_uid}` דחוס, ולכן התמונה לא פוענחה במצב Wasm או במצב קל, וחולצו רק המטא-נתונים (השתמש בתמונה לא דחוסה או המר בגרסת שולחן העבודה).
+medical.dicom.warning.size	גודל התמונה מחוץ לטווח הנתמך, ולכן תצוגה מקדימה דולגה.
+medical.dicom.warning.pixel-format	פורמט הפיקסלים (samples={samples}, bits={bits}) אינו נתמך, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.j2k-unreadable	לא ניתן לקרוא את נתוני הפיקסלים של JPEG 2000, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jls-unreadable	לא ניתן לקרוא את נתוני הפיקסלים של JPEG-LS, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jxl-unreadable	לא ניתן לקרוא את נתוני הפיקסלים של JPEG-XL, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.j2k-decode	פענוח JPEG 2000 נכשל, ולכן חולצו רק המטא-נתונים: {error}
+medical.dicom.warning.jls-decode	פענוח JPEG-LS נכשל, ולכן חולצו רק המטא-נתונים: {error}
+medical.dicom.warning.jxl-header	לא ניתן לקרוא את הכותרת של JPEG-XL, ולכן חולצו רק המטא-נתונים: {error}
+medical.dicom.warning.jxl-frame	לא ניתן לרנדר מסגרת של JPEG-XL, ולכן חולצו רק המטא-נתונים: {error}
+medical.dicom.warning.j2k-channels	לא ניתן להמיר תמונת JPEG 2000 עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jls-channels	לא ניתן להמיר תמונת JPEG-LS עם {count} רכיבים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.dicom.warning.jxl-channels	לא ניתן להמיר תמונת JPEG-XL עם {count} ערוצים ל-PNG, ולכן חולצו רק המטא-נתונים.
+medical.fhir.default-title	מסמך HL7 FHIR
+medical.fhir.default-title-xml	מסמך XML של HL7 FHIR
+medical.cda.default-title	מסמך בדיקה רפואית ספציפית (HL7 CDA)
+medical.fhir.default-title-docx	מכתב הפניה
+medical.fhir.notice	תצוגה זו היא תמלול מובנה נאמן של נתוני HL7 FHIR, ואינה תומכת בהחלטות לגבי אבחון או טיפול.
+medical.fhir.authenticity	**אותנטיות (Provenance/Signature)**: {provenance} רכיבי Provenance, {signatures} רכיבי חתימה (נחתם על ידי: {signers})
+medical.fhir.patient-heading	פרטי המטופל
+medical.fhir.patient-head	| פריט | תוכן |
+medical.fhir.patient-id	מזהה מטופל
+medical.fhir.patient-name	שם
+medical.fhir.patient-gender	מין
+medical.fhir.patient-birth	תאריך לידה
+medical.fhir.issuer-heading	מנפיקים ואנשי מקצוע
+medical.fhir.issuer-head	| סוג | שם |
+medical.fhir.condition-heading	אבחנות (Condition)
+medical.fhir.condition-head	| אבחנה | קוד | מצב קליני | תחילה/תועד |
+medical.fhir.allergy-heading	אלרגיות והתוויות נגד תרופתיות (AllergyIntolerance)
+medical.fhir.allergy-head	| חומר | סוג | חומרה | מצב קליני |
+medical.fhir.observation-heading	תוצאות בדיקות וממצאים (Observation)
+medical.fhir.observation-head	| פריט | קוד | ערך | תאריך ושעה |
+medical.fhir.medication-heading	מרשמים וטיפול תרופתי (Medication)
+medical.fhir.medication-head	| תרופה | קוד | מינון | סטטוס |
+medical.cda.time	נוצר/בוצע: `{time}`
+medical.cda.observation-heading	פריטי בדיקה ותצפית (Observation)
+medical.cda.observation-head	| פריט | קוד | ערך | יחידה |
+medical.fhir-xml.resources-heading	משאבים במסמך
+medical.fhir-xml.resources-head	| # | סוג משאב | מזהה |
+medical.hl7v2.title	בודק הודעות HL7 v2
+medical.hl7v2.heading	הודעת HL7 v2 ({type})
+medical.hl7v2.control-id	מזהה בקרת הודעה: `{id}`
+medical.hl7v2.segment-count	קטעים: {count}
+medical.hl7v2.segments-heading	קטעים
+medical.hl7v2.segments-head	| # | קטע | שדות עיקריים |
+medical.uke.record.information	מוסד רפואי
+medical.uke.record.common-dental	קבלה כללית (שיניים/הפצה)
+medical.uke.record.common	קבלה כללית
+medical.uke.record.insurer	מבטח
+medical.uke.record.public	הוצאה ציבורית
+medical.uke.record.public-extra	הוצאה ציבורית (תוספת)
+medical.uke.record.eligibility	בדיקת זכאות
+medical.uke.record.visit-date	תאריכי ביקור
+medical.uke.record.copay	השתתפות עצמית
+medical.uke.record.diagnosis	אבחנות
+medical.uke.record.procedure	פעולות רפואיות
+medical.uke.record.medicine	תרופות
+medical.uke.record.material	חומרים ייעודיים
+medical.uke.record.comment	הערות
+medical.uke.record.symptoms	פירוט תסמינים
+medical.uke.record.inpatient	תעריפי בסיס לאשפוז
+medical.uke.record.elderly	טיפול בקשישים
+medical.uke.record.dispensing	הפצת תרופות
+medical.uke.record.claim-total	סך תביעה
+medical.uke.record.reception	מידע על קבלה
+medical.uke.record.other	רשומות אחרות
+medical.uke.sheet-detail	פירוט קבלה
+medical.uke.sheet-summary	סיכום קבלה
+medical.uke.detail.line	שורה
+medical.uke.detail.kind	סוג
+medical.uke.detail.record	רשומה
+medical.uke.detail.receipt-no	מספר קבלה
+medical.uke.detail.main-code	קוד ראשי
+medical.uke.detail.master-name	שם מהטבלה הראשית
+medical.uke.detail.points	נקודות
+medical.uke.detail.count	כמות
+medical.uke.detail.raw	שדות מקוריים...
+medical.uke.summary.facility-code	קוד מוסד
+medical.uke.summary.facility-name	שם המוסד
+medical.uke.summary.billing-month	חודש טיפול
+medical.uke.summary.receipt-no	מספר קבלה
+medical.uke.summary.patient	שם המטופל
+medical.uke.summary.sex	מין
+medical.uke.summary.birth	תאריך לידה
+medical.uke.summary.insurer-no	מספר מבטח
+medical.uke.summary.claimed	נקודות שנתבעו (HO)
+medical.uke.summary.computed	סך נקודות מחושב (SI/IY/TO)
+medical.uke.summary.difference	הפרש
+medical.uke.summary.diseases	אבחנות
+medical.uke.summary.items	שורות פירוט
+medical.uke.summary.total	סך הכול
+medical.uke.summary.go-total	סך נקודות של רשומת GO
+medical.dpc.sheet-detail	פירוט DPC
+medical.dpc.sheet-summary	סיכום DPC
+medical.dpc.summary.patient-id	מזהה נתונים
+medical.dpc.summary.facility-code	קוד מוסד
+medical.dpc.summary.item-count	שורות פירוט
+medical.dpc.summary.points	סך נקודות (נקודות x כמות)
+medical.pii.location.slide	שקופית {no}
+medical.pii.location.notes	הערות הדובר בשקופית {no}
+medical.pii.location.comments	הערות בשקופית {no}
+medical.pii.location.sheet-cell	גיליון {no} (R{row}C{column})
+medical.pii.location.text	טקסט בשקופית {no}
+medical.pii.location.hidden-sheet	גיליון `{name}`
+medical.pii.location.document	מסמך
+medical.pii.location.paragraph	פסקה {no}
+medical.pii.detail.hidden-slide	יש שקופית מוסתרת
+medical.pii.detail.notes	הערות הדובר מכילות טקסט
+medical.pii.detail.comments	יש {count} הערות
+medical.pii.detail.hidden-sheet	יש גיליון עבודה מוסתר
+medical.pii.detail.personal-number	נמצאה מחרוזת בת 12 ספרות בצורת מספר אישי (My Number)
+medical.pii.detail.patient-id	נמצא טקסט עם מזהה מטופל או מספר מבוטח

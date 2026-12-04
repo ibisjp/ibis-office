@@ -8,7 +8,7 @@
 use gpui_kit::*;
 use ibis_doc_model::ShapeId;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 
 /// What a presentation's window keeps.
 #[derive(Clone, Debug, PartialEq)]
@@ -18,7 +18,7 @@ pub(crate) struct KeptView {
 }
 
 #[ibis_office_macros::editor_ext(ViewState)]
-impl SlideEditor {
+impl BaseEditor {
     /// The shown slide and the selected shapes now.
     pub(crate) fn keep_slide_view(&self) -> KeptView {
         KeptView { slide_index: self.presentation().slide_index(self.current_slide).unwrap_or(0), selection: self.selected_ids() }

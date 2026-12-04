@@ -29,7 +29,7 @@ fn screen(kind: Kind, width: f32, touch: bool) -> Scenario {
     let mut s = Scenario::new_document(kind);
     s.size(width, 700.);
     s.update(move |e, _, cx| {
-        e.touch_seen = touch;
+        e.set_touch_seen(touch);
         cx.notify();
     });
     s.settle();
@@ -50,6 +50,7 @@ fn back_buttons(s: &mut Scenario) -> Vec<String> {
 /// presentation.
 fn nt1_hidden() {
     let _probe = buttons::Probe::new();
+    let _mobile = crate::shell::mobile_os::ForcedMobileOs::new(); // K0128: the ＜ is for the mobile systems
     for kind in KINDS {
         for width in [719.0, 400.0] {
             let mut s = screen(kind, width, true);
@@ -63,30 +64,31 @@ fn nt1_hidden() {
 fn nt2_unchanged() {
     let _probe = buttons::Probe::new();
     for kind in KINDS {
-        for (width, touch, expected) in [
-            (720.0, true, vec!["back-to-start", "back-to-start-icon"]),
-            (1200.0, true, vec!["back-to-start", "back-to-start-icon"]),
-            (719.0, false, vec![]),
-            (400.0, false, vec![]),
-            (1200.0, false, vec![]),
-        ] {
+        // K0128: a computer has neither the ＜ nor the icon button, whatever the width and the finger.
+        for (width, touch) in [(720.0, true), (1200.0, true), (719.0, false), (400.0, false), (1200.0, false)] {
             let mut s = screen(kind, width, touch);
-            assert_eq!(back_buttons(&mut s), expected, "{kind:?} at {width} (touch {touch})");
+            assert!(back_buttons(&mut s).is_empty(), "{kind:?} at {width} (touch {touch}): a computer");
+        }
+        // A mobile system: both at 720 and wider.
+        let _mobile = crate::shell::mobile_os::ForcedMobileOs::new();
+        for width in [720.0, 1200.0] {
+            let mut s = screen(kind, width, true);
+            assert_eq!(back_buttons(&mut s), ["back-to-start", "back-to-start-icon"], "{kind:?} at {width}: a mobile system");
         }
     }
 }
 
-/// NT3 (passes now): the ＜ of a narrow touch window works as K0067 made it (on a computer: the start window comes to the front and the file stays
-/// open, so the app has two windows).
+/// NT3: the ＜ of a narrow window of a mobile system works as K0067 made it (the one window shows the start view: the file is closed).
 fn nt3_arrow_works() {
     let _probe = buttons::Probe::new();
+    let _mobile = crate::shell::mobile_os::ForcedMobileOs::new();
     for kind in KINDS {
         let mut s = screen(kind, 719.0, true);
         assert!(back_buttons(&mut s).contains(&"back-to-start".to_string()), "{kind:?}: setup: the ＜");
         buttons::click(&mut s, "back-to-start");
         s.settle();
-        assert_eq!(s.window_count(), 2, "{kind:?}: the start window opened");
-        assert!(s.with(|e, _| e.has_document), "{kind:?}: and the file stays open in its window");
+        assert_eq!(s.window_count(), 1, "{kind:?}: the same window");
+        assert!(!s.with(|e, _| e.has_document), "{kind:?}: shows the start view");
     }
 }
 
@@ -94,6 +96,7 @@ fn nt3_arrow_works() {
 /// the ＜ nor the icon, and the first touch gives the ＜ only.
 fn nt4_follows() {
     let _probe = buttons::Probe::new();
+    let mobile = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = screen(Kind::Document, 1200.0, true);
     assert_eq!(back_buttons(&mut s), ["back-to-start", "back-to-start-icon"], "1200");
     s.size(700.0, 700.0);
@@ -103,14 +106,16 @@ fn nt4_follows() {
     s.settle();
     assert_eq!(back_buttons(&mut s), ["back-to-start", "back-to-start-icon"], "back at 1200");
     drop(s); // two Scenarios cannot be alive together
+    drop(mobile);
+    // K0128: a computer has neither, with a mouse or after the first touch.
     let mut s = screen(Kind::Document, 700.0, false);
     assert!(back_buttons(&mut s).is_empty(), "700 with a mouse: neither");
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();
-    assert_eq!(back_buttons(&mut s), ["back-to-start"], "the first touch: the ＜ only");
+    assert!(back_buttons(&mut s).is_empty(), "the first touch on a computer: still neither");
 }
 
 /// NT5: the ＜ stays where it was (its left edge the same with and without the icon: it is the first button), and the space the icon had is not left
@@ -118,6 +123,7 @@ fn nt4_follows() {
 /// room (how many buttons fit before the row folds) counts one button fewer (`chrome.rs`: `left = 1 + shows_back_to_start + ...`).
 fn nt5_row() {
     let _probe = buttons::Probe::new();
+    let _mobile = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut narrow = screen(Kind::Document, 719.0, true);
     let _ = back_buttons(&mut narrow);
     let arrow_narrow = buttons::bounds("back-to-start").expect("the ＜");

@@ -25,6 +25,7 @@ pub(super) fn decompress(data: &[u8], max_output: usize) -> Result<Vec<u8>, Erro
         || header.compressed_size > data.len() as u64 || !reader.is_decoder_supported() {
         return Err(invalid());
     }
+    // limit-ok: `original_size` was checked against `max_output` just above
     let mut output = vec![0u8; header.original_size as usize];
     reader.read_exact(&mut output).map_err(|_| invalid())?;
     reader.crc_check().map_err(|_| invalid())?;

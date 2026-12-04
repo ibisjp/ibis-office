@@ -49,6 +49,7 @@ fn declare(doc: &Document, id: NodeId, scope: &mut Scope) {
     }
 }
 
+// limit-ok: the tree is one `Document::parse` made (nested at most `MAX_ELEMENT_NESTING` deep)
 fn element(doc: &Document, id: NodeId, parent_scope: &Scope, rendered: &Scope, exclusive: bool, out: &mut String) {
     let own;
     let scope: &Scope = if doc.attributes(id).iter().any(|a| a.name == "xmlns" || a.name.starts_with("xmlns:")) {

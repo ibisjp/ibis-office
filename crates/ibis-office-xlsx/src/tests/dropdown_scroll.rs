@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 use super::SheetSteps;
-use crate::shell::{scenario::Scenario,editor::SlideEditor};
+use crate::shell::{scenario::Scenario,editor::BaseEditor};
 use gpui_kit::*;
 use crate::ext::*;
 fn drag(s:&mut Scenario,handle:ScrollHandle) {
@@ -20,7 +20,7 @@ fn drag(s:&mut Scenario,handle:ScrollHandle) {
     assert!(handle.offset().y<first,"drag continues after another repaint");
     s.dispatch(vec![PlatformInput::MouseUp(MouseUpEvent{position:p,button:MouseButton::Left,click_count:1,..Default::default()})]);
 }
-fn panel(_: &mut SlideEditor,_:&mut Window,_:&mut Context<SlideEditor>)->Option<crate::shell::chrome::SidebarPanel>{
+fn panel(_: &mut BaseEditor,_:&mut Window,_:&mut Context<BaseEditor>)->Option<crate::shell::chrome::SidebarPanel>{
     Some(crate::shell::chrome::SidebarPanel{title:"Scrollbar test".into(),body:gpui_kit::component::v_flex().children((0..100).map(|i|div().h(px(28.)).flex_none().child(format!("Row {i}")))).into_any_element()})
 }
 struct Cleanup;

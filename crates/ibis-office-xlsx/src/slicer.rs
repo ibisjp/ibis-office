@@ -9,14 +9,15 @@ use gpui_kit::*;
 use ibis_doc_model::slicer::{Slicer, SlicerSource, button_at, locate_pivot, locate_table, select_after_click, table_column};
 use ibis_doc_model::{AutoFilter, ColumnFilter, Command, CellRange, ShapeId, ShapeKind, SheetCommand};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(SlicerExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// A press on a slicer shape: a button of it selected (⌘/Ctrl: one more
     /// or less; Shift: a run of them), the header's clear icon, or neither
     /// (`false`: the press is for the shape).
+    // limit-ok: sized by the text, list or cells already held, not by a number read from a file
     pub(crate) fn slicer_press(&mut self, shape: ShapeId, event: &MouseDownEvent, cx: &mut Context<Self>) -> bool {
         let Some(layout) = self.slide_layout() else { return false };
         let Some(sh) = self.slide().shape(shape) else { return false };

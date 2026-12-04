@@ -76,7 +76,7 @@ fn slide_picture(s: &mut Scenario) {
 }
 
 fn slide_clip(s: &mut Scenario) {
-    let path = crate::shell::scenario::repo_root().join("test/editing/clip-test.mp4");
+    let path = crate::shell::scenario::fixture("test/editing/clip-test.mp4");
     let data = std::fs::read(&path).expect("the clip");
     let id = s.update(|e, _, cx| e.insert_clip(&path, data, false, cx));
     select_new(s, id);

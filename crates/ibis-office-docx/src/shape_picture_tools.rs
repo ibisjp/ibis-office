@@ -17,7 +17,7 @@ use ibis_doc_model::{
 };
 
 use crate::shell::chrome::{MenuEntry, MenuId, MenuItem, Menus, Submenu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 // ---------------------------------------------------------------------------
@@ -140,11 +140,11 @@ pub(crate) const TEXT_EFFECT_SHADOWS: &[(&str, Option<&str>)] = &[
 ];
 
 // ---------------------------------------------------------------------------
-// Extension methods on SlideEditor
+// Extension methods on BaseEditor
 // ---------------------------------------------------------------------------
 
 #[ibis_office_macros::editor_ext(ShapePictureTools)]
-impl SlideEditor {
+impl BaseEditor {
     // --- 1. Artistic Effects ---
 
     pub(crate) fn set_docx_picture_artistic_effect(
@@ -749,7 +749,7 @@ impl SlideEditor {
 // Menu Registration
 // ---------------------------------------------------------------------------
 
-pub(crate) fn register_menus(menus: &mut Menus, editor: &SlideEditor) {
+pub(crate) fn register_menus(menus: &mut Menus, editor: &BaseEditor) {
     let has_pic = editor.picture_at_caret().is_some();
     let has_shape = editor.text_box_at_caret().is_some();
 

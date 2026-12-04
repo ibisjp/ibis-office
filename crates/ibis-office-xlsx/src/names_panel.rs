@@ -19,7 +19,7 @@ use super::sheet_ui::parse_reference;
 use crate::shell::chrome::data_table::DataTable;
 use crate::shell::chrome::virtual_table::{TableColumn, TableRow, TableState};
 use crate::shell::chrome::{ActionButtonKind, ActionDefinition, Dropdown, DropdownItem, SidebarPanel, TEXT_SECONDARY, icon};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::shell::icons::Material;
 use crate::shell::palette::rgb;
@@ -78,7 +78,7 @@ fn plain_icon_button(id: impl Into<ElementId>, name: &'static str, tooltip: Shar
 }
 
 #[ibis_office_macros::editor_ext(NamesPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     fn names_panel_state(&self) -> Option<&NamesPanel> {
         self.sheet_state()?.names.as_ref()
     }
@@ -295,7 +295,7 @@ impl SlideEditor {
         if n == 0 {
             return;
         }
-        if let Err(err) = self.document.execute(commands) {
+        if let Err(err) = crate::document_values::CHANGE_NAMES.run(self, commands, cx) {
             log::warn!("deleting the names with errors rejected: {err}");
             return;
         }
@@ -420,7 +420,7 @@ impl SlideEditor {
     // ----- The dialog ----------------------------------------------------------------------------------------
 
     /// Open the dialog: for a new name (`None`) or for the one `edit` names.
-    pub(crate) fn names_open_dialog(&mut self, edit: Option<(String, Option<usize>)>, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn names_open_dialog(&mut self, edit: Option<(String, Option<usize>)>, window: &mut Window, cx: &mut Context<Self>) {
         let row = edit.as_ref().and_then(|k| self.names_find(k));
         if edit.is_some() && row.is_none() {
             return;
@@ -525,7 +525,7 @@ impl SlideEditor {
             }
         }
         commands.push(Command::Sheet(SheetCommand::SetName { name: name.clone(), sheet, formula: Some(target) }));
-        if let Err(err) = self.document.execute(commands) {
+        if let Err(err) = crate::document_values::CHANGE_NAMES.run(self, commands, cx) {
             log::warn!("defining a name rejected: {err}");
             return;
         }
@@ -560,7 +560,7 @@ impl SlideEditor {
 
         // The scope: chosen for a new name and changeable for an edited one (the workbook or one of the sheets).
         let scope_row = {
-            let mut items = vec![DropdownItem::new(text("xlsx.names.scope.book")).checked(new_scope.is_none()).on_select(Rc::new(|e: &mut SlideEditor, _, cx| {
+            let mut items = vec![DropdownItem::new(text("xlsx.names.scope.book")).checked(new_scope.is_none()).on_select(Rc::new(|e: &mut BaseEditor, _, cx| {
                 if let Some(d) = e.names_panel_mut().and_then(|p| p.dialog.as_mut()) {
                     d.scope = None;
                 }
@@ -568,7 +568,7 @@ impl SlideEditor {
             }))];
             let workbook_indexes: Vec<usize> = self.presentation().workbook.as_ref().map(|w| w.sheets.iter().enumerate().filter(|(_, s)| s.slide.is_some()).map(|(i, _)| i).collect()).unwrap_or_default();
             for (i, sheet) in workbook_indexes.into_iter().zip(sheet_names.iter()) {
-                items.push(DropdownItem::new(sheet.clone()).checked(new_scope == Some(i)).on_select(Rc::new(move |e: &mut SlideEditor, _, cx| {
+                items.push(DropdownItem::new(sheet.clone()).checked(new_scope == Some(i)).on_select(Rc::new(move |e: &mut BaseEditor, _, cx| {
                     if let Some(d) = e.names_panel_mut().and_then(|p| p.dialog.as_mut()) {
                         d.scope = Some(i);
                     }
@@ -576,10 +576,7 @@ impl SlideEditor {
                 })));
             }
             let current = self.scope_label(new_scope);
-            v_flex()
-                .gap_1()
-                .child(label("xlsx.names.dialog.scope"))
-                .child(Dropdown::new("names-dialog-scope", current, items, &owner).fill_width())
+            crate::shell::chrome::dropdown_row(text("xlsx.names.dialog.scope"), Dropdown::new("names-dialog-scope", current, items, &owner).fill_width())
         };
 
         // LAMBDA: its parameters, as chips.
@@ -660,7 +657,7 @@ impl SlideEditor {
 
         // The filter menu.
         let toggle = |f: Rc<dyn Fn(&mut NameFilter)>| -> crate::shell::chrome::Handler {
-            Rc::new(move |e: &mut SlideEditor, _, cx| {
+            Rc::new(move |e: &mut BaseEditor, _, cx| {
                 if let Some(p) = e.names_panel_mut() {
                     f(&mut p.filter);
                 }
@@ -699,19 +696,19 @@ impl SlideEditor {
         // The "more" menu.
         let cell = self.current_cell().map(|(c, r)| ibis_doc_model::cell_name(c, r)).unwrap_or_default();
         let more_items: Vec<DropdownItem> = vec![
-            DropdownItem::new(format("xlsx.names.menu.paste", &[("n", &shown.len().to_string()), ("cell", &cell)])).icon("content_paste").on_select(Rc::new(|e: &mut SlideEditor, _, cx| e.names_paste_list(cx))),
-            DropdownItem::new(text("xlsx.names.menu.copy")).icon("content_copy").on_select(Rc::new(|e: &mut SlideEditor, _, cx| e.names_copy_tsv(cx))),
-            DropdownItem::new(text("xlsx.names.menu.create-from-selection")).icon("table_chart").on_select(Rc::new(|e: &mut SlideEditor, _, cx| {
+            DropdownItem::new(format("xlsx.names.menu.paste", &[("n", &shown.len().to_string()), ("cell", &cell)])).icon("content_paste").on_select(Rc::new(|e: &mut BaseEditor, _, cx| e.names_paste_list(cx))),
+            DropdownItem::new(text("xlsx.names.menu.copy")).icon("content_copy").on_select(Rc::new(|e: &mut BaseEditor, _, cx| e.names_copy_tsv(cx))),
+            DropdownItem::new(text("xlsx.names.menu.create-from-selection")).icon("table_chart").on_select(Rc::new(|e: &mut BaseEditor, _, cx| {
                 e.create_names_from_selection(true, false, cx);
             })),
-            DropdownItem::new(text("xlsx.names.menu.create-left")).icon("view_column").on_select(Rc::new(|e: &mut SlideEditor, _, cx| {
+            DropdownItem::new(text("xlsx.names.menu.create-left")).icon("view_column").on_select(Rc::new(|e: &mut BaseEditor, _, cx| {
                 e.create_names_from_selection(false, true, cx);
             })),
-            DropdownItem::new(text("xlsx.names.menu.create-both")).icon("grid_view").on_select(Rc::new(|e: &mut SlideEditor, _, cx| {
+            DropdownItem::new(text("xlsx.names.menu.create-both")).icon("grid_view").on_select(Rc::new(|e: &mut BaseEditor, _, cx| {
                 e.create_names_from_selection(true, true, cx);
             })),
             {
-                let mut item = DropdownItem::new(format("xlsx.names.menu.delete-errors", &[("n", &error_count.to_string())])).icon("delete_sweep").on_select(Rc::new(|e: &mut SlideEditor, _, cx| e.names_delete_errors(cx)));
+                let mut item = DropdownItem::new(format("xlsx.names.menu.delete-errors", &[("n", &error_count.to_string())])).icon("delete_sweep").on_select(Rc::new(|e: &mut BaseEditor, _, cx| e.names_delete_errors(cx)));
                 item.disabled = error_count == 0;
                 item
             },
@@ -721,13 +718,7 @@ impl SlideEditor {
 
         // The count and the tags of the filter.
         let count = if shown.len() == all.len() { format("xlsx.names.count", &[("total", &all.len().to_string())]) } else { format("xlsx.names.count-filtered", &[("total", &all.len().to_string()), ("shown", &shown.len().to_string())]) };
-        let top = h_flex()
-            .w_full()
-            .gap_1()
-            .items_center()
-            .child(div().flex_1().min_w_0().child(crate::shell::chrome::text_field(&search).full_width()))
-            .child(filter_menu)
-            .child(more_menu);
+        let top = crate::shell::chrome::control_action_row("", crate::shell::chrome::text_field(&search).full_width(), [filter_menu, more_menu]);
         let counts = h_flex()
             .w_full()
             .items_center()
@@ -737,7 +728,7 @@ impl SlideEditor {
 
         // The table: the heading row stays, only the rows in view are made.
         let pressed = |column: SortColumn| -> crate::shell::chrome::Handler {
-            Rc::new(move |e: &mut SlideEditor, _, cx| {
+            Rc::new(move |e: &mut BaseEditor, _, cx| {
                 if let Some(p) = e.names_panel_mut() {
                     p.sort = p.sort.pressed(column);
                 }

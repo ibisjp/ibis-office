@@ -13,7 +13,7 @@ use ibis_doc_model::{Command, Presentation, SheetCommand, SlideId};
 
 use crate::ext::*;
 use crate::shell::chrome::MenuEntry;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use gpui_kit::*;
 
@@ -88,6 +88,7 @@ pub(crate) const GREYED_MENU_IDS: &[&str] = &[
 
 /// Greys the lines of `GREYED_MENU_IDS` in `entries` (every level of the submenus).
 pub(crate) fn grey_for_group(entries: &mut [MenuEntry]) {
+    // limit-ok: the menu tree is built by this program: a few levels deep
     fn grey(entries: &mut [MenuEntry], all: bool) {
         for entry in entries {
             match entry {
@@ -137,6 +138,7 @@ fn for_sheet(command: &SheetCommand, to: SlideId) -> Option<SheetCommand> {
 
 /// What the commands of the present sheet become with the group: each one, then its copy for each other sheet of the group. `Err` when one of them
 /// cannot be done on several sheets.
+// limit-ok: sized by the text, list or cells already held, not by a number read from a file
 pub(crate) fn spread(commands: Vec<Command>, present: SlideId, group: &[SlideId]) -> Result<Vec<Command>, ()> {
     let mut out = Vec::with_capacity(commands.len() * group.len());
     for command in commands {
@@ -176,7 +178,7 @@ pub(crate) fn sheet_target(command: &SheetCommand) -> Option<SlideId> {
 }
 
 #[ibis_office_macros::editor_ext(SheetGroup)]
-impl SlideEditor {
+impl BaseEditor {
     /// The sheets that are not hidden, in the order of the tabs.
     fn visible_sheet_ids(&self) -> Vec<SlideId> {
         let wb = self.presentation().workbook.as_deref();

@@ -14,7 +14,7 @@ use ibis_doc_model::flow::{FlowDocument, FlowRunKind, Ligatures, NumberForm, Num
 use ibis_doc_model::{FlowPos, Placeholder, ShapeKind};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -193,7 +193,7 @@ pub(crate) struct DocCompatibilityState {
 }
 
 #[ibis_office_macros::editor_ext(CompatibilityPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// 互換性チェックパネルを開く
     pub fn open_doc_compatibility_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}

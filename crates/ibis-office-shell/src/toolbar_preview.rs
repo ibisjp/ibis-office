@@ -17,7 +17,7 @@ use gpui_kit::*;
 use crate::chrome::data_table::{REORDER_MOVE_MS, lifted_row_shadow, reorder_ease};
 use crate::chrome::{APP_BG, TOOLBAR_BG, ToolButton, ToolItem, tool_item};
 use crate::i18n::text;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::palette::rgb;
 
 pub(crate) const BAR_HEIGHT: f32 = 36.;
@@ -130,7 +130,7 @@ impl Preview {
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     fn preview_state(&mut self) -> Option<&mut crate::toolbar_customize::ToolbarCustomize> {
         self.settings.as_mut().and_then(|s| s.customize.as_mut())
     }
@@ -218,7 +218,7 @@ impl SlideEditor {
     }
 
     /// The preview: the locked buttons, then the order's buttons (each held by the pointer to be moved).
-    pub(crate) fn customize_preview(&self, order: &[String], editor: &WeakEntity<SlideEditor>) -> AnyElement {
+    pub(crate) fn customize_preview(&self, order: &[String], editor: &WeakEntity<BaseEditor>) -> AnyElement {
         let Some(c) = self.settings.as_ref().and_then(|s| s.customize.as_ref()) else { return div().into_any_element() };
         let mut entries = c.preview_entries(order);
         // What does not fit goes to ︙, as in the real toolbar.

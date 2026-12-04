@@ -150,6 +150,8 @@ pub struct Document<B> {
 }
 
 pub struct Page<'a> {
+    /// The document of a binder the page is of (0, 1, ..) in the binder's order; 0 for a document that is a file of its own.
+    pub document: usize,
     pub width: u32,
     pub height: u32,
     pub objects: Vec<PageObject<'a>>,
@@ -222,6 +224,10 @@ impl<B: AsRef<[u8]>> Document<B> {
         let mut pages = Vec::new();
         let mut position = (0, 0);
         let mut object_count = 0;
+        let mut binder = false;
+        // The index of the document the pages come from: 0 for a document, the position among the binder's documents for a binder.
+        let mut document = 0usize;
+        let mut documents = 0usize;
         while !input.is_empty() {
             let record = element(&mut input)?;
             if record.class != 0x60 || record.tag != 2 {
@@ -242,9 +248,28 @@ impl<B: AsRef<[u8]>> Document<B> {
                 return Err(Error::Invalid);
             }
             parents.truncate(depth);
-            match (parents.as_slice(), kind) {
-                ([], 0xc014) => return Err(Error::Binder),
-                ([], kind) if kind != 0xc013 => return Err(Error::Invalid),
+            if parents.is_empty() {
+                match kind {
+                    0xc013 => {}
+                    0xc014 => binder = true,
+                    _ => return Err(Error::Invalid),
+                }
+            }
+            // A binder holds its documents one by one under `0xc014 > 0x1401 > 0x1402`; each is a document as a file of its own is (`0xc013 > 0x1303 > 0x1301 > 0x1302`),
+            // so below its `0xc013` the records are read as a document's (`tail`).
+            let tail: &[i64] = if binder {
+                match parents.as_slice() {
+                    [0xc014, 0x1401, 0x1402, rest @ ..] => rest,
+                    _ => &[],
+                }
+            } else {
+                parents.as_slice()
+            };
+            if binder && parents.as_slice() == [0xc014, 0x1401, 0x1402] && kind == 0xc013 {
+                document = documents;
+                documents += 1;
+            }
+            match (tail, kind) {
                 ([0xc013, 0x1303], 0x1301) => {
                     if pages.len() == MAX_PAGES {
                         return Err(Error::Limit);
@@ -253,6 +278,7 @@ impl<B: AsRef<[u8]>> Document<B> {
                     let width = dimension(&mut dimensions)?;
                     let height = dimension(&mut dimensions)?;
                     pages.push(Page {
+                        document,
                         width,
                         height,
                         objects: Vec::new(),
@@ -310,7 +336,8 @@ impl<B: AsRef<[u8]>> Document<B> {
             parents.push(kind);
         }
         if pages.is_empty() {
-            return Err(Error::Invalid);
+            // A binder with no page of any document has nothing to show.
+            return Err(if binder { Error::Binder } else { Error::Invalid });
         }
         Ok(pages)
     }
@@ -388,4 +415,74 @@ fn decode_drawing(body: &[u8]) -> Result<Drawing<'_>> {
         Cow::Borrowed(data)
     };
     Ok(Drawing { kind, bytes })
+}
+
+/// #254: the property tree of a binder, built by hand (no sample file needed): the pages of its documents are read in the binder's order.
+#[cfg(test)]
+mod binder_tests {
+    use super::*;
+
+    fn tlv(id: u8, value: &[u8]) -> Vec<u8> {
+        assert!(value.len() < 128);
+        [&[id, value.len() as u8][..], value].concat()
+    }
+
+    /// A record of the property tree: its depth, its kind and its fields.
+    fn record(depth: u8, kind: u16, fields: &[u8]) -> Vec<u8> {
+        let kind = [0, (kind >> 8) as u8, kind as u8];
+        tlv(0x62, &[tlv(0x80, &[depth]), tlv(0x62, &kind), fields.to_vec()].concat())
+    }
+
+    /// The size field of a page (hundredths of a millimetre).
+    fn size(width: u16, height: u16) -> Vec<u8> {
+        tlv(0x85, &[&[2][..], &width.to_be_bytes(), &[2], &height.to_be_bytes()].concat())
+    }
+
+    fn page(depth: u8, width: u16, height: u16) -> Vec<u8> {
+        [record(depth, 0x1301, &size(width, height)), record(depth + 1, 0x1302, &[])].concat()
+    }
+
+    fn document_with(properties: Vec<u8>) -> Document<Vec<u8>> {
+        Document { storage: Vec::new(), entries: Vec::new(), body_end: 0, properties }
+    }
+
+    #[test]
+    fn k254_the_pages_of_a_binders_documents_come_in_the_binders_order() {
+        let properties = [
+            record(0, 0xc014, &[]),
+            record(1, 0x1401, &[]),
+            record(2, 0x1402, &[]),
+            record(3, 0xc013, &[]),
+            record(4, 0x1303, &[]),
+            page(5, 21000, 29700),
+            record(4, 0x1304, &[]),
+            record(2, 0x1402, &[]),
+            record(3, 0xc013, &[]),
+            record(4, 0x1303, &[]),
+            page(5, 29700, 21000),
+            page(5, 10000, 20000),
+            record(1, 0x1304, &[]),
+        ]
+        .concat();
+        let document = document_with(properties);
+        let pages = document.pages().unwrap();
+        assert_eq!(pages.iter().map(|p| (p.document, p.width, p.height)).collect::<Vec<_>>(), [(0, 21000, 29700), (1, 29700, 21000), (1, 10000, 20000)]);
+    }
+
+    #[test]
+    fn k254_a_document_of_its_own_is_document_zero() {
+        let properties = [record(0, 0xc013, &[]), record(1, 0x1303, &[]), page(2, 21000, 29700)].concat();
+        let document = document_with(properties);
+        let pages = document.pages().unwrap();
+        assert_eq!(pages.iter().map(|p| p.document).collect::<Vec<_>>(), [0]);
+    }
+
+    #[test]
+    fn k254_a_binder_with_no_page_is_the_binder_error() {
+        let empty = [record(0, 0xc014, &[]), record(1, 0x1401, &[]), record(2, 0x1402, &[]), record(3, 0xc013, &[]), record(4, 0x1303, &[])].concat();
+        assert_eq!(document_with(empty).pages().err(), Some(Error::Binder));
+        assert_eq!(document_with(record(0, 0xc014, &[])).pages().err(), Some(Error::Binder));
+        // a document with no page is still the invalid error
+        assert_eq!(document_with([record(0, 0xc013, &[]), record(1, 0x1303, &[])].concat()).pages().err(), Some(Error::Invalid));
+    }
 }

@@ -276,6 +276,7 @@ pub fn register(l: &mut HashMap<&'static str, Value>) {
         let mut rows = vec![t.columns.iter().map(|c| Value::text(c)).collect::<Vec<_>>()];
         rows.extend(t.rows.iter().cloned());
         let n = t.columns.len();
+        // limit-ok: one for each column or row of a table that is in memory
         Ok(make((1..=n).map(|i| format!("Column{i}")).collect(), vec![any_ty(); n], rows))
     });
     reg(l, "Table.SelectRows", 2, 2, |it, a| {
@@ -534,9 +535,11 @@ pub fn register(l: &mut HashMap<&'static str, Value>) {
         };
         let w = cols.len();
         let rows = rows.into_iter().map(|mut r| {
+            // limit-ok: one for each column or row of a table that is in memory
             r.resize(w, Value::Null);
             r
         });
+        // limit-ok: one for each column or row of a table that is in memory
         Ok(make(cols, vec![any_ty(); w], rows.collect()))
     });
     reg(l, "Table.FromRecords", 1, 2, |it, a| {
@@ -563,6 +566,7 @@ pub fn register(l: &mut HashMap<&'static str, Value>) {
             rows.push(row);
         }
         let n = cols.len();
+        // limit-ok: one for each column or row of a table that is in memory
         Ok(make(cols, vec![any_ty(); n], rows))
     });
     reg(l, "Table.FromColumns", 1, 2, |it, a| {
@@ -574,6 +578,7 @@ pub fn register(l: &mut HashMap<&'static str, Value>) {
         };
         let rows = (0..h).map(|r| cs.iter().map(|c| c.get(r).cloned().unwrap_or(Value::Null)).collect()).collect();
         let n = cols.len();
+        // limit-ok: one for each column or row of a table that is in memory
         Ok(make(cols, vec![any_ty(); n], rows))
     });
     reg(l, "Table.FromList", 1, 4, |it, a| {

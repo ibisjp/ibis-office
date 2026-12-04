@@ -28,7 +28,7 @@ pub struct Rc4 {
 
 impl Rc4 {
     pub fn new(key: &[u8]) -> Self {
-        let mut s = [0u8; 256];
+        let mut s = [0u8; 256]; // limit-ok: a fixed array of 256 bytes
         for (k, v) in s.iter_mut().enumerate() {
             *v = k as u8;
         }
@@ -125,10 +125,10 @@ pub fn parse_rc4(info: &[u8]) -> Result<Rc4Params, DecryptError> {
             let hash_id = u32_at(header, 12).ok_or_else(|| damaged("algIDHash"))?;
             // 0x6801 RC4; 0x8004 SHA-1 (0 means the default, SHA-1).
             if alg_id != 0x6801 && alg_id != 0 {
-                return Err(DecryptError::Unsupported(format!("暗号 0x{alg_id:04x}")));
+                return Err(DecryptError::Unsupported(format!("cipher 0x{alg_id:04x}")));
             }
             if hash_id != 0x8004 && hash_id != 0 {
-                return Err(DecryptError::Unsupported(format!("ハッシュ 0x{hash_id:04x}")));
+                return Err(DecryptError::Unsupported(format!("hash 0x{hash_id:04x}")));
             }
             let mut key_bits = u32_at(header, 16).ok_or_else(|| damaged("keySize"))?;
             if key_bits == 0 {
@@ -148,7 +148,7 @@ pub fn parse_rc4(info: &[u8]) -> Result<Rc4Params, DecryptError> {
             }
             Ok(Rc4Params { method: Rc4Method::CryptoApi, salt, encrypted_verifier, encrypted_verifier_hash, key_bits })
         }
-        _ => Err(DecryptError::Unsupported(format!("暗号化のバージョン {major}.{minor}"))),
+        _ => Err(DecryptError::Unsupported(format!("encryption version {major}.{minor}"))),
     }
 }
 
@@ -190,6 +190,7 @@ impl Rc4Keys {
             Rc4Method::Standard => {
                 let h0 = md5(&[&pw]);
                 // The first 5 bytes of the hash and the salt, 16 times, hashed again.
+                // limit-ok: (5 + 16) * 16 bytes, constants of the format
                 let mut data = Vec::with_capacity((5 + 16) * 16);
                 for _ in 0..16 {
                     data.extend_from_slice(&h0[..5]);

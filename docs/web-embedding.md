@@ -16,13 +16,13 @@ This page, in order:
 
 The quickest way is `npm install @ibisjp/ibis-office` (see [Install from npm](#install-from-npm)). The same files are also attached to every release as an archive.
 
-Every release carries the browser version as an archive. The browser version of [v0.8.10](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.10) is these three files:
+Every release carries the browser version as an archive. The browser version of [v0.8.11](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.11) is these three files:
 
 | File | What it is |
 |---|---|
-| [`ibisOffice-0.8.10-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Web.zip) | The browser version |
-| [`ibisOffice-0.8.10-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Web.zip.sha256) | SHA-256 of the archive |
-| [`ibisOffice-0.8.10-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Web.files.sha256) | SHA-256 of each file inside the archive, by path |
+| [`ibisOffice-0.8.11-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip) | The browser version |
+| [`ibisOffice-0.8.11-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip.sha256) | SHA-256 of the archive |
+| [`ibisOffice-0.8.11-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.files.sha256) | SHA-256 of each file inside the archive, by path |
 
 The files of a version are at `https://github.com/ibisjp/ibis-office/releases/download/v<version>/<file>`. A release's files do not change once it is published.
 
@@ -75,10 +75,10 @@ The archive is the folder to serve, starting at its top:
 Put the unzipped folder anywhere your web server serves static files, and **serve it as it is** (do not rename or move files inside it). A folder per version is the simplest layout:
 
 ```text
-/ibisoffice/0.8.10/index.html
-/ibisoffice/0.8.10/main.js
-/ibisoffice/0.8.10/ibisoffice-host.js
-/ibisoffice/0.8.10/pkg/ibis_office_app_bg.wasm
+/ibisoffice/0.8.11/index.html
+/ibisoffice/0.8.11/main.js
+/ibisoffice/0.8.11/ibisoffice-host.js
+/ibisoffice/0.8.11/pkg/ibis_office_app_bg.wasm
 ...
 ```
 
@@ -108,15 +108,15 @@ If a transition sound or a font cannot be fetched, the editor goes on without it
 
 ### The smallest page that opens a document
 
-Your page puts the editor in an `iframe`, connects with `attachIframe` and gives the document to `load`. Here the page's server keeps files under `/api/files/42` (an example; any storage works) and the editor is served under `/ibisoffice/0.8.10/`:
+Your page puts the editor in an `iframe`, connects with `attachIframe` and gives the document to `load`. Here the page's server keeps files under `/api/files/42` (an example; any storage works) and the editor is served under `/ibisoffice/0.8.11/`:
 
 ```html
 <!doctype html>
 <meta charset="utf-8">
-<iframe id="office" src="/ibisoffice/0.8.10/index.html?host=1"
+<iframe id="office" src="/ibisoffice/0.8.11/index.html?host=1"
         style="width:100%; height:100vh; border:0"></iframe>
 <script type="module">
-  import { attachIframe } from '/ibisoffice/0.8.10/ibisoffice-host.js';
+  import { attachIframe } from '/ibisoffice/0.8.11/ibisoffice-host.js';
 
   const handle = await attachIframe(document.getElementById('office'), {
     options: { locale: 'en', user: { name: 'Taro Yamada' }, ui: { closeButton: true, startWindow: false } },
@@ -161,6 +161,7 @@ The `options` of `attachIframe` (`IbisOfficeOptions`). An item left out takes it
 | `ui.fontSetupPrompt` | boolean | `true` | Lead the user to the fonts that can be downloaded (the セットアップ dialog that opens by itself at the first start, and Help > セットアップ). | `ui: { fontSetupPrompt: false }` |
 | `ui.startWindow` | boolean | `true` | `false`: no start view while there is no document (the window is blank until `load`), and no start window item in the menus. | `ui: { startWindow: false }` |
 | `features.localFiles` | boolean | `true` | Show Open from the user's own computer and Save as a download. | `features: { localFiles: false }` |
+| `features.exportDestination` | `'both'` \| `'host'` \| `'local'` | from `localFiles` | Where an export and a conversion go: `'host'` the host's storage only (the file window without 「ローカルに保存」), `'local'` the user's computer only (a download, no file window), `'both'` the file window with 「ローカルに保存」. Not given: `localFiles` on is `'both'`, off is `'host'`. A host without `saveFileAs` gets a download. File > Make a copy and the Download button do not follow it. | `features: { exportDestination: 'host' }` |
 | `features.print` | boolean | `true` | Printing. The bridge gives a default `printPdf` (the PDF opens in a new tab); `false` turns printing off. | `features: { print: false }` |
 | `features.export` | boolean \| string[] | `true` (all formats) | Export (saved to your storage with `saveFileAs`). `false`: none. An array: only those formats. | `features: { export: ['pdf'] }` |
 | `features.openLinks` | boolean | `true` | Opening links to the outside (through your `openUrl`). `false`: off. | `features: { openLinks: false }` |
@@ -218,6 +219,9 @@ Each one is optional and returns a `Promise`. A failure is `{ ok: false, reason,
 | `addRecentFile` | A file was opened or saved under a new name. Called only when you also gave `getFileLocation`; the same `url` is not listed twice. | `{ name, url }` | `{ ok: true }` |
 | `openUrl` | A link in a document, or Help > source code. You open a new tab and check the address (only `https:`, `http:` and `mailto:` are passed). | `{ url }` | `{ ok: true }` |
 | `printPdf` | Print. ibisOffice makes the PDF and hands it over. Without it the bridge opens the PDF in a new tab (off with `features.print: false`). | `{ name, bytes, tab }` (`tab`: the tab opened at the click, or `null`) | `{ ok: true }` |
+| `beforeLocalSave` | Asked before a file is downloaded to the user's own computer (a save or an export that is not for your storage). `ok` lets it be downloaded; a failure, a rejection, a throw, a time-out or any other answer writes nothing and shows the user your `message`. Without it the file is downloaded as before. See [below](#before-a-file-is-downloaded-beforelocalsave). | `{ name, kind: 'save' \| 'export' }` | `{ ok: true }` |
+| `aiGetStatus` | The AI Assistant: whether this user may use it, and how it is shown. The host stands in for the AI service (you decide who may use it, and call your own fixed AI API; the user chooses nothing and the browser holds no key). Without this and `aiStreamChat`, no AI Assistant is shown. | none | `{ ok: true, enabled, label?, destination?, limits?: { maxChars? } }` |
+| `aiStreamChat` | The AI Assistant: ask the AI and give the answer as events. Not a promise of one answer: `onEvent` is given `{ type: 'text', text }`, `{ type: 'tool_call', index, id?, name?, args? }` (pieces of a tool call; `args` is a piece of JSON text), then one `{ type: 'done' }` or `{ type: 'error', code: 'disabled' \| 'limit' \| 'unauthorized' \| 'unavailable' \| 'other', message }`. `signal` is aborted when the user stops: close your connection and give no more events. | `(request: { system, messages: [{ role: 'user' \| 'assistant' \| 'tool', text, calls?: [{ id, name, args }], callId?, toolName? }], tools?: [{ name, description, parameters }] }, onEvent, signal)` | `Promise<void>` (ends when the answer has) |
 
 The shapes of folders and files in `listFolder` (`HostFolder`, `HostFileEntry`, `rootKind`) are in `ibisoffice-host.d.ts`.
 
@@ -286,7 +290,12 @@ window.addEventListener('ibisoffice:close', () => { /* close the preview */ });
 window.addEventListener('ibisoffice:download', (e) => {
   const { name, bytes, blob } = e.detail; // name: file name, bytes: Uint8Array, blob: Blob
 });
+window.addEventListener('ibisoffice:open-failed', (e) => {
+  const { name, error } = e.detail; // the document you gave `run()` could not be opened: its name and the reason
+});
 ```
+
+`open-failed` is sent once for each document that could not be read (listen before the page starts to catch the first one). It needs no `unsafe-eval` in the Content-Security-Policy: the page uses only `'wasm-unsafe-eval'`.
 
 `download` carries the document **as it is now** (with the edits), in its own format (the same bytes as File > Save would write).
 
@@ -301,6 +310,7 @@ window.addEventListener('message', (e) => {
   if (m?.source !== 'ibisoffice') return;
   if (m.type === 'close') { /* … */ }
   if (m.type === 'download') { /* m.name: string, m.bytes: ArrayBuffer */ }
+  if (m.type === 'open-failed') { /* m.name: string, m.error: string */ }
 });
 ```
 
@@ -331,12 +341,28 @@ same names in one folder (for example `src/office/vendor/`). Do not edit them; w
   1000 at a time). `saveFile` makes 保存 work; without a bound document it asks where. `renameFile` and `getFileLocation` fill the menu at the file
   name. `openUrl` opens the links. `printPdf` is given by the bridge unless `features.print` is false. A failure is `{ ok: false, reason, message? }`;
   the reasons are `locked`, `conflict`, `readOnly`, `noPermission`, `notFound`, `exists`, `tooLarge`, `unauthorized`, `network`, `other`.
-- The Web version's ファイル > コピーの保存 downloads the copy at once.
+- The Web version's ファイル > コピーの保存 downloads the copy at once (after `beforeLocalSave` when you gave it).
 - ibisOffice never opens a link itself: a link in a document goes to `openUrl` (only `https:`, `http:` and `mailto:` are passed, and the host
   checks again). It reads and writes no cookie or `sessionStorage` of the page and, of `localStorage`, only the file window's size and its splitter's place
   (`ibisOffice.dialog.host-file.*`); its other settings are kept in memory while a host is there, and registers no Service Worker. `scripts/check-web-sources.py` checks this in the sources and in the built files.
 - `?view=1`, `?menuBar=0`, `?toolBar=0`, `?close=1`, `?download=1`, `?fd=0`, `?origin=` and the events above stay as they were. Options given
   to `attachIframe` win over the same ones of the address.
+
+### Before a file is downloaded (`beforeLocalSave`)
+
+With the file window's 「ローカルに保存」 (`features.localFiles`), ibisOffice downloads the file itself inside the iframe; the host never sees it (the Download button is different: it gives you the `download` event). To know about and to stop the downloads, give `beforeLocalSave`:
+
+```ts
+beforeLocalSave?(req: { name: string; kind: 'save' | 'export' }): Promise<{ ok: true } | HostFailure>;
+```
+
+- **When**: once for each file that would be downloaded, before anything is written. `name` is the name the file will have (with its extension, as the user typed it). `kind` is `'save'` for the document itself (保存 as a download, コピーを作成) and `'export'` for another format of it (PDF, images, CSV, TSV, HTML, JTD to docx or html).
+- **`{ ok: true }`**: the file is downloaded, as before.
+- **A failure (`{ ok: false, reason, message? }`), a rejection, a throw, no answer within 60 seconds, or any other answer**: nothing is written. The status bar shows your `message`, or a standard sentence when there is none. The file window stays open, so the user can save to your storage instead.
+- **Not called for**: the Download button (the `download` event; you already have the file), printing (nothing is saved), saves to your storage (`saveFile`, `saveFileAs`), and what `features.localFiles: false` or `features.export` does not allow (those never reach a download).
+- **One question at a time**: while you have not answered, another save or export is not started.
+- **Without it**, or with no host, the file is downloaded as before.
+- With the iframe on another origin the call goes through the `MessagePort` as the other functions do (the arguments are plain values).
 
 ## Pinning a version
 

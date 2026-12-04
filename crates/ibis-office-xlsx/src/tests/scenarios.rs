@@ -18,6 +18,8 @@ mod issue154_compat_notice;
 mod dropdown_scroll;
 #[path = "auto_width.rs"]
 mod auto_width;
+#[path = "k0121_f.rs"]
+mod k0121_f;
 #[path = "note_box.rs"]
 mod note_box;
 #[path = "wrap_row_fit.rs"]
@@ -247,6 +249,8 @@ impl SheetSteps for Scenario {
 #[path="k0020_enter_mode_clauses.rs"] mod k0020_enter_mode_clauses;
 #[path = "issue291_outline_design.rs"]
 mod issue291_outline_design;
+#[path = "k0113_outline_hit.rs"]
+mod k0113_outline_hit;
 #[path="k0044_bar_clause.rs"] mod k0044_bar_clause;
 #[path="k0032_chart_menu.rs"] mod k0032_chart_menu;
 #[path="issue157_fonts_late.rs"] mod issue157_fonts_late;
@@ -256,9 +260,12 @@ mod issue291_outline_design;
 #[path="issue240_fullwidth.rs"] mod issue240_fullwidth;
 #[path="copy_outline.rs"] mod copy_outline;
 #[path="k0035_insert_drag.rs"] mod k0035_insert_drag;
+#[path="k0129_rtl_sheet.rs"] mod k0129_rtl_sheet;
 #[path="issue145_sheet_view.rs"] mod issue145_sheet_view;
 #[path="issue300_caches.rs"] mod issue300_caches;
 #[path="issue195_active_tab.rs"] mod issue195_active_tab;
+#[path="issue367_chart_range.rs"] mod issue367_chart_range;
+#[path="issue330_touch_shape.rs"] mod issue330_touch_shape;
 #[path="issue214_active_tab.rs"] mod issue214_active_tab;
 #[path="issue186_drag_autoscroll.rs"] mod issue186_drag_autoscroll;
 #[path="issue273_limited_grid.rs"] mod issue273_limited_grid;
@@ -293,6 +300,12 @@ mod issue291_outline_design;
 #[path="issue96_hidden_group_box.rs"] mod issue96_hidden_group_box;
 #[path="dropdown_position_20261106.rs"] mod dropdown_position_20261106;
 #[path="issue303_table_rows.rs"] mod issue303_table_rows;
+#[path="issue290_theme.rs"] mod issue290_theme;
+#[path="issue345_at.rs"] mod issue345_at;
+#[path="k0148_panels.rs"] mod k0148_panels;
+#[path="issue284_array_list.rs"] mod issue284_array_list;
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+#[path="issue263_sql.rs"] mod issue263_sql;
 /// The scenarios of requirements not yet met (listed apart; `--ignored`).
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     let mut v = issue291_outline_design::ignored();
@@ -331,6 +344,23 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::k0035_esc_cancels_the_drag",k0035_insert_drag::esc_during_the_drag_cancels_it),
         ("xlsx::k0035_line_and_text_box",k0035_insert_drag::a_line_and_a_text_box_use_the_mode_too),
         ("xlsx::k0035_three_screens_one_component",k0035_insert_drag::the_three_screens_use_the_same_component),
+        ("xlsx::k0129_rtl_click_lands_on_the_cell_shown",k0129_rtl_sheet::a_click_lands_on_the_cell_shown_there),
+        ("xlsx::k0129_rtl_row_headers_at_the_right",k0129_rtl_sheet::the_row_headers_are_at_the_right),
+        ("xlsx::k0129_rtl_column_width_by_left_edge",k0129_rtl_sheet::a_columns_width_is_dragged_by_its_left_edge),
+        ("xlsx::k0129_rtl_arrow_keys_follow_screen",k0129_rtl_sheet::the_arrow_keys_follow_the_screen),
+        ("xlsx::k0129_rtl_shape_shown_and_dragged_where_pointer_is",k0129_rtl_sheet::a_shape_is_shown_and_dragged_where_the_pointer_is),
+        ("xlsx::k0129_rtl_control_ltr_shape_drag",k0129_rtl_sheet::control_a_shape_of_a_left_to_right_sheet_is_dragged_with_the_pointer),
+        ("xlsx::k0129_rtl_resize_handle_moves_its_edge",k0129_rtl_sheet::a_resize_handle_moves_the_edge_it_is_on),
+        ("xlsx::k0129_rtl_drag_past_left_edge_goes_on",k0129_rtl_sheet::a_drag_past_the_left_edge_goes_on_to_later_columns),
+        ("xlsx::k0129_rtl_direction_is_the_sheets_and_undoable",k0129_rtl_sheet::the_direction_belongs_to_the_sheet_and_is_one_step_of_undo),
+        ("xlsx::k0129_rtl_column_scrolled_into_view",k0129_rtl_sheet::a_column_is_scrolled_into_view_in_a_right_to_left_sheet),
+        ("xlsx::k0129_rtl_stays_turned_at_other_zoom_levels",k0129_rtl_sheet::a_right_to_left_sheet_stays_turned_at_other_zoom_levels),
+        ("xlsx::k0129_rtl_frozen_columns_stay_at_the_right",k0129_rtl_sheet::the_frozen_columns_of_a_right_to_left_sheet_stay_at_the_right),
+        ("xlsx::k0129_rtl_left_pane_scrolls_back",k0129_rtl_sheet::the_left_pane_of_a_right_to_left_split_scrolls_back_to_the_first_columns),
+        ("xlsx::k0129_rtl_vertical_scrollbar_at_the_left",k0129_rtl_sheet::the_vertical_scrollbar_of_a_right_to_left_sheet_is_at_the_left),
+        ("xlsx::k0129_rtl_split_first_pane_at_the_right",k0129_rtl_sheet::the_split_panes_of_a_right_to_left_sheet_are_the_first_one_at_the_right),
+        ("xlsx::k0129_rtl_outline_strip_at_the_right_edge",k0129_rtl_sheet::the_outline_strip_of_a_right_to_left_sheet_is_at_the_right_edge),
+        ("xlsx::k0129_rtl_filter_button_and_validation_arrow_at_the_left",k0129_rtl_sheet::the_filter_button_and_the_validation_arrow_of_a_right_to_left_sheet_are_at_the_left),
         ("xlsx::issue158_caret_moves_over_the_pair",issue158_ivs::caret_moves_over_the_pair),
         ("xlsx::issue158_shift_arrows_select_the_pair",issue158_ivs::shift_arrows_select_the_pair),
         ("xlsx::issue158_backspace_and_delete_take_the_pair",issue158_ivs::backspace_and_delete_take_the_pair),
@@ -347,9 +377,37 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::issue176_relative_reference_moves",issue176_spill_copy::relative_reference_moves),
         ("xlsx::issue176_fill_right_spills_again",issue176_spill_copy::fill_right_spills_again),
         ("xlsx::issue273_off_by_default_keeps_the_whole_grid",issue273_limited_grid::off_by_default_keeps_the_whole_grid),
-        ("xlsx::issue273_on_limits_the_grid_to_the_used_range_and_a_margin",issue273_limited_grid::on_limits_the_grid_to_the_used_range_and_a_margin),
-        ("xlsx::issue273_the_grid_grows_when_the_selection_goes_to_its_edge",issue273_limited_grid::the_grid_grows_when_the_selection_goes_to_its_edge),
+        ("xlsx::issue273_t01_on_a_new_sheet_is_5_by_10",issue273_limited_grid::on_a_new_sheet_is_5_by_10),
+        ("xlsx::issue273_t02_t04_the_settings_make_the_size_of_a_new_sheet",issue273_limited_grid::the_settings_make_the_size_of_a_new_sheet),
+        ("xlsx::issue273_t16_t20_the_edge_stops_tab_enter_and_the_arrows",issue273_limited_grid::the_edge_stops_tab_enter_and_the_arrows),
+        ("xlsx::issue273_t53_t54_data_outside_the_size_is_shown",issue273_limited_grid::data_outside_the_size_is_shown),
+        ("xlsx::issue273_t11_t12_t22_plus_adds_one_column_or_row_up_to_the_largest",issue273_limited_grid::plus_adds_one_column_or_row_up_to_the_largest),
+        ("xlsx::issue273_t13_t14_the_question_takes_the_number_to_add",issue273_limited_grid::the_question_takes_the_number_to_add),
+        ("xlsx::issue273_t21_undo_takes_the_plus_back",issue273_limited_grid::undo_takes_the_plus_back),
+        ("xlsx::issue273_t30_t33_a_larger_paste_makes_the_grid_larger",issue273_limited_grid::a_larger_paste_makes_the_grid_larger),
+        ("xlsx::issue273_t34_a_paste_beyond_the_largest_grid_says_so",issue273_limited_grid::a_paste_beyond_the_largest_grid_says_so),
+        ("xlsx::issue273_t05_t07_a_new_sheet_keeps_the_size_it_was_made_with",issue273_limited_grid::a_new_sheet_keeps_the_size_it_was_made_with),
+        ("xlsx::issue273_t50_t51_the_size_is_saved_in_the_name_and_read_again",issue273_limited_grid::the_size_is_saved_in_the_name_and_read_again),
+        ("xlsx::issue273_t15_t41_t42_lines_put_in_and_taken_out_move_the_grid",issue273_limited_grid::lines_put_in_and_taken_out_move_the_grid),
+        ("xlsx::issue273_t99_the_default_range_of_a_sort_is_the_data_not_the_grid",issue273_limited_grid::the_default_range_of_a_sort_is_the_data_not_the_grid),
+        ("xlsx::issue273_t10_t92_the_plus_buttons_are_next_to_the_last_headers",issue273_limited_grid::the_plus_buttons_are_next_to_the_last_headers),
+        ("xlsx::issue273_t40_t44_shrinking_takes_the_empty_lines_only",issue273_limited_grid::shrinking_takes_the_empty_lines_only),
+        ("xlsx::issue273_t55_names_that_are_no_size_are_ignored",issue273_limited_grid::names_that_are_no_size_are_ignored),
+        ("xlsx::issue273_t58_t60_the_names_of_a_file_are_kept_and_the_off_setting_writes_them_back",issue273_limited_grid::the_names_of_a_file_are_kept_and_the_off_setting_writes_them_back),
+        ("xlsx::issue273_t86_t96_t97_the_setting_switches_and_the_plus_respects_protection_and_editing",issue273_limited_grid::the_setting_switches_and_the_plus_respects_protection_and_editing),
+        ("xlsx::issue273_t43_t45_t52_t96_the_size_follows_its_sheet_and_protection_refuses_the_plus",issue273_limited_grid::the_size_follows_its_sheet_and_protection_refuses_the_plus),
         ("xlsx::issue273_the_setting_is_kept_for_the_next_start",issue273_limited_grid::the_setting_is_kept_for_the_next_start),
+        ("xlsx::issue273_t21_t35_the_selection_of_an_undone_paste_is_inside_the_grid",issue273_limited_grid::the_selection_of_an_undone_paste_is_inside_the_grid),
+        ("xlsx::issue273_t36_a_paste_of_a_merge_grows_the_grid_to_the_merge",issue273_limited_grid::a_paste_of_a_merge_grows_the_grid_to_the_merge),
+        ("xlsx::issue273_t18_t19_go_to_and_select_all_stop_at_the_grid",issue273_limited_grid::go_to_and_select_all_stop_at_the_grid),
+        ("xlsx::issue273_t46_t47_the_plus_buttons_follow_zoom_and_hidden_lines",issue273_limited_grid::the_plus_buttons_follow_zoom_and_hidden_lines),
+        ("xlsx::issue273_t59_a_csv_opens_with_its_used_range_or_the_default",issue273_limited_grid::a_csv_opens_with_its_used_range_or_the_default),
+        ("xlsx::issue273_t59_an_xls_an_ods_and_an_xlsb_open_with_their_used_range",issue273_limited_grid::an_xls_an_ods_and_an_xlsb_open_with_their_used_range),
+        ("xlsx::issue273_t94_the_keyboard_reaches_the_plus_buttons",issue273_limited_grid::the_keyboard_reaches_the_plus_buttons),
+        ("xlsx::issue273_t56_a_shape_outside_the_grid_is_kept",issue273_limited_grid::a_shape_outside_the_grid_is_kept),
+        ("xlsx::issue273_t57_a_very_large_data_extent_is_shown",issue273_limited_grid::a_very_large_data_extent_is_shown),
+        ("xlsx::issue273_t57_a_cell_at_row_one_million_is_saved",issue273_limited_grid::a_cell_at_row_one_million_is_saved),
+        ("xlsx::issue273_t95_the_plus_pressed_during_ime_conversion_loses_nothing",issue273_limited_grid::the_plus_pressed_during_ime_conversion_loses_nothing),
         ("xlsx::issue186_step_grows_with_the_distance",issue186_drag_autoscroll::step_grows_with_the_distance),
         ("xlsx::issue186_cell_drag_below_the_edge_scrolls_and_grows",issue186_drag_autoscroll::cell_drag_below_the_edge_scrolls_and_grows),
         ("xlsx::issue186_the_farther_the_pointer_the_more_rows_a_beat",issue186_drag_autoscroll::the_farther_the_pointer_the_more_rows_a_beat),
@@ -370,6 +428,14 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::issue185_typed_formulas_are_stored_in_upper_case",issue185_formula_case::typed_formulas_are_stored_in_upper_case),
         ("xlsx::issue185_defined_names_keep_their_case",issue185_formula_case::defined_names_keep_their_case),
         ("xlsx::issue195_active_sheet_and_cell_round_trip_through_the_file",issue195_active_tab::active_sheet_and_cell_round_trip_through_the_file),
+        ("xlsx::issue367_select_data_opens_the_range_field",issue367_chart_range::select_data_opens_the_range_field),
+        ("xlsx::issue367_range_edit_undo_redo",issue367_chart_range::range_edit_undo_redo),
+        ("xlsx::issue367_range_edit_refuses_what_is_no_range",issue367_chart_range::range_edit_refuses_what_is_no_range),
+        ("xlsx::issue367_range_edit_is_saved",issue367_chart_range::range_edit_is_saved),
+        ("xlsx::issue367_range_edit_then_switch_row_column",issue367_chart_range::range_edit_then_switch_row_column),
+        ("xlsx::issue330_one_finger_moves_the_selected_shape_only",issue330_touch_shape::one_finger_moves_the_selected_shape_only),
+        ("xlsx::issue330_the_shape_is_found_at_another_zoom_and_with_a_frozen_row",issue330_touch_shape::the_shape_is_found_at_another_zoom_and_with_a_frozen_row),
+        ("xlsx::issue330_the_corner_knob_widens_the_range",issue330_touch_shape::the_corner_knob_widens_the_range),
         ("xlsx::issue214_a_file_saved_on_the_third_sheet_opens_on_it",issue214_active_tab::a_file_saved_on_the_third_sheet_opens_on_it),
         ("xlsx::issue214_a_new_workbook_saved_on_the_third_sheet_opens_on_it",issue214_active_tab::a_new_workbook_saved_on_the_third_sheet_opens_on_it),
         ("xlsx::issue300_caches_follow_the_changes",issue300_caches::caches_follow_the_changes),
@@ -570,6 +636,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::issue100_sheet_transfer_asks_about_names", sheet_transfer_scenario::sheet_transfer_asks_about_names),
         ("xlsx::issue100_sheet_transfer_in_one_workbook", sheet_transfer_scenario::sheet_transfer_in_one_workbook),
         ("xlsx::issue64_auto_width", auto_width::run),
+        ("xlsx::k0121_f01_clusters_are_saved_and_read_back_as_they_are", k0121_f::round_trip),
+        ("xlsx::k0121_f01_a_csv_of_clusters_is_written_as_it_is", k0121_f::csv_round_trip),
+        ("xlsx::k0121_f04_a_cell_note_takes_the_pair_as_one_character", k0121_f::note_text),
         ("xlsx::wrap_row_fit_long_text_grows_the_row", wrap_row_fit::long_text_grows_the_row),
         ("xlsx::wrap_row_fit_a_row_sized_by_hand_stays", wrap_row_fit::a_row_sized_by_hand_stays),
         ("xlsx::wrap_row_fit_wrap_on_off_and_column_width", wrap_row_fit::wrap_on_off_and_column_width),
@@ -577,6 +646,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::row_fit_paths_agree", row_fit_paths::agree_scenario),
         ("xlsx::row_fit_paths_open_cost", row_fit_paths::open_cost_scenario),
         ("xlsx::row_fit_xls_empty_rows_as_saved", row_fit_paths::xls_empty_rows_as_saved_scenario),
+        ("xlsx::row_fit_biff5_rows_are_measured_again", row_fit_paths::biff5_rows_are_measured_again_scenario),
+        ("xlsx::row_fit_stacked_text", row_fit_paths::stacked_text_row_scenario),
         ("xlsx::row_fit_phonetic_rows", row_fit_paths::phonetic_row_scenario),
         ("xlsx::row_fit_phonetic_rows_with_saved_ht", row_fit_paths::phonetic_row_with_saved_ht_scenario),
         ("xlsx::wrap_fit_render_fitted_height_is_the_drawn_lines", wrap_fit_render::fitted_height_is_the_drawn_lines),
@@ -714,6 +785,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::table_this_row_short", table_this_row_short),
         ("xlsx::image47_web_images", image47_web_images),
         ("xlsx::image49_errors_sheets_curl", image49_errors_sheets_curl),
+        ("xlsx::image323_cell_picture_is_decoded_at_the_cell_size", image323_cell_picture_is_decoded_at_the_cell_size),
+        ("xlsx::k0145_the_long_vowel_mark_of_a_stacked_text_is_the_vertical_glyph", k0145_stacked_long_vowel_mark),
+        ("xlsx::k0145_writes_the_file_for_the_office_comparison", k0145_comparison_file),
         ("xlsx::image49_undo", image49_undo),
         ("xlsx::chedit023_smartart_and_svg", chedit023_smartart_and_svg),
         ("xlsx::cell005_rich_font_and_row", cell005_rich_font_and_row),
@@ -848,6 +922,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::file015_and_file016_recover_and_save_workbook", file015_and_file016_recover_and_save_workbook),
         ("xlsx::file019_backup_and_save_location", file019_backup_and_save_location),
         ("xlsx::file020_open_and_repair_damaged_workbook", file020_open_and_repair_damaged_workbook),
+        ("xlsx::issue279_sbom_review_menu_only_on_a_review", issue279_sbom_review_menu_only_on_a_review),
         ("xlsx::chtype022_radar_chart_styles_and_rendering", chtype022_radar_chart_styles_and_rendering),
         ("xlsx::chtype003_three_d_charts", chtype003_three_d_charts),
         ("xlsx::chtype003_3d_rotation_settings_and_series_depth", chtype003_3d_rotation_settings_and_series_depth),
@@ -863,6 +938,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::object015_wordart_insert_styles_and_warp", object015_wordart_insert_styles_and_warp),
         ("xlsx::pivot020_pivot_chart_create_and_sync", pivot020_pivot_chart_create_and_sync),
         ("xlsx::cell006_phonetic_edit_and_formula_sync", cell006_phonetic_edit_and_formula_sync),
+        ("xlsx::issue307_furigana_set_in_the_app_makes_its_row_taller", issue307_furigana_set_in_the_app_makes_its_row_taller),
+        ("xlsx::issue307_rows_with_furigana_are_as_tall_as_excels", issue307_rows_with_furigana_are_as_tall_as_excels),
         ("xlsx::fn_regex_test_extract_replace", fn_regex_test_extract_replace),
         ("xlsx::fn_bahttext", fn_bahttext),
         ("xlsx::fn_cumipmt_cumprinc", fn_cumipmt_cumprinc),
@@ -947,8 +1024,15 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0020_enter_mode_clauses::all());
     all.extend(k0044_bar_clause::all());
     all.extend(issue291_outline_design::all());
+    all.extend(k0113_outline_hit::all());
     all.extend(issue284_ignore_blank::all());
     all.extend(issue303_table_rows::all());
+    all.extend(issue290_theme::all());
+    all.extend(issue345_at::all());
+    all.extend(k0148_panels::all());
+    all.extend(issue284_array_list::all());
+    #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+    all.extend(issue263_sql::all());
     all.extend(k0085_tab_flicker::all());
     all.extend(k0079_tab_reorder_touch::all());
     all.extend(k0032_chart_menu::all());
@@ -1761,7 +1845,7 @@ fn xsc37_one_number() {
     let path = s.save_as("xsc37.xlsx");
     // Compared here, in the process (ibis_ooxml::canon, what the ibis-ooxml-diff tool prints):
     // the check used to run target/release/ibis-ooxml-diff and was skipped without a word when it had not been built.
-    let original = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx")).unwrap();
+    let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     let report = ibis_formats::ibis_ooxml::canon::diff_packages(&original, &std::fs::read(&path).unwrap(), &[]).unwrap();
     let text = report.to_json();
     assert!(text.contains("xl/worksheets/sheet1.xml"), "{text}");
@@ -1797,7 +1881,7 @@ fn xsc38_shared_formula() {
 /// XSC-41: saved without a change: the same bytes (⌘S on the copy, and 名前を付けて保存).
 fn xsc41_save_unchanged() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    let original = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx")).unwrap();
+    let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     s.key("cmd-s");
     let path = s.with(|e, _| e.path.clone()).unwrap();
     assert_eq!(std::fs::read(&path).unwrap(), original, "⌘S");
@@ -2577,9 +2661,9 @@ fn view002_page_layout() {
     let saved = s.reopen();
     let sheet = sheet_of_slide(&saved.slides[0]).unwrap();
     assert!(sheet.page_layout && !sheet.page_break_preview, "view=pageLayout is kept");
+    // The view is not an undo step (#331): an undo leaves the page layout on.
     s.key("cmd-z");
-    assert_eq!(flags(&mut s), (true, false), "undone to the page break preview");
-    s.key("cmd-shift-z");
+    assert_eq!(flags(&mut s), (false, true), "an undo leaves the page layout view");
     s.menu("xlsx.page-layout");
     assert_eq!(flags(&mut s), (false, false));
 }
@@ -3607,8 +3691,10 @@ fn xlsx_show_formulas_show_zeros_hide_ink() {
     });
     assert!(formula_text.starts_with("="), "formula text must start with =: {formula_text}");
 
-    // Undo toggles show-formulas back to false
+    // Showing formulas is a change of the view, no step of the history (#331): Undo leaves it, the menu puts it back
     s.key("cmd-z");
+    assert_eq!(s.menu_state("xlsx.show-formulas"), Some((true, true)), "no undo step");
+    s.menu("xlsx.show-formulas");
     assert_eq!(s.menu_state("xlsx.show-formulas"), Some((true, false)));
     assert_eq!(s.with(|e, _| sheet_of_slide(e.slide()).unwrap().show_formulas), false);
     let undone_text = s.with(|e, _| {
@@ -3618,8 +3704,8 @@ fn xlsx_show_formulas_show_zeros_hide_ink() {
     });
     assert_eq!(undone_text, initial_text);
 
-    // Redo toggles show-formulas back to true
-    s.key("cmd-shift-z");
+    // The menu shows the formulas again
+    s.menu("xlsx.show-formulas");
     assert_eq!(s.menu_state("xlsx.show-formulas"), Some((true, true)));
     assert_eq!(s.with(|e, _| sheet_of_slide(e.slide()).unwrap().show_formulas), true);
 
@@ -3650,8 +3736,8 @@ fn xlsx_show_formulas_show_zeros_hide_ink() {
     });
     assert_eq!(zero_text_off, "", "zero must be empty when show_zeros is false");
 
-    // Undo toggles show-zeros back to true
-    s.key("cmd-z");
+    // Showing zeros is a change of the view too (#331): the menu puts it back
+    s.menu("xlsx.show-zeros");
     assert_eq!(s.menu_state("xlsx.show-zeros"), Some((true, true)));
     assert_eq!(s.with(|e, _| sheet_of_slide(e.slide()).unwrap().show_zeros), true);
 
@@ -5047,17 +5133,24 @@ fn chart009_date_axis() {
     assert_eq!(c.axes[cat_idx].date, false);
 }
 
+/// The Python the test tools run: `python3`, else `python` (Windows installs only `python`, and a `python3` there can be the Store's stub that does not run).
+fn python_command() -> std::process::Command {
+    let works = |name: &str| std::process::Command::new(name).arg("-c").arg("import zipfile").output().is_ok_and(|o| o.status.success());
+    let name = if works("python3") { "python3" } else { "python" };
+    std::process::Command::new(name)
+}
+
 /// XLSX-CHEDIT-011: 第2軸と系列軸（第2値軸・系列軸の設定・編集UI・保存・Undo/Redo）
 fn chart011_secondary_and_series_axis() {
     use ibis_doc_model::chart::AxisKind;
     use ibis_doc_model::Number;
 
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/xlsx-sales.xlsx");
+    let root = ibis_doc_model::test_fixture::require("editing/xlsx-sales.xlsx");
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/chart011-fixture.xlsx");
     if let Some(parent) = fixture.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
-    let status = std::process::Command::new("python3").arg("-c").arg(r#"
+    let status = python_command().arg("-c").arg(r#"
 import sys, zipfile, re
 with zipfile.ZipFile(sys.argv[1]) as source, zipfile.ZipFile(sys.argv[2], 'w') as output:
     for info in source.infolist():
@@ -7804,7 +7897,7 @@ fn pivot014_filters() {
 
 /// The chart of xlsx-sales.xlsx as read.
 fn chart_of_file() -> ibis_doc_model::Chart {
-    let p = ibis_formats::read(&std::fs::read(crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx")).unwrap()).unwrap();
+    let p = ibis_formats::read(&std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap()).unwrap();
     p.slides[0].shapes.iter().find_map(|x| match &x.kind { ibis_doc_model::ShapeKind::Chart(c) => Some((**c).clone()), _ => None }).unwrap()
 }
 
@@ -9453,6 +9546,110 @@ fn image47_web_images() {
     web_image::set_fetcher(None);
 }
 
+/// K0145: in a stacked (rotation 255, the Japanese text direction "vertical") text of a cell the long vowel mark ー is the vertical glyph (a bar along the column), as in the document and
+/// presentation screens' vertical text, not the horizontal one (a bar lying across the column); the other characters are as before. The ink of the cell with only ー is taller than wide
+/// where the glyph is vertical. (No font file of the user's: a cell of the same shape as the user's sheet, in a typeface every Windows has.)
+fn k0145_stacked_long_vowel_mark() {
+    let mut s = new_sheet();
+    s.click_cell("B2");
+    s.enter("ー", "enter");
+    s.click_cell("B2");
+    s.menu("xlsx.rotate-vertical");
+    s.update(|e, _, cx| {
+        e.format_cells(ibis_doc_model::StyleChange::Font(Some("Yu Gothic".into())), cx);
+        e.format_cells(ibis_doc_model::StyleChange::FontSize(2000), cx);
+    });
+    s.update(|e, _, cx| {
+        let slide = e.current_slide;
+        e.run_sheet(vec![ibis_doc_model::Command::Sheet(ibis_doc_model::SheetCommand::SetSize { sheet: slide, axis: ibis_doc_model::sheet_command::Axis::Rows, first: 1, last: 1, size: 60 * 12_700 }), ibis_doc_model::Command::Sheet(ibis_doc_model::SheetCommand::SetSize { sheet: slide, axis: ibis_doc_model::sheet_command::Axis::Columns, first: 1, last: 1, size: 60 * 12_700 })], cx);
+    });
+    s.click_cell("D5");
+    s.settle();
+    let path = s.screenshot("k0145-stacked-long-vowel");
+    let rect = s.with(|e, _| {
+        let g = e.sheet_state().unwrap().header_geometry.borrow().clone();
+        let c = g.columns.iter().find(|c| c.0 == 1).unwrap();
+        let r = g.rows.iter().find(|r| r.0 == 1).unwrap();
+        (c.1 * 2.0 + 4.0, r.1 * 2.0 + 4.0, c.2 * 2.0 - 4.0, r.2 * 2.0 - 4.0)
+    });
+    let ink = ink_box(&path, rect, None).expect("the mark is drawn");
+    let (w, h) = (ink.2 - ink.0 + 1, ink.3 - ink.1 + 1);
+    assert!(h > w * 2, "the long vowel mark is a bar along the column: the ink is {w} wide and {h} tall ({ink:?})");
+}
+
+/// K0145: the workbook the stacked text is compared with Excel's PDF by (`scripts/corpus/k0145_compare.ps1`): stacked words with ー、「」 in four typefaces, in cells tall enough for them.
+/// It only writes the file (`target/k0145/stacked.xlsx`); the comparison needs Excel.
+fn k0145_comparison_file() {
+    let mut s = new_sheet();
+    let words = ["コンシューマープロダクト部", "サポート部", "マーケティング部", "ー「テスト」ー", "ソフトウェア開発"];
+    let fonts = ["Yu Gothic", "MS Gothic", "MS Mincho", "Meiryo"];
+    for (c, font) in fonts.iter().enumerate() {
+        for (r, word) in words.iter().enumerate() {
+            let cell = format!("{}{}", ["B", "C", "D", "E"][c], r * 1 + 2);
+            s.click_cell(&cell);
+            s.enter(word, "enter");
+            s.click_cell(&cell);
+            s.menu("xlsx.rotate-vertical");
+            let font = font.to_string();
+            s.update(move |e, _, cx| {
+                e.format_cells(ibis_doc_model::StyleChange::Font(Some(font)), cx);
+                e.format_cells(ibis_doc_model::StyleChange::FontSize(1100), cx);
+            });
+        }
+    }
+    s.update(|e, _, cx| {
+        let slide = e.current_slide;
+        e.run_sheet(vec![ibis_doc_model::Command::Sheet(ibis_doc_model::SheetCommand::SetSize { sheet: slide, axis: ibis_doc_model::sheet_command::Axis::Rows, first: 1, last: 5, size: 170 * 12_700 })], cx);
+    });
+    let path = s.save_as("k0145-stacked.xlsx");
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/k0145");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::copy(&path, dir.join("stacked.xlsx")).unwrap();
+}
+
+/// #323: a picture IMAGE shows in a cell is decoded at the size the cell shows it at, not at its own size (a photograph of 12 million pixels in a cell took 48 MB), and made again bigger when
+/// the cell is shown bigger than it was decoded (a zoom); the cell lays it out by the size it is stored at.
+fn image323_cell_picture_is_decoded_at_the_cell_size() {
+    use crate::render::web_image;
+    let before = ibis_office_base::picture_cache::downscale();
+    ibis_office_base::picture_cache::set_downscale(ibis_office_base::picture_cache::Downscale::Cpu);
+    ibis_office_base::picture_cache::set_shown_size_decode(true);
+    web_image::set_fetcher(Some(std::sync::Arc::new(|url: &str| match url {
+        "https://img.test/big.png" => Ok(two_band_png(3000, 2000)),
+        _ => Err(web_image::Failure::Connect),
+    })));
+    let mut s = new_sheet();
+    s.click_cell("B2");
+    s.enter("=IMAGE(\"https://img.test/big.png\")", "enter");
+    for _ in 0..500 {
+        if web_image::pending() == 0 {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        s.settle();
+    }
+    s.settle();
+    s.settle();
+    let url = "https://img.test/big.png";
+    assert_eq!(web_image::stored_size(url), Some((3000, 2000)), "the header says what it is stored at");
+    let held = s.with(move |_, app| match web_image::poll_at(url, None, app) {
+        web_image::Poll::Ready(image) => Some((image.size(0).width.0, image.size(0).height.0)),
+        _ => None,
+    });
+    let held = held.expect("the picture is held");
+    assert!(held.0 < 3000 && held.1 < 2000, "decoded smaller than it is stored: {held:?}");
+    assert!(held.0 >= 40 && held.1 >= 20, "and not smaller than the cell shows it: {held:?}");
+    // Shown bigger than it was decoded: made again, bigger.
+    let bigger = s.with(move |_, app| match web_image::poll_at(url, Some((1500, 1000)), app) {
+        web_image::Poll::Ready(image) => Some((image.size(0).width.0, image.size(0).height.0)),
+        _ => None,
+    });
+    let bigger = bigger.expect("the picture is held");
+    assert!(bigger.0 >= 1500 && bigger.1 >= 1000 && bigger.0 <= 3000, "made again for the bigger cell: {bigger:?}");
+    web_image::set_fetcher(None);
+    ibis_office_base::picture_cache::set_downscale(before);
+}
+
 /// Todo-fix #49: a picture that is not there shows an error in the cell (on the cell's own fill, not blank), an IMAGE
 /// whose address is in another sheet shows its picture, and curl missing is said in the status bar (in both languages).
 fn image49_errors_sheets_curl() {
@@ -9545,7 +9742,7 @@ fn image49_undo() {
 /// XLSX-IMAGE-002, pictures in cells (セルに配置): drawn inside their cells
 /// (skipped while the Excel-made file is not in the tree).
 fn image002_cell_pictures() {
-    if !crate::shell::scenario::repo_root().join("test/editing/xlsx-cell-images-excel.xlsx").exists() {
+    if !crate::shell::scenario::fixture("test/editing/xlsx-cell-images-excel.xlsx").exists() {
         return;
     }
     let mut s = Scenario::open("test/editing/xlsx-cell-images-excel.xlsx");
@@ -9822,7 +10019,7 @@ fn file010_legacy_features() {
 fn sec006_open_password() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/protected-xlsx");
     std::fs::create_dir_all(&root).unwrap();
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/xlsx-encrypted.xlsx");
+    let path = ibis_doc_model::test_fixture::require("editing/xlsx-encrypted.xlsx");
     assert_eq!(crate::read_file(&path).err().as_deref(), Some(crate::NEEDS_PASSWORD));
     assert_eq!(crate::read_file_with(&path, Some("wrong")).err().as_deref(), Some(crate::WRONG_PASSWORD));
     let loaded = crate::read_file_with(&path, Some("ibis123")).expect("opens with its password");
@@ -11526,7 +11723,7 @@ fn xsc39_external_cached_values() {
     std::fs::create_dir_all(fixture.parent().unwrap()).unwrap();
     // Prepare only this generated fixture with Python's standard ZIP/XML library.
     // No external calculation, app automation, or additional Rust dependency.
-    let status=std::process::Command::new("python3").arg("-c").arg(r#"
+    let status=python_command().arg("-c").arg(r#"
 import sys, zipfile, re
 with zipfile.ZipFile(sys.argv[1]) as source, zipfile.ZipFile(sys.argv[2], 'w') as output:
     for info in source.infolist():
@@ -11549,8 +11746,10 @@ with zipfile.ZipFile(sys.argv[1]) as source, zipfile.ZipFile(sys.argv[2], 'w') a
     s.key("cmd-z");verify(&mut s);s.key("cmd-shift-z");verify(&mut s);
     s.save_as("xsc39-external-preserved.xlsx");let p=s.reopen();let sheet=sheet_of_slide(&p.slides[0]).unwrap();
     for (row,expected) in [(9,7.),(10,11.)] {assert_eq!(sheet.cell(row,1).unwrap().value,CellValue::Number(expected));}
-    assert_eq!(sheet.cell(9,1).unwrap().formula.as_deref(),Some("FIELDVALUE(A10,\"Price\")"));
-    assert_eq!(sheet.cell(10,1).unwrap().formula.as_deref(),Some("FIELDVALUE(A10,\"Volume\")"));
+    // Stored as an old formula (no dynamic array flag), Excel 365 shows FIELDVALUE with the implicit intersection mark: `Range.Formula2` of `=FIELDVALUE(B1,"Price")` set by `Range.Formula` is
+    // `=@FIELDVALUE(B1,"Price")` (measured 2026-12-01 with Excel 365; the same for STOCKHISTORY, not for IMAGE); the file is written in the plain form.
+    assert_eq!(sheet.cell(9,1).unwrap().formula.as_deref(),Some("@FIELDVALUE(A10,\"Price\")"));
+    assert_eq!(sheet.cell(10,1).unwrap().formula.as_deref(),Some("@FIELDVALUE(A10,\"Volume\")"));
 }
 
 fn xsc55_flatten_options() {
@@ -11891,13 +12090,13 @@ fn xsc55_spill_partial_delete() {
 }
 
 fn xsc08_match_options() {
-    let mut s=new_sheet();let cases:Vec<_>=include_str!("../../../../test/editing/xlsx-match-options.tsv").lines().skip(1).map(|line|line.split_once('\t').unwrap()).collect();
+    let mut s=new_sheet();let cases:Vec<_>=include_str!("../../../../test/fixtures/xlsx-truth/xlsx-match-options.tsv").lines().skip(1).map(|line|line.split_once('\t').unwrap()).collect();
     for (row,(formula,expected)) in cases.iter().enumerate(){let address=format!("A{}",row+1);let expected=expected.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(if *expected=="#N/A"{ibis_doc_model::CellError::NA}else{ibis_doc_model::CellError::Value}));s.click_cell(&address);s.enter(&format!("={formula}"),"enter");assert_eq!(s.value(&address),expected,"{formula}");s.key("cmd-z");assert_eq!(s.value(&address),CellValue::Empty);s.key("cmd-shift-z");assert_eq!(s.value(&address),expected);}
     s.save_as("xsc08-match-options.xlsx");let p=s.reopen();let sh=sheet_of_slide(&p.slides[1]).unwrap();for(row,(formula,expected))in cases.iter().enumerate(){let expected=expected.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(if *expected=="#N/A"{ibis_doc_model::CellError::NA}else{ibis_doc_model::CellError::Value}));let cell=sh.cell(row as u32,0).unwrap();assert_eq!(cell.value,expected);assert_eq!(cell.formula.as_deref(),Some(*formula));}
 }
 
 fn xsc55_unique_options() {
-    for(case,line)in include_str!("../../../../test/editing/xlsx-unique-options.tsv").lines().skip(1).enumerate(){let fields:Vec<_>=line.split('\t').collect();let mut s=new_sheet();for(row,values)in [[1,10,1],[2,20,2],[1,10,1]].into_iter().enumerate(){for(column,n)in values.into_iter().enumerate(){s.click_cell(&ibis_doc_model::cell_name(column as u32,row as u32));s.enter(&n.to_string(),"enter");}}s.click_cell("E1");s.enter(&format!("={}",fields[0]),"enter");
+    for(case,line)in include_str!("../../../../test/fixtures/xlsx-truth/xlsx-unique-options.tsv").lines().skip(1).enumerate(){let fields:Vec<_>=line.split('\t').collect();let mut s=new_sheet();for(row,values)in [[1,10,1],[2,20,2],[1,10,1]].into_iter().enumerate(){for(column,n)in values.into_iter().enumerate(){s.click_cell(&ibis_doc_model::cell_name(column as u32,row as u32));s.enter(&n.to_string(),"enter");}}s.click_cell("E1");s.enter(&format!("={}",fields[0]),"enter");
         let check=|s:&mut Scenario,text:&str|{let rows:Vec<Vec<f64>>=text.split(';').map(|r|r.split(',').map(|v|v.parse().unwrap()).collect()).collect();for row in 0..3{for col in 0..3{assert_eq!(s.value(&ibis_doc_model::cell_name(col+4,row)),rows.get(row as usize).and_then(|x|x.get(col as usize)).map_or(CellValue::Empty,|n|CellValue::Number(*n)));}}};
         check(&mut s,fields[1]);s.save_as(&format!("xsc55-unique-{case}-before.xlsx"));let p=s.reopen();let sh=sheet_of_slide(&p.slides[1]).unwrap();let rows:Vec<_>=fields[1].split(';').collect();assert_eq!(sh.spills.get(&(0,4)),Some(&ibis_doc_model::CellRange {first_row:0,last_row:rows.len()as u32-1,first_column:4,last_column:4+rows[0].split(',').count()as u32-1}));for(row,values)in rows.iter().enumerate(){for(col,n)in values.split(',').enumerate(){assert_eq!(sh.cell(row as u32,col as u32+4).unwrap().value,CellValue::Number(n.parse().unwrap()));}}assert_eq!(sh.cell(0,4).unwrap().formula.as_deref(),Some(fields[0]));s.click_cell("C3");s.enter("3","enter");check(&mut s,fields[2]);s.key("cmd-z");check(&mut s,fields[1]);s.key("cmd-shift-z");check(&mut s,fields[2]);s.save_as(&format!("xsc55-unique-{case}-after.xlsx"));let p=s.reopen();let sh=sheet_of_slide(&p.slides[1]).unwrap();assert_eq!(sh.spills.get(&(0,4)),Some(&ibis_doc_model::CellRange {first_row:0,last_row:2,first_column:4,last_column:6}));for(row,values)in [[1.,10.,1.],[2.,20.,2.],[1.,10.,3.]].into_iter().enumerate(){for(col,n)in values.into_iter().enumerate(){assert_eq!(sh.cell(row as u32,col as u32+4).unwrap().value,CellValue::Number(n));}}
     }
@@ -11913,15 +12112,15 @@ fn xsc55_lambda_bindings() {
 }
 
 fn xsc55_map_shapes() {
-    let mut s=new_sheet();s.click_cell("J10");s.enter("5","enter");let cases:Vec<_>=include_str!("../../../../test/editing/xlsx-map-shapes.tsv").lines().skip(1).map(|line|line.split_once('\t').unwrap()).collect();for(i,(formula,expected))in cases.iter().enumerate(){let address=format!("A{}",i*3+1);let check=|s:&mut Scenario|{for(row,values)in expected.split(';').enumerate(){for(col,v)in values.split(',').enumerate(){let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==v).unwrap()));assert_eq!(s.value(&ibis_doc_model::cell_name(col as u32,i as u32*3+row as u32)),expected);}}};s.click_cell(&address);s.enter(&format!("={formula}"),"enter");check(&mut s);s.key("cmd-z");assert_eq!(s.value(&address),CellValue::Empty);s.key("cmd-shift-z");check(&mut s);}s.save_as("xsc55-map-shapes.xlsx");let p=s.reopen();let sh=sheet_of_slide(&p.slides[1]).unwrap();for(i,(formula,expected))in cases.iter().enumerate(){assert_eq!(sh.cell(i as u32*3,0).unwrap().formula.as_deref(),Some(*formula));for(row,values)in expected.split(';').enumerate(){for(col,v)in values.split(',').enumerate(){let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==v).unwrap()));assert_eq!(sh.cell(i as u32*3+row as u32,col as u32).unwrap().value,expected);}}}
+    let mut s=new_sheet();s.click_cell("J10");s.enter("5","enter");let cases:Vec<_>=include_str!("../../../../test/fixtures/xlsx-truth/xlsx-map-shapes.tsv").lines().skip(1).map(|line|line.split_once('\t').unwrap()).collect();for(i,(formula,expected))in cases.iter().enumerate(){let address=format!("A{}",i*3+1);let check=|s:&mut Scenario|{for(row,values)in expected.split(';').enumerate(){for(col,v)in values.split(',').enumerate(){let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==v).unwrap()));assert_eq!(s.value(&ibis_doc_model::cell_name(col as u32,i as u32*3+row as u32)),expected);}}};s.click_cell(&address);s.enter(&format!("={formula}"),"enter");check(&mut s);s.key("cmd-z");assert_eq!(s.value(&address),CellValue::Empty);s.key("cmd-shift-z");check(&mut s);}s.save_as("xsc55-map-shapes.xlsx");let p=s.reopen();let sh=sheet_of_slide(&p.slides[1]).unwrap();for(i,(formula,expected))in cases.iter().enumerate(){assert_eq!(sh.cell(i as u32*3,0).unwrap().formula.as_deref(),Some(*formula));for(row,values)in expected.split(';').enumerate(){for(col,v)in values.split(',').enumerate(){let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==v).unwrap()));assert_eq!(sh.cell(i as u32*3+row as u32,col as u32).unwrap().value,expected);}}}
 }
 
 fn xsc55_lambda_arity() {
-    let mut s=new_sheet();let cases:Vec<_>=include_str!("../../../../test/editing/xlsx-lambda-arity.tsv").lines().skip(1).map(|line|line.split_once('\t').unwrap()).collect();for(row,(formula,v))in cases.iter().enumerate(){let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==*v).unwrap()));let address=format!("A{}",row+1);s.click_cell(&address);s.enter(&format!("={formula}"),"enter");assert_eq!(s.value(&address),expected,"{formula}");s.key("cmd-z");assert_eq!(s.value(&address),CellValue::Empty);s.key("cmd-shift-z");assert_eq!(s.value(&address),expected);}s.save_as("xsc55-lambda-arity.xlsx");let p=s.reopen();let sh=sheet_of_slide(&p.slides[1]).unwrap();for(row,(formula,v))in cases.iter().enumerate(){let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==*v).unwrap()));let cell=sh.cell(row as u32,0).unwrap();assert_eq!(cell.value,expected);assert_eq!(cell.formula.as_deref(),Some(*formula));}
+    let mut s=new_sheet();let cases:Vec<_>=include_str!("../../../../test/fixtures/xlsx-truth/xlsx-lambda-arity.tsv").lines().skip(1).map(|line|line.split_once('\t').unwrap()).collect();for(row,(formula,v))in cases.iter().enumerate(){let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==*v).unwrap()));let address=format!("A{}",row+1);s.click_cell(&address);s.enter(&format!("={formula}"),"enter");assert_eq!(s.value(&address),expected,"{formula}");s.key("cmd-z");assert_eq!(s.value(&address),CellValue::Empty);s.key("cmd-shift-z");assert_eq!(s.value(&address),expected);}s.save_as("xsc55-lambda-arity.xlsx");let p=s.reopen();let sh=sheet_of_slide(&p.slides[1]).unwrap();for(row,(formula,v))in cases.iter().enumerate(){let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==*v).unwrap()));let cell=sh.cell(row as u32,0).unwrap();assert_eq!(cell.value,expected);assert_eq!(cell.formula.as_deref(),Some(*formula));}
 }
 
 fn xsc55_isomitted() {
-    let cases: Vec<_> = include_str!("../../../../test/editing/xlsx-isomitted.tsv")
+    let cases: Vec<_> = include_str!("../../../../test/fixtures/xlsx-truth/xlsx-isomitted.tsv")
         .lines().skip(1).map(|line| line.split_once('\t').unwrap()).collect();
     for (group, cases) in cases.chunks(6).enumerate() {
         let mut s = new_sheet();
@@ -11966,7 +12165,7 @@ fn xsc01_scrollbar_edge_selection() {
     let mut s = new_sheet();
     s.click_cell("A2");
     s.enter("7", "enter");
-    for (i, line) in include_str!("../../../../test/editing/xlsx-isomitted.tsv").lines().skip(1).enumerate() {
+    for (i, line) in include_str!("../../../../test/fixtures/xlsx-truth/xlsx-isomitted.tsv").lines().skip(1).enumerate() {
         let (formula, _) = line.split_once('\t').unwrap();
         let address = format!("D{}", i * 3 + 1);
         s.click_cell(&address);
@@ -11988,7 +12187,7 @@ fn xsc01_scrollbar_edge_selection() {
     s.save_as("xsc01-scrollbar-edge.xlsx");
     let p=s.reopen();
     let sh=sheet_of_slide(&p.slides[1]).unwrap();
-    for(i,line)in include_str!("../../../../test/editing/xlsx-isomitted.tsv").lines().skip(1).enumerate(){let(formula,_)=line.split_once('\t').unwrap();assert_eq!(sh.cell(i as u32*3,3).unwrap().formula.as_deref(),Some(formula));}
+    for(i,line)in include_str!("../../../../test/fixtures/xlsx-truth/xlsx-isomitted.tsv").lines().skip(1).enumerate(){let(formula,_)=line.split_once('\t').unwrap();assert_eq!(sh.cell(i as u32*3,3).unwrap().formula.as_deref(),Some(formula));}
 }
 
 fn xsc55_spill_cross_sheet() {
@@ -12012,14 +12211,14 @@ fn xsc55_spill_cross_sheet() {
 }
 
 fn xsc55_dynamic_reference() {
-    let mut s=new_sheet();s.click_cell("A1");s.enter("3","enter");s.click_cell("B2");s.enter("=SEQUENCE(A1)","enter");let cases:Vec<_>=include_str!("../../../../test/editing/xlsx-dynamic-reference.tsv").lines().skip(1).map(|line|line.split('\t').collect::<Vec<_>>()).collect();
+    let mut s=new_sheet();s.click_cell("A1");s.enter("3","enter");s.click_cell("B2");s.enter("=SEQUENCE(A1)","enter");let cases:Vec<_>=include_str!("../../../../test/fixtures/xlsx-truth/xlsx-dynamic-reference.tsv").lines().skip(1).map(|line|line.split('\t').collect::<Vec<_>>()).collect();
     let check=|s:&mut Scenario,col:usize|{for(i,f)in cases.iter().enumerate(){let expected:Vec<f64>=f[col].split(';').map(|v|v.parse().unwrap()).collect();for r in 0..3{assert_eq!(s.value(&ibis_doc_model::cell_name(3+i as u32*3,r+2)),expected.get(r as usize).map_or(CellValue::Empty,|n|CellValue::Number(*n)),"{} {r}",f[0]);}}};
     for(i,f)in cases.iter().enumerate(){let address=ibis_doc_model::cell_name(3+i as u32*3,2);s.click_cell(&address);assert_eq!(s.selected(),address);s.enter(&format!("={}",f[0]),"enter");}check(&mut s,1);s.save_as("xsc55-dynamic-reference-before.xlsx");s.click_cell("A1");s.enter("2","enter");check(&mut s,2);s.key("cmd-z");check(&mut s,1);s.key("cmd-shift-z");check(&mut s,2);s.save_as("xsc55-dynamic-reference-after.xlsx");let p=s.reopen();let sh=sheet_of_slide(&p.slides[1]).unwrap();for(i,f)in cases.iter().enumerate(){assert_eq!(sh.cell(2,3+i as u32*3).unwrap().formula.as_deref(),Some(f[0]));let expected:Vec<f64>=f[2].split(';').map(|v|v.parse().unwrap()).collect();for r in 0..3{assert_eq!(sh.cell(r+2,3+i as u32*3).map(|x|x.value.clone()).unwrap_or_default(),expected.get(r as usize).map_or(CellValue::Empty,|n|CellValue::Number(*n)));}}
 }
 
 
 fn xsc55_text_boundary() {
-    let mut s=new_sheet();let cases:Vec<_>=include_str!("../../../../test/editing/xlsx-text-boundary.tsv").lines().skip(1).map(|line|line.split_once('\t').unwrap()).collect();for(row,(formula,v))in cases.iter().enumerate(){let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==*v).unwrap()));let address=format!("A{}",row+1);s.click_cell(&address);s.enter(&format!("={formula}"),"enter");assert_eq!(s.value(&address),expected,"{formula}");s.key("cmd-z");assert_eq!(s.value(&address),CellValue::Empty);s.key("cmd-shift-z");assert_eq!(s.value(&address),expected);}s.save_as("xsc55-text-boundary.xlsx");let p=s.reopen();let sh=sheet_of_slide(&p.slides[1]).unwrap();for(row,(formula,v))in cases.iter().enumerate(){let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==*v).unwrap()));let cell=sh.cell(row as u32,0).unwrap();assert_eq!(cell.value,expected);assert_eq!(cell.formula.as_deref(),Some(*formula));}
+    let mut s=new_sheet();let cases:Vec<_>=include_str!("../../../../test/fixtures/xlsx-truth/xlsx-text-boundary.tsv").lines().skip(1).map(|line|line.split_once('\t').unwrap()).collect();for(row,(formula,v))in cases.iter().enumerate(){let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==*v).unwrap()));let address=format!("A{}",row+1);s.click_cell(&address);s.enter(&format!("={formula}"),"enter");assert_eq!(s.value(&address),expected,"{formula}");s.key("cmd-z");assert_eq!(s.value(&address),CellValue::Empty);s.key("cmd-shift-z");assert_eq!(s.value(&address),expected);}s.save_as("xsc55-text-boundary.xlsx");let p=s.reopen();let sh=sheet_of_slide(&p.slides[1]).unwrap();for(row,(formula,v))in cases.iter().enumerate(){let expected=v.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==*v).unwrap()));let cell=sh.cell(row as u32,0).unwrap();assert_eq!(cell.value,expected);assert_eq!(cell.formula.as_deref(),Some(*formula));}
 }
 
 fn xsc55_compatibility_len() {
@@ -12054,7 +12253,7 @@ fn xsc55_compatibility_len() {
 fn xsc55_compatibility_slice() {
     for(path,version)in[("test/editing/xlsx-compatibility-v1.xlsx",1),("test/editing/xlsx-sales.xlsx",2)] {
         let mut s=Scenario::open(path);s.menu("xlsx.insert-sheet");
-        let cases:Vec<_>=include_str!("../../../../test/editing/xlsx-compatibility-slice.tsv").lines().skip(1).map(|line|line.split('\t').collect::<Vec<_>>()).collect();
+        let cases:Vec<_>=include_str!("../../../../test/fixtures/xlsx-truth/xlsx-compatibility-slice.tsv").lines().skip(1).map(|line|line.split('\t').collect::<Vec<_>>()).collect();
         for(row,f)in cases.iter().enumerate() {
             let text=f[version as usize];let expected=ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==text).map_or_else(||CellValue::Text(text.into()),|e|CellValue::Error(*e));
             let address=format!("A{}",row+1);s.click_cell(&address);s.enter(&format!("={}",f[0]),"enter");
@@ -12074,7 +12273,7 @@ fn xsc55_compatibility_slice() {
 fn xsc55_compatibility_search() {
     for(path,version)in[("test/editing/xlsx-compatibility-v1.xlsx",1),("test/editing/xlsx-sales.xlsx",2)] {
         let mut s=Scenario::open(path);s.menu("xlsx.insert-sheet");
-        let cases:Vec<_>=include_str!("../../../../test/editing/xlsx-compatibility-search.tsv").lines().skip(1).map(|line|line.split('\t').collect::<Vec<_>>()).collect();
+        let cases:Vec<_>=include_str!("../../../../test/fixtures/xlsx-truth/xlsx-compatibility-search.tsv").lines().skip(1).map(|line|line.split('\t').collect::<Vec<_>>()).collect();
         for(row,f)in cases.iter().enumerate() {
             let text=f[version as usize];let expected=text.parse::<f64>().map(CellValue::Number).unwrap_or_else(|_|CellValue::Error(*ibis_doc_model::CellError::ALL.iter().find(|e|e.as_str()==text).unwrap()));
             let address=format!("A{}",row+1);s.click_cell(&address);s.enter(&format!("={}",f[0]),"enter");
@@ -12092,7 +12291,7 @@ fn xsc55_compatibility_search() {
 }
 
 fn xsc55_compatibility_toggle() {
-    let mut s=new_sheet();let cases:Vec<_>=include_str!("../../../../test/editing/xlsx-compatibility-toggle.tsv").lines().skip(1).map(|line|line.split('\t').collect::<Vec<_>>()).collect();
+    let mut s=new_sheet();let cases:Vec<_>=include_str!("../../../../test/fixtures/xlsx-truth/xlsx-compatibility-toggle.tsv").lines().skip(1).map(|line|line.split('\t').collect::<Vec<_>>()).collect();
     for(i,f)in cases.iter().enumerate(){s.click_cell(&format!("A{}",i*3+1));s.enter(&format!("={}",f[0]),"enter");}
     let check=|s:&mut Scenario,version:u32| {
         assert_eq!(s.menu_state("xlsx.compatibility-v1"),Some((version!=1,version==1)));
@@ -12111,7 +12310,7 @@ fn xsc55_compatibility_toggle() {
 
 
 fn xsc55_dynamic_reopen() {
-    let cases: Vec<_> = include_str!("../../../../test/editing/xlsx-dynamic-reopen.tsv").lines().skip(1).map(|line| line.split('\t').collect::<Vec<_>>()).collect();
+    let cases: Vec<_> = include_str!("../../../../test/fixtures/xlsx-truth/xlsx-dynamic-reopen.tsv").lines().skip(1).map(|line| line.split('\t').collect::<Vec<_>>()).collect();
     let check = |s: &mut Scenario, col: usize| {
         for (i, f) in cases.iter().enumerate() {
             let expected: Vec<f64> = f[col].split(';').map(|v| v.parse().unwrap()).collect();
@@ -12146,7 +12345,7 @@ fn xsc55_dynamic_reopen() {
 
 
 fn xsc39_week_return_types() {
-    let mut s = new_sheet(); let cases: Vec<_> = include_str!("../../../../test/editing/xlsx-week-return-types.tsv").lines().skip(1).map(|line| line.split('\t').collect::<Vec<_>>()).collect();
+    let mut s = new_sheet(); let cases: Vec<_> = include_str!("../../../../test/fixtures/xlsx-truth/xlsx-week-return-types.tsv").lines().skip(1).map(|line| line.split('\t').collect::<Vec<_>>()).collect();
     s.click_cell("B1"); s.enter("=DATE(2021,1,1)", "enter");
     for (r, f) in cases.iter().enumerate() { s.click_cell(&format!("A{}", r + 1)); s.enter(&format!("={}", f[0]), "enter"); }
     let check = |s: &mut Scenario, col: usize| { for (r, f) in cases.iter().enumerate() { let expected = f[col].parse::<f64>().map(CellValue::Number).unwrap_or(CellValue::Error(ibis_doc_model::CellError::Num)); assert_eq!(s.value(&format!("A{}", r + 1)), expected, "{}", f[0]); } };
@@ -12160,7 +12359,7 @@ fn xsc39_week_return_types() {
 
 
 fn xsc39_day_count_options() {
-    let mut s = new_sheet(); let cases: Vec<_> = include_str!("../../../../test/editing/xlsx-day-count-options.tsv").lines().skip(1).map(|line| line.split('\t').collect::<Vec<_>>()).collect();
+    let mut s = new_sheet(); let cases: Vec<_> = include_str!("../../../../test/fixtures/xlsx-truth/xlsx-day-count-options.tsv").lines().skip(1).map(|line| line.split('\t').collect::<Vec<_>>()).collect();
     s.click_cell("B1"); s.enter("=DATE(2019,1,1)", "enter"); s.click_cell("C1"); s.enter("=DATE(2020,1,1)", "enter");
     for (r, f) in cases.iter().enumerate() { s.click_cell(&format!("A{}", r + 1)); s.enter(&format!("={}", f[0]), "enter"); }
     let check = |s: &mut Scenario, col: usize| { for (r, f) in cases.iter().enumerate() { let expected = f[col].parse::<f64>().map(CellValue::Number).unwrap_or(CellValue::Error(ibis_doc_model::CellError::Num)); assert_eq!(s.value(&format!("A{}", r + 1)), expected, "{}", f[0]); } };
@@ -18229,7 +18428,7 @@ fn chtype022_radar_chart_styles_and_rendering() {
     let source = dir.join("chtype022-radar.xlsx");
 
     let xml = r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:radarChart><c:radarStyle val="standard"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>S1</c:v></c:tx><c:cat><c:strLit><c:ptCount val="3"/><c:pt idx="0"><c:v>A</c:v></c:pt><c:pt idx="1"><c:v>B</c:v></c:pt><c:pt idx="2"><c:v>C</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="3"/><c:pt idx="0"><c:v>10</c:v></c:pt><c:pt idx="1"><c:v>20</c:v></c:pt><c:pt idx="2"><c:v>30</c:v></c:pt></c:numLit></c:val></c:ser><c:axId val="111"/><c:axId val="222"/></c:radarChart><c:catAx><c:axId val="111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="222"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/></c:catAx><c:valAx><c:axId val="222"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="111"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx></c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend></c:chart></c:chartSpace>"#;
-    let original = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx")).unwrap();
+    let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     let bytes = ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", xml);
     std::fs::write(&source, bytes).unwrap();
 
@@ -18302,7 +18501,7 @@ fn chtype011_of_pie_chart_styles_and_rendering() {
     let source = dir.join("chtype011-of-pie.xlsx");
 
     let xml = r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:ofPieChart><c:ofPieType val="pie"/><c:splitType val="pos"/><c:splitPos val="2"/><c:secondPieSize val="75"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>S1</c:v></c:tx><c:cat><c:strLit><c:ptCount val="4"/><c:pt idx="0"><c:v>A</c:v></c:pt><c:pt idx="1"><c:v>B</c:v></c:pt><c:pt idx="2"><c:v>C</c:v></c:pt><c:pt idx="3"><c:v>D</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="4"/><c:pt idx="0"><c:v>40</c:v></c:pt><c:pt idx="1"><c:v>30</c:v></c:pt><c:pt idx="2"><c:v>20</c:v></c:pt><c:pt idx="3"><c:v>10</c:v></c:pt></c:numLit></c:val></c:ser></c:ofPieChart></c:plotArea><c:legend><c:legendPos val="r"/><c:overlay val="0"/></c:legend></c:chart></c:chartSpace>"#;
-    let original = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx")).unwrap();
+    let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     let bytes = ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", xml);
     std::fs::write(&source, bytes).unwrap();
 
@@ -18389,7 +18588,7 @@ fn chtype018_stock_chart_hlc_and_ohlc() {
     let source = dir.join("chtype018-stock.xlsx");
 
     let xml = r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:stockChart><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>高値</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>30</c:v></c:pt><c:pt idx="1"><c:v>35</c:v></c:pt></c:numLit></c:val></c:ser><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:v>安値</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>20</c:v></c:pt><c:pt idx="1"><c:v>22</c:v></c:pt></c:numLit></c:val></c:ser><c:ser><c:idx val="2"/><c:order val="2"/><c:tx><c:v>終値</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>25</c:v></c:pt><c:pt idx="1"><c:v>31</c:v></c:pt></c:numLit></c:val></c:ser><c:hiLowLines/><c:axId val="100000001"/><c:axId val="100000002"/></c:stockChart><c:catAx><c:axId val="100000001"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="100000002"/></c:catAx><c:valAx><c:axId val="100000002"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:crossAx val="100000001"/></c:valAx></c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend></c:chart></c:chartSpace>"#;
-    let original = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx")).unwrap();
+    let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     let bytes = ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", xml);
     std::fs::write(&source, bytes).unwrap();
 
@@ -18490,7 +18689,7 @@ fn chtype020_stock_chart_volume_vhlc_and_vohlc() {
     let source = dir.join("chtype020-volume-stock.xlsx");
 
     let xml = r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>出来高</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>1000</c:v></c:pt><c:pt idx="1"><c:v>1500</c:v></c:pt></c:numLit></c:val></c:ser><c:axId val="100000001"/><c:axId val="100000002"/></c:barChart><c:stockChart><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:v>高値</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>30</c:v></c:pt><c:pt idx="1"><c:v>35</c:v></c:pt></c:numLit></c:val></c:ser><c:ser><c:idx val="2"/><c:order val="2"/><c:tx><c:v>安値</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>20</c:v></c:pt><c:pt idx="1"><c:v>22</c:v></c:pt></c:numLit></c:val></c:ser><c:ser><c:idx val="3"/><c:order val="3"/><c:tx><c:v>終値</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>25</c:v></c:pt><c:pt idx="1"><c:v>31</c:v></c:pt></c:numLit></c:val></c:ser><c:hiLowLines/><c:axId val="100000001"/><c:axId val="100000003"/></c:stockChart><c:catAx><c:axId val="100000001"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="100000002"/></c:catAx><c:valAx><c:axId val="100000002"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:crossAx val="100000001"/></c:valAx><c:valAx><c:axId val="100000003"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="r"/><c:crossAx val="100000001"/><c:crosses val="max"/></c:valAx></c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend></c:chart></c:chartSpace>"#;
-    let original = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx")).unwrap();
+    let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     let bytes = ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", xml);
     std::fs::write(&source, bytes).unwrap();
 
@@ -18606,7 +18805,7 @@ fn chtype021_surface_and_contour_charts() {
     let source = dir.join("chtype021-surface-scenario.xlsx");
 
     let xml = r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:surface3DChart><c:wireframe val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>系列1</c:v></c:tx><c:cat><c:strLit><c:ptCount val="3"/><c:pt idx="0"><c:v>X1</c:v></c:pt><c:pt idx="1"><c:v>X2</c:v></c:pt><c:pt idx="2"><c:v>X3</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="3"/><c:pt idx="0"><c:v>10</c:v></c:pt><c:pt idx="1"><c:v>20</c:v></c:pt><c:pt idx="2"><c:v>15</c:v></c:pt></c:numLit></c:val></c:ser><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:v>系列2</c:v></c:tx><c:cat><c:strLit><c:ptCount val="3"/><c:pt idx="0"><c:v>X1</c:v></c:pt><c:pt idx="1"><c:v>X2</c:v></c:pt><c:pt idx="2"><c:v>X3</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="3"/><c:pt idx="0"><c:v>30</c:v></c:pt><c:pt idx="1"><c:v>25</c:v></c:pt><c:pt idx="2"><c:v>35</c:v></c:pt></c:numLit></c:val></c:ser><c:axId val="111"/><c:axId val="222"/><c:axId val="333"/></c:surface3DChart><c:catAx><c:axId val="111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="222"/></c:catAx><c:valAx><c:axId val="222"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:crossAx val="111"/></c:valAx><c:serAx><c:axId val="333"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="222"/></c:serAx></c:plotArea><c:legend><c:legendPos val="r"/><c:overlay val="0"/></c:legend></c:chart></c:chartSpace>"#;
-    let original = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx")).unwrap();
+    let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     let bytes = ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", xml);
     std::fs::write(&source, bytes).unwrap();
 
@@ -18953,7 +19152,7 @@ fn sheet017_arrange_windows() {
 }
 
 fn view011_new_window_for_same_workbook() {
-    use crate::shell::editor::SlideEditor;
+    use crate::shell::editor::BaseEditor;
     let mut s = new_sheet();
 
     // 1. Initial menu state and single-window title
@@ -18972,7 +19171,7 @@ fn view011_new_window_for_same_workbook() {
     assert_eq!(s.with(|e, _| e.display_title_formatted()), "xlsx-sales.xlsx:1");
     let wb_id = s.with(|e, _| e.file_id);
     let ed1 = s.with_app(|app| {
-        let matching = SlideEditor::find_matching_windows(wb_id, app);
+        let matching = BaseEditor::find_matching_windows(wb_id, app);
         assert_eq!(matching.len(), 2, "found 2 matching windows");
         matching[1].1.clone()
     });
@@ -19053,7 +19252,7 @@ fn view011_new_window_for_same_workbook() {
 }
 
 fn view013_view_side_by_side_and_sync_scrolling() {
-    use crate::shell::editor::SlideEditor;
+    use crate::shell::editor::BaseEditor;
     let mut s = new_sheet();
 
     // 1. Initial menu state with 1 window
@@ -19069,7 +19268,7 @@ fn view013_view_side_by_side_and_sync_scrolling() {
     assert_eq!(windows.len(), 2, "2 windows opened");
     let wb_id = s.with(|e, _| e.file_id);
     let ed1 = s.with_app(|app| {
-        let matching = SlideEditor::find_matching_windows(wb_id, app);
+        let matching = BaseEditor::find_matching_windows(wb_id, app);
         assert_eq!(matching.len(), 2);
         matching[1].1.clone()
     });
@@ -19924,15 +20123,15 @@ fn cell006_phonetic_edit_and_formula_sync() {
     // 4. PHONETIC 関数が自動連動して再計算される
     assert_eq!(s.shown("B10"), "あいびす");
 
-    // 5. ふりがなの表示/非表示トグル
-    assert!(!s.with(|e, _| sheet_of_slide(e.slide()).unwrap().show_phonetic));
-    s.menu("xlsx.toggle-phonetic");
+    // 5. ふりがなの表示/非表示トグル（ふりがなを付けたセルは表示される。#307）
     assert!(s.with(|e, _| sheet_of_slide(e.slide()).unwrap().show_phonetic));
+    s.menu("xlsx.toggle-phonetic");
+    assert!(!s.with(|e, _| sheet_of_slide(e.slide()).unwrap().show_phonetic));
 
     // 6. 元に戻す (Undo)
     // Undo 1: 表示トグルが戻る
     s.key("cmd-z");
-    assert!(!s.with(|e, _| sheet_of_slide(e.slide()).unwrap().show_phonetic));
+    assert!(s.with(|e, _| sheet_of_slide(e.slide()).unwrap().show_phonetic));
 
     // Undo 2: ふりがな編集が戻り、PHONETIC(A10) も "アイビス" に再計算される
     s.key("cmd-z");
@@ -19947,7 +20146,7 @@ fn cell006_phonetic_edit_and_formula_sync() {
     assert_eq!(s.shown("B10"), "あいびす");
 
     s.key("cmd-shift-z");
-    assert!(s.with(|e, _| sheet_of_slide(e.slide()).unwrap().show_phonetic));
+    assert!(!s.with(|e, _| sheet_of_slide(e.slide()).unwrap().show_phonetic));
 
     // 8. 保存と開き直し (Roundtrip)
     s.save_as("cell006_phonetic_roundtrip.xlsx");
@@ -19955,8 +20154,86 @@ fn cell006_phonetic_edit_and_formula_sync() {
     let re_sheet = sheet_of_slide(&reopened.slides[0]).unwrap();
     let re_cell = re_sheet.cell(9, 0).unwrap();
     assert_eq!(re_cell.phonetic.as_deref(), Some("あいびす"));
-    assert!(re_sheet.show_phonetic);
+    assert!(!re_sheet.show_phonetic);
 
+    drop(s);
+}
+
+/// #307: the height of a row whose furigana was set in the app is Microsoft Excel 365's (COM, the sheet of `xlsx-phonetic-fit.xlsx` made by it: one cell a
+/// row, 漢字 or abc in the font and size given, rows fitted; then Phonetic.Text set and Phonetics.Visible, default furigana: 游ゴシック 6 pt, rows fitted again).
+/// The row is the text's line and the furigana's (9 pt = 12 px for 游ゴシック 6 pt), not the sheet's row and the furigana's.
+fn issue307_rows_with_furigana_are_as_tall_as_excels() {
+    // (row, font and size, Excel's row in points after the furigana was set)
+    let cases: [(u32, &str, f32); 11] = [
+        (0, "Calibri 11 abc", 24.0),
+        (1, "Arial 11 abc", 23.25),
+        (2, "Arial 20 abc", 34.5),
+        (3, "MS PGothic 11 kanji", 22.5),
+        (4, "MS PGothic 11 abc", 22.5),
+        (5, "Yu Gothic 11 abc", 27.75),
+        (6, "MS Mincho 11 kanji", 22.5),
+        (7, "Meiryo 11 kanji", 27.75),
+        (8, "Meiryo 11 abc", 27.75),
+        (9, "Yu Gothic 14 kanji", 33.0),
+        (10, "Calibri 16 abc", 30.0),
+    ];
+    let mut s = Scenario::open("test/editing/xlsx-phonetic-fit.xlsx");
+    let row_pt = |s: &mut Scenario, row: u32| s.with(move |e, _| sheet_of_slide(e.slide()).unwrap().rows.get(row as usize).copied().unwrap_or(0) as f32 / ibis_doc_model::EMU_PER_POINT as f32);
+    let mut report = Vec::new();
+    for (row, what, excel) in cases {
+        let before = row_pt(&mut s, row);
+        s.click_cell(&format!("A{}", row + 1));
+        s.menu("xlsx.phonetic-edit");
+        s.update(|e, window, cx| {
+            let input = e.wb().panels.phonetic.as_ref().unwrap().input.clone();
+            input.update(cx, |i, cx| i.set_value("かんじ".to_string(), window, cx));
+            e.apply_phonetic(cx);
+        });
+        let after = row_pt(&mut s, row);
+        eprintln!("{what}: before {before} after {after} (Excel {excel})");
+        report.push((what, after, excel));
+    }
+    for (what, after, excel) in report {
+        // One pixel (0.75 pt) at most: the furigana line of 游ゴシック 6 pt is 13 px in `line_pixels` and 12 in Excel (the formula of the line under 11 ppem is not
+        // known to the pixel, see `ruby_line_pt`).
+        assert!((after - excel).abs() <= 0.75 + 0.01, "{what}: {after} pt, Excel's {excel} pt");
+    }
+    drop(s);
+}
+
+/// #307: furigana set in the app (表示 > ふりがなの編集) shows and the row is as tall as Excel's: the text's line and the furigana's (Microsoft Excel 365,
+/// 游ゴシック 11 text with the default 6 pt 游ゴシック furigana: 18.75 + 9 = 27.75 pt); the row goes back with Undo, and a row whose height was set by hand stays.
+fn issue307_furigana_set_in_the_app_makes_its_row_taller() {
+    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+    let row_pt = |s: &mut Scenario, row: u32| s.with(move |e, _| sheet_of_slide(e.slide()).unwrap().rows.get(row as usize).copied().unwrap_or(0) as f32 / ibis_doc_model::EMU_PER_POINT as f32);
+    s.click_cell("A10");
+    s.ime("あいびす", "アイビス");
+    s.key("enter");
+    let before = row_pt(&mut s, 9);
+    s.click_cell("A10");
+    s.menu("xlsx.phonetic-edit");
+    s.update(|e, window, cx| {
+        let input = e.wb().panels.phonetic.as_ref().unwrap().input.clone();
+        input.update(cx, |i, cx| i.set_value("あいびす".to_string(), window, cx));
+        e.apply_phonetic(cx);
+    });
+    let shown = s.with(|e, _| sheet_of_slide(e.slide()).unwrap().phonetic_shown.contains(&(9, 0)));
+    assert!(shown, "the cell shows its furigana");
+    let after = row_pt(&mut s, 9);
+    assert!(after > before + 5.0, "the row is taller by the furigana's line: {before} -> {after}");
+    // The furigana's line in the default 6 pt font is 12 pixels (9 pt) in Excel for 游ゴシック.
+    assert!((after - before - 9.0).abs() < 1.5, "the line is about 9 pt: {before} -> {after}");
+    // One undo step puts the reading and the height back.
+    s.key("cmd-z");
+    assert_eq!(row_pt(&mut s, 9), before);
+    s.key("cmd-shift-z");
+    assert_eq!(row_pt(&mut s, 9), after);
+    // Taken off, the row gives the line back.
+    s.update(|e, window, cx| {
+        e.open_phonetic_panel(window, cx);
+        e.clear_phonetic(cx);
+    });
+    assert_eq!(row_pt(&mut s, 9), before);
     drop(s);
 }
 
@@ -20420,7 +20697,7 @@ fn chtype003_three_d_charts() {
         ("line", chart_xml(format!(r#"<c:line3DChart><c:grouping val="standard"/>{}{}<c:axId val="111"/><c:axId val="222"/></c:line3DChart>{axes}"#, ser(0), ser(1)), 15)),
         ("pie", chart_xml(format!(r#"<c:pie3DChart><c:varyColors val="1"/>{}</c:pie3DChart>"#, ser(0)), 30)),
     ];
-    let original = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx")).unwrap();
+    let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     for (name, xml) in cases {
         let path = dir.join(format!("chtype003-{name}3d.xlsx"));
         std::fs::write(&path, ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", &xml)).unwrap();
@@ -20454,7 +20731,7 @@ fn chtype003_3d_rotation_settings_and_series_depth() {
     let axes = r#"<c:catAx><c:axId val="111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="222"/></c:catAx><c:valAx><c:axId val="222"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines/><c:crossAx val="111"/></c:valAx>"#;
     let chart_xml = format!(r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:view3D><c:rotX val="15"/><c:rotY val="20"/><c:rAngAx val="1"/><c:depthPercent val="100"/></c:view3D><c:plotArea><c:bar3DChart><c:barDir val="col"/><c:grouping val="standard"/>{}{}<c:axId val="111"/><c:axId val="222"/></c:bar3DChart>{axes}</c:plotArea></c:chart></c:chartSpace>"#, ser(0), ser(1));
 
-    let original = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx")).unwrap();
+    let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     let path = dir.join("chtype003-series-depth.xlsx");
     std::fs::write(&path, ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", &chart_xml)).unwrap();
 
@@ -20611,7 +20888,7 @@ fn chtype017_bubble_spheres() {
         let pts: String = values.iter().enumerate().map(|(i, v)| format!(r#"<c:pt idx="{i}"><c:v>{v}</c:v></c:pt>"#)).collect();
         format!(r#"<c:{name}><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="{}"/>{pts}</c:numLit></c:{name}>"#, values.len())
     };
-    let original = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx")).unwrap();
+    let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     for (name, on) in [("flat", false), ("sphere", true)] {
         let ser = format!(r#"<c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>S</c:v></c:tx>{}{}{}<c:bubble3D val="{}"/></c:ser>"#, lit("xVal", &[1.0, 2.0, 3.0]), lit("yVal", &[3.0, 5.0, 4.0]), lit("bubbleSize", &[10.0, 30.0, 20.0]), u8::from(on));
         let xml = format!(r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:bubbleChart>{ser}<c:axId val="111"/><c:axId val="222"/></c:bubbleChart><c:valAx><c:axId val="111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="222"/></c:valAx><c:valAx><c:axId val="222"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:crossAx val="111"/></c:valAx></c:plotArea></c:chart></c:chartSpace>"#);
@@ -21016,7 +21293,7 @@ fn file010_legacy_pictures_and_filter() {
 fn formula006_typed_external_reference() {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input/external");
     std::fs::create_dir_all(&dir).unwrap();
-    let sales = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/xlsx-sales.xlsx")).unwrap();
+    let sales = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     std::fs::write(dir.join("Main.xlsx"), &sales).unwrap();
     std::fs::write(dir.join("Budget.xlsx"), &sales).unwrap();
     let mut s = Scenario::open("target/scenario-input/external/Main.xlsx");
@@ -22293,7 +22570,7 @@ fn xlsx_comments_page_setup_and_insert_function() {
 /// cell kept.
 fn file008_macro_workbook_save() {
     let part = |zip: &std::path::Path, name: &str| std::process::Command::new("unzip").arg("-p").arg(zip).arg(name).output().map(|o| o.stdout).unwrap_or_default();
-    let original = crate::shell::scenario::repo_root().join("test/editing/xlsx-macro.xlsm");
+    let original = crate::shell::scenario::fixture("test/editing/xlsx-macro.xlsm");
     let vba = part(&original, "xl/vbaProject.bin");
     assert!(vba.len() > 1000, "the file has macros: {} bytes", vba.len());
     let mut s = Scenario::open("test/editing/xlsx-macro.xlsm");
@@ -26509,6 +26786,7 @@ fn sheet022_chart_context_menu_and_operations() {
 
     let chart_ids = top_menu_ids(&mut s);
     for expected in [
+        "xlsx.chart.select-data",
         "xlsx.chart-format",
         "xlsx.chart-type",
         "xlsx.chart-switch-row-column",
@@ -30321,4 +30599,17 @@ fn query_external_sources_issue_263() {
     assert_eq!(queries[0].source, Source::JsonLines { name: "sample.jsonl".into() });
     assert_eq!(queries[1].source, Source::Sqlite { name: "sample.sqlite3".into(), table: "sales \"2026\"".into() });
     std::fs::remove_dir_all(&dir).ok();
+}
+
+/// #279: File > 脆弱性レビューを更新… and 脆弱性レビューの要対応を表示… are on the menu while an SBOM review (an OSV-Scanner or a CycloneDX JSON opened as a
+/// workbook) is open, and on no other workbook; the review keeps its file name's JSON as a new workbook (saving asks where).
+fn issue279_sbom_review_menu_only_on_a_review() {
+    let mut review = Scenario::open("test/fixtures/sbom-review/old.osv.json");
+    assert!(review.with(|e, _| ibis_formats::sbom_review::can_refresh(e.presentation())), "an OSV result is a review that can be refreshed");
+    assert_eq!(review.menu_state("xlsx.refresh-sbom-review").map(|m| m.0), Some(true));
+    assert_eq!(review.menu_state("xlsx.show-sbom-actions").map(|m| m.0), Some(true));
+    drop(review);
+    let mut ordinary = Scenario::open("test/editing/xlsx-sales.xlsx");
+    assert_eq!(ordinary.menu_state("xlsx.refresh-sbom-review"), None, "an ordinary workbook has no refresh item");
+    assert_eq!(ordinary.menu_state("xlsx.show-sbom-actions"), None, "an ordinary workbook has no action-queue item");
 }

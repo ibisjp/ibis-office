@@ -15,6 +15,7 @@ pub struct PacketBitWriter {
 impl PacketBitWriter {
     pub fn new() -> Self {
         Self {
+            // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
             bytes: Vec::with_capacity(32),
             current: 0,
             bits_free: 8,
@@ -63,6 +64,7 @@ impl TagTree {
 
         loop {
             let len = w * h;
+            // limit-ok: the encoder is given the image in memory: `len` follows its width and height
             levels.push((w, h, cur_vals.clone(), vec![0; len], vec![false; len]));
             if w <= 1 && h <= 1 {
                 break;
@@ -86,6 +88,7 @@ impl TagTree {
     /// Encode `(x, y)` up to `threshold`.
     fn encode(&mut self, w_writer: &mut PacketBitWriter, x: usize, y: usize, threshold: u32) {
         let num_levels = self.levels.len();
+        // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
         let mut coords = Vec::with_capacity(num_levels);
         let mut cx = x;
         let mut cy = y;

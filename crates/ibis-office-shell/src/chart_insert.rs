@@ -9,15 +9,15 @@ use gpui_kit::*;
 use ibis_formats::NewChartKind;
 
 use crate::chrome::{MenuEntry, MenuItem};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 
 /// How many tiles a row of the 挿入 > グラフ menu has, on every screen (K0032).
 pub const CHART_TILE_COLUMNS: usize = 3;
 
 /// The kinds of chart only a sheet or a presentation has (Excel 2016's chartEx), each as a picture in the same grid.
-pub fn chart_ex_items_with_thumbs(insert: fn(&mut SlideEditor, NewChartKind, &mut Window, &mut Context<SlideEditor>), thumb: fn(&SlideEditor, NewChartKind, f32) -> AnyElement) -> Vec<MenuEntry> {
+pub fn chart_ex_items_with_thumbs(insert: fn(&mut BaseEditor, NewChartKind, &mut Window, &mut Context<BaseEditor>), thumb: fn(&BaseEditor, NewChartKind, f32) -> AnyElement) -> Vec<MenuEntry> {
     let item = move |id: &'static str, icon: &'static str, kind: NewChartKind| -> MenuEntry {
-        MenuItem::tr(id).icon(icon).on(move |this: &mut SlideEditor, window, cx| insert(this, kind, window, cx)).thumb(move |editor, width| thumb(editor, kind, width)).tile_columns(CHART_TILE_COLUMNS).into()
+        MenuItem::tr(id).icon(icon).on(move |this: &mut BaseEditor, window, cx| insert(this, kind, window, cx)).thumb(move |editor, width| thumb(editor, kind, width)).tile_columns(CHART_TILE_COLUMNS).into()
     };
     vec![
         item("pptx.insert-chart.waterfall", "waterfall_chart", NewChartKind::Waterfall),
@@ -32,15 +32,15 @@ pub fn chart_ex_items_with_thumbs(insert: fn(&mut SlideEditor, NewChartKind, &mu
 
 /// The kinds of chart, in menu order, each item calling `insert` with its kind (a document's, a sheet's): a list of
 /// names.
-pub fn chart_items_with(insert: fn(&mut SlideEditor, NewChartKind, &mut Window, &mut Context<SlideEditor>)) -> Vec<MenuEntry> {
+pub fn chart_items_with(insert: fn(&mut BaseEditor, NewChartKind, &mut Window, &mut Context<BaseEditor>)) -> Vec<MenuEntry> {
     chart_items_with_thumbs(insert, None)
 }
 
 /// The same, each item with its picture for a grid in the menu (`thumb` draws the chart of a kind, so many pixels
 /// wide: a sheet's is the chart of the selected cells), or without for a list of names.
-pub fn chart_items_with_thumbs(insert: fn(&mut SlideEditor, NewChartKind, &mut Window, &mut Context<SlideEditor>), thumb: Option<fn(&SlideEditor, NewChartKind, f32) -> AnyElement>) -> Vec<MenuEntry> {
+pub fn chart_items_with_thumbs(insert: fn(&mut BaseEditor, NewChartKind, &mut Window, &mut Context<BaseEditor>), thumb: Option<fn(&BaseEditor, NewChartKind, f32) -> AnyElement>) -> Vec<MenuEntry> {
     let item = move |id: &'static str, icon: &'static str, kind: NewChartKind| -> MenuEntry {
-        let item = MenuItem::tr(id).icon(icon).on(move |this: &mut SlideEditor, window, cx| insert(this, kind, window, cx));
+        let item = MenuItem::tr(id).icon(icon).on(move |this: &mut BaseEditor, window, cx| insert(this, kind, window, cx));
         match thumb {
             Some(thumb) => item.thumb(move |editor, width| thumb(editor, kind, width)).tile_columns(CHART_TILE_COLUMNS).into(),
             None => item.into(),
@@ -107,7 +107,7 @@ pub fn chart_items_with_thumbs(insert: fn(&mut SlideEditor, NewChartKind, &mut W
 /// The picture of `chart` in a menu's grid (`menu_tiles.rs`): `width` pixels wide and `ratio` (height over width) tall, drawn by
 /// the charts' own view. The 挿入 > グラフ menus of every screen and the sheet's recommended-charts panel draw their pictures with
 /// this one part (a sheet's chart is of the selected cells; a document's and a presentation's is of the fixed data below).
-pub fn chart_preview_view(editor: &SlideEditor, chart: &ibis_doc_model::Chart, width: f32, ratio: f32) -> AnyElement {
+pub fn chart_preview_view(editor: &BaseEditor, chart: &ibis_doc_model::Chart, width: f32, ratio: f32) -> AnyElement {
     const WIDTH_EMU: i64 = 4_572_000;
     let frame = ibis_doc_model::EmuRect::new(0, 0, WIDTH_EMU, (WIDTH_EMU as f32 * ratio).round() as i64);
     ibis_office_render::chart_view::chart_element(chart, frame, width / WIDTH_EMU as f32, &editor.resources).into_any_element()
@@ -227,7 +227,7 @@ thread_local! {
 /// The picture of the chart `kind` in the 挿入 > グラフ menu with the fixed data (`chart_with_preview_data`): the one function the three
 /// screens draw it with (K0032). `make` makes the chart of the kind as the screen's document would insert it (a new chart, whose own look
 /// the picture shows), asked once per `screen` and kind; a kind that cannot be made now (no caret yet) is asked again the next time.
-pub fn kind_thumbnail(editor: &SlideEditor, screen: &'static str, kind: NewChartKind, width: f32, make: impl FnOnce() -> Option<ibis_doc_model::Chart>) -> AnyElement {
+pub fn kind_thumbnail(editor: &BaseEditor, screen: &'static str, kind: NewChartKind, width: f32, make: impl FnOnce() -> Option<ibis_doc_model::Chart>) -> AnyElement {
     let key = (screen, format!("{kind:?}"));
     let cached = KIND_CHARTS.with(|c| c.borrow().get(&key).cloned());
     let chart = cached.or_else(|| {

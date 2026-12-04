@@ -72,6 +72,7 @@ pub enum Exit {
 }
 
 /// Wait up to `timeout` for `pid` to quit; then end it (asking, then forcing).
+#[allow(clippy::disallowed_methods)] // native only: the web version has no updater
 pub fn wait_for_exit(pid: u32, timeout: Duration) -> Exit {
     let wait = |limit: Duration| {
         let start = Instant::now();

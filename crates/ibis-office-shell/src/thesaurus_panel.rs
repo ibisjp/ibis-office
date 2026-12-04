@@ -11,7 +11,7 @@ use gpui_kit::*;
 
 use crate::thesaurus::{ThesaurusResult, lookup};
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::i18n::{format, text};
 
 pub struct PptxThesaurusPanel {
@@ -22,7 +22,7 @@ pub struct PptxThesaurusPanel {
     _subscription: Subscription,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The text selected in the shape being edited (empty when nothing is selected).
     fn pptx_selected_words(&self) -> String {
         let (Some(edit), Some(all)) = (self.text_editing(), self.edited_text()) else { return String::new() };

@@ -1,0 +1,132 @@
+medical.dicom.tag.modality	모달리티
+medical.dicom.tag.study-description	검사 설명
+medical.dicom.tag.series-description	시리즈 설명
+medical.dicom.tag.slice-thickness	슬라이스 두께
+medical.dicom.tag.kvp	관전압(KVP)
+medical.dicom.tag.photometric	광도 해석
+medical.dicom.tag.rows	행
+medical.dicom.tag.columns	열
+medical.dicom.tag.bits-allocated	할당된 비트
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES: 환자 정보가 이미지 픽셀에 새겨져 있을 수 있습니다. roi_masks로 가릴 영역을 지정하십시오.
+medical.dicom.title	연구 및 발표용 DICOM 비진단 자료
+medical.dicom.heading	DICOM 비진단 자료(익명화됨)
+medical.dicom.notice	**SaMD 아님, 진단용 아님**: 이 보기는 학회 발표, 증례 보고 및 임상 연구 자료 준비를 돕기 위한 것이며, 주 판독, 진단 또는 치료에 사용할 수 없습니다.
+medical.dicom.stripped-tags	메모리에서 제거된 식별 태그({count}개): `{tags}`
+medical.dicom.no-stripped-tags	식별 태그: 발견되지 않음
+medical.dicom.note	참고: {text}
+medical.dicom.preview-heading	익명화된 미리 보기 이미지
+medical.dicom.params-heading	촬영 및 이미지 매개변수(개인 정보 아님)
+medical.dicom.params-head	| 항목 | 값 |
+medical.dicom.warning.compressed	전송 구문 `{ts_uid}`은(는) 압축되어 있어 Wasm 또는 경량 모드에서는 이미지를 디코딩하지 않고 메타데이터만 추출했습니다(압축되지 않은 이미지를 사용하거나 데스크톱 버전에서 변환하십시오).
+medical.dicom.warning.size	이미지 크기가 지원 범위를 벗어나 미리 보기를 건너뛰었습니다.
+medical.dicom.warning.pixel-format	픽셀 형식(samples={samples}, bits={bits})을 지원하지 않아 메타데이터만 추출했습니다.
+medical.dicom.warning.j2k-unreadable	JPEG 2000 픽셀 데이터를 읽을 수 없어 메타데이터만 추출했습니다.
+medical.dicom.warning.jls-unreadable	JPEG-LS 픽셀 데이터를 읽을 수 없어 메타데이터만 추출했습니다.
+medical.dicom.warning.jxl-unreadable	JPEG-XL 픽셀 데이터를 읽을 수 없어 메타데이터만 추출했습니다.
+medical.dicom.warning.j2k-decode	JPEG 2000 디코딩에 실패하여 메타데이터만 추출했습니다: {error}
+medical.dicom.warning.jls-decode	JPEG-LS 디코딩에 실패하여 메타데이터만 추출했습니다: {error}
+medical.dicom.warning.jxl-header	JPEG-XL 헤더를 읽을 수 없어 메타데이터만 추출했습니다: {error}
+medical.dicom.warning.jxl-frame	JPEG-XL 프레임을 그릴 수 없어 메타데이터만 추출했습니다: {error}
+medical.dicom.warning.j2k-channels	채널이 {count}개인 JPEG 2000 이미지는 PNG로 변환할 수 없어 메타데이터만 추출했습니다.
+medical.dicom.warning.jls-channels	구성 요소가 {count}개인 JPEG-LS 이미지는 PNG로 변환할 수 없어 메타데이터만 추출했습니다.
+medical.dicom.warning.jxl-channels	채널이 {count}개인 JPEG-XL 이미지는 PNG로 변환할 수 없어 메타데이터만 추출했습니다.
+medical.fhir.default-title	HL7 FHIR 문서
+medical.fhir.default-title-xml	HL7 FHIR XML 문서
+medical.cda.default-title	건강검진 결과(HL7 CDA) 문서
+medical.fhir.default-title-docx	진료 의뢰서
+medical.fhir.notice	이 보기는 HL7 FHIR 데이터를 충실하게 구조화하여 옮긴 것이며, 진단이나 치료에 관한 결정을 지원하지 않습니다.
+medical.fhir.authenticity	**진위(출처/서명)**: 출처(Provenance) {provenance}건, 서명 요소 {signatures}개(서명자: {signers})
+medical.fhir.patient-heading	환자 정보
+medical.fhir.patient-head	| 항목 | 내용 |
+medical.fhir.patient-id	환자 ID
+medical.fhir.patient-name	이름
+medical.fhir.patient-gender	성별
+medical.fhir.patient-birth	생년월일
+medical.fhir.issuer-heading	발행자 및 의료인
+medical.fhir.issuer-head	| 종류 | 이름 |
+medical.fhir.condition-heading	진단(Condition)
+medical.fhir.condition-head	| 진단 | 코드 | 임상 상태 | 발병/기록 |
+medical.fhir.allergy-heading	알레르기 및 약물 금기(AllergyIntolerance)
+medical.fhir.allergy-head	| 물질 | 종류 | 위험도 | 임상 상태 |
+medical.fhir.observation-heading	검사 결과 및 소견(Observation)
+medical.fhir.observation-head	| 항목 | 코드 | 값 | 날짜 및 시간 |
+medical.fhir.medication-heading	처방 및 투약(Medication)
+medical.fhir.medication-head	| 약 | 코드 | 용량 | 상태 |
+medical.cda.time	작성/시행: `{time}`
+medical.cda.observation-heading	검사 및 관찰 항목(Observation)
+medical.cda.observation-head	| 항목 | 코드 | 값 | 단위 |
+medical.fhir-xml.resources-heading	문서의 리소스
+medical.fhir-xml.resources-head	| 번호 | 리소스 종류 | ID |
+medical.hl7v2.title	HL7 v2 메시지 검사기
+medical.hl7v2.heading	HL7 v2 메시지({type})
+medical.hl7v2.control-id	메시지 제어 ID: `{id}`
+medical.hl7v2.segment-count	세그먼트: {count}
+medical.hl7v2.segments-heading	세그먼트
+medical.hl7v2.segments-head	| 번호 | 세그먼트 | 주요 필드 |
+medical.uke.record.information	의료기관
+medical.uke.record.common-dental	레세프트 공통(치과/조제)
+medical.uke.record.common	레세프트 공통
+medical.uke.record.insurer	보험자
+medical.uke.record.public	공비 부담
+medical.uke.record.public-extra	공비 부담(보충)
+medical.uke.record.eligibility	자격 확인
+medical.uke.record.visit-date	진료 날짜
+medical.uke.record.copay	본인 부담
+medical.uke.record.diagnosis	진단
+medical.uke.record.procedure	처치
+medical.uke.record.medicine	약제
+medical.uke.record.material	특정 재료
+medical.uke.record.comment	코멘트
+medical.uke.record.symptoms	증상 상세
+medical.uke.record.inpatient	입원 기본료
+medical.uke.record.elderly	노인 요양
+medical.uke.record.dispensing	조제
+medical.uke.record.claim-total	청구 합계
+medical.uke.record.reception	접수 정보
+medical.uke.record.other	기타 기록
+medical.uke.sheet-detail	레세프트 상세
+medical.uke.sheet-summary	레세프트 요약
+medical.uke.detail.line	행
+medical.uke.detail.kind	종류
+medical.uke.detail.record	기록
+medical.uke.detail.receipt-no	레세프트 번호
+medical.uke.detail.main-code	주 코드
+medical.uke.detail.master-name	마스터의 이름
+medical.uke.detail.points	점수
+medical.uke.detail.count	횟수
+medical.uke.detail.raw	원본 필드...
+medical.uke.summary.facility-code	의료기관 코드
+medical.uke.summary.facility-name	의료기관 이름
+medical.uke.summary.billing-month	진료 월
+medical.uke.summary.receipt-no	레세프트 번호
+medical.uke.summary.patient	환자 이름
+medical.uke.summary.sex	성별
+medical.uke.summary.birth	생년월일
+medical.uke.summary.insurer-no	보험자 번호
+medical.uke.summary.claimed	청구 점수(HO)
+medical.uke.summary.computed	합산 점수(SI/IY/TO)
+medical.uke.summary.difference	차이
+medical.uke.summary.diseases	진단
+medical.uke.summary.items	상세 행
+medical.uke.summary.total	합계
+medical.uke.summary.go-total	GO 기록의 총점
+medical.dpc.sheet-detail	DPC 상세
+medical.dpc.sheet-summary	DPC 요약
+medical.dpc.summary.patient-id	데이터 ID
+medical.dpc.summary.facility-code	의료기관 코드
+medical.dpc.summary.item-count	상세 행
+medical.dpc.summary.points	총점(점수 × 횟수)
+medical.pii.location.slide	슬라이드 {no}
+medical.pii.location.notes	슬라이드 {no} 발표자 노트
+medical.pii.location.comments	슬라이드 {no} 메모
+medical.pii.location.sheet-cell	시트 {no}(R{row}C{column})
+medical.pii.location.text	슬라이드 {no} 텍스트
+medical.pii.location.hidden-sheet	시트 `{name}`
+medical.pii.location.document	문서
+medical.pii.location.paragraph	문단 {no}
+medical.pii.detail.hidden-slide	숨겨진 슬라이드가 있습니다
+medical.pii.detail.notes	발표자 노트에 텍스트가 있습니다
+medical.pii.detail.comments	메모 {count}개가 있습니다
+medical.pii.detail.hidden-sheet	숨겨진 워크시트가 있습니다
+medical.pii.detail.personal-number	개인번호(마이넘버) 형식의 12자리 숫자를 찾았습니다
+medical.pii.detail.patient-id	환자 ID 또는 피보험자 번호가 있는 텍스트를 찾았습니다

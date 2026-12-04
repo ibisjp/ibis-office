@@ -138,3 +138,20 @@ fn fallback_typefaces_of_m85() {
         assert_eq!(fallback_typeface(c), None, "{c:?}");
     }
 }
+
+#[test]
+fn fallback_typefaces_depend_on_the_family_of_the_h_ansi_typeface() {
+    use ibis_doc_model::flow::fallback_typeface_in;
+    // Word 365 (Windows, 2026-11-27, 204A - 2059 set apart, 20 pt): ⁕ in Times New Roman for ＭＳ 明朝 / ＭＳ Ｐ明朝 / 游明朝 / Yu Mincho, in Segoe UI Symbol for the others.
+    for h in ["ＭＳ 明朝", "ＭＳ Ｐ明朝", "游明朝", "MS Mincho", "Yu Mincho"] {
+        assert_eq!(fallback_typeface_in(h, '\u{2055}'), Some("Times New Roman"), "{h}");
+        assert_eq!(fallback_typeface_in(h, '\u{204a}'), Some("Times New Roman"), "{h}");
+    }
+    for h in ["メイリオ", "Calibri", "Century", "Arial", "Courier New", "ＭＳ ゴシック"] {
+        assert_eq!(fallback_typeface_in(h, '\u{2055}'), Some("Segoe UI Symbol"), "{h}");
+    }
+    // What the families do not change is the table's.
+    assert_eq!(fallback_typeface_in("ＭＳ 明朝", '■'), Some("Courier New"));
+    assert_eq!(fallback_typeface_in("Segoe UI", '※'), Some("ＭＳ ゴシック"));
+    assert_eq!(fallback_typeface_in("Calibri", '※'), Some("ＭＳ 明朝"));
+}

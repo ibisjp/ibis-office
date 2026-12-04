@@ -10,7 +10,7 @@ use ibis_formats::NewChartKind;
 
 use crate::shell::chart_panel::{ChartPanel, ChartPreset, chart_with_preset, ChartPanelActions, chart_panel_sidebar};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// Word's size for a new chart: 6 × 3.5 inches.
@@ -20,11 +20,11 @@ const CHART_SIZE: EmuSize = EmuSize::new(5_486_400, 3_200_400);
 /// (`menu_tiles.rs`; the part the pictures are drawn with is the sheet's, `shell::chart_insert::chart_preview_view`).
 pub(crate) fn chart_items() -> Vec<crate::shell::chrome::MenuEntry> {
     // Three tiles to a row, as on the other screens (K0032: `shell::chart_insert::CHART_TILE_COLUMNS`).
-    crate::shell::chart_insert::chart_items_with_thumbs(SlideEditor::doc_insert_chart, Some(SlideEditor::doc_chart_kind_thumbnail))
+    crate::shell::chart_insert::chart_items_with_thumbs(BaseEditor::doc_insert_chart, Some(BaseEditor::doc_chart_kind_thumbnail))
 }
 
 #[ibis_office_macros::editor_ext(ChartInsert)]
-impl SlideEditor {
+impl BaseEditor {
     /// 挿入 > グラフ: a chart of `kind` at the caret (the selection replaced), selected.
     pub fn doc_insert_chart(&mut self, kind: NewChartKind, _window: &mut Window, cx: &mut Context<Self>) {
         let Some(source) = self.source.clone() else { return };
@@ -185,6 +185,7 @@ impl SlideEditor {
 
     /// The chart with shape id `id` of the document: where it is and the chart.
     fn doc_chart_by_id(&self, id: ShapeId) -> Option<(FlowPos, Chart)> {
+        // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
         fn find(blocks: &[ibis_doc_model::Block], id: ShapeId) -> Option<(FlowPos, Chart)> {
             for block in blocks {
                 match block {

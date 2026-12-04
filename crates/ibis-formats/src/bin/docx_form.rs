@@ -36,11 +36,32 @@ fn main() -> Result<(), Box<dyn Error>> {
                 write_new(&Path::new(out_dir).join(format!("record-{}.docx", n + 1)), bytes)?;
             }
         }
+        // The DOCX template as Markdown (`{{form:ID}}` for each field) and back (#270).
+        [command, input, output] if command == "export-md" => {
+            let markdown = ibis_formats::markdown::export_docx_to_markdown(&fs::read(input)?)?;
+            write_new(Path::new(output), markdown.as_bytes())?;
+        }
+        [command, input, output] if command == "compile-md" => {
+            write_new(Path::new(output), &ibis_formats::markdown::import_markdown_to_docx_bytes(&fs::read(input)?)?)?;
+        }
+        [command, template] if command == "inspect-md" => {
+            println!("{}", serde_json::to_string_pretty(&form_template::inspect_markdown(&fs::read(template)?)?)?);
+        }
+        // A Markdown template is filled directly (the definition's markdownTemplateSha256).
+        [command, template, definition, record, output] if command == "fill-md" => {
+            let result = form_template::fill_markdown(&fs::read(template)?, &read_structured(definition)?, &read_structured(record)?)?;
+            write_new(Path::new(output), &result)?;
+        }
+        // A definition (JSON) for the template's tagged fields, every one `text`; edit the types by hand.
+        [command, template, form_id] if command == "make-definition" => {
+            let definition = form_template::make_definition(&fs::read(template)?, &form_id.to_string_lossy())?;
+            println!("{}", serde_json::to_string_pretty(&definition)?);
+        }
         // The header row of the CSV for this form (a blank sheet to fill in).
         [command, definition] if command == "csv-header" => {
             print!("{}", form_data::records_to_csv(&read_structured(definition)?, &[])?);
         }
-        _ => return Err("usage: docx_form inspect TEMPLATE | fill TEMPLATE FORM RECORD OUTPUT.docx | fill-csv TEMPLATE FORM RECORDS.csv OUTDIR | csv-header FORM (FORM and RECORD are JSON or YAML)".into()),
+        _ => return Err("usage: docx_form inspect TEMPLATE | fill TEMPLATE FORM RECORD OUTPUT.docx | fill-csv TEMPLATE FORM RECORDS.csv OUTDIR | make-definition TEMPLATE FORM_ID | export-md TEMPLATE.docx OUT.md | compile-md IN.md OUT.docx | inspect-md TEMPLATE.md | fill-md TEMPLATE.md FORM RECORD OUTPUT.docx | csv-header FORM (FORM and RECORD are JSON or YAML)".into()),
     }
     Ok(())
 }

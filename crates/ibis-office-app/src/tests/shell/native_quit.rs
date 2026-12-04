@@ -24,7 +24,7 @@ fn new_file(kind: ibis_formats::Kind) -> Scenario {
 
 fn edit(s: &mut Scenario, kind: ibis_formats::Kind) {
     match kind {
-        ibis_formats::Kind::Pdf => unreachable!("a PDF is only viewed: the scenarios do not make one"),
+        ibis_formats::Kind::Pdf | ibis_formats::Kind::Diagram => unreachable!("a PDF is only viewed and a drawing is not made here: the scenarios do not make one"),
         ibis_formats::Kind::Document => {
             let (id, _) = s.paragraph(0);
             s.click_text(ibis_doc_model::FlowPos::new(id, 0));

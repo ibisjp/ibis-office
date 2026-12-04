@@ -15,7 +15,7 @@ use image::{ImageEncoder as _, ImageFormat};
 use ibis_doc_model::{Command, Crop, MediaFormat, MediaId, ShapeId, ShapeKind};
 
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 /// EMU in an inch.
@@ -135,7 +135,7 @@ pub struct CompressPanel {
     pub(crate) selected_only: bool,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// 図の圧縮…: the panel, the selected pictures its scope when there are some.
     pub fn open_compress_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
@@ -245,18 +245,16 @@ impl SlideEditor {
             .px(px(18.))
             .py(px(8.))
             .p_0().child(heading("pptx.compress.compression-options"))
-            .child(Checkbox::new("pptx-compress-delete").label(t("pptx.compress.delete-cropped-areas-pictures")).checked(delete_crop).on_click(cx.listener(|e, on: &bool, _, cx| {
+            .child(crate::chrome::checkbox_row("", [Checkbox::new("pptx-compress-delete").label(t("pptx.compress.delete-cropped-areas-pictures")).checked(delete_crop).on_click(cx.listener(|e, on: &bool, _, cx| {
                 let on = *on;
                 e.edit_compress_panel(|p| p.delete_crop = on, cx)
-            })))
-            .child(Checkbox::new("pptx-compress-selected").label(t("pptx.compress.apply-only-selected-pictures")).checked(selected_only && any_selected).on_click(cx.listener(|e, on: &bool, _, cx| {
+            }))]))
+            .child(crate::chrome::checkbox_row("", [Checkbox::new("pptx-compress-selected").label(t("pptx.compress.apply-only-selected-pictures")).checked(selected_only && any_selected).on_click(cx.listener(|e, on: &bool, _, cx| {
                 let on = *on;
                 e.edit_compress_panel(|p| p.selected_only = on, cx)
-            })))
+            }))]))
             .child(heading("pptx.compress.resolution"))
-            .child(crate::chrome::radio_button("pptx-compress-print", resolution == Resolution::Print, false, crate::i18n::text("pptx.compress.print-220-ppi"), cx.listener(|e, _, _, cx| e.edit_compress_panel(|p| p.resolution = Resolution::Print, cx))))
-            .child(crate::chrome::radio_button("pptx-compress-web", resolution == Resolution::Web, false, crate::i18n::text("pptx.compress.web-150-ppi"), cx.listener(|e, _, _, cx| e.edit_compress_panel(|p| p.resolution = Resolution::Web, cx))))
-            .child(crate::chrome::radio_button("pptx-compress-email", resolution == Resolution::Email, false, crate::i18n::text("pptx.compress.e-mail-96-ppi"), cx.listener(|e, _, _, cx| e.edit_compress_panel(|p| p.resolution = Resolution::Email, cx))))
+            .child(crate::chrome::radio_group_row("", vec![(crate::chrome::radio_button("pptx-compress-print", resolution == Resolution::Print, false, crate::i18n::text("pptx.compress.print-220-ppi"), cx.listener(|e, _, _, cx| e.edit_compress_panel(|p| p.resolution = Resolution::Print, cx)))).into_any_element(), (crate::chrome::radio_button("pptx-compress-web", resolution == Resolution::Web, false, crate::i18n::text("pptx.compress.web-150-ppi"), cx.listener(|e, _, _, cx| e.edit_compress_panel(|p| p.resolution = Resolution::Web, cx)))).into_any_element(), (crate::chrome::radio_button("pptx-compress-email", resolution == Resolution::Email, false, crate::i18n::text("pptx.compress.e-mail-96-ppi"), cx.listener(|e, _, _, cx| e.edit_compress_panel(|p| p.resolution = Resolution::Email, cx)))).into_any_element()]))
             ;
         let panel_actions = crate::chrome::action_bar()
                     .action(crate::chrome::ActionDefinition::new("pptx-compress-apply", t("_shell.apply"), crate::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_compress_panel(w, cx))))

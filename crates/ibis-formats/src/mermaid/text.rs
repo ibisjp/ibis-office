@@ -70,6 +70,7 @@ pub(super) fn break_label(text: &str) -> String {
     let lower = text.to_ascii_lowercase();
     let raw = text.as_bytes();
     let folded = lower.as_bytes();
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = String::with_capacity(text.len());
     let mut idx = 0usize;
     while idx < raw.len() {
@@ -195,6 +196,7 @@ pub(super) fn escape_xml(s: &str) -> String {
 
 /// An attribute value (a colour, a dash pattern) escaped as written, without entity codes.
 pub(super) fn escape_attr(s: &str) -> String {
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = String::with_capacity(s.len());
     for ch in s.chars() {
         match ch {
@@ -228,6 +230,7 @@ const NAMED_ENTITIES: &[(&str, char)] = &[
 /// Mermaid's entity codes: `#` + a name or a decimal code point + `;` (`#quot;`, `#9829;`).
 /// Anything else, such as a colour `#fff`, is left alone.
 pub(super) fn decode_entities(s: &str) -> String {
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = String::with_capacity(s.len());
     let mut rest = s;
     while let Some(at) = rest.find('#') {
@@ -421,6 +424,7 @@ pub(super) fn join_markdown_strings(source: &str) -> std::borrow::Cow<'_, str> {
     if !source.contains("\"`") {
         return std::borrow::Cow::Borrowed(source);
     }
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = String::with_capacity(source.len());
     let mut inside = false;
     let mut chars = source.chars().peekable();

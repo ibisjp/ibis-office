@@ -793,6 +793,7 @@ mod text_rows {
     const MIN_CELLS: usize = 512;
     const KEPT: usize = 48;
 
+    // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
     fn fold(s: &str) -> Vec<u16> {
         let mut out = Vec::with_capacity(s.len());
         for ch in s.chars() {
@@ -991,6 +992,7 @@ fn ifs(c: &mut Ctx, pairs: &[Expr], values: Option<&Expr>, f: impl Fn(&[usize], 
 
 // Inspect calls rather than matching function names inside text literals.
 fn contains_nested_aggregate(formula: &str) -> bool {
+    // limit-ok: the tree is the parser's: at most MAX_FORMULA_NESTING deep, and a chain of binary operators is walked as a list (Expr::binary_operands)
     fn contains(e: &Expr) -> bool {
         match e {
             Expr::Call { name, args } => matches!(name.as_str(), "SUBTOTAL" | "AGGREGATE") || args.iter().any(contains),
@@ -998,7 +1000,8 @@ fn contains_nested_aggregate(formula: &str) -> bool {
             Expr::Array(rows) => rows.iter().flatten().any(contains),
             Expr::Union(args) => args.iter().any(contains),
             Expr::Neg(x) | Expr::Plus(x) | Expr::Percent(x) | Expr::Spill(x) | Expr::Implicit(x) => contains(x),
-            Expr::Binary(_, a, b) | Expr::Range(a, b) | Expr::Intersect(a, b) => contains(a) || contains(b),
+            Expr::Binary(..) => e.binary_operands().is_some_and(|all| all.into_iter().any(contains)),
+            Expr::Range(a, b) | Expr::Intersect(a, b) => contains(a) || contains(b),
             _ => false,
         }
     }
@@ -1238,6 +1241,7 @@ fn aggregate(c: &mut Ctx, a: &[Expr]) -> Value {
     r.map_or_else(err, number)
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn frequency(c: &mut Ctx, a: &[Expr]) -> Value {
     if a.len() < 2 {
         return err(CellError::Value);
@@ -1320,6 +1324,7 @@ fn prob(c: &mut Ctx, a: &[Expr]) -> Value {
 
 /// Least squares with several x columns: the coefficients (for x columns
 /// in order, then the constant).
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn least_squares(xs: &[Vec<f64>], y: &[f64], constant: bool) -> Result<Vec<f64>, CellError> {
     let n = y.len();
     let k = xs.len();
@@ -1419,6 +1424,7 @@ fn least_squares(xs: &[Vec<f64>], y: &[f64], constant: bool) -> Result<Vec<f64>,
 }
 
 /// y and the x columns of TREND, GROWTH, LINEST, LOGEST.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn regression_data(c: &mut Ctx, a: &[Expr], log: bool) -> Result<(Vec<f64>, Vec<Vec<f64>>, (usize, usize)), CellError> {
     let ya = arg_array(c, &a[0])?;
     if let Some(e) = a.get(1).filter(|e| !matches!(e, Expr::Missing)) {
@@ -1505,6 +1511,7 @@ fn regression_data(c: &mut Ctx, a: &[Expr], log: bool) -> Result<(Vec<f64>, Vec<
     }
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn regression(c: &mut Ctx, a: &[Expr], log: bool, _: bool) -> Value {
     let (y, xs, shape) = match regression_data(c, a, log) {
         Ok(x) => x,
@@ -1604,6 +1611,7 @@ fn regression(c: &mut Ctx, a: &[Expr], log: bool, _: bool) -> Value {
     array_value(out_rows, out_cols, out)
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn linest(c: &mut Ctx, a: &[Expr], log: bool) -> Value {
     let (y, xs, _) = match regression_data(c, a, log) {
         Ok(x) => x,
@@ -1725,6 +1733,7 @@ fn linest(c: &mut Ctx, a: &[Expr], log: bool) -> Value {
 
 /// (XᵀX)⁻¹ of the design matrix made of the x columns (and a column of ones when there is a constant), row by
 /// row; `None` when it is singular.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn normal_inverse(xs: &[Vec<f64>], n: usize, constant: bool) -> Option<Vec<f64>> {
     let p = xs.len() + usize::from(constant);
     let column = |j: usize, i: usize| if j < xs.len() { xs[j][i] } else { 1.0 };

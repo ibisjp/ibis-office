@@ -5,7 +5,7 @@
 //! at its left when it is the selected cell; the button opens Excel's menu
 //! (the message, 数値に変換, エラーを無視, 数式バーで編集).
 use crate::shell::chrome::{MenuEntry, MenuItem};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::*;
 use ibis_calc::input::{Typed, parse_input};
 use ibis_doc_model::error_check::{ErrorKind, Rules, errors_at};
@@ -13,7 +13,7 @@ use ibis_doc_model::{CellEdit, CellInput, CellRange, CellValue, Command, SheetCo
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(ErrorCheck)]
-impl SlideEditor {
+impl BaseEditor {
     /// The first error of the selected cell, if it has one not ignored.
     pub(crate) fn current_error(&self) -> Option<ErrorKind> {
         ensure_rules();
@@ -210,7 +210,7 @@ const RULE_IDS: [&str; 10] = [
 ];
 
 #[ibis_office_macros::editor_ext(ErrorCheck2)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_error_options_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         ensure_rules();

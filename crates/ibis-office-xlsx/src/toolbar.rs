@@ -12,18 +12,19 @@ use ibis_doc_model::{
 };
 
 use crate::shell::chrome::{Handler, MenuEntry, MenuItem, Menus, Submenu, ToolButton, ToolItem};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 fn sep() -> ToolItem {
     ToolItem::Separator
 }
 
-fn handler(f: impl Fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>) + 'static) -> Handler {
+fn handler(f: impl Fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static) -> Handler {
     std::rc::Rc::new(f)
 }
 
 fn fill_submenu(menus: &mut Menus, id: &str, items: Vec<MenuEntry>) {
+    // limit-ok: the menu tree is built by this program: a few levels deep
     fn find<'a>(entries: &'a mut [MenuEntry], id: &str) -> Option<&'a mut Submenu> {
         for entry in entries {
             if let MenuEntry::Submenu(sub) = entry {
@@ -87,7 +88,7 @@ pub(crate) fn number_format_icon(code: &str) -> &'static str {
 }
 
 #[ibis_office_macros::editor_ext(Toolbar)]
-impl SlideEditor {
+impl BaseEditor {
     /// The selected cell's format (reflecting pending or run styles when editing a cell or worksheet shape).
     pub fn current_style(&self) -> CellStyle {
         let default = || self.presentation().workbook.as_ref().and_then(|w| w.default_style.clone()).unwrap_or_default();
@@ -598,21 +599,10 @@ impl SlideEditor {
 
     pub fn run_sheet(&mut self, commands: Vec<Command>, cx: &mut Context<Self>) {
         if self.is_read_only() {
-            let view_only = commands.iter().all(|c| match c {
-                Command::Sheet(sc) => matches!(
-                    sc,
-                    ibis_doc_model::SheetCommand::SetZoom { .. }
-                        | ibis_doc_model::SheetCommand::SetGridLines { .. }
-                        | ibis_doc_model::SheetCommand::SetHeadings { .. }
-                        | ibis_doc_model::SheetCommand::SetPageBreakPreview { .. }
-                        | ibis_doc_model::SheetCommand::SetPageLayout { .. }
-                        | ibis_doc_model::SheetCommand::SetShowRuler { .. }
-                        | ibis_doc_model::SheetCommand::SetHideInk { .. }
-                        | ibis_doc_model::SheetCommand::Freeze { .. }
-                        | ibis_doc_model::SheetCommand::Split { .. }
-                ),
-                _ => false,
-            });
+            // The view settings are `Command::view_change` (one table for the three screens); a sheet's read-only view also lets these through.
+            let view_only = commands.iter().all(|c| c.is_view_only() || matches!(c, Command::Sheet(
+                ibis_doc_model::SheetCommand::SetHideInk { .. } | ibis_doc_model::SheetCommand::Freeze { .. } | ibis_doc_model::SheetCommand::Split { .. }
+            )));
             if !view_only {
                 return;
             }
@@ -818,7 +808,8 @@ impl SlideEditor {
         }
         self.commit_cell_edit(cx);
         let Some((_, sheet)) = self.current_sheet() else { return };
-        let end = (sheet.columns.len().max(1) as u32 - 1, sheet.rows.len().max(1) as u32 - 1);
+        let (columns, rows) = self.sheet_extent(sheet);
+        let end = (columns - 1, rows - 1);
         let slide = self.current_slide;
         self.selection = None;
         let state = self.wb_mut();
@@ -872,7 +863,13 @@ impl SlideEditor {
         if self.pivot_refuses_lines(axis == Axis::Rows, first, last, Some(at), cx) {
             return;
         }
-        self.run_sheet(vec![Command::Sheet(SheetCommand::Insert { sheet: slide, axis, at, count: last - first + 1 })], cx);
+        let count = last - first + 1;
+        let mut commands = vec![Command::Sheet(SheetCommand::Insert { sheet: slide, axis, at, count })];
+        // 限られたグリッド表示 (#273): the grid follows an insertion.
+        if !self.grid_follow_lines(axis, at, count, true, &mut commands) {
+            return cx.notify();
+        }
+        self.run_sheet(commands, cx);
     }
 
     pub(crate) fn delete_lines(&mut self, axis: Axis, cx: &mut Context<Self>) {
@@ -890,7 +887,11 @@ impl SlideEditor {
             return;
         }
         let slide = self.current_slide;
-        self.run_sheet(vec![Command::Sheet(SheetCommand::Delete { sheet: slide, axis, at: first, count: last - first + 1 })], cx);
+        let count = last - first + 1;
+        let mut commands = vec![Command::Sheet(SheetCommand::Delete { sheet: slide, axis, at: first, count })];
+        // 限られたグリッド表示 (#273): the grid follows a deletion.
+        self.grid_follow_lines(axis, first, count, false, &mut commands);
+        self.run_sheet(commands, cx);
     }
 
     /// Hide the selected rows (or columns), or show the hidden ones among them.
@@ -918,14 +919,20 @@ impl SlideEditor {
         let index = wb.sheets.iter().position(|s| s.slide == Some(self.current_slide)).map_or(wb.sheets.len(), |i| i + 1);
         let mut n = wb.sheets.len() + 1;
         let name = loop {
-            let name = format!("Sheet{n}");
+            let name = ibis_formats::sheet_name(n);
             if ibis_doc_model::sheet_ops::valid_sheet_name(self.presentation(), &name, None) {
                 break name;
             }
             n += 1;
         };
         let (slide, shape) = (self.document.ids().new_slide_id(), self.document.ids().new_shape_id());
-        self.run_sheet(vec![Command::Sheet(SheetCommand::AddSheet { index, name, sheet: slide, shape })], cx);
+        let mut commands = vec![Command::Sheet(SheetCommand::AddSheet { index, name, sheet: slide, shape })];
+        // 限られたグリッド表示 (#273): a new sheet has the size the settings say now, and keeps it when they change.
+        if crate::shell::settings_dialog::limited_grid() {
+            let (columns, rows) = crate::shell::settings_dialog::grid_default();
+            commands.push(Command::Sheet(SheetCommand::SetGrid { sheet: slide, columns, rows }));
+        }
+        self.run_sheet(commands, cx);
         if self.presentation().slide(slide).is_some() {
             self.select_slide(slide, window, cx);
         }
@@ -1015,11 +1022,12 @@ impl SlideEditor {
             let directory = self.path.as_deref().and_then(|p| p.parent()).map(std::path::Path::to_path_buf).or_else(|| std::env::var_os("HOME").map(Into::into)).unwrap_or_else(|| ".".into());
             let stem = self.path.as_deref().and_then(|p| p.file_stem()).map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Sheet1".into());
             let name = format!("{stem}.csv");
-            let picked = cx.prompt_for_new_path(&directory, Some(&name));
+            let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
                 this.update(cx, |this, cx| {
                     let r = this.write_csv(&path);
+                    if let Err(e) = &r { this.tell_save_failure(e, cx); }
                     this.status = Some(match r {
                         Ok(()) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &path.display())]).into(),
                         Err(e) => crate::shell::i18n::format("_xlsx.couldn-t-export-error", &[("error", &e)]).into(),
@@ -1052,11 +1060,12 @@ impl SlideEditor {
             let directory = self.path.as_deref().and_then(|p| p.parent()).map(std::path::Path::to_path_buf).or_else(|| std::env::var_os("HOME").map(Into::into)).unwrap_or_else(|| ".".into());
             let stem = self.path.as_deref().and_then(|p| p.file_stem()).map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Sheet1".into());
             let name = format!("{stem}.csv");
-            let picked = cx.prompt_for_new_path(&directory, Some(&name));
+            let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
                 this.update(cx, |this, cx| {
                     let r = this.write_csv_sjis(&path);
+                    if let Err(e) = &r { this.tell_save_failure(e, cx); }
                     this.status = Some(match r {
                         Ok(()) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &path.display())]).into(),
                         Err(e) => crate::shell::i18n::format("_xlsx.couldn-t-export-error", &[("error", &e)]).into(),
@@ -1092,7 +1101,7 @@ impl SlideEditor {
         #[cfg(not(target_family = "wasm"))]
         {
             let directory = self.path.as_deref().and_then(|p| p.parent()).map(std::path::Path::to_path_buf).or_else(|| std::env::var_os("HOME").map(Into::into)).unwrap_or_else(|| ".".into());
-            let picked = cx.prompt_for_new_path(&directory, Some(&name));
+            let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
                 // The page with its charts as pictures (`--export html`, #208); without the program, the page as it is made here.
@@ -1102,6 +1111,7 @@ impl SlideEditor {
                     None => std::fs::write(&path, html).map(|()| path.clone()).map_err(|e| e.to_string()),
                 };
                 this.update(cx, |this, cx| {
+                    if let Err(e) = &result { this.tell_save_failure(e, cx); }
                     this.status = Some(match result {
                         Ok(written) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &written.display())]).into(),
                         Err(e) => crate::shell::i18n::format("_xlsx.couldn-t-export-error", &[("error", &e)]).into(),
@@ -1140,11 +1150,12 @@ impl SlideEditor {
             let directory = self.path.as_deref().and_then(|p| p.parent()).map(std::path::Path::to_path_buf).or_else(|| std::env::var_os("HOME").map(Into::into)).unwrap_or_else(|| ".".into());
             let stem = self.path.as_deref().and_then(|p| p.file_stem()).map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Sheet1".into());
             let name = format!("{stem}.tsv");
-            let picked = cx.prompt_for_new_path(&directory, Some(&name));
+            let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
                 this.update(cx, |this, cx| {
                     let r = this.write_tsv(&path);
+                    if let Err(e) = &r { this.tell_save_failure(e, cx); }
                     this.status = Some(match r {
                         Ok(()) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &path.display())]).into(),
                         Err(e) => crate::shell::i18n::format("_xlsx.couldn-t-export-error", &[("error", &e)]).into(),
@@ -1188,11 +1199,12 @@ impl SlideEditor {
             let directory = self.path.as_deref().and_then(|p| p.parent()).map(std::path::Path::to_path_buf).or_else(|| std::env::var_os("HOME").map(Into::into)).unwrap_or_else(|| ".".into());
             let stem = self.path.as_deref().and_then(|p| p.file_stem()).map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Book1".into());
             let name = format!("{stem}.xls");
-            let picked = cx.prompt_for_new_path(&directory, Some(&name));
+            let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
                 this.update(cx, |this, cx| {
                     let r = this.write_xls(&path);
+                    if let Err(e) = &r { this.tell_save_failure(e, cx); }
                     this.status = Some(match r {
                         Ok(Some(note)) => note,
                         Ok(None) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &path.display())]).into(),
@@ -1220,11 +1232,12 @@ impl SlideEditor {
             let directory = self.path.as_deref().and_then(|p| p.parent()).map(std::path::Path::to_path_buf).or_else(|| std::env::var_os("HOME").map(Into::into)).unwrap_or_else(|| ".".into());
             let stem = self.path.as_deref().and_then(|p| p.file_stem()).map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Book1".into());
             let name = format!("{stem}.ods");
-            let picked = cx.prompt_for_new_path(&directory, Some(&name));
+            let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
                 this.update(cx, |this, cx| {
                     let r = this.write_ods(&path);
+                    if let Err(e) = &r { this.tell_save_failure(e, cx); }
                     this.status = Some(match r {
                         Ok(()) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &path.display())]).into(),
                         Err(e) => crate::shell::i18n::format("_xlsx.couldn-t-export-error", &[("error", &e)]).into(),
@@ -1534,6 +1547,7 @@ impl SlideEditor {
     }
 
     /// The number format with one decimal more or less.
+    // limit-ok: the menu tree is built by this program: a few levels deep
     fn step_decimals(&mut self, more: bool, cx: &mut Context<Self>) {
         let code = self.current_style().number_format;
         let new = step_decimals(&code, more);
@@ -1544,6 +1558,7 @@ impl SlideEditor {
 }
 
 /// `code` with one decimal place more or less in each section.
+// limit-ok: the menu tree is built by this program: a few levels deep
 fn step_decimals(code: &str, more: bool) -> String {
     if code.eq_ignore_ascii_case("General") {
         return if more { "0.0".into() } else { "0".into() };
@@ -1573,10 +1588,10 @@ fn step_decimals(code: &str, more: bool) -> String {
 
 /// The palette of 文字の色 (`fill` false) or 塗りつぶし (true) for the selected cells: the toolbar's and the
 /// format pane's.
-pub(crate) fn cell_color_menu(editor: &SlideEditor, fill: bool) -> Vec<MenuEntry> {
-    let format = |change: StyleChange| move |this: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>| this.format_cells(change.clone(), cx);
+pub(crate) fn cell_color_menu(editor: &BaseEditor, fill: bool) -> Vec<MenuEntry> {
+    let format = |change: StyleChange| move |this: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>| this.format_cells(change.clone(), cx);
     use crate::shell::color_palette::{Palette, PickColor, Swatch, THEME_TINTS};
-    let apply = move |this: &mut SlideEditor, change: StyleChange, cx: &mut Context<SlideEditor>| this.format_cells(change, cx);
+    let apply = move |this: &mut BaseEditor, change: StyleChange, cx: &mut Context<BaseEditor>| this.format_cells(change, cx);
     // Picking a colour from the lately used ones, or a standard one.
     let pick: PickColor = std::rc::Rc::new(move |this, c, _, cx| {
         let change = match (fill, c) {
@@ -1616,7 +1631,7 @@ pub(crate) fn cell_color_menu(editor: &SlideEditor, fill: bool) -> Vec<MenuEntry
 }
 
 /// The palette of the colour new border lines are drawn in.
-pub(crate) fn border_color_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn border_color_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     let colors: Vec<(SharedString, Rgb, &'static str)> = COLORS.iter().map(|&(label, c)| (SharedString::from(crate::shell::i18n::text(label)), Rgb(c), "xlsx.border-color")).collect();
     let theme = editor.current_theme_palette_colors();
     crate::shell::color_palette::simple_palette(None, Some(&theme), &colors, Some(editor.wb().border_color), std::rc::Rc::new(|this, c, _, cx| {
@@ -1629,7 +1644,7 @@ pub(crate) fn border_color_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
 
 /// The palette of the toolbar's 枠線の色 (`"border-color"`) button (#115):
 /// sets shape stroke color when a shape is selected, or cell border color when cells are selected.
-pub fn toolbar_border_color_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub fn toolbar_border_color_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     let colors: Vec<(SharedString, Rgb, &'static str)> = COLORS
         .iter()
         .map(|&(label, c)| (SharedString::from(crate::shell::i18n::text(label)), Rgb(c), "xlsx.toolbar-border-color"))
@@ -1673,7 +1688,7 @@ pub fn toolbar_border_color_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
 /// Build a color `Palette` menu entry from `(item_id, label_key, hex)` items (preserving item IDs for menu connection/tests)
 /// plus the workbook's theme colors (#113).
 pub(crate) fn palette_menu_with_ids(
-    editor: &SlideEditor,
+    editor: &BaseEditor,
     none: Option<MenuItem>,
     items: &[(&'static str, &'static str, u32)],
     disabled: bool,
@@ -1723,7 +1738,7 @@ pub(crate) fn palette_menu_with_ids(
 }
 
 /// The items for the line style of new border lines.
-pub(crate) fn border_style_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn border_style_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     BorderLine::ALL.into_iter().map(|line| {
         let label = match line {
             BorderLine::Thin => crate::shell::i18n::text("_xlsx.thin"), BorderLine::Hair => crate::shell::i18n::text("_xlsx.hair"), BorderLine::Medium => crate::shell::i18n::text("_xlsx.medium"), BorderLine::Thick => crate::shell::i18n::text("_shell.thick"),
@@ -1778,7 +1793,7 @@ pub fn shape_underline_kind_items(now: Option<ibis_doc_model::Underline>) -> Vec
 }
 
 /// Text highlight (background) color palette for worksheet shapes/textboxes (#152).
-pub(crate) fn shape_highlight_color_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn shape_highlight_color_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     let colors: Vec<(SharedString, Rgb, &'static str)> = COLORS
         .iter()
         .map(|&(label, c)| (SharedString::from(crate::shell::i18n::text(label)), Rgb(c), "xlsx.shape-highlight-color"))
@@ -1800,9 +1815,9 @@ pub(crate) fn shape_highlight_color_menu(editor: &SlideEditor) -> Vec<MenuEntry>
     )
 }
 
-pub fn toolbar_right(editor: &SlideEditor) -> Vec<ToolItem> {
+pub fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
     let style = editor.current_style();
-    let format = |change: StyleChange| move |this: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>| this.format_cells(change.clone(), cx);
+    let format = |change: StyleChange| move |this: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>| this.format_cells(change.clone(), cx);
     let mut number_menu: Vec<MenuEntry> = NUMBER_FORMATS.iter().map(|&(name, code)| MenuItem::new("xlsx.number-format", crate::shell::i18n::text(name)).icon(number_format_icon(code)).checked(style.number_format == code).on(format(StyleChange::NumberFormat(code.into()))).into()).collect();
     number_menu.push(MenuEntry::Separator);
     number_menu.push(MenuItem::tr("xlsx.number-format-custom").icon(number_format_icon("")).on(|this, window, cx| this.open_custom_format(window, cx)).into());
@@ -2028,6 +2043,7 @@ pub fn toolbar_right(editor: &SlideEditor) -> Vec<ToolItem> {
 }
 
 /// Put `new` at the end of the submenu `id` (in whatever menu it is).
+// limit-ok: the menu tree is built by this program: a few levels deep
 fn push_into(entries: &mut Vec<MenuEntry>, id: &str, new: MenuEntry) -> Result<(), MenuEntry> {
     let mut new = new;
     for e in entries.iter_mut() {
@@ -2046,6 +2062,7 @@ fn push_into(entries: &mut Vec<MenuEntry>, id: &str, new: MenuEntry) -> Result<(
 }
 
 /// Put `new` after the item `id` (in whatever menu or submenu it is).
+// limit-ok: the menu tree is built by this program: a few levels deep
 fn insert_after(entries: &mut Vec<MenuEntry>, id: &str, new: MenuEntry) -> Result<(), MenuEntry> {
     if let Some(i) = entries.iter().position(|e| match e {
         MenuEntry::Item(item) => item.id == id,
@@ -2108,7 +2125,7 @@ fn wordart_insert_items() -> Vec<MenuEntry> {
     }).collect()
 }
 
-fn wordart_style_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn wordart_style_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let has_text = editor.edited_body().is_some() || editor.selected_sheet_shape().and_then(|id| editor.slide().shape(id)).is_some_and(|s| s.text_body().is_some() || matches!(s.kind, ibis_doc_model::ShapeKind::TextBox(_) | ibis_doc_model::ShapeKind::Auto(_)));
     XLSX_WORDART_STYLES.iter().enumerate().map(|(idx, &(name_id, _, apply_id))| {
         MenuItem::new(apply_id, crate::shell::i18n::text(name_id)).disabled(!has_text).on(move |e, w, cx| {
@@ -2117,7 +2134,7 @@ fn wordart_style_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     }).collect()
 }
 
-fn text_warp_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn text_warp_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let current_warp = editor.selected_sheet_text_warp();
     let has_text = editor.edited_body().is_some() || editor.selected_sheet_shape().and_then(|id| editor.slide().shape(id)).is_some_and(|s| s.text_body().is_some() || matches!(s.kind, ibis_doc_model::ShapeKind::TextBox(_) | ibis_doc_model::ShapeKind::Auto(_)));
     let mut items: Vec<MenuEntry> = Vec::new();
@@ -2130,7 +2147,7 @@ fn text_warp_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     items
 }
 
-pub(crate) fn menus(editor: &SlideEditor, menus: &mut Menus) {
+pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     menus_of_sheet(editor, menus);
     // Sheets selected together: the lines Excel greys out (`sheet_group::GREYED_MENU_IDS`).
     if !editor.sheet_group().is_empty() {
@@ -2140,7 +2157,7 @@ pub(crate) fn menus(editor: &SlideEditor, menus: &mut Menus) {
     }
 }
 
-fn menus_of_sheet(editor: &SlideEditor, menus: &mut Menus) {
+fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     // ツール > スペル > スペルチェック… / 類義語辞典
     fill_submenu(
         menus,
@@ -2568,6 +2585,7 @@ fn menus_of_sheet(editor: &SlideEditor, menus: &mut Menus) {
     menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr(if wb_protected { "xlsx.unprotect-workbook" } else { "xlsx.protect-workbook" }).icon("lock").on(|this, window, cx| this.open_protect_workbook_panel(window, cx)).into());
     menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("xlsx.allow-edit-ranges").icon("lock").on(|this, window, cx| this.open_allow_edit_ranges_panel(window, cx)).into());
     menus.items_mut(crate::shell::chrome::MenuId::Tools).push(crate::shell::pii_check::pii_check_item().into());
+    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(crate::shell::dicom_dialog::insert_medical_image_item().into());
     menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("review.accessibility-check").icon("accessibility").on(|this, window, cx| this.open_xlsx_accessibility_panel(window, cx)).into());
     menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("xlsx.machine-readability-check").icon("rule").on(|this, window, cx| this.open_machine_readability_panel(window, cx)).into());
     menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("review.compatibility-check").icon("rule").on(|this, window, cx| this.open_xlsx_compatibility_panel(window, cx)).into());
@@ -2637,6 +2655,17 @@ fn menus_of_sheet(editor: &SlideEditor, menus: &mut Menus) {
             Err(back) => from_table = back,
         }
     }
+    // The browser version: SQL over CSV files, run on a database in memory (GitHub issue #263).
+    #[cfg(target_family = "wasm")]
+    {
+        let mut sql: MenuEntry = MenuItem::tr("xlsx.query-from-sql").icon("table_chart").on(|this, window, cx| this.open_sql_query_panel(None, window, cx)).into();
+        for (_, entries) in menus.menus.iter_mut() {
+            match insert_after(entries, "xlsx.import-text", sql) {
+                Ok(()) => break,
+                Err(back) => sql = back,
+            }
+        }
+    }
     #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
     {
         let json_lines = MenuItem::tr("xlsx.query-from-json-lines").icon("table_chart").on(|this, window, cx| this.pick_single_file_query(crate::query_editor::SingleFileQuery::JsonLines, None, false, window, cx));
@@ -2644,10 +2673,12 @@ fn menus_of_sheet(editor: &SlideEditor, menus: &mut Menus) {
         let arrow = MenuItem::tr("xlsx.query-from-arrow-ipc").icon("table_chart").on(|this, window, cx| this.pick_single_file_query(crate::query_editor::SingleFileQuery::ArrowIpc, None, false, window, cx));
         let avro = MenuItem::tr("xlsx.query-from-avro").icon("table_chart").on(|this, window, cx| this.pick_single_file_query(crate::query_editor::SingleFileQuery::Avro, None, false, window, cx));
         let sqlite = MenuItem::tr("xlsx.query-from-sqlite").icon("table_chart").on(|this, window, cx| this.pick_record_source(false, None, false, window, cx));
+        let sql = MenuItem::tr("xlsx.query-from-sql").icon("table_chart").on(|this, window, cx| this.open_sql_query_panel(None, window, cx));
+        let sql_all = MenuItem::tr("xlsx.refresh-sql-queries").icon("table_chart").on(|this, window, cx| this.refresh_all_sql_queries(window, cx));
         let json = MenuItem::tr("xlsx.query-from-json-array").icon("table_chart").on(|this, window, cx| this.pick_record_source(true, None, false, window, cx));
         let delimited = MenuItem::tr("xlsx.query-from-delimited").icon("table_chart").on(|this, window, cx| this.open_delimited_query(window, cx));
         let folder = MenuItem::tr("xlsx.query-from-parquet-folder").icon("table_chart").on(|this, window, cx| this.pick_parquet_query(true, None, false, window, cx));
-        for mut source in [folder.into(), delimited.into(), sqlite.into(), json.into(), avro.into(), arrow.into(), json_lines.into(), parquet.into()] {
+        for mut source in [sql_all.into(), sql.into(), folder.into(), delimited.into(), sqlite.into(), json.into(), avro.into(), arrow.into(), json_lines.into(), parquet.into()] {
             for (_, entries) in menus.menus.iter_mut() {
                 match insert_after(entries, "xlsx.import-text", source) {
                     Ok(()) => break,
@@ -3006,6 +3037,25 @@ fn menus_of_sheet(editor: &SlideEditor, menus: &mut Menus) {
         match insert_after(entries, "file.open", recover_entry) {
             Ok(()) => break,
             Err(back) => recover_entry = back,
+        }
+    }
+    #[cfg(not(target_family = "wasm"))]
+    {
+        if ibis_formats::sbom_review::can_refresh(editor.presentation()) {
+            for (anchor, item) in [
+                ("file.open", MenuItem::tr("xlsx.refresh-sbom-review").icon("refresh")
+                    .on(|this, window, cx| this.refresh_sbom_review(window, cx))),
+                ("xlsx.refresh-sbom-review", MenuItem::tr("xlsx.show-sbom-actions").icon("filter_list")
+                    .on(|this, window, cx| this.open_sbom_action_queue(window, cx))),
+            ] {
+                let mut entry = item.into();
+                for (_, entries) in menus.menus.iter_mut() {
+                    match insert_after(entries, anchor, entry) {
+                        Ok(()) => break,
+                        Err(back) => entry = back,
+                    }
+                }
+            }
         }
     }
     // ファイル > 開いて修復… (XLSX-FILE-020)
@@ -3487,7 +3537,7 @@ fn menus_of_sheet(editor: &SlideEditor, menus: &mut Menus) {
     ];
     menus.items_mut(crate::shell::chrome::MenuId::Insert).push(crate::shell::chrome::Submenu::tr("xlsx.sparklines", "insert_chart", spark_items).into());
     // 挿入 > 図形: the shared grid of pictures (`shell::shape_items::shape_tile_items`, K0031), put at the selected cell.
-    fn insert_shape_tile(this: &mut SlideEditor, tile: crate::shell::shape_items::ShapeTile, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn insert_shape_tile(this: &mut BaseEditor, tile: crate::shell::shape_items::ShapeTile, window: &mut Window, cx: &mut Context<BaseEditor>) {
         match tile {
             crate::shell::shape_items::ShapeTile::Preset(preset) => {
                 this.begin_sheet_insert(crate::shell::editor::Tool::Shape(preset), window, cx);
@@ -3965,7 +4015,7 @@ fn menus_of_sheet(editor: &SlideEditor, menus: &mut Menus) {
         crate::shell::chrome::Submenu::tr("xlsx.chart-palettes", "palette", palette_items).into(),
     );
     let chart_obj = editor.sheet_chart().map(|(_, c)| c);
-    let chart_type_items = crate::shell::chart_panel::chart_type_items_for(chart_obj, SlideEditor::set_sheet_chart_type);
+    let chart_type_items = crate::shell::chart_panel::chart_type_items_for(chart_obj, BaseEditor::set_sheet_chart_type);
     menus.items_mut(crate::shell::chrome::MenuId::Format).push(
         crate::shell::chrome::Submenu::tr("xlsx.chart-type", "insert_chart", chart_type_items).into(),
     );
@@ -4900,6 +4950,7 @@ fn menus_of_sheet(editor: &SlideEditor, menus: &mut Menus) {
     // "xlsx.recommended-pivot-tables" (the menu list's id) is an alias of "xlsx.recommended-pivots" (see `canonical_menu_id`): both insert the recommended PivotTable; connecting the alias again would replace this.
     menus.connect("xlsx.insert-pivot-chart", |this, window, cx| this.open_insert_pivot_chart(window, cx));
     menus.connect("xlsx.chart-format", |this, window, cx| this.open_sheet_chart_panel(window, cx));
+    menus.connect("xlsx.chart.select-data", |this, window, cx| this.open_sheet_chart_data_panel(window, cx));
     menus.connect("xlsx.chart-switch-row-column", |this, window, cx| this.switch_sheet_chart_row_column(window, cx));
     menus.connect("xlsx.switch-row-column", |this, window, cx| this.switch_sheet_chart_row_column(window, cx));
     menus.connect("xlsx.move-chart", |this, window, cx| this.open_move_chart_panel(window, cx));
@@ -5087,6 +5138,7 @@ fn menus_of_sheet(editor: &SlideEditor, menus: &mut Menus) {
     menus.connect("shape.wedgeRectCallout", |this, window, cx| { this.begin_sheet_insert(crate::shell::editor::Tool::Shape("wedgeRectCallout"), window, cx); });
     menus.connect("shape.heart", |this, window, cx| { this.begin_sheet_insert(crate::shell::editor::Tool::Shape("heart"), window, cx); });
     menus.connect("xlsx.insert-picture", |this, window, cx| { this.pick_sheet_picture(window, cx); });
+    menus.connect("insert.medical-image", |this, window, cx| this.insert_medical_image(window, cx));
     menus.connect("xlsx.insert-picture-over-cells", |this, window, cx| { this.pick_sheet_picture(window, cx); });
     menus.connect("xlsx.insert-picture-in-cell", |this, window, cx| { this.pick_sheet_pictures_in_cells(window, cx); });
     menus.connect("xlsx.place-in-cell", |this, _, cx| {
@@ -5317,6 +5369,7 @@ fn menus_of_sheet(editor: &SlideEditor, menus: &mut Menus) {
     });
 
     if editor.workbook_structure_locked() {
+        // limit-ok: the menu tree is built by this program: a few levels deep
         fn disable_ids(entries: &mut [MenuEntry], ids: &[&str]) {
             for entry in entries {
                 match entry {
@@ -5382,7 +5435,7 @@ fn currency_item(id: &'static str, symbol: &str, decimals: usize, current: &str)
 }
 
 #[ibis_office_macros::editor_ext(Toolbar2)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn toggle_show_formulas(&mut self, cx: &mut Context<Self>) {
         let Some((_, sheet)) = self.current_sheet() else { return };
         let (slide, shown) = (self.current_slide, !sheet.show_formulas);

@@ -6,7 +6,7 @@
 //! One [`Command`] is one thing the user can run from a menu, the menu search or a shortcut: its id (the id the
 //! menus have always used), its words, icon, shortcut, whether it can run now, whether it is checked, and what it
 //! does. The table is made for the open document from the commands the shell and the format define
-//! (`SlideEditor::menus_unpruned`: the screens' own menu builders and the toolbar's buttons of the same operations),
+//! (`BaseEditor::menus_unpruned`: the screens' own menu builders and the toolbar's buttons of the same operations),
 //! so a command is defined once and the menu bar's layout (`menu_layout.rs`) only says where it is shown. A command the
 //! layout does not show is `menu_hidden`: it stays in the table, so the menu search and its shortcut still reach it.
 use std::collections::{HashMap, HashSet};
@@ -27,6 +27,7 @@ impl KindMask {
     pub const XLSX: KindMask = KindMask(2);
     pub const PPTX: KindMask = KindMask(4);
     pub const PDF: KindMask = KindMask(8);
+    pub const VSDX: KindMask = KindMask(16);
 
     pub(crate) const fn union(a: KindMask, b: KindMask) -> KindMask {
         KindMask(a.0 | b.0)
@@ -70,7 +71,7 @@ pub struct CommandRegistry {
 }
 
 impl CommandRegistry {
-    /// The table made of `menus` (what `SlideEditor::menus_unpruned` built), for a document of `kind`.
+    /// The table made of `menus` (what `BaseEditor::menus_unpruned` built), for a document of `kind`.
     pub(crate) fn from_menus(menus: &Menus, kind: Kind) -> Self {
         let mut reg = CommandRegistry { commands: Vec::new(), entries: HashMap::new(), duplicates: Vec::new() };
         for (_, entries) in &menus.menus {
@@ -84,6 +85,7 @@ impl CommandRegistry {
         self.add_all(entries, kind);
     }
 
+    // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
     fn add_all(&mut self, entries: &[MenuEntry], kind: Kind) {
         for entry in entries {
             match entry {
@@ -150,6 +152,7 @@ pub(crate) const HOME_GROUPS: &[(&str, &[&str])] = &[
     ("format.borders", &["*borders", "border-color", "line-weight", "line-style"]),
 ];
 
+// limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
 fn disable_all(entries: &mut Vec<MenuEntry>) {
     entries.retain(|e| !matches!(e, MenuEntry::Palette(_)));
     for entry in entries {
@@ -239,6 +242,7 @@ pub(crate) fn fill_home_commands(menus: &mut Menus, tools: impl FnOnce() -> Vec<
     }
 }
 
+// limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
 fn put(list: &mut [MenuEntry], id: &str, entries: &[MenuEntry]) -> bool {
     for entry in list {
         if let MenuEntry::Submenu(sub) = entry {
@@ -274,6 +278,7 @@ fn put(list: &mut [MenuEntry], id: &str, entries: &[MenuEntry]) -> bool {
 }
 
 /// `entries` without the items whose ids `menus` already has.
+// limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
 fn without_known(entries: Vec<MenuEntry>, menus: &Menus) -> Vec<MenuEntry> {
     entries
         .into_iter()

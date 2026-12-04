@@ -1,4 +1,4 @@
-<p align="center"><a href="../README.md">English</a> | <b>日本語</b> | <a href="README-zh-CN.md">简体中文</a></p>
+<p align="center"><a href="README-id.md">Indonesia</a> | <a href="README-de.md">Deutsch</a> | <a href="../README.md">English</a> | <a href="README-es.md">Español</a> | <a href="README-fr.md">Français</a> | <a href="README-it.md">Italiano</a> | <a href="README-nl.md">Nederlands</a> | <a href="README-pt.md">Português</a> | <a href="README-ru.md">Pусский</a> | <a href="README-vi.md">Tiếng Việt</a> | <a href="README-tr.md">Türkçe</a> | <a href="README-he.md">עברית</a> | <a href="README-ar.md">العربية</a> | <a href="README-hi.md">हिन्दी</a> | <a href="README-th.md">ภาษาไทย</a> | <b>日本語</b> | <a href="README-zh-CN.md">简体中文</a> | <a href="README-zh-Hant.md">繁體中文</a> | <a href="README-ko.md">한국어</a></p>
 
 <p align="center">
   <img src="../asset/ibisOffice_svg_logo_for_light.svg" alt="ibisOffice" width="480">
@@ -28,33 +28,33 @@ ibisOffice は、Word・Excel・PowerPoint の文書を、表示し、編集し�
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Download for Windows" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows.zip"><code>ibisOffice-0.8.10-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Windows.zip"><code>ibisOffice-0.8.11-Windows.zip</code></a><br>
       <small>Windows 10 / 11（64 ビット）</small><br>
       <small>ARM64：下のリンク</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Download for Mac" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-macOS.zip"><code>ibisOffice-0.8.10-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-macOS.zip"><code>ibisOffice-0.8.11-macOS.zip</code></a><br>
       <small>macOS 11 以降（Apple Silicon）</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Download for Linux" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Linux.AppImage"><code>ibisOffice-0.8.10-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Linux.AppImage"><code>ibisOffice-0.8.11-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**：`ibisOffice-0.8.10-Windows.zip` をダウンロードし、展開した `ibisOffice` フォルダの `ibisOffice.exe` を起動してください。ARM の Windows（Snapdragon など）では、[`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip) を同じように使ってください。
-- **macOS**：`ibisOffice-0.8.10-macOS.zip` をダウンロードし、展開した `ibisOffice.app` をアプリケーション フォルダに移してください。
-- **Linux**：`ibisOffice-0.8.10-Linux.AppImage` をダウンロードし、実行権限を付けて（`chmod +x`）、ダブルクリックしてください。主要なデスクトップ Linux（glibc 2.31 以降：Ubuntu、Debian、Fedora、Arch Linux など）で動作します。インストールも FUSE も不要です。
+- **Windows**：`ibisOffice-0.8.11-Windows.zip` をダウンロードし、展開した `ibisOffice` フォルダの `ibisOffice.exe` を起動してください。ARM の Windows（Snapdragon など）では、[`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip) を同じように使ってください。
+- **macOS**：`ibisOffice-0.8.11-macOS.zip` をダウンロードし、展開した `ibisOffice.app` をアプリケーション フォルダに移してください。
+- **Linux**：`ibisOffice-0.8.11-Linux.AppImage` をダウンロードし、実行権限を付けて（`chmod +x`）、ダブルクリックしてください。主要なデスクトップ Linux（glibc 2.31 以降：Ubuntu、Debian、Fedora、Arch Linux など）で動作します。インストールも FUSE も不要です。
   NixOS では、[NixOS で ibisOffice を使う](nixos-ja.md) を見てください。
 - **Web 版を試す**：インストールせずに、ブラウザで [playground](https://ibisjp.github.io/ibis-office/) を開いてください（WebGPU に対応したブラウザ）。見本の文書（Word・Excel・PowerPoint）を開いて、すぐに試せます。
 - **更新履歴**：各バージョンの変更内容は [CHANGELOG.md](../CHANGELOG.md) をご覧ください。
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 パッケージ [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) には、エディターと、ご自身のページが読み込むローダーが入っています。`npx ibis-office-copy public/ibisoffice` でエディターをサーバーが配るフォルダーに写し、新しい版は `npm update` で取り込めます。npm を使わない場合は、次のアーカイブを使います。
 
-ブラウザー版は静的なファイルの集まりです。[`ibisOffice-0.8.10-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Web.zip)（[v0.8.10](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.10) のブラウザー版）をダウンロードし、[SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Web.zip.sha256) で確かめて、自分の Web サーバーに置きます。ご自身のページが `iframe` で読み込み、ファイルの一覧・開く・保存の関数をいくつか ibisOffice に渡します。ファイル・ログイン・権限はご自身のシステムが持ち、エディターは閲覧者のブラウザーの中で動きます。
+ブラウザー版は静的なファイルの集まりです。[`ibisOffice-0.8.11-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip)（[v0.8.11](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.11) のブラウザー版）をダウンロードし、[SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip.sha256) で確かめて、自分の Web サーバーに置きます。ご自身のページが `iframe` で読み込み、ファイルの一覧・開く・保存の関数をいくつか ibisOffice に渡します。ファイル・ログイン・権限はご自身のシステムが持ち、エディターは閲覧者のブラウザーの中で動きます。
 
 ダウンロードと確認、最小限の設置（ファイルの置き場所・サーバーの設定・文書を開く最小のページ）、すべてのオプション・関数・イベントは、[ブラウザー版の組み込み](web-embedding-ja.md)をご覧ください。
 

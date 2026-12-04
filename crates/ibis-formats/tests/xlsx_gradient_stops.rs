@@ -10,6 +10,7 @@ use ibis_formats::SaveOptions;
 
 #[test]
 fn gradient_with_three_unsorted_stops_saves_in_order_and_reads_back() {
+    if !fixtures_present() { return; }
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/xlsx-sales.xlsx");
     let opened = ibis_formats::open(std::fs::read(path).unwrap()).unwrap();
     let mut d = Document::new(opened.presentation.clone());
@@ -35,4 +36,9 @@ fn gradient_with_three_unsorted_stops_saves_in_order_and_reads_back() {
         other => panic!("{other:?}"),
     };
     assert_eq!(positions, vec![0, 40_000, 100_000]);
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

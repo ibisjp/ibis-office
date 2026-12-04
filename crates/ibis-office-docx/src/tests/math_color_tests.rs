@@ -68,7 +68,7 @@ fn the_colour_of_a_formula_is_saved_and_read_again() {
     let root = crate::shell::scenario::repo_root();
     let input = root.join("target/scenario-input/docx-math-color.docx");
     std::fs::create_dir_all(input.parent().unwrap()).unwrap();
-    std::fs::write(&input, ibis_formats::test_files::docx_with_math(&std::fs::read(root.join("test/editing/docx-report.docx")).unwrap())).unwrap();
+    std::fs::write(&input, ibis_formats::test_files::docx_with_math(&std::fs::read(crate::shell::scenario::fixture("test/editing/docx-report.docx")).unwrap())).unwrap();
     let mut s = Scenario::open("target/scenario-input/docx-math-color.docx");
     s.key("cmd-a");
     s.update(|e, _, cx| e.set_text_color(ibis_doc_model::Rgb(0xff0000), cx));

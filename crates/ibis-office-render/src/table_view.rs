@@ -4,6 +4,7 @@
 //! Drawing tables: cell fills and text, then the borders on top.
 
 use gpui_kit::*;
+use gpui_kit::prelude::FluentBuilder as _;
 use ibis_doc_model::{EmuRect, Fill, Stroke, Table};
 
 use crate::rich_text::TextPositions;
@@ -106,6 +107,8 @@ fn growing_table(table: &Table, frame: EmuRect, scale: f32, res: &Resources, edi
             let span = cell.column_span.max(1) as usize;
             let at = c;
             let at_emu: i64 = table.columns[..at.min(table.columns.len())].iter().sum();
+            // (A table that runs right to left is shown turned over: the cell starts at the right end of its columns.)
+            let at_emu = if table.right_to_left { table.columns.iter().sum::<i64>() - table.columns[..(at + span).min(table.columns.len())].iter().sum::<i64>() } else { at_emu };
             let cell_origin_x = (frame.x + at_emu) as f32 * scale;
             let w: f32 = table.columns[at.min(table.columns.len())..(at + span).min(table.columns.len())].iter().map(|c| px_of(*c)).sum();
             let b = &cell.borders;
@@ -200,11 +203,12 @@ fn growing_table(table: &Table, frame: EmuRect, scale: f32, res: &Resources, edi
             Some(
                 cell_fill_element(div().relative().flex_none().w(px(w)).flex().flex_col(), &cell.fill, res, scale, None)
                     .child(text_body_element(&cell.text, Some((w / scale) as f64), None, scale, res, positions, None, Some(cell_origin_x), None))
-                    .children([line(&b.top, 0), line(&b.bottom, 1), line(&b.left, 2), line(&b.right, 3)].into_iter().flatten())
+                    // (Turned over, a cell's left border is at its right.)
+                    .children([line(&b.top, 0), line(&b.bottom, 1), line(if table.right_to_left { &b.right } else { &b.left }, 2), line(if table.right_to_left { &b.left } else { &b.right }, 3)].into_iter().flatten())
                     .children(diag_canvas),
             )
         });
-        div().flex().flex_row().items_stretch().min_h(px(px_of(row.height))).children(cells)
+        div().flex().when(table.right_to_left, |d| d.flex_row_reverse()).when(!table.right_to_left, |d| d.flex_row()).items_stretch().min_h(px(px_of(row.height))).children(cells)
     });
     div().absolute().left_0().top_0().flex().flex_col().children(rows)
 }
@@ -221,6 +225,7 @@ fn merge_stroke(existing: &mut Option<Stroke>, new_s: &Option<Stroke>) {
     }
 }
 
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
 fn fixed_table(table: &Table, frame: EmuRect, scale: f32, res: &Resources, edited: Option<((usize, usize), &TextPositions)>,recorded:Option<&std::collections::HashMap<(usize,usize),TextPositions>>) -> Div {
     let heights = table.row_heights(frame.height);
     let offsets = |sizes: &[i64]| -> Vec<i64> {
@@ -235,7 +240,10 @@ fn fixed_table(table: &Table, frame: EmuRect, scale: f32, res: &Resources, edite
     let (xs_emu, ys_emu) = (offsets(&table.columns), offsets(&heights));
     let num_rows = table.rows.len();
     let num_cols = table.columns.len();
-    let edge_x = |c: usize| xs_emu[c.min(xs_emu.len() - 1)] as f32 * scale;
+    // A table that runs right to left is shown turned over: the edge of the columns before `c` is as far from the right end as it is from the left in the file's order.
+    let rtl = table.right_to_left;
+    let total_emu = *xs_emu.last().unwrap_or(&0);
+    let edge_x = |c: usize| { let e = xs_emu[c.min(xs_emu.len() - 1)]; (if rtl { total_emu - e } else { e }) as f32 * scale };
     let edge_y = |r: usize| ys_emu[r.min(ys_emu.len() - 1)] as f32 * scale;
 
     let mut cells = Vec::new();
@@ -253,11 +261,11 @@ fn fixed_table(table: &Table, frame: EmuRect, scale: f32, res: &Resources, edite
             }
             let c_span = (cell.column_span.max(1) as usize).min(num_cols.saturating_sub(c));
             let r_span = (cell.row_span.max(1) as usize).min(num_rows.saturating_sub(r));
-            let (left, right) = (edge_x(c), edge_x(c + c_span));
+            let (left, right) = if rtl { (edge_x(c + c_span), edge_x(c)) } else { (edge_x(c), edge_x(c + c_span)) };
             let (top, bottom) = (edge_y(r), edge_y(r + r_span));
             let (w, h) = (right - left, bottom - top);
             let positions = edited.filter(|(at, _)| *at == (r, c)).map(|(_, p)| p).or_else(||recorded?.get(&(r,c)));
-            let cell_origin_x = (frame.x + xs_emu[c]) as f32 * scale;
+            let cell_origin_x = frame.x as f32 * scale + left;
             let cell_text = if cell.text.vertical || cell.text.sideways != 0 {
                 turned_cell_text(&cell.text, (w / scale) as f64, (h / scale) as f64, scale, res, positions, Some(cell_origin_x))
             } else {
@@ -320,14 +328,13 @@ fn fixed_table(table: &Table, frame: EmuRect, scale: f32, res: &Resources, edite
                 c_end += 1;
             }
 
-            let from_x = edge_x(c_start);
-            let to_x = edge_x(c_end);
+            let (from_x, to_x) = if rtl { (edge_x(c_end), edge_x(c_start)) } else { (edge_x(c_start), edge_x(c_end)) };
             // An outer horizontal line runs past the table's edge by half its width only where a vertical line meets it there (the
             // corner of a box); a bottom border alone ends at the cell's edge (issue #189 D4: 12 pt line over a 150 pt cell is 150 pt
             // in PowerPoint, 162 pt with the half widths on each side; 6, 3 and 0.5 pt halves the same).
             let corner_has_vertical = |col: usize| (r > 0 && v_edges[col][r - 1].is_some()) || (r < num_rows && v_edges[col][r].is_some());
-            let is_outer_left = is_outer_h && c_start == 0 && corner_has_vertical(0);
-            let is_outer_right = is_outer_h && c_end == num_cols && corner_has_vertical(num_cols);
+            let (is_outer_start, is_outer_end) = (is_outer_h && c_start == 0 && corner_has_vertical(0), is_outer_h && c_end == num_cols && corner_has_vertical(num_cols));
+            let (is_outer_left, is_outer_right) = if rtl { (is_outer_end, is_outer_start) } else { (is_outer_start, is_outer_end) };
 
             render_h_line(
                 &mut border_segments,
@@ -349,8 +356,7 @@ fn fixed_table(table: &Table, frame: EmuRect, scale: f32, res: &Resources, edite
     // Render vertical segments (run-length merged)
     for (c, col_edges) in v_edges.iter().enumerate() {
         let at_x = edge_x(c);
-        let is_outer_left = c == 0;
-        let is_outer_right = c == num_cols;
+        let (is_outer_left, is_outer_right) = if rtl { (c == num_cols, c == 0) } else { (c == 0, c == num_cols) };
         let is_outer_v = is_outer_left || is_outer_right;
 
         let mut r_start = 0;

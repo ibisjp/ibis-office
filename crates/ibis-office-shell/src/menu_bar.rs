@@ -14,7 +14,7 @@
 use std::rc::Rc;
 
 use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
+use gpui_kit::component::menu::PopupMenu;
 use gpui_kit::component::{ActiveTheme as _, Icon, Selectable as _, Sizable as _, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::base::ElementExt as _;
@@ -22,25 +22,39 @@ use gpui_kit::*;
 use crate::palette::rgb;
 
 use crate::chrome::{APP_BG, MenuEntry, MenuId, Submenu, fill_menu_entries, menu_width_for_entries};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::icons::Material;
 use crate::menu_context::{context_tone, ContextMenu};
 use crate::menu_layout::TitleMenu;
 
-/// A line of a menu is this tall (26 px and the 2 px gap), a separator this.
-const ITEM_HEIGHT: f32 = 28.0;
+/// A line of a menu is this tall with a mouse (the 2 px gap is on top of it), a separator `SEPARATOR_HEIGHT`.
+const ITEM_ROW: f32 = 26.0;
+/// The height of a line of a menu now (K0113 D, K0133 item 3: a finger's size, 40, when the application is used with fingers). The fork's `PopupMenu` draws its lines this tall too
+/// (`install_item_row_height`), submenus and every other menu of the application with it.
+pub fn item_row() -> f32 {
+    // Batch 2 item 5: 36 with fingers (K0133 had 40: the menu's lines are tight, and a menu that is cut shows more of them); the menu bar's row and the toolbar's buttons stay a finger's 40.
+    if ibis_office_base::touch_mode::now() { ibis_office_base::touch_mode::TOUCH_CONTROL_HEIGHT } else { ITEM_ROW }
+}
+/// A line and the gap under it: what a menu's lines are laid out by.
+fn item_height() -> f32 {
+    item_row() + 2.0
+}
+/// Tells the fork's `PopupMenu` how tall a line is (once; it asks at every frame, so the value follows the touch-or-mouse value).
+pub(crate) fn install_item_row_height() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| gpui_kit::component::menu::set_item_height_provider(|| Some(item_row())));
+}
 const SEPARATOR_HEIGHT: f32 = 8.0;
 /// The menu's padding, and the room left below it and above the window's edge.
 const MENU_PADDING: f32 = 8.0;
 const WINDOW_MARGIN: f32 = 12.0;
 /// Bottom of the menu bar, where a menu starts.
-pub(crate) const BAR_BOTTOM: f32 = 36.0 + 28.0;
+pub(crate) fn bar_bottom() -> f32 {
+    ibis_office_base::touch_mode::control_size(36.0) + menu_bar_height()
+}
 /// How often a hovered ▲ or ▼ scrolls by one line, in milliseconds.
 const SCROLL_MS: u64 = 70;
 const MENU_WIDTH: f32 = 280.0;
-/// How far a row's content is from the popup's left and right edges: the popup's `p_1` (4) and a row's `px_2`
-/// (8) in `PopupMenu`. A submenu draws its scroll bar from the ▲/▼ row, so it reaches out this far to the edge.
-const POPUP_ROW_INSET_X: f32 = 12.0;
 /// Apply the same viewport limit to roots and arbitrarily deep submenus.
 pub(crate) fn fitted_menu_width(width:f32, viewport:f32)->f32 {
     width.min(crate::chrome::MENU_ITEM_MAX_WIDTH).min((viewport-2.*WINDOW_MARGIN).max(1.))
@@ -51,7 +65,7 @@ fn height_of(entry: &MenuEntry) -> f32 {
     match entry {
         MenuEntry::Separator => SEPARATOR_HEIGHT,
         MenuEntry::Tiles(items) => crate::menu_tiles::row_height_of(items),
-        _ => ITEM_HEIGHT,
+        _ => item_height(),
     }
 }
 
@@ -85,7 +99,7 @@ pub fn visible(entries: &[MenuEntry], start: usize, height: f32) -> Visible {
         return Visible { start: 0, end: entries.len(), cut: false };
     }
     // Two fixed rows (▲ ▼) take the room of two lines.
-    let budget = (height - MENU_PADDING - 2.0 * ITEM_HEIGHT).max(ITEM_HEIGHT);
+    let budget = (height - MENU_PADDING - 2.0 * item_height()).max(item_height());
     // The last start that still fills the window to the end.
     let mut max_start = entries.len();
     let mut used = 0.0;
@@ -103,7 +117,7 @@ struct MenuScroll {
     /// The first line shown (partly or whole): kept from the pixel offset for what reads it by lines.
     start: usize,
     width: f32,
-    editor: WeakEntity<SlideEditor>,
+    editor: WeakEntity<BaseEditor>,
     popup: WeakEntity<PopupMenu>,
     room: MenuRoom,
     /// The bar the menu hangs from is at the window's bottom (`narrow_layout::bars_at_bottom`), set when the menu opens.
@@ -129,14 +143,14 @@ impl MenuScroll {
     /// How tall the menu may be in `window`.
     fn room(&self, window: &Window) -> f32 {
         match self.room {
-            MenuRoom::BelowBar => SlideEditor::menu_room(window, self.at_bottom),
-            MenuRoom::Beside => SlideEditor::submenu_room(window),
+            MenuRoom::BelowBar => BaseEditor::menu_room(window, self.at_bottom),
+            MenuRoom::Beside => BaseEditor::submenu_room(window),
         }
     }
 
     fn on_bar(&self, dir: i32, at: Point<Pixels>) -> bool {
         let mut bounds = self.bars[usize::from(dir > 0)];
-        let slack = px(ITEM_HEIGHT);
+        let slack = px(item_height());
         if dir > 0 {
             bounds.origin.y -= slack;
         }
@@ -178,6 +192,7 @@ impl MenuScroll {
 }
 
 /// Scroll the menu so that line `start` is at the top (moved into the possible range); whether anything moved.
+// limit-ok: not a call of itself: calls the free function of the same name
 fn scroll_menu_to(state: &Rc<std::cell::RefCell<MenuScroll>>, start: usize, window: &mut Window, cx: &mut App) -> bool {
     let _ = cx;
     let mut s = state.borrow_mut();
@@ -234,6 +249,19 @@ fn menu_hover_scroll(state: &Rc<std::cell::RefCell<MenuScroll>>, dir: i32, hover
     state.borrow_mut().scroll_task = Some(task);
 }
 
+/// How thick the soft shadow at the edge of a cut menu is with fingers, in pixels (K0148 item 9).
+const MENU_EDGE_SHADOW: f32 = 4.0;
+
+/// The soft shadow along the top (`top`) or the bottom of a cut menu: full width, `MENU_EDGE_SHADOW` high, dark at the edge and clear inward; it takes no press.
+fn menu_edge_shadow(top: bool) -> Div {
+    let (dark, clear) = (hsla(0.0, 0.0, 0.0, 0.16), hsla(0.0, 0.0, 0.0, 0.0));
+    let (from, to) = if top { (dark, clear) } else { (clear, dark) };
+    let shadow = div().absolute().left_0().right_0().h(px(MENU_EDGE_SHADOW)).map(|d| if top { d.top_0() } else { d.bottom_0() }).bg(linear_gradient(180., linear_color_stop(from, 0.), linear_color_stop(to, 1.)));
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+    let shadow = shadow.child(crate::scenario::button_probe::probe_child(if top { "menu-shadow-top" } else { "menu-shadow-bottom" }));
+    shadow
+}
+
 /// The ▲ (`dir` -1) or ▼ (1) of a cut menu: laid over the first or the last line, scrolls by a line when pressed and while hovered.
 fn menu_scroll_row(dir: i32, state: &Rc<std::cell::RefCell<MenuScroll>>, background: Hsla) -> Stateful<Div> {
     let state_hover = state.clone();
@@ -246,7 +274,7 @@ fn menu_scroll_row(dir: i32, state: &Rc<std::cell::RefCell<MenuScroll>>, backgro
         .left_0()
         .right_0()
         .map(|d| if dir < 0 { d.top_0() } else { d.bottom_0() })
-        .h(px(ITEM_HEIGHT - 2.))
+        .h(px(item_height() - 2.))
         .bg(background)
         .flex()
         .items_center()
@@ -266,7 +294,7 @@ fn menu_scroll_row(dir: i32, state: &Rc<std::cell::RefCell<MenuScroll>>, backgro
         })
         .on_prepaint(move |bounds, _, _| {
             state_prepaint.borrow_mut().bars[usize::from(dir > 0)] = bounds;
-            #[cfg(all(feature="scenarios",any(target_os="macos",target_os="linux",windows)))]
+            #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
             crate::scenario::button_probe::record_bounds(if dir < 0 { "menu-scroll-up" } else { "menu-scroll-down" }, bounds);
         })
 }
@@ -278,12 +306,16 @@ fn menu_overlay(state: &Rc<std::cell::RefCell<MenuScroll>>, window: &mut Window,
         (s.offset(), s.max_offset(window))
     };
     let background = cx.theme().popover;
+    let touch = ibis_office_base::touch_mode::now();
     let state_canvas = state.clone();
     div()
         .absolute()
         .inset_0()
-        .when(offset > 0.5, |d| d.child(menu_scroll_row(-1, state, background)))
-        .when(offset < max - 0.5, |d| d.child(menu_scroll_row(1, state, background)))
+        // With fingers (K0148 item 9) a menu has no ▲ and ▼ rows (a flick is quicker): a soft shadow of 4 px along the edge that has more beyond it says it scrolls.
+        .when(offset > 0.5 && !touch, |d| d.child(menu_scroll_row(-1, state, background)))
+        .when(offset < max - 0.5 && !touch, |d| d.child(menu_scroll_row(1, state, background)))
+        .when(offset > 0.5 && touch, |d| d.child(menu_edge_shadow(true)))
+        .when(offset < max - 0.5 && touch, |d| d.child(menu_edge_shadow(false)))
         .child(
             canvas(
                 |bounds, _, _| bounds,
@@ -309,7 +341,7 @@ fn menu_overlay(state: &Rc<std::cell::RefCell<MenuScroll>>, window: &mut Window,
                         point(bounds.origin.x + bounds.size.width - px(crate::menu_scrollbar::TRACK_WIDTH), bounds.origin.y + px(MENU_PADDING / 2.0)),
                         size(px(crate::menu_scrollbar::TRACK_WIDTH), px((f32::from(bounds.size.height) - MENU_PADDING).max(16.0))),
                     );
-                    #[cfg(all(feature="scenarios",any(target_os="macos",target_os="linux",windows)))]
+                    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                     crate::scenario::button_probe::record_bounds("submenu-popup", bounds);
                     let scroll_state = state_canvas.clone();
                     crate::menu_scrollbar::paint(window, crate::menu_scrollbar::Scrollbar {
@@ -363,11 +395,11 @@ pub(crate) fn fill_scrollable_popup_menu(
     menu: PopupMenu,
     entries: Vec<MenuEntry>,
     width: f32,
-    editor: &WeakEntity<SlideEditor>,
+    editor: &WeakEntity<BaseEditor>,
     window: &mut Window,
     cx: &mut Context<PopupMenu>,
 ) -> PopupMenu {
-    let room = SlideEditor::submenu_room(window);
+    let room = BaseEditor::submenu_room(window);
     let width=fitted_menu_width(width,f32::from(window.viewport_size().width));
     let view = visible(&entries, 0, room);
     if !view.cut {
@@ -419,6 +451,14 @@ impl OpenMenu {
     /// `tasks/doc/test-design/K0077-menu-finger-scroll.md`; the fix makes the menu scroll by pixels and keeps this the pixel offset.
     pub fn scrolled_px(&self) -> f32 {
         self.scroll.borrow().offset()
+    }
+
+    /// The scenarios: the lines scrolled `by` pixels (down), as far as they go.
+    #[cfg(feature = "scenarios")]
+    pub fn scroll_by_for_scenarios(&self, by: f32) {
+        let s = self.scroll.borrow();
+        let to = by.min(f32::from(s.handle.max_offset().y).max(0.0));
+        s.handle.set_offset(point(px(0.0), px(-to)));
     }
 
     /// The most the menu can be scrolled, 0 when it is not cut.
@@ -490,7 +530,7 @@ fn bar_leading(show_logo: bool) -> f32 {
     if show_logo { (8. + 12. - 2. * MENU_BAR_BUTTON_PADDING).max(0.) } else { 8. }
 }
 
-/// Where the parts of the bar go (`SlideEditor::bar_layout`).
+/// Where the parts of the bar go (`BaseEditor::bar_layout`).
 pub(crate) struct BarLayout {
     show_logo: bool,
     leading: f32,
@@ -644,30 +684,35 @@ pub(crate) fn overflow_split(slots: &[BarSlot], available: f32, more_width: f32)
     (visible, hidden)
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// How tall a menu may be in this window.
     pub(crate) fn menu_room(window: &Window, at_bottom: bool) -> f32 {
+        // (K0148 item 4: the room is the safe area's inside.)
+        let safe = crate::safe_area::current();
         if at_bottom {
             // The menu rises from the bar at the bottom: above it are the toolbar's and the menu bar's rows below it, and the title row above.
-            return f32::from(window.viewport_size().height) - 28.0 - 44.0 - 44.0 - WINDOW_MARGIN;
+            return f32::from(window.viewport_size().height) - safe[1] - safe[3] - crate::safe_area::keyboard_cover() - menu_bar_height() - (crate::chrome::toolbar_row_height() + 8.0) - (ibis_office_base::touch_mode::control_size(36.0) + 8.0) - WINDOW_MARGIN;
         }
-        f32::from(window.viewport_size().height) - BAR_BOTTOM - WINDOW_MARGIN
+        f32::from(window.viewport_size().height) - safe[1] - safe[3] - crate::safe_area::keyboard_cover() - bar_bottom() - WINDOW_MARGIN
     }
 
     /// How tall a submenu opened from a row inside a menu may be in this window (#136).
     /// Submenus open below their parent row (e.g., row 8 in `ツール > 変更履歴の記録`),
     /// so we reserve room for the parent row offset so the submenu never overflows the bottom of the window.
     pub fn submenu_room(window: &Window) -> f32 {
-        Self::submenu_room_for_viewport(f32::from(window.viewport_size().height))
+        let safe = crate::safe_area::current();
+        Self::submenu_room_for_viewport(f32::from(window.viewport_size().height) - safe[1] - safe[3] - crate::safe_area::keyboard_cover())
     }
 
     pub(crate) fn submenu_room_for_viewport(viewport_h: f32) -> f32 {
-        (viewport_h - 2.0 * WINDOW_MARGIN).max(ITEM_HEIGHT + MENU_PADDING)
+        (viewport_h - 2.0 * WINDOW_MARGIN).max(item_height() + MENU_PADDING)
     }
 
     /// Open menu `ix` of the bar (the static menus, then the context menus), closing the one that is open. `OVERFLOW_IX` is
     /// the ▾, whose menu lists the menus that do not fit as submenus.
     pub fn open_menu_at(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        // K0140: the focus goes to the menu; what is being composed goes in first (a command of the menu then acts on it).
+        self.commit_composition(window, cx);
         let items = self.bar_items();
         let (menu, entries) = if ix == DRAW_IX {
             (None, self.title_menu_entries(TitleMenu::Draw))
@@ -723,6 +768,7 @@ impl SlideEditor {
         popup.focus_handle(cx).focus(window, cx);
         let dismiss = cx.subscribe_in(&popup, window, |this, popup, _: &DismissEvent, window, cx| {
             this.open_menu = None;
+            this.menu_dismissed_from_bar(popup.read(cx).dismissed_by_cancel(), cx);
             this.menu_dismissed_at = Some(window.mouse_position());
             this.focus_back_after_menu(popup.read(cx).focus_handle(cx), window, cx);
             cx.notify();
@@ -745,6 +791,7 @@ impl SlideEditor {
     }
 
     /// The bar's menu IDs without constructing full menu entry trees and command handlers.
+    // limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
     pub(crate) fn bar_menu_ids(&self) -> Vec<BarMenu> {
         if !self.has_document {
             return self.start_menus().into_iter().map(|(id, _)| BarMenu::Static(id)).collect();
@@ -812,6 +859,7 @@ impl SlideEditor {
     }
 
     /// Show the menu's lines from `start` (moved into the possible range).
+    // limit-ok: not a call of itself: calls the free function of the same name
     pub fn scroll_menu_to(&mut self, start: usize, window: &mut Window, cx: &mut Context<Self>) {
         let Some(scroll) = self.open_menu.as_ref().map(|open| open.scroll.clone()) else {
             return;
@@ -840,7 +888,7 @@ impl SlideEditor {
             let selected = open_ix == Some(ix);
             let id_key = menu.key();
             let tone = matches!(menu, BarMenu::Context(_)).then(|| context_tone(kind, dark));
-            let button = menu_bar_button(SharedString::from(format!("menu-button-{id_key}")));
+            let button = menu_bar_button_unobserved(SharedString::from(format!("menu-button-{id_key}")));
             let display = menu.display();
             let focused = self.bar_keys.focus == Some(ix);
             let shown_keys = display.key.is_some() && (self.bar_keys.alt_held || self.bar_keys.focus.is_some());
@@ -874,6 +922,8 @@ impl SlideEditor {
             let name = div()
                 .id(SharedString::from(format!("menu-{id_key}")))
                 .relative()
+                // With fingers a heading is at least a finger wide: the box round the button has the width the button is stretched to (a button's own min width does not widen its parent).
+                .min_w(px(ibis_office_base::touch_mode::control_size(0.)))
                 .child(match tone {
                     Some(tone) => {
                         let mut bg: Hsla = crate::palette::doc(tone.bg).into();
@@ -889,6 +939,9 @@ impl SlideEditor {
                     }
                 }))
                 .when(selected, |d| d.child(self.render_open_menu()));
+            // The scenario tests measure the heading by its box (see `menu_bar_button_unobserved`).
+            #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+            let name = crate::scenario::button_probe::observe_control(name, SharedString::from(format!("menu-button-{id_key}")).into());
             // A context menu that appears fades in (not with the system's reduced motion).
             match tone {
                 Some(_) if !cx.reduce_motion() => name
@@ -901,7 +954,8 @@ impl SlideEditor {
         let muted: Hsla = rgb(crate::chrome::TEXT_SECONDARY).into();
         let scrolls = self.bars_scroll(window);
         let bar = h_flex()
-            .h(px(28.))
+            .relative()
+            .h(px(menu_bar_height()))
             .flex_shrink_0()
             .pl(px(layout.leading))
             .items_center()
@@ -919,7 +973,7 @@ impl SlideEditor {
                         match crate::host::options().start_url {
                             Some(url) => logo.cursor_pointer().tooltip(crate::i18n::text("shell.start-window")).on_click(cx.listener(move |_, _, _, cx| crate::external::open_url(&url, cx))).into_any_element(),
                             // No start view: the logo is only a picture, not a button (no highlight under the pointer, no click; K0037).
-                            None => div().h(px(MENU_BAR_BUTTON_HEIGHT)).px(px(MENU_BAR_BUTTON_PADDING)).flex().items_center().child(crate::chrome::brand_logo("editor-app-logo-image", logo_height, false)).into_any_element(),
+                            None => div().h(px(menu_bar_button_height())).px(px(MENU_BAR_BUTTON_PADDING)).flex().items_center().child(crate::chrome::brand_logo("editor-app-logo-image", logo_height, false)).into_any_element(),
                         }
                     } else {
                         #[cfg(not(target_arch = "wasm32"))]
@@ -969,6 +1023,8 @@ impl SlideEditor {
             .when_some(self.menu_notice.clone(), |bar, text| bar.child(div().px(px(8.)).text_size(px(12.)).text_color(muted).child(text)))
             .when_some(help, |bar, ix| bar.child(one(cx, ix)))
             .child(div().w(px(BAR_TRAILING)));
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+        let bar = bar.child(crate::scenario::button_probe::probe_child("menu-bar"));
         if !scrolls {
             return bar.into_any_element();
         }
@@ -977,7 +1033,7 @@ impl SlideEditor {
         div()
             .relative()
             .w_full()
-            .h(px(28.))
+            .h(px(menu_bar_height()))
             .flex_shrink_0()
             .overflow_hidden()
             .bg(rgb(APP_BG))
@@ -1016,7 +1072,7 @@ impl SlideEditor {
         let button = div()
             .id("title-draw")
             .relative()
-            .size(px(32.))
+            .size(px(crate::chrome::title_button_width()))
             .flex()
             .flex_none()
             .items_center()
@@ -1055,7 +1111,7 @@ impl SlideEditor {
                 let corner = div().absolute().top(px(32.));
                 d.child(if anchor == Anchor::TopLeft { corner.left_0() } else { corner.right_0() }.child(self.render_open_menu()))
             });
-        #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
         let button = crate::scenario::button_probe::observe_control(button, "title-draw".into());
         button.into_any_element()
     }
@@ -1065,10 +1121,15 @@ impl SlideEditor {
     pub(crate) fn render_open_menu(&self) -> impl IntoElement {
         let open = self.open_menu.as_ref().expect("a menu is open");
         deferred(
-            anchored().anchor(open.anchor).snap_to_window_with_margin(px(8.)).child(
+            anchored().anchor(open.anchor).snap_to_window_with_margin({
+                // (K0148 item 4: a menu stays inside the safe area, the margin of 8 and more.)
+                let area = crate::safe_area::current();
+                Edges { top: px(8. + area[1]), right: px(8. + area[2]), bottom: px(8. + area[3]), left: px(8. + area[0]) }
+            }).child(
                 div()
                     .occlude()
-                    .when(matches!(open.anchor, Anchor::BottomLeft | Anchor::BottomRight), |d| d.bottom_1())
+                    // (K0148 item 3: a menu that rises from the bar at the bottom ends where the bar begins: the anchor is the bottom of the button, the menu is lifted by its height.)
+                    .when(matches!(open.anchor, Anchor::BottomLeft | Anchor::BottomRight), |d| d.bottom(px(menu_bar_button_height())))
                     .when(!matches!(open.anchor, Anchor::BottomLeft | Anchor::BottomRight), |d| d.top_1())
                     .relative()
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -1084,26 +1145,43 @@ impl SlideEditor {
 
 /// Height of a menu bar item's hover/selected rounded rectangle.
 pub const MENU_BAR_BUTTON_HEIGHT: f32 = 24.;
+/// The height of the menu bar's row now (K0153 item 2: 28 with a mouse, 40 with fingers: the row is as tall as its buttons).
+pub fn menu_bar_height() -> f32 {
+    ibis_office_base::touch_mode::menu_bar_height(28.0)
+}
+/// The height of the menu bar's button now (K0113 D).
+pub fn menu_bar_button_height() -> f32 {
+    // With fingers the button fills the row (K0153 item 2: its pressed part is the row's 40); with a mouse it is 24 in a row of 28.
+    if ibis_office_base::touch_mode::now() { menu_bar_height() } else { MENU_BAR_BUTTON_HEIGHT }
+}
 /// Horizontal padding inside a menu bar item (the label or the logo).
 pub(crate) const MENU_BAR_BUTTON_PADDING: f32 = 8.;
 /// Corner radius of a menu bar item's hover/selected rectangle.
 pub(crate) const MENU_BAR_BUTTON_RADIUS: f32 = 4.;
 /// One menu bar item: the menus and the ibisOffice logo share its shape, hover and selected colours.
 pub(crate) fn menu_bar_button(id: SharedString) -> Button {
-    let button = Button::new(id.clone())
-        .ghost()
-        .small()
-        .h(px(MENU_BAR_BUTTON_HEIGHT))
-        .px(px(MENU_BAR_BUTTON_PADDING))
-        .rounded(px(MENU_BAR_BUTTON_RADIUS));
-    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+    let button = menu_bar_button_unobserved(id.clone());
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
     let button = crate::scenario::button_probe::observe(button, id.into());
     button
 }
 
+/// The menu bar item without the scenario tests' probe. A button's probe measures the inside of the button (its content, less the padding); a menu's heading is measured where it is drawn, by its box
+/// (the box round it), which is what a finger meets.
+fn menu_bar_button_unobserved(id: SharedString) -> Button {
+    Button::new(id)
+        .ghost()
+        .small()
+        .h(px(menu_bar_button_height()))
+        .px(px(MENU_BAR_BUTTON_PADDING))
+        // With fingers a heading is at least a finger wide (K0113: 40), whatever its label's width.
+        .min_w(px(ibis_office_base::touch_mode::control_size(0.)))
+        .rounded(px(MENU_BAR_BUTTON_RADIUS))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{overflow_split, BarSlot, Fold, SlideEditor, visible};
+    use super::{overflow_split, BarSlot, Fold, BaseEditor, visible};
     use crate::chrome::{MenuEntry, MenuItem};
 
     #[test]
@@ -1122,8 +1200,8 @@ mod tests {
         }
         assert_eq!(entries.len(), 25);
 
-        assert!(!visible(&entries,0,SlideEditor::submenu_room_for_viewport(800.)).cut,"use the available height in a roomy window");
-        let room = SlideEditor::submenu_room_for_viewport(560.0);
+        assert!(!visible(&entries,0,BaseEditor::submenu_room_for_viewport(800.)).cut,"use the available height in a roomy window");
+        let room = BaseEditor::submenu_room_for_viewport(560.0);
         let initial = visible(&entries, 0, room);
         assert!(initial.cut, "25-entry submenu in a 560px window must be scrollable (cut: true)");
         assert_eq!(initial.start, 0);

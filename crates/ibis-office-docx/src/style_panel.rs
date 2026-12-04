@@ -13,7 +13,7 @@ use ibis_doc_model::flow_command;
 use ibis_doc_model::{Block, FlowAlign, FlowCommand, FlowStyle};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The panel's fields, for the style `id` as it was when the panel opened.
@@ -80,7 +80,7 @@ fn points(v: f32) -> String {
 
 /// One range's typeface list: the theme fonts (+本文・+見出し) first, then the recent and installed typefaces. `input` holds what the field shows; choosing
 /// an entry sets it and the field's theme reference (`theme` is the reference now).
-pub(crate) fn style_font_entries(id: &'static str, input: &Entity<InputState>, theme: Option<String>, east: bool, cx: &Context<SlideEditor>) -> (String, Vec<crate::shell::chrome::MenuEntry>) {
+pub(crate) fn style_font_entries(id: &'static str, input: &Entity<InputState>, theme: Option<String>, east: bool, cx: &Context<BaseEditor>) -> (String, Vec<crate::shell::chrome::MenuEntry>) {
     let current = input.read(cx).value().to_string();
     let themes: Vec<_> = ["minor", "major"]
         .into_iter()
@@ -90,7 +90,7 @@ pub(crate) fn style_font_entries(id: &'static str, input: &Entity<InputState>, t
             let (field, chosen) = (input.clone(), name.clone());
             crate::shell::chrome::MenuItem::new("docx-style-font-theme", label.clone())
                 .checked(theme.as_deref() == Some(name.as_str()))
-                .on(move |editor: &mut SlideEditor, window, cx| {
+                .on(move |editor: &mut BaseEditor, window, cx| {
                     field.update(cx, |s, cx| s.set_value(label.to_string(), window, cx));
                     if let Some(edit) = editor.doc_state_mut().and_then(|s| s.style_edit.as_mut()) {
                         if east { edit.east_asian_theme = Some(chosen.clone()) } else { edit.latin_theme = Some(chosen.clone()) }
@@ -112,7 +112,7 @@ pub(crate) fn style_font_entries(id: &'static str, input: &Entity<InputState>, t
 }
 
 #[ibis_office_macros::editor_ext(StylePanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// The paragraph style of the caret's paragraph (its id).
     pub(crate) fn caret_style(&self) -> Option<String> {
         let (start, _) = self.ordered_selection()?;
@@ -135,7 +135,7 @@ impl SlideEditor {
         let Some((id, style, paragraph)) = flow_command::style_matching(doc, start.para, start.offset) else { return };
         let Some((container, index)) = flow_command::locate(doc, start.para) else { return };
         let keep = self.text_selection();
-        self.run_flow(
+        crate::document_values::UPDATE_STYLE_TO_MATCH.run(self, 
             vec![FlowCommand::SetStyle { id, style: Some(style) }, FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![Block::Paragraph(paragraph)] }],
             cx,
         );
@@ -147,7 +147,7 @@ impl SlideEditor {
 
     /// Define style `id` as `style` (one step of undo).
     pub(crate) fn set_style(&mut self, id: String, style: FlowStyle, cx: &mut Context<Self>) -> bool {
-        self.run_flow(vec![FlowCommand::SetStyle { id, style: Some(style) }], cx)
+        crate::document_values::DEFINE_STYLE.run(self, vec![FlowCommand::SetStyle { id, style: Some(style) }], cx)
     }
 
     /// スタイルの変更…: the panel, for the caret's paragraph style.
@@ -300,13 +300,13 @@ impl SlideEditor {
             cx.notify();
         });
         let standard_colors: Vec<_> = super::toolbar::COLORS.iter().map(|&(id, label, rgb)| (crate::shell::i18n::text(label), ibis_doc_model::Rgb(rgb), id)).collect();
-        let color_entries = crate::shell::color_palette::simple_palette(None, Some(&super::toolbar::THEME_10), &standard_colors, current_color, pick);
+        let color_entries = crate::shell::color_palette::simple_palette(None, Some(&super::toolbar::theme_ten(self)), &standard_colors, current_color, pick);
         let weak = cx.weak_entity();
         // Size and spacing (pt): applied by 適用 only (Enter does not apply them), so ▲▼ only change the number.
         const FONT_STEPS: &[f32] = &[8.0, 9.0, 10.0, 10.5, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 36.0, 48.0, 72.0];
         let field_cx = &*cx;
         let spin_row = |label: &'static str, input: &Entity<InputState>, id: &'static str, spec: crate::shell::chrome::SpinnerSpec| {
-            h_flex().gap_2().child(div().w(px(64.)).flex_none().text_sm().child(crate::shell::i18n::text(label))).child(crate::shell::chrome::text_field(input).full_width().spinner(id, spec, field_cx, |_, _, _, _| {}).unit("pt",px(24.)))
+            crate::shell::chrome::text_field_row(crate::shell::i18n::text(label), crate::shell::chrome::text_field(input).full_width().spinner(id, spec, field_cx, |_, _, _, _| {}).unit("pt",px(24.)))
         };
         let toggle = |id: &'static str, label: &'static str, on: bool, f: fn(&mut StyleEditState)| {
             crate::shell::chrome::checkbox_button(id, crate::shell::i18n::text(label), on, false, cx.listener(move |this, _, _, cx| {
@@ -330,19 +330,15 @@ impl SlideEditor {
             .py(px(8.))
             .p_0().child(h_flex().items_center().gap_2().child(div().w(px(64.)).flex_none().text_sm().child(crate::shell::i18n::text("docx.style-panel.east-asian-font"))).child(div().w(crate::shell::chrome::FONT_DROPDOWN_WIDTH).flex_none().child(crate::shell::chrome::font_dropdown("docx-style-font-list-east-asian", &current_east, east_entries, 0, &weak))))
             .child(h_flex().items_center().gap_2().child(div().w(px(64.)).flex_none().text_sm().child(crate::shell::i18n::text("docx.style-panel.latin-font"))).child(div().w(crate::shell::chrome::FONT_DROPDOWN_WIDTH).flex_none().child(crate::shell::chrome::font_dropdown("docx-style-font-list-ascii", &current_latin, latin_entries, 1, &weak))))
-            .child(spin_row("_shell.size", &size, "style-size", crate::shell::chrome::SpinnerSpec::new(1.0).steps(FONT_STEPS).range(1.0, 1638.0)))
-            .child(h_flex().gap_2().child(div().w(px(64.)).flex_none().text_sm().child(crate::shell::i18n::text("docx.common.color"))).child(div().w(crate::shell::chrome::FIELD_WIDTH).flex_none().child(crate::shell::chrome::color_text_field("style-color", &color, current_color, color_entries, &weak))))
-            .child(h_flex().gap_1().child(toggle("style-bold", "_shell.bold", bold, |e| e.bold = !e.bold)).child(toggle("style-italic", "docx.common.italic", italic, |e| e.italic = !e.italic)))
+            .child(spin_row("_shell.size", &size, "style-size", crate::shell::chrome::SpinnerSpec::new(1.0, 6).steps(FONT_STEPS).range(1.0, 1638.0)))
+            .child(crate::shell::chrome::color_text_field_row(crate::shell::i18n::text("docx.common.color"), crate::shell::chrome::color_text_field("style-color", &color, current_color, color_entries, &weak)))
+            .child(crate::shell::chrome::checkbox_row("", [toggle("style-bold", "_shell.bold", bold, |e| e.bold = !e.bold), toggle("style-italic", "docx.common.italic", italic, |e| e.italic = !e.italic)]))
             .child(
-                crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                    .child(align_button("style-left", "_shell.left", FlowAlign::Left))
-                    .child(align_button("style-center", "_shell.center", FlowAlign::Center))
-                    .child(align_button("style-right", "_shell.right", FlowAlign::Right))
-                    .child(align_button("style-justify", "docx.style-panel.justify", FlowAlign::Justify)),
+                crate::shell::chrome::radio_group_row("", vec![(align_button("style-left", "_shell.left", FlowAlign::Left)).into_any_element(), (align_button("style-center", "_shell.center", FlowAlign::Center)).into_any_element(), (align_button("style-right", "_shell.right", FlowAlign::Right)).into_any_element(), (align_button("style-justify", "docx.style-panel.justify", FlowAlign::Justify)).into_any_element()]),
             )
-            .child(toggle("style-auto-update", "docx.style-panel.automatically-update-style", auto_update, |e| e.auto_update = !e.auto_update))
-            .child(spin_row("docx.paragraph-panel.before", &before, "style-before", crate::shell::chrome::SpinnerSpec::new(6.0).range(0.0, 1584.0)))
-            .child(spin_row("docx.paragraph-panel.after", &after, "style-after", crate::shell::chrome::SpinnerSpec::new(6.0).range(0.0, 1584.0)))
+            .child(crate::shell::chrome::checkbox_row("", [toggle("style-auto-update", "docx.style-panel.automatically-update-style", auto_update, |e| e.auto_update = !e.auto_update)]))
+            .child(spin_row("docx.paragraph-panel.before", &before, "style-before", crate::shell::chrome::SpinnerSpec::new(6.0, 6).range(0.0, 1584.0)))
+            .child(spin_row("docx.paragraph-panel.after", &after, "style-after", crate::shell::chrome::SpinnerSpec::new(6.0, 6).range(0.0, 1584.0)))
             ;
         let panel_actions = crate::shell::chrome::action_bar()
                     .action(crate::shell::chrome::ActionDefinition::new("style-apply", crate::shell::i18n::text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, _, cx| this.apply_style_edit(cx))))

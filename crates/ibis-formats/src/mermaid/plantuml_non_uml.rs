@@ -497,6 +497,7 @@ pub(super) fn convert_plantuml_ebnf(source: &str) -> (Option<String>, Vec<PlantU
 }
 
 fn strip_ebnf_comments(s: &str) -> String {
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = String::with_capacity(s.len());
     let mut rest = s;
     while let Some(open) = rest.find("(*") {

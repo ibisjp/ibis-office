@@ -20,7 +20,7 @@ fn copying_a_shape_keeps_the_dark_appearance() {
     s.click_text(FlowPos::new(id, 3));
     s.menu("shape.rightArrow");
     s.click_text(FlowPos::new(id, 3));
-    assert!(s.with(|e, _| e.doc_state().is_some_and(|st| st.shape_selected)), "the shape is selected");
+    assert!(s.with(|e, _| e.shape_is_selected()), "the shape is selected");
     s.update(|_, _, cx| crate::shell::palette::system_dark(cx));
     s.settle();
     assert!(crate::shell::palette::is_dark());

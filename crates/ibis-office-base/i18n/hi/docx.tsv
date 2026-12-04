@@ -1,0 +1,2417 @@
+# ibisOffice UI text (Hindi): docx. key<TAB>text (shell/i18n.rs).
+docx.cell.border.none	कोई बॉर्डर नहीं
+docx.cell.diagonal.down	चयनित सेलों के लिए विकर्ण बॉर्डर ↘
+docx.cell.diagonal.up	चयनित सेलों के लिए विकर्ण बॉर्डर ↗
+docx.cell.border-edge	चयनित सेलों के किनारे पर बॉर्डर लागू करें
+docx.cell.border.types	चयनित सेलों के लिए बॉर्डर
+docx.cell.border.width	चयनित सेलों के लिए रेखा की मोटाई
+docx.cell.border.color	चयनित सेलों के लिए रेखा का रंग
+docx.paragraph.fill.none	कोई नहीं
+docx.paragraph.border.none	कोई नहीं
+docx.paragraph.border-edge	किनारे पर बॉर्डर लागू करें
+docx.paragraph.fill	अनुच्छेद शेडिंग
+docx.paragraph.border	बॉर्डर शैली
+docx.paragraph.border-width	बॉर्डर की मोटाई
+docx.paragraph.border-color	बॉर्डर का रंग
+docx.style.modify	शैली बदलें…
+docx.font.custom	लैटिन, एशियाई और जटिल लिपि के फ़ॉन्ट…
+docx.font.cs	जटिल लिपि फ़ॉन्ट
+docx.color.custom	और रंग…
+docx.highlight-none	कोई नहीं
+docx.paragraph.details	अनुच्छेद विवरण…
+docx.spacing.before-add	अनुच्छेद से पहले स्थान जोड़ें (12 pt)
+docx.spacing.after-remove	अनुच्छेद के बाद का स्थान हटाएँ
+docx.spacing.contextual	एक ही शैली के अनुच्छेदों के बीच स्थान न जोड़ें
+docx.fill.none	कोई नहीं
+docx.cell.valign-top	ऊपर संरेखित करें
+docx.cell.valign-center	लंबवत केंद्र में संरेखित करें
+docx.cell.valign-bottom	नीचे संरेखित करें
+docx.format-brush.apply	कॉपी किया हुआ फ़ॉर्मैट लागू करें
+docx.format-brush.lock	फ़ॉर्मैट पेंटर दोहराएँ
+docx.format-brush.cancel	फ़ॉर्मैट पेंटर रद्द करें
+docx.picture.size	चित्र का आकार…
+docx.picture.alt-text	वैकल्पिक टेक्स्ट…
+docx.picture.alt-text.heading	वैकल्पिक टेक्स्ट
+docx.picture.alt-text.hint	इस चित्र का वर्णन करने के लिए वैकल्पिक टेक्स्ट लिखें।
+docx.picture.alt-text.title	शीर्षक
+docx.picture.alt-text.desc	विवरण
+docx.picture.alt-text.apply	वैकल्पिक टेक्स्ट लागू करें
+docx.picture.decorative	सजावटी के रूप में चिह्नित करें
+docx.picture.decorative.hint	सजावटी चित्र केवल दृश्य होते हैं और स्क्रीन रीडर इन्हें अनदेखा करेंगे।
+docx.picture.replace	चित्र बदलें…
+docx.picture.ratio	अनुपात लॉक करें
+docx.underline.none	कोई नहीं
+docx.underline.auto	स्वचालित
+docx.underline.custom	और रंग…
+docx.text.strike	स्ट्राइकथ्रू
+docx.text.double-strike	डबल स्ट्राइकथ्रू
+docx.text.caps	सभी बड़े अक्षर
+docx.text.small-caps	स्मॉल कैप्स
+docx.text.hidden	छिपा हुआ
+docx.format.hidden	छिपा हुआ
+docx.text.outline	बाह्यरेखा
+docx.text.shadow	छाया
+docx.text.emboss	उभरा हुआ
+docx.text.imprint	उकेरा हुआ
+docx.text.baseline	बेसलाइन
+docx.text.border	वर्ण बॉर्डर
+docx.text.shading	वर्ण शेडिंग
+docx.text.case	केस बदलें
+docx.text.case.sentence	वाक्य केस
+docx.text.case.lower	छोटे अक्षर
+docx.text.case.upper	बड़े अक्षर
+docx.text.case.title	हर शब्द का पहला अक्षर बड़ा करें
+docx.text.case.toggle	केस उलटें
+docx.text.case.half-width	आधी चौड़ाई
+docx.text.case.full-width	पूरी चौड़ाई
+docx.text.case.katakana	कटकाना
+docx.text.case.hiragana	हिरागाना
+docx.text.enclose.none	(कोई नहीं)
+docx.paragraph.details#2	विवरण…
+docx.table-of-contents.update-menu	विषय-सूची अद्यतन करें
+docx.table-of-contents.update-dialog	विषय-सूची अद्यतन करें…
+docx.table-of-contents.update-dialog.title	विषय-सूची अद्यतन करें
+docx.table-of-contents.update-dialog.prompt	Word विषय-सूची अद्यतन कर रहा है। निम्नलिखित विकल्पों में से एक चुनें
+docx.table-of-contents.update-page-numbers-only	केवल पृष्ठ संख्याएँ अद्यतन करें
+docx.table-of-contents.update-entire-table	पूरी तालिका अद्यतन करें
+docx.table-of-contents.update-ok	ठीक है
+docx.table-of-contents.update-cancel	रद्द करें
+docx.table-of-figures	चित्रों की सूची
+docx.table-of-figures.figure	चित्रों की सूची (चित्र)
+docx.table-of-figures.table	चित्रों की सूची (तालिकाएँ)
+docx.table-of-figures.equation	चित्रों की सूची (समीकरण)
+docx.cross-reference.none	कोई कैप्शन नहीं मिला
+docx.caption.figure	कैप्शन (चित्र)
+docx.caption.table	कैप्शन (तालिका)
+docx.caption.equation	कैप्शन (समीकरण)
+docx.caption.insert	कैप्शन सम्मिलित करें…
+docx.fields.insert	फ़ील्ड…
+docx.fields.edit	फ़ील्ड संपादित करें…
+docx.fields.update	फ़ील्ड अद्यतन करें
+docx.fields.unlink	फ़ील्ड का लिंक हटाएँ
+docx.fields.toggle	फ़ील्ड कोड टॉगल करें
+docx.fields.toggle-all	सभी फ़ील्ड कोड टॉगल करें
+docx.fields.lock	फ़ील्ड लॉक करें
+docx.fields.unlock	फ़ील्ड अनलॉक करें
+docx.footnote	फ़ुटनोट सम्मिलित करें
+docx.endnote	एंडनोट
+docx.notes.to-endnotes	फ़ुटनोट को एंडनोट में बदलें
+docx.notes.to-footnotes	एंडनोट को फ़ुटनोट में बदलें
+docx.date.update	स्वचालित रूप से अद्यतन करें
+docx.track.record	परिवर्तन ट्रैक करें
+docx.compare	दस्तावेज़ों की तुलना करें…
+docx.compare.new-doc	नए दस्तावेज़ में तुलना करें…
+docx.compare.result-title	तुलना परिणाम
+docx.combine	दस्तावेज़ों को मिलाएँ…
+docx.compare.format	तुलना: फ़ॉर्मैट परिवर्तन जाँचें
+docx.compare.case	तुलना: केस परिवर्तन जाँचें
+docx.compare.white-space	तुलना: रिक्त स्थान परिवर्तन जाँचें
+docx.compare.tables	तुलना: तालिकाएँ जाँचें
+docx.compare.headers	तुलना: हेडर और फ़ुटर जाँचें
+docx.compare.footnotes	तुलना: फ़ुटनोट और एंडनोट जाँचें
+docx.compare.comments	तुलना: टिप्पणियाँ जाँचें
+docx.compare.fields	तुलना: फ़ील्ड जाँचें
+docx.track.lock	ट्रैकिंग लॉक करें
+docx.track.display	समीक्षा के लिए प्रदर्शन
+docx.track.display.simple	सरल मार्कअप
+docx.track.display.all	सभी मार्कअप
+docx.track.display.none	कोई मार्कअप नहीं
+docx.track.display.original	मूल
+docx.track.show	मार्कअप दिखाएँ (बंद होने पर अंतिम दस्तावेज़ दिखेगा)
+docx.track.accept	चयनित परिवर्तन स्वीकार करें
+docx.track.reject	चयनित परिवर्तन अस्वीकार करें
+docx.track.accept-shown	दिखाए गए सभी परिवर्तन स्वीकार करें
+docx.track.reject-shown	दिखाए गए सभी परिवर्तन अस्वीकार करें
+docx.track.accept-all	सभी परिवर्तन स्वीकार करें
+docx.track.reject-all	सभी परिवर्तन अस्वीकार करें
+docx.track.accept-all-stop	सभी परिवर्तन स्वीकार करें और ट्रैकिंग बंद करें
+docx.track.reject-all-stop	सभी परिवर्तन अस्वीकार करें और ट्रैकिंग बंद करें
+docx.track.reviewers	विशेष व्यक्ति
+docx.track.reviewers.all	सभी समीक्षक
+docx.comments.show	टिप्पणियाँ दिखाएँ
+docx.section-next	अनुभाग विराम (अगला पृष्ठ)
+docx.section-continuous	अनुभाग विराम (सतत)
+docx.section-odd	अनुभाग विराम (विषम पृष्ठ)
+docx.section-even	अनुभाग विराम (सम पृष्ठ)
+docx.picture.file	फ़ाइल से…
+docx.cell.merge-right	दाहिने सेल के साथ मर्ज करें
+docx.cell.split-grid	ग्रिड कॉलम के अनुसार सेल विभाजित करें
+docx.table.repeat-header	हेडर पंक्तियाँ दोहराएँ
+docx.table.cant-split	पंक्ति को पृष्ठों के बीच विभाजित न होने दें
+docx.table.size	कॉलम की चौड़ाई और पंक्ति की ऊँचाई…
+docx.table.gridlines	तालिका ग्रिडलाइन दिखाएँ
+docx.heading-numbers	शीर्षकों को क्रमांकित करें (1 / 1.1 / 1.1.1)
+docx.page.direction.horizontal	क्षैतिज
+docx.page.direction.vertical	लंबवत
+docx.page.portrait	पोर्ट्रेट
+docx.page.landscape	लैंडस्केप
+docx.page.letter	लेटर
+docx.page.margins-normal	हाशिए: सामान्य
+docx.page.margins-narrow	हाशिए: संकीर्ण
+docx.page.margins-wide	हाशिए: चौड़े
+docx.page.color	पृष्ठ का रंग
+docx.page.color.none	कोई रंग नहीं
+docx.page.multiple-pages	कई पृष्ठ
+docx.page.multiple-pages.normal	सामान्य
+docx.page.multiple-pages.mirror-margins	दर्पण हाशिए
+docx.page.multiple-pages.book-fold	बुक फ़ोल्ड
+docx.page.multiple-pages.reverse-book-fold	उल्टा बुक फ़ोल्ड
+docx.page.multiple-pages.two-on-one	प्रति शीट 2 पृष्ठ
+docx.page.book-fold-sheets	प्रति बुकलेट शीट
+docx.page.book-fold-sheets.all	सभी
+docx.help-panels.book-fold-sheets-hint	(सभी के लिए 0 या खाली)
+docx.columns	कॉलम
+docx.columns.1	एक
+docx.columns.2	दो
+docx.columns.3	तीन
+docx.columns.separator	बीच में रेखा
+docx.section.title-page	पहला पृष्ठ अलग
+docx.section.even-odd	विषम & सम पृष्ठ अलग
+docx.section.show-document-text	दस्तावेज़ का टेक्स्ट दिखाएँ
+docx.section.restart	पृष्ठ क्रमांक 1 से फिर शुरू करें
+docx.section.start-page	पृष्ठ क्रमांक शुरू करें
+docx.section.page-start-continue	पिछले अनुभाग से जारी रखें
+docx.section.page-start-1	इससे शुरू करें: 1
+docx.section.page-start-2	इससे शुरू करें: 2
+docx.section.page-start-3	इससे शुरू करें: 3
+docx.section.page-start-5	इससे शुरू करें: 5
+docx.section.page-start-10	इससे शुरू करें: 10
+docx.section.page-start-custom	पृष्ठ सेटअप में निर्दिष्ट करें…
+docx.underline.types	रेखांकन शैली
+docx.underline.colors	रेखांकन का रंग
+docx.text.scale_menu	वर्ण स्केलिंग
+docx.text.spacing_menu	वर्ण अंतराल
+docx.text.kern_menu	केर्निंग
+docx.text.opentype	OpenType सुविधाएँ
+docx.text.opentype.ligatures	लिगेचर
+docx.text.opentype.ligatures.none	कोई नहीं
+docx.text.opentype.ligatures.standard	केवल मानक
+docx.text.opentype.ligatures.standard-contextual	मानक और संदर्भगत
+docx.text.opentype.ligatures.historical-discretional	ऐतिहासिक और वैकल्पिक
+docx.text.opentype.ligatures.all	सभी
+docx.text.opentype.num-spacing	संख्या अंतराल
+docx.text.opentype.num-spacing.default	डिफ़ॉल्ट
+docx.text.opentype.num-spacing.proportional	आनुपातिक
+docx.text.opentype.num-spacing.tabular	सारणीबद्ध
+docx.text.opentype.num-form	संख्या रूप
+docx.text.opentype.num-form.default	डिफ़ॉल्ट
+docx.text.opentype.num-form.lining	लाइनिंग
+docx.text.opentype.num-form.old-style	पुरानी शैली
+docx.text.opentype.cntxt-alts	संदर्भगत वैकल्पिक रूप उपयोग करें
+docx.table-of-contents.levels	विषय-सूची में दिखाए गए स्तर
+docx.cross-reference	क्रॉस-संदर्भ
+docx.cross-reference.dialog	क्रॉस-संदर्भ…
+docx.cross-reference.title	क्रॉस-संदर्भ
+docx.cross-reference.type	संदर्भ प्रकार
+docx.cross-reference.type.heading	शीर्षक
+docx.cross-reference.type.bookmark	बुकमार्क
+docx.cross-reference.type.footnote	फ़ुटनोट
+docx.cross-reference.type.endnote	एंडनोट
+docx.cross-reference.type.caption	चित्र/तालिका
+docx.cross-reference.kind	इसका संदर्भ सम्मिलित करें
+docx.cross-reference.kind.text	टेक्स्ट
+docx.cross-reference.kind.page	पृष्ठ संख्या
+docx.cross-reference.kind.paragraph	अनुच्छेद संख्या
+docx.cross-reference.kind.note	नोट संख्या
+docx.cross-reference.kind.label_number	केवल लेबल और संख्या
+docx.cross-reference.kind.entire_caption	पूरा कैप्शन
+docx.cross-reference.kind.caption_text	केवल कैप्शन टेक्स्ट
+docx.cross-reference.kind.relative	सापेक्ष स्थिति
+docx.cross-reference.hyperlink	हाइपरलिंक के रूप में सम्मिलित करें
+docx.cross-reference.insert	सम्मिलित करें
+docx.cross-reference.close	बंद करें
+docx.cross-reference.empty	(कोई संदर्भ योग्य आइटम नहीं मिला)
+docx.cross-reference.inserted	क्रॉस-संदर्भ सम्मिलित किया गया।
+docx.date	दिनांक & समय
+docx.track	परिवर्तन ट्रैक करें
+docx.table	तालिका
+docx.list.start	इससे शुरू करें
+docx.list	क्रमांकन फिर से शुरू करें
+docx.paragraph.pagination	पंक्ति और पृष्ठ विराम
+docx.paragraph.suppress-auto-hyphens	हाइफ़नेट न करें
+docx.paragraph.overflow-punct	लटकता विराम चिह्न
+docx.paragraph.auto-space-de	एशियाई और लैटिन टेक्स्ट के बीच स्थान स्वचालित रूप से समायोजित करें
+docx.paragraph.auto-space-dn	एशियाई टेक्स्ट और संख्याओं के बीच स्थान स्वचालित रूप से समायोजित करें
+docx.paragraph.kinsoku	पहले और अंतिम वर्ण नियंत्रित करने के लिए एशियाई नियम उपयोग करें
+docx.paragraph.word-wrap	लैटिन टेक्स्ट को शब्द के बीच में लपेटने दें
+docx.paragraph.bidi	दाएँ-से-बाएँ टेक्स्ट दिशा
+docx.paragraph.snap-to-grid	ग्रिड पर स्नैप करें
+docx.page	पृष्ठ सेटअप
+docx.line-numbers	पंक्ति संख्याएँ
+docx.line-numbers.none	कोई नहीं
+docx.line-numbers.continuous	सतत
+docx.line-numbers.restart-page	हर पृष्ठ पर फिर से शुरू करें
+docx.line-numbers.restart-section	हर अनुभाग पर फिर से शुरू करें
+docx.context.font	फ़ॉन्ट…
+docx.context.paragraph	अनुच्छेद…
+docx.line-numbers.count-by	इस अंतराल से गिनें
+docx.line-numbers.every-1	हर पंक्ति
+docx.line-numbers.every-5	हर 5 पंक्तियाँ
+docx.line-numbers.every-10	हर 10 पंक्तियाँ
+docx.line-numbers.distance	टेक्स्ट से दूरी
+docx.line-numbers.distance-auto	स्वचालित
+docx.line-numbers.distance-5	5 mm
+docx.line-numbers.distance-10	10 mm
+docx.section	अनुभाग
+docx.print-layout	प्रिंट लेआउट
+docx.view.read-mode	पठन मोड
+docx.view.web-layout	वेब लेआउट
+docx.view.outline	रूपरेखा
+docx.view.draft	ड्राफ़्ट
+docx.view.focus	फ़ोकस
+docx.ruler	रूलर
+docx.vertical-ruler	लंबवत रूलर
+docx.ruler-unit	रूलर इकाइयाँ
+docx.ruler-unit.cm	सेंटीमीटर (cm)
+docx.ruler-unit.mm	मिलीमीटर (mm)
+docx.ruler-unit.inch	इंच (in)
+docx.ruler-unit.point	पॉइंट (pt)
+docx.ruler-unit.pica	पाइका (pica)
+docx.gridlines	ग्रिडलाइन
+docx.formatting-marks	फ़ॉर्मैटिंग चिह्न दिखाएँ
+docx.white-space	पृष्ठों के बीच की खाली जगह
+docx.page-movement	पृष्ठ गति
+docx.page-movement.vertical	लंबवत
+docx.page-movement.side-to-side	बगल-बगल
+docx.view.marks-options	फ़ॉर्मैटिंग चिह्न विकल्प
+docx.view.marks.spaces	स्पेस
+docx.view.marks.tabs	टैब वर्ण
+docx.view.marks.paragraph	अनुच्छेद चिह्न
+docx.view.marks.line-breaks	पंक्ति विराम
+docx.view.marks.hidden	छिपा हुआ टेक्स्ट
+docx.page-break	पृष्ठ विराम
+docx.column-break	कॉलम विराम
+docx.header-footer	हेडर & फ़ुटर
+docx.page-number	पृष्ठ संख्या
+docx.page-number.position	पृष्ठ संख्या की स्थिति
+docx.page-number.bottom	पृष्ठ के नीचे (फ़ुटर)
+docx.page-number.bottom-left	बाएँ
+docx.page-number.bottom-center	केंद्र
+docx.page-number.bottom-right	दाएँ
+docx.page-number.top	पृष्ठ के ऊपर (हेडर)
+docx.page-number.top-left	बाएँ
+docx.page-number.top-center	केंद्र
+docx.page-number.top-right	दाएँ
+docx.page-number.current	वर्तमान स्थिति
+docx.table-of-contents	विषय-सूची
+docx.cell-borders.all-borders	सभी बॉर्डर
+docx.color-panel.check-6-digit-rgb-value	6 अंकों का RGB मान (जैसे 2A7FC1) और टेक्स्ट चयन जाँचें।
+docx.color-panel.rgb-6-digit-hex	RGB (6 अंकों का हेक्स)
+docx.editing.replacing-deleting-across-multiple	परिवर्तन ट्रैक करते समय कई अनुच्छेदों में बदलना या हटाना समर्थित नहीं है। एक बार में एक अनुच्छेद संपादित करें।
+docx.editing.select-changes-accept-reject	एक ही मुख्य भाग, हेडर या फ़ुटनोट में स्वीकार या अस्वीकार करने के लिए परिवर्तन चुनें।
+docx.find.replacing-across-multiple	परिवर्तन ट्रैक करते समय कई अनुच्छेदों में बदलाव समर्थित नहीं है।
+docx.find.search-results-have-changed-check	खोज परिणाम बदल गए हैं। बदले जाने वाले आइटम जाँचें।
+docx.find.not-found	नहीं मिला
+docx.find.find-whole-words-only	केवल पूरे शब्द खोजें
+docx.find.use-wildcards	वाइल्डकार्ड उपयोग करें
+docx.font-panel.check-font-name-selection-if	फ़ॉन्ट नाम और चयन जाँचें। दस्तावेज़ बदल गया हो तो सेटिंग फिर से खोलें।
+docx.font-panel.blank-means-not-specified-mixed	खाली का अर्थ है निर्दिष्ट नहीं या मिश्रित। केवल बदले गए फ़ॉन्ट नाम लागू होंगे।
+docx.font-panel.latin-font	लैटिन फ़ॉन्ट
+docx.font-panel.east-asian-font	पूर्वी एशियाई फ़ॉन्ट
+docx.font-panel.complex-script-font	जटिल लिपि फ़ॉन्ट
+docx.link-panel.https-start-bookmark	https://… (बुकमार्क के लिए # से शुरू करें)
+docx.mod.page	पृष्ठ
+docx.mod.zoom-page-width	पृष्ठ की चौड़ाई पर ज़ूम करें
+docx.misc.outline	रूपरेखा
+docx.paragraph-decorations.single	एकल
+docx.chrome.triple	त्रिगुण
+docx.paragraph-decorations.fine-dashed	महीन डैश
+docx.paragraph-decorations.dash-dot-stroked	डैश-डॉट
+docx.paragraph-decorations.thin-thick-narrow-gap	पतली-मोटी (संकरा अंतर)
+docx.paragraph-decorations.thick-thin-narrow-gap	मोटी-पतली (संकरा अंतर)
+docx.paragraph-decorations.thin-thick-thin-narrow-gap	पतली-मोटी-पतली (संकरा अंतर)
+docx.paragraph-decorations.thin-thick-medium-gap	पतली-मोटी (मध्यम अंतर)
+docx.paragraph-decorations.thick-thin-medium-gap	मोटी-पतली (मध्यम अंतर)
+docx.paragraph-decorations.thin-thick-thin-medium-gap	पतली-मोटी-पतली (मध्यम अंतर)
+docx.paragraph-decorations.thin-thick-wide-gap	पतली-मोटी (चौड़ा अंतर)
+docx.paragraph-decorations.thick-thin-wide-gap	मोटी-पतली (चौड़ा अंतर)
+docx.paragraph-decorations.thin-thick-thin-wide-gap	पतली-मोटी-पतली (चौड़ा अंतर)
+docx.paragraph-decorations.double-wave	डबल लहर
+docx.paragraph-decorations.emboss	उभरा हुआ
+docx.paragraph-decorations.engrave	उकेरा हुआ
+docx.paragraph-decorations.outset	बाहर उभरा
+docx.paragraph-decorations.inset	अंदर धँसा
+docx.paragraph-decorations.light-red	हल्का लाल
+docx.paragraph-panel.document-has-changed-reopen	दस्तावेज़ बदल गया है। अनुच्छेद सेटिंग फिर से खोलें।
+docx.paragraph-panel.check-numbers-paragraph-selection	संख्याएँ, अनुच्छेद चयन और पंक्ति अंतराल का प्रकार जाँचें।
+docx.paragraph-panel.spacing-indent-unit-pt-use	अंतराल और इंडेंट की इकाई: pt। लटकती पहली पंक्ति के लिए ऋणात्मक मान उपयोग करें।
+docx.paragraph-panel.before	पहले
+docx.paragraph-panel.after	बाद में
+docx.paragraph-panel.left-indent	बायाँ इंडेंट
+docx.paragraph-panel.right-indent	दायाँ इंडेंट
+docx.paragraph-panel.first-line	पहली पंक्ति
+docx.paragraph-panel.line-spacing-mixed	पंक्ति अंतराल (मिश्रित)
+docx.paragraph-panel.line-spacing-multiple	पंक्ति अंतराल
+docx.paragraph-panel.line-spacing-pt	पंक्ति अंतराल
+docx.paragraph-panel.line-spacing-multiple-unit	×
+docx.paragraph-panel.blank-means-mixed-only-changed	खाली का अर्थ है मिश्रित। केवल बदले गए आइटम लागू होंगे।
+docx.picture-panel.check-picture-selection-value	चित्र चयन और 0.01 से 1584 pt के बीच का मान जाँचें। अनुपात लॉक होने पर चौड़ाई या ऊँचाई में से कोई एक बदलें।
+docx.picture-panel.width-pt	चौड़ाई
+docx.picture-panel.height-pt	ऊँचाई
+docx.picture-panel.lock-aspect-ratio	अनुपात लॉक करें
+docx.picture-panel.picture-size	चित्र का आकार
+docx.common.color	रंग
+docx.common.italic	इटैलिक
+docx.style-panel.justify	दोनों ओर संरेखित करें
+docx.style-panel.update-match-selection	चयन से मेल खाने के लिए अद्यतन करें
+docx.table-size-panel.check-table-selection-values-width	तालिका चयन और मान जाँचें (चौड़ाई/ऊँचाई 0.05-1584 pt; स्वचालित ऊँचाई के लिए 0)।
+docx.table-size-panel.changes-width-column-where	चयनित सेल जहाँ से शुरू होता है, उस कॉलम की चौड़ाई और उसकी पंक्ति की ऊँचाई बदलता है।
+docx.table-size-panel.column-width-pt	कॉलम की चौड़ाई
+docx.table-size-panel.row-height-pt	पंक्ति की ऊँचाई
+docx.table-size-panel.table-column-width-row-height	तालिका कॉलम की चौड़ाई और पंक्ति की ऊँचाई
+docx.toolbar.subtitle	उपशीर्षक
+docx.toolbar.heading-1	शीर्षक 1
+docx.toolbar.heading-2	शीर्षक 2
+docx.toolbar.heading-3	शीर्षक 3
+docx.toolbar.automatic-black	स्वचालित (काला)
+docx.toolbar.bright-green	चमकीला हरा
+docx.toolbar.pink	गुलाबी
+docx.toolbar.gray-25-percent	ग्रे 25%
+docx.toolbar.dark-teal	गहरा टील
+docx.toolbar.dark-green	गहरा हरा
+docx.toolbar.dark-pink	गहरा गुलाबी
+docx.toolbar.dark-yellow	गहरा पीला
+docx.toolbar.gray-50-percent	ग्रे 50%
+docx.toolbar.quote	उद्धरण
+docx.toolbar.intense-quote	गाढ़ा उद्धरण
+docx.toolbar.list-paragraph	सूची अनुच्छेद
+docx.help-panels.caption	कैप्शन
+docx.toolbar.no-spacing	कोई अंतराल नहीं
+docx.toolbar.toc-heading	विषय-सूची शीर्षक
+docx.toolbar.update-style-match-selection	शैली को चयन से मेल खाने के लिए अद्यतन करें
+docx.toolbar.highlight-color	हाइलाइट रंग
+docx.toolbar.insert-link-k	लिंक सम्मिलित करें (⌘K)
+docx.toolbar.align-left-l	बाएँ संरेखित करें (⌘L)
+docx.toolbar.center-e	केंद्र (⌘E)
+docx.toolbar.align-right-r	दाएँ संरेखित करें (⌘R)
+docx.toolbar.justify-j	दोनों ओर संरेखित करें (⌘J)
+docx.toolbar.checklist	चेकलिस्ट
+docx.toolbar.shading-cell	शेडिंग (सेल)
+docx.toolbar.words-only	केवल शब्द
+docx.toolbar.thick-dotted	मोटी बिंदुदार
+docx.toolbar.thick-dashed	मोटी डैश
+docx.toolbar.long-dashed	लंबी डैश
+docx.toolbar.thick-long-dashed	मोटी लंबी डैश
+docx.toolbar.thick-dash-dot	मोटा डैश-डॉट
+docx.toolbar.thick-dash-dot-dot	मोटा डैश-डॉट-डॉट
+docx.toolbar.thick-wave	मोटी लहर
+docx.toolbar.100-percent-normal	100% (सामान्य)
+docx.toolbar.normal-0-pt	सामान्य (0 pt)
+docx.toolbar.expanded-plus-0-5-pt	विस्तृत (+0.5 pt)
+docx.toolbar.expanded-plus-1-pt	विस्तृत (+1 pt)
+docx.toolbar.expanded-plus-1-5-pt	विस्तृत (+1.5 pt)
+docx.toolbar.expanded-plus-2-pt	विस्तृत (+2 pt)
+docx.toolbar.expanded-plus-3-pt	विस्तृत (+3 pt)
+docx.toolbar.expanded-plus-4-pt	विस्तृत (+4 pt)
+docx.toolbar.condensed-0-5-pt	संकुचित (-0.5 pt)
+docx.toolbar.condensed-1-pt	संकुचित (-1 pt)
+docx.toolbar.condensed-1-5-pt	संकुचित (-1.5 pt)
+docx.toolbar.condensed-2-pt	संकुचित (-2 pt)
+docx.toolbar.multiple	एकाधिक…
+docx.toolbar.least	कम से कम…
+docx.toolbar.exactly	ठीक-ठीक…
+docx.toolbar.up-heading-1	शीर्षक 1 तक
+docx.toolbar.up-heading-2	शीर्षक 2 तक
+docx.toolbar.up-heading-3	शीर्षक 3 तक
+docx.toolbar.up-heading-4	शीर्षक 4 तक
+docx.common.figure	चित्र
+docx.toolbar.5-rows-times-3-columns	5 पंक्तियाँ × 3 कॉलम
+docx.toolbar.delete-table	तालिका हटाएँ
+docx.toolbar.row-height-auto	पंक्ति की ऊँचाई: स्वचालित
+docx.toolbar.row-height-least	पंक्ति की ऊँचाई: कम से कम
+docx.toolbar.row-height-exactly	पंक्ति की ऊँचाई: ठीक-ठीक
+docx.toolbar.cell-vertical-alignment-top	सेल का लंबवत संरेखण: ऊपर
+docx.toolbar.cell-vertical-alignment-center	सेल का लंबवत संरेखण: केंद्र
+docx.toolbar.cell-vertical-alignment-bottom	सेल का लंबवत संरेखण: नीचे
+docx.toolbar.restart-1	1 से फिर शुरू करें
+docx.toolbar.continue-previous-list	पिछली सूची जारी रखें
+docx.toolbar.keep-next	अगले के साथ रखें
+docx.toolbar.keep-lines-together	पंक्तियाँ एक साथ रखें
+docx.toolbar.page-break-before	पहले पृष्ठ विराम
+docx.toolbar.hanging-punctuation	लटकता विराम चिह्न
+docx.toolbar.automatically-adjust-space-between	एशियाई और लैटिन टेक्स्ट के बीच स्थान स्वचालित रूप से समायोजित करें
+docx.toolbar.automatically-adjust-space-between-2	एशियाई टेक्स्ट और संख्याओं के बीच स्थान स्वचालित रूप से समायोजित करें
+docx.toolbar.use-asian-rules-controlling-first	पहले और अंतिम वर्ण नियंत्रित करने के लिए एशियाई नियम उपयोग करें
+docx.toolbar.allow-latin-text-wrap-middle	लैटिन टेक्स्ट को शब्द के बीच में लपेटने दें
+docx.toolbar.edit-header-section	इस अनुभाग का हेडर संपादित करें
+docx.toolbar.edit-footer-section	इस अनुभाग का फ़ुटर संपादित करें
+docx.toolbar.edit-first-page-header	पहले पृष्ठ का हेडर संपादित करें
+docx.toolbar.edit-first-page-footer	पहले पृष्ठ का फ़ुटर संपादित करें
+docx.toolbar.edit-even-page-header	सम पृष्ठ का हेडर संपादित करें
+docx.toolbar.edit-even-page-footer	सम पृष्ठ का फ़ुटर संपादित करें
+docx.toolbar.link-header-previous	हेडर पिछले से लिंक करें
+docx.toolbar.link-footer-previous	फ़ुटर पिछले से लिंक करें
+docx.toolbar.page-number-1-2-3	पृष्ठ संख्या: 1, 2, 3
+docx.toolbar.page-number-i-ii-iii	पृष्ठ संख्या: i, ii, iii
+docx.toolbar.page-number-i-ii-iii-2	पृष्ठ संख्या: I, II, III
+docx.toolbar.page-number-b-c	पृष्ठ संख्या: a, b, c
+docx.toolbar.page-number-b-c-2	पृष्ठ संख्या: A, B, C
+docx.toolbar.automatic	स्वचालित
+docx.color-panel.underline-color	रेखांकन का रंग
+docx.misc.track-changes	परिवर्तन ट्रैक करें
+docx.common.table	तालिका
+docx.common.exactly	ठीक-ठीक
+docx.chrome.superscript	सुपरस्क्रिप्ट
+docx.chrome.subscript	सबस्क्रिप्ट
+docx.context-menu.delete-row	पंक्ति हटाएँ
+docx.context-menu.delete-column	कॉलम हटाएँ
+docx.paragraph-panel.align-indent	संरेखित करें & इंडेंट
+docx.cell-structure.merging-splitting-cells-can-t	इस दस्तावेज़ में सेल मर्ज या विभाजित करना सहेजा नहीं जा सकता: {error}
+docx.find.i-n	{n} में से {i}
+docx.find.n-results	{n} परिणाम
+docx.mod.n-characters	{n} वर्ण
+docx.style-panel.modify-style-name	शैली बदलें: {name}
+docx.help-panels.heading-n	शीर्षक {n}
+docx.toolbar.toc-n	विषय-सूची {n}
+docx.toolbar.update-name-match-selection	{name} को चयन से मेल खाने के लिए अद्यतन करें
+docx.toolbar.emphasis-mark	बल चिह्न
+docx.toolbar.none	(कोई नहीं)
+docx.toolbar.dot	बिंदु
+docx.toolbar.comma	अल्पविराम
+docx.toolbar.circle	वृत्त
+docx.toolbar.under-dot	नीचे बिंदु
+docx.toolbar.phonetic-guide	ध्वन्यात्मक गाइड…
+docx.ruby-panel.phonetic-guide	ध्वन्यात्मक गाइड
+docx.ruby-panel.ruby-text	रूबी टेक्स्ट
+docx.ruby-panel.remove-ruby	रूबी हटाएँ
+docx.ruby-panel.select-text-add-phonetic-guide	जिस टेक्स्ट में ध्वन्यात्मक गाइड जोड़नी है, उसे चुनें
+xlsx.table-to-range	सीमा में बदलें
+xlsx.conditional-menu	सशर्त फ़ॉर्मैटिंग
+xlsx.cf-highlight	सेल हाइलाइट करने के नियम
+xlsx.cf-top-bottom	शीर्ष/निम्न नियम
+xlsx.cf-bars	डेटा बार
+xlsx.cf-scales	रंग पैमाने
+xlsx.cf-icon-sets	आइकन सेट
+docx.conditional-quick.text-contains	जिसमें टेक्स्ट हो…
+docx.conditional-quick.duplicate-values	डुप्लिकेट मान
+docx.conditional-quick.unique-values	अनोखे मान
+docx.conditional-quick.top-10-items	शीर्ष 10 आइटम
+docx.conditional-quick.top-10-percent	शीर्ष 10%
+docx.conditional-quick.bottom-10-items	निम्न 10 आइटम
+docx.conditional-quick.bottom-10-percent	निम्न 10%
+docx.conditional-quick.green-yellow-red	हरा - पीला - लाल
+docx.conditional-quick.red-yellow-green	लाल - पीला - हरा
+docx.conditional-quick.green-white-red	हरा - सफ़ेद - लाल
+docx.conditional-quick.red-white-green	लाल - सफ़ेद - हरा
+docx.conditional-quick.blue-white-red	नीला - सफ़ेद - लाल
+docx.conditional-quick.red-white-blue	लाल - सफ़ेद - नीला
+docx.conditional-quick.white-green	सफ़ेद - हरा
+docx.conditional-quick.green-yellow	हरा - पीला
+docx.conditional-quick.3-arrows-colored	3 तीर (रंगीन)
+docx.conditional-quick.3-traffic-lights-unrimmed	3 ट्रैफ़िक लाइट (बिना फ़्रेम)
+docx.conditional-quick.3-symbols-circled	3 प्रतीक (वृत्ताकार)
+docx.conditional-quick.3-flags	3 झंडे
+docx.conditional-quick.4-arrows-colored	4 तीर (रंगीन)
+docx.conditional-quick.5-arrows-colored	5 तीर (रंगीन)
+docx.conditional-quick.5-ratings	5 रेटिंग
+docx.conditional-quick.clear-rules-selected-cells	चयनित सेलों से नियम हटाएँ
+docx.conditional-quick.clear-rules-entire-sheet	पूरी शीट से नियम हटाएँ
+docx.page.setup	पृष्ठ सेटअप…
+docx.notes.settings	फ़ुटनोट और एंडनोट सेटिंग…
+docx.toolbar.table-style-options	तालिका शैली विकल्प
+docx.table-design.header-row	हेडर पंक्ति
+docx.table-design.total-row	कुल पंक्ति
+docx.table-design.first-column	पहला कॉलम
+docx.table-design.last-column	अंतिम कॉलम
+docx.toolbar.banded-rows	बैंड वाली पंक्तियाँ
+docx.toolbar.banded-columns	बैंड वाले कॉलम
+docx.toolbar.combine-characters	वर्ण मिलाएँ
+docx.toolbar.none-2	(कोई नहीं)
+docx.toolbar.no-brackets	कोई ब्रैकेट नहीं
+docx.toolbar.enclose-characters	वर्ण घेरें
+docx.ruby-panel.select-1-2-characters-enclose	घेरने के लिए 1 या 2 वर्ण चुनें
+docx.cell.merge-below	नीचे के सेल के साथ मर्ज करें
+docx.cell.unmerge-below	लंबवत अमर्ज करें
+docx.toolbar.distribute-columns-evenly	कॉलम बराबर करें
+docx.help-panels.enter-whole-number-1-more	शुरुआती पृष्ठ संख्या के लिए 1 या उससे बड़ी पूर्ण संख्या लिखें।
+docx.chrome.text-direction	टेक्स्ट दिशा
+docx.help-panels.blank-continue	खाली = जारी रखें
+docx.table.select-cell	सेल चुनें
+docx.table.select-row	पंक्ति चुनें
+docx.table.select-table	तालिका चुनें
+docx.table.to-text	तालिका को टेक्स्ट में बदलें (टैब)
+docx.table.from-text	टेक्स्ट को तालिका में बदलें (टैब)
+docx.table-convert.document-cannot-save-table-text	इस दस्तावेज़ में तालिका और टेक्स्ट का रूपांतरण सहेजा नहीं जा सकता: {error}
+docx.paragraph-panel.widow-orphan-control	विधवा/अनाथ पंक्ति नियंत्रण
+docx.paragraph-panel.suppress-line-numbers	पंक्ति संख्याएँ दबाएँ
+docx.paragraph-panel.don-t-hyphenate	हाइफ़नेट न करें
+docx.toolbar.distribute-rows-evenly	पंक्तियाँ बराबर करें
+docx.table.equal-columns	कॉलम बराबर करें
+docx.table.equal-rows	पंक्तियाँ बराबर करें
+docx.table.autofit	स्वतः फ़िट
+docx.table.autofit-contents	सामग्री के अनुसार स्वतः फ़िट
+docx.table.autofit-window	विंडो के अनुसार स्वतः फ़िट
+docx.table.autofit-fixed	कॉलम की निश्चित चौड़ाई
+docx.toolbar.autofit-contents	सामग्री के अनुसार स्वतः फ़िट
+docx.toolbar.autofit-window	विंडो के अनुसार स्वतः फ़िट
+docx.toolbar.fixed-column-width	कॉलम की निश्चित चौड़ाई
+docx.bullet	बुलेट
+docx.bullet.toggle	बुलेट
+docx.list.toggle	क्रमांकन
+docx.bullet.format	बुलेट फ़ॉर्मैट
+docx.bullet.suffix	बुलेट के बाद
+docx.bullet.disc	डिस्क
+docx.bullet.circle	वृत्त
+docx.bullet.square	वर्ग
+docx.bullet.diamond	हीरा
+docx.bullet.arrow	तीर
+docx.bullet.check	चेक मार्क
+docx.bullet.dash	डैश
+docx.bullet.box	बॉक्स
+docx.bullet.diamond-outline	हीरा (रूपरेखा)
+docx.bullet.star	तारा
+docx.bullet.star-outline	तारा (रूपरेखा)
+docx.bullet.check-heavy	गाढ़ा चेक मार्क
+docx.bullet.four-diamonds	चार हीरे
+docx.bullet.sparkle	चमक
+docx.bullet.arrow-right	दायाँ तीर
+docx.bullet.suffix-tab	टैब वर्ण
+docx.bullet.suffix-space	स्पेस
+docx.bullet.suffix-none	कुछ नहीं
+docx.cell.direction	टेक्स्ट दिशा
+docx.cell.direction.lrtb	क्षैतिज
+docx.cell.direction.tbrl	लंबवत (दाएँ से बाएँ)
+docx.cell.direction.tblrv	लंबवत (बाएँ से दाएँ)
+docx.cell.direction.btlr	270° घुमाएँ (नीचे से ऊपर)
+docx.cell.margins	सेल हाशिए
+docx.cell.margins.normal	सामान्य (बाएँ/दाएँ 5.4 pt)
+docx.cell.margins.none	कोई नहीं (0 pt)
+docx.cell.margins.narrow	संकीर्ण (ऊपर/नीचे 2 pt, बाएँ/दाएँ 3 pt)
+docx.cell.margins.wide	चौड़े (ऊपर/नीचे 4 pt, बाएँ/दाएँ 8 pt)
+docx.cell.wrap-text	सेल में टेक्स्ट लपेटें
+docx.toolbar.cell-margins	सेल हाशिए
+docx.toolbar.wrap-text-cell	सेल में टेक्स्ट लपेटें
+docx.table.align	तालिका संरेखण
+docx.table.align.left	बाएँ संरेखित करें
+docx.table.align.center	केंद्र में संरेखित करें
+docx.table.align.right	दाएँ संरेखित करें
+docx.table.indent	बाएँ से तालिका इंडेंट
+docx.table.indent.0	कोई नहीं (0 pt)
+docx.table.indent.1	1 वर्ण (10.5 pt)
+docx.table.indent.2	2 वर्ण (21 pt)
+docx.table.indent.3	3 वर्ण (31.5 pt)
+docx.table.indent.4	4 वर्ण (42 pt)
+docx.table.indent.none	कोई नहीं (0 mm)
+docx.table.indent.5mm	5 mm
+docx.table.indent.10mm	10 mm
+docx.table.indent.15mm	15 mm
+docx.table.indent.20mm	20 mm
+docx.toolbar.table-alignment	तालिका संरेखण
+docx.toolbar.table-indent	तालिका इंडेंट
+docx.table.split	तालिका विभाजित करें
+docx.table.select	चुनें
+docx.table.select.cell	सेल चुनें
+docx.table.select.column	कॉलम चुनें
+docx.table.select.row	पंक्ति चुनें
+docx.table.select.table	तालिका चुनें
+docx.table.cell-insert	सेल सम्मिलित करें
+docx.table.cell-insert.shift-right	सेल सम्मिलित करें (दाएँ खिसकाएँ)
+docx.table.cell-insert.shift-down	सेल सम्मिलित करें (नीचे खिसकाएँ)
+docx.table.delete-cell	सेल हटाएँ
+docx.table.cell-delete.shift-left	सेल हटाएँ (बाएँ खिसकाएँ)
+docx.table.cell-delete.shift-up	सेल हटाएँ (ऊपर खिसकाएँ)
+docx.toolbar.select-cell	सेल चुनें
+docx.toolbar.select-column	कॉलम चुनें
+docx.toolbar.select-row	पंक्ति चुनें
+docx.misc.insert-cells	सेल सम्मिलित करें
+docx.context-menu.insert-cells-shift-down	सेल सम्मिलित करें (नीचे खिसकाएँ)
+docx.misc.delete-cells	सेल हटाएँ
+docx.context-menu.delete-cells-shift-up	सेल हटाएँ (ऊपर खिसकाएँ)
+docx.toolbar.select-table	तालिका चुनें
+docx.picture.border	चित्र बॉर्डर
+docx.picture.border.none	कोई बॉर्डर नहीं
+docx.picture.border.width	मोटाई
+docx.picture.border.w050	0.5 pt
+docx.picture.border.w100	1 pt
+docx.picture.border.w150	1.5 pt
+docx.picture.border.w225	2.25 pt
+docx.picture.border.w300	3 pt
+docx.picture.border.w450	4.5 pt
+docx.picture.border.w600	6 pt
+docx.picture.border.color	रंग
+docx.picture.border.color.black	काला
+docx.picture.border.color.gray	ग्रे
+docx.picture.border.color.red	लाल
+docx.picture.border.color.blue	नीला
+docx.picture.border.color.green	हरा
+docx.picture.border.color.orange	नारंगी
+docx.picture.border.dash	डैश
+docx.picture.border.dash.solid	ठोस
+docx.picture.border.dash.dot	गोल बिंदु
+docx.picture.border.dash.dash	डैश
+docx.picture.border.dash.lgdash	लंबा डैश
+docx.picture.border.dash.dashdot	डैश डॉट
+docx.picture.border.label	बॉर्डर
+docx.picture.crop-to-shape	आकार में क्रॉप करें
+docx.picture.crop-to-shape.label	आकार में क्रॉप करें
+docx.picture.crop-to-shape.rect	आयत
+docx.picture.crop-to-shape.round-rect	गोल कोनों वाला आयत
+docx.picture.crop-to-shape.ellipse	अंडाकार
+docx.picture.crop-to-shape.triangle	समद्विबाहु त्रिभुज
+docx.picture.crop-to-shape.diamond	हीरा
+docx.picture.crop-to-shape.parallelogram	समांतर चतुर्भुज
+docx.picture.crop-to-shape.trapezoid	समलंब चतुर्भुज
+docx.picture.crop-to-shape.hexagon	षट्भुज
+docx.picture.crop-to-shape.octagon	अष्टभुज
+docx.picture.crop-to-shape.heart	हृदय
+docx.picture.crop-to-shape.star5	तारा: 5 कोने
+docx.picture.crop-to-shape.cloud	बादल
+docx.picture.crop-to-shape.arrow	दायाँ तीर
+docx.picture.crop-to-shape.teardrop	आँसू की बूँद
+docx.picture.crop-to-shape.callout	गोल आयताकार कॉलआउट
+docx.picture.recolor	रंग बदलें
+docx.picture.recolor.none	रंग न बदलें
+docx.picture.recolor.grayscale	ग्रेस्केल
+docx.picture.recolor.sepia	सेपिया
+docx.picture.recolor.washout	फीका
+docx.picture.recolor.bw50	काला & सफ़ेद 50%
+docx.picture.recolor.blue	नीला
+docx.picture.recolor.green	हरा
+docx.picture.recolor.red	लाल
+docx.picture.recolor.orange	नारंगी
+docx.picture.recolor.purple	बैंगनी
+docx.picture.saturation	रंग संतृप्ति
+docx.picture.saturation.0	संतृप्ति 0%
+docx.picture.saturation.50	संतृप्ति 50%
+docx.picture.saturation.100	संतृप्ति 100% (सामान्य)
+docx.picture.saturation.200	संतृप्ति 200%
+docx.picture.saturation.300	संतृप्ति 300%
+docx.picture.transparency	चित्र पारदर्शिता
+docx.picture.transparency.0	पारदर्शिता 0% (अपारदर्शी)
+docx.picture.transparency.15	पारदर्शिता 15%
+docx.picture.transparency.30	पारदर्शिता 30%
+docx.picture.transparency.50	पारदर्शिता 50%
+docx.picture.transparency.65	पारदर्शिता 65%
+docx.picture.transparency.80	पारदर्शिता 80%
+docx.picture.soft-edge	नरम किनारे
+docx.picture.soft-edge.none	कोई नहीं
+docx.picture.soft-edge.1pt	1 pt
+docx.picture.soft-edge.2pt5	2.5 pt
+docx.picture.soft-edge.5pt	5 pt
+docx.picture.soft-edge.10pt	10 pt
+docx.table.cell-spacing	सेल अंतराल
+docx.table.cell-spacing.none	कोई नहीं (0 pt)
+docx.table.cell-spacing.1pt	1 pt
+docx.table.cell-spacing.2pt	2 pt
+docx.table.cell-spacing.3pt	3 pt
+docx.table.cell-spacing.4pt	4 pt
+docx.table.cell-spacing.6pt	6 pt
+docx.toolbar.cell-spacing	सेल अंतराल
+docx.help-panels.word-count	शब्द गणना
+docx.help-panels.selected-text	चयनित टेक्स्ट
+docx.help-panels.entire-document	पूरा दस्तावेज़
+docx.help-panels.pages	पृष्ठ
+docx.help-panels.words	शब्द
+docx.help-panels.characters-no-spaces	वर्ण (बिना स्पेस)
+docx.help-panels.characters-spaces	वर्ण (स्पेस सहित)
+docx.help-panels.paragraphs	अनुच्छेद
+docx.help-panels.lines	पंक्तियाँ
+docx.help-panels.half-width-words	आधी चौड़ाई के अक्षर-अंक शब्द
+docx.help-panels.full-width-chars	पूरी चौड़ाई के वर्ण + आधी चौड़ाई के कटकाना
+docx.help-panels.include-notes	टेक्स्ट बॉक्स, फ़ुटनोट और एंडनोट शामिल करें
+docx.paste-special	विशेष पेस्ट करें
+docx.paste-special.keep-source	स्रोत फ़ॉर्मैटिंग रखें
+docx.paste-special.match-format	गंतव्य फ़ॉर्मैटिंग से मिलाएँ
+docx.paste-special.text-only	केवल टेक्स्ट रखें
+docx.paste-special.format-only	केवल फ़ॉर्मैटिंग पेस्ट करें
+docx.paste-special.markdown	Markdown के रूप में पेस्ट करें
+docx.edit.copy-markdown	Markdown के रूप में कॉपी करें
+docx.options.paste-default	डिफ़ॉल्ट पेस्ट व्यवहार
+docx.options.paste-default.keep-source	स्रोत फ़ॉर्मैटिंग रखें (डिफ़ॉल्ट)
+docx.options.paste-default.merge-format	फ़ॉर्मैटिंग मर्ज करें
+docx.options.paste-default.text-only	केवल टेक्स्ट रखें
+docx.edit.overtype	ओवरटाइप
+docx.status.insert	सम्मिलित करें
+docx.status.overtype	ओवरटाइप
+docx.status.read-mode	पठन मोड
+docx.status.web-layout	वेब लेआउट
+docx.status.outline	रूपरेखा
+docx.status.draft	ड्राफ़्ट
+docx.table.sort	क्रमबद्ध करें
+docx.table.sort.asc	आरोही क्रम में क्रमबद्ध करें (हेडर छोड़कर)
+docx.table.sort.desc	अवरोही क्रम में क्रमबद्ध करें (हेडर छोड़कर)
+docx.table.sort.asc-all	आरोही क्रम में क्रमबद्ध करें (हेडर सहित)
+docx.table.sort.desc-all	अवरोही क्रम में क्रमबद्ध करें (हेडर सहित)
+align.distribute	वितरित
+docx.table.wrap	टेक्स्ट लपेटना
+docx.table.wrap.none	कोई नहीं (इनलाइन)
+docx.table.wrap.around-left	चारों ओर (बाएँ)
+docx.table.wrap.around-center	चारों ओर (केंद्र)
+docx.table.wrap.around-right	चारों ओर (दाएँ)
+docx.table.float-distance	आसपास के टेक्स्ट से दूरी
+docx.table.float-distance.none	कोई नहीं (0 pt)
+docx.table.float-distance.standard	मानक (बाएँ/दाएँ 9 pt, ऊपर/नीचे 0 pt)
+docx.table.float-distance.medium	मध्यम (बाएँ/दाएँ 9 pt, ऊपर/नीचे 6 pt)
+docx.table.float-distance.large	बड़ा (बाएँ/दाएँ 18 pt, ऊपर/नीचे 12 pt)
+docx.toolbar.text-wrapping-table	टेक्स्ट लपेटना (तालिका)
+docx.table.style	तालिका शैली
+docx.table.style.none	सामान्य तालिका (कोई नहीं)
+docx.table.style.table-grid	तालिका ग्रिड
+docx.toolbar.table-style	तालिका शैली
+docx.picture.wrap	टेक्स्ट लपेटना (चित्र)
+docx.picture.wrap.inline	पाठ के साथ पंक्ति में
+docx.picture.wrap.square	वर्ग
+docx.picture.wrap.tight	कसा हुआ
+docx.picture.wrap.through	आर-पार
+docx.picture.wrap.top-and-bottom	ऊपर और नीचे
+docx.picture.wrap.behind-text	टेक्स्ट के पीछे
+docx.picture.wrap.in-front-of-text	टेक्स्ट के आगे
+docx.picture.distance	आसपास के टेक्स्ट से दूरी (चित्र)
+docx.picture.distance.none	कोई नहीं (0 pt)
+docx.picture.distance.standard	मानक (बाएँ/दाएँ 9 pt, ऊपर/नीचे 0 pt)
+docx.picture.distance.medium	मध्यम (बाएँ/दाएँ 9 pt, ऊपर/नीचे 6 pt)
+docx.picture.distance.large	बड़ा (बाएँ/दाएँ 18 pt, ऊपर/नीचे 12 pt)
+docx.picture.align-h	क्षैतिज संरेखण (चित्र)
+docx.picture.align-h.left	बाएँ
+docx.picture.align-h.center	केंद्र
+docx.picture.align-h.right	दाएँ
+docx.toolbar.text-wrapping-picture	टेक्स्ट लपेटना (चित्र)
+docx.misc.distance-surrounding-text-picture	आसपास के टेक्स्ट से दूरी (चित्र)
+docx.toolbar.horizontal-alignment-picture	क्षैतिज संरेखण (चित्र)
+docx.toolbar.distance-text-picture	टेक्स्ट से दूरी (चित्र)
+docx.picture.align-v	लंबवत संरेखण (चित्र)
+docx.picture.align-v.top	ऊपर
+docx.picture.align-v.center	केंद्र
+docx.picture.align-v.bottom	नीचे
+docx.toolbar.vertical-alignment-picture	लंबवत संरेखण (चित्र)
+docx.picture.allow-overlap	ओवरलैप की अनुमति दें
+docx.picture.lock-anchor	एंकर लॉक करें
+docx.picture.layout-in-cell	तालिका सेल में लेआउट
+docx.picture.move-with-text	टेक्स्ट के साथ चलाएँ
+docx.picture.fix-position-on-page	पृष्ठ पर स्थिति तय करें
+docx.picture.zorder	क्रम (चित्र)
+docx.toolbar.order-picture	क्रम (चित्र)
+docx.picture.align-distribute	संरेखित करें & वितरित करें (चित्र)
+docx.picture.align.left	बाएँ संरेखित करें
+docx.picture.align.center	केंद्र में संरेखित करें
+docx.picture.align.right	दाएँ संरेखित करें
+docx.picture.align.top	ऊपर संरेखित करें
+docx.picture.align.middle	मध्य में संरेखित करें
+docx.picture.align.bottom	नीचे संरेखित करें
+docx.picture.distribute.horizontally	क्षैतिज वितरित करें
+docx.picture.distribute.vertically	लंबवत वितरित करें
+docx.picture.align-to.margin	हाशिए के अनुसार संरेखित करें
+docx.picture.align-to.page	पृष्ठ के अनुसार संरेखित करें
+docx.toolbar.align-distribute-picture	संरेखित करें & वितरित करें (चित्र)
+docx.page.borders	पृष्ठ बॉर्डर
+docx.page.borders.none	कोई नहीं
+docx.page.borders.box-thin	बॉक्स (0.5 pt)
+docx.page.borders.box-medium	बॉक्स (1 pt)
+docx.page.borders.box-thick	बॉक्स (2 pt)
+docx.page.borders.box-double	बॉक्स (दोहरा)
+docx.page.borders.top-bottom	ऊपर और नीचे
+docx.page.borders.from-page	पृष्ठ के किनारे से
+docx.page.borders.from-text	टेक्स्ट से
+docx.design.style-set	शैली सेट
+docx.design.style-set.default	डिफ़ॉल्ट
+docx.design.style-set.casual	अनौपचारिक
+docx.design.style-set.centered	केंद्रित
+docx.design.style-set.formal	औपचारिक
+docx.design.style-set.elegant	सुरुचिपूर्ण
+docx.design.style-set.modern	आधुनिक
+docx.design.style-set.simple	सरल
+docx.design.style-set.minimalist	न्यूनतम
+docx.design.paragraph-spacing	अनुच्छेद अंतराल
+docx.design.paragraph-spacing.default	डिफ़ॉल्ट
+docx.design.paragraph-spacing.none	कोई अनुच्छेद अंतराल नहीं
+docx.design.paragraph-spacing.compact	संक्षिप्त
+docx.design.paragraph-spacing.tight	कसा हुआ
+docx.design.paragraph-spacing.open	खुला
+docx.design.paragraph-spacing.relaxed	आरामदेह
+docx.design.paragraph-spacing.double	दोगुना
+docx.design.theme-fonts	फ़ॉन्ट
+docx.design.theme-fonts.office	Office (Aptos)
+docx.design.theme-fonts.calibri	Office 2007-2022 (Calibri)
+docx.design.theme-fonts.arial	Arial
+docx.design.theme-fonts.times	Times New Roman
+docx.design.theme-fonts.century-gothic	Century Gothic
+docx.design.theme-fonts.meiryo	Meiryo
+docx.design.set-as-default	डिफ़ॉल्ट के रूप में सेट करें
+docx.design.set-as-default.done	वर्तमान शैलियाँ और थीम नए दस्तावेज़ों के लिए डिफ़ॉल्ट के रूप में सेट हो गईं।
+docx.toolbar.right-left-text-direction	दाएँ-से-बाएँ टेक्स्ट दिशा
+docx.toolbar.snap-grid	ग्रिड पर स्नैप करें
+docx.field.page	पृष्ठ संख्या
+docx.field.numpages	कुल पृष्ठ
+docx.field.date	दिनांक
+docx.field.time	समय
+docx.field.createdate	निर्माण दिनांक
+docx.field.savedate	सहेजने की दिनांक
+docx.field.filename	फ़ाइल नाम
+docx.field.filesize	फ़ाइल आकार
+docx.field.docvariable	दस्तावेज़ चर (DOCVARIABLE)
+docx.field.username	उपयोगकर्ता नाम (USERNAME)
+docx.field.userinitials	उपयोगकर्ता के प्रारंभिक अक्षर (USERINITIALS)
+docx.field.quote	शाब्दिक टेक्स्ट (QUOTE)
+docx.field.symbol	प्रतीक / वर्ण (SYMBOL)
+docx.field.set	बुकमार्क सेट करें (SET)
+docx.field.ask	प्रॉम्प्ट चर (ASK)
+docx.field.fillin	भरने योग्य टेक्स्ट (FILLIN)
+docx.field.hyperlink	हाइपरलिंक (HYPERLINK)
+docx.field.template	टेम्पलेट (TEMPLATE)
+docx.field.advance	टेक्स्ट ऑफ़सेट (ADVANCE)
+docx.field.info	दस्तावेज़ जानकारी (INFO)
+docx.field.nested-page-calc	नेस्टेड सूत्र (= { PAGE } + 1)
+docx.field.author	लेखक
+docx.field.title	शीर्षक
+docx.field.subject	विषय
+docx.field.docprop-author	लेखक (गुण)
+docx.field.docprop-title	शीर्षक (गुण)
+docx.field.seq-figure	अनुक्रम संख्या
+docx.field.listnum	इनलाइन सूची संख्या (LISTNUM)
+docx.field.autonum	अनुच्छेद संख्या (AUTONUM)
+docx.field.autonumout	रूपरेखा संख्या (AUTONUMOUT)
+docx.field.pageref	पृष्ठ संदर्भ
+docx.field.noteref	फ़ुटनोट/एंडनोट संदर्भ
+docx.field.if	सशर्त शाखा (IF)
+docx.field.compare	सशर्त तुलना (COMPARE)
+docx.field.toc	विषय-सूची (TOC)
+docx.field.toc-custom	कस्टम शैलियों वाली विषय-सूची (TOC \t)
+docx.help-panels.document-properties	दस्तावेज़ गुण
+docx.properties	दस्तावेज़ गुण
+docx.properties.apply	लागू करें
+docx.properties.reset	रीसेट करें
+docx.properties-panel.keywords	कीवर्ड
+docx.properties-panel.manager	प्रबंधक
+docx.properties-panel.company	कंपनी
+docx.properties-panel.category	श्रेणी
+docx.properties-panel.last-printed	अंतिम बार छापा गया
+docx.properties-panel.revision	संशोधन
+docx.properties-panel.document-properties-updated	दस्तावेज़ गुण अद्यतन किए गए।
+docx.properties-panel.fonts-section	फ़ॉन्ट
+docx.selection-pane	चयन फलक…
+docx.selection-pane.title	चयन
+docx.selection-pane.empty	इस दस्तावेज़ में कोई आकार या चित्र नहीं है।
+docx.picture.name	ऑब्जेक्ट नाम
+docx.accessibility.title	सुलभता
+docx.accessibility.passed	कोई सुलभता समस्या नहीं मिली।
+docx.accessibility.missing-alt	वैकल्पिक टेक्स्ट गायब है
+docx.accessibility.missing-alt.desc	चित्र का विवरण जोड़ें या उसे सजावटी के रूप में चिह्नित करें।
+docx.accessibility.table-header	तालिका हेडर पंक्ति निर्दिष्ट नहीं है
+docx.accessibility.table-header.desc	पहली पंक्ति को हेडर पंक्ति के रूप में निर्दिष्ट करें।
+docx.accessibility.heading-skip	छूटा हुआ शीर्षक स्तर
+docx.accessibility.ambiguous-link	अस्पष्ट हाइपरलिंक टेक्स्ट
+docx.navigation-pane	नेविगेशन फलक
+docx.navigation.title	नेविगेशन
+docx.navigation.headings	शीर्षक
+docx.navigation.pages	पृष्ठ
+docx.navigation.results	परिणाम
+docx.navigation.no-headings	इस दस्तावेज़ में कोई शीर्षक नहीं मिला।
+docx.navigation.search-prompt	खोजने के लिए टेक्स्ट लिखें।
+docx.mark-as-final	अंतिम के रूप में चिह्नित करें
+docx.read-only-recommended	केवल-पठन की सिफ़ारिश
+docx.infobar.final.title	अंतिम के रूप में चिह्नित
+docx.infobar.final.message	एक लेखक ने संपादन से बचने के लिए इस दस्तावेज़ को अंतिम के रूप में चिह्नित किया है।
+docx.infobar.final.edit-anyway	फिर भी संपादित करें
+docx.infobar.readonly.title	केवल-पठन की सिफ़ारिश
+docx.infobar.readonly.message	लेखक चाहते हैं कि आप बदलाव करने की ज़रूरत न हो तो इसे केवल-पठन में खोलें।
+docx.infobar.readonly.enable-editing	संपादन सक्षम करें
+docx.infobar.readmode.title	पठन मोड
+docx.infobar.readmode.message	दस्तावेज़ केवल-पठन मोड में दिखाया जा रहा है।
+docx.infobar.readmode.exit	प्रिंट लेआउट पर लौटें
+docx.focus.exit	फ़ोकस से बाहर निकलें (Esc)
+docx.protect	संपादन सीमित करें
+docx.protect.formatting	फ़ॉर्मैटिंग सीमित करें
+docx.protect.read-only	केवल-पठन (कोई बदलाव नहीं)
+docx.protect.comments	केवल टिप्पणियाँ
+docx.protect.forms	केवल फ़ॉर्म भरना
+docx.protect.stop	सुरक्षा रोकें
+docx.infobar.protect.readonly.title	संपादन सीमा
+docx.infobar.protect.readonly.message	यह दस्तावेज़ केवल-पठन के रूप में सुरक्षित है।
+docx.infobar.protect.comments.title	टिप्पणी सुरक्षा
+docx.infobar.protect.comments.message	इस दस्तावेज़ में केवल टिप्पणियाँ जोड़ना और संपादित करना अनुमत है।
+docx.infobar.protect.forms.title	फ़ॉर्म सुरक्षा
+docx.infobar.protect.forms.message	इस दस्तावेज़ में केवल फ़ॉर्म फ़ील्ड भरना अनुमत है।
+docx.infobar.protect.formatting.title	फ़ॉर्मैटिंग प्रतिबंध
+docx.infobar.protect.formatting.message	इस दस्तावेज़ में फ़ॉर्मैटिंग सीमित है।
+docx.infobar.protect.stop	सुरक्षा रोकें
+docx.page.doc-grid	दस्तावेज़ ग्रिड…
+docx.help-panels.document-grid	दस्तावेज़ ग्रिड
+docx.help-panels.no-grid	कोई ग्रिड नहीं
+docx.help-panels.lines-only	केवल पंक्तियाँ
+docx.help-panels.line-pitch	पंक्ति पिच
+docx.help-panels.characters	वर्ण
+docx.help-panels.character-pitch	वर्ण पिच
+docx.help-panels.please-enter-positive-number-line	पंक्ति पिच या पंक्ति गणना के लिए धनात्मक संख्या लिखें।
+docx.paragraph-panel.indent-units	इंडेंट इकाइयाँ
+docx.paragraph-panel.characters	वर्ण
+docx.misc.spacing-pt-indents-ch-pt	अंतराल: pt। इंडेंट: ch / pt। लटकाने के लिए ऋणात्मक।
+docx.table.formula	सूत्र…
+docx.table-formula-panel.formula	सूत्र
+docx.table-formula-panel.formula-2	सूत्र
+docx.table-formula-panel.insert-formula-into-table-cell	तालिका सेल में सूत्र सम्मिलित करें।
+docx.table-formula-panel.please-enter-formula	कृपया सूत्र लिखें।
+docx.table-formula-panel.paste-function	फ़ंक्शन पेस्ट करें
+docx.table-formula-panel.direction-keywords	दिशा कीवर्ड
+docx.toolbar.sort-ascending-header-row	आरोही क्रम में क्रमबद्ध करें (हेडर पंक्ति)
+docx.toolbar.sort-descending-header-row	अवरोही क्रम में क्रमबद्ध करें (हेडर पंक्ति)
+docx.toolbar.sort-ascending-no-header-row	आरोही क्रम में क्रमबद्ध करें (हेडर पंक्ति नहीं)
+docx.toolbar.sort-descending-no-header-row	अवरोही क्रम में क्रमबद्ध करें (हेडर पंक्ति नहीं)
+docx.toolbar.none-0-pt	कोई नहीं (0 pt)
+docx.toolbar.1-character-10-5-pt	1 वर्ण (10.5 pt)
+docx.toolbar.2-characters-21-pt	2 वर्ण (21 pt)
+docx.toolbar.3-characters-31-5-pt	3 वर्ण (31.5 pt)
+docx.toolbar.4-characters-42-pt	4 वर्ण (42 pt)
+docx.toolbar.standard-left-right-9-pt	मानक (बाएँ/दाएँ 9 pt, ऊपर/नीचे 0 pt)
+docx.toolbar.medium-left-right-9-pt	मध्यम (बाएँ/दाएँ 9 pt, ऊपर/नीचे 6 pt)
+docx.toolbar.large-left-right-18-pt	बड़ा (बाएँ/दाएँ 18 pt, ऊपर/नीचे 12 pt)
+docx.editing.table-grid	तालिका ग्रिड
+docx.toolbar.continue-previous-section	पिछले अनुभाग से जारी रखें
+docx.toolbar.start-1	इससे शुरू करें: 1
+docx.toolbar.start-2	इससे शुरू करें: 2
+docx.toolbar.start-3	इससे शुरू करें: 3
+docx.toolbar.start-5	इससे शुरू करें: 5
+docx.toolbar.start-10	इससे शुरू करें: 10
+docx.toolbar.page-setup	पृष्ठ सेटअप…
+docx.toolbar.theme-colors	थीम रंग
+docx.toolbar.text-1-black	टेक्स्ट 1 (काला)
+docx.toolbar.background-1-white	पृष्ठभूमि 1 (सफ़ेद)
+docx.toolbar.text-2-dark-blue-gray	टेक्स्ट 2 (गहरा नीला-ग्रे)
+docx.toolbar.background-2-light-gray	पृष्ठभूमि 2 (हल्का ग्रे)
+docx.toolbar.accent-2-orange	एक्सेंट 2 (नारंगी)
+docx.toolbar.accent-3-gray	एक्सेंट 3 (ग्रे)
+docx.toolbar.accent-4-yellow	एक्सेंट 4 (पीला)
+docx.toolbar.accent-5-light-blue	एक्सेंट 5 (हल्का नीला)
+docx.toolbar.accent-6-green	एक्सेंट 6 (हरा)
+docx.toolbar.accent-1-lighter-80-percent	एक्सेंट 1 (80% हल्का)
+docx.toolbar.accent-1-darker-25-percent	एक्सेंट 1 (25% गहरा)
+docx.toolbar.accent-2-lighter-80-percent	एक्सेंट 2 (80% हल्का)
+docx.toolbar.accent-2-darker-25-percent	एक्सेंट 2 (25% गहरा)
+docx.toolbar.accent-5-lighter-80-percent	एक्सेंट 5 (80% हल्का)
+docx.toolbar.accent-6-lighter-80-percent	एक्सेंट 6 (80% हल्का)
+docx.toolbar.horizontal-vertical	लंबवत में क्षैतिज
+docx.paragraph-panel.tabs	टैब…
+docx.toolbar.light-gray	हल्का ग्रे
+docx.toolbar.show-formatting-marks-8	फ़ॉर्मैटिंग चिह्न दिखाएँ (⌘8)
+docx.track.change-user-name	उपयोगकर्ता नाम बदलें...
+docx.options.user-info	उपयोगकर्ता जानकारी...
+docx.user-info.title	उपयोगकर्ता जानकारी
+docx.user-info.description	दस्तावेज़ों में दर्ज उपयोगकर्ता विवरण (नाम और प्रारंभिक अक्षर)
+docx.user-info.name	उपयोगकर्ता नाम
+docx.user-info.initials	प्रारंभिक अक्षर
+docx.user-info.name-placeholder	उपयोगकर्ता नाम लिखें
+docx.user-info.initials-placeholder	प्रारंभिक अक्षर लिखें
+docx.user-info.apply	लागू करें
+docx.user-info.cancel	रद्द करें
+docx.user-info.reset-default	डिफ़ॉल्ट रीसेट करें
+docx.print-options	प्रिंट विकल्प
+docx.options.print.update-fields	छापने से पहले फ़ील्ड अद्यतन करें
+docx.options.print.update-links	छापने से पहले लिंक किया डेटा अद्यतन करें
+docx.options.print.backgrounds	पृष्ठभूमि के रंग और चित्र छापें
+docx.options.print.hidden-text	छिपा हुआ टेक्स्ट छापें
+docx.options.print.markup	मार्कअप छापें
+docx.goto.title	पर जाएँ
+docx.goto.what	किस पर जाएँ
+docx.goto.page	पृष्ठ
+docx.goto.section	अनुभाग
+docx.goto.line	पंक्ति
+docx.goto.bookmark	बुकमार्क
+docx.goto.comment	टिप्पणी
+docx.goto.footnote	फ़ुटनोट
+docx.goto.endnote	एंडनोट
+docx.goto.heading	शीर्षक
+docx.goto.table	तालिका
+docx.goto.graphic	ग्राफ़िक
+docx.goto.btn-jump	पर जाएँ
+docx.goto.btn-prev	पिछला
+docx.goto.btn-next	अगला
+docx.goto.btn-close	बंद करें
+docx.goto.enter-page	पृष्ठ संख्या लिखें
+docx.goto.enter-section	अनुभाग संख्या लिखें
+docx.goto.enter-line	पंक्ति संख्या लिखें
+docx.goto.enter-bookmark	बुकमार्क का नाम लिखें या चुनें
+docx.goto.enter-comment	टिप्पणी संख्या लिखें
+docx.goto.enter-footnote	फ़ुटनोट संख्या लिखें
+docx.goto.enter-endnote	एंडनोट संख्या लिखें
+docx.goto.enter-heading	शीर्षक संख्या लिखें या चुनें
+docx.goto.enter-table	तालिका संख्या लिखें
+docx.goto.enter-graphic	ग्राफ़िक संख्या लिखें
+docx.goto.placeholder	संख्या या नाम लिखें (जैसे 2, +1, -1)
+docx.goto.not-found	निर्दिष्ट लक्ष्य नहीं मिला।
+docx.find.next	अगला खोजें
+docx.find.previous	पिछला खोजें
+docx.find.direction	खोज दिशा
+docx.find.dir.all	सभी
+docx.find.dir.down	नीचे
+docx.find.dir.up	ऊपर
+docx.find.scope	इसमें खोजें
+docx.find.scope.all	पूरा दस्तावेज़
+docx.find.scope.main	मुख्य दस्तावेज़
+docx.find.scope.headers-footers	हेडर & फ़ुटर
+docx.find.scope.notes	फ़ुटनोट & एंडनोट
+docx.find.scope.comments	टिप्पणियाँ
+docx.find.scope.selection	चयन
+docx.find.no-selection	कोई चयन नहीं
+docx.view.one-page	एक पृष्ठ
+docx.view.multiple-pages	कई पृष्ठ
+docx.view.page-width	पृष्ठ की चौड़ाई
+insert.rich-text	समृद्ध टेक्स्ट
+insert.plain-text	सादा टेक्स्ट
+insert.picture-control	चित्र सामग्री नियंत्रण
+insert.building-block-gallery	बिल्डिंग ब्लॉक गैलरी
+insert.repeating-section	दोहराया जाने वाला अनुभाग
+insert.group	समूह
+insert.checkbox	चेकबॉक्स
+docx.form.checkbox.toggle	चेकबॉक्स टॉगल करें
+checklist	चेकलिस्ट
+insert.dropdown-list	ड्रॉप-डाउन सूची
+docx.form.dropdown.cycle	अगला आइटम चुनें
+insert.combo-box	कॉम्बो बॉक्स
+insert.date-picker	दिनांक चयनकर्ता
+docx.form.date.step	दिनांक कल पर ले जाएँ
+insert.form-text	टेक्स्ट फ़ॉर्म फ़ील्ड
+insert.form-checkbox	चेक बॉक्स फ़ॉर्म फ़ील्ड
+insert.form-dropdown	ड्रॉप-डाउन फ़ॉर्म फ़ील्ड
+docx.form.legacy-dropdown.cycle	अगला ड्रॉप-डाउन आइटम चुनें
+docx.form.picture.replace	चित्र बदलें…
+docx.form.picture.reset	चित्र नियंत्रण को प्लेसहोल्डर पर रीसेट करें
+docx.form.picture.replaced	चित्र बदला गया
+docx.form.picture.reset-done	प्लेसहोल्डर पर रीसेट किया गया
+docx.form.gallery.cycle	अगला बिल्डिंग ब्लॉक चुनें
+docx.form.gallery.reset	बिल्डिंग ब्लॉक गैलरी को प्लेसहोल्डर पर रीसेट करें
+docx.form.gallery.cycled	बिल्डिंग ब्लॉक "{part}" चुना गया
+docx.form.gallery.reset-done	प्लेसहोल्डर पर रीसेट किया गया
+docx.form.repeating.add	अनुभाग जोड़ें
+docx.form.repeating.delete	अनुभाग हटाएँ
+docx.form.repeating.cycle	अगला अनुभाग चुनें
+docx.form.repeating.added	अनुभाग "{section}" जोड़ा गया
+docx.form.repeating.deleted	अनुभाग "{section}" हटाया गया
+docx.form.repeating.cycled	अनुभाग "{section}" चुना गया
+docx.form.group	नियंत्रण समूहित करें
+docx.form.ungroup	नियंत्रण अलग करें
+docx.form.grouped	सामग्री नियंत्रण समूहित किया गया
+docx.form.ungrouped	सामग्री नियंत्रण अलग किया गया
+docx.form.design-mode	डिज़ाइन मोड
+docx.form.design-mode.enabled	डिज़ाइन मोड चालू
+docx.form.design-mode.disabled	डिज़ाइन मोड बंद
+docx.new-window	नई विंडो
+docx.arrange-all	सभी व्यवस्थित करें
+docx.split	विभाजित करें
+docx.remove-split	विभाजन हटाएँ
+docx.sync-scrolling	एक साथ स्क्रॉल करें
+docx.reset-window-position	विंडो की स्थिति रीसेट करें
+docx.interaction	मोड
+docx.interaction.editing	संपादन
+docx.interaction.reviewing	समीक्षा
+docx.interaction.viewing	देखना
+docx.status.interaction-editing	संपादन
+docx.status.interaction-reviewing	समीक्षा
+docx.status.interaction-viewing	देखना
+docx.infobar.viewing.title	देखना
+docx.infobar.viewing.message	यह दस्तावेज़ देखने के मोड में है। बदलाव करने के लिए संपादन मोड पर जाएँ।
+docx.infobar.viewing.edit	संपादन मोड पर जाएँ
+docx.interaction.locked-warning	परिवर्तन ट्रैक करना लॉक है। संपादन मोड पर नहीं जा सकते।
+docx.find.format.toggle	फ़ॉर्मैट
+docx.find.format.find-label	फ़ॉर्मैट खोजें
+docx.find.format.replace-label	फ़ॉर्मैट बदलें
+docx.find.format.bold	बोल्ड
+docx.find.format.italic	इटैलिक
+docx.find.format.underline	रेखांकन
+docx.find.format.strike	स्ट्राइकथ्रू
+docx.find.format.clear	कोई फ़ॉर्मैटिंग नहीं
+docx.find.format.find-active	फ़ॉर्मैट खोजें
+docx.find.format.replace-active	फ़ॉर्मैट बदलें
+docx.toolbar.shape-text-box-format	आकार और टेक्स्ट बॉक्स फ़ॉर्मैट…
+docx.text-box-panel.place-cursor-before-after-text	कर्सर टेक्स्ट बॉक्स के पहले या बाद में रखें
+docx.table-of-contents.manual	मैनुअल विषय-सूची
+docx.language	भाषा
+docx.language.ja	जापानी
+docx.language.en-US	अंग्रेज़ी (संयुक्त राज्य)
+docx.language.en-GB	अंग्रेज़ी (यूनाइटेड किंगडम)
+docx.language.fr	फ़्रेंच
+docx.language.de	जर्मन
+docx.language.zh	चीनी (सरलीकृत)
+docx.language.ko	कोरियाई
+docx.language.ar	अरबी
+docx.language.he	हिब्रू
+docx.language.set-default	डिफ़ॉल्ट भाषा के रूप में सेट करें…
+docx.language.default-set	डिफ़ॉल्ट भाषा सेट कर दी गई है
+docx.text-box-panel.left-pt	बाएँ
+docx.text-box-panel.top-pt	ऊपर
+docx.text-box-panel.font-size	फ़ॉन्ट आकार
+docx.text-box-panel.text-color	टेक्स्ट रंग
+docx.outline.promote	शीर्षक का स्तर बढ़ाएँ
+docx.outline.demote	शीर्षक का स्तर घटाएँ
+docx.outline.move-up	शीर्षक ऊपर ले जाएँ
+docx.outline.move-down	शीर्षक नीचे ले जाएँ
+docx.outline-ops.cannot-move-any-further	और आगे नहीं ले जा सकते
+docx.outline-ops.cannot-move-across-section-break	अनुभाग विराम के पार नहीं ले जा सकते
+docx.outline-ops.heading-level-cannot-changed-any	शीर्षक स्तर और नहीं बदला जा सकता
+docx.outline.collapse	शीर्षक संक्षिप्त करें या विस्तृत करें
+docx.outline.collapse-all	सभी शीर्षक संक्षिप्त करें
+docx.outline.expand-all	सभी शीर्षक विस्तृत करें
+docx.style-panel.automatically-update-style	शैली स्वचालित रूप से अद्यतन करें
+docx.text-box-panel.fill-color	भरण रंग
+docx.text-box-panel.outline-color	रूपरेखा रंग
+docx.text-box-panel.line-width-pt	रेखा चौड़ाई
+docx.shape.line	रेखा
+docx.shape.arrow	तीर
+docx.shape.elbow	एल्बो कनेक्टर
+docx.shape.elbow-arrow	एल्बो तीर कनेक्टर
+docx.shape.curved	घुमावदार कनेक्टर
+docx.shape.curved-arrow	घुमावदार तीर कनेक्टर
+docx.text-box-panel.arrow-start	शुरू में तीर
+docx.text-box-panel.arrow-end	अंत में तीर
+docx.text-box-panel.apply-selection	चयनित टेक्स्ट पर लागू करें
+docx.merge-panel.recipient-list-first-line-field	प्राप्तकर्ता सूची (पहली पंक्ति फ़ील्ड नाम है; कॉमा या टैब से अलग)
+docx.merge-panel.insert-merge-field	मर्ज फ़ील्ड सम्मिलित करें
+docx.merge-panel.preview-results	परिणाम पूर्वावलोकन करें
+docx.merge-panel.create-individual-documents	अलग-अलग दस्तावेज़ बनाएँ…
+docx.merge-panel.no-recipients	कोई प्राप्तकर्ता नहीं
+docx.merge-panel.cannot-read-file	फ़ाइल पढ़ी नहीं जा सकती
+docx.merge-panel.there-no-recipient-list	कोई प्राप्तकर्ता सूची नहीं है
+docx.merge-panel.there-no-document	कोई दस्तावेज़ नहीं है
+docx.merge-panel.mail-merge	मेल मर्ज
+docx.mail-merge	मेल मर्ज…
+merge.done	{n} प्राप्तकर्ताओं के परिणाम सहेजे गए
+docx.picture-panel.picture-corrections	चित्र सुधार
+docx.picture-panel.brightness-10-percent	चमक −10%
+docx.picture-panel.brightness-plus-10-percent	चमक +10%
+docx.picture-panel.contrast-10-percent	कंट्रास्ट −10%
+docx.picture-panel.contrast-plus-10-percent	कंट्रास्ट +10%
+docx.picture-panel.no-recolor	रंग न बदलें
+docx.picture-panel.sepia	सेपिया
+docx.picture-panel.color-recolor	रंग बदलें
+docx.picture-panel.washout	फीका
+docx.picture-panel.black-and-white	काला & सफ़ेद 50%
+docx.picture-panel.purple	बैंगनी
+docx.picture-panel.saturation	रंग संतृप्ति
+docx.picture-panel.transparency	पारदर्शिता
+docx.picture-panel.soft-edge	नरम किनारे
+docx.merge-panel.field-sort	क्रमबद्ध करने का फ़ील्ड
+docx.merge-panel.field-value-contains-field-value	फ़ील्ड=मान (जिसमें हो: फ़ील्ड~मान)
+docx.merge-panel.filter	फ़िल्टर
+docx.merge-panel.recipients-click-leave-out-add	प्राप्तकर्ता (छोड़ने या जोड़ने के लिए क्लिक करें)
+docx.index	सूचकांक
+docx.index.mark	सूचकांक प्रविष्टि चिह्नित करें
+docx.editing.select-text-mark-index-entry	एक अनुच्छेद के भीतर सूचकांक प्रविष्टि के रूप में चिह्नित करने के लिए टेक्स्ट चुनें
+docx.editing.changes-were-marked-tracked	परिवर्तन ट्रैक किए गए परिवर्तनों के रूप में चिह्नित किए गए
+docx.editing.documents-combined	दस्तावेज़ मिलाए गए
+docx.kinsoku.menu	पंक्ति विराम वर्ण…
+docx.kinsoku.mode	किनसोकू नियम मोड
+docx.kinsoku.mode.normal	सामान्य
+docx.kinsoku.mode.strict	सख़्त
+docx.kinsoku.rule_label	किनसोकू प्रीसेट
+docx.kinsoku.rule_normal	सामान्य (छोटे काना की अनुमति)
+docx.kinsoku.rule_strict	सख़्त (मानक JIS)
+docx.kinsoku.rule_custom	(कस्टम परिभाषित)
+docx.kinsoku.title	पंक्ति विराम वर्ण
+docx.kinsoku.description	वे वर्ण जिनसे कोई पंक्ति शुरू या समाप्त नहीं हो सकती (पूरा दस्तावेज़)। खाली छोड़ने पर मानक वर्ण वापस आ जाते हैं
+docx.kinsoku.start	पंक्ति की शुरुआत में नहीं
+docx.kinsoku.end	पंक्ति के अंत में नहीं
+docx.kinsoku.apply	लागू करें
+docx.kinsoku.cancel	बंद करें
+docx.kinsoku.reset	मानक पुनर्स्थापित करें
+docx.format.text.color.custom	और रंग…
+_docx.start-number-first-page	प्रारंभ संख्या: {first_page}
+_docx.moved-to-page-page	पृष्ठ {page} पर ले जाया गया
+_docx.moved-to-section-section	अनुभाग {section} पर ले जाया गया
+_docx.moved-to-line-line	पंक्ति {line} पर ले जाया गया
+_docx.moved-to-bookmark-bm-name	बुकमार्क "{bm_name}" पर ले जाया गया
+_docx.moved-to-heading-title	शीर्षक "{title}" पर ले जाया गया
+_docx.item-name-was-not-found	{item_name} नहीं मिला।
+_docx.moved-to-item-name-n	{item_name} {n} पर ले जाया गया
+_docx.moved-to-item-name-idx	{item_name} {idx} पर ले जाया गया
+_docx.moved-to-bookmark-name	बुकमार्क "{name}" पर ले जाया गया
+_docx.picture-n	चित्र {n}
+_docx.heading-level	शीर्षक {level}
+_docx.table-rows-rows-columns-columns	तालिका ({rows} पंक्तियाँ × {columns} कॉलम)
+_docx.author-text	{author}: {text}
+_docx.merged-result-n	मर्ज किया परिणाम {n}
+_docx.style-st	शैली: {st}
+_docx.label-clear	{label} (साफ़ करें)
+_docx.page-page	पृष्ठ {page}
+_docx.blue-accent-1	नीला, एक्सेंट 1
+_docx.distribute-j	वितरित करें (⇧⌘J)
+_docx.double-underline	दोहरी रेखा
+_docx.thick-underline	मोटी रेखा
+_docx.dash-dot-dot	डैश डॉट डॉट
+_docx.form-choice-1	विकल्प 1
+_docx.form-choice-2	विकल्प 2
+_docx.form-choice-3	विकल्प 3
+_docx.form-item-1	आइटम 1
+_docx.form-item-2	आइटम 2
+_docx.form-item-3	आइटम 3
+_docx.heading-level-skipped-from-prev-to-curr-title	{prev} से {curr} तक शीर्षक स्तर छोड़ा गया ({title})
+_docx.unclear-link-text-text-use-descriptive-text-that	अस्पष्ट लिंक टेक्स्ट ("{text}")। ऐसा टेक्स्ट लिखें जो बताए कि लिंक कहाँ जाता है।
+_docx.check-results-errors-errors-warnings-warnings-no	जाँच परिणाम: {errors} त्रुटियाँ, {warnings} चेतावनियाँ, {notices} संकेत
+_docx.index-heading-symbols	प्रतीक
+_docx.no-index-entries-found	कोई सूचकांक प्रविष्टि नहीं मिली।
+_docx.hyphen	हाइफ़न
+_docx.period	बिंदु
+_docx.colon	कोलन
+_docx.em-dash	एम डैश
+_docx.en-dash	एन डैश
+_docx.caption-seq-figure	SEQ चित्र
+_docx.heading-reference-heading-1	शीर्षक संदर्भ (शीर्षक 1)
+_docx.edit-field	फ़ील्ड संपादित करें
+_docx.decimal	दशमलव
+_docx.dotted-2	बिंदुदार (…)
+_docx.thick-line	मोटी रेखा
+_docx.double-line	दोहरी रेखा
+_docx.dotted-line	बिंदुदार रेखा
+_docx.dashed-line	डैश रेखा
+_docx.dash-dot-line	डैश-डॉट रेखा
+_docx.dash-dot-dot-line	डैश-डॉट-डॉट रेखा
+_docx.wavy-line	लहरदार रेखा
+_docx.merged-result-docx	मर्ज परिणाम.docx
+_docx.none-2	कोई नहीं
+_docx.not-bold	बोल्ड नहीं
+_docx.not-italic	इटैलिक नहीं
+_docx.not-underline	रेखांकन नहीं
+_docx.not-strikethrough	स्ट्राइकथ्रू नहीं
+_docx.remove-bold	बोल्ड हटाएँ
+_docx.remove-italic	इटैलिक हटाएँ
+_docx.remove-underline	रेखांकन हटाएँ
+_docx.remove-strikethrough	स्ट्राइकथ्रू हटाएँ
+_docx.content-control-placeholder	टेक्स्ट लिखने के लिए यहाँ क्लिक करें या टैप करें।
+_docx.building-block-gallery-placeholder	बिल्डिंग ब्लॉक गैलरी आइटम सम्मिलित करने के लिए यहाँ क्लिक करें या टैप करें।
+_docx.repeating-section-placeholder	अनुभाग की सामग्री लिखने के लिए यहाँ क्लिक करें या टैप करें।
+_docx.group-placeholder	समूहित टेक्स्ट लिखने के लिए यहाँ क्लिक करें या टैप करें।
+_docx.black	काला
+_docx.gray-2	ग्रे
+_docx.red	लाल
+_docx.blue	नीला
+_docx.green	हरा
+_docx.orange	नारंगी
+_docx.round-dot	गोल बिंदु
+_docx.dash	डैश
+_docx.dash-dot	डैश डॉट
+_docx.dotted	बिंदुदार
+_docx.cannot-accept-or-reject-changes-because-track-ch	परिवर्तन ट्रैक करना लॉक होने के कारण परिवर्तन स्वीकार या अस्वीकार नहीं किए जा सकते।
+_docx.enter-a-field-code	फ़ील्ड कोड लिखें।
+_docx.caption-text	कैप्शन टेक्स्ट
+_docx.caption-text-2	कैप्शन टेक्स्ट
+_docx.count-results	{count} परिणाम
+_docx.in-line-with-text	पाठ के साथ पंक्ति में
+_docx.tab-stop-position-pt	टैब स्टॉप की स्थिति
+_docx.distribute-horizontally	क्षैतिज वितरित करें
+_docx.no-accessibility-issues-were-found-in-the-docume	दस्तावेज़ में कोई सुलभता समस्या नहीं मिली।
+_docx.existing-bookmarks	मौजूदा बुकमार्क
+_docx.enter-a-label	लेबल लिखें।
+_docx.number-format	संख्या फ़ॉर्मैट
+_docx.change-picture	चित्र बदलें…
+_docx.enter-a-number-for-the-tab-position	टैब स्थिति के लिए संख्या लिखें।
+_docx.leader	लीडर
+_docx.distribute-vertically	लंबवत वितरित करें
+_docx.headings-in-document	दस्तावेज़ में शीर्षक
+_docx.field-codes	फ़ील्ड कोड
+_docx.insert-caption	कैप्शन सम्मिलित करें
+_docx.exclude-label-from-caption	कैप्शन से लेबल हटाएँ
+_docx.shapes-and-pictures-n	आकार और चित्र ({n})
+_docx.enter-a-value-greater-than-0-and-up-to-1584	0 से बड़ा और 1584 तक का मान लिखें।
+_docx.tabs-and-leaders	टैब और लीडर
+_docx.align-to-margin	हाशिए के अनुसार संरेखित करें
+_docx.track-changes-is-locked-so-it-can-t-be-turned-of	परिवर्तन ट्रैक करना लॉक है, इसलिए इसे बंद नहीं किया जा सकता।
+_docx.field-code	फ़ील्ड कोड
+_docx.label	लेबल
+_docx.label-2	लेबल
+_docx.include-chapter-number	अध्याय संख्या शामिल करें
+_docx.floating	फ़्लोटिंग
+_docx.the-document-has-changed-reopen-the-tabs-setting	दस्तावेज़ बदल गया है। टैब सेटिंग फिर से खोलें।
+_docx.select-the-target-cell-in-the-table	तालिका में लक्ष्य सेल चुनें।
+_docx.align-to-page	पृष्ठ के अनुसार संरेखित करें
+docx.form.properties	सामग्री नियंत्रण गुण…
+docx.control-panel.panel-title	सामग्री नियंत्रण गुण
+docx.control-panel.title	शीर्षक
+docx.control-panel.tag	टैग
+docx.control-panel.gallery	गैलरी
+docx.control-panel.category	श्रेणी
+docx.control-panel.section-title	अनुभाग शीर्षक
+docx.control-panel.no-insert-delete	अनुभाग सम्मिलित या हटाने की अनुमति न दें
+docx.control-panel.lock	लॉक
+docx.control-panel.lock-none	लॉक नहीं
+docx.control-panel.lock-control	सामग्री नियंत्रण हटाया नहीं जा सकता
+docx.control-panel.lock-content	सामग्री संपादित नहीं की जा सकती
+docx.control-panel.lock-both	न हटाया जा सकता है, न संपादित किया जा सकता है
+docx.control-panel.select-control	कर्सर सामग्री नियंत्रण में रखें
+docx.new-from-template	टेम्पलेट से नया…
+docx.merge-panel.address-block	पता ब्लॉक
+docx.merge-panel.greeting-line	अभिवादन पंक्ति
+docx.merge-panel.address-block-shown	«पता ब्लॉक»
+docx.merge-panel.greeting-line-shown	«अभिवादन पंक्ति»
+docx.merge-panel.rule-placeholder	नियम (जैसे IF { MERGEFIELD Age } >= 20 "Adult" "Minor")
+docx.merge-panel.insert-rule	नियम सम्मिलित करें
+docx.merge-panel.create-separate-documents	प्रत्येक प्राप्तकर्ता के लिए अलग फ़ाइलें बनाएँ…
+_docx.merged-result-stem	मर्ज परिणाम
+docx.edit.autocorrect	टाइप करते समय स्वतः सुधार
+docx.autocorrect-options	स्वतः सुधार विकल्प…
+docx.autorecover-settings	स्वतः पुनर्प्राप्ति सेटिंग…
+docx.recover-unsaved	बिना सहेजी फ़ाइलें पुनर्प्राप्त करें…
+docx.insert.draw-table	तालिका बनाएँ
+docx.backup-always	हमेशा बैकअप प्रति बनाएँ
+_docx.backup-of-stem	{stem}.wbk का बैकअप
+docx.table-of-contents.mark-entry	विषय-सूची प्रविष्टि चिह्नित करें
+docx.table-of-contents.mark-level-1	स्तर 1
+docx.table-of-contents.mark-level-2	स्तर 2
+docx.table-of-contents.mark-level-3	स्तर 3
+docx.table-of-contents.from-entries	प्रविष्टियों से विषय-सूची
+docx.editing.select-text-mark-toc-entry	एक अनुच्छेद के भीतर विषय-सूची प्रविष्टि के रूप में चिह्नित करने के लिए टेक्स्ट चुनें
+docx.table-of-authorities.mark	उद्धरण चिह्नित करें
+docx.table-of-authorities.mark-category-1	मामले
+docx.table-of-authorities.mark-category-2	विधियाँ
+docx.table-of-authorities.mark-category-3	अन्य प्राधिकरण
+docx.table-of-authorities.mark-category-4	नियम
+docx.table-of-authorities.mark-category-5	ग्रंथ
+docx.table-of-authorities.mark-category-6	विनियम
+docx.table-of-authorities	प्राधिकरण सूची
+docx.table-of-authorities.update	प्राधिकरण सूची अद्यतन करें
+docx.editing.select-text-mark-citation	एक अनुच्छेद के भीतर उद्धरण के रूप में चिह्नित करने के लिए टेक्स्ट चुनें
+_docx.toa-category-1	मामले
+_docx.toa-category-2	विधियाँ
+_docx.toa-category-3	अन्य प्राधिकरण
+_docx.toa-category-4	नियम
+_docx.toa-category-5	ग्रंथ
+_docx.toa-category-6	विनियम
+_docx.toa-category-custom	श्रेणी
+_docx.toa-passim	passim
+_docx.no-toa-entries-found	प्राधिकरण सूची की कोई प्रविष्टि नहीं मिली।
+docx.outline.to-heading	मुख्य टेक्स्ट को शीर्षक बनाएँ
+docx.outline.to-body	शीर्षक को मुख्य टेक्स्ट बनाएँ
+docx.merge-panel.new-field-name	कॉलम का नाम
+docx.merge-panel.go-to-number	संख्या
+docx.merge-panel.find-recipient-placeholder	जिस टेक्स्ट से प्राप्तकर्ता खोजना है
+docx.merge-panel.recipient-not-found	उस टेक्स्ट वाला कोई प्राप्तकर्ता नहीं है
+docx.merge-panel.add-recipient	प्राप्तकर्ता जोड़ें
+docx.merge-panel.select-all	सभी चुनें
+docx.merge-panel.select-none	सभी साफ़ करें
+docx.merge-panel.add-field	कॉलम जोड़ें
+docx.merge-panel.go-to	जाएँ
+docx.merge-panel.find-recipient	खोजें
+docx.merge-panel.document-type	दस्तावेज़ का प्रकार
+docx.merge-panel.type-letters	पत्र
+docx.merge-panel.type-email	ई-मेल संदेश
+docx.merge-panel.type-envelopes	लिफ़ाफ़े
+docx.merge-panel.type-labels	लेबल
+docx.merge-panel.type-directory	निर्देशिका
+docx.merge-panel.type-normal	सामान्य Word दस्तावेज़
+docx.merge-panel.envelope-setup	लिफ़ाफ़ा सेटअप
+docx.merge-panel.apply-envelope	लिफ़ाफ़ा लागू करें
+docx.merge-panel.sender-address	प्रेषक का पता (वैकल्पिक)
+docx.merge-panel.label-setup	लेबल मानक सेटअप
+docx.merge-panel.create-labels	लेबल शीट बनाएँ
+docx.merge.match-fields	फ़ील्ड मिलाएँ…
+docx.merge.auto-match-fields	फ़ील्ड स्वतः मिलाएँ
+docx.merge.clear-match-fields	फ़ील्ड मिलान साफ़ करें
+docx.merge-panel.match-fields	फ़ील्ड मिलाएँ…
+docx.merge-panel.auto-match	स्वतः मिलान
+docx.merge-panel.clear-match	साफ़ करें
+docx.merge-panel.match-fields-guide	मानक फ़ील्ड पर क्लिक करके प्राप्तकर्ता कॉलम का मैपिंग बदलें
+docx.merge-panel.unmatched	(मिलान नहीं हुआ)
+docx.merge.print	मर्ज किए दस्तावेज़ छापें…
+docx.merge.envelopes	लिफ़ाफ़े…
+docx.merge.labels	लेबल…
+docx.merge.select-recipients	प्राप्तकर्ता चुनें…
+docx.merge.insert-field	मर्ज फ़ील्ड सम्मिलित करें
+docx.merge.preview	परिणाम पूर्वावलोकन करें
+docx.merge.export-pdf	मर्ज किया PDF निर्यात करें…
+docx.merge-panel.print-range	छपाई सीमा
+docx.merge-panel.print-documents	दस्तावेज़ छापें…
+docx.merge-panel.export-pdf	मर्ज किया PDF निर्यात करें…
+docx.merge-panel.range-all	सभी
+docx.merge-panel.range-current	वर्तमान प्राप्तकर्ता
+docx.merge-panel.range-from-to	से - तक
+docx.merge-panel.print-from	से
+docx.merge-panel.print-to	तक
+docx.merge.printed-count	{n} मर्ज किए दस्तावेज़ छापे गए
+docx.merge.exported-pdf-count	{n} मर्ज किए दस्तावेज़ PDF में निर्यात किए गए
+docx.merge.print-failed	मर्ज किए दस्तावेज़ छापने में विफल: {error}
+docx.merge.pdf-failed	मर्ज किया PDF निर्यात करने में विफल: {error}
+docx.merge.printing	मर्ज किए दस्तावेज़ संसाधित हो रहे हैं…
+docx.section.chapter	पृष्ठ संख्याओं में अध्याय संख्या शामिल करें
+docx.section.chapter-none	शामिल न करें
+docx.section.chapter-level-1	शीर्षक 1 की संख्या
+docx.section.chapter-level-2	शीर्षक 2 की संख्या
+docx.section.chapter-level-3	शीर्षक 3 की संख्या
+docx.section.chapter-sep-hyphen	विभाजक: हाइफ़न (-)
+docx.section.chapter-sep-period	विभाजक: बिंदु (.)
+docx.section.chapter-sep-colon	विभाजक: कोलन (:)
+docx.section.chapter-sep-emdash	विभाजक: एम डैश
+docx.section.chapter-sep-endash	विभाजक: एन डैश
+docx.view.dark-page	डार्क मोड (पृष्ठ)
+docx.notes.separator-footnote	फ़ुटनोट विभाजक
+docx.notes.separator-endnote	एंडनोट विभाजक
+docx.notes.separator-standard	छोटी रेखा
+docx.notes.separator-full	टेक्स्ट के पार रेखा
+docx.notes.separator-none	कोई नहीं
+docx.language.no-proof	वर्तनी जाँच न करें
+docx.bullet.picture	चित्र बुलेट…
+docx.text-box-panel.line-style	रेखा शैली
+docx.text-box-panel.line-solid	ठोस
+docx.text-box-panel.line-dash	डैश
+docx.text-box-panel.line-dot	बिंदुदार
+docx.text-box-panel.line-dash-dot	डैश-डॉट
+docx.text-box-panel.gradient	ग्रेडिएंट
+docx.text-box-panel.shadow	छाया
+docx.text-box-panel.glow	चमक
+docx.text-box-panel.soft-edge	नरम किनारे
+docx.text-box-panel.reflection	परावर्तन
+docx.footnote.next	अगला फ़ुटनोट
+docx.footnote.previous	पिछला फ़ुटनोट
+docx.notes.show	नोट दिखाएँ
+docx.comments.next	अगली टिप्पणी
+docx.comments.previous	पिछली टिप्पणी
+docx.blank-page	खाली पृष्ठ
+docx.picture.reset	चित्र रीसेट करें
+docx.text-box-panel.shape-styles	आकार शैलियाँ
+docx.cover	कवर पृष्ठ
+docx.cover.1	सरल
+docx.cover.2	बैंड
+docx.cover.3	आधुनिक
+docx.cover.title-placeholder	दस्तावेज़ का शीर्षक
+docx.cover.inserted	कवर पृष्ठ सम्मिलित किया गया।
+docx.picture.compress	चित्र संपीड़ित करें…
+docx.compress.title	चित्र संपीड़ित करें
+docx.compress.options	संपीड़न विकल्प
+docx.compress.apply-only-selected	केवल इस चित्र पर लागू करें
+docx.compress.delete-cropped	चित्रों के क्रॉप किए गए भाग हटाएँ
+docx.compress.resolution	रिज़ॉल्यूशन
+docx.compress.hd-330-ppi	HD (330 ppi)
+docx.compress.print-220-ppi	प्रिंट (220 ppi)
+docx.compress.web-150-ppi	वेब (150 ppi)
+docx.compress.email-96-ppi	ई-मेल (96 ppi)
+docx.compress.no-smaller	कोई चित्र छोटा नहीं किया जा सकता
+docx.compress.compressed-n	{n} चित्र संपीड़ित किए गए ({before} KB → {after} KB)
+docx.options.image-quality	इमेज आकार और गुणवत्ता…
+docx.options.image-quality.heading	इमेज आकार और गुणवत्ता
+docx.options.image.do-not-compress	फ़ाइल में इमेज संपीड़ित न करें
+docx.options.image.discard-cropped	संपादन डेटा हटाएँ
+docx.options.image.default-resolution	डिफ़ॉल्ट रिज़ॉल्यूशन
+docx.options.image.res-high-fidelity	उच्च निष्ठा
+docx.options.image.res-hd	HD (330 ppi)
+docx.options.image.res-print	प्रिंट (220 ppi)
+docx.options.image.res-web	वेब (150 ppi)
+docx.options.image.res-email	ई-मेल (96 ppi)
+docx.options.autorecover	स्वतः पुनर्प्राप्ति और सहेजने के विकल्प…
+docx.options.autorecover.interval	स्वतः पुनर्प्राप्ति जानकारी इतने अंतराल पर सहेजें
+docx.options.save-frequency.default	डिफ़ॉल्ट अंतराल (ऐप सेटिंग उपयोग करें)
+docx.options.save-frequency.5min	हर 5 मिनट
+docx.options.save-frequency.10min	हर 10 मिनट
+docx.options.save-frequency.15min	हर 15 मिनट
+docx.options.save-frequency.20min	हर 20 मिनट
+docx.options.save-frequency.30min	हर 30 मिनट
+docx.options.save-frequency.off	इस दस्तावेज़ के लिए स्वतः पुनर्प्राप्ति बंद करें
+docx.options.autorecover.disable-doc	केवल इस दस्तावेज़ के लिए स्वतः पुनर्प्राप्ति बंद करें
+docx.options.font-embedding	फ़ाइल में फ़ॉन्ट एम्बेड करें…
+docx.options.font.embed	फ़ाइल में फ़ॉन्ट एम्बेड करें
+docx.options.font.save-subset	केवल दस्तावेज़ में उपयोग किए वर्ण एम्बेड करें (फ़ाइल आकार घटाने के लिए सबसे अच्छा)
+docx.options.font.embed-system	सामान्य सिस्टम फ़ॉन्ट एम्बेड न करें
+docx.options.compatibility	संगतता विकल्प…
+docx.options.compat.mode	इस दस्तावेज़ का लेआउट इस तरह बनाएँ जैसे यह इसमें बनाया गया हो
+docx.options.compat.mode-word2013	Microsoft Word 2013-2021 / 365 (मोड 15)
+docx.options.compat.mode-word2010	Microsoft Word 2010 (मोड 14)
+docx.options.compat.mode-word2007	Microsoft Word 2007 (मोड 12)
+docx.options.compat.mode-word2003	Microsoft Word 2003 (मोड 11)
+docx.options.compat.use-fe-layout	सुदूर पूर्वी पंक्ति विराम नियम उपयोग करें
+docx.options.compat.shift-return	SHIFT-RETURN पर खत्म होने वाली पंक्ति में वर्ण स्पेस न बढ़ाएँ
+docx.drop-cap	ड्रॉप कैप
+docx.drop-cap.none	कोई नहीं
+docx.drop-cap.drop	ड्रॉप किया हुआ
+docx.drop-cap.margin	हाशिए में
+docx.drop-cap.lines	ड्रॉप करने की पंक्तियाँ
+docx.drop-cap.lines.2	2 पंक्तियाँ
+docx.drop-cap.lines.3	3 पंक्तियाँ
+docx.drop-cap.lines.4	4 पंक्तियाँ
+docx.drop-cap.lines.5	5 पंक्तियाँ
+docx.drop-cap.distance	टेक्स्ट से दूरी
+docx.drop-cap.distance.0	0 pt
+docx.drop-cap.distance.3	3 pt
+docx.drop-cap.distance.6	6 pt
+docx.drop-cap.distance.12	12 pt
+docx.shape.align-text	टेक्स्ट संरेखित करें
+docx.shape.align-text.top	ऊपर
+docx.shape.align-text.middle	मध्य
+docx.shape.align-text.bottom	नीचे
+docx.design.effects	प्रभाव
+docx.design.effects.applied	थीम प्रभाव बदलकर "{name}" किए गए
+docx.design.effects.office	Office (मानक)
+docx.design.effects.office_2007_2010	Office 2007 - 2010
+docx.design.effects.metro	मेट्रो
+docx.design.effects.aspect	एस्पेक्ट
+docx.design.effects.apex	एपेक्स
+docx.design.effects.slate	स्लेट
+docx.design.effects.median	मीडियन
+docx.design.effects.glossy	ग्लॉसी
+docx.design.effects.bubbles	बबल्स
+docx.design.effects.shadow	छाया
+docx.merge.check-errors	त्रुटियों की जाँच करें
+docx.merge-panel.check-errors	त्रुटियों की जाँच करें
+docx.merge-panel.error-check.no-recipients	कोई प्राप्तकर्ता सूची लोड नहीं है।
+docx.merge-panel.error-check.no-fields	दस्तावेज़ में कोई मर्ज फ़ील्ड नहीं मिला।
+docx.merge-panel.error-check.missing-fields	प्राप्तकर्ता सूची में ये फ़ील्ड नहीं मिले: {fields}
+docx.merge-panel.error-check.empty-records	{count} खाली रिकॉर्ड मिले।
+docx.merge-panel.error-check.passed	मेल मर्ज में कोई त्रुटि नहीं मिली ({count} रिकॉर्ड, {field_count} फ़ील्ड)।
+docx.picture.artistic-effects	कलात्मक प्रभाव
+docx.picture.artistic-effects.applied	कलात्मक प्रभाव लागू किया गया।
+docx.picture.artistic-effects.none	कोई नहीं
+docx.picture.artistic-effects.marker	मार्कर
+docx.picture.artistic-effects.pencil-grayscale	पेंसिल ग्रेस्केल
+docx.picture.artistic-effects.chalk-sketch	चॉक स्केच
+docx.picture.artistic-effects.blur	धुंधलापन
+docx.picture.artistic-effects.glass	काँच
+docx.picture.artistic-effects.paint-strokes	पेंट स्ट्रोक
+docx.picture.artistic-effects.cutout	कटआउट
+docx.picture.artistic-effects.mosaic-bubbles	मोज़ेक बबल्स
+docx.picture.artistic-effects.glow-edges	चमकते किनारे
+docx.picture.styles	चित्र शैलियाँ
+docx.picture.styles.applied	चित्र शैली लागू की गई।
+docx.picture.styles.simple-white	सरल फ़्रेम, सफ़ेद
+docx.picture.styles.simple-black	सरल फ़्रेम, काला
+docx.picture.styles.thick-black	मोटा फ़्रेम, काला
+docx.picture.styles.round-rect	गोल कोनों वाला आयत
+docx.picture.styles.ellipse	अंडाकार / दीर्घवृत्त
+docx.picture.styles.soft-edge	नरम किनारे वाला फ़्रेम
+docx.picture.styles.drop-shadow	ड्रॉप शैडो फ़्रेम
+docx.picture.styles.reflection	परावर्तित फ़्रेम
+docx.picture.effects	चित्र प्रभाव
+docx.picture.effects.applied	चित्र प्रभाव लागू किया गया।
+docx.picture.effects.shadow	छाया
+docx.picture.effects.shadow.none	कोई नहीं
+docx.picture.effects.shadow.outer	बाहरी
+docx.picture.effects.shadow.inner	आंतरिक
+docx.picture.effects.reflection	परावर्तन
+docx.picture.effects.reflection.none	कोई नहीं
+docx.picture.effects.reflection.tight	कसा हुआ परावर्तन
+docx.picture.effects.reflection.half	आधा परावर्तन
+docx.picture.effects.glow	चमक
+docx.picture.effects.glow.none	कोई नहीं
+docx.picture.effects.glow.blue	नीला
+docx.picture.effects.glow.orange	नारंगी
+docx.picture.effects.glow.yellow	पीला
+docx.picture.effects.soft-edge	नरम किनारे
+docx.picture.effects.soft-edge.none	कोई नहीं
+docx.picture.effects.soft-edge.1pt	1 pt
+docx.picture.effects.soft-edge.2_5pt	2.5 pt
+docx.picture.effects.soft-edge.5pt	5 pt
+docx.picture.effects.soft-edge.10pt	10 pt
+docx.picture.effects.soft-edge.25pt	25 pt
+docx.picture.effects.soft-edge.50pt	50 pt
+docx.picture.remove-background	पृष्ठभूमि हटाएँ (पारदर्शी रंग)
+docx.picture.remove-background.applied	चित्र के लिए पारदर्शी पृष्ठभूमि रंग सेट किया गया।
+docx.picture.remove-background.reset	चित्र का पारदर्शी पृष्ठभूमि रंग रीसेट किया गया।
+docx.shape.edit-shape	आकार संपादित करें
+docx.shape.edit-shape.applied	आकार की ज्यामिति बदली गई।
+docx.shape.edit-shape.change-shape	आकार बदलें
+docx.shape.edit-shape.rect	आयत
+docx.shape.edit-shape.round-rect	गोल कोनों वाला आयत
+docx.shape.edit-shape.ellipse	अंडाकार
+docx.shape.edit-shape.triangle	समद्विबाहु त्रिभुज
+docx.shape.edit-shape.diamond	हीरा
+docx.shape.edit-shape.right-arrow	दायाँ तीर
+docx.shape.edit-shape.heart	हृदय
+docx.shape.edit-shape.star5	5 कोनों वाला तारा
+docx.shape.edit-shape.callout	गोल आयताकार कॉलआउट
+docx.shape.edit-shape.edit-points	बिंदु संपादित करें
+docx.shape.edit-shape.points-on	आकार के बिंदु संपादित करना शुरू किया गया।
+docx.shape.edit-shape.points-off	आकार के बिंदु संपादित करना समाप्त हुआ।
+docx.shape.wordart-styles	WordArt शैलियाँ
+docx.shape.wordart-styles.applied	WordArt शैली लागू की गई।
+docx.shape.wordart-styles.style1	भरण: काला, टेक्स्ट 1
+docx.shape.wordart-styles.style2	भरण: नीला, एक्सेंट 1, छाया
+docx.shape.wordart-styles.style3	भरण: नारंगी, एक्सेंट 2, रूपरेखा
+docx.shape.wordart-styles.style4	भरण: बैंगनी, परावर्तन
+docx.shape.wordart-styles.style5	भरण: सुनहरा, एक्सेंट 4, बोल्ड
+docx.shape.text-effects	टेक्स्ट प्रभाव
+docx.shape.text-effects.applied	टेक्स्ट प्रभाव लागू किया गया।
+docx.shape.text-effects.fill	टेक्स्ट भरण
+docx.shape.text-effects.fill.black	काला
+docx.shape.text-effects.fill.blue	नीला
+docx.shape.text-effects.fill.orange	नारंगी
+docx.shape.text-effects.fill.red	लाल
+docx.shape.text-effects.fill.green	हरा
+docx.shape.text-effects.fill.white	सफ़ेद
+docx.shape.text-effects.outline	टेक्स्ट रूपरेखा
+docx.shape.text-effects.outline.none	कोई रूपरेखा नहीं
+docx.shape.text-effects.outline.black	काला
+docx.shape.text-effects.outline.blue	नीला
+docx.shape.text-effects.outline.orange	नारंगी
+docx.shape.text-effects.shadow	छाया
+docx.shape.text-effects.shadow.none	कोई नहीं
+docx.shape.text-effects.shadow.outer	बाहरी
+docx.shape.text-effects.shadow.inner	आंतरिक
+docx.shape.text-effects.reflection	परावर्तन
+docx.shape.text-effects.glow	चमक
+docx.reference.insert-citation	उद्धरण सम्मिलित करें
+docx.reference.bibliography	संदर्भ सूची
+docx.reference.bibliography.update	संदर्भ सूची अद्यतन करें
+docx.reference.citation.inserted	उद्धरण "{tag}" सम्मिलित किया गया।
+docx.reference.bibliography.inserted	संदर्भ सूची सम्मिलित की गई ({count} प्रविष्टियाँ)।
+docx.reference.bibliography.updated	संदर्भ सूची अद्यतन की गई ({count} प्रविष्टियाँ)।
+docx.reference.bibliography.heading	संदर्भ सूची
+docx.reference.bibliography.no-citations	वर्तमान दस्तावेज़ में कोई स्रोत नहीं है।
+docx.reference.citation.default-tag	स्रोत
+docx.quick-parts	क्विक पार्ट्स
+docx.quick-parts.panel	क्विक पार्ट्स फलक...
+docx.quick-parts.autotext	स्वतः टेक्स्ट
+docx.quick-parts.prop	दस्तावेज़ गुण
+docx.quick-parts.prop.title	शीर्षक
+docx.quick-parts.prop.author	लेखक
+docx.quick-parts.prop.subject	विषय
+docx.quick-parts.prop.company	कंपनी
+docx.quick-parts.prop.comments	टिप्पणियाँ
+docx.quick-parts.prop.createdate	निर्माण दिनांक
+docx.quick-parts.prop.savedate	सहेजने की दिनांक
+docx.quick-parts.prop.page	पृष्ठ संख्या
+docx.quick-parts.prop.numpages	कुल पृष्ठ
+docx.quick-parts.prop.filename	फ़ाइल नाम
+docx.quick-parts.field	फ़ील्ड...
+docx.quick-parts.organizer	बिल्डिंग ब्लॉक ऑर्गनाइज़र...
+docx.quick-parts.author	लेखक
+docx.quick-parts.title	शीर्षक
+docx.quick-parts.subject	विषय
+docx.quick-parts.createdate	निर्माण दिनांक
+docx.quick-parts.filename	फ़ाइल नाम
+docx.quick-parts.numpages	पृष्ठों की संख्या
+docx.quick-parts.save-selection	चयन को क्विक पार्ट गैलरी में सहेजें...
+docx.quick-parts.building-blocks	बिल्डिंग ब्लॉक & स्वतः टेक्स्ट
+docx.quick-parts.name	नाम
+docx.quick-parts.gallery	गैलरी
+docx.quick-parts.category	श्रेणी
+docx.quick-parts.description	विवरण
+docx.quick-parts.content	सामग्री
+docx.quick-parts.scope	इसमें सहेजें
+docx.quick-parts.options	विकल्प
+docx.quick-parts.save	सहेजें
+docx.quick-parts.cancel	रद्द करें
+docx.quick-parts.insert	सम्मिलित करें
+docx.quick-parts.delete	हटाएँ
+docx.quick-parts.filter-placeholder	बिल्डिंग ब्लॉक खोजें...
+docx.quick-parts.no-blocks	कोई बिल्डिंग ब्लॉक पंजीकृत नहीं है
+docx.math.panel	समीकरण फलक...
+docx.math.builtin	अंतर्निहित समीकरण
+docx.math.builtin.quadratic	द्विघात सूत्र
+docx.math.builtin.binomial	द्विपद प्रमेय
+docx.math.builtin.circle-area	वृत्त का क्षेत्रफल
+docx.math.builtin.pythagorean	पाइथागोरस प्रमेय
+docx.math.builtin.fourier	फ़ूरियर श्रेणी
+docx.math.builtin.taylor	टेलर विस्तार
+docx.math.structures	संरचनाएँ
+docx.math.convert	रूपांतरण
+docx.math.struct.fraction	भिन्न
+docx.math.struct.script	सुपर/सब स्क्रिप्ट
+docx.math.struct.radical	मूलांक
+docx.math.struct.integral	समाकल
+docx.math.struct.large-op	बड़ा संक्रियक
+docx.math.struct.brackets	कोष्ठक
+docx.math.struct.function	फ़ंक्शन
+docx.math.struct.accent	एक्सेंट
+docx.math.struct.limit	सीमा
+docx.math.struct.matrix	आव्यूह
+docx.math.convert.professional	प्रोफ़ेशनल (2D)
+docx.math.convert.linear	रेखीय (1D)
+docx.math.convert.display	डिस्प्ले
+docx.math.convert.inline	इनलाइन
+docx.math.mode.unicodemath	UnicodeMath
+docx.math.mode.latex	LaTeX
+docx.math.mode.display	डिस्प्ले
+docx.math.insert	गणित सम्मिलित करें
+docx.math.error.empty	कृपया गणित का व्यंजक लिखें।
+docx.math.error.invalid	अमान्य गणित व्यंजक।
+docx.math.title	समीकरण
+docx.math.hint	समीकरण लिखें (UnicodeMath या LaTeX)
+docx.math.format-label	इनपुट फ़ॉर्मैट
+docx.math.layout-label	लेआउट
+docx.quick-parts.doc-property	दस्तावेज़ गुण
+docx.quick-parts.custom-field	कस्टम फ़ील्ड कोड
+docx.math.inline	इनलाइन
+docx.math.display	डिस्प्ले
+docx.insert.icon	आइकन…
+docx.insert.smartart	SmartArt
+docx.insert.wordart	WordArt
+docx.insert.wordart-styles	WordArt शैलियाँ
+docx.wordart.style1	शैली 1
+docx.wordart.style2	शैली 2
+docx.wordart.style3	शैली 3
+docx.wordart.style4	शैली 4
+docx.wordart.style5	शैली 5
+docx.wordart.style6	शैली 6
+_docx.smartart-step-1	चरण 1
+_docx.smartart-step-2	चरण 2
+_docx.smartart-step-3	चरण 3
+_docx.smartart-item-1	आइटम 1
+_docx.smartart-item-2	आइटम 2
+_docx.smartart-item-3	आइटम 3
+_docx.smartart-phase-1	फ़ेज़ 1
+_docx.smartart-phase-2	फ़ेज़ 2
+_docx.smartart-phase-3	फ़ेज़ 3
+_docx.smartart-leader	लीडर
+_docx.smartart-manager	प्रबंधक
+_docx.smartart-member	सदस्य
+_docx.smartart-elem-a	तत्व A
+_docx.smartart-elem-b	तत्व B
+_docx.smartart-quad-1	चतुर्थांश 1
+_docx.smartart-quad-2	चतुर्थांश 2
+_docx.smartart-quad-3	चतुर्थांश 3
+_docx.smartart-quad-4	चतुर्थांश 4
+_docx.smartart-top	ऊपर
+_docx.smartart-middle	मध्य
+_docx.smartart-base	आधार
+docx.insert.icon-categories	श्रेणी के अनुसार आइकन…
+docx.inspect-document	दस्तावेज़ जाँचें…
+docx.inspect-panel.title	दस्तावेज़ निरीक्षक
+docx.inspect-panel.inspect-hint	व्यक्तिगत जानकारी और छिपी सामग्री के लिए दस्तावेज़ जाँचें और उसे हटाएँ।
+docx.inspect-panel.document-properties	दस्तावेज़ गुण और व्यक्तिगत जानकारी
+docx.inspect-panel.removed-properties	दस्तावेज़ गुण और व्यक्तिगत जानकारी हटाई गई
+docx.inspect-panel.no-properties	कोई दस्तावेज़ गुण या व्यक्तिगत जानकारी नहीं मिली
+docx.inspect-panel.comments	टिप्पणियाँ
+docx.inspect-panel.removed-comments	सभी टिप्पणियाँ हटा दी गईं
+docx.inspect-panel.no-comments	कोई टिप्पणी नहीं मिली
+docx.inspect-panel.revisions	संशोधन और ट्रैक किए गए परिवर्तन
+docx.inspect-panel.removed-revisions	सभी संशोधन स्वीकार किए गए
+docx.inspect-panel.no-revisions	कोई संशोधन नहीं मिला
+docx.inspect-panel.headers-footers	हेडर और फ़ुटर
+docx.inspect-panel.removed-headers-footers	सभी हेडर और फ़ुटर हटा दिए गए
+docx.inspect-panel.no-headers-footers	कोई हेडर या फ़ुटर नहीं मिला
+docx.inspect-panel.hidden-text	छिपा हुआ टेक्स्ट
+docx.inspect-panel.removed-hidden-text	सभी छिपा हुआ टेक्स्ट हटा दिया गया
+docx.inspect-panel.no-hidden-text	कोई छिपा हुआ टेक्स्ट नहीं मिला
+docx.inspect.remove-all	सभी हटाएँ
+docx.inspect-panel.reinspect	फिर से जाँचें
+docx.inspect-panel.reinspection-complete	फिर से जाँच पूरी हुई
+docx.compat.title	संगतता जाँचकर्ता
+docx.compat.summary-hint	Word के पुराने संस्करणों में खो सकने या घट सकने वाली सुविधाएँ जाँचें
+docx.compat.recheck	फिर से जाँचें
+docx.compat.no-issues	कोई संगतता समस्या नहीं मिली
+docx.compat.clean-desc	यह दस्तावेज़ Word के पुराने संस्करणों के साथ पूरी तरह संगत है।
+docx.compat.significant-loss	कार्यक्षमता की बड़ी हानि
+docx.compat.minor-loss	सटीकता में मामूली हानि
+docx.compat.jump	पर जाएँ
+docx.compat.math-title	समीकरण (OMML)
+docx.compat.math-desc	समीकरण चित्रों में बदल दिए जाएँगे और Office 2007 से पहले के Word संस्करणों में संपादित नहीं किए जा सकेंगे।
+docx.compat.smartart-title	SmartArt ग्राफ़िक
+docx.compat.smartart-desc	SmartArt ग्राफ़िक एक ही ड्रॉइंग ऑब्जेक्ट में बदल दिए जाएँगे और फिर संपादित नहीं किए जा सकेंगे।
+docx.compat.content-control-title	सामग्री नियंत्रण
+docx.compat.content-control-desc	सामग्री नियंत्रण सामान्य टेक्स्ट में बदल दिए जाएँगे, और उनके गुण और सुरक्षा खो जाएँगे।
+docx.compat.text-effects-title	उन्नत फ़ॉन्ट प्रभाव और OpenType सुविधाएँ
+docx.compat.text-effects-desc	OpenType सुविधाएँ और फ़ॉन्ट प्रभाव पुराने संस्करणों में समर्थित नहीं हैं और सामान्य टेक्स्ट के रूप में दिखेंगे।
+docx.compat.shape-effects-title	उन्नत आकार प्रभाव
+docx.compat.shape-effects-desc	आकार का परावर्तन, नरम किनारे और 3D प्रभाव पुराने संस्करणों में सरल या हटा दिए जाएँगे।
+_docx.title-value	शीर्षक: {value}
+_docx.author-value	लेखक: {value}
+_docx.subject-value	विषय: {value}
+_docx.keywords-value	कीवर्ड: {value}
+_docx.comments-value	टिप्पणियाँ: {value}
+_docx.category-value	श्रेणी: {value}
+_docx.manager-value	प्रबंधक: {value}
+_docx.company-value	कंपनी: {value}
+_docx.last-modified-by-value	अंतिम बार संशोधित करने वाला: {value}
+_docx.custom-properties-count	कस्टम गुण ({count})
+_docx.found-details	मिला: {details}
+_docx.count-comments-found	{count} टिप्पणियाँ मिलीं
+_docx.count-revisions-found	{count} ट्रैक किए गए परिवर्तन मिले
+_docx.count-headers-footers-found	{count} हेडर और फ़ुटर मिले
+_docx.count-hidden-text-found	{count} छिपे टेक्स्ट अंश मिले
+_docx.items	आइटम
+_docx.para-item	अनुच्छेद {para}
+docx.print-settings	छपाई सेटिंग…
+docx.print-panel.title	छपाई सेटिंग
+docx.print-panel.section.range	छपाई सीमा
+docx.print-panel.range.all	सभी पृष्ठ छापें
+docx.print-panel.range.current	वर्तमान पृष्ठ छापें
+docx.print-panel.range.selection	चयन छापें
+docx.print-panel.range.custom	कस्टम सीमा
+docx.print-panel.custom-placeholder	जैसे 1-3, 5, s2, p1s2-p3s2
+docx.print-panel.custom-hint	पृष्ठ संख्याएँ और/या अनुभाग संख्याएँ लिखें (जैसे 1-3, 5, s2, p1s2-p3s2)
+docx.print-panel.section.subset	पृष्ठ चयन
+docx.print-panel.subset.all	सीमा के सभी पृष्ठ
+docx.print-panel.subset.odd	केवल विषम पृष्ठ छापें
+docx.print-panel.subset.even	केवल सम पृष्ठ छापें
+docx.print-panel.section.copies-duplex	प्रतियाँ & डुप्लेक्स
+docx.print-panel.copies	प्रतियाँ
+docx.print-panel.collate	क्रम से लगाएँ (1,2,3  1,2,3)
+docx.print-panel.duplex.one-sided	एक तरफ़ छापें
+docx.print-panel.duplex.both-long	दोनों तरफ़ छापें (लंबा किनारा)
+docx.print-panel.duplex.both-short	दोनों तरफ़ छापें (छोटा किनारा)
+docx.print-panel.duplex.manual	दोनों तरफ़ मैन्युअल रूप से छापें
+docx.print-panel.section.nup	प्रति शीट पृष्ठ
+docx.print-panel.nup.1	प्रति शीट 1 पृष्ठ
+docx.print-panel.nup.2	प्रति शीट 2 पृष्ठ
+docx.print-panel.nup.4	प्रति शीट 4 पृष्ठ
+docx.print-panel.nup.6	प्रति शीट 6 पृष्ठ
+docx.print-panel.nup.8	प्रति शीट 8 पृष्ठ
+docx.print-panel.nup.16	प्रति शीट 16 पृष्ठ
+docx.print-panel.page-border	पृष्ठ बॉर्डर बनाएँ
+docx.print-panel.section.options	छपाई विकल्प
+docx.print-panel.summary	{total} में से {pages} पृष्ठ ({copies} प्रतियाँ)
+docx.print-panel.print	छापें
+docx.print-panel.no-pages-selected	छापने के लिए कोई पृष्ठ नहीं चुना गया।
+docx.print-panel.invalid-range-token	अमान्य पृष्ठ विनिर्देश: '{token}'
+docx.print-panel.section-not-found	निर्दिष्ट अनुभाग नहीं मिला: '{section}'
+docx.print-panel.page-in-section-not-found	अनुभाग {section} में पृष्ठ {page} नहीं मिला
+docx.print-panel.page-out-of-range	निर्दिष्ट पृष्ठ {page} सीमा से बाहर है (कुल {total} पृष्ठ)
+docx.reference.source-manager	स्रोत प्रबंधक…
+docx.source-manager.title	स्रोत प्रबंधक
+docx.source-manager.master-list	मास्टर सूची
+docx.source-manager.current-list	वर्तमान सूची
+docx.source-manager.copy-to-current	दस्तावेज़ में कॉपी करें
+docx.source-manager.copy-to-master	मास्टर में कॉपी करें
+docx.source-manager.new	नया…
+docx.source-manager.edit	संपादित करें…
+docx.source-manager.delete	हटाएँ
+docx.source-manager.insert-citation	उद्धरण सम्मिलित करें
+docx.source-manager.preview-title	पूर्वावलोकन
+docx.source-manager.citation-preview	उद्धरण
+docx.source-manager.bib-preview	संदर्भ सूची
+docx.source-manager.form.new-title	स्रोत बनाएँ
+docx.source-manager.form.edit-title	स्रोत संपादित करें
+docx.source-manager.form.tag	टैग नाम
+docx.source-manager.form.type	स्रोत का प्रकार
+docx.source-manager.form.author	लेखक
+docx.source-manager.form.title	शीर्षक
+docx.source-manager.form.year	वर्ष
+docx.source-manager.form.publisher	प्रकाशक
+docx.source-manager.form.city	शहर
+docx.source-manager.form.url	URL
+docx.source-manager.form.save	सहेजें
+docx.source-manager.filter-placeholder	खोजें (टैग, लेखक, शीर्षक)…
+docx.reference.source.type.book	पुस्तक
+docx.reference.source.type.book-section	पुस्तक का अनुभाग
+docx.reference.source.type.journal-article	जर्नल लेख
+docx.reference.source.type.report	रिपोर्ट
+docx.reference.source.type.website	वेबसाइट
+docx.reference.source.type.proceedings	सम्मेलन की कार्यवाही
+docx.reference.source.type.misc	विविध
+docx.review.spelling-grammar	वर्तनी & व्याकरण…
+docx.review.thesaurus	शब्दकोश (समानार्थी)…
+docx.thesaurus.title	समानार्थी शब्दकोश
+docx.thesaurus.search-placeholder	खोजने के लिए शब्द लिखें…
+docx.thesaurus.search-btn	खोजें
+docx.thesaurus.insert	सम्मिलित करें
+docx.thesaurus.insert-tooltip	चयनित टेक्स्ट को इस समानार्थी शब्द से बदलें
+docx.thesaurus.copy-tooltip	क्लिपबोर्ड पर कॉपी करें
+docx.thesaurus.lookup-tooltip	इस शब्द के समानार्थी शब्द खोजें
+docx.thesaurus.no-results	"{word}" के लिए कोई समानार्थी शब्द नहीं मिला।
+docx.thesaurus.hint	कोई और शब्द या मूल रूप से खोजें।
+docx.thesaurus.empty-prompt	दस्तावेज़ में शब्द चुनें या ऊपर शब्द लिखकर खोजें।
+docx.thesaurus.no-selection-error	बदलने के लिए कोई टेक्स्ट या शब्द चुना नहीं गया है।
+docx.thesaurus.replaced-msg	"{word}" से बदला गया।
+docx.thesaurus.copied-msg	"{word}" क्लिपबोर्ड पर कॉपी किया गया।
+docx.view.immersive-reader	इमर्सिव रीडर
+docx.immersive.title	इमर्सिव रीडर
+docx.immersive.close	✕ इमर्सिव रीडर बंद करें
+docx.immersive.column-width	कॉलम की चौड़ाई
+docx.immersive.width.very-narrow	बहुत संकीर्ण
+docx.immersive.width.narrow	संकीर्ण
+docx.immersive.width.moderate	मध्यम
+docx.immersive.width.wide	चौड़ा
+docx.immersive.page-color	पृष्ठ का रंग
+docx.immersive.color.none	कोई नहीं
+docx.immersive.color.sepia	सेपिया
+docx.immersive.color.inverse	उल्टा
+docx.immersive.color.soft-yellow	हल्का पीला
+docx.immersive.color.soft-blue	हल्का नीला
+docx.immersive.text-spacing	टेक्स्ट अंतराल
+docx.immersive.syllables	अक्षर-विभाजन
+docx.immersive.syllables-active	अक्षर-विभाजन चालू
+docx.immersive.line-focus	पंक्ति फ़ोकस
+docx.immersive.focus.off	कोई नहीं
+docx.immersive.focus.one-line	1 पंक्ति
+docx.immersive.focus.three-lines	3 पंक्तियाँ
+docx.immersive.focus.five-lines	5 पंक्तियाँ
+docx.immersive.focus.up	पिछली पंक्ति
+docx.immersive.focus.down	अगली पंक्ति
+docx.view.mini-toolbar	मिनी टूलबार
+docx.mini.grow-font	फ़ॉन्ट आकार बढ़ाएँ
+docx.mini.shrink-font	फ़ॉन्ट आकार घटाएँ
+docx.mini.bold	बोल्ड
+docx.mini.italic	इटैलिक
+docx.mini.underline	रेखांकन
+docx.mini.strikethrough	स्ट्राइकथ्रू
+docx.mini.highlight	टेक्स्ट हाइलाइट रंग
+docx.mini.font-color	फ़ॉन्ट रंग
+docx.mini.bullet	बुलेट
+docx.mini.numbered	क्रमांकन
+docx.mini.format-painter	फ़ॉर्मैट पेंटर
+docx.view.screentips	स्क्रीनटिप
+docx.view.screentips.show-descriptions	स्क्रीनटिप में सुविधा का विवरण दिखाएँ
+docx.view.screentips.dont-show-descriptions	स्क्रीनटिप में सुविधा का विवरण न दिखाएँ
+docx.view.screentips.dont-show	स्क्रीनटिप न दिखाएँ
+docx.tip.desc.bold	अपने टेक्स्ट को बोल्ड करें।
+docx.tip.desc.italic	अपने टेक्स्ट को इटैलिक करें।
+docx.tip.desc.underline	अपने टेक्स्ट को रेखांकित करें।
+docx.tip.desc.strikethrough	किसी चीज़ को आर-पार रेखा खींचकर काटें।
+docx.tip.desc.highlight	चमकीले रंग से हाइलाइट करके टेक्स्ट को उभारें।
+docx.tip.desc.font-color	अपने टेक्स्ट का रंग बदलें।
+docx.edit.drag-select	खींचना & चयन विकल्प
+docx.edit.drag-drop	खींचकर छोड़कर टेक्स्ट संपादन की अनुमति दें
+docx.edit.select-word	चयन करते समय पूरा शब्द स्वतः चुनें
+docx.file.repair	दस्तावेज़ खोलें और मरम्मत करें…
+docx.repair.title	दस्तावेज़ की मरम्मत करें
+docx.repair.desc	खराब Word दस्तावेज़ (.docx) के XML सिंटैक्स, गायब हिस्सों और दस्तावेज़ संरचना की स्वतः मरम्मत करता है।
+docx.repair.file-label	मरम्मत के लिए दस्तावेज़
+docx.repair.browse-btn	ब्राउज़ करें…
+docx.repair.prompt-file	खराब Word दस्तावेज़ चुनें
+docx.repair.mode-label	मरम्मत मोड
+docx.repair.mode-repair	खोलें और मरम्मत करें (मानक)
+docx.repair.mode-repair-desc	फ़ॉर्मैटिंग बनाए रखते हुए XML टैग का संतुलन ठीक करता है और गायब हिस्से फिर से बनाता है।
+docx.repair.mode-recover-text	किसी भी फ़ाइल से टेक्स्ट पुनर्प्राप्त करें
+docx.repair.mode-recover-text-desc	किसी भी खराब फ़ाइल से उपलब्ध सभी टेक्स्ट अंश और अनुच्छेद निकालकर पुनर्प्राप्त करता है।
+docx.repair.execute-btn	मरम्मत करें और खोलें
+docx.repair.success-msg	दस्तावेज़ की मरम्मत करके सफलतापूर्वक खोल दिया गया।
+docx.repair.error-no-file	मरम्मत के लिए फ़ाइल निर्दिष्ट करें।
+docx.repair.error-not-found	निर्दिष्ट फ़ाइल नहीं मिली।
+docx.repair.error-read	फ़ाइल पढ़ने में विफल
+docx.repair.error-failed	मरम्मत विफल
+docx.repair.close-btn	बंद करें
+docx.repair.show-report-btn	मरम्मत रिपोर्ट दिखाएँ
+docx.repair.banner-default	खराब दस्तावेज़ की मरम्मत करके खोल दिया गया।
+docx.repair.banner-tag	मरम्मत किया गया
+docx.repair.banner-advice	सामग्री जाँचें और नए फ़ाइल नाम से सहेजें।
+docx.repair.banner-close	खारिज करें
+docx.template.attach	टेम्पलेट और ऐड-इन…
+docx.template.title	टेम्पलेट और ऐड-इन
+docx.template.desc	शैलियाँ स्वचालित रूप से अद्यतन करने के लिए दस्तावेज़ टेम्पलेट जोड़ें।
+docx.template.current_status	वर्तमान टेम्पलेट
+docx.template.attached_file	संलग्न
+docx.template.normal_template	सामान्य टेम्पलेट (डिफ़ॉल्ट)
+docx.template.path_label	टेम्पलेट पथ (.dotx, .dotm, .docx)
+docx.template.path_placeholder	फ़ाइल पथ लिखें
+docx.template.apply	संलग्न करें
+docx.template.detach	अलग करें
+docx.template.link_styles	दस्तावेज़ शैलियाँ स्वचालित रूप से अद्यतन करें
+docx.template.link_styles_desc	खोलते समय टेम्पलेट से दस्तावेज़ शैलियाँ अद्यतन करें (w:linkStyles)
+docx.template.update_now	अभी शैलियाँ अद्यतन करें
+docx.template.update_now_desc	निर्दिष्ट टेम्पलेट फ़ाइल से नवीनतम शैलियाँ तुरंत आयात करें
+docx.template.attached	टेम्पलेट सफलतापूर्वक संलग्न किया गया
+docx.template.detached	टेम्पलेट सफलतापूर्वक अलग किया गया
+docx.template.updated	शैलियाँ सफलतापूर्वक अद्यतन की गईं
+docx.template.no_path	टेम्पलेट फ़ाइल पथ निर्दिष्ट करें
+docx.template.close	बंद करें
+docx.list.define-style	नई सूची शैली परिभाषित करें…
+docx.list.define-style.title	नई सूची शैली परिभाषित करें
+docx.list.define-style.name	नाम
+docx.list.define-style.name-placeholder	सूची शैली का नाम
+docx.list.define-style.level	संशोधित करने का स्तर
+docx.list.define-style.format	इस स्तर की संख्या शैली
+docx.list.define-style.prefix	उपसर्ग
+docx.list.define-style.suffix-text	प्रत्यय
+docx.list.define-style.start-at	इससे शुरू करें
+docx.list.define-style.align	संरेखण
+docx.list.define-style.follow-number	संख्या के बाद
+docx.list.define-style.indent-left	बायाँ इंडेंट
+docx.list.define-style.indent-hanging	लटकता इंडेंट
+docx.list.define-style.add	जोड़ें
+docx.list.define-style.cancel	रद्द करें
+docx.list.styles	सूची शैलियाँ
+docx.list.styles.empty	(कोई सूची शैली नहीं)
+docx.align.left	बाएँ
+docx.align.center	केंद्र
+docx.align.right	दाएँ
+docx.file.convert	संगतता मोड बदलें
+docx.file.convert.done	दस्तावेज़ नवीनतम प्रारूप (Word 2013-2024) में बदला गया
+docx.infobar.compat.title	[संगतता मोड]
+docx.infobar.compat.message	यह दस्तावेज़ संगतता मोड में है। सभी नई सुविधाएँ उपयोग करने के लिए वर्तमान प्रारूप में बदलें।
+docx.infobar.compat.convert	नवीनतम प्रारूप में बदलें
+docx.compat.current-mode	वर्तमान दस्तावेज़ प्रारूप
+docx.design.themes	थीम
+docx.design.themes.office	Office
+docx.design.themes.office_2013_2022	Office 2013 - 2022
+docx.design.themes.office_2007_2010	Office 2007 - 2010
+docx.design.themes.facet	फ़ेसेट
+docx.design.themes.gallery	गैलरी
+docx.design.themes.integral	इंटीग्रल
+docx.design.themes.ion	आयन
+docx.design.themes.organic	ऑर्गेनिक
+docx.design.themes.retrospect	रेट्रोस्पेक्ट
+docx.design.themes.slice	स्लाइस
+docx.design.themes.customize	थीम रंग और फ़ॉन्ट संपादित करें…
+docx.design.themes.applied	"{name}" थीम लागू की गई
+docx.design.theme-colors	रंग
+docx.design.theme-colors.office	Office
+docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
+docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
+docx.design.theme-colors.grayscale	ग्रेस्केल
+docx.design.theme-colors.blue_warm	नीला गर्म
+docx.design.theme-colors.blue	नीला
+docx.design.theme-colors.blue_green	नीला हरा
+docx.design.theme-colors.green	हरा
+docx.design.theme-colors.orange	नारंगी
+docx.design.theme-colors.red_orange	लाल नारंगी
+docx.design.theme-colors.violet	बैंगनी
+docx.design.theme-colors.aspect	एस्पेक्ट
+docx.design.theme-colors.median	मीडियन
+docx.design.theme-colors.customize	रंग अनुकूलित करें…
+docx.design.theme-colors.applied	"{name}" थीम रंग लागू किए गए
+docx.design.theme-colors.custom-applied	कस्टम थीम रंग और फ़ॉन्ट लागू किए गए
+docx.picture.edit-wrap-points	रैप बिंदु संपादित करें
+docx.picture.wrap-points.rect	आयत
+docx.picture.wrap-points.diamond	हीरा
+docx.picture.wrap-points.octagon	अष्टभुज
+docx.picture.wrap-points.inset	इनसेट
+docx.picture.wrap-points.reset	रैप बिंदु रीसेट करें
+docx.picture.wrap-points.add-vertex	शीर्ष जोड़ें
+docx.master-doc	मास्टर दस्तावेज़
+docx.master-doc.panel	मास्टर दस्तावेज़ & उप-दस्तावेज़…
+docx.master-doc.title	मास्टर दस्तावेज़ & उप-दस्तावेज़
+docx.master-doc.target-label	उप-दस्तावेज़ फ़ाइल पथ (.docx)
+docx.master-doc.insert	उप-दस्तावेज़ सम्मिलित करें
+docx.master-doc.create-from-heading	शीर्षक से उप-दस्तावेज़ बनाएँ
+docx.master-doc.toggle-expand	उप-दस्तावेज़ विस्तृत / संक्षिप्त करें
+docx.master-doc.lock	उप-दस्तावेज़ लॉक करें
+docx.master-doc.unlink	उप-दस्तावेज़ का लिंक हटाएँ (मास्टर में मर्ज करें)
+docx.master-doc.merge	आस-पास के उप-दस्तावेज़ मर्ज करें
+docx.master-doc.split	उप-दस्तावेज़ विभाजित करें
+docx.master-doc.empty	(कोई उप-दस्तावेज़ नहीं)
+docx.master-doc.collapsed-tag	[संक्षिप्त]
+docx.ink	ड्रॉ (इंक)
+docx.ink.panel	इंक एनोटेशन & ड्रॉइंग टूल…
+docx.ink.title	ड्रॉ (इंक)
+docx.ink.tools	ड्रॉइंग टूल
+docx.ink.pen	पेन
+docx.ink.pencil	पेंसिल
+docx.ink.highlighter	हाइलाइटर
+docx.ink.eraser	इरेज़र
+docx.ink.lasso	लैसो चयन
+docx.ink.draw-with-mouse	टच / माउस से ड्रॉ करें
+docx.ink.ink-to-shape	इंक को आकार में बदलें (स्वचालित)
+docx.ink.convert-now	चयनित इंक को आकार में बदलें
+docx.ink.ink-editor	इंक संपादक (इशारे)
+docx.ink.thickness	मोटाई
+docx.ink.color	पेन रंग
+docx.ink.effects	इंक प्रभाव
+docx.ink.effect.none	ठोस
+docx.ink.effect.rainbow	इंद्रधनुष
+docx.ink.effect.galaxy	गैलेक्सी
+docx.ink.effect.lava	लावा
+docx.ink.effect.ocean	महासागर
+docx.ink.effect.rosegold	रोज़ गोल्ड
+docx.ink.effect.gold	सुनहरा
+docx.ink.effect.silver	चाँदी
+docx.ink.effect.bronze	कांस्य
+docx.ink.actions	चयनित इंक क्रियाएँ
+docx.ink.select-all	सारा इंक चुनें
+docx.ink.erase-selected	चयनित इंक मिटाएँ
+docx.ink.erase-all	सारा इंक मिटाएँ
+docx.ink.status.drawn	इंक स्ट्रोक जोड़ा गया
+docx.ink.status.converted-shape	इंक को आकार में बदला गया
+docx.ink.status.erased	इंक मिटाया गया
+docx.ink.status.selected-count	{count} इंक स्ट्रोक चुने गए
+docx.ink.status.gesture-delete	इशारा: स्ट्राइकथ्रू से टेक्स्ट हटाया गया
+docx.ink.status.gesture-select	इशारा: गोले से टेक्स्ट चुना गया
+docx.ink.status.gesture-highlight	इशारा: टेक्स्ट हाइलाइट किया गया
+docx.ink.status.gesture-space	इशारा: स्पेस सम्मिलित किया गया
+docx.file.convert-format	दस्तावेज़ प्रारूप बदलें और निर्यात करें…
+docx.convert.title	दस्तावेज़ प्रारूप बदलें
+docx.convert.desc	Word 97-2003 (.doc), RTF, सादा टेक्स्ट, HTML या OpenDocument (.odt) में निर्यात करें, या इन प्रारूपों और PDF से आयात करें।
+docx.convert.format.doc	Word 97-2003 दस्तावेज़ (.doc)
+docx.convert.format.rtf	रिच टेक्स्ट फ़ॉर्मेट (.rtf)
+docx.convert.format.txt	सादा टेक्स्ट (.txt)
+docx.convert.format.html	वेब पेज (.html)
+docx.convert.format.odt	OpenDocument टेक्स्ट (.odt)
+docx.convert.format.md	Markdown दस्तावेज़ (.md)
+docx.convert.export-title	दूसरे प्रारूप में निर्यात करें
+docx.convert.export-path	आउटपुट फ़ाइल पथ
+docx.convert.export-btn	निर्यात करें
+docx.convert.import-title	बाहरी प्रारूप या PDF से आयात और रूपांतरण करें
+docx.convert.import-desc	स्रोत फ़ाइल पथ (.doc / .rtf / .txt / .html / .odt / .pdf)
+docx.convert.import-btn	बदलें और खोलें
+docx.convert.exported	दस्तावेज़ निर्यात किया गया
+docx.convert.imported	दस्तावेज़ आयात और रूपांतरित किया गया
+docx.convert.error-no-path	फ़ाइल पथ लिखें
+docx.convert.close	बंद करें
+docx.screen-reader	स्क्रीन रीडर नेविगेशन…
+docx.screen-reader.title	स्क्रीन रीडर नेविगेशन
+docx.screen-reader.current	वर्तमान कर्सर घोषणा
+docx.screen-reader.prev	पिछला लैंडमार्क
+docx.screen-reader.next	अगला लैंडमार्क
+docx.screen-reader.filter.all	सभी
+docx.screen-reader.filter.headings	शीर्षक
+docx.screen-reader.filter.tables	तालिकाएँ
+docx.screen-reader.filter.graphics	ग्राफ़िक
+docx.screen-reader.filter.links	लिंक
+docx.screen-reader.filter.lists	सूचियाँ
+docx.screen-reader.filter.comments	टिप्पणियाँ
+docx.screen-reader.filter.footnotes	फ़ुटनोट
+docx.screen-reader.filter.fields	फ़ील्ड
+docx.read-aloud	ज़ोर से पढ़ें…
+docx.read-aloud.title	ज़ोर से पढ़ें
+docx.read-aloud.speaking	अभी बोला जा रहा अनुच्छेद
+docx.read-aloud.prev	पिछला
+docx.read-aloud.next	अगला
+docx.read-aloud.play	चलाएँ
+docx.read-aloud.pause	रोकें
+docx.read-aloud.speed	पढ़ने की गति
+docx.read-aloud.voice	आवाज़ चुनें
+docx.read-aloud.voice.default	सिस्टम डिफ़ॉल्ट आवाज़
+docx.read-aloud.voice.kyoko	Kyoko (जापानी, महिला)
+docx.read-aloud.voice.otoya	Otoya (जापानी, पुरुष)
+docx.read-aloud.voice.samantha	Samantha (अंग्रेज़ी, महिला)
+docx.read-aloud.voice.alex	Alex (अंग्रेज़ी, पुरुष)
+docx.quick-parts.gallery.quick-parts	क्विक पार्ट्स
+docx.quick-parts.gallery.auto-text	स्वतः टेक्स्ट
+docx.quick-parts.gallery.custom	कस्टम
+docx.quick-parts.option.content-only	केवल सामग्री सम्मिलित करें
+docx.quick-parts.option.paragraph	सामग्री को अपने अनुच्छेद में सम्मिलित करें
+docx.quick-parts.option.page	सामग्री को अपने पृष्ठ पर सम्मिलित करें
+docx.quick-parts.scope.global	सभी दस्तावेज़
+docx.quick-parts.scope.document	यह दस्तावेज़
+docx.quick-parts.default-category	सामान्य
+docx.quick-parts.default-name	नया बिल्डिंग ब्लॉक
+docx.quick-parts.name-required	नाम लिखें।
+docx.quick-parts.registered	बिल्डिंग ब्लॉक "{name}" सहेजा गया।
+docx.quick-parts.inserted	बिल्डिंग ब्लॉक "{name}" सम्मिलित किया गया।
+docx.quick-parts.deleted	बिल्डिंग ब्लॉक "{name}" हटाया गया।
+docx.quick-parts.save-title	नया बिल्डिंग ब्लॉक बनाएँ
+docx.quick-parts.field.page	PAGE (पृष्ठ संख्या)
+docx.quick-parts.field.numpages	NUMPAGES (कुल पृष्ठ)
+docx.quick-parts.field.filename	FILENAME (फ़ाइल नाम)
+docx.quick-parts.field.autotext	AUTOTEXT (स्वतः टेक्स्ट)
+docx.quick-parts.field.date	DATE (आज की तारीख)
+docx.quick-parts.field.time	TIME (वर्तमान समय)
+docx.source-manager.added-current	"{tag}" वर्तमान दस्तावेज़ में जोड़ा गया।
+docx.source-manager.saved-master	"{tag}" मास्टर सूची में सहेजा गया।
+docx.source-manager.deleted-master	"{tag}" मास्टर सूची से हटाया गया।
+docx.source-manager.deleted-current	"{tag}" वर्तमान दस्तावेज़ से हटाया गया।
+docx.source-manager.tag-placeholder	टैग (जैसे Smith2024)
+docx.source-manager.author-placeholder	लेखक (जैसे John Smith)
+docx.source-manager.title-placeholder	शीर्षक
+docx.source-manager.year-placeholder	वर्ष (जैसे 2024)
+docx.source-manager.publisher-placeholder	प्रकाशक
+docx.source-manager.city-placeholder	शहर (जैसे Tokyo)
+docx.source-manager.tag-required	टैग नाम लिखें।
+docx.source-manager.saved-master2	"{tag}" मास्टर सूची में सहेजा गया।
+docx.source-manager.saved-current	"{tag}" वर्तमान दस्तावेज़ में सहेजा गया।
+docx.source-manager.citation-inserted	उद्धरण "{tag}" सम्मिलित किया गया।
+docx.list-style.default-name	कस्टम सूची
+docx.print-panel.range.no-selection	कोई चयन नहीं
+docx.print-panel.pages-of-total	{total} पृष्ठों में से
+docx.template.parse-error	पार्स त्रुटि: {error}
+docx.template.no-word-data	टेम्पलेट में Word दस्तावेज़ का डेटा नहीं है।
+docx.template.no-document	कोई दस्तावेज़ खुला नहीं है।
+docx.template.updated-count	{title} ({n})
+docx.view.view-mode	देखने का मोड
+docx.color-panel.text-color	फ़ॉन्ट रंग
+
+docx.ruler.horizontal	क्षैतिज रूलर
+docx.compress.target	लक्ष्य
+docx.compress.entire-file	पूरी फ़ाइल
+docx.compress.selected-picture	चयनित चित्र
+docx.paragraph-panel.line-type	पंक्ति अंतराल का प्रकार
+docx.tab-panel.registered-stops	पंजीकृत टैब स्टॉप
+docx.tab-panel.no-stops	स्थिति लिखें और टैब स्टॉप जोड़ने के लिए सेट चुनें
+color.editor.palette	पैलेट
+color.editor.current	वर्तमान रंग
+color.editor.previous	पिछला रंग
+color.editor.hue	रंग-छटा (Hue)
+color.editor.saturation	संतृप्ति
+color.editor.brightness	चमक
+color.editor.red	लाल
+color.editor.green	हरा
+color.editor.blue	नीला
+
+docx.tab-panel.operation-help	सेट स्थिति, संरेखण और लीडर को एक साथ पंजीकृत करता है, और उसी स्थिति का कोई भी स्टॉप बदल देता है। पंक्ति चुनकर साफ़ करें से उसे हटाएँ। लागू करें सूची को दस्तावेज़ में सहेजता है।
+merge.flow.title	मर्ज किए दस्तावेज़ बनाएँ
+merge.flow.recipients	प्राप्तकर्ता
+merge.flow.compose	लिखें
+merge.flow.preview	पूर्वावलोकन
+merge.flow.output	आउटपुट
+merge.flow.start-title	प्राप्तकर्ता तैयार करें
+merge.flow.start-help	सूची के हर प्राप्तकर्ता के लिए व्यक्तिगत दस्तावेज़ बनाएँ।
+merge.flow.load	प्राप्तकर्ता फ़ाइल लोड करें…
+merge.flow.formats	फ़ॉर्मैट: XLSX, CSV, TSV, XLS, XLSM
+merge.flow.equation	प्राप्तकर्ता सूची + यह दस्तावेज़ → व्यक्तिगत पत्र
+merge.flow.edit-recipients	प्राप्तकर्ता संपादित करें…
+merge.flow.count	{n} चयनित / कुल {total}
+merge.flow.target-count	{n} प्राप्तकर्ता चुने गए
+merge.flow.new-list	प्राप्तकर्ता सूची बनाएँ…
+merge.flow.name	नाम
+merge.flow.company	कंपनी
+merge.flow.address	पता
+merge.flow.compose-title	दस्तावेज़ में फ़ील्ड सम्मिलित करें
+merge.flow.compose-help	दस्तावेज़ में सम्मिलन बिंदु पर क्लिक करें, फिर नीचे से फ़ील्ड चुनें।
+merge.flow.advanced	पता, अभिवादन और शर्तें
+merge.flow.condition	सशर्त टेक्स्ट सम्मिलित करें…
+merge.flow.preview-title	परिणाम जाँचें
+merge.flow.preview-help	व्यक्तिगत दस्तावेज़ जाँचने के लिए प्राप्तकर्ता बदलें।
+merge.flow.fields	फ़ील्ड
+merge.flow.result	परिणाम
+merge.flow.output-title	बनाएँ या छापें
+merge.flow.output-help	आउटपुट का तरीका चुनें, फिर शामिल किए जाने वाले प्राप्तकर्ता सेट करें।
+merge.flow.document	दस्तावेज़ बनाएँ
+merge.flow.pdf	PDF के रूप में सहेजें
+merge.flow.print	छापें
+merge.flow.back	वापस
+merge.flow.next-compose	लिखें
+merge.flow.next-preview	जाँचें
+merge.flow.next-output	आउटपुट
+merge.flow.settings	आउटपुट सेटिंग
+merge.flow.recipient-help	चिह्नित प्राप्तकर्ता शामिल होंगे। क्रम बदलने के लिए तीन पंक्तियों वाले हैंडल को खींचें।
+merge.flow.filter	प्राप्तकर्ता फ़िल्टर करें…
+merge.flow.columns	कॉलम संपादित करें…
+merge.flow.confirm-recipients	ठीक है
+merge.flow.import-title	प्राप्तकर्ता फ़ाइल जाँचें
+merge.flow.import-help	शीट और हेडर पंक्ति जाँचें। पूर्वावलोकन में पहले पाँच रिकॉर्ड दिखते हैं।
+merge.flow.sheet	आयात की जाने वाली शीट
+merge.flow.header	पहली पंक्ति को कॉलम के नाम के रूप में उपयोग करें
+merge.flow.import-confirm	आयात करें
+merge.flow.columns-help	कॉलम जोड़ें या हटाएँ। दस्तावेज़ में पहले से सम्मिलित फ़ील्ड नहीं बदलेंगे।
+merge.flow.recipient-draft	प्राप्तकर्ता सूची की पुष्टि करने पर बदलाव सहेजे जाते हैं।
+merge.flow.filter-help	पूरे मिलान के लिए कॉलम=मान, आंशिक मिलान के लिए कॉलम~मान लिखें। साफ़ करने के लिए खाली छोड़ें।
+merge.flow.condition-help	फ़ील्ड मान के अनुसार अलग टेक्स्ट सम्मिलित करें।
+merge.flow.condition-field	जाँचने का फ़ील्ड
+merge.flow.equals	जब मान बराबर हो
+merge.flow.yes	मेल खाने पर टेक्स्ट
+merge.flow.no	अन्यथा टेक्स्ट
+merge.flow.kind-help	दस्तावेज़ का प्रकार चुनें। लिफ़ाफ़े और लेबल दस्तावेज़ का लेआउट भी बदलते हैं।
+merge.flow.combine	दस्तावेज़ समूहन
+merge.flow.one-file	एक फ़ाइल में मिलाएँ
+merge.flow.separate-file	हर प्राप्तकर्ता के लिए एक फ़ाइल बनाएँ
+merge.flow.output-location	अगले संवाद में सहेजने का स्थान या प्रिंटर चुनें।
+merge.flow.column-number	कॉलम {n}
+merge.flow.data	डेटा
+merge.flow.unsupported	XLSX, CSV, TSV, XLS या XLSM प्राप्तकर्ता फ़ाइल चुनें।
+merge.flow.invalid-data	कॉलम के नाम अलग और खाली न हों, और कम से कम एक प्राप्तकर्ता हो।
+merge.flow.filter-simple-help	फ़ील्ड और तुलना चुनें, फिर मान लिखें। साफ़ करने के लिए खाली छोड़ें।
+merge.flow.contains	इसमें हो
+merge.flow.exact	बराबर हो
+merge.flow.filter-value	मिलाने वाला मान
+merge.review.fields-list	सम्मिलित करने वाले मर्ज फ़ील्ड
+merge.review.row-number	प्राप्तकर्ता {n}
+merge.review.no-issues	कोई मर्ज फ़ील्ड समस्या नहीं मिली।
+merge.review.issue-count	{n} आइटम जाँच माँगते हैं
+merge.review.empty-field	{name}: {field} खाली है
+merge.review.missing-field	फ़ील्ड “{field}” प्राप्तकर्ता सूची में नहीं है
+merge.review.more-issues	और खाली फ़ील्ड बचे हैं। प्राप्तकर्ता सूची जाँचें।
+merge.review.continue-empty	खाली फ़ील्ड के साथ आउटपुट करें
+merge.review.fix-missing	दस्तावेज़ देखने और फ़ील्ड या प्राप्तकर्ता सूची सुधारने के लिए कोई आइटम चुनें।
+merge.review.actual-output	यह आउटपुट: {n} प्राप्तकर्ता
+merge.review.more-recipients	और {n} अन्य
+merge.review.invalid-range	चुनी गई प्राप्तकर्ता सूची के भीतर मान्य आरंभ और अंत स्थिति लिखें।
+merge.review.output-range	आउटपुट के प्राप्तकर्ता (लक्ष्य सूची में स्थितियाँ)
+merge.review.current-recipient	वर्तमान प्राप्तकर्ता: {name}
+merge.review.all-view	सभी दिखाएँ
+merge.review.targets-view	केवल लक्ष्य
+merge.review.filtered-out	फ़िल्टर से बाहर
+merge.review.included	शामिल
+merge.review.excluded	बाहर
+merge.review.target	लक्ष्य
+merge.review.edit-row	इस प्राप्तकर्ता को संपादित करें
+merge.review.delete-row	इस प्राप्तकर्ता को हटाएँ
+merge.review.move-up	प्राप्तकर्ता ऊपर ले जाएँ
+merge.review.move-down	प्राप्तकर्ता नीचे ले जाएँ
+merge.review.drag-row	प्राप्तकर्ताओं का क्रम बदलने के लिए खींचें
+merge.review.recipient-help	चिह्नित प्राप्तकर्ता आउटपुट होंगे। फ़िल्टर की शर्तों से बाहर हुए प्राप्तकर्ता वापस लाने के लिए फ़िल्टर साफ़ करें।
+merge.review.recipients-title	प्राप्तकर्ता सूची संपादित करें
+merge.review.clear-filter	फ़िल्टर साफ़ करें
+merge.review.list-counts	दिखाए {shown} · लक्ष्य {target} · कुल {total}
+merge.review.select-visible	दिखाए गए प्राप्तकर्ता शामिल करें
+merge.review.clear-visible	दिखाए गए लक्ष्य बाहर करें
+merge.review.header-row	आयात सीमा की पहली पंक्ति को हेडर के रूप में उपयोग करें
+merge.review.import-advanced	सीमा और हेडर बदलें…
+merge.review.import-range-help	पंक्तियाँ और कॉलम स्रोत में 1 से शुरू होने वाली स्थिति से गिने जाते हैं। पूर्वावलोकन अद्यतन करने के लिए सीमा लागू करें।
+merge.review.start-row	पहली पंक्ति
+merge.review.end-row	अंतिम पंक्ति
+merge.review.start-column	पहला कॉलम
+merge.review.end-column	अंतिम कॉलम
+merge.review.apply-range	सीमा लागू करें
+merge.review.rename-headers	हेडर के नाम संपादित करें
+merge.review.invalid-headers	खाली या दोहरे हेडर नाम सुधारें।
+merge.review.invalid-import-range	फ़ाइल के भीतर मान्य पंक्ति और कॉलम सीमा लिखें।
+merge.review.save-list	प्राप्तकर्ता सूची XLSX के रूप में सहेजें…
+merge.review.copy-help	आप आयात की गई प्रति संपादित कर रहे हैं। स्रोत फ़ाइल नहीं बदली गई है।
+merge.review.resume-help	संपादित प्राप्तकर्ता XLSX के रूप में सहेजें और अगली बार वही लोड करें। सभी पंक्ति के मान सहेजे जाते हैं; फ़िल्टर और शामिल करने के चयन नहीं।
+merge.review.list-saved	प्राप्तकर्ता सूची XLSX के रूप में सहेजी गई।
+merge.review.kind-help	दस्तावेज़ का प्रकार चुनें। लिफ़ाफ़े और लेबल वर्तमान दस्तावेज़ की मुख्य सामग्री बदल देते हैं।
+merge.review.replace-warning	इससे वर्तमान मुख्य सामग्री पूरी तरह हटकर लिफ़ाफ़े या लेबल का लेआउट बन जाएगी। यह केवल कागज़ का आकार नहीं बदलता। लागू करने के बाद पूर्ववत कर सकते हैं।
+merge.review.replace-ack	वर्तमान दस्तावेज़ की मुख्य सामग्री बदलें
+merge.review.replace-action	सामग्री बदलें और लागू करें
+merge.review.resume-short	प्राप्तकर्ता दस्तावेज़ में संग्रहीत नहीं होते। बाद में जारी रखने के लिए XLSX के रूप में सहेजें और लोड करें।
+merge.review.select-all-header	दिखाए गए सभी प्राप्तकर्ता चुनें
+
+docx.list.define-style.text-example	उदाहरण के लिए, उपसर्ग Chapter और प्रत्यय : से Chapter 1:, Chapter 2: आदि बनते हैं।
+
+shape.effects.basic	मूल
+shape.effects.decoration	सजावट
+shape.effects.gradient-angle	कोण
+shape.effects.stop-position	स्टॉप स्थिति
+shape.effects.stop-color	स्टॉप रंग
+shape.effects.shadow-color	रंग
+shape.effects.shadow-transparency	पारदर्शिता
+shape.effects.shadow-size	आकार
+shape.effects.shadow-blur	धुंधलापन
+shape.effects.shadow-angle	कोण
+shape.effects.shadow-distance	दूरी
+shape.effects.glow-color	रंग
+shape.effects.glow-transparency	पारदर्शिता
+shape.effects.glow-size	आकार
+shape.effects.soft-size	चौड़ाई
+shape.effects.reflection-transparency	पारदर्शिता
+shape.effects.reflection-size	आकार
+shape.effects.reflection-blur	धुंधलापन
+shape.effects.reflection-distance	दूरी
+shape.effects.remove-stop	स्टॉप हटाएँ
+shape.effects.enable-0	ग्रेडिएंट चालू करें
+shape.effects.enable-1	छाया चालू करें
+shape.effects.enable-2	चमक चालू करें
+shape.effects.enable-3	नरम किनारे चालू करें
+shape.effects.enable-4	परावर्तन चालू करें
+
+docx.find.replace-next	वर्तमान मिलान बदलें और अगला खोजें
+docx.quick-parts.tab.parts	भाग
+docx.quick-parts.tab.properties	गुण
+docx.quick-parts.tab.fields	फ़ील्ड
+docx.selection-pane.object-number	ऑब्जेक्ट {number}
+docx.selection-pane.object-name	ऑब्जेक्ट
+
+docx.fit-text.title	टेक्स्ट फ़िट करें
+docx.fit-text.width	चौड़ाई
+docx.fit-text.characters	अक्षर
+docx.fit-text.no-selection	कोई चयन नहीं है। कुछ टेक्स्ट चुनकर फिर से कोशिश करें।
+docx.align.distribute-line	वितरित (पंक्ति)
+docx.tate-chu-yoko.fit-line	पंक्ति में फ़िट करें
+_docx.tab-leader-hyphen	हाइफ़न
+_docx.tab-leader-underscore	अंडरस्कोर
+_docx.tab-leader-heavy	मोटी रेखा
+_docx.tab-leader-middle-dot	मध्य बिंदु
+_docx.tab-bar	बार
+_docx.tab-num	सूची
+docx.marks.page-break	पृष्ठ विराम
+docx.marks.column-break	कॉलम विराम
+docx.header-footer.close	हेडर और फ़ुटर बंद करें
+docx.view.marks.optional-hyphens	वैकल्पिक हाइफ़न
+docx.view.marks.anchors	ऑब्जेक्ट एंकर
+docx.page-setup.tab-other	लेआउट
+docx.page-setup.columns	कॉलम
+docx.page-setup.columns-unit	कॉलम
+docx.page-setup.grid-spec	ग्रिड
+docx.page-setup.grid-default	कोई ग्रिड नहीं
+docx.page-setup.grid-lines	केवल पंक्ति ग्रिड निर्दिष्ट करें
+docx.page-setup.grid-lines-chars	पंक्ति और वर्ण ग्रिड निर्दिष्ट करें
+docx.page-setup.grid-snap	पांडुलिपि कागज़ (वर्णों पर स्नैप)
+docx.page-setup.orientation	अभिविन्यास
+docx.page-setup.paper-kind	कागज़ का आकार
+docx.page-setup.paper-a5	A5 (148 x 210 mm)
+docx.page-setup.paper-b4	B4 (257 x 364 mm)
+docx.page-setup.paper-legal	लीगल (8.5 x 14 इंच)
+docx.page-setup.paper-custom	कस्टम
+docx.page-setup.apply-to	इस पर लागू करें
+docx.page-setup.apply-all	पूरा दस्तावेज़
+docx.page-setup.apply-section	यह अनुभाग
+docx.page-setup.bad-columns	1 से 12 के बीच कॉलम की पूर्ण संख्या लिखें।
+docx.page-setup.bad-char-pitch	0 से बड़ा वर्ण पिच लिखें।
+docx.page-setup.genko-style	पांडुलिपि कागज़ शैली
+docx.page-setup.genko-none	कोई पांडुलिपि कागज़ नहीं
+docx.page-setup.genko-grid	वर्गों वाला पांडुलिपि कागज़
+docx.page-setup.genko-underline	रेखाओं वाला पांडुलिपि कागज़
+docx.page-setup.genko-frame	बाहरी फ़्रेम वाला पांडुलिपि कागज़
+docx.page-setup.genko-color	रेखा का रंग
+docx.page-setup.genko-color-green	हरा
+docx.page-setup.genko-color-black	काला
+docx.page-setup.genko-color-red	लाल
+docx.page-setup.genko-color-blue	नीला
+docx.page-setup.genko-color-gray	ग्रे
+docx.font-panel.nothing-changed	लागू करने के लिए कोई बदलाव नहीं।
+docx.paragraph-panel.nothing-changed	लागू करने के लिए कोई बदलाव नहीं।
+docx.edit-blocked.protected	दस्तावेज़ सुरक्षित है (या अंतिम/केवल-पठन के रूप में चिह्नित है), इसलिए यह बदलाव नहीं किया जा सकता।
+docx.style-panel.east-asian-font	पूर्वी एशियाई
+docx.style-panel.latin-font	लैटिन
+docx.style-panel.theme-body-latin	+मुख्य टेक्स्ट
+docx.style-panel.theme-heading-latin	+शीर्षक
+docx.style-panel.theme-body-east-asian	+मुख्य टेक्स्ट (एशियाई)
+docx.style-panel.theme-heading-east-asian	+शीर्षक (एशियाई)
+docx.odt-unkept.headers	हेडर और फ़ूटर
+docx.odt-unkept.notes	फ़ुटनोट और एंडनोट
+docx.odt-unkept.comments	टिप्पणियाँ
+docx.odt-unkept.shapes	आकृतियाँ और टेक्स्ट बॉक्स
+docx.odt-unkept.layout	पृष्ठ सेटअप, अनुच्छेद इंडेंट और अंतर, क्रमांकन, तालिका की सीमाएँ और चौड़ाई
+docx.odt-unkept.controls	फ़ॉर्म और सामग्री नियंत्रण (चेक बॉक्स, ड्रॉप-डाउन सूचियाँ आदि; जो वे दिखाते हैं वह पाठ के रूप में रहता है)
+docx.odt-unkept.table-styles	तालिका शैलियाँ (शीर्ष पंक्तियों और पट्टियों का स्वरूप; तालिकाएँ अपना रूप बनाए रखती हैं)

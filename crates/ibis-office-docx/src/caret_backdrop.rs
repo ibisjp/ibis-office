@@ -24,6 +24,7 @@ fn cell_fill(c: &FlowCell) -> Option<Rgb> {
 }
 
 /// The fills of the cells around the paragraph `id` in `blocks` (innermost first), and the paragraph's own; `None` if it is not here.
+// limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
 fn find(blocks: &[Block], id: u32, out: &mut Vec<Option<Rgb>>) -> bool {
     for block in blocks {
         match block {

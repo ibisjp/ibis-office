@@ -69,6 +69,9 @@ impl ShownNumber {
     }
 }
 
+/// The field a `ShownNumber` or a `ShownText` makes (its type, for the code that holds one without making it).
+pub type Field = Entity<InputState>;
+
 /// A text a panel shows in a field (a colour code, a name): the text of the objects, or empty when they differ.
 #[derive(Clone, Debug)]
 pub struct ShownText {
@@ -130,7 +133,7 @@ mod tests {
     /// The (field unit, model units per field unit, digits) of the panels that use it: a point shown with one digit (glow,
     /// shadow), a centimetre with two (internal margins), a degree with one (a shadow's angle).
     fn cases() -> [(f64, SpinnerSpec, i64); 3] {
-        [(12_700., SpinnerSpec::new(1.0).decimals(1), 2_147_483_647), (360_000., SpinnerSpec::new(0.1).min(0.0).decimals(2), 2_147_483_647), (60_000., SpinnerSpec::new(1.0).decimals(1), 21_599_999)]
+        [(12_700., SpinnerSpec::new(1.0, 5).decimals(1), 2_147_483_647), (360_000., SpinnerSpec::new(0.1, 6).min(0.0).decimals(2), 2_147_483_647), (60_000., SpinnerSpec::new(1.0, 5).decimals(1), 21_599_999)]
     }
 
     /// The property: showing a value and confirming the field without an edit gives the same value back, for any value.
@@ -163,7 +166,7 @@ mod tests {
     /// An edit is the typed number, rounded once to the model's unit; typing the shown text again is not an edit.
     #[::core::prelude::v1::test]
     fn an_edit_is_the_typed_number() {
-        let shown = ShownNumber::one(64_008, 12_700., SpinnerSpec::new(1.0).decimals(1));
+        let shown = ShownNumber::one(64_008, 12_700., SpinnerSpec::new(1.0, 5).decimals(1));
         assert_eq!(shown.resolve("6"), Typed::Value(76_200.));
         assert_eq!(shown.resolve("5.04"), Typed::Value(64_008.));
         assert_eq!(shown.resolve("5.5"), Typed::Value(69_850.));
@@ -175,7 +178,7 @@ mod tests {
     /// Objects that differ: an empty field that is left alone writes nothing; a typed number is the value.
     #[::core::prelude::v1::test]
     fn a_mixed_field_is_empty_and_writes_only_when_typed() {
-        let shown = ShownNumber::new(Shown::Mixed, 12_700., SpinnerSpec::new(1.0).decimals(1));
+        let shown = ShownNumber::new(Shown::Mixed, 12_700., SpinnerSpec::new(1.0, 5).decimals(1));
         assert_eq!(shown.text(), "");
         assert_eq!(shown.resolve(""), Typed::Untouched);
         assert_eq!(shown.resolve("  "), Typed::Untouched);

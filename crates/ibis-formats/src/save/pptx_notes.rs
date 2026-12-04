@@ -169,13 +169,20 @@ fn paragraph_text(doc: &XmlDocument, p: ibis_ooxml::NodeId) -> String {
 /// is never kept).
 fn align(old: &[String], lines: &[&str]) -> Vec<Option<usize>> {
     let (n, m) = (old.len(), lines.len());
+    // A table that grows with the product of the two lengths is not made past 16 Mi cells: nothing is kept then (all paragraphs are written anew).
+    if n.saturating_mul(m) > (16 << 20) {
+        // limit-ok: one for each line given (in memory)
+        return vec![None; m];
+    }
     let same = |i: usize, j: usize| old[i] == lines[j] && !old[i].contains('\n');
+    // limit-ok: n * m is at most 16 Mi (checked above)
     let mut table = vec![vec![0usize; m + 1]; n + 1];
     for i in (0..n).rev() {
         for j in (0..m).rev() {
             table[i][j] = if same(i, j) { table[i + 1][j + 1] + 1 } else { table[i + 1][j].max(table[i][j + 1]) };
         }
     }
+    // limit-ok: one for each line given (in memory)
     let mut kept = vec![None; m];
     let (mut i, mut j) = (0, 0);
     while i < n && j < m {

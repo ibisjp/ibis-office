@@ -2922,6 +2922,23 @@ xlsx.hf.back-to-page-setup	ページ設定に戻る
 xlsx.validation.list-needs-extension	この設定は Excel にない機能です（Excel では入力規則が働きません）。使いますか？
 xlsx.design-mode.close	デザイン モードを閉じる
 xlsx.sheet.delete-ask	シートを削除してよろしいですか？
+xlsx.grid.menu-insert-columns	列を挿入…
+xlsx.grid.menu-insert-rows	行を挿入…
+xlsx.grid.menu-shrink-columns	空の列を縮める
+xlsx.grid.menu-shrink-rows	空の行を縮める
+xlsx.grid.insert-above-n	上に行を挿入…
+xlsx.grid.insert-below-n	下に行を挿入…
+xlsx.grid.insert-left-n	左に列を挿入…
+xlsx.grid.insert-right-n	右に列を挿入…
+xlsx.grid.add-columns-title	列を挿入
+xlsx.grid.add-columns-message	追加する列の数（1〜{max}）：
+xlsx.grid.add-rows-title	行を挿入
+xlsx.grid.add-rows-message	追加する行の数（1〜{max}）：
+xlsx.grid.plus-column	列を追加（右クリック：複数）
+xlsx.grid.plus-row	行を追加（右クリック：複数）
+xlsx.grid.at-limit-columns	グリッドはこれ以上列を増やせません。
+xlsx.grid.at-limit-rows	グリッドはこれ以上行を増やせません。
+xlsx.grid.paste-trimmed	貼り付けが最大のグリッド（{columns} 列 × {rows} 行）より大きいため、その外側は貼り付けませんでした。
 xlsx.machine-readability-check	デジタル庁: 機械可読性チェック…
 xlsx.machine.title	機械可読性
 xlsx.machine.desc	デジタル庁の「{rule}」に対応しているかを検査します。 {tool} ver.{version} 相当です。
@@ -3037,3 +3054,73 @@ query.json-no-arrays	取り込める JSON 配列がありません
 xlsx.query-from-delimited	CSV／TSV クエリ
 query.delimited-headers	先頭行を列名にする
 xlsx.query-from-parquet-folder	Parquet フォルダから
+xlsx.query-from-sql	複数のファイルを SQL で集計…
+query.sql-inputs	入力するファイル
+query.sql-no-inputs	ファイルを追加してください
+query.sql-add-file	ファイルを追加…
+query.sql-sql	SQL（SELECT を 1 つ。入力の名前をテーブル名として使います）
+query.sql-check	チェック（任意）
+query.sql-check-note	数を 1 つ返す SELECT を書きます。上限を超えると読み込まれません（例：結合できなかった行の数）。
+query.sql-check-max	上限
+query.sql-run	実行
+query.sql-bad-alias	「{alias}」はテーブル名にできません（英数字と _ だけ、先頭は数字以外）
+query.sql-alias-twice	入力の名前「{alias}」が重なっています
+query.sql-bad-max	上限は整数で入力してください
+query.sql-unknown-file	「{name}」は読み込めない種類のファイルです
+query.sql-web-csv-only	ブラウザー版では、SQL に使えるのは CSV と TSV のファイルだけです（ほかの種類はデスクトップ版で）
+query.sql-too-many	入力は {max} 個までです
+query.sql-file-missing	「{alias}」のファイル「{name}」が選ばれていません
+query.sql-check-over	チェック「{name}」が上限を超えました：{value}（上限 {max}）。読み込みません。
+query.refreshed-change	{name} を更新しました（{before} 行 → {rows} 行）。
+xlsx.refresh-sql-queries	SQL のクエリをすべて更新…
+query.sql-none	このブックには SQL のクエリがありません
+query.sql-refreshed-all	SQL のクエリを更新しました：{done} 件、更新できなかったもの：{failed} 件。
+xlsx.cell-style.normal	標準
+xlsx.cell-style.bad	悪い
+xlsx.cell-style.good	良い
+xlsx.cell-style.neutral	どちらでもない
+xlsx.cell-style.calculation	計算
+xlsx.cell-style.checkCell	チェック セル
+xlsx.cell-style.explanatoryText	説明文
+xlsx.cell-style.input	入力
+xlsx.cell-style.linkedCell	リンク セル
+xlsx.cell-style.note	メモ
+xlsx.cell-style.output	出力
+xlsx.cell-style.warningText	警告文
+xlsx.cell-style.title	タイトル
+xlsx.cell-style.heading1	見出し 1
+xlsx.cell-style.heading2	見出し 2
+xlsx.cell-style.heading3	見出し 3
+xlsx.cell-style.heading4	見出し 4
+xlsx.cell-style.total	集計
+xlsx.cell-style.accent1pct20	20% - アクセント 1
+xlsx.cell-style.accent2pct20	20% - アクセント 2
+xlsx.cell-style.accent3pct20	20% - アクセント 3
+xlsx.cell-style.accent4pct20	20% - アクセント 4
+xlsx.cell-style.accent5pct20	20% - アクセント 5
+xlsx.cell-style.accent6pct20	20% - アクセント 6
+xlsx.cell-style.accent1pct40	40% - アクセント 1
+xlsx.cell-style.accent2pct40	40% - アクセント 2
+xlsx.cell-style.accent3pct40	40% - アクセント 3
+xlsx.cell-style.accent4pct40	40% - アクセント 4
+xlsx.cell-style.accent5pct40	40% - アクセント 5
+xlsx.cell-style.accent6pct40	40% - アクセント 6
+xlsx.cell-style.accent1pct60	60% - アクセント 1
+xlsx.cell-style.accent2pct60	60% - アクセント 2
+xlsx.cell-style.accent3pct60	60% - アクセント 3
+xlsx.cell-style.accent4pct60	60% - アクセント 4
+xlsx.cell-style.accent5pct60	60% - アクセント 5
+xlsx.cell-style.accent6pct60	60% - アクセント 6
+xlsx.cell-style.accent1	アクセント 1
+xlsx.cell-style.accent2	アクセント 2
+xlsx.cell-style.accent3	アクセント 3
+xlsx.cell-style.accent4	アクセント 4
+xlsx.cell-style.accent5	アクセント 5
+xlsx.cell-style.accent6	アクセント 6
+xlsx.cell-style.comma	桁区切り
+xlsx.cell-style.comma0	桁区切り [0]
+xlsx.cell-style.currency	通貨
+xlsx.cell-style.currency0	通貨 [0]
+xlsx.cell-style.percent	パーセント
+docname.sheet	Sheet{n}
+docname.series	系列{n}

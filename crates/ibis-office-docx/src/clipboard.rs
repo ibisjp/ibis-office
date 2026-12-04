@@ -8,7 +8,7 @@ use std::{cell::RefCell, collections::BTreeMap, sync::Arc};
 use gpui_kit::*;
 use ibis_doc_model::{Block, FlowCommand, FlowParagraph, FlowPos, FlowRunKind, FlowRun, Link, RunFormat, InsertFormat};
 use ibis_doc_model::flow_command::{self, Container};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[derive(Clone)]
@@ -25,7 +25,7 @@ thread_local! {
 static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
 #[ibis_office_macros::editor_ext(Clipboard)]
-impl SlideEditor {
+impl BaseEditor {
     /// Resolve text properties before crossing a document boundary, including
     /// colour, highlight and URL links. Never import character-style IDs.
     pub(crate) fn copy_formatted_text(&self, text: &str, cx: &mut Context<Self>) -> bool {
@@ -431,6 +431,7 @@ impl SlideEditor {
     }
 }
 
+// limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
 fn block_contains_para(block: &Block, target: u32) -> bool {
     match block {
         Block::Paragraph(p) => p.id == target,
@@ -442,6 +443,7 @@ fn block_contains_para(block: &Block, target: u32) -> bool {
     }
 }
 
+// limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
 fn remap_block_media(block: &mut Block, remap: &BTreeMap<ibis_doc_model::MediaId, ibis_doc_model::MediaId>) {
     match block {
         Block::Paragraph(p) => {
@@ -465,6 +467,7 @@ fn remap_block_media(block: &mut Block, remap: &BTreeMap<ibis_doc_model::MediaId
     }
 }
 
+// limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
 fn last_caret_in_blocks(blocks: &[Block]) -> Option<FlowPos> {
     for block in blocks.iter().rev() {
         match block {

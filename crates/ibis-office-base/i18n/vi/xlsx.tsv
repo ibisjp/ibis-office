@@ -1,0 +1,3129 @@
+# ibisOffice UI text (Vietnamese): xlsx. Khóa<TAB>văn bản (shell/i18n.rs).
+xlsx.sort	Sắp xếp Vùng
+xlsx.delete-row	Xóa Hàng
+xlsx.delete-column	Xóa Cột
+xlsx.delete-cells	Xóa Ô…
+xlsx.rename-sheet	Đổi Tên Trang Tính…
+xlsx.duplicate-sheet	Nhân Bản Trang Tính
+xlsx.hide-sheet	Ẩn Trang Tính
+xlsx.delete-sheet	Xóa Trang Tính
+xlsx.freeze	Cố định
+xlsx.freeze-panes	Cố định Ngăn
+xlsx.unfreeze-panes	Bỏ Cố định Ngăn
+xlsx.freeze-at-selection	Cố định Ngăn tại Vùng Chọn
+xlsx.freeze-top-row	Cố định Hàng Trên Cùng
+xlsx.freeze-first-column	Cố định Cột Đầu Tiên
+xlsx.print-area-menu	Vùng In
+xlsx.set-print-area	Đặt Vùng In
+xlsx.print-area-add	Thêm vào Vùng In
+xlsx.clear-print-area	Xóa Vùng In
+xlsx.cell-link-open	Mở Liên kết
+xlsx.cell-link-edit	Chỉnh sửa Liên kết…
+xlsx.cell-link-remove	Xóa Liên kết
+xlsx.ruler	Thước
+xlsx.ruler-unit	Đơn vị Thước
+xlsx.ruler-unit.cm	Xentimét (cm)
+xlsx.ruler-unit.mm	Milimét (mm)
+xlsx.ruler-unit.inch	Inch (in)
+xlsx.ruler-unit.point	Point (pt)
+xlsx.ruler-unit.pica	Pica (pica)
+xlsx.gridlines	Hiển thị Đường lưới
+xlsx.headings	Hiển thị Tiêu đề Hàng và Cột
+xlsx.formula-bar	Hiển thị Thanh Công thức
+xlsx.show-formulas	Hiển thị Công thức
+xlsx.show-zeros	Hiển thị Số 0
+xlsx.hide-ink	Ẩn Nét vẽ
+xlsx.normal-view	Bình thường
+xlsx.page-break-preview	Xem trước Ngắt Trang
+xlsx.page-layout	Bố cục Trang
+xlsx.clear-filter	Xóa Bộ lọc
+xlsx.name-manager	Trình quản lý Tên
+xlsx.define-name	Xác định Tên…
+xlsx.page-setup	Thiết lập Trang…
+xlsx.margins	Lề
+xlsx.header-footer	Đầu trang & Chân trang…
+xlsx.spelling.check	Chính tả…
+xlsx.spelling	Chính tả…
+xlsx.insert-link	Chèn Liên kết…
+xlsx.insert-symbol	Ký hiệu…
+xlsx.logical-functions	Hàm Logic
+xlsx.datetime-functions	Hàm Ngày & Giờ
+xlsx.fn.ifs	IFS
+xlsx.fn.iferror	IFERROR
+xlsx.fn.and	AND
+xlsx.fn.or	OR
+xlsx.fn.not	NOT
+xlsx.underline-menu	Gạch chân
+xlsx.underline-single	Gạch chân Đơn
+xlsx.underline-double	Gạch chân Đôi
+xlsx.screenshot	Ảnh chụp Màn hình
+xlsx.screenshot.available-windows	Cửa sổ Có sẵn
+xlsx.screenshot.clipping	Cắt Màn hình…
+xlsx.screenshot.clipboard	Ảnh chụp Màn hình từ Bảng nhớ tạm
+xlsx.insert.screenshot	Ảnh chụp Màn hình
+xlsx.insert.screenshot.available-windows	Cửa sổ Có sẵn
+xlsx.insert.screenshot.clipping	Cắt Màn hình…
+xlsx.insert.screenshot.clipboard	Ảnh chụp Màn hình từ Bảng nhớ tạm
+xlsx.zoom-selection	Phóng to Vùng chọn
+xlsx.custom-views	Chế độ xem Tùy chỉnh…
+xlsx.hide-window	Ẩn Cửa sổ
+xlsx.unhide-window	Hiện Cửa sổ…
+xlsx.insert-row-above	Chèn Hàng Phía Trên
+xlsx.insert-row-below	Chèn Hàng Phía Dưới
+xlsx.insert-column-left	Chèn Cột Bên Trái
+xlsx.insert-column-right	Chèn Cột Bên Phải
+xlsx.insert-cells	Chèn Ô…
+xlsx.insert-sheet	Trang tính Mới
+xlsx.insert-table	Bảng…
+xlsx.chart-format	Định dạng Biểu đồ…
+xlsx.filter	Tạo Bộ lọc
+xlsx.protect	Bảo vệ Trang tính và Vùng
+xlsx.named-ranges	Vùng Đã đặt tên
+xlsx.validation	Xác thực Dữ liệu
+xlsx.validation.circle-invalid	Khoanh tròn Dữ liệu Không hợp lệ
+xlsx.validation.clear-circles	Xóa Vòng tròn Xác thực
+xlsx.split-text	Tách Văn bản thành Cột
+xlsx.cell-styles	Kiểu Ô
+xlsx.new-cell-style	Kiểu Ô Mới…
+xlsx.new-cell-style-title	Kiểu Ô Mới
+conditional.expression	Công thức Đúng
+xlsx.header-clear	Xóa Nội dung
+xlsx.header-clear-formats	Xóa Định dạng
+xlsx.fill-none	Không tô màu
+xlsx.number-format-custom	Tùy chỉnh…
+xlsx.merge-center	Gộp & Căn giữa
+xlsx.merge-across	Gộp theo Hàng
+xlsx.merge	Gộp Ô
+xlsx.unmerge	Hủy Gộp Ô
+xlsx.shrink	Thu nhỏ để Vừa
+xlsx.unhide-sheet	Hiện Trang tính
+xlsx.tab-color-none	Không màu
+xlsx.move-sheet-left	Di chuyển Trang tính Sang Trái
+xlsx.move-sheet-right	Di chuyển Trang tính Sang Phải
+xlsx.split	Tách
+xlsx.sort-manage	Tùy chọn Sắp xếp…
+xlsx.remove-duplicates	Xóa Mục trùng lặp…
+xlsx.goto-destination	Chuyển tới
+xlsx.goto-no-destinations	(Không có tên hoặc lịch sử)
+xlsx.goto-type-name	Tên
+xlsx.goto-type-history	Lịch sử
+xlsx.goto-special-button	Đặc biệt…
+xlsx.goto-special	Chuyển tới Đặc biệt…
+xlsx.text-to-columns	Văn bản thành Cột…
+xlsx.sort-descending	Sắp xếp Vùng (Giảm dần)
+xlsx.export-csv	CSV UTF-8 (.csv, Trang tính Hiện tại)
+xlsx.export-csv-sjis	CSV Shift_JIS (.csv, Trang tính Hiện tại)
+xlsx.export-tsv	Văn bản TSV (.tsv, Trang tính Hiện tại)
+xlsx.export-ods	Bảng tính OpenDocument (.ods, Toàn bộ Sổ làm việc)
+xlsx.export-html	Trang web (.html, Trang tính Hiện tại)
+xlsx.insert-cells-right	Chèn Ô (Dịch Ô sang Phải)
+xlsx.delete-cells-left	Xóa Ô (Dịch Ô sang Trái)
+xlsx.group	Nhóm
+xlsx.ungroup	Bỏ nhóm
+xlsx.collapse	Ẩn Chi tiết
+xlsx.expand	Hiện Chi tiết
+xlsx.outline-summary-below	Hàng Tổng hợp Dưới Chi tiết
+xlsx.outline-summary-right	Cột Tổng hợp Bên Phải Chi tiết
+xlsx.conditional	Định dạng có Điều kiện
+xlsx.paste-skip-blanks	Bỏ qua Ô Trống
+xlsx.clear-all	Xóa Tất cả
+xlsx.border-styles	Kiểu Đường viền
+xlsx.border-colors	Màu Đường viền
+xlsx.unhide-sheets	Hiện Các Trang tính
+xlsx.tab-colors	Màu Thẻ
+xlsx.compatibility-version	Phiên bản Tương thích Tính toán
+xlsx.paste-special	Dán Đặc biệt
+xlsx.paste-special-dots	Dán Đặc biệt...
+xlsx.paste-comments	Nhận xét và Ghi chú
+xlsx.paste-all-except-borders	Tất cả trừ Đường viền
+xlsx.paste-column-widths	Độ rộng Cột
+xlsx.paste-formulas-and-number-formats	Công thức và Định dạng Số
+xlsx.paste-values-and-number-formats	Giá trị và Định dạng Số
+xlsx.paste-operation	Phép toán
+xlsx.paste-none	Không có
+xlsx.paste-options	Tùy chọn
+_xlsx.light-gray	Xám Nhạt
+_xlsx.sum	Tổng
+_xlsx.average	Trung bình
+_xlsx.count-numbers	Đếm Số
+_xlsx.max	Lớn nhất
+_xlsx.cannot-paste-here	Không thể dán vào đây
+_xlsx.copy-cells-first-to-use-paste-special	Sao chép ô trước để dùng Dán Đặc biệt
+_xlsx.resolved	Đã giải quyết
+_xlsx.less-than	Nhỏ hơn
+_xlsx.less-than-or-equal-to	Nhỏ hơn hoặc Bằng
+_xlsx.equal-to	Bằng
+_xlsx.not-equal-to	Không bằng
+_xlsx.greater-than-or-equal-to	Lớn hơn hoặc Bằng
+_xlsx.greater-than	Lớn hơn
+_xlsx.between	Nằm giữa
+_xlsx.not-between	Không nằm giữa
+_xlsx.comparison-value-or-formula-e-g-10-a1-0	Giá trị hoặc công thức so sánh (ví dụ 10, A1>0)
+_xlsx.second-comparison-value-or-formula	Giá trị hoặc công thức so sánh thứ hai
+_xlsx.the-sheet-or-rule-has-changed-reopen-it	Trang tính hoặc quy tắc đã thay đổi. Hãy mở lại.
+_xlsx.enter-a-valid-range-or-formula-and-a-6-digit-fil	Nhập vùng hoặc công thức hợp lệ và màu tô 6 chữ số.
+_xlsx.update-rule	Cập nhật Quy tắc
+_xlsx.add-rule	Thêm Quy tắc
+_xlsx.add-as-copy	Thêm làm Bản sao
+_xlsx.delete-rules-in-selection	Xóa Quy tắc trong Vùng chọn
+_xlsx.stop-on	Dừng: Bật
+_xlsx.stop-off	Dừng: Tắt
+_xlsx.number-format-custom	Định dạng Số (Tùy chỉnh)
+_xlsx.the-sheet-has-changed-reopen-it	Trang tính đã thay đổi. Hãy mở lại.
+_xlsx.enter-a-valid-cell-range	Nhập vùng ô hợp lệ.
+_xlsx.select-at-least-one-column	Chọn ít nhất một cột.
+_xlsx.check-the-range-and-headers	Kiểm tra vùng và tiêu đề.
+_xlsx.no-duplicate-values-were-found	Không tìm thấy giá trị trùng lặp.
+_xlsx.copy-cells	Sao chép Ô
+_xlsx.fill-series	Điền Chuỗi
+_xlsx.fill-formatting-only	Chỉ Điền Định dạng
+_xlsx.fill-without-formatting	Điền Không Định dạng
+_xlsx.fill-days	Điền Ngày
+_xlsx.fill-weekdays	Điền Ngày trong Tuần
+_xlsx.fill-months	Điền Tháng
+_xlsx.fill-years	Điền Năm
+_xlsx.cannot-fill-here	Không thể điền vào đây
+_xlsx.equals	Bằng
+_xlsx.does-not-equal	Không bằng
+_xlsx.greater-than-2	Lớn hơn
+_xlsx.greater-than-or-equal-to-2	Lớn hơn hoặc Bằng
+_xlsx.less-than-2	Nhỏ hơn
+_xlsx.less-than-or-equal-to-2	Nhỏ hơn hoặc Bằng
+_xlsx.begins-with	Bắt đầu bằng
+_xlsx.does-not-begin-with	Không bắt đầu bằng
+_xlsx.ends-with	Kết thúc bằng
+_xlsx.does-not-end-with	Không kết thúc bằng
+_xlsx.contains	Chứa
+_xlsx.does-not-contain	Không chứa
+_xlsx.after	Sau
+_xlsx.on-or-after	Vào hoặc Sau
+_xlsx.before	Trước
+_xlsx.on-or-before	Vào hoặc Trước
+_xlsx.tomorrow	Ngày mai
+_xlsx.today	Hôm nay
+_xlsx.yesterday	Hôm qua
+_xlsx.next-week	Tuần tới
+_xlsx.this-week	Tuần này
+_xlsx.last-week	Tuần trước
+_xlsx.next-month	Tháng tới
+_xlsx.this-month	Tháng này
+_xlsx.last-month	Tháng trước
+_xlsx.next-quarter	Quý tới
+_xlsx.this-quarter	Quý này
+_xlsx.last-quarter	Quý trước
+_xlsx.next-year	Năm tới
+_xlsx.this-year	Năm nay
+_xlsx.last-year	Năm trước
+_xlsx.year-to-date	Từ đầu năm đến nay
+_xlsx.blanks	(Trống)
+_xlsx.search	Tìm kiếm
+_xlsx.enter-a-date-such-as-10-7-2026	Nhập ngày, ví dụ 10/7/2026.
+_xlsx.enter-a-value	Nhập một giá trị.
+_xlsx.enter-a-number-from-1-to-100	Nhập số từ 1 đến 100.
+_xlsx.enter-a-number-from-1-to-500	Nhập số từ 1 đến 500.
+_xlsx.sort-ascending	Sắp xếp Tăng dần
+_xlsx.sort-descending	Sắp xếp Giảm dần
+_xlsx.text-filters	Bộ lọc Văn bản
+_xlsx.sort-smallest-to-largest	Sắp xếp từ Nhỏ nhất đến Lớn nhất
+_xlsx.sort-largest-to-smallest	Sắp xếp từ Lớn nhất đến Nhỏ nhất
+_xlsx.number-filters	Bộ lọc Số
+_xlsx.sort-oldest-to-newest	Sắp xếp từ Cũ nhất đến Mới nhất
+_xlsx.sort-newest-to-oldest	Sắp xếp từ Mới nhất đến Cũ nhất
+_xlsx.date-filters	Bộ lọc Ngày
+_xlsx.select-all-search-results	(Chọn Tất cả Kết quả Tìm kiếm)
+_xlsx.select-all	(Chọn Tất cả)
+_xlsx.sort-by-cell-color	Sắp xếp theo Màu Ô
+_xlsx.filter-by-cell-color	Lọc theo Màu Ô
+_xlsx.sort-by-font-color	Sắp xếp theo Màu Phông chữ
+_xlsx.filter-by-font-color	Lọc theo Màu Phông chữ
+_xlsx.equals-2	Bằng…
+_xlsx.does-not-equal-2	Không bằng…
+_xlsx.begins-with-2	Bắt đầu bằng…
+_xlsx.ends-with-2	Kết thúc bằng…
+_xlsx.contains-2	Chứa…
+_xlsx.does-not-contain-2	Không chứa…
+_xlsx.greater-than-3	Lớn hơn…
+_xlsx.greater-than-or-equal-to-3	Lớn hơn hoặc Bằng…
+_xlsx.less-than-3	Nhỏ hơn…
+_xlsx.less-than-or-equal-to-3	Nhỏ hơn hoặc Bằng…
+_xlsx.before-2	Trước…
+_xlsx.after-2	Sau…
+_xlsx.between-2	Nằm giữa…
+_xlsx.top-10	10 Mục hàng đầu…
+_xlsx.above-average	Trên Trung bình
+_xlsx.below-average	Dưới Trung bình
+_xlsx.all-dates-in-the-period	Tất cả Ngày trong Kỳ ▾
+_xlsx.all-dates-in-the-period-2	Tất cả Ngày trong Kỳ ▸
+_xlsx.custom-filter	Bộ lọc Tùy chỉnh…
+_xlsx.autofilter-options	Tùy chọn Bộ lọc Tự động
+_xlsx.none	(Không có)
+_xlsx.use-to-represent-any-single-character-use-to-rep	Dùng ? để thay thế một ký tự bất kỳ. Dùng * để thay thế một chuỗi ký tự bất kỳ.
+_xlsx.top-10-autofilter	Bộ lọc Tự động 10 Mục hàng đầu
+_xlsx.top	Đầu ▾
+_xlsx.bottom	Cuối ▾
+_xlsx.percent	Phần trăm ▾
+_xlsx.items	Mục ▾
+_xlsx.find-what	Tìm gì
+_xlsx.replace-with	Thay bằng
+_xlsx.include-formulas	Bao gồm công thức
+_xlsx.no-matching-cells-were-found	Không tìm thấy ô nào khớp.
+_xlsx.numbers	Số
+_xlsx.column	Cột
+_xlsx.row	Hàng
+_xlsx.autofit-column-width	Tự động Điều chỉnh Độ rộng Cột
+_xlsx.autofit-row-height	Tự động Điều chỉnh Chiều cao Hàng
+_xlsx.https-or-sheet1-a1	https://… hoặc #Sheet1!A1
+_xlsx.no-link	(Không có liên kết)
+_xlsx.sheet	Trang tính
+_xlsx.fit-sheet-to-window	Vừa Trang tính với Cửa sổ
+_xlsx.new-name	Tên Mới
+_xlsx.use-selection	Dùng Vùng chọn
+_xlsx.name-selection	Đặt tên Vùng chọn
+_xlsx.name-manager	Trình quản lý Tên
+_xlsx.add-name	Thêm Tên
+_xlsx.update-name	Cập nhật Tên
+_xlsx.refers-to-or-formula	Tham chiếu đến hoặc Công thức
+_xlsx.refers-to-or-formula-e-g-sum-a1-a5-or-0-1	Tham chiếu hoặc công thức (ví dụ =SUM(A1:A5) hoặc 0.1)
+_xlsx.normal	Bình thường
+_xlsx.narrow	Hẹp
+_xlsx.wide	Rộng
+_xlsx.orientation	Hướng
+_xlsx.scale	Tỷ lệ
+_xlsx.fit-to-1-page	Vừa 1 Trang
+_xlsx.print-area	Vùng In
+_xlsx.clear	Xóa
+_xlsx.print-area-none-used-range	Vùng In: Không có (vùng đã dùng)
+_xlsx.insert-delete-above-selected-row	Chèn/Xóa Phía Trên Hàng Đã chọn
+_xlsx.the-reference-is-not-valid	Tham chiếu không hợp lệ.
+_xlsx.go-to	Chuyển tới
+_xlsx.reference	Tham chiếu
+_xlsx.column-a-b	Cột (A, B…)
+_xlsx.specify-column-names-within-the-range-each-colum	Chỉ định tên cột trong vùng. Mỗi cột và khóa chỉ được chỉ định một lần.
+_xlsx.range-to-sort	Vùng cần Sắp xếp
+_xlsx.select-column	Chọn cột
+_xlsx.cell-values	Giá trị Ô
+_xlsx.ascending	Tăng dần
+_xlsx.descending	Giảm dần
+_xlsx.add-column	Thêm Cột
+_xlsx.sort	Sắp xếp
+_xlsx.sort-2	Sắp xếp
+_xlsx.no-fill	(Không tô màu)
+_xlsx.automatic	(Tự động)
+_xlsx.tables-cannot-overlap	Các bảng không được chồng lên nhau.
+_xlsx.there-is-no-sheet	Không có trang tính.
+_xlsx.a-range-containing-merged-cells-cannot-be-made-i	Vùng có chứa ô đã gộp không thể chuyển thành bảng.
+_xlsx.the-cell-just-below-the-range-is-not-empty-so-a	Ô ngay dưới vùng không trống nên không thể thêm hàng tiêu đề.
+_xlsx.create-table	Tạo Bảng
+_xlsx.specify-the-data-range-to-convert-to-a-table	Chỉ định vùng dữ liệu để chuyển thành bảng
+_xlsx.specify-the-new-data-range-for-your-table	Chỉ định vùng dữ liệu mới cho bảng của bạn
+_xlsx.my-table-has-headers	Bảng của tôi có tiêu đề
+_xlsx.text	Văn bản
+_xlsx.light-orange	Cam Nhạt
+_xlsx.number-2-decimal-places	Số (2 chữ số thập phân)
+_xlsx.currency	Tiền tệ
+_xlsx.accounting	Kế toán
+_xlsx.short-date	Ngày Ngắn
+_xlsx.long-date	Ngày Dài
+_xlsx.time	Giờ
+_xlsx.percentage	Phần trăm
+_xlsx.fraction	Phân số
+_xlsx.scientific	Khoa học
+_xlsx.cannot-move-part-of-a-merged-cell	Không thể di chuyển một phần ô đã gộp
+_xlsx.this-name-cannot-be-used-as-a-sheet-name	Tên này không thể dùng làm tên trang tính
+_xlsx.thin	Mỏng
+_xlsx.hairline	Rất mỏng
+_xlsx.medium	Vừa
+_xlsx.medium-dashed	Vừa Nét đứt
+_xlsx.medium-dash-dot	Vừa Gạch-Chấm
+_xlsx.medium-dash-dot-dot	Vừa Gạch-Chấm-Chấm
+_xlsx.slant-dash-dot	Nghiêng Gạch-Chấm
+_xlsx.no-underline	Không gạch chân
+_xlsx.single-underline	Gạch chân Đơn
+_xlsx.double-underline	Gạch chân Đôi
+_xlsx.single-accounting-underline	Gạch chân Kế toán Đơn
+_xlsx.double-accounting-underline	Gạch chân Kế toán Đôi
+_xlsx.all-borders	Tất cả Đường viền
+_xlsx.outside-borders	Đường viền Ngoài
+_xlsx.bottom-border	Đường viền Dưới
+_xlsx.top-border	Đường viền Trên
+_xlsx.left-border	Đường viền Trái
+_xlsx.right-border	Đường viền Phải
+_xlsx.diagonal-up-border	Đường viền Chéo Lên
+_xlsx.diagonal-down-border	Đường viền Chéo Xuống
+_xlsx.thick-bottom-border	Đường viền Dưới Dày
+_xlsx.double-bottom-border	Đường viền Dưới Đôi
+_xlsx.no-border	Không có Đường viền
+_xlsx.center-across-selection	Căn giữa Qua Vùng chọn
+_xlsx.fill	Tô màu
+_xlsx.decrease-indent	Giảm Thụt lề
+_xlsx.increase-indent	Tăng Thụt lề
+_xlsx.version-1	Phiên bản 1
+_xlsx.version-2	Phiên bản 2
+_xlsx.all	Tất cả
+_xlsx.values	Giá trị
+_xlsx.formats	Định dạng
+_xlsx.transpose	Chuyển vị
+_xlsx.paste-link	Dán Liên kết
+_xlsx.add	Cộng
+_xlsx.subtract	Trừ
+_xlsx.multiply	Nhân
+_xlsx.divide	Chia
+_xlsx.edit	Sửa
+_xlsx.portrait	Dọc
+_xlsx.landscape	Ngang
+A4	A4
+B5	B5
+A3	A3
+_xlsx.letter	Letter
+_xlsx.underline-style	Kiểu Gạch chân
+_xlsx.find-next	Tìm tiếp
+100%	100%
+_xlsx.cut	Cắt
+_xlsx.paste	Dán
+_xlsx.page-break	Chèn Ngắt Trang
+_xlsx.page-number	Số Trang
+_xlsx.equation	Phương trình
+_xlsx.formula-is-true	Công thức Đúng
+_xlsx.conditional-formatting	Định dạng có Điều kiện
+xlsx.flash-fill	Điền Nhanh
+_xlsx.clear-filter-from-name	Xóa Bộ lọc khỏi "{name}"
+_xlsx.page-1-of	Trang 1 trên ?
+_xlsx.month-m	Tháng {m}
+_xlsx.exported-to-path	Đã xuất sang {path}
+_xlsx.this-operation-can-t-be-done-err	Không thể thực hiện thao tác này ({err})
+_xlsx.chart-title	Tiêu đề Biểu đồ
+_xlsx.format-chart	Định dạng Biểu đồ
+_xlsx.select-a-chart	Chọn một biểu đồ.
+_xlsx.sheet-name	Tên Trang tính
+_xlsx.cell-color-color	Màu Ô {color}
+_xlsx.rows-to-repeat-at-top	Hàng Lặp lại ở Đầu
+_xlsx.rows-to-repeat-at-top-rows-printed-on-every-page	Hàng lặp lại ở đầu: {rows} (in trên mỗi trang)
+_xlsx.rows-to-repeat-at-top-none	Hàng lặp lại ở đầu: không có
+_xlsx.table-n	Bảng{n}
+_xlsx.count-count	Đếm: {count}
+_xlsx.file-name	Tên Tệp
+_xlsx.font-color-color	Màu Phông chữ {color}
+_xlsx.level-n	Cấp {n}
+_xlsx.column-name	Cột {name}
+_xlsx.column-n	Cột{n}
+_xlsx.a-different-chart-is-selected-open-format-chart	Đang chọn biểu đồ khác. Hãy mở lại Định dạng Biểu đồ.
+_xlsx.print-area-range	Vùng in: {range}
+_xlsx.average-average-count-count-sum-sum	Trung bình: {average}   Đếm: {count}   Tổng: {sum}
+_xlsx.show-rows-where-name	Hiển thị hàng khi: {name}
+_xlsx.couldn-t-export-error	Không thể xuất: {error}
+_xlsx.html-export-too-large	Trang tính quá lớn để xuất thành trang web
+_xlsx.the-minimum-must-be-less-than-the-maximum	Giá trị nhỏ nhất phải nhỏ hơn giá trị lớn nhất.
+_xlsx.enter-numbers-for-the-minimum-maximum-and-major	Nhập số cho giá trị nhỏ nhất, lớn nhất và đơn vị chính (để trống để Tự động).
+_xlsx.gridlines	Đường lưới
+_xlsx.major-unit	Đơn vị Chính
+_xlsx.the-major-unit-must-be-greater-than-0	Đơn vị chính phải lớn hơn 0.
+_xlsx.quarter-q	Quý {q}
+_xlsx.vertical-value-axis	Trục Dọc (Giá trị)
+_xlsx.sort-by-color	Sắp xếp theo Màu
+_xlsx.filter-by-color	Lọc theo Màu
+_xlsx.show	Hiển thị
+_xlsx.use-selected-rows	Dùng Hàng đã chọn
+_xlsx.select-a-cell-in-a-table	Chọn một ô trong bảng.
+xlsx.chart-axis-min	Tối thiểu
+xlsx.chart-axis-max	Tối đa
+xlsx.text-direction	Hướng
+xlsx.font-effects	Chỉ số trên và Chỉ số dưới
+xlsx.fill-pattern	Tô họa tiết
+xlsx.pattern-color	Màu Họa tiết
+xlsx.fill-gradient	Tô chuyển màu
+_xlsx.angle-counterclockwise	Góc Ngược chiều Kim đồng hồ
+_xlsx.angle-clockwise	Góc Theo chiều Kim đồng hồ
+_xlsx.rotate-text-up	Xoay Chữ Lên
+_xlsx.rotate-text-down	Xoay Chữ Xuống
+_xlsx.no-rotation	Không xoay
+_xlsx.normal-no-superscript-or-subscript	Bình thường (Không chỉ số trên hoặc chỉ số dưới)
+_xlsx.75-gray	Xám 75%
+_xlsx.50-gray	Xám 50%
+_xlsx.25-gray	Xám 25%
+_xlsx.12-5-gray	Xám 12.5%
+_xlsx.6-25-gray	Xám 6.25%
+_xlsx.horizontal-stripe	Sọc Ngang
+_xlsx.vertical-stripe	Sọc Dọc
+_xlsx.reverse-diagonal-stripe	Sọc Chéo Ngược
+_xlsx.diagonal-stripe	Sọc Chéo
+_xlsx.diagonal-crosshatch	Kẻ Ô Chéo
+_xlsx.thick-diagonal-crosshatch	Kẻ Ô Chéo Dày
+_xlsx.thin-horizontal-stripe	Sọc Ngang Mảnh
+_xlsx.thin-vertical-stripe	Sọc Dọc Mảnh
+_xlsx.thin-reverse-diagonal-stripe	Sọc Chéo Ngược Mảnh
+_xlsx.thin-diagonal-stripe	Sọc Chéo Mảnh
+_xlsx.thin-horizontal-crosshatch	Kẻ Ô Ngang Mảnh
+_xlsx.thin-diagonal-crosshatch	Kẻ Ô Chéo Mảnh
+xlsx.pivot-refresh	Làm mới PivotTable
+xlsx.pivot-refresh-all	Làm mới Tất cả
+_xlsx.select-a-cell-in-a-pivottable	Chọn một ô trong PivotTable.
+xlsx.pivot-insert	PivotTable…
+xlsx.pivot-fields	Trường PivotTable
+xlsx.pivot-value-settings	Cài đặt Trường Giá trị…
+xlsx.pivot-options	Tùy chọn PivotTable…
+xlsx.pivot-show-details	Hiển thị Chi tiết
+xlsx.pivot-calculated-field	Trường Tính toán…
+xlsx.pivot-calculated-item	Mục Tính toán…
+_xlsx.insert-calculated-field	Chèn Trường Tính toán
+_xlsx.insert-field	Chèn Trường
+_xlsx.calculated-field-added	Đã thêm trường tính toán
+_xlsx.calculated-field-deleted	Đã xóa trường tính toán
+_xlsx.name	Tên
+_xlsx.formula	Công thức
+_xlsx.fields	Các trường
+_xlsx.please-enter-a-field-name	Vui lòng nhập tên trường
+_xlsx.please-enter-a-formula	Vui lòng nhập công thức
+_xlsx.insert-calculated-item	Chèn Mục Tính toán
+_xlsx.insert-item	Chèn Mục
+_xlsx.calculated-item-added	Đã thêm mục tính toán
+_xlsx.calculated-item-deleted	Đã xóa mục tính toán
+_xlsx.please-enter-an-item-name	Vui lòng nhập tên mục
+_xlsx.please-enter-a-formula-2	Vui lòng nhập công thức
+_xlsx.items-2	Mục
+_xlsx.no-fields-available	Không có trường nào
+xlsx.pivot-group	Nhóm…
+xlsx.pivot-ungroup	Hủy nhóm PivotTable
+_xlsx.table-or-range	Bảng hoặc vùng
+_xlsx.where-to-place-the-pivottable	Vị trí đặt PivotTable
+_xlsx.new-worksheet	Trang tính mới
+_xlsx.existing-worksheet	Trang tính hiện có
+_xlsx.create	Tạo
+_xlsx.choose-fields-to-add-to-the-report	Chọn trường để thêm vào báo cáo
+_xlsx.filters	Bộ lọc
+_xlsx.summarize	Tóm tắt
+_xlsx.values-2	Σ Giá trị
+_xlsx.pivottable	PivotTable
+_xlsx.the-data-range-is-not-valid	Vùng dữ liệu không hợp lệ.
+_xlsx.select-a-range-of-two-or-more-rows-with-a-headin	Chọn vùng gồm hai hàng trở lên có tiêu đề ở mỗi cột.
+_xlsx.the-location-is-not-valid	Vị trí không hợp lệ.
+_xlsx.count	Đếm
+_xlsx.max-2	Lớn nhất
+_xlsx.min	Nhỏ nhất
+_xlsx.product	Tích
+_xlsx.stddev	Độ lệch chuẩn mẫu
+_xlsx.stddevp	Độ lệch chuẩn
+_xlsx.var	Phương sai mẫu
+_xlsx.varp	Phương sai
+_xlsx.create-pivottable	Tạo PivotTable
+_xlsx.pivottable-fields	Trường PivotTable
+_xlsx.the-pivottable-would-overlap-other-cells-or-anot	PivotTable sẽ đè lên các ô khác hoặc một PivotTable khác, nên không thể thay đổi.
+_xlsx.select-field	Chọn trường
+_xlsx.all-2	(Tất cả)
+_xlsx.blank	(trống)
+_xlsx.table-name	Tên Bảng
+_xlsx.change	Thay đổi
+_xlsx.table-style-options	Tùy chọn Kiểu Bảng
+_xlsx.banded-rows	Hàng Xen kẽ
+_xlsx.banded-columns	Cột Xen kẽ
+_xlsx.filter-button	Nút Bộ lọc
+_xlsx.total-row-functions	Hàm Hàng Tổng
+_xlsx.table-styles	Kiểu Bảng
+_xlsx.light	Nhạt
+_xlsx.medium-2	Vừa
+_xlsx.dark	Đậm
+_xlsx.table-design	Thiết kế Bảng
+_xlsx.this-table-name-is-not-valid	Tên bảng này không hợp lệ.
+_xlsx.this-name-is-already-in-use	Tên này đã được sử dụng.
+_xlsx.the-cells-just-below-the-table-are-not-empty-so	Các ô ngay dưới bảng không trống nên không thể thêm hàng tổng.
+_xlsx.the-table-has-only-its-header-row	Bảng chỉ có hàng tiêu đề.
+_xlsx.the-cells-just-above-the-table-are-not-empty-so	Các ô ngay trên bảng không trống nên không thể thêm hàng tiêu đề.
+xlsx.table-design	Thiết kế Bảng…
+xlsx.theme-lighter	{name}, Sáng hơn {n}%
+xlsx.theme-darker	{name}, Tối hơn {n}%
+xlsx.theme-palette	Bảng Màu Chủ đề
+xlsx.theme-colors	Màu và Phông chữ Chủ đề…
+_xlsx.background-1	Nền 1
+_xlsx.text-1	Văn bản 1
+_xlsx.background-2	Nền 2
+_xlsx.text-2	Văn bản 2
+_xlsx.accent-1	Nhấn mạnh 1
+_xlsx.accent-2	Nhấn mạnh 2
+_xlsx.accent-3	Nhấn mạnh 3
+_xlsx.accent-4	Nhấn mạnh 4
+_xlsx.accent-5	Nhấn mạnh 5
+_xlsx.accent-6	Nhấn mạnh 6
+_xlsx.data-range	Vùng Dữ liệu
+_xlsx.apply-range	Áp dụng Vùng
+_xlsx.switch-row-column	Đổi Hàng/Cột
+_xlsx.the-data-range-of-this-chart-cannot-be-changed	Vùng dữ liệu của biểu đồ này không thể thay đổi.
+_xlsx.cannot-read-the-data-range-example-sheet1-a-3-d	Không đọc được vùng dữ liệu (ví dụ: Sheet1!$A$3:$D$8).
+_xlsx.use-a-range-of-at-least-2-rows-and-2-columns-who	Dùng vùng có ít nhất 2 hàng và 2 cột, trong đó hàng đầu và cột đầu là tiêu đề (văn bản).
+_xlsx.show-in-compact-form	Hiển thị ở Dạng Gọn
+_xlsx.show-in-outline-form	Hiển thị ở Dạng Phác thảo
+_xlsx.show-in-tabular-form	Hiển thị ở Dạng Bảng
+_xlsx.do-not-show-subtotals	Không Hiển thị Tổng phụ
+_xlsx.show-all-subtotals-at-bottom-of-group	Hiển thị Tất cả Tổng phụ ở Cuối Nhóm
+_xlsx.show-all-subtotals-at-top-of-group	Hiển thị Tất cả Tổng phụ ở Đầu Nhóm
+_xlsx.show-grand-total-row	Hiển thị Hàng Tổng cộng
+_xlsx.show-grand-total-column	Hiển thị Cột Tổng cộng
+_xlsx.repeat-all-item-labels	Lặp lại Tất cả Nhãn Mục
+_xlsx.for-empty-cells-show	Với Ô Trống Hiển thị
+_xlsx.for-error-values-show	Với Giá trị Lỗi Hiển thị
+_xlsx.apply-captions	Áp dụng Chú thích
+xlsx.goal-seek	Tìm kiếm Mục tiêu…
+goalseek.found	Đã tìm thấy giải pháp làm cho ô {formula} {target}: {cell} = {value}
+_xlsx.goal-seek	Tìm kiếm Mục tiêu
+_xlsx.set-cell	Đặt Ô
+_xlsx.to-value	Thành Giá trị
+_xlsx.by-changing-cell	Bằng cách Thay đổi Ô
+_xlsx.run	Chạy
+_xlsx.set-cell-must-be-a-single-cell-on-this-sheet	Đặt Ô phải là một ô duy nhất trên trang tính này.
+_xlsx.by-changing-cell-must-be-a-single-cell-on-this-s	Bằng cách Thay đổi Ô phải là một ô duy nhất trên trang tính này.
+_xlsx.enter-a-number-for-to-value	Nhập số cho Thành Giá trị.
+_xlsx.by-changing-cell-must-be-a-number-cell-without-a	Bằng cách Thay đổi Ô phải là ô số không có công thức.
+_xlsx.set-cell-must-be-a-cell-with-a-formula-that-retu	Đặt Ô phải là ô có công thức trả về số.
+_xlsx.no-solution-was-found	Không tìm thấy giải pháp.
+xlsx.data-table	Bảng Dữ liệu…
+_xlsx.data-table	Bảng Dữ liệu
+_xlsx.row-input-cell	Ô Nhập Hàng
+_xlsx.column-input-cell	Ô Nhập Cột
+_xlsx.select-the-cells-of-the-data-table-including-the	Chọn các ô của bảng dữ liệu (bao gồm các giá trị ở trên cùng và bên trái).
+_xlsx.an-input-cell-must-be-a-single-cell-on-this-shee	Ô nhập phải là một ô duy nhất trên trang tính này.
+_xlsx.specify-a-row-input-cell-a-column-input-cell-or	Chỉ định ô nhập hàng, ô nhập cột hoặc cả hai.
+xlsx.advanced-filter	Bộ lọc Nâng cao…
+xlsx.consolidate	Hợp nhất Dữ liệu…
+xlsx.subtotal	Tổng phụ…
+xlsx.cf-date-occurring	Ngày Xảy ra…
+xlsx.cf-date.yesterday	Hôm qua
+xlsx.cf-date.today	Hôm nay
+xlsx.cf-date.tomorrow	Ngày mai
+xlsx.cf-date.last7days	Trong 7 ngày qua
+xlsx.cf-date.last-week	Tuần trước
+xlsx.cf-date.this-week	Tuần này
+xlsx.cf-date.next-week	Tuần tới
+xlsx.cf-date.last-month	Tháng trước
+xlsx.cf-date.this-month	Tháng này
+xlsx.cf-date.next-month	Tháng tới
+_xlsx.list-order	Thứ tự Danh sách
+_xlsx.reverse-list-order	Đảo ngược Thứ tự Danh sách
+_xlsx.list-configured	Danh sách đã Cấu hình ▾
+_xlsx.list	Danh sách…
+_xlsx.custom-list-comma-separated	Danh sách Tùy chỉnh (phân tách bằng dấu phẩy)
+_xlsx.clear-list-normal-order	Xóa Danh sách (Thứ tự Thông thường)
+_xlsx.sun-sat	CN–T7
+_xlsx.sunday-saturday	Chủ nhật–Thứ bảy
+_xlsx.jan-dec	Th1–Th12
+_xlsx.q1-q4	Q1–Q4
+_xlsx.sun-sat-2	CN–T7
+_xlsx.sunday-saturday-2	Chủ nhật–Thứ bảy
+_xlsx.jan-dec-2	Th1–Th12
+_xlsx.e-g-sun-mon-tue-wed-thu-fri-sat	ví dụ: CN, T2, T3, T4, T5, T6, T7
+xlsx.calculate-options	Tùy chọn Tính toán
+xlsx.calculate-auto	Tự động
+xlsx.calculate-auto-no-table	Tự động trừ Bảng Dữ liệu
+xlsx.calculate-manual	Thủ công
+xlsx.calculate-now	Tính Ngay
+xlsx.calculate-sheet	Tính Trang tính
+xlsx.scenario-manager	Trình quản lý Kịch bản…
+xlsx.sparklines	Sparkline
+xlsx.sparkline-line	Đường…
+xlsx.sparkline-column	Cột…
+xlsx.sparkline-winloss	Thắng/Thua…
+xlsx.clear-sparklines	Xóa Sparkline
+xlsx.sparkline-clear-selected	Xóa Sparkline Đã chọn
+xlsx.sparkline-clear-group	Xóa Nhóm Sparkline Đã chọn
+xlsx.sparkline-styles	Kiểu Sparkline
+xlsx.sparkline-style-1	Kiểu 1
+xlsx.sparkline-style-2	Kiểu 2
+xlsx.sparkline-style-3	Kiểu 3
+xlsx.sparkline-style-4	Kiểu 4
+xlsx.sparkline-style-5	Kiểu 5
+xlsx.sparkline-style-6	Kiểu 6
+xlsx.sparkline-colors	Màu Đường Sparkline
+xlsx.sparkline-color-blue	Xanh dương
+xlsx.sparkline-color-red	Đỏ
+xlsx.sparkline-color-green	Xanh lá
+xlsx.sparkline-color-purple	Tím
+xlsx.sparkline-color-cyan	Xanh lam nhạt
+xlsx.sparkline-color-orange	Cam
+xlsx.sparkline-color-gray	Xám
+xlsx.sparkline-color-black	Đen
+xlsx.sparkline-display-hidden	Hiển thị Dữ liệu trong Hàng và Cột Ẩn
+xlsx.sparkline-display-hidden-on	Hiển thị Dữ liệu trong Hàng và Cột Ẩn
+xlsx.sparkline-display-hidden-off	Ẩn Dữ liệu trong Hàng và Cột Ẩn
+xlsx.sparkline-date-axis-menu	Trục Ngày
+xlsx.sparkline-date-axis-on	Dùng Trục Ngày
+xlsx.sparkline-date-axis-off	Trục Chung (Cách đều)
+xlsx.protect-workbook	Bảo vệ Sổ làm việc…
+xlsx.unprotect-workbook	Bỏ bảo vệ Sổ làm việc…
+_xlsx.protect-structure-and-windows	Bảo vệ cấu trúc và cửa sổ
+_xlsx.protect	Bảo vệ
+_xlsx.structure	Cấu trúc
+_xlsx.windows	Cửa sổ
+_xlsx.protect-workbook	Bảo vệ Sổ làm việc
+_xlsx.unprotect-workbook	Bỏ bảo vệ Sổ làm việc
+_xlsx.protect-workbook-2	Bảo vệ Sổ làm việc
+_xlsx.select-at-least-one-element-to-protect	Chọn ít nhất một phần tử để bảo vệ.
+_xlsx.workbook-is-protected-and-cannot-be-changed	Sổ làm việc đã được bảo vệ và không thể thay đổi.
+xlsx.paste-validation	Xác thực
+xlsx.allow-edit-ranges	Cho phép Người dùng Sửa Vùng…
+_xlsx.allow-users-to-edit-ranges	Cho phép Người dùng Sửa Vùng
+_xlsx.ranges-unlocked-when-sheet-is-protected	Vùng được mở khóa khi trang tính được bảo vệ
+_xlsx.no-ranges-registered	Chưa có vùng nào được đăng ký
+_xlsx.refers-to-cells	Tham chiếu đến ô
+_xlsx.range-password-optional	Mật khẩu vùng (không bắt buộc)
+_xlsx.add-apply	Thêm / Áp dụng
+_xlsx.password-protected	Có mật khẩu bảo vệ
+_xlsx.no-password	Không có mật khẩu
+xlsx.precision-as-displayed	Độ chính xác như Hiển thị
+xlsx.iterative-calculation	Bật Tính toán Lặp
+xlsx.trace-precedents	Truy vết Ô Gốc
+xlsx.trace-dependents	Truy vết Ô Phụ thuộc
+xlsx.remove-arrows	Xóa Mũi tên
+xlsx.remove-all-arrows	Xóa Tất cả Mũi tên
+xlsx.remove-precedent-arrows	Xóa Mũi tên Ô Gốc
+xlsx.remove-dependent-arrows	Xóa Mũi tên Ô Phụ thuộc
+xlsx.evaluate-formula	Đánh giá Công thức...
+xlsx.watch-window	Cửa sổ Theo dõi...
+_xlsx.evaluate-formula	Đánh giá Công thức
+_xlsx.watch-window	Cửa sổ Theo dõi
+_xlsx.evaluation-cell	Ô Đánh giá
+_xlsx.formula-and-step-evaluation	Đánh giá Công thức và Từng bước
+_xlsx.step-in-available	Có thể Bước vào
+_xlsx.evaluate	Đánh giá
+_xlsx.step-in	Bước vào
+_xlsx.step-out	Bước ra
+xlsx.eval.restart	Khởi động lại
+_xlsx.the-cell-currently-being-evaluated-does-not-cont	Ô đang được đánh giá không chứa công thức.
+_xlsx.add-watch	Thêm Theo dõi
+_xlsx.delete-all	Xóa Tất cả
+_xlsx.no-watch-cells-yet-click-add-watch-to-add	Chưa có ô theo dõi nào. Nhấn "Thêm Theo dõi" để thêm.
+_xlsx.sort-by-value	Sắp xếp theo Giá trị
+xlsx.alt-text	Văn bản Thay thế…
+xlsx.alt-text.title	Tiêu đề
+xlsx.alt-text.description	Mô tả
+xlsx.alt-text.hint	Nhập mô tả hình ảnh hoặc hình dạng để trình đọc màn hình đọc.
+xlsx.alt-text.apply	Áp dụng
+xlsx.delete-comment	Xóa Nhận xét
+xlsx.export-xltx	Mẫu Excel (.xltx)
+xlsx.new-from-template	Mới từ Mẫu…
+xlsx.accessibility.title	Trợ năng
+xlsx.accessibility.desc	Kiểm tra sổ làm việc xem có vấn đề về trợ năng không.
+xlsx.accessibility.passed	Không tìm thấy vấn đề về trợ năng.
+xlsx.accessibility.passed-sub	Tất cả hình ảnh đều có văn bản thay thế, tiêu đề bảng và tên trang tính đã được thiết lập đúng.
+xlsx.accessibility.recheck	Kiểm tra lại
+xlsx.accessibility.recheck-done	Đã kiểm tra lại xong
+xlsx.print-what	In Gì
+xlsx.print-what.active-sheet	Trang tính Hiện hoạt
+xlsx.print-what.entire-workbook	Toàn bộ Sổ làm việc
+xlsx.print-what.selection	Vùng chọn
+xlsx.header.custom	Đầu trang Tùy chỉnh…
+xlsx.footer.custom	Chân trang Tùy chỉnh…
+xlsx.header-edit.title	Sửa Đầu trang
+xlsx.footer-edit.title	Sửa Chân trang
+xlsx.hf.odd-page	Chuẩn / Trang lẻ
+xlsx.hf.even-page	Trang chẵn
+xlsx.hf.first-page	Trang đầu tiên
+xlsx.hf.left-section	Phần bên trái
+xlsx.hf.center-section	Phần giữa
+xlsx.hf.right-section	Phần bên phải
+xlsx.hf.insert-page	Trang (&P)
+xlsx.hf.insert-pages	Số trang (&N)
+xlsx.hf.insert-date	Ngày (&D)
+xlsx.hf.insert-time	Giờ (&T)
+xlsx.hf.insert-file	Tệp (&F)
+xlsx.hf.insert-sheet	Trang tính (&A)
+xlsx.hf.code-preview	Mã
+xlsx.hf.diff-first	Trang đầu khác biệt
+xlsx.hf.diff-odd-even	Trang lẻ & chẵn khác biệt
+xlsx.hf.scale-with-doc	Tỷ lệ theo Tài liệu
+xlsx.hf.align-margins	Căn theo Lề Trang
+xlsx.insert-textbox	Hộp Văn bản
+xlsx.insert-shape	Hình dạng
+xlsx.shape.rect	Hình chữ nhật
+xlsx.shape.round-rect	Hình chữ nhật Bo góc
+xlsx.shape.ellipse	Hình elip
+xlsx.shape.triangle	Tam giác
+xlsx.shape.right-arrow	Mũi tên Phải
+xlsx.shape.star5	Ngôi sao 5 cánh
+xlsx.shape.callout	Chú thích
+xlsx.shape.heart	Trái tim
+xlsx.shape.line	Đường thẳng
+xlsx.shape.line-arrow	Đường mũi tên
+xlsx.insert-picture	Hình ảnh
+xlsx.insert-picture-menu	Hình ảnh
+xlsx.insert-picture-in-cell	Đặt trong Ô
+xlsx.insert-picture-over-cells	Đặt trên Ô
+xlsx.place-in-cell	Đặt trong Ô
+xlsx.place-over-cells	Đặt trên Ô
+_xlsx.place-in-cell	Đặt trong Ô
+_xlsx.place-over-cells	Đặt trên Ô
+xlsx.image-file	Hình ảnh từ Tệp
+xlsx.order	Thứ tự
+xlsx.align	Căn chỉnh
+xlsx.distribute.horizontal	Phân bố theo Chiều ngang
+xlsx.distribute.vertical	Phân bố theo Chiều dọc
+xlsx.frame-settings	Kích thước và Thuộc tính...
+xlsx.selection-pane	Ngăn Chọn...
+xlsx.shape-fill	Tô Hình dạng
+xlsx.shape-fill.none	Không tô màu
+xlsx.shape-fill.black	Đen
+xlsx.shape-fill.white	Trắng
+xlsx.shape-fill.blue	Xanh dương
+xlsx.shape-fill.cyan	Xanh lam nhạt
+xlsx.shape-fill.green	Xanh lá
+xlsx.shape-fill.yellow	Vàng
+xlsx.shape-fill.orange	Cam
+xlsx.shape-fill.red	Đỏ
+xlsx.shape-fill.purple	Tím
+xlsx.shape-fill.gray	Xám
+xlsx.shape-stroke	Viền Hình dạng
+xlsx.shape-stroke.none	Không viền
+xlsx.shape-stroke.black	Đen
+xlsx.shape-stroke.white	Trắng
+xlsx.shape-stroke.blue	Xanh dương
+xlsx.shape-stroke.cyan	Xanh lam nhạt
+xlsx.shape-stroke.green	Xanh lá
+xlsx.shape-stroke.yellow	Vàng
+xlsx.shape-stroke.orange	Cam
+xlsx.shape-stroke.red	Đỏ
+xlsx.shape-stroke.purple	Tím
+xlsx.shape-stroke.gray	Xám
+xlsx.shape-stroke.width	Độ dày
+xlsx.shape-stroke.width-0-5	0.5 pt
+xlsx.shape-stroke.width-0-75	0.75 pt
+xlsx.shape-stroke.width-1-5	1.5 pt
+xlsx.shape-stroke.width-2-25	2.25 pt
+xlsx.shape-stroke.width-3	3 pt
+xlsx.shape-stroke.width-4-5	4.5 pt
+xlsx.shape-stroke.width-6	6 pt
+xlsx.shape-stroke.dash	Nét đứt
+xlsx.shape-stroke.dash-solid	Liền
+xlsx.shape-stroke.dash-dash	Gạch
+xlsx.shape-stroke.dash-dot	Chấm
+xlsx.shape-stroke.dash-dash-dot	Gạch Chấm
+xlsx.shape-effect	Hiệu ứng Hình dạng
+xlsx.shape-effect.shadow-none	Không bóng
+xlsx.shape-effect.shadow-bottom-right	Dịch chuyển: Dưới Phải
+xlsx.shape-effect.shadow-right	Dịch chuyển: Phải
+xlsx.shape-effect.shadow-soft	Dịch chuyển: Mờ
+xlsx.chart-data-table	Bảng Dữ liệu
+xlsx.group-shapes	Nhóm
+xlsx.group-shapes.group	Nhóm
+xlsx.group-shapes.ungroup	Bỏ nhóm
+xlsx.crop	Cắt xén
+xlsx.crop.left	Cắt Trái 10%
+xlsx.crop.right	Cắt Phải 10%
+xlsx.crop.top	Cắt Trên 10%
+xlsx.crop.bottom	Cắt Dưới 10%
+xlsx.crop.center	Cắt Cả 4 Cạnh 10%
+xlsx.crop.reset	Đặt lại Cắt xén
+xlsx.chart-trendline	Đường xu hướng
+xlsx.picture.color	Màu Hình ảnh
+xlsx.picture.color.none	Không hiệu ứng màu
+xlsx.picture.color.grayscale	Thang xám
+xlsx.picture.color.sepia	Sepia
+xlsx.picture.color.blue	Xanh dương (Đơn sắc)
+xlsx.picture.color.green	Xanh lá (Đơn sắc)
+xlsx.picture.color.red	Đỏ (Đơn sắc)
+xlsx.picture.color.orange	Cam (Đơn sắc)
+xlsx.picture.color.purple	Tím (Đơn sắc)
+xlsx.picture.remove-background	Xóa Nền (Màu trong suốt)
+xlsx.picture.color.transparent-white	Đặt Màu Trong suốt (Trắng)
+xlsx.picture.color.transparent-black	Đặt Màu Trong suốt (Đen)
+xlsx.picture.color.transparent-clear	Đặt lại Màu Trong suốt
+xlsx.picture.correction	Hiệu chỉnh Hình ảnh (Độ sáng & Độ tương phản)
+xlsx.picture.lum.normal	Bình thường (Độ sáng 0%, Độ tương phản 0%)
+xlsx.picture.lum.bright-p40	Độ sáng: +40%
+xlsx.picture.lum.bright-p20	Độ sáng: +20%
+xlsx.picture.lum.bright-m20	Độ sáng: -20%
+xlsx.picture.lum.bright-m40	Độ sáng: -40%
+xlsx.picture.lum.contrast-p40	Độ tương phản: +40%
+xlsx.picture.lum.contrast-p20	Độ tương phản: +20%
+xlsx.picture.lum.contrast-m20	Độ tương phản: -20%
+xlsx.picture.lum.contrast-m40	Độ tương phản: -40%
+xlsx.picture.lum.bright-contrast-high	Độ sáng: +20%, Độ tương phản: +20%
+xlsx.picture.lum.bright-contrast-low	Độ sáng: -20%, Độ tương phản: -20%
+xlsx.picture.corner	Góc Bo tròn
+xlsx.picture.corner.none	Vuông (Không bo góc)
+xlsx.picture.corner.small	Nhỏ (5%)
+xlsx.picture.corner.medium	Vừa (10%)
+xlsx.picture.corner.large	Lớn (20%)
+xlsx.picture.corner.round	Tròn (50%)
+xlsx.picture.reset	Đặt lại Hiệu ứng Hình ảnh
+xlsx.chart-error-bars	Thanh Sai số
+xlsx.chart-styles	Kiểu Biểu đồ
+xlsx.chart-style-none	Không kiểu
+xlsx.chart-style-1	Kiểu 1
+xlsx.chart-style-2	Kiểu 2
+xlsx.chart-style-3	Kiểu 3
+xlsx.chart-style-4	Kiểu 4
+xlsx.chart-style-5	Kiểu 5
+xlsx.chart-style-6	Kiểu 6
+xlsx.chart-style-7	Kiểu 7
+xlsx.chart-style-8	Kiểu 8
+xlsx.chart-palettes	Màu Biểu đồ
+xlsx.chart-palette-1	Nhiều màu 1
+xlsx.chart-palette-2	Nhiều màu 2
+xlsx.chart-palette-3	Nhiều màu 3
+xlsx.chart-palette-4	Nhiều màu 4
+xlsx.chart-palette-5	Đơn sắc 1
+xlsx.chart-palette-6	Đơn sắc 2
+xlsx.chart-palette-7	Đơn sắc 3
+xlsx.chart-palette-8	Đơn sắc 4
+xlsx.chart-palette-9	Đơn sắc 5
+xlsx.chart-palette-10	Đơn sắc 6
+_xlsx.chart-colors	Màu Biểu đồ
+_xlsx.no-style	Không kiểu
+_xlsx.style-1	Kiểu 1
+_xlsx.style-2	Kiểu 2
+_xlsx.style-3	Kiểu 3
+_xlsx.style-4	Kiểu 4
+_xlsx.style-5	Kiểu 5
+_xlsx.style-6	Kiểu 6
+_xlsx.style-7	Kiểu 7
+_xlsx.style-8	Kiểu 8
+_xlsx.colorful-1	Nhiều màu 1
+_xlsx.colorful-2	Nhiều màu 2
+_xlsx.colorful-3	Nhiều màu 3
+_xlsx.colorful-4	Nhiều màu 4
+_xlsx.monochromatic-1	Đơn sắc 1
+_xlsx.monochromatic-2	Đơn sắc 2
+_xlsx.monochromatic-3	Đơn sắc 3
+_xlsx.monochromatic-4	Đơn sắc 4
+_xlsx.monochromatic-5	Đơn sắc 5
+_xlsx.monochromatic-6	Đơn sắc 6
+xlsx.text-format	Định dạng Văn bản
+xlsx.text.bold	Đậm
+xlsx.text.italic	Nghiêng
+xlsx.text.underline	Gạch chân
+xlsx.text.strikethrough	Gạch ngang
+xlsx.text.color	Màu Phông chữ
+xlsx.text.color-black	Đen
+xlsx.text.color-white	Trắng
+xlsx.text.color-blue	Xanh dương
+xlsx.text.color-cyan	Xanh lam nhạt
+xlsx.text.color-green	Xanh lá
+xlsx.text.color-yellow	Vàng
+xlsx.text.color-orange	Cam
+xlsx.text.color-red	Đỏ
+xlsx.text.color-purple	Tím
+xlsx.text.color-gray	Xám
+xlsx.text.size	Cỡ Chữ
+xlsx.text-align	Căn chỉnh Văn bản
+xlsx.text-box	Cài đặt Hộp Văn bản
+xlsx.text-vertical	Căn chỉnh Dọc
+xlsx.text-vertical.top	Trên
+xlsx.text-vertical.middle	Giữa
+xlsx.text-vertical.bottom	Dưới
+xlsx.text-direction.horizontal	Ngang
+xlsx.text-direction.vertical	Dọc
+xlsx.text-direction.rotate-90	Xoay 90° Theo chiều Kim đồng hồ
+xlsx.text-direction.rotate-270	Xoay 90° Ngược chiều Kim đồng hồ
+xlsx.text-insets	Lề Trong
+xlsx.text-insets.none	Không lề
+xlsx.text-insets.normal	Lề Thường
+xlsx.text-insets.wide	Lề Rộng
+xlsx.text.wrap	Ngắt dòng Văn bản trong Hình dạng
+xlsx.object-properties	Thuộc tính Đối tượng
+xlsx.placement.move-and-size	Di chuyển và Thay đổi Kích thước theo Ô
+xlsx.placement.move-only	Di chuyển nhưng Không Thay đổi Kích thước theo Ô
+xlsx.placement.free	Không Di chuyển hoặc Thay đổi Kích thước theo Ô
+xlsx.placement.print	In Đối tượng
+xlsx.change-shape	Đổi Hình dạng
+xlsx.change-shape.rect	Hình chữ nhật
+xlsx.change-shape.round-rect	Hình chữ nhật Bo góc
+xlsx.change-shape.ellipse	Hình Bầu dục
+xlsx.change-shape.triangle	Tam giác Cân
+xlsx.change-shape.rt-triangle	Tam giác Vuông
+xlsx.change-shape.diamond	Hình Thoi
+xlsx.change-shape.pentagon	Ngũ giác Đều
+xlsx.change-shape.hexagon	Lục giác
+xlsx.change-shape.right-arrow	Mũi tên Phải
+xlsx.change-shape.left-arrow	Mũi tên Trái
+xlsx.change-shape.up-arrow	Mũi tên Lên
+xlsx.change-shape.down-arrow	Mũi tên Xuống
+xlsx.change-shape.star5	Ngôi sao 5 cánh
+xlsx.change-shape.callout	Chú thích Hình chữ nhật
+xlsx.change-shape.cloud	Đám mây
+xlsx.change-shape.heart	Trái tim
+xlsx.shape-textlink	Liên kết với Ô
+xlsx.shape-textlink.current-cell	Liên kết với Ô Đã chọn
+xlsx.shape-textlink.clear	Xóa Liên kết với Ô
+xlsx.copy-as-picture	Sao chép dưới dạng Hình ảnh
+_xlsx.properties	Thuộc tính
+_xlsx.object-positioning	Vị trí Đối tượng
+_xlsx.move-and-size-with-cells	Di chuyển và thay đổi kích thước theo ô
+_xlsx.move-but-don-t-size-with-cells	Di chuyển nhưng không thay đổi kích thước theo ô
+_xlsx.don-t-move-or-size-with-cells	Không di chuyển hoặc thay đổi kích thước theo ô
+_xlsx.print-object	In đối tượng
+_xlsx.objects	Đối tượng
+_xlsx.row-differences	Chênh lệch Hàng
+_xlsx.column-differences	Chênh lệch Cột
+_xlsx.precedents	Ô Gốc
+_xlsx.dependents	Ô Phụ thuộc
+_xlsx.same-condition	Cùng Điều kiện
+_xlsx.same-validation	Cùng Xác thực
+_xlsx.direct-only	Chỉ Trực tiếp
+_xlsx.all-levels	Tất cả Cấp
+_xlsx.no-matching-objects-found	Không tìm thấy đối tượng nào khớp.
+xlsx.move-chart	Di chuyển Biểu đồ…
+_xlsx.move-chart	Di chuyển Biểu đồ
+_xlsx.choose-where-you-want-the-chart-to-be-placed	Chọn nơi đặt biểu đồ
+_xlsx.new-sheet	Trang tính mới
+_xlsx.object-in	Đối tượng trong
+_xlsx.cannot-create-a-new-sheet-because-the-workbook-s	Không thể tạo trang tính mới vì cấu trúc sổ làm việc đang được bảo vệ.
+_xlsx.invalid-sheet-name	Tên trang tính không hợp lệ.
+_xlsx.a-sheet-with-this-name-already-exists	Đã có trang tính với tên này.
+_xlsx.please-select-a-destination-sheet	Vui lòng chọn trang tính đích.
+xlsx.chart-radar-style	Kiểu Radar
+xlsx.chart-3d-rotation	Xoay 3-D
+xlsx.chart-3d-x-rotation	Xoay Trục X
+xlsx.chart-3d-y-rotation	Xoay Trục Y
+xlsx.chart-3d-right-angle-axes	Trục Góc Vuông
+xlsx.chart-3d-depth	Độ sâu
+xlsx.chart-3d-reset-defaults	Đặt lại Mặc định
+_xlsx.radar-style	Kiểu Radar
+xlsx.import-text	Từ Văn bản/CSV…
+import-text.done	Đã nhập {rows} hàng.
+import-text.file	Tệp: {file}
+import-text.encoding	Nguồn tệp: {encoding}
+import-text.delimiter	Dấu phân cách: {delimiter}
+import-text.column	Cột {n}: {format}
+_xlsx.load	Tải
+_xlsx.no-file-chosen	(chưa chọn tệp)
+_xlsx.choose-file	Chọn Tệp…
+_xlsx.start-at-row	Bắt đầu từ hàng
+_xlsx.column-data-format-click-to-change	Định dạng dữ liệu cột (nhấn để thay đổi)
+_xlsx.make-all-columns-text	Đặt tất cả cột thành Văn bản
+_xlsx.choose-a-file-to-load	Chọn một tệp để tải.
+_xlsx.there-is-no-data-to-load	Không có dữ liệu để tải.
+_xlsx.there-is-already-data-here-press-load-again-to-r	Đã có dữ liệu ở đây. Nhấn Tải lần nữa để thay thế.
+_xlsx.do-not-import	Không nhập
+_xlsx.date-ymd	Ngày: YMD
+_xlsx.date-mdy	Ngày: MDY
+_xlsx.date-dmy	Ngày: DMY
+_xlsx.date-dym	Ngày: DYM
+_xlsx.date-myd	Ngày: MYD
+_xlsx.date-ydm	Ngày: YDM
+_xlsx.from-text-csv	Từ Văn bản/CSV
+xlsx.external-links	Liên kết Sổ làm việc…
+external-links.updated	Đã cập nhật giá trị từ {name}.
+external-links.not-found	Không tìm thấy tệp: {path}
+external-links.broken	Đã ngắt liên kết tới {name}.
+external-links.sheets	Trang tính: {sheets}
+_xlsx.this-workbook-has-no-links	Sổ làm việc này không có liên kết nào.
+_xlsx.update-values	Cập nhật Giá trị
+_xlsx.update-from-file	Cập nhật từ Tệp…
+_xlsx.break-link	Ngắt Liên kết
+_xlsx.update	Cập nhật
+_xlsx.workbook-links	Liên kết Sổ làm việc
+_xlsx.insert-row	Chèn Hàng
+_xlsx.insert-column	Chèn Cột
+_xlsx.clear-contents	Xóa Nội dung
+_xlsx.create-or-remove-filter	Tạo hoặc Xóa Bộ lọc
+_xlsx.filter-by-selected-cell-s-value	Lọc theo Giá trị của Ô Đã chọn
+_xlsx.format-cells	Định dạng Ô…
+_xlsx.hyperlink	Liên kết…
+_xlsx.open-hyperlink	Mở Liên kết
+_xlsx.edit-hyperlink	Chỉnh sửa Liên kết…
+_xlsx.remove-hyperlink	Xóa Liên kết
+_xlsx.define-name	Xác định Tên…
+_xlsx.protect-sheet	Bảo vệ Trang tính…
+_xlsx.group-select-all	Chọn Tất cả Trang tính
+_xlsx.group-ungroup	Bỏ nhóm Trang tính
+_xlsx.group-title	- Nhóm
+_xlsx.group-blocked	Lệnh này không thể dùng trên nhiều trang tính được chọn. Hãy chọn một trang tính rồi thử lại lệnh.
+_xlsx.the-number-in-this-cell-is-formatted-as-text	Số trong ô này được định dạng là văn bản
+_xlsx.the-formula-in-this-cell-results-in-an-error	Công thức trong ô này gây ra lỗi
+_xlsx.this-formula-differs-from-the-formulas-around-it	Công thức này khác với các công thức xung quanh
+_xlsx.convert-to-number	Chuyển thành Số
+_xlsx.ignore-error	Bỏ qua Lỗi
+_xlsx.edit-in-formula-bar	Sửa trong Thanh Công thức
+_xlsx.pick-from-drop-down-list	Chọn từ Danh sách Thả xuống…
+_xlsx.filter-by-selected-cell-s-color	Lọc theo Màu Ô Đã chọn
+_xlsx.filter-by-selected-cell-s-font-color	Lọc theo Màu Phông chữ của Ô Đã chọn
+xlsx.chart.no-data	Không có dữ liệu để tạo biểu đồ. Chọn các ô có hàng và cột tiêu đề.
+xlsx.fill-down	Điền Xuống
+xlsx.fill-right	Điền Sang Phải
+_xlsx.indent	Thụt lề
+_xlsx.set-size	Đặt kích thước
+_xlsx.sample	Mẫu:
+_xlsx.font-name	Phông chữ
+_xlsx.locked	Khóa
+_xlsx.locked-and-hidden-take-effect-when-the-sheet-is	Khóa và Ẩn có hiệu lực khi trang tính được bảo vệ.
+_xlsx.top-2	Trên
+_xlsx.underline	Gạch chân
+_xlsx.bottom-2	Dưới
+_xlsx.protection	Bảo vệ
+_xlsx.right	Phải
+_xlsx.left	Trái
+_xlsx.wrap-text	Ngắt dòng
+_xlsx.text-direction	Hướng văn bản
+_xlsx.diagonal-up	Chéo lên
+_xlsx.diagonal-down	Chéo xuống
+_xlsx.horizontal	Ngang
+_xlsx.line-style	Kiểu đường
+_xlsx.vertical	Dọc
+_xlsx.shrink-to-fit	Thu nhỏ để vừa
+_xlsx.borders	Đường viền
+_xlsx.background-color	Màu nền
+_xlsx.hidden-hide-the-formula	Ẩn (ẩn công thức)
+xlsx.cf-icons-reverse-menu	Bộ Biểu tượng Đảo ngược
+_xlsx.unnamed	(Chưa đặt tên)
+_xlsx.name-seconds-s	{name}, {seconds} giây
+_xlsx.count-shapes-selected	Đã chọn {count} Hình dạng
+_xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
+_xlsx.dashed	, Nét đứt
+_xlsx.general	Chung
+_xlsx.f-label	{f} ({label})
+_xlsx.error-error	Lỗi: {error}
+_xlsx.mark-filter-in-place	{mark} Lọc tại chỗ
+_xlsx.mark-copy-to-another-location	{mark} Sao chép đến vị trí khác
+_xlsx.mark-unique-records-only	{mark} Chỉ các bản ghi duy nhất
+_xlsx.tag-summary-advice	[{tag}] {summary} {advice}
+_xlsx.title-message	{title}: {message}
+_xlsx.opening-url	Đang mở {url}
+_xlsx.invalid-reference-place	Tham chiếu không hợp lệ: {place}
+_xlsx.created-group	Đã tạo {group}
+_xlsx.sheet-current	{sheet} (hiện tại)
+_xlsx.this-action-is-unavailable-err	Thao tác này không khả dụng ({err})
+_xlsx.style-num	Kiểu {num}
+_xlsx.number-format-num-desc	Định dạng Số ({num_desc})
+_xlsx.alignment-align-desc	Căn chỉnh ({align_desc})
+_xlsx.font-font-desc	Phông chữ ({font_desc})
+_xlsx.border-border-desc	Đường viền ({border_desc})
+_xlsx.fill-fill-desc	Tô ({fill_desc})
+_xlsx.protection-protect-desc	Bảo vệ ({protect_desc})
+_xlsx.name-custom	{name} (Tùy chỉnh)
+_xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: Vùng ô vượt giới hạn phiên bản cũ (65.536 hàng / 256 cột) ({count})
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Trang tính này có {count} ô vượt kích thước tối đa của Excel 97-2003 (65.536 hàng, 256 cột). Khi mở bằng phiên bản cũ, dữ liệu ngoài vùng sẽ bị mất (ô đầu tiên: {cell_ref}).
+_xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: Chứa hàm không được hỗ trợ “{func}”
+_xlsx.function-func-is-not-supported-in-excel-97-2003-	Hàm “{func}” không được hỗ trợ trong Excel 97-2003 và gây lỗi #NAME? khi mở bằng phiên bản cũ.
+_xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: Có từ bốn quy tắc định dạng có điều kiện trở lên
+_xlsx.sheet-name-cell-info-data-bar-conditional-format	{sheet_name}{cell_info}: Đã đặt định dạng có điều kiện dạng Thanh dữ liệu
+_xlsx.sheet-name-cell-info-color-scale-conditional-for	{sheet_name}{cell_info}: Đã đặt định dạng có điều kiện dạng Thang màu
+_xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: Đã đặt định dạng có điều kiện dạng Bộ biểu tượng
+_xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: Bảng “{tbl_name}” sẽ được chuyển thành vùng thông thường
+_xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: Sparkline không hiển thị ở phiên bản cũ ({total_sparklines})
+_xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: Tô chuyển màu sẽ được chuyển thành màu đặc ({count})
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Trang tính này có {count} ô tô chuyển màu. Excel 97-2003 thay bằng màu đặc gần đúng (ô đầu tiên: {cell_ref}).
+_xlsx.name-name-contains-unsupported-function-func	Tên “{name}”: chứa hàm không được hỗ trợ “{func}”
+_xlsx.the-function-func-in-this-defined-name-s-formula	Hàm “{func}” trong công thức của tên đã xác định này không được hỗ trợ trong Excel 97-2003.
+_xlsx.formula-n	Công thức{n}
+_xlsx.there-are-no-rules-to-delete-err	Không có quy tắc nào để xóa ({err})
+_xlsx.cell-value-label	Giá trị Ô {label}
+_xlsx.applies-to-range	Áp dụng cho: {range}
+_xlsx.priority-priority-rule-group-number	Ưu tiên {priority}: Quy tắc {group}-{number}
+_xlsx.field-number	Trường{number}
+_xlsx.insert-row-above-2	Chèn Hàng Phía Trên
+_xlsx.insert-column-left-2	Chèn Cột Bên Trái
+_xlsx.filter	Bộ lọc
+_xlsx.toggle-filter	Bật/Tắt Bộ lọc
+_xlsx.sort-smallest-to-largest-2	Sắp xếp từ Nhỏ nhất đến Lớn nhất
+_xlsx.sort-largest-to-smallest-2	Sắp xếp từ Lớn nhất đến Nhỏ nhất
+_xlsx.pick-from-drop-down-list-2	Chọn từ Danh sách Thả xuống…
+_xlsx.sheet-name-default-sheet-name	{sheet_name}: Tên trang tính mặc định
+_xlsx.consider-renaming-the-sheet-to-a-specific-name-t	Hãy cân nhắc đổi tên trang tính thành tên cụ thể mô tả nội dung của nó.
+_xlsx.object	Đối tượng
+_xlsx.sheet-name-missing-alternative-text-shape-name	{sheet_name}: Thiếu văn bản thay thế ({shape_name})
+_xlsx.add-alternative-text-so-screen-reader-users-can	Thêm văn bản thay thế để người dùng trình đọc màn hình hiểu được hình ảnh và biểu đồ.
+_xlsx.add-alternative-text-to-the-shape-or-mark-it-as	Thêm văn bản thay thế cho hình dạng, hoặc đánh dấu là trang trí.
+_xlsx.add-alternative-text-to-the-text-box-or-mark-it	Thêm văn bản thay thế cho hộp văn bản, hoặc đánh dấu là trang trí.
+_xlsx.table	Bảng
+_xlsx.sheet-name-table-tbl-name-has-no-header-row	{sheet_name}: Bảng "{tbl_name}" không có hàng tiêu đề
+_xlsx.set-a-header-row-so-screen-readers-can-correctly	Đặt hàng tiêu đề để trình đọc màn hình nhận đúng cấu trúc cột của bảng.
+_xlsx.sheet-name-cell-ref-unclear-hyperlink-text	{sheet_name}!{cell_ref}: Văn bản liên kết không rõ ràng
+_xlsx.use-descriptive-text-that-explains-what-the-link	Dùng văn bản mô tả cho biết liên kết dẫn đến đâu.
+_xlsx.workbook-protection	Bảo vệ Sổ làm việc
+_xlsx.range-n	Vùng {n}
+_xlsx.recovered-file-name	[Đã khôi phục] {file_name}
+_xlsx.copied-kind-name-as-a-picture	Đã sao chép {kind_name} dưới dạng hình ảnh
+_xlsx.invalid-reference-text	Tham chiếu không hợp lệ: {text}
+_xlsx.backup-of-stem-ext	Bản sao lưu của {stem}.{ext}
+_xlsx.could-not-create-the-backup-e	Không thể tạo bản sao lưu: {e}
+_xlsx.delete-unit	Xóa {unit}
+_xlsx.hide-unit	Ẩn {unit}
+_xlsx.unhide-unit	Hiện {unit}
+_xlsx.name-count-here	{name}(  {count}  ·  {here}
+_xlsx.df-name-ascending	{df_name} (Tăng dần)
+_xlsx.df-name-descending	{df_name} (Giảm dần)
+_xlsx.name-solid	{name} (Đặc)
+_xlsx.name-reverse	{name} (Ngược)
+_xlsx.could-not-create-the-folder-e	Không thể tạo thư mục: {e}
+_xlsx.could-not-save-the-template-e	Không thể lưu mẫu: {e}
+_xlsx.template-name-was-saved	Đã lưu mẫu “{name}”.
+_xlsx.could-not-load-the-template-e	Không thể tải mẫu: {e}
+_xlsx.applied-template-name	Đã áp dụng mẫu “{name}”.
+_xlsx.deleted-template-name	Đã xóa mẫu “{name}”.
+_xlsx.error-e	Lỗi: {e}
+_xlsx.mark-top-row	{mark} Hàng Trên cùng
+_xlsx.mark-left-column	{mark} Cột Bên trái
+_xlsx.mark-create-links-to-source-data	{mark} Tạo Liên kết đến Dữ liệu Nguồn
+_xlsx.this-name-cannot-be-used-name	Không thể dùng tên này: {name}
+_xlsx.cannot-find-query	Không tìm thấy "{query}"
+_xlsx.replaced-n-occurrence-s	Đã thay thế {n} lần xuất hiện
+_xlsx.rotate-90-clockwise	Xoay 90° Theo chiều Kim đồng hồ
+_xlsx.rotate-90-counterclockwise	Xoay 90° Ngược chiều Kim đồng hồ
+_xlsx.2-2-table	Bảng 2 × 2
+_xlsx.3-3-table	Bảng 3 × 3
+_xlsx.3-4-table	Bảng 3 × 4
+_xlsx.4-4-table	Bảng 4 × 4
+_xlsx.5-5-table	Bảng 5 × 5
+_xlsx.6-4-table	Bảng 6 × 4
+_xlsx.dash-dot-dot	Gạch Chấm Chấm
+_xlsx.number	Số
+_xlsx.number-2-decimal-places-2	Số (2 chữ số thập phân)
+_xlsx.date-year-month-day	Ngày (Năm Tháng Ngày)
+_xlsx.hair	Sợi tóc
+_xlsx.medium-dash-dot-2	Vừa Gạch Chấm
+_xlsx.medium-dash-dot-dot-2	Vừa Gạch Chấm Chấm
+_xlsx.slant-dash-dot-2	Nghiêng Gạch Chấm
+_xlsx.single-accounting	Kế toán Đơn
+_xlsx.double-accounting	Kế toán Đôi
+_xlsx.formulas	Công thức
+_xlsx.pasted-the-image	Đã dán hình ảnh
+_xlsx.can-t-paste-here	Không thể dán vào đây
+_xlsx.to-use-paste-special-copy-cells-first	Để dùng Dán Đặc biệt, hãy sao chép ô trước
+_xlsx.count-numbers-2	Đếm Số
+_xlsx.stddevp-2	Độ lệch chuẩn tổng thể
+_xlsx.var-2	Phương sai
+_xlsx.varp-2	Phương sai tổng thể
+_xlsx.formula-2	Công thức
+_xlsx.top-2-2	, Trên
+_xlsx.middle-2	, Giữa
+_xlsx.bottom-2-2	, Dưới
+_xlsx.wrap-text-2	, Ngắt dòng
+_xlsx.default-font	Phông chữ Mặc định
+_xlsx.bold	, Đậm
+_xlsx.italic	, Nghiêng
+_xlsx.with-borders	Có Đường viền
+_xlsx.unlocked	Đã mở khóa
+_xlsx.in-excel-97-2003-only-the-first-three-rules-are-	Trong Excel 97-2003, chỉ ba quy tắc đầu tiên được đánh giá cho cùng một vùng ô; các quy tắc sau bị bỏ qua.
+_xlsx.data-bars-are-not-supported-in-excel-97-2003-and	Thanh dữ liệu không được hỗ trợ trong Excel 97-2003 và sẽ không hiển thị.
+_xlsx.color-scales-are-not-supported-in-excel-97-2003-	Thang màu không được hỗ trợ trong Excel 97-2003 và sẽ không hiển thị.
+_xlsx.icon-sets-are-not-supported-in-excel-97-2003-and	Bộ biểu tượng không được hỗ trợ trong Excel 97-2003 và sẽ không hiển thị.
+_xlsx.in-excel-97-2003-tables-are-converted-to-normal-	Trong Excel 97-2003, bảng được chuyển thành vùng dữ liệu thông thường, và tham chiếu có cấu trúc cùng định dạng bảng sẽ bị xóa.
+_xlsx.sparklines-were-introduced-in-excel-2010-so-they	Sparkline được giới thiệu trong Excel 2010 nên không hiển thị trong Excel 97-2003.
+_xlsx.conditional-formats	Định dạng có Điều kiện
+_xlsx.same-conditional-format	Định dạng có Điều kiện Giống nhau
+_xlsx.same-data-validation	Xác thực Dữ liệu Giống nhau
+_xlsx.rows	Hàng
+_xlsx.columns	Cột
+_xlsx.trend	Xu hướng
+_xlsx.count-2	Đếm
+_xlsx.min-2	Nhỏ nhất
+_xlsx.please-enter-a-date-such-as-2026-10-7	Nhập ngày, ví dụ 2026/10/7.
+_xlsx.please-enter-a-value	Nhập một giá trị.
+_xlsx.please-enter-a-number-from-1-to-100	Nhập số từ 1 đến 100.
+_xlsx.please-enter-a-number-from-1-to-500	Nhập số từ 1 đến 500.
+_xlsx.sort-a-to-z	Sắp xếp A đến Z
+_xlsx.sort-z-to-a	Sắp xếp Z đến A
+_xlsx.sort-by-conditional-formatting-icon	Sắp xếp theo Biểu tượng Định dạng có Điều kiện
+_xlsx.filter-by-conditional-formatting-icon	Lọc theo Biểu tượng Định dạng có Điều kiện
+_xlsx.enter-a-valid-range-or-formula-and-a-six-digit-f	Nhập vùng hoặc công thức hợp lệ và màu tô sáu chữ số.
+_xlsx.formula-is-true-2	Công thức đúng
+_xlsx.inside-base	Bên trong Gốc
+_xlsx.inside-end	Bên trong Đỉnh
+_xlsx.outside-end	Bên ngoài Đỉnh
+_xlsx.ten-thousands	Vạn
+_xlsx.plus	Cộng
+_xlsx.minus	Trừ
+_xlsx.gaps	Khoảng trống
+_xlsx.zero	Số 0
+_xlsx.connect-data-points-with-line	Nối các Điểm Dữ liệu bằng Đường
+_xlsx.radar	Radar
+_xlsx.radar-with-markers	Radar có Điểm đánh dấu
+_xlsx.thin-2	Mỏng
+_xlsx.standard	Chuẩn
+_xlsx.thick-2	Dày
+_xlsx.text-axis	Trục Văn bản
+_xlsx.monochrome-1	Đơn sắc 1
+_xlsx.monochrome-2	Đơn sắc 2
+_xlsx.monochrome-3	Đơn sắc 3
+_xlsx.monochrome-4	Đơn sắc 4
+_xlsx.monochrome-5	Đơn sắc 5
+_xlsx.monochrome-6	Đơn sắc 6
+_xlsx.header-page-of	&CTrang &P trên &N
+_xlsx.header-options	Tùy chọn Đầu trang
+_xlsx.you-can-t-fill-here	Bạn không thể điền vào đây.
+_xlsx.copied-the-selection-as-a-picture	Đã sao chép vùng chọn dưới dạng hình ảnh
+_xlsx.select-a-cell-or-an-object-to-copy	Chọn một ô hoặc đối tượng để sao chép.
+_xlsx.invalid-reference	Tham chiếu không hợp lệ.
+_xlsx.wordart-default-text	Nhập văn bản của bạn ở đây
+_xlsx.sheet-count	Số trang tính
+_xlsx.data-cell-count	Số ô dữ liệu
+_xlsx.defined-names-count	Số tên đã xác định
+_xlsx.chart-format	Định dạng Biểu đồ
+_xlsx.apply-to-pages	Áp dụng cho Trang
+_xlsx.options	Tùy chọn
+_xlsx.insert-field-into-section	Chèn Trường (tại con trỏ của phần được chọn sau cùng)
+_xlsx.number-2-decimals	Số (2 chữ số thập phân)
+_xlsx.percentage-2-decimals	Phần trăm (2 chữ số thập phân)
+_xlsx.no-calculation	Không tính toán
+_xlsx.of-grand-total	% của Tổng cộng
+_xlsx.of-column-total	% của Tổng Cột
+_xlsx.of-row-total	% của Tổng Hàng
+_xlsx.compact-form	Dạng Gọn
+_xlsx.outline-form	Dạng Phác thảo
+_xlsx.tabular-form	Dạng Bảng
+_xlsx.equal-to-2	Bằng…
+_xlsx.not-equal-to-2	Không bằng…
+_xlsx.does-not-begin-with-2	Không bắt đầu bằng…
+_xlsx.does-not-end-with-2	Không kết thúc bằng…
+_xlsx.not-between-2	Không nằm giữa…
+_xlsx.blank-2	(Trống)
+_xlsx.enter-a-number	Nhập một số.
+_xlsx.label-filters	Bộ lọc Nhãn
+_xlsx.value-filters	Bộ lọc Giá trị
+_xlsx.percent-2	Phần trăm
+_xlsx.number-2	Số
+_xlsx.alignment	Căn chỉnh
+_xlsx.left-indent	Trái (Thụt lề)
+_xlsx.right-indent	Phải (Thụt lề)
+_xlsx.distributed-indent	Phân tán (Thụt lề)
+_xlsx.vertical-text	Văn bản Dọc
+_xlsx.top-border-2	Đường viền Trên
+_xlsx.bottom-border-2	Đường viền Dưới
+_xlsx.left-border-2	Đường viền Trái
+_xlsx.right-border-2	Đường viền Phải
+_xlsx.diagonal-up-border-2	Đường viền Chéo Lên
+_xlsx.diagonal-down-border-2	Đường viền Chéo Xuống
+_xlsx.3-arrows-gray	3 Mũi tên (Xám)
+_xlsx.4-arrows-gray	4 Mũi tên (Xám)
+_xlsx.5-arrows-gray	5 Mũi tên (Xám)
+_xlsx.3-traffic-lights-rimmed	3 Đèn Giao thông (Có viền)
+_xlsx.3-signs	3 Dấu hiệu
+_xlsx.4-traffic-lights	4 Đèn Giao thông
+_xlsx.4-red-to-black	4 Đỏ đến Đen
+_xlsx.3-symbols-uncircled	3 Ký hiệu (Không khoanh)
+_xlsx.4-ratings	4 Xếp hạng
+_xlsx.5-quartiles	5 Tứ phân vị
+_xlsx.5-boxes	5 Hộp
+_xlsx.no-chart-is-selected	Chưa chọn biểu đồ nào.
+_xlsx.downward-diagonal-stripe	Sọc Chéo Xuống
+_xlsx.upward-diagonal-stripe	Sọc Chéo Lên
+_xlsx.light-horizontal-stripe	Sọc Ngang Nhạt
+_xlsx.light-vertical-stripe	Sọc Dọc Nhạt
+_xlsx.light-downward-diagonal-stripe	Sọc Chéo Xuống Nhạt
+_xlsx.light-upward-diagonal-stripe	Sọc Chéo Lên Nhạt
+_xlsx.small-grid	Lưới Nhỏ
+_xlsx.narrow-diagonal-crosshatch	Kẻ Ô Chéo Hẹp
+_xlsx.automatic-black	Tự động / Đen
+_xlsx.no-gradient	Không chuyển màu
+_xlsx.horizontal-left-to-right	Ngang (Trái sang Phải)
+_xlsx.vertical-top-to-bottom	Dọc (Trên xuống Dưới)
+_xlsx.diagonal-top-left-to-bottom-right	Chéo (Trên Trái xuống Dưới Phải)
+_xlsx.diagonal-top-right-to-bottom-left	Chéo (Trên Phải xuống Dưới Trái)
+_xlsx.from-center	Từ Tâm
+_xlsx.aqua	Xanh ngọc
+_xlsx.zeros	Số 0
+_xlsx.column-2	Cột
+_xlsx.win-loss	Thắng/Thua
+_xlsx.do-not-import-column-skip	Không nhập Cột (Bỏ qua)
+_xlsx.import	Nhập
+_xlsx.enter-a-reference-range-or-formula	Nhập Vùng Tham chiếu hoặc Công thức
+_xlsx.light-yellow	Vàng Nhạt
+_xlsx.black	Đen
+_xlsx.the-filter-has-been-applied	Đã áp dụng bộ lọc.
+_xlsx.copy-to	Sao chép đến
+_xlsx.min-or-more-arguments	{min} đối số trở lên
+_xlsx.select-at-least-one-format	Chọn ít nhất một định dạng.
+_xlsx.axis-title	Tiêu đề Trục
+_xlsx.save-as-template	Lưu thành Mẫu…
+_xlsx.horizontal-category-axis	Trục Ngang (Danh mục)
+_xlsx.display-units	Đơn vị Hiển thị
+_xlsx.series-axis	Trục Chuỗi
+_xlsx.show-data-table	Hiển thị Bảng Dữ liệu
+_xlsx.display-equation-on-chart	Hiển thị Phương trình trên Biểu đồ
+_xlsx.error-amount	Giá trị Sai số
+_xlsx.show-data-in-hidden-rows-and-columns	Hiển thị Dữ liệu trong Hàng và Cột Ẩn
+_xlsx.references	Tham chiếu
+_xlsx.consolidate	Hợp nhất Dữ liệu
+_xlsx.views	Chế độ xem
+_xlsx.hidden-rows-and-columns-and-filter-settings	Hàng và Cột Ẩn, và Cài đặt Bộ lọc
+_xlsx.enter-a-positive-number-for-the-height	Nhập số dương cho chiều cao.
+_xlsx.enter-a-number-for-the-vertical-position	Nhập số cho vị trí dọc.
+_xlsx.name-custom-name	Tên (tên tùy chỉnh)
+_xlsx.subtotals	Tổng phụ
+_xlsx.enter-a-number-greater-than-0	Nhập số lớn hơn 0.
+_xlsx.and	và
+_xlsx.quarters	Quý
+_xlsx.grand-total	Tổng cộng
+_xlsx.layout-format	Bố cục & Định dạng
+_xlsx.allow-multiple-filters-per-field	Cho phép Nhiều Bộ lọc cho mỗi Trường
+_xlsx.row-label-display-name	Tên hiển thị nhãn hàng
+_xlsx.refresh-data-when-opening-the-file	Làm mới Dữ liệu khi Mở Tệp
+_xlsx.footer-code	Chân trang: {code}
+_xlsx.the-reference-cell-range-is-not-valid	Vùng ô tham chiếu không hợp lệ.
+_xlsx.line-n	Dòng {n}
+_xlsx.enter-a-data-range-and-a-location-range	Nhập vùng dữ liệu và vùng vị trí.
+_xlsx.edit-sparkline	Chỉnh sửa Sparkline
+_xlsx.location-range	Vùng Vị trí
+_xlsx.last-point	Điểm Cuối
+_xlsx.show-empty-cells-as	Hiển thị Ô Trống Thành
+_xlsx.select-at-least-one-column-to-subtotal	Chọn ít nhất một cột để tính tổng phụ.
+_xlsx.add-subtotal-to	Thêm Tổng phụ vào
+_xlsx.subtotal	Tổng phụ
+_xlsx.unhide-workbook	Hiện sổ làm việc
+_xlsx.to-show-the-workbook-again-choose-unhide-window	Để hiện lại sổ làm việc, chọn Hiện Cửa sổ.
+_xlsx.enter-the-list-range-correctly-for-example-a1-c1	Nhập đúng vùng danh sách (ví dụ A1:C10).
+_xlsx.advanced	Nâng cao
+_xlsx.min-to-max-arguments	{min} đến {max} đối số
+_xlsx.style-name	Tên Kiểu
+_xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Nhập số nguyên từ 0 đến 500 cho khoảng cách phần tử.
+_xlsx.apply-template	Áp dụng Mẫu…
+_xlsx.show-axis-title	Hiển thị Tiêu đề Trục
+_xlsx.minor-gridlines	Đường lưới Phụ
+_xlsx.series-options	Tùy chọn Chuỗi
+_xlsx.show-legend-keys	Hiển thị Khóa Chú giải
+_xlsx.display-r-squared-value-on-chart	Hiển thị Giá trị R-Squared trên Biểu đồ
+_xlsx.end-cap	Đầu Đường
+_xlsx.please-add-a-source-range	Hãy thêm vùng nguồn.
+_xlsx.all-references	Tất cả Tham chiếu
+_xlsx.custom-views-can-t-be-used-because-the-workbook	Không thể dùng chế độ xem tùy chỉnh vì sổ làm việc chứa bảng.
+_xlsx.no-views-have-been-added	(Chưa thêm chế độ xem nào)
+_xlsx.add-view	Thêm Chế độ xem
+_xlsx.custom-views	Chế độ xem Tùy chỉnh
+_xlsx.enter-a-positive-number-for-the-width	Nhập số dương cho chiều rộng.
+_xlsx.expanded-the-detail-data	Đã mở rộng dữ liệu chi tiết.
+_xlsx.summarize-values-by	Tóm tắt Giá trị Theo
+_xlsx.show-subtotals	Hiển thị Tổng phụ
+_xlsx.units	Đơn vị
+_xlsx.row-labels	Nhãn Hàng
+_xlsx.merge-and-center-cells	Gộp và Căn giữa Ô
+_xlsx.show-row-grand-totals	Hiển thị Tổng cộng Hàng
+_xlsx.column-labels-caption	Chú thích Nhãn Cột
+_xlsx.pivottable-options	Tùy chọn PivotTable
+_xlsx.text-box-n	Hộp Văn bản {n}
+_xlsx.object-n	Đối tượng {n}
+_xlsx.enter-a-valid-data-range	Nhập vùng dữ liệu hợp lệ.
+_xlsx.create-sparklines	Tạo Sparkline
+_xlsx.high-point	Điểm Cao nhất
+_xlsx.show-axis	Hiển thị Trục
+_xlsx.clear-selected-sparklines	Xóa Sparkline Đã chọn
+_xlsx.range	Vùng
+_xlsx.replace-current-subtotals	Thay thế Tổng phụ Hiện tại
+_xlsx.circle-invalid-data	Khoanh tròn Dữ liệu Không hợp lệ
+_xlsx.no-hidden-workbooks	(Không có sổ làm việc ẩn)
+_xlsx.unhide	Hiện…
+_xlsx.enter-a-valid-criteria-range-for-example-e1-f2	Nhập vùng điều kiện hợp lệ (ví dụ E1:F2).
+_xlsx.list-range	Vùng danh sách
+_xlsx.select-a-shape-or-chart	Chọn một hình dạng hoặc biểu đồ.
+_xlsx.argument-n	Đối số {n}
+_xlsx.style-includes	Kiểu bao gồm
+_xlsx.enter-an-integer-from-100-to-100-for-series-over	Nhập số nguyên từ -100 đến 100 cho độ chồng lấn chuỗi.
+_xlsx.data-labels	Nhãn Dữ liệu
+_xlsx.axis-type	Loại Trục
+_xlsx.logarithmic-scale	Thang logarit
+_xlsx.gap-width	Độ rộng Khoảng cách
+_xlsx.horizontal-border	Đường viền Ngang
+_xlsx.show-error-bars	Hiển thị Thanh Sai số
+_xlsx.hidden-and-empty-cells	Ô Ẩn và Trống
+_xlsx.consolidation-complete	Hợp nhất hoàn tất.
+_xlsx.no-ranges-have-been-added	(Chưa thêm vùng nào)
+_xlsx.enter-a-name-for-the-view	Nhập tên cho chế độ xem.
+_xlsx.include-print-settings	• Bao gồm cài đặt in
+_xlsx.settings-to-include-in-view	Cài đặt đưa vào chế độ xem
+_xlsx.failed-to-parse-the-formula	Không phân tích được công thức.
+_xlsx.enter-the-rotation-as-a-number	Nhập góc xoay dưới dạng số.
+_xlsx.select-a-data-cell-in-the-pivottable	Chọn một ô dữ liệu trong PivotTable.
+_xlsx.show-values-as	Hiển thị giá trị dưới dạng
+_xlsx.show-subtotals-at-top-of-group	Hiển thị tổng phụ ở đầu nhóm
+_xlsx.starting-at	Bắt đầu từ
+_xlsx.column-labels	Nhãn Cột
+_xlsx.autofit-column-widths-on-update	Tự động điều chỉnh độ rộng cột khi cập nhật
+_xlsx.show-grand-totals-for-columns	Hiển thị tổng cộng cho cột
+_xlsx.header-code	Đầu trang: {code}
+_xlsx.document-properties	Thuộc tính Tài liệu
+_xlsx.picture-n	Hình ảnh {n}
+_xlsx.there-are-no-shapes-or-pictures	Không có hình dạng hoặc hình ảnh nào.
+_xlsx.enter-a-valid-location-range	Nhập vùng vị trí hợp lệ.
+_xlsx.line-color	Màu Đường
+_xlsx.negative-points	Điểm Âm
+_xlsx.date-axis	Trục ngày
+_xlsx.clear-group	Xóa Nhóm
+_xlsx.at-each-change-in	Tại mỗi thay đổi trong
+_xlsx.page-break-between-groups	Ngắt trang giữa các nhóm
+_xlsx.clear-validation-circles	Xóa Vòng tròn Xác thực
+_xlsx.unhide-window	Hiện Cửa sổ
+_xlsx.enter-a-valid-extract-range-for-example-h1	Nhập vùng trích xuất hợp lệ (ví dụ H1).
+_xlsx.criteria-range	Vùng điều kiện
+_xlsx.n-arguments	{n} đối số
+_xlsx.enter-a-style-name	Nhập tên kiểu.
+_xlsx.new-cell-style	Kiểu Ô Mới
+_xlsx.marker	Điểm đánh dấu
+_xlsx.categories-in-reverse-order	Danh mục theo thứ tự ngược
+_xlsx.secondary-value-axis	Trục Giá trị Phụ
+_xlsx.series-overlap	Độ chồng lấn Chuỗi
+_xlsx.vertical-border	Đường viền Dọc
+_xlsx.function	Hàm
+_xlsx.use-labels-in	Dùng nhãn trong
+_xlsx.a-view-with-this-name-already-exists	Đã có chế độ xem với tên này.
+_xlsx.include-hidden-rows-columns-and-filter-settings	• Bao gồm hàng và cột ẩn, và cài đặt bộ lọc
+_xlsx.print-settings	Cài đặt In
+_xlsx.enter-a-number-for-the-horizontal-position	Nhập số cho vị trí ngang.
+_xlsx.there-are-no-value-fields	Không có trường giá trị nào.
+_xlsx.calculation-type-show-values-as	Loại tính toán (hiển thị giá trị dưới dạng)
+_xlsx.layout	Bố cục
+_xlsx.field	Trường
+_xlsx.ending-at	Kết thúc tại
+_xlsx.pivottable-name	Tên PivotTable
+_xlsx.preserve-cell-formatting-on-update	Giữ định dạng ô khi cập nhật
+_xlsx.grand-total-caption	Chú thích tổng cộng
+_xlsx.enter-a-title	Nhập tiêu đề.
+_xlsx.chart-n	Biểu đồ {n}
+_xlsx.enter-a-number-in-the-first-cell	Nhập số vào ô đầu tiên.
+_xlsx.the-data-range-and-the-destination-range-don-t-h	Vùng dữ liệu và vùng đích không có cùng hình dạng.
+_xlsx.first-point	Điểm đầu tiên
+_xlsx.date-range	Khoảng ngày
+_xlsx.sparklines	Sparkline
+_xlsx.use-function	Dùng hàm
+_xlsx.summary-below-data	Tổng hợp dưới dữ liệu
+_xlsx.this-can-t-be-done-because-the-workbook-window-i	Không thể thực hiện vì cửa sổ sổ làm việc đang được bảo vệ.
+_xlsx.the-workbook-is-hidden	Sổ làm việc đang bị ẩn.
+_xlsx.flash-fill-could-not-determine-values	Điền Nhanh không xác định được giá trị. Nhập ví dụ vào cột rồi thử lại.
+_xlsx.enter-a-scenario-name	Nhập tên kịch bản.
+_xlsx.specify-the-changing-cells	Chỉ định các ô thay đổi.
+_xlsx.specify-the-result-cells	Chỉ định các ô kết quả.
+_xlsx.scenarios-colon	Kịch bản:
+_xlsx.no-scenarios-defined	(Chưa xác định kịch bản nào)
+_xlsx.changing-cells-colon	Ô thay đổi:
+_xlsx.comment-colon	Nhận xét:
+_xlsx.edit-ellipsis	Chỉnh sửa…
+_xlsx.merge-ellipsis	Gộp…
+_xlsx.summary-ellipsis	Tóm tắt…
+_xlsx.scenario-name-colon	Tên kịch bản:
+_xlsx.load-values	Tải Giá trị
+_xlsx.values-for-each-changing-cell-colon	Giá trị cho từng ô thay đổi:
+_xlsx.scenario-summary-report	Báo cáo Tóm tắt Kịch bản
+_xlsx.result-cells-colon	Ô kết quả (phân tách bằng dấu phẩy hoặc vùng):
+_xlsx.merge-scenarios	Gộp Kịch bản
+_xlsx.select-the-sheet-to-copy-scenarios-from	Chọn trang tính để sao chép kịch bản từ
+_xlsx.no-other-sheets	(Không có trang tính khác)
+_xlsx.scenario-manager	Trình quản lý Kịch bản
+xlsx.format-pane.custom	Tùy chỉnh
+xlsx.format-pane.border-inside	Bên trong
+xlsx.format-pane.border-hint	Nhấn vào một đường trong mẫu để thêm hoặc xóa. Chọn kiểu và màu đường ở trên.
+xlsx.toolbar.function-item	{name} ({label})
+xlsx.currency.jpy	¥ Nhật Bản
+xlsx.currency.usd	$ Tiếng Anh (Hoa Kỳ)
+xlsx.currency.gbp	£ Tiếng Anh (Vương quốc Anh)
+xlsx.currency.eur	€ Euro (€ 123)
+xlsx.currency.cny	¥ Tiếng Trung (CHND Trung Hoa)
+xlsx.currency.chf	CHF Franc Thụy Sĩ
+xlsx.currency.more	Các Định dạng Kế toán khác…
+xlsx.analysis.out.column	Cột
+xlsx.analysis.out.row	Hàng
+xlsx.analysis.out.x-variable	Biến X
+xlsx.analysis.out.mean	Trung bình
+xlsx.analysis.out.standard-error	Sai số Chuẩn
+xlsx.analysis.out.median	Trung vị
+xlsx.analysis.out.mode	Yếu vị
+xlsx.analysis.out.standard-deviation	Độ lệch Chuẩn
+xlsx.analysis.out.sample-variance	Phương sai Mẫu
+xlsx.analysis.out.kurtosis	Độ nhọn
+xlsx.analysis.out.skewness	Độ lệch
+xlsx.analysis.out.range	Khoảng
+xlsx.analysis.out.minimum	Nhỏ nhất
+xlsx.analysis.out.maximum	Lớn nhất
+xlsx.analysis.out.sum	Tổng
+xlsx.analysis.out.count	Đếm
+xlsx.analysis.out.largest	Lớn nhất
+xlsx.analysis.out.smallest	Nhỏ nhất
+xlsx.analysis.out.confidence-level	Mức tin cậy
+xlsx.analysis.out.point	Điểm
+xlsx.analysis.out.rank	Thứ hạng
+xlsx.analysis.out.percent	Phần trăm
+xlsx.analysis.out.bin	Khoảng chia
+xlsx.analysis.out.frequency	Tần suất
+xlsx.analysis.out.more	Khác
+xlsx.analysis.out.cumulative	% Tích lũy
+xlsx.analysis.out.summary-output	KẾT QUẢ TÓM TẮT
+xlsx.analysis.out.regression-statistics	Thống kê Hồi quy
+xlsx.analysis.out.multiple-r	R Bội
+xlsx.analysis.out.r-square	Bình phương R
+xlsx.analysis.out.adjusted-r-square	Bình phương R Hiệu chỉnh
+xlsx.analysis.out.observations	Số quan sát
+xlsx.analysis.out.anova	ANOVA
+xlsx.analysis.out.df	Bậc tự do
+xlsx.analysis.out.ss	Tổng bình phương
+xlsx.analysis.out.ms	Bình phương trung bình
+xlsx.analysis.out.f	F
+xlsx.analysis.out.significance-f	Ý nghĩa F
+xlsx.analysis.out.regression	Hồi quy
+xlsx.analysis.out.residual	Phần dư
+xlsx.analysis.out.total	Tổng
+xlsx.analysis.out.coefficients	Hệ số
+xlsx.analysis.out.t-stat	Thống kê t
+xlsx.analysis.out.p-value	Giá trị P
+xlsx.analysis.out.lower	Dưới
+xlsx.analysis.out.upper	Trên
+xlsx.analysis.out.intercept	Hệ số chặn
+xlsx.analysis.out.residual-output	KẾT QUẢ PHẦN DƯ
+xlsx.analysis.out.observation	Quan sát
+xlsx.analysis.out.predicted-y	Y Dự đoán
+xlsx.analysis.out.residuals	Phần dư
+xlsx.analysis.out.standard-residuals	Phần dư Chuẩn hóa
+xlsx.analysis.out.t-paired	Kiểm định t: Hai mẫu Ghép cặp cho Trung bình
+xlsx.analysis.out.t-equal	Kiểm định t: Hai mẫu giả định Phương sai Bằng nhau
+xlsx.analysis.out.t-unequal	Kiểm định t: Hai mẫu giả định Phương sai Khác nhau
+xlsx.analysis.out.z-test	Kiểm định z: Hai mẫu cho Trung bình
+xlsx.analysis.out.f-test	Kiểm định F Hai mẫu cho Phương sai
+xlsx.analysis.out.variable-1	Biến 1
+xlsx.analysis.out.variable-2	Biến 2
+xlsx.analysis.out.variance	Phương sai
+xlsx.analysis.out.pearson	Tương quan Pearson
+xlsx.analysis.out.pooled-variance	Phương sai Gộp
+xlsx.analysis.out.hypothesized-diff	Chênh lệch Trung bình Giả thuyết
+xlsx.analysis.out.p-t-one	P(T<=t) một đuôi
+xlsx.analysis.out.t-crit-one	t tới hạn một đuôi
+xlsx.analysis.out.p-t-two	P(T<=t) hai đuôi
+xlsx.analysis.out.t-crit-two	t tới hạn hai đuôi
+xlsx.analysis.out.known-variance	Phương sai Đã biết
+xlsx.analysis.out.z	z
+xlsx.analysis.out.p-z-one	P(Z<=z) một đuôi
+xlsx.analysis.out.z-crit-one	z tới hạn một đuôi
+xlsx.analysis.out.p-z-two	P(Z<=z) hai đuôi
+xlsx.analysis.out.z-crit-two	z tới hạn hai đuôi
+xlsx.analysis.out.p-f-one	P(F<=f) một đuôi
+xlsx.analysis.out.f-crit-one	F tới hạn một đuôi
+xlsx.analysis.out.anova-single	Anova: Một nhân tố
+xlsx.analysis.out.anova-two-without	Anova: Hai nhân tố Không lặp
+xlsx.analysis.out.anova-two-with	Anova: Hai nhân tố Có lặp
+xlsx.analysis.out.summary	TÓM TẮT
+xlsx.analysis.out.groups	Nhóm
+xlsx.analysis.out.sample-count	Đếm
+xlsx.analysis.out.average	Trung bình
+xlsx.analysis.out.source	Nguồn Biến thiên
+xlsx.analysis.out.between	Giữa các Nhóm
+xlsx.analysis.out.within	Trong các Nhóm
+xlsx.analysis.out.f-crit	F tới hạn
+xlsx.analysis.out.rows	Hàng
+xlsx.analysis.out.columns	Cột
+xlsx.analysis.out.error	Sai số
+xlsx.analysis.out.sample	Mẫu
+xlsx.analysis.out.interaction	Tương tác
+xlsx.analysis.out.within-error	Trong
+xlsx.data-analysis	Phân tích Dữ liệu…
+xlsx.analysis.title	Phân tích Dữ liệu
+xlsx.analysis.tool.anova-single	Anova: Một nhân tố
+xlsx.analysis.tool.anova-two-with	Anova: Hai nhân tố Có lặp
+xlsx.analysis.tool.anova-two-without	Anova: Hai nhân tố Không lặp
+xlsx.analysis.tool.correlation	Tương quan
+xlsx.analysis.tool.covariance	Hiệp phương sai
+xlsx.analysis.tool.descriptive	Thống kê Mô tả
+xlsx.analysis.tool.exponential-smoothing	Làm trơn Hàm mũ
+xlsx.analysis.tool.f-test	Kiểm định F Hai mẫu cho Phương sai
+xlsx.analysis.tool.fourier	Phân tích Fourier
+xlsx.analysis.tool.histogram	Biểu đồ tần suất
+xlsx.analysis.tool.moving-average	Trung bình Động
+xlsx.analysis.tool.random	Tạo Số Ngẫu nhiên
+xlsx.analysis.tool.rank	Thứ hạng và Phân vị
+xlsx.analysis.tool.regression	Hồi quy
+xlsx.analysis.tool.sampling	Lấy mẫu
+xlsx.analysis.tool.t-paired	Kiểm định t: Hai mẫu Ghép cặp cho Trung bình
+xlsx.analysis.tool.t-equal	Kiểm định t: Hai mẫu giả định Phương sai Bằng nhau
+xlsx.analysis.tool.t-unequal	Kiểm định t: Hai mẫu giả định Phương sai Khác nhau
+xlsx.analysis.tool.z-test	Kiểm định z: Hai mẫu cho Trung bình
+xlsx.analysis.dist.uniform	Đều
+xlsx.analysis.dist.normal	Chuẩn
+xlsx.analysis.dist.bernoulli	Bernoulli
+xlsx.analysis.dist.binomial	Nhị thức
+xlsx.analysis.dist.poisson	Poisson
+xlsx.analysis.dist.patterned	Theo mẫu
+xlsx.analysis.dist.discrete	Rời rạc
+xlsx.analysis.field.tool	Công cụ phân tích
+xlsx.analysis.field.input	Vùng nhập
+xlsx.analysis.field.input-y	Vùng nhập Y
+xlsx.analysis.field.input-x	Vùng nhập X
+xlsx.analysis.field.variable-1	Vùng biến 1
+xlsx.analysis.field.variable-2	Vùng biến 2
+xlsx.analysis.field.bins	Vùng khoảng chia (tùy chọn)
+xlsx.analysis.field.discrete-range	Vùng giá trị và xác suất
+xlsx.analysis.field.grouped-by	Nhóm theo
+xlsx.analysis.field.labels	Nhãn ở hàng (và cột) đầu tiên
+xlsx.analysis.field.alpha	α
+xlsx.analysis.field.rows-per-sample	Số hàng mỗi mẫu
+xlsx.analysis.field.confidence-level	Mức tin cậy
+xlsx.analysis.field.kth-largest	Thứ k lớn nhất (để trống: không có)
+xlsx.analysis.field.kth-smallest	Thứ k nhỏ nhất (để trống: không có)
+xlsx.analysis.field.hypothesized-diff	Chênh lệch trung bình giả thuyết
+xlsx.analysis.field.variance-1	Phương sai biến 1 (đã biết)
+xlsx.analysis.field.variance-2	Phương sai biến 2 (đã biết)
+xlsx.analysis.field.interval	Khoảng
+xlsx.analysis.field.damping	Hệ số giảm chấn
+xlsx.analysis.field.period	Chu kỳ (để trống: ngẫu nhiên)
+xlsx.analysis.field.random-count	Số mẫu ngẫu nhiên
+xlsx.analysis.field.variables	Số biến
+xlsx.analysis.field.count	Số số ngẫu nhiên
+xlsx.analysis.field.seed	Hạt giống ngẫu nhiên (để trống: bất kỳ)
+xlsx.analysis.field.distribution	Phân phối
+xlsx.analysis.field.between	Giữa
+xlsx.analysis.field.and	và
+xlsx.analysis.field.mean	Trung bình
+xlsx.analysis.field.standard-deviation	Độ lệch chuẩn
+xlsx.analysis.field.p-value	Giá trị p
+xlsx.analysis.field.trials	Số lần thử
+xlsx.analysis.field.lambda	λ
+xlsx.analysis.field.from	Từ
+xlsx.analysis.field.to	Đến
+xlsx.analysis.field.step	Bước
+xlsx.analysis.field.repeat-each	Lặp lại mỗi số
+xlsx.analysis.field.repeat-sequence	Lặp lại dãy
+xlsx.analysis.field.output	Vùng kết quả (ô trên cùng bên trái)
+xlsx.analysis.flag.pareto	Pareto (biểu đồ tần suất đã sắp xếp)
+xlsx.analysis.flag.cumulative	Phần trăm tích lũy
+xlsx.analysis.flag.constant-zero	Hằng số bằng không
+xlsx.analysis.flag.residuals	Phần dư
+xlsx.analysis.flag.standard-residuals	Phần dư chuẩn hóa
+xlsx.analysis.flag.standard-errors	Sai số chuẩn
+xlsx.analysis.flag.inverse	Biến đổi nghịch đảo
+xlsx.analysis.flag.chart-output	Đầu ra Biểu đồ
+xlsx.analysis.message.bad-range	Nhập vùng ô như A1:C10 (không phải “{text}”).
+xlsx.analysis.message.no-sheet	Không có trang tính tên “{name}”.
+xlsx.analysis.message.no-data	Không có dữ liệu để phân tích.
+xlsx.analysis.message.bad-number	Nhập số cho “{name}”.
+xlsx.analysis.message.regression	Không thể tính hồi quy (quá ít hàng, hoặc các biến X phụ thuộc lẫn nhau).
+xlsx.analysis.message.paired-size	Hai vùng của kiểm định ghép cặp cần cùng số giá trị.
+xlsx.analysis.message.anova-blank	Vùng nhập có ô trống hoặc ô không phải số.
+xlsx.analysis.message.anova-size	Vùng nhập cần ít nhất hai hàng và hai cột dữ liệu.
+xlsx.analysis.message.rows-per-sample	Số hàng mỗi mẫu phải chia đều số hàng dữ liệu.
+xlsx.analysis.message.interval	Nhập số nguyên từ 1 trở lên cho khoảng.
+xlsx.analysis.message.damping	Hệ số giảm chấn phải nằm giữa 0 và 1.
+xlsx.analysis.message.sampling	Nhập chu kỳ hoặc số mẫu ngẫu nhiên, không nhập cả hai.
+xlsx.analysis.message.random-size	Nhập từ 1 đến 256 biến và từ 1 đến 100.000 số.
+xlsx.analysis.message.random-parameters	Tham số của phân phối không hợp lệ.
+xlsx.analysis.message.discrete	Phân phối rời rạc cần giá trị ở cột đầu và xác suất ở cột thứ hai.
+xlsx.analysis.message.fourier-blank	Dữ liệu nhập cho Fourier chỉ được là số.
+xlsx.analysis.message.fourier-size	Số giá trị phải là lũy thừa của 2, tối đa 4096.
+xlsx.analysis.message.done	Đã ghi kết quả phân tích vào {range}.
+xlsx.autocorrect	Tùy chọn Tự động Sửa…
+xlsx.autocorrect.title	Tự động Sửa
+xlsx.autocorrect.two-initials	Sửa Hai Chữ Cái Viết Hoa Đầu
+xlsx.autocorrect.sentences	Viết hoa chữ cái đầu của câu
+xlsx.autocorrect.days	Viết hoa tên các ngày
+xlsx.autocorrect.caps-lock	Sửa việc vô tình dùng phím CAPS LOCK
+xlsx.autocorrect.replace	Thay thế văn bản khi gõ
+xlsx.autocorrect.as-you-type	Dùng Tự động Sửa khi gõ
+xlsx.autocorrect.spell-as-you-type	Đánh dấu từ sai chính tả khi gõ
+xlsx.autocorrect.replace-box	Thay thế
+xlsx.autocorrect.with-box	Bằng
+xlsx.solver	Solver…
+xlsx.solver.title	Tham số Solver
+xlsx.solver.objective	Đặt Mục tiêu
+xlsx.solver.goal-max	Lớn nhất
+xlsx.solver.goal-min	Nhỏ nhất
+xlsx.solver.goal-value	Giá trị Bằng
+xlsx.solver.variables	Bằng cách Thay đổi Ô Biến
+xlsx.solver.constraints	Tuân theo các Ràng buộc
+xlsx.solver.cell-reference	Tham chiếu Ô
+xlsx.solver.constraint-value	Ràng buộc (số hoặc ô)
+xlsx.solver.add	Thêm
+xlsx.solver.change	Đổi
+xlsx.solver.delete	Xóa
+xlsx.solver.non-negative	Đặt Biến Không ràng buộc thành Không âm
+xlsx.solver.method	Chọn Phương pháp Giải
+xlsx.solver.precision	Độ chính xác Ràng buộc
+xlsx.solver.convergence	Hội tụ
+xlsx.solver.integer-tolerance	Tối ưu Số nguyên
+xlsx.solver.max-iterations	Số lần lặp tối đa (để trống: không có)
+xlsx.solver.max-time	Thời gian tối đa (để trống: không có)
+xlsx.solver.max-time-unit	giây
+xlsx.solver.solve	Giải
+xlsx.solver.keep	Giữ Lời giải của Solver
+xlsx.solver.restore	Khôi phục Giá trị Gốc
+xlsx.solver.answer-report	Báo cáo Đáp án
+xlsx.solver.sensitivity-report	Báo cáo Độ nhạy
+xlsx.solver.limits-report	Báo cáo Giới hạn
+xlsx.solver.bad-objective	Đặt Mục tiêu phải là một ô duy nhất.
+xlsx.solver.bad-variables	Nhập các ô biến, ví dụ $B$1:$B$3.
+xlsx.solver.bad-constraint	Ràng buộc cần một tham chiếu ô và, với <=, = và >=, một số hoặc một ô.
+xlsx.solver.bad-number	Nhập số trong các tùy chọn.
+xlsx.solver.rel.le	<=
+xlsx.solver.rel.eq	=
+xlsx.solver.rel.ge	>=
+xlsx.solver.rel.int	số nguyên
+xlsx.solver.rel.bin	nhị phân
+xlsx.solver.rel.dif	dif
+xlsx.solver.method.grg	GRG Phi tuyến
+xlsx.solver.method.simplex	Simplex LP
+xlsx.solver.method.evolutionary	Tiến hóa
+xlsx.solver.status.optimal	Solver đã tìm được lời giải. Mọi ràng buộc và điều kiện tối ưu đều được thỏa mãn.
+xlsx.solver.status.converged	Solver đã hội tụ về lời giải hiện tại. Mọi ràng buộc đều được thỏa mãn.
+xlsx.solver.status.infeasible	Solver không tìm được lời giải khả thi.
+xlsx.solver.status.unbounded	Giá trị ô Đặt Mục tiêu không hội tụ.
+xlsx.solver.status.iteration-limit	Đã đạt số lần lặp tối đa. Mọi ràng buộc đều được thỏa mãn, nhưng lời giải có thể chưa tối ưu.
+xlsx.solver.status.stopped	Solver dừng ở giới hạn thời gian. Mọi ràng buộc đều được thỏa mãn.
+xlsx.solver.status.not-linear	Không thỏa mãn các điều kiện tuyến tính mà Solver LP này yêu cầu.
+xlsx.solver.status.missing-bounds	Phương pháp Tiến hóa cần cận trên và cận dưới cho mọi ô biến.
+xlsx.solver.status.bad-model	Không thể tính toán mô hình: một ô mà nó dùng không phải số.
+xlsx.solver.report.title	Báo cáo Đáp án
+xlsx.solver.report.worksheet	Trang tính: {sheet}
+xlsx.solver.report.goal-value	Giá trị Bằng {value}
+xlsx.solver.report.objective-cell	Ô Mục tiêu ({goal})
+xlsx.solver.report.variable-cells	Ô Biến
+xlsx.solver.report.constraints	Ràng buộc
+xlsx.solver.report.cell	Ô
+xlsx.solver.report.name	Tên
+xlsx.solver.report.original	Giá trị Gốc
+xlsx.solver.report.final	Giá trị Cuối
+xlsx.solver.report.integer	Số nguyên
+xlsx.solver.report.cell-value	Giá trị Ô
+xlsx.solver.report.formula	Công thức
+xlsx.solver.report.status	Trạng thái
+xlsx.solver.report.slack	Độ dư
+xlsx.solver.report.binding	Ràng buộc chặt
+xlsx.solver.report.not-binding	Không chặt
+xlsx.solver.report.continuous	Liên tục
+xlsx.solver.report.reduced-cost	Chi phí Giảm
+xlsx.solver.report.objective-coefficient	Hệ số Mục tiêu
+xlsx.solver.report.allowable-increase	Mức tăng cho phép
+xlsx.solver.report.allowable-decrease	Mức giảm cho phép
+xlsx.solver.report.shadow-price	Giá bóng
+xlsx.solver.report.constraint-rhs	Vế phải Ràng buộc
+xlsx.solver.report.value	Giá trị
+xlsx.solver.report.lower-limit	Giới hạn Dưới
+xlsx.solver.report.upper-limit	Giới hạn Trên
+xlsx.solver.report.objective-result	Kết quả Mục tiêu
+xlsx.forecast-sheet	Trang tính Dự báo…
+xlsx.forecast.title	Trang tính Dự báo
+xlsx.forecast.field.timeline	Vùng Dòng thời gian
+xlsx.forecast.field.values	Vùng Giá trị
+xlsx.forecast.field.end	Kết thúc Dự báo
+xlsx.forecast.field.confidence	Khoảng tin cậy
+xlsx.forecast.field.chart	Loại Biểu đồ
+xlsx.forecast.chart-line	Đường
+xlsx.forecast.chart-column	Cột
+xlsx.forecast.field.statistics	Bao gồm thống kê dự báo
+xlsx.forecast.create	Tạo
+xlsx.forecast.sheet-name	Dự báo
+xlsx.forecast.timeline	Dòng thời gian
+xlsx.forecast.values	Giá trị
+xlsx.forecast.forecast	Dự báo
+xlsx.forecast.lower	Giới hạn Tin cậy Dưới
+xlsx.forecast.upper	Giới hạn Tin cậy Trên
+xlsx.forecast.statistics	Thống kê Dự báo
+xlsx.forecast.slope	Độ dốc
+xlsx.forecast.intercept	Hệ số chặn
+xlsx.forecast.r-squared	Bình phương R
+xlsx.forecast.standard-error	Sai số chuẩn
+xlsx.forecast.confidence-level	Mức tin cậy
+xlsx.forecast.message.sizes	Dòng thời gian và giá trị có số lượng ô khác nhau.
+xlsx.forecast.message.not-numbers	Dòng thời gian và giá trị phải là số (ngày) không có ô trống hoặc văn bản.
+xlsx.forecast.message.end	Nhập ngày hoặc số cho Kết thúc Dự báo.
+xlsx.forecast.message.done	Đã tạo trang tính "{name}".
+xlsx.forecast.error.too-few	Cần ít nhất 3 điểm dữ liệu.
+xlsx.forecast.error.not-ascending	Dòng thời gian phải tăng dần.
+xlsx.forecast.error.irregular	Bước của dòng thời gian không đều (cần số có bước bằng nhau, hoặc ngày cùng ngày trong mỗi tháng hoặc năm).
+xlsx.forecast.error.end-too-early	Kết thúc Dự báo phải sau điểm dữ liệu cuối cùng.
+xlsx.forecast.error.confidence	Khoảng tin cậy phải lớn hơn 0 và nhỏ hơn 100.
+xlsx.forecast.error.too-long	Dự báo quá dài (tối đa 5000 điểm).
+xlsx.forecast.field.start	Bắt đầu Dự báo
+xlsx.forecast.field.seasonality	Tính mùa vụ
+xlsx.forecast.seasonality-auto	Tự động phát hiện
+xlsx.forecast.seasonality-manual	Đặt thủ công
+xlsx.forecast.field.data-completion	Điền Điểm Thiếu bằng
+xlsx.forecast.completion-interpolate	Nội suy
+xlsx.forecast.completion-zero	Số 0
+xlsx.forecast.field.aggregation	Gộp Trùng lặp bằng
+xlsx.forecast.agg-average	Trung bình
+xlsx.forecast.agg-count	Đếm
+xlsx.forecast.agg-counta	CountA
+xlsx.forecast.agg-max	Lớn nhất
+xlsx.forecast.agg-median	Trung vị
+xlsx.forecast.agg-min	Nhỏ nhất
+xlsx.forecast.agg-sum	Tổng
+xlsx.forecast.message.start	Nhập ngày hoặc số cho Bắt đầu Dự báo.
+xlsx.forecast.error.seasonality	Nhập số nguyên 0 trở lên cho tính mùa vụ.
+xlsx.forecast.error.start-after-end	Bắt đầu Dự báo phải trước Kết thúc Dự báo.
+xlsx.forecast.error.start-too-late	Bắt đầu Dự báo phải bằng hoặc trước điểm dữ liệu cuối cùng.
+xlsx.forecast.error.start-too-early	Bắt đầu Dự báo phải bằng hoặc sau điểm dữ liệu đầu tiên.
+xlsx.error-options	Tùy chọn Kiểm tra Lỗi…
+xlsx.error-options.title	Kiểm tra Lỗi
+xlsx.error-options.background	Bật kiểm tra lỗi nền
+xlsx.error-options.number-as-text	Số được định dạng là văn bản hoặc có dấu nháy đơn ở đầu
+xlsx.error-options.eval-error	Ô có công thức cho kết quả lỗi
+xlsx.error-options.inconsistent-formula	Công thức không nhất quán với các công thức khác trong vùng
+xlsx.error-options.two-digit-year	Ô chứa năm được biểu diễn bằng 2 chữ số
+xlsx.error-options.unlocked-formula	Ô không khóa có chứa công thức
+xlsx.error-options.empty-cell-reference	Công thức tham chiếu đến ô trống
+xlsx.error-options.formula-range	Công thức bỏ sót ô trong một vùng
+xlsx.error-options.calculated-column	Công thức cột tính toán không nhất quán trong bảng
+xlsx.error-options.list-data-validation	Ô có dữ liệu không hợp lệ trong bảng hoặc danh sách
+xlsx.error-options.reset-ignored	Đặt lại Lỗi đã Bỏ qua
+xlsx.error.number-as-text	Số trong ô này được định dạng là văn bản hoặc có dấu nháy đơn ở đầu.
+xlsx.error.eval-error	Công thức trong ô này cho kết quả lỗi.
+xlsx.error.inconsistent-formula	Công thức này không nhất quán với các công thức xung quanh.
+xlsx.error.two-digit-year	Ô này chứa năm được biểu diễn bằng 2 chữ số.
+xlsx.error.unlocked-formula	Ô này chứa công thức và không được khóa.
+xlsx.error.empty-cell-reference	Công thức này tham chiếu đến ô trống.
+xlsx.error.formula-range	Công thức này bỏ sót các ô liền kề.
+xlsx.error.calculated-column	Công thức này không nhất quán với các công thức khác trong cột này.
+xlsx.error.list-data-validation	Giá trị trong ô này không khớp với giới hạn xác thực dữ liệu.
+xlsx.error-restore-column	Khôi phục về Công thức Cột Tính toán
+xlsx.external.file-not-found	Không tìm thấy sổ làm việc "{name}" bên cạnh sổ làm việc này.
+xlsx.export-without-macros	Xuất Không có Macro…
+xlsx.ink	Vẽ…
+xlsx.ink.title	Vẽ
+xlsx.ink.pen	Bút
+xlsx.ink.pencil	Bút chì
+xlsx.ink.highlighter	Bút đánh dấu
+xlsx.ink.eraser	Tẩy
+xlsx.ink.lasso	Chọn bằng Lasso
+xlsx.ink.select	Chọn
+xlsx.ink.off	Tắt
+xlsx.ink.color	Màu
+xlsx.ink.effects	Hiệu ứng
+xlsx.ink.effect.rainbow	Cầu vồng
+xlsx.ink.effect.galaxy	Thiên hà
+xlsx.ink.effect.lava	Dung nham
+xlsx.ink.effect.ocean	Đại dương
+xlsx.ink.effect.rose-gold	Vàng hồng
+xlsx.ink.effect.gold	Vàng
+xlsx.ink.effect.silver	Bạc
+xlsx.ink.effect.bronze	Đồng
+xlsx.ink.width	Độ dày
+xlsx.ink.width-pt	{pt} pt
+xlsx.ink.mouse	Vẽ bằng chuột (tắt: chỉ bút hoặc cảm ứng)
+xlsx.ink.to-shape	Nét vẽ thành Hình dạng
+xlsx.ink.name	Nét vẽ {n}
+xlsx.ink.message.no-ink	Hãy chọn một nét vẽ trước.
+xlsx.ink.message.not-recognized	Nét này không giống đường thẳng, hình chữ nhật, hình elip hay tam giác.
+xlsx.ink.message.converted	Nét vẽ đã được chuyển thành hình dạng.
+xlsx.insert-slicer	Bộ lọc Lát cắt…
+xlsx.slicer-insert.title	Chèn Bộ lọc Lát cắt
+xlsx.slicer-insert.select-table	Hãy chọn một ô trong bảng hoặc PivotTable trước.
+xlsx.slicer-insert.choose	Chọn ít nhất một trường.
+xlsx.slicer-insert.choose-fields	Trường để tạo bộ lọc lát cắt
+xlsx.slicer-insert.cache-prefix	Lát cắt_
+xlsx.slicer-settings	Cài đặt Bộ lọc Lát cắt…
+xlsx.slicer-settings.title	Cài đặt Bộ lọc Lát cắt
+xlsx.slicer-settings.select	Hãy chọn một bộ lọc lát cắt trước.
+xlsx.slicer-settings.caption	Chú thích tiêu đề
+xlsx.slicer-settings.show-caption	Hiển thị tiêu đề
+xlsx.slicer-settings.columns	Số cột
+xlsx.slicer-settings.height	Chiều cao nút
+xlsx.slicer-settings.connections	Kết nối báo cáo: các PivotTable được bộ lọc lát cắt lọc
+xlsx.slicer-settings.bad-number	Cột: số nguyên từ 1 đến 20; chiều cao: 5 đến 200 pt.
+xlsx.slicer-settings.connect-one	Kết nối ít nhất một PivotTable.
+xlsx.links-banner.text	Cảnh báo bảo mật: sổ làm việc này liên kết đến {count} sổ làm việc khác. Các giá trị là giá trị được lưu lần cuối.
+xlsx.links-banner.update	Cập nhật Giá trị
+xlsx.links-banner.edit	Chỉnh sửa Liên kết...
+xlsx.links-banner.close	Bỏ qua
+xlsx.links-banner.updated	Đã cập nhật giá trị của {count} liên kết.
+xlsx.links-banner.partly	Đã cập nhật {count} liên kết. Không tìm thấy tệp: {missing}
+xlsx.query-from-table	Từ Bảng/Vùng…
+xlsx.query-from-sqlite	Từ Tệp SQLite
+query.sqlite-tables	Chọn Bảng SQLite
+query.sqlite-no-tables	Tệp SQLite không có bảng nào để nhập
+xlsx.query-from-avro	Từ Tệp Avro
+xlsx.query-from-arrow-ipc	Từ Tệp Arrow IPC
+xlsx.query-from-json-lines	Từ Tệp JSON Lines
+xlsx.query-from-parquet	Từ Tệp Parquet
+xlsx.query-blank	Truy vấn Trống…
+xlsx.queries	Truy vấn & Kết nối
+query.no-data	Hãy chọn một ô có dữ liệu.
+query.default-name	Truy vấn
+query.step-failed	Lỗi ở bước {step}: {error}
+query.fill-in	Điền "{field}".
+query.loaded	Đã tải kết quả truy vấn.
+query.none	Sổ làm việc này không có truy vấn nào.
+query.summary	Nguồn: {source}   Bước: {steps}
+query.edit	Sửa
+query.refresh	Làm mới
+query.delete	Xóa
+query.deleted	Đã xóa truy vấn {name}. Trang tính đã tải dữ liệu vẫn được giữ lại.
+query.refresh-failed	Không thể làm mới {name}: {error}
+query.refreshed	Đã làm mới {name} ({rows} hàng).
+query.queries-title	Truy vấn & Kết nối
+query.editor-title	Trình chỉnh sửa Truy vấn
+query.close-and-load	Đóng & Tải
+query.cancel	Hủy
+query.advanced-editor	Trình chỉnh sửa Nâng cao
+query.manage-parameters	Quản lý Tham số
+query.parameters-note	Viết tên tham số trong dấu ngoặc nhọn trong nội dung bộ lọc hoặc thay thế để dùng giá trị của tham số.
+query.code-apply	Áp dụng
+query.code-note	Sửa mã rồi nhấn Áp dụng để thay đổi các bước. Các hàm là những hàm mà màn hình bước ghi ra.
+query.code-error.syntax	Không đọc được mã: {detail}
+query.code-error.source	Không đọc được nguồn: {detail}
+query.code-error.function	Không thể dùng hàm này: {detail}
+query.code-error.arguments	Không đọc được đối số của {detail} (đối số đầu tiên phải là tên bước trước đó).
+query.code-error.result	Viết tên bước cuối sau "in": {detail}
+query.code-error.merge	Gộp được viết thành hai bước, Table.NestedJoin rồi Table.ExpandTableColumn của cột lồng của nó (đặt tên theo truy vấn đã gộp, với tên mới Query.Column): {detail}
+query.code-error.at-line	Dòng {line}: {message}
+query.code-applied	Đã áp dụng mã vào các bước.
+query.code-source-failed	Không tải được dữ liệu nguồn: {error}
+query.set-parameter	Đặt
+query.applied-steps	Các bước đã áp dụng
+query.source	Nguồn
+query.source-blank	Truy vấn Trống
+query.ok	OK
+query.hint	Chọn một thao tác ở trên. Chọn cột theo tiêu đề trước để dùng chúng.
+query.status	{columns} cột, {rows} hàng
+query.tab.home	Trang đầu
+query.tab.transform	Biến đổi
+query.tab.add	Thêm Cột
+query.tab.combine	Kết hợp
+query.op.promote	Dùng Hàng Đầu tiên làm Tiêu đề
+query.op.demote	Dùng Tiêu đề làm Hàng Đầu tiên
+query.op.change-type	Đổi Kiểu dữ liệu
+query.op.change-type-locale	Đổi Kiểu dữ liệu theo Ngôn ngữ
+query.op.select-columns	Chọn Cột
+query.op.remove-columns	Xóa Cột
+query.op.rename	Đổi tên Cột
+query.op.reorder	Sắp xếp lại Cột
+query.op.filter	Lọc Hàng
+query.op.keep-top	Giữ Hàng Đầu
+query.op.keep-bottom	Giữ Hàng Cuối
+query.op.remove-top	Xóa Hàng Đầu
+query.op.remove-bottom	Xóa Hàng Cuối
+query.op.remove-duplicates	Xóa Mục trùng lặp
+query.op.remove-blank-rows	Xóa Hàng Trống
+query.op.remove-errors	Xóa Lỗi
+query.op.replace-errors	Thay thế Lỗi
+query.op.sort	Sắp xếp
+query.op.split	Tách Cột
+query.op.merge-columns	Gộp Cột
+query.op.replace	Thay thế Giá trị
+query.op.replace-null	Thay thế Null
+query.op.fill-down	Điền Xuống
+query.op.fill-up	Điền Lên
+query.op.transpose	Chuyển vị
+query.op.reverse	Đảo ngược Hàng
+query.op.trim	Cắt khoảng trắng
+query.op.upper	CHỮ HOA
+query.op.lower	chữ thường
+query.op.pivot	Xoay Cột
+query.op.unpivot	Bỏ xoay Cột
+query.op.unpivot-other	Bỏ xoay Các Cột Khác
+query.op.group-by	Nhóm theo
+query.op.merge	Gộp Truy vấn
+query.op.append	Nối Truy vấn
+query.op.add-column	Cột Tùy chỉnh
+query.op.add-conditional	Cột Có điều kiện
+query.op.add-index	Cột Chỉ mục
+query.op.filter-date	Bộ lọc Ngày
+query.op.transform	Biến đổi
+query.op.alternate-rows	Xóa Hàng Xen kẽ
+query.op.keep-range	Giữ Khoảng Hàng
+query.op.duplicate-column	Nhân bản Cột
+query.op.filter-code	Lọc Hàng (trong mã)
+query.op.split-code	Tách Cột (trong mã)
+query.op.missing-field	Bước xử lý cột bị thiếu
+query.op.group-local	Nhóm theo (hàng liền kề)
+query.field.column	Cột
+query.field.columns	Các cột (phân tách bằng dấu phẩy)
+query.field.type	Kiểu
+query.field.culture	Ngôn ngữ
+query.field.from	Tên cũ (phân tách bằng dấu phẩy)
+query.field.to	Tên mới (phân tách bằng dấu phẩy, theo cùng thứ tự)
+query.field.comparison	Điều kiện
+query.field.value	Giá trị
+query.field.count	Số hàng
+query.field.with	Thay bằng
+query.field.order	Thứ tự
+query.field.column2	Cột thứ hai
+query.field.order2	Thứ tự thứ hai
+query.field.by	Tách theo
+query.field.separator	Dấu phân cách
+query.field.new-name	Tên cột mới
+query.field.find	Giá trị cần tìm
+query.field.whole	Khớp toàn bộ nội dung ô
+query.field.attribute	Cột tên cột mới
+query.field.values	Cột giá trị
+query.field.aggregate	Gộp
+query.field.attribute-name	Tên cột thuộc tính
+query.field.value-name	Tên cột giá trị
+query.field.name1	Tên gộp 1
+query.field.aggregate1	Gộp 1
+query.field.column1	Cột gộp 1
+query.field.name2	Tên gộp 2 (tùy chọn)
+query.field.aggregate2	Gộp 2
+query.field.right	Truy vấn hoặc bảng để gộp
+query.field.left-keys	Cột khóa của bảng này
+query.field.right-keys	Cột khóa của bảng kia
+query.field.join	Loại kết hợp
+query.field.expand	Cột cần mở rộng
+query.field.other	Truy vấn hoặc bảng để nối
+query.field.formula	Công thức (ví dụ [Qty] * [Price])
+query.field.output	Thì
+query.field.comparison2	Điều kiện thứ hai
+query.field.value2	Giá trị thứ hai
+query.field.output2	Thì thứ hai
+query.field.otherwise	Nếu không
+query.field.start	Bắt đầu
+query.field.step	Bước
+query.field.logic	Cách nối hai điều kiện
+query.field.when	Kỳ
+query.field.unit	Đơn vị
+query.field.function	Hàm
+query.field.offset	Số hàng giữ lại ở đầu
+query.field.skip	Số hàng bỏ (lặp lại)
+query.field.take	Số hàng giữ (lặp lại)
+query.field.first-row	Hàng đầu tiên (1 là hàng trên cùng)
+query.field.parameter-name	Tên tham số
+query.field.parameter-value	Giá trị hiện tại
+query.parquet-pick-files	Chọn tất cả tệp Parquet cho truy vấn này
+query.parquet-file-count	Đã chọn {count} tệp Parquet
+query.parquet-columns	Chọn Cột Parquet
+query.parquet-unsupported	Không được hỗ trợ
+query.parquet-select-column	Chọn ít nhất một cột được hỗ trợ.
+query.type.any	Bất kỳ
+query.type.text	Văn bản
+query.type.whole	Số nguyên
+query.type.decimal	Số thập phân
+query.type.date	Ngày
+query.type.datetime	Ngày/Giờ
+query.type.time	Giờ
+query.type.logical	Đúng/Sai
+query.type.currency	Số thập phân cố định (tiền tệ)
+query.type.percentage	Phần trăm
+query.type.int32	Số nguyên (32-bit)
+query.type.datetimezone	Ngày/giờ/múi giờ
+query.type.duration	Khoảng thời gian
+query.culture.invariant	Mặc định
+query.culture.en-us	Tiếng Anh (Hoa Kỳ)
+query.culture.ja-jp	Tiếng Nhật (Nhật Bản)
+query.culture.de-de	Tiếng Đức (Đức)
+query.culture.fr-fr	Tiếng Pháp (Pháp)
+query.cmp.equals	bằng
+query.cmp.not-equals	không bằng
+query.cmp.greater	lớn hơn
+query.cmp.greater-or-equal	lớn hơn hoặc bằng
+query.cmp.less	nhỏ hơn
+query.cmp.less-or-equal	nhỏ hơn hoặc bằng
+query.cmp.contains	chứa
+query.cmp.does-not-contain	không chứa
+query.cmp.begins-with	bắt đầu bằng
+query.cmp.ends-with	kết thúc bằng
+query.cmp.is-null	là null
+query.cmp.is-not-null	không là null
+query.cmp.does-not-begin-with	không bắt đầu bằng
+query.cmp.does-not-end-with	không kết thúc bằng
+query.logic.and	và
+query.logic.or	hoặc
+query.when.previous	trước
+query.when.current	hiện tại (này)
+query.when.next	tiếp theo
+query.when.year-to-date	từ đầu năm đến nay
+query.unit.day	ngày
+query.unit.week	tuần
+query.unit.month	tháng
+query.unit.quarter	quý
+query.unit.year	năm
+query.split.positions	Vị trí (bắt đầu từ 0, phân tách bằng dấu phẩy)
+query.fn.trim	Cắt khoảng trắng
+query.fn.upper	Chữ hoa
+query.fn.lower	Chữ thường
+query.fn.proper	Viết hoa chữ cái đầu mỗi từ
+query.fn.clean	Xóa ký tự điều khiển
+query.fn.length	Độ dài
+query.fn.round	Làm tròn (giá trị: số chữ số thập phân)
+query.fn.round-up	Làm tròn lên
+query.fn.round-down	Làm tròn xuống
+query.fn.abs	Giá trị tuyệt đối
+query.fn.sqrt	Căn bậc hai
+query.fn.year	Năm
+query.fn.month	Tháng
+query.fn.day	Ngày
+query.fn.prefix	Thêm tiền tố (giá trị: văn bản)
+query.fn.suffix	Thêm hậu tố (giá trị: văn bản)
+query.agg.sum	Tổng
+query.agg.average	Trung bình
+query.agg.min	Nhỏ nhất
+query.agg.max	Lớn nhất
+query.agg.count	Đếm hàng
+query.agg.distinct	Đếm giá trị khác nhau
+query.agg.median	Trung vị
+query.agg.first	Không gộp (giá trị đầu tiên)
+query.join.left	Ngoài trái
+query.join.right	Ngoài phải
+query.join.full	Ngoài đầy đủ
+query.join.inner	Trong (chỉ hàng khớp)
+query.join.left-anti	Loại trừ trái (chỉ hàng ở bảng đầu)
+query.join.right-anti	Loại trừ phải (chỉ hàng ở bảng thứ hai)
+query.order.ascending	Tăng dần
+query.order.descending	Giảm dần
+query.split.delimiter	Dấu phân cách
+query.split.length	Số ký tự
+cells.insert-title	Chèn
+cells.delete-title	Xóa
+cells.insert-menu	Chèn…
+cells.delete-menu	Xóa…
+xlsx.forecast.alpha	α (mức)
+xlsx.forecast.beta	β (xu hướng)
+xlsx.forecast.gamma	γ (mùa vụ)
+xlsx.forecast.mase	MASE
+xlsx.forecast.smape	SMAPE
+xlsx.forecast.mae	MAE
+xlsx.forecast.rmse	RMSE
+import-text.fixed-on	Độ rộng cố định: bật
+import-text.fixed-off	Độ rộng cố định: tắt
+import-text.breaks	Vị trí ngắt (số ký tự từ đầu, phân tách bằng dấu phẩy; để trống để tự động)
+import-text.to-this-sheet	Tải vào: trang tính này
+import-text.to-new-sheet	Tải vào: trang tính mới
+xlsx.export-xls	Sổ làm việc Excel 97-2003 (.xls, Toàn bộ Sổ làm việc)
+xls.left-out	Đã lưu. Định dạng cũ (.xls) không thể chứa các mục này nên đã bỏ qua: {items}
+xls.item.drawings	{n} hình ảnh, biểu đồ hoặc hình dạng
+xls.item.other	{n} ghi chú, định dạng có điều kiện, xác thực hoặc bảng
+xls.item.formulas	{n} công thức được lưu dưới dạng giá trị
+xls.item.cells	{n} ô vượt giới hạn hàng và cột
+xls.separator	;
+xlsx.timeline.all-periods	Tất cả Kỳ
+xlsx.timeline.level.years	Năm
+xlsx.timeline.level.quarters	Quý
+xlsx.timeline.level.months	Tháng
+xlsx.timeline.level.days	Ngày
+xlsx.timeline.year	{y}
+xlsx.timeline.quarter	Quý {n}
+xlsx.timeline.month	{n}
+xlsx.timeline.year-quarter	{y} Quý {n}
+xlsx.timeline.year-month	{y}/{n}
+xlsx.timeline.date	{y}/{m}/{d}
+xlsx.timeline.range	{a} - {b}
+xlsx.insert-timeline	Dòng thời gian…
+xlsx.timeline-insert.title	Chèn Dòng thời gian
+xlsx.timeline-insert.select-pivot	Hãy chọn một ô trong PivotTable hoặc bảng trước.
+xlsx.timeline-insert.choose	Chọn ít nhất một trường.
+xlsx.timeline-insert.choose-fields	Trường để tạo dòng thời gian
+xlsx.timeline-insert.cache-prefix	Dòng thời gian_
+xlsx.pivot-insert-timeline	Chèn Dòng thời gian…
+xlsx.get-data	Lấy Dữ liệu
+xlsx.insert-cell-checkbox	Hộp kiểm
+xlsx.insert-control	Chèn Điều khiển Biểu mẫu
+xlsx.insert-control.button	Nút
+xlsx.insert-control.checkbox	Điều khiển Hộp kiểm
+xlsx.insert-control.radio	Nút Tùy chọn
+xlsx.insert-control.dropdown	Hộp Tổ hợp
+xlsx.insert-control.list	Hộp Danh sách
+xlsx.insert-control.spin	Nút Quay
+xlsx.insert-control.scroll	Thanh Cuộn
+xlsx.insert-control.groupbox	Khung Nhóm
+xlsx.insert-control.label	Nhãn
+xlsx.control-properties	Định dạng Điều khiển…
+xlsx.control-properties.title	Định dạng Điều khiển
+xlsx.control-properties.select	Hãy chọn một điều khiển biểu mẫu trước.
+xlsx.control-properties.text	Văn bản chú thích
+xlsx.control-properties.link	Liên kết ô
+xlsx.control-properties.range	Vùng nhập
+xlsx.control-properties.min	Giá trị tối thiểu
+xlsx.control-properties.max	Giá trị tối đa
+xlsx.control-properties.step	Thay đổi gia số
+xlsx.control-properties.page	Thay đổi trang
+xlsx.control-properties.three-d	Bóng 3-D
+xlsx.control-properties.font	Họ phông chữ
+xlsx.control-properties.font-size	Cỡ chữ
+xlsx.control-properties.text-color	Màu chữ
+xlsx.design-mode	Chế độ Thiết kế
+xlsx.design-mode.enabled	Chế độ Thiết kế: Bật
+xlsx.design-mode.disabled	Chế độ Thiết kế: Tắt
+xlsx.view-code	Xem Mã
+xlsx.view-code.no-code	Không có mã macro VBA nào liên kết với trang tính này.
+xlsx.view-code.control-info	Điều khiển: {name} ({kind})
+xlsx.new-table-style	Kiểu Bảng Mới…
+xlsx.new-table-style.title	Kiểu Bảng Mới
+xlsx.new-table-style.select-table	Hãy chọn một ô trong bảng trước.
+xlsx.new-table-style.name	Tên kiểu bảng
+xlsx.xml-source	Nguồn XML…
+xlsx.xml-source.title	Nguồn XML
+xlsx.xml-source.maps-in-workbook	Bản đồ XML trong sổ làm việc này
+xlsx.xml-source.no-maps	Sổ làm việc này không có bản đồ XML nào.
+xlsx.xml-map-properties	Thuộc tính Bản đồ XML…
+xlsx.xml-map-properties.title	Thuộc tính Bản đồ XML
+xlsx.xml-map-properties.name	Tên
+xlsx.xml-map-properties.name-required	Vui lòng nhập tên.
+xlsx.xml-map-properties.root-element	Phần tử gốc
+xlsx.xml-map-properties.schema	Lược đồ
+xlsx.xml-map-properties.validate	Xác thực dữ liệu theo lược đồ khi xuất
+xlsx.xml-map-properties.overwrite	Ghi đè dữ liệu hiện có bằng dữ liệu mới
+xlsx.3d-model	Mô hình 3D…
+xlsx.chart-ex.totals	Đặt làm tổng (thác nước)
+xlsx.chart-ex.bins	Khoảng chia (biểu đồ tần suất)
+xlsx.chart-ex.bin-width	Độ rộng khoảng chia
+xlsx.chart-ex.bin-count	Số khoảng chia
+xlsx.chart-ex.underflow	Khoảng chia dưới ngưỡng (giá trị nhỏ hơn hoặc bằng)
+xlsx.chart-ex.overflow	Khoảng chia trên ngưỡng (giá trị lớn hơn)
+xlsx.chart-ex.closed-right	Bao gồm đầu mút phải của mỗi khoảng
+xlsx.chart-ex.apply	Áp dụng khoảng chia
+xlsx.chart-ex.bins-hint	Để trống độ rộng và số lượng để khoảng chia tự động.
+xlsx.chart-ex.box-whisker	Cài đặt Hộp và Râu
+xlsx.chart-ex.box-mean-marker	Hiển thị điểm trung bình
+xlsx.chart-ex.box-mean-line	Hiển thị đường trung bình
+xlsx.chart-ex.box-outliers	Hiển thị điểm ngoại lai
+xlsx.chart-ex.box-inclusive	Trung vị bao gồm trong tứ phân vị
+xlsx.chart-ex.treemap	Cài đặt Biểu đồ Cây
+xlsx.chart-ex.treemap-overlapping	Nhãn cha chồng lấn
+xlsx.chart-ex.funnel	Cài đặt Biểu đồ Phễu
+xlsx.chart-ex.pareto	Cài đặt Pareto
+xlsx.chart-ex.gap-width	Độ rộng Khoảng cách
+xlsx.chart-ex.apply-gap	Áp dụng Độ rộng Khoảng cách
+xlsx.image.curl-missing	Không tìm thấy curl.
+xlsx.paste-picture	Hình ảnh
+xlsx.paste-linked-picture	Hình ảnh Liên kết
+xlsx.camera-tool	Máy ảnh
+xlsx.pasted-linked-picture	Đã dán hình ảnh liên kết
+xlsx.pasted-picture	Đã dán hình ảnh
+xlsx.external.change-source	Đổi Nguồn…
+xlsx.external.source-changed	Đã đổi nguồn liên kết thành "{name}".
+xlsx.external.add-link	Thêm Liên kết tới Sổ làm việc Ngoài…
+xlsx.external.link-added	Đã thêm liên kết tới "{name}".
+xlsx.fill-menu	Điền
+xlsx.fill-up	Điền Lên
+xlsx.fill-left	Điền Sang Trái
+xlsx.clear-menu	Xóa
+xlsx.clear-formats	Xóa Định dạng
+xlsx.clear-contents	Xóa Nội dung
+xlsx.clear-hyperlinks	Xóa Liên kết
+xlsx.comma-style	Kiểu Dấu phẩy
+xlsx.reapply-filter	Áp dụng lại
+xlsx.sparkline-points	Hiển thị Điểm
+xlsx.sparkline-high-point	Điểm Cao nhất
+xlsx.sparkline-low-point	Điểm Thấp nhất
+xlsx.sparkline-negative-points	Điểm Âm
+xlsx.sparkline-first-point	Điểm Đầu tiên
+xlsx.sparkline-last-point	Điểm Cuối
+xlsx.sparkline-markers	Điểm đánh dấu
+xlsx.previous-comment	Nhận xét/Ghi chú Trước
+xlsx.next-comment	Nhận xét/Ghi chú Tiếp
+xlsx.show-all-notes	Hiển thị Tất cả Ghi chú
+xlsx.page-orientation	Hướng
+xlsx.orientation-portrait	Dọc
+xlsx.orientation-landscape	Ngang
+xlsx.paper-size	Khổ giấy
+page.paper-letter	Letter (8,5 x 11 in)
+xlsx.print-titles	Tiêu đề In…
+xlsx.print-titles-dialog	Thiết lập Trang (Tiêu đề In)…
+xlsx.print-titles-set-rows	Đặt Hàng đã chọn làm Hàng Tiêu đề
+xlsx.print-titles-clear	Xóa Tiêu đề In
+xlsx.insert-function	Chèn Hàm
+xlsx.recent-functions	Đã dùng gần đây
+xlsx.financial-functions	Tài chính
+xlsx.text-functions	Văn bản
+xlsx.lookup-functions	Tra cứu & Tham chiếu
+xlsx.math-functions	Toán & Lượng giác
+xlsx.other-functions	Hàm khác
+xlsx.use-in-formula	Dùng trong Công thức
+xlsx.use-in-formula-paste	Dán Tên…
+xlsx.create-from-selection	Tạo từ Vùng chọn…
+xlsx.create-names-top-row	Hàng trên cùng
+xlsx.create-names-left-col	Cột bên trái
+xlsx.create-names-both	Hàng trên cùng và cột bên trái
+xlsx.fn.sum	SUM (Tổng)
+xlsx.fn.average	AVERAGE (Trung bình)
+xlsx.fn.if	IF (Điều kiện)
+xlsx.fn.count	COUNT (Đếm Số)
+xlsx.fn.max	MAX (Lớn nhất)
+xlsx.fn.min	MIN (Nhỏ nhất)
+xlsx.fn.vlookup	VLOOKUP (Tra cứu Dọc)
+xlsx.fn.xlookup	XLOOKUP (Tra cứu Mảng)
+xlsx.fn.pmt	PMT (Thanh toán)
+xlsx.fn.fv	FV (Giá trị Tương lai)
+xlsx.fn.pv	PV (Giá trị Hiện tại)
+xlsx.fn.npv	NPV (Giá trị Hiện tại Ròng)
+xlsx.fn.irr	IRR (Tỷ suất Hoàn vốn Nội bộ)
+xlsx.fn.rate	RATE (Lãi suất)
+xlsx.fn.nper	NPER (Số kỳ)
+xlsx.fn.concat	CONCAT (Nối chuỗi)
+xlsx.fn.text	TEXT (Định dạng Văn bản)
+xlsx.fn.left	LEFT (Ký tự Bên trái)
+xlsx.fn.right	RIGHT (Ký tự Bên phải)
+xlsx.fn.mid	MID (Ký tự Giữa)
+xlsx.fn.len	LEN (Số Ký tự)
+xlsx.fn.trim	TRIM (Cắt Khoảng trắng)
+xlsx.fn.substitute	SUBSTITUTE (Thay thế Văn bản)
+xlsx.fn.hlookup	HLOOKUP (Tra cứu Ngang)
+xlsx.fn.index	INDEX (Giá trị Chỉ mục)
+xlsx.fn.match	MATCH (Vị trí Khớp)
+xlsx.fn.xmatch	XMATCH (Khớp Mảng)
+xlsx.fn.filter	FILTER (Lọc Mảng)
+xlsx.fn.unique	UNIQUE (Giá trị Duy nhất)
+xlsx.fn.sort	SORT (Sắp xếp Mảng)
+xlsx.fn.sumif	SUMIF (Tổng có Điều kiện)
+xlsx.fn.sumifs	SUMIFS (Tổng Nhiều Điều kiện)
+xlsx.fn.round	ROUND (Làm tròn)
+xlsx.fn.roundup	ROUNDUP (Làm tròn Lên)
+xlsx.fn.rounddown	ROUNDDOWN (Làm tròn Xuống)
+xlsx.fn.abs	ABS (Giá trị Tuyệt đối)
+xlsx.fn.product	PRODUCT (Tích)
+xlsx.fn.mod	MOD (Phép chia lấy dư)
+xlsx.fn.today	TODAY (Ngày Hiện tại)
+xlsx.fn.now	NOW (Ngày và Giờ Hiện tại)
+xlsx.fn.date	DATE (Ngày)
+xlsx.fn.year	YEAR (Năm)
+xlsx.fn.month	MONTH (Tháng)
+xlsx.fn.day	DAY (Ngày trong Tháng)
+xlsx.fn.weekday	WEEKDAY (Thứ trong Tuần)
+xlsx.fn.edate	EDATE (Sau Số Tháng)
+xlsx.fn.eomonth	EOMONTH (Cuối Tháng)
+xlsx.fn.networkdays	NETWORKDAYS (Ngày Làm việc)
+xlsx.fn.datedif	DATEDIF (Khoảng cách)
+xlsx.fn.countif	COUNTIF (Đếm có Điều kiện)
+xlsx.fn.countifs	COUNTIFS (Đếm Nhiều Điều kiện)
+xlsx.fn.averageif	AVERAGEIF (Trung bình có Điều kiện)
+xlsx.fn.median	MEDIAN (Trung vị)
+xlsx.fn.stdev-s	STDEV.S (Độ lệch chuẩn Mẫu)
+xlsx.fn.isblank	ISBLANK (Là Ô trống)
+xlsx.fn.iserror	ISERROR (Là Lỗi)
+xlsx.theme-fonts	Phông chữ Chủ đề
+xlsx.theme-fonts.customize	Tùy chỉnh Phông chữ…
+xlsx.theme-font.office	Office (Calibri / Yu Gothic)
+xlsx.theme-font.aptos	Aptos (Aptos / BIZ UDPGothic)
+xlsx.theme-font.arial	Arial
+xlsx.theme-font.century-gothic	Century Gothic
+xlsx.theme-font.meiryo	Meiryo
+xlsx.theme-font.yu-gothic	Yu Gothic
+xlsx.theme-fonts-applied	Đã cập nhật phông chữ chủ đề
+xlsx.theme-effects	Hiệu ứng Chủ đề
+xlsx.theme-effects.office	Office
+xlsx.theme-effects.subtle	Tinh tế
+xlsx.theme-effects.moderate	Vừa phải
+xlsx.theme-effects.intense	Mạnh
+xlsx.theme-effect.office	Office
+xlsx.theme-effect.subtle	Tinh tế
+xlsx.theme-effect.moderate	Vừa phải
+xlsx.theme-effect.intense	Mạnh
+xlsx.theme-effect-applied	Đã đổi hiệu ứng chủ đề thành {name}
+xlsx.pivot-change-data-source	Đổi Nguồn Dữ liệu…
+xlsx.pivot-source-range	Bảng/Vùng
+xlsx.pivot-source-changed	Đã đổi nguồn dữ liệu PivotTable
+xlsx.pivot-drill-buttons	Nút +/-
+xlsx.pivot-drill-buttons-shown	Đã hiển thị nút +/- của PivotTable
+xlsx.pivot-drill-buttons-hidden	Đã ẩn nút +/- của PivotTable
+xlsx.recommended-charts	Biểu đồ Đề xuất
+xlsx.recommended-chart-inserted	Đã chèn biểu đồ đề xuất
+xlsx.thesaurus	Từ điển đồng nghĩa
+xlsx.thesaurus.select-word	Hãy chọn một ô có chứa từ
+xlsx.thesaurus.lookup	Đang tìm từ đồng nghĩa của "{word}"
+xlsx.chart-quick-layout	Bố cục Nhanh
+xlsx.chart-quick-layout-1	Bố cục 1
+xlsx.chart-quick-layout-2	Bố cục 2
+xlsx.chart-quick-layout-3	Bố cục 3
+xlsx.chart-quick-layout-4	Bố cục 4
+xlsx.chart-quick-layout-5	Bố cục 5
+xlsx.chart-quick-layout-6	Bố cục 6
+xlsx.chart-quick-layout-7	Bố cục 7
+xlsx.chart-quick-layout-8	Bố cục 8
+xlsx.chart-quick-layout-9	Bố cục 9
+xlsx.chart-quick-layout-10	Bố cục 10
+xlsx.picture.compress	Nén Hình ảnh
+xlsx.picture.compress.print	In (220 ppi)
+xlsx.picture.compress.web	Web (150 ppi)
+xlsx.picture.compress.email	Email (96 ppi)
+xlsx.picture.compress.delete-crop	Xóa Vùng đã Cắt xén và Nén
+_xlsx.row-height	Chiều cao Hàng…
+_xlsx.row-height-pt	Chiều cao Hàng
+_xlsx.column-width	Độ rộng Cột…
+_xlsx.column-width-chars	Độ rộng Cột (ký tự)
+_xlsx.presets	Cài đặt sẵn
+_xlsx.apply	Áp dụng
+_xlsx.applied	Đã áp dụng
+_xlsx.enter-a-valid-number	Vui lòng nhập số hợp lệ
+_xlsx.banded-rows-enabled	Đã bật hàng xen kẽ
+_xlsx.banded-rows-disabled	Đã tắt hàng xen kẽ
+_xlsx.banded-columns-enabled	Đã bật cột xen kẽ
+_xlsx.banded-columns-disabled	Đã tắt cột xen kẽ
+_xlsx.pivot-layout-updated	Đã cập nhật bố cục báo cáo
+_xlsx.pivot-compact-layout	Hiển thị ở Dạng Gọn
+_xlsx.pivot-outline-layout	Hiển thị ở Dạng Phác thảo
+_xlsx.pivot-tabular-layout	Hiển thị ở Dạng Bảng
+_xlsx.table-resize	Đổi Kích thước Bảng…
+_xlsx.table-resized	Đã đổi kích thước bảng
+xlsx.pivot-clear	Xóa
+xlsx.pivot-clear-all	Xóa Tất cả
+xlsx.pivot-clear-filters	Xóa Bộ lọc
+xlsx.pivot-select	Chọn
+xlsx.pivot-select-entire-table	Toàn bộ PivotTable
+xlsx.pivot-select-values	Giá trị
+xlsx.pivot-select-labels	Nhãn
+xlsx.pivot-blank-rows	Hàng Trống
+xlsx.pivot-insert-blank-line	Chèn Dòng Trống Sau Mỗi Mục
+xlsx.pivot-remove-blank-line	Xóa Dòng Trống Sau Mỗi Mục
+xlsx.pivot-move	Di chuyển PivotTable…
+xlsx.pivot-cleared	Đã xóa PivotTable
+xlsx.pivot-filters-cleared	Đã xóa bộ lọc PivotTable
+xlsx.recommended-pivots	PivotTable Đề xuất
+xlsx.recommended-pivot-inserted	Đã chèn PivotTable đề xuất
+xlsx.pivot-styles	Kiểu PivotTable
+xlsx.pivot-style-applied	Đã áp dụng kiểu PivotTable
+xlsx.pivot-style.none	(Không có)
+xlsx.recommended-pivot-tables	PivotTable Đề xuất
+xlsx.pivot-row-headers	Tiêu đề Hàng
+xlsx.pivot-col-headers	Tiêu đề Cột
+_xlsx.pivot-fields-cleared	Đã xóa các trường PivotTable
+_xlsx.pivot-table-selected	Đã chọn PivotTable
+_xlsx.pivot-table-moved	Đã di chuyển PivotTable
+_xlsx.blank-rows-inserted	Đã chèn dòng trống sau mỗi mục
+_xlsx.blank-rows-removed	Đã xóa dòng trống sau mỗi mục
+_xlsx.row-headers-enabled	Đã bật tiêu đề hàng
+_xlsx.row-headers-disabled	Đã tắt tiêu đề hàng
+_xlsx.col-headers-enabled	Đã bật tiêu đề cột
+_xlsx.col-headers-disabled	Đã tắt tiêu đề cột
+_xlsx.pivot-style-applied	Đã áp dụng kiểu PivotTable "{style}"
+_xlsx.cannot-use-on-multiple-selections	Lệnh này không thể dùng trên nhiều vùng chọn
+xlsx.match-entire-cell	Khớp toàn bộ nội dung ô
+xlsx.find-all	Tìm Tất cả
+_xlsx.find-matches-count	Tìm thấy {n} ô
+xlsx.find-results	Kết quả Tìm kiếm
+xlsx.comment-new	Nhận xét Mới
+xlsx.comment-reply	Trả lời Nhận xét…
+xlsx.table-insert-row-above	Chèn Hàng Bảng Phía Trên
+xlsx.table-insert-row-below	Chèn Hàng Bảng Phía Dưới
+xlsx.table-insert-col-left	Chèn Cột Bảng Bên Trái
+xlsx.table-insert-col-right	Chèn Cột Bảng Bên Phải
+xlsx.table-delete-row	Xóa Hàng Bảng
+xlsx.table-delete-col	Xóa Cột Bảng
+_xlsx.cf-top	Đầu
+_xlsx.cf-bottom	Cuối
+_xlsx.cf-items	Mục
+_xlsx.cf-percent	% của vùng đã chọn
+_xlsx.repeat-item-labels	Lặp lại nhãn mục
+xlsx.slicer-settings.name	Tên
+xlsx.slicer-settings.name-in-use	Tên này đã được sử dụng.
+xlsx.slicer-settings.style	Kiểu
+_xlsx.auto-fill	Tự động Điền
+xlsx.sparkline-show-axis	Hiển thị Trục
+xlsx.sparkline-right-to-left	Vẽ Dữ liệu từ Phải sang Trái
+xlsx.sparkline-min-individual	Giá trị Min: Tự động cho Mỗi Sparkline
+xlsx.sparkline-min-group	Giá trị Min: Giống nhau cho Tất cả Sparkline
+xlsx.sparkline-min-custom	Giá trị Min: Giá trị Tùy chỉnh…
+xlsx.sparkline-max-individual	Giá trị Max: Tự động cho Mỗi Sparkline
+xlsx.sparkline-max-group	Giá trị Max: Giống nhau cho Tất cả Sparkline
+xlsx.sparkline-max-custom	Giá trị Max: Giá trị Tùy chỉnh…
+_xlsx.vertical-axis-min	Giá trị nhỏ nhất Trục Dọc
+_xlsx.vertical-axis-max	Giá trị lớn nhất Trục Dọc
+_xlsx.automatic-for-each	Tự động
+_xlsx.same-for-all	Giống nhau cho Tất cả
+_xlsx.custom-value	Tùy chỉnh
+xlsx.sparkline-marker-colors	Màu Điểm đánh dấu
+xlsx.sparkline-weight	Độ dày
+xlsx.sparkline-empty-cells	Ô trống
+xlsx.find-and-select	Tìm & Chọn
+xlsx.select-formulas	Công thức
+xlsx.select-notes	Ghi chú
+xlsx.select-conditional-formats	Định dạng có Điều kiện
+xlsx.select-constants	Hằng số
+xlsx.select-data-validation	Xác thực Dữ liệu
+xlsx.select-objects	Chọn Đối tượng
+xlsx.format-as-table	Định dạng dưới dạng Bảng
+xlsx.format-as-table.light-1	Nhạt 1
+xlsx.format-as-table.light-9	Nhạt 9
+xlsx.format-as-table.medium-2	Trung bình 2
+xlsx.format-as-table.medium-4	Trung bình 4
+xlsx.format-as-table.medium-9	Trung bình 9
+xlsx.format-as-table.dark-1	Đậm 1
+xlsx.format-as-table.dark-2	Đậm 2
+xlsx.scale-to-fit	Co giãn để Vừa
+xlsx.scale-width-auto	Chiều rộng: Tự động
+xlsx.scale-width-1	Chiều rộng: 1 Trang
+xlsx.scale-width-2	Chiều rộng: 2 Trang
+xlsx.scale-height-auto	Chiều cao: Tự động
+xlsx.scale-height-1	Chiều cao: 1 Trang
+xlsx.scale-height-2	Chiều cao: 2 Trang
+xlsx.print-scale-100	Tỷ lệ: 100%
+xlsx.print-scale-80	Tỷ lệ: 80%
+xlsx.scale-50	Tỷ lệ: 50%
+xlsx.timeline.show-header	Tiêu đề
+xlsx.timeline.show-selection-label	Nhãn Vùng chọn
+xlsx.timeline.show-time-level	Mức Thời gian
+xlsx.timeline.show-scroll-bar	Thanh Cuộn
+xlsx.table-select	Chọn
+xlsx.table-select-all	Toàn bộ Bảng
+xlsx.table-select-data	Dữ liệu Bảng
+xlsx.table-select-col	Cột Bảng
+xlsx.table-select-col-data	Dữ liệu Cột Bảng
+xlsx.table-select-row	Hàng Bảng
+_xlsx.table-selected	Đã chọn bảng
+xlsx.report-connections	Kết nối Báo cáo
+xlsx.names.scope	Phạm vi
+xlsx.names.scope.workbook	Sổ làm việc
+xlsx.names.scope.sheet	Trang tính Hiện tại
+xlsx.move-sheet-first	Chuyển lên Đầu
+xlsx.move-sheet-last	Chuyển xuống Cuối
+xlsx.move-copy-sheet	Di chuyển hoặc Sao chép
+xlsx.sheet-transfer.title	Di chuyển hoặc Sao chép Trang tính
+xlsx.sheet-transfer.book	Tới sổ làm việc
+xlsx.sheet-transfer.before	Trước trang tính
+xlsx.sheet-transfer.to-end	(chuyển xuống cuối)
+xlsx.sheet-transfer.copy	Tạo bản sao
+xlsx.sheet-transfer.this-book	{name} (sổ làm việc này)
+xlsx.sheet-transfer.closed	Sổ làm việc đích đã bị đóng.
+xlsx.sheet-transfer.last-sheet	Sổ làm việc phải có ít nhất một trang tính, nên trang tính này không thể chuyển sang sổ làm việc khác. Hãy tạo bản sao, hoặc thêm trang tính trước.
+xlsx.sheet-transfer.failed	Không thể di chuyển hoặc sao chép trang tính.
+xlsx.unhide-all-sheets	Hiện Tất cả Trang tính
+xlsx.status-bar-summary	Tóm tắt Thanh Trạng thái
+xlsx.status-summary-average	Trung bình
+xlsx.status-summary-count	Đếm
+xlsx.status-summary-num-count	Đếm Số
+xlsx.status-summary-min	Nhỏ nhất
+xlsx.status-summary-max	Lớn nhất
+xlsx.status-summary-sum	Tổng
+xlsx.cf.preset-red	Tô Đỏ nhạt với Chữ Đỏ đậm
+xlsx.cf.preset-yellow	Tô Vàng với Chữ Vàng đậm
+xlsx.cf.preset-green	Tô Xanh lá với Chữ Xanh lá đậm
+xlsx.cf.preset-red-text	Chữ Đỏ
+xlsx.cf.filter-sheet	Trang tính này
+xlsx.cf.filter-selection	Vùng chọn Hiện tại
+xlsx.validation.apply-same	Áp dụng các thay đổi này cho tất cả ô khác có cùng thiết lập
+xlsx.validation.select-same	Chọn Ô có Xác thực Giống nhau
+xlsx.validation.select-all	Chọn Tất cả Ô Xác thực
+xlsx.validation.next-invalid	Dữ liệu Không hợp lệ Tiếp theo
+xlsx.formula-auditing	Kiểm tra Công thức
+xlsx.filter-by-selected-icon	Lọc theo Biểu tượng Ô Đã chọn
+xlsx.sort-by-selected-color	Đưa Màu Ô Đã chọn lên Đầu
+xlsx.sort-by-selected-font-color	Đưa Màu Phông chữ Ô Đã chọn lên Đầu
+xlsx.sort-by-selected-icon	Đưa Biểu tượng Ô Đã chọn lên Đầu
+xlsx.sort-copy-level	Sao chép Cấp
+xlsx.sort-icon-key	Biểu tượng Định dạng có Điều kiện: {set} ({id})
+xlsx.find-prev	Tìm Trước
+xlsx.find-within-workbook	Tìm trong Sổ làm việc
+xlsx.find-by-columns	Tìm theo Cột
+xlsx.find-include-comments	Bao gồm Ghi chú & Nhận xét
+xlsx.link-display-text	Văn bản hiển thị
+xlsx.link-tooltip	Chú giải Màn hình
+xlsx.link-places-in-workbook	Vị trí trong Tài liệu này
+xlsx.select-blanks	Ô trống
+xlsx.select-visible-cells	Ô Hiển thị
+xlsx.select-current-region	Vùng Hiện tại
+xlsx.cell-select-special	Chuyển tới Đặc biệt
+xlsx.use-selected-cell	Dùng Ô Đã chọn
+xlsx.subtotal-select-all	Chọn Tất cả
+xlsx.subtotal-unselect-all	Xóa Tất cả
+xlsx.subtotal-use-selection	Dùng Vùng chọn
+xlsx.data-tools	Công cụ Dữ liệu
+xlsx.what-if-analysis	Phân tích Giả định
+xlsx.consolidate-add-selection	Thêm Vùng chọn
+xlsx.consolidate-clear-all	Xóa Tất cả
+xlsx.scenario-duplicate	Nhân bản
+xlsx.solver.reset-all	Đặt lại Tất cả
+xlsx.pivot.sum-of	Tổng của {name}
+xlsx.pivot.count-of	Đếm của {name}
+xlsx.size.preset-default-row	18.75 pt (Mặc định)
+xlsx.size.preset-chars	{n} ký tự
+xlsx.size.preset-default-column	8.43 ký tự (Mặc định)
+_xlsx.data-validation	Xác thực Dữ liệu
+_xlsx.clear-all	Xóa Tất cả
+_xlsx.remove-duplicates	Xóa Mục trùng lặp
+xlsx.shape-panel.fill-color	Màu tô
+xlsx.shape-panel.outline-color	Màu đường viền
+xlsx.shape-panel.outline-width	Độ dày đường viền
+xlsx.shape-panel.text-size	Cỡ chữ
+xlsx.shape-panel.title	Định dạng Hình dạng
+xlsx.paste-options-button	Tùy chọn Dán
+xlsx.qa.button	Phân tích Nhanh
+xlsx.qa.formatting	Định dạng
+xlsx.qa.charts	Biểu đồ
+xlsx.qa.totals	Tổng
+xlsx.qa.tables	Bảng
+xlsx.qa.sparklines	Sparkline
+xlsx.fndesc.sum	Cộng các số
+xlsx.fndesc.average	Tính trung bình các số
+xlsx.fndesc.count	Đếm các ô chứa số
+xlsx.fndesc.counta	Đếm các ô không trống
+xlsx.fndesc.max	Tìm số lớn nhất
+xlsx.fndesc.min	Tìm số nhỏ nhất
+xlsx.fndesc.ibis.fieldmatch	So sánh hai giá trị dưới dạng ngày, địa chỉ, giới tính, tên, cách đọc kana, tên kèm cách đọc (name-with-kana), điện thoại, mã bưu chính (postal), email, số định danh doanh nghiệp Nhật Bản (corporate-number), số cá nhân Nhật Bản (mynumber), số bằng lái xe Nhật Bản (drivers-license) hoặc số hộ chiếu Nhật Bản hoặc MRZ hai dòng (passport-jp). Trả về 2 khi khớp sau chuẩn hóa, 1 khi có thể khớp, 0 khi không khớp, hoặc #N/A khi không thể so sánh. Với địa chỉ và tên, đối số thứ tư có thể chỉ định thêm ký tự đại diện.
+xlsx.fndesc.ibis.recordmatch	Kết hợp các mức khớp của trường. Một vùng cho một kết quả trên mỗi hàng. Trả về 0 nếu có trường không khớp, 2 nếu tất cả khớp, 1 nếu cần xem lại, hoặc #N/A nếu không trường nào có thể so sánh.
+xlsx.fndesc.if	Cho một giá trị hoặc giá trị khác, tùy theo điều kiện có đúng hay không
+xlsx.fndesc.iferror	Chỉ cho giá trị khác khi một công thức kết thúc bằng lỗi
+xlsx.fndesc.ifs	Thử lần lượt nhiều điều kiện và cho giá trị của điều kiện đầu tiên đúng
+xlsx.fndesc.and	Kiểm tra xem tất cả điều kiện có đúng không
+xlsx.fndesc.or	Kiểm tra xem có ít nhất một điều kiện đúng không
+xlsx.fndesc.not	Đổi đúng thành sai và sai thành đúng
+xlsx.fndesc.vlookup	Tra cứu một giá trị ở cột bên trái của bảng và cho giá trị từ cột khác của hàng đó
+xlsx.fndesc.xlookup	Tra cứu một giá trị trong vùng và cho giá trị khớp từ vùng khác
+xlsx.fndesc.hlookup	Tra cứu một giá trị ở hàng trên cùng của bảng và cho giá trị từ hàng khác của cột đó
+xlsx.fndesc.index	Cho giá trị tại hàng và cột đã chỉ định trong vùng
+xlsx.fndesc.match	Cho vị trí của một giá trị trong vùng
+xlsx.fndesc.countif	Đếm các ô thỏa mãn một điều kiện
+xlsx.fndesc.sumif	Chỉ cộng các ô thỏa mãn một điều kiện
+xlsx.fndesc.averageif	Chỉ tính trung bình các ô thỏa mãn một điều kiện
+xlsx.fndesc.countifs	Đếm các ô thỏa mãn tất cả nhiều điều kiện
+xlsx.fndesc.sumifs	Chỉ cộng các ô thỏa mãn tất cả nhiều điều kiện
+xlsx.fndesc.round	Làm tròn số đến số chữ số thập phân đã cho
+xlsx.fndesc.roundup	Làm tròn số lên đến số chữ số thập phân đã cho
+xlsx.fndesc.rounddown	Làm tròn số xuống đến số chữ số thập phân đã cho
+xlsx.fndesc.int	Bỏ phần thập phân, chỉ giữ số nguyên
+xlsx.fndesc.abs	Cho giá trị tuyệt đối của số
+xlsx.fndesc.mod	Cho phần dư của phép chia
+xlsx.fndesc.power	Lũy thừa một số
+xlsx.fndesc.sqrt	Cho căn bậc hai của một số
+xlsx.fndesc.concat	Nối văn bản của nhiều chuỗi hoặc vùng
+xlsx.fndesc.textjoin	Nối nhiều đoạn văn bản, có dấu phân cách giữa các đoạn
+xlsx.fndesc.left	Lấy một số ký tự từ đầu văn bản
+xlsx.fndesc.right	Lấy một số ký tự từ cuối văn bản
+xlsx.fndesc.mid	Lấy một số ký tự từ giữa văn bản
+xlsx.fndesc.len	Cho độ dài của văn bản
+xlsx.fndesc.trim	Xóa khoảng trắng thừa trong văn bản
+xlsx.fndesc.upper	Đổi chữ thành chữ hoa
+xlsx.fndesc.lower	Đổi chữ thành chữ thường
+xlsx.fndesc.text	Đổi số thành văn bản theo định dạng số đã cho
+xlsx.fndesc.value	Đổi văn bản trông giống số thành số
+xlsx.fndesc.today	Cho ngày hôm nay
+xlsx.fndesc.now	Cho ngày và giờ hiện tại
+xlsx.fndesc.date	Tạo ngày từ năm, tháng và ngày
+xlsx.fndesc.year	Lấy năm từ một ngày
+xlsx.fndesc.month	Lấy tháng từ một ngày
+xlsx.fndesc.day	Lấy ngày từ một ngày
+xlsx.fndesc.filter	Chỉ lấy các hàng thỏa mãn một điều kiện
+xlsx.fndesc.sort	Cho vùng đã được sắp xếp
+xlsx.fndesc.unique	Cho danh sách giá trị đã bỏ các giá trị lặp
+xlsx.function.title	Chèn Hàm
+xlsx.function.search	Tìm theo tên hoặc theo việc bạn muốn làm
+xlsx.function.pick	Chọn một hàm
+xlsx.function.argument	Đối số {n}
+xlsx.function.optional	 (tùy chọn)
+xlsx.function.add-argument	Thêm Đối số
+xlsx.function.result	Kết quả: {value}
+xlsx.function.ok	OK
+xlsx.word-count.selection	Vùng chọn
+xlsx.word-count.sheet	Toàn bộ trang tính
+xlsx.word-count.cells	Ô có dữ liệu
+xlsx.page-break-preview-page	Trang {page}
+_xlsx.headings	Hiển thị Tiêu đề Hàng và Cột
+xlsx.delete-menu	Xóa Hàng, Cột, Ô
+xlsx.sheet-menu	Trang tính
+xlsx.view-mode	Chế độ Xem
+xlsx.insert-cells-menu	Chèn Ô
+xlsx.notes-comments-menu	Ghi chú/Nhận xét
+xlsx.recommended-charts.empty	Vùng chọn không có dữ liệu số; sẽ chèn biểu đồ với dữ liệu mẫu.
+
+xlsx.range-field.pick	Chọn một vùng trên trang tính
+chart.ui.add	Thêm
+chart.ui.axes-legend	Trục & chú giải
+chart.ui.overall	Tổng thể
+chart.ui.horizontal-axis	Ngang
+chart.ui.left-axis	Trục trái
+chart.ui.right-axis	Trục phải
+chart.ui.edit-axis	Chỉnh sửa trục
+chart.ui.data	Dữ liệu
+chart.ui.display	Hiển thị
+chart.ui.analysis	Phân tích
+chart.ui.name	Tên chuỗi
+chart.ui.categories	Vùng danh mục
+chart.ui.values	Vùng giá trị
+chart.ui.use-axis	Trục
+chart.ui.marker-size	Kích thước điểm đánh dấu
+chart.ui.order	Thứ tự
+chart.ui.period	Kỳ
+chart.ui.error-value	Giá trị
+chart.ui.edit-series	Chỉnh sửa chuỗi
+chart.ui.invalid-series	Nhập vùng trang tính, độ dày đường và kích thước điểm đánh dấu hợp lệ.
+chart.ui.edit	Sửa
+chart.ui.ok	OK
+chart.ui.type	Loại biểu đồ
+chart.ui.smooth	Đường mượt
+chart.ui.kind-settings	Cài đặt riêng cho biểu đồ
+chart.ui.visible-data	Dữ liệu hiển thị
+chart.ui.template-placement	Mẫu & vị trí
+chart.ui.horizontal-categories	Danh mục ngang
+chart.ui.combination	Kết hợp
+chart.ui.left-short	T
+chart.ui.right-short	P
+chart.ui.type-unsupported	Không hỗ trợ chuyển đổi từng phần
+chart.ui.type-family	Họ biểu đồ khác nhau
+chart.ui.type-three-d	Đổi kiểu 3-D cho toàn bộ biểu đồ
+chart.ui.type-round-mixed	Biểu đồ tròn và biểu đồ vòng không thể kết hợp
+chart.ui.type-orientation	Hướng trục khác nhau
+chart.ui.analysis-unsupported	Đường xu hướng và thanh sai số không khả dụng cho loại biểu đồ này.
+chart.ui.error-direction	Hướng sai số
+chart.ui.left-value-axis	Trục giá trị dọc bên trái
+chart.ui.right-value-axis	Trục giá trị dọc bên phải
+chart.ui.bottom-value-axis	Trục giá trị ngang bên dưới
+chart.ui.top-value-axis	Trục giá trị ngang bên trên
+chart.ui.vertical-categories	Trục danh mục dọc
+chart.ui.vertical-categories-label	Danh mục dọc
+chart.ui.horizontal-values	Giá trị ngang
+chart.ui.horizontal-value-axis	Trục giá trị ngang
+chart.ui.bottom-short	D
+chart.ui.top-short	T
+
+chart.ui.axes	Trục
+chart.ui.show-title	Hiển thị tiêu đề biểu đồ
+chart.ui.style-standard	Chuẩn
+chart.ui.style-simple	Đơn giản
+chart.ui.style-framed	Có khung
+chart.ui.style-dark	Tối
+chart.ui.style-custom	Tùy chỉnh
+
+xlsx.function.not-found	Không tìm thấy hàm
+
+xlsx.validation.tools	Kiểm tra dữ liệu hiện có
+
+xlsx.cf.rule	Quy tắc
+xlsx.cf.other-rule	Quy tắc khác
+xlsx.cf.manage-title	Quy tắc định dạng có điều kiện
+xlsx.cf.edit-title	Chỉnh sửa quy tắc định dạng có điều kiện
+
+
+xlsx.sort-level.edit	Chỉnh sửa điều kiện sắp xếp
+
+xlsx.sort.has-header	Dùng hàng đầu tiên làm tiêu đề
+
+xlsx.sort-realtime	Cập nhật theo thời gian thực
+
+text-columns.quote-label	Ký tự bao văn bản
+text-columns.column-label	Cột {n}
+
+xlsx.sort.key.cell-color	Màu ô
+xlsx.sort.key.font-color	Màu phông chữ
+xlsx.sort.key.icon	Biểu tượng
+
+xlsx.sparkline.low-point	Điểm thấp
+xlsx.watch.invalid-cell	Nhập tham chiếu ô hợp lệ.
+xlsx.shape-panel.height	Chiều cao
+xlsx.shape-panel.width	Chiều rộng
+xlsx.shape-panel.rotation	Xoay
+xlsx.shape-panel.horizontal	Vị trí ngang
+xlsx.shape-panel.vertical	Vị trí dọc
+chart.ui.first-cell-name	Dùng ô đầu tiên làm tên chuỗi
+xlsx.infobar.final.title	Đã đánh dấu là Hoàn thiện
+xlsx.infobar.final.message	Một tác giả đã đánh dấu sổ làm việc này là hoàn thiện để hạn chế chỉnh sửa.
+xlsx.infobar.final.edit-anyway	Vẫn chỉnh sửa
+xlsx.infobar.legacy.title	[Chế độ tương thích] (Excel 97-2003)
+xlsx.infobar.legacy.message	Sổ làm việc này được mở ở định dạng cũ (Chế độ tương thích). Chuyển sang định dạng hiện tại để dùng mọi tính năng mới.
+xlsx.infobar.legacy.convert	Chuyển sang Định dạng Mới nhất
+xlsx.print-panel.title	In
+xlsx.print-panel.note	Trong môi trường này, In sẽ tạo tệp PDF và mở bằng ứng dụng mặc định. Hãy in từ ứng dụng đó.
+xlsx.paste-names.title	Xung đột Tên
+xlsx.paste-names.title-duplicate	Tên Trùng lặp
+xlsx.paste-names.exists	Tên '{name}' đã tồn tại. Để dùng tên đó, nhấn Có. Để đổi tên '{name}' cho lần dán này, nhấn Không và nhập tên mới.
+xlsx.paste-names.duplicate	Cùng tên đã tồn tại trên trang tính đích.
+xlsx.paste-names.new-name	Tên mới
+xlsx.paste-names.invalid	Không thể dùng tên này. Hãy nhập tên chưa được sử dụng.
+xlsx.paste-names.yes-to-all	Có cho Tất cả
+xlsx.print-panel.scale-100	100%
+xlsx.status.mode-enter	Nhập
+xlsx.status.mode-edit	Sửa
+xlsx.names.title	Trình quản lý Tên
+xlsx.names.search.placeholder	Tìm tên và tham chiếu
+xlsx.names.filter.button	Bộ lọc
+xlsx.names.filter.scope-all	Phạm vi: Tất cả
+xlsx.names.filter.scope-book	Phạm vi: Sổ làm việc
+xlsx.names.filter.scope-sheet	Phạm vi: Trang tính {sheet}
+xlsx.names.filter.kind-range	Kiểu: Vùng
+xlsx.names.filter.kind-constant	Kiểu: Hằng số
+xlsx.names.filter.kind-formula	Kiểu: Công thức
+xlsx.names.filter.kind-lambda	Kiểu: LAMBDA
+xlsx.names.filter.errors-only	Chỉ tên có lỗi
+xlsx.names.filter.hide-helpers	Ẩn tên phụ (bắt đầu bằng _ hoặc ¥)
+xlsx.names.filter.clear	Xóa bộ lọc
+xlsx.names.count	{total} tên
+xlsx.names.count-filtered	Hiển thị {shown} trên {total}
+xlsx.names.col.name	Tên
+xlsx.names.col.value	Giá trị
+xlsx.names.col.ref	Tham chiếu đến
+xlsx.names.col.scope	Phạm vi
+xlsx.names.col.kind	Kiểu
+xlsx.names.kind.error	Lỗi: tham chiếu không hợp lệ
+xlsx.names.value.function	(hàm)
+xlsx.names.empty.none	Chưa có tên nào
+xlsx.names.empty.nomatch	Không có tên nào khớp
+xlsx.names.scope.book	Sổ làm việc
+xlsx.names.dialog.title-new	Tên mới
+xlsx.names.dialog.title-edit	Sửa tên
+xlsx.names.dialog.name	Tên
+xlsx.names.dialog.scope	Phạm vi
+xlsx.names.dialog.ref	Tham chiếu đến
+xlsx.names.dialog.current-value	Giá trị hiện tại
+xlsx.names.dialog.lambda-args	Tham số
+xlsx.names.dialog.arg-required	Bắt buộc
+xlsx.names.dialog.arg-optional	Tùy chọn
+xlsx.names.dialog.length	{n} ký tự
+xlsx.names.dialog.error-ref	Trang tính hoặc ô được tham chiếu đã bị xóa. Hãy chọn tham chiếu mới.
+xlsx.names.action.add	Thêm
+xlsx.names.action.update	Cập nhật
+xlsx.names.action.cancel	Hủy
+xlsx.names.action.edit-row	Sửa: {name}
+xlsx.names.action.delete-row	Xóa: {name}
+xlsx.names.action.more	Thao tác khác
+xlsx.names.menu.paste	Dán danh sách vào trang tính ({n} tên hiển thị tại {cell})
+xlsx.names.menu.copy	Sao chép tên hiển thị dưới dạng TSV
+xlsx.names.menu.create-from-selection	Tạo từ vùng chọn (hàng trên cùng)
+xlsx.names.menu.create-left	Tạo từ vùng chọn (cột bên trái)
+xlsx.names.menu.create-both	Tạo từ vùng chọn (hàng trên cùng và cột bên trái)
+xlsx.names.menu.delete-errors	Xóa tất cả tên có lỗi ({n})
+xlsx.names.err.empty	Nhập tên
+xlsx.names.err.cell-ref	Tên không được giống tham chiếu ô
+xlsx.names.err.first-char	Ký tự đầu tiên phải là chữ cái, _ hoặc ¥
+xlsx.names.err.chars	Không cho phép khoảng trắng và ký hiệu khác ngoài . và _
+xlsx.names.err.dupe-book	Tên này đã tồn tại trong sổ làm việc
+xlsx.names.err.dupe-sheet	Tên đã tồn tại trên trang tính "{sheet}"
+xlsx.names.err.ref-empty	Nhập tham chiếu hoặc công thức
+xlsx.names.status.invalid-name	"{name}" không thể dùng làm tên
+xlsx.names.toast.added	Đã thêm tên "{name}"
+xlsx.names.toast.updated	Đã cập nhật tên "{name}"
+xlsx.names.toast.deleted	Đã xóa tên "{name}" (Hoàn tác để khôi phục)
+xlsx.names.toast.pasted	Đã dán {n} tên tại {cell} (Hoàn tác để khôi phục)
+xlsx.names.toast.deleted-errors	Đã xóa {n} tên có lỗi (Hoàn tác để khôi phục)
+xlsx.names.toast.copied	Đã sao chép {n} tên
+xlsx.cf.fill-color	Màu tô
+xlsx.cf.text-color	Màu chữ
+xlsx.cf.stop-if-true	Dừng nếu đúng
+xlsx.cf.no-rules	Không có quy tắc nào
+xlsx.format-pane.tab-format	Định dạng
+xlsx.format-pane.tab-border	Đường viền
+xlsx.format-pane.tab-protection	Bảo vệ
+xlsx.table-design.tab-design	Thiết kế
+xlsx.table-design.tab-commands	Lệnh
+xlsx.pivot-fields.search-placeholder	Tìm trường
+xlsx.pivot-fields.count-all	{n} trường
+xlsx.pivot-fields.count-found	{n} trên {total} trường
+xlsx.pivot-fields.hint	Kéo trường, hoặc đánh dấu để đặt
+xlsx.pivot-fields.column-field	Trường
+xlsx.pivot-fields.column-area	Đặt trong
+xlsx.pivot-fields.no-match	Không có trường nào khớp
+xlsx.pivot-fields.layout-title	Bố cục
+xlsx.pivot-fields.layout-note	Tổng hợp theo thứ tự này
+xlsx.pivot-fields.drop-here	Kéo trường vào đây
+xlsx.pivot-fields.action.value-settings	Cài đặt Trường Giá trị
+xlsx.pivot-fields.action.field-settings	Cài đặt Trường
+xlsx.pivot-fields.action.remove	Xóa {name} khỏi bố cục
+xlsx.pivot-field.title	Cài đặt Trường
+xlsx.pivot-value.title	Cài đặt Trường Giá trị
+xlsx.pivot-value.tab-summarize	Tóm tắt Giá trị Theo
+xlsx.pivot-value.tab-show-as	Hiển thị Giá trị Như
+xlsx.pivot-value.source-name	Tên nguồn
+xlsx.pivot-value.custom-name	Tên tùy chỉnh
+xlsx.pivot-value.summarize-by	Tóm tắt trường giá trị theo
+xlsx.pivot-value.summarize-help	Chọn loại tính toán dùng để tóm tắt dữ liệu của trường đã chọn
+xlsx.pivot-value.number-format	Định dạng số
+xlsx.pivot-value.sample	Mẫu: {sample}
+xlsx.pivot-value.show-as	Hiển thị giá trị dưới dạng
+xlsx.pivot-value.base-field	Trường cơ sở
+xlsx.pivot-value.base-item	Mục cơ sở
+xlsx.pivot-value.not-needed	(không cần)
+xlsx.pivot-value.fn.sum	Tổng
+xlsx.pivot-value.fn.count	Đếm
+xlsx.pivot-value.fn.average	Trung bình
+xlsx.pivot-value.fn.max	Lớn nhất
+xlsx.pivot-value.fn.min	Nhỏ nhất
+xlsx.pivot-value.fn.product	Tích
+xlsx.pivot-value.fn.count-numbers	Đếm Số
+xlsx.pivot-value.fn.stddev	Độ lệch chuẩn mẫu
+xlsx.pivot-value.fn.stddevp	Độ lệch chuẩn
+xlsx.pivot-value.fn.var	Phương sai mẫu
+xlsx.pivot-value.fn.varp	Phương sai
+xlsx.format-pane.category	Định dạng Số
+xlsx.format-pane.angle	Độ
+xlsx.format-pane.size	Kích thước
+xlsx.format-pane.style	Kiểu
+xlsx.recommended-charts.menu	Biểu đồ Đề xuất...
+xlsx.pivot-expand-collapse	Mở rộng/Thu gọn
+xlsx.pivot-expand	Mở rộng
+xlsx.pivot-collapse	Thu gọn
+xlsx.pivot-expand-field	Mở rộng Trường
+xlsx.pivot-collapse-field	Thu gọn Trường
+xlsx.pivot-select-an-item	Chọn ô của một mục có nút +/-
+xlsx.pivot.cannot-change-part	Bạn không thể thay đổi phần này của báo cáo PivotTable.
+xlsx.pivot.affects-pivot	Không thể thực hiện thay đổi này cho các ô đã chọn vì sẽ ảnh hưởng đến PivotTable. Dùng danh sách trường để thay đổi báo cáo. Nếu bạn muốn chèn hoặc xóa ô, hãy di chuyển PivotTable rồi thử lại.
+xlsx.pivot.name-exists	Tên trường PivotTable đã tồn tại.
+xlsx.pivot.name-null	Không thể nhập giá trị null làm tên mục hoặc trường trong báo cáo PivotTable.
+xlsx.pivot.name-formula	Không thể nhập công thức làm tên mục hoặc trường trong báo cáo PivotTable.
+xlsx.pivot.not-an-item	'{item}' không phải là mục trong trường này.
+xlsx.format-pane.live-update	Cập nhật Trực tiếp
+xlsx.format-pane.rotation-numeric	Số
+xlsx.format-pane.underline	Gạch chân
+xlsx.format-pane.stop-color	Màu Điểm dừng
+xlsx.format-pane.stop-position	Vị trí Điểm dừng
+xlsx.format-pane.remove-stop	Xóa Điểm dừng
+xlsx.margins-normal	Bình thường
+xlsx.margins-wide	Rộng
+xlsx.margins-narrow	Hẹp
+xlsx.margins-custom	Lề Tùy chỉnh…
+xlsx.hf.back-to-page-setup	Quay lại Thiết lập Trang
+xlsx.validation.list-needs-extension	Thiết lập này không có trong Excel (xác thực dữ liệu sẽ không hoạt động trong Excel). Bạn có muốn dùng không?
+xlsx.design-mode.close	Đóng Chế độ Thiết kế
+xlsx.sheet.delete-ask	Bạn có muốn xóa trang tính này không?
+xlsx.grid.menu-insert-columns	Chèn cột…
+xlsx.grid.menu-insert-rows	Chèn hàng…
+xlsx.grid.menu-shrink-columns	Thu nhỏ đến cột có dữ liệu cuối cùng
+xlsx.grid.menu-shrink-rows	Thu nhỏ đến hàng có dữ liệu cuối cùng
+xlsx.grid.insert-above-n	Chèn hàng phía trên…
+xlsx.grid.insert-below-n	Chèn hàng phía dưới…
+xlsx.grid.insert-left-n	Chèn cột bên trái…
+xlsx.grid.insert-right-n	Chèn cột bên phải…
+xlsx.grid.add-columns-title	Chèn cột
+xlsx.grid.add-columns-message	Số cột cần thêm (1 đến {max}):
+xlsx.grid.add-rows-title	Chèn hàng
+xlsx.grid.add-rows-message	Số hàng cần thêm (1 đến {max}):
+xlsx.grid.plus-column	Thêm một cột (nhấp chuột phải: nhiều cột)
+xlsx.grid.plus-row	Thêm một hàng (nhấp chuột phải: nhiều hàng)
+xlsx.grid.at-limit-columns	Lưới đã có số cột tối đa có thể.
+xlsx.grid.at-limit-rows	Lưới đã có số hàng tối đa có thể.
+xlsx.grid.paste-trimmed	Nội dung dán lớn hơn lưới lớn nhất ({columns} cột x {rows} hàng): phần nằm ngoài đã bị bỏ.
+xlsx.machine-readability-check	Digital Agency: Kiểm tra Khả năng Đọc bằng Máy…
+xlsx.machine.title	Khả năng đọc bằng máy
+xlsx.machine.desc	Kiểm tra sự phù hợp với “{rule}” của Digital Agency. Tương đương {tool} ver.{version}.
+xlsx.machine.rule-link	Quy tắc về Khả năng đọc bằng máy trong Dữ liệu Hành chính
+xlsx.machine.tool-link	Harunobu
+xlsx.machine.realtime	Kiểm tra theo thời gian thực
+xlsx.machine.passed	Không tìm thấy vấn đề về khả năng đọc bằng máy.
+xlsx.machine.passed-sub	Không tìm thấy ô gộp, hàng hoặc cột ẩn, công thức hoặc đối tượng nào.
+xlsx.machine.scope-note	Chỉ kiểm tra các mục có thể đánh giá từ nội dung trang tính. Không kiểm tra bảng mã, mã vùng, đơn vị và tương tự.
+xlsx.machine.recheck	Kiểm tra lại
+xlsx.machine.recheck-done	Đã kiểm tra lại xong
+xlsx.machine.issue-title	[{id}] {sheet}: {title} ({count})
+xlsx.machine.examples	Ví dụ: {cells}
+xlsx.machine.multiple-tables.title	Trang tính có nhiều hơn một bảng
+xlsx.machine.multiple-tables.desc	Đặt mỗi bảng trên một trang tính. Chuyển các bảng khác sang trang tính riêng.
+xlsx.machine.split-data.title	Dữ liệu bị ngắt bởi hàng hoặc cột trống
+xlsx.machine.split-data.desc	Xóa các hàng và cột trống dùng để bố trí để bảng là một khối liền.
+xlsx.machine.stray-info.title	Có thông tin không liên quan bên ngoài bảng
+xlsx.machine.stray-info.desc	Xóa ghi chú và bản ghi nhớ, hoặc chuyển sang trang tính khác.
+xlsx.machine.missing-header.title	Có cột không có tiêu đề
+xlsx.machine.missing-header.desc	Đặt tiêu đề cho mọi cột, nêu rõ cột chứa gì.
+xlsx.machine.padded-text.title	Dùng khoảng trắng hoặc ngắt dòng để bố trí
+xlsx.machine.padded-text.desc	Xóa khoảng trắng và ngắt dòng được thêm vào cho đẹp mắt.
+xlsx.machine.objects.title	Trang tính có đối tượng như hình dạng, hình ảnh hoặc biểu đồ
+xlsx.machine.objects.desc	Máy không đọc được nội dung bên trong đối tượng. Hãy nhập thông tin vào ô.
+xlsx.machine.merged-cells.title	Có ô đã gộp
+xlsx.machine.merged-cells.desc	Hủy gộp ô và nhập cùng nội dung vào từng ô.
+xlsx.machine.hidden-lines.title	Có hàng hoặc cột ẩn
+xlsx.machine.hidden-lines.desc	Xóa các hàng và cột không cần thiết thay vì ẩn chúng.
+xlsx.machine.number-as-text.title	Số được lưu dưới dạng văn bản
+xlsx.machine.number-as-text.desc	Xóa đơn vị, dấu phẩy và ký hiệu chú thích để thành số; giữ đơn vị và chú thích ở cột khác.
+xlsx.machine.duplicate-header.title	Hai cột có cùng tiêu đề
+xlsx.machine.duplicate-header.desc	Đặt tiêu đề khác nhau cho mỗi cột.
+xlsx.machine.formula.title	Có ô chứa công thức
+xlsx.machine.formula.desc	Chuyển công thức thành giá trị bằng Dán Giá trị.
+xlsx.machine.title-row.title	Có hàng tiêu đề trước hàng tiêu đề cột
+xlsx.machine.title-row.desc	Bắt đầu trang tính bằng hàng tiêu đề và nhập dữ liệu từ hàng thứ hai.
+query.step-name.source	Nguồn
+query.step-name.promoted-headers	Tiêu đề đã Nâng cấp
+query.step-name.demoted-headers	Tiêu đề đã Hạ cấp
+query.step-name.changed-type	Đã đổi Kiểu
+query.step-name.changed-type-locale	Đã đổi Kiểu theo Ngôn ngữ
+query.step-name.removed-other-columns	Đã xóa các Cột Khác
+query.step-name.removed-columns	Đã xóa Cột
+query.step-name.renamed-columns	Đã đổi tên Cột
+query.step-name.reordered-columns	Đã sắp xếp lại Cột
+query.step-name.filtered-rows	Đã lọc Hàng
+query.step-name.sorted-rows	Đã sắp xếp Hàng
+query.step-name.grouped-rows	Đã nhóm Hàng
+query.step-name.split-delimiter	Đã tách Cột theo Dấu phân cách
+query.step-name.split-positions	Đã tách Cột theo Vị trí
+query.step-name.split-lengths	Đã tách Cột theo Vị trí
+query.step-name.split-transition	Đã tách Cột theo Chuyển đổi Ký tự
+query.step-name.lowercased-text	Văn bản Chữ thường
+query.step-name.uppercased-text	Văn bản Chữ hoa
+query.step-name.capitalized-each-word	Viết hoa Mỗi Từ
+query.step-name.trimmed-text	Văn bản đã Cắt khoảng trắng
+query.step-name.cleaned-text	Văn bản đã Làm sạch
+query.step-name.added-prefix	Đã thêm Tiền tố
+query.step-name.added-suffix	Đã thêm Hậu tố
+query.step-name.text-length	Đã tính Độ dài Văn bản
+query.step-name.reversed-rows	Hàng đã Đảo ngược
+query.step-name.rounded-off	Đã Làm tròn
+query.step-name.rounded-up	Đã Làm tròn lên
+query.step-name.rounded-down	Đã Làm tròn xuống
+query.step-name.absolute-value	Đã tính Giá trị Tuyệt đối
+query.step-name.square-root	Đã tính Căn bậc hai
+query.step-name.extracted-year	Đã trích Năm
+query.step-name.extracted-month	Đã trích Tháng
+query.step-name.extracted-day	Đã trích Ngày
+query.step-name.inserted-year	Đã chèn Năm
+query.step-name.inserted-month	Đã chèn Tháng
+query.step-name.inserted-day	Đã chèn Ngày
+query.step-name.duplicated-column	Đã nhân bản Cột
+query.step-name.removed-alternate-rows	Đã xóa Hàng Xen kẽ
+query.step-name.kept-range	Đã giữ Khoảng Hàng
+query.step-name.kept-first-rows	Đã giữ Hàng Đầu
+query.step-name.kept-last-rows	Đã giữ Hàng Cuối
+query.step-name.removed-top-rows	Đã xóa Hàng Đầu
+query.step-name.removed-bottom-rows	Đã xóa Hàng Cuối
+query.step-name.removed-duplicates	Đã xóa Trùng lặp
+query.step-name.removed-blank-rows	Đã xóa Hàng Trống
+query.step-name.removed-errors	Đã xóa Lỗi
+query.step-name.replaced-errors	Đã thay thế Lỗi
+query.step-name.merged-columns	Đã gộp Cột
+query.step-name.replaced-value	Đã thay Giá trị
+query.step-name.filled-down	Đã điền Xuống
+query.step-name.filled-up	Đã điền Lên
+query.step-name.transposed-table	Đã chuyển vị Bảng
+query.step-name.pivoted-column	Đã xoay Cột
+query.step-name.unpivoted-columns	Đã bỏ xoay Cột
+query.step-name.unpivoted-other-columns	Đã bỏ xoay Các Cột Khác
+query.step-name.merged-queries	Đã gộp Truy vấn
+query.step-name.appended-query	Đã nối Truy vấn
+query.step-name.added-custom	Đã thêm Tùy chỉnh
+query.step-name.added-conditional-column	Đã thêm Cột Có điều kiện
+query.step-name.added-index	Đã thêm Chỉ mục
+query.culture.zh-cn	Tiếng Trung (Giản thể, Trung Quốc)
+query.culture.en-gb	Tiếng Anh (Vương quốc Anh)
+query.culture.th-th	Tiếng Thái (Thái Lan)
+query.step-name.inserted-text-length	Đã chèn Độ dài Văn bản
+query.step-name.inserted-absolute-value	Đã chèn Giá trị Tuyệt đối
+query.step-name.inserted-square-root	Đã chèn Căn bậc hai
+query.op.m-code	Bước M (mã)
+query.m-error.unsupported	Dòng {line}: {name} chưa được hỗ trợ.
+query.m-error.syntax	Dòng {line}: Không đọc được mã: {message}
+query.m-error.raised	{reason}: {message}
+query.m-error.limit	Mã chạy quá lâu hoặc quá sâu: {message}
+query.m-error.not-table	Kết quả không phải bảng (mà là {type}).
+xlsx.query-from-json-array	Từ Tệp JSON
+query.json-arrays	Chọn Mảng JSON
+query.json-no-arrays	Không có mảng JSON nào để nhập
+xlsx.query-from-delimited	Từ CSV hoặc TSV (Truy vấn)
+query.delimited-headers	Dùng Hàng Đầu tiên làm Tiêu đề Cột
+xlsx.query-from-parquet-folder	Từ Thư mục Parquet
+xlsx.query-from-sql	Tổng hợp Tệp bằng SQL…
+query.sql-inputs	Tệp đầu vào
+query.sql-no-inputs	Thêm ít nhất một tệp
+query.sql-add-file	Thêm Tệp…
+query.sql-sql	SQL (một SELECT; tên đầu vào là tên bảng)
+query.sql-check	Kiểm tra (tùy chọn)
+query.sql-check-note	Một SELECT trả về một số. Nếu vượt giới hạn, kết quả sẽ không được tải (ví dụ số hàng không được kết hợp).
+query.sql-check-max	Giới hạn
+query.sql-run	Chạy
+query.sql-bad-alias	"{alias}" không thể làm tên bảng (chỉ chữ cái, chữ số và _, không bắt đầu bằng chữ số)
+query.sql-alias-twice	Tên đầu vào "{alias}" được dùng hai lần
+query.sql-bad-max	Nhập giới hạn là số nguyên
+query.sql-unknown-file	"{name}" không phải loại tệp có thể đọc
+query.sql-web-csv-only	Phiên bản trình duyệt chỉ đọc được tệp CSV và TSV cho SQL (các loại khác cần phiên bản máy tính)
+query.sql-too-many	Tối đa {max} đầu vào
+query.sql-file-missing	Chưa chọn tệp "{name}" cho "{alias}"
+query.sql-check-over	Kiểm tra "{name}" vượt giới hạn: {value} (giới hạn {max}). Không tải gì cả.
+query.refreshed-change	Đã làm mới {name} ({before} hàng -> {rows} hàng).
+xlsx.refresh-sql-queries	Làm mới Tất cả Truy vấn SQL…
+query.sql-none	Sổ làm việc này không có truy vấn SQL nào
+query.sql-refreshed-all	Đã làm mới truy vấn SQL: {done}; chưa làm mới: {failed}.
+xlsx.cell-style.normal	Bình thường
+xlsx.cell-style.bad	Xấu
+xlsx.cell-style.good	Tốt
+xlsx.cell-style.neutral	Trung lập
+xlsx.cell-style.calculation	Tính toán
+xlsx.cell-style.checkCell	Ô Kiểm tra
+xlsx.cell-style.explanatoryText	Văn bản Giải thích
+xlsx.cell-style.input	Nhập
+xlsx.cell-style.linkedCell	Ô Được Liên kết
+xlsx.cell-style.note	Ghi chú
+xlsx.cell-style.output	Xuất
+xlsx.cell-style.warningText	Văn bản Cảnh báo
+xlsx.cell-style.title	Tiêu đề
+xlsx.cell-style.heading1	Đầu đề 1
+xlsx.cell-style.heading2	Đầu đề 2
+xlsx.cell-style.heading3	Đầu đề 3
+xlsx.cell-style.heading4	Đầu đề 4
+xlsx.cell-style.total	Tổng
+xlsx.cell-style.accent1pct20	20% - Nhấn mạnh1
+xlsx.cell-style.accent2pct20	20% - Nhấn mạnh2
+xlsx.cell-style.accent3pct20	20% - Nhấn mạnh3
+xlsx.cell-style.accent4pct20	20% - Nhấn mạnh4
+xlsx.cell-style.accent5pct20	20% - Nhấn mạnh5
+xlsx.cell-style.accent6pct20	20% - Nhấn mạnh6
+xlsx.cell-style.accent1pct40	40% - Nhấn mạnh1
+xlsx.cell-style.accent2pct40	40% - Nhấn mạnh2
+xlsx.cell-style.accent3pct40	40% - Nhấn mạnh3
+xlsx.cell-style.accent4pct40	40% - Nhấn mạnh4
+xlsx.cell-style.accent5pct40	40% - Nhấn mạnh5
+xlsx.cell-style.accent6pct40	40% - Nhấn mạnh6
+xlsx.cell-style.accent1pct60	60% - Nhấn mạnh1
+xlsx.cell-style.accent2pct60	60% - Nhấn mạnh2
+xlsx.cell-style.accent3pct60	60% - Nhấn mạnh3
+xlsx.cell-style.accent4pct60	60% - Nhấn mạnh4
+xlsx.cell-style.accent5pct60	60% - Nhấn mạnh5
+xlsx.cell-style.accent6pct60	60% - Nhấn mạnh6
+xlsx.cell-style.accent1	Nhấn mạnh1
+xlsx.cell-style.accent2	Nhấn mạnh2
+xlsx.cell-style.accent3	Nhấn mạnh3
+xlsx.cell-style.accent4	Nhấn mạnh4
+xlsx.cell-style.accent5	Nhấn mạnh5
+xlsx.cell-style.accent6	Nhấn mạnh6
+xlsx.cell-style.comma	Dấu phẩy
+xlsx.cell-style.comma0	Dấu phẩy [0]
+xlsx.cell-style.currency	Tiền tệ
+xlsx.cell-style.currency0	Tiền tệ [0]
+xlsx.cell-style.percent	Phần trăm
+docname.sheet	Sheet{n}
+docname.series	Series{n}

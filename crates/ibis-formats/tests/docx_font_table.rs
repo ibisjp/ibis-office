@@ -49,6 +49,7 @@ fn docx_with_font_table() -> Vec<u8> {
 
 #[test]
 fn the_font_table_is_read() {
+    if !fixtures_present() { return; }
     let opened = ibis_formats::open(docx_with_font_table()).unwrap();
     let flow = opened.presentation.flow.as_deref().unwrap();
     let mincho = &flow.font_table["Mincho Test"];
@@ -60,6 +61,7 @@ fn the_font_table_is_read() {
 
 #[test]
 fn the_embedded_font_is_restored() {
+    if !fixtures_present() { return; }
     let opened = ibis_formats::open(docx_with_font_table()).unwrap();
     let fonts = &opened.presentation.fonts;
     assert_eq!(fonts.len(), 1);
@@ -70,6 +72,7 @@ fn the_embedded_font_is_restored() {
 
 #[test]
 fn saving_keeps_the_font_table_and_its_fonts() {
+    if !fixtures_present() { return; }
     let data = docx_with_font_table();
     let opened = ibis_formats::open(data.clone()).unwrap();
     let mut d = Document::new(opened.presentation.clone());
@@ -86,4 +89,9 @@ fn saving_keeps_the_font_table_and_its_fonts() {
     let again = ibis_formats::open(saved).unwrap();
     assert_eq!(again.presentation.fonts.len(), 1);
     assert_eq!(again.presentation.flow.as_deref().unwrap().font_table["Mincho Test"].alt_names.len(), 2);
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

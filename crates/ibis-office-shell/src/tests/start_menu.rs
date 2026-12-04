@@ -32,9 +32,10 @@ fn lines() {
         menus.iter().find(|(m, _)| *m == id).map(|(_, entries)| entries.iter().filter_map(|e| if let MenuEntry::Item(i) = e { Some(i.id) } else { None }).collect()).unwrap_or_default()
     };
     let file = ids(MenuId::File);
-    assert_eq!(&file[..5], ["file.new-document", "file.new-workbook", "file.new-presentation", "file.open", "file.close-window"], "File menu: {file:?}");
-    let keys: Vec<Option<&str>> = menus[0].1.iter().filter_map(|e| if let MenuEntry::Item(i) = e { Some(i.shortcut) } else { None }).take(5).collect();
-    assert_eq!(keys, [Some("⌘D"), Some("⌘E"), Some("⌘P"), Some("⌘O"), Some("⌘W")]);
+    // K0133 item 4: 新しい図面 is right under the presentation's, with no key of its own.
+    assert_eq!(&file[..6], ["file.new-document", "file.new-workbook", "file.new-presentation", "file.new-drawing", "file.open", "file.close-window"], "File menu: {file:?}");
+    let keys: Vec<Option<&str>> = menus[0].1.iter().filter_map(|e| if let MenuEntry::Item(i) = e { Some(i.shortcut) } else { None }).take(6).collect();
+    assert_eq!(keys, [Some("⌘D"), Some("⌘E"), Some("⌘P"), None, Some("⌘O"), Some("⌘W")]);
     assert!(menus[0].1.iter().any(|e| matches!(e, MenuEntry::Submenu(sub) if sub.id == "file.recent")), "the File menu has the recent files");
     assert!(ids(MenuId::Window).contains(&"window.minimize"), "the Window menu has Minimize");
     assert!(ids(MenuId::Help).contains(&"help.about"), "the Help menu has About");

@@ -18,7 +18,7 @@ use gpui_kit::*;
 use ibis_doc_model::{ShapeId, ShapeKind};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -69,7 +69,7 @@ pub(crate) fn list_saved_chart_templates() -> Vec<ChartTemplateInfo> {
 }
 
 #[ibis_office_macros::editor_ext(ChartTemplate)]
-impl SlideEditor {
+impl BaseEditor {
     /// Opens the "Chart Template" (グラフ テンプレート) sidebar panel for the selected chart.
     pub fn open_chart_template_panel(&mut self, mode: ChartTemplateMode, window: &mut Window, cx: &mut Context<Self>) {
         let chart_shape = if let Some((id, _)) = self.sheet_chart() {
@@ -87,7 +87,7 @@ impl SlideEditor {
         };
 
         self.commit_cell_edit(cx);
-        self.wb_mut().close_settings();
+        self.wb_mut().close_settings_keeping(crate::right_pane::ParentKept::ChartPane);
 
         let default_name = "CustomChart1".to_string();
         let template_name = cx.new(|cx| InputState::new(window, cx).default_value(default_name));
@@ -364,15 +364,14 @@ impl SlideEditor {
                 if p.templates.is_empty() {
                     content = content.child(div().text_sm().text_color(cx.theme().muted).child(text("fix.chart-template.no-saved-templates-found")));
                 } else {
-                    let mut list = v_flex().gap_1();
+                    let mut list = Vec::new();
                     for (i, tmpl) in p.templates.iter().enumerate() {
                         let is_sel = selected_idx == Some(i);
-                        let item_btn = crate::shell::chrome::radio_button(("chart-template-item", i),is_sel,false,tmpl.name.clone(),cx.listener(move |this, _, _, cx| {
+                        list.push(mark(&format!("chart-template-item-{i}"), crate::shell::chrome::radio_button(("chart-template-item", i),is_sel,false,tmpl.name.clone(),cx.listener(move |this, _, _, cx| {
                                 this.set_selected_chart_template(i, cx);
-                            }));
-                        list = list.child(mark(&format!("chart-template-item-{i}"), item_btn.into_any_element()));
+                            })).into_any_element()));
                     }
-                    content = content.child(list);
+                    content = content.child(crate::shell::chrome::radio_group_row("", list));
                 }
 
                 let apply_btn = crate::shell::chrome::ActionDefinition::new("chart-template-apply-btn", "", crate::shell::chrome::ActionButtonKind::Primary)

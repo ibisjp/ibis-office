@@ -15,6 +15,7 @@ pub fn clip_poster(audio: bool, aspect: f64) -> (Vec<u8>, u32, u32) {
         let aspect = if aspect.is_finite() && aspect > 0.2 && aspect < 5.0 { aspect } else { 16.0 / 9.0 };
         (480, ((480.0 / aspect).round() as u32).max(2))
     };
+    // limit-ok: w is 480 (96 for an audio clip) and h is 480 / aspect with the aspect kept between 0.2 and 5 above, so at most 480 x 2400 pixels.
     let mut pixels = vec![[0x26u8, 0x26, 0x26, 0xff]; (w * h) as usize];
     let mut set = |x: i64, y: i64, c: [u8; 4]| {
         if x >= 0 && y >= 0 && (x as u32) < w && (y as u32) < h {
@@ -78,6 +79,7 @@ fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
 }
 
 fn png(w: u32, h: u32, pixels: &[[u8; 4]]) -> Vec<u8> {
+    // limit-ok: the encoding of an image or a sound that is in memory
     let mut raw = Vec::with_capacity((w as usize * 4 + 1) * h as usize);
     for row in pixels.chunks(w as usize) {
         raw.push(0);
@@ -98,6 +100,7 @@ fn png(w: u32, h: u32, pixels: &[[u8; 4]]) -> Vec<u8> {
 
 /// A PNG representation of a captured screenshot or window snapshot.
 pub fn screenshot_snapshot(w: u32, h: u32) -> (Vec<u8>, u32, u32) {
+    // limit-ok: the callers ask for a fixed size (640 x 360, 480 x 270, 120 x 80), the sizes of the snapshot pictures the app draws.
     let mut pixels = vec![[0xf4u8, 0xf6, 0xf8, 0xff]; (w * h) as usize];
     // Draw a subtle window titlebar (e.g. height 28px) and border
     let bar_h = 28.min(h);

@@ -21,7 +21,7 @@ use gpui_kit::*;
 use ibis_calc::input::{Typed, parse_input};
 use ibis_doc_model::{CellRun, CellEdit as ModelEdit, CellInput, CellRange, CellValue, Command, SheetCommand, SlideId, StyleChange};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 
 // Shared with the window: shell/edit_mode.rs.
 pub use crate::shell::edit_mode::EditMode;
@@ -196,6 +196,11 @@ pub(crate) fn byte_at(s: &str, u: usize) -> usize {
 /// The caret (UTF-16 units) one character on from `caret` (`forward`) or back: a kanji and its variation selectors (an IVS, #158) and a
 /// character outside the BMP are one step.
 pub(crate) fn caret_step(text: &str, caret: usize, forward: bool) -> usize {
+    caret_cut(text, caret, forward, false)
+}
+
+/// Where Backspace (`forward` false) or Delete cuts from `caret`: as `caret_step`, but Backspace leaves what Word's leaves (`rich_text::backspace_boundary`).
+pub(crate) fn caret_cut(text: &str, caret: usize, forward: bool, delete: bool) -> usize {
     let chars: Vec<char> = text.chars().collect();
     // The index of the character at UTF-16 position `caret` (the character count at the end).
     let (mut at, mut index) = (0usize, 0usize);
@@ -203,7 +208,7 @@ pub(crate) fn caret_step(text: &str, caret: usize, forward: bool) -> usize {
         at += chars[index].len_utf16();
         index += 1;
     }
-    let to = if forward { crate::render::rich_text::next_selector_boundary(&chars, index) } else { crate::render::rich_text::prev_selector_boundary(&chars, index) };
+    let to = if forward { crate::render::rich_text::next_cluster_boundary(&chars, index) } else if delete { crate::render::rich_text::backspace_boundary(&chars, index) } else { crate::render::rich_text::prev_cluster_boundary(&chars, index) };
     chars[..to].iter().map(|c| c.len_utf16()).sum()
 }
 
@@ -221,12 +226,8 @@ pub(crate) fn snap_to_clusters(text: &str, range: Range<usize>) -> Range<usize> 
         i
     };
     let (mut a, mut b) = (char_at(start), char_at(end));
-    while a > 0 && a < chars.len() && crate::render::rich_text::is_variation_selector(chars[a]) {
-        a -= 1;
-    }
-    while b > 0 && b < chars.len() && crate::render::rich_text::is_variation_selector(chars[b]) {
-        b += 1;
-    }
+    a = crate::render::rich_text::snap_back_to_cluster(&chars, a);
+    b = crate::render::rich_text::snap_on_to_cluster(&chars, b);
     let units = |n: usize| -> usize { chars[..n].iter().map(|c| c.len_utf16()).sum() };
     units(a)..units(b).max(units(a))
 }
@@ -329,6 +330,13 @@ impl CellEdit {
         BarLine { text, selection_bytes, caret_byte, marked_underlines }
     }
 
+    /// The text the input method is composing (what `BaseEditor::end_ime_session` is told when the app takes it in).
+    pub(crate) fn marked_text(&self) -> Option<String> {
+        let marked = self.marked.as_ref()?;
+        let (b0, b1) = (byte_at(&self.text, marked.start).min(self.text.len()), byte_at(&self.text, marked.end).min(self.text.len()));
+        self.text.get(b0..b1).map(str::to_string)
+    }
+
     /// The underline of each clause of the composing text, as (style, bytes of `text`): what `render::ime_text` draws, in the cell and in the
     /// formula bar.
     pub fn marked_underlines(&self) -> Vec<(ibis_doc_model::UnderlineStyle, Range<usize>)> {
@@ -411,7 +419,7 @@ impl CellEdit {
 /// digits, or of the same kind of other character (a double-click selects it).
 pub(crate) fn word_range(text: &str, at: usize) -> (usize, usize) {
     let kind = |c: char| -> u8 {
-        if crate::render::rich_text::is_variation_selector(c) {
+        if crate::render::rich_text::is_cluster_extender(c) {
             // A variation selector belongs to the kanji before it.
             4
         } else if c.is_whitespace() {
@@ -446,7 +454,7 @@ pub(crate) fn word_range(text: &str, at: usize) -> (usize, usize) {
 }
 
 #[ibis_office_macros::editor_ext(CellEditExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// The caret position (UTF-16 units) the pointer is at in the text being
     /// typed, and the displayed line it is on: the boundary between characters
     /// nearest to it. `None` before the text has been painted.
@@ -679,8 +687,8 @@ impl SlideEditor {
         if let Some(s) = self.sheet_state_mut() { s.validation_choices = None; }
         let taken = self.sheet_state_mut().and_then(|s| s.cell_edit.take());
         let had = taken.is_some();
-        if taken.is_some_and(|e| e.marked.is_some()) {
-            discard_ime_session(cx);
+        if let Some(marked) = taken.and_then(|e| e.marked_text()) {
+            self.end_ime_session(Some(marked), cx);
         }
         if had {
             cx.notify();
@@ -701,7 +709,7 @@ impl SlideEditor {
         // The text still being composed goes into this cell as it stands (as Excel does); the input method's session ends here, so
         // what it was composing is not carried on into the cell chosen next (#202).
         if edit.marked.is_some() {
-            discard_ime_session(cx);
+            self.end_ime_session(edit.marked_text(), cx);
         }
         if let Some(chosen) = chosen { edit.text = chosen; }
         // A pivot table's cell: a label is renamed, a value refuses.
@@ -942,7 +950,7 @@ impl SlideEditor {
         }
         let caret = edit.caret;
         // One character; a kanji with its variation selectors (an IVS) goes whole.
-        let to = caret_step(&edit.text, caret, forward);
+        let to = caret_cut(&edit.text, caret, forward, true);
         if to == caret {
             return;
         }
@@ -1005,7 +1013,7 @@ impl SlideEditor {
         let Some(layout) = edit.layout.borrow().clone().filter(|l| l.lines.len() > 1) else { return false };
         // The lines a box of the highest size shows, one kept in view.
         let pitch = (layout.lines[1].baseline - layout.lines[0].baseline).abs().max(1.0);
-        let visible = (409.5 * edit.pixels_per_point.get()).min(layout.height.max(pitch));
+        let visible = (super::headers::MAX_ROW_HEIGHT_PT * edit.pixels_per_point.get()).min(layout.height.max(pitch));
         let step = ((visible / pitch).floor() as i32 - 1).max(1);
         if let Some((to, line)) = edit.caret_after_line_move(if forward { step } else { -step }, false) {
             edit.caret = to;
@@ -1200,6 +1208,10 @@ impl SlideEditor {
         let text: String = text.chars().filter(|c| !c.is_control()).collect();
         if self.cell_edit().is_none() {
             if text.is_empty() && mark.is_none() {
+                return;
+            }
+            // A shape that is only selected (white handles) takes no typing and the cell under it starts no edit (K0132: a click on the shape's body edits its text; selected, the keys act on the shape).
+            if !self.selected_shapes().is_empty() {
                 return;
             }
             // The space bar on a check box turns it (it is not typed).
@@ -1429,7 +1441,17 @@ pub(crate) fn next_reference_form(text: &str, caret: usize) -> Option<(usize, us
 
 #[cfg(test)]
 mod tests {
-    use super::next_reference_form;
+    use super::{caret_cut, next_reference_form};
+
+    /// K0121 B06 (Word 365): Backspace takes a flag's second indicator and a base's last mark only; Delete and the caret take the whole cluster.
+    #[test]
+    fn k0121_cell_backspace_leaves_what_word_leaves() {
+        let text = "a\u{1F1EF}\u{1F1F5}e\u{301}"; // UTF-16 units: a 1, flag 4, e 1, mark 1
+        assert_eq!(caret_cut(text, 7, false, true), 6, "the mark only");
+        assert_eq!(caret_cut(text, 5, false, true), 3, "one indicator");
+        assert_eq!(caret_cut(text, 7, false, false), 5, "the caret steps over the base with its mark");
+        assert_eq!(caret_cut(text, 1, true, true), 5, "Delete takes the whole flag");
+    }
 
     #[test]
     fn f4() {
@@ -1495,7 +1517,7 @@ mod link_tests {
 }
 
 #[ibis_office_macros::editor_ext(CellEditExt2)]
-impl SlideEditor {
+impl BaseEditor {
     /// ⌃; and ⌘;: today's date (or the time now) in the selected cell, as a
     /// value (it does not change), or at the caret while typing.
     pub(crate) fn insert_now_stamp(&mut self, date: bool, cx: &mut Context<Self>) {
@@ -1518,7 +1540,7 @@ impl SlideEditor {
 static CELL_EDIT_CLIPBOARD: std::sync::Mutex<Option<(String, Vec<CellRun>)>> = std::sync::Mutex::new(None);
 
 #[ibis_office_macros::editor_ext(CellEditExt3)]
-impl SlideEditor {
+impl BaseEditor {
     /// ⌘C and ⌘X while typing into a cell: the selected text on the system
     /// clipboard (nothing selected: nothing happens), cut taking it out.
     pub(crate) fn edit_copy(&mut self, cut: bool, cx: &mut Context<Self>) {
@@ -1632,18 +1654,6 @@ mod caret_items_tests {
         }
     }
 }
-
-
-/// Ends the input method's composition session once the app has taken the composing text in (a cell was left, or typing was given up).
-/// Deferred: the window is borrowed while the editor updates.
-pub(crate) fn discard_ime_session(cx: &mut Context<SlideEditor>) {
-    cx.defer(move |cx| {
-        if let Some(handle) = cx.active_window() {
-            handle.update(cx, |_, window, _| window.discard_marked_text()).ok();
-        }
-    });
-}
-
 
 /// `9/30` typed into a cell that has a number format (`#,##0`), not General or a date: Excel reads it as the fraction 9 / 30 = 0.3, not as
 /// September 30th (Windows Japanese Excel, `９／３０` and `9/30` alike, GitHub issue #240); pasted, it is the date. `None` when it is not two

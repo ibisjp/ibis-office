@@ -17,16 +17,16 @@ use ibis_doc_model::{CellRange, Command, EMU_PER_POINT, Emu, SheetCommand, sheet
 use gpui_kit::component::menu::PopupMenu;
 
 use crate::shell::chrome::{MenuEntry, MenuItem, fill_menu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// How near the line between two headers (in pixels) a press takes it.
-const GRIP: f32 = 4.0;
+const GRIP: f32 = crate::shell::border_drag::HEADER_GRIP_PX;
 
-/// Excel's maximum row height (409 pt).
-pub(crate) const MAX_ROW_HEIGHT_PT: f32 = 409.0;
-/// Excel's maximum column width (255 characters; in points by the workbook's digit: `max_column_width_pt`).
-pub(crate) const MAX_COLUMN_WIDTH_CHARS: f32 = 255.0;
+/// Excel's maximum row height (409.5 pt) and column width (255 characters; in points by the workbook's digit: `max_column_width_pt`): the limits the files are read with
+/// (`ibis_doc_model::sheet_limits`, one place for both).
+pub(crate) const MAX_ROW_HEIGHT_PT: f32 = ibis_doc_model::sheet_limits::MAX_ROW_HEIGHT_PT as f32;
+pub(crate) const MAX_COLUMN_WIDTH_CHARS: f32 = ibis_doc_model::sheet_limits::MAX_COLUMN_WIDTH_CHARS as f32;
 
 /// Where the headers were last painted, in window pixels: (index, start,
 /// end) of each column and row shown, and px per EMU.
@@ -41,10 +41,30 @@ pub struct HeaderGeometry {
     /// The outline's strips (GitHub issue #291): the width at the left of the row headers and the height above the column headers, and the
     /// buttons painted in them.
     pub(crate) outline: (f32, f32),
+    /// The columns of a sheet that runs right to left are drawn turned over: the line that sizes one is its left edge, not its right.
+    /// A column's x is then taken negated (`along`), so that the line is the end of it, as in a sheet that runs left to right.
+    pub(crate) flipped: bool,
+    /// Where the row headers' numbers are (window x, from, to), and where the cells start.
+    pub(crate) row_numbers: (f32, f32),
+    pub(crate) cells_left: f32,
     pub(crate) outline_buttons: Vec<super::outline_gutter::OutlineButton>,
 }
 
 impl HeaderGeometry {
+    /// A position along `axis` as the logic of the lines has it (negated for the turned over columns).
+    pub(crate) fn along(&self, axis: Axis, x: f32) -> f32 {
+        if axis == Axis::Columns && self.flipped { -x } else { x }
+    }
+
+    /// The spans of `axis` as `along` has them.
+    pub(crate) fn line_spans(&self, axis: Axis) -> Vec<(u32, f32, f32)> {
+        match axis {
+            Axis::Columns if self.flipped => self.columns.iter().map(|&(i, a, b)| (i, -b, -a)).collect(),
+            Axis::Columns => self.columns.clone(),
+            Axis::Rows => self.rows.clone(),
+        }
+    }
+
     pub(crate) fn head_w(&self) -> f32 {
         if self.row_header_width > 0.0 {
             self.row_header_width
@@ -61,10 +81,10 @@ pub(crate) type SharedGeometry = Rc<RefCell<HeaderGeometry>>;
 pub(crate) struct HeaderDrag {
     pub(crate) axis: Axis,
     pub(crate) index: u32,
-    /// Where the column or row starts, and where the pointer is, in window pixels.
-    pub(crate) start: f32,
-    pub(crate) current: f32,
-    pub(crate) moved: bool,
+    /// Where the column or row starts (window pixels).
+    pub(crate) origin: f32,
+    /// The line being dragged, kept between the column's start and the largest size (`shell::border_drag`, the one drag of a border of the three screens).
+    pub(crate) line: crate::shell::border_drag::BorderDrag,
 }
 
 /// The header's menu, open.
@@ -76,7 +96,7 @@ pub(crate) struct HeaderPopup {
 }
 
 /// The selection a pop-up menu was opened on: the sheet, the selected cell and the other corner of its range.
-fn popup_selection(editor: &SlideEditor) -> (ibis_doc_model::SlideId, Option<(u32, u32)>, Option<(u32, u32)>) {
+fn popup_selection(editor: &BaseEditor) -> (ibis_doc_model::SlideId, Option<(u32, u32)>, Option<(u32, u32)>) {
     let slide = editor.current_slide;
     let state = editor.sheet_state();
     (slide, state.and_then(|s| s.cells.get(&slide).copied()), state.and_then(|s| s.cell_ends.get(&slide).copied()))
@@ -106,7 +126,7 @@ pub(crate) fn hit(spans: &[(u32, f32, f32)], at: f32) -> Option<HeaderHit> {
 }
 
 #[ibis_office_macros::editor_ext(Headers)]
-impl SlideEditor {
+impl BaseEditor {
     /// The columns (or rows) selected whole, if the selection is that.
     pub(crate) fn selected_lines(&self, axis: Axis) -> Option<(u32, u32)> {
         let (_, sheet) = self.current_sheet()?;
@@ -142,7 +162,8 @@ impl SlideEditor {
     pub(crate) fn select_lines(&mut self, axis: Axis, first: u32, last: u32, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let Some((_, sheet)) = self.current_sheet() else { return };
-        let (rows, columns) = (sheet.rows.len().max(1) as u32 - 1, sheet.columns.len().max(1) as u32 - 1);
+        let (columns, rows) = self.sheet_extent(sheet);
+        let (rows, columns) = (rows - 1, columns - 1);
         let (anchor, end) = match axis {
             Axis::Columns => ((first, 0), (last, rows)),
             Axis::Rows => ((0, first), (columns, last)),
@@ -170,10 +191,10 @@ impl SlideEditor {
         self.focus_handle.focus(window, cx);
         let geometry = self.header_geometry();
         let (spans, at) = match axis {
-            Axis::Columns => (&geometry.columns, f32::from(event.position.x)),
-            Axis::Rows => (&geometry.rows, f32::from(event.position.y)),
+            Axis::Columns => (geometry.line_spans(axis), geometry.along(axis, f32::from(event.position.x))),
+            Axis::Rows => (geometry.line_spans(axis), f32::from(event.position.y)),
         };
-        match hit(spans, at) {
+        match hit(&spans, at) {
             Some(HeaderHit::Line { index, start }) => {
                 if event.click_count >= 2 {
                     match axis {
@@ -187,7 +208,12 @@ impl SlideEditor {
                     Axis::Rows => MAX_ROW_HEIGHT_PT * EMU_PER_POINT as f32 * scale,
                     Axis::Columns => max_column_width_pt(self.default_font_size_pt()) * EMU_PER_POINT as f32 * scale,
                 };
-                self.wb_mut().header_drag = Some(HeaderDrag { axis, index, start, current: at.clamp(start, start + max_px), moved: false });
+                let border_axis = match axis {
+                    Axis::Columns => crate::shell::border_drag::BorderAxis::Column,
+                    Axis::Rows => crate::shell::border_drag::BorderAxis::Row,
+                };
+                let line = crate::shell::border_drag::BorderDrag::new(border_axis, index as usize, at, at, start, start + max_px);
+                self.wb_mut().header_drag = Some(HeaderDrag { axis, index, origin: start, line });
                 cx.notify();
             }
             Some(HeaderHit::Header(index)) => {
@@ -245,10 +271,10 @@ impl SlideEditor {
         cx.stop_propagation();
         let geometry = self.header_geometry();
         let (spans, at) = match axis {
-            Axis::Columns => (&geometry.columns, f32::from(event.position.x)),
-            Axis::Rows => (&geometry.rows, f32::from(event.position.y)),
+            Axis::Columns => (geometry.line_spans(axis), geometry.along(axis, f32::from(event.position.x))),
+            Axis::Rows => (geometry.line_spans(axis), f32::from(event.position.y)),
         };
-        let index = match hit(spans, at) {
+        let index = match hit(&spans, at) {
             Some(HeaderHit::Header(i)) | Some(HeaderHit::Line { index: i, .. }) => i,
             None => return,
         };
@@ -300,7 +326,6 @@ impl SlideEditor {
     /// The pointer moves (over the workspace): a line dragged follows it, a
     /// header selection stretches.
     pub(crate) fn on_header_move(&mut self, event: &MouseMoveEvent, _: &mut Window, cx: &mut Context<Self>) {
-        let default_size = self.default_font_size_pt();
         if event.pressed_button.is_none() {
             self.comment_pointer_moved(event.position, cx);
             self.note_pointer_moved(event.position, cx);
@@ -315,9 +340,11 @@ impl SlideEditor {
             let (ox, oy) = geometry.origin;
             let (outline_w, outline_h) = geometry.outline;
             let (head_w, head_h) = (geometry.head_w(), super::sheet_ui::COLUMN_HEADER_HEIGHT + outline_h);
-            let hover = if (oy + outline_h..oy + head_h).contains(&y) && x >= ox + head_w {
-                matches!(hit(&geometry.columns, x), Some(HeaderHit::Line { .. })).then_some(Axis::Columns)
-            } else if (ox + outline_w..ox + head_w).contains(&x) && y >= oy + head_h {
+            let (numbers_from, numbers_to) = if geometry.row_numbers.1 > geometry.row_numbers.0 { geometry.row_numbers } else { (ox + outline_w, ox + head_w) };
+            let cells_left = if geometry.cells_left > 0.0 || geometry.flipped { geometry.cells_left } else { ox + head_w };
+            let hover = if (oy + outline_h..oy + head_h).contains(&y) && x >= cells_left && !(numbers_from..numbers_to).contains(&x) {
+                matches!(hit(&geometry.line_spans(Axis::Columns), geometry.along(Axis::Columns, x)), Some(HeaderHit::Line { .. })).then_some(Axis::Columns)
+            } else if (numbers_from..numbers_to).contains(&x) && y >= oy + head_h {
                 matches!(hit(&geometry.rows, y), Some(HeaderHit::Line { .. })).then_some(Axis::Rows)
             } else {
                 None
@@ -329,17 +356,11 @@ impl SlideEditor {
             return;
         }
         if let Some(drag) = state.header_drag.as_mut() {
-            let scale = geometry.scale.max(1e-4);
-            let max_px = match drag.axis {
-                Axis::Rows => MAX_ROW_HEIGHT_PT * EMU_PER_POINT as f32 * scale,
-                Axis::Columns => max_column_width_pt(default_size) * EMU_PER_POINT as f32 * scale,
-            };
             let at = match drag.axis {
-                Axis::Columns => f32::from(event.position.x),
+                Axis::Columns => geometry.along(Axis::Columns, f32::from(event.position.x)),
                 Axis::Rows => f32::from(event.position.y),
             };
-            drag.current = at.clamp(drag.start, drag.start + max_px);
-            drag.moved = true;
+            drag.line.move_to(at, false);
             return cx.notify();
         }
         if let Some(axis) = state.header_select {
@@ -366,7 +387,7 @@ impl SlideEditor {
         let Some(state) = self.sheet_state_mut() else { return };
         state.header_select = None;
         let Some(drag) = state.header_drag.take() else { return };
-        if !drag.moved {
+        if !drag.line.moved {
             return;
         }
         let scale = self.header_geometry().scale;
@@ -374,7 +395,7 @@ impl SlideEditor {
             return cx.notify();
         }
         // Less than a couple of pixels hides it, as in Excel.
-        let px_size = (drag.current - drag.start).max(0.0);
+        let px_size = (drag.line.current - drag.origin).max(0.0);
         let max_emu = match drag.axis {
             Axis::Rows => (MAX_ROW_HEIGHT_PT * EMU_PER_POINT as f32).round() as Emu,
             Axis::Columns => (max_column_width_pt(self.default_font_size_pt()) * EMU_PER_POINT as f32).round() as Emu,
@@ -424,6 +445,7 @@ impl SlideEditor {
     }
 
     /// The commands that fit columns `first`..=`last` of the sheet `slide` to the widest text in each.
+    // limit-ok: at most the columns of the sheet (16,384)
     pub(crate) fn fit_columns_commands(&self, slide: ibis_doc_model::SlideId, first: u32, last: u32, ts: &TextSystem) -> Vec<Command> {
         let Some(sheet) = self.presentation().slide(slide).and_then(ibis_doc_model::sheet_calc::sheet_of_slide) else { return Vec::new() };
         let mut commands = Vec::new();
@@ -531,6 +553,15 @@ impl SlideEditor {
             MenuEntry::Separator,
             MenuItem::new(id("xlsx.header-insert-left", "xlsx.header-insert-above"), before).icon("add").shortcut("⌘+").on(move |this, _, cx| this.insert_lines(axis, false, cx)).into(),
             MenuItem::new(id("xlsx.header-insert-right", "xlsx.header-insert-below"), after).icon("add").on(move |this, _, cx| this.insert_lines(axis, true, cx)).into(),
+            // 限られたグリッド表示 (#273): with the setting on, how many to put in above or below (left or right of) the line.
+        ].into_iter().chain(if crate::shell::settings_dialog::limited_grid() {
+            vec![
+                MenuItem::new(id("xlsx.header-insert-left-n", "xlsx.header-insert-above-n"), crate::shell::i18n::text(if axis == Axis::Columns { "xlsx.grid.insert-left-n" } else { "xlsx.grid.insert-above-n" })).icon("add").on(move |this, window, cx| this.grid_insert_lines_ask(axis, false, window, cx)).into(),
+                MenuItem::new(id("xlsx.header-insert-right-n", "xlsx.header-insert-below-n"), crate::shell::i18n::text(if axis == Axis::Columns { "xlsx.grid.insert-right-n" } else { "xlsx.grid.insert-below-n" })).icon("add").on(move |this, window, cx| this.grid_insert_lines_ask(axis, true, window, cx)).into(),
+            ]
+        } else {
+            Vec::new()
+        }).chain([
             MenuItem::new(id("xlsx.header-delete-columns", "xlsx.header-delete-rows"), crate::shell::i18n::format("_xlsx.delete-unit", &[("unit", &unit)])).icon("delete").shortcut("⌘-").on(move |this, _, cx| this.delete_lines(axis, cx)).into(),
             MenuItem::tr("xlsx.header-clear").on(|this, _, cx| this.clear_selected_cells(cx)).into(),
             MenuItem::tr("xlsx.header-clear-formats").icon("format_clear").shortcut("⌘\\").on(|this, _, cx| this.clear_cell_formats(cx)).into(),
@@ -557,7 +588,7 @@ impl SlideEditor {
             MenuItem::new(id("xlsx.header-ungroup-columns", "xlsx.header-ungroup-rows"), "xlsx.ungroup")
                 .on(move |this, _, cx| this.group_lines_on_axis(axis, false, cx))
                 .into(),
-        ]);
+        ]));
         if axis == Axis::Rows {
             let has_break = self
                 .current_cell()
@@ -617,7 +648,7 @@ impl SlideEditor {
                 };
                 height = height.max(turned);
             }
-            let size = ((height.min(409.5) * 4.0).round() / 4.0 * EMU_PER_POINT as f32) as Emu;
+            let size = ((height.min(MAX_ROW_HEIGHT_PT) * 4.0).round() / 4.0 * EMU_PER_POINT as f32) as Emu;
             let current_h = sheet.rows.get(row as usize).copied().filter(|&h| h > 0).unwrap_or(sheet.default_row);
             // A height fitted is not a height fixed by hand: a row that was fixed is given back to the sheet, though its height stays.
             if (current_h != size || sheet.custom_rows.contains(&row)) && size > 0 {
@@ -742,9 +773,9 @@ mod tests {
     #[test]
     fn row_height_and_col_width_limits() {
         use ibis_doc_model::EMU_PER_POINT;
-        assert_eq!(super::MAX_ROW_HEIGHT_PT, 409.0);
+        assert_eq!(super::MAX_ROW_HEIGHT_PT, 409.5);
         assert_eq!(super::MAX_COLUMN_WIDTH_CHARS, 255.0);
         let max_row_emu = (super::MAX_ROW_HEIGHT_PT * EMU_PER_POINT as f32).round() as i64;
-        assert_eq!(max_row_emu, 409 * 12700);
+        assert_eq!(max_row_emu, 5_200_650, "409.5 pt");
     }
 }

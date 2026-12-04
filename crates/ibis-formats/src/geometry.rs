@@ -140,6 +140,13 @@ fn definition(node: Node) -> GeometryDef {
     GeometryDef { adjust: guides(child(node, "avLst")), guides: guides(child(node, "gdLst")), paths, text_rect }
 }
 
+/// The names of every preset shape of ECMA-376's `presetShapeDefinitions.xml`, in order of name.
+pub fn preset_names() -> Vec<String> {
+    let mut names: Vec<String> = presets().keys().cloned().collect();
+    names.sort();
+    names
+}
+
 /// The geometry of `a:prstGeom` or `a:custGeom`; a rectangle for `None`
 /// or an unknown preset.
 /// The geometry of preset shape `name` (`ST_ShapeType`, such as

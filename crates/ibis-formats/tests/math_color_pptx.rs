@@ -53,6 +53,7 @@ fn colors(m: &Math, runs: &mut Vec<Option<Rgb>>, structures: &mut Vec<Rgb>) {
 
 #[test]
 fn a_colour_of_the_text_run_of_a_formula_is_saved_and_read_again() {
+    if !fixtures_present() { return; }
     let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/editing/pptx-math-omml-office.pptx")).unwrap();
     let opened = ibis_formats::open(bytes).unwrap();
     let mut p = opened.presentation.clone();
@@ -80,9 +81,15 @@ fn a_colour_of_the_text_run_of_a_formula_is_saved_and_read_again() {
 
 #[test]
 fn a_formula_without_a_colour_of_its_run_is_written_as_it_was() {
+    if !fixtures_present() { return; }
     let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/editing/pptx-math-omml-office.pptx")).unwrap();
     let opened = ibis_formats::open(bytes).unwrap();
     let saved = opened.source.save(&opened.presentation, SaveOptions::default()).unwrap();
     let xml = ibis_formats::test_files::part_text(&saved, "ppt/slides/slide1.xml").unwrap();
     assert!(!xml.contains("FF0000") && xml.contains("<m:ctrlPr><a:rPr lang=\"en-US\">"), "the file's own markup");
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

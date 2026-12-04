@@ -48,7 +48,7 @@ fn errors_pptx() {
 
 fn sample(kind: Kind) -> &'static str {
     match kind {
-        Kind::Pdf => unreachable!("a PDF is only viewed: the scenarios do not make one"),
+        Kind::Pdf | Kind::Diagram => unreachable!("a PDF is only viewed and a drawing is not made here: the scenarios do not make one"),
         Kind::Document => "test/editing/docx-report.docx",
         Kind::Workbook => "test/editing/xlsx-sales.xlsx",
         Kind::Presentation => "test/editing/pptx-comments-modern.pptx",
@@ -66,7 +66,7 @@ fn clipboard(s: &mut Scenario) -> String {
 /// Leave the unsaved change in the document (the rename must not lose it).
 fn edit(s: &mut Scenario, kind: Kind) {
     match kind {
-        Kind::Pdf => unreachable!("a PDF is only viewed: the scenarios do not make one"),
+        Kind::Pdf | Kind::Diagram => unreachable!("a PDF is only viewed and a drawing is not made here: the scenarios do not make one"),
         Kind::Document => {
             let (id, _) = s.paragraph(0);
             s.click_text(ibis_doc_model::FlowPos::new(id, 0));

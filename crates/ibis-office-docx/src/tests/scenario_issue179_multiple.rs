@@ -25,7 +25,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     ]
 }
 
-const TSV: &str = include_str!("../../../../tasks/doc/requests/2026-11-14-179-rest-many-patterns-result.tsv");
+const TSV: &str = include_str!("../../../../test/fixtures/office-truth/2026-11-14-179-rest-many-patterns-result.tsv");
 
 /// One row of Word's table: (id, `w:line`, baselines of lines 1 to 3, of the "ｚ", the conditions as written).
 struct Row {

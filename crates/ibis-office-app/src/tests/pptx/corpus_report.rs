@@ -100,7 +100,7 @@ fn render_slides(file: &str, label: &str, slides: &[usize]) -> Vec<Page> {
 /// `render_slides`, `width` pixels across (960 draws a slide of 720pt at 96 dpi: a picture of 96 dpi shows at its own
 /// pixels).
 fn render_slides_at(file: &str, label: &str, slides: &[usize], width: u32) -> Vec<Page> {
-    let path = crate::shell::scenario::repo_root().join("test/corpus-report/pptx").join(file);
+    let path = crate::shell::scenario::fixture("test/corpus-report/pptx").join(file);
     let data = std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let presentation: Presentation = ibis_formats::read(&data).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let out_dir: PathBuf = crate::shell::scenario::repo_root().join("target/scenario/corpus_report").join(label);
@@ -122,7 +122,7 @@ fn render_slides_at(file: &str, label: &str, slides: &[usize], width: u32) -> Ve
         color: Default::default(),
         handout: None,
         frame: false,
-        handout_landscape: false, paper: None, fit_paper: true,
+        handout_landscape: false, dpi: 0, paper: None, fit_paper: true,
         notes_pages: false,
         outline_pages: false,
         notes_source: None,

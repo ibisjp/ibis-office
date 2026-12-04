@@ -29,6 +29,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::layout_grid::spaces_before_a_closing_character_squeeze_to_a_quarter_of_an_em_each", spaces_before_a_closing_character_squeeze_to_a_quarter_of_an_em_each),
         ("docx::layout_grid::lines_in_a_cell_off_the_grid_are_1_3_times_the_size_apart", lines_in_a_cell_off_the_grid_are_1_3_times_the_size_apart),
         ("docx::layout_grid::ivs_selector_takes_no_room", ivs_selector_takes_no_room),
+        ("docx::layout_grid::ivs_selector_in_a_run_of_its_own_takes_no_room", ivs_selector_in_a_run_of_its_own_takes_no_room),
         ("docx::layout_grid::a_yu_line_on_a_grid_is_1_673_em_high_and_takes_the_grids_that_hold_it", a_yu_line_on_a_grid_is_1_673_em_high_and_takes_the_grids_that_hold_it),
         ("docx::layout_grid::a_line_of_a_picture_on_a_grid_is_the_pictures_height_rounded_up_to_whole_grids", a_line_of_a_picture_on_a_grid_is_the_pictures_height_rounded_up_to_whole_grids),
         ("docx::layout_grid::a_multiple_on_a_grid_is_the_larger_of_the_grids_the_line_takes_and_the_grid_times_it", a_multiple_on_a_grid_is_the_larger_of_the_grids_the_line_takes_and_the_grid_times_it),
@@ -62,7 +63,7 @@ fn laid_out(file: &str) -> Arc<Pagination> {
 
 #[cfg(windows)]
 fn laid_out(file: &str) -> Arc<Pagination> {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/corpus-report/docx").join(file);
+    let path = ibis_doc_model::test_fixture::require("corpus-report/docx").join(file);
     let mut presentation = ibis_formats::read(&std::fs::read(path).expect("the file")).expect("a document");
     let (_platform, mut cx) = crate::export::headless_app();
     cx.allow_parking();
@@ -83,6 +84,7 @@ fn laid_out(file: &str) -> Arc<Pagination> {
 /// in the height of their lines: 12.1 pt and 13.58 pt in a 17.15 pt grid).
 #[cfg_attr(windows, test)]
 fn p1_grid_line_stays_when_its_text_fits() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for (file, expected) in [("grid-foot-century-2pt.docx", 1), ("grid-foot-century-3pt.docx", 2), ("grid-foot-mincho-1pt.docx", 1), ("grid-foot-mincho-2pt.docx", 2)] {
         let pages = laid_out(file).pages.len();
         assert_eq!(pages, expected, "{file}: {pages} pages; Word: {expected}");
@@ -102,6 +104,7 @@ fn second_gap(file: &str) -> f32 {
 /// ordinary empty one takes a line.
 #[cfg_attr(windows, test)]
 fn hidden_mark_empty_paragraph_takes_no_room() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let none = second_gap("hidden-mark-none.docx");
     let hidden = second_gap("hidden-mark-empty.docx");
     let shown = second_gap("hidden-mark-shown-empty.docx");
@@ -113,6 +116,7 @@ fn hidden_mark_empty_paragraph_takes_no_room() {
 /// PDF shows the cells of style `a3`, which has no `w:basedOn`, at 9.96 pt, and the body at Normal's 10.5 pt).
 #[cfg_attr(windows, test)]
 fn style_without_based_on_takes_the_default_size_not_normals() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("style-without-based-on-size.docx");
     let size_of = |word: &str| pages.pages[0].items.iter().find_map(|item| if let Item::Text { text, size, .. } = item && text.contains(word) { Some(*size) } else { None }).unwrap_or_else(|| panic!("no text {word}"));
     assert!((size_of("normal") - 10.5).abs() < 0.01, "Normal text {}", size_of("normal"));
@@ -127,6 +131,7 @@ fn style_without_based_on_takes_the_default_size_not_normals() {
 /// left aligned ones; in 游明朝 the justified lines of mode 15 take in one more).
 #[cfg_attr(windows, test)]
 fn a_proportional_face_squeezes_no_stop() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let meiryo: Vec<usize> = (0..21).flat_map(|k| [52, 51, 15 + k % 7]).collect();
     let msp: Vec<usize> = (0..21).flat_map(|k| [53, 51, 14 + k % 7]).collect();
     assert_eq!(chars_per_line_all("squeeze-proportional-meiryoui-mode15-probe.docx"), meiryo, "Meiryo UI 8 pt, mode 15");
@@ -141,6 +146,7 @@ fn a_proportional_face_squeezes_no_stop() {
 /// then justified paragraphs of 70 characters: kanji, （ then kanji, （ and 、 among them, 、 among them, 「 then kanji, （（ then kanji).
 #[cfg_attr(windows, test)]
 fn an_opening_bracket_that_starts_a_line_keeps_its_half_em() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let firsts = |file: &str| first_lines(file, |_| 70);
     let m11 = firsts("squeeze-line-start-bracket-mode11-probe.docx");
     assert_eq!(m11, [40, 40, 41, 41, 40, 41, 40, 40, 41, 41, 40, 41], "mode 11");
@@ -152,6 +158,7 @@ fn an_opening_bracket_that_starts_a_line_keeps_its_half_em() {
 
 #[cfg_attr(windows, test)]
 fn a_page_break_s_mark_goes_to_the_next_page_with_split_pg_break_and_para_mark_below_mode_15() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     // Word's PDFs (Microsoft 365 16.0.20527.20088): "PAGE-A", a paragraph of a page break (two in the second file), an empty paragraph that
     // ends a section (next page), "PAGE-B". The page "PAGE-B" is on, and the number of pages.
     let page_of_b = |file: &str| -> (usize, usize) {
@@ -167,6 +174,7 @@ fn a_page_break_s_mark_goes_to_the_next_page_with_split_pg_break_and_para_mark_b
 
 #[cfg_attr(windows, test)]
 fn first_page_header_pushes_only_the_first_page_body() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("first-page-header-taller.docx");
     assert!(pages.pages.len() >= 2, "{} pages", pages.pages.len());
     let first_y = |page: usize| {
@@ -195,6 +203,7 @@ fn line_pitch_of(file: &str, size: f32) -> f32 {
 /// Word) in a document without a line grid, with or without `w:docGrid w:linePitch` (no `w:type`).
 #[cfg_attr(windows, test)]
 fn ms_gothic_lines_in_a_cell_are_as_high_as_in_the_body() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for grid in ["grid360", "nogrid"] {
         let body = line_pitch_of(&format!("lineheight-msgothic-mode15-{grid}-body.docx"), 10.5);
         let cell = line_pitch_of(&format!("lineheight-msgothic-mode15-{grid}-table.docx"), 10.5);
@@ -208,6 +217,7 @@ fn ms_gothic_lines_in_a_cell_are_as_high_as_in_the_body() {
 /// at 8 pt, 游ゴシック and 游明朝 13.38 / 17.55, Yu Gothic UI 13.84 / 18.15.)
 #[cfg_attr(windows, test)]
 fn east_asian_typefaces_lines_are_1_3_times_their_windows_height() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for (typeface, at_8, at_10_5) in [("meiryo", 15.60, 20.46), ("meiryoui", 13.2, 0.0), ("yugothic", 13.38, 17.55), ("yumincho", 13.38, 17.55), ("yugothicui", 13.84, 18.15)] {
         for place in ["body", "table"] {
             let file = format!("lineheight-{typeface}-mode15-nogrid-{place}.docx");
@@ -241,6 +251,7 @@ fn chars_per_line(file: &str) -> Vec<usize> {
 /// stops squeezes them to take in one more character (40), and a second only when it cannot start a line (a 、 at the 41st place).
 #[cfg_attr(windows, test)]
 fn a_line_takes_in_one_character_by_squeezing_its_stops_and_a_second_only_if_it_cannot_start_a_line() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let lines = chars_per_line("compresspunct-mincho-w41453.docx");
     // Word: 6 lines of 39 kanji, the paragraph's last 6 characters, then the paragraph of 、 every third character.
     assert_eq!(&lines[..6], &[39; 6], "{lines:?}");
@@ -291,6 +302,7 @@ fn first_lines(file: &str, total: impl Fn(usize) -> usize) -> Vec<usize> {
 /// `compresspunct-mincho-w41453.docx` do).
 #[cfg_attr(windows, test)]
 fn a_left_aligned_line_does_not_squeeze_its_stops_to_take_in_a_character() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     // A (10.5 pt, one stop), B (two stops): 41 paragraphs each of 129 characters, 38 fit a line; C (12 pt): 43 of 124, 33; D (9 pt): 32 of 135, 44.
     let sizes: Vec<(usize, usize, usize)> = vec![(41, 129, 38), (41, 129, 38), (43, 124, 33), (32, 135, 44)];
     for file in ["sqlimit-mincho-w41453.docx", "sqlimit2-mincho-w41453.docx"] {
@@ -321,6 +333,7 @@ fn a_left_aligned_line_does_not_squeeze_its_stops_to_take_in_a_character() {
 #[cfg_attr(windows, test)]
 #[cfg_attr(windows, ignore = "a justified line's full-width spaces are not squeezed yet (the condition under which Word squeezes them is unknown)")]
 fn a_justified_line_squeezes_its_full_width_spaces() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let firsts = first_lines("spacelimit-mincho-w41453.docx", |_| 146);
     let expected: Vec<usize> = (0..24).map(|i| if i % 4 >= 2 { 41 } else { 40 }).collect();
     assert_eq!(&firsts[..24], &expected[..], "{firsts:?}");
@@ -339,6 +352,7 @@ fn series_first_lines(file: &str, series: usize) -> Vec<usize> {
 /// down with it); a distributed paragraph squeezes as a justified one does.
 #[cfg_attr(windows, test)]
 fn only_a_justified_or_distributed_line_squeezes_in_mode_15() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     // series: close (left aligned), kanji (left aligned), kanji_both (justified); the 7 paragraphs have the extra one at the 38th to 44th place.
     for grid in 0..3 {
         let file = "squeezealign-mincho-w41453.docx";
@@ -356,6 +370,7 @@ fn only_a_justified_or_distributed_line_squeezes_in_mode_15() {
 /// character is pulled in (40).
 #[cfg_attr(windows, test)]
 fn below_mode_15_a_justified_line_squeezes_only_a_closing_bracket() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for file in ["squeezecompat14-mincho-w41453.docx", "squeezecompat11-mincho-w41453.docx", "squeezenocompat-mincho-w41453.docx"] {
         assert_eq!(series_first_lines(file, 0), [39, 39, 40, 39, 39, 39, 39], "{file}, left aligned, closing bracket");
         assert_eq!(series_first_lines(file, 1), [39; 7], "{file}, left aligned, kanji");
@@ -370,6 +385,7 @@ fn below_mode_15_a_justified_line_squeezes_only_a_closing_bracket() {
 /// lines come out of Word with a line grid, a grid of lines and characters, in a table's cell, with `useFELayout` and distributed.
 #[cfg_attr(windows, test)]
 fn below_mode_15_a_line_squeezes_by_one_stop_s_half_at_most() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let mincho105 = [39, 39, 39, 1, 39, 39, 39, 2, 40, 39, 39, 2, 39, 39, 39, 4, 39, 39, 39, 5, 39, 39, 39, 6, 39, 39, 39, 7, 39, 39, 39, 1, 39, 39, 39, 2, 39, 39, 39, 3, 39, 39, 39, 4, 39, 39, 39, 5, 39, 39, 39, 6, 39, 39, 39, 7, 39, 39, 39, 1, 39, 39, 39, 2, 39, 39, 39, 3, 39, 39, 39, 4, 39, 39, 39, 5, 39, 39, 39, 6, 39, 39, 39, 7];
     let mincho12 = [35, 35, 34, 14, 35, 35, 34, 15, 35, 35, 34, 16, 35, 35, 34, 17, 35, 35, 34, 18, 35, 35, 34, 19, 35, 35, 34, 20, 35, 34, 34, 15, 35, 34, 34, 16, 35, 34, 34, 17, 35, 34, 34, 18, 35, 34, 34, 19, 35, 34, 34, 20, 35, 34, 34, 21, 35, 34, 34, 15, 35, 34, 34, 16, 35, 34, 34, 17, 35, 34, 34, 18, 35, 34, 34, 19, 35, 34, 34, 20, 35, 34, 34, 21];
     assert_eq!(chars_per_line_all("squeeze-compat11-mincho105-probe.docx"), mincho105, "10.5 pt");
@@ -407,6 +423,7 @@ fn first_line_of_each_page(file: &str) -> Vec<usize> {
 /// the grid does not cut the line.
 #[cfg_attr(windows, test)]
 fn below_mode_15_a_character_grid_line_is_whole_cells_long() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     // (the Normal style 14 pt; 9 pt; 10.5 pt and 1 pt added; 10.5 pt with 14 pt text; a left indent; Normal 12 pt over 10.5 pt in the defaults; mode 15)
     assert_eq!(first_line_of_each_page("chargrid-cells-b14-s12.docx"), [31, 32, 33, 35, 36], "14 pt grid");
     assert_eq!(first_line_of_each_page("chargrid-cells-b9-s12.docx"), [32, 33, 33, 34, 35], "9 pt grid");
@@ -490,6 +507,7 @@ fn left_column_of_each_page(file: &str, widths: &[f32]) -> Vec<usize> {
 /// character is `ceil(advance / P)` cells, a line `floor(W / (cells * P))` characters; the positions below are Word's PDFs' of the first line, the glyph's left edge).
 #[cfg_attr(windows, test)]
 fn snap_to_chars_a_character_takes_whole_cells_and_stands_in_the_middle() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     // (12 pt kanji on a 10.5 pt grid: 2 cells, 21 pt; 14 pt text on a 12 pt grid: 24 pt; 1 pt added: P is 11.5 pt, 12 pt kanji take 2 cells, 23 pt)
     assert_eq!(first_line_of_each_page("chargrid-snap-b105-s12.docx"), [18, 18, 19, 19, 20], "12 pt on a 10.5 pt grid");
     assert_eq!(first_line_of_each_page("chargrid-snap-b12-s14.docx"), [15, 15, 16, 16, 17, 18], "14 pt on a 12 pt grid");
@@ -513,6 +531,7 @@ fn snap_to_chars_a_character_takes_whole_cells_and_stands_in_the_middle() {
 /// 10.5 pt and 14 pt cells; `tbRl` pages of 61 lengths and 2 columns of 61 widths, 21 pt apart).
 #[cfg_attr(windows, test)]
 fn a_vertical_or_columned_character_grid_line_is_whole_cells_long() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     assert_eq!(first_vertical_column_of_each_page("chargrid-cells-vertical-b105-s12.docx"), [31, 31, 32, 32, 33, 33, 34, 34, 35], "vertical, 10.5 pt cells");
     assert_eq!(left_column_of_each_page("chargrid-cells-columns-b14-s12.docx", &[380.0, 384.0, 385.0, 412.0, 413.0]), [14, 14, 15, 15, 16], "2 columns, 14 pt cells");
 }
@@ -523,6 +542,7 @@ fn a_vertical_or_columned_character_grid_line_is_whole_cells_long() {
 /// start a line (ー ぁ っ). 〕 〉 》 do not hang. Below mode 15 a left aligned line hangs them as a justified one does; in mode 15 it hangs nothing.
 #[cfg_attr(windows, test)]
 fn closing_characters_hang_by_word_s_rules() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let hang_or_not = [21, 21, 21, 21, 19, 19, 19, 21, 21, 21, 21, 21, 21, 21, 21, 20, 20, 20];
     let left_15 = [19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 20, 20];
     for (mode, left) in [("14", hang_or_not), ("15", left_15)] {
@@ -572,6 +592,7 @@ fn spacecap_first_lines(file: &str) -> Vec<usize> {
 /// line does it as a justified one does; in mode 15 only a justified one does. The first line's characters, without the spaces:
 #[cfg_attr(windows, test)]
 fn spaces_before_a_closing_character_squeeze_to_a_quarter_of_an_em_each() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let fits_19: [usize; 8] = [20, 20, 20, 20, 18, 18, 18, 18];
     let fits_18: [usize; 8] = [19; 8];
     let fits_17: [usize; 8] = [19, 18, 18, 18, 18, 18, 18, 18];
@@ -597,6 +618,7 @@ fn spaces_before_a_closing_character_squeeze_to_a_quarter_of_an_em_each() {
 /// a 40 pt cell: the digits do not split the run, nor does the width of the whole.
 #[cfg_attr(windows, test)]
 fn a_combined_run_wider_than_its_cell_is_not_broken() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     // The plain line breaker, and the one beside a floating table or shape.
     for file in ["combine-narrow-cell-mincho-w41453.docx", "combine-narrow-cell-floating-mincho-w41453.docx"] {
         a_combined_run_stays_whole(file);
@@ -630,6 +652,7 @@ fn a_combined_run_stays_whole(file: &str) {
 /// the glyph after the あ, a misreading).
 #[cfg_attr(windows, test)]
 fn lines_in_a_cell_off_the_grid_are_1_3_times_the_size_apart() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("smallsize-grid230-mincho-w41453.docx");
     for (size, pitch) in [(5.0f32, 6.5f32), (6.0, 7.8), (7.0, 9.1), (8.0, 10.4), (9.0, 11.7), (10.0, 13.0)] {
         let mut ys: Vec<f32> = Vec::new();
@@ -657,6 +680,7 @@ fn lines_in_a_cell_off_the_grid_are_1_3_times_the_size_apart() {
 /// 城市, and 東京都葛飾区 without a selector, in the same size.
 #[cfg_attr(windows, test)]
 fn ivs_selector_takes_no_room() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("ivs-sequence.docx");
     let x_of = |text_has: &str, target: char| -> f32 {
         pages.pages[0].items.iter().find_map(|item| {
@@ -673,12 +697,33 @@ fn ivs_selector_takes_no_room() {
     assert!((a - b).abs() < 0.01, "飾 at {a}, 城 at {b}"); // i18n-ok: test data
 }
 
+/// #249 (an ODF text's spans): a selector in a run of its own (after the run of its kanji) takes no room either (the file `ivs-selector-own-run.docx` has 奈良県葛, U+E0100 and
+/// 城市 in three runs; Word's text of an ODT has each selector in a span of its own, which a fixed pitch typeface without a glyph of it set a full em wide).
+#[cfg_attr(windows, test)]
+fn ivs_selector_in_a_run_of_its_own_takes_no_room() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
+    let pages = laid_out("ivs-selector-own-run.docx");
+    let x_of = |text_has: &str, target: char| -> f32 {
+        pages.pages[0].items.iter().find_map(|item| {
+            if let Item::Text { x, text, offsets, .. } = item && text.contains(text_has) {
+                let at = text.chars().position(|c| c == target)?;
+                Some(x + offsets[at])
+            } else {
+                None
+            }
+        }).unwrap_or_else(|| panic!("no text {text_has}"))
+    };
+    let (a, b) = (x_of("東京都", '飾'), x_of("城市", '城')); // i18n-ok: test data
+    assert!((a - b).abs() < 0.01, "飾 at {a}, 城 at {b}"); // i18n-ok: test data
+}
+
 /// #66: the emoji presentation selector and a zero width joiner start where the character before them ends, and so does the next character:
 /// `emoji-sequence.docx` has ⛓, ⛓ + U+FE0F, 🧑 and 🧑 + ZWJ + 💻, one paragraph each, each followed by あ. The offsets of a text are where each
 /// character starts (not where the last one ends), so the あ tells where the sequence ends. The selector may change the face (⛓ alone is
 /// drawn in the text face, with the selector in the colour emoji face, wider), so it is the selector's own room that is measured.
 #[cfg_attr(windows, test)]
 fn emoji_selector_and_joiner_take_no_room() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("emoji-sequence.docx");
     // Every character's start, with its baseline.
     let mut at: Vec<(char, f32, f32)> = Vec::new();
@@ -735,6 +780,7 @@ fn label_pitches(file: &str) -> Vec<(String, f32)> {
 /// takes 2 grids and 36 pt 4 on grids of 19.9 to 20.05 pt, and 1 and 3 on 20.1 pt; 54 pt takes 6 on all of them.
 #[cfg_attr(windows, test)]
 fn a_yu_line_on_a_grid_is_1_673_em_high_and_takes_the_grids_that_hold_it() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     // (size, pitch in twips) -> grids, section by section: the labels are `<twips>_<size>`.
     let grids = |file: &str| -> Vec<(u32, String, f32)> {
         label_pitches(file)
@@ -783,6 +829,7 @@ fn a_yu_line_on_a_grid_is_1_673_em_high_and_takes_the_grids_that_hold_it() {
 /// 108, whatever the multiple (up to 2); on 14.5 pt: 8 pt 14.52 / 15.72 / 21.72 / 29.04, 9 to 16 pt 29, 18 to 26 pt 43.5, 28 to 32 pt 58.
 #[cfg_attr(windows, test)]
 fn a_multiple_on_a_grid_is_the_larger_of_the_grids_the_line_takes_and_the_grid_times_it() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let want_360 = |size: f32, m: u32| -> f32 {
         let grids = match size {
             s if s <= 10.5 => return 18.0 * m as f32 / 240.0,
@@ -828,6 +875,7 @@ fn a_multiple_on_a_grid_is_the_larger_of_the_grids_the_line_takes_and_the_grid_t
 /// the distance between "Text<i>" and "Text<i+1>", which holds a line of the text, the picture's line, and two paragraph spaces of 8 pt.
 #[cfg_attr(windows, test)]
 fn a_line_of_a_picture_on_a_grid_is_the_pictures_height_rounded_up_to_whole_grids() {
+    if !["corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     // (file, [(i, the picture's height, Word's distance from "Text<i>" to "Text<i + 1>")])
     let cases: [(&str, &[(usize, f32, f32)]); 3] = [
         ("grid-inline-picture-a.docx", &[(0, 30.0, 87.96), (1, 60.0, 124.11), (2, 100.0, 159.98), (3, 150.0, 213.99)]),

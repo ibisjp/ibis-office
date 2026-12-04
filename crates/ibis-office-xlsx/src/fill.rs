@@ -13,7 +13,7 @@ use ibis_doc_model::{CellInput, CellRange, CellStyle, CellValue, Command, PutCel
 
 use gpui_kit::*;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The lists Excel continues (its built-in custom lists, Japanese and English).
@@ -79,6 +79,7 @@ pub(crate) fn fill(sources: &[Source], count: usize, backward: bool, copy: bool)
 }
 
 /// `fill` as `mode` says.
+// limit-ok: at most the rows or columns of the sheet (1,048,576 or 16,384)
 pub(crate) fn fill_as(sources: &[Source], count: usize, backward: bool, mode: FillMode) -> Vec<(Filled, usize)> {
     let copy = mode == FillMode::Copy;
     let n = sources.len();
@@ -289,7 +290,7 @@ pub(crate) enum FillDirection {
 }
 
 #[ibis_office_macros::editor_ext(XlsxFill)]
-impl SlideEditor {
+impl BaseEditor {
     /// オートフィル オプション: the last fill done again as `mode` (in place of it).
     pub(crate) fn refill(&mut self, mode: FillMode, cx: &mut Context<Self>) {
         let Some((source, column, row, _)) = self.sheet_state().and_then(|s| s.last_fill) else { return };

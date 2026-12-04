@@ -38,10 +38,13 @@ fn dims(data: Node) -> Vec<Dim> {
         .map(|d| {
             let kind = attr(d, "type").unwrap_or("").to_string();
             let read_level = |lvl: Node| {
-                let count = attr(lvl, "ptCount").and_then(|v| v.parse::<usize>().ok()).unwrap_or(0);
+                let count = attr(lvl, "ptCount").and_then(|v| v.parse::<usize>().ok()).unwrap_or(0).min(crate::chart::MAX_CACHE_POINTS);
                 let mut points = vec![None; count];
                 for pt in children(lvl, "pt") {
                     let idx = attr(pt, "idx").and_then(|v| v.parse::<usize>().ok()).unwrap_or(0);
+                    if idx >= crate::chart::MAX_CACHE_POINTS {
+                        continue;
+                    }
                     if idx >= points.len() {
                         points.resize(idx + 1, None);
                     }
@@ -339,16 +342,24 @@ fn waterfall(space: Node, chart: Node, plot: Node, series: Node, dims: &[Dim]) -
 
     // Each bar from where the running total stood to where it ends; a bar
     // across zero is a positive and a negative part.
+    // limit-ok: one for each point of the chart, at most `MAX_CACHE_POINTS`
     let mut base = vec![None; n];
+    // limit-ok: one for each point of the chart, at most `MAX_CACHE_POINTS`
     let mut up = vec![None; n];
+    // limit-ok: one for each point of the chart, at most `MAX_CACHE_POINTS`
     let mut down = vec![None; n];
+    // limit-ok: one for each point of the chart, at most `MAX_CACHE_POINTS`
     let mut total = vec![None; n];
+    // limit-ok: one for each point of the chart, at most `MAX_CACHE_POINTS`
     let mut up_neg = vec![None; n];
+    // limit-ok: one for each point of the chart, at most `MAX_CACHE_POINTS`
     let mut down_neg = vec![None; n];
     let mut running = 0.0f64;
     // Where the running total stands after each point (the connector lines).
+    // limit-ok: one for each point of the chart, at most `MAX_CACHE_POINTS`
     let mut levels: Vec<Option<f64>> = vec![None; n];
     // The series holding the visible bar of each point (0 up, 1 down, 2 total).
+    // limit-ok: one for each point of the chart, at most `MAX_CACHE_POINTS`
     let mut owner = vec![None; n];
     for i in 0..n {
         let Some(v) = numbers[i] else { continue };
@@ -550,6 +561,7 @@ fn histogram(chart: Node, plot: Node, series: Node, dims: &[Dim]) -> Option<Stri
     let width = if width > 0.0 { width } else { 1.0 };
     let bins = (((max - min) / width).ceil().max(1.0) as usize).min(1000);
     let edge = |i: usize| min + width * i as f64;
+    // limit-ok: one for each point of the chart, at most `MAX_CACHE_POINTS`
     let mut counts = vec![0u32; bins];
     let (mut low, mut high) = (0u32, 0u32);
     for v in &values {
@@ -787,6 +799,7 @@ fn tree_nodes(dims: &[Dim], colors: &Colors, flat: bool) -> Vec<ibis_doc_model::
         let rgb = c.rgb.0;
         ibis_doc_model::Color { rgb: ibis_doc_model::Rgb((mix((rgb >> 16) & 0xff) << 16) | (mix((rgb >> 8) & 0xff) << 8) | mix(rgb & 0xff)), ..c }
     }
+    // limit-ok: walks the XML tree of a part that `Package::read` checked (`MAX_ELEMENT_NESTING`)
     fn paint(nodes: &mut [TreeNode], base: ibis_doc_model::Color, level: usize, flat: bool) {
         let n = nodes.len().max(1);
         for (j, node) in nodes.iter_mut().enumerate() {

@@ -36,6 +36,7 @@ pub fn erf(x: f64) -> f64 {
 }
 
 /// erfc(x) = 1 - erf(x), accurate for large x.
+// limit-ok: one step: the argument is made positive
 pub fn erfc(x: f64) -> f64 {
     if x == -1.0 {
         return 1.842_700_792_949_714_8;
@@ -74,6 +75,7 @@ pub fn erfc(x: f64) -> f64 {
 
 /// ln Γ(x) for x > 0 (Lanczos, g = 7, n = 9, with the reflection formula
 /// below 0.5).
+// limit-ok: two steps at most: the reflection formula makes the argument positive, and a small one is shifted up by one
 pub fn ln_gamma(x: f64) -> f64 {
     const G: f64 = 7.0;
     const C: [f64; 9] = [
@@ -114,6 +116,7 @@ pub fn ln_gamma(x: f64) -> f64 {
 }
 
 /// Γ(x), including negative non-integers.
+// limit-ok: one step: the reflection formula makes the argument positive
 pub fn gamma(x: f64) -> f64 {
     if x == x.floor() && x > 0.0 && x <= 171.0 {
         let mut f = 1.0f64;

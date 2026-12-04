@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use gpui_kit::*;
 
 use crate::arrange_kind::ArrangeKind;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 
 /// The file a window shows, to tell the other windows of the same file from the windows of other files (ウィンドウの
 /// 整列's 作業中のブックのウィンドウを整列する): the kind of file, its path, and the name the window goes by while the
@@ -22,7 +22,7 @@ pub struct WindowFile {
     name: String,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The file this window shows.
     pub fn window_file(&self) -> WindowFile {
         WindowFile { kind: self.format.kind(), path: self.file_path(), name: self.workbook_display_name() }
@@ -39,6 +39,7 @@ impl SlideEditor {
     }
 
     /// Arrange the open windows; with `only`, the windows of that file alone.
+    // limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
     pub fn arrange_windows_impl(
         kind: ArrangeKind,
         current: Option<(&mut Window, AnyWindowHandle)>,
@@ -58,7 +59,7 @@ impl SlideEditor {
             } else if let Some(root) = w.downcast::<gpui_kit::component::Root>() {
                 let is_target = root
                     .update(cx, |root, _, app| {
-                        if let Ok(editor_entity) = root.view().clone().downcast::<SlideEditor>() {
+                        if let Ok(editor_entity) = root.view().clone().downcast::<BaseEditor>() {
                             let ed = editor_entity.read(app);
                             only.as_ref().is_none_or(|file| ed.shows_file(file))
                         } else {

@@ -7,7 +7,7 @@
 
 use gpui_kit::*;
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 /// ⌘B, ⌘I or ⌘U while a shape's text is edited.
@@ -32,6 +32,18 @@ pub fn parse_shortcut(label: &str) -> Option<(u8, String)> {
         }
     }
     (!key.is_empty()).then_some((bits, key))
+}
+
+/// A shortcut's modifier bits as they are compared on this OS (`mac`): off macOS the menus' ⌘ and ⌃ both stand for Ctrl (the shortcut is shown as `Ctrl+F`,
+/// `i18n::localize_keys`), and so does the Super key (`platform`) pressed, as the text keys take it (`command`): they all are one bit, ⌘'s. On macOS the bits are as they are.
+pub fn canonical_shortcut_bits(bits: u8, mac: bool) -> u8 {
+    const COMMAND_OR_CONTROL: u8 = 1 | 2;
+    if mac || bits & COMMAND_OR_CONTROL == 0 { bits } else { (bits & !COMMAND_OR_CONTROL) | 1 }
+}
+
+/// A shortcut as the menus write it (`parse_shortcut`) in the form compared with a key pressed on this OS (`shortcut_of`, both through [`canonical_shortcut_bits`]).
+fn comparable(shortcut: (u8, String)) -> (u8, String) {
+    (canonical_shortcut_bits(shortcut.0, cfg!(target_os = "macos")), shortcut.1)
 }
 
 /// The key pressed in the same form as [`parse_shortcut`].
@@ -80,7 +92,7 @@ pub fn text_arrow_key(vertical: bool, kind: ibis_doc_model::VerticalKind, sidewa
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// Keys while a text is edited: the caret, selection, deleting,
     /// Enter, and the format shortcuts. Characters come through the text
     /// input (`text_edit.rs`), not here.
@@ -109,7 +121,9 @@ impl SlideEditor {
                     (Some(text), Some(edit)) => (text.chars().collect::<Vec<char>>(), edit.caret),
                     _ => return,
                 };
-                let forward = matches!(key, "right" | "down");
+                // In a paragraph that runs right to left Ctrl+Left goes on to the next word of the text and Ctrl+Right back (measured on PowerPoint 365, K0129 T71).
+                let rtl = matches!(key, "left" | "right") && self.caret_marks().is_some_and(|m| m.paragraph_rtl(caret));
+                let forward = matches!(key, "right" | "down") != rtl;
                 let to = if matches!(key, "left" | "right") { crate::text_edit::word_start(&chars, caret, forward) } else { crate::text_edit::paragraph_boundary(&chars, caret, forward) };
                 self.shape_move_caret(to, k.modifiers.shift, cx);
             }
@@ -127,7 +141,8 @@ impl SlideEditor {
                     self.move_caret_vertically(key, k.modifiers.shift, cx);
                 } else if k.modifiers.alt && matches!(key, "left" | "right") {
                     // ⌥← ⌥→: by words.
-                    if let Some(to) = self.word_target(key == "right") {
+                    let rtl = self.text_editing().is_some_and(|e| self.caret_marks().is_some_and(|m| m.paragraph_rtl(e.caret)));
+                    if let Some(to) = self.word_target((key == "right") != rtl) {
                         self.shape_move_caret(to, k.modifiers.shift, cx);
                     }
                 } else {
@@ -242,14 +257,20 @@ impl SlideEditor {
         if !(m.platform || m.control || m.alt || function) {
             return false;
         }
-        let Some(want) = shortcut_of(k) else { return false };
+        let Some(want) = shortcut_of(k).map(comparable) else { return false };
+        // The AIアシスタント's key (#229): its row is in the Window menu's サイドバー, which this scan of the classic menus does not reach.
+        if self.has_document && parse_shortcut(crate::ai::panel::shortcut()).map(comparable).as_ref() == Some(&want) {
+            self.toggle_ai_panel(window, cx);
+            return true;
+        }
         let menus = self.menus();
         let mut found = None;
+        // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
         fn find(entries: &[crate::chrome::MenuEntry], want: &(u8, String), found: &mut Option<crate::chrome::Handler>) {
             use crate::chrome::MenuEntry;
             for entry in entries {
                 match entry {
-                    MenuEntry::Item(item) if found.is_none() && item.enabled() && item.shortcut.and_then(parse_shortcut).as_ref() == Some(want) => *found = item.handler.clone(),
+                    MenuEntry::Item(item) if found.is_none() && item.enabled() && item.shortcut.and_then(parse_shortcut).map(comparable).as_ref() == Some(want) => *found = item.handler.clone(),
                     MenuEntry::Submenu(sub) => find(&sub.items, want, found),
                     _ => {}
                 }
@@ -265,5 +286,43 @@ impl SlideEditor {
             }
             None => false,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    // (Not `use super::*`: gpui_kit's glob brings its own `test` attribute, which loops over the harness's.)
+    use super::{canonical_shortcut_bits, parse_shortcut, shortcut_of};
+    use gpui_kit::Keystroke;
+
+    fn pressed(text: &str) -> (u8, String) {
+        shortcut_of(&Keystroke::parse(text).unwrap()).unwrap()
+    }
+
+    fn matches(label: &str, keystroke: &str, mac: bool) -> bool {
+        let (shown_bits, shown_key) = parse_shortcut(label).unwrap();
+        let (bits, key) = pressed(keystroke);
+        canonical_shortcut_bits(shown_bits, mac) == canonical_shortcut_bits(bits, mac) && shown_key == key
+    }
+
+    /// Off macOS a menu's ⌘F is Ctrl+F (the menu shows `Ctrl+F`); the key a person presses is Ctrl+F, not the Super key (found in the PDF viewer on Linux: the find bar
+    /// opened for Super+F only).
+    #[test]
+    fn k0068_off_macos_a_menus_command_shortcut_is_ctrl() {
+        assert!(matches("⌘F", "ctrl-f", false), "Ctrl+F is the menu's ⌘F");
+        assert!(matches("⌘⇧Z", "ctrl-shift-z", false));
+        assert!(matches("⌃Tab", "ctrl-tab", false), "the menu's ⌃Tab stays Ctrl+Tab");
+        assert!(matches("⌘F", "super-f", false) || matches("⌘F", "cmd-f", false), "the Super key still stands for the command, as in the text keys");
+        assert!(!matches("⌘F", "ctrl-shift-f", false), "Shift is a modifier of its own");
+        assert!(!matches("⌘F", "alt-f", false));
+        assert!(!matches("⌘F", "ctrl-g", false));
+    }
+
+    /// On macOS ⌘ is the command key and Ctrl is not it.
+    #[test]
+    fn k0068_on_macos_a_menus_command_shortcut_is_command() {
+        assert!(matches("⌘F", "cmd-f", true));
+        assert!(!matches("⌘F", "ctrl-f", true), "⌃F is not ⌘F on a Mac");
+        assert!(matches("⌃Tab", "ctrl-tab", true));
     }
 }

@@ -10,7 +10,7 @@ use std::rc::Rc;
 
 pub fn parse(src: &str) -> Result<Rc<Expr>, MError> {
     let toks = lex(src)?;
-    let mut p = Parser { toks, pos: 0 };
+    let mut p = Parser { toks, pos: 0, depth: 0 };
     let e = p.expr()?;
     match p.peek() {
         Tok::Eof => Ok(e),
@@ -21,7 +21,13 @@ pub fn parse(src: &str) -> Result<Rc<Expr>, MError> {
 struct Parser {
     toks: Vec<Token>,
     pos: usize,
+    /// How many `expr`, `unary` and `coalesce_rhs` are open (`MAX_PARSE_DEPTH`).
+    depth: usize,
 }
+
+/// The deepest nest of expressions that is parsed (brackets, `-`, `??`, `let`, `if` ...; GitHub issues #350, #351): a query of `((((...` without end takes a frame of the stack for each level and
+/// overflows it. 256 is the limit of nested elements the readers of the files keep (`ibis_ooxml::nesting::MAX_ELEMENT_NESTING`).
+const MAX_PARSE_DEPTH: usize = 256;
 
 type R<T> = Result<T, MError>;
 
@@ -81,6 +87,15 @@ impl Parser {
     }
 
     fn expr(&mut self) -> R<Rc<Expr>> {
+        if self.depth >= MAX_PARSE_DEPTH {
+            return Err(self.err("the expression is nested too deeply"));
+        }
+        self.depth += 1;
+        let result = self.expr_inner();
+        self.depth -= 1;
+        result
+    }
+    fn expr_inner(&mut self) -> R<Rc<Expr>> {
         let line = self.line();
         match self.peek().clone() {
             Tok::Kw("let") => {
@@ -256,6 +271,15 @@ impl Parser {
         Ok(l)
     }
     fn coalesce_rhs(&mut self) -> R<Rc<Expr>> {
+        if self.depth >= MAX_PARSE_DEPTH {
+            return Err(self.err("the expression is nested too deeply"));
+        }
+        self.depth += 1;
+        let result = self.coalesce_rhs_inner();
+        self.depth -= 1;
+        result
+    }
+    fn coalesce_rhs_inner(&mut self) -> R<Rc<Expr>> {
         let l = self.or()?;
         if self.eat_op("??") {
             let r = self.coalesce_rhs()?;
@@ -352,6 +376,15 @@ impl Parser {
         }
     }
     fn unary(&mut self) -> R<Rc<Expr>> {
+        if self.depth >= MAX_PARSE_DEPTH {
+            return Err(self.err("the expression is nested too deeply"));
+        }
+        self.depth += 1;
+        let result = self.unary_inner();
+        self.depth -= 1;
+        result
+    }
+    fn unary_inner(&mut self) -> R<Rc<Expr>> {
         if self.eat_op("-") {
             return Ok(Rc::new(Expr::Neg(self.unary()?)));
         }

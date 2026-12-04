@@ -12,13 +12,13 @@
 //!   [`ViewSnapshot`] of what a touch on the page can change (selection, page, drag, text being edited, zoom, scroll,
 //!   the format's own state: `GestureView`).
 //! * `Cancelled`: the document's edits since are taken back (not redoable), the snapshot is put back, and the work
-//!   queued with [`SlideEditor::after_gesture`] is dropped.
+//!   queued with [`BaseEditor::after_gesture`] is dropped.
 //! * `Ended`: the edits become one undo step (Undo once takes all of the touch back) and the queued work runs.
 //!
 //! Nothing in the handlers of the page has to know: they change the document with `execute` and the view as they
 //! always did, and it is all taken back. What the transaction cannot take back must wait for `Ended`: **an effect
 //! outside the document and the view (the clipboard, a file, the network, a dialog) goes through
-//! [`SlideEditor::after_gesture`]** (`tests/gesture_rule.rs` fails when a pointer handler calls the clipboard or the
+//! [`BaseEditor::after_gesture`]** (`tests/gesture_rule.rs` fails when a pointer handler calls the clipboard or the
 //! file system directly).
 
 use std::any::Any;
@@ -26,14 +26,14 @@ use std::any::Any;
 use gpui_kit::*;
 use ibis_doc_model::{GestureMark, ShapeId, SlideId};
 
-use crate::editor::{Drag, SlideEditor, Tool};
+use crate::editor::{Drag, BaseEditor, Tool};
 use crate::format::with_format;
 use crate::text_edit::TextEditing;
 
-/// Work for after the touch is final (see [`SlideEditor::after_gesture`]).
-type Later = Box<dyn FnOnce(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>)>;
+/// Work for after the touch is final (see [`BaseEditor::after_gesture`]).
+type Later = Box<dyn FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>)>;
 
-/// The open touch gesture: kept in `SlideEditor::gesture` from the first finger down until it lifts or is cancelled.
+/// The open touch gesture: kept in `BaseEditor::gesture` from the first finger down until it lifts or is cancelled.
 pub(crate) struct GestureTransaction {
     mark: GestureMark,
     view: ViewSnapshot,
@@ -42,7 +42,7 @@ pub(crate) struct GestureTransaction {
 
 /// What a touch on the page can change in the window, as it was when the finger went down.
 ///
-/// `ViewSnapshot::take` destructures `SlideEditor` and `ShapeEditState` **without `..`**: a field added to either does not compile
+/// `ViewSnapshot::take` destructures `BaseEditor` and `ShapeEditState` **without `..`**: a field added to either does not compile
 /// until its author decides whether a touch can change it (put it in the snapshot) or not (`field: _`, with the reason in the
 /// comment above the list). The format's own state is `FormatState::gesture_view` (the same rule, `GestureView`).
 pub(crate) struct ViewSnapshot {
@@ -51,7 +51,6 @@ pub(crate) struct ViewSnapshot {
     pub(crate) tool: Tool,
     pub(crate) drag: Option<Drag>,
     pub(crate) shape_selection: Vec<ShapeId>,
-    pub(crate) shape_tool: crate::shape_state::Tool,
     pub(crate) shape_drag: Option<crate::shape_state::Drag>,
     pub(crate) shape_shift: bool,
     pub(crate) shape_edit: Option<TextEditing>,
@@ -62,19 +61,24 @@ pub(crate) struct ViewSnapshot {
     pub(crate) format: Box<dyn Any>,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// A touch session of the window (the first finger down, lifted, or taken back): see the module docs.
     pub(crate) fn on_touch_session(&mut self, event: &TouchSessionEvent, window: &mut Window, cx: &mut Context<Self>) {
         match event.phase {
             TouchPhase::Started => {
-                // A finger touched this window: it is on a touch device (K0061, `narrow_layout.rs`).
-                if !self.touch_seen {
-                    self.touch_seen = true;
-                    cx.notify();
-                }
+                // A finger is on this window: the value of `touch_mode` turns to touch when it is lifted, not under the finger (K0113). (The mouse events a touch screen sends
+                // after it are not a mouse's: `note_mouse_used` leaves them out.)
+                self.last_touch_at = Some(crate::clock::Instant::now());
+                self.touch_down = true;
                 // (A session still open means the end was lost: it is final as it stands.)
                 self.end_touch_session(true, window, cx);
                 let in_page = self.workspace_bounds.is_some_and(|bounds| bounds.contains(&event.position));
+                // K0148 item 13: with the soft keyboard up, a tap outside the field of a dialog or a panel that has the focus takes the focus off it (the keyboard goes: nothing takes text any more); the tap
+                // goes on to what is under it as it was.
+                if self.soft_keyboard.visible() && crate::text_field_registry::focused_field_has(event.position, window, cx) == Some(false) {
+                    window.blur(cx);
+                    cx.notify();
+                }
                 // A tap on the page is the user going to type there: the keyboard the ⌄ closed may come back (K0091). The toolbar, the bars and the panes are not the page.
                 // The worksheet's formula bar is outside the workspace but a place to type too (a press on it types into the cell).
                 if self.keyboard_closed && ((in_page && with_format!(self, tap_on_text_place(self, event.position))) || with_format!(self, tap_on_text_field(self, event.position))) {
@@ -85,9 +89,25 @@ impl SlideEditor {
                     self.begin_touch_session();
                 }
             }
-            TouchPhase::Ended => self.end_touch_session(true, window, cx),
-            TouchPhase::Cancelled => self.end_touch_session(false, window, cx),
-            TouchPhase::Moved => {}
+            TouchPhase::Ended => {
+                // The finger is lifted: the window is used with fingers now (a finger that was cancelled, an edge gesture or a palm, is no evidence: below).
+                self.last_touch_at = Some(crate::clock::Instant::now());
+                self.touch_down = false;
+                if !self.touch_seen || self.mouse_seen {
+                    self.touch_seen = true;
+                    self.mouse_seen = false;
+                    ibis_office_base::touch_mode::note_evidence(ibis_office_base::touch_mode::Evidence::Finger);
+                    cx.notify();
+                }
+                self.end_touch_session(true, window, cx)
+            }
+            TouchPhase::Cancelled => {
+                self.last_touch_at = Some(crate::clock::Instant::now());
+                self.touch_down = false;
+                self.end_touch_session(false, window, cx)
+            }
+            // The finger is moving: it is still a finger's (its mouse events are not a mouse's).
+            TouchPhase::Moved => self.last_touch_at = Some(crate::clock::Instant::now()),
         }
     }
 
@@ -108,7 +128,7 @@ impl SlideEditor {
         &mut self,
         window: &mut Window,
         cx: &mut Context<Self>,
-        effect: impl FnOnce(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>) + 'static,
+        effect: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static,
     ) {
         match self.gesture.as_mut() {
             Some(open) => open.later.push(Box::new(effect)),
@@ -132,7 +152,7 @@ impl SlideEditor {
             // The user's own Undo or Redo came in between: the history is theirs, and the view is where they left it.
             return;
         }
-        // What an undo does to the window after the document changed (`SlideEditor::undo`), then the view as it was.
+        // What an undo does to the window after the document changed (`BaseEditor::undo`), then the view as it was.
         with_format!(self, history_applied_early(self, window, cx));
         with_format!(self, view_from_model(self));
         self.restore_view(view);
@@ -149,7 +169,6 @@ impl SlideEditor {
             tool,
             drag,
             shape_selection,
-            shape_tool,
             shape_drag,
             shape_shift,
             shape_edit,
@@ -166,7 +185,6 @@ impl SlideEditor {
         self.tool = tool;
         self.drag = drag;
         self.shape_edit.selection = shape_selection;
-        self.shape_edit.tool = shape_tool;
         self.shape_edit.drag = shape_drag;
         self.shape_edit.shift = shape_shift;
         self.shape_edit.edit = shape_edit;
@@ -180,7 +198,7 @@ impl SlideEditor {
 
 /// An element (put once in the window's root) that hands the touch sessions of the window to the editor, before anything else
 /// of the touch is handled: see the module docs.
-pub fn touch_session_listener(cx: &Context<SlideEditor>) -> impl IntoElement {
+pub fn touch_session_listener(cx: &Context<BaseEditor>) -> impl IntoElement {
     let editor = cx.entity().downgrade();
     canvas(
         |_, _, _| {},

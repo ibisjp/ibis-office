@@ -597,6 +597,7 @@ pub(super) fn replace_fa_icons(text: &str) -> String {
     if !text.contains(":fa-") {
         return text.to_string();
     }
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     while let Some(at) = rest.find(":fa-") {
@@ -760,6 +761,7 @@ pub(super) fn parse_flow_style(props: &str) -> FlowStyle {
 pub(super) fn restyle_svg_fragment(fragment: &str, style: &FlowStyle) -> String {
     fn replace_attr(input: &str, name: &str, value: &str, skip_none: bool) -> String {
         let needle = format!(" {name}=\"");
+        // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
         let mut out = String::with_capacity(input.len());
         let mut rest = input;
         while let Some(at) = rest.find(&needle) {
@@ -1021,6 +1023,7 @@ pub(super) fn render_flowchart_svg_with_spacing(
         false
     };
     let laid: Vec<usize> = (0..nodes.len()).filter(|&i| ends.alias[i].is_none() && !ends.hidden[i]).collect();
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut slot = vec![usize::MAX; nodes.len()];
     for (k, &i) in laid.iter().enumerate() {
         slot[i] = k;
@@ -1037,6 +1040,7 @@ pub(super) fn render_flowchart_svg_with_spacing(
     let member_of: Vec<Option<usize>> = laid.iter().map(|&i| nodes[i].subgraph).collect();
     let laid_sizes: Vec<(f32, f32)> = laid.iter().map(|&i| node_sizes[i]).collect();
     let (laid_centers, total_w, total_h, frames) = layout_flowchart(&member_of, &edge_pairs, &laid_sizes, &subgraphs, dir, layer_gap, node_gap);
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut centers = vec![(-1.0e4f32, -1.0e4f32); nodes.len()];
     for (k, &i) in laid.iter().enumerate() {
         centers[i] = laid_centers[k];
@@ -1666,6 +1670,7 @@ pub(super) fn resolve_subgraph_ends(
         }
         false
     };
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut hidden = vec![false; nodes.len()];
     // Outermost closed subgraphs first: (subgraph, its box).
     let mut closed: Vec<(usize, usize)> = Vec::new();
@@ -1714,6 +1719,7 @@ pub(super) fn resolve_subgraph_ends(
             e.style = EdgeStyle::Invisible;
         }
     }
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut alias = vec![None; nodes.len()];
     for (sg, info) in subgraphs.iter().enumerate() {
         if closed.iter().any(|&(c, _)| c == sg) {

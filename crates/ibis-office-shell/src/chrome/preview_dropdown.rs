@@ -20,13 +20,13 @@ impl PreviewSize {
     /// A dropdown just wide enough for a picture `content_width` wide (the width is derived from the picture, not guessed).
     pub fn fitting(content_width: f32) -> Self {Self{width:px(content_width+PREVIEW_BUTTON_CHROME),..Self::default()}}
 }
-impl Default for PreviewSize {fn default()->Self {Self{width:FIELD_WIDTH,height:BUTTON_HEIGHT,row_height:BUTTON_HEIGHT}}}
+impl Default for PreviewSize {fn default()->Self {Self{width:FIELD_WIDTH,height:super::button_height(),row_height:super::button_height()}}}
 #[derive(IntoElement)]
 pub struct PreviewDropdown(dropdown::Dropdown);
-pub fn preview_dropdown(id:&'static str,choices:Vec<PreviewChoice>,selected:usize,cx:&Context<SlideEditor>)->PreviewDropdown{
+pub fn preview_dropdown(id:&'static str,choices:Vec<PreviewChoice>,selected:usize,cx:&Context<BaseEditor>)->PreviewDropdown{
  preview_dropdown_sized(id,choices,selected,PreviewSize::default(),cx)
 }
-pub fn preview_dropdown_sized(id:&'static str,choices:Vec<PreviewChoice>,selected:usize,size:PreviewSize,cx:&Context<SlideEditor>)->PreviewDropdown{
+pub fn preview_dropdown_sized(id:&'static str,choices:Vec<PreviewChoice>,selected:usize,size:PreviewSize,cx:&Context<BaseEditor>)->PreviewDropdown{
  let current=selected.min(choices.len().saturating_sub(1));
  let preview=choices.get(current).map(|c|(c.content)()).unwrap_or_else(||div().into_any_element());
  let label=choices.get(current).map(|c|c.label.clone()).unwrap_or_default();
@@ -42,7 +42,7 @@ impl RenderOnce for PreviewDropdown {fn render(self,_:&mut Window,_:&mut App)->i
 /// the label ("3.5 pt") at its right. The label's column is as wide as the widest label (every label is laid out, the others
 /// invisible and zero high, so the layout engine measures it with the real font), and the line takes the rest of the button.
 /// `widths` are `(width in pt, label, choose)`; `selected` is the index shown.
-pub(crate) fn line_width_dropdown(id:&'static str,widths:Vec<(f32,SharedString,Handler)>,selected:usize,size:PreviewSize,cx:&Context<SlideEditor>)->PreviewDropdown{
+pub(crate) fn line_width_dropdown(id:&'static str,widths:Vec<(f32,SharedString,Handler)>,selected:usize,size:PreviewSize,cx:&Context<BaseEditor>)->PreviewDropdown{
  let labels:Rc<Vec<SharedString>>=Rc::new(widths.iter().map(|(_,l,_)|l.clone()).collect());
  let choices=widths.into_iter().map(|(pt,label,choose)|{
   let (text,labels)=(label.clone(),labels.clone());

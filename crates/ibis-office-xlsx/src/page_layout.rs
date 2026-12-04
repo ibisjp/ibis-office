@@ -13,7 +13,7 @@ use gpui_kit::*;
 use ibis_doc_model::{Command, EMU_PER_INCH, EMU_PER_POINT, SheetCommand};
 
 use crate::header_footer_edit::HfActiveSection;
-use crate::shell::editor::{RulerUnit, SlideEditor, SlideLayout, WorkspaceContent};
+use crate::shell::editor::{RulerUnit, BaseEditor, SlideLayout, WorkspaceContent};
 use crate::ext::*;
 
 /// The gap between two papers and around all of them, in inches.
@@ -67,23 +67,27 @@ pub(crate) struct PageGeometry {
 }
 
 #[ibis_office_macros::editor_ext(PageLayout)]
-impl SlideEditor {
+impl BaseEditor {
     /// Whether the current sheet is laid out in pages on screen (the page layout view, in a build that can
     /// work the pages out).
     pub(crate) fn page_layout_shown(&self) -> bool {
-        cfg!(all(any(target_os = "macos", target_os = "windows"), feature = "export")) && self.current_sheet().is_some_and(|(_, s)| s.page_layout)
+        cfg!(all(any(target_os = "macos", target_os = "linux", target_os = "windows"), feature = "export")) && self.current_sheet().is_some_and(|(_, s)| s.page_layout)
     }
 
     /// The pages of the current worksheet at `scale` (pixels per EMU of paper): `None` when the sheet is not
     /// in the page layout view, or when its pages cannot be worked out here (no exporter in this build).
+    // limit-ok: sized by the text, list or cells already held, not by a number read from a file
     pub(crate) fn page_layout_geometry(&self, scale: f32) -> Option<PageGeometry> {
         let (_, sheet) = self.current_sheet()?;
         if !sheet.page_layout {
             return None;
         }
-        #[cfg(all(any(target_os = "macos", target_os = "windows"), feature = "export"))]
-        let (print_scale, pages) = crate::export_hooks::preview_pages(self.presentation(), self.slide(), &self.resources);
-        #[cfg(not(all(any(target_os = "macos", target_os = "windows"), feature = "export")))]
+        #[cfg(all(any(target_os = "macos", target_os = "linux", target_os = "windows"), feature = "export"))]
+        let (print_scale, pages): (f64, Vec<ibis_doc_model::EmuRect>) = {
+            let worked = crate::export_hooks::preview_pages(self.presentation(), self.slide(), &self.resources);
+            (worked.0, worked.1.clone())
+        };
+        #[cfg(not(all(any(target_os = "macos", target_os = "linux", target_os = "windows"), feature = "export")))]
         let (print_scale, pages): (f64, Vec<ibis_doc_model::EmuRect>) = (1.0, Vec::new());
         if pages.is_empty() {
             return None;
@@ -155,7 +159,7 @@ impl SlideEditor {
         let local = position - ws.origin - offset;
         let (x, y) = (f32::from(local.x), f32::from(local.y));
         let hit = geometry.boxes.iter().find(|b| x >= b.window.0 && y >= b.window.1 && x < b.window.0 + b.window.2 && y < b.window.1 + b.window.3)?;
-        Some(SlideLayout { origin: ws.origin + offset + point(px(hit.slide_origin.0), px(hit.slide_origin.1)), scale: geometry.cell_scale })
+        Some(SlideLayout { origin: ws.origin + offset + point(px(hit.slide_origin.0), px(hit.slide_origin.1)), scale: geometry.cell_scale, mirror: None })
     }
 
     /// The window position of the middle of a cell in the page layout view (the first page that shows it).
@@ -255,7 +259,7 @@ impl SlideEditor {
                 .collect();
             let (wx, wy, ww, wh) = b.window;
             let headings = if sheet.headings { self.page_headings(b, geometry.cell_scale, px_, py_) } else { Vec::new() };
-            let inner = SlideLayout { origin: point(px(0.0), px(0.0)), scale: geometry.cell_scale };
+            let inner = SlideLayout { origin: point(px(0.0), px(0.0)), scale: geometry.cell_scale, mirror: None };
             let inner_content = WorkspaceContent { size: size(px(slide_w), px(slide_h)), slide_origin: point(px(0.0), px(0.0)), scale: geometry.cell_scale };
             papers.push(
                 div()

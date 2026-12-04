@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! Scenarios of the ＜ and the format's icon of the title row that go back to the start window (K0067): shown on a device with a finger
-//! (not a mouse-only computer); where one window shows the start view and the file in turn the file is closed (asking first when it has
+//! Scenarios of the ＜ and the format's icon of the title row that go back to the start window (K0067): shown on iOS, iPadOS and Android only (K0128: no longer on a computer
+//! with a finger on it); where one window shows the start view and the file in turn the file is closed (asking first when it has
 //! unsaved edits) and the window stays; on a computer the start window comes to the front and the file stays open.
 use crate::shell::scenario::{Scenario, button_probe as buttons};
 
@@ -23,7 +23,7 @@ fn document_of(kind: ibis_formats::Kind, touch: bool) -> Scenario {
     let mut s = Scenario::new_document(kind);
     s.size(1000., 700.);
     s.update(move |e, _, cx| {
-        e.touch_seen = touch;
+        e.set_touch_seen(touch);
         cx.notify();
     });
     s.settle();
@@ -41,12 +41,16 @@ fn back_buttons_follow_touch() {
     let mut s = document(false);
     assert!(ids(&mut s).is_empty(), "a mouse-only computer has no ＜");
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();
+    assert!(ids(&mut s).is_empty(), "K0128: a computer with a finger has none either");
+    drop(s); // two Scenarios cannot be alive together
+    let _mobile = crate::shell::mobile_os::ForcedMobileOs::new();
+    let mut s = document(false);
     let shown = ids(&mut s);
-    assert!(shown.iter().any(|id| id == "back-to-start") && shown.iter().any(|id| id == "back-to-start-icon"), "the ＜ and the icon: {shown:?}");
+    assert!(shown.iter().any(|id| id == "back-to-start") && shown.iter().any(|id| id == "back-to-start-icon"), "a mobile system: the ＜ and the icon: {shown:?}");
 }
 
 fn single_window_closes_the_file() {

@@ -22,14 +22,18 @@ pub(crate) use shell::read_file::*;
 pub(crate) use shell::{grammar, native_shape_clipboard, spelling};
 
 pub(crate) mod doc_ui;
-/// The extension traits of this folder's `impl SlideEditor` blocks, written by `scripts/gen-editor-ext.py`.
+pub(crate) mod touch_handles;
+/// The extension traits of this folder's `impl BaseEditor` blocks, written by `scripts/gen-editor-ext.py`.
 pub mod ext;
+pub use prefs::marks_visible_for_tests;
 /// The document's own lines of the menus and its button of the toolbar's left part.
 pub(crate) mod menu_items;
 /// The screen's rows of the sidebar table.
 pub(crate) mod sidebars;
 pub(crate) mod editing;
+pub(crate) mod shape_selection;
 pub(crate) mod text_format;
+pub(crate) mod text_effect_shape;
 pub(crate) mod block_tree;
 pub(crate) mod clipboard;
 pub(crate) mod kinsoku_panel;
@@ -53,6 +57,7 @@ pub use crate::shell::backup_copy as backup;
 pub(crate) mod control_panel;
 pub(crate) mod form_fill_panel;
 pub(crate) mod draw_table;
+pub(crate) mod table_border;
 pub(crate) mod ruby_panel;
 pub(crate) mod fit_text_panel;
 pub(crate) mod tate_chu_yoko_panel;
@@ -114,6 +119,9 @@ pub(crate) mod math_color_tests;
 #[path = "tests/autospace_letters_tests.rs"]
 pub(crate) mod autospace_letters_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/autospace_wide_tests.rs"]
+pub(crate) mod autospace_wide_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/ms_fixed_advance_tests.rs"]
 pub(crate) mod ms_fixed_advance_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
@@ -141,6 +149,9 @@ pub(crate) mod issue234_tests;
 #[path = "tests/scenario_issue262.rs"]
 pub(crate) mod issue262_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue331.rs"]
+pub(crate) mod issue331_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_issue270.rs"]
 pub(crate) mod issue270_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
@@ -150,8 +161,23 @@ pub(crate) mod issue271_tests;
 #[path = "tests/scenario_k0063.rs"]
 pub(crate) mod k0063_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue329.rs"]
+pub(crate) mod issue329_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue328.rs"]
+pub(crate) mod issue328_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue327.rs"]
+pub(crate) mod issue327_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue326.rs"]
+pub(crate) mod issue326_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_k0099_highlight.rs"]
 pub(crate) mod k0099_highlight_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0075_dark_shading.rs"]
+pub(crate) mod k0075_dark_shading_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_k0086.rs"]
 pub(crate) mod k0086_tests;
@@ -161,6 +187,9 @@ pub(crate) mod issue287_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_issue299.rs"]
 pub(crate) mod issue299_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_grid_multiple.rs"]
+pub(crate) mod grid_multiple_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_issue296.rs"]
 pub(crate) mod issue296_tests;
@@ -183,6 +212,21 @@ pub(crate) mod issue54_punct_tests;
 #[path = "tests/scenario_issue200.rs"]
 pub(crate) mod issue200_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue290r.rs"]
+pub(crate) mod issue290r_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue330.rs"]
+pub(crate) mod issue330_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue355.rs"]
+pub(crate) mod issue355_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0116.rs"]
+pub(crate) mod k0116_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0148_panels.rs"]
+pub(crate) mod k0148_panels_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_issue204.rs"]
 pub(crate) mod issue204_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
@@ -204,6 +248,12 @@ pub(crate) mod issue179_tests;
 #[path = "tests/issue223_tests.rs"]
 pub(crate) mod issue223_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/issue309_tests.rs"]
+pub(crate) mod issue309_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/k0121_layout_tests.rs"]
+pub(crate) mod k0121_layout_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_issue179_180_rest.rs"]
 pub(crate) mod issue179_180_rest_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
@@ -222,11 +272,13 @@ pub(crate) mod ivs_tests;
 #[path = "tests/justify_squeeze_tests.rs"]
 pub(crate) mod justify_squeeze_tests;
 pub(crate) mod toolbar;
+pub use toolbar::editing_tools_enabled;
 mod view_menu;
 pub(crate) mod ruler_panel;
 pub(crate) mod accessibility;
 pub(crate) mod goto;
 pub(crate) mod compress_panel;
+pub(crate) mod document_values;
 pub(crate) mod shape_picture_tools;
 pub(crate) mod math_panel;
 pub(crate) mod quick_parts;
@@ -254,7 +306,7 @@ use crate::shell::palette::rgb;
 use ibis_doc_model::{FlowDocument, FlowPos, InsertFormat, Presentation, SlideId};
 
 use crate::shell::chrome::{Menus, ToolItem};
-use crate::shell::editor::{SlideEditor, WorkspaceContent, zoom_scale};
+use crate::shell::editor::{BaseEditor, WorkspaceContent, zoom_scale};
 use crate::shell::format::{FormatEditor, FormatState, impl_format_state};
 
 pub use editing::key_bindings;
@@ -287,8 +339,11 @@ pub struct State {
     /// 校閲 > 比較の設定.
     pub(crate) compare_options: ibis_doc_model::compare::CompareOptions,
     pub(crate) draw_box: Option<draw_table::DrawBox>,
-    /// 挿入 > 図形: the shape the next drag draws.
-    pub draw_shape: Option<draw_table::DrawKind>,
+    /// A table's column or row border being dragged (#355), and the one the pointer is over (for the cursor).
+    pub(crate) border_drag: Option<table_border::TableBorderDrag>,
+    pub(crate) border_hover: Option<crate::shell::border_drag::BorderAxis>,
+    /// The cells of the laid-out pages, for the borders (`flow_cells`): the pagination they come from (by its address) and the cells; the window's own, so no thread_local.
+    pub(crate) flow_cells_cache: std::cell::RefCell<Option<table_border::CellsCache>>,
     /// オートコレクトのオプション's panel, while it is the one shown.
     pub autocorrect: Option<crate::shell::autocorrect::AutoCorrectPanel>,
     /// The characters of the text, for the status bar.
@@ -350,11 +405,7 @@ pub struct State {
     /// A floating text box whose text is being edited in place.
     pub box_edit: Option<text_box_panel::BoxEdit>,
     /// A floating text box being dragged.
-    pub shape_drag: Option<text_box_panel::ShapeDrag>,
-    /// Whether the floating shape at the caret is currently selected (showing handles/outline).
-    pub shape_selected: bool,
-    /// Additional shapes selected via Shift+Click (alongside the primary shape at `caret`).
-    pub(crate) selected_shapes: Vec<FlowPos>,
+    pub shape_drag: Option<text_box_panel::BoxDrag>,
     /// 数式 (Math) panel, while it is the one shown.
     pub docx_math: Option<math_panel::DocxMathState>,
     /// クイックパーツ (Quick Parts) panel, while it is the one shown.
@@ -411,8 +462,6 @@ pub struct State {
     pub(crate) screen_reader: Option<accessibility::DocxScreenReaderState>,
     /// 読み上げ (DOCX-ACCESS-009)
     pub(crate) read_aloud: Option<accessibility::DocxReadAloudState>,
-    /// リボンとクイックアクセスのカスタマイズ (DOCX-CLOUD-020)
-    pub(crate) toolbar_customize: Option<accessibility::DocxToolbarCustomizeState>,
     /// ウィンドウの分割比率 (DOCX-VIEW-019). None = 分割なし, Some(ratio) = 上下分割 (例: 0.5).
     pub(crate) split: Option<f32>,
     /// 分割時の上部ペインの独立スクロールハンドル (DOCX-VIEW-019).
@@ -448,10 +497,9 @@ pub struct GestureSnapshot {
     goal_x: Option<f32>,
     pending: Option<InsertFormat>,
     dragging: bool,
-    shape_selected: bool,
-    selected_shapes: Vec<FlowPos>,
     draw_box: Option<draw_table::DrawBox>,
-    shape_drag: Option<text_box_panel::ShapeDrag>,
+    border_drag: Option<table_border::TableBorderDrag>,
+    shape_drag: Option<text_box_panel::BoxDrag>,
     split_dragging: bool,
     box_edit_was_none: bool,
 }
@@ -465,7 +513,9 @@ impl crate::shell::format::GestureView for State {
             draw_table_mode: _,
             compare_options: _,
             draw_box,
-            draw_shape: _,
+            border_drag,
+            border_hover: _,
+            flow_cells_cache: _,
             autocorrect: _,
             characters: _,
             pending_page: _,
@@ -502,8 +552,6 @@ impl crate::shell::format::GestureView for State {
             merge: _,
             box_edit,
             shape_drag,
-            shape_selected,
-            selected_shapes,
             docx_math: _,
             quick_parts: _,
             inspect_panel: _,
@@ -534,7 +582,6 @@ impl crate::shell::format::GestureView for State {
             docx_ink: _,
             screen_reader: _,
             read_aloud: _,
-            toolbar_customize: _,
             split: _,
             split_scroll: _,
             split_dragging,
@@ -551,9 +598,8 @@ impl crate::shell::format::GestureView for State {
             goal_x: goal_x.clone(),
             pending: pending.clone(),
             dragging: dragging.clone(),
-            shape_selected: shape_selected.clone(),
-            selected_shapes: selected_shapes.clone(),
             draw_box: draw_box.clone(),
+            border_drag: border_drag.clone(),
             shape_drag: shape_drag.clone(),
             split_dragging: split_dragging.clone(),
             box_edit_was_none: box_edit.is_none(),
@@ -568,9 +614,8 @@ impl crate::shell::format::GestureView for State {
         self.goal_x = snapshot.goal_x;
         self.pending = snapshot.pending;
         self.dragging = snapshot.dragging;
-        self.shape_selected = snapshot.shape_selected;
-        self.selected_shapes = snapshot.selected_shapes;
         self.draw_box = snapshot.draw_box;
+        self.border_drag = snapshot.border_drag;
         self.shape_drag = snapshot.shape_drag;
         self.split_dragging = snapshot.split_dragging;
         if snapshot.box_edit_was_none { self.box_edit = None; }
@@ -580,7 +625,7 @@ impl crate::shell::format::GestureView for State {
 impl_format_state!(State, ibis_formats::Kind::Document);
 
 #[ibis_office_macros::editor_ext(Docx)]
-impl SlideEditor {
+impl BaseEditor {
     /// A document's state, when a document is open.
     pub fn doc_state(&self) -> Option<&State> {
         self.format_state::<State>()
@@ -616,6 +661,11 @@ impl FormatEditor for Document {
     }
     fn note_opened(path: &std::path::Path) {
         repair::note_opened(path);
+    }
+    /// What the document itself cannot be edited by (#331: the editing marks are not shown): marked as final, recommended read-only until 編集を有効にする, 閲覧モード (and the viewing
+    /// interaction mode, which takes `--read-only`), a read-only protection. Comments only and forms only can be edited, so they are not here.
+    fn edit_blocked_by_file(editor: &BaseEditor) -> bool {
+        editor.is_mark_as_final() || (editor.is_read_only_recommended() && !editor.is_read_only_dismissed()) || editor.is_read_mode() || editor.is_viewing_mode() || editor.is_protection_read_only()
     }
     const INFO: &'static crate::shell::format::FormatInfo = &crate::shell::format::FormatInfo {
         order: 0,
@@ -664,62 +714,66 @@ impl FormatEditor for Document {
         save_formats: &[("file.save-format.docx", "docx"), ("file.save-format.dotx", "dotx"), ("file.save-format.odt", "odt"), ("file.save-format.md", "md")],
     };
 
-    fn box_edit_active(editor: &SlideEditor) -> bool {
+    fn box_edit_active(editor: &BaseEditor) -> bool {
         editor.doc_state().is_some_and(|s| s.box_edit.is_some())
     }
 
-    fn box_text_edit(editor: &SlideEditor) -> Option<&crate::shell::text_edit::TextEditing> {
+    fn box_text_edit(editor: &BaseEditor) -> Option<&crate::shell::text_edit::TextEditing> {
         editor.doc_state().and_then(|s| s.box_edit.as_ref()).map(|b| &b.edit)
     }
 
-    fn box_text_edit_mut(editor: &mut SlideEditor) -> Option<&mut crate::shell::text_edit::TextEditing> {
+    fn box_text_edit_mut(editor: &mut BaseEditor) -> Option<&mut crate::shell::text_edit::TextEditing> {
         editor.doc_state_mut().and_then(|s| s.box_edit.as_mut()).map(|b| &mut b.edit)
     }
 
-    fn box_edit_body(editor: &SlideEditor) -> Option<&ibis_doc_model::TextBody> {
+    fn box_edit_body(editor: &BaseEditor) -> Option<&ibis_doc_model::TextBody> {
         let at = editor.doc_state().and_then(|s| s.box_edit.as_ref())?.at;
         editor.shape_text_body_at(at)
     }
 
-    fn box_edit_commit(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn box_edit_commit(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.commit_box_edit(window, cx);
     }
 
-    fn box_edit_splice(editor: &mut SlideEditor, start: usize, remove: usize, insert: &str, typing: bool, cx: &mut Context<SlideEditor>) -> Option<bool> {
+    fn box_edit_splice(editor: &mut BaseEditor, start: usize, remove: usize, insert: &str, typing: bool, cx: &mut Context<BaseEditor>) -> Option<bool> {
         editor.docx_box_edit_splice(start, remove, insert, typing, cx)
     }
 
-    fn box_edit_changed(editor: &mut SlideEditor) {
+    fn box_edit_changed(editor: &mut BaseEditor) {
         editor.sync_docx_edited_box_resource();
     }
 
-    fn box_edit_positions(editor: &SlideEditor) -> Option<crate::render::rich_text::TextPositions> {
+    fn box_edit_positions(editor: &BaseEditor) -> Option<crate::render::rich_text::TextPositions> {
         editor.doc_state().and_then(|s| s.box_edit.as_ref()).map(|b| b.positions.clone())
     }
 
-    fn box_edit_goal_x(editor: &SlideEditor) -> Option<(usize, f32)> {
+    fn box_edit_window_frame(editor: &BaseEditor) -> Option<(Bounds<Pixels>, f32)> {
+        editor.docx_box_window_frame()
+    }
+
+    fn box_edit_goal_x(editor: &BaseEditor) -> Option<(usize, f32)> {
         editor.doc_state().and_then(|s| s.box_edit.as_ref()).and_then(|b| b.goal_x)
     }
 
-    fn box_edit_set_goal_x(editor: &mut SlideEditor, goal: (usize, f32)) {
+    fn box_edit_set_goal_x(editor: &mut BaseEditor, goal: (usize, f32)) {
         if let Some(b) = editor.doc_state_mut().and_then(|s| s.box_edit.as_mut()) {
             b.goal_x = Some(goal);
         }
     }
 
-    fn new_file_shown(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) {
+    fn new_file_shown(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) {
         editor.apply_docx_default_design(cx);
     }
 
-    fn theme_panel(editor: &SlideEditor) -> Option<&crate::shell::theme_panel::ThemePanel> {
+    fn theme_panel(editor: &BaseEditor) -> Option<&crate::shell::theme_panel::ThemePanel> {
         editor.doc_state()?.theme_panel.as_ref()
     }
 
-    fn theme_panel_open(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn theme_panel_open(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.open_docx_theme_panel(window, cx)
     }
 
-    fn theme_panel_apply(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn theme_panel_apply(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.apply_docx_theme_panel(window, cx)
     }
 
@@ -727,21 +781,21 @@ impl FormatEditor for Document {
         editing::DOCX_THEME_COLORS_PRESETS.iter().map(|p| (p.id, p.label_key, p.colors.to_vec())).collect()
     }
 
-    fn theme_palette_apply(editor: &mut SlideEditor, id: &str, _window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn theme_palette_apply(editor: &mut BaseEditor, id: &str, _window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.apply_docx_theme_colors(id, cx)
     }
 
-    fn open_print_panel(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn open_print_panel(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.commit_edit(window, cx);
         editor.open_doc_print_panel(window, cx);
         true
     }
 
-    fn prepare_print_or_export(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) {
+    fn prepare_print_or_export(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) {
         editor.prepare_print_or_export(cx);
     }
 
-    fn export_args(editor: &SlideEditor) -> Vec<&'static str> {
+    fn export_args(editor: &BaseEditor) -> Vec<&'static str> {
         // 印刷オプション (DOCX-OPTIONS-010, DOCX-SEC-014): the exporting run prints as the window's settings say.
         let prefs = editor.doc_prefs();
         let mut args = Vec::new();
@@ -757,9 +811,21 @@ impl FormatEditor for Document {
         args
     }
 
+    /// What an .odt does not keep of the document (the writer keeps the text, tables and pictures: `ibis_odf::odt_unkept`), asked about before the file is written.
+    #[cfg(not(target_family = "wasm"))]
+    fn save_loss(editor: &BaseEditor, path: &std::path::Path) -> Option<String> {
+        if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("odt")) {
+            return None;
+        }
+        let doc = editor.presentation().flow.as_ref()?;
+        let names: Vec<String> = ibis_odf::odt_unkept(doc).into_iter().map(|key| crate::shell::i18n::text(&format!("docx.odt-unkept.{key}")).to_string()).collect();
+        // Nothing left out: no question before the file is written.
+        if names.is_empty() { None } else { Some(names.join(", ")) }
+    }
+
     /// A document as .odt (OpenDocument) and as a template (.dotx, .dotm).
     #[cfg(not(target_family = "wasm"))]
-    fn bytes_for_path(editor: &SlideEditor, path: &std::path::Path, source: &ibis_formats::Source, copy: bool) -> Option<Result<crate::shell::format::FileBytes, String>> {
+    fn bytes_for_path(editor: &BaseEditor, path: &std::path::Path, source: &ibis_formats::Source, copy: bool) -> Option<Result<crate::shell::format::FileBytes, String>> {
         use crate::shell::format::FileBytes;
         let extension = path.extension()?;
         if extension.eq_ignore_ascii_case("odt") {
@@ -790,10 +856,27 @@ impl FormatEditor for Document {
         if extension.eq_ignore_ascii_case("dotx") || extension.eq_ignore_ascii_case("dotm") {
             return Some(source.save_template(editor.presentation(), ibis_formats::SaveOptions::default()).map(|bytes| FileBytes { bytes, protect: true, note: None }).map_err(|e| e.to_string()));
         }
+        // A document that was made from another kind of file (Markdown, text...) has the blank document as its source: what is written to a Word file is the model on a blank
+        // document, when the source cannot place a paragraph of the model in itself (名前を付けて保存 of an edited .md as .docx wrote nothing: "元の場所が分からない段落の変更").
+        if extension.eq_ignore_ascii_case("docx") || extension.eq_ignore_ascii_case("docm") {
+            let own = source.save(editor.presentation(), ibis_formats::SaveOptions::default());
+            // Only a document that has no package of its own (made from a .md, .txt...: its source is the blank document) is written on the blank document. A refusal for a file that
+            // is a Word package is the answer: the file is not replaced by a blank document with the model (the original's parts would be lost), and the save fails with the reason.
+            let has_package = !source.is_blank_package();
+            return Some(
+                if has_package {
+                    own
+                } else {
+                    own.or_else(|_| ibis_formats::open(ibis_formats::blank_file(ibis_formats::Kind::Document)?).and_then(|blank| blank.source.save(editor.presentation(), ibis_formats::SaveOptions::default())))
+                }
+                .map(|bytes| FileBytes { bytes, protect: true, note: None })
+                .map_err(|e| e.to_string()),
+            );
+        }
         None
     }
 
-    fn pdf_job(editor: &SlideEditor, printing: bool) -> Result<crate::shell::format::PdfJob, String> {
+    fn pdf_job(editor: &BaseEditor, printing: bool) -> Result<crate::shell::format::PdfJob, String> {
         let bytes = editor.current_bytes()?;
         if !printing {
             return Ok(crate::shell::format::PdfJob { bytes, slides: None, format: "pdf", args: None });
@@ -809,47 +892,67 @@ impl FormatEditor for Document {
         })
     }
 
-    fn ruler_panel(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
+    fn ruler_panel(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
         editor.ruler_panel(cx)
     }
 
-    fn extra_dialogs(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) -> Vec<crate::shell::format::ExtraDialog> {
+    /// The picture pane stays behind the compression dialog it opened (K0134 P-25).
+    fn dialog_background_panel(editor: &mut BaseEditor, child_key: Option<&'static str>, cx: &mut Context<BaseEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
+        let retain_picture = child_key == Some("docx_compress_panel") && editor.doc_state().is_some_and(|s| s.picture_edit.is_some());
+        if retain_picture { editor.picture_panel(cx) } else { None }
+    }
+
+    /// The paragraph dialog stays behind the tabs dialog it opened (K0134 P-11).
+    fn dialog_parent_panel(editor: &mut BaseEditor, child_key: Option<&'static str>, cx: &mut Context<BaseEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
+        match child_key {
+            Some("tab_panel") => editor.paragraph_panel(cx),
+            Some("tab_stop_editor") => editor.tab_child_panel(cx),
+            Some(crate::shell::autocorrect::ENTRY_DIALOG_KEY) => editor.doc_autocorrect_list_panel(cx),
+            _ => None,
+        }
+    }
+
+    fn sidebar_blocked_by_dialog(editor: &BaseEditor) -> bool {
+        editor.dialog.active && editor.dialog.key == Some("docx_compress_panel") && editor.doc_state().is_some_and(|s| s.picture_edit.is_some())
+    }
+
+    fn extra_dialogs(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) -> Vec<crate::shell::format::ExtraDialog> {
         use crate::shell::dialog::DialogMode;
         use crate::shell::format::ExtraDialog;
         let mut dialogs = Vec::new();
-        if let Some((panel, key)) = editor.merge_workflow_dialog(cx) {
-            dialogs.push(ExtraDialog { panel, key, mode: DialogMode::Modal, footer_from_sidebar: false, resets_panel_mode: false });
+        for (panel, key, held) in editor.merge_workflow_dialogs(cx) {
+            dialogs.push(ExtraDialog { panel, key, mode: DialogMode::Modal, footer_from_sidebar: false, resets_panel_mode: false, held: Some(held) });
         }
-        if let Some(panel) = editor.tab_row_dialog(cx) {
-            dialogs.push(ExtraDialog { panel, key: "tab_stop_editor", mode: DialogMode::Modal, footer_from_sidebar: false, resets_panel_mode: false });
+        if let Some(panel) = editor.tab_row_extra_dialog(cx) {
+            dialogs.push(ExtraDialog { panel, key: "tab_stop_editor", mode: DialogMode::Modal, footer_from_sidebar: false, resets_panel_mode: false, held: None });
         }
         dialogs
     }
 
-    fn relayout_if_changed(editor: &mut SlideEditor) {
+    fn relayout_if_changed(editor: &mut BaseEditor) {
         editor.relayout_if_changed();
     }
 
-    fn view_from_model(editor: &mut SlideEditor) {
+    fn view_from_model(editor: &mut BaseEditor) {
         editor.sync_document_view_mode();
     }
 
     /// The other window's edit: the view mode follows and the pages are laid out again.
-    fn model_from_peer(editor: &mut SlideEditor) {
+    fn model_from_peer(editor: &mut BaseEditor) {
         editor.sync_document_view_mode();
         editor.relayout_if_changed();
     }
 
     /// フォントの置換: the fonts of the document's text runs.
-    fn used_fonts(editor: &SlideEditor) -> Vec<String> {
+    fn used_fonts(editor: &BaseEditor) -> Vec<String> {
         editor.flow().map(|d| replace_fonts::document_used_fonts(d)).unwrap_or_default()
     }
 
-    fn used_text(editor: &SlideEditor) -> Option<String> {
+    fn used_text(editor: &BaseEditor) -> Option<String> {
         editor.flow().map(|d| replace_fonts::document_used_text(d))
     }
 
-    fn replace_fonts(editor: &mut SlideEditor, target: &str, replacement: &str, cx: &mut Context<SlideEditor>) -> usize {
+    fn replace_fonts(editor: &mut BaseEditor, target: &str, replacement: &str, cx: &mut Context<BaseEditor>) -> usize {
         let Some((commands, count)) = editor.flow().map(|d| replace_fonts::document_replace_commands(d, target, replacement)) else { return 0 };
         if count > 0 {
             editor.run_flow(commands, cx);
@@ -858,11 +961,11 @@ impl FormatEditor for Document {
     }
 
     /// The document's own interval of the autorecover snapshots (its save frequency).
-    fn autorecover_minutes(editor: &SlideEditor) -> Option<u32> {
+    fn autorecover_minutes(editor: &BaseEditor) -> Option<u32> {
         editor.flow().and_then(|f| f.save_frequency)
     }
 
-    fn set_autorecover_minutes(editor: &mut SlideEditor, minutes: u32, cx: &mut Context<SlideEditor>) {
+    fn set_autorecover_minutes(editor: &mut BaseEditor, minutes: u32, cx: &mut Context<BaseEditor>) {
         let freq = Some(minutes);
         // Setting the interval is not an edit: on an unedited document it does not start an undo history
         // (the document stays unmodified, so the timer has nothing to save).
@@ -874,40 +977,48 @@ impl FormatEditor for Document {
     }
 
     /// A window's view over a reload: the caret and the other end of the selection (`view_state.rs`).
-    fn view_kept(editor: &SlideEditor) -> Option<Box<dyn std::any::Any>> {
+    fn view_kept(editor: &BaseEditor) -> Option<Box<dyn std::any::Any>> {
         Some(Box::new(editor.keep_doc_view()))
     }
 
-    fn view_put_back(editor: &mut SlideEditor, kept: &dyn std::any::Any, _: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn view_put_back(editor: &mut BaseEditor, kept: &dyn std::any::Any, _: &mut Window, cx: &mut Context<BaseEditor>) {
         if let Some(view) = kept.downcast_ref::<view_state::KeptView>() {
             editor.put_doc_view_back(view, cx);
         }
     }
 
-    fn set_font_size(editor: &mut SlideEditor, pt: f32, _: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn set_font_size(editor: &mut BaseEditor, pt: f32, _: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.docx_set_font_size(pt, cx);
     }
 
-    fn searchable_menu_entries(editor: &SlideEditor, id: &str) -> Option<Vec<crate::shell::chrome::MenuEntry>> {
+    fn searchable_menu_entries(editor: &BaseEditor, id: &str) -> Option<Vec<crate::shell::chrome::MenuEntry>> {
         editor.doc_font_menu_entries(id)
     }
 
-    fn crop_fields_synced(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn crop_fields_synced(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.sync_picture_crop_fields(window, cx);
     }
 
     // ⌘B ⌘I ⌘U in a text box: the box's text is the document's runs.
-    fn toggle_text_characters(editor: &mut SlideEditor, toggle: crate::shell::text_keys::CharacterToggle, cx: &mut Context<SlideEditor>) -> bool {
+    fn toggle_text_characters(editor: &mut BaseEditor, toggle: crate::shell::text_keys::CharacterToggle, cx: &mut Context<BaseEditor>) -> bool {
         editor.toggle_box_edit_characters(toggle, cx);
         true
     }
 
     // Escape, after the window's dialogs: a drag in progress is dropped.
-    fn cancel_tool_late(editor: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn cancel_tool_late(editor: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.cancel_pointer_drag(cx)
     }
 
-    fn register_actions(root: Stateful<Div>, cx: &mut Context<SlideEditor>) -> Stateful<Div> {
+    fn touch_hits_selection(editor: &BaseEditor, position: Point<Pixels>, reach: f32) -> bool {
+        editor.touch_on_selected_shape(position, reach)
+    }
+
+    fn touch_grab_selection_handle(editor: &mut BaseEditor, position: Point<Pixels>, reach: f32) -> Option<Point<Pixels>> {
+        editor.touch_grab_selection_handle(position, reach)
+    }
+
+    fn register_actions(root: Stateful<Div>, cx: &mut Context<BaseEditor>) -> Stateful<Div> {
         root
             .on_action(cx.listener(|this, _: &crate::ScrollLineUp, _, cx| this.scroll_lines(-1.0, cx)))
             .on_action(cx.listener(|this, _: &crate::ScrollLineDown, _, cx| this.scroll_lines(1.0, cx)))
@@ -916,28 +1027,28 @@ impl FormatEditor for Document {
             .on_action(cx.listener(|this, _: &crate::shell::split_axis::ToggleSplit, _, cx| this.toggle_document_split(cx)))
     }
 
-    fn infobar_kind(editor: &SlideEditor) -> Option<crate::shell::infobar::InfoBarKind> {
+    fn infobar_kind(editor: &BaseEditor) -> Option<crate::shell::infobar::InfoBarKind> {
         editor.docx_infobar_kind()
     }
 
-    fn infobar_action(editor: &mut SlideEditor, kind: crate::shell::infobar::InfoBarKind, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn infobar_action(editor: &mut BaseEditor, kind: crate::shell::infobar::InfoBarKind, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.docx_infobar_action(kind, window, cx);
     }
 
-    fn infobar_title_suffix(editor: &SlideEditor, kind: crate::shell::infobar::InfoBarKind) -> Option<String> {
+    fn infobar_title_suffix(editor: &BaseEditor, kind: crate::shell::infobar::InfoBarKind) -> Option<String> {
         (kind == crate::shell::infobar::InfoBarKind::Compatibility).then(|| editor.docx_compatibility_mode_name().to_string())
     }
 
-    fn close_dialog(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn close_dialog(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.docx_close_dialog(window, cx)
     }
 
-    fn discard_dialog(editor: &mut SlideEditor, key: &'static str) {
+    fn discard_dialog(editor: &mut BaseEditor, key: &'static str) {
         editor.discard_docx_dialog(key);
     }
 
     /// The symbols panel opens (`shell/symbols.rs`): the document's own panels give way to it.
-    fn panel_opening(editor: &mut SlideEditor, panel: crate::shell::shape_state::ShapePanel) {
+    fn panel_opening(editor: &mut BaseEditor, panel: crate::shell::shape_state::ShapePanel) {
         if panel != crate::shell::shape_state::ShapePanel::Symbols {
             return;
         }
@@ -956,39 +1067,39 @@ impl FormatEditor for Document {
         state.merge = None;
     }
 
-    fn autocorrect_dialog_parent_open(editor: &SlideEditor) -> bool {
-        editor.doc_state().and_then(|s| s.autocorrect.as_ref()).is_some_and(|p| !p.entry_open)
+    fn autocorrect_dialog_parent_open(editor: &BaseEditor) -> bool {
+        editor.doc_state().and_then(|s| s.autocorrect.as_ref()).is_some()
     }
 
-    fn autocorrect_panel_mut(editor: &mut SlideEditor) -> Option<&mut crate::shell::autocorrect::AutoCorrectPanel> {
+    fn autocorrect_panel_mut(editor: &mut BaseEditor) -> Option<&mut crate::shell::autocorrect::AutoCorrectPanel> {
         editor.doc_state_mut().and_then(|s| s.autocorrect.as_mut())
     }
 
     /// The chart's data grid is kept with the document's chart panel (`HelpPanels::chart_data`), and goes when it does.
-    fn chart_data_window(editor: &SlideEditor) -> Option<&crate::shell::chart_data::DataWindow> {
+    fn chart_data_window(editor: &BaseEditor) -> Option<&crate::shell::chart_data::DataWindow> {
         editor.doc_state().and_then(|s| s.helper.chart_data.as_ref())
     }
 
-    fn chart_data_slot(editor: &mut SlideEditor) -> Option<&mut Option<crate::shell::chart_data::DataWindow>> {
+    fn chart_data_slot(editor: &mut BaseEditor) -> Option<&mut Option<crate::shell::chart_data::DataWindow>> {
         editor.doc_state_mut().map(|s| &mut s.helper.chart_data)
     }
 
     /// A document's chart is in its text: found by its id alone.
-    fn read_chart_data(editor: &SlideEditor, source: &ibis_formats::Source, _slide: ibis_doc_model::SlideId, shape: ibis_doc_model::ShapeId) -> Result<ibis_formats::ChartData, ibis_formats::Error> {
+    fn read_chart_data(editor: &BaseEditor, source: &ibis_formats::Source, _slide: ibis_doc_model::SlideId, shape: ibis_doc_model::ShapeId) -> Result<ibis_formats::ChartData, ibis_formats::Error> {
         source.doc_chart_data(editor.presentation(), shape)
     }
 
-    fn apply_chart_data(editor: &mut SlideEditor, _slide: ibis_doc_model::SlideId, shape: ibis_doc_model::ShapeId, book: &Presentation, data: ibis_formats::ChartData, cx: &mut Context<SlideEditor>) {
+    fn apply_chart_data(editor: &mut BaseEditor, _slide: ibis_doc_model::SlideId, shape: ibis_doc_model::ShapeId, book: &Presentation, data: ibis_formats::ChartData, cx: &mut Context<BaseEditor>) {
         editor.apply_doc_chart_data(shape, book, data, cx)
     }
 
-    fn chart_panel_apply(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn chart_panel_apply(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.apply_doc_chart_panel(window, cx)
     }
 
     /// 常にバックアップ コピーを作成する (a document's, `shell/backup_copy.rs`).
     #[cfg(not(target_family = "wasm"))]
-    fn backup_before_write(_editor: &SlideEditor, path: &std::path::Path) {
+    fn backup_before_write(_editor: &BaseEditor, path: &std::path::Path) {
         if let Ok(Some(copy)) = crate::shell::backup_copy::make_backup(path) {
             log::info!("Created backup copy at: {}", copy.display());
         }
@@ -1001,6 +1112,12 @@ impl FormatEditor for Document {
         flow_layout::expand_pages(presentation, resources, file_name);
     }
 
+    const FIND_ESCAPE: ibis_office_shell::format::FindEscape = ibis_office_shell::format::FindEscape::ClearThenDocument;
+
+    fn find_query_input(editor: &BaseEditor) -> Option<Entity<gpui_kit::component::input::InputState>> {
+        editor.doc_state().and_then(|d| d.find.as_ref()).map(|f| f.query.clone())
+    }
+
     const PAGE_NOUN: &'static str = "docx.mod.page";
     const FIT_TOOLTIP: &'static str = "docx.mod.zoom-page-width";
     /// The pages are laid out from the text; no text box is put on them.
@@ -1011,20 +1128,19 @@ impl FormatEditor for Document {
     }
 
     /// A document saved in the outline view opens with the navigation pane.
-    fn document_loaded(editor: &mut SlideEditor) {
+    fn document_loaded(editor: &mut BaseEditor) {
         if editor.presentation().flow.as_ref().is_some_and(|f| f.view_mode == ibis_doc_model::DocumentViewMode::Outline) {
             editor.outline_open = true;
         }
     }
 
-    fn resources_renewed(editor: &mut SlideEditor) {
+    fn resources_renewed(editor: &mut BaseEditor) {
         // The window's own display of hidden text goes on with the next document (the ¶ button is the window's).
-        let prefs = editor.doc_prefs();
-        let show_hidden = prefs.formatting_marks_options.is_hidden_text_visible(prefs.formatting_marks_open);
+        let show_hidden = editor.marks_show_hidden();
         editor.resources.markup_view.show_hidden_text = show_hidden;
     }
 
-    fn new_state(presentation: &Presentation, _: &mut Window, _: &mut Context<SlideEditor>) -> Box<dyn FormatState> {
+    fn new_state(presentation: &Presentation, _: &mut Window, _: &mut Context<BaseEditor>) -> Box<dyn FormatState> {
         let characters = presentation.flow.as_deref().map_or(0, doc_ui::count_characters);
         // The caret starts at the beginning, as in Word.
         let caret = presentation.flow.as_deref().and_then(|d| {
@@ -1036,59 +1152,66 @@ impl FormatEditor for Document {
     }
 
     /// At 141% by default (#154).
-    fn initial_zoom(_: &SlideEditor) -> Option<f32> {
+    fn initial_zoom(_: &BaseEditor) -> Option<f32> {
         Some(1.41)
     }
 
-    fn workspace_content(editor: &SlideEditor, workspace: Size<Pixels>) -> WorkspaceContent {
+    /// A page wider than the window at the zoom the document opens at is fitted to the window's width (see `FormatEditor::narrow_open_zoom`).
+    fn narrow_open_zoom(editor: &BaseEditor, view_width: f32) -> Option<f32> {
+        let zoom = editor.zoom?;
+        let widest = editor.page_sizes().iter().map(|p| p.width).max().unwrap_or(0) as f32;
+        if widest * zoom_scale(zoom) + 2.0 * doc_ui::SIDE_MARGIN > view_width { None } else { Some(zoom) }
+    }
+
+    fn workspace_content(editor: &BaseEditor, workspace: Size<Pixels>) -> WorkspaceContent {
         doc_ui::flow_content(workspace, &editor.page_sizes(), editor.zoom.map(zoom_scale), editor.page_gap(), editor.is_page_movement_side_to_side())
     }
 
     /// The page in view keeps its place as the zoom changes (and when the
     /// pages are fitted to the width).
-    fn zoom_scroll_y(editor: &SlideEditor, before: &WorkspaceContent, after: &WorkspaceContent, old: Pixels, view: Pixels, anchor: Pixels) -> Option<Pixels> {
+    fn zoom_scroll_y(editor: &BaseEditor, before: &WorkspaceContent, after: &WorkspaceContent, old: Pixels, view: Pixels, anchor: Pixels) -> Option<Pixels> {
         Some(editor.flow_zoom_offset(before, after, old, view, anchor))
     }
 
     /// PageDown / PageUp scroll to the next or previous page.
-    fn step_page(editor: &mut SlideEditor, forward: bool, _: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn step_page(editor: &mut BaseEditor, forward: bool, _: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.step_page(forward, cx);
         true
     }
 
     /// フォーカス (DOCX-VIEW-006): only the pages are shown.
-    fn chrome_hidden(editor: &SlideEditor) -> bool {
+    fn chrome_hidden(editor: &BaseEditor) -> bool {
         editor.is_focus_mode()
     }
 
-    fn link_under_pointer(editor: &SlideEditor, position: Point<Pixels>) -> bool {
+    fn link_under_pointer(editor: &BaseEditor, position: Point<Pixels>) -> bool {
         editor.doc_link_under_pointer(position).is_some()
     }
 
-    fn link_pressed(editor: &mut SlideEditor, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn link_pressed(editor: &mut BaseEditor, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.handle_document_link_pointer(event, window, cx)
     }
 
     /// トリミング works on the picture at the caret, on its page (`docx/picture_crop.rs`).
-    fn crop_target(editor: &SlideEditor) -> Option<(crate::shell::crop_mode::CropTarget, ibis_doc_model::EmuRect, ibis_doc_model::Crop)> {
+    fn crop_target(editor: &BaseEditor) -> Option<(crate::shell::crop_mode::CropTarget, ibis_doc_model::EmuRect, ibis_doc_model::Crop)> {
         editor.flow_crop_target()
     }
 
-    fn crop_keep(editor: &mut SlideEditor, target: &crate::shell::crop_mode::CropTarget, full: ibis_doc_model::EmuRect, crop: ibis_doc_model::Crop, cx: &mut Context<SlideEditor>) {
+    fn crop_keep(editor: &mut BaseEditor, target: &crate::shell::crop_mode::CropTarget, full: ibis_doc_model::EmuRect, crop: ibis_doc_model::Crop, cx: &mut Context<BaseEditor>) {
         editor.keep_flow_crop(target, full, crop, cx);
     }
 
-    fn crop_pointer(editor: &SlideEditor, target: &crate::shell::crop_mode::CropTarget, position: Point<Pixels>) -> Option<(f64, f64)> {
+    fn crop_pointer(editor: &BaseEditor, target: &crate::shell::crop_mode::CropTarget, position: Point<Pixels>) -> Option<(f64, f64)> {
         editor.flow_crop_pointer(target, position)
     }
 
     /// Pasted shapes go into the text at the caret.
-    fn paste_shapes_in_text(editor: &mut SlideEditor, shapes: Vec<ibis_doc_model::Shape>, cx: &mut Context<SlideEditor>) -> bool {
+    fn paste_shapes_in_text(editor: &mut BaseEditor, shapes: Vec<ibis_doc_model::Shape>, cx: &mut Context<BaseEditor>) -> bool {
         editor.paste_shapes_at_caret(shapes, cx)
     }
 
     /// フォント… and 段落… of the right-click menu of the text: the panels the Home toolbar's font and line-spacing menus reach.
-    fn body_popup_lines(_: &SlideEditor) -> Vec<crate::shell::chrome::MenuEntry> {
+    fn body_popup_lines(_: &BaseEditor) -> Vec<crate::shell::chrome::MenuEntry> {
         use crate::shell::chrome::MenuItem;
         vec![
             MenuItem::tr("docx.context.font").icon("text_format").on(|e, w, cx| e.open_font_edit(w, cx)).into(),
@@ -1097,21 +1220,20 @@ impl FormatEditor for Document {
     }
 
     /// The panes of the sidebar table a document opens without a command of its own.
-    fn open_sidebar(editor: &mut SlideEditor, id: &'static str, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn open_sidebar(editor: &mut BaseEditor, id: &'static str, window: &mut Window, cx: &mut Context<BaseEditor>) {
         match id {
             "sidebar.spelling" => editor.open_doc_spelling(window, cx),
             "sidebar.thesaurus" => editor.open_thesaurus_panel(window, cx),
             "sidebar.screen-reader" => editor.open_docx_screen_reader_panel(cx),
             "sidebar.read-aloud" => editor.open_docx_read_aloud(cx),
             "sidebar.ink" => editor.open_docx_ink_panel(cx),
-            "sidebar.customize-toolbar" => editor.open_docx_customize_toolbar_panel(cx),
             _ => {}
         }
     }
 
     /// The context menus' state: the table and the equation the caret is in, the header or footer being edited, the outline
     /// view, and the picture, chart or shape selected.
-    fn selection_context(editor: &SlideEditor, state: &mut crate::shell::menu_context::ContextState) {
+    fn selection_context(editor: &BaseEditor, state: &mut crate::shell::menu_context::ContextState) {
         state.caret_in_table = editor.table_at_caret().is_some();
         state.in_equation = editor.docx_math_at_caret().is_some();
         state.header_footer = editor.is_header_footer_editing();
@@ -1120,7 +1242,7 @@ impl FormatEditor for Document {
     }
 
     /// Where the user types, for the toolbar over the soft keyboard (K0064): a table's cell, or a paragraph of a list.
-    fn soft_keyboard_target(editor: &SlideEditor) -> Option<crate::shell::keyboard_toolbar::Target> {
+    fn soft_keyboard_target(editor: &BaseEditor) -> Option<crate::shell::keyboard_toolbar::Target> {
         use crate::shell::keyboard_toolbar::Target;
         if editor.table_at_caret().is_some() {
             return Some(Target::Table);
@@ -1131,7 +1253,7 @@ impl FormatEditor for Document {
     }
 
     /// The pages are in one column: scroll to the page.
-    fn show_page(editor: &mut SlideEditor, slide: SlideId, _: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn show_page(editor: &mut BaseEditor, slide: SlideId, _: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         if let Some(index) = editor.presentation().slide_index(slide) {
             editor.current_slide = slide;
             editor.selection = None;
@@ -1142,31 +1264,41 @@ impl FormatEditor for Document {
 
     /// The title row's 「ヘッダーとフッターを閉じる」 (the shell's red pill, as the slide master's) while the header or footer is
     /// edited: a click puts the caret back in the body.
-    fn title_mode_button(editor: &SlideEditor, weak: &WeakEntity<SlideEditor>, _icon_only: bool) -> Option<AnyElement> {
+    fn title_mode_button(editor: &BaseEditor, weak: &WeakEntity<BaseEditor>, _icon_only: bool) -> Option<AnyElement> {
         if !editor.is_header_footer_editing() {
             return None;
         }
-        let close: crate::shell::chrome::Handler = std::rc::Rc::new(|this: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>| this.leave_header_footer_editing(cx));
+        let close: crate::shell::chrome::Handler = std::rc::Rc::new(|this: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>| this.leave_header_footer_editing(cx));
         Some(crate::shell::chrome::close_mode_button("docx-header-footer-close", "docx.header-footer.close", weak, &close))
     }
 
     /// The page in view is the current one (for the status bar).
-    fn before_render(editor: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn before_render(editor: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>) {
         // The marks' settings were changed in ツール > 設定…: this window takes them (the hidden text changes the layout).
         let generation = crate::shell::settings_dialog::docx_marks_generation();
         if editor.doc_prefs().marks_generation != generation {
             let options = prefs::FormattingMarksOptions::default();
-            let was_hidden = editor.doc_prefs().formatting_marks_options.show_hidden_text;
             {
                 let p = editor.doc_prefs_mut();
                 p.marks_generation = generation;
                 p.formatting_marks_options = options;
             }
-            if was_hidden != options.show_hidden_text {
-                let show_hidden = options.is_hidden_text_visible(editor.doc_prefs().formatting_marks_open);
-                editor.resources.markup_view.show_hidden_text = show_hidden;
-                editor.relayout_now(cx);
+        }
+        // View-only (`?view=1`, the host's read-only document) begins with its own switches off, and the hidden text follows what is shown now (#331); the settings and the window's own
+        // switches (editing) are not touched by it.
+        let view_only = editor.is_view_only_window();
+        if editor.doc_prefs().view_only_seen != view_only {
+            {
+                let p = editor.doc_prefs_mut();
+                p.view_only_seen = view_only;
+                p.view_marks_open = false;
+                p.view_marks_options = prefs::FormattingMarksOptions::NONE;
             }
+        }
+        let show_hidden = editor.marks_show_hidden();
+        if editor.resources.markup_view.show_hidden_text != show_hidden {
+            editor.resources.markup_view.show_hidden_text = show_hidden;
+            editor.relayout_now(cx);
         }
         editor.relayout_if_changed();
         let index = editor.visible_page();
@@ -1176,7 +1308,7 @@ impl FormatEditor for Document {
     }
 
     /// Word's print layout: the ruler over the pages, and no page list.
-    fn render_body(editor: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>) -> AnyElement {
+    fn render_body(editor: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>) -> AnyElement {
         let is_immersive = editor.is_immersive_reader_enabled();
         let is_focus = editor.is_focus_mode() || is_immersive;
         let mut pages = div().flex().flex_col().flex_1().min_w_0().min_h_0();
@@ -1196,7 +1328,7 @@ impl FormatEditor for Document {
         let theme = cx.theme().clone();
         if !is_focus && editor.doc_prefs().ruler_open {
             if show_v_ruler {
-                let corner = SlideEditor::render_ruler_corner(theme.border, editor.ruler_unit)
+                let corner = BaseEditor::render_ruler_corner(theme.border, editor.ruler_unit)
                     .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| this.cycle_ruler_unit(cx)));
                 let h_ruler = editor.render_ruler(theme.border, theme.font_family.clone());
                 let ruler_row = div()
@@ -1248,34 +1380,20 @@ impl FormatEditor for Document {
             let tab = editor.doc_state().map_or(NavigationTab::Headings, |s| s.navigation_tab);
             let nav_query = editor.doc_state().map(|s| s.nav_query.clone()).unwrap_or_default();
 
-            let tab_btn = |id_str: &'static str, label: &'static str, active: bool, target: NavigationTab| {
-                let mut b = div()
-                    .id(id_str)
-                    .px(px(8.))
-                    .py(px(4.))
-                    .text_size(px(12.))
-                    .cursor_pointer()
-                    .rounded_md();
-                if active {
-                    b = b.bg(rgb(0xe0e0e0)).font_weight(FontWeight::SEMIBOLD);
-                } else {
-                    b = b.hover(|h| h.bg(rgb(0xf0f0f0)));
-                }
-                b.child(crate::shell::i18n::text(label))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.set_navigation_tab(target, cx);
-                    }))
-            };
-
-            let tabs = div()
-                .flex()
-                .flex_row()
-                .gap_1()
-                .px(px(12.))
-                .pb(px(8.))
-                .child(tab_btn("nav-tab-headings", "docx.navigation.headings", tab == NavigationTab::Headings, NavigationTab::Headings))
-                .child(tab_btn("nav-tab-pages", "docx.navigation.pages", tab == NavigationTab::Pages, NavigationTab::Pages))
-                .child(tab_btn("nav-tab-results", "docx.navigation.results", tab == NavigationTab::Results, NavigationTab::Results));
+            // 見出し・ページ・結果 are the common tab control (`chrome::tab_control_with_mode`, K0105).
+            const NAV_TABS: [(NavigationTab, &str); 3] = [
+                (NavigationTab::Headings, "docx.navigation.headings"),
+                (NavigationTab::Pages, "docx.navigation.pages"),
+                (NavigationTab::Results, "docx.navigation.results"),
+            ];
+            let tabs = div().px(px(12.)).pb(px(8.)).child(crate::shell::chrome::tab_control_with_mode(
+                NAV_TABS.iter().map(|(_, label)| crate::shell::i18n::text(label)),
+                NAV_TABS.iter().position(|(t, _)| *t == tab).unwrap_or(0),
+                "nav-tabs",
+                crate::shell::chrome::TabMode::Equal,
+                |this: &mut BaseEditor, i, cx| this.set_navigation_tab(NAV_TABS[i].0, cx),
+                cx,
+            ));
 
             let content: AnyElement = match tab {
                 NavigationTab::Headings => {
@@ -1285,10 +1403,16 @@ impl FormatEditor for Document {
                             .child(crate::shell::i18n::text("docx.navigation.no-headings"))
                             .into_any_element()
                     } else {
+                        // A heading's paragraph number (第1章, 1.2 ...) comes before its text, as Word's Navigation Pane and Outline view show it (#296).
+                        let labels = editor.flow().map(|d| ibis_doc_model::list_labels(d)).unwrap_or_default();
                         let elements: Vec<AnyElement> = items
                             .into_iter()
                             .enumerate()
                             .map(|(i, (level, text, id))| {
+                                let text = match labels.get(&id).map(|l| l.trim()).filter(|l| !l.is_empty()) {
+                                    Some(label) => format!("{label} {text}"),
+                                    None => text,
+                                };
                                 // ▾ open / ▸ closed, for a heading with something under it.
                                 let has_content = editor.heading_has_content(id);
                                 let collapsed = editor.heading_collapsed(id);
@@ -1330,7 +1454,7 @@ impl FormatEditor for Document {
                             })
                             .collect();
                         // Promote, demote and move the heading under the caret.
-                        let op = |id: &'static str, glyph: &'static str, f: fn(&mut SlideEditor, &mut Context<SlideEditor>)| {
+                        let op = |id: &'static str, glyph: &'static str, f: fn(&mut BaseEditor, &mut Context<BaseEditor>)| {
                             div().id(id).px(px(8.)).py(px(2.)).rounded_md().cursor_pointer().hover(|s| s.bg(rgb(0xe8eaed))).child(glyph)
                                 .on_click(cx.listener(move |this, _, _, cx| f(this, cx)))
                         };
@@ -1520,79 +1644,76 @@ impl FormatEditor for Document {
     }
 
     /// Typing and the input method go to the document while it has a caret.
-    fn wants_text_input(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> bool {
+    fn wants_text_input(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.doc_accepts_text_input(window, cx)
     }
 
-    fn ime_thick_clause(editor: &SlideEditor) -> Option<Range<usize>> {
+    fn ime_thick_clause(editor: &BaseEditor) -> Option<Range<usize>> {
         editor.doc_state().and_then(|s| s.marked_clauses.iter().find(|c| c.thick).map(|c| c.range.clone()))
     }
 
-    fn tap_on_text_place(editor: &SlideEditor, point: Point<Pixels>) -> bool {
+    fn tap_on_text_place(editor: &BaseEditor, point: Point<Pixels>) -> bool {
         editor.doc_tap_on_page(point)
     }
 
-    fn text_for_range(editor: &mut SlideEditor, range: Range<usize>, adjusted: &mut Option<Range<usize>>, window: &mut Window, cx: &mut Context<SlideEditor>) -> Option<String> {
+    fn text_for_range(editor: &mut BaseEditor, range: Range<usize>, adjusted: &mut Option<Range<usize>>, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<String> {
         editor.doc_text_for_range(range, adjusted, window, cx)
     }
 
-    fn selected_text_range(editor: &mut SlideEditor, ignore_disabled_input: bool, window: &mut Window, cx: &mut Context<SlideEditor>) -> Option<UTF16Selection> {
+    fn selected_text_range(editor: &mut BaseEditor, ignore_disabled_input: bool, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<UTF16Selection> {
         editor.doc_selected_text_range(ignore_disabled_input, window, cx)
     }
 
-    fn marked_text_range(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> Option<Range<usize>> {
+    fn marked_text_range(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<Range<usize>> {
         editor.doc_marked_text_range(window, cx)
     }
 
-    fn set_ime_clauses(editor: &mut SlideEditor, clauses: Vec<ImeClause>, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn set_ime_clauses(editor: &mut BaseEditor, clauses: Vec<ImeClause>, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.doc_set_ime_clauses(clauses, window, cx)
     }
 
-    fn unmark_text(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn unmark_text(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.doc_unmark_text(window, cx)
     }
 
-    fn marked_text(editor: &SlideEditor) -> Option<String> {
+    fn marked_text(editor: &BaseEditor) -> Option<String> {
         editor.doc_state().filter(|s| s.box_edit.is_none()).and_then(|s| s.marked.clone()).filter(|m| !m.is_empty())
     }
 
-    fn replace_text_in_range(editor: &mut SlideEditor, range: Option<Range<usize>>, text: &str, window: &mut Window, cx: &mut Context<SlideEditor>) {
-        let auto_started = if !text.is_empty() && editor.doc_state().is_some_and(|s| s.shape_selected && s.box_edit.is_none()) {
-            editor.text_box_at_caret().filter(|i| i.has_text).is_some_and(|info| editor.start_box_edit_at(info.at, window, cx))
-        } else {
-            false
-        };
-        editor.doc_replace_text_in_range(if auto_started { None } else { range }, text, window, cx)
+    fn replace_text_in_range(editor: &mut BaseEditor, range: Option<Range<usize>>, text: &str, window: &mut Window, cx: &mut Context<BaseEditor>) {
+        // A shape that is only selected (white handles) takes no typing, and the letters do not go into the text at the caret either (K0132); a click on its body edits it.
+        if !text.is_empty() && editor.shape_is_selected() && editor.doc_state().is_some_and(|s| s.box_edit.is_none()) {
+            return;
+        }
+        editor.doc_replace_text_in_range(range, text, window, cx)
     }
 
-    fn replace_and_mark_text_in_range(editor: &mut SlideEditor, range: Option<Range<usize>>, text: &str, selected: Option<Range<usize>>, window: &mut Window, cx: &mut Context<SlideEditor>) {
-        let auto_started = if !text.is_empty() && editor.doc_state().is_some_and(|s| s.shape_selected && s.box_edit.is_none()) {
-            editor.text_box_at_caret().filter(|i| i.has_text).is_some_and(|info| editor.start_box_edit_at(info.at, window, cx))
-        } else {
-            false
-        };
-        editor.doc_replace_and_mark_text_in_range(if auto_started { None } else { range }, text, selected, window, cx)
+    fn replace_and_mark_text_in_range(editor: &mut BaseEditor, range: Option<Range<usize>>, text: &str, selected: Option<Range<usize>>, window: &mut Window, cx: &mut Context<BaseEditor>) {
+        if !text.is_empty() && editor.shape_is_selected() && editor.doc_state().is_some_and(|s| s.box_edit.is_none()) {
+            return;
+        }
+        editor.doc_replace_and_mark_text_in_range(range, text, selected, window, cx)
     }
 
-    fn bounds_for_range(editor: &mut SlideEditor, range: Range<usize>, element: Bounds<Pixels>, window: &mut Window, cx: &mut Context<SlideEditor>) -> Option<Bounds<Pixels>> {
+    fn bounds_for_range(editor: &mut BaseEditor, range: Range<usize>, element: Bounds<Pixels>, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<Bounds<Pixels>> {
         editor.doc_bounds_for_range(range, element, window, cx)
     }
 
     /// A character picked in the symbols panel is typed at the caret (over the selection).
-    fn insert_symbol(editor: &mut SlideEditor, c: char, _: &mut Window, cx: &mut Context<SlideEditor>) {
+    fn insert_symbol(editor: &mut BaseEditor, c: char, _: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.type_text(&c.to_string(), cx);
     }
 
     /// A picture the screen made (the anonymised medical image) goes in at the caret, as a picture from a file does.
-    fn insert_made_picture(editor: &mut SlideEditor, _name: &str, data: Vec<u8>, cx: &mut Context<SlideEditor>) {
+    fn insert_made_picture(editor: &mut BaseEditor, _name: &str, data: Vec<u8>, cx: &mut Context<BaseEditor>) {
         editor.doc_insert_picture(data, ibis_doc_model::MediaFormat::Png, cx);
     }
 
-    fn text_vertical(editor: &mut SlideEditor, _window: &mut Window, _cx: &mut Context<SlideEditor>) -> bool {
+    fn text_vertical(editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool {
         editor.doc_text_vertical()
     }
 
-    fn character_index_for_point(editor: &mut SlideEditor, point: Point<Pixels>, window: &mut Window, cx: &mut Context<SlideEditor>) -> Option<usize> {
+    fn character_index_for_point(editor: &mut BaseEditor, point: Point<Pixels>, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<usize> {
         editor.doc_character_index_for_point(point, window, cx)
     }
 
@@ -1606,6 +1727,7 @@ impl FormatEditor for Document {
         let mut out = typeset68::ignored();
         out.extend(issue188_rest_tests::ignored());
         out.extend(justify_squeeze_tests::ignored());
+        out.extend(k0116_tests::ignored());
         out.push(("docx::fallback_carry_count_corpus", fallback_carry::count_corpus));
         out.push(("docx::issue54_page_counts", issue54_mark_room_tests::page_counts));
         #[cfg(target_os = "macos")]
@@ -1614,28 +1736,28 @@ impl FormatEditor for Document {
     }
 
     /// The sidebar: 検索と置換's panel when it is open.
-    fn sidebar(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
+    fn sidebar(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
         // The merge panel comes last: it is shown only when no other panel is open, and any other panel that opens takes it away (issue #204).
         editor.form_fill_sync(window, cx);
-        let others = editor.font_panel(cx).map(|panel| panel.modal_named("font_panel")).or_else(|| editor.color_panel(cx).map(|panel| panel.modal_named("color_panel"))).or_else(|| editor.table_size_panel(cx).map(|panel| panel.modal_named("table_size_panel"))).or_else(|| editor.table_formula_panel(cx).map(|panel| panel.modal_named("table_formula_panel"))).or_else(|| editor.picture_panel(cx)).or_else(|| editor.docx_compress_panel(cx).map(|panel| panel.modal_named("docx_compress_panel"))).or_else(|| editor.paragraph_panel(cx).map(|panel| panel.modal_named("paragraph_panel"))).or_else(|| editor.tab_panel(cx)).or_else(|| editor.comments_panel(cx)).or_else(|| editor.style_panel(cx).map(|panel| panel.modal_named("style_panel"))).or_else(|| editor.link_panel(cx).map(|panel| panel.modal_named("link_panel"))).or_else(|| editor.find_panel(cx)).or_else(|| editor.tate_chu_yoko_panel(cx).map(|panel| panel.modal_named("tate_chu_yoko_panel"))).or_else(|| editor.ruby_panel(cx).map(|panel| panel.modal_named("ruby_panel")).or_else(||editor.fit_text_panel(cx).map(|p|p.modal_named("fit_text_panel")))).or_else(|| editor.text_box_panel(cx)).or_else(|| editor.doc_page_setup_panel(cx).map(|panel| panel.modal_named("doc_page_setup_panel"))).or_else(|| editor.notes_panel(cx).map(|panel| panel.modal_named("notes_panel"))).or_else(|| editor.bookmark_panel(cx).map(|panel| panel.modal_named("bookmark_panel"))).or_else(|| editor.watermark_panel(cx).map(|panel| panel.modal_named("watermark_panel"))).or_else(|| editor.new_style_panel(cx).map(|panel| panel.modal_named("new_style_panel"))).or_else(|| editor.symbol_panel(cx).map(|panel| panel.modal_named("symbol_panel"))).or_else(|| editor.word_count_panel(cx)).or_else(|| editor.field_panel(cx).map(|panel| panel.modal_named("field_panel"))).or_else(|| editor.caption_panel(cx).map(|panel| panel.modal_named("caption_panel"))).or_else(|| editor.doc_properties_panel(cx).map(|panel| panel.modal_named("doc_properties_panel"))).or_else(|| editor.cross_reference_panel(cx).map(|panel| panel.modal_named("cross_reference_panel"))).or_else(|| editor.selection_pane_panel(cx)).or_else(|| editor.accessibility_panel(cx)).or_else(|| editor.update_toc_panel(cx).map(|panel| panel.modal_named("update_toc_panel"))).or_else(|| editor.user_info_panel(cx).map(|panel| panel.modal_named("user_info_panel"))).or_else(|| editor.kinsoku_panel(cx).map(|panel| panel.modal_named("kinsoku_panel"))).or_else(|| editor.go_to_panel(cx).map(|panel| panel.modeless_named("go_to_panel"))).or_else(|| editor.doc_spelling_panel(cx)).or_else(|| editor.doc_chart_panel(cx)).or_else(|| editor.control_panel(cx).map(|panel| panel.modal_named("control_panel"))).or_else(|| editor.doc_autocorrect_panel(cx).map(|panel| panel.modal_named("doc_autocorrect_panel"))).or_else(|| editor.autorecover_settings_panel(cx).map(|panel| panel.modal_named("autorecover_settings_panel"))).or_else(|| editor.recover_unsaved_panel(cx).map(|panel| panel.modal_named("recover_unsaved_panel"))).or_else(|| editor.docx_math_panel(cx).map(|panel| panel.modal_named("docx_math_panel"))).or_else(|| editor.quick_parts_panel(cx)).or_else(|| editor.doc_inspect_panel(cx).map(|panel| panel.modal_named("doc_inspect_panel"))).or_else(|| editor.doc_compatibility_panel(cx).map(|panel| panel.modal_named("doc_compatibility_panel"))).or_else(|| editor.doc_print_panel(cx).map(|panel| panel.modal_named("doc_print_panel"))).or_else(|| editor.doc_source_manager_panel(cx).map(|panel| panel.modal_named("doc_source_manager_panel"))).or_else(|| editor.doc_thesaurus_panel(cx)).or_else(|| editor.doc_repair_panel(cx).map(|panel| panel.modal_named("doc_repair_panel"))).or_else(|| editor.doc_template_panel(cx).map(|panel| panel.modal_named("doc_template_panel"))).or_else(|| editor.list_style_panel(cx).map(|panel| panel.modal_named("list_style_panel"))).or_else(|| editor.docx_theme_panel(cx).map(|panel| panel.modal_named("docx_theme_panel"))).or_else(|| editor.master_doc_panel(cx)).or_else(|| editor.docx_ink_panel(cx)).or_else(|| editor.docx_screen_reader_panel(cx)).or_else(|| editor.docx_read_aloud_panel(cx)).or_else(|| editor.docx_customize_toolbar_panel(cx)).or_else(|| editor.form_fill_panel(cx));
+        let others = editor.font_panel(cx).map(|panel| panel.modal_named("font_panel")).or_else(|| editor.color_panel(cx).map(|panel| panel.modal_named("color_panel"))).or_else(|| editor.table_size_panel(cx).map(|panel| panel.modal_named("table_size_panel"))).or_else(|| editor.table_formula_panel(cx).map(|panel| panel.modal_named("table_formula_panel"))).or_else(|| editor.docx_compress_panel(cx).map(|panel| panel.modal_named("docx_compress_panel"))).or_else(|| editor.picture_panel(cx)).or_else(|| editor.tab_row_child_panel(cx)).or_else(|| editor.tab_child_panel(cx)).or_else(|| editor.paragraph_panel(cx).map(|panel| panel.modal_named("paragraph_panel"))).or_else(|| editor.tab_panel(cx)).or_else(|| editor.comments_panel(cx)).or_else(|| editor.style_panel(cx).map(|panel| panel.modal_named("style_panel"))).or_else(|| editor.link_panel(cx).map(|panel| panel.modal_named("link_panel"))).or_else(|| editor.find_panel(cx)).or_else(|| editor.tate_chu_yoko_panel(cx).map(|panel| panel.modal_named("tate_chu_yoko_panel"))).or_else(|| editor.ruby_panel(cx).map(|panel| panel.modal_named("ruby_panel")).or_else(||editor.fit_text_panel(cx).map(|p|p.modal_named("fit_text_panel")))).or_else(|| editor.text_box_panel(cx)).or_else(|| editor.doc_page_setup_panel(cx).map(|panel| panel.modal_named("doc_page_setup_panel"))).or_else(|| editor.notes_panel(cx).map(|panel| panel.modal_named("notes_panel"))).or_else(|| editor.bookmark_panel(cx).map(|panel| panel.modal_named("bookmark_panel"))).or_else(|| editor.watermark_panel(cx).map(|panel| panel.modal_named("watermark_panel"))).or_else(|| editor.new_style_panel(cx).map(|panel| panel.modal_named("new_style_panel"))).or_else(|| editor.symbol_panel(cx).map(|panel| panel.modal_named("symbol_panel"))).or_else(|| editor.word_count_panel(cx)).or_else(|| editor.field_panel(cx).map(|panel| panel.modal_named("field_panel"))).or_else(|| editor.caption_panel(cx).map(|panel| panel.modal_named("caption_panel"))).or_else(|| editor.doc_properties_panel(cx).map(|panel| panel.modal_named("doc_properties_panel"))).or_else(|| editor.cross_reference_panel(cx).map(|panel| panel.modal_named("cross_reference_panel"))).or_else(|| editor.selection_pane_panel(cx)).or_else(|| editor.accessibility_panel(cx)).or_else(|| editor.update_toc_panel(cx).map(|panel| panel.modal_named("update_toc_panel"))).or_else(|| editor.user_info_panel(cx).map(|panel| panel.modal_named("user_info_panel"))).or_else(|| editor.kinsoku_panel(cx).map(|panel| panel.modal_named("kinsoku_panel"))).or_else(|| editor.go_to_panel(cx).map(|panel| panel.modeless_named("go_to_panel"))).or_else(|| editor.doc_spelling_panel(cx)).or_else(|| editor.doc_chart_panel(cx)).or_else(|| editor.control_panel(cx).map(|panel| panel.modal_named("control_panel"))).or_else(|| editor.doc_autocorrect_panel(cx).map(|panel| panel.modal_named(crate::shell::autocorrect::dialog_key(editor.doc_state().and_then(|s| s.autocorrect.as_ref()).is_some_and(|p| p.entry_open), "doc_autocorrect_panel")))).or_else(|| editor.autorecover_settings_panel(cx).map(|panel| panel.modal_named("autorecover_settings_panel"))).or_else(|| editor.recover_unsaved_panel(cx).map(|panel| panel.modal_named("recover_unsaved_panel"))).or_else(|| editor.docx_math_panel(cx).map(|panel| panel.modal_named("docx_math_panel"))).or_else(|| editor.quick_parts_panel(cx)).or_else(|| editor.doc_inspect_panel(cx).map(|panel| panel.modal_named("doc_inspect_panel"))).or_else(|| editor.doc_compatibility_panel(cx).map(|panel| panel.modal_named("doc_compatibility_panel"))).or_else(|| editor.doc_print_panel(cx).map(|panel| panel.modal_named("doc_print_panel"))).or_else(|| editor.doc_source_manager_panel(cx).map(|panel| panel.modal_named("doc_source_manager_panel"))).or_else(|| editor.doc_thesaurus_panel(cx)).or_else(|| editor.doc_repair_panel(cx).map(|panel| panel.modal_named("doc_repair_panel"))).or_else(|| editor.doc_template_panel(cx).map(|panel| panel.modal_named("doc_template_panel"))).or_else(|| editor.list_style_panel(cx).map(|panel| panel.modal_named("list_style_panel"))).or_else(|| editor.docx_theme_panel(cx).map(|panel| panel.modal_named("docx_theme_panel"))).or_else(|| editor.master_doc_panel(cx)).or_else(|| editor.docx_ink_panel(cx)).or_else(|| editor.docx_screen_reader_panel(cx)).or_else(|| editor.docx_read_aloud_panel(cx)).or_else(|| editor.form_fill_panel(cx));
         if others.is_none() { return editor.merge_panel(cx); }
         if let Some(merge) = editor.doc_state_mut().and_then(|s| s.merge.as_mut()) { merge.visible = false; }
         others
     }
 
     /// The title bar's コメントを追加: a comment on the selection.
-    fn add_comment(_: &SlideEditor) -> Option<crate::shell::chrome::Handler> {
-        Some(std::rc::Rc::new(|this: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>| this.add_new_comment(window, cx)))
+    fn add_comment(_: &BaseEditor) -> Option<crate::shell::chrome::Handler> {
+        Some(std::rc::Rc::new(|this: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>| this.add_new_comment(window, cx)))
     }
 
     /// The title bar's navigation pane button (ナビゲーション ウィンドウ), filled while the pane is open.
-    fn title_buttons(editor: &SlideEditor) -> Vec<crate::shell::format::TitleButton> {
+    fn title_buttons(editor: &BaseEditor) -> Vec<crate::shell::format::TitleButton> {
         vec![crate::shell::format::TitleButton {
             id: "outline",
             icon: "dock_to_right",
             on: editor.outline_open,
             tooltip: "docx.navigation.title",
-            handler: std::rc::Rc::new(|this: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>| {
+            handler: std::rc::Rc::new(|this: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>| {
                 this.outline_open = !this.outline_open;
                 cx.notify();
             }),
@@ -1643,22 +1765,22 @@ impl FormatEditor for Document {
     }
 
     /// The title bar's コメントを表示: the comments' panel shown or hidden.
-    fn ink_panel_open(editor: &SlideEditor) -> bool {
+    fn ink_panel_open(editor: &BaseEditor) -> bool {
         editor.sidebar_open && editor.doc_state().is_some_and(|s| s.docx_ink.is_some())
     }
 
-    fn close_ink_panel(editor: &mut SlideEditor, cx: &mut Context<SlideEditor>) {
+    fn close_ink_panel(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) {
         if let Some(s) = editor.doc_state_mut() {
             s.docx_ink = None;
         }
         cx.notify();
     }
 
-    fn show_comments(editor: &SlideEditor) -> Option<(bool, crate::shell::chrome::Handler)> {
+    fn show_comments(editor: &BaseEditor) -> Option<(bool, crate::shell::chrome::Handler)> {
         let shown = editor.sidebar_open && editor.doc_state().is_some_and(|s| s.comments.is_some());
         Some((
             shown,
-            std::rc::Rc::new(move |this: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>| {
+            std::rc::Rc::new(move |this: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>| {
                 if shown {
                     if let Some(state) = this.doc_state_mut() {
                         state.comments = None;
@@ -1671,30 +1793,30 @@ impl FormatEditor for Document {
         ))
     }
 
-    fn menus(editor: &SlideEditor, menus: &mut Menus) {
+    fn menus(editor: &BaseEditor, menus: &mut Menus) {
         view_menu::connect(editor, menus);
         toolbar::menus(editor, menus);
     }
 
-    fn format_paint(editor: &SlideEditor) -> Option<(bool, crate::shell::chrome::Handler)> {
+    fn format_paint(editor: &BaseEditor) -> Option<(bool, crate::shell::chrome::Handler)> {
         let on = editor.doc_state()?.format_brush.is_some();
         Some((on, std::rc::Rc::new(|this, _, cx| this.toggle_doc_format_brush(cx))))
     }
 
-    fn menu_items(editor: &SlideEditor, part: crate::shell::chrome::MenuPart) -> Vec<crate::shell::chrome::MenuEntry> {
+    fn menu_items(editor: &BaseEditor, part: crate::shell::chrome::MenuPart) -> Vec<crate::shell::chrome::MenuEntry> {
         menu_items::menu_items(editor, part)
     }
 
-    fn toolbar_left(_: &SlideEditor) -> Vec<ToolItem> {
+    fn toolbar_left(_: &BaseEditor) -> Vec<ToolItem> {
         menu_items::toolbar_left()
     }
 
-    fn toolbar_right(editor: &SlideEditor) -> Vec<ToolItem> {
+    fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
         toolbar::toolbar_right(editor)
     }
 
     /// The caret in a picture (its format buttons), in a table (its), or in plain text.
-    fn toolbar_scene(editor: &SlideEditor) -> &'static str {
+    fn toolbar_scene(editor: &BaseEditor) -> &'static str {
         if editor.picture_at_caret().is_some() {
             "image"
         } else if editor.table_at_caret().is_some() {
@@ -1704,7 +1826,7 @@ impl FormatEditor for Document {
         }
     }
 
-    fn status_items(editor: &SlideEditor) -> Vec<SharedString> {
+    fn status_items(editor: &BaseEditor) -> Vec<SharedString> {
         let characters = editor.doc_state().map_or(0, |s| s.characters);
         let mode = if editor.is_overtype() {
             crate::shell::i18n::text("docx.status.overtype")
@@ -1737,7 +1859,7 @@ impl FormatEditor for Document {
 
 /// The lines of the document screen's menus, for another screen that shows the same menus with what it cannot do grey (a PDF that is looked at): the
 /// document's own lines of the commands' table at `part`, not connected (a line with no handler is grey).
-pub fn viewer_menu_items(editor: &SlideEditor, part: crate::shell::chrome::MenuPart) -> Vec<crate::shell::chrome::MenuEntry> {
+pub fn viewer_menu_items(editor: &BaseEditor, part: crate::shell::chrome::MenuPart) -> Vec<crate::shell::chrome::MenuEntry> {
     menu_items::menu_items(editor, part)
 }
 
@@ -1747,14 +1869,14 @@ pub fn viewer_toolbar_left() -> Vec<ToolItem> {
 }
 
 /// The document screen's right half of the toolbar, for the same use.
-pub fn viewer_toolbar_right(editor: &SlideEditor) -> Vec<ToolItem> {
+pub fn viewer_toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
     toolbar::toolbar_right(editor)
 }
 
 #[ibis_office_macros::editor_ext(Docx2)]
-impl SlideEditor {
+impl BaseEditor {
     /// Lay the pages out again now (after a change of how they are shown).
-    pub(crate) fn relayout_now(&mut self, cx: &mut Context<SlideEditor>) {
+    pub(crate) fn relayout_now(&mut self, cx: &mut Context<BaseEditor>) {
         if let Some(state) = self.doc_state_mut() {
             state.laid_out = None;
         }
@@ -1788,8 +1910,10 @@ impl SlideEditor {
             state.characters = characters;
             state.caret = valid(state.caret).or(first);
             state.anchor = valid(state.anchor);
-            state.selected_shapes.retain(|&p| valid(Some(p)).is_some());
         }
+        // The selected shapes follow their anchors when the text before them changed (K0141).
+        let kept: Vec<FlowPos> = self.selected_flow_shapes().into_iter().filter_map(|p| valid(Some(p))).collect();
+        self.select_flow_shapes(&kept);
         self.normalize_visible_selection();
     }
 

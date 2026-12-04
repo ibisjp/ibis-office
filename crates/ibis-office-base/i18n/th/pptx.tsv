@@ -1,0 +1,2716 @@
+# ibisOffice UI text (Thai): pptx worker. key<TAB>text (shell/i18n.rs).
+pptx.text.wrap	ตัดข้อความในรูปร่าง
+pptx.text.autofit-none	ไม่ปรับอัตโนมัติ
+pptx.text.autofit-shrink	ย่อข้อความเมื่อล้น
+pptx.text.autofit-resize-shape	ปรับขนาดรูปร่างให้พอดีกับข้อความ
+pptx.text.columns	คอลัมน์
+pptx.text.columns.1	1 คอลัมน์
+pptx.text.columns.2	2 คอลัมน์
+pptx.text.columns.3	3 คอลัมน์
+pptx.text.columns.4	4 คอลัมน์
+pptx.text.columns.spacing	ระยะห่าง
+pptx.text.columns.spacing.0	0 ซม.
+pptx.text.columns.spacing.0-5cm	0.5 ซม.
+pptx.text.columns.spacing.1cm	1 ซม.
+pptx.text.columns.spacing.2cm	2 ซม.
+pptx.text.indent	การเยื้อง
+pptx.text.indent.first-line	การเยื้องบรรทัดแรก
+pptx.text.indent.hanging	การเยื้องแบบแขวน
+pptx.text.indent.none	ไม่เยื้อง
+pptx.text.tabs	จุดหยุดแท็บ
+pptx.text.tabs.default	แท็บเริ่มต้น (2 ซม.)
+pptx.text.tabs.clear	ล้างแท็บทั้งหมด
+pptx.text.insets-none	ไม่มีระยะขอบภายใน
+pptx.text.insets-default	ระยะขอบภายในเริ่มต้น
+pptx.text.insets-custom	ระยะขอบภายในและการปรับขนาดข้อความ…
+pptx.paragraph-copy	คัดลอกรูปแบบย่อหน้า
+pptx.paragraph-paste	วางรูปแบบย่อหน้า
+pptx.format-copy	คัดลอกรูปแบบข้อความ
+pptx.format-paste	วางรูปแบบข้อความ
+pptx.crop.custom	การตั้งค่าการครอบตัด…
+image.file	อัปโหลดจากคอมพิวเตอร์
+pptx.line	เส้น
+pptx.arrow	ลูกศร
+pptx.double-arrow	ลูกศรสองหัว
+pptx.connector.bent	ตัวเชื่อมต่อแบบข้อศอก
+pptx.connector.bent-arrow	ตัวเชื่อมต่อลูกศรแบบข้อศอก
+pptx.connector.bent-double-arrow	ตัวเชื่อมต่อลูกศรสองหัวแบบข้อศอก
+pptx.connector.curved	ตัวเชื่อมต่อโค้ง
+pptx.connector.curved-arrow	ตัวเชื่อมต่อลูกศรโค้ง
+pptx.connector.curved-double-arrow	ตัวเชื่อมต่อลูกศรสองหัวโค้ง
+pptx.line.freehand	อิสระ: ขีดเขียน
+pptx.lines-and-connectors	เส้นและตัวเชื่อมต่อ
+pptx.section.apply	ใช้
+pptx.section.cancel	ยกเลิก
+pptx.slide-size.apply	ใช้
+pptx.slide-size.cancel	ยกเลิก
+pptx.insets.apply	ใช้
+pptx.insets.cancel	ยกเลิก
+pptx.frame.apply	ใช้
+pptx.frame.cancel	ยกเลิก
+pptx.crop.apply	ใช้
+pptx.crop.cancel	ยกเลิก
+pptx.gradient.apply	ใช้
+pptx.gradient.cancel	ยกเลิก
+pptx.gradient.add	เพิ่มจุดหยุด
+pptx.gradient.remove-first	ลบจุดหยุดแรก
+pptx.gradient.remove-last	ลบจุดหยุดสุดท้าย
+pptx.glow.apply	ใช้
+pptx.glow.cancel	ยกเลิก
+pptx.shadow.apply	ใช้
+pptx.shadow.cancel	ยกเลิก
+pptx.timing.auto	อัตโนมัติ
+pptx.timing.click	เมื่อคลิก
+pptx.timing.apply	ใช้
+pptx.timing.cancel	ยกเลิก
+pptx.text-outline.none	ไม่มีเส้นรอบนอก
+pptx.text-outline.black	ดำ
+pptx.text-outline.white	ขาว
+pptx.text-outline.red	แดง
+pptx.text-outline.blue	น้ำเงิน
+pptx.text-outline.yellow	เหลือง
+pptx.text-outline.green	เขียว
+pptx.text-outline.weight	ความหนา
+pptx.text-outline.0-5pt	0.5 พอยต์
+pptx.text-outline.1pt	1 พอยต์
+pptx.text-outline.1-5pt	1.5 พอยต์
+pptx.text-outline.2-25pt	2.25 พอยต์
+pptx.text-outline.3pt	3 พอยต์
+pptx.text-outline.4-5pt	4.5 พอยต์
+pptx.text-outline.6pt	6 พอยต์
+pptx.frame.settings	ขนาดและตำแหน่ง…
+pptx.paragraph.settings	ตัวเลือกระยะห่างบรรทัดและย่อหน้า…
+pptx.paragraph.default	ค่าเริ่มต้น
+pptx.paragraph.multiple	หลายรายการ
+pptx.paragraph.points	แน่นอน
+pptx.paragraph.apply	ใช้
+pptx.paragraph.cancel	ยกเลิก
+pptx.find-case	ตรงตามตัวพิมพ์
+pptx.find-word	ค้นหาเฉพาะคำทั้งคำ
+pptx.find-next	ค้นหาถัดไป
+pptx.find-previous	ค้นหาก่อนหน้า
+pptx.replace-one	แทนที่
+pptx.replace-all	แทนที่ทั้งหมด
+pptx.center.h	จัดกึ่งกลาง
+pptx.center.v	จัดกึ่งกลางแนวตั้ง
+pptx.distribute.h	กระจายแนวนอน
+pptx.distribute.v	กระจายแนวตั้ง
+text.superscript	ตัวยก
+text.subscript	ตัวห้อย
+text.spacing-very-tight	ระยะห่างอักขระ: แคบมาก
+text.spacing-tight	ระยะห่างอักขระ: แคบ
+text.spacing-normal	ระยะห่างอักขระ: ปกติ
+text.spacing-loose	ระยะห่างอักขระ: กว้าง
+text.spacing-very-loose	ระยะห่างอักขระ: กว้างมาก
+pptx.text.character-spacing	ระยะห่างอักขระ
+pptx.spacing.very-tight	แคบมาก (-3 พอยต์)
+pptx.spacing.tight	แคบ (-1.5 พอยต์)
+pptx.spacing.normal	ปกติ (0 พอยต์)
+pptx.spacing.loose	กว้าง (+3 พอยต์)
+pptx.spacing.very-loose	กว้างมาก (+6 พอยต์)
+text.caps	ตัวพิมพ์ใหญ่ทั้งหมด
+text.small-caps	ตัวพิมพ์ใหญ่ขนาดเล็ก
+pptx.text.case	เปลี่ยนตัวพิมพ์
+pptx.case.sentence	ตัวพิมพ์ประโยค
+pptx.case.lower	ตัวพิมพ์เล็ก
+pptx.case.upper	ตัวพิมพ์ใหญ่
+pptx.case.title	ขึ้นต้นแต่ละคำด้วยตัวพิมพ์ใหญ่
+pptx.case.toggle	สลับตัวพิมพ์ใหญ่เล็ก
+pptx.fill.custom	ตัวเลือกการไล่สีเชิงเส้น…
+pptx.background.custom	ตัวเลือกการไล่สีเชิงเส้นของพื้นหลัง…
+pptx.fill.custom-path	ตัวเลือกการไล่สีแบบเส้นทาง…
+pptx.background.custom-path	ตัวเลือกการไล่สีแบบเส้นทางของพื้นหลัง…
+pptx.fill.custom-pattern	ตัวเลือกลวดลาย…
+pptx.background.custom-pattern	ตัวเลือกลวดลายของพื้นหลัง…
+pptx.fill.picture	รูปภาพ…
+pptx.background.picture	รูปภาพพื้นหลัง…
+pptx.glow.custom	ตัวเลือกการเรืองแสง…
+pptx.shadow.custom	ตัวเลือกเงา…
+pptx.picture.convert-to-shape	แปลงเป็นรูปร่าง
+pptx.picture.color	สีของรูปภาพ
+pptx.picture.color.none	ไม่มีเอฟเฟกต์สี
+pptx.picture.color.grayscale	ระดับเทา
+pptx.picture.color.sepia	ซีเปีย
+pptx.picture.color.blue	น้ำเงิน (โทนเดียว)
+pptx.picture.color.green	เขียว (โทนเดียว)
+pptx.picture.color.red	แดง (โทนเดียว)
+pptx.picture.color.transparent-white	ตั้งสีโปร่งใส (ขาว)
+pptx.picture.color.transparent-black	ตั้งสีโปร่งใส (ดำ)
+pptx.picture.color.transparent-clear	รีเซ็ตสีโปร่งใส
+pptx.picture.remove-background	ลบพื้นหลัง (สีโปร่งใส)
+pptx.picture.reset-colors	รีเซ็ตเอฟเฟกต์สีของรูปภาพ
+pptx.picture.correction	การแก้ไขรูปภาพ (ความสว่างและคอนทราสต์)
+pptx.picture.lum.normal	ปกติ (ความสว่าง 0%, คอนทราสต์ 0%)
+pptx.picture.lum.bright-p40	ความสว่าง: +40%
+pptx.picture.lum.bright-p20	ความสว่าง: +20%
+pptx.picture.lum.bright-m20	ความสว่าง: -20%
+pptx.picture.lum.bright-m40	ความสว่าง: -40%
+pptx.picture.lum.contrast-p40	คอนทราสต์: +40%
+pptx.picture.lum.contrast-p20	คอนทราสต์: +20%
+pptx.picture.lum.contrast-m20	คอนทราสต์: -20%
+pptx.picture.lum.contrast-m40	คอนทราสต์: -40%
+pptx.picture.lum.bright-contrast-high	ความสว่าง: +20%, คอนทราสต์: +20%
+pptx.picture.lum.bright-contrast-low	ความสว่าง: -20%, คอนทราสต์: -20%
+pptx.picture.artistic-effect	เอฟเฟกต์ศิลปะ
+pptx.picture.artistic.none	ไม่มี
+pptx.picture.artistic.marker	ปากกามาร์กเกอร์
+pptx.picture.artistic.chalk-sketch	ร่างด้วยชอล์ก
+pptx.picture.artistic.crisscross-etching	การแกะสลักแบบไขว้
+pptx.picture.artistic.pencil-grayscale	ดินสอระดับเทา
+pptx.picture.artistic.pencil-sketch	ร่างด้วยดินสอ
+pptx.picture.artistic.line-drawing	วาดเส้น
+pptx.picture.artistic.watercolor-sponge	สีน้ำฟองน้ำ
+pptx.picture.artistic.paint-brush	แปรงทาสี
+pptx.picture.artistic.paint-strokes	จังหวะพู่กัน
+pptx.picture.artistic.blur	เบลอ
+pptx.picture.artistic.glow-diffused	การเรืองแสงกระจาย
+pptx.picture.artistic.glow-edges	ขอบเรืองแสง
+pptx.picture.artistic.glass	กระจก
+pptx.picture.artistic.pastels-smooth	พาสเทลเรียบ
+pptx.picture.artistic.plastic-wrap	พลาสติกห่อ
+pptx.picture.artistic.mosaic-bubbles	ฟองโมเสก
+pptx.picture.artistic.texturizer	ตัวสร้างพื้นผิว
+pptx.picture.artistic.film-grain	เม็ดฟิล์ม
+pptx.picture.artistic.cutout	ตัดขอบ
+pptx.picture.artistic.photocopy	ถ่ายเอกสาร
+pptx.picture.artistic.cement	ปูน
+pptx.picture.artistic.light-screen	จอแสงสว่าง
+pptx.reset-slide	รีเซ็ตสไลด์
+pptx.reset-placement	รีเซ็ตตำแหน่งตัวยึดตำแหน่ง
+pptx.section.add	เพิ่มส่วน…
+pptx.section.rename	เปลี่ยนชื่อ…
+pptx.section.fold	ยุบ/ขยาย
+pptx.section.move-up	ย้ายส่วนขึ้น
+pptx.section.move-down	ย้ายส่วนลง
+pptx.section.remove	ลบส่วน
+pptx.slide-size.standard	มาตรฐาน (4:3)
+pptx.slide-size.wide	จอกว้าง (16:9)
+pptx.slide-size.custom	ขนาดสไลด์กำหนดเอง…
+background.reset	รีเซ็ตเป็นธีม
+table.merge	รวมเซลล์ (เซลล์ที่เลือกด้วย Shift+คลิก)
+table.split	แยกเซลล์
+transition.none	ไม่มี
+transition.on-click	เมื่อคลิกเมาส์
+transition.timing	ตัวเลือกการจับเวลา…
+transition.all	ใช้กับสไลด์ทั้งหมด
+pptx.section-actions	การป้อนส่วน
+pptx.slide-size-actions	การป้อนขนาดสไลด์
+pptx.insets-actions	การป้อนระยะขอบภายใน
+pptx.frame-actions	การป้อนขนาดและตำแหน่ง
+pptx.crop-actions	การป้อนการครอบตัด
+pptx.glow-actions	การป้อนการเรืองแสง
+pptx.shadow-actions	การป้อนเงา
+pptx.timing-actions	การป้อนการจับเวลา
+pptx.text-outline	เส้นขอบข้อความ
+pptx.paragraph-actions	การป้อนระยะห่างย่อหน้า
+pptx.paragraph.font-align	การจัดแนวขนาดแบบอักษร
+pptx.find-menu	การดำเนินการค้นหาและแทนที่
+pptx.format-copy-menu	คัดลอก/วางการจัดรูปแบบ
+pptx.text-body	กล่องข้อความ
+pptx.text.shadow	เงาข้อความ
+pptx.shadow	เงาด้านนอก
+pptx.glow	การเรืองแสง
+pptx.reflection	การสะท้อน
+pptx.soft-edge	ขอบนุ่ม
+pptx.bevel	เบเวล
+pptx.3d-rotation	การหมุน 3 มิติ
+pptx.3d-depth	ความลึก 3 มิติ
+pptx.sections	ส่วน
+pptx.slide-size	ขนาดสไลด์ (คงขนาดรูปร่าง)
+pptx.new-slide-layout	สไลด์ใหม่พร้อมเลย์เอาต์
+pptx.fill-gradients	การไล่สี
+pptx.fill-patterns	ลวดลาย
+pptx.stroke-caps	ประเภทปลาย
+pptx.stroke-compound	ประเภทเส้นคู่
+pptx.new-slide.blank	สไลด์ใหม่
+pptx.motion	การเคลื่อนไหว
+pptx.normal-view	มุมมองปกติ
+pptx.grid-view	มุมมองตาราง
+pptx.reading-view	มุมมองการอ่าน
+pptx.reading.slide-count	สไลด์ {current} จาก {total}
+pptx.notes	แสดงบันทึกย่อของผู้บรรยาย
+pptx.new-slide	สไลด์ใหม่
+pptx.duplicate-slide	ทำสไลด์ซ้ำ
+pptx.delete-slide	ลบสไลด์
+pptx.skip-slide	ซ่อนสไลด์
+pptx.transition	เปลี่ยนการเปลี่ยนสไลด์
+pptx.background	เปลี่ยนพื้นหลัง
+pptx.theme	เปลี่ยนธีม
+pptx.edit-theme	แก้ไขธีม
+pptx.rotate.right	หมุนขวา 90°
+pptx.rotate.left	หมุนซ้าย 90°
+pptx.rotate.flip-h	พลิกแนวนอน
+pptx.rotate.flip-v	พลิกแนวตั้ง
+pptx.group	จัดกลุ่ม
+pptx.ungroup	ยกเลิกการจัดกลุ่ม
+pptx.layout	ใช้เลย์เอาต์
+pptx.order	ลำดับ
+pptx.align	จัดแนว
+pptx.distribute	กระจาย
+pptx.center	จัดกึ่งกลางในหน้า
+pptx.rotate	หมุน
+pptx.chrome.no-name	(ไม่มีชื่อ)
+pptx.common.circle	วงกลม
+pptx.chrome.square	สี่เหลี่ยมจัตุรัส
+pptx.chrome.pattern-fill	การเติมลวดลาย
+pptx.chrome.gradient-fill	การเติมการไล่สี
+pptx.chrome.baseline	เส้นฐาน
+pptx.chrome.black-white-25-percent	ดำและขาว · 25%
+pptx.chrome.black-white-50-percent	ดำและขาว · 50%
+pptx.chrome.black-white-75-percent	ดำและขาว · 75%
+pptx.chrome.black-white-horizontal-lines	ดำและขาว · เส้นแนวนอน
+pptx.chrome.black-white-vertical-lines	ดำและขาว · เส้นแนวตั้ง
+pptx.chrome.black-white-diagonal-grid	ดำและขาว · ตารางทแยง
+pptx.chrome.rows-columns	แถวและคอลัมน์
+pptx.chrome.none-timing-only	ไม่มี (เฉพาะการจับเวลา)
+pptx.chrome.line-weight	ความหนาเส้น
+pptx.chrome.border-weight	ความหนาเส้นขอบ
+pptx.chrome.border-style	รูปแบบเส้นขอบ
+pptx.chrome.solid	ทึบ
+pptx.chrome.dotted-round	จุด (กลม)
+pptx.chrome.long-dash	ขีดยาว
+pptx.chrome.long-dash-dot	ขีดยาว-จุด
+pptx.chrome.dashed-fine	เส้นประ (ละเอียด)
+pptx.chrome.dotted-square	จุด (สี่เหลี่ยม)
+pptx.chrome.dash-dot-fine	ขีด-จุด (ละเอียด)
+pptx.chrome.dash-dot-dot-fine	ขีด-จุด-จุด (ละเอียด)
+pptx.chrome.no-border	ไม่มีเส้นขอบ
+pptx.chrome.theme-fonts	แบบอักษรของธีม
+pptx.chrome.highlight-color	สีไฮไลท์
+pptx.common.fill	การเติม
+pptx.chrome.format-options-sidebar	ตัวเลือกการจัดรูปแบบ (แถบด้านข้าง)
+pptx.chrome.animations	แอนิเมชัน
+pptx.chrome.animations-motion	แอนิเมชัน (การเคลื่อนไหว)
+pptx.chrome.crop-picture	ครอบตัดรูปภาพ
+pptx.chrome.reset-crop	รีเซ็ตการครอบตัด
+pptx.chrome.replace-picture	เปลี่ยนรูปภาพ
+pptx.chrome.begin-arrow	ลูกศรที่จุดเริ่มต้น
+pptx.chrome.end-arrow	ลูกศรที่จุดสิ้นสุด
+pptx.chrome.dashed	· เส้นประ
+pptx.chrome.fill-line	การเติมและเส้น
+pptx.chrome.slide-size	ขนาดสไลด์
+pptx.crop-panel.enter-finite-numbers-left-right	ป้อนตัวเลขจำกัด ผลรวมซ้ายและขวา และผลรวมบนและล่าง ต้องต่ำกว่า 100% ทั้งคู่
+pptx.crop-panel.keeps-picture-frame-negative	คงกรอบรูปภาพไว้ ค่าติดลบจะเพิ่มระยะขอบ
+pptx.crop-panel.left-percent	ซ้าย
+pptx.crop-panel.top-percent	บน
+pptx.crop-panel.right-percent	ขวา
+pptx.crop-panel.bottom-percent	ล่าง
+pptx.crop-panel.crop-picture	ครอบตัดรูปภาพ
+pptx.crop-panel.unit	หน่วย
+pptx.crop-panel.size	ขนาด: {width} x {height}
+pptx.editing.click-drag-place-text-box	คลิกหรือลากเพื่อวางกล่องข้อความ (Esc เพื่อยกเลิก)
+pptx.editing.drag-place-shape-shift-square	ลากเพื่อวางรูปร่าง (Shift สำหรับสี่เหลี่ยมจัตุรัส/วงกลม, Esc เพื่อยกเลิก)
+pptx.misc.drag-draw-line-shift-45	ลากเพื่อวาดเส้น (Shift สำหรับขั้น 45°, Esc เพื่อยกเลิก)
+pptx.editing.group	กลุ่ม
+pptx.find.match-case	✓ ตรงตามตัวพิมพ์
+pptx.find.whole-words	✓ คำทั้งคำ
+pptx.frame-panel.height-width-must-0-1584	ความสูงและความกว้างต้องอยู่ระหว่าง 0-1584 ซม. ตำแหน่งระหว่าง -1584 ถึง 1584 ซม. และการหมุนเป็นมุมหน่วยองศา
+pptx.frame-panel.height-cm	ความสูง
+pptx.frame-panel.width-cm	ความกว้าง
+pptx.frame-panel.scale-height-percent	มาตราส่วนความสูง
+pptx.frame-panel.scale-width-percent	มาตราส่วนความกว้าง
+pptx.frame-panel.rotation-degrees	การหมุน
+pptx.frame-panel.horizontal-position-cm-top-left	ตำแหน่งแนวนอน
+pptx.frame-panel.vertical-position-cm-top-left	ตำแหน่งแนวตั้ง
+pptx.frame-panel.size-position	ขนาดและตำแหน่ง
+pptx.glow-panel.target-shape-has-changed-reopen	รูปร่างเป้าหมายเปลี่ยนแปลงแล้ว เปิดการตั้งค่าใหม่
+pptx.glow-panel.enter-radius-0-169093-20055118	ป้อนรัศมี 0-169093.20055118 พอยต์ สี RGB 6 หลัก และความเข้ม 0-100%
+pptx.glow-panel.glow-cannot-saved-selected-shape	ไม่สามารถบันทึกการเรืองแสงนี้ให้รูปร่างที่เลือกได้
+pptx.glow-panel.radius-pt	รัศมี
+pptx.gradient-panel.color-rgb-rrggbb	สี
+pptx.gradient-panel.intensity-percent	ความทึบ
+pptx.gradient-panel.horizontal-lines	เส้นแนวนอน
+pptx.gradient-panel.vertical-lines	เส้นแนวตั้ง
+pptx.gradient-panel.light-horizontal-lines	เส้นแนวนอนอ่อน
+pptx.gradient-panel.light-vertical-lines	เส้นแนวตั้งอ่อน
+pptx.gradient-panel.dark-horizontal-lines	เส้นแนวนอนเข้ม
+pptx.gradient-panel.dark-vertical-lines	เส้นแนวตั้งเข้ม
+pptx.gradient-panel.narrow-horizontal-lines	เส้นแนวนอนแคบ
+pptx.gradient-panel.narrow-vertical-lines	เส้นแนวตั้งแคบ
+pptx.gradient-panel.dashed-horizontal-lines	เส้นแนวนอนประ
+pptx.gradient-panel.dashed-vertical-lines	เส้นแนวตั้งประ
+pptx.gradient-panel.cross	ไขว้
+pptx.gradient-panel.large-grid	ตารางขนาดใหญ่
+pptx.gradient-panel.small-grid	ตารางขนาดเล็ก
+pptx.gradient-panel.dotted-grid	ตารางจุด
+pptx.gradient-panel.downward-diagonal	ทแยงลง
+pptx.gradient-panel.upward-diagonal	ทแยงขึ้น
+pptx.gradient-panel.light-downward-diagonal	ทแยงลงอ่อน
+pptx.gradient-panel.light-upward-diagonal	ทแยงขึ้นอ่อน
+pptx.gradient-panel.dark-downward-diagonal	ทแยงลงเข้ม
+pptx.gradient-panel.dark-upward-diagonal	ทแยงขึ้นเข้ม
+pptx.gradient-panel.wide-downward-diagonal	ทแยงลงกว้าง
+pptx.gradient-panel.wide-upward-diagonal	ทแยงขึ้นกว้าง
+pptx.gradient-panel.dashed-downward-diagonal	ทแยงลงประ
+pptx.gradient-panel.dashed-upward-diagonal	ทแยงขึ้นประ
+pptx.gradient-panel.diagonal-cross	ไขว้ทแยง
+pptx.gradient-panel.small-checker-board	กระดานหมากรุกเล็ก
+pptx.gradient-panel.large-checker-board	กระดานหมากรุกใหญ่
+pptx.gradient-panel.small-confetti	คอนเฟตตีเล็ก
+pptx.gradient-panel.large-confetti	คอนเฟตตีใหญ่
+pptx.gradient-panel.horizontal-brick	อิฐแนวนอน
+pptx.gradient-panel.diagonal-brick	อิฐทแยง
+pptx.gradient-panel.solid-diamond	ข้าวหลามตัดทึบ
+pptx.gradient-panel.outlined-diamond	ข้าวหลามตัดโครงร่าง
+pptx.gradient-panel.dotted-diamond	ข้าวหลามตัดจุด
+pptx.gradient-panel.plaid	ลายสก็อต
+pptx.gradient-panel.sphere	ทรงกลม
+pptx.gradient-panel.weave	การสาน
+pptx.gradient-panel.divot	รอยขุด
+pptx.gradient-panel.shingle	กระเบื้องมุงหลังคา
+pptx.gradient-panel.trellis	ซุ้มไม้เลื้อย
+pptx.gradient-panel.zig-zag	ซิกแซก
+pptx.gradient-panel.target-has-changed-reopen-settings	เป้าหมายเปลี่ยนแปลงแล้ว เปิดการตั้งค่าใหม่
+pptx.gradient-panel.enter-6-digit-rgb-color	ป้อนสี RGB 6 หลัก และความทึบ 0-100%
+pptx.gradient-panel.enter-position-intensity-0-100	ป้อนตำแหน่งและความเข้มระหว่าง 0-100% สี RGB 6 หลัก และจุดโฟกัสระหว่าง -2147483.648 ถึง 2147483.647%
+pptx.gradient-panel.enter-angle-0-more-less	ป้อนมุม 0 ขึ้นไปและน้อยกว่า 360 องศา ตำแหน่งและความทึบ 0-100% และสี RGB 6 หลัก
+pptx.gradient-panel.fill-cannot-saved-selected-target	ไม่สามารถบันทึกการเติมนี้ให้เป้าหมายที่เลือกได้
+pptx.gradient-panel.path-gradient	การไล่สีแบบเส้นทาง
+pptx.gradient-panel.linear-gradient	การไล่สีเชิงเส้น
+pptx.gradient-panel.not-supported	ไม่รองรับ
+pptx.gradient-panel.focus-left-percent	โฟกัสซ้าย
+pptx.gradient-panel.focus-top-percent	โฟกัสบน
+pptx.gradient-panel.focus-right-percent	โฟกัสขวา
+pptx.gradient-panel.focus-bottom-percent	โฟกัสล่าง
+pptx.gradient-panel.angle-degrees	มุม
+pptx.gradient-panel.foreground	พื้นหน้า
+pptx.gradient-panel.position-percent	ตำแหน่ง
+pptx.gradient-panel.select-type	ประเภท
+pptx.insets-panel.enter-finite-number-0-more	ป้อนตัวเลขจำกัดที่ 0 ขึ้นไปสำหรับระยะขอบ
+pptx.paragraph-panel.target-text-has-changed-confirm	ข้อความเป้าหมายเปลี่ยนแปลงแล้ว ยืนยันสิ่งที่ป้อนและเปิดบานหน้าต่างใหม่
+pptx.insets-panel.enter-text-scale-1-100	ป้อนการปรับขนาดข้อความ 1-100% หรือเว้นว่างเพื่อคงค่าปัจจุบัน
+pptx.insets-panel.text-scale-cannot-changed-target	ไม่สามารถเปลี่ยนการปรับขนาดข้อความของเป้าหมายนี้ได้ จึงยังไม่ได้ใช้การตั้งค่า
+pptx.insets-panel.left-cm	ซ้าย
+pptx.insets-panel.top-cm	บน
+pptx.insets-panel.right-cm	ขวา
+pptx.insets-panel.bottom-cm	ล่าง
+pptx.insets-panel.text-zoom-percent-blank-keep	การปรับขนาดข้อความ
+pptx.insets-panel.internal-margins-text-zoom	ระยะขอบภายในและการซูมข้อความ
+pptx.insets-panel.columns	คอลัมน์
+pptx.insets-panel.column-spacing-cm	ระยะห่างคอลัมน์
+pptx.insets-panel.enter-columns-1-16	ป้อนจำนวนคอลัมน์ 1 ถึง 16 และระยะห่าง 0 ขึ้นไป
+pptx.mod.fit-slide-window	พอดีสไลด์กับหน้าต่าง
+pptx.notes.click-add-notes	คลิกเพื่อเพิ่มบันทึกย่อ
+pptx.misc.enter-line-spacing-multiple	ป้อนตัวคูณระยะห่างบรรทัดที่มากกว่า 0 (ไม่เกิน 10) หรือเป็นพอยต์ และระยะห่างก่อน/หลังระหว่าง 0-4000 พอยต์
+pptx.paragraph-panel.default-line-spacing	ระยะห่างบรรทัดเริ่มต้น
+pptx.paragraph-panel.exactly-pt	แน่นอน
+pptx.paragraph-panel.alignment-mixed-font-sizes-keep	การจัดแนวแบบอักษรผสม
+pptx.paragraph-panel.line-spacing-value	ค่าระยะห่างบรรทัด
+pptx.paragraph-panel.before-pt	ก่อน
+pptx.paragraph-panel.after-pt	หลัง
+pptx.paragraph-panel.start-at	เริ่มที่หมายเลข
+pptx.paragraph-panel.invalid-start-at	หมายเลขเริ่มต้นต้องเป็นจำนวนเต็มระหว่าง 1 ถึง 32767
+pptx.misc.line-paragraph-spacing	ระยะห่างบรรทัดและย่อหน้า
+pptx.section-panel.new-section	ส่วนใหม่
+pptx.section-panel.slide-structure-has-changed	โครงสร้างสไลด์เปลี่ยนแปลงแล้ว ยืนยันสิ่งที่ป้อนและเปิดบานหน้าต่างใหม่
+pptx.section-panel.enter-name	ป้อนชื่อ
+pptx.section-panel.default-section	ส่วนเริ่มต้น
+pptx.section-panel.cannot-apply-because-original	ใช้ไม่ได้ เพราะต้นฉบับจะเก็บไว้เมื่อบันทึกไม่ได้
+pptx.shadow-panel.enter-blur-distance-0-169093	ป้อนค่าเบลอและระยะห่าง 0-169093.20055118 พอยต์ มุม 0 ขึ้นไปและน้อยกว่า 360 องศา สี RGB 6 หลัก และความเข้ม 0-100%
+pptx.shadow-panel.outer-shadow-cannot-saved-selected	ไม่สามารถบันทึกเงาด้านนอกนี้ให้รูปร่างที่เลือกได้
+pptx.shadow-panel.blur-pt	เบลอ
+pptx.shadow-panel.distance-pt	ระยะห่าง
+pptx.size-panel.width-cm	ความกว้าง (ซม.)
+pptx.size-panel.height-cm	ความสูง (ซม.)
+pptx.size-panel.enter-width-height-between-2	ป้อนความกว้างและความสูงระหว่าง 2.54 ถึง 142.24 ซม.
+pptx.size-panel.keeps-position-size-shapes	คงตำแหน่งและขนาดของรูปร่าง
+pptx.size-panel.custom-slide-size	ขนาดสไลด์กำหนดเอง
+pptx.slideshow.end-slide-show-click-exit	สิ้นสุดการนำเสนอสไลด์ คลิกเพื่อออก
+pptx.links.next-slide	สไลด์ถัดไป
+pptx.slideshow.last-slide	(สไลด์สุดท้าย)
+pptx.slideshow.no-notes	(ไม่มีบันทึกย่อ)
+pptx.timing-panel.enter-finite-numbers-duration-0	ป้อนตัวเลขจำกัด: ระยะเวลา 0-4294967.295 วินาที การเปลี่ยนสไลด์อัตโนมัติ 0-2147483.647 วินาที
+pptx.timing-panel.target-slide-transition-settings	สไลด์เป้าหมายหรือการตั้งค่าการเปลี่ยนสไลด์เปลี่ยนแปลงแล้ว เปิดบานหน้าต่างใหม่
+pptx.timing-panel.timing-deleted-slide	การจับเวลาของสไลด์ที่ลบแล้ว
+pptx.timing-panel.transition-duration-s	ระยะเวลาการเปลี่ยนสไลด์
+pptx.timing-panel.mouse-click	✓ เมื่อคลิกเมาส์
+pptx.timing-panel.mouse-click-2	เมื่อคลิกเมาส์
+pptx.timing-panel.after	✓ หลังจาก
+pptx.timing-panel.after-2	หลังจาก
+pptx.timing-panel.advance-after-s	เปลี่ยนสไลด์หลังจาก
+pptx.chrome.strikethrough	ขีดฆ่า
+pptx.goto.section	ส่วน
+pptx.chrome.add-stop	เพิ่มจุดหยุด
+pptx.chrome.find-whole-words-only	ค้นหาเฉพาะคำทั้งคำ
+pptx.chrome.standard-4-3	มาตรฐาน (4:3)
+pptx.chrome.widescreen-16-9	จอกว้าง (16:9)
+pptx.chrome.gradient	การไล่สี
+pptx.chrome.pattern	ลวดลาย
+pptx.chrome.picture	รูปภาพ
+pptx.chrome.order	ลำดับ
+pptx.chrome.no-color	ไม่มีสี
+pptx.chrome.border-style-2	รูปแบบเส้นขอบ
+pptx.chrome.border-color	สีเส้นขอบ
+pptx.chart-actions	การป้อนข้อมูลแผนภูมิ
+pptx.chart.apply	ใช้
+pptx.chart.cancel	ยกเลิก
+pptx.chart.data	แก้ไขข้อมูล…
+pptx.chart.data-quick	แก้ไขข้อมูล (ด่วน)…
+pptx.insert-chart.column	คอลัมน์จัดกลุ่ม
+pptx.insert-chart.stacked-column	คอลัมน์ซ้อน
+pptx.insert-chart.percent-stacked-column	คอลัมน์ซ้อน 100%
+pptx.insert-chart.3d-clustered-column	คอลัมน์จัดกลุ่ม 3 มิติ
+pptx.insert-chart.3d-stacked-column	คอลัมน์ซ้อน 3 มิติ
+pptx.insert-chart.3d-percent-stacked-column	คอลัมน์ซ้อน 3 มิติ 100%
+pptx.insert-chart.3d-column	คอลัมน์ 3 มิติ
+pptx.insert-chart.bar	แท่งจัดกลุ่ม
+pptx.insert-chart.stacked-bar	แท่งซ้อน
+pptx.insert-chart.percent-stacked-bar	แท่งซ้อน 100%
+pptx.insert-chart.3d-clustered-bar	แท่งจัดกลุ่ม 3 มิติ
+pptx.insert-chart.3d-stacked-bar	แท่งซ้อน 3 มิติ
+pptx.insert-chart.3d-percent-stacked-bar	แท่งซ้อน 3 มิติ 100%
+pptx.insert-chart.line	เส้น
+pptx.insert-chart.stacked-line	เส้นซ้อน
+pptx.insert-chart.percent-stacked-line	เส้นซ้อน 100%
+pptx.insert-chart.3d-line	เส้น 3 มิติ
+pptx.insert-chart.area	พื้นที่
+pptx.insert-chart.stacked-area	พื้นที่ซ้อน
+pptx.insert-chart.percent-stacked-area	พื้นที่ซ้อน 100%
+pptx.insert-chart.3d-area	พื้นที่ 3 มิติ
+pptx.insert-chart.3d-stacked-area	พื้นที่ซ้อน 3 มิติ
+pptx.insert-chart.3d-percent-stacked-area	พื้นที่ซ้อน 3 มิติ 100%
+pptx.insert-chart.pie	พาย
+pptx.insert-chart.3d-pie	พาย 3 มิติ
+pptx.insert-chart.doughnut	โดนัท
+pptx.insert-chart.scatter	กระจาย
+pptx.insert-chart.scatter-smooth	กระจายพร้อมเส้นโค้งเรียบ
+pptx.insert-chart.scatter-lines	กระจายพร้อมเส้นตรง
+pptx.insert-chart.bubble	ฟอง
+pptx.insert-chart.combo-column-line	คอลัมน์จัดกลุ่ม - เส้น
+pptx.insert-chart.combo-column-line-secondary	คอลัมน์จัดกลุ่ม - เส้นบนแกนรอง
+pptx.insert-chart.combo-area-column	พื้นที่ซ้อน - คอลัมน์จัดกลุ่ม
+chart.labels.value	แสดงค่า
+chart.labels.none	ไม่มี
+chart.labels.center	กึ่งกลาง
+chart.labels.inside-end	ด้านในปลาย
+chart.labels.inside-base	ด้านในฐาน
+chart.labels.outside-end	ด้านนอกปลาย
+chart.labels.above	ด้านบน
+chart.labels.below	ด้านล่าง
+chart.labels.left	ซ้าย
+chart.labels.right	ขวา
+chart.labels.best-fit	พอดีที่สุด
+chart.labels.content-menu	ตัวเลือกป้ายกำกับ
+chart.labels.show-value	ค่า
+chart.labels.show-category	ชื่อประเภท
+chart.labels.show-series-name	ชื่อชุดข้อมูล
+chart.labels.show-percent	เปอร์เซ็นต์
+chart.title.none	ไม่มี
+chart.title.above	เหนือแผนภูมิ
+chart.legend.none	ไม่มี
+chart.legend.right	ขวา
+chart.legend.top	ด้านบน
+chart.legend.left	ซ้าย
+chart.legend.bottom	ด้านล่าง
+pptx.chart.title-menu	ชื่อแผนภูมิ
+pptx.chart.legend-menu	คำอธิบายแผนภูมิ
+pptx.chart.labels-menu	ป้ายกำกับข้อมูล
+pptx.chart.axis-settings	การตั้งค่าแกน
+pptx.chart.axis-menu	แกน
+pptx.chart.val-axis	แกนแนวตั้ง (ค่า)
+pptx.chart.cat-axis	แกนแนวนอน (ประเภท)
+pptx.chart.axis.min	ค่าต่ำสุด
+pptx.chart.axis.min-auto	อัตโนมัติ
+pptx.chart.axis.min-0	กำหนดที่ 0
+pptx.chart.axis.max	ค่าสูงสุด
+pptx.chart.axis.max-auto	อัตโนมัติ
+pptx.chart.axis.max-100	100
+pptx.chart.axis.max-1000	1,000
+pptx.chart.axis.major	หน่วยหลัก
+pptx.chart.axis.major-auto	อัตโนมัติ
+pptx.chart.axis.major-10	10
+pptx.chart.axis.major-20	20
+pptx.chart.axis.major-50	50
+pptx.chart.axis.major-100	100
+pptx.chart.axis.display-units	หน่วยที่แสดง
+pptx.chart.axis.disp-none	ไม่มี
+pptx.chart.axis.disp-hundreds	ร้อย
+pptx.chart.axis.disp-thousands	พัน
+pptx.chart.axis.disp-millions	ล้าน
+pptx.chart.axis.disp-billions	พันล้าน
+pptx.chart.axis.log-scale	มาตราส่วนลอการิทึม
+pptx.chart.axis.reversed	ค่าเรียงย้อนลำดับ
+pptx.chart.trendline-menu	เส้นแนวโน้ม
+pptx.chart.trendline.none	ไม่มี
+pptx.chart.trendline.linear	เชิงเส้น
+pptx.chart.trendline.exp	เอกซ์โพเนนเชียล
+pptx.chart.trendline.log	ลอการิทึม
+pptx.chart.trendline.poly	พหุนาม
+pptx.chart.trendline.power	กำลัง
+pptx.chart.trendline.moving-avg	ค่าเฉลี่ยเคลื่อนที่
+pptx.chart.trendline.disp-eq	แสดงสมการบนแผนภูมิ
+pptx.chart.trendline.disp-rsqr	แสดงค่า R-squared บนแผนภูมิ
+pptx.chart.error-bars-menu	แถบความคลาดเคลื่อน
+pptx.chart.error-bars.none	ไม่มี
+pptx.chart.error-bars.std-err	ความคลาดเคลื่อนมาตรฐาน
+pptx.chart.error-bars.fixed	ค่าคงที่
+pptx.chart.error-bars.percent	เปอร์เซ็นต์
+pptx.chart.error-bars.std-dev	ส่วนเบี่ยงเบนมาตรฐาน
+pptx.chart.error-bars.both	ทั้งสองด้าน
+pptx.chart.error-bars.plus	บวก
+pptx.chart.error-bars.minus	ลบ
+pptx.chart.error-bars.end-cap	แสดงปลายแถบ
+pptx.chart.series-format-menu	รูปแบบชุดข้อมูล
+pptx.chart.plot-area-menu	รูปแบบพื้นที่พล็อต
+pptx.chart.series.fill	การเติมชุดข้อมูล
+pptx.chart.series.outline	เส้นรอบนอกชุดข้อมูล
+pptx.chart.series.marker	จุดข้อมูล
+pptx.chart.marker.none	ไม่มี
+pptx.chart.marker.circle	วงกลม
+pptx.chart.marker.square	สี่เหลี่ยมจัตุรัส
+pptx.chart.marker.diamond	ข้าวหลามตัด
+pptx.chart.marker.triangle	สามเหลี่ยม
+pptx.chart.stroke.0-75	0.75 พอยต์
+pptx.chart.stroke.1-5	1.5 พอยต์
+pptx.chart.stroke.2-25	2.25 พอยต์
+pptx.chart.stroke.3-0	3 พอยต์
+pptx.chart.stroke.4-5	4.5 พอยต์
+pptx.chart.stroke.6-0	6 พอยต์
+pptx.chart.plot-area.fill	การเติมพื้นที่พล็อต
+pptx.chart.no-series	ไม่มีชุดข้อมูล
+pptx.chart.style-menu	สไตล์แผนภูมิ
+pptx.chart.style.none	ไม่มีสไตล์
+pptx.chart.style.1	สไตล์ 1
+pptx.chart.style.2	สไตล์ 2
+pptx.chart.style.3	สไตล์ 3
+pptx.chart.style.4	สไตล์ 4
+pptx.chart.style.5	สไตล์ 5
+pptx.chart.style.6	สไตล์ 6
+pptx.chart.style.7	สไตล์ 7
+pptx.chart.style.8	สไตล์ 8
+pptx.chart.palette-menu	สีแผนภูมิ
+pptx.chart.palette.1	หลากสี 1
+pptx.chart.palette.2	หลากสี 2
+pptx.chart.palette.3	หลากสี 3
+pptx.chart.palette.4	หลากสี 4
+pptx.chart.palette.5	สีเดียว 1
+pptx.chart.palette.6	สีเดียว 2
+pptx.chart.palette.7	สีเดียว 3
+pptx.chart.palette.8	สีเดียว 4
+pptx.chart.palette.9	สีเดียว 5
+pptx.chart.palette.10	สีเดียว 6
+pptx.chart.first-angle-menu	มุมของชิ้นแรก
+pptx.chart.first-angle.0	0°
+pptx.chart.first-angle.45	45°
+pptx.chart.first-angle.90	90°
+pptx.chart.first-angle.180	180°
+pptx.chart.first-angle.270	270°
+pptx.chart.hole-size-menu	ขนาดรูโดนัท
+pptx.chart.hole-size.25	25%
+pptx.chart.hole-size.50	50%
+pptx.chart.hole-size.75	75%
+pptx.chart.bubble-scale-menu	ขนาดฟอง
+pptx.chart.bubble-scale.50	50%
+pptx.chart.bubble-scale.100	100%
+pptx.chart.bubble-scale.150	150%
+pptx.chart.bubble-scale.200	200%
+pptx.chart.bubble-scale.250	250%
+pptx.chart.scatter-smooth-menu	เส้นโค้งเรียบ
+pptx.chart.scatter-smooth.straight	เส้นตรง
+pptx.chart.scatter-smooth.smooth	เส้นโค้งเรียบ
+pptx.chrome.change-colors	เปลี่ยนสี
+pptx.chrome.change-chart-colors	เปลี่ยนสีแผนภูมิ
+pptx.chrome.series-format	รูปแบบชุดข้อมูล
+pptx.chrome.format-data-series	จัดรูปแบบชุดข้อมูล
+pptx.chrome.plot-area	พื้นที่พล็อต
+pptx.chrome.format-plot-area	จัดรูปแบบพื้นที่พล็อต
+pptx.chrome.all-series	ชุดข้อมูลทั้งหมด
+pptx.chrome.trendline	เส้นแนวโน้ม
+pptx.chrome.error-bars	แถบความคลาดเคลื่อน
+pptx.chrome.axis	แกน
+pptx.chrome.format-axis	จัดรูปแบบแกน
+pptx.chart-panel.values-must-numeric-blank-auto	ค่าต้องเป็นตัวเลข (เว้นว่างเพื่ออัตโนมัติ)
+pptx.misc.enter-number-value-leave-blank	ป้อนตัวเลขสำหรับค่า (เว้นว่างเพื่อไม่มีค่า)
+pptx.pivot.category	ประเภท
+pptx.chart-panel.series-names-categories-values	ชื่อชุดข้อมูล ประเภท และค่า (เว้นว่างเพื่อไม่มีค่า)
+pptx.chart-data.chart-data	ข้อมูลแผนภูมิ
+pptx.chrome.edit-data	แก้ไขข้อมูล
+pptx.chrome.edit-chart-data	แก้ไขข้อมูลแผนภูมิ
+pptx.chrome.data-labels	ป้ายกำกับข้อมูล
+pptx.misc.click-add-title	คลิกเพื่อเพิ่มชื่อเรื่อง
+pptx.misc.click-add-subtitle	คลิกเพื่อเพิ่มชื่อรอง
+pptx.misc.click-add-text	คลิกเพื่อเพิ่มข้อความ
+shape.rect	สี่เหลี่ยมผืนผ้า
+shape.roundRect	สี่เหลี่ยมผืนผ้ามุมมน
+shape.ellipse	วงรี
+shape.triangle	สามเหลี่ยมหน้าจั่ว
+shape.rtTriangle	สามเหลี่ยมมุมฉาก
+shape.diamond	ข้าวหลามตัด
+shape.pentagon	ห้าเหลี่ยม
+shape.hexagon	หกเหลี่ยม
+shape.rightArrow	ลูกศร: ชี้ขวา
+shape.leftArrow	ลูกศร: ชี้ซ้าย
+shape.upArrow	ลูกศร: ชี้ขึ้น
+shape.downArrow	ลูกศร: ชี้ลง
+shape.star5	ดาว: 5 แฉก
+shape.wedgeRectCallout	บับเบิลคำพูด: สี่เหลี่ยม
+shape.cloud	ก้อนเมฆ
+shape.heart	หัวใจ
+color.black	ดำ
+color.dark-gray	เทาเข้ม
+color.gray	เทา
+color.light-gray	เทาอ่อน
+color.white	ขาว
+color.dark-red	แดงเข้ม
+color.red	แดง
+color.orange	ส้ม
+color.yellow	เหลือง
+color.light-green	เขียวอ่อน
+color.green	เขียว
+color.light-blue	ฟ้า
+color.blue	น้ำเงิน
+color.dark-blue	น้ำเงินเข้ม
+color.purple	ม่วง
+color.accent1	เน้น 1 (น้ำเงิน)
+pptx.text.top	ด้านบน
+pptx.text.middle	กลาง
+pptx.text.bottom	ด้านล่าง
+pptx.text.horizontal	แนวนอน
+pptx.text.vertical	แนวตั้ง
+pptx.text.clockwise	หมุนข้อความทั้งหมด 90°
+pptx.text.counterclockwise	หมุนข้อความทั้งหมด 270°
+pptx.text.scale100	การปรับขนาดข้อความ 100%
+pptx.text.scale80	การปรับขนาดข้อความ 80%
+pptx.text.scale50	การปรับขนาดข้อความ 50%
+pptx.crop.left	ครอบตัด 10% จากด้านซ้าย
+pptx.crop.right	ครอบตัด 10% จากด้านขวา
+pptx.crop.top	ครอบตัด 10% จากด้านบน
+pptx.crop.bottom	ครอบตัด 10% จากด้านล่าง
+pptx.crop.center	ครอบตัด 10% จากทุกด้าน
+pptx.crop.aspect	อัตราส่วนภาพ
+pptx.crop.aspect.1-1	1:1 (จัตุรัส)
+pptx.crop.aspect.portrait	แนวตั้ง
+pptx.crop.aspect.2-3	2:3
+pptx.crop.aspect.3-4	3:4
+pptx.crop.aspect.3-5	3:5
+pptx.crop.aspect.4-5	4:5
+pptx.crop.aspect.9-16	9:16
+pptx.crop.aspect.landscape	แนวนอน
+pptx.crop.aspect.3-2	3:2
+pptx.crop.aspect.4-3	4:3
+pptx.crop.aspect.5-3	5:3
+pptx.crop.aspect.5-4	5:4
+pptx.crop.aspect.16-9	16:9
+pptx.crop.aspect.16-10	16:10
+pptx.crop.shape	ครอบตัดเป็นรูปร่าง
+pptx.crop.shape.rect	สี่เหลี่ยมผืนผ้า (มุมฉาก)
+pptx.crop.shape.round-small	สี่เหลี่ยมผืนผ้ามุมมน (เล็ก: 10%)
+pptx.crop.shape.round-medium	สี่เหลี่ยมผืนผ้ามุมมน (กลาง: 20%)
+pptx.crop.shape.round-large	สี่เหลี่ยมผืนผ้ามุมมน (ใหญ่: 33%)
+pptx.crop.shape.round-full	สี่เหลี่ยมผืนผ้ามุมมน (เต็ม: 50%)
+pptx.gradient.circle	วงกลม
+pptx.gradient.rect	สี่เหลี่ยมผืนผ้า
+pptx.gradient.shape	รูปร่าง
+pptx.paragraph.font-auto	อัตโนมัติ
+pptx.paragraph.font-top	บน
+pptx.paragraph.font-center	กึ่งกลาง
+pptx.paragraph.font-baseline	เส้นฐาน
+pptx.paragraph.font-bottom	ล่าง
+pptx.shadow.none	ไม่มีเงา
+pptx.shadow.right	ขวา, 4 พอยต์
+pptx.shadow.diagonal	ล่างขวา, 4 พอยต์
+pptx.shadow.soft	ล่างขวา, เบลอ 4 พอยต์
+pptx.text.shadow.none	ไม่มีเงา
+pptx.text.shadow.offset-diagonal-bottom-right	เลื่อน: ล่างขวา
+pptx.text.shadow.offset-bottom	เลื่อน: ล่าง
+pptx.text.shadow.offset-right	เลื่อน: ขวา
+pptx.text.shadow.offset-diagonal-bottom-left	เลื่อน: ล่างซ้าย
+pptx.glow.none	ไม่มีการเรืองแสง
+pptx.glow.blue5	น้ำเงิน, 5 พอยต์
+pptx.glow.blue10	น้ำเงิน, 10 พอยต์
+pptx.glow.yellow10	เหลือง, 10 พอยต์
+pptx.reflection.none	ไม่มีการสะท้อน
+pptx.reflection.tight	การสะท้อนแนบชิด
+pptx.reflection.half	การสะท้อนครึ่งหนึ่ง
+pptx.reflection.full	การสะท้อนเต็ม
+pptx.soft-edge.none	ไม่มีขอบนุ่ม
+pptx.soft-edge.1pt	1 พอยต์
+pptx.soft-edge.2-5pt	2.5 พอยต์
+pptx.soft-edge.5pt	5 พอยต์
+pptx.soft-edge.10pt	10 พอยต์
+pptx.soft-edge.25pt	25 พอยต์
+pptx.soft-edge.50pt	50 พอยต์
+pptx.bevel.none	ไม่มีเบเวล
+pptx.bevel.circle	วงกลม
+pptx.bevel.relaxed-inset	ฝังผ่อนคลาย
+pptx.bevel.slope	ลาดเอียง
+pptx.bevel.cross	ไขว้
+pptx.bevel.angle	มุม
+pptx.bevel.soft-round	โค้งมนนุ่ม
+pptx.bevel.convex	นูน
+pptx.bevel.cool-slant	เอียงเย็น
+pptx.bevel.hard-edge	ขอบแข็ง
+pptx.bevel.art-deco	อาร์ตเดโค
+pptx.3d-rotation.none	ไม่มีการหมุน
+pptx.3d-rotation.isometric-right-up	ไอโซเมตริก: ขวาขึ้น
+pptx.3d-rotation.isometric-left-up	ไอโซเมตริก: ซ้ายขึ้น
+pptx.3d-rotation.isometric-top-up	ไอโซเมตริก: บนขึ้น
+pptx.3d-rotation.off-axis-1-top	นอกแกน 1: บน
+pptx.3d-rotation.off-axis-1-left	นอกแกน 1: ซ้าย
+pptx.3d-rotation.off-axis-1-right	นอกแกน 1: ขวา
+pptx.3d-rotation.perspective-front	มุมมอง: ด้านหน้า
+pptx.3d-rotation.perspective-above	มุมมอง: ด้านบน
+pptx.3d-rotation.perspective-below	มุมมอง: ด้านล่าง
+pptx.3d-rotation.perspective-left	มุมมอง: ซ้าย
+pptx.3d-rotation.perspective-right	มุมมอง: ขวา
+pptx.3d-rotation.oblique-top-left	เฉียง: บนซ้าย
+pptx.3d-rotation.oblique-top-right	เฉียง: บนขวา
+pptx.3d-depth.none	ไม่มีความลึก
+pptx.3d-depth.10pt	10 พอยต์
+pptx.3d-depth.20pt	20 พอยต์
+pptx.3d-depth.36pt	36 พอยต์
+pptx.3d-depth.72pt	72 พอยต์
+table.new.2x2	2 แถว × 2 คอลัมน์
+table.new.3x3	3 แถว × 3 คอลัมน์
+table.new.3x4	3 แถว × 4 คอลัมน์
+table.new.4x4	4 แถว × 4 คอลัมน์
+table.new.5x5	5 แถว × 5 คอลัมน์
+table.new.6x4	6 แถว × 4 คอลัมน์
+table.insert-above	แทรกแถวเหนือ
+table.insert-below	แทรกแถวใต้
+table.insert-left	แทรกคอลัมน์ทางซ้าย
+table.insert-right	แทรกคอลัมน์ทางขวา
+table.remove-row	ลบแถว
+table.remove-column	ลบคอลัมน์
+table.borders	เส้นขอบ
+table.borders.all	เส้นขอบทั้งหมด
+table.borders.none	ไม่มีเส้นขอบ
+table.borders.outside	เส้นขอบด้านนอก
+table.borders.inside	เส้นขอบด้านใน
+table.borders.top	เส้นขอบด้านบน
+table.borders.bottom	เส้นขอบด้านล่าง
+table.borders.left	เส้นขอบด้านซ้าย
+table.borders.right	เส้นขอบด้านขวา
+table.borders.diagonal-down	เส้นขอบทแยงลง
+table.borders.diagonal-up	เส้นขอบทแยงขึ้น
+table.borders.weight	ความหนา
+table.borders.0-5pt	0.5 พอยต์
+table.borders.1pt	1 พอยต์
+table.borders.1-5pt	1.5 พอยต์
+table.borders.2-25pt	2.25 พอยต์
+table.borders.3pt	3 พอยต์
+table.borders.4-5pt	4.5 พอยต์
+table.borders.6pt	6 พอยต์
+table.borders.color	สี
+table.borders.black	ดำ
+table.borders.white	ขาว
+table.borders.red	แดง
+table.borders.blue	น้ำเงิน
+table.borders.yellow	เหลือง
+table.borders.green	เขียว
+transition.cut	ตัด
+transition.fade	จาง
+transition.push	ดัน
+transition.wipe	กวาด
+transition.split	แยก
+transition.cover	ทับ
+transition.pull	เปิดออก
+transition.randomBar	แถบสุ่ม
+transition.circle	รูปร่าง
+transition.dissolve	ละลาย
+transition.zoom	ซูม
+transition.vortex	วน
+transition.ripple	กระเพื่อม
+transition.glitter	ประกาย
+transition.wheel	ล้อ
+transition.duration.500	ระยะเวลา: 0.5 วินาที
+transition.duration.1000	ระยะเวลา: 1 วินาที
+transition.duration.2000	ระยะเวลา: 2 วินาที
+transition.after.none	ไม่เปลี่ยนสไลด์อัตโนมัติ
+transition.after.0	เปลี่ยนสไลด์หลังจาก 0 วินาที
+transition.after.1000	เปลี่ยนสไลด์หลังจาก 1 วินาที
+transition.after.5000	เปลี่ยนสไลด์หลังจาก 5 วินาที
+transition.after.10000	เปลี่ยนสไลด์หลังจาก 10 วินาที
+cap.flat	แบน
+cap.round	กลม
+cap.square	สี่เหลี่ยมจัตุรัส
+compound.single	เส้นเดี่ยว
+compound.double	คู่
+compound.thick-thin	หนา-บาง
+compound.thin-thick	บาง-หนา
+compound.triple	สามเส้น
+end.none	ไม่มี
+end.triangle	ลูกศรสามเหลี่ยม
+end.arrow	ลูกศรเปิด
+end.stealth	ลูกศรสเตลท์
+end.diamond	ลูกศรข้าวหลามตัด
+end.oval	ลูกศรวงรี
+end.width	ความกว้าง
+end.length	ความยาว
+end.width.small	เล็ก
+end.width.medium	กลาง
+end.width.large	ใหญ่
+end.length.small	เล็ก
+end.length.medium	กลาง
+end.length.large	ใหญ่
+order.front	นำไปไว้ด้านหน้า
+order.forward	นำมาไว้ข้างหน้า
+order.backward	ส่งไปไว้ข้างหลัง
+order.back	ส่งไปไว้ด้านหลัง
+arrange.left	จัดชิดซ้าย
+arrange.center	จัดกึ่งกลาง
+arrange.right	จัดชิดขวา
+arrange.top	จัดชิดบน
+arrange.middle	จัดกึ่งกลางแนวตั้ง
+arrange.bottom	จัดชิดล่าง
+fill.gradient.0	น้ำเงินถึงขาว, 0°
+fill.gradient.90	น้ำเงินถึงขาว, 90°
+fill.gradient.180	น้ำเงินถึงขาว, 180°
+fill.gradient.270	น้ำเงินถึงขาว, 270°
+fill.path.circle	กึ่งกลางน้ำเงินถึงขาว, วงกลม
+fill.path.rect	กึ่งกลางน้ำเงินถึงขาว, สี่เหลี่ยมผืนผ้า
+fill.path.shape	กึ่งกลางน้ำเงินถึงขาว, รูปร่าง
+pptx.chrome.clear-all-formatting	ล้างการจัดรูปแบบทั้งหมด (⌘\)
+pptx.chrome.name-sec-s	{name} · {sec} วินาที
+pptx.chrome.count-shapes-selected	เลือกรูปร่าง {count} รูปร่างแล้ว
+pptx.chrome.pattern-preset	ลวดลาย ({preset})
+pptx.chrome.slide-index	สไลด์ {index}
+pptx.grid-view.slide-n	สไลด์ {n}
+pptx.timing-panel.transition-timing-slide-index	การจับเวลาการเปลี่ยนสไลด์ของสไลด์ {index}
+pptx.copy-slide	คัดลอกสไลด์
+pptx.cut-slide	ตัดสไลด์
+pptx.paste-slide	วางสไลด์
+xlsx.new-note	บันทึกใหม่
+xlsx.note-edit	แก้ไขบันทึก
+xlsx.note-delete	ลบบันทึก
+xlsx.clear-comments	ล้างความคิดเห็นและบันทึก
+pptx.animation.preview	ตัวอย่าง
+pptx.animation.play-all	เล่นทั้งหมด
+pptx.animation.entrance	การเข้า
+pptx.animation.emphasis	การเน้น
+pptx.animation.exit	การออก
+pptx.animation.in.appear	ปรากฏ
+pptx.animation.in.fade	จาง
+pptx.animation.in.fly-bottom	บินเข้า (จากด้านล่าง)
+pptx.animation.in.fly-left	บินเข้า (จากซ้าย)
+pptx.animation.in.fly-right	บินเข้า (จากขวา)
+pptx.animation.in.fly-top	บินเข้า (จากด้านบน)
+pptx.animation.in.float	ลอยเข้า
+pptx.animation.in.float-down	ลอยเข้า (ลง)
+pptx.animation.in.wipe	กวาด
+pptx.animation.in.wipe-bottom	กวาด (จากด้านล่าง)
+pptx.animation.in.wipe-left	กวาด (จากซ้าย)
+pptx.animation.in.wipe-right	กวาด (จากขวา)
+pptx.animation.in.wipe-top	กวาด (จากด้านบน)
+pptx.animation.in.zoom	ซูม
+pptx.animation.in.replay	เล่นซ้ำ
+pptx.animation.em.spin	หมุน
+pptx.animation.em.grow	ขยาย/ย่อ
+pptx.animation.out.disappear	หายไป
+pptx.animation.out.fade	จาง
+pptx.animation.out.fly-bottom	บินออก (ไปด้านล่าง)
+pptx.animation.out.fly-left	บินออก (ไปทางซ้าย)
+pptx.animation.out.fly-right	บินออก (ไปทางขวา)
+pptx.animation.out.fly-top	บินออก (ไปด้านบน)
+pptx.animation.out.float	ลอยออก
+pptx.animation.out.float-up	ลอยออก (ขึ้น)
+pptx.animation.out.wipe	กวาด
+pptx.animation.out.wipe-bottom	กวาด (ไปด้านล่าง)
+pptx.animation.out.wipe-left	กวาด (ไปทางซ้าย)
+pptx.animation.out.wipe-right	กวาด (ไปทางขวา)
+pptx.animation.out.wipe-top	กวาด (ไปด้านบน)
+pptx.animation.out.zoom	ซูม
+pptx.animation.out.rewind	ย้อนกลับ
+pptx.animation.start	เริ่ม
+pptx.animation.start.click	เมื่อคลิก
+pptx.animation.start.with	พร้อมกับก่อนหน้า
+pptx.animation.start.after	หลังก่อนหน้า
+pptx.animation.duration	ระยะเวลา
+pptx.animation.duration.500	0.5 วินาที
+pptx.animation.duration.1000	1 วินาที
+pptx.animation.duration.2000	2 วินาที
+pptx.animation.delay	หน่วงเวลา
+pptx.animation.delay.0	ไม่มี
+pptx.animation.delay.500	0.5 วินาที
+pptx.animation.delay.1000	1 วินาที
+pptx.animation.delay.2000	2 วินาที
+pptx.animation.repeat	ทำซ้ำ
+pptx.animation.repeat.none	ไม่มี
+pptx.animation.repeat.2	2
+pptx.animation.repeat.3	3
+pptx.animation.repeat.4	4
+pptx.animation.repeat.5	5
+pptx.animation.repeat.10	10
+pptx.animation.repeat.until-click	จนถึงการคลิกครั้งถัดไป
+pptx.animation.repeat.until-end	จนถึงสิ้นสุดสไลด์
+pptx.animation.autoreverse	ย้อนกลับอัตโนมัติ
+pptx.animation.rewind	ย้อนกลับเมื่อเล่นเสร็จ
+pptx.animation.smooth	ราบเรียบ
+pptx.animation.smooth.none	ไม่มี (เชิงเส้น)
+pptx.animation.smooth.start	เริ่มราบเรียบ (50%)
+pptx.animation.smooth.end	จบราบเรียบ (50%)
+pptx.animation.smooth.both	ทั้งสอง (เริ่มและจบ)
+pptx.animation.smooth-start	เริ่มราบเรียบ
+pptx.animation.smooth-end	จบราบเรียบ
+pptx.animation.after	หลังแอนิเมชัน
+pptx.animation.after.hold	แสดงต่อไป
+pptx.animation.after.hide	ซ่อนหลังแอนิเมชัน
+pptx.animation.after.dim	ทำให้จางด้วยสี
+pptx.animation.after.hide-next	ซ่อนเมื่อคลิกครั้งถัดไป
+pptx.animation.remove	ลบแอนิเมชัน
+pptx.animation.order.earlier	เลื่อนให้เร็วขึ้น
+pptx.animation.order.later	เลื่อนให้ช้าลง
+pptx.animation.trigger	ทริกเกอร์
+pptx.animation.trigger.click	เมื่อคลิก
+pptx.animation.trigger.bookmark	เมื่อบุ๊กมาร์ก
+pptx.animation.trigger.none	ไม่มี
+pptx.chrome.change-shape	เปลี่ยนรูปร่าง
+pptx.paste-slide-keep	วางสไลด์ (คงการจัดรูปแบบต้นทาง)
+table.distribute-rows	กระจายแถว
+table.distribute-columns	กระจายคอลัมน์
+background.apply-all	ใช้กับทั้งหมด
+pptx.header-footer	ส่วนหัวและส่วนท้าย…
+pptx.header-footer.slide-number	หมายเลขสไลด์
+pptx.header-footer.don-t-show-title-slide	ไม่แสดงบนสไลด์หัวเรื่อง
+pptx.notes-marks-panel.apply-all	ใช้กับทั้งหมด
+pptx.animation.add	เพิ่มแอนิเมชัน
+pptx.animation.pane	บานหน้าต่างแอนิเมชัน
+pptx.animation.path	เส้นทางการเคลื่อนไหว
+pptx.animation.path.down	เส้น (ลง)
+pptx.animation.path.left	เส้น (ซ้าย)
+pptx.animation.path.right	เส้น (ขวา)
+pptx.animation.path.up	เส้น (ขึ้น)
+pptx.animation.other	เอฟเฟกต์อื่น
+pptx.animation.options-dialog	ตัวเลือกเอฟเฟกต์…
+pptx.animation.panel.effect	เอฟเฟกต์
+pptx.animation.panel.timing	การจับเวลา
+pptx.menu.animation	แอนิเมชัน
+pptx.animation-ui.there-no-animations-slide	ไม่มีแอนิเมชันในสไลด์นี้
+pptx.selection-pane.shape-n	รูปร่าง {n}
+pptx.animation-ui.animation-pane	บานหน้าต่างแอนิเมชัน
+pptx.chart-data.cannot-open-chart-data	เปิดข้อมูลแผนภูมิไม่ได้
+pptx.chart-data.cannot-apply-chart-data	ใช้ข้อมูลแผนภูมิไม่ได้
+pptx.selection-pane	บานหน้าต่างการเลือก
+pptx.selection-pane.hide	ซ่อน
+pptx.selection-pane.rename	เปลี่ยนชื่อ
+pptx.selection-pane.show-all	แสดงทั้งหมด
+pptx.selection-pane.hide-all	ซ่อนทั้งหมด
+pptx.selection-pane.selection-pane	บานหน้าต่างการเลือก
+pptx.selection-pane.no-shapes-slide	ไม่มีรูปร่างในสไลด์นี้
+align.distributed	กระจายเท่ากัน
+background.hide-graphics	ซ่อนกราฟิกพื้นหลัง
+pptx.notes-marks-panel.update-automatically	อัปเดตอัตโนมัติ
+pptx.link	ลิงก์…
+pptx.links.links-text-table-cells-not	ยังไม่รองรับลิงก์ในข้อความในเซลล์ตาราง
+pptx.links.web-page-file	หน้าเว็บหรือไฟล์
+pptx.links.place-document	วางในเอกสารนี้
+pptx.links.address	ที่อยู่
+pptx.links.first-slide	สไลด์แรก
+pptx.links.last-slide	สไลด์สุดท้าย
+pptx.links.previous-slide	สไลด์ก่อนหน้า
+pptx.links.last-slide-viewed	สไลด์ที่ดูล่าสุด
+pptx.links.end-show	จบการนำเสนอ
+pptx.links.remove-link	ลบลิงก์
+pptx.links.hyperlink	ไฮเพอร์ลิงก์
+pptx.slide-size.landscape	แนวสไลด์: แนวนอน
+pptx.slide-size.portrait	แนวสไลด์: แนวตั้ง
+pptx.size-panel.keep	คงไว้
+pptx.size-panel.maximize	ขยายให้สุด
+pptx.size-panel.ensure-fit	ปรับให้พอดี
+pptx.size-panel.shapes-scaled-fill-new-size	รูปร่างถูกปรับขนาดเพื่อให้เต็มขนาดใหม่
+pptx.size-panel.shapes-scaled-fit-new-size	รูปร่างถูกปรับขนาดให้พอดีกับขนาดใหม่
+pptx.theme-colors	สีและแบบอักษรของธีม…
+pptx.theme.palette	จานสีธีม
+pptx.theme.palette-selected	ใช้สีธีมกับสไลด์ที่เลือก
+pptx.theme.palette.office	Office (มาตรฐาน)
+pptx.theme.palette.office_2013_2022	Office 2013 - 2022
+pptx.theme.palette.aspect	Aspect
+pptx.theme.palette.apex	Apex
+pptx.theme.palette.slate	Slate
+pptx.theme.palette.median	Median
+pptx.theme.palette.orient	Orient
+pptx.theme.palette.blue	น้ำเงิน II
+pptx.theme.save-theme	บันทึกธีมปัจจุบัน...
+pptx.theme.effects	เอฟเฟกต์ธีม
+pptx.theme.effects.office	Office (มาตรฐาน)
+pptx.theme.effects.office-2007-2010	Office 2007 - 2010
+pptx.theme.effects.metro	Metro
+pptx.theme.effects.aspect	Aspect
+pptx.theme.effects.apex	Apex
+pptx.theme.effects.slate	Slate
+pptx.theme.effects.median	Median
+pptx.theme.effects.glossy	Glossy
+pptx.theme.effects.bubbles	Bubbles
+pptx.theme.effects.shadow	เงา
+pptx.theme-panel.file-has-no-theme-colors	ไฟล์นี้ไม่มีสีของธีม
+pptx.theme-panel.enter-colors-rrggbb	ป้อนสีเป็น #RRGGBB
+pptx.theme-panel.text-background-dark-1	ข้อความ/พื้นหลัง - เข้ม 1
+pptx.theme-panel.text-background-light-1	ข้อความ/พื้นหลัง - อ่อน 1
+pptx.theme-panel.text-background-dark-2	ข้อความ/พื้นหลัง - เข้ม 2
+pptx.theme-panel.text-background-light-2	ข้อความ/พื้นหลัง - อ่อน 2
+pptx.theme-panel.followed-hyperlink	ไฮเพอร์ลิงก์ที่เปิดแล้ว
+pptx.theme-panel.heading-font-latin	แบบอักษรหัวเรื่อง (ละติน)
+pptx.theme-panel.heading-font-east-asian	แบบอักษรหัวเรื่อง (เอเชียตะวันออก)
+pptx.theme-panel.body-font-latin	แบบอักษรเนื้อหา (ละติน)
+pptx.theme-panel.body-font-east-asian	แบบอักษรเนื้อหา (เอเชียตะวันออก)
+pptx.theme-panel.theme-colors-fonts	สีและแบบอักษรของธีม
+chart.type.column	คอลัมน์จัดกลุ่ม
+chart.type.column-stacked	คอลัมน์ซ้อน
+chart.type.column-percent	คอลัมน์ซ้อน 100%
+chart.type.bar	แท่งจัดกลุ่ม
+chart.type.bar-stacked	แท่งซ้อน
+chart.type.bar-percent	แท่งซ้อน 100%
+chart.type.line	เส้น
+chart.type.area	พื้นที่
+chart.type.area-stacked	พื้นที่ซ้อน
+chart.type.pie	พาย
+chart.type.doughnut	โดนัท
+chart.type.scatter	กระจาย
+chart.type.scatter-smooth	กระจายพร้อมเส้นโค้งเรียบ
+chart.type.bubble	ฟอง
+pptx.chrome.chart-type	ประเภทแผนภูมิ
+pptx.chrome.change-chart-type	เปลี่ยนประเภทแผนภูมิ
+pptx.chart-panel.type-combo-chart-cannot-changed	เปลี่ยนประเภทของแผนภูมิผสมไม่ได้
+pptx.chart-panel.chart-type-cannot-changed	เปลี่ยนประเภทแผนภูมินี้ไม่ได้
+pptx.misc.cannot-convert-between-axis-charts	แปลงระหว่างแผนภูมิแกนและแผนภูมิพายไม่ได้
+pptx.chart-panel.cannot-convert-between-charts	แปลงระหว่างแผนภูมิประเภทต่างกันไม่ได้
+pptx.chrome.slice-angle	มุมชิ้น
+pptx.chrome.angle-first-slice	มุมของชิ้นแรก
+pptx.chrome.hole-size	ขนาดรู
+pptx.chrome.doughnut-hole-size	ขนาดรูโดนัท
+pptx.chrome.bubble-size	ขนาดฟอง
+pptx.chrome.bubble-size-scale	ขนาดฟอง (มาตราส่วน)
+pptx.chrome.smooth-lines	เส้นโค้งเรียบ
+pptx.clips.cannot-played-here	เล่นที่นี่ไม่ได้
+pptx.clips.file-cannot-inserted	แทรกไฟล์นี้ไม่ได้
+pptx.clips.web-format-unsupported	ไม่รองรับรูปแบบไฟล์นี้ โปรดใช้เวอร์ชันเดสก์ท็อปของ ibisOffice
+pptx.clips.web-playback-failed	เบราว์เซอร์เล่นไม่ได้ ({reason})
+pptx.misc.play	เล่น
+pptx.slideshow.swap-displays	สลับจอแสดงผล
+bullet.type.disc	จุดทึบ
+bullet.type.circle	วงกลม
+bullet.type.square	สี่เหลี่ยมจัตุรัส
+bullet.type.box	กล่อง
+bullet.type.diamond	ข้าวหลามตัด
+bullet.type.arrow	ลูกศร
+bullet.type.dash	ขีด
+bullet.type.star	ดาว
+bullet.type.starOutline	ดาวโครงร่าง
+bullet.type.checkHeavy	เครื่องหมายถูกหนา
+bullet.type.fourDiamonds	ข้าวหลามตัด 4 อัน
+bullet.type.sparkle	ประกาย
+bullet.type.arrowRight	ลูกศรชี้ขวา
+bullet.type.diamondOutline	ข้าวหลามตัดโครงร่าง
+bullet.type.check	เครื่องหมายถูก
+number.type.arabicPeriod	1. 2. 3.
+number.type.arabicParenR	1) 2) 3)
+number.type.alphaLcPeriod	a. b. c.
+number.type.alphaUcPeriod	A. B. C.
+number.type.alphaLcParenR	a) b) c)
+number.type.romanLcPeriod	i. ii. iii.
+number.type.romanUcPeriod	I. II. III.
+pptx.numbering.start-at	เริ่มที่
+pptx.numbering.start-at-1	เริ่มที่ 1
+pptx.numbering.start-at-2	เริ่มที่ 2
+pptx.numbering.start-at-3	เริ่มที่ 3
+pptx.numbering.start-at-4	เริ่มที่ 4
+pptx.numbering.start-at-5	เริ่มที่ 5
+pptx.numbering.start-at-10	เริ่มที่ 10
+pptx.numbering.options	ตัวเลือกสัญลักษณ์แสดงหัวข้อย่อยและการใส่หมายเลข...
+pptx.index-fields.bullets	สัญลักษณ์แสดงหัวข้อย่อย
+pptx.chrome.bullet-symbol	สัญลักษณ์หัวข้อย่อย
+pptx.chrome.numbering	การใส่หมายเลข
+pptx.chrome.numbering-style	รูปแบบการใส่หมายเลข
+pptx.size-panel.first-slide-number	หมายเลขสไลด์แรก
+pptx.size-panel.enter-whole-number-0-9999	ป้อนจำนวนเต็มตั้งแต่ 0 ถึง 9999 สำหรับหมายเลขสไลด์แรก
+pptx.action-buttons	ปุ่มการทำงาน
+pptx.action.previous	ย้อนกลับหรือก่อนหน้า
+pptx.action.next	ไปข้างหน้าหรือถัดไป
+pptx.action.first	จุดเริ่มต้น
+pptx.action.last	จุดสิ้นสุด
+pptx.action.home	หน้าแรก
+pptx.action.return	กลับ
+pptx.action.help	ความช่วยเหลือ
+pptx.action.information	ข้อมูล
+pptx.action.document	เอกสาร
+pptx.action.sound	เสียง
+pptx.action.movie	ภาพยนตร์
+pptx.action.blank	กำหนดเอง
+pptx.frame-panel.lock-aspect-ratio	ล็อกอัตราส่วนภาพ
+pptx.default-shape	ตั้งเป็นรูปร่างเริ่มต้น (เส้น)
+pptx.editing.set-default-shape-line	ตั้งเป็นรูปร่างเริ่มต้น (เส้น)
+pptx.export-slide-png	ส่งออกสไลด์ปัจจุบันเป็นรูปภาพ…
+pptx.export-all-slides-png	ส่งออกสไลด์ทั้งหมดเป็นรูปภาพ…
+pptx.export-gif	ส่งออกเป็น GIF แบบเคลื่อนไหว…
+pptx.export-ppsx	การนำเสนอ PowerPoint (.ppsx)
+pptx.export-potx	เทมเพลต PowerPoint (.potx)
+pptx.export-thmx	ธีม Office (.thmx)
+pptx.new-from-template	สร้างใหม่จากเทมเพลต...
+pptx.outline-view	มุมมองโครงร่าง
+pptx.notes-page-view	หน้าบันทึกย่อ
+pptx.thumbnails-view	ภาพขนาดย่อ
+pptx.outline.untitled	(สไลด์ไม่มีชื่อ)
+pptx.replace-fonts	แทนที่แบบอักษร…
+pptx.replace-fonts.with	ด้วย
+pptx.replace-fonts.replace	แทนที่ด้วย
+pptx.replace-fonts.fonts-used-presentation	แบบอักษรที่ใช้ในงานนำเสนอ
+pptx.replace-fonts.replaced-fonts-n-location-s	แทนที่แบบอักษรใน {n} ตำแหน่งแล้ว
+pptx.replace-fonts.font-replace-was-not-found	ไม่พบแบบอักษรที่จะแทนที่
+pptx.table-style-options	ตัวเลือกสไตล์ตาราง
+pptx.table-style	สไตล์ตาราง
+pptx.table-style.none	ไม่มีสไตล์
+pptx.table-style.grid	กริดตาราง
+pptx.table-style.medium2-accent1	สไตล์ปานกลาง 2 - เน้น 1
+pptx.table-style.medium1	สไตล์ปานกลาง 1
+pptx.table-style.medium1-accent1	สไตล์ปานกลาง 1 - เน้น 1
+pptx.table-style.light1	สไตล์อ่อน 1
+pptx.table-style.light1-accent1	สไตล์อ่อน 1 - เน้น 1
+pptx.table-style.dark1	สไตล์เข้ม 1
+pptx.table-style.dark1-accent1	สไตล์เข้ม 1 - เน้น 1
+transition.effect-options	ตัวเลือกเอฟเฟกต์
+transition.dir.down	จากด้านล่าง
+transition.dir.left	จากซ้าย
+transition.dir.right	จากขวา
+transition.dir.up	จากด้านบน
+transition.dir.split-in	แนวตั้งเข้า
+transition.dir.split-out	แนวตั้งออก
+transition.dir.horz-in	แนวนอนเข้า
+transition.dir.horz-out	แนวนอนออก
+transition.dir.horz	แนวนอน
+transition.dir.vert	แนวตั้ง
+transition.dir.in	เข้า
+transition.dir.out	ออก
+transition.dir.spokes-1	1 ซี่
+transition.dir.spokes-2	2 ซี่
+transition.dir.spokes-3	3 ซี่
+transition.dir.spokes-4	4 ซี่
+transition.dir.spokes-8	8 ซี่
+pptx.show-settings-actions	การป้อนการตั้งค่าการนำเสนอสไลด์
+pptx.show-settings.apply	ใช้
+pptx.show-settings.cancel	ยกเลิก
+pptx.show-panel.set-up-slide-show	ตั้งค่าการนำเสนอสไลด์
+pptx.show.type	ประเภทการนำเสนอ
+pptx.show-panel.presented-speaker-full-screen	● นำเสนอโดยผู้บรรยาย (เต็มหน้าจอ)
+pptx.show-panel.presented-speaker-full-screen-2	นำเสนอโดยผู้บรรยาย (เต็มหน้าจอ)
+pptx.show-panel.browsed-individual-window	● ดูโดยบุคคล (หน้าต่าง)
+pptx.show-panel.browsed-individual-window-2	ดูโดยบุคคล (หน้าต่าง)
+pptx.show-panel.browsed-kiosk-full-screen	● ดูที่คีออสก์ (เต็มหน้าจอ)
+pptx.show-panel.browsed-kiosk-full-screen-2	ดูที่คีออสก์ (เต็มหน้าจอ)
+pptx.show-panel.show-slides	แสดงสไลด์
+pptx.show-panel.all	● ทั้งหมด
+pptx.show-panel.all-2	ทั้งหมด
+pptx.show-panel.from	● จาก
+pptx.show-panel.from-2	จาก
+pptx.animation-ui.from	จาก
+pptx.show-panel.to	ถึง
+pptx.show-panel.show-options	ตัวเลือกการแสดง
+pptx.show-panel.loop-continuously-until-esc	☑ วนซ้ำต่อเนื่องจนกว่าจะกด 'Esc'
+pptx.show-panel.loop-continuously-until-esc-2	วนซ้ำต่อเนื่องจนกว่าจะกด 'Esc'
+pptx.show-panel.show-without-animation	☑ แสดงโดยไม่มีแอนิเมชัน
+pptx.show-panel.show-without-animation-2	แสดงโดยไม่มีแอนิเมชัน
+pptx.show-panel.show-without-narration	☑ แสดงโดยไม่มีการบรรยาย
+pptx.show-panel.show-without-narration-2	แสดงโดยไม่มีการบรรยาย
+pptx.show-panel.use-timings	☑ ใช้การจับเวลา
+pptx.show-panel.use-timings-2	ใช้การจับเวลา
+pptx.show-panel.please-enter-valid-slide-number	โปรดป้อนหมายเลขสไลด์ที่ถูกต้อง (1 ขึ้นไป)
+pptx.misc.pause	หยุดชั่วคราว
+pptx.slideshow.reset	รีเซ็ต
+pptx.animation.options	ตัวเลือกเอฟเฟกต์
+pptx.animation.options.tooltip	ตัวเลือกเอฟเฟกต์
+pptx.animation.painter	ตัวคัดลอกแอนิเมชัน
+pptx.animation.painter.tooltip	ตัวคัดลอกแอนิเมชัน (คัดลอกและวางแอนิเมชัน)
+pptx.animation.opt.fly-bottom	จากด้านล่าง
+pptx.animation.opt.fly-left	จากซ้าย
+pptx.animation.opt.fly-right	จากขวา
+pptx.animation.opt.fly-top	จากด้านบน
+pptx.animation.opt.float-up	ลอยขึ้น
+pptx.animation.opt.float-down	ลอยลง
+pptx.animation.opt.wipe-bottom	จากด้านล่าง
+pptx.animation.opt.wipe-left	จากซ้าย
+pptx.animation.opt.wipe-right	จากขวา
+pptx.animation.opt.wipe-top	จากด้านบน
+pptx.animation.opt.spin-360-cw	360° ตามเข็มนาฬิกา
+pptx.animation.opt.spin-360-ccw	360° ทวนเข็มนาฬิกา
+pptx.animation.opt.spin-180	หมุนครึ่งรอบ (180°)
+pptx.animation.opt.spin-720	หมุนสองรอบ (720°)
+pptx.animation.opt.scale-150	ใหญ่ขึ้น (150%)
+pptx.animation.opt.scale-200	2 เท่า (200%)
+pptx.animation.opt.scale-50	เล็กลง (50%)
+pptx.animation.opt.scale-25	เล็กมาก (25%)
+pptx.animation.opt.path-down	ลง
+pptx.animation.opt.path-left	ซ้าย
+pptx.animation.opt.path-right	ขวา
+pptx.animation.opt.path-up	ขึ้น
+pptx.alt-text	ข้อความแสดงแทน…
+pptx.alt-text.title	ชื่อเรื่อง
+pptx.alt-text.description	คำอธิบาย
+pptx.alt-text.hint	ป้อนคำอธิบายรูปภาพหรือรูปร่างเพื่อให้โปรแกรมอ่านหน้าจออ่าน
+pptx.alt-text.decorative	ทำเครื่องหมายเป็นภาพตกแต่ง
+pptx.alt-text.decorative.hint	ออบเจ็กต์ตกแต่งไม่ต้องมีคำอธิบาย และโปรแกรมอ่านหน้าจอจะข้ามไป
+pptx.alt-text.apply	ใช้
+pptx.misc.laser-pointer	ตัวชี้เลเซอร์
+pptx.misc.pen	ปากกา
+pptx.misc.highlighter	ปากกาไฮไลท์
+pptx.misc.eraser	ยางลบ
+pptx.misc.clear-all-ink-slide	ล้างหมึกทั้งหมดในสไลด์
+pptx.slideshow.see-all-slides	ดูสไลด์ทั้งหมด
+pptx.misc.see-all-slides	ดูสไลด์ทั้งหมด
+pptx.grid-view.slide-sorter	ตัวจัดเรียงสไลด์
+pptx.grid-view.n-slides	{n} สไลด์
+pptx.gridlines	เส้นตาราง
+pptx.guides	แนวนำทาง
+pptx.snap-to-grid	เกาะตามตาราง
+pptx.snap-to-shape	เกาะตามรูปร่าง
+pptx.animation.copy	ตัวคัดลอกแอนิเมชัน (คัดลอก)
+pptx.animation.paste	ตัวคัดลอกแอนิเมชัน (วาง)
+pptx.animation.copied	คัดลอกตัวคัดลอกแอนิเมชันแล้ว
+pptx.animation.pasted	วางตัวคัดลอกแอนิเมชันแล้ว
+pptx.mark-as-final	ทำเครื่องหมายว่าเป็นฉบับสุดท้าย
+pptx.read-only-recommended	แนะนำให้อ่านอย่างเดียว
+pptx.infobar.final.title	ทำเครื่องหมายเป็นฉบับสุดท้ายแล้ว
+pptx.infobar.final.message	ผู้เขียนทำเครื่องหมายงานนำเสนอนี้เป็นฉบับสุดท้ายเพื่อไม่ให้แก้ไข
+pptx.infobar.final.edit-anyway	แก้ไขต่อไป
+pptx.infobar.legacy.title	[โหมดความเข้ากันได้] (PowerPoint 97-2003)
+pptx.infobar.legacy.message	งานนำเสนอนี้เปิดในรูปแบบเก่า (โหมดความเข้ากันได้) แปลงเป็นรูปแบบปัจจุบันเพื่อใช้คุณสมบัติใหม่ทั้งหมด
+pptx.infobar.legacy.convert	แปลงเป็นรูปแบบล่าสุด
+pptx.infobar.readonly.title	แนะนำให้อ่านอย่างเดียว
+pptx.infobar.readonly.message	ผู้เขียนขอให้เปิดงานนำเสนอนี้แบบอ่านอย่างเดียว เว้นแต่คุณต้องแก้ไข
+pptx.infobar.readonly.enable-editing	เปิดใช้การแก้ไข
+pptx.properties-panel.presentation-properties	คุณสมบัติงานนำเสนอ
+pptx.properties-panel.slides	สไลด์
+pptx.properties-panel.shapes	รูปร่าง
+pptx.properties-panel.notes	บันทึกย่อ
+pptx.properties-panel.sections	ส่วน
+pptx.properties-panel.custom-properties	คุณสมบัติกำหนดเอง
+pptx.properties-panel.created	สร้างเมื่อ
+pptx.properties-panel.modified	แก้ไขเมื่อ
+pptx.properties-panel.author	ผู้เขียน
+pptx.properties-panel.subject	หัวเรื่อง
+pptx.properties-panel.fonts-section	แบบอักษร
+pptx.properties-panel.embed-fonts	ฝังแบบอักษรในไฟล์
+pptx.inspect-document	ตรวจสอบงานนำเสนอ…
+pptx.inspect-panel.inspect-presentation	ตรวจสอบงานนำเสนอ
+pptx.inspect-panel.inspect-presentation-personal	ตรวจสอบงานนำเสนอหาข้อมูลส่วนบุคคลและเนื้อหาที่ซ่อน แล้วลบออก
+pptx.inspect-panel.document-properties-personal	คุณสมบัติเอกสารและข้อมูลส่วนบุคคล
+pptx.inspect-panel.removed-document-properties	ลบคุณสมบัติเอกสารและข้อมูลส่วนบุคคลแล้ว
+pptx.inspect-panel.no-document-properties-personal	ไม่พบคุณสมบัติเอกสารหรือข้อมูลส่วนบุคคล
+pptx.inspect-panel.removed-all-comments	ลบความคิดเห็นทั้งหมดแล้ว
+pptx.inspect-panel.no-comments-were-found	ไม่พบความคิดเห็น
+pptx.inspect-panel.presentation-notes	บันทึกย่อของงานนำเสนอ
+pptx.inspect-panel.removed-all-presentation-notes	ลบบันทึกย่อของงานนำเสนอทั้งหมดแล้ว
+pptx.inspect-panel.no-presentation-notes-were-found	ไม่พบบันทึกย่อของงานนำเสนอ
+pptx.inspect-panel.hidden-slides	สไลด์ที่ซ่อน
+pptx.inspect-panel.removed-hidden-slides	ลบสไลด์ที่ซ่อนแล้ว
+pptx.inspect-panel.no-hidden-slides-were-found	ไม่พบสไลด์ที่ซ่อน
+pptx.inspect-panel.off-slide-content	เนื้อหานอกสไลด์
+pptx.inspect-panel.removed-off-slide-content	ลบเนื้อหานอกสไลด์แล้ว
+pptx.inspect-panel.no-off-slide-objects-were	ไม่พบออบเจ็กต์นอกสไลด์
+pptx.inspect.remove-all	ลบทั้งหมด
+pptx.inspect-panel.reinspect	ตรวจสอบอีกครั้ง
+pptx.inspect-panel.reinspection-complete	ตรวจสอบอีกครั้งเสร็จแล้ว
+pptx.accessibility-panel.accessibility	การช่วยการเข้าถึง
+pptx.accessibility-panel.check-presentation-accessibility	ตรวจสอบงานนำเสนอหาปัญหาด้านการช่วยการเข้าถึง เพื่อให้ทุกคนอ่านได้ง่าย
+pptx.accessibility-panel.no-accessibility-issues-found	ไม่พบปัญหาด้านการช่วยการเข้าถึง
+pptx.accessibility-panel.all-images-have-alternative-text	รูปภาพทั้งหมดมีข้อความทางเลือก ตารางมีแถวหัวตาราง และสไลด์มีชื่อเรื่อง
+pptx.slide.add-hidden-title	เพิ่มชื่อเรื่องสไลด์ที่ซ่อน
+pptx.accessibility-panel.add-hidden-title	เพิ่มชื่อเรื่องที่ซ่อน
+pptx.links.screentip	คำแนะนำหน้าจอ
+pptx.links.screentip-text	ข้อความคำแนะนำหน้าจอ
+pptx.reading-order	ลำดับการอ่าน
+pptx.reading-order-pane.reading-order	ลำดับการอ่าน
+pptx.reading-order-pane.order-which-objects-will-read	ลำดับที่โปรแกรมอ่านหน้าจออ่านออบเจ็กต์ จากบนลงล่าง
+pptx.reading-order-pane.decorative-skipped	ภาพตกแต่ง (ข้าม)
+pptx.reading-order-pane.move-up-read-earlier	เลื่อนขึ้น (อ่านก่อน)
+pptx.reading-order-pane.move-down-read-later	เลื่อนลง (อ่านทีหลัง)
+pptx.reading-order-pane.auto-order-top-bottom	เรียงอัตโนมัติ (บนลงล่าง)
+pptx.reading-order-pane.automatically-orders-reading-order	เรียงลำดับการอ่านอัตโนมัติ โดยชื่อเรื่องอยู่ก่อน แล้วตามตำแหน่งบนสไลด์
+pptx.reading-order-pane.selection-pane	บานหน้าต่างการเลือก…
+pptx.reading-order-pane.open-selection-pane-manage-z	เปิดบานหน้าต่างการเลือกเพื่อจัดการลำดับซ้อนและการมองเห็น
+pptx.accessibility-panel.check-reading-order	ตรวจสอบลำดับการอ่าน
+pptx.accessibility-panel.check-reading-order-pane-ensure	ตรวจสอบบานหน้าต่างลำดับการอ่าน เพื่อให้ออบเจ็กต์ถูกนำเสนอตามลำดับที่สมเหตุสมผลสำหรับโปรแกรมอ่านหน้าจอ
+pptx.proofing-language	ภาษาสำหรับการตรวจทาน
+pptx.proofing-lang.ja-JP	ญี่ปุ่น
+pptx.proofing-lang.en-US	อังกฤษ (สหรัฐอเมริกา)
+pptx.proofing-lang.en-GB	อังกฤษ (สหราชอาณาจักร)
+pptx.proofing-lang.zh-CN	จีน (ตัวย่อ)
+pptx.proofing-lang.zh-TW	จีน (ตัวเต็ม)
+pptx.proofing-lang.fr-FR	ฝรั่งเศส
+pptx.proofing-lang.de-DE	เยอรมัน
+pptx.proofing-lang.es-ES	สเปน
+pptx.proofing-lang.ko-KR	เกาหลี
+pptx.proofing-lang.it-IT	อิตาลี
+pptx.proofing-lang.none	ไม่ตรวจสอบภาษา
+transition.sound	เสียง
+transition.sound.none	[ไม่มีเสียง]
+transition.sound.applause	เสียงปรบมือ
+transition.sound.arrow	ลูกศร
+transition.sound.bomb	ระเบิด
+transition.sound.breeze	สายลม
+transition.sound.camera	กล้อง
+transition.sound.cash-register	เครื่องคิดเงิน
+transition.sound.chime	เสียงระฆัง
+transition.sound.click	คลิก
+transition.sound.coin	เหรียญ
+transition.sound.drum-roll	กลองรัว
+transition.sound.explosion	การระเบิด
+transition.sound.hammer	ค้อน
+transition.sound.laser	เลเซอร์
+transition.sound.push	ดัน
+transition.sound.suction	การดูด
+transition.sound.typewriter	เครื่องพิมพ์ดีด
+transition.sound.voltage	ไฟฟ้า
+transition.sound.wind	ลม
+transition.sound.stop	[หยุดเสียงก่อนหน้า]
+transition.sound.loop	วนซ้ำจนถึงเสียงถัดไป
+pptx.chrome.transition-effect-options	ตัวเลือกเอฟเฟกต์การเปลี่ยนสไลด์
+pptx.chrome.effect-options	ตัวเลือกเอฟเฟกต์
+pptx.chrome.transition-sound	เสียงการเปลี่ยนสไลด์
+pptx.editing.sound	เสียง
+pptx.chrome.picture-color	สีของรูปภาพ
+pptx.chrome.brightness-contrast	ความสว่างและคอนทราสต์
+pptx.chrome.artistic-effects	เอฟเฟกต์ศิลปะ
+pptx.custom-format.borders	เส้นขอบ
+pptx.chrome.table-styles	สไตล์ตาราง
+pptx.chrome.table-style-options	ตัวเลือกสไตล์ตาราง
+pptx.clip.playback	การเล่น
+pptx.clip.play	เล่น/หยุดชั่วคราว
+pptx.clip.bar.play	เล่น
+pptx.clip.bar.pause	หยุดชั่วคราว
+pptx.clip.bar.seek	ค้นหาตำแหน่ง
+pptx.clip.bar.back	กลับไปจุดเริ่มต้น
+pptx.clip.bar.mute	ปิดเสียง
+pptx.clip.bar.unmute	เปิดเสียง
+pptx.clip.bar.volume	ระดับเสียง
+pptx.clip.bar.time	{current} / {total}
+pptx.clip.start	เริ่ม
+pptx.clip.start.on-click	เมื่อคลิก
+pptx.clip.start.auto	อัตโนมัติ
+pptx.clip.volume	ระดับเสียง
+pptx.clip.volume.high	สูง
+pptx.clip.volume.medium	กลาง
+pptx.clip.volume.low	ต่ำ
+pptx.clip.volume.mute	ปิดเสียง
+pptx.clip.loop	วนซ้ำจนกว่าจะหยุด
+pptx.clip.rewind	ย้อนกลับหลังเล่น
+pptx.clip.fullscreen	เล่นเต็มหน้าจอ
+pptx.clip.hide-stopped	ซ่อนขณะไม่ได้เล่น
+pptx.clip.hide-show	ซ่อนระหว่างการนำเสนอ
+pptx.clip.play-across	เล่นข้ามสไลด์
+pptx.clip.background	เล่นในพื้นหลัง
+pptx.clip.poster	เฟรมโปสเตอร์
+pptx.clip.poster.from-file	รูปภาพจากไฟล์...
+pptx.clip.poster.reset	รีเซ็ต
+pptx.clip.trim	ตัด
+pptx.clip.trim.none	ไม่ตัด
+pptx.clip.trim.start-1s	ตัด 1 วินาทีแรก
+pptx.clip.trim.start-2s	ตัด 2 วินาทีแรก
+pptx.clip.trim.start-5s	ตัด 5 วินาทีแรก
+pptx.clip.trim.first-5s	เฉพาะ 5 วินาทีแรก
+pptx.clip.trim.first-10s	เฉพาะ 10 วินาทีแรก
+pptx.clip.fade	จาง
+pptx.clip.fade-in	จางเข้า
+pptx.clip.fade-out	จางออก
+pptx.clip.fade.none	ไม่มี
+pptx.clip.fade.05s	0.5 วินาที
+pptx.clip.fade.1s	1.0 วินาที
+pptx.clip.fade.2s	2.0 วินาที
+pptx.clip.bookmarks	บุ๊กมาร์ก
+pptx.clip.bookmark.add	เพิ่มบุ๊กมาร์ก
+pptx.clip.bookmark.clear	ล้างบุ๊กมาร์กทั้งหมด
+pptx.video.styles	สไตล์วิดีโอ
+pptx.video.shape	รูปร่างวิดีโอ
+pptx.video.effects	เอฟเฟกต์วิดีโอ
+pptx.video.style.none	ไม่มีสไตล์
+pptx.video.style.simple-white	กรอบเรียบง่าย สีขาว
+pptx.video.style.simple-black	กรอบเรียบง่าย สีดำ
+pptx.video.style.rounded	สี่เหลี่ยมผืนผ้ามุมมน
+pptx.video.style.rounded-frame	กรอบมุมมน
+pptx.video.style.shadow	เงาตก
+pptx.video.style.reflection	การสะท้อน
+pptx.video.style.rounded-reflection	มุมมนพร้อมการสะท้อน
+pptx.video.style.rounded-shadow	มุมมนพร้อมเงา
+pptx.video.style.soft-edge	ขอบนุ่ม
+pptx.video.reset-effects	รีเซ็ตวิดีโอ
+pptx.insert.wordart	WordArt
+pptx.insert.wordart-styles	สไตล์ WordArt
+pptx.text.warp	แปลงรูปร่าง
+pptx.text.wordart-styles	สไตล์ WordArt
+pptx.wordart.style1	เติม: ดำ, ข้อความ 1
+pptx.wordart.style2	เติม: น้ำเงิน, เน้น 1, เงา
+pptx.wordart.style3	เติม: ส้ม, เน้น 2, เส้นขอบ
+pptx.wordart.style4	เติม: ขาว, เส้นขอบ: ดำ
+pptx.wordart.style5	เติม: ทอง, เงา
+pptx.wordart.style6	เติม: น้ำเงิน, เส้นขอบ: ขาว, เงา
+pptx.text.warp.none	ไม่มีการแปลงรูปร่าง
+pptx.text.warp.plain	ธรรมดา
+pptx.text.warp.arch-up	โค้งขึ้น
+pptx.text.warp.arch-down	โค้งลง
+pptx.text.warp.circle	วงกลม
+pptx.text.warp.button	ปุ่ม
+pptx.text.warp.curve-up	โค้งขึ้น
+pptx.text.warp.curve-down	โค้งลง
+pptx.text.warp.wave1	คลื่น 1
+pptx.text.warp.wave2	คลื่น 2
+pptx.text.warp.double-wave1	คลื่นคู่ 1
+pptx.text.warp.inflate	พอง
+pptx.text.warp.deflate	ยุบ
+pptx.text.warp.stop	หยุด
+pptx.text.warp.triangle	สามเหลี่ยม
+pptx.text.warp.triangle-inverted	สามเหลี่ยมกลับหัว
+pptx.text.warp.chevron	รูปลูกศรพับ
+pptx.text.warp.chevron-inverted	รูปลูกศรพับกลับหัว
+pptx.text.warp.fade-right	จางไปทางขวา
+pptx.text.warp.fade-left	จางไปทางซ้าย
+pptx.text.warp.fade-up	จางขึ้น
+pptx.text.warp.fade-down	จางลง
+pptx.insert.screenshot	ภาพหน้าจอ
+pptx.insert.screenshot.available-windows	หน้าต่างที่ใช้ได้
+pptx.insert.screenshot.clipping	การตัดภาพหน้าจอ…
+pptx.insert.screenshot.clipboard	ภาพหน้าจอจากคลิปบอร์ด
+pptx.insert.icon	ไอคอน…
+pptx.icon-category.arrows	ลูกศรและการนำทาง
+pptx.icon-category.business	ธุรกิจและสำนักงาน
+pptx.icon-category.media	สื่อและการสื่อสาร
+pptx.icon-category.symbols	สัญลักษณ์และสถานะ
+pptx.icon.arrow-right	ลูกศรชี้ขวา
+pptx.icon.arrow-left	ลูกศรชี้ซ้าย
+pptx.icon.arrow-up	ลูกศรชี้ขึ้น
+pptx.icon.arrow-down	ลูกศรชี้ลง
+pptx.icon.arrow-right-alt	ลูกศรชี้ขวา (บาง)
+pptx.icon.turn-right	เลี้ยวขวา
+pptx.icon.swap-horiz	สลับแนวนอน
+pptx.icon.document	เอกสาร
+pptx.icon.folder	โฟลเดอร์
+pptx.icon.chart	แผนภูมิ
+pptx.icon.table	ตาราง
+pptx.icon.bar-chart	แผนภูมิแท่ง
+pptx.icon.schedule	กำหนดการ
+pptx.icon.edit	แก้ไข
+pptx.icon.save	บันทึก
+pptx.icon.print	พิมพ์
+pptx.icon.search	ค้นหา
+pptx.icon.image	รูปภาพ
+pptx.icon.movie	ภาพยนตร์
+pptx.icon.music	ดนตรี
+pptx.icon.camera	กล้อง
+pptx.icon.play	เล่น
+pptx.icon.link	ลิงก์
+pptx.icon.globe	โลก
+pptx.icon.chat	บับเบิลแชต
+pptx.icon.presentation	งานนำเสนอ
+pptx.icon.check	เครื่องหมายถูก
+pptx.icon.close	ปิด
+pptx.icon.add	เพิ่ม
+pptx.icon.info	ข้อมูล
+pptx.icon.help	ความช่วยเหลือ
+pptx.icon.settings	การตั้งค่า
+pptx.icon.palette	จานสี
+pptx.icon.lock	ล็อก
+pptx.icon.sparkle	ประกาย
+pptx.icon.badge	ป้าย
+slideshow.ink.title	คำอธิบายหมึก
+slideshow.ink.prompt	คุณต้องการเก็บคำอธิบายหมึกของคุณหรือไม่
+slideshow.ink.keep	เก็บไว้
+slideshow.ink.discard	ทิ้ง
+pptx.insert.zoom	ซูม
+pptx.insert.slide-zoom	ซูมสไลด์…
+pptx.insert.section-zoom	ซูมส่วน…
+pptx.zoom.dialog.title	แทรกซูมสไลด์
+pptx.zoom.dialog.prompt	เลือกสไลด์ที่ต้องการซูมไปบนสไลด์ปัจจุบัน
+pptx.zoom.section.dialog.title	แทรกซูมส่วน
+pptx.zoom.section.dialog.prompt	เลือกส่วนที่ต้องการซูมไปบนสไลด์ปัจจุบัน
+pptx.zoom.summary.dialog.title	แทรกซูมสรุป
+pptx.zoom.summary.dialog.prompt	เลือกสไลด์ที่จะรวมในซูมสรุป
+pptx.insert.summary-zoom	ซูมสรุป...
+pptx.zoom.insert	แทรก
+pptx.zoom.cancel	ยกเลิก
+pptx.zoom.return-to-zoom	กลับไปยังซูม
+pptx.zoom.change-image	เปลี่ยนรูปภาพซูม...
+pptx.zoom.reset-image	รีเซ็ตรูปภาพซูม
+pptx.zoom.background	พื้นหลังซูม
+pptx.zoom.duration	ระยะเวลา
+pptx.zoom.duration-500	0.50 วินาที
+pptx.zoom.duration-1000	1.00 วินาที
+pptx.zoom.duration-1500	1.50 วินาที
+pptx.zoom.duration-2000	2.00 วินาที
+pptx.zoom.duration-2500	2.50 วินาที
+pptx.chrome.radar	เรดาร์
+pptx.chrome.filled-radar	เรดาร์เติมสี
+pptx.compat.recheck	ตรวจสอบอีกครั้ง
+pptx.compat.summary-hint	ตรวจหาคุณสมบัติที่ PowerPoint เวอร์ชันก่อนหน้าไม่รองรับ
+pptx.compat.no-issues	ไม่พบปัญหาด้านความเข้ากันได้
+pptx.compat.clean-desc	งานนำเสนอนี้เข้ากันได้กับ PowerPoint เวอร์ชันก่อนหน้าอย่างสมบูรณ์
+pptx.compat.significant-loss	สูญเสียฟังก์ชันการทำงานอย่างมาก
+pptx.compat.minor-loss	สูญเสียความถูกต้องของการแสดงผลเล็กน้อย
+pptx.compat.media-title	สื่อที่เชื่อมโยง (วิดีโอ/เสียง)
+pptx.compat.media-desc	สื่อจะเล่นไม่ได้บนคอมพิวเตอร์ที่ไม่มีไฟล์ที่เชื่อมโยง ฝังไฟล์เพื่อให้ไปพร้อมกับงานนำเสนอ
+pptx.compat.svg-title	กราฟิก SVG
+pptx.compat.svg-desc	ไม่รองรับรูปภาพ SVG ใน PowerPoint 2016 และเวอร์ชันก่อนหน้า จะถูกแปลงเป็นภาพแรสเตอร์หรือหายไป
+pptx.compat.advanced-chart-title	ประเภทแผนภูมิสมัยใหม่
+pptx.compat.advanced-chart-desc	แผนภูมิเหล่านี้แก้ไขไม่ได้ใน PowerPoint เวอร์ชันก่อนหน้า และจะแสดงเป็นภาพนิ่ง
+pptx.compat.text-warp-title	การแปลงข้อความ WordArt
+pptx.compat.text-warp-desc	การแปลงข้อความจะถูกแปลงเป็นเอฟเฟกต์ข้อความมาตรฐานในเวอร์ชันก่อนหน้า
+pptx.compat.cust-geom-title	รูปทรงกำหนดเอง
+pptx.compat.cust-geom-desc	เส้นทางรูปร่างกำหนดเองอาจถูกประมาณหรือแก้ไขไม่ได้ในเวอร์ชันก่อนหน้า
+pptx.compat.effects-title	เอฟเฟกต์ภาพขั้นสูง (การสะท้อน/ขอบนุ่ม/เบเวล)
+pptx.compat.effects-desc	เอฟเฟกต์ภาพเหล่านี้จะถูกทำให้ง่ายขึ้นหรือลบออกในเวอร์ชันก่อนหน้า
+pptx.clip.captions	คำบรรยาย
+pptx.clip.caption.add	แทรกคำบรรยาย…
+pptx.clip.caption.clear	ลบคำบรรยายทั้งหมด
+pptx.autorecover-settings	การตั้งค่ากู้คืนอัตโนมัติ…
+pptx.recover-unsaved	กู้คืนงานนำเสนอที่ยังไม่ได้บันทึก…
+pptx.autorecover.settings-title	การตั้งค่ากู้คืนอัตโนมัติ
+pptx.autorecover.section-general	การตั้งค่าทั่วไป
+pptx.autorecover.enable-label	บันทึกข้อมูลการกู้คืนอัตโนมัติทุก
+pptx.autorecover.minutes-label	นาที (1-120)
+pptx.autorecover.keep-unsaved-label	เก็บเวอร์ชันการกู้คืนอัตโนมัติล่าสุดไว้หากปิดโดยไม่บันทึก
+pptx.autorecover.location-label	ตำแหน่งไฟล์การกู้คืนอัตโนมัติ
+pptx.autorecover.reset-location-btn	รีเซ็ตเป็นค่าเริ่มต้น
+pptx.autorecover.section-presentation	ข้อยกเว้นงานนำเสนอ
+pptx.autorecover.disable-presentation-label	ปิดการกู้คืนอัตโนมัติเฉพาะงานนำเสนอนี้
+pptx.autorecover.save-now-btn	บันทึกสแนปช็อตการกู้คืนอัตโนมัติตอนนี้
+pptx.autorecover.cancel	ยกเลิก
+pptx.autorecover.save-btn	บันทึกการตั้งค่า
+pptx.autorecover.saved-msg	บันทึกการตั้งค่ากู้คืนอัตโนมัติแล้ว
+pptx.autorecover.now-done	บันทึกสแนปช็อตการกู้คืนอัตโนมัติแล้ว
+pptx.autorecover.now-failed	บันทึกสแนปช็อตการกู้คืนอัตโนมัติไม่สำเร็จ
+pptx.autorecover.error-interval	ช่วงเวลาต้องอยู่ระหว่าง 1 ถึง 120 นาที
+pptx.autorecover.error-path	สร้างโฟลเดอร์ที่ระบุไม่สำเร็จ
+pptx.autorecover.banner-title	งานนำเสนอที่กู้คืนแล้ว
+pptx.autorecover.banner-desc	นี่คือเวอร์ชันการกู้คืนอัตโนมัติที่ยังไม่ได้บันทึก โปรดบันทึกเป็นไฟล์ใหม่เพื่อเก็บการเปลี่ยนแปลงของคุณ
+pptx.autorecover.save-as	บันทึกเป็น…
+pptx.autorecover.discard	ปิด
+pptx.recover.panel-title	กู้คืนงานนำเสนอที่ยังไม่ได้บันทึก
+pptx.recover.empty	ไม่พบงานนำเสนอที่กู้คืนอัตโนมัติ
+pptx.recover.refresh-btn	รีเฟรช
+pptx.recover.open-btn	เปิด
+pptx.recover.delete-btn	ลบ
+pptx.recover.opened-status	เปิดงานนำเสนอที่กู้คืนแล้ว
+pptx.recover.open-failed	เปิดไฟล์ไม่สำเร็จ
+pptx.recover.delete-done	ลบไฟล์กู้คืนแล้ว
+pptx.recover.delete-failed	ลบไฟล์กู้คืนไม่สำเร็จ
+
+pptx.layout.rename	เปลี่ยนชื่อเลย์เอาต์…
+pptx.layout.duplicate	ทำเลย์เอาต์ซ้ำ
+pptx.layout-panel.layout-not-found	ไม่พบเลย์เอาต์
+pptx.misc.layout-name	ชื่อเลย์เอาต์
+pptx.layout-panel.copy-name	สำเนาของ {name}
+pptx.layout.masters	จัดการสไลด์มาสเตอร์
+pptx.layout.master.rename	เปลี่ยนชื่อมาสเตอร์…
+pptx.layout.master.duplicate	ทำมาสเตอร์ซ้ำ
+pptx.layout.master.remove	ลบมาสเตอร์
+pptx.print-panel.slides-print	สไลด์ที่จะพิมพ์
+pptx.print-panel.current-slide	สไลด์ปัจจุบัน
+pptx.print-panel.custom-range	ช่วงกำหนดเอง
+pptx.print-panel.slides-placeholder	เช่น 1,3,5-8
+pptx.print-panel.full-page-slides	สไลด์เต็มหน้า
+pptx.print-panel.handouts-n-slides-per-page	เอกสารแจก ({n} สไลด์ต่อหน้า)
+pptx.print-panel.color	สี
+pptx.print-panel.grayscale	ระดับเทา
+pptx.print-panel.pure-black-white	ขาวดำล้วน
+pptx.print-panel.frame-slides	กรอบสไลด์
+pptx.print-panel.print	พิมพ์
+pptx.print-panel.enter-slides-like-1-3	ป้อนสไลด์เช่น 1,3,5-8 ตั้งแต่ 1 ถึง {n}
+pptx.merge	รวมรูปร่าง
+pptx.merge.union	ยูเนียน
+pptx.merge.combine	รวม
+pptx.merge.fragment	แยกชิ้น
+pptx.merge.intersect	ตัดกัน
+pptx.merge.subtract	ลบ
+pptx.notes-header-footer	ส่วนหัวและส่วนท้ายของบันทึกย่อ…
+pptx.notes-marks-panel.notes-header-footer	ส่วนหัวและส่วนท้ายของบันทึกย่อ
+pptx.edit-points	แก้ไขจุด
+pptx.picture.compress	บีบอัดรูปภาพ…
+pptx.compress.compression-options	ตัวเลือกการบีบอัด
+pptx.compress.delete-cropped-areas-pictures	ลบบริเวณที่ครอบตัดของรูปภาพ
+pptx.compress.apply-only-selected-pictures	ใช้กับรูปภาพที่เลือกเท่านั้น
+pptx.compress.resolution	ความละเอียด
+pptx.compress.print-220-ppi	การพิมพ์ (220 ppi)
+pptx.compress.web-150-ppi	เว็บ (150 ppi)
+pptx.compress.e-mail-96-ppi	อีเมล (96 ppi)
+pptx.compress.compress-pictures	บีบอัดรูปภาพ
+pptx.compress.no-pictures-can-made-smaller	ไม่มีรูปภาพที่ย่อขนาดได้
+pptx.compress.compressed-n-picture-s-before	บีบอัดรูปภาพ {n} รูป ({before} KB เป็น {after} KB)
+transition.morph	มอร์ฟ
+transition.dir.by-object	ออบเจ็กต์
+transition.dir.by-word	คำ
+transition.dir.by-char	อักขระ
+pptx.video-link	วิดีโอ (ลิงก์ไปยังไฟล์)…
+pptx.audio-link	เสียง (ลิงก์ไปยังไฟล์)…
+pptx.clips.linked-file-was-not-found	ไม่พบไฟล์ที่เชื่อมโยง: {path}
+pptx.clips.linking-file-not-available-here	การเชื่อมโยงไปยังไฟล์ใช้ไม่ได้ที่นี่
+pptx.spelling.check	การสะกดคำ…
+pptx.autocorrect-options	ตัวเลือกการแก้ไขอัตโนมัติ…
+pptx.math.title	สมการ
+pptx.math.hint	พิมพ์สมการในรูปแบบเส้น (UnicodeMath) หรือ LaTeX (เช่น a/b, \frac{a}{b}, x^2, \sqrt{x+1}, \sum_{i=1}^n x)
+pptx.math.insert	แทรก
+pptx.ink.pen	ปากกา
+pptx.ink.pencil	ดินสอ
+pptx.ink.highlighter	ปากกาไฮไลท์
+pptx.ink.eraser	ยางลบ
+pptx.ink.ruler	ไม้บรรทัด
+pptx.ink.ruler-angle	มุม
+pptx.ink.ruler-length	ความยาว
+pptx.ink.ruler-level	ระดับ
+pptx.ink.replay	เล่นซ้ำ
+pptx.ink.replayed	ตั้งค่าแอนิเมชันการเล่นซ้ำหมึกแล้ว
+pptx.ink.to-shape	แปลงหมึกเป็นรูปร่าง
+pptx.ink.to-text	แปลงหมึกเป็นข้อความ
+pptx.ink.to-math	แปลงหมึกเป็นสมการ
+pptx.ink.message.converted-text	แปลงหมึกเป็นข้อความแล้ว
+pptx.ink.message.converted-math	แปลงหมึกเป็นสมการแล้ว
+pptx.spelling-panel.spelling	การสะกดคำ
+pptx.spelling-panel.suggestions	คำแนะนำ
+pptx.spelling-panel.no-suggestions	ไม่มีคำแนะนำ
+pptx.spelling-panel.change-all	เปลี่ยนทั้งหมด
+pptx.spelling-panel.ignore	ละเว้น
+pptx.spelling-panel.ignore-all	ละเว้นทั้งหมด
+pptx.spelling-panel.add-dictionary	เพิ่มในพจนานุกรม
+pptx.spelling-panel.spell-checking-not-available	การตรวจการสะกดคำใช้ไม่ได้ในสภาพแวดล้อมนี้
+pptx.spelling-panel.no-spelling-errors-found	ไม่พบข้อผิดพลาดในการสะกดคำ
+pptx.print-panel.landscape-handouts	เอกสารแจกแนวนอน
+pptx.print-panel.vertical-order-handouts	เอกสารแจกเรียงตามแนวตั้ง
+pptx.master-view	สไลด์มาสเตอร์
+pptx.master-view.slide-master	สไลด์มาสเตอร์
+pptx.master-view.master-document-cannot-edited-yet	ยังแก้ไขมาสเตอร์ของเอกสารนี้ไม่ได้
+pptx.master-view.there-no-slide-master	ไม่มีสไลด์มาสเตอร์
+pptx.master-view.slide-master-view-undo-history	มุมมองสไลด์มาสเตอร์: ประวัติการเลิกทำจะถูกล้างเมื่อปิด
+pptx.master-view.slide-master-name	สไลด์มาสเตอร์: {name}
+pptx.master-view.close-master-view	ปิดมุมมองมาสเตอร์
+pptx.master-view.master-could-not-saved-error	บันทึกมาสเตอร์ไม่สำเร็จ: {error}
+pptx.master-view.slide-master-view-closed-undo	ปิดมุมมองสไลด์มาสเตอร์แล้ว (ล้างประวัติการเลิกทำ)
+pptx.misc.close-slide-master-view-before	ปิดมุมมองสไลด์มาสเตอร์ก่อนบันทึก
+pptx.master-view.size-pt	ขนาด
+pptx.master-view.color-rrggbb	สี (RRGGBB)
+pptx.master-view.text-styles	สไตล์ข้อความ
+pptx.master-view.body	เนื้อหา
+pptx.master-view.level	ระดับ
+pptx.master-view.apply-style	ใช้สไตล์นี้
+pptx.notes-format	การจัดรูปแบบข้อความบันทึกย่อ
+pptx.notes-format.notes-document-cannot-formatted	ยังจัดรูปแบบบันทึกย่อของเอกสารนี้ไม่ได้
+pptx.notes-format.notes-formatting-undo-history	การจัดรูปแบบบันทึกย่อ: ประวัติการเลิกทำจะถูกล้างเมื่อปิด
+pptx.notes-format.notes-could-not-saved-error	บันทึกบันทึกย่อไม่สำเร็จ: {error}
+pptx.notes-format.notes-formatting-closed-undo	ปิดการจัดรูปแบบบันทึกย่อแล้ว (ล้างประวัติการเลิกทำ)
+pptx.notes-format.select-notes-text-set-bold	เลือกข้อความบันทึกย่อ แล้วตั้งค่าตัวหนา สี ขนาด สัญลักษณ์แสดงหัวข้อย่อย และอื่นๆ เหมือนกับข้อความสไลด์
+pptx.notes-format.notes-formatting	การจัดรูปแบบบันทึกย่อ
+pptx.notes-format.close-notes-formatting	ออกจากโหมดการจัดรูปแบบ
+pptx.notes.edit-notes-formatting	แก้ไขการจัดรูปแบบบันทึกย่อ
+pptx.animation.path.custom	เส้นทางกำหนดเอง
+pptx.path-draw.custom-path-click-slide-place	เส้นทางกำหนดเอง: คลิกสไลด์เพื่อวางจุด ดับเบิลคลิกหรือกด Enter เพื่อจบ (Esc เพื่อยกเลิก)
+pptx.smartart-to-shapes	แปลง SmartArt เป็นรูปร่าง
+pptx.smartart.smartart-has-parts-cannot	SmartArt นี้มีส่วนที่แปลงเป็นรูปร่างไม่ได้
+pptx.animation.build	แอนิเมชันข้อความ
+pptx.animation.build.whole	เป็นออบเจ็กต์เดียว
+pptx.animation.build.paragraph	ตามย่อหน้า
+pptx.handout-master	มาสเตอร์เอกสารแจก
+pptx.notes-format.handout-master-undo-history	มาสเตอร์เอกสารแจก: ประวัติการเลิกทำจะถูกล้างเมื่อปิด
+pptx.notes-format.handout-master-closed-undo-history	ปิดมาสเตอร์เอกสารแจกแล้ว (ล้างประวัติการเลิกทำ)
+pptx.notes-format.move-resize-boxes-set-size	ย้ายและปรับขนาดกล่อง และตั้งค่าขนาด สี และการจัดแนวของข้อความ (ส่วนหัวบนซ้าย วันที่บนขวา ส่วนท้ายล่างซ้าย หมายเลขหน้าล่างขวา) เอกสารแจกที่พิมพ์จะใช้ค่าเหล่านี้
+pptx.notes-format.close-handout-master	ออกจากโหมดการจัดรูปแบบ
+pptx.notes-format.handout-master	มาสเตอร์เอกสารแจก
+pptx.print-panel.notes-pages-1-slide-its	หน้าบันทึกย่อ (1 สไลด์พร้อมบันทึกย่อต่อหน้า)
+pptx.modify-password	รหัสผ่านสำหรับแก้ไข…
+pptx.infobar.modify.title	รหัสผ่านสำหรับแก้ไข
+pptx.infobar.modify.message	ไฟล์นี้ถูกป้องกันด้วยรหัสผ่านสำหรับแก้ไข ป้อนรหัสผ่านเพื่อแก้ไข
+pptx.infobar.modify.unlock	ป้อนรหัสผ่านเพื่อแก้ไข…
+pptx.modify-password.password-modify-uses-method-not	รหัสผ่านสำหรับแก้ไขนี้ใช้วิธีที่ไม่รองรับ
+pptx.modify-password.password-information-file-damaged	ข้อมูลรหัสผ่านในไฟล์เสียหาย
+pptx.modify-password.password-was-accepted-you-can	รับรหัสผ่านแล้ว แก้ไขได้แล้ว
+pptx.modify-password.password-modify-set-goes-into	ตั้งรหัสผ่านสำหรับแก้ไขแล้ว (จะถูกบันทึกลงไฟล์เมื่อบันทึก)
+pptx.modify-password.password-modify-removed	ลบรหัสผ่านสำหรับแก้ไขแล้ว
+pptx.password-window.enter-password-modify	ป้อนรหัสผ่านสำหรับแก้ไข
+pptx.password-window.set-password-modify	ตั้งรหัสผ่านสำหรับแก้ไข
+pptx.password-window.password-needed-edit-file	รหัสผ่านที่ต้องใช้เพื่อแก้ไขไฟล์
+pptx.password-window.password-needed-edit-file-2	ต้องใช้รหัสผ่านเพื่อแก้ไขไฟล์นี้
+pptx.password-window.open-read-only	เปิดแบบอ่านอย่างเดียว(&R)
+pptx.password-window.remove-password-modify	ลบรหัสผ่านสำหรับแก้ไข(&R)
+pptx.insert-chart.waterfall	น้ำตก
+pptx.insert-chart.histogram	ฮิสโทแกรม
+pptx.insert-chart.pareto	พาเรโต
+pptx.insert-chart.funnel	กรวย
+table.cell-size	ขนาดเซลล์…
+pptx.cell-size-panel.row-height-cm	ความสูงแถว
+pptx.cell-size-panel.column-width-cm	ความกว้างคอลัมน์
+pptx.cell-size-panel.cell-size	ขนาดเซลล์
+pptx.cell-size-panel.height-width-must-numbers-0	ความสูงและความกว้างต้องเป็นตัวเลขตั้งแต่ 0.25 ถึง 1584 ซม.
+pptx.align.to-slide	จัดแนวกับสไลด์
+pptx.autorecover.wasm-save-unsupported	การบันทึกกู้คืนอัตโนมัติไม่รองรับในเวอร์ชันเว็บ
+color.palette.theme	สีของธีม
+color.palette.standard	สีมาตรฐาน
+color.palette.recent	สีล่าสุด
+color.theme.bg1	พื้นหลัง 1
+color.theme.text1	ข้อความ 1
+color.theme.bg2	พื้นหลัง 2
+color.theme.text2	ข้อความ 2
+color.theme.accent1	เน้น 1
+color.theme.accent2	เน้น 2
+color.theme.accent3	เน้น 3
+color.theme.accent4	เน้น 4
+color.theme.accent5	เน้น 5
+color.theme.accent6	เน้น 6
+color.theme.lighter	{name}, สว่างกว่า {n}%
+color.theme.darker	{name}, เข้มกว่า {n}%
+_pptx.title-value	ชื่อเรื่อง: {value}
+_pptx.author-value	ผู้เขียน: {value}
+_pptx.subject-value	หัวเรื่อง: {value}
+_pptx.keywords-value	คำสำคัญ: {value}
+_pptx.comments-value	ความคิดเห็น: {value}
+_pptx.category-value	หมวดหมู่: {value}
+_pptx.manager-value	ผู้จัดการ: {value}
+_pptx.company-value	บริษัท: {value}
+_pptx.last-modified-by-value	แก้ไขล่าสุดโดย: {value}
+_pptx.custom-properties-count	คุณสมบัติกำหนดเอง ({count})
+_pptx.found-details	พบ: {details}
+_pptx.count-comments-found	พบความคิดเห็น {count} รายการ
+_pptx.speaker-notes-found-on-count-slides	พบบันทึกย่อของผู้บรรยายในสไลด์ {count} สไลด์
+_pptx.count-hidden-slides-found	พบสไลด์ที่ซ่อน {count} สไลด์
+_pptx.count-off-slide-objects-found	พบออบเจ็กต์นอกสไลด์ {count} รายการ
+_pptx.series-number	ชุดข้อมูล {number}
+_pptx.hex-width-pt-dash	#{hex}, {width} พอยต์{dash}
+_pptx.count-slides	({count} สไลด์)
+_pptx.shape-n	รูปร่าง {n}
+_pptx.n-times	🔁{n} ครั้ง
+_pptx.start-s-end-s	{start}s–{end}s
+_pptx.value-s	{value}s
+_pptx.on-click-name	⚡️ เมื่อคลิก: {name}
+_pptx.on-bookmark-bookmark	🔖 เมื่อบุ๊กมาร์ก: {bookmark}
+_pptx.recovered-file-name	[กู้คืนแล้ว] {file_name}
+_pptx.slide-slide-num-missing-slide-title	สไลด์ {slide_num}: ไม่มีชื่อเรื่องสไลด์
+_pptx.slide-slide-num-missing-alternative-text-shape-n	สไลด์ {slide_num}: ไม่มีข้อความทางเลือก ({shape_name})
+_pptx.slide-slide-num-media-is-missing-captions-shape	สไลด์ {slide_num}: สื่อไม่มีคำบรรยาย ({shape_name})
+_pptx.slide-slide-num-table-header-row-is-not-set	สไลด์ {slide_num}: ยังไม่ได้ตั้งแถวหัวตาราง
+_pptx.slide-slide-num-use-descriptive-link-text-displa	สไลด์ {slide_num}: ใช้ข้อความลิงก์ที่อธิบายได้ ({display_label})
+_pptx.slide-slide-num-text-contrast-is-insufficient-sh	สไลด์ {slide_num}: คอนทราสต์ของข้อความไม่เพียงพอ ({shape_name})
+_pptx.the-contrast-between-the-text-color-text-and-the	คอนทราสต์ระหว่างสีข้อความ (#{text}) และสีพื้นหลัง (#{background}) ต่ำ ({ratio}:1; แนะนำ {recommended}:1 ขึ้นไป) ข้อความอาจอ่านยาก โปรดปรับสีข้อความหรือสีพื้นหลัง
+_pptx.slide-slide-num-check-the-reading-order	สไลด์ {slide_num}: ตรวจสอบลำดับการอ่าน
+_pptx.slide-slide-num-duplicate-slide-title-title	สไลด์ {slide_num}: ชื่อเรื่องสไลด์ซ้ำ ({title})
+_pptx.checked-again-count-issues	ตรวจสอบอีกครั้ง: พบปัญหา {count} รายการ
+_pptx.slide-slide-num-shape-name	สไลด์ {slide_num} - {shape_name}
+_pptx.group-n	กลุ่ม {n}
+_pptx.name-text	{name}: {text}
+_pptx.caption-track-language	อังกฤษ
+_pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[คำบรรยาย]
+_pptx.stop	หยุด
+_pptx.timeline	ไทม์ไลน์
+_pptx.with-previous	พร้อมกับก่อนหน้า
+_pptx.after-previous	หลังก่อนหน้า
+_pptx.entrance	การเข้า
+_pptx.emphasis	การเน้น
+_pptx.exit	การออก
+_pptx.motion-path	เส้นทางการเคลื่อนไหว
+_pptx.once	ครั้งเดียว
+_pptx.until-next-click	🔁 จนถึงการคลิกครั้งถัดไป
+_pptx.until-end-of-slide	🔁 จนถึงสิ้นสุดสไลด์
+_pptx.reverse	↩️ ย้อนกลับ
+_pptx.none	↩️ ไม่มี
+_pptx.rewind	⏪ ย้อนกลับ
+_pptx.none-2	⏪ ไม่มี
+_pptx.both	🌊 ทั้งสอง
+_pptx.start	🌊 เริ่ม
+_pptx.end	🌊 จบ
+_pptx.constant	🌊 คงที่
+_pptx.hold	⏹️ คงไว้
+_pptx.hide	👻 ซ่อน
+_pptx.dim	🔅 ทำให้จาง
+_pptx.hide-on-next-click	⏭️ ซ่อนเมื่อคลิกครั้งถัดไป
+_pptx.time	เวลา
+_pptx.delay	หน่วงเวลา
+_pptx.direction	ทิศทาง
+_pptx.smooth-start	✓ เริ่มราบเรียบ
+_pptx.smooth-end	✓ จบราบเรียบ
+_pptx.auto-reverse	✓ ย้อนกลับอัตโนมัติ
+_pptx.auto-reverse-2	ย้อนกลับอัตโนมัติ
+_pptx.don-t-hide	แสดงต่อไป
+_pptx.dim-2	ทำให้จาง
+_pptx.after-animation	หลังแอนิเมชัน
+_pptx.dim-color	สีที่ทำให้จาง
+_pptx.with-previous-2	พร้อมกับก่อนหน้า
+_pptx.after-previous-2	หลังก่อนหน้า
+_pptx.duration	ระยะเวลา
+_pptx.2-times	2 ครั้ง
+_pptx.3-times	3 ครั้ง
+_pptx.5-times	5 ครั้ง
+_pptx.10-times	10 ครั้ง
+_pptx.multiple-times	หลายครั้ง
+_pptx.repeat	ทำซ้ำ
+_pptx.rewind-when-done-playing	✓ ย้อนกลับเมื่อเล่นเสร็จ
+_pptx.rewind-when-done-playing-2	ย้อนกลับเมื่อเล่นเสร็จ
+_pptx.normal-click-or-auto	ปกติ (คลิกหรืออัตโนมัติ)
+_pptx.trigger-2	ทริกเกอร์
+_pptx.clear	ล้าง
+_pptx.give-each-slide-a-title-so-screen-reader-users-c	ตั้งชื่อเรื่องให้ทุกสไลด์ เพื่อให้ผู้ใช้โปรแกรมอ่านหน้าจอสลับระหว่างสไลด์ได้
+_pptx.add-alternative-text-so-people-with-low-vision-c	เพิ่มข้อความทางเลือก เพื่อให้ผู้ที่มีสายตาเลือนรางเข้าใจรูปภาพและแผนภูมิ หรือทำเครื่องหมายเป็นภาพตกแต่ง
+_pptx.add-closed-captions-webvtt-so-people-who-are-dea	เพิ่มคำบรรยายแบบปิด (WebVTT) เพื่อให้ผู้ที่หูหนวกหรือได้ยินยาก หรือผู้ที่เล่นเสียงไม่ได้ ติดตามเนื้อหาได้
+_pptx.add-alternative-text-to-the-shape-or-mark-it-as	เพิ่มข้อความทางเลือกให้รูปร่าง หรือทำเครื่องหมายเป็นภาพตกแต่ง
+_pptx.turn-on-the-header-row-option-so-screen-readers	เปิดตัวเลือกแถวหัวตาราง เพื่อให้โปรแกรมอ่านหน้าจอระบุเนื้อหาของคอลัมน์ตารางได้
+_pptx.instead-of-showing-a-url-or-using-general-phrase	แทนการแสดง URL หรือใช้วลีทั่วไปอย่าง “คลิกที่นี่” ให้เขียนข้อความที่อธิบายเนื้อหาหรือจุดประสงค์ของลิงก์
+_pptx.give-each-slide-a-unique-title-such-as-a-number	ตั้งชื่อเรื่องที่ไม่ซ้ำกันให้ทุกสไลด์ เช่น หมายเลขหรือชื่อรอง เพื่อให้ผู้ใช้โปรแกรมอ่านหน้าจอแยกสไลด์ได้
+_pptx.insert-table	แทรกตาราง
+_pptx.insert-chart	แทรกแผนภูมิ
+_pptx.insert-picture	แทรกรูปภาพ
+_pptx.insert-video	แทรกวิดีโอ
+_pptx.drag-to-draw-a-line-shift-for-45-steps-esc-to-ca	ลากเพื่อวาดเส้น (Shift สำหรับขั้น 45°, Esc เพื่อยกเลิก)
+_pptx.drag-to-draw-an-elbow-connector-esc-to-cancel	ลากเพื่อวาดตัวเชื่อมต่อแบบข้อศอก (Esc เพื่อยกเลิก)
+_pptx.drag-to-draw-a-curved-connector-esc-to-cancel	ลากเพื่อวาดตัวเชื่อมต่อโค้ง (Esc เพื่อยกเลิก)
+_pptx.drag-to-draw-freehand-esc-to-cancel	ลากเพื่อวาดอิสระ (Esc เพื่อยกเลิก)
+_pptx.wordart-default-text	ข้อความของคุณที่นี่
+_pptx.slide-n	สไลด์ {n}
+_pptx.poster-image	ภาพโปสเตอร์
+_pptx.kind-background	พื้นหลัง{kind}
+_pptx.slide-n-of-total	สไลด์ {n} จาก {total}
+_pptx.left-indent-pt	การเยื้องซ้าย
+_pptx.outer-shadow-count-shapes	เงาด้านนอก ({count} รูปร่าง)
+_pptx.100	100%
+_pptx.items	รายการ
+_pptx.kind-count-shapes	{kind} ({count} รูปร่าง)
+_pptx.return-to-normal-view	กลับไปยังมุมมองปกติ
+_pptx.first-line-indent-pt	การเยื้องบรรทัดแรก
+_pptx.custom-show	การนำเสนอแบบกำหนดเอง
+_pptx.add-captions	เพิ่มคำบรรยาย
+_pptx.n-of-total	{n} จาก {total}
+_pptx.speaker-notes	บันทึกย่อของผู้บรรยาย
+_pptx.paragraph-line-spacing-spacing-indentation	ย่อหน้า (ระยะห่างบรรทัด ระยะห่าง การเยื้อง)
+_pptx.this-file-is-not-a-picture	ไฟล์นี้ไม่ใช่รูปภาพ
+_pptx.glow-count-shapes	การเรืองแสง ({count} รูปร่าง)
+_pptx.can-t-save	บันทึกไม่ได้
+_pptx.enter-valid-values-in-points-for-line-spacing-pa	ป้อนค่าที่ถูกต้องเป็นพอยต์สำหรับระยะห่างบรรทัด ระยะห่างย่อหน้า หรือการเยื้อง
+_pptx.replace-fonts	แทนที่แบบอักษร
+_pptx.no-custom-shows-have-been-defined	(ยังไม่ได้กำหนดการนำเสนอแบบกำหนดเอง)
+pptx.master-view.placeholder.insert	แทรกตัวยึดตำแหน่ง
+pptx.master-view.placeholder.title	ชื่อเรื่อง
+pptx.master-view.placeholder.text	ข้อความ
+pptx.master-view.placeholder.content	เนื้อหา
+pptx.master-view.placeholder.picture	รูปภาพ
+pptx.master-view.placeholder.chart	แผนภูมิ
+pptx.master-view.placeholder.table	ตาราง
+pptx.master-view.placeholder.media	สื่อ
+pptx.notes-master	มาสเตอร์บันทึกย่อ
+pptx.notes-format.notes-master-undo-history	มาสเตอร์บันทึกย่อ: ประวัติการเลิกทำจะถูกล้างเมื่อปิด
+pptx.notes-format.notes-master-closed-undo-history	ปิดมาสเตอร์บันทึกย่อแล้ว (ล้างประวัติการเลิกทำ)
+pptx.notes-format.notes-master-help	ย้ายและปรับขนาดกล่องภาพสไลด์ บันทึกย่อ ส่วนหัว วันที่ ส่วนท้าย และหมายเลขหน้า และเปลี่ยนรูปแบบข้อความ สไตล์ข้อความของบันทึกย่อตามระดับจะไม่เปลี่ยนแปลง
+pptx.notes-format.close-notes-master	ออกจากโหมดการจัดรูปแบบ
+pptx.notes-format.notes-master	มาสเตอร์บันทึกย่อ
+pptx.slideshow.notes-smaller	ข้อความเล็กลง
+pptx.slideshow.notes-larger	ข้อความใหญ่ขึ้น
+pptx.slideshow.teleprompter	เทเลพรอมป์เตอร์
+pptx.slideshow.teleprompter-speed	{n} พอยต์/วินาที
+pptx.edit-points.smooth	จุดโค้งเรียบ
+pptx.edit-points.straight	จุดตรง
+pptx.edit-points.corner	จุดมุม
+pptx.insert-chart.box-whisker	กล่องและหนวด
+pptx.insert-chart.treemap	ผังต้นไม้
+pptx.insert-chart.sunburst	วงแหวนดวงอาทิตย์
+pptx.print-panel.outline	โครงร่าง (ชื่อเรื่องและข้อความของสไลด์)
+pptx.animation.build.word	ตามคำ
+pptx.animation.build.letter	ตามตัวอักษร
+pptx.chart.ex.own-color	สีของแผนภูมิเอง
+pptx.chart.ex.increase	เพิ่มขึ้น
+pptx.chart.ex.decrease	ลดลง
+pptx.chart.ex.total	รวม
+pptx.math.insert-inline	แทรกในบรรทัด (ที่ท้ายข้อความของรูปร่างที่เลือก)
+pptx.math.format-unicodemath	UnicodeMath
+pptx.math.format-latex	LaTeX
+pptx.math.copy-latex	คัดลอก LaTeX
+pptx.math.copy-selection-latex	คัดลอกสมการเป็น LaTeX
+pptx.math.latex-copied	คัดลอก LaTeX ไปยังคลิปบอร์ดแล้ว
+pptx.color-mode	สี/ระดับเทา
+pptx.view.color	สี
+pptx.view.grayscale	ระดับเทา
+pptx.view.high-contrast	ขาวดำ
+pptx.accessibility-panel.high-contrast	มุมมองคอนทราสต์สูง
+pptx.accessibility-panel.color-view	มุมมองสี
+pptx.ink.effects	เอฟเฟกต์
+pptx.ink.custom-color	สีกำหนดเอง
+pptx.ink.effect.rainbow	สายรุ้ง
+pptx.ink.effect.galaxy	กาแล็กซี
+pptx.ink.effect.lava	ลาวา
+pptx.ink.effect.ocean	มหาสมุทร
+pptx.ink.effect.rose-gold	โรสโกลด์
+pptx.ink.effect.gold	ทอง
+pptx.ink.effect.silver	เงิน
+pptx.ink.effect.bronze	ทองแดง
+pptx.replace-fonts.substitute	ตั้งเป็นแบบอักษรแทน
+pptx.replace-fonts.substitute-success	ตั้งแบบอักษรแทนของ "{target}" เป็น "{substitute}" แล้ว
+pptx.replace-fonts.substitute-removed	ลบแบบอักษรแทนของ "{target}" แล้ว
+pptx.replace-fonts.substitutions-title	การแทนที่แบบอักษรที่ใช้งานอยู่
+pptx.replace-fonts.missing-fonts-title	แบบอักษรที่ขาดหาย (แนะนำให้แทนที่หรือฝัง)
+pptx.replace-fonts.embedded-fonts-title	แบบอักษรที่ฝังในไฟล์
+pptx.replace-fonts.embed-button	ฝังแบบอักษร
+pptx.replace-fonts.embed-success	ฝังแบบอักษร "{name}" ลงในงานนำเสนอแล้ว
+pptx.replace-fonts.remove-embed	ลบการฝัง
+pptx.replace-fonts.remove-embed-success	ลบแบบอักษรที่ฝัง "{name}" แล้ว
+pptx.photo-album	อัลบั้มรูปภาพ...
+pptx.photo-album.title	อัลบั้มรูปภาพ
+pptx.photo-album.pictures-in-album	รูปภาพในอัลบั้ม
+pptx.photo-album.move-up	เลื่อนขึ้น
+pptx.photo-album.move-down	เลื่อนลง
+pptx.photo-album.remove	เอาออก
+pptx.photo-album.picture-options	ตัวเลือกรูปภาพ
+pptx.photo-album.bw-on	☑ รูปภาพทั้งหมดเป็นขาวดำ
+pptx.photo-album.bw-off	รูปภาพทั้งหมดเป็นขาวดำ
+pptx.photo-album.captions-on	☑ คำบรรยายใต้รูปภาพทั้งหมด
+pptx.photo-album.captions-off	คำบรรยายใต้รูปภาพทั้งหมด
+pptx.photo-album.album-layout	เค้าโครงอัลบั้ม
+pptx.photo-album.layout.fit-to-slide	พอดีกับสไลด์
+pptx.photo-album.layout.1pic	1 รูปภาพ
+pptx.photo-album.layout.2pic	2 รูปภาพ
+pptx.photo-album.layout.4pic	4 รูปภาพ
+pptx.photo-album.layout.1pic-title	1 รูปภาพพร้อมชื่อเรื่อง
+pptx.photo-album.layout.2pic-title	2 รูปภาพพร้อมชื่อเรื่อง
+pptx.photo-album.layout.4pic-title	4 รูปภาพพร้อมชื่อเรื่อง
+pptx.photo-album.frame-shape	รูปร่างกรอบ
+pptx.photo-album.frame.rect	สี่เหลี่ยมผืนผ้า
+pptx.photo-album.frame.round-rect	สี่เหลี่ยมผืนผ้ามุมมน
+pptx.photo-album.frame.simple-white	กรอบเรียบง่าย สีขาว
+pptx.photo-album.frame.simple-black	กรอบเรียบง่าย สีดำ
+pptx.photo-album.frame.compound-black	กรอบผสม สีดำ
+pptx.photo-album.frame.center-shadow	เงาตรงกลาง
+pptx.photo-album.frame.soft-edge	ขอบนุ่ม
+pptx.photo-album.create	สร้าง
+pptx.photo-album.create-success	สร้างอัลบั้มรูปภาพสำเร็จ
+pptx.photo-album.no-pictures	เพิ่มรูปภาพลงในอัลบั้มก่อน
+pptx.animation.chart-build	แอนิเมชันแผนภูมิ
+pptx.animation.chart.whole	เป็นออบเจ็กต์เดียว
+pptx.animation.chart.series	ตามชุดข้อมูล
+pptx.animation.chart.category	ตามประเภท
+pptx.animation.chart.series-el	ตามองค์ประกอบในชุดข้อมูล
+pptx.animation.chart.category-el	ตามองค์ประกอบในประเภท
+pptx.animation.chart.anim-bg	เริ่มด้วยการวาดพื้นหลังแผนภูมิ
+pptx.animation.dgm-build	แอนิเมชัน SmartArt
+pptx.animation.dgm.whole	เป็นออบเจ็กต์เดียว
+pptx.animation.dgm.all	ทั้งหมดพร้อมกัน
+pptx.animation.dgm.one-by-one	ทีละรายการ
+pptx.animation.dgm.level-at-once	ทั้งระดับพร้อมกัน
+pptx.animation.dgm.level-one-by-one	ทีละระดับ
+pptx.insert.smartart.list	รายการบล็อกพื้นฐาน
+pptx.insert.smartart.vlist	รายการสัญลักษณ์แนวตั้ง
+pptx.insert.smartart.process	กระบวนการพื้นฐาน
+pptx.insert.smartart.chevron	ลูกศรพับต่อเนื่อง
+pptx.insert.smartart.cycle	วงจรพื้นฐาน
+pptx.insert.smartart.hierarchy	ผังองค์กร
+pptx.insert.smartart.relationship	ความสัมพันธ์พื้นฐาน
+pptx.insert.smartart.matrix	เมทริกซ์พื้นฐาน
+pptx.insert.smartart.pyramid	พีระมิดพื้นฐาน
+pptx.insert.smartart.picture	รายการรูปภาพเน้น
+pptx.smartart.convert-text	แปลงเป็น SmartArt
+pptx.smartart.add-shape	เพิ่มรายการใน SmartArt
+pptx.smartart.remove-shape	ลบรายการออกจาก SmartArt
+pptx.smartart.add-assistant	เพิ่มผู้ช่วย
+pptx.smartart.move-up	เลื่อนขึ้น
+pptx.smartart.move-down	เลื่อนลง
+pptx.smartart.promote	เพิ่มระดับ
+pptx.smartart.demote	ลดระดับ
+pptx.smartart.text-pane	บานหน้าต่างข้อความ
+pptx.smartart.change-layout	เปลี่ยนเค้าโครง
+pptx.smartart.layout.list	รายการบล็อกพื้นฐาน
+pptx.smartart.layout.vlist	รายการสัญลักษณ์แนวตั้ง
+pptx.smartart.layout.process	กระบวนการพื้นฐาน
+pptx.smartart.layout.chevron	ลูกศรพับต่อเนื่อง
+pptx.smartart.layout.cycle	วงจรพื้นฐาน
+pptx.smartart.layout.hierarchy	ผังองค์กร
+pptx.smartart.layout.relationship	ความสัมพันธ์พื้นฐาน
+pptx.smartart.layout.matrix	เมทริกซ์พื้นฐาน
+pptx.smartart.layout.pyramid	พีระมิดพื้นฐาน
+pptx.smartart.layout.picture	รายการรูปภาพเน้น
+pptx.smartart.color	เปลี่ยนสี
+pptx.smartart.color.colorful	หลากสี
+pptx.smartart.color.accent1	เน้น 1 (น้ำเงิน)
+pptx.smartart.color.accent2	เน้น 2 (ส้ม)
+pptx.smartart.color.accent3	เน้น 3 (เขียว)
+pptx.smartart.color.outline	เส้นรอบนอก
+pptx.review.compare	เปรียบเทียบงานนำเสนอ…
+pptx.review.accept	ยอมรับการเปลี่ยนแปลง
+pptx.review.accept-all	ยอมรับการเปลี่ยนแปลงทั้งหมด
+pptx.review.reject	ปฏิเสธการเปลี่ยนแปลง
+pptx.review.reject-all	ปฏิเสธการเปลี่ยนแปลงทั้งหมด
+pptx.review.end-review	สิ้นสุดการตรวจทาน
+pptx.compare.title	เปรียบเทียบงานนำเสนอ
+pptx.compare.no-changes	ไม่พบความแตกต่าง งานนำเสนอเหมือนกัน
+pptx.compare.accept	ยอมรับ
+pptx.compare.reject	ปฏิเสธ
+pptx.compare.cannot-read	อ่านไฟล์งานนำเสนอที่ใช้เปรียบเทียบไม่ได้
+pptx.thesaurus	พจนานุกรมคำพ้อง
+pptx.thesaurus.select-word	เลือกรูปร่างหรือข้อความที่มีคำ
+pptx.thesaurus.lookup	กำลังค้นหาคำพ้องของ "{word}"
+pptx.audio.record	บันทึก
+pptx.audio.stop	หยุด
+pptx.audio.record-title	บันทึกเสียง
+pptx.audio.recorded-sound-default	เสียงที่บันทึก
+pptx.audio.sound-name	ชื่อ
+pptx.audio.total-sound-length	ความยาวเสียงรวม
+pptx.audio.status-ready	พร้อม
+pptx.audio.status-recording	กำลังบันทึก...
+pptx.audio.status-recorded	บันทึกแล้ว
+pptx.audio.insert-to-slide	แทรกลงในสไลด์
+pptx.audio.recorded-inserted	แทรกเสียง "{name}" แล้ว
+pptx.audio-record	บันทึกเสียง…
+pptx.media.section-title	บีบอัดสื่อและความเข้ากันได้
+pptx.media.media-count	สื่อ {count} ไฟล์
+pptx.media.compress	บีบอัดสื่อ
+pptx.media.compress-1080p	Full HD (1080p)
+pptx.media.compress-720p	HD (720p)
+pptx.media.compress-480p	มาตรฐาน (480p)
+pptx.media.optimize-compatibility	ปรับให้เข้ากันได้
+pptx.media.no-media-found	ไม่พบสื่อในงานนำเสนอนี้
+pptx.media.already-compressed	สื่อถูกบีบอัดแล้ว
+pptx.media.compressed-report	บีบอัดสื่อแล้ว ประหยัดได้ {saved} KB
+pptx.media.optimized-compatible	ปรับสื่อทั้งหมดให้เข้ากันได้แล้ว
+pptx.3d-model	โมเดล 3 มิติ…
+pptx.3d-model.not-available-here	แทรกโมเดล 3 มิติใช้ไม่ได้ในสภาพแวดล้อมนี้
+pptx.insert-object	แทรกออบเจ็กต์…
+pptx.insert-object.not-available-here	แทรกออบเจ็กต์ใช้ไม่ได้ในสภาพแวดล้อมนี้
+pptx.table.distribute	กระจาย
+table.remove-table	ลบตาราง
+pptx.text.edit	แก้ไขข้อความ
+pptx.grid-and-guides	ตารางและแนวนำทาง
+pptx.format-shape	จัดรูปแบบรูปร่าง…
+pptx.format-picture	จัดรูปแบบรูปภาพ…
+pptx.text-direction	ทิศทางข้อความ
+pptx.text.autofit	ปรับขนาดข้อความอัตโนมัติ
+pptx.3d-model.panel	การตั้งค่าโมเดล 3 มิติ…
+pptx.3d-model.title	การตั้งค่าโมเดล 3 มิติ
+pptx.3d-model.views	มุมมองโมเดลที่กำหนดไว้
+pptx.3d-model.view.default	ค่าเริ่มต้น (ด้านหน้า)
+pptx.3d-model.view.above	ด้านบน
+pptx.3d-model.view.below	ด้านล่าง
+pptx.3d-model.view.left	ซ้าย
+pptx.3d-model.view.right	ขวา
+pptx.3d-model.view.iso-top-left	ไอโซเมตริก (บนซ้าย)
+pptx.3d-model.view.iso-top-right	ไอโซเมตริก (บนขวา)
+pptx.3d-model.view.iso-bottom-left	ไอโซเมตริก (ล่างซ้าย)
+pptx.3d-model.view.iso-bottom-right	ไอโซเมตริก (ล่างขวา)
+pptx.3d-model.view.front-ortho	ออร์โธกราฟิก (ด้านหน้า)
+pptx.3d-model.rotation	การหมุน 3 แกน (X / Y / Z)
+pptx.3d-model.rot-x	การหมุนแกน X
+pptx.3d-model.rot-y	การหมุนแกน Y
+pptx.3d-model.rot-z	การหมุนแกน Z
+pptx.3d-model.pan-zoom	เลื่อนและซูม
+pptx.3d-model.pan-left	← เลื่อนซ้าย
+pptx.3d-model.pan-right	เลื่อนขวา →
+pptx.3d-model.pan-up	↑ เลื่อนขึ้น
+pptx.3d-model.pan-down	↓ เลื่อนลง
+pptx.3d-model.zoom-in	ขยาย (+25%)
+pptx.3d-model.zoom-out	ย่อ (-25%)
+pptx.3d-model.pos-size	ตำแหน่งและขนาดโมเดล
+pptx.3d-model.width-plus	ความกว้าง +10%
+pptx.3d-model.width-minus	ความกว้าง -10%
+pptx.3d-model.height-plus	ความสูง +10%
+pptx.3d-model.height-minus	ความสูง -10%
+pptx.3d-model.reset	รีเซ็ตโมเดล 3 มิติ
+pptx.3d-model.reset-size	รีเซ็ตโมเดลและขนาด
+pptx.3d-model.scenes	การเลือกและเล่นฉาก
+pptx.3d-model.scene.1	ฉาก 1 (ค่าเริ่มต้น)
+pptx.3d-model.scene.2	ฉาก 2 (ระเบิด)
+pptx.3d-model.scene.3	ฉาก 3 (หมุน)
+pptx.3d-model.scene.4	ฉาก 4 (จังหวะ)
+pptx.3d-model.play	เล่น
+pptx.3d-model.pause	หยุดชั่วคราว
+pptx.3d-model.animations	เอฟเฟกต์แอนิเมชัน 3 มิติ
+pptx.3d-model.anim.arrive	เข้ามา
+pptx.3d-model.anim.turntable	แท่นหมุน
+pptx.3d-model.anim.swing	แกว่ง
+pptx.3d-model.anim.jump-turn	กระโดดและหมุน
+pptx.3d-model.anim.leave	ออกไป
+pptx.record-preview	ตัวอย่างการบันทึก…
+pptx.record-preview.title	ตัวอย่างการบันทึก
+pptx.record-preview.play	เล่น
+pptx.record-preview.pause	หยุดชั่วคราว
+pptx.record-preview.prev-slide	ก่อนหน้า
+pptx.record-preview.next-slide	ถัดไป
+pptx.record-preview.seconds	เวลาสไลด์
+pptx.record-preview.on-click	เมื่อคลิก
+pptx.record-preview.automatic	อัตโนมัติ
+pptx.record-preview.start-show	เริ่มการนำเสนอจากสไลด์ปัจจุบัน
+pptx.screen-reader	การนำทางด้วยโปรแกรมอ่านหน้าจอ…
+pptx.screen-reader.title	การนำทางด้วยโปรแกรมอ่านหน้าจอ
+pptx.screen-reader.current	การประกาศปัจจุบัน
+pptx.screen-reader.prev	ก่อนหน้า
+pptx.screen-reader.next	ถัดไป
+pptx.screen-reader.read-aloud	อ่านออกเสียงรายการปัจจุบัน
+pptx.screen-reader.stop-aloud	หยุดอ่าน
+pptx.screen-reader.filter.all	ทั้งหมด
+pptx.screen-reader.filter.title	ชื่อเรื่อง
+pptx.screen-reader.filter.text	เนื้อหาและข้อความ
+pptx.screen-reader.filter.table	ตาราง
+pptx.screen-reader.filter.chart	แผนภูมิ
+pptx.screen-reader.filter.media	รูปภาพและสื่อ
+pptx.screen-reader.filter.notes	บันทึกย่อและความคิดเห็น
+pptx.trust-center	ศูนย์ความเชื่อถือ…
+pptx.trust-center.title	ศูนย์ความเชื่อถือและการตั้งค่าความปลอดภัย
+pptx.trust-center.links-warning	แสดงคำเตือนเมื่อเปิดงานนำเสนอที่มีลิงก์ภายนอก
+pptx.trust-center.media-warning	ยืนยันก่อนเล่นสื่อภายนอกหรือคลิปที่เชื่อมโยง
+pptx.trust-center.protected-view	เปิดไฟล์จากตำแหน่งที่ไม่น่าเชื่อถือในมุมมองที่ป้องกัน (อ่านอย่างเดียว)
+pptx.trust-center.macro-note	ไฟล์ที่มีมาโคร (.pptm / .ppsm / .potm) จะถูกเก็บไว้อย่างปลอดภัยเมื่อไปกลับโดยไม่รัน VBA
+pptx.common.close	ปิด
+pptx.compare.kind.text-box	กล่องข้อความ
+pptx.compare.kind.picture	รูปภาพ
+pptx.compare.kind.chart	แผนภูมิ
+pptx.compare.kind.line	เส้น
+pptx.compare.kind.shape	รูปร่าง
+pptx.compare.kind.table	ตาราง
+pptx.compare.kind.object	ออบเจ็กต์
+pptx.compare.title-count	{title} ({n} การเปลี่ยนแปลง)
+pptx.compare.slide-added	➕ [เพิ่มสไลด์] สไลด์ {n}: {title}
+pptx.compare.slide-deleted	➖ [ลบสไลด์] สไลด์ {n}: {title}
+pptx.compare.slide-modified	📝 สไลด์ {n}: {title}
+pptx.compare.shape-added	  - เพิ่มรูปร่าง: {kind}
+pptx.compare.shape-deleted	  - ลบรูปร่าง: {name}
+pptx.compare.text-changed	  - ข้อความเปลี่ยน ({name}): "{old}" → "{new}"
+pptx.compare.frame-changed	  - ตำแหน่งและขนาดเปลี่ยน: {name}
+pptx.compare.notes-changed	  - บันทึกย่อเปลี่ยน: "{old}" → "{new}"
+pptx.smartart.item.item-n	รายการ {n}
+pptx.smartart.item.step-n	ขั้นตอน {n}
+pptx.smartart.item.plan	วางแผน
+pptx.smartart.item.do	ดำเนินการ
+pptx.smartart.item.evaluate	ประเมิน
+pptx.smartart.item.improve	ปรับปรุง
+pptx.smartart.item.leader	หัวหน้า
+pptx.smartart.item.member-a	สมาชิก A
+pptx.smartart.item.member-b	สมาชิก B
+pptx.smartart.item.element-a	องค์ประกอบ A
+pptx.smartart.item.element-b	องค์ประกอบ B
+pptx.smartart.item.quadrant-n	ส่วนที่ {n}
+pptx.smartart.item.quadrant	ส่วน
+pptx.smartart.item.top	บน
+pptx.smartart.item.middle	กลาง
+pptx.smartart.item.base	ฐาน
+pptx.smartart.item.item-a	รายการ A
+pptx.smartart.item.assistant	ผู้ช่วย
+pptx.smartart.color.blue-short	น้ำเงิน
+pptx.smartart.color.orange-short	ส้ม
+pptx.smartart.color.green-short	เขียว
+pptx.smartart.color.outline-short	เส้นรอบนอก
+pptx.smartart.select-prompt	เลือกกราฟิก SmartArt
+pptx.smartart.item.item-b	รายการ B
+pptx.find.clear	ล้าง
+pptx.inspect.remove-properties	ลบคุณสมบัติและข้อมูลส่วนบุคคล
+pptx.chart.legend.trendline.linear	เชิงเส้น ({series})
+pptx.chart.legend.trendline.exp	เอกซ์โพเนนเชียล ({series})
+pptx.chart.legend.trendline.log	ลอการิทึม ({series})
+pptx.chart.legend.trendline.poly	พหุนาม ({series})
+pptx.chart.legend.trendline.power	กำลัง ({series})
+pptx.chart.legend.trendline.moving-avg	ค่าเฉลี่ยเคลื่อนที่ {period} ช่วง ({series})
+pptx.tools.word-count	สไลด์: {slides}, คำ: {words}, อักขระ (ไม่รวมช่องว่าง): {chars}
+
+pptx.common.automatic	อัตโนมัติ
+pptx.common.seconds-unit	วินาที
+pptx.paragraph-panel.keep-existing	คงค่าปัจจุบัน
+pptx.smartart.add-item-short	เพิ่ม
+pptx.3d-model.zoom	ซูม
+pptx.guides.add-vertical	เพิ่มแนวนำทางแนวตั้ง
+pptx.guides.add-horizontal	เพิ่มแนวนำทางแนวนอน
+pptx.guides.remove-all	ลบแนวนำทางทั้งหมด
+pptx.master-view.rename	เปลี่ยนชื่อ
+pptx.master-view.duplicate-layout	ทำเลย์เอาต์ซ้ำ
+pptx.master-view.delete-layout	ลบเลย์เอาต์
+pptx.master-view.apply-to-slide	ใช้กับสไลด์และปิด
+pptx.master-view.layout-in-use	ลบเลย์เอาต์ที่สไลด์ใช้อยู่ไม่ได้
+pptx.animation.preset.blinds	มู่ลี่
+pptx.animation.preset.blinds.horizontal	แนวนอน
+pptx.animation.preset.blinds.vertical	แนวตั้ง
+pptx.animation.preset.box	กล่อง
+pptx.animation.preset.box.in	เข้า
+pptx.animation.preset.box.out	ออก
+pptx.animation.preset.checkerboard	กระดานหมากรุก
+pptx.animation.preset.checkerboard.across	ข้าม
+pptx.animation.preset.checkerboard.down	ลง
+pptx.animation.preset.circle	วงกลม
+pptx.animation.preset.circle.in	เข้า
+pptx.animation.preset.circle.out	ออก
+pptx.animation.preset.diamond	ข้าวหลามตัด
+pptx.animation.preset.diamond.in	เข้า
+pptx.animation.preset.diamond.out	ออก
+pptx.animation.preset.peek	แอบมอง
+pptx.animation.preset.peek.bottom	จากด้านล่าง
+pptx.animation.preset.peek.left	จากซ้าย
+pptx.animation.preset.peek.right	จากขวา
+pptx.animation.preset.peek.top	จากด้านบน
+pptx.animation.preset.plus	บวก
+pptx.animation.preset.plus.in	เข้า
+pptx.animation.preset.plus.out	ออก
+pptx.animation.preset.randombar	แถบสุ่ม
+pptx.animation.preset.randombar.horizontal	แนวนอน
+pptx.animation.preset.randombar.vertical	แนวตั้ง
+pptx.animation.preset.split	แยก
+pptx.animation.preset.split.out-vertical	แนวตั้งออก
+pptx.animation.preset.split.in-vertical	แนวตั้งเข้า
+pptx.animation.preset.split.out-horizontal	แนวนอนออก
+pptx.animation.preset.split.in-horizontal	แนวนอนเข้า
+pptx.animation.preset.strips	แถบเฉียง
+pptx.animation.preset.strips.down-left	ลงซ้าย
+pptx.animation.preset.strips.up-left	ขึ้นซ้าย
+pptx.animation.preset.strips.down-right	ลงขวา
+pptx.animation.preset.strips.up-right	ขึ้นขวา
+pptx.animation.preset.other	เอฟเฟกต์อื่น
+transition.checker	กระดานหมากรุก
+transition.blinds	มู่ลี่
+transition.comb	หวี
+transition.strips	แถบเฉียง
+transition.wedge	ลิ่ม
+transition.diamond	ข้าวหลามตัด
+transition.plus	บวก
+transition.random	สุ่ม
+transition.newsflash	ข่าวด่วน
+transition.switch	สลับ
+transition.flip	พลิก
+transition.honeycomb	รังผึ้ง
+transition.cube	ลูกบาศก์
+transition.box	กล่อง
+transition.rotate	หมุน
+transition.orbit	วงโคจร
+transition.doors	ประตู
+transition.window	หน้าต่าง
+transition.ferris	ชิงช้าสวรรค์
+transition.gallery	แกลเลอรี
+transition.conveyor	สายพาน
+transition.pan	เลื่อนภาพ
+transition.warp	บิดเบือน
+transition.flythrough	บินผ่าน
+transition.flash	แฟลช
+transition.shred	ฉีกเป็นชิ้น
+transition.reveal	เผยให้เห็น
+transition.wheelReverse	นาฬิกา
+transition.curtains	ม่าน
+transition.wind	ลม
+transition.prestige	ศักดิ์ศรี
+transition.fracture	แตกร้าว
+transition.crush	บด
+transition.peelOff	ลอกออก
+transition.pageCurlDouble	พลิกหน้ากระดาษคู่
+transition.pageCurlSingle	พลิกหน้ากระดาษเดี่ยว
+transition.airplane	เครื่องบิน
+transition.origami	โอริงามิ
+transition.fallOver	ล้มลง
+transition.drape	ม่านพลิ้ว
+transition.dir.left-down	จากล่างซ้าย
+transition.dir.left-up	จากบนซ้าย
+transition.dir.right-down	จากล่างขวา
+transition.dir.right-up	จากบนขวา
+transition.dir.center	จากกึ่งกลาง
+transition.dir.smoothly	ราบเรียบ
+transition.dir.through-black	ผ่านสีดำ
+transition.dir.strips-in	แถบเฉียงเข้า
+transition.dir.strips-out	แถบเฉียงออก
+transition.dir.rects-in	สี่เหลี่ยมเข้า
+transition.dir.rects-out	สี่เหลี่ยมออก
+pptx.animation.trigger.shape-click	เมื่อคลิกรูปร่าง
+pptx.animation.trigger.target	รูปร่าง
+pptx.animation.unit.seconds	วินาที
+pptx.gradient-panel.path-shape	รูปร่าง
+pptx.gradient-panel.stop-n	จุดหยุด {n}
+pptx.animation.pane.col.order	ลำดับ
+pptx.animation.pane.col.effect	รูปร่างและเอฟเฟกต์
+pptx.animation.pane.total	รวม {s} วินาที
+pptx.zoom.summary-section	ส่วนสรุป
+pptx.zoom.summary-needs-sections	ซูมสรุปต้องมีส่วน เพิ่มส่วนก่อน
+pptx.notes-format.close-format-editing	ปิดการแก้ไขการจัดรูปแบบ
+pptx.animation.media.play	เล่น
+pptx.animation.media.pause	หยุดชั่วคราว
+pptx.animation.media.stop	หยุด
+pptx.animation.media.class	สื่อ
+pptx.animation.panel.effect-change	เปลี่ยนเอฟเฟกต์
+transition.dir.smoothly-left	ราบเรียบจากซ้าย
+transition.dir.smoothly-right	ราบเรียบจากขวา
+transition.dir.through-black-left	ผ่านสีดำจากซ้าย
+transition.dir.through-black-right	ผ่านสีดำจากขวา
+transition.dir.diamonds-right	ข้าวหลามตัดจากขวา
+transition.dir.diamonds-down	ข้าวหลามตัดจากล่าง
+transition.dir.diamonds-left	ข้าวหลามตัดจากซ้าย
+transition.dir.diamonds-up	ข้าวหลามตัดจากบน
+transition.dir.hexagons-right	หกเหลี่ยมจากขวา
+transition.dir.hexagons-down	หกเหลี่ยมจากล่าง
+transition.dir.hexagons-left	หกเหลี่ยมจากซ้าย
+transition.dir.hexagons-up	หกเหลี่ยมจากบน
+transition.dir.in-bounce	เข้าพร้อมการเด้ง
+transition.dir.out-bounce	ออกพร้อมการเด้ง
+# ชื่อเอฟเฟกต์แอนิเมชันของ PowerPoint (สร้างโดย scripts/gen-animation-presets.py)
+pptx.animation.cat.entr.1	ปรากฏ
+pptx.animation.cat.entr.2	บินเข้า
+pptx.animation.cat.entr.2.1	ขึ้น
+pptx.animation.cat.entr.2.2	ขวา
+pptx.animation.cat.entr.2.4	ลง
+pptx.animation.cat.entr.2.8	ซ้าย
+pptx.animation.cat.entr.2.9	ขึ้นซ้าย
+pptx.animation.cat.entr.2.3	ขึ้นขวา
+pptx.animation.cat.entr.2.6	ลงขวา
+pptx.animation.cat.entr.2.12	ลงซ้าย
+pptx.animation.cat.entr.3	มู่ลี่
+pptx.animation.cat.entr.3.10	แนวนอน
+pptx.animation.cat.entr.3.5	แนวตั้ง
+pptx.animation.cat.entr.4	กล่อง
+pptx.animation.cat.entr.4.16	เข้า
+pptx.animation.cat.entr.4.32	ออก
+pptx.animation.cat.entr.5	กระดานหมากรุก
+pptx.animation.cat.entr.5.10	แนวนอน
+pptx.animation.cat.entr.5.5	แนวตั้ง
+pptx.animation.cat.entr.6	วงกลม
+pptx.animation.cat.entr.6.16	เข้า
+pptx.animation.cat.entr.6.32	ออก
+pptx.animation.cat.entr.7	คืบเข้า
+pptx.animation.cat.entr.7.1	ขึ้น
+pptx.animation.cat.entr.7.2	ขวา
+pptx.animation.cat.entr.7.4	ลง
+pptx.animation.cat.entr.7.8	ซ้าย
+pptx.animation.cat.entr.8	ข้าวหลามตัด
+pptx.animation.cat.entr.8.16	เข้า
+pptx.animation.cat.entr.8.32	ออก
+pptx.animation.cat.entr.9	ละลายเข้า
+pptx.animation.cat.entr.10	จาง
+pptx.animation.cat.entr.11	แฟลชครั้งเดียว
+pptx.animation.cat.entr.12	แอบมองเข้า
+pptx.animation.cat.entr.12.1	ขึ้น
+pptx.animation.cat.entr.12.2	ขวา
+pptx.animation.cat.entr.12.4	ลง
+pptx.animation.cat.entr.12.8	ซ้าย
+pptx.animation.cat.entr.13	บวก
+pptx.animation.cat.entr.13.16	เข้า
+pptx.animation.cat.entr.13.32	ออก
+pptx.animation.cat.entr.14	แถบสุ่ม
+pptx.animation.cat.entr.14.10	แนวนอน
+pptx.animation.cat.entr.14.5	แนวตั้ง
+pptx.animation.cat.entr.15	เกลียวเข้า
+pptx.animation.cat.entr.16	แยก
+pptx.animation.cat.entr.16.26	แนวนอนเข้า
+pptx.animation.cat.entr.16.42	แนวนอนออก
+pptx.animation.cat.entr.16.21	แนวตั้งเข้า
+pptx.animation.cat.entr.16.37	แนวตั้งออก
+pptx.animation.cat.entr.17	ยืด
+pptx.animation.cat.entr.17.1	ขึ้น
+pptx.animation.cat.entr.17.2	ขวา
+pptx.animation.cat.entr.17.4	ลง
+pptx.animation.cat.entr.17.8	ซ้าย
+pptx.animation.cat.entr.17.10	แนวนอน
+pptx.animation.cat.entr.18	แถบเฉียง
+pptx.animation.cat.entr.18.9	ขึ้นซ้าย
+pptx.animation.cat.entr.18.3	ขึ้นขวา
+pptx.animation.cat.entr.18.6	ลงขวา
+pptx.animation.cat.entr.18.12	ลงซ้าย
+pptx.animation.cat.entr.19	หมุนรอบแกน
+pptx.animation.cat.entr.19.10	แนวนอน
+pptx.animation.cat.entr.19.5	แนวตั้ง
+pptx.animation.cat.entr.20	ลิ่ม
+pptx.animation.cat.entr.21	ล้อ
+pptx.animation.cat.entr.21.1	1 ซี่
+pptx.animation.cat.entr.21.2	2 ซี่
+pptx.animation.cat.entr.21.3	3 ซี่
+pptx.animation.cat.entr.21.4	4 ซี่
+pptx.animation.cat.entr.21.8	8 ซี่
+pptx.animation.cat.entr.22	กวาด
+pptx.animation.cat.entr.22.1	ขึ้น
+pptx.animation.cat.entr.22.2	ขวา
+pptx.animation.cat.entr.22.4	ลง
+pptx.animation.cat.entr.22.8	ซ้าย
+pptx.animation.cat.entr.23	ซูมพื้นฐาน
+pptx.animation.cat.entr.23.16	เข้า
+pptx.animation.cat.entr.23.32	ออก
+pptx.animation.cat.entr.23.272	เข้าเล็กน้อย
+pptx.animation.cat.entr.23.528	เข้าจากกึ่งกลาง
+pptx.animation.cat.entr.23.288	ออกเล็กน้อย
+pptx.animation.cat.entr.23.36	ออกไปด้านล่าง
+pptx.animation.cat.entr.24	เอฟเฟกต์สุ่ม
+pptx.animation.cat.entr.25	บูมเมอแรง
+pptx.animation.cat.entr.26	เด้ง
+pptx.animation.cat.entr.27	เผยสี
+pptx.animation.cat.entr.28	เครดิต
+pptx.animation.cat.entr.29	ค่อยเข้า
+pptx.animation.cat.entr.30	ลอย
+pptx.animation.cat.entr.31	ขยายและหมุน
+pptx.animation.cat.entr.34	ความเร็วแสง
+pptx.animation.cat.entr.35	กังหัน
+pptx.animation.cat.entr.37	ลอยขึ้น
+pptx.animation.cat.entr.38	เสียงฟิ้ว
+pptx.animation.cat.entr.39	เส้นบาง
+pptx.animation.cat.entr.40	คลี่ออก
+pptx.animation.cat.entr.41	แส้
+pptx.animation.cat.entr.42	ลอยขึ้น (ไต่ขึ้น)
+pptx.animation.cat.entr.43	หมุนรอบกึ่งกลาง
+pptx.animation.cat.entr.45	หมุนจาง
+pptx.animation.cat.entr.47	ลอยลง (ร่อนลง)
+pptx.animation.cat.entr.48	ดีด
+pptx.animation.cat.entr.49	หมุนติ้ว
+pptx.animation.cat.entr.50	ยืดหยุ่น
+pptx.animation.cat.entr.51	ซิป
+pptx.animation.cat.entr.52	โค้งขึ้น
+pptx.animation.cat.entr.53	ซูม (ซูมจาง)
+pptx.animation.cat.entr.53.16	เข้า
+pptx.animation.cat.entr.53.528	เข้าจากกึ่งกลาง
+pptx.animation.cat.entr.54	ร่อน
+pptx.animation.cat.entr.55	ขยาย
+pptx.animation.cat.entr.56	พลิก
+pptx.animation.cat.entr.58	พับ
+pptx.animation.cat.exit.1	หายไป
+pptx.animation.cat.exit.2	บินออก
+pptx.animation.cat.exit.2.1	ขึ้น
+pptx.animation.cat.exit.2.2	ขวา
+pptx.animation.cat.exit.2.4	ลง
+pptx.animation.cat.exit.2.8	ซ้าย
+pptx.animation.cat.exit.2.9	ขึ้นซ้าย
+pptx.animation.cat.exit.2.3	ขึ้นขวา
+pptx.animation.cat.exit.2.6	ลงขวา
+pptx.animation.cat.exit.2.12	ลงซ้าย
+pptx.animation.cat.exit.3	มู่ลี่
+pptx.animation.cat.exit.3.10	แนวนอน
+pptx.animation.cat.exit.3.5	แนวตั้ง
+pptx.animation.cat.exit.4	กล่อง
+pptx.animation.cat.exit.4.16	เข้า
+pptx.animation.cat.exit.4.32	ออก
+pptx.animation.cat.exit.5	กระดานหมากรุก
+pptx.animation.cat.exit.5.10	แนวนอน
+pptx.animation.cat.exit.5.5	แนวตั้ง
+pptx.animation.cat.exit.6	วงกลม
+pptx.animation.cat.exit.6.16	เข้า
+pptx.animation.cat.exit.6.32	ออก
+pptx.animation.cat.exit.7	คืบออก
+pptx.animation.cat.exit.7.1	ขึ้น
+pptx.animation.cat.exit.7.2	ขวา
+pptx.animation.cat.exit.7.4	ลง
+pptx.animation.cat.exit.7.8	ซ้าย
+pptx.animation.cat.exit.8	ข้าวหลามตัด
+pptx.animation.cat.exit.8.16	เข้า
+pptx.animation.cat.exit.8.32	ออก
+pptx.animation.cat.exit.9	ละลายออก
+pptx.animation.cat.exit.10	จาง
+pptx.animation.cat.exit.11	แฟลชครั้งเดียว
+pptx.animation.cat.exit.12	แอบมองออก
+pptx.animation.cat.exit.12.1	ขึ้น
+pptx.animation.cat.exit.12.2	ขวา
+pptx.animation.cat.exit.12.4	ลง
+pptx.animation.cat.exit.12.8	ซ้าย
+pptx.animation.cat.exit.13	บวก
+pptx.animation.cat.exit.13.16	เข้า
+pptx.animation.cat.exit.13.32	ออก
+pptx.animation.cat.exit.14	แถบสุ่ม
+pptx.animation.cat.exit.14.10	แนวนอน
+pptx.animation.cat.exit.14.5	แนวตั้ง
+pptx.animation.cat.exit.15	เกลียวออก
+pptx.animation.cat.exit.16	แยก
+pptx.animation.cat.exit.16.26	แนวนอนเข้า
+pptx.animation.cat.exit.16.42	แนวนอนออก
+pptx.animation.cat.exit.16.21	แนวตั้งเข้า
+pptx.animation.cat.exit.16.37	แนวตั้งออก
+pptx.animation.cat.exit.17	ยืด
+pptx.animation.cat.exit.17.1	ขึ้น
+pptx.animation.cat.exit.17.2	ขวา
+pptx.animation.cat.exit.17.4	ลง
+pptx.animation.cat.exit.17.8	ซ้าย
+pptx.animation.cat.exit.17.10	แนวนอน
+pptx.animation.cat.exit.18	แถบเฉียง
+pptx.animation.cat.exit.18.9	ขึ้นซ้าย
+pptx.animation.cat.exit.18.3	ขึ้นขวา
+pptx.animation.cat.exit.18.6	ลงขวา
+pptx.animation.cat.exit.18.12	ลงซ้าย
+pptx.animation.cat.exit.19	หมุนรอบแกน
+pptx.animation.cat.exit.19.10	แนวนอน
+pptx.animation.cat.exit.19.5	แนวตั้ง
+pptx.animation.cat.exit.20	ลิ่ม
+pptx.animation.cat.exit.21	ล้อ
+pptx.animation.cat.exit.21.1	1 ซี่
+pptx.animation.cat.exit.21.2	2 ซี่
+pptx.animation.cat.exit.21.3	3 ซี่
+pptx.animation.cat.exit.21.4	4 ซี่
+pptx.animation.cat.exit.21.8	8 ซี่
+pptx.animation.cat.exit.22	กวาด
+pptx.animation.cat.exit.22.1	ขึ้น
+pptx.animation.cat.exit.22.2	ขวา
+pptx.animation.cat.exit.22.4	ลง
+pptx.animation.cat.exit.22.8	ซ้าย
+pptx.animation.cat.exit.23	ซูมพื้นฐาน
+pptx.animation.cat.exit.23.16	เข้า
+pptx.animation.cat.exit.23.32	ออกไปด้านล่าง
+pptx.animation.cat.exit.23.272	เข้าเล็กน้อย
+pptx.animation.cat.exit.23.288	ออกเล็กน้อย
+pptx.animation.cat.exit.24	เอฟเฟกต์สุ่ม
+pptx.animation.cat.exit.25	บูมเมอแรง
+pptx.animation.cat.exit.26	เด้ง
+pptx.animation.cat.exit.27	เผยสี
+pptx.animation.cat.exit.28	ย้อนกลับ
+pptx.animation.cat.exit.29	ค่อยเข้า
+pptx.animation.cat.exit.30	ลอย
+pptx.animation.cat.exit.31	ขยายและหมุน
+pptx.animation.cat.exit.34	ความเร็วแสง
+pptx.animation.cat.exit.35	กังหัน
+pptx.animation.cat.exit.37	ลอยขึ้น
+pptx.animation.cat.exit.38	เสียงฟิ้ว
+pptx.animation.cat.exit.39	เส้นบาง
+pptx.animation.cat.exit.40	คลี่ออก
+pptx.animation.cat.exit.41	แส้
+pptx.animation.cat.exit.42	ลอยออก
+pptx.animation.cat.exit.43	หมุนรอบกึ่งกลาง
+pptx.animation.cat.exit.45	หมุนจาง
+pptx.animation.cat.exit.47	ลอยออกลง
+pptx.animation.cat.exit.48	ดีด
+pptx.animation.cat.exit.49	หมุนติ้ว
+pptx.animation.cat.exit.50	ยืดหยุ่น
+pptx.animation.cat.exit.51	ซิป
+pptx.animation.cat.exit.52	โค้งขึ้น
+pptx.animation.cat.exit.53	ซูม (ซูมจาง)
+pptx.animation.cat.exit.53.32	เข้าจากกึ่งกลาง
+pptx.animation.cat.exit.54	ร่อน
+pptx.animation.cat.exit.55	ขยาย
+pptx.animation.cat.exit.56	พลิก
+pptx.animation.cat.exit.58	พับ
+pptx.animation.cat.emph.36	ระยิบระยับ
+pptx.animation.cat.emph.1	เปลี่ยนสีเติม
+pptx.animation.cat.emph.2	เปลี่ยนแบบอักษร
+pptx.animation.cat.emph.3	เปลี่ยนสีแบบอักษร
+pptx.animation.cat.emph.4	เปลี่ยนขนาดแบบอักษร
+pptx.animation.cat.emph.5	เปลี่ยนรูปแบบแบบอักษร
+pptx.animation.cat.emph.6	ขยาย/ย่อ
+pptx.animation.cat.emph.7	เปลี่ยนสีเส้น
+pptx.animation.cat.emph.8	หมุน
+pptx.animation.cat.emph.9	ความโปร่งใส
+pptx.animation.cat.emph.10	แฟลชตัวหนา
+pptx.animation.cat.emph.14	ระเบิด
+pptx.animation.cat.emph.15	เผยตัวหนา
+pptx.animation.cat.emph.16	แปรงสี
+pptx.animation.cat.emph.18	แปรงขีดเส้นใต้
+pptx.animation.cat.emph.19	ผสมสี
+pptx.animation.cat.emph.20	คลื่นสี
+pptx.animation.cat.emph.21	สีคู่ตรงข้าม
+pptx.animation.cat.emph.22	สีคู่ตรงข้าม 2
+pptx.animation.cat.emph.23	สีตัดกัน
+pptx.animation.cat.emph.24	ทำให้มืดลง
+pptx.animation.cat.emph.25	ลดความอิ่มตัว
+pptx.animation.cat.emph.26	หลอดแฟลช
+pptx.animation.cat.emph.27	กะพริบ
+pptx.animation.cat.emph.28	ขยายพร้อมสี
+pptx.animation.cat.emph.30	ทำให้สว่างขึ้น
+pptx.animation.cat.emph.31	เน้นสไตล์
+pptx.animation.cat.emph.32	โยกเยก
+pptx.animation.cat.emph.33	ขยายแนวตั้ง
+pptx.animation.cat.emph.34	คลื่น
+pptx.animation.cat.path.1	วงกลม
+pptx.animation.cat.path.2	สามเหลี่ยมมุมฉาก
+pptx.animation.cat.path.3	ข้าวหลามตัด
+pptx.animation.cat.path.4	หกเหลี่ยม
+pptx.animation.cat.path.5	ดาว 5 แฉก
+pptx.animation.cat.path.6	พระจันทร์เสี้ยว
+pptx.animation.cat.path.7	สี่เหลี่ยมจัตุรัส
+pptx.animation.cat.path.8	สี่เหลี่ยมคางหมู
+pptx.animation.cat.path.9	หัวใจ
+pptx.animation.cat.path.10	แปดเหลี่ยม
+pptx.animation.cat.path.11	ดาว 6 แฉก
+pptx.animation.cat.path.12	ฟุตบอล
+pptx.animation.cat.path.13	สามเหลี่ยมด้านเท่า
+pptx.animation.cat.path.14	สี่เหลี่ยมด้านขนาน
+pptx.animation.cat.path.15	ห้าเหลี่ยม
+pptx.animation.cat.path.16	ดาว 4 แฉก
+pptx.animation.cat.path.17	ดาว 8 แฉก
+pptx.animation.cat.path.18	หยดน้ำ
+pptx.animation.cat.path.19	ดาวแหลม
+pptx.animation.cat.path.20	สี่เหลี่ยมโค้ง
+pptx.animation.cat.path.21	X โค้ง
+pptx.animation.cat.path.22	เลข 8 แนวตั้ง
+pptx.animation.cat.path.23	ดาวโค้ง
+pptx.animation.cat.path.24	วนลูป
+pptx.animation.cat.path.25	ใบเลื่อย
+pptx.animation.cat.path.26	เลข 8 แนวนอน
+pptx.animation.cat.path.27	ถั่วลิสง
+pptx.animation.cat.path.28	เลข 8 สี่
+pptx.animation.cat.path.29	นิวตรอน
+pptx.animation.cat.path.30	เสียงพลิ้ว
+pptx.animation.cat.path.31	ถั่ว
+pptx.animation.cat.path.32	บวก
+pptx.animation.cat.path.33	สามเหลี่ยมกลับหัว
+pptx.animation.cat.path.34	สี่เหลี่ยมกลับหัว
+pptx.animation.cat.path.35	ซ้าย
+pptx.animation.cat.path.36	เลี้ยวขวา
+pptx.animation.cat.path.37	โค้งลง
+pptx.animation.cat.path.38	ซิกแซก
+pptx.animation.cat.path.39	เส้นโค้ง S 2
+pptx.animation.cat.path.40	คลื่นไซน์
+pptx.animation.cat.path.41	เด้งซ้าย
+pptx.animation.cat.path.42	ลง
+pptx.animation.cat.path.43	เลี้ยวขึ้น
+pptx.animation.cat.path.44	โค้งขึ้น
+pptx.animation.cat.path.45	จังหวะหัวใจ
+pptx.animation.cat.path.46	เกลียวขวา
+pptx.animation.cat.path.47	คลื่น
+pptx.animation.cat.path.48	โค้งซ้าย
+pptx.animation.cat.path.49	ทแยงลงขวา
+pptx.animation.cat.path.50	เลี้ยวลง
+pptx.animation.cat.path.51	โค้งซ้าย
+pptx.animation.cat.path.52	กรวย
+pptx.animation.cat.path.53	สปริง
+pptx.animation.cat.path.54	เด้งขวา
+pptx.animation.cat.path.55	เกลียวซ้าย
+pptx.animation.cat.path.56	ทแยงขึ้นขวา
+pptx.animation.cat.path.57	เลี้ยวขึ้นขวา
+pptx.animation.cat.path.58	โค้งขวา
+pptx.animation.cat.path.59	เส้นโค้ง S 1
+pptx.animation.cat.path.60	คลื่นลดทอน
+pptx.animation.cat.path.61	โค้งขวา
+pptx.animation.cat.path.62	บันไดลง
+pptx.animation.cat.path.64	ขึ้น
+pptx.animation.cat.path.63	ขวา
+pptx.animation.more-effects	เอฟเฟกต์เพิ่มเติม
+transition.dir.from-top	จากบน
+transition.dir.from-right	จากขวา
+transition.dir.from-left	จากซ้าย
+transition.dir.from-bottom	จากล่าง
+transition.dir.from-right-up	จากบนขวา
+transition.dir.from-right-down	จากล่างขวา
+transition.dir.from-left-up	จากบนซ้าย
+transition.dir.from-left-down	จากล่างซ้าย
+transition.dir.toward-left-down	ซ้ายลง
+transition.dir.toward-left-up	ซ้ายขึ้น
+transition.dir.toward-right-down	ขวาลง
+transition.dir.toward-right-up	ขวาขึ้น
+pptx.wrap.menu	การตัดข้อความ
+pptx.wrap.none	ไม่มี
+pptx.wrap.square	สี่เหลี่ยม
+pptx.wrap.top-bottom	บนและล่าง
+pptx.wrap.margin-0	ระยะห่าง 0 มม.
+pptx.wrap.margin-2	ระยะห่าง 2 มม.
+pptx.wrap.margin-5	ระยะห่าง 5 มม.
+pptx.wrap.margin-10	ระยะห่าง 10 มม.
+pptx.wrap.ignore	ไม่สนใจการตัดข้อความ
+pptx.chain.menu	เชื่อมโยงกล่องข้อความ
+pptx.chain.link	สร้างการเชื่อมโยง
+pptx.chain.unlink	ยกเลิกการเชื่อมโยง
+pptx.chain.next	ไปยังกล่องถัดไป
+pptx.chain.previous	ไปยังกล่องก่อนหน้า
+pptx.frame-panel.wrap-section	การตัดข้อความ
+pptx.frame-panel.wrap-left-mm	ระยะตัดข้อความซ้าย (มม.)
+pptx.frame-panel.wrap-top-mm	ระยะตัดข้อความบน (มม.)
+pptx.frame-panel.wrap-right-mm	ระยะตัดข้อความขวา (มม.)
+pptx.frame-panel.wrap-bottom-mm	ระยะตัดข้อความล่าง (มม.)
+pptx.frame-panel.wrap-distance-range	ป้อนระยะตัดข้อความตั้งแต่ 0 ถึง 50 มม.
+slideshow.narration	เล่นคำบรรยายเสียง
+slideshow.use-timings	ใช้การจับเวลา
+slideshow.media-controls	แสดงตัวควบคุมสื่อ
+slideshow.captions-always	ใช้คำบรรยายเสมอ
+slideshow.captions-settings	การตั้งค่าคำบรรยาย
+slideshow.monitor	จอภาพ
+slideshow.presenter-tools	ใช้มุมมองผู้นำเสนอ
+transition.duration	ระยะเวลา
+transition.after	เปลี่ยนสไลด์
+shape.effects.title-text-outline	เส้นรอบนอกข้อความ
+shape.effects.title-text-shadow	เงาข้อความ
+shape.effects.title-text-glow	การเรืองแสงข้อความ
+shape.effects.enable-5	เปิดใช้เส้นรอบนอกข้อความ
+shape.effects.enable-6	เปิดใช้เงาข้อความ
+shape.effects.enable-7	เปิดใช้การเรืองแสงข้อความ
+shape.effects.text-outline-color	สี
+shape.effects.text-outline-width	ความกว้าง
+shape.effects.text-shadow-color	สี
+shape.effects.text-shadow-transparency	ความโปร่งใส
+shape.effects.text-shadow-size	ขนาด
+shape.effects.text-shadow-blur	เบลอ
+shape.effects.text-shadow-angle	มุม
+shape.effects.text-shadow-distance	ระยะห่าง
+shape.effects.text-glow-color	สี
+shape.effects.text-glow-transparency	ความโปร่งใส
+shape.effects.text-glow-size	ขนาด
+pptx.sidebar.text-fill	การเติมข้อความ
+shape.effects.panel-title	จัดรูปแบบรูปร่าง
+shape.effects.text	ข้อความ
+pptx.export-html	หน้าเว็บ (.html)
+pptx.html-label-chart	แผนภูมิ
+pptx.html-label-diagram	SmartArt
+pptx.html-label-picture	รูปภาพ
+pptx.html-label-object	ออบเจ็กต์
+pptx.html-label-slide	สไลด์ {n}
+pptx.html-no-slides	ไม่มีสไลด์ให้ส่งออก (ซ่อนทั้งหมด)
+pptx.html-too-large	รูปภาพใหญ่เกินไปที่จะส่งออกเป็นหน้าเว็บ
+pptx.html-exported	ส่งออกไปยัง {path} แล้ว
+pptx.html-export-failed	ส่งออกไม่สำเร็จ: {error}
+pptx.grid-guides.settings	การตั้งค่าตารางและแนวนำทาง...
+pptx.grid-guides-panel.snap-to-grid	เกาะออบเจ็กต์กับตาราง
+pptx.grid-guides-panel.snap-to-objects	เกาะออบเจ็กต์กับออบเจ็กต์อื่น
+pptx.grid-guides-panel.spacing-cm	ระยะห่างตาราง
+pptx.grid-guides-panel.show-grid	แสดงตารางบนหน้าจอ
+pptx.grid-guides-panel.show-guides	แสดงแนวนำทางการวาดบนหน้าจอ
+pptx.grid-guides-panel.smart-guides	แสดงแนวนำทางอัจฉริยะเมื่อจัดแนวรูปร่าง
+pptx.grid-guides-panel.spacing-error	ป้อนระยะห่างตารางเป็นตัวเลขตั้งแต่ 0.03 ซม. ถึง 14.2 ซม.
+pptx.links.enter-address	ป้อนที่อยู่ของลิงก์ หรือเลือกตำแหน่งในเอกสารนี้

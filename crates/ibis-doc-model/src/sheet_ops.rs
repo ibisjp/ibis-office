@@ -423,7 +423,7 @@ pub fn apply_structure(presentation: &mut Presentation, edit: &StructureEdit) ->
                 let (old_cell_images, old_xs, old_ys) = if index == target {
                     if let Some(sh) = slide.shapes.iter().find(|s| matches!(s.kind, ShapeKind::Sheet(_))) {
                         if let ShapeKind::Sheet(sheet) = &sh.kind {
-                            (sheet.cell_images.clone(), sheet.column_offsets(), sheet.row_offsets())
+                            (sheet.cell_images.clone(), sheet.column_offsets().to_vec(), sheet.row_offsets().to_vec())
                         } else {
                             (Vec::new(), Vec::new(), Vec::new())
                         }
@@ -449,7 +449,7 @@ pub fn apply_structure(presentation: &mut Presentation, edit: &StructureEdit) ->
                 if index == target && !old_cell_images.is_empty() {
                     let (new_xs, new_ys, new_cell_images) = if let Some(sh) = slide.shapes.iter().find(|s| matches!(s.kind, ShapeKind::Sheet(_))) {
                         if let ShapeKind::Sheet(sheet) = &sh.kind {
-                            (sheet.column_offsets(), sheet.row_offsets(), sheet.cell_images.clone())
+                            (sheet.column_offsets().to_vec(), sheet.row_offsets().to_vec(), sheet.cell_images.clone())
                         } else {
                             (Vec::new(), Vec::new(), Vec::new())
                         }

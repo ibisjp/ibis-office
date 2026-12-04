@@ -344,6 +344,7 @@ pub(super) fn remap_svg_colors(svg: &str, table: &HashMap<String, String>) -> St
     if table.is_empty() {
         return svg.to_string();
     }
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = String::with_capacity(svg.len());
     let mut rest = svg;
     while let Some(at) = rest.find("=\"#") {

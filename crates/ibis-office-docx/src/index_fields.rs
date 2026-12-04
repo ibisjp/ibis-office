@@ -144,6 +144,7 @@ struct Mark {
 /// Every XE field of the document's body (cells too), with its page.
 fn marks(doc: &FlowDocument, page_of: &dyn Fn(u32) -> Option<u32>) -> Vec<Mark> {
     // Where each bookmark ends, to take a range's last page.
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn ends(blocks: &[Block], out: &mut Vec<(String, u32)>) {
         for b in blocks {
             match b {
@@ -152,6 +153,7 @@ fn marks(doc: &FlowDocument, page_of: &dyn Fn(u32) -> Option<u32>) -> Vec<Mark> 
             }
         }
     }
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn walk(blocks: &[Block], out: &mut Vec<(u32, XeSpec)>) {
         for b in blocks {
             match b {
@@ -377,7 +379,7 @@ pub(crate) fn index_field(doc: &FlowDocument) -> Option<(u32, String)> {
 /// The commands that make the index of the document again (or put a new one before paragraph `before`): the styles it
 /// uses first, then its paragraphs in place of the old field's. Empty when there is no such field.
 pub(crate) fn index_commands(doc: &FlowDocument, before: u32, replace: bool, instruction: &str, page_of: &dyn Fn(u32) -> Option<u32>) -> Vec<ibis_doc_model::FlowCommand> {
-    let mut commands: Vec<ibis_doc_model::FlowCommand> = missing_index_styles(&doc.styles, 1..=3).into_iter().map(|(id, style)| ibis_doc_model::FlowCommand::SetStyle { id, style: Some(style) }).collect();
+    let mut commands: Vec<ibis_doc_model::FlowCommand> = ibis_formats::builtin_styles::missing_index_styles(&doc.styles, 1..=3).into_iter().map(|(id, style)| ibis_doc_model::FlowCommand::SetStyle { id, style: Some(style) }).collect();
     // The paragraphs are made with the styles the document has once those are set.
     let mut with_styles = doc.clone();
     {
@@ -443,32 +445,6 @@ pub(crate) fn index_commands(doc: &FlowDocument, before: u32, replace: bool, ins
     commands
 }
 
-/// The styles an index uses (`index 1`…, `index heading`) that the document lacks, as Word defines them.
-pub(crate) fn missing_index_styles(styles: &ibis_doc_model::FlowStyles, levels: impl IntoIterator<Item = u32>) -> Vec<(String, ibis_doc_model::FlowStyle)> {
-    use ibis_doc_model::{FlowStyle, ParaFormat, StyleKind};
-    let normal = styles.default_paragraph.clone();
-    let mut out = Vec::new();
-    let mut taken: std::collections::HashSet<String> = styles.styles.keys().cloned().collect();
-    let mut define = |name: &str, para: ParaFormat, run: RunFormat, next: Option<String>| {
-        if styles.paragraph_style_named(name).is_some() {
-            return;
-        }
-        let mut id = name.split_whitespace().map(|w| w.chars().next().map_or(String::new(), |c| c.to_uppercase().collect::<String>() + &w[c.len_utf8()..])).collect::<String>();
-        while taken.contains(&id) {
-            id.push('_');
-        }
-        taken.insert(id.clone());
-        out.push((id, FlowStyle { kind: StyleKind::Paragraph, name: name.to_string(), based_on: normal.clone(), next: next.or_else(|| normal.clone()), para, run, ..FlowStyle::default() }));
-    };
-    for level in levels {
-        if (1..=9).contains(&level) {
-            let step = 210 * 635;
-            define(&format!("index {level}"), ParaFormat { left: Some(step * level as i64), first_line: Some(-step), ..ParaFormat::default() }, RunFormat::default(), None);
-        }
-    }
-    define("index heading", ParaFormat::default(), RunFormat { bold: Some(true), ..RunFormat::default() }, styles.paragraph_style_named("index 1").map(str::to_string));
-    out
-}
 
 #[cfg(test)]
 mod tests {

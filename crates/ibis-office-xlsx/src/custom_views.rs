@@ -19,7 +19,7 @@ use ibis_doc_model::sheet_calc::sheet_of_slide;
 use ibis_doc_model::{Command, CustomSheetView, CustomWorkbookView, SheetCommand};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -55,7 +55,7 @@ fn new_guid() -> String {
 }
 
 #[ibis_office_macros::editor_ext(CustomViews)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn toggle_custom_views_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.wb().panels.custom_views.is_some() {
             self.wb_mut().panels.custom_views = None;
@@ -108,6 +108,8 @@ impl SlideEditor {
             cx.notify();
             return;
         }
+        // The form of a new view is a child of the list (K0134 P-06): the list stays behind it and is the open dialog again when the form is done.
+        self.open_child_dialog(|_| {});
         if let Some(p) = self.wb_mut().panels.custom_views.as_mut() {
             p.mode = CustomViewDialogMode::Add;
             p.name_input.update(cx, |i, cx| i.set_value(String::new(), window, cx));
@@ -239,7 +241,7 @@ impl SlideEditor {
 
         self.run_sheet(vec![Command::Sheet(SheetCommand::ShowCustomView { name: view_name.clone() })], cx);
 
-        // Restore active sheet, active cell, and selection in SlideEditor state
+        // Restore active sheet, active cell, and selection in BaseEditor state
         let target_info = self.presentation().workbook.as_ref().and_then(|wb| {
             let wb_view = wb.custom_views.iter().find(|v| v.name == view_name)?;
             let slide = self.presentation().slides.get(wb_view.active_sheet_index)?;
@@ -289,6 +291,21 @@ impl SlideEditor {
             p.message.clear();
         }
         cx.notify();
+    }
+
+    /// The key of the dialog the panel is now: the form of a new view is a dialog of its own.
+    pub(crate) fn custom_views_dialog_key(&self) -> &'static str {
+        if self.wb().panels.custom_views.as_ref().is_some_and(|p| p.mode == CustomViewDialogMode::Add) { "custom_view_add_dialog" } else { "custom_views_panel" }
+    }
+
+    /// The list as it is behind the form of a new view.
+    pub(crate) fn custom_views_list_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
+        let mode = std::mem::replace(&mut self.wb_mut().panels.custom_views.as_mut()?.mode, CustomViewDialogMode::List);
+        let panel = self.custom_views_panel(cx);
+        if let Some(p) = self.wb_mut().panels.custom_views.as_mut() {
+            p.mode = mode;
+        }
+        panel
     }
 
     pub fn custom_views_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -418,7 +435,7 @@ impl SlideEditor {
 
                 body = body.child(div().text_sm().font_weight(FontWeight::BOLD).pt(px(4.)).child(text("_xlsx.settings-to-include-in-view")));
 
-                body = body.child(mark(
+                body = body.child(crate::shell::chrome::checkbox_row("", [mark(
                     "custom-view-opt-print",
                     Checkbox::new("cv-opt-print")
                         .label(text("_xlsx.print-settings"))
@@ -430,9 +447,9 @@ impl SlideEditor {
                             cx.notify();
                         }))
                         .into_any_element(),
-                ));
+                )]));
 
-                body = body.child(mark(
+                body = body.child(crate::shell::chrome::checkbox_row("", [mark(
                     "custom-view-opt-hidden",
                     Checkbox::new("cv-opt-hidden")
                         .label(text("_xlsx.hidden-rows-and-columns-and-filter-settings"))
@@ -444,7 +461,7 @@ impl SlideEditor {
                             cx.notify();
                         }))
                         .into_any_element(),
-                ));
+                )]));
 
                 if !p.message.is_empty() {
                     body = body.child(div().text_sm().text_color(cx.theme().danger).child(SharedString::from(p.message.clone())));

@@ -13,19 +13,20 @@ use ibis_doc_model::{CharacterFormat, ChartType, Color, Fill, GradientPath, Line
 
 use super::editing::{Align, ArrowKind, CHANGE_SHAPE_IDS, COLORS, LineKind, Order, SHAPES, SelectionKind, TableOption, Tool, WIDTHS};
 use crate::shell::chrome::{Handler, MenuEntry, MenuId, MenuItem, Menus, SidebarPanel, Submenu, ToolButton, ToolItem};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 fn sep() -> ToolItem {
     ToolItem::Separator
 }
 
-fn handler(f: impl Fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>) + 'static) -> Handler {
+fn handler(f: impl Fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static) -> Handler {
     std::rc::Rc::new(f)
 }
 
 /// Replace the items of submenu `id` (in any menu).
 fn fill_submenu(menus: &mut Menus, id: &str, items: Vec<MenuEntry>) {
+    // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
     fn find<'a>(entries: &'a mut [MenuEntry], id: &str) -> Option<&'a mut Submenu> {
         for entry in entries {
             if let MenuEntry::Submenu(sub) = entry {
@@ -49,7 +50,7 @@ fn fill_submenu(menus: &mut Menus, id: &str, items: Vec<MenuEntry>) {
 
 /// The 4:3 picture of the chart `kind` in 挿入 > グラフ of a presentation: a new chart of the kind with the menus' fixed data
 /// (`shell::chart_insert::kind_thumbnail`, shared with the other screens, K0032).
-fn slide_chart_kind_thumbnail(editor: &SlideEditor, kind: ibis_formats::NewChartKind, width: f32) -> gpui_kit::AnyElement {
+fn slide_chart_kind_thumbnail(editor: &BaseEditor, kind: ibis_formats::NewChartKind, width: f32) -> gpui_kit::AnyElement {
     crate::shell::chart_insert::kind_thumbnail(editor, "pptx", kind, width, || {
         let source = editor.source.clone()?;
         let size = editor.presentation().size_of(editor.slide());
@@ -62,7 +63,7 @@ fn slide_chart_kind_thumbnail(editor: &SlideEditor, kind: ibis_formats::NewChart
 }
 
 /// What choosing a tile of 挿入 > 図形 does on the presentation screen: the drawing tool of the shape or line is armed (K0031).
-fn arm_shape_tile(this: &mut SlideEditor, tile: crate::shell::shape_items::ShapeTile, window: &mut Window, cx: &mut Context<SlideEditor>) {
+fn arm_shape_tile(this: &mut BaseEditor, tile: crate::shell::shape_items::ShapeTile, window: &mut Window, cx: &mut Context<BaseEditor>) {
     let tool = match tile {
         crate::shell::shape_items::ShapeTile::Preset(preset) => Tool::Shape(preset),
         crate::shell::shape_items::ShapeTile::Line(kind, arrow) => Tool::Line { kind, arrow },
@@ -78,7 +79,7 @@ fn shape_items() -> Vec<MenuEntry> {
     items.push(
         Submenu::tr(
             "pptx.action-buttons",
-            "smart_button",
+            "touch_app",
             super::editing::ACTION_BUTTONS.iter().map(|&(preset, id, _)| MenuItem::tr(id).on(move |this, window, cx| this.set_pptx_tool(Tool::Shape(preset), window, cx)).into()).collect(),
         )
         .into(),
@@ -86,7 +87,7 @@ fn shape_items() -> Vec<MenuEntry> {
     items
 }
 
-fn text_body_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn text_body_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let body = editor.edited_body().or_else(|| editor.selected_shapes().into_iter().find_map(|s| s.text_body()));
     let on = body.is_some();
     let anchor = body.map(|b| b.anchor);
@@ -114,6 +115,13 @@ fn text_body_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     items.push(MenuItem::tr("pptx.text.insets-none").disabled(!on).on(|e, _, cx| e.format_text_body(|b| b.insets = ibis_doc_model::Insets { left: 0, top: 0, right: 0, bottom: 0 }, cx)).into());
     items.push(MenuItem::tr("pptx.text.insets-default").disabled(!on).on(|e, _, cx| e.format_text_body(|b| b.insets = ibis_doc_model::Insets::default(), cx)).into());
     items.push(MenuItem::tr("pptx.text.insets-custom").disabled(!on).on(|e, w, cx| e.open_text_insets_panel(w, cx)).into());
+    items.push(MenuEntry::Separator);
+    items.extend(crate::shell::chrome::reading_order_menu_items(
+        editor.selected_paragraph_rtl(),
+        on,
+        std::rc::Rc::new(|this, window, cx| this.format_paragraphs(window, cx, ParagraphFormat { right_to_left: Some(false), ..Default::default() })),
+        std::rc::Rc::new(|this, window, cx| this.format_paragraphs(window, cx, ParagraphFormat { right_to_left: Some(true), ..Default::default() })),
+    ));
     items.push(MenuEntry::Separator);
     let current_cols = body.map(|b| b.columns).unwrap_or(1);
     let current_spc = body.map(|b| b.column_spacing).unwrap_or(0);
@@ -154,13 +162,13 @@ fn text_body_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     items
 }
 
-fn format_copy_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn format_copy_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let text = editor.edited_body().is_some() || editor.selected_shapes().into_iter().any(|s| s.text_body().is_some());
     vec![
         MenuItem::tr("pptx.paragraph-copy").disabled(!text).on(|e, _, cx| e.copy_paragraph_format(cx)).into(),
         MenuItem::tr("pptx.paragraph-paste").disabled(!text || (editor.pptx().is_none() || editor.shape_edit.paragraph_format_copy.is_none())).on(|e, w, cx| e.paste_paragraph_format(w, cx)).into(),
         MenuItem::tr("pptx.format-copy").shortcut("⌥⌘C").disabled(!text).on(|e, w, cx| e.copy_character_format(w, cx)).into(),
-        MenuItem::tr("pptx.format-paste").shortcut("⌥⌘V").disabled(!text || (editor.pptx().is_none() || editor.shape_edit.character_format_copy.is_none())).on(|e, w, cx| e.paste_character_format(w, cx)).into(),
+        MenuItem::tr("pptx.format-paste").shortcut("⌥⌘V").disabled(!text || (editor.pptx().is_none() || (editor.shape_edit.character_format_copy.is_none() && editor.shape_edit.shape_format_copy.is_none()))).on(|e, w, cx| e.paste_character_format(w, cx)).into(),
     ]
 }
 
@@ -206,7 +214,7 @@ pub(crate) fn crop_items() -> Vec<MenuEntry> {
     ]
 }
 
-pub(crate) fn picture_correction_items(editor: &SlideEditor, enabled: bool) -> Vec<MenuEntry> {
+pub(crate) fn picture_correction_items(editor: &BaseEditor, enabled: bool) -> Vec<MenuEntry> {
     let current = editor.selected_shapes().into_iter().find_map(|s| match &s.kind {
         ShapeKind::Picture(p) => Some(p.luminance),
         _ => None,
@@ -248,7 +256,7 @@ fn wordart_insert_items() -> Vec<MenuEntry> {
     }).collect()
 }
 
-pub(crate) fn text_warp_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn text_warp_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     use crate::editing::TEXT_WARP_PRESETS;
     let current_warp = editor.selected_text_warp();
     let has_text = editor.selected_text_style().is_some() || editor.text_editing().is_some();
@@ -262,7 +270,7 @@ pub(crate) fn text_warp_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     items
 }
 
-pub(crate) fn wordart_style_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn wordart_style_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     use crate::editing::WORDART_PRESETS;
     let has_text = editor.selected_text_style().is_some() || editor.text_editing().is_some();
     WORDART_PRESETS.iter().enumerate().map(|(idx, preset)| {
@@ -316,12 +324,12 @@ pub(crate) fn picture_artistic_effect_items(enabled: bool) -> Vec<MenuEntry> {
     ]
 }
 
-pub(crate) fn clip_playback_items(editor: &SlideEditor) -> Vec<MenuEntry> {
-    let clip_shape = editor.selected_shapes().into_iter().find(|s| SlideEditor::clip_of(s).is_some());
+pub(crate) fn clip_playback_items(editor: &BaseEditor) -> Vec<MenuEntry> {
+    let clip_shape = editor.selected_shapes().into_iter().find(|s| BaseEditor::clip_of(s).is_some());
     let has_clip = clip_shape.is_some();
     let opt = editor.selected_clip_options().unwrap_or_default();
     let shape_id = clip_shape.map(|s| s.id);
-    let is_audio = clip_shape.and_then(|s| SlideEditor::clip_of(s)).is_some_and(|c| c.audio);
+    let is_audio = clip_shape.and_then(|s| BaseEditor::clip_of(s)).is_some_and(|c| c.audio);
 
     vec![
         MenuItem::tr("pptx.clip.play")
@@ -521,7 +529,7 @@ pub(crate) fn clip_playback_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     ]
 }
 
-pub(crate) fn video_style_items(_editor: &SlideEditor, enabled: bool) -> Vec<MenuEntry> {
+pub(crate) fn video_style_items(_editor: &BaseEditor, enabled: bool) -> Vec<MenuEntry> {
     use super::editing::VideoStylePreset;
     vec![
         MenuItem::tr("pptx.video.style.none").disabled(!enabled).on(|e, _, cx| e.set_selected_pictures_video_style(VideoStylePreset::None, cx)).into(),
@@ -538,7 +546,7 @@ pub(crate) fn video_style_items(_editor: &SlideEditor, enabled: bool) -> Vec<Men
     ]
 }
 
-pub(crate) fn video_shape_items(_editor: &SlideEditor, enabled: bool) -> Vec<MenuEntry> {
+pub(crate) fn video_shape_items(_editor: &BaseEditor, enabled: bool) -> Vec<MenuEntry> {
     vec![
         MenuItem::tr("pptx.crop.shape.rect").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_corner(0, cx)).into(),
         MenuItem::tr("pptx.crop.shape.round-small").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_corner(10_000, cx)).into(),
@@ -548,7 +556,7 @@ pub(crate) fn video_shape_items(_editor: &SlideEditor, enabled: bool) -> Vec<Men
     ]
 }
 
-fn video_effects_items(editor: &SlideEditor, enabled: bool) -> Vec<MenuEntry> {
+fn video_effects_items(editor: &BaseEditor, enabled: bool) -> Vec<MenuEntry> {
     vec![
         Submenu::tr("pptx.shadow", "format_color_fill", [
             ("pptx.shadow.none", None),
@@ -655,7 +663,7 @@ fn line_items() -> Vec<MenuEntry> {
     ]
 }
 
-fn layout_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn layout_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     editor
         .presentation()
         .layouts
@@ -673,7 +681,7 @@ pub use crate::shell::chart_panel::chart_type_items_for;
 pub use crate::shell::shape_items::smartart_insert_items;
 pub use crate::shell::theme_panel::{theme_effects_items, theme_palette_items, theme_palette_selected_items};
 
-pub(crate) fn theme_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn theme_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     vec![
         Submenu::tr("pptx.theme.palette", "palette", theme_palette_items(editor)).into(),
         Submenu::tr("pptx.theme.palette-selected", "palette", theme_palette_selected_items(editor)).into(),
@@ -684,7 +692,7 @@ pub(crate) fn theme_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
     ]
 }
 
-pub(crate) fn section_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn section_menu_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     vec![
         MenuItem::tr("pptx.section.add").on(|e, w, cx| e.open_section_panel(false, w, cx)).into(),
         MenuItem::tr("pptx.section.rename").disabled(editor.current_section().is_none()).on(|e, w, cx| e.open_section_panel(true, w, cx)).into(),
@@ -695,7 +703,7 @@ pub(crate) fn section_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     ]
 }
 
-pub(crate) fn slide_size_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn slide_size_menu_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let size = editor.presentation().slide_size;
     vec![
         MenuItem::tr("pptx.slide-size.standard").checked(size == ibis_doc_model::EmuSize::new(9_144_000, 6_858_000)).on(|e, w, cx| e.set_slide_size(ibis_doc_model::EmuSize::new(9_144_000, 6_858_000), w, cx)).into(),
@@ -719,7 +727,7 @@ pub(crate) const PROOFING_LANGUAGES: &[(&str, &str)] = &[
     ("it-IT", "pptx.proofing-lang.it-IT"),
 ];
 
-pub(crate) fn proofing_language_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn proofing_language_menu_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let current_lang = editor.selected_language();
     let mut items: Vec<MenuEntry> = PROOFING_LANGUAGES
         .iter()
@@ -746,7 +754,7 @@ pub(crate) fn proofing_language_menu_items(editor: &SlideEditor) -> Vec<MenuEntr
     items
 }
 
-pub(crate) fn menus(editor: &SlideEditor, menus: &mut Menus) {
+pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     let has = !editor.selected_ids().is_empty();
     menus.connect("pptx.duplicate-slide", |this, window, cx| this.duplicate_current_slide(window, cx));
     // スライドのコピー・切り取り・貼り付け, after 複製.
@@ -1001,7 +1009,7 @@ pub(crate) fn menus(editor: &SlideEditor, menus: &mut Menus) {
     let has_custom_img = zoom_shape.is_some_and(|id| {
         editor.slide().shape(id).is_some_and(|s| matches!(s.kind, ibis_doc_model::ShapeKind::Picture(_)))
     });
-    fn zoom_duration_items(editor: &SlideEditor, zoom_shape: Option<ibis_doc_model::ShapeId>) -> Vec<MenuEntry> {
+    fn zoom_duration_items(editor: &BaseEditor, zoom_shape: Option<ibis_doc_model::ShapeId>) -> Vec<MenuEntry> {
         const DURATIONS: [(u32, &str); 5] = [
             (500, "pptx.zoom.duration-500"),
             (1000, "pptx.zoom.duration-1000"),
@@ -1246,7 +1254,7 @@ pub(crate) fn menus(editor: &SlideEditor, menus: &mut Menus) {
     ]).into());
     menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.text-outline", "format_color_text", text_outline_items).into());
     let has_table = editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Table(_)));
-    menus.items_mut(MenuId::Format).push(Submenu::tr("table.borders", "border_all", table_borders_menu_items(has_table)).into());
+    menus.items_mut(MenuId::Format).push(Submenu::tr("table.borders", "border_all", table_borders_menu_items(has_table, ibis_formats::document_theme_colors(&editor.presentation().theme_colors))).into());
     let has_line_or_connector = editor.selected_shapes().iter().any(|s| matches!(&s.kind, ShapeKind::Line(_)) || matches!(&s.kind, ShapeKind::Auto(a) if super::editing::is_connector_geometry(&a.geometry)));
     if has_line_or_connector {
         menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chrome.begin-arrow", "line_start", line_end_menu(editor, true)).into());
@@ -1481,7 +1489,7 @@ pub(crate) fn menus(editor: &SlideEditor, menus: &mut Menus) {
     }
     // 貼り付け: into the text edited, else the shapes copied, else the clipboard's text as a text box.
     // (Not when the shapes copied cannot be pasted and nothing is edited.)
-    if editor.text_editing().is_some() || (editor.pptx().is_none() || editor.shape_edit.clipboard.is_empty() || SlideEditor::can_copy_shapes(&editor.shape_edit.clipboard)) {
+    if editor.text_editing().is_some() || (editor.pptx().is_none() || editor.shape_edit.clipboard.is_empty() || BaseEditor::can_copy_shapes(&editor.shape_edit.clipboard)) {
         menus.connect("edit.paste", |this, window, cx| {
             if !this.paste_edited_text(cx) {
                 this.paste_from_clipboards(window, cx);
@@ -1489,7 +1497,7 @@ pub(crate) fn menus(editor: &SlideEditor, menus: &mut Menus) {
         });
     }
     // 貼り付け（書式なし・書式を合わせる）: what is pasted is the clipboard's text, which takes the place's own format.
-    if editor.text_editing().is_some() || (editor.pptx().is_none() || editor.shape_edit.clipboard.is_empty() || SlideEditor::can_copy_shapes(&editor.shape_edit.clipboard)) {
+    if editor.text_editing().is_some() || (editor.pptx().is_none() || editor.shape_edit.clipboard.is_empty() || BaseEditor::can_copy_shapes(&editor.shape_edit.clipboard)) {
         for id in ["edit.paste-plain", "edit.paste-match"] {
             // ⌥⇧⌘V is also the animation painter's paste (a copied animation, pasted onto the selected shape): it keeps that.
             if id == "edit.paste-match" && editor.can_paste_animations() {
@@ -1515,8 +1523,8 @@ pub(crate) fn menus(editor: &SlideEditor, menus: &mut Menus) {
     fill_submenu(menus, "insert.table", table_size_items());
     // 挿入 > グラフ: the shared grid of pictures of fixed data (`shell::chart_insert`, K0032), three to a row.
     {
-        let mut items = crate::shell::chart_insert::chart_items_with_thumbs(SlideEditor::insert_slide_chart_kind, Some(slide_chart_kind_thumbnail));
-        items.extend(crate::shell::chart_insert::chart_ex_items_with_thumbs(SlideEditor::insert_slide_chart_kind, slide_chart_kind_thumbnail));
+        let mut items = crate::shell::chart_insert::chart_items_with_thumbs(BaseEditor::insert_slide_chart_kind, Some(slide_chart_kind_thumbnail));
+        items.extend(crate::shell::chart_insert::chart_ex_items_with_thumbs(BaseEditor::insert_slide_chart_kind, slide_chart_kind_thumbnail));
         fill_submenu(menus, "insert.chart", items);
     }
     fill_submenu(menus, "insert.smartart", smartart_insert_items());
@@ -1724,7 +1732,7 @@ pub(crate) fn menus(editor: &SlideEditor, menus: &mut Menus) {
     let has_text = editor.edited_body().is_some() || editor.selected_shapes().into_iter().any(|s| s.text_body().is_some());
     if has_text {
         menus.connect("edit.copy-format", |this, window, cx| this.copy_character_format(window, cx));
-        if editor.shape_edit.character_format_copy.is_some() {
+        if editor.shape_edit.character_format_copy.is_some() || editor.shape_edit.shape_format_copy.is_some() {
             menus.connect("edit.paste-format", |this, window, cx| this.paste_character_format(window, cx));
         }
     }
@@ -1825,6 +1833,7 @@ pub(crate) fn menus(editor: &SlideEditor, menus: &mut Menus) {
 }
 
 /// Put `new` after the item or submenu `id` (in whatever menu or submenu it is).
+// limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
 fn insert_after(entries: &mut Vec<MenuEntry>, id: &str, new: MenuEntry) -> Result<(), MenuEntry> {
     if let Some(i) = entries.iter().position(|e| match e {
         MenuEntry::Item(item) => item.id == id,
@@ -1847,7 +1856,7 @@ fn insert_after(entries: &mut Vec<MenuEntry>, id: &str, new: MenuEntry) -> Resul
 }
 
 /// レイアウトを適用: each layout, the current slide's checked.
-pub(crate) fn apply_layout_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn apply_layout_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let current = editor.slide().layout;
     let mut items: Vec<MenuEntry> = editor
         .presentation()
@@ -1892,13 +1901,13 @@ pub(crate) fn apply_layout_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// A new slide from each layout.
-pub(crate) fn new_slide_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn new_slide_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     layout_items(editor)
 }
 
 /// The colours a button offers, as a palette (`shell/color_palette.rs`): "none" when `none` names it, the
 /// presentation's theme colours with their tints, the standard colours, those used lately.
-fn color_menu(editor: &SlideEditor, _id: &'static str, none: Option<SharedString>, f: impl Fn(&mut SlideEditor, Option<Rgb>, &mut Window, &mut Context<SlideEditor>) + Clone + 'static) -> Vec<MenuEntry> {
+fn color_menu(editor: &BaseEditor, _id: &'static str, none: Option<SharedString>, f: impl Fn(&mut BaseEditor, Option<Rgb>, &mut Window, &mut Context<BaseEditor>) + Clone + 'static) -> Vec<MenuEntry> {
     use crate::shell::color_palette::{theme_rows, Palette, PickColor, Swatch};
     let pick: PickColor = std::rc::Rc::new(f.clone());
     let none = none.map(|label| {
@@ -1943,7 +1952,7 @@ fn fill_presets(background: bool) -> Vec<MenuEntry> {
     vec![Submenu::tr("pptx.fill-gradients", "format_color_fill", gradients).into(), Submenu::tr("pptx.fill-patterns", "format_color_fill", patterns).into()]
 }
 
-pub(crate) fn shape_fill_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn shape_fill_menu_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let mut fill_items = color_menu(editor, "pptx.fill", Some(crate::shell::i18n::text("_shell.no-fill")), |this, rgb, _, cx| {
         let fill = match rgb {
             Some(rgb) => Fill::Solid(this.picked_color(rgb)),
@@ -1958,7 +1967,7 @@ pub(crate) fn shape_fill_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// 背景: a colour, or the layout's background back.
-pub(crate) fn background_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn background_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     let mut items = color_menu(editor, "pptx.background", None, |this, rgb, _, cx| {
         if let Some(rgb) = rgb {
             let color = this.picked_color(rgb);
@@ -2008,14 +2017,14 @@ fn table_size_items() -> Vec<MenuEntry> {
 }
 
 /// 行と列: insert and remove rows and columns of the selected table.
-fn table_button(editor: &SlideEditor) -> ToolItem {
+fn table_button(editor: &BaseEditor) -> ToolItem {
     let merged = editor.selected_shapes().first().is_some_and(|s| matches!(&s.kind, ShapeKind::Table(t) if t.has_merges()));
     let edit = editor.text_editing();
     let can_merge = edit.is_some_and(|e| e.cell.is_some() && e.cell_anchor.is_some());
     let can_split = edit.and_then(|e| Some((e.shape, e.cell?))).is_some_and(|(id, (r, c))| {
         editor.slide().shape(id).is_some_and(|s| matches!(&s.kind, ShapeKind::Table(t) if t.rows.get(r).and_then(|row| row.cells.get(c)).is_some_and(|x| !x.merged && (x.row_span > 1 || x.column_span > 1))))
     });
-    let item = |id: &'static str, icon: &'static str, f: fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>)| -> MenuEntry {
+    let item = |id: &'static str, icon: &'static str, f: fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>)| -> MenuEntry {
         MenuItem::tr(id).icon(icon).disabled(merged).on(move |this, window, cx| f(this, window, cx)).into()
     };
     ToolButton::new("table.rows", "table", crate::shell::i18n::text("pptx.chrome.rows-columns"))
@@ -2042,7 +2051,8 @@ fn table_button(editor: &SlideEditor) -> ToolItem {
         .into()
 }
 
-pub(crate) fn table_borders_menu_items(enabled: bool) -> Vec<MenuEntry> {
+/// `theme`: the presentation's ten theme colours (the table of the border colour is made from them, as the other colour tables are, GitHub issue #290).
+pub(crate) fn table_borders_menu_items(enabled: bool, theme: [Rgb; 10]) -> Vec<MenuEntry> {
     use super::editing::BorderPlacement as BP;
     vec![
         MenuItem::tr("table.borders.all").icon("border_all").disabled(!enabled).on(|e, _, cx| e.apply_table_borders(BP::All, cx)).into(),
@@ -2075,11 +2085,7 @@ pub(crate) fn table_borders_menu_items(enabled: bool) -> Vec<MenuEntry> {
                     e.stroke_selected(move |s| Some(Stroke { color: Color::opaque(rgb), ..s.unwrap_or_else(|| Stroke::solid(Color::opaque(rgb), 12_700)) }), cx);
                 }
             });
-            let default_theme = [
-                Rgb(0xffffff), Rgb(0x000000), Rgb(0xe7e6e6), Rgb(0x44546a),
-                Rgb(0x4472c4), Rgb(0xed7d31), Rgb(0xa5a5a5), Rgb(0xffc000), Rgb(0x5b9bd5), Rgb(0x70ad47),
-            ];
-            let mut theme = theme_rows(&default_theme, &pick, None);
+            let mut theme = theme_rows(&theme, &pick, None);
             let mut standard: Vec<Swatch> = COLORS
                 .iter()
                 .filter(|(rgb, _)| !matches!(rgb, 0x000000 | 0x404040 | 0x7f7f7f | 0xd9d9d9 | 0xffffff | 0x4472c4))
@@ -2105,7 +2111,7 @@ pub(crate) fn table_borders_menu_items(enabled: bool) -> Vec<MenuEntry> {
     ]
 }
 
-fn table_border_button(editor: &SlideEditor) -> ToolItem {
+fn table_border_button(editor: &BaseEditor) -> ToolItem {
     use super::editing::BorderPlacement as BP;
     // A split button as PowerPoint's: the left half draws the border last chosen (all borders at first), with its icon.
     ToolButton::new("table.borders", "border_all", crate::shell::i18n::text("pptx.custom-format.borders"))
@@ -2128,7 +2134,7 @@ fn table_border_button(editor: &SlideEditor) -> ToolItem {
         .into()
 }
 
-pub(crate) fn table_style_items(editor: &SlideEditor, enabled: bool) -> Vec<MenuEntry> {
+pub(crate) fn table_style_items(editor: &BaseEditor, enabled: bool) -> Vec<MenuEntry> {
     let current_id = editor.table_style_id();
     super::editing::TABLE_STYLES
         .iter()
@@ -2147,13 +2153,13 @@ pub(crate) fn table_style_items(editor: &SlideEditor, enabled: bool) -> Vec<Menu
         .collect()
 }
 
-fn table_style_button(editor: &SlideEditor) -> ToolItem {
+fn table_style_button(editor: &BaseEditor) -> ToolItem {
     ToolButton::new("table.style", "grid_view", crate::shell::i18n::text("pptx.chrome.table-styles"))
         .menu(table_style_items(editor, true))
         .into()
 }
 
-pub(crate) fn table_style_option_items(editor: &SlideEditor, enabled: bool) -> Vec<MenuEntry> {
+pub(crate) fn table_style_option_items(editor: &BaseEditor, enabled: bool) -> Vec<MenuEntry> {
     const OPTIONS: [(&str, TableOption); 6] = [
         ("table.header-row", TableOption::FirstRow),
         ("table.total-row", TableOption::LastRow),
@@ -2174,7 +2180,7 @@ pub(crate) fn table_style_option_items(editor: &SlideEditor, enabled: bool) -> V
         .collect()
 }
 
-fn table_style_options_button(editor: &SlideEditor) -> ToolItem {
+fn table_style_options_button(editor: &BaseEditor) -> ToolItem {
     ToolButton::new("table.style-options", "tune", crate::shell::i18n::text("pptx.chrome.table-style-options"))
         .menu(table_style_option_items(editor, true))
         .into()
@@ -2215,7 +2221,7 @@ pub(crate) fn transition_name(t: Option<&ibis_doc_model::Transition>) -> String 
     }
 }
 
-pub(crate) fn transition_direction_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn transition_direction_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let current = editor.slide().transition.clone();
     let effect = current.as_ref().map(|t| t.effect.as_str()).unwrap_or("");
     let dirs = transition_directions(effect);
@@ -2250,7 +2256,7 @@ pub(crate) const TRANSITION_SOUNDS: &[(&str, &str)] = &[
     ("Wind", "transition.sound.wind"),
 ];
 
-pub(crate) fn transition_sound_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn transition_sound_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let current = editor.slide().transition.as_ref().and_then(|t| t.sound.as_ref());
     let mut items: Vec<MenuEntry> = vec![
         MenuItem::tr("transition.sound.none")
@@ -2291,7 +2297,7 @@ pub(crate) fn transition_sound_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     items
 }
 
-pub(crate) fn transition_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn transition_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     let current = editor.slide().transition.clone();
     let mut items: Vec<MenuEntry> = vec![
         MenuItem::tr("transition.none").checked(current.as_ref().is_none_or(|t| t.effect.is_empty())).on(|this, _, cx| this.set_transition(None, cx)).into(),
@@ -2331,7 +2337,7 @@ pub(crate) fn transition_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
     items
 }
 
-fn selected_stroke(editor: &SlideEditor) -> Option<Stroke> {
+fn selected_stroke(editor: &BaseEditor) -> Option<Stroke> {
     editor.selected_shapes().into_iter().find_map(|s| match &s.kind {
         ShapeKind::Auto(a) => a.stroke.clone(),
         ShapeKind::Picture(p) => p.stroke.clone(),
@@ -2371,7 +2377,7 @@ fn selected_stroke(editor: &SlideEditor) -> Option<Stroke> {
     })
 }
 
-pub(crate) fn shape_stroke_color_items(editor: &SlideEditor, line: bool) -> Vec<MenuEntry> {
+pub(crate) fn shape_stroke_color_items(editor: &BaseEditor, line: bool) -> Vec<MenuEntry> {
     let base = |s: Option<Stroke>| s.unwrap_or_else(|| Stroke::solid(Color::BLACK, Stroke::DEFAULT_WIDTH));
     color_menu(editor, "pptx.stroke-color", (!line).then(|| crate::shell::i18n::text("pptx.chrome.no-border")), move |this, rgb, _, cx| {
         let color = rgb.map(|rgb| this.picked_color(rgb));
@@ -2379,7 +2385,7 @@ pub(crate) fn shape_stroke_color_items(editor: &SlideEditor, line: bool) -> Vec<
     })
 }
 
-pub(crate) fn shape_stroke_width_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn shape_stroke_width_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let stroke = selected_stroke(editor);
     let base = |s: Option<Stroke>| s.unwrap_or_else(|| Stroke::solid(Color::BLACK, Stroke::DEFAULT_WIDTH));
     WIDTHS
@@ -2394,7 +2400,7 @@ pub(crate) fn shape_stroke_width_items(editor: &SlideEditor) -> Vec<MenuEntry> {
         .collect()
 }
 
-pub(crate) fn shape_stroke_style_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn shape_stroke_style_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let stroke = selected_stroke(editor);
     let base = |s: Option<Stroke>| s.unwrap_or_else(|| Stroke::solid(Color::BLACK, Stroke::DEFAULT_WIDTH));
     let dash_label = |d: ibis_doc_model::LineDash| match d {
@@ -2433,7 +2439,7 @@ pub(crate) fn shape_stroke_style_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     styles
 }
 
-pub fn zoom_context_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub fn zoom_context_menu_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let zoom_shape = editor.selected_shapes().first().map(|s| s.id).filter(|id| {
         matches!(editor.slide().shape_links.get(id), Some(ibis_doc_model::SlideLink::Slide(_)))
     });
@@ -2469,7 +2475,7 @@ pub fn zoom_context_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     ]
 }
 
-fn outline_buttons(editor: &SlideEditor, line: bool) -> Vec<ToolItem> {
+fn outline_buttons(editor: &BaseEditor, line: bool) -> Vec<ToolItem> {
     let (color_label, width_label, style_label) = if line { (crate::shell::i18n::text("pptx.chrome.border-color"), crate::shell::i18n::text("pptx.chrome.line-weight"), crate::shell::i18n::text("pptx.chrome.border-style-2")) } else { (crate::shell::i18n::text("_shell.border-color"), crate::shell::i18n::text("pptx.chrome.border-weight"), crate::shell::i18n::text("pptx.chrome.border-style")) };
     vec![
         ToolButton::new("border-color", "border_color", color_label)
@@ -2504,7 +2510,7 @@ fn with_end_size(end: ibis_doc_model::LineEnd, size: ibis_doc_model::EndSize) ->
     match end { None => None, Triangle(_) => Triangle(size), Arrow(_) => Arrow(size), Stealth(_) => Stealth(size), Diamond(_) => Diamond(size), Oval(_) => Oval(size) }
 }
 
-pub(crate) fn line_end_menu(editor: &SlideEditor, head: bool) -> Vec<MenuEntry> {
+pub(crate) fn line_end_menu(editor: &BaseEditor, head: bool) -> Vec<MenuEntry> {
     use ibis_doc_model::{EndSize, LineEnd};
     let current = editor.selected_shapes().into_iter().find_map(|s| match &s.kind {
         ShapeKind::Line(s) => Some(if head { s.head } else { s.tail }),
@@ -2547,13 +2553,13 @@ pub(crate) fn line_end_menu(editor: &SlideEditor, head: bool) -> Vec<MenuEntry> 
 
 /// The text and line buttons whatever is selected (grey when they cannot be used), for the Format menu's
 /// submenus (`shell/commands.rs`).
-pub(crate) fn menu_buttons(editor: &SlideEditor) -> Vec<ToolItem> {
+pub(crate) fn menu_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
     let mut items = text_buttons(editor);
     items.extend(outline_buttons(editor, false));
     items
 }
 
-fn text_buttons(editor: &SlideEditor) -> Vec<ToolItem> {
+fn text_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
     let style = editor.selected_text_style();
     let on = style.is_some();
     let (mixed_fonts, mixed_min_size) = {
@@ -2625,7 +2631,6 @@ fn text_buttons(editor: &SlideEditor) -> Vec<ToolItem> {
     let underline = first_run.as_ref().is_some_and(|r| r.underline);
     let shadow = editor.selected_shadow().is_some();
     let strike = first_run.as_ref().is_some_and(|r| r.strike != ibis_doc_model::Strike::None);
-    let spacing = editor.selected_spacing();
     let list = editor.selected_list();
     let _text_color = style.as_ref().map_or(rgb(0x000000).into(), |s| crate::render::shape_view::hsla(Color::opaque(s.color)));
     let current_font = (!mixed_fonts).then(|| style.as_ref().and_then(|s| s.font.as_deref())).flatten();
@@ -2729,6 +2734,12 @@ fn text_buttons(editor: &SlideEditor) -> Vec<ToolItem> {
             align_item("align.distributed", "format_align_justify", TextAlign::Distributed),
         ],
     );
+    let [reading_ltr, reading_rtl] = crate::shell::chrome::reading_order_toolbar_items(
+        editor.selected_paragraph_rtl(),
+        on,
+        handler(|this, window, cx| this.format_paragraphs(window, cx, ParagraphFormat { right_to_left: Some(false), ..Default::default() })),
+        handler(|this, window, cx| this.format_paragraphs(window, cx, ParagraphFormat { right_to_left: Some(true), ..Default::default() })),
+    );
     let [valign_t, valign_m, valign_b, valign_drop] = crate::shell::chrome::align_v_toolbar_items(
         current_v_anchor,
         on,
@@ -2813,6 +2824,8 @@ fn text_buttons(editor: &SlideEditor) -> Vec<ToolItem> {
         align_c,
         align_r,
         align_drop,
+        reading_ltr,
+        reading_rtl,
         valign_t,
         valign_m,
         valign_b,
@@ -2855,7 +2868,7 @@ fn text_buttons(editor: &SlideEditor) -> Vec<ToolItem> {
     ]
 }
 
-fn arrange_buttons(editor: &SlideEditor) -> Vec<ToolItem> {
+fn arrange_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
     let order = |id: &'static str, icon: &'static str, o: Order| -> MenuEntry { MenuItem::tr(id).icon(icon).on(move |this, _, cx| this.order_selected(o, cx)).into() };
     let align = |id: &'static str, icon: &'static str, a: Align| -> MenuEntry { MenuItem::tr(id).icon(icon).on(move |this, _, cx| this.align_selected(a, cx)).into() };
     let can_distribute = editor.selected_ids().len() >= 3;
@@ -2909,12 +2922,12 @@ fn arrange_buttons(editor: &SlideEditor) -> Vec<ToolItem> {
 
 /// The scene of the toolbar: what is selected (a picture that is a video or audio clip has its own buttons). A chart and several
 /// shapes have none (their buttons are not customized).
-pub(crate) fn toolbar_scene(editor: &SlideEditor) -> &'static str {
+pub(crate) fn toolbar_scene(editor: &BaseEditor) -> &'static str {
     match editor.selection_kind() {
         SelectionKind::None => "none",
         SelectionKind::Shape => "shape",
         SelectionKind::Picture => {
-            if editor.selected_shapes().into_iter().any(|s| SlideEditor::clip_of(s).is_some()) {
+            if editor.selected_shapes().into_iter().any(|s| BaseEditor::clip_of(s).is_some()) {
                 "video"
             } else {
                 "image"
@@ -2926,7 +2939,7 @@ pub(crate) fn toolbar_scene(editor: &SlideEditor) -> &'static str {
     }
 }
 
-pub(crate) fn toolbar_right(editor: &SlideEditor) -> Vec<ToolItem> {
+pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
     let tool = editor.pptx_tool();
     let mut items: Vec<ToolItem> = vec![
         ToolButton::new("tool-select", "arrow_selector_tool", crate::shell::i18n::text("_shell.select-esc")).on(tool == Tool::Select).click(|this, window, cx| this.set_pptx_tool(Tool::Select, window, cx)).into(),
@@ -2987,7 +3000,7 @@ pub(crate) fn toolbar_right(editor: &SlideEditor) -> Vec<ToolItem> {
         }
         SelectionKind::Picture => {
             // A video or audio clip: its 再生 and playback options.
-            if let Some(shape) = editor.selected_shapes().into_iter().find(|s| SlideEditor::clip_of(s).is_some()) {
+            if let Some(shape) = editor.selected_shapes().into_iter().find(|s| BaseEditor::clip_of(s).is_some()) {
                 let id = shape.id;
                 let opt = editor.selected_clip_options().unwrap_or_default();
                 let vol_icon = match opt.volume {
@@ -3072,7 +3085,7 @@ pub(crate) fn toolbar_right(editor: &SlideEditor) -> Vec<ToolItem> {
                         cap_items
                     }).into(),
                 ]);
-                let is_audio = SlideEditor::clip_of(&shape).is_some_and(|c| c.audio);
+                let is_audio = BaseEditor::clip_of(&shape).is_some_and(|c| c.audio);
                 if !is_audio {
                     items.push(ToolButton::new("clip-fullscreen", "fullscreen", crate::shell::i18n::text("pptx.clip.fullscreen")).on(opt.full_screen).click(|e, _, cx| e.toggle_selected_clip_fullscreen(cx)).into());
                     items.push(ToolButton::new("clip-hide-stopped", "visibility_off", crate::shell::i18n::text("pptx.clip.hide-stopped")).on(opt.hide_while_not_playing).click(|e, _, cx| e.toggle_selected_clip_hide_stopped(cx)).into());
@@ -3259,16 +3272,16 @@ pub(crate) fn toolbar_right(editor: &SlideEditor) -> Vec<ToolItem> {
 }
 
 /// グラフの種類: the presets, the chart's own checked.
-fn chart_type_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_type_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let chart = editor.selected_shapes().first().and_then(|s| match &s.kind {
         ShapeKind::Chart(c) => Some((**c).clone()),
         _ => None,
     });
-    chart_type_items_for(chart.as_ref(), SlideEditor::set_chart_type)
+    chart_type_items_for(chart.as_ref(), BaseEditor::set_chart_type)
 }
 
 /// 最初の扇形の角度: 0, 45, 90, 180, 270.
-fn chart_first_angle_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_first_angle_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let current_angle = editor.selected_shapes().first().and_then(|s| match &s.kind {
         ShapeKind::Chart(c) => match c.groups.first() {
             Some(g) => match g.kind {
@@ -3297,7 +3310,7 @@ fn chart_first_angle_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// ドーナツの穴の大きさ: 25%, 50%, 75%.
-fn chart_hole_size_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_hole_size_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let current_hole = editor.selected_shapes().first().and_then(|s| match &s.kind {
         ShapeKind::Chart(c) => match c.groups.first() {
             Some(g) => match g.kind {
@@ -3324,7 +3337,7 @@ fn chart_hole_size_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// バブルの大きさ（倍率）: 50%, 100%, 150%, 200%, 250%.
-fn chart_bubble_scale_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_bubble_scale_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let current_scale = editor.selected_shapes().first().and_then(|s| match &s.kind {
         ShapeKind::Chart(c) => match c.groups.first() {
             Some(g) => match g.kind {
@@ -3353,7 +3366,7 @@ fn chart_bubble_scale_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// 散布図の平滑線: 直線 vs 平滑線.
-fn chart_scatter_smooth_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_scatter_smooth_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let current_smooth = editor.selected_shapes().first().and_then(|s| match &s.kind {
         ShapeKind::Chart(c) => match c.groups.first() {
             Some(g) => match g.kind {
@@ -3377,7 +3390,7 @@ fn chart_scatter_smooth_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// グラフ タイトル: none, or above chart, the chart's own checked.
-fn chart_title_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_title_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let has_title = editor.selected_shapes().first().and_then(|s| match &s.kind {
         ShapeKind::Chart(c) => Some(c.title.is_some()),
         _ => None,
@@ -3389,7 +3402,7 @@ fn chart_title_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// 凡例: none, or a side, the chart's own checked.
-fn legend_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn legend_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     use ibis_doc_model::LegendPosition as P;
     let now = editor.selected_shapes().first().and_then(|s| match &s.kind {
         ShapeKind::Chart(c) => Some(c.legend.as_ref().map(|l| l.source_position)),
@@ -3409,7 +3422,7 @@ fn legend_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// データラベル: none, value, positions, and content options.
-fn chart_labels_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_labels_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     use ibis_doc_model::{ChartType, LabelPosition as P};
     use super::chart_panel::ChartLabelFlag;
 
@@ -3483,7 +3496,7 @@ enum ExKind {
     Tree,
 }
 
-fn selected_chart_ex(editor: &SlideEditor) -> Option<(ExKind, ibis_doc_model::ExFormat)> {
+fn selected_chart_ex(editor: &BaseEditor) -> Option<(ExKind, ibis_doc_model::ExFormat)> {
     editor.selected_shapes().first().and_then(|s| match &s.kind {
         ShapeKind::Chart(c) => {
             let format = c.ex_format.clone()?;
@@ -3499,7 +3512,7 @@ fn selected_chart_ex(editor: &SlideEditor) -> Option<(ExKind, ibis_doc_model::Ex
 }
 
 /// データ ラベル (chartEx): none, or the values (and the category names), at the kind's own place or at one chosen.
-fn chart_ex_labels_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_ex_labels_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     use ibis_doc_model::{ExLabels, LabelPosition as P};
     let Some((kind, format)) = selected_chart_ex(editor) else { return Vec::new() };
     let labels = format.labels;
@@ -3524,7 +3537,7 @@ fn chart_ex_labels_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// 値軸 (chartEx): the least, the greatest and the major unit.
-fn chart_ex_axis_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_ex_axis_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     use ibis_doc_model::Number;
     let Some((_, format)) = selected_chart_ex(editor) else { return Vec::new() };
     let (min, max, major) = (format.axis_min.map(|n| n.0), format.axis_max.map(|n| n.0), format.axis_major.map(|n| n.0));
@@ -3548,7 +3561,7 @@ fn chart_ex_axis_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// 系列の塗りつぶし (chartEx): the one fill, or a waterfall's increase, decrease and total.
-fn chart_ex_fill_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_ex_fill_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let Some((kind, _)) = selected_chart_ex(editor) else { return Vec::new() };
     if kind == ExKind::Tree {
         return Vec::new();
@@ -3565,7 +3578,7 @@ fn chart_ex_fill_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     }
 }
 
-fn chart_axis_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_axis_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     use ibis_doc_model::{AxisKind, Number};
     let chart_info = editor.selected_shapes().first().and_then(|s| match &s.kind {
         ShapeKind::Chart(c) => {
@@ -3650,7 +3663,7 @@ fn chart_axis_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     items
 }
 
-fn chart_trendline_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_trendline_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     use ibis_doc_model::TrendlineType;
     let trendline_info = editor.selected_shapes().first().and_then(|s| match &s.kind {
         ShapeKind::Chart(c) => {
@@ -3701,7 +3714,7 @@ fn chart_trendline_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     items
 }
 
-fn chart_error_bars_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_error_bars_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     use ibis_doc_model::{ErrorBarType, ErrorBarValueType};
     let eb_info = editor.selected_shapes().first().and_then(|s| match &s.kind {
         ShapeKind::Chart(c) => {
@@ -3768,7 +3781,7 @@ fn chart_error_bars_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// 系列の書式設定メニュー項目（塗りつぶし、枠線、マーカー）
-fn chart_series_format_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_series_format_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let series_list = editor.selected_shapes().first().and_then(|s| match &s.kind {
         ShapeKind::Chart(c) => {
             let mut list = Vec::new();
@@ -3862,7 +3875,7 @@ fn chart_series_format_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// プロット領域の書式設定メニュー項目（背景の塗りつぶし）
-fn chart_plot_area_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_plot_area_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let mut entries = Vec::new();
     let fill_entries = color_menu(editor, "pptx.chart.plot-area.fill", Some(crate::shell::i18n::text("_shell.no-fill")), |this, rgb, _, cx| {
         let fill = rgb.map_or(Fill::None, |r| Fill::Solid(Color::opaque(r)));
@@ -3873,7 +3886,7 @@ fn chart_plot_area_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// グラフのスタイルメニュー項目（c:style val="1"〜"8"、またはなし）
-fn chart_style_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_style_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     use super::chart_panel::CHART_STYLES;
     let current_style = editor.selected_shapes().first().and_then(|s| match &s.kind {
         ShapeKind::Chart(c) => c.style,
@@ -3890,7 +3903,7 @@ fn chart_style_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// グラフの配色パレットメニュー項目（カラフル 1〜4、モノクロ 1〜6）
-fn chart_palette_items(_editor: &SlideEditor) -> Vec<MenuEntry> {
+fn chart_palette_items(_editor: &BaseEditor) -> Vec<MenuEntry> {
     use super::chart_panel::COLOR_PALETTES;
     COLOR_PALETTES.iter().enumerate().map(|(idx, &(id, _))| {
         MenuItem::tr(id)
@@ -3902,7 +3915,7 @@ fn chart_palette_items(_editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// グラフ選択時の右クリックコンテキストメニュー項目一式
-pub fn chart_context_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub fn chart_context_menu_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let chart_ex = editor.selected_shapes().first().is_some_and(|s| matches!(&s.kind, ShapeKind::Chart(c) if c.ex.is_some()));
     let mut entries: Vec<MenuEntry> = vec![
         MenuItem::tr("pptx.chart.data").icon("edit_note").on(|e, w, cx| e.open_chart_data(w, cx)).into(),
@@ -3963,7 +3976,7 @@ pub fn chart_context_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 
 
 /// The sidebar: 書式設定オプション for the selection, or the slide's settings.
-pub fn sidebar(editor: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> Option<SidebarPanel> {
+pub fn sidebar(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
     super::sidebar_settings::sidebar(editor,window,cx)
 }
 
@@ -4019,7 +4032,7 @@ pub(crate) fn underline_kind_items(now: Option<ibis_doc_model::Underline>) -> Ve
         .collect()
 }
 
-pub(crate) fn text_color_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn text_color_menu_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     color_menu(editor, "pptx.text-color", None, |this, rgb, window, cx| {
         if let Some(rgb) = rgb {
             let color_theme = this.picked_theme(rgb);
@@ -4028,7 +4041,7 @@ pub(crate) fn text_color_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     })
 }
 
-pub(crate) fn text_highlight_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn text_highlight_menu_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     color_menu(editor, "pptx.highlight", Some(crate::shell::i18n::text("pptx.chrome.no-color")), |this, rgb, window, cx| {
         this.format_characters(window, cx, CharacterFormat { highlight: Some(rgb), ..Default::default() });
     })
@@ -4054,7 +4067,7 @@ const BULLET_SYMBOLS: [(&str, char); 15] = [
     ("bullet.type.check", '✓'),
 ];
 
-pub(crate) fn bullet_symbol_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn bullet_symbol_menu_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let list = editor.selected_list();
     BULLET_SYMBOLS
     .into_iter()
@@ -4082,7 +4095,7 @@ pub(crate) fn bullet_symbol_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
     .collect()
 }
 
-pub(crate) fn numbered_scheme_menu_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn numbered_scheme_menu_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let list = editor.selected_list();
     [
         (ibis_doc_model::NumberScheme::ArabicPeriod, "number.type.arabicPeriod"),
@@ -4163,7 +4176,7 @@ fn count_words(text: &str) -> usize {
 }
 
 #[ibis_office_macros::editor_ext(Chrome)]
-impl SlideEditor {
+impl BaseEditor {
     /// ツール > 文字カウント: the slides, words and characters of the presentation's slides, in the status line.
     pub fn show_word_count(&mut self, cx: &mut Context<Self>) {
         let slides = self.presentation().slides.len();

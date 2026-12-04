@@ -14,7 +14,7 @@ use crate::shell::palette::rgb;
 use ibis_doc_model::{CellEdit, CellInput, CellValue, Command, SheetCommand, Sheet, Validation};
 
 use crate::shell::chrome::{MenuEntry, MenuItem, SidebarPanel, fill_menu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// Whether a list's source (a formula as stored, without `=`) uses what Excel does not accept there, so the rule works only in
@@ -348,7 +348,7 @@ pub(crate) fn keeps_at(sheet: &Sheet, rule: &Validation, value: &CellValue, row:
 }
 
 #[ibis_office_macros::editor_ext(ValidationExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// The rule over the selected cell.
     pub fn current_rule(&self) -> Option<Validation> {
         let (column, row) = self.current_cell()?;
@@ -434,6 +434,16 @@ impl SlideEditor {
         Some(next)
     }
 
+    /// The items the drop-down shows: none (it does not open) where the list's formula gives an array of values such as `SORT(..)` (Excel; GitHub
+    /// issue #284). What the cell may hold is still `validation_list_items_in_book`.
+    pub(crate) fn validation_dropdown_items_in_book(&self, rule: &Validation) -> Vec<String> {
+        let formula = rule.formula1.as_deref().unwrap_or("").trim();
+        if !formula.starts_with('"') && ibis_calc::recalc::list_formula_gives_values(formula) {
+            return Vec::new();
+        }
+        self.validation_list_items_in_book(rule)
+    }
+
     pub(crate) fn validation_list_items_in_book(&self, rule: &Validation) -> Vec<String> {
         let (column, row) = self.current_cell().unwrap_or((0, 0));
         self.validation_list_items_at(rule, row, column)
@@ -464,7 +474,7 @@ impl SlideEditor {
         if let Some(index) = self.presentation().workbook.as_ref().and_then(|w| w.sheets.iter().position(|s| s.slide == Some(self.current_slide))) {
             let view = ibis_doc_model::sheet_calc::BookView::new(self.presentation());
             if let Some(values) = ibis_calc::recalc::evaluate_list(&view, (index, row, column), clean) {
-                return values.iter().map(list_text).filter(|t| !t.is_empty()).collect();
+                return values.iter().map(list_text).collect();
             }
         }
         if let Some((_, sheet)) = self.current_sheet() {
@@ -649,7 +659,7 @@ impl SlideEditor {
     pub(crate) fn open_validation_list(&mut self, position: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
         let Some(rule) = self.current_rule() else { return };
         let Some((column, row)) = self.current_cell() else { return };
-        let items = self.validation_list_items_in_book(&rule);
+        let items = self.validation_dropdown_items_in_book(&rule);
         if items.is_empty() { return; }
         if self.cell_edit().is_none() {
             self.begin_cell_edit(super::cell_edit::EditMode::Enter, true, cx);
@@ -666,7 +676,7 @@ impl SlideEditor {
     pub(crate) fn show_typed_validation_choices(&mut self) {
         if self.sheet_state().is_none_or(|s|s.validation_choices.is_some()) { return; }
         let Some(rule) = self.current_rule().filter(|r|r.kind=="list" && r.dropdown) else { return };
-        let items = self.validation_list_items_in_book(&rule);
+        let items = self.validation_dropdown_items_in_book(&rule);
         if items.is_empty() { return; }
         self.wb_mut().validation_choices = Some(ValidationChoices {
             items, selected: 0, original: String::new(), selection_query: String::new(),
@@ -1051,16 +1061,16 @@ impl SlideEditor {
                 })
         };
         // The same common dropdown trigger and list sizing used throughout the application.
-        let choose = |id: &'static str, list: &'static [(&'static str, &'static str)], current: &str, set: fn(&mut ValidationPanel, &'static str)| {
+        let choose = |label: &'static str, id: &'static str, list: &'static [(&'static str, &'static str)], current: &str, set: fn(&mut ValidationPanel, &'static str)| {
             let entries=list.iter().map(|&(key,name)|crate::shell::chrome::MenuItem::new(id,text(name)).checked(current==key).on(move|this,_,cx|{
                 if let Some(p)=this.sheet_state_mut().and_then(|s|s.validation.as_mut()){set(p,key);}
                 cx.notify();
             }).into()).collect();
-            mark(id,div().w(px(224.)).max_w(px(224.)).child(crate::shell::chrome::Dropdown::from_entries(id,text(name_of(list,current)),entries,true,0,&cx.weak_entity()).into_any_element()).into_any_element())
+            crate::shell::chrome::dropdown_row(text(label), mark(id,crate::shell::chrome::Dropdown::from_entries(id,text(name_of(list,current)),entries,true,0,&cx.weak_entity()).wide().into_any_element()))
         };
         type Flip = fn(&mut ValidationPanel);
         let toggle = |id: &'static str, on: bool, label: &str, flip: Flip| {
-            mark(
+            crate::shell::chrome::checkbox_row("", [mark(
                 id,
                 crate::shell::chrome::checkbox_button(id, text(label), on, false, cx.listener(move |this, _, _, cx| {
                         if let Some(p) = this.sheet_state_mut().and_then(|s| s.validation.as_mut()) {
@@ -1069,7 +1079,7 @@ impl SlideEditor {
                         cx.notify();
                     }))
                     .into_any_element(),
-            )
+            )])
         };
         let compared = !matches!(p.kind, "none" | "list" | "custom");
         // The dialog's three tabs.
@@ -1077,10 +1087,9 @@ impl SlideEditor {
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0();
         if p.tab == 0 {
         body = body
-            .child(div().text_sm().child(text("fix.validation.allow")))
-            .child(choose("validation-kind", &KINDS, p.kind, |p, k| p.kind = k));
+            .child(choose("fix.validation.allow", "validation-kind", &KINDS, p.kind, |p, k| p.kind = k));
         if compared {
-            body = body.child(div().text_sm().child(text("fix.pivot-options.data"))).child(choose("validation-operator", &OPERATORS, p.operator, |p, k| p.operator = k));
+            body = body.child(choose("fix.pivot-options.data", "validation-operator", &OPERATORS, p.operator, |p, k| p.operator = k));
         }
         if p.kind != "none" {
             let label = match p.kind {
@@ -1126,7 +1135,7 @@ impl SlideEditor {
             .child(toggle("validation-show-error", p.show_error, "fix.validation.show-error-alert-after-invalid", |p| p.show_error = !p.show_error));
         if p.show_error {
             body = body
-                .child(h_flex().gap_2().items_center().child(div().text_sm().child(text("_shell.styles"))).child(choose("validation-style", &STYLES, p.style, |p, k| p.style = k)))
+                .child(choose("_shell.styles", "validation-style", &STYLES, p.style, |p, k| p.style = k))
                 .child(mark("error-title", crate::shell::chrome::text_field(&p.error_title).full_width().into_any_element()))
                 .child(mark("error-text", crate::shell::chrome::text_field(&p.error_text).full_width().into_any_element()));
         }

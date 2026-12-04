@@ -32,6 +32,9 @@ pub fn slider(id: impl Into<SharedString>, state: &Entity<SliderState>) -> Value
     ValueSlider { id: id.into(), state: state.clone(), unit: None, unit_width: px(18.), editor: None, disabled: false, track_min: TRACK_MIN_WIDTH, mixed: false }
 }
 
+/// The height of the place of a slider that takes the press with a mouse (the track of the slider part).
+const TRACK_HIT_HEIGHT: f32 = 24.;
+
 #[derive(IntoElement)]
 pub struct ValueSlider {
     id: SharedString,
@@ -39,7 +42,7 @@ pub struct ValueSlider {
     unit: Option<SharedString>,
     unit_width: Pixels,
     /// `Some`: the value is shown (and can be typed over).
-    editor: Option<WeakEntity<SlideEditor>>,
+    editor: Option<WeakEntity<BaseEditor>>,
     disabled: bool,
     /// The narrowest the track is drawn ([`TRACK_MIN_WIDTH`] unless the screen asks for more).
     track_min: Pixels,
@@ -72,7 +75,7 @@ impl ValueSlider {
         self
     }
     /// Show the value at the slider's left; a click on it opens the number field.
-    pub fn value(mut self, cx: &Context<SlideEditor>) -> Self {
+    pub fn value(mut self, cx: &Context<BaseEditor>) -> Self {
         self.editor = Some(cx.weak_entity());
         self
     }
@@ -212,11 +215,11 @@ impl Render for ValueView {
     }
 }
 /// The scenarios measure where the value and the number field are drawn (`<id>-value`, `<id>-field`).
-#[cfg(all(feature="scenarios",any(target_os="macos",target_os="linux",windows)))]
+#[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
 fn probed(element: Stateful<Div>, key: String) -> Stateful<Div> {
     element.relative().child(canvas(|_, _, _| (), move |b, _, _, _| super::super::scenario::button_probe::record_bounds(&key, b)).absolute().inset_0())
 }
-#[cfg(not(all(feature="scenarios",any(target_os="macos",target_os="linux",windows))))]
+#[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
 fn probed(element: Stateful<Div>, _key: String) -> Stateful<Div> { element }
 
 impl RenderOnce for ValueSlider {
@@ -236,7 +239,8 @@ impl RenderOnce for ValueSlider {
             });
             !touch.read(cx).touched
         };
-        let track = Slider::new(&self.state).disabled(self.disabled).bg(primary);
+        // With fingers the place that takes a touch is a finger's size high (the groove and the thumb are drawn as they were): K0113 D06.
+        let track = Slider::new(&self.state).disabled(self.disabled).bg(primary).min_h(px(ibis_office_base::touch_mode::control_size(TRACK_HIT_HEIGHT)));
         // Mixed and not moved: the real slider stays on top (invisible, it still takes the drag and the click) and the screen
         // shows a groove split at 50 % (the left half a little darker grey, the right half as the ordinary right groove) with
         // a ring for the thumb (no fill). The first move sets a value and draws the ordinary slider.
@@ -266,7 +270,16 @@ impl RenderOnce for ValueSlider {
                     .child(div().size_full().rounded_full().bg(surface)))
                 .child(div().absolute().inset_0().opacity(0.).child(track))
         } else {
-            div().w_full().child(track)
+            // The track's own box is 24 high; with fingers the press the box of a finger's height around it takes is for the slider as well (it moves the value to where the press is).
+            let hit = ibis_office_base::touch_mode::control_size(TRACK_HIT_HEIGHT) > TRACK_HIT_HEIGHT && !self.disabled;
+            let state = self.state.clone();
+            let release = self.state.clone();
+            div().w_full().child(track).when(hit, move |d| {
+                d.on_mouse_down(MouseButton::Left, move |event, window, cx| {
+                    state.update(cx, |s, cx| s.update_value_by_position(gpui::Axis::Horizontal, event.position, false, window, cx));
+                })
+                .on_mouse_up(MouseButton::Left, move |_, _, cx| release.update(cx, |s, cx| s.handle_release(cx)))
+            })
         };
         if self.editor.is_none() {
             return div().w_full().flex_1().min_w(self.track_min).child(track).into_any_element();

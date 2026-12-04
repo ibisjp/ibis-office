@@ -17,7 +17,7 @@ use ibis_doc_model::slicer::{Slicer, SlicerSource};
 use ibis_doc_model::{Command, ShapeId, ShapeKind, SheetCommand};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::ext::*;
 
@@ -59,7 +59,7 @@ fn points(emu: i64) -> String {
 }
 
 #[ibis_office_macros::editor_ext(SlicerSettings)]
-impl SlideEditor {
+impl BaseEditor {
     fn selected_slicer(&self) -> Option<(ShapeId, Slicer)> {
         let id = self.selection?;
         match &self.slide().shape(id)?.kind {
@@ -261,16 +261,14 @@ impl SlideEditor {
             )
         };
         body = body.child(caption("_xlsx.sort-2")).child(
-            crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                .child(sort_radio("sort-asc", !descending, "_xlsx.ascending", false))
-                .child(sort_radio("sort-desc", descending, "_xlsx.descending", true)),
+            crate::shell::chrome::radio_group_row("", vec![(sort_radio("sort-asc", !descending, "_xlsx.ascending", false)).into_any_element(), (sort_radio("sort-desc", descending, "_xlsx.descending", true)).into_any_element()]),
         );
         body = body.child(caption("xlsx.slicer-settings.style"));
         let choices=SLICER_STYLES.iter().map(|&(style,label)|{let owned=style.to_string();crate::shell::chrome::dropdown::ColorPaletteItem::single(label.into(),super::slicer_view::accent(style),Rc::new(move|e,_,cx|{if let Some(p)=e.wb_mut().panels.slicer_settings.as_mut(){p.style=owned.clone();}cx.notify();}))}).collect();
         let selected=SLICER_STYLES.iter().position(|(style,_)|*style==current_style).unwrap_or(0);
         body=body.child(crate::shell::chrome::ColorPaletteDropdown::new("slicer-style-dropdown",choices,selected,&cx.weak_entity()));
-        body = body.child(caption("xlsx.slicer-settings.columns")).child(mark("columns", crate::shell::chrome::text_field(&p.columns).full_width().spinner("slicer-columns", crate::shell::chrome::SpinnerSpec::new(1.0).range(1.0, 20.0).integer_only(), cx, |_, _, _, _| {}).into_any_element()));
-        body = body.child(caption("xlsx.slicer-settings.height")).child(mark("height", crate::shell::chrome::text_field(&p.height).unit("pt",px(20.)).spinner("slicer-height", crate::shell::chrome::SpinnerSpec::new(1.0).range(5.0, 200.0), cx, |_, _, _, _| {}).into_any_element()));
+        body = body.child(caption("xlsx.slicer-settings.columns")).child(mark("columns", crate::shell::chrome::text_field(&p.columns).full_width().spinner("slicer-columns", crate::shell::chrome::SpinnerSpec::new(1.0, 2).range(1.0, 20.0).integer_only(), cx, |_, _, _, _| {}).into_any_element()));
+        body = body.child(caption("xlsx.slicer-settings.height")).child(mark("height", crate::shell::chrome::text_field(&p.height).unit("pt",px(20.)).spinner("slicer-height", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(5.0, 200.0), cx, |_, _, _, _| {}).into_any_element()));
         if !p.pivots.is_empty() {
             body = body.child(caption("xlsx.slicer-settings.connections"));
             for (i, (name, on)) in p.pivots.iter().enumerate() {

@@ -180,7 +180,7 @@ fn split_buttons_in_english() {
 }
 
 /// Select one shape with text on the slide shown (a presentation's font box is there for it).
-fn select_a_text_shape(e: &mut crate::shell::editor::SlideEditor, window: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<crate::shell::editor::SlideEditor>) {
+fn select_a_text_shape(e: &mut crate::shell::editor::BaseEditor, window: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<crate::shell::editor::BaseEditor>) {
     let slide = e.slide();
     let id = slide.shown_shapes().find(|s| s.text_body().is_some_and(|b| !b.text().is_empty())).map(|s| s.id).expect("a shape with text");
     e.end_text_edit(window, cx);

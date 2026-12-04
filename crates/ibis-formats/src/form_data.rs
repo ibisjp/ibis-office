@@ -107,6 +107,7 @@ pub fn records_from_csv(text: &str) -> Result<Vec<Value>, Error> {
             return Err(Error::new(format!("CSV has an empty or repeated column name: {name:?}")));
         }
     }
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut records = Vec::with_capacity(body.len());
     for (n, row) in body.iter().enumerate() {
         if row.len() != header.len() {

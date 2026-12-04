@@ -1,0 +1,269 @@
+# scripts/gen-menu-layout.py TARAFINDAN ÜRETİLDİ: menülerin henüz yapılmamış tasarım satırları (gri gösterilir; tasarımın sözcükleri ve bir not ile).
+menu.planned.doc.file.1	Son Dosyaları Temizle (geliştirme aşamasında)
+menu.planned.doc.file.2	Başlangıç Penceresi (geliştirme aşamasında)
+menu.planned.doc.file.3	PDF (.pdf) (geliştirme aşamasında)
+menu.planned.doc.file.4	SVG Resmi (.svg) (geliştirme aşamasında)
+menu.planned.doc.file.5	Hareketli GIF (.gif) (geliştirme aşamasında)
+menu.planned.doc.file.6	Şablon (.dotx)… (geliştirme aşamasında)
+menu.planned.doc.file.7	Microsoft Word'de Aç (geliştirme aşamasında)
+menu.planned.doc.file.8	Resim Boyutu ve Kalitesi… (geliştirme aşamasında)
+menu.planned.doc.file.9	Yazı Tiplerini Dosyaya Göm… (geliştirme aşamasında)
+menu.planned.doc.file.10	Şablonlar ve Eklentiler… (geliştirme aşamasında)
+menu.planned.doc.edit.1	Nesneleri Seç (geliştirme aşamasında)
+menu.planned.doc.edit.2	Benzer Biçimli Metni Seç (geliştirme aşamasında)
+menu.planned.doc.insert.1	Tablo Ekle… (geliştirme aşamasında)
+menu.planned.doc.insert.2	Metni Tabloya Dönüştür (Sekmeler) (geliştirme aşamasında)
+menu.planned.doc.insert.3	Excel Çalışma Sayfası (geliştirme aşamasında)
+menu.planned.doc.insert.4	3B Modeller… (geliştirme aşamasında)
+menu.planned.doc.insert.5	Ekran Görüntüsü (geliştirme aşamasında)
+menu.planned.doc.insert.6	Şekil (geliştirme aşamasında)
+menu.planned.doc.insert.7	Yeni Çizim Tuvali (geliştirme aşamasında)
+menu.planned.doc.insert.8	Üst Bilgi… (geliştirme aşamasında)
+menu.planned.doc.insert.9	Alt Bilgi… (geliştirme aşamasında)
+menu.planned.doc.insert.10	Metin Kutusu (geliştirme aşamasında)
+menu.planned.doc.insert.11	Dikey Metin Kutusu (geliştirme aşamasında)
+menu.planned.doc.insert.12	Nesne… (geliştirme aşamasında)
+menu.planned.doc.insert.13	Yerleşik Denklemler (geliştirme aşamasında)
+menu.planned.doc.insert.14	Yeni Denklem Ekle (geliştirme aşamasında)
+menu.planned.doc.insert.15	Mürekkep Denklem (geliştirme aşamasında)
+menu.planned.doc.insert.16	Yinelenen Bölüm (geliştirme aşamasında)
+menu.planned.doc.insert.17	Denetimleri Grupla (geliştirme aşamasında)
+menu.planned.doc.design.1	Temalar (geliştirme aşamasında)
+menu.planned.doc.layout.1	Kenar Boşlukları: Normal (geliştirme aşamasında)
+menu.planned.doc.layout.2	Dar (geliştirme aşamasında)
+menu.planned.doc.layout.3	Orta (geliştirme aşamasında)
+menu.planned.doc.layout.4	Kenar Boşlukları: Geniş (geliştirme aşamasında)
+menu.planned.doc.layout.5	Sayfa Yapısı… (geliştirme aşamasında)
+menu.planned.doc.layout.6	Dikey (geliştirme aşamasında)
+menu.planned.doc.layout.7	Letter (geliştirme aşamasında)
+menu.planned.doc.layout.8	Otomatik Kelime Bölme Yapma (geliştirme aşamasında)
+menu.planned.doc.layout.9	El Yazısı Kağıdı Ayarları… (geliştirme aşamasında)
+menu.planned.doc.layout.10	Paragraf Ayrıntıları… (geliştirme aşamasında)
+menu.planned.doc.references.1	Yerleşik 1 (geliştirme aşamasında)
+menu.planned.doc.references.2	Yerleşik 2 (geliştirme aşamasında)
+menu.planned.doc.references.3	İçindekiler Tablosu (geliştirme aşamasında)
+menu.planned.doc.references.4	İçindekiler Tablosunu Kaldır (geliştirme aşamasında)
+menu.planned.doc.references.5	Dipnot Ekle (geliştirme aşamasında)
+menu.planned.doc.references.6	Sonraki Son Not (geliştirme aşamasında)
+menu.planned.doc.references.7	Önceki Son Not (geliştirme aşamasında)
+menu.planned.doc.references.8	Yeni Kaynak Ekle… (geliştirme aşamasında)
+menu.planned.doc.references.9	Yeni Yer Tutucu Ekle… (geliştirme aşamasında)
+menu.planned.doc.references.10	Şekil Tablosu (geliştirme aşamasında)
+menu.planned.doc.references.11	Dizini Güncelle (geliştirme aşamasında)
+menu.planned.doc.references.12	Tabloyu Güncelle (geliştirme aşamasında)
+menu.planned.doc.mailings.1	Zarflar… (geliştirme aşamasında)
+menu.planned.doc.mailings.2	Etiketler… (geliştirme aşamasında)
+menu.planned.doc.mailings.3	Alıcıları Seç… (geliştirme aşamasında)
+menu.planned.doc.mailings.4	Birleştirme Alanı Ekle (geliştirme aşamasında)
+menu.planned.doc.mailings.5	Sonuçları Önizle (geliştirme aşamasında)
+menu.planned.doc.mailings.6	Birleştirilmiş Belgeleri Yazdır… (geliştirme aşamasında)
+menu.planned.doc.review.1	Özel Sözlükler… (geliştirme aşamasında)
+menu.planned.doc.review.2	Belgeyi Denetle… (geliştirme aşamasında)
+menu.planned.doc.review.3	Varsayılan Dil Olarak Ayarla… (geliştirme aşamasında)
+menu.planned.doc.review.4	İngilizce (Amerika Birleşik Devletleri) (geliştirme aşamasında)
+menu.planned.doc.review.5	Dil (geliştirme aşamasında)
+menu.planned.doc.review.6	Açıklamayı Sil (geliştirme aşamasında)
+menu.planned.doc.review.7	Basit İşaretleme (geliştirme aşamasında)
+menu.planned.doc.review.8	Tüm İşaretleme (geliştirme aşamasında)
+menu.planned.doc.review.9	Özgün (geliştirme aşamasında)
+menu.planned.doc.review.10	Değişiklik İşaretlerini Göster (geliştirme aşamasında)
+menu.planned.doc.review.11	Seçili Değişikliği Kabul Et (geliştirme aşamasında)
+menu.planned.doc.review.12	Seçili Değişikliği Reddet (geliştirme aşamasında)
+menu.planned.doc.review.13	Önceki Değişiklik (geliştirme aşamasında)
+menu.planned.doc.review.14	Sonraki Değişiklik (geliştirme aşamasında)
+menu.planned.doc.review.15	Belgeleri Karşılaştır… (geliştirme aşamasında)
+menu.planned.doc.review.16	Belgeleri Birleştir… (geliştirme aşamasında)
+menu.planned.doc.review.17	Yazarları Engelle (geliştirme aşamasında)
+menu.planned.doc.review.18	Mürekkebi Gizle (geliştirme aşamasında)
+menu.planned.doc.view.1	İnceleme (geliştirme aşamasında)
+menu.planned.doc.window.1	Yan Yana Görüntüle (geliştirme aşamasında)
+menu.planned.doc.window.2	Eş Zamanlı Kaydırma (geliştirme aşamasında)
+menu.planned.doc.window.3	Pencere Konumunu Sıfırla (geliştirme aşamasında)
+menu.planned.sheet.file.1	Son Dosyaları Temizle (geliştirme aşamasında)
+menu.planned.sheet.file.2	PDF (.pdf) (geliştirme aşamasında)
+menu.planned.sheet.file.3	CSV UTF-8 (.csv, Geçerli Sayfa) (geliştirme aşamasında)
+menu.planned.sheet.file.4	Metin TSV (.tsv, Geçerli Sayfa) (geliştirme aşamasında)
+menu.planned.sheet.file.5	Microsoft Excel'de Aç (geliştirme aşamasında)
+menu.planned.sheet.file.6	Sayfayı Koru… (geliştirme aşamasında)
+menu.planned.sheet.file.7	Çalışma Kitabını Koru… (geliştirme aşamasında)
+menu.planned.sheet.file.8	Otomatik Kurtarma Ayarları… (geliştirme aşamasında)
+menu.planned.sheet.file.9	Yedekleme ve Kaydetme Ayarları… (geliştirme aşamasında)
+menu.planned.sheet.file.10	Denklem Seçenekleri… (geliştirme aşamasında)
+menu.planned.sheet.file.11	Uyumluluk Seçenekleri… (geliştirme aşamasında)
+menu.planned.sheet.edit.1	Nesneleri Seç (geliştirme aşamasında)
+menu.planned.sheet.edit.2	İçeriği Temizle (geliştirme aşamasında)
+menu.planned.sheet.edit.3	Satır Yüksekliğini Otomatik Sığdır (geliştirme aşamasında)
+menu.planned.sheet.edit.4	Sütun Genişliğini Otomatik Sığdır (geliştirme aşamasında)
+menu.planned.sheet.edit.5	Satırları Gizle (geliştirme aşamasında)
+menu.planned.sheet.edit.6	Sütunları Gizle (geliştirme aşamasında)
+menu.planned.sheet.edit.7	Sayfayı Göster (geliştirme aşamasında)
+menu.planned.sheet.edit.8	Sekme Rengi (geliştirme aşamasında)
+menu.planned.sheet.edit.9	Sayfayı Sil (geliştirme aşamasında)
+menu.planned.sheet.insert.1	Birleştir (geliştirme aşamasında)
+menu.planned.sheet.insert.2	Hücrelerin Üzerine Yerleştir (geliştirme aşamasında)
+menu.planned.sheet.insert.3	Simgeler… (geliştirme aşamasında)
+menu.planned.sheet.insert.4	Şekil (geliştirme aşamasında)
+menu.planned.sheet.insert.5	Denklem (geliştirme aşamasında)
+menu.planned.sheet.insert.6	Nesne… (geliştirme aşamasında)
+menu.planned.sheet.pagelayout.1	A4 (210 x 297 mm) (geliştirme aşamasında)
+menu.planned.sheet.pagelayout.2	A3 (297 x 420 mm) (geliştirme aşamasında)
+menu.planned.sheet.pagelayout.3	B5 (182 x 257 mm) (geliştirme aşamasında)
+menu.planned.sheet.pagelayout.4	Letter (geliştirme aşamasında)
+menu.planned.sheet.pagelayout.5	Sayfa Sonunu Kaldır (geliştirme aşamasında)
+menu.planned.sheet.pagelayout.6	Tüm Sayfa Sonlarını Sıfırla (geliştirme aşamasında)
+menu.planned.sheet.pagelayout.7	Arka Plan… (geliştirme aşamasında)
+menu.planned.sheet.pagelayout.8	Göster (geliştirme aşamasında)
+menu.planned.sheet.pagelayout.9	Yazdır (geliştirme aşamasında)
+menu.planned.sheet.pagelayout.10	Göster (geliştirme aşamasında)
+menu.planned.sheet.pagelayout.11	Yazdır (geliştirme aşamasında)
+menu.planned.sheet.formulas.1	Son Kullanılanlar (geliştirme aşamasında)
+menu.planned.sheet.formulas.2	Finansal (geliştirme aşamasında)
+menu.planned.sheet.formulas.3	Mantıksal İşlevler (geliştirme aşamasında)
+menu.planned.sheet.formulas.4	Metin (geliştirme aşamasında)
+menu.planned.sheet.formulas.5	Tarih/Saat (geliştirme aşamasında)
+menu.planned.sheet.formulas.6	Arama ve Başvuru (geliştirme aşamasında)
+menu.planned.sheet.formulas.7	Matematik ve Trigonometri (geliştirme aşamasında)
+menu.planned.sheet.formulas.8	Görüntülendiği Gibi Hassasiyet (geliştirme aşamasında)
+menu.planned.sheet.data.1	Web'den… (geliştirme aşamasında)
+menu.planned.sheet.data.2	Mevcut Bağlantılar (geliştirme aşamasında)
+menu.planned.sheet.data.3	PivotTable'ı Yenile (geliştirme aşamasında)
+menu.planned.sheet.data.4	Bağlantı Özellikleri… (geliştirme aşamasında)
+menu.planned.sheet.data.5	Aralığı Sırala (geliştirme aşamasında)
+menu.planned.sheet.data.6	Aralığı Sırala (Azalan) (geliştirme aşamasında)
+menu.planned.sheet.data.7	Geçersiz Verileri Daire İçine Al (geliştirme aşamasında)
+menu.planned.sheet.data.8	Doğrulama Dairelerini Temizle (geliştirme aşamasında)
+menu.planned.sheet.review.1	Çalışma Kitabı İstatistikleri (geliştirme aşamasında)
+menu.planned.sheet.review.2	Özel Sözlükler… (geliştirme aşamasında)
+menu.planned.sheet.review.3	Yeni Not (geliştirme aşamasında)
+menu.planned.sheet.review.4	Önceki Açıklama (geliştirme aşamasında)
+menu.planned.sheet.review.5	Sonraki Açıklama (geliştirme aşamasında)
+menu.planned.sheet.review.6	Açıklamaya Dönüştür (geliştirme aşamasında)
+menu.planned.sheet.view.1	Birden Çok Sayfa (geliştirme aşamasında)
+menu.planned.sheet.view.2	Sayfa Genişliği (geliştirme aşamasında)
+menu.planned.sheet.window.1	Yan Yana Görüntüle (geliştirme aşamasında)
+menu.planned.sheet.window.2	Eş Zamanlı Kaydırma (geliştirme aşamasında)
+menu.planned.sheet.window.3	Pencere Konumunu Sıfırla (geliştirme aşamasında)
+menu.planned.sheet.window.4	Pencereyi Gizle (geliştirme aşamasında)
+menu.planned.sheet.window.5	Pencereyi Göster… (geliştirme aşamasında)
+menu.planned.slide.file.1	Son Dosyaları Temizle (geliştirme aşamasında)
+menu.planned.slide.file.2	PDF (.pdf) (geliştirme aşamasında)
+menu.planned.slide.file.3	Geçerli Slaydı Resim Olarak Dışa Aktar… (geliştirme aşamasında)
+menu.planned.slide.file.4	Tüm Slaytları Resim Olarak Dışa Aktar… (geliştirme aşamasında)
+menu.planned.slide.file.5	Hareketli GIF Olarak Dışa Aktar… (geliştirme aşamasında)
+menu.planned.slide.file.6	SVG Resmi (.svg) (geliştirme aşamasında)
+menu.planned.slide.file.7	Microsoft PowerPoint'te Aç (geliştirme aşamasında)
+menu.planned.slide.file.8	Yazı Tiplerini Dosyaya Göm… (geliştirme aşamasında)
+menu.planned.slide.file.9	Uyumluluk Seçenekleri… (geliştirme aşamasında)
+menu.planned.slide.edit.1	Kaynak Biçimlendirmesini Koru (geliştirme aşamasında)
+menu.planned.slide.edit.2	Yapıştır ve Stili Eşleştir (geliştirme aşamasında)
+menu.planned.slide.edit.3	Düz Metin Olarak Yapıştır (geliştirme aşamasında)
+menu.planned.slide.edit.4	Özel Yapıştır… (geliştirme aşamasında)
+menu.planned.slide.edit.5	Nesneleri Seç (geliştirme aşamasında)
+menu.planned.slide.edit.6	Benzer Biçimli Nesneleri Seç (geliştirme aşamasında)
+menu.planned.slide.edit.7	Slaytı Çoğalt (geliştirme aşamasında)
+menu.planned.slide.edit.8	Slaytı Sil (geliştirme aşamasında)
+menu.planned.slide.edit.9	Düzen Uygula (geliştirme aşamasında)
+menu.planned.slide.edit.10	Slaytı Sıfırla (geliştirme aşamasında)
+menu.planned.slide.insert.1	Slaytları Yeniden Kullan… (geliştirme aşamasında)
+menu.planned.slide.insert.2	5×3 Tablo (geliştirme aşamasında)
+menu.planned.slide.insert.3	Tablo Ekle… (geliştirme aşamasında)
+menu.planned.slide.insert.4	Kenarlık Çiz (geliştirme aşamasında)
+menu.planned.slide.insert.5	Excel Çalışma Sayfası (geliştirme aşamasında)
+menu.planned.slide.insert.6	Bilgisayardan Yükle (geliştirme aşamasında)
+menu.planned.slide.insert.7	Şekil (geliştirme aşamasında)
+menu.planned.slide.insert.8	Eylem Düğmeleri (geliştirme aşamasında)
+menu.planned.slide.insert.9	Eylem… (geliştirme aşamasında)
+menu.planned.slide.insert.10	Tarih ve Saat… (geliştirme aşamasında)
+menu.planned.slide.insert.11	Slayt Numarası (geliştirme aşamasında)
+menu.planned.slide.insert.12	Ses Kaydet… (geliştirme aşamasında)
+menu.planned.slide.design.1	Tema Renk Paleti (geliştirme aşamasında)
+menu.planned.slide.design.2	Tema Renkleri ve Yazı Tipleri… (geliştirme aşamasında)
+menu.planned.slide.design.3	Tema Efektleri (geliştirme aşamasında)
+menu.planned.slide.design.4	Arka Plan Stilleri (geliştirme aşamasında)
+menu.planned.slide.design.5	Özel Slayt Boyutu… (geliştirme aşamasında)
+menu.planned.slide.review.1	Açıklamayı Sil (geliştirme aşamasında)
+menu.planned.slide.review.2	Önceki Açıklama (geliştirme aşamasında)
+menu.planned.slide.review.3	Sonraki Açıklama (geliştirme aşamasında)
+menu.planned.slide.review.4	Sunumları Karşılaştır… (geliştirme aşamasında)
+menu.planned.slide.review.5	Kabul Et (geliştirme aşamasında)
+menu.planned.slide.review.6	Geri Al (geliştirme aşamasında)
+menu.planned.slide.review.7	Önceki Değişiklik (geliştirme aşamasında)
+menu.planned.slide.review.8	Sonraki Değişiklik (geliştirme aşamasında)
+menu.planned.slide.review.9	İncelemeyi Bitir (geliştirme aşamasında)
+menu.planned.slide.review.10	Mürekkebi Gizle (geliştirme aşamasında)
+menu.planned.slide.view.1	Not Sayfası (geliştirme aşamasında)
+menu.planned.slide.view.2	Cetvel (geliştirme aşamasında)
+menu.planned.slide.view.3	Kılavuzlar (geliştirme aşamasında)
+menu.planned.slide.view.4	Dikey Kılavuz Ekle (geliştirme aşamasında)
+menu.planned.slide.view.5	Yatay Kılavuz Ekle (geliştirme aşamasında)
+menu.planned.slide.view.6	Tüm Kılavuzları Sil (geliştirme aşamasında)
+menu.planned.slide.view.7	Pencereye Sığdır (geliştirme aşamasında)
+menu.planned.slide.view.8	Siyah ve Beyaz (geliştirme aşamasında)
+menu.planned.slide.view.9	Yüksek Kontrast (geliştirme aşamasında)
+menu.group.data-validation	Veri Doğrulama
+menu.group.equation-group	Denklem
+menu.group.guides	Kılavuzlar
+menu.group.protect-workbook	Çalışma Kitabını Koru
+menu.group.shapes	Şekiller
+menu.group.table-of-contents	İçindekiler Tablosu
+menu.group.text-box	Metin Kutusu
+menu.group.view-side-by-side	Yan Yana Görüntüle
+menu.group.zoom	Yakınlaştırma
+# Bir menüdeki bir komut için menülerin kendi sözcükleri (LayoutItem::CmdAs): tasks/doc/menu-redesign/menu-wording-2.tsv.
+menu.as.doc.docx.arrange-all	Tümünü Düzenle
+menu.as.doc.docx.combine	Birleştir…
+menu.as.doc.docx.insert.draw-table	Tablo Çiz
+menu.as.doc.docx.inspect-document	Belgeyi Denetle…
+menu.as.doc.docx.interaction.reviewing	İnceleme
+menu.as.doc.docx.math.builtin	Yerleşik Denklemler
+menu.as.doc.docx.merge.print	Belgeleri Yazdır…
+menu.as.doc.docx.page.margins-normal	Normal
+menu.as.doc.docx.page.margins-wide	Geniş
+menu.as.doc.docx.paragraph.details	Paragraf Ayarları…
+menu.as.doc.docx.reset-window-position	Pencere Konumunu Sıfırla
+menu.as.doc.docx.sync-scrolling	Eş Zamanlı Kaydırma
+menu.as.doc.docx.track.display.all	Tüm İşaretleme
+menu.as.doc.docx.track.display.original	Özgün
+menu.as.doc.docx.track.display.simple	Basit İşaretleme
+menu.as.doc.insert.audio	Ses…
+menu.as.doc.insert.repeating-section	Yinelenen Bölüm
+menu.as.doc.insert.video	Video…
+menu.as.sheet.insert.audio	Ses…
+menu.as.sheet.insert.video	Video…
+menu.as.sheet.xlsx.autorecover-settings	Otomatik Kurtarma ve Kaydetme Seçenekleri…
+menu.as.sheet.xlsx.financial-functions	Finansal
+menu.as.sheet.xlsx.gridlines	Görünüm
+menu.as.sheet.xlsx.hide-columns	Sütunları Gizle
+menu.as.sheet.xlsx.hide-rows	Satırları Gizle
+menu.as.sheet.xlsx.hide-window	Gizle
+menu.as.sheet.xlsx.insert-sheet	Sayfa Ekle
+menu.as.sheet.xlsx.logical-functions	Mantıksal
+menu.as.sheet.xlsx.lookup-functions	Arama ve Başvuru
+menu.as.sheet.xlsx.math-functions	Matematik ve Trigonometri
+menu.as.sheet.xlsx.open-and-repair	Aç ve Onar…
+menu.as.sheet.xlsx.precision-as-displayed	Görüntülendiği gibi hassasiyeti ayarla
+menu.as.sheet.xlsx.recent-functions	Son Kullanılanlar
+menu.as.sheet.xlsx.reset-window-position	Pencere Konumunu Sıfırla
+menu.as.sheet.xlsx.sort-descending	Azalan Sırala
+menu.as.sheet.xlsx.sync-scrolling	Eş Zamanlı Kaydırma
+menu.as.sheet.xlsx.text-functions	Metin
+menu.as.sheet.xlsx.theme-effects	Efektler
+menu.as.sheet.xlsx.theme-palette	Renkler
+menu.as.sheet.xlsx.unhide-window	Pencereyi Göster…
+menu.as.slide.edit.paste-plain	Yalnızca Metni Koru
+menu.as.slide.image.file	Dosyadan…
+menu.as.slide.insert.audio	Ses…
+menu.as.slide.insert.video	Video…
+menu.as.slide.pptx.action-buttons	Eylem Düğmeleri
+menu.as.slide.pptx.autorecover-settings	Otomatik Kurtarma ve Kaydetme Seçenekleri…
+menu.as.slide.pptx.delete-slide	Slaytı Sil
+menu.as.slide.pptx.duplicate-slide	Slaytı Çoğalt
+menu.as.slide.pptx.grid-view	Slayt Sıralayıcı
+menu.as.slide.pptx.notes-page-view	Not Sayfası
+menu.as.slide.pptx.reset-slide	Slaytı Sıfırla
+menu.as.slide.pptx.skip-slide	Slaytı Gizle
+menu.as.slide.pptx.slide-size	Slayt Boyutu
+menu.as.slide.pptx.slide-size.custom	Özel Slayt Boyutu…
+menu.as.slide.pptx.theme.effects	Efektler
+menu.as.slide.pptx.theme.palette	Renkler
+menu.as.slide.pptx.transition	Geçişler

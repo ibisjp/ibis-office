@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! What the other paste tests leave out, against Excel's own results (`test/editing/xlsx-paste-more-excel.tsv`: Excel 365 for Windows
+//! What the other paste tests leave out, against Excel's own results (`test/fixtures/xlsx-truth/xlsx-paste-more-excel.tsv`: Excel 365 for Windows
 //! through COM, `scripts/corpus/paste_more_truth_win.ps1`; the key of each case says what was done): the merge command (the comments
 //! of covered cells and the borders inside the range are dropped), a merge made by a paste, cut and paste (the source is emptied,
 //! formulas that point at it follow), an operation onto a merged destination, a transposed paste with every kind of destination, and the
@@ -83,7 +83,7 @@ fn widths_of(emu: &[i64]) -> Vec<i64> {
 }
 
 pub(super) fn more() {
-    let (expected, expected_widths, refused) = truth_of("test/editing/xlsx-paste-more-excel.tsv");
+    let (expected, expected_widths, refused) = truth_of("test/fixtures/xlsx-truth/xlsx-paste-more-excel.tsv");
     let filter = std::env::var("IBIS_PASTE_MORE_FILTER").unwrap_or_default();
     // IBIS_PASTE_MORE_PART=<i>/<n>: run the i-th of n slices of the keys (a run of all of them in one process takes too much memory).
     let part: Option<(usize, usize)> = std::env::var("IBIS_PASTE_MORE_PART").ok().and_then(|p| p.split_once('/').map(|(i, n)| (i.parse().unwrap(), n.parse().unwrap())));

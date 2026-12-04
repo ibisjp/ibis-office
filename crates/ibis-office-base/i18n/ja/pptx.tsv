@@ -1122,6 +1122,7 @@ pptx.wordart.style4	塗りつぶし: 白、輪郭: 黒
 pptx.wordart.style5	塗りつぶし: ゴールド、影
 pptx.wordart.style6	塗りつぶし: 青、輪郭: 白、影
 pptx.text.warp.none	変形なし
+pptx.text.warp.plain	四角
 pptx.text.warp.arch-up	上アーチ
 pptx.text.warp.arch-down	下アーチ
 pptx.text.warp.circle	円
@@ -2125,18 +2126,6 @@ pptx.screen-reader.filter.table	表
 pptx.screen-reader.filter.chart	グラフ
 pptx.screen-reader.filter.media	画像・メディア
 pptx.screen-reader.filter.notes	ノート・コメント
-pptx.customize-ribbon	ツールバーとクイックアクセスの設定…
-pptx.customize-ribbon.title	ツールバーとクイックアクセスの設定
-pptx.customize-ribbon.groups	ツールバー グループの表示
-pptx.customize-ribbon.group.slides	スライド
-pptx.customize-ribbon.group.font	フォント
-pptx.customize-ribbon.group.paragraph	段落
-pptx.customize-ribbon.group.insert	挿入
-pptx.customize-ribbon.group.drawing	図形と描画
-pptx.customize-ribbon.group.arrange	配置と表示
-pptx.customize-ribbon.reset-groups	グループ表示をリセット
-pptx.customize-ribbon.qat	クイック アクセス ツール バー (QAT)
-pptx.customize-ribbon.qat-reset	既定にリセット
 pptx.trust-center	セキュリティ センター…
 pptx.trust-center.title	セキュリティ センターと信頼設定
 pptx.trust-center.links-warning	外部リンクを含むプレゼンテーションを開くときに警告を表示する

@@ -4,7 +4,7 @@
 //! UI state that belongs to a window (which menu or dropdown is open, hover, focus, drag, a popup's anchor, ...) is never kept in
 //! a `thread_local!` (or a `static`): every window of the app runs on the one thread, so all windows would share it, and one
 //! window's render would overwrite the other's (the start window's 「…」 menu closed when a sheet screen drew, 2026-11-04).
-//! Put it in a field of the window's own editor (`SlideEditor`), or in a table keyed by the window's id that the code reads
+//! Put it in a field of the window's own editor (`BaseEditor`), or in a table keyed by the window's id that the code reads
 //! through the `window` it is drawing. A document window's view of its document (the tracked-change display, the hidden-text display,
 //! the reviewer filter: review 0.8.5, `code-shared-view-state`) is the same: it lives in the window's `Resources::markup_view`.
 //! This test looks at the shell (`crates/ibis-office-shell/src`, named `shell/` below) and `src/docx/` with a plain search: a `thread_local!` there is allowed
@@ -16,13 +16,23 @@ use std::path::{Path, PathBuf};
 
 /// (file under src/, static, why it is not per-window UI state)
 const ALLOWED: &[(&str, &str, &str)] = &[
+    ("shell/embed.rs", "OPEN_FAILURES", "tests only (#[cfg(test)]): the open failures told to the embedding page, collected for the assertions"),
     ("shell/access_key.rs", "DUPLICATES", "scenarios only: the count of duplicate access keys found while assigning"),
     ("shell/access_key.rs", "OVERRIDE", "scenarios only: forces the access keys on or off"),
     ("shell/access_key.rs", "FRAME", "a table keyed by the window's id (the keys assigned in the frame being drawn)"),
     ("shell/gradient_panel.rs", "IDS", "an interner of `&'static str` ids by prefix and index (the same for every window; holds no window state)"),
+    ("shell/chrome/number_field.rs", "INPUTS", "scenarios only (cfg(feature = \"scenarios\")): weak handles of the number fields drawn last, so a test can type into one (B2-03-07); not in the app"),
+    ("shell/markdown_view.rs", "BASE", "a cache, not a window's state: the reader's own blank document (its styles), made once and copied for each text (K0138)"),
+    ("shell/markdown_view.rs", "PLANS", "a cache, not a window's state: the plans of the last texts read as Markdown, so a reply is not read again every frame (K0138)"),
+    ("shell/web_probe.rs", "ENABLED", "the browser test build only (`web-test`, wasm): whether the probe records; the page's test hook turns it on once (K0148 B3-01-09)"),
+    ("shell/web_probe.rs", "BOUNDS", "the browser test build only (`web-test`, wasm): the bounds the parts were last drawn in, for `window.ibisOfficeControlHeights()`; a test page has one editor"),
+    ("shell/safe_area.rs", "KEYBOARD_COVER", "the OS's soft keyboard is the process's (one keyboard for every window): the height it covers, written by the window drawn last, read by the menus and lists that keep above it (K0133 item 10)"),
+    ("shell/scenario.rs", "WINDOW_SCALE", "scenarios only: the display scale the scenarios' windows open at (`with_window_scale`); a test thread's own, not a window's state"),
     ("shell/chrome.rs", "FORCED_SIDEBAR", "scenarios only: the panel a scenario forces"),
     ("shell/mobile_os.rs", "FORCED", "scenarios only (set by ForcedMobileOs): stands for the build's OS (iOS or Android), which is the process's and the same for every window (K0076)"),
     ("shell/chrome.rs", "LAST_SIDEBAR_TITLE", "scenarios only: the title the scenario reads back"),
+    ("shell/chrome.rs", "DRAWN_DIALOG_CHAIN", "scenarios only (cfg(feature = \"scenarios\")): the keys of the dialogs drawn in the last frame that had a dialog over another, read back by the scenarios (K0134)"),
+    ("shell/ai/models.rs", "LISTS", "a cache by connection id of the models a service lists (when it was read and what came): the connection is the user's, the same for every window, and the list is the service's; the panel (a window's) only reads it (K0138)"),
     ("shell/chrome.rs", "DROPDOWN_LAYOUT", "scenarios only: measurements read back by the scenarios"),
     ("shell/chrome.rs", "DROPDOWN_ROW_HEIGHTS", "a measurement cache by dropdown id (the same id has the same row height in every window)"),
     ("shell/chrome.rs", "DROPDOWN_BUTTON_WIDTHS", "a measurement cache by dropdown id (the same id has the same width in every window)"),
@@ -37,6 +47,7 @@ const ALLOWED: &[(&str, &str, &str)] = &[
     ("shell/chrome.rs", "PANEL_PINNED", "a hand-off inside one build of a panel (see PANEL_MODE)"),
     ("shell/chrome/synced_field.rs", "STRICT", "scenarios only: entity ids of the fields to check"),
     ("shell/dialog/form.rs", "OPTIONS", "a hand-off inside one build of a dialog form (set and read in the same call)"),
+    ("shell/local_save.rs", "LOCAL_DOWNLOADS", "scenarios only: the files the browser would download, which a scenario captures instead (the desktop build writes nothing)"),
     ("shell/links.rs", "CAPTURE_URLS", "scenarios only: the URLs a scenario captures instead of opening"),
     ("shell/menu_bar.rs", "WIDTHS", "a cache of a menu label's width, keyed by the content (text system, font, bold, label): every window asking for the same label gets the same width (#299)"),
     ("shell/menu_search_history.rs", "CACHE", "the menu search history (data of the settings file, the same for every window)"),
@@ -50,10 +61,21 @@ const ALLOWED: &[(&str, &str, &str)] = &[
     ("shell/spelling.rs", "LEARNED", "tests and scenarios only: the words learned (the user's dictionary, the same for every window; moved here from the app's root with the shell's crate)"),
     ("shell/qat.rs", "CACHE", "the quick access toolbar's items (data of the settings file, the same for every window)"),
     ("shell/scenario.rs", "CURRENT", "scenarios only"),
+    ("shell/default_app.rs", "FORCED_PLATFORM", "scenarios only (set by ForcedOs): the OS the default-app page is drawn for, the process's and the same for every window"),
+    ("shell/default_app.rs", "EXTRA_ROWS", "scenarios only (set by ForcedOs): decoration rows a scenario adds to find a button by its id; no window state"),
+    ("shell/default_app.rs", "FORCED_MAC", "scenarios only (set by ForcedOs): the recorder of the OS calls standing for the process's macOS"),
+    ("shell/default_app.rs", "FORCED_ANDROID", "scenarios only (set by ForcedOs): the recorder of the OS calls standing for the process's Android"),
+    ("shell/frame_bench.rs", "LOG", "the frame benchmark's record of the frames drawn (a measurement of the process, started and read by the bench; no window state)"),
+    ("shell/host.rs", "AI_STATUS", "what the host last said of the AI assistant (the host application is one for the process: the same for every window)"),
+    ("shell/linux_associations.rs", "TEST_DIRS", "tests and scenarios only: the folders the file-association code reads (the machine's, not a window's)"),
+    ("shell/linux_associations.rs", "TEST_SYSTEM_THUMBNAILERS", "tests and scenarios only: the thumbnailers the machine has (not a window's)"),
+    ("shell/safe_area.rs", "FORCED", "scenarios only (set by ForcedSafeArea): the safe area a scenario forces, standing for the device's (the same for every window of the process)"),
+    ("shell/settings_associations.rs", "TEST_BRANCH", "tests and scenarios only: the registry branch the associations are written to (the machine's)"),
     ("shell/scenario.rs", "TEXT_SYSTEM", "scenarios only"),
     ("shell/update.rs", "AVAILABLE", "the newer version found (app-wide data)"),
     ("shell/update.rs", "CHECKING", "a check is running (app-wide)"),
     ("shell/update.rs", "CHECKED_NOW", "scenarios' counter (app-wide)"),
+    ("shell/update.rs", "LOG_NOTICE", "scenarios only: what 更新のログを表示 last said instead of showing the log, read back by the scenarios (the alert itself is shown by the same call, per window)"),
     ("shell/update.rs", "ALERTS", "scenarios' record of the update alerts shown (app-wide, test only)"),
     ("shell/update.rs", "ASKED_AGAIN", "scenarios' log (app-wide)"),
     ("shell/update.rs", "BACKGROUND", "a background check is running (app-wide)"),
@@ -79,6 +101,7 @@ const ALLOWED: &[(&str, &str, &str)] = &[
 /// (file under src/, static, why it is not per-window state): the statics of `src/docx/` that hold a value (`Atomic*`, `Mutex`,
 /// `RwLock`, `OnceLock`) and its `thread_local!`s.
 const ALLOWED_DOCX: &[(&str, &str, &str)] = &[
+    ("docx/flow_layout.rs", "TABLE", "the emoji typeface table (`emoji_run_typeface.tsv`), read once from the file built in: constant, the same for every window, no window state"),
     ("docx/flow_layout.rs", "FONTS_SEEN", "the fonts' generation the layout caches (PIECES) were made for: the fonts are the process's, so a change clears the caches of every window"),
     ("docx/flow_layout.rs", "PIECES", "a cache of laid-out blocks, keyed by the block's content and by the window's `MarkupView`"),
     ("docx/flow_layout.rs", "PAGINATIONS", "a cache of paginations, keyed by the document and by the window's `MarkupView`"),
@@ -88,7 +111,6 @@ const ALLOWED_DOCX: &[(&str, &str, &str)] = &[
     ("docx/clipboard.rs", "CLIPBOARD", "the app's own clipboard (shared by every window, as the system's is)"),
     ("docx/clipboard.rs", "NEXT", "a counter of the ids of pasted pictures"),
     ("docx/repair.rs", "DAMAGED_DOCUMENT", "the file that could not be opened most recently (app-wide: the File menu's repair)"),
-    ("docx/toolbar.rs", "DATE_UPDATES", "the 日付と時刻 dialog's check box, remembered for the next time (app-wide, as Word's)"),
     ("docx/flow_layout.rs", "INSTALLED_FIRST", "a switch of the tools that count what asking the installed typeface's table first changes (`tests/docx/fallback_carry.rs`); off in the app, no window sets it"),
     ("docx/flow_layout.rs", "CARRY_OFF", "a switch of the tools that count what Word's carrying over of a fallback typeface changes (`tests/docx/fallback_carry.rs`); off in the app, no window sets it"),
     ("docx/art_border.rs", "PICTURES", "the art borders' pictures (the same for every document)"),
@@ -195,7 +217,7 @@ fn no_window_ui_state_in_a_thread_local() {
     assert!(
         found.is_empty(),
         "ウィンドウごとの UI 状態（開いているメニュー・ホバー・フォーカス・ドラッグ等）を thread_local に置かない（全ウィンドウで共有され、別ウィンドウの描画が上書きする）。\
-         エディタ（SlideEditor）のフィールドか、ウィンドウ ID をキーにした表に置く。ウィンドウ状態でないと確かめたものは tests/window_state_rule.rs の ALLOWED に理由つきで足す:\n{}",
+         エディタ（BaseEditor）のフィールドか、ウィンドウ ID をキーにした表に置く。ウィンドウ状態でないと確かめたものは tests/window_state_rule.rs の ALLOWED に理由つきで足す:\n{}",
         found.join("\n")
     );
 }

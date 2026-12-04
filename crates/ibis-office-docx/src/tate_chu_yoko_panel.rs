@@ -5,7 +5,7 @@
 //! vertical, with 行の幅に合わせる, or takes it away (`w:eastAsianLayout w:vert`, `w:vertCompress`).
 use crate::shell::{
     chrome::{self, SidebarPanel},
-    editor::SlideEditor,
+    editor::BaseEditor,
     i18n::text,
 };
 use gpui_kit::*;
@@ -31,7 +31,7 @@ impl TateChuYokoState {
 }
 
 #[ibis_office_macros::editor_ext(TateChuYokoPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// The text of the text box the caret is in.
     fn active_text_box_body(&self) -> Option<&ibis_doc_model::TextBody> {
         let (at, _, _) = self.active_shape_text_target()?;
@@ -164,7 +164,7 @@ impl SlideEditor {
                 FlowCommand::SetRunFormat { from, to, change: RunChange::HorizontalInVerticalCompress(!remove && fit) },
                 FlowCommand::SetRunFormat { from, to, change: RunChange::Scale(scale) },
             ];
-            if self.run_flow(commands, cx) {
+            if crate::document_values::SET_TATE_CHU_YOKO.run(self, commands, cx) {
                 if let Some(s) = self.doc_state_mut() {
                     s.tate_edit = None;
                 }
@@ -190,7 +190,7 @@ impl SlideEditor {
 
     pub fn tate_chu_yoko_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         let (fit, existing) = self.doc_state()?.tate_edit.as_ref().map(|t| (t.fit, t.existing))?;
-        let body = chrome::panel_form().child(chrome::checkbox_button(
+        let body = chrome::panel_form().child(chrome::checkbox_row("", [chrome::checkbox_button(
             "tate-chu-yoko-fit",
             text("docx.tate-chu-yoko.fit-line"),
             fit,
@@ -201,7 +201,7 @@ impl SlideEditor {
                 }
                 cx.notify();
             }),
-        ));
+        )]));
         let footer = chrome::action_bar()
             .action(
                 chrome::ActionDefinition::new("tate-chu-yoko-ok", text("shell.action.ok"), chrome::ActionButtonKind::Primary)

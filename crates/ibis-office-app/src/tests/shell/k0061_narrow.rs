@@ -14,7 +14,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0061_touch_bars_scroll_with_shadows", touch_bars_scroll),
         ("shell::k0061_mouse_bars_fold_as_before", mouse_bars_fold),
         ("shell::k0061_menu_rises_from_the_bottom_bar", menu_rises),
-        ("shell::k0077_a_narrow_window_with_a_mouse_keeps_the_bars_on_top", mouse_keeps_top),
+        ("shell::k0077_a_narrow_window_with_a_mouse_has_the_bars_at_the_bottom_too", mouse_keeps_top),
     ]
 }
 
@@ -30,7 +30,7 @@ fn document(width: f32) -> Scenario {
 fn touch_document(width: f32) -> Scenario {
     let mut s = document(width);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();
@@ -76,9 +76,11 @@ fn no_hide_menus_button() {
 }
 
 fn touch_bars_scroll() {
+    // The scenario works the window with a mouse's events, which turn the use of the window to mouse: the setting fixes it to touch (K0113).
+    let _touch = ibis_office_base::touch_mode::ForcedTouch::new();
     let mut s = document(400.);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();
@@ -126,24 +128,22 @@ fn menu_rises() {
     assert!(f32::from(bar.top()) > 300.);
 }
 
-/// K0077 (T1 to T3): a narrow window with a mouse keeps the wide order (menu bar, toolbar, document) and its ^; the same window on a
-/// touch device has the bars below the document; and the menu hangs down from a bar on top.
+/// K0131 (was K0077 T1 to T3): a narrow window has its bars below the document whatever the input is (a mouse's, a finger's): the width alone puts them there, so a phone with a mouse or a
+/// stylus keeps them, and a hover or a swipe cannot move them. The menu rises from the bar at the bottom.
 fn mouse_keeps_top() {
     let mut s = document(400.);
     let (ws_bottom, ws_top, toolbar_top, menu_top) = rows(&mut s);
-    assert!(menu_top < toolbar_top && toolbar_top < ws_top, "mouse, 400: the bars are on top ({menu_top} {toolbar_top} {ws_top})");
-    assert!(ws_bottom > toolbar_top);
+    assert!(ws_top < ws_bottom && ws_bottom <= menu_top + 1. && menu_top < toolbar_top, "mouse, 400: the bars are at the bottom ({ws_bottom} {menu_top} {toolbar_top})");
     let probe = buttons::Probe::new();
     s.update(|_, _, cx| cx.notify());
     s.settle();
-    assert!(buttons::all().iter().any(|id| id.contains("toggle-menus")), "mouse, 400: the toolbar's ^ is shown: {:?}", buttons::all());
     buttons::click(&mut s, "menu-button-menu.file");
     s.settle();
     assert!(s.with(|e, _| e.open_menu.is_some()), "the menu is open");
     drop(probe);
-    // The first touch moves the bars to the bottom.
+    // The first touch changes the sizes, not where the bars are.
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.update(|e, _, cx| e.close_menu(cx));

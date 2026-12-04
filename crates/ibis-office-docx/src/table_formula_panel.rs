@@ -5,7 +5,7 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
-use crate::shell::{chrome::SidebarPanel, editor::SlideEditor};
+use crate::shell::{chrome::SidebarPanel, editor::BaseEditor};
 use crate::ext::*;
 
 pub(crate) const FORMULA_FORMATS: [(&str, &str); 6] = [
@@ -39,7 +39,7 @@ pub(crate) struct TableFormulaState {
 }
 
 #[ibis_office_macros::editor_ext(TableFormulaPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// キャレット位置が表の中にあるとき、「表の計算式」サイドバーを開く。
     pub fn open_table_formula(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
@@ -170,9 +170,7 @@ impl SlideEditor {
         let mut format_buttons = h_flex().gap_1().flex_wrap();
         for (i, (_, label)) in FORMULA_FORMATS.iter().enumerate() {
             let selected = i == format_idx;
-            format_buttons = format_buttons.child(
-                crate::shell::chrome::radio_button(format!("table-formula-fmt-{i}"),selected,false,crate::shell::i18n::text(label),cx.listener(move |this, _, _, cx| this.set_table_formula_format(i, cx))),
-            );
+            format_buttons = format_buttons.child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button(format!("table-formula-fmt-{i}"),selected,false,crate::shell::i18n::text(label),cx.listener(move |this, _, _, cx| this.set_table_formula_format(i, cx)))).into_any_element()]));
         }
 
         let mut func_buttons = h_flex().gap_1().flex_wrap();

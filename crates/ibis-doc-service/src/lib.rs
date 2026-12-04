@@ -12,6 +12,7 @@ mod a1;
 mod edit;
 mod error;
 mod git_read;
+mod live;
 mod paths;
 mod picture_file;
 mod service;
@@ -29,8 +30,11 @@ mod tools_xlsx;
 mod tools_xlsx_read;
 mod tools_xlsx_set;
 mod tools_xlsx_struct;
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+mod tools_xlsx_sql;
 mod tools_xlsx_chart;
 
 pub use catalog::{Access, Tool, catalog};
 pub use error::ToolError;
-pub use service::{Limits, Service};
+pub use live::{MAX_ASSISTANT_PROMPT, LiveDocument, LiveDocuments, LiveHost, LiveInfo, LivePolicy};
+pub use service::{Limits, RemoteLink, Service, is_window_document_id};

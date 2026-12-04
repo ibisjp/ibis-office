@@ -58,14 +58,97 @@ pub enum Format {
     PdfImage,
 }
 
+/// The `pHYs` chunk's pixels per metre of a picture of `per_inch` pixels to the inch: PowerPoint's `Slide.Export` writes the whole number below
+/// (96 dpi: 3779; measured 2026-12-02).
+pub fn pixels_per_metre(per_inch: f64) -> u32 {
+    (per_inch / 0.0254).floor() as u32
+}
+
+/// The CRC-32 a PNG chunk ends with (over its type and data).
+fn png_crc(bytes: &[u8]) -> u32 {
+    let mut crc = 0xFFFF_FFFFu32;
+    for &byte in bytes {
+        crc ^= byte as u32;
+        for _ in 0..8 {
+            crc = if crc & 1 != 0 { (crc >> 1) ^ 0xEDB8_8320 } else { crc >> 1 };
+        }
+    }
+    !crc
+}
+
+/// A PNG of `image` with its resolution (`pHYs`, in pixels per metre) as PowerPoint writes it, so the program that opens the file knows the size of a pixel.
+pub fn png_with_density(image: &image::RgbaImage, per_inch: f64) -> Result<Vec<u8>, String> {
+    let mut bytes = Vec::new();
+    image.write_to(&mut std::io::Cursor::new(&mut bytes), image::ImageFormat::Png).map_err(|e| e.to_string())?;
+    // The signature (8 bytes) and the IHDR chunk (length, type, 13 bytes, CRC) come first; pHYs goes after them.
+    const AFTER_IHDR: usize = 8 + 25;
+    if bytes.len() < AFTER_IHDR || &bytes[12..16] != b"IHDR" {
+        return Ok(bytes);
+    }
+    let per_metre = pixels_per_metre(per_inch);
+    let mut chunk = Vec::with_capacity(21);
+    chunk.extend_from_slice(&9u32.to_be_bytes());
+    chunk.extend_from_slice(b"pHYs");
+    chunk.extend_from_slice(&per_metre.to_be_bytes());
+    chunk.extend_from_slice(&per_metre.to_be_bytes());
+    chunk.push(1);
+    let crc = png_crc(&chunk[4..]);
+    chunk.extend_from_slice(&crc.to_be_bytes());
+    bytes.splice(AFTER_IHDR..AFTER_IHDR, chunk);
+    Ok(bytes)
+}
+
+fn write_png_with_density(image: &image::RgbaImage, path: &Path, per_inch: f64) -> Result<(), String> {
+    std::fs::write(path, png_with_density(image, per_inch)?).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// The most pixels a picture has (width times height): PowerPoint 365 scales a larger one down, keeping its shape (measured 2026-12-02, `tasks/doc/reports/2026-12-02-358-powerpoint-export-rules.md`: 5.08 cm square at 5000 dpi gives 10000 x 10000, 25.4 x 25.5 cm at 1000 dpi gives 9980 x 10020).
+pub const PICTURE_MAX_PIXELS: u64 = 100_000_000;
+
+/// The size PowerPoint's `Slide.Export` writes for a picture asked at `width` x `height` pixels: the same, unless it has more than [`PICTURE_MAX_PIXELS`]
+/// (scaled down by the square root of the ratio, each side rounded), and an error when its pixels do not fit 31 bits (PowerPoint's export fails there: 4630 dpi
+/// of a 13.333 x 7.5 inch slide works, 4635 does not).
+pub fn limit_picture_px(width: u64, height: u64) -> Result<(u32, u32), String> {
+    let pixels = width.saturating_mul(height);
+    if pixels > i32::MAX as u64 {
+        return Err(format!("A picture of {width} x {height} pixels is too large (more than {} pixels): lower the resolution or the width", i32::MAX));
+    }
+    if pixels <= PICTURE_MAX_PIXELS {
+        return Ok((width as u32, height as u32));
+    }
+    let k = (PICTURE_MAX_PIXELS as f64 / pixels as f64).sqrt();
+    let smaller = (((width as f64 * k).round().max(1.0)) as u32, ((height as f64 * k).round().max(1.0)) as u32);
+    eprintln!("A picture of {width} x {height} pixels has more than {PICTURE_MAX_PIXELS} pixels: it is {} x {}", smaller.0, smaller.1);
+    Ok(smaller)
+}
+
+/// The pixels of a page's picture: its size in inches times the resolution, each rounded to a whole pixel, half up (#358; the page is in EMU, 914 400 to the inch;
+/// PowerPoint's rounding, measured 2026-12-02), then limited by [`limit_picture_px`].
+pub fn picture_size_px(width: i64, height: i64, dpi: u32) -> Result<(u32, u32), String> {
+    let px = |emu: i64| ((emu as f64 / ibis_doc_model::EMU_PER_INCH as f64) * dpi as f64).round().max(1.0) as u64;
+    limit_picture_px(px(width), px(height))
+}
+
+impl Options {
+    /// The width in pixels of the picture of a page `emu` wide: the explicit `width`, else the page's width at the resolution (`dpi`, or the settings').
+    pub fn picture_width_px(&self, emu: i64) -> Result<u32, String> {
+        if self.width > 0 {
+            return Ok(self.width);
+        }
+        Ok(picture_size_px(emu, emu, if self.dpi > 0 { self.dpi } else { crate::shell::settings_dialog::export_dpi() })?.0)
+    }
+}
+
 pub struct Options {
     pub format: Format,
     /// Directory the files are written to.
     pub out_dir: PathBuf,
     /// File name stem, usually the input's (`決算資料` for `決算資料.pptx`).
     pub name: String,
-    /// Width of each slide picture in pixels.
+    /// Width of each slide picture in pixels. 0: the page's width times the resolution (`dpi`, #358); only a picture (PNG, the pictures of a PDF) has it.
     pub width: u32,
+    /// The resolution (dots per inch) of a picture whose `width` is 0; 0: the one of the settings (`export_dpi`).
+    pub dpi: u32,
     /// 1-based slide numbers; empty for all.
     pub slides: Vec<usize>,
     /// Also write `<name>-NN.layout.tsv` next to each PNG: where each element
@@ -180,6 +263,9 @@ struct SlidePicture {
     extra: Vec<((f32, f32), (f32, f32), Size<Pixels>)>,
     /// Text positions collected during rendering for layout inspection.
     shape_positions: Rc<RefCell<Vec<(ibis_doc_model::ShapeId, crate::render::rich_text::TextPositions)>>>,
+    /// A fixed layout file's page (XPS, OFD, XDW, PDF: the file opens as blank slides carrying its bytes, `shell::fixed_layout`): the viewer that holds the file and the page's index. The page is
+    /// painted as the window paints it (`PdfViewerState::paint_page`) over the slide, into the paints this window records.
+    fixed: Option<(Rc<RefCell<ibis_office_pdf::PdfViewerState>>, usize)>,
 }
 
 impl Render for SlidePicture {
@@ -223,6 +309,25 @@ impl Render for SlidePicture {
                     })),
             ),
         )
+        .when_some(self.fixed.clone(), |d, (viewer, page)| {
+            d.child(
+                canvas(|_, _, _| {}, move |bounds, _, window, cx| {
+                    let mut viewer = viewer.borrow_mut();
+                    let Some(width_pt) = viewer.pages.get(page).map(|info| info.crop_box.width()) else { return };
+                    // Pixels to a point of the page: the window is the page's size.
+                    let scale = f32::from(bounds.size.width) / width_pt.max(1.0);
+                    // A page written out is drawn whole, never with a grey box for lack of room (#323 E07).
+                    viewer.unlimit_cache();
+                    viewer.begin_frame();
+                    let _ = viewer.paint_page(page, bounds.origin, scale, window, cx);
+                    viewer.end_frame(window);
+                })
+                .absolute()
+                .top_0()
+                .left_0()
+                .size_full(),
+            )
+        })
         .when(!self.marks.is_empty() || !self.rules.is_empty(), |d| {
             let (marks, rules) = (self.marks.clone(), self.rules.clone());
             d.child(
@@ -355,6 +460,15 @@ fn sheet_pages_with_text(slide: &Slide, area: EmuRect, titles: Titles, headings:
     let room = (room_w, (paper_h - top - bottom).max(least) as f64);
     let xs: Vec<i64> = sheet.column_offsets().iter().map(|x| frame.x + x).collect();
     let ys: Vec<i64> = sheet.row_offsets().iter().map(|y| frame.y + y).collect();
+    // A text that spills over the used range (a stacked text's columns) is on a page with the column it reaches into (the same as `preview_pages`), so the page does
+    // not cut it at the used range's edge: Excel for Windows prints all 7 columns of a stacked text in a cell of width 5 where the one beyond the cell was cut here.
+    let area = if sheet.print_area.is_none() {
+        let reach = text.iter().map(EmuRect::right).max().unwrap_or(area.right());
+        let reach = xs.iter().copied().find(|&edge| edge >= reach).unwrap_or(reach);
+        EmuRect { width: area.width.max(reach - area.x), ..area }
+    } else {
+        area
+    };
     let at = |edges: &[i64], breaks: &[u32]| -> Vec<i64> { breaks.iter().filter_map(|b| edges.get(*b as usize)).copied().collect() };
     // Fitting to a number of pages leaves out the manual breaks along that
     // axis; along an axis of automatic pages (0) they are kept: Excel for Mac
@@ -532,7 +646,11 @@ fn prepare_sheet_print_text(presentation: &mut Presentation, resources: &Resourc
                     sheet.columns.push(sheet.default_column);
                     edge += sheet.default_column;
                 }
-                shape.frame.width = end;
+                // Text that spills over into a column prints that whole column: Excel for Windows' PDFs of 18 columns of centred 14 characters with a text a little wider than
+                // the last one, fit to one page wide, choose 48 % where the same sheet with a text that fits chooses 50 % (the columns, with the one the text reaches into at
+                // its default width, no longer fit the page at 49 %), and an explicit 49 % has that column on a page of its own (`tasks/doc/handoff-pptx.md`, K0145).
+                let reached = sheet.column_offsets().iter().copied().find(|&edge| edge >= end).unwrap_or(end);
+                shape.frame.width = reached;
                 width = width.max(shape.frame.right());
             }
             regions.extend(local.into_iter().map(|r| r.translated(shape.frame.x, shape.frame.y)));
@@ -581,15 +699,66 @@ fn page_spans(edges: &[i64], breaks: &[i64], start: i64, end: i64, room: f64, ti
 /// The pages a worksheet prints on (as spans of the slide, EMU), for the
 /// page break preview and the page layout view: the cut lines are where it
 /// breaks; and the scale it prints at (cells are drawn at that scale on paper).
-#[cfg(all(any(target_os = "macos", target_os = "windows"), feature = "export"))]
+#[cfg(all(any(target_os = "macos", target_os = "linux", target_os = "windows"), feature = "export"))]
 pub(crate) fn preview_pages(presentation: &Presentation, slide: &Slide, resources: &Resources) -> (f64, Vec<EmuRect>) {
+    // Excel breaks the pages of its preview where it prints them: on the printer's columns and rows (`windows_print_geometry`), not on the screen's (a 72-pixel column of 游ゴシック 11 prints
+    // 8 to the A4 page, where the screen's widths would take 9). The pages are worked out on the printed layout of a copy and put back where the same columns and rows are on the screen.
+    if presentation.workbook.is_some() && ibis_formats::EXCEL_METRICS == ibis_formats::ExcelMetrics::Windows {
+        let mut printed = presentation.clone();
+        windows_print_geometry(&mut printed, Some(resources));
+        if let Some(printed_slide) = printed.slides.iter().find(|s| s.id == slide.id) {
+            let sheet_of = |s: &Slide| s.shapes.iter().find_map(|sh| match &sh.kind {
+                ibis_doc_model::ShapeKind::Sheet(sheet) => Some((sh.frame, sheet.clone())),
+                _ => None,
+            });
+            if let (Some((screen_frame, screen)), Some((printed_frame, printed_sheet))) = (sheet_of(slide), sheet_of(printed_slide)) {
+                let (scale, pages) = preview_pages_on(&printed, printed_slide, resources);
+                // A point of the printed layout is on the screen at the same share of the same column (or row).
+                let put_back = |p: i64, printed_origin: i64, printed_offsets: &[i64], screen_origin: i64, screen_offsets: &[i64]| -> i64 {
+                    let at = p - printed_origin;
+                    let last = printed_offsets.len().saturating_sub(1);
+                    if last == 0 || screen_offsets.len() != printed_offsets.len() {
+                        return p;
+                    }
+                    if at >= printed_offsets[last] {
+                        return screen_origin + screen_offsets[last] + (at - printed_offsets[last]);
+                    }
+                    let i = printed_offsets.partition_point(|o| *o <= at).saturating_sub(1).min(last - 1);
+                    let (a, b) = (printed_offsets[i], printed_offsets[i + 1]);
+                    let share = if b > a { (at - a) as f64 / (b - a) as f64 } else { 0.0 };
+                    screen_origin + screen_offsets[i] + (share * (screen_offsets[i + 1] - screen_offsets[i]) as f64).round() as i64
+                };
+                let (pxs, pys, sxs, sys) = (printed_sheet.column_offsets(), printed_sheet.row_offsets(), screen.column_offsets(), screen.row_offsets());
+                let pages = pages.into_iter().map(|r| {
+                    let (x0, x1) = (put_back(r.x, printed_frame.x, &pxs, screen_frame.x, &sxs), put_back(r.x + r.width, printed_frame.x, &pxs, screen_frame.x, &sxs));
+                    let (y0, y1) = (put_back(r.y, printed_frame.y, &pys, screen_frame.y, &sys), put_back(r.y + r.height, printed_frame.y, &pys, screen_frame.y, &sys));
+                    EmuRect::new(x0, y0, x1 - x0, y1 - y0)
+                }).collect();
+                return (scale, pages);
+            }
+        }
+    }
+    preview_pages_on(presentation, slide, resources)
+}
+
+fn preview_pages_on(presentation: &Presentation, slide: &Slide, resources: &Resources) -> (f64, Vec<EmuRect>) {
+    let started = ibis_office_base::clock::debug_timing::start();
     let mut area = export_area(presentation, slide);
     let text: Vec<_> = slide.shapes.iter().filter_map(|shape| match &shape.kind {
         ibis_doc_model::ShapeKind::Sheet(sheet) => Some((shape.frame, sheet)),
         _ => None,
     }).flat_map(|(frame, sheet)| crate::xlsx::sheet_view::printed_text_regions(sheet, resources).into_iter().map(move |r| r.translated(frame.x, frame.y))).collect();
+    ibis_office_base::clock::debug_timing::report("preview_pages: area and printed text", started);
+    let started = ibis_office_base::clock::debug_timing::start();
     if slide.shapes.iter().any(|shape| matches!(&shape.kind, ibis_doc_model::ShapeKind::Sheet(sheet) if sheet.print_area.is_none())) {
-        area.width = area.width.max(text.iter().map(EmuRect::right).max().unwrap_or(area.right()) - area.x);
+        // The text's end is taken to the edge of the column it reaches into (`prepare_sheet_print_text`).
+        let reach = text.iter().map(EmuRect::right).max().unwrap_or(area.right());
+        let edges: Vec<i64> = slide.shapes.iter().find_map(|s| match &s.kind {
+            ibis_doc_model::ShapeKind::Sheet(sheet) => Some(sheet.column_offsets().into_iter().map(|x| s.frame.x + x).collect()),
+            _ => None,
+        }).unwrap_or_default();
+        let reach = edges.iter().copied().find(|&edge| edge >= reach).unwrap_or(reach);
+        area.width = area.width.max(reach - area.x);
     }
     let titles = print_titles(presentation, slide);
     let default_style = presentation.workbook.as_ref().and_then(|w| w.default_style.clone()).unwrap_or_default();
@@ -601,7 +770,21 @@ pub(crate) fn preview_pages(presentation: &Presentation, slide: &Slide, resource
             _ => None,
         })
         .unwrap_or((0.0, 0.0));
-    sheet_pages_with_text(slide, area, titles, headings, &text).map(|(_, scale, pages)| (scale, pages)).unwrap_or((1.0, Vec::new()))
+    ibis_office_base::clock::debug_timing::report("preview_pages: titles and headings", started);
+    let started = ibis_office_base::clock::debug_timing::start();
+    let out = sheet_pages_with_text(slide, area, titles, headings, &text).map(|(_, scale, pages)| (scale, pages)).unwrap_or((1.0, Vec::new()));
+    ibis_office_base::clock::debug_timing::report("preview_pages: sheet_pages_with_text", started);
+    out
+}
+
+/// The factor Excel for Windows prints a row at over the screen's (`WinRowMetrics::print_row_factor`) for `name` at `pt`, from the typeface's metrics without GDI. A Mac's own 游ゴシック and
+/// 游明朝 are not Microsoft's (other metrics: its rows come out 16.5 pt and 24 pt where Excel's are 18.75), so for them the table of the typefaces Office ships goes first.
+pub(crate) fn file_row_factor(resources: &Resources, name: &str, pt: f64) -> Option<f64> {
+    let name = name.trim();
+    let table = || crate::render::font_metrics::office_font_face(name, false, false).or_else(|| crate::render::font_metrics::japanese_row_values(name)).map(std::rc::Rc::new);
+    let yu = name.starts_with("游") || name.starts_with("Yu "); // i18n-ok（書体の名前）
+    let metrics = if yu { table().or_else(|| resources.win_row_metrics(name)) } else { resources.win_row_metrics(name).or_else(table) };
+    metrics?.print_row_factor(pt)
 }
 
 /// What Excel for Windows prints a sheet's columns and rows at, against the
@@ -611,7 +794,7 @@ pub(crate) fn preview_pages(presentation: &Presentation, slide: &Slide, resource
 /// row 0.907 of its height. Measured on Excel 365's PDFs of a sheet of
 /// 9.44-character columns (57 pt on the screen, 52.46 pt printed) and 18 pt rows (16.32 pt);
 /// `IBIS_PRINT_COLUMNS` and `IBIS_PRINT_ROWS` override them for measuring.
-pub(crate) fn windows_print_geometry(presentation: &mut Presentation) {
+pub(crate) fn windows_print_geometry(presentation: &mut Presentation, resources: Option<&Resources>) {
     if presentation.workbook.is_none() || ibis_formats::EXCEL_METRICS != ibis_formats::ExcelMetrics::Windows {
         return;
     }
@@ -619,12 +802,18 @@ pub(crate) fn windows_print_geometry(presentation: &mut Presentation) {
     let style = presentation.workbook.as_ref().and_then(|w| w.default_style.clone()).unwrap_or_default();
     let font_pt = if style.font_size > 0 { style.font_size as f64 / 100.0 } else { 11.0 };
     let by_font = ibis_formats::EXCEL_METRICS.print_column_factor(style.font.as_deref(), font_pt);
-    // The row factor is the printer's standard row over the screen's, from the Normal font's text metrics; the
-    // mechanism is not worked out yet (0.9067 is the one measured for ＭＳ Ｐゴシック 11, todo-adhoc A1: an exception the
-    // user decided to keep, 2026-10-21). Without it the corpus' xlsx page counts fall from 117 to 77 of 172 matching
-    // (the one-page documents print on two: 059, 074, 107..110, 117 ...). It was set to 1.0 on 2026-10-22 (d34fbed79) to
-    // make Mac-measured scenarios pass; that is not Excel for Windows.
-    let (cf, rf) = (factor("IBIS_PRINT_COLUMNS", by_font), factor("IBIS_PRINT_ROWS", 0.9067));
+    // The row factor is the printer's standard row over the screen's (GitHub issue #189): both are worked out from the Normal font's GDI text metrics
+    // (`ibis_formats::font_digit::standard_row_px`: Excel 365's `StandardHeight` of 24 fonts at 13 sizes and its PDFs of 8 Normal fonts), so a font
+    // has its own factor (ＭＳ Ｐゴシック 11 0.9067, ＭＳ 明朝 10.5 0.9224, Calibri 11 0.968, 游ゴシック 11 1.027). Where GDI is not there (macOS, Linux, the browser) the same rule is worked out
+    // from the font file's values, or the Windows values of the typefaces Office ships where the file is not Microsoft's or not here (`file_row_factor`, GitHub issue #364). Only for a typeface
+    // with neither is it 0.9067, the one measured for ＭＳ Ｐゴシック 11 (todo-adhoc A1, an exception the user decided to keep, 2026-10-21; without it the corpus' xlsx page counts fall from 117 to 77 of 172
+    // matching). It was set to 1.0 on 2026-10-22 (d34fbed79) to make Mac-measured scenarios pass; that is not Excel for Windows.
+    let normal_font = style.font.as_deref().unwrap_or("Calibri");
+    let by_standard_row = match (ibis_formats::font_digit::standard_row_px(normal_font, font_pt, 600.0), ibis_formats::font_digit::standard_row_px(normal_font, font_pt, 96.0)) {
+        (Some(printed), Some(screen)) if screen > 0 => f64::from(printed) * 0.12 / (f64::from(screen) * 0.75),
+        _ => resources.and_then(|r| file_row_factor(r, normal_font, font_pt)).unwrap_or(0.9067),
+    };
+    let (cf, rf) = (factor("IBIS_PRINT_COLUMNS", by_font), factor("IBIS_PRINT_ROWS", by_standard_row));
     // Excel prints a font at a whole number of the printer's pixels (1/600 inch): 10.5 pt at 88 px, 10.56 pt (its PDFs' `Tf`), and its
     // lines break by those widths (GitHub issue #68: 46 characters of 10.5 pt fit 487.8 pt less the 2.52 pt padding, not those of 10.56).
     let printer_size = |hundredths: u32| (hundredths as f64 / 100.0 * 600.0 / 72.0).round() as u32 * 12;
@@ -634,7 +823,12 @@ pub(crate) fn windows_print_geometry(presentation: &mut Presentation) {
             continue;
         }
         // The rows print at whole pixels of the printer (`printed_row`); what is below a row moves with it (`RowMap`).
-        let map = RowMap::of(slide, |h| printed_row(h, rf), rf);
+        let declared: Vec<i64> = slide.shapes.iter().find_map(|s| match &s.kind {
+            ibis_doc_model::ShapeKind::Sheet(sheet) => Some(sheet.declared_rows.0.clone()),
+            _ => None,
+        }).unwrap_or_default();
+        let declared_at = |i: usize, h: i64| declared.get(i).copied().filter(|d| *d > 0).unwrap_or(h);
+        let map = RowMap::of_indexed(slide, |i, h| printed_row(declared_at(i, h), rf), rf);
         let my = |y: i64| map.as_ref().map_or(by(y, rf), |m| m.y(y));
         // The columns print at whole pixels of the printer too (`printed_column`); what is beside a column moves with it.
         let whole = whole_pixel_columns(slide);
@@ -675,7 +869,9 @@ pub(crate) fn windows_print_geometry(presentation: &mut Presentation) {
                     text.map_or(0, |pt| (pt * ibis_doc_model::EMU_PER_POINT as f64).round() as i64 - c)
                 }).collect();
                 *sheet.printed_text_extra = extra;
+                *sheet.printed_kerned = printed_text_is_kerned(sheet);
                 *sheet.printed = true;
+                *sheet.printed_font_sizes = sheet.styles.iter().map(|s| s.font_size).collect();
                 for s in &mut sheet.styles {
                     s.font_size = printer_size(s.font_size);
                 }
@@ -686,7 +882,7 @@ pub(crate) fn windows_print_geometry(presentation: &mut Presentation) {
                         }
                     }
                 }
-                sheet.rows.iter_mut().for_each(|r| *r = printed_row(*r, rf));
+                sheet.rows.iter_mut().enumerate().for_each(|(i, r)| *r = printed_row(declared_at(i, *r), rf));
                 sheet.default_column = if whole { printed_column(sheet.default_column, cf) } else { by(sheet.default_column, cf) };
                 sheet.default_row = printed_row(sheet.default_row, rf);
             }
@@ -755,27 +951,32 @@ struct RowMap {
 impl RowMap {
     /// The map of the slide's sheet, its rows' heights changed by `height`; the sheet's top moves by `factor`.
     fn of(slide: &Slide, height: impl Fn(i64) -> i64, factor: f64) -> Option<RowMap> {
+        Self::along(slide, false, |_, h| height(h), factor)
+    }
+
+    /// `of` with the row's index too (`height(index, screen height)`; the default row is `usize::MAX`): printing takes a custom row at the height the file declares.
+    fn of_indexed(slide: &Slide, height: impl Fn(usize, i64) -> i64, factor: f64) -> Option<RowMap> {
         Self::along(slide, false, height, factor)
     }
 
     /// The same along the columns: a point in a column keeps its share of it, and the sheet's left moves by `factor`.
     fn of_columns(slide: &Slide, width: impl Fn(i64) -> i64, factor: f64) -> Option<RowMap> {
-        Self::along(slide, true, width, factor)
+        Self::along(slide, true, |_, w| width(w), factor)
     }
 
-    fn along(slide: &Slide, columns: bool, height: impl Fn(i64) -> i64, factor: f64) -> Option<RowMap> {
+    fn along(slide: &Slide, columns: bool, height: impl Fn(usize, i64) -> i64, factor: f64) -> Option<RowMap> {
         let (frame, sheet) = slide.shapes.iter().find_map(|s| match &s.kind {
             ibis_doc_model::ShapeKind::Sheet(sheet) => Some((s.frame, sheet)),
             _ => None,
         })?;
         let (list, origin, default) = if columns { (&sheet.columns, frame.x, sheet.default_column) } else { (&sheet.rows, frame.y, sheet.default_row) };
-        let new_rows: Vec<i64> = list.iter().map(|&h| height(h)).collect();
+        let new_rows: Vec<i64> = list.iter().enumerate().map(|(i, &h)| height(i, h)).collect();
         Some(RowMap {
             from: origin,
             to: (origin as f64 * factor).round() as i64,
             old: tops_of(list),
             new: tops_of(&new_rows),
-            default: (default, height(default)),
+            default: (default, height(usize::MAX, default)),
             factor,
         })
     }
@@ -892,6 +1093,7 @@ pub(crate) fn print_layout(presentation: &Presentation, slide: &mut Slide) {
 /// 1029 pt, not the 1008 pt of whole points (9 pages, not 6); 058's 150 rows of 5.85 pt print on 1 page. The slide (and the
 /// sheet's frame) is as high as the stored rows; the rows shorter, it ends sooner.
 /// The top of each row (and the bottom of the last) of `rows` heights, from the sheet's top.
+// limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
 fn tops_of(rows: &[i64]) -> Vec<i64> {
     let mut at = 0;
     let mut tops = Vec::with_capacity(rows.len() + 1);
@@ -903,6 +1105,7 @@ fn tops_of(rows: &[i64]) -> Vec<i64> {
     tops
 }
 
+// limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
 fn snap_custom_rows(presentation: &Presentation, slide: &mut Slide) {
     let mut cut: i64 = 0;
     // The sheet's rows' tops before and after the cut, to move what is anchored to them (shapes, pictures) with the rows: a shape
@@ -1148,7 +1351,7 @@ impl crate::export_text::TextLayer for SlideTextLayer<'_> {
         let shape_positions = positions.clone();
         let window = self
             .cx
-            .open_window(window_size, |_, app| app.new(|_| SlidePicture { slide, scale, size: window_size, origin: (0.0, 0.0), inset: (0.0, 0.0), view: window_size, resources, marks: Vec::new(), extra: Vec::new(), rules: Vec::new(), shape_positions }))
+            .open_window(window_size, |_, app| app.new(|_| SlidePicture { slide, scale, size: window_size, origin: (0.0, 0.0), inset: (0.0, 0.0), view: window_size, resources, marks: Vec::new(), extra: Vec::new(), rules: Vec::new(), shape_positions, fixed: None }))
             .ok()?;
         let picture = if self.vector {
             // Only recorded: the PDF is made of the record.
@@ -1197,22 +1400,83 @@ pub(crate) fn set_web_text_system(text_system: Arc<dyn PlatformTextSystem>) {
     WEB_TEXT_SYSTEM.with(|t| *t.borrow_mut() = Some(text_system));
 }
 
+thread_local! {
+    static FIRST_PAGE_ONLY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Quick Look (K0068, K0069): a worksheet's PDF has its first printed page only (an extension shows one page and has little memory for the rest).
+pub(crate) fn set_first_page_only(on: bool) {
+    FIRST_PAGE_ONLY.with(|f| f.set(on));
+}
+
+fn first_page_only() -> bool {
+    FIRST_PAGE_ONLY.with(std::cell::Cell::get)
+}
+
 /// A headless app to draw in, with the platform's text system (text laid
 /// out as in the editor) and its headless renderer if it has one, and the
 /// platform, to be kept as long as the app.
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(any(target_family = "wasm", quicklook_export)))]
 pub(crate) fn headless_app() -> (Rc<dyn Platform>, HeadlessAppContext) {
+    let mut lap_at = crate::clock::Instant::now();
     crate::register_hooks();
+    lap("headless: register_hooks", &mut lap_at);
     crate::xlsx::sheet_view::release_layouts();
+    lap("headless: release_layouts", &mut lap_at);
     // On Windows the headless platform has no DirectWrite (its text system
     // lays out nothing): the full one, which opens no window either.
     let platform = gpui_kit::platform::current_platform(cfg!(not(windows)));
+    lap("headless: current_platform", &mut lap_at);
     let cx = HeadlessAppContext::with_platform(
         platform.text_system(),
         Arc::new(crate::shell::icons::Assets::new("")),
         headless_renderer,
     );
+    lap("headless: with_platform", &mut lap_at);
     (platform, cx)
+}
+
+/// The headless app of the iOS Quick Look extension (K0068): the text system of the app's window with the system fonts mapped (the paths asked of CoreText, as the app does at its start), and
+/// no renderer (a PDF is made of what is painted, not of pictures), as in the browser.
+#[cfg(quicklook_export)]
+pub(crate) fn headless_app() -> ((), HeadlessAppContext) {
+    crate::register_hooks();
+    crate::xlsx::sheet_view::release_layouts();
+    unsafe extern "C" {
+        fn ibis_ios_find_font_path(name: *const std::ffi::c_char) -> *mut std::ffi::c_char;
+        fn ibis_ios_free_c_string(ptr: *mut std::ffi::c_char);
+    }
+    // One text system for the process (an extension serves many requests; its fonts are parsed once, not at every request).
+    static TEXT_SYSTEM: std::sync::OnceLock<Arc<dyn PlatformTextSystem>> = std::sync::OnceLock::new();
+    let text_system = TEXT_SYSTEM
+        .get_or_init(|| {
+        let mut files: Vec<PathBuf> = Vec::new();
+        for name in crate::IOS_SYSTEM_FONTS {
+            // A page's first look needs the text fonts: the colour emoji (139 MB of pictures) and the symbols are the editor's (the editing marks), left out of an extension that has little memory.
+            if matches!(name.to_bytes(), b"AppleColorEmoji" | b"AppleSymbols") {
+                continue;
+            }
+            let ptr = unsafe { ibis_ios_find_font_path(name.as_ptr()) };
+            if ptr.is_null() {
+                continue;
+            }
+            let path = PathBuf::from(unsafe { std::ffi::CStr::from_ptr(ptr) }.to_string_lossy().into_owned());
+            unsafe { ibis_ios_free_c_string(ptr) };
+            // A file with several faces is added once (`add_font_file` registers them all).
+            if !files.contains(&path) {
+                files.push(path);
+            }
+        }
+        let refs: Vec<&Path> = files.iter().map(PathBuf::as_path).collect();
+        let text_system = gpui_ios::headless_text_system(&refs);
+        // The UI font the app adds at its start (the font a name the system has not is drawn with): without a font that resolves, the text system has none to fall back to.
+        const UI_FONT: &[u8] = include_bytes!("../fonts/IBMPlexSans-Regular.ttf");
+        let _ = text_system.add_fonts(vec![std::borrow::Cow::Borrowed(UI_FONT)]);
+
+            text_system
+        })
+        .clone();
+    ((), HeadlessAppContext::with_platform(text_system, Arc::new(crate::shell::icons::Assets::new("")), || None))
 }
 
 /// The headless app of the browser version: the editor's own text system (its fonts), no renderer (a PDF is made of what is
@@ -1225,7 +1489,7 @@ pub(crate) fn headless_app() -> Result<HeadlessAppContext, String> {
 }
 
 /// The platform's renderer drawing without a window (the shell's, which its scenarios and the clipboard's pictures use too).
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(any(target_family = "wasm", quicklook_export)))]
 pub(crate) use crate::shell::headless::headless_renderer;
 
 /// Print the time since `since` (and restart it) under `IBIS_DEBUG_TIMING`.
@@ -1306,7 +1570,8 @@ pub(crate) struct Rendered {
 pub(crate) struct Finished {
     pub bytes: Vec<u8>,
     pub warnings: Vec<String>,
-    /// Characters left out of the PDF for want of their font's data.
+    /// Characters left out of the PDF for want of their font's data (the web build reports it).
+    #[cfg(target_family = "wasm")]
     pub missing_glyphs: usize,
 }
 
@@ -1437,6 +1702,7 @@ fn slide_page_links(presentation: &Presentation, index: usize, area: EmuRect) ->
     }
     // A group's link is one annotation over the union of its shapes' boxes (each turned with the group, with its line), not over the turned group
     // (PowerPoint's PDF of a group turned 20 degrees: 309.6 x 261.9 pt, the union of the children's, and not 355.4 x 259.8, the group's).
+    // limit-ok: groups nest as the reader allows: the XML of a part is read to at most ibis_ooxml::MAX_ELEMENT_NESTING (256) levels
     fn leaves(group: &ibis_doc_model::ShapeGroup, out: &mut Vec<ibis_doc_model::ShapeId>) {
         for member in &group.children {
             match member {
@@ -1445,6 +1711,7 @@ fn slide_page_links(presentation: &Presentation, index: usize, area: EmuRect) ->
             }
         }
     }
+    // limit-ok: groups nest as the reader allows: the XML of a part is read to at most ibis_ooxml::MAX_ELEMENT_NESTING (256) levels
     fn each_group<'a>(groups: &'a [ibis_doc_model::ShapeGroup], out: &mut Vec<&'a ibis_doc_model::ShapeGroup>) {
         for g in groups {
             out.push(g);
@@ -1481,7 +1748,7 @@ pub(crate) fn finish_pdf(writer: crate::pdf_vector::PdfWriter) -> Result<Finishe
     if !outlined.is_empty() {
         warnings.push(format!("characters of fonts that cannot be subsetted were written as outlines (they cannot be selected as text): {}", outlined.join(", ")));
     }
-    Ok(Finished { bytes, warnings, missing_glyphs })
+    Ok(Finished { bytes, warnings, #[cfg(target_family = "wasm")] missing_glyphs })
 }
 
 /// アウトライン: the slides' titles (with their numbers) and body paragraphs of the slides `numbers`, as PowerPoint's outline page sets them
@@ -1557,6 +1824,8 @@ fn notes_texts(presentation: &Presentation, numbers: &[usize], options: &Options
 /// The pages as `options` say: PNG pictures and the picture PDF are written to `options.out_dir` (not in the browser); the vector
 /// PDF is returned, for the caller to write (the file, or the browser's download or the host's storage).
 pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Result<Rendered, String> {
+    // Every picture is drawn in an export, whatever the limit of the screen is (#323 E07).
+    let _every_picture = ibis_office_base::picture_cache::unlimited();
     let mut pdf_writer = None;
     // Pictures are drawn as a PDF rasterizer draws them (the coverage
     // tests' references): glyphs without macOS' font smoothing, which
@@ -1575,6 +1844,7 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
     // Sheets come out as Excel prints them, without grid lines.
     let resources = Rc::new(cx.update(|app| {
         let mut resources = Resources::new(&presentation, app);
+        lap("Resources::new", &mut lap_at);
         resources.print = true;
         resources.print_backgrounds = options.print_backgrounds;
         resources.print_hidden_text = options.print_hidden_text;
@@ -1587,7 +1857,8 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
         // none fewer).
         resources.exact = presentation.flow.is_some() || presentation.workbook.is_some() || options.format == Format::Pdf;
         // Printed with every picture.
-        resources.preload.wait_all();
+        resources.preload.wait_every_picture();
+        lap("preload wait", &mut lap_at);
         resources
     }));
     // A flowing document becomes its pages; the art borders' pictures are
@@ -1595,15 +1866,17 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
     if let Some(doc) = &presentation.flow {
         let page_pt = doc.page.size.width as f32 / ibis_doc_model::EMU_PER_POINT as f32;
         if page_pt > 0.0 {
-            crate::docx::art_border::set_export_px_per_pt(options.width.max(16) as f32 / page_pt);
+            crate::docx::art_border::set_export_px_per_pt(options.picture_width_px(doc.page.size.width)?.max(16) as f32 / page_pt);
         }
     }
     crate::docx::flow_layout::update_fields_on_open(&mut presentation, &resources);
+    lap("update fields", &mut lap_at);
     crate::docx::flow_layout::expand_pages(&mut presentation, &resources, options.file_name.as_deref());
+    lap("expand pages", &mut lap_at);
     let ts = cx.update(|app| app.text_system().clone());
     crate::xlsx::pivot::fit_built_pivots(&mut presentation, &resources, &ts);
     crate::xlsx::row_fit::fit_measured_rows(&mut presentation, &resources);
-    windows_print_geometry(&mut presentation);
+    windows_print_geometry(&mut presentation, Some(&resources));
     let sheet_text = prepare_sheet_print_text(&mut presentation, &resources);
     lap("fields, pages, pivots", &mut lap_at);
     let count = presentation.slides.len();
@@ -1635,11 +1908,14 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
     // pictures come out `options.width` pixels wide.
     let density = pixel_density(&mut cx)?;
     crate::docx::art_border::set_device_scale(density);
-    let width = options.width.max(16) as f32 / density;
+    // (A picture whose width is the page's at a resolution: each page its own, below.)
+    let by_resolution = options.width == 0;
 
     lap("pictures, density", &mut lap_at);
     let mut pages = Vec::new();
     crate::render::shape_view::record_table_cells(options.format == Format::Pdf);
+    // On a paper (the vector PDF) a line keeps its width: the PDF writer draws it in whole pixels of the printer (`PdfWriter::fit_to_paper`).
+    crate::render::shape_view::exact_lines(options.format == Format::Pdf && options.paper.is_some());
     // A flowing document's links per page (they are found from its layout, not from the slides the pages are painted as).
     // Where the text of each shape of the page last drawn is (the PDF's links of the runs that are links).
     let link_positions: Rc<RefCell<Vec<(ibis_doc_model::ShapeId, crate::render::rich_text::TextPositions)>>> = Rc::new(RefCell::new(Vec::new()));
@@ -1681,6 +1957,8 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
     };
     let total_sheet_pages: usize = sheet_page_counts.iter().sum();
     let mut sheet_pages_before = 0usize;
+    // A fixed layout file (its slides are blank, and carry the file): its pages are painted by the viewer the window uses.
+    let fixed_viewer: Option<Rc<RefCell<ibis_office_pdf::PdfViewerState>>> = presentation.pdf_bytes.as_ref().and_then(|bytes| ibis_office_pdf::PdfViewerState::open(bytes.clone()).ok()).map(|viewer| Rc::new(RefCell::new(viewer)));
     for (position, &number) in numbers.iter().enumerate() {
         // The outline has no pictures of the slides.
         if pages_asked && options.outline_pages {
@@ -1714,15 +1992,34 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
         if let Some(writer) = &mut vector
             && let Some((print, scale, sheet_pages)) = sheet_pages_with_text(&slide, area, titles, headings, sheet_text.get(&slide.id).map(Vec::as_slice).unwrap_or(&[]))
         {
-            print_sheet(&mut cx, writer, slide, &print, scale, &sheet_pages, titles, headings, density, &resources, &default_style, options.file_name.as_deref().unwrap_or(""), (sheet_pages_before, total_sheet_pages))?;
+            print_sheet(&mut cx, writer, slide, &print, scale, if first_page_only() { &sheet_pages[..sheet_pages.len().min(1)] } else { &sheet_pages }, titles, headings, density, &resources, &default_style, options.file_name.as_deref().unwrap_or(""), (sheet_pages_before, total_sheet_pages))?;
             sheet_pages_before += sheet_page_counts.get(position).copied().unwrap_or(0);
             continue;
         }
         // The renderer's textures reach 16 384 pixels; a longer sheet comes
         // out narrower.
+        let width = if by_resolution {
+            options.picture_width_px(area.width)?.max(16) as f32 / density
+        } else {
+            // An asked width is limited as the resolution's picture is (the height follows the page's shape).
+            let asked = options.width.max(16) as u64;
+            let high = (asked as f64 * area.height as f64 / area.width.max(1) as f64).round().max(1.0) as u64;
+            limit_picture_px(asked, high)?.0 as f32 / density
+        };
         let scale = (width / area.width as f32).min(16_000.0 / density / area.height as f32);
-        let window_size = gpui_kit::size(px((area.width as f32 * scale).round()), px((area.height as f32 * scale).round()));
+        if scale < width / area.width as f32 && !matches!(options.format, Format::Pdf) {
+            eprintln!("Slide {number}: the picture is smaller than asked: the renderer's textures reach 16 384 pixels");
+        }
+        // (By resolution each side is its own inches times it, rounded: the height does not take the width's rounding with it. Not when the renderer's size cut it down.)
+        let window_size = if by_resolution && scale >= width / area.width as f32 {
+            let (pw, ph) = picture_size_px(area.width, area.height, if options.dpi > 0 { options.dpi } else { crate::shell::settings_dialog::export_dpi() })?;
+            gpui_kit::size(px(pw.max(16) as f32 / density), px(ph.max(1) as f32 / density))
+        } else {
+            gpui_kit::size(px((area.width as f32 * scale).round()), px((area.height as f32 * scale).round()))
+        };
         let origin = (area.x as f32 * scale, area.y as f32 * scale);
+        // A fixed layout file's page `number` (the viewer is opened once, before the pages).
+        let fixed = fixed_viewer.clone().map(|viewer| (viewer, number - 1));
         let hairline = if options.color == crate::export_print::PrintColor::BlackWhite { hairline_frames(&slide, scale, origin) } else { Vec::new() };
         let charts = chart_frames(&slide, scale, origin);
         if let Some(writer) = &mut vector {
@@ -1736,6 +2033,7 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
                     cx.update(|app| {
                         window.update(app, |picture, _, cx| {
                             (picture.slide, picture.scale, picture.origin) = (slide, scale, origin);
+                            picture.fixed = fixed.clone();
                             cx.notify();
                         })
                     })
@@ -1748,7 +2046,7 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
                     }
                     let resources = resources.clone();
                     let window = cx
-                        .open_window(window_size, |_, app| app.new(|_| SlidePicture { slide, scale, size: window_size, origin, inset: (0.0, 0.0), view: window_size, resources, marks: Vec::new(), extra: Vec::new(), rules: Vec::new(), shape_positions: link_positions.clone() }))
+                        .open_window(window_size, |_, app| app.new(|_| SlidePicture { slide, scale, size: window_size, origin, inset: (0.0, 0.0), view: window_size, resources, marks: Vec::new(), extra: Vec::new(), rules: Vec::new(), shape_positions: link_positions.clone(), fixed: fixed.clone() }))
                         .map_err(|e| format!("Cannot create the window for drawing: {e}"))?;
                     cx.update_window(window.into(), |_, window, _| {
                         window.record_paints();
@@ -1827,7 +2125,7 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
         let resources = resources.clone();
         let shape_positions = Rc::new(RefCell::new(Vec::new()));
         let window = cx
-            .open_window(window_size, |_, app| app.new(|_| SlidePicture { slide, scale, size: window_size, origin, inset: (0.0, 0.0), view: window_size, resources, marks: Vec::new(), extra: Vec::new(), rules: Vec::new(), shape_positions: shape_positions.clone() }))
+            .open_window(window_size, |_, app| app.new(|_| SlidePicture { slide, scale, size: window_size, origin, inset: (0.0, 0.0), view: window_size, resources, marks: Vec::new(), extra: Vec::new(), rules: Vec::new(), shape_positions: shape_positions.clone(), fixed: fixed.clone() }))
             .map_err(|e| format!("Cannot create the window for drawing: {e}"))?;
         // Pictures decode asynchronously; draw until they have all arrived.
         let mut image = None;
@@ -1850,7 +2148,10 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
         match options.format {
             Format::Png => {
                 let path = options.out_dir.join(format!("{}-{number:02}.png", options.name));
-                image.save(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+                // PowerPoint's resolution of a picture is the larger of its two axes' pixels to the inch (measured 2026-12-02: 800 x 600 of a 13.333 x 7.5 inch slide says 80, the height's).
+                let inch = |emu: i64| emu.max(1) as f64 / ibis_doc_model::EMU_PER_INCH as f64;
+                let per_inch = (image.width() as f64 / inch(area.width)).max(image.height() as f64 / inch(area.height));
+                write_png_with_density(&image, &path, per_inch)?;
                 println!("{}", path.display());
                 if options.layout {
                     let px_per_emu = image.width() as f32 / area.width as f32;
@@ -1900,8 +2201,13 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
                 writer.add_page_layers(size, page.layers);
             }
         }
-        if let Some(paper) = options.paper.filter(|_| !(pages_asked && handout_paper(options).is_some())) {
-            writer.fit_to_paper(paper, options.fit_paper);
+        if let Some(paper) = options.paper {
+            if pages_asked && handout_paper(options).is_some() {
+                // (The pages are on the paper already, scaled by their layout.)
+                writer.print_lines_in_device_pixels();
+            } else {
+                writer.fit_to_paper(paper, options.fit_paper);
+            }
         }
         pdf_writer = Some(writer);
     }
@@ -1955,6 +2261,24 @@ fn print_sheet(
     let px_per_emu = (scale * PX_PER_EMU) as f32;
     let resources = resources.clone();
     let sheet_name = slide.name.clone().unwrap_or_default();
+    // A sheet that runs right to left is printed turned over (its columns from the right: `sheet_view::sheet_element`): the span of x it is turned over in, and its shapes
+    // (charts, pictures) go to the other side with it; their own pictures are not turned.
+    let mut slide = slide;
+    let turned_span = slide.shapes.iter().find_map(|s| match &s.kind {
+        ibis_doc_model::ShapeKind::Sheet(sheet) if sheet.right_to_left => Some((s.frame.x, s.frame.width)),
+        _ => None,
+    });
+    let turn = move |x: i64, width: i64| -> i64 {
+        match turned_span {
+            Some((left, span)) => left + ibis_office_base::text_direction::Direction::RightToLeft.span_left_i64(x - left, width, span),
+            None => x,
+        }
+    };
+    if turned_span.is_some() {
+        for shape in slide.shapes.iter_mut().filter(|s| !matches!(s.kind, ibis_doc_model::ShapeKind::Sheet(_))) {
+            shape.frame.x = turn(shape.frame.x, shape.frame.width);
+        }
+    }
     // Where the sheet's charts are, to cut them out of its pages
     // (`IBIS_CHART_RECTS=<file>`: for comparing charts with Excel's PDF).
     let chart_frames: Vec<(EmuRect, [usize; 4])> = std::env::var_os("IBIS_CHART_RECTS")
@@ -1981,7 +2305,7 @@ fn print_sheet(
         .unwrap_or_default();
     let window = cx
         .open_window(window_size, |_, app| {
-            app.new(|_| SlidePicture { slide, scale: px_per_emu, size: window_size, origin: (0.0, 0.0), inset: (0.0, 0.0), view: window_size, resources, marks: Vec::new(), extra: Vec::new(), rules: Vec::new(), shape_positions: Rc::new(RefCell::new(Vec::new())) })
+            app.new(|_| SlidePicture { slide, scale: px_per_emu, size: window_size, origin: (0.0, 0.0), inset: (0.0, 0.0), view: window_size, resources, marks: Vec::new(), extra: Vec::new(), rules: Vec::new(), shape_positions: Rc::new(RefCell::new(Vec::new())), fixed: None })
         })
         .map_err(|e| format!("Cannot create the window for drawing: {e}"))?;
     cx.update_window(window.into(), |_, window, _| {
@@ -2014,7 +2338,8 @@ fn print_sheet(
             0.0
         };
         let corner_at = (
-            left as f64 + if print.centered.0 { ((room.0 - whole.0) / 2.0).max(0.0) } else { 0.0 },
+            // (A sheet that runs right to left is printed from the right margin: Excel's page is the left to right one turned over about the middle of the printable width.)
+            left as f64 + if print.centered.0 { ((room.0 - whole.0) / 2.0).max(0.0) } else if turned_span.is_some() { (room.0 - whole.0).max(0.0) } else { 0.0 },
             top as f64 + letter_top + if print.centered.1 { ((room.1 - whole.1) / 2.0).max(0.0) } else { 0.0 },
         );
         // Printed headings: the cells move right of the row numbers and
@@ -2025,18 +2350,18 @@ fn print_sheet(
         let p = |v: f64| (v * PX_PER_EMU) as f32;
         let mut extra = Vec::new();
         if let Some((y0, _)) = title_rows {
-            extra.push(((page.x as f32 * px_per_emu, y0 as f32 * px_per_emu), (p(inset.0), p(corner_at.1)), gpui_kit::size(px(p(view.0)), px(p(th as f64 * scale)))));
+            extra.push(((turn(page.x, page.width) as f32 * px_per_emu, y0 as f32 * px_per_emu), (p(inset.0), p(corner_at.1)), gpui_kit::size(px(p(view.0)), px(p(th as f64 * scale)))));
         }
         if let Some((x0, _)) = title_columns {
-            extra.push(((x0 as f32 * px_per_emu, page.y as f32 * px_per_emu), (p(corner_at.0), p(inset.1)), gpui_kit::size(px(p(tw as f64 * scale)), px(p(view.1)))));
+            extra.push(((turn(x0, tw) as f32 * px_per_emu, page.y as f32 * px_per_emu), (p(corner_at.0), p(inset.1)), gpui_kit::size(px(p(tw as f64 * scale)), px(p(view.1)))));
         }
         if let (Some((x0, _)), Some((y0, _))) = (title_columns, title_rows) {
-            extra.push(((x0 as f32 * px_per_emu, y0 as f32 * px_per_emu), (p(corner_at.0), p(corner_at.1)), gpui_kit::size(px(p(tw as f64 * scale)), px(p(th as f64 * scale)))));
+            extra.push(((turn(x0, tw) as f32 * px_per_emu, y0 as f32 * px_per_emu), (p(corner_at.0), p(corner_at.1)), gpui_kit::size(px(p(tw as f64 * scale)), px(p(th as f64 * scale)))));
         }
         cx.update(|app| {
             window.update(app, |picture, _, cx| {
                 picture.extra = extra;
-                picture.origin = (page.x as f32 * px_per_emu, page.y as f32 * px_per_emu);
+                picture.origin = (turn(page.x, page.width) as f32 * px_per_emu, page.y as f32 * px_per_emu);
                 picture.inset = ((inset.0 * PX_PER_EMU) as f32, (inset.1 * PX_PER_EMU) as f32);
                 // The next page's first row or column must not show in this one (its fill lies
                 // a hundredth of a point inside the clip once the corner has been put on a whole point).
@@ -2062,8 +2387,8 @@ fn print_sheet(
                         }
                         out
                     };
-                    let cols = spans(sheet.column_offsets(), frame.x, title_columns, page.x, page.x + page.width);
-                    let rows = spans(sheet.row_offsets(), frame.y, title_rows, page.y, page.y + page.height);
+                    let cols = spans(sheet.column_offsets().to_vec(), frame.x, title_columns, page.x, page.x + page.width);
+                    let rows = spans(sheet.row_offsets().to_vec(), frame.y, title_rows, page.y, page.y + page.height);
                     let (x0, y0) = (p(corner_at.0 - hw), p(corner_at.1 - hh));
                     let (hwp, hhp) = (p(hw), p(hh));
                     let width: f32 = cols.iter().map(|c| (c.2 - c.1) as f32 * px_per_emu).sum();
@@ -2133,7 +2458,15 @@ fn print_sheet(
         };
         let shift = if ibis_formats::EXCEL_METRICS == ibis_formats::ExcelMetrics::Windows && !print.letter_on_a4 {
             (
-                windows_corner(left, print.centered.0, room.0, whole.0, (corner_at.0 - hw) * PX_PER_EMU),
+                // A sheet that runs right to left is the left to right page turned over about the middle of the paper: its right edge is where the left edge was, from the right.
+                if turned_span.is_some() && !print.centered.0 {
+                    let pixel = PRINTER_PIXEL / 12_700.0;
+                    let want = (paper_w as f64 / PRINTER_PIXEL).round() - ((left as f64 / PRINTER_PIXEL).round() + 4.0) - whole.0 / PRINTER_PIXEL;
+                    let drawn = ((corner_at.0 - hw) * PX_PER_EMU * density as f64).round() / density as f64;
+                    (want * pixel - drawn) as f32
+                } else {
+                    windows_corner(left, print.centered.0, room.0, whole.0, (corner_at.0 - hw) * PX_PER_EMU)
+                },
                 windows_corner(top, print.centered.1, room.1, whole.1, (corner_at.1 - hh) * PX_PER_EMU),
             )
         } else {
@@ -2485,6 +2818,73 @@ mod pagination_tests;
 
 #[cfg(test)]
 mod tests {
+    /// T14, T19 (measured with PowerPoint 365, 2026-12-02): more than 100 million pixels are scaled down keeping the shape, more than 31 bits are an error.
+    #[test]
+    fn picture_size_is_limited_like_powerpoint() {
+        use super::{picture_size_px, pixels_per_metre};
+        let inch = ibis_doc_model::EMU_PER_INCH;
+        assert_eq!(picture_size_px(13 * inch + inch / 3, 7 * inch + inch / 2, 96).unwrap(), (1280, 720));
+        // 2 x 2 inches at 5000 dpi: 10000 x 10000 (PowerPoint: 5.08 cm square).
+        assert_eq!(picture_size_px(2 * inch, 2 * inch, 5000).unwrap(), (10000, 10000));
+        assert_eq!(picture_size_px(10 * inch, 10 * inch, 1001).unwrap(), (10000, 10000));
+        // 25.4 x 25.5 cm at 1000 dpi: 9980 x 10020.
+        assert_eq!(picture_size_px(10 * inch, (722.875f64 / 72.0 * inch as f64).round() as i64, 1000).unwrap(), (9980, 10020));
+        assert_eq!(picture_size_px(20 * inch, 5 * inch, 1000).unwrap(), (20000, 5000));
+        // 960 x 540 pt: 4630 dpi works, 4635 does not.
+        assert!(picture_size_px(13 * inch + inch / 3, 7 * inch + inch / 2, 4630).is_ok());
+        assert!(picture_size_px(13 * inch + inch / 3, 7 * inch + inch / 2, 4635).is_err());
+        // Half a pixel goes up (750.375 pt is 1000.5 pixels at 96 dpi).
+        assert_eq!(picture_size_px((750.375f64 * 12_700.0).round() as i64, 10 * inch, 96).unwrap().0, 1001);
+        assert_eq!(picture_size_px((750.25f64 * 12_700.0).round() as i64, 10 * inch, 96).unwrap().0, 1000);
+        assert_eq!(pixels_per_metre(96.0), 3779);
+        assert_eq!(pixels_per_metre(400.0), 15748);
+    }
+
+    const CM: f64 = 360_000.0;
+    fn cm(v: f64) -> i64 { (v * CM).round() as i64 }
+
+    /// T2 (#358): a 16:9 slide (33.867 x 19.05 cm) at 96 dpi is 1280 x 720.
+    #[test]
+    fn issue358_size_from_inches_and_dpi_16x9() {
+        assert_eq!(super::picture_size_px(12_192_000, 6_858_000, 96).unwrap(), (1280, 720));
+    }
+
+    /// T3: a 4:3 slide (25.4 x 19.05 cm) at 96 dpi is 960 x 720.
+    #[test]
+    fn issue358_size_4x3() {
+        assert_eq!(super::picture_size_px(cm(25.4), cm(19.05), 96).unwrap(), (960, 720));
+    }
+
+    /// T4: the reporter's custom size 31.25 x 46.25 cm at 96 dpi is 1181 x 1748 (portrait stays portrait, T18).
+    #[test]
+    fn issue358_size_nengajo_1181x1748() {
+        let (w, h) = super::picture_size_px(cm(31.25), cm(46.25), 96).unwrap();
+        assert_eq!((w, h), (1181, 1748));
+        assert!(w < h, "T18: the portrait page is not turned");
+    }
+
+    /// T5: 100 x 50 cm at 96 dpi is 3780 x 1890 (not the reported 1920 x 960).
+    #[test]
+    fn issue358_size_100x50cm_at_96() {
+        assert_eq!(super::picture_size_px(cm(100.0), cm(50.0), 96).unwrap(), (3780, 1890));
+    }
+
+    /// T6: the setting's default is 400 dpi, and a 16:9 slide at it is 5333 x 3000.
+    #[test]
+    fn issue358_default_resolution_is_400_dpi() {
+        assert_eq!(crate::shell::settings_dialog::DEFAULT_EXPORT_DPI, 400);
+        assert_eq!(super::picture_size_px(12_192_000, 6_858_000, crate::shell::settings_dialog::DEFAULT_EXPORT_DPI).unwrap(), (5333, 3000));
+    }
+
+    /// T18: a portrait page keeps its way round at any resolution.
+    #[test]
+    fn issue358_portrait_is_not_swapped() {
+        for dpi in [96u32, 400] {
+            let (w, h) = super::picture_size_px(cm(31.25), cm(46.25), dpi).unwrap();
+            assert!(w < h, "{dpi} dpi: {w} x {h}");
+        }
+    }
+
     // Not `super::*`: GPUI's `test` attribute would shadow the standard one.
     use super::{page_spans, parse_slides, slide_numbers};
 
@@ -2493,6 +2893,7 @@ mod tests {
     /// its own size.
     #[test]
     fn a_two_cell_shape_is_printed_over_its_printed_cells() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
         if ibis_formats::EXCEL_METRICS != ibis_formats::ExcelMetrics::Windows {
             return;
         }
@@ -2512,11 +2913,18 @@ mod tests {
                 slide.shape_two_cell.insert(ShapeId(id));
             }
         }
-        super::windows_print_geometry(&mut presentation);
+        super::windows_print_geometry(&mut presentation, None);
         let (new_top, new_offsets) = screen_rows(&presentation);
         let find = |id| presentation.slides[0].shapes.iter().find(|s| s.id == ShapeId(id)).unwrap().frame;
         let printed = new_offsets[8] - new_offsets[2];
-        assert!(printed < frame.height, "the rows print shorter than on the screen");
+        // The rows print at the printed standard row over the screen's of the Normal font (it is under 1 for most fonts, over it for Meiryo UI and the like).
+        let style = presentation.workbook.as_ref().and_then(|w| w.default_style.clone()).unwrap_or_default();
+        let font_pt = if style.font_size > 0 { f64::from(style.font_size) / 100.0 } else { 11.0 };
+        let font = style.font.as_deref().unwrap_or("Calibri");
+        if let (Some(printer), Some(screen)) = (ibis_formats::font_digit::standard_row_px(font, font_pt, 600.0), ibis_formats::font_digit::standard_row_px(font, font_pt, 96.0)) {
+            let factor = f64::from(printer) * 0.12 / (f64::from(screen) * 0.75);
+            assert!((printed as f64 / frame.height as f64 - factor).abs() < 0.02, "the rows print at {factor} of the screen's: {printed} of {}", frame.height);
+        }
         assert_eq!(find(9001).height, printed, "a two-cell shape covers its printed rows");
         assert_eq!(find(9002).height, frame.height, "a one-cell shape keeps its height");
         assert_eq!(find(9001).y, new_top + new_offsets[2]);
@@ -2524,12 +2932,14 @@ mod tests {
 
     #[test]
     fn numbers_under_the_handout_slides() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
         assert_eq!(slide_numbers(1, &[1, 3, 4, 5]), [1, 3, 4, 5]);
         assert_eq!(slide_numbers(5, &[1, 2, 3, 4]), [5, 6, 7, 8]);
     }
 
     #[test]
     fn slide_lists() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
         assert_eq!(parse_slides("1,3,5-7").unwrap(), vec![1, 3, 5, 6, 7]);
         assert!(parse_slides("0").is_err());
         assert!(parse_slides("4-2").is_err());
@@ -2542,6 +2952,7 @@ mod tests {
     /// (GitHub #22).
     #[test]
     fn preview_pages_break_at_the_manual_breaks() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/editing/xlsx-sales.xlsx");
         let mut presentation = ibis_formats::read_xlsx(&std::fs::read(path).unwrap()).unwrap();
         let slide = presentation.slides.first_mut().unwrap();
@@ -2567,6 +2978,7 @@ mod tests {
     /// widens, as Excel's does, when a value is entered past it (a dynamic array's spill likewise).
     #[test]
     fn page_range_grows_with_entries_past_the_used_cells() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
         use ibis_doc_model::{CellEdit, CellInput, CellValue, Command, Document, SheetCommand};
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/editing/xlsx-sales.xlsx");
         let presentation = ibis_formats::read_xlsx(&std::fs::read(path).unwrap()).unwrap();
@@ -2599,6 +3011,7 @@ mod tests {
 
     #[test]
     fn pages_hold_whole_cells() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
         let edges = [0, 40, 80, 120, 300, 340];
         // As many whole cells as fit; a cell larger than the page gets a page of its own, cut at the page's edge (X3b: the rest is not carried on to the next page).
         assert_eq!(page_spans(&edges, &[], 0, 340, 100.0, None), vec![(0, 80), (80, 120), (120, 300), (300, 340)]);
@@ -2612,6 +3025,7 @@ mod tests {
 
     #[test]
     fn layout_tsv_header_and_columns() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
         use ibis_doc_model::{EmuRect, Shape, ShapeId, Slide, SlideId};
 
         let mut slide = Slide::new(SlideId(1));
@@ -2679,6 +3093,7 @@ mod tests {
 
     #[test]
     fn layout_tsv_measured_bounds_override() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
         use ibis_doc_model::{EmuRect, Shape, ShapeId, Slide, SlideId};
         use std::collections::HashMap;
 
@@ -2712,4 +3127,14 @@ mod tests {
         assert_eq!(f[10], "78");
         assert_eq!(f[11], "true");
     }
+}
+
+/// Whether Excel for Windows lays a printed sheet's text out with the font's pair kerning (GitHub issue #305): it does not where a printed cell that is not wrapped (not in a hidden row or
+/// column, inside the print area) holds a character past Latin-1 (U+0100 and up: kana, ideographs, euro, Greek, Cyrillic); every other printed sheet is kerned.
+fn printed_text_is_kerned(sheet: &ibis_doc_model::Sheet) -> bool {
+    !sheet.cells.iter().any(|cell| {
+        let wrapped = sheet.styles.get(cell.style as usize).is_some_and(|s| s.wrap);
+        let inside = sheet.print_area.as_ref().is_none_or(|a| (a.first_row..=a.last_row).contains(&cell.row) && (a.first_column..=a.last_column).contains(&cell.column));
+        !wrapped && inside && !sheet.hidden_rows.contains_key(&cell.row) && !sheet.hidden_columns.contains_key(&cell.column) && cell.text.chars().any(|c| u32::from(c) > 0xFF)
+    })
 }

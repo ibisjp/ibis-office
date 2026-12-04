@@ -36,6 +36,8 @@ const REVIEWED: &[&str] = &[
     "ibis-office-xlsx/src/context_menu.rs",
     "ibis-office-xlsx/src/dialog_hooks.rs",
     "ibis-office-xlsx/src/error_check.rs",
+    // The key of the page-break preview cache reads the `Print_Titles` name's formula (a name's, the workbook's, not a cell's) so that the cache follows a change of it; the text only goes into the key.
+    "ibis-office-xlsx/src/export_hooks.rs",
     "ibis-office-xlsx/src/fill.rs",
     "ibis-office-xlsx/src/filter.rs",
     "ibis-office-xlsx/src/find.rs",

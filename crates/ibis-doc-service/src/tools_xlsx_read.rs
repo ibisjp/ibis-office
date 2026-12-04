@@ -16,7 +16,7 @@ use crate::tools_xlsx::sheets_of;
 
 pub(crate) fn tools() -> Vec<Tool> {
     vec![
-        Tool { name: "xlsx_get_sheet_view", description: "How a sheet is shown: gridlines, headings, zoom (percent), tab colour, show_formulas, show_zeros, and the freeze_panes cell (the first cell that scrolls, or null).", access: Access::Read, returns_content: false, schema: &|| object(&[document_id(), ("sheet", string("The sheet's name."))], &["document_id", "sheet"]), run: get_sheet_view },
+        Tool { name: "xlsx_get_sheet_view", description: "How a sheet is shown: gridlines, headings, zoom (percent), tab colour, show_formulas, show_zeros, right_to_left, and the freeze_panes cell (the first cell that scrolls, or null).", access: Access::Read, returns_content: false, schema: &|| object(&[document_id(), ("sheet", string("The sheet's name."))], &["document_id", "sheet"]), run: get_sheet_view },
         Tool { name: "xlsx_list_names", description: "The defined names of the workbook: name, refers_to (a formula with =) and scope (the sheet's name, or workbook). Print area and print titles are names too (_xlnm.Print_Area).", access: Access::Read, returns_content: false, schema: &|| object(&[document_id()], &["document_id"]), run: list_names },
         Tool { name: "xlsx_list_cell_styles", description: "The names of the cell styles that xlsx_set_format can apply (style).", access: Access::Read, returns_content: false, schema: &|| object(&[document_id()], &["document_id"]), run: list_cell_styles },
         Tool { name: "xlsx_list_validations", description: "The data validation rules of a sheet: index, ranges, kind (list, whole, decimal, date, time, text_length, custom, any), operator, formula1, formula2, ignore_blank, dropdown, message and error.", access: Access::Read, returns_content: false, schema: &|| object(&[document_id(), ("sheet", string("The sheet's name."))], &["document_id", "sheet"]), run: list_validations },
@@ -165,6 +165,7 @@ fn get_sheet_view(service: &mut Service, args: &Value) -> Result<Value, ToolErro
         "tab_color": sheet.tab_color.map(rgb_text),
         "show_formulas": sheet.show_formulas,
         "show_zeros": sheet.show_zeros,
+        "right_to_left": sheet.right_to_left,
         "freeze_panes": sheet.frozen.map(cell),
         "split": sheet.split.map(cell),
     }))

@@ -53,7 +53,7 @@ fn book(sheets: usize, width: f32, pane: bool, touch: bool) -> Scenario {
     let mut s = Scenario::new_document(Kind::Workbook);
     s.size(width, 874.);
     s.update(move |e, w, cx| {
-        e.touch_seen = touch;
+        e.set_touch_seen(touch);
         while e.presentation().slides.len() < sheets {
             e.insert_sheet(w, cx);
         }

@@ -1,0 +1,1942 @@
+# ibisOffice UI text (Indonesian): bersama (shell). Kunci<TAB>teks (shell/i18n.rs).
+menu.file	Berkas
+menu.edit	Edit
+menu.view	Tampilan
+menu.insert	Sisipkan
+menu.format	Format
+menu.data	Data
+menu.slide	Slide
+menu.arrange	Atur
+menu.tools	Alat
+menu.help	Bantuan
+slideshow.from-start	Putar dari Awal
+slideshow.from-current	Putar dari Slide Saat Ini
+slideshow.presenter	Tampilan Presenter
+slideshow.settings	Siapkan Presentasi Slide…
+slideshow.custom-shows	Presentasi Slide Kustom
+slideshow.rehearse-timings	Latihan Pengaturan Waktu
+slideshow.rehearsal.prompt	Total waktu presentasi slide Anda adalah {time}. Apakah Anda ingin menyimpan pengaturan waktu slide yang baru untuk digunakan saat menampilkan presentasi?
+slideshow.rehearsal.yes	Ya
+slideshow.rehearsal.no	Tidak
+slideshow.rehearsal.repeat	Ulangi
+slideshow.rehearsal.pause	Jeda
+slideshow.rehearsal.resume	Lanjutkan
+file.recent.none	Tidak ada berkas terbaru
+view.sidebar	Tampilkan Bilah Samping
+view.menus	Sembunyikan Menu
+view.zoom-100	100%
+tools.dictionary	Kamus
+tools.word-count	Jumlah Kata…
+compare.law-command	Buat Perbandingan Undang-Undang…
+compare.pick-baseline	Pilih undang-undang saat ini (XML undang-undang, Lawtext, atau Markdown undang-undang)
+compare.failed	Tidak Dapat Membandingkan Dokumen
+compare.different-laws	Kedua dokumen memiliki nomor undang-undang yang berbeda.
+compare.current	Saat ini
+compare.amended	Diubah
+compare.open-result	Buka sebagai Dokumen
+compare.swap	Tukar Versi
+compare.law-preview	Buat Perbandingan Undang-Undang
+compare.law-result	Perbandingan Undang-Undang
+compare.no-law-body	Dokumen saat ini tidak memiliki ketentuan utama, ketentuan tambahan, atau tabel lampiran untuk dibandingkan.
+tools.accessibility	Aksesibilitas
+tools.settings	Pengaturan…
+help.search	Cari Menu
+help.help	Bantuan
+help.shortcuts	Pintasan Keyboard
+help.source-code	Kode Sumber (AGPL)…
+help.about	Tentang ibisOffice
+file.new.document	Dokumen (.docx)
+file.new.workbook	Lembar Kerja (.xlsx)
+file.new.presentation	Presentasi (.pptx)
+file.new.diagram	Gambar (.vsdx)
+file.open	Buka…
+file.save	Simpan
+file.save-as	Simpan Sebagai…
+file.copy	Buat Salinan…
+file.export.pdf	PDF (.pdf)
+file.export.png	Gambar PNG (.png)
+file.export.gif	GIF Animasi (.gif)
+file.export.svg	Gambar SVG (.svg)
+file.export.odp	Presentasi OpenDocument (.odp)
+file.export.thmx	Tema Office (.thmx)
+file.print	Cetak…
+file.info	Info Berkas
+file.language	Bahasa
+file.page-setup	Pengaturan Halaman…
+file.close	Tutup
+file.back	Kembali
+file.quit	Keluar
+edit.undo	Batalkan
+edit.redo	Ulangi
+edit.cut	Potong
+edit.copy	Salin
+edit.paste	Tempel
+edit.paste-plain	Tempel sebagai Teks Biasa
+edit.paste-match	Tempel dan Sesuaikan Gaya
+edit.copy-format	Salin Format
+edit.paste-format	Tempel Format
+edit.select-all	Pilih Semua
+edit.delete	Hapus
+edit.duplicate	Duplikat
+edit.find-replace	Cari dan Ganti…
+edit.replace-fonts	Ganti Font…
+view.slideshow	Presentasi Slide
+view.zoom-in	Perbesar
+view.zoom-out	Perkecil
+view.zoom-400	400%
+view.zoom-200	200%
+view.zoom-66	66%
+view.zoom-50	50%
+view.zoom-33	33%
+view.zoom-fit	Sesuaikan dengan Jendela
+view.zoom-dialog	Perbesaran…
+view.zoom-menu	Tingkat Perbesaran
+view.zoom-custom	Kustom
+view.window	Jendela
+window.new-window	Jendela Baru
+window.arrange-all	Atur Semua
+window.cascade	Bertingkat
+window.split	Pisahkan
+zoom.dialog.title	Perbesaran
+zoom.dialog.percent	Persen
+zoom.dialog.fit	Sesuaikan dengan Jendela
+zoom.dialog.presets	Prasetel
+view.fullscreen	Layar Penuh
+insert.text-box	Kotak Teks
+insert.video	Video…
+insert.audio	Audio…
+insert.equation	Persamaan
+insert.symbol	Simbol…
+insert.link	Tautan
+insert.comment	Komentar
+review.new-comment	Komentar Baru
+review.comments	Komentar
+format.options	Opsi Format
+format.clear	Hapus Format
+tools.spelling	Ejaan
+file.start-window	Jendela Awal
+file.new	Baru
+file.recent	Buka Terbaru
+file.export	Ekspor
+view.zoom	Perbesaran
+insert.image	Gambar
+insert.shape	Bentuk
+insert.table	Tabel
+insert.chart	Bagan
+insert.smartart	SmartArt
+format.text	Teks
+format.align	Perataan & Indentasi
+format.spacing	Spasi Baris & Paragraf
+format.lists	Poin & Penomoran
+format.borders	Batas & Garis
+settings.title	Pengaturan
+settings.general	Umum
+settings.language	Bahasa
+settings.language.system	Gunakan Pengaturan Sistem
+settings.language.note	Bahasa untuk menu, bilah alat, dan panel. Perubahan langsung berlaku.
+app.quit	Keluar dari ibisOffice
+app.file.new	Dokumen Baru
+app.file.open	Buka…
+app.file.save	Simpan
+app.file.save-as	Simpan Sebagai…
+app.file.close	Tutup
+_shell.top	Atas
+_shell.right	Kanan
+_shell.bottom	Bawah
+_shell.left	Kiri
+_shell.black	Hitam
+_shell.red	Merah
+_shell.blue	Biru
+_shell.green	Hijau
+_shell.reply	Balas
+_shell.resolved	(Selesai)
+pptx.comments.reopen	Buka Kembali
+_shell.resolve	Selesaikan
+_shell.find-what	Cari apa
+_shell.replace-with	Ganti dengan
+_shell.previous	Sebelumnya
+_shell.next	Berikutnya
+_shell.find-and-replace	Cari dan Ganti
+_shell.font	Font
+_shell.remove-link	Hapus Tautan
+_shell.thick	Tebal
+_shell.double	Ganda
+_shell.dotted	Titik-titik
+_shell.dashed	Putus-putus
+_shell.dash-dot	Strip-Titik
+_shell.dash-dot-dot	Strip-Titik-Titik
+_shell.wave	Gelombang
+_shell.light-blue	Biru Muda
+_shell.light-green	Hijau Muda
+_shell.light-yellow	Kuning Muda
+_shell.gray	Abu-abu
+_shell.at-least	Minimal
+_shell.size	Ukuran
+_shell.bold	Tebal
+_shell.center	Tengah
+_shell.auto	Otomatis
+_shell.normal	Normal
+_shell.title	Judul
+_shell.dark-red	Merah Tua
+_shell.orange	Oranye
+_shell.yellow	Kuning
+_shell.dark-blue	Biru Tua
+_shell.purple	Ungu
+_shell.light-blue-2	Biru Muda
+_shell.white	Putih
+_shell.header	Tajuk
+_shell.footer	Footer
+_shell.styles	Gaya
+_shell.bold-b	Tebal (⌘B)
+_shell.italic-i	Miring (⌘I)
+_shell.underline-u	Garis Bawah (⌘U)
+_shell.font-color	Warna Font
+_shell.insert-picture	Sisipkan Gambar
+_shell.distributed	Didistribusikan
+_shell.bullets	Poin-Poin
+_shell.numbering	Penomoran
+_shell.decrease-indent	Kurangi Indentasi
+_shell.increase-indent	Tambah Indentasi
+_shell.vertical-alignment	Perataan Vertikal
+_shell.align-left	Rata Kiri
+_shell.center-2	Rata Tengah
+_shell.align-right	Rata Kanan
+_shell.justify	Rata Kiri-Kanan
+_shell.picture-fill-for-shape	Isi Gambar untuk Bentuk
+_shell.horizontal	Mendatar
+_shell.vertical	Tegak
+_shell.rotate-right-90	Putar ke Kanan 90°
+_shell.rotate-left-90	Putar ke Kiri 90°
+_shell.text-zoom-100	Perbesaran Teks 100%
+_shell.text-zoom-80	Perbesaran Teks 80%
+_shell.text-zoom-50	Perbesaran Teks 50%
+_shell.crop-10-from-left	Pangkas 10% dari Kiri
+_shell.crop-10-from-right	Pangkas 10% dari Kanan
+_shell.crop-10-from-top	Pangkas 10% dari Atas
+_shell.crop-10-from-bottom	Pangkas 10% dari Bawah
+_shell.crop-10-from-all-sides	Pangkas 10% dari Semua Sisi
+_shell.align-center	Rata Tengah
+_shell.no-outer-shadow	Tanpa Bayangan Luar
+_shell.right-4-pt	Kanan · 4 pt
+_shell.bottom-right-4-pt	Kanan Bawah · 4 pt
+_shell.bottom-right-blur-4-pt	Kanan Bawah · Buram 4 pt
+_shell.no-glow	Tanpa Cahaya
+_shell.blue-5-pt	Biru · 5 pt
+_shell.blue-10-pt	Biru · 10 pt
+_shell.yellow-10-pt	Kuning · 10 pt
+_shell.blue-to-white-0	Biru ke Putih · 0°
+_shell.blue-to-white-90	Biru ke Putih · 90°
+_shell.blue-to-white-180	Biru ke Putih · 180°
+_shell.blue-to-white-270	Biru ke Putih · 270°
+_shell.center-blue-to-white-radial	Tengah Biru ke Putih · Radial
+_shell.center-blue-to-white-rectangular	Tengah Biru ke Putih · Persegi Panjang
+_shell.center-blue-to-white-path	Tengah Biru ke Putih · Jalur
+_shell.2-rows-2-columns	2 baris × 2 kolom
+_shell.3-rows-3-columns	3 baris × 3 kolom
+_shell.3-rows-4-columns	3 baris × 4 kolom
+_shell.4-rows-4-columns	4 baris × 4 kolom
+_shell.5-rows-5-columns	5 baris × 5 kolom
+_shell.6-rows-4-columns	6 baris × 4 kolom
+_shell.cut	Potong
+_shell.fade	Memudar
+_shell.push	Dorong
+_shell.wipe	Sapuan
+_shell.split	Belah
+_shell.cover	Tutup
+_shell.uncover	Buka
+_shell.random-bars	Batang Acak
+_shell.dissolve	Larut
+_shell.swirl	Pusaran
+_shell.ripple	Riak
+_shell.glitter	Berkilau
+_shell.wheel	Roda
+_shell.duration-0-5-s	Durasi 0,5 dtk
+_shell.duration-1-s	Durasi 1 dtk
+_shell.duration-2-s	Durasi 2 dtk
+_shell.do-not-advance-automatically	Jangan maju otomatis
+_shell.advance-after-0-s	Maju setelah 0 dtk
+_shell.advance-after-1-s	Maju setelah 1 dtk
+_shell.advance-after-5-s	Maju setelah 5 dtk
+_shell.advance-after-10-s	Maju setelah 10 dtk
+_shell.border-color	Warna Batas
+_shell.flat	Datar
+_shell.round	Bulat
+_shell.single	Tunggal
+_shell.thick-thin	Tebal-Tipis
+_shell.thin-thick	Tipis-Tebal
+_shell.triangle	Segitiga
+_shell.open-arrow	Panah Terbuka
+_shell.sharp-arrow	Panah Runcing
+_shell.diamond	Belah Ketupat
+_shell.width	Lebar
+_shell.length	Panjang
+_shell.small	Kecil
+_shell.medium	Sedang
+_shell.large	Besar
+_shell.select-esc	Pilih (Esc)
+_shell.background	Latar Belakang
+_shell.layout	Tata Letak
+_shell.theme	Tema
+_shell.transitions	Transisi
+_shell.line	Garis
+_shell.size-rotation	Ukuran & Rotasi
+_shell.height	Tinggi
+_shell.position	Posisi
+_shell.custom	Kustom
+_shell.rectangle	Persegi Panjang
+_shell.rounded-rectangle	Persegi Panjang Membulat
+_shell.oval	Oval
+_shell.isosceles-triangle	Segitiga Sama Kaki
+_shell.right-triangle	Segitiga Siku-siku
+_shell.pentagon	Segi Lima
+_shell.hexagon	Segi Enam
+_shell.right-arrow	Panah Kanan
+_shell.left-arrow	Panah Kiri
+_shell.up-arrow	Panah Atas
+_shell.down-arrow	Panah Bawah
+_shell.5-point-star	Bintang 5 Sudut
+_shell.speech-bubble-rectangle	Balon Kata (Persegi Panjang)
+_shell.cloud	Awan
+_shell.heart	Hati
+_shell.dark-gray	Abu-abu Tua
+_shell.accent-1-blue	Aksen 1 (Biru)
+_shell.press-esc-to-finish-editing	Tekan Esc untuk mengakhiri pengeditan
+_shell.name	Nama
+_shell.chart-not-supported	Bagan (tidak didukung)
+_shell.table-not-supported	Tabel (tidak didukung)
+_shell.emf-picture-not-supported	Gambar EMF (tidak didukung)
+_shell.wmf-picture-not-supported	Gambar WMF (tidak didukung)
+_shell.picture-not-supported	Gambar (tidak didukung)
+_shell.open	Buka
+_shell.hide-comments	Sembunyikan Komentar
+_shell.hide-ink-panel	Tutup Panel Tinta
+_shell.hide-sidebar	Sembunyikan Bilah Samping
+_shell.undo-z	Batalkan (⌘Z)
+_shell.redo-z	Ulangi (⇧⌘Z)
+_shell.play-from-current-slide	Putar dari Slide Saat Ini (⌘↩)
+_shell.choose-how-to-start	Pilih cara memulai
+_shell.more	Lainnya
+_shell.show-menu-f	Tampilkan Menu (⌃⇧F)
+_shell.hide-menu-f	Sembunyikan Menu (⌃⇧F)
+_shell.decrease-font-size	Perkecil Ukuran Font
+_shell.increase-font-size	Perbesar Ukuran Font
+_shell.search-menus	Cari Menu (⌥/)
+_shell.new-slide-m	Slide Baru (⌘M)
+_shell.spelling-and-grammar	Ejaan dan Tata Bahasa
+_shell.fill-color	Warna Isi
+_shell.accounting-number-format	Format Angka Akuntansi
+_shell.percent-style	Gaya Persen
+_shell.decrease-decimal	Kurangi Desimal
+_shell.increase-decimal	Tambah Desimal
+_shell.more-number-formats	Format Angka Lainnya
+_shell.horizontal-alignment	Perataan Horizontal
+_shell.wrap-text	Bungkus Teks
+_shell.text-rotation	Rotasi Teks
+_shell.insert-link	Sisipkan Tautan
+_shell.insert-chart	Sisipkan Bagan
+_shell.functions	Fungsi
+_shell.chart-editor	Editor Bagan
+_shell.macros-in-this-file-will-not-run-they-are-preser	Makro dalam berkas ini tidak akan dijalankan (makro dipertahankan saat Anda menyimpan)
+_shell.loading	Memuat...
+_shell.document-1-docx	Dokumen1.docx
+_shell.presentation-1-pptx	Presentasi1.pptx
+_shell.this-file-cannot-be-saved-yet	Berkas ini belum dapat disimpan
+_shell.copy-saved	Salinan disimpan
+_shell.saving-is-not-yet-available-in-the-browser-versi	Penyimpanan belum tersedia di versi browser
+_shell.could-not-create-the-pdf	Tidak dapat membuat PDF
+_shell.exporting-to-pdf	Mengekspor ke PDF…
+_shell.exporting-is-not-yet-available-in-the-browser-ve	Ekspor belum tersedia di versi browser
+_shell.preparing-to-print	Menyiapkan pencetakan…
+_shell.print-dialog-opened	Dialog cetak dibuka
+_shell.printing-is-not-yet-available-in-this-environmen	Pencetakan belum tersedia di lingkungan ini
+_shell.saving-new-documents-is-not-yet-supported	Menyimpan dokumen baru belum didukung
+_shell.saved	Disimpan
+_shell.click-or-drag-on-the-slide-to-place-a-text-box	Klik atau seret pada slide untuk menempatkan kotak teks
+_shell.zoom-levels	Tingkat Perbesaran
+_shell.custom-2	Kustom
+_shell.fit-to-screen	Sesuaikan dengan Layar
+_shell.range	Rentang
+_shell.paper-size	Ukuran Kertas
+_shell.margins	Margin
+_shell.items-comma-separated	Item (dipisahkan koma)
+_shell.list-in-selection	Daftar (dalam pilihan)
+_shell.clear-validation	Hapus Validasi
+_shell.file	Berkas
+_shell.view	Tampilan
+_shell.insert	Sisipkan
+_shell.format	Format
+_shell.slide	Slide
+_shell.arrange	Atur
+_shell.tools	Alat
+_shell.help	Bantuan
+_shell.no-borders	Tanpa Batas
+_shell.diagonal-border-for-selected-cells	Batas Diagonal untuk Sel yang Dipilih ↘
+_shell.diagonal-border-for-selected-cells-2	Batas Diagonal untuk Sel yang Dipilih ↗
+_shell.apply-border-to-edge-of-selected-cells	Terapkan Batas ke Tepi Sel yang Dipilih
+_shell.borders-for-selected-cells	Batas untuk Sel yang Dipilih
+_shell.line-weight-for-selected-cells	Ketebalan Garis untuk Sel yang Dipilih
+_shell.line-color-for-selected-cells	Warna Garis untuk Sel yang Dipilih
+_shell.none	Tidak Ada
+_shell.apply-border-to-edge	Terapkan Batas ke Tepi
+_shell.paragraph-shading	Pewarnaan Paragraf
+_shell.border-style	Gaya Batas
+_shell.border-weight	Ketebalan Batas
+_shell.border-color-2	Warna Batas
+_shell.modify-style	Ubah Gaya…
+_shell.latin-and-asian-fonts	Font Latin dan Asia…
+_shell.more-colors	Warna Lainnya…
+_shell.paragraph-details	Detail Paragraf…
+_shell.add-space-before-paragraph-12-pt	Tambahkan Spasi Sebelum Paragraf (12 pt)
+_shell.remove-space-after-paragraph	Hapus Spasi Setelah Paragraf
+_shell.align-top	Rata Atas
+_shell.align-center-vertically	Rata Tengah Vertikal
+_shell.align-bottom	Rata Bawah
+_shell.apply-copied-character-formatting	Terapkan Format Karakter yang Disalin
+_shell.picture-size	Ukuran Gambar…
+_shell.lock-aspect-ratio	Kunci Rasio Aspek
+_shell.all-caps	Huruf Kapital Semua
+_shell.small-caps	Huruf Kapital Kecil
+_shell.baseline	Garis Dasar
+_shell.details	Detail…
+_shell.update-table-of-contents	Perbarui Daftar Isi
+_shell.no-captions-found	Tidak Ada Keterangan yang Ditemukan
+_shell.caption-figure	Keterangan (Gambar)
+_shell.caption-table	Keterangan (Tabel)
+_shell.update-fields	Perbarui Bidang
+_shell.convert-footnotes-to-endnotes	Ubah Catatan Kaki menjadi Catatan Akhir
+_shell.convert-endnotes-to-footnotes	Ubah Catatan Akhir menjadi Catatan Kaki
+_shell.update-automatically	Perbarui Otomatis
+_shell.track-changes	Lacak Perubahan
+_shell.show-markup-off-shows-final-document	Tampilkan Markup (Nonaktif menampilkan dokumen akhir)
+_shell.accept-selected-change	Terima Perubahan yang Dipilih
+_shell.reject-selected-change	Tolak Perubahan yang Dipilih
+_shell.accept-all-changes	Terima Semua Perubahan
+_shell.reject-all-changes	Tolak Semua Perubahan
+_shell.show-comments	Tampilkan Komentar
+_shell.show-ink-panel	Buka Panel Tinta
+_shell.section-break-next-page	Jeda Bagian (Halaman Berikutnya)
+_shell.section-break-continuous	Jeda Bagian (Berkelanjutan)
+_shell.section-break-odd-page	Jeda Bagian (Halaman Ganjil)
+_shell.section-break-even-page	Jeda Bagian (Halaman Genap)
+_shell.from-file	Dari Berkas…
+_shell.merge-with-right-cell	Gabungkan dengan Sel Kanan
+_shell.split-cells-by-grid-column	Pisahkan Sel menurut Kolom Kisi
+_shell.repeat-header-rows	Ulangi Baris Judul
+_shell.don-t-allow-row-to-break-across-pages	Jangan Izinkan Baris Terpotong Antarhalaman
+_shell.column-width-and-row-height	Lebar Kolom dan Tinggi Baris…
+_shell.number-headings-1-1-1-1-1-1	Beri Nomor Judul (1 / 1.1 / 1.1.1)
+_shell.margins-normal	Margin: Normal
+_shell.margins-narrow	Margin: Sempit
+_shell.margins-wide	Margin: Lebar
+_shell.different-first-page	Halaman Pertama Berbeda
+_shell.different-odd-even-pages	Halaman Ganjil & Genap Berbeda
+_shell.restart-page-numbering-at-1	Mulai Ulang Penomoran Halaman dari 1
+_shell.character-scaling	Penskalaan Karakter
+_shell.character-spacing	Spasi Karakter
+_shell.levels-shown-in-table-of-contents	Tingkat yang Ditampilkan di Daftar Isi
+_shell.cross-reference	Referensi Silang
+_shell.date-time	Tanggal & Waktu
+_shell.restart-numbering	Mulai Ulang Penomoran
+_shell.line-and-page-breaks	Pemisah Baris dan Halaman
+_shell.page-setup	Pengaturan Halaman
+_shell.wrap-text-in-shape	Bungkus Teks dalam Bentuk
+_shell.no-internal-margins	Tanpa Margin Internal
+_shell.default-internal-margins	Margin Internal Default
+_shell.internal-margins-and-text-scale	Margin Internal dan Skala Teks…
+_shell.copy-paragraph-format	Salin Format Paragraf
+_shell.paste-paragraph-format	Tempel Format Paragraf
+_shell.copy-text-format	Salin Format Teks
+_shell.paste-text-format	Tempel Format Teks
+_shell.crop-mode	Pangkas
+_shell.crop-settings	Pengaturan Pangkas…
+_shell.upload-from-computer	Unggah dari Komputer
+_shell.line-2	Garis
+_shell.arrow	Panah
+_shell.apply	Terapkan
+_shell.cancel	Batal
+_shell.delete-first-stop	Hapus Henti Pertama
+_shell.delete-last-stop	Hapus Henti Terakhir
+_shell.automatically	Otomatis
+_shell.on-click	Saat Diklik
+_shell.black-1-pt	Hitam, 1 pt
+_shell.no-outline	Tanpa Garis Luar
+_shell.size-position	Ukuran & Posisi…
+_shell.line-and-paragraph-spacing-options	Opsi Spasi Baris dan Paragraf…
+_shell.default	Default
+_shell.multiple	Ganda
+_shell.match-case	Cocokkan Huruf Besar/Kecil
+_shell.find-previous	Cari Sebelumnya
+_shell.replace	Ganti
+_shell.replace-all	Ganti Semua
+_shell.align-center-2	Rata Tengah
+_shell.align-middle	Rata Tengah
+_shell.distribute-horizontally	Distribusikan Secara Horizontal
+_shell.distribute-vertically	Distribusikan Secara Vertikal
+_shell.character-spacing-tight	Spasi Karakter: Rapat
+_shell.character-spacing-normal	Spasi Karakter: Normal
+_shell.character-spacing-loose	Spasi Karakter: Renggang
+_shell.linear-gradient-options	Opsi Gradasi Linear…
+_shell.background-linear-gradient-options	Opsi Gradasi Linear Latar Belakang…
+_shell.path-gradient-options	Opsi Gradasi Jalur…
+_shell.background-path-gradient-options	Opsi Gradasi Jalur Latar Belakang…
+_shell.pattern-options	Opsi Pola…
+_shell.background-pattern-options	Opsi Pola Latar Belakang…
+_shell.glow-options	Opsi Cahaya…
+_shell.shadow-options	Opsi Bayangan…
+_shell.reset-picture-color-effects	Atur Ulang Efek Warna Gambar
+_shell.reset-placeholder-position	Atur Ulang Posisi Placeholder
+_shell.add-section	Tambahkan Bagian…
+_shell.rename	Ganti Nama…
+_shell.collapse-expand	Ciutkan/Luaskan
+_shell.move-section-up	Pindahkan Bagian ke Atas
+_shell.move-section-down	Pindahkan Bagian ke Bawah
+_shell.remove-section	Hapus Bagian
+_shell.custom-slide-size	Ukuran Slide Kustom…
+_shell.reset-to-theme	Atur Ulang ke Tema
+_shell.merge-cells-cells-selected-with-shift-click	Gabungkan Sel (Sel Dipilih dengan Shift+Klik)
+_shell.split-cells	Pisahkan Sel
+_shell.on-mouse-click	Saat Klik Mouse
+_shell.timing-options	Opsi Pengaturan Waktu…
+_shell.apply-to-all-slides	Terapkan ke Semua Slide
+_shell.section-input	Input Bagian
+_shell.slide-size-input	Input Ukuran Slide
+_shell.internal-margins-input	Input Margin Internal
+_shell.size-position-input	Input Ukuran & Posisi
+_shell.crop-input	Input Pangkas
+_shell.glow-input	Input Cahaya
+_shell.shadow-input	Input Bayangan
+_shell.timing-input	Input Pengaturan Waktu
+_shell.text-outline	Garis Luar Teks
+_shell.paragraph-spacing-input	Input Spasi Paragraf
+_shell.font-size-alignment	Ukuran Font dan Perataan
+_shell.find-and-replace-actions	Tindakan Cari dan Ganti
+_shell.copy-paste-formatting	Format Salin/Tempel
+_shell.text-box	Kotak Teks
+_shell.outer-shadow	Bayangan Luar
+_shell.glow	Cahaya
+_shell.slide-size-keep-shape-size	Ukuran Slide (Pertahankan Ukuran Bentuk)
+_shell.new-slide-with-layout	Slide Baru dengan Tata Letak
+_shell.cap-type	Jenis Ujung
+_shell.compound-type	Jenis Majemuk
+_shell.sort-range	Urutkan Rentang
+_shell.play-from-start	Putar dari Awal
+_shell.play-from-current-slide-2	Putar dari Slide Saat Ini
+_shell.presenter-view	Tampilan Presenter
+_shell.show-sidebar	Tampilkan Bilah Samping
+_shell.hide-menus	Sembunyikan Menu
+_shell.new-slide	Slide Baru
+_shell.dictionary	Kamus
+_shell.accessibility	Aksesibilitas
+_shell.settings	Pengaturan…
+_shell.search-menus-2	Cari Menu
+_shell.keyboard-shortcuts	Pintasan Keyboard
+_shell.about-ibisoffice	Tentang ibisOffice
+_shell.document	Dokumen
+_shell.spreadsheet	Lembar Kerja
+_shell.presentation	Presentasi
+_shell.open-2	Buka…
+_shell.save	Simpan
+_shell.save-as	Simpan Sebagai…
+_shell.make-a-copy	Buat Salinan…
+_shell.pdf-pdf	PDF (.pdf)
+_shell.png-image-png	Gambar PNG (.png)
+_shell.svg-image-svg	Gambar SVG (.svg)
+_shell.print	Cetak…
+_shell.file-info	Info Berkas
+_shell.language	Bahasa
+_shell.page-setup-2	Pengaturan Halaman…
+_shell.close	Tutup
+_shell.minimize	Kecilkan
+_shell.maximize	Perbesar
+_shell.restore	Pulihkan
+_shell.undo	Batalkan
+_shell.redo	Ulangi
+_shell.copy	Salin
+_shell.paste-as-plain-text	Tempel sebagai Teks Biasa
+_shell.delete	Hapus
+_shell.duplicate	Duplikat
+_shell.find-and-replace-2	Cari dan Ganti…
+_shell.delete-cells	Hapus Sel…
+_shell.rename-sheet	Ganti Nama Lembar…
+_shell.duplicate-sheet	Duplikat Lembar
+_shell.hide-sheet	Sembunyikan Lembar
+_shell.delete-sheet	Hapus Lembar
+_shell.slide-show	Presentasi Slide
+_shell.motion	Gerakan
+_shell.grid-view	Tampilan Kisi
+_shell.show-speaker-notes	Tampilkan Catatan Pembicara
+_shell.freeze	Bekukan
+_shell.show-gridlines	Tampilkan Garis Kisi
+_shell.show-formula-bar	Tampilkan Bilah Rumus
+_shell.print-layout	Tata Letak Cetak
+_shell.zoom-in	Perbesar
+_shell.zoom-out	Perkecil
+_shell.fit-to-window	Sesuaikan dengan Jendela
+_shell.full-screen	Layar Penuh
+_shell.insert-row-above	Sisipkan Baris di Atas
+_shell.insert-row-below	Sisipkan Baris di Bawah
+_shell.insert-column-left	Sisipkan Kolom di Kiri
+_shell.insert-column-right	Sisipkan Kolom di Kanan
+_shell.insert-cells	Sisipkan Sel…
+_shell.new-sheet	Lembar Baru
+_shell.table	Tabel…
+_shell.header-footer	Tajuk & Footer
+_shell.table-of-contents	Daftar Isi
+_shell.video	Video…
+_shell.audio	Audio…
+_shell.symbol	Simbol…
+_shell.link	Tautan
+_shell.comment	Komentar
+_shell.format-options	Opsi Format
+_shell.clear-formatting	Hapus Format
+_shell.create-filter	Buat Filter
+_shell.protect-sheet-and-ranges	Lindungi Lembar dan Rentang
+_shell.named-ranges	Rentang Bernama
+_shell.data-validation	Validasi Data
+_shell.split-text-to-columns	Pisahkan Teks menjadi Kolom
+_shell.duplicate-slide	Duplikat Slide
+_shell.delete-slide	Hapus Slide
+_shell.hide-slide	Sembunyikan Slide
+_shell.change-transition	Ubah Transisi
+_shell.change-background	Ubah Latar Belakang
+_shell.change-theme	Ubah Tema
+_shell.edit-theme	Edit Tema
+_shell.bring-to-front	Bawa ke Depan
+_shell.bring-forward	Maju Satu Tingkat
+_shell.send-backward	Mundur Satu Tingkat
+_shell.send-to-back	Kirim ke Belakang
+_shell.rotate-right-90-2	Putar ke Kanan 90°
+_shell.rotate-left-90-2	Putar ke Kiri 90°
+_shell.flip-horizontal	Balik Horizontal
+_shell.flip-vertical	Balik Vertikal
+_shell.group	Kelompokkan
+_shell.ungroup	Pisahkan Kelompok
+_shell.spelling	Ejaan
+_shell.new	Baru
+_shell.open-recent	Buka Terbaru
+_shell.export	Ekspor
+_shell.zoom	Perbesaran
+_shell.shape	Bentuk
+_shell.chart	Bagan
+_shell.text	Teks
+_shell.line-paragraph-spacing	Spasi Baris & Paragraf
+_shell.bullets-numbering	Poin & Penomoran
+_shell.borders-lines	Batas & Garis
+_shell.apply-layout	Terapkan Tata Letak
+_shell.distribute	Distribusikan
+_shell.center-on-page	Tengahkan di Halaman
+_shell.rotate	Putar
+_shell.cell-styles	Gaya Sel
+_shell.clear-contents	Hapus Isi
+_shell.no-fill	Tanpa Isi
+_shell.custom-3	Kustom…
+_shell.merge-center	Gabungkan & Tengahkan
+_shell.merge-across	Gabungkan Lintas
+_shell.merge-cells	Gabungkan Sel
+_shell.unmerge-cells	Pisahkan Sel
+_shell.shrink-to-fit	Susutkan agar Muat
+_shell.unhide-sheet	Tampilkan Lembar
+_shell.move-sheet-left	Pindahkan Lembar ke Kiri
+_shell.move-sheet-right	Pindahkan Lembar ke Kanan
+_shell.split-2	Pisahkan
+_shell.sort-options	Opsi Pengurutan…
+_shell.remove-duplicates	Hapus Duplikat…
+_shell.go-to-special	Buka Khusus…
+_shell.text-to-columns	Teks ke Kolom…
+_shell.sort-range-descending	Urutkan Rentang (Menurun)
+_shell.csv-csv-current-sheet	CSV (.csv, Lembar Saat Ini)
+_shell.insert-cells-shift-cells-right	Sisipkan Sel (Geser Sel ke Kanan)
+_shell.delete-cells-shift-cells-left	Hapus Sel (Geser Sel ke Kiri)
+_shell.hide-detail	Sembunyikan Detail
+_shell.show-detail	Tampilkan Detail
+_shell.skip-blanks	Lewati Kosong
+_shell.tab-color	Warna Tab
+_shell.calculation-compatibility-version	Versi Kompatibilitas Perhitungan
+_shell.paste-special	Tempel Spesial
+_shell.general	Umum
+_shell.use-system-setting	Gunakan Pengaturan Sistem
+_shell.the-language-of-the-menus-toolbars-and-panes-it	Bahasa untuk menu, bilah alat, dan panel. Perubahan langsung berlaku.
+_shell.quit-ibisoffice	Keluar dari ibisOffice
+_shell.new-document	Dokumen Baru
+_shell.legend	Legenda
+file.cannot-write	Tidak dapat menulis ke {path}: {error}
+file.save-failed	Tidak dapat menyimpan: {error}
+file.save-failed-dialog	Gagal menyimpan berkas.
+file.save-failed-detail	Rincian: {error}
+file.export-failed	Tidak dapat mengekspor: {error}
+file.new-failed	Tidak dapat membuat berkas baru: {error}
+file.copy-name	Salinan {name}.{ext}
+file.copy-failed	Tidak dapat menyimpan salinan: {error}
+file.pdf-exit	Tidak dapat membuat PDF (kode keluar {status})
+file.pdf-failed	Tidak dapat mengekspor ke PDF: {error}
+file.pdf-done	Diekspor ke PDF: {path}
+file.png-exit	Tidak dapat membuat PNG (kode keluar {status})
+file.png-failed	Tidak dapat mengekspor ke PNG: {error}
+file.png-done	Diekspor ke PNG: {path}
+file.odp-failed	Tidak dapat mengekspor ke Presentasi OpenDocument: {error}
+file.odp-done	Diekspor ke Presentasi OpenDocument: {path}
+file.gif-failed	Tidak dapat mengekspor ke GIF: {error}
+file.gif-done	Diekspor ke GIF: {path}
+file.ppsx-done	Diekspor ke presentasi slide: {path}
+file.potx-done	Diekspor ke templat: {path}
+file.thmx-done	Tema yang diekspor: {path}
+file.xltx-done	Diekspor ke templat Excel: {path}
+file.new-from-template-done	Dokumen baru dibuat dari templat
+file.print-failed	Tidak dapat mencetak: {error}
+file.print-exit	Tidak dapat mencetak dengan Pratinjau (kode keluar {status})
+file.pick-failed	Tidak dapat memilih berkas: {error}
+file.opening	Membuka {name}…
+file.open-failed	Tidak dapat membuka {name}: {error}
+file.read-crashed	Isi berkas ini tidak dapat dibaca (galat internal)
+align.left	Rata Kiri
+align.center	Rata Tengah
+align.right	Rata Kanan
+align.justify	Rata Kiri-Kanan
+status.hint.textbox	Klik atau seret pada slide untuk menempatkan kotak teks
+status.hint.esc	Tekan Esc untuk mengakhiri pengeditan
+status.hint.shape	Klik atau seret untuk menempatkan bentuk (Esc untuk membatalkan)
+_shell.chart-styles	Gaya Bagan
+file.protect	Lindungi dengan Kata Sandi…
+_shell.password	Kata Sandi
+_shell.enter-password	Masukkan Kata Sandi
+_shell.protect-with-password	Lindungi dengan Kata Sandi
+_shell.confirm-password	Konfirmasi Kata Sandi
+_shell.the-password-is-not-correct	Kata sandi tidak benar
+_shell.enter-a-password	Masukkan kata sandi
+_shell.the-passwords-do-not-match	Kata sandi tidak sama
+_shell.remove-password	&Hapus Kata Sandi
+OK	OK
+_shell.a-forgotten-password-cannot-be-recovered	Kata sandi yang terlupakan tidak dapat dipulihkan.
+_shell.password-required-to-open-the-file	Kata sandi diperlukan untuk membuka berkas
+_shell.this-file-is-protected-with-a-password	Berkas ini dilindungi dengan kata sandi
+_shell.passwords-cannot-be-set-in-this-environment	Kata sandi tidak dapat diatur di lingkungan ini
+_shell.the-password-is-applied-when-you-save-the-file	Kata sandi diterapkan saat Anda menyimpan berkas
+_shell.saved-with-the-password	Disimpan dengan kata sandi
+_shell.saved-without-a-password	Disimpan tanpa kata sandi
+_shell.not-available-in-the-browser-version-yet	Belum tersedia di versi browser
+shell.read-stopped	Pemuatan dihentikan
+start.new	Baru
+start.select	Pilih
+start.open	Buka…
+start.recent	Berkas Terbaru
+start.recent-none	Tidak ada berkas terbaru
+start.request	Kami Membutuhkan Bantuan Anda
+start.request-body	ibisOffice adalah paket perkantoran gratis. Tujuannya adalah ketepatan penuh dengan berkas Word, Excel, dan PowerPoint, baik dalam tata letak hasil gambar maupun kesesuaian struktur berkas.
+start.request-more	Tampilkan selengkapnya
+start.request-less	Ciutkan
+start.request-report	Jika Anda menemukan galat atau memiliki permintaan, kami akan senang jika Anda melaporkannya di {link}.
+start.request-link	GitHub Issues
+_shell.stem-slide-slide-index-png	{stem}-Slide{slide_index}.png
+_app.cannot-write-the-pdf-error	Tidak dapat menulis PDF: {error}
+_render.period-point-moving-average	Rata-rata Bergerak {period} Titik
+_shell.opened-the-print-dialog	Dialog cetak dibuka
+_shell.saved-with-password	Disimpan dengan kata sandi
+_shell.saved-without-password	Disimpan tanpa kata sandi
+_shell.show-menus-f	Tampilkan Menu (⌃⇧F)
+_shell.hide-menus-f	Sembunyikan Menu (⌃⇧F)
+_shell.currency-symbols	Simbol Mata Uang
+_shell.arrows	Panah
+_shell.normal-text	Teks Normal
+_shell.style	Gaya
+_render.chart-unsupported	Bagan (Tidak Didukung)
+_render.table-unsupported	Tabel (Tidak Didukung)
+_render.emf-image-unsupported	Gambar EMF (Tidak Didukung)
+_render.wmf-image-unsupported	Gambar WMF (Tidak Didukung)
+_render.image-unsupported	Gambar (Tidak Didukung)
+_shell.password-required-to-open-the-file-2	Kata Sandi Diperlukan untuk Membuka Berkas
+_shell.this-file-is-protected-by-a-password	Berkas Ini Dilindungi Kata Sandi
+_shell.could-not-create-the-png	Tidak dapat membuat PNG.
+_shell.close-slide-master-view-and-notes-formatting-bef	Tutup Tampilan Master Slide dan format catatan sebelum menyimpan.
+_shell.could-not-create-the-gif	Tidak dapat membuat GIF.
+_shell.exporting-png	Mengekspor PNG…
+_shell.exporting-gif	Mengekspor GIF…
+shell.autorecover.settings-title	Pengaturan Pemulihan Otomatis
+shell.autorecover.enable	Simpan informasi Pemulihan Otomatis secara berkala
+shell.autorecover.minutes	Simpan setiap (menit, 1-120)
+shell.autorecover.keep	Simpan versi Pemulihan Otomatis terakhir saat menutup tanpa menyimpan
+shell.autorecover.location	Lokasi berkas Pemulihan Otomatis
+shell.autorecover.reset-location	Atur Ulang ke Lokasi Default
+shell.autorecover.disable-file	Matikan Pemulihan Otomatis untuk berkas ini
+shell.autorecover.save-now	Simpan Sekarang
+shell.autorecover.save	Simpan Pengaturan
+shell.autorecover.saved	Pengaturan disimpan
+shell.autorecover.error-interval	Masukkan interval 1 sampai 120 menit
+shell.autorecover.error-path	Folder tidak dapat dibuat
+shell.autorecover.now-done	Informasi Pemulihan Otomatis disimpan
+shell.autorecover.now-failed	Tidak dapat menyimpan
+shell.autorecover.wasm	Tidak tersedia di edisi browser
+shell.autorecover.banner	Berkas ini dibuka dari Pemulihan Otomatis. Simpan dengan nama
+shell.autorecover.save-as	Simpan Sebagai
+shell.autorecover.discard	Buang
+shell.autorecover.recover-title	Pulihkan Berkas yang Belum Disimpan
+shell.autorecover.refresh	Segarkan
+shell.autorecover.empty	Tidak ada berkas yang dapat dipulihkan
+shell.autorecover.open	Buka
+shell.autorecover.deleted	Dihapus
+shell.autorecover.open-failed	Tidak dapat membuka
+shell.autorecover.opened	Berkas Pemulihan Otomatis dibuka. Simpan dengan nama
+shell.autorecover.recovered-name	[Dipulihkan] {file_name}
+file.without-macros-done	Diekspor tanpa makro: {path}
+settings.save	Simpan
+settings.trust	Pusat Kepercayaan
+settings.qat	Sesuaikan Bilah Alat
+settings.cmyk	Profil CMYK
+settings.save.autorecover	Simpan informasi Pemulihan Otomatis setiap
+settings.save.interval	Interval penyimpanan
+settings.save.minutes	menit
+settings.save.export-resolution	Resolusi gambar yang diekspor (PNG dll.)
+settings.save.dpi	dpi
+settings.save.export-resolution-note	Ukuran gambar adalah ukuran halaman dalam inci dikali resolusi ini. Nilai yang lebih besar menghasilkan gambar lebih besar dan ekspor lebih lambat.
+settings.save.keep-unsaved	Simpan versi otomatis terakhir jika saya menutup tanpa menyimpan
+settings.save.backup	Selalu buat salinan cadangan saat menimpa buku kerja
+settings.save.note	Lokasi Pemulihan Otomatis serta format dan lokasi cadangan ada di menu Berkas: Pengaturan Pemulihan Otomatis dan Pengaturan Simpan.
+settings.save.web	Di browser, browser menyimpan apa yang Anda simpan.
+settings.trust.links-warning	Tampilkan bilah peringatan saat saya membuka buku kerja yang menautkan ke buku kerja lain
+settings.trust.links-note	Nilai tautan tetap seperti saat terakhir disimpan. Perbarui dengan bilah atau dengan Data > Tautan Buku Kerja.
+settings.trust.macros	Makro
+settings.trust.macros-note	Makro VBA tidak dijalankan. Berkas dengan makro (.xlsm dan sejenisnya) disimpan dengan makronya apa adanya.
+settings.qat.note	Pilih perintah untuk ditempatkan di baris judul di atas bilah alat, di samping batalkan dan ulangi. Berlaku sama untuk ketiga format; perintah yang tidak dimiliki suatu dokumen tidak ditampilkan di dalamnya.
+settings.qat.order	Perintah yang Dipilih (Urutan)
+settings.qat.add	Tambahkan
+settings.qat.remove	Hapus
+settings.qat.empty	Pilih perintah dengan Tambahkan.
+settings.qat.reset	Atur Ulang ke Default
+autocorrect.spell-ignore-upper	Lewati kata dengan HURUF KAPITAL
+autocorrect.spell-ignore-numbers	Lewati kata yang berisi angka
+autocorrect.spell-ignore-internet	Lewati alamat Internet dan berkas
+autocorrect.spell-language	Bahasa pemeriksaan
+autocorrect.lang.auto	Otomatis
+autocorrect.lang.ja-JP	Jepang
+autocorrect.lang.en-US	Inggris (AS)
+autocorrect.lang.en-GB	Inggris (Britania Raya)
+autocorrect.lang.fr-FR	Français
+autocorrect.lang.de-DE	Deutsch
+autocorrect.lang.es-ES	Español
+autocorrect.lang.it-IT	Italiano
+autocorrect.lang.ko-KR	한국어
+autocorrect.lang.zh-CN	Tionghoa (Sederhana)
+autocorrect.smart-quotes	Ganti tanda kutip lurus dengan tanda kutip cerdas
+autocorrect.auto-lists	Ubah paragraf yang diawali * atau 1. menjadi daftar
+autocorrect.auto-borders	Ubah paragraf berisi --- atau === menjadi garis batas dengan Enter
+_shell.hide-notes-pane	Sembunyikan Catatan
+_shell.show-notes-pane	Tampilkan Catatan
+shell.linux-desktop.ask	Tambahkan ibisOffice ke daftar aplikasi Anda?
+shell.linux-desktop.ask.detail	Setelah itu Anda dapat memulainya dari daftar aplikasi, dan muncul di "Buka dengan Aplikasi Lain" untuk dokumen, buku kerja, dan presentasi (.docx, .xlsx, .pptx dan lainnya). Tanpa ini, dok mungkin tidak menampilkan ikon untuk ibisOffice. Hanya folder beranda Anda yang diubah, dan Anda dapat melakukannya nanti dari Bantuan > Tambahkan ke Daftar Aplikasi.
+shell.linux-desktop.yes	Tambahkan
+shell.linux-desktop.no	Jangan Tambahkan
+_shell.comma-style	Gaya Koma
+_shell.font-recent	Font Terbaru
+_shell.font-system	Font Sistem
+_shell.font-used	Dipakai dalam berkas ini
+_shell.font-all	Semua
+grammar.repeated-word	Kata berulang
+grammar.repeated-punctuation	Tanda baca berulang
+grammar.missing-space	Spasi hilang
+grammar.multiple-spaces	Spasi ganda
+grammar.capitalization	Huruf kapital
+editor.csv.loading-first	Memuat CSV... (100.000 baris dimuat)
+editor.csv.loaded	CSV dimuat ({rows} baris)
+editor.csv.loading	Memuat CSV... ({rows} baris dimuat)
+shell.embed.download	Unduh
+shell.embed.close	Tutup
+settings.view.scrollbars-always	Selalu tampilkan bilah gulir
+file.save-format.docx	Dokumen Word (.docx)
+file.save-format.dotx	Templat Word (.dotx)
+file.save-format.odt	OpenDocument Text (.odt)
+file.save-format.md	Dokumen Markdown (.md)
+file.save-format.lawtext	Undang-undang Lawtext (.lawtext)
+file.save-format.lawxml	XML Undang-Undang Standar Jepang (.xml)
+file.save-format.xlsx	Buku Kerja Excel (.xlsx)
+file.save-format.xltx	Templat Excel (.xltx)
+file.save-format.xls	Buku Kerja Excel 97-2003 (.xls)
+file.save-format.ods	OpenDocument Spreadsheet (.ods)
+file.save-format.csv	CSV UTF-8 (.csv)
+file.save-format.tsv	Teks (dipisahkan tab) (.tsv)
+file.save-format.pptx	Presentasi PowerPoint (.pptx)
+file.save-format.ppsx	Tampilan Slide PowerPoint (.ppsx)
+file.save-format.potx	Templat PowerPoint (.potx)
+file.save-format.odp	Presentasi OpenDocument (.odp)
+file.print-opened-pdf	PDF dibuka dengan aplikasi default
+menu.window	Jendela
+window.open-in-word	Buka di Word
+window.open-in-excel	Buka di Excel
+window.open-in-powerpoint	Buka di PowerPoint
+window.open-in-office.confirm-title	Konfirmasi
+window.open-in-office.specify-path	Tentukan jalur ke {app}.
+
+_shell.find	Cari
+
+ui.custom	Kustom
+ui.caption-label	Label
+ui.merge-row	Sunting penerima
+ui.add	Tambahkan
+
+ui.tab-duplicate	Sudah ada posisi tab di lokasi ini. Pilih posisi lain.
+ui.merge-add-column	Tambahkan kolom (kolom gabungan)
+ui.merge-csv	Muat berkas CSV
+ui.merge-manual	Masukan manual
+ui.merge-recipient	Penerima
+
+field.browse	Telusuri…
+field.minutes	mnt
+
+autocorrect.entry-title	Sunting penggantian
+autocorrect.entry-required	Masukkan teks yang akan diganti.
+autocorrect.entry-duplicate	Penggantian ini sudah ada. Sunting aturan yang ada.
+
+hyperlink.menu	Hyperlink
+hyperlink.open	Buka Tautan
+hyperlink.edit	Edit Tautan…
+hyperlink.remove	Hapus Tautan
+
+autocorrect.tab.settings	Pengaturan
+autocorrect.tab.dictionary	Kamus penggantian
+theme.custom-editor	Edit Warna Kustom
+theme.palette-list	Skema Warna
+math.editor.title	Persamaan
+math.editor.hint	Masukkan persamaan dalam UnicodeMath atau LaTeX
+ink.panel.title	Gambar (Tinta)
+ink.panel.tools	Alat gambar
+ink.panel.width	Lebar
+ink.panel.color	Warna
+ink.panel.effects	Efek tinta
+theme.custom-scheme	Warna Kustom
+ink.panel.mouse	Gambar dengan mouse
+
+shell.action.ok	OK
+shell.action.yes	Ya
+shell.action.no	Tidak
+
+start.recent.remove	Hapus dari daftar
+shell.row.actions	Tindakan lainnya
+
+color.palette.more	Warna Lainnya...
+color.dialog.title	Pemilih Warna
+color.dialog.invalid	Masukkan warna heksadesimal enam digit.
+
+shell.start-window	Jendela Awal
+shell.file-changed.message	Berkas diubah oleh aplikasi lain. Apakah Anda ingin memuatnya ulang?
+shell.file-changed.yes	Ya
+shell.file-changed.no	Tidak
+shell.file-changed.discard	Buang Perubahan Saya dan Muat Ulang
+shell.file-changed.save-as	Simpan Sebagai dan Buka
+shell.save-failed.title	Tidak dapat menyimpan
+shell.comments.post	Kirim
+shell.comments.post-tip-mac	Kirim (⌘Enter)
+shell.comments.post-tip-other	Kirim (Ctrl+Enter)
+shell.comments.save-tip-mac	Simpan (⌘Enter)
+shell.comments.save-tip-other	Simpan (Ctrl+Enter)
+shell.comments.cancel	Batal
+shell.comments.reply	Balas
+shell.comments.edit	Edit
+shell.comments.resolve	Selesaikan
+shell.comments.reopen	Buka Kembali
+shell.comments.delete	Hapus
+shell.comments.resolved	Selesai
+shell.comments.reply-prompt	Balas
+shell.comments.edit-prompt	Edit komentar
+shell.comments.empty	Tidak ada komentar
+shell.comments.delete-title	Hapus komentar
+shell.comments.delete-message	Hapus komentar ini? Semua balasan juga akan dihapus.
+shell.comments.new-cell	Komentar pada sel {cell}
+shell.comments.new-selection	Komentar pada pilihan
+shell.comments.new-shape	Komentar pada bentuk yang dipilih
+shell.comments.new-slide	Komentar pada slide
+shell.comments.hint-select-text	Pilih teks, lalu Sisipkan > Komentar
+shell.comments.hint-insert	Sisipkan > Komentar menambahkan komentar baru
+shell.comments.no-selection	Tidak ada yang dipilih. Pilih kata atau kalimat terlebih dahulu, lalu tambahkan komentar.
+shell.comments.title	Komentar
+shell.comments.placeholder	Masukkan komentar
+shell.comments.save-hint-mac	+Enter untuk menyimpan
+shell.comments.save-hint-other	Ctrl+Enter untuk menyimpan
+shell.menu-search.history	Riwayat
+shell.menu-search.commands	Perintah
+file.modify-locked-no-overwrite	Berkas ini memerlukan kata sandinya untuk diubah, sehingga tidak dapat ditimpa. Gunakan Simpan Sebagai
+start.update	Perbarui ibisOffice
+start.version	ver.{version}
+shell.open-failed.title	Tidak dapat membuka berkas
+shell.file-name-menu.tooltip	Menu nama berkas
+shell.file-name-menu.copy-name	Salin Nama Berkas
+shell.file-name-menu.copy-path	Salin Jalur Berkas
+shell.file-name-menu.rename	Ganti Nama Berkas…
+shell.file-name-menu.name-copied	Nama berkas disalin
+shell.file-name-menu.path-copied	Jalur berkas disalin
+shell.file-name-menu.path-copy-failed	Tidak dapat menyalin (tidak ada izin untuk papan klip)
+shell.file-name-menu.renamed	Nama berkas diganti
+shell.rename-file.title	Ganti Nama Berkas
+shell.rename-file.name	Nama berkas
+shell.rename-file.extension-note	Ekstensi "{extension}" tidak dapat diubah
+shell.rename-file.apply	Ganti Nama
+shell.rename-file.error-title	Tidak dapat mengganti nama berkas
+shell.rename-file.error-empty	Masukkan nama berkas
+shell.rename-file.error-char	Nama berkas tidak boleh berisi karakter ini: {char}
+shell.rename-file.error-end	Nama berkas tidak boleh diakhiri titik atau spasi
+shell.rename-file.error-reserved	"{name}" adalah nama yang dicadangkan oleh sistem
+shell.rename-file.error-long	Nama berkas terlalu panjang (maksimal 255 byte, termasuk ekstensi)
+shell.rename-file.error-missing	Berkas tidak ditemukan. Mungkin sudah dipindahkan atau dihapus: {path}
+shell.rename-file.error-exists	Berkas dengan nama yang sama sudah ada (tidak ditimpa): {name}
+shell.rename-file.error-permission	Anda tidak memiliki izin untuk mengganti nama berkas ini: {path}
+shell.rename-file.error-readonly	Berkas berada di lokasi hanya baca dan tidak dapat diganti namanya: {path}
+shell.rename-file.error-in-use	Berkas sedang dipakai aplikasi lain, sehingga tidak dapat diganti namanya: {path}
+shell.rename-file.error-other	Tidak dapat mengganti nama berkas: {error}
+menu.design	Desain
+menu.layout	Tata Letak
+menu.references	Referensi
+menu.mailings	Surat
+menu.review	Tinjau
+menu.page-layout	Tata Letak Halaman
+menu.formulas	Rumus
+menu.transitions	Transisi
+menu.animations	Animasi
+menu.slide-show	Presentasi Slide
+menu.window.sidebar	Bilah Samping
+menu.group.add-text	Tambahkan Teks
+menu.group.advanced-filter	Filter Lanjutan
+menu.group.arrange-windows	Atur Jendela
+menu.group.autosum	AutoSum
+menu.group.breaks	Pemisah
+menu.group.changes	Perubahan
+menu.group.compare	Bandingkan
+menu.group.content-controls	Kontrol Konten
+menu.group.control-actions	Tindakan Kontrol
+menu.group.controls	Kontrol
+menu.group.asian-layout	Tata Letak Asia
+menu.group.copy	Salin
+menu.group.delete-cells	Hapus Sel
+menu.group.display-for-review	Tampilan untuk Tinjauan
+menu.group.document-options	Opsi Dokumen
+menu.group.finish-merge	Selesai & Gabungkan
+menu.group.function-library	Pustaka Fungsi
+menu.group.gridlines	Garis Kisi
+menu.group.headings	Judul Baris dan Kolom
+menu.group.insert-cells	Sisipkan Sel
+menu.group.insert-citation	Sisipkan Kutipan
+menu.group.legacy-forms	Formulir Lama
+menu.group.margins	Margin
+menu.group.text-direction	Arah Teks
+menu.group.master-views	Tampilan Master
+menu.group.media	Media
+menu.group.orientation	Orientasi
+menu.group.page-breaks	Pemisah
+menu.group.pages	Halaman
+menu.group.paste-special	Tempel Spesial
+menu.group.presentation-options	Opsi Presentasi
+menu.group.protect	Lindungi
+menu.group.protect-document	Lindungi Dokumen
+menu.group.protect-presentation	Lindungi Presentasi
+menu.group.rows-columns	Baris dan Kolom
+menu.group.select	Pilih
+menu.group.sheets	Lembar
+menu.group.outline-settings	Pengaturan Garis Besar
+menu.group.show-detail	Tampilkan/Sembunyikan Detail
+menu.group.size	Ukuran
+menu.group.slides	Slide
+menu.group.smartart	SmartArt
+menu.group.snap	Tempel
+menu.group.table-of-authorities	Daftar Rujukan Hukum
+menu.group.what-if	Analisis Bagaimana Jika
+menu.group.workbook-options	Opsi Buku Kerja
+menu.group.add-chart-element	Tambahkan Elemen Bagan
+menu.group.adjust	Sesuaikan
+menu.group.align	Ratakan
+menu.group.axes	Sumbu
+menu.group.borders	Batas
+menu.group.calculations	Perhitungan
+menu.group.change-shape	Ubah Bentuk
+menu.group.chart-elements	Elemen Bagan
+menu.group.convert	Konversi
+menu.group.crop	Pangkas
+menu.group.edit-data	Edit Data
+menu.group.export	Ekspor
+menu.group.group	Kelompokkan
+menu.group.position	Posisi
+menu.group.refresh	Segarkan
+menu.group.rotate	Putar
+menu.group.same-size	Buat Ukuran Sama
+menu.group.show	Tampilkan
+menu.group.symbols	Simbol
+menu.group.wordart-styles	Gaya WordArt
+menu.context.table-design	Desain Tabel
+menu.context.table-layout	Tata Letak Tabel
+menu.context.shape-format	Format Bentuk
+menu.context.picture-format	Format Gambar
+menu.context.chart-design	Desain Bagan
+menu.context.chart-format	Format Bagan
+menu.context.equation	Persamaan
+menu.context.header-footer	Tajuk & Footer
+menu.context.outline	Garis Besar
+menu.context.pivot-analyze	Analisis PivotTable
+menu.context.pivot-design	Desain PivotTable
+menu.context.sparkline	Sparkline
+menu.context.slicer	Pengiris
+menu.context.smartart-design	Desain SmartArt
+menu.context.smartart-format	Format SmartArt
+menu.context.video-format	Format Video
+menu.context.video-playback	Pemutaran Video
+menu.context.slide-master	Master Slide
+menu.context.empty	Belum ada item untuk menu ini
+menu.context.gone	Menu ditutup karena targetnya sudah tidak ada
+menu.overflow	Menu lainnya
+window.list	Daftar Jendela…
+window.next	Jendela Berikutnya
+window.previous	Jendela Sebelumnya
+window.current	Jendela saat ini
+window.more	Jendela Lainnya ({n})…
+sidebar.navigation	Panel Navigasi
+sidebar.thumbnails	Miniatur Slide dan Garis Besar
+sidebar.notes	Panel Catatan
+sidebar.format	Format
+sidebar.cell-format	Format Sel
+sidebar.picture	Pengaturan Gambar
+sidebar.text-box	Pengaturan Kotak Teks
+sidebar.chart	Format Bagan
+sidebar.frame	Format Bentuk
+sidebar.table-design	Desain Tabel
+sidebar.pivot-fields	Kolom PivotTable
+sidebar.tabs	Tab dan Pengisi
+sidebar.3d-model	Pengaturan Model 3D
+sidebar.smartart-text	Panel Teks SmartArt
+sidebar.master	Master Slide
+sidebar.notes-format	Format Catatan
+sidebar.master-doc	Dokumen Induk
+sidebar.header-footer	Tajuk dan Footer
+sidebar.comments	Komentar
+sidebar.form-fill	Input Formulir
+sidebar.find	Cari dan Ganti
+sidebar.selection	Panel Pilihan
+sidebar.reading-order	Panel Urutan Baca
+sidebar.animation	Panel Animasi
+sidebar.quick-parts	Bagian Cepat
+sidebar.merge	Cetak Surat Gabungan
+sidebar.names	Pengelola Nama
+sidebar.watch	Jendela Pantau
+sidebar.xml-source	Sumber XML
+sidebar.record-preview	Pratinjau Rekaman
+sidebar.spelling	Ejaan dan Tata Bahasa
+sidebar.thesaurus	Tesaurus
+sidebar.word-count	Jumlah Kata
+sidebar.accessibility	Pemeriksa Aksesibilitas
+sidebar.machine-readability	Digital Agency: Pemeriksaan Keterbacaan Mesin
+sidebar.filter	Filter
+sidebar.screen-reader	Navigasi Pembaca Layar
+sidebar.read-aloud	Baca Keras
+sidebar.ink	Tinta
+sidebar.sort	Urutkan
+sidebar.edit-basics	Dasar-dasar Pengeditan
+sidebar.heading.left	Panel kiri
+sidebar.heading.bottom	Panel bawah
+sidebar.heading.right	Panel kanan
+sidebar.reason.picture	Pilih gambar untuk menggunakannya
+sidebar.reason.shape	Pilih kotak teks atau bentuk untuk menggunakannya
+sidebar.reason.frame	Pilih bentuk atau gambar untuk menggunakannya
+sidebar.reason.chart	Pilih bagan untuk menggunakannya
+sidebar.reason.sheet-table	Pilih sel dalam tabel untuk menggunakannya
+sidebar.reason.pivot	Pilih sel dalam PivotTable untuk menggunakannya
+sidebar.reason.outline	Tersedia di tampilan Garis Besar
+sidebar.reason.smartart	Pilih grafik SmartArt untuk menggunakannya
+sidebar.reason.master	Tersedia di tampilan Master
+sidebar.reason.automatic	Terbuka sendiri saat Anda memilih
+sidebar.reason.unavailable	Belum tersedia sekarang
+menu.search.where-toolbar	Beranda ▸ Bilah Alat
+menu.search.where-other	Pencarian perintah
+menu.group.text	Teks
+menu.draw	Gambar
+draw.select	Pilih
+draw.lasso	Pilih Lasso
+draw.pen	Pena
+draw.pen.black	Pena (Hitam, 0,5 mm)
+draw.pen.pencil	Pensil
+draw.pen.highlighter	Penyorot
+draw.pen.add	Tambahkan Pena…
+draw.eraser	Penghapus
+draw.ruler	Penggaris
+draw.to-shape	Ubah Tinta menjadi Bentuk
+draw.to-math	Ubah Tinta menjadi Matematika
+draw.canvas	Kanvas Gambar
+draw.replay	Putar Ulang Tinta
+draw.hide-ink	Sembunyikan Tinta
+draw.ink-panel	Buka Panel Tinta…
+draw.reason.not-yet	Belum tersedia
+draw.reason.ink	Pilih tinta untuk menggunakannya
+draw.reason.document-only	Hanya tersedia di layar dokumen
+window.tile-side-by-side	Susun Berdampingan
+window.tile-stacked	Susun Atas ke Bawah
+window.bring-all-front	Bawa Semua ke Depan
+window.close-all	Tutup Semua Dokumen
+shell.infobar.cmyk.title	CMYK
+shell.infobar.cmyk.hint.message	Untuk menampilkan warna yang mendekati hasil cetak, pilih profil (ICC). Saat ini digunakan konversi sederhana.
+shell.infobar.cmyk.missing.message	Berkas ini memakai {name}. Berkas tersebut tidak ditemukan.
+shell.infobar.cmyk.choose	Pilih Profil
+shell.infobar.cmyk.choose-short	Pilih
+shell.infobar.cmyk.source	Buka Halaman Unduhan
+shell.infobar.cmyk.later	Nanti
+shell.infobar.cmyk.simple	Lanjutkan dengan Konversi Sederhana
+shell.cmyk.profile.title	Profil CMYK
+shell.cmyk.profile.simple	Konversi sederhana (tanpa profil)
+shell.cmyk.profile.choose-file	Pilih Berkas…
+shell.cmyk.profile.not-cmyk	Berkas yang Anda pilih bukan profil ICC CMYK.
+shell.cmyk.profile.in-use	Sedang dipakai: {name}
+shell.cmyk.profile.steps	Unduh profil (berkas ICC) dari halaman unduhan, lalu pilih berkas itu dengan "Pilih Berkas…". Profil yang sudah ada di komputer ini tampil dalam daftar di bawah.
+shell.cmyk.profile.reset	Atur Ulang ke Default
+shell.cmyk.profile.found	Ditemukan {count} profil CMYK di komputer ini (dicari di: {places}).
+shell.cmyk.profile.none-found	Tidak ditemukan profil CMYK di komputer ini (dicari di: {places}). Pilih berkas sebagai gantinya.
+shell.cmyk.profile.web-note	Browser tidak dapat mencari profil di komputer ini. Berkas yang Anda pilih disimpan di browser ini.
+shell.action.cancel	Batal
+shell.ibis-ext.title	Fitur ibisOffice
+shell.ibis-ext.message	Fitur ini tidak ada di Microsoft Office. Apakah Anda ingin mengaktifkannya?
+view.print-colors	Tampilkan dalam Warna Cetak
+shell.print.cmyk-heading	Warna (CMYK)
+shell.print.cmyk-mode	Mode CMYK (gamut cetak)
+shell.print.cmyk-note	Layar menampilkan warna seperti saat dicetak. Driver printer melakukan konversi ke CMYK.
+shell.print.save-settings	Simpan pengaturan
+shell.find.previous-tip	Sebelumnya
+shell.find.next-tip	Berikutnya
+shell.find.all-tip	Cari Semua
+shell.find.with-key	{name} ({key})
+settings.spreadsheet	Lembar Kerja
+settings.spreadsheet.formula-bar-font	Font bilah rumus untuk huruf dan angka
+settings.spreadsheet.formula-bar-font-note	Font untuk huruf dan angka di bilah rumus, misalnya yang membedakan titik dari koma. Karakter yang tidak ada di font yang dipilih, seperti Jepang, ditampilkan dengan font biasa.
+settings.spreadsheet.formula-bar-font-default	Default (font aplikasi)
+settings.spreadsheet.csv	Saat membuka berkas CSV, TSV, dan teks
+settings.spreadsheet.csv-font	Font tampilan
+settings.spreadsheet.csv-font-default	Default (Yu Gothic)
+settings.spreadsheet.csv-font-size	Ukuran font
+settings.spreadsheet.csv-font-size-unit	pt
+settings.spreadsheet.csv-note	Font dan ukuran yang digunakan untuk menampilkan sel saat berkas CSV (csv, tsv, txt) dibuka. Berkas yang sudah terbuka tidak berubah.
+settings.spreadsheet.csv-excel-compat	Ubah nilai seperti Excel (tanggal, angka, rumus)
+settings.spreadsheet.csv-excel-compat-note	Mati (bawaan): setiap bidang tetap persis seperti di berkas, sehingga berkas dapat disunting sebagai CSV biasa. Hidup: `12/31` menjadi tanggal, `=A1+B1` menjadi rumus, dan `007` menjadi angka 7, seperti di Excel. Berlaku untuk berkas CSV, TSV, dan teks yang dibuka mulai sekarang; berkas yang sudah terbuka tidak berubah.
+shell.font-setup.title	Pengaturan
+shell.font-setup.heading	Unduh Font
+shell.font-setup.col.name	Nama Font
+shell.font-setup.col.size	Ukuran
+shell.font-setup.col.license	Lisensi
+shell.font-setup.license-file	Berkas lisensi
+shell.font-setup.select-all	Pilih semua
+shell.font-setup.install	Pasang
+shell.font-setup.skip	Jangan Pasang
+shell.font-setup.cancel	Batal
+shell.font-setup.loading	Memuat daftar font.
+shell.font-setup.empty	Tidak ada font yang perlu diunduh (semuanya sudah terpasang).
+shell.font-setup.list-failed	Daftar font tidak dapat dimuat. Periksa koneksi jaringan Anda. ({error})
+shell.font-setup.progress	Mengunduh {name} ({index}/{count}, {received} / {total})
+shell.font-setup.failed	{name} tidak dapat dipasang ({count} gagal). {error}
+shell.font-setup.cancelled	Dibatalkan.
+shell.font-setup.done	Terpasang. Font sudah ada di daftar font.
+shell.panel-message.title	Pesan
+shell.host.saving	Menyimpan…
+shell.host.text-save-values-only	Disimpan. Berkas CSV atau TSV hanya memuat nilai lembar yang ditampilkan (lembar lain dan format tidak disimpan).
+shell.host.exported	Diekspor
+shell.host.error-title	Tidak dapat menyimpan
+shell.host.error-save-as	Tidak dapat menyimpan. Gunakan Simpan Sebagai.
+shell.host.error-network	Tidak dapat berkomunikasi dengan server. Coba simpan lagi saat koneksi kembali.
+shell.host.error-network-status	Tidak dapat berkomunikasi dengan server. Coba simpan lagi saat koneksi kembali.
+shell.host.error-unauthorized	Sesi masuk Anda telah berakhir. Masuk kembali lalu simpan.
+shell.host.error-exists	Berkas dengan nama yang sama sudah ada. Ubah namanya.
+shell.host.error-too-large	Berkas terlalu besar untuk disimpan.
+shell.host.error-other	Tidak dapat menyimpan.
+shell.host-file.title-open	Buka
+shell.host-file.title-save-as	Simpan Sebagai
+shell.host-file.title-copy	Simpan Salinan
+shell.host-file.title-export	Ekspor
+shell.host-file.more	Tampilkan lainnya…
+shell.host-file.deferred	Tampilkan sisanya
+shell.host-file.deferred-loading	Mengambil...
+shell.host-file.deferred-empty	Tidak ada folder lain yang terhubung.
+shell.host-file.loading	Memuat…
+shell.host-file.empty	Tidak ada berkas
+shell.host-file.col.folders	Folder
+shell.host-file.col.name	Nama
+shell.host-file.col.updated	Tanggal diubah
+shell.host-file.col.size	Ukuran
+shell.host-file.file-name	Nama berkas
+shell.host-file.file-type	Jenis berkas
+shell.host-file.type-docx	Dokumen Word (*.docx)
+shell.host-file.type-xlsx	Buku Kerja Excel (*.xlsx)
+shell.host-file.type-pptx	Presentasi PowerPoint (*.pptx)
+shell.host-file.open	Buka
+shell.host-file.opening	Membuka…
+shell.host-file.save	Simpan
+shell.host-file.export	Ekspor
+shell.host-file.open-local	Buka dari penyimpanan lokal
+shell.host-file.save-local	Simpan ke lokal (unduh)
+shell.host-file.error-empty	Masukkan nama berkas
+shell.host-file.error-char	Nama berkas memiliki karakter yang tidak dapat digunakan: {char}
+shell.host-file.error-end	Nama berkas tidak boleh diawali spasi atau diakhiri titik
+shell.host-file.error-long	Nama berkas terlalu panjang
+shell.host-file.error-list	Tidak dapat mengambil daftar
+shell.host-file.error-open-title	Tidak dapat membuka
+shell.host-file.error-open	Tidak dapat membuka berkas.
+shell.host-file.error-no-permission	Tidak dapat menyimpan di folder ini (tidak ada izin menulis)
+shell.host-file.overwrite-title	Konfirmasi penimpaan
+shell.host-file.overwrite	{name} sudah ada. Apakah Anda ingin menggantinya?
+shell.file-name-menu.get-path	Ambil Jalur
+shell.host-file.error-rename	Tidak dapat mengganti nama berkas.
+shell.host-file.error-path-title	Tidak dapat mengambil jalur
+shell.host-file.error-path	Tidak dapat mengambil jalur.
+shell.infobar.host.readonly.title	Hanya baca
+shell.infobar.host.readonly.message	Dokumen ini hanya baca.
+shell.infobar.host.save-as	Simpan Sebagai
+shell.infobar.host.notice.title	Pemberitahuan
+shell.infobar.host.notice.message	Pemberitahuan dari host.
+shell.infobar.host.notice.error	Galat
+shell.infobar.host.notice.warn	Peringatan
+shell.infobar.host.notice.info	Pemberitahuan
+shell.web-pdf.making	Membuat PDF…
+shell.web-pdf.exported	Diekspor ke PDF
+shell.web-pdf.print-opened	PDF dibuka di tab baru. Cetaklah dari browser
+shell.web-pdf.pictures-skipped	Di versi browser, pengaturan cetak untuk warna, bingkai, selebaran, catatan, dan garis besar tidak berlaku pada PDF. Halaman dibuat apa adanya
+shell.web-pdf.missing-glyphs	Data font tidak dapat diambil, sehingga {count} karakter tidak ada di PDF
+shell.host.export-not-allowed	Ekspor dalam format ini dimatikan.
+shell.host.local-save-refused	File tidak disimpan di komputer ini.
+shell.infobar.signature.title	Tanda Tangan Digital
+shell.infobar.signature.message	Dokumen ini memiliki tanda tangan digital. Mengedit dan menyimpannya akan menghapus tanda tangan tersebut.
+shell.infobar.signature.inspect	Periksa Tanda Tangan…
+shell.signature.confirm.title	Tanda Tangan Digital
+shell.signature.confirm.save	Dokumen ini memiliki tanda tangan digital. Menyimpan akan menghapus tanda tangan digital. Apakah Anda ingin melanjutkan?
+shell.signature.confirm.export	Dokumen ini memiliki tanda tangan digital. Berkas yang Anda ekspor atau simpan dalam format lain tidak akan memuatnya. Apakah Anda ingin melanjutkan?
+shell.signature.report.title	Periksa Tanda Tangan Digital
+shell.signature.report.none	Berkas ini tidak memiliki tanda tangan digital.
+shell.signature.report.broken	Tanda tangan digital disimpan dengan tidak benar ({reason}).
+shell.signature.report.head	Tanda tangan {n} ({part}): {result}
+shell.signature.report.signer	  Penandatangan (nama yang tertulis di sertifikat): {name}
+shell.signature.report.value	  Nilai tanda tangan: {state}
+shell.signature.report.trust	  Sertifikat: {state}
+shell.signature.trust.checking	memeriksa...
+shell.signature.trust.trusted	tepercaya (diperiksa dengan penyimpanan kepercayaan OS; tidak ada masalah pada rantai, pencabutan, atau masa berlaku)
+shell.signature.trust.revocation-unknown	rantai tepercaya, tetapi pencabutan tidak dapat diperiksa
+shell.signature.trust.expired	di luar masa berlaku (kedaluwarsa atau belum berlaku)
+shell.signature.trust.partial-chain	penerbit tidak dapat dijangkau (sertifikat perantara tidak ada)
+shell.signature.trust.untrusted-root	tidak tepercaya (penerbit bukan root yang dipercaya OS)
+shell.signature.trust.revoked	dicabut
+shell.signature.trust.not-checked	kepercayaan tidak dapat diperiksa di lingkungan ini
+shell.signature.trust.failed	pemeriksaan gagal
+shell.signature.report.digests	  Digest bagian yang ditandatangani: {matched} dari {total} cocok
+shell.signature.report.detail	  - {what}: {state}
+shell.signature.report.more	  - dan {count} lainnya
+shell.signature.report.uncovered	  Bagian yang tidak tercantum dalam tanda tangan: {count} (Microsoft Office tetap menganggap berkas seperti ini valid)
+shell.signature.report.uncovered-item	  - {what}
+shell.signature.report.content-type-changed	  Bagian dengan tipe konten yang tidak sama dengan saat ditandatangani: {count}
+shell.signature.report.unlisted-relationships	  Relasi yang ditambahkan setelah penandatanganan: {count} (Microsoft Office menganggap berkas seperti ini tidak valid)
+shell.signature.report.duplicate-names	  Berkas memiliki dua bagian yang namanya hanya berbeda huruf besar/kecil (tidak valid dalam paket): bagian mana yang ditandatangani tidak diperiksa
+shell.signature.report.uncovered-by-all	Bagian yang tidak tercantum dalam tanda tangan mana pun di berkas: {count}
+shell.signature.report.notice	Yang diperiksa: nilai tanda tangan, digest bagian yang dicakup tanda tangan, dan kepercayaan sertifikat penandatangan (rantai, pencabutan, dan masa berlaku, dinilai dengan penyimpanan kepercayaan OS). Stempel waktu dan apakah tanda tangan mencakup seluruh dokumen tidak diperiksa, jadi ini bukan penilaian bahwa tanda tangan itu sah. Untuk memeriksa dokumen setelah diedit, simpan lalu buka kembali berkas yang disimpan.
+shell.signature.result.consistent	nilai tanda tangan dan digest cocok
+shell.signature.result.mismatch	ada yang tidak cocok (berkas mungkin diubah setelah ditandatangani)
+shell.signature.result.unsupported	algoritme atau transformasi tidak didukung, sehingga sebagian bagian tidak dapat diperiksa
+shell.signature.result.uninspectable	sebagian bagian tidak dapat diperiksa
+shell.signature.result.malformed	tanda tangan rusak ({reason})
+shell.signature.check.match	cocok
+shell.signature.check.mismatch	tidak cocok
+shell.signature.check.part-missing	bagian tidak ada
+shell.signature.check.unsupported	tidak didukung ({what})
+shell.signature.check.uninspectable	tidak dapat diperiksa ({reason})
+shell.signature.reason.external	mengarah ke luar berkas; tidak diambil
+shell.signature.reason.no-key	tanda tangan tidak memiliki sertifikat atau kunci
+shell.signature.reason.bad-key	sertifikat tidak dapat dibaca
+shell.signature.reason.target-missing	target tidak ada
+shell.signature.reason.not-xml	bukan XML
+shell.signature.malformed.relationships	bagian relasi tidak dapat dibaca
+shell.signature.malformed.origin-missing	ada bagian tanda tangan tetapi tidak ada relasi ke asal tanda tangan
+shell.signature.malformed.origin-part-missing	bagian asal tanda tangan tidak ada
+shell.signature.malformed.signature-part-missing	bagian tanda tangan tidak ada
+shell.signature.malformed.unreadable	bagian tanda tangan tidak dapat dibaca
+shell.signature.malformed.xml	tanda tangan bukan XML yang well-formed
+shell.signature.malformed.not-signature	elemen akar bukan elemen Signature
+shell.signature.malformed.no-signed-info	SignedInfo tidak ada
+shell.signature.malformed.no-signature-value	SignatureValue tidak ada
+shell.signature.malformed.no-reference	tidak ada Reference
+shell.signature.malformed.bad-reference	Reference tidak memiliki DigestMethod atau DigestValue
+shell.signature.malformed.bad-base64	nilai tanda tangan atau digest bukan base64
+shell.infobar.signature.message-viewer	Berkas ini memiliki tanda tangan digital. Ditampilkan apa adanya dan tidak diubah di sini.
+shell.signature.report.pdf-signer	  Penandatangan (nama yang tertulis di kolom tanda tangan): {name}
+shell.signature.report.pdf-reason	  Alasan: {reason}
+shell.signature.report.pdf-format	  Format tanda tangan: {name}
+shell.signature.report.pdf-notice	Hanya struktur yang dibandingkan: apakah rentang byte yang dicakup tanda tangan sesuai dengan berkas dan apakah berkas ditambahi setelah ditandatangani. Nilai tanda tangan (tanda tangan sertifikat), kepercayaan dan pencabutan sertifikat, serta stempel waktu tidak diperiksa, jadi ini bukan penilaian bahwa tanda tangan itu sah.
+shell.signature.report.xps-count	Berkas ini memiliki {count} tanda tangan digital. Nilai dan digest-nya tidak dibandingkan.
+shell.signature.result.pdf-whole	rentang yang ditandatangani mencakup seluruh berkas
+shell.signature.result.pdf-later	berkas ditambahi setelah ditandatangani (revisi {revision}, {count} objek berubah)
+shell.signature.result.pdf-invalid	rentang yang ditandatangani rusak atau tidak sesuai dengan berkas
+shell.signature.report.ofd-algorithms	  Algoritme: tanda tangan {sig}, digest {check}
+toolbar.scene.doc.none	Tidak ada
+toolbar.scene.doc.table	Tabel
+toolbar.scene.doc.image	Gambar
+toolbar.scene.sheet.cell	Sel
+toolbar.scene.slide.none	Tidak ada
+toolbar.scene.slide.shape	Bentuk
+toolbar.scene.slide.image	Gambar
+toolbar.scene.slide.video	Video
+toolbar.scene.slide.line	Garis
+toolbar.scene.slide.table	Tabel
+settings.document	Dokumen
+settings.presentation	Presentasi
+settings.toolbar	Bilah Alat
+settings.toolbar.note	Pilih dan atur ulang tombol pada bilah alat untuk jenis berkas ini, di setiap konteks.
+settings.toolbar.customize	Sesuaikan Bilah Alat
+settings.toolbar.default	Default
+settings.toolbar.customized	Disesuaikan
+toolbar.customize.context	Konteks
+toolbar.customize.font-size	Ukuran Font
+toolbar.customize.commands	Perintah
+toolbar.customize.search	Cari perintah
+toolbar.customize.count	{n} ditemukan
+toolbar.customize.order	Urutan Bilah Alat
+toolbar.customize.add-separator	Tambahkan Pemisah
+toolbar.customize.separator	Pemisah
+toolbar.customize.reset	Atur Ulang
+toolbar.customize.reset-scene	Atur Ulang Konteks Ini
+toolbar.customize.reset-all	Atur Ulang Semua Konteks
+toolbar.customize.undo	Batalkan
+toolbar.customize.redo	Ulangi
+toolbar.customize.add	Tambahkan
+toolbar.customize.remove	Hapus
+toolbar.customize.added	Ditambahkan
+toolbar.customize.hide-added	Sembunyikan perintah yang ditambahkan
+toolbar.customize.preview	Pratinjau
+toolbar.customize.changed	Diubah
+toolbar.customize.empty	Tambahkan perintah dari daftar di sebelah kiri.
+toolbar.customize.no-hit	Tidak ada perintah yang cocok dengan "{q}".
+toolbar.customize.menu-button	Ditempatkan sebagai tombol menu (▼) yang membuka submenu
+toolbar.customize.toolbar-buttons	Tombol Bilah Alat
+toolbar.customize.unknown-default	Urutan default konteks ini diketahui setelah dokumen dalam keadaan tersebut pernah dibuka.
+toolbar.customize.popular	Perintah Umum
+toolbar.customize.set.align-h	Perataan Horizontal (kiri, tengah, kanan, dan ▼)
+toolbar.customize.set.align-v	Perataan Vertikal (atas, tengah, bawah, dan ▼)
+toolbar.customize.all-scenes	Tambahkan ke semua konteks
+settings.qat.customize	Sesuaikan Bilah Alat
+review.accessibility-check	Periksa Aksesibilitas…
+review.compatibility-check	Periksa Kompatibilitas…
+review.pii-check	Periksa Informasi Pribadi yang Tertinggal…
+pii.clean	Tidak ditemukan informasi pribadi yang tertinggal (slide atau lembar tersembunyi, catatan, komentar, angka yang mirip Nomor Individu atau ID pasien).
+pii.found	{count} tempat perlu diperiksa.
+pii.more	{count} lainnya
+insert.medical-image	Gambar Medis (DICOM)…
+dicom.insert.title	Anonimkan dan Sisipkan Gambar Medis (DICOM)
+dicom.insert.not-dicom	Berkas yang dipilih bukan berkas DICOM.
+dicom.insert.no-image	Tidak ada gambar yang dapat diambil dari berkas DICOM ini.\n{reason}
+dicom.insert.read-failed	Berkas tidak dapat dibaca: {error}
+dicom.insert.burned-in	Gambar ini ditandai (BurnedInAnnotation) memiliki nama, ID, atau tanggal pasien yang tertanam di pikselnya. Seret di atas bagian gambar di sebelah kiri untuk menghitamkannya sebelum disisipkan.
+dicom.insert.hint	Seret di atas gambar untuk menambahkan area yang akan dihitamkan. Seret area untuk memindahkannya.
+dicom.insert.ranges	Area yang akan dihitamkan
+dicom.insert.none	Belum ada area.
+dicom.insert.range-label	Area {no}   kiri {x}   atas {y}   {width} × {height}
+dicom.rect.delete	Hapus
+dicom.insert.strip-dates	Hapus tanggal (tanggal studi, seri, akuisisi, dan konten)
+dicom.insert.extra-tags	Tag tambahan untuk dihapus
+dicom.tags.open	Pilih tag...
+dicom.tags.chosen	Tag yang dipilih: {count} (nama pasien, ID, tanggal lahir, institusi, dan sejenisnya selalu dihapus)
+dicom.tags.title	Tag tambahan untuk dihapus
+dicom.tags.hint	Tag yang dicentang akan dihapus. Baris abu-abu yang dicentang selalu dihapus. Tanda (*) menunjukkan tag yang mungkin dapat mengidentifikasi seseorang.
+dicom.tags.search	Cari (tag, nama, VR, nilai, jenis)
+dicom.tags.all	Pilih semua / hapus semua
+dicom.tags.col.tag	Tag
+dicom.tags.col.name	Nama
+dicom.tags.col.vr	VR
+dicom.tags.col.value	Nilai
+dicom.tags.col.kind	Jenis
+dicom.tags.category.patient	Pasien
+dicom.tags.category.institution	Institusi
+dicom.tags.category.date	Tanggal
+dicom.tags.category.device	Perangkat
+dicom.tags.category.other	Lainnya
+dicom.insert.size	Ukuran gambar: {width} × {height} piksel
+dicom.insert.note	Untuk presentasi konferensi, laporan kasus, dan materi penelitian. Tidak untuk diagnosis. Area yang dihitamkan hilang dari piksel; piksel asli tidak disimpan dalam dokumen.
+dicom.insert.apply	Sisipkan
+dicom.insert.inserted	Gambar medis yang dianonimkan disisipkan ({count} area dihitamkan).
+edit.go-to	Buka…
+page.paper-a3	A3 (297 x 420 mm)
+page.paper-a4	A4 (210 x 297 mm)
+page.paper-b5	B5 (182 x 257 mm)
+arrange.send-to-back	Kirim ke Belakang
+arrange.send-backward	Mundur Satu Tingkat
+arrange.bring-forward	Maju Satu Tingkat
+arrange.bring-to-front	Bawa ke Depan
+insert.signature-line	Garis Tanda Tangan…
+table.banded-columns	Kolom Berselang-seling
+table.first-column	Kolom Pertama
+table.header-row	Baris Judul
+table.last-column	Kolom Terakhir
+table.total-row	Baris Total
+table.banded-rows	Baris Berselang-seling
+view.side-by-side	Lihat Berdampingan
+arrange.align-bottom	Rata Bawah
+arrange.align-center	Rata Tengah
+arrange.align-left	Rata Kiri
+arrange.align-middle	Rata Tengah
+arrange.align-right	Rata Kanan
+arrange.align-top	Rata Atas
+shell.pdf.signatures	Tanda tangan: {count}
+shell.pdf.signatures-mismatch	Tanda tangan: {count} (diubah atau tidak cocok)
+shell.pdf.signatures-verified	Tanda tangan: {count} (diverifikasi dengan SM3 dan SM2)
+shell.pdf.signatures-digests	Tanda tangan: {count} (digest SM3 cocok)
+window.open-pdf-in-preview	Buka di Pratinjau
+window.open-pdf-in-edge	Buka di Microsoft Edge
+shell.pdf.page-number	Nomor halaman
+shell.pdf.page-of	/ {total}
+shell.pdf.go	Buka
+file.new-document	Dokumen Baru
+file.new-workbook	Lembar Kerja Baru
+file.new-presentation	Presentasi Baru
+file.new-drawing	Gambar Baru
+file.close-window	Tutup Jendela
+window.minimize	Kecilkan
+app.services	Layanan
+app.hide	Sembunyikan ibisOffice
+file.copy-download	Simpan Salinan (Unduh)
+shell.action.close	Tutup
+pii.remove	Hapus…
+pii.remove.what	Yang akan dihapus: {slides} slide tersembunyi, {sheets} lembar tersembunyi, {notes} catatan, {comments} komentar.
+pii.remove.confirm	Semuanya dihapus dari dokumen. Anda dapat membatalkannya. Lanjutkan?
+vsdx.read-only	Gambar Visio hanya baca.
+vsdx.preview	Pratinjau Visio · Hanya baca
+vsdx.page-error	Halaman Visio ini tidak dapat ditampilkan.
+vsdx.draft-unsupported	Ekspor Visio mendukung satu halaman berisi persegi panjang, persegi panjang membulat, elips, belah ketupat, jajar genjang, dan konektor lurus yang terpasang di kedua ujungnya.
+vsdx.export-extension	Gunakan ekstensi berkas .vsdx.
+edit.set-shape-label	Edit Label Diagram…
+vsdx.no-editable-labels	Halaman ini tidak memiliki label teks biasa yang dapat diedit.
+vsdx.edit-formatted-run	Edit dalam satu rangkaian format
+vsdx.label-number	Halaman {page} · Label {n} / {total}
+vsdx.save-label-copy	Simpan Salinan VSDX
+vsdx.keep-original	Pilih jalur lain agar diagram asli tetap tersimpan.
+vsdx.label-copy-saved	Salinan VSDX yang diperbarui disimpan.
+arrange.move-diagram-shapes	Pindahkan atau sambungkan ulang bentuk…
+vsdx.geometry-command-help	Halaman {page} · Gunakan ID bentuk (koordinat induk, inci, positif ke atas)
+vsdx.geometry-command-error	Masukkan move BENTUK DX DY atau connect KONEKTOR begin/end TARGET.
+vsdx.close-geometry-first	Tutup editor geometri sebelum mengedit label.
+vsdx.close-label-first	Tutup editor label sebelum mengedit geometri.
+vsdx.geometry-mode	Mode pengeditan gambar
+vsdx.geometry-apply	Terapkan
+vsdx.geometry-applied	Pratinjau telah diperbarui. Simpan salinan untuk mempertahankan perubahan.
+vsdx.geometry-discard	Buang perubahan
+vsdx.geometry-drop-target	Seret ujung ke bentuk target.
+vsdx.geometry-drag-help	Seret bentuk atau ujung biru
+vsdx.hover-move	Seret untuk memindahkan bentuk ini
+vsdx.hover-endpoint	Seret untuk menyambungkan ulang ujung ini
+vsdx.hover-formula	Sebuah rumus menetapkan posisi bentuk ini
+vsdx.hover-connections	Memindahkan bentuk ini akan memutus sambungan yang tidak didukung
+vsdx.hover-unsupported	Bentuk ini tidak dapat diseret
+vsdx.stencil.title	Stensil
+vsdx.stencil.subtitle	Klik untuk menempatkan & menyambungkan
+vsdx.stencil.section.shapes	Bagan Alir Dasar
+vsdx.stencil.section.connectors	Konektor & Pilih
+vsdx.stencil.section.colors	Isi Cepat
+vsdx.stencil.section.templates	Templat Awal
+vsdx.stencil.section.page	Ukuran Halaman
+vsdx.page.paper.a3	A3
+vsdx.page.paper.a4	A4
+vsdx.page.paper.a5	A5
+vsdx.page.paper.b4	B4
+vsdx.page.paper.b5	B5
+vsdx.page.paper.letter	Letter
+vsdx.page.paper.legal	Legal
+vsdx.page.landscape	Lanskap
+vsdx.page.portrait	Potret
+vsdx.page.paper.custom	Kustom
+vsdx.page-setup.title	Pengaturan Halaman
+vsdx.page-setup.paper	Kertas
+vsdx.page-setup.orientation	Orientasi
+vsdx.page-setup.width	Lebar
+vsdx.page-setup.height	Tinggi
+vsdx.page-setup.unit	mm
+vsdx.page-setup.open	Pengaturan Halaman…
+vsdx.stencil.process	Proses
+vsdx.stencil.decision	Keputusan
+vsdx.stencil.terminator	Mulai / Selesai
+vsdx.stencil.rounded	Proses Membulat
+vsdx.stencil.data	Data / I/O
+vsdx.stencil.box	Kotak
+vsdx.stencil.default.process	Proses
+vsdx.stencil.default.decision	Keputusan
+vsdx.stencil.default.start	Mulai
+vsdx.stencil.default.end	Selesai
+vsdx.stencil.default.rounded	Subproses
+vsdx.stencil.default.data	Data
+vsdx.stencil.default.box	Item
+vsdx.stencil.auto-connect	Sambung otomatis
+vsdx.stencil.tool.select	Alat Pilih
+vsdx.stencil.tool.arrow	Konektor Panah
+vsdx.stencil.tool.double-arrow	Konektor Panah Ganda
+vsdx.stencil.tool.line	Konektor Garis
+vsdx.template.basic-flow	Alur Dasar (4 langkah)
+vsdx.template.decision-flow	Alur Keputusan
+vsdx.template.step1	Langkah 1
+vsdx.template.step2	Langkah 2
+vsdx.template.approve	Setujui
+vsdx.template.revise	Revisi
+vsdx.guide.title	Buat Gambar
+vsdx.guide.step1	Klik stensil di sebelah kiri untuk menempatkan bentuk
+vsdx.guide.step2	Klik ganda bentuk mana pun untuk mengedit labelnya
+vsdx.guide.step3	Sambungkan bentuk dengan konektor dan simpan sebagai .vsdx
+vsdx.drawing-1	Gambar 1
+_shell.drawing-1-vsdx	Gambar1.vsdx
+vsdx.page	Halaman
+file.save-format.vsdx	Gambar (.vsdx)
+xdw.read-only	Dokumen DocuWorks hanya baca.
+xdw.preview	Pratinjau DocuWorks · Hanya baca
+xdw.page-error	Halaman DocuWorks ini tidak dapat ditampilkan.
+xdw.error.invalid	Berkas ini tidak dapat dibaca sebagai dokumen DocuWorks.
+xdw.error.protected	Dokumen DocuWorks ini dilindungi dan tidak dapat dibuka.
+xdw.error.binder	Binder DocuWorks (.xbd) ini tidak memiliki halaman untuk ditampilkan.
+xdw.error.unsupported-drawing	Halaman ini memiliki gambar yang tidak didukung.
+xdw.error.limit	Dokumen DocuWorks ini melebihi batas untuk dibaca.
+settings.document.marks	Tanda format
+settings.document.marks-note	Pilih tanda format yang selalu ditampilkan di jendela dokumen. Tombol ¶ menampilkan semuanya, termasuk yang tidak dipilih di sini.
+settings.spreadsheet.sheet-list	Daftar lembar
+settings.spreadsheet.sheet-list-search-min	Tampilkan kotak pencarian mulai dari jumlah lembar ini
+settings.spreadsheet.sheet-list-search-min-unit	lembar
+settings.spreadsheet.sheet-list-note	Saat daftar lembar memiliki kotak pencarian: dengan jumlah lembar ini atau lebih (1 selalu menampilkannya). Pencarian tidak membedakan huruf dan angka lebar penuh dan lebar setengah, atau huruf besar dan kecil.
+settings.spreadsheet.grid	Kisi
+settings.spreadsheet.limited-grid	Kisi terbatas
+settings.shapes.snap-to-grid	Rekatkan bentuk ke kisi (tombol panah memindahkan bentuk terpilih ke garis kisi berikutnya)
+settings.spreadsheet.limited-grid-note	Menampilkan kisi dengan ukuran tersendiri (5 kolom dan 10 baris untuk lembar baru) sebagai pengganti seluruh lembar. Tanda + setelah kolom terakhir dan di bawah baris terakhir memperbesarnya; menempel data yang lebih besar juga memperbesarnya. Ukuran disimpan dalam berkas. Nonaktif menampilkan seluruh kisi seperti sebelumnya.
+settings.spreadsheet.grid-default-columns	Kolom lembar baru
+settings.spreadsheet.grid-default-columns-unit	kolom
+settings.spreadsheet.grid-default-rows	Baris lembar baru
+settings.spreadsheet.grid-default-rows-unit	baris
+shell.back-to-start.label	Kembali ke awal
+shell.keyboard-toolbar.hide	Sembunyikan keyboard
+shell.keyboard-toolbar.undo	Batalkan
+shell.keyboard-toolbar.caret-left	Pindahkan kursor ke kiri
+shell.keyboard-toolbar.caret-right	Pindahkan kursor ke kanan
+shell.keyboard-toolbar.bold	Tebal
+shell.keyboard-toolbar.bullets	Poin-Poin
+shell.keyboard-toolbar.previous-cell	Sel sebelumnya
+shell.keyboard-toolbar.next-cell	Sel berikutnya
+shell.keyboard-toolbar.lower-level	Turunkan Tingkat
+shell.keyboard-toolbar.raise-level	Naikkan Tingkat
+shell.keyboard-toolbar.commit-down	Masukkan dan turun
+shell.keyboard-toolbar.commit-right	Masukkan dan ke kanan
+shell.keyboard-toolbar.open-paren	Kurung buka
+shell.keyboard-toolbar.close-paren	Kurung tutup
+shell.keyboard-toolbar.range-colon	Titik dua rentang
+shell.keyboard-toolbar.insert-function	Sisipkan fungsi
+shell.keyboard-toolbar.toggle-reference	Ubah referensi absolut dan relatif
+shell.keyboard-toolbar.previous-field	Bidang sebelumnya
+shell.keyboard-toolbar.next-field	Bidang berikutnya
+shell.keyboard-toolbar.find-previous	Cari sebelumnya
+shell.keyboard-toolbar.find-next	Cari berikutnya
+view.jtd-read-only-notice	Ichitaro: Pratinjau hanya baca dengan teks vertikal, ruby, dan tabel yang terbatas. Garis tabel bersifat perkiraan; format dan gambar dihilangkan.
+view.jtd-gallery-heading	Sebagian gambar tertanam yang tidak ditempatkan (halaman asli, posisi, ukuran, dan urutan tidak direproduksi; tampilan bersifat perkiraan).
+view.jtd-gallery-item	Item tertanam {index}
+view.jtd-gallery-count	Menampilkan {displayed} dari {candidates} kandidat gambar yang diperiksa. Konten tertanam lainnya mungkin tidak disertakan.
+view.jtd-gallery-notice	Sebagian gambar tertanam ditampilkan sebagai daftar yang tidak ditempatkan, bukan dokumen asli.
+view.jtd-gallery-unavailable	Tidak ditemukan teks isi atau gambar tertanam yang dapat ditampilkan.
+file.jtd-gallery-export-disabled	Tampilan referensi ini bukan dokumen asli dan tidak dapat diubah menjadi dokumen (DOCX).
+view.show-jtd-thumbnail	Tampilkan miniatur Ichitaro yang tersimpan
+view.hide-jtd-thumbnail	Kembali ke pratinjau sebelumnya
+view.jtd-thumbnail-loading	Memuat miniatur tersimpan…
+view.jtd-thumbnail-unavailable	Tidak ditemukan miniatur tersimpan yang dapat ditampilkan. Tampilan saat ini tidak berubah.
+view.jtd-thumbnail-heading	Miniatur tersimpan (mungkin sudah tidak mutakhir dan bukan rekonstruksi dokumen saat ini).
+view.jtd-thumbnail-notice	Miniatur tersimpan ini mungkin sudah tidak mutakhir atau hanya menampilkan sebagian dokumen.
+view.show-jtd-images	Tampilkan gambar tertanam Ichitaro
+view.show-jtd-body	Kembali ke pratinjau isi Ichitaro
+view.jtd-gallery-loading	Memuat gambar tertanam…
+view.jtd-no-embedded-images	Tidak ditemukan gambar tertanam yang dapat ditampilkan. Pratinjau isi tidak berubah.
+view.jtd-omitted-sheets	 {count} lembar tambahan tidak ditampilkan atau dikonversi.
+view.jtd-omitted-objects	 {count} penyimpanan objek tertanam tidak ditampilkan atau dikonversi.
+view.jtd-omitted-frames	 Posisi {count} bingkai tidak dipulihkan (teksnya mengikuti isi).
+file.jtd-read-only	Dokumen Ichitaro hanya baca
+file.edit-as-docx	Ubah menjadi dokumen (DOCX) dan edit
+file.edit-as-docx-done	Diubah menjadi dokumen (DOCX). Format, gambar, dan sebagian garis tabel yang tidak didukung dihilangkan. Simpan secara terpisah dari berkas Ichitaro asli.
+file.jtd-source-protected	Menyimpan sebagai berkas Ichitaro tidak didukung. Simpan secara terpisah dari berkas asli.
+file.export.docx	Dokumen (DOCX) (pratinjau; sebagian garis dihilangkan)
+file.docx-done	Diubah menjadi dokumen (DOCX). Sebagian garis tabel, format, dan gambar yang tidak didukung dihilangkan.
+file.export.html	HTML (pratinjau; sebagian garis dihilangkan)
+file.html-done	Diubah menjadi HTML. Sebagian garis tabel, format, dan gambar yang tidak didukung dihilangkan.
+settings.ai	AI
+settings.associations	Asosiasi berkas
+settings.assoc.note	Berkas dengan ekstensi yang dicentang tercantum di "Buka dengan ibisOffice", dan Explorer menampilkan miniatur (ikon besar) dan pratinjau yang digambar oleh ibisOffice. Menghapus centang satu item akan menghilangkan semuanya dan mengembalikan apa yang sebelumnya dimiliki program lain (Office).
+settings.assoc.default-apps	Atur aplikasi default...
+settings.assoc.default-apps-note	Program yang digunakan untuk membuka berkas secara default dipilih di pengaturan Windows (ibisOffice tidak dapat mengubahnya sendiri).
+settings.assoc.explorer	Explorer
+settings.assoc.thumbnail	Tampilkan miniatur
+settings.assoc.preview	Tampilkan di panel pratinjau
+settings.assoc.formats	Format berkas dan ekstensi
+settings.assoc.other	dimiliki program lain
+settings.assoc.windows-only	Halaman ini untuk Windows.
+settings.assoc.docx	Dokumen (format Word)
+settings.assoc.odt	Dokumen (OpenDocument)
+settings.assoc.rtf	Teks kaya
+settings.assoc.markdown	Markdown
+settings.assoc.text	Teks
+settings.assoc.xlsx	Lembar kerja (format Excel)
+settings.assoc.ods	Lembar kerja (OpenDocument)
+settings.assoc.csv	CSV, TSV
+settings.assoc.pptx	Presentasi (format PowerPoint)
+settings.assoc.odp	Presentasi (OpenDocument)
+settings.assoc.pdf	PDF
+settings.assoc.xps	XPS
+settings.assoc.ofd	OFD
+settings.assoc.xdw	DocuWorks
+settings.assoc.table-note	Untuk setiap format, pilih apakah ibisOffice tercantum di "Buka dengan" pada Explorer, dan apakah miniatur serta panel pratinjau menampilkan hasil gambar ibisOffice. Perubahan langsung berlaku. Aplikasi yang membuka berkas dengan klik ganda (aplikasi default) dipilih di pengaturan Windows.
+settings.assoc.col-format	Format
+settings.assoc.col-open	Buka dengan
+settings.assoc.col-thumbnail	Miniatur
+settings.assoc.col-preview	Pratinjau
+settings.assoc.all	Semua
+settings.assoc.footnote	* Miniatur dan pratinjau dari aplikasi lain (misalnya Microsoft Office) sudah terdaftar, sehingga secara default dinonaktifkan. Mengaktifkannya akan menggantinya dengan milik ibisOffice; menonaktifkannya akan mengembalikan milik aplikasi lain.
+settings.assoc.aria-open	Tampilkan ibisOffice di "Buka dengan" untuk {format}
+settings.assoc.aria-thumbnail	Miniatur {format}
+settings.assoc.aria-preview	Pratinjau {format}
+settings.assoc.aria-all-open	Tampilkan ibisOffice di "Buka dengan" untuk semua format
+settings.assoc.aria-all-thumbnail	Miniatur semua format
+settings.assoc.aria-all-preview	Pratinjau semua format
+settings.assoc.mac-note	Anda dapat menjadikan ibisOffice sebagai aplikasi default untuk membuka format yang tercantum di sini dari Finder. macOS akan meminta konfirmasi. Untuk mengembalikannya, pilih berkas di Finder, pilih Dapatkan Info, lalu pilih kembali aplikasinya di "Buka dengan".
+settings.assoc.mac-old-os	Di Mac ini (macOS 11), aplikasi tidak dapat mengubah aplikasi default. Ubah dari Finder: Dapatkan Info, "Buka dengan".
+settings.assoc.mac-current	Default:
+settings.assoc.mac-none	Default: tidak ada
+settings.assoc.mac-set-default	Jadikan ibisOffice sebagai default
+settings.assoc.mac-restore	Kembalikan
+settings.assoc.android-note	Di Android, sistem memutuskan aplikasi yang membuka suatu format. Format yang ibisOffice jadikan default dibatalkan di layar ini ("Buka secara default").
+settings.assoc.android-open	Buka pengaturan "Buka secara default"
+shell.ai.settings.connections	Koneksi AI
+shell.ai.settings.add	Tambahkan
+shell.ai.settings.empty	Tidak ada koneksi AI. Tambahkan satu untuk menggunakan Asisten AI.
+shell.ai.table.name	Nama
+shell.ai.table.service	Layanan
+shell.ai.table.status	Status
+shell.ai.table.delete	Hapus
+shell.ai.status.connected	Terhubung
+shell.ai.status.untested	Belum diuji
+shell.ai.status.failed	Galat koneksi
+shell.ai.status.no-variable	Tidak ada variabel
+shell.ai.service.openai	OpenAI
+shell.ai.service.claude	Claude
+shell.ai.service.gemini	Gemini
+shell.ai.service.compat	Kompatibel dengan OpenAI
+shell.ai.service.env	Baca dari variabel lingkungan
+shell.ai.apply.heading	Saat AI mengubah teks
+shell.ai.send.heading	Kirim
+shell.ai.apply.ask	Tampilkan perubahan dan tekan Terapkan
+shell.ai.apply.auto	Terapkan tanpa bertanya
+shell.ai.log.heading	Log pengiriman
+shell.ai.log.record	Catat log pengiriman
+shell.ai.log.open	Buka log
+shell.ai.log.folder-mac	Tampilkan di Finder
+shell.ai.log.folder-windows	Tampilkan di File Explorer
+shell.ai.log.folder-other	Buka folder
+shell.ai.log.delete	Hapus log
+shell.ai.log.note	Hanya disimpan waktu, tujuan, jumlah karakter, dan rentang yang dikirim. Isi dokumen dan kuncinya tidak disimpan.
+shell.ai.log.delete.title	Hapus log pengiriman
+shell.ai.log.delete.question	Hapus log pengiriman?
+shell.ai.log.delete.files	Berkas log: {count}, {size}
+shell.ai.log.delete.warning	Tindakan ini tidak dapat dibatalkan.
+shell.ai.delete.title	Hapus koneksi AI
+shell.ai.delete.message	Hapus "{name}"? Kunci yang tersimpan untuknya juga akan dihapus.
+shell.ai.dialog.title	Edit koneksi AI
+shell.ai.dialog.service	Layanan
+shell.ai.dialog.env	Variabel
+shell.ai.dialog.name	Nama
+shell.ai.dialog.url	URL
+shell.ai.dialog.key	Kunci API
+shell.ai.dialog.model	Model
+shell.ai.dialog.model-candidates	Pilihan model
+shell.ai.dialog.model-choose	Pilih dari daftar
+shell.ai.dialog.test	Uji koneksi
+shell.ai.dialog.save	Simpan
+shell.ai.dialog.key-session	Kunci tidak dapat disimpan di PC ini, jadi hanya diingat sampai aplikasi ditutup.
+shell.ai.dialog.key-lost	Kunci yang tersimpan tidak dapat dibuka (file segelnya hilang atau diubah). Masukkan kunci lagi.
+shell.ai.dialog.key-unset	Kunci belum diatur. Masukkan kunci.
+shell.ai.dialog.key-optional	Kunci boleh dikosongkan.
+shell.ai.dialog.key-env-set	{name} sudah diatur (nilainya tidak ditampilkan)
+shell.ai.dialog.key-env-unset	{name} belum diatur
+shell.ai.url-note	Di PC ini hanya https:// atau http://localhost yang dapat digunakan.
+shell.ai.url-note.private	Ini adalah alamat di jaringan privat. Periksa ke mana data dikirim.
+shell.ai.url-error.empty	Masukkan URL.
+shell.ai.url-error.scheme	URL harus diawali dengan https://.
+shell.ai.url-error.no-host	URL tidak memiliki tujuan.
+shell.ai.url-error.credentials	URL dengan nama pengguna atau kata sandi tidak dapat digunakan.
+shell.ai.url-error.plain-http	http:// hanya dapat digunakan untuk tujuan di PC ini (localhost).
+shell.ai.url-error.malformed	URL tidak tersusun dengan benar.
+shell.ai.test.title	Uji koneksi
+shell.ai.test.running	Memeriksa koneksi...
+shell.ai.test.ok	Terhubung ({model}, {millis} md)
+shell.ai.test.ok-no-model	Terhubung ({millis} md)
+shell.ai.test.ok-models	Terhubung ({count} model, {millis} md)
+shell.ai.test.ok-unlisted	Terhubung ({model}, {millis} md). Model tidak ada dalam daftar layanan.
+shell.ai.save.question	Ada galat koneksi. Tetap simpan?
+shell.ai.error.detail	Rincian: {detail}
+shell.ai.error.key	Tidak dapat terhubung. Kunci API tampaknya salah.
+shell.ai.error.key-lost	Kunci yang tersimpan tidak dapat dibuka. Masukkan kunci lagi di pengaturan koneksi.
+shell.ai.error.key-unset	Kunci belum diatur. Masukkan kunci di pengaturan koneksi.
+shell.ai.error.unreachable	Tidak dapat terhubung. Tujuan tidak dapat dijangkau.
+shell.ai.error.timeout	Tidak dapat terhubung. Tidak ada jawaban.
+shell.ai.error.tls	Tidak dapat terhubung. Koneksi aman tidak dapat dibuat.
+shell.ai.error.network	Tidak dapat terhubung.
+shell.ai.error.not-found	Tidak dapat terhubung. Tujuan atau nama model tidak ditemukan.
+shell.ai.error.model-not-found	Tidak dapat terhubung. Model tidak ditemukan. Pilih salah satu dari daftar model layanan.
+shell.ai.error.model-not-found-detail	{model}: layanan memiliki {models}
+shell.ai.error.model-unusable	Model ini tidak dapat digunakan. Pilih model lain.
+shell.ai.error.rate-limit	Tidak dapat terhubung. Terlalu banyak permintaan. Coba lagi nanti.
+shell.ai.error.busy	Tidak dapat terhubung. Layanan sedang sibuk. Tunggu sebentar, atau pilih model lain.
+shell.ai.error.server	Tidak dapat terhubung. Layanan mengalami galat.
+shell.ai.error.redirect	Tidak dapat terhubung. Pengalihan ke tempat lain tidak diterima.
+shell.ai.error.other	Tidak dapat terhubung.
+shell.ai.error.address	Tidak dapat terhubung. Alamat tidak dapat digunakan.
+shell.ai.error.no-variable	Tidak dapat terhubung. Variabel lingkungan belum diatur.
+shell.ai.error.code	 ({code})
+xlsx.refresh-sbom-review	Segarkan tinjauan kerentanan…
+xlsx.refresh-sbom-review-failed	Tidak dapat menyegarkan tinjauan kerentanan: {error}
+xlsx.show-sbom-actions	Tampilkan temuan yang perlu tindakan…
+xlsx.show-sbom-actions-failed	Tidak dapat membuka antrean tindakan kerentanan: {error}
+sidebar.ai-assistant	Asisten AI
+shell.ai.title-button	Asisten AI
+shell.ai.panel.empty-title	Untuk menggunakan Asisten AI
+shell.ai.panel.empty-note	Tambahkan koneksi AI.
+shell.ai.panel.connect	Pengaturan koneksi
+shell.ai.panel.connection-settings	Pengaturan koneksi
+shell.ai.panel.empty-chat	Ketik pesan.
+shell.ai.panel.placeholder	Ketik apa yang ingin Anda minta dilakukan AI
+shell.ai.panel.send-key	{keys} untuk mengirim
+shell.ai.panel.newline-key	{keys} untuk baris baru
+shell.ai.panel.model-loading	Membaca model…
+shell.ai.panel.model-other	Ketik nama model lain…
+shell.ai.panel.model-placeholder	Nama model, lalu Enter
+shell.ai.panel.model-list-failed	Daftar model layanan tidak dapat dibaca: ini model yang umum, atau ketik nama lain.
+shell.ai.panel.send	Kirim
+shell.ai.dialog.key-show	Tampilkan kunci
+shell.ai.dialog.key-hide	Sembunyikan kunci
+shell.ai.panel.waiting	...
+shell.ai.panel.retry	Coba lagi
+shell.ai.panel.stop	Berhenti
+shell.ai.error.too-long	Tidak dapat mengirim. Data yang dikirim terlalu banyak. Persempit rentang.
+shell.ai.error.too-long-detail	{characters} karakter (batasnya {limit})
+shell.ai.error.service	Layanan AI mengembalikan galat.
+shell.ai.note.applied	Diterapkan: {tool}
+shell.ai.note.read	Dibaca: {what}
+shell.ai.note.working	Membaca dokumen...
+shell.ai.proposal.title	Perubahan yang diusulkan ({count})
+shell.ai.proposal.apply	Terapkan
+shell.ai.proposal.reject	Buang
+shell.ai.proposal.undo-note	Setelah diterapkan, Batalkan akan mengembalikannya.
+shell.ai.error.tool-limit	Dihentikan: AI mencapai batas putaran alat.
+shell.ai.error.tool-limit-detail	Hingga {rounds} putaran
+shell.ai.proposal.now	Sekarang: {value}
+shell.ai.web-unavailable	Asisten AI tidak tersedia di versi browser.
+shell.ai.service.bedrock	Amazon Bedrock
+shell.ai.dialog.region	Wilayah
+shell.ai.dialog.aws-note	Kredensial AWS dibaca saat koneksi digunakan, dari lingkungan (AWS_ACCESS_KEY_ID dan sejenisnya), profil (AWS_PROFILE), atau masuk dengan aws sso login. Kredensial tidak disimpan.
+shell.ai.error.aws-credentials	Tidak dapat terhubung. Kredensial AWS tidak ditemukan.
+shell.ai.error.aws-sso-login	Tidak dapat terhubung. Masuk ke AWS (aws sso login).
+shell.ai.error.no-model	Tidak dapat terhubung. Masukkan model.
+settings.xml-views	Definisi tampilan XML
+settings.xml-views.note	Tambahkan berkas .view.json ke folder ini, lalu buka kembali XML untuk menerapkan definisi yang cocok.
+settings.xml-views.open	Buka Folder Definisi Tampilan
+settings.xml-views.unavailable	Folder data aplikasi tidak tersedia.
+settings.xml-views.failure	Tidak dapat membuka folder definisi tampilan ({error})
+xml-preview.definition-conflict	Definisi tampilan XML bersama bertentangan ({files}). Hapus definisi tambahan dari folder bersama, lalu buka kembali XML.
+xml-preview.title	Pratinjau XML
+xml-preview.read-only	Pratinjau hanya baca
+xml-preview.close	Tutup
+shell.ai.panel.no-variable	{label} (tanpa variabel)
+shell.ai.dialog.format	Format API
+shell.ai.dialog.effort	Upaya penalaran
+shell.ai.format.auto	Otomatis
+shell.ai.format.chat	Chat Completions
+shell.ai.format.responses	Responses
+shell.ai.effort.none	Tidak ditentukan
+settings.assoc.linux-note	Membuat berkas dengan format yang dicentang terbuka dengan ibisOffice. Berkas ibisoffice.desktop ditulis di ~/.local/share/applications dan asosiasi tambahan di ~/.config/mimeapps.list (aplikasi default tidak diubah; menghapus centang akan mengeluarkan ibisOffice dari jenis itu; pengaturan program lain tidak disentuh).
+settings.assoc.file-manager	Pengelola berkas
+settings.assoc.thumbnail-linux	Tampilkan miniatur ibisOffice di pengelola berkas
+settings.assoc.thumbnail-linux-note	Menulis ibisoffice.thumbnailer di ~/.local/share/thumbnailers (dibaca oleh Files, Nautilus, Nemo, Thunar, dan lainnya). Miniatur adalah gambar halaman pertama.
+settings.assoc.linux-failure	Tidak dapat menulis asosiasi ({error})
+settings.assoc.footnote-linux	* Thumbnailer aplikasi lain (misalnya LibreOffice) sudah menggambar format ini, sehingga miniaturnya dinonaktifkan secara default. Mengaktifkannya akan menaruh thumbnailer ibisOffice di ~/.local/share/thumbnailers, yang dibaca lebih dulu; menonaktifkannya akan mengembalikan milik aplikasi lain.
+settings.region	Pengaturan regional (membaca angka dan tanggal)
+settings.region.system	Gunakan Pengaturan Sistem
+settings.region.note	Pemisah desimal dan ribuan serta urutan tanggal, untuk teks yang dibaca sebagai angka atau tanggal (teks yang diketik, CSV, VALUE, DATEVALUE, dan sejenisnya). Seperti Excel, secara default mengikuti pengaturan regional komputer.
+settings.touch-mode	Operasi sentuh
+settings.touch-mode.auto	Otomatis (sekarang: {now})
+settings.touch-mode.touch	Sentuh
+settings.touch-mode.mouse	Mouse
+settings.touch-mode.now-touch	sentuh
+settings.touch-mode.now-mouse	mouse
+settings.touch-mode.note	Apakah tombol dan bilah dibuat untuk jari atau mouse. Otomatis mengikuti perangkat (ponsel atau tablet, pointer utama browser, mode tablet Windows) dan yang terakhir digunakan: jari akan mengubahnya ke sentuh setelah diangkat, mouse akan mengembalikannya. Sentuh atau Mouse menetapkannya tetap.
+shell.ai.error.host-disabled	Tidak dapat terhubung. Administrator Anda belum mengizinkan AI.
+shell.ai.error.host-unauthorized	Tidak dapat terhubung. Anda tidak diizinkan menggunakan AI.
+shell.ai.host-managed	Administrator Anda menentukan apakah Asisten AI dapat digunakan.
+shell.ai.panel.host-label	AI
+jtd.error.no-body	Tidak ditemukan teks isi Ichitaro (dokumen mungkin hanya berisi gambar, atau berbentuk yang tidak didukung).
+jtd.error.not-container	Ini bukan berkas Ichitaro.
+pdf.page-error	Halaman ini tidak dapat ditampilkan.
+pdf.error.page-panic	Terjadi masalah tak terduga saat membaca halaman.
+image.out-of-memory	Memori tidak cukup
+file.save-extension-not-written	Menyimpan sebagai .{ext} tidak didukung. Simpan dalam format lain (misalnya .docx).
+shell.save-loss.title	Konfirmasi penyimpanan
+shell.save-loss.message	File .{ext} tidak mempertahankan: {list}. Tetap simpan sebagai .{ext}?
+shell.save-loss.continue	Lanjutkan
+pdf.copy-not-allowed	PDF ini tidak mengizinkan penyalinan (buka dengan kata sandi pemilik untuk menyalin).
+pdf.print-not-allowed	PDF ini tidak mengizinkan pencetakan (buka dengan kata sandi pemilik untuk mencetak).
+_shell.odf-protected-unsupported	Berkas OpenDocument yang dilindungi kata sandi tidak didukung.
+_shell.hwp-protected-unsupported	Berkas HWP 5.0 terenkripsi, khusus distribusi, atau berpelindung DRM tidak didukung.
+_shell.ppt-protected	Presentasi PowerPoint 97-2003 (.ppt) ini dilindungi kata sandi.
+_shell.xls-protected	Buku kerja Excel 97-2003 (.xls) ini dilindungi kata sandi.
+_shell.encryption-unsupported	Enkripsi berkas ini ({what}) tidak didukung.
+_shell.encryption-damaged	Berkas terenkripsi tidak dapat dibaca ({what}).
+settings.momentum	Coasting and bounce (for tuning)
+settings.momentum.note	The numbers of the movement after a flick and of the bounce at an end (a temporary setting for tuning; it is removed when the tuning is done). They take effect at once.
+settings.momentum.rubber-band	Rubber band coefficient (pull past an end)
+settings.momentum.deceleration	Deceleration (left per millisecond; smaller stops sooner)
+settings.momentum.fling-speed	Fastest fling (px/s)
+settings.momentum.cap-time	Time to slow to the fastest (s)
+settings.momentum.boost-ratio	Share of the fastest that arms the boost
+settings.momentum.boost-factor	Factor of the fastest for a boosted fling
+settings.momentum.spring-period	Period of the spring back (s)
+settings.momentum.reset	Reset to the defaults
+settings.momentum.release-limit	Limit of the speed at release (times the fastest)
+_shell.left-to-right-text-direction	Arah Teks Kiri-ke-Kanan
+_shell.right-to-left-text-direction	Arah Teks Kanan-ke-Kiri
+toolbar.customize.set.reading-order	Urutan baca (kiri ke kanan, kanan ke kiri)
+shell.ai.verb.set	Diubah: {object}
+shell.ai.verb.insert	Disisipkan: {object}
+shell.ai.verb.delete	Dihapus: {object}
+shell.ai.verb.add	Ditambahkan: {object}
+shell.ai.verb.copy	Disalin: {object}
+shell.ai.verb.move	Dipindahkan: {object}
+shell.ai.verb.replace	Diganti: {object}
+shell.ai.verb.show	Ditampilkan: {object}
+shell.ai.verb.hide	Disembunyikan: {object}
+shell.ai.verb.merge	Digabungkan: {object}
+shell.ai.verb.apply	Diterapkan: {object}
+shell.ai.object.sheet	lembar
+shell.ai.object.cells	sel
+shell.ai.object.text	teks
+shell.ai.object.comment	komentar
+shell.ai.object.chart	bagan
+shell.ai.object.table	tabel
+shell.ai.object.slide	slide
+shell.ai.object.shape	bentuk
+shell.ai.object.rows	baris
+shell.ai.object.columns	kolom
+shell.ai.object.table_cell	sel tabel
+shell.ai.object.document_properties	properti dokumen
+shell.ai.object.picture	gambar
+shell.ai.object.format	pemformatan
+shell.ai.object.page_setup	pengaturan halaman
+shell.ai.object.name	nama
+shell.ai.object.hyperlink	hyperlink
+shell.ai.object.conditional_format	pemformatan bersyarat
+shell.ai.object.animation	animasi
+shell.ai.object.header_footer	header atau footer
+shell.ai.object.text_box	kotak teks
+shell.ai.object.watermark	watermark
+shell.ai.object.validation	validasi data
+shell.ai.object.transition	transisi
+shell.ai.object.notes	catatan
+shell.ai.object.line	garis
+shell.ai.object.fill	isian
+shell.ai.object.sql_query	kueri SQL
+shell.ai.did.other	Dokumen diubah
+shell.ai.panel.to-bottom	Ke pesan terbaru
+shell.ai.doing.set	Mengubah: {object}
+shell.ai.doing.insert	Menyisipkan: {object}
+shell.ai.doing.delete	Menghapus: {object}
+shell.ai.doing.add	Menambahkan: {object}
+shell.ai.doing.copy	Menyalin: {object}
+shell.ai.doing.move	Memindahkan: {object}
+shell.ai.doing.replace	Mengganti: {object}
+shell.ai.doing.show	Menampilkan: {object}
+shell.ai.doing.hide	Menyembunyikan: {object}
+shell.ai.doing.merge	Menggabungkan: {object}
+shell.ai.doing.apply	Menerapkan: {object}
+shell.ai.doing.read	Membaca: {object}
+shell.ai.doing.other	Memproses dokumen
+shell.ai.progress.n	Memproses {n}…

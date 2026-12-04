@@ -10,7 +10,7 @@
 use std::collections::HashMap;
 use std::fmt::Write;
 
-use roxmltree::{Document, Node};
+use roxmltree::Node;
 
 const CHART: &str = "urn:oasis:names:tc:opendocument:xmlns:chart:1.0";
 const OFFICE: &str = "urn:oasis:names:tc:opendocument:xmlns:office:1.0";
@@ -28,6 +28,9 @@ fn styles_of(root: Node) -> HashMap<String, Props> {
         for st in holder.children().filter(|c| c.is_element() && c.tag_name().name() == "style") {
             let Some(name) = st.attribute((STYLE, "name")) else { continue };
             let entry = styles.entry(name.to_string()).or_default();
+            if let Some(d) = st.attribute((STYLE, "data-style-name")) {
+                entry.insert("data-style-name".to_string(), d.to_string());
+            }
             for props in st.children().filter(|c| c.is_element()) {
                 for a in props.attributes() {
                     entry.insert(a.name().to_string(), a.value().to_string());
@@ -36,6 +39,13 @@ fn styles_of(root: Node) -> HashMap<String, Props> {
         }
     }
     styles
+}
+
+/// The number format code of the data style `name` of the document's automatic styles (`number:number-style`, `percentage-style`...), `None` for General.
+fn data_code(root: Node, name: &str) -> Option<String> {
+    let holder = root.children().find(|c| c.is_element() && c.tag_name().name() == "automatic-styles")?;
+    let style = holder.children().find(|s| s.is_element() && s.tag_name().namespace() == Some("urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0") && s.attribute((STYLE, "name")) == Some(name))?;
+    crate::ods::number_code(style, &HashMap::new()).filter(|code| code != "General")
 }
 
 /// A length in points ("0.13889in", "10pt", "0.5cm").
@@ -140,7 +150,7 @@ fn span(xml: &str, from: usize, open: &str, close: &str) -> Option<(usize, usize
 
 /// `xml` (a chart part made by the `.ods` chart writer) with the formatting of the chart whose `content.xml` is `content`.
 pub(crate) fn style_chart(xml: String, content: &str, reversed: bool) -> String {
-    let Ok(doc) = Document::parse_with_options(content, roxmltree::ParsingOptions { allow_dtd: true, ..Default::default() }) else { return xml };
+    let Some(doc) = crate::parse_lenient(content, true) else { return xml };
     let root = doc.root_element();
     let styles = styles_of(root);
     let empty = Props::new();
@@ -256,8 +266,25 @@ pub(crate) fn style_chart(xml: String, content: &str, reversed: bool) -> String 
             let val = u8::from(number == "value" || number == "value-and-percentage");
             let pct = u8::from(number == "percentage" || number == "value-and-percentage");
             let points = point_labels(*s, chart_el, &styles);
+            // `chart:data-label-text="true"` shows the category name; a solid fill of the label's style is the box behind it; the label
+            // at `chart:label-position="outside"` of a pie is outside its slice (`c:dLblPos outEnd`).
+            let cat = u8::from(sm.get("data-label-text").is_some_and(|v| v == "true"));
+            let boxed = if lm.get("fill").is_some_and(|f| f == "solid") && lm.get("fill-color").and_then(|c| rgb(c)).is_some() {
+                format!(r#"<c:spPr>{}<a:ln><a:noFill/></a:ln></c:spPr>"#, sp_pr(lm).trim_start_matches("<c:spPr>").split("<a:ln").next().unwrap_or_default())
+            } else {
+                "<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>".to_string()
+            };
+            // The labels' number format (`style:data-style-name` of the series' style, when it is not linked to the source: `chart:link-data-style-to-source` false): `c:numFmt`. In a label
+            // that shows a percentage it is the percentage's (`0.0%`), the value keeps the source's format (Excel's reading of the one `c:numFmt`; GitHub issue #249).
+            let num_fmt = sm
+                .get("data-style-name")
+                .filter(|_| sm.get("link-data-style-to-source").map(String::as_str) == Some("false"))
+                .and_then(|name| data_code(root, name))
+                .map(|code| format!(r#"<c:numFmt formatCode="{}" sourceLinked="0"/>"#, code.replace('&', "&amp;").replace('"', "&quot;").replace('<', "&lt;")))
+                .unwrap_or_default();
+            let position = if sm.get("label-position").is_some_and(|v| v == "outside") && xml.contains("<c:pieChart>") { r#"<c:dLblPos val="outEnd"/>"# } else { "" };
             let d = format!(
-                r#"<c:dLbls>{points}<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>{}<c:showLegendKey val="0"/><c:showVal val="{val}"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="{pct}"/><c:showBubbleSize val="0"/></c:dLbls>"#,
+                r#"<c:dLbls>{points}{num_fmt}{boxed}{}{position}<c:showLegendKey val="0"/><c:showVal val="{val}"/><c:showCatName val="{cat}"/><c:showSerName val="0"/><c:showPercent val="{pct}"/><c:showBubbleSize val="0"/></c:dLbls>"#,
                 tx_pr(lm)
             );
             for marker in ["<c:cat>", "<c:xVal>", "<c:val>"] {
@@ -406,8 +433,9 @@ fn view_raw(transform: &str) -> (f64, f64) {
 /// become `c:view3D`, `c:bar3DChart` and so on. Excel reads `dr3d:transform` as PowerPoint does (measured with `toxlsx` on a clustered
 /// 3-D column chart: the matrix gives rotX 0.906 and rotY 18.997 before the base of 10 and 25 degrees, and Excel wrote rotX 10, rotY 43,
 /// rAngAx 1, shape box, clustered, the same as `view_angles` and `three_d`).
+#[allow(dead_code)] // The 3-D chart's conversion is written and measured but no writer calls it yet.
 pub(crate) fn three_d_chart(xml: String, content: &str) -> String {
-    let Ok(doc) = Document::parse_with_options(content, roxmltree::ParsingOptions { allow_dtd: true, ..Default::default() }) else { return xml };
+    let Some(doc) = crate::parse_lenient(content, true) else { return xml };
     let root = doc.root_element();
     let styles = styles_of(root);
     let Some(chart_el) = root.descendants().find(|n| n.is_element() && n.tag_name().namespace() == Some(CHART) && n.tag_name().name() == "chart") else { return xml };

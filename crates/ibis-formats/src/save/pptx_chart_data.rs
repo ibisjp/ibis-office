@@ -345,7 +345,7 @@ fn chart_from_cells(chart: &Chart, workbook: &Presentation, refs: &[SeriesRefs],
         } else if series.name.is_empty() {
             // A series with no name formula owns a literal chart name. Keep it
             // when refreshing cell values, including names edited in the UI.
-            series.name = if crate::english_names() { format!("Series{}", i + 1) } else { format!("系列{}", i + 1) }; // i18n-ok（文書に保存する名前）
+            series.name = crate::series_name(i + 1); // i18n-ok（文書に保存する名前）
         }
         if let Some(cells) = r.categories.as_deref().and_then(|f| cells(workbook, f)) {
             if is_scatter {

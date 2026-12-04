@@ -11,10 +11,10 @@
 use gpui_kit::component::input::InputState;
 use gpui_kit::*;
 use ibis_doc_model::{AutoShape, Color, EmuRect, Fill, Geometry, Insets, Rgb, Shadow, Shape, ShapeId, ShapeKind, TextBody, TextStyle};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::scenario::Scenario;
 
-type Open = fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>);
+type Open = fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>);
 
 /// One attribute of a panel: the field that edits it, the text to type, the value that text means, and how to read it from a shape.
 struct Attribute {
@@ -30,7 +30,7 @@ struct Case {
     name: &'static str,
     open: Open,
     apply: Open,
-    fields: fn(&SlideEditor) -> Vec<Entity<InputState>>,
+    fields: fn(&BaseEditor) -> Vec<Entity<InputState>>,
     attributes: &'static [Attribute],
 }
 

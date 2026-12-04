@@ -9,65 +9,6 @@ use std::cell::RefCell;
 
 use crate::settings;
 
-/// The commands to choose from (menu item ids, each with a label of its own id in the language files).
-pub(crate) const CANDIDATES: &[&str] = &[
-    "file.open",
-    "file.save",
-    "file.save-as",
-    "file.print",
-    "file.export.pdf",
-    "edit.cut",
-    "edit.copy",
-    "edit.paste",
-    "edit.paste-plain",
-    "edit.select-all",
-    "edit.find-replace",
-    "format.clear",
-    "view.zoom-in",
-    "view.zoom-out",
-    "insert.link",
-    "insert.comment",
-    "xlsx.insert-row-above",
-    "xlsx.delete-row",
-    "xlsx.insert-table",
-    "xlsx.insert-picture",
-    "xlsx.pivot-insert",
-    "xlsx.insert-slicer",
-    "xlsx.fill-down",
-    "xlsx.freeze",
-    "xlsx.gridlines",
-    "xlsx.zoom-selection",
-    "xlsx.copy-as-picture",
-    "xlsx.ink",
-    "xlsx.sort",
-    "xlsx.sort-descending",
-    "xlsx.filter",
-    "xlsx.calculate-now",
-    "xlsx.custom-views",
-    "xlsx.solver",
-    "xlsx.forecast-sheet",
-    "xlsx.validation",
-    "docx.track.record",
-    "docx.track.accept",
-    "docx.track.reject",
-    "review.accessibility-check",
-    "docx.read-aloud",
-    "docx.inspect-document",
-    "review.compatibility-check",
-    "docx.print-settings",
-    "docx.file.convert-format",
-    "pptx.new-slide",
-    "pptx.duplicate-slide",
-    "pptx.delete-slide",
-    "pptx.selection-pane",
-    "pptx.reading-order",
-    "review.accessibility-check",
-    "pptx.inspect-document",
-    "pptx.3d-model",
-    "pptx.record-preview",
-    "pptx.screen-reader",
-];
-
 const KEY: &str = "app.quick-access-toolbar";
 
 thread_local! {
@@ -84,7 +25,7 @@ pub fn commands() -> Vec<String> {
 }
 
 /// The commands chosen replaced (kept).
-pub(crate) fn set(ids: &[String]) {
+pub fn set(ids: &[String]) {
     settings::set(KEY, &ids.join(","));
     CACHE.with(|c| *c.borrow_mut() = Some(ids.to_vec()));
 }
@@ -114,7 +55,7 @@ pub fn move_to(from: usize, to: usize) -> bool {
 }
 
 /// A command added at the end of the row (nothing when it is in it already). Whether it was added.
-pub(crate) fn add(id: &str) -> bool {
+pub fn add(id: &str) -> bool {
     let mut ids = commands();
     if ids.iter().any(|i| i == id) {
         return false;
@@ -125,7 +66,7 @@ pub(crate) fn add(id: &str) -> bool {
 }
 
 /// A command taken out of the row. Whether it was in it.
-pub(crate) fn remove(id: &str) -> bool {
+pub fn remove(id: &str) -> bool {
     let mut ids = commands();
     let Some(at) = ids.iter().position(|i| i == id) else { return false };
     ids.remove(at);

@@ -12,7 +12,7 @@ use ibis_doc_model::{Command, Presentation, ShapeKind, TextBody};
 
 use crate::find::{replacement, Match};
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 pub struct SpellPanel {
@@ -81,7 +81,7 @@ pub fn scan(presentation: &Presentation, ignored: &HashSet<String>, language: Op
     found
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// ツール > スペル > スペルチェック…: the panel, at the first word.
     pub fn open_spelling(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);

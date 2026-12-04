@@ -35,7 +35,21 @@ impl FlowPos {
     pub fn new(para: u32, offset: usize) -> Self {
         Self { para, offset }
     }
+
+    /// The name of the shape anchored here in the shell's selection (`shape_edit.selection`, the one state of which shapes are selected
+    /// on all three screens, K0141): the paragraph and the offset, with the top bit set so that it never equals the id of a shape of a
+    /// slide or a sheet.
+    pub fn as_shape_id(self) -> crate::model::ShapeId {
+        crate::model::ShapeId(FLOW_SHAPE_TAG | ((self.para as u64) << 32) | (self.offset as u64 & 0xFFFF_FFFF))
+    }
+
+    /// The place a selection's name (`as_shape_id`) stands for, `None` for the id of a slide's or a sheet's shape.
+    pub fn from_shape_id(id: crate::model::ShapeId) -> Option<Self> {
+        (id.0 & FLOW_SHAPE_TAG != 0).then(|| Self { para: ((id.0 >> 32) & 0x7FFF_FFFF) as u32, offset: (id.0 & 0xFFFF_FFFF) as usize })
+    }
 }
+
+const FLOW_SHAPE_TAG: u64 = 1 << 63;
 
 /// A list of blocks of a document: the body, the header, the footer or a
 /// table cell's.
@@ -347,6 +361,7 @@ const KANA_TABLE: &[(char, &str)] = &[
 ];
 
 fn to_half_width(t: &str) -> String {
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut out = String::with_capacity(t.len());
     for ch in t.chars() {
         let c = ch as u32;
@@ -367,6 +382,7 @@ fn to_half_width(t: &str) -> String {
 
 fn to_full_width(t: &str) -> String {
     let chars: Vec<char> = t.chars().collect();
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut out = String::with_capacity(t.len() * 3);
     let mut i = 0;
     while i < chars.len() {
@@ -396,6 +412,7 @@ fn to_full_width(t: &str) -> String {
 
 fn to_katakana(t: &str) -> String {
     let chars: Vec<char> = t.chars().collect();
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut out = String::with_capacity(t.len() * 2);
     let mut i = 0;
     while i < chars.len() {
@@ -444,6 +461,7 @@ fn to_upper_case(t: &str) -> String {
 }
 
 fn to_toggle_case(t: &str) -> String {
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut out = String::with_capacity(t.len());
     for c in t.chars() {
         if c.is_uppercase() {
@@ -458,6 +476,7 @@ fn to_toggle_case(t: &str) -> String {
 }
 
 fn to_sentence_case(t: &str) -> String {
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut out = String::with_capacity(t.len());
     let mut capitalize_next = true;
     for c in t.chars() {
@@ -1007,6 +1026,11 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
     let styles = doc.styles.clone();
     match command {
         FlowCommand::ReplaceBlockRange { container, index, remove, blocks } => {
+            // The tables put in (a paste, a split, a change of a table) with the ones the place is in must stay within `MAX_TABLE_NESTING`.
+            let put_in = blocks_table_depth(&blocks, 0);
+            if put_in > 0 && container_table_depth(doc, container) + put_in > crate::MAX_TABLE_NESTING {
+                return Err(EditError::TooDeep);
+            }
             let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
             if index + remove > list.len() {
                 return Err(EditError::IndexOutOfRange);
@@ -1097,6 +1121,9 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                 return Err(EditError::IndexOutOfRange);
             }
             let (container, index, _, at, _) = ordered(doc, at, at)?;
+            if container_table_depth(doc, container) + 1 > crate::MAX_TABLE_NESTING {
+                return Err(EditError::TooDeep);
+            }
             let mut next = doc.new_id();
             let mut id = || {
                 next += 1;
@@ -1544,7 +1571,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             let Some(run) = p.runs.get_mut(i) else { return Err(EditError::IndexOutOfRange) };
             let FlowRunKind::Shape(shape) = &mut run.kind else { return Err(EditError::IndexOutOfRange) };
             let body = match &mut shape.kind {
-                crate::model::ShapeKind::Auto(a) => a.text.get_or_insert_with(Default::default),
+                crate::model::ShapeKind::Auto(a) => a.text.get_or_insert_with(crate::text::TextBody::in_a_shape),
                 crate::model::ShapeKind::TextBox(body) => body,
                 _ => return Err(EditError::IndexOutOfRange),
             };
@@ -1573,7 +1600,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             let Some(run) = p.runs.get_mut(i) else { return Err(EditError::IndexOutOfRange) };
             let FlowRunKind::Shape(shape) = &mut run.kind else { return Err(EditError::IndexOutOfRange) };
             let body = match &mut shape.kind {
-                crate::model::ShapeKind::Auto(a) => a.text.get_or_insert_with(Default::default),
+                crate::model::ShapeKind::Auto(a) => a.text.get_or_insert_with(crate::text::TextBody::in_a_shape),
                 crate::model::ShapeKind::TextBox(body) => body,
                 _ => return Err(EditError::IndexOutOfRange),
             };
@@ -3464,6 +3491,7 @@ pub fn with_section_break(doc: &FlowDocument, state: &mut SectionState, id: u32,
 /// The section paragraph `id` is in: the paragraph that ends it, or 0 for
 /// the last section.
 pub fn section_of(doc: &FlowDocument, id: u32) -> u32 {
+    // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
     fn contains(b: &Block, id: u32) -> bool {
         match b {
             Block::Paragraph(p) => p.id == id,
@@ -3513,6 +3541,7 @@ pub fn resolved_part(doc: &FlowDocument, section: u32, kind: crate::flow::PartKi
 }
 
 /// `blocks` with new ids from `next` on (a copy that is a list of its own).
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 pub fn renumbered(blocks: &[Block], next: &mut u32) -> Vec<Block> {
     blocks
         .iter()
@@ -4355,6 +4384,7 @@ fn edit_table(mut t: FlowTable, edit: TableEdit, next: &mut u32, styles: &FlowSt
             t.rows.push(new_row);
 
             if let Some(fit) = &mut t.autofit {
+                // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
                 let widths = vec![crate::flow::PreferredWidth::Auto; t.rows.last().unwrap().cells.len()];
                 fit.cells.push(widths);
             }
@@ -4527,6 +4557,7 @@ fn edit_table(mut t: FlowTable, edit: TableEdit, next: &mut u32, styles: &FlowSt
             if n == 0 {
                 return Err(EditError::IndexOutOfRange);
             }
+            // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
             let mut col_widths = vec![20 * 12700; n];
             for row in &t.rows {
                 let mut col = 0;
@@ -4811,6 +4842,7 @@ fn resolve_document(doc: &mut FlowDocument) {
 }
 
 /// Resolve every paragraph of `blocks` again (after the definitions changed).
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 fn resolve_all(blocks: &mut [Block], styles: &FlowStyles) {
     for b in blocks {
         match b {
@@ -4986,6 +5018,7 @@ impl FlowParagraph {
     /// Join neighbouring text runs of the same formatting, and drop empty
     /// ones (as the reader does).
     pub fn normalize(&mut self) {
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         let mut out: Vec<FlowRun> = Vec::with_capacity(self.runs.len());
         for run in self.runs.drain(..) {
             if let FlowRunKind::Text(t) = &run.kind {
@@ -5089,6 +5122,7 @@ impl FlowParagraph {
 
 /// The blocks of a list.
 pub fn blocks_mut(doc: &mut FlowDocument, container: Container) -> Option<&mut Vec<Block>> {
+    // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
     fn find(blocks: &mut [Block], table: u32, row: usize, cell: usize) -> Option<&mut Vec<Block>> {
         for b in blocks {
             if let Block::Table(t) = b {
@@ -5141,6 +5175,7 @@ pub fn blocks_mut(doc: &mut FlowDocument, container: Container) -> Option<&mut V
 
 /// The blocks of a list, to read.
 pub fn blocks(doc: &FlowDocument, container: Container) -> Option<&[Block]> {
+    // limit-ok: walks a document tree whose nest is kept by every reader and command (`MAX_TABLE_NESTING`, `valid_groups`)
     fn find(blocks: &[Block], table: u32, row: usize, cell: usize) -> Option<&[Block]> {
         for b in blocks {
             if let Block::Table(t) = b {
@@ -5235,7 +5270,45 @@ pub fn split_cell(doc: &FlowDocument, table: &crate::flow::FlowTable, row: usize
 }
 
 /// The list a paragraph (or table) is in, and its index there.
+/// How many tables the place `container` is inside (0 for the body, a header, a note; 1 in a cell of a table in the body ...), counted to `MAX_TABLE_NESTING` + 1.
+pub fn container_table_depth(doc: &FlowDocument, container: Container) -> usize {
+    let mut depth = 0;
+    let mut here = container;
+    while let Container::Cell { table, .. } = here {
+        depth += 1;
+        if depth > crate::MAX_TABLE_NESTING {
+            break;
+        }
+        match locate(doc, table) {
+            Some((outer, _)) => here = outer,
+            None => break,
+        }
+    }
+    depth
+}
+
+/// The depth of the tables in `blocks` (`level` the tables around them): 1 for a table of paragraphs, 2 for one with a table in a cell ..., counted to `MAX_TABLE_NESTING` + 1.
+pub fn blocks_table_depth(blocks: &[Block], level: usize) -> usize {
+    if level > crate::MAX_TABLE_NESTING {
+        return level;
+    }
+    let mut deepest = 0;
+    for block in blocks {
+        if let Block::Table(table) = block {
+            let mut inner = 0;
+            for row in &table.rows {
+                for cell in &row.cells {
+                    inner = inner.max(blocks_table_depth(&cell.blocks, level + 1));
+                }
+            }
+            deepest = deepest.max(1 + inner);
+        }
+    }
+    deepest
+}
+
 pub fn locate(doc: &FlowDocument, id: u32) -> Option<(Container, usize)> {
+    // limit-ok: walks a document tree whose nest is kept by every reader and command (`MAX_TABLE_NESTING`, `valid_groups`)
     fn find(blocks: &[Block], id: u32, here: Container) -> Option<(Container, usize)> {
         for (i, b) in blocks.iter().enumerate() {
             match b {
@@ -5715,11 +5788,6 @@ mod tests {
         assert!(entries_comb[0].text().contains("第一章 はじめに"));
         assert!(entries_comb[1].text().contains("特別コラム"));
 
-        // C. missing_toc_styles_for_levels
-        let missing = missing_toc_styles_for_levels(&doc.styles, vec![1, 2]);
-        assert_eq!(missing.len(), 2);
-        assert_eq!(missing[0].1.name, "toc 1");
-        assert_eq!(missing[1].1.name, "toc 2");
     }
 
     #[test]
@@ -7855,7 +7923,7 @@ pub fn insert_caption_detailed(
     format: CaptionNumberFormat,
     exclude_label: bool,
 ) -> Option<(Vec<FlowCommand>, String)> {
-    insert_caption_in_chapter(doc, after, label, text, format, exclude_label, None)
+    insert_caption_in_chapter(doc, after, label, text, format, exclude_label, None, &[])
 }
 
 /// [`insert_caption_detailed`] with the chapter number in the caption (章番号を含める): `chapter` is the heading level
@@ -7869,27 +7937,17 @@ pub fn insert_caption_in_chapter(
     format: CaptionNumberFormat,
     exclude_label: bool,
     chapter: Option<(u32, &str)>,
+    caption_styles: &[(String, crate::flow::FlowStyle)],
 ) -> Option<(Vec<FlowCommand>, String)> {
     let (container, index) = locate(doc, after)?;
     let mut commands = Vec::new();
-    // The caption style (図表番号), as Word defines it, when the document
-    // has none.
+    // The caption style (図表番号), when the document has none: what the caller gives (Word's definition, the data of `ibis_formats::builtin_styles::missing_caption_styles`).
     let mut styles = (*doc.styles).clone();
     if styles.paragraph_style_named("caption").is_none() {
-        let japanese = styles.default_paragraph.as_deref() == Some("a");
-        let mut style_id = "Caption".to_string();
-        while styles.styles.contains_key(&style_id) {
-            style_id.push('_');
+        for (id, style) in caption_styles {
+            styles.styles.insert(id.clone(), style.clone());
+            commands.push(FlowCommand::SetStyle { id: id.clone(), style: Some(style.clone()) });
         }
-        let run = if japanese {
-            RunFormat { bold: Some(true), ..RunFormat::default() }
-        } else {
-            RunFormat { italic: Some(true), size: Some(900), color: Some(crate::drawing::Rgb(0x44546A)), ..RunFormat::default() }
-        };
-        let para = crate::flow::ParaFormat { after: (!japanese).then_some(200 * 635), ..Default::default() };
-        let style = crate::flow::FlowStyle { kind: crate::flow::StyleKind::Paragraph, name: "caption".into(), based_on: styles.default_paragraph.clone(), para, run, next: styles.default_paragraph.clone(), auto_update: false, ui_priority: Some(35), quick: true, conditional: Vec::new(), num_id: None };
-        styles.styles.insert(style_id.clone(), style.clone());
-        commands.push(FlowCommand::SetStyle { id: style_id, style: Some(style) });
     }
     let styles = &styles;
     let id = doc.new_id();
@@ -8265,6 +8323,7 @@ pub enum Renumber {
 
 /// The paragraphs of the body (and its tables) in order.
 pub fn all_paragraphs(doc: &FlowDocument) -> Vec<&FlowParagraph> {
+    // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
     fn walk<'a>(blocks: &'a [Block], out: &mut Vec<&'a FlowParagraph>) {
         for b in blocks {
             match b {
@@ -8286,6 +8345,7 @@ pub fn all_paragraphs(doc: &FlowDocument) -> Vec<&FlowParagraph> {
 
 /// All paragraphs anywhere in the document (body, headers, footers, notes, comments).
 pub fn all_paragraphs_everywhere(doc: &FlowDocument) -> Vec<&FlowParagraph> {
+    // limit-ok: walks a document tree whose nest is kept by every reader and command (`MAX_TABLE_NESTING`, `valid_groups`)
     fn walk<'a>(blocks: &'a [Block], out: &mut Vec<&'a FlowParagraph>) {
         for b in blocks {
             match b {
@@ -8733,68 +8793,8 @@ pub fn resolve_paragraph_toc_level(
     None
 }
 
-/// The style a new header (or footer) takes (`header`, `footer`) when the
-/// document lacks it, as Word defines it: based on the normal style, with a
-/// centre tab and a right tab at the text area's middle and end (A4 with 1
-/// inch margins: 4513 and 9026 twips; in the Japanese template 4252 and 8504).
-pub fn missing_header_footer_style(styles: &crate::flow::FlowStyles, footer: bool) -> Option<(String, crate::flow::FlowStyle)> {
-    use crate::flow::{FlowStyle, ParaFormat, StyleKind, TabAlign, TabChange, TabStop};
-    let name = if footer { "footer" } else { "header" };
-    if styles.paragraph_style_named(name).is_some() {
-        return None;
-    }
-    let normal = styles.default_paragraph.clone();
-    let (center, right) = if normal.as_deref() == Some("a") { (4252, 8504) } else { (4513, 9026) };
-    let stop = |twips: i64, align| TabChange { position: twips * 635, stop: Some(TabStop { position: twips * 635, align, leader: crate::flow::TabLeader::None }) };
-    let mut id = if footer { "Footer".to_string() } else { "Header".to_string() };
-    while styles.styles.contains_key(&id) {
-        id.push('_');
-    }
-    let para = ParaFormat { tabs: vec![stop(center, TabAlign::Center), stop(right, TabAlign::Right)], ..ParaFormat::default() };
-    Some((id, FlowStyle { kind: StyleKind::Paragraph, name: name.to_string(), based_on: normal.clone(), next: normal, para, ..FlowStyle::default() }))
-}
-
-/// The styles a table of contents of given levels uses (`toc 1`
-/// …) that the document lacks.
-pub fn missing_toc_styles_for_levels(
-    styles: &crate::flow::FlowStyles,
-    levels: impl IntoIterator<Item = u32>,
-) -> Vec<(String, crate::flow::FlowStyle)> {
-    use crate::flow::{FlowStyle, ParaFormat, StyleKind};
-    let normal = styles.default_paragraph.clone();
-    let japanese = normal.as_deref() == Some("a");
-    let mut out = Vec::new();
-    let mut done = std::collections::HashSet::new();
-    for level in levels {
-        if !(1..=9).contains(&level) || !done.insert(level) {
-            continue;
-        }
-        let name = format!("toc {level}");
-        if styles.paragraph_style_named(&name).is_some() {
-            continue;
-        }
-        let mut id = format!("TOC{level}");
-        while styles.styles.contains_key(&id) {
-            id.push('_');
-        }
-        let step: i64 = if japanese { 210 } else { 220 };
-        let para = ParaFormat {
-            left: (level > 1).then(|| (level as i64 - 1) * step * 635),
-            after: (!japanese).then_some(100 * 635),
-            ..ParaFormat::default()
-        };
-        out.push((id, FlowStyle { kind: StyleKind::Paragraph, name, based_on: normal.clone(), next: normal.clone(), para, ui_priority: Some(39), ..FlowStyle::default() }));
-    }
-    out
-}
-
-/// The styles a table of contents of levels `from` to `to` uses (`toc 1`
-/// …) that the document lacks, as Word defines them: in a document from
-/// Word's Japanese template (its normal style `a`), each level indented one
-/// more character (10.5 pt); else 11 pt more, with 5 pt after.
-pub fn missing_toc_styles(styles: &crate::flow::FlowStyles, from: u32, to: u32) -> Vec<(String, crate::flow::FlowStyle)> {
-    missing_toc_styles_for_levels(styles, from.max(1)..=to.min(9))
-}
+// The styles of a new header and footer and of a table of contents, index and table of authorities (`header`, `toc 1`...) are Word's definitions, the data of `ibis_formats::builtin_styles`
+// (`missing_header_footer_styles`, `missing_toc_styles_for_levels`, ...): K0144.
 
 /// A table of contents' entries based on a [`TocInstruction`],
 /// with the pages `page_of` a paragraph is on; and the bookmarks
@@ -8949,25 +8949,7 @@ pub fn toc_caption_label(instruction: &str) -> Option<String> {
     None
 }
 
-/// A table of figures' missing style `table of figures`, when the document has none.
-pub fn missing_table_of_figures_style(styles: &crate::flow::FlowStyles) -> Option<(String, crate::flow::FlowStyle)> {
-    if styles.paragraph_style_named("table of figures").is_some() {
-        return None;
-    }
-    let normal = styles.default_paragraph.clone();
-    let mut id = "TableofFigures".to_string();
-    while styles.styles.contains_key(&id) {
-        id.push('_');
-    }
-    Some((id, crate::flow::FlowStyle {
-        kind: crate::flow::StyleKind::Paragraph,
-        name: "table of figures".into(),
-        based_on: normal.clone(),
-        next: normal,
-        para: crate::flow::ParaFormat::default(),
-        ..crate::flow::FlowStyle::default()
-    }))
-}
+// A table of figures' style `table of figures` is Word's definition: `ibis_formats::builtin_styles::missing_table_of_figures_styles` (K0144).
 
 /// A table of figures' entries for captions with `label` (the
 /// instruction `TOC \h \z \c "{label}"`), with the pages `page_of` a
@@ -9292,6 +9274,7 @@ fn paragraph_slice_text(p: &FlowParagraph, from: usize, to: usize) -> String {
 }
 
 /// フィールド命令（コード）から初期評価値を計算する。
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 pub fn evaluate_field_instruction(instruction: &str, doc: &FlowDocument, _pos: FlowPos) -> String {
     let expanded;
     let instruction = if instruction.contains('{') && instruction.contains('}') {
@@ -9642,6 +9625,7 @@ pub fn get_table_cell_at(table: &FlowTable, row_idx: usize, col_idx: usize) -> O
 
 /// 指定した段落 `para_id` が含まれるテーブル、行インデックス、列インデックス（グリッド列）を探索する。
 pub fn find_table_cell_for_paragraph(doc: &FlowDocument, para_id: u32) -> Option<(&FlowTable, usize, usize)> {
+    // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
     fn search_blocks<'a>(blocks: &'a [Block], para_id: u32) -> Option<(&'a FlowTable, usize, usize)> {
         for b in blocks {
             match b {
@@ -9816,7 +9800,7 @@ impl<'a> crate::field_format::TableCellResolver for FlowTableCellResolver<'a> {
 
 /// The next `relative_height` (`wp:anchor/@relativeHeight`) for a newly inserted floating shape/text box,
 /// strictly higher than all existing floating shapes across all stories of `doc` (at least `1`).
-fn next_floating_relative_height(doc: &FlowDocument) -> u32 {
+pub fn next_floating_relative_height(doc: &FlowDocument) -> u32 {
     let mut max_rh = 0u32;
     for p in all_paragraphs_everywhere(doc) {
         for r in &p.runs {

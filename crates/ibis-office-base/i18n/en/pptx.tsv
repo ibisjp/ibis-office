@@ -1432,6 +1432,7 @@ pptx.wordart.style4	Fill: White, Outline: Black
 pptx.wordart.style5	Fill: Gold, Shadow
 pptx.wordart.style6	Fill: Blue, Outline: White, Shadow
 pptx.text.warp.none	No Transform
+pptx.text.warp.plain	Plain
 pptx.text.warp.arch-up	Arch Up
 pptx.text.warp.arch-down	Arch Down
 pptx.text.warp.circle	Circle
@@ -2124,18 +2125,6 @@ pptx.screen-reader.filter.table	Tables
 pptx.screen-reader.filter.chart	Charts
 pptx.screen-reader.filter.media	Pictures & Media
 pptx.screen-reader.filter.notes	Notes & Comments
-pptx.customize-ribbon	Customize Toolbar & Quick Access…
-pptx.customize-ribbon.title	Customize Toolbar & Quick Access
-pptx.customize-ribbon.groups	Toolbar Group Visibility
-pptx.customize-ribbon.group.slides	Slides
-pptx.customize-ribbon.group.font	Font
-pptx.customize-ribbon.group.paragraph	Paragraph
-pptx.customize-ribbon.group.insert	Insert
-pptx.customize-ribbon.group.drawing	Drawing & Shapes
-pptx.customize-ribbon.group.arrange	Arrange & View
-pptx.customize-ribbon.reset-groups	Reset Group Visibility
-pptx.customize-ribbon.qat	Quick Access Toolbar (QAT)
-pptx.customize-ribbon.qat-reset	Reset to Default
 pptx.trust-center	Trust Center…
 pptx.trust-center.title	Trust Center & Security Settings
 pptx.trust-center.links-warning	Show warning when opening presentations with external links

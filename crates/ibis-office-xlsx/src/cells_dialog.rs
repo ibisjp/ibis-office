@@ -5,7 +5,7 @@
 //! asks how: the cells beside move right or down (left or up), or the whole
 //! row or column goes in (out).
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::*;
 use ibis_doc_model::sheet_command::Axis;
 use crate::ext::*;
@@ -22,7 +22,7 @@ const INSERT_OPTIONS: [&str; 4] = ["_shell.insert-cells-shift-cells-right", "doc
 const DELETE_OPTIONS: [&str; 4] = ["_shell.delete-cells-shift-cells-left", "docx.context-menu.delete-cells-shift-up", "docx.context-menu.delete-row", "docx.context-menu.delete-column"];
 
 #[ibis_office_macros::editor_ext(CellsDialogExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// Whether the selection covers whole rows (either via row header selection,
     /// Shift+Space, or selecting all columns in the sheet).
     pub(crate) fn is_entire_rows_selected(&self) -> bool {
@@ -32,7 +32,7 @@ impl SlideEditor {
             }
         }
         if let (Some(r), Some((_, sheet))) = (self.selected_range(), self.current_sheet()) {
-            let cols = sheet.columns.len().max(1) as u32;
+            let cols = self.sheet_extent(sheet).0;
             if r.first_column == 0 && (r.last_column + 1 >= cols || r.last_column >= super::sheet_ui::MAX_COLUMNS - 1) {
                 return true;
             }
@@ -49,7 +49,7 @@ impl SlideEditor {
             }
         }
         if let (Some(r), Some((_, sheet))) = (self.selected_range(), self.current_sheet()) {
-            let rows = sheet.rows.len().max(1) as u32;
+            let rows = self.sheet_extent(sheet).1;
             if r.first_row == 0 && (r.last_row + 1 >= rows || r.last_row >= super::sheet_ui::MAX_ROWS - 1) {
                 return true;
             }
@@ -140,9 +140,9 @@ impl SlideEditor {
                 })
         };
         let options = if d.insert { INSERT_OPTIONS } else { DELETE_OPTIONS };
-        let mut group = crate::shell::chrome::radio_group();
+        let mut group = Vec::new();
         for (i, key) in options.iter().enumerate() {
-            group = group.child(mark(
+            group.push(mark(
                 format!("option-{i}"),
                 crate::shell::chrome::radio_button(SharedString::from(format!("cells-option-{i}")), d.choice == i, false, crate::shell::i18n::text(key), cx.listener(move |this, _, _, cx| {
                     if let Some(d) = this.sheet_state_mut().and_then(|s| s.panels.cells_dialog.as_mut()) {
@@ -153,7 +153,7 @@ impl SlideEditor {
                 .into_any_element(),
             ));
         }
-        let body = group;
+        let body = crate::shell::chrome::radio_group_row("", group);
         let title = if d.insert { "cells.insert-title" } else { "cells.delete-title" };
         let panel_terminal_actions = crate::shell::chrome::action_bar()
                 .action(mark_action("ok".into(), crate::shell::chrome::ActionDefinition::new("cells-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label(crate::shell::i18n::text("query.ok")).on_click(cx.listener(|this, _, _, cx| this.apply_cells_dialog(cx)))))

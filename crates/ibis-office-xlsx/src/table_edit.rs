@@ -13,11 +13,10 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{ActiveTheme as _};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use ibis_doc_model::sheet_command::PutCell;
 use ibis_formats::styled_cells;
 use ibis_doc_model::{CellInput, CellRange, CellValue, Command, Sheet, SheetCell, SheetCommand, SheetTable, SlideId, TableStyleInfo};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// テーブルの作成・サイズ変更, while open.
@@ -78,7 +77,7 @@ fn filled_down(above: &str, below: &str, rows: i64) -> bool {
 }
 
 #[ibis_office_macros::editor_ext(XlsxTableEdit)]
-impl SlideEditor {
+impl BaseEditor {
     fn theme_colors(&self) -> Vec<(String, ibis_doc_model::Rgb)> {
         self.presentation().workbook.as_ref().map(|w| w.theme_colors.clone()).unwrap_or_default()
     }
@@ -495,11 +494,26 @@ impl SlideEditor {
         true
     }
 
-    /// Cells pasted (`pasted`): just under a table without a 集計行 they take it in, as typed ones do (テーブルの自動拡張, #303); its own step.
+    /// Cells pasted (`pasted`): just under a table without a 集計行 they take it in as typed ones do (テーブルの自動拡張, #303); just right of it, in one of its rows, the
+    /// table takes a column for each column pasted (Excel 365, `Range.PasteSpecial` measured 2026-11-30: A5 of two rows takes two rows, D2 of two columns takes two columns, a paste with a
+    /// gap or on the diagonal takes none). Each its own step.
     pub(crate) fn grow_table_for_paste(&mut self, pasted: CellRange, cx: &mut Context<Self>) {
         let Some((_, sheet)) = self.current_sheet() else { return };
-        let Some((index, rows)) = sheet.tables.iter().position(|t| t.totals_rows == 0 && pasted.first_row == t.range.last_row + 1 && (t.range.first_column..=t.range.last_column).contains(&pasted.first_column)).map(|i| (i, pasted.last_row - pasted.first_row + 1)) else { return };
-        self.append_table_rows(index, rows, true, cx);
+        if let Some((index, rows)) = sheet.tables.iter().position(|t| t.totals_rows == 0 && pasted.first_row == t.range.last_row + 1 && (t.range.first_column..=t.range.last_column).contains(&pasted.first_column)).map(|i| (i, pasted.last_row - pasted.first_row + 1)) {
+            self.append_table_rows(index, rows, true, cx);
+            return;
+        }
+        let right = sheet.tables.iter().any(|t| pasted.first_column == t.range.last_column + 1 && (t.range.first_row..=t.range.last_row).contains(&pasted.first_row));
+        if right {
+            let slide = self.current_slide;
+            let from = self.document.undo_len();
+            for _ in pasted.first_column..=pasted.last_column {
+                let Some(next) = self.current_sheet().and_then(|(_, sheet)| sheet.tables.iter().find(|t| t.range.first_row <= pasted.first_row && pasted.first_row <= t.range.last_row && t.range.last_column + 1 >= pasted.first_column && t.range.last_column < pasted.last_column).map(|t| t.range.last_column + 1)) else { break };
+                self.after_table_entry(slide, pasted.first_row, next, &CellInput::Value(CellValue::Text(String::new())), cx);
+            }
+            // The columns are one step to undo (Excel's 自動拡張を元に戻す).
+            self.document.merge_undo_since(from);
+        }
     }
 
     /// 範囲に変換: the table around the selected cell taken off, its look
@@ -537,7 +551,7 @@ impl SlideEditor {
         let body = crate::shell::chrome::panel_form()
             .child(div().child(desc))
             .child(super::range_field::local_range_field(&d.range, "table-dialog-range", false, cx))
-            .when(!is_resize, |b| b.child(Checkbox::new("table-header").label(crate::shell::i18n::text("_xlsx.my-table-has-headers")).checked(d.header).on_click(cx.listener(|this, on: &bool, _, cx| this.set_table_dialog_header(*on, cx)))))
+            .when(!is_resize, |b| b.child(crate::shell::chrome::checkbox_row("", [Checkbox::new("table-header").label(crate::shell::i18n::text("_xlsx.my-table-has-headers")).checked(d.header).on_click(cx.listener(|this, on: &bool, _, cx| this.set_table_dialog_header(*on, cx)))])))
             .when_some(d.error.clone(), |b, e| b.child(div().text_xs().text_color(theme.danger).child(e)));
         let actions = crate::shell::chrome::action_bar()
             .action(crate::shell::chrome::ActionDefinition::new("table-ok", "OK", crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, window, cx| this.confirm_table_dialog(window, cx))))

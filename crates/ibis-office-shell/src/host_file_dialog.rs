@@ -21,7 +21,7 @@ use gpui_kit::*;
 use crate::chrome::data_table::DataTable;
 use crate::chrome::virtual_table::{TableColumn, TableRow, TableState};
 use crate::chrome::{ActionButtonKind, ActionDefinition, SidebarPanel};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::host::{self, HostFailure, HostFileEntry, HostFolder, HostFolderRef, HostListing, ListRequest, Purpose, SaveKind};
 use crate::i18n::{format, text};
 use crate::icons::Material;
@@ -135,7 +135,7 @@ struct ListPane {
     token: u64,
 }
 
-type Then = Box<dyn FnOnce(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>)>;
+type Then = Box<dyn FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>)>;
 
 /// The window's state (one field of the editor's `EditorHost`).
 pub struct HostFileDialogState {
@@ -359,6 +359,7 @@ fn own_extension(kind: ibis_formats::Kind) -> &'static str {
         ibis_formats::Kind::Workbook => "xlsx",
         ibis_formats::Kind::Presentation => "pptx",
         ibis_formats::Kind::Pdf => "pdf",
+        ibis_formats::Kind::Diagram => "vsdx",
     }
 }
 
@@ -506,9 +507,9 @@ thread_local! {
     static LAST_FOLDER: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// Open the file window for 開く or 名前を付けて保存. `then` runs once a save in it succeeded.
-    pub(crate) fn open_host_file_dialog(&mut self, mode: Mode, then: Option<Then>, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn open_host_file_dialog(&mut self, mode: Mode, then: Option<Then>, window: &mut Window, cx: &mut Context<Self>) {
         self.open_host_dialog(mode, SaveKind::SaveAs, None, then, window, cx);
     }
 
@@ -524,9 +525,6 @@ impl SlideEditor {
 
     fn open_host_dialog(&mut self, mode: Mode, kind: SaveKind, export: Option<ExportJob>, then: Option<Then>, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
-        if self.dialog.active {
-            self.close_dialog(window, cx);
-        }
         let extension = match (&export, mode) {
             (Some(job), _) => job.extension.clone(),
             (None, Mode::Open) => String::new(),
@@ -590,7 +588,9 @@ impl SlideEditor {
         state.queue.push_back(Job::Children { folder: None, cursor: None, deferred: false });
         self.host.dialog = Some(state);
         self.sidebar_open = true;
-        self.dialog = Default::default();
+        // The file window is a child of the dialog that is open (K0134 P-21): that dialog, with what is typed in it, stays behind the file window and is the open dialog again when the
+        // window is closed. With no dialog open, the file window is the dialog.
+        self.open_child_dialog(|this| this.dialog = Default::default());
         self.host_fd_pump(window, cx);
         if mode != Mode::Open {
             name_input.update(cx, |input, cx| input.focus(window, cx));
@@ -1264,7 +1264,7 @@ impl SlideEditor {
         };
         let bytes = match bytes {
             Ok(bytes) => bytes,
-            Err(error) => return self.set_status(format("file.save-failed", &[("error", &error)]), cx),
+            Err(error) => return self.tell_save_failure(&error, cx),
         };
         if let Some(s) = self.host.dialog.as_mut() {
             s.busy = true;
@@ -1321,26 +1321,33 @@ impl SlideEditor {
     }
 
     /// ローカルに保存（ダウンロード）: as the browser saves without a host.
-    fn host_fd_download(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn host_fd_download(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(state) = self.host.dialog.as_ref() else { return };
         let typed = state.name_input.read(cx).value().to_string();
         let name = match state.checked_name(&typed) {
             Ok(name) => name,
             Err(error) => return self.set_status(error.message(), cx),
         };
+        // The window of an export (`state.export`) writes an export; the others write the document itself (K0130's `kind`).
+        let kind = if state.export.is_some() { crate::host::LocalSaveKind::Export } else { crate::host::LocalSaveKind::Save };
         let bytes = match state.export.as_ref() {
             Some(job) => Ok(job.bytes.clone()),
             None => self.host_bytes_named(Some(&name), window, cx),
         };
         match bytes {
             Ok(bytes) => {
-                #[cfg(target_family = "wasm")]
-                crate::web::download_bytes(&name, "application/octet-stream", &bytes);
-                #[cfg(not(target_family = "wasm"))]
-                let _ = (&name, &bytes);
-                self.close_dialog(window, cx);
+                // With a host that asks first (`beforeLocalSave`) the window stays open until the host has said ok (and stays when it has not: the name or the host's folder can be tried).
+                let id = self.host.dialog.as_ref().map(|s| s.id);
+                let after: crate::local_save::AfterLocalSave = Box::new(move |this, window, cx| {
+                    if this.host.dialog.as_ref().map(|s| s.id) == id {
+                        this.close_dialog(window, cx);
+                    }
+                });
+                if !self.download_gated(name, "application/octet-stream".into(), bytes, kind, Some(after), window, cx) {
+                    self.close_dialog(window, cx);
+                }
             }
-            Err(error) => self.set_status(format("file.save-failed", &[("error", &error)]), cx),
+            Err(error) => self.tell_save_failure(&error, cx),
         }
     }
 
@@ -1581,7 +1588,8 @@ impl SlideEditor {
                 Mode::Open => state.selected.is_some(),
                 _ => name_check.is_ok() && can_write_here,
             };
-        let local_files = host::options().local_files;
+        // 「ローカルに保存」: an export window has it when the destination is both (`features.exportDestination`, which `features.localFiles` decides when it is not given); the save and open windows when `features.localFiles`.
+        let local_files = host_dialog_has_local_button(mode == Mode::Export);
         let primary_label = match (mode, busy) {
             (Mode::Open, false) => text("shell.host-file.open"),
             (Mode::Open, true) => text("shell.host-file.opening"),
@@ -1608,9 +1616,15 @@ impl SlideEditor {
     }
 }
 
+/// Whether the host's file window has 「ローカルに保存」: an export window when exports go to both places (`features.exportDestination`, which `features.localFiles` decides when it is not given);
+/// the save and open windows (「ローカルを開く」) when `features.localFiles`.
+pub fn host_dialog_has_local_button(export: bool) -> bool {
+    if export { host::export_destination() == host::ExportDestination::Both } else { host::options().local_files }
+}
+
 /// The splitter between the folder tree and the file list: the pointer drags it to change the tree's width (kept inside the dialog by
 /// [`fit_split`]); letting go keeps the width in the app's settings (the localStorage in the browser).
-fn splitter(editor: &WeakEntity<SlideEditor>, cx: &mut Context<SlideEditor>) -> impl IntoElement {
+fn splitter(editor: &WeakEntity<BaseEditor>, cx: &mut Context<BaseEditor>) -> impl IntoElement {
     let tracker = editor.clone();
     div()
         .id("host-fd-splitter")

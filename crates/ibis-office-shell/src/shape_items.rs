@@ -7,8 +7,7 @@
 
 use crate::chrome::{MenuEntry, MenuItem};
 use ibis_doc_model::{
-    AutoShape, Color, EmuRect, Fill, Geometry, Rgb, Shape, ShapeId, ShapeKind, Stroke, TextAlign,
-    TextBody, TextStyle, VerticalAnchor,
+    AutoShape, Color, EmuRect, Fill, Geometry, Rgb, Shape, ShapeId, ShapeKind, Stroke, TextBody,
 };
 
 
@@ -116,15 +115,22 @@ pub const WORDART_PRESETS: &[WordArtPreset] = &[
 pub fn new_shape(id: ShapeId, preset: &str, frame: EmuRect) -> Shape {
     let geometry = ibis_formats::preset_geometry(preset).unwrap_or(Geometry::Rect);
     let mut auto = AutoShape::new(geometry, Fill::Solid(Color::opaque(Rgb(0x4472c4))), Some(Stroke::solid(Color::opaque(Rgb(0x2f528f)), 12_700)));
-    let style = TextStyle { color: Rgb::WHITE, align: TextAlign::Center, ..TextStyle::default() };
-    auto.text = Some(TextBody { anchor: VerticalAnchor::Middle, ..TextBody::plain("", style) });
+    auto.text = Some(TextBody::in_a_shape());
     Shape::new(id, frame, ShapeKind::Auto(auto))
 }
 
 /// An empty text body as PowerPoint gives a shape: centred, in the middle.
 pub(crate) fn centred_body() -> TextBody {
-    let style = TextStyle { color: Rgb::WHITE, align: TextAlign::Center, ..TextStyle::default() };
-    TextBody { anchor: VerticalAnchor::Middle, ..TextBody::plain("", style) }
+    TextBody::in_a_shape()
+}
+
+/// The side of the square a shape takes when it is put by a click without a drag: 72 pt (914 400 EMU), on the sheet, the slide and the page alike. Measured in Excel, PowerPoint and Word on Windows
+/// (2026-12-01, `tasks/doc/test-design/K0142-office.md`): Insert > Shapes > the rectangle and the oval, then a click, gave 72 x 72 pt at the clicked point in all three.
+pub const CLICK_SHAPE_SIZE: i64 = 914_400;
+
+/// Whether the rotation handle is shown for a shape of this kind, and a press on it turns the shape: not a line or a connector. The one condition of the three screens (K0142 T19).
+pub fn can_turn(kind: &ShapeKind) -> bool {
+    !matches!(kind, ShapeKind::Line(_)) && !matches!(kind, ShapeKind::Auto(a) if is_connector_geometry(&a.geometry))
 }
 
 /// Returns true if the geometry is a connector/line preset (straight, bent, or curved).
@@ -206,6 +212,7 @@ pub fn new_connector(
 }
 
 /// A new freehand scribble shape from its frame, local EMU coordinates, and optional stroke.
+// limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
 pub fn new_freehand_shape(
     id: ShapeId,
     frame: EmuRect,
@@ -537,7 +544,7 @@ pub const SHAPE_TILE_COLUMNS: usize = 4;
 
 /// The 挿入 > 図形 menu of the three screens (K0031): the lines and connectors, then the preset shapes, each a small 4:3 picture over
 /// its name, [`SHAPE_TILE_COLUMNS`] to a row. The screen supplies what choosing a tile does (`insert`) and whether the tiles are enabled.
-pub fn shape_tile_items(enabled: bool, insert: fn(&mut crate::editor::SlideEditor, ShapeTile, &mut gpui_kit::Window, &mut gpui_kit::Context<crate::editor::SlideEditor>)) -> Vec<MenuEntry> {
+pub fn shape_tile_items(enabled: bool, insert: fn(&mut crate::editor::BaseEditor, ShapeTile, &mut gpui_kit::Window, &mut gpui_kit::Context<crate::editor::BaseEditor>)) -> Vec<MenuEntry> {
     let tile = |id: &'static str, icon: &'static str, kind: ShapeTile| -> MenuEntry {
         let thumb = match kind {
             ShapeTile::Preset(preset) => ShapeThumb::Preset(preset),
@@ -603,7 +610,7 @@ pub enum ShapeThumb {
 /// The picture of a shape in a gallery of the menus (挿入 > 図形 of each screen), `width` pixels wide and 4:3: the shape drawn by the
 /// shapes' own drawing (the preset definitions of ECMA-376, `ibis_formats::preset_geometry`), as it is when inserted (the fill and
 /// outline of a new shape), inside a margin. The three screens' galleries are made of this one part.
-pub fn shape_thumb(editor: &crate::editor::SlideEditor, thumb: ShapeThumb, width: f32) -> gpui_kit::AnyElement {
+pub fn shape_thumb(editor: &crate::editor::BaseEditor, thumb: ShapeThumb, width: f32) -> gpui_kit::AnyElement {
     use gpui_kit::{div, IntoElement as _, ParentElement as _, Styled as _};
     /// The picture's frame in EMU, 4:3 (the same unit the shapes are laid out in).
     const WIDTH_EMU: i64 = 4_572_000;

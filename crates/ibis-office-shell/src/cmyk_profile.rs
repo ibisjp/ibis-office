@@ -18,7 +18,7 @@ use ibis_doc_model::{Cmyk, CmykConverter, OpenCmykConverter, Rgb};
 use moxcms::{ColorProfile, DataColorSpace, Layout, RenderingIntent, TransformExecutor, TransformOptions};
 
 use super::chrome;
-use super::editor::SlideEditor;
+use super::editor::BaseEditor;
 use super::i18n::text;
 
 /// The official page where profiles are given out (only opened in the browser: the app neither downloads nor ships a profile).
@@ -241,7 +241,7 @@ fn split_label(label: &str) -> (&str, Option<&str>) {
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The name of the profile in use ("the open model" when none).
     pub fn cmyk_profile_name(&self) -> String {
         super::cmyk::converter().name()
@@ -352,12 +352,13 @@ impl SlideEditor {
 
     // ----- The window to choose the profile (ファイル > 設定, and the bar's button) --------------------------------
 
-    pub(crate) fn open_cmyk_profile_chooser(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+    pub fn open_cmyk_profile_chooser(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         let _ = w;
         let state = Rc::new(std::cell::RefCell::new(ChooserState { found: scan(&search_dirs()), message: None, sidebar: self.sidebar_open }));
         self.document_memory.set(DIALOG_KEY, Some(state));
         self.sidebar_open = true;
-        self.dialog = Default::default();
+        // A child of the print panel (K0134): the panel it was opened from stays drawn behind it.
+        self.open_child_dialog(|_| {});
         cx.notify();
     }
 
@@ -369,12 +370,14 @@ impl SlideEditor {
         self.document_memory.get::<Option<Rc<std::cell::RefCell<ChooserState>>>>(DIALOG_KEY).flatten()
     }
 
-    pub(crate) fn close_cmyk_profile_chooser(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+    pub fn close_cmyk_profile_chooser(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         if let Some(state) = self.chooser_state() {
             self.sidebar_open = state.borrow().sidebar;
         }
         self.document_memory.set(DIALOG_KEY, None::<Rc<std::cell::RefCell<ChooserState>>>);
-        self.dialog = Default::default();
+        if !self.close_child_dialog() {
+            self.dialog = Default::default();
+        }
         self.focus_handle.focus(w, cx);
         cx.notify();
     }
@@ -493,8 +496,8 @@ impl SlideEditor {
     pub(crate) fn cmyk_profile_controls(&self, found: &[ProfileInfo], message: Option<SharedString>, cx: &mut Context<Self>) -> Div {
         let simple_in_use = self.cmyk_profile_name() == OpenCmykConverter.name();
         let current = if simple_in_use { text("shell.cmyk.profile.simple").to_string() } else { self.cmyk_profile_name() };
-        let mut list = v_flex().gap_1().w_full();
-        list = list.child(chrome::radio_button(
+        let mut list = Vec::new();
+        list.push(chrome::radio_button(
             SharedString::from("cmyk-profile-simple"),
             simple_in_use,
             false,
@@ -504,7 +507,7 @@ impl SlideEditor {
         for (i, info) in found.iter().cloned().enumerate() {
             let checked = !simple_in_use && info.name == self.cmyk_profile_name();
             let label = SharedString::from(info.name.clone());
-            list = list.child(chrome::radio_button(
+            list.push(chrome::radio_button(
                 SharedString::from(format!("cmyk-profile-{i}")),
                 checked,
                 false,
@@ -528,7 +531,7 @@ impl SlideEditor {
             .child(div().text_sm().child(text("shell.cmyk.profile.steps")))
             .child(div().id("cmyk-profile-searched").text_sm().child(searched))
             .child(div().id("cmyk-profile-in-use").text_sm().child(crate::i18n::format("shell.cmyk.profile.in-use", &[("name", &current)])))
-            .child(div().id("cmyk-profile-list").max_h(px(260.)).overflow_y_scroll().child(list))
+            .child(div().id("cmyk-profile-list").max_h(px(260.)).overflow_y_scroll().child(chrome::radio_group_row("", list)))
             .children(message.map(|m| div().id("cmyk-profile-message").text_sm().child(m)))
             .child(h_flex().gap_2().child(chrome::button_group([
                 chrome::ButtonGroupItem::new("cmyk-profile-file", text("shell.cmyk.profile.choose-file")).on_click(cx.listener(|this, _, w, cx| this.choose_icc_file(w, cx))),

@@ -15,7 +15,7 @@ use gpui_kit::*;
 use ibis_doc_model::SlideId;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -44,7 +44,7 @@ pub(crate) struct PivotOptionsPanel {
 }
 
 #[ibis_office_macros::editor_ext(PivotOptions)]
-impl SlideEditor {
+impl BaseEditor {
     /// データ > ピボットテーブル オプション…: open the pivot options panel.
     pub fn open_pivot_options(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
@@ -254,7 +254,7 @@ impl SlideEditor {
             v_flex()
                 .gap_1()
                 .child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.layout-format")))
-                .child(mark(
+                .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.merge-item",
                     Checkbox::new("pivot-opt-merge")
                         .label(text("_xlsx.merge-and-center-cells"))
@@ -266,8 +266,8 @@ impl SlideEditor {
                             cx.notify();
                         }))
                         .into_any_element(),
-                ))
-                .child(mark(
+                )]))
+                .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.autofit",
                     Checkbox::new("pivot-opt-autofit")
                         .label(text("_xlsx.autofit-column-widths-on-update"))
@@ -279,8 +279,8 @@ impl SlideEditor {
                             cx.notify();
                         }))
                         .into_any_element(),
-                ))
-                .child(mark(
+                )]))
+                .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.preserve-format",
                     Checkbox::new("pivot-opt-preserve")
                         .label(text("_xlsx.preserve-cell-formatting-on-update"))
@@ -292,8 +292,8 @@ impl SlideEditor {
                             cx.notify();
                         }))
                         .into_any_element(),
-                ))
-                .child(mark(
+                )]))
+                .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.multiple-filters",
                     Checkbox::new("pivot-opt-filters")
                         .label(text("_xlsx.allow-multiple-filters-per-field"))
@@ -305,7 +305,7 @@ impl SlideEditor {
                             cx.notify();
                         }))
                         .into_any_element(),
-                )),
+                )])),
         );
 
         // 3. 総計
@@ -313,7 +313,7 @@ impl SlideEditor {
             v_flex()
                 .gap_1()
                 .child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.grand-total")))
-                .child(mark(
+                .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.row-grand",
                     Checkbox::new("pivot-opt-row-grand")
                         .label(text("_xlsx.show-row-grand-totals"))
@@ -325,8 +325,8 @@ impl SlideEditor {
                             cx.notify();
                         }))
                         .into_any_element(),
-                ))
-                .child(mark(
+                )]))
+                .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.col-grand",
                     Checkbox::new("pivot-opt-col-grand")
                         .label(text("_xlsx.show-grand-totals-for-columns"))
@@ -338,12 +338,12 @@ impl SlideEditor {
                             cx.notify();
                         }))
                         .into_any_element(),
-                ))
+                )]))
                 .child(
                     h_flex()
                         .gap_2()
                         .items_center()
-                        .child(mark(
+                        .child(crate::shell::chrome::checkbox_row("", [mark(
                             "xlsx.pivot-options.grand-caption-enabled",
                             Checkbox::new("pivot-opt-grand-cb")
                                 .label(text("_xlsx.grand-total-caption"))
@@ -355,7 +355,7 @@ impl SlideEditor {
                                     cx.notify();
                                 }))
                                 .into_any_element(),
-                        ))
+                        )]))
                         .child(div().w(px(120.)).child(mark("xlsx.pivot-options.grand-caption", crate::shell::chrome::text_field(&p.grand_total_caption).full_width().into_any_element()))),
                 ),
         );
@@ -369,7 +369,7 @@ impl SlideEditor {
                     h_flex()
                         .gap_2()
                         .items_center()
-                        .child(mark(
+                        .child(crate::shell::chrome::checkbox_row("", [mark(
                             "xlsx.pivot-options.row-caption-enabled",
                             Checkbox::new("pivot-opt-row-cb")
                                 .label(text("_xlsx.row-label-display-name"))
@@ -381,14 +381,14 @@ impl SlideEditor {
                                     cx.notify();
                                 }))
                                 .into_any_element(),
-                        ))
+                        )]))
                         .child(div().w(px(120.)).child(mark("xlsx.pivot-options.row-caption", crate::shell::chrome::text_field(&p.row_header_caption).full_width().into_any_element()))),
                 )
                 .child(
                     h_flex()
                         .gap_2()
                         .items_center()
-                        .child(mark(
+                        .child(crate::shell::chrome::checkbox_row("", [mark(
                             "xlsx.pivot-options.col-caption-enabled",
                             Checkbox::new("pivot-opt-col-cb")
                                 .label(text("_xlsx.column-labels-caption"))
@@ -400,14 +400,14 @@ impl SlideEditor {
                                     cx.notify();
                                 }))
                                 .into_any_element(),
-                        ))
+                        )]))
                         .child(div().w(px(120.)).child(mark("xlsx.pivot-options.col-caption", crate::shell::chrome::text_field(&p.col_header_caption).full_width().into_any_element()))),
                 )
                 .child(
                     h_flex()
                         .gap_2()
                         .items_center()
-                        .child(mark(
+                        .child(crate::shell::chrome::checkbox_row("", [mark(
                             "xlsx.pivot-options.missing-enabled",
                             Checkbox::new("pivot-opt-missing-cb")
                                 .label(text("_xlsx.for-empty-cells-show"))
@@ -419,14 +419,14 @@ impl SlideEditor {
                                     cx.notify();
                                 }))
                                 .into_any_element(),
-                        ))
+                        )]))
                         .child(div().w(px(100.)).child(mark("xlsx.pivot-options.missing-caption", crate::shell::chrome::text_field(&p.missing_caption).full_width().into_any_element()))),
                 )
                 .child(
                     h_flex()
                         .gap_2()
                         .items_center()
-                        .child(mark(
+                        .child(crate::shell::chrome::checkbox_row("", [mark(
                             "xlsx.pivot-options.error-enabled",
                             Checkbox::new("pivot-opt-error-cb")
                                 .label(text("_xlsx.for-error-values-show"))
@@ -438,7 +438,7 @@ impl SlideEditor {
                                     cx.notify();
                                 }))
                                 .into_any_element(),
-                        ))
+                        )]))
                         .child(div().w(px(100.)).child(mark("xlsx.pivot-options.error-caption", crate::shell::chrome::text_field(&p.error_caption).full_width().into_any_element()))),
                 ),
         );
@@ -448,7 +448,7 @@ impl SlideEditor {
             v_flex()
                 .gap_1()
                 .child(div().text_sm().font_weight(FontWeight::BOLD).child(text("fix.pivot-options.data")))
-                .child(mark(
+                .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.pivot-options.refresh-on-load",
                     Checkbox::new("pivot-opt-refresh")
                         .label(text("_xlsx.refresh-data-when-opening-the-file"))
@@ -460,7 +460,7 @@ impl SlideEditor {
                             cx.notify();
                         }))
                         .into_any_element(),
-                )),
+                )])),
         );
 
         if !p.message.is_empty() {

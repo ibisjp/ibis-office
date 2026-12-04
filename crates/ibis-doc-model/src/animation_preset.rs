@@ -226,6 +226,7 @@ impl Parser<'_> {
         }
     }
     fn factor(&mut self) -> Option<f64> {
+    let _depth = crate::depth::Depth::enter()?;
         match self.peek()? {
             b'-' => {
                 self.i += 1;
@@ -458,9 +459,35 @@ pub fn sample(behaviours: &[AnimBehavior], ms: f64, b: PptBox) -> PresetState {
     sample_eased(behaviours, ms, b, (0, 0))
 }
 
+thread_local! {
+    /// The time between two pictures the caller draws (ms; 0: not known), for what a behaviour sees when it begins (see [`PictureInterval`]).
+    static PICTURE_MS: std::cell::Cell<f64> = const { std::cell::Cell::new(0.0) };
+}
+
+/// While it lives, the behaviours sampled on this thread see the shape as the last picture before their begin showed it, the pictures
+/// being `ms` apart and counted from the effect's start: a behaviour's `ppt_y` (without the `#`) is not the value at its begin but the one
+/// the picture before drew (バウンス（終了）: the second bounce, `ppt_y-0.037` at 1324 ms, rises from 457 px, where the first one stood at
+/// its picture of 1300 ms, not from the ground it reaches at 1328 ms; PowerPoint's video of the bounces alone and in a row, 720p 30 fps:
+/// the second one alone rises 26 px = 0.037 of the height, in the row from 457 to 431). The caller gives the interval it draws at: a
+/// slideshow the time between its own frames, a comparison with a video the video's frame time. 0 (none given) samples at the begin.
+pub struct PictureInterval(f64);
+
+impl PictureInterval {
+    pub fn set(ms: f64) -> Self {
+        Self(PICTURE_MS.with(|c| c.replace(ms.max(0.0))))
+    }
+}
+
+impl Drop for PictureInterval {
+    fn drop(&mut self) {
+        PICTURE_MS.with(|c| c.set(self.0));
+    }
+}
+
 /// [`sample`] for an effect whose own time node says `parent` = (`accel`, `decel`): each behaviour's smooth start and end is the effect's where
 /// that is not 0, else its own, applied to its own stretch of time (PowerPoint's videos: the effect's value does not stretch over the
 /// whole effect, a behaviour that begins late or ends early runs its own curve; a behaviour's own `decel` stays when the effect's is 0).
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 pub fn sample_eased(behaviours: &[AnimBehavior], ms: f64, b: PptBox, parent: (u32, u32)) -> PresetState {
     // The behaviours act in the order they begin (the file lists them as it likes): ジッパー（終了） lists the shrink that begins at
     // 1230 ms before the growth that ends there, and the growth must not undo the shrink (PowerPoint's video, 24 frames of 2 s).
@@ -470,18 +497,20 @@ pub fn sample_eased(behaviours: &[AnimBehavior], ms: f64, b: PptBox, parent: (u3
         return sample_eased(&sorted, ms, b, parent);
     }
     let mut s = PresetState::default();
+    let tick = PICTURE_MS.with(std::cell::Cell::get);
     for (idx, bh) in behaviours.iter().enumerate() {
-        if ms < f64::from(bh.begin) {
+        let begin = f64::from(bh.begin);
+        if ms < begin {
             continue;
         }
         // The behaviour's own time: forward (and back, `autoRev`), smooth start and end applied.
-        if bh.time.remove && ms >= f64::from(bh.begin) + f64::from(bh.time.active(bh.dur)) {
+        if bh.time.remove && ms >= begin + f64::from(bh.time.active(bh.dur)) {
             continue;
         }
         let q = if bh.dur == 0 {
             1.0
         } else {
-            let x = (ms - f64::from(bh.begin)) / f64::from(bh.dur);
+            let x = (ms - begin) / f64::from(bh.dur);
             let x = if bh.time.auto_rev {
                 if x >= 2.0 { 0.0 } else if x > 1.0 { 2.0 - x } else { x }
             } else {
@@ -496,7 +525,9 @@ pub fn sample_eased(behaviours: &[AnimBehavior], ms: f64, b: PptBox, parent: (u3
         let cur = if bh.begin == 0 {
             b
         } else {
-            let before = sample_eased(&behaviours[..idx], f64::from(bh.begin), b, parent);
+            // What it sees is what the last picture before its begin showed (see [`PictureInterval`]).
+            let seen = if tick > 0.0 { (begin / tick).floor() * tick } else { begin };
+            let before = sample_eased(&behaviours[..idx], seen, b, parent);
             PptBox { x: before.x.unwrap_or(b.x), y: before.y.unwrap_or(b.y), w: before.w.unwrap_or(b.w), h: before.h.unwrap_or(b.h) }
         };
         match &bh.kind {

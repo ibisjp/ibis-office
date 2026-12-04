@@ -21,6 +21,7 @@ fn slide_xml(saved: &[u8]) -> String {
 
 #[test]
 fn every_transition_of_the_gallery_and_each_option_is_written_and_read_back() {
+    if !fixtures_present() { return; }
     let opened = ibis_formats::open(std::fs::read(plan()).unwrap()).unwrap();
     let mut count = 0;
     for effect in EFFECTS {
@@ -50,6 +51,7 @@ fn every_transition_of_the_gallery_and_each_option_is_written_and_read_back() {
 /// slide's other settings change.
 #[test]
 fn a_crush_transition_is_read_and_kept() {
+    if !fixtures_present() { return; }
     let opened = ibis_formats::open(std::fs::read(plan()).unwrap()).unwrap();
     let mut edited = opened.presentation.clone();
     edited.slides[0].transition = Some(Transition { duration: 2000, ..Transition::new("crush") });
@@ -63,6 +65,7 @@ fn a_crush_transition_is_read_and_kept() {
 
 #[test]
 fn catalogue_effects_are_written_as_behaviours_and_read_back() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::animation_preset::FILTER_PRESETS;
     let opened = ibis_formats::open(std::fs::read(plan()).unwrap()).unwrap();
     let shape = opened.presentation.slides[0].shapes[0].id;
@@ -119,6 +122,7 @@ fn catalogue_effects_are_written_as_behaviours_and_read_back() {
 /// behaviours, not as a fade, and written back the same.
 #[test]
 fn an_unknown_fly_in_is_kept_as_its_behaviours() {
+    if !fixtures_present() { return; }
     let opened = ibis_formats::open(std::fs::read(plan()).unwrap()).unwrap();
     let shape = opened.presentation.slides[0].shapes[0].id;
     let mut edited = opened.presentation.clone();
@@ -141,6 +145,7 @@ fn an_unknown_fly_in_is_kept_as_its_behaviours() {
 /// `presetID` 10, no transition is lost, and a change to the animations is written back without losing any effect.
 #[test]
 fn powerpoint_saved_decks_are_read_and_written_back() {
+    if !fixtures_present() { return; }
     let Ok(dir) = std::env::var("IBIS_PPT_DECKS") else { return };
     let mut files: Vec<_> = std::fs::read_dir(dir).unwrap().filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "pptx") && !p.file_name().unwrap().to_string_lossy().starts_with('~')).collect();
     files.sort();
@@ -186,4 +191,9 @@ fn powerpoint_saved_decks_are_read_and_written_back() {
     }
     assert!(fades.is_empty(), "read as a fade: {fades:?}");
     assert!(mismatches.is_empty(), "{} slides changed by writing back", mismatches.len());
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

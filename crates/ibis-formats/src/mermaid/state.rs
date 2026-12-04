@@ -77,6 +77,7 @@ pub(super) fn layout_state_composites(
     margin: f32,
 ) -> StateLayout {
     // Regions per composite: from its states and from its child composites.
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut regions = vec![0usize; composites.len()];
     for n in nodes {
         if let Some(c) = n.composite.as_deref().and_then(|c| composites.iter().position(|(name, _)| name == c)) {
@@ -89,7 +90,9 @@ pub(super) fn layout_state_composites(
         }
     }
     let mut groups: Vec<NodeGroup> = Vec::new();
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut comp_group = Vec::with_capacity(composites.len());
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut region_groups: Vec<Vec<usize>> = Vec::with_capacity(composites.len());
     let slot = |c: usize, r: usize, comp_group: &[usize], region_groups: &[Vec<usize>]| {
         region_groups[c].get(r).copied().unwrap_or(comp_group[c])
@@ -122,6 +125,7 @@ pub(super) fn layout_state_composites(
         false
     };
     // Aliases: a state named like a composite that holds at least one other state.
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut alias: Vec<Option<usize>> = vec![None; nodes.len()];
     for (c, (name, _)) in composites.iter().enumerate() {
         if let Some(&i) = node_map.get(name.as_str())
@@ -145,6 +149,7 @@ pub(super) fn layout_state_composites(
         }
     };
     let leaves: Vec<usize> = (0..nodes.len()).filter(|&i| alias[i].is_none()).collect();
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut pos = vec![usize::MAX; nodes.len()];
     for (k, &i) in leaves.iter().enumerate() {
         pos[i] = k;
@@ -163,6 +168,7 @@ pub(super) fn layout_state_composites(
     }
     let (leaf_centers, width, height, frames) =
         layout_with_groups(&leaf_sizes, &leaf_edges, &member_of, &groups, horizontal, reversed, margin, 62.0, 36.0);
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut centers = vec![(0.0f32, 0.0f32); nodes.len()];
     for (k, &i) in leaves.iter().enumerate() {
         centers[i] = leaf_centers[k];

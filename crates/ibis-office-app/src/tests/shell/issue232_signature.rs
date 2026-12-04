@@ -15,6 +15,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
         ("shell::issue232_signed_files_show_the_bar_and_the_report", issue232_signed_files_show_the_bar_and_the_report),
         ("shell::issue232_a_changed_file_is_reported_as_not_matching", issue232_a_changed_file_is_reported_as_not_matching),
+        ("shell::issue232_a_file_signed_twice_says_which_parts_no_signature_lists", issue232_a_file_signed_twice_says_which_parts_no_signature_lists),
         ("shell::issue232_saving_an_edited_signed_file_asks_and_cancel_writes_nothing", issue232_saving_an_edited_signed_file_asks_and_cancel_writes_nothing),
         ("shell::issue232_exports_of_a_signed_file_ask", issue232_exports_of_a_signed_file_ask),
         ("shell::issue232_unsigned_files_ask_nothing", issue232_unsigned_files_ask_nothing),
@@ -65,7 +66,7 @@ fn issue232_signed_files_show_the_bar_and_the_report() {
 fn issue232_a_changed_file_is_reported_as_not_matching() {
     let dir = crate::shell::scenario::repo_root().join("target/signature-test");
     std::fs::create_dir_all(&dir).unwrap();
-    let mut package = Package::open(std::fs::read(crate::shell::scenario::repo_root().join(SIGNED[0])).unwrap()).unwrap();
+    let mut package = Package::open(std::fs::read(crate::shell::scenario::fixture(SIGNED[0])).unwrap()).unwrap();
     let mut bytes = package.read("word/styles.xml").unwrap();
     bytes.extend_from_slice(b"\n");
     package.set_bytes("word/styles.xml", bytes);
@@ -77,6 +78,25 @@ fn issue232_a_changed_file_is_reported_as_not_matching() {
     let ja = alert_text(&mut s);
     assert!(ja.contains("\u{4e00}\u{81f4}\u{3057}\u{306a}\u{3044}\u{90e8}\u{5206}\u{304c}\u{3042}\u{308a}\u{307e}\u{3059}") && ja.contains("word/styles.xml\u{ff1a}\u{4e00}\u{81f4}\u{3057}\u{307e}\u{305b}\u{3093}") && ja.contains("\u{7f72}\u{540d}\u{5024}\u{ff1a}\u{4e00}\u{81f4}"), "{ja}");
     assert!(ja.contains("\u{5bfe}\u{8c61}\u{90e8}\u{5206}\u{306e}\u{30c0}\u{30a4}\u{30b8}\u{30a7}\u{30b9}\u{30c8}\u{ff1a}9 \u{4ef6}\u{4e2d} 8 \u{4ef6}\u{304c}\u{4e00}\u{81f4}"), "{ja}");
+    let _ = std::fs::remove_file(&changed);
+}
+
+/// R9 and the report's wording: a file Office signed twice (`test/signature/office-signed-twice-docx.docx`) with a part added after the signing: each of the two signatures says it does not list the part, and a line
+/// of its own says no signature of the file lists it (the English words are tested: the Japanese ones have the same keys).
+fn issue232_a_file_signed_twice_says_which_parts_no_signature_lists() {
+    let dir = crate::shell::scenario::repo_root().join("target/signature-test");
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut package = Package::open(std::fs::read(crate::shell::scenario::fixture("test/signature/office-signed-twice-docx.docx")).unwrap()).unwrap();
+    package.set_bytes("word/media/extra.png", b"not a picture".to_vec());
+    package.set_override("word/media/extra.png", "image/png").unwrap();
+    let changed = dir.join("twice-added.docx");
+    std::fs::write(&changed, package.save(Default::default()).unwrap()).unwrap();
+    let mut s = Scenario::open("target/signature-test/twice-added.docx");
+    i18n::show(Language::English);
+    let en = alert_text(&mut s);
+    assert_eq!(en.matches("Parts the signature does not list: 1").count(), 2, "each signature says it: {en}");
+    assert!(en.contains("word/media/extra.png"), "{en}");
+    assert!(en.contains("Parts no signature of the file lists: 1"), "{en}");
     let _ = std::fs::remove_file(&changed);
 }
 

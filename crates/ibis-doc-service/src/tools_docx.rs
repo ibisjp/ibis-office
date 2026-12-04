@@ -40,7 +40,7 @@ pub(crate) fn tools() -> Vec<Tool> {
             schema: &|| object(&[document_id(), ("table", integer("The table's number (0-based)."))], &["document_id", "table"]),
             run: get_table,
         },
-        Tool { name: "docx_list_styles", description: "The paragraph styles the document has: id, name and what it is based on. Their ids are what docx_set_paragraph_style takes.", access: Access::Read, returns_content: false, schema: &|| object(&[document_id()], &["document_id"]), run: list_styles },
+        Tool { name: "docx_list_styles", description: "The paragraph styles the document has: id, name and what it is based on. Their ids are what docx_set_paragraph_style takes. The built-in styles of Word that the document lacks (Heading 4, Quote...) follow, with in_document false: giving one to docx_set_paragraph_style writes Word's definition into the document.", access: Access::Read, returns_content: false, schema: &|| object(&[document_id()], &["document_id"]), run: list_styles },
         Tool {
             name: "docx_find_text",
             description: "Where a text is in the body paragraphs.",
@@ -100,6 +100,7 @@ fn table_lines(t: &FlowTable, markdown: bool) -> Vec<String> {
         if markdown {
             lines.push(format!("| {} |", row.join(" | ")));
             if i == 0 {
+                // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
                 lines.push(format!("|{}|", vec![" --- "; row.len().max(1)].join("|")));
             }
         } else {
@@ -205,7 +206,7 @@ fn get_paragraph(service: &mut Service, args: &Value) -> Result<Value, ToolError
     let mut offset = 0usize;
     for r in &p.runs {
         if let FlowRunKind::Picture { size, look, .. } = &r.kind {
-            pictures.push(json!({ "offset": offset, "width": size.width as f64 / 12700.0, "height": size.height as f64 / 12700.0, "alt_text": { "title": look.alt_text.title, "description": look.alt_text.description }, "decorative": look.decorative, "wrap": "inline" }));
+            pictures.push(json!({ "offset": offset, "width": size.width as f64 / 12700.0, "height": size.height as f64 / 12700.0, "alt_text": { "title": look.alt_text.title, "description": look.alt_text.description }, "decorative": look.decorative, "wrap": "inline" , "transparency": f64::from(ibis_doc_model::transparency::percent_of_opacity(look.effects.opacity)) / 100.0 }));
         }
         offset += r.len();
     }
@@ -653,7 +654,18 @@ fn get_table(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
 fn list_styles(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     let open = service.open_document(args.str_arg("document_id")?)?;
     let flow = flow_of(open)?;
-    let styles: Vec<Value> = flow.styles.styles.iter().filter(|(_, s)| s.kind == StyleKind::Paragraph).map(|(id, s)| crate::tools_docx_read::style_json(id, s)).collect();
+    let mut styles: Vec<Value> = flow.styles.styles.iter().filter(|(_, s)| s.kind == StyleKind::Paragraph).map(|(id, s)| crate::tools_docx_read::style_json(id, s)).collect();
+    // The built-in styles Word has and the document lacks (Heading 4, Quote...): marked, and written into the document when docx_set_paragraph_style is given one (K0144).
+    for b in ibis_formats::builtin_styles::all() {
+        if b.style.kind == StyleKind::Paragraph && ibis_formats::builtin_styles::document_style_of(&flow.styles, b).is_none() {
+            let mut v = crate::tools_docx_read::style_json(&b.id, &b.style);
+            if let Some(map) = v.as_object_mut() {
+                map.insert("builtin".into(), json!(true));
+                map.insert("in_document".into(), json!(false));
+            }
+            styles.push(v);
+        }
+    }
     Ok(json!({ "styles": styles, "default": flow.styles.default_paragraph }))
 }
 
@@ -662,17 +674,16 @@ fn set_paragraph_style(service: &mut Service, args: &Value) -> Result<Value, Too
     let list = args.get("paragraphs").and_then(Value::as_array).filter(|l| !l.is_empty()).ok_or_else(|| ToolError::invalid("paragraphs is a list of paragraph numbers"))?;
     let open = service.open_document(id)?;
     let flow = flow_of(open)?;
-    let style = match args.get("style") {
-        Some(Value::Null) => None,
+    let (style, added) = match args.get("style") {
+        Some(Value::Null) => (None, Vec::new()),
         Some(Value::String(text)) => {
-            let paragraph_styles = || flow.styles.styles.iter().filter(|(_, s)| s.kind == StyleKind::Paragraph);
-            let found = paragraph_styles().find(|(sid, _)| sid.as_str() == text).or_else(|| paragraph_styles().find(|(_, s)| s.name.eq_ignore_ascii_case(text)));
-            Some(found.map(|(sid, _)| sid.clone()).ok_or_else(|| ToolError::invalid(format!("no paragraph style {text}: see docx_list_styles")))?)
+            let (sid, added) = find_paragraph_style(flow, text).ok_or_else(|| ToolError::invalid(format!("no paragraph style {text}: see docx_list_styles")))?;
+            (Some(sid), added)
         }
         _ => return Err(ToolError::invalid("style is a style's id or name, or null")),
     };
     let paragraphs = body_paragraphs(flow);
-    let mut commands = Vec::new();
+    let mut commands = set_styles(added);
     for item in list {
         let n = item.as_u64().ok_or_else(|| ToolError::invalid("paragraphs is a list of paragraph numbers"))? as usize;
         let p = paragraphs.get(n).ok_or_else(|| ToolError::new("out_of_range", format!("paragraph {n}: the body has {} paragraphs", paragraphs.len())))?;
@@ -716,10 +727,22 @@ fn set_table_cell(service: &mut Service, args: &Value) -> Result<Value, ToolErro
     Ok(edited(id, open, json!({ "changed": true }), Vec::new()))
 }
 
-/// A paragraph style given by id or name (`None`: not found).
-fn find_paragraph_style(flow: &FlowDocument, text: &str) -> Option<String> {
+/// A paragraph style given by id or name, and the commands that write its definition into the document first when it is a built-in style the document lacks (Heading 4, Quote: Word's definitions, K0144). `None`: no such style.
+fn find_paragraph_style(flow: &FlowDocument, text: &str) -> Option<(String, Vec<(String, ibis_doc_model::FlowStyle)>)> {
     let styles = || flow.styles.styles.iter().filter(|(_, s)| s.kind == StyleKind::Paragraph);
-    styles().find(|(sid, _)| sid.as_str() == text).or_else(|| styles().find(|(_, s)| s.name.eq_ignore_ascii_case(text))).map(|(sid, _)| sid.clone())
+    if let Some((sid, _)) = styles().find(|(sid, _)| sid.as_str() == text) {
+        return Some((sid.clone(), Vec::new()));
+    }
+    if let Some(sid) = flow.styles.paragraph_style_named(text) {
+        return Some((sid.to_string(), Vec::new()));
+    }
+    let builtin = ibis_formats::builtin_styles::find(text).filter(|b| b.style.kind == StyleKind::Paragraph)?;
+    let (added, id) = ibis_formats::builtin_styles::missing_for(&flow.styles, &builtin.style.name)?;
+    Some((id, added))
+}
+
+fn set_styles(added: Vec<(String, ibis_doc_model::FlowStyle)>) -> Vec<FlowCommand> {
+    added.into_iter().map(|(id, style)| FlowCommand::SetStyle { id, style: Some(style) }).collect()
 }
 
 fn insert_paragraph(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
@@ -737,9 +760,12 @@ fn insert_paragraph(service: &mut Service, args: &Value) -> Result<Value, ToolEr
     let style_arg = args.opt_str("style")?;
     let open = service.open_document(id)?;
     let flow = flow_of(open)?;
-    let style = match style_arg {
-        Some(text) => Some(find_paragraph_style(flow, text).ok_or_else(|| ToolError::invalid(format!("no paragraph style {text}: see docx_list_styles")))?),
-        None => None,
+    let (style, added) = match style_arg {
+        Some(text) => {
+            let (sid, added) = find_paragraph_style(flow, text).ok_or_else(|| ToolError::invalid(format!("no paragraph style {text}: see docx_list_styles")))?;
+            (Some(sid), added)
+        }
+        None => (None, Vec::new()),
     };
     let paragraphs = body_paragraphs(flow);
     let reference = paragraphs.get(n).ok_or_else(|| ToolError::new("out_of_range", format!("paragraph {n}: the body has {} paragraphs", paragraphs.len())))?;
@@ -760,10 +786,15 @@ fn insert_paragraph(service: &mut Service, args: &Value) -> Result<Value, ToolEr
         fresh.mark_format = Default::default();
         fresh.list = None;
     }
-    fresh.resolve(&flow.styles);
+    let mut styles_now = (*flow.styles).clone();
+    for (sid, style) in &added {
+        styles_now.styles.insert(sid.clone(), style.clone());
+    }
+    fresh.resolve(&styles_now);
     let new_id = fresh.id;
     let blocks = if before { vec![Block::Paragraph(fresh), Block::Paragraph((*reference).clone())] } else { vec![Block::Paragraph((*reference).clone()), Block::Paragraph(fresh)] };
-    let mut commands = vec![FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks }];
+    let mut commands = set_styles(added);
+    commands.push(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks });
     if !text.is_empty() {
         commands.push(FlowCommand::InsertText { at: FlowPos::new(new_id, 0), text: text.to_string(), format: None });
     }

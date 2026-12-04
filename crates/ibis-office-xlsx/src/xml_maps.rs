@@ -14,7 +14,7 @@ use gpui_kit::*;
 use crate::shell::palette::rgb;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -60,7 +60,7 @@ pub(crate) struct XmlMapPropertiesPanel {
 }
 
 #[ibis_office_macros::editor_ext(XmlMaps)]
-impl SlideEditor {
+impl BaseEditor {
     /// 開発 > XML > ソース: open the XML Source panel.
     pub fn open_xml_source(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let state = self.wb_mut();
@@ -220,23 +220,19 @@ impl SlideEditor {
         body = body.child(div().text_sm().text_color(rgb(0x666666)).child(format!("{}: {}", text("xlsx.xml-map-properties.root-element"), root)));
         body = body.child(div().text_sm().text_color(rgb(0x666666)).child(format!("{}: {}", text("xlsx.xml-map-properties.schema"), schema)));
 
-        body = body.child(
-            crate::shell::chrome::checkbox_button("xml-map-validate-toggle", crate::shell::i18n::text("xlsx.xml-map-properties.validate"), validate, false, cx.listener(|this, _, _, cx| {
+        body = body.child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("xml-map-validate-toggle", crate::shell::i18n::text("xlsx.xml-map-properties.validate"), validate, false, cx.listener(|this, _, _, cx| {
                     if let Some(p) = this.wb_mut().panels.xml_map_properties.as_mut() {
                         p.validate = !p.validate;
                     }
                     cx.notify();
-                }))
-        );
+                }))]));
 
-        body = body.child(
-            crate::shell::chrome::checkbox_button("xml-map-overwrite-toggle", crate::shell::i18n::text("xlsx.xml-map-properties.overwrite"), overwrite, false, cx.listener(|this, _, _, cx| {
+        body = body.child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("xml-map-overwrite-toggle", crate::shell::i18n::text("xlsx.xml-map-properties.overwrite"), overwrite, false, cx.listener(|this, _, _, cx| {
                     if let Some(p) = this.wb_mut().panels.xml_map_properties.as_mut() {
                         p.overwrite = !p.overwrite;
                     }
                     cx.notify();
-                }))
-        );
+                }))]));
 
         if !p.message.is_empty() {
             body = body.child(div().text_sm().text_color(rgb(0xD9534F)).child(SharedString::from(p.message.clone())));

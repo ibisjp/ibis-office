@@ -153,10 +153,11 @@ fn panels_with_mixed_values_are_covered_and_use_the_shared_controls() {
 /// production code (before `#[cfg(test)]`) of a source that makes a field with `InputState`; comment lines are not counted. The
 /// list may only shrink: lower a number (or remove the line) when a panel moves to `ShownNumber`; never raise one.
 const RAW_FIELD_ALLOWED: &[(&str, usize, usize, usize, &str)] = &[
+    ("shell/find_fields.rs", 2, 0, 0, "the find and replace text fields shared by the three screens (a search text, not an attribute of the objects; the per-screen find.rs files that held them moved here)"),
+    ("shell/ai/panel.rs", 1, 0, 0, "the AI model name text field (a name, not an attribute of the objects)"),
     ("docx/color_panel.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/control_panel.rs", 5, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/editing.rs", 3, 2, 3, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
-    ("docx/find.rs", 2, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/fit_text_panel.rs", 1, 1, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/font_panel.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/goto.rs", 1, 9, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
@@ -187,7 +188,6 @@ const RAW_FIELD_ALLOWED: &[(&str, usize, usize, usize, &str)] = &[
     ("pptx/audio_record.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("shell/chart_panel.rs", 1, 1, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("shell/crop_panel.rs", 1, 3, 0, "3-A, not moved: the fields have a unit switch (cm, %, px) and show the first picture only (mixed values: ui-model-binding.md 2.6)"),
-    ("shell/find.rs", 2, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("shell/frame_panel.rs", 0, 1, 0, "the size and position panel: the length and angle fields are ShownNumber (2026-11-07); what is left is the scale (%) fields, a ratio of the size the panel was opened with, not a model value"),
     ("shell/glow_panel.rs", 0, 1, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("shell/gradient_panel.rs", 3, 6, 1, "3-A, not moved: the fields show the angle with 8 digits and the stop position with 3 (`{:.8}`, `{:.3}`), which holds every model value (60 000ths, 1 000ths) exactly, so an unedited Apply does not change it; moving it to ShownNumber would change the shown text (trailing zeros), so it moves when the panel is redesigned"),
@@ -237,7 +237,6 @@ const RAW_FIELD_ALLOWED: &[(&str, usize, usize, usize, &str)] = &[
     ("xlsx/data_table.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("xlsx/dedupe_edit.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("xlsx/filter.rs", 3, 2, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
-    ("xlsx/find.rs", 2, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("xlsx/forecast_sheet.rs", 1, 2, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("xlsx/formula_audit.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("xlsx/frame_panel.rs", 1, 2, 1, "the size and position panel of a sheet object: the length and angle fields are ShownNumber (2026-11-07); what is left is the outline width and the text size (pt) fields, which write only when the text differs from the one shown (`attrs_initial`)"),

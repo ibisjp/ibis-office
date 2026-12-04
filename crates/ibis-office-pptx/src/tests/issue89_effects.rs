@@ -14,6 +14,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("pptx::issue89_frames_of_the_check_file_at_set_times", frames),
         ("pptx::issue89_looks_of_the_effects_of_a_file", looks),
         ("pptx::issue89_probe_of_an_effect_of_a_file", probe),
+        ("pptx::issue89_bounce_begins_from_the_last_picture_at_the_shows_own_rate", bounce_continues),
         ("pptx::issue89_gallery_effects_are_in_the_menu_and_kept_through_a_save", gallery_in_menu),
     ]
 }
@@ -115,6 +116,7 @@ fn frames() {
             s.update(|e, _, cx| {
                 if let Some(show) = e.slideshow_mut() {
                     show.anim_at = Some(ms);
+                    show.picture_ms = Some(crate::slideshow::COMPARE_VIDEO_PICTURE_MS);
                 }
                 cx.notify();
             });
@@ -181,5 +183,83 @@ fn probe() {
     for k in 0..=24 {
         let m = motion_at(a, from, k as f32 / 24.0 * 0.9999, frame, (960.0, 540.0));
         println!("probe {k:2} op {:.3} dx {:.1} dy {:.1} turn {:.1} grow {:.3} {:.3}", m.opacity, m.dx, m.dy, m.turn, m.grow.0, m.grow.1);
+    }
+}
+
+/// バウンス（終了） (slide 8 of the check file): the second and the third bounce begin from what the picture before them drew, at the rate the show draws
+/// at (75 Hz, 120 Hz), not at 30 frames a second (PowerPoint's video), so that the shape does not jump where a bounce begins.
+///
+/// The reference is the fastest the shape moves between two pictures 1 ms apart (the same sampler, pictures 1 ms apart); a picture `P` ms apart may move it `P` times that, with some room
+/// for the rounding of the effect's time to a picture (`ROOM`). The step at each begin of a behaviour (the first picture at or after it, from the picture before) is held to the same line.
+/// Before the show's own rate was given (the pictures taken as 30 frames a second whatever the show drew at) the step at a begin was a picture of 33.3 ms off the last picture drawn
+/// at 8.3 or 13.3 ms apart, and went over the line (the numbers are printed).
+fn bounce_continues() {
+    use ibis_doc_model::animation_preset::PictureInterval;
+    if !present() {
+        return;
+    }
+    const ROOM: f64 = 1.5;
+    // The effect is バウンス（終了） (preset 26, an exit) of the check file: the first one in it, or the slide `ANIM89_SLIDE` of the file `ANIM89_FILE` names.
+    let file = std::env::var("ANIM89_FILE").unwrap_or_else(|_| FILE.to_string());
+    let data = std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(&file)).unwrap();
+    let p = ibis_formats::read(&data).unwrap();
+    let wanted: Option<usize> = std::env::var("ANIM89_SLIDE").ok().and_then(|v| v.parse().ok());
+    let (slide_no, a) = p
+        .slides
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| wanted.is_none_or(|w| w == *i + 1))
+        .find_map(|(i, sl)| sl.animations.iter().find(|a| a.class == AnimationClass::Exit && a.preset.0 == 26 && a.behaviors.iter().any(|b| b.begin > 0)).map(|a| (i + 1, a)))
+        .expect("a bounce exit with behaviours that begin after the effect's start");
+    println!("bounce: slide {slide_no} of {file}");
+    let frame = (300.0, 200.0, 360.0, 200.0);
+    let slide = (960.0, 540.0);
+    let from = ShapeMotion::at_rest(1.0);
+    let dur = f64::from(a.duration);
+    let y_at = |t: f64| f64::from(motion_at(a, from, (t / dur).clamp(0.0, 1.0) as f32, frame, slide).dy);
+    // The fastest step between pictures 1 ms apart, away from the begins (where the picture before is what a behaviour starts from).
+    let begins: Vec<f64> = a.behaviors.iter().map(|b| f64::from(b.begin)).filter(|b| *b > 0.0).collect();
+    println!("bounce: {} ms, begins {:?}", dur, begins);
+    let fastest = {
+        let _one = PictureInterval::set(1.0);
+        (1..dur as usize)
+            .filter(|t| begins.iter().all(|b| (*t as f64 - b).abs() > 2.0))
+            .map(|t| (y_at(t as f64) - y_at(t as f64 - 1.0)).abs())
+            .fold(0.0f64, f64::max)
+    };
+    assert!(fastest > 0.0, "the bounce does not move the shape");
+    // The steps between pictures `step` ms apart when the behaviours see the pictures as `interval` ms apart, and the begins that jump: where the step at a begin (from the picture before it to
+    // the first picture at or after it) is over `JUMP` times the bigger of the steps either side of it (a shape that goes on from the last picture drawn moves as it was moving: no step of a
+    // begin is much bigger than its neighbours; one that starts from a picture 33.3 ms off jumps by the motion of the difference).
+    const JUMP: f64 = 1.5;
+    // A step under a fifth of the fastest motion of a picture is not a jump whatever its neighbours (the bounces at rest move by fractions of a pixel, so that a few pixels there is a multiple of them).
+    const SMALL: f64 = 0.2;
+    let steps = |step: f64, interval: f64| -> (f64, Vec<String>) {
+        let _picture = PictureInterval::set(interval);
+        let frames = (dur / step).ceil() as usize;
+        let ys: Vec<f64> = (0..=frames).map(|k| y_at(k as f64 * step)).collect();
+        let step_at = |k: usize| (ys[k] - ys[k - 1]).abs();
+        let jumps = begins
+            .iter()
+            .map(|b| ((b / step).ceil() as usize).clamp(2, frames - 2))
+            .filter(|&k| step_at(k) > JUMP * step_at(k - 1).max(step_at(k + 1)) + SMALL * fastest * step)
+            .map(|k| format!("picture {k}: step {:.2} px, the steps either side {:.2} and {:.2} px", step_at(k), step_at(k - 1), step_at(k + 1)))
+            .collect();
+        ((1..ys.len()).map(step_at).fold(0.0f64, f64::max), jumps)
+    };
+    for hz in [75.0f64, 120.0] {
+        let step = 1000.0 / hz;
+        let line = fastest * step * ROOM;
+        let (biggest, jumps) = steps(step, step);
+        println!("bounce at {hz} Hz ({step:.2} ms): fastest {fastest:.3} px/ms, line {line:.2} px, biggest step {biggest:.2} px, begins checked {}, jumps {}", begins.len(), jumps.len());
+        assert!(jumps.is_empty() && biggest <= line, "a bounce jumps at {hz} Hz: {jumps:?}; the biggest step between two pictures is {biggest:.2} px against the line {line:.2} px");
+        // The test tells the old way from this one: the pictures taken as PowerPoint's video's 30 frames a second whatever the show draws at (`COMPARE_VIDEO_PICTURE_MS`) put the begin of a
+        // behaviour up to a picture of 33.3 ms off what the picture before drew, and a step at a begin is over its neighbours.
+        let (_, old) = steps(step, f64::from(crate::slideshow::COMPARE_VIDEO_PICTURE_MS));
+        println!("bounce at {hz} Hz with the pictures taken as 30 frames a second: {} jumps, {:?}", old.len(), old.first());
+        // At 75 Hz a picture is 13.3 ms and the old way's begin was off by up to 20 ms of a motion that was fast there, so its step stays near its neighbours; at 120 Hz it is off by up to 25 ms of the same motion (3 pictures) and jumps.
+        if hz > 100.0 {
+            assert!(!old.is_empty(), "the test does not tell the show's own pictures from the video's at {hz} Hz");
+        }
     }
 }

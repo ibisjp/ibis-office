@@ -10,7 +10,6 @@
 //! composing (the ⌄ is as K0091 has it).
 use crate::docx::ext::*;
 use crate::docx::scenarios::DocSteps;
-use crate::pptx::ext::*;
 use crate::xlsx::ext::*;
 use crate::xlsx::scenarios::SheetSteps;
 use crate::shell::keyboard_toolbar::{KeyboardKind, SoftKeyboard, Target};
@@ -35,25 +34,29 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
 const PHONE_KEYBOARD: SoftKeyboard = SoftKeyboard { height: 300., kind: KeyboardKind::Docked, duration: 0.25 };
 const TEXT: &str = "あいうえお";
 
-fn screen(s: &mut Scenario) {
+/// A phone's window with a keyboard up. The ⌄ is a finger's button (drawn only when the application is used with fingers), so the setting says touch (`ForcedTouch`, for as long as the
+/// returned guard lives): the scenario's own mouse clicks (a press moves the pointer first) would turn the use of the window to a mouse's, and the button would not be drawn (K0131: a hover is a mouse).
+fn screen(s: &mut Scenario) -> ibis_office_base::touch_mode::ForcedTouch {
+    let touch = ibis_office_base::touch_mode::ForcedTouch::new();
     s.size(390., 700.);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         e.soft_keyboard = PHONE_KEYBOARD;
         cx.notify();
     });
     s.settle();
+    touch
 }
 
 /// A new document made as the user makes one (a blank one loaded directly has no paragraph), the caret in its first paragraph.
-fn new_document() -> Scenario {
+fn new_document() -> (Scenario, ibis_office_base::touch_mode::ForcedTouch) {
     let mut s = Scenario::start_view();
     s.menu("file.new.document");
     s.key("cmd-8");
-    screen(&mut s);
+    let touch = screen(&mut s);
     let (id, _) = s.paragraph(0);
     s.click_text(FlowPos::new(id, 0));
-    s
+    (s, touch)
 }
 
 fn paragraph_texts(s: &mut Scenario) -> Vec<String> {
@@ -74,7 +77,7 @@ fn press_hide(s: &mut Scenario) {
 
 /// H1: 「あいうえお」 composing (underlined), the ⌄: the text is in the paragraph once, nothing is composing, the caret is after it, the keyboard is closed.
 fn h1_document() {
-    let mut s = new_document();
+    let (mut s, _touch) = new_document();
     s.ime_compose(TEXT);
     assert!(composing(&mut s), "setup: the text is being composed");
     assert!(!paragraph_texts(&mut s).iter().any(|t| t.contains(TEXT)), "setup: the composition is not in the text yet");
@@ -90,7 +93,7 @@ fn h1_document() {
 
 /// H2: after that a tap on the text (the keyboard comes back) changes nothing: still once, nothing composing; typing goes on after it.
 fn h2_tap_afterwards() {
-    let mut s = new_document();
+    let (mut s, _touch) = new_document();
     s.ime_compose(TEXT);
     press_hide(&mut s);
     let (id, _) = s.paragraph(0);
@@ -120,7 +123,7 @@ fn h2_tap_afterwards() {
 /// entered; K0091: the edit stays).
 fn h3_cell() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    screen(&mut s);
+    let _touch = screen(&mut s);
     s.click_cell("K20");
     s.ime_compose("\u{3042}\u{3044}\u{3046}");
     assert!(composing(&mut s), "setup: composing in the cell");
@@ -133,7 +136,7 @@ fn h3_cell() {
 /// H5: in a text box being edited, the same.
 fn h5_text_box() {
     let mut s = Scenario::new_document(Kind::Presentation);
-    screen(&mut s);
+    let _touch = screen(&mut s);
     s.update(|e, window, cx| {
         let id = e.document.ids().new_shape_id();
         let frame = ibis_doc_model::EmuRect::new(914_400, 914_400, 3_657_600, 914_400);
@@ -150,7 +153,7 @@ fn h5_text_box() {
 
 /// H4: with nothing composing the ⌄ is what K0091 made it: the keyboard closes, the text and the caret stay.
 fn h4_nothing_composing() {
-    let mut s = new_document();
+    let (mut s, _touch) = new_document();
     s.ime("", "か");
     let before = paragraph_texts(&mut s);
     press_hide(&mut s);

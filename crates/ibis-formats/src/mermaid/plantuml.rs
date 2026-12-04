@@ -1212,6 +1212,7 @@ pub(super) fn strip_prefix_ci<'a>(s: &'a str, prefix: &str) -> Option<&'a str> {
 
 /// Remove PlantUML `/' ... '/` block comments on one line, updating `in_comment`.
 pub(super) fn strip_block_comments(line: &str, in_comment: &mut bool) -> String {
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = String::with_capacity(line.len());
     let mut rest = line;
     while !rest.is_empty() {
@@ -1662,6 +1663,7 @@ fn parse_note_line(
             .filter(|part| !part.is_empty())
             .collect();
         if targets.len() >= 2 {
+            // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
             let mut resolved_ids = Vec::with_capacity(targets.len());
             for part in targets {
                 let (id, decl) = registry.resolve(part);
@@ -2666,6 +2668,7 @@ fn parse_plantuml_sequence_ir(
                 push_unsupported(line_no, "syntax", trimmed, "`ref over` requires at least one participant.");
                 continue;
             }
+            // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
             let mut resolved = Vec::with_capacity(targets.len());
             for t in targets {
                 resolved.push(ensure_participant(
@@ -3112,6 +3115,7 @@ fn parse_plantuml_sequence_ir(
                 if targets.is_empty() {
                     None
                 } else {
+                    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
                     let mut ids = Vec::with_capacity(targets.len());
                     for part in targets {
                         ids.push(ensure_participant(

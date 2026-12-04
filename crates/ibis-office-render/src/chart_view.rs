@@ -322,17 +322,34 @@ fn shaded(color: Hsla, factor: f32) -> Hsla {
     Hsla { l: (color.l * factor).clamp(0.0, 1.0), ..color }
 }
 
+/// `color` with each of its red, green and blue times `factor` (Excel's shading of a 3-D chart's faces).
+fn rgb_scaled(color: Hsla, factor: f32) -> Hsla {
+    let c = color.to_rgb();
+    Rgba { r: (c.r * factor).clamp(0.0, 1.0), g: (c.g * factor).clamp(0.0, 1.0), b: (c.b * factor).clamp(0.0, 1.0), a: c.a }.into()
+}
+
+/// How much of its colour a face of an Excel 3-D chart shows: a face that looks up (a column's top, the floor) 0.76 and one that looks aside (a column's side, the side
+/// wall) 0.64, whatever the chart's rotation and elevation (the front, facing the viewer, shows all of it). Excel 16's PDFs of a 3-D clustered column chart exported by
+/// COM at rotX 0, 15, 30, 45 and rotY 0, 20, 40, 70 (16 charts; columns 8080FF, walls and floor C0C0C0): the columns' sides were always 5252A3 (0.640 of 8080FF, of
+/// 255: 0.639), their tops 6262C1 (0.766, 0.757), the side wall 7C (0.645 of C0) and the floor 91 (0.755 of C0). `target/x249g/pdfs5` of `scripts/corpus/excel_chart_probe_win.ps1`.
+const EXCEL_TOP_FACE: f32 = 0.76;
+const EXCEL_SIDE_FACE: f32 = 0.64;
+
 /// The sides of a 3-D shape: the polygon `front` drawn again `ext` further back (up and to the right on
 /// the page, as `ext = (dx, dy)` with `dy` up), each edge a quad; the shape's own front is painted over
-/// them afterwards. The edges that run level get the lighter shade (the top), the others the darker.
-fn side_faces(marks: &mut Vec<Mark>, front: &[(f32, f32)], ext: (f32, f32), color: Hsla) {
+/// them afterwards. The edges that run level get the lighter shade (the top), the others the darker (`excel`: Excel's fixed shading of the faces).
+fn side_faces(marks: &mut Vec<Mark>, front: &[(f32, f32)], ext: (f32, f32), color: Hsla, excel: bool) {
     let n = front.len();
     for i in 0..n {
         let (p, q) = (front[i], front[(i + 1) % n]);
         let level = (q.1 - p.1).abs() <= (q.0 - p.0).abs();
-        let shade = if level { 0.85 } else { 0.68 };
         let quad = vec![p, q, (q.0 + ext.0, q.1 - ext.1), (p.0 + ext.0, p.1 - ext.1)];
-        marks.push(Mark::Fill(quad, shaded(color, shade).into()));
+        let face = if excel {
+            rgb_scaled(color, if level { EXCEL_TOP_FACE } else { EXCEL_SIDE_FACE })
+        } else {
+            shaded(color, if level { 0.85 } else { 0.68 })
+        };
+        marks.push(Mark::Fill(quad, face.into()));
     }
 }
 
@@ -377,6 +394,14 @@ impl Scale {
     /// The range for values from `low` to `high`, with at most `intervals`
     /// ticks' intervals when the axis chooses its own step.
     fn fit(low: f64, high: f64, axis: Option<&Axis>, intervals: f64) -> Self {
+        Self::fit_with(low, high, axis, intervals, true)
+    }
+
+    /// `fit`, with (`headroom`) or without the 5 % of the range that a 2-D chart's automatic axis leaves above the highest value. A 3-D chart's axis in Excel has none: the axis
+    /// goes to the first step at or above the highest value, and below zero to the step at or below the lowest (Excel 16's automatic axes of 3-D clustered columns by COM, 48 data
+    /// sets: 3, 5, 2, 4 gave 0 to 5 where the 2-D chart gave 0 to 6; 2, 2.4 gave 1.8 to 2.4; -3, 5, 2 gave -3 to 5, `target/x249g/axis.tsv` of the measuring script
+    /// `scripts/corpus/excel_chart_axis_win.ps1`).
+    fn fit_with(low: f64, high: f64, axis: Option<&Axis>, intervals: f64, headroom: bool) -> Self {
         let fixed_min = axis.and_then(|a| a.min).map(|n| n.0);
         let fixed_max = axis.and_then(|a| a.max).map(|n| n.0);
         let log_base = axis.and_then(|a| a.log_base).map(|n| n.0).filter(|b| *b > 1.0);
@@ -393,7 +418,7 @@ impl Scale {
         let narrow_positive = fixed_min.is_none() && raw_low > 0.0 && high > raw_low && (high - raw_low) < high / 6.0;
         let low = fixed_min.unwrap_or_else(|| if narrow_positive { raw_low } else { raw_low.min(0.0) });
         // Like Excel, leave 5% of the range free above the highest value.
-        let high = fixed_max.unwrap_or(high + (high - low).abs() * 0.05).max(low);
+        let high = fixed_max.unwrap_or(if headroom { high + (high - low).abs() * 0.05 } else { high }).max(low);
         // Values all zero (an empty template), with nothing fixed: Excel's axis goes 0 to 1 in 5 steps (0.2).
         let all_zero = fixed_max.is_none() && high == 0.0 && low == 0.0;
         let high = if all_zero { 1.0 } else { high };
@@ -403,7 +428,9 @@ impl Scale {
         // Below zero, PowerPoint leaves a whole step under the lowest value
         // (measured against its PDF output: -35 and -50 both go to -100).
         let min = fixed_min.unwrap_or_else(|| {
-            if low < 0.0 {
+            if low < 0.0 && !headroom {
+                (low / step).floor() * step
+            } else if low < 0.0 {
                 ((low / step).floor() - 1.0) * step
             } else if narrow_positive {
                 let floored = (low / step).floor() * step;
@@ -477,6 +504,19 @@ fn tick_intervals(axis: Option<&Axis>, low: f64, high: f64, length: f32, horizon
     // (A Word chart keeps the earlier factor, 1.4: its automatic intervals are not measured yet.)
     let factor = if horizontal { 1.5 } else if tight { 1.0 } else { 1.4 };
     ((length / (extent * factor)).floor() as f64).clamp(2.0, 10.0)
+}
+
+/// How many intervals the value axis of an Excel 3-D chart divides into at most: the labels of the upright axis, a line (1.2 em) each, are stacked two more than the intervals
+/// fit the back wall's height `length`: `floor(length / (1.2 em) - 2)`, at least 1 and at most 10 (Excel 16 by COM, the first chart of `x5a-bar3d-walls`, `hPercent` 30, 40
+/// and 50 % (the back wall 71.2, 93.8 and 117.8 pt high in the PDF) and tick labels of 6, 8, 10, 12, 14 and 18 pt: the major units chosen were those of at most 3, 5 and 7
+/// intervals at 10 pt, and 10, 5, 3, 1, 1, 1 at 30 %: all 18 fit offsets from 1.94 to 2.27, so 2).
+fn tick_intervals_3d(axis: Option<&Axis>, length: f32, px_per_point: f32) -> f64 {
+    let text = axis.map(|a| a.text.clone()).unwrap_or_default();
+    let size = text.size as f32 / 100.0 * px_per_point;
+    if size <= 0.0 {
+        return 10.0;
+    }
+    ((length / (size * 1.2) - 2.0).floor() as f64).clamp(1.0, 10.0)
 }
 
 /// Horizontal bars use the labels of a preliminary axis to estimate
@@ -774,10 +814,25 @@ pub fn chart_element(chart: &Chart, frame: EmuRect, scale: f32, res: &Resources)
         }
     });
     let _box_plot = plot;
+    let mut excel_3d_box = false;
     if let Some(front) = powerpoint_front {
         plot = front;
     } else if let Some((dx, dy)) = depth {
         plot = Area { x: plot.x, y: plot.y + dy, w: (plot.w - dx).max(10.0), h: (plot.h - dy).max(10.0) };
+        excel_3d_box = chart.excel_layout;
+        // With right-angle axes the back wall is `hPercent` per cent as high as wide (ECMA-376; Excel's PDF of `x5a-bar3d-walls`, hPercent 50: the back wall 239 x 119.8 pt; and
+        // 20, 30, 40 and 50 % by COM export: 0.194, 0.300, 0.395 and 0.496 of the width). A box higher than the plot area allows is as wide as its height lets it be.
+        if let Some(percent) = view3d.filter(|v| v.right_angle_axes).and_then(|v| v.height_percent) {
+            let wanted = plot.w * percent as f32 / 100.0;
+            if wanted < plot.h {
+                plot.y += (plot.h - wanted) / 2.0;
+                plot.h = wanted;
+            } else {
+                let width = (plot.h * 100.0 / percent as f32).max(10.0);
+                plot.x += (plot.w - width) / 2.0;
+                plot.w = width;
+            }
+        }
     }
     let mut marks = Vec::new();
     // The bars with a shadow inside (`a:innerShdw` of the series): their rectangles (x, y, w, h) and the shadow.
@@ -791,8 +846,11 @@ pub fn chart_element(chart: &Chart, frame: EmuRect, scale: f32, res: &Resources)
         let (l, r, t, b) = (plot.x, plot.right(), plot.y, plot.bottom());
         let floor = vec![(l, b), (r, b), (r + dx, b - dy), (l + dx, b - dy)];
         // (The floor is Excel's light grey on a sheet; in a presentation, with no fill of its own, it is clear: PowerPoint's PDF.)
+        // (An Excel chart whose walls have a fill: the floor shows 0.76 of it and the side wall 0.64, as the columns' tops and sides do: `EXCEL_TOP_FACE`.)
+        let walls_solid = if chart.excel_layout { background_color(&chart.plot_background) } else { None };
         if chart.excel_layout {
-            marks.push(Mark::Fill(floor.clone(), hsla(ibis_doc_model::Color::opaque(ibis_doc_model::Rgb(0xF2F2F2))).into()));
+            let floor_color = walls_solid.map_or_else(|| hsla(ibis_doc_model::Color::opaque(ibis_doc_model::Rgb(0xF2F2F2))), |c| rgb_scaled(c, EXCEL_TOP_FACE));
+            marks.push(Mark::Fill(floor.clone(), floor_color.into()));
         }
         // (Walls with no fill of their own are Excel's grey on a sheet; in a presentation a wall with `a:noFill` is clear and has no outline: PowerPoint's PDF of
         // a chart whose floor and walls are `a:noFill` with no line shows only the bars.)
@@ -800,7 +858,8 @@ pub fn chart_element(chart: &Chart, frame: EmuRect, scale: f32, res: &Resources)
         let walls_shown = wall_fill.is_some();
         if let Some(bg) = wall_fill {
             // The left wall in the same ground as the back wall.
-            marks.push(Mark::Fill(vec![(l, t), (l + dx, t - dy), (l + dx, b - dy), (l, b)], bg.clone()));
+            let side_wall = walls_solid.map_or_else(|| bg.clone(), |c| rgb_scaled(c, EXCEL_SIDE_FACE).into());
+            marks.push(Mark::Fill(vec![(l, t), (l + dx, t - dy), (l + dx, b - dy), (l, b)], side_wall));
             marks.push(Mark::Fill(vec![(l + dx, t - dy), (r + dx, t - dy), (r + dx, b - dy), (l + dx, b - dy)], bg));
         }
         if walls_shown || chart.excel_layout {
@@ -857,10 +916,12 @@ pub fn chart_element(chart: &Chart, frame: EmuRect, scale: f32, res: &Resources)
         let (low, high) = value_range(chart, axis_id);
         let intervals = if horizontal {
             bar_tick_intervals(chart.axis(axis_id), low, high, plot.w, px_per_point)
+        } else if excel_3d_box {
+            tick_intervals_3d(chart.axis(axis_id), plot.h, px_per_point)
         } else {
             tick_intervals(chart.axis(axis_id), low, high, plot.h, false, px_per_point, chart.excel_layout, chart.word_layout)
         };
-        let mut scale = Scale::fit(low, high, chart.axis(axis_id), intervals);
+        let mut scale = Scale::fit_with(low, high, chart.axis(axis_id), intervals, !excel_3d_box);
         // 100% stacked goes to 100% exactly (no room above, as PowerPoint and Excel).
         if percent_axis(chart, axis_id) && chart.axis(axis_id).is_none_or(|a| a.max.is_none()) && high <= 1.0 {
             scale.max = 1.0;
@@ -1217,7 +1278,7 @@ pub fn chart_element(chart: &Chart, frame: EmuRect, scale: f32, res: &Resources)
                         };
                         if depth.is_some() {
                             if let Some(color) = background_color(point_fill(series, ci)) {
-                                side_faces(&mut marks, &corners, (ext_dx, ext_dy), color);
+                                side_faces(&mut marks, &corners, (ext_dx, ext_dy), color, chart.excel_layout);
                             }
                         }
                         // Chart style 10 draws the bars with a soft shadow and a thin white outline (measured on Excel's PDF of GitHub #22; the other styles are not checked).
@@ -1375,7 +1436,7 @@ pub fn chart_element(chart: &Chart, frame: EmuRect, scale: f32, res: &Resources)
                         if let Some(bg) = background(&series.fill) {
                             let outline: Vec<(f32, f32)> = upper.iter().copied().chain(lower.iter().rev().copied()).collect();
                             if let (Some((dx, dy)), Some(color)) = (depth, background_color(&series.fill)) {
-                                side_faces(&mut marks, &outline, (dx * ext_f, dy * ext_f), color);
+                                side_faces(&mut marks, &outline, (dx * ext_f, dy * ext_f), color, chart.excel_layout);
                             }
                             marks.push(Mark::Fill(outline, bg));
                         }
@@ -1419,7 +1480,7 @@ pub fn chart_element(chart: &Chart, frame: EmuRect, scale: f32, res: &Resources)
                             outline.push((first.1, base));
                         }
                         if let (Some((dx, dy)), Some(color)) = (depth, background_color(&series.fill)) {
-                            side_faces(&mut marks, &outline, (dx * ext_f, dy * ext_f), color);
+                            side_faces(&mut marks, &outline, (dx * ext_f, dy * ext_f), color, chart.excel_layout);
                         }
                         if let Some(bg) = background(&series.fill) {
                             marks.push(Mark::Fill(outline, bg));
@@ -2828,19 +2889,28 @@ fn cached_paths(marks: &[Mark], scale_factor: f32) -> std::rc::Rc<Vec<Painted>> 
     let to_px = |pts: &[(f32, f32)]| pts.iter().map(|(x, y)| point(px(*x), px(*y))).collect::<Vec<_>>();
     let painted: Vec<Painted> = marks
         .iter()
-        .filter_map(|mark| match mark {
-            Mark::Fill(pts, bg) => {
-                let pts = to_px(pts);
-                band_path(&pts).or_else(|| polygon(&pts, None, true)).map(|p| Painted::Path(p, *bg))
+        .flat_map(|mark| -> Vec<Painted> {
+            match mark {
+                Mark::Fill(pts, bg) => {
+                    let pts = to_px(pts);
+                    match band_path(&pts) {
+                        Some(p) => vec![Painted::Path(p, *bg)],
+                        None => crate::shape_view::polygon_pieces(&pts, None, true, ibis_doc_model::LineCap::Flat, ibis_doc_model::LineJoin::Miter).into_iter().map(|p| Painted::Path(p, *bg)).collect(),
+                    }
+                }
+                // At least a pixel of the screen (a thin line is a pixel wide, as
+                // PowerPoint draws it).
+                Mark::Stroke(pts, width, color) => {
+                    let (width, color) = (px(width.max(1.0 / scale_factor)), *color);
+                    crate::shape_view::stroke_pieces(&to_px(pts), &|piece| polygon(piece, Some(width), false)).into_iter().map(|p| Painted::Path(p, color.into())).collect()
+                }
+                Mark::Dashed(pts, width, color, pattern) => {
+                    let (width, color) = (px(width.max(1.0 / scale_factor)), *color);
+                    crate::shape_view::stroke_pieces(&to_px(pts), &|piece| crate::shape_view::dashed_line_path(piece, width, pattern, 0.0)).into_iter().map(|p| Painted::Path(p, color.into())).collect()
+                }
+                Mark::Clip(r) => vec![Painted::Clip(*r)],
+                Mark::Pattern(pts, fill) => vec![Painted::Pattern(to_px(pts), fill.clone())],
             }
-            // At least a pixel of the screen (a thin line is a pixel wide, as
-            // PowerPoint draws it).
-            Mark::Stroke(pts, width, color) => polygon(&to_px(pts), Some(px(width.max(1.0 / scale_factor))), false).map(|p| Painted::Path(p, (*color).into())),
-            Mark::Dashed(pts, width, color, pattern) => {
-                crate::shape_view::dashed_line_path(&to_px(pts), px(width.max(1.0 / scale_factor)), pattern, 0.0).map(|p| Painted::Path(p, (*color).into()))
-            }
-            Mark::Clip(r) => Some(Painted::Clip(*r)),
-            Mark::Pattern(pts, fill) => Some(Painted::Pattern(to_px(pts), fill.clone())),
         })
         .collect();
     let painted = std::rc::Rc::new(painted);
@@ -3811,6 +3881,7 @@ fn value_range(chart: &Chart, id: u32) -> (f64, f64) {
 
 /// A smooth curve through `points` (Catmull-Rom, as Office's smoothed
 /// lines pass through each point), as short straight pieces.
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
 fn smooth_curve(points: &[(f32, f32)]) -> Vec<(f32, f32)> {
     if points.len() < 3 {
         return points.to_vec();
@@ -4620,6 +4691,7 @@ fn tree_text(color: u32, bold: bool, size_pt: f32) -> ChartText {
 /// in two at its middle (the first half getting the larger share when the count is odd), the rectangle across its
 /// longer side in proportion to the two halves' sums, and each half again the same way. (Read off the treemap Excel
 /// drew in test/editing/xlsx-chartex-treemap.pdf: three groups of 3, 3 and 2 members; other shapes are not checked.)
+// limit-ok: each level halves the list of values, so the depth is log2 of their count
 fn split_tree(values: &[f64], x: f32, y: f32, w: f32, h: f32) -> Vec<(f32, f32, f32, f32)> {
     if values.len() <= 1 {
         return vec![(x, y, w.max(0.0), h.max(0.0)); values.len()];
@@ -4650,7 +4722,11 @@ fn split_tree(values: &[f64], x: f32, y: f32, w: f32, h: f32) -> Vec<(f32, f32, 
 
 fn draw_treemap(nodes: &[ibis_doc_model::TreeNode], (overlapping, values, at_end): (bool, bool, bool), area: Area, px_per_point: f32, res: &Resources, marks: &mut Vec<Mark>, labels: &mut Vec<Label>) {
     #[allow(clippy::too_many_arguments)]
-    fn place(nodes: &[ibis_doc_model::TreeNode], area: (f32, f32, f32, f32), opts: (bool, bool, bool), px_per_point: f32, res: &Resources, marks: &mut Vec<Mark>, labels: &mut Vec<Label>) {
+    fn place(nodes: &[ibis_doc_model::TreeNode], area: (f32, f32, f32, f32), opts: (bool, bool, bool), px_per_point: f32, res: &Resources, marks: &mut Vec<Mark>, labels: &mut Vec<Label>, level: usize) {
+        // Levels of a hierarchy past MAX_TREE_LEVELS are not drawn (GitHub issues #350, #351).
+        if level >= MAX_TREE_LEVELS {
+            return;
+        }
         let (overlapping, values, at_end) = opts;
         let mut order: Vec<&ibis_doc_model::TreeNode> = nodes.iter().collect();
         order.sort_by(|a, b| b.value.0.partial_cmp(&a.value.0).unwrap_or(std::cmp::Ordering::Equal));
@@ -4675,11 +4751,11 @@ fn draw_treemap(nodes: &[ibis_doc_model::TreeNode], (overlapping, values, at_end
             }
             if !leaf {
                 let inner = if overlapping { (x, y, w, h) } else { (x + 1.0 * px_per_point, y + header, (w - 2.0 * px_per_point).max(0.0), (h - header - 1.0 * px_per_point).max(0.0)) };
-                place(&node.children, inner, opts, px_per_point, res, marks, labels);
+                place(&node.children, inner, opts, px_per_point, res, marks, labels, level + 1);
             }
         }
     }
-    place(nodes, (area.x, area.y, area.w, area.h), (overlapping, values, at_end), px_per_point, res, marks, labels);
+    place(nodes, (area.x, area.y, area.w, area.h), (overlapping, values, at_end), px_per_point, res, marks, labels, 0);
 }
 
 fn general_number(v: f64) -> String {
@@ -4700,6 +4776,10 @@ fn draw_sunburst(nodes: &[ibis_doc_model::TreeNode], area: Area, px_per_point: f
     let style = tree_text(0xFFFFFF, false, 8.0);
     #[allow(clippy::too_many_arguments)]
     fn arcs(nodes: &[ibis_doc_model::TreeNode], from: f32, span: f32, level: usize, c: (f32, f32), (ring, hole): (f32, f32), px_per_point: f32, white: Hsla, style: &ChartText, marks: &mut Vec<Mark>, labels: &mut Vec<Label>) {
+        // Levels of a hierarchy past MAX_TREE_LEVELS are not drawn (GitHub issues #350, #351).
+        if level >= MAX_TREE_LEVELS {
+            return;
+        }
         let total: f64 = nodes.iter().map(|n| n.value.0).sum();
         if total <= 0.0 {
             return;
@@ -5698,5 +5778,96 @@ mod powerpoint_chart_tests {
         // Two series: the depth is twice as deep.
         let (front, dx2, _) = powerpoint_3d_box(inner, &view, 12, 2, 150, 0, 1.0);
         assert!((dx2 / (front.w / 12.0) - 2.0 * 20f32.to_radians().sin()).abs() < 1e-4);
+    }
+}
+
+#[cfg(test)]
+mod excel_3d_chart_tests {
+    use super::{Scale, rgb_scaled, tick_intervals_3d, EXCEL_SIDE_FACE, EXCEL_TOP_FACE};
+
+    /// Excel 16's automatic value axis of a 3-D clustered column chart with right-angle axes, by COM, the back wall 71.2, 93.8 and 117.8 pt high (hPercent 30, 40 and 50 % of
+    /// the first chart of `x5a-bar3d-walls`, 10 pt labels) and the data sets of `target/x249g/axis_hp.tsv`: the axis has no room above the highest value, and the major unit
+    /// is the smallest 1, 2 or 5 times a power of ten with at most `floor(height / 12 - 2)` intervals.
+    #[test]
+    fn the_value_axis_of_a_3d_chart_has_no_headroom_and_the_steps_that_the_walls_height_fits() {
+        // (data minimum, maximum, [(wall height, the axis Excel chose: minimum, maximum, major unit)])
+        let cases: [(f64, f64, [(f32, f64, f64, f64); 3]); 4] = [
+            (2.0, 5.0, [(71.2, 0.0, 6.0, 2.0), (93.8, 0.0, 5.0, 1.0), (117.8, 0.0, 5.0, 1.0)]),
+            (3.0, 12.0, [(71.2, 0.0, 15.0, 5.0), (93.8, 0.0, 15.0, 5.0), (117.8, 0.0, 12.0, 2.0)]),
+            (10.0, 29.0, [(71.2, 0.0, 30.0, 10.0), (93.8, 0.0, 30.0, 10.0), (117.8, 0.0, 30.0, 5.0)]),
+            (3.0, 7.0, [(71.2, 0.0, 10.0, 5.0), (93.8, 0.0, 8.0, 2.0), (117.8, 0.0, 7.0, 1.0)]),
+        ];
+        for (low, high, heights) in cases {
+            for (height, min, max, step) in heights {
+                let intervals = tick_intervals_3d(None, height, 1.0);
+                let scale = Scale::fit_with(low, high, None, intervals, false);
+                assert_eq!((scale.min, scale.max, scale.step), (min, max, step), "data {low}..{high} in a wall {height} pt high");
+            }
+        }
+        // Below zero: the step at or below the lowest value, no further step (Excel: -3, 5, 2 give -3 to 5; -1, 10 give -2 to 10 in steps of 2).
+        let scale = Scale::fit_with(-3.0, 5.0, None, 10.0, false);
+        assert_eq!((scale.min, scale.max, scale.step), (-3.0, 5.0, 1.0));
+        let scale = Scale::fit_with(-1.0, 10.0, None, 10.0, false);
+        assert_eq!((scale.min, scale.max, scale.step), (-2.0, 10.0, 2.0));
+        // A 2-D chart keeps its room: 3, 5, 2, 4 go to 6.
+        assert_eq!(Scale::fit(0.0, 5.0, None, 10.0).max, 6.0);
+    }
+
+    /// Excel's faces of a 3-D chart: the side of a column 8080FF is 5252A3, its top 6262C1 (0.64 and 0.76 of each of red, green and blue).
+    #[test]
+    fn the_faces_of_a_3d_column_show_a_fixed_share_of_its_colour() {
+        use gpui_kit::Hsla;
+        let blue: Hsla = gpui_kit::rgb(0x8080FF).into();
+        let to_bytes = |c: Hsla| {
+            let c = c.to_rgb();
+            [(c.r * 255.0).round() as i32, (c.g * 255.0).round() as i32, (c.b * 255.0).round() as i32]
+        };
+        let side = to_bytes(rgb_scaled(blue, EXCEL_SIDE_FACE));
+        let top = to_bytes(rgb_scaled(blue, EXCEL_TOP_FACE));
+        assert!(side.iter().zip([0x52, 0x52, 0xA3]).all(|(a, b)| (a - b).abs() <= 1), "{side:?}");
+        assert!(top.iter().zip([0x62, 0x62, 0xC1]).all(|(a, b)| (a - b).abs() <= 1), "{top:?}");
+    }
+}
+
+/// The deepest level of a treemap or sunburst that is drawn (GitHub issues #350, #351). Excel's hierarchy charts take a few levels (one column of the data each); 64 is the nesting limit every reader of this program shares for nested tables (`ibis_doc_model::MAX_TABLE_NESTING`), and a chart whose hierarchy is deeper than that is cut there instead of overflowing the stack.
+const MAX_TREE_LEVELS: usize = 64;
+
+#[cfg(test)]
+mod issue367_long_line_tests {
+    use crate::shape_view::MAX_STROKE_POINTS;
+    use crate::shape_view::polygon;
+    use gpui_kit::{point, px};
+
+    /// GitHub issue #367: a noisy line of 31 744 points came out of the tessellator with more than 65 535 vertices and was not
+    /// drawn. Any number of points is drawn, in pieces that share their end points, and a short line stays one path.
+    #[test]
+    fn a_line_of_many_noisy_points_is_drawn_in_pieces() {
+        let line = |n: usize| (0..n).map(|i| point(px(i as f32 * 0.03), px(100.0 + ((i * 7919) % 13) as f32 * 0.5 - 3.0))).collect::<Vec<_>>();
+        let build = |piece: &[gpui_kit::Point<gpui_kit::Pixels>]| polygon(piece, Some(px(1.0)), false);
+        assert_eq!(crate::shape_view::stroke_pieces(&line(1000), &build).len(), 1);
+        for n in [15_000, 31_744, 100_000] {
+            let pieces = crate::shape_view::stroke_pieces(&line(n), &build);
+            assert!(pieces.len() >= n / MAX_STROKE_POINTS, "{n} points: {} pieces", pieces.len());
+            assert!(pieces.iter().all(|p| !p.vertices.is_empty()));
+        }
+    }
+
+    /// The area of a noisy series (the line along the top and back along the baseline) and a polygon that crosses itself
+    /// (which the tessellator splits into many more vertices) draw something at every size, and a closed outline of many
+    /// points is drawn too.
+    #[test]
+    fn a_fill_or_a_closed_outline_of_many_points_still_draws() {
+        use crate::shape_view::polygon_pieces;
+        use ibis_doc_model::{LineCap, LineJoin};
+        let top = |n: usize| (0..n).map(|i| point(px(i as f32 * 0.03), px(100.0 + ((i * 7919) % 13) as f32 * 0.5))).collect::<Vec<_>>();
+        for n in [1_000, 31_744, 100_000] {
+            let mut area = top(n);
+            area.push(point(px(n as f32 * 0.03), px(200.0)));
+            area.push(point(px(0.0), px(200.0)));
+            assert!(!polygon_pieces(&area, None, true, LineCap::Flat, LineJoin::Miter).is_empty(), "area of {n} points");
+            let star: Vec<_> = (0..n).map(|i| { let a = (i * 2_654_435_761usize % 1000) as f32 / 1000.0 * 6.283; point(px(100.0 + 80.0 * a.cos() * (1.0 + (i % 2) as f32)), px(100.0 + 80.0 * a.sin() * (1.0 + (i % 2) as f32))) }).collect();
+            assert!(!polygon_pieces(&star, None, true, LineCap::Flat, LineJoin::Miter).is_empty(), "crossing polygon of {n} points");
+            assert!(!polygon_pieces(&star, Some(px(1.0)), true, LineCap::Round, LineJoin::Round).is_empty(), "closed outline of {n} points");
+        }
     }
 }

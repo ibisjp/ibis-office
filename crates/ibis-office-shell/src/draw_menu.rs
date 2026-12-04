@@ -10,7 +10,7 @@
 
 use crate::chrome::{MenuEntry, MenuItem};
 use crate::commands::CommandRegistry;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::i18n;
 use crate::format::with_format;
 use crate::ink::PenKind;
@@ -24,7 +24,7 @@ pub enum DrawCommand {
     ToShape,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The Draw menu's commands, as menu entries (the layout puts them in order).
     pub(crate) fn draw_menu_commands(&self, reg: &CommandRegistry) -> Vec<MenuEntry> {
         let kind = self.kind();

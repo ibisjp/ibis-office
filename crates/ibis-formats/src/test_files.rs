@@ -844,3 +844,34 @@ pub fn docx_with_smartart(data: &[u8]) -> Vec<u8> {
     package.set_bytes(main, xml.into_bytes());
     package.save(ibis_ooxml::SaveOptions::default()).unwrap()
 }
+
+/// A valid 1 x 1 PNG made here (the tests that need some picture, not a particular one: no file of `test/` is read).
+pub fn a_small_png() -> Vec<u8> {
+    let mut out = vec![0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a];
+    let chunk = |out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]| {
+        out.extend((data.len() as u32).to_be_bytes());
+        out.extend(kind);
+        out.extend(data);
+        let mut crc = 0xffff_ffffu32;
+        for &b in kind.iter().chain(data) {
+            crc ^= b as u32;
+            for _ in 0..8 {
+                crc = if crc & 1 != 0 { 0xedb8_8320 ^ (crc >> 1) } else { crc >> 1 };
+            }
+        }
+        out.extend((!crc).to_be_bytes());
+    };
+    chunk(&mut out, b"IHDR", &[0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]);
+    let raw = [0u8, 0x44, 0x72, 0xc4];
+    let (mut s1, mut s2) = (1u32, 0u32);
+    for b in raw {
+        s1 = (s1 + b as u32) % 65521;
+        s2 = (s2 + s1) % 65521;
+    }
+    let mut z = vec![0x78, 0x01, 0x01, raw.len() as u8, 0, !(raw.len() as u8), 0xff];
+    z.extend(raw);
+    z.extend(((s2 << 16) | s1).to_be_bytes());
+    chunk(&mut out, b"IDAT", &z);
+    chunk(&mut out, b"IEND", &[]);
+    out
+}

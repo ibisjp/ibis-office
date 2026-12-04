@@ -4,7 +4,7 @@
 //! The press that closes a menu or a dropdown list only closes it (nothing under the pointer gets it), and Escape in a modal
 //! dialog: it closes the dialog unless a drag, an open dropdown list or the attribute `esc_closes(false)` takes it.
 use super::{Scenario, button_probe as buttons};
-use crate::{chrome, dialog::DialogMode, editor::SlideEditor};
+use crate::{chrome, dialog::DialogMode, editor::BaseEditor};
 use gpui_kit::*;
 use gpui_kit::component::v_flex;
 
@@ -25,7 +25,7 @@ pub fn all() -> Vec<(&'static str, fn())> {
 }
 
 /// A count button ABOVE a dropdown, so the list (below the dropdown) never covers it.
-fn panel(_: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>) -> Option<chrome::SidebarPanel> {
+fn panel(_: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>) -> Option<chrome::SidebarPanel> {
     let items = ["Alpha", "Beta", "Gamma"].into_iter().map(|label| chrome::DropdownItem::new(label).on_select(std::rc::Rc::new(|_, _, cx| { CHOSEN.with(|c| c.set(c.get() + 1)); cx.notify(); }))).collect();
     let body = v_flex().gap_2()
         .child(chrome::action_button("guard-count").label("Count").on_click(cx.listener(|_, _, _, cx| { COUNT.with(|c| c.set(c.get() + 1)); cx.notify(); })))

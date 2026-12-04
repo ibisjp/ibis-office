@@ -19,6 +19,7 @@ fn fixture() -> Vec<u8> {
 
 #[test]
 fn a_formula_is_read_as_text_and_kept() {
+    if !fixtures_present() { return; }
     let data = fixture();
     let opened = ibis_formats::open(data.clone()).unwrap();
     let slide = &opened.presentation.slides[0];
@@ -36,6 +37,7 @@ fn a_formula_is_read_as_text_and_kept() {
 
 #[test]
 fn a_formula_stays_when_the_text_round_it_is_edited() {
+    if !fixtures_present() { return; }
     let data = fixture();
     let opened = ibis_formats::open(data).unwrap();
     let slide = &opened.presentation.slides[0];
@@ -51,6 +53,7 @@ fn a_formula_stays_when_the_text_round_it_is_edited() {
 
 #[test]
 fn a_formula_edited_in_its_text_is_read_again_and_saved_as_a_formula() {
+    if !fixtures_present() { return; }
     let data = fixture();
     let opened = ibis_formats::open(data).unwrap();
     let slide = &opened.presentation.slides[0];
@@ -65,4 +68,9 @@ fn a_formula_edited_in_its_text_is_read_again_and_saved_as_a_formula() {
     assert!(xml.contains("a14:m") && !xml.contains("<m:f>"), "a formula without the fraction");
     let again = ibis_formats::read(&saved).unwrap();
     assert!(again.slides[0].shapes.iter().any(|s| s.text_body().is_some_and(|b| b.text() == "x a+b²")));
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

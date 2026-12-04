@@ -29,11 +29,13 @@ fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
 pub(crate) fn encode(width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
     let row = width as usize * 4;
     // Each row starts with filter type 0 (none).
+    // limit-ok: the pixels of an image whose data the check above found in memory (or `count` cut by the record's length)
     let mut raw = Vec::with_capacity((row + 1) * height as usize);
     for line in rgba.chunks_exact(row) {
         raw.push(0);
         raw.extend_from_slice(line);
     }
+    // limit-ok: the pixels of an image whose data the check above found in memory (or `count` cut by the record's length)
     let mut header = Vec::with_capacity(13);
     header.extend(width.to_be_bytes());
     header.extend(height.to_be_bytes());

@@ -8,11 +8,11 @@ use gpui_kit::*;
 use ibis_doc_model::flow_command::{self, Container};
 use ibis_doc_model::{Block, FlowBorder, FlowCell, FlowCommand, FlowParagraph, FlowRow, FlowRun, FlowRunKind, FlowTable, Rgb};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(TableConvert)]
-impl SlideEditor {
+impl BaseEditor {
     /// The body's paragraphs (indexes) the selection covers.
     fn convert_range(&self) -> Option<(usize, usize)> {
         let (a, b) = self.ordered_selection()?;
@@ -46,6 +46,7 @@ impl SlideEditor {
         self.convertible_table().is_some()
     }
 
+    // limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
     pub(crate) fn text_to_table(&mut self, cx: &mut Context<Self>) {
         let Some((first, last)) = self.convert_range() else { return };
         let Some(doc) = self.flow() else { return };

@@ -58,14 +58,30 @@ use gpui_kit::component::Root;
 use gpui_kit::*;
 
 use crate::chrome::{MenuEntry, ToolItem};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
+use crate::scenario_paths::slash_name;
 
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+
+thread_local! {
+    /// The scale of the windows the scenarios open from now on (`with_window_scale`); `None`: the test platform's own (2).
+    static WINDOW_SCALE: std::cell::Cell<Option<f32>> = const { std::cell::Cell::new(None) };
+}
+
+/// Runs `f` with every scenario window it opens at the display scale `scale` (1 for a plain screen, 3 for a dense one), the scale set before the file is loaded in it.
+pub fn with_window_scale<R>(scale: f32, f: impl FnOnce() -> R) -> R {
+    let before = WINDOW_SCALE.with(|s| s.replace(Some(scale)));
+    let result = f();
+    WINDOW_SCALE.with(|s| s.set(before));
+    result
+}
 
 // The shell's own scenarios (they name no format); the app lists them with the formats' (`scenario_list.rs`).
 #[path = "tests/button_probe.rs"]
 pub mod button_probe;
+#[path = "tests/ui_text_probe.rs"]
+pub mod ui_text_probe;
 #[path = "tests/title_buttons.rs"]
 pub mod title_buttons_scenarios;
 #[path = "tests/popup_guard.rs"]
@@ -177,20 +193,37 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
     // one's before (listing them takes 0.1 s, twice per scenario was a
     // minute of the 333).
     let mut before = test_files();
+    let mut skipped_files = 0usize;
     for (name, f) in &chosen {
         crate::native_shape_clipboard::simulate(None);
         // No HTML table from an earlier scenario's copy (and none from the real clipboard).
         crate::native_shape_clipboard::simulate_html(None);
         CURRENT.with(|c| *c.borrow_mut() = name.to_string());
         // What one scenario sets (typing corrections, the user's name, the backup copy) is not the next one's start.
+        // The scenarios' machine has a touch screen (the narrow window's bars at the bottom, as they were); one that asks for a machine with a mouse alone says so (K0131, 2026-12-01).
+        ibis_office_base::touch_mode::set_device_touch_override(Some(true));
+        // What this process knew of the AI keys is not the next scenario's (their settings and seal file are each scenario's own folder).
+        crate::ai::connection::replace_vault_for_scenarios();
         crate::autocorrect::reset();
         crate::user_name::reset();
         crate::backup_copy::reset();
+        crate::access_key::reset_for_test();
+        crate::recent_files::reset_for_test();
+        crate::autorecover::reset_config_for_scenarios();
+        ibis_office_base::touch_mode::reset_for_test();
+        // What a scenario draws (the picture caches of the main thread, the limit, the downscale switch) is not the next one's start.
+        ibis_office_render::forget_pictures_for_test();
         let started = crate::clock::Instant::now();
         let pool = AutoreleasePool::new();
         crate::links::CAPTURE_URLS.with(|s|*s.borrow_mut()=Some(Vec::new()));
         let watchdog = Watchdog::start(name);
         let result = std::panic::catch_unwind(f);
+        // A scenario that needed a file this tree does not have ends as skipped (`test_fixture::require`): it counts as passed, and is listed.
+        let skipped = match &result {
+            Err(payload) => payload.downcast_ref::<ibis_doc_model::test_fixture::Skipped>().map(|s| s.0.clone()),
+            Ok(()) => None,
+        };
+        let result = if skipped.is_some() { Ok(()) } else { result };
         drop(watchdog);
         crate::links::CAPTURE_URLS.with(|s|*s.borrow_mut()=None);
         drop(pool);
@@ -203,7 +236,13 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
         }
         let ok = result.is_ok() && changed.is_empty();
         // The time it took (scripts/check-main.py lists the slowest).
-        println!("scenario {name} ... {} ({:.2}s)", if ok { "ok" } else { "FAILED" }, took.as_secs_f64());
+        match &skipped {
+            Some(file) => {
+                skipped_files += 1;
+                println!("scenario {name} ... skipped: needs test/{file}, which is not in this tree ({:.2}s)", took.as_secs_f64());
+            }
+            None => println!("scenario {name} ... {} ({:.2}s)", if ok { "ok" } else { "FAILED" }, took.as_secs_f64()),
+        }
         // IBIS_SCENARIO_MEM=1: the process's memory (`footprint`'s total, as the system counts it) after each scenario, to find what a
         // scenario leaves behind.
         if std::env::var_os("IBIS_SCENARIO_MEM").is_some()
@@ -221,10 +260,9 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
     // (`IBIS_I18N_LOG=<file>`).
     // No id is drawn as it is on the screen (a string the UI laid out that is
     // an id of the tables: a label that was not translated).
-    for id in drawn_text::ids_drawn() {
+    if let Some(id) = drawn_text::ids_drawn().into_iter().next() {
         println!("scenario i18n: the id {id:?} was drawn on the screen as it is");
         failed.push("i18n: an id drawn as it is");
-        break;
     }
     let missing = crate::i18n::log::missing_ids();
     for id in &missing {
@@ -252,11 +290,12 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
         }
     }
     println!(
-        "\nscenario result: {}. {} passed; {} failed; {} ignored",
+        "\nscenario result: {}. {} passed; {} failed; {} ignored; {} of the passed were skipped for a file that is not in this tree",
         if failed.is_empty() { "ok" } else { "FAILED" },
         chosen.len() - failed.len(),
         failed.len(),
-        skipped_ignored.len()
+        skipped_ignored.len(),
+        skipped_files
     );
     for name in &failed {
         println!("    {name}");
@@ -311,8 +350,7 @@ fn test_files() -> std::collections::BTreeMap<String, (u64, u128)> {
             match entry.file_type() {
                 Ok(t) if t.is_dir() && !skip.contains(&path) => dirs.push(path),
                 Ok(t) if t.is_file() => {
-                    let name = path.strip_prefix(&root).unwrap_or(&path).display().to_string();
-                    out.insert(name, stamp(&path).unwrap_or((0, 0)));
+                    out.insert(slash_name(path.strip_prefix(&root).unwrap_or(&path)), stamp(&path).unwrap_or((0, 0)));
                 }
                 _ => {}
             }
@@ -331,6 +369,14 @@ fn changed_files(before: &std::collections::BTreeMap<String, (u64, u128)>, after
 /// The repository's root (for the test files' paths).
 pub fn repo_root() -> PathBuf {
     crate::plain_path::canonical(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")).expect("the repository")
+}
+
+/// A test file of the company's own (`test/editing/...`, from the repository's root): the path, or the scenario ends as skipped when this tree does not have it (GitHub issue #348).
+pub fn fixture(path: &str) -> PathBuf {
+    if let Some(relative) = path.strip_prefix("test/") {
+        ibis_doc_model::test_fixture::require(relative);
+    }
+    repo_root().join(path)
 }
 
 /// The folder name of a scenario (its test's name, `xlsx::sec002_protect_sheet`): `:` is not allowed in a Windows file name.
@@ -355,11 +401,15 @@ pub struct ToolState {
 pub struct Scenario {
     // Dropped in this order: the editor's handle before the application,
     // which checks that no handle is left.
-    editor: Entity<SlideEditor>,
+    editor: Entity<BaseEditor>,
     window: WindowHandle<Root>,
+    /// The windows this scenario was driving before `use_window_showing` moved it to another (their handles go before the application).
+    parked: Vec<(Entity<BaseEditor>, WindowHandle<Root>)>,
     cx: HeadlessAppContext,
     name: String,
     shots: usize,
+    /// The scale this window was given (`with_window_scale`), put on it again whenever the window's size is set (which asks the platform window for its own).
+    scale: Option<f32>,
     _lock: MutexGuard<'static, ()>,
 }
 
@@ -393,6 +443,10 @@ impl Scenario {
     /// `open` in a window `width` points wide.
     pub fn open_sized(path: &str, width: f32) -> Self {
         let original = repo_root().join(path);
+        // A document of the company's own (`test/editing/` ...) is not in the public repository: the scenario is skipped there (GitHub issue #348), not failed.
+        if let Some(relative) = path.strip_prefix("test/") {
+            ibis_doc_model::test_fixture::require(relative);
+        }
         let mut s = Self::start_sized(width);
         let full = s.dir().join(original.file_name().expect("a file name"));
         // A file saved into this scenario's own folder (`save_as`) and reopened is already the copy: copying a file onto itself fails on Windows
@@ -436,7 +490,7 @@ impl Scenario {
     #[allow(dead_code)] // For the formats' scenarios.
     pub fn new_document(kind: ibis_formats::Kind) -> Self {
         let mut s = Self::start();
-        s.update(|e, window, cx| e.load(ibis_formats::blank(kind), "新規".into(), window, cx));
+        s.update(|e, window, cx| e.load(ibis_formats::blank(kind), "Untitled".into(), window, cx));
         s.settle();
         s
     }
@@ -455,8 +509,11 @@ impl Scenario {
     }
 
     fn start_sized(width: f32) -> Self {
-        // Each scenario counts its new files from 1 (as a fresh session does).
+        // Each scenario counts its new files from 1 (as a fresh session does), and starts on the machine's clock.
         crate::file_actions::reset_new_file_numbers();
+        // No ⌘Q is waiting for answers (K0150).
+        crate::app::cancel_pending_quit();
+        crate::clock::use_test_clock(false);
         // The zoom the last window was at is kept in the scenarios' own settings file, which stays between runs: a file with no zoom of its own would
         // open at what an earlier scenario left (337% made the points of pptx scenarios miss the slide; GitHub issue #237). Each scenario starts from none.
         crate::settings::remove(crate::editor::LAST_ZOOM_KEY);
@@ -465,6 +522,10 @@ impl Scenario {
         // (xlsx::k0020_the_formula_bar_thick_line...) then drew the bar's text in it and failed in a whole run only (2026-11-24, found by
         // reducing the whole run's order to those two scenarios). Each scenario starts from the app's font.
         crate::settings::remove(crate::settings_dialog::FORMULA_BAR_FONT_KEY);
+        // The scenarios from before K0149 open CSV files and test Excel's reading of them (a number, a date): their setting is on, unless a scenario has put it one way or the other (K0149's own).
+        if crate::settings::get(crate::settings_dialog::CSV_EXCEL_COMPAT_KEY).is_none() {
+            crate::settings::set(crate::settings_dialog::CSV_EXCEL_COMPAT_KEY, "1");
+        }
         // A second Scenario opened while the first is alive (in one test) waits for it for ever: say so after 30 s.
         let mut waits = 0u32;
         let lock = loop {
@@ -481,6 +542,8 @@ impl Scenario {
         // The scenarios read the UI in Japanese, whatever the system's
         // language and the user's setting.
         crate::i18n::show(crate::i18n::Language::Japanese);
+        // A new window is a new run: no use of fingers or a mouse so far (the value of the application is the first one).
+        ibis_office_base::touch_mode::reset_evidence();
         let name = CURRENT.with(|c| c.borrow().clone());
         let name = folder_name(&name);
         let name = if name.is_empty() { "scenario".to_string() } else { name };
@@ -498,11 +561,11 @@ impl Scenario {
         let mut cx = HeadlessAppContext::with_platform(text_system, Arc::new(crate::icons::Assets::new("")), crate::headless::headless_renderer);
         cx.allow_parking();
         cx.update(crate::app_hooks::app_init);
-        let slot: std::rc::Rc<std::cell::RefCell<Option<Entity<SlideEditor>>>> = Default::default();
+        let slot: std::rc::Rc<std::cell::RefCell<Option<Entity<BaseEditor>>>> = Default::default();
         let set = slot.clone();
         let window = cx
             .open_window(size(px(width), px(720.)), move |window, app| {
-                let view = app.new(|cx| SlideEditor::new(ibis_doc_model::Presentation::new(), window, cx));
+                let view = app.new(|cx| BaseEditor::new(ibis_doc_model::Presentation::new(), window, cx));
                 let focus = view.read(app).focus_handle.clone();
                 focus.focus(window, app);
                 *set.borrow_mut() = Some(view.clone());
@@ -510,14 +573,31 @@ impl Scenario {
             })
             .expect("a headless window");
         let editor = slot.borrow().clone().expect("the editor");
-        Self { editor, window, cx, name, shots: 0, _lock: lock }
+        // A window of another scale (`with_window_scale`): set before anything is loaded in it.
+        let scale = WINDOW_SCALE.with(std::cell::Cell::get);
+        if let Some(scale) = scale {
+            cx.update_window(window.into(), |_, w, _| w.set_scale_factor(scale)).ok();
+            cx.run_until_parked();
+        }
+        Self { editor, window, parked: Vec::new(), cx, name, shots: 0, scale, _lock: lock }
     }
 
     /// The app ends with its last window, as `run_native` makes it (here the request is recorded: `quit_requested`).
     #[allow(dead_code)] // For the formats' scenarios.
+    /// The time the app keeps by hand (the taps of a double tap, `clock::Instant`) follows `advance_ms` from now on, not the machine's clock (it is off again for the next scenario).
+    pub fn use_test_clock(&mut self) {
+        crate::clock::use_test_clock(true);
+    }
+
     pub fn quit_with_last_window(&mut self) {
         crate::app::QUIT_REQUESTED.store(false, std::sync::atomic::Ordering::Relaxed);
         self.cx.update(|app| app.on_window_closed(|cx, _| crate::app::quit_if_last_window_closed(cx)).detach());
+    }
+
+    /// After the last window was closed (after `quit_with_last_window`): the app was asked to end where an app ends with its last window, and was not on a Mac, where it stays (K0150).
+    #[allow(dead_code)] // For the formats' scenarios.
+    pub fn ended_with_last_window(&self) -> bool {
+        self.quit_requested() == crate::app::last_window_closed_ends_the_app()
     }
 
     /// The app asked to quit (after `quit_with_last_window`).
@@ -545,13 +625,40 @@ impl Scenario {
         close
     }
 
+    /// The window refreshes and draws once, without settling.
+    #[allow(dead_code)] // For the scenarios that count what one draw does.
+    pub fn draw_once(&mut self) {
+        self.cx.update_window(self.window.into(), |_, window, _| window.refresh()).ok();
+        self.cx.run_until_parked();
+    }
+
+    /// The window refreshes, is laid out and painted, and the frame is given to the renderer (the pixels are taken and thrown away), as a window on the screen does each frame: the passes that read
+    /// back (`Window::read_back_offscreen`) are drawn only then. For the measurements of what a frame costs.
+    #[allow(dead_code)] // For the benchmarks.
+    pub fn render_frame(&mut self) {
+        self.cx.update_window(self.window.into(), |_, window, _| window.refresh()).ok();
+        self.cx.run_until_parked();
+        let _ = self.cx.capture_screenshot(self.window.into());
+        self.cx.run_until_parked();
+    }
+
     /// Let everything run and draw the window (a few frames, pictures decoded).
     pub fn settle(&mut self) {
         let preload = self.cx.update(|app| self.editor.read(app).resources.preload.clone());
-        preload.wait_all();
-        for _ in 0..3 {
-            self.cx.run_until_parked();
-            self.cx.update_window(self.window.into(), |_, window, _| window.refresh()).ok();
+        // A picture past the pixel budget, or let go of, is decoded when a frame asks for it and drawn by the frame after (#323 C05): the frames go on while pictures are being made.
+        // (`IBIS_SETTLE_PASSES` is for finding out what the frames cost: 1 is the settling there was before.)
+        let passes = std::env::var("IBIS_SETTLE_PASSES").ok().and_then(|v| v.parse::<usize>().ok()).unwrap_or(20);
+        for _ in 0..passes {
+            preload.wait_all();
+            let generation = preload.generation();
+            for _ in 0..3 {
+                self.cx.run_until_parked();
+                self.cx.update_window(self.window.into(), |_, window, _| window.refresh()).ok();
+            }
+            preload.wait_all();
+            if preload.generation() == generation {
+                break;
+            }
         }
         self.wait_for_assets();
     }
@@ -589,8 +696,15 @@ impl Scenario {
         self.settle();
     }
 
+    /// Run `f` on the editor, with its window and context, and nothing more (no frames are drawn: for the measurements that time what the frames after it do).
+    #[allow(dead_code)] // For the benchmarks.
+    pub fn update_without_settling<R>(&mut self, f: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) -> R) -> R {
+        let editor = self.editor.clone();
+        self.cx.update_window(self.window.into(), |_, window, app| editor.update(app, |e, cx| f(e, window, cx))).expect("the window")
+    }
+
     /// Run `f` on the editor, with its window and context, then settle.
-    pub fn update<R>(&mut self, f: impl FnOnce(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>) -> R) -> R {
+    pub fn update<R>(&mut self, f: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) -> R) -> R {
         let editor = self.editor.clone();
         let r = self.cx.update_window(self.window.into(), |_, window, app| editor.update(app, |e, cx| f(e, window, cx))).expect("the window");
         self.settle();
@@ -598,7 +712,7 @@ impl Scenario {
     }
 
     /// Read the editor (its model: `e.presentation()`, its state).
-    pub fn with<R>(&mut self, f: impl FnOnce(&SlideEditor, &App) -> R) -> R {
+    pub fn with<R>(&mut self, f: impl FnOnce(&BaseEditor, &App) -> R) -> R {
         let editor = self.editor.clone();
         self.cx.update(|app| f(editor.read(app), app))
     }
@@ -640,12 +754,41 @@ impl Scenario {
         self.cx.update(f)
     }
 
+    /// Drive another window of the app from now on (the keys, `update`, `with`): the first whose editor `pick` says yes to (a window the app opened itself, such as the update log's).
+    /// The window driven before stays open. Whether there was one.
+    #[allow(dead_code)] // For the scenarios of windows the app opens.
+    pub fn use_window_showing(&mut self, pick: impl Fn(&BaseEditor) -> bool) -> bool {
+        let found = self.cx.update(|app| {
+            for handle in app.windows() {
+                let Some(root) = handle.downcast::<Root>() else { continue };
+                let editor = root.update(app, |root, _, _| root.view().clone().downcast::<BaseEditor>().ok()).ok().flatten();
+                if let Some(editor) = editor
+                    && pick(editor.read(app))
+                {
+                    return Some((editor, root));
+                }
+            }
+            None
+        });
+        let Some((editor, window)) = found else { return false };
+        let old = (std::mem::replace(&mut self.editor, editor), std::mem::replace(&mut self.window, window));
+        self.parked.push(old);
+        let focus = self.cx.update(|app| self.editor.read(app).focus_handle.clone());
+        self.cx.update_window(self.window.into(), |_, window, app| focus.focus(window, app)).ok();
+        self.settle();
+        true
+    }
+
     /// Resize the window's content.
     pub fn size(&mut self, width: f32, height: f32) {
+        let scale = self.scale;
         self.cx
             .update_window(self.window.into(), |_, window, app| {
                 window.resize(size(px(width), px(height)));
                 window.bounds_changed(app);
+                if let Some(scale) = scale {
+                    window.set_scale_factor(scale);
+                }
             })
             .ok();
         self.settle();
@@ -673,6 +816,15 @@ impl Scenario {
     /// A click at window position (`x`, `y`) in pixels.
     pub fn click(&mut self, (x, y): (f32, f32)) {
         self.dispatch(Self::press(point(px(x), px(y)), 1));
+    }
+
+    /// A finger's tap at (`x`, `y`): a press and a release and NOTHING before them (a finger does not move over a control first: no hover, as on iOS and Android; `click` moves the pointer there first).
+    pub fn tap(&mut self, (x, y): (f32, f32)) {
+        let position = point(px(x), px(y));
+        self.dispatch(vec![
+            PlatformInput::MouseDown(MouseDownEvent { button: MouseButton::Left, position, click_count: 1, ..Default::default() }),
+            PlatformInput::MouseUp(MouseUpEvent { button: MouseButton::Left, position, click_count: 1, ..Default::default() }),
+        ]);
     }
 
     /// A pinch-to-zoom gesture on a trackpad at `(x, y)` with magnification `delta`.
@@ -870,13 +1022,13 @@ impl Scenario {
         let n = composing.encode_utf16().count();
         self.update(|e, window, cx| {
             assert!(with_format!(e, wants_text_input(e, window, cx)), "the format takes no text input now");
-            with_format!(e, replace_and_mark_text_in_range(e, None, composing, Some(n..n), window, cx));
+            e.ime_replace_and_mark(None, composing, Some(n..n), window, cx);
         });
     }
 
     /// The input method puts `commit` in (in place of the text it was composing).
     pub fn ime_commit(&mut self, commit: &str) {
-        self.update(|e, window, cx| with_format!(e, replace_text_in_range(e, None, commit, window, cx)));
+        self.update(|e, window, cx| e.ime_replace_text(None, commit, window, cx));
     }
 
     /// The toolbar's part with id `id` (as the format registered it).
@@ -968,6 +1120,7 @@ impl Scenario {
     pub fn save_as(&mut self, path: &str) -> PathBuf {
         let path = if Path::new(path).is_absolute() { PathBuf::from(path) } else { self.dir().join(path) };
         let target = path.clone();
+        // save-entry-ok: the scenario driver writes a file for a test; the question is asked in the flows the tests drive by key
         self.update(|e, window, _| e.save_to(target, window)).unwrap_or_else(|err| panic!("saving failed: {err}"));
         // The dialog remembers the folder it saved to (the next new file's save dialog opens there).
         crate::save_location::remember_save_folder(&path);
@@ -1000,7 +1153,7 @@ impl Scenario {
         ibis_odf::read(&data).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
     }
 
-    fn dir(&self) -> PathBuf {
+    pub fn dir(&self) -> PathBuf {
         let dir = repo_root().join("target/scenario").join(&self.name);
         std::fs::create_dir_all(&dir).expect("the scenario's folder");
         dir
@@ -1059,6 +1212,7 @@ impl Scenario {
     /// extra frames (for 60fps 16ms event pacing).
     #[allow(dead_code)]
     pub fn advance_ms(&mut self, ms: u64) {
+        crate::clock::advance_test_clock(ms);
         self.cx.advance_clock(std::time::Duration::from_millis(ms));
         self.cx.run_until_parked();
     }
@@ -1073,7 +1227,7 @@ impl Scenario {
 
     /// Run `f` on `view`, an editor in another window the app opened
     /// (`window`), then settle.
-    pub fn update_in<R>(&mut self, window: AnyWindowHandle, view: &Entity<SlideEditor>, f: impl FnOnce(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>) -> R) -> R {
+    pub fn update_in<R>(&mut self, window: AnyWindowHandle, view: &Entity<BaseEditor>, f: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) -> R) -> R {
         let r = self.cx.update_window(window, |_, w, app| view.update(app, |e, cx| f(e, w, cx))).expect("the window");
         self.settle();
         r
@@ -1123,6 +1277,16 @@ pub fn find_item<'a>(entries: &'a [MenuEntry], id: &str) -> Option<&'a crate::ch
     })
 }
 
+/// The lines of text the windows laid out since `forget_drawn_texts` (a scenario's way to read what a screen shows).
+pub fn drawn_texts() -> Vec<String> {
+    drawn_text::texts()
+}
+
+/// Starts the record of `drawn_texts` again from nothing.
+pub fn forget_drawn_texts() {
+    drawn_text::forget_texts();
+}
+
 /// What the scenarios' windows laid out as text: the text system the
 /// headless windows use records every line it is asked to lay out, to find
 /// the ids of the UI tables drawn as they are (an untranslated label).
@@ -1134,6 +1298,8 @@ mod drawn_text {
     use gpui_kit::{Bounds, DevicePixels, Font, FontId, FontMetrics, FontRun, GlyphId, Hsla, LineLayout, PlatformTextSystem, Pixels, RenderGlyphParams, Size, TextRenderingMode};
 
     static DRAWN: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+    /// Every line laid out since `forget_texts` (up to 160 bytes): what the screens of a language showed (K0129).
+    static TEXTS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
     pub(super) struct Logging {
         pub(super) inner: Arc<dyn PlatformTextSystem>,
@@ -1155,6 +1321,12 @@ mod drawn_text {
         fn font_data(&self, font_id: FontId) -> Option<(Arc<Vec<u8>>, u32)> {
             self.inner.font_data(font_id)
         }
+        fn font_tables(&self, font_id: FontId, tags: &[[u8; 4]]) -> Option<(Arc<Vec<u8>>, u32)> {
+            self.inner.font_tables(font_id, tags)
+        }
+        fn font_file(&self, font_id: FontId) -> Option<(std::path::PathBuf, u32)> {
+            self.inner.font_file(font_id)
+        }
         fn synthetic_style(&self, font_id: FontId) -> (bool, bool) {
             self.inner.synthetic_style(font_id)
         }
@@ -1174,6 +1346,11 @@ mod drawn_text {
             self.inner.rasterize_glyph(params, raster_bounds)
         }
         fn layout_line(&self, text: &str, font_size: Pixels, runs: &[FontRun]) -> LineLayout {
+            if text.len() < 160
+                && let Ok(mut texts) = TEXTS.lock()
+            {
+                texts.insert(text.to_string());
+            }
             if text.len() < 160 && text.contains('.')
                 && let Ok(mut drawn) = DRAWN.lock()
             {
@@ -1189,6 +1366,16 @@ mod drawn_text {
         }
     }
 
+    pub(super) fn texts() -> Vec<String> {
+        TEXTS.lock().map(|t| t.iter().cloned().collect()).unwrap_or_default()
+    }
+
+    pub(super) fn forget_texts() {
+        if let Ok(mut t) = TEXTS.lock() {
+            t.clear();
+        }
+    }
+
     /// The drawn strings that are ids of the tables.
     pub(super) fn ids_drawn() -> Vec<String> {
         DRAWN
@@ -1198,9 +1385,10 @@ mod drawn_text {
     }
 }
 
-/// The scenarios are written on macOS (`"cmd-z"`). On Windows the same shortcut is Ctrl, so the leading `cmd` modifier
-/// reads as `secondary` (GPUI: cmd on macOS, ctrl elsewhere). macOS and Linux keystrokes are left as written.
-#[cfg(windows)]
+/// The scenarios are written on macOS (`"cmd-z"`). On Windows and Linux the same shortcut is Ctrl, so the leading `cmd` modifier
+/// reads as `secondary` (GPUI: cmd on macOS, ctrl elsewhere). macOS keystrokes are left as written. (On Linux `cmd` as written was the Super key, which Undo and the
+/// other shortcuts of the application do not use: 22 of the 25 `fix_docx_*` scenarios failed there.)
+#[cfg(not(target_os = "macos"))]
 fn platform_keystroke(keystroke: &str) -> String {
     let mut rest = keystroke;
     let mut out = String::new();
@@ -1217,7 +1405,7 @@ fn platform_keystroke(keystroke: &str) -> String {
     out
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 fn platform_keystroke(keystroke: &str) -> String {
     keystroke.to_string()
 }
@@ -1232,10 +1420,15 @@ impl Watchdog {
         let done = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
         let (flag, name) = (done.clone(), name.to_string());
         std::thread::spawn(move || {
-            for _ in 0..limit {
+            for second in 1..=limit {
                 std::thread::sleep(std::time::Duration::from_secs(1));
                 if flag.load(std::sync::atomic::Ordering::Relaxed) {
                     return;
+                }
+                // A scenario that takes long says so, with its name, so that a long one is told from one that does not end (the 11 `issue54_punct` ones take 90 to 200 s each, one after
+                // another, and read the file again for each width: a run of them looked like a hang, 2026-12-01).
+                if second % 60 == 0 {
+                    println!("scenario {name} ... still running after {second} s (it stops at {limit} s, IBIS_SCENARIO_TIMEOUT)");
                 }
             }
             println!("scenario {name} ... TIMED OUT after {limit} s (IBIS_SCENARIO_TIMEOUT)");

@@ -5,18 +5,17 @@
 //! (− slider + percentage ▲ fit) at the bottom right, as in the mock.
 
 use gpui_kit::assets::IconName;
-use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::Input;
 use gpui_kit::component::popover::Popover;
 use gpui_kit::component::scroll::{Scrollbar, ScrollbarAxis, ScrollbarHandle};
-use gpui_kit::component::{ActiveTheme as _, Selectable as _, Sizable as _, h_flex, v_flex};
+use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use crate::editor::{MAX_ZOOM, MIN_ZOOM, SlideEditor, Tool, zoom_levels};
+use crate::editor::{MAX_ZOOM, MIN_ZOOM, BaseEditor, Tool, zoom_levels};
 use crate::format::with_format;
 
-impl SlideEditor {
+impl BaseEditor {
     /// The status bar's texts, left to right: the page, the format's items,
     /// the hint (the zoom is not among them). For the scenario tests too.
     pub fn status_texts(&self) -> Vec<SharedString> {
@@ -97,10 +96,18 @@ impl SlideEditor {
             (texts, Vec::new())
         };
         let right_layout = self.status_layout.clone();
+        let page_buttons = self.kind() == ibis_formats::Kind::Presentation && ibis_office_base::touch_mode::now();
+        let page_index = self.presentation().slide_index(self.current_slide).unwrap_or(0);
+        let (at_first, at_last) = (page_index == 0, page_index + 1 >= self.presentation().slides.len());
         h_flex()
             .relative()
-            .h(px(26.))
+            .h(px(ibis_office_base::touch_mode::bar_height(26.)))
             .flex_shrink_0()
+            .map(|d| {
+                #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+                let d = d.child(crate::scenario::button_probe::probe_child("status-bar"));
+                d
+            })
             .px_3()
             .gap_4()
             .items_center()
@@ -123,7 +130,19 @@ impl SlideEditor {
                     }
                 }
             }))
-            .children(left_texts)
+            // K0133 item 16: a presentation used with fingers has ＜ and ＞ (the previous and the next slide) before the page number.
+            // (Batch 2 item 7: one group, so that the two are as far apart as the toolbar's buttons are, not the status bar's gap between its texts.)
+            .when(page_buttons, |d| d.child(h_flex().gap(px(crate::chrome::TOOLBAR_BUTTON_GAP)).flex_none().child(page_button("status-page-prev", "chevron_left", at_first, cx.listener(|this, _, window, cx| this.step_slide(false, window, cx)))).child(page_button("status-page-next", "chevron_right", at_last, cx.listener(|this, _, window, cx| this.step_slide(true, window, cx))))))
+            .children(left_texts.into_iter().enumerate().map(|(i, text)| {
+                if i != 0 {
+                    return div().child(text).into_any_element();
+                }
+                // The first text is the page (K0133: the scenarios read where it is).
+                let page = div().relative().child(text);
+                #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+                let page = page.child(probe("status-page"));
+                page.into_any_element()
+            }))
             .child(div().flex_1().child(hint))
             .child(
                 h_flex()
@@ -169,7 +188,7 @@ impl SlideEditor {
                     .when(!at_min, |d| d.on_click(cx.listener(|this, _, window, cx| this.step_zoom(false, window, cx))));
                 #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
                 let out = out.child(probe("status-zoom-out"));
-                let slider = div().relative().w(px(120.)).child(crate::chrome::slider("zoom-slider", &self.zoom_slider));
+                let slider = div().relative().w(px(120.)).h(px(ibis_office_base::touch_mode::control_size(24.))).flex().items_center().child(crate::chrome::slider("zoom-slider", &self.zoom_slider));
                 #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
                 let slider = slider.child(probe("status-zoom-slider"));
                 let plus = zoom_step_button("zoom-in", IconName::Plus, "view.zoom-in", at_max)
@@ -179,15 +198,10 @@ impl SlideEditor {
                 d.child(out).child(slider).child(plus).child(self.render_zoom_menu(cx))
             })
             .when(with_format!(self, can_fit()), |d| {
-                let fit = Button::new("zoom-fit")
-                    .ghost()
-                    .xsmall()
-                    .icon(IconName::Fullscreen)
-                    .tooltip(crate::i18n::text(with_format!(self, fit_tooltip())))
-                    .selected(self.zoom.is_none())
+                let fit = zoom_fit_button(self.zoom.is_none(), crate::i18n::text(with_format!(self, fit_tooltip())))
                     .on_click(cx.listener(|this, _, window, cx| this.set_zoom(None, window, cx)));
-                #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
-                let fit = crate::scenario::button_probe::observe(fit, "zoom-fit".into());
+                #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+                let fit = crate::scenario::button_probe::observe_control(fit, "zoom-fit".into());
                 d.child(fit)
             });
         // Scenario measurement (K0080): where the zoom's parts are drawn.
@@ -278,19 +292,79 @@ impl SlideEditor {
     }
 }
 
+/// A ＜ or ＞ of the status bar (K0133 item 16): a finger's size, dimmed and dead at the first or the last page.
+fn page_button(id: &'static str, icon: &'static str, disabled: bool, on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Stateful<Div> {
+    let hover = hsla(0.0, 0.0, 0.27, 0.08);
+    div()
+        .id(id)
+        .relative()
+        .size(px(ibis_office_base::touch_mode::control_height(22.)))
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .rounded_sm()
+        .when(!disabled, |d| d.cursor_pointer().hover(move |s| s.bg(hover)).active(|s| s.bg(crate::palette::pressed())).on_click(on_click))
+        .child(gpui_kit::component::Icon::new(crate::icons::Material(icon)).size(px(20.)).when(disabled, |i| i.opacity(0.4)))
+        .map(|d| {
+            #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+            return crate::scenario::button_probe::observe_control(d, id.into());
+            #[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
+            d
+        })
+}
+
+/// The button that fits the page to the window (K0133 item 15): the button is the size of the − and + beside it (the one that is pressed), and the grey of its "on" state and of the
+/// hover is drawn `FIT_BACKGROUND_INSET` inside it, so that the grey has a margin (it was drawn to the very edge of the button).
+const FIT_BACKGROUND_INSET: f32 = 2.0;
+fn zoom_fit_button(on: bool, tooltip: SharedString) -> Stateful<Div> {
+    let grey = hsla(0.0, 0.0, 0.27, 0.08);
+    div()
+        .id("zoom-fit")
+        .group("zoom-fit-group")
+        .relative()
+        .min_w(px(ibis_office_base::touch_mode::control_height(22.)))
+        .h(px(ibis_office_base::touch_mode::control_height(22.)))
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .cursor_pointer()
+        .child(
+            {
+                let background = div()
+                    .id("zoom-fit-fill")
+                    .absolute()
+                    .top(px(FIT_BACKGROUND_INSET))
+                    .bottom(px(FIT_BACKGROUND_INSET))
+                    .left(px(FIT_BACKGROUND_INSET))
+                    .right(px(FIT_BACKGROUND_INSET))
+                    .rounded_sm()
+                    .when(on, |d| d.bg(grey))
+                    .group_hover("zoom-fit-group", move |s| s.bg(grey))
+                    .group_active("zoom-fit-group", |s| s.bg(crate::palette::pressed()));
+                #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+                let background = background.child(probe("zoom-fit-background"));
+                background
+            },
+        )
+        .child(gpui_kit::component::Icon::new(IconName::Fullscreen).size(px(14.)))
+        .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(tooltip.clone()).build(window, cx))
+}
+
 /// The − / + button of the zoom: the same hover (and size) as the percentage's button beside it.
 fn zoom_step_button(id: &'static str, icon: IconName, tooltip: &'static str, disabled: bool) -> Stateful<Div> {
     let hover = hsla(0.0, 0.0, 0.27, 0.08);
     div()
         .id(id)
         .relative()
-        .size(px(22.))
+        .size(px(ibis_office_base::touch_mode::control_height(22.)))
         .flex()
         .flex_none()
         .items_center()
         .justify_center()
         .rounded_sm()
-        .when(!disabled, |d| d.cursor_pointer().hover(move |s| s.bg(hover)))
+        .when(!disabled, |d| d.cursor_pointer().hover(move |s| s.bg(hover)).active(|s| s.bg(crate::palette::pressed())))
         .child(gpui_kit::component::Icon::new(icon).size(px(14.)).when(disabled, |i| i.opacity(0.4)))
         .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(crate::i18n::text(tooltip)).build(window, cx))
 }
@@ -320,7 +394,7 @@ impl RenderOnce for ZoomTrigger {
         div()
             .id("zoom-menu-button")
             .relative()
-            .h(px(22.))
+            .h(px(ibis_office_base::touch_mode::control_height(22.)))
             .pl_1()
             .flex()
             .items_center()
@@ -328,6 +402,7 @@ impl RenderOnce for ZoomTrigger {
             .cursor_pointer()
             .when(self.selected, |d| d.bg(hover))
             .hover(move |s| s.bg(hover))
+            .active(|s| s.bg(crate::palette::pressed()))
             .child(crate::editor::bounds_observer({
                 let cell = self.bounds.clone();
                 move |bounds, _, _| cell.set(Some(bounds))
@@ -395,7 +470,7 @@ impl ScrollbarHandle for TabsScroll {
 }
 
 /// Scenario measurement: records the bounds of its (relative) parent under `id` (`tests/button_probe.rs`).
-#[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+#[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
 fn probe(id: &'static str) -> impl IntoElement {
     canvas(|_, _, _| (), move |bounds, _, _, _| crate::scenario::button_probe::record_bounds(id, bounds)).absolute().inset_0()
 }

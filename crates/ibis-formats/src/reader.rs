@@ -49,7 +49,11 @@ pub(crate) fn read(data: &[u8]) -> Result<Presentation, Error> {
 
 /// Read a presentation, with where each slide shape came from (for saving).
 pub(crate) fn read_with_sources(data: &[u8]) -> Result<(Presentation, crate::save::pptx::SourceMap), Error> {
-    let package = Package::new(data)?;
+    read_with_package(&Package::new(data)?)
+}
+
+/// `read_with_sources` for a package that is already open (over the bytes, or over an archive read by position from a file: #323 (d)).
+pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, crate::save::pptx::SourceMap), Error> {
     let main = package
         .related("", REL_OFFICE_DOCUMENT)?
         .ok_or_else(|| Error::new("プレゼンテーション本体が見つかりません"))?;
@@ -1452,6 +1456,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
         // Group identities are native cNvPr IDs, independent of allocated shape IDs.
         // Keep the hierarchy alongside the already flattened rendering model.
         let paths=slide.shapes.iter().filter_map(|shape|self.sources.shapes.get(&shape.id).filter(|source|source.part==ctx.slide.name).map(|source|(source.path.clone(),shape.id))).collect::<HashMap<_,_>>();
+        // limit-ok: the XML tree of a part that `Package::read` checked (nested at most `MAX_ELEMENT_NESTING`; tests/limits_nesting.rs)
         fn groups(parent:Node,paths:&HashMap<Vec<u32>,ibis_doc_model::ShapeId>)->Vec<ibis_doc_model::GroupMember> {
             const P:&str="http://schemas.openxmlformats.org/presentationml/2006/main";
             const MC:&str="http://schemas.openxmlformats.org/markup-compatibility/2006";
@@ -1521,6 +1526,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
         }
         self.last_native_ids = std::mem::take(&mut self.native_ids);
         // An effect on a group is one on each of its shapes.
+        // limit-ok: the XML tree of a part that `Package::read` checked (nested at most `MAX_ELEMENT_NESTING`; tests/limits_nesting.rs)
         fn leaves(group: &ibis_doc_model::ShapeGroup, out: &mut Vec<ibis_doc_model::ShapeId>) {
             for member in &group.children {
                 match member {
@@ -1529,6 +1535,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                 }
             }
         }
+        // limit-ok: the XML tree of a part that `Package::read` checked (nested at most `MAX_ELEMENT_NESTING`; tests/limits_nesting.rs)
         fn collect(groups: &[ibis_doc_model::ShapeGroup], out: &mut HashMap<String, Vec<ibis_doc_model::ShapeId>>) {
             for group in groups {
                 let mut members = Vec::new();
@@ -1579,6 +1586,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
     }
 
     #[allow(clippy::too_many_arguments)]
+    // limit-ok: the XML tree of a part that `Package::read` checked (nested at most `MAX_ELEMENT_NESTING`; tests/limits_nesting.rs)
     fn shapes(
         &mut self,
         ctx: &SlideCtx<'d, 'i, '_>,
@@ -1811,6 +1819,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
         }
     }
 
+    // limit-ok: the XML tree of a part that `Package::read` checked (nested at most `MAX_ELEMENT_NESTING`; tests/limits_nesting.rs)
     fn shape(
         &mut self,
         ctx: &SlideCtx<'d, 'i, '_>,
@@ -2364,11 +2373,8 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
             return Some(*found);
         }
         let data = self.package.read(&rel.target).ok()?;
-        // A picture whose name does not say what it is (a `.tmp` file) is told by its first bytes.
-        let format = match MediaFormat::from_path(&rel.target) {
-            MediaFormat::Other => MediaFormat::sniff(&data).unwrap_or(MediaFormat::Other),
-            named => named,
-        };
+        // A picture is told by its first bytes (a `.tmp` file, or a `.jpg` that holds a PNG: #306), not by its name.
+        let format = MediaFormat::of(&rel.target, &data);
         let id = self.presentation.add_media(format, data);
         self.media.insert(rel.target.clone(), (id, format));
         Some((id, format))
@@ -2799,6 +2805,7 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
                 runs,
                 align: Some(props.align.unwrap_or_default()),
                 margin_left: props.margin_left.unwrap_or(0),
+                margin_right: props.margin_right.unwrap_or(0),
                 indent: if i == 0 { props.indent.unwrap_or(0) } else { 0 },
                 bullet: if i == 0 { bullet.clone() } else { None },
                 line_spacing,
@@ -2811,9 +2818,11 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
                 tabs: props.tabs.clone().unwrap_or_default(),
                 default_tab: props.default_tab.filter(|&v| v != 914_400),
                 no_snap_to_grid: false,
+                word_wrap: None,
                 grid_pitch: None,
                 no_hanging_punct: props.hanging_punct == Some(false),
                 latin_line_break: props.latin_line_break == Some(true),
+                right_to_left: props.rtl == Some(true),
             })
             .collect()
     }
@@ -2862,6 +2871,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
             band_col: flag("bandCol"),
         };
         let style_id = pr.and_then(|p| child(p, "tableStyleId")).and_then(|n| n.text()).map(str::trim);
+        let right_to_left = flag("rtl");
         // A table without `a:tableStyleId` has no style: PowerPoint does not
         // fall back to the `def` of `tableStyles.xml` (that one only seeds new tables).
         let style = style_id.and_then(|target_id| {
@@ -3031,7 +3041,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
             out.push(TableRow { height: attr_i64(*tr, "h").unwrap_or(0), cells, source });
         }
         let column_sources = (0..columns.len()).map(Some).collect();
-        Some(Table { columns, rows: out, column_sources, style_options, style_id: style_id.map(str::to_string) })
+        Some(Table { columns, rows: out, column_sources, style_options, style_id: style_id.map(str::to_string), right_to_left })
     }
 }
 
@@ -3119,7 +3129,10 @@ fn tilt(sp_pr: Node, colors: &Colors) -> Option<ibis_doc_model::Tilt> {
     let extrusion_h = sp3d.and_then(|s| attr_i64(s, "extrusionH")).unwrap_or(0);
     let extrusion_color = sp3d.and_then(|s| child(s, "extrusionClr")).and_then(|c| colors.in_parent(c, None));
 
-    if lat != 0 || lon != 0 || rev != 0 || depth != 0 || extrusion_h != 0 || camera_preset.is_some() || extrusion_color.is_some() {
+    // The front camera `orthographicFront` with no turn, lift or extrusion is a 3-D scene that changes nothing: the one that goes with a bevel (PowerPoint writes it with every bevel it
+    // makes, and so do we), which the shape's own `bevel` stands for.
+    let plain_front = camera_preset == Some(CameraPreset::OrthographicFront) && lat == 0 && lon == 0 && rev == 0 && depth == 0 && extrusion_h == 0 && extrusion_color.is_none();
+    if !plain_front && (lat != 0 || lon != 0 || rev != 0 || depth != 0 || extrusion_h != 0 || camera_preset.is_some() || extrusion_color.is_some()) {
         Some(ibis_doc_model::Tilt {
             lat,
             lon,
@@ -3146,7 +3159,11 @@ const REL_DRAWING: &str = "http://schemas.openxmlformats.org/officeDocument/2006
 
 /// Whether the package's main part is a workbook (`xl/workbook.xml`).
 pub(crate) fn is_workbook(data: &[u8]) -> Result<bool, Error> {
-    let package = Package::new(data)?;
+    is_workbook_package(&Package::new(data)?)
+}
+
+/// `is_workbook` for a package that is already open.
+pub(crate) fn is_workbook_package(package: &Package) -> Result<bool, Error> {
     Ok(package.related("", REL_OFFICE_DOCUMENT)?.is_some_and(|main| main.ends_with("workbook.xml")))
 }
 
@@ -3166,9 +3183,13 @@ pub(crate) fn read_xlsx_with_sources(data: &[u8]) -> Result<(Presentation, crate
 
 /// As `read_xlsx_with_sources`; `records` (a text file's) fill the cells of the one empty sheet in `data` (`csv::workbook_from("", ..)`) without being written into it and read back.
 pub(crate) fn read_xlsx_with_records(data: &[u8], records: Option<&[Vec<String>]>) -> Result<(Presentation, crate::save::xlsx::SourceMap), Error> {
+    read_xlsx_with_package(&Package::new(data)?, records)
+}
+
+/// `read_xlsx_with_records` for a package that is already open.
+pub(crate) fn read_xlsx_with_package(package: &Package, records: Option<&[Vec<String>]>) -> Result<(Presentation, crate::save::xlsx::SourceMap), Error> {
     use crate::xlsx;
 
-    let package = Package::new(data)?;
     let main = package.related("", REL_OFFICE_DOCUMENT)?.ok_or_else(|| Error::new("ブック本体が見つかりません"))?;
     let main_rels = package.relationships(&main)?;
     let main_xml = package.read_xml(&main)?;
@@ -3186,7 +3207,9 @@ pub(crate) fn read_xlsx_with_records(data: &[u8], records: Option<&[Vec<String>]
     let theme_doc = theme_xml.as_ref().map(|(p, t)| parse(p, t)).transpose()?;
     let styles_doc = styles_xml.as_ref().map(|(p, t)| parse(p, t)).transpose()?;
     let strings_doc = strings_xml.as_ref().map(|(p, t)| parse(p, t)).transpose()?;
-    let theme = theme_doc.as_ref().map(|d| Theme::read(d.root_element())).unwrap_or_default();
+    // A workbook with no theme part (a CSV, a file another program wrote) has Microsoft 365's "Office" colours, as Excel shows them (GitHub issue #290 T35: Excel 365's
+    // `Workbook.Theme.ThemeColorScheme` of a CSV and of an xlsx with no theme part: 0E2841 E8E8E8 156082 E97132 ...), not the 2013 ones.
+    let theme = theme_doc.as_ref().map(|d| Theme::read(d.root_element())).unwrap_or_else(|| Theme::from_colors(&crate::new_file::theme_365_model().0));
     let sheet_colors = xlsx::SheetColors::new(&theme, styles_doc.as_ref().map(|d| d.root_element()));
     let mut styles = xlsx::read_styles(styles_doc.as_ref().map(|d| d.root_element()), &sheet_colors);
     // Cell check boxes (Excel's Insert > Check Box): formats whose `xfComplement` is a `Checkbox` feature property bag.
@@ -3199,7 +3222,15 @@ pub(crate) fn read_xlsx_with_records(data: &[u8], records: Option<&[Vec<String>]
     }
     styles.date1904 = child(root, "workbookPr").and_then(|p| attr_bool(p, "date1904")).unwrap_or(false);
     let strings = xlsx::read_shared_strings(strings_doc.as_ref().map(|d| d.root_element()));
-    let phonetics = xlsx::read_shared_extras(strings_doc.as_ref().map(|d| d.root_element()), &sheet_colors);
+    let mut phonetics = xlsx::read_shared_extras(strings_doc.as_ref().map(|d| d.root_element()), &sheet_colors);
+    // The names that stand for more than one cell (a range, an array, a function that gives one): a plain formula shows `@` before them.
+    phonetics.multi_names = child(root, "definedNames")
+        .into_iter()
+        .flat_map(|d| children(d, "definedName"))
+        .filter_map(|d| Some((attr(d, "name")?.to_lowercase(), d.text()?.to_string())))
+        .filter(|(_, formula)| ibis_calc::formula::arrays::can_return_array(&ibis_calc::formula::from_file(formula), &|_| false))
+        .map(|(name, _)| name)
+        .collect();
     // The people of the threaded comments.
     let persons = main_rels
         .values()
@@ -3789,6 +3820,18 @@ pub(crate) fn read_xlsx_with_records(data: &[u8], records: Option<&[Vec<String>]
                 }
                 let start_shapes = slide.shapes.len();
                 reader.shapes(&ctx, *anchor, &ctx.slide.rels, Level::Slide, transform, None, &mut slide.shapes);
+                // The text of a shape on a sheet has Excel's lines (`TextBody::sheet_lines`).
+                for s in &mut slide.shapes[start_shapes..] {
+                    match &mut s.kind {
+                        ShapeKind::Auto(auto) => {
+                            if let Some(text) = auto.text.as_mut() {
+                                text.sheet_lines = true;
+                            }
+                        }
+                        ShapeKind::TextBox(text) => text.sheet_lines = true,
+                        _ => {}
+                    }
+                }
                 for s in &slide.shapes[start_shapes..] {
                     slide.shape_placements.insert(s.id, placement);
                     slide.shape_prints.insert(s.id, print);
@@ -4285,6 +4328,7 @@ fn build_pivots_on_load(presentation: &mut Presentation, date1904: bool, styles:
 
 /// The anchors of a spreadsheet drawing, through markup-compatibility
 /// wrappers.
+// limit-ok: the XML tree of a part that `Package::read` checked (nested at most `MAX_ELEMENT_NESTING`; tests/limits_nesting.rs)
 fn drawing_anchors<'d, 'i>(root: Node<'d, 'i>) -> Vec<Node<'d, 'i>> {
     let mut out = Vec::new();
     for node in elements(root) {
@@ -4385,8 +4429,11 @@ mod ink {
             First,
             Second,
         }
+        // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
         let mut modes = vec![Mode::Explicit; channels];
+        // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
         let mut last = vec![0.0; channels];
+        // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
         let mut velocity = vec![0.0; channels];
         let mut out = Vec::new();
         for (index, point) in text.split(',').enumerate() {
@@ -4416,6 +4463,7 @@ mod ink {
             if values.is_empty() {
                 continue;
             }
+            // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
             let mut p = Vec::with_capacity(channels);
             for (c, (prefix, v)) in values.into_iter().take(channels).enumerate() {
                 match prefix {

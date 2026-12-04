@@ -27,6 +27,9 @@ use ibis_doc_model::{
 
 const MAX_FILE: usize = 64 * 1024 * 1024;
 const MAX_STREAM: usize = 32 * 1024 * 1024;
+/// The messages the shell turns into the language of the app (`jtd.error.*` in its i18n tables; a message that is not a key is shown as it is).
+pub const NO_BODY: &str = "jtd.error.no-body";
+pub const NOT_CONTAINER: &str = "jtd.error.not-container";
 const NO_VISIBLE_CONTENT: &str = "表示できる一太郎本文を読み取れませんでした。画像・図形・埋め込みは現在未対応です";
 
 /// A text preview, or unplaced image candidates when the decoded body has no visible content.
@@ -98,20 +101,232 @@ fn import_run(kind: FlowRunKind, style: FlowRunStyle) -> FlowRun {
 /// Identify a supported JTD by its container and named document stream.
 pub fn is_jtd(data: &[u8]) -> bool {
     checked_stream(data).is_ok_and(|s| s.starts_with(b"SsmgV.01"))
+        || (data.len() <= MAX_FILE && !has_root_text(data) && sheet_streams(data).iter().flatten().any(|s| s.starts_with(b"SsmgV.01")))
         || (data.len() <= MAX_FILE && ibis_ooxml::cfb::stream_path(data, "JSCompDocument").is_ok_and(|s| compressed::is_wrapper(&s)))
+}
+
+/// Whether the container has a `DocumentText` stream of its own (the body of the document; the sheets have theirs under `ObjectSheets`).
+fn has_root_text(data: &[u8]) -> bool {
+    ibis_ooxml::cfb::directory(data).is_ok_and(|entries| entries.iter().any(|entry| !entry.is_storage && entry.path == "DocumentText"))
+}
+
+/// The paths of the `DocumentText` streams of the document sheets (`ObjectSheets/DocSheet/DOCS_nnnn/DocumentText`), in the order of their names (the
+/// order the sheets have in the document: DOCS_0000, DOCS_0001 ...).
+fn sheet_stream_paths(data: &[u8]) -> Vec<String> {
+    let Ok(entries) = ibis_ooxml::cfb::directory(data) else { return Vec::new() };
+    let mut paths: Vec<String> = entries
+        .iter()
+        .filter(|entry| !entry.is_storage)
+        .filter_map(|entry| {
+            let path = entry.path.as_str();
+            let sheet = path.strip_prefix("ObjectSheets/DocSheet/")?.strip_suffix("/DocumentText")?;
+            (sheet.starts_with("DOCS_") && !sheet.contains('/')).then(|| path.to_string())
+        })
+        .collect();
+    paths.sort();
+    paths
+}
+
+/// The `DocumentText` streams of the document sheets in their order; `None` for one that cannot be read or is over the limit.
+fn sheet_streams(data: &[u8]) -> Vec<Option<Vec<u8>>> {
+    sheet_stream_paths(data)
+        .iter()
+        .map(|path| ibis_ooxml::cfb::stream_path(data, path).ok().filter(|stream| stream.len() <= MAX_STREAM))
+        .collect()
+}
+
+/// The sheets that decode, in order, and how many did not (a sheet that cannot be read is left out and counted, #80: the rest of the document is read).
+fn decoded_sheets(data: &[u8]) -> (Vec<DecodedText>, usize) {
+    let mut sheets = Vec::new();
+    let mut skipped = 0;
+    for stream in sheet_streams(data) {
+        match stream.as_deref().map(decode::decode) {
+            Some(Ok(decoded)) => sheets.push(decoded),
+            _ => skipped += 1,
+        }
+    }
+    (sheets, skipped)
+}
+
+/// The texts of the layout boxes (`LayoutBoxText`: a container of the same form as `DocumentText`, in which each box is a numbered stream with a text of its
+/// own, #80), in the order of the boxes, and how many cannot be read (those are left out). `None` when the document has none. A box whose text is the
+/// same as an earlier box's (some documents keep a box twice) is not added again; a stream over the limit is not read.
+fn layout_box_texts(data: &[u8]) -> Option<(Vec<(u32, DecodedText)>, usize)> {
+    let stream = ibis_ooxml::cfb::stream_path(data, "LayoutBoxText").ok()?;
+    if stream.len() > MAX_STREAM {
+        return Some((Vec::new(), 1));
+    }
+    let mut texts: Vec<(u32, DecodedText)> = Vec::new();
+    let mut unreadable = 0;
+    let mut indexes = decode::stream_indexes(&stream);
+    indexes.sort_unstable();
+    for index in indexes {
+        match decode::decode_root(&stream, index) {
+            Ok(text) => {
+                if !texts.iter().any(|(_, earlier)| earlier.units == text.units) {
+                    texts.push((index, text));
+                }
+            }
+            // A stream that is not a text (the container may hold other streams).
+            Err(_) => unreadable += 1,
+        }
+    }
+    Some((texts, unreadable))
+}
+
+/// The frames of text of the document (the `Frame` stream) that have a place on the paper, and whether the stream is damaged. A stream that is not there is no frame.
+fn frame_boxes(data: &[u8]) -> (Vec<frame::TextFrame>, bool) {
+    let Ok(stream) = ibis_ooxml::cfb::stream_path(data, "Frame") else { return (Vec::new(), false) };
+    if stream.len() > MAX_STREAM {
+        return (Vec::new(), true);
+    }
+    let table = frame::read_frame_table(&stream);
+    if table.broken {
+        log::warn!("JTD: the frames could not be read");
+    }
+    (table.text_frames, table.broken)
+}
+
+/// The text of a box, as plain paragraphs (the text of the cells of a table too, in order).
+// limit-ok: walks a tree of XML parts that `check_nesting` limited
+fn plain_text(segments: &[Segment], out: &mut String) {
+    for segment in segments {
+        match segment {
+            Segment::Text(text) | Segment::StyledText(text, _) => out.push_str(&text.replace('\r', "\n")),
+            Segment::Ruby { base, .. } => out.push_str(base),
+            Segment::Table { cells, .. } => {
+                for (_, _, cell) in cells {
+                    plain_text(cell, out);
+                    out.push('\n');
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// The floating box of a frame of text (#80 K07): its place is from the corner of the paper (1/100 mm is 360 EMU), in front of the body and over it. It is a run of the
+/// paragraph the frame is anchored in, so it is on the page of that paragraph. `None` when the text is empty.
+fn frame_shape(frame: &frame::TextFrame, decoded: &DecodedText, defaults: &FlowRunStyle, pitch: Option<i64>, vertical: bool, id: u64, order: u32) -> Option<ibis_doc_model::model::Shape> {
+    use ibis_doc_model::{drawing, model, text};
+    let (x, y) = (i64::from(frame.x) * 360, i64::from(frame.y) * 360);
+    let (width, height) = (i64::from(frame.width) * 360, i64::from(frame.height) * 360);
+    let mut body = String::new();
+    if let Ok(segments) = extract_decoded(decoded, defaults, pitch) {
+        plain_text(&segments, &mut body);
+    }
+    let body = body.trim_matches(|c: char| c == '\n' || c == '\r').to_string();
+    if body.is_empty() {
+        return None;
+    }
+    let mut text_body = text::TextBody::plain(&body, text::TextStyle { font_size: defaults.size.max(100) as u32, font: defaults.font.clone(), ..Default::default() });
+    text_body.insets = text::Insets::default();
+    text_body.vertical = vertical;
+    Some(model::Shape {
+        id: model::ShapeId(id),
+        frame: ibis_doc_model::EmuRect::new(0, 0, width, height),
+        rotation: 0,
+        flip_h: false,
+        flip_v: false,
+        kind: model::ShapeKind::Auto(model::AutoShape {
+            geometry: drawing::Geometry::Rect,
+            fill: drawing::Fill::None,
+            stroke: None,
+            text: Some(text_body),
+            tilt: None,
+            shadow: None,
+            glow: None,
+            inner_shadow: None,
+            soft_edge: None,
+            reflection: None,
+            bevel: None,
+        }),
+        floating: Some(model::FloatingAnchor {
+            offset_x: x,
+            offset_y: y,
+            relative_h: "page".to_string(),
+            relative_v: "page".to_string(),
+            wrap: "none".to_string(),
+            wrap_text: None,
+            dist_l: 0,
+            dist_r: 0,
+            relative_height: model::FloatingAnchor::DEFAULT_RELATIVE_HEIGHT + order,
+            ..Default::default()
+        }),
+    })
+}
+
+/// The frames of text whose text is put in a box on the paper (#80): anchored to the paper and anchored in the text of the document. The others keep their text after the body.
+fn placed_frame_numbers(frames: &[frame::TextFrame], anchors: &[u32]) -> Vec<u32> {
+    frames.iter().filter(|f| f.paper && anchors.contains(&f.number)).map(|f| f.number).collect()
+}
+
+/// Whether a block, the last of the body, shows nothing: a paragraph of spaces, tabs, line breaks and page breaks (a space with an underline or a background is
+/// something that shows, so is a picture, a shape, a field or a note).
+fn shows_nothing(block: &Block) -> bool {
+    let Block::Paragraph(paragraph) = block else { return false };
+    paragraph.runs.iter().all(|run| {
+        let plain = match &run.kind {
+            FlowRunKind::Text(text) => text.chars().all(|c| c.is_whitespace() || c == '\u{3000}'),
+            FlowRunKind::Tab | FlowRunKind::LineBreak | FlowRunKind::PageBreak | FlowRunKind::ColumnBreak => true,
+            _ => false,
+        };
+        plain && !run.style.underline && run.style.highlight.is_none() && run.style.shd_pattern.is_none()
+    })
+}
+
+/// A page of nothing but blank lines or a page break at the end of the body is not made (Ichitaro does not count it: the page count it saves is one less,
+/// #80): the paragraphs that show nothing are taken off the end while something shows before them. A table at the end keeps the paragraph a document must have
+/// after it, as small as a line can be, so that it does not push a page of its own.
+fn trim_trailing_blank(body: &mut Vec<Block>) {
+    let mut last = None;
+    while body.len() > 1 && body.last().is_some_and(shows_nothing) {
+        last = body.pop();
+    }
+    // A page break at the end of the last paragraph that shows something, and the blanks after it (a page of spaces).
+    if let Some(Block::Paragraph(paragraph)) = body.last_mut() {
+        let blank = |run: &FlowRun| shows_nothing(&Block::Paragraph(ibis_doc_model::FlowParagraph { runs: vec![run.clone()], ..Default::default() }));
+        while let Some(at) = paragraph.runs.iter().rposition(|run| matches!(run.kind, FlowRunKind::PageBreak)) {
+            if at == 0 || !paragraph.runs[at..].iter().all(blank) {
+                break;
+            }
+            paragraph.runs.truncate(at);
+        }
+    }
+    let ends_with_table = matches!(body.last(), Some(Block::Table(_)));
+    if let (true, Some(Block::Paragraph(mut paragraph))) = (ends_with_table, last) {
+        paragraph.runs.clear();
+        paragraph.mark.size = 100;
+        paragraph.mark_format.size = Some(100);
+        // Off the page's line grid, a line of no height to speak of (1 EMU), no space around it: nothing the page has to make room for.
+        paragraph.snap_to_grid = false;
+        paragraph.line = ibis_doc_model::LineHeight::Exact(1);
+        paragraph.space_before = 0;
+        paragraph.space_after = 0;
+        paragraph.space_before_lines = None;
+        paragraph.space_after_lines = None;
+        paragraph.direct.snap = Some(false);
+        paragraph.direct.line = Some(ibis_doc_model::LineHeight::Exact(1));
+        body.push(Block::Paragraph(paragraph));
+    }
 }
 
 fn source_document(data: &[u8]) -> Result<std::borrow::Cow<'_, [u8]>, Error> {
     if data.len() > MAX_FILE { return Err(Error::new("一太郎ファイルが大きすぎます")); }
-    let entries = ibis_ooxml::cfb::directory(data).map_err(|_| Error::new("対応する一太郎コンテナではありません"))?;
+    let entries = ibis_ooxml::cfb::directory(data).map_err(|_| Error::new(NOT_CONTAINER))?;
     if entries.iter().any(|entry| !entry.is_storage && entry.path == "DocumentText") {
         // A malformed or over-limit root stream must not silently fall back
         // to a second, unrelated compressed document in the same container.
         checked_stream(data)?;
         return Ok(std::borrow::Cow::Borrowed(data));
     }
-    let stream = ibis_ooxml::cfb::stream_path(data, "JSCompDocument")
-        .map_err(|_| Error::new("一太郎本文がないか、暗号化・未対応の形式です"))?;
+    let Ok(stream) = ibis_ooxml::cfb::stream_path(data, "JSCompDocument") else {
+        // No body of its own and no compressed one: a document whose body is in its sheets is read from them.
+        if sheet_streams(data).iter().any(Option::is_some) {
+            return Ok(std::borrow::Cow::Borrowed(data));
+        }
+        return Err(Error::new(NO_BODY));
+    };
     if stream.len() > MAX_STREAM { return Err(Error::new("圧縮一太郎文書が大きすぎます")); }
     let inner = compressed::decompress(&stream, MAX_FILE)?;
     checked_stream(&inner)?;
@@ -166,7 +381,7 @@ fn checked_stream(data: &[u8]) -> Result<Vec<u8>, Error> {
         return Err(Error::new("対応するJTDコンテナではありません"));
     }
     let stream = ibis_ooxml::cfb::stream_path(data, "DocumentText")
-        .map_err(|_| Error::new("JTD本文がないか、暗号化・未対応の形式です"))?;
+        .map_err(|_| Error::new(NO_BODY))?;
     if stream.len() > MAX_STREAM {
         return Err(Error::new("JTD本文が大きすぎます"));
     }
@@ -179,18 +394,28 @@ fn checked_stream(data: &[u8]) -> Result<Vec<u8>, Error> {
 pub struct OmittedContent {
     pub additional_sheets: usize,
     pub embedded_objects: usize,
+    /// How many texts of the layout boxes (`LayoutBoxText`) are there and cannot be read (the ones that can are added to the body).
+    pub layout_texts: usize,
+    /// Frames of text with a text of their own whose places are not restored (the document does not say it has one page): the text follows the body.
+    pub unplaced_frames: usize,
 }
 
 pub fn omitted_content(data: &[u8]) -> Result<OmittedContent, Error> {
     let data = source_document(data)?;
     let entries = ibis_ooxml::cfb::directory(&data).map_err(|e| Error::new(e.to_string()))?;
     let mut result = OmittedContent::default();
+    // The sheets are read after the body (their text is added to it); a sheet that cannot be read is the one that is left out.
+    result.additional_sheets = decoded_sheets(&data).1;
+    result.layout_texts = layout_box_texts(&data).map_or(0, |(_, unreadable)| unreadable);
+    // The frames of text whose places are not restored (those anchored to a paragraph): the text follows the body (#80 L06).
+    {
+        let frames = frame_boxes(&data).0;
+        let anchors = if has_root_text(&data) { checked_stream(&data).ok().and_then(|stream| decode::decode(&stream).ok()).map(|text| decode::frame_anchors(&text)).unwrap_or_default() } else { Vec::new() };
+        let placed = placed_frame_numbers(&frames, &anchors);
+        result.unplaced_frames = layout_box_texts(&data).map_or(0, |(texts, _)| texts.iter().filter(|(index, _)| frames.iter().any(|f| f.number == *index) && !placed.contains(index)).count());
+    }
     for entry in entries {
         let path = entry.path.as_str();
-        if !entry.is_storage && path.starts_with("ObjectSheets/DocSheet/") && path.ends_with("/DocumentText") {
-            let sheet = &path["ObjectSheets/DocSheet/".len()..path.len() - "/DocumentText".len()];
-            if sheet.starts_with("DOCS_") && !sheet.contains('/') { result.additional_sheets += 1; }
-        }
         if entry.is_storage {
             let name = path.rsplit('/').next().unwrap_or("").to_ascii_lowercase();
             if name.starts_with("embedding") || name.starts_with("oleitem") || name == "figuredata" {
@@ -206,8 +431,15 @@ pub fn omitted_content(data: &[u8]) -> Result<OmittedContent, Error> {
 pub fn read(data: &[u8]) -> Result<Presentation, Error> {
     let data = source_document(data)?;
     let data = data.as_ref();
-    let stream = checked_stream(data)?;
-    let decoded = decode::decode(&stream)?;
+    // The body is the document's own text; a document that has none takes its first sheet's. The other sheets' text follows it, in their order.
+    let (mut sheets, _) = decoded_sheets(data);
+    let decoded = if has_root_text(data) {
+        decode::decode(&checked_stream(data)?)?
+    } else if sheets.is_empty() {
+        return Err(Error::new(NO_BODY));
+    } else {
+        sheets.remove(0)
+    };
     let mut presentation = ibis_formats::read(&ibis_formats::blank_file(Kind::Document)?)?;
     let flow = std::sync::Arc::make_mut(
         presentation
@@ -257,7 +489,46 @@ pub fn read(data: &[u8]) -> Result<Presentation, Error> {
             styles.defaults_run.italic = Some(defaults.italic);
         }
     }
-    let segments = table_candidates(extract_decoded(&decoded, &defaults, flow.page.line_pitch)?);
+    // The text of the layout boxes follows the body and the sheets, as paragraphs of its own, except that of a frame anchored to the paper and anchored in the text: that is
+    // a box at the frame's place, in the paragraph of the anchor (so on its page).
+    let mut placed_texts: Vec<(u32, frame::TextFrame, DecodedText)> = Vec::new();
+    let anchors = decode::frame_anchors(&decoded);
+    if let Some((texts, unreadable)) = layout_box_texts(data) {
+        if unreadable > 0 {
+            log::warn!("JTD: {unreadable} texts of the layout boxes could not be read");
+        }
+        let (frames, _) = frame_boxes(data);
+        let placed_numbers = placed_frame_numbers(&frames, &anchors);
+        for (index, text) in texts {
+            let on_paper = |f: &&frame::TextFrame| {
+                let (x, y) = (i64::from(f.x) * 360, i64::from(f.y) * 360);
+                x + i64::from(f.width) * 360 > 0 && y + i64::from(f.height) * 360 > 0 && x < flow.page.size.width && y < flow.page.size.height
+            };
+            match frames.iter().find(|f| f.number == index).filter(on_paper).filter(|f| placed_numbers.contains(&f.number)) {
+                Some(frame) if !placed_texts.iter().any(|(n, _, _)| *n == index) => placed_texts.push((index, *frame, text)),
+                _ => sheets.push(text),
+            }
+        }
+    }
+    let vertical = flow.page.direction.vertical();
+    let mut more_segments: Vec<Segment> = Vec::new();
+    for sheet in &sheets {
+        if let Ok(more) = extract_decoded(sheet, &defaults, flow.page.line_pitch) {
+            let more = table_candidates(more);
+            if !more.is_empty() {
+                // A new paragraph for the sheet's text.
+                more_segments.push(Segment::Text("\r".into()));
+                more_segments.extend(more);
+            }
+        }
+    }
+    // A body with nothing that shows is no reason to refuse a document whose sheets or boxes have the text.
+    let mut segments = match extract_decoded(&decoded, &defaults, flow.page.line_pitch) {
+        Ok(body) => table_candidates(body),
+        Err(error) if error.to_string() == NO_VISIBLE_CONTENT && !more_segments.is_empty() => Vec::new(),
+        Err(error) => return Err(error),
+    };
+    segments.extend(more_segments);
     let mut template = match flow.body.first() {
         Some(Block::Paragraph(p)) => p.clone(),
         _ => return Err(Error::new("文書の段落を作成できません")),
@@ -266,6 +537,10 @@ pub fn read(data: &[u8]) -> Result<Presentation, Error> {
     flow.body.clear();
     let mut paragraph = template.clone();
     paragraph.runs.clear();
+    // The boxes of the frames whose anchor was not met in the paragraphs (in a cell, say): runs of the last paragraph.
+    let mut anchored: Vec<FlowRun> = Vec::new();
+    let mut next_shape = flow.new_shape_id();
+    let pitch = flow.page.line_pitch;
     // Retain the blank source's paragraph anchor on the first real body
     // paragraph (or the required trailing paragraph after tables).
     let mut original_paragraph_available = true;
@@ -297,6 +572,7 @@ pub fn read(data: &[u8]) -> Result<Presentation, Error> {
                         next_id
                     };
                     next_id += 1;
+                    paragraph.runs.extend(anchored.drain(..));
                     flow.body.push(Block::Paragraph(paragraph));
                     paragraph = template.clone();
                     paragraph.runs.clear();
@@ -500,9 +776,22 @@ pub fn read(data: &[u8]) -> Result<Presentation, Error> {
                         next_id = next_id
                             .checked_add(1)
                             .ok_or_else(|| Error::new("段落が多すぎます"))?;
+                        paragraph.runs.extend(anchored.drain(..));
                         flow.body.push(Block::Paragraph(paragraph));
                         paragraph = template.clone();
                         paragraph.runs.clear();
+                    }
+                }
+            }
+            Segment::FrameAnchor(number) => {
+                if let Some(at) = placed_texts.iter().position(|(n, _, _)| *n == number) {
+                    let (_, frame, text) = placed_texts.remove(at);
+                    if let Some(shape) = frame_shape(&frame, &text, &defaults, pitch, vertical, next_shape, anchored.len() as u32) {
+                        next_shape += 1;
+                        let mut run = import_run(FlowRunKind::Shape(Box::new(shape)), defaults.clone());
+                        run.format = Default::default();
+                        // At the place of the anchor in the paragraph: a page break after it in the same paragraph does not move the box to the next page.
+                        paragraph.runs.push(run);
                     }
                 }
             }
@@ -539,7 +828,19 @@ pub fn read(data: &[u8]) -> Result<Presentation, Error> {
     } else {
         next_id
     };
+    // A box whose anchor was not met in the paragraphs (in a cell, say) is a run of the last paragraph.
+    for (number, frame, text) in std::mem::take(&mut placed_texts) {
+        let _ = number;
+        if let Some(shape) = frame_shape(&frame, &text, &defaults, pitch, vertical, next_shape, anchored.len() as u32) {
+            next_shape += 1;
+            let mut run = import_run(FlowRunKind::Shape(Box::new(shape)), defaults.clone());
+            run.format = Default::default();
+            anchored.push(run);
+        }
+    }
+    paragraph.runs.extend(anchored.drain(..));
     flow.body.push(Block::Paragraph(paragraph));
+    trim_trailing_blank(&mut flow.body);
     flow.id_floor = next_id;
     Ok(presentation)
 }
@@ -929,6 +1230,8 @@ enum Segment {
         ruby_size: u32,
     },
     PageBreak,
+    /// The place in the text where the frame of this number is anchored (#80): the box of a frame placed on the paper goes on the page of this paragraph.
+    FrameAnchor(u32),
     RowStart(u16),
     RowAlignment(ibis_doc_model::FlowAlign),
     RowRules(RuleLayout),
@@ -1332,6 +1635,9 @@ fn extract(bytes: &[u8]) -> Result<Vec<Segment>, Error> {
 /// inference. Unknown properties and undecoded style tails remain available.
 pub fn inspect(data: &[u8]) -> Result<DecodedText, Error> {
     let data = source_document(data)?;
+    if !has_root_text(&data) {
+        return decoded_sheets(&data).0.into_iter().next().ok_or_else(|| Error::new(NO_BODY));
+    }
     decode::decode(&checked_stream(&data)?)
 }
 
@@ -1469,6 +1775,11 @@ fn extract_decoded(
                     }
                 }
                 append_text(document, text.clone(), defaults, &mut out)?;
+            }
+            RecordKind::Record { class: 0, payload } => {
+                if let Some(number) = decode::frame_anchor(&document.units[payload.clone()]) {
+                    out.push(Segment::FrameAnchor(number));
+                }
             }
             RecordKind::Record {
                 class: 0x10,
@@ -1613,6 +1924,9 @@ fn table_candidates(segments: Vec<Segment>) -> Vec<Segment> {
                 break;
             }
         }
+        // A frame's anchor inside a row does not make the row something else: it goes before the table.
+        out.extend(original.iter().filter(|part| matches!(part, Segment::FrameAnchor(_))).cloned());
+        original.retain(|part| !matches!(part, Segment::FrameAnchor(_)));
         let mut cells: Vec<(u16, u16, Vec<Segment>)> = Vec::new();
         let mut rules = None;
         let mut row_alignment = None;
@@ -1765,11 +2079,494 @@ mod tests {
             Item::stream("DocumentText", decode::fixture(&[0x7532])),
             Item::storage("Embedding 1"),
         ]);
+        // The sheet's text is read after the body's (#80); only a sheet that cannot be read is left out.
         let omission = omitted_content(&data).unwrap();
-        assert_eq!(omission, OmittedContent { additional_sheets: 1, embedded_objects: 1 });
+        assert_eq!(omission, OmittedContent { additional_sheets: 0, embedded_objects: 1, layout_texts: 0, unplaced_frames: 0 });
         let decoded = inspect(&data).unwrap();
         assert!(decoded.units.contains(&0x7532));
         assert!(!decoded.units.contains(&0x4e59));
+    }
+
+
+    fn html_of(data: &[u8]) -> String {
+        String::from_utf8(export_html(&read(data).unwrap()).unwrap()).unwrap()
+    }
+
+    fn sheet_container(root: Option<&[u16]>, sheets: &[(&str, &[u16])]) -> Vec<u8> {
+        use ibis_ooxml::cfb::Item;
+        let mut items = Vec::new();
+        if !sheets.is_empty() {
+            items.push(Item::storage("ObjectSheets"));
+            items.push(Item::storage("ObjectSheets/DocSheet"));
+        }
+        let paths: Vec<(String, String)> = sheets.iter().map(|(name, _)| (format!("ObjectSheets/DocSheet/{name}"), format!("ObjectSheets/DocSheet/{name}/DocumentText"))).collect();
+        for ((storage, stream), (_, units)) in paths.iter().zip(sheets) {
+            items.push(Item::storage(storage));
+            items.push(Item::stream(stream, decode::fixture(units)));
+        }
+        if let Some(units) = root {
+            items.push(Item::stream("DocumentText", decode::fixture(units)));
+        }
+        ibis_ooxml::cfb::write(&items)
+    }
+
+    /// #80 A01 / A03 (1): a document whose body is in a document sheet only (the root has no `DocumentText`) is read from the sheet.
+    #[test]
+    fn a_document_whose_body_is_in_a_sheet_is_read() {
+        let data = sheet_container(None, &[("DOCS_0000", &[0x7532, 0x4e59])]);
+        assert!(is_jtd(&data));
+        assert_eq!(inspect(&data).unwrap().units, vec![0x7532, 0x4e59]);
+        assert!(html_of(&data).contains("甲乙"));
+        assert_eq!(omitted_content(&data).unwrap().additional_sheets, 0);
+    }
+
+    /// #80 A03 (2)(3): the sheets' text follows the body of the document, in the order of the sheets' names (not the order they are stored in).
+    #[test]
+    fn the_text_of_the_sheets_follows_the_body_in_the_order_of_the_sheets() {
+        let data = sheet_container(Some(&[0x4e19]), &[("DOCS_0001", &[0x4e59]), ("DOCS_0000", &[0x7532])]);
+        let html = html_of(&data);
+        let at = |c: &str| html.find(c).unwrap_or_else(|| panic!("{c} is missing"));
+        assert!(at("丙") < at("甲") && at("甲") < at("乙"), "{html}");
+        // Without a body of its own the first sheet is the body, the next follows.
+        let data = sheet_container(None, &[("DOCS_0001", &[0x4e59]), ("DOCS_0000", &[0x7532])]);
+        let html = html_of(&data);
+        assert!(html.find('甲').unwrap() < html.find('乙').unwrap());
+        assert_eq!(inspect(&data).unwrap().units, vec![0x7532]);
+    }
+
+    /// #80 A03 (5): a sheet that cannot be read is left out and counted; the body and the other sheets are read.
+    #[test]
+    fn a_sheet_that_cannot_be_read_is_left_out_and_counted() {
+        use ibis_ooxml::cfb::Item;
+        let data = ibis_ooxml::cfb::write(&[
+            Item::storage("ObjectSheets"),
+            Item::storage("ObjectSheets/DocSheet"),
+            Item::storage("ObjectSheets/DocSheet/DOCS_0000"),
+            Item::stream("ObjectSheets/DocSheet/DOCS_0000/DocumentText", vec![1, 2, 3]),
+            Item::storage("ObjectSheets/DocSheet/DOCS_0001"),
+            Item::stream("ObjectSheets/DocSheet/DOCS_0001/DocumentText", decode::fixture(&[0x4e59])),
+            Item::stream("DocumentText", decode::fixture(&[0x7532])),
+        ]);
+        let html = html_of(&data);
+        assert!(html.contains('甲') && html.contains('乙'));
+        assert_eq!(omitted_content(&data).unwrap().additional_sheets, 1);
+    }
+
+    /// #80 A02: the message says what is true. No body anywhere is not "encrypted"; a file that is not a container is said not to be one.
+    #[test]
+    fn the_message_of_a_document_without_a_body_is_not_about_encryption() {
+        use ibis_ooxml::cfb::Item;
+        let data = ibis_ooxml::cfb::write(&[Item::stream("Font", vec![0; 16]), Item::stream("LineMark", vec![0; 16])]);
+        let message = read(&data).err().expect("no body").to_string();
+        assert_eq!(message, NO_BODY);
+        let message = read(b"not a container").err().expect("no container").to_string();
+        assert_eq!(message, NOT_CONTAINER);
+    }
+
+    /// The units of a record of class 0x30 the way the format notes give it: `0x1c class count`, the payload, then `count class 0x1f` (here 5 units of payload,
+    /// count 12).
+    fn cell_record(end: u16) -> Vec<u16> {
+        vec![0x1c, 0x30, 12, 0, 0x2256, 0x00ff, 0, 0, 12, 0, 0x30, end]
+    }
+
+    /// #80 A05: a variant of the record (seen in a public document: the type 0x30 record ends with 0x20 where 0x1f is expected, spaces follow) does not fail the
+    /// document; the text before and after is read, the record is kept as a diagnostic. The class does not matter.
+    #[test]
+    fn a_variant_record_is_kept_and_the_text_around_it_is_read() {
+        for class in [0x00u16, 0x10, 0x20, 0x30, 0x40] {
+            let mut units = vec![0x7532];
+            let mut record = cell_record(0x20);
+            record[1] = class;
+            record[10] = class;
+            units.extend(record);
+            units.extend([0x20, 0x3000, 0x3000, 0x1f, 0x4e59]);
+            let data = sheet_container(Some(&units), &[]);
+            let decoded = inspect(&data).unwrap();
+            assert_eq!(decoded.units, units, "class {class:#x}: every unit is kept");
+            assert!(!decoded.diagnostics.is_empty(), "class {class:#x}: the record is a diagnostic");
+            let html = html_of(&data);
+            assert!(html.contains('甲') && html.contains('乙'), "class {class:#x}: {html}");
+        }
+        // The record as the notes give it is still read as one: no diagnostic.
+        let mut units = vec![0x7532];
+        units.extend(cell_record(0x1f));
+        units.push(0x4e59);
+        assert!(inspect(&sheet_container(Some(&units), &[])).unwrap().diagnostics.is_empty());
+    }
+
+    /// #80 A06: a length that is 0 or under 7, one that reaches past the text, and an end mark that is not there each leave only that record undecoded;
+    /// nothing panics, the text around is read, and a record count over the limit is still an error.
+    #[test]
+    fn records_with_a_wrong_length_do_not_fail_the_document() {
+        for record in [vec![0x1c, 0x30, 0, 0, 0, 0, 0], vec![0x1c, 0x30, 6, 0, 0, 0x30, 0x1f], vec![0x1c, 0x30, 500, 0, 0x30, 0x1f], vec![0x1c, 0x30, 7, 0, 0, 0, 0], vec![0x1c, 0x30]] {
+            let mut units = vec![0x7532];
+            units.extend(&record);
+            units.extend([0x4e59]);
+            let data = sheet_container(Some(&units), &[]);
+            let decoded = inspect(&data).unwrap();
+            assert_eq!(decoded.units, units);
+            assert!(!decoded.diagnostics.is_empty(), "{record:?}");
+            let html = html_of(&data);
+            assert!(html.contains('甲'), "{record:?}: {html}");
+        }
+        // A record count over the limit is an error, not a loop.
+        let units = vec![10u16; 1_000_001];
+        assert!(inspect(&sheet_container(Some(&units), &[])).is_err());
+    }
+
+
+    fn body_of(data: &[u8]) -> Vec<Block> {
+        read(data).unwrap().flow.unwrap().body.clone()
+    }
+
+    fn last_text(body: &[Block]) -> String {
+        match body.last() {
+            Some(Block::Paragraph(p)) => p.text(),
+            _ => String::from("<table>"),
+        }
+    }
+
+    /// #80 I02: a body that ends in blank lines does not end in empty paragraphs (they would make a page of nothing at the end; Ichitaro saves one page
+    /// less). A character that shows (even one) keeps the paragraph, and what is before the end is as it was.
+    #[test]
+    fn blank_lines_at_the_end_make_no_page_but_a_character_does() {
+        for lines in [1usize, 2, 3, 10] {
+            let mut units = vec![0x7532];
+            units.extend(std::iter::repeat_n(10u16, lines));
+            let body = body_of(&sheet_container(Some(&units), &[]));
+            assert_eq!(last_text(&body), "甲", "{lines} lines");
+            assert_eq!(body.len(), 1, "{lines} lines");
+        }
+        // A space and a full-width space and a tab are not something that shows.
+        let body = body_of(&sheet_container(Some(&[0x7532, 10, 0x20, 0x3000, 9, 10]), &[]));
+        assert_eq!(last_text(&body), "甲");
+        // One character that shows (a full stop) after the blank lines: the lines stay.
+        let body = body_of(&sheet_container(Some(&[0x7532, 10, 10, 0x3002]), &[]));
+        assert_eq!(last_text(&body), "。");
+        assert_eq!(body.len(), 3);
+    }
+
+    /// #80 I03: a page break at the end makes no page; one with text after it does, and one in the middle is as it was.
+    #[test]
+    fn a_page_break_at_the_end_makes_no_page_but_one_with_text_after_it_does() {
+        let has_break = |body: &[Block]| body.iter().any(|b| matches!(b, Block::Paragraph(p) if p.runs.iter().any(|r| matches!(r.kind, FlowRunKind::PageBreak))));
+        assert!(!has_break(&body_of(&sheet_container(Some(&[0x7532, 10, 12]), &[]))));
+        assert!(!has_break(&body_of(&sheet_container(Some(&[0x7532, 12]), &[]))));
+        // A page break and then only spaces, in the same paragraph (a page of spaces).
+        assert!(!has_break(&body_of(&sheet_container(Some(&[0x7532, 12, 0x20, 0x3000, 0x20]), &[]))));
+        assert!(has_break(&body_of(&sheet_container(Some(&[0x7532, 12, 0x20, 0x4e59]), &[]))));
+        assert!(has_break(&body_of(&sheet_container(Some(&[0x7532, 12, 0x4e59]), &[]))));
+        assert!(has_break(&body_of(&sheet_container(Some(&[0x7532, 10, 12, 10, 0x4e59]), &[]))));
+    }
+
+    fn paragraph_of(runs: Vec<FlowRun>) -> Block {
+        Block::Paragraph(ibis_doc_model::FlowParagraph { runs, ..Default::default() })
+    }
+
+    fn text_run(text: &str, underline: bool) -> FlowRun {
+        let style = FlowRunStyle { underline, ..FlowRunStyle::default() };
+        import_run(FlowRunKind::Text(text.into()), style)
+    }
+
+    /// #80 I04 / I05: what is not taken off the end: a table (even one with empty cells), a paragraph with an underlined or shaded space, a picture or a field.
+    /// A table at the end keeps the paragraph a document must have after it, and it is as small as a line can be.
+    #[test]
+    fn what_shows_at_the_end_is_kept_and_a_table_keeps_one_small_paragraph() {
+        let table = || Block::Table(ibis_doc_model::FlowTable::default());
+        // A table, then the paragraph after it that shows nothing: one paragraph stays, small, off the grid.
+        let mut body = vec![paragraph_of(vec![text_run("甲", false)]), table(), paragraph_of(vec![])];
+        trim_trailing_blank(&mut body);
+        assert_eq!(body.len(), 3);
+        let Some(Block::Paragraph(last)) = body.last() else { panic!("a paragraph after the table") };
+        assert!(!last.snap_to_grid && last.mark.size == 100 && matches!(last.line, ibis_doc_model::LineHeight::Exact(1)));
+        // Blank paragraphs after the table are one.
+        let mut body = vec![table(), paragraph_of(vec![]), paragraph_of(vec![text_run("  ", false)]), paragraph_of(vec![])];
+        trim_trailing_blank(&mut body);
+        assert_eq!(body.len(), 2);
+        // A table after text is kept, with the paragraph after it (the table is a thing that shows).
+        let mut body = vec![paragraph_of(vec![text_run("甲", false)]), table(), paragraph_of(vec![text_run("乙", false)])];
+        trim_trailing_blank(&mut body);
+        assert_eq!(body.len(), 3);
+        // An underlined space shows; so does a space with a background.
+        let mut body = vec![paragraph_of(vec![text_run("甲", false)]), paragraph_of(vec![text_run("   ", true)])];
+        trim_trailing_blank(&mut body);
+        assert_eq!(body.len(), 2);
+        let mut shaded = text_run("   ", false);
+        shaded.style.highlight = Some(Rgb::BLACK);
+        let mut body = vec![paragraph_of(vec![text_run("甲", false)]), paragraph_of(vec![shaded])];
+        trim_trailing_blank(&mut body);
+        assert_eq!(body.len(), 2);
+        // A field (a page number) shows.
+        let mut body = vec![paragraph_of(vec![text_run("甲", false)]), paragraph_of(vec![import_run(FlowRunKind::PageNumber, FlowRunStyle::default())])];
+        trim_trailing_blank(&mut body);
+        assert_eq!(body.len(), 2);
+    }
+
+    fn layout_container(root: &[u16], boxes: &[(u32, &[u16])]) -> Vec<u8> {
+        use ibis_ooxml::cfb::Item;
+        ibis_ooxml::cfb::write(&[Item::stream("DocumentText", decode::fixture(root)), Item::stream("LayoutBoxText", decode::fixture_streams(boxes))])
+    }
+
+    /// #80 J01 / J04: the text of the layout boxes follows the body, box after box in the order of the boxes (stream numbers, not stored order), each as a
+    /// paragraph of its own; a document whose body is empty and whose text is in its boxes shows them.
+    #[test]
+    fn the_text_of_the_layout_boxes_follows_the_body_in_the_order_of_the_boxes() {
+        let data = layout_container(&[0x7532], &[(7, &[0x4e19]), (5, &[0x4e59]), (0, &[0x4e01])]);
+        let html = html_of(&data);
+        let at = |c: char| html.find(c).unwrap_or_else(|| panic!("{c} is missing"));
+        assert!(at('甲') < at('丁') && at('丁') < at('乙') && at('乙') < at('丙'), "{html}");
+        // The body is empty (control records only), the boxes have the text (noin1-2 is of this form).
+        let data = layout_container(&[10], &[(0, &[0x7532]), (3, &[0x4e59])]);
+        let html = html_of(&data);
+        assert!(html.contains('甲') && html.contains('乙'));
+        // No box, an empty box and a box of line breaks only change nothing.
+        for boxes in [vec![], vec![(0u32, &[][..])], vec![(0, &[10u16, 10][..])]] {
+            let data = layout_container(&[0x7532], &boxes);
+            assert_eq!(body_of(&data).len(), 1, "{boxes:?}");
+        }
+        // Two boxes with the same text (a box kept twice) are added once.
+        let data = layout_container(&[0x7532], &[(12, &[0x4e59]), (14, &[0x4e59])]);
+        assert_eq!(html_of(&data).matches('乙').count(), 1);
+    }
+
+    /// #80 J06: a box that cannot be read is left out and counted (the body and the other boxes are read); a damaged `LayoutBoxText` is not a reason to refuse
+    /// the document.
+    #[test]
+    fn a_layout_box_that_cannot_be_read_does_not_fail_the_document() {
+        use ibis_ooxml::cfb::Item;
+        let mut boxes = decode::fixture_streams(&[(0, &[0x4e59]), (1, &[0x4e19])]);
+        // Damage the second box's entry: the container ends too early for it.
+        let cut = boxes.len() - 12;
+        boxes.truncate(cut);
+        boxes.extend([0u8; 4]);
+        let data = ibis_ooxml::cfb::write(&[Item::stream("DocumentText", decode::fixture(&[0x7532])), Item::stream("LayoutBoxText", boxes)]);
+        assert!(html_of(&data).contains('甲'));
+        assert!(omitted_content(&data).is_ok());
+        // Not a container at all: nothing is added, the body is read, the box is counted as left out.
+        let data = ibis_ooxml::cfb::write(&[Item::stream("DocumentText", decode::fixture(&[0x7532])), Item::stream("LayoutBoxText", vec![1, 2, 3, 4])]);
+        assert!(html_of(&data).contains('甲'));
+        // A stream over the limit is counted, not read.
+        let data = ibis_ooxml::cfb::write(&[Item::stream("DocumentText", decode::fixture(&[0x7532])), Item::stream("LayoutBoxText", vec![0; MAX_STREAM + 1])]);
+        assert_eq!(omitted_content(&data).unwrap().layout_texts, 1);
+    }
+
+    // ---- #80 K / L: the frames (Frame) of a document, placed as floating text boxes on the one page of a document that says it has one page.
+
+    /// A `Frame` stream: (number, kind, x, y, width, height), each anchored to the paper.
+    fn frame_stream(frames: &[(u32, u16, i16, i16, u16, u16)]) -> Vec<u8> {
+        let mut data = vec![0u8; 16];
+        data[14..16].copy_from_slice(&(frames.len() as u16).to_be_bytes());
+        for &(number, kind, x, y, width, height) in frames {
+            let mut r = [0u8; 60];
+            r[0..4].copy_from_slice(&0x0102_0038u32.to_be_bytes());
+            r[4..8].copy_from_slice(&number.to_be_bytes());
+            r[8..10].copy_from_slice(&kind.to_be_bytes());
+            r[16..18].copy_from_slice(&2u16.to_be_bytes());
+            r[28..30].copy_from_slice(&x.to_be_bytes());
+            r[32..34].copy_from_slice(&y.to_be_bytes());
+            r[36..38].copy_from_slice(&width.to_be_bytes());
+            r[40..42].copy_from_slice(&height.to_be_bytes());
+            data.extend(r);
+        }
+        data
+    }
+
+    /// A document with the boxes (`LayoutBoxText`) and the frames, and the frames of the numbers `anchors` anchored in its text.
+    fn frame_container_with(frames: Option<Vec<u8>>, boxes: &[(u32, &[u16])], anchors: &[u32]) -> Vec<u8> {
+        use ibis_ooxml::cfb::Item;
+        let mut units = vec![0x7532u16];
+        for number in anchors {
+            units.extend([0x1c, 0, 0xe, 0, 0x30, 0xffff, 0x507, 0x12, *number as u16, 0, 0xe, 0, 0, 0x1f]);
+        }
+        let mut items = vec![Item::stream("DocumentText", decode::fixture(&units)), Item::stream("LayoutBoxText", decode::fixture_streams(boxes))];
+        if let Some(frames) = frames {
+            items.push(Item::stream("Frame", frames));
+        }
+        ibis_ooxml::cfb::write(&items)
+    }
+
+    /// `frame_container_with`, every box anchored (the pages the document says it has are of no matter: the page is the anchor's).
+    fn frame_container(_pages: Option<u32>, frames: Option<Vec<u8>>, boxes: &[(u32, &[u16])]) -> Vec<u8> {
+        let anchors: Vec<u32> = boxes.iter().map(|(n, _)| *n).collect();
+        frame_container_with(frames, boxes, &anchors)
+    }
+
+    /// The floating text boxes of the body: (the text, x and y in EMU, width and height in EMU).
+    fn placed_boxes(presentation: &Presentation) -> Vec<(String, i64, i64, i64, i64)> {
+        let flow = presentation.flow.as_ref().unwrap();
+        let mut found = Vec::new();
+        for block in &flow.body {
+            if let Block::Paragraph(p) = block {
+                for run in &p.runs {
+                    if let FlowRunKind::Shape(shape) = &run.kind {
+                        if let (Some(f), ibis_doc_model::ShapeKind::Auto(auto)) = (&shape.floating, &shape.kind) {
+                            let text = auto.text.as_ref().map(|t| t.text()).unwrap_or_default();
+                            found.push((text, f.offset_x, f.offset_y, shape.frame.width, shape.frame.height));
+                        }
+                    }
+                }
+            }
+        }
+        found
+    }
+
+    /// K01: every field of a record is read from its place (no field is taken for another), x and y are signed.
+    #[test]
+    fn k01_a_frame_record_is_read_field_by_field() {
+        let table = frame::read_frame_table(&frame_stream(&[(7, 2, -91, 515, 15091, 12420), (8, 2, 1, 2, 3, 4)]));
+        assert!(!table.broken);
+        assert_eq!(table.text_frames[0], frame::TextFrame { number: 7, x: -91, y: 515, width: 15091, height: 12420, paper: true });
+        assert_eq!(table.text_frames[1], frame::TextFrame { number: 8, x: 1, y: 2, width: 3, height: 4, paper: true });
+    }
+
+    /// K01 with bytes of a real document (the records of a public form: the first is a frame that starts left of the paper's edge, the second a cell of its table).
+    #[test]
+    fn k01_real_records_are_read() {
+        let mut data = vec![0u8; 16];
+        data[14..16].copy_from_slice(&2u16.to_be_bytes());
+        for words in [
+            [0x0102_0038u32, 0, 0x0002_0000, 0, 0x0001_0000, 0, 0x0000_ffff, 0xfe88_0000, 0x027b_0000, 0x3e43_0000, 0x30e2_0000, 5, 0, 0x1b80, 0],
+            [0x0102_0038, 1, 0x0002_0000, 0x0002_0000, 0x0001_0000, 0, 0, 0, 0, 0x0e6b_0000, 0x08ae_0000, 1, 0, 0x2b80, 0],
+        ] {
+            for w in words {
+                data.extend(w.to_be_bytes());
+            }
+        }
+        let table = frame::read_frame_table(&data);
+        assert_eq!(table.text_frames, vec![frame::TextFrame { number: 0, x: -376, y: 635, width: 15939, height: 12514, paper: false }, frame::TextFrame { number: 1, x: -376, y: 635, width: 3691, height: 2222, paper: false }]);
+    }
+
+    /// K01 / K07: frame 0 is a container when the others lie inside it; their places are then from its corner. A frame that sticks out of it makes no container.
+    #[test]
+    fn k01_frame_zero_is_a_container_when_the_others_lie_inside_it() {
+        let table = frame::read_frame_table(&frame_stream(&[(0, 2, -376, 635, 15939, 12514), (1, 2, 0, 0, 3691, 2222), (2, 2, 3691, 100, 12248, 500)]));
+        assert!(table.contained);
+        assert_eq!(table.text_frames[1], frame::TextFrame { number: 1, x: -376, y: 635, width: 3691, height: 2222, paper: true });
+        assert_eq!(table.text_frames[2], frame::TextFrame { number: 2, x: 3315, y: 735, width: 12248, height: 500, paper: true });
+        let table = frame::read_frame_table(&frame_stream(&[(0, 2, 1500, 2077, 17366, 25918), (1, 2, 0, 0, 18693, 18160)]));
+        assert!(!table.contained);
+        assert_eq!(table.text_frames[1].x, 0);
+        // Alone: no container.
+        assert!(!frame::read_frame_table(&frame_stream(&[(0, 2, 5, 5, 100, 100)])).contained);
+    }
+
+    /// K03: a frame of another kind (0, 1, 3, 4, 65535) is left out and counted; nothing panics.
+    #[test]
+    fn k03_only_the_frames_of_text_are_taken() {
+        let table = frame::read_frame_table(&frame_stream(&[(0, 4, 1, 1, 10, 10), (1, 2, 5, 6, 7, 8), (2, 0, 1, 1, 1, 1), (3, 1, 1, 1, 1, 1), (4, 3, 1, 1, 1, 1), (5, 65535, 1, 1, 1, 1)]));
+        assert_eq!(table.text_frames.len(), 1);
+        assert_eq!(table.other_kinds, 5);
+        assert!(!table.broken);
+    }
+
+    /// K06: a stream that is not 16 + 60 n long, a wrong count and a frame with no size are "broken": no frame is taken; the body is kept.
+    #[test]
+    fn k06_a_damaged_frame_stream_gives_no_frame() {
+        let good = frame_stream(&[(0, 2, 1, 1, 10, 10)]);
+        let mut wrong_count = good.clone();
+        wrong_count[15] = 9;
+        for data in [good[..good.len() - 1].to_vec(), vec![], vec![0; 15], vec![0; 16 + 59], wrong_count, frame_stream(&[(0, 2, 1, 1, 0, 10)]), frame_stream(&[(0, 2, 1, 1, 10, 0)])] {
+            let table = frame::read_frame_table(&data);
+            assert!(table.text_frames.is_empty(), "{data:?}");
+        }
+        let data = frame_container(Some(1), Some(good[..40].to_vec()), &[(0, &[0x4e59])]);
+        let html = html_of(&data);
+        assert!(html.contains('甲') && html.contains('乙'));
+    }
+
+    /// L01: a frame of text is placed when it is anchored to the paper (the u16 at 16 of its record is 2) and anchored in the text of the document; a paragraph's (1) or one with no anchor in the text is not.
+    #[test]
+    fn l01_the_paper_and_the_anchor_place_the_frames() {
+        let frames = |anchor: u16| {
+            let mut data = frame_stream(&[(0, 2, 1000, 2000, 5000, 1000)]);
+            data[16 + 16..16 + 18].copy_from_slice(&anchor.to_be_bytes());
+            data
+        };
+        let boxes: &[(u32, &[u16])] = &[(0, &[0x4e59])];
+        assert_eq!(placed_boxes(&read(&frame_container_with(Some(frames(2)), boxes, &[0])).unwrap()).len(), 1);
+        assert!(placed_boxes(&read(&frame_container_with(Some(frames(1)), boxes, &[0])).unwrap()).is_empty(), "a paragraph's");
+        assert!(placed_boxes(&read(&frame_container_with(Some(frames(2)), boxes, &[])).unwrap()).is_empty(), "no anchor in the text");
+        assert!(placed_boxes(&read(&frame_container_with(Some(frames(2)), boxes, &[7])).unwrap()).is_empty(), "the anchor of another frame");
+        for pages in [Some(1), Some(2), None] {
+            assert_eq!(placed_boxes(&read(&frame_container(pages, Some(frames(2)), boxes)).unwrap()).len(), 1, "{pages:?}");
+        }
+    }
+
+    /// K04 / K05 / K07 / S17: with one saved page a frame of text becomes a floating text box on the page (1/100 mm is 360 EMU, the origin is the paper), the text of the
+    /// box with the same number is in it and not after the body; a box with no frame follows the body as before.
+    #[test]
+    fn k07_a_frame_of_text_is_a_floating_box_on_the_page() {
+        let frames = frame_stream(&[(0, 2, 1000, 2000, 5000, 1000), (3, 2, -5, 10, 7, 9)]);
+        let data = frame_container(Some(1), Some(frames), &[(0, &[0x4e59]), (3, &[0x4e19]), (9, &[0x4e01])]);
+        let boxes = placed_boxes(&read(&data).unwrap());
+        assert_eq!(boxes.len(), 2, "{boxes:?}");
+        assert_eq!(boxes[0], ("乙".to_string(), 360_000, 720_000, 1_800_000, 360_000));
+        assert_eq!(boxes[1], ("丙".to_string(), -1_800, 3_600, 2_520, 3_240));
+        let html = String::from_utf8(export_html(&read(&data).unwrap()).unwrap()).unwrap();
+        assert_eq!(html.matches('乙').count(), 0, "{html}");
+        assert_eq!(html.matches('丙').count(), 0, "{html}");
+        assert_eq!(html.matches('丁').count(), 1, "{html}");
+        assert!(html.contains('甲'));
+    }
+
+    /// L02 / S18: a frame with no anchor in the text is not placed and its text follows the body as before (nothing is lost, nothing is on the page).
+    #[test]
+    fn l02_frames_with_no_anchor_are_as_they_were() {
+        let frames = frame_stream(&[(0, 2, 1000, 2000, 5000, 1000)]);
+        let data = frame_container_with(Some(frames), &[(0, &[0x4e59])], &[]);
+        assert!(placed_boxes(&read(&data).unwrap()).is_empty());
+        assert_eq!(String::from_utf8(export_html(&read(&data).unwrap()).unwrap()).unwrap().matches('乙').count(), 1);
+    }
+
+    /// K04: frames with no text, a text with no frame, a document with no `Frame` stream, a repeated number: no loss, no repeat.
+    #[test]
+    fn k04_frames_and_texts_that_do_not_meet() {
+        let data = frame_container(Some(1), Some(frame_stream(&[(4, 2, 1, 1, 100, 100)])), &[(0, &[0x4e59])]);
+        assert!(placed_boxes(&read(&data).unwrap()).is_empty());
+        assert_eq!(String::from_utf8(export_html(&read(&data).unwrap()).unwrap()).unwrap().matches('乙').count(), 1);
+        let data = frame_container(Some(1), None, &[(0, &[0x4e59])]);
+        assert!(placed_boxes(&read(&data).unwrap()).is_empty());
+        assert_eq!(String::from_utf8(export_html(&read(&data).unwrap()).unwrap()).unwrap().matches('乙').count(), 1);
+        let data = frame_container(Some(1), Some(frame_stream(&[(0, 2, 1, 1, 100, 100), (0, 2, 9, 9, 100, 100)])), &[(0, &[0x4e59])]);
+        assert_eq!(placed_boxes(&read(&data).unwrap()).len(), 1);
+    }
+
+    /// K06: a frame wholly outside the paper is not placed (and its text follows the body).
+    #[test]
+    fn k06_a_frame_outside_the_paper_is_not_placed() {
+        let frames = frame_stream(&[(0, 2, 30000, 100, 100, 100), (1, 2, 100, -32000, 100, 100)]);
+        let data = frame_container(Some(1), Some(frames), &[(0, &[0x4e59]), (1, &[0x4e19])]);
+        assert!(placed_boxes(&read(&data).unwrap()).is_empty());
+        let html = String::from_utf8(export_html(&read(&data).unwrap()).unwrap()).unwrap();
+        assert!(html.contains('乙') && html.contains('丙'));
+    }
+
+    /// Q8 / L06: the frames that are not placed (not anchored to the paper or in the text; frames of text with a text) are counted for the notice.
+    #[test]
+    fn l06_unplaced_frames_are_counted_for_the_notice() {
+        let frames = frame_stream(&[(0, 2, 1000, 2000, 5000, 1000), (1, 2, 1, 1, 1, 1), (2, 4, 1, 1, 1, 1)]);
+        // No anchor in the text: the text follows the body, and the notice counts it.
+        let data = frame_container_with(Some(frames.clone()), &[(0, &[0x4e59])], &[]);
+        assert_eq!(omitted_content(&data).unwrap().unplaced_frames, 1);
+        assert!(placed_boxes(&read(&data).unwrap()).is_empty());
+        // Anchored to the paper and in the text: placed, nothing to say.
+        let data = frame_container(Some(1), Some(frames), &[(0, &[0x4e59])]);
+        assert_eq!(omitted_content(&data).unwrap().unplaced_frames, 0);
+        assert_eq!(placed_boxes(&read(&data).unwrap()).len(), 1);
+    }
+
+    /// K07: the box is kept when the document is written as DOCX and read again.
+    #[test]
+    fn k07_the_box_survives_docx() {
+        let data = frame_container(Some(1), Some(frame_stream(&[(0, 2, 1000, 2000, 5000, 1000)])), &[(0, &[0x4e59])]);
+        let presentation = read(&data).unwrap();
+        let docx = export_docx(&presentation).unwrap();
+        let again = ibis_formats::read(&docx).unwrap();
+        let boxes = placed_boxes(&again);
+        assert_eq!(boxes.len(), 1, "{boxes:?}");
+        assert_eq!(boxes[0].0, "乙");
+        assert!((boxes[0].1 - 360_000).abs() <= 1 && (boxes[0].2 - 720_000).abs() <= 1);
+        assert!((boxes[0].3 - 1_800_000).abs() <= 1 && (boxes[0].4 - 360_000).abs() <= 1);
     }
 
     #[test]

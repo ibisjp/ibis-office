@@ -16,10 +16,34 @@ use crate::xls_features::{CfGroup, Dv, Link, Note, NoteReader};
 use crate::xls_formula::{Context, column_letters, decompile};
 use crate::{Error, cfb};
 
+mod biff5;
+
 /// Whether `data` is a compound file (an old Office file).
 pub fn is_xls(data: &[u8]) -> bool {
     // (A password-protected package is a compound file too: not an old workbook.)
     cfb::is_cfb(data) && !ibis_ooxml::encryption::is_encrypted(data) && !crate::ppt::is_ppt(data) && !crate::docx_convert::is_doc(data)
+}
+
+/// Whether `data` is a bare BIFF stream, not inside a compound file: a workbook of Excel 2.x, 3.0 or 4.0 (the first record is a BOF: 0x0009, 0x0209 or 0x0409), or a
+/// BIFF5/8 stream without its container (0x0809). Excel 5.0 and later keep the stream in a compound file (`is_xls`). Excel itself does not open the
+/// bare ones by default either (its File Block settings, #321 T11; this PC's Excel 365 refuses BIFF2, 3 and 4 files with "blocked by the File Block settings").
+pub(crate) fn is_bare_biff(data: &[u8]) -> bool {
+    let (Some(id), Some(len)) = (u16_at(data, 0), u16_at(data, 2)) else { return false };
+    let (len, version, kind) = (len as usize, u16_at(data, 4), u16_at(data, 6));
+    let version_ok = match id {
+        0x0009 => matches!(version, Some(2)),
+        0x0209 => matches!(version, Some(0 | 3)),
+        0x0409 => matches!(version, Some(0 | 4)),
+        0x0809 => matches!(version, Some(0x0500 | 0x0600)),
+        _ => false,
+    };
+    // The substream's type: globals 0x0005, a worksheet 0x0010, a chart 0x0020, a macro sheet 0x0040 or a workspace 0x0100.
+    version_ok && (4..=16).contains(&len) && data.len() >= 4 + len && matches!(kind, Some(0x0005 | 0x0010 | 0x0020 | 0x0040 | 0x0100))
+}
+
+/// The error for a bare BIFF stream (see [`is_bare_biff`]): the file is not read as text.
+pub(crate) fn bare_biff_error() -> Error {
+    bad("Excel 4.0 以前の形式（BIFF2〜4）のファイルです")
 }
 
 fn bad(what: &str) -> Error {
@@ -98,6 +122,10 @@ fn shared_strings(parts: &[&[u8]]) -> (Vec<String>, Vec<Vec<(u16, u16)>>) {
         *part < parts.len()
     };
     'strings: for _ in 0..count {
+        // The phonetic extension of the string before may have been longer than the records that were left: there is nothing more to read (GitHub issue #338).
+        if part >= parts.len() {
+            break;
+        }
         if at >= parts[part].len() && !next(&mut part, &mut at) {
             break;
         }
@@ -180,6 +208,11 @@ fn shared_strings(parts: &[&[u8]]) -> (Vec<String>, Vec<Vec<(u16, u16)>>) {
         out.push(text);
     }
     (out, all_runs)
+}
+
+/// The first number a format the file spells out can be given: 164 on, after the ones it has (a file with the number 0xFFFF keeps it as the last: no overflow, GitHub issue #338).
+fn first_new_format_id(ids: impl Iterator<Item = u16>) -> u16 {
+    164u16.max(ids.max().map_or(0, |m| m.saturating_add(1)))
 }
 
 #[derive(Clone, Debug, Default)]
@@ -301,6 +334,8 @@ pub(crate) const DEFAULT_PALETTE: [u32; 56] = [
 ];
 
 struct Book {
+    /// Rewritten from a BIFF5 workbook (its rows are not laid out as saved).
+    from_biff5: bool,
     date1904: bool,
     fonts: Vec<Font>,
     formats: BTreeMap<u16, String>,
@@ -423,7 +458,7 @@ pub fn decrypt(data: &[u8], password: &str) -> Result<Vec<u8>, ibis_ooxml::encry
     let (pass, end) = file_pass(&stream).ok_or_else(|| DecryptError::Damaged("FilePass".into()))?;
     match u16_at(pass, 0) {
         Some(1) => {}
-        Some(0) => return Err(DecryptError::Unsupported("XOR 難読化".into())),
+        Some(0) => return Err(DecryptError::Unsupported("XOR obfuscation".into())),
         _ => return Err(DecryptError::Damaged("FilePass".into())),
     }
     let params = parse_rc4(&pass[2..])?;
@@ -436,14 +471,24 @@ pub fn decrypt(data: &[u8], password: &str) -> Result<Vec<u8>, ibis_ooxml::encry
 pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
     let stream = workbook_stream(data)?;
     if file_pass(&stream).is_some() {
-        return decrypt(data, DEFAULT_PASSWORD).map_err(|_| Error::new("パスワードで保護された旧形式（.xls）のブックです（パスワードが必要です）".to_string()));
+        return decrypt(data, DEFAULT_PASSWORD).map_err(|_| Error::new("a password-protected Excel 97-2003 (.xls) workbook (a password is needed)".to_string()));
     }
     to_xlsx_stream(&stream)
 }
 
 fn to_xlsx_stream(stream: &[u8]) -> Result<Vec<u8>, Error> {
+    to_xlsx_stream_from(stream, false)
+}
+
+/// `from_biff5`: the stream is a BIFF5 workbook rewritten as BIFF8 (its rows are not laid out as saved: see `ibisRowsAsSaved` below).
+fn to_xlsx_stream_from(stream: &[u8], from_biff5: bool) -> Result<Vec<u8>, Error> {
     let recs = records(stream);
-    let mut book = Book { date1904: false, fonts: Vec::new(), formats: BTreeMap::new(), xfs: Vec::new(), palette: DEFAULT_PALETTE.to_vec(), strings: Vec::new(), string_runs: Vec::new(), sheets: Vec::new(), sheet_offsets: Vec::new(), cx: Context::default(), names: Vec::new(), theme: None, blips: Vec::new(), shape_defaults: Default::default() };
+    // Excel 5.0/95 (BIFF5): rewritten as BIFF8 first (GitHub issue #321).
+    if biff5::is_biff5(&recs) {
+        let upgraded = biff5::upgrade(stream, &recs)?;
+        return to_xlsx_stream_from(&upgraded, true);
+    }
+    let mut book = Book { from_biff5, date1904: false, fonts: Vec::new(), formats: BTreeMap::new(), xfs: Vec::new(), palette: DEFAULT_PALETTE.to_vec(), strings: Vec::new(), string_runs: Vec::new(), sheets: Vec::new(), sheet_offsets: Vec::new(), cx: Context::default(), names: Vec::new(), theme: None, blips: Vec::new(), shape_defaults: Default::default() };
     // Offsets of each record, for finding the sheets' streams.
     let mut offsets = Vec::with_capacity(recs.len());
     let mut at = 0usize;
@@ -1215,7 +1260,7 @@ fn emit(book: &Book) -> Result<Vec<u8>, Error> {
     let mut borders: Vec<String> = vec!["<border><left/><right/><top/><bottom/><diagonal/></border>".into()];
     let mut num_fmts: Vec<(u16, String)> = Vec::new();
     let mut fmt_ids: HashMap<u16, u16> = HashMap::new();
-    let mut next_fmt = 164u16.max(book.formats.keys().copied().max().map_or(0, |m| m + 1));
+    let mut next_fmt = first_new_format_id(book.formats.keys().copied());
     let mut xfs_xml = String::new();
     for xf in &book.xfs {
         let font_at = if xf.font >= 5 { xf.font as usize - 1 } else { xf.font as usize };
@@ -1258,7 +1303,7 @@ fn emit(book: &Book) -> Result<Vec<u8>, Error> {
         // A format with its own code (a custom one, or a built-in one the file spells out).
         let num_fmt = match book.formats.get(&xf.format) {
             Some(code) => *fmt_ids.entry(xf.format).or_insert_with(|| {
-                let id = if xf.format >= 164 { xf.format } else { let n = next_fmt; next_fmt += 1; n };
+                let id = if xf.format >= 164 { xf.format } else { let n = next_fmt; next_fmt = next_fmt.saturating_add(1); n };
                 num_fmts.push((id, code.clone()));
                 id
             }),
@@ -1478,7 +1523,10 @@ fn emit(book: &Book) -> Result<Vec<u8>, Error> {
         // where they have no ROW: Excel measured no font for them (Microsoft Excel for Windows' PDFs of the corpus: 018's second sheet rows 1
         // and 2 are 13.5 and 14.25 pt, 108's empty rows under its chart 14.25 pt). The app measures only the rows with cells
         // (`ibisEmptyRowsAsSaved`, read as `DefaultRowRule::AsSaved`).
-        let default_row = sheet.default_row_twips.map(|t| format!(" defaultRowHeight=\"{}\" ibisEmptyRowsAsSaved=\"1\" ibisRowsAsSaved=\"1\"", ibis_calc::number_to_xml((t & 0x7FFF) as f64 / 20.0))).unwrap_or_else(|| " defaultRowHeight=\"15\" ibisEmptyRowsAsSaved=\"1\" ibisRowsAsSaved=\"1\"".into());
+        // An Excel 5.0/95 workbook (`from_biff5`) keeps no row as saved: Excel measures its rows without a custom height again when it opens them (this PC's Excel 365:
+        // `xls-biff5-sales.xls` stores 75 pt for a row of two wrapped lines, which opens as 37.5 pt, and shows its text at the top of that row), as for an .xlsx.
+        let rows_as_saved = if book.from_biff5 { "" } else { " ibisRowsAsSaved=\"1\"" };
+        let default_row = sheet.default_row_twips.map(|t| format!(" defaultRowHeight=\"{}\" ibisEmptyRowsAsSaved=\"1\"{rows_as_saved}", ibis_calc::number_to_xml((t & 0x7FFF) as f64 / 20.0))).unwrap_or_else(|| format!(" defaultRowHeight=\"15\" ibisEmptyRowsAsSaved=\"1\"{rows_as_saved}"));
         // Conditional formats, data validations and hyperlinks (their addresses as the sheet's relationships).
         let formula_of = |tokens: &[u8], base: (u32, u32)| decompile(tokens, base, &book.cx);
         let mut has_notes = false;
@@ -1531,7 +1579,7 @@ fn emit(book: &Book) -> Result<Vec<u8>, Error> {
         }
         // The charts: a part each (the series' cells as their caches), related from the drawing.
         for (anchor, chart, chart_drawing) in &sheet.charts {
-            let mut xml = crate::xls_chart::chart_xml(chart, &SheetCells { book: &book }, &|n| if crate::english_names() { format!("Series{n}") } else { format!("系列{n}") }); // i18n-ok（文書に保存する名前）
+            let mut xml = crate::xls_chart::chart_xml(chart, &SheetCells { book: &book }, &|n| crate::series_name(n)); // i18n-ok（文書に保存する名前）
             chart_count += 1;
             // The shapes drawn on the chart (its titles' and legend's text boxes, arrows): a drawing of the chart (`c:userShapes`) with
             // each shape placed by fractions of the chart (the file gives 1/4000 of its width and height).
@@ -1903,6 +1951,24 @@ mod shape_tests {
         let zip = crate::zip::Archive::new(&xlsx).unwrap();
         let part = |name: &str| String::from_utf8(zip.read(name).unwrap().unwrap_or_default()).unwrap();
         (part("xl/worksheets/sheet1.xml"), part("xl/drawings/drawing1.xml"))
+    }
+
+    /// GitHub issue #338: a string whose phonetic extension is longer than the records that are left, and a format with the number 0xFFFF, did not panic the reading.
+    #[test]
+    fn a_phonetic_extension_past_the_last_record_and_the_format_number_ffff_do_not_panic() {
+        // The SST: 2 strings are said, the first has an extension of 1000 bytes and there is one record.
+        let mut sst = Vec::new();
+        sst.extend(2u32.to_le_bytes());
+        sst.extend(2u32.to_le_bytes());
+        sst.extend(1u16.to_le_bytes());
+        sst.push(0x04);
+        sst.extend(1000u32.to_le_bytes());
+        sst.push(b'a');
+        let (strings, _) = shared_strings(&[&sst[..]]);
+        assert_eq!(strings, vec!["a".to_string()], "the first string is read, the second is not there");
+        assert_eq!(first_new_format_id([0u16, 0xFFFF].into_iter()), 0xFFFF, "the number stays at the largest");
+        assert_eq!(first_new_format_id(std::iter::empty()), 164);
+        assert_eq!(first_new_format_id([200u16].into_iter()), 201);
     }
 
     #[test]

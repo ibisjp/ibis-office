@@ -8,9 +8,9 @@
 //! on every change, so this looks for them in the source with a plain
 //! search. Files named clock.rs, tests/, and what is never built for the browser are left out:
 //! the ibis-office-updater and ibis-appimage crates (desktop programs of their own), the MCP server
-//! (ibis-mcp and ibis-doc-service: standard input and output and child processes, a dependency of the
-//! app only where it is not wasm: `ibis-office-app/Cargo.toml`), the phones' platform layers
-//! (gpui-android, gpui-ios) and the examples (programs run by hand on a desktop).
+//! (ibis-mcp: standard input and output and child processes, a dependency of the app only where it is not wasm: `ibis-office-app/Cargo.toml`;
+//! ibis-doc-service is built for the browser too, as the AIアシスタント's tools (K0110): its clock is its `clock.rs`, and its `git_read.rs` (child processes) is never run there), the phones' platform layers
+//! (gpui-android, gpui-ios), the Windows shell extension (ibis-office-shellext: a DLL for Explorer's thumbnails, never built for the browser) and the examples (programs run by hand on a desktop).
 
 use std::path::{Path, PathBuf};
 
@@ -20,7 +20,7 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
         let path = entry.path();
         let name = entry.file_name();
         if path.is_dir() {
-            let not_wasm = ["ibis-office-updater", "ibis-appimage", "ibis-mcp", "ibis-doc-service", "gpui-android", "gpui-ios", "examples"];
+            let not_wasm = ["ibis-office-updater", "ibis-appimage", "ibis-mcp", "ibis-doc-service", "ibis-office-shellext", "gpui-android", "gpui-ios", "examples"];
             if name != "tests" && name != "target" && !not_wasm.iter().any(|n| name == *n) {
                 rust_files(&path, out);
             }

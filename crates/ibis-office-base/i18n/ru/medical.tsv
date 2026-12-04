@@ -1,0 +1,133 @@
+# ibisOffice UI text (Russian): medical. Key<TAB>text (shell/i18n.rs).
+medical.dicom.tag.modality	Модальность
+medical.dicom.tag.study-description	Описание исследования
+medical.dicom.tag.series-description	Описание серии
+medical.dicom.tag.slice-thickness	Толщина среза
+medical.dicom.tag.kvp	Напряжение на трубке (KVP)
+medical.dicom.tag.photometric	Фотометрическая интерпретация
+medical.dicom.tag.rows	Строки
+medical.dicom.tag.columns	Столбцы
+medical.dicom.tag.bits-allocated	Выделено бит
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES: данные о пациенте могут быть впечатаны в пиксели изображения. Укажите области для закрашивания черным в roi_masks.
+medical.dicom.title	Недиагностический ресурс DICOM для исследований и презентаций
+medical.dicom.heading	Недиагностический ресурс DICOM (обезличенный)
+medical.dicom.notice	**Не SaMD, не для диагностики**: этот вид предназначен для подготовки докладов на конференциях, описаний случаев и материалов клинических исследований; его нельзя использовать для первичного прочтения, диагностики или лечения.
+medical.dicom.stripped-tags	Удалены идентифицирующие теги в памяти ({count}): `{tags}`
+medical.dicom.no-stripped-tags	Идентифицирующие теги: не найдены
+medical.dicom.note	Примечание: {text}
+medical.dicom.preview-heading	Обезличенное изображение для предпросмотра
+medical.dicom.params-heading	Параметры съемки и изображения (не персональные данные)
+medical.dicom.params-head	| Элемент | Значение |
+medical.dicom.warning.compressed	Синтаксис передачи `{ts_uid}` сжатый, поэтому изображение не декодировано в режимах Wasm или light; извлечены только метаданные (используйте несжатое изображение или выполните преобразование в настольной версии).
+medical.dicom.warning.size	Размер изображения вне поддерживаемого диапазона, поэтому предпросмотр пропущен.
+medical.dicom.warning.pixel-format	Формат пикселей (samples={samples}, bits={bits}) не поддерживается, поэтому извлечены только метаданные.
+medical.dicom.warning.j2k-unreadable	Пиксельные данные JPEG 2000 не удалось прочитать, поэтому извлечены только метаданные.
+medical.dicom.warning.jls-unreadable	Пиксельные данные JPEG-LS не удалось прочитать, поэтому извлечены только метаданные.
+medical.dicom.warning.jxl-unreadable	Пиксельные данные JPEG-XL не удалось прочитать, поэтому извлечены только метаданные.
+medical.dicom.warning.j2k-decode	Декодирование JPEG 2000 не удалось, поэтому извлечены только метаданные: {error}
+medical.dicom.warning.jls-decode	Декодирование JPEG-LS не удалось, поэтому извлечены только метаданные: {error}
+medical.dicom.warning.jxl-header	Не удалось прочитать заголовок JPEG-XL, поэтому извлечены только метаданные: {error}
+medical.dicom.warning.jxl-frame	Не удалось отрисовать кадр JPEG-XL, поэтому извлечены только метаданные: {error}
+medical.dicom.warning.j2k-channels	Изображение JPEG 2000 с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jls-channels	Изображение JPEG-LS с {count} компонентами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.dicom.warning.jxl-channels	Изображение JPEG-XL с {count} каналами нельзя преобразовать в PNG, поэтому извлечены только метаданные.
+medical.fhir.default-title	Документ HL7 FHIR
+medical.fhir.default-title-xml	Документ HL7 FHIR XML
+medical.cda.default-title	Документ о медицинском осмотре (HL7 CDA)
+medical.fhir.default-title-docx	Направительное письмо
+medical.fhir.notice	Этот вид — точная структурированная передача данных HL7 FHIR и не поддерживает решения о диагнозе или лечении.
+medical.fhir.authenticity	**Подлинность (Provenance/подпись)**: {provenance} Provenance, элементов подписи: {signatures} (подписали: {signers})
+medical.fhir.patient-heading	Сведения о пациенте
+medical.fhir.patient-head	| Элемент | Содержимое |
+medical.fhir.patient-id	Идентификатор пациента
+medical.fhir.patient-name	Имя
+medical.fhir.patient-gender	Пол
+medical.fhir.patient-birth	Дата рождения
+medical.fhir.issuer-heading	Выдавшие и медицинские работники
+medical.fhir.issuer-head	| Тип | Имя |
+medical.fhir.condition-heading	Диагнозы (Condition)
+medical.fhir.condition-head	| Диагноз | Код | Клинический статус | Начало/дата записи |
+medical.fhir.allergy-heading	Аллергии и противопоказания к лекарствам (AllergyIntolerance)
+medical.fhir.allergy-head	| Вещество | Тип | Критичность | Клинический статус |
+medical.fhir.observation-heading	Результаты анализов и находки (Observation)
+medical.fhir.observation-head	| Элемент | Код | Значение | Дата и время |
+medical.fhir.medication-heading	Назначения и лекарства (Medication)
+medical.fhir.medication-head	| Лекарство | Код | Дозировка | Статус |
+medical.cda.time	Создано/выполнено: `{time}`
+medical.cda.observation-heading	Анализы и элементы наблюдения (Observation)
+medical.cda.observation-head	| Элемент | Код | Значение | Единица |
+medical.fhir-xml.resources-heading	Ресурсы в документе
+medical.fhir-xml.resources-head	| № | Тип ресурса | ID |
+medical.hl7v2.title	Инспектор сообщений HL7 v2
+medical.hl7v2.heading	Сообщение HL7 v2 ({type})
+medical.hl7v2.control-id	Идентификатор управления сообщением: `{id}`
+medical.hl7v2.segment-count	Сегменты: {count}
+medical.hl7v2.segments-heading	Сегменты
+medical.hl7v2.segments-head	| № | Сегмент | Основные поля |
+medical.uke.record.information	Медицинское учреждение
+medical.uke.record.common-dental	Общие сведения счета (стоматология/выдача лекарств)
+medical.uke.record.common	Общие сведения счета
+medical.uke.record.insurer	Страховщик
+medical.uke.record.public	Государственное финансирование
+medical.uke.record.public-extra	Государственное финансирование (дополнение)
+medical.uke.record.eligibility	Проверка права на услуги
+medical.uke.record.visit-date	Даты приема
+medical.uke.record.copay	Доплата пациента
+medical.uke.record.diagnosis	Диагнозы
+medical.uke.record.procedure	Процедуры
+medical.uke.record.medicine	Лекарства
+medical.uke.record.material	Специальные материалы
+medical.uke.record.comment	Комментарии
+medical.uke.record.symptoms	Подробности симптомов
+medical.uke.record.inpatient	Базовые стационарные сборы
+medical.uke.record.elderly	Уход за пожилыми
+medical.uke.record.dispensing	Выдача лекарств
+medical.uke.record.claim-total	Итог к оплате по счету
+medical.uke.record.reception	Сведения о приеме
+medical.uke.record.other	Прочие записи
+medical.uke.sheet-detail	Подробности счета
+medical.uke.sheet-summary	Сводка счета
+medical.uke.detail.line	Строка
+medical.uke.detail.kind	Тип
+medical.uke.detail.record	Запись
+medical.uke.detail.receipt-no	№ счета
+medical.uke.detail.main-code	Основной код
+medical.uke.detail.master-name	Наименование по справочнику
+medical.uke.detail.points	Баллы
+medical.uke.detail.count	Количество
+medical.uke.detail.raw	Исходные поля...
+medical.uke.summary.facility-code	Код учреждения
+medical.uke.summary.facility-name	Наименование учреждения
+medical.uke.summary.billing-month	Месяц лечения
+medical.uke.summary.receipt-no	№ счета
+medical.uke.summary.patient	Имя пациента
+medical.uke.summary.sex	Пол
+medical.uke.summary.birth	Дата рождения
+medical.uke.summary.insurer-no	№ страхователя
+medical.uke.summary.claimed	Заявленные баллы (HO)
+medical.uke.summary.computed	Суммированные баллы (SI/IY/TO)
+medical.uke.summary.difference	Разница
+medical.uke.summary.diseases	Диагнозы
+medical.uke.summary.items	Строки подробностей
+medical.uke.summary.total	Итого
+medical.uke.summary.go-total	Общая сумма баллов записи GO
+medical.dpc.sheet-detail	Подробности DPC
+medical.dpc.sheet-summary	Сводка DPC
+medical.dpc.summary.patient-id	Идентификатор данных
+medical.dpc.summary.facility-code	Код учреждения
+medical.dpc.summary.item-count	Строки подробностей
+medical.dpc.summary.points	Общее количество баллов (баллы x количество)
+medical.pii.location.slide	Слайд {no}
+medical.pii.location.notes	Примечания к слайду {no}
+medical.pii.location.comments	Комментарии к слайду {no}
+medical.pii.location.sheet-cell	Лист {no} (R{row}C{column})
+medical.pii.location.text	Текст слайда {no}
+medical.pii.location.hidden-sheet	Скрытый лист `{name}`
+medical.pii.location.document	Документ
+medical.pii.location.paragraph	Абзац {no}
+medical.pii.detail.hidden-slide	Содержит скрытый слайд
+medical.pii.detail.notes	Заметки докладчика содержат текст
+medical.pii.detail.comments	Содержит комментариев: {count}
+medical.pii.detail.hidden-sheet	Содержит скрытый лист
+medical.pii.detail.personal-number	Найдена 12-значная строка в формате Individual Number (My Number)
+medical.pii.detail.patient-id	Найден текст с идентификатором пациента или номером застрахованного лица

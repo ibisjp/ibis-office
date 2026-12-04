@@ -192,6 +192,7 @@ fn to_rgba(data: &[u8], width: i32, height: i32, stride: i32, format: u32, botto
     if stride < w * bytes_per_pixel || data.len() < stride * (h - 1) + w * bytes_per_pixel {
         return None;
     }
+    // limit-ok: the pixels of an image whose data the check above found in memory (or `count` cut by the record's length)
     let mut out = Vec::with_capacity(w * h * 4);
     for y in 0..h {
         let row = if bottom_up { h - 1 - y } else { y };

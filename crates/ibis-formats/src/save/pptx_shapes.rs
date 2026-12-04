@@ -654,6 +654,8 @@ fn write_shape(doc: &mut XmlDocument, node: NodeId, source: &ShapeSource, old: &
             a.duotone = b.duotone;
             a.clear = b.clear;
             a.luminance = b.luminance;
+            // The picture's transparency (`a:alphaModFix`, GitHub issue #365): the one colour effect written for a picture that is not new.
+            a.effects.opacity = b.effects.opacity;
             a.shadow = b.shadow.clone();
             a.reflection = b.reflection.clone();
             a.soft_edge = b.soft_edge;
@@ -741,6 +743,7 @@ fn write_shape(doc: &mut XmlDocument, node: NodeId, source: &ShapeSource, old: &
             if a.duotone != b.duotone { write_picture_duotone(doc, node, b.duotone)?; }
             if a.clear != b.clear { write_picture_clear(doc, node, b.clear)?; }
             if a.luminance != b.luminance { write_picture_luminance(doc, node, b.luminance)?; }
+            if a.effects.opacity != b.effects.opacity { write_picture_opacity(doc, node, b.effects.opacity)?; }
             if a.shadow != b.shadow { write_picture_shadow(doc, node, a, b)?; }
             if a.reflection != b.reflection { write_picture_reflection(doc, node, a, b)?; }
             if a.soft_edge != b.soft_edge { write_picture_soft_edge(doc, node, a, b)?; }
@@ -1010,6 +1013,19 @@ fn write_shape_bevel(doc: &mut XmlDocument, node: NodeId, _old: &ibis_doc_model:
         Some(n) => n,
         None => {
             let index = doc.children(pr).iter().position(|&n| doc.is_element(n) && doc.namespace(n) == Some(new::NS_A) && doc.local_name(n) == "extLst").unwrap_or(doc.children(pr).len());
+            // A bevel needs a 3-D scene to show (PowerPoint and Word draw a bevel with no `a:scene3d` as the flat shape): the front camera PowerPoint writes with every bevel goes before it.
+            let has_scene = doc.elements(pr).any(|n| doc.namespace(n) == Some(new::NS_A) && doc.local_name(n) == "scene3d");
+            let index = if has_scene {
+                index
+            } else {
+                let scene = doc.insert_element(pr, index, &format!("{}scene3d", x.a));
+                let camera = doc.insert_element(scene, 0, &format!("{}camera", x.a));
+                doc.set_attr(camera, "prst", "orthographicFront");
+                let rig = doc.insert_element(scene, 1, &format!("{}lightRig", x.a));
+                doc.set_attr(rig, "rig", "threePt");
+                doc.set_attr(rig, "dir", "t");
+                index + 1
+            };
             doc.insert_element(pr, index, &format!("{}sp3d", x.a))
         }
     };
@@ -1207,6 +1223,21 @@ fn write_picture_clear(doc: &mut XmlDocument, node: NodeId, clear: Option<ibis_d
     Ok(())
 }
 
+
+/// The picture's opacity (`a:blip/a:alphaModFix/@amt`, 100 000ths; `None`: opaque, no element), the transparency of GitHub issue #365.
+fn write_picture_opacity(doc: &mut XmlDocument, node: NodeId, opacity: Option<i32>) -> Result<(), Error> {
+    let blip = doc.path(node, &["blipFill", "blip"]).ok_or_else(|| unsupported("この画像の透明度"))?;
+    let existing: Vec<_> = doc.elements(blip).filter(|&n| doc.namespace(n) == Some(new::NS_A) && doc.local_name(n) == "alphaModFix").collect();
+    for n in existing {
+        doc.detach(n);
+    }
+    if let Some(amount) = opacity {
+        let x = Prefixes::at(doc, blip);
+        let element = x.import(doc, &format!("<{}alphaModFix amt=\"{amount}\"/>", x.a))?;
+        doc.insert(blip, 0, element);
+    }
+    Ok(())
+}
 
 fn write_picture_luminance(doc: &mut XmlDocument, node: NodeId, luminance: Option<(i32, i32)>) -> Result<(), Error> {
     let blip = doc.path(node, &["blipFill", "blip"]).ok_or_else(|| unsupported("この画像の明るさ・コントラスト"))?;
@@ -1726,6 +1757,7 @@ fn write_gradient_properties(doc: &mut XmlDocument, parent: NodeId, old: &Fill, 
     // exact survivors first, then stops with the same position or colour.
     // Remaining simultaneous edits use stable ordinal correspondence; this
     // cannot prove UI-row identity for completely changed/reordered stops.
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut origins=vec![None;stops.len()];let mut used=vec![false;old_stops.len()];
     if old_stops.len()==stops.len() {
         for (i,origin) in origins.iter_mut().enumerate() {*origin=Some(i);used[i]=true;}
@@ -1741,6 +1773,7 @@ fn write_gradient_properties(doc: &mut XmlDocument, parent: NodeId, old: &Fill, 
         let mut remaining=(0..old_stops.len()).filter(|&i|!used[i]);
         for origin in origins.iter_mut().filter(|origin|origin.is_none()) {*origin=remaining.next();}
     }
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut nodes=Vec::with_capacity(stops.len());
     for (stop,origin) in stops.iter().zip(&origins) {
         let node=if let Some(i)=origin {

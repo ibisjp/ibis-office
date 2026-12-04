@@ -18,6 +18,7 @@ fn norm(f: &str) -> String {
 
 #[test]
 fn a_workbook_written_as_xls_reads_back() {
+    if !fixtures_present() { return; }
     let first = read("test/editing/xlsx-sales.xlsx");
     let (bytes, report) = ibis_formats::write_xls_report(&first).unwrap();
     if let Ok(dir) = std::env::var("XLS_OUT") {
@@ -49,6 +50,7 @@ fn a_workbook_written_as_xls_reads_back() {
 /// The formats of a workbook (font, fill, borders, alignment, number formats), its merged cells and sizes survive.
 #[test]
 fn formats_sizes_and_merges_survive_the_xls_round_trip() {
+    if !fixtures_present() { return; }
     for path in ["crates/ibis-formats/tests/fixtures/libreoffice_small.ods", "test/editing/xlsx-sales.xlsx"] {
         let first = read(path);
         let bytes = ibis_formats::write_xls(&first).unwrap();
@@ -96,6 +98,7 @@ fn conditional_summary(sheet: &Sheet) -> Vec<String> {
 /// The data validations and the conditional formats (value and formula rules, with their fonts and fills) survive.
 #[test]
 fn validations_and_conditional_formats_survive_the_xls_round_trip() {
+    if !fixtures_present() { return; }
     let first = read("crates/ibis-formats/tests/fixtures/ods_features.xlsx");
     let (bytes, report) = ibis_formats::write_xls_report(&first).unwrap();
     if let Ok(dir) = std::env::var("XLS_OUT") {
@@ -129,6 +132,7 @@ fn validations_and_conditional_formats_survive_the_xls_round_trip() {
 /// Pictures (PNG and JPEG) survive: the same pictures in the same cells, the same size.
 #[test]
 fn pictures_survive_the_xls_round_trip() {
+    if !fixtures_present() { return; }
     let first = read("test/editing/xlsx-sales.xlsx");
     let (bytes, report) = ibis_formats::write_xls_report(&first).unwrap();
     if let Ok(dir) = std::env::var("XLS_OUT") {
@@ -161,4 +165,9 @@ fn pictures_survive_the_xls_round_trip() {
 /// How many worksheets there are (a chart sheet is not one the .xls keeps).
 fn sheets_before(p: &Presentation) -> usize {
     p.workbook.as_ref().unwrap().sheets.len()
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

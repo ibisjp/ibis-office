@@ -121,18 +121,61 @@ fn log_for(version: &str) -> Option<Log> {
     Some(Log::new(paths::log_file()?, version))
 }
 
-/// ヘルプ > 更新のログを表示: show `updater.log` in Finder (Explorer).
-pub(crate) fn reveal_log(cx: &mut App) {
-    let Some(path) = paths::log_file() else { return };
-    if !path.exists() {
-        // Nothing logged yet: show the folder it will be in.
-        if let Some(dir) = path.parent() {
-            let _ = std::fs::create_dir_all(dir);
-            crate::external::open_with_system(dir, cx);
-        }
+thread_local! {
+    /// The last thing 更新のログを表示 said instead of showing the log (for the tests).
+    static LOG_NOTICE: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+
+/// What 更新のログを表示 last said instead of showing the log (the tests').
+pub fn log_notice_for_test() -> Option<String> {
+    LOG_NOTICE.with(|n| n.borrow().clone())
+}
+
+/// ヘルプ > 更新のログを表示: show `updater.log` in a document window (K0125). Not the folder: a copy of its text, read only, with no file (`BaseEditor::update_log`), so that
+/// nothing written there can overwrite the log and the update process can go on appending to it, truncating it and removing it. Pressed again, the window that has it reads the log
+/// again and comes to the front. No log yet (or an empty one), or one that cannot be read: it says so and opens nothing, makes no folder and no file.
+pub fn reveal_log(cx: &mut App) {
+    LOG_NOTICE.with(|n| *n.borrow_mut() = None);
+    let notice = |cx: &mut App, text: String| {
+        LOG_NOTICE.with(|n| *n.borrow_mut() = Some(text.clone()));
+        cx.spawn(async move |cx: &mut AsyncApp| {
+            prompt(cx, PromptLevel::Info, i18n::text("help.update-log").to_string(), text, vec![PromptButton::ok("OK")]).await;
+        })
+        .detach();
+    };
+    let Some(path) = paths::log_file() else {
+        notice(cx, i18n::text("fix.update.log-none").to_string());
         return;
+    };
+    match std::fs::metadata(&path) {
+        Ok(meta) if meta.is_file() && meta.len() > 0 => {}
+        Ok(meta) if meta.is_file() => return notice(cx, i18n::text("fix.update.log-none").to_string()),
+        Ok(_) => return notice(cx, i18n::format("fix.update.log-unreadable", &[("reason", &"not a file")])),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return notice(cx, i18n::text("fix.update.log-none").to_string()),
+        Err(e) => return notice(cx, i18n::format("fix.update.log-unreadable", &[("reason", &e.to_string())])),
     }
-    crate::external::reveal_path(&path, cx);
+    // A log that cannot be opened for reading is told before a window is made for it.
+    if let Err(e) = std::fs::File::open(&path) {
+        return notice(cx, i18n::format("fix.update.log-unreadable", &[("reason", &e.to_string())]));
+    }
+    // The window that shows it already: read again, in front.
+    for window in cx.windows() {
+        let Some(root) = window.downcast::<gpui_kit::component::Root>() else { continue };
+        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<crate::editor::BaseEditor>().ok()).ok().flatten();
+        if let Some(editor) = editor
+            && editor.read(cx).update_log
+        {
+            let again = path.clone();
+            window
+                .update(cx, |_, window, cx| {
+                    window.activate_window();
+                    editor.update(cx, |e, cx| e.open_path(again, None, window, cx))
+                })
+                .ok();
+            return;
+        }
+    }
+    crate::app::open_path_in_app(path, cx);
 }
 
 // ---- Start-up ----------------------------------------------------------
@@ -637,10 +680,41 @@ fn zip_name(version: &str) -> String {
     format!("ibisOffice-{version}-{}.{extension}", version::PLATFORM)
 }
 
-fn zip_url(version: &str) -> String {
+/// Whether this PC is a Windows ARM64 one, whichever build (ARM64 or x64 under emulation) is running (#282). `IBIS_WINDOWS_ARM64` = `1` / `0` overrides it (the tests).
+fn windows_arm64_pc() -> bool {
+    match env("IBIS_WINDOWS_ARM64").as_deref() {
+        Some("1") => return true,
+        Some(_) => return false,
+        None => {}
+    }
+    #[cfg(windows)]
+    {
+        use windows::Win32::System::SystemInformation::{IMAGE_FILE_MACHINE, IMAGE_FILE_MACHINE_ARM64};
+        use windows::Win32::System::Threading::{GetCurrentProcess, IsWow64Process2};
+        let mut process = IMAGE_FILE_MACHINE::default();
+        let mut native = IMAGE_FILE_MACHINE::default();
+        // SAFETY: both out parameters are valid for the call; the pseudo handle of the current process needs no closing.
+        let ok = unsafe { IsWow64Process2(GetCurrentProcess(), &mut process, Some(&mut native)) };
+        ok.is_ok() && native == IMAGE_FILE_MACHINE_ARM64
+    }
+    #[cfg(not(windows))]
+    false
+}
+
+/// The files of `version` this PC can use, the best first: a Windows ARM64 PC takes `ibisOffice-<version>-Windows-arm64.zip` and, where the
+/// release has none, the x64 zip (it runs under emulation). The other platforms have the one file.
+fn zip_names(version: &str) -> Vec<String> {
+    if cfg!(windows) && windows_arm64_pc() {
+        vec![format!("ibisOffice-{version}-{}-arm64.zip", version::PLATFORM), zip_name(version)]
+    } else {
+        vec![zip_name(version)]
+    }
+}
+
+fn zip_url(name: &str, version: &str) -> String {
     match env("IBIS_UPDATE_URL_BASE") {
-        Some(base) => format!("{}/{}", base.trim_end_matches('/'), zip_name(version)),
-        None => format!("https://github.com/ibisjp/ibis-office/releases/download/v{version}/{}", zip_name(version)),
+        Some(base) => format!("{}/{name}", base.trim_end_matches('/')),
+        None => format!("https://github.com/ibisjp/ibis-office/releases/download/v{version}/{name}"),
     }
 }
 
@@ -678,16 +752,29 @@ fn download(log: &Log, version: &str) -> Result<PathBuf, String> {
     let dir = paths::update_dir(version).ok_or("no folder for the update")?;
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let zip = dir.join(zip_name(version));
-    let part = dir.join(format!("{}.part", zip_name(version)));
-    let url = zip_url(version);
-    log.start("download", &url);
-    if let Err(err) = run(curl(&url, 1800).arg("--output").arg(&part)) {
-        let _ = std::fs::remove_dir_all(&dir);
-        // curl exit 22 with a 404: the version.txt was pushed before the release was made.
-        let hint = if err.contains("404") { " (not published yet?)" } else { "" };
-        return Err(format!("{err}{hint}"));
+    // The best file first; a 404 (a release without the ARM64 zip) goes on to the next one.
+    let names = zip_names(version);
+    let mut found = None;
+    for (index, name) in names.iter().enumerate() {
+        let part = dir.join(format!("{name}.part"));
+        let url = zip_url(name, version);
+        log.start("download", &url);
+        match run(curl(&url, 1800).arg("--output").arg(&part)) {
+            Ok(_) => {
+                found = Some((name.clone(), part, url));
+                break;
+            }
+            Err(err) if err.contains("404") && index + 1 < names.len() => log.fail("download", &format!("{err} (trying {})", names[index + 1])),
+            Err(err) => {
+                let _ = std::fs::remove_dir_all(&dir);
+                // curl exit 22 with a 404: the version.txt was pushed before the release was made.
+                let hint = if err.contains("404") { " (not published yet?)" } else { "" };
+                return Err(format!("{err}{hint}"));
+            }
+        }
     }
+    let (name, part, url) = found.ok_or("no file to download")?;
+    let zip = dir.join(&name);
     let size = std::fs::metadata(&part).map(|m| m.len()).unwrap_or(0);
     log.ok("download", &format!("{size} bytes"));
 
@@ -813,12 +900,12 @@ fn unpack(log: &Log, version: &str, zip: &Path) -> Result<Unpacked, String> {
 
 /// Whether any window has edits not yet saved (the same sign the close confirmation uses).
 fn any_unsaved(cx: &mut App) -> bool {
-    use crate::editor::SlideEditor;
+    use crate::editor::BaseEditor;
     let mut unsaved = false;
     for window in cx.windows() {
         if let Some(root) = window.downcast::<gpui_kit::component::Root>() {
             let _ = root.update(cx, |root, _, app| {
-                if let Ok(editor) = root.view().clone().downcast::<SlideEditor>() {
+                if let Ok(editor) = root.view().clone().downcast::<BaseEditor>() {
                     let editor = editor.read(app);
                     unsaved |= editor.has_document && editor.document.can_undo();
                 }
@@ -966,7 +1053,8 @@ fn start_updater(log: &Log, version: &str, unpacked: &Unpacked) -> Result<(), St
     }
     log.ok("replace", "the new AppImage is in place");
     let mut app = command(&old.to_string_lossy());
-    app.current_dir(std::env::temp_dir()).stdout(Stdio::null()).stderr(Stdio::null());
+    app.current_dir(std::env::temp_dir()) // temp-ok: only the folder the child starts in, nothing is made there
+        .stdout(Stdio::null()).stderr(Stdio::null());
     // Not the variables this copy's runtime set: the new runtime sets its own.
     for name in ["APPIMAGE", "APPDIR", "ARGV0", "OWD"] {
         app.env_remove(name);
@@ -999,7 +1087,7 @@ fn start_updater(log: &Log, version: &str, unpacked: &Unpacked) -> Result<(), St
         .arg("--workdir")
         .arg(&workdir)
         // Not inside the folder being replaced (Windows cannot rename a folder a process is in) or the one being removed.
-        .current_dir(std::env::temp_dir())
+        .current_dir(std::env::temp_dir()) // temp-ok: only the folder the child starts in, nothing is made there
         .stdout(Stdio::null())
         .stderr(Stdio::null());
     if !crate::external::may_launch(|| format!("the updater {}", unpacked.updater.display())) {
@@ -1037,5 +1125,21 @@ mod tests {
     fn the_zip_is_named_for_the_version_and_platform() {
         let name = zip_name("0.9.0");
         assert!(name == "ibisOffice-0.9.0-macOS.zip" || name == "ibisOffice-0.9.0-Windows.zip" || name == "ibisOffice-0.9.0-Linux.AppImage");
+    }
+
+    #[test]
+    fn a_windows_arm64_pc_prefers_the_arm64_zip_and_falls_back_to_the_x64_one() {
+        // SAFETY: no other test reads this variable.
+        unsafe { std::env::set_var("IBIS_WINDOWS_ARM64", "1") };
+        let arm = zip_names("0.9.0");
+        unsafe { std::env::set_var("IBIS_WINDOWS_ARM64", "0") };
+        let plain = zip_names("0.9.0");
+        unsafe { std::env::remove_var("IBIS_WINDOWS_ARM64") };
+        assert_eq!(plain, vec![zip_name("0.9.0")]);
+        if cfg!(windows) {
+            assert_eq!(arm, vec!["ibisOffice-0.9.0-Windows-arm64.zip".to_string(), "ibisOffice-0.9.0-Windows.zip".to_string()]);
+        } else {
+            assert_eq!(arm, plain);
+        }
     }
 }

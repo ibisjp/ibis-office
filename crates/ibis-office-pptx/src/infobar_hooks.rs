@@ -6,12 +6,12 @@
 
 use gpui_kit::*;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::infobar::InfoBarKind;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(InfobarHooks)]
-impl SlideEditor {
+impl BaseEditor {
     /// The bar the presentation shows, if any.
     pub(crate) fn pptx_infobar_kind(&self) -> Option<InfoBarKind> {
         if self.is_pptx_mark_as_final() {

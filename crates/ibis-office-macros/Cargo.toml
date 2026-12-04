@@ -1,6 +1,6 @@
 [package]
 name = "ibis-office-macros"
-description = "The attribute macro of ibisOffice that turns the methods a format writes for the editor (`impl SlideEditor`) into extension traits."
+description = "The attribute macro of ibisOffice that turns the methods a format writes for the editor (`impl BaseEditor`) into extension traits."
 license = "AGPL-3.0-only"
 version.workspace = true
 edition.workspace = true

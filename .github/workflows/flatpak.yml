@@ -194,3 +194,48 @@ jobs:
             target/dist/ibisOffice-*-Linux-${{ matrix.arch }}.flatpak \
             target/dist/ibisOffice-*-Linux-${{ matrix.arch }}.flatpak.sha256 \
             --clobber
+
+  # The build provenance (SLSA, GitHub issue #285): signed by GitHub's attestation service for the files the jobs above built, from a job of its
+  # own that only reads the artifacts (the build jobs have no right to sign). Whoever downloads a file checks it with
+  #   gh attestation verify <file> --repo ibisjp/ibis-office
+  # (the digest of the file, the repository, this workflow and the source commit are what it checks). A changed file, or a file attested by
+  # another repository, is refused.
+  attest:
+    name: Build provenance
+    needs: [appimage, flatpak]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download the built files
+        timeout-minutes: 10
+        uses: actions/download-artifact@v4
+        with:
+          path: built
+          pattern: ibisOffice-*
+          merge-multiple: true
+
+      - name: Attest the build provenance
+        timeout-minutes: 10
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            built/ibisOffice-*-Linux.AppImage
+            built/ibisOffice-*-Linux-*.flatpak
+
+      # The check a user does, here with the files as they were attested (and a changed copy, which must be refused).
+      - name: Verify the attestations, and refuse a changed file
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in built/ibisOffice-*-Linux.AppImage built/ibisOffice-*-Linux-*.flatpak; do
+            gh attestation verify "$f" --repo "$GITHUB_REPOSITORY"
+          done
+          f=$(ls built/ibisOffice-*-Linux.AppImage | head -1)
+          cp "$f" changed.AppImage
+          printf 'x' >> changed.AppImage
+          if gh attestation verify changed.AppImage --repo "$GITHUB_REPOSITORY"; then echo "a changed file was accepted" >&2; exit 1; fi
+          if gh attestation verify "$f" --repo ibisjp/not-this-repository; then echo "another repository was accepted" >&2; exit 1; fi

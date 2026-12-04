@@ -11,7 +11,7 @@ use ibis_doc_model::{
 };
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 pub(crate) use crate::shell::ink::{
     InkEffect, PenKind, Recognized, WIDTHS as INK_WIDTHS,
     distance_to_stroke, ink_stroke_with_effect, recognize, stroke_points,
@@ -110,6 +110,7 @@ pub(crate) fn docx_stroke_points(shape: &Shape) -> Option<Vec<(i64, i64)>> {
 }
 
 /// ページ内 pt 座標列からカスタムジオメトリと外接矩形（EMU）を生成する。
+// limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
 pub(crate) fn build_ink_geometry(points_pt: &[(f32, f32)]) -> Option<((i64, i64), EmuSize, Geometry)> {
     if points_pt.len() < 2 {
         return None;
@@ -157,7 +158,7 @@ pub(crate) fn build_ink_geometry(points_pt: &[(f32, f32)]) -> Option<((i64, i64)
 }
 
 #[ibis_office_macros::editor_ext(Ink)]
-impl SlideEditor {
+impl BaseEditor {
     /// 描画（インク）サイドバーパネルを開く。
     pub fn open_docx_ink_panel(&mut self, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}

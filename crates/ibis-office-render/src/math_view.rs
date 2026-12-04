@@ -817,7 +817,13 @@ mod tests {
         let ys: Vec<f32> = m.pieces.iter().filter_map(|p| match p { Piece::Text { y, .. } => Some(*y), _ => None }).collect();
         let (top, bottom) = (ys.iter().cloned().fold(f32::MAX, f32::min), ys.iter().cloned().fold(f32::MIN, f32::max));
         assert!(((top + bottom) / 2.0 + 36.0 * mx().axis).abs() < 36.0 * 0.5, "the rows are about the axis: {top} {bottom}");
-        assert!((bottom - top - 36.0 * 1.167).abs() < 0.01, "the baselines are 1.167 of the size apart");
+        // The baselines are at least 1.167 of the size apart, and further apart where the rows would come closer than 0.17 of the size (`Math::Matrix`). How far the rows reach above and
+        // below their baselines is the maths font's ink where the PC has the font (Cambria, STIX Two Math) and the measure's ascent and descent where it has none (the fake font's
+        // 0.8 and 0.2 make 1.17 of the size, over the 1.167), so the expected distance is made of the cells' own boxes (GitHub issue #341).
+        let (upper, lower) = (lay(&cell("1"), 36.0, false, &mut fake), lay(&cell("3"), 36.0, false, &mut fake));
+        let pitch = (36.0 * 1.167_f32).max(upper.descent + lower.ascent.max(36.0 * 0.68) + 36.0 * 0.17);
+        assert!(bottom - top >= 36.0 * 1.167 - 0.01, "the baselines are at least 1.167 of the size apart: {}", bottom - top);
+        assert!((bottom - top - pitch).abs() < 0.01, "the baselines are {pitch} apart: {}", bottom - top);
         let sum = typeset(&Math::Nary { op: "∑".into(), sub: Some(t("k")), sup: Some(t("n")), body: t("x"), stacked: true }, 36.0, &mut fake);
         let y_of = |s: &str| sum.pieces.iter().find_map(|p| match p { Piece::Text { text, y, .. } if *text == math_italic(s.chars().next().unwrap()).to_string() => Some(*y), _ => None }).unwrap();
         // The upper limit's baseline is above the sign and the lower one's under it.

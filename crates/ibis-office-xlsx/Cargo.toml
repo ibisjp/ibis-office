@@ -30,6 +30,8 @@ default = ["export"]
 export = ["ibis-office-shell/export", "ibis-office-render/export"]
 # The scenario tests (src/tests/) and the driver they run on (ibis-office-shell's `scenario.rs`); ibis-office-app's `scenarios` turns it on.
 scenarios = ["dep:image", "ibis-office-shell/scenarios", "ibis-office-base/scenarios", "ibis-office-render/scenarios"]
+# The browser version's test build (ibis-office-app's `web-test`): the probe calls of the formula bar and the sheet tabs, for the heights of the parts.
+web-test = ["ibis-office-shell/web-test"]
 
 [dev-dependencies]
 ibis-office-base = { workspace = true, features = ["test-user-data"] }

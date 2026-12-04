@@ -241,7 +241,7 @@ fn split_top(s: &str) -> Vec<&str> {
 pub(super) fn json_rows(body: &str) -> Vec<(String, String)> {
     let wrapped = format!("{{{body}}}");
     let mut rows = Vec::new();
-    flatten_json(&parse_json_value(&wrapped), "", &mut rows);
+    flatten_json(&parse_json_value(&wrapped, 0), "", &mut rows);
     rows
 }
 
@@ -255,8 +255,14 @@ enum JsonVal {
     Obj(Vec<(String, JsonVal)>),
 }
 
-fn parse_json_value(s: &str) -> JsonVal {
+/// The deepest nest of a JSON text that is read (GitHub issues #350, #351); deeper is read as text.
+const MAX_JSON_DEPTH: usize = 256;
+
+fn parse_json_value(s: &str, depth: usize) -> JsonVal {
     let s = s.trim();
+    if depth > MAX_JSON_DEPTH {
+        return JsonVal::Null;
+    }
     if s == "null" {
         return JsonVal::Null;
     }
@@ -273,7 +279,7 @@ fn parse_json_value(s: &str) -> JsonVal {
                 .into_iter()
                 .filter_map(|entry| {
                     let colon = find_unquoted(entry, ':')?;
-                    Some((unquote(entry[..colon].trim()), parse_json_value(entry[colon + 1..].trim())))
+                    Some((unquote(entry[..colon].trim()), parse_json_value(entry[colon + 1..].trim(), depth + 1)))
                 })
                 .collect(),
         );
@@ -283,7 +289,7 @@ fn parse_json_value(s: &str) -> JsonVal {
         if inner.trim().is_empty() {
             return JsonVal::Arr(Vec::new());
         }
-        return JsonVal::Arr(split_top(inner).into_iter().map(parse_json_value).collect());
+        return JsonVal::Arr(split_top(inner).into_iter().map(|item| parse_json_value(item, depth + 1)).collect());
     }
     if s.starts_with('"') {
         return JsonVal::Str(unquote(s));
@@ -301,6 +307,7 @@ fn json_disp(v: &JsonVal) -> String {
     }
 }
 
+// limit-ok: the JSON value read is at most `MAX_JSON_DEPTH` deep
 fn flatten_json(v: &JsonVal, prefix: &str, rows: &mut Vec<(String, String)>) {
     match v {
         JsonVal::Obj(entries) if entries.is_empty() && !prefix.is_empty() => rows.push((prefix.to_string(), "{}".into())),
@@ -670,6 +677,7 @@ pub(super) fn render_usecase_svg(source: &str, config: &MermaidConfig) -> Option
         (c, w, h, Vec::new())
     } else {
         let groups: Vec<NodeGroup> = u.boundaries.iter().map(|b| NodeGroup { title: b.title.clone(), parent: None }).collect();
+        // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
         let dirs = vec![None; groups.len()];
         layout_with_group_dirs(&sizes, &pairs, &member_of, &groups, &dirs, u.horizontal, u.reversed, margin.max(44.0), rank_gap, node_gap)
     };

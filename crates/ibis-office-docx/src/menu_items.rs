@@ -9,10 +9,10 @@
 
 use crate::shell::chrome::{MenuEntry, MenuPart, ToolButton, ToolItem};
 use crate::shell::chrome_defaults::{SEP, item, sub};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 
 /// `FormatEditor::menu_items`.
-pub(crate) fn menu_items(editor: &SlideEditor, part: MenuPart) -> Vec<MenuEntry> {
+pub(crate) fn menu_items(editor: &BaseEditor, part: MenuPart) -> Vec<MenuEntry> {
     match part {
         MenuPart::ViewStart => view_start(editor),
         MenuPart::WindowEnd => window_end(editor),
@@ -24,7 +24,7 @@ pub(crate) fn menu_items(editor: &SlideEditor, part: MenuPart) -> Vec<MenuEntry>
 }
 
 /// 表示: the modes, the views, what the page shows, how the pages move and the zooms of a page.
-fn view_start(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn view_start(editor: &BaseEditor) -> Vec<MenuEntry> {
     vec![
         // The document's `menus()` connects these lines (`docx/toolbar.rs`) and gives their check marks
         // (`docx/view_menu.rs`).
@@ -70,7 +70,7 @@ fn view_start(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// ウィンドウ: the document's windows and its split.
-fn window_end(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn window_end(editor: &BaseEditor) -> Vec<MenuEntry> {
     vec![
         SEP,
         item("docx.new-window", "open_in_new")
@@ -81,7 +81,7 @@ fn window_end(editor: &SlideEditor) -> Vec<MenuEntry> {
             .into(),
         item("docx.arrange-all", "grid_view")
             .on(|_, window, cx| {
-                SlideEditor::arrange_all_windows(Some(window), cx);
+                BaseEditor::arrange_all_windows(Some(window), cx);
             })
             .into(),
         // While the document is split, the document's `menus()` (`docx/view_menu.rs`) turns this line into

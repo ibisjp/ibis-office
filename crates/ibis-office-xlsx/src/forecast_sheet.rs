@@ -18,7 +18,7 @@ use ibis_formats::NewChartKind;
 
 use super::analysis_panel::{Resolved, range_text};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::ext::*;
 
@@ -70,7 +70,7 @@ fn column_of(r: &Resolved) -> (Option<String>, Vec<Option<f64>>) {
 }
 
 #[ibis_office_macros::editor_ext(ForecastSheet)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_forecast_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let range = self.selected_range().or_else(|| self.current_region());
@@ -441,7 +441,7 @@ impl SlideEditor {
         // numbers) and have none.
         body = body.child(caption("xlsx.forecast.field.start")).child(mark("start", crate::shell::chrome::text_field(&p.start).full_width().into_any_element()));
         body = body.child(caption("xlsx.forecast.field.end")).child(mark("end", crate::shell::chrome::text_field(&p.end).full_width().into_any_element()));
-        body = body.child(caption("xlsx.forecast.field.confidence")).child(mark("confidence", crate::shell::chrome::text_field(&p.confidence).unit("%",px(20.)).spinner("forecast-confidence-spin", crate::shell::chrome::SpinnerSpec::new(1.0).range(1.0, 99.0), cx, |_, _, _, _| {}).into_any_element()));
+        body = body.child(caption("xlsx.forecast.field.confidence")).child(mark("confidence", crate::shell::chrome::text_field(&p.confidence).unit("%",px(20.)).spinner("forecast-confidence-spin", crate::shell::chrome::SpinnerSpec::new(1.0, 4).range(1.0, 99.0), cx, |_, _, _, _| {}).into_any_element()));
 
         // 季節性
         body = body.child(crate::shell::chrome::segment_control_row(text("xlsx.forecast.field.seasonality"), [
@@ -449,7 +449,7 @@ impl SlideEditor {
             toggle("seasonality-manual", p.seasonality_manual, "xlsx.forecast.seasonality-manual", Rc::new(|p| p.seasonality_manual = true)),
         ]));
         if p.seasonality_manual {
-            body = body.child(mark("seasonality", crate::shell::chrome::text_field(&p.seasonality).full_width().spinner("forecast-seasonality-spin", crate::shell::chrome::SpinnerSpec::new(1.0).min(0.0).integer_only(), cx, |_, _, _, _| {}).into_any_element()));
+            body = body.child(mark("seasonality", crate::shell::chrome::text_field(&p.seasonality).full_width().spinner("forecast-seasonality-spin", crate::shell::chrome::SpinnerSpec::new(1.0, 4).min(0.0).integer_only(), cx, |_, _, _, _| {}).into_any_element()));
         }
 
         // 欠損ポイントの補完
@@ -476,7 +476,7 @@ impl SlideEditor {
             toggle("chart-column", p.columns, "xlsx.forecast.chart-column", Rc::new(|p| p.columns = true)),
         ]));
         let on = p.statistics;
-        body = body.child(mark(
+        body = body.child(crate::shell::chrome::checkbox_row("", [mark(
             "statistics",
             crate::shell::chrome::checkbox_button("forecast-statistics", text("xlsx.forecast.field.statistics"), on, false, cx.listener(|this, _, _, cx| {
                     if let Some(p) = this.wb_mut().panels.forecast.as_mut() {
@@ -485,7 +485,7 @@ impl SlideEditor {
                     cx.notify();
                 }))
                 .into_any_element(),
-        ));
+        )]));
         if !p.message.is_empty() {
             body = body.children(crate::shell::chrome::panel_message(&p.message));
         }

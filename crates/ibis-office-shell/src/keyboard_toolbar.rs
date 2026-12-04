@@ -4,7 +4,7 @@
 //! The toolbar over the soft keyboard (K0064; design `tasks/doc/design/2026-11-24-k0064-keyboard-toolbar.md`).
 //!
 //! * The OS tells the keyboard's height, kind and the time it takes to move (iOS `UIKeyboardWillChangeFrameNotification`, Android
-//!   `WindowInsets` ime): [`SoftKeyboard`], kept in the window's editor (`SlideEditor::soft_keyboard`), read from the platform as the
+//!   `WindowInsets` ime): [`SoftKeyboard`], kept in the window's editor (`BaseEditor::soft_keyboard`), read from the platform as the
 //!   window is laid out ([`os_keyboard`]). The window is shortened by the keyboard's height and the toolbar sits at its bottom.
 //! * The toolbar is drawn here (GPUI), not by the OS: what the buttons do depends on where the user is typing, and they run the same
 //!   commands the menus and the toolbar run. Which buttons are shown for which place is data ([`buttons_for`]).
@@ -19,12 +19,12 @@ use gpui_kit::component::{Disableable as _, h_flex};
 use gpui_kit::*;
 
 use crate::chrome::icon;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 use crate::palette::rgb;
 
 /// The toolbar's height: the smallest size a finger presses (iOS 44 pt, Android 48 dp).
-pub const KEYBOARD_TOOLBAR_HEIGHT: f32 = if cfg!(target_os = "android") { 48.0 } else { 44.0 };
+pub const KEYBOARD_TOOLBAR_HEIGHT: f32 = ibis_office_base::touch_mode::min_target();
 /// The width of a button (it is as high as the bar).
 const BUTTON_WIDTH: f32 = KEYBOARD_TOOLBAR_HEIGHT;
 const BUTTON_GAP: f32 = 4.0;
@@ -59,6 +59,14 @@ pub struct SoftKeyboard {
 impl SoftKeyboard {
     /// No keyboard.
     pub const HIDDEN: SoftKeyboard = SoftKeyboard { height: 0.0, kind: KeyboardKind::Docked, duration: 0.0 };
+
+    /// How much of the window's bottom the keyboard covers (K0133 item 10): its height when it is across the bottom, nothing when it floats or is a hardware one.
+    pub fn covered(&self) -> f32 {
+        match self.kind {
+            KeyboardKind::Docked | KeyboardKind::DockedWithHideKey if self.height > 0.5 => self.height,
+            _ => 0.0,
+        }
+    }
 
     /// A soft keyboard is on the screen: across the bottom (it covers some height), or floating. (A hardware keyboard shows none.)
     pub fn visible(&self) -> bool {
@@ -220,7 +228,7 @@ pub fn label_id(button: &KeyButton) -> String {
 /// The i18n id of the hide button's name.
 pub const HIDE_LABEL: &str = "shell.keyboard-toolbar.hide";
 
-impl SlideEditor {
+impl BaseEditor {
     /// The keyboard the window is laid out with: the OS's (iOS, Android), or the one a scenario put (`soft_keyboard`).
     pub(crate) fn sync_soft_keyboard(&mut self) {
         if cfg!(any(target_os = "ios", target_os = "android")) {
@@ -272,15 +280,26 @@ impl SlideEditor {
     }
 
     /// The text an input method is composing becomes the text (it is typed in over the composition, which ends), as the OS's unmarkText makes it; nothing
-    /// composing: nothing happens. A screen whose composing text is its own (a cell, a text box) is told the composition is over.
-    pub(crate) fn commit_composition(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if with_format!(self, marked_text_range(self, window, cx)).is_none() {
+    /// composing: nothing happens. **The one place the focus leaving puts the composing text in** (K0140): the pointer's press on the window (`editor.rs`), a menu opening
+    /// (`menu_bar.rs`), a save (`save.rs`), the keyboard's ⌄ and the input part's blur (`enter_composition` of the input part) all come here or to that part; no other place does it itself
+    /// (the rule test `k0140_rule`). A screen whose composing text is its own (a cell, a text box) is told the composition is over.
+    pub fn commit_composition(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(range) = with_format!(self, marked_text_range(self, window, cx)) else {
             return;
-        }
+        };
+        // What is composing: a text edit's own (a text box, a shape), what the screen keeps of it (the body), else what it shows for the range (a cell).
+        let entered = self
+            .text_editing()
+            .and_then(|e| e.marked.clone())
+            .or_else(|| with_format!(self, marked_text(self)))
+            .or_else(|| with_format!(self, text_for_range(self, range, &mut None, window, cx)))
+            .filter(|t| !t.is_empty());
         match with_format!(self, marked_text(self)) {
             Some(text) => with_format!(self, replace_text_in_range(self, None, &text, window, cx)),
             None => with_format!(self, unmark_text(self, window, cx)),
         }
+        // The input method's own session ends with it (a screen that keeps no composing text of its own took it in at `unmark_text`; the Windows input method carries the composition on to the next place unless it is told): K0140.
+        self.end_ime_session(entered, cx);
     }
 
     /// For the scenarios: whether an input method is composing now (`marked_text_range`).
@@ -416,11 +435,11 @@ impl SlideEditor {
     }
 }
 
-#[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+#[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
 fn observe(button: Button, id: SharedString) -> Button {
     super::scenario::button_probe::observe(button, ElementId::Name(id))
 }
-#[cfg(not(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows))))]
+#[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
 fn observe(button: Button, _id: SharedString) -> Button {
     button
 }

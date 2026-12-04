@@ -145,6 +145,7 @@ impl Pages {
 /// a plain `style:header` as xlsx, `&C...`), `&P` the page number, `&N` the page count, `&A` the sheet name, `&F` the file name, `&D` the date,
 /// `&T` the time, `&&` an ampersand; the paragraphs of a part are joined by a line break.
 fn header_footer_code(node: Node) -> String {
+    // limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
     fn walk(n: Node, out: &mut String) {
         for c in n.children() {
             if c.is_text() {

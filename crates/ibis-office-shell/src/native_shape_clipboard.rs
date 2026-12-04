@@ -48,6 +48,7 @@ mod platform {
     /// A vector picture on the pasteboard: SVG (`com.microsoft.image-svg-xml`, which Office for Mac puts there for a copied
     /// drawing; `public.svg-image`, which other apps use), else a PDF (`com.adobe.pdf`: Office for Mac puts one for a drawing
     /// and a picture of cells, and takes one as a vector picture).
+    // limit-ok: the size is that of a block the system clipboard already holds in memory
     pub(crate) fn read_vector_picture() -> Option<(&'static str, Vec<u8>)> {
         data_of("com.microsoft.image-svg-xml")
             .or_else(|| data_of("public.svg-image"))
@@ -190,6 +191,7 @@ mod platform {
     }
     /// A vector picture on the clipboard: SVG (the registered format `image/svg+xml`, as GPUI names it), else an
     /// Enhanced Metafile (`CF_ENHMETAFILE`, which Office, Illustrator and Inkscape put there for a drawing).
+    // limit-ok: the size is that of a block the system clipboard already holds in memory
     pub(crate) fn read_vector_picture() -> Option<(&'static str, Vec<u8>)> {
         unsafe {
             if OpenClipboard(std::ptr::null_mut()) == 0 {
@@ -429,6 +431,7 @@ mod platform {
     pub fn read() -> Option<Vec<u8>> {
         None
     }
+    // limit-ok: the size is that of a block the system clipboard already holds in memory
     pub(crate) fn read_vector_picture() -> Option<(&'static str, Vec<u8>)> {
         None
     }
@@ -718,7 +721,7 @@ pub fn svg_as_png(svg: &str, width: f32, height: f32, scale: f32) -> Option<Imag
     let parsed = renderer.parse_svg(svg.as_bytes()).ok()?;
     let (w, h) = ((width * scale).round().max(1.) as i32, (height * scale).round().max(1.) as i32);
     let raster = renderer.render_parsed(&parsed, SvgSize::ExactSize(gpui_kit::size(DevicePixels(w), DevicePixels(h)))).ok()?;
-    let mut pixels = raster.as_bytes(0)?.to_vec();
+    let mut pixels = raster.pixels(0)?.to_vec();
     // BGRA with premultiplied alpha to straight RGBA.
     for p in pixels.chunks_exact_mut(4) {
         let a = u32::from(p[3]);
@@ -785,7 +788,7 @@ fn draw_image_fallback(
     app.allow_parking();
     app.update(crate::app_hooks::app_init);
     let resources = Rc::new(app.update(|cx| Resources::new(presentation, cx)));
-    resources.preload.wait_all();
+    resources.preload.wait_every_picture();
     let window = app
         .open_window(
             size(px(w as f32 * scale), px(h as f32 * scale)),

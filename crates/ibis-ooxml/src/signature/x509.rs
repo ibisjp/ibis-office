@@ -194,6 +194,7 @@ pub fn rsa_pkcs1_v15_verify(modulus: &[u8], exponent: &[u8], hash: Hash, message
         return false;
     }
     let m = s.modpow(&e, &n).to_bytes_be();
+    // limit-ok: `k` is the length of the modulus of a certificate that is in memory
     let mut em = vec![0u8; k - m.len().min(k)];
     em.extend_from_slice(&m);
     let prefix = hash.digest_info_prefix();
@@ -202,8 +203,10 @@ pub fn rsa_pkcs1_v15_verify(modulus: &[u8], exponent: &[u8], hash: Hash, message
     if k < t_len + 11 {
         return false;
     }
+    // limit-ok: `k` is the length of the modulus of a certificate that is in memory
     let mut expected = Vec::with_capacity(k);
     expected.extend_from_slice(&[0x00, 0x01]);
+    // limit-ok: `k` is the length of the modulus of a certificate that is in memory
     expected.resize(k - t_len - 1, 0xff);
     expected.push(0x00);
     expected.extend_from_slice(prefix);

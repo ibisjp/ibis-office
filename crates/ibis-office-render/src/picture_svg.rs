@@ -231,7 +231,7 @@ pub(crate) fn clipped_picture(data: &[u8], encoding: Encoding, width: i64, heigh
 /// Wrap a picture recoloured as a duotone: its luminance maps from `dark`
 /// (black) to `light` (white). The SVG has the picture's own size (at most
 /// `MAX_PIXELS`).
-pub(crate) fn duotone_picture(data: &[u8], encoding: Encoding, dark: (u8, u8, u8), light: (u8, u8, u8)) -> Vec<u8> {
+pub fn duotone_picture(data: &[u8], encoding: Encoding, dark: (u8, u8, u8), light: (u8, u8, u8)) -> Vec<u8> {
     let (w, h) = own_size(data, encoding);
     let table = |a: u8, b: u8| format!("{:.4} {:.4}", a as f64 / 255.0, b as f64 / 255.0);
     let svg = format!(
@@ -333,6 +333,7 @@ pub(crate) fn clear_colour_picture(data: &[u8], encoding: Encoding, clear: (u8, 
     out
 }
 
+// limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
 fn base64(data: &[u8], out: &mut Vec<u8>) {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     out.reserve(data.len().div_ceil(3) * 4);
@@ -398,6 +399,84 @@ fn pixel_size(data: &[u8], encoding: Encoding) -> Option<(u32, u32)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// K0119 (T33): the pixels the GPU's colour change (`ColorTransform::color_change`, kind 4) gives are what the SVG path it replaces gave: the picture wrapped by `styled_picture` with a
+    /// changed colour, rasterized on the CPU (resvg), against `apply_rgba` of the same colours (the reference of the three shaders), within 3 of 255 (more for a half transparent pixel:
+    /// the SVG's filters work on colours multiplied by the alpha, 8 bits).
+    #[test]
+    fn the_colour_change_is_the_pixels_the_svg_path_made() {
+        use gpui_kit::{Image, ImageFormat};
+        let mut colors: Vec<[u8; 4]> = vec![
+            [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255], [255, 255, 255, 255], [0, 0, 0, 255], [128, 128, 128, 255], [250, 3, 3, 255], [252, 2, 1, 255],
+            [255, 255, 0, 255], [220, 40, 40, 255], [253, 0, 0, 255], [10, 20, 30, 255], [200, 100, 50, 255], [255, 0, 0, 128], [255, 255, 255, 128], [128, 128, 128, 60],
+        ];
+        colors.push([129, 127, 128, 255]);
+        // Each colour is a block of 8 pixels (the SVG path makes the picture at its own scale, not the picture's pixels: the middle of a block is the colour).
+        let row: Vec<u8> = colors.iter().flat_map(|c| c.iter().copied().cycle().take(32)).collect();
+        let straight: Vec<u8> = row.iter().copied().cycle().take(row.len() * 8).collect();
+        let mut png = Vec::new();
+        image::RgbaImage::from_raw(colors.len() as u32 * 8, 8, straight).unwrap().write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).unwrap();
+        let renderer = gpui_kit::SvgRenderer::new(std::sync::Arc::new(()));
+        for (name, from, to) in [("red to blue", 0xff0000, 0x0000ff), ("white to green", 0xffffff, 0x009900), ("grey to orange", 0x808080, 0xff8000)] {
+            let look = Look { effects: ibis_doc_model::BlipEffects { change: Some((ibis_doc_model::Rgb(from), ibis_doc_model::Rgb(to))), ..Default::default() }, ..Look::default() };
+            let svg = styled_picture(&png, Encoding::Png, colors.len() as i64 * 8 * 9525, 8 * 9525, None, Crop::default(), None, None, &look);
+            let raster = Image::from_bytes(ImageFormat::Svg, svg).to_image_data(renderer.clone()).expect("the SVG is rasterized");
+            let size = raster.size(0);
+            let bytes = raster.as_bytes(0).expect("the pixels").to_vec();
+            let (rw, rh) = (size.width.0 as usize, size.height.0 as usize);
+            assert!(rw >= colors.len() * 8 && rh >= 1, "{name}: the raster is {rw} x {rh}");
+            let unit = |v: u32| [((v >> 16) & 255) as f32 / 255.0, ((v >> 8) & 255) as f32 / 255.0, (v & 255) as f32 / 255.0];
+            let transform = gpui_kit::ColorTransform::color_change(unit(from), unit(to), 255.0 / 4.0);
+            for (i, c) in colors.iter().enumerate() {
+                let mut expected = *c;
+                transform.apply_rgba(&mut expected);
+                // (the raster is B, G, R, A, the colors straight, as a decoded picture's are)
+                let at = ((rh / 2) * rw + (i * 8 + 4) * rw / (colors.len() * 8)) * 4;
+                let got = [i32::from(bytes[at + 2]), i32::from(bytes[at + 1]), i32::from(bytes[at]), i32::from(bytes[at + 3])];
+                let want = [i32::from(expected[0]), i32::from(expected[1]), i32::from(expected[2]), i32::from(expected[3])];
+                let step = (255.0 / f32::from(want[3].max(1) as u8)).ceil() as i32;
+                let tolerance = if want[3] < 255 { 3 + 2 * step } else { 3 };
+                for k in 0..3 {
+                    // (a pixel with no opacity left has no colour to compare)
+                    if want[3] > 0 {
+                        assert!((got[k] - want[k]).abs() <= tolerance, "{name}, colour {i} {c:?}: the SVG path gave {got:?}, the transform {want:?}");
+                    }
+                }
+                assert!((got[3] - want[3]).abs() <= 3, "{name}, colour {i} {c:?}: the opacity: the SVG path gave {got:?}, the transform {want:?}");
+            }
+        }
+    }
+
+    /// #323: how long the first rasterization of a rotated picture of 4000 x 3000 pixels takes (what `Resources::svg_picture` does at the first frame the picture is
+    /// drawn, where GPUI did it on its executor): printed as `ROTATED_FIRST_RASTER ms=...`; it must not take more than half a minute (a bound against a hang, not a
+    /// figure). Run it with `--nocapture`.
+    #[test]
+    fn the_first_raster_of_a_rotated_4000_by_3000_picture_is_timed() {
+        use image::ImageEncoder as _;
+        let (w, h) = (4000u32, 3000u32);
+        let mut raw = Vec::with_capacity((w * h * 4) as usize);
+        for y in 0..h {
+            for x in 0..w {
+                // A photograph's worth of change from pixel to pixel, so the PNG does not shrink to nothing.
+                let n = (x.wrapping_mul(2_654_435_761) ^ y.wrapping_mul(40_503)) >> 24;
+                raw.extend_from_slice(&[(x / 16) as u8 ^ n as u8, (y / 12) as u8, n as u8, 255]);
+            }
+        }
+        let mut png = Vec::new();
+        image::codecs::png::PngEncoder::new_with_quality(&mut png, image::codecs::png::CompressionType::Fast, image::codecs::png::FilterType::Sub)
+            .write_image(&raw, w, h, image::ExtendedColorType::Rgba8)
+            .unwrap();
+        drop(raw);
+        let frame = EmuRect::new(0, 0, 9_144_000, 6_858_000);
+        let rotated = rotated_picture(&png, Encoding::Png, frame, 900_000, false, false, Crop::default(), None, &Look::default());
+        let image = gpui_kit::Image::from_bytes(gpui_kit::ImageFormat::Svg, rotated.svg);
+        let started = ibis_office_base::clock::Instant::now();
+        let picture = image.to_releasable_image_data(gpui_kit::SvgRenderer::new(std::sync::Arc::new(()))).expect("the rotated picture is rasterized");
+        let took = started.elapsed();
+        let size = picture.size(0);
+        eprintln!("ROTATED_FIRST_RASTER png_bytes={} ms={} raster={}x{}", png.len(), took.as_millis(), size.width.0, size.height.0);
+        assert!(took < std::time::Duration::from_secs(30), "the first raster took {took:?}");
+    }
 
     /// A picture of unknown size (a metafile) is made at 100 pixels an inch as PowerPoint's PDF has it (an 85 pt frame is 118 px wide, not 2048), a page-wide one at most 2048.
     #[test]

@@ -6,14 +6,13 @@
 //! and replacing in one cell or all with undo/redo.
 
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 use crate::shell::palette::rgb;
 use ibis_doc_model::{CellEdit, CellInput, CellValue, Command, SheetCommand};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// Key context of the find panel (the keys work with its fields focused).
@@ -49,18 +48,36 @@ pub(crate) struct FindMatch {
 }
 
 pub struct FindPanel {
-    pub query: Entity<InputState>,
-    pub(crate) replacement: Entity<InputState>,
-    pub replace_mode: bool,
+    /// The fields and their keys, the one part of the three screens (`find_fields.rs`): `query`, `replacement` and `replace_mode` are read and set through it.
+    pub fields: crate::shell::find_fields::FindFields,
     pub(crate) formulas: bool,
-    pub(crate) match_case: bool,
     pub(crate) entire_cell: bool,
     pub(crate) search_workbook: bool,
     pub(crate) by_columns: bool,
     pub(crate) comments: bool,
     pub(crate) results: Vec<FindMatch>,
-    pub(crate) _subscription: Subscription,
 }
+
+impl std::ops::Deref for FindPanel {
+    type Target = crate::shell::find_fields::FindFields;
+    fn deref(&self) -> &Self::Target {
+        &self.fields
+    }
+}
+
+impl std::ops::DerefMut for FindPanel {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.fields
+    }
+}
+
+/// What the spreadsheet screen does with the keys of the find fields: Enter and Shift+Enter walk the cells (the text is searched for when a button asks).
+const FIND_HOOKS: crate::shell::find_fields::FindHooks = crate::shell::find_fields::FindHooks {
+    changed: |_, _, _, _, _| {},
+    step: |this, previous, _, cx| {
+        this.sheet_find_step(!previous, cx);
+    },
+};
 
 /// Check if `text` matches `query` under the given `options`.
 pub(crate) fn is_match(text: &str, query: &str, options: FindOptions) -> bool {
@@ -85,6 +102,10 @@ pub(crate) fn is_match(text: &str, query: &str, options: FindOptions) -> bool {
 /// Replace `query` in `text` with `with` according to `options`.
 pub(crate) fn replace_text_with_options(text: &str, query: &str, with: &str, options: FindOptions) -> Option<String> {
     if query.is_empty() {
+        return None;
+    }
+    // Excel 365's Replace (measured, K0121 C02, `tests/data/k0121_excel_find.tsv`) leaves a cell alone when the text searched for holds a zero width joiner, though Find finds it.
+    if query.contains('\u{200D}') { // cluster-ok: Excel's Replace leaves a joiner alone (measured), not a cluster rule
         return None;
     }
     if options.entire_cell {
@@ -211,7 +232,7 @@ fn replacement_in_sheet(
 }
 
 #[ibis_office_macros::editor_ext(Find)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_sheet_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // Already open: keep the options and the text, and put the keys in the field again.
         if let Some(query) = self.sheet_state().and_then(|s| s.find.as_ref()).map(|f| f.query.clone()) {
@@ -220,33 +241,19 @@ impl SlideEditor {
             cx.notify();
             return;
         }
-        let query = cx.new(|cx| InputState::new(window, cx).placeholder(crate::shell::i18n::text("_xlsx.find-what")));
-        let replacement = cx.new(|cx| InputState::new(window, cx).placeholder(crate::shell::i18n::text("_xlsx.replace-with")));
-        // Enter is the Next button, Shift+Enter the Previous one.
-        let subscription = cx.subscribe_in(&query, window, |this, input, event: &InputEvent, window, cx| match event {
-            InputEvent::Change => this.last_find_query = input.read(cx).value().to_string(),
-            InputEvent::PressEnter { shift, .. } => {
-                this.sheet_find_step(!*shift, cx);
-                input.update(cx, |q, cx| q.focus(window, cx));
-            }
-            _ => {}
-        });
-        query.update(cx, |q, cx| { q.focus(window, cx); q.select_all(window, cx); });
+        let fields = crate::shell::find_fields::FindFields::new("_xlsx.find-what", "_xlsx.replace-with", FIND_HOOKS, window, cx);
+        fields.take_keys(window, cx);
         if let Some(s) = self.sheet_state_mut() {
             s.names = None;
             s.validation = None;
             s.find = Some(FindPanel {
-                query,
-                replacement,
-                replace_mode: false,
+                fields,
                 formulas: false,
-                match_case: false,
                 entire_cell: false,
                 search_workbook: false,
                 by_columns: false,
                 comments: false,
                 results: Vec::new(),
-                _subscription: subscription,
             });
             s.page_setup = false;
             s.custom_format = None;
@@ -575,7 +582,7 @@ impl SlideEditor {
         let results = panel.results.clone();
         let replace_mode = panel.replace_mode;
 
-        let get_values = |this: &SlideEditor, cx: &App| -> (String, String, FindOptions) {
+        let get_values = |this: &BaseEditor, cx: &App| -> (String, String, FindOptions) {
             let p = this.sheet_state().and_then(|s| s.find.as_ref());
             let q = p.map(|p| p.query.read(cx).value().to_string()).unwrap_or_default();
             let r = p.map(|p| p.replacement.read(cx).value().to_string()).unwrap_or_default();
@@ -597,62 +604,48 @@ impl SlideEditor {
             .gap_2()
             .px(px(18.))
             .py(px(8.))
-            .p_0().child(crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                .child(crate::shell::chrome::radio_button("xlsx-find-mode-search", !replace_mode, false, crate::shell::i18n::text("_shell.find"), cx.listener(|this, _, _, cx| { if let Some(f) = this.sheet_state_mut().and_then(|s| s.find.as_mut()) { f.replace_mode = false; } cx.notify(); })))
-                .child(crate::shell::chrome::radio_button("xlsx-find-mode-replace", replace_mode, false, crate::shell::i18n::text("_shell.replace"), cx.listener(|this, _, _, cx| { if let Some(f) = this.sheet_state_mut().and_then(|s| s.find.as_mut()) { f.replace_mode = true; } cx.notify(); }))))
+            .p_0().child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("xlsx-find-mode-search", !replace_mode, false, crate::shell::i18n::text("_shell.find"), cx.listener(|this, _, _, cx| { if let Some(f) = this.sheet_state_mut().and_then(|s| s.find.as_mut()) { f.replace_mode = false; } cx.notify(); }))).into_any_element(), (crate::shell::chrome::radio_button("xlsx-find-mode-replace", replace_mode, false, crate::shell::i18n::text("_shell.replace"), cx.listener(|this, _, _, cx| { if let Some(f) = this.sheet_state_mut().and_then(|s| s.find.as_mut()) { f.replace_mode = true; } cx.notify(); }))).into_any_element()]))
             .child(crate::shell::chrome::text_field(&query).full_width().select_on_focus())
             .when(replace_mode, |d| d.child(crate::shell::chrome::text_field(&replacement).full_width().select_on_focus()))
             .child(
                 v_flex()
                     .gap_1()
-                    .child(
-                        crate::shell::chrome::checkbox_button("find-match-case",crate::shell::i18n::text("_shell.match-case"),match_case,false,cx.listener(move |this, _, _, cx| {
+                    .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("find-match-case",crate::shell::i18n::text("_shell.match-case"),match_case,false,cx.listener(move |this, _, _, cx| {
                                 if let Some(p) = this.sheet_state_mut().and_then(|s| s.find.as_mut()) {
                                     p.match_case = !match_case;
                                 }
                                 cx.notify();
-                            })),
-                    )
-                    .child(
-                        crate::shell::chrome::checkbox_button("find-formulas",crate::shell::i18n::text("_xlsx.include-formulas"),formulas,false,cx.listener(move |this, _, _, cx| {
+                            })),]))
+                    .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("find-formulas",crate::shell::i18n::text("_xlsx.include-formulas"),formulas,false,cx.listener(move |this, _, _, cx| {
                                 if let Some(p) = this.sheet_state_mut().and_then(|s| s.find.as_mut()) {
                                     p.formulas = !formulas;
                                 }
                                 cx.notify();
-                            })),
-                    )
-                    .child(
-                        crate::shell::chrome::checkbox_button("find-entire-cell",crate::shell::i18n::text("xlsx.match-entire-cell"),entire_cell,false,cx.listener(move |this, _, _, cx| {
+                            })),]))
+                    .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("find-entire-cell",crate::shell::i18n::text("xlsx.match-entire-cell"),entire_cell,false,cx.listener(move |this, _, _, cx| {
                                 if let Some(p) = this.sheet_state_mut().and_then(|s| s.find.as_mut()) {
                                     p.entire_cell = !entire_cell;
                                 }
                                 cx.notify();
-                            })),
-                    )
-                    .child(
-                        crate::shell::chrome::checkbox_button("find-workbook",crate::shell::i18n::text("xlsx.find-within-workbook"),search_workbook,false,cx.listener(move |this, _, _, cx| {
+                            })),]))
+                    .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("find-workbook",crate::shell::i18n::text("xlsx.find-within-workbook"),search_workbook,false,cx.listener(move |this, _, _, cx| {
                                 if let Some(p) = this.sheet_state_mut().and_then(|s| s.find.as_mut()) {
                                     p.search_workbook = !search_workbook;
                                 }
                                 cx.notify();
-                            })),
-                    )
-                    .child(
-                        crate::shell::chrome::checkbox_button("find-by-columns",crate::shell::i18n::text("xlsx.find-by-columns"),by_columns,false,cx.listener(move |this, _, _, cx| {
+                            })),]))
+                    .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("find-by-columns",crate::shell::i18n::text("xlsx.find-by-columns"),by_columns,false,cx.listener(move |this, _, _, cx| {
                                 if let Some(p) = this.sheet_state_mut().and_then(|s| s.find.as_mut()) {
                                     p.by_columns = !by_columns;
                                 }
                                 cx.notify();
-                            })),
-                    )
-                    .child(
-                        crate::shell::chrome::checkbox_button("find-comments",crate::shell::i18n::text("xlsx.find-include-comments"),comments,false,cx.listener(move |this, _, _, cx| {
+                            })),]))
+                    .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("find-comments",crate::shell::i18n::text("xlsx.find-include-comments"),comments,false,cx.listener(move |this, _, _, cx| {
                                 if let Some(p) = this.sheet_state_mut().and_then(|s| s.find.as_mut()) {
                                     p.comments = !comments;
                                 }
                                 cx.notify();
-                            })),
-                    ),
+                            })),])),
             )
             .child(
                 h_flex()
@@ -760,6 +753,38 @@ mod tests {
         let opt_entire = FindOptions { entire_cell: true, ..Default::default() };
         assert_eq!(replace_text_with_options("Apple", "apple", "Orange", opt_entire).as_deref(), Some("Orange"));
         assert_eq!(replace_text_with_options("Apple Tree", "Apple", "Orange", opt_entire), None);
+    }
+
+    fn text_of(hex: &str) -> String {
+        hex.split(' ').map(|h| char::from_u32(u32::from_str_radix(h, 16).unwrap()).unwrap()).collect()
+    }
+
+    fn hex_of(s: &str) -> String {
+        s.chars().map(|c| format!("{:X}", c as u32)).collect::<Vec<_>>().join(" ")
+    }
+
+    /// K0121 C02: what Excel 365 finds and replaces in a cell of character clusters (`tests/data/k0121_excel_find.tsv`, made by `scripts/corpus/excel_find_truth_win.ps1`). Excel's Find and
+    /// Replace work on code points: the base of an IVS, a mark, a skin tone, a family's member are found by themselves (unlike Word's Find, which wants whole clusters).
+    #[test]
+    fn excel_finds_and_replaces_by_code_points() {
+        let data = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/k0121_excel_find.tsv")).unwrap();
+        let options = FindOptions { match_case: true, ..Default::default() };
+        let mut diffs = Vec::new();
+        let mut total = 0;
+        for line in data.lines().skip(1) {
+            let f: Vec<&str> = line.trim_end_matches('\r').split('\t').collect();
+            if f.len() < 4 {
+                continue;
+            }
+            total += 1;
+            let (text, search) = (text_of(f[0].trim_start_matches('\u{feff}')), text_of(f[1]));
+            let found = is_match(&text, &search, options) as usize;
+            let after = hex_of(&replace_text_with_options(&text, &search, "X", options).unwrap_or_else(|| text.clone()));
+            if (found, after.as_str()) != (f[2].parse::<usize>().unwrap(), f[3].trim()) {
+                diffs.push(format!("{} / {}: Excel {} -> {}, ours {found} -> {after}", f[0], f[1], f[2], f[3]));
+            }
+        }
+        assert!(diffs.is_empty(), "{} of {total} rows differ from Excel:\n{}", diffs.len(), diffs.join("\n"));
     }
 }
 

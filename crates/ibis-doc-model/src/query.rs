@@ -26,10 +26,30 @@ pub use avro_source::read_avro;
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 mod sqlite_source;
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+mod access_source;
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 pub use sqlite_source::{read_sqlite_table, sqlite_tables};
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+pub use access_source::{access_tables, access_tables_with_password, read_access_table, read_access_table_with_password};
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux", target_family = "wasm"))]
+mod sql_source;
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux", target_family = "wasm"))]
+mod sql_now;
+mod sql_def;
+pub use sql_def::{alias_for_file, match_files, valid_alias, SqlCheck, SqlInput, SqlInputKind, MAX_INPUTS};
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+pub use sql_source::{clean_temporary_databases, clean_temporary_databases_in, run_sql, run_sql_data, sql_input_data, SqlData, MAX_INPUT_BYTES};
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux", target_family = "wasm"))]
+pub use sql_source::{run_sql_in_memory, validate_select, CheckResult, SqlRun};
 mod book;
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 mod parquet_source;
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+mod csv_stream_source;
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+use parquet_source::RowEvent;
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+pub use csv_stream_source::MAX_TABLE_BYTES;
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 mod json_lines_source;
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
@@ -485,6 +505,8 @@ pub enum Source {
     JsonLines { name: String },
     /// Local Parquet files selected by the user. Only the display names are stored.
     Parquet { names: Vec<String>, columns: Vec<String> },
+    /// A SQL query over several local files (GitHub issue #263). Only the files' names are stored.
+    Sql { sql: String, inputs: Vec<SqlInput>, checks: Vec<SqlCheck> },
     /// A blank query starting with an empty table (`#table({}, {})`).
     Blank,
     /// A table of the book, or a named range (`Excel.CurrentWorkbook(){[Name="Table1"]}[Content]`).
@@ -587,6 +609,7 @@ fn key_of(v: &CellValue) -> String {
 
 /// A text read as a number by a culture.
 fn parse_number(text: &str, culture: Culture) -> Option<f64> {
+    let _depth = crate::depth::Depth::enter()?;
     let t = text.trim();
     if t.is_empty() {
         return None;
@@ -1214,6 +1237,7 @@ impl Step {
                 }
                 let e = Expr::parse(&p(formula))?;
                 let names = t.names();
+                // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
                 let mut out = Vec::with_capacity(t.rows.len());
                 for r in &t.rows {
                     out.push(e.eval(&names, r));
@@ -1285,6 +1309,7 @@ fn pivot(t: &QTable, attribute: &str, values: &str, agg: Agg) -> Result<QTable, 
         let key_values: Vec<CellValue> = keep.iter().map(|&i| r[i].clone()).collect();
         let key = key_values.iter().map(key_of).collect::<Vec<_>>().join("\u{1}");
         let g = *index.entry(key).or_insert_with(|| {
+            // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
             groups.push((key_values, vec![Vec::new(); attrs.len()]));
             groups.len() - 1
         });
@@ -1408,6 +1433,7 @@ fn merge(left: &QTable, right: &QTable, left_keys: &[String], right_keys: &[Stri
     }
     let _ = left_names;
     let mut rows: Vec<Vec<CellValue>> = Vec::new();
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut right_used = vec![false; right.rows.len()];
     for l in &left.rows {
         let matches = key(l, &lk).and_then(|k| by_key.get(&k)).cloned().unwrap_or_default();
@@ -1445,6 +1471,7 @@ fn merge(left: &QTable, right: &QTable, left_keys: &[String], right_keys: &[Stri
             for (j, used) in right_used.iter().enumerate() {
                 if !used {
                     // The left columns empty, but the key columns take the right's values.
+                    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
                     let mut out = vec![CellValue::Empty; left.columns.len()];
                     for (&l, &r) in lk.iter().zip(&rk) {
                         out[l] = right.rows[j][r].clone();
@@ -1515,3 +1542,6 @@ mod tests_m;
 
 #[cfg(all(test, any(target_os = "macos", target_os = "windows", target_os = "linux")))]
 mod tests_external;
+
+#[cfg(all(test, any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+mod tests_access;

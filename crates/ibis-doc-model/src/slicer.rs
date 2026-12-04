@@ -113,6 +113,7 @@ pub fn locate_pivot(presentation: &Presentation, name: &str) -> Option<(crate::S
 /// selected means all); with Shift it selects the items from the first
 /// selected one to the clicked one.
 pub fn select_after_click(now: &[bool], clicked: usize, toggle: bool, range: bool) -> Vec<bool> {
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let all = vec![true; now.len()];
     if clicked >= now.len() {
         return now.to_vec();

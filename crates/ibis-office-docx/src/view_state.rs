@@ -8,7 +8,7 @@
 use gpui_kit::*;
 use ibis_doc_model::FlowPos;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// What a document's window keeps.
@@ -19,7 +19,7 @@ pub(crate) struct KeptView {
 }
 
 #[ibis_office_macros::editor_ext(ViewState)]
-impl SlideEditor {
+impl BaseEditor {
     /// The caret and the other end of the selection now.
     pub(crate) fn keep_doc_view(&self) -> KeptView {
         let state = self.doc_state();

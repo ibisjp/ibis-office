@@ -1,0 +1,2417 @@
+# ibisOffice UI text (Simplified Chinese): docx 负责。键<TAB>文字（shell/i18n.rs）。
+docx.cell.border.none	无边框
+docx.cell.diagonal.down	所选单元格的斜下框线 ↘
+docx.cell.diagonal.up	所选单元格的斜上框线 ↗
+docx.cell.border-edge	对所选单元格的外边缘应用边框
+docx.cell.border.types	所选单元格的边框
+docx.cell.border.width	所选单元格的线条粗细
+docx.cell.border.color	所选单元格的线条颜色
+docx.paragraph.fill.none	无
+docx.paragraph.border.none	无
+docx.paragraph.border-edge	对外边缘应用边框
+docx.paragraph.fill	段落底纹
+docx.paragraph.border	边框样式
+docx.paragraph.border-width	边框粗细
+docx.paragraph.border-color	边框颜色
+docx.style.modify	修改样式…
+docx.font.custom	西文、中文和复杂文种字体…
+docx.font.cs	复杂文种字体
+docx.color.custom	其他颜色…
+docx.highlight-none	无
+docx.paragraph.details	段落详细信息…
+docx.spacing.before-add	在段前添加空格（12 磅）
+docx.spacing.after-remove	删除段后间距
+docx.spacing.contextual	在相同样式的段落间不添加空格
+docx.fill.none	无
+docx.cell.valign-top	顶端对齐
+docx.cell.valign-center	垂直居中
+docx.cell.valign-bottom	底端对齐
+docx.format-brush.apply	应用复制的格式
+docx.format-brush.lock	重复使用格式刷
+docx.format-brush.cancel	取消格式刷
+docx.picture.size	图片大小…
+docx.picture.alt-text	替换文字…
+docx.picture.alt-text.heading	替换文字
+docx.picture.alt-text.hint	输入替换文字以描述此图像。
+docx.picture.alt-text.title	标题
+docx.picture.alt-text.desc	说明
+docx.picture.alt-text.apply	应用替换文字
+docx.picture.decorative	标记为装饰性
+docx.picture.decorative.hint	装饰性图像仅用于视觉效果，屏幕阅读器会忽略它们。
+docx.picture.replace	更改图片…
+docx.picture.ratio	锁定纵横比
+docx.underline.none	无
+docx.underline.auto	自动
+docx.underline.custom	其他颜色…
+docx.text.strike	删除线
+docx.text.double-strike	双删除线
+docx.text.caps	全部大写
+docx.text.small-caps	小型大写字母
+docx.text.hidden	隐藏
+docx.format.hidden	隐藏
+docx.text.outline	轮廓
+docx.text.shadow	阴影
+docx.text.emboss	浮雕
+docx.text.imprint	阴文
+docx.text.baseline	基线
+docx.text.border	字符边框
+docx.text.shading	字符底纹
+docx.text.case	更改大小写
+docx.text.case.sentence	句首字母大写
+docx.text.case.lower	小写
+docx.text.case.upper	大写
+docx.text.case.title	每个单词首字母大写
+docx.text.case.toggle	切换大小写
+docx.text.case.half-width	半角
+docx.text.case.full-width	全角
+docx.text.case.katakana	片假名
+docx.text.case.hiragana	平假名
+docx.text.enclose.none	（无）
+docx.paragraph.details#2	详细信息…
+docx.table-of-contents.update-menu	更新目录
+docx.table-of-contents.update-dialog	更新目录…
+docx.table-of-contents.update-dialog.title	更新目录
+docx.table-of-contents.update-dialog.prompt	Word 正在更新目录。请选择下列选项之一
+docx.table-of-contents.update-page-numbers-only	只更新页码
+docx.table-of-contents.update-entire-table	更新整个目录
+docx.table-of-contents.update-ok	确定
+docx.table-of-contents.update-cancel	取消
+docx.table-of-figures	图表目录
+docx.table-of-figures.figure	图表目录（图）
+docx.table-of-figures.table	图表目录（表）
+docx.table-of-figures.equation	图表目录（公式）
+docx.cross-reference.none	未找到题注
+docx.caption.figure	题注（图）
+docx.caption.table	题注（表）
+docx.caption.equation	题注（公式）
+docx.caption.insert	插入题注…
+docx.fields.insert	域…
+docx.fields.edit	编辑域…
+docx.fields.update	更新域
+docx.fields.unlink	取消域链接
+docx.fields.toggle	切换域代码
+docx.fields.toggle-all	切换所有域代码
+docx.fields.lock	锁定域
+docx.fields.unlock	解除域锁定
+docx.footnote	插入脚注
+docx.endnote	尾注
+docx.notes.to-endnotes	将脚注转换为尾注
+docx.notes.to-footnotes	将尾注转换为脚注
+docx.date.update	自动更新
+docx.track.record	修订
+docx.compare	比较文档…
+docx.compare.new-doc	比较到新文档…
+docx.compare.result-title	比较结果
+docx.combine	合并文档…
+docx.compare.format	比较：检查格式更改
+docx.compare.case	比较：检查大小写更改
+docx.compare.white-space	比较：检查空白更改
+docx.compare.tables	比较：检查表格
+docx.compare.headers	比较：检查页眉和页脚
+docx.compare.footnotes	比较：检查脚注和尾注
+docx.compare.comments	比较：检查批注
+docx.compare.fields	比较：检查域
+docx.track.lock	锁定修订
+docx.track.display	显示以供审阅
+docx.track.display.simple	简单标记
+docx.track.display.all	所有标记
+docx.track.display.none	无标记
+docx.track.display.original	原始状态
+docx.track.show	显示标记（关闭时显示最终文档）
+docx.track.accept	接受所选修订
+docx.track.reject	拒绝所选修订
+docx.track.accept-shown	接受显示的所有修订
+docx.track.reject-shown	拒绝显示的所有修订
+docx.track.accept-all	接受所有修订
+docx.track.reject-all	拒绝所有修订
+docx.track.accept-all-stop	接受所有修订并停止修订
+docx.track.reject-all-stop	拒绝所有修订并停止修订
+docx.track.reviewers	特定人员
+docx.track.reviewers.all	所有审阅者
+docx.comments.show	显示批注
+docx.section-next	分节符（下一页）
+docx.section-continuous	分节符（连续）
+docx.section-odd	分节符（奇数页）
+docx.section-even	分节符（偶数页）
+docx.picture.file	来自文件…
+docx.cell.merge-right	与右侧单元格合并
+docx.cell.split-grid	按网格列拆分单元格
+docx.table.repeat-header	重复标题行
+docx.table.cant-split	允许跨页断行
+docx.table.size	列宽和行高…
+docx.table.gridlines	查看表格网格线
+docx.heading-numbers	标题编号（1 / 1.1 / 1.1.1）
+docx.page.direction.horizontal	水平
+docx.page.direction.vertical	垂直
+docx.page.portrait	纵向
+docx.page.landscape	横向
+docx.page.letter	Letter
+docx.page.margins-normal	页边距：普通
+docx.page.margins-narrow	页边距：窄
+docx.page.margins-wide	页边距：宽
+docx.page.color	页面颜色
+docx.page.color.none	无颜色
+docx.page.multiple-pages	多页
+docx.page.multiple-pages.normal	普通
+docx.page.multiple-pages.mirror-margins	对称页边距
+docx.page.multiple-pages.book-fold	书籍折页
+docx.page.multiple-pages.reverse-book-fold	反向书籍折页
+docx.page.multiple-pages.two-on-one	每张 2 页
+docx.page.book-fold-sheets	每册纸张数
+docx.page.book-fold-sheets.all	全部
+docx.help-panels.book-fold-sheets-hint	（0 或留空表示全部）
+docx.columns	分栏
+docx.columns.1	一栏
+docx.columns.2	两栏
+docx.columns.3	三栏
+docx.columns.separator	分隔线
+docx.section.title-page	首页不同
+docx.section.even-odd	奇偶页不同
+docx.section.show-document-text	显示文档文字
+docx.section.restart	页码重新从 1 开始
+docx.section.start-page	起始页码
+docx.section.page-start-continue	续前节
+docx.section.page-start-1	起始页码：1
+docx.section.page-start-2	起始页码：2
+docx.section.page-start-3	起始页码：3
+docx.section.page-start-5	起始页码：5
+docx.section.page-start-10	起始页码：10
+docx.section.page-start-custom	在页面设置中指定…
+docx.underline.types	下划线样式
+docx.underline.colors	下划线颜色
+docx.text.scale_menu	字符缩放
+docx.text.spacing_menu	字符间距
+docx.text.kern_menu	字距调整
+docx.text.opentype	OpenType 功能
+docx.text.opentype.ligatures	连字
+docx.text.opentype.ligatures.none	无
+docx.text.opentype.ligatures.standard	仅标准
+docx.text.opentype.ligatures.standard-contextual	标准和上下文
+docx.text.opentype.ligatures.historical-discretional	历史和任意
+docx.text.opentype.ligatures.all	全部
+docx.text.opentype.num-spacing	数字间距
+docx.text.opentype.num-spacing.default	默认
+docx.text.opentype.num-spacing.proportional	比例
+docx.text.opentype.num-spacing.tabular	表格
+docx.text.opentype.num-form	数字形式
+docx.text.opentype.num-form.default	默认
+docx.text.opentype.num-form.lining	新样式
+docx.text.opentype.num-form.old-style	旧样式
+docx.text.opentype.cntxt-alts	使用上下文替换
+docx.table-of-contents.levels	目录中显示的级别
+docx.cross-reference	交叉引用
+docx.cross-reference.dialog	交叉引用…
+docx.cross-reference.title	交叉引用
+docx.cross-reference.type	引用类型
+docx.cross-reference.type.heading	标题
+docx.cross-reference.type.bookmark	书签
+docx.cross-reference.type.footnote	脚注
+docx.cross-reference.type.endnote	尾注
+docx.cross-reference.type.caption	图/表
+docx.cross-reference.kind	引用内容
+docx.cross-reference.kind.text	文字
+docx.cross-reference.kind.page	页码
+docx.cross-reference.kind.paragraph	段落编号
+docx.cross-reference.kind.note	注释编号
+docx.cross-reference.kind.label_number	仅标签和编号
+docx.cross-reference.kind.entire_caption	整项题注
+docx.cross-reference.kind.caption_text	仅题注文字
+docx.cross-reference.kind.relative	相对位置
+docx.cross-reference.hyperlink	插入为超链接
+docx.cross-reference.insert	插入
+docx.cross-reference.close	关闭
+docx.cross-reference.empty	（未找到可引用的项目）
+docx.cross-reference.inserted	已插入交叉引用。
+docx.date	日期和时间
+docx.track	修订
+docx.table	表格
+docx.list.start	起始于
+docx.list	重新开始编号
+docx.paragraph.pagination	换行和分页
+docx.paragraph.suppress-auto-hyphens	不使用连字符
+docx.paragraph.overflow-punct	标点溢出边界
+docx.paragraph.auto-space-de	自动调整中文与西文的间距
+docx.paragraph.auto-space-dn	自动调整中文与数字的间距
+docx.paragraph.kinsoku	按中文习惯控制首尾字符
+docx.paragraph.word-wrap	允许西文在单词中间换行
+docx.paragraph.bidi	从右向左的文字方向
+docx.paragraph.snap-to-grid	对齐网格
+docx.page	页面设置
+docx.line-numbers	行号
+docx.line-numbers.none	无
+docx.line-numbers.continuous	连续
+docx.line-numbers.restart-page	每页重编行号
+docx.line-numbers.restart-section	每节重编行号
+docx.context.font	字体…
+docx.context.paragraph	段落…
+docx.line-numbers.count-by	编号间隔
+docx.line-numbers.every-1	每行
+docx.line-numbers.every-5	每 5 行
+docx.line-numbers.every-10	每 10 行
+docx.line-numbers.distance	距正文
+docx.line-numbers.distance-auto	自动
+docx.line-numbers.distance-5	5 mm
+docx.line-numbers.distance-10	10 mm
+docx.section	节
+docx.print-layout	页面视图
+docx.view.read-mode	阅读视图
+docx.view.web-layout	Web 版式视图
+docx.view.outline	大纲视图
+docx.view.draft	草稿视图
+docx.view.focus	专注
+docx.ruler	标尺
+docx.vertical-ruler	垂直标尺
+docx.ruler-unit	标尺单位
+docx.ruler-unit.cm	厘米 (cm)
+docx.ruler-unit.mm	毫米 (mm)
+docx.ruler-unit.inch	英寸 (in)
+docx.ruler-unit.point	磅 (pt)
+docx.ruler-unit.pica	派卡 (pica)
+docx.gridlines	网格线
+docx.formatting-marks	显示格式标记
+docx.white-space	页间空白
+docx.page-movement	翻页方式
+docx.page-movement.vertical	垂直
+docx.page-movement.side-to-side	左右
+docx.view.marks-options	格式标记选项
+docx.view.marks.spaces	空格
+docx.view.marks.tabs	制表符
+docx.view.marks.paragraph	段落标记
+docx.view.marks.line-breaks	换行符
+docx.view.marks.hidden	隐藏文字
+docx.page-break	分页符
+docx.column-break	分栏符
+docx.header-footer	页眉和页脚
+docx.page-number	页码
+docx.page-number.position	页码位置
+docx.page-number.bottom	页面底端（页脚）
+docx.page-number.bottom-left	靠左
+docx.page-number.bottom-center	居中
+docx.page-number.bottom-right	靠右
+docx.page-number.top	页面顶端（页眉）
+docx.page-number.top-left	靠左
+docx.page-number.top-center	居中
+docx.page-number.top-right	靠右
+docx.page-number.current	当前位置
+docx.table-of-contents	目录
+docx.cell-borders.all-borders	所有框线
+docx.color-panel.check-6-digit-rgb-value	请检查 6 位 RGB 值（例如 2A7FC1）和文字选择。
+docx.color-panel.rgb-6-digit-hex	RGB（6 位十六进制）
+docx.editing.replacing-deleting-across-multiple	不支持在启用修订的情况下跨多个段落替换或删除。请一次编辑一个段落。
+docx.editing.select-changes-accept-reject	请在同一正文、页眉或脚注内选择要接受或拒绝的修订。
+docx.find.replacing-across-multiple	不支持在启用修订的情况下跨多个段落替换。
+docx.find.search-results-have-changed-check	搜索结果已更改。请检查要替换的项目。
+docx.find.not-found	未找到
+docx.find.find-whole-words-only	全字匹配
+docx.find.use-wildcards	使用通配符
+docx.font-panel.check-font-name-selection-if	请检查字体名称和选择。如果文档已更改，请重新打开设置。
+docx.font-panel.blank-means-not-specified-mixed	留空表示未指定或混合。仅应用已更改的字体名称。
+docx.font-panel.latin-font	西文字体
+docx.font-panel.east-asian-font	中文字体
+docx.font-panel.complex-script-font	复杂文种字体
+docx.link-panel.https-start-bookmark	https://…（以 # 开头表示书签）
+docx.mod.page	页面
+docx.mod.zoom-page-width	页宽
+docx.misc.outline	轮廓
+docx.paragraph-decorations.single	单线
+docx.chrome.triple	三线
+docx.paragraph-decorations.fine-dashed	细虚线
+docx.paragraph-decorations.dash-dot-stroked	点划线（描边）
+docx.paragraph-decorations.thin-thick-narrow-gap	细粗线（窄间距）
+docx.paragraph-decorations.thick-thin-narrow-gap	粗细线（窄间距）
+docx.paragraph-decorations.thin-thick-thin-narrow-gap	细粗细线（窄间距）
+docx.paragraph-decorations.thin-thick-medium-gap	细粗线（中等间距）
+docx.paragraph-decorations.thick-thin-medium-gap	粗细线（中等间距）
+docx.paragraph-decorations.thin-thick-thin-medium-gap	细粗细线（中等间距）
+docx.paragraph-decorations.thin-thick-wide-gap	细粗线（宽间距）
+docx.paragraph-decorations.thick-thin-wide-gap	粗细线（宽间距）
+docx.paragraph-decorations.thin-thick-thin-wide-gap	细粗细线（宽间距）
+docx.paragraph-decorations.double-wave	双波浪线
+docx.paragraph-decorations.emboss	浮雕
+docx.paragraph-decorations.engrave	阴文
+docx.paragraph-decorations.outset	外凸
+docx.paragraph-decorations.inset	内凹
+docx.paragraph-decorations.light-red	浅红色
+docx.paragraph-panel.document-has-changed-reopen	文档已更改。请重新打开段落设置。
+docx.paragraph-panel.check-numbers-paragraph-selection	请检查数值、段落选择和行距类型。
+docx.paragraph-panel.spacing-indent-unit-pt-use	间距和缩进的单位：磅。悬挂首行请使用负值。
+docx.paragraph-panel.before	段前
+docx.paragraph-panel.after	段后
+docx.paragraph-panel.left-indent	左缩进
+docx.paragraph-panel.right-indent	右缩进
+docx.paragraph-panel.first-line	首行
+docx.paragraph-panel.line-spacing-mixed	行距（混合）
+docx.paragraph-panel.line-spacing-multiple	行距
+docx.paragraph-panel.line-spacing-pt	行距
+docx.paragraph-panel.line-spacing-multiple-unit	×
+docx.paragraph-panel.blank-means-mixed-only-changed	留空表示混合。仅应用已更改的项目。
+docx.picture-panel.check-picture-selection-value	请检查图片选择，以及 0.01 到 1584 pt 之间的值。锁定纵横比时，请只更改宽度或高度。
+docx.picture-panel.width-pt	宽度
+docx.picture-panel.height-pt	高度
+docx.picture-panel.lock-aspect-ratio	锁定纵横比
+docx.picture-panel.picture-size	图片大小
+docx.common.color	颜色
+docx.common.italic	倾斜
+docx.style-panel.justify	两端对齐
+docx.style-panel.update-match-selection	更新以匹配所选内容
+docx.table-size-panel.check-table-selection-values-width	请检查表格选择和数值（宽度/高度 0.05-1584 pt；高度为 0 表示自动）。
+docx.table-size-panel.changes-width-column-where	更改所选单元格起始列的宽度及其所在行的高度。
+docx.table-size-panel.column-width-pt	列宽
+docx.table-size-panel.row-height-pt	行高
+docx.table-size-panel.table-column-width-row-height	表格列宽和行高
+docx.toolbar.subtitle	副标题
+docx.toolbar.heading-1	标题 1
+docx.toolbar.heading-2	标题 2
+docx.toolbar.heading-3	标题 3
+docx.toolbar.automatic-black	自动（黑色）
+docx.toolbar.bright-green	鲜绿色
+docx.toolbar.pink	粉红色
+docx.toolbar.gray-25-percent	灰色 25%
+docx.toolbar.dark-teal	深青色
+docx.toolbar.dark-green	深绿色
+docx.toolbar.dark-pink	深粉红色
+docx.toolbar.dark-yellow	深黄色
+docx.toolbar.gray-50-percent	灰色 50%
+docx.toolbar.quote	引用
+docx.toolbar.intense-quote	明显引用
+docx.toolbar.list-paragraph	列表段落
+docx.help-panels.caption	题注
+docx.toolbar.no-spacing	无间隔
+docx.toolbar.toc-heading	目录标题
+docx.toolbar.update-style-match-selection	更新样式以匹配所选内容
+docx.toolbar.highlight-color	突出显示颜色
+docx.toolbar.insert-link-k	插入链接 (⌘K)
+docx.toolbar.align-left-l	左对齐 (⌘L)
+docx.toolbar.center-e	居中 (⌘E)
+docx.toolbar.align-right-r	右对齐 (⌘R)
+docx.toolbar.justify-j	两端对齐 (⌘J)
+docx.toolbar.checklist	清单
+docx.toolbar.shading-cell	底纹（单元格）
+docx.toolbar.words-only	仅单词下划线
+docx.toolbar.thick-dotted	粗点线
+docx.toolbar.thick-dashed	粗虚线
+docx.toolbar.long-dashed	长虚线
+docx.toolbar.thick-long-dashed	粗长虚线
+docx.toolbar.thick-dash-dot	粗点划线
+docx.toolbar.thick-dash-dot-dot	粗双点划线
+docx.toolbar.thick-wave	粗波浪线
+docx.toolbar.100-percent-normal	100%（正常）
+docx.toolbar.normal-0-pt	标准 (0 pt)
+docx.toolbar.expanded-plus-0-5-pt	加宽 (+0.5 pt)
+docx.toolbar.expanded-plus-1-pt	加宽 (+1 pt)
+docx.toolbar.expanded-plus-1-5-pt	加宽 (+1.5 pt)
+docx.toolbar.expanded-plus-2-pt	加宽 (+2 pt)
+docx.toolbar.expanded-plus-3-pt	加宽 (+3 pt)
+docx.toolbar.expanded-plus-4-pt	加宽 (+4 pt)
+docx.toolbar.condensed-0-5-pt	紧缩 (-0.5 pt)
+docx.toolbar.condensed-1-pt	紧缩 (-1 pt)
+docx.toolbar.condensed-1-5-pt	紧缩 (-1.5 pt)
+docx.toolbar.condensed-2-pt	紧缩 (-2 pt)
+docx.toolbar.multiple	多倍行距…
+docx.toolbar.least	最小值…
+docx.toolbar.exactly	固定值…
+docx.toolbar.up-heading-1	最多到标题 1
+docx.toolbar.up-heading-2	最多到标题 2
+docx.toolbar.up-heading-3	最多到标题 3
+docx.toolbar.up-heading-4	最多到标题 4
+docx.common.figure	图
+docx.toolbar.5-rows-times-3-columns	5 行 × 3 列
+docx.toolbar.delete-table	删除表格
+docx.toolbar.row-height-auto	行高：自动
+docx.toolbar.row-height-least	行高：最小值
+docx.toolbar.row-height-exactly	行高：固定值
+docx.toolbar.cell-vertical-alignment-top	单元格垂直对齐：靠上
+docx.toolbar.cell-vertical-alignment-center	单元格垂直对齐：居中
+docx.toolbar.cell-vertical-alignment-bottom	单元格垂直对齐：靠下
+docx.toolbar.restart-1	从 1 重新开始
+docx.toolbar.continue-previous-list	继续上一列表
+docx.toolbar.keep-next	与下段同页
+docx.toolbar.keep-lines-together	段中不分页
+docx.toolbar.page-break-before	段前分页
+docx.toolbar.hanging-punctuation	标点溢出边界
+docx.toolbar.automatically-adjust-space-between	自动调整中文与西文的间距
+docx.toolbar.automatically-adjust-space-between-2	自动调整中文与数字的间距
+docx.toolbar.use-asian-rules-controlling-first	按中文习惯控制首尾字符
+docx.toolbar.allow-latin-text-wrap-middle	允许西文在单词中间换行
+docx.toolbar.edit-header-section	编辑本节页眉
+docx.toolbar.edit-footer-section	编辑本节页脚
+docx.toolbar.edit-first-page-header	编辑首页页眉
+docx.toolbar.edit-first-page-footer	编辑首页页脚
+docx.toolbar.edit-even-page-header	编辑偶数页页眉
+docx.toolbar.edit-even-page-footer	编辑偶数页页脚
+docx.toolbar.link-header-previous	链接到前一节页眉
+docx.toolbar.link-footer-previous	链接到前一节页脚
+docx.toolbar.page-number-1-2-3	页码：1, 2, 3
+docx.toolbar.page-number-i-ii-iii	页码：i, ii, iii
+docx.toolbar.page-number-i-ii-iii-2	页码：I, II, III
+docx.toolbar.page-number-b-c	页码：a, b, c
+docx.toolbar.page-number-b-c-2	页码：A, B, C
+docx.toolbar.automatic	自动
+docx.color-panel.underline-color	下划线颜色
+docx.misc.track-changes	修订
+docx.common.table	表格
+docx.common.exactly	固定值
+docx.chrome.superscript	上标
+docx.chrome.subscript	下标
+docx.context-menu.delete-row	删除行
+docx.context-menu.delete-column	删除列
+docx.paragraph-panel.align-indent	对齐和缩进
+docx.cell-structure.merging-splitting-cells-can-t	无法在此文档中保存单元格的合并或拆分：{error}
+docx.find.i-n	第 {i} 项，共 {n} 项
+docx.find.n-results	{n} 个结果
+docx.mod.n-characters	{n} 个字符
+docx.style-panel.modify-style-name	修改样式：{name}
+docx.help-panels.heading-n	标题 {n}
+docx.toolbar.toc-n	目录 {n}
+docx.toolbar.update-name-match-selection	更新 {name} 以匹配所选内容
+docx.toolbar.emphasis-mark	着重号
+docx.toolbar.none	（无）
+docx.toolbar.dot	圆点
+docx.toolbar.comma	逗号
+docx.toolbar.circle	圆圈
+docx.toolbar.under-dot	下圆点
+docx.toolbar.phonetic-guide	拼音指南…
+docx.ruby-panel.phonetic-guide	拼音指南
+docx.ruby-panel.ruby-text	注音文字
+docx.ruby-panel.remove-ruby	删除注音
+docx.ruby-panel.select-text-add-phonetic-guide	请选择要添加拼音指南的文字
+xlsx.table-to-range	转换为区域
+xlsx.conditional-menu	条件格式
+xlsx.cf-highlight	突出显示单元格规则
+xlsx.cf-top-bottom	最前/最后规则
+xlsx.cf-bars	数据条
+xlsx.cf-scales	色阶
+xlsx.cf-icon-sets	图标集
+docx.conditional-quick.text-contains	文本包含…
+docx.conditional-quick.duplicate-values	重复值
+docx.conditional-quick.unique-values	唯一值
+docx.conditional-quick.top-10-items	前 10 项
+docx.conditional-quick.top-10-percent	前 10%
+docx.conditional-quick.bottom-10-items	最后 10 项
+docx.conditional-quick.bottom-10-percent	最后 10%
+docx.conditional-quick.green-yellow-red	绿 - 黄 - 红
+docx.conditional-quick.red-yellow-green	红 - 黄 - 绿
+docx.conditional-quick.green-white-red	绿 - 白 - 红
+docx.conditional-quick.red-white-green	红 - 白 - 绿
+docx.conditional-quick.blue-white-red	蓝 - 白 - 红
+docx.conditional-quick.red-white-blue	红 - 白 - 蓝
+docx.conditional-quick.white-green	白 - 绿
+docx.conditional-quick.green-yellow	绿 - 黄
+docx.conditional-quick.3-arrows-colored	三向箭头（彩色）
+docx.conditional-quick.3-traffic-lights-unrimmed	三色交通灯（无边框）
+docx.conditional-quick.3-symbols-circled	三个符号（有圆圈）
+docx.conditional-quick.3-flags	三色旗
+docx.conditional-quick.4-arrows-colored	四向箭头（彩色）
+docx.conditional-quick.5-arrows-colored	五向箭头（彩色）
+docx.conditional-quick.5-ratings	五等级
+docx.conditional-quick.clear-rules-selected-cells	清除所选单元格的规则
+docx.conditional-quick.clear-rules-entire-sheet	清除整个工作表的规则
+docx.page.setup	页面设置…
+docx.notes.settings	脚注和尾注设置…
+docx.toolbar.table-style-options	表格样式选项
+docx.table-design.header-row	标题行
+docx.table-design.total-row	汇总行
+docx.table-design.first-column	第一列
+docx.table-design.last-column	最后一列
+docx.toolbar.banded-rows	镶边行
+docx.toolbar.banded-columns	镶边列
+docx.toolbar.combine-characters	组合字符
+docx.toolbar.none-2	（无）
+docx.toolbar.no-brackets	无括号
+docx.toolbar.enclose-characters	带圈字符
+docx.ruby-panel.select-1-2-characters-enclose	请选择 1 到 2 个要加圈的字符
+docx.cell.merge-below	与下方单元格合并
+docx.cell.unmerge-below	垂直拆分合并
+docx.toolbar.distribute-columns-evenly	平均分布各列
+docx.help-panels.enter-whole-number-1-more	起始页码请输入 1 或更大的整数。
+docx.chrome.text-direction	文字方向
+docx.help-panels.blank-continue	留空 = 续前
+docx.table.select-cell	选择单元格
+docx.table.select-row	选择行
+docx.table.select-table	选择表格
+docx.table.to-text	将表格转换为文本（制表符）
+docx.table.from-text	将文本转换为表格（制表符）
+docx.table-convert.document-cannot-save-table-text	此文档无法保存表格与文本的转换：{error}
+docx.paragraph-panel.widow-orphan-control	孤行控制
+docx.paragraph-panel.suppress-line-numbers	取消行号
+docx.paragraph-panel.don-t-hyphenate	不使用连字符
+docx.toolbar.distribute-rows-evenly	平均分布各行
+docx.table.equal-columns	平均分布各列
+docx.table.equal-rows	平均分布各行
+docx.table.autofit	自动调整
+docx.table.autofit-contents	根据内容自动调整表格
+docx.table.autofit-window	根据窗口自动调整表格
+docx.table.autofit-fixed	固定列宽
+docx.toolbar.autofit-contents	根据内容自动调整表格
+docx.toolbar.autofit-window	根据窗口自动调整表格
+docx.toolbar.fixed-column-width	固定列宽
+docx.bullet	项目符号
+docx.bullet.toggle	项目符号
+docx.list.toggle	编号
+docx.bullet.format	项目符号格式
+docx.bullet.suffix	项目符号后接
+docx.bullet.disc	实心圆
+docx.bullet.circle	空心圆
+docx.bullet.square	方块
+docx.bullet.diamond	菱形
+docx.bullet.arrow	箭头
+docx.bullet.check	对勾
+docx.bullet.dash	短横线
+docx.bullet.box	方框
+docx.bullet.diamond-outline	空心菱形
+docx.bullet.star	星形
+docx.bullet.star-outline	空心星形
+docx.bullet.check-heavy	粗对勾
+docx.bullet.four-diamonds	四菱形
+docx.bullet.sparkle	闪光
+docx.bullet.arrow-right	右箭头
+docx.bullet.suffix-tab	制表符
+docx.bullet.suffix-space	空格
+docx.bullet.suffix-none	不特别标注
+docx.cell.direction	文字方向
+docx.cell.direction.lrtb	水平
+docx.cell.direction.tbrl	垂直（从右到左）
+docx.cell.direction.tblrv	垂直（从左到右）
+docx.cell.direction.btlr	旋转 270°（从下到上）
+docx.cell.margins	单元格边距
+docx.cell.margins.normal	普通（左/右 5.4 pt）
+docx.cell.margins.none	无 (0 pt)
+docx.cell.margins.narrow	窄（上/下 2 pt，左/右 3 pt）
+docx.cell.margins.wide	宽（上/下 4 pt，左/右 8 pt）
+docx.cell.wrap-text	单元格内文字自动换行
+docx.toolbar.cell-margins	单元格边距
+docx.toolbar.wrap-text-cell	单元格内文字自动换行
+docx.table.align	表格对齐方式
+docx.table.align.left	左对齐
+docx.table.align.center	居中
+docx.table.align.right	右对齐
+docx.table.indent	表格左缩进
+docx.table.indent.0	无 (0 pt)
+docx.table.indent.1	1 个字符 (10.5 pt)
+docx.table.indent.2	2 个字符 (21 pt)
+docx.table.indent.3	3 个字符 (31.5 pt)
+docx.table.indent.4	4 个字符 (42 pt)
+docx.table.indent.none	无 (0 mm)
+docx.table.indent.5mm	5 mm
+docx.table.indent.10mm	10 mm
+docx.table.indent.15mm	15 mm
+docx.table.indent.20mm	20 mm
+docx.toolbar.table-alignment	表格对齐方式
+docx.toolbar.table-indent	表格缩进
+docx.table.split	拆分表格
+docx.table.select	选择
+docx.table.select.cell	选择单元格
+docx.table.select.column	选择列
+docx.table.select.row	选择行
+docx.table.select.table	选择表格
+docx.table.cell-insert	插入单元格
+docx.table.cell-insert.shift-right	插入单元格（活动单元格右移）
+docx.table.cell-insert.shift-down	插入单元格（活动单元格下移）
+docx.table.delete-cell	删除单元格
+docx.table.cell-delete.shift-left	删除单元格（右侧单元格左移）
+docx.table.cell-delete.shift-up	删除单元格（下方单元格上移）
+docx.toolbar.select-cell	选择单元格
+docx.toolbar.select-column	选择列
+docx.toolbar.select-row	选择行
+docx.misc.insert-cells	插入单元格
+docx.context-menu.insert-cells-shift-down	插入单元格（活动单元格下移）
+docx.misc.delete-cells	删除单元格
+docx.context-menu.delete-cells-shift-up	删除单元格（下方单元格上移）
+docx.toolbar.select-table	选择表格
+docx.picture.border	图片边框
+docx.picture.border.none	无边框
+docx.picture.border.width	粗细
+docx.picture.border.w050	0.5 pt
+docx.picture.border.w100	1 pt
+docx.picture.border.w150	1.5 pt
+docx.picture.border.w225	2.25 pt
+docx.picture.border.w300	3 pt
+docx.picture.border.w450	4.5 pt
+docx.picture.border.w600	6 pt
+docx.picture.border.color	颜色
+docx.picture.border.color.black	黑色
+docx.picture.border.color.gray	灰色
+docx.picture.border.color.red	红色
+docx.picture.border.color.blue	蓝色
+docx.picture.border.color.green	绿色
+docx.picture.border.color.orange	橙色
+docx.picture.border.dash	虚线
+docx.picture.border.dash.solid	实线
+docx.picture.border.dash.dot	圆点
+docx.picture.border.dash.dash	短划线
+docx.picture.border.dash.lgdash	长划线
+docx.picture.border.dash.dashdot	点划线
+docx.picture.border.label	边框
+docx.picture.crop-to-shape	裁剪为形状
+docx.picture.crop-to-shape.label	裁剪为形状
+docx.picture.crop-to-shape.rect	矩形
+docx.picture.crop-to-shape.round-rect	圆角矩形
+docx.picture.crop-to-shape.ellipse	椭圆
+docx.picture.crop-to-shape.triangle	等腰三角形
+docx.picture.crop-to-shape.diamond	菱形
+docx.picture.crop-to-shape.parallelogram	平行四边形
+docx.picture.crop-to-shape.trapezoid	梯形
+docx.picture.crop-to-shape.hexagon	六边形
+docx.picture.crop-to-shape.octagon	八边形
+docx.picture.crop-to-shape.heart	心形
+docx.picture.crop-to-shape.star5	星形：五角
+docx.picture.crop-to-shape.cloud	云形
+docx.picture.crop-to-shape.arrow	右箭头
+docx.picture.crop-to-shape.teardrop	泪滴形
+docx.picture.crop-to-shape.callout	圆角矩形标注
+docx.picture.recolor	重新着色
+docx.picture.recolor.none	不重新着色
+docx.picture.recolor.grayscale	灰度
+docx.picture.recolor.sepia	褐色
+docx.picture.recolor.washout	冲蚀
+docx.picture.recolor.bw50	黑白 50%
+docx.picture.recolor.blue	蓝色
+docx.picture.recolor.green	绿色
+docx.picture.recolor.red	红色
+docx.picture.recolor.orange	橙色
+docx.picture.recolor.purple	紫色
+docx.picture.saturation	颜色饱和度
+docx.picture.saturation.0	饱和度 0%
+docx.picture.saturation.50	饱和度 50%
+docx.picture.saturation.100	饱和度 100%（正常）
+docx.picture.saturation.200	饱和度 200%
+docx.picture.saturation.300	饱和度 300%
+docx.picture.transparency	图片透明度
+docx.picture.transparency.0	透明度 0%（不透明）
+docx.picture.transparency.15	透明度 15%
+docx.picture.transparency.30	透明度 30%
+docx.picture.transparency.50	透明度 50%
+docx.picture.transparency.65	透明度 65%
+docx.picture.transparency.80	透明度 80%
+docx.picture.soft-edge	柔化边缘
+docx.picture.soft-edge.none	无
+docx.picture.soft-edge.1pt	1 pt
+docx.picture.soft-edge.2pt5	2.5 pt
+docx.picture.soft-edge.5pt	5 pt
+docx.picture.soft-edge.10pt	10 pt
+docx.table.cell-spacing	单元格间距
+docx.table.cell-spacing.none	无 (0 pt)
+docx.table.cell-spacing.1pt	1 pt
+docx.table.cell-spacing.2pt	2 pt
+docx.table.cell-spacing.3pt	3 pt
+docx.table.cell-spacing.4pt	4 pt
+docx.table.cell-spacing.6pt	6 pt
+docx.toolbar.cell-spacing	单元格间距
+docx.help-panels.word-count	字数统计
+docx.help-panels.selected-text	所选文字
+docx.help-panels.entire-document	整篇文档
+docx.help-panels.pages	页数
+docx.help-panels.words	字数
+docx.help-panels.characters-no-spaces	字符数（不计空格）
+docx.help-panels.characters-spaces	字符数（计空格）
+docx.help-panels.paragraphs	段落数
+docx.help-panels.lines	行数
+docx.help-panels.half-width-words	半角字母数字单词
+docx.help-panels.full-width-chars	全角字符 + 半角片假名
+docx.help-panels.include-notes	包括文本框、脚注和尾注
+docx.paste-special	选择性粘贴
+docx.paste-special.keep-source	保留源格式
+docx.paste-special.match-format	匹配目标格式
+docx.paste-special.text-only	只保留文本
+docx.paste-special.format-only	仅粘贴格式
+docx.paste-special.markdown	粘贴为 Markdown
+docx.edit.copy-markdown	复制为 Markdown
+docx.options.paste-default	默认粘贴行为
+docx.options.paste-default.keep-source	保留源格式（默认）
+docx.options.paste-default.merge-format	合并格式
+docx.options.paste-default.text-only	只保留文本
+docx.edit.overtype	改写
+docx.status.insert	插入
+docx.status.overtype	改写
+docx.status.read-mode	阅读视图
+docx.status.web-layout	Web 版式视图
+docx.status.outline	大纲视图
+docx.status.draft	草稿视图
+docx.table.sort	排序
+docx.table.sort.asc	升序排序（不含标题行）
+docx.table.sort.desc	降序排序（不含标题行）
+docx.table.sort.asc-all	升序排序（含标题行）
+docx.table.sort.desc-all	降序排序（含标题行）
+align.distribute	分散对齐
+docx.table.wrap	文字环绕
+docx.table.wrap.none	无（嵌入型）
+docx.table.wrap.around-left	环绕（靠左）
+docx.table.wrap.around-center	环绕（居中）
+docx.table.wrap.around-right	环绕（靠右）
+docx.table.float-distance	与周围文字的距离
+docx.table.float-distance.none	无 (0 pt)
+docx.table.float-distance.standard	标准（左/右 9 pt，上/下 0 pt）
+docx.table.float-distance.medium	中等（左/右 9 pt，上/下 6 pt）
+docx.table.float-distance.large	大（左/右 18 pt，上/下 12 pt）
+docx.toolbar.text-wrapping-table	文字环绕（表格）
+docx.table.style	表格样式
+docx.table.style.none	普通表格（无）
+docx.table.style.table-grid	网格型表格
+docx.toolbar.table-style	表格样式
+docx.picture.wrap	文字环绕（图片）
+docx.picture.wrap.inline	嵌入型
+docx.picture.wrap.square	四周型
+docx.picture.wrap.tight	紧密型
+docx.picture.wrap.through	穿越型
+docx.picture.wrap.top-and-bottom	上下型
+docx.picture.wrap.behind-text	衬于文字下方
+docx.picture.wrap.in-front-of-text	浮于文字上方
+docx.picture.distance	与周围文字的距离（图片）
+docx.picture.distance.none	无 (0 pt)
+docx.picture.distance.standard	标准（左/右 9 pt，上/下 0 pt）
+docx.picture.distance.medium	中等（左/右 9 pt，上/下 6 pt）
+docx.picture.distance.large	大（左/右 18 pt，上/下 12 pt）
+docx.picture.align-h	水平对齐（图片）
+docx.picture.align-h.left	靠左
+docx.picture.align-h.center	居中
+docx.picture.align-h.right	靠右
+docx.toolbar.text-wrapping-picture	文字环绕（图片）
+docx.misc.distance-surrounding-text-picture	与周围文字的距离（图片）
+docx.toolbar.horizontal-alignment-picture	水平对齐（图片）
+docx.toolbar.distance-text-picture	与文字的距离（图片）
+docx.picture.align-v	垂直对齐（图片）
+docx.picture.align-v.top	靠上
+docx.picture.align-v.center	居中
+docx.picture.align-v.bottom	靠下
+docx.toolbar.vertical-alignment-picture	垂直对齐（图片）
+docx.picture.allow-overlap	允许重叠
+docx.picture.lock-anchor	锁定标记
+docx.picture.layout-in-cell	表格单元格中的版式
+docx.picture.move-with-text	对象随文字移动
+docx.picture.fix-position-on-page	页面上的位置固定
+docx.picture.zorder	排列顺序（图片）
+docx.toolbar.order-picture	排列顺序（图片）
+docx.picture.align-distribute	对齐和分布（图片）
+docx.picture.align.left	左对齐
+docx.picture.align.center	水平居中
+docx.picture.align.right	右对齐
+docx.picture.align.top	顶端对齐
+docx.picture.align.middle	垂直居中
+docx.picture.align.bottom	底端对齐
+docx.picture.distribute.horizontally	横向分布
+docx.picture.distribute.vertically	纵向分布
+docx.picture.align-to.margin	对齐页边距
+docx.picture.align-to.page	对齐页面
+docx.toolbar.align-distribute-picture	对齐和分布（图片）
+docx.page.borders	页面边框
+docx.page.borders.none	无
+docx.page.borders.box-thin	方框 (0.5 pt)
+docx.page.borders.box-medium	方框 (1 pt)
+docx.page.borders.box-thick	方框 (2 pt)
+docx.page.borders.box-double	方框（双线）
+docx.page.borders.top-bottom	上下
+docx.page.borders.from-page	距页面边缘
+docx.page.borders.from-text	距正文
+docx.design.style-set	样式集
+docx.design.style-set.default	默认
+docx.design.style-set.casual	休闲
+docx.design.style-set.centered	居中
+docx.design.style-set.formal	正式
+docx.design.style-set.elegant	典雅
+docx.design.style-set.modern	现代
+docx.design.style-set.simple	简约
+docx.design.style-set.minimalist	极简
+docx.design.paragraph-spacing	段落间距
+docx.design.paragraph-spacing.default	默认
+docx.design.paragraph-spacing.none	无段落间距
+docx.design.paragraph-spacing.compact	紧凑
+docx.design.paragraph-spacing.tight	紧密
+docx.design.paragraph-spacing.open	宽松
+docx.design.paragraph-spacing.relaxed	较宽松
+docx.design.paragraph-spacing.double	双倍
+docx.design.theme-fonts	字体
+docx.design.theme-fonts.office	Office (Aptos)
+docx.design.theme-fonts.calibri	Office 2007-2022 (Calibri)
+docx.design.theme-fonts.arial	Arial
+docx.design.theme-fonts.times	Times New Roman
+docx.design.theme-fonts.century-gothic	Century Gothic
+docx.design.theme-fonts.meiryo	Meiryo
+docx.design.set-as-default	设为默认值
+docx.design.set-as-default.done	已将当前样式和主题设为新文档的默认值。
+docx.toolbar.right-left-text-direction	从右向左的文字方向
+docx.toolbar.snap-grid	对齐网格
+docx.field.page	页码
+docx.field.numpages	总页数
+docx.field.date	日期
+docx.field.time	时间
+docx.field.createdate	创建日期
+docx.field.savedate	保存日期
+docx.field.filename	文件名
+docx.field.filesize	文件大小
+docx.field.docvariable	文档变量 (DOCVARIABLE)
+docx.field.username	用户名 (USERNAME)
+docx.field.userinitials	用户缩写 (USERINITIALS)
+docx.field.quote	文字原样 (QUOTE)
+docx.field.symbol	符号/字符 (SYMBOL)
+docx.field.set	设置书签 (SET)
+docx.field.ask	提示变量 (ASK)
+docx.field.fillin	填充文字 (FILLIN)
+docx.field.hyperlink	超链接 (HYPERLINK)
+docx.field.template	模板 (TEMPLATE)
+docx.field.advance	文字偏移 (ADVANCE)
+docx.field.info	文档信息 (INFO)
+docx.field.nested-page-calc	嵌套公式 (= { PAGE } + 1)
+docx.field.author	作者
+docx.field.title	标题
+docx.field.subject	主题
+docx.field.docprop-author	作者（属性）
+docx.field.docprop-title	标题（属性）
+docx.field.seq-figure	序列号
+docx.field.listnum	行内列表编号 (LISTNUM)
+docx.field.autonum	段落编号 (AUTONUM)
+docx.field.autonumout	大纲编号 (AUTONUMOUT)
+docx.field.pageref	页码引用
+docx.field.noteref	脚注/尾注引用
+docx.field.if	条件分支 (IF)
+docx.field.compare	条件比较 (COMPARE)
+docx.field.toc	目录 (TOC)
+docx.field.toc-custom	使用自定义样式的目录 (TOC \t)
+docx.help-panels.document-properties	文档属性
+docx.properties	文档属性
+docx.properties.apply	应用
+docx.properties.reset	重置
+docx.properties-panel.keywords	关键词
+docx.properties-panel.manager	经理
+docx.properties-panel.company	公司
+docx.properties-panel.category	类别
+docx.properties-panel.last-printed	上次打印时间
+docx.properties-panel.revision	修订号
+docx.properties-panel.document-properties-updated	文档属性已更新。
+docx.properties-panel.fonts-section	字体
+docx.selection-pane	选择窗格…
+docx.selection-pane.title	选择
+docx.selection-pane.empty	此文档中没有形状或图片。
+docx.picture.name	对象名称
+docx.accessibility.title	辅助功能
+docx.accessibility.passed	未发现辅助功能问题。
+docx.accessibility.missing-alt	缺少替换文字
+docx.accessibility.missing-alt.desc	请为图像添加说明，或将其标记为装饰性。
+docx.accessibility.table-header	未指定表格标题行
+docx.accessibility.table-header.desc	请将第一行指定为标题行。
+docx.accessibility.heading-skip	跳过了标题级别
+docx.accessibility.ambiguous-link	超链接文字不明确
+docx.navigation-pane	导航窗格
+docx.navigation.title	导航
+docx.navigation.headings	标题
+docx.navigation.pages	页面
+docx.navigation.results	结果
+docx.navigation.no-headings	此文档中未找到标题。
+docx.navigation.search-prompt	请输入要搜索的文字。
+docx.mark-as-final	标记为最终状态
+docx.read-only-recommended	建议只读
+docx.infobar.final.title	已标记为最终状态
+docx.infobar.final.message	作者已将此文档标记为最终状态，以防止编辑。
+docx.infobar.final.edit-anyway	仍然编辑
+docx.infobar.readonly.title	建议只读
+docx.infobar.readonly.message	作者希望您以只读方式打开此文档，除非您需要进行更改。
+docx.infobar.readonly.enable-editing	启用编辑
+docx.infobar.readmode.title	阅读视图
+docx.infobar.readmode.message	文档以只读模式显示。
+docx.infobar.readmode.exit	返回页面视图
+docx.focus.exit	退出专注 (Esc)
+docx.protect	限制编辑
+docx.protect.formatting	限制格式设置
+docx.protect.read-only	只读（不允许更改）
+docx.protect.comments	仅允许批注
+docx.protect.forms	仅允许填写窗体
+docx.protect.stop	停止保护
+docx.infobar.protect.readonly.title	编辑限制
+docx.infobar.protect.readonly.message	此文档受只读保护。
+docx.infobar.protect.comments.title	批注保护
+docx.infobar.protect.comments.message	此文档中仅允许添加和编辑批注。
+docx.infobar.protect.forms.title	窗体保护
+docx.infobar.protect.forms.message	此文档中仅允许填写窗体域。
+docx.infobar.protect.formatting.title	格式设置限制
+docx.infobar.protect.formatting.message	此文档中的格式设置受到限制。
+docx.infobar.protect.stop	停止保护
+docx.page.doc-grid	文档网格…
+docx.help-panels.document-grid	文档网格
+docx.help-panels.no-grid	无网格
+docx.help-panels.lines-only	只指定行网格
+docx.help-panels.line-pitch	行距
+docx.help-panels.characters	字符数
+docx.help-panels.character-pitch	字符间距
+docx.help-panels.please-enter-positive-number-line	请为行距或行数输入正数。
+docx.paragraph-panel.indent-units	缩进单位
+docx.paragraph-panel.characters	字符
+docx.misc.spacing-pt-indents-ch-pt	间距：磅。缩进：字符/磅。悬挂请使用负值。
+docx.table.formula	公式…
+docx.table-formula-panel.formula	公式
+docx.table-formula-panel.formula-2	公式
+docx.table-formula-panel.insert-formula-into-table-cell	将公式插入表格单元格。
+docx.table-formula-panel.please-enter-formula	请输入公式。
+docx.table-formula-panel.paste-function	粘贴函数
+docx.table-formula-panel.direction-keywords	方向关键字
+docx.toolbar.sort-ascending-header-row	升序排序（含标题行）
+docx.toolbar.sort-descending-header-row	降序排序（含标题行）
+docx.toolbar.sort-ascending-no-header-row	升序排序（无标题行）
+docx.toolbar.sort-descending-no-header-row	降序排序（无标题行）
+docx.toolbar.none-0-pt	无 (0 pt)
+docx.toolbar.1-character-10-5-pt	1 个字符 (10.5 pt)
+docx.toolbar.2-characters-21-pt	2 个字符 (21 pt)
+docx.toolbar.3-characters-31-5-pt	3 个字符 (31.5 pt)
+docx.toolbar.4-characters-42-pt	4 个字符 (42 pt)
+docx.toolbar.standard-left-right-9-pt	标准（左/右 9 pt，上/下 0 pt）
+docx.toolbar.medium-left-right-9-pt	中等（左/右 9 pt，上/下 6 pt）
+docx.toolbar.large-left-right-18-pt	大（左/右 18 pt，上/下 12 pt）
+docx.editing.table-grid	网格型表格
+docx.toolbar.continue-previous-section	续前节
+docx.toolbar.start-1	起始页码：1
+docx.toolbar.start-2	起始页码：2
+docx.toolbar.start-3	起始页码：3
+docx.toolbar.start-5	起始页码：5
+docx.toolbar.start-10	起始页码：10
+docx.toolbar.page-setup	页面设置…
+docx.toolbar.theme-colors	主题颜色
+docx.toolbar.text-1-black	文字 1（黑色）
+docx.toolbar.background-1-white	背景 1（白色）
+docx.toolbar.text-2-dark-blue-gray	文字 2（深蓝灰色）
+docx.toolbar.background-2-light-gray	背景 2（浅灰色）
+docx.toolbar.accent-2-orange	着色 2（橙色）
+docx.toolbar.accent-3-gray	着色 3（灰色）
+docx.toolbar.accent-4-yellow	着色 4（黄色）
+docx.toolbar.accent-5-light-blue	着色 5（浅蓝色）
+docx.toolbar.accent-6-green	着色 6（绿色）
+docx.toolbar.accent-1-lighter-80-percent	着色 1（淡色 80%）
+docx.toolbar.accent-1-darker-25-percent	着色 1（深色 25%）
+docx.toolbar.accent-2-lighter-80-percent	着色 2（淡色 80%）
+docx.toolbar.accent-2-darker-25-percent	着色 2（深色 25%）
+docx.toolbar.accent-5-lighter-80-percent	着色 5（淡色 80%）
+docx.toolbar.accent-6-lighter-80-percent	着色 6（淡色 80%）
+docx.toolbar.horizontal-vertical	纵中横
+docx.paragraph-panel.tabs	制表位…
+docx.toolbar.light-gray	浅灰色
+docx.toolbar.show-formatting-marks-8	显示格式标记 (⌘8)
+docx.track.change-user-name	更改用户名...
+docx.options.user-info	用户信息...
+docx.user-info.title	用户信息
+docx.user-info.description	记录在文档中的用户详细信息（姓名和缩写）
+docx.user-info.name	用户名
+docx.user-info.initials	缩写
+docx.user-info.name-placeholder	输入用户名
+docx.user-info.initials-placeholder	输入缩写
+docx.user-info.apply	应用
+docx.user-info.cancel	取消
+docx.user-info.reset-default	重置为默认值
+docx.print-options	打印选项
+docx.options.print.update-fields	打印前更新域
+docx.options.print.update-links	打印前更新链接数据
+docx.options.print.backgrounds	打印背景色和图像
+docx.options.print.hidden-text	打印隐藏文字
+docx.options.print.markup	打印标记
+docx.goto.title	定位
+docx.goto.what	定位目标
+docx.goto.page	页
+docx.goto.section	节
+docx.goto.line	行
+docx.goto.bookmark	书签
+docx.goto.comment	批注
+docx.goto.footnote	脚注
+docx.goto.endnote	尾注
+docx.goto.heading	标题
+docx.goto.table	表格
+docx.goto.graphic	图形
+docx.goto.btn-jump	定位
+docx.goto.btn-prev	上一处
+docx.goto.btn-next	下一处
+docx.goto.btn-close	关闭
+docx.goto.enter-page	输入页号
+docx.goto.enter-section	输入节号
+docx.goto.enter-line	输入行号
+docx.goto.enter-bookmark	输入或选择书签名称
+docx.goto.enter-comment	输入批注编号
+docx.goto.enter-footnote	输入脚注编号
+docx.goto.enter-endnote	输入尾注编号
+docx.goto.enter-heading	输入标题编号或选择
+docx.goto.enter-table	输入表格编号
+docx.goto.enter-graphic	输入图形编号
+docx.goto.placeholder	输入编号或名称（例如 2、+1、-1）
+docx.goto.not-found	未找到指定的目标。
+docx.find.next	查找下一处
+docx.find.previous	查找上一处
+docx.find.direction	搜索方向
+docx.find.dir.all	全部
+docx.find.dir.down	向下
+docx.find.dir.up	向上
+docx.find.scope	搜索范围
+docx.find.scope.all	整篇文档
+docx.find.scope.main	主文档
+docx.find.scope.headers-footers	页眉和页脚
+docx.find.scope.notes	脚注和尾注
+docx.find.scope.comments	批注
+docx.find.scope.selection	所选内容
+docx.find.no-selection	无选定内容
+docx.view.one-page	单页
+docx.view.multiple-pages	多页
+docx.view.page-width	页宽
+insert.rich-text	格式文本
+insert.plain-text	纯文本
+insert.picture-control	图片内容控件
+insert.building-block-gallery	构建基块库
+insert.repeating-section	重复节
+insert.group	组合
+insert.checkbox	复选框
+docx.form.checkbox.toggle	切换复选框
+checklist	清单
+insert.dropdown-list	下拉列表
+docx.form.dropdown.cycle	选择下一项
+insert.combo-box	组合框
+insert.date-picker	日期选取器
+docx.form.date.step	日期推进到明天
+insert.form-text	文字型窗体域
+insert.form-checkbox	复选框型窗体域
+insert.form-dropdown	下拉型窗体域
+docx.form.legacy-dropdown.cycle	选择下一个下拉项
+docx.form.picture.replace	替换图片…
+docx.form.picture.reset	将图片控件重置为占位符
+docx.form.picture.replaced	图片已替换
+docx.form.picture.reset-done	已重置为占位符
+docx.form.gallery.cycle	选择下一个构建基块
+docx.form.gallery.reset	将构建基块库重置为占位符
+docx.form.gallery.cycled	已选择构建基块“{part}”
+docx.form.gallery.reset-done	已重置为占位符
+docx.form.repeating.add	添加节
+docx.form.repeating.delete	删除节
+docx.form.repeating.cycle	选择下一节
+docx.form.repeating.added	已添加节“{section}”
+docx.form.repeating.deleted	已删除节“{section}”
+docx.form.repeating.cycled	已选择节“{section}”
+docx.form.group	组合控件
+docx.form.ungroup	取消组合控件
+docx.form.grouped	已组合内容控件
+docx.form.ungrouped	已取消组合内容控件
+docx.form.design-mode	设计模式
+docx.form.design-mode.enabled	设计模式已启用
+docx.form.design-mode.disabled	设计模式已关闭
+docx.new-window	新建窗口
+docx.arrange-all	全部重排
+docx.split	拆分
+docx.remove-split	取消拆分
+docx.sync-scrolling	同步滚动
+docx.reset-window-position	重设窗口位置
+docx.interaction	模式
+docx.interaction.editing	编辑
+docx.interaction.reviewing	审阅
+docx.interaction.viewing	查看
+docx.status.interaction-editing	编辑
+docx.status.interaction-reviewing	审阅
+docx.status.interaction-viewing	查看
+docx.infobar.viewing.title	查看
+docx.infobar.viewing.message	此文档处于查看模式。切换到编辑模式即可进行更改。
+docx.infobar.viewing.edit	切换到编辑
+docx.interaction.locked-warning	修订已锁定。无法切换到编辑模式。
+docx.find.format.toggle	格式
+docx.find.format.find-label	查找格式
+docx.find.format.replace-label	替换格式
+docx.find.format.bold	加粗
+docx.find.format.italic	倾斜
+docx.find.format.underline	下划线
+docx.find.format.strike	删除线
+docx.find.format.clear	不限定格式
+docx.find.format.find-active	查找格式
+docx.find.format.replace-active	替换格式
+docx.toolbar.shape-text-box-format	设置形状和文本框格式…
+docx.text-box-panel.place-cursor-before-after-text	请将光标置于文本框之前或之后
+docx.table-of-contents.manual	手动目录
+docx.language	语言
+docx.language.ja	日语
+docx.language.en-US	英语（美国）
+docx.language.en-GB	英语（英国）
+docx.language.fr	法语
+docx.language.de	德语
+docx.language.zh	中文（简体）
+docx.language.ko	韩语
+docx.language.ar	阿拉伯语
+docx.language.he	希伯来语
+docx.language.set-default	设为默认语言…
+docx.language.default-set	已设置默认语言
+docx.text-box-panel.left-pt	左
+docx.text-box-panel.top-pt	上
+docx.text-box-panel.font-size	字号
+docx.text-box-panel.text-color	文字颜色
+docx.outline.promote	升级标题
+docx.outline.demote	降级标题
+docx.outline.move-up	上移标题
+docx.outline.move-down	下移标题
+docx.outline-ops.cannot-move-any-further	无法继续移动
+docx.outline-ops.cannot-move-across-section-break	无法跨分节符移动
+docx.outline-ops.heading-level-cannot-changed-any	标题级别无法继续更改
+docx.outline.collapse	折叠或展开标题
+docx.outline.collapse-all	折叠所有标题
+docx.outline.expand-all	展开所有标题
+docx.style-panel.automatically-update-style	自动更新样式
+docx.text-box-panel.fill-color	填充颜色
+docx.text-box-panel.outline-color	轮廓颜色
+docx.text-box-panel.line-width-pt	线宽
+docx.shape.line	直线
+docx.shape.arrow	箭头
+docx.shape.elbow	肘形连接符
+docx.shape.elbow-arrow	肘形箭头连接符
+docx.shape.curved	曲线连接符
+docx.shape.curved-arrow	曲线箭头连接符
+docx.text-box-panel.arrow-start	起点箭头
+docx.text-box-panel.arrow-end	终点箭头
+docx.text-box-panel.apply-selection	应用于所选文字
+docx.merge-panel.recipient-list-first-line-field	收件人列表（第一行为字段名；以逗号或制表符分隔）
+docx.merge-panel.insert-merge-field	插入合并域
+docx.merge-panel.preview-results	预览结果
+docx.merge-panel.create-individual-documents	创建单个文档…
+docx.merge-panel.no-recipients	没有收件人
+docx.merge-panel.cannot-read-file	无法读取文件
+docx.merge-panel.there-no-recipient-list	没有收件人列表
+docx.merge-panel.there-no-document	没有文档
+docx.merge-panel.mail-merge	邮件合并
+docx.mail-merge	邮件合并…
+merge.done	已保存 {n} 位收件人的结果
+docx.picture-panel.picture-corrections	图片校正
+docx.picture-panel.brightness-10-percent	亮度 −10%
+docx.picture-panel.brightness-plus-10-percent	亮度 +10%
+docx.picture-panel.contrast-10-percent	对比度 −10%
+docx.picture-panel.contrast-plus-10-percent	对比度 +10%
+docx.picture-panel.no-recolor	不重新着色
+docx.picture-panel.sepia	褐色
+docx.picture-panel.color-recolor	重新着色
+docx.picture-panel.washout	冲蚀
+docx.picture-panel.black-and-white	黑白 50%
+docx.picture-panel.purple	紫色
+docx.picture-panel.saturation	颜色饱和度
+docx.picture-panel.transparency	透明度
+docx.picture-panel.soft-edge	柔化边缘
+docx.merge-panel.field-sort	排序依据字段
+docx.merge-panel.field-value-contains-field-value	字段=值（包含：字段~值）
+docx.merge-panel.filter	筛选
+docx.merge-panel.recipients-click-leave-out-add	收件人（单击以排除或添加）
+docx.index	索引
+docx.index.mark	标记索引项
+docx.editing.select-text-mark-index-entry	请在同一段落内选择要标记为索引项的文字
+docx.editing.changes-were-marked-tracked	更改已标记为修订
+docx.editing.documents-combined	文档已合并
+docx.kinsoku.menu	换行字符…
+docx.kinsoku.mode	避头尾规则模式
+docx.kinsoku.mode.normal	普通
+docx.kinsoku.mode.strict	严格
+docx.kinsoku.rule_label	避头尾预设
+docx.kinsoku.rule_normal	普通（允许小号假名）
+docx.kinsoku.rule_strict	严格（标准 JIS）
+docx.kinsoku.rule_custom	（自定义）
+docx.kinsoku.title	换行字符
+docx.kinsoku.description	不得出现在行首或行尾的字符（整篇文档）。留空则恢复标准设置
+docx.kinsoku.start	不能出现在行首
+docx.kinsoku.end	不能出现在行尾
+docx.kinsoku.apply	应用
+docx.kinsoku.cancel	关闭
+docx.kinsoku.reset	恢复标准设置
+docx.format.text.color.custom	其他颜色…
+_docx.start-number-first-page	起始编号：{first_page}
+_docx.moved-to-page-page	已移至第 {page} 页
+_docx.moved-to-section-section	已移至第 {section} 节
+_docx.moved-to-line-line	已移至第 {line} 行
+_docx.moved-to-bookmark-bm-name	已移至书签“{bm_name}”
+_docx.moved-to-heading-title	已移至标题“{title}”
+_docx.item-name-was-not-found	未找到{item_name}。
+_docx.moved-to-item-name-n	已移至{item_name} {n}
+_docx.moved-to-item-name-idx	已移至{item_name} {idx}
+_docx.moved-to-bookmark-name	已移至书签“{name}”
+_docx.picture-n	图片 {n}
+_docx.heading-level	标题 {level}
+_docx.table-rows-rows-columns-columns	表格（{rows} 行 × {columns} 列）
+_docx.author-text	{author}：{text}
+_docx.merged-result-n	合并结果 {n}
+_docx.style-st	样式：{st}
+_docx.label-clear	{label}（清除）
+_docx.page-page	第 {page} 页
+_docx.blue-accent-1	蓝色，着色 1
+_docx.distribute-j	分散对齐 (⇧⌘J)
+_docx.double-underline	双下划线
+_docx.thick-underline	粗下划线
+_docx.dash-dot-dot	双点划线
+_docx.form-choice-1	选项 1
+_docx.form-choice-2	选项 2
+_docx.form-choice-3	选项 3
+_docx.form-item-1	项目 1
+_docx.form-item-2	项目 2
+_docx.form-item-3	项目 3
+_docx.heading-level-skipped-from-prev-to-curr-title	标题级别从 {prev} 跳到了 {curr}（{title}）
+_docx.unclear-link-text-text-use-descriptive-text-that	链接文字不明确（“{text}”）。请使用能说明链接去向的描述性文字。
+_docx.check-results-errors-errors-warnings-warnings-no	检查结果：{errors} 个错误，{warnings} 个警告，{notices} 个提示
+_docx.index-heading-symbols	符号
+_docx.no-index-entries-found	未找到索引项。
+_docx.hyphen	连字符
+_docx.period	句点
+_docx.colon	冒号
+_docx.em-dash	长破折号
+_docx.en-dash	短破折号
+_docx.caption-seq-figure	SEQ 图
+_docx.heading-reference-heading-1	标题引用（标题 1）
+_docx.edit-field	编辑域
+_docx.decimal	小数点
+_docx.dotted-2	点线（…）
+_docx.thick-line	粗线
+_docx.double-line	双线
+_docx.dotted-line	点线
+_docx.dashed-line	虚线
+_docx.dash-dot-line	点划线
+_docx.dash-dot-dot-line	双点划线
+_docx.wavy-line	波浪线
+_docx.merged-result-docx	合并结果.docx
+_docx.none-2	无
+_docx.not-bold	未加粗
+_docx.not-italic	未倾斜
+_docx.not-underline	无下划线
+_docx.not-strikethrough	无删除线
+_docx.remove-bold	取消加粗
+_docx.remove-italic	取消倾斜
+_docx.remove-underline	取消下划线
+_docx.remove-strikethrough	取消删除线
+_docx.content-control-placeholder	单击或点击此处输入文字。
+_docx.building-block-gallery-placeholder	单击或点击此处插入构建基块库项目。
+_docx.repeating-section-placeholder	单击或点击此处输入节内容。
+_docx.group-placeholder	单击或点击此处输入组合文字。
+_docx.black	黑色
+_docx.gray-2	灰色
+_docx.red	红色
+_docx.blue	蓝色
+_docx.green	绿色
+_docx.orange	橙色
+_docx.round-dot	圆点
+_docx.dash	短划线
+_docx.dash-dot	点划线
+_docx.dotted	点线
+_docx.cannot-accept-or-reject-changes-because-track-ch	修订已锁定，无法接受或拒绝更改。
+_docx.enter-a-field-code	请输入域代码。
+_docx.caption-text	题注文字
+_docx.caption-text-2	题注文字
+_docx.count-results	{count} 个结果
+_docx.in-line-with-text	嵌入型
+_docx.tab-stop-position-pt	制表位位置
+_docx.distribute-horizontally	横向分布
+_docx.no-accessibility-issues-were-found-in-the-docume	文档中未发现辅助功能问题。
+_docx.existing-bookmarks	现有书签
+_docx.enter-a-label	请输入标签。
+_docx.number-format	编号格式
+_docx.change-picture	更改图片…
+_docx.enter-a-number-for-the-tab-position	请输入制表位位置的数值。
+_docx.leader	前导符
+_docx.distribute-vertically	纵向分布
+_docx.headings-in-document	文档中的标题
+_docx.field-codes	域代码
+_docx.insert-caption	插入题注
+_docx.exclude-label-from-caption	题注中不包含标签
+_docx.shapes-and-pictures-n	形状和图片 ({n})
+_docx.enter-a-value-greater-than-0-and-up-to-1584	请输入大于 0 且不超过 1584 的值。
+_docx.tabs-and-leaders	制表位和前导符
+_docx.align-to-margin	对齐页边距
+_docx.track-changes-is-locked-so-it-can-t-be-turned-of	修订已锁定，无法关闭。
+_docx.field-code	域代码
+_docx.label	标签
+_docx.label-2	标签
+_docx.include-chapter-number	包含章节号
+_docx.floating	浮动
+_docx.the-document-has-changed-reopen-the-tabs-setting	文档已更改。请重新打开制表位设置。
+_docx.select-the-target-cell-in-the-table	请在表格中选择目标单元格。
+_docx.align-to-page	对齐页面
+docx.form.properties	内容控件属性…
+docx.control-panel.panel-title	内容控件属性
+docx.control-panel.title	标题
+docx.control-panel.tag	标记
+docx.control-panel.gallery	库
+docx.control-panel.category	类别
+docx.control-panel.section-title	节标题
+docx.control-panel.no-insert-delete	不允许插入或删除节
+docx.control-panel.lock	锁定
+docx.control-panel.lock-none	未锁定
+docx.control-panel.lock-control	无法删除内容控件
+docx.control-panel.lock-content	无法编辑内容
+docx.control-panel.lock-both	无法删除或编辑
+docx.control-panel.select-control	请将光标置于内容控件中
+docx.new-from-template	从模板新建…
+docx.merge-panel.address-block	地址块
+docx.merge-panel.greeting-line	问候语
+docx.merge-panel.address-block-shown	«地址块»
+docx.merge-panel.greeting-line-shown	«问候语»
+docx.merge-panel.rule-placeholder	规则（例如 IF { MERGEFIELD Age } >= 20 "Adult" "Minor"）
+docx.merge-panel.insert-rule	插入规则
+docx.merge-panel.create-separate-documents	为每位收件人创建单独的文件…
+_docx.merged-result-stem	合并结果
+docx.edit.autocorrect	键入时自动更正
+docx.autocorrect-options	自动更正选项…
+docx.autorecover-settings	自动恢复设置…
+docx.recover-unsaved	恢复未保存的文件…
+docx.insert.draw-table	绘制表格
+docx.backup-always	始终创建备份副本
+_docx.backup-of-stem	{stem}.wbk 的备份
+docx.table-of-contents.mark-entry	标记目录项
+docx.table-of-contents.mark-level-1	级别 1
+docx.table-of-contents.mark-level-2	级别 2
+docx.table-of-contents.mark-level-3	级别 3
+docx.table-of-contents.from-entries	由目录项生成目录
+docx.editing.select-text-mark-toc-entry	请在同一段落内选择要标记为目录项的文字
+docx.table-of-authorities.mark	标记引文
+docx.table-of-authorities.mark-category-1	案例
+docx.table-of-authorities.mark-category-2	法规
+docx.table-of-authorities.mark-category-3	其他引文
+docx.table-of-authorities.mark-category-4	规则
+docx.table-of-authorities.mark-category-5	论著
+docx.table-of-authorities.mark-category-6	条例
+docx.table-of-authorities	引文目录
+docx.table-of-authorities.update	更新引文目录
+docx.editing.select-text-mark-citation	请在同一段落内选择要标记为引文的文字
+_docx.toa-category-1	案例
+_docx.toa-category-2	法规
+_docx.toa-category-3	其他引文
+_docx.toa-category-4	规则
+_docx.toa-category-5	论著
+_docx.toa-category-6	条例
+_docx.toa-category-custom	类别
+_docx.toa-passim	各处
+_docx.no-toa-entries-found	未找到引文目录项。
+docx.outline.to-heading	将正文设为标题
+docx.outline.to-body	将标题设为正文
+docx.merge-panel.new-field-name	列名
+docx.merge-panel.go-to-number	编号
+docx.merge-panel.find-recipient-placeholder	用于查找收件人的文字
+docx.merge-panel.recipient-not-found	没有包含该文字的收件人
+docx.merge-panel.add-recipient	添加收件人
+docx.merge-panel.select-all	全选
+docx.merge-panel.select-none	全部清除
+docx.merge-panel.add-field	添加列
+docx.merge-panel.go-to	转到
+docx.merge-panel.find-recipient	查找
+docx.merge-panel.document-type	文档类型
+docx.merge-panel.type-letters	信函
+docx.merge-panel.type-email	电子邮件
+docx.merge-panel.type-envelopes	信封
+docx.merge-panel.type-labels	标签
+docx.merge-panel.type-directory	目录
+docx.merge-panel.type-normal	普通 Word 文档
+docx.merge-panel.envelope-setup	信封设置
+docx.merge-panel.apply-envelope	应用信封
+docx.merge-panel.sender-address	寄件人地址（可选）
+docx.merge-panel.label-setup	标签规格设置
+docx.merge-panel.create-labels	创建标签页
+docx.merge.match-fields	匹配域…
+docx.merge.auto-match-fields	自动匹配域
+docx.merge.clear-match-fields	清除域匹配
+docx.merge-panel.match-fields	匹配域…
+docx.merge-panel.auto-match	自动匹配
+docx.merge-panel.clear-match	清除
+docx.merge-panel.match-fields-guide	单击标准域可循环切换收件人列的对应关系
+docx.merge-panel.unmatched	（未匹配）
+docx.merge.print	打印合并的文档…
+docx.merge.envelopes	信封…
+docx.merge.labels	标签…
+docx.merge.select-recipients	选择收件人…
+docx.merge.insert-field	插入合并域
+docx.merge.preview	预览结果
+docx.merge.export-pdf	导出合并的 PDF…
+docx.merge-panel.print-range	打印范围
+docx.merge-panel.print-documents	打印文档…
+docx.merge-panel.export-pdf	导出合并的 PDF…
+docx.merge-panel.range-all	全部
+docx.merge-panel.range-current	当前收件人
+docx.merge-panel.range-from-to	从 - 到
+docx.merge-panel.print-from	从
+docx.merge-panel.print-to	到
+docx.merge.printed-count	已打印 {n} 份合并文档
+docx.merge.exported-pdf-count	已将 {n} 份合并文档导出为 PDF
+docx.merge.print-failed	打印合并文档失败：{error}
+docx.merge.pdf-failed	导出合并的 PDF 失败：{error}
+docx.merge.printing	正在处理合并文档…
+docx.section.chapter	页码中包含章节号
+docx.section.chapter-none	不包含
+docx.section.chapter-level-1	标题 1 的编号
+docx.section.chapter-level-2	标题 2 的编号
+docx.section.chapter-level-3	标题 3 的编号
+docx.section.chapter-sep-hyphen	分隔符：连字符 (-)
+docx.section.chapter-sep-period	分隔符：句点 (.)
+docx.section.chapter-sep-colon	分隔符：冒号 (:)
+docx.section.chapter-sep-emdash	分隔符：长破折号
+docx.section.chapter-sep-endash	分隔符：短破折号
+docx.view.dark-page	深色模式（页面）
+docx.notes.separator-footnote	脚注分隔符
+docx.notes.separator-endnote	尾注分隔符
+docx.notes.separator-standard	短线
+docx.notes.separator-full	贯穿正文的线
+docx.notes.separator-none	无
+docx.language.no-proof	不检查拼写
+docx.bullet.picture	图片项目符号…
+docx.text-box-panel.line-style	线条样式
+docx.text-box-panel.line-solid	实线
+docx.text-box-panel.line-dash	虚线
+docx.text-box-panel.line-dot	点线
+docx.text-box-panel.line-dash-dot	点划线
+docx.text-box-panel.gradient	渐变
+docx.text-box-panel.shadow	阴影
+docx.text-box-panel.glow	发光
+docx.text-box-panel.soft-edge	柔化边缘
+docx.text-box-panel.reflection	映像
+docx.footnote.next	下一条脚注
+docx.footnote.previous	上一条脚注
+docx.notes.show	显示注释
+docx.comments.next	下一条批注
+docx.comments.previous	上一条批注
+docx.blank-page	空白页
+docx.picture.reset	重置图片
+docx.text-box-panel.shape-styles	形状样式
+docx.cover	封面
+docx.cover.1	简单
+docx.cover.2	条带
+docx.cover.3	现代
+docx.cover.title-placeholder	文档标题
+docx.cover.inserted	已插入封面。
+docx.picture.compress	压缩图片…
+docx.compress.title	压缩图片
+docx.compress.options	压缩选项
+docx.compress.apply-only-selected	仅应用于此图片
+docx.compress.delete-cropped	删除图片的裁剪区域
+docx.compress.resolution	分辨率
+docx.compress.hd-330-ppi	高清 (330 ppi)
+docx.compress.print-220-ppi	打印 (220 ppi)
+docx.compress.web-150-ppi	网页（150 ppi）
+docx.compress.email-96-ppi	电子邮件 (96 ppi)
+docx.compress.no-smaller	没有可缩小的图片
+docx.compress.compressed-n	已压缩 {n} 张图片（{before} KB → {after} KB）
+docx.options.image-quality	图像大小和质量…
+docx.options.image-quality.heading	图像大小和质量
+docx.options.image.do-not-compress	不压缩文件中的图像
+docx.options.image.discard-cropped	放弃编辑数据
+docx.options.image.default-resolution	默认分辨率
+docx.options.image.res-high-fidelity	高保真
+docx.options.image.res-hd	高清 (330 ppi)
+docx.options.image.res-print	打印 (220 ppi)
+docx.options.image.res-web	网页（150 ppi）
+docx.options.image.res-email	电子邮件 (96 ppi)
+docx.options.autorecover	自动恢复和保存选项…
+docx.options.autorecover.interval	自动恢复信息保存间隔
+docx.options.save-frequency.default	默认间隔（使用应用设置）
+docx.options.save-frequency.5min	每 5 分钟
+docx.options.save-frequency.10min	每 10 分钟
+docx.options.save-frequency.15min	每 15 分钟
+docx.options.save-frequency.20min	每 20 分钟
+docx.options.save-frequency.30min	每 30 分钟
+docx.options.save-frequency.off	对此文档禁用自动恢复
+docx.options.autorecover.disable-doc	仅对此文档禁用自动恢复
+docx.options.font-embedding	在文件中嵌入字体…
+docx.options.font.embed	在文件中嵌入字体
+docx.options.font.save-subset	仅嵌入文档中使用的字符（适合减小文件大小）
+docx.options.font.embed-system	不嵌入常用系统字体
+docx.options.compatibility	兼容性选项…
+docx.options.compat.mode	按如下版本创建的方式排版此文档
+docx.options.compat.mode-word2013	Microsoft Word 2013-2021 / 365（模式 15）
+docx.options.compat.mode-word2010	Microsoft Word 2010（模式 14）
+docx.options.compat.mode-word2007	Microsoft Word 2007（模式 12）
+docx.options.compat.mode-word2003	Microsoft Word 2003（模式 11）
+docx.options.compat.use-fe-layout	使用东亚换行规则
+docx.options.compat.shift-return	不扩展以 SHIFT-RETURN 结尾的行上的字符间距
+docx.drop-cap	首字下沉
+docx.drop-cap.none	无
+docx.drop-cap.drop	下沉
+docx.drop-cap.margin	悬挂
+docx.drop-cap.lines	下沉行数
+docx.drop-cap.lines.2	2 行
+docx.drop-cap.lines.3	3 行
+docx.drop-cap.lines.4	4 行
+docx.drop-cap.lines.5	5 行
+docx.drop-cap.distance	距正文
+docx.drop-cap.distance.0	0 pt
+docx.drop-cap.distance.3	3 pt
+docx.drop-cap.distance.6	6 pt
+docx.drop-cap.distance.12	12 pt
+docx.shape.align-text	对齐文本
+docx.shape.align-text.top	顶端对齐
+docx.shape.align-text.middle	中部对齐
+docx.shape.align-text.bottom	底端对齐
+docx.design.effects	效果
+docx.design.effects.applied	已将主题效果更改为“{name}”
+docx.design.effects.office	Office（标准）
+docx.design.effects.office_2007_2010	Office 2007 - 2010
+docx.design.effects.metro	Metro
+docx.design.effects.aspect	Aspect
+docx.design.effects.apex	Apex
+docx.design.effects.slate	Slate
+docx.design.effects.median	Median
+docx.design.effects.glossy	光泽
+docx.design.effects.bubbles	气泡
+docx.design.effects.shadow	阴影
+docx.merge.check-errors	检查错误
+docx.merge-panel.check-errors	检查错误
+docx.merge-panel.error-check.no-recipients	未加载收件人列表。
+docx.merge-panel.error-check.no-fields	文档中未找到合并域。
+docx.merge-panel.error-check.missing-fields	收件人列表中未找到以下域：{fields}
+docx.merge-panel.error-check.empty-records	发现 {count} 条空记录。
+docx.merge-panel.error-check.passed	未发现邮件合并错误（{count} 条记录，{field_count} 个域）。
+docx.picture.artistic-effects	艺术效果
+docx.picture.artistic-effects.applied	已应用艺术效果。
+docx.picture.artistic-effects.none	无
+docx.picture.artistic-effects.marker	记号笔
+docx.picture.artistic-effects.pencil-grayscale	铅笔灰度
+docx.picture.artistic-effects.chalk-sketch	粉笔素描
+docx.picture.artistic-effects.blur	模糊
+docx.picture.artistic-effects.glass	玻璃
+docx.picture.artistic-effects.paint-strokes	画笔
+docx.picture.artistic-effects.cutout	剪切
+docx.picture.artistic-effects.mosaic-bubbles	马赛克气泡
+docx.picture.artistic-effects.glow-edges	发光边缘
+docx.picture.styles	图片样式
+docx.picture.styles.applied	已应用图片样式。
+docx.picture.styles.simple-white	简单框架，白色
+docx.picture.styles.simple-black	简单框架，黑色
+docx.picture.styles.thick-black	粗框架，黑色
+docx.picture.styles.round-rect	圆角矩形
+docx.picture.styles.ellipse	椭圆
+docx.picture.styles.soft-edge	柔化边缘框架
+docx.picture.styles.drop-shadow	投影框架
+docx.picture.styles.reflection	映像框架
+docx.picture.effects	图片效果
+docx.picture.effects.applied	已应用图片效果。
+docx.picture.effects.shadow	阴影
+docx.picture.effects.shadow.none	无
+docx.picture.effects.shadow.outer	外部
+docx.picture.effects.shadow.inner	内部
+docx.picture.effects.reflection	映像
+docx.picture.effects.reflection.none	无
+docx.picture.effects.reflection.tight	紧密映像
+docx.picture.effects.reflection.half	半映像
+docx.picture.effects.glow	发光
+docx.picture.effects.glow.none	无
+docx.picture.effects.glow.blue	蓝色
+docx.picture.effects.glow.orange	橙色
+docx.picture.effects.glow.yellow	黄色
+docx.picture.effects.soft-edge	柔化边缘
+docx.picture.effects.soft-edge.none	无
+docx.picture.effects.soft-edge.1pt	1 pt
+docx.picture.effects.soft-edge.2_5pt	2.5 pt
+docx.picture.effects.soft-edge.5pt	5 pt
+docx.picture.effects.soft-edge.10pt	10 pt
+docx.picture.effects.soft-edge.25pt	25 pt
+docx.picture.effects.soft-edge.50pt	50 pt
+docx.picture.remove-background	删除背景（透明色）
+docx.picture.remove-background.applied	已为图片设置透明背景色。
+docx.picture.remove-background.reset	已重置图片的透明背景色。
+docx.shape.edit-shape	编辑形状
+docx.shape.edit-shape.applied	已更改形状几何。
+docx.shape.edit-shape.change-shape	更改形状
+docx.shape.edit-shape.rect	矩形
+docx.shape.edit-shape.round-rect	圆角矩形
+docx.shape.edit-shape.ellipse	椭圆
+docx.shape.edit-shape.triangle	等腰三角形
+docx.shape.edit-shape.diamond	菱形
+docx.shape.edit-shape.right-arrow	右箭头
+docx.shape.edit-shape.heart	心形
+docx.shape.edit-shape.star5	五角星
+docx.shape.edit-shape.callout	圆角矩形标注
+docx.shape.edit-shape.edit-points	编辑顶点
+docx.shape.edit-shape.points-on	已开始编辑形状顶点。
+docx.shape.edit-shape.points-off	已结束编辑形状顶点。
+docx.shape.wordart-styles	艺术字样式
+docx.shape.wordart-styles.applied	已应用艺术字样式。
+docx.shape.wordart-styles.style1	填充：黑色，文字 1
+docx.shape.wordart-styles.style2	填充：蓝色，着色 1，阴影
+docx.shape.wordart-styles.style3	填充：橙色，着色 2，轮廓
+docx.shape.wordart-styles.style4	填充：紫色，映像
+docx.shape.wordart-styles.style5	填充：金色，着色 4，加粗
+docx.shape.text-effects	文字效果
+docx.shape.text-effects.applied	已应用文字效果。
+docx.shape.text-effects.fill	文本填充
+docx.shape.text-effects.fill.black	黑色
+docx.shape.text-effects.fill.blue	蓝色
+docx.shape.text-effects.fill.orange	橙色
+docx.shape.text-effects.fill.red	红色
+docx.shape.text-effects.fill.green	绿色
+docx.shape.text-effects.fill.white	白色
+docx.shape.text-effects.outline	文本轮廓
+docx.shape.text-effects.outline.none	无轮廓
+docx.shape.text-effects.outline.black	黑色
+docx.shape.text-effects.outline.blue	蓝色
+docx.shape.text-effects.outline.orange	橙色
+docx.shape.text-effects.shadow	阴影
+docx.shape.text-effects.shadow.none	无
+docx.shape.text-effects.shadow.outer	外部
+docx.shape.text-effects.shadow.inner	内部
+docx.shape.text-effects.reflection	映像
+docx.shape.text-effects.glow	发光
+docx.reference.insert-citation	插入引文
+docx.reference.bibliography	参考书目
+docx.reference.bibliography.update	更新参考书目
+docx.reference.citation.inserted	已插入引文“{tag}”。
+docx.reference.bibliography.inserted	已插入参考书目（{count} 项）。
+docx.reference.bibliography.updated	已更新参考书目（{count} 项）。
+docx.reference.bibliography.heading	参考书目
+docx.reference.bibliography.no-citations	当前文档中没有源。
+docx.reference.citation.default-tag	源
+docx.quick-parts	文档部件
+docx.quick-parts.panel	文档部件面板...
+docx.quick-parts.autotext	自动图文集
+docx.quick-parts.prop	文档属性
+docx.quick-parts.prop.title	标题
+docx.quick-parts.prop.author	作者
+docx.quick-parts.prop.subject	主题
+docx.quick-parts.prop.company	公司
+docx.quick-parts.prop.comments	备注
+docx.quick-parts.prop.createdate	创建日期
+docx.quick-parts.prop.savedate	保存日期
+docx.quick-parts.prop.page	页码
+docx.quick-parts.prop.numpages	总页数
+docx.quick-parts.prop.filename	文件名
+docx.quick-parts.field	域...
+docx.quick-parts.organizer	构建基块管理器...
+docx.quick-parts.author	作者
+docx.quick-parts.title	标题
+docx.quick-parts.subject	主题
+docx.quick-parts.createdate	创建日期
+docx.quick-parts.filename	文件名
+docx.quick-parts.numpages	页数
+docx.quick-parts.save-selection	将所选内容保存到文档部件库...
+docx.quick-parts.building-blocks	构建基块和自动图文集
+docx.quick-parts.name	名称
+docx.quick-parts.gallery	库
+docx.quick-parts.category	类别
+docx.quick-parts.description	说明
+docx.quick-parts.content	内容
+docx.quick-parts.scope	保存位置
+docx.quick-parts.options	选项
+docx.quick-parts.save	保存
+docx.quick-parts.cancel	取消
+docx.quick-parts.insert	插入
+docx.quick-parts.delete	删除
+docx.quick-parts.filter-placeholder	搜索构建基块...
+docx.quick-parts.no-blocks	没有已注册的构建基块
+docx.math.panel	公式面板...
+docx.math.builtin	内置公式
+docx.math.builtin.quadratic	二次公式
+docx.math.builtin.binomial	二项式定理
+docx.math.builtin.circle-area	圆的面积
+docx.math.builtin.pythagorean	勾股定理
+docx.math.builtin.fourier	傅里叶级数
+docx.math.builtin.taylor	泰勒展开式
+docx.math.structures	结构
+docx.math.convert	转换
+docx.math.struct.fraction	分数
+docx.math.struct.script	上下标
+docx.math.struct.radical	根式
+docx.math.struct.integral	积分
+docx.math.struct.large-op	大型运算符
+docx.math.struct.brackets	括号
+docx.math.struct.function	函数
+docx.math.struct.accent	标音符号
+docx.math.struct.limit	极限和对数
+docx.math.struct.matrix	矩阵
+docx.math.convert.professional	专业型（二维）
+docx.math.convert.linear	线性（一维）
+docx.math.convert.display	显示
+docx.math.convert.inline	内嵌
+docx.math.mode.unicodemath	UnicodeMath
+docx.math.mode.latex	LaTeX
+docx.math.mode.display	显示
+docx.math.insert	插入公式
+docx.math.error.empty	请输入数学表达式。
+docx.math.error.invalid	数学表达式无效。
+docx.math.title	公式
+docx.math.hint	输入公式（UnicodeMath 或 LaTeX）
+docx.math.format-label	输入格式
+docx.math.layout-label	版式
+docx.quick-parts.doc-property	文档属性
+docx.quick-parts.custom-field	自定义域代码
+docx.math.inline	内嵌
+docx.math.display	显示
+docx.insert.icon	图标…
+docx.insert.smartart	SmartArt
+docx.insert.wordart	艺术字
+docx.insert.wordart-styles	艺术字样式
+docx.wordart.style1	样式 1
+docx.wordart.style2	样式 2
+docx.wordart.style3	样式 3
+docx.wordart.style4	样式 4
+docx.wordart.style5	样式 5
+docx.wordart.style6	样式 6
+_docx.smartart-step-1	步骤 1
+_docx.smartart-step-2	步骤 2
+_docx.smartart-step-3	步骤 3
+_docx.smartart-item-1	项目 1
+_docx.smartart-item-2	项目 2
+_docx.smartart-item-3	项目 3
+_docx.smartart-phase-1	阶段 1
+_docx.smartart-phase-2	阶段 2
+_docx.smartart-phase-3	阶段 3
+_docx.smartart-leader	负责人
+_docx.smartart-manager	经理
+_docx.smartart-member	成员
+_docx.smartart-elem-a	元素 A
+_docx.smartart-elem-b	元素 B
+_docx.smartart-quad-1	象限 1
+_docx.smartart-quad-2	象限 2
+_docx.smartart-quad-3	象限 3
+_docx.smartart-quad-4	象限 4
+_docx.smartart-top	顶部
+_docx.smartart-middle	中部
+_docx.smartart-base	底部
+docx.insert.icon-categories	按类别浏览图标…
+docx.inspect-document	检查文档…
+docx.inspect-panel.title	文档检查器
+docx.inspect-panel.inspect-hint	检查文档中的个人信息和隐藏内容，并将其删除。
+docx.inspect-panel.document-properties	文档属性和个人信息
+docx.inspect-panel.removed-properties	已删除文档属性和个人信息
+docx.inspect-panel.no-properties	未发现文档属性或个人信息
+docx.inspect-panel.comments	批注
+docx.inspect-panel.removed-comments	已删除所有批注
+docx.inspect-panel.no-comments	未发现批注
+docx.inspect-panel.revisions	修订和痕迹
+docx.inspect-panel.removed-revisions	已接受所有修订
+docx.inspect-panel.no-revisions	未发现修订
+docx.inspect-panel.headers-footers	页眉和页脚
+docx.inspect-panel.removed-headers-footers	已删除所有页眉和页脚
+docx.inspect-panel.no-headers-footers	未发现页眉或页脚
+docx.inspect-panel.hidden-text	隐藏文字
+docx.inspect-panel.removed-hidden-text	已删除所有隐藏文字
+docx.inspect-panel.no-hidden-text	未发现隐藏文字
+docx.inspect.remove-all	全部删除
+docx.inspect-panel.reinspect	重新检查
+docx.inspect-panel.reinspection-complete	重新检查完成
+docx.compat.title	兼容性检查器
+docx.compat.summary-hint	检查在早期版本的 Word 中可能丢失或降级的功能
+docx.compat.recheck	重新检查
+docx.compat.no-issues	未发现兼容性问题
+docx.compat.clean-desc	此文档与早期版本的 Word 完全兼容。
+docx.compat.significant-loss	功能严重丢失
+docx.compat.minor-loss	保真度轻微下降
+docx.compat.jump	转到
+docx.compat.math-title	公式 (OMML)
+docx.compat.math-desc	公式将转换为图像，在 Office 2007 之前的 Word 版本中无法编辑。
+docx.compat.smartart-title	SmartArt 图形
+docx.compat.smartart-desc	SmartArt 图形将转换为单个绘图对象，无法再编辑。
+docx.compat.content-control-title	内容控件
+docx.compat.content-control-desc	内容控件将转换为普通文字，其属性和保护将丢失。
+docx.compat.text-effects-title	高级字体效果和 OpenType 功能
+docx.compat.text-effects-desc	早期版本不支持 OpenType 功能和字体效果，将显示为普通文字。
+docx.compat.shape-effects-title	高级形状效果
+docx.compat.shape-effects-desc	形状的映像、柔化边缘和三维效果在早期版本中将被简化或删除。
+_docx.title-value	标题：{value}
+_docx.author-value	作者：{value}
+_docx.subject-value	主题：{value}
+_docx.keywords-value	关键词：{value}
+_docx.comments-value	备注：{value}
+_docx.category-value	类别：{value}
+_docx.manager-value	经理：{value}
+_docx.company-value	公司：{value}
+_docx.last-modified-by-value	最后修改者：{value}
+_docx.custom-properties-count	自定义属性 ({count})
+_docx.found-details	发现：{details}
+_docx.count-comments-found	发现 {count} 条批注
+_docx.count-revisions-found	发现 {count} 处修订
+_docx.count-headers-footers-found	发现 {count} 个页眉和页脚
+_docx.count-hidden-text-found	发现 {count} 段隐藏文字
+_docx.items	项
+_docx.para-item	段落 {para}
+docx.print-settings	打印设置…
+docx.print-panel.title	打印设置
+docx.print-panel.section.range	打印范围
+docx.print-panel.range.all	打印所有页
+docx.print-panel.range.current	打印当前页
+docx.print-panel.range.selection	打印所选内容
+docx.print-panel.range.custom	自定义范围
+docx.print-panel.custom-placeholder	例如 1-3, 5, s2, p1s2-p3s2
+docx.print-panel.custom-hint	输入页码和/或节号（例如 1-3, 5, s2, p1s2-p3s2）
+docx.print-panel.section.subset	页面选择
+docx.print-panel.subset.all	范围内的所有页
+docx.print-panel.subset.odd	仅打印奇数页
+docx.print-panel.subset.even	仅打印偶数页
+docx.print-panel.section.copies-duplex	份数和双面
+docx.print-panel.copies	份数
+docx.print-panel.collate	逐份打印 (1,2,3  1,2,3)
+docx.print-panel.duplex.one-sided	单面打印
+docx.print-panel.duplex.both-long	双面打印（长边翻转）
+docx.print-panel.duplex.both-short	双面打印（短边翻转）
+docx.print-panel.duplex.manual	手动双面打印
+docx.print-panel.section.nup	每张纸页数
+docx.print-panel.nup.1	每张 1 页
+docx.print-panel.nup.2	每张 2 页
+docx.print-panel.nup.4	每张 4 页
+docx.print-panel.nup.6	每张 6 页
+docx.print-panel.nup.8	每张 8 页
+docx.print-panel.nup.16	每张 16 页
+docx.print-panel.page-border	绘制页面边框
+docx.print-panel.section.options	打印选项
+docx.print-panel.summary	{pages} / {total} 页（{copies} 份）
+docx.print-panel.print	打印
+docx.print-panel.no-pages-selected	未选择要打印的页。
+docx.print-panel.invalid-range-token	页面指定无效：“{token}”
+docx.print-panel.section-not-found	未找到指定的节：“{section}”
+docx.print-panel.page-in-section-not-found	在第 {section} 节中未找到第 {page} 页
+docx.print-panel.page-out-of-range	指定的第 {page} 页超出范围（共 {total} 页）
+docx.reference.source-manager	源管理器…
+docx.source-manager.title	源管理器
+docx.source-manager.master-list	主列表
+docx.source-manager.current-list	当前列表
+docx.source-manager.copy-to-current	复制到文档
+docx.source-manager.copy-to-master	复制到主列表
+docx.source-manager.new	新建…
+docx.source-manager.edit	编辑…
+docx.source-manager.delete	删除
+docx.source-manager.insert-citation	插入引文
+docx.source-manager.preview-title	预览
+docx.source-manager.citation-preview	引文
+docx.source-manager.bib-preview	参考书目
+docx.source-manager.form.new-title	创建源
+docx.source-manager.form.edit-title	编辑源
+docx.source-manager.form.tag	标记名称
+docx.source-manager.form.type	源类型
+docx.source-manager.form.author	作者
+docx.source-manager.form.title	标题
+docx.source-manager.form.year	年份
+docx.source-manager.form.publisher	出版商
+docx.source-manager.form.city	城市
+docx.source-manager.form.url	URL
+docx.source-manager.form.save	保存
+docx.source-manager.filter-placeholder	搜索（标记、作者、标题）…
+docx.reference.source.type.book	图书
+docx.reference.source.type.book-section	图书章节
+docx.reference.source.type.journal-article	期刊文章
+docx.reference.source.type.report	报告
+docx.reference.source.type.website	网站
+docx.reference.source.type.proceedings	会议记录
+docx.reference.source.type.misc	其他
+docx.review.spelling-grammar	拼写和语法…
+docx.review.thesaurus	同义词库…
+docx.thesaurus.title	同义词库
+docx.thesaurus.search-placeholder	输入要搜索的词…
+docx.thesaurus.search-btn	搜索
+docx.thesaurus.insert	插入
+docx.thesaurus.insert-tooltip	用此同义词替换所选文字
+docx.thesaurus.copy-tooltip	复制到剪贴板
+docx.thesaurus.lookup-tooltip	查找此词的同义词
+docx.thesaurus.no-results	未找到“{word}”的同义词。
+docx.thesaurus.hint	请尝试用其他词或词的原形搜索。
+docx.thesaurus.empty-prompt	请在文档中选择一个词，或在上方输入要搜索的词。
+docx.thesaurus.no-selection-error	没有选定要替换的文字或词。
+docx.thesaurus.replaced-msg	已替换为“{word}”。
+docx.thesaurus.copied-msg	已将“{word}”复制到剪贴板。
+docx.view.immersive-reader	沉浸式阅读器
+docx.immersive.title	沉浸式阅读器
+docx.immersive.close	✕ 关闭沉浸式阅读器
+docx.immersive.column-width	列宽
+docx.immersive.width.very-narrow	很窄
+docx.immersive.width.narrow	窄
+docx.immersive.width.moderate	适中
+docx.immersive.width.wide	宽
+docx.immersive.page-color	页面颜色
+docx.immersive.color.none	无
+docx.immersive.color.sepia	褐色
+docx.immersive.color.inverse	反色
+docx.immersive.color.soft-yellow	柔和黄色
+docx.immersive.color.soft-blue	柔和蓝色
+docx.immersive.text-spacing	文字间距
+docx.immersive.syllables	音节
+docx.immersive.syllables-active	音节已启用
+docx.immersive.line-focus	行聚焦
+docx.immersive.focus.off	无
+docx.immersive.focus.one-line	1 行
+docx.immersive.focus.three-lines	3 行
+docx.immersive.focus.five-lines	5 行
+docx.immersive.focus.up	上一行
+docx.immersive.focus.down	下一行
+docx.view.mini-toolbar	浮动工具栏
+docx.mini.grow-font	增大字号
+docx.mini.shrink-font	减小字号
+docx.mini.bold	加粗
+docx.mini.italic	倾斜
+docx.mini.underline	下划线
+docx.mini.strikethrough	删除线
+docx.mini.highlight	文本突出显示颜色
+docx.mini.font-color	字体颜色
+docx.mini.bullet	项目符号
+docx.mini.numbered	编号
+docx.mini.format-painter	格式刷
+docx.view.screentips	屏幕提示
+docx.view.screentips.show-descriptions	在屏幕提示中显示功能说明
+docx.view.screentips.dont-show-descriptions	不在屏幕提示中显示功能说明
+docx.view.screentips.dont-show	不显示屏幕提示
+docx.tip.desc.bold	将文字加粗。
+docx.tip.desc.italic	将文字设为倾斜。
+docx.tip.desc.underline	为文字添加下划线。
+docx.tip.desc.strikethrough	在文字中间画一条线，将其划掉。
+docx.tip.desc.highlight	用鲜艳的颜色突出显示文字，使其更醒目。
+docx.tip.desc.font-color	更改文字的颜色。
+docx.edit.drag-select	拖放和选择选项
+docx.edit.drag-drop	允许拖放方式编辑文字
+docx.edit.select-word	选定时自动选定整个单词
+docx.file.repair	打开并修复文档…
+docx.repair.title	修复文档
+docx.repair.desc	自动修复已损坏的 Word 文档 (.docx) 的 XML 语法、缺失部件和文档结构。
+docx.repair.file-label	要修复的文档
+docx.repair.browse-btn	浏览…
+docx.repair.prompt-file	选择已损坏的 Word 文档
+docx.repair.mode-label	修复模式
+docx.repair.mode-repair	打开并修复（标准）
+docx.repair.mode-repair-desc	修复 XML 标记的平衡并重建缺失部件，同时保留格式。
+docx.repair.mode-recover-text	从任意文件中恢复文字
+docx.repair.mode-recover-text-desc	从任意已损坏的文件中提取并恢复所有可用的文字片段和段落。
+docx.repair.execute-btn	修复并打开
+docx.repair.success-msg	文档已成功修复并打开。
+docx.repair.error-no-file	请指定要修复的文件。
+docx.repair.error-not-found	未找到指定的文件。
+docx.repair.error-read	无法读取文件
+docx.repair.error-failed	修复失败
+docx.repair.close-btn	关闭
+docx.repair.show-report-btn	显示修复报告
+docx.repair.banner-default	已修复并打开损坏的文档。
+docx.repair.banner-tag	已修复
+docx.repair.banner-advice	请核对内容，并以新文件名保存。
+docx.repair.banner-close	关闭
+docx.template.attach	模板和加载项…
+docx.template.title	模板和加载项
+docx.template.desc	附加文档模板以自动更新样式。
+docx.template.current_status	当前模板
+docx.template.attached_file	已附加
+docx.template.normal_template	普通模板（默认）
+docx.template.path_label	模板路径 (.dotx, .dotm, .docx)
+docx.template.path_placeholder	输入文件路径
+docx.template.apply	附加
+docx.template.detach	分离
+docx.template.link_styles	自动更新文档样式
+docx.template.link_styles_desc	打开时从模板更新文档样式 (w:linkStyles)
+docx.template.update_now	立即更新样式
+docx.template.update_now_desc	立即从指定的模板文件导入最新样式
+docx.template.attached	模板已成功附加
+docx.template.detached	模板已成功分离
+docx.template.updated	样式已成功更新
+docx.template.no_path	请指定模板文件路径
+docx.template.close	关闭
+docx.list.define-style	定义新列表样式…
+docx.list.define-style.title	定义新列表样式
+docx.list.define-style.name	名称
+docx.list.define-style.name-placeholder	列表样式名称
+docx.list.define-style.level	要修改的级别
+docx.list.define-style.format	此级别的编号样式
+docx.list.define-style.prefix	前缀
+docx.list.define-style.suffix-text	后缀
+docx.list.define-style.start-at	起始于
+docx.list.define-style.align	对齐方式
+docx.list.define-style.follow-number	编号之后
+docx.list.define-style.indent-left	左缩进
+docx.list.define-style.indent-hanging	悬挂缩进
+docx.list.define-style.add	添加
+docx.list.define-style.cancel	取消
+docx.list.styles	列表样式
+docx.list.styles.empty	（无列表样式）
+docx.align.left	靠左
+docx.align.center	居中
+docx.align.right	靠右
+docx.file.convert	转换兼容模式
+docx.file.convert.done	已将文档转换为最新格式（Word 2013-2024）
+docx.infobar.compat.title	[兼容模式]
+docx.infobar.compat.message	此文档处于兼容模式。请转换为当前格式以使用所有新功能。
+docx.infobar.compat.convert	转换为最新格式
+docx.compat.current-mode	当前文档格式
+docx.design.themes	主题
+docx.design.themes.office	Office
+docx.design.themes.office_2013_2022	Office 2013 - 2022
+docx.design.themes.office_2007_2010	Office 2007 - 2010
+docx.design.themes.facet	切面
+docx.design.themes.gallery	画廊
+docx.design.themes.integral	积分
+docx.design.themes.ion	离子
+docx.design.themes.organic	有机
+docx.design.themes.retrospect	回顾
+docx.design.themes.slice	切片
+docx.design.themes.customize	编辑主题颜色和字体…
+docx.design.themes.applied	已应用“{name}”主题
+docx.design.theme-colors	颜色
+docx.design.theme-colors.office	Office
+docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
+docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
+docx.design.theme-colors.grayscale	灰度
+docx.design.theme-colors.blue_warm	暖蓝色
+docx.design.theme-colors.blue	蓝色
+docx.design.theme-colors.blue_green	蓝绿色
+docx.design.theme-colors.green	绿色
+docx.design.theme-colors.orange	橙色
+docx.design.theme-colors.red_orange	橙红色
+docx.design.theme-colors.violet	紫罗兰色
+docx.design.theme-colors.aspect	Aspect
+docx.design.theme-colors.median	Median
+docx.design.theme-colors.customize	自定义颜色…
+docx.design.theme-colors.applied	已应用“{name}”主题颜色
+docx.design.theme-colors.custom-applied	已应用自定义主题颜色和字体
+docx.picture.edit-wrap-points	编辑环绕顶点
+docx.picture.wrap-points.rect	矩形
+docx.picture.wrap-points.diamond	菱形
+docx.picture.wrap-points.octagon	八边形
+docx.picture.wrap-points.inset	内缩
+docx.picture.wrap-points.reset	重置环绕顶点
+docx.picture.wrap-points.add-vertex	添加顶点
+docx.master-doc	主控文档
+docx.master-doc.panel	主控文档和子文档…
+docx.master-doc.title	主控文档和子文档
+docx.master-doc.target-label	子文档文件路径 (.docx)
+docx.master-doc.insert	插入子文档
+docx.master-doc.create-from-heading	由标题创建子文档
+docx.master-doc.toggle-expand	展开/折叠子文档
+docx.master-doc.lock	锁定子文档
+docx.master-doc.unlink	取消链接子文档（合并到主控文档）
+docx.master-doc.merge	合并相邻子文档
+docx.master-doc.split	拆分子文档
+docx.master-doc.empty	（无子文档）
+docx.master-doc.collapsed-tag	[已折叠]
+docx.ink	绘图（墨迹）
+docx.ink.panel	墨迹批注和绘图工具…
+docx.ink.title	绘图（墨迹）
+docx.ink.tools	绘图工具
+docx.ink.pen	笔
+docx.ink.pencil	铅笔
+docx.ink.highlighter	荧光笔
+docx.ink.eraser	橡皮擦
+docx.ink.lasso	套索选择
+docx.ink.draw-with-mouse	使用触控/鼠标绘图
+docx.ink.ink-to-shape	墨迹转形状（自动）
+docx.ink.convert-now	将所选墨迹转换为形状
+docx.ink.ink-editor	墨迹编辑器（手势）
+docx.ink.thickness	粗细
+docx.ink.color	笔颜色
+docx.ink.effects	墨迹效果
+docx.ink.effect.none	纯色
+docx.ink.effect.rainbow	彩虹
+docx.ink.effect.galaxy	银河
+docx.ink.effect.lava	熔岩
+docx.ink.effect.ocean	海洋
+docx.ink.effect.rosegold	玫瑰金
+docx.ink.effect.gold	金色
+docx.ink.effect.silver	银色
+docx.ink.effect.bronze	青铜色
+docx.ink.actions	所选墨迹操作
+docx.ink.select-all	选择所有墨迹
+docx.ink.erase-selected	擦除所选墨迹
+docx.ink.erase-all	擦除所有墨迹
+docx.ink.status.drawn	已添加墨迹笔画
+docx.ink.status.converted-shape	已将墨迹转换为形状
+docx.ink.status.erased	已擦除墨迹
+docx.ink.status.selected-count	已选择 {count} 条墨迹笔画
+docx.ink.status.gesture-delete	手势：通过删除线删除了文字
+docx.ink.status.gesture-select	手势：通过画圈选择了文字
+docx.ink.status.gesture-highlight	手势：突出显示了文字
+docx.ink.status.gesture-space	手势：插入了空格
+docx.file.convert-format	转换并导出文档格式…
+docx.convert.title	转换文档格式
+docx.convert.desc	导出为 Word 97-2003 (.doc)、RTF、纯文本、HTML 或 OpenDocument (.odt)，或从这些格式及 PDF 导入。
+docx.convert.format.doc	Word 97-2003 文档 (.doc)
+docx.convert.format.rtf	富文本格式 (.rtf)
+docx.convert.format.txt	纯文本 (.txt)
+docx.convert.format.html	网页 (.html)
+docx.convert.format.odt	OpenDocument 文本 (.odt)
+docx.convert.format.md	Markdown 文档 (.md)
+docx.convert.export-title	导出为其他格式
+docx.convert.export-path	输出文件路径
+docx.convert.export-btn	导出
+docx.convert.import-title	从外部格式或 PDF 导入并转换
+docx.convert.import-desc	源文件路径 (.doc / .rtf / .txt / .html / .odt / .pdf)
+docx.convert.import-btn	转换并打开
+docx.convert.exported	已导出文档
+docx.convert.imported	已导入并转换文档
+docx.convert.error-no-path	请输入文件路径
+docx.convert.close	关闭
+docx.screen-reader	屏幕阅读器导航…
+docx.screen-reader.title	屏幕阅读器导航
+docx.screen-reader.current	当前插入点播报
+docx.screen-reader.prev	上一个地标
+docx.screen-reader.next	下一个地标
+docx.screen-reader.filter.all	全部
+docx.screen-reader.filter.headings	标题
+docx.screen-reader.filter.tables	表格
+docx.screen-reader.filter.graphics	图形
+docx.screen-reader.filter.links	链接
+docx.screen-reader.filter.lists	列表
+docx.screen-reader.filter.comments	批注
+docx.screen-reader.filter.footnotes	脚注
+docx.screen-reader.filter.fields	域
+docx.read-aloud	朗读…
+docx.read-aloud.title	朗读
+docx.read-aloud.speaking	当前朗读的段落
+docx.read-aloud.prev	上一个
+docx.read-aloud.next	下一个
+docx.read-aloud.play	播放
+docx.read-aloud.pause	暂停
+docx.read-aloud.speed	朗读速度
+docx.read-aloud.voice	语音选择
+docx.read-aloud.voice.default	系统默认语音
+docx.read-aloud.voice.kyoko	Kyoko（日语，女声）
+docx.read-aloud.voice.otoya	Otoya（日语，男声）
+docx.read-aloud.voice.samantha	Samantha（英语，女声）
+docx.read-aloud.voice.alex	Alex（英语，男声）
+docx.quick-parts.gallery.quick-parts	文档部件
+docx.quick-parts.gallery.auto-text	自动图文集
+docx.quick-parts.gallery.custom	自定义
+docx.quick-parts.option.content-only	仅插入内容
+docx.quick-parts.option.paragraph	在单独的段落中插入内容
+docx.quick-parts.option.page	在单独的页面中插入内容
+docx.quick-parts.scope.global	所有文档
+docx.quick-parts.scope.document	此文档
+docx.quick-parts.default-category	常规
+docx.quick-parts.default-name	新建构建基块
+docx.quick-parts.name-required	请输入名称。
+docx.quick-parts.registered	已保存构建基块“{name}”。
+docx.quick-parts.inserted	已插入构建基块“{name}”。
+docx.quick-parts.deleted	已删除构建基块“{name}”。
+docx.quick-parts.save-title	新建构建基块
+docx.quick-parts.field.page	PAGE（页码）
+docx.quick-parts.field.numpages	NUMPAGES（总页数）
+docx.quick-parts.field.filename	FILENAME（文件名）
+docx.quick-parts.field.autotext	AUTOTEXT（自动图文集）
+docx.quick-parts.field.date	DATE（今天的日期）
+docx.quick-parts.field.time	TIME（当前时间）
+docx.source-manager.added-current	已将“{tag}”添加到当前文档。
+docx.source-manager.saved-master	已将“{tag}”保存到主列表。
+docx.source-manager.deleted-master	已从主列表中删除“{tag}”。
+docx.source-manager.deleted-current	已从当前文档中删除“{tag}”。
+docx.source-manager.tag-placeholder	标记（例如 Smith2024）
+docx.source-manager.author-placeholder	作者（例如 John Smith）
+docx.source-manager.title-placeholder	标题
+docx.source-manager.year-placeholder	年份（例如 2024）
+docx.source-manager.publisher-placeholder	出版商
+docx.source-manager.city-placeholder	城市（例如 东京）
+docx.source-manager.tag-required	请输入标记名称。
+docx.source-manager.saved-master2	已将“{tag}”保存到主列表。
+docx.source-manager.saved-current	已将“{tag}”保存到当前文档。
+docx.source-manager.citation-inserted	已插入引文“{tag}”。
+docx.list-style.default-name	自定义列表
+docx.print-panel.range.no-selection	无选定内容
+docx.print-panel.pages-of-total	共 {total} 页
+docx.template.parse-error	解析错误：{error}
+docx.template.no-word-data	模板中没有 Word 文档数据。
+docx.template.no-document	没有打开的文档。
+docx.template.updated-count	{title} ({n})
+docx.view.view-mode	视图模式
+docx.color-panel.text-color	字体颜色
+
+docx.ruler.horizontal	水平标尺
+docx.compress.target	目标
+docx.compress.entire-file	整个文件
+docx.compress.selected-picture	所选图片
+docx.paragraph-panel.line-type	行距类型
+docx.tab-panel.registered-stops	已设置的制表位
+docx.tab-panel.no-stops	输入位置并选择“设置”即可添加制表位
+color.editor.palette	调色板
+color.editor.current	当前颜色
+color.editor.previous	上一种颜色
+color.editor.hue	色调
+color.editor.saturation	饱和度
+color.editor.brightness	亮度
+color.editor.red	红色
+color.editor.green	绿色
+color.editor.blue	蓝色
+
+docx.tab-panel.operation-help	“设置”会同时登记位置、对齐方式和前导符，并替换同一位置的现有制表位。选择一行并单击“清除”可将其删除。“应用”会将列表提交到文档。
+merge.flow.title	创建合并文档
+merge.flow.recipients	收件人
+merge.flow.compose	编写
+merge.flow.preview	预览
+merge.flow.output	输出
+merge.flow.start-title	准备收件人
+merge.flow.start-help	为列表中的每位收件人创建个性化文档。
+merge.flow.load	加载收件人文件…
+merge.flow.formats	格式：XLSX、CSV、TSV、XLS、XLSM
+merge.flow.equation	收件人列表 + 此文档 → 个性化信函
+merge.flow.edit-recipients	编辑收件人…
+merge.flow.count	已选 {n} / 共 {total}
+merge.flow.target-count	已选择 {n} 位收件人
+merge.flow.new-list	创建收件人列表…
+merge.flow.name	姓名
+merge.flow.company	公司
+merge.flow.address	地址
+merge.flow.compose-title	在文档中插入域
+merge.flow.compose-help	请在文档中单击插入点，然后在下方选择域。
+merge.flow.advanced	地址、问候语和条件
+merge.flow.condition	插入条件文字…
+merge.flow.preview-title	查看结果
+merge.flow.preview-help	切换收件人以查看个性化文档。
+merge.flow.fields	域
+merge.flow.result	结果
+merge.flow.output-title	创建或打印
+merge.flow.output-help	请选择输出方式，然后设置要包含的收件人。
+merge.flow.document	创建文档
+merge.flow.pdf	另存为 PDF
+merge.flow.print	打印
+merge.flow.back	返回
+merge.flow.next-compose	编写
+merge.flow.next-preview	查看
+merge.flow.next-output	输出
+merge.flow.settings	输出设置
+merge.flow.recipient-help	已勾选的收件人将被包含。拖动三条线手柄可重新排序。
+merge.flow.filter	筛选收件人…
+merge.flow.columns	编辑列…
+merge.flow.confirm-recipients	确定
+merge.flow.import-title	查看收件人文件
+merge.flow.import-help	请检查工作表和标题行。预览显示前五条记录。
+merge.flow.sheet	要导入的工作表
+merge.flow.header	将第一行用作列名
+merge.flow.import-confirm	导入
+merge.flow.columns-help	添加或删除列。已插入文档的域保持不变。
+merge.flow.recipient-draft	确认收件人列表后，更改才会提交。
+merge.flow.filter-help	使用“列=值”进行精确匹配，使用“列~值”进行部分匹配。留空则清除。
+merge.flow.condition-help	根据域的值插入不同的文字。
+merge.flow.condition-field	要测试的域
+merge.flow.equals	当值等于
+merge.flow.yes	匹配时的文字
+merge.flow.no	不匹配时的文字
+merge.flow.kind-help	请选择文档类型。信封和标签还会更改文档版式。
+merge.flow.combine	文档分组
+merge.flow.one-file	合并为一个文件
+merge.flow.separate-file	为每位收件人创建一个文件
+merge.flow.output-location	请在下一个对话框中选择保存位置或打印机。
+merge.flow.column-number	第 {n} 列
+merge.flow.data	数据
+merge.flow.unsupported	请选择 XLSX、CSV、TSV、XLS 或 XLSM 收件人文件。
+merge.flow.invalid-data	列名必须唯一且不能为空，并且至少有一位收件人。
+merge.flow.filter-simple-help	请选择域和比较方式，然后输入值。留空则清除。
+merge.flow.contains	包含
+merge.flow.exact	等于
+merge.flow.filter-value	要匹配的值
+merge.review.fields-list	要插入的合并域
+merge.review.row-number	收件人 {n}
+merge.review.no-issues	未发现合并域问题。
+merge.review.issue-count	{n} 项需要检查
+merge.review.empty-field	{name}：{field} 为空
+merge.review.missing-field	收件人列表中缺少域“{field}”
+merge.review.more-issues	仍有更多空域。请检查收件人列表。
+merge.review.continue-empty	带空域输出
+merge.review.fix-missing	请选择一项以检查文档，并更正域或收件人列表。
+merge.review.actual-output	本次输出：{n} 位收件人
+merge.review.more-recipients	另有 {n} 位
+merge.review.invalid-range	请在所选收件人列表范围内输入有效的起止位置。
+merge.review.output-range	要输出的收件人（目标列表中的位置）
+merge.review.current-recipient	当前收件人：{name}
+merge.review.all-view	显示全部
+merge.review.targets-view	仅显示目标
+merge.review.filtered-out	已被筛选排除
+merge.review.included	已包含
+merge.review.excluded	已排除
+merge.review.target	目标
+merge.review.edit-row	编辑此收件人
+merge.review.delete-row	删除此收件人
+merge.review.move-up	上移收件人
+merge.review.move-down	下移收件人
+merge.review.drag-row	拖动以重新排序收件人
+merge.review.recipient-help	已勾选的收件人将被输出。清除筛选可恢复因其条件而被排除的收件人。
+merge.review.recipients-title	编辑收件人列表
+merge.review.clear-filter	清除筛选
+merge.review.list-counts	显示 {shown} · 目标 {target} · 共 {total}
+merge.review.select-visible	包含显示的收件人
+merge.review.clear-visible	排除显示的目标
+merge.review.header-row	将导入范围的第一行用作标题
+merge.review.import-advanced	更改范围和标题…
+merge.review.import-range-help	行和列使用从 1 开始的源位置。应用范围以更新预览。
+merge.review.start-row	起始行
+merge.review.end-row	结束行
+merge.review.start-column	起始列
+merge.review.end-column	结束列
+merge.review.apply-range	应用范围
+merge.review.rename-headers	编辑标题名称
+merge.review.invalid-headers	请更正空的或重复的标题名称。
+merge.review.invalid-import-range	请在文件范围内输入有效的行和列范围。
+merge.review.save-list	将收件人列表另存为 XLSX…
+merge.review.copy-help	您正在编辑导入的副本。源文件不会更改。
+merge.review.resume-help	将编辑后的收件人另存为 XLSX，下次加载即可继续。所有行的值都会保存；筛选和包含选择不会保存。
+merge.review.list-saved	收件人列表已另存为 XLSX。
+merge.review.kind-help	请选择文档类型。信封和标签会替换当前文档正文。
+merge.review.replace-warning	这会删除整个当前正文，并替换为信封或标签版式，而不只是更改纸张大小。应用后可以撤销。
+merge.review.replace-ack	替换当前文档正文
+merge.review.replace-action	替换正文并应用
+merge.review.resume-short	收件人不会存储在文档中。请另存为 XLSX，稍后加载即可继续。
+merge.review.select-all-header	选择所有显示的收件人
+
+docx.list.define-style.text-example	例如，前缀“第”和后缀“章”会生成“第 1 章”“第 2 章”，依此类推。
+
+shape.effects.basic	基本
+shape.effects.decoration	装饰
+shape.effects.gradient-angle	角度
+shape.effects.stop-position	光圈位置
+shape.effects.stop-color	光圈颜色
+shape.effects.shadow-color	颜色
+shape.effects.shadow-transparency	透明度
+shape.effects.shadow-size	大小
+shape.effects.shadow-blur	模糊
+shape.effects.shadow-angle	角度
+shape.effects.shadow-distance	距离
+shape.effects.glow-color	颜色
+shape.effects.glow-transparency	透明度
+shape.effects.glow-size	大小
+shape.effects.soft-size	宽度
+shape.effects.reflection-transparency	透明度
+shape.effects.reflection-size	大小
+shape.effects.reflection-blur	模糊
+shape.effects.reflection-distance	距离
+shape.effects.remove-stop	删除光圈
+shape.effects.enable-0	启用渐变
+shape.effects.enable-1	启用阴影
+shape.effects.enable-2	启用发光
+shape.effects.enable-3	启用柔化边缘
+shape.effects.enable-4	启用映像
+
+docx.find.replace-next	替换当前匹配项并查找下一处
+docx.quick-parts.tab.parts	部件
+docx.quick-parts.tab.properties	属性
+docx.quick-parts.tab.fields	域
+docx.selection-pane.object-number	对象 {number}
+docx.selection-pane.object-name	对象
+
+docx.fit-text.title	调整文字宽度
+docx.fit-text.width	宽度
+docx.fit-text.characters	字符
+docx.fit-text.no-selection	未选择任何内容。请选择一些文字后重试。
+docx.align.distribute-line	分散对齐（行）
+docx.tate-chu-yoko.fit-line	适应行宽
+_docx.tab-leader-hyphen	连字符
+_docx.tab-leader-underscore	下划线
+_docx.tab-leader-heavy	粗线
+_docx.tab-leader-middle-dot	中圆点
+_docx.tab-bar	竖线
+_docx.tab-num	列表
+docx.marks.page-break	分页符
+docx.marks.column-break	分栏符
+docx.header-footer.close	关闭页眉和页脚
+docx.view.marks.optional-hyphens	可选连字符
+docx.view.marks.anchors	对象锚点
+docx.page-setup.tab-other	版式
+docx.page-setup.columns	栏数
+docx.page-setup.columns-unit	栏
+docx.page-setup.grid-spec	网格
+docx.page-setup.grid-default	无网格
+docx.page-setup.grid-lines	只指定行网格
+docx.page-setup.grid-lines-chars	指定行和字符网格
+docx.page-setup.grid-snap	稿纸（对齐字符）
+docx.page-setup.orientation	纸张方向
+docx.page-setup.paper-kind	纸张大小
+docx.page-setup.paper-a5	A5 (148 x 210 毫米)
+docx.page-setup.paper-b4	B4 (257 x 364 毫米)
+docx.page-setup.paper-legal	Legal (8.5 x 14 英寸)
+docx.page-setup.paper-custom	自定义
+docx.page-setup.apply-to	应用于
+docx.page-setup.apply-all	整篇文档
+docx.page-setup.apply-section	本节
+docx.page-setup.bad-columns	请输入 1 到 12 之间的整数栏数。
+docx.page-setup.bad-char-pitch	请输入大于 0 的字符间距。
+docx.page-setup.genko-style	稿纸样式
+docx.page-setup.genko-none	无稿纸
+docx.page-setup.genko-grid	方格稿纸
+docx.page-setup.genko-underline	下划线稿纸
+docx.page-setup.genko-frame	外框稿纸
+docx.page-setup.genko-color	线条颜色
+docx.page-setup.genko-color-green	绿色
+docx.page-setup.genko-color-black	黑色
+docx.page-setup.genko-color-red	红色
+docx.page-setup.genko-color-blue	蓝色
+docx.page-setup.genko-color-gray	灰色
+docx.font-panel.nothing-changed	没有要应用的更改。
+docx.paragraph-panel.nothing-changed	没有要应用的更改。
+docx.edit-blocked.protected	文档受保护（或已标记为最终状态、只读），因此无法进行此更改。
+docx.style-panel.east-asian-font	中文
+docx.style-panel.latin-font	西文
+docx.style-panel.theme-body-latin	+正文
+docx.style-panel.theme-heading-latin	+标题
+docx.style-panel.theme-body-east-asian	+正文（中文）
+docx.style-panel.theme-heading-east-asian	+标题（中文）
+docx.odt-unkept.headers	页眉和页脚
+docx.odt-unkept.notes	脚注和尾注
+docx.odt-unkept.comments	批注
+docx.odt-unkept.shapes	形状和文本框
+docx.odt-unkept.layout	页面设置、段落缩进和间距、编号、表格边框和宽度
+docx.odt-unkept.controls	表单和内容控件（复选框、下拉列表等；它们显示的内容保留为文本）
+docx.odt-unkept.table-styles	表格样式（标题行和镶边的格式；表格外观保持不变）

@@ -4,7 +4,7 @@
 //! K-keyboard-scroll-into-view (iOS and Android; design: `tasks/doc/test-design/K-keyboard-scroll-into-view.md`; the numbers KS1... are that document's): the soft
 //! keyboard takes the window's bottom (K0064: the body is shortened by its height and the keyboard's toolbar), and what is being typed into (the caret, the cell, the
 //! text of a text box, the end of the composing text, the clause being chosen) must stay in the part of the window that is left, scrolled sideways too.
-//! The scenarios put the keyboard up the way the platform does (`SlideEditor::soft_keyboard` set, as `keyboard_toolbar::os_keyboard` reads it, then the window drawn) and
+//! The scenarios put the keyboard up the way the platform does (`BaseEditor::soft_keyboard` set, as `keyboard_toolbar::os_keyboard` reads it, then the window drawn) and
 //! read where things are drawn with the format-neutral input hooks (`bounds_for_range`, the IME candidate window's way), so the same helpers serve the three screens.
 //! The platforms' own keyboard frames (iOS `keyboardWillShow`) are for the simulators (the design's section 5): no scenario here is proof of them.
 use crate::docx::scenarios::DocSteps;
@@ -12,9 +12,7 @@ use crate::shell::keyboard_toolbar::{KeyboardKind, SoftKeyboard};
 use crate::shell::scenario::Scenario;
 use crate::xlsx::scenarios::SheetSteps;
 use gpui_kit::*;
-use ibis_office_docx::ext::*;
 use ibis_office_xlsx::ext::*;
-use ibis_office_xlsx::sheet_ui::SheetUi;
 
 const PHONE_KEYBOARD: SoftKeyboard = SoftKeyboard { height: 300., kind: KeyboardKind::Docked, duration: 0.25 };
 /// The room the design asks for between what must be seen and the edge of the part of the window that is left (points).
@@ -55,7 +53,7 @@ fn touch_window(path: &str, w: f32, h: f32) -> Scenario {
     let mut s = Scenario::open(path);
     s.size(w, h);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();
@@ -137,6 +135,8 @@ fn docx_with_caret_in_the_hidden_band() -> Scenario {
 /// KS1 (the request): the caret is in the lower part of the window, the keyboard comes up and covers it: the page is scrolled so the caret is in the part that is left,
 /// by the least (the room below it is the margin and not a screenful).
 fn ks1_docx_hidden_caret() {
+    // The scenario works the window with a mouse's events, which turn the use of the window to mouse: the setting fixes it to touch (K0113).
+    let _touch = ibis_office_base::touch_mode::ForcedTouch::new();
     let mut s = docx_with_caret_in_the_hidden_band();
     keyboard(&mut s, PHONE_KEYBOARD);
     let (v, c) = (view(&mut s), caret_rect(&mut s));
@@ -173,7 +173,7 @@ fn ks3_docx_no_sideways_move() {
 /// KS4: the caret is in a text box of the document (a shape being edited), under the keyboard: scrolled into view.
 fn ks4_docx_text_box() {
     let mut s = docx_with_caret_in_the_hidden_band();
-    s.menu("insert.text-box");
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
     s.settle();
     s.type_text("abc");
     keyboard(&mut s, PHONE_KEYBOARD);
@@ -184,6 +184,8 @@ fn ks4_docx_text_box() {
 /// KS5: with the keyboard up, the composing text grows to the right edge and past it (at 200%): after every step the right edge of the composing text's last character
 /// is in the view, sideways and vertically (a wrapped line moves it down).
 fn ks5_docx_marked_end() {
+    // The scenario works the window with a mouse's events, which turn the use of the window to mouse: the setting fixes it to touch (K0113).
+    let _touch = ibis_office_base::touch_mode::ForcedTouch::new();
     let mut s = docx_with_caret_in_the_hidden_band();
     s.update(|e, w, cx| e.set_zoom(Some(2.0), w, cx));
     s.settle();
@@ -318,7 +320,7 @@ fn pptx_with_a_text_box(zoom: Option<f32>, h: f32) -> Scenario {
     let mut s = Scenario::new_document(ibis_formats::Kind::Presentation);
     s.size(390., h);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();

@@ -41,6 +41,32 @@ pub(crate) fn square(
         .cursor(cursor);
     measured(control, id)
 }
+/// The blue of a shape's frame and handle edges, the same on the three screens (GitHub K0132).
+pub const FRAME_BLUE: u32 = 0x1a73e8;
+/// The fill of the eight handles of a shape whose text is being edited (K0132: light blue = editing the text).
+pub const EDIT_FILL: u32 = 0x80d4ff;
+
+/// The frame's colour and the handles' fill of a shape by its state: light blue handles while its text is edited, white ones while it is only selected (K0132). Every screen draws its shape handles
+/// through `shape_handles` and its frame with `frame_blue`, so that no screen decides the colours itself; the fill does not follow the theme (white stays white in the dark).
+pub fn frame_blue() -> Hsla {
+    rgb(FRAME_BLUE).into()
+}
+
+pub fn handle_fill(editing: bool) -> Hsla {
+    if editing { rgb(EDIT_FILL).into() } else { gpui_kit::white() }
+}
+
+/// The eight handles (and the rotation handle with `options`) of a shape: light blue while `editing` its text, white while selected.
+pub fn shape_handles(
+    id: SharedString,
+    points: impl IntoIterator<Item = (ResizeHandle, Point<Pixels>)>,
+    rotation: Option<Point<Pixels>>,
+    options: Options,
+    editing: bool,
+) -> Vec<(Option<ResizeHandle>, Stateful<Div>)> {
+    group(id, points, rotation, options, frame_blue(), handle_fill(editing))
+}
+
 pub fn group(
     id: SharedString,
     points: impl IntoIterator<Item = (ResizeHandle, Point<Pixels>)>,
@@ -114,15 +140,54 @@ pub fn group(
     out
 }
 
-pub fn outline(bounds: Bounds<Pixels>, blue: Hsla) -> Div {
-    div()
+/// The frame of a shape: a solid line while it is only selected (white handles), a dashed one while its text is edited (light blue handles), the same on the three screens (K0132: the user's answer).
+pub fn outline(bounds: Bounds<Pixels>, blue: Hsla, editing: bool) -> Div {
+    let frame = div().absolute().left(bounds.origin.x).top(bounds.origin.y).w(bounds.size.width).h(bounds.size.height).border(px(OUTLINE_WIDTH)).border_color(blue);
+    if editing { frame.border_dashed() } else { frame }
+}
+
+/// The length of a dash and of the gap after it of the dashed frame, in pixels.
+pub const DASH: f32 = 4.;
+pub const DASH_GAP: f32 = 3.;
+
+/// Stroke the closed polygon `corners` (in the window's pixels): solid, or dashed (`DASH` on, `DASH_GAP` off along each side).
+pub fn stroke_polygon(window: &mut Window, corners: &[Point<Pixels>], blue: Hsla, dashed: bool) {
+    let n = corners.len();
+    for i in 0..n {
+        let (a, b) = (corners[i], corners[(i + 1) % n]);
+        let (dx, dy) = (f32::from(b.x - a.x), f32::from(b.y - a.y));
+        let len = (dx * dx + dy * dy).sqrt();
+        if len <= 0.0 {
+            continue;
+        }
+        let (ux, uy) = (dx / len, dy / len);
+        let mut at = 0.0;
+        while at < len {
+            let end = if dashed { (at + DASH).min(len) } else { len };
+            let mut path = PathBuilder::stroke(px(OUTLINE_WIDTH));
+            path.move_to(point(a.x + px(ux * at), a.y + px(uy * at)));
+            path.line_to(point(a.x + px(ux * end), a.y + px(uy * end)));
+            if let Ok(path) = path.build() {
+                window.paint_path(path, blue);
+            }
+            at = if dashed { end + DASH_GAP } else { len };
+        }
+    }
+}
+
+/// The frame of a turned shape: its four corners (in the parent's pixels), closed; dashed while its text is edited.
+pub fn outline_polygon(corners: [Point<Pixels>; 4], blue: Hsla, editing: bool) -> Div {
+    div().absolute().inset_0().child(
+        canvas(
+            |_, _, _| (),
+            move |bounds, _, window, _| {
+                let pts: Vec<Point<Pixels>> = corners.iter().map(|c| bounds.origin + *c).collect();
+                stroke_polygon(window, &pts, blue, editing);
+            },
+        )
         .absolute()
-        .left(bounds.origin.x)
-        .top(bounds.origin.y)
-        .w(bounds.size.width)
-        .h(bounds.size.height)
-        .border(px(OUTLINE_WIDTH))
-        .border_color(blue)
+        .inset_0(),
+    )
 }
 
 /// Cursor axes repeat every 180 degrees; quantize to the nearest 45-degree axis.
@@ -198,9 +263,9 @@ fn rotated_square(
 }
 
 fn measured(control: Stateful<Div>, id: ElementId) -> Stateful<Div> {
-    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
     let control = crate::scenario::button_probe::observe_control(control, id).absolute();
-    #[cfg(not(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows))))]
+    #[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
     let _ = id;
     control
 }

@@ -88,11 +88,14 @@ pub(super) fn parse_swimlanes(source: &str) -> Swimlanes {
 
 /// Longest-path columns over the links that do not close a cycle (DFS back links are skipped).
 pub(super) fn swimlane_ranks(n: usize, edges: &[(usize, usize)]) -> Vec<usize> {
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out_edges = vec![Vec::new(); n];
     for (k, &(a, b)) in edges.iter().enumerate() {
         out_edges[a].push((b, k));
     }
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut back = vec![false; edges.len()];
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut state = vec![0u8; n];
     for root in 0..n {
         if state[root] != 0 {
@@ -118,7 +121,9 @@ pub(super) fn swimlane_ranks(n: usize, edges: &[(usize, usize)]) -> Vec<usize> {
             }
         }
     }
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut rank = vec![0usize; n];
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut indeg = vec![0usize; n];
     for (k, &(_, b)) in edges.iter().enumerate() {
         if !back[k] {
@@ -158,6 +163,7 @@ pub(super) fn render_swimlanes_svg(source: &str) -> Option<(Vec<u8>, u32, u32)> 
     let ranks = rank.iter().copied().max().unwrap_or(0) + 1;
     let sizes: Vec<(f32, f32)> = s.nodes.iter().map(|node| flow_node_size(node.shape, &node.label, s.horizontal)).collect();
     // Slot of each node inside its (lane, rank) cell.
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut slot = vec![0usize; n];
     let mut cell_count: HashMap<(usize, usize), usize> = HashMap::new();
     for i in 0..n {
@@ -171,10 +177,12 @@ pub(super) fn render_swimlanes_svg(source: &str) -> Option<(Vec<u8>, u32, u32)> 
     let across = |sz: (f32, f32)| if s.horizontal { sz.1 } else { sz.0 };
     let gap_along = if s.horizontal { 56.0f32.max(label_room.0 + 28.0) } else { 48.0f32.max(label_room.1 + 28.0) };
     let gap_across = 24.0;
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut rank_size = vec![0.0f32; ranks];
     for i in 0..n {
         rank_size[rank[i]] = rank_size[rank[i]].max(along(sizes[i]));
     }
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut lane_size = vec![0.0f32; lanes.len()];
     let mut cell_extent: HashMap<(usize, usize), f32> = HashMap::new();
     for i in 0..n {
@@ -198,6 +206,7 @@ pub(super) fn render_swimlanes_svg(source: &str) -> Option<(Vec<u8>, u32, u32)> 
         }
     }
     let margin = 16.0;
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut rank_pos = vec![0.0f32; ranks];
     let mut cursor = margin + header + gap_along / 2.0;
     for r in 0..ranks {
@@ -205,6 +214,7 @@ pub(super) fn render_swimlanes_svg(source: &str) -> Option<(Vec<u8>, u32, u32)> 
         cursor += rank_size[r] + gap_along;
     }
     let flow_len = cursor - gap_along / 2.0 + margin;
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut lane_start = vec![0.0f32; lanes.len()];
     let mut acc = margin;
     for k in 0..lanes.len() {
@@ -213,6 +223,7 @@ pub(super) fn render_swimlanes_svg(source: &str) -> Option<(Vec<u8>, u32, u32)> 
     }
     let cross_len = acc + margin;
     let (width, height) = if s.horizontal { (flow_len, cross_len) } else { (cross_len, flow_len) };
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut centers = vec![(0.0f32, 0.0f32); n];
     for i in 0..n {
         let lane = lane_of(i);

@@ -7,6 +7,7 @@ use ibis_doc_model::{Block, EmuRect, FlowRunKind, Shape, ShapeId, ShapeKind};
 
 #[test]
 fn a_chart_of_a_document_is_a_picture_in_its_page() {
+    if !fixtures_present() { return; }
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/docx-report.docx");
     let opened = ibis_formats::open(std::fs::read(path).unwrap()).unwrap();
     let mut doc = opened.presentation.flow.clone().expect("a document");
@@ -22,4 +23,9 @@ fn a_chart_of_a_document_is_a_picture_in_its_page() {
     assert_eq!(pictures.len(), 1, "the chart is the one shape the page cannot draw");
     let with = ibis_formats::docx_convert::export_html_with(doc, &|_, _| Some(vec![0x89, b'P', b'N', b'G']));
     assert!(with.contains("<img alt=\"Chart\" src=\"data:image/png;base64,iVBORw==\">"), "the picture is in the page: {}", &with[..with.len().min(1500)]);
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

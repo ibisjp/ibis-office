@@ -36,6 +36,7 @@ fn texts_of(file: &str) -> Vec<(f32, f32, String)> {
 
 #[test]
 fn a_word_too_wide_for_the_gap_beside_a_figure_goes_to_the_next_gap_whole() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let texts = texts_of("docx-smartart-word-square.docx");
     let at = |word: &str| texts.iter().find(|(_, _, t)| t.trim() == word).map(|(x, _, _)| *x).unwrap_or_else(|| panic!("{word:?} is drawn whole: {texts:?}"));
     // Word's PDF (pdftotext -bbox, 72 pt = 1 in): "process" 86 pt from the page's left, "SmartArt" and "(square)" at 444 pt.
@@ -49,6 +50,7 @@ fn a_word_too_wide_for_the_gap_beside_a_figure_goes_to_the_next_gap_whole() {
 /// texts Word draws in them are, within 1 pt across.
 #[test]
 fn smartart_frames_placed_by_an_alignment_have_their_shapes_where_word_puts_them() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let shapes = shapes_of("docx-smartart-word-align.docx");
     // (the text, the centre of Word's text across: pdftotext -bbox of the PDF)
     for (word, word_x) in [("春", 297.62f32), ("部長", 445.37), ("計画", 124.75), ("設計", 235.11)] {
@@ -61,6 +63,7 @@ fn smartart_frames_placed_by_an_alignment_have_their_shapes_where_word_puts_them
 /// below the one before it (the two lines of 11 pt text, their two paragraph spaces of 8 pt and the paragraph of the figure).
 #[test]
 fn an_inline_smartart_on_a_grid_takes_whole_grids() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let texts = texts_of("docx-smartart-word-inline.docx");
     let y_of = |start: &str| texts.iter().find(|(_, _, t)| t.trim_start().starts_with(start)).map(|(_, y, _)| *y).unwrap_or_else(|| panic!("{start:?} is drawn: {texts:?}"));
     let pitch = y_of("SmartArt org") - y_of("SmartArt process");
@@ -115,7 +118,7 @@ fn pdf_word_tops(file: &str) -> std::collections::HashMap<String, f32> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let data = std::fs::read(root.join("test/editing").join(file)).expect("the file");
     let presentation = ibis_formats::read(&data).expect("a document");
-    let out_dir = root.join("target/scenario/smartart_text");
+    let out_dir = crate::test_support::private_dir("smartart_text");
     std::fs::create_dir_all(&out_dir).unwrap();
     let name = std::path::Path::new(file).file_stem().unwrap().to_string_lossy().into_owned();
     let options = Options {
@@ -132,7 +135,7 @@ fn pdf_word_tops(file: &str) -> std::collections::HashMap<String, f32> {
         color: Default::default(),
         handout: None,
         frame: false,
-        handout_landscape: false,
+        handout_landscape: false, dpi: 0,
         paper: None,
         fit_paper: true,
         notes_pages: false,
@@ -142,7 +145,7 @@ fn pdf_word_tops(file: &str) -> std::collections::HashMap<String, f32> {
     };
     export(presentation, &options).expect("the PDF");
     let pdf = out_dir.join(format!("{name}.pdf"));
-    let out = std::process::Command::new("pdftotext").args(["-f", "1", "-l", "1", "-bbox"]).arg(&pdf).arg("-").output().expect("pdftotext (poppler) is needed");
+    let out = crate::test_support::pdftotext().args(["-f", "1", "-l", "1", "-bbox"]).arg(&pdf).arg("-").output().expect("pdftotext (poppler) is needed");
     let xml = String::from_utf8_lossy(&out.stdout).into_owned();
     let mut tops = std::collections::HashMap::new();
     for line in xml.lines().map(str::trim).filter(|l| l.starts_with("<word ")) {
@@ -159,6 +162,7 @@ fn pdf_word_tops(file: &str) -> std::collections::HashMap<String, f32> {
 /// (`linePitch`): the text was 1 to 9 pt lower here.
 #[test]
 fn the_text_of_a_smartart_shape_is_where_word_puts_it_in_the_shape() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     // (file, word, Word's distance of the text's top from the shape's centre)
     for (file, word, word_dy) in [
         ("docx-smartart-word-inline.docx", "計画", -17.105f32),

@@ -9,5 +9,5 @@ mod display;
 mod platform;
 mod window;
 
-pub use bridge::{KeyboardInfo, KeyboardKind, hide_keyboard, keyboard, make_non_null_view, sync_saved_file};
-pub use platform::IosPlatform;
+pub use bridge::{KeyboardInfo, KeyboardKind, hide_keyboard, set_keyboard_type, keyboard, make_non_null_view, set_edge_colors, sync_saved_file};
+pub use platform::{IosPlatform, headless_text_system};

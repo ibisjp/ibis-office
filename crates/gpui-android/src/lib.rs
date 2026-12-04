@@ -5,12 +5,13 @@
 #![cfg(target_os = "android")]
 mod dispatcher;
 mod display;
+mod ime_key;
 mod jni_bridge;
 mod platform;
 mod window;
 
 pub use android_activity;
-pub use jni_bridge::{KeyboardInfo, KeyboardKind, SafeAreaFn, hide_keyboard, keyboard, safe_area, set_safe_area_fn, sync_saved_file};
+pub use jni_bridge::{set_input_type, KeyboardInfo, KeyboardKind, SafeAreaFn, hide_keyboard, hide_splash, keyboard, move_task_to_back, set_edge_colors, open_settings_screen, safe_area, sdk_int, set_safe_area_fn, sync_saved_file};
 pub use platform::AndroidPlatform;
 
 pub fn init_logging() {

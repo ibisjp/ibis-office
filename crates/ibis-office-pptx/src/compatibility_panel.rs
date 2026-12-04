@@ -13,7 +13,7 @@ use gpui_kit::*;
 use ibis_doc_model::{ChartType, Geometry, Presentation, ShapeId, ShapeKind, SlideId};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -195,7 +195,7 @@ pub(crate) struct CompatibilityPanel {
 }
 
 #[ibis_office_macros::editor_ext(CompatibilityPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// 互換性チェックパネルを開く
     pub fn open_pptx_compatibility_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
@@ -245,10 +245,10 @@ impl SlideEditor {
         self.selection = shape_id;
         if let Some(sh_id) = shape_id {
             if self.pptx().is_some() {
-                self.shape_edit.selection = vec![sh_id];
+                self.set_selection(vec![sh_id]);
             }
         } else if self.pptx().is_some() {
-            self.shape_edit.selection.clear();
+            self.set_selection(Vec::new());
         }
         cx.notify();
     }
@@ -291,22 +291,19 @@ impl SlideEditor {
                 }
                 _ => {}
             }
-            self.run(vec![ibis_doc_model::Command::SetSlide { slide }], cx);
+            crate::document_values::REPLACE_SLIDE.run(self, slide, cx);
         } else if issue_title == warp_title {
             if let Some(tb) = shape.text_body_mut() {
                 tb.warp = None;
             }
-            self.run(vec![ibis_doc_model::Command::SetSlide { slide }], cx);
+            crate::document_values::REPLACE_SLIDE.run(self, slide, cx);
         } else if issue_title == cust_geom_title {
             if let ShapeKind::Auto(auto) = &mut shape.kind {
                 auto.geometry = Geometry::Rect;
             }
-            self.run(vec![ibis_doc_model::Command::SetSlide { slide }], cx);
+            crate::document_values::REPLACE_SLIDE.run(self, slide, cx);
         } else {
-            self.run(
-                vec![ibis_doc_model::Command::DeleteShape { slide: slide_id, shapes: vec![shape_id], with_attached: true }],
-                cx,
-            );
+            crate::document_values::DELETE_SHAPES.run(self, (slide_id, vec![shape_id]), cx);
         }
         self.recheck_pptx_compatibility(cx);
     }
@@ -323,10 +320,7 @@ impl SlideEditor {
             return;
         };
         self.current_slide = slide_id;
-        self.run(
-            vec![ibis_doc_model::Command::DeleteShape { slide: slide_id, shapes: vec![shape_id], with_attached: true }],
-            cx,
-        );
+        crate::document_values::DELETE_SHAPES.run(self, (slide_id, vec![shape_id]), cx);
         self.recheck_pptx_compatibility(cx);
     }
 

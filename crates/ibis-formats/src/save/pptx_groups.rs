@@ -39,12 +39,16 @@ fn bindings(doc:&XmlDocument,node:NodeId)->Vec<(Option<String>,String)> {
 }
 fn pin(doc:&mut XmlDocument,node:NodeId,bindings:Vec<(Option<String>,String)>) {for (p,ns) in bindings {if doc.resolve_prefix(node,p.as_deref())!=Some(ns.as_str()) {let key=p.map(|p|format!("xmlns:{p}")).unwrap_or_else(||"xmlns".into());doc.set_attr(node,&key,&ns);}}}
 fn ancestors(groups:&[ShapeGroup])->(HashMap<String,Vec<String>>,HashMap<ShapeId,Vec<String>>) {
+    // limit-ok: walks the shape groups, which `valid_groups` and the readers keep within `MAX_PARSE_DEPTH`
     fn visit(g:&ShapeGroup,parents:&[String],gs:&mut HashMap<String,Vec<String>>,ss:&mut HashMap<ShapeId,Vec<String>>) {gs.insert(g.native_id.clone(),parents.to_vec());let mut next=parents.to_vec();next.push(g.native_id.clone());for c in &g.children {match c {GroupMember::Shape(id)=>{ss.insert(*id,next.clone());},GroupMember::Group(g)=>visit(g,&next,gs,ss)}}}
     let mut gs=HashMap::new();let mut ss=HashMap::new();for g in groups {visit(g,&[],&mut gs,&mut ss);} (gs,ss)
 }
+// limit-ok: walks the shape groups, which `valid_groups` and the readers keep within `MAX_PARSE_DEPTH`
 fn specs<'a>(groups:&'a[ShapeGroup],out:&mut HashMap<String,&'a ShapeGroup>) {for g in groups {out.insert(g.native_id.clone(),g);for c in &g.children {if let GroupMember::Group(g)=c {specs(std::slice::from_ref(g.as_ref()),out);}}}}
+// limit-ok: walks the shape groups, which `valid_groups` and the readers keep within `MAX_PARSE_DEPTH`
 fn first(g:&ShapeGroup,slide:&Slide)->usize {g.children.iter().filter_map(|c|match c {GroupMember::Shape(id)=>slide.shape_index(*id),GroupMember::Group(g)=>Some(first(g,slide))}).min().unwrap_or(usize::MAX)}
 fn group_xml(x:&Prefixes,g:&ShapeGroup,slide:&Slide)->Result<String,Error> {
+    // limit-ok: walks the shape groups, which `valid_groups` and the readers keep within `MAX_PARSE_DEPTH`
     fn leaves(g:&ShapeGroup,out:&mut Vec<ShapeId>) {for c in &g.children {match c {GroupMember::Shape(id)=>out.push(*id),GroupMember::Group(g)=>leaves(g,out)}}}
     let mut ids=Vec::new();leaves(g,&mut ids);let mut bounds:Option<(i64,i64,i64,i64)>=None;
     for id in ids {let f=slide.shape(id).ok_or_else(||unsupported("グループの図形がない"))?.frame;let r=f.x.checked_add(f.width).ok_or_else(||unsupported("グループ座標範囲"))?;let b=f.y.checked_add(f.height).ok_or_else(||unsupported("グループ座標範囲"))?;if f.width<0||f.height<0 {return Err(unsupported("負のグループ図形サイズ"));}bounds=Some(match bounds {None=>(f.x,f.y,r,b),Some((l,t,right,bottom))=>(l.min(f.x),t.min(f.y),right.max(r),bottom.max(b))});}
@@ -61,6 +65,7 @@ fn install(doc:&mut XmlDocument,parent:NodeId,old:&[NodeId],known:&HashSet<NodeI
 pub(super) fn write(doc:&mut XmlDocument,tree:NodeId,slide:&Slide,old:&[ShapeGroup],leaves:&HashMap<ShapeId,NodeId>)->Result<(),Error> {
     if !slide.valid_groups(&slide.groups) {return Err(unsupported("グループ階層のIDと所属"));}
     let mut old_specs=HashMap::new();specs(old,&mut old_specs);let mut desired_specs=HashMap::new();specs(&slide.groups,&mut desired_specs);
+    // limit-ok: walks the shape groups, which `valid_groups` and the readers keep within `MAX_PARSE_DEPTH`
     fn original_groups(doc:&XmlDocument,parent:NodeId,out:&mut HashMap<String,NodeId>)->Result<(),Error> {
         const MC:&str="http://schemas.openxmlformats.org/markup-compatibility/2006";
         for n in doc.elements(parent) {if known(doc,n,new::NS_P,"grpSp") {let c=meta(doc,n)?;let id=doc.attr(c,"id").ok_or_else(||unsupported("グループIDがない"))?.to_owned();if out.insert(id,n).is_some() {return Err(unsupported("重複する原本group ID"));}original_groups(doc,n,out)?;} else if known(doc,n,MC,"AlternateContent") {if let Some(branch)=doc.elements(n).find(|&n|known(doc,n,MC,"Choice")).or_else(||doc.elements(n).find(|&n|known(doc,n,MC,"Fallback"))) {original_groups(doc,branch,out)?;}}}Ok(())
@@ -68,6 +73,7 @@ pub(super) fn write(doc:&mut XmlDocument,tree:NodeId,slide:&Slide,old:&[ShapeGro
     let mut original=HashMap::new();original_groups(doc,tree,&mut original)?;
     for id in old_specs.keys() {if !original.contains_key(id) {return Err(unsupported("原本groupが見つからない"));}}
     for (id,g) in &desired_specs {match old_specs.get(id) {Some(old) if old.has_unmodelled_children!=g.has_unmodelled_children=>return Err(unsupported("未読込group子の情報変更")),None if g.has_unmodelled_children=>return Err(unsupported("原本のない未読込group子")),_=>{}}}
+    // limit-ok: walks the shape groups, which `valid_groups` and the readers keep within `MAX_PARSE_DEPTH`
     fn same_structure(old:&[ShapeGroup],new:&[ShapeGroup])->bool {old.len()==new.len()&&old.iter().zip(new).all(|(a,b)|a.native_id==b.native_id&&a.has_unmodelled_children==b.has_unmodelled_children&&a.children.len()==b.children.len()&&a.children.iter().zip(&b.children).all(|(a,b)|match (a,b) {(GroupMember::Shape(a),GroupMember::Shape(b))=>a==b,(GroupMember::Group(a),GroupMember::Group(b))=>same_structure(std::slice::from_ref(a.as_ref()),std::slice::from_ref(b.as_ref())),_=>false}))}
     if same_structure(old,&slide.groups) {for (id,g) in desired_specs {let c=meta(doc,original[&id])?;doc.set_attr(c,"name",&g.name);}return Ok(());}
     let tracked=leaves.values().copied().chain(original.values().copied()).collect::<HashSet<_>>();
@@ -84,10 +90,12 @@ pub(super) fn write(doc:&mut XmlDocument,tree:NodeId,slide:&Slide,old:&[ShapeGro
     let root_old=doc.children(tree).to_vec();let mut group_old=HashMap::new();let mut saved=Vec::new();let mut known_nodes=leaves.values().copied().collect::<HashSet<_>>();for (&id,&node) in leaves {let _=id;saved.push((node,bindings(doc,node)));}
     for (id,&node) in &original {known_nodes.insert(node);group_old.insert(id.clone(),doc.children(node).to_vec());saved.push((node,bindings(doc,node)));}
     let x=Prefixes::at(doc,tree);let mut handles=original.clone();
+    // limit-ok: walks the shape groups, which `valid_groups` and the readers keep within `MAX_PARSE_DEPTH`
     fn make(doc:&mut XmlDocument,x:&Prefixes,groups:&[ShapeGroup],slide:&Slide,handles:&mut HashMap<String,NodeId>)->Result<(),Error> {for g in groups {if !handles.contains_key(&g.native_id) {let node=x.import(doc,&group_xml(x,g,slide)?)?;for (prefix,ns) in [(&x.p,new::NS_P),(&x.a,new::NS_A)] {let key=prefix.strip_suffix(':').map(|p|format!("xmlns:{p}")).unwrap_or_else(||"xmlns".to_owned());doc.set_attr(node,&key,ns);}handles.insert(g.native_id.clone(),node);}for c in &g.children {if let GroupMember::Group(g)=c {make(doc,x,std::slice::from_ref(g.as_ref()),slide,handles)?;}}}Ok(())}
     make(doc,&x,&slide.groups,slide,&mut handles)?;
     for &n in original.values() {doc.detach(n);}for &n in leaves.values() {doc.detach(n);}
     for (node,b) in &saved {pin(doc,*node,b.clone());}
+    // limit-ok: walks the shape groups, which `valid_groups` and the readers keep within `MAX_PARSE_DEPTH`
     fn fill(doc:&mut XmlDocument,g:&ShapeGroup,handles:&HashMap<String,NodeId>,leaves:&HashMap<ShapeId,NodeId>,old:&HashMap<String,Vec<NodeId>>,known:&HashSet<NodeId>)->Result<(),Error> {
         let node=handles[&g.native_id];let mut desired=Vec::new();for c in &g.children {desired.push(match c {GroupMember::Shape(id)=>*leaves.get(id).ok_or_else(||unsupported("group所属の実ノードがない"))?,GroupMember::Group(g)=>{fill(doc,g,handles,leaves,old,known)?;handles[&g.native_id]}});}
         let children=old.get(&g.native_id).cloned().unwrap_or_else(||doc.children(node).to_vec());install(doc,node,&children,known,&desired);let c=meta(doc,node)?;doc.set_attr(c,"name",&g.name);Ok(())

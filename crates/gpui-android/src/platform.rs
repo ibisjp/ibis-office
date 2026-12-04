@@ -12,8 +12,8 @@ use futures::channel::oneshot;
 use gpui::{
     Action, AnyWindowHandle, AppLifecyclePhase, BackgroundExecutor, ClipboardItem, CursorStyle,
     DummyKeyboardMapper, ForegroundExecutor, KeyDownEvent, KeyUpEvent, Keymap, Keystroke, Menu,
-    MenuItem, Modifiers, PathPromptOptions, PinchEvent, Pixels, Platform, PlatformDisplay, PlatformInput,
-    PlatformKeyboardLayout, PlatformKeyboardMapper, PlatformTextSystem, PlatformWindow, Point,
+    MenuItem, Modifiers, PathPromptOptions, PinchEvent, Platform, PlatformDisplay, PlatformInput,
+    PlatformKeyboardLayout, PlatformKeyboardMapper, PlatformTextSystem, PlatformWindow,
     Task, ThermalState, TouchEvent, TouchId, TouchPhase, WindowAppearance,
     WindowParams, WindowVisibility, point, px,
 };
@@ -24,7 +24,7 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 const TAP_SLOP_PX: f32 = 8.0;
 
@@ -83,6 +83,9 @@ struct PlatformCallbacks {
     open_urls: Option<Box<dyn FnMut(Vec<String>)>>,
 }
 
+/// The turns of the loop the keyboard's check after a tap is made on (see `keyboard_check`).
+const KEYBOARD_CHECK_TURNS: u8 = 4;
+
 pub struct AndroidPlatform {
     app: AndroidApp,
     dispatcher: Arc<AndroidDispatcher>,
@@ -95,7 +98,9 @@ pub struct AndroidPlatform {
     touch_state: Cell<TouchState>,
     tap: Cell<TapState>,
     /// A tap ended: whether the soft keyboard shows is decided on the next turn.
-    keyboard_check: Cell<bool>,
+    /// How many more turns of the loop the soft keyboard's check after a tap is made on (batch 3 item 10): the field that took the tap registers its input handler when the frame is drawn, which
+    /// may be a turn after the tap; the keyboard is shown the first time the handler takes text, and hidden only when none did in all of them.
+    keyboard_check: Cell<u8>,
     /// The soft keyboard the window was last laid out with (K0064).
     keyboard_seen: Cell<jni_bridge::KeyboardInfo>,
     safe_area_seen: Cell<[f32; 4]>,
@@ -126,7 +131,7 @@ impl AndroidPlatform {
             quit_requested: Cell::new(false),
             touch_state: Cell::new(TouchState::Idle),
             tap: Cell::new(TapState::default()),
-            keyboard_check: Cell::new(false),
+            keyboard_check: Cell::new(0),
             keyboard_seen: Cell::new(jni_bridge::KeyboardInfo::HIDDEN),
             safe_area_seen: Cell::new([0.0; 4]),
         }
@@ -229,6 +234,7 @@ impl AndroidPlatform {
                     window.request_frame();
                 }
                 ImeBridgeEvent::Backspace => self.send_key(&window, "backspace"),
+                ImeBridgeEvent::Back => self.send_key(&window, "androidback"),
                 ImeBridgeEvent::Enter => {
                     log::info!("ibis-android: ime enter via the Enter key event");
                     self.send_key(&window, "enter")
@@ -306,8 +312,15 @@ impl AndroidPlatform {
 
     fn handle_hardware_key(&self, window: &AndroidWindowInner, key_event: &KeyEvent) -> InputStatus {
         let code = key_event.key_code();
-        if key_event.action() == KeyAction::Down && code == Keycode::Back {
-            jni_bridge::hide_keyboard();
+        if code == Keycode::Back {
+            // Back is the app's (K0133 item 12): what it does (close the menu or dialog, the keyboard, leave the document, the start window to the background) is `BaseEditor::handle_back`, asked for by the key
+            // `androidback` as `ImeBridgeEvent::Back` is. Android 12 and before (the OPPO CPH2099 is 11) give this key event to the native input queue first: answering Handled with only the keyboard hidden left
+            // `onBackPressed` (and so `nativeOnBack`) never reached, and Back did nothing but hide the keyboard. Android 13 and later with the callback do not give it here (the callback is the way), so it is one press, not two.
+            // The release is taken too, so that the activity's own handling of it (`onBackPressed` after a tracked press) does not make it two.
+            if key_event.action() == KeyAction::Down && key_event.repeat_count() == 0 {
+                log::info!("ibis-android: Back key event (the native input queue) -> the app's Back");
+                self.send_key(window, "androidback");
+            }
             return InputStatus::Handled;
         }
         let meta = key_event.meta_state();
@@ -352,6 +365,10 @@ impl AndroidPlatform {
     }
 
     fn handle_open_paths(&self) {
+        // K0135: while the app has not registered what opens files (it does so as it starts), the paths stay in the queue: draining them to nobody lost the file of a cold start by VIEW.
+        if self.callbacks.borrow().open_urls.is_none() {
+            return;
+        }
         let paths = jni_bridge::drain_open_paths();
         if paths.is_empty() {
             return;
@@ -487,7 +504,7 @@ impl AndroidPlatform {
                         let tap = self.tap.get();
                         if !cancelled && tap.candidate {
                             // A tap: whether the soft keyboard shows is decided on the next turn (the page has handled the tap by then).
-                            self.keyboard_check.set(true);
+                            self.keyboard_check.set(KEYBOARD_CHECK_TURNS);
                         }
                         self.tap.set(TapState::default());
                         if let TouchState::Pinch { p1, p2, .. } = self.touch_state.get() {
@@ -526,6 +543,7 @@ impl Platform for AndroidPlatform {
 
     fn run(&self, on_finish_launching: Box<dyn 'static + FnOnce()>) {
         let mut launch_cb = Some(on_finish_launching);
+        let mut frames_drawn: u32 = 0;
 
         while !self.quit_requested.get() {
             let needs_immediate = self.dispatcher.has_pending_main_tasks()
@@ -601,6 +619,7 @@ impl Platform for AndroidPlatform {
                         }
                     }
                     MainEvent::LowMemory => {
+                        gpui::gpu_memory::warn_low_memory();
                         if let Some(cb) = self.callbacks.borrow_mut().memory_warning.as_mut() {
                             cb();
                         }
@@ -619,13 +638,17 @@ impl Platform for AndroidPlatform {
             }
 
             self.handle_input_events();
-            if self.keyboard_check.take()
+            let turns_left = self.keyboard_check.get();
+            if turns_left > 0
                 && let Some(window) = self.window.borrow().clone()
             {
+                self.keyboard_check.set(turns_left - 1);
                 let accepts_text = window.with_input_handler(|h| h.query_accepts_text_input()).unwrap_or(false);
+                log::debug!("keyboard check after a tap (turn {}): accepts_text_input={accepts_text}", KEYBOARD_CHECK_TURNS - turns_left + 1);
                 if accepts_text {
+                    self.keyboard_check.set(0);
                     jni_bridge::show_keyboard();
-                } else {
+                } else if turns_left == 1 {
                     jni_bridge::hide_keyboard();
                 }
             }
@@ -636,6 +659,11 @@ impl Platform for AndroidPlatform {
 
             if let Some(window) = self.window.borrow().clone() {
                 window.dispatch_frame();
+                // K0133 item 20: the first frame is drawn (the second pass is the one that has the content): the logo over the surface goes.
+                frames_drawn += 1;
+                if frames_drawn == 3 {
+                    jni_bridge::hide_splash();
+                }
             }
         }
     }

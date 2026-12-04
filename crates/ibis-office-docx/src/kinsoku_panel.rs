@@ -10,7 +10,7 @@ use ibis_doc_model::FlowCommand;
 
 use super::help_panels::HelpPanels;
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -21,7 +21,7 @@ pub(crate) struct KinsokuPanel {
 }
 
 #[ibis_office_macros::editor_ext(KinsokuPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// 禁則処理の方式が「厳密」かどうか（`w:strictFirstAndLastChars`）。
     pub fn strict_kinsoku(&self) -> bool {
         self.flow().map_or(true, |d| d.strict_first_and_last_chars)
@@ -30,18 +30,12 @@ impl SlideEditor {
     /// 禁則処理の方式を切り替える（1手の元に戻す）。
     #[allow(dead_code)]
     pub(crate) fn set_strict_kinsoku(&mut self, strict: bool, cx: &mut Context<Self>) {
-        self.run_flow(vec![FlowCommand::SetStrictFirstAndLastChars(strict)], cx);
+        crate::document_values::STRICT_KINSOKU.set(self, strict, cx);
     }
 
     /// 禁則プリセット（標準または厳密）を一括適用する（1手の元に戻す）。
     pub(crate) fn set_kinsoku_preset(&mut self, strict: bool, cx: &mut Context<Self>) {
-        self.run_flow(
-            vec![
-                FlowCommand::SetStrictFirstAndLastChars(strict),
-                FlowCommand::SetKinsokuLists { start: None, end: None },
-            ],
-            cx,
-        );
+        crate::document_values::APPLY_KINSOKU_PRESET.run(self, strict, cx);
     }
 
     /// The lists now: what the document sets, else the standard or strict ones.
@@ -70,7 +64,7 @@ impl SlideEditor {
         // A list equal to the default one is not kept.
         let start = start.filter(|s| s != default_start);
         let end = end.filter(|s| s != super::flow_layout::NO_LINE_END);
-        self.run_flow(vec![FlowCommand::SetKinsokuLists { start, end }], cx);
+        crate::document_values::KINSOKU_LISTS.run(self, (start, end), cx);
     }
 
     pub fn open_kinsoku_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -123,7 +117,7 @@ impl SlideEditor {
             start:if start_cleaned.is_empty()||start_cleaned==default{None}else{Some(start_cleaned)},
             end:if end_cleaned.is_empty()||end_cleaned==super::flow_layout::NO_LINE_END{None}else{Some(end_cleaned)},
         }];
-        self.run_flow(commands, cx);
+        crate::document_values::APPLY_KINSOKU_PANEL.run(self, commands, cx);
         self.close_kinsoku_panel(cx);
     }
 
@@ -166,10 +160,7 @@ impl SlideEditor {
             .p_3()
             .p_0().child(label("docx.kinsoku.description"))
             .child(
-                v_flex()
-                    .gap_1()
-                    .child(label("docx.kinsoku.rule_label"))
-                    .child(crate::shell::chrome::Dropdown::new("kinsoku-preset",text(if is_custom{"docx.kinsoku.rule_custom"}else if strict{"docx.kinsoku.rule_strict"}else{"docx.kinsoku.rule_normal"}),vec![
+                crate::shell::chrome::dropdown_row(text("docx.kinsoku.rule_label"), crate::shell::chrome::Dropdown::new("kinsoku-preset",text(if is_custom{"docx.kinsoku.rule_custom"}else if strict{"docx.kinsoku.rule_strict"}else{"docx.kinsoku.rule_normal"}),vec![
                         crate::shell::chrome::DropdownItem::new(text("docx.kinsoku.rule_normal")).checked(!is_custom&&!strict).on_select(std::rc::Rc::new(|e,w,cx|e.select_normal_kinsoku_panel(w,cx))),
                         crate::shell::chrome::DropdownItem::new(text("docx.kinsoku.rule_strict")).checked(!is_custom&&strict).on_select(std::rc::Rc::new(|e,w,cx|e.select_strict_kinsoku_panel(w,cx))),
                     ],&cx.weak_entity())),

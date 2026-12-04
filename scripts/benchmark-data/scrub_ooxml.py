@@ -89,6 +89,12 @@ def scrub_workbook(xml: str) -> str:
     return re.sub(r'<mc:AlternateContent[^>]*>(?:(?!</mc:AlternateContent>).)*x15ac:absPath.*?</mc:AlternateContent>', '', xml, flags=re.S)
 
 
+def scrub_abs_paths(xml: str) -> str:
+    """The path the file was saved at (x15ac:absPath, in the workbook of a spreadsheet, in whatever part of a document or a presentation Office puts it): its block, or the element alone."""
+    xml = re.sub(r'<mc:AlternateContent[^>]*>(?:(?!</mc:AlternateContent>).)*x15ac:absPath.*?</mc:AlternateContent>', '', xml, flags=re.S)
+    return re.sub(r'<x15ac:absPath[^>]*/>', '', xml)
+
+
 def scrub_sheet(xml: str) -> str:
     # The comments' drawing goes with the comments.
     xml = re.sub(r'<legacyDrawing [^>]*/>', '', xml)
@@ -135,6 +141,8 @@ def scrub(data: bytes, drop_chart_data: bool = False) -> bytes:
                 elif name.startswith('xl/pivotCache/pivotCacheDefinition'):
                     # who last refreshed the PivotTable (refreshedBy="<user name>")
                     text = re.sub(r'refreshedBy="[^"]*"', 'refreshedBy=""', text)
+                if 'absPath' in text:
+                    text = scrub_abs_paths(text)
                 if drop_chart_data and re.match(r'^(ppt|xl|word)/charts/', name):
                     if name.endswith('.rels'):
                         text = drop_chart_data_rels(text)

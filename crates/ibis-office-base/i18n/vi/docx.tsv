@@ -1,0 +1,2417 @@
+# ibisOffice UI text (Vietnamese): docx. Khóa<TAB>văn bản (shell/i18n.rs).
+docx.cell.border.none	Không có đường viền
+docx.cell.diagonal.down	Đường chéo cho các ô đã chọn ↘
+docx.cell.diagonal.up	Đường chéo cho các ô đã chọn ↗
+docx.cell.border-edge	Áp dụng đường viền cho cạnh của các ô đã chọn
+docx.cell.border.types	Đường viền cho các ô đã chọn
+docx.cell.border.width	Độ dày đường cho các ô đã chọn
+docx.cell.border.color	Màu đường cho các ô đã chọn
+docx.paragraph.fill.none	Không có
+docx.paragraph.border.none	Không có
+docx.paragraph.border-edge	Áp dụng đường viền cho cạnh
+docx.paragraph.fill	Tô màu đoạn văn
+docx.paragraph.border	Kiểu đường viền
+docx.paragraph.border-width	Độ dày đường viền
+docx.paragraph.border-color	Màu đường viền
+docx.style.modify	Sửa kiểu…
+docx.font.custom	Phông chữ Latinh, Châu Á và Ký tự phức hợp…
+docx.font.cs	Phông chữ ký tự phức hợp
+docx.color.custom	Thêm màu…
+docx.highlight-none	Không có
+docx.paragraph.details	Chi tiết đoạn văn…
+docx.spacing.before-add	Thêm khoảng cách trước đoạn văn (12 pt)
+docx.spacing.after-remove	Xóa khoảng cách sau đoạn văn
+docx.spacing.contextual	Không thêm khoảng cách giữa các đoạn văn cùng kiểu
+docx.fill.none	Không có
+docx.cell.valign-top	Căn lề trên
+docx.cell.valign-center	Căn giữa theo chiều dọc
+docx.cell.valign-bottom	Căn lề dưới
+docx.format-brush.apply	Áp dụng định dạng đã sao chép
+docx.format-brush.lock	Lặp lại Sao chép định dạng
+docx.format-brush.cancel	Hủy Sao chép định dạng
+docx.picture.size	Kích thước hình ảnh…
+docx.picture.alt-text	Văn bản thay thế…
+docx.picture.alt-text.heading	Văn bản thay thế
+docx.picture.alt-text.hint	Nhập văn bản thay thế để mô tả hình ảnh này.
+docx.picture.alt-text.title	Tiêu đề
+docx.picture.alt-text.desc	Mô tả
+docx.picture.alt-text.apply	Áp dụng văn bản thay thế
+docx.picture.decorative	Đánh dấu là trang trí
+docx.picture.decorative.hint	Hình ảnh trang trí chỉ mang tính hình thức và sẽ bị bỏ qua bởi trình đọc màn hình.
+docx.picture.replace	Thay đổi hình ảnh…
+docx.picture.ratio	Khóa tỷ lệ khung hình
+docx.underline.none	Không có
+docx.underline.auto	Tự động
+docx.underline.custom	Thêm màu…
+docx.text.strike	Gạch ngang
+docx.text.double-strike	Gạch ngang đôi
+docx.text.caps	Viết hoa tất cả
+docx.text.small-caps	Chữ hoa nhỏ
+docx.text.hidden	Ẩn
+docx.format.hidden	Ẩn
+docx.text.outline	Viền ngoài
+docx.text.shadow	Bóng
+docx.text.emboss	Nổi
+docx.text.imprint	Khắc chìm
+docx.text.baseline	Đường cơ sở
+docx.text.border	Đường viền ký tự
+docx.text.shading	Tô màu ký tự
+docx.text.case	Thay đổi kiểu chữ hoa/thường
+docx.text.case.sentence	Viết hoa chữ cái đầu câu
+docx.text.case.lower	chữ thường
+docx.text.case.upper	CHỮ HOA
+docx.text.case.title	Viết hoa chữ cái đầu mỗi từ
+docx.text.case.toggle	Đảo chữ hoa/thường
+docx.text.case.half-width	Nửa chiều rộng
+docx.text.case.full-width	Toàn chiều rộng
+docx.text.case.katakana	Katakana
+docx.text.case.hiragana	Hiragana
+docx.text.enclose.none	(Không có)
+docx.paragraph.details#2	Chi tiết…
+docx.table-of-contents.update-menu	Cập nhật mục lục
+docx.table-of-contents.update-dialog	Cập nhật mục lục…
+docx.table-of-contents.update-dialog.title	Cập nhật mục lục
+docx.table-of-contents.update-dialog.prompt	Word đang cập nhật mục lục. Chọn một trong các tùy chọn sau
+docx.table-of-contents.update-page-numbers-only	Chỉ cập nhật số trang
+docx.table-of-contents.update-entire-table	Cập nhật toàn bộ mục lục
+docx.table-of-contents.update-ok	OK
+docx.table-of-contents.update-cancel	Hủy
+docx.table-of-figures	Danh mục hình
+docx.table-of-figures.figure	Danh mục hình (Hình)
+docx.table-of-figures.table	Danh mục hình (Bảng)
+docx.table-of-figures.equation	Danh mục hình (Công thức)
+docx.cross-reference.none	Không tìm thấy chú thích
+docx.caption.figure	Chú thích (Hình)
+docx.caption.table	Chú thích (Bảng)
+docx.caption.equation	Chú thích (Công thức)
+docx.caption.insert	Chèn chú thích…
+docx.fields.insert	Trường…
+docx.fields.edit	Sửa trường…
+docx.fields.update	Cập nhật trường
+docx.fields.unlink	Hủy liên kết trường
+docx.fields.toggle	Bật/tắt mã trường
+docx.fields.toggle-all	Bật/tắt tất cả mã trường
+docx.fields.lock	Khóa trường
+docx.fields.unlock	Mở khóa trường
+docx.footnote	Chèn chú thích cuối trang
+docx.endnote	Chú thích cuối tài liệu
+docx.notes.to-endnotes	Chuyển chú thích cuối trang thành chú thích cuối tài liệu
+docx.notes.to-footnotes	Chuyển chú thích cuối tài liệu thành chú thích cuối trang
+docx.date.update	Tự động cập nhật
+docx.track.record	Theo dõi thay đổi
+docx.compare	So sánh tài liệu…
+docx.compare.new-doc	So sánh thành tài liệu mới…
+docx.compare.result-title	Kết quả so sánh
+docx.combine	Kết hợp tài liệu…
+docx.compare.format	So sánh: Kiểm tra thay đổi định dạng
+docx.compare.case	So sánh: Kiểm tra thay đổi chữ hoa/thường
+docx.compare.white-space	So sánh: Kiểm tra thay đổi khoảng trắng
+docx.compare.tables	So sánh: Kiểm tra bảng
+docx.compare.headers	So sánh: Kiểm tra tiêu đề trang và chân trang
+docx.compare.footnotes	So sánh: Kiểm tra chú thích cuối trang và cuối tài liệu
+docx.compare.comments	So sánh: Kiểm tra nhận xét
+docx.compare.fields	So sánh: Kiểm tra trường
+docx.track.lock	Khóa theo dõi thay đổi
+docx.track.display	Hiển thị để xem xét
+docx.track.display.simple	Đánh dấu đơn giản
+docx.track.display.all	Đánh dấu tất cả
+docx.track.display.none	Không đánh dấu
+docx.track.display.original	Bản gốc
+docx.track.show	Hiển thị đánh dấu (Tắt sẽ hiển thị tài liệu cuối)
+docx.track.accept	Chấp nhận thay đổi đã chọn
+docx.track.reject	Từ chối thay đổi đã chọn
+docx.track.accept-shown	Chấp nhận tất cả thay đổi đang hiển thị
+docx.track.reject-shown	Từ chối tất cả thay đổi đang hiển thị
+docx.track.accept-all	Chấp nhận tất cả thay đổi
+docx.track.reject-all	Từ chối tất cả thay đổi
+docx.track.accept-all-stop	Chấp nhận tất cả thay đổi và dừng theo dõi
+docx.track.reject-all-stop	Từ chối tất cả thay đổi và dừng theo dõi
+docx.track.reviewers	Người cụ thể
+docx.track.reviewers.all	Tất cả người xem xét
+docx.comments.show	Hiển thị nhận xét
+docx.section-next	Ngắt phân đoạn (Trang tiếp theo)
+docx.section-continuous	Ngắt phân đoạn (Liên tục)
+docx.section-odd	Ngắt phân đoạn (Trang lẻ)
+docx.section-even	Ngắt phân đoạn (Trang chẵn)
+docx.picture.file	Từ tệp…
+docx.cell.merge-right	Gộp với ô bên phải
+docx.cell.split-grid	Tách ô theo cột lưới
+docx.table.repeat-header	Lặp lại hàng tiêu đề
+docx.table.cant-split	Không cho phép hàng ngắt qua các trang
+docx.table.size	Chiều rộng cột và chiều cao hàng…
+docx.table.gridlines	Hiện đường lưới của bảng
+docx.heading-numbers	Đánh số đề mục (1 / 1.1 / 1.1.1)
+docx.page.direction.horizontal	Ngang
+docx.page.direction.vertical	Dọc
+docx.page.portrait	Dọc
+docx.page.landscape	Ngang
+docx.page.letter	Letter
+docx.page.margins-normal	Lề: Thường
+docx.page.margins-narrow	Lề: Hẹp
+docx.page.margins-wide	Lề: Rộng
+docx.page.color	Màu trang
+docx.page.color.none	Không có màu
+docx.page.multiple-pages	Nhiều trang
+docx.page.multiple-pages.normal	Bình thường
+docx.page.multiple-pages.mirror-margins	Lề đối xứng
+docx.page.multiple-pages.book-fold	Gấp sách
+docx.page.multiple-pages.reverse-book-fold	Gấp sách đảo ngược
+docx.page.multiple-pages.two-on-one	2 trang trên mỗi tờ
+docx.page.book-fold-sheets	Số tờ trong mỗi cuốn
+docx.page.book-fold-sheets.all	Tất cả
+docx.help-panels.book-fold-sheets-hint	(0 hoặc để trống để chọn tất cả)
+docx.columns	Cột
+docx.columns.1	Một
+docx.columns.2	Hai
+docx.columns.3	Ba
+docx.columns.separator	Đường kẻ giữa
+docx.section.title-page	Trang đầu khác
+docx.section.even-odd	Trang lẻ & chẵn khác nhau
+docx.section.show-document-text	Hiển thị văn bản tài liệu
+docx.section.restart	Bắt đầu lại đánh số trang từ 1
+docx.section.start-page	Số trang bắt đầu
+docx.section.page-start-continue	Tiếp tục từ phân đoạn trước
+docx.section.page-start-1	Bắt đầu từ: 1
+docx.section.page-start-2	Bắt đầu từ: 2
+docx.section.page-start-3	Bắt đầu từ: 3
+docx.section.page-start-5	Bắt đầu từ: 5
+docx.section.page-start-10	Bắt đầu từ: 10
+docx.section.page-start-custom	Chỉ định trong Thiết lập trang…
+docx.underline.types	Kiểu gạch chân
+docx.underline.colors	Màu gạch chân
+docx.text.scale_menu	Tỷ lệ ký tự
+docx.text.spacing_menu	Khoảng cách ký tự
+docx.text.kern_menu	Kerning
+docx.text.opentype	Tính năng OpenType
+docx.text.opentype.ligatures	Ligature
+docx.text.opentype.ligatures.none	Không có
+docx.text.opentype.ligatures.standard	Chỉ tiêu chuẩn
+docx.text.opentype.ligatures.standard-contextual	Tiêu chuẩn và theo ngữ cảnh
+docx.text.opentype.ligatures.historical-discretional	Lịch sử và tùy chọn
+docx.text.opentype.ligatures.all	Tất cả
+docx.text.opentype.num-spacing	Khoảng cách chữ số
+docx.text.opentype.num-spacing.default	Mặc định
+docx.text.opentype.num-spacing.proportional	Tỷ lệ
+docx.text.opentype.num-spacing.tabular	Dạng bảng
+docx.text.opentype.num-form	Kiểu chữ số
+docx.text.opentype.num-form.default	Mặc định
+docx.text.opentype.num-form.lining	Lining
+docx.text.opentype.num-form.old-style	Kiểu cũ
+docx.text.opentype.cntxt-alts	Dùng ký tự thay thế theo ngữ cảnh
+docx.table-of-contents.levels	Các cấp hiển thị trong mục lục
+docx.cross-reference	Tham chiếu chéo
+docx.cross-reference.dialog	Tham chiếu chéo…
+docx.cross-reference.title	Tham chiếu chéo
+docx.cross-reference.type	Loại tham chiếu
+docx.cross-reference.type.heading	Đề mục
+docx.cross-reference.type.bookmark	Dấu trang
+docx.cross-reference.type.footnote	Chú thích cuối trang
+docx.cross-reference.type.endnote	Chú thích cuối tài liệu
+docx.cross-reference.type.caption	Hình/Bảng
+docx.cross-reference.kind	Chèn tham chiếu đến
+docx.cross-reference.kind.text	Văn bản
+docx.cross-reference.kind.page	Số trang
+docx.cross-reference.kind.paragraph	Số đoạn
+docx.cross-reference.kind.note	Số chú thích
+docx.cross-reference.kind.label_number	Chỉ nhãn và số
+docx.cross-reference.kind.entire_caption	Toàn bộ chú thích
+docx.cross-reference.kind.caption_text	Chỉ văn bản chú thích
+docx.cross-reference.kind.relative	Vị trí tương đối
+docx.cross-reference.hyperlink	Chèn dưới dạng siêu liên kết
+docx.cross-reference.insert	Chèn
+docx.cross-reference.close	Đóng
+docx.cross-reference.empty	(Không tìm thấy mục nào để tham chiếu)
+docx.cross-reference.inserted	Đã chèn tham chiếu chéo.
+docx.date	Ngày & giờ
+docx.track	Theo dõi thay đổi
+docx.table	Bảng
+docx.list.start	Bắt đầu từ
+docx.list	Bắt đầu lại đánh số
+docx.paragraph.pagination	Ngắt dòng và trang
+docx.paragraph.suppress-auto-hyphens	Không gạch nối tự động
+docx.paragraph.overflow-punct	Dấu câu treo
+docx.paragraph.auto-space-de	Tự động điều chỉnh khoảng cách giữa văn bản Châu Á và Latinh
+docx.paragraph.auto-space-dn	Tự động điều chỉnh khoảng cách giữa văn bản Châu Á và chữ số
+docx.paragraph.kinsoku	Dùng quy tắc Châu Á để kiểm soát ký tự đầu và cuối dòng
+docx.paragraph.word-wrap	Cho phép văn bản Latinh xuống dòng giữa từ
+docx.paragraph.bidi	Hướng văn bản phải sang trái
+docx.paragraph.snap-to-grid	Bắt vào lưới
+docx.page	Thiết lập trang
+docx.line-numbers	Số dòng
+docx.line-numbers.none	Không có
+docx.line-numbers.continuous	Liên tục
+docx.line-numbers.restart-page	Bắt đầu lại mỗi trang
+docx.line-numbers.restart-section	Bắt đầu lại mỗi phân đoạn
+docx.context.font	Phông chữ…
+docx.context.paragraph	Đoạn văn…
+docx.line-numbers.count-by	Đếm theo
+docx.line-numbers.every-1	Mỗi dòng
+docx.line-numbers.every-5	Mỗi 5 dòng
+docx.line-numbers.every-10	Mỗi 10 dòng
+docx.line-numbers.distance	Cách văn bản
+docx.line-numbers.distance-auto	Tự động
+docx.line-numbers.distance-5	5 mm
+docx.line-numbers.distance-10	10 mm
+docx.section	Phân đoạn
+docx.print-layout	Bố cục in
+docx.view.read-mode	Chế độ đọc
+docx.view.web-layout	Bố cục Web
+docx.view.outline	Dàn ý
+docx.view.draft	Bản nháp
+docx.view.focus	Tập trung
+docx.ruler	Thước
+docx.vertical-ruler	Thước dọc
+docx.ruler-unit	Đơn vị thước
+docx.ruler-unit.cm	Xentimét (cm)
+docx.ruler-unit.mm	Milimét (mm)
+docx.ruler-unit.inch	Inch (in)
+docx.ruler-unit.point	Point (pt)
+docx.ruler-unit.pica	Pica (pica)
+docx.gridlines	Đường lưới
+docx.formatting-marks	Hiển thị dấu định dạng
+docx.white-space	Khoảng trắng giữa các trang
+docx.page-movement	Di chuyển trang
+docx.page-movement.vertical	Dọc
+docx.page-movement.side-to-side	Cạnh nhau
+docx.view.marks-options	Tùy chọn dấu định dạng
+docx.view.marks.spaces	Khoảng trắng
+docx.view.marks.tabs	Ký tự tab
+docx.view.marks.paragraph	Dấu đoạn văn
+docx.view.marks.line-breaks	Ngắt dòng
+docx.view.marks.hidden	Văn bản ẩn
+docx.page-break	Ngắt trang
+docx.column-break	Ngắt cột
+docx.header-footer	Đầu trang & Chân trang
+docx.page-number	Số trang
+docx.page-number.position	Vị trí số trang
+docx.page-number.bottom	Cuối trang (Chân trang)
+docx.page-number.bottom-left	Trái
+docx.page-number.bottom-center	Giữa
+docx.page-number.bottom-right	Phải
+docx.page-number.top	Đầu trang (Đầu trang)
+docx.page-number.top-left	Trái
+docx.page-number.top-center	Giữa
+docx.page-number.top-right	Phải
+docx.page-number.current	Vị trí hiện tại
+docx.table-of-contents	Mục lục
+docx.cell-borders.all-borders	Tất cả đường viền
+docx.color-panel.check-6-digit-rgb-value	Kiểm tra giá trị RGB 6 chữ số (ví dụ 2A7FC1) và vùng chọn văn bản.
+docx.color-panel.rgb-6-digit-hex	RGB (hex 6 chữ số)
+docx.editing.replacing-deleting-across-multiple	Không hỗ trợ thay thế hoặc xóa qua nhiều đoạn văn khi có theo dõi thay đổi. Hãy chỉnh sửa từng đoạn văn một.
+docx.editing.select-changes-accept-reject	Chọn các thay đổi cần chấp nhận hoặc từ chối trong cùng nội dung, đầu trang hoặc chú thích cuối trang.
+docx.find.replacing-across-multiple	Không hỗ trợ thay thế qua nhiều đoạn văn khi đang theo dõi thay đổi.
+docx.find.search-results-have-changed-check	Kết quả tìm kiếm đã thay đổi. Hãy chọn các mục cần thay thế.
+docx.find.not-found	Không tìm thấy
+docx.find.find-whole-words-only	Chỉ tìm toàn bộ từ
+docx.find.use-wildcards	Dùng ký tự đại diện
+docx.font-panel.check-font-name-selection-if	Kiểm tra tên phông chữ và vùng chọn. Nếu tài liệu đã thay đổi, hãy mở lại cài đặt.
+docx.font-panel.blank-means-not-specified-mixed	Để trống nghĩa là không xác định hoặc hỗn hợp. Chỉ các tên phông chữ đã thay đổi mới được áp dụng.
+docx.font-panel.latin-font	Phông chữ Latinh
+docx.font-panel.east-asian-font	Phông chữ Đông Á
+docx.font-panel.complex-script-font	Phông chữ ký tự phức hợp
+docx.link-panel.https-start-bookmark	https://… (bắt đầu bằng # để liên kết đến dấu trang)
+docx.mod.page	Trang
+docx.mod.zoom-page-width	Phóng to theo chiều rộng trang
+docx.misc.outline	Viền ngoài
+docx.paragraph-decorations.single	Đơn
+docx.chrome.triple	Ba
+docx.paragraph-decorations.fine-dashed	Nét đứt mảnh
+docx.paragraph-decorations.dash-dot-stroked	Gạch-chấm có nét
+docx.paragraph-decorations.thin-thick-narrow-gap	Mảnh-Đậm (khoảng cách hẹp)
+docx.paragraph-decorations.thick-thin-narrow-gap	Đậm-Mảnh (khoảng cách hẹp)
+docx.paragraph-decorations.thin-thick-thin-narrow-gap	Mảnh-Đậm-Mảnh (khoảng cách hẹp)
+docx.paragraph-decorations.thin-thick-medium-gap	Mảnh-Đậm (khoảng cách vừa)
+docx.paragraph-decorations.thick-thin-medium-gap	Đậm-Mảnh (khoảng cách vừa)
+docx.paragraph-decorations.thin-thick-thin-medium-gap	Mảnh-Đậm-Mảnh (khoảng cách vừa)
+docx.paragraph-decorations.thin-thick-wide-gap	Mảnh-Đậm (khoảng cách rộng)
+docx.paragraph-decorations.thick-thin-wide-gap	Đậm-Mảnh (khoảng cách rộng)
+docx.paragraph-decorations.thin-thick-thin-wide-gap	Mảnh-Đậm-Mảnh (khoảng cách rộng)
+docx.paragraph-decorations.double-wave	Sóng đôi
+docx.paragraph-decorations.emboss	Nổi
+docx.paragraph-decorations.engrave	Khắc chìm
+docx.paragraph-decorations.outset	Nổi khối
+docx.paragraph-decorations.inset	Lõm khối
+docx.paragraph-decorations.light-red	Đỏ nhạt
+docx.paragraph-panel.document-has-changed-reopen	Tài liệu đã thay đổi. Hãy mở lại cài đặt đoạn văn.
+docx.paragraph-panel.check-numbers-paragraph-selection	Kiểm tra các số, vùng chọn đoạn văn và kiểu khoảng cách dòng.
+docx.paragraph-panel.spacing-indent-unit-pt-use	Đơn vị khoảng cách và thụt lề: pt. Dùng giá trị âm cho dòng đầu thụt treo.
+docx.paragraph-panel.before	Trước
+docx.paragraph-panel.after	Sau
+docx.paragraph-panel.left-indent	Thụt lề trái
+docx.paragraph-panel.right-indent	Thụt lề phải
+docx.paragraph-panel.first-line	Dòng đầu
+docx.paragraph-panel.line-spacing-mixed	Khoảng cách dòng (Hỗn hợp)
+docx.paragraph-panel.line-spacing-multiple	Khoảng cách dòng
+docx.paragraph-panel.line-spacing-pt	Khoảng cách dòng
+docx.paragraph-panel.line-spacing-multiple-unit	×
+docx.paragraph-panel.blank-means-mixed-only-changed	Để trống nghĩa là hỗn hợp. Chỉ các mục đã thay đổi mới được áp dụng.
+docx.picture-panel.check-picture-selection-value	Kiểm tra vùng chọn hình ảnh và giá trị từ 0,01 đến 1584 pt. Khi khóa tỷ lệ khung hình, hãy thay đổi chiều rộng hoặc chiều cao.
+docx.picture-panel.width-pt	Chiều rộng
+docx.picture-panel.height-pt	Chiều cao
+docx.picture-panel.lock-aspect-ratio	Khóa tỷ lệ khung hình
+docx.picture-panel.picture-size	Kích thước hình ảnh
+docx.common.color	Màu
+docx.common.italic	Nghiêng
+docx.style-panel.justify	Căn đều
+docx.style-panel.update-match-selection	Cập nhật theo vùng chọn
+docx.table-size-panel.check-table-selection-values-width	Kiểm tra vùng chọn bảng và giá trị (chiều rộng/cao 0,05–1584 pt; 0 để chiều cao tự động).
+docx.table-size-panel.changes-width-column-where	Thay đổi chiều rộng cột nơi ô được chọn bắt đầu và chiều cao hàng của ô đó.
+docx.table-size-panel.column-width-pt	Chiều rộng cột
+docx.table-size-panel.row-height-pt	Chiều cao hàng
+docx.table-size-panel.table-column-width-row-height	Chiều rộng cột bảng và chiều cao hàng
+docx.toolbar.subtitle	Phụ đề
+docx.toolbar.heading-1	Đề mục 1
+docx.toolbar.heading-2	Đề mục 2
+docx.toolbar.heading-3	Đề mục 3
+docx.toolbar.automatic-black	Tự động (Đen)
+docx.toolbar.bright-green	Xanh lục tươi
+docx.toolbar.pink	Hồng
+docx.toolbar.gray-25-percent	Xám 25%
+docx.toolbar.dark-teal	Xanh cổ vịt đậm
+docx.toolbar.dark-green	Xanh lục đậm
+docx.toolbar.dark-pink	Hồng đậm
+docx.toolbar.dark-yellow	Vàng đậm
+docx.toolbar.gray-50-percent	Xám 50%
+docx.toolbar.quote	Trích dẫn
+docx.toolbar.intense-quote	Trích dẫn nổi bật
+docx.toolbar.list-paragraph	Đoạn danh sách
+docx.help-panels.caption	Chú thích
+docx.toolbar.no-spacing	Không khoảng cách
+docx.toolbar.toc-heading	Tiêu đề mục lục
+docx.toolbar.update-style-match-selection	Cập nhật kiểu theo vùng chọn
+docx.toolbar.highlight-color	Màu tô sáng
+docx.toolbar.insert-link-k	Chèn liên kết (⌘K)
+docx.toolbar.align-left-l	Căn trái (⌘L)
+docx.toolbar.center-e	Căn giữa (⌘E)
+docx.toolbar.align-right-r	Căn phải (⌘R)
+docx.toolbar.justify-j	Căn đều (⌘J)
+docx.toolbar.checklist	Danh sách kiểm tra
+docx.toolbar.shading-cell	Tô màu (ô)
+docx.toolbar.words-only	Chỉ từ
+docx.toolbar.thick-dotted	Chấm đậm
+docx.toolbar.thick-dashed	Nét đứt đậm
+docx.toolbar.long-dashed	Nét đứt dài
+docx.toolbar.thick-long-dashed	Nét đứt dài đậm
+docx.toolbar.thick-dash-dot	Gạch-chấm đậm
+docx.toolbar.thick-dash-dot-dot	Gạch-chấm-chấm đậm
+docx.toolbar.thick-wave	Sóng đậm
+docx.toolbar.100-percent-normal	100% (Bình thường)
+docx.toolbar.normal-0-pt	Bình thường (0 pt)
+docx.toolbar.expanded-plus-0-5-pt	Giãn rộng (+0,5 pt)
+docx.toolbar.expanded-plus-1-pt	Giãn rộng (+1 pt)
+docx.toolbar.expanded-plus-1-5-pt	Giãn rộng (+1,5 pt)
+docx.toolbar.expanded-plus-2-pt	Giãn rộng (+2 pt)
+docx.toolbar.expanded-plus-3-pt	Giãn rộng (+3 pt)
+docx.toolbar.expanded-plus-4-pt	Giãn rộng (+4 pt)
+docx.toolbar.condensed-0-5-pt	Thu hẹp (-0,5 pt)
+docx.toolbar.condensed-1-pt	Thu hẹp (-1 pt)
+docx.toolbar.condensed-1-5-pt	Thu hẹp (-1,5 pt)
+docx.toolbar.condensed-2-pt	Thu hẹp (-2 pt)
+docx.toolbar.multiple	Nhiều…
+docx.toolbar.least	Ít nhất…
+docx.toolbar.exactly	Chính xác…
+docx.toolbar.up-heading-1	Đến Đề mục 1
+docx.toolbar.up-heading-2	Đến Đề mục 2
+docx.toolbar.up-heading-3	Đến Đề mục 3
+docx.toolbar.up-heading-4	Đến Đề mục 4
+docx.common.figure	Hình
+docx.toolbar.5-rows-times-3-columns	5 hàng × 3 cột
+docx.toolbar.delete-table	Xóa bảng
+docx.toolbar.row-height-auto	Chiều cao hàng: Tự động
+docx.toolbar.row-height-least	Chiều cao hàng: Ít nhất
+docx.toolbar.row-height-exactly	Chiều cao hàng: Chính xác
+docx.toolbar.cell-vertical-alignment-top	Căn dọc ô: Trên
+docx.toolbar.cell-vertical-alignment-center	Căn dọc ô: Giữa
+docx.toolbar.cell-vertical-alignment-bottom	Căn dọc ô: Dưới
+docx.toolbar.restart-1	Bắt đầu lại từ 1
+docx.toolbar.continue-previous-list	Tiếp tục danh sách trước
+docx.toolbar.keep-next	Giữ với đoạn tiếp theo
+docx.toolbar.keep-lines-together	Giữ các dòng cùng nhau
+docx.toolbar.page-break-before	Ngắt trang trước
+docx.toolbar.hanging-punctuation	Dấu câu treo
+docx.toolbar.automatically-adjust-space-between	Tự động điều chỉnh khoảng cách giữa văn bản Châu Á và Latinh
+docx.toolbar.automatically-adjust-space-between-2	Tự động điều chỉnh khoảng cách giữa văn bản Châu Á và chữ số
+docx.toolbar.use-asian-rules-controlling-first	Dùng quy tắc Châu Á để kiểm soát ký tự đầu và cuối dòng
+docx.toolbar.allow-latin-text-wrap-middle	Cho phép văn bản Latinh xuống dòng giữa từ
+docx.toolbar.edit-header-section	Sửa đầu trang của phân đoạn này
+docx.toolbar.edit-footer-section	Sửa chân trang của phân đoạn này
+docx.toolbar.edit-first-page-header	Sửa đầu trang trang đầu
+docx.toolbar.edit-first-page-footer	Sửa chân trang trang đầu
+docx.toolbar.edit-even-page-header	Sửa đầu trang trang chẵn
+docx.toolbar.edit-even-page-footer	Sửa chân trang trang chẵn
+docx.toolbar.link-header-previous	Liên kết đầu trang với phân đoạn trước
+docx.toolbar.link-footer-previous	Liên kết chân trang với phân đoạn trước
+docx.toolbar.page-number-1-2-3	Số trang: 1, 2, 3
+docx.toolbar.page-number-i-ii-iii	Số trang: i, ii, iii
+docx.toolbar.page-number-i-ii-iii-2	Số trang: I, II, III
+docx.toolbar.page-number-b-c	Số trang: a, b, c
+docx.toolbar.page-number-b-c-2	Số trang: A, B, C
+docx.toolbar.automatic	Tự động
+docx.color-panel.underline-color	Màu gạch chân
+docx.misc.track-changes	Theo dõi thay đổi
+docx.common.table	Bảng
+docx.common.exactly	Chính xác
+docx.chrome.superscript	Chỉ số trên
+docx.chrome.subscript	Chỉ số dưới
+docx.context-menu.delete-row	Xóa hàng
+docx.context-menu.delete-column	Xóa cột
+docx.paragraph-panel.align-indent	Căn chỉnh & Thụt lề
+docx.cell-structure.merging-splitting-cells-can-t	Không thể lưu việc gộp hoặc tách ô trong tài liệu này: {error}
+docx.find.i-n	{i} trên {n}
+docx.find.n-results	{n} kết quả
+docx.mod.n-characters	{n} ký tự
+docx.style-panel.modify-style-name	Sửa kiểu: {name}
+docx.help-panels.heading-n	Đề mục {n}
+docx.toolbar.toc-n	Mục lục {n}
+docx.toolbar.update-name-match-selection	Cập nhật {name} theo vùng chọn
+docx.toolbar.emphasis-mark	Dấu nhấn mạnh
+docx.toolbar.none	(không có)
+docx.toolbar.dot	Chấm
+docx.toolbar.comma	Phẩy
+docx.toolbar.circle	Vòng tròn
+docx.toolbar.under-dot	Chấm bên dưới
+docx.toolbar.phonetic-guide	Chú âm…
+docx.ruby-panel.phonetic-guide	Chú âm
+docx.ruby-panel.ruby-text	Văn bản chú âm
+docx.ruby-panel.remove-ruby	Xóa chú âm
+docx.ruby-panel.select-text-add-phonetic-guide	Chọn văn bản cần thêm chú âm
+xlsx.table-to-range	Chuyển thành phạm vi
+xlsx.conditional-menu	Định dạng có điều kiện
+xlsx.cf-highlight	Quy tắc tô sáng ô
+xlsx.cf-top-bottom	Quy tắc trên/dưới
+xlsx.cf-bars	Thanh dữ liệu
+xlsx.cf-scales	Thang màu
+xlsx.cf-icon-sets	Bộ biểu tượng
+docx.conditional-quick.text-contains	Văn bản có chứa…
+docx.conditional-quick.duplicate-values	Giá trị trùng lặp
+docx.conditional-quick.unique-values	Giá trị duy nhất
+docx.conditional-quick.top-10-items	10 mục đầu
+docx.conditional-quick.top-10-percent	10% đầu
+docx.conditional-quick.bottom-10-items	10 mục cuối
+docx.conditional-quick.bottom-10-percent	10% cuối
+docx.conditional-quick.green-yellow-red	Xanh lục - Vàng - Đỏ
+docx.conditional-quick.red-yellow-green	Đỏ - Vàng - Xanh lục
+docx.conditional-quick.green-white-red	Xanh lục - Trắng - Đỏ
+docx.conditional-quick.red-white-green	Đỏ - Trắng - Xanh lục
+docx.conditional-quick.blue-white-red	Xanh dương - Trắng - Đỏ
+docx.conditional-quick.red-white-blue	Đỏ - Trắng - Xanh dương
+docx.conditional-quick.white-green	Trắng - Xanh lục
+docx.conditional-quick.green-yellow	Xanh lục - Vàng
+docx.conditional-quick.3-arrows-colored	3 mũi tên (có màu)
+docx.conditional-quick.3-traffic-lights-unrimmed	3 đèn giao thông (không viền)
+docx.conditional-quick.3-symbols-circled	3 ký hiệu (có vòng tròn)
+docx.conditional-quick.3-flags	3 cờ
+docx.conditional-quick.4-arrows-colored	4 mũi tên (có màu)
+docx.conditional-quick.5-arrows-colored	5 mũi tên (có màu)
+docx.conditional-quick.5-ratings	5 xếp hạng
+docx.conditional-quick.clear-rules-selected-cells	Xóa quy tắc khỏi các ô đã chọn
+docx.conditional-quick.clear-rules-entire-sheet	Xóa quy tắc khỏi toàn bộ trang tính
+docx.page.setup	Thiết lập trang…
+docx.notes.settings	Cài đặt chú thích cuối trang và cuối tài liệu…
+docx.toolbar.table-style-options	Tùy chọn kiểu bảng
+docx.table-design.header-row	Hàng tiêu đề
+docx.table-design.total-row	Hàng tổng
+docx.table-design.first-column	Cột đầu tiên
+docx.table-design.last-column	Cột cuối cùng
+docx.toolbar.banded-rows	Hàng xen kẽ
+docx.toolbar.banded-columns	Cột xen kẽ
+docx.toolbar.combine-characters	Kết hợp ký tự
+docx.toolbar.none-2	(không có)
+docx.toolbar.no-brackets	Không có dấu ngoặc
+docx.toolbar.enclose-characters	Bao quanh ký tự
+docx.ruby-panel.select-1-2-characters-enclose	Chọn 1 hoặc 2 ký tự để bao quanh
+docx.cell.merge-below	Gộp với ô bên dưới
+docx.cell.unmerge-below	Tách theo chiều dọc
+docx.toolbar.distribute-columns-evenly	Phân bổ đều các cột
+docx.help-panels.enter-whole-number-1-more	Nhập số nguyên từ 1 trở lên cho số trang bắt đầu.
+docx.chrome.text-direction	Hướng văn bản
+docx.help-panels.blank-continue	để trống = tiếp tục
+docx.table.select-cell	Chọn ô
+docx.table.select-row	Chọn hàng
+docx.table.select-table	Chọn bảng
+docx.table.to-text	Chuyển bảng thành văn bản (Tab)
+docx.table.from-text	Chuyển văn bản thành bảng (Tab)
+docx.table-convert.document-cannot-save-table-text	Tài liệu này không thể lưu việc chuyển đổi bảng và văn bản: {error}
+docx.paragraph-panel.widow-orphan-control	Kiểm soát dòng góa/mồ côi
+docx.paragraph-panel.suppress-line-numbers	Ẩn số dòng
+docx.paragraph-panel.don-t-hyphenate	Không gạch nối
+docx.toolbar.distribute-rows-evenly	Phân bổ đều các hàng
+docx.table.equal-columns	Phân bổ đều các cột
+docx.table.equal-rows	Phân bổ đều các hàng
+docx.table.autofit	Tự động điều chỉnh
+docx.table.autofit-contents	Tự động điều chỉnh theo nội dung
+docx.table.autofit-window	Tự động điều chỉnh theo cửa sổ
+docx.table.autofit-fixed	Chiều rộng cột cố định
+docx.toolbar.autofit-contents	Tự động điều chỉnh theo nội dung
+docx.toolbar.autofit-window	Tự động điều chỉnh theo cửa sổ
+docx.toolbar.fixed-column-width	Chiều rộng cột cố định
+docx.bullet	Dấu đầu dòng
+docx.bullet.toggle	Dấu đầu dòng
+docx.list.toggle	Đánh số
+docx.bullet.format	Định dạng dấu đầu dòng
+docx.bullet.suffix	Sau dấu đầu dòng là
+docx.bullet.disc	Hình tròn đặc
+docx.bullet.circle	Hình tròn
+docx.bullet.square	Hình vuông
+docx.bullet.diamond	Hình thoi
+docx.bullet.arrow	Mũi tên
+docx.bullet.check	Dấu kiểm
+docx.bullet.dash	Gạch ngang
+docx.bullet.box	Hộp
+docx.bullet.diamond-outline	Hình thoi rỗng
+docx.bullet.star	Ngôi sao
+docx.bullet.star-outline	Ngôi sao rỗng
+docx.bullet.check-heavy	Dấu kiểm đậm
+docx.bullet.four-diamonds	Bốn hình thoi
+docx.bullet.sparkle	Lấp lánh
+docx.bullet.arrow-right	Mũi tên phải
+docx.bullet.suffix-tab	Ký tự tab
+docx.bullet.suffix-space	Khoảng trắng
+docx.bullet.suffix-none	Không có gì
+docx.cell.direction	Hướng văn bản
+docx.cell.direction.lrtb	Ngang
+docx.cell.direction.tbrl	Dọc (phải sang trái)
+docx.cell.direction.tblrv	Dọc (trái sang phải)
+docx.cell.direction.btlr	Xoay 270° (dưới lên trên)
+docx.cell.margins	Lề ô
+docx.cell.margins.normal	Bình thường (trái/phải 5,4 pt)
+docx.cell.margins.none	Không có (0 pt)
+docx.cell.margins.narrow	Hẹp (trên/dưới 2 pt, trái/phải 3 pt)
+docx.cell.margins.wide	Rộng (trên/dưới 4 pt, trái/phải 8 pt)
+docx.cell.wrap-text	Xuống dòng văn bản trong ô
+docx.toolbar.cell-margins	Lề ô
+docx.toolbar.wrap-text-cell	Xuống dòng văn bản trong ô
+docx.table.align	Căn chỉnh bảng
+docx.table.align.left	Căn trái
+docx.table.align.center	Căn giữa
+docx.table.align.right	Căn phải
+docx.table.indent	Thụt lề bảng từ bên trái
+docx.table.indent.0	Không có (0 pt)
+docx.table.indent.1	1 ký tự (10,5 pt)
+docx.table.indent.2	2 ký tự (21 pt)
+docx.table.indent.3	3 ký tự (31,5 pt)
+docx.table.indent.4	4 ký tự (42 pt)
+docx.table.indent.none	Không có (0 mm)
+docx.table.indent.5mm	5 mm
+docx.table.indent.10mm	10 mm
+docx.table.indent.15mm	15 mm
+docx.table.indent.20mm	20 mm
+docx.toolbar.table-alignment	Căn chỉnh bảng
+docx.toolbar.table-indent	Thụt lề bảng
+docx.table.split	Tách bảng
+docx.table.select	Chọn
+docx.table.select.cell	Chọn ô
+docx.table.select.column	Chọn cột
+docx.table.select.row	Chọn hàng
+docx.table.select.table	Chọn bảng
+docx.table.cell-insert	Chèn ô
+docx.table.cell-insert.shift-right	Chèn ô (đẩy sang phải)
+docx.table.cell-insert.shift-down	Chèn ô (đẩy xuống dưới)
+docx.table.delete-cell	Xóa ô
+docx.table.cell-delete.shift-left	Xóa ô (kéo sang trái)
+docx.table.cell-delete.shift-up	Xóa ô (kéo lên trên)
+docx.toolbar.select-cell	Chọn ô
+docx.toolbar.select-column	Chọn cột
+docx.toolbar.select-row	Chọn hàng
+docx.misc.insert-cells	Chèn ô
+docx.context-menu.insert-cells-shift-down	Chèn ô (đẩy xuống dưới)
+docx.misc.delete-cells	Xóa ô
+docx.context-menu.delete-cells-shift-up	Xóa ô (kéo lên trên)
+docx.toolbar.select-table	Chọn bảng
+docx.picture.border	Đường viền hình ảnh
+docx.picture.border.none	Không có đường viền
+docx.picture.border.width	Độ dày
+docx.picture.border.w050	0,5 pt
+docx.picture.border.w100	1 pt
+docx.picture.border.w150	1,5 pt
+docx.picture.border.w225	2,25 pt
+docx.picture.border.w300	3 pt
+docx.picture.border.w450	4,5 pt
+docx.picture.border.w600	6 pt
+docx.picture.border.color	Màu
+docx.picture.border.color.black	Đen
+docx.picture.border.color.gray	Xám
+docx.picture.border.color.red	Đỏ
+docx.picture.border.color.blue	Xanh dương
+docx.picture.border.color.green	Xanh lục
+docx.picture.border.color.orange	Cam
+docx.picture.border.dash	Nét đứt
+docx.picture.border.dash.solid	Liền
+docx.picture.border.dash.dot	Chấm tròn
+docx.picture.border.dash.dash	Nét đứt
+docx.picture.border.dash.lgdash	Nét đứt dài
+docx.picture.border.dash.dashdot	Gạch-chấm
+docx.picture.border.label	Đường viền
+docx.picture.crop-to-shape	Cắt theo hình
+docx.picture.crop-to-shape.label	Cắt theo hình
+docx.picture.crop-to-shape.rect	Hình chữ nhật
+docx.picture.crop-to-shape.round-rect	Hình chữ nhật bo góc
+docx.picture.crop-to-shape.ellipse	Hình bầu dục
+docx.picture.crop-to-shape.triangle	Tam giác cân
+docx.picture.crop-to-shape.diamond	Hình thoi
+docx.picture.crop-to-shape.parallelogram	Hình bình hành
+docx.picture.crop-to-shape.trapezoid	Hình thang
+docx.picture.crop-to-shape.hexagon	Lục giác
+docx.picture.crop-to-shape.octagon	Bát giác
+docx.picture.crop-to-shape.heart	Trái tim
+docx.picture.crop-to-shape.star5	Ngôi sao: 5 cánh
+docx.picture.crop-to-shape.cloud	Đám mây
+docx.picture.crop-to-shape.arrow	Mũi tên phải
+docx.picture.crop-to-shape.teardrop	Giọt nước
+docx.picture.crop-to-shape.callout	Chú thích hình chữ nhật bo góc
+docx.picture.recolor	Đổi màu
+docx.picture.recolor.none	Không đổi màu
+docx.picture.recolor.grayscale	Thang xám
+docx.picture.recolor.sepia	Nâu đỏ (Sepia)
+docx.picture.recolor.washout	Mờ nhạt
+docx.picture.recolor.bw50	Đen & trắng 50%
+docx.picture.recolor.blue	Xanh dương
+docx.picture.recolor.green	Xanh lục
+docx.picture.recolor.red	Đỏ
+docx.picture.recolor.orange	Cam
+docx.picture.recolor.purple	Tím
+docx.picture.saturation	Độ bão hòa màu
+docx.picture.saturation.0	Độ bão hòa 0%
+docx.picture.saturation.50	Độ bão hòa 50%
+docx.picture.saturation.100	Độ bão hòa 100% (Bình thường)
+docx.picture.saturation.200	Độ bão hòa 200%
+docx.picture.saturation.300	Độ bão hòa 300%
+docx.picture.transparency	Độ trong suốt của hình ảnh
+docx.picture.transparency.0	Trong suốt 0% (Đục)
+docx.picture.transparency.15	Trong suốt 15%
+docx.picture.transparency.30	Trong suốt 30%
+docx.picture.transparency.50	Trong suốt 50%
+docx.picture.transparency.65	Trong suốt 65%
+docx.picture.transparency.80	Trong suốt 80%
+docx.picture.soft-edge	Cạnh mờ
+docx.picture.soft-edge.none	Không có
+docx.picture.soft-edge.1pt	1 pt
+docx.picture.soft-edge.2pt5	2,5 pt
+docx.picture.soft-edge.5pt	5 pt
+docx.picture.soft-edge.10pt	10 pt
+docx.table.cell-spacing	Khoảng cách ô
+docx.table.cell-spacing.none	Không có (0 pt)
+docx.table.cell-spacing.1pt	1 pt
+docx.table.cell-spacing.2pt	2 pt
+docx.table.cell-spacing.3pt	3 pt
+docx.table.cell-spacing.4pt	4 pt
+docx.table.cell-spacing.6pt	6 pt
+docx.toolbar.cell-spacing	Khoảng cách ô
+docx.help-panels.word-count	Số từ
+docx.help-panels.selected-text	Văn bản đã chọn
+docx.help-panels.entire-document	Toàn bộ tài liệu
+docx.help-panels.pages	Trang
+docx.help-panels.words	Từ
+docx.help-panels.characters-no-spaces	Ký tự (không tính khoảng trắng)
+docx.help-panels.characters-spaces	Ký tự (có khoảng trắng)
+docx.help-panels.paragraphs	Đoạn văn
+docx.help-panels.lines	Dòng
+docx.help-panels.half-width-words	Từ chữ và số nửa chiều rộng
+docx.help-panels.full-width-chars	Ký tự toàn chiều rộng + katakana nửa chiều rộng
+docx.help-panels.include-notes	Bao gồm hộp văn bản, chú thích cuối trang và cuối tài liệu
+docx.paste-special	Dán đặc biệt
+docx.paste-special.keep-source	Giữ định dạng nguồn
+docx.paste-special.match-format	Khớp định dạng đích
+docx.paste-special.text-only	Chỉ giữ văn bản
+docx.paste-special.format-only	Chỉ dán định dạng
+docx.paste-special.markdown	Dán dưới dạng Markdown
+docx.edit.copy-markdown	Sao chép dưới dạng Markdown
+docx.options.paste-default	Hành vi dán mặc định
+docx.options.paste-default.keep-source	Giữ định dạng nguồn (Mặc định)
+docx.options.paste-default.merge-format	Hợp nhất định dạng
+docx.options.paste-default.text-only	Chỉ giữ văn bản
+docx.edit.overtype	Ghi đè
+docx.status.insert	Chèn
+docx.status.overtype	Ghi đè
+docx.status.read-mode	Chế độ đọc
+docx.status.web-layout	Bố cục Web
+docx.status.outline	Dàn ý
+docx.status.draft	Bản nháp
+docx.table.sort	Sắp xếp
+docx.table.sort.asc	Sắp xếp tăng dần (không tính tiêu đề)
+docx.table.sort.desc	Sắp xếp giảm dần (không tính tiêu đề)
+docx.table.sort.asc-all	Sắp xếp tăng dần (có tính tiêu đề)
+docx.table.sort.desc-all	Sắp xếp giảm dần (có tính tiêu đề)
+align.distribute	Phân bổ đều
+docx.table.wrap	Xuống dòng văn bản
+docx.table.wrap.none	Không có (nội tuyến)
+docx.table.wrap.around-left	Quanh (trái)
+docx.table.wrap.around-center	Quanh (giữa)
+docx.table.wrap.around-right	Quanh (phải)
+docx.table.float-distance	Khoảng cách với văn bản xung quanh
+docx.table.float-distance.none	Không có (0 pt)
+docx.table.float-distance.standard	Tiêu chuẩn (trái/phải 9 pt, trên/dưới 0 pt)
+docx.table.float-distance.medium	Vừa (trái/phải 9 pt, trên/dưới 6 pt)
+docx.table.float-distance.large	Lớn (trái/phải 18 pt, trên/dưới 12 pt)
+docx.toolbar.text-wrapping-table	Xuống dòng văn bản (Bảng)
+docx.table.style	Kiểu bảng
+docx.table.style.none	Bảng thường (Không có)
+docx.table.style.table-grid	Lưới bảng
+docx.toolbar.table-style	Kiểu bảng
+docx.picture.wrap	Xuống dòng văn bản (Hình ảnh)
+docx.picture.wrap.inline	Nằm trong dòng văn bản
+docx.picture.wrap.square	Vuông
+docx.picture.wrap.tight	Sát
+docx.picture.wrap.through	Xuyên qua
+docx.picture.wrap.top-and-bottom	Trên và dưới
+docx.picture.wrap.behind-text	Sau văn bản
+docx.picture.wrap.in-front-of-text	Trước văn bản
+docx.picture.distance	Khoảng cách với văn bản xung quanh (Hình ảnh)
+docx.picture.distance.none	Không có (0 pt)
+docx.picture.distance.standard	Tiêu chuẩn (trái/phải 9 pt, trên/dưới 0 pt)
+docx.picture.distance.medium	Vừa (trái/phải 9 pt, trên/dưới 6 pt)
+docx.picture.distance.large	Lớn (trái/phải 18 pt, trên/dưới 12 pt)
+docx.picture.align-h	Căn chỉnh ngang (Hình ảnh)
+docx.picture.align-h.left	Trái
+docx.picture.align-h.center	Giữa
+docx.picture.align-h.right	Phải
+docx.toolbar.text-wrapping-picture	Xuống dòng văn bản (Hình ảnh)
+docx.misc.distance-surrounding-text-picture	Khoảng cách với văn bản xung quanh (Hình ảnh)
+docx.toolbar.horizontal-alignment-picture	Căn chỉnh ngang (Hình ảnh)
+docx.toolbar.distance-text-picture	Khoảng cách với văn bản (Hình ảnh)
+docx.picture.align-v	Căn chỉnh dọc (Hình ảnh)
+docx.picture.align-v.top	Trên
+docx.picture.align-v.center	Giữa
+docx.picture.align-v.bottom	Dưới
+docx.toolbar.vertical-alignment-picture	Căn chỉnh dọc (Hình ảnh)
+docx.picture.allow-overlap	Cho phép chồng lấp
+docx.picture.lock-anchor	Khóa neo
+docx.picture.layout-in-cell	Bố cục trong ô bảng
+docx.picture.move-with-text	Di chuyển cùng văn bản
+docx.picture.fix-position-on-page	Cố định vị trí trên trang
+docx.picture.zorder	Thứ tự (Hình ảnh)
+docx.toolbar.order-picture	Thứ tự (Hình ảnh)
+docx.picture.align-distribute	Căn chỉnh & Phân bổ (Hình ảnh)
+docx.picture.align.left	Căn trái
+docx.picture.align.center	Căn giữa
+docx.picture.align.right	Căn phải
+docx.picture.align.top	Căn trên
+docx.picture.align.middle	Căn giữa
+docx.picture.align.bottom	Căn dưới
+docx.picture.distribute.horizontally	Phân bổ theo chiều ngang
+docx.picture.distribute.vertically	Phân bổ theo chiều dọc
+docx.picture.align-to.margin	Căn theo lề
+docx.picture.align-to.page	Căn theo trang
+docx.toolbar.align-distribute-picture	Căn chỉnh & Phân bổ (Hình ảnh)
+docx.page.borders	Đường viền trang
+docx.page.borders.none	Không có
+docx.page.borders.box-thin	Khung (0,5 pt)
+docx.page.borders.box-medium	Khung (1 pt)
+docx.page.borders.box-thick	Khung (2 pt)
+docx.page.borders.box-double	Khung (đôi)
+docx.page.borders.top-bottom	Trên và dưới
+docx.page.borders.from-page	Từ mép trang
+docx.page.borders.from-text	Từ văn bản
+docx.design.style-set	Bộ kiểu
+docx.design.style-set.default	Mặc định
+docx.design.style-set.casual	Thường ngày
+docx.design.style-set.centered	Căn giữa
+docx.design.style-set.formal	Trang trọng
+docx.design.style-set.elegant	Thanh lịch
+docx.design.style-set.modern	Hiện đại
+docx.design.style-set.simple	Đơn giản
+docx.design.style-set.minimalist	Tối giản
+docx.design.paragraph-spacing	Khoảng cách đoạn văn
+docx.design.paragraph-spacing.default	Mặc định
+docx.design.paragraph-spacing.none	Không có khoảng cách đoạn
+docx.design.paragraph-spacing.compact	Gọn
+docx.design.paragraph-spacing.tight	Sát
+docx.design.paragraph-spacing.open	Thoáng
+docx.design.paragraph-spacing.relaxed	Thoải mái
+docx.design.paragraph-spacing.double	Đôi
+docx.design.theme-fonts	Phông chữ
+docx.design.theme-fonts.office	Office (Aptos)
+docx.design.theme-fonts.calibri	Office 2007-2022 (Calibri)
+docx.design.theme-fonts.arial	Arial
+docx.design.theme-fonts.times	Times New Roman
+docx.design.theme-fonts.century-gothic	Century Gothic
+docx.design.theme-fonts.meiryo	Meiryo
+docx.design.set-as-default	Đặt làm mặc định
+docx.design.set-as-default.done	Đã đặt kiểu và chủ đề hiện tại làm mặc định cho tài liệu mới.
+docx.toolbar.right-left-text-direction	Hướng văn bản phải sang trái
+docx.toolbar.snap-grid	Bắt vào lưới
+docx.field.page	Số trang
+docx.field.numpages	Tổng số trang
+docx.field.date	Ngày
+docx.field.time	Giờ
+docx.field.createdate	Ngày tạo
+docx.field.savedate	Ngày lưu
+docx.field.filename	Tên tệp
+docx.field.filesize	Kích thước tệp
+docx.field.docvariable	Biến tài liệu (DOCVARIABLE)
+docx.field.username	Tên người dùng (USERNAME)
+docx.field.userinitials	Chữ viết tắt người dùng (USERINITIALS)
+docx.field.quote	Văn bản nguyên bản (QUOTE)
+docx.field.symbol	Ký hiệu / Ký tự (SYMBOL)
+docx.field.set	Đặt dấu trang (SET)
+docx.field.ask	Biến nhắc nhập (ASK)
+docx.field.fillin	Văn bản điền (FILLIN)
+docx.field.hyperlink	Siêu liên kết (HYPERLINK)
+docx.field.template	Mẫu (TEMPLATE)
+docx.field.advance	Dịch chuyển văn bản (ADVANCE)
+docx.field.info	Thông tin tài liệu (INFO)
+docx.field.nested-page-calc	Công thức lồng (= { PAGE } + 1)
+docx.field.author	Tác giả
+docx.field.title	Tiêu đề
+docx.field.subject	Chủ đề
+docx.field.docprop-author	Tác giả (Thuộc tính)
+docx.field.docprop-title	Tiêu đề (Thuộc tính)
+docx.field.seq-figure	Số thứ tự
+docx.field.listnum	Số danh sách nội tuyến (LISTNUM)
+docx.field.autonum	Số đoạn văn (AUTONUM)
+docx.field.autonumout	Số dàn ý (AUTONUMOUT)
+docx.field.pageref	Tham chiếu trang
+docx.field.noteref	Tham chiếu chú thích cuối trang/cuối tài liệu
+docx.field.if	Nhánh có điều kiện (IF)
+docx.field.compare	So sánh có điều kiện (COMPARE)
+docx.field.toc	Mục lục (TOC)
+docx.field.toc-custom	Mục lục với kiểu tùy chỉnh (TOC \t)
+docx.help-panels.document-properties	Thuộc tính tài liệu
+docx.properties	Thuộc tính tài liệu
+docx.properties.apply	Áp dụng
+docx.properties.reset	Đặt lại
+docx.properties-panel.keywords	Từ khóa
+docx.properties-panel.manager	Người quản lý
+docx.properties-panel.company	Công ty
+docx.properties-panel.category	Thể loại
+docx.properties-panel.last-printed	In lần cuối
+docx.properties-panel.revision	Bản sửa đổi
+docx.properties-panel.document-properties-updated	Đã cập nhật thuộc tính tài liệu.
+docx.properties-panel.fonts-section	Phông chữ
+docx.selection-pane	Ngăn lựa chọn…
+docx.selection-pane.title	Lựa chọn
+docx.selection-pane.empty	Không có hình dạng hoặc hình ảnh nào trong tài liệu này.
+docx.picture.name	Tên đối tượng
+docx.accessibility.title	Trợ năng
+docx.accessibility.passed	Không tìm thấy vấn đề về trợ năng.
+docx.accessibility.missing-alt	Thiếu văn bản thay thế
+docx.accessibility.missing-alt.desc	Thêm mô tả cho hình ảnh hoặc đánh dấu là trang trí.
+docx.accessibility.table-header	Chưa chỉ định hàng tiêu đề bảng
+docx.accessibility.table-header.desc	Chỉ định hàng đầu tiên là hàng tiêu đề.
+docx.accessibility.heading-skip	Bỏ qua cấp đề mục
+docx.accessibility.ambiguous-link	Văn bản siêu liên kết không rõ ràng
+docx.navigation-pane	Ngăn điều hướng
+docx.navigation.title	Điều hướng
+docx.navigation.headings	Đề mục
+docx.navigation.pages	Trang
+docx.navigation.results	Kết quả
+docx.navigation.no-headings	Không tìm thấy đề mục nào trong tài liệu này.
+docx.navigation.search-prompt	Nhập văn bản để tìm kiếm.
+docx.mark-as-final	Đánh dấu là bản cuối
+docx.read-only-recommended	Nên mở ở chế độ chỉ đọc
+docx.infobar.final.title	Đã đánh dấu là bản cuối
+docx.infobar.final.message	Tác giả đã đánh dấu tài liệu này là bản cuối để hạn chế chỉnh sửa.
+docx.infobar.final.edit-anyway	Vẫn chỉnh sửa
+docx.infobar.readonly.title	Nên mở ở chế độ chỉ đọc
+docx.infobar.readonly.message	Tác giả đề nghị bạn mở tài liệu này ở chế độ chỉ đọc trừ khi cần thay đổi.
+docx.infobar.readonly.enable-editing	Bật chỉnh sửa
+docx.infobar.readmode.title	Chế độ đọc
+docx.infobar.readmode.message	Tài liệu đang được hiển thị ở chế độ chỉ đọc.
+docx.infobar.readmode.exit	Quay lại Bố cục in
+docx.focus.exit	Thoát chế độ tập trung (Esc)
+docx.protect	Hạn chế chỉnh sửa
+docx.protect.formatting	Hạn chế định dạng
+docx.protect.read-only	Chỉ đọc (Không thay đổi)
+docx.protect.comments	Chỉ nhận xét
+docx.protect.forms	Chỉ điền biểu mẫu
+docx.protect.stop	Dừng bảo vệ
+docx.infobar.protect.readonly.title	Hạn chế chỉnh sửa
+docx.infobar.protect.readonly.message	Tài liệu này được bảo vệ ở chế độ chỉ đọc.
+docx.infobar.protect.comments.title	Bảo vệ nhận xét
+docx.infobar.protect.comments.message	Trong tài liệu này, chỉ cho phép thêm và sửa nhận xét.
+docx.infobar.protect.forms.title	Bảo vệ biểu mẫu
+docx.infobar.protect.forms.message	Trong tài liệu này, chỉ cho phép điền các trường biểu mẫu.
+docx.infobar.protect.formatting.title	Hạn chế định dạng
+docx.infobar.protect.formatting.message	Định dạng bị hạn chế trong tài liệu này.
+docx.infobar.protect.stop	Dừng bảo vệ
+docx.page.doc-grid	Lưới tài liệu…
+docx.help-panels.document-grid	Lưới tài liệu
+docx.help-panels.no-grid	Không có lưới
+docx.help-panels.lines-only	Chỉ dòng
+docx.help-panels.line-pitch	Bước dòng
+docx.help-panels.characters	Ký tự
+docx.help-panels.character-pitch	Bước ký tự
+docx.help-panels.please-enter-positive-number-line	Nhập số dương cho bước dòng hoặc số dòng.
+docx.paragraph-panel.indent-units	Đơn vị thụt lề
+docx.paragraph-panel.characters	Ký tự
+docx.misc.spacing-pt-indents-ch-pt	Khoảng cách: pt. Thụt lề: ch / pt. Giá trị âm là thụt treo.
+docx.table.formula	Công thức…
+docx.table-formula-panel.formula	Công thức
+docx.table-formula-panel.formula-2	Công thức
+docx.table-formula-panel.insert-formula-into-table-cell	Chèn công thức vào ô bảng.
+docx.table-formula-panel.please-enter-formula	Hãy nhập công thức.
+docx.table-formula-panel.paste-function	Dán hàm
+docx.table-formula-panel.direction-keywords	Từ khóa hướng
+docx.toolbar.sort-ascending-header-row	Sắp xếp tăng dần (Hàng tiêu đề)
+docx.toolbar.sort-descending-header-row	Sắp xếp giảm dần (Hàng tiêu đề)
+docx.toolbar.sort-ascending-no-header-row	Sắp xếp tăng dần (Không có hàng tiêu đề)
+docx.toolbar.sort-descending-no-header-row	Sắp xếp giảm dần (Không có hàng tiêu đề)
+docx.toolbar.none-0-pt	Không có (0 pt)
+docx.toolbar.1-character-10-5-pt	1 ký tự (10,5 pt)
+docx.toolbar.2-characters-21-pt	2 ký tự (21 pt)
+docx.toolbar.3-characters-31-5-pt	3 ký tự (31,5 pt)
+docx.toolbar.4-characters-42-pt	4 ký tự (42 pt)
+docx.toolbar.standard-left-right-9-pt	Tiêu chuẩn (trái/phải 9 pt, trên/dưới 0 pt)
+docx.toolbar.medium-left-right-9-pt	Vừa (trái/phải 9 pt, trên/dưới 6 pt)
+docx.toolbar.large-left-right-18-pt	Lớn (trái/phải 18 pt, trên/dưới 12 pt)
+docx.editing.table-grid	Lưới bảng
+docx.toolbar.continue-previous-section	Tiếp tục từ phân đoạn trước
+docx.toolbar.start-1	Bắt đầu từ: 1
+docx.toolbar.start-2	Bắt đầu từ: 2
+docx.toolbar.start-3	Bắt đầu từ: 3
+docx.toolbar.start-5	Bắt đầu từ: 5
+docx.toolbar.start-10	Bắt đầu từ: 10
+docx.toolbar.page-setup	Thiết lập trang…
+docx.toolbar.theme-colors	Màu chủ đề
+docx.toolbar.text-1-black	Chữ 1 (Đen)
+docx.toolbar.background-1-white	Nền 1 (Trắng)
+docx.toolbar.text-2-dark-blue-gray	Chữ 2 (Xám xanh đậm)
+docx.toolbar.background-2-light-gray	Nền 2 (Xám nhạt)
+docx.toolbar.accent-2-orange	Nhấn mạnh 2 (Cam)
+docx.toolbar.accent-3-gray	Nhấn mạnh 3 (Xám)
+docx.toolbar.accent-4-yellow	Nhấn mạnh 4 (Vàng)
+docx.toolbar.accent-5-light-blue	Nhấn mạnh 5 (Xanh dương nhạt)
+docx.toolbar.accent-6-green	Nhấn mạnh 6 (Xanh lục)
+docx.toolbar.accent-1-lighter-80-percent	Nhấn mạnh 1 (Sáng hơn 80%)
+docx.toolbar.accent-1-darker-25-percent	Nhấn mạnh 1 (Tối hơn 25%)
+docx.toolbar.accent-2-lighter-80-percent	Nhấn mạnh 2 (Sáng hơn 80%)
+docx.toolbar.accent-2-darker-25-percent	Nhấn mạnh 2 (Tối hơn 25%)
+docx.toolbar.accent-5-lighter-80-percent	Nhấn mạnh 5 (Sáng hơn 80%)
+docx.toolbar.accent-6-lighter-80-percent	Nhấn mạnh 6 (Sáng hơn 80%)
+docx.toolbar.horizontal-vertical	Ngang trong dọc
+docx.paragraph-panel.tabs	Tab…
+docx.toolbar.light-gray	Xám nhạt
+docx.toolbar.show-formatting-marks-8	Hiển thị dấu định dạng (⌘8)
+docx.track.change-user-name	Đổi tên người dùng...
+docx.options.user-info	Thông tin người dùng...
+docx.user-info.title	Thông tin người dùng
+docx.user-info.description	Thông tin người dùng được ghi trong tài liệu (tên và chữ viết tắt)
+docx.user-info.name	Tên người dùng
+docx.user-info.initials	Chữ viết tắt
+docx.user-info.name-placeholder	Nhập tên người dùng
+docx.user-info.initials-placeholder	Nhập chữ viết tắt
+docx.user-info.apply	Áp dụng
+docx.user-info.cancel	Hủy
+docx.user-info.reset-default	Đặt lại mặc định
+docx.print-options	Tùy chọn in
+docx.options.print.update-fields	Cập nhật trường trước khi in
+docx.options.print.update-links	Cập nhật dữ liệu liên kết trước khi in
+docx.options.print.backgrounds	In màu nền và hình ảnh nền
+docx.options.print.hidden-text	In văn bản ẩn
+docx.options.print.markup	In đánh dấu
+docx.goto.title	Đi tới
+docx.goto.what	Đi tới mục
+docx.goto.page	Trang
+docx.goto.section	Phân đoạn
+docx.goto.line	Dòng
+docx.goto.bookmark	Dấu trang
+docx.goto.comment	Nhận xét
+docx.goto.footnote	Chú thích cuối trang
+docx.goto.endnote	Chú thích cuối tài liệu
+docx.goto.heading	Đề mục
+docx.goto.table	Bảng
+docx.goto.graphic	Đồ họa
+docx.goto.btn-jump	Đi tới
+docx.goto.btn-prev	Trước
+docx.goto.btn-next	Tiếp
+docx.goto.btn-close	Đóng
+docx.goto.enter-page	Nhập số trang
+docx.goto.enter-section	Nhập số phân đoạn
+docx.goto.enter-line	Nhập số dòng
+docx.goto.enter-bookmark	Nhập hoặc chọn tên dấu trang
+docx.goto.enter-comment	Nhập số nhận xét
+docx.goto.enter-footnote	Nhập số chú thích cuối trang
+docx.goto.enter-endnote	Nhập số chú thích cuối tài liệu
+docx.goto.enter-heading	Nhập số đề mục hoặc chọn
+docx.goto.enter-table	Nhập số bảng
+docx.goto.enter-graphic	Nhập số đồ họa
+docx.goto.placeholder	Nhập số hoặc tên (ví dụ 2, +1, -1)
+docx.goto.not-found	Không tìm thấy mục tiêu đã chỉ định.
+docx.find.next	Tìm tiếp
+docx.find.previous	Tìm trước
+docx.find.direction	Hướng tìm kiếm
+docx.find.dir.all	Tất cả
+docx.find.dir.down	Xuống
+docx.find.dir.up	Lên
+docx.find.scope	Tìm trong
+docx.find.scope.all	Toàn bộ tài liệu
+docx.find.scope.main	Tài liệu chính
+docx.find.scope.headers-footers	Đầu trang & Chân trang
+docx.find.scope.notes	Chú thích cuối trang & cuối tài liệu
+docx.find.scope.comments	Nhận xét
+docx.find.scope.selection	Vùng chọn
+docx.find.no-selection	Không có vùng chọn
+docx.view.one-page	Một trang
+docx.view.multiple-pages	Nhiều trang
+docx.view.page-width	Chiều rộng trang
+insert.rich-text	Văn bản định dạng
+insert.plain-text	Văn bản thuần
+insert.picture-control	Điều khiển nội dung hình ảnh
+insert.building-block-gallery	Thư viện khối xây dựng
+insert.repeating-section	Phân đoạn lặp lại
+insert.group	Nhóm
+insert.checkbox	Hộp kiểm
+docx.form.checkbox.toggle	Bật/tắt hộp kiểm
+checklist	Danh sách kiểm tra
+insert.dropdown-list	Danh sách thả xuống
+docx.form.dropdown.cycle	Chọn mục tiếp theo
+insert.combo-box	Hộp kết hợp
+insert.date-picker	Bộ chọn ngày
+docx.form.date.step	Chuyển ngày sang ngày mai
+insert.form-text	Trường văn bản biểu mẫu
+insert.form-checkbox	Trường hộp kiểm biểu mẫu
+insert.form-dropdown	Trường danh sách thả xuống biểu mẫu
+docx.form.legacy-dropdown.cycle	Chọn mục thả xuống tiếp theo
+docx.form.picture.replace	Thay đổi hình ảnh…
+docx.form.picture.reset	Đặt lại điều khiển hình ảnh về chỗ giữ chỗ
+docx.form.picture.replaced	Đã thay hình ảnh
+docx.form.picture.reset-done	Đã đặt lại về chỗ giữ chỗ
+docx.form.gallery.cycle	Chọn khối xây dựng tiếp theo
+docx.form.gallery.reset	Đặt lại thư viện khối xây dựng về chỗ giữ chỗ
+docx.form.gallery.cycled	Đã chọn khối xây dựng "{part}"
+docx.form.gallery.reset-done	Đã đặt lại về chỗ giữ chỗ
+docx.form.repeating.add	Thêm phân đoạn
+docx.form.repeating.delete	Xóa phân đoạn
+docx.form.repeating.cycle	Chọn phân đoạn tiếp theo
+docx.form.repeating.added	Đã thêm phân đoạn "{section}"
+docx.form.repeating.deleted	Đã xóa phân đoạn "{section}"
+docx.form.repeating.cycled	Đã chọn phân đoạn "{section}"
+docx.form.group	Nhóm điều khiển
+docx.form.ungroup	Bỏ nhóm điều khiển
+docx.form.grouped	Đã nhóm điều khiển nội dung
+docx.form.ungrouped	Đã bỏ nhóm điều khiển nội dung
+docx.form.design-mode	Chế độ thiết kế
+docx.form.design-mode.enabled	Đã bật chế độ thiết kế
+docx.form.design-mode.disabled	Đã tắt chế độ thiết kế
+docx.new-window	Cửa sổ mới
+docx.arrange-all	Sắp xếp tất cả
+docx.split	Tách
+docx.remove-split	Bỏ tách
+docx.sync-scrolling	Cuộn đồng bộ
+docx.reset-window-position	Đặt lại vị trí cửa sổ
+docx.interaction	Chế độ
+docx.interaction.editing	Chỉnh sửa
+docx.interaction.reviewing	Xem xét
+docx.interaction.viewing	Xem
+docx.status.interaction-editing	Chỉnh sửa
+docx.status.interaction-reviewing	Xem xét
+docx.status.interaction-viewing	Xem
+docx.infobar.viewing.title	Xem
+docx.infobar.viewing.message	Tài liệu này đang ở chế độ xem. Chuyển sang chế độ chỉnh sửa để thay đổi.
+docx.infobar.viewing.edit	Chuyển sang Chỉnh sửa
+docx.interaction.locked-warning	Theo dõi thay đổi đang bị khóa. Không thể chuyển sang chế độ chỉnh sửa.
+docx.find.format.toggle	Định dạng
+docx.find.format.find-label	Tìm định dạng
+docx.find.format.replace-label	Thay thế định dạng
+docx.find.format.bold	Đậm
+docx.find.format.italic	Nghiêng
+docx.find.format.underline	Gạch chân
+docx.find.format.strike	Gạch ngang
+docx.find.format.clear	Không định dạng
+docx.find.format.find-active	Tìm định dạng
+docx.find.format.replace-active	Thay thế định dạng
+docx.toolbar.shape-text-box-format	Định dạng hình dạng và hộp văn bản…
+docx.text-box-panel.place-cursor-before-after-text	Đặt con trỏ trước hoặc sau hộp văn bản
+docx.table-of-contents.manual	Mục lục thủ công
+docx.language	Ngôn ngữ
+docx.language.ja	Tiếng Nhật
+docx.language.en-US	Tiếng Anh (Hoa Kỳ)
+docx.language.en-GB	Tiếng Anh (Anh)
+docx.language.fr	Tiếng Pháp
+docx.language.de	Tiếng Đức
+docx.language.zh	Tiếng Trung (giản thể)
+docx.language.ko	Tiếng Hàn
+docx.language.ar	Tiếng Ả Rập
+docx.language.he	Tiếng Do Thái
+docx.language.set-default	Đặt làm ngôn ngữ mặc định…
+docx.language.default-set	Đã đặt ngôn ngữ mặc định
+docx.text-box-panel.left-pt	Trái
+docx.text-box-panel.top-pt	Trên
+docx.text-box-panel.font-size	Cỡ chữ
+docx.text-box-panel.text-color	Màu chữ
+docx.outline.promote	Tăng cấp đề mục
+docx.outline.demote	Giảm cấp đề mục
+docx.outline.move-up	Di chuyển đề mục lên
+docx.outline.move-down	Di chuyển đề mục xuống
+docx.outline-ops.cannot-move-any-further	Không thể di chuyển thêm
+docx.outline-ops.cannot-move-across-section-break	Không thể di chuyển qua ngắt phân đoạn
+docx.outline-ops.heading-level-cannot-changed-any	Không thể thay đổi cấp đề mục thêm nữa
+docx.outline.collapse	Thu gọn hoặc mở rộng đề mục
+docx.outline.collapse-all	Thu gọn tất cả đề mục
+docx.outline.expand-all	Mở rộng tất cả đề mục
+docx.style-panel.automatically-update-style	Tự động cập nhật kiểu
+docx.text-box-panel.fill-color	Màu tô
+docx.text-box-panel.outline-color	Màu viền
+docx.text-box-panel.line-width-pt	Độ dày đường
+docx.shape.line	Đường thẳng
+docx.shape.arrow	Mũi tên
+docx.shape.elbow	Đường nối gấp khúc
+docx.shape.elbow-arrow	Đường nối gấp khúc có mũi tên
+docx.shape.curved	Đường nối cong
+docx.shape.curved-arrow	Đường nối cong có mũi tên
+docx.text-box-panel.arrow-start	Mũi tên ở đầu
+docx.text-box-panel.arrow-end	Mũi tên ở cuối
+docx.text-box-panel.apply-selection	Áp dụng cho văn bản đã chọn
+docx.merge-panel.recipient-list-first-line-field	Danh sách người nhận (dòng đầu là tên trường; phân cách bằng dấu phẩy hoặc tab)
+docx.merge-panel.insert-merge-field	Chèn trường trộn thư
+docx.merge-panel.preview-results	Xem trước kết quả
+docx.merge-panel.create-individual-documents	Tạo tài liệu riêng…
+docx.merge-panel.no-recipients	Không có người nhận
+docx.merge-panel.cannot-read-file	Không thể đọc tệp
+docx.merge-panel.there-no-recipient-list	Không có danh sách người nhận
+docx.merge-panel.there-no-document	Không có tài liệu
+docx.merge-panel.mail-merge	Trộn thư
+docx.mail-merge	Trộn thư…
+merge.done	Đã lưu kết quả cho {n} người nhận
+docx.picture-panel.picture-corrections	Hiệu chỉnh hình ảnh
+docx.picture-panel.brightness-10-percent	Độ sáng −10%
+docx.picture-panel.brightness-plus-10-percent	Độ sáng +10%
+docx.picture-panel.contrast-10-percent	Độ tương phản −10%
+docx.picture-panel.contrast-plus-10-percent	Độ tương phản +10%
+docx.picture-panel.no-recolor	Không đổi màu
+docx.picture-panel.sepia	Nâu đỏ (Sepia)
+docx.picture-panel.color-recolor	Đổi màu
+docx.picture-panel.washout	Mờ nhạt
+docx.picture-panel.black-and-white	Đen & trắng 50%
+docx.picture-panel.purple	Tím
+docx.picture-panel.saturation	Độ bão hòa màu
+docx.picture-panel.transparency	Độ trong suốt
+docx.picture-panel.soft-edge	Cạnh mờ
+docx.merge-panel.field-sort	Trường để sắp xếp
+docx.merge-panel.field-value-contains-field-value	trường=giá trị (chứa: trường~giá trị)
+docx.merge-panel.filter	Lọc
+docx.merge-panel.recipients-click-leave-out-add	Người nhận (nhấp để loại bỏ hoặc thêm)
+docx.index	Chỉ mục
+docx.index.mark	Đánh dấu mục chỉ mục
+docx.editing.select-text-mark-index-entry	Chọn văn bản cần đánh dấu làm mục chỉ mục, trong một đoạn văn
+docx.editing.changes-were-marked-tracked	Các thay đổi đã được đánh dấu là thay đổi theo dõi
+docx.editing.documents-combined	Đã kết hợp tài liệu
+docx.kinsoku.menu	Ký tự ngắt dòng…
+docx.kinsoku.mode	Chế độ quy tắc Kinsoku
+docx.kinsoku.mode.normal	Bình thường
+docx.kinsoku.mode.strict	Nghiêm ngặt
+docx.kinsoku.rule_label	Cài sẵn Kinsoku
+docx.kinsoku.rule_normal	Bình thường (cho phép kana nhỏ)
+docx.kinsoku.rule_strict	Nghiêm ngặt (JIS tiêu chuẩn)
+docx.kinsoku.rule_custom	(Do người dùng xác định)
+docx.kinsoku.title	Ký tự ngắt dòng
+docx.kinsoku.description	Các ký tự không được đứng ở đầu hoặc cuối dòng (toàn bộ tài liệu). Để trống để khôi phục ký tự chuẩn
+docx.kinsoku.start	Không đứng đầu dòng
+docx.kinsoku.end	Không đứng cuối dòng
+docx.kinsoku.apply	Áp dụng
+docx.kinsoku.cancel	Đóng
+docx.kinsoku.reset	Khôi phục chuẩn
+docx.format.text.color.custom	Thêm màu…
+_docx.start-number-first-page	Số bắt đầu: {first_page}
+_docx.moved-to-page-page	Đã chuyển đến trang {page}
+_docx.moved-to-section-section	Đã chuyển đến phân đoạn {section}
+_docx.moved-to-line-line	Đã chuyển đến dòng {line}
+_docx.moved-to-bookmark-bm-name	Đã chuyển đến dấu trang "{bm_name}"
+_docx.moved-to-heading-title	Đã chuyển đến đề mục "{title}"
+_docx.item-name-was-not-found	Không tìm thấy {item_name}.
+_docx.moved-to-item-name-n	Đã chuyển đến {item_name} {n}
+_docx.moved-to-item-name-idx	Đã chuyển đến {item_name} {idx}
+_docx.moved-to-bookmark-name	Đã chuyển đến dấu trang "{name}"
+_docx.picture-n	Hình ảnh {n}
+_docx.heading-level	Đề mục {level}
+_docx.table-rows-rows-columns-columns	Bảng ({rows} hàng × {columns} cột)
+_docx.author-text	{author}: {text}
+_docx.merged-result-n	Kết quả trộn {n}
+_docx.style-st	Kiểu: {st}
+_docx.label-clear	{label} (Xóa)
+_docx.page-page	Trang {page}
+_docx.blue-accent-1	Xanh dương, Nhấn mạnh 1
+_docx.distribute-j	Phân bổ (⇧⌘J)
+_docx.double-underline	Gạch chân đôi
+_docx.thick-underline	Gạch chân đậm
+_docx.dash-dot-dot	Gạch-chấm-chấm
+_docx.form-choice-1	Lựa chọn 1
+_docx.form-choice-2	Lựa chọn 2
+_docx.form-choice-3	Lựa chọn 3
+_docx.form-item-1	Mục 1
+_docx.form-item-2	Mục 2
+_docx.form-item-3	Mục 3
+_docx.heading-level-skipped-from-prev-to-curr-title	Đã bỏ qua cấp đề mục từ {prev} đến {curr} ({title})
+_docx.unclear-link-text-text-use-descriptive-text-that	Văn bản liên kết không rõ ràng ("{text}"). Hãy dùng văn bản mô tả nơi liên kết dẫn đến.
+_docx.check-results-errors-errors-warnings-warnings-no	Kết quả kiểm tra: {errors} lỗi, {warnings} cảnh báo, {notices} gợi ý
+_docx.index-heading-symbols	Ký hiệu
+_docx.no-index-entries-found	Không tìm thấy mục chỉ mục nào.
+_docx.hyphen	Dấu gạch nối
+_docx.period	Dấu chấm
+_docx.colon	Dấu hai chấm
+_docx.em-dash	Gạch dài (em dash)
+_docx.en-dash	Gạch vừa (en dash)
+_docx.caption-seq-figure	SEQ Hình
+_docx.heading-reference-heading-1	Tham chiếu đề mục (Đề mục 1)
+_docx.edit-field	Sửa trường
+_docx.decimal	Thập phân
+_docx.dotted-2	Chấm chấm (…)
+_docx.thick-line	Đường dày
+_docx.double-line	Đường đôi
+_docx.dotted-line	Đường chấm chấm
+_docx.dashed-line	Đường nét đứt
+_docx.dash-dot-line	Đường gạch-chấm
+_docx.dash-dot-dot-line	Đường gạch-chấm-chấm
+_docx.wavy-line	Đường gợn sóng
+_docx.merged-result-docx	Kết quả trộn.docx
+_docx.none-2	Không có
+_docx.not-bold	Không đậm
+_docx.not-italic	Không nghiêng
+_docx.not-underline	Không gạch chân
+_docx.not-strikethrough	Không gạch ngang
+_docx.remove-bold	Bỏ đậm
+_docx.remove-italic	Bỏ nghiêng
+_docx.remove-underline	Bỏ gạch chân
+_docx.remove-strikethrough	Bỏ gạch ngang
+_docx.content-control-placeholder	Nhấp hoặc chạm vào đây để nhập văn bản.
+_docx.building-block-gallery-placeholder	Nhấp hoặc chạm vào đây để chèn mục thư viện khối xây dựng.
+_docx.repeating-section-placeholder	Nhấp hoặc chạm vào đây để nhập nội dung phân đoạn.
+_docx.group-placeholder	Nhấp hoặc chạm vào đây để nhập văn bản được nhóm.
+_docx.black	Đen
+_docx.gray-2	Xám
+_docx.red	Đỏ
+_docx.blue	Xanh dương
+_docx.green	Xanh lục
+_docx.orange	Cam
+_docx.round-dot	Chấm tròn
+_docx.dash	Gạch ngang
+_docx.dash-dot	Gạch-chấm
+_docx.dotted	Chấm
+_docx.cannot-accept-or-reject-changes-because-track-ch	Không thể chấp nhận hoặc từ chối thay đổi vì Theo dõi thay đổi đang bị khóa.
+_docx.enter-a-field-code	Nhập mã trường.
+_docx.caption-text	Văn bản chú thích
+_docx.caption-text-2	Văn bản chú thích
+_docx.count-results	{count} kết quả
+_docx.in-line-with-text	Nằm trong dòng văn bản
+_docx.tab-stop-position-pt	Vị trí điểm dừng tab
+_docx.distribute-horizontally	Phân bổ theo chiều ngang
+_docx.no-accessibility-issues-were-found-in-the-docume	Không tìm thấy vấn đề về trợ năng trong tài liệu.
+_docx.existing-bookmarks	Dấu trang hiện có
+_docx.enter-a-label	Nhập nhãn.
+_docx.number-format	Định dạng số
+_docx.change-picture	Thay đổi hình ảnh…
+_docx.enter-a-number-for-the-tab-position	Nhập số cho vị trí tab.
+_docx.leader	Ký tự dẫn
+_docx.distribute-vertically	Phân bổ theo chiều dọc
+_docx.headings-in-document	Đề mục trong tài liệu
+_docx.field-codes	Mã trường
+_docx.insert-caption	Chèn chú thích
+_docx.exclude-label-from-caption	Loại bỏ nhãn khỏi chú thích
+_docx.shapes-and-pictures-n	Hình dạng và hình ảnh ({n})
+_docx.enter-a-value-greater-than-0-and-up-to-1584	Nhập giá trị lớn hơn 0 và tối đa 1584.
+_docx.tabs-and-leaders	Tab và ký tự dẫn
+_docx.align-to-margin	Căn theo lề
+_docx.track-changes-is-locked-so-it-can-t-be-turned-of	Theo dõi thay đổi đang bị khóa nên không thể tắt.
+_docx.field-code	Mã trường
+_docx.label	Nhãn
+_docx.label-2	Nhãn
+_docx.include-chapter-number	Bao gồm số chương
+_docx.floating	Nổi
+_docx.the-document-has-changed-reopen-the-tabs-setting	Tài liệu đã thay đổi. Hãy mở lại cài đặt Tab.
+_docx.select-the-target-cell-in-the-table	Chọn ô đích trong bảng.
+_docx.align-to-page	Căn theo trang
+docx.form.properties	Thuộc tính điều khiển nội dung…
+docx.control-panel.panel-title	Thuộc tính điều khiển nội dung
+docx.control-panel.title	Tiêu đề
+docx.control-panel.tag	Thẻ
+docx.control-panel.gallery	Thư viện
+docx.control-panel.category	Thể loại
+docx.control-panel.section-title	Tiêu đề phân đoạn
+docx.control-panel.no-insert-delete	Không cho phép chèn hoặc xóa phân đoạn
+docx.control-panel.lock	Khóa
+docx.control-panel.lock-none	Không khóa
+docx.control-panel.lock-control	Không thể xóa điều khiển nội dung
+docx.control-panel.lock-content	Không thể chỉnh sửa nội dung
+docx.control-panel.lock-both	Không thể xóa hoặc chỉnh sửa
+docx.control-panel.select-control	Đặt con trỏ vào điều khiển nội dung
+docx.new-from-template	Mới từ mẫu…
+docx.merge-panel.address-block	Khối địa chỉ
+docx.merge-panel.greeting-line	Dòng chào
+docx.merge-panel.address-block-shown	«Khối địa chỉ»
+docx.merge-panel.greeting-line-shown	«Dòng chào»
+docx.merge-panel.rule-placeholder	Quy tắc (ví dụ IF { MERGEFIELD Age } >= 20 "Người lớn" "Trẻ em")
+docx.merge-panel.insert-rule	Chèn quy tắc
+docx.merge-panel.create-separate-documents	Tạo tệp riêng cho từng người nhận…
+_docx.merged-result-stem	Kết quả trộn
+docx.edit.autocorrect	Tự động sửa khi gõ
+docx.autocorrect-options	Tùy chọn tự động sửa…
+docx.autorecover-settings	Cài đặt tự động khôi phục…
+docx.recover-unsaved	Khôi phục tệp chưa lưu…
+docx.insert.draw-table	Vẽ bảng
+docx.backup-always	Luôn tạo bản sao lưu
+_docx.backup-of-stem	Bản sao lưu của {stem}.wbk
+docx.table-of-contents.mark-entry	Đánh dấu mục mục lục
+docx.table-of-contents.mark-level-1	Cấp 1
+docx.table-of-contents.mark-level-2	Cấp 2
+docx.table-of-contents.mark-level-3	Cấp 3
+docx.table-of-contents.from-entries	Mục lục từ các mục đã đánh dấu
+docx.editing.select-text-mark-toc-entry	Chọn văn bản cần đánh dấu làm mục mục lục, trong một đoạn văn
+docx.table-of-authorities.mark	Đánh dấu trích dẫn
+docx.table-of-authorities.mark-category-1	Vụ án
+docx.table-of-authorities.mark-category-2	Đạo luật
+docx.table-of-authorities.mark-category-3	Nguồn khác
+docx.table-of-authorities.mark-category-4	Quy tắc
+docx.table-of-authorities.mark-category-5	Chuyên khảo
+docx.table-of-authorities.mark-category-6	Quy định
+docx.table-of-authorities	Bảng trích dẫn pháp lý
+docx.table-of-authorities.update	Cập nhật bảng trích dẫn pháp lý
+docx.editing.select-text-mark-citation	Chọn văn bản cần đánh dấu làm trích dẫn, trong một đoạn văn
+_docx.toa-category-1	Vụ án
+_docx.toa-category-2	Đạo luật
+_docx.toa-category-3	Nguồn khác
+_docx.toa-category-4	Quy tắc
+_docx.toa-category-5	Chuyên khảo
+_docx.toa-category-6	Quy định
+_docx.toa-category-custom	Thể loại
+_docx.toa-passim	passim
+_docx.no-toa-entries-found	Không tìm thấy mục nào trong bảng trích dẫn pháp lý.
+docx.outline.to-heading	Chuyển văn bản thân thành đề mục
+docx.outline.to-body	Chuyển đề mục thành văn bản thân
+docx.merge-panel.new-field-name	Tên cột
+docx.merge-panel.go-to-number	Số
+docx.merge-panel.find-recipient-placeholder	Văn bản để tìm người nhận theo
+docx.merge-panel.recipient-not-found	Không có người nhận nào có văn bản đó
+docx.merge-panel.add-recipient	Thêm người nhận
+docx.merge-panel.select-all	Chọn tất cả
+docx.merge-panel.select-none	Xóa tất cả
+docx.merge-panel.add-field	Thêm cột
+docx.merge-panel.go-to	Đi tới
+docx.merge-panel.find-recipient	Tìm
+docx.merge-panel.document-type	Loại tài liệu
+docx.merge-panel.type-letters	Thư
+docx.merge-panel.type-email	Thư điện tử
+docx.merge-panel.type-envelopes	Phong bì
+docx.merge-panel.type-labels	Nhãn
+docx.merge-panel.type-directory	Danh bạ
+docx.merge-panel.type-normal	Tài liệu Word thông thường
+docx.merge-panel.envelope-setup	Thiết lập phong bì
+docx.merge-panel.apply-envelope	Áp dụng phong bì
+docx.merge-panel.sender-address	Địa chỉ người gửi (tùy chọn)
+docx.merge-panel.label-setup	Thiết lập tiêu chuẩn nhãn
+docx.merge-panel.create-labels	Tạo trang nhãn
+docx.merge.match-fields	Ghép trường…
+docx.merge.auto-match-fields	Ghép trường tự động
+docx.merge.clear-match-fields	Xóa ghép trường
+docx.merge-panel.match-fields	Ghép trường…
+docx.merge-panel.auto-match	Ghép tự động
+docx.merge-panel.clear-match	Xóa
+docx.merge-panel.match-fields-guide	Nhấp vào trường chuẩn để đổi ánh xạ cột người nhận
+docx.merge-panel.unmatched	(chưa ghép)
+docx.merge.print	In tài liệu đã trộn…
+docx.merge.envelopes	Phong bì…
+docx.merge.labels	Nhãn…
+docx.merge.select-recipients	Chọn người nhận…
+docx.merge.insert-field	Chèn trường trộn thư
+docx.merge.preview	Xem trước kết quả
+docx.merge.export-pdf	Xuất tài liệu đã trộn ra PDF…
+docx.merge-panel.print-range	Phạm vi in
+docx.merge-panel.print-documents	In tài liệu…
+docx.merge-panel.export-pdf	Xuất tài liệu đã trộn ra PDF…
+docx.merge-panel.range-all	Tất cả
+docx.merge-panel.range-current	Người nhận hiện tại
+docx.merge-panel.range-from-to	Từ - Đến
+docx.merge-panel.print-from	Từ
+docx.merge-panel.print-to	Đến
+docx.merge.printed-count	Đã in {n} tài liệu đã trộn
+docx.merge.exported-pdf-count	Đã xuất {n} tài liệu đã trộn ra PDF
+docx.merge.print-failed	Không thể in tài liệu đã trộn: {error}
+docx.merge.pdf-failed	Không thể xuất PDF tài liệu đã trộn: {error}
+docx.merge.printing	Đang xử lý tài liệu đã trộn…
+docx.section.chapter	Đưa số chương vào số trang
+docx.section.chapter-none	Không đưa vào
+docx.section.chapter-level-1	Số của Đề mục 1
+docx.section.chapter-level-2	Số của Đề mục 2
+docx.section.chapter-level-3	Số của Đề mục 3
+docx.section.chapter-sep-hyphen	Dấu phân cách: gạch nối (-)
+docx.section.chapter-sep-period	Dấu phân cách: dấu chấm (.)
+docx.section.chapter-sep-colon	Dấu phân cách: dấu hai chấm (:)
+docx.section.chapter-sep-emdash	Dấu phân cách: gạch dài (em dash)
+docx.section.chapter-sep-endash	Dấu phân cách: gạch vừa (en dash)
+docx.view.dark-page	Chế độ tối (Trang)
+docx.notes.separator-footnote	Đường phân cách chú thích cuối trang
+docx.notes.separator-endnote	Đường phân cách chú thích cuối tài liệu
+docx.notes.separator-standard	Đường ngắn
+docx.notes.separator-full	Đường ngang qua văn bản
+docx.notes.separator-none	Không có
+docx.language.no-proof	Không kiểm tra chính tả
+docx.bullet.picture	Dấu đầu dòng hình ảnh…
+docx.text-box-panel.line-style	Kiểu đường
+docx.text-box-panel.line-solid	Liền
+docx.text-box-panel.line-dash	Nét đứt
+docx.text-box-panel.line-dot	Chấm
+docx.text-box-panel.line-dash-dot	Gạch-chấm
+docx.text-box-panel.gradient	Chuyển màu
+docx.text-box-panel.shadow	Bóng
+docx.text-box-panel.glow	Phát sáng
+docx.text-box-panel.soft-edge	Cạnh mờ
+docx.text-box-panel.reflection	Phản chiếu
+docx.footnote.next	Chú thích cuối trang tiếp theo
+docx.footnote.previous	Chú thích cuối trang trước
+docx.notes.show	Hiển thị chú thích
+docx.comments.next	Nhận xét tiếp theo
+docx.comments.previous	Nhận xét trước
+docx.blank-page	Trang trống
+docx.picture.reset	Đặt lại hình ảnh
+docx.text-box-panel.shape-styles	Kiểu hình dạng
+docx.cover	Trang bìa
+docx.cover.1	Đơn giản
+docx.cover.2	Dải băng
+docx.cover.3	Hiện đại
+docx.cover.title-placeholder	Tiêu đề tài liệu
+docx.cover.inserted	Đã chèn trang bìa.
+docx.picture.compress	Nén hình ảnh…
+docx.compress.title	Nén hình ảnh
+docx.compress.options	Tùy chọn nén
+docx.compress.apply-only-selected	Chỉ áp dụng cho hình ảnh này
+docx.compress.delete-cropped	Xóa vùng đã cắt của hình ảnh
+docx.compress.resolution	Độ phân giải
+docx.compress.hd-330-ppi	HD (330 ppi)
+docx.compress.print-220-ppi	In (220 ppi)
+docx.compress.web-150-ppi	Web (150 ppi)
+docx.compress.email-96-ppi	E-mail (96 ppi)
+docx.compress.no-smaller	Không có hình ảnh nào có thể thu nhỏ hơn
+docx.compress.compressed-n	Đã nén {n} hình ảnh ({before} KB → {after} KB)
+docx.options.image-quality	Kích thước và chất lượng hình ảnh…
+docx.options.image-quality.heading	Kích thước và chất lượng hình ảnh
+docx.options.image.do-not-compress	Không nén hình ảnh trong tệp
+docx.options.image.discard-cropped	Loại bỏ dữ liệu chỉnh sửa
+docx.options.image.default-resolution	Độ phân giải mặc định
+docx.options.image.res-high-fidelity	Độ trung thực cao
+docx.options.image.res-hd	HD (330 ppi)
+docx.options.image.res-print	In (220 ppi)
+docx.options.image.res-web	Web (150 ppi)
+docx.options.image.res-email	E-mail (96 ppi)
+docx.options.autorecover	Tùy chọn tự động khôi phục và lưu…
+docx.options.autorecover.interval	Lưu thông tin tự động khôi phục mỗi
+docx.options.save-frequency.default	Khoảng mặc định (dùng cài đặt ứng dụng)
+docx.options.save-frequency.5min	Mỗi 5 phút
+docx.options.save-frequency.10min	Mỗi 10 phút
+docx.options.save-frequency.15min	Mỗi 15 phút
+docx.options.save-frequency.20min	Mỗi 20 phút
+docx.options.save-frequency.30min	Mỗi 30 phút
+docx.options.save-frequency.off	Tắt tự động khôi phục cho tài liệu này
+docx.options.autorecover.disable-doc	Chỉ tắt tự động khôi phục cho tài liệu này
+docx.options.font-embedding	Nhúng phông chữ vào tệp…
+docx.options.font.embed	Nhúng phông chữ vào tệp
+docx.options.font.save-subset	Chỉ nhúng các ký tự được dùng trong tài liệu (giúp giảm dung lượng tệp)
+docx.options.font.embed-system	Không nhúng phông chữ hệ thống thông dụng
+docx.options.compatibility	Tùy chọn tương thích…
+docx.options.compat.mode	Bố trí tài liệu này như được tạo trong
+docx.options.compat.mode-word2013	Microsoft Word 2013-2021 / 365 (Chế độ 15)
+docx.options.compat.mode-word2010	Microsoft Word 2010 (Chế độ 14)
+docx.options.compat.mode-word2007	Microsoft Word 2007 (Chế độ 12)
+docx.options.compat.mode-word2003	Microsoft Word 2003 (Chế độ 11)
+docx.options.compat.use-fe-layout	Dùng quy tắc ngắt dòng Đông Á
+docx.options.compat.shift-return	Không giãn khoảng cách ký tự ở dòng kết thúc bằng SHIFT-RETURN
+docx.drop-cap	Chữ cái lớn đầu đoạn
+docx.drop-cap.none	Không có
+docx.drop-cap.drop	Trong đoạn
+docx.drop-cap.margin	Ngoài lề
+docx.drop-cap.lines	Số dòng
+docx.drop-cap.lines.2	2 dòng
+docx.drop-cap.lines.3	3 dòng
+docx.drop-cap.lines.4	4 dòng
+docx.drop-cap.lines.5	5 dòng
+docx.drop-cap.distance	Khoảng cách với văn bản
+docx.drop-cap.distance.0	0 pt
+docx.drop-cap.distance.3	3 pt
+docx.drop-cap.distance.6	6 pt
+docx.drop-cap.distance.12	12 pt
+docx.shape.align-text	Căn chỉnh văn bản
+docx.shape.align-text.top	Trên
+docx.shape.align-text.middle	Giữa
+docx.shape.align-text.bottom	Dưới
+docx.design.effects	Hiệu ứng
+docx.design.effects.applied	Đã đổi hiệu ứng chủ đề thành "{name}"
+docx.design.effects.office	Office (Chuẩn)
+docx.design.effects.office_2007_2010	Office 2007 - 2010
+docx.design.effects.metro	Metro
+docx.design.effects.aspect	Khía cạnh
+docx.design.effects.apex	Đỉnh
+docx.design.effects.slate	Đá phiến
+docx.design.effects.median	Trung vị
+docx.design.effects.glossy	Bóng
+docx.design.effects.bubbles	Bong bóng
+docx.design.effects.shadow	Bóng
+docx.merge.check-errors	Kiểm tra lỗi
+docx.merge-panel.check-errors	Kiểm tra lỗi
+docx.merge-panel.error-check.no-recipients	Chưa tải danh sách người nhận.
+docx.merge-panel.error-check.no-fields	Không tìm thấy trường trộn thư trong tài liệu.
+docx.merge-panel.error-check.missing-fields	Không tìm thấy các trường trong danh sách người nhận: {fields}
+docx.merge-panel.error-check.empty-records	Tìm thấy {count} bản ghi trống.
+docx.merge-panel.error-check.passed	Không tìm thấy lỗi trộn thư ({count} bản ghi, {field_count} trường).
+docx.picture.artistic-effects	Hiệu ứng nghệ thuật
+docx.picture.artistic-effects.applied	Đã áp dụng hiệu ứng nghệ thuật.
+docx.picture.artistic-effects.none	Không có
+docx.picture.artistic-effects.marker	Bút đánh dấu
+docx.picture.artistic-effects.pencil-grayscale	Bút chì thang xám
+docx.picture.artistic-effects.chalk-sketch	Phác thảo phấn
+docx.picture.artistic-effects.blur	Làm mờ
+docx.picture.artistic-effects.glass	Kính
+docx.picture.artistic-effects.paint-strokes	Nét cọ
+docx.picture.artistic-effects.cutout	Cắt dán
+docx.picture.artistic-effects.mosaic-bubbles	Bong bóng khảm
+docx.picture.artistic-effects.glow-edges	Viền phát sáng
+docx.picture.styles	Kiểu hình ảnh
+docx.picture.styles.applied	Đã áp dụng kiểu hình ảnh.
+docx.picture.styles.simple-white	Khung đơn giản, Trắng
+docx.picture.styles.simple-black	Khung đơn giản, Đen
+docx.picture.styles.thick-black	Khung dày, Đen
+docx.picture.styles.round-rect	Hình chữ nhật bo góc
+docx.picture.styles.ellipse	Hình bầu dục / Elip
+docx.picture.styles.soft-edge	Khung cạnh mờ
+docx.picture.styles.drop-shadow	Khung đổ bóng
+docx.picture.styles.reflection	Khung phản chiếu
+docx.picture.effects	Hiệu ứng hình ảnh
+docx.picture.effects.applied	Đã áp dụng hiệu ứng hình ảnh.
+docx.picture.effects.shadow	Bóng
+docx.picture.effects.shadow.none	Không có
+docx.picture.effects.shadow.outer	Ngoài
+docx.picture.effects.shadow.inner	Trong
+docx.picture.effects.reflection	Phản chiếu
+docx.picture.effects.reflection.none	Không có
+docx.picture.effects.reflection.tight	Phản chiếu sát
+docx.picture.effects.reflection.half	Phản chiếu một nửa
+docx.picture.effects.glow	Phát sáng
+docx.picture.effects.glow.none	Không có
+docx.picture.effects.glow.blue	Xanh dương
+docx.picture.effects.glow.orange	Cam
+docx.picture.effects.glow.yellow	Vàng
+docx.picture.effects.soft-edge	Cạnh mờ
+docx.picture.effects.soft-edge.none	Không có
+docx.picture.effects.soft-edge.1pt	1 pt
+docx.picture.effects.soft-edge.2_5pt	2,5 pt
+docx.picture.effects.soft-edge.5pt	5 pt
+docx.picture.effects.soft-edge.10pt	10 pt
+docx.picture.effects.soft-edge.25pt	25 pt
+docx.picture.effects.soft-edge.50pt	50 pt
+docx.picture.remove-background	Xóa nền (màu trong suốt)
+docx.picture.remove-background.applied	Đã đặt màu nền trong suốt cho hình ảnh.
+docx.picture.remove-background.reset	Đã đặt lại màu nền trong suốt cho hình ảnh.
+docx.shape.edit-shape	Sửa hình dạng
+docx.shape.edit-shape.applied	Đã thay đổi hình học của hình dạng.
+docx.shape.edit-shape.change-shape	Đổi hình dạng
+docx.shape.edit-shape.rect	Hình chữ nhật
+docx.shape.edit-shape.round-rect	Hình chữ nhật bo góc
+docx.shape.edit-shape.ellipse	Hình bầu dục
+docx.shape.edit-shape.triangle	Tam giác cân
+docx.shape.edit-shape.diamond	Hình thoi
+docx.shape.edit-shape.right-arrow	Mũi tên phải
+docx.shape.edit-shape.heart	Trái tim
+docx.shape.edit-shape.star5	Ngôi sao 5 cánh
+docx.shape.edit-shape.callout	Chú thích hình chữ nhật bo góc
+docx.shape.edit-shape.edit-points	Sửa điểm
+docx.shape.edit-shape.points-on	Đã bắt đầu sửa điểm của hình dạng.
+docx.shape.edit-shape.points-off	Đã kết thúc sửa điểm của hình dạng.
+docx.shape.wordart-styles	Kiểu WordArt
+docx.shape.wordart-styles.applied	Đã áp dụng kiểu WordArt.
+docx.shape.wordart-styles.style1	Tô: Đen, Chữ 1
+docx.shape.wordart-styles.style2	Tô: Xanh dương, Nhấn mạnh 1, Bóng
+docx.shape.wordart-styles.style3	Tô: Cam, Nhấn mạnh 2, Viền
+docx.shape.wordart-styles.style4	Tô: Tím, Phản chiếu
+docx.shape.wordart-styles.style5	Tô: Vàng, Nhấn mạnh 4, Đậm
+docx.shape.text-effects	Hiệu ứng văn bản
+docx.shape.text-effects.applied	Đã áp dụng hiệu ứng văn bản.
+docx.shape.text-effects.fill	Tô văn bản
+docx.shape.text-effects.fill.black	Đen
+docx.shape.text-effects.fill.blue	Xanh dương
+docx.shape.text-effects.fill.orange	Cam
+docx.shape.text-effects.fill.red	Đỏ
+docx.shape.text-effects.fill.green	Xanh lục
+docx.shape.text-effects.fill.white	Trắng
+docx.shape.text-effects.outline	Viền văn bản
+docx.shape.text-effects.outline.none	Không viền
+docx.shape.text-effects.outline.black	Đen
+docx.shape.text-effects.outline.blue	Xanh dương
+docx.shape.text-effects.outline.orange	Cam
+docx.shape.text-effects.shadow	Bóng
+docx.shape.text-effects.shadow.none	Không có
+docx.shape.text-effects.shadow.outer	Ngoài
+docx.shape.text-effects.shadow.inner	Trong
+docx.shape.text-effects.reflection	Phản chiếu
+docx.shape.text-effects.glow	Phát sáng
+docx.reference.insert-citation	Chèn trích dẫn
+docx.reference.bibliography	Thư mục tài liệu tham khảo
+docx.reference.bibliography.update	Cập nhật thư mục tài liệu tham khảo
+docx.reference.citation.inserted	Đã chèn trích dẫn "{tag}".
+docx.reference.bibliography.inserted	Đã chèn thư mục tài liệu tham khảo ({count} mục).
+docx.reference.bibliography.updated	Đã cập nhật thư mục tài liệu tham khảo ({count} mục).
+docx.reference.bibliography.heading	Tài liệu tham khảo
+docx.reference.bibliography.no-citations	Không có nguồn nào trong tài liệu hiện tại.
+docx.reference.citation.default-tag	Nguồn
+docx.quick-parts	Phần nhanh
+docx.quick-parts.panel	Bảng phần nhanh...
+docx.quick-parts.autotext	Văn bản tự động
+docx.quick-parts.prop	Thuộc tính tài liệu
+docx.quick-parts.prop.title	Tiêu đề
+docx.quick-parts.prop.author	Tác giả
+docx.quick-parts.prop.subject	Chủ đề
+docx.quick-parts.prop.company	Công ty
+docx.quick-parts.prop.comments	Nhận xét
+docx.quick-parts.prop.createdate	Ngày tạo
+docx.quick-parts.prop.savedate	Ngày lưu
+docx.quick-parts.prop.page	Số trang
+docx.quick-parts.prop.numpages	Tổng số trang
+docx.quick-parts.prop.filename	Tên tệp
+docx.quick-parts.field	Trường...
+docx.quick-parts.organizer	Trình quản lý khối xây dựng...
+docx.quick-parts.author	Tác giả
+docx.quick-parts.title	Tiêu đề
+docx.quick-parts.subject	Chủ đề
+docx.quick-parts.createdate	Ngày tạo
+docx.quick-parts.filename	Tên tệp
+docx.quick-parts.numpages	Số trang
+docx.quick-parts.save-selection	Lưu vùng chọn vào thư viện phần nhanh...
+docx.quick-parts.building-blocks	Khối xây dựng & Văn bản tự động
+docx.quick-parts.name	Tên
+docx.quick-parts.gallery	Thư viện
+docx.quick-parts.category	Thể loại
+docx.quick-parts.description	Mô tả
+docx.quick-parts.content	Nội dung
+docx.quick-parts.scope	Lưu trong
+docx.quick-parts.options	Tùy chọn
+docx.quick-parts.save	Lưu
+docx.quick-parts.cancel	Hủy
+docx.quick-parts.insert	Chèn
+docx.quick-parts.delete	Xóa
+docx.quick-parts.filter-placeholder	Tìm khối xây dựng...
+docx.quick-parts.no-blocks	Chưa đăng ký khối xây dựng nào
+docx.math.panel	Bảng công thức...
+docx.math.builtin	Công thức có sẵn
+docx.math.builtin.quadratic	Công thức nghiệm bậc hai
+docx.math.builtin.binomial	Định lý nhị thức
+docx.math.builtin.circle-area	Diện tích hình tròn
+docx.math.builtin.pythagorean	Định lý Pythagoras
+docx.math.builtin.fourier	Chuỗi Fourier
+docx.math.builtin.taylor	Khai triển Taylor
+docx.math.structures	Cấu trúc
+docx.math.convert	Chuyển đổi
+docx.math.struct.fraction	Phân số
+docx.math.struct.script	Chỉ số
+docx.math.struct.radical	Căn thức
+docx.math.struct.integral	Tích phân
+docx.math.struct.large-op	Toán tử lớn
+docx.math.struct.brackets	Dấu ngoặc
+docx.math.struct.function	Hàm số
+docx.math.struct.accent	Dấu nhấn
+docx.math.struct.limit	Giới hạn
+docx.math.struct.matrix	Ma trận
+docx.math.convert.professional	Chuyên nghiệp (2D)
+docx.math.convert.linear	Tuyến tính (1D)
+docx.math.convert.display	Hiển thị
+docx.math.convert.inline	Nội tuyến
+docx.math.mode.unicodemath	UnicodeMath
+docx.math.mode.latex	LaTeX
+docx.math.mode.display	Hiển thị
+docx.math.insert	Chèn công thức
+docx.math.error.empty	Hãy nhập biểu thức toán học.
+docx.math.error.invalid	Biểu thức toán học không hợp lệ.
+docx.math.title	Công thức
+docx.math.hint	Nhập công thức (UnicodeMath hoặc LaTeX)
+docx.math.format-label	Định dạng nhập
+docx.math.layout-label	Bố cục
+docx.quick-parts.doc-property	Thuộc tính tài liệu
+docx.quick-parts.custom-field	Mã trường tùy chỉnh
+docx.math.inline	Nội tuyến
+docx.math.display	Hiển thị
+docx.insert.icon	Biểu tượng…
+docx.insert.smartart	SmartArt
+docx.insert.wordart	WordArt
+docx.insert.wordart-styles	Kiểu WordArt
+docx.wordart.style1	Kiểu 1
+docx.wordart.style2	Kiểu 2
+docx.wordart.style3	Kiểu 3
+docx.wordart.style4	Kiểu 4
+docx.wordart.style5	Kiểu 5
+docx.wordart.style6	Kiểu 6
+_docx.smartart-step-1	Bước 1
+_docx.smartart-step-2	Bước 2
+_docx.smartart-step-3	Bước 3
+_docx.smartart-item-1	Mục 1
+_docx.smartart-item-2	Mục 2
+_docx.smartart-item-3	Mục 3
+_docx.smartart-phase-1	Giai đoạn 1
+_docx.smartart-phase-2	Giai đoạn 2
+_docx.smartart-phase-3	Giai đoạn 3
+_docx.smartart-leader	Người lãnh đạo
+_docx.smartart-manager	Người quản lý
+_docx.smartart-member	Thành viên
+_docx.smartart-elem-a	Phần tử A
+_docx.smartart-elem-b	Phần tử B
+_docx.smartart-quad-1	Góc phần tư 1
+_docx.smartart-quad-2	Góc phần tư 2
+_docx.smartart-quad-3	Góc phần tư 3
+_docx.smartart-quad-4	Góc phần tư 4
+_docx.smartart-top	Trên
+_docx.smartart-middle	Giữa
+_docx.smartart-base	Đáy
+docx.insert.icon-categories	Biểu tượng theo thể loại…
+docx.inspect-document	Kiểm tra tài liệu…
+docx.inspect-panel.title	Trình kiểm tra tài liệu
+docx.inspect-panel.inspect-hint	Kiểm tra tài liệu để tìm thông tin cá nhân và nội dung ẩn, rồi xóa chúng.
+docx.inspect-panel.document-properties	Thuộc tính tài liệu và thông tin cá nhân
+docx.inspect-panel.removed-properties	Đã xóa thuộc tính tài liệu và thông tin cá nhân
+docx.inspect-panel.no-properties	Không tìm thấy thuộc tính tài liệu hoặc thông tin cá nhân
+docx.inspect-panel.comments	Nhận xét
+docx.inspect-panel.removed-comments	Đã xóa tất cả nhận xét
+docx.inspect-panel.no-comments	Không tìm thấy nhận xét
+docx.inspect-panel.revisions	Bản sửa đổi và thay đổi được theo dõi
+docx.inspect-panel.removed-revisions	Đã chấp nhận tất cả bản sửa đổi
+docx.inspect-panel.no-revisions	Không tìm thấy bản sửa đổi
+docx.inspect-panel.headers-footers	Đầu trang và chân trang
+docx.inspect-panel.removed-headers-footers	Đã xóa tất cả đầu trang và chân trang
+docx.inspect-panel.no-headers-footers	Không tìm thấy đầu trang hoặc chân trang
+docx.inspect-panel.hidden-text	Văn bản ẩn
+docx.inspect-panel.removed-hidden-text	Đã xóa tất cả văn bản ẩn
+docx.inspect-panel.no-hidden-text	Không tìm thấy văn bản ẩn
+docx.inspect.remove-all	Xóa tất cả
+docx.inspect-panel.reinspect	Kiểm tra lại
+docx.inspect-panel.reinspection-complete	Đã kiểm tra lại xong
+docx.compat.title	Trình kiểm tra tương thích
+docx.compat.summary-hint	Kiểm tra các tính năng có thể bị mất hoặc giảm chất lượng trong các phiên bản Word cũ hơn
+docx.compat.recheck	Kiểm tra lại
+docx.compat.no-issues	Không tìm thấy vấn đề tương thích
+docx.compat.clean-desc	Tài liệu này hoàn toàn tương thích với các phiên bản Word cũ hơn.
+docx.compat.significant-loss	Mất nhiều chức năng
+docx.compat.minor-loss	Mất độ trung thực nhỏ
+docx.compat.jump	Đi tới
+docx.compat.math-title	Công thức (OMML)
+docx.compat.math-desc	Công thức sẽ được chuyển thành hình ảnh và không thể chỉnh sửa trong các phiên bản Word trước Office 2007.
+docx.compat.smartart-title	Đồ họa SmartArt
+docx.compat.smartart-desc	Đồ họa SmartArt sẽ được chuyển thành một đối tượng vẽ duy nhất và không thể chỉnh sửa nữa.
+docx.compat.content-control-title	Điều khiển nội dung
+docx.compat.content-control-desc	Điều khiển nội dung sẽ được chuyển thành văn bản thông thường, và thuộc tính cũng như biện pháp bảo vệ sẽ bị mất.
+docx.compat.text-effects-title	Hiệu ứng phông chữ nâng cao và tính năng OpenType
+docx.compat.text-effects-desc	Tính năng OpenType và hiệu ứng phông chữ không được hỗ trợ trong các phiên bản cũ và sẽ hiển thị như văn bản thông thường.
+docx.compat.shape-effects-title	Hiệu ứng hình dạng nâng cao
+docx.compat.shape-effects-desc	Phản chiếu, cạnh mờ và hiệu ứng 3-D của hình dạng sẽ được đơn giản hóa hoặc bị xóa trong các phiên bản cũ hơn.
+_docx.title-value	Tiêu đề: {value}
+_docx.author-value	Tác giả: {value}
+_docx.subject-value	Chủ đề: {value}
+_docx.keywords-value	Từ khóa: {value}
+_docx.comments-value	Nhận xét: {value}
+_docx.category-value	Thể loại: {value}
+_docx.manager-value	Người quản lý: {value}
+_docx.company-value	Công ty: {value}
+_docx.last-modified-by-value	Sửa đổi lần cuối bởi: {value}
+_docx.custom-properties-count	Thuộc tính tùy chỉnh ({count})
+_docx.found-details	Tìm thấy: {details}
+_docx.count-comments-found	Đã tìm thấy {count} nhận xét
+_docx.count-revisions-found	Đã tìm thấy {count} thay đổi được theo dõi
+_docx.count-headers-footers-found	Đã tìm thấy {count} đầu trang và chân trang
+_docx.count-hidden-text-found	Đã tìm thấy {count} đoạn văn bản ẩn
+_docx.items	mục
+_docx.para-item	Đoạn văn {para}
+docx.print-settings	Cài đặt in…
+docx.print-panel.title	Cài đặt in
+docx.print-panel.section.range	Phạm vi in
+docx.print-panel.range.all	In tất cả trang
+docx.print-panel.range.current	In trang hiện tại
+docx.print-panel.range.selection	In vùng chọn
+docx.print-panel.range.custom	Phạm vi tùy chỉnh
+docx.print-panel.custom-placeholder	ví dụ 1-3, 5, s2, p1s2-p3s2
+docx.print-panel.custom-hint	Nhập số trang và/hoặc số phân đoạn (ví dụ 1-3, 5, s2, p1s2-p3s2)
+docx.print-panel.section.subset	Chọn trang
+docx.print-panel.subset.all	Tất cả trang trong phạm vi
+docx.print-panel.subset.odd	Chỉ in trang lẻ
+docx.print-panel.subset.even	Chỉ in trang chẵn
+docx.print-panel.section.copies-duplex	Bản sao & In hai mặt
+docx.print-panel.copies	Bản sao
+docx.print-panel.collate	Sắp xếp thứ tự bản sao (1,2,3  1,2,3)
+docx.print-panel.duplex.one-sided	In một mặt
+docx.print-panel.duplex.both-long	In hai mặt (Cạnh dài)
+docx.print-panel.duplex.both-short	In hai mặt (Cạnh ngắn)
+docx.print-panel.duplex.manual	In hai mặt thủ công
+docx.print-panel.section.nup	Trang trên mỗi tờ
+docx.print-panel.nup.1	1 trang trên mỗi tờ
+docx.print-panel.nup.2	2 trang trên mỗi tờ
+docx.print-panel.nup.4	4 trang trên mỗi tờ
+docx.print-panel.nup.6	6 trang trên mỗi tờ
+docx.print-panel.nup.8	8 trang trên mỗi tờ
+docx.print-panel.nup.16	16 trang trên mỗi tờ
+docx.print-panel.page-border	Vẽ đường viền trang
+docx.print-panel.section.options	Tùy chọn in
+docx.print-panel.summary	{pages} trên {total} trang ({copies} bản sao)
+docx.print-panel.print	In
+docx.print-panel.no-pages-selected	Chưa chọn trang nào để in.
+docx.print-panel.invalid-range-token	Đặc tả trang không hợp lệ: '{token}'
+docx.print-panel.section-not-found	Không tìm thấy phân đoạn đã chỉ định: '{section}'
+docx.print-panel.page-in-section-not-found	Không tìm thấy trang {page} trong phân đoạn {section}
+docx.print-panel.page-out-of-range	Trang {page} đã chỉ định nằm ngoài phạm vi (tổng cộng {total} trang)
+docx.reference.source-manager	Trình quản lý nguồn…
+docx.source-manager.title	Trình quản lý nguồn
+docx.source-manager.master-list	Danh sách gốc
+docx.source-manager.current-list	Danh sách hiện tại
+docx.source-manager.copy-to-current	Sao chép vào tài liệu
+docx.source-manager.copy-to-master	Sao chép vào danh sách gốc
+docx.source-manager.new	Mới…
+docx.source-manager.edit	Sửa…
+docx.source-manager.delete	Xóa
+docx.source-manager.insert-citation	Chèn trích dẫn
+docx.source-manager.preview-title	Xem trước
+docx.source-manager.citation-preview	Trích dẫn
+docx.source-manager.bib-preview	Thư mục tài liệu tham khảo
+docx.source-manager.form.new-title	Tạo nguồn
+docx.source-manager.form.edit-title	Sửa nguồn
+docx.source-manager.form.tag	Tên thẻ
+docx.source-manager.form.type	Loại nguồn
+docx.source-manager.form.author	Tác giả
+docx.source-manager.form.title	Tiêu đề
+docx.source-manager.form.year	Năm
+docx.source-manager.form.publisher	Nhà xuất bản
+docx.source-manager.form.city	Thành phố
+docx.source-manager.form.url	URL
+docx.source-manager.form.save	Lưu
+docx.source-manager.filter-placeholder	Tìm kiếm (thẻ, tác giả, tiêu đề)…
+docx.reference.source.type.book	Sách
+docx.reference.source.type.book-section	Chương sách
+docx.reference.source.type.journal-article	Bài báo tạp chí
+docx.reference.source.type.report	Báo cáo
+docx.reference.source.type.website	Trang web
+docx.reference.source.type.proceedings	Kỷ yếu hội nghị
+docx.reference.source.type.misc	Khác
+docx.review.spelling-grammar	Chính tả & Ngữ pháp…
+docx.review.thesaurus	Từ điển đồng nghĩa…
+docx.thesaurus.title	Từ điển đồng nghĩa
+docx.thesaurus.search-placeholder	Nhập một từ để tìm kiếm…
+docx.thesaurus.search-btn	Tìm kiếm
+docx.thesaurus.insert	Chèn
+docx.thesaurus.insert-tooltip	Thay thế văn bản đã chọn bằng từ đồng nghĩa này
+docx.thesaurus.copy-tooltip	Sao chép vào bộ nhớ tạm
+docx.thesaurus.lookup-tooltip	Tra cứu từ đồng nghĩa của từ này
+docx.thesaurus.no-results	Không tìm thấy từ đồng nghĩa nào cho "{word}".
+docx.thesaurus.hint	Hãy thử tìm kiếm với một từ khác hoặc dạng gốc.
+docx.thesaurus.empty-prompt	Chọn một từ trong tài liệu hoặc nhập một từ ở trên để tìm kiếm.
+docx.thesaurus.no-selection-error	Chưa chọn văn bản hoặc từ nào để thay thế.
+docx.thesaurus.replaced-msg	Đã thay bằng "{word}".
+docx.thesaurus.copied-msg	Đã sao chép "{word}" vào bộ nhớ tạm.
+docx.view.immersive-reader	Trình đọc toàn màn hình
+docx.immersive.title	Trình đọc toàn màn hình
+docx.immersive.close	✕ Đóng Trình đọc toàn màn hình
+docx.immersive.column-width	Chiều rộng cột
+docx.immersive.width.very-narrow	Rất hẹp
+docx.immersive.width.narrow	Hẹp
+docx.immersive.width.moderate	Vừa
+docx.immersive.width.wide	Rộng
+docx.immersive.page-color	Màu trang
+docx.immersive.color.none	Không có
+docx.immersive.color.sepia	Nâu đỏ (Sepia)
+docx.immersive.color.inverse	Đảo ngược
+docx.immersive.color.soft-yellow	Vàng dịu
+docx.immersive.color.soft-blue	Xanh dương dịu
+docx.immersive.text-spacing	Khoảng cách văn bản
+docx.immersive.syllables	Âm tiết
+docx.immersive.syllables-active	Âm tiết đang bật
+docx.immersive.line-focus	Tập trung dòng
+docx.immersive.focus.off	Không có
+docx.immersive.focus.one-line	1 dòng
+docx.immersive.focus.three-lines	3 dòng
+docx.immersive.focus.five-lines	5 dòng
+docx.immersive.focus.up	Dòng trước
+docx.immersive.focus.down	Dòng tiếp theo
+docx.view.mini-toolbar	Thanh công cụ nhỏ
+docx.mini.grow-font	Tăng cỡ chữ
+docx.mini.shrink-font	Giảm cỡ chữ
+docx.mini.bold	Đậm
+docx.mini.italic	Nghiêng
+docx.mini.underline	Gạch chân
+docx.mini.strikethrough	Gạch ngang
+docx.mini.highlight	Màu tô sáng văn bản
+docx.mini.font-color	Màu phông chữ
+docx.mini.bullet	Dấu đầu dòng
+docx.mini.numbered	Đánh số
+docx.mini.format-painter	Sao chép định dạng
+docx.view.screentips	Mẹo màn hình
+docx.view.screentips.show-descriptions	Hiển thị mô tả tính năng trong Mẹo màn hình
+docx.view.screentips.dont-show-descriptions	Không hiển thị mô tả tính năng trong Mẹo màn hình
+docx.view.screentips.dont-show	Không hiển thị Mẹo màn hình
+docx.tip.desc.bold	Làm cho văn bản của bạn đậm.
+docx.tip.desc.italic	Làm cho văn bản của bạn nghiêng.
+docx.tip.desc.underline	Gạch chân văn bản của bạn.
+docx.tip.desc.strikethrough	Gạch ngang một nội dung bằng cách vẽ đường qua nó.
+docx.tip.desc.highlight	Làm nổi bật văn bản của bạn bằng màu sáng.
+docx.tip.desc.font-color	Đổi màu văn bản của bạn.
+docx.edit.drag-select	Tùy chọn kéo & chọn
+docx.edit.drag-drop	Cho phép chỉnh sửa văn bản bằng kéo và thả
+docx.edit.select-word	Khi chọn, tự động chọn toàn bộ từ
+docx.file.repair	Mở và sửa chữa tài liệu…
+docx.repair.title	Sửa chữa tài liệu
+docx.repair.desc	Tự động sửa cú pháp XML, các phần bị thiếu và cấu trúc tài liệu của tài liệu Word (.docx) bị hỏng.
+docx.repair.file-label	Tài liệu cần sửa
+docx.repair.browse-btn	Duyệt…
+docx.repair.prompt-file	Chọn tài liệu Word bị hỏng
+docx.repair.mode-label	Chế độ sửa chữa
+docx.repair.mode-repair	Mở và sửa chữa (Chuẩn)
+docx.repair.mode-repair-desc	Sửa cân bằng thẻ XML và tái tạo các phần bị thiếu, đồng thời giữ nguyên định dạng.
+docx.repair.mode-recover-text	Khôi phục văn bản từ tệp bất kỳ
+docx.repair.mode-recover-text-desc	Trích xuất và khôi phục tất cả đoạn văn bản và đoạn văn có sẵn từ tệp bị hỏng bất kỳ.
+docx.repair.execute-btn	Sửa chữa và mở
+docx.repair.success-msg	Đã sửa chữa và mở tài liệu thành công.
+docx.repair.error-no-file	Hãy chỉ định tệp cần sửa chữa.
+docx.repair.error-not-found	Không tìm thấy tệp đã chỉ định.
+docx.repair.error-read	Không thể đọc tệp
+docx.repair.error-failed	Sửa chữa thất bại
+docx.repair.close-btn	Đóng
+docx.repair.show-report-btn	Hiển thị báo cáo sửa chữa
+docx.repair.banner-default	Tài liệu bị hỏng đã được sửa chữa và mở.
+docx.repair.banner-tag	Đã sửa chữa
+docx.repair.banner-advice	Hãy kiểm tra nội dung và lưu bằng tên tệp mới.
+docx.repair.banner-close	Bỏ qua
+docx.template.attach	Mẫu và tiện ích bổ sung…
+docx.template.title	Mẫu và tiện ích bổ sung
+docx.template.desc	Đính kèm mẫu tài liệu để tự động cập nhật kiểu.
+docx.template.current_status	Mẫu hiện tại
+docx.template.attached_file	Đã đính kèm
+docx.template.normal_template	Mẫu thông thường (mặc định)
+docx.template.path_label	Đường dẫn mẫu (.dotx, .dotm, .docx)
+docx.template.path_placeholder	Nhập đường dẫn tệp
+docx.template.apply	Đính kèm
+docx.template.detach	Gỡ đính kèm
+docx.template.link_styles	Tự động cập nhật kiểu tài liệu
+docx.template.link_styles_desc	Cập nhật kiểu tài liệu từ mẫu khi mở (w:linkStyles)
+docx.template.update_now	Cập nhật kiểu ngay
+docx.template.update_now_desc	Nhập ngay các kiểu mới nhất từ tệp mẫu đã chỉ định
+docx.template.attached	Đã đính kèm mẫu thành công
+docx.template.detached	Đã gỡ mẫu thành công
+docx.template.updated	Đã cập nhật kiểu thành công
+docx.template.no_path	Hãy chỉ định đường dẫn tệp mẫu
+docx.template.close	Đóng
+docx.list.define-style	Xác định kiểu danh sách mới…
+docx.list.define-style.title	Xác định kiểu danh sách mới
+docx.list.define-style.name	Tên
+docx.list.define-style.name-placeholder	Tên kiểu danh sách
+docx.list.define-style.level	Cấp cần sửa
+docx.list.define-style.format	Kiểu số cho cấp này
+docx.list.define-style.prefix	Tiền tố
+docx.list.define-style.suffix-text	Hậu tố
+docx.list.define-style.start-at	Bắt đầu từ
+docx.list.define-style.align	Căn chỉnh
+docx.list.define-style.follow-number	Sau số là
+docx.list.define-style.indent-left	Thụt lề trái
+docx.list.define-style.indent-hanging	Thụt lề treo
+docx.list.define-style.add	Thêm
+docx.list.define-style.cancel	Hủy
+docx.list.styles	Kiểu danh sách
+docx.list.styles.empty	(Không có kiểu danh sách)
+docx.align.left	Trái
+docx.align.center	Giữa
+docx.align.right	Phải
+docx.file.convert	Chuyển đổi chế độ tương thích
+docx.file.convert.done	Đã chuyển tài liệu sang định dạng mới nhất (Word 2013-2024)
+docx.infobar.compat.title	[Chế độ tương thích]
+docx.infobar.compat.message	Tài liệu này đang ở Chế độ tương thích. Chuyển sang định dạng hiện tại để dùng tất cả tính năng mới.
+docx.infobar.compat.convert	Chuyển sang định dạng mới nhất
+docx.compat.current-mode	Định dạng tài liệu hiện tại
+docx.design.themes	Chủ đề
+docx.design.themes.office	Office
+docx.design.themes.office_2013_2022	Office 2013 - 2022
+docx.design.themes.office_2007_2010	Office 2007 - 2010
+docx.design.themes.facet	Facet
+docx.design.themes.gallery	Gallery
+docx.design.themes.integral	Integral
+docx.design.themes.ion	Ion
+docx.design.themes.organic	Organic
+docx.design.themes.retrospect	Retrospect
+docx.design.themes.slice	Slice
+docx.design.themes.customize	Sửa màu và phông chữ chủ đề…
+docx.design.themes.applied	Đã áp dụng chủ đề "{name}"
+docx.design.theme-colors	Màu sắc
+docx.design.theme-colors.office	Office
+docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
+docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
+docx.design.theme-colors.grayscale	Thang xám
+docx.design.theme-colors.blue_warm	Xanh dương ấm
+docx.design.theme-colors.blue	Xanh dương
+docx.design.theme-colors.blue_green	Xanh dương lục
+docx.design.theme-colors.green	Xanh lục
+docx.design.theme-colors.orange	Cam
+docx.design.theme-colors.red_orange	Đỏ cam
+docx.design.theme-colors.violet	Tím
+docx.design.theme-colors.aspect	Khía cạnh
+docx.design.theme-colors.median	Trung vị
+docx.design.theme-colors.customize	Tùy chỉnh màu…
+docx.design.theme-colors.applied	Đã áp dụng màu chủ đề "{name}"
+docx.design.theme-colors.custom-applied	Đã áp dụng màu và phông chữ chủ đề tùy chỉnh
+docx.picture.edit-wrap-points	Sửa điểm bao quanh văn bản
+docx.picture.wrap-points.rect	Hình chữ nhật
+docx.picture.wrap-points.diamond	Hình thoi
+docx.picture.wrap-points.octagon	Bát giác
+docx.picture.wrap-points.inset	Thụt vào
+docx.picture.wrap-points.reset	Đặt lại điểm bao quanh văn bản
+docx.picture.wrap-points.add-vertex	Thêm đỉnh
+docx.master-doc	Tài liệu chính
+docx.master-doc.panel	Tài liệu chính & tài liệu con…
+docx.master-doc.title	Tài liệu chính & tài liệu con
+docx.master-doc.target-label	Đường dẫn tệp tài liệu con (.docx)
+docx.master-doc.insert	Chèn tài liệu con
+docx.master-doc.create-from-heading	Tạo tài liệu con từ đề mục
+docx.master-doc.toggle-expand	Mở rộng / Thu gọn tài liệu con
+docx.master-doc.lock	Khóa tài liệu con
+docx.master-doc.unlink	Hủy liên kết tài liệu con (Gộp vào tài liệu chính)
+docx.master-doc.merge	Gộp các tài liệu con liền kề
+docx.master-doc.split	Tách tài liệu con
+docx.master-doc.empty	(Không có tài liệu con)
+docx.master-doc.collapsed-tag	[Đã thu gọn]
+docx.ink	Vẽ (Mực)
+docx.ink.panel	Công cụ chú thích & vẽ bằng mực…
+docx.ink.title	Vẽ (Mực)
+docx.ink.tools	Công cụ vẽ
+docx.ink.pen	Bút mực
+docx.ink.pencil	Bút chì
+docx.ink.highlighter	Bút đánh dấu
+docx.ink.eraser	Tẩy
+docx.ink.lasso	Chọn vòng lasso
+docx.ink.draw-with-mouse	Vẽ bằng cảm ứng / chuột
+docx.ink.ink-to-shape	Chuyển mực thành hình (Tự động)
+docx.ink.convert-now	Chuyển mực đã chọn thành hình
+docx.ink.ink-editor	Trình sửa mực (Cử chỉ)
+docx.ink.thickness	Độ dày
+docx.ink.color	Màu bút
+docx.ink.effects	Hiệu ứng mực
+docx.ink.effect.none	Đặc
+docx.ink.effect.rainbow	Cầu vồng
+docx.ink.effect.galaxy	Thiên hà
+docx.ink.effect.lava	Dung nham
+docx.ink.effect.ocean	Đại dương
+docx.ink.effect.rosegold	Vàng hồng
+docx.ink.effect.gold	Vàng
+docx.ink.effect.silver	Bạc
+docx.ink.effect.bronze	Đồng
+docx.ink.actions	Thao tác với mực đã chọn
+docx.ink.select-all	Chọn tất cả mực
+docx.ink.erase-selected	Xóa mực đã chọn
+docx.ink.erase-all	Xóa tất cả mực
+docx.ink.status.drawn	Đã thêm nét mực
+docx.ink.status.converted-shape	Đã chuyển mực thành hình
+docx.ink.status.erased	Đã xóa mực
+docx.ink.status.selected-count	Đã chọn {count} nét mực
+docx.ink.status.gesture-delete	Cử chỉ: Đã xóa văn bản bằng gạch ngang
+docx.ink.status.gesture-select	Cử chỉ: Đã chọn văn bản bằng vòng tròn
+docx.ink.status.gesture-highlight	Cử chỉ: Đã tô sáng văn bản
+docx.ink.status.gesture-space	Cử chỉ: Đã chèn khoảng trắng
+docx.file.convert-format	Chuyển đổi & xuất định dạng tài liệu…
+docx.convert.title	Chuyển đổi định dạng tài liệu
+docx.convert.desc	Xuất sang Word 97-2003 (.doc), RTF, Văn bản thuần, HTML hoặc OpenDocument (.odt), hoặc nhập từ các định dạng đó và PDF.
+docx.convert.format.doc	Tài liệu Word 97-2003 (.doc)
+docx.convert.format.rtf	Định dạng văn bản đa dạng (.rtf)
+docx.convert.format.txt	Văn bản thuần (.txt)
+docx.convert.format.html	Trang web (.html)
+docx.convert.format.odt	Văn bản OpenDocument (.odt)
+docx.convert.format.md	Tài liệu Markdown (.md)
+docx.convert.export-title	Xuất sang định dạng khác
+docx.convert.export-path	Đường dẫn tệp đầu ra
+docx.convert.export-btn	Xuất
+docx.convert.import-title	Nhập & chuyển đổi từ định dạng ngoài hoặc PDF
+docx.convert.import-desc	Đường dẫn tệp nguồn (.doc / .rtf / .txt / .html / .odt / .pdf)
+docx.convert.import-btn	Chuyển đổi & mở
+docx.convert.exported	Đã xuất tài liệu
+docx.convert.imported	Đã nhập và chuyển đổi tài liệu
+docx.convert.error-no-path	Hãy nhập đường dẫn tệp
+docx.convert.close	Đóng
+docx.screen-reader	Điều hướng trình đọc màn hình…
+docx.screen-reader.title	Điều hướng trình đọc màn hình
+docx.screen-reader.current	Thông báo con trỏ hiện tại
+docx.screen-reader.prev	Mốc trước
+docx.screen-reader.next	Mốc tiếp theo
+docx.screen-reader.filter.all	Tất cả
+docx.screen-reader.filter.headings	Đề mục
+docx.screen-reader.filter.tables	Bảng
+docx.screen-reader.filter.graphics	Đồ họa
+docx.screen-reader.filter.links	Liên kết
+docx.screen-reader.filter.lists	Danh sách
+docx.screen-reader.filter.comments	Nhận xét
+docx.screen-reader.filter.footnotes	Chú thích cuối trang
+docx.screen-reader.filter.fields	Trường
+docx.read-aloud	Đọc to…
+docx.read-aloud.title	Đọc to
+docx.read-aloud.speaking	Đoạn văn đang đọc
+docx.read-aloud.prev	Trước
+docx.read-aloud.next	Tiếp
+docx.read-aloud.play	Phát
+docx.read-aloud.pause	Tạm dừng
+docx.read-aloud.speed	Tốc độ đọc
+docx.read-aloud.voice	Chọn giọng đọc
+docx.read-aloud.voice.default	Giọng mặc định của hệ thống
+docx.read-aloud.voice.kyoko	Kyoko (Tiếng Nhật, Nữ)
+docx.read-aloud.voice.otoya	Otoya (Tiếng Nhật, Nam)
+docx.read-aloud.voice.samantha	Samantha (Tiếng Anh, Nữ)
+docx.read-aloud.voice.alex	Alex (Tiếng Anh, Nam)
+docx.quick-parts.gallery.quick-parts	Phần nhanh
+docx.quick-parts.gallery.auto-text	Văn bản tự động
+docx.quick-parts.gallery.custom	Tùy chỉnh
+docx.quick-parts.option.content-only	Chỉ chèn nội dung
+docx.quick-parts.option.paragraph	Chèn nội dung vào đoạn riêng
+docx.quick-parts.option.page	Chèn nội dung vào trang riêng
+docx.quick-parts.scope.global	Tất cả tài liệu
+docx.quick-parts.scope.document	Tài liệu này
+docx.quick-parts.default-category	Chung
+docx.quick-parts.default-name	Khối xây dựng mới
+docx.quick-parts.name-required	Hãy nhập tên.
+docx.quick-parts.registered	Đã lưu khối xây dựng "{name}".
+docx.quick-parts.inserted	Đã chèn khối xây dựng "{name}".
+docx.quick-parts.deleted	Đã xóa khối xây dựng "{name}".
+docx.quick-parts.save-title	Tạo khối xây dựng mới
+docx.quick-parts.field.page	PAGE (số trang)
+docx.quick-parts.field.numpages	NUMPAGES (tổng số trang)
+docx.quick-parts.field.filename	FILENAME (tên tệp)
+docx.quick-parts.field.autotext	AUTOTEXT (Văn bản tự động)
+docx.quick-parts.field.date	DATE (ngày hôm nay)
+docx.quick-parts.field.time	TIME (giờ hiện tại)
+docx.source-manager.added-current	Đã thêm "{tag}" vào tài liệu hiện tại.
+docx.source-manager.saved-master	Đã lưu "{tag}" vào danh sách gốc.
+docx.source-manager.deleted-master	Đã xóa "{tag}" khỏi danh sách gốc.
+docx.source-manager.deleted-current	Đã xóa "{tag}" khỏi tài liệu hiện tại.
+docx.source-manager.tag-placeholder	Thẻ (ví dụ Smith2024)
+docx.source-manager.author-placeholder	Tác giả (ví dụ John Smith)
+docx.source-manager.title-placeholder	Tiêu đề
+docx.source-manager.year-placeholder	Năm (ví dụ 2024)
+docx.source-manager.publisher-placeholder	Nhà xuất bản
+docx.source-manager.city-placeholder	Thành phố (ví dụ Tokyo)
+docx.source-manager.tag-required	Hãy nhập tên thẻ.
+docx.source-manager.saved-master2	Đã lưu "{tag}" vào danh sách gốc.
+docx.source-manager.saved-current	Đã lưu "{tag}" vào tài liệu hiện tại.
+docx.source-manager.citation-inserted	Đã chèn trích dẫn "{tag}".
+docx.list-style.default-name	Danh sách tùy chỉnh
+docx.print-panel.range.no-selection	không có vùng chọn
+docx.print-panel.pages-of-total	trên {total} trang
+docx.template.parse-error	Lỗi phân tích cú pháp: {error}
+docx.template.no-word-data	Mẫu không có dữ liệu tài liệu Word.
+docx.template.no-document	Chưa mở tài liệu nào.
+docx.template.updated-count	{title} ({n})
+docx.view.view-mode	Chế độ xem
+docx.color-panel.text-color	Màu phông chữ
+
+docx.ruler.horizontal	Thước ngang
+docx.compress.target	Mục tiêu
+docx.compress.entire-file	Toàn bộ tệp
+docx.compress.selected-picture	Hình ảnh đã chọn
+docx.paragraph-panel.line-type	Kiểu khoảng cách dòng
+docx.tab-panel.registered-stops	Điểm dừng tab đã đăng ký
+docx.tab-panel.no-stops	Nhập vị trí rồi chọn Đặt để thêm điểm dừng tab
+color.editor.palette	Bảng màu
+color.editor.current	Màu hiện tại
+color.editor.previous	Màu trước đó
+color.editor.hue	Sắc độ
+color.editor.saturation	Độ bão hòa
+color.editor.brightness	Độ sáng
+color.editor.red	Đỏ
+color.editor.green	Xanh lục
+color.editor.blue	Xanh dương
+
+docx.tab-panel.operation-help	Đặt sẽ ghi đồng thời vị trí, căn chỉnh và ký tự dẫn, thay thế điểm dừng nào đang có ở cùng vị trí. Chọn một hàng và Xóa để xóa. Áp dụng sẽ lưu danh sách vào tài liệu.
+merge.flow.title	Tạo tài liệu trộn
+merge.flow.recipients	Người nhận
+merge.flow.compose	Soạn thảo
+merge.flow.preview	Xem trước
+merge.flow.output	Đầu ra
+merge.flow.start-title	Chuẩn bị người nhận
+merge.flow.start-help	Tạo tài liệu được cá nhân hóa cho từng người nhận trong danh sách.
+merge.flow.load	Tải tệp người nhận…
+merge.flow.formats	Định dạng: XLSX, CSV, TSV, XLS, XLSM
+merge.flow.equation	Danh sách người nhận + tài liệu này → thư được cá nhân hóa
+merge.flow.edit-recipients	Sửa người nhận…
+merge.flow.count	Đã chọn {n} / tổng {total}
+merge.flow.target-count	Đã chọn {n} người nhận
+merge.flow.new-list	Tạo danh sách người nhận…
+merge.flow.name	Tên
+merge.flow.company	Công ty
+merge.flow.address	Địa chỉ
+merge.flow.compose-title	Chèn trường vào tài liệu
+merge.flow.compose-help	Nhấp vào vị trí chèn trong tài liệu, rồi chọn một trường bên dưới.
+merge.flow.advanced	Địa chỉ, lời chào và điều kiện
+merge.flow.condition	Chèn văn bản có điều kiện…
+merge.flow.preview-title	Xem lại kết quả
+merge.flow.preview-help	Chuyển người nhận để xem lại tài liệu được cá nhân hóa.
+merge.flow.fields	Trường
+merge.flow.result	Kết quả
+merge.flow.output-title	Tạo hoặc in
+merge.flow.output-help	Chọn cách xuất, rồi đặt người nhận cần đưa vào.
+merge.flow.document	Tạo tài liệu
+merge.flow.pdf	Lưu thành PDF
+merge.flow.print	In
+merge.flow.back	Quay lại
+merge.flow.next-compose	Soạn thảo
+merge.flow.next-preview	Xem lại
+merge.flow.next-output	Đầu ra
+merge.flow.settings	Cài đặt đầu ra
+merge.flow.recipient-help	Người nhận được đánh dấu sẽ được đưa vào. Kéo tay cầm ba gạch để sắp xếp lại.
+merge.flow.filter	Lọc người nhận…
+merge.flow.columns	Sửa cột…
+merge.flow.confirm-recipients	OK
+merge.flow.import-title	Xem lại tệp người nhận
+merge.flow.import-help	Kiểm tra trang tính và hàng tiêu đề. Phần xem trước hiển thị năm bản ghi đầu tiên.
+merge.flow.sheet	Trang tính cần nhập
+merge.flow.header	Dùng hàng đầu tiên làm tên cột
+merge.flow.import-confirm	Nhập
+merge.flow.columns-help	Thêm hoặc xóa cột. Các trường đã chèn vào tài liệu sẽ không thay đổi.
+merge.flow.recipient-draft	Thay đổi được lưu khi bạn xác nhận danh sách người nhận.
+merge.flow.filter-help	Dùng Cột=Giá trị để khớp chính xác hoặc Cột~Giá trị để khớp một phần. Để trống để xóa.
+merge.flow.condition-help	Chèn văn bản khác nhau tùy theo giá trị của một trường.
+merge.flow.condition-field	Trường cần kiểm tra
+merge.flow.equals	Khi giá trị bằng
+merge.flow.yes	Văn bản khi khớp
+merge.flow.no	Văn bản khi không khớp
+merge.flow.kind-help	Chọn loại tài liệu. Phong bì và nhãn cũng thay đổi bố cục tài liệu.
+merge.flow.combine	Nhóm tài liệu
+merge.flow.one-file	Gộp thành một tệp
+merge.flow.separate-file	Tạo một tệp cho mỗi người nhận
+merge.flow.output-location	Chọn vị trí lưu hoặc máy in trong hộp thoại tiếp theo.
+merge.flow.column-number	Cột {n}
+merge.flow.data	Dữ liệu
+merge.flow.unsupported	Hãy chọn tệp người nhận XLSX, CSV, TSV, XLS hoặc XLSM.
+merge.flow.invalid-data	Tên cột phải duy nhất và không rỗng, và có ít nhất một người nhận.
+merge.flow.filter-simple-help	Chọn trường và phép so sánh, rồi nhập giá trị. Để trống để xóa.
+merge.flow.contains	Chứa
+merge.flow.exact	Bằng
+merge.flow.filter-value	Giá trị cần khớp
+merge.review.fields-list	Trường trộn thư để chèn
+merge.review.row-number	Người nhận {n}
+merge.review.no-issues	Không tìm thấy vấn đề nào với trường trộn thư.
+merge.review.issue-count	{n} mục cần xem lại
+merge.review.empty-field	{name}: {field} trống
+merge.review.missing-field	Trường “{field}” không có trong danh sách người nhận
+merge.review.more-issues	Vẫn còn trường trống khác. Hãy xem lại danh sách người nhận.
+merge.review.continue-empty	Xuất với các trường trống
+merge.review.fix-missing	Chọn một mục để xem tài liệu và sửa trường hoặc danh sách người nhận.
+merge.review.actual-output	Đầu ra này: {n} người nhận
+merge.review.more-recipients	và {n} người khác
+merge.review.invalid-range	Nhập vị trí bắt đầu và kết thúc hợp lệ trong danh sách người nhận đã chọn.
+merge.review.output-range	Người nhận cần xuất (vị trí trong danh sách mục tiêu)
+merge.review.current-recipient	Người nhận hiện tại: {name}
+merge.review.all-view	Hiển thị tất cả
+merge.review.targets-view	Chỉ mục tiêu
+merge.review.filtered-out	Đã lọc bỏ
+merge.review.included	Đã đưa vào
+merge.review.excluded	Đã loại trừ
+merge.review.target	Mục tiêu
+merge.review.edit-row	Sửa người nhận này
+merge.review.delete-row	Xóa người nhận này
+merge.review.move-up	Di chuyển người nhận lên
+merge.review.move-down	Di chuyển người nhận xuống
+merge.review.drag-row	Kéo để sắp xếp lại người nhận
+merge.review.recipient-help	Người nhận được đánh dấu sẽ được xuất. Xóa bộ lọc để khôi phục người nhận bị loại theo điều kiện của bộ lọc.
+merge.review.recipients-title	Sửa danh sách người nhận
+merge.review.clear-filter	Xóa bộ lọc
+merge.review.list-counts	Hiển thị {shown} · Mục tiêu {target} · Tổng {total}
+merge.review.select-visible	Đưa vào người nhận đang hiển thị
+merge.review.clear-visible	Loại trừ mục tiêu đang hiển thị
+merge.review.header-row	Dùng hàng đầu tiên của phạm vi nhập làm tiêu đề
+merge.review.import-advanced	Thay đổi phạm vi và tiêu đề…
+merge.review.import-range-help	Hàng và cột dùng vị trí nguồn bắt đầu từ 1. Áp dụng phạm vi để cập nhật xem trước.
+merge.review.start-row	Hàng đầu
+merge.review.end-row	Hàng cuối
+merge.review.start-column	Cột đầu
+merge.review.end-column	Cột cuối
+merge.review.apply-range	Áp dụng phạm vi
+merge.review.rename-headers	Sửa tên tiêu đề
+merge.review.invalid-headers	Sửa các tên tiêu đề bị trống hoặc trùng.
+merge.review.invalid-import-range	Nhập phạm vi hàng và cột hợp lệ trong tệp.
+merge.review.save-list	Lưu danh sách người nhận thành XLSX…
+merge.review.copy-help	Bạn đang sửa một bản sao đã nhập. Tệp nguồn không thay đổi.
+merge.review.resume-help	Lưu người nhận đã sửa thành XLSX và tải lại lần sau. Tất cả giá trị hàng được lưu; bộ lọc và lựa chọn đưa vào thì không.
+merge.review.list-saved	Đã lưu danh sách người nhận thành XLSX.
+merge.review.kind-help	Chọn loại tài liệu. Phong bì và nhãn sẽ thay thế nội dung hiện tại của tài liệu.
+merge.review.replace-warning	Thao tác này xóa toàn bộ nội dung hiện tại và thay bằng bố cục phong bì hoặc nhãn. Không chỉ thay đổi khổ giấy. Bạn có thể hoàn tác sau khi áp dụng.
+merge.review.replace-ack	Thay nội dung tài liệu hiện tại
+merge.review.replace-action	Thay nội dung và áp dụng
+merge.review.resume-short	Người nhận không được lưu trong tài liệu. Hãy lưu thành XLSX và tải lại để tiếp tục sau.
+merge.review.select-all-header	Chọn tất cả người nhận đang hiển thị
+
+docx.list.define-style.text-example	Ví dụ, tiền tố Chương và hậu tố : tạo ra Chương 1:, Chương 2:, v.v.
+
+shape.effects.basic	Cơ bản
+shape.effects.decoration	Trang trí
+shape.effects.gradient-angle	Góc
+shape.effects.stop-position	Vị trí điểm dừng
+shape.effects.stop-color	Màu điểm dừng
+shape.effects.shadow-color	Màu
+shape.effects.shadow-transparency	Độ trong suốt
+shape.effects.shadow-size	Kích thước
+shape.effects.shadow-blur	Độ mờ
+shape.effects.shadow-angle	Góc
+shape.effects.shadow-distance	Khoảng cách
+shape.effects.glow-color	Màu
+shape.effects.glow-transparency	Độ trong suốt
+shape.effects.glow-size	Kích thước
+shape.effects.soft-size	Chiều rộng
+shape.effects.reflection-transparency	Độ trong suốt
+shape.effects.reflection-size	Kích thước
+shape.effects.reflection-blur	Độ mờ
+shape.effects.reflection-distance	Khoảng cách
+shape.effects.remove-stop	Xóa điểm dừng
+shape.effects.enable-0	Bật chuyển màu
+shape.effects.enable-1	Bật bóng
+shape.effects.enable-2	Bật phát sáng
+shape.effects.enable-3	Bật cạnh mờ
+shape.effects.enable-4	Bật phản chiếu
+
+docx.find.replace-next	Thay thế kết quả hiện tại và tìm tiếp
+docx.quick-parts.tab.parts	Khối
+docx.quick-parts.tab.properties	Thuộc tính
+docx.quick-parts.tab.fields	Trường
+docx.selection-pane.object-number	Đối tượng {number}
+docx.selection-pane.object-name	Đối tượng
+
+docx.fit-text.title	Vừa khít văn bản
+docx.fit-text.width	Chiều rộng
+docx.fit-text.characters	ký tự
+docx.fit-text.no-selection	Không có vùng chọn. Hãy chọn một đoạn văn bản rồi thử lại.
+docx.align.distribute-line	Phân bổ (Dòng)
+docx.tate-chu-yoko.fit-line	Vừa trong dòng
+_docx.tab-leader-hyphen	Dấu gạch nối
+_docx.tab-leader-underscore	Dấu gạch dưới
+_docx.tab-leader-heavy	Đường kẻ đậm
+_docx.tab-leader-middle-dot	Dấu chấm giữa
+_docx.tab-bar	Thanh
+_docx.tab-num	Danh sách
+docx.marks.page-break	Ngắt trang
+docx.marks.column-break	Ngắt cột
+docx.header-footer.close	Đóng đầu trang và chân trang
+docx.view.marks.optional-hyphens	Dấu gạch nối tùy chọn
+docx.view.marks.anchors	Neo đối tượng
+docx.page-setup.tab-other	Bố cục
+docx.page-setup.columns	Cột
+docx.page-setup.columns-unit	cột
+docx.page-setup.grid-spec	Lưới
+docx.page-setup.grid-default	Không có lưới
+docx.page-setup.grid-lines	Chỉ xác định lưới dòng
+docx.page-setup.grid-lines-chars	Xác định lưới dòng và ký tự
+docx.page-setup.grid-snap	Giấy viết bản thảo (bắt vào ký tự)
+docx.page-setup.orientation	Hướng
+docx.page-setup.paper-kind	Khổ giấy
+docx.page-setup.paper-a5	A5 (148 x 210 mm)
+docx.page-setup.paper-b4	B4 (257 x 364 mm)
+docx.page-setup.paper-legal	Legal (8,5 x 14 in)
+docx.page-setup.paper-custom	Tùy chỉnh
+docx.page-setup.apply-to	Áp dụng cho
+docx.page-setup.apply-all	Toàn bộ tài liệu
+docx.page-setup.apply-section	Phân đoạn này
+docx.page-setup.bad-columns	Nhập số nguyên số cột từ 1 đến 12.
+docx.page-setup.bad-char-pitch	Nhập bước ký tự lớn hơn 0.
+docx.page-setup.genko-style	Kiểu giấy viết bản thảo
+docx.page-setup.genko-none	Không dùng giấy viết bản thảo
+docx.page-setup.genko-grid	Giấy viết bản thảo có ô vuông
+docx.page-setup.genko-underline	Giấy viết bản thảo có gạch dưới
+docx.page-setup.genko-frame	Giấy viết bản thảo có khung ngoài
+docx.page-setup.genko-color	Màu đường kẻ
+docx.page-setup.genko-color-green	Xanh lục
+docx.page-setup.genko-color-black	Đen
+docx.page-setup.genko-color-red	Đỏ
+docx.page-setup.genko-color-blue	Xanh dương
+docx.page-setup.genko-color-gray	Xám
+docx.font-panel.nothing-changed	Không có thay đổi để áp dụng.
+docx.paragraph-panel.nothing-changed	Không có thay đổi để áp dụng.
+docx.edit-blocked.protected	Tài liệu đang được bảo vệ (hoặc đã đánh dấu là bản cuối, chỉ đọc) nên không thể thực hiện thay đổi này.
+docx.style-panel.east-asian-font	Đông Á
+docx.style-panel.latin-font	Latinh
+docx.style-panel.theme-body-latin	+Nội dung
+docx.style-panel.theme-heading-latin	+Đề mục
+docx.style-panel.theme-body-east-asian	+Nội dung Châu Á
+docx.style-panel.theme-heading-east-asian	+Đề mục Châu Á
+docx.odt-unkept.headers	đầu trang và chân trang
+docx.odt-unkept.notes	chú thích cuối trang và chú thích kết thúc
+docx.odt-unkept.comments	nhận xét
+docx.odt-unkept.shapes	hình và hộp văn bản
+docx.odt-unkept.layout	thiết lập trang, thụt lề và giãn cách đoạn, đánh số, viền và độ rộng của bảng
+docx.odt-unkept.controls	điều khiển biểu mẫu và nội dung (hộp kiểm, danh sách thả xuống, v.v.; nội dung hiển thị vẫn còn dưới dạng văn bản)
+docx.odt-unkept.table-styles	kiểu bảng (định dạng hàng tiêu đề và dải; bảng giữ nguyên hình dạng)

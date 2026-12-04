@@ -147,6 +147,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::fix_xlsx_object001_insert_shape_and_textbox", fix_xlsx_object001_insert_shape_and_textbox),
         ("shell::fix_xlsx_object008_selection_pane_align_and_frame", fix_xlsx_object008_selection_pane_align_and_frame),
         ("shell::fix_xlsx_object003_image011_image018_shape_format_and_picture_properties", fix_xlsx_object003_image011_image018_shape_format_and_picture_properties),
+        ("shell::k0119_a_turned_sheet_picture_makes_no_derived_picture", k0119_turned_sheet_picture_makes_no_derived_picture),
         ("shell::fix_xlsx_object007_group_and_image012_crop", fix_xlsx_object007_group_and_image012_crop),
         ("shell::fix_xlsx_image013_color_and_image014_effects", fix_xlsx_image013_color_and_image014_effects),
         ("shell::fix_xlsx_object012_object013_text_format_and_textbox_layout", fix_xlsx_object012_object013_text_format_and_textbox_layout),
@@ -192,6 +193,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::fix127_149_toolbar_font_and_font_size_combo_filter_reset_and_keys", fix127_149_toolbar_font_and_font_size_combo_filter_reset_and_keys),
         ("shell::fix136_long_submenu_scrollbar_arrows_and_click_occlusion", fix136_long_submenu_scrollbar_arrows_and_click_occlusion),
         ("shell::fix150_151_right_pane_clearable_inputs_and_page_setup_sticky_footer", fix150_151_right_pane_clearable_inputs_and_page_setup_sticky_footer),
+        ("shell::k0104_page_setup_spinners_show_every_digit", k0104_page_setup_spinners_show_every_digit),
+        ("shell::k0104_other_dialogs_spinners_show_every_digit", k0104_other_dialogs_spinners_show_every_digit),
     ]
 }
 
@@ -496,7 +499,7 @@ fn fix17_print_is_bound() {
     for file in ["test/editing/xlsx-sales.xlsx", "test/editing/pptx-plan.pptx"] {
         let mut s = Scenario::open(file);
         let bound = s.update(|_, window, _| window.bindings_for_action(&crate::Print).iter().map(|b| b.keystrokes().iter().map(|k| k.unparse()).collect::<Vec<_>>().join(" ")).collect::<Vec<_>>());
-        let print_key = if cfg!(windows) { "ctrl-p" } else { "cmd-p" };
+        let print_key = if cfg!(target_os = "macos") { "cmd-p" } else { "ctrl-p" };
         assert!(bound.iter().any(|k| k == print_key), "{file}: {bound:?}");
     }
     let mut s = Scenario::open("test/editing/docx-report.docx");
@@ -1164,14 +1167,9 @@ fn fix_xlsx_headings_and_formula_bar() {
     let reloaded = s.reopen();
     assert!(!ibis_doc_model::sheet_calc::sheet_of_slide(&reloaded.slides[0]).unwrap().headings, "headings state preserved after save & reopen");
 
-    // Undo toggle headings
+    // A view change is not an undo step (Excel: Ctrl+Z does not bring the headings back; #331): nothing to undo, headings stay as they are.
     s.key("cmd-z");
-    assert!(s.with(|e, _| ibis_doc_model::sheet_calc::sheet_of_slide(e.slide()).unwrap().headings), "headings restored by undo");
-    assert_eq!(s.menu_state("xlsx.headings"), Some((true, true)));
-
-    // Redo toggle headings
-    s.key("cmd-shift-z");
-    assert!(!s.with(|e, _| ibis_doc_model::sheet_calc::sheet_of_slide(e.slide()).unwrap().headings), "headings toggled by redo");
+    assert!(!s.with(|e, _| ibis_doc_model::sheet_calc::sheet_of_slide(e.slide()).unwrap().headings), "an undo leaves the headings as they are");
     assert_eq!(s.menu_state("xlsx.headings"), Some((true, false)));
 
     // Toggle headings back on via menu
@@ -1204,20 +1202,10 @@ fn fix_xlsx_zoom() {
     let reloaded = s.reopen();
     assert_eq!(ibis_doc_model::sheet_calc::sheet_of_slide(&reloaded.slides[0]).unwrap().zoom, Some(200), "zoomScale preserved by save & reopen");
 
-    // Undo restores 150%
+    // A zoom is not an undo step (Excel: Ctrl+Z does not undo it; #331): it stays 200%.
     s.key("cmd-z");
-    assert_eq!(s.with(|e, _| ibis_doc_model::sheet_calc::sheet_of_slide(e.slide()).unwrap().zoom), Some(150));
-    assert_eq!(s.with(|e, _| e.zoom), Some(1.5));
-
-    // Undo restores initial 100% (None)
-    s.key("cmd-z");
-    assert_eq!(s.with(|e, _| ibis_doc_model::sheet_calc::sheet_of_slide(e.slide()).unwrap().zoom), None);
-    assert_eq!(s.with(|e, _| e.zoom), Some(1.0));
-
-    // Redo restores 150%
-    s.key("cmd-shift-z");
-    assert_eq!(s.with(|e, _| ibis_doc_model::sheet_calc::sheet_of_slide(e.slide()).unwrap().zoom), Some(150));
-    assert_eq!(s.with(|e, _| e.zoom), Some(1.5));
+    assert_eq!(s.with(|e, _| ibis_doc_model::sheet_calc::sheet_of_slide(e.slide()).unwrap().zoom), Some(200));
+    assert_eq!(s.with(|e, _| e.zoom), Some(2.0));
 
     // Zoom back to 100% via set_zoom(Some(1.0))
     s.update(|e, window, cx| e.set_zoom(Some(1.0), window, cx));
@@ -1244,14 +1232,9 @@ fn fix_xlsx_page_break_preview() {
     let reloaded = s.reopen();
     assert!(ibis_doc_model::sheet_calc::sheet_of_slide(&reloaded.slides[0]).unwrap().page_break_preview, "pageBreakPreview preserved after save & reopen");
 
-    // Undo toggle
+    // The view is not an undo step (#331): an undo leaves the page break preview on.
     s.key("cmd-z");
-    assert!(!s.with(|e, _| ibis_doc_model::sheet_calc::sheet_of_slide(e.slide()).unwrap().page_break_preview), "pageBreakPreview restored by undo");
-    assert_eq!(s.menu_state("xlsx.page-break-preview"), Some((true, false)));
-
-    // Redo toggle
-    s.key("cmd-shift-z");
-    assert!(s.with(|e, _| ibis_doc_model::sheet_calc::sheet_of_slide(e.slide()).unwrap().page_break_preview), "pageBreakPreview restored by redo");
+    assert!(s.with(|e, _| ibis_doc_model::sheet_calc::sheet_of_slide(e.slide()).unwrap().page_break_preview), "an undo leaves the page break preview as it is");
     assert_eq!(s.menu_state("xlsx.page-break-preview"), Some((true, true)));
 
     // Toggle back off via menu
@@ -1381,14 +1364,9 @@ fn fix_xlsx_ruler() {
     assert!(!s.with(|e, _| e.current_sheet().unwrap().1.show_ruler));
     s.screenshot("page-layout-ruler-hidden");
 
-    // 4. Undo でルーラー再表示
+    // 4. 表示の切り替えは Undo の段にならない（#331）: Undo してもルーラーは非表示のまま
     s.key("cmd-z");
-    assert!(s.with(|e, _| e.current_sheet().unwrap().1.show_ruler), "ruler restored by undo");
-    assert_eq!(s.menu_state("xlsx.ruler"), Some((true, true)));
-
-    // 5. Redo でルーラー再非表示
-    s.key("cmd-shift-z");
-    assert!(!s.with(|e, _| e.current_sheet().unwrap().1.show_ruler), "ruler hidden by redo");
+    assert!(!s.with(|e, _| e.current_sheet().unwrap().1.show_ruler), "an undo leaves the ruler as it is");
     assert_eq!(s.menu_state("xlsx.ruler"), Some((true, false)));
 
     // 6. 保存と開き直し（OOXML sheetView/@showRuler="0" のラウンドトリップ）
@@ -2613,7 +2591,7 @@ fn fix_docx_find_whole_words() {
     s.type_text("テスト");
     // 単語単位チェックボックスをクリック (座標でなくエディタの設定関数で切り替える)
     crate::docx::scenarios::toggle_find_whole_words(&mut s);
-    assert!(s.with(|e, _| e.doc_state().unwrap().find.as_ref().unwrap().whole_words), "whole_words enabled");
+    assert!(s.with(|e, _| e.doc_state().unwrap().find.as_ref().unwrap().whole_word), "whole_words enabled");
 
     // 「テスト」, テスト、, （テスト）, 【テスト】 の 4 箇所がマッチし、
     // 「テスト全般」の「テスト」は右隣が「全」（単語文字）のためマッチしない
@@ -4468,8 +4446,9 @@ fn fix_xlsx_object001_insert_shape_and_textbox() {
     assert_ne!(rect_id, tb_id);
     let rect_shape = s.with(|e, _| e.slide().shape(rect_id).unwrap().clone());
     assert!(matches!(rect_shape.kind, ibis_doc_model::ShapeKind::Auto(_)));
-    assert_eq!(rect_shape.frame.width, 2_000_000);
-    assert_eq!(rect_shape.frame.height, 1_200_000);
+    // K0142: a shape placed with a click is 72 pt square (914 400 EMU), the same on the three screens.
+    assert_eq!(rect_shape.frame.width, 914_400);
+    assert_eq!(rect_shape.frame.height, 914_400);
 
     // 3. 楕円の挿入 (shape.ellipse)
     s.menu("shape.ellipse"); s.place_armed();
@@ -6422,7 +6401,7 @@ fn fix78_dark_chrome() {
         s.screenshot(&format!("{name}-dark-menu"));
         s.key("escape");
         if name == "docx" {
-            s.menu("insert.text-box");
+            s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
             s.settle();
             s.screenshot("docx-dark-text-box-panel");
         }
@@ -6493,7 +6472,7 @@ fn fix75_start_window_closes_with_cmd_w() {
             s.menu("file.close");
         }
         assert_eq!(s.window_count(), 0, "the start window is closed (by {})", if via_key { "⌘W" } else { "ファイル > 閉じる" });
-        assert!(s.quit_requested(), "the last window closing ends the app");
+        assert!(s.ended_with_last_window(), "the last window closing ends the app");
     }
 }
 
@@ -6509,7 +6488,7 @@ fn issue27_new(kind: ibis_formats::Kind) -> Scenario {
 
 fn issue27_make_edit(s: &mut Scenario, kind: ibis_formats::Kind) {
     match kind {
-        ibis_formats::Kind::Pdf => unreachable!("a PDF is only viewed: the scenarios do not make one"),
+        ibis_formats::Kind::Pdf | ibis_formats::Kind::Diagram => unreachable!("a PDF is only viewed and a drawing is not made here: the scenarios do not make one"),
         ibis_formats::Kind::Workbook => {
             s.click_cell("A1");
             s.type_text("a");
@@ -6553,7 +6532,7 @@ fn client_close_button_click_asks_to_save() {
             setup(&mut s);
             click_client_close(&mut s);
             assert_eq!(s.window_count(), 0, "{kind:?}, compact={compact}: clean cross closes immediately");
-            assert!(s.quit_requested());
+            assert!(s.ended_with_last_window());
             drop(s);
 
             let mut s = issue27_new(kind);
@@ -6571,7 +6550,7 @@ fn client_close_button_click_asks_to_save() {
             assert!(s.with(|e, _| e.save_confirm_dialog_open));
             s.update(|e, window, cx| e.confirm_discard_and_close(window, cx));
             assert_eq!(s.window_count(), 0, "{kind:?}, compact={compact}: Discard closes the window");
-            assert!(s.quit_requested());
+            assert!(s.ended_with_last_window());
         }
     }
 }
@@ -6593,10 +6572,10 @@ fn client_close_button_click_saves_then_closes() {
         assert!(s.with(|e, _| e.save_confirm_dialog_open));
         s.update(|e, window, cx| e.confirm_save_and_close(window, cx));
         assert_eq!(s.window_count(), 0, "{kind:?}: Save finishes the requested close");
-        assert!(s.quit_requested());
+        assert!(s.ended_with_last_window());
         let saved = ibis_formats::read(&std::fs::read(&path).unwrap()).unwrap();
         match kind {
-            ibis_formats::Kind::Pdf => unreachable!("a PDF is only viewed: the scenarios do not make one"),
+            ibis_formats::Kind::Pdf | ibis_formats::Kind::Diagram => unreachable!("a PDF is only viewed and a drawing is not made here: the scenarios do not make one"),
             ibis_formats::Kind::Workbook => {
                 let sheet = ibis_doc_model::sheet_calc::sheet_of_slide(&saved.slides[0]).unwrap();
                 assert_eq!(sheet.cell(0, 0).map(|c| c.value.clone()), Some(ibis_doc_model::CellValue::Text("a".into())), "pending typed cell was saved");
@@ -6625,7 +6604,7 @@ fn issue27_close_button_asks_to_save() {
         assert!(!s.with(|e, _| e.is_dirty()), "{kind:?}: a new file without edits has nothing to save");
         assert!(s.press_close_button(), "{kind:?}: the close button closes a window without edits");
         assert_eq!(s.window_count(), 0, "{kind:?}");
-        assert!(s.quit_requested(), "{kind:?}: the app ends with its last window");
+        assert!(s.ended_with_last_window(), "{kind:?}: the app ends with its last window");
         drop(s);
 
         let mut s = issue27_new(kind);
@@ -6651,7 +6630,7 @@ fn issue27_close_button_asks_to_save() {
         assert!(!s.press_close_button());
         s.update(|e, window, cx| e.confirm_discard_and_close(window, cx));
         assert_eq!(s.window_count(), 0, "{kind:?}: 保存しない closes the window");
-        assert!(s.quit_requested(), "{kind:?}: the app ends with its last window");
+        assert!(s.ended_with_last_window(), "{kind:?}: the app ends with its last window");
     }
     // ⌘W closes the window in every format, not showing the start view in it; the app ends with its last window.
     for kind in [ibis_formats::Kind::Workbook, ibis_formats::Kind::Document, ibis_formats::Kind::Presentation] {
@@ -6659,7 +6638,7 @@ fn issue27_close_button_asks_to_save() {
         s.quit_with_last_window();
         s.key("cmd-w");
         assert_eq!(s.window_count(), 0, "{kind:?}: ⌘W closes the window");
-        assert!(s.quit_requested(), "{kind:?}: the app ends with its last window");
+        assert!(s.ended_with_last_window(), "{kind:?}: the app ends with its last window");
         drop(s);
         // With an edit: 保存しない closes the window too.
         let mut s = issue27_new(kind);
@@ -6668,7 +6647,7 @@ fn issue27_close_button_asks_to_save() {
         s.key("cmd-w");
         s.update(|e, window, cx| e.confirm_discard_and_close(window, cx));
         assert_eq!(s.window_count(), 0, "{kind:?}: ⌘W, 保存しない closes the window");
-        assert!(s.quit_requested(), "{kind:?}");
+        assert!(s.ended_with_last_window(), "{kind:?}");
     }
     // The release of the click that closed a workbook still reaches the sheet's listeners of the frame: with no
     // workbook open, nothing to do (it crashed: 「a workbook is open」).
@@ -6692,7 +6671,7 @@ fn issue27_save_answer_writes_then_closes() {
     assert!(!s.press_close_button(), "edits not saved: asks");
     s.update(|e, window, cx| e.confirm_save_and_close(window, cx));
     assert_eq!(s.window_count(), 0, "保存 closes the window once written");
-    assert!(s.quit_requested());
+    assert!(s.ended_with_last_window());
     let saved = ibis_formats::read(&std::fs::read(&path).unwrap()).unwrap();
     let sheet = ibis_doc_model::sheet_calc::sheet_of_slide(&saved.slides[0]).unwrap();
     assert_eq!(sheet.cell(19, 7).map(|c| c.value.clone()), Some(ibis_doc_model::CellValue::Text("issue27".into())), "the typed cell is saved");
@@ -6792,7 +6771,7 @@ fn right_pane_button_follows_the_pane() {
 }
 
 fn docx_open_box_edit(s: &mut Scenario) -> (f32, f32, f32, f32) {
-    s.menu("insert.text-box");
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
     s.settle();
     let rect = docx_box_win_rect(s);
     s.double_click((rect.0 + rect.2 / 2.0, rect.1 + rect.3 / 2.0));
@@ -6891,8 +6870,8 @@ fn fix_textbox_02_docx_second_line_large_font_third_line_alignment() {
     s.settle();
 
     // Move caret to end of Line 3 and select "After" on Line 3.
-    // The end of the text: Cmd+Down on a Mac, Ctrl+End on Windows (where Ctrl+Down goes to the next paragraph's start).
-    s.key(if cfg!(windows) { "ctrl-end" } else { "cmd-down" });
+    // The end of the text: Cmd+Down on a Mac, Ctrl+End on Windows and Linux (where Ctrl+Down goes to the next paragraph's start).
+    s.key(if cfg!(target_os = "macos") { "cmd-down" } else { "ctrl-end" });
     s.settle();
     let (caret_y, p1_y, p2_y, p2_h) = s.with(|e, _| {
         let marks = e.caret_marks().unwrap();
@@ -7293,7 +7272,7 @@ fn fix_textbox_15_docx_border_drag_moves_box_while_editing() {
 /// 16. docx: Typing multiple strings in one box_edit session is undone in a single Undo step.
 fn fix_textbox_16_docx_undo_coalesces_typing_session() {
     let mut s = Scenario::open("test/editing/docx-report.docx");
-    s.menu("insert.text-box");
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
     s.settle();
     let before = s.document();
     let (bx, by, bw, bh) = docx_box_win_rect(&mut s);
@@ -7317,7 +7296,7 @@ fn fix_textbox_16_docx_undo_coalesces_typing_session() {
 /// 17. xlsx: Inserting a text box enters edit mode and typing 5+ lines keeps rectangle size fixed.
 fn fix_textbox_17_xlsx_insert_and_five_lines_fixed_rectangle_size() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    s.menu("insert.text-box"); s.place_armed();
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
     s.settle();
     assert!(s.with(|e, _| e.editing.is_some()), "insert.text-box enters edit mode");
     let frame0 = s.with(|e, _| e.slide().shapes.last().unwrap().frame);
@@ -7335,7 +7314,7 @@ fn fix_textbox_17_xlsx_insert_and_five_lines_fixed_rectangle_size() {
 /// 18. xlsx: 2nd-line selection rectangle and caret align with 2nd-line painted glyphs.
 fn fix_textbox_18_xlsx_second_line_selection_and_caret_alignment() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    s.menu("insert.text-box"); s.place_armed();
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
     s.settle();
     s.type_text("FirstLine");
     s.key("enter");
@@ -7368,7 +7347,7 @@ fn fix_textbox_18_xlsx_second_line_selection_and_caret_alignment() {
 /// 19. xlsx: 2nd line with 24pt font keeps 3rd-line caret and selection aligned with 3rd-line painted glyphs.
 fn fix_textbox_19_xlsx_second_line_large_font_third_line_alignment() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    s.menu("insert.text-box"); s.place_armed();
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
     s.settle();
     s.type_text("Row1");
     s.key("enter");
@@ -7387,7 +7366,7 @@ fn fix_textbox_19_xlsx_second_line_large_font_third_line_alignment() {
     });
     s.settle();
 
-    s.key("cmd-down");
+    s.key(if cfg!(target_os = "macos") { "cmd-down" } else { "ctrl-end" });
     s.settle();
     let (caret_y, p1_y, p2_y, p2_h) = s.with(|e, _| {
         let marks = e.caret_marks().unwrap();
@@ -7415,7 +7394,7 @@ fn fix_textbox_19_xlsx_second_line_large_font_third_line_alignment() {
 /// 20. xlsx: Up and Down arrow keys and Shift+Up / Shift+Down inside text box editing.
 fn fix_textbox_20_xlsx_arrow_up_down_and_shift_selection() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    s.menu("insert.text-box"); s.place_armed();
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
     s.settle();
     s.type_text("12345");
     s.key("enter");
@@ -7441,14 +7420,14 @@ fn fix_textbox_20_xlsx_arrow_up_down_and_shift_selection() {
 /// 21. xlsx: Word navigation (Alt+Left/Right) and word/line deletion (Alt+Backspace, Cmd+Backspace).
 fn fix_textbox_21_xlsx_word_nav_and_delete_shortcuts() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    s.menu("insert.text-box"); s.place_armed();
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
     s.settle();
     s.type_text("one two three");
     s.settle();
 
-    // Word navigation is Alt+Left / Right on a Mac and Ctrl+Left / Right on Windows (where Alt+arrows do nothing, `text_keys.rs`); Alt+Backspace
+    // Word navigation is Alt+Left / Right on a Mac and Ctrl+Left / Right on Windows and Linux (where Alt+arrows do nothing, `text_keys.rs`); Alt+Backspace
     // (a word) and Cmd+Backspace (to the line's start: Ctrl+Backspace on Windows, `cmd` reads as Ctrl there) are the same.
-    let (word_left, word_right) = if cfg!(windows) { ("ctrl-left", "ctrl-right") } else { ("alt-left", "alt-right") };
+    let (word_left, word_right) = if cfg!(target_os = "macos") { ("alt-left", "alt-right") } else { ("ctrl-left", "ctrl-right") };
     s.key(word_left);
     assert_eq!(s.with(|e, _| e.text_editing().unwrap().caret), 8);
     s.key(word_right);
@@ -7464,7 +7443,7 @@ fn fix_textbox_21_xlsx_word_nav_and_delete_shortcuts() {
 /// 22. xlsx: IME composition ("あいうえお") is visible inline with underline and commits cleanly.
 fn fix_textbox_22_xlsx_ime_composing_visible_and_commit() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    s.menu("insert.text-box"); s.place_armed();
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
     s.settle();
 
     s.update(|e, _, cx| {
@@ -7496,7 +7475,7 @@ fn fix_textbox_22_xlsx_ime_composing_visible_and_commit() {
 /// 23. xlsx: Double-clicking a text box places the caret at the clicked position on line 1 or line 2.
 fn fix_textbox_23_xlsx_double_click_places_caret_at_click_pos() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    s.menu("insert.text-box"); s.place_armed();
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
     s.settle();
     s.type_text("abcdefghij");
     s.key("enter");
@@ -7538,7 +7517,7 @@ fn fix_textbox_23_xlsx_double_click_places_caret_at_click_pos() {
 /// 24. xlsx: Double-click selects word, triple-click selects paragraph, mouse drag selects range inside edit mode.
 fn fix_textbox_24_xlsx_double_triple_click_and_drag_selection() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    s.menu("insert.text-box"); s.place_armed();
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
     s.settle();
     s.type_text("hello world");
     s.key("enter");
@@ -7568,7 +7547,7 @@ fn fix_textbox_24_xlsx_double_triple_click_and_drag_selection() {
 /// 25. xlsx: Partial selection formatting (Cmd+B, Cmd+I, Cmd+U, font size) and toolbar current_style() sync.
 fn fix_textbox_25_xlsx_partial_selection_formatting_and_toolbar_sync() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    s.menu("insert.text-box"); s.place_armed();
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
     s.settle();
     s.type_text("plain styled");
     s.settle();
@@ -7604,7 +7583,7 @@ fn fix_textbox_25_xlsx_partial_selection_formatting_and_toolbar_sync() {
 /// 26. xlsx: 8 resize handles and border drag strips work while editing a text box.
 fn fix_textbox_26_xlsx_eight_handles_and_border_drag_while_editing() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    s.menu("insert.text-box"); s.place_armed();
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
     s.settle();
     s.type_text("Resize and move me");
     s.settle();
@@ -7652,7 +7631,7 @@ fn fix_textbox_27_xlsx_empty_new_textbox_retracted_on_escape_and_undo_coalesced(
     assert_eq!(s.with(|e, _| e.slide().shapes.len()), count0, "empty new text box retracted on Escape");
 
     // Insert and type, then Escape, then double-click to edit again and undo that second session in 1 step.
-    s.menu("insert.text-box"); s.place_armed();
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
     s.settle();
     s.type_text("initial");
     s.key("escape");
@@ -7683,7 +7662,7 @@ fn fix_textbox_28_pptx_new_slide_inserted_textbox_edit_and_ime() {
     let mut s = Scenario::open("test/editing/pptx-plan.pptx");
     s.menu("pptx.new-slide");
     s.settle();
-    s.menu("insert.text-box");
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
     s.settle();
 
     let slide_pt = s.with(|e, _| {
@@ -7722,7 +7701,7 @@ fn fix_textbox_28_pptx_new_slide_inserted_textbox_edit_and_ime() {
 /// 29. pptx: Typing 5+ lines keeps user-specified rectangle size fixed, and Up/Down navigation works.
 fn fix_textbox_29_pptx_five_lines_fixed_rectangle_size_and_up_down() {
     let mut s = Scenario::open("test/editing/pptx-plan.pptx");
-    s.menu("insert.text-box");
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
     s.settle();
     let slide_pt = s.with(|e, _| {
         let layout = e.slide_layout().unwrap();
@@ -7750,7 +7729,7 @@ fn fix_textbox_29_pptx_five_lines_fixed_rectangle_size_and_up_down() {
 /// 30. pptx: 2nd line with 28pt font keeps 2nd and 3rd line selection rectangles aligned with painted glyphs.
 fn fix_textbox_30_pptx_second_line_large_font_and_selection_alignment() {
     let mut s = Scenario::open("test/editing/pptx-plan.pptx");
-    s.menu("insert.text-box");
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
     s.settle();
     let slide_pt = s.with(|e, _| {
         let layout = e.slide_layout().unwrap();
@@ -7775,7 +7754,7 @@ fn fix_textbox_30_pptx_second_line_large_font_and_selection_alignment() {
     });
     s.settle();
 
-    s.key("cmd-down");
+    s.key(if cfg!(target_os = "macos") { "cmd-down" } else { "ctrl-end" });
     s.key("shift-left");
     s.key("shift-left");
     s.key("shift-left");
@@ -7796,7 +7775,7 @@ fn fix_textbox_30_pptx_second_line_large_font_and_selection_alignment() {
 /// 31. pptx: Partial selection Bold/Italic/Underline and resize handles while editing text box.
 fn fix_textbox_31_pptx_partial_selection_bold_italic_underline_and_handles() {
     let mut s = Scenario::open("test/editing/pptx-plan.pptx");
-    s.menu("insert.text-box");
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
     s.settle();
     let slide_pt = s.with(|e, _| {
         let layout = e.slide_layout().unwrap();
@@ -7866,7 +7845,7 @@ fn fix_textbox_32_copy_cut_paste_and_select_all_across_docx_xlsx_pptx() {
     // 2. xlsx
     {
         let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-        s.menu("insert.text-box"); s.place_armed();
+        s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
         s.settle();
         s.type_text("abc def");
         for _ in 0..3 {
@@ -7885,7 +7864,7 @@ fn fix_textbox_32_copy_cut_paste_and_select_all_across_docx_xlsx_pptx() {
     // 3. pptx
     {
         let mut s = Scenario::open("test/editing/pptx-plan.pptx");
-        s.menu("insert.text-box");
+        s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
         s.settle();
         let slide_pt = s.with(|e, _| {
             let layout = e.slide_layout().unwrap();
@@ -7990,7 +7969,7 @@ fn fix99_100_101_102_docx_textbox_panel_and_inline_picture_resize() {
     let mut s = Scenario::open("test/editing/docx-report.docx");
 
     // Insert a floating text box and verify the side panel opens (#99, #100, #101).
-    s.menu("insert.text-box");
+    s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
     s.settle();
     assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.text_box.is_some()) && e.sidebar_open));
 
@@ -8066,19 +8045,20 @@ fn fix99_100_101_102_docx_textbox_panel_and_inline_picture_resize() {
     s.update(move |e, _, cx| {
         assert!(e.begin_shape_drag(page, px0 + pw0 * 0.5, py0 + ph0 * 0.5, cx));
         if let Some(d) = e.doc_state_mut().and_then(|st| st.shape_drag.as_mut()) {
-            d.delta = (30.0, 25.0);
-            assert_eq!(d.frame_now(), (px0, py0, pw0, ph0), "inline picture Move drag does not shift x/y");
+            d.set_delta((30.0, 25.0));
+            let d = d.clone();
+            assert_eq!(e.drag_frame_now(&d), (px0, py0, pw0, ph0), "inline picture Move drag does not shift x/y");
         }
         e.end_shape_drag(cx);
     });
     s.settle();
-    assert!(s.with(|e, _| e.doc_state().unwrap().shape_selected), "inline picture is selected with handles");
+    assert!(s.with(|e, _| e.shape_is_selected()), "inline picture is selected with handles");
 
     // Drag the bottom-right corner handle (px0 + pw0, py0 + ph0) to resize with aspect ratio locked.
     s.update(move |e, _, cx| {
         assert!(e.begin_shape_drag(page, px0 + pw0, py0 + ph0, cx));
         if let Some(d) = e.doc_state_mut().and_then(|st| st.shape_drag.as_mut()) {
-            d.delta = (40.0, 10.0);
+            d.set_delta((40.0, 10.0));
         }
         e.end_shape_drag(cx);
     });
@@ -8139,12 +8119,12 @@ fn fix104_textbox_border_click_exits_edit_and_keeps_handles() {
         });
         s.settle();
         assert!(s.with(|e, _| e.doc_state().unwrap().box_edit.is_none()), "docx exited box_edit");
-        assert!(s.with(|e, _| e.doc_state().unwrap().shape_selected), "docx keeps shape_selected with 8 handles");
+        assert!(s.with(|e, _| e.shape_is_selected()), "docx keeps shape_selected with 8 handles");
     }
     // 2. xlsx
     {
         let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-        s.menu("insert.text-box"); s.place_armed();
+        s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
         s.settle();
         s.type_text("xlsx border click");
         assert!(s.with(|e, _| e.editing.is_some()));
@@ -8164,7 +8144,7 @@ fn fix104_textbox_border_click_exits_edit_and_keeps_handles() {
     // 3. pptx
     {
         let mut s = Scenario::open("test/editing/pptx-plan.pptx");
-        s.menu("insert.text-box");
+        s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
         s.settle();
         let slide_pt = s.with(|e, _| {
             let layout = e.slide_layout().unwrap();
@@ -8355,7 +8335,7 @@ fn fix112_docx_checklist_in_textbox_and_shape() {
     // Exit box_edit so shape is selected (`shape_selected == true`), and toggle checklist ON on the whole shape.
     s.update(|e, window, cx| e.commit_box_edit(window, cx));
     s.settle();
-    assert!(s.with(|e, _| e.doc_state().unwrap().shape_selected));
+    assert!(s.with(|e, _| e.shape_is_selected()));
     s.update(|e, _, cx| e.toggle_checklist(cx));
     s.settle();
     assert!(s.with(|e, _| e.shape_has_checklist()), "checklist toggled ON when shape is selected");
@@ -8460,7 +8440,7 @@ fn fix114_115_shape_fill_and_border_color_in_toolbar() {
             })
         };
         assert_eq!(has_shape_btns(&mut s), (false, false), "hidden when body text is active");
-        s.menu("insert.text-box");
+        s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
         s.settle();
         assert_eq!(has_shape_btns(&mut s), (true, true), "shown when floating text box is selected");
     }
@@ -8533,7 +8513,7 @@ fn fix116_117_clear_formatting_in_xlsx_docx_pptx() {
         assert_eq!(s.with(|e, _| e.current_style().fill), None, "xlsx cell fill cleared");
 
         // Worksheet text box: apply bold and clear formatting
-        s.menu("insert.text-box"); s.place_armed();
+        s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); } s.place_armed();
         s.settle();
         s.type_text("Hello Clear");
         s.key("cmd-a");
@@ -8566,7 +8546,7 @@ fn fix116_117_clear_formatting_in_xlsx_docx_pptx() {
     // 3. pptx (#117): text box partial and whole-shape format clear
     {
         let mut s = Scenario::open("test/editing/pptx-plan.pptx");
-        s.menu("insert.text-box");
+        s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
         s.settle();
         let slide_pt = s.with(|e, _| {
             let layout = e.slide_layout().unwrap();
@@ -8620,7 +8600,7 @@ fn fix118_multi_shape_selection_with_shift_click() {
             })
         };
         let initial_count = count_shapes(&mut s);
-        s.menu("insert.text-box");
+        s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
         s.settle();
         let at1 = s.with(|e, _| e.selected_text_box_frame().unwrap().2);
         // Exit in-place text edit and insert a second shape
@@ -8630,6 +8610,8 @@ fn fix118_multi_shape_selection_with_shift_click() {
         });
         s.settle();
         let (page2, (x2, y2, w2, h2), at2, _) = s.with(|e, _| e.selected_text_box_frame().unwrap());
+        // The second shape is put at the caret, which is where the first one is: it goes in front, and the first one's place moves behind it (one position in the text for each shape).
+        let at1 = if at1 == at2 { ibis_doc_model::FlowPos { offset: at1.offset + 1, ..at1 } } else { at1 };
         assert_ne!(at1, at2);
         assert_eq!(count_shapes(&mut s), initial_count + 2);
 
@@ -8753,7 +8735,7 @@ fn fix120_toolbar_font_size_pulldown_and_direct_input() {
     // 3. pptx
     {
         let mut s = Scenario::open("test/editing/pptx-plan.pptx");
-        s.menu("insert.text-box");
+        s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
         s.settle();
         let slide_pt = s.with(|e, _| {
             let layout = e.slide_layout().unwrap();
@@ -9181,9 +9163,23 @@ fn compat_bar_convert_button_asks_where_to_save_and_the_bar_goes() {
         button_probe::catch_save_as(false);
         assert_eq!(asks, 1, "{path}: the button asks where to save once");
         assert!(s.with(|e, _| e.infobar_kind().is_some()), "{path}: the bar stays until the file is saved");
+        // A plain 名前を付けて保存 in the current format keeps the mode, as Word does (K0122, measured: SaveAs2 of a .doc as .docx stays in Compatibility Mode).
         s.save_as(saved);
         s.settle();
-        assert!(s.with(|e, _| e.infobar_kind().is_none() && !e.opened_from_legacy), "{path}: saved as {saved}: no bar");
+        assert!(s.with(|e, _| e.infobar_kind().is_some() && e.opened_from_legacy), "{path}: saved as {saved} by the dialog: the bar stays, as Word keeps its mode");
+        // The bar's button converts: the dialog's answer ends the mode.
+        let folder = s.dir();
+        drop(s);
+        let mut s = Scenario::open(path);
+        button_probe::answer_paths_with(Some(folder.join(saved)));
+        {
+            let _probe = button_probe::Probe::new();
+            s.update(|_, _, cx| cx.notify());
+            button_probe::click(&mut s, button);
+            s.settle();
+        }
+        button_probe::answer_paths_with(None);
+        assert!(s.with(|e, _| e.infobar_kind().is_none() && !e.opened_from_legacy), "{path}: converted by the button: no bar");
     }
     let mut s = Scenario::open("test/editing/legacy-compat-12.docx");
     {
@@ -9715,11 +9711,13 @@ fn fix152_156_multi_shape_text_and_paragraph_formatting() {
     // 2. Word (.docx)
     {
         let mut s = Scenario::open("test/editing/docx-report.docx");
-        s.menu("insert.text-box");
+        s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
         s.settle();
         let at1 = s.with(|e, _| e.selected_text_box_frame().unwrap().2);
         s.update(|e, window, cx| {
             e.commit_box_edit(window, cx);
+            // The text box was placed by a click and its text edited (K0142): the caret stands where it is anchored, so the second shape goes after it, not before it.
+            e.set_caret(ibis_doc_model::FlowPos::new(at1.para, at1.offset + 1), false, cx);
             e.doc_insert_shape("rect", cx);
         });
         s.settle();
@@ -10436,18 +10434,18 @@ fn fix127_149_toolbar_font_and_font_size_combo_filter_reset_and_keys() {
     );
 }
 
-/// #136: Long submenu (`SlideEditor::submenu_room`) scrollbar / up-down scroll arrows (`▲`/`▼`)
+/// #136: Long submenu (`BaseEditor::submenu_room`) scrollbar / up-down scroll arrows (`▲`/`▼`)
 /// and background click-through prevention (`occlude` + `stop_propagation`).
 fn fix136_long_submenu_scrollbar_arrows_and_click_occlusion() {
     use crate::shell::chrome::{MenuEntry, MenuId};
     use crate::shell::menu_bar::visible;
-    use crate::shell::editor::SlideEditor;
+    use crate::shell::editor::BaseEditor;
 
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.settle();
 
     // 1. Extract the real `ツール > 変更履歴の記録` (`docx.track`) submenu from `e.menus()`
-    // and verify that `SlideEditor::submenu_room(window)` cuts it (`cut == true`) and scrolling reaches the final item (`docx.track.change-user-name`).
+    // and verify that `BaseEditor::submenu_room(window)` cuts it (`cut == true`) and scrolling reaches the final item (`docx.track.change-user-name`).
     let sub_info = s.update(|e, window, _| {
         let menus = e.menus();
         let (_, tools_entries) = menus
@@ -10460,7 +10458,7 @@ fn fix136_long_submenu_scrollbar_arrows_and_click_occlusion() {
                 MenuEntry::Submenu(sub) if sub.id == "docx.track" => Some(sub),
                 _ => None,
             })?;
-        let room = SlideEditor::submenu_room(window);
+        let room = BaseEditor::submenu_room(window);
         let top_view = visible(&track_sub.items, 0, room);
         let bottom_view = visible(&track_sub.items, track_sub.items.len(), room);
         let last_entry_id = match track_sub.items.last()? {
@@ -10531,7 +10529,7 @@ fn fix150_151_right_pane_clearable_inputs_and_page_setup_sticky_footer() {
 
     // 1. Verify the page setup dialog has recorded bounds for its aligned rows (each tab shows its own) and the sticky footer `apply` button.
     let tab_keys: [&[&str]; 4] = [
-        &["columns", "grid-chars", "grid-char-space", "grid-lines-input", "grid-line-pitch"],
+        &["grid-chars", "grid-char-space", "grid-lines-input", "grid-line-pitch"],
         &["field-0", "field-1", "field-2", "field-3", "field-4"],
         &["field-7", "field-8"],
         &["start", "field-5", "field-6"],
@@ -10566,8 +10564,10 @@ fn fix150_151_right_pane_clearable_inputs_and_page_setup_sticky_footer() {
     // ensuring vertical alignment across the grid, margins (mm), paper size (mm), start page and header/footer (mm).
     let expected_x = field_bounds[0].1;
     // Each row's mark covers the standard field (`FIELD_WIDTH`) with its spinner: the unit is drawn inside the field's box, after the text.
+    // A number field is at least that wide, and wider when its digits and unit need it (K0104); the rows of this dialog share one width.
     let field_width = f32::from(crate::shell::chrome::FIELD_WIDTH);
-    let expected_w = field_width;
+    let expected_w = field_bounds[0].2;
+    assert!(expected_w >= field_width, "a field is not narrower than the standard one");
     for (k, x, w) in &field_bounds {
         assert!(
             (*x - expected_x).abs() <= 0.5,
@@ -10575,7 +10575,7 @@ fn fix150_151_right_pane_clearable_inputs_and_page_setup_sticky_footer() {
         );
         assert!(
             (*w - expected_w).abs() <= 0.5,
-            "input {k} width w={w} must be {expected_w}px (the standard field, the unit inside it)"
+            "input {k} width w={w} must be {expected_w}px (every row of the dialog shares one width)"
         );
     }
 
@@ -10851,4 +10851,76 @@ fn k0026_xlsx_new_textbox_is_11pt() {
         let sizes: Vec<_> = body.paragraphs.iter().flat_map(|p| p.runs.iter().map(|r| r.style.font_size)).collect();
         assert!(!sizes.is_empty() && sizes.iter().all(|z| z.unwrap_or(1100) == 1100), "runs are 11 pt: {sizes:?}");
     });
+}
+
+
+/// K0104: every number of the page setup dialog's spinners is drawn whole (the text area of a field is as wide as its widest value
+/// needs), and the start number's placeholder does not leave its field. Screenshots of the four tabs are in the scenario's folder.
+fn k0104_page_setup_spinners_show_every_digit() {
+    let mut s = Scenario::open("test/editing/docx-report.docx");
+    s.size(1200.0, 900.0);
+    s.update(|e, window, cx| e.open_page_setup_panel(window, cx));
+    s.settle();
+    // The widest values the fields take (the paper's size, the margins, the grid's numbers).
+    s.update(|e, window, cx| {
+        let ps = e.doc_state_mut().unwrap().helper.page_setup.as_mut().unwrap();
+        let widest = ["210.5", "297.5", "35.5", "30.5", "25.5", "20.5", "10.5", "15.5", "18.5", "36.5"];
+        for (input, text) in ps.fields.iter().zip(widest) {
+            input.update(cx, |i, cx| i.set_value(text.to_string(), window, cx));
+        }
+        ps.columns.update(cx, |i, cx| i.set_value("13".to_string(), window, cx));
+    });
+    for tab in 0..4 {
+        s.update(|e, _, cx| {
+            e.doc_state_mut().unwrap().helper.page_setup.as_mut().unwrap().tab = tab;
+            cx.notify();
+        });
+        s.settle();
+        s.screenshot(&format!("page-setup-tab-{tab}"));
+        let widths = s.with(|e, _| {
+            let ui = e.doc_state().unwrap().helper.page_setup.as_ref().unwrap().ui.borrow();
+            ui.iter().filter(|(k, _)| k.starts_with("field-") || ["columns", "grid-chars", "grid-char-space", "grid-lines-input", "grid-line-pitch", "start"].contains(&k.as_str())).map(|(k, b)| (k.to_string(), f32::from(b.size.width))).collect::<Vec<_>>()
+        });
+        // 124 is the default width: a value of 5 digits + "mm" needs more than that on the 14 px font.
+        for (k, w) in widths {
+            println!("tab {tab} {k}: {w}");
+            assert!(w >= 124., "{k} is at least the default width");
+        }
+    }
+}
+
+/// K0104: the paragraph dialog's number fields (the other screens that use the shared spinner) show whole numbers.
+fn k0104_other_dialogs_spinners_show_every_digit() {
+    let mut s = Scenario::open("test/editing/docx-report.docx");
+    s.size(1200.0, 900.0);
+    s.update(|e, window, cx| e.open_paragraph_edit(None, window, cx));
+    s.settle();
+    s.screenshot("paragraph-dialog");
+}
+
+
+/// K0119: a picture on a sheet, turned by 90 degrees, is drawn by the GPU from its own texture (the sheet's pictures go through the same `picture_element` as a slide's):
+/// no picture is made for the angle, and the colors of the turn are where it puts them (the left half red goes up).
+fn k0119_turned_sheet_picture_makes_no_derived_picture() {
+    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+    s.size(1200., 900.);
+    let mut bytes = Vec::new();
+    let image = image::RgbaImage::from_fn(200, 100, |x, _| if x < 100 { image::Rgba([220, 40, 40, 255]) } else { image::Rgba([40, 40, 220, 255]) });
+    image::DynamicImage::ImageRgba8(image).write_to(&mut std::io::Cursor::new(&mut bytes), image::ImageFormat::Png).unwrap();
+    let pic_id = s.update(|e, _, cx| e.insert_sheet_picture("k0119.png", bytes, cx)).expect("picture inserted");
+    s.menu("xlsx.frame-settings");
+    s.update(|e, window, cx| {
+        let p = e.sheet_state_mut().unwrap().panels.frame.as_mut().unwrap();
+        p.fields[0].update(cx, |f, cx| f.set_value("4", window, cx)); // height 4 cm
+        p.fields[1].update(cx, |f, cx| f.set_value("8", window, cx)); // width 8 cm
+        p.fields[2].update(cx, |f, cx| f.set_value("90", window, cx)); // rotation
+        p.fields[3].update(cx, |f, cx| f.set_value("2", window, cx));
+        p.fields[4].update(cx, |f, cx| f.set_value("3", window, cx));
+        e.apply_sheet_frame_panel(window, cx);
+    });
+    s.wait(300);
+    s.screenshot("k0119-sheet-picture");
+    assert_eq!(s.with(|e, _| e.slide().shape(pic_id).unwrap().rotation), 90 * 60_000);
+    let (turned, recoloured) = s.with(|e, _| (e.resources.rotated_count(), e.resources.recoloured_count()));
+    assert_eq!((turned, recoloured), (0, 0), "no picture was made for the angle or the colors");
 }

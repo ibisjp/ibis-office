@@ -71,7 +71,7 @@ fn level(n: u32, size: u32, margin: i64, indent: i64, bullet: bool, major: bool)
     )
 }
 
-fn master() -> String {
+fn master(right_to_left: bool) -> String {
     let title = placeholder(2, "タイトル プレースホルダー 1", Some("title"), None, Some((838_200, 365_125, 10_515_600, 1_325_563)), r#"<a:bodyPr vert="horz" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0" anchor="ctr"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>マスター タイトルの書式設定</a:t></a:r><a:endParaRPr kumimoji="1" lang="ja-JP" altLang="en-US"/></a:p>"#);
     let body = placeholder(3, "テキスト プレースホルダー 2", Some("body"), Some(1), Some((838_200, 1_825_625, 10_515_600, 4_351_338)), r#"<a:bodyPr vert="horz" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr lvl="0"/><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>マスター テキストの書式設定</a:t></a:r></a:p><a:p><a:pPr lvl="1"/><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>第 2 レベル</a:t></a:r></a:p><a:p><a:pPr lvl="2"/><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>第 3 レベル</a:t></a:r></a:p><a:p><a:pPr lvl="3"/><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>第 4 レベル</a:t></a:r></a:p><a:p><a:pPr lvl="4"/><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>第 5 レベル</a:t></a:r><a:endParaRPr kumimoji="1" lang="ja-JP" altLang="en-US"/></a:p>"#);
     let title_style = format!(
@@ -83,6 +83,13 @@ fn master() -> String {
         .map(|(i, &(size, margin))| level(i as u32 + 1, size, margin, -228_600, true, false))
         .collect();
     let other_style: String = (0..9).map(|i| level(i + 1, 1800, 457_200 * i as i64, 0, false, false)).collect();
+    // A right-to-left deck (K0129 Q2: a new one of a Hebrew or Arabic UI): its text styles run right to left and start at the right, as PowerPoint writes a deck whose paragraphs are right to left.
+    let (title_style, body_style, other_style) = if right_to_left {
+        let turn = |text: String| text.replace("algn=\"l\"", "algn=\"r\"").replace("rtl=\"0\"", "rtl=\"1\"");
+        (turn(title_style), turn(body_style), turn(other_style))
+    } else {
+        (title_style, body_style, other_style)
+    };
     format!(
         r#"{HEAD}<p:sldMaster xmlns:a="{A}" xmlns:r="{R}" xmlns:p="{P}">{}<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/><p:sldLayoutId id="2147483650" r:id="rId2"/><p:sldLayoutId id="2147483651" r:id="rId3"/></p:sldLayoutIdLst><p:txStyles>{title_style}<p:bodyStyle>{body_style}</p:bodyStyle><p:otherStyle><a:defPPr><a:defRPr lang="ja-JP"/></a:defPPr>{other_style}</p:otherStyle></p:txStyles></p:sldMaster>"#,
         tree(&format!("{title}{body}")).replacen("<p:cSld>", r#"<p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>"#, 1)
@@ -95,16 +102,39 @@ const THEME_COLOURS: [(&str, &str); 10] = [
     ("accent4", "FFC000"), ("accent5", "5B9BD5"), ("accent6", "70AD47"), ("hlink", "0563C1"), ("folHlink", "954F72"),
 ];
 
-/// The new files' colour scheme, by name (for a book read without a theme).
-pub(crate) fn theme_colours() -> Vec<(String, ibis_doc_model::Rgb)> {
-    let mut out = vec![("dk1".to_string(), ibis_doc_model::Rgb(0)), ("lt1".to_string(), ibis_doc_model::Rgb(0xFF_FFFF))];
-    out.extend(THEME_COLOURS.iter().map(|(n, c)| (n.to_string(), ibis_doc_model::Rgb(u32::from_str_radix(c, 16).unwrap_or(0)))));
-    out
-}
-
 pub fn theme() -> String {
     let fonts = |latin: &str, ea: &str| format!(r#"<a:latin typeface="{latin}" panose="020F0302020204030204"/><a:ea typeface="{ea}"/><a:cs typeface=""/>"#);
     theme_of("Office テーマ", &THEME_COLOURS, &fonts("Calibri Light", "游ゴシック Light"), &fonts("Calibri", "游ゴシック"))
+}
+
+/// The colours of Microsoft 365's "Office" theme (2023; dk1 and lt1 beside them): tasks/doc/requests/2026-11-24-290-office-colour-scheme-result.md
+/// (the clrScheme of a new presentation, PowerPoint 16.0.20625).
+const THEME_365_COLOURS: [(&str, &str); 10] = [
+    ("dk2", "0E2841"), ("lt2", "E8E8E8"), ("accent1", "156082"), ("accent2", "E97132"), ("accent3", "196B24"),
+    ("accent4", "0F9ED5"), ("accent5", "A02B93"), ("accent6", "4EA72E"), ("hlink", "467886"), ("folHlink", "96607D"),
+];
+
+/// The theme of a new document (GitHub issue #290, the user chose to follow Microsoft 365): the colours of its "Office" theme and the typefaces
+/// Aptos Display and Aptos for Latin text (游ゴシック Light and 游ゴシック for Japanese). The theme only names the typefaces: text that sets
+/// its own font is unchanged, and a PC without Aptos draws the theme's text in a substitute while the file keeps saying Aptos.
+pub fn theme_365() -> String {
+    let fonts = |latin: &str, ea: &str| format!(r#"<a:latin typeface="{latin}" panose="020B0004020202020204"/><a:ea typeface=""/><a:cs typeface=""/><a:font script="Jpan" typeface="{ea}"/>"#);
+    theme_of("Office Theme", &THEME_365_COLOURS, &fonts("Aptos Display", "游ゴシック Light"), &fonts("Aptos", "游ゴシック"))
+}
+
+/// The ten colours of Microsoft 365's "Office" theme in the order of the colour pickers' columns (lt1, dk1, lt2, dk2, accent 1 to 6).
+pub fn theme_365_ten() -> [ibis_doc_model::Rgb; 10] {
+    let get = |name: &str| THEME_365_COLOURS.iter().find(|(n, _)| *n == name).and_then(|(_, c)| u32::from_str_radix(c, 16).ok()).unwrap_or(0);
+    let names = ["lt1", "dk1", "lt2", "dk2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6"];
+    std::array::from_fn(|i| ibis_doc_model::Rgb(match names[i] { "lt1" => 0xFF_FFFF, "dk1" => 0, n => get(n) }))
+}
+
+/// The colours and typefaces of `theme_365` as the model keeps a theme (what a new document shows before it has a file's theme to read).
+pub(crate) fn theme_365_model() -> (Vec<(String, ibis_doc_model::Rgb)>, ibis_doc_model::ThemeFonts) {
+    let mut colours = vec![("dk1".to_string(), ibis_doc_model::Rgb(0)), ("lt1".to_string(), ibis_doc_model::Rgb(0xFF_FFFF))];
+    colours.extend(THEME_365_COLOURS.iter().map(|(n, c)| (n.to_string(), ibis_doc_model::Rgb(u32::from_str_radix(c, 16).unwrap_or(0)))));
+    let set = |latin: &str, ea: &str| ibis_doc_model::FontSet { latin: Some(latin.to_string()), east_asian: Some(ea.to_string()), complex: None };
+    (colours, ibis_doc_model::ThemeFonts { major: set("Aptos Display", "游ゴシック Light"), minor: set("Aptos", "游ゴシック") })
 }
 
 /// The colours of Office's theme of 2007 to 2010 ("Office 2007 - 2010"), beside dk1 and lt1.
@@ -138,6 +168,11 @@ fn theme_of(name: &str, scheme: &[(&str, &str)], major: &str, minor: &str) -> St
 
 /// The bytes of a new, empty presentation.
 pub fn new_presentation() -> Result<Vec<u8>, Error> {
+    new_presentation_for(false)
+}
+
+/// As `new_presentation`; with `right_to_left` its text styles run right to left.
+pub fn new_presentation_for(right_to_left: bool) -> Result<Vec<u8>, Error> {
     let empty_title = r#"<a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr kumimoji="1" lang="ja-JP" altLang="en-US"/></a:p>"#;
     let title_slide = layout(
         "タイトル スライド",
@@ -185,7 +220,7 @@ pub fn new_presentation() -> Result<Vec<u8>, Error> {
                 ("rId5", "theme", "theme/theme1.xml"),
             ]),
         ),
-        ("ppt/slideMasters/slideMaster1.xml", master()),
+        ("ppt/slideMasters/slideMaster1.xml", master(right_to_left)),
         (
             "ppt/slideMasters/_rels/slideMaster1.xml.rels",
             rels(&[
@@ -203,7 +238,7 @@ pub fn new_presentation() -> Result<Vec<u8>, Error> {
         ("ppt/slideLayouts/_rels/slideLayout3.xml.rels", rels(&[("rId1", "slideMaster", "../slideMasters/slideMaster1.xml")])),
         ("ppt/slides/slide1.xml", slide),
         ("ppt/slides/_rels/slide1.xml.rels", rels(&[("rId1", "slideLayout", "../slideLayouts/slideLayout1.xml")])),
-        ("ppt/theme/theme1.xml", theme()),
+        ("ppt/theme/theme1.xml", theme_365()),
         ("ppt/presProps.xml", format!(r#"{HEAD}<p:presentationPr xmlns:a="{A}" xmlns:r="{R}" xmlns:p="{P}"/>"#)),
         (
             "ppt/viewProps.xml",

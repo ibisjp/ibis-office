@@ -6,11 +6,11 @@
 
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
-use ibis_doc_model::flow::{DocProperties, FlowDocument};
+use ibis_doc_model::flow::FlowDocument;
 use ibis_doc_model::flow_command;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -127,7 +127,7 @@ pub(crate) struct DocInspectState {
 }
 
 #[ibis_office_macros::editor_ext(InspectPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// ドキュメント検査パネルを開く
     pub fn open_doc_inspect_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
@@ -185,8 +185,7 @@ impl SlideEditor {
 
     /// ドキュメントのプロパティと個人情報をすべて削除
     pub(crate) fn doc_inspect_remove_all_properties(&mut self, cx: &mut Context<Self>) {
-        let empty_props = DocProperties::default();
-        self.run_flow(vec![ibis_doc_model::FlowCommand::SetDocumentProperties(empty_props)], cx);
+        crate::document_values::CLEAR_DOCUMENT_PROPERTIES.run(self, (), cx);
         if let Some(doc) = self.flow() {
             let inspection = inspect_document(doc);
             if let Some(p) = self.doc_state_mut().and_then(|s| s.inspect_panel.as_mut()) {
@@ -200,10 +199,7 @@ impl SlideEditor {
 
     /// コメントをすべて削除
     pub(crate) fn doc_inspect_remove_all_comments(&mut self, cx: &mut Context<Self>) {
-        let cmd = self.flow().and_then(|d| flow_command::delete_all_comments(d));
-        if let Some(cmd) = cmd {
-            self.run_flow(vec![cmd], cx);
-        }
+        crate::document_values::REMOVE_ALL_COMMENTS.run(self, (), cx);
         if let Some(doc) = self.flow() {
             let inspection = inspect_document(doc);
             if let Some(p) = self.doc_state_mut().and_then(|s| s.inspect_panel.as_mut()) {
@@ -231,10 +227,7 @@ impl SlideEditor {
 
     /// ヘッダーとフッターをすべて削除
     pub(crate) fn doc_inspect_remove_all_headers_footers(&mut self, cx: &mut Context<Self>) {
-        let cmd = self.flow().and_then(|d| flow_command::clear_all_headers_footers(d));
-        if let Some(cmd) = cmd {
-            self.run_flow(vec![cmd], cx);
-        }
+        crate::document_values::REMOVE_ALL_HEADERS_FOOTERS.run(self, (), cx);
         if let Some(doc) = self.flow() {
             let inspection = inspect_document(doc);
             if let Some(p) = self.doc_state_mut().and_then(|s| s.inspect_panel.as_mut()) {
@@ -248,10 +241,7 @@ impl SlideEditor {
 
     /// 隠し文字をすべて削除
     pub(crate) fn doc_inspect_remove_all_hidden_text(&mut self, cx: &mut Context<Self>) {
-        let cmd = self.flow().and_then(|d| flow_command::remove_all_hidden_text(d));
-        if let Some(cmd) = cmd {
-            self.run_flow(vec![cmd], cx);
-        }
+        crate::document_values::REMOVE_ALL_HIDDEN_TEXT.run(self, (), cx);
         if let Some(doc) = self.flow() {
             let inspection = inspect_document(doc);
             if let Some(p) = self.doc_state_mut().and_then(|s| s.inspect_panel.as_mut()) {

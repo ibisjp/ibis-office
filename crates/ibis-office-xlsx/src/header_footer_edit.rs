@@ -13,7 +13,7 @@ use crate::shell::palette::rgb;
 
 use super::header_footer::{join_sections, split_sections};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -74,7 +74,7 @@ const FIELD_BUTTONS: &[(&str, &str, &str)] = &[
 ];
 
 #[ibis_office_macros::editor_ext(HeaderFooterEdit)]
-impl SlideEditor {
+impl BaseEditor {
     /// カスタム ヘッダー／フッター編集画面を開く
     pub fn open_header_footer_edit(&mut self, target: HfTarget, window: &mut Window, cx: &mut Context<Self>) {
         self.open_header_footer_edit_at(target, None, HfActiveSection::Center, window, cx);
@@ -82,8 +82,15 @@ impl SlideEditor {
 
     /// The custom header / footer button of the page setup dialog: the editor is shown in the dialog's place (the dialog
     /// stays open behind it), with 「ページ設定に戻る」 to come back with every change made (they are reflected as typed).
-    pub(crate) fn open_header_footer_edit_from_dialog(&mut self, target: HfTarget, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn open_header_footer_edit_from_dialog(&mut self, target: HfTarget, window: &mut Window, cx: &mut Context<Self>) {
+        // The page setup dialog stays behind the editor (K0134 P-03): the editor is its child, and the page setup is the open dialog again when the editor is done.
+        self.open_child_dialog(|_| {});
+        // The print dialog the page setup was opened from is the page setup's parent: opening the editor closes the other panels, but not it (three dialogs are drawn, K0134).
+        let print_dialog = self.sheet_state().is_some_and(|s| s.print_panel);
         self.open_header_footer_edit_at(target, None, HfActiveSection::Center, window, cx);
+        if let Some(s) = self.sheet_state_mut() {
+            s.print_panel = print_dialog;
+        }
         if let Some(p) = self.sheet_state_mut().and_then(|s| s.header_footer_edit.as_mut()) {
             p.from_dialog = true;
         }
@@ -91,6 +98,16 @@ impl SlideEditor {
             s.page_setup = true;
         }
         cx.notify();
+    }
+
+    /// The page setup dialog as it is behind its header / footer editor.
+    pub(crate) fn page_setup_parent_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
+        let editing = self.sheet_state_mut()?.header_footer_edit.take();
+        let panel = self.page_setup_panel(cx);
+        if let Some(s) = self.sheet_state_mut() {
+            s.header_footer_edit = editing;
+        }
+        panel
     }
 
     /// Back to the page setup dialog from its custom header / footer editor.
@@ -332,7 +349,7 @@ impl SlideEditor {
         });
         // An option that takes a kind of page away puts the editor back on the standard pages.
         let option = |id: &'static str, label: &'static str, on: bool, change: fn(&mut ibis_doc_model::SheetHeaderFooter, bool), cx: &mut Context<Self>| {
-            crate::shell::chrome::checkbox_button(id, text(label), on, false, cx.listener(move |e, _, w, cx| {
+            crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button(id, text(label), on, false, cx.listener(move |e, _, w, cx| {
                 e.set_print(|p| change(&mut p.header_footer, !on), None, cx);
                 let hf = e.current_print().map(|p| p.header_footer).unwrap_or_default();
                 let page_kind = e.sheet_state().and_then(|s| s.header_footer_edit.as_ref()).map(|p| p.page_kind);
@@ -340,7 +357,7 @@ impl SlideEditor {
                     e.set_hf_page_kind(HfPageKind::Odd, w, cx);
                 }
                 cx.notify();
-            }))
+            }))])
         };
         let options_row = v_flex().gap_1()
             .child(option("hf-opt-diff-first", "xlsx.hf.diff-first", hf.different_first, |h, v| h.different_first = v, cx))

@@ -14,8 +14,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 }
 
 fn page() -> String {
-    let root = crate::shell::scenario::repo_root();
-    let data = std::fs::read(root.join("test/editing/pptx-plan.pptx")).unwrap();
+    let _root = crate::shell::scenario::repo_root();
+    let data = std::fs::read(crate::shell::scenario::fixture("test/editing/pptx-plan.pptx")).unwrap();
     let presentation = ibis_formats::read(&data).unwrap();
     ibis_formats::slides_html::slides_to_html(&presentation, "plan", "ja", &ibis_formats::slides_html::Labels::default()).unwrap()
 }

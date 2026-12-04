@@ -154,7 +154,7 @@ fn parse(config: &str) -> Option<Config> {
 }
 
 /// How many lines the string takes in a one-cell table whose text is `text_width` twips wide (the cell's margins 57 and 57, the paragraph's right indent 34).
-fn lines_at(cfg: &Config, text: &str, text_width: i64) -> usize {
+fn probe_file(cfg: &Config, text: &str, text_width: i64) -> String {
     let cell = text_width + 57 + 57 + 34;
     let face = cfg.face;
     let kern = if cfg.kern { r#"<w:kern w:val="2"/>"# } else { "" };
@@ -191,9 +191,30 @@ fn lines_at(cfg: &Config, text: &str, text_width: i64) -> usize {
     };
     // One file for each scenario: they may run side by side.
     let name = format!("punct-{:?}", std::thread::current().id()).replace(['(', ')'], "");
-    let file = make_control(&name, &body, &cfg.grid, cfg.compat, cfg.control);
-    let mut s = Scenario::open(&file);
-    let pages = s.with(|e, _| super::flow_layout::pages(e.flow().expect("a document"), &e.resources));
+    make_control(&name, &body, &cfg.grid, cfg.compat, cfg.control)
+}
+
+/// The text width of the string's paragraph (the right indent of a paragraph of the body, the width of the cell of a one-cell table) set to `text_width` twips in the document as it is open, which is
+/// not opened again: the width is all that differs between the probes of a bisection.
+fn set_text_width(flow: &mut ibis_doc_model::FlowDocument, cfg: &Config, text_width: i64) {
+    use ibis_doc_model::flow::Block;
+    let twip = 635;
+    if cfg.body {
+        let indent = (9026 - text_width).max(0) * twip;
+        if let Some(Block::Paragraph(p)) = flow.body.iter_mut().find(|b| matches!(b, Block::Paragraph(_))) {
+            p.right = indent;
+            p.direct.right = Some(indent);
+        }
+    } else if let Some(Block::Table(t)) = flow.body.iter_mut().find(|b| matches!(b, Block::Table(_))) {
+        if let Some(c) = t.columns.first_mut() {
+            *c = (text_width + 57 + 57 + 34) * twip;
+        }
+    }
+}
+
+/// How many lines the string takes (the text lines of the first page that start at different heights).
+fn count_lines(flow: &std::sync::Arc<ibis_doc_model::FlowDocument>, res: &crate::render::shape_view::Resources) -> usize {
+    let pages = super::flow_layout::pages(flow, res);
     let mut ys: Vec<f32> = Vec::new();
     for it in &pages.pages[0].items {
         if let Item::Text { y, text, .. } | Item::Scaled { y, text, .. } = it
@@ -209,18 +230,29 @@ fn lines_at(cfg: &Config, text: &str, text_width: i64) -> usize {
 /// The least text width (twips) at which the string is one line, by bisection between a width that is certainly two lines and one that is certainly one.
 fn least_width(cfg: &Config, text: &str) -> i64 {
     let (mut lo, mut hi) = (100i64, 5000i64);
-    if lines_at(cfg, text, hi) != 1 {
-        return -1;
-    }
-    while hi - lo > 1 {
-        let mid = (lo + hi) / 2;
-        if lines_at(cfg, text, mid) == 1 {
-            hi = mid;
-        } else {
-            lo = mid;
+    // The document is opened once, at the widest; each probe is the same document with the width changed.
+    let file = probe_file(cfg, text, hi);
+    let mut s = Scenario::open(&file);
+    s.with(|e, _| {
+        let base = e.flow().expect("a document").clone();
+        let lines_at = |w: i64| -> usize {
+            let mut d = (*base).clone();
+            set_text_width(&mut d, cfg, w);
+            count_lines(&std::sync::Arc::new(d), &e.resources)
+        };
+        if lines_at(hi) != 1 {
+            return -1;
         }
-    }
-    hi
+        while hi - lo > 1 {
+            let mid = (lo + hi) / 2;
+            if lines_at(mid) == 1 {
+                hi = mid;
+            } else {
+                lo = mid;
+            }
+        }
+        hi
+    })
 }
 
 /// Word's least widths against ibisOffice's for the strings of `set`s in `configs`: (strings that agree within `tolerance`, all, the differences).

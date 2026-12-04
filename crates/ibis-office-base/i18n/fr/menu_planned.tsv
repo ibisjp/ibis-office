@@ -1,0 +1,269 @@
+# GÉNÉRÉ par scripts/gen-menu-layout.py : les lignes de la conception des menus qui ne sont pas encore réalisées (affichées en gris, avec les mots de la conception et une note).
+menu.planned.doc.file.1	Effacer les fichiers récents (en développement)
+menu.planned.doc.file.2	Fenêtre de démarrage (en développement)
+menu.planned.doc.file.3	PDF (.pdf) (en développement)
+menu.planned.doc.file.4	Image SVG (.svg) (en développement)
+menu.planned.doc.file.5	GIF animé (.gif) (en développement)
+menu.planned.doc.file.6	Modèle (.dotx)… (en développement)
+menu.planned.doc.file.7	Ouvrir dans Microsoft Word (en développement)
+menu.planned.doc.file.8	Taille et qualité des images… (en développement)
+menu.planned.doc.file.9	Incorporer les polices dans le fichier… (en développement)
+menu.planned.doc.file.10	Modèles et compléments… (en développement)
+menu.planned.doc.edit.1	Sélectionner des objets (en développement)
+menu.planned.doc.edit.2	Sélectionner le texte à mise en forme similaire (en développement)
+menu.planned.doc.insert.1	Insérer un tableau… (en développement)
+menu.planned.doc.insert.2	Convertir le texte en tableau (tabulations) (en développement)
+menu.planned.doc.insert.3	Feuille de calcul Excel (en développement)
+menu.planned.doc.insert.4	Modèles 3D… (en développement)
+menu.planned.doc.insert.5	Capture d'écran (en développement)
+menu.planned.doc.insert.6	Forme (en développement)
+menu.planned.doc.insert.7	Nouveau canevas de dessin (en développement)
+menu.planned.doc.insert.8	En-tête… (en développement)
+menu.planned.doc.insert.9	Pied de page… (en développement)
+menu.planned.doc.insert.10	Zone de texte (en développement)
+menu.planned.doc.insert.11	Zone de texte verticale (en développement)
+menu.planned.doc.insert.12	Objet… (en développement)
+menu.planned.doc.insert.13	Équations prédéfinies (en développement)
+menu.planned.doc.insert.14	Insérer une nouvelle équation (en développement)
+menu.planned.doc.insert.15	Équation à l'encre (en développement)
+menu.planned.doc.insert.16	Section répétée (en développement)
+menu.planned.doc.insert.17	Grouper les contrôles (en développement)
+menu.planned.doc.design.1	Thèmes (en développement)
+menu.planned.doc.layout.1	Marges : normales (en développement)
+menu.planned.doc.layout.2	Étroites (en développement)
+menu.planned.doc.layout.3	Moyennes (en développement)
+menu.planned.doc.layout.4	Marges : larges (en développement)
+menu.planned.doc.layout.5	Mise en page… (en développement)
+menu.planned.doc.layout.6	Portrait (en développement)
+menu.planned.doc.layout.7	Lettre (en développement)
+menu.planned.doc.layout.8	Ne pas traduire par des traits d'union (en développement)
+menu.planned.doc.layout.9	Paramètres du papier de manuscrit… (en développement)
+menu.planned.doc.layout.10	Détails du paragraphe… (en développement)
+menu.planned.doc.references.1	Intégré 1 (en développement)
+menu.planned.doc.references.2	Intégré 2 (en développement)
+menu.planned.doc.references.3	Table des matières (en développement)
+menu.planned.doc.references.4	Supprimer la table des matières (en développement)
+menu.planned.doc.references.5	Insérer une note de bas de page (en développement)
+menu.planned.doc.references.6	Note de fin suivante (en développement)
+menu.planned.doc.references.7	Note de fin précédente (en développement)
+menu.planned.doc.references.8	Ajouter une nouvelle source… (en développement)
+menu.planned.doc.references.9	Ajouter un nouvel espace réservé… (en développement)
+menu.planned.doc.references.10	Table des illustrations (en développement)
+menu.planned.doc.references.11	Mettre à jour l'index (en développement)
+menu.planned.doc.references.12	Mettre à jour la table (en développement)
+menu.planned.doc.mailings.1	Enveloppes… (en développement)
+menu.planned.doc.mailings.2	Étiquettes… (en développement)
+menu.planned.doc.mailings.3	Sélectionner les destinataires… (en développement)
+menu.planned.doc.mailings.4	Insérer un champ de fusion (en développement)
+menu.planned.doc.mailings.5	Aperçu des résultats (en développement)
+menu.planned.doc.mailings.6	Imprimer les documents fusionnés… (en développement)
+menu.planned.doc.review.1	Dictionnaires personnalisés… (en développement)
+menu.planned.doc.review.2	Inspecter le document… (en développement)
+menu.planned.doc.review.3	Définir comme langue par défaut… (en développement)
+menu.planned.doc.review.4	Anglais (États-Unis) (en développement)
+menu.planned.doc.review.5	Langue (en développement)
+menu.planned.doc.review.6	Supprimer le commentaire (en développement)
+menu.planned.doc.review.7	Balisage simple (en développement)
+menu.planned.doc.review.8	Tous les balisages (en développement)
+menu.planned.doc.review.9	Original (en développement)
+menu.planned.doc.review.10	Afficher le balisage (en développement)
+menu.planned.doc.review.11	Accepter la modification sélectionnée (en développement)
+menu.planned.doc.review.12	Refuser la modification sélectionnée (en développement)
+menu.planned.doc.review.13	Modification précédente (en développement)
+menu.planned.doc.review.14	Modification suivante (en développement)
+menu.planned.doc.review.15	Comparer les documents… (en développement)
+menu.planned.doc.review.16	Combiner les documents… (en développement)
+menu.planned.doc.review.17	Bloquer les auteurs (en développement)
+menu.planned.doc.review.18	Masquer l'encre (en développement)
+menu.planned.doc.view.1	Révision (en développement)
+menu.planned.doc.window.1	Afficher côte à côte (en développement)
+menu.planned.doc.window.2	Défilement synchrone (en développement)
+menu.planned.doc.window.3	Rétablir la position de la fenêtre (en développement)
+menu.planned.sheet.file.1	Effacer les fichiers récents (en développement)
+menu.planned.sheet.file.2	PDF (.pdf) (en développement)
+menu.planned.sheet.file.3	CSV UTF-8 (.csv, feuille actuelle) (en développement)
+menu.planned.sheet.file.4	Texte TSV (.tsv, feuille actuelle) (en développement)
+menu.planned.sheet.file.5	Ouvrir dans Microsoft Excel (en développement)
+menu.planned.sheet.file.6	Protéger la feuille… (en développement)
+menu.planned.sheet.file.7	Protéger le classeur… (en développement)
+menu.planned.sheet.file.8	Paramètres de récupération automatique… (en développement)
+menu.planned.sheet.file.9	Paramètres de sauvegarde et d'enregistrement… (en développement)
+menu.planned.sheet.file.10	Options des équations… (en développement)
+menu.planned.sheet.file.11	Options de compatibilité… (en développement)
+menu.planned.sheet.edit.1	Sélectionner des objets (en développement)
+menu.planned.sheet.edit.2	Effacer le contenu (en développement)
+menu.planned.sheet.edit.3	Ajuster la hauteur de ligne automatiquement (en développement)
+menu.planned.sheet.edit.4	Ajuster la largeur de colonne automatiquement (en développement)
+menu.planned.sheet.edit.5	Masquer les lignes (en développement)
+menu.planned.sheet.edit.6	Masquer les colonnes (en développement)
+menu.planned.sheet.edit.7	Afficher la feuille (en développement)
+menu.planned.sheet.edit.8	Couleur de l'onglet (en développement)
+menu.planned.sheet.edit.9	Supprimer la feuille (en développement)
+menu.planned.sheet.insert.1	Fusionner (en développement)
+menu.planned.sheet.insert.2	Placer sur les cellules (en développement)
+menu.planned.sheet.insert.3	Icônes… (en développement)
+menu.planned.sheet.insert.4	Forme (en développement)
+menu.planned.sheet.insert.5	Équation (en développement)
+menu.planned.sheet.insert.6	Objet… (en développement)
+menu.planned.sheet.pagelayout.1	A4 (210 x 297 mm) (en développement)
+menu.planned.sheet.pagelayout.2	A3 (297 x 420 mm) (en développement)
+menu.planned.sheet.pagelayout.3	B5 (182 x 257 mm) (en développement)
+menu.planned.sheet.pagelayout.4	Lettre (en développement)
+menu.planned.sheet.pagelayout.5	Supprimer le saut de page (en développement)
+menu.planned.sheet.pagelayout.6	Rétablir tous les sauts de page (en développement)
+menu.planned.sheet.pagelayout.7	Arrière-plan… (en développement)
+menu.planned.sheet.pagelayout.8	Afficher (en développement)
+menu.planned.sheet.pagelayout.9	Imprimer (en développement)
+menu.planned.sheet.pagelayout.10	Afficher (en développement)
+menu.planned.sheet.pagelayout.11	Imprimer (en développement)
+menu.planned.sheet.formulas.1	Utilisées récemment (en développement)
+menu.planned.sheet.formulas.2	Financières (en développement)
+menu.planned.sheet.formulas.3	Fonctions logiques (en développement)
+menu.planned.sheet.formulas.4	Texte (en développement)
+menu.planned.sheet.formulas.5	Date et heure (en développement)
+menu.planned.sheet.formulas.6	Recherche et référence (en développement)
+menu.planned.sheet.formulas.7	Math et trigo (en développement)
+menu.planned.sheet.formulas.8	Précision au format d'affichage (en développement)
+menu.planned.sheet.data.1	Depuis le Web… (en développement)
+menu.planned.sheet.data.2	Connexions existantes (en développement)
+menu.planned.sheet.data.3	Actualiser le tableau croisé dynamique (en développement)
+menu.planned.sheet.data.4	Propriétés de la connexion… (en développement)
+menu.planned.sheet.data.5	Trier la plage (en développement)
+menu.planned.sheet.data.6	Trier la plage (décroissant) (en développement)
+menu.planned.sheet.data.7	Entourer les données non valides (en développement)
+menu.planned.sheet.data.8	Effacer les cercles de validation (en développement)
+menu.planned.sheet.review.1	Statistiques du classeur (en développement)
+menu.planned.sheet.review.2	Dictionnaires personnalisés… (en développement)
+menu.planned.sheet.review.3	Nouvelle note (en développement)
+menu.planned.sheet.review.4	Commentaire précédent (en développement)
+menu.planned.sheet.review.5	Commentaire suivant (en développement)
+menu.planned.sheet.review.6	Convertir en commentaire (en développement)
+menu.planned.sheet.view.1	Pages multiples (en développement)
+menu.planned.sheet.view.2	Largeur de page (en développement)
+menu.planned.sheet.window.1	Afficher côte à côte (en développement)
+menu.planned.sheet.window.2	Défilement synchrone (en développement)
+menu.planned.sheet.window.3	Rétablir la position de la fenêtre (en développement)
+menu.planned.sheet.window.4	Masquer la fenêtre (en développement)
+menu.planned.sheet.window.5	Afficher la fenêtre… (en développement)
+menu.planned.slide.file.1	Effacer les fichiers récents (en développement)
+menu.planned.slide.file.2	PDF (.pdf) (en développement)
+menu.planned.slide.file.3	Exporter la diapositive actuelle en image… (en développement)
+menu.planned.slide.file.4	Exporter toutes les diapositives en images… (en développement)
+menu.planned.slide.file.5	Exporter en GIF animé… (en développement)
+menu.planned.slide.file.6	Image SVG (.svg) (en développement)
+menu.planned.slide.file.7	Ouvrir dans Microsoft PowerPoint (en développement)
+menu.planned.slide.file.8	Incorporer les polices dans le fichier… (en développement)
+menu.planned.slide.file.9	Options de compatibilité… (en développement)
+menu.planned.slide.edit.1	Conserver la mise en forme source (en développement)
+menu.planned.slide.edit.2	Coller et adapter le style (en développement)
+menu.planned.slide.edit.3	Coller en texte brut (en développement)
+menu.planned.slide.edit.4	Collage spécial… (en développement)
+menu.planned.slide.edit.5	Sélectionner des objets (en développement)
+menu.planned.slide.edit.6	Sélectionner des objets à mise en forme similaire (en développement)
+menu.planned.slide.edit.7	Dupliquer la diapositive (en développement)
+menu.planned.slide.edit.8	Supprimer la diapositive (en développement)
+menu.planned.slide.edit.9	Appliquer une disposition (en développement)
+menu.planned.slide.edit.10	Réinitialiser la diapositive (en développement)
+menu.planned.slide.insert.1	Réutiliser les diapositives… (en développement)
+menu.planned.slide.insert.2	Tableau 5×3 (en développement)
+menu.planned.slide.insert.3	Insérer un tableau… (en développement)
+menu.planned.slide.insert.4	Dessiner des bordures (en développement)
+menu.planned.slide.insert.5	Feuille de calcul Excel (en développement)
+menu.planned.slide.insert.6	Importer depuis l'ordinateur (en développement)
+menu.planned.slide.insert.7	Forme (en développement)
+menu.planned.slide.insert.8	Boutons d'action (en développement)
+menu.planned.slide.insert.9	Action… (en développement)
+menu.planned.slide.insert.10	Date et heure… (en développement)
+menu.planned.slide.insert.11	Numéro de diapositive (en développement)
+menu.planned.slide.insert.12	Enregistrer un audio… (en développement)
+menu.planned.slide.design.1	Palette de couleurs du thème (en développement)
+menu.planned.slide.design.2	Couleurs et polices du thème… (en développement)
+menu.planned.slide.design.3	Effets du thème (en développement)
+menu.planned.slide.design.4	Styles d'arrière-plan (en développement)
+menu.planned.slide.design.5	Taille de diapositive personnalisée… (en développement)
+menu.planned.slide.review.1	Supprimer le commentaire (en développement)
+menu.planned.slide.review.2	Commentaire précédent (en développement)
+menu.planned.slide.review.3	Commentaire suivant (en développement)
+menu.planned.slide.review.4	Comparer les présentations… (en développement)
+menu.planned.slide.review.5	Accepter (en développement)
+menu.planned.slide.review.6	Annuler (en développement)
+menu.planned.slide.review.7	Modification précédente (en développement)
+menu.planned.slide.review.8	Modification suivante (en développement)
+menu.planned.slide.review.9	Terminer la révision (en développement)
+menu.planned.slide.review.10	Masquer l'encre (en développement)
+menu.planned.slide.view.1	Page de notes (en développement)
+menu.planned.slide.view.2	Règle (en développement)
+menu.planned.slide.view.3	Repères (en développement)
+menu.planned.slide.view.4	Ajouter un repère vertical (en développement)
+menu.planned.slide.view.5	Ajouter un repère horizontal (en développement)
+menu.planned.slide.view.6	Supprimer tous les repères (en développement)
+menu.planned.slide.view.7	Ajuster à la fenêtre (en développement)
+menu.planned.slide.view.8	Noir et blanc (en développement)
+menu.planned.slide.view.9	Contraste élevé (en développement)
+menu.group.data-validation	Validation des données
+menu.group.equation-group	Équation
+menu.group.guides	Repères
+menu.group.protect-workbook	Protéger le classeur
+menu.group.shapes	Formes
+menu.group.table-of-contents	Table des matières
+menu.group.text-box	Zone de texte
+menu.group.view-side-by-side	Afficher côte à côte
+menu.group.zoom	Zoom
+# Les mots des menus pour une commande dans un menu (LayoutItem::CmdAs) : tasks/doc/menu-redesign/menu-wording-2.tsv.
+menu.as.doc.docx.arrange-all	Réorganiser tout
+menu.as.doc.docx.combine	Combiner…
+menu.as.doc.docx.insert.draw-table	Dessiner un tableau
+menu.as.doc.docx.inspect-document	Inspecter le document…
+menu.as.doc.docx.interaction.reviewing	Révision
+menu.as.doc.docx.math.builtin	Équations prédéfinies
+menu.as.doc.docx.merge.print	Imprimer les documents…
+menu.as.doc.docx.page.margins-normal	Normales
+menu.as.doc.docx.page.margins-wide	Larges
+menu.as.doc.docx.paragraph.details	Paramètres du paragraphe…
+menu.as.doc.docx.reset-window-position	Rétablir la position de la fenêtre
+menu.as.doc.docx.sync-scrolling	Défilement synchrone
+menu.as.doc.docx.track.display.all	Tous les balisages
+menu.as.doc.docx.track.display.original	Original
+menu.as.doc.docx.track.display.simple	Balisage simple
+menu.as.doc.insert.audio	Audio…
+menu.as.doc.insert.repeating-section	Section répétée
+menu.as.doc.insert.video	Vidéo…
+menu.as.sheet.insert.audio	Audio…
+menu.as.sheet.insert.video	Vidéo…
+menu.as.sheet.xlsx.autorecover-settings	Options de récupération automatique et d'enregistrement…
+menu.as.sheet.xlsx.financial-functions	Financières
+menu.as.sheet.xlsx.gridlines	Affichage
+menu.as.sheet.xlsx.hide-columns	Masquer les colonnes
+menu.as.sheet.xlsx.hide-rows	Masquer les lignes
+menu.as.sheet.xlsx.hide-window	Masquer
+menu.as.sheet.xlsx.insert-sheet	Insérer une feuille
+menu.as.sheet.xlsx.logical-functions	Logiques
+menu.as.sheet.xlsx.lookup-functions	Recherche et référence
+menu.as.sheet.xlsx.math-functions	Math et trigo
+menu.as.sheet.xlsx.open-and-repair	Ouvrir et réparer…
+menu.as.sheet.xlsx.precision-as-displayed	Définir la précision au format d'affichage
+menu.as.sheet.xlsx.recent-functions	Utilisées récemment
+menu.as.sheet.xlsx.reset-window-position	Rétablir la position de la fenêtre
+menu.as.sheet.xlsx.sort-descending	Trier par ordre décroissant
+menu.as.sheet.xlsx.sync-scrolling	Défilement synchrone
+menu.as.sheet.xlsx.text-functions	Texte
+menu.as.sheet.xlsx.theme-effects	Effets
+menu.as.sheet.xlsx.theme-palette	Couleurs
+menu.as.sheet.xlsx.unhide-window	Afficher…
+menu.as.slide.edit.paste-plain	Conserver uniquement le texte
+menu.as.slide.image.file	À partir d'un fichier…
+menu.as.slide.insert.audio	Audio…
+menu.as.slide.insert.video	Vidéo…
+menu.as.slide.pptx.action-buttons	Boutons d'action
+menu.as.slide.pptx.autorecover-settings	Options de récupération automatique et d'enregistrement…
+menu.as.slide.pptx.delete-slide	Supprimer la diapositive
+menu.as.slide.pptx.duplicate-slide	Dupliquer la diapositive
+menu.as.slide.pptx.grid-view	Trieuse de diapositives
+menu.as.slide.pptx.notes-page-view	Page de notes
+menu.as.slide.pptx.reset-slide	Réinitialiser la diapositive
+menu.as.slide.pptx.skip-slide	Masquer la diapositive
+menu.as.slide.pptx.slide-size	Taille des diapositives
+menu.as.slide.pptx.slide-size.custom	Taille de diapositive personnalisée…
+menu.as.slide.pptx.theme.effects	Effets
+menu.as.slide.pptx.theme.palette	Couleurs
+menu.as.slide.pptx.transition	Transitions

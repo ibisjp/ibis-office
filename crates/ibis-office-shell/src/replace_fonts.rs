@@ -12,7 +12,7 @@ use gpui_kit::*;
 use ibis_doc_model::{Presentation, TextBody, Command, ShapeKind};
 
 use crate::chrome::{MenuEntry, MenuItem};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::shape_state::ContextPopup;
 use crate::palette::rgb;
 use crate::format::with_format;
@@ -28,15 +28,17 @@ pub fn same_font(a: &str, b: &str) -> bool {
     a.trim().eq_ignore_ascii_case(b.trim())
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The fonts the open file uses: where a file's fonts are is the screen's to say (`FormatEditor::used_fonts`; the text of
     /// the shapes unless the screen says otherwise).
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     pub fn used_fonts(&self) -> Vec<String> {
         with_format!(self, used_fonts(self))
     }
 
     /// The text of the open file; `None` when the screen cannot say (every block of a font is then taken).
     #[cfg_attr(not(target_family = "wasm"), allow(dead_code))]
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     pub fn used_text(&self) -> Option<String> {
         with_format!(self, used_text(self))
     }
@@ -440,7 +442,7 @@ pub fn create_embedded_font_data(typeface: &str) -> Vec<u8> {
     bytes
 }
 
-impl SlideEditor {
+impl BaseEditor {
 
     pub fn missing_fonts(&self) -> Vec<String> {
         presentation_missing_fonts(self.presentation())

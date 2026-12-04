@@ -196,6 +196,8 @@ fn m6_back_asks() {
     for kind in KINDS {
         let mut s = document(kind);
         s.quit_with_last_window();
+        // K0133 item 5: the keyboard of a file made or opened on a phone is closed until the text is tapped: here the tap is said.
+        s.update(|e, _, _| e.keyboard_closed = false);
         edit(&mut s, kind);
         assert!(s.with(|e, _| e.is_dirty()), "{kind:?}: setup: an edit");
         s.menu("file.close");
@@ -254,6 +256,7 @@ fn m9_keys_still_work() {
         let mut s = document(kind);
         let with_key = lines_of_the_editor(&mut s).iter().filter(|(id, _, key)| key.is_some() && *id != "file.quit").count();
         assert_eq!(with_key, desktop[n], "{kind:?}: the lines keep the shortcuts the keys are found by");
+        s.update(|e, _, _| e.keyboard_closed = false);
         edit(&mut s, kind);
         assert!(s.with(|e, _| e.document.can_undo()), "{kind:?}: setup");
         s.key("cmd-z");
@@ -357,7 +360,7 @@ fn d2_computer_keeps_close() {
 fn d3_finger_on_a_computer() {
     let mut s = document(Kind::Document);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();

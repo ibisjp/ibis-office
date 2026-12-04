@@ -7,8 +7,16 @@
 //! The crate below the drawing (`ibis-office-render`) and the window (`ibis-office-app`): see tasks/doc/crate-split-plan.md.
 
 pub mod app_data;
+#[cfg(not(target_family = "wasm"))]
+pub mod data_migration;
+#[cfg(not(target_family = "wasm"))]
+pub mod cache_cleanup;
 pub mod plain_path;
 pub mod clock;
 pub mod cmyk;
+pub mod body_picture;
+pub mod picture_cache;
+pub mod text_direction;
+pub mod touch_mode;
 pub mod i18n;
 pub mod settings;

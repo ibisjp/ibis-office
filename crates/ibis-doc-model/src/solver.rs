@@ -177,7 +177,9 @@ fn read(doc: &Document, slide: SlideId, (row, column): (u32, u32)) -> f64 {
 impl Harness {
     fn new(presentation: &Presentation, slide: SlideId, model: &Model) -> Option<Self> {
         let mut scalars = Vec::new();
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         let mut integer = vec![false; model.variables.len()];
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         let mut bounds = vec![(if model.non_negative { 0.0 } else { f64::NEG_INFINITY }, f64::INFINITY); model.variables.len()];
         let mut all_different = Vec::new();
         let index_of = |cell: &(u32, u32)| model.variables.iter().position(|v| v == cell);
@@ -239,6 +241,7 @@ impl Harness {
         if objective.is_nan() {
             return None;
         }
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         let mut gaps = Vec::with_capacity(self.scalars.len());
         for s in &self.scalars {
             let rhs = s.rhs_cell.map_or(s.rhs_number, |c| read(&self.doc, self.slide, c));
@@ -594,6 +597,7 @@ struct Linear {
 
 fn probe_linear(h: &mut Harness, x0: &[f64]) -> Option<Linear> {
     let base = h.eval(x0)?;
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut slope = Vec::with_capacity(x0.len());
     for j in 0..x0.len() {
         let mut x = x0.to_vec();
@@ -628,6 +632,7 @@ fn solve_linear(h: &Harness, lin: &Linear) -> Solution {
     };
     let mut c: Vec<f64> = (0..n).map(|j| sign * lin.slope[j].objective).collect();
     if matches!(h.model.goal, Goal::Value(_)) {
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         c = vec![0.0; n];
     }
     let mut rows = Vec::new();
@@ -666,6 +671,7 @@ fn penalized(h: &mut Harness, x: &[f64], weight: f64) -> f64 {
 /// Nelder-Mead from `start`; the best point and its value.
 fn nelder_mead(h: &mut Harness, start: &[f64], weight: f64, step: f64, convergence: f64, budget: &mut i64, stop: &dyn Fn() -> bool) -> (Vec<f64>, f64) {
     let n = start.len();
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut simplex: Vec<(Vec<f64>, f64)> = Vec::with_capacity(n + 1);
     simplex.push((start.to_vec(), penalized(h, start, weight)));
     for j in 0..n {
@@ -788,6 +794,7 @@ fn solve_evolutionary(h: &mut Harness, x0: &[f64], stop: &dyn Fn() -> bool) -> S
             })
             .collect()
     };
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut pop: Vec<(Vec<f64>, f64)> = Vec::with_capacity(size);
     let mut start = x0.to_vec();
     clamp_to_bounds(h, &mut start);
@@ -954,6 +961,7 @@ pub fn sensitivity(presentation: &Presentation, slide: SlideId, model: &Model, s
 
     // Nonlinear fallback: finite-difference gradients and slack-based ranges.
     let eps = 1e-6;
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut variables = Vec::with_capacity(n);
     for (j, &cell) in model.variables.iter().enumerate() {
         let mut x1 = x.clone();
@@ -970,6 +978,7 @@ pub fn sensitivity(presentation: &Presentation, slide: SlideId, model: &Model, s
             allowable_decrease: INF_ALLOWABLE,
         });
     }
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut constraints = Vec::with_capacity(m);
     for (k, s) in h.scalars.iter().enumerate() {
         let (cell, final_value, constraint_rhs) = constraint_cells_and_rhs[k];

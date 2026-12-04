@@ -157,7 +157,7 @@ pub(crate) fn frozen_panes_keep_the_scroll_in_the_file() {
 }
 
 /// K0025: scrolled down on the first sheet, showing the second and deleting it (or undoing its creation) shows the first sheet where it was
-/// left: every change of the active sheet goes through `SlideEditor::set_current_slide` (the format's `page_changed`).
+/// left: every change of the active sheet goes through `BaseEditor::set_current_slide` (the format's `page_changed`).
 pub(crate) fn deleting_the_other_sheet_keeps_the_scroll() {
     use ibis_doc_model::sheet_command::SheetCommand;
     use ibis_doc_model::Command;
@@ -188,7 +188,7 @@ pub(crate) fn deleting_the_other_sheet_keeps_the_scroll() {
     assert_eq!(scroll(&mut s), first);
 }
 
-/// The rule behind K0025: the active sheet (`current_slide`) is never assigned outside `SlideEditor::set_current_slide`; the places
+/// The rule behind K0025: the active sheet (`current_slide`) is never assigned outside `BaseEditor::set_current_slide`; the places
 /// that may (loading a file or a window, `select_slide`'s fallback for formats with no `show_page`) are listed here.
 pub(crate) fn current_slide_is_assigned_only_by_the_setter() {
     fn scan(dir: &std::path::Path, allowed: &[&str], bad: &mut Vec<String>) {
@@ -229,5 +229,5 @@ pub(crate) fn current_slide_is_assigned_only_by_the_setter() {
         "self.current_slide = slide;",
     ];
     scan(&root.join("ibis-office-shell/src"), &allowed, &mut bad);
-    assert!(bad.is_empty(), "assign the active sheet with SlideEditor::set_current_slide (it saves and restores each sheet's scroll):\n{}", bad.join("\n"));
+    assert!(bad.is_empty(), "assign the active sheet with BaseEditor::set_current_slide (it saves and restores each sheet's scroll):\n{}", bad.join("\n"));
 }

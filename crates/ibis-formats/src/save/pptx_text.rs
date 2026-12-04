@@ -717,6 +717,7 @@ fn write_paragraph_format(doc: &mut XmlDocument, p: NodeId, x: &Prefixes, have: 
         align: None,
         font_align: ibis_doc_model::FontAlign::Baseline,
         margin_left: 0,
+        margin_right: 0,
         indent: 0,
         level: 0,
         space_before: 0,
@@ -727,6 +728,8 @@ fn write_paragraph_format(doc: &mut XmlDocument, p: NodeId, x: &Prefixes, have: 
         bullet: None,
         line_break: false,
         tabs: Vec::new(),
+        // Written below, as `a:pPr/@rtl`.
+        right_to_left: false,
         ..q.clone()
     };
     if rest(have) != rest(want) {
@@ -750,12 +753,18 @@ fn write_paragraph_format(doc: &mut XmlDocument, p: NodeId, x: &Prefixes, have: 
         };
         doc.set_attr(ppr, "algn", v);
     }
+    if have.right_to_left != want.right_to_left {
+        doc.set_attr(ppr, "rtl", if want.right_to_left { "1" } else { "0" });
+    }
     if have.font_align != want.font_align {
         let value = match want.font_align { ibis_doc_model::FontAlign::Auto => "auto", ibis_doc_model::FontAlign::Baseline => "base", ibis_doc_model::FontAlign::Top => "t", ibis_doc_model::FontAlign::Center => "ctr", ibis_doc_model::FontAlign::Bottom => "b" };
         doc.set_attr(ppr, "fontAlgn", value);
     }
     if have.margin_left != want.margin_left {
         doc.set_attr(ppr, "marL", &want.margin_left.to_string());
+    }
+    if have.margin_right != want.margin_right {
+        doc.set_attr(ppr, "marR", &want.margin_right.to_string());
     }
     if have.level != want.level {
         doc.set_attr(ppr, "lvl", &want.level.to_string());

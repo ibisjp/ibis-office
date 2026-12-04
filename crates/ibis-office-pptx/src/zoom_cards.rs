@@ -18,7 +18,7 @@
 use gpui_kit::*;
 use ibis_doc_model::{Color, Command, EmuRect, Picture, Rgb, Section, Shape, ShapeId, ShapeKind, SlideId, SlideLink, Stroke, ZoomObject, ZoomTarget};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 
 /// The card's outline: PowerPoint's `a:ln w="3175"` in `ltGray`.
 fn card_stroke() -> Stroke {
@@ -79,7 +79,7 @@ fn summary_grid(count: usize, frame: EmuRect, slide_aspect: f64) -> Vec<EmuRect>
 }
 
 #[ibis_office_macros::editor_ext(ZoomCards)]
-impl SlideEditor {
+impl BaseEditor {
     /// The slide `slide` drawn as a picture `width` pixels wide (`aspect` is its height over its width), as PNG.
     fn slide_thumbnail_png(&self, slide: SlideId, width: u32, aspect: f64) -> Vec<u8> {
         let height = ((width as f64 * aspect).round() as u32).max(1);
@@ -98,7 +98,7 @@ impl SlideEditor {
     fn render_slide_png(&self, slide: SlideId, width: u32) -> Option<Vec<u8>> {
         let number = self.presentation().slide_index(slide)? + 1;
         let bytes = self.current_bytes().ok()?;
-        let dir = std::env::temp_dir().join(format!("ibisoffice-zoom-{}-{}", std::process::id(), crate::clock::unix_millis()));
+        let dir = ibis_doc_model::app_temp::app_temp_dir().join(format!("ibisoffice-zoom-{}-{}", std::process::id(), crate::clock::unix_millis()));
         let out = dir.join("out");
         std::fs::create_dir_all(&out).ok()?;
         let file = dir.join("zoom.pptx");

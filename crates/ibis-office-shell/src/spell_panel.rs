@@ -10,20 +10,20 @@ use gpui_kit::*;
 use crate::palette::rgb;
 
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 
-type Act = fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>);
+type Act = fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>);
 
 /// What the buttons of the panel do.
 #[derive(Clone, Copy)]
 pub struct SpellActions {
     /// The word replaced by the text (true: every one of the same spelling).
-    pub change: fn(&mut SlideEditor, &str, bool, &mut Window, &mut Context<SlideEditor>),
+    pub change: fn(&mut BaseEditor, &str, bool, &mut Window, &mut Context<BaseEditor>),
     /// Not told again (true: this spelling everywhere).
-    pub ignore: fn(&mut SlideEditor, bool, &mut Window, &mut Context<SlideEditor>),
+    pub ignore: fn(&mut BaseEditor, bool, &mut Window, &mut Context<BaseEditor>),
     pub learn: Act,
     /// The next word (false: the previous).
-    pub step: fn(&mut SlideEditor, bool, &mut Window, &mut Context<SlideEditor>),
+    pub step: fn(&mut BaseEditor, bool, &mut Window, &mut Context<BaseEditor>),
     pub close: Act,
 }
 
@@ -38,7 +38,7 @@ pub struct SpellView<'a> {
     pub suggestions: &'a [String],
 }
 
-pub fn sidebar(view: SpellView, actions: SpellActions, cx: &mut Context<SlideEditor>) -> SidebarPanel {
+pub fn sidebar(view: SpellView, actions: SpellActions, cx: &mut Context<BaseEditor>) -> SidebarPanel {
     let t = crate::i18n::text;
     let heading = |label: &str| div().text_sm().font_weight(FontWeight::BOLD).child(t(label));
     let id = |name: &str| ElementId::Name(format!("{}-{name}", view.prefix).into());

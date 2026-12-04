@@ -2,7 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Formula reference entry, painted ranges and resizing share the token spans.
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::*;
 use ibis_calc::formula::{
     lexer::{Op, Token, tokenize},
@@ -99,7 +99,7 @@ pub(crate) fn close_parentheses(text: &str) -> String {
 }
 
 #[ibis_office_macros::editor_ext(FormulaReference)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn formula_reference_key(
         &mut self,
         dx: i32,

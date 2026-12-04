@@ -315,6 +315,7 @@ impl XlsxRecognized {
     }
 }
 
+// limit-ok: points of a stroke the user is drawing now (not a file); each level cuts the points at the farthest one
 fn rdp_simplify(pts: &[(f64, f64)], eps: f64) -> Vec<(f64, f64)> {
     if pts.len() <= 2 {
         return pts.to_vec();

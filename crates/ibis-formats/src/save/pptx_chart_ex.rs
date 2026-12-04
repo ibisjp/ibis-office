@@ -345,10 +345,16 @@ fn waterfall_roles_of(doc: &XmlDocument, series: NodeId) -> Vec<Option<usize>> {
         let dim = doc.children_named(data, "numDim").find(|&d| doc.attr(d, "type") == Some("val"))?;
         let lvl = doc.child(dim, "lvl")?;
         let count: usize = doc.attr(lvl, "ptCount").and_then(|c| c.parse().ok()).unwrap_or(0);
+        let count = count.min(crate::chart::MAX_CACHE_POINTS);
+        // limit-ok: one for each point of the chart, at most `MAX_CACHE_POINTS`
         let mut points = vec![None; count];
         for pt in doc.children_named(lvl, "pt") {
             let idx: usize = doc.attr(pt, "idx").and_then(|i| i.parse().ok())?;
+            if idx >= crate::chart::MAX_CACHE_POINTS {
+                continue;
+            }
             if idx >= points.len() {
+                // limit-ok: one for each point of the chart, at most `MAX_CACHE_POINTS`
                 points.resize(idx + 1, None);
             }
             points[idx] = doc.text(pt).trim().parse().ok();

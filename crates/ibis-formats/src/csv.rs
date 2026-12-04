@@ -6,7 +6,7 @@
 //! (with or without BOM), UTF-16, and Shift_JIS (CP932); with auto-detected
 //! delimiters (comma, tab, semicolon), and writing sheets as CSV or TSV.
 
-use ibis_calc::input::{Typed, parse_imported};
+use ibis_calc::input::Typed;
 use ibis_doc_model::{CellValue, Presentation};
 
 use crate::Error;
@@ -234,9 +234,12 @@ pub fn detect_delimiter(text: &str) -> char {
         }
     }
 
+    // As many commas as semicolons (`1,5;2,5` is a line of two numbers of a decimal comma, `1;5,2` the same of a decimal point): the region's list separator decides (Excel
+    // takes only that one; here a file with a clear majority of the other is read by the other).
+    let region_list = ibis_calc::region::current().list_separator;
     if tab_count > 0 && tab_count >= comma_count && tab_count >= semicolon_count {
         '\t'
-    } else if semicolon_count > 0 && semicolon_count > comma_count {
+    } else if semicolon_count > 0 && (semicolon_count > comma_count || (semicolon_count == comma_count && region_list == ';')) {
         ';'
     } else {
         ','
@@ -379,6 +382,25 @@ pub fn workbook_from_with_delimiter(text: &str, name: &str, delimiter: char) -> 
 
 /// As `workbook_from_with_delimiter`, with the default font `font` (None: 游ゴシック 12 pt, the usual).
 pub fn workbook_from_with_font(text: &str, name: &str, delimiter: char, font: Option<&CsvFont>) -> Result<Vec<u8>, Error> {
+    workbook_build(text, name, delimiter, font, None, false, ibis_calc::input::CsvTyping::EXCEL)
+}
+
+/// As `workbook_from_with_delimiter`, for a CSV or TSV a user's file holds: its fields are typed as the setting says (K0149: `xlsx.csv.excel-compat`, off by default: every field stays text).
+pub fn workbook_from_file(text: &str, name: &str, delimiter: char) -> Result<Vec<u8>, Error> {
+    workbook_build(text, name, delimiter, None, None, false, ibis_calc::input::CsvTyping::current())
+}
+
+/// A new, empty workbook (ファイル > 新規作成) with Microsoft 365's "Office" theme (GitHub issue #290).
+pub fn blank_workbook() -> Result<Vec<u8>, Error> {
+    blank_workbook_for(false)
+}
+
+/// As `blank_workbook`; with `right_to_left` its sheet runs right to left (a new workbook of a Hebrew or Arabic UI, K0129 Q2).
+pub fn blank_workbook_for(right_to_left: bool) -> Result<Vec<u8>, Error> {
+    workbook_build("", &crate::sheet_name(1), ',', None, Some(crate::new_file::theme_365()), right_to_left, ibis_calc::input::CsvTyping::EXCEL)
+}
+
+fn workbook_build(text: &str, name: &str, delimiter: char, font: Option<&CsvFont>, theme: Option<String>, right_to_left: bool, typing: ibis_calc::input::CsvTyping) -> Result<Vec<u8>, Error> {
     let records = parse_with_delimiter(text, delimiter);
     // Number formats the values take (as typing them gives), by code.
     let mut formats: Vec<String> = Vec::new();
@@ -390,7 +412,7 @@ pub fn workbook_from_with_font(text: &str, name: &str, delimiter: char, font: Op
                 continue;
             }
             let at = format!("{}{}", column_name(c as u32), r + 1);
-            match parse_imported(field, false) {
+            match typing.parse(field, false) {
                 Typed::Formula(f) => cells.push_str(&format!(r#"<c r="{at}"><f>{}</f></c>"#, escape(&ibis_calc::formula::to_file(&f)))),
                 Typed::Value(v, format) => {
                     let style = match format {
@@ -431,10 +453,11 @@ pub fn workbook_from_with_font(text: &str, name: &str, delimiter: char, font: Op
         if formats.is_empty() { String::new() } else { format!(r#"<numFmts count="{}">{num_fmts}</numFmts>"#, formats.len()) },
         formats.len() + 1
     );
+    let right_to_left_attr = if right_to_left { "rightToLeft=\"1\" " } else { "" };
     let sheet = format!(
-        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1"/><sheetViews><sheetView tabSelected="1" workbookViewId="0"/></sheetViews><sheetFormatPr baseColWidth="10" defaultRowHeight="{row_height}" customHeight="1"/><sheetData>{rows}</sheetData><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>"#
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1"/><sheetViews><sheetView {right_to_left_attr}tabSelected="1" workbookViewId="0"/></sheetViews><sheetFormatPr baseColWidth="10" defaultRowHeight="{row_height}" customHeight="1"/><sheetData>{rows}</sheetData><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>"#
     );
-    let parts: Vec<(&str, String)> = vec![
+    let mut parts: Vec<(&str, String)> = vec![
         ("[Content_Types].xml", r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>"#.to_string()),
         ("_rels/.rels", r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>"#.to_string()),
         ("xl/workbook.xml", format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="{}" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>"#, escape(name))),
@@ -442,6 +465,16 @@ pub fn workbook_from_with_font(text: &str, name: &str, delimiter: char, font: Op
         ("xl/worksheets/sheet1.xml", sheet),
         ("xl/styles.xml", styles),
     ];
+    if let Some(theme) = theme {
+        for (part, xml) in parts.iter_mut() {
+            match *part {
+                "[Content_Types].xml" => *xml = xml.replace("</Types>", r#"<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/></Types>"#),
+                "xl/_rels/workbook.xml.rels" => *xml = xml.replace("</Relationships>", r#"<Relationship Id="rIdTheme" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/></Relationships>"#),
+                _ => {}
+            }
+        }
+        parts.push(("xl/theme/theme1.xml", theme));
+    }
     let mut writer = ibis_ooxml::zip::Writer::new();
     for (name, xml) in parts {
         writer.add(name, ibis_ooxml::zip::EntryMeta::default(), xml.as_bytes()).map_err(|e| Error::new(format!("{e}")))?;
@@ -505,6 +538,7 @@ pub fn sheet_to_delimited(presentation: &Presentation, slide: usize, options: Cs
     }
     match options.encoding {
         CsvEncoding::Utf8Bom => {
+            // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
             let mut bytes = Vec::with_capacity(3 + text.len());
             bytes.extend_from_slice(b"\xEF\xBB\xBF");
             bytes.extend_from_slice(text.as_bytes());
@@ -718,5 +752,116 @@ q\"
         assert_eq!(split_fixed("A001", &[6, 17]), ["A001"]);
         let imported = import(text.as_bytes(), &ImportOptions { fixed: Some(Vec::new()), start_row: 2, ..Default::default() }).unwrap();
         assert_eq!(imported.rows, [vec!["A001", "Apple", "3"], vec!["B020", "Mandarin", "12"]]);
+    }
+
+    // ---- K0149: opening a CSV or TSV reads each field as Excel would only when the setting is on (off: every field stays text) ----
+
+    /// The sheet of the text file `text`, opened with the setting `on` or off.
+    fn opened_with(on: bool, text: &str) -> ibis_doc_model::Sheet {
+        ibis_calc::input::with_csv_excel_compat(on, || sheet_of(&crate::open(text.as_bytes().to_vec()).unwrap().presentation))
+    }
+
+    fn at(sheet: &ibis_doc_model::Sheet, row: u32, column: u32) -> &ibis_doc_model::SheetCell {
+        sheet.cells.iter().find(|c| c.row == row && c.column == column).unwrap_or_else(|| panic!("no cell at row {row}, column {column}"))
+    }
+
+    /// Every field of the first row is text exactly as written, with no formula.
+    fn assert_all_text(sheet: &ibis_doc_model::Sheet, fields: &[&str]) {
+        for (column, field) in fields.iter().enumerate() {
+            let cell = at(sheet, 0, column as u32);
+            assert_eq!(cell.value, CellValue::Text((*field).to_string()), "{field}: the value");
+            assert_eq!(cell.text, *field, "{field}: what is shown");
+            assert!(cell.formula.is_none(), "{field}: no formula");
+        }
+    }
+
+    const DATES: [&str; 3] = ["12/31", "1-2", "2026/12/02"];
+    const FORMULAS: [&str; 4] = ["=A1+B1", "+1", "-1+2", "@SUM(A1)"];
+    const AS_WRITTEN: [&str; 9] = ["007", "0123", "12345678901234567890", "1e5", "1,234", "50%", "$100", "TRUE", "(1)"];
+
+    fn csv_row(fields: &[&str], delimiter: char) -> String {
+        let quoted: Vec<String> = fields.iter().map(|f| if f.contains(delimiter) { format!("\"{f}\"") } else { f.to_string() }).collect();
+        format!("{}\n", quoted.join(&delimiter.to_string()))
+    }
+
+    /// K0149 T1: with the setting off (the default) `12/31`, `1-2` and `2026/12/02` are not dates: they are the text.
+    #[test]
+    fn t1_off_dates_stay_text() {
+        assert_all_text(&opened_with(false, &csv_row(&DATES, ',')), &DATES);
+    }
+
+    /// K0149 T2: off, `=A1+B1`, `+1`, `-1+2` and `@SUM(A1)` are not formulas: they are the text, shown as typed.
+    #[test]
+    fn t2_off_formulas_stay_text() {
+        assert_all_text(&opened_with(false, &csv_row(&FORMULAS, ',')), &FORMULAS);
+    }
+
+    /// K0149 T3: off, numbers, a leading 0, a long digit string, an exponent, a thousands comma, a percent, a currency, a logical value and a bracketed number are the text as written.
+    #[test]
+    fn t3_off_numbers_stay_text_as_written() {
+        assert_all_text(&opened_with(false, &csv_row(&AS_WRITTEN, ',')), &AS_WRITTEN);
+    }
+
+    /// K0149 T4: opening with the setting off and saving as CSV gives each field's text back: with a BOM or none, Shift_JIS, CRLF or LF, quoted fields, a field with a line break and a field with the delimiter.
+    #[test]
+    fn t4_off_a_round_trip_keeps_every_field() {
+        let fields = ["007", "12/31", "=A1+B1", "a,b", "line one\nline two", "say \"hi\"", "日本語", "1e5"];
+        let records = vec![fields.iter().map(|f| f.to_string()).collect::<Vec<_>>(), vec!["0123".into(), "50%".into(), "TRUE".into(), "x".into(), "y".into(), "z".into(), "".into(), "(1)".into()]];
+        let quote = |f: &str| if f.contains([',', '"', '\n']) { format!("\"{}\"", f.replace('"', "\"\"")) } else { f.to_string() };
+        let body = |eol: &str| records.iter().map(|r| r.iter().map(|f| quote(f)).collect::<Vec<_>>().join(",")).collect::<Vec<_>>().join(eol) + eol;
+        for (label, bytes) in [
+            ("UTF-8 with a BOM, CRLF", [&[0xEF, 0xBB, 0xBF][..], body("\r\n").as_bytes()].concat()),
+            ("UTF-8, LF", body("\n").into_bytes()),
+            ("UTF-8, CRLF", body("\r\n").into_bytes()),
+            ("Shift_JIS, CRLF", encode_sjis(&body("\r\n"))),
+        ] {
+            let opened = ibis_calc::input::with_csv_excel_compat(false, || crate::open(bytes.clone()).unwrap());
+            let saved = sheet_to_csv(&opened.presentation, 0);
+            let back = parse(decode(&saved).unwrap().trim_start_matches('\u{feff}'));
+            let want = parse(decode(&bytes).unwrap().trim_start_matches('\u{feff}'));
+            assert_eq!(back, want, "{label}: the fields after opening and saving");
+        }
+    }
+
+    /// K0149 T5: the same for a TSV (tab-separated).
+    #[test]
+    fn t5_off_a_tsv_is_the_same() {
+        assert_all_text(&opened_with(false, &csv_row(&DATES, '\t')), &DATES);
+        assert_all_text(&opened_with(false, &csv_row(&FORMULAS, '\t')), &FORMULAS);
+        assert_all_text(&opened_with(false, &csv_row(&["007", "0123", "12345678901234567890", "1e5", "50%", "$100", "TRUE", "(1)"], '\t')), &["007", "0123", "12345678901234567890", "1e5", "50%", "$100", "TRUE", "(1)"]);
+        // A TSV saved back is the same fields.
+        let opened = ibis_calc::input::with_csv_excel_compat(false, || crate::open(csv_row(&["007", "12/31", "=A1+B1"], '\t').into_bytes()).unwrap());
+        let tsv = String::from_utf8(sheet_to_tsv(&opened.presentation, 0)).unwrap();
+        assert_eq!(parse_with_delimiter(tsv.trim_start_matches('\u{feff}'), '\t'), vec![vec!["007", "12/31", "=A1+B1"]]);
+    }
+
+    /// K0149 T6: with the setting on the opening is what it was: a date, a formula, a number.
+    #[test]
+    fn t6_on_is_excels_reading() {
+        let dates = opened_with(true, &csv_row(&DATES, ','));
+        for column in 0..3 {
+            assert!(matches!(at(&dates, 0, column).value, CellValue::Number(_)), "{}: a date is a number", DATES[column as usize]);
+        }
+        let formulas = opened_with(true, &csv_row(&["=A1+B1", "x"], ','));
+        assert!(at(&formulas, 0, 0).formula.is_some(), "=A1+B1 is a formula");
+        let numbers = opened_with(true, &csv_row(&["007", "50%", "TRUE", "1e5"], ','));
+        assert_eq!(at(&numbers, 0, 0).value, CellValue::Number(7.0));
+        assert_eq!(at(&numbers, 0, 1).value, CellValue::Number(0.5));
+        assert_eq!(at(&numbers, 0, 2).value, CellValue::Bool(true));
+        assert_eq!(at(&numbers, 0, 3).value, CellValue::Number(100000.0));
+    }
+
+    /// K0149: the file's text read the way the setting says by `workbook_from_file` (the merge's recipients) as well; the data a program writes (`workbook_from`) is typed as always.
+    #[test]
+    fn the_workbook_of_a_file_follows_the_setting_and_a_program_makes_its_own() {
+        let typed_cell = |bytes: Vec<u8>| sheet_of(&crate::open(bytes).unwrap().presentation);
+        let off = ibis_calc::input::with_csv_excel_compat(false, || workbook_from_file("007,12/31\n", "Sheet1", ',').unwrap());
+        let off = typed_cell(off);
+        assert_eq!(at(&off, 0, 0).value, CellValue::Text("007".into()));
+        let on = ibis_calc::input::with_csv_excel_compat(true, || workbook_from_file("007,12/31\n", "Sheet1", ',').unwrap());
+        assert_eq!(at(&typed_cell(on), 0, 0).value, CellValue::Number(7.0));
+        // A program's data (a chart's) is typed whatever the setting.
+        let made = ibis_calc::input::with_csv_excel_compat(false, || workbook_from("007,12/31\n", "Sheet1").unwrap());
+        assert_eq!(at(&typed_cell(made), 0, 0).value, CellValue::Number(7.0));
     }
 }

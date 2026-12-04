@@ -11,7 +11,7 @@ use gpui_kit::*;
 use crate::shell::palette::rgb;
 use ibis_calc::formula::{Expr, parse};
 use crate::render::shape_view::polygon;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// トレース矢印の種類（参照元か参照先か）。
@@ -129,7 +129,7 @@ pub(crate) fn collect_references_with_names(
 }
 
 #[ibis_office_macros::editor_ext(Trace)]
-impl SlideEditor {
+impl BaseEditor {
     /// 選択中のセルが参照しているセル（参照元）へ向かうトレース矢印を追加する。
     /// 既に直近の参照元矢印が存在する場合は、さらに次の段階（多段）の参照元をトレースする。
     pub(crate) fn trace_precedents(&mut self, cx: &mut Context<Self>) {

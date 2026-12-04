@@ -1,0 +1,62 @@
+# Microsoft Word 16.0.20625 (COM, no window), a new document (the "Office" scheme): every square of the colour table picked with ObjectThemeColor + TintAndShade
+# column	row	tintAndShade	val	themeColor	themeTint	themeShade
+background1	0	0	FFFFFF	background1		
+background1	1	-0.05	F2F2F2	background1		F2
+background1	2	-0.15	D8D8D8	background1		D8
+background1	3	-0.25	BFBFBF	background1		BF
+background1	4	-0.35	A5A5A5	background1		A5
+background1	5	-0.5	7F7F7F	background1		7F
+text1	0	0	000000	text1		
+text1	1	0.5	808080	text1	7F	
+text1	2	0.35	5A5A5A	text1	A5	
+text1	3	0.25	404040	text1	BF	
+text1	4	0.15	272727	text1	D8	
+text1	5	0.05	0D0D0D	text1	F2	
+background2	0	0	E8E8E8	background2		
+background2	1	-0.1	D0D0D0	background2		E5
+background2	2	-0.25	ADADAD	background2		BF
+background2	3	-0.5	737373	background2		7F
+background2	4	-0.75	393939	background2		3F
+background2	5	-0.9	161616	background2		19
+text2	0	0	0E2841	text2		
+text2	1	0.9	DCEAF7	text2	19	
+text2	2	0.75	A7CAEC	text2	3F	
+text2	3	0.5	4E95D9	text2	7F	
+text2	4	0.25	215E99	text2	BF	
+text2	5	0.1	153E64	text2	E5	
+accent1	0	0	156082	accent1		
+accent1	1	0.8	C1E4F5	accent1	33	
+accent1	2	0.6	83CAEB	accent1	66	
+accent1	3	0.4	45B0E1	accent1	99	
+accent1	4	-0.25	0F4761	accent1		BF
+accent1	5	-0.5	0A2F40	accent1		7F
+accent2	0	0	E97132	accent2		
+accent2	1	0.8	FAE2D5	accent2	33	
+accent2	2	0.6	F6C5AC	accent2	66	
+accent2	3	0.4	F1A983	accent2	99	
+accent2	4	-0.25	BF4E14	accent2		BF
+accent2	5	-0.5	7F340D	accent2		7F
+accent3	0	0	196B24	accent3		
+accent3	1	0.8	C1F0C7	accent3	33	
+accent3	2	0.6	84E290	accent3	66	
+accent3	3	0.4	47D459	accent3	99	
+accent3	4	-0.25	124F1A	accent3		BF
+accent3	5	-0.5	0C3511	accent3		7F
+accent4	0	0	0F9ED5	accent4		
+accent4	1	0.8	CAEDFB	accent4	33	
+accent4	2	0.6	95DCF7	accent4	66	
+accent4	3	0.4	60CAF3	accent4	99	
+accent4	4	-0.25	0B769F	accent4		BF
+accent4	5	-0.5	074E69	accent4		7F
+accent5	0	0	A02B93	accent5		
+accent5	1	0.8	F2CEED	accent5	33	
+accent5	2	0.6	E59EDC	accent5	66	
+accent5	3	0.4	D86DCB	accent5	99	
+accent5	4	-0.25	77206D	accent5		BF
+accent5	5	-0.5	4F1548	accent5		7F
+accent6	0	0	4EA72E	accent6		
+accent6	1	0.8	D9F2D0	accent6	33	
+accent6	2	0.6	B3E5A1	accent6	66	
+accent6	3	0.4	8DD873	accent6	99	
+accent6	4	-0.25	3A7C22	accent6		BF
+accent6	5	-0.5	265317	accent6		7F

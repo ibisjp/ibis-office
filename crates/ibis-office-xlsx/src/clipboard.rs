@@ -15,7 +15,7 @@ use ibis_doc_model::{
     CellEdit, CellInput, CellRange, CellStyle, Command, EmuRect, PutCell, Shape, ShapeKind, SheetCell, SheetCommand, SlideId, Validation,
 };
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// A single cell inside a Clip.
@@ -58,7 +58,7 @@ pub struct Clip {
     /// Copied in another window: `slide` is not a sheet of this workbook.
     pub(crate) foreign: bool,
     /// The window the cells were copied or cut in.
-    pub(crate) origin: Option<WeakEntity<SlideEditor>>,
+    pub(crate) origin: Option<WeakEntity<BaseEditor>>,
     /// Cut in another window: pasting here also clears the cells there (Excel: 切り取り then 貼り付け between workbooks).
     pub(crate) cut_elsewhere: bool,
     /// Places (row, column in the clip) of cells that a dynamic array formula inside the clip spilled into: a paste that carries
@@ -118,7 +118,7 @@ impl Clip {
 }
 
 #[ibis_office_macros::editor_ext(Clipboard)]
-impl SlideEditor {
+impl BaseEditor {
     /// Pasting what another window copied: that window's clip (formulas, formats, names), when the system
     /// clipboard still holds its text, becomes this window's clip. The cells stay where they were (a cut
     /// pasted here is a copy).
@@ -599,6 +599,8 @@ impl SlideEditor {
         let mut commands = Vec::new();
         // Where copied cells land (貼り付けのオプション is offered there).
         let mut pasted: Option<CellRange> = None;
+        // Where cells land whichever way they came (a cut, plain values, text from another app): a table just above them takes the rows (テーブルの自動拡張, #303).
+        let mut landed: Option<CellRange> = None;
         // Cells cut in another window are cleared there once they are pasted here.
         let cut_elsewhere = clip.as_ref().filter(|c| c.cut_elsewhere && !plain).and_then(|c| Some((c.origin.clone()?, c.text.clone())));
         match clip {
@@ -623,6 +625,7 @@ impl SlideEditor {
                     self.status = Some(crate::shell::i18n::text("_xlsx.can-t-paste-here").into());
                     return cx.notify();
                 }
+                landed = Some(landing);
                 commands.push(Command::Sheet(SheetCommand::MoveCells { sheet: slide, from: clip.range, row: dest.first_row, column: dest.first_column }));
                 if let Some(state) = self.sheet_state_mut() {
                     SPENT_HTML.with(|s| *s.borrow_mut() = crate::native_shape_clipboard::read_html());
@@ -662,6 +665,10 @@ impl SlideEditor {
                             }
                         }
                     }
+                }
+                if !clip.cut && dest_ranges.len() == 1 {
+                    let dest = dest_ranges[0];
+                    landed = Some(if (dest.last_row - dest.first_row + 1) % h == 0 && (dest.last_column - dest.first_column + 1) % w == 0 { dest } else { CellRange { first_row: dest.first_row, first_column: dest.first_column, last_row: dest.first_row + h - 1, last_column: dest.first_column + w - 1 } });
                 }
                 if !clip.cut && !plain && dest_ranges.len() == 1 {
                     let dest = dest_ranges[0];
@@ -902,6 +909,9 @@ impl SlideEditor {
                 }
                 let th = grid.len() as u32;
                 let tw = grid.first().map_or(0, |r| r.len()) as u32;
+                if let [dest] = dest_ranges[..] {
+                    landed = Some(CellRange { first_row: dest.first_row, first_column: dest.first_column, last_row: dest.first_row + th.max(1) - 1, last_column: dest.first_column + tw.max(1) - 1 });
+                }
                 let mut edits = Vec::new();
                 let mut formats = Vec::new();
 
@@ -952,17 +962,22 @@ impl SlideEditor {
                 }
             }
         }
+        // 限られたグリッド表示 (#273): a paste larger than the grid makes it larger, in the paste's own undo step.
+        self.grid_for_paste(&mut commands);
+        let undo_before = self.document.undo_len();
         if let Err(err) = self.document.execute(self.group_commands(commands)) {
             log::warn!("paste rejected: {err}");
             self.status = Some(crate::shell::i18n::text("_xlsx.can-t-paste-here").into());
         } else {
+            if let Some(range) = landed {
+                self.grow_table_for_paste(range, cx);
+            }
             if let Some(range) = pasted {
                 // The rows not fixed by hand fit to the wrapping text pasted (in the paste's undo step).
                 self.fit_wrapped_rows(range, cx);
                 self.set_selected_ranges(&[range]);
-                self.grow_table_for_paste(range, cx);
                 let undo_len = self.document.undo_len();
-                self.wb_mut().last_paste = Some(LastPaste { slide, range, undo_len });
+                self.wb_mut().last_paste = Some(LastPaste { slide, range, undo_len, steps: undo_len - undo_before });
             }
             if let Some((origin, text)) = cut_elsewhere {
                 // The cut is done: the clipboard is spent, and the cells are gone from the window they were cut in.
@@ -1103,10 +1118,12 @@ pub(crate) struct LastPaste {
     pub(crate) slide: ibis_doc_model::SlideId,
     pub(crate) range: CellRange,
     pub(crate) undo_len: usize,
+    /// The undo steps the paste made (the paste, and the table that took the rows after it: Excel's 自動拡張を元に戻す is a step of its own).
+    pub(crate) steps: usize,
 }
 
 #[ibis_office_macros::editor_ext(Clipboard2)]
-impl SlideEditor {
+impl BaseEditor {
     /// The range pasted last, while it is still what is selected and nothing was done after (where 貼り付けのオプション shows).
     pub(crate) fn paste_options_range(&self) -> Option<CellRange> {
         let last = self.sheet_state()?.last_paste?;
@@ -1116,7 +1133,11 @@ impl SlideEditor {
     /// 貼り付けのオプション: the last paste done again as `kind` (in place of it).
     pub(crate) fn repaste_as(&mut self, kind: PasteSpecial, cx: &mut Context<Self>) {
         let Some(range) = self.paste_options_range() else { return };
-        self.document.undo();
+        let steps = self.wb().last_paste.map_or(1, |p| p.steps).max(1);
+        for _ in 0..steps {
+            self.document.undo();
+        }
+        let undo_before = self.document.undo_len();
         self.set_selected_ranges(&[CellRange { last_row: range.first_row, last_column: range.first_column, ..range }]);
         self.paste_special(kind, cx);
         // The range where it landed this time (a transposed one has its sides swapped).
@@ -1128,7 +1149,7 @@ impl SlideEditor {
         };
         let (slide, undo_len) = (self.current_slide, self.document.undo_len());
         self.set_selected_ranges(&[landed]);
-        self.wb_mut().last_paste = Some(LastPaste { slide, range: landed, undo_len });
+        self.wb_mut().last_paste = Some(LastPaste { slide, range: landed, undo_len, steps: undo_len - undo_before });
         cx.notify();
     }
 
@@ -1320,7 +1341,7 @@ impl SlideEditor {
             out
         };
 
-        // What each kind of paste carries (Excel's 形式を選択して貼り付け, measured: `test/editing/xlsx-paste-special-excel.tsv`).
+        // What each kind of paste carries (Excel's 形式を選択して貼り付け, measured: `test/fixtures/xlsx-truth/xlsx-paste-special-excel.tsv`).
         use PasteType as T;
         let carries_contents = matches!(options.paste_type, T::All | T::Formulas | T::Values | T::AllExceptBorders | T::FormulasAndNumberFormats | T::ValuesAndNumberFormats);
         let carries_formulas = matches!(options.paste_type, T::All | T::Formulas | T::AllExceptBorders | T::FormulasAndNumberFormats);
@@ -1625,6 +1646,13 @@ impl SlideEditor {
                 };
                 self.fit_wrapped_rows(reach, cx);
             }
+            // Values, formulas and all: a table just above takes the rows (#303).
+            if dest_ranges.len() == 1 && !matches!(options.paste_type, T::Formats | T::Validation | T::Comments | T::ColumnWidths) {
+                let dest = dest_ranges[0];
+                let (rows, columns) = if options.transpose { (w, h) } else { (h, w) };
+                let landed = CellRange { last_row: dest.first_row + rows.max(dest.last_row - dest.first_row + 1) - 1, last_column: dest.first_column + columns - 1, ..dest };
+                self.grow_table_for_paste(landed, cx);
+            }
         }
         cx.notify();
     }
@@ -1765,7 +1793,7 @@ pub(crate) fn merged_under(sheet: &ibis_doc_model::Sheet, rects: &[CellRange]) -
 }
 
 #[ibis_office_macros::editor_ext(Clipboard3)]
-impl SlideEditor {
+impl BaseEditor {
     /// 書式のコピー/貼り付け: pick up the selected cells' formats (or, on
     /// again, give it up); the next range selected takes them.
     pub(crate) fn toggle_format_paint(&mut self, cx: &mut Context<Self>) {

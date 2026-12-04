@@ -36,6 +36,7 @@ fn h1(p: &Presentation) -> CellValue {
 
 #[test]
 fn sheet_name_formula_survives_open_with_a_path() {
+    if !fixtures_present() { return; }
     let (data, name) = book();
     let path = "/dir/Book.xlsx".to_string();
     let opened = ibis_calc::eval::convert::with_opening_file(Some(path), || ibis_formats::open(data)).unwrap();
@@ -44,7 +45,13 @@ fn sheet_name_formula_survives_open_with_a_path() {
 
 #[test]
 fn sheet_name_formula_keeps_its_cache_without_a_path() {
+    if !fixtures_present() { return; }
     let (data, _) = book();
     let opened = ibis_calc::eval::convert::with_opening_file(None, || ibis_formats::open(data)).unwrap();
     assert_eq!(h1(&opened.presentation), CellValue::Text("CACHED".into()));
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

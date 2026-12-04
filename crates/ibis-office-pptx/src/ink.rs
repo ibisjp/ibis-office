@@ -17,7 +17,7 @@ use ibis_doc_model::{
 
 use crate::shell::shape_state::ContextPopup;
 use crate::shell::chrome::{MenuEntry, MenuItem, SidebarPanel};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::shell::ink::{PenKind, Recognized, distance_to_stroke, ink_stroke, is_ink_name, recognize, stroke_points};
 use crate::ext::*;
@@ -214,7 +214,7 @@ fn emu_per_pt() -> i64 {
 }
 
 #[ibis_office_macros::editor_ext(Ink)]
-impl SlideEditor {
+impl BaseEditor {
     /// 挿入 > 描画…: the Draw panel opened.
     pub fn open_pptx_ink_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
@@ -793,7 +793,7 @@ impl SlideEditor {
                                 if let Some((glow_color, glow_rad)) = effect.glow() {
                                     let glow_px = (glow_rad as f32 / emu_per_pt() as f32 * 2.0 * scale).max(width * 1.5);
                                     let glow_rgba = rgba(((glow_color.rgb.0) << 8) | u32::from(glow_color.alpha / 2));
-                                    if let Some(path) = crate::render::shape_view::polygon_styled(&shifted, Some(px(glow_px)), false, LineCap::Round, LineJoin::Round) {
+                                    for path in crate::render::shape_view::polygon_pieces(&shifted, Some(px(glow_px)), false, LineCap::Round, LineJoin::Round) {
                                         window.paint_path(path, glow_rgba);
                                     }
                                 }
@@ -806,11 +806,15 @@ impl SlideEditor {
                                             window.paint_path(path, seg_color);
                                         }
                                     }
-                                } else if let Some(path) = crate::render::shape_view::polygon_styled(&shifted, Some(px(*width)), false, LineCap::Round, LineJoin::Round) {
+                                } else {
+                                    for path in crate::render::shape_view::polygon_pieces(&shifted, Some(px(*width)), false, LineCap::Round, LineJoin::Round) {
+                                        window.paint_path(path, *color);
+                                    }
+                                }
+                            } else {
+                                for path in crate::render::shape_view::polygon_pieces(&shifted, Some(px(*width)), false, LineCap::Round, LineJoin::Round) {
                                     window.paint_path(path, *color);
                                 }
-                            } else if let Some(path) = crate::render::shape_view::polygon_styled(&shifted, Some(px(*width)), false, LineCap::Round, LineJoin::Round) {
-                                window.paint_path(path, *color);
                             }
                         }
                     },

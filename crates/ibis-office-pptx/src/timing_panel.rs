@@ -7,10 +7,10 @@ use gpui_kit::component::menu::PopupMenu;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
 use crate::shell::palette::rgb;
-use ibis_doc_model::{Command, SlideId, Transition};
+use ibis_doc_model::{SlideId, Transition};
 use crate::shell::shape_state::ContextPopup;
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 pub(crate) struct TimingPanel {
@@ -30,7 +30,7 @@ fn milliseconds(value: &str,max:u32) -> Option<u32> {
 }
 
 #[ibis_office_macros::editor_ext(TimingPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_timing_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
         let snapshot=self.slide().transition.clone();
@@ -73,7 +73,7 @@ impl SlideEditor {
         if let Some(target) = self.presentation().slide(slide) {
             let mut t = target.transition.clone().unwrap_or_else(|| Transition::new(""));
             t.duration = duration; t.after = after; t.on_click = on_click;
-            if target.transition.as_ref() != Some(&t) { self.run(vec![Command::SetTransition { slide, transition: Some(t) }], cx); }
+            if target.transition.as_ref() != Some(&t) { crate::document_values::SLIDE_TRANSITION.set(self, &slide, Some(t), cx); }
         }
         self.close_timing_panel(window, cx);
     }
@@ -195,10 +195,10 @@ impl SlideEditor {
                     this.open_timing_panel_context_menu(event.position, window, cx);
                 }),
             )
-            .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("pptx.timing-panel.transition-duration-s"), crate::shell::chrome::text_field(&duration).unit(crate::shell::i18n::text("pptx.common.seconds-unit"), px(24.)).spinner("pptx-timing-duration", crate::shell::chrome::SpinnerSpec::new(0.25).min(0.0), cx, |_, _, _, _| {})))
-            .child(crate::shell::chrome::checkbox_button("pptx-timing-click", crate::shell::i18n::text("pptx.timing-panel.mouse-click-2"), click, false, cx.listener(|e, _, _, cx| e.toggle_timing_panel(false, cx))))
-            .child(crate::shell::chrome::checkbox_button("pptx-timing-auto", crate::shell::i18n::text("pptx.timing-panel.after-2"), automatic, false, cx.listener(|e, _, _, cx| e.toggle_timing_panel(true, cx))))
-            .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("pptx.timing-panel.advance-after-s"), crate::shell::chrome::text_field(&after).disabled(!automatic).unit(crate::shell::i18n::text("pptx.common.seconds-unit"), px(24.)).spinner("pptx-timing-after", crate::shell::chrome::SpinnerSpec::new(1.0).min(0.0), cx, |_, _, _, _| {})));
+            .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("pptx.timing-panel.transition-duration-s"), crate::shell::chrome::text_field(&duration).unit(crate::shell::i18n::text("pptx.common.seconds-unit"), px(24.)).spinner("pptx-timing-duration", crate::shell::chrome::SpinnerSpec::new(0.25, 6).min(0.0), cx, |_, _, _, _| {})))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-timing-click", crate::shell::i18n::text("pptx.timing-panel.mouse-click-2"), click, false, cx.listener(|e, _, _, cx| e.toggle_timing_panel(false, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-timing-auto", crate::shell::i18n::text("pptx.timing-panel.after-2"), automatic, false, cx.listener(|e, _, _, cx| e.toggle_timing_panel(true, cx)))]))
+            .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("pptx.timing-panel.advance-after-s"), crate::shell::chrome::text_field(&after).disabled(!automatic).unit(crate::shell::i18n::text("pptx.common.seconds-unit"), px(24.)).spinner("pptx-timing-after", crate::shell::chrome::SpinnerSpec::new(1.0, 6).min(0.0), cx, |_, _, _, _| {})));
         if let Some(error) = error { body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error)); }
         let panel_actions = crate::shell::chrome::action_bar()
             .action(crate::shell::chrome::ActionDefinition::new("pptx-timing-apply", crate::shell::i18n::text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_timing_panel(w, cx))))

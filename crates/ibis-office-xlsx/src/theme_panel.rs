@@ -10,7 +10,7 @@ use ibis_doc_model::{Command, FontSet, Rgb, ThemeFonts};
 
 use crate::shell::theme_panel::{COLORS, THEME_PALETTES, ThemePanel};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 
@@ -21,7 +21,7 @@ fn parse_hex(text: &str) -> Option<Rgb> {
 }
 
 #[ibis_office_macros::editor_ext(ThemePanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// The workbook's 10 palette theme colors (lt1, dk1, lt2, dk2, accent1..6)
     /// based on the current workbook model theme, falling back to source.
     pub(crate) fn current_theme_palette_colors(&self) -> [Rgb; 10] {
@@ -37,10 +37,14 @@ impl SlideEditor {
     pub(crate) fn is_xlsx_theme_palette_active(&self, preset_id: &str) -> bool {
         let Some(preset) = THEME_PALETTES.iter().find(|p| p.id == preset_id) else { return false };
         let current_colors = self.presentation().workbook.as_ref().map(|w| &w.theme_colors).unwrap_or(&self.presentation().theme_colors);
-        if current_colors.is_empty() {
-            return preset_id == "office";
-        }
-        preset.colors.iter().all(|(name, rgb)| current_colors.iter().find(|(n, _)| n == name).is_some_and(|(_, c)| c == rgb))
+        // The colours the pickers really show (`current_theme_palette_colors`: the workbook's theme, else its file's, else Office's), not "empty means Office": a workbook with no
+        // theme colours shows (and picks) those, and the list checks the scheme that has them (GitHub issue #290, the checked "Office" and the 2013 colours that were picked).
+        let shown = self.current_theme_palette_colors();
+        let names = ["lt1", "dk1", "lt2", "dk2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6"];
+        preset.colors.iter().all(|(name, rgb)| match names.iter().position(|n| n == name) {
+            Some(i) => shown[i] == *rgb,
+            None => current_colors.iter().find(|(n, _)| n == name).is_none_or(|(_, c)| c == rgb),
+        })
     }
 
     /// Apply a predefined theme color palette preset to the workbook.

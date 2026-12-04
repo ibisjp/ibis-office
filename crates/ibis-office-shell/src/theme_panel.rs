@@ -13,7 +13,7 @@ use gpui_kit::*;
 use ibis_doc_model::{Command, FontSet, Rgb, ThemeFonts};
 
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::chrome::{MenuEntry, MenuItem};
 
 /// The scheme's colours in the order PowerPoint lists them, with their names.
@@ -161,7 +161,7 @@ fn parse_hex(text: &str) -> Option<Rgb> {
     (t.len() == 6).then(|| u32::from_str_radix(t, 16).ok()).flatten().map(Rgb)
 }
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_theme_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.theme_colors_ui.editing=false;
         self.end_text_edit(window, cx);
@@ -392,7 +392,7 @@ impl SlideEditor {
     }
 }
 
-pub fn theme_palette_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub fn theme_palette_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     THEME_PALETTES
         .iter()
         .map(|preset| {
@@ -407,7 +407,7 @@ pub fn theme_palette_items(editor: &SlideEditor) -> Vec<MenuEntry> {
         .collect()
 }
 
-pub fn theme_palette_selected_items(_editor: &SlideEditor) -> Vec<MenuEntry> {
+pub fn theme_palette_selected_items(_editor: &BaseEditor) -> Vec<MenuEntry> {
     THEME_PALETTES
         .iter()
         .map(|preset| {
@@ -420,7 +420,7 @@ pub fn theme_palette_selected_items(_editor: &SlideEditor) -> Vec<MenuEntry> {
         .collect()
 }
 
-pub fn theme_effects_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub fn theme_effects_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     ibis_formats::theme_effects::THEME_EFFECTS
         .iter()
         .map(|preset| {

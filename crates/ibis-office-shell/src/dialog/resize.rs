@@ -2,7 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! All eight dialog resize directions keep the opposite edge anchored.
-use super::{DialogDrag, SlideEditor};
+use super::{DialogDrag, BaseEditor};
 use gpui_kit::*;
 
 #[derive(Clone, Copy, Debug)]
@@ -61,7 +61,7 @@ pub(crate) fn edge_at(bounds: Bounds<Pixels>, position: Point<Pixels>) -> Option
     else { None }
 }
 
-pub(crate) fn handles(cx: &Context<SlideEditor>) -> Vec<AnyElement> {
+pub(crate) fn handles(cx: &Context<BaseEditor>) -> Vec<AnyElement> {
     use self::ResizeEdge::*;
     [North,NorthEast,East,SouthEast,South,SouthWest,West,NorthWest].into_iter().map(|edge| {
         let (id,cursor) = match edge {

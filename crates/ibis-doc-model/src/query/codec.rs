@@ -11,6 +11,7 @@ const LIST: char = '\u{241f}';
 const PART: char = '\u{241e}';
 
 fn esc(s: &str) -> String {
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
         match c {
@@ -27,6 +28,7 @@ fn esc(s: &str) -> String {
 }
 
 fn unesc(s: &str) -> String {
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut out = String::with_capacity(s.len());
     let mut chars = s.chars();
     while let Some(c) = chars.next() {
@@ -199,6 +201,7 @@ fn aggregations_of(f: &str) -> Option<Vec<(String, Agg, Option<String>)>> {
         .collect()
 }
 
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 fn step_fields(step: &Step) -> Vec<String> {
     let s = |x: &str| esc(x);
     match step {
@@ -270,6 +273,7 @@ fn step_fields(step: &Step) -> Vec<String> {
 }
 
 fn step_of(f: &[&str]) -> Option<Step> {
+    let _depth = crate::depth::Depth::enter()?;
     let a = |i: usize| f.get(i).map(|x| unesc(x));
     let l = |i: usize| f.get(i).map(|x| unlist(x));
     let n = |i: usize| f.get(i)?.parse::<usize>().ok();
@@ -383,6 +387,17 @@ pub fn encode_queries(queries: &[Query], parameters: &[Parameter]) -> String {
             Source::Delimited { name, encoding, delimiter, start_row, headers } => out.push_str(&format!("source\tdelimited\t{}\t{}\t{}\t{start_row}\t{}\n", esc(name), esc(encoding), delimiter.map(u32::from).map(|code| code.to_string()).unwrap_or_default(), usize::from(*headers))),
             Source::ParquetFolder { name, columns } => { out.push_str(&format!("source\tparquet-folder\t{}", esc(name))); for column in columns { out.push('\t'); out.push_str(&esc(column)); } out.push('\n'); }
             Source::Sqlite { name, table } => out.push_str(&format!("source\tsqlite\t{}\t{}\n", esc(name), esc(table))),
+            Source::Sql { sql, inputs, checks } => {
+                out.push_str(&format!("source\tsql\t{}\t{}", esc(sql), inputs.len()));
+                for input in inputs {
+                    out.push_str(&format!("\t{}\t{}\t{}\t{}", esc(&input.alias), esc(&input.name), input.kind.word(), input.table.as_deref().map(esc).unwrap_or_default()));
+                }
+                out.push_str(&format!("\t{}", checks.len()));
+                for check in checks {
+                    out.push_str(&format!("\t{}\t{}\t{}", esc(&check.name), esc(&check.sql), check.max));
+                }
+                out.push('\n');
+            }
             Source::Avro { name } => out.push_str(&format!("source\tavro\t{}\n", esc(name))),
             Source::ArrowIpc { name } => out.push_str(&format!("source\tarrow-ipc\t{}\n", esc(name))),
             Source::JsonLines { name } => out.push_str(&format!("source\tjson-lines\t{}\n", esc(name))),
@@ -415,6 +430,34 @@ pub fn encode_queries(queries: &[Query], parameters: &[Parameter]) -> String {
     out
 }
 
+/// A SQL source from the fields after `source\tsql`: the SQL, the inputs (4 fields each) and the checks (3 fields each). Inputs of a kind this
+/// version does not know are left out.
+fn sql_source_of(f: &[&str]) -> Option<Source> {
+    let sql = unesc(f.first()?);
+    let count: usize = f.get(1)?.parse().ok()?;
+    let mut at = 2;
+    let mut inputs = Vec::new();
+    for _ in 0..count {
+        let part = f.get(at..at + 4)?;
+        at += 4;
+        if let Some(kind) = super::SqlInputKind::from_word(part[2]) {
+            inputs.push(super::SqlInput { alias: unesc(part[0]), name: unesc(part[1]), kind, table: (!part[3].is_empty()).then(|| unesc(part[3])) });
+        }
+    }
+    let mut checks = Vec::new();
+    if let Some(n) = f.get(at).and_then(|n| n.parse::<usize>().ok()) {
+        at += 1;
+        for _ in 0..n {
+            let Some(part) = f.get(at..at + 3) else { break };
+            at += 3;
+            if let Ok(max) = part[2].parse() {
+                checks.push(super::SqlCheck { name: unesc(part[0]), sql: unesc(part[1]), max });
+            }
+        }
+    }
+    Some(Source::Sql { sql, inputs, checks })
+}
+
 /// The queries and parameters from text written by [`encode_queries`]; lines not understood are left out.
 pub fn decode_queries(text: &str) -> (Vec<Query>, Vec<Parameter>) {
     let mut queries: Vec<Query> = Vec::new();
@@ -434,6 +477,7 @@ pub fn decode_queries(text: &str) -> (Vec<Query>, Vec<Parameter>) {
                         Some("delimited") if f.len() == 7 => Source::Delimited { name: unesc(f[2]), encoding: unesc(f[3]), delimiter: f[4].parse::<u32>().ok().and_then(char::from_u32), start_row: f[5].parse().unwrap_or(1), headers: f[6] == "1" },
                         Some("parquet-folder") if f.len() >= 3 => Source::ParquetFolder { name: unesc(f[2]), columns: f[3..].iter().map(|value| unesc(value)).collect() },
                         Some("sqlite") if f.len() == 4 => Source::Sqlite { name: unesc(f[2]), table: unesc(f[3]) },
+                        Some("sql") if f.len() >= 4 => sql_source_of(&f[2..]).unwrap_or_else(|| Source::Table(String::new())),
                         Some("avro") if f.len() == 3 => Source::Avro { name: unesc(f[2]) },
                         Some("arrow-ipc") if f.len() == 3 => Source::ArrowIpc { name: unesc(f[2]) },
                         Some("json-lines") if f.len() == 3 => Source::JsonLines { name: unesc(f[2]) },

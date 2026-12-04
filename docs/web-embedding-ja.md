@@ -16,13 +16,13 @@ ibisOffice のブラウザー版は、静的なファイルの集まり（ロー
 
 いちばん手軽なのは `npm install @ibisjp/ibis-office` です（[npm から入れる](#npm-から入れる)）。同じファイルを、各リリースにアーカイブとしても付けています。
 
-リリースごとに、ブラウザー版をアーカイブにして添付しています。[v0.8.10](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.10) のブラウザー版は、次の 3 つです。
+リリースごとに、ブラウザー版をアーカイブにして添付しています。[v0.8.11](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.11) のブラウザー版は、次の 3 つです。
 
 | ファイル | 内容 |
 |---|---|
-| [`ibisOffice-0.8.10-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Web.zip) | ブラウザー版 |
-| [`ibisOffice-0.8.10-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Web.zip.sha256) | アーカイブの SHA-256 |
-| [`ibisOffice-0.8.10-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Web.files.sha256) | アーカイブの中の各ファイルのパスと SHA-256 |
+| [`ibisOffice-0.8.11-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip) | ブラウザー版 |
+| [`ibisOffice-0.8.11-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.zip.sha256) | アーカイブの SHA-256 |
+| [`ibisOffice-0.8.11-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.11/ibisOffice-0.8.11-Web.files.sha256) | アーカイブの中の各ファイルのパスと SHA-256 |
 
 各版のファイルは `https://github.com/ibisjp/ibis-office/releases/download/v<版>/<ファイル名>` にあります。公開したリリースのファイルは、後から変わりません。
 
@@ -75,10 +75,10 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 展開したフォルダーを、Web サーバーが静的ファイルとして配る場所に置き、**中のファイルは動かさずそのまま配ってください**。版ごとにフォルダーを分けるのがいちばん簡単です。
 
 ```text
-/ibisoffice/0.8.10/index.html
-/ibisoffice/0.8.10/main.js
-/ibisoffice/0.8.10/ibisoffice-host.js
-/ibisoffice/0.8.10/pkg/ibis_office_app_bg.wasm
+/ibisoffice/0.8.11/index.html
+/ibisoffice/0.8.11/main.js
+/ibisoffice/0.8.11/ibisoffice-host.js
+/ibisoffice/0.8.11/pkg/ibis_office_app_bg.wasm
 ...
 ```
 
@@ -108,15 +108,15 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 
 ### 文書を開く最小のページ
 
-ご自身のページがエディターを `iframe` に入れ、`attachIframe` でつなぎ、`load` に文書を渡します。次の例では、ページのサーバーがファイルを `/api/files/42`（例です。どんな保存先でもかまいません）に持ち、エディターは `/ibisoffice/0.8.10/` から配っています。
+ご自身のページがエディターを `iframe` に入れ、`attachIframe` でつなぎ、`load` に文書を渡します。次の例では、ページのサーバーがファイルを `/api/files/42`（例です。どんな保存先でもかまいません）に持ち、エディターは `/ibisoffice/0.8.11/` から配っています。
 
 ```html
 <!doctype html>
 <meta charset="utf-8">
-<iframe id="office" src="/ibisoffice/0.8.10/index.html?host=1"
+<iframe id="office" src="/ibisoffice/0.8.11/index.html?host=1"
         style="width:100%; height:100vh; border:0"></iframe>
 <script type="module">
-  import { attachIframe } from '/ibisoffice/0.8.10/ibisoffice-host.js';
+  import { attachIframe } from '/ibisoffice/0.8.11/ibisoffice-host.js';
 
   const handle = await attachIframe(document.getElementById('office'), {
     options: { locale: 'ja', user: { name: '山田太郎' }, ui: { closeButton: true, startWindow: false } },
@@ -161,6 +161,7 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 | `ui.fontSetupPrompt` | boolean | `true` | ダウンロードできる書体への誘導（初回起動で自動で開くセットアップのダイアログと、ヘルプ > セットアップ）を出す。 | `ui: { fontSetupPrompt: false }` |
 | `ui.startWindow` | boolean | `true` | `false`：文書が無いあいだ、スタート画面を出さない（`load` まで窓は空白）。メニューにもスタート画面の項目を出さない。 | `ui: { startWindow: false }` |
 | `features.localFiles` | boolean | `true` | 利用者自身のコンピューターからの「開く」と、ダウンロードとしての「保存」を出す。 | `features: { localFiles: false }` |
+| `features.exportDestination` | `'both'` \| `'host'` \| `'local'` | `localFiles` による | 書き出し・変換の行き先：`'host'` はホストの保存先だけ（「ローカルに保存」の無いファイル窓）、`'local'` は利用者のコンピューターだけ（ダウンロード、ファイル窓なし）、`'both'` は「ローカルに保存」も出るファイル窓。省略時は `localFiles` が true なら `'both'`、false なら `'host'`。`saveFileAs` を渡さないホストはダウンロードになる。ファイル > コピーを作成とダウンロードボタンには効かない。 | `features: { exportDestination: 'host' }` |
 | `features.print` | boolean | `true` | 印刷。ブリッジが既定の `printPdf`（PDF を新しいタブで開く）を渡します。`false` で印刷を止めます。 | `features: { print: false }` |
 | `features.export` | boolean \| string[] | `true`（すべての形式） | 書き出し（`saveFileAs` で自分の保存先に保存）。`false`：なし。配列：その形式だけ。 | `features: { export: ['pdf'] }` |
 | `features.openLinks` | boolean | `true` | 外へのリンクを開く（`openUrl` を介す）。`false` で止めます。 | `features: { openLinks: false }` |
@@ -218,6 +219,9 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 | `addRecentFile` | ファイルを開いた、または別の名前で保存したとき。`getFileLocation` も渡したときだけ呼ばれ、同じ `url` は 2 度並びません。 | `{ name, url }` | `{ ok: true }` |
 | `openUrl` | 文書の中のリンクや、ヘルプ > ソースコードのとき。ホストが新しいタブで開き、アドレスを確かめます（渡すのは `https:`・`http:`・`mailto:` だけ）。 | `{ url }` | `{ ok: true }` |
 | `printPdf` | 印刷。ibisOffice が PDF を作って渡します。無ければ、ブリッジが PDF を新しいタブで開きます（`features.print: false` で止める）。 | `{ name, bytes, tab }`（`tab`：クリックで開いたタブ、または `null`） | `{ ok: true }` |
+| `beforeLocalSave` | ファイルを利用者のパソコンにダウンロードする前（保存・書き出しのうち、ホストの保存先に行かないもの）に呼びます。`ok` ならダウンロードし、失敗・reject・throw・時間切れ・それ以外の答えなら何も書かず、`message` を利用者に見せます。無ければ今までどおりダウンロードします。[下の節](#ファイルを端末に出す前の確認beforelocalsave)を見てください。 | `{ name, kind: 'save' \| 'export' }` | `{ ok: true }` |
+| `aiGetStatus` | AIアシスタント：この利用者に使わせるか、どう見せるか。ホストが AI のサービスの代わりになります（誰に使わせるかはホストが決め、ホスト自身の固定の AI の API を呼びます。利用者は何も選ばず、ブラウザーは鍵を持ちません）。これと `aiStreamChat` が無ければ、AIアシスタントは出ません。 | なし | `{ ok: true, enabled, label?, destination?, limits?: { maxChars? } }` |
+| `aiStreamChat` | AIアシスタント：AI に聞き、答えを事件で返します。1 つの答えを返す Promise ではなく、`onEvent` に `{ type: 'text', text }`、`{ type: 'tool_call', index, id?, name?, args? }`（道具の呼び出しの断片。`args` は JSON の文字列の断片）を順に渡し、最後に `{ type: 'done' }` か `{ type: 'error', code: 'disabled' \| 'limit' \| 'unauthorized' \| 'unavailable' \| 'other', message }` を 1 つ渡します。`signal` は利用者が止めると abort されます（接続を閉じ、以後の事件は渡さない）。 | `(request: { system, messages: [{ role: 'user' \| 'assistant' \| 'tool', text, calls?: [{ id, name, args }], callId?, toolName? }], tools?: [{ name, description, parameters }] }, onEvent, signal)` | `Promise<void>`（答えが終わると終わる） |
 
 `listFolder` が扱うフォルダーとファイルの形（`HostFolder`・`HostFileEntry`・`rootKind`）は `ibisoffice-host.d.ts` にあります。
 
@@ -286,7 +290,12 @@ window.addEventListener('ibisoffice:close', () => { /* プレビューを閉じ�
 window.addEventListener('ibisoffice:download', (e) => {
   const { name, bytes, blob } = e.detail; // name: ファイル名、bytes: Uint8Array、blob: Blob
 });
+window.addEventListener('ibisoffice:open-failed', (e) => {
+  const { name, error } = e.detail; // `run()` に渡した文書を開けなかった：その名前と理由
+});
 ```
+
+`open-failed` は、読めなかった文書ごとに 1 回届きます（最初の 1 回を逃さないよう、ページが起動する前に待ち受けてください）。CSP に `unsafe-eval` は要りません（`'wasm-unsafe-eval'` だけで動きます）。
 
 `download` には、**今の内容**（編集を含む）が、そのファイルの形式のまま入っています（ファイル > 保存 で書かれるのと同じバイト列）。
 
@@ -301,6 +310,7 @@ window.addEventListener('message', (e) => {
   if (m?.source !== 'ibisoffice') return;
   if (m.type === 'close') { /* … */ }
   if (m.type === 'download') { /* m.name: 文字列、m.bytes: ArrayBuffer */ }
+  if (m.type === 'open-failed') { /* m.name: 文字列、m.error: 文字列 */ }
 });
 ```
 
@@ -331,12 +341,28 @@ ibisOffice に渡し、ibisOffice はその関数だけを呼びます。ibisOff
   `openUrl` でリンクを開く操作が使えます。`printPdf` は、`features.print` を偽にしない限りブリッジが既定の実装を渡します。失敗は
   `{ ok: false, reason, message? }` で、`reason` は `locked`・`conflict`・`readOnly`・`noPermission`・`notFound`・`exists`・`tooLarge`・
   `unauthorized`・`network`・`other` です。
-- ブラウザー版の ファイル > コピーの保存 は、コピーをすぐにダウンロードします。
+- ブラウザー版の ファイル > コピーの保存 は、コピーをすぐにダウンロードします（`beforeLocalSave` を渡していれば、その後で）。
 - ibisOffice は、リンクを自分では開きません。文書の中のリンクは `openUrl` に渡します（渡すのは `https:`・`http:`・`mailto:` だけで、ホストも
   もう一度確かめてください）。ページの Cookie・`localStorage`・`sessionStorage` は読み書きせず（ホストがあるあいだ、設定はメモリに置きます）、
   Service Worker も登録しません。`scripts/check-web-sources.py` が、ソースと作ったファイルでこれを確かめます。
 - `?view=1`・`?menuBar=0`・`?toolBar=0`・`?close=1`・`?download=1`・`?fd=0`・`?origin=` と、上のイベントは今までどおりです。`attachIframe`
   に渡したオプションが、アドレスの同じ項目より優先されます。
+
+### ファイルを端末に出す前の確認（`beforeLocalSave`）
+
+ファイル窓の「ローカルに保存」（`features.localFiles`）では、ibisOffice が iframe の中でファイルをダウンロードするので、ホストには届きません（ダウンロードボタンは別で、`download` イベントが届きます）。ダウンロードを知り、止めるには、`beforeLocalSave` を渡します。
+
+```ts
+beforeLocalSave?(req: { name: string; kind: 'save' | 'export' }): Promise<{ ok: true } | HostFailure>;
+```
+
+- **呼ぶとき**：ダウンロードされるファイル 1 つにつき 1 回、何かを書く前に呼びます。`name` はファイルの名前（拡張子つき。利用者が入れたとおり）。`kind` は、文書そのもの（ダウンロードとしての保存、コピーを作成）なら `'save'`、ほかの形式への書き出し（PDF・画像・CSV・TSV・HTML、JTD から docx・html）なら `'export'`。
+- **`{ ok: true }`**：今までどおりダウンロードします。
+- **失敗（`{ ok: false, reason, message? }`）・reject・throw・60 秒以内に答えが無い・それ以外の答え**：何も書きません。ステータスバーに `message`（無ければ決まった文）を出します。ファイル窓は開いたままなので、利用者はホストの保存先に保存できます。
+- **呼ばないもの**：ダウンロードボタン（`download` イベント。ファイルはもう手元にあります）、印刷（保存しません）、ホストの保存先への保存（`saveFile`、`saveFileAs`）、`features.localFiles: false` や `features.export` が許さないもの（ダウンロードまで行きません）。
+- **同時に 1 つ**：答えが無い間は、別の保存・書き出しを始めません。
+- **無いとき**、またはホストが無いときは、今までどおりダウンロードします。
+- iframe が別のオリジンのときも、ほかの関数と同じように `MessagePort` で呼びます（引数は単純な値です）。
 
 ## 版を固定する
 

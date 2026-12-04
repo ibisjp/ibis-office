@@ -127,8 +127,10 @@ fn value_to_cell(v: &Value) -> Result<CellValue, String> {
 pub fn value_to_qtable(v: &Value) -> Result<QTable, MEvalError> {
     let Value::Table(t) = v else { return Err(MEvalError::NotATable(v.type_name().to_string())) };
     let columns: Vec<QColumn> = t.columns.iter().zip(&t.types).map(|(n, ty)| QColumn { name: n.clone(), ty: qtype_of(ty) }).collect();
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut rows = Vec::with_capacity(t.rows.len());
     for r in &t.rows {
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         let mut row = Vec::with_capacity(r.len());
         for c in r {
             row.push(value_to_cell(c).map_err(|ty| MEvalError::Error { reason: "Expression.Error".into(), message: format!("A cell of type {ty} cannot be shown in a sheet.") })?);

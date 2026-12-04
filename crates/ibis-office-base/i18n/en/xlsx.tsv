@@ -2925,6 +2925,23 @@ xlsx.hf.back-to-page-setup	Back to Page Setup
 xlsx.validation.list-needs-extension	This setting is not in Excel (the data validation does not work in Excel). Do you want to use it?
 xlsx.design-mode.close	Close Design Mode
 xlsx.sheet.delete-ask	Do you want to delete the sheet?
+xlsx.grid.menu-insert-columns	Insert columns…
+xlsx.grid.menu-insert-rows	Insert rows…
+xlsx.grid.menu-shrink-columns	Shrink to the last column with data
+xlsx.grid.menu-shrink-rows	Shrink to the last row with data
+xlsx.grid.insert-above-n	Insert rows above…
+xlsx.grid.insert-below-n	Insert rows below…
+xlsx.grid.insert-left-n	Insert columns to the left…
+xlsx.grid.insert-right-n	Insert columns to the right…
+xlsx.grid.add-columns-title	Insert columns
+xlsx.grid.add-columns-message	Number of columns to add (1 to {max}):
+xlsx.grid.add-rows-title	Insert rows
+xlsx.grid.add-rows-message	Number of rows to add (1 to {max}):
+xlsx.grid.plus-column	Add a column (right-click: several)
+xlsx.grid.plus-row	Add a row (right-click: several)
+xlsx.grid.at-limit-columns	The grid has the most columns it can have.
+xlsx.grid.at-limit-rows	The grid has the most rows it can have.
+xlsx.grid.paste-trimmed	The paste is larger than the largest grid ({columns} columns by {rows} rows): what lies outside it was left out.
 xlsx.machine-readability-check	Digital Agency: Check Machine Readability…
 xlsx.machine.title	Machine readability
 xlsx.machine.desc	Checks conformance with the Digital Agency’s “{rule}”. Equivalent to {tool} ver.{version}.
@@ -3040,3 +3057,73 @@ query.json-no-arrays	No JSON arrays to import
 xlsx.query-from-delimited	From CSV or TSV (Query)
 query.delimited-headers	Use First Row as Column Headers
 xlsx.query-from-parquet-folder	From Parquet Folder
+xlsx.query-from-sql	Aggregate Files with SQL…
+query.sql-inputs	Input files
+query.sql-no-inputs	Add at least one file
+query.sql-add-file	Add Files…
+query.sql-sql	SQL (one SELECT; the input names are the table names)
+query.sql-check	Check (optional)
+query.sql-check-note	A SELECT that returns one number. If it is over the limit the result is not loaded (for example the number of rows that did not join).
+query.sql-check-max	Limit
+query.sql-run	Run
+query.sql-bad-alias	"{alias}" cannot be a table name (letters, digits and _ only, not starting with a digit)
+query.sql-alias-twice	The input name "{alias}" is used twice
+query.sql-bad-max	Enter the limit as a whole number
+query.sql-unknown-file	"{name}" is not a file type that can be read
+query.sql-web-csv-only	The browser version can read CSV and TSV files for SQL (the other kinds need the desktop version)
+query.sql-too-many	At most {max} inputs
+query.sql-file-missing	The file "{name}" for "{alias}" was not selected
+query.sql-check-over	The check "{name}" is over its limit: {value} (limit {max}). Nothing is loaded.
+query.refreshed-change	Refreshed {name} ({before} rows -> {rows} rows).
+xlsx.refresh-sql-queries	Refresh All SQL Queries…
+query.sql-none	This workbook has no SQL queries
+query.sql-refreshed-all	SQL queries refreshed: {done}; not refreshed: {failed}.
+xlsx.cell-style.normal	Normal
+xlsx.cell-style.bad	Bad
+xlsx.cell-style.good	Good
+xlsx.cell-style.neutral	Neutral
+xlsx.cell-style.calculation	Calculation
+xlsx.cell-style.checkCell	Check Cell
+xlsx.cell-style.explanatoryText	Explanatory Text
+xlsx.cell-style.input	Input
+xlsx.cell-style.linkedCell	Linked Cell
+xlsx.cell-style.note	Note
+xlsx.cell-style.output	Output
+xlsx.cell-style.warningText	Warning Text
+xlsx.cell-style.title	Title
+xlsx.cell-style.heading1	Heading 1
+xlsx.cell-style.heading2	Heading 2
+xlsx.cell-style.heading3	Heading 3
+xlsx.cell-style.heading4	Heading 4
+xlsx.cell-style.total	Total
+xlsx.cell-style.accent1pct20	20% - Accent1
+xlsx.cell-style.accent2pct20	20% - Accent2
+xlsx.cell-style.accent3pct20	20% - Accent3
+xlsx.cell-style.accent4pct20	20% - Accent4
+xlsx.cell-style.accent5pct20	20% - Accent5
+xlsx.cell-style.accent6pct20	20% - Accent6
+xlsx.cell-style.accent1pct40	40% - Accent1
+xlsx.cell-style.accent2pct40	40% - Accent2
+xlsx.cell-style.accent3pct40	40% - Accent3
+xlsx.cell-style.accent4pct40	40% - Accent4
+xlsx.cell-style.accent5pct40	40% - Accent5
+xlsx.cell-style.accent6pct40	40% - Accent6
+xlsx.cell-style.accent1pct60	60% - Accent1
+xlsx.cell-style.accent2pct60	60% - Accent2
+xlsx.cell-style.accent3pct60	60% - Accent3
+xlsx.cell-style.accent4pct60	60% - Accent4
+xlsx.cell-style.accent5pct60	60% - Accent5
+xlsx.cell-style.accent6pct60	60% - Accent6
+xlsx.cell-style.accent1	Accent1
+xlsx.cell-style.accent2	Accent2
+xlsx.cell-style.accent3	Accent3
+xlsx.cell-style.accent4	Accent4
+xlsx.cell-style.accent5	Accent5
+xlsx.cell-style.accent6	Accent6
+xlsx.cell-style.comma	Comma
+xlsx.cell-style.comma0	Comma [0]
+xlsx.cell-style.currency	Currency
+xlsx.cell-style.currency0	Currency [0]
+xlsx.cell-style.percent	Percent
+docname.sheet	Sheet{n}
+docname.series	Series{n}

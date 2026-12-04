@@ -302,9 +302,24 @@ fn limit(s: String) -> Value {
 }
 
 /// Bytes a character takes in the Japanese code page (1 or 2).
+/// A character the code page has no code for is the one byte of `?` (Excel's `LENB` of ❤, U+FE0F, a combining mark and a joiner is 1 each: Excel 365 on a ja-JP Windows, K0121 D01,
+/// `scripts/corpus/excel_cluster_truth_win.ps1`), and a character outside the BMP the two of its surrogates (a family of four emoji and three joiners is 11).
 fn byte_width(ch: char) -> usize {
     let c = ch as u32;
-    if c < 0x80 || (0xFF61..=0xFF9F).contains(&c) { 1 } else { 2 }
+    if c < 0x80 || (0xFF61..=0xFF9F).contains(&c) {
+        return 1;
+    }
+    let mut buf = [0u8; 4];
+    // Windows maps the combining voiced and semi-voiced sound marks to the spacing ones of the code page by its best fit (Excel's `LENB` of か + U+3099 is 4).
+    if matches!(c, 0x3099 | 0x309A) {
+        return 2;
+    }
+    let (bytes, _, had_errors) = encoding_rs::SHIFT_JIS.encode(ch.encode_utf8(&mut buf));
+    if had_errors {
+        if c > 0xFFFF { 2 } else { 1 }
+    } else {
+        bytes.len().min(2)
+    }
 }
 
 /// A function of one text argument, element by element over arrays.
@@ -316,6 +331,7 @@ fn texts(c: &mut Ctx, a: &[Expr], f: fn(String, &mut Ctx) -> Value) -> Value {
     })
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn proper(t: &str) -> String {
     let mut out = String::with_capacity(t.len());
     let mut after_letter = false;
@@ -336,6 +352,7 @@ fn proper(t: &str) -> String {
 }
 
 /// TRIM: spaces (U+0020) off both ends, and runs of them inside to one.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn trim(t: &str) -> String {
     let mut out = String::with_capacity(t.len());
     let mut space = false;
@@ -353,6 +370,7 @@ fn trim(t: &str) -> String {
     out
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn encode_url(t: &str) -> String {
     let mut out = String::with_capacity(t.len() * 3);
     for &b in t.as_bytes() {
@@ -383,6 +401,12 @@ fn left_right(c: &mut Ctx, a: &[Expr], left: bool) -> Value {
         };
         if n < 0.0 {
             return err(CellError::Value);
+        }
+        // A character outside the BMP is one in a workbook of the newer version (K0121 D01: Excel 365's `LEFT` and `RIGHT` of an IVS, a flag, a family).
+        if c.book.compatibility_version() >= 2 {
+            let chars: Vec<char> = t.chars().collect();
+            let n = (n as usize).min(chars.len());
+            return Value::Text(if left { chars[..n].iter().collect() } else { chars[chars.len() - n..].iter().collect() });
         }
         let u = utf16(&t);
         let n = (n as usize).min(u.len());
@@ -767,8 +791,11 @@ fn code_of(ch: char) -> Option<u32> {
         _ => {
             let mut buf = [0u8; 4];
             let s = ch.encode_utf8(&mut buf);
-            let (bytes, _, _) = encoding_rs::SHIFT_JIS.encode(s);
-            if bytes.len() == 1 {
+            let (bytes, _, had_errors) = encoding_rs::SHIFT_JIS.encode(s);
+            if had_errors {
+                // No code in the code page: Excel's `CODE` gives that of `?` (K0121 D01).
+                Some(b'?' as u32)
+            } else if bytes.len() == 1 {
                 Some(bytes[0] as u32)
             } else if bytes.len() == 2 {
                 let s1 = bytes[0];
@@ -808,6 +835,7 @@ pub(super) const KANA: &[(char, &str)] = &[
 ];
 
 /// ASC: full-width ASCII, space, yen and katakana to half-width (also used by the list validation's tolerant match).
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn to_half_width(t: &str) -> String {
     let mut out = String::with_capacity(t.len());
     for ch in t.chars() {
@@ -827,6 +855,7 @@ pub fn to_half_width(t: &str) -> String {
     out
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn to_full_width(t: &str) -> String {
     let chars: Vec<char> = t.chars().collect();
     let mut out = String::with_capacity(t.len() * 3);
@@ -857,6 +886,17 @@ fn to_full_width(t: &str) -> String {
     out
 }
 
+/// A number in ASCII (`12`, `-1.5`, `1e3`): not `inf`, `nan` or anything Rust's parser takes that Excel does not, and in the range Excel takes (a result past about 1E+308, or a
+/// non-zero number that underflows to zero, is no number).
+fn strict_number(text: &str) -> Option<f64> {
+    if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit() || matches!(b, b'.' | b'e' | b'E' | b'+' | b'-')) {
+        return None;
+    }
+    let n: f64 = text.parse().ok()?;
+    let nonzero = text.split(['e', 'E']).next().is_some_and(|m| m.bytes().any(|b| (b'1'..=b'9').contains(&b)));
+    (n.is_finite() && n.abs() <= 9.99999999999999e307 && !(n == 0.0 && nonzero)).then_some(n)
+}
+
 fn numbervalue(c: &mut Ctx, a: &[Expr]) -> Value {
     let (dec_given, group_given) = (a.len() > 1, a.len() > 2);
     c.map_args(a, |_, v| {
@@ -870,7 +910,7 @@ fn numbervalue(c: &mut Ctx, a: &[Expr]) -> Value {
                 Err(e) => return err(e),
             }
         } else {
-            ".".to_string()
+            crate::region::current().decimal.to_string()
         };
         let group_str = if group_given {
             match to_text(&v[2]) {
@@ -878,7 +918,9 @@ fn numbervalue(c: &mut Ctx, a: &[Expr]) -> Value {
                 Err(e) => return err(e),
             }
         } else {
-            ",".to_string()
+            // (A space as the thousands separator is taken out with every other space below.)
+            let region = crate::region::current();
+            if region.thousands.is_whitespace() { " ".to_string() } else { region.thousands.to_string() }
         };
         if (dec_given && dec_str.is_empty()) || (group_given && group_str.is_empty()) {
             return err(CellError::Value);
@@ -888,7 +930,9 @@ fn numbervalue(c: &mut Ctx, a: &[Expr]) -> Value {
         if dec == group || dec.is_ascii_digit() || group.is_ascii_digit() {
             return err(CellError::Value);
         }
-        let mut s: String = t.chars().filter(|ch| !ch.is_whitespace()).collect();
+        // Spaces are ignored, even in the middle (a no-break space is not a space: `1 U+00A0 234` is an error), and the digits of other scripts are digits.
+        let t = crate::eval::convert::native_digits_to_ascii(&t);
+        let mut s: String = t.chars().filter(|ch| *ch != ' ').collect();
         if s.is_empty() {
             return number(0.0);
         }
@@ -899,10 +943,10 @@ fn numbervalue(c: &mut Ctx, a: &[Expr]) -> Value {
         }
         let Some(first_dec) = s.find(dec) else {
             let cleaned: String = s.chars().filter(|ch| *ch != group).collect();
-            return match cleaned.parse::<f64>() {
-                Ok(n) => number(n / 100f64.powi(percent)),
+            return match strict_number(&cleaned) {
+                Some(n) => number(n / 100f64.powi(percent)),
                 // Dates and times read as VALUE reads them.
-                Err(_) => crate::eval::parse_number_text(&cleaned, false).map_or(err(CellError::Value), number),
+                None => crate::eval::parse_number_text(&cleaned, false).map_or(err(CellError::Value), number),
             };
         };
         let (int, frac) = s.split_at(first_dec);
@@ -911,9 +955,9 @@ fn numbervalue(c: &mut Ctx, a: &[Expr]) -> Value {
             return err(CellError::Value);
         }
         let int: String = int.chars().filter(|ch| *ch != group).collect();
-        match format!("{int}.{frac}").parse::<f64>() {
-            Ok(n) => number(n / 100f64.powi(percent)),
-            Err(_) => err(CellError::Value),
+        match strict_number(&format!("{int}.{frac}")) {
+            Some(n) => number(n / 100f64.powi(percent)),
+            None => err(CellError::Value),
         }
     })
 }
@@ -1144,6 +1188,7 @@ fn text_before_after(c: &mut Ctx, a: &[Expr], before: bool) -> Value {
     Value::Text(if before { text[..s].to_string() } else { text[e..].to_string() })
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn textsplit(c: &mut Ctx, a: &[Expr]) -> Value {
     let text = match super::arg_text(c, a, 0) {
         Ok(t) => t,

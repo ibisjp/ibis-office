@@ -28,10 +28,16 @@ actions!(
         StartNewWorkbook,
         /// The start window's ファイル > 新しいプレゼンテーション (⌘P, only in the start window).
         StartNewPresentation,
+        /// Android's Back (K0133 item 12; the key `androidback` that `gpui-android` sends for it): one press closes the topmost thing or leaves (`BaseEditor::handle_back`).
+        AndroidBack,
+        /// The start window's ファイル > 新しい図面 (K0133 item 4: no key; the macOS app menu has it too): a new, empty drawing.
+        StartNewDrawing,
         /// Minimize the window (ウィンドウ > しまう, ⌘M).
         MinimizeWindow,
         /// Look for a newer version (ヘルプ > 更新の確認…).
         CheckForUpdates,
+        /// Show the update's log in a window (ヘルプ > 更新ログを表示, K0125).
+        ShowUpdateLog,
         /// Hide the app (ibisOffice > ibisOffice を隠す, ⌘H).
         HideApp,
         /// Open the start window (ファイル > スタートウィンドウ).

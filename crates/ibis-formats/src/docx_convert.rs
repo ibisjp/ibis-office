@@ -70,6 +70,37 @@ impl DocxConvertFormat {
         path.extension().and_then(|e| e.to_str()).and_then(Self::from_extension)
     }
 
+    /// The format a file is read as, when its name says `self` and its content is `bytes`: the content wins where the two are not the same kind of container (Office does as much: a
+    /// `.doc` that is a package of the newer format opens as it is). `None`: the content is a package the format readers by content take (a docx, an xlsx, a pptx), not a conversion.
+    pub fn by_content(self, bytes: &[u8]) -> Option<Self> {
+        let is_zip = bytes.starts_with(b"PK");
+        let is_cfb = cfb::is_cfb(bytes);
+        let is_rtf = bytes.starts_with(b"{\\rtf");
+        match self {
+            Self::Doc | Self::Rtf => {
+                if is_cfb {
+                    Some(Self::Doc)
+                } else if is_rtf {
+                    Some(Self::Rtf)
+                } else if is_zip {
+                    None
+                } else {
+                    Some(self)
+                }
+            }
+            Self::Odt => {
+                if is_zip {
+                    Some(Self::Odt)
+                } else if is_cfb {
+                    Some(Self::Doc)
+                } else {
+                    Some(self)
+                }
+            }
+            other => Some(other),
+        }
+    }
+
     pub fn sniff(bytes: &[u8]) -> Option<Self> {
         if bytes.starts_with(b"%PDF") {
             Some(Self::Pdf)
@@ -101,6 +132,7 @@ pub fn xml_escape(s: &str) -> String {
 }
 
 fn xml_unescape(s: &str) -> String {
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = String::with_capacity(s.len());
     let bytes = s.as_bytes();
     let mut i = 0;
@@ -203,6 +235,17 @@ pub struct ConvRun {
     pub link_url: Option<String>,
     pub is_tab: bool,
     pub is_line_break: bool,
+    /// An inline picture (its media and the size it is shown at); the run has no text.
+    pub picture: Option<ConvPicture>,
+}
+
+/// An inline picture of a document, for the formats that write a picture beside the text (`.odt`).
+#[derive(Clone, Copy, Debug)]
+#[doc(hidden)]
+pub struct ConvPicture {
+    pub media: ibis_doc_model::MediaId,
+    pub width_emu: i64,
+    pub height_emu: i64,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -379,16 +422,15 @@ pub fn build_docx_from_blocks(blocks: &[ConvBlock], title: Option<&str>) -> Resu
     }
     doc_rels.push_str("</Relationships>");
 
-    let styles_xml = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    // Headings 1 to 6 as Word defines them (the data of K0144, `builtin_styles`): what the converted formats have for the headings they keep (`\s1`.. `\s6`, `h1`.. `h6`), no value written here.
+    let headings: String = (1..=6).filter_map(|n| crate::builtin_styles::xml_of(&format!("Heading{n}"))).collect();
+    let styles_xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
 <w:docDefaults>
 <w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:eastAsia="Yu Gothic" w:hAnsi="Calibri"/><w:sz w:val="21"/></w:rPr></w:rPrDefault>
 </w:docDefaults>
 <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
-<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="32"/></w:rPr></w:style>
-<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:pPr><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/></w:rPr></w:style>
-<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:pPr><w:outlineLvl w:val="2"/></w:pPr><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:style>
-</w:styles>"#;
+{headings}</w:styles>"#);
 
     let title_str = xml_escape(title.unwrap_or(""));
     let core_xml = format!(
@@ -962,6 +1004,16 @@ pub fn doc_flow_to_conv_blocks(doc: &FlowDocument) -> Vec<ConvBlock> {
                     is_line_break: true,
                     ..Default::default()
                 }),
+                FlowRunKind::Picture { media, size, .. } => runs.push(ConvRun {
+                    picture: Some(ConvPicture { media: *media, width_emu: size.width, height_emu: size.height }),
+                    ..Default::default()
+                }),
+                // A picture that is a shape (floating, anchored): kept as a picture (its place on the page is not).
+                FlowRunKind::Shape(shape) if matches!(shape.kind, ibis_doc_model::ShapeKind::Picture(_)) => {
+                    if let ibis_doc_model::ShapeKind::Picture(p) = &shape.kind {
+                        runs.push(ConvRun { picture: Some(ConvPicture { media: p.media, width_emu: shape.frame.width, height_emu: shape.frame.height }), ..Default::default() });
+                    }
+                }
                 _ => {
                     let txt = run_visible_text(r);
                     if !txt.is_empty() {
@@ -1053,6 +1105,7 @@ pub fn export_doc(doc: &FlowDocument) -> Result<Vec<u8>, Error> {
     let fc_min: u32 = 0x0400;
     let ccp_text: u32 = text_stream_chars.len() as u32;
     let fc_mac: u32 = fc_min + ccp_text * 2;
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut word_doc = vec![0u8; fc_min as usize];
     // wIdent = 0xA5EC (MS-DOC FibBase magic)
     word_doc[0..2].copy_from_slice(&0xA5ECu16.to_le_bytes());
@@ -1075,6 +1128,7 @@ pub fn export_doc(doc: &FlowDocument) -> Result<Vec<u8>, Error> {
     }
 
     let rtf_bytes = export_rtf(doc).into_bytes();
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let table_stream = vec![0u8; 64];
 
     let items = vec![
@@ -1230,6 +1284,7 @@ fn doc_text_from_pieces(data: &[u8], wd: &[u8]) -> Option<String> {
 /// The text of a Word file without its field codes: a field is 0x13, its instruction, 0x14, its result and 0x15 (the
 /// instruction is dropped, the result kept; a field with no result goes whole). Fields may nest.
 fn strip_doc_fields(text: &str) -> String {
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = String::with_capacity(text.len());
     // For each open field, whether its instruction is still being read.
     let mut open: Vec<bool> = Vec::new();
@@ -1566,6 +1621,7 @@ fn shape_alt(shape: &ibis_doc_model::Shape, members: &[ibis_doc_model::Shape]) -
 
 fn base64_text(data: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
     for c in data.chunks(3) {
         let n = (u32::from(c[0]) << 16) | (u32::from(*c.get(1).unwrap_or(&0)) << 8) | u32::from(*c.get(2).unwrap_or(&0));

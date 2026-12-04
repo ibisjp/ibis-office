@@ -5,7 +5,7 @@
 //!
 //! Which menus a screen has, and which commands (`commands.rs`) each shows, in order, with the separators and
 //! submenus, is the tables of `menu_layout_data.rs` (made from the appendix A of the redesign by
-//! `scripts/gen-menu-layout.py`). [`SlideEditor::menu_bar_menus`] puts the commands of the open document into the layout.
+//! `scripts/gen-menu-layout.py`). [`BaseEditor::menu_bar_menus`] puts the commands of the open document into the layout.
 //! A command the layout names that the open document does not have (a stage that is not made yet, or a command
 //! of another selection) is left out; a command the layout does not name stays reachable by the menu search.
 use std::collections::HashSet;
@@ -14,7 +14,7 @@ use ibis_formats::Kind;
 
 use crate::chrome::{prune_entries, MenuEntry, MenuId, MenuItem, Menus, Submenu};
 use crate::commands::CommandRegistry;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::i18n;
 use crate::menu_context::{visible_contexts, ContextMenu, ObjectKind};
 
@@ -180,6 +180,10 @@ pub(crate) const DOC_BODY_POPUP_TABLE: &[LayoutItem] = &[
         LayoutItem::Cmd("docx.table.autofit"),
     ] },
     LayoutItem::Cmd("docx.table.select"),
+    // #355: 表のサイズ… (Word: 表のプロパティ): the panel of the column width and the row height.
+    LayoutItem::Cmd("docx.table.size"),
+    // #355 R14: グリッド線の表示 (Word: 表のレイアウト > グリッド線の表示).
+    LayoutItem::Cmd("docx.table.gridlines"),
 ];
 
 /// Added to [`DOC_BODY_POPUP`] when a picture is selected.
@@ -220,6 +224,7 @@ pub fn layout(kind: Kind) -> &'static [MenuSpec] {
 const ALLOWED_TWICE: &[&str] = &["file.recent.item", "pptx.animation.preview", "pptx.animation.options", "docx.page-break", "docx.cross-reference", "docx.quick-parts.prop.comments", "insert.comment", "xlsx.protect-sheet"];
 
 /// The ids the layout names (so that a submenu taken over whole does not also show them where it is not named).
+// limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
 fn named_ids(items: &[LayoutItem], out: &mut HashSet<&'static str>) {
     for item in items {
         match item {
@@ -248,6 +253,7 @@ fn named_ids_of_screen(kind: Kind, specs: &[MenuSpec]) -> HashSet<&'static str> 
     named
 }
 
+// limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
 fn entry_ids(entries: &[MenuEntry], out: &mut HashSet<&'static str>) {
     for entry in entries {
         match entry {
@@ -277,6 +283,7 @@ struct Resolver<'a> {
 
 impl Resolver<'_> {
     /// `entry` with the items that are already placed (or that the layout names elsewhere, when `skip_named`) left out.
+    // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
     fn take(&mut self, entry: &MenuEntry, skip_named: bool, own: &HashSet<&'static str>) -> Option<MenuEntry> {
         match entry {
             MenuEntry::Item(item) => {
@@ -314,6 +321,7 @@ impl Resolver<'_> {
         }
     }
 
+    // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
     fn resolve(&mut self, items: &[LayoutItem]) -> Vec<MenuEntry> {
         let mut out = Vec::new();
         for item in items {
@@ -465,7 +473,7 @@ impl MenuId {
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The menus of the menu bar: the layout of the screen with the commands of the open document in it (empty
     /// submenus and menus are left out). `menus()` still has all the commands (shortcuts and the menu search use it).
     pub fn menu_bar_menus(&self) -> Menus {
@@ -523,6 +531,17 @@ impl SlideEditor {
             .iter()
             .find(|d| d.id == "sidebar.ink")
             .and_then(|d| d.menu_item(self, &state, &reg).handler);
+        if let Some(handler) = handler {
+            handler(self, window, cx);
+        }
+    }
+
+    /// Choose the row `id` of Window > Sidebar as its menu item does (for the scenarios).
+    #[cfg(any(test, feature = "scenarios"))]
+    pub fn open_sidebar_row_for_scenarios(&mut self, id: &str, window: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<Self>) {
+        let (_, reg) = self.build_bar();
+        let state = self.context_state();
+        let handler = crate::sidebars::of(self.kind()).iter().find(|d| d.id == id).and_then(|d| d.menu_item(self, &state, &reg).handler);
         if let Some(handler) = handler {
             handler(self, window, cx);
         }
@@ -599,6 +618,7 @@ fn menu_entries(resolver: &mut Resolver, spec: &MenuSpec) -> Vec<MenuEntry> {
 /// Where each command is in the menu bar, as the words the menu search shows beside it: 「校閲 ▸ 検索と置換」 (the menu, then
 /// the submenus). A command of a submenu is under the submenus' names; one directly in a menu is under the menu's.
 /// `words` gets the words a line shows when they are not its command's own (`LayoutItem::CmdAs`), so that the search finds it by them too.
+// limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
 fn locate(
     entries: &[MenuEntry],
     path: &str,
@@ -620,7 +640,7 @@ fn locate(
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// What the menu search lists: every command of the table (the ones the menu bar shows, the context menus' that
     /// are showing now, the Home commands of the toolbar and whatever else the layout does not show), and the sidebars, each with where it is
     /// (`MenuItem::note`) so that a command that left the menus (bold, line spacing) is found and says where it lives now. Sorted by name.

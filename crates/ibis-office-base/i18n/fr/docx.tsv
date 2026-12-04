@@ -1,0 +1,2417 @@
+# ibisOffice UI text (French) : docx. clé<TAB>texte (shell/i18n.rs).
+docx.cell.border.none	Aucune bordure
+docx.cell.diagonal.down	Bordure diagonale des cellules sélectionnées ↘
+docx.cell.diagonal.up	Bordure diagonale des cellules sélectionnées ↗
+docx.cell.border-edge	Appliquer la bordure aux contours des cellules sélectionnées
+docx.cell.border.types	Bordures des cellules sélectionnées
+docx.cell.border.width	Épaisseur de trait des cellules sélectionnées
+docx.cell.border.color	Couleur de trait des cellules sélectionnées
+docx.paragraph.fill.none	Aucun
+docx.paragraph.border.none	Aucun
+docx.paragraph.border-edge	Appliquer la bordure aux contours
+docx.paragraph.fill	Trame de paragraphe
+docx.paragraph.border	Style de bordure
+docx.paragraph.border-width	Épaisseur de bordure
+docx.paragraph.border-color	Couleur de bordure
+docx.style.modify	Modifier le style…
+docx.font.custom	Polices latines, asiatiques et à script complexe…
+docx.font.cs	Police à script complexe
+docx.color.custom	Autres couleurs…
+docx.highlight-none	Aucune
+docx.paragraph.details	Détails du paragraphe…
+docx.spacing.before-add	Ajouter un espace avant le paragraphe (12 pt)
+docx.spacing.after-remove	Supprimer l'espace après le paragraphe
+docx.spacing.contextual	Ne pas ajouter d'espace entre les paragraphes de même style
+docx.fill.none	Aucun
+docx.cell.valign-top	Aligner en haut
+docx.cell.valign-center	Centrer verticalement
+docx.cell.valign-bottom	Aligner en bas
+docx.format-brush.apply	Appliquer la mise en forme copiée
+docx.format-brush.lock	Reproduire la mise en forme en continu
+docx.format-brush.cancel	Annuler la reproduction de la mise en forme
+docx.picture.size	Taille de l'image…
+docx.picture.alt-text	Texte de remplacement…
+docx.picture.alt-text.heading	Texte de remplacement
+docx.picture.alt-text.hint	Saisissez un texte de remplacement décrivant cette image.
+docx.picture.alt-text.title	Titre
+docx.picture.alt-text.desc	Description
+docx.picture.alt-text.apply	Appliquer le texte de remplacement
+docx.picture.decorative	Marquer comme décorative
+docx.picture.decorative.hint	Les images décoratives sont purement visuelles et seront ignorées par les lecteurs d'écran.
+docx.picture.replace	Changer l'image…
+docx.picture.ratio	Verrouiller les proportions
+docx.underline.none	Aucun
+docx.underline.auto	Automatique
+docx.underline.custom	Autres couleurs…
+docx.text.strike	Barré
+docx.text.double-strike	Double barré
+docx.text.caps	Tout en majuscules
+docx.text.small-caps	Petites majuscules
+docx.text.hidden	Masqué
+docx.format.hidden	Masqué
+docx.text.outline	Contour
+docx.text.shadow	Ombré
+docx.text.emboss	En relief
+docx.text.imprint	Incrusté
+docx.text.baseline	Ligne de base
+docx.text.border	Bordure de caractère
+docx.text.shading	Trame de caractère
+docx.text.case	Modifier la casse
+docx.text.case.sentence	Phrase
+docx.text.case.lower	minuscules
+docx.text.case.upper	MAJUSCULES
+docx.text.case.title	Mettre en majuscule la première lettre de chaque mot
+docx.text.case.toggle	iNVERSER LA CASSE
+docx.text.case.half-width	Demi-chasse
+docx.text.case.full-width	Pleine chasse
+docx.text.case.katakana	Katakana
+docx.text.case.hiragana	Hiragana
+docx.text.enclose.none	(Aucun)
+docx.paragraph.details#2	Détails…
+docx.table-of-contents.update-menu	Mettre à jour la table des matières
+docx.table-of-contents.update-dialog	Mettre à jour la table des matières…
+docx.table-of-contents.update-dialog.title	Mettre à jour la table des matières
+docx.table-of-contents.update-dialog.prompt	Word met à jour la table des matières. Sélectionnez l'une des options suivantes
+docx.table-of-contents.update-page-numbers-only	Mettre à jour les numéros de page uniquement
+docx.table-of-contents.update-entire-table	Mettre à jour toute la table
+docx.table-of-contents.update-ok	OK
+docx.table-of-contents.update-cancel	Annuler
+docx.table-of-figures	Table des illustrations
+docx.table-of-figures.figure	Table des illustrations (figures)
+docx.table-of-figures.table	Table des illustrations (tableaux)
+docx.table-of-figures.equation	Table des illustrations (équations)
+docx.cross-reference.none	Aucune légende trouvée
+docx.caption.figure	Légende (figure)
+docx.caption.table	Légende (tableau)
+docx.caption.equation	Légende (équation)
+docx.caption.insert	Insérer une légende…
+docx.fields.insert	Champ…
+docx.fields.edit	Modifier le champ…
+docx.fields.update	Mettre à jour les champs
+docx.fields.unlink	Supprimer le lien des champs
+docx.fields.toggle	Afficher les codes de champ
+docx.fields.toggle-all	Afficher tous les codes de champ
+docx.fields.lock	Verrouiller le champ
+docx.fields.unlock	Déverrouiller le champ
+docx.footnote	Insérer une note de bas de page
+docx.endnote	Note de fin
+docx.notes.to-endnotes	Convertir les notes de bas de page en notes de fin
+docx.notes.to-footnotes	Convertir les notes de fin en notes de bas de page
+docx.date.update	Mettre à jour automatiquement
+docx.track.record	Suivi des modifications
+docx.compare	Comparer les documents…
+docx.compare.new-doc	Comparer dans un nouveau document…
+docx.compare.result-title	Résultat de la comparaison
+docx.combine	Fusionner les documents…
+docx.compare.format	Comparer : vérifier les modifications de mise en forme
+docx.compare.case	Comparer : vérifier les modifications de casse
+docx.compare.white-space	Comparer : vérifier les modifications des espaces
+docx.compare.tables	Comparer : vérifier les tableaux
+docx.compare.headers	Comparer : vérifier les en-têtes et pieds de page
+docx.compare.footnotes	Comparer : vérifier les notes de bas de page et de fin
+docx.compare.comments	Comparer : vérifier les commentaires
+docx.compare.fields	Comparer : vérifier les champs
+docx.track.lock	Verrouiller le suivi
+docx.track.display	Affichage pour la révision
+docx.track.display.simple	Balisage simple
+docx.track.display.all	Tous les balisages
+docx.track.display.none	Aucun balisage
+docx.track.display.original	Original
+docx.track.show	Afficher le balisage (désactivé : document final)
+docx.track.accept	Accepter la modification sélectionnée
+docx.track.reject	Refuser la modification sélectionnée
+docx.track.accept-shown	Accepter toutes les modifications affichées
+docx.track.reject-shown	Refuser toutes les modifications affichées
+docx.track.accept-all	Accepter toutes les modifications
+docx.track.reject-all	Refuser toutes les modifications
+docx.track.accept-all-stop	Accepter toutes les modifications et arrêter le suivi
+docx.track.reject-all-stop	Refuser toutes les modifications et arrêter le suivi
+docx.track.reviewers	Personnes spécifiques
+docx.track.reviewers.all	Tous les relecteurs
+docx.comments.show	Afficher les commentaires
+docx.section-next	Saut de section (page suivante)
+docx.section-continuous	Saut de section (continu)
+docx.section-odd	Saut de section (page impaire)
+docx.section-even	Saut de section (page paire)
+docx.picture.file	À partir d'un fichier…
+docx.cell.merge-right	Fusionner avec la cellule de droite
+docx.cell.split-grid	Diviser les cellules selon la grille des colonnes
+docx.table.repeat-header	Répéter les lignes d'en-tête
+docx.table.cant-split	Ne pas autoriser la ligne à se répartir sur plusieurs pages
+docx.table.size	Largeur de colonne et hauteur de ligne…
+docx.table.gridlines	Afficher le quadrillage du tableau
+docx.heading-numbers	Numéroter les titres (1 / 1.1 / 1.1.1)
+docx.page.direction.horizontal	Horizontal
+docx.page.direction.vertical	Vertical
+docx.page.portrait	Portrait
+docx.page.landscape	Paysage
+docx.page.letter	Lettre
+docx.page.margins-normal	Marges : normales
+docx.page.margins-narrow	Marges : étroites
+docx.page.margins-wide	Marges : larges
+docx.page.color	Couleur de page
+docx.page.color.none	Aucune couleur
+docx.page.multiple-pages	Pages multiples
+docx.page.multiple-pages.normal	Normal
+docx.page.multiple-pages.mirror-margins	Marges en miroir
+docx.page.multiple-pages.book-fold	Pliage de livre
+docx.page.multiple-pages.reverse-book-fold	Pliage de livre inversé
+docx.page.multiple-pages.two-on-one	2 pages par feuille
+docx.page.book-fold-sheets	Feuilles par cahier
+docx.page.book-fold-sheets.all	Toutes
+docx.help-panels.book-fold-sheets-hint	(0 ou vide pour toutes)
+docx.columns	Colonnes
+docx.columns.1	Une
+docx.columns.2	Deux
+docx.columns.3	Trois
+docx.columns.separator	Ligne entre les colonnes
+docx.section.title-page	Première page différente
+docx.section.even-odd	Pages paires et impaires différentes
+docx.section.show-document-text	Afficher le texte du document
+docx.section.restart	Recommencer la numérotation des pages à 1
+docx.section.start-page	Numéro de la première page
+docx.section.page-start-continue	Continuer à partir de la section précédente
+docx.section.page-start-1	Commencer à : 1
+docx.section.page-start-2	Commencer à : 2
+docx.section.page-start-3	Commencer à : 3
+docx.section.page-start-5	Commencer à : 5
+docx.section.page-start-10	Commencer à : 10
+docx.section.page-start-custom	Spécifier dans la mise en page…
+docx.underline.types	Style de soulignement
+docx.underline.colors	Couleur de soulignement
+docx.text.scale_menu	Mise à l'échelle des caractères
+docx.text.spacing_menu	Espacement des caractères
+docx.text.kern_menu	Crénage
+docx.text.opentype	Fonctionnalités OpenType
+docx.text.opentype.ligatures	Ligatures
+docx.text.opentype.ligatures.none	Aucune
+docx.text.opentype.ligatures.standard	Standard uniquement
+docx.text.opentype.ligatures.standard-contextual	Standard et contextuelles
+docx.text.opentype.ligatures.historical-discretional	Historiques et discrétionnaires
+docx.text.opentype.ligatures.all	Toutes
+docx.text.opentype.num-spacing	Espacement des chiffres
+docx.text.opentype.num-spacing.default	Par défaut
+docx.text.opentype.num-spacing.proportional	Proportionnel
+docx.text.opentype.num-spacing.tabular	Tabulaire
+docx.text.opentype.num-form	Formes des chiffres
+docx.text.opentype.num-form.default	Par défaut
+docx.text.opentype.num-form.lining	Lignes
+docx.text.opentype.num-form.old-style	Elzévirien
+docx.text.opentype.cntxt-alts	Utiliser les variantes contextuelles
+docx.table-of-contents.levels	Niveaux affichés dans la table des matières
+docx.cross-reference	Renvoi
+docx.cross-reference.dialog	Renvoi…
+docx.cross-reference.title	Renvoi
+docx.cross-reference.type	Type de renvoi
+docx.cross-reference.type.heading	Titre
+docx.cross-reference.type.bookmark	Signet
+docx.cross-reference.type.footnote	Note de bas de page
+docx.cross-reference.type.endnote	Note de fin
+docx.cross-reference.type.caption	Figure/Tableau
+docx.cross-reference.kind	Insérer un renvoi vers
+docx.cross-reference.kind.text	Texte
+docx.cross-reference.kind.page	Numéro de page
+docx.cross-reference.kind.paragraph	Numéro de paragraphe
+docx.cross-reference.kind.note	Numéro de note
+docx.cross-reference.kind.label_number	Uniquement l'étiquette et le numéro
+docx.cross-reference.kind.entire_caption	Légende entière
+docx.cross-reference.kind.caption_text	Uniquement le texte de la légende
+docx.cross-reference.kind.relative	Position relative
+docx.cross-reference.hyperlink	Insérer comme lien hypertexte
+docx.cross-reference.insert	Insérer
+docx.cross-reference.close	Fermer
+docx.cross-reference.empty	(Aucun élément référençable trouvé)
+docx.cross-reference.inserted	Renvoi inséré.
+docx.date	Date et heure
+docx.track	Suivi des modifications
+docx.table	Tableau
+docx.list.start	Commencer à
+docx.list	Recommencer la numérotation
+docx.paragraph.pagination	Sauts de ligne et de page
+docx.paragraph.suppress-auto-hyphens	Ne pas traduire par des traits d'union
+docx.paragraph.overflow-punct	Ponctuation en suspension
+docx.paragraph.auto-space-de	Ajuster automatiquement l'espace entre le texte asiatique et le texte latin
+docx.paragraph.auto-space-dn	Ajuster automatiquement l'espace entre le texte asiatique et les chiffres
+docx.paragraph.kinsoku	Utiliser les règles asiatiques pour le premier et le dernier caractère
+docx.paragraph.word-wrap	Autoriser le texte latin à se couper au milieu d'un mot
+docx.paragraph.bidi	Sens du texte de droite à gauche
+docx.paragraph.snap-to-grid	Aligner sur la grille
+docx.page	Mise en page
+docx.line-numbers	Numéros de ligne
+docx.line-numbers.none	Aucun
+docx.line-numbers.continuous	Continus
+docx.line-numbers.restart-page	Recommencer à chaque page
+docx.line-numbers.restart-section	Recommencer à chaque section
+docx.context.font	Police…
+docx.context.paragraph	Paragraphe…
+docx.line-numbers.count-by	Compter par
+docx.line-numbers.every-1	Chaque ligne
+docx.line-numbers.every-5	Toutes les 5 lignes
+docx.line-numbers.every-10	Toutes les 10 lignes
+docx.line-numbers.distance	Distance du texte
+docx.line-numbers.distance-auto	Automatique
+docx.line-numbers.distance-5	5 mm
+docx.line-numbers.distance-10	10 mm
+docx.section	Section
+docx.print-layout	Mise en page
+docx.view.read-mode	Mode lecture
+docx.view.web-layout	Page Web
+docx.view.outline	Plan
+docx.view.draft	Brouillon
+docx.view.focus	Mode Focus
+docx.ruler	Règle
+docx.vertical-ruler	Règle verticale
+docx.ruler-unit	Unités de la règle
+docx.ruler-unit.cm	Centimètres (cm)
+docx.ruler-unit.mm	Millimètres (mm)
+docx.ruler-unit.inch	Pouces (po)
+docx.ruler-unit.point	Points (pt)
+docx.ruler-unit.pica	Picas (pica)
+docx.gridlines	Quadrillage
+docx.formatting-marks	Afficher les marques de mise en forme
+docx.white-space	Espace blanc entre les pages
+docx.page-movement	Déplacement entre les pages
+docx.page-movement.vertical	Vertical
+docx.page-movement.side-to-side	Côte à côte
+docx.view.marks-options	Options des marques de mise en forme
+docx.view.marks.spaces	Espaces
+docx.view.marks.tabs	Caractères de tabulation
+docx.view.marks.paragraph	Marques de paragraphe
+docx.view.marks.line-breaks	Sauts de ligne
+docx.view.marks.hidden	Texte masqué
+docx.page-break	Saut de page
+docx.column-break	Saut de colonne
+docx.header-footer	En-tête et pied de page
+docx.page-number	Numéro de page
+docx.page-number.position	Position du numéro de page
+docx.page-number.bottom	Bas de page (pied de page)
+docx.page-number.bottom-left	Gauche
+docx.page-number.bottom-center	Centré
+docx.page-number.bottom-right	Droite
+docx.page-number.top	Haut de page (en-tête)
+docx.page-number.top-left	Gauche
+docx.page-number.top-center	Centré
+docx.page-number.top-right	Droite
+docx.page-number.current	Position actuelle
+docx.table-of-contents	Table des matières
+docx.cell-borders.all-borders	Toutes les bordures
+docx.color-panel.check-6-digit-rgb-value	Vérifiez la valeur RVB à 6 chiffres (par ex. 2A7FC1) et la sélection du texte.
+docx.color-panel.rgb-6-digit-hex	RVB (hexadécimal à 6 chiffres)
+docx.editing.replacing-deleting-across-multiple	Le remplacement ou la suppression sur plusieurs paragraphes avec le suivi des modifications n'est pas pris en charge. Modifiez un paragraphe à la fois.
+docx.editing.select-changes-accept-reject	Sélectionnez les modifications à accepter ou à refuser dans le même corps de texte, en-tête ou note de bas de page.
+docx.find.replacing-across-multiple	Le remplacement sur plusieurs paragraphes n'est pas pris en charge lorsque le suivi des modifications est activé.
+docx.find.search-results-have-changed-check	Les résultats de la recherche ont changé. Vérifiez les éléments à remplacer.
+docx.find.not-found	Introuvable
+docx.find.find-whole-words-only	Rechercher uniquement les mots entiers
+docx.find.use-wildcards	Utiliser les caractères génériques
+docx.font-panel.check-font-name-selection-if	Vérifiez le nom de police et la sélection. Si le document a changé, rouvrez les paramètres.
+docx.font-panel.blank-means-not-specified-mixed	Vide signifie non spécifié ou mixte. Seuls les noms de police modifiés sont appliqués.
+docx.font-panel.latin-font	Police latine
+docx.font-panel.east-asian-font	Police asiatique
+docx.font-panel.complex-script-font	Police à script complexe
+docx.link-panel.https-start-bookmark	https://… (commencez par # pour un signet)
+docx.mod.page	Page
+docx.mod.zoom-page-width	Zoom sur la largeur de la page
+docx.misc.outline	Plan
+docx.paragraph-decorations.single	Simple
+docx.chrome.triple	Triple
+docx.paragraph-decorations.fine-dashed	Pointillés fins
+docx.paragraph-decorations.dash-dot-stroked	Tiret-point
+docx.paragraph-decorations.thin-thick-narrow-gap	Fin-épais (espace étroit)
+docx.paragraph-decorations.thick-thin-narrow-gap	Épais-fin (espace étroit)
+docx.paragraph-decorations.thin-thick-thin-narrow-gap	Fin-épais-fin (espace étroit)
+docx.paragraph-decorations.thin-thick-medium-gap	Fin-épais (espace moyen)
+docx.paragraph-decorations.thick-thin-medium-gap	Épais-fin (espace moyen)
+docx.paragraph-decorations.thin-thick-thin-medium-gap	Fin-épais-fin (espace moyen)
+docx.paragraph-decorations.thin-thick-wide-gap	Fin-épais (espace large)
+docx.paragraph-decorations.thick-thin-wide-gap	Épais-fin (espace large)
+docx.paragraph-decorations.thin-thick-thin-wide-gap	Fin-épais-fin (espace large)
+docx.paragraph-decorations.double-wave	Double vague
+docx.paragraph-decorations.emboss	En relief
+docx.paragraph-decorations.engrave	Incrusté
+docx.paragraph-decorations.outset	Encadré en relief
+docx.paragraph-decorations.inset	Encadré incrusté
+docx.paragraph-decorations.light-red	Rouge clair
+docx.paragraph-panel.document-has-changed-reopen	Le document a changé. Rouvrez les paramètres du paragraphe.
+docx.paragraph-panel.check-numbers-paragraph-selection	Vérifiez les nombres, la sélection du paragraphe et le type d'interligne.
+docx.paragraph-panel.spacing-indent-unit-pt-use	Unité d'espacement et de retrait : pt. Utilisez une valeur négative pour une première ligne en retrait négatif.
+docx.paragraph-panel.before	Avant
+docx.paragraph-panel.after	Après
+docx.paragraph-panel.left-indent	Retrait à gauche
+docx.paragraph-panel.right-indent	Retrait à droite
+docx.paragraph-panel.first-line	Première ligne
+docx.paragraph-panel.line-spacing-mixed	Interligne (mixte)
+docx.paragraph-panel.line-spacing-multiple	Interligne
+docx.paragraph-panel.line-spacing-pt	Interligne
+docx.paragraph-panel.line-spacing-multiple-unit	×
+docx.paragraph-panel.blank-means-mixed-only-changed	Vide signifie mixte. Seuls les éléments modifiés sont appliqués.
+docx.picture-panel.check-picture-selection-value	Vérifiez la sélection de l'image et une valeur comprise entre 0,01 et 1584 pt. Les proportions étant verrouillées, modifiez la largeur ou la hauteur.
+docx.picture-panel.width-pt	Largeur
+docx.picture-panel.height-pt	Hauteur
+docx.picture-panel.lock-aspect-ratio	Verrouiller les proportions
+docx.picture-panel.picture-size	Taille de l'image
+docx.common.color	Couleur
+docx.common.italic	Italique
+docx.style-panel.justify	Justifier
+docx.style-panel.update-match-selection	Mettre à jour pour correspondre à la sélection
+docx.table-size-panel.check-table-selection-values-width	Vérifiez la sélection du tableau et les valeurs (largeur/hauteur 0,05 à 1584 pt ; 0 pour une hauteur automatique).
+docx.table-size-panel.changes-width-column-where	Modifie la largeur de la colonne où commence la cellule sélectionnée et la hauteur de sa ligne.
+docx.table-size-panel.column-width-pt	Largeur de colonne
+docx.table-size-panel.row-height-pt	Hauteur de ligne
+docx.table-size-panel.table-column-width-row-height	Largeur de colonne et hauteur de ligne du tableau
+docx.toolbar.subtitle	Sous-titre
+docx.toolbar.heading-1	Titre 1
+docx.toolbar.heading-2	Titre 2
+docx.toolbar.heading-3	Titre 3
+docx.toolbar.automatic-black	Automatique (noir)
+docx.toolbar.bright-green	Vert vif
+docx.toolbar.pink	Rose
+docx.toolbar.gray-25-percent	Gris 25 %
+docx.toolbar.dark-teal	Bleu sarcelle foncé
+docx.toolbar.dark-green	Vert foncé
+docx.toolbar.dark-pink	Rose foncé
+docx.toolbar.dark-yellow	Jaune foncé
+docx.toolbar.gray-50-percent	Gris 50 %
+docx.toolbar.quote	Citation
+docx.toolbar.intense-quote	Citation intense
+docx.toolbar.list-paragraph	Paragraphe de liste
+docx.help-panels.caption	Légende
+docx.toolbar.no-spacing	Pas d'interligne
+docx.toolbar.toc-heading	Titre de table des matières
+docx.toolbar.update-style-match-selection	Mettre à jour le style pour correspondre à la sélection
+docx.toolbar.highlight-color	Couleur de surlignage
+docx.toolbar.insert-link-k	Insérer un lien (⌘K)
+docx.toolbar.align-left-l	Aligner à gauche (⌘L)
+docx.toolbar.center-e	Centrer (⌘E)
+docx.toolbar.align-right-r	Aligner à droite (⌘R)
+docx.toolbar.justify-j	Justifier (⌘J)
+docx.toolbar.checklist	Liste de contrôle
+docx.toolbar.shading-cell	Trame (cellule)
+docx.toolbar.words-only	Mots uniquement
+docx.toolbar.thick-dotted	Pointillés épais
+docx.toolbar.thick-dashed	Tirets épais
+docx.toolbar.long-dashed	Tirets longs
+docx.toolbar.thick-long-dashed	Tirets longs épais
+docx.toolbar.thick-dash-dot	Tiret-point épais
+docx.toolbar.thick-dash-dot-dot	Tiret-point-point épais
+docx.toolbar.thick-wave	Vague épaisse
+docx.toolbar.100-percent-normal	100 % (normal)
+docx.toolbar.normal-0-pt	Normal (0 pt)
+docx.toolbar.expanded-plus-0-5-pt	Étendu (+0,5 pt)
+docx.toolbar.expanded-plus-1-pt	Étendu (+1 pt)
+docx.toolbar.expanded-plus-1-5-pt	Étendu (+1,5 pt)
+docx.toolbar.expanded-plus-2-pt	Étendu (+2 pt)
+docx.toolbar.expanded-plus-3-pt	Étendu (+3 pt)
+docx.toolbar.expanded-plus-4-pt	Étendu (+4 pt)
+docx.toolbar.condensed-0-5-pt	Condensé (-0,5 pt)
+docx.toolbar.condensed-1-pt	Condensé (-1 pt)
+docx.toolbar.condensed-1-5-pt	Condensé (-1,5 pt)
+docx.toolbar.condensed-2-pt	Condensé (-2 pt)
+docx.toolbar.multiple	Multiple…
+docx.toolbar.least	Au moins…
+docx.toolbar.exactly	Exactement…
+docx.toolbar.up-heading-1	Jusqu'au titre 1
+docx.toolbar.up-heading-2	Jusqu'au titre 2
+docx.toolbar.up-heading-3	Jusqu'au titre 3
+docx.toolbar.up-heading-4	Jusqu'au titre 4
+docx.common.figure	Figure
+docx.toolbar.5-rows-times-3-columns	5 lignes × 3 colonnes
+docx.toolbar.delete-table	Supprimer le tableau
+docx.toolbar.row-height-auto	Hauteur de ligne : automatique
+docx.toolbar.row-height-least	Hauteur de ligne : au moins
+docx.toolbar.row-height-exactly	Hauteur de ligne : exactement
+docx.toolbar.cell-vertical-alignment-top	Alignement vertical de la cellule : en haut
+docx.toolbar.cell-vertical-alignment-center	Alignement vertical de la cellule : centré
+docx.toolbar.cell-vertical-alignment-bottom	Alignement vertical de la cellule : en bas
+docx.toolbar.restart-1	Recommencer à 1
+docx.toolbar.continue-previous-list	Continuer la liste précédente
+docx.toolbar.keep-next	Lier au paragraphe suivant
+docx.toolbar.keep-lines-together	Ne pas scinder le paragraphe
+docx.toolbar.page-break-before	Saut de page avant
+docx.toolbar.hanging-punctuation	Ponctuation en suspension
+docx.toolbar.automatically-adjust-space-between	Ajuster automatiquement l'espace entre le texte asiatique et le texte latin
+docx.toolbar.automatically-adjust-space-between-2	Ajuster automatiquement l'espace entre le texte asiatique et les chiffres
+docx.toolbar.use-asian-rules-controlling-first	Utiliser les règles asiatiques pour le premier et le dernier caractère
+docx.toolbar.allow-latin-text-wrap-middle	Autoriser le texte latin à se couper au milieu d'un mot
+docx.toolbar.edit-header-section	Modifier l'en-tête de cette section
+docx.toolbar.edit-footer-section	Modifier le pied de page de cette section
+docx.toolbar.edit-first-page-header	Modifier l'en-tête de la première page
+docx.toolbar.edit-first-page-footer	Modifier le pied de la première page
+docx.toolbar.edit-even-page-header	Modifier l'en-tête des pages paires
+docx.toolbar.edit-even-page-footer	Modifier le pied des pages paires
+docx.toolbar.link-header-previous	Lier l'en-tête au précédent
+docx.toolbar.link-footer-previous	Lier le pied de page au précédent
+docx.toolbar.page-number-1-2-3	Numéro de page : 1, 2, 3
+docx.toolbar.page-number-i-ii-iii	Numéro de page : i, ii, iii
+docx.toolbar.page-number-i-ii-iii-2	Numéro de page : I, II, III
+docx.toolbar.page-number-b-c	Numéro de page : a, b, c
+docx.toolbar.page-number-b-c-2	Numéro de page : A, B, C
+docx.toolbar.automatic	Automatique
+docx.color-panel.underline-color	Couleur de soulignement
+docx.misc.track-changes	Suivi des modifications
+docx.common.table	Tableau
+docx.common.exactly	Exactement
+docx.chrome.superscript	Exposant
+docx.chrome.subscript	Indice
+docx.context-menu.delete-row	Supprimer la ligne
+docx.context-menu.delete-column	Supprimer la colonne
+docx.paragraph-panel.align-indent	Alignement et retrait
+docx.cell-structure.merging-splitting-cells-can-t	La fusion ou la division de cellules ne peut pas être enregistrée dans ce document : {error}
+docx.find.i-n	{i} sur {n}
+docx.find.n-results	{n} résultats
+docx.mod.n-characters	{n} caractères
+docx.style-panel.modify-style-name	Modifier le style : {name}
+docx.help-panels.heading-n	Titre {n}
+docx.toolbar.toc-n	TM {n}
+docx.toolbar.update-name-match-selection	Mettre à jour {name} pour correspondre à la sélection
+docx.toolbar.emphasis-mark	Marque d'accentuation
+docx.toolbar.none	(aucun)
+docx.toolbar.dot	Point
+docx.toolbar.comma	Virgule
+docx.toolbar.circle	Cercle
+docx.toolbar.under-dot	Point souscrit
+docx.toolbar.phonetic-guide	Guide phonétique…
+docx.ruby-panel.phonetic-guide	Guide phonétique
+docx.ruby-panel.ruby-text	Texte du guide
+docx.ruby-panel.remove-ruby	Supprimer le guide
+docx.ruby-panel.select-text-add-phonetic-guide	Sélectionnez le texte auquel ajouter un guide phonétique
+xlsx.table-to-range	Convertir en plage
+xlsx.conditional-menu	Mise en forme conditionnelle
+xlsx.cf-highlight	Règles de mise en surbrillance des cellules
+xlsx.cf-top-bottom	Règles des valeurs supérieures et inférieures
+xlsx.cf-bars	Barres de données
+xlsx.cf-scales	Échelles de couleurs
+xlsx.cf-icon-sets	Jeux d'icônes
+docx.conditional-quick.text-contains	Texte qui contient…
+docx.conditional-quick.duplicate-values	Valeurs en double
+docx.conditional-quick.unique-values	Valeurs uniques
+docx.conditional-quick.top-10-items	10 premiers éléments
+docx.conditional-quick.top-10-percent	10 % premiers
+docx.conditional-quick.bottom-10-items	10 derniers éléments
+docx.conditional-quick.bottom-10-percent	10 % derniers
+docx.conditional-quick.green-yellow-red	Vert - jaune - rouge
+docx.conditional-quick.red-yellow-green	Rouge - jaune - vert
+docx.conditional-quick.green-white-red	Vert - blanc - rouge
+docx.conditional-quick.red-white-green	Rouge - blanc - vert
+docx.conditional-quick.blue-white-red	Bleu - blanc - rouge
+docx.conditional-quick.red-white-blue	Rouge - blanc - bleu
+docx.conditional-quick.white-green	Blanc - vert
+docx.conditional-quick.green-yellow	Vert - jaune
+docx.conditional-quick.3-arrows-colored	3 flèches (colorées)
+docx.conditional-quick.3-traffic-lights-unrimmed	3 feux de signalisation (sans contour)
+docx.conditional-quick.3-symbols-circled	3 symboles (cerclés)
+docx.conditional-quick.3-flags	3 drapeaux
+docx.conditional-quick.4-arrows-colored	4 flèches (colorées)
+docx.conditional-quick.5-arrows-colored	5 flèches (colorées)
+docx.conditional-quick.5-ratings	5 étoiles
+docx.conditional-quick.clear-rules-selected-cells	Effacer les règles des cellules sélectionnées
+docx.conditional-quick.clear-rules-entire-sheet	Effacer les règles de toute la feuille
+docx.page.setup	Mise en page…
+docx.notes.settings	Paramètres des notes de bas de page et de fin…
+docx.toolbar.table-style-options	Options de style de tableau
+docx.table-design.header-row	Ligne d'en-tête
+docx.table-design.total-row	Ligne de total
+docx.table-design.first-column	Première colonne
+docx.table-design.last-column	Dernière colonne
+docx.toolbar.banded-rows	Lignes à bandes
+docx.toolbar.banded-columns	Colonnes à bandes
+docx.toolbar.combine-characters	Combiner les caractères
+docx.toolbar.none-2	(aucun)
+docx.toolbar.no-brackets	Sans crochets
+docx.toolbar.enclose-characters	Entourer les caractères
+docx.ruby-panel.select-1-2-characters-enclose	Sélectionnez 1 ou 2 caractères à entourer
+docx.cell.merge-below	Fusionner avec la cellule du dessous
+docx.cell.unmerge-below	Scinder verticalement
+docx.toolbar.distribute-columns-evenly	Répartir les colonnes uniformément
+docx.help-panels.enter-whole-number-1-more	Saisissez un nombre entier égal ou supérieur à 1 pour le numéro de la première page.
+docx.chrome.text-direction	Sens du texte
+docx.help-panels.blank-continue	vide = continuer
+docx.table.select-cell	Sélectionner la cellule
+docx.table.select-row	Sélectionner la ligne
+docx.table.select-table	Sélectionner le tableau
+docx.table.to-text	Convertir le tableau en texte (tabulations)
+docx.table.from-text	Convertir le texte en tableau (tabulations)
+docx.table-convert.document-cannot-save-table-text	Ce document ne peut pas enregistrer la conversion tableau-texte : {error}
+docx.paragraph-panel.widow-orphan-control	Contrôle des veuves et des orphelines
+docx.paragraph-panel.suppress-line-numbers	Supprimer la numérotation des lignes
+docx.paragraph-panel.don-t-hyphenate	Ne pas traduire par des traits d'union
+docx.toolbar.distribute-rows-evenly	Répartir les lignes uniformément
+docx.table.equal-columns	Répartir les colonnes uniformément
+docx.table.equal-rows	Répartir les lignes uniformément
+docx.table.autofit	Ajustement automatique
+docx.table.autofit-contents	Ajuster au contenu
+docx.table.autofit-window	Ajuster à la fenêtre
+docx.table.autofit-fixed	Largeur de colonne fixe
+docx.toolbar.autofit-contents	Ajuster au contenu
+docx.toolbar.autofit-window	Ajuster à la fenêtre
+docx.toolbar.fixed-column-width	Largeur de colonne fixe
+docx.bullet	Puces
+docx.bullet.toggle	Puces
+docx.list.toggle	Numérotation
+docx.bullet.format	Format de puce
+docx.bullet.suffix	Faire suivre la puce de
+docx.bullet.disc	Disque
+docx.bullet.circle	Cercle
+docx.bullet.square	Carré
+docx.bullet.diamond	Losange
+docx.bullet.arrow	Flèche
+docx.bullet.check	Coche
+docx.bullet.dash	Tiret
+docx.bullet.box	Case
+docx.bullet.diamond-outline	Losange vide
+docx.bullet.star	Étoile
+docx.bullet.star-outline	Étoile vide
+docx.bullet.check-heavy	Coche épaisse
+docx.bullet.four-diamonds	Quatre losanges
+docx.bullet.sparkle	Étincelle
+docx.bullet.arrow-right	Flèche droite
+docx.bullet.suffix-tab	Caractère de tabulation
+docx.bullet.suffix-space	Espace
+docx.bullet.suffix-none	Rien
+docx.cell.direction	Sens du texte
+docx.cell.direction.lrtb	Horizontal
+docx.cell.direction.tbrl	Vertical (de droite à gauche)
+docx.cell.direction.tblrv	Vertical (de gauche à droite)
+docx.cell.direction.btlr	Pivoter de 270° (de bas en haut)
+docx.cell.margins	Marges des cellules
+docx.cell.margins.normal	Normales (gauche/droite 5,4 pt)
+docx.cell.margins.none	Aucune (0 pt)
+docx.cell.margins.narrow	Étroites (haut/bas 2 pt, gauche/droite 3 pt)
+docx.cell.margins.wide	Larges (haut/bas 4 pt, gauche/droite 8 pt)
+docx.cell.wrap-text	Renvoyer à la ligne dans la cellule
+docx.toolbar.cell-margins	Marges des cellules
+docx.toolbar.wrap-text-cell	Renvoyer à la ligne dans la cellule
+docx.table.align	Alignement du tableau
+docx.table.align.left	Aligner à gauche
+docx.table.align.center	Centrer
+docx.table.align.right	Aligner à droite
+docx.table.indent	Retrait du tableau depuis la gauche
+docx.table.indent.0	Aucun (0 pt)
+docx.table.indent.1	1 caractère (10,5 pt)
+docx.table.indent.2	2 caractères (21 pt)
+docx.table.indent.3	3 caractères (31,5 pt)
+docx.table.indent.4	4 caractères (42 pt)
+docx.table.indent.none	Aucun (0 mm)
+docx.table.indent.5mm	5 mm
+docx.table.indent.10mm	10 mm
+docx.table.indent.15mm	15 mm
+docx.table.indent.20mm	20 mm
+docx.toolbar.table-alignment	Alignement du tableau
+docx.toolbar.table-indent	Retrait du tableau
+docx.table.split	Scinder le tableau
+docx.table.select	Sélectionner
+docx.table.select.cell	Sélectionner la cellule
+docx.table.select.column	Sélectionner la colonne
+docx.table.select.row	Sélectionner la ligne
+docx.table.select.table	Sélectionner le tableau
+docx.table.cell-insert	Insérer des cellules
+docx.table.cell-insert.shift-right	Insérer des cellules (décaler vers la droite)
+docx.table.cell-insert.shift-down	Insérer des cellules (décaler vers le bas)
+docx.table.delete-cell	Supprimer des cellules
+docx.table.cell-delete.shift-left	Supprimer des cellules (décaler vers la gauche)
+docx.table.cell-delete.shift-up	Supprimer des cellules (décaler vers le haut)
+docx.toolbar.select-cell	Sélectionner la cellule
+docx.toolbar.select-column	Sélectionner la colonne
+docx.toolbar.select-row	Sélectionner la ligne
+docx.misc.insert-cells	Insérer des cellules
+docx.context-menu.insert-cells-shift-down	Insérer des cellules (décaler vers le bas)
+docx.misc.delete-cells	Supprimer des cellules
+docx.context-menu.delete-cells-shift-up	Supprimer des cellules (décaler vers le haut)
+docx.toolbar.select-table	Sélectionner le tableau
+docx.picture.border	Bordure de l'image
+docx.picture.border.none	Aucune bordure
+docx.picture.border.width	Épaisseur
+docx.picture.border.w050	0,5 pt
+docx.picture.border.w100	1 pt
+docx.picture.border.w150	1,5 pt
+docx.picture.border.w225	2,25 pt
+docx.picture.border.w300	3 pt
+docx.picture.border.w450	4,5 pt
+docx.picture.border.w600	6 pt
+docx.picture.border.color	Couleur
+docx.picture.border.color.black	Noir
+docx.picture.border.color.gray	Gris
+docx.picture.border.color.red	Rouge
+docx.picture.border.color.blue	Bleu
+docx.picture.border.color.green	Vert
+docx.picture.border.color.orange	Orange
+docx.picture.border.dash	Tirets
+docx.picture.border.dash.solid	Continu
+docx.picture.border.dash.dot	Pointillés ronds
+docx.picture.border.dash.dash	Tirets
+docx.picture.border.dash.lgdash	Tirets longs
+docx.picture.border.dash.dashdot	Tiret-point
+docx.picture.border.label	Bordure
+docx.picture.crop-to-shape	Recadrer selon la forme
+docx.picture.crop-to-shape.label	Recadrer selon la forme
+docx.picture.crop-to-shape.rect	Rectangle
+docx.picture.crop-to-shape.round-rect	Rectangle à coins arrondis
+docx.picture.crop-to-shape.ellipse	Ovale
+docx.picture.crop-to-shape.triangle	Triangle isocèle
+docx.picture.crop-to-shape.diamond	Losange
+docx.picture.crop-to-shape.parallelogram	Parallélogramme
+docx.picture.crop-to-shape.trapezoid	Trapèze
+docx.picture.crop-to-shape.hexagon	Hexagone
+docx.picture.crop-to-shape.octagon	Octogone
+docx.picture.crop-to-shape.heart	Cœur
+docx.picture.crop-to-shape.star5	Étoile à 5 branches
+docx.picture.crop-to-shape.cloud	Nuage
+docx.picture.crop-to-shape.arrow	Flèche droite
+docx.picture.crop-to-shape.teardrop	Goutte
+docx.picture.crop-to-shape.callout	Bulle rectangulaire à coins arrondis
+docx.picture.recolor	Recolorer
+docx.picture.recolor.none	Aucun recolorage
+docx.picture.recolor.grayscale	Niveaux de gris
+docx.picture.recolor.sepia	Sépia
+docx.picture.recolor.washout	Délavé
+docx.picture.recolor.bw50	Noir et blanc 50 %
+docx.picture.recolor.blue	Bleu
+docx.picture.recolor.green	Vert
+docx.picture.recolor.red	Rouge
+docx.picture.recolor.orange	Orange
+docx.picture.recolor.purple	Violet
+docx.picture.saturation	Saturation des couleurs
+docx.picture.saturation.0	Saturation 0 %
+docx.picture.saturation.50	Saturation 50 %
+docx.picture.saturation.100	Saturation 100 % (normal)
+docx.picture.saturation.200	Saturation 200 %
+docx.picture.saturation.300	Saturation 300 %
+docx.picture.transparency	Transparence de l'image
+docx.picture.transparency.0	Transparence 0 % (opaque)
+docx.picture.transparency.15	Transparence 15 %
+docx.picture.transparency.30	Transparence 30 %
+docx.picture.transparency.50	Transparence 50 %
+docx.picture.transparency.65	Transparence 65 %
+docx.picture.transparency.80	Transparence 80 %
+docx.picture.soft-edge	Bords progressifs
+docx.picture.soft-edge.none	Aucun
+docx.picture.soft-edge.1pt	1 pt
+docx.picture.soft-edge.2pt5	2,5 pt
+docx.picture.soft-edge.5pt	5 pt
+docx.picture.soft-edge.10pt	10 pt
+docx.table.cell-spacing	Espacement des cellules
+docx.table.cell-spacing.none	Aucun (0 pt)
+docx.table.cell-spacing.1pt	1 pt
+docx.table.cell-spacing.2pt	2 pt
+docx.table.cell-spacing.3pt	3 pt
+docx.table.cell-spacing.4pt	4 pt
+docx.table.cell-spacing.6pt	6 pt
+docx.toolbar.cell-spacing	Espacement des cellules
+docx.help-panels.word-count	Nombre de mots
+docx.help-panels.selected-text	Texte sélectionné
+docx.help-panels.entire-document	Document entier
+docx.help-panels.pages	Pages
+docx.help-panels.words	Mots
+docx.help-panels.characters-no-spaces	Caractères (espaces non comptés)
+docx.help-panels.characters-spaces	Caractères (espaces comptés)
+docx.help-panels.paragraphs	Paragraphes
+docx.help-panels.lines	Lignes
+docx.help-panels.half-width-words	Mots alphanumériques en demi-chasse
+docx.help-panels.full-width-chars	Caractères en pleine chasse + katakana en demi-chasse
+docx.help-panels.include-notes	Inclure les zones de texte, notes de bas de page et de fin
+docx.paste-special	Collage spécial
+docx.paste-special.keep-source	Conserver la mise en forme source
+docx.paste-special.match-format	Appliquer la mise en forme de destination
+docx.paste-special.text-only	Conserver uniquement le texte
+docx.paste-special.format-only	Coller uniquement la mise en forme
+docx.paste-special.markdown	Coller en Markdown
+docx.edit.copy-markdown	Copier en Markdown
+docx.options.paste-default	Comportement de collage par défaut
+docx.options.paste-default.keep-source	Conserver la mise en forme source (par défaut)
+docx.options.paste-default.merge-format	Fusionner la mise en forme
+docx.options.paste-default.text-only	Conserver uniquement le texte
+docx.edit.overtype	Mode Refrappe
+docx.status.insert	Insertion
+docx.status.overtype	Refrappe
+docx.status.read-mode	Mode lecture
+docx.status.web-layout	Page Web
+docx.status.outline	Plan
+docx.status.draft	Brouillon
+docx.table.sort	Trier
+docx.table.sort.asc	Trier par ordre croissant (sans l'en-tête)
+docx.table.sort.desc	Trier par ordre décroissant (sans l'en-tête)
+docx.table.sort.asc-all	Trier par ordre croissant (avec l'en-tête)
+docx.table.sort.desc-all	Trier par ordre décroissant (avec l'en-tête)
+align.distribute	Répartie
+docx.table.wrap	Renvoi à la ligne du texte
+docx.table.wrap.none	Aucun (aligné sur le texte)
+docx.table.wrap.around-left	Autour (gauche)
+docx.table.wrap.around-center	Autour (centre)
+docx.table.wrap.around-right	Autour (droite)
+docx.table.float-distance	Distance du texte environnant
+docx.table.float-distance.none	Aucune (0 pt)
+docx.table.float-distance.standard	Standard (gauche/droite 9 pt, haut/bas 0 pt)
+docx.table.float-distance.medium	Moyenne (gauche/droite 9 pt, haut/bas 6 pt)
+docx.table.float-distance.large	Grande (gauche/droite 18 pt, haut/bas 12 pt)
+docx.toolbar.text-wrapping-table	Renvoi à la ligne du texte (tableau)
+docx.table.style	Style de tableau
+docx.table.style.none	Tableau normal (aucun)
+docx.table.style.table-grid	Grille de tableau
+docx.toolbar.table-style	Style de tableau
+docx.picture.wrap	Renvoi à la ligne du texte (image)
+docx.picture.wrap.inline	Aligné sur le texte
+docx.picture.wrap.square	Carré
+docx.picture.wrap.tight	Rapproché
+docx.picture.wrap.through	Transparent
+docx.picture.wrap.top-and-bottom	Haut et bas
+docx.picture.wrap.behind-text	Derrière le texte
+docx.picture.wrap.in-front-of-text	Devant le texte
+docx.picture.distance	Distance du texte environnant (image)
+docx.picture.distance.none	Aucune (0 pt)
+docx.picture.distance.standard	Standard (gauche/droite 9 pt, haut/bas 0 pt)
+docx.picture.distance.medium	Moyenne (gauche/droite 9 pt, haut/bas 6 pt)
+docx.picture.distance.large	Grande (gauche/droite 18 pt, haut/bas 12 pt)
+docx.picture.align-h	Alignement horizontal (image)
+docx.picture.align-h.left	Gauche
+docx.picture.align-h.center	Centré
+docx.picture.align-h.right	Droite
+docx.toolbar.text-wrapping-picture	Renvoi à la ligne du texte (image)
+docx.misc.distance-surrounding-text-picture	Distance du texte environnant (image)
+docx.toolbar.horizontal-alignment-picture	Alignement horizontal (image)
+docx.toolbar.distance-text-picture	Distance du texte (image)
+docx.picture.align-v	Alignement vertical (image)
+docx.picture.align-v.top	Haut
+docx.picture.align-v.center	Centré
+docx.picture.align-v.bottom	Bas
+docx.toolbar.vertical-alignment-picture	Alignement vertical (image)
+docx.picture.allow-overlap	Autoriser le chevauchement
+docx.picture.lock-anchor	Verrouiller l'ancrage
+docx.picture.layout-in-cell	Disposition dans la cellule du tableau
+docx.picture.move-with-text	Déplacer avec le texte
+docx.picture.fix-position-on-page	Fixer la position sur la page
+docx.picture.zorder	Ordre (image)
+docx.toolbar.order-picture	Ordre (image)
+docx.picture.align-distribute	Aligner et répartir (image)
+docx.picture.align.left	Aligner à gauche
+docx.picture.align.center	Aligner au centre
+docx.picture.align.right	Aligner à droite
+docx.picture.align.top	Aligner en haut
+docx.picture.align.middle	Aligner au milieu
+docx.picture.align.bottom	Aligner en bas
+docx.picture.distribute.horizontally	Répartir horizontalement
+docx.picture.distribute.vertically	Répartir verticalement
+docx.picture.align-to.margin	Aligner sur la marge
+docx.picture.align-to.page	Aligner sur la page
+docx.toolbar.align-distribute-picture	Aligner et répartir (image)
+docx.page.borders	Bordures de page
+docx.page.borders.none	Aucune
+docx.page.borders.box-thin	Encadré (0,5 pt)
+docx.page.borders.box-medium	Encadré (1 pt)
+docx.page.borders.box-thick	Encadré (2 pt)
+docx.page.borders.box-double	Encadré (double)
+docx.page.borders.top-bottom	Haut et bas
+docx.page.borders.from-page	Depuis le bord de la page
+docx.page.borders.from-text	Depuis le texte
+docx.design.style-set	Jeu de styles
+docx.design.style-set.default	Par défaut
+docx.design.style-set.casual	Décontracté
+docx.design.style-set.centered	Centré
+docx.design.style-set.formal	Formel
+docx.design.style-set.elegant	Élégant
+docx.design.style-set.modern	Moderne
+docx.design.style-set.simple	Simple
+docx.design.style-set.minimalist	Minimaliste
+docx.design.paragraph-spacing	Espacement des paragraphes
+docx.design.paragraph-spacing.default	Par défaut
+docx.design.paragraph-spacing.none	Aucun espace entre les paragraphes
+docx.design.paragraph-spacing.compact	Compact
+docx.design.paragraph-spacing.tight	Serré
+docx.design.paragraph-spacing.open	Aéré
+docx.design.paragraph-spacing.relaxed	Détendu
+docx.design.paragraph-spacing.double	Double
+docx.design.theme-fonts	Polices
+docx.design.theme-fonts.office	Office (Aptos)
+docx.design.theme-fonts.calibri	Office 2007-2022 (Calibri)
+docx.design.theme-fonts.arial	Arial
+docx.design.theme-fonts.times	Times New Roman
+docx.design.theme-fonts.century-gothic	Century Gothic
+docx.design.theme-fonts.meiryo	Meiryo
+docx.design.set-as-default	Définir par défaut
+docx.design.set-as-default.done	Les styles et le thème actuels ont été définis par défaut pour les nouveaux documents.
+docx.toolbar.right-left-text-direction	Sens du texte de droite à gauche
+docx.toolbar.snap-grid	Aligner sur la grille
+docx.field.page	Numéro de page
+docx.field.numpages	Nombre total de pages
+docx.field.date	Date
+docx.field.time	Heure
+docx.field.createdate	Date de création
+docx.field.savedate	Date d'enregistrement
+docx.field.filename	Nom du fichier
+docx.field.filesize	Taille du fichier
+docx.field.docvariable	Variable de document (DOCVARIABLE)
+docx.field.username	Nom d'utilisateur (USERNAME)
+docx.field.userinitials	Initiales de l'utilisateur (USERINITIALS)
+docx.field.quote	Texte littéral (QUOTE)
+docx.field.symbol	Symbole / caractère (SYMBOL)
+docx.field.set	Définir un signet (SET)
+docx.field.ask	Variable de saisie (ASK)
+docx.field.fillin	Texte à remplir (FILLIN)
+docx.field.hyperlink	Lien hypertexte (HYPERLINK)
+docx.field.template	Modèle (TEMPLATE)
+docx.field.advance	Décalage du texte (ADVANCE)
+docx.field.info	Informations sur le document (INFO)
+docx.field.nested-page-calc	Formule imbriquée (= { PAGE } + 1)
+docx.field.author	Auteur
+docx.field.title	Titre
+docx.field.subject	Objet
+docx.field.docprop-author	Auteur (propriété)
+docx.field.docprop-title	Titre (propriété)
+docx.field.seq-figure	Numéro de séquence
+docx.field.listnum	Numéro de liste dans le texte (LISTNUM)
+docx.field.autonum	Numéro de paragraphe (AUTONUM)
+docx.field.autonumout	Numéro de plan (AUTONUMOUT)
+docx.field.pageref	Renvoi à la page
+docx.field.noteref	Renvoi de note de bas de page/de fin
+docx.field.if	Branchement conditionnel (IF)
+docx.field.compare	Comparaison conditionnelle (COMPARE)
+docx.field.toc	Table des matières (TOC)
+docx.field.toc-custom	Table des matières avec styles personnalisés (TOC \t)
+docx.help-panels.document-properties	Propriétés du document
+docx.properties	Propriétés du document
+docx.properties.apply	Appliquer
+docx.properties.reset	Réinitialiser
+docx.properties-panel.keywords	Mots clés
+docx.properties-panel.manager	Responsable
+docx.properties-panel.company	Société
+docx.properties-panel.category	Catégorie
+docx.properties-panel.last-printed	Dernière impression
+docx.properties-panel.revision	Révision
+docx.properties-panel.document-properties-updated	Propriétés du document mises à jour.
+docx.properties-panel.fonts-section	Polices
+docx.selection-pane	Volet Sélection…
+docx.selection-pane.title	Sélection
+docx.selection-pane.empty	Aucune forme ni image dans ce document.
+docx.picture.name	Nom de l'objet
+docx.accessibility.title	Accessibilité
+docx.accessibility.passed	Aucun problème d'accessibilité détecté.
+docx.accessibility.missing-alt	Texte de remplacement manquant
+docx.accessibility.missing-alt.desc	Ajoutez une description à l'image ou marquez-la comme décorative.
+docx.accessibility.table-header	Ligne d'en-tête de tableau non spécifiée
+docx.accessibility.table-header.desc	Spécifiez la première ligne comme ligne d'en-tête.
+docx.accessibility.heading-skip	Niveau de titre sauté
+docx.accessibility.ambiguous-link	Texte de lien hypertexte peu clair
+docx.navigation-pane	Volet de navigation
+docx.navigation.title	Navigation
+docx.navigation.headings	Titres
+docx.navigation.pages	Pages
+docx.navigation.results	Résultats
+docx.navigation.no-headings	Aucun titre dans ce document.
+docx.navigation.search-prompt	Saisissez du texte à rechercher.
+docx.mark-as-final	Marquer comme final
+docx.read-only-recommended	Lecture seule recommandée
+docx.infobar.final.title	Marqué comme final
+docx.infobar.final.message	Un auteur a marqué ce document comme final pour décourager les modifications.
+docx.infobar.final.edit-anyway	Modifier quand même
+docx.infobar.readonly.title	Lecture seule recommandée
+docx.infobar.readonly.message	L'auteur souhaite que vous ouvriez ce document en lecture seule, sauf si vous devez le modifier.
+docx.infobar.readonly.enable-editing	Activer la modification
+docx.infobar.readmode.title	Mode lecture
+docx.infobar.readmode.message	Le document est affiché en lecture seule.
+docx.infobar.readmode.exit	Revenir à la mise en page
+docx.focus.exit	Quitter le mode Focus (Échap)
+docx.protect	Restreindre la modification
+docx.protect.formatting	Restreindre la mise en forme
+docx.protect.read-only	Lecture seule (aucune modification)
+docx.protect.comments	Commentaires uniquement
+docx.protect.forms	Remplissage de formulaires uniquement
+docx.protect.stop	Arrêter la protection
+docx.infobar.protect.readonly.title	Restriction de modification
+docx.infobar.protect.readonly.message	Ce document est protégé en lecture seule.
+docx.infobar.protect.comments.title	Protection des commentaires
+docx.infobar.protect.comments.message	Seuls l'ajout et la modification de commentaires sont autorisés dans ce document.
+docx.infobar.protect.forms.title	Protection des formulaires
+docx.infobar.protect.forms.message	Seul le remplissage des champs de formulaire est autorisé dans ce document.
+docx.infobar.protect.formatting.title	Restrictions de mise en forme
+docx.infobar.protect.formatting.message	La mise en forme est restreinte dans ce document.
+docx.infobar.protect.stop	Arrêter la protection
+docx.page.doc-grid	Grille du document…
+docx.help-panels.document-grid	Grille du document
+docx.help-panels.no-grid	Aucune grille
+docx.help-panels.lines-only	Lignes uniquement
+docx.help-panels.line-pitch	Pas de ligne
+docx.help-panels.characters	Caractères
+docx.help-panels.character-pitch	Pas de caractère
+docx.help-panels.please-enter-positive-number-line	Saisissez un nombre positif pour le pas de ligne ou le nombre de lignes.
+docx.paragraph-panel.indent-units	Unités de retrait
+docx.paragraph-panel.characters	Caractères
+docx.misc.spacing-pt-indents-ch-pt	Espacement : pt. Retraits : car. / pt. Négatif pour un retrait négatif.
+docx.table.formula	Formule…
+docx.table-formula-panel.formula	Formule
+docx.table-formula-panel.formula-2	Formule
+docx.table-formula-panel.insert-formula-into-table-cell	Insérez une formule dans la cellule du tableau.
+docx.table-formula-panel.please-enter-formula	Saisissez une formule.
+docx.table-formula-panel.paste-function	Coller une fonction
+docx.table-formula-panel.direction-keywords	Mots-clés de direction
+docx.toolbar.sort-ascending-header-row	Trier par ordre croissant (ligne d'en-tête)
+docx.toolbar.sort-descending-header-row	Trier par ordre décroissant (ligne d'en-tête)
+docx.toolbar.sort-ascending-no-header-row	Trier par ordre croissant (sans ligne d'en-tête)
+docx.toolbar.sort-descending-no-header-row	Trier par ordre décroissant (sans ligne d'en-tête)
+docx.toolbar.none-0-pt	Aucun (0 pt)
+docx.toolbar.1-character-10-5-pt	1 caractère (10,5 pt)
+docx.toolbar.2-characters-21-pt	2 caractères (21 pt)
+docx.toolbar.3-characters-31-5-pt	3 caractères (31,5 pt)
+docx.toolbar.4-characters-42-pt	4 caractères (42 pt)
+docx.toolbar.standard-left-right-9-pt	Standard (gauche/droite 9 pt, haut/bas 0 pt)
+docx.toolbar.medium-left-right-9-pt	Moyenne (gauche/droite 9 pt, haut/bas 6 pt)
+docx.toolbar.large-left-right-18-pt	Grande (gauche/droite 18 pt, haut/bas 12 pt)
+docx.editing.table-grid	Grille de tableau
+docx.toolbar.continue-previous-section	Continuer à partir de la section précédente
+docx.toolbar.start-1	Commencer à : 1
+docx.toolbar.start-2	Commencer à : 2
+docx.toolbar.start-3	Commencer à : 3
+docx.toolbar.start-5	Commencer à : 5
+docx.toolbar.start-10	Commencer à : 10
+docx.toolbar.page-setup	Mise en page…
+docx.toolbar.theme-colors	Couleurs du thème
+docx.toolbar.text-1-black	Texte 1 (noir)
+docx.toolbar.background-1-white	Arrière-plan 1 (blanc)
+docx.toolbar.text-2-dark-blue-gray	Texte 2 (bleu-gris foncé)
+docx.toolbar.background-2-light-gray	Arrière-plan 2 (gris clair)
+docx.toolbar.accent-2-orange	Accent 2 (orange)
+docx.toolbar.accent-3-gray	Accent 3 (gris)
+docx.toolbar.accent-4-yellow	Accent 4 (jaune)
+docx.toolbar.accent-5-light-blue	Accent 5 (bleu clair)
+docx.toolbar.accent-6-green	Accent 6 (vert)
+docx.toolbar.accent-1-lighter-80-percent	Accent 1 (plus clair 80 %)
+docx.toolbar.accent-1-darker-25-percent	Accent 1 (plus foncé 25 %)
+docx.toolbar.accent-2-lighter-80-percent	Accent 2 (plus clair 80 %)
+docx.toolbar.accent-2-darker-25-percent	Accent 2 (plus foncé 25 %)
+docx.toolbar.accent-5-lighter-80-percent	Accent 5 (plus clair 80 %)
+docx.toolbar.accent-6-lighter-80-percent	Accent 6 (plus clair 80 %)
+docx.toolbar.horizontal-vertical	Horizontal dans le vertical
+docx.paragraph-panel.tabs	Tabulations…
+docx.toolbar.light-gray	Gris clair
+docx.toolbar.show-formatting-marks-8	Afficher les marques de mise en forme (⌘8)
+docx.track.change-user-name	Modifier le nom d'utilisateur...
+docx.options.user-info	Informations sur l'utilisateur...
+docx.user-info.title	Informations sur l'utilisateur
+docx.user-info.description	Informations utilisateur enregistrées dans les documents (nom et initiales)
+docx.user-info.name	Nom d'utilisateur
+docx.user-info.initials	Initiales
+docx.user-info.name-placeholder	Saisissez le nom d'utilisateur
+docx.user-info.initials-placeholder	Saisissez les initiales
+docx.user-info.apply	Appliquer
+docx.user-info.cancel	Annuler
+docx.user-info.reset-default	Rétablir les valeurs par défaut
+docx.print-options	Options d'impression
+docx.options.print.update-fields	Mettre à jour les champs avant l'impression
+docx.options.print.update-links	Mettre à jour les données liées avant l'impression
+docx.options.print.backgrounds	Imprimer les couleurs d'arrière-plan et les images
+docx.options.print.hidden-text	Imprimer le texte masqué
+docx.options.print.markup	Imprimer le balisage
+docx.goto.title	Atteindre
+docx.goto.what	Atteindre
+docx.goto.page	Page
+docx.goto.section	Section
+docx.goto.line	Ligne
+docx.goto.bookmark	Signet
+docx.goto.comment	Commentaire
+docx.goto.footnote	Note de bas de page
+docx.goto.endnote	Note de fin
+docx.goto.heading	Titre
+docx.goto.table	Tableau
+docx.goto.graphic	Graphique
+docx.goto.btn-jump	Atteindre
+docx.goto.btn-prev	Précédent
+docx.goto.btn-next	Suivant
+docx.goto.btn-close	Fermer
+docx.goto.enter-page	Saisissez le numéro de page
+docx.goto.enter-section	Saisissez le numéro de section
+docx.goto.enter-line	Saisissez le numéro de ligne
+docx.goto.enter-bookmark	Saisissez ou sélectionnez le nom du signet
+docx.goto.enter-comment	Saisissez le numéro du commentaire
+docx.goto.enter-footnote	Saisissez le numéro de la note de bas de page
+docx.goto.enter-endnote	Saisissez le numéro de la note de fin
+docx.goto.enter-heading	Saisissez le numéro du titre ou sélectionnez
+docx.goto.enter-table	Saisissez le numéro du tableau
+docx.goto.enter-graphic	Saisissez le numéro du graphique
+docx.goto.placeholder	Saisissez un numéro ou un nom (par ex. 2, +1, -1)
+docx.goto.not-found	La cible indiquée est introuvable.
+docx.find.next	Rechercher le suivant
+docx.find.previous	Rechercher le précédent
+docx.find.direction	Sens de la recherche
+docx.find.dir.all	Tout
+docx.find.dir.down	Vers le bas
+docx.find.dir.up	Vers le haut
+docx.find.scope	Rechercher dans
+docx.find.scope.all	Document entier
+docx.find.scope.main	Document principal
+docx.find.scope.headers-footers	En-têtes et pieds de page
+docx.find.scope.notes	Notes de bas de page et de fin
+docx.find.scope.comments	Commentaires
+docx.find.scope.selection	Sélection
+docx.find.no-selection	Aucune sélection
+docx.view.one-page	Une page
+docx.view.multiple-pages	Pages multiples
+docx.view.page-width	Largeur de page
+insert.rich-text	Texte enrichi
+insert.plain-text	Texte brut
+insert.picture-control	Contrôle de contenu Image
+insert.building-block-gallery	Galerie de blocs de construction
+insert.repeating-section	Section répétée
+insert.group	Groupe
+insert.checkbox	Case à cocher
+docx.form.checkbox.toggle	Basculer la case à cocher
+checklist	Liste de contrôle
+insert.dropdown-list	Liste déroulante
+docx.form.dropdown.cycle	Sélectionner l'élément suivant
+insert.combo-box	Zone de liste modifiable
+insert.date-picker	Sélecteur de date
+docx.form.date.step	Passer la date à demain
+insert.form-text	Champ de formulaire texte
+insert.form-checkbox	Champ de formulaire case à cocher
+insert.form-dropdown	Champ de formulaire liste déroulante
+docx.form.legacy-dropdown.cycle	Sélectionner l'élément suivant de la liste déroulante
+docx.form.picture.replace	Remplacer l'image…
+docx.form.picture.reset	Rétablir l'espace réservé du contrôle Image
+docx.form.picture.replaced	Image remplacée
+docx.form.picture.reset-done	Rétabli à l'espace réservé
+docx.form.gallery.cycle	Sélectionner le bloc de construction suivant
+docx.form.gallery.reset	Rétablir l'espace réservé de la galerie de blocs de construction
+docx.form.gallery.cycled	Bloc de construction « {part} » sélectionné
+docx.form.gallery.reset-done	Rétabli à l'espace réservé
+docx.form.repeating.add	Ajouter une section
+docx.form.repeating.delete	Supprimer la section
+docx.form.repeating.cycle	Sélectionner la section suivante
+docx.form.repeating.added	Section « {section} » ajoutée
+docx.form.repeating.deleted	Section « {section} » supprimée
+docx.form.repeating.cycled	Section « {section} » sélectionnée
+docx.form.group	Grouper les contrôles
+docx.form.ungroup	Dissocier les contrôles
+docx.form.grouped	Contrôle de contenu groupé
+docx.form.ungrouped	Contrôle de contenu dissocié
+docx.form.design-mode	Mode Création
+docx.form.design-mode.enabled	Mode Création activé
+docx.form.design-mode.disabled	Mode Création désactivé
+docx.new-window	Nouvelle fenêtre
+docx.arrange-all	Réorganiser tout
+docx.split	Fractionner
+docx.remove-split	Supprimer le fractionnement
+docx.sync-scrolling	Défilement synchrone
+docx.reset-window-position	Rétablir la position de la fenêtre
+docx.interaction	Mode
+docx.interaction.editing	Modification
+docx.interaction.reviewing	Révision
+docx.interaction.viewing	Lecture
+docx.status.interaction-editing	Modification
+docx.status.interaction-reviewing	Révision
+docx.status.interaction-viewing	Lecture
+docx.infobar.viewing.title	Lecture
+docx.infobar.viewing.message	Ce document est en mode lecture. Passez en mode modification pour apporter des changements.
+docx.infobar.viewing.edit	Passer en modification
+docx.interaction.locked-warning	Le suivi des modifications est verrouillé. Impossible de passer en mode modification.
+docx.find.format.toggle	Mise en forme
+docx.find.format.find-label	Rechercher la mise en forme
+docx.find.format.replace-label	Remplacer la mise en forme
+docx.find.format.bold	Gras
+docx.find.format.italic	Italique
+docx.find.format.underline	Souligné
+docx.find.format.strike	Barré
+docx.find.format.clear	Aucune mise en forme
+docx.find.format.find-active	Rechercher la mise en forme
+docx.find.format.replace-active	Remplacer la mise en forme
+docx.toolbar.shape-text-box-format	Format de forme et de zone de texte…
+docx.text-box-panel.place-cursor-before-after-text	Placez le curseur avant ou après une zone de texte
+docx.table-of-contents.manual	Table des matières manuelle
+docx.language	Langue
+docx.language.ja	Japonais
+docx.language.en-US	Anglais (États-Unis)
+docx.language.en-GB	Anglais (Royaume-Uni)
+docx.language.fr	Français
+docx.language.de	Allemand
+docx.language.zh	Chinois (simplifié)
+docx.language.ko	Coréen
+docx.language.ar	Arabe
+docx.language.he	Hébreu
+docx.language.set-default	Définir comme langue par défaut…
+docx.language.default-set	La langue par défaut a été définie
+docx.text-box-panel.left-pt	Gauche
+docx.text-box-panel.top-pt	Haut
+docx.text-box-panel.font-size	Taille de police
+docx.text-box-panel.text-color	Couleur du texte
+docx.outline.promote	Promouvoir le titre
+docx.outline.demote	Rétrograder le titre
+docx.outline.move-up	Déplacer le titre vers le haut
+docx.outline.move-down	Déplacer le titre vers le bas
+docx.outline-ops.cannot-move-any-further	Impossible d'aller plus loin
+docx.outline-ops.cannot-move-across-section-break	Impossible de déplacer au-delà d'un saut de section
+docx.outline-ops.heading-level-cannot-changed-any	Le niveau du titre ne peut pas être modifié davantage
+docx.outline.collapse	Réduire ou développer le titre
+docx.outline.collapse-all	Réduire tous les titres
+docx.outline.expand-all	Développer tous les titres
+docx.style-panel.automatically-update-style	Mettre à jour automatiquement le style
+docx.text-box-panel.fill-color	Couleur de remplissage
+docx.text-box-panel.outline-color	Couleur de contour
+docx.text-box-panel.line-width-pt	Épaisseur de trait
+docx.shape.line	Ligne
+docx.shape.arrow	Flèche
+docx.shape.elbow	Connecteur en coude
+docx.shape.elbow-arrow	Connecteur en coude avec flèche
+docx.shape.curved	Connecteur courbe
+docx.shape.curved-arrow	Connecteur courbe avec flèche
+docx.text-box-panel.arrow-start	Flèche au début
+docx.text-box-panel.arrow-end	Flèche à la fin
+docx.text-box-panel.apply-selection	Appliquer au texte sélectionné
+docx.merge-panel.recipient-list-first-line-field	Liste des destinataires (la première ligne contient les noms des champs ; séparés par des virgules ou des tabulations)
+docx.merge-panel.insert-merge-field	Insérer un champ de fusion
+docx.merge-panel.preview-results	Aperçu des résultats
+docx.merge-panel.create-individual-documents	Créer des documents individuels…
+docx.merge-panel.no-recipients	Aucun destinataire
+docx.merge-panel.cannot-read-file	Impossible de lire le fichier
+docx.merge-panel.there-no-recipient-list	Il n'existe pas de liste de destinataires
+docx.merge-panel.there-no-document	Il n'existe pas de document
+docx.merge-panel.mail-merge	Publipostage
+docx.mail-merge	Publipostage…
+merge.done	Résultats enregistrés pour {n} destinataires
+docx.picture-panel.picture-corrections	Corrections d'image
+docx.picture-panel.brightness-10-percent	Luminosité −10 %
+docx.picture-panel.brightness-plus-10-percent	Luminosité +10 %
+docx.picture-panel.contrast-10-percent	Contraste −10 %
+docx.picture-panel.contrast-plus-10-percent	Contraste +10 %
+docx.picture-panel.no-recolor	Aucun recolorage
+docx.picture-panel.sepia	Sépia
+docx.picture-panel.color-recolor	Recolorer
+docx.picture-panel.washout	Délavé
+docx.picture-panel.black-and-white	N et B 50 %
+docx.picture-panel.purple	Violet
+docx.picture-panel.saturation	Saturation des couleurs
+docx.picture-panel.transparency	Transparence
+docx.picture-panel.soft-edge	Bords progressifs
+docx.merge-panel.field-sort	Champ de tri
+docx.merge-panel.field-value-contains-field-value	champ=valeur (contient : champ~valeur)
+docx.merge-panel.filter	Filtrer
+docx.merge-panel.recipients-click-leave-out-add	Destinataires (cliquez pour exclure ou ajouter)
+docx.index	Index
+docx.index.mark	Marquer une entrée d'index
+docx.editing.select-text-mark-index-entry	Sélectionnez le texte à marquer comme entrée d'index, dans un seul paragraphe
+docx.editing.changes-were-marked-tracked	Les modifications ont été marquées comme modifications suivies
+docx.editing.documents-combined	Documents fusionnés
+docx.kinsoku.menu	Caractères de saut de ligne…
+docx.kinsoku.mode	Mode des règles kinsoku
+docx.kinsoku.mode.normal	Normal
+docx.kinsoku.mode.strict	Strict
+docx.kinsoku.rule_label	Préréglages kinsoku
+docx.kinsoku.rule_normal	Normal (autoriser les petits kana)
+docx.kinsoku.rule_strict	Strict (JIS standard)
+docx.kinsoku.rule_custom	(Défini par l'utilisateur)
+docx.kinsoku.title	Caractères de saut de ligne
+docx.kinsoku.description	Caractères qu'une ligne ne doit ni commencer ni finir (document entier). Vide rétablit les caractères standard
+docx.kinsoku.start	Pas en début de ligne
+docx.kinsoku.end	Pas en fin de ligne
+docx.kinsoku.apply	Appliquer
+docx.kinsoku.cancel	Fermer
+docx.kinsoku.reset	Rétablir le standard
+docx.format.text.color.custom	Autres couleurs…
+_docx.start-number-first-page	Numéro de départ : {first_page}
+_docx.moved-to-page-page	Déplacé à la page {page}
+_docx.moved-to-section-section	Déplacé à la section {section}
+_docx.moved-to-line-line	Déplacé à la ligne {line}
+_docx.moved-to-bookmark-bm-name	Déplacé au signet « {bm_name} »
+_docx.moved-to-heading-title	Déplacé au titre « {title} »
+_docx.item-name-was-not-found	{item_name} est introuvable.
+_docx.moved-to-item-name-n	Déplacé à {item_name} {n}
+_docx.moved-to-item-name-idx	Déplacé à {item_name} {idx}
+_docx.moved-to-bookmark-name	Déplacé au signet « {name} »
+_docx.picture-n	Image {n}
+_docx.heading-level	Titre {level}
+_docx.table-rows-rows-columns-columns	Tableau ({rows} lignes × {columns} colonnes)
+_docx.author-text	{author} : {text}
+_docx.merged-result-n	Résultat fusionné {n}
+_docx.style-st	Style : {st}
+_docx.label-clear	{label} (Effacer)
+_docx.page-page	Page {page}
+_docx.blue-accent-1	Bleu, Accent 1
+_docx.distribute-j	Répartir (⇧⌘J)
+_docx.double-underline	Double soulignement
+_docx.thick-underline	Soulignement épais
+_docx.dash-dot-dot	Tiret point point
+_docx.form-choice-1	Choix 1
+_docx.form-choice-2	Choix 2
+_docx.form-choice-3	Choix 3
+_docx.form-item-1	Élément 1
+_docx.form-item-2	Élément 2
+_docx.form-item-3	Élément 3
+_docx.heading-level-skipped-from-prev-to-curr-title	Niveau de titre sauté de {prev} à {curr} ({title})
+_docx.unclear-link-text-text-use-descriptive-text-that	Texte de lien peu clair (« {text} »). Utilisez un texte descriptif indiquant la destination du lien.
+_docx.check-results-errors-errors-warnings-warnings-no	Résultats de la vérification : {errors} erreurs, {warnings} avertissements, {notices} conseils
+_docx.index-heading-symbols	Symboles
+_docx.no-index-entries-found	Aucune entrée d'index trouvée.
+_docx.hyphen	Trait d'union
+_docx.period	Point
+_docx.colon	Deux-points
+_docx.em-dash	Tiret cadratin
+_docx.en-dash	Tiret demi-cadratin
+_docx.caption-seq-figure	SEQ Figure
+_docx.heading-reference-heading-1	Renvoi au titre (Titre 1)
+_docx.edit-field	Modifier le champ
+_docx.decimal	Décimal
+_docx.dotted-2	Pointillés (…)
+_docx.thick-line	Trait épais
+_docx.double-line	Trait double
+_docx.dotted-line	Pointillés
+_docx.dashed-line	Trait tireté
+_docx.dash-dot-line	Trait tiret-point
+_docx.dash-dot-dot-line	Trait tiret-point-point
+_docx.wavy-line	Trait ondulé
+_docx.merged-result-docx	Résultat fusionné.docx
+_docx.none-2	Aucun
+_docx.not-bold	Non gras
+_docx.not-italic	Non italique
+_docx.not-underline	Non souligné
+_docx.not-strikethrough	Non barré
+_docx.remove-bold	Supprimer le gras
+_docx.remove-italic	Supprimer l'italique
+_docx.remove-underline	Supprimer le soulignement
+_docx.remove-strikethrough	Supprimer le barré
+_docx.content-control-placeholder	Cliquez ou appuyez ici pour saisir du texte.
+_docx.building-block-gallery-placeholder	Cliquez ou appuyez ici pour insérer un élément de la galerie de blocs de construction.
+_docx.repeating-section-placeholder	Cliquez ou appuyez ici pour saisir le contenu de la section.
+_docx.group-placeholder	Cliquez ou appuyez ici pour saisir le texte groupé.
+_docx.black	Noir
+_docx.gray-2	Gris
+_docx.red	Rouge
+_docx.blue	Bleu
+_docx.green	Vert
+_docx.orange	Orange
+_docx.round-dot	Pointillés ronds
+_docx.dash	Tirets
+_docx.dash-dot	Tiret-point
+_docx.dotted	Pointillés
+_docx.cannot-accept-or-reject-changes-because-track-ch	Impossible d'accepter ou de refuser les modifications, car le suivi des modifications est verrouillé.
+_docx.enter-a-field-code	Saisissez un code de champ.
+_docx.caption-text	Texte de la légende
+_docx.caption-text-2	Texte de la légende
+_docx.count-results	{count} résultats
+_docx.in-line-with-text	Aligné sur le texte
+_docx.tab-stop-position-pt	Position de tabulation
+_docx.distribute-horizontally	Répartir horizontalement
+_docx.no-accessibility-issues-were-found-in-the-docume	Aucun problème d'accessibilité n'a été détecté dans le document.
+_docx.existing-bookmarks	Signets existants
+_docx.enter-a-label	Saisissez une étiquette.
+_docx.number-format	Format du nombre
+_docx.change-picture	Changer l'image…
+_docx.enter-a-number-for-the-tab-position	Saisissez un nombre pour la position de tabulation.
+_docx.leader	Points de conduite
+_docx.distribute-vertically	Répartir verticalement
+_docx.headings-in-document	Titres du document
+_docx.field-codes	Codes de champ
+_docx.insert-caption	Insérer une légende
+_docx.exclude-label-from-caption	Exclure l'étiquette de la légende
+_docx.shapes-and-pictures-n	Formes et images ({n})
+_docx.enter-a-value-greater-than-0-and-up-to-1584	Saisissez une valeur supérieure à 0 et allant jusqu'à 1584.
+_docx.tabs-and-leaders	Tabulations et points de conduite
+_docx.align-to-margin	Aligner sur la marge
+_docx.track-changes-is-locked-so-it-can-t-be-turned-of	Le suivi des modifications est verrouillé. Il ne peut donc pas être désactivé.
+_docx.field-code	Code de champ
+_docx.label	Étiquette
+_docx.label-2	Étiquette
+_docx.include-chapter-number	Inclure le numéro de chapitre
+_docx.floating	Flottant
+_docx.the-document-has-changed-reopen-the-tabs-setting	Le document a changé. Rouvrez les paramètres des tabulations.
+_docx.select-the-target-cell-in-the-table	Sélectionnez la cellule cible dans le tableau.
+_docx.align-to-page	Aligner sur la page
+docx.form.properties	Propriétés du contrôle de contenu…
+docx.control-panel.panel-title	Propriétés du contrôle de contenu
+docx.control-panel.title	Titre
+docx.control-panel.tag	Balise
+docx.control-panel.gallery	Galerie
+docx.control-panel.category	Catégorie
+docx.control-panel.section-title	Titre de la section
+docx.control-panel.no-insert-delete	Ne pas autoriser l'insertion ou la suppression de sections
+docx.control-panel.lock	Verrouillage
+docx.control-panel.lock-none	Non verrouillé
+docx.control-panel.lock-control	Le contrôle de contenu ne peut pas être supprimé
+docx.control-panel.lock-content	Le contenu ne peut pas être modifié
+docx.control-panel.lock-both	Ne peut être ni supprimé ni modifié
+docx.control-panel.select-control	Placez le curseur dans un contrôle de contenu
+docx.new-from-template	Nouveau à partir d'un modèle…
+docx.merge-panel.address-block	Bloc adresse
+docx.merge-panel.greeting-line	Ligne de salutation
+docx.merge-panel.address-block-shown	«Bloc adresse»
+docx.merge-panel.greeting-line-shown	«Ligne de salutation»
+docx.merge-panel.rule-placeholder	Règle (par ex. IF { MERGEFIELD Age } >= 20 "Adulte" "Mineur")
+docx.merge-panel.insert-rule	Insérer une règle
+docx.merge-panel.create-separate-documents	Créer un fichier distinct par destinataire…
+_docx.merged-result-stem	Résultat fusionné
+docx.edit.autocorrect	Correction automatique en cours de frappe
+docx.autocorrect-options	Options de correction automatique…
+docx.autorecover-settings	Paramètres de récupération automatique…
+docx.recover-unsaved	Récupérer les fichiers non enregistrés…
+docx.insert.draw-table	Dessiner un tableau
+docx.backup-always	Toujours créer une copie de sauvegarde
+_docx.backup-of-stem	Copie de sauvegarde de {stem}.wbk
+docx.table-of-contents.mark-entry	Marquer une entrée de table des matières
+docx.table-of-contents.mark-level-1	Niveau 1
+docx.table-of-contents.mark-level-2	Niveau 2
+docx.table-of-contents.mark-level-3	Niveau 3
+docx.table-of-contents.from-entries	Table des matières à partir des entrées
+docx.editing.select-text-mark-toc-entry	Sélectionnez le texte à marquer comme entrée de table des matières, dans un seul paragraphe
+docx.table-of-authorities.mark	Marquer une citation
+docx.table-of-authorities.mark-category-1	Jurisprudence
+docx.table-of-authorities.mark-category-2	Textes de loi
+docx.table-of-authorities.mark-category-3	Autres sources
+docx.table-of-authorities.mark-category-4	Règles
+docx.table-of-authorities.mark-category-5	Traités
+docx.table-of-authorities.mark-category-6	Règlements
+docx.table-of-authorities	Table des sources
+docx.table-of-authorities.update	Mettre à jour la table des sources
+docx.editing.select-text-mark-citation	Sélectionnez le texte à marquer comme citation, dans un seul paragraphe
+_docx.toa-category-1	Jurisprudence
+_docx.toa-category-2	Textes de loi
+_docx.toa-category-3	Autres sources
+_docx.toa-category-4	Règles
+_docx.toa-category-5	Traités
+_docx.toa-category-6	Règlements
+_docx.toa-category-custom	Catégorie
+_docx.toa-passim	passim
+_docx.no-toa-entries-found	Aucune entrée de table des sources trouvée.
+docx.outline.to-heading	Transformer le corps du texte en titre
+docx.outline.to-body	Transformer le titre en corps du texte
+docx.merge-panel.new-field-name	Nom de la colonne
+docx.merge-panel.go-to-number	Numéro
+docx.merge-panel.find-recipient-placeholder	Texte pour rechercher un destinataire
+docx.merge-panel.recipient-not-found	Aucun destinataire ne contient ce texte
+docx.merge-panel.add-recipient	Ajouter un destinataire
+docx.merge-panel.select-all	Tout sélectionner
+docx.merge-panel.select-none	Tout désélectionner
+docx.merge-panel.add-field	Ajouter une colonne
+docx.merge-panel.go-to	Aller
+docx.merge-panel.find-recipient	Rechercher
+docx.merge-panel.document-type	Type de document
+docx.merge-panel.type-letters	Lettres
+docx.merge-panel.type-email	Messages électroniques
+docx.merge-panel.type-envelopes	Enveloppes
+docx.merge-panel.type-labels	Étiquettes
+docx.merge-panel.type-directory	Répertoire
+docx.merge-panel.type-normal	Document Word normal
+docx.merge-panel.envelope-setup	Configuration de l'enveloppe
+docx.merge-panel.apply-envelope	Appliquer l'enveloppe
+docx.merge-panel.sender-address	Adresse de l'expéditeur (facultatif)
+docx.merge-panel.label-setup	Configuration des formats d'étiquettes
+docx.merge-panel.create-labels	Créer une planche d'étiquettes
+docx.merge.match-fields	Associer les champs…
+docx.merge.auto-match-fields	Associer les champs automatiquement
+docx.merge.clear-match-fields	Effacer les associations de champs
+docx.merge-panel.match-fields	Associer les champs…
+docx.merge-panel.auto-match	Association automatique
+docx.merge-panel.clear-match	Effacer
+docx.merge-panel.match-fields-guide	Cliquez sur un champ standard pour parcourir l'association avec la colonne du destinataire
+docx.merge-panel.unmatched	(non associé)
+docx.merge.print	Imprimer les documents fusionnés…
+docx.merge.envelopes	Enveloppes…
+docx.merge.labels	Étiquettes…
+docx.merge.select-recipients	Sélectionner les destinataires…
+docx.merge.insert-field	Insérer un champ de fusion
+docx.merge.preview	Aperçu des résultats
+docx.merge.export-pdf	Exporter le PDF fusionné…
+docx.merge-panel.print-range	Plage d'impression
+docx.merge-panel.print-documents	Imprimer les documents…
+docx.merge-panel.export-pdf	Exporter le PDF fusionné…
+docx.merge-panel.range-all	Tous
+docx.merge-panel.range-current	Destinataire actuel
+docx.merge-panel.range-from-to	De - à
+docx.merge-panel.print-from	De
+docx.merge-panel.print-to	À
+docx.merge.printed-count	{n} documents fusionnés imprimés
+docx.merge.exported-pdf-count	{n} documents fusionnés exportés en PDF
+docx.merge.print-failed	Échec de l'impression des documents fusionnés : {error}
+docx.merge.pdf-failed	Échec de l'exportation du PDF fusionné : {error}
+docx.merge.printing	Traitement des documents fusionnés…
+docx.section.chapter	Inclure le numéro de chapitre dans les numéros de page
+docx.section.chapter-none	Ne pas inclure
+docx.section.chapter-level-1	Numéro du titre 1
+docx.section.chapter-level-2	Numéro du titre 2
+docx.section.chapter-level-3	Numéro du titre 3
+docx.section.chapter-sep-hyphen	Séparateur : trait d'union (-)
+docx.section.chapter-sep-period	Séparateur : point (.)
+docx.section.chapter-sep-colon	Séparateur : deux-points (:)
+docx.section.chapter-sep-emdash	Séparateur : tiret cadratin
+docx.section.chapter-sep-endash	Séparateur : tiret demi-cadratin
+docx.view.dark-page	Mode sombre (page)
+docx.notes.separator-footnote	Séparateur de notes de bas de page
+docx.notes.separator-endnote	Séparateur de notes de fin
+docx.notes.separator-standard	Trait court
+docx.notes.separator-full	Trait sur toute la largeur du texte
+docx.notes.separator-none	Aucun
+docx.language.no-proof	Ne pas vérifier l'orthographe
+docx.bullet.picture	Puces image…
+docx.text-box-panel.line-style	Style de trait
+docx.text-box-panel.line-solid	Continu
+docx.text-box-panel.line-dash	Tirets
+docx.text-box-panel.line-dot	Pointillés
+docx.text-box-panel.line-dash-dot	Tiret-point
+docx.text-box-panel.gradient	Dégradé
+docx.text-box-panel.shadow	Ombre
+docx.text-box-panel.glow	Lueur
+docx.text-box-panel.soft-edge	Bords progressifs
+docx.text-box-panel.reflection	Reflet
+docx.footnote.next	Note de bas de page suivante
+docx.footnote.previous	Note de bas de page précédente
+docx.notes.show	Afficher les notes
+docx.comments.next	Commentaire suivant
+docx.comments.previous	Commentaire précédent
+docx.blank-page	Page blanche
+docx.picture.reset	Réinitialiser l'image
+docx.text-box-panel.shape-styles	Styles de forme
+docx.cover	Page de garde
+docx.cover.1	Simple
+docx.cover.2	Bande
+docx.cover.3	Moderne
+docx.cover.title-placeholder	Titre du document
+docx.cover.inserted	Page de garde insérée.
+docx.picture.compress	Compresser les images…
+docx.compress.title	Compresser les images
+docx.compress.options	Options de compression
+docx.compress.apply-only-selected	Appliquer uniquement à cette image
+docx.compress.delete-cropped	Supprimer les zones recadrées des images
+docx.compress.resolution	Résolution
+docx.compress.hd-330-ppi	HD (330 ppp)
+docx.compress.print-220-ppi	Impression (220 ppp)
+docx.compress.web-150-ppi	Web (150 ppp)
+docx.compress.email-96-ppi	Courriel (96 ppp)
+docx.compress.no-smaller	Aucune image ne peut être réduite
+docx.compress.compressed-n	{n} image(s) compressée(s) ({before} Ko → {after} Ko)
+docx.options.image-quality	Taille et qualité des images…
+docx.options.image-quality.heading	Taille et qualité des images
+docx.options.image.do-not-compress	Ne pas compresser les images du fichier
+docx.options.image.discard-cropped	Supprimer les données de modification
+docx.options.image.default-resolution	Résolution par défaut
+docx.options.image.res-high-fidelity	Haute fidélité
+docx.options.image.res-hd	HD (330 ppp)
+docx.options.image.res-print	Impression (220 ppp)
+docx.options.image.res-web	Web (150 ppp)
+docx.options.image.res-email	Courriel (96 ppp)
+docx.options.autorecover	Options de récupération automatique et d'enregistrement…
+docx.options.autorecover.interval	Enregistrer les informations de récupération automatique toutes les
+docx.options.save-frequency.default	Intervalle par défaut (utiliser les paramètres de l'application)
+docx.options.save-frequency.5min	Toutes les 5 minutes
+docx.options.save-frequency.10min	Toutes les 10 minutes
+docx.options.save-frequency.15min	Toutes les 15 minutes
+docx.options.save-frequency.20min	Toutes les 20 minutes
+docx.options.save-frequency.30min	Toutes les 30 minutes
+docx.options.save-frequency.off	Désactiver la récupération automatique pour ce document
+docx.options.autorecover.disable-doc	Désactiver la récupération automatique pour ce document uniquement
+docx.options.font-embedding	Incorporer les polices dans le fichier…
+docx.options.font.embed	Incorporer les polices dans le fichier
+docx.options.font.save-subset	Incorporer uniquement les caractères utilisés dans le document (idéal pour réduire la taille du fichier)
+docx.options.font.embed-system	Ne pas incorporer les polices système courantes
+docx.options.compatibility	Options de compatibilité…
+docx.options.compat.mode	Mettre en page ce document comme s'il avait été créé dans
+docx.options.compat.mode-word2013	Microsoft Word 2013-2021 / 365 (mode 15)
+docx.options.compat.mode-word2010	Microsoft Word 2010 (mode 14)
+docx.options.compat.mode-word2007	Microsoft Word 2007 (mode 12)
+docx.options.compat.mode-word2003	Microsoft Word 2003 (mode 11)
+docx.options.compat.use-fe-layout	Utiliser les règles de saut de ligne d'Extrême-Orient
+docx.options.compat.shift-return	Ne pas élargir les espaces de caractères sur une ligne qui se termine par MAJ+ENTRÉE
+docx.drop-cap	Lettrine
+docx.drop-cap.none	Aucune
+docx.drop-cap.drop	Dans le texte
+docx.drop-cap.margin	Dans la marge
+docx.drop-cap.lines	Lignes à descendre
+docx.drop-cap.lines.2	2 lignes
+docx.drop-cap.lines.3	3 lignes
+docx.drop-cap.lines.4	4 lignes
+docx.drop-cap.lines.5	5 lignes
+docx.drop-cap.distance	Distance du texte
+docx.drop-cap.distance.0	0 pt
+docx.drop-cap.distance.3	3 pt
+docx.drop-cap.distance.6	6 pt
+docx.drop-cap.distance.12	12 pt
+docx.shape.align-text	Aligner le texte
+docx.shape.align-text.top	Haut
+docx.shape.align-text.middle	Milieu
+docx.shape.align-text.bottom	Bas
+docx.design.effects	Effets
+docx.design.effects.applied	Effets du thème modifiés en « {name} »
+docx.design.effects.office	Office (standard)
+docx.design.effects.office_2007_2010	Office 2007 - 2010
+docx.design.effects.metro	Metro
+docx.design.effects.aspect	Aspect
+docx.design.effects.apex	Apex
+docx.design.effects.slate	Ardoise
+docx.design.effects.median	Médiane
+docx.design.effects.glossy	Brillant
+docx.design.effects.bubbles	Bulles
+docx.design.effects.shadow	Ombre
+docx.merge.check-errors	Rechercher les erreurs
+docx.merge-panel.check-errors	Rechercher les erreurs
+docx.merge-panel.error-check.no-recipients	Aucune liste de destinataires chargée.
+docx.merge-panel.error-check.no-fields	Aucun champ de fusion trouvé dans le document.
+docx.merge-panel.error-check.missing-fields	Champs introuvables dans la liste des destinataires : {fields}
+docx.merge-panel.error-check.empty-records	{count} enregistrements vides trouvés.
+docx.merge-panel.error-check.passed	Aucune erreur de publipostage trouvée ({count} enregistrements, {field_count} champs).
+docx.picture.artistic-effects	Effets artistiques
+docx.picture.artistic-effects.applied	Effet artistique appliqué.
+docx.picture.artistic-effects.none	Aucun
+docx.picture.artistic-effects.marker	Marqueur
+docx.picture.artistic-effects.pencil-grayscale	Crayon en niveaux de gris
+docx.picture.artistic-effects.chalk-sketch	Croquis à la craie
+docx.picture.artistic-effects.blur	Flou
+docx.picture.artistic-effects.glass	Verre
+docx.picture.artistic-effects.paint-strokes	Traits de peinture
+docx.picture.artistic-effects.cutout	Découpage
+docx.picture.artistic-effects.mosaic-bubbles	Bulles en mosaïque
+docx.picture.artistic-effects.glow-edges	Contours lumineux
+docx.picture.styles	Styles d'image
+docx.picture.styles.applied	Style d'image appliqué.
+docx.picture.styles.simple-white	Cadre simple, blanc
+docx.picture.styles.simple-black	Cadre simple, noir
+docx.picture.styles.thick-black	Cadre épais, noir
+docx.picture.styles.round-rect	Rectangle à coins arrondis
+docx.picture.styles.ellipse	Ovale / ellipse
+docx.picture.styles.soft-edge	Cadre à bords progressifs
+docx.picture.styles.drop-shadow	Cadre avec ombre portée
+docx.picture.styles.reflection	Cadre avec reflet
+docx.picture.effects	Effets d'image
+docx.picture.effects.applied	Effet d'image appliqué.
+docx.picture.effects.shadow	Ombre
+docx.picture.effects.shadow.none	Aucune
+docx.picture.effects.shadow.outer	Externe
+docx.picture.effects.shadow.inner	Interne
+docx.picture.effects.reflection	Reflet
+docx.picture.effects.reflection.none	Aucun
+docx.picture.effects.reflection.tight	Reflet rapproché
+docx.picture.effects.reflection.half	Reflet à moitié
+docx.picture.effects.glow	Lueur
+docx.picture.effects.glow.none	Aucune
+docx.picture.effects.glow.blue	Bleu
+docx.picture.effects.glow.orange	Orange
+docx.picture.effects.glow.yellow	Jaune
+docx.picture.effects.soft-edge	Bords progressifs
+docx.picture.effects.soft-edge.none	Aucun
+docx.picture.effects.soft-edge.1pt	1 pt
+docx.picture.effects.soft-edge.2_5pt	2,5 pt
+docx.picture.effects.soft-edge.5pt	5 pt
+docx.picture.effects.soft-edge.10pt	10 pt
+docx.picture.effects.soft-edge.25pt	25 pt
+docx.picture.effects.soft-edge.50pt	50 pt
+docx.picture.remove-background	Supprimer l'arrière-plan (couleur transparente)
+docx.picture.remove-background.applied	Couleur d'arrière-plan transparente définie pour l'image.
+docx.picture.remove-background.reset	Couleur d'arrière-plan transparente réinitialisée pour l'image.
+docx.shape.edit-shape	Modifier la forme
+docx.shape.edit-shape.applied	Géométrie de la forme modifiée.
+docx.shape.edit-shape.change-shape	Modifier la forme
+docx.shape.edit-shape.rect	Rectangle
+docx.shape.edit-shape.round-rect	Rectangle à coins arrondis
+docx.shape.edit-shape.ellipse	Ovale
+docx.shape.edit-shape.triangle	Triangle isocèle
+docx.shape.edit-shape.diamond	Losange
+docx.shape.edit-shape.right-arrow	Flèche droite
+docx.shape.edit-shape.heart	Cœur
+docx.shape.edit-shape.star5	Étoile à 5 branches
+docx.shape.edit-shape.callout	Bulle rectangulaire à coins arrondis
+docx.shape.edit-shape.edit-points	Modifier les points
+docx.shape.edit-shape.points-on	Modification des points de la forme commencée.
+docx.shape.edit-shape.points-off	Modification des points de la forme terminée.
+docx.shape.wordart-styles	Styles WordArt
+docx.shape.wordart-styles.applied	Style WordArt appliqué.
+docx.shape.wordart-styles.style1	Remplissage : noir, Texte 1
+docx.shape.wordart-styles.style2	Remplissage : bleu, Accent 1, Ombre
+docx.shape.wordart-styles.style3	Remplissage : orange, Accent 2, Contour
+docx.shape.wordart-styles.style4	Remplissage : violet, Reflet
+docx.shape.wordart-styles.style5	Remplissage : or, Accent 4, Gras
+docx.shape.text-effects	Effets de texte
+docx.shape.text-effects.applied	Effet de texte appliqué.
+docx.shape.text-effects.fill	Remplissage du texte
+docx.shape.text-effects.fill.black	Noir
+docx.shape.text-effects.fill.blue	Bleu
+docx.shape.text-effects.fill.orange	Orange
+docx.shape.text-effects.fill.red	Rouge
+docx.shape.text-effects.fill.green	Vert
+docx.shape.text-effects.fill.white	Blanc
+docx.shape.text-effects.outline	Contour du texte
+docx.shape.text-effects.outline.none	Aucun contour
+docx.shape.text-effects.outline.black	Noir
+docx.shape.text-effects.outline.blue	Bleu
+docx.shape.text-effects.outline.orange	Orange
+docx.shape.text-effects.shadow	Ombre
+docx.shape.text-effects.shadow.none	Aucune
+docx.shape.text-effects.shadow.outer	Externe
+docx.shape.text-effects.shadow.inner	Interne
+docx.shape.text-effects.reflection	Reflet
+docx.shape.text-effects.glow	Lueur
+docx.reference.insert-citation	Insérer une citation
+docx.reference.bibliography	Bibliographie
+docx.reference.bibliography.update	Mettre à jour la bibliographie
+docx.reference.citation.inserted	Citation « {tag} » insérée.
+docx.reference.bibliography.inserted	Bibliographie insérée ({count} entrées).
+docx.reference.bibliography.updated	Bibliographie mise à jour ({count} entrées).
+docx.reference.bibliography.heading	Bibliographie
+docx.reference.bibliography.no-citations	Aucune source dans le document actuel.
+docx.reference.citation.default-tag	Source
+docx.quick-parts	Éléments rapides
+docx.quick-parts.panel	Volet Éléments rapides...
+docx.quick-parts.autotext	Texte automatique
+docx.quick-parts.prop	Propriété du document
+docx.quick-parts.prop.title	Titre
+docx.quick-parts.prop.author	Auteur
+docx.quick-parts.prop.subject	Objet
+docx.quick-parts.prop.company	Société
+docx.quick-parts.prop.comments	Commentaires
+docx.quick-parts.prop.createdate	Date de création
+docx.quick-parts.prop.savedate	Date d'enregistrement
+docx.quick-parts.prop.page	Numéro de page
+docx.quick-parts.prop.numpages	Nombre total de pages
+docx.quick-parts.prop.filename	Nom du fichier
+docx.quick-parts.field	Champ...
+docx.quick-parts.organizer	Organisateur de blocs de construction...
+docx.quick-parts.author	Auteur
+docx.quick-parts.title	Titre
+docx.quick-parts.subject	Objet
+docx.quick-parts.createdate	Date de création
+docx.quick-parts.filename	Nom du fichier
+docx.quick-parts.numpages	Nombre de pages
+docx.quick-parts.save-selection	Enregistrer la sélection dans la galerie d'éléments rapides...
+docx.quick-parts.building-blocks	Blocs de construction et texte automatique
+docx.quick-parts.name	Nom
+docx.quick-parts.gallery	Galerie
+docx.quick-parts.category	Catégorie
+docx.quick-parts.description	Description
+docx.quick-parts.content	Contenu
+docx.quick-parts.scope	Enregistrer dans
+docx.quick-parts.options	Options
+docx.quick-parts.save	Enregistrer
+docx.quick-parts.cancel	Annuler
+docx.quick-parts.insert	Insérer
+docx.quick-parts.delete	Supprimer
+docx.quick-parts.filter-placeholder	Rechercher des blocs de construction...
+docx.quick-parts.no-blocks	Aucun bloc de construction enregistré
+docx.math.panel	Volet Équation...
+docx.math.builtin	Équations prédéfinies
+docx.math.builtin.quadratic	Formule quadratique
+docx.math.builtin.binomial	Théorème du binôme
+docx.math.builtin.circle-area	Aire du cercle
+docx.math.builtin.pythagorean	Théorème de Pythagore
+docx.math.builtin.fourier	Série de Fourier
+docx.math.builtin.taylor	Développement de Taylor
+docx.math.structures	Structures
+docx.math.convert	Conversions
+docx.math.struct.fraction	Fraction
+docx.math.struct.script	Indice et exposant
+docx.math.struct.radical	Radical
+docx.math.struct.integral	Intégrale
+docx.math.struct.large-op	Grand opérateur
+docx.math.struct.brackets	Parenthèses
+docx.math.struct.function	Fonction
+docx.math.struct.accent	Accent
+docx.math.struct.limit	Limite
+docx.math.struct.matrix	Matrice
+docx.math.convert.professional	Professionnel (2D)
+docx.math.convert.linear	Linéaire (1D)
+docx.math.convert.display	Affichage
+docx.math.convert.inline	En ligne
+docx.math.mode.unicodemath	UnicodeMath
+docx.math.mode.latex	LaTeX
+docx.math.mode.display	Affichage
+docx.math.insert	Insérer une équation
+docx.math.error.empty	Saisissez une expression mathématique.
+docx.math.error.invalid	Expression mathématique non valide.
+docx.math.title	Équation
+docx.math.hint	Saisissez une équation (UnicodeMath ou LaTeX)
+docx.math.format-label	Format de saisie
+docx.math.layout-label	Disposition
+docx.quick-parts.doc-property	Propriétés du document
+docx.quick-parts.custom-field	Code de champ personnalisé
+docx.math.inline	En ligne
+docx.math.display	Affichage
+docx.insert.icon	Icônes…
+docx.insert.smartart	SmartArt
+docx.insert.wordart	WordArt
+docx.insert.wordart-styles	Styles WordArt
+docx.wordart.style1	Style 1
+docx.wordart.style2	Style 2
+docx.wordart.style3	Style 3
+docx.wordart.style4	Style 4
+docx.wordart.style5	Style 5
+docx.wordart.style6	Style 6
+_docx.smartart-step-1	Étape 1
+_docx.smartart-step-2	Étape 2
+_docx.smartart-step-3	Étape 3
+_docx.smartart-item-1	Élément 1
+_docx.smartart-item-2	Élément 2
+_docx.smartart-item-3	Élément 3
+_docx.smartart-phase-1	Phase 1
+_docx.smartart-phase-2	Phase 2
+_docx.smartart-phase-3	Phase 3
+_docx.smartart-leader	Responsable
+_docx.smartart-manager	Gestionnaire
+_docx.smartart-member	Membre
+_docx.smartart-elem-a	Élément A
+_docx.smartart-elem-b	Élément B
+_docx.smartart-quad-1	Quadrant 1
+_docx.smartart-quad-2	Quadrant 2
+_docx.smartart-quad-3	Quadrant 3
+_docx.smartart-quad-4	Quadrant 4
+_docx.smartart-top	Haut
+_docx.smartart-middle	Milieu
+_docx.smartart-base	Base
+docx.insert.icon-categories	Icônes par catégorie…
+docx.inspect-document	Inspecter le document…
+docx.inspect-panel.title	Inspecteur de documents
+docx.inspect-panel.inspect-hint	Recherchez les informations personnelles et le contenu masqué dans le document, puis supprimez-les.
+docx.inspect-panel.document-properties	Propriétés du document et informations personnelles
+docx.inspect-panel.removed-properties	Les propriétés du document et les informations personnelles ont été supprimées
+docx.inspect-panel.no-properties	Aucune propriété du document ni information personnelle trouvée
+docx.inspect-panel.comments	Commentaires
+docx.inspect-panel.removed-comments	Tous les commentaires ont été supprimés
+docx.inspect-panel.no-comments	Aucun commentaire trouvé
+docx.inspect-panel.revisions	Révisions et modifications suivies
+docx.inspect-panel.removed-revisions	Toutes les révisions ont été acceptées
+docx.inspect-panel.no-revisions	Aucune révision trouvée
+docx.inspect-panel.headers-footers	En-têtes et pieds de page
+docx.inspect-panel.removed-headers-footers	Tous les en-têtes et pieds de page ont été supprimés
+docx.inspect-panel.no-headers-footers	Aucun en-tête ni pied de page trouvé
+docx.inspect-panel.hidden-text	Texte masqué
+docx.inspect-panel.removed-hidden-text	Tout le texte masqué a été supprimé
+docx.inspect-panel.no-hidden-text	Aucun texte masqué trouvé
+docx.inspect.remove-all	Tout supprimer
+docx.inspect-panel.reinspect	Inspecter à nouveau
+docx.inspect-panel.reinspection-complete	Inspection terminée
+docx.compat.title	Vérificateur de compatibilité
+docx.compat.summary-hint	Recherchez les fonctionnalités qui peuvent être perdues ou dégradées dans les versions antérieures de Word
+docx.compat.recheck	Vérifier à nouveau
+docx.compat.no-issues	Aucun problème de compatibilité trouvé
+docx.compat.clean-desc	Ce document est entièrement compatible avec les versions antérieures de Word.
+docx.compat.significant-loss	Perte importante de fonctionnalités
+docx.compat.minor-loss	Légère perte de fidélité
+docx.compat.jump	Atteindre
+docx.compat.math-title	Équations (OMML)
+docx.compat.math-desc	Les équations seront converties en images et ne pourront pas être modifiées dans les versions de Word antérieures à Office 2007.
+docx.compat.smartart-title	Graphismes SmartArt
+docx.compat.smartart-desc	Les graphismes SmartArt seront convertis en un seul objet dessin et ne pourront plus être modifiés.
+docx.compat.content-control-title	Contrôles de contenu
+docx.compat.content-control-desc	Les contrôles de contenu seront convertis en texte standard, et leurs propriétés et leur protection seront perdues.
+docx.compat.text-effects-title	Effets de police avancés et fonctionnalités OpenType
+docx.compat.text-effects-desc	Les fonctionnalités OpenType et les effets de police ne sont pas pris en charge dans les versions antérieures et seront affichés comme du texte standard.
+docx.compat.shape-effects-title	Effets de forme avancés
+docx.compat.shape-effects-desc	Les reflets, bords progressifs et effets 3D des formes seront simplifiés ou supprimés dans les versions antérieures.
+_docx.title-value	Titre : {value}
+_docx.author-value	Auteur : {value}
+_docx.subject-value	Objet : {value}
+_docx.keywords-value	Mots clés : {value}
+_docx.comments-value	Commentaires : {value}
+_docx.category-value	Catégorie : {value}
+_docx.manager-value	Responsable : {value}
+_docx.company-value	Société : {value}
+_docx.last-modified-by-value	Modifié en dernier par : {value}
+_docx.custom-properties-count	Propriétés personnalisées ({count})
+_docx.found-details	Trouvé : {details}
+_docx.count-comments-found	{count} commentaires trouvés
+_docx.count-revisions-found	{count} modifications suivies trouvées
+_docx.count-headers-footers-found	{count} en-têtes et pieds de page trouvés
+_docx.count-hidden-text-found	{count} passages de texte masqué trouvés
+_docx.items	éléments
+_docx.para-item	Paragraphe {para}
+docx.print-settings	Paramètres d'impression…
+docx.print-panel.title	Paramètres d'impression
+docx.print-panel.section.range	Plage d'impression
+docx.print-panel.range.all	Imprimer toutes les pages
+docx.print-panel.range.current	Imprimer la page actuelle
+docx.print-panel.range.selection	Imprimer la sélection
+docx.print-panel.range.custom	Plage personnalisée
+docx.print-panel.custom-placeholder	par ex. 1-3, 5, s2, p1s2-p3s2
+docx.print-panel.custom-hint	Saisissez des numéros de page et/ou de section (par ex. 1-3, 5, s2, p1s2-p3s2)
+docx.print-panel.section.subset	Sélection des pages
+docx.print-panel.subset.all	Toutes les pages de la plage
+docx.print-panel.subset.odd	Imprimer uniquement les pages impaires
+docx.print-panel.subset.even	Imprimer uniquement les pages paires
+docx.print-panel.section.copies-duplex	Copies et recto verso
+docx.print-panel.copies	Copies
+docx.print-panel.collate	Assembler (1,2,3  1,2,3)
+docx.print-panel.duplex.one-sided	Imprimer en recto
+docx.print-panel.duplex.both-long	Imprimer en recto verso (bord long)
+docx.print-panel.duplex.both-short	Imprimer en recto verso (bord court)
+docx.print-panel.duplex.manual	Imprimer en recto verso manuellement
+docx.print-panel.section.nup	Pages par feuille
+docx.print-panel.nup.1	1 page par feuille
+docx.print-panel.nup.2	2 pages par feuille
+docx.print-panel.nup.4	4 pages par feuille
+docx.print-panel.nup.6	6 pages par feuille
+docx.print-panel.nup.8	8 pages par feuille
+docx.print-panel.nup.16	16 pages par feuille
+docx.print-panel.page-border	Dessiner les bordures de page
+docx.print-panel.section.options	Options d'impression
+docx.print-panel.summary	{pages} pages sur {total} ({copies} copies)
+docx.print-panel.print	Imprimer
+docx.print-panel.no-pages-selected	Aucune page sélectionnée pour l'impression.
+docx.print-panel.invalid-range-token	Spécification de page non valide : « {token} »
+docx.print-panel.section-not-found	Section indiquée introuvable : « {section} »
+docx.print-panel.page-in-section-not-found	Page {page} introuvable dans la section {section}
+docx.print-panel.page-out-of-range	La page indiquée {page} est hors plage ({total} pages au total)
+docx.reference.source-manager	Gestionnaire de sources…
+docx.source-manager.title	Gestionnaire de sources
+docx.source-manager.master-list	Liste principale
+docx.source-manager.current-list	Liste actuelle
+docx.source-manager.copy-to-current	Copier dans le document
+docx.source-manager.copy-to-master	Copier dans la liste principale
+docx.source-manager.new	Nouveau…
+docx.source-manager.edit	Modifier…
+docx.source-manager.delete	Supprimer
+docx.source-manager.insert-citation	Insérer une citation
+docx.source-manager.preview-title	Aperçu
+docx.source-manager.citation-preview	Citation
+docx.source-manager.bib-preview	Bibliographie
+docx.source-manager.form.new-title	Créer une source
+docx.source-manager.form.edit-title	Modifier la source
+docx.source-manager.form.tag	Nom de balise
+docx.source-manager.form.type	Type de source
+docx.source-manager.form.author	Auteur
+docx.source-manager.form.title	Titre
+docx.source-manager.form.year	Année
+docx.source-manager.form.publisher	Éditeur
+docx.source-manager.form.city	Ville
+docx.source-manager.form.url	URL
+docx.source-manager.form.save	Enregistrer
+docx.source-manager.filter-placeholder	Rechercher (balise, auteur, titre)…
+docx.reference.source.type.book	Livre
+docx.reference.source.type.book-section	Chapitre de livre
+docx.reference.source.type.journal-article	Article de revue
+docx.reference.source.type.report	Rapport
+docx.reference.source.type.website	Site Web
+docx.reference.source.type.proceedings	Actes de conférence
+docx.reference.source.type.misc	Divers
+docx.review.spelling-grammar	Orthographe et grammaire…
+docx.review.thesaurus	Dictionnaire des synonymes…
+docx.thesaurus.title	Dictionnaire des synonymes
+docx.thesaurus.search-placeholder	Saisissez un mot à rechercher…
+docx.thesaurus.search-btn	Rechercher
+docx.thesaurus.insert	Insérer
+docx.thesaurus.insert-tooltip	Remplacer le texte sélectionné par ce synonyme
+docx.thesaurus.copy-tooltip	Copier dans le presse-papiers
+docx.thesaurus.lookup-tooltip	Rechercher des synonymes de ce mot
+docx.thesaurus.no-results	Aucun synonyme trouvé pour « {word} ».
+docx.thesaurus.hint	Essayez une autre recherche avec un autre mot ou une forme de base.
+docx.thesaurus.empty-prompt	Sélectionnez un mot dans le document ou saisissez un mot ci-dessus pour lancer une recherche.
+docx.thesaurus.no-selection-error	Aucun texte ni mot n'est sélectionné pour le remplacement.
+docx.thesaurus.replaced-msg	Remplacé par « {word} ».
+docx.thesaurus.copied-msg	« {word} » copié dans le presse-papiers.
+docx.view.immersive-reader	Mode lecture immersive
+docx.immersive.title	Mode lecture immersive
+docx.immersive.close	✕ Fermer le mode lecture immersive
+docx.immersive.column-width	Largeur de colonne
+docx.immersive.width.very-narrow	Très étroite
+docx.immersive.width.narrow	Étroite
+docx.immersive.width.moderate	Moyenne
+docx.immersive.width.wide	Large
+docx.immersive.page-color	Couleur de page
+docx.immersive.color.none	Aucune
+docx.immersive.color.sepia	Sépia
+docx.immersive.color.inverse	Inversée
+docx.immersive.color.soft-yellow	Jaune doux
+docx.immersive.color.soft-blue	Bleu doux
+docx.immersive.text-spacing	Espacement du texte
+docx.immersive.syllables	Syllabes
+docx.immersive.syllables-active	Syllabes activées
+docx.immersive.line-focus	Focus sur la ligne
+docx.immersive.focus.off	Aucun
+docx.immersive.focus.one-line	1 ligne
+docx.immersive.focus.three-lines	3 lignes
+docx.immersive.focus.five-lines	5 lignes
+docx.immersive.focus.up	Ligne précédente
+docx.immersive.focus.down	Ligne suivante
+docx.view.mini-toolbar	Mini barre d'outils
+docx.mini.grow-font	Augmenter la taille de police
+docx.mini.shrink-font	Diminuer la taille de police
+docx.mini.bold	Gras
+docx.mini.italic	Italique
+docx.mini.underline	Souligné
+docx.mini.strikethrough	Barré
+docx.mini.highlight	Couleur de surlignage du texte
+docx.mini.font-color	Couleur de police
+docx.mini.bullet	Puces
+docx.mini.numbered	Numérotation
+docx.mini.format-painter	Reproduire la mise en forme
+docx.view.screentips	Info-bulles
+docx.view.screentips.show-descriptions	Afficher les descriptions des fonctionnalités dans les info-bulles
+docx.view.screentips.dont-show-descriptions	Ne pas afficher les descriptions des fonctionnalités dans les info-bulles
+docx.view.screentips.dont-show	Ne pas afficher les info-bulles
+docx.tip.desc.bold	Mettez votre texte en gras.
+docx.tip.desc.italic	Mettez votre texte en italique.
+docx.tip.desc.underline	Soulignez votre texte.
+docx.tip.desc.strikethrough	Barrez un élément en le traversant d'un trait.
+docx.tip.desc.highlight	Faites ressortir votre texte en le surlignant d'une couleur vive.
+docx.tip.desc.font-color	Modifiez la couleur de votre texte.
+docx.edit.drag-select	Options de glisser-déposer et de sélection
+docx.edit.drag-drop	Autoriser la modification du texte par glisser-déposer
+docx.edit.select-word	Lors de la sélection, sélectionner automatiquement le mot entier
+docx.file.repair	Ouvrir et réparer le document…
+docx.repair.title	Réparer le document
+docx.repair.desc	Répare automatiquement la syntaxe XML, les parties manquantes et la structure des documents Word endommagés (.docx).
+docx.repair.file-label	Document à réparer
+docx.repair.browse-btn	Parcourir…
+docx.repair.prompt-file	Sélectionner un document Word endommagé
+docx.repair.mode-label	Mode de réparation
+docx.repair.mode-repair	Ouvrir et réparer (standard)
+docx.repair.mode-repair-desc	Corrige l'équilibre des balises XML et reconstitue les parties manquantes tout en préservant la mise en forme.
+docx.repair.mode-recover-text	Récupérer le texte de n'importe quel fichier
+docx.repair.mode-recover-text-desc	Extrait et récupère tous les passages de texte et paragraphes disponibles dans un fichier endommagé quelconque.
+docx.repair.execute-btn	Réparer et ouvrir
+docx.repair.success-msg	Document réparé et ouvert avec succès.
+docx.repair.error-no-file	Indiquez le fichier à réparer.
+docx.repair.error-not-found	Le fichier indiqué est introuvable.
+docx.repair.error-read	Échec de la lecture du fichier
+docx.repair.error-failed	Échec de la réparation
+docx.repair.close-btn	Fermer
+docx.repair.show-report-btn	Afficher le rapport de réparation
+docx.repair.banner-default	Le document endommagé a été réparé et ouvert.
+docx.repair.banner-tag	Réparé
+docx.repair.banner-advice	Vérifiez le contenu et enregistrez-le sous un nouveau nom de fichier.
+docx.repair.banner-close	Ignorer
+docx.template.attach	Modèles et compléments…
+docx.template.title	Modèles et compléments
+docx.template.desc	Associez un modèle de document pour mettre à jour automatiquement les styles.
+docx.template.current_status	Modèle actuel
+docx.template.attached_file	Associé
+docx.template.normal_template	Modèle Normal (par défaut)
+docx.template.path_label	Chemin du modèle (.dotx, .dotm, .docx)
+docx.template.path_placeholder	Saisissez le chemin du fichier
+docx.template.apply	Associer
+docx.template.detach	Dissocier
+docx.template.link_styles	Mettre à jour automatiquement les styles du document
+docx.template.link_styles_desc	Met à jour les styles du document à partir du modèle à l'ouverture (w:linkStyles)
+docx.template.update_now	Mettre à jour les styles maintenant
+docx.template.update_now_desc	Importe immédiatement les derniers styles du fichier de modèle indiqué
+docx.template.attached	Modèle associé avec succès
+docx.template.detached	Modèle dissocié avec succès
+docx.template.updated	Styles mis à jour avec succès
+docx.template.no_path	Indiquez le chemin du fichier de modèle
+docx.template.close	Fermer
+docx.list.define-style	Définir un nouveau style de liste…
+docx.list.define-style.title	Définir un nouveau style de liste
+docx.list.define-style.name	Nom
+docx.list.define-style.name-placeholder	Nom du style de liste
+docx.list.define-style.level	Niveau à modifier
+docx.list.define-style.format	Style de numérotation de ce niveau
+docx.list.define-style.prefix	Préfixe
+docx.list.define-style.suffix-text	Suffixe
+docx.list.define-style.start-at	Commencer à
+docx.list.define-style.align	Alignement
+docx.list.define-style.follow-number	Faire suivre le numéro de
+docx.list.define-style.indent-left	Retrait à gauche
+docx.list.define-style.indent-hanging	Retrait négatif
+docx.list.define-style.add	Ajouter
+docx.list.define-style.cancel	Annuler
+docx.list.styles	Styles de liste
+docx.list.styles.empty	(Aucun style de liste)
+docx.align.left	Gauche
+docx.align.center	Centré
+docx.align.right	Droite
+docx.file.convert	Convertir le mode de compatibilité
+docx.file.convert.done	Document converti au dernier format (Word 2013-2024)
+docx.infobar.compat.title	[Mode de compatibilité]
+docx.infobar.compat.message	Ce document est en mode de compatibilité. Convertissez-le au format actuel pour utiliser toutes les nouvelles fonctionnalités.
+docx.infobar.compat.convert	Convertir au dernier format
+docx.compat.current-mode	Format de document actuel
+docx.design.themes	Thèmes
+docx.design.themes.office	Office
+docx.design.themes.office_2013_2022	Office 2013 - 2022
+docx.design.themes.office_2007_2010	Office 2007 - 2010
+docx.design.themes.facet	Facette
+docx.design.themes.gallery	Galerie
+docx.design.themes.integral	Intégral
+docx.design.themes.ion	Ion
+docx.design.themes.organic	Organique
+docx.design.themes.retrospect	Rétrospective
+docx.design.themes.slice	Tranche
+docx.design.themes.customize	Modifier les couleurs et les polices du thème…
+docx.design.themes.applied	Thème « {name} » appliqué
+docx.design.theme-colors	Couleurs
+docx.design.theme-colors.office	Office
+docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
+docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
+docx.design.theme-colors.grayscale	Niveaux de gris
+docx.design.theme-colors.blue_warm	Bleu chaud
+docx.design.theme-colors.blue	Bleu
+docx.design.theme-colors.blue_green	Bleu-vert
+docx.design.theme-colors.green	Vert
+docx.design.theme-colors.orange	Orange
+docx.design.theme-colors.red_orange	Rouge-orange
+docx.design.theme-colors.violet	Violet
+docx.design.theme-colors.aspect	Aspect
+docx.design.theme-colors.median	Médiane
+docx.design.theme-colors.customize	Personnaliser les couleurs…
+docx.design.theme-colors.applied	Couleurs du thème « {name} » appliquées
+docx.design.theme-colors.custom-applied	Couleurs et polices de thème personnalisées appliquées
+docx.picture.edit-wrap-points	Modifier les points de renvoi à la ligne
+docx.picture.wrap-points.rect	Rectangle
+docx.picture.wrap-points.diamond	Losange
+docx.picture.wrap-points.octagon	Octogone
+docx.picture.wrap-points.inset	Encadré
+docx.picture.wrap-points.reset	Réinitialiser les points de renvoi à la ligne
+docx.picture.wrap-points.add-vertex	Ajouter un sommet
+docx.master-doc	Document maître
+docx.master-doc.panel	Document maître et sous-documents…
+docx.master-doc.title	Document maître et sous-documents
+docx.master-doc.target-label	Chemin du fichier du sous-document (.docx)
+docx.master-doc.insert	Insérer un sous-document
+docx.master-doc.create-from-heading	Créer un sous-document à partir d'un titre
+docx.master-doc.toggle-expand	Développer / réduire les sous-documents
+docx.master-doc.lock	Verrouiller le sous-document
+docx.master-doc.unlink	Dissocier le sous-document (fusionner dans le document maître)
+docx.master-doc.merge	Fusionner les sous-documents adjacents
+docx.master-doc.split	Scinder le sous-document
+docx.master-doc.empty	(Aucun sous-document)
+docx.master-doc.collapsed-tag	[Réduit]
+docx.ink	Dessiner (encre)
+docx.ink.panel	Outils d'annotation et de dessin à l'encre…
+docx.ink.title	Dessiner (encre)
+docx.ink.tools	Outils de dessin
+docx.ink.pen	Stylo
+docx.ink.pencil	Crayon
+docx.ink.highlighter	Surligneur
+docx.ink.eraser	Gomme
+docx.ink.lasso	Sélection au lasso
+docx.ink.draw-with-mouse	Dessiner au toucher / à la souris
+docx.ink.ink-to-shape	Encre en forme (automatique)
+docx.ink.convert-now	Convertir l'encre sélectionnée en forme
+docx.ink.ink-editor	Éditeur d'encre (gestes)
+docx.ink.thickness	Épaisseur
+docx.ink.color	Couleur du stylo
+docx.ink.effects	Effets d'encre
+docx.ink.effect.none	Uni
+docx.ink.effect.rainbow	Arc-en-ciel
+docx.ink.effect.galaxy	Galaxie
+docx.ink.effect.lava	Lave
+docx.ink.effect.ocean	Océan
+docx.ink.effect.rosegold	Or rose
+docx.ink.effect.gold	Or
+docx.ink.effect.silver	Argent
+docx.ink.effect.bronze	Bronze
+docx.ink.actions	Actions sur l'encre sélectionnée
+docx.ink.select-all	Sélectionner toute l'encre
+docx.ink.erase-selected	Effacer l'encre sélectionnée
+docx.ink.erase-all	Effacer toute l'encre
+docx.ink.status.drawn	Trait d'encre ajouté
+docx.ink.status.converted-shape	Encre convertie en forme
+docx.ink.status.erased	Encre effacée
+docx.ink.status.selected-count	{count} trait(s) d'encre sélectionné(s)
+docx.ink.status.gesture-delete	Geste : texte supprimé par un trait barré
+docx.ink.status.gesture-select	Geste : texte sélectionné par un cercle
+docx.ink.status.gesture-highlight	Geste : texte surligné
+docx.ink.status.gesture-space	Geste : espace inséré
+docx.file.convert-format	Convertir et exporter le format du document…
+docx.convert.title	Convertir le format du document
+docx.convert.desc	Exporter vers Word 97-2003 (.doc), RTF, texte brut, HTML ou OpenDocument (.odt), ou importer depuis ces formats et depuis PDF.
+docx.convert.format.doc	Document Word 97-2003 (.doc)
+docx.convert.format.rtf	Format RTF (.rtf)
+docx.convert.format.txt	Texte brut (.txt)
+docx.convert.format.html	Page Web (.html)
+docx.convert.format.odt	Texte OpenDocument (.odt)
+docx.convert.format.md	Document Markdown (.md)
+docx.convert.export-title	Exporter vers un autre format
+docx.convert.export-path	Chemin du fichier de sortie
+docx.convert.export-btn	Exporter
+docx.convert.import-title	Importer et convertir depuis un format externe ou PDF
+docx.convert.import-desc	Chemin du fichier source (.doc / .rtf / .txt / .html / .odt / .pdf)
+docx.convert.import-btn	Convertir et ouvrir
+docx.convert.exported	Document exporté
+docx.convert.imported	Document importé et converti
+docx.convert.error-no-path	Saisissez un chemin de fichier
+docx.convert.close	Fermer
+docx.screen-reader	Navigation du lecteur d'écran…
+docx.screen-reader.title	Navigation du lecteur d'écran
+docx.screen-reader.current	Annonce du point d'insertion actuel
+docx.screen-reader.prev	Repère précédent
+docx.screen-reader.next	Repère suivant
+docx.screen-reader.filter.all	Tous
+docx.screen-reader.filter.headings	Titres
+docx.screen-reader.filter.tables	Tableaux
+docx.screen-reader.filter.graphics	Graphiques
+docx.screen-reader.filter.links	Liens
+docx.screen-reader.filter.lists	Listes
+docx.screen-reader.filter.comments	Commentaires
+docx.screen-reader.filter.footnotes	Notes de bas de page
+docx.screen-reader.filter.fields	Champs
+docx.read-aloud	Lecture à voix haute…
+docx.read-aloud.title	Lecture à voix haute
+docx.read-aloud.speaking	Paragraphe en cours de lecture
+docx.read-aloud.prev	Précédent
+docx.read-aloud.next	Suivant
+docx.read-aloud.play	Lire
+docx.read-aloud.pause	Pause
+docx.read-aloud.speed	Vitesse de lecture
+docx.read-aloud.voice	Choix de la voix
+docx.read-aloud.voice.default	Voix par défaut du système
+docx.read-aloud.voice.kyoko	Kyoko (japonais, féminine)
+docx.read-aloud.voice.otoya	Otoya (japonais, masculine)
+docx.read-aloud.voice.samantha	Samantha (anglais, féminine)
+docx.read-aloud.voice.alex	Alex (anglais, masculine)
+docx.quick-parts.gallery.quick-parts	Éléments rapides
+docx.quick-parts.gallery.auto-text	Texte automatique
+docx.quick-parts.gallery.custom	Personnalisé
+docx.quick-parts.option.content-only	Insérer uniquement le contenu
+docx.quick-parts.option.paragraph	Insérer le contenu dans son propre paragraphe
+docx.quick-parts.option.page	Insérer le contenu dans sa propre page
+docx.quick-parts.scope.global	Tous les documents
+docx.quick-parts.scope.document	Ce document
+docx.quick-parts.default-category	Général
+docx.quick-parts.default-name	Nouveau bloc de construction
+docx.quick-parts.name-required	Saisissez un nom.
+docx.quick-parts.registered	Le bloc de construction « {name} » a été enregistré.
+docx.quick-parts.inserted	Le bloc de construction « {name} » a été inséré.
+docx.quick-parts.deleted	Le bloc de construction « {name} » a été supprimé.
+docx.quick-parts.save-title	Créer un bloc de construction
+docx.quick-parts.field.page	PAGE (numéro de page)
+docx.quick-parts.field.numpages	NUMPAGES (nombre total de pages)
+docx.quick-parts.field.filename	FILENAME (nom du fichier)
+docx.quick-parts.field.autotext	AUTOTEXT (texte automatique)
+docx.quick-parts.field.date	DATE (date du jour)
+docx.quick-parts.field.time	TIME (heure actuelle)
+docx.source-manager.added-current	« {tag} » a été ajouté au document actuel.
+docx.source-manager.saved-master	« {tag} » a été enregistré dans la liste principale.
+docx.source-manager.deleted-master	« {tag} » a été supprimé de la liste principale.
+docx.source-manager.deleted-current	« {tag} » a été supprimé du document actuel.
+docx.source-manager.tag-placeholder	Balise (par ex. Dupont2024)
+docx.source-manager.author-placeholder	Auteur (par ex. Jean Dupont)
+docx.source-manager.title-placeholder	Titre
+docx.source-manager.year-placeholder	Année (par ex. 2024)
+docx.source-manager.publisher-placeholder	Éditeur
+docx.source-manager.city-placeholder	Ville (par ex. Paris)
+docx.source-manager.tag-required	Saisissez un nom de balise.
+docx.source-manager.saved-master2	« {tag} » a été enregistré dans la liste principale.
+docx.source-manager.saved-current	« {tag} » a été enregistré dans le document actuel.
+docx.source-manager.citation-inserted	La citation « {tag} » a été insérée.
+docx.list-style.default-name	Liste personnalisée
+docx.print-panel.range.no-selection	aucune sélection
+docx.print-panel.pages-of-total	sur {total} pages
+docx.template.parse-error	Erreur d'analyse : {error}
+docx.template.no-word-data	Le modèle ne contient aucune donnée de document Word.
+docx.template.no-document	Aucun document n'est ouvert.
+docx.template.updated-count	{title} ({n})
+docx.view.view-mode	Mode d'affichage
+docx.color-panel.text-color	Couleur de police
+
+docx.ruler.horizontal	Règle horizontale
+docx.compress.target	Cible
+docx.compress.entire-file	Fichier entier
+docx.compress.selected-picture	Image sélectionnée
+docx.paragraph-panel.line-type	Type d'interligne
+docx.tab-panel.registered-stops	Taquets de tabulation enregistrés
+docx.tab-panel.no-stops	Saisissez une position et choisissez Définir pour ajouter un taquet de tabulation
+color.editor.palette	Palette
+color.editor.current	Couleur actuelle
+color.editor.previous	Couleur précédente
+color.editor.hue	Teinte
+color.editor.saturation	Saturation
+color.editor.brightness	Luminosité
+color.editor.red	Rouge
+color.editor.green	Vert
+color.editor.blue	Bleu
+
+docx.tab-panel.operation-help	Définir enregistre ensemble la position, l'alignement et le guide, en remplaçant tout taquet à la même position. Sélectionnez une ligne puis Effacer pour la supprimer. Appliquer valide la liste dans le document.
+merge.flow.title	Créer des documents fusionnés
+merge.flow.recipients	Destinataires
+merge.flow.compose	Rédiger
+merge.flow.preview	Aperçu
+merge.flow.output	Sortie
+merge.flow.start-title	Préparer les destinataires
+merge.flow.start-help	Créez un document personnalisé pour chaque destinataire d'une liste.
+merge.flow.load	Charger le fichier des destinataires…
+merge.flow.formats	Formats : XLSX, CSV, TSV, XLS, XLSM
+merge.flow.equation	Liste des destinataires + ce document → lettres personnalisées
+merge.flow.edit-recipients	Modifier les destinataires…
+merge.flow.count	{n} sélectionné(s) / {total} au total
+merge.flow.target-count	{n} destinataire(s) sélectionné(s)
+merge.flow.new-list	Créer une liste de destinataires…
+merge.flow.name	Nom
+merge.flow.company	Société
+merge.flow.address	Adresse
+merge.flow.compose-title	Insérer des champs dans le document
+merge.flow.compose-help	Cliquez à l'endroit où insérer dans le document, puis choisissez un champ ci-dessous.
+merge.flow.advanced	Adresse, formule d'appel et conditions
+merge.flow.condition	Insérer un texte conditionnel…
+merge.flow.preview-title	Vérifier les résultats
+merge.flow.preview-help	Changez de destinataire pour vérifier le document personnalisé.
+merge.flow.fields	Champs
+merge.flow.result	Résultats
+merge.flow.output-title	Créer ou imprimer
+merge.flow.output-help	Choisissez une méthode de sortie, puis les destinataires à inclure.
+merge.flow.document	Créer un document
+merge.flow.pdf	Enregistrer au format PDF
+merge.flow.print	Imprimer
+merge.flow.back	Retour
+merge.flow.next-compose	Rédiger
+merge.flow.next-preview	Vérifier
+merge.flow.next-output	Sortie
+merge.flow.settings	Paramètres de sortie
+merge.flow.recipient-help	Les destinataires cochés seront inclus. Faites glisser la poignée à trois lignes pour les réordonner.
+merge.flow.filter	Filtrer les destinataires…
+merge.flow.columns	Modifier les colonnes…
+merge.flow.confirm-recipients	OK
+merge.flow.import-title	Vérifier le fichier des destinataires
+merge.flow.import-help	Vérifiez la feuille et la ligne d'en-tête. L'aperçu affiche les cinq premiers enregistrements.
+merge.flow.sheet	Feuille à importer
+merge.flow.header	Utiliser la première ligne comme noms de colonnes
+merge.flow.import-confirm	Importer
+merge.flow.columns-help	Ajoutez ou supprimez des colonnes. Les champs déjà insérés dans le document restent inchangés.
+merge.flow.recipient-draft	Les modifications sont validées lorsque vous confirmez la liste des destinataires.
+merge.flow.filter-help	Utilisez Colonne=Valeur pour une correspondance exacte ou Colonne~Valeur pour une correspondance partielle. Laissez vide pour effacer.
+merge.flow.condition-help	Insérez un texte différent selon la valeur d'un champ.
+merge.flow.condition-field	Champ à tester
+merge.flow.equals	Lorsque la valeur est égale à
+merge.flow.yes	Texte en cas de correspondance
+merge.flow.no	Texte sinon
+merge.flow.kind-help	Choisissez un type de document. Les enveloppes et les étiquettes modifient aussi la mise en page du document.
+merge.flow.combine	Regroupement des documents
+merge.flow.one-file	Fusionner dans un seul fichier
+merge.flow.separate-file	Créer un fichier par destinataire
+merge.flow.output-location	Choisissez un emplacement d'enregistrement ou une imprimante dans la boîte de dialogue suivante.
+merge.flow.column-number	Colonne {n}
+merge.flow.data	Données
+merge.flow.unsupported	Choisissez un fichier de destinataires XLSX, CSV, TSV, XLS ou XLSM.
+merge.flow.invalid-data	Les noms de colonnes doivent être uniques et non vides, avec au moins un destinataire.
+merge.flow.filter-simple-help	Choisissez un champ et une comparaison, puis saisissez une valeur. Laissez vide pour effacer.
+merge.flow.contains	Contient
+merge.flow.exact	Égal à
+merge.flow.filter-value	Valeur à rechercher
+merge.review.fields-list	Champs de fusion à insérer
+merge.review.row-number	Destinataire {n}
+merge.review.no-issues	Aucun problème de champ de fusion trouvé.
+merge.review.issue-count	{n} éléments à vérifier
+merge.review.empty-field	{name} : {field} est vide
+merge.review.missing-field	Le champ « {field} » est absent de la liste des destinataires
+merge.review.more-issues	D'autres champs vides subsistent. Vérifiez la liste des destinataires.
+merge.review.continue-empty	Sortir avec des champs vides
+merge.review.fix-missing	Sélectionnez un élément pour examiner le document et corriger le champ ou la liste des destinataires.
+merge.review.actual-output	Cette sortie : {n} destinataires
+merge.review.more-recipients	et {n} autres
+merge.review.invalid-range	Saisissez une position de début et de fin valides dans la liste des destinataires sélectionnée.
+merge.review.output-range	Destinataires à sortir (positions dans la liste cible)
+merge.review.current-recipient	Destinataire actuel : {name}
+merge.review.all-view	Tout afficher
+merge.review.targets-view	Cibles uniquement
+merge.review.filtered-out	Exclu par le filtre
+merge.review.included	Inclus
+merge.review.excluded	Exclu
+merge.review.target	Cible
+merge.review.edit-row	Modifier ce destinataire
+merge.review.delete-row	Supprimer ce destinataire
+merge.review.move-up	Déplacer le destinataire vers le haut
+merge.review.move-down	Déplacer le destinataire vers le bas
+merge.review.drag-row	Faites glisser pour réordonner les destinataires
+merge.review.recipient-help	Les destinataires cochés seront sortis. Effacez le filtre pour rétablir les destinataires exclus par ses conditions.
+merge.review.recipients-title	Modifier la liste des destinataires
+merge.review.clear-filter	Effacer le filtre
+merge.review.list-counts	Affichés {shown} · Cibles {target} · Total {total}
+merge.review.select-visible	Inclure les destinataires affichés
+merge.review.clear-visible	Exclure les cibles affichées
+merge.review.header-row	Utiliser la première ligne de la plage importée comme en-têtes
+merge.review.import-advanced	Modifier la plage et les en-têtes…
+merge.review.import-range-help	Les lignes et les colonnes utilisent des positions source à partir de 1. Appliquez la plage pour mettre à jour l'aperçu.
+merge.review.start-row	Première ligne
+merge.review.end-row	Dernière ligne
+merge.review.start-column	Première colonne
+merge.review.end-column	Dernière colonne
+merge.review.apply-range	Appliquer la plage
+merge.review.rename-headers	Modifier les noms des en-têtes
+merge.review.invalid-headers	Corrigez les noms d'en-têtes vides ou en double.
+merge.review.invalid-import-range	Saisissez une plage de lignes et de colonnes valide dans le fichier.
+merge.review.save-list	Enregistrer la liste des destinataires en XLSX…
+merge.review.copy-help	Vous modifiez une copie importée. Le fichier source n'est pas modifié.
+merge.review.resume-help	Enregistrez les destinataires modifiés en XLSX pour les charger la prochaine fois. Toutes les valeurs des lignes sont enregistrées ; les filtres et les choix d'inclusion ne le sont pas.
+merge.review.list-saved	Liste des destinataires enregistrée en XLSX.
+merge.review.kind-help	Choisissez un type de document. Les enveloppes et les étiquettes remplacent le corps du document actuel.
+merge.review.replace-warning	Cette opération supprime tout le corps du document actuel et le remplace par la mise en page de l'enveloppe ou de l'étiquette. Ce n'est pas seulement un changement de format de papier. Vous pouvez annuler après l'application.
+merge.review.replace-ack	Remplacer le corps du document actuel
+merge.review.replace-action	Remplacer le corps et appliquer
+merge.review.resume-short	Les destinataires ne sont pas enregistrés dans le document. Enregistrez en XLSX et chargez-le pour reprendre plus tard.
+merge.review.select-all-header	Sélectionner tous les destinataires affichés
+
+docx.list.define-style.text-example	Par exemple, avec le préfixe Chapitre et le suffixe : on obtient Chapitre 1:, Chapitre 2:, etc.
+
+shape.effects.basic	De base
+shape.effects.decoration	Décoration
+shape.effects.gradient-angle	Angle
+shape.effects.stop-position	Position de l'arrêt
+shape.effects.stop-color	Couleur de l'arrêt
+shape.effects.shadow-color	Couleur
+shape.effects.shadow-transparency	Transparence
+shape.effects.shadow-size	Taille
+shape.effects.shadow-blur	Flou
+shape.effects.shadow-angle	Angle
+shape.effects.shadow-distance	Distance
+shape.effects.glow-color	Couleur
+shape.effects.glow-transparency	Transparence
+shape.effects.glow-size	Taille
+shape.effects.soft-size	Largeur
+shape.effects.reflection-transparency	Transparence
+shape.effects.reflection-size	Taille
+shape.effects.reflection-blur	Flou
+shape.effects.reflection-distance	Distance
+shape.effects.remove-stop	Supprimer l'arrêt
+shape.effects.enable-0	Activer le dégradé
+shape.effects.enable-1	Activer l'ombre
+shape.effects.enable-2	Activer la lueur
+shape.effects.enable-3	Activer les bords progressifs
+shape.effects.enable-4	Activer le reflet
+
+docx.find.replace-next	Remplacer la correspondance actuelle et rechercher la suivante
+docx.quick-parts.tab.parts	Éléments
+docx.quick-parts.tab.properties	Propriétés
+docx.quick-parts.tab.fields	Champs
+docx.selection-pane.object-number	Objet {number}
+docx.selection-pane.object-name	Objet
+
+docx.fit-text.title	Ajuster le texte
+docx.fit-text.width	Largeur
+docx.fit-text.characters	car.
+docx.fit-text.no-selection	Aucune sélection. Sélectionnez du texte et réessayez.
+docx.align.distribute-line	Répartie (ligne)
+docx.tate-chu-yoko.fit-line	Ajuster à la ligne
+_docx.tab-leader-hyphen	Tirets
+_docx.tab-leader-underscore	Traits de soulignement
+_docx.tab-leader-heavy	Trait épais
+_docx.tab-leader-middle-dot	Points médians
+_docx.tab-bar	Barre
+_docx.tab-num	Liste
+docx.marks.page-break	Saut de page
+docx.marks.column-break	Saut de colonne
+docx.header-footer.close	Fermer l'en-tête et le pied de page
+docx.view.marks.optional-hyphens	Traits d'union conditionnels
+docx.view.marks.anchors	Ancres des objets
+docx.page-setup.tab-other	Disposition
+docx.page-setup.columns	Colonnes
+docx.page-setup.columns-unit	colonnes
+docx.page-setup.grid-spec	Grille
+docx.page-setup.grid-default	Aucune grille
+docx.page-setup.grid-lines	Grille de lignes uniquement
+docx.page-setup.grid-lines-chars	Grille de lignes et de caractères
+docx.page-setup.grid-snap	Papier de manuscrit (aligné sur les caractères)
+docx.page-setup.orientation	Orientation
+docx.page-setup.paper-kind	Format de papier
+docx.page-setup.paper-a5	A5 (148 x 210 mm)
+docx.page-setup.paper-b4	B4 (257 x 364 mm)
+docx.page-setup.paper-legal	Legal (8,5 x 14 po)
+docx.page-setup.paper-custom	Personnalisé
+docx.page-setup.apply-to	Appliquer à
+docx.page-setup.apply-all	Document entier
+docx.page-setup.apply-section	Cette section
+docx.page-setup.bad-columns	Saisissez un nombre entier de colonnes compris entre 1 et 12.
+docx.page-setup.bad-char-pitch	Saisissez un pas de caractère supérieur à 0.
+docx.page-setup.genko-style	Style du papier de manuscrit
+docx.page-setup.genko-none	Aucun papier de manuscrit
+docx.page-setup.genko-grid	Papier de manuscrit avec carrés
+docx.page-setup.genko-underline	Papier de manuscrit avec soulignements
+docx.page-setup.genko-frame	Papier de manuscrit avec cadre extérieur
+docx.page-setup.genko-color	Couleur des traits
+docx.page-setup.genko-color-green	Vert
+docx.page-setup.genko-color-black	Noir
+docx.page-setup.genko-color-red	Rouge
+docx.page-setup.genko-color-blue	Bleu
+docx.page-setup.genko-color-gray	Gris
+docx.font-panel.nothing-changed	Aucune modification à appliquer.
+docx.paragraph-panel.nothing-changed	Aucune modification à appliquer.
+docx.edit-blocked.protected	Le document est protégé (ou marqué comme final, en lecture seule), cette modification ne peut donc pas être effectuée.
+docx.style-panel.east-asian-font	Asiatique
+docx.style-panel.latin-font	Latin
+docx.style-panel.theme-body-latin	+Corps
+docx.style-panel.theme-heading-latin	+Titres
+docx.style-panel.theme-body-east-asian	+Corps asiatique
+docx.style-panel.theme-heading-east-asian	+Titres asiatiques
+docx.odt-unkept.headers	en-têtes et pieds de page
+docx.odt-unkept.notes	notes de bas de page et notes de fin
+docx.odt-unkept.comments	commentaires
+docx.odt-unkept.shapes	formes et zones de texte
+docx.odt-unkept.layout	mise en page, retraits et espacement des paragraphes, numérotation, bordures et largeurs des tableaux
+docx.odt-unkept.controls	contrôles de formulaire et de contenu (cases à cocher, listes déroulantes, etc. ; ce qu'ils affichent reste du texte)
+docx.odt-unkept.table-styles	styles de tableau (la mise en forme des lignes d'en-tête et des bandes ; les tableaux gardent leur aspect)

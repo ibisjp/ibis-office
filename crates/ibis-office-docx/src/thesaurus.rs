@@ -10,7 +10,7 @@ use crate::shell::palette::rgb;
 use ibis_doc_model::FlowPos;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 // What was here before the dictionary moved to shell/thesaurus.rs stays reachable under this name (the tests use it).
 #[allow(unused_imports)]
@@ -30,7 +30,7 @@ pub(crate) struct ThesaurusState {
 }
 
 #[ibis_office_macros::editor_ext(Thesaurus)]
-impl SlideEditor {
+impl BaseEditor {
     /// 校閲 > 類義語辞典 (Shift+F7 / docx.review.thesaurus) を開く
     pub fn open_thesaurus_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}

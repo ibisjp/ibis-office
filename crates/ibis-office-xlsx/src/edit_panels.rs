@@ -19,6 +19,9 @@ pub struct EditPanels {
     pub import_text: Option<super::import_text::ImportTextPanel>,
     /// データ > テーブルまたは範囲から: the クエリ エディター, which takes the place of the sheet.
     pub(crate) query_editor: Option<super::query_editor::QueryEditor>,
+    /// データ > 複数のファイルを SQL で集計… (GitHub issue #263).
+    #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux", target_family = "wasm"))]
+    pub(crate) sql_query: Option<super::sql_query::SqlQueryPanel>,
     #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
     pub(crate) parquet_selection: Option<super::query_editor::ParquetSelection>,
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
@@ -180,6 +183,7 @@ impl EditPanels {
         {
             self.parquet_selection = None;
             self.record_source_selection = None;
+            self.sql_query = None;
         }
         self.queries = None;
         self.cells_dialog = None;
@@ -247,12 +251,16 @@ impl EditPanels {
 }
 
 #[ibis_office_macros::editor_ext(EditPanelsExt)]
-impl crate::shell::editor::SlideEditor {
+impl crate::shell::editor::BaseEditor {
     /// The editing basics' panel open, for the sidebar.
     pub(crate) fn edit_panel(&mut self, cx: &mut gpui_kit::Context<Self>) -> Option<crate::shell::chrome::SidebarPanel> {
         #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
         if let Some(panel) = self.parquet_columns_panel(cx) {
             return Some(panel.modal_named("parquet_columns_panel"));
+        }
+        #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux", target_family = "wasm"))]
+        if let Some(panel) = self.sql_query_panel(cx) {
+            return Some(panel.modal_named("sql_query_panel"));
         }
         #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
         if let Some(panel) = self.record_sources_panel(cx) {
@@ -286,6 +294,9 @@ impl crate::shell::editor::SlideEditor {
             .or_else(|| self.pivot_calc_field_panel(cx).map(|panel| panel.modal_named("pivot_calc_field_panel")))
             .or_else(|| self.pivot_calc_item_panel(cx).map(|panel| panel.modal_named("pivot_calc_item_panel")))
             .or_else(|| self.pivot_panel(cx))
+            // The slicer and the timeline of a table are children of the table design pane (K0134 P-18): they come before it in the chain.
+            .or_else(|| self.slicer_insert_panel(cx).map(|panel| panel.modal_named("slicer_insert_panel")))
+            .or_else(|| self.timeline_insert_panel(cx).map(|panel| panel.modal_named("timeline_insert_panel")))
             .or_else(|| self.table_design_panel(cx))
             .or_else(|| self.advanced_filter_panel(cx).map(|panel| panel.modal_named("advanced_filter_panel")))
             .or_else(|| self.filter_dialog_panel(cx))
@@ -293,12 +304,10 @@ impl crate::shell::editor::SlideEditor {
             .or_else(|| self.analysis_panel(cx).map(|panel| panel.modal_named("analysis_panel")))
             .or_else(|| self.solver_panel(cx).map(|panel| panel.modal_named(if self.wb().panels.solver.as_ref().is_some_and(|p|p.editor.is_some()){"solver_constraint_editor"}else{"solver_panel"})))
             .or_else(|| self.ink_panel(cx))
-            .or_else(|| self.slicer_insert_panel(cx).map(|panel| panel.modal_named("slicer_insert_panel")))
-            .or_else(|| self.timeline_insert_panel(cx).map(|panel| panel.modal_named("timeline_insert_panel")))
             .or_else(|| self.control_properties_panel(cx).map(|panel| panel.modal_named("control_properties_panel")))
             .or_else(|| self.slicer_settings_panel(cx).map(|panel| panel.modal_named("slicer_settings_panel")))
             .or_else(|| self.error_options_panel(cx).map(|panel| panel.modal_named("error_options_panel")))
-            .or_else(|| self.autocorrect_panel(cx).map(|panel| panel.modal_named("autocorrect_panel")))
+            .or_else(|| self.autocorrect_panel(cx).map(|panel| panel.modal_named(crate::shell::autocorrect::dialog_key(self.wb().panels.autocorrect.as_ref().is_some_and(|p| p.entry_open), "autocorrect_panel"))))
             .or_else(|| self.forecast_panel(cx).map(|panel| panel.modal_named("forecast_panel")))
             .or_else(|| self.new_cell_style_panel(cx).map(|panel| panel.modal_named("new_cell_style_panel")))
             .or_else(|| self.new_table_style_panel(cx).map(|panel| panel.modal_named("new_table_style_panel")))
@@ -314,7 +323,7 @@ impl crate::shell::editor::SlideEditor {
             .or_else(|| self.xlsx_selection_pane_panel(cx))
             .or_else(|| self.sheet_frame_panel(cx))
             .or_else(|| self.xlsx_theme_panel(cx).map(|panel| panel.modal_named("xlsx_theme_panel")))
-            .or_else(|| self.custom_views_panel(cx).map(|panel| panel.modal_named("custom_views_panel")))
+            .or_else(|| self.custom_views_panel(cx).map(|panel| panel.modal_named(self.custom_views_dialog_key())))
             .or_else(|| self.unhide_window_panel(cx).map(|panel| panel.modal_named("unhide_window_panel")))
             .or_else(|| self.move_chart_panel(cx).map(|panel| panel.modal_named("move_chart_panel")))
             .or_else(|| self.chart_template_panel(cx).map(|panel| panel.modal_named("chart_template_panel")))

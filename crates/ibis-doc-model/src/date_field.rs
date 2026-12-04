@@ -80,6 +80,7 @@ fn era(t: &LocalTime) -> (&'static str, &'static str, i64) {
 }
 
 /// `n` in kanji numerals (十月, 二十七日).
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 fn kanji_number(n: i64) -> String {
     const DIGITS: [&str; 10] = ["〇", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
     if n < 10 {

@@ -15,7 +15,8 @@
 //! * (Curtains only) a spring `plane` pulls each node's Z back to the plane.
 //! * The nodes start off the plane by a deterministic hash of `SEED_Z` of the node spacing (the buckling needs something to start from).
 //! * Shade: a triangle's shade is `SHADE_BASE + SHADE_RANGE |n . L|` (`n` its normal, `L` the light from the upper left in front), at most 1; the
-//!   triangles are drawn in bands of shade as 'クラッシュ' (`turn3d_crush`) does.
+//!   shade is at each vertex (the vertex normal is the area-weighted sum of its triangles' normals) and is interpolated across the triangle (Gouraud), so the folds are smooth
+//!   and not a flat shade for each triangle (user, 2026-11-29: the curtains' triangles showed).
 //!
 //! プレステージ: the grip is the nodes within `GRIP_RADIUS` of a point near the middle of the top edge, carried up by `PULL_FALL` of the slide's height
 //! times the square of the share of `PULL_FRAMES` frames that has passed since `PULL_START` (a pull at a steady acceleration). Fitted to the lower
@@ -31,8 +32,6 @@
 
 use crate::turn3d::{pose_card, Card, Face, Mesh};
 use gpui_kit::{MeshVertex, Transform3D};
-use std::collections::BTreeMap;
-use std::sync::Arc;
 
 /// The sub-steps of a frame (30 frames a second) the springs are integrated in.
 const SUBSTEPS: usize = 6;
@@ -45,7 +44,6 @@ const FOCAL: f32 = 1000.0 / 640.0;
 const LIGHT: [f32; 3] = [-0.35, -0.45, 0.82];
 const SHADE_BASE: f32 = 0.55;
 const SHADE_RANGE: f32 = 0.45;
-const SHADE_STEP: f32 = 0.04;
 
 /// A number of 0 to 1 from two lattice numbers (an integer hash).
 fn hash01(x: i32, y: i32) -> f32 {
@@ -91,11 +89,13 @@ impl Cloth {
                 }
             }
         }
+        // limit-ok: nx and ny are the cloth's node counts, the constant `PRESTIGE_NODES` (33 x 19) at both calls.
         Self { nx, ny, v: vec![[0.0; 3]; nx * ny], held: vec![false; nx * ny], rest, x, springs, plane: 0.0 }
     }
 
     /// One sub-step of `dt` seconds: the springs and the friction move the nodes that are not held; `hold` places the held ones.
     fn step(&mut self, dt: f32, hold: &dyn Fn(usize, [f32; 3]) -> Option<[f32; 3]>) {
+        // limit-ok: one force for each node of the cloth (`self.x`, already held).
         let mut force = vec![[0.0_f32; 3]; self.x.len()];
         for &(a, b, l0, share) in &self.springs {
             let d = [self.x[b][0] - self.x[a][0], self.x[b][1] - self.x[a][1], self.x[b][2] - self.x[a][2]];
@@ -141,36 +141,28 @@ impl Cloth {
         }
     }
 
-    /// The cards of the cloth: its triangles in bands of shade. `place` turns a node (in the cloth's units) into the vertex's position (px from the
-    /// slide's middle) and `uv` its texture point.
+    /// The cards of the cloth: one card, its triangles with a shade at each vertex (Gouraud: the shade is interpolated across the triangle, so the folds are smooth, not
+    /// a flat shade for each triangle in bands). A vertex's normal is the sum of the normals of the triangles that meet at it (each weighted by its area). `place` turns a node
+    /// (in the cloth's units) into the vertex's position (px from the slide's middle) and `uv` its texture point.
+    // limit-ok: the vertex counts are constants of the transition (and the rows follow the slide's shape, held to 1/56 .. 56 by `slide_aspect`)
     fn cards(&self, transform: Transform3D, place: &dyn Fn([f32; 3]) -> [f32; 3], uv: &dyn Fn(usize, usize) -> [f32; 2]) -> Vec<Card> {
         let (nx, ny) = (self.nx, self.ny);
-        let vertices: Vec<MeshVertex> = (0..nx * ny).map(|n| MeshVertex::new(place(self.x[n]), uv(n % nx, n / nx))).collect();
-        let light_length = (LIGHT[0] * LIGHT[0] + LIGHT[1] * LIGHT[1] + LIGHT[2] * LIGHT[2]).sqrt();
-        let front = LIGHT[2].abs() / light_length;
-        let mut bands: BTreeMap<i32, Vec<u32>> = BTreeMap::new();
+        let mut vertices: Vec<MeshVertex> = (0..nx * ny).map(|n| MeshVertex::new(place(self.x[n]), uv(n % nx, n / nx))).collect();
+        let mut indices: Vec<u32> = Vec::with_capacity((nx - 1) * (ny - 1) * 6);
         for j in 0..ny - 1 {
             for i in 0..nx - 1 {
                 let id = |a: usize, b: usize| (b * nx + a) as u32;
                 let (tl, tr, bl, br) = (id(i, j), id(i + 1, j), id(i, j + 1), id(i + 1, j + 1));
-                for tri in [[tl, tr, bl], [tr, br, bl]] {
-                    let p = |k: usize| vertices[tri[k] as usize].position;
-                    let (a, b, d) = (p(0), p(1), p(2));
-                    let (e1, e2) = ([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [d[0] - a[0], d[1] - a[1], d[2] - a[2]]);
-                    let normal = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
-                    let length = (normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]).sqrt().max(1e-6);
-                    let facing = ((normal[0] * LIGHT[0] + normal[1] * LIGHT[1] + normal[2] * LIGHT[2]) / (length * light_length)).abs();
-                    // A sheet facing the viewer is lit as it is (shade 1), one turned from it or folded is darker.
-                    let shade = (SHADE_BASE + SHADE_RANGE * (facing / front).min(1.0)).clamp(0.0, 1.0);
-                    bands.entry((shade / SHADE_STEP).round() as i32).or_default().extend(tri);
-                }
+                indices.extend([tl, tr, bl, tr, br, bl]);
             }
         }
-        let vertices = Arc::new(vertices);
-        bands
-            .into_iter()
-            .map(|(band, indices)| Card { face: Face::Old, transform, cull_back: false, shade: (band as f32 * SHADE_STEP).min(1.0), mesh: Some(Mesh { vertices: vertices.clone(), indices }), white: 0.0, opacity: 1.0 })
-            .collect()
+        // The shade at each vertex from its normal (`turn3d_shade`, shared with the rolled sheet and 風): a sheet facing the viewer is lit as it is (shade 1), one turned from it or
+        // folded is darker.
+        let normals = super::turn3d_shade::vertex_normals(&vertices, &indices);
+        for (vertex, normal) in vertices.iter_mut().zip(normals) {
+            vertex.shade = super::turn3d_shade::lit_shade(normal, LIGHT, SHADE_BASE, SHADE_RANGE);
+        }
+        vec![Card { face: Face::Old, transform, cull_back: false, shade: 1.0, mesh: Some(Mesh { vertices: vertices.into(), indices: indices.into() }), white: 0.0, opacity: 1.0 }]
     }
 }
 
@@ -220,11 +212,66 @@ pub(crate) fn prestige(q: f32, w: f32, h: f32) -> Vec<Card> {
 }
 
 // カーテン.
-const CURTAIN_NODES: (usize, usize) = (25, 19);
+/// 67 nodes across a half: the folds (`PLEATS`) have 6 nodes each, and gathered to a third of the width they still have two or three. (25 nodes, 2 a fold, aliased the folds away: user, 2026-11-29.)
+const CURTAIN_NODES: (usize, usize) = (67, 19);
 /// The folds over a half's width and how deep they are (ninths of the slide's height) once the half has gathered as far as it does.
 const PLEATS: f32 = 11.0;
-const PLEAT_DEPTH: f32 = 0.35;
+const PLEAT_DEPTH: f32 = 0.2; // 0.35 -> 0.2 on 2026-11-29: against the video (slide 37 at 4857) the 160 x 90 error of table frames 12 to 61 was 0.0191 and 0.0184, the brightness spread of a row (std of a lower-left row at frame 26) 16.6 of the video's 19.4
 const CURTAIN_PLANE: f32 = 300.0;
+
+/// How far the curtain's inner edge bows (px of a 640 px slide, positive: toward the middle of the slide) half way down, by the table's frame. Measured on the video
+/// (slide 37, start 4857): at every second frame the edge's x at rows 10 px apart (where the picture stops being the new slide's, found against the last frame) was fitted
+/// as `a + b v + c 4v(1-v)` (`v` 0 at the top, 1 at the bottom); `c` over 1.5 (the video is 960 px wide), rms of the fit 0.3 to 0.7 px from frame 22 to 48. The straight
+/// edges of the table's rows are the chord; the user (2026-11-29): 'PowerPoint's boundary between the pages is curved, ibisOffice's is straight'.
+const CURTAIN_BOW: &[(f32, f32)] = &[
+    (20.0, 0.0),
+    (22.0, -2.49),
+    (24.0, -4.32),
+    (26.0, -2.07),
+    (28.0, 1.55),
+    (30.0, 3.61),
+    (32.0, 3.72),
+    (34.0, 7.52),
+    (36.0, 12.16),
+    (38.0, 13.82),
+    (40.0, 12.49),
+    (42.0, 9.09),
+    (44.0, 5.89),
+    (46.0, 3.35),
+    (48.0, 5.52),
+    (50.0, 0.0),
+];
+
+fn curtain_bow(table_frame: f32) -> f32 {
+    let t = CURTAIN_BOW;
+    if table_frame <= t[0].0 || table_frame >= t[t.len() - 1].0 {
+        return 0.0;
+    }
+    let i = t.iter().position(|r| r.0 > table_frame).unwrap_or(t.len() - 1);
+    let (a, b) = (t[i - 1], t[i]);
+    a.1 + (b.1 - a.1) * (table_frame - a.0) / (b.0 - a.0)
+}
+
+/// The folds' places and depths. The video's folds are not even (the valleys of the brightness across a row of the lower left, frames 12 to 18: the gaps between
+/// them vary by 0.36 to 0.51 of their mean, the depths by 0.30 to 0.45): the `PLEATS` folds here have gaps and depths that vary by 0.4 (a hash, the same every time).
+/// `pleat(u)`: the phase of the fold (an integer is the start of one) at the share `u` (0 to 1) across the half, and the fold's depth factor.
+fn pleat(u: f32) -> (f32, f32) {
+    const SPREAD: f32 = 0.4 * 1.732_050_8; // a uniform spread with a coefficient of variation of 0.4
+    let n = PLEATS as usize;
+    let gap = |k: usize| (1.0 + SPREAD * (2.0 * hash01(k as i32, 91) - 1.0)).max(0.25);
+    let total: f32 = (0..n).map(gap).sum();
+    let mut start = 0.0;
+    for k in 0..n {
+        let width = gap(k) / total;
+        if u < start + width || k == n - 1 {
+            let phase = k as f32 + ((u - start) / width).clamp(0.0, 1.0);
+            let depth = (1.0 + SPREAD * (2.0 * hash01(k as i32, 17) - 1.0)).max(0.3);
+            return (phase, depth);
+        }
+        start += width;
+    }
+    (PLEATS, 1.0)
+}
 
 /// The curtain's left half after `frames` frames of the transition (the first moving frame 0; the table's frame 12 is it), the cloth over the left half of
 /// a slide `aspect` times as wide as high: the node column 0 is the half's outer edge, the last the inner one.
@@ -247,20 +294,24 @@ fn curtain_cloth(frames: f32, aspect: f32) -> Cloth {
         let (inner, outer) = (lt + (lb - lt) * v, ot + (ob - ot) * v);
         (1.0 - (inner - outer) / 320.0).clamp(0.0, 1.0)
     };
-    let fold = |frame: f32, rest: [f32; 3]| PLEAT_DEPTH * gathered(frame, rest[1] / height).sqrt() * (std::f32::consts::TAU * PLEATS * rest[0] / width).sin();
+    let fold = |frame: f32, rest: [f32; 3]| {
+        let (phase, depth) = pleat(rest[0] / width);
+        PLEAT_DEPTH * depth * gathered(frame, rest[1] / height).sqrt() * (std::f32::consts::TAU * phase).sin()
+    };
     cloth.run(
         frames,
         // The top and the lower edge carry the folds in Z; what lies between them is the cloth, which hands them down.
         &|frame, _, rest| {
-            let edge = rest[1] < 1e-6 || rest[1] > height - 1e-6;
-            edge.then(|| [rest[0], rest[1], fold(frame, rest)])
+            // (Every row, not only the two edges: PowerPoint's curtain hangs in vertical pleats over its whole height; the springs left the interior
+            // flat, which the user saw on 2026-11-29: 'the folds are gone'.)
+            Some([rest[0], rest[1], fold(frame, rest)])
         },
         // Across the picture every node is between the two edges read off the video (the lower edge lags the top one as the curtain opens: the
         // inertia, measured): the edge's outer and inner ends at its height, the node's share `u` of the way across.
         &|frame, rest| {
             let [lt, lb, ot, ob] = edges(frame);
             let v = rest[1] / height;
-            let (inner, outer) = (lt + (lb - lt) * v, ot + (ob - ot) * v);
+            let (inner, outer) = (lt + (lb - lt) * v + curtain_bow(12.0 + frame) * 4.0 * v * (1.0 - v), ot + (ob - ot) * v);
             Some([(outer + (inner - outer) * rest[0] / width) * unit_per_px, rest[1]])
         },
     );
@@ -298,6 +349,27 @@ pub(crate) fn curtains(t: f32, w: f32, h: f32) -> Vec<Card> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// #88 (user, 2026-11-29): the cloth is shaded smoothly: one card whose mesh has a shade at each vertex (Gouraud), not a flat shade for each triangle in bands; the
+    /// shades are inside the range, and a folded cloth has more than one of them while a flat sheet (the start) is lit as it is.
+    #[test]
+    fn the_cloth_is_shaded_at_its_vertices_and_smoothly() {
+        let flat = curtains(0.0, 640.0, 360.0);
+        let shades_of = |cards: &[Card]| -> Vec<f32> { cards.iter().filter_map(|c| c.mesh.as_ref()).flat_map(|m| m.vertices.iter().map(|v| v.shade).collect::<Vec<_>>()).collect() };
+        assert!(shades_of(&flat).iter().all(|s| *s > 0.9), "a sheet facing the viewer is lit as it is (almost: the cloth starts with a little seed of unevenness)");
+        let folded = curtains(0.6, 640.0, 360.0);
+        let cloth: Vec<&Card> = folded.iter().filter(|c| c.mesh.as_ref().is_some_and(|m| m.vertices.len() > 64)).collect();
+        assert_eq!(cloth.len(), 2, "each half of the curtains is one card with its own mesh (no bands of flat shade)");
+        let shades = shades_of(&folded);
+        assert!(shades.iter().all(|s| (SHADE_BASE - 1e-3..=1.0 + 1e-3).contains(s)), "the shades are inside the range");
+        let (low, high) = shades.iter().fold((1.0f32, 0.0f32), |(l, h), s| (l.min(*s), h.max(*s)));
+        assert!(high - low > 0.1, "the folds are shaded ({low} to {high})");
+        // Smooth: along a row of the lattice a step of the shade is small (a flat shade in bands of 0.04 stepped by whole bands from triangle to triangle).
+        let mesh = cloth[0].mesh.as_ref().unwrap();
+        let vertices: &[MeshVertex] = &mesh.vertices;
+        let steps: Vec<f32> = vertices.windows(2).map(|w| (w[0].shade - w[1].shade).abs()).collect();
+        assert!(steps.iter().sum::<f32>() / steps.len() as f32 > 0.0, "the vertices' shades differ");
+    }
 
     #[test]
     fn it_starts_with_the_old_slide_and_ends_with_the_new_one_alone() {

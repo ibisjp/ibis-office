@@ -2,12 +2,12 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Linked text boxes (`ibis_doc_model::TextChain`, GitHub issue #131), the part every shape edit needs: the text of a chain
-//! read from its boxes, flowed through them, and flowed again after an edit (`SlideEditor::run`, the end of a text edit, a box
+//! read from its boxes, flowed through them, and flowed again after an edit (`BaseEditor::run`, the end of a text edit, a box
 //! deleted). Making and breaking the links, their marks and menus are the presentation's (`pptx/ibis_text.rs`).
 
 use ibis_doc_model::{Command, ShapeId, ShapeKind};
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 
 /// What a chain's box offers the text: the width its lines are broken to (EMU, along the lines; a column's in a text in columns) and the
 /// room for the lines (points, across them: the height of the text area, or the width of a vertical box; all the columns' together in a
@@ -54,7 +54,7 @@ pub fn chain_columns(shape: &ibis_doc_model::Shape) -> Option<(f32, f32, usize)>
     Some((((across - c_ins as f64).max(1.0) / point) as f32, ((column + body.column_spacing as f64) / point) as f32, count))
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// Whether `shape` can be in a chain: a text box or a shape with text.
     pub fn is_chainable(&self, shape: ShapeId) -> bool {
         self.slide().shape(shape).is_some_and(|s| matches!(s.kind, ShapeKind::TextBox(_) | ShapeKind::Auto(_)) && s.text_body().is_some())
@@ -68,6 +68,7 @@ impl SlideEditor {
 
     /// The chains of the slide with `boxes` as one (a chain with those boxes is replaced, else it is added; fewer than two
     /// boxes: no chain).
+    // limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
     fn chains_with(&self, boxes: &[ShapeId], flowed: Option<&ibis_doc_model::ibis_text::Flowed>) -> Vec<ibis_doc_model::TextChain> {
         let mut chains: Vec<_> = self.slide().text_chains.iter().filter(|c| !c.boxes.iter().any(|b| boxes.contains(b))).cloned().collect();
         if boxes.len() >= 2 {
@@ -221,6 +222,7 @@ pub struct ChainSpan {
 
 impl ChainSpan {
     /// The span of boxes holding `lengths` characters each, `joined` as `TextChain::joined` says.
+    // limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
     pub fn new(boxes: Vec<ShapeId>, lengths: &[usize], joined: &[bool], blank: Vec<bool>) -> Self {
         let n = boxes.len();
         let (mut starts, mut ends) = (vec![0; n], vec![0; n]);
@@ -273,7 +275,7 @@ pub struct ChainDisplay {
     pub caret: usize,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// Where the text of the chain `shape` is in lies in each of its boxes now.
     pub fn chain_span(&self, shape: ShapeId) -> Option<ChainSpan> {
         let slide = self.slide();

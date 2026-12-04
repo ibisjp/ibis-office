@@ -14,8 +14,8 @@ use gpui_kit::component::menu::PopupMenu;
 use gpui_kit::*;
 
 use crate::chrome::{menu_width_for_entries, MenuEntry, MenuItem};
-use crate::editor::SlideEditor;
-use crate::menu_bar::BAR_BOTTOM;
+use crate::editor::BaseEditor;
+use crate::menu_bar::bar_bottom;
 use crate::menu_context::format_color;
 use crate::open_documents::{OpenDocument, OpenDocuments};
 
@@ -40,7 +40,7 @@ pub(crate) fn document_label(doc: &OpenDocument) -> SharedString {
     if doc.dirty { SharedString::from(format!("{} ●", doc.name)) } else { doc.name.clone() }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// Open the list of windows, on the window used just before this one (the last row with `from_end`).
     pub fn open_window_switcher(&mut self, from_end: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.close_menu(cx);
@@ -170,7 +170,7 @@ impl SlideEditor {
         let left = ((f32::from(window.viewport_size().width) - switcher.width) / 2.0).max(8.0);
         Some(
             deferred(
-                anchored().position(point(px(left), px(BAR_BOTTOM))).anchor(Anchor::TopLeft).snap_to_window_with_margin(px(8.)).child(
+                anchored().position(point(px(left), px(bar_bottom()))).anchor(Anchor::TopLeft).snap_to_window_with_margin(px(8.)).child(
                     div()
                         .occlude()
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

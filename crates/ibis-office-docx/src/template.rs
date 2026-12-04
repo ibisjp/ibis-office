@@ -15,7 +15,7 @@ use gpui_kit::*;
 use ibis_doc_model::flow_command::FlowCommand;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::shell::icons::Material;
 use crate::ext::*;
@@ -28,7 +28,7 @@ pub struct TemplateAttachPanel {
 }
 
 impl TemplateAttachPanel {
-    pub(crate) fn new(initial_path: Option<&str>, window: &mut Window, cx: &mut Context<SlideEditor>) -> Self {
+    pub(crate) fn new(initial_path: Option<&str>, window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
         let text_val = initial_path.unwrap_or("").to_string();
         let input = cx.new(|cx| {
             let mut s = InputState::new(window, cx);
@@ -44,7 +44,7 @@ impl TemplateAttachPanel {
 }
 
 #[ibis_office_macros::editor_ext(Template)]
-impl SlideEditor {
+impl BaseEditor {
     /// ツール/開発 > テンプレートとアドイン…: open the template attachment panel.
     pub fn open_docx_template_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}

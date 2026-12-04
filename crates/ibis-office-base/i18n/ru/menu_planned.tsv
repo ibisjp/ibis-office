@@ -1,0 +1,269 @@
+# СОЗДАНО scripts/gen-menu-layout.py: строки меню, которые еще не реализованы (показаны серым, со словами из макета и примечанием).
+menu.planned.doc.file.1	Очистить список недавних файлов (в разработке)
+menu.planned.doc.file.2	Окно запуска (в разработке)
+menu.planned.doc.file.3	PDF (.pdf) (в разработке)
+menu.planned.doc.file.4	Изображение SVG (.svg) (в разработке)
+menu.planned.doc.file.5	Анимированный GIF (.gif) (в разработке)
+menu.planned.doc.file.6	Шаблон (.dotx)… (в разработке)
+menu.planned.doc.file.7	Открыть в Microsoft Word (в разработке)
+menu.planned.doc.file.8	Размер и качество изображения… (в разработке)
+menu.planned.doc.file.9	Внедрить шрифты в файл… (в разработке)
+menu.planned.doc.file.10	Шаблоны и надстройки… (в разработке)
+menu.planned.doc.edit.1	Выделить объекты (в разработке)
+menu.planned.doc.edit.2	Выделить текст с похожим форматированием (в разработке)
+menu.planned.doc.insert.1	Вставить таблицу… (в разработке)
+menu.planned.doc.insert.2	Преобразовать текст в таблицу (табуляция) (в разработке)
+menu.planned.doc.insert.3	Таблица Excel (в разработке)
+menu.planned.doc.insert.4	3D-модели… (в разработке)
+menu.planned.doc.insert.5	Снимок экрана (в разработке)
+menu.planned.doc.insert.6	Фигура (в разработке)
+menu.planned.doc.insert.7	Новое полотно рисования (в разработке)
+menu.planned.doc.insert.8	Верхний колонтитул… (в разработке)
+menu.planned.doc.insert.9	Нижний колонтитул… (в разработке)
+menu.planned.doc.insert.10	Текстовое поле (в разработке)
+menu.planned.doc.insert.11	Вертикальное текстовое поле (в разработке)
+menu.planned.doc.insert.12	Объект… (в разработке)
+menu.planned.doc.insert.13	Встроенные формулы (в разработке)
+menu.planned.doc.insert.14	Вставить новую формулу (в разработке)
+menu.planned.doc.insert.15	Рукописная формула (в разработке)
+menu.planned.doc.insert.16	Повторяющийся раздел (в разработке)
+menu.planned.doc.insert.17	Группировать элементы управления (в разработке)
+menu.planned.doc.design.1	Темы (в разработке)
+menu.planned.doc.layout.1	Поля: обычные (в разработке)
+menu.planned.doc.layout.2	Узкие (в разработке)
+menu.planned.doc.layout.3	Средние (в разработке)
+menu.planned.doc.layout.4	Поля: широкие (в разработке)
+menu.planned.doc.layout.5	Параметры страницы… (в разработке)
+menu.planned.doc.layout.6	Книжная (в разработке)
+menu.planned.doc.layout.7	Letter (в разработке)
+menu.planned.doc.layout.8	Не переносить слова (в разработке)
+menu.planned.doc.layout.9	Параметры бланка рукописи… (в разработке)
+menu.planned.doc.layout.10	Параметры абзаца… (в разработке)
+menu.planned.doc.references.1	Встроенный 1 (в разработке)
+menu.planned.doc.references.2	Встроенный 2 (в разработке)
+menu.planned.doc.references.3	Оглавление (в разработке)
+menu.planned.doc.references.4	Удалить оглавление (в разработке)
+menu.planned.doc.references.5	Вставить сноску (в разработке)
+menu.planned.doc.references.6	Следующая концевая сноска (в разработке)
+menu.planned.doc.references.7	Предыдущая концевая сноска (в разработке)
+menu.planned.doc.references.8	Добавить новый источник… (в разработке)
+menu.planned.doc.references.9	Добавить новый заполнитель… (в разработке)
+menu.planned.doc.references.10	Таблица иллюстраций (в разработке)
+menu.planned.doc.references.11	Обновить указатель (в разработке)
+menu.planned.doc.references.12	Обновить таблицу (в разработке)
+menu.planned.doc.mailings.1	Конверты… (в разработке)
+menu.planned.doc.mailings.2	Наклейки… (в разработке)
+menu.planned.doc.mailings.3	Выбрать получателей… (в разработке)
+menu.planned.doc.mailings.4	Вставить поле слияния (в разработке)
+menu.planned.doc.mailings.5	Просмотр результатов (в разработке)
+menu.planned.doc.mailings.6	Печать документов слияния… (в разработке)
+menu.planned.doc.review.1	Пользовательские словари… (в разработке)
+menu.planned.doc.review.2	Инспектирование документа… (в разработке)
+menu.planned.doc.review.3	Установить язык по умолчанию… (в разработке)
+menu.planned.doc.review.4	Английский (США) (в разработке)
+menu.planned.doc.review.5	Язык (в разработке)
+menu.planned.doc.review.6	Удалить примечание (в разработке)
+menu.planned.doc.review.7	Простая разметка (в разработке)
+menu.planned.doc.review.8	Вся разметка (в разработке)
+menu.planned.doc.review.9	Исходный (в разработке)
+menu.planned.doc.review.10	Показывать исправления (в разработке)
+menu.planned.doc.review.11	Принять выбранное исправление (в разработке)
+menu.planned.doc.review.12	Отклонить выбранное исправление (в разработке)
+menu.planned.doc.review.13	Предыдущее исправление (в разработке)
+menu.planned.doc.review.14	Следующее исправление (в разработке)
+menu.planned.doc.review.15	Сравнить документы… (в разработке)
+menu.planned.doc.review.16	Объединить документы… (в разработке)
+menu.planned.doc.review.17	Заблокировать авторов (в разработке)
+menu.planned.doc.review.18	Скрыть рукописный ввод (в разработке)
+menu.planned.doc.view.1	Рецензирование (в разработке)
+menu.planned.doc.window.1	Просмотр рядом (в разработке)
+menu.planned.doc.window.2	Синхронная прокрутка (в разработке)
+menu.planned.doc.window.3	Сбросить положение окна (в разработке)
+menu.planned.sheet.file.1	Очистить список недавних файлов (в разработке)
+menu.planned.sheet.file.2	PDF (.pdf) (в разработке)
+menu.planned.sheet.file.3	CSV UTF-8 (.csv, текущий лист) (в разработке)
+menu.planned.sheet.file.4	Текст TSV (.tsv, текущий лист) (в разработке)
+menu.planned.sheet.file.5	Открыть в Microsoft Excel (в разработке)
+menu.planned.sheet.file.6	Защитить лист… (в разработке)
+menu.planned.sheet.file.7	Защитить книгу… (в разработке)
+menu.planned.sheet.file.8	Параметры автовосстановления… (в разработке)
+menu.planned.sheet.file.9	Параметры резервного копирования и сохранения… (в разработке)
+menu.planned.sheet.file.10	Параметры уравнений… (в разработке)
+menu.planned.sheet.file.11	Параметры совместимости… (в разработке)
+menu.planned.sheet.edit.1	Выделить объекты (в разработке)
+menu.planned.sheet.edit.2	Очистить содержимое (в разработке)
+menu.planned.sheet.edit.3	Автоподбор высоты строки (в разработке)
+menu.planned.sheet.edit.4	Автоподбор ширины столбца (в разработке)
+menu.planned.sheet.edit.5	Скрыть строки (в разработке)
+menu.planned.sheet.edit.6	Скрыть столбцы (в разработке)
+menu.planned.sheet.edit.7	Показать лист (в разработке)
+menu.planned.sheet.edit.8	Цвет ярлычка (в разработке)
+menu.planned.sheet.edit.9	Удалить лист (в разработке)
+menu.planned.sheet.insert.1	Объединить (в разработке)
+menu.planned.sheet.insert.2	Поместить над ячейками (в разработке)
+menu.planned.sheet.insert.3	Значки… (в разработке)
+menu.planned.sheet.insert.4	Фигура (в разработке)
+menu.planned.sheet.insert.5	Формула (в разработке)
+menu.planned.sheet.insert.6	Объект… (в разработке)
+menu.planned.sheet.pagelayout.1	A4 (210 x 297 мм) (в разработке)
+menu.planned.sheet.pagelayout.2	A3 (297 x 420 мм) (в разработке)
+menu.planned.sheet.pagelayout.3	B5 (182 x 257 мм) (в разработке)
+menu.planned.sheet.pagelayout.4	Letter (в разработке)
+menu.planned.sheet.pagelayout.5	Удалить разрыв страницы (в разработке)
+menu.planned.sheet.pagelayout.6	Сбросить все разрывы страниц (в разработке)
+menu.planned.sheet.pagelayout.7	Подложка… (в разработке)
+menu.planned.sheet.pagelayout.8	Показать (в разработке)
+menu.planned.sheet.pagelayout.9	Печать (в разработке)
+menu.planned.sheet.pagelayout.10	Показать (в разработке)
+menu.planned.sheet.pagelayout.11	Печать (в разработке)
+menu.planned.sheet.formulas.1	Недавно использованные (в разработке)
+menu.planned.sheet.formulas.2	Финансовые (в разработке)
+menu.planned.sheet.formulas.3	Логические (в разработке)
+menu.planned.sheet.formulas.4	Текстовые (в разработке)
+menu.planned.sheet.formulas.5	Дата и время (в разработке)
+menu.planned.sheet.formulas.6	Поиск и ссылки (в разработке)
+menu.planned.sheet.formulas.7	Математические и тригонометрические (в разработке)
+menu.planned.sheet.formulas.8	Точность как на экране (в разработке)
+menu.planned.sheet.data.1	Из Интернета… (в разработке)
+menu.planned.sheet.data.2	Существующие подключения (в разработке)
+menu.planned.sheet.data.3	Обновить сводную таблицу (в разработке)
+menu.planned.sheet.data.4	Свойства подключения… (в разработке)
+menu.planned.sheet.data.5	Сортировать диапазон (в разработке)
+menu.planned.sheet.data.6	Сортировать диапазон (по убыванию) (в разработке)
+menu.planned.sheet.data.7	Обвести неверные данные (в разработке)
+menu.planned.sheet.data.8	Очистить круги проверки (в разработке)
+menu.planned.sheet.review.1	Статистика книги (в разработке)
+menu.planned.sheet.review.2	Пользовательские словари… (в разработке)
+menu.planned.sheet.review.3	Новая заметка (в разработке)
+menu.planned.sheet.review.4	Предыдущее примечание (в разработке)
+menu.planned.sheet.review.5	Следующее примечание (в разработке)
+menu.planned.sheet.review.6	Преобразовать в примечание (в разработке)
+menu.planned.sheet.view.1	Несколько страниц (в разработке)
+menu.planned.sheet.view.2	По ширине страницы (в разработке)
+menu.planned.sheet.window.1	Просмотр рядом (в разработке)
+menu.planned.sheet.window.2	Синхронная прокрутка (в разработке)
+menu.planned.sheet.window.3	Сбросить положение окна (в разработке)
+menu.planned.sheet.window.4	Скрыть окно (в разработке)
+menu.planned.sheet.window.5	Показать окно… (в разработке)
+menu.planned.slide.file.1	Очистить список недавних файлов (в разработке)
+menu.planned.slide.file.2	PDF (.pdf) (в разработке)
+menu.planned.slide.file.3	Экспорт текущего слайда как изображения… (в разработке)
+menu.planned.slide.file.4	Экспорт всех слайдов как изображений… (в разработке)
+menu.planned.slide.file.5	Экспорт в анимированный GIF… (в разработке)
+menu.planned.slide.file.6	Изображение SVG (.svg) (в разработке)
+menu.planned.slide.file.7	Открыть в Microsoft PowerPoint (в разработке)
+menu.planned.slide.file.8	Внедрить шрифты в файл… (в разработке)
+menu.planned.slide.file.9	Параметры совместимости… (в разработке)
+menu.planned.slide.edit.1	Сохранить исходное форматирование (в разработке)
+menu.planned.slide.edit.2	Вставить и применить стиль образца (в разработке)
+menu.planned.slide.edit.3	Вставить как обычный текст (в разработке)
+menu.planned.slide.edit.4	Специальная вставка… (в разработке)
+menu.planned.slide.edit.5	Выделить объекты (в разработке)
+menu.planned.slide.edit.6	Выделить объекты с похожим форматированием (в разработке)
+menu.planned.slide.edit.7	Дублировать слайд (в разработке)
+menu.planned.slide.edit.8	Удалить слайд (в разработке)
+menu.planned.slide.edit.9	Применить макет (в разработке)
+menu.planned.slide.edit.10	Сбросить слайд (в разработке)
+menu.planned.slide.insert.1	Повторно использовать слайды… (в разработке)
+menu.planned.slide.insert.2	Таблица 5×3 (в разработке)
+menu.planned.slide.insert.3	Вставить таблицу… (в разработке)
+menu.planned.slide.insert.4	Нарисовать границы (в разработке)
+menu.planned.slide.insert.5	Таблица Excel (в разработке)
+menu.planned.slide.insert.6	Загрузить с компьютера (в разработке)
+menu.planned.slide.insert.7	Фигура (в разработке)
+menu.planned.slide.insert.8	Управляющие кнопки (в разработке)
+menu.planned.slide.insert.9	Действие… (в разработке)
+menu.planned.slide.insert.10	Дата и время… (в разработке)
+menu.planned.slide.insert.11	Номер слайда (в разработке)
+menu.planned.slide.insert.12	Записать аудио… (в разработке)
+menu.planned.slide.design.1	Палитра цветов темы (в разработке)
+menu.planned.slide.design.2	Цвета и шрифты темы… (в разработке)
+menu.planned.slide.design.3	Эффекты темы (в разработке)
+menu.planned.slide.design.4	Стили фона (в разработке)
+menu.planned.slide.design.5	Пользовательский размер слайда… (в разработке)
+menu.planned.slide.review.1	Удалить примечание (в разработке)
+menu.planned.slide.review.2	Предыдущее примечание (в разработке)
+menu.planned.slide.review.3	Следующее примечание (в разработке)
+menu.planned.slide.review.4	Сравнить презентации… (в разработке)
+menu.planned.slide.review.5	Принять (в разработке)
+menu.planned.slide.review.6	Отменить (в разработке)
+menu.planned.slide.review.7	Предыдущее исправление (в разработке)
+menu.planned.slide.review.8	Следующее исправление (в разработке)
+menu.planned.slide.review.9	Завершить рецензирование (в разработке)
+menu.planned.slide.review.10	Скрыть рукописный ввод (в разработке)
+menu.planned.slide.view.1	Страница заметок (в разработке)
+menu.planned.slide.view.2	Линейка (в разработке)
+menu.planned.slide.view.3	Направляющие (в разработке)
+menu.planned.slide.view.4	Добавить вертикальную направляющую (в разработке)
+menu.planned.slide.view.5	Добавить горизонтальную направляющую (в разработке)
+menu.planned.slide.view.6	Удалить все направляющие (в разработке)
+menu.planned.slide.view.7	По размеру окна (в разработке)
+menu.planned.slide.view.8	Черно-белое (в разработке)
+menu.planned.slide.view.9	Высокая контрастность (в разработке)
+menu.group.data-validation	Проверка данных
+menu.group.equation-group	Формула
+menu.group.guides	Направляющие
+menu.group.protect-workbook	Защитить книгу
+menu.group.shapes	Фигуры
+menu.group.table-of-contents	Оглавление
+menu.group.text-box	Текстовое поле
+menu.group.view-side-by-side	Просмотр рядом
+menu.group.zoom	Масштаб
+# Слова меню для команды в одном меню (LayoutItem::CmdAs): tasks/doc/menu-redesign/menu-wording-2.tsv.
+menu.as.doc.docx.arrange-all	Упорядочить все
+menu.as.doc.docx.combine	Объединить…
+menu.as.doc.docx.insert.draw-table	Нарисовать таблицу
+menu.as.doc.docx.inspect-document	Инспектирование документа…
+menu.as.doc.docx.interaction.reviewing	Рецензирование
+menu.as.doc.docx.math.builtin	Встроенные формулы
+menu.as.doc.docx.merge.print	Печать документов…
+menu.as.doc.docx.page.margins-normal	Обычные
+menu.as.doc.docx.page.margins-wide	Широкие
+menu.as.doc.docx.paragraph.details	Параметры абзаца…
+menu.as.doc.docx.reset-window-position	Сбросить положение окна
+menu.as.doc.docx.sync-scrolling	Синхронная прокрутка
+menu.as.doc.docx.track.display.all	Вся разметка
+menu.as.doc.docx.track.display.original	Исходный
+menu.as.doc.docx.track.display.simple	Простая разметка
+menu.as.doc.insert.audio	Аудио…
+menu.as.doc.insert.repeating-section	Повторяющийся раздел
+menu.as.doc.insert.video	Видео…
+menu.as.sheet.insert.audio	Аудио…
+menu.as.sheet.insert.video	Видео…
+menu.as.sheet.xlsx.autorecover-settings	Параметры автовосстановления и сохранения…
+menu.as.sheet.xlsx.financial-functions	Финансовые
+menu.as.sheet.xlsx.gridlines	Вид
+menu.as.sheet.xlsx.hide-columns	Скрыть столбцы
+menu.as.sheet.xlsx.hide-rows	Скрыть строки
+menu.as.sheet.xlsx.hide-window	Скрыть
+menu.as.sheet.xlsx.insert-sheet	Вставить лист
+menu.as.sheet.xlsx.logical-functions	Логические
+menu.as.sheet.xlsx.lookup-functions	Поиск и ссылки
+menu.as.sheet.xlsx.math-functions	Математические и тригонометрические
+menu.as.sheet.xlsx.open-and-repair	Открыть и восстановить…
+menu.as.sheet.xlsx.precision-as-displayed	Задать точность как на экране
+menu.as.sheet.xlsx.recent-functions	Недавно использованные
+menu.as.sheet.xlsx.reset-window-position	Сбросить положение окна
+menu.as.sheet.xlsx.sort-descending	Сортировать по убыванию
+menu.as.sheet.xlsx.sync-scrolling	Синхронная прокрутка
+menu.as.sheet.xlsx.text-functions	Текстовые
+menu.as.sheet.xlsx.theme-effects	Эффекты
+menu.as.sheet.xlsx.theme-palette	Цвета
+menu.as.sheet.xlsx.unhide-window	Показать…
+menu.as.slide.edit.paste-plain	Сохранить только текст
+menu.as.slide.image.file	Из файла…
+menu.as.slide.insert.audio	Аудио…
+menu.as.slide.insert.video	Видео…
+menu.as.slide.pptx.action-buttons	Управляющие кнопки
+menu.as.slide.pptx.autorecover-settings	Параметры автовосстановления и сохранения…
+menu.as.slide.pptx.delete-slide	Удалить слайд
+menu.as.slide.pptx.duplicate-slide	Дублировать слайд
+menu.as.slide.pptx.grid-view	Сортировщик слайдов
+menu.as.slide.pptx.notes-page-view	Страница заметок
+menu.as.slide.pptx.reset-slide	Сбросить слайд
+menu.as.slide.pptx.skip-slide	Скрыть слайд
+menu.as.slide.pptx.slide-size	Размер слайда
+menu.as.slide.pptx.slide-size.custom	Пользовательский размер слайда…
+menu.as.slide.pptx.theme.effects	Эффекты
+menu.as.slide.pptx.theme.palette	Цвета
+menu.as.slide.pptx.transition	Переходы

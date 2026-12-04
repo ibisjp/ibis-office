@@ -6,9 +6,9 @@ use gpui_kit::component::input::InputState;
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 use crate::shell::palette::rgb;
-use ibis_doc_model::{Command, ShowProperties, ShowSlideRange, ShowType};
+use ibis_doc_model::{ShowProperties, ShowSlideRange, ShowType};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,7 +33,7 @@ pub(crate) struct ShowPanel {
 }
 
 #[ibis_office_macros::editor_ext(ShowPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_show_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
         let p = &self.presentation().show_properties;
@@ -103,7 +103,7 @@ impl SlideEditor {
         } else {
             properties.use_timings = !properties.use_timings;
         }
-        self.run(vec![Command::SetShowProperties { properties }], cx);
+        crate::document_values::SHOW_PROPERTIES.set(self, properties, cx);
     }
 
     pub fn toggle_show_panel_option(&mut self, option: &str, cx: &mut Context<Self>) {
@@ -178,7 +178,7 @@ impl SlideEditor {
         };
 
         if self.presentation().show_properties != new_props {
-            self.run(vec![Command::SetShowProperties { properties: new_props }], cx);
+            crate::document_values::SHOW_PROPERTIES.set(self, new_props, cx);
         }
         self.close_show_panel(window, cx);
     }
@@ -214,35 +214,31 @@ impl SlideEditor {
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.))
             // 種類
             .p_0().child(div().text_sm().font_weight(FontWeight::BOLD).child(crate::shell::i18n::text("pptx.show.type")))
-            .child(crate::shell::chrome::radio_button("pptx-show-type-presenter", is_presenter, false, crate::shell::i18n::text("pptx.show-panel.presented-speaker-full-screen-2"), cx.listener(|e, _, _, cx| e.set_show_panel_type(ShowType::Presenter, cx))))
-            .child(crate::shell::chrome::radio_button("pptx-show-type-browse", is_browse, false, crate::shell::i18n::text("pptx.show-panel.browsed-individual-window-2"), cx.listener(|e, _, _, cx| e.set_show_panel_type(ShowType::Browse, cx))))
-            .child(crate::shell::chrome::radio_button("pptx-show-type-kiosk", is_kiosk, false, crate::shell::i18n::text("pptx.show-panel.browsed-kiosk-full-screen-2"), cx.listener(|e, _, _, cx| e.set_show_panel_type(ShowType::Kiosk { restart: None }, cx))))
+            .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("pptx-show-type-presenter", is_presenter, false, crate::shell::i18n::text("pptx.show-panel.presented-speaker-full-screen-2"), cx.listener(|e, _, _, cx| e.set_show_panel_type(ShowType::Presenter, cx)))).into_any_element(), (crate::shell::chrome::radio_button("pptx-show-type-browse", is_browse, false, crate::shell::i18n::text("pptx.show-panel.browsed-individual-window-2"), cx.listener(|e, _, _, cx| e.set_show_panel_type(ShowType::Browse, cx)))).into_any_element(), (crate::shell::chrome::radio_button("pptx-show-type-kiosk", is_kiosk, false, crate::shell::i18n::text("pptx.show-panel.browsed-kiosk-full-screen-2"), cx.listener(|e, _, _, cx| e.set_show_panel_type(ShowType::Kiosk { restart: None }, cx)))).into_any_element()]))
             // スライドの表示
             .child(div().text_sm().font_weight(FontWeight::BOLD).child(crate::shell::i18n::text("pptx.show-panel.show-slides")))
-            .child(crate::shell::chrome::radio_group()
-            .child(crate::shell::chrome::radio_button("pptx-show-range-all", range_kind == ShowRangeKind::All, false, crate::shell::i18n::text("pptx.show-panel.all-2"), cx.listener(|e, _, _, cx| {
+            .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("pptx-show-range-all", range_kind == ShowRangeKind::All, false, crate::shell::i18n::text("pptx.show-panel.all-2"), cx.listener(|e, _, _, cx| {
                 if let Some(p) = e.pptx_mut().and_then(|s| s.show_panel.as_mut()) {
                     p.all_slides = true;
                     p.range_kind = ShowRangeKind::All;
                 }
                 cx.notify();
-            })))
-            .child(crate::shell::chrome::radio_button("pptx-show-range-custom", range_kind == ShowRangeKind::Range, false, crate::shell::i18n::text("pptx.show-panel.from-2"), cx.listener(|e, _, _, cx| {
+            }))).into_any_element(), (crate::shell::chrome::radio_button("pptx-show-range-custom", range_kind == ShowRangeKind::Range, false, crate::shell::i18n::text("pptx.show-panel.from-2"), cx.listener(|e, _, _, cx| {
                 if let Some(p) = e.pptx_mut().and_then(|s| s.show_panel.as_mut()) {
                     p.all_slides = false;
                     p.range_kind = ShowRangeKind::Range;
                 }
                 cx.notify();
-            })))
+            }))).into_any_element()])
             )
             .child(
                 h_flex().gap_2().items_center().flex_wrap().pl(px(28.))
                     .child(div().text_sm().child(crate::shell::i18n::text("pptx.animation-ui.from")))
-                    .child(crate::shell::chrome::text_field(&from).disabled(range_kind != ShowRangeKind::Range).spinner("pptx-show-range-from", crate::shell::chrome::SpinnerSpec::new(1.0).min(1.0).integer_only(), cx, |_, _, _, _| {}))
+                    .child(crate::shell::chrome::text_field(&from).disabled(range_kind != ShowRangeKind::Range).spinner("pptx-show-range-from", crate::shell::chrome::SpinnerSpec::new(1.0, 4).min(1.0).integer_only(), cx, |_, _, _, _| {}))
                     .child(div().text_sm().child(crate::shell::i18n::text("pptx.show-panel.to")))
-                    .child(crate::shell::chrome::text_field(&to).disabled(range_kind != ShowRangeKind::Range).spinner("pptx-show-range-to", crate::shell::chrome::SpinnerSpec::new(1.0).min(1.0).integer_only(), cx, |_, _, _, _| {}))
+                    .child(crate::shell::chrome::text_field(&to).disabled(range_kind != ShowRangeKind::Range).spinner("pptx-show-range-to", crate::shell::chrome::SpinnerSpec::new(1.0, 4).min(1.0).integer_only(), cx, |_, _, _, _| {}))
             )
-            .child(crate::shell::chrome::radio_button("pptx-show-range-custom-show", range_kind == ShowRangeKind::Custom, false, crate::shell::i18n::text("_pptx.custom-show"), cx.listener(|e, _, _, cx| {
+            .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("pptx-show-range-custom-show", range_kind == ShowRangeKind::Custom, false, crate::shell::i18n::text("_pptx.custom-show"), cx.listener(|e, _, _, cx| {
                 let first_id = e.presentation().custom_shows.first().map(|s| s.id);
                 if let Some(p) = e.pptx_mut().and_then(|s| s.show_panel.as_mut()) {
                     p.all_slides = false;
@@ -252,7 +248,7 @@ impl SlideEditor {
                     }
                 }
                 cx.notify();
-            })));
+            }))).into_any_element()]));
 
         if range_kind == ShowRangeKind::Custom {
             let custom_shows = self.presentation().custom_shows.clone();
@@ -281,10 +277,10 @@ impl SlideEditor {
         body = body
             // オプション
             .child(div().text_sm().font_weight(FontWeight::BOLD).child(crate::shell::i18n::text("pptx.show-panel.show-options")))
-            .child(crate::shell::chrome::checkbox_button("pptx-show-opt-loop", crate::shell::i18n::text("pptx.show-panel.loop-continuously-until-esc-2"), loop_cont, false, cx.listener(|e, _, _, cx| e.toggle_show_panel_option("loop", cx))))
-            .child(crate::shell::chrome::checkbox_button("pptx-show-opt-anim", crate::shell::i18n::text("pptx.show-panel.show-without-animation-2"), !animation, false, cx.listener(|e, _, _, cx| e.toggle_show_panel_option("animation", cx))))
-            .child(crate::shell::chrome::checkbox_button("pptx-show-opt-narration", crate::shell::i18n::text("pptx.show-panel.show-without-narration-2"), !narration, false, cx.listener(|e, _, _, cx| e.toggle_show_panel_option("narration", cx))))
-            .child(crate::shell::chrome::checkbox_button("pptx-show-opt-timings", crate::shell::i18n::text("pptx.show-panel.use-timings-2"), timings, false, cx.listener(|e, _, _, cx| e.toggle_show_panel_option("timings", cx))));
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-show-opt-loop", crate::shell::i18n::text("pptx.show-panel.loop-continuously-until-esc-2"), loop_cont, false, cx.listener(|e, _, _, cx| e.toggle_show_panel_option("loop", cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-show-opt-anim", crate::shell::i18n::text("pptx.show-panel.show-without-animation-2"), !animation, false, cx.listener(|e, _, _, cx| e.toggle_show_panel_option("animation", cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-show-opt-narration", crate::shell::i18n::text("pptx.show-panel.show-without-narration-2"), !narration, false, cx.listener(|e, _, _, cx| e.toggle_show_panel_option("narration", cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-show-opt-timings", crate::shell::i18n::text("pptx.show-panel.use-timings-2"), timings, false, cx.listener(|e, _, _, cx| e.toggle_show_panel_option("timings", cx)))]));
 
         if let Some(err) = error {
             body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(err));

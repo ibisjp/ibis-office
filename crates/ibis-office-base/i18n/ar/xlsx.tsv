@@ -1,0 +1,3129 @@
+# ibisOffice UI text (Arabic): xlsx. key<TAB>text (shell/i18n.rs).
+xlsx.sort	فرز النطاق
+xlsx.delete-row	حذف الصف
+xlsx.delete-column	حذف العمود
+xlsx.delete-cells	حذف الخلايا…
+xlsx.rename-sheet	إعادة تسمية الورقة…
+xlsx.duplicate-sheet	تكرار الورقة
+xlsx.hide-sheet	إخفاء الورقة
+xlsx.delete-sheet	حذف الورقة
+xlsx.freeze	تجميد
+xlsx.freeze-panes	تجميد الأجزاء
+xlsx.unfreeze-panes	إلغاء تجميد الأجزاء
+xlsx.freeze-at-selection	تجميد الأجزاء عند التحديد
+xlsx.freeze-top-row	تجميد الصف العلوي
+xlsx.freeze-first-column	تجميد العمود الأول
+xlsx.print-area-menu	منطقة الطباعة
+xlsx.set-print-area	تعيين منطقة الطباعة
+xlsx.print-area-add	إضافة إلى منطقة الطباعة
+xlsx.clear-print-area	مسح منطقة الطباعة
+xlsx.cell-link-open	فتح الارتباط التشعبي
+xlsx.cell-link-edit	تحرير الارتباط التشعبي…
+xlsx.cell-link-remove	إزالة الارتباط التشعبي
+xlsx.ruler	المسطرة
+xlsx.ruler-unit	وحدات المسطرة
+xlsx.ruler-unit.cm	سنتيمترات (سم)
+xlsx.ruler-unit.mm	ملليمترات (مم)
+xlsx.ruler-unit.inch	بوصات (in)
+xlsx.ruler-unit.point	نقاط (pt)
+xlsx.ruler-unit.pica	بيكا (pica)
+xlsx.gridlines	إظهار خطوط الشبكة
+xlsx.headings	إظهار العناوين
+xlsx.formula-bar	إظهار شريط الصيغ
+xlsx.show-formulas	إظهار الصيغ
+xlsx.show-zeros	إظهار الأصفار
+xlsx.hide-ink	إخفاء الحبر
+xlsx.normal-view	عادي
+xlsx.page-break-preview	معاينة فواصل الصفحات
+xlsx.page-layout	تخطيط الصفحة
+xlsx.clear-filter	مسح التصفية
+xlsx.name-manager	مدير الأسماء
+xlsx.define-name	تعريف اسم…
+xlsx.page-setup	إعداد الصفحة…
+xlsx.margins	الهوامش
+xlsx.header-footer	الترويسة والتذييل…
+xlsx.spelling.check	التدقيق الإملائي…
+xlsx.spelling	التدقيق الإملائي…
+xlsx.insert-link	إدراج ارتباط تشعبي…
+xlsx.insert-symbol	رمز…
+xlsx.logical-functions	الدوال المنطقية
+xlsx.datetime-functions	دوال التاريخ والوقت
+xlsx.fn.ifs	IFS
+xlsx.fn.iferror	IFERROR
+xlsx.fn.and	AND
+xlsx.fn.or	OR
+xlsx.fn.not	NOT
+xlsx.underline-menu	تسطير
+xlsx.underline-single	تسطير مفرد
+xlsx.underline-double	تسطير مزدوج
+xlsx.screenshot	لقطة شاشة
+xlsx.screenshot.available-windows	النوافذ المتاحة
+xlsx.screenshot.clipping	قص الشاشة…
+xlsx.screenshot.clipboard	لقطة شاشة من الحافظة
+xlsx.insert.screenshot	لقطة شاشة
+xlsx.insert.screenshot.available-windows	النوافذ المتاحة
+xlsx.insert.screenshot.clipping	قص الشاشة…
+xlsx.insert.screenshot.clipboard	لقطة شاشة من الحافظة
+xlsx.zoom-selection	تكبير إلى التحديد
+xlsx.custom-views	طرق العرض المخصصة…
+xlsx.hide-window	إخفاء النافذة
+xlsx.unhide-window	إظهار النافذة…
+xlsx.insert-row-above	إدراج صف أعلى
+xlsx.insert-row-below	إدراج صف أسفل
+xlsx.insert-column-left	إدراج عمود إلى اليسار
+xlsx.insert-column-right	إدراج عمود إلى اليمين
+xlsx.insert-cells	إدراج خلايا…
+xlsx.insert-sheet	ورقة جديدة
+xlsx.insert-table	جدول…
+xlsx.chart-format	تنسيق المخطط…
+xlsx.filter	إنشاء عامل تصفية
+xlsx.protect	حماية الورقة والنطاقات
+xlsx.named-ranges	النطاقات المسماة
+xlsx.validation	التحقق من صحة البيانات
+xlsx.validation.circle-invalid	تحديد البيانات غير الصالحة بدوائر
+xlsx.validation.clear-circles	مسح دوائر التحقق
+xlsx.split-text	النص إلى أعمدة
+xlsx.cell-styles	أنماط الخلايا
+xlsx.new-cell-style	نمط خلية جديد…
+xlsx.new-cell-style-title	نمط خلية جديد
+conditional.expression	الصيغة صحيحة
+xlsx.header-clear	مسح المحتويات
+xlsx.header-clear-formats	مسح التنسيقات
+xlsx.fill-none	بدون تعبئة
+xlsx.number-format-custom	مخصص…
+xlsx.merge-center	دمج وتوسيط
+xlsx.merge-across	دمج عبر الأعمدة
+xlsx.merge	دمج الخلايا
+xlsx.unmerge	إلغاء دمج الخلايا
+xlsx.shrink	تصغير للملاءمة
+xlsx.unhide-sheet	إظهار الورقة
+xlsx.tab-color-none	بدون لون
+xlsx.move-sheet-left	نقل الورقة لليسار
+xlsx.move-sheet-right	نقل الورقة لليمين
+xlsx.split	تقسيم
+xlsx.sort-manage	خيارات الفرز…
+xlsx.remove-duplicates	إزالة التكرارات…
+xlsx.goto-destination	الانتقال إلى
+xlsx.goto-no-destinations	(لا توجد أسماء محددة أو سجل)
+xlsx.goto-type-name	الاسم
+xlsx.goto-type-history	السجل
+xlsx.goto-special-button	خاص…
+xlsx.goto-special	الانتقال إلى خاص…
+xlsx.text-to-columns	النص إلى أعمدة…
+xlsx.sort-descending	فرز النطاق (تنازلي)
+xlsx.export-csv	CSV UTF-8 (.csv، الورقة الحالية)
+xlsx.export-csv-sjis	CSV Shift_JIS (.csv، الورقة الحالية)
+xlsx.export-tsv	نص TSV (.tsv، الورقة الحالية)
+xlsx.export-ods	جدول بيانات OpenDocument (.ods، المصنف بأكمله)
+xlsx.export-html	صفحة ويب (.html، الورقة الحالية)
+xlsx.insert-cells-right	إدراج خلايا (إزاحة الخلايا لليمين)
+xlsx.delete-cells-left	حذف خلايا (إزاحة الخلايا لليسار)
+xlsx.group	تجميع
+xlsx.ungroup	إلغاء التجميع
+xlsx.collapse	إخفاء التفاصيل
+xlsx.expand	إظهار التفاصيل
+xlsx.outline-summary-below	صفوف الملخص أسفل التفاصيل
+xlsx.outline-summary-right	أعمدة الملخص يمين التفاصيل
+xlsx.conditional	التنسيق الشرطي
+xlsx.paste-skip-blanks	تخطي الفراغات
+xlsx.clear-all	مسح الكل
+xlsx.border-styles	نمط الحدّ
+xlsx.border-colors	لون الحدّ
+xlsx.unhide-sheets	إظهار الأوراق
+xlsx.tab-colors	لون علامة التبويب
+xlsx.compatibility-version	إصدار توافق الحساب
+xlsx.paste-special	لصق خاص
+xlsx.paste-special-dots	لصق خاص...
+xlsx.paste-comments	التعليقات والملاحظات
+xlsx.paste-all-except-borders	الكل ما عدا الحدود
+xlsx.paste-column-widths	عروض الأعمدة
+xlsx.paste-formulas-and-number-formats	الصيغ وتنسيقات الأرقام
+xlsx.paste-values-and-number-formats	القيم وتنسيقات الأرقام
+xlsx.paste-operation	العملية
+xlsx.paste-none	بدون
+xlsx.paste-options	الخيارات
+_xlsx.light-gray	رمادي فاتح
+_xlsx.sum	المجموع
+_xlsx.average	المتوسط
+_xlsx.count-numbers	عدّ الأرقام
+_xlsx.max	الأكبر
+_xlsx.cannot-paste-here	لا يمكن اللصق هنا
+_xlsx.copy-cells-first-to-use-paste-special	انسخ الخلايا أولًا لاستخدام لصق خاص
+_xlsx.resolved	تمت المعالجة
+_xlsx.less-than	أصغر من
+_xlsx.less-than-or-equal-to	أصغر من أو يساوي
+_xlsx.equal-to	يساوي
+_xlsx.not-equal-to	لا يساوي
+_xlsx.greater-than-or-equal-to	أكبر من أو يساوي
+_xlsx.greater-than	أكبر من
+_xlsx.between	بين
+_xlsx.not-between	ليس بين
+_xlsx.comparison-value-or-formula-e-g-10-a1-0	قيمة المقارنة أو الصيغة (مثل 10، A1>0)
+_xlsx.second-comparison-value-or-formula	قيمة المقارنة الثانية أو الصيغة
+_xlsx.the-sheet-or-rule-has-changed-reopen-it	تغيّرت الورقة أو القاعدة. أعد فتحها.
+_xlsx.enter-a-valid-range-or-formula-and-a-6-digit-fil	أدخل نطاقًا أو صيغة صالحة ولونًا للتعبئة من 6 خانات.
+_xlsx.update-rule	تحديث القاعدة
+_xlsx.add-rule	إضافة قاعدة
+_xlsx.add-as-copy	إضافة كنسخة
+_xlsx.delete-rules-in-selection	حذف القواعد في التحديد
+_xlsx.stop-on	إيقاف: مفعّل
+_xlsx.stop-off	إيقاف: معطّل
+_xlsx.number-format-custom	تنسيق الأرقام (مخصص)
+_xlsx.the-sheet-has-changed-reopen-it	تغيّرت الورقة. أعد فتحها.
+_xlsx.enter-a-valid-cell-range	أدخل نطاق خلايا صالحًا.
+_xlsx.select-at-least-one-column	حدّد عمودًا واحدًا على الأقل.
+_xlsx.check-the-range-and-headers	تحقّق من النطاق والترويسات.
+_xlsx.no-duplicate-values-were-found	لم يُعثر على قيم مكررة.
+_xlsx.copy-cells	نسخ الخلايا
+_xlsx.fill-series	تعبئة سلسلة
+_xlsx.fill-formatting-only	تعبئة التنسيق فقط
+_xlsx.fill-without-formatting	تعبئة بدون تنسيق
+_xlsx.fill-days	تعبئة الأيام
+_xlsx.fill-weekdays	تعبئة أيام العمل
+_xlsx.fill-months	تعبئة الأشهر
+_xlsx.fill-years	تعبئة السنوات
+_xlsx.cannot-fill-here	لا يمكن التعبئة هنا
+_xlsx.equals	يساوي
+_xlsx.does-not-equal	لا يساوي
+_xlsx.greater-than-2	أكبر من
+_xlsx.greater-than-or-equal-to-2	أكبر من أو يساوي
+_xlsx.less-than-2	أصغر من
+_xlsx.less-than-or-equal-to-2	أصغر من أو يساوي
+_xlsx.begins-with	يبدأ بـ
+_xlsx.does-not-begin-with	لا يبدأ بـ
+_xlsx.ends-with	ينتهي بـ
+_xlsx.does-not-end-with	لا ينتهي بـ
+_xlsx.contains	يحتوي على
+_xlsx.does-not-contain	لا يحتوي على
+_xlsx.after	بعد
+_xlsx.on-or-after	في أو بعد
+_xlsx.before	قبل
+_xlsx.on-or-before	في أو قبل
+_xlsx.tomorrow	غدًا
+_xlsx.today	اليوم
+_xlsx.yesterday	أمس
+_xlsx.next-week	الأسبوع القادم
+_xlsx.this-week	هذا الأسبوع
+_xlsx.last-week	الأسبوع الماضي
+_xlsx.next-month	الشهر القادم
+_xlsx.this-month	هذا الشهر
+_xlsx.last-month	الشهر الماضي
+_xlsx.next-quarter	الربع القادم
+_xlsx.this-quarter	هذا الربع
+_xlsx.last-quarter	الربع الماضي
+_xlsx.next-year	السنة القادمة
+_xlsx.this-year	هذه السنة
+_xlsx.last-year	السنة الماضية
+_xlsx.year-to-date	منذ بداية السنة
+_xlsx.blanks	(فراغات)
+_xlsx.search	بحث
+_xlsx.enter-a-date-such-as-10-7-2026	أدخل تاريخًا مثل 10/7/2026.
+_xlsx.enter-a-value	أدخل قيمة.
+_xlsx.enter-a-number-from-1-to-100	أدخل رقمًا من 1 إلى 100.
+_xlsx.enter-a-number-from-1-to-500	أدخل رقمًا من 1 إلى 500.
+_xlsx.sort-ascending	فرز تصاعدي
+_xlsx.sort-descending	فرز تنازلي
+_xlsx.text-filters	مرشحات النص
+_xlsx.sort-smallest-to-largest	فرز من الأصغر إلى الأكبر
+_xlsx.sort-largest-to-smallest	فرز من الأكبر إلى الأصغر
+_xlsx.number-filters	مرشحات الأرقام
+_xlsx.sort-oldest-to-newest	فرز من الأقدم إلى الأحدث
+_xlsx.sort-newest-to-oldest	فرز من الأحدث إلى الأقدم
+_xlsx.date-filters	مرشحات التاريخ
+_xlsx.select-all-search-results	(تحديد كل نتائج البحث)
+_xlsx.select-all	(تحديد الكل)
+_xlsx.sort-by-cell-color	فرز حسب لون الخلية
+_xlsx.filter-by-cell-color	تصفية حسب لون الخلية
+_xlsx.sort-by-font-color	فرز حسب لون الخط
+_xlsx.filter-by-font-color	تصفية حسب لون الخط
+_xlsx.equals-2	يساوي…
+_xlsx.does-not-equal-2	لا يساوي…
+_xlsx.begins-with-2	يبدأ بـ…
+_xlsx.ends-with-2	ينتهي بـ…
+_xlsx.contains-2	يحتوي على…
+_xlsx.does-not-contain-2	لا يحتوي على…
+_xlsx.greater-than-3	أكبر من…
+_xlsx.greater-than-or-equal-to-3	أكبر من أو يساوي…
+_xlsx.less-than-3	أصغر من…
+_xlsx.less-than-or-equal-to-3	أصغر من أو يساوي…
+_xlsx.before-2	قبل…
+_xlsx.after-2	بعد…
+_xlsx.between-2	بين…
+_xlsx.top-10	أعلى 10…
+_xlsx.above-average	أعلى من المتوسط
+_xlsx.below-average	أدنى من المتوسط
+_xlsx.all-dates-in-the-period	كل التواريخ في الفترة ▾
+_xlsx.all-dates-in-the-period-2	كل التواريخ في الفترة ▸
+_xlsx.custom-filter	مرشح مخصص…
+_xlsx.autofilter-options	خيارات التصفية التلقائية
+_xlsx.none	(بدون)
+_xlsx.use-to-represent-any-single-character-use-to-rep	استخدم ? لتمثيل أي حرف واحد. واستخدم * لتمثيل أي سلسلة من الأحرف.
+_xlsx.top-10-autofilter	التصفية التلقائية لأعلى 10
+_xlsx.top	الأعلى ▾
+_xlsx.bottom	الأدنى ▾
+_xlsx.percent	النسبة ▾
+_xlsx.items	العناصر ▾
+_xlsx.find-what	البحث عن
+_xlsx.replace-with	الاستبدال بـ
+_xlsx.include-formulas	تضمين الصيغ
+_xlsx.no-matching-cells-were-found	لم يُعثر على خلايا مطابقة.
+_xlsx.numbers	الأرقام
+_xlsx.column	عمود
+_xlsx.row	صف
+_xlsx.autofit-column-width	ملاءمة عرض العمود تلقائيًا
+_xlsx.autofit-row-height	ملاءمة ارتفاع الصف تلقائيًا
+_xlsx.https-or-sheet1-a1	https://… أو #Sheet1!A1
+_xlsx.no-link	(بدون ارتباط)
+_xlsx.sheet	ورقة
+_xlsx.fit-sheet-to-window	ملاءمة الورقة للنافذة
+_xlsx.new-name	الاسم الجديد
+_xlsx.use-selection	استخدام التحديد
+_xlsx.name-selection	تسمية التحديد
+_xlsx.name-manager	مدير الأسماء
+_xlsx.add-name	إضافة اسم
+_xlsx.update-name	تحديث الاسم
+_xlsx.refers-to-or-formula	يشير إلى أو الصيغة
+_xlsx.refers-to-or-formula-e-g-sum-a1-a5-or-0-1	يشير إلى أو الصيغة (مثل =SUM(A1:A5) أو 0.1)
+_xlsx.normal	عادي
+_xlsx.narrow	ضيق
+_xlsx.wide	عريض
+_xlsx.orientation	الاتجاه
+_xlsx.scale	المقياس
+_xlsx.fit-to-1-page	ملاءمة لصفحة واحدة
+_xlsx.print-area	منطقة الطباعة
+_xlsx.clear	مسح
+_xlsx.print-area-none-used-range	منطقة الطباعة: بدون (النطاق المستخدم)
+_xlsx.insert-delete-above-selected-row	إدراج/حذف أعلى الصف المحدد
+_xlsx.the-reference-is-not-valid	المرجع غير صالح.
+_xlsx.go-to	الانتقال إلى
+_xlsx.reference	المرجع
+_xlsx.column-a-b	العمود (A، B…)
+_xlsx.specify-column-names-within-the-range-each-colum	حدّد أسماء الأعمدة ضمن النطاق. يمكن تحديد كل عمود ومفتاح مرة واحدة فقط.
+_xlsx.range-to-sort	النطاق المراد فرزه
+_xlsx.select-column	تحديد العمود
+_xlsx.cell-values	قيم الخلايا
+_xlsx.ascending	تصاعدي
+_xlsx.descending	تنازلي
+_xlsx.add-column	إضافة عمود
+_xlsx.sort	فرز
+_xlsx.sort-2	فرز
+_xlsx.no-fill	(بدون تعبئة)
+_xlsx.automatic	(تلقائي)
+_xlsx.tables-cannot-overlap	لا يمكن أن تتداخل الجداول.
+_xlsx.there-is-no-sheet	لا توجد ورقة.
+_xlsx.a-range-containing-merged-cells-cannot-be-made-i	لا يمكن تحويل نطاق يحتوي على خلايا مدمجة إلى جدول.
+_xlsx.the-cell-just-below-the-range-is-not-empty-so-a	الخلية التي أسفل النطاق مباشرة ليست فارغة، لذلك لا يمكن إضافة صف ترويسة.
+_xlsx.create-table	إنشاء جدول
+_xlsx.specify-the-data-range-to-convert-to-a-table	حدّد نطاق البيانات المراد تحويله إلى جدول
+_xlsx.specify-the-new-data-range-for-your-table	حدّد نطاق البيانات الجديد لجدولك
+_xlsx.my-table-has-headers	يحتوي جدولي على ترويسات
+_xlsx.text	نص
+_xlsx.light-orange	برتقالي فاتح
+_xlsx.number-2-decimal-places	رقم (منزلتان عشريتان)
+_xlsx.currency	عملة
+_xlsx.accounting	محاسبة
+_xlsx.short-date	تاريخ قصير
+_xlsx.long-date	تاريخ طويل
+_xlsx.time	الوقت
+_xlsx.percentage	نسبة مئوية
+_xlsx.fraction	كسر
+_xlsx.scientific	علمي
+_xlsx.cannot-move-part-of-a-merged-cell	لا يمكن نقل جزء من خلية مدمجة
+_xlsx.this-name-cannot-be-used-as-a-sheet-name	لا يمكن استخدام هذا الاسم كاسم ورقة
+_xlsx.thin	رفيع
+_xlsx.hairline	خط شعري
+_xlsx.medium	متوسط
+_xlsx.medium-dashed	متوسط متقطع
+_xlsx.medium-dash-dot	متوسط شرطة-نقطة
+_xlsx.medium-dash-dot-dot	متوسط شرطة-نقطة-نقطة
+_xlsx.slant-dash-dot	شرطة-نقطة مائل
+_xlsx.no-underline	بدون تسطير
+_xlsx.single-underline	تسطير مفرد
+_xlsx.double-underline	تسطير مزدوج
+_xlsx.single-accounting-underline	تسطير محاسبي مفرد
+_xlsx.double-accounting-underline	تسطير محاسبي مزدوج
+_xlsx.all-borders	كل الحدود
+_xlsx.outside-borders	الحدود الخارجية
+_xlsx.bottom-border	الحد السفلي
+_xlsx.top-border	الحد العلوي
+_xlsx.left-border	الحد الأيسر
+_xlsx.right-border	الحد الأيمن
+_xlsx.diagonal-up-border	حد قطري صاعد
+_xlsx.diagonal-down-border	حد قطري هابط
+_xlsx.thick-bottom-border	حد سفلي سميك
+_xlsx.double-bottom-border	حد سفلي مزدوج
+_xlsx.no-border	بدون حدود
+_xlsx.center-across-selection	توسيط عبر التحديد
+_xlsx.fill	تعبئة
+_xlsx.decrease-indent	تقليل المسافة البادئة
+_xlsx.increase-indent	زيادة المسافة البادئة
+_xlsx.version-1	الإصدار 1
+_xlsx.version-2	الإصدار 2
+_xlsx.all	الكل
+_xlsx.values	القيم
+_xlsx.formats	التنسيقات
+_xlsx.transpose	تبديل الصفوف والأعمدة
+_xlsx.paste-link	لصق الارتباط
+_xlsx.add	إضافة
+_xlsx.subtract	طرح
+_xlsx.multiply	ضرب
+_xlsx.divide	قسمة
+_xlsx.edit	تحرير
+_xlsx.portrait	عمودي
+_xlsx.landscape	أفقي
+A4	A4
+B5	B5
+A3	A3
+_xlsx.letter	Letter
+_xlsx.underline-style	نمط التسطير
+_xlsx.find-next	بحث عن التالي
+100%	100%
+_xlsx.cut	قص
+_xlsx.paste	لصق
+_xlsx.page-break	إدراج فاصل صفحة
+_xlsx.page-number	رقم الصفحة
+_xlsx.equation	معادلة
+_xlsx.formula-is-true	الصيغة صحيحة
+_xlsx.conditional-formatting	التنسيق الشرطي
+xlsx.flash-fill	التعبئة السريعة
+_xlsx.clear-filter-from-name	مسح المرشح من "{name}"
+_xlsx.page-1-of	الصفحة 1 من ?
+_xlsx.month-m	الشهر {m}
+_xlsx.exported-to-path	تم التصدير إلى {path}
+_xlsx.this-operation-can-t-be-done-err	تعذّر تنفيذ هذه العملية ({err})
+_xlsx.chart-title	عنوان المخطط
+_xlsx.format-chart	تنسيق المخطط
+_xlsx.select-a-chart	حدّد مخططًا.
+_xlsx.sheet-name	اسم الورقة
+_xlsx.cell-color-color	لون الخلية {color}
+_xlsx.rows-to-repeat-at-top	الصفوف المراد تكرارها أعلى الصفحة
+_xlsx.rows-to-repeat-at-top-rows-printed-on-every-page	الصفوف المكررة أعلى الصفحة: {rows} (تُطبع في كل صفحة)
+_xlsx.rows-to-repeat-at-top-none	الصفوف المكررة أعلى الصفحة: بدون
+_xlsx.table-n	الجدول{n}
+_xlsx.count-count	العدد: {count}
+_xlsx.file-name	اسم الملف
+_xlsx.font-color-color	لون الخط {color}
+_xlsx.level-n	المستوى {n}
+_xlsx.column-name	العمود {name}
+_xlsx.column-n	العمود{n}
+_xlsx.a-different-chart-is-selected-open-format-chart	تم تحديد مخطط مختلف. افتح تنسيق المخطط مرة أخرى.
+_xlsx.print-area-range	منطقة الطباعة: {range}
+_xlsx.average-average-count-count-sum-sum	المتوسط: {average}   العدد: {count}   المجموع: {sum}
+_xlsx.show-rows-where-name	إظهار الصفوف حيث: {name}
+_xlsx.couldn-t-export-error	تعذّر التصدير: {error}
+_xlsx.html-export-too-large	الورقة كبيرة جدًا للتصدير كصفحة ويب
+_xlsx.the-minimum-must-be-less-than-the-maximum	يجب أن يكون الحد الأدنى أقل من الحد الأقصى.
+_xlsx.enter-numbers-for-the-minimum-maximum-and-major	أدخل أرقامًا للحد الأدنى والحد الأقصى والوحدة الرئيسية (فارغ للتلقائي).
+_xlsx.gridlines	خطوط الشبكة
+_xlsx.major-unit	الوحدة الرئيسية
+_xlsx.the-major-unit-must-be-greater-than-0	يجب أن تكون الوحدة الرئيسية أكبر من 0.
+_xlsx.quarter-q	الربع {q}
+_xlsx.vertical-value-axis	المحور الرأسي (القيم)
+_xlsx.sort-by-color	فرز حسب اللون
+_xlsx.filter-by-color	تصفية حسب اللون
+_xlsx.show	إظهار
+_xlsx.use-selected-rows	استخدام الصفوف المحددة
+_xlsx.select-a-cell-in-a-table	حدّد خلية في جدول.
+xlsx.chart-axis-min	الحد الأدنى
+xlsx.chart-axis-max	الحد الأقصى
+xlsx.text-direction	الاتجاه
+xlsx.font-effects	الحرف المرتفع والحرف المنخفض
+xlsx.fill-pattern	تعبئة بنقش
+xlsx.pattern-color	لون النقش
+xlsx.fill-gradient	تعبئة بتدرج
+_xlsx.angle-counterclockwise	زاوية عكس اتجاه عقارب الساعة
+_xlsx.angle-clockwise	زاوية مع اتجاه عقارب الساعة
+_xlsx.rotate-text-up	تدوير النص للأعلى
+_xlsx.rotate-text-down	تدوير النص للأسفل
+_xlsx.no-rotation	بدون تدوير
+_xlsx.normal-no-superscript-or-subscript	عادي (بدون حرف مرتفع أو منخفض)
+_xlsx.75-gray	رمادي 75%
+_xlsx.50-gray	رمادي 50%
+_xlsx.25-gray	رمادي 25%
+_xlsx.12-5-gray	رمادي 12.5%
+_xlsx.6-25-gray	رمادي 6.25%
+_xlsx.horizontal-stripe	خطوط أفقية
+_xlsx.vertical-stripe	خطوط عمودية
+_xlsx.reverse-diagonal-stripe	خطوط قطرية معكوسة
+_xlsx.diagonal-stripe	خطوط قطرية
+_xlsx.diagonal-crosshatch	شبكة قطرية
+_xlsx.thick-diagonal-crosshatch	شبكة قطرية سميكة
+_xlsx.thin-horizontal-stripe	خطوط أفقية رفيعة
+_xlsx.thin-vertical-stripe	خطوط عمودية رفيعة
+_xlsx.thin-reverse-diagonal-stripe	خطوط قطرية معكوسة رفيعة
+_xlsx.thin-diagonal-stripe	خطوط قطرية رفيعة
+_xlsx.thin-horizontal-crosshatch	شبكة أفقية رفيعة
+_xlsx.thin-diagonal-crosshatch	شبكة قطرية رفيعة
+xlsx.pivot-refresh	تحديث الجدول المحوري
+xlsx.pivot-refresh-all	تحديث الكل
+_xlsx.select-a-cell-in-a-pivottable	حدّد خلية في جدول محوري.
+xlsx.pivot-insert	جدول محوري…
+xlsx.pivot-fields	حقول الجدول المحوري
+xlsx.pivot-value-settings	إعدادات حقل القيم…
+xlsx.pivot-options	خيارات الجدول المحوري…
+xlsx.pivot-show-details	إظهار التفاصيل
+xlsx.pivot-calculated-field	حقل محسوب…
+xlsx.pivot-calculated-item	عنصر محسوب…
+_xlsx.insert-calculated-field	إدراج حقل محسوب
+_xlsx.insert-field	إدراج حقل
+_xlsx.calculated-field-added	تمت إضافة الحقل المحسوب
+_xlsx.calculated-field-deleted	تم حذف الحقل المحسوب
+_xlsx.name	الاسم
+_xlsx.formula	الصيغة
+_xlsx.fields	الحقول
+_xlsx.please-enter-a-field-name	يرجى إدخال اسم الحقل
+_xlsx.please-enter-a-formula	يرجى إدخال صيغة
+_xlsx.insert-calculated-item	إدراج عنصر محسوب
+_xlsx.insert-item	إدراج عنصر
+_xlsx.calculated-item-added	تمت إضافة العنصر المحسوب
+_xlsx.calculated-item-deleted	تم حذف العنصر المحسوب
+_xlsx.please-enter-an-item-name	يرجى إدخال اسم العنصر
+_xlsx.please-enter-a-formula-2	يرجى إدخال صيغة
+_xlsx.items-2	العناصر
+_xlsx.no-fields-available	لا توجد حقول متاحة
+xlsx.pivot-group	تجميع…
+xlsx.pivot-ungroup	إلغاء تجميع الجدول المحوري
+_xlsx.table-or-range	جدول أو نطاق
+_xlsx.where-to-place-the-pivottable	أين توضع الجدول المحوري
+_xlsx.new-worksheet	ورقة عمل جديدة
+_xlsx.existing-worksheet	ورقة عمل موجودة
+_xlsx.create	إنشاء
+_xlsx.choose-fields-to-add-to-the-report	اختر الحقول لإضافتها إلى التقرير
+_xlsx.filters	عوامل التصفية
+_xlsx.summarize	تلخيص
+_xlsx.values-2	Σ القيم
+_xlsx.pivottable	الجدول المحوري
+_xlsx.the-data-range-is-not-valid	نطاق البيانات غير صالح.
+_xlsx.select-a-range-of-two-or-more-rows-with-a-headin	حدّد نطاقًا من صفين أو أكثر مع عنوان في كل عمود.
+_xlsx.the-location-is-not-valid	الموقع غير صالح.
+_xlsx.count	العدد
+_xlsx.max-2	الأكبر
+_xlsx.min	الأصغر
+_xlsx.product	الجداء
+_xlsx.stddev	الانحراف المعياري
+_xlsx.stddevp	الانحراف المعياري للمجتمع
+_xlsx.var	التباين
+_xlsx.varp	تباين المجتمع
+_xlsx.create-pivottable	إنشاء جدول محوري
+_xlsx.pivottable-fields	حقول الجدول المحوري
+_xlsx.the-pivottable-would-overlap-other-cells-or-anot	سيتداخل الجدول المحوري مع خلايا أخرى أو مع جدول محوري آخر، لذلك لا يمكن تغييره.
+_xlsx.select-field	تحديد الحقل
+_xlsx.all-2	(الكل)
+_xlsx.blank	(فارغ)
+_xlsx.table-name	اسم الجدول
+_xlsx.change	تغيير
+_xlsx.table-style-options	خيارات نمط الجدول
+_xlsx.banded-rows	صفوف متناوبة
+_xlsx.banded-columns	أعمدة متناوبة
+_xlsx.filter-button	زر التصفية
+_xlsx.total-row-functions	دوال صف الإجمالي
+_xlsx.table-styles	أنماط الجدول
+_xlsx.light	فاتح
+_xlsx.medium-2	متوسط
+_xlsx.dark	داكن
+_xlsx.table-design	تصميم الجدول
+_xlsx.this-table-name-is-not-valid	اسم الجدول هذا غير صالح.
+_xlsx.this-name-is-already-in-use	هذا الاسم مستخدم بالفعل.
+_xlsx.the-cells-just-below-the-table-are-not-empty-so	الخلايا الواقعة أسفل الجدول مباشرة ليست فارغة، لذلك لا يمكن إضافة صف الإجمالي.
+_xlsx.the-table-has-only-its-header-row	الجدول يحتوي على صف الترويسة فقط.
+_xlsx.the-cells-just-above-the-table-are-not-empty-so	الخلايا الواقعة أعلى الجدول مباشرة ليست فارغة، لذلك لا يمكن إضافة صف الترويسة.
+xlsx.table-design	تصميم الجدول…
+xlsx.theme-lighter	{name}، أفتح {n}%
+xlsx.theme-darker	{name}، أغمق {n}%
+xlsx.theme-palette	لوحة ألوان السمة
+xlsx.theme-colors	ألوان السمة والخطوط…
+_xlsx.background-1	الخلفية 1
+_xlsx.text-1	النص 1
+_xlsx.background-2	الخلفية 2
+_xlsx.text-2	النص 2
+_xlsx.accent-1	التمييز 1
+_xlsx.accent-2	التمييز 2
+_xlsx.accent-3	التمييز 3
+_xlsx.accent-4	التمييز 4
+_xlsx.accent-5	التمييز 5
+_xlsx.accent-6	التمييز 6
+_xlsx.data-range	نطاق البيانات
+_xlsx.apply-range	تطبيق النطاق
+_xlsx.switch-row-column	تبديل الصف/العمود
+_xlsx.the-data-range-of-this-chart-cannot-be-changed	لا يمكن تغيير نطاق البيانات لهذا المخطط.
+_xlsx.cannot-read-the-data-range-example-sheet1-a-3-d	تعذّرت قراءة نطاق البيانات (مثال: Sheet1!$A$3:$D$8).
+_xlsx.use-a-range-of-at-least-2-rows-and-2-columns-who	استخدم نطاقًا من صفين وعمودين على الأقل، يكون الصف الأول والعمود الأول فيه عناوين (نصًا).
+_xlsx.show-in-compact-form	إظهار بالشكل المضغوط
+_xlsx.show-in-outline-form	إظهار بشكل المخطط
+_xlsx.show-in-tabular-form	إظهار بالشكل الجدولي
+_xlsx.do-not-show-subtotals	عدم إظهار المجاميع الفرعية
+_xlsx.show-all-subtotals-at-bottom-of-group	إظهار كل المجاميع الفرعية في أسفل المجموعة
+_xlsx.show-all-subtotals-at-top-of-group	إظهار كل المجاميع الفرعية في أعلى المجموعة
+_xlsx.show-grand-total-row	إظهار صف المجموع الكلي
+_xlsx.show-grand-total-column	إظهار عمود المجموع الكلي
+_xlsx.repeat-all-item-labels	تكرار كل تسميات العناصر
+_xlsx.for-empty-cells-show	للخلايا الفارغة، أظهر
+_xlsx.for-error-values-show	لقيم الأخطاء، أظهر
+_xlsx.apply-captions	تطبيق التسميات التوضيحية
+xlsx.goal-seek	استهداف الهدف…
+goalseek.found	تم العثور على حل يجعل الخلية {formula} {target}: {cell} = {value}
+_xlsx.goal-seek	استهداف الهدف
+_xlsx.set-cell	تعيين الخلية
+_xlsx.to-value	إلى القيمة
+_xlsx.by-changing-cell	بتغيير الخلية
+_xlsx.run	تشغيل
+_xlsx.set-cell-must-be-a-single-cell-on-this-sheet	يجب أن تكون "تعيين الخلية" خلية واحدة في هذه الورقة.
+_xlsx.by-changing-cell-must-be-a-single-cell-on-this-s	يجب أن تكون "بتغيير الخلية" خلية واحدة في هذه الورقة.
+_xlsx.enter-a-number-for-to-value	أدخل رقمًا لـ "إلى القيمة".
+_xlsx.by-changing-cell-must-be-a-number-cell-without-a	يجب أن تكون "بتغيير الخلية" خلية رقمية بلا صيغة.
+_xlsx.set-cell-must-be-a-cell-with-a-formula-that-retu	يجب أن تكون "تعيين الخلية" خلية تحتوي على صيغة تُرجع رقمًا.
+_xlsx.no-solution-was-found	لم يُعثر على حل.
+xlsx.data-table	جدول البيانات…
+_xlsx.data-table	جدول البيانات
+_xlsx.row-input-cell	خلية إدخال الصف
+_xlsx.column-input-cell	خلية إدخال العمود
+_xlsx.select-the-cells-of-the-data-table-including-the	حدّد خلايا جدول البيانات (بما فيها القيم أعلى الجدول وإلى يساره).
+_xlsx.an-input-cell-must-be-a-single-cell-on-this-shee	يجب أن تكون خلية الإدخال خلية واحدة في هذه الورقة.
+_xlsx.specify-a-row-input-cell-a-column-input-cell-or	حدّد خلية إدخال للصف، أو خلية إدخال للعمود، أو كليهما.
+xlsx.advanced-filter	تصفية متقدمة…
+xlsx.consolidate	دمج البيانات…
+xlsx.subtotal	المجموع الفرعي…
+xlsx.cf-date-occurring	تاريخ يقع…
+xlsx.cf-date.yesterday	أمس
+xlsx.cf-date.today	اليوم
+xlsx.cf-date.tomorrow	غدًا
+xlsx.cf-date.last7days	خلال آخر 7 أيام
+xlsx.cf-date.last-week	الأسبوع الماضي
+xlsx.cf-date.this-week	هذا الأسبوع
+xlsx.cf-date.next-week	الأسبوع القادم
+xlsx.cf-date.last-month	الشهر الماضي
+xlsx.cf-date.this-month	هذا الشهر
+xlsx.cf-date.next-month	الشهر القادم
+_xlsx.list-order	ترتيب القائمة
+_xlsx.reverse-list-order	عكس ترتيب القائمة
+_xlsx.list-configured	القائمة المعدّة ▾
+_xlsx.list	قائمة…
+_xlsx.custom-list-comma-separated	قائمة مخصصة (مفصولة بفواصل)
+_xlsx.clear-list-normal-order	مسح القائمة (الترتيب العادي)
+_xlsx.sun-sat	أحد–سبت
+_xlsx.sunday-saturday	الأحد–السبت
+_xlsx.jan-dec	يناير–ديسمبر
+_xlsx.q1-q4	الربع 1–الربع 4
+_xlsx.sun-sat-2	أحد–سبت
+_xlsx.sunday-saturday-2	الأحد–السبت
+_xlsx.jan-dec-2	يناير–ديسمبر
+_xlsx.e-g-sun-mon-tue-wed-thu-fri-sat	مثل: أحد، اثنين، ثلاثاء، أربعاء، خميس، جمعة، سبت
+xlsx.calculate-options	خيارات الحساب
+xlsx.calculate-auto	تلقائي
+xlsx.calculate-auto-no-table	تلقائي باستثناء جداول البيانات
+xlsx.calculate-manual	يدوي
+xlsx.calculate-now	احسب الآن
+xlsx.calculate-sheet	احسب الورقة
+xlsx.scenario-manager	مدير السيناريوهات…
+xlsx.sparklines	خطوط مصغّرة
+xlsx.sparkline-line	خطي…
+xlsx.sparkline-column	أعمدة…
+xlsx.sparkline-winloss	ربح/خسارة…
+xlsx.clear-sparklines	مسح الخطوط المصغّرة
+xlsx.sparkline-clear-selected	مسح الخطوط المصغّرة المحددة
+xlsx.sparkline-clear-group	مسح مجموعات الخطوط المصغّرة المحددة
+xlsx.sparkline-styles	أنماط الخطوط المصغّرة
+xlsx.sparkline-style-1	النمط 1
+xlsx.sparkline-style-2	النمط 2
+xlsx.sparkline-style-3	النمط 3
+xlsx.sparkline-style-4	النمط 4
+xlsx.sparkline-style-5	النمط 5
+xlsx.sparkline-style-6	النمط 6
+xlsx.sparkline-colors	لون خط الخط المصغّر
+xlsx.sparkline-color-blue	أزرق
+xlsx.sparkline-color-red	أحمر
+xlsx.sparkline-color-green	أخضر
+xlsx.sparkline-color-purple	بنفسجي
+xlsx.sparkline-color-cyan	سماوي
+xlsx.sparkline-color-orange	برتقالي
+xlsx.sparkline-color-gray	رمادي
+xlsx.sparkline-color-black	أسود
+xlsx.sparkline-display-hidden	إظهار البيانات في الصفوف والأعمدة المخفية
+xlsx.sparkline-display-hidden-on	إظهار البيانات في الصفوف والأعمدة المخفية
+xlsx.sparkline-display-hidden-off	إخفاء البيانات في الصفوف والأعمدة المخفية
+xlsx.sparkline-date-axis-menu	محور التواريخ
+xlsx.sparkline-date-axis-on	استخدام محور التواريخ
+xlsx.sparkline-date-axis-off	محور عام (تباعد متساوٍ)
+xlsx.protect-workbook	حماية المصنف…
+xlsx.unprotect-workbook	إلغاء حماية المصنف…
+_xlsx.protect-structure-and-windows	حماية البنية والنوافذ
+_xlsx.protect	حماية
+_xlsx.structure	البنية
+_xlsx.windows	النوافذ
+_xlsx.protect-workbook	حماية المصنف
+_xlsx.unprotect-workbook	إلغاء حماية المصنف
+_xlsx.protect-workbook-2	حماية المصنف
+_xlsx.select-at-least-one-element-to-protect	حدّد عنصرًا واحدًا على الأقل لحمايته.
+_xlsx.workbook-is-protected-and-cannot-be-changed	المصنف محمي ولا يمكن تغييره.
+xlsx.paste-validation	التحقق من الصحة
+xlsx.allow-edit-ranges	السماح للمستخدمين بتحرير النطاقات…
+_xlsx.allow-users-to-edit-ranges	السماح للمستخدمين بتحرير النطاقات
+_xlsx.ranges-unlocked-when-sheet-is-protected	نطاقات غير مقفلة عند حماية الورقة
+_xlsx.no-ranges-registered	لا توجد نطاقات مسجلة
+_xlsx.refers-to-cells	يشير إلى الخلايا
+_xlsx.range-password-optional	كلمة مرور النطاق (اختياري)
+_xlsx.add-apply	إضافة / تطبيق
+_xlsx.password-protected	محمي بكلمة مرور
+_xlsx.no-password	بدون كلمة مرور
+xlsx.precision-as-displayed	الدقة كما هو معروض
+xlsx.iterative-calculation	تفعيل الحساب التكراري
+xlsx.trace-precedents	تتبع السوابق
+xlsx.trace-dependents	تتبع التوابع
+xlsx.remove-arrows	إزالة الأسهم
+xlsx.remove-all-arrows	إزالة كل الأسهم
+xlsx.remove-precedent-arrows	إزالة أسهم السوابق
+xlsx.remove-dependent-arrows	إزالة أسهم التوابع
+xlsx.evaluate-formula	تقييم الصيغة...
+xlsx.watch-window	نافذة المراقبة...
+_xlsx.evaluate-formula	تقييم الصيغة
+_xlsx.watch-window	نافذة المراقبة
+_xlsx.evaluation-cell	خلية التقييم
+_xlsx.formula-and-step-evaluation	تقييم الصيغة والخطوات
+_xlsx.step-in-available	الدخول إلى الخطوة متاح
+_xlsx.evaluate	تقييم
+_xlsx.step-in	الدخول إلى الخطوة
+_xlsx.step-out	الخروج من الخطوة
+xlsx.eval.restart	إعادة التشغيل
+_xlsx.the-cell-currently-being-evaluated-does-not-cont	الخلية التي يجري تقييمها الآن لا تحتوي على صيغة.
+_xlsx.add-watch	إضافة مراقبة
+_xlsx.delete-all	حذف الكل
+_xlsx.no-watch-cells-yet-click-add-watch-to-add	لا توجد خلايا مراقبة بعد. انقر "إضافة مراقبة" للإضافة.
+_xlsx.sort-by-value	فرز حسب القيمة
+xlsx.alt-text	النص البديل…
+xlsx.alt-text.title	العنوان
+xlsx.alt-text.description	الوصف
+xlsx.alt-text.hint	أدخل وصفًا للصورة أو الشكل لتقرأه برامج قراءة الشاشة.
+xlsx.alt-text.apply	تطبيق
+xlsx.delete-comment	حذف التعليق
+xlsx.export-xltx	قالب Excel (.xltx)
+xlsx.new-from-template	جديد من قالب…
+xlsx.accessibility.title	إمكانية الوصول
+xlsx.accessibility.desc	يفحص المصنف بحثًا عن مشكلات إمكانية الوصول.
+xlsx.accessibility.passed	لم يُعثر على مشكلات في إمكانية الوصول.
+xlsx.accessibility.passed-sub	جميع الصور لها نص بديل، وترويسات الجداول وأسماء الأوراق مُعدّة بشكل صحيح.
+xlsx.accessibility.recheck	إعادة الفحص
+xlsx.accessibility.recheck-done	اكتمل إعادة الفحص
+xlsx.print-what	ما الذي تريد طباعته
+xlsx.print-what.active-sheet	الورقة النشطة
+xlsx.print-what.entire-workbook	المصنف بأكمله
+xlsx.print-what.selection	التحديد
+xlsx.header.custom	ترويسة مخصصة…
+xlsx.footer.custom	تذييل مخصص…
+xlsx.header-edit.title	تحرير الترويسة
+xlsx.footer-edit.title	تحرير التذييل
+xlsx.hf.odd-page	عادي / الصفحات الفردية
+xlsx.hf.even-page	الصفحات الزوجية
+xlsx.hf.first-page	الصفحة الأولى
+xlsx.hf.left-section	الجزء الأيسر
+xlsx.hf.center-section	الجزء الأوسط
+xlsx.hf.right-section	الجزء الأيمن
+xlsx.hf.insert-page	صفحة (&P)
+xlsx.hf.insert-pages	عدد الصفحات (&N)
+xlsx.hf.insert-date	التاريخ (&D)
+xlsx.hf.insert-time	الوقت (&T)
+xlsx.hf.insert-file	الملف (&F)
+xlsx.hf.insert-sheet	الورقة (&A)
+xlsx.hf.code-preview	الرمز
+xlsx.hf.diff-first	صفحة أولى مختلفة
+xlsx.hf.diff-odd-even	صفحات زوجية وفردية مختلفة
+xlsx.hf.scale-with-doc	التحجيم مع المستند
+xlsx.hf.align-margins	المحاذاة مع هوامش الصفحة
+xlsx.insert-textbox	مربع نص
+xlsx.insert-shape	الأشكال
+xlsx.shape.rect	مستطيل
+xlsx.shape.round-rect	مستطيل بزوايا مستديرة
+xlsx.shape.ellipse	بيضاوي
+xlsx.shape.triangle	مثلث
+xlsx.shape.right-arrow	سهم لليمين
+xlsx.shape.star5	نجمة 5 رؤوس
+xlsx.shape.callout	وسيلة شرح
+xlsx.shape.heart	قلب
+xlsx.shape.line	خط
+xlsx.shape.line-arrow	خط بسهم
+xlsx.insert-picture	صورة
+xlsx.insert-picture-menu	الصور
+xlsx.insert-picture-in-cell	وضع داخل الخلية
+xlsx.insert-picture-over-cells	وضع فوق الخلايا
+xlsx.place-in-cell	وضع داخل الخلية
+xlsx.place-over-cells	وضع فوق الخلايا
+_xlsx.place-in-cell	وضع داخل الخلية
+_xlsx.place-over-cells	وضع فوق الخلايا
+xlsx.image-file	صورة من ملف
+xlsx.order	الترتيب
+xlsx.align	المحاذاة
+xlsx.distribute.horizontal	توزيع أفقي
+xlsx.distribute.vertical	توزيع عمودي
+xlsx.frame-settings	الحجم والخصائص...
+xlsx.selection-pane	جزء التحديد...
+xlsx.shape-fill	تعبئة الشكل
+xlsx.shape-fill.none	بدون تعبئة
+xlsx.shape-fill.black	أسود
+xlsx.shape-fill.white	أبيض
+xlsx.shape-fill.blue	أزرق
+xlsx.shape-fill.cyan	سماوي
+xlsx.shape-fill.green	أخضر
+xlsx.shape-fill.yellow	أصفر
+xlsx.shape-fill.orange	برتقالي
+xlsx.shape-fill.red	أحمر
+xlsx.shape-fill.purple	بنفسجي
+xlsx.shape-fill.gray	رمادي
+xlsx.shape-stroke	مخطط الشكل
+xlsx.shape-stroke.none	بدون مخطط
+xlsx.shape-stroke.black	أسود
+xlsx.shape-stroke.white	أبيض
+xlsx.shape-stroke.blue	أزرق
+xlsx.shape-stroke.cyan	سماوي
+xlsx.shape-stroke.green	أخضر
+xlsx.shape-stroke.yellow	أصفر
+xlsx.shape-stroke.orange	برتقالي
+xlsx.shape-stroke.red	أحمر
+xlsx.shape-stroke.purple	بنفسجي
+xlsx.shape-stroke.gray	رمادي
+xlsx.shape-stroke.width	السُّمك
+xlsx.shape-stroke.width-0-5	0.5 نقطة
+xlsx.shape-stroke.width-0-75	0.75 نقطة
+xlsx.shape-stroke.width-1-5	1.5 نقطة
+xlsx.shape-stroke.width-2-25	2.25 نقطة
+xlsx.shape-stroke.width-3	3 نقاط
+xlsx.shape-stroke.width-4-5	4.5 نقطة
+xlsx.shape-stroke.width-6	6 نقاط
+xlsx.shape-stroke.dash	الشرطات
+xlsx.shape-stroke.dash-solid	متصل
+xlsx.shape-stroke.dash-dash	شرطة
+xlsx.shape-stroke.dash-dot	نقطة
+xlsx.shape-stroke.dash-dash-dot	شرطة-نقطة
+xlsx.shape-effect	تأثيرات الشكل
+xlsx.shape-effect.shadow-none	بدون ظل
+xlsx.shape-effect.shadow-bottom-right	إزاحة: أسفل يمين
+xlsx.shape-effect.shadow-right	إزاحة: يمين
+xlsx.shape-effect.shadow-soft	إزاحة: ناعمة
+xlsx.chart-data-table	جدول البيانات
+xlsx.group-shapes	تجميع
+xlsx.group-shapes.group	تجميع
+xlsx.group-shapes.ungroup	إلغاء التجميع
+xlsx.crop	قص
+xlsx.crop.left	قص 10% من اليسار
+xlsx.crop.right	قص 10% من اليمين
+xlsx.crop.top	قص 10% من الأعلى
+xlsx.crop.bottom	قص 10% من الأسفل
+xlsx.crop.center	قص 10% من كل الجوانب
+xlsx.crop.reset	إعادة تعيين القص
+xlsx.chart-trendline	خط الاتجاه
+xlsx.picture.color	لون الصورة
+xlsx.picture.color.none	بدون تأثير لوني
+xlsx.picture.color.grayscale	تدرج الرمادي
+xlsx.picture.color.sepia	بني داكن (سيبيا)
+xlsx.picture.color.blue	أزرق (أحادي اللون)
+xlsx.picture.color.green	أخضر (أحادي اللون)
+xlsx.picture.color.red	أحمر (أحادي اللون)
+xlsx.picture.color.orange	برتقالي (أحادي اللون)
+xlsx.picture.color.purple	بنفسجي (أحادي اللون)
+xlsx.picture.remove-background	إزالة الخلفية (لون شفاف)
+xlsx.picture.color.transparent-white	تعيين لون شفاف (أبيض)
+xlsx.picture.color.transparent-black	تعيين لون شفاف (أسود)
+xlsx.picture.color.transparent-clear	إعادة تعيين اللون الشفاف
+xlsx.picture.correction	تصحيحات الصورة (السطوع والتباين)
+xlsx.picture.lum.normal	عادي (السطوع 0%، التباين 0%)
+xlsx.picture.lum.bright-p40	السطوع: +40%
+xlsx.picture.lum.bright-p20	السطوع: +20%
+xlsx.picture.lum.bright-m20	السطوع: -20%
+xlsx.picture.lum.bright-m40	السطوع: -40%
+xlsx.picture.lum.contrast-p40	التباين: +40%
+xlsx.picture.lum.contrast-p20	التباين: +20%
+xlsx.picture.lum.contrast-m20	التباين: -20%
+xlsx.picture.lum.contrast-m40	التباين: -40%
+xlsx.picture.lum.bright-contrast-high	السطوع: +20%، التباين: +20%
+xlsx.picture.lum.bright-contrast-low	السطوع: -20%، التباين: -20%
+xlsx.picture.corner	زوايا مستديرة
+xlsx.picture.corner.none	مربع (بدون زوايا)
+xlsx.picture.corner.small	صغير (5%)
+xlsx.picture.corner.medium	متوسط (10%)
+xlsx.picture.corner.large	كبير (20%)
+xlsx.picture.corner.round	دائري (50%)
+xlsx.picture.reset	إعادة تعيين تأثيرات الصورة
+xlsx.chart-error-bars	أشرطة الخطأ
+xlsx.chart-styles	أنماط المخطط
+xlsx.chart-style-none	بدون نمط
+xlsx.chart-style-1	النمط 1
+xlsx.chart-style-2	النمط 2
+xlsx.chart-style-3	النمط 3
+xlsx.chart-style-4	النمط 4
+xlsx.chart-style-5	النمط 5
+xlsx.chart-style-6	النمط 6
+xlsx.chart-style-7	النمط 7
+xlsx.chart-style-8	النمط 8
+xlsx.chart-palettes	ألوان المخطط
+xlsx.chart-palette-1	ملوّنة 1
+xlsx.chart-palette-2	ملوّنة 2
+xlsx.chart-palette-3	ملوّنة 3
+xlsx.chart-palette-4	ملوّنة 4
+xlsx.chart-palette-5	أحادية اللون 1
+xlsx.chart-palette-6	أحادية اللون 2
+xlsx.chart-palette-7	أحادية اللون 3
+xlsx.chart-palette-8	أحادية اللون 4
+xlsx.chart-palette-9	أحادية اللون 5
+xlsx.chart-palette-10	أحادية اللون 6
+_xlsx.chart-colors	ألوان المخطط
+_xlsx.no-style	بدون نمط
+_xlsx.style-1	النمط 1
+_xlsx.style-2	النمط 2
+_xlsx.style-3	النمط 3
+_xlsx.style-4	النمط 4
+_xlsx.style-5	النمط 5
+_xlsx.style-6	النمط 6
+_xlsx.style-7	النمط 7
+_xlsx.style-8	النمط 8
+_xlsx.colorful-1	ملوّنة 1
+_xlsx.colorful-2	ملوّنة 2
+_xlsx.colorful-3	ملوّنة 3
+_xlsx.colorful-4	ملوّنة 4
+_xlsx.monochromatic-1	أحادية اللون 1
+_xlsx.monochromatic-2	أحادية اللون 2
+_xlsx.monochromatic-3	أحادية اللون 3
+_xlsx.monochromatic-4	أحادية اللون 4
+_xlsx.monochromatic-5	أحادية اللون 5
+_xlsx.monochromatic-6	أحادية اللون 6
+xlsx.text-format	تنسيق النص
+xlsx.text.bold	غامق
+xlsx.text.italic	مائل
+xlsx.text.underline	تسطير
+xlsx.text.strikethrough	يتوسطه خط
+xlsx.text.color	لون الخط
+xlsx.text.color-black	أسود
+xlsx.text.color-white	أبيض
+xlsx.text.color-blue	أزرق
+xlsx.text.color-cyan	سماوي
+xlsx.text.color-green	أخضر
+xlsx.text.color-yellow	أصفر
+xlsx.text.color-orange	برتقالي
+xlsx.text.color-red	أحمر
+xlsx.text.color-purple	بنفسجي
+xlsx.text.color-gray	رمادي
+xlsx.text.size	حجم الخط
+xlsx.text-align	محاذاة النص
+xlsx.text-box	إعدادات مربع النص
+xlsx.text-vertical	المحاذاة العمودية
+xlsx.text-vertical.top	أعلى
+xlsx.text-vertical.middle	وسط
+xlsx.text-vertical.bottom	أسفل
+xlsx.text-direction.horizontal	أفقي
+xlsx.text-direction.vertical	عمودي
+xlsx.text-direction.rotate-90	تدوير 90° مع اتجاه عقارب الساعة
+xlsx.text-direction.rotate-270	تدوير 90° عكس اتجاه عقارب الساعة
+xlsx.text-insets	الهوامش الداخلية
+xlsx.text-insets.none	بدون هوامش
+xlsx.text-insets.normal	هوامش عادية
+xlsx.text-insets.wide	هوامش واسعة
+xlsx.text.wrap	التفاف النص داخل الشكل
+xlsx.object-properties	خصائص الكائن
+xlsx.placement.move-and-size	تحريك وتغيير الحجم مع الخلايا
+xlsx.placement.move-only	تحريك دون تغيير الحجم مع الخلايا
+xlsx.placement.free	دون تحريك أو تغيير حجم مع الخلايا
+xlsx.placement.print	طباعة الكائن
+xlsx.change-shape	تغيير الشكل
+xlsx.change-shape.rect	مستطيل
+xlsx.change-shape.round-rect	مستطيل بزوايا مستديرة
+xlsx.change-shape.ellipse	بيضاوي
+xlsx.change-shape.triangle	مثلث متساوي الساقين
+xlsx.change-shape.rt-triangle	مثلث قائم الزاوية
+xlsx.change-shape.diamond	معيّن
+xlsx.change-shape.pentagon	خماسي منتظم
+xlsx.change-shape.hexagon	سداسي
+xlsx.change-shape.right-arrow	سهم لليمين
+xlsx.change-shape.left-arrow	سهم لليسار
+xlsx.change-shape.up-arrow	سهم لأعلى
+xlsx.change-shape.down-arrow	سهم لأسفل
+xlsx.change-shape.star5	نجمة 5 رؤوس
+xlsx.change-shape.callout	وسيلة شرح مستطيلة
+xlsx.change-shape.cloud	سحابة
+xlsx.change-shape.heart	قلب
+xlsx.shape-textlink	ربط بخلية
+xlsx.shape-textlink.current-cell	ربط بالخلية المحددة
+xlsx.shape-textlink.clear	إزالة الربط بالخلية
+xlsx.copy-as-picture	نسخ كصورة
+_xlsx.properties	الخصائص
+_xlsx.object-positioning	موضع الكائن
+_xlsx.move-and-size-with-cells	تحريك وتغيير الحجم مع الخلايا
+_xlsx.move-but-don-t-size-with-cells	تحريك دون تغيير الحجم مع الخلايا
+_xlsx.don-t-move-or-size-with-cells	دون تحريك أو تغيير حجم مع الخلايا
+_xlsx.print-object	طباعة الكائن
+_xlsx.objects	الكائنات
+_xlsx.row-differences	فروق الصفوف
+_xlsx.column-differences	فروق الأعمدة
+_xlsx.precedents	السوابق
+_xlsx.dependents	التوابع
+_xlsx.same-condition	الشرط نفسه
+_xlsx.same-validation	التحقق نفسه
+_xlsx.direct-only	المباشرة فقط
+_xlsx.all-levels	كل المستويات
+_xlsx.no-matching-objects-found	لم يُعثر على كائنات مطابقة.
+xlsx.move-chart	نقل المخطط…
+_xlsx.move-chart	نقل المخطط
+_xlsx.choose-where-you-want-the-chart-to-be-placed	اختر المكان الذي تريد وضع المخطط فيه
+_xlsx.new-sheet	ورقة جديدة
+_xlsx.object-in	الكائن في
+_xlsx.cannot-create-a-new-sheet-because-the-workbook-s	لا يمكن إنشاء ورقة جديدة لأن بنية المصنف محمية.
+_xlsx.invalid-sheet-name	اسم الورقة غير صالح.
+_xlsx.a-sheet-with-this-name-already-exists	توجد ورقة بهذا الاسم بالفعل.
+_xlsx.please-select-a-destination-sheet	يرجى تحديد ورقة الوجهة.
+xlsx.chart-radar-style	نمط الرادار
+xlsx.chart-3d-rotation	تدوير ثلاثي الأبعاد
+xlsx.chart-3d-x-rotation	تدوير X
+xlsx.chart-3d-y-rotation	تدوير Y
+xlsx.chart-3d-right-angle-axes	محاور بزاوية قائمة
+xlsx.chart-3d-depth	العمق
+xlsx.chart-3d-reset-defaults	إعادة تعيين الإعدادات الافتراضية
+_xlsx.radar-style	نمط الرادار
+xlsx.import-text	من نص/CSV…
+import-text.done	تم استيراد {rows} صفوف.
+import-text.file	الملف: {file}
+import-text.encoding	أصل الملف: {encoding}
+import-text.delimiter	الفاصل: {delimiter}
+import-text.column	العمود {n}: {format}
+_xlsx.load	تحميل
+_xlsx.no-file-chosen	(لم يُختر ملف)
+_xlsx.choose-file	اختيار ملف…
+_xlsx.start-at-row	ابدأ من الصف
+_xlsx.column-data-format-click-to-change	تنسيق بيانات العمود (انقر للتغيير)
+_xlsx.make-all-columns-text	جعل كل الأعمدة نصًا
+_xlsx.choose-a-file-to-load	اختر ملفًا لتحميله.
+_xlsx.there-is-no-data-to-load	لا توجد بيانات لتحميلها.
+_xlsx.there-is-already-data-here-press-load-again-to-r	توجد بيانات هنا بالفعل. انقر تحميل مرة أخرى لاستبدالها.
+_xlsx.do-not-import	عدم الاستيراد
+_xlsx.date-ymd	التاريخ: YMD
+_xlsx.date-mdy	التاريخ: MDY
+_xlsx.date-dmy	التاريخ: DMY
+_xlsx.date-dym	التاريخ: DYM
+_xlsx.date-myd	التاريخ: MYD
+_xlsx.date-ydm	التاريخ: YDM
+_xlsx.from-text-csv	من نص/CSV
+xlsx.external-links	روابط المصنفات…
+external-links.updated	تم تحديث القيم من {name}.
+external-links.not-found	الملف غير موجود: {path}
+external-links.broken	تم قطع الارتباط بـ {name}.
+external-links.sheets	الأوراق: {sheets}
+_xlsx.this-workbook-has-no-links	لا يحتوي هذا المصنف على روابط.
+_xlsx.update-values	تحديث القيم
+_xlsx.update-from-file	تحديث من ملف…
+_xlsx.break-link	قطع الارتباط
+_xlsx.update	تحديث
+_xlsx.workbook-links	روابط المصنفات
+_xlsx.insert-row	إدراج صف
+_xlsx.insert-column	إدراج عمود
+_xlsx.clear-contents	مسح المحتويات
+_xlsx.create-or-remove-filter	إنشاء عامل تصفية أو إزالته
+_xlsx.filter-by-selected-cell-s-value	التصفية حسب قيمة الخلية المحددة
+_xlsx.format-cells	تنسيق الخلايا…
+_xlsx.hyperlink	ارتباط تشعبي…
+_xlsx.open-hyperlink	فتح الارتباط التشعبي
+_xlsx.edit-hyperlink	تحرير الارتباط التشعبي…
+_xlsx.remove-hyperlink	إزالة الارتباط التشعبي
+_xlsx.define-name	تعريف اسم…
+_xlsx.protect-sheet	حماية الورقة…
+_xlsx.group-select-all	تحديد كل الأوراق
+_xlsx.group-ungroup	إلغاء تجميع الأوراق
+_xlsx.group-title	- مجموعة
+_xlsx.group-blocked	لا يمكن استخدام هذا الأمر مع عدة أوراق محددة. حدّد ورقة واحدة ثم حاول الأمر مرة أخرى.
+_xlsx.the-number-in-this-cell-is-formatted-as-text	الرقم في هذه الخلية منسّق كنص
+_xlsx.the-formula-in-this-cell-results-in-an-error	الصيغة في هذه الخلية تُنتج خطأ
+_xlsx.this-formula-differs-from-the-formulas-around-it	تختلف هذه الصيغة عن الصيغ المجاورة لها
+_xlsx.convert-to-number	التحويل إلى رقم
+_xlsx.ignore-error	تجاهل الخطأ
+_xlsx.edit-in-formula-bar	تحرير في شريط الصيغ
+_xlsx.pick-from-drop-down-list	الاختيار من القائمة المنسدلة…
+_xlsx.filter-by-selected-cell-s-color	التصفية حسب لون الخلية المحددة
+_xlsx.filter-by-selected-cell-s-font-color	التصفية حسب لون الخط للخلية المحددة
+xlsx.chart.no-data	لا توجد بيانات لرسمها في مخطط. حدّد خلايا تحتوي على صف عناوين وعمود عناوين.
+xlsx.fill-down	تعبئة لأسفل
+xlsx.fill-right	تعبئة لليمين
+_xlsx.indent	مسافة بادئة
+_xlsx.set-size	تعيين الحجم
+_xlsx.sample	نموذج:
+_xlsx.font-name	الخط
+_xlsx.locked	مقفل
+_xlsx.locked-and-hidden-take-effect-when-the-sheet-is	يسري "مقفل" و"مخفي" عند حماية الورقة.
+_xlsx.top-2	أعلى
+_xlsx.underline	تسطير
+_xlsx.bottom-2	أسفل
+_xlsx.protection	الحماية
+_xlsx.right	يمين
+_xlsx.left	يسار
+_xlsx.wrap-text	التفاف النص
+_xlsx.text-direction	اتجاه النص
+_xlsx.diagonal-up	قطري صاعد
+_xlsx.diagonal-down	قطري هابط
+_xlsx.horizontal	أفقي
+_xlsx.line-style	نمط الخط
+_xlsx.vertical	عمودي
+_xlsx.shrink-to-fit	تصغير للملاءمة
+_xlsx.borders	الحدود
+_xlsx.background-color	لون الخلفية
+_xlsx.hidden-hide-the-formula	مخفي (إخفاء الصيغة)
+xlsx.cf-icons-reverse-menu	مجموعات أيقونات معكوسة
+_xlsx.unnamed	(بدون اسم)
+_xlsx.name-seconds-s	{name}، {seconds} ث
+_xlsx.count-shapes-selected	تم تحديد {count} أشكال
+_xlsx.hex-width-pt-dashed	#{hex}، {width} نقطة{dashed}
+_xlsx.dashed	، متقطع
+_xlsx.general	عام
+_xlsx.f-label	{f} ({label})
+_xlsx.error-error	خطأ: {error}
+_xlsx.mark-filter-in-place	{mark} تصفية في المكان
+_xlsx.mark-copy-to-another-location	{mark} نسخ إلى موقع آخر
+_xlsx.mark-unique-records-only	{mark} السجلات الفريدة فقط
+_xlsx.tag-summary-advice	[{tag}] {summary} {advice}
+_xlsx.title-message	{title}: {message}
+_xlsx.opening-url	جارٍ فتح {url}
+_xlsx.invalid-reference-place	مرجع غير صالح: {place}
+_xlsx.created-group	تم إنشاء {group}
+_xlsx.sheet-current	{sheet} (الحالي)
+_xlsx.this-action-is-unavailable-err	هذا الإجراء غير متاح ({err})
+_xlsx.style-num	النمط {num}
+_xlsx.number-format-num-desc	تنسيق الأرقام ({num_desc})
+_xlsx.alignment-align-desc	المحاذاة ({align_desc})
+_xlsx.font-font-desc	الخط ({font_desc})
+_xlsx.border-border-desc	الحدود ({border_desc})
+_xlsx.fill-fill-desc	التعبئة ({fill_desc})
+_xlsx.protection-protect-desc	الحماية ({protect_desc})
+_xlsx.name-custom	{name} (مخصص)
+_xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: نطاق الخلايا يتجاوز حد الإصدار الأقدم (65,536 صفًا / 256 عمودًا) ({count})
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	تحتوي هذه الورقة على {count} خلية تتجاوز الحجم الأقصى لـ Excel 97-2003 (65,536 صفًا، و256 عمودًا). عند فتحها في إصدار أقدم تفقد البيانات خارج هذا النطاق (أول خلية: {cell_ref}).
+_xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: يحتوي على الدالة غير المدعومة "{func}"
+_xlsx.function-func-is-not-supported-in-excel-97-2003-	الدالة "{func}" غير مدعومة في Excel 97-2003 وتسبب الخطأ #NAME? عند فتحها في إصدار أقدم.
+_xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: تم تعيين أربع قواعد تنسيق شرطي أو أكثر
+_xlsx.sheet-name-cell-info-data-bar-conditional-format	{sheet_name}{cell_info}: تم تعيين تنسيق شرطي بأشرطة البيانات
+_xlsx.sheet-name-cell-info-color-scale-conditional-for	{sheet_name}{cell_info}: تم تعيين تنسيق شرطي بمقياس الألوان
+_xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: تم تعيين تنسيق شرطي بمجموعة أيقونات
+_xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: سيتم تحويل الجدول "{tbl_name}" إلى نطاق عادي
+_xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: الخطوط المصغّرة لا تُعرض في الإصدارات الأقدم ({total_sparklines})
+_xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: سيتم تحويل تعبئات التدرج إلى ألوان مصمتة ({count})
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	تحتوي هذه الورقة على {count} خلية بتعبئات تدرج. يستبدلها Excel 97-2003 بلون مصمت تقريبي (أول خلية: {cell_ref}).
+_xlsx.name-name-contains-unsupported-function-func	الاسم "{name}": يحتوي على الدالة غير المدعومة "{func}"
+_xlsx.the-function-func-in-this-defined-name-s-formula	الدالة "{func}" في صيغة هذا الاسم المعرَّف غير مدعومة في Excel 97-2003.
+_xlsx.formula-n	الصيغة{n}
+_xlsx.there-are-no-rules-to-delete-err	لا توجد قواعد لحذفها ({err})
+_xlsx.cell-value-label	قيمة الخلية {label}
+_xlsx.applies-to-range	ينطبق على: {range}
+_xlsx.priority-priority-rule-group-number	الأولوية {priority}: القاعدة {group}-{number}
+_xlsx.field-number	الحقل{number}
+_xlsx.insert-row-above-2	إدراج صف أعلى
+_xlsx.insert-column-left-2	إدراج عمود إلى اليسار
+_xlsx.filter	تصفية
+_xlsx.toggle-filter	تبديل التصفية
+_xlsx.sort-smallest-to-largest-2	فرز من الأصغر إلى الأكبر
+_xlsx.sort-largest-to-smallest-2	فرز من الأكبر إلى الأصغر
+_xlsx.pick-from-drop-down-list-2	الاختيار من القائمة المنسدلة…
+_xlsx.sheet-name-default-sheet-name	{sheet_name}: اسم الورقة الافتراضي
+_xlsx.consider-renaming-the-sheet-to-a-specific-name-t	فكّر في إعادة تسمية الورقة باسم محدد يصف محتواها.
+_xlsx.object	كائن
+_xlsx.sheet-name-missing-alternative-text-shape-name	{sheet_name}: النص البديل مفقود ({shape_name})
+_xlsx.add-alternative-text-so-screen-reader-users-can	أضف نصًا بديلًا ليتمكن مستخدمو قارئ الشاشة من فهم الصور والمخططات.
+_xlsx.add-alternative-text-to-the-shape-or-mark-it-as	أضف نصًا بديلًا للشكل، أو ضع علامة عليه كزخرفي.
+_xlsx.add-alternative-text-to-the-text-box-or-mark-it	أضف نصًا بديلًا لمربع النص، أو ضع علامة عليه كزخرفي.
+_xlsx.table	جدول
+_xlsx.sheet-name-table-tbl-name-has-no-header-row	{sheet_name}: الجدول "{tbl_name}" لا يحتوي على صف ترويسة
+_xlsx.set-a-header-row-so-screen-readers-can-correctly	عيّن صف ترويسة ليتمكن قارئ الشاشة من التعرف بشكل صحيح على بنية أعمدة الجدول.
+_xlsx.sheet-name-cell-ref-unclear-hyperlink-text	{sheet_name}!{cell_ref}: نص الارتباط التشعبي غير واضح
+_xlsx.use-descriptive-text-that-explains-what-the-link	استخدم نصًا وصفيًا يوضح وجهة الارتباط.
+_xlsx.workbook-protection	حماية المصنف
+_xlsx.range-n	النطاق {n}
+_xlsx.recovered-file-name	[مسترد] {file_name}
+_xlsx.copied-kind-name-as-a-picture	تم نسخ {kind_name} كصورة
+_xlsx.invalid-reference-text	مرجع غير صالح: {text}
+_xlsx.backup-of-stem-ext	نسخة احتياطية من {stem}.{ext}
+_xlsx.could-not-create-the-backup-e	تعذّر إنشاء النسخة الاحتياطية: {e}
+_xlsx.delete-unit	حذف {unit}
+_xlsx.hide-unit	إخفاء {unit}
+_xlsx.unhide-unit	إظهار {unit}
+_xlsx.name-count-here	{name}(  {count}  ·  {here}
+_xlsx.df-name-ascending	{df_name} (تصاعدي)
+_xlsx.df-name-descending	{df_name} (تنازلي)
+_xlsx.name-solid	{name} (مصمت)
+_xlsx.name-reverse	{name} (معكوس)
+_xlsx.could-not-create-the-folder-e	تعذّر إنشاء المجلد: {e}
+_xlsx.could-not-save-the-template-e	تعذّر حفظ القالب: {e}
+_xlsx.template-name-was-saved	تم حفظ القالب "{name}".
+_xlsx.could-not-load-the-template-e	تعذّر تحميل القالب: {e}
+_xlsx.applied-template-name	تم تطبيق القالب "{name}".
+_xlsx.deleted-template-name	تم حذف القالب "{name}".
+_xlsx.error-e	خطأ: {e}
+_xlsx.mark-top-row	{mark} الصف العلوي
+_xlsx.mark-left-column	{mark} العمود الأيسر
+_xlsx.mark-create-links-to-source-data	{mark} إنشاء روابط بالبيانات المصدر
+_xlsx.this-name-cannot-be-used-name	لا يمكن استخدام هذا الاسم: {name}
+_xlsx.cannot-find-query	تعذّر العثور على "{query}"
+_xlsx.replaced-n-occurrence-s	تم استبدال {n} مرة
+_xlsx.rotate-90-clockwise	تدوير 90° مع اتجاه عقارب الساعة
+_xlsx.rotate-90-counterclockwise	تدوير 90° عكس اتجاه عقارب الساعة
+_xlsx.2-2-table	جدول 2 × 2
+_xlsx.3-3-table	جدول 3 × 3
+_xlsx.3-4-table	جدول 3 × 4
+_xlsx.4-4-table	جدول 4 × 4
+_xlsx.5-5-table	جدول 5 × 5
+_xlsx.6-4-table	جدول 6 × 4
+_xlsx.dash-dot-dot	شرطة-نقطة-نقطة
+_xlsx.number	رقم
+_xlsx.number-2-decimal-places-2	رقم (منزلتان عشريتان)
+_xlsx.date-year-month-day	التاريخ (السنة الشهر اليوم)
+_xlsx.hair	خط شعري
+_xlsx.medium-dash-dot-2	متوسط شرطة-نقطة
+_xlsx.medium-dash-dot-dot-2	متوسط شرطة-نقطة-نقطة
+_xlsx.slant-dash-dot-2	شرطة-نقطة مائل
+_xlsx.single-accounting	محاسبي مفرد
+_xlsx.double-accounting	محاسبي مزدوج
+_xlsx.formulas	الصيغ
+_xlsx.pasted-the-image	تم لصق الصورة
+_xlsx.can-t-paste-here	لا يمكن اللصق هنا
+_xlsx.to-use-paste-special-copy-cells-first	لاستخدام لصق خاص، انسخ الخلايا أولًا
+_xlsx.count-numbers-2	عدّ الأرقام
+_xlsx.stddevp-2	الانحراف المعياري للمجتمع
+_xlsx.var-2	التباين
+_xlsx.varp-2	تباين المجتمع
+_xlsx.formula-2	الصيغة
+_xlsx.top-2-2	، أعلى
+_xlsx.middle-2	، وسط
+_xlsx.bottom-2-2	، أسفل
+_xlsx.wrap-text-2	، التفاف النص
+_xlsx.default-font	الخط الافتراضي
+_xlsx.bold	، غامق
+_xlsx.italic	، مائل
+_xlsx.with-borders	مع الحدود
+_xlsx.unlocked	غير مقفل
+_xlsx.in-excel-97-2003-only-the-first-three-rules-are-	في Excel 97-2003 تُقيَّم القواعد الثلاث الأولى فقط لنطاق الخلايا نفسه؛ وتُتجاهل القواعد اللاحقة.
+_xlsx.data-bars-are-not-supported-in-excel-97-2003-and	أشرطة البيانات غير مدعومة في Excel 97-2003 ولن تُعرض.
+_xlsx.color-scales-are-not-supported-in-excel-97-2003-	مقاييس الألوان غير مدعومة في Excel 97-2003 ولن تُعرض.
+_xlsx.icon-sets-are-not-supported-in-excel-97-2003-and	مجموعات الأيقونات غير مدعومة في Excel 97-2003 ولن تُعرض.
+_xlsx.in-excel-97-2003-tables-are-converted-to-normal-	في Excel 97-2003 تُحوَّل الجداول إلى نطاقات بيانات عادية، وتُزال المراجع المهيكلة وتنسيق الجدول.
+_xlsx.sparklines-were-introduced-in-excel-2010-so-they	ظهرت الخطوط المصغّرة في Excel 2010، لذلك لا تُعرض في Excel 97-2003.
+_xlsx.conditional-formats	التنسيقات الشرطية
+_xlsx.same-conditional-format	التنسيق الشرطي نفسه
+_xlsx.same-data-validation	التحقق من صحة البيانات نفسه
+_xlsx.rows	الصفوف
+_xlsx.columns	الأعمدة
+_xlsx.trend	الاتجاه
+_xlsx.count-2	العدد
+_xlsx.min-2	الأصغر
+_xlsx.please-enter-a-date-such-as-2026-10-7	أدخل تاريخًا مثل 2026/10/7.
+_xlsx.please-enter-a-value	أدخل قيمة.
+_xlsx.please-enter-a-number-from-1-to-100	أدخل رقمًا من 1 إلى 100.
+_xlsx.please-enter-a-number-from-1-to-500	أدخل رقمًا من 1 إلى 500.
+_xlsx.sort-a-to-z	فرز من A إلى Z
+_xlsx.sort-z-to-a	فرز من Z إلى A
+_xlsx.sort-by-conditional-formatting-icon	فرز حسب أيقونة التنسيق الشرطي
+_xlsx.filter-by-conditional-formatting-icon	تصفية حسب أيقونة التنسيق الشرطي
+_xlsx.enter-a-valid-range-or-formula-and-a-six-digit-f	أدخل نطاقًا أو صيغة صالحة ولون تعبئة من ستة أرقام.
+_xlsx.formula-is-true-2	الصيغة صحيحة
+_xlsx.inside-base	داخل القاعدة
+_xlsx.inside-end	داخل الطرف
+_xlsx.outside-end	خارج الطرف
+_xlsx.ten-thousands	عشرات الآلاف
+_xlsx.plus	موجب
+_xlsx.minus	سالب
+_xlsx.gaps	فجوات
+_xlsx.zero	صفر
+_xlsx.connect-data-points-with-line	وصل نقاط البيانات بخط
+_xlsx.radar	رادار
+_xlsx.radar-with-markers	رادار مع علامات
+_xlsx.thin-2	رفيع
+_xlsx.standard	عادي
+_xlsx.thick-2	سميك
+_xlsx.text-axis	محور نصي
+_xlsx.monochrome-1	أحادي اللون 1
+_xlsx.monochrome-2	أحادي اللون 2
+_xlsx.monochrome-3	أحادي اللون 3
+_xlsx.monochrome-4	أحادي اللون 4
+_xlsx.monochrome-5	أحادي اللون 5
+_xlsx.monochrome-6	أحادي اللون 6
+_xlsx.header-page-of	&Cالصفحة &P من &N
+_xlsx.header-options	خيارات الترويسة
+_xlsx.you-can-t-fill-here	لا يمكن التعبئة هنا.
+_xlsx.copied-the-selection-as-a-picture	تم نسخ التحديد كصورة
+_xlsx.select-a-cell-or-an-object-to-copy	حدّد خلية أو كائنًا لنسخه.
+_xlsx.invalid-reference	مرجع غير صالح.
+_xlsx.wordart-default-text	نصّك هنا
+_xlsx.sheet-count	عدد الأوراق
+_xlsx.data-cell-count	عدد خلايا البيانات
+_xlsx.defined-names-count	عدد الأسماء المعرّفة
+_xlsx.chart-format	تنسيق المخطط
+_xlsx.apply-to-pages	التطبيق على الصفحات
+_xlsx.options	الخيارات
+_xlsx.insert-field-into-section	إدراج حقل (عند مؤشر آخر مقطع محدد)
+_xlsx.number-2-decimals	رقم (منزلتان عشريتان)
+_xlsx.percentage-2-decimals	نسبة مئوية (منزلتان عشريتان)
+_xlsx.no-calculation	بدون حساب
+_xlsx.of-grand-total	% من الإجمالي الكلي
+_xlsx.of-column-total	% من إجمالي العمود
+_xlsx.of-row-total	% من إجمالي الصف
+_xlsx.compact-form	الشكل المضغوط
+_xlsx.outline-form	شكل المخطط التفصيلي
+_xlsx.tabular-form	الشكل الجدولي
+_xlsx.equal-to-2	يساوي…
+_xlsx.not-equal-to-2	لا يساوي…
+_xlsx.does-not-begin-with-2	لا يبدأ بـ…
+_xlsx.does-not-end-with-2	لا ينتهي بـ…
+_xlsx.not-between-2	ليس بين…
+_xlsx.blank-2	(فارغ)
+_xlsx.enter-a-number	أدخل رقمًا.
+_xlsx.label-filters	عوامل تصفية التسميات
+_xlsx.value-filters	عوامل تصفية القيم
+_xlsx.percent-2	نسبة مئوية
+_xlsx.number-2	رقم
+_xlsx.alignment	المحاذاة
+_xlsx.left-indent	يسار (مسافة بادئة)
+_xlsx.right-indent	يمين (مسافة بادئة)
+_xlsx.distributed-indent	موزّع (مسافة بادئة)
+_xlsx.vertical-text	نص عمودي
+_xlsx.top-border-2	الحد العلوي
+_xlsx.bottom-border-2	الحد السفلي
+_xlsx.left-border-2	الحد الأيسر
+_xlsx.right-border-2	الحد الأيمن
+_xlsx.diagonal-up-border-2	حد قطري صاعد
+_xlsx.diagonal-down-border-2	حد قطري هابط
+_xlsx.3-arrows-gray	3 أسهم (رمادي)
+_xlsx.4-arrows-gray	4 أسهم (رمادي)
+_xlsx.5-arrows-gray	5 أسهم (رمادي)
+_xlsx.3-traffic-lights-rimmed	3 إشارات مرور (بإطار)
+_xlsx.3-signs	3 علامات
+_xlsx.4-traffic-lights	4 إشارات مرور
+_xlsx.4-red-to-black	4 من الأحمر إلى الأسود
+_xlsx.3-symbols-uncircled	3 رموز (غير محاطة)
+_xlsx.4-ratings	4 تقييمات
+_xlsx.5-quartiles	5 أرباع
+_xlsx.5-boxes	5 مربعات
+_xlsx.no-chart-is-selected	لم يتم تحديد أي مخطط.
+_xlsx.downward-diagonal-stripe	خطوط مائلة هابطة
+_xlsx.upward-diagonal-stripe	خطوط مائلة صاعدة
+_xlsx.light-horizontal-stripe	خطوط أفقية خفيفة
+_xlsx.light-vertical-stripe	خطوط عمودية خفيفة
+_xlsx.light-downward-diagonal-stripe	خطوط مائلة هابطة خفيفة
+_xlsx.light-upward-diagonal-stripe	خطوط مائلة صاعدة خفيفة
+_xlsx.small-grid	شبكة صغيرة
+_xlsx.narrow-diagonal-crosshatch	تظليل متقاطع مائل ضيق
+_xlsx.automatic-black	تلقائي / أسود
+_xlsx.no-gradient	بدون تدرج
+_xlsx.horizontal-left-to-right	أفقي (من اليسار إلى اليمين)
+_xlsx.vertical-top-to-bottom	عمودي (من الأعلى إلى الأسفل)
+_xlsx.diagonal-top-left-to-bottom-right	قطري (من الأعلى يسارًا إلى الأسفل يمينًا)
+_xlsx.diagonal-top-right-to-bottom-left	قطري (من الأعلى يمينًا إلى الأسفل يسارًا)
+_xlsx.from-center	من المركز
+_xlsx.aqua	أزرق مائي
+_xlsx.zeros	أصفار
+_xlsx.column-2	عمود
+_xlsx.win-loss	ربح/خسارة
+_xlsx.do-not-import-column-skip	عدم استيراد العمود (تخطٍّ)
+_xlsx.import	استيراد
+_xlsx.enter-a-reference-range-or-formula	أدخل نطاق مرجع أو صيغة
+_xlsx.light-yellow	أصفر فاتح
+_xlsx.black	أسود
+_xlsx.the-filter-has-been-applied	تم تطبيق التصفية.
+_xlsx.copy-to	نسخ إلى
+_xlsx.min-or-more-arguments	{min} وسيطات أو أكثر
+_xlsx.select-at-least-one-format	حدّد تنسيقًا واحدًا على الأقل.
+_xlsx.axis-title	عنوان المحور
+_xlsx.save-as-template	حفظ كقالب…
+_xlsx.horizontal-category-axis	المحور الأفقي (الفئات)
+_xlsx.display-units	وحدات العرض
+_xlsx.series-axis	محور السلاسل
+_xlsx.show-data-table	إظهار جدول البيانات
+_xlsx.display-equation-on-chart	عرض المعادلة على المخطط
+_xlsx.error-amount	قيمة الخطأ
+_xlsx.show-data-in-hidden-rows-and-columns	إظهار البيانات في الصفوف والأعمدة المخفية
+_xlsx.references	المراجع
+_xlsx.consolidate	دمج
+_xlsx.views	العروض
+_xlsx.hidden-rows-and-columns-and-filter-settings	الصفوف والأعمدة المخفية وإعدادات التصفية
+_xlsx.enter-a-positive-number-for-the-height	أدخل رقمًا موجبًا للارتفاع.
+_xlsx.enter-a-number-for-the-vertical-position	أدخل رقمًا للموضع الرأسي.
+_xlsx.name-custom-name	الاسم (اسم مخصص)
+_xlsx.subtotals	المجاميع الفرعية
+_xlsx.enter-a-number-greater-than-0	أدخل رقمًا أكبر من 0.
+_xlsx.and	و
+_xlsx.quarters	الأرباع
+_xlsx.grand-total	الإجمالي الكلي
+_xlsx.layout-format	التخطيط والتنسيق
+_xlsx.allow-multiple-filters-per-field	السماح بعدة عوامل تصفية لكل حقل
+_xlsx.row-label-display-name	اسم عرض تسمية الصف
+_xlsx.refresh-data-when-opening-the-file	تحديث البيانات عند فتح الملف
+_xlsx.footer-code	التذييل: {code}
+_xlsx.the-reference-cell-range-is-not-valid	نطاق خلايا المرجع غير صالح.
+_xlsx.line-n	السطر {n}
+_xlsx.enter-a-data-range-and-a-location-range	أدخل نطاق بيانات ونطاق موقع.
+_xlsx.edit-sparkline	تحرير الخط المصغّر
+_xlsx.location-range	نطاق الموقع
+_xlsx.last-point	النقطة الأخيرة
+_xlsx.show-empty-cells-as	إظهار الخلايا الفارغة كـ
+_xlsx.select-at-least-one-column-to-subtotal	حدّد عمودًا واحدًا على الأقل لحساب مجموعه الفرعي.
+_xlsx.add-subtotal-to	إضافة مجموع فرعي إلى
+_xlsx.subtotal	مجموع فرعي
+_xlsx.unhide-workbook	إظهار المصنف
+_xlsx.to-show-the-workbook-again-choose-unhide-window	لإظهار المصنف مرة أخرى، اختر إظهار النافذة.
+_xlsx.enter-the-list-range-correctly-for-example-a1-c1	أدخل نطاق القائمة بشكل صحيح (مثلًا A1:C10).
+_xlsx.advanced	متقدم
+_xlsx.min-to-max-arguments	من {min} إلى {max} وسيطات
+_xlsx.style-name	اسم النمط
+_xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	أدخل عددًا صحيحًا من 0 إلى 500 للمسافة بين العناصر.
+_xlsx.apply-template	تطبيق قالب…
+_xlsx.show-axis-title	إظهار عنوان المحور
+_xlsx.minor-gridlines	خطوط الشبكة الفرعية
+_xlsx.series-options	خيارات السلسلة
+_xlsx.show-legend-keys	إظهار مفاتيح وسيلة الإيضاح
+_xlsx.display-r-squared-value-on-chart	عرض قيمة R-Squared على المخطط
+_xlsx.end-cap	نهاية الخط
+_xlsx.please-add-a-source-range	الرجاء إضافة نطاق مصدر.
+_xlsx.all-references	كل المراجع
+_xlsx.custom-views-can-t-be-used-because-the-workbook	لا يمكن استخدام العروض المخصصة لأن المصنف يحتوي على جداول.
+_xlsx.no-views-have-been-added	(لم تتم إضافة أي عروض)
+_xlsx.add-view	إضافة عرض
+_xlsx.custom-views	العروض المخصصة
+_xlsx.enter-a-positive-number-for-the-width	أدخل رقمًا موجبًا للعرض.
+_xlsx.expanded-the-detail-data	تم توسيع بيانات التفاصيل.
+_xlsx.summarize-values-by	تلخيص القيم حسب
+_xlsx.show-subtotals	إظهار المجاميع الفرعية
+_xlsx.units	الوحدات
+_xlsx.row-labels	تسميات الصفوف
+_xlsx.merge-and-center-cells	دمج الخلايا وتوسيطها
+_xlsx.show-row-grand-totals	إظهار الإجماليات الكلية للصفوف
+_xlsx.column-labels-caption	تعليق تسميات الأعمدة
+_xlsx.pivottable-options	خيارات PivotTable
+_xlsx.text-box-n	مربع النص {n}
+_xlsx.object-n	الكائن {n}
+_xlsx.enter-a-valid-data-range	أدخل نطاق بيانات صالحًا.
+_xlsx.create-sparklines	إنشاء خطوط مصغّرة
+_xlsx.high-point	النقطة العليا
+_xlsx.show-axis	إظهار المحور
+_xlsx.clear-selected-sparklines	مسح الخطوط المصغّرة المحددة
+_xlsx.range	النطاق
+_xlsx.replace-current-subtotals	استبدال المجاميع الفرعية الحالية
+_xlsx.circle-invalid-data	تحديد البيانات غير الصالحة بدائرة
+_xlsx.no-hidden-workbooks	(لا توجد مصنفات مخفية)
+_xlsx.unhide	إظهار…
+_xlsx.enter-a-valid-criteria-range-for-example-e1-f2	أدخل نطاق معايير صالحًا (مثلًا E1:F2).
+_xlsx.list-range	نطاق القائمة
+_xlsx.select-a-shape-or-chart	حدّد شكلًا أو مخططًا.
+_xlsx.argument-n	الوسيطة {n}
+_xlsx.style-includes	يتضمن النمط
+_xlsx.enter-an-integer-from-100-to-100-for-series-over	أدخل عددًا صحيحًا من -100 إلى 100 لتداخل السلاسل.
+_xlsx.data-labels	تسميات البيانات
+_xlsx.axis-type	نوع المحور
+_xlsx.logarithmic-scale	مقياس لوغاريتمي
+_xlsx.gap-width	عرض الفجوة
+_xlsx.horizontal-border	حد أفقي
+_xlsx.show-error-bars	إظهار أشرطة الخطأ
+_xlsx.hidden-and-empty-cells	الخلايا المخفية والفارغة
+_xlsx.consolidation-complete	اكتمل الدمج.
+_xlsx.no-ranges-have-been-added	(لم تتم إضافة أي نطاقات)
+_xlsx.enter-a-name-for-the-view	أدخل اسمًا للعرض.
+_xlsx.include-print-settings	• تضمين إعدادات الطباعة
+_xlsx.settings-to-include-in-view	الإعدادات المراد تضمينها في العرض
+_xlsx.failed-to-parse-the-formula	تعذّر تحليل الصيغة.
+_xlsx.enter-the-rotation-as-a-number	أدخل الدوران كرقم.
+_xlsx.select-a-data-cell-in-the-pivottable	حدّد خلية بيانات في PivotTable.
+_xlsx.show-values-as	إظهار القيم كـ
+_xlsx.show-subtotals-at-top-of-group	إظهار المجاميع الفرعية أعلى المجموعة
+_xlsx.starting-at	البدء من
+_xlsx.column-labels	تسميات الأعمدة
+_xlsx.autofit-column-widths-on-update	ملاءمة عرض الأعمدة تلقائيًا عند التحديث
+_xlsx.show-grand-totals-for-columns	إظهار الإجماليات الكلية للأعمدة
+_xlsx.header-code	الترويسة: {code}
+_xlsx.document-properties	خصائص المستند
+_xlsx.picture-n	الصورة {n}
+_xlsx.there-are-no-shapes-or-pictures	لا توجد أشكال أو صور.
+_xlsx.enter-a-valid-location-range	أدخل نطاق موقع صالحًا.
+_xlsx.line-color	لون الخط
+_xlsx.negative-points	النقاط السالبة
+_xlsx.date-axis	محور التاريخ
+_xlsx.clear-group	مسح المجموعة
+_xlsx.at-each-change-in	عند كل تغيير في
+_xlsx.page-break-between-groups	فاصل صفحة بين المجموعات
+_xlsx.clear-validation-circles	مسح دوائر التحقق
+_xlsx.unhide-window	إظهار النافذة
+_xlsx.enter-a-valid-extract-range-for-example-h1	أدخل نطاق استخراج صالحًا (مثلًا H1).
+_xlsx.criteria-range	نطاق المعايير
+_xlsx.n-arguments	{n} وسيطات
+_xlsx.enter-a-style-name	أدخل اسم نمط.
+_xlsx.new-cell-style	نمط خلية جديد
+_xlsx.marker	العلامة
+_xlsx.categories-in-reverse-order	الفئات بترتيب عكسي
+_xlsx.secondary-value-axis	محور القيم الثانوي
+_xlsx.series-overlap	تداخل السلاسل
+_xlsx.vertical-border	حد عمودي
+_xlsx.function	الدالة
+_xlsx.use-labels-in	استخدام التسميات في
+_xlsx.a-view-with-this-name-already-exists	يوجد عرض بهذا الاسم بالفعل.
+_xlsx.include-hidden-rows-columns-and-filter-settings	• تضمين الصفوف والأعمدة المخفية وإعدادات التصفية
+_xlsx.print-settings	إعدادات الطباعة
+_xlsx.enter-a-number-for-the-horizontal-position	أدخل رقمًا للموضع الأفقي.
+_xlsx.there-are-no-value-fields	لا توجد حقول قيم.
+_xlsx.calculation-type-show-values-as	نوع الحساب (إظهار القيم كـ)
+_xlsx.layout	التخطيط
+_xlsx.field	الحقل
+_xlsx.ending-at	الانتهاء عند
+_xlsx.pivottable-name	اسم PivotTable
+_xlsx.preserve-cell-formatting-on-update	الحفاظ على تنسيق الخلايا عند التحديث
+_xlsx.grand-total-caption	تعليق الإجمالي الكلي
+_xlsx.enter-a-title	أدخل عنوانًا.
+_xlsx.chart-n	المخطط {n}
+_xlsx.enter-a-number-in-the-first-cell	أدخل رقمًا في الخلية الأولى.
+_xlsx.the-data-range-and-the-destination-range-don-t-h	نطاق البيانات ونطاق الوجهة ليسا بالحجم نفسه.
+_xlsx.first-point	النقطة الأولى
+_xlsx.date-range	نطاق التاريخ
+_xlsx.sparklines	الخطوط المصغّرة
+_xlsx.use-function	استخدام الدالة
+_xlsx.summary-below-data	الملخص أسفل البيانات
+_xlsx.this-can-t-be-done-because-the-workbook-window-i	لا يمكن تنفيذ ذلك لأن نافذة المصنف محمية.
+_xlsx.the-workbook-is-hidden	المصنف مخفي.
+_xlsx.flash-fill-could-not-determine-values	تعذّر على التعبئة السريعة تحديد القيم. أدخل أمثلة في العمود وحاول مرة أخرى.
+_xlsx.enter-a-scenario-name	أدخل اسم سيناريو.
+_xlsx.specify-the-changing-cells	حدّد الخلايا المتغيّرة.
+_xlsx.specify-the-result-cells	حدّد خلايا النتائج.
+_xlsx.scenarios-colon	السيناريوهات:
+_xlsx.no-scenarios-defined	(لم يتم تعريف أي سيناريوهات)
+_xlsx.changing-cells-colon	الخلايا المتغيّرة:
+_xlsx.comment-colon	التعليق:
+_xlsx.edit-ellipsis	تحرير…
+_xlsx.merge-ellipsis	دمج…
+_xlsx.summary-ellipsis	ملخص…
+_xlsx.scenario-name-colon	اسم السيناريو:
+_xlsx.load-values	تحميل القيم
+_xlsx.values-for-each-changing-cell-colon	القيم لكل خلية متغيّرة:
+_xlsx.scenario-summary-report	ملخص السيناريو
+_xlsx.result-cells-colon	خلايا النتائج (مفصولة بفواصل أو نطاق)
+_xlsx.merge-scenarios	دمج السيناريوهات
+_xlsx.select-the-sheet-to-copy-scenarios-from	حدّد الورقة لنسخ السيناريوهات منها
+_xlsx.no-other-sheets	(لا توجد أوراق أخرى)
+_xlsx.scenario-manager	مدير السيناريوهات
+xlsx.format-pane.custom	مخصص
+xlsx.format-pane.border-inside	داخلي
+xlsx.format-pane.border-hint	انقر على خط في العينة لإضافته أو إزالته. اختر نمط الخط ولونه أعلاه.
+xlsx.toolbar.function-item	{name} ({label})
+xlsx.currency.jpy	¥ ياباني
+xlsx.currency.usd	$ الإنجليزية (الولايات المتحدة)
+xlsx.currency.gbp	£ الإنجليزية (المملكة المتحدة)
+xlsx.currency.eur	€ اليورو (€ 123)
+xlsx.currency.cny	¥ الصينية (جمهورية الصين الشعبية)
+xlsx.currency.chf	CHF فرنك سويسري
+xlsx.currency.more	المزيد من تنسيقات المحاسبة…
+xlsx.analysis.out.column	العمود
+xlsx.analysis.out.row	الصف
+xlsx.analysis.out.x-variable	المتغيّر X
+xlsx.analysis.out.mean	المتوسط
+xlsx.analysis.out.standard-error	الخطأ المعياري
+xlsx.analysis.out.median	الوسيط
+xlsx.analysis.out.mode	المنوال
+xlsx.analysis.out.standard-deviation	الانحراف المعياري
+xlsx.analysis.out.sample-variance	تباين العينة
+xlsx.analysis.out.kurtosis	التفرطح
+xlsx.analysis.out.skewness	الالتواء
+xlsx.analysis.out.range	المدى
+xlsx.analysis.out.minimum	الحد الأدنى
+xlsx.analysis.out.maximum	الحد الأقصى
+xlsx.analysis.out.sum	المجموع
+xlsx.analysis.out.count	العدد
+xlsx.analysis.out.largest	الأكبر
+xlsx.analysis.out.smallest	الأصغر
+xlsx.analysis.out.confidence-level	مستوى الثقة
+xlsx.analysis.out.point	النقطة
+xlsx.analysis.out.rank	الترتيب
+xlsx.analysis.out.percent	النسبة المئوية
+xlsx.analysis.out.bin	الفئة
+xlsx.analysis.out.frequency	التكرار
+xlsx.analysis.out.more	المزيد
+xlsx.analysis.out.cumulative	النسبة المئوية التراكمية
+xlsx.analysis.out.summary-output	مخرجات الملخص
+xlsx.analysis.out.regression-statistics	إحصاءات الانحدار
+xlsx.analysis.out.multiple-r	R المتعدد
+xlsx.analysis.out.r-square	مربع R
+xlsx.analysis.out.adjusted-r-square	مربع R المعدَّل
+xlsx.analysis.out.observations	الملاحظات
+xlsx.analysis.out.anova	ANOVA
+xlsx.analysis.out.df	درجات الحرية
+xlsx.analysis.out.ss	مجموع المربعات
+xlsx.analysis.out.ms	متوسط المربعات
+xlsx.analysis.out.f	F
+xlsx.analysis.out.significance-f	قيمة الدلالة F
+xlsx.analysis.out.regression	الانحدار
+xlsx.analysis.out.residual	البواقي
+xlsx.analysis.out.total	الإجمالي
+xlsx.analysis.out.coefficients	المعاملات
+xlsx.analysis.out.t-stat	إحصاءة t
+xlsx.analysis.out.p-value	القيمة الاحتمالية (P)
+xlsx.analysis.out.lower	الحد الأدنى
+xlsx.analysis.out.upper	الحد الأعلى
+xlsx.analysis.out.intercept	الجزء المقطوع
+xlsx.analysis.out.residual-output	مخرجات البواقي
+xlsx.analysis.out.observation	الملاحظة
+xlsx.analysis.out.predicted-y	Y المتوقَّع
+xlsx.analysis.out.residuals	البواقي
+xlsx.analysis.out.standard-residuals	البواقي المعيارية
+xlsx.analysis.out.t-paired	اختبار t: عينتان مقترنتان للمتوسطات
+xlsx.analysis.out.t-equal	اختبار t: عينتان بتباينات متساوية مفترضة
+xlsx.analysis.out.t-unequal	اختبار t: عينتان بتباينات غير متساوية مفترضة
+xlsx.analysis.out.z-test	اختبار z: عينتان للمتوسطات
+xlsx.analysis.out.f-test	اختبار F: عينتان للتباينات
+xlsx.analysis.out.variable-1	المتغيّر 1
+xlsx.analysis.out.variable-2	المتغيّر 2
+xlsx.analysis.out.variance	التباين
+xlsx.analysis.out.pearson	ارتباط بيرسون
+xlsx.analysis.out.pooled-variance	التباين المجمّع
+xlsx.analysis.out.hypothesized-diff	فرق المتوسطات المفترض
+xlsx.analysis.out.p-t-one	P(T<=t) ذو الطرف الواحد
+xlsx.analysis.out.t-crit-one	t الحرج ذو الطرف الواحد
+xlsx.analysis.out.p-t-two	P(T<=t) ذو الطرفين
+xlsx.analysis.out.t-crit-two	t الحرج ذو الطرفين
+xlsx.analysis.out.known-variance	التباين المعروف
+xlsx.analysis.out.z	z
+xlsx.analysis.out.p-z-one	P(Z<=z) ذو الطرف الواحد
+xlsx.analysis.out.z-crit-one	z الحرج ذو الطرف الواحد
+xlsx.analysis.out.p-z-two	P(Z<=z) ذو الطرفين
+xlsx.analysis.out.z-crit-two	z الحرج ذو الطرفين
+xlsx.analysis.out.p-f-one	P(F<=f) ذو الطرف الواحد
+xlsx.analysis.out.f-crit-one	F الحرج ذو الطرف الواحد
+xlsx.analysis.out.anova-single	ANOVA: عامل واحد
+xlsx.analysis.out.anova-two-without	ANOVA: عاملان بدون تكرار
+xlsx.analysis.out.anova-two-with	ANOVA: عاملان مع التكرار
+xlsx.analysis.out.summary	الملخص
+xlsx.analysis.out.groups	المجموعات
+xlsx.analysis.out.sample-count	العدد
+xlsx.analysis.out.average	المتوسط
+xlsx.analysis.out.source	مصدر التباين
+xlsx.analysis.out.between	بين المجموعات
+xlsx.analysis.out.within	داخل المجموعات
+xlsx.analysis.out.f-crit	F الحرج
+xlsx.analysis.out.rows	الصفوف
+xlsx.analysis.out.columns	الأعمدة
+xlsx.analysis.out.error	الخطأ
+xlsx.analysis.out.sample	العينة
+xlsx.analysis.out.interaction	التفاعل
+xlsx.analysis.out.within-error	داخل
+xlsx.data-analysis	تحليل البيانات…
+xlsx.analysis.title	تحليل البيانات
+xlsx.analysis.tool.anova-single	ANOVA: عامل واحد
+xlsx.analysis.tool.anova-two-with	ANOVA: عاملان مع التكرار
+xlsx.analysis.tool.anova-two-without	ANOVA: عاملان بدون تكرار
+xlsx.analysis.tool.correlation	الارتباط
+xlsx.analysis.tool.covariance	التغاير
+xlsx.analysis.tool.descriptive	الإحصاء الوصفي
+xlsx.analysis.tool.exponential-smoothing	التمهيد الأسي
+xlsx.analysis.tool.f-test	اختبار F: عينتان للتباينات
+xlsx.analysis.tool.fourier	تحليل فورييه
+xlsx.analysis.tool.histogram	المدرّج التكراري
+xlsx.analysis.tool.moving-average	المتوسط المتحرك
+xlsx.analysis.tool.random	توليد الأرقام العشوائية
+xlsx.analysis.tool.rank	الترتيب والمئين
+xlsx.analysis.tool.regression	الانحدار
+xlsx.analysis.tool.sampling	أخذ العينات
+xlsx.analysis.tool.t-paired	اختبار t: عينتان مقترنتان للمتوسطات
+xlsx.analysis.tool.t-equal	اختبار t: عينتان بتباينات متساوية مفترضة
+xlsx.analysis.tool.t-unequal	اختبار t: عينتان بتباينات غير متساوية مفترضة
+xlsx.analysis.tool.z-test	اختبار z: عينتان للمتوسطات
+xlsx.analysis.dist.uniform	منتظم
+xlsx.analysis.dist.normal	طبيعي
+xlsx.analysis.dist.bernoulli	برنولي
+xlsx.analysis.dist.binomial	ثنائي الحد
+xlsx.analysis.dist.poisson	بواسون
+xlsx.analysis.dist.patterned	بنمط
+xlsx.analysis.dist.discrete	منفصل
+xlsx.analysis.field.tool	أداة التحليل
+xlsx.analysis.field.input	نطاق الإدخال
+xlsx.analysis.field.input-y	نطاق الإدخال Y
+xlsx.analysis.field.input-x	نطاق الإدخال X
+xlsx.analysis.field.variable-1	نطاق المتغيّر 1
+xlsx.analysis.field.variable-2	نطاق المتغيّر 2
+xlsx.analysis.field.bins	نطاق الفئات (اختياري)
+xlsx.analysis.field.discrete-range	نطاق القيم والاحتمالات
+xlsx.analysis.field.grouped-by	مجمّعة حسب
+xlsx.analysis.field.labels	التسميات في الصف الأول (والعمود الأول)
+xlsx.analysis.field.alpha	ألفا
+xlsx.analysis.field.rows-per-sample	الصفوف لكل عينة
+xlsx.analysis.field.confidence-level	مستوى الثقة
+xlsx.analysis.field.kth-largest	الأكبر رقم k (فارغ: لا شيء)
+xlsx.analysis.field.kth-smallest	الأصغر رقم k (فارغ: لا شيء)
+xlsx.analysis.field.hypothesized-diff	فرق المتوسطات المفترض
+xlsx.analysis.field.variance-1	تباين المتغيّر 1 (معروف)
+xlsx.analysis.field.variance-2	تباين المتغيّر 2 (معروف)
+xlsx.analysis.field.interval	الفترة
+xlsx.analysis.field.damping	معامل التخميد
+xlsx.analysis.field.period	الدورة (فارغ: عشوائي)
+xlsx.analysis.field.random-count	عدد العينات العشوائية
+xlsx.analysis.field.variables	عدد المتغيّرات
+xlsx.analysis.field.count	عدد الأرقام العشوائية
+xlsx.analysis.field.seed	بذرة العشوائية (فارغ: أي قيمة)
+xlsx.analysis.field.distribution	التوزيع
+xlsx.analysis.field.between	بين
+xlsx.analysis.field.and	و
+xlsx.analysis.field.mean	المتوسط
+xlsx.analysis.field.standard-deviation	الانحراف المعياري
+xlsx.analysis.field.p-value	القيمة الاحتمالية p
+xlsx.analysis.field.trials	عدد المحاولات
+xlsx.analysis.field.lambda	لامدا
+xlsx.analysis.field.from	من
+xlsx.analysis.field.to	إلى
+xlsx.analysis.field.step	الخطوة
+xlsx.analysis.field.repeat-each	تكرار كل رقم
+xlsx.analysis.field.repeat-sequence	تكرار التسلسل
+xlsx.analysis.field.output	نطاق الإخراج (الخلية العلوية اليسرى)
+xlsx.analysis.flag.pareto	باريتو (مدرّج مرتب)
+xlsx.analysis.flag.cumulative	النسبة المئوية التراكمية
+xlsx.analysis.flag.constant-zero	الثابت يساوي صفرًا
+xlsx.analysis.flag.residuals	البواقي
+xlsx.analysis.flag.standard-residuals	البواقي المعيارية
+xlsx.analysis.flag.standard-errors	الأخطاء المعيارية
+xlsx.analysis.flag.inverse	التحويل العكسي
+xlsx.analysis.flag.chart-output	مخرجات المخطط
+xlsx.analysis.message.bad-range	أدخل نطاق خلايا مثل A1:C10 (وليس "{text}").
+xlsx.analysis.message.no-sheet	لا توجد ورقة باسم "{name}".
+xlsx.analysis.message.no-data	لا توجد بيانات لتحليلها.
+xlsx.analysis.message.bad-number	أدخل رقمًا لـ "{name}".
+xlsx.analysis.message.regression	تعذّر حساب الانحدار (عدد الصفوف قليل جدًا، أو أن المتغيّرات X تعتمد على بعضها).
+xlsx.analysis.message.paired-size	يحتاج الاختبار المقترن إلى أن يكون لنطاقيه العدد نفسه من القيم.
+xlsx.analysis.message.anova-blank	يحتوي نطاق الإدخال على خلية فارغة أو غير رقمية.
+xlsx.analysis.message.anova-size	يحتاج نطاق الإدخال إلى صفين عاملين وعمودين عاملين على الأقل من البيانات.
+xlsx.analysis.message.rows-per-sample	يجب أن يقسم عدد الصفوف لكل عينة صفوف البيانات بالتساوي.
+xlsx.analysis.message.interval	أدخل عددًا صحيحًا يساوي 1 أو أكبر للفترة.
+xlsx.analysis.message.damping	يجب أن يكون معامل التخميد بين 0 و1.
+xlsx.analysis.message.sampling	أدخل إما الدورة أو عدد العينات العشوائية، وليس كليهما.
+xlsx.analysis.message.random-size	أدخل من 1 إلى 256 متغيّرًا ومن 1 إلى 100,000 رقم.
+xlsx.analysis.message.random-parameters	معاملات التوزيع غير صالحة.
+xlsx.analysis.message.discrete	يحتاج التوزيع المنفصل إلى القيم في العمود الأول والاحتمالات في العمود الثاني.
+xlsx.analysis.message.fourier-blank	يجب أن تكون مدخلات فورييه أرقامًا فقط.
+xlsx.analysis.message.fourier-size	يجب أن يكون عدد القيم قوة للعدد 2 حتى 4096.
+xlsx.analysis.message.done	تمت كتابة التحليل في {range}.
+xlsx.autocorrect	خيارات التصحيح التلقائي…
+xlsx.autocorrect.title	التصحيح التلقائي
+xlsx.autocorrect.two-initials	تصحيح حرفين كبيرين في بداية الكلمة
+xlsx.autocorrect.sentences	جعل الحرف الأول من الجمل كبيرًا
+xlsx.autocorrect.days	جعل أسماء الأيام تبدأ بحرف كبير
+xlsx.autocorrect.caps-lock	تصحيح الاستخدام العرضي لمفتاح Caps Lock
+xlsx.autocorrect.replace	استبدال النص أثناء الكتابة
+xlsx.autocorrect.as-you-type	استخدام التصحيح التلقائي أثناء الكتابة
+xlsx.autocorrect.spell-as-you-type	تمييز الكلمات الخاطئة إملائيًا أثناء الكتابة
+xlsx.autocorrect.replace-box	استبدال
+xlsx.autocorrect.with-box	بـ
+xlsx.solver	أداة الحل…
+xlsx.solver.title	معلمات أداة الحل
+xlsx.solver.objective	تعيين الهدف
+xlsx.solver.goal-max	الحد الأقصى
+xlsx.solver.goal-min	الحد الأدنى
+xlsx.solver.goal-value	قيمة محددة
+xlsx.solver.variables	بتغيير خلايا المتغيّرات
+xlsx.solver.constraints	مع مراعاة القيود
+xlsx.solver.cell-reference	مرجع الخلية
+xlsx.solver.constraint-value	القيد (رقم أو خلية)
+xlsx.solver.add	إضافة
+xlsx.solver.change	تغيير
+xlsx.solver.delete	حذف
+xlsx.solver.non-negative	جعل المتغيّرات غير المقيّدة غير سالبة
+xlsx.solver.method	اختر طريقة الحل
+xlsx.solver.precision	دقة القيد
+xlsx.solver.convergence	التقارب
+xlsx.solver.integer-tolerance	الأمثلية للأعداد الصحيحة
+xlsx.solver.max-iterations	الحد الأقصى للتكرارات (فارغ: لا شيء)
+xlsx.solver.max-time	الحد الأقصى للوقت (فارغ: لا شيء)
+xlsx.solver.max-time-unit	ث
+xlsx.solver.solve	حل
+xlsx.solver.keep	الاحتفاظ بحل أداة الحل
+xlsx.solver.restore	استعادة القيم الأصلية
+xlsx.solver.answer-report	تقرير الإجابة
+xlsx.solver.sensitivity-report	تقرير الحساسية
+xlsx.solver.limits-report	تقرير الحدود
+xlsx.solver.bad-objective	يجب أن يكون "تعيين الهدف" خلية واحدة.
+xlsx.solver.bad-variables	أدخل خلايا المتغيّرات، مثل $B$1:$B$3.
+xlsx.solver.bad-constraint	يحتاج القيد إلى مرجع خلية، وإلى رقم أو خلية لـ <= و= و>=.
+xlsx.solver.bad-number	أدخل رقمًا في الخيارات.
+xlsx.solver.rel.le	<=
+xlsx.solver.rel.eq	=
+xlsx.solver.rel.ge	>=
+xlsx.solver.rel.int	عدد صحيح
+xlsx.solver.rel.bin	ثنائي
+xlsx.solver.rel.dif	مختلف
+xlsx.solver.method.grg	GRG غير الخطي
+xlsx.solver.method.simplex	البرمجة الخطية بالسمبلكس
+xlsx.solver.method.evolutionary	تطوري
+xlsx.solver.status.optimal	وجدت أداة الحل حلًا. تحققت جميع القيود وشروط الأمثلية.
+xlsx.solver.status.converged	تقاربت أداة الحل إلى الحل الحالي. تحققت جميع القيود.
+xlsx.solver.status.infeasible	لم تتمكن أداة الحل من إيجاد حل ممكن.
+xlsx.solver.status.unbounded	قيم خلية "تعيين الهدف" لا تتقارب.
+xlsx.solver.status.iteration-limit	تم الوصول إلى الحد الأقصى لعدد التكرارات. تحققت جميع القيود، لكن قد لا يكون الحل أمثل.
+xlsx.solver.status.stopped	توقفت أداة الحل عند الحد الزمني. تحققت جميع القيود.
+xlsx.solver.status.not-linear	شروط الخطية التي يتطلبها حل البرمجة الخطية هذا غير متحققة.
+xlsx.solver.status.missing-bounds	تتطلب الطريقة التطورية حدودًا عليا ودنيا لجميع خلايا المتغيّرات.
+xlsx.solver.status.bad-model	تعذّر تقييم النموذج: إحدى الخلايا التي يستخدمها ليست رقمًا.
+xlsx.solver.report.title	تقرير الإجابة
+xlsx.solver.report.worksheet	ورقة العمل: {sheet}
+xlsx.solver.report.goal-value	القيمة {value}
+xlsx.solver.report.objective-cell	الخلية الهدف ({goal})
+xlsx.solver.report.variable-cells	خلايا المتغيرات
+xlsx.solver.report.constraints	القيود
+xlsx.solver.report.cell	الخلية
+xlsx.solver.report.name	الاسم
+xlsx.solver.report.original	القيمة الأصلية
+xlsx.solver.report.final	القيمة النهائية
+xlsx.solver.report.integer	عدد صحيح
+xlsx.solver.report.cell-value	قيمة الخلية
+xlsx.solver.report.formula	الصيغة
+xlsx.solver.report.status	الحالة
+xlsx.solver.report.slack	الفائض
+xlsx.solver.report.binding	ملزِم
+xlsx.solver.report.not-binding	غير ملزِم
+xlsx.solver.report.continuous	متصل
+xlsx.solver.report.reduced-cost	التكلفة المخفضة
+xlsx.solver.report.objective-coefficient	معامل الهدف
+xlsx.solver.report.allowable-increase	الزيادة المسموحة
+xlsx.solver.report.allowable-decrease	النقصان المسموح
+xlsx.solver.report.shadow-price	سعر الظل
+xlsx.solver.report.constraint-rhs	الطرف الأيمن للقيد
+xlsx.solver.report.value	القيمة
+xlsx.solver.report.lower-limit	الحد الأدنى
+xlsx.solver.report.upper-limit	الحد الأعلى
+xlsx.solver.report.objective-result	نتيجة الهدف
+xlsx.forecast-sheet	ورقة التنبؤ…
+xlsx.forecast.title	ورقة التنبؤ
+xlsx.forecast.field.timeline	نطاق الجدول الزمني
+xlsx.forecast.field.values	نطاق القيم
+xlsx.forecast.field.end	نهاية التنبؤ
+xlsx.forecast.field.confidence	فترة الثقة
+xlsx.forecast.field.chart	نوع المخطط
+xlsx.forecast.chart-line	خطي
+xlsx.forecast.chart-column	أعمدة
+xlsx.forecast.field.statistics	تضمين إحصاءات التنبؤ
+xlsx.forecast.create	إنشاء
+xlsx.forecast.sheet-name	التنبؤ
+xlsx.forecast.timeline	الجدول الزمني
+xlsx.forecast.values	القيم
+xlsx.forecast.forecast	التنبؤ
+xlsx.forecast.lower	حد الثقة الأدنى
+xlsx.forecast.upper	حد الثقة الأعلى
+xlsx.forecast.statistics	إحصاءات التنبؤ
+xlsx.forecast.slope	الميل
+xlsx.forecast.intercept	الثابت
+xlsx.forecast.r-squared	مربع R
+xlsx.forecast.standard-error	الخطأ المعياري
+xlsx.forecast.confidence-level	مستوى الثقة
+xlsx.forecast.message.sizes	يحتوي الجدول الزمني والقيم على أعداد مختلفة من الخلايا.
+xlsx.forecast.message.not-numbers	يجب أن يكون الجدول الزمني والقيم أرقامًا (تواريخ) بدون خلايا فارغة أو نص.
+xlsx.forecast.message.end	أدخل تاريخًا أو رقمًا لنهاية التنبؤ.
+xlsx.forecast.message.done	تم إنشاء الورقة "{name}".
+xlsx.forecast.error.too-few	مطلوب 3 نقاط بيانات على الأقل.
+xlsx.forecast.error.not-ascending	يجب أن يكون الجدول الزمني بترتيب تصاعدي.
+xlsx.forecast.error.irregular	خطوات الجدول الزمني غير ثابتة (يلزم أرقام بخطوات متساوية، أو تواريخ في اليوم نفسه من كل شهر أو سنة).
+xlsx.forecast.error.end-too-early	يجب أن تكون نهاية التنبؤ بعد آخر نقطة بيانات.
+xlsx.forecast.error.confidence	يجب أن تكون فترة الثقة أكبر من 0 وأقل من 100.
+xlsx.forecast.error.too-long	التنبؤ طويل جدًا (حتى 5000 نقطة).
+xlsx.forecast.field.start	بداية التنبؤ
+xlsx.forecast.field.seasonality	الموسمية
+xlsx.forecast.seasonality-auto	الكشف تلقائيًا
+xlsx.forecast.seasonality-manual	التعيين يدويًا
+xlsx.forecast.field.data-completion	ملء النقاط المفقودة باستخدام
+xlsx.forecast.completion-interpolate	الاستيفاء
+xlsx.forecast.completion-zero	أصفار
+xlsx.forecast.field.aggregation	تجميع التكرارات باستخدام
+xlsx.forecast.agg-average	المتوسط
+xlsx.forecast.agg-count	العدد
+xlsx.forecast.agg-counta	عدد غير الفارغ
+xlsx.forecast.agg-max	الأكبر
+xlsx.forecast.agg-median	الوسيط
+xlsx.forecast.agg-min	الأصغر
+xlsx.forecast.agg-sum	المجموع
+xlsx.forecast.message.start	أدخل تاريخًا أو رقمًا لبداية التنبؤ.
+xlsx.forecast.error.seasonality	أدخل عددًا صحيحًا 0 أو أكبر للموسمية.
+xlsx.forecast.error.start-after-end	يجب أن تكون بداية التنبؤ قبل نهايته.
+xlsx.forecast.error.start-too-late	يجب أن تكون بداية التنبؤ عند آخر نقطة بيانات أو قبلها.
+xlsx.forecast.error.start-too-early	يجب أن تكون بداية التنبؤ عند أول نقطة بيانات أو بعدها.
+xlsx.error-options	خيارات التحقق من الأخطاء…
+xlsx.error-options.title	التحقق من الأخطاء
+xlsx.error-options.background	تمكين التحقق من الأخطاء في الخلفية
+xlsx.error-options.number-as-text	أرقام منسّقة كنص أو تسبقها علامة اقتباس
+xlsx.error-options.eval-error	خلايا تحتوي على صيغ تُنتج خطأ
+xlsx.error-options.inconsistent-formula	صيغ غير متسقة مع صيغ أخرى في المنطقة
+xlsx.error-options.two-digit-year	خلايا تحتوي على سنوات مكتوبة برقمين
+xlsx.error-options.unlocked-formula	خلايا غير مقفلة تحتوي على صيغ
+xlsx.error-options.empty-cell-reference	صيغ تشير إلى خلايا فارغة
+xlsx.error-options.formula-range	صيغ تُغفل خلايا في منطقة
+xlsx.error-options.calculated-column	صيغة عمود محسوب غير متسقة في الجداول
+xlsx.error-options.list-data-validation	خلايا تحتوي على بيانات غير صالحة في الجداول أو القوائم
+xlsx.error-options.reset-ignored	إعادة تعيين الأخطاء المتجاهلة
+xlsx.error.number-as-text	الرقم في هذه الخلية منسّق كنص أو تسبقه علامة اقتباس.
+xlsx.error.eval-error	الصيغة في هذه الخلية تُنتج خطأ.
+xlsx.error.inconsistent-formula	هذه الصيغة غير متسقة مع الصيغ المجاورة لها.
+xlsx.error.two-digit-year	تحتوي هذه الخلية على سنة مكتوبة برقمين.
+xlsx.error.unlocked-formula	تحتوي هذه الخلية على صيغة وهي غير مقفلة.
+xlsx.error.empty-cell-reference	تشير هذه الصيغة إلى خلية فارغة.
+xlsx.error.formula-range	تُغفل هذه الصيغة خلايا مجاورة.
+xlsx.error.calculated-column	هذه الصيغة غير متسقة مع الصيغ الأخرى في هذا العمود.
+xlsx.error.list-data-validation	لا تتطابق القيمة في هذه الخلية مع قيود التحقق من صحة البيانات.
+xlsx.error-restore-column	استعادة صيغة العمود المحسوب
+xlsx.external.file-not-found	لم يُعثر على المصنف "{name}" بجوار هذا المصنف.
+xlsx.export-without-macros	تصدير بدون ماكرو…
+xlsx.ink	رسم…
+xlsx.ink.title	رسم
+xlsx.ink.pen	قلم
+xlsx.ink.pencil	قلم رصاص
+xlsx.ink.highlighter	قلم تمييز
+xlsx.ink.eraser	ممحاة
+xlsx.ink.lasso	تحديد حر
+xlsx.ink.select	تحديد
+xlsx.ink.off	إيقاف
+xlsx.ink.color	اللون
+xlsx.ink.effects	التأثيرات
+xlsx.ink.effect.rainbow	قوس قزح
+xlsx.ink.effect.galaxy	مجرّة
+xlsx.ink.effect.lava	حمم
+xlsx.ink.effect.ocean	محيط
+xlsx.ink.effect.rose-gold	ذهبي وردي
+xlsx.ink.effect.gold	ذهبي
+xlsx.ink.effect.silver	فضي
+xlsx.ink.effect.bronze	برونزي
+xlsx.ink.width	السُّمك
+xlsx.ink.width-pt	{pt} نقطة
+xlsx.ink.mouse	الرسم بالفأرة (إيقاف: القلم أو اللمس فقط)
+xlsx.ink.to-shape	تحويل الحبر إلى شكل
+xlsx.ink.name	حبر {n}
+xlsx.ink.message.no-ink	حدّد خط حبر أولًا.
+xlsx.ink.message.not-recognized	لا يبدو الخط كخط مستقيم أو مستطيل أو بيضاوي أو مثلث.
+xlsx.ink.message.converted	تم تحويل الحبر إلى شكل.
+xlsx.insert-slicer	أداة تقسيم…
+xlsx.slicer-insert.title	إدراج أدوات التقسيم
+xlsx.slicer-insert.select-table	حدّد أولًا خلية في جدول أو جدول محوري.
+xlsx.slicer-insert.choose	حدّد حقلًا واحدًا على الأقل.
+xlsx.slicer-insert.choose-fields	الحقول التي ستُنشأ لها أدوات تقسيم
+xlsx.slicer-insert.cache-prefix	أداة التقطيع_
+xlsx.slicer-settings	إعدادات أداة التقسيم…
+xlsx.slicer-settings.title	إعدادات أداة التقسيم
+xlsx.slicer-settings.select	حدّد أداة تقسيم أولًا.
+xlsx.slicer-settings.caption	تسمية الترويسة
+xlsx.slicer-settings.show-caption	عرض الترويسة
+xlsx.slicer-settings.columns	عدد الأعمدة
+xlsx.slicer-settings.height	ارتفاع الزر
+xlsx.slicer-settings.connections	اتصالات التقرير: الجداول المحورية التي تصفّيها الأداة
+xlsx.slicer-settings.bad-number	الأعمدة: عدد صحيح من 1 إلى 20؛ الارتفاع: من 5 إلى 200 نقطة.
+xlsx.slicer-settings.connect-one	اربط جدولًا محوريًا واحدًا على الأقل.
+xlsx.links-banner.text	تحذير أمني: يرتبط هذا المصنف بـ {count} مصنف آخر. القيم هي آخر قيم محفوظة.
+xlsx.links-banner.update	تحديث القيم
+xlsx.links-banner.edit	تحرير الروابط...
+xlsx.links-banner.close	تجاهل
+xlsx.links-banner.updated	تم تحديث قيم {count} رابط.
+xlsx.links-banner.partly	تم تحديث {count} رابط. الملفات غير الموجودة: {missing}
+xlsx.query-from-table	من جدول/نطاق…
+xlsx.query-from-sqlite	من ملف SQLite
+query.sqlite-tables	اختر جدول SQLite
+query.sqlite-no-tables	لا توجد جداول في ملف SQLite لاستيرادها
+xlsx.query-from-avro	من ملف Avro
+xlsx.query-from-arrow-ipc	من ملف Arrow IPC
+xlsx.query-from-json-lines	من ملف JSON Lines
+xlsx.query-from-parquet	من ملف Parquet
+xlsx.query-blank	استعلام فارغ…
+xlsx.queries	الاستعلامات والاتصالات
+query.no-data	حدّد خلية تحتوي على بيانات.
+query.default-name	استعلام
+query.step-failed	خطأ في الخطوة {step}: {error}
+query.fill-in	املأ "{field}".
+query.loaded	تم تحميل نتيجة الاستعلام.
+query.none	لا توجد استعلامات في هذا المصنف.
+query.summary	المصدر: {source}   الخطوات: {steps}
+query.edit	تحرير
+query.refresh	تحديث
+query.delete	حذف
+query.deleted	تم حذف الاستعلام {name}. الورقة التي تم تحميلها تبقى.
+query.refresh-failed	تعذّر تحديث {name}: {error}
+query.refreshed	تم تحديث {name} ({rows} صفوف).
+query.queries-title	الاستعلامات والاتصالات
+query.editor-title	محرر الاستعلامات
+query.close-and-load	إغلاق وتحميل
+query.cancel	إلغاء
+query.advanced-editor	المحرر المتقدم
+query.manage-parameters	إدارة المعلمات
+query.parameters-note	اكتب اسم معلمة بين أقواس مجعدة في نص مرشح أو استبدال لاستخدام قيمتها.
+query.code-apply	تطبيق
+query.code-note	حرّر الشيفرة واضغط تطبيق لتغيير الخطوات. الدوال هي التي تكتبها شاشات الخطوات.
+query.code-error.syntax	تعذّرت قراءة الشيفرة: {detail}
+query.code-error.source	تعذّرت قراءة المصدر: {detail}
+query.code-error.function	لا يمكن استخدام هذه الدالة: {detail}
+query.code-error.arguments	تعذّرت قراءة وسائط {detail} (يجب أن يكون الأول اسم الخطوة السابقة).
+query.code-error.result	اكتب اسم الخطوة الأخيرة بعد "in": {detail}
+query.code-error.merge	يُكتب الدمج كخطوتين: Table.NestedJoin ثم Table.ExpandTableColumn لعمودها المتداخل (باسم الاستعلام المدموج، مع الأسماء الجديدة Query.Column): {detail}
+query.code-error.at-line	السطر {line}: {message}
+query.code-applied	تم تطبيق الشيفرة على الخطوات.
+query.code-source-failed	تعذّر تحميل بيانات المصدر: {error}
+query.set-parameter	تعيين
+query.applied-steps	الخطوات المطبّقة
+query.source	المصدر
+query.source-blank	استعلام فارغ
+query.ok	موافق
+query.hint	اختر عملية أعلاه. لاستخدام الأعمدة، حدّدها بحسب عناوينها أولًا.
+query.status	{columns} أعمدة، {rows} صفوف
+query.tab.home	الرئيسية
+query.tab.transform	تحويل
+query.tab.add	إضافة عمود
+query.tab.combine	دمج
+query.op.promote	استخدام الصف الأول كترويسات
+query.op.demote	استخدام الترويسات كصف أول
+query.op.change-type	تغيير النوع
+query.op.change-type-locale	تغيير النوع باستخدام اللغة والمنطقة
+query.op.select-columns	اختيار الأعمدة
+query.op.remove-columns	إزالة الأعمدة
+query.op.rename	إعادة تسمية العمود
+query.op.reorder	إعادة ترتيب الأعمدة
+query.op.filter	تصفية الصفوف
+query.op.keep-top	الاحتفاظ بالصفوف العليا
+query.op.keep-bottom	الاحتفاظ بالصفوف السفلى
+query.op.remove-top	إزالة الصفوف العليا
+query.op.remove-bottom	إزالة الصفوف السفلى
+query.op.remove-duplicates	إزالة التكرارات
+query.op.remove-blank-rows	إزالة الصفوف الفارغة
+query.op.remove-errors	إزالة الأخطاء
+query.op.replace-errors	استبدال الأخطاء
+query.op.sort	فرز
+query.op.split	تقسيم العمود
+query.op.merge-columns	دمج الأعمدة
+query.op.replace	استبدال القيم
+query.op.replace-null	استبدال القيم الفارغة
+query.op.fill-down	التعبئة للأسفل
+query.op.fill-up	التعبئة للأعلى
+query.op.transpose	تبديل الصفوف والأعمدة
+query.op.reverse	عكس ترتيب الصفوف
+query.op.trim	إزالة المسافات الزائدة
+query.op.upper	أحرف كبيرة
+query.op.lower	أحرف صغيرة
+query.op.pivot	تحويل العمود إلى محور
+query.op.unpivot	إلغاء المحور للأعمدة
+query.op.unpivot-other	إلغاء المحور للأعمدة الأخرى
+query.op.group-by	تجميع حسب
+query.op.merge	دمج الاستعلامات
+query.op.append	إلحاق الاستعلامات
+query.op.add-column	عمود مخصص
+query.op.add-conditional	عمود شرطي
+query.op.add-index	عمود الفهرس
+query.op.filter-date	مرشح التاريخ
+query.op.transform	تحويل
+query.op.alternate-rows	إزالة الصفوف المتبادلة
+query.op.keep-range	الاحتفاظ بنطاق من الصفوف
+query.op.duplicate-column	تكرار العمود
+query.op.filter-code	تصفية الصفوف (في الكود)
+query.op.split-code	تقسيم العمود (في الكود)
+query.op.missing-field	خطوة تعالج الأعمدة المفقودة
+query.op.group-local	التجميع حسب (الصفوف المجاورة)
+query.field.column	العمود
+query.field.columns	الأعمدة (مفصولة بفواصل)
+query.field.type	النوع
+query.field.culture	المنطقة
+query.field.from	الأسماء القديمة (مفصولة بفواصل)
+query.field.to	الأسماء الجديدة (مفصولة بفواصل، بالترتيب نفسه)
+query.field.comparison	الشرط
+query.field.value	القيمة
+query.field.count	عدد الصفوف
+query.field.with	الاستبدال بـ
+query.field.order	الترتيب
+query.field.column2	العمود الثاني
+query.field.order2	الترتيب الثاني
+query.field.by	التقسيم حسب
+query.field.separator	الفاصل
+query.field.new-name	اسم العمود الجديد
+query.field.find	القيمة المراد البحث عنها
+query.field.whole	مطابقة محتويات الخلية كاملة
+query.field.attribute	عمود أسماء الأعمدة الجديدة
+query.field.values	عمود القيم
+query.field.aggregate	التجميع
+query.field.attribute-name	اسم عمود السمة
+query.field.value-name	اسم عمود القيمة
+query.field.name1	اسم التجميع 1
+query.field.aggregate1	التجميع 1
+query.field.column1	عمود التجميع 1
+query.field.name2	اسم التجميع 2 (اختياري)
+query.field.aggregate2	التجميع 2
+query.field.right	الاستعلام أو الجدول المراد دمجه
+query.field.left-keys	أعمدة المفتاح في هذا الجدول
+query.field.right-keys	أعمدة المفتاح في الجدول الآخر
+query.field.join	نوع الدمج
+query.field.expand	الأعمدة المراد توسيعها
+query.field.other	الاستعلام أو الجدول المراد إلحاقه
+query.field.formula	الصيغة (مثلًا [الكمية] * [السعر])
+query.field.output	إذن
+query.field.comparison2	الشرط الثاني
+query.field.value2	القيمة الثانية
+query.field.output2	إذن (الثانية)
+query.field.otherwise	وإلا
+query.field.start	البداية
+query.field.step	الخطوة
+query.field.logic	طريقة ربط الشرطين
+query.field.when	الفترة
+query.field.unit	الوحدة
+query.field.function	الدالة
+query.field.offset	عدد الصفوف المراد الاحتفاظ بها من البداية
+query.field.skip	عدد الصفوف المراد حذفها (بالتكرار)
+query.field.take	عدد الصفوف المراد الاحتفاظ بها (بالتكرار)
+query.field.first-row	الصف الأول (1 هو الأعلى)
+query.field.parameter-name	اسم المعامل
+query.field.parameter-value	القيمة الحالية
+query.parquet-pick-files	تحديد كل ملفات Parquet لهذا الاستعلام
+query.parquet-file-count	تم تحديد {count} ملف Parquet
+query.parquet-columns	تحديد أعمدة Parquet
+query.parquet-unsupported	غير مدعوم
+query.parquet-select-column	حدّد عمودًا مدعومًا واحدًا على الأقل.
+query.type.any	أي
+query.type.text	نص
+query.type.whole	عدد صحيح
+query.type.decimal	رقم عشري
+query.type.date	تاريخ
+query.type.datetime	تاريخ/وقت
+query.type.time	وقت
+query.type.logical	صحيح/خطأ
+query.type.currency	رقم عشري ثابت (عملة)
+query.type.percentage	نسبة مئوية
+query.type.int32	عدد صحيح (32 بت)
+query.type.datetimezone	تاريخ/وقت/منطقة زمنية
+query.type.duration	المدة
+query.culture.invariant	افتراضي
+query.culture.en-us	الإنجليزية (الولايات المتحدة)
+query.culture.ja-jp	اليابانية (اليابان)
+query.culture.de-de	الألمانية (ألمانيا)
+query.culture.fr-fr	الفرنسية (فرنسا)
+query.cmp.equals	يساوي
+query.cmp.not-equals	لا يساوي
+query.cmp.greater	أكبر من
+query.cmp.greater-or-equal	أكبر من أو يساوي
+query.cmp.less	أصغر من
+query.cmp.less-or-equal	أصغر من أو يساوي
+query.cmp.contains	يحتوي على
+query.cmp.does-not-contain	لا يحتوي على
+query.cmp.begins-with	يبدأ بـ
+query.cmp.ends-with	ينتهي بـ
+query.cmp.is-null	فارغ
+query.cmp.is-not-null	ليس فارغًا
+query.cmp.does-not-begin-with	لا يبدأ بـ
+query.cmp.does-not-end-with	لا ينتهي بـ
+query.logic.and	و
+query.logic.or	أو
+query.when.previous	السابق
+query.when.current	الحالي (هذا)
+query.when.next	التالي
+query.when.year-to-date	من بداية السنة حتى الآن
+query.unit.day	يوم/أيام
+query.unit.week	أسبوع/أسابيع
+query.unit.month	شهر/أشهر
+query.unit.quarter	ربع/أرباع
+query.unit.year	سنة/سنوات
+query.split.positions	المواضع (تبدأ من 0، مفصولة بفواصل)
+query.fn.trim	قص المسافات
+query.fn.upper	أحرف كبيرة
+query.fn.lower	أحرف صغيرة
+query.fn.proper	جعل أول حرف من كل كلمة كبيرًا
+query.fn.clean	إزالة الأحرف الخاصة بالتحكم
+query.fn.length	الطول
+query.fn.round	تقريب (القيمة: المنازل العشرية)
+query.fn.round-up	تقريب لأعلى
+query.fn.round-down	تقريب لأسفل
+query.fn.abs	القيمة المطلقة
+query.fn.sqrt	الجذر التربيعي
+query.fn.year	السنة
+query.fn.month	الشهر
+query.fn.day	اليوم
+query.fn.prefix	إضافة بادئة (القيمة: النص)
+query.fn.suffix	إضافة لاحقة (القيمة: النص)
+query.agg.sum	المجموع
+query.agg.average	المتوسط
+query.agg.min	الحد الأدنى
+query.agg.max	الحد الأقصى
+query.agg.count	عدّ الصفوف
+query.agg.distinct	عدّ القيم المميزة
+query.agg.median	الوسيط
+query.agg.first	بدون تجميع (القيمة الأولى)
+query.join.left	خارجي أيسر
+query.join.right	خارجي أيمن
+query.join.full	خارجي كامل
+query.join.inner	داخلي (الصفوف المتطابقة فقط)
+query.join.left-anti	عكسي أيسر (الصفوف الموجودة في الأول فقط)
+query.join.right-anti	عكسي أيمن (الصفوف الموجودة في الثاني فقط)
+query.order.ascending	تصاعدي
+query.order.descending	تنازلي
+query.split.delimiter	الفاصل
+query.split.length	عدد الأحرف
+cells.insert-title	إدراج
+cells.delete-title	حذف
+cells.insert-menu	إدراج…
+cells.delete-menu	حذف…
+xlsx.forecast.alpha	ألفا
+xlsx.forecast.beta	بيتا
+xlsx.forecast.gamma	جاما
+xlsx.forecast.mase	MASE
+xlsx.forecast.smape	SMAPE
+xlsx.forecast.mae	MAE
+xlsx.forecast.rmse	RMSE
+import-text.fixed-on	عرض ثابت: مفعّل
+import-text.fixed-off	عرض ثابت: غير مفعّل
+import-text.breaks	مواضع الفصل (عدد الأحرف من البداية، مفصولة بفواصل؛ فارغ للتلقائي)
+import-text.to-this-sheet	التحميل إلى: هذه الورقة
+import-text.to-new-sheet	التحميل إلى: ورقة جديدة
+xlsx.export-xls	مصنف Excel 97-2003 (.xls، المصنف بأكمله)
+xls.left-out	تم الحفظ. لا يمكن للتنسيق القديم (.xls) احتواء هذه العناصر، لذلك تم استبعادها: {items}
+xls.item.drawings	{n} صورة أو مخطط أو شكل
+xls.item.other	{n} ملاحظة أو تنسيق شرطي أو تحقق صحة أو جدول
+xls.item.formulas	{n} صيغة محفوظة كقيمها
+xls.item.cells	{n} خلية خارج حدود الصفوف والأعمدة
+xls.separator	;
+xlsx.timeline.all-periods	كل الفترات
+xlsx.timeline.level.years	السنوات
+xlsx.timeline.level.quarters	الأرباع
+xlsx.timeline.level.months	الأشهر
+xlsx.timeline.level.days	الأيام
+xlsx.timeline.year	{y}
+xlsx.timeline.quarter	ر{n}
+xlsx.timeline.month	{n}
+xlsx.timeline.year-quarter	{y} ر{n}
+xlsx.timeline.year-month	{y}/{n}
+xlsx.timeline.date	{y}/{m}/{d}
+xlsx.timeline.range	{a} - {b}
+xlsx.insert-timeline	جدول زمني…
+xlsx.timeline-insert.title	إدراج جداول زمنية
+xlsx.timeline-insert.select-pivot	حدّد خلية في جدول محوري أو جدول أولًا.
+xlsx.timeline-insert.choose	حدّد حقلًا واحدًا على الأقل.
+xlsx.timeline-insert.choose-fields	الحقول المراد إنشاء جداول زمنية لها
+xlsx.timeline-insert.cache-prefix	الجدول الزمني_
+xlsx.pivot-insert-timeline	إدراج جدول زمني…
+xlsx.get-data	الحصول على البيانات
+xlsx.insert-cell-checkbox	مربع اختيار
+xlsx.insert-control	إدراج عنصر تحكم في النموذج
+xlsx.insert-control.button	زر
+xlsx.insert-control.checkbox	عنصر تحكم مربع الاختيار
+xlsx.insert-control.radio	زر خيار
+xlsx.insert-control.dropdown	مربع تحرير مع قائمة
+xlsx.insert-control.list	مربع القائمة
+xlsx.insert-control.spin	زر تدوير
+xlsx.insert-control.scroll	شريط تمرير
+xlsx.insert-control.groupbox	مربع مجموعة
+xlsx.insert-control.label	تسمية
+xlsx.control-properties	تنسيق عنصر التحكم…
+xlsx.control-properties.title	تنسيق عنصر التحكم
+xlsx.control-properties.select	حدّد عنصر تحكم في النموذج أولًا.
+xlsx.control-properties.text	نص التسمية
+xlsx.control-properties.link	ربط الخلية
+xlsx.control-properties.range	نطاق الإدخال
+xlsx.control-properties.min	الحد الأدنى للقيمة
+xlsx.control-properties.max	الحد الأقصى للقيمة
+xlsx.control-properties.step	التغيّر التزايدي
+xlsx.control-properties.page	تغيّر الصفحة
+xlsx.control-properties.three-d	تظليل ثلاثي الأبعاد
+xlsx.control-properties.font	عائلة الخط
+xlsx.control-properties.font-size	حجم الخط
+xlsx.control-properties.text-color	لون النص
+xlsx.design-mode	وضع التصميم
+xlsx.design-mode.enabled	وضع التصميم: مفعّل
+xlsx.design-mode.disabled	وضع التصميم: غير مفعّل
+xlsx.view-code	عرض الكود
+xlsx.view-code.no-code	لا يوجد كود ماكرو VBA مرتبط بهذه الورقة.
+xlsx.view-code.control-info	عنصر التحكم: {name} ({kind})
+xlsx.new-table-style	نمط جدول جديد…
+xlsx.new-table-style.title	نمط جدول جديد
+xlsx.new-table-style.select-table	حدّد خلية في جدول أولًا.
+xlsx.new-table-style.name	اسم نمط الجدول
+xlsx.xml-source	مصدر XML…
+xlsx.xml-source.title	مصدر XML
+xlsx.xml-source.maps-in-workbook	خرائط XML في هذا المصنف
+xlsx.xml-source.no-maps	لا توجد خرائط XML في هذا المصنف.
+xlsx.xml-map-properties	خصائص خريطة XML…
+xlsx.xml-map-properties.title	خصائص خريطة XML
+xlsx.xml-map-properties.name	الاسم
+xlsx.xml-map-properties.name-required	الرجاء إدخال اسم.
+xlsx.xml-map-properties.root-element	العنصر الجذر
+xlsx.xml-map-properties.schema	المخطط
+xlsx.xml-map-properties.validate	التحقق من البيانات مقابل المخطط عند التصدير
+xlsx.xml-map-properties.overwrite	استبدال البيانات الحالية بالبيانات الجديدة
+xlsx.3d-model	نموذج ثلاثي الأبعاد…
+xlsx.chart-ex.totals	تعيين كإجمالي (شلالي)
+xlsx.chart-ex.bins	الفئات (المدرّج التكراري)
+xlsx.chart-ex.bin-width	عرض الفئة
+xlsx.chart-ex.bin-count	عدد الفئات
+xlsx.chart-ex.underflow	فئة الحد الأدنى (القيم الأقل من أو تساوي)
+xlsx.chart-ex.overflow	فئة الحد الأعلى (القيم الأكبر من)
+xlsx.chart-ex.closed-right	تضمين الطرف الأيمن لكل فترة
+xlsx.chart-ex.apply	تطبيق الفئات
+xlsx.chart-ex.bins-hint	اترك العرض والعدد فارغين للحصول على فئات تلقائية.
+xlsx.chart-ex.box-whisker	إعدادات الصندوق والشوارب
+xlsx.chart-ex.box-mean-marker	إظهار علامات المتوسط
+xlsx.chart-ex.box-mean-line	إظهار خطوط المتوسط
+xlsx.chart-ex.box-outliers	إظهار نقاط القيم الشاذة
+xlsx.chart-ex.box-inclusive	تضمين الوسيط في الأرباع
+xlsx.chart-ex.treemap	إعدادات الخريطة الشجرية
+xlsx.chart-ex.treemap-overlapping	تداخل تسميات الفئة الأم
+xlsx.chart-ex.funnel	إعدادات القمع
+xlsx.chart-ex.pareto	إعدادات باريتو
+xlsx.chart-ex.gap-width	عرض الفجوة
+xlsx.chart-ex.apply-gap	تطبيق عرض الفجوة
+xlsx.image.curl-missing	تعذّر العثور على curl.
+xlsx.paste-picture	صورة
+xlsx.paste-linked-picture	صورة مرتبطة
+xlsx.camera-tool	الكاميرا
+xlsx.pasted-linked-picture	تم لصق صورة مرتبطة
+xlsx.pasted-picture	تم لصق الصورة
+xlsx.external.change-source	تغيير المصدر…
+xlsx.external.source-changed	تم تغيير مصدر الارتباط إلى "{name}".
+xlsx.external.add-link	إضافة ارتباط بمصنف خارجي…
+xlsx.external.link-added	تمت إضافة ارتباط بـ "{name}".
+xlsx.fill-menu	تعبئة
+xlsx.fill-up	تعبئة لأعلى
+xlsx.fill-left	تعبئة لليسار
+xlsx.clear-menu	مسح
+xlsx.clear-formats	مسح التنسيقات
+xlsx.clear-contents	مسح المحتويات
+xlsx.clear-hyperlinks	مسح الارتباطات التشعبية
+xlsx.comma-style	نمط الفاصلة
+xlsx.reapply-filter	إعادة التطبيق
+xlsx.sparkline-points	إظهار النقاط
+xlsx.sparkline-high-point	النقطة العليا
+xlsx.sparkline-low-point	النقطة الدنيا
+xlsx.sparkline-negative-points	النقاط السالبة
+xlsx.sparkline-first-point	النقطة الأولى
+xlsx.sparkline-last-point	النقطة الأخيرة
+xlsx.sparkline-markers	العلامات
+xlsx.previous-comment	التعليق/الملاحظة السابقة
+xlsx.next-comment	التعليق/الملاحظة التالية
+xlsx.show-all-notes	إظهار كل الملاحظات
+xlsx.page-orientation	الاتجاه
+xlsx.orientation-portrait	عمودي
+xlsx.orientation-landscape	أفقي
+xlsx.paper-size	حجم الورق
+page.paper-letter	Letter (8.5 × 11 بوصة)
+xlsx.print-titles	عناوين الطباعة…
+xlsx.print-titles-dialog	إعداد الصفحة (عناوين الطباعة)…
+xlsx.print-titles-set-rows	تعيين الصفوف المحددة كصفوف عناوين
+xlsx.print-titles-clear	مسح عناوين الطباعة
+xlsx.insert-function	إدراج دالة
+xlsx.recent-functions	المستخدمة مؤخرًا
+xlsx.financial-functions	المالية
+xlsx.text-functions	النص
+xlsx.lookup-functions	البحث والمرجع
+xlsx.math-functions	الرياضيات والمثلثات
+xlsx.other-functions	دوال أخرى
+xlsx.use-in-formula	استخدام في الصيغة
+xlsx.use-in-formula-paste	لصق الأسماء…
+xlsx.create-from-selection	إنشاء من التحديد…
+xlsx.create-names-top-row	الصف العلوي
+xlsx.create-names-left-col	العمود الأيسر
+xlsx.create-names-both	الصف العلوي والعمود الأيسر
+xlsx.fn.sum	SUM (المجموع)
+xlsx.fn.average	AVERAGE (المتوسط)
+xlsx.fn.if	IF (شرط)
+xlsx.fn.count	COUNT (عدّ الأرقام)
+xlsx.fn.max	MAX (الحد الأقصى)
+xlsx.fn.min	MIN (الحد الأدنى)
+xlsx.fn.vlookup	VLOOKUP (بحث عمودي)
+xlsx.fn.xlookup	XLOOKUP (بحث في مصفوفة)
+xlsx.fn.pmt	PMT (الدفعة)
+xlsx.fn.fv	FV (القيمة المستقبلية)
+xlsx.fn.pv	PV (القيمة الحالية)
+xlsx.fn.npv	NPV (صافي القيمة الحالية)
+xlsx.fn.irr	IRR (معدل العائد الداخلي)
+xlsx.fn.rate	RATE (سعر الفائدة)
+xlsx.fn.nper	NPER (عدد الفترات)
+xlsx.fn.concat	CONCAT (دمج)
+xlsx.fn.text	TEXT (تنسيق النص)
+xlsx.fn.left	LEFT (أحرف من اليسار)
+xlsx.fn.right	RIGHT (أحرف من اليمين)
+xlsx.fn.mid	MID (أحرف من الوسط)
+xlsx.fn.len	LEN (عدد الأحرف)
+xlsx.fn.trim	TRIM (إزالة المسافات)
+xlsx.fn.substitute	SUBSTITUTE (استبدال النص)
+xlsx.fn.hlookup	HLOOKUP (بحث أفقي)
+xlsx.fn.index	INDEX (قيمة الفهرس)
+xlsx.fn.match	MATCH (موضع التطابق)
+xlsx.fn.xmatch	XMATCH (تطابق في مصفوفة)
+xlsx.fn.filter	FILTER (تصفية مصفوفة)
+xlsx.fn.unique	UNIQUE (قيم فريدة)
+xlsx.fn.sort	SORT (فرز مصفوفة)
+xlsx.fn.sumif	SUMIF (مجموع شرطي)
+xlsx.fn.sumifs	SUMIFS (مجموع متعدد الشروط)
+xlsx.fn.round	ROUND (تقريب)
+xlsx.fn.roundup	ROUNDUP (تقريب لأعلى)
+xlsx.fn.rounddown	ROUNDDOWN (تقريب لأسفل)
+xlsx.fn.abs	ABS (القيمة المطلقة)
+xlsx.fn.product	PRODUCT (حاصل الضرب)
+xlsx.fn.mod	MOD (باقي القسمة)
+xlsx.fn.today	TODAY (التاريخ الحالي)
+xlsx.fn.now	NOW (التاريخ والوقت الحاليان)
+xlsx.fn.date	DATE (تاريخ)
+xlsx.fn.year	YEAR (السنة)
+xlsx.fn.month	MONTH (الشهر)
+xlsx.fn.day	DAY (اليوم)
+xlsx.fn.weekday	WEEKDAY (يوم الأسبوع)
+xlsx.fn.edate	EDATE (بعد أشهر)
+xlsx.fn.eomonth	EOMONTH (نهاية الشهر)
+xlsx.fn.networkdays	NETWORKDAYS (أيام العمل)
+xlsx.fn.datedif	DATEDIF (الفاصل الزمني)
+xlsx.fn.countif	COUNTIF (عدّ شرطي)
+xlsx.fn.countifs	COUNTIFS (عدّ متعدد الشروط)
+xlsx.fn.averageif	AVERAGEIF (متوسط شرطي)
+xlsx.fn.median	MEDIAN (الوسيط)
+xlsx.fn.stdev-s	STDEV.S (الانحراف المعياري للعينة)
+xlsx.fn.isblank	ISBLANK (هل الخلية فارغة)
+xlsx.fn.iserror	ISERROR (هل توجد أخطاء)
+xlsx.theme-fonts	خطوط السمة
+xlsx.theme-fonts.customize	تخصيص الخطوط…
+xlsx.theme-font.office	Office (Calibri / Yu Gothic)
+xlsx.theme-font.aptos	Aptos (Aptos / BIZ UDPGothic)
+xlsx.theme-font.arial	Arial
+xlsx.theme-font.century-gothic	Century Gothic
+xlsx.theme-font.meiryo	Meiryo
+xlsx.theme-font.yu-gothic	Yu Gothic
+xlsx.theme-fonts-applied	تم تحديث خطوط السمة
+xlsx.theme-effects	تأثيرات السمة
+xlsx.theme-effects.office	Office
+xlsx.theme-effects.subtle	خفيف
+xlsx.theme-effects.moderate	متوسط
+xlsx.theme-effects.intense	قوي
+xlsx.theme-effect.office	Office
+xlsx.theme-effect.subtle	خفيف
+xlsx.theme-effect.moderate	متوسط
+xlsx.theme-effect.intense	قوي
+xlsx.theme-effect-applied	تم تغيير تأثير السمة إلى {name}
+xlsx.pivot-change-data-source	تغيير مصدر البيانات…
+xlsx.pivot-source-range	الجدول/النطاق
+xlsx.pivot-source-changed	تم تغيير مصدر بيانات PivotTable
+xlsx.pivot-drill-buttons	أزرار +/-
+xlsx.pivot-drill-buttons-shown	تم إظهار أزرار +/- في PivotTable
+xlsx.pivot-drill-buttons-hidden	تم إخفاء أزرار +/- في PivotTable
+xlsx.recommended-charts	المخططات الموصى بها
+xlsx.recommended-chart-inserted	تم إدراج المخطط الموصى به
+xlsx.thesaurus	المرادفات
+xlsx.thesaurus.select-word	حدّد خلية تحتوي على كلمة
+xlsx.thesaurus.lookup	جارٍ البحث عن مرادفات "{word}"
+xlsx.chart-quick-layout	التخطيط السريع
+xlsx.chart-quick-layout-1	التخطيط 1
+xlsx.chart-quick-layout-2	التخطيط 2
+xlsx.chart-quick-layout-3	التخطيط 3
+xlsx.chart-quick-layout-4	التخطيط 4
+xlsx.chart-quick-layout-5	التخطيط 5
+xlsx.chart-quick-layout-6	التخطيط 6
+xlsx.chart-quick-layout-7	التخطيط 7
+xlsx.chart-quick-layout-8	التخطيط 8
+xlsx.chart-quick-layout-9	التخطيط 9
+xlsx.chart-quick-layout-10	التخطيط 10
+xlsx.picture.compress	ضغط الصور
+xlsx.picture.compress.print	الطباعة (220 ppi)
+xlsx.picture.compress.web	الويب (150 ppi)
+xlsx.picture.compress.email	البريد الإلكتروني (96 ppi)
+xlsx.picture.compress.delete-crop	حذف المناطق المقصوصة وضغط الصور
+_xlsx.row-height	ارتفاع الصف…
+_xlsx.row-height-pt	ارتفاع الصف
+_xlsx.column-width	عرض العمود…
+_xlsx.column-width-chars	عرض العمود (أحرف)
+_xlsx.presets	الإعدادات المسبقة
+_xlsx.apply	تطبيق
+_xlsx.applied	تم التطبيق
+_xlsx.enter-a-valid-number	الرجاء إدخال رقم صالح
+_xlsx.banded-rows-enabled	تم تفعيل الصفوف المتناوبة
+_xlsx.banded-rows-disabled	تم إلغاء تفعيل الصفوف المتناوبة
+_xlsx.banded-columns-enabled	تم تفعيل الأعمدة المتناوبة
+_xlsx.banded-columns-disabled	تم إلغاء تفعيل الأعمدة المتناوبة
+_xlsx.pivot-layout-updated	تم تحديث تخطيط التقرير
+_xlsx.pivot-compact-layout	إظهار بالشكل المضغوط
+_xlsx.pivot-outline-layout	إظهار بشكل المخطط التفصيلي
+_xlsx.pivot-tabular-layout	إظهار بالشكل الجدولي
+_xlsx.table-resize	تغيير حجم الجدول…
+_xlsx.table-resized	تم تغيير حجم الجدول
+xlsx.pivot-clear	مسح
+xlsx.pivot-clear-all	مسح الكل
+xlsx.pivot-clear-filters	مسح عوامل التصفية
+xlsx.pivot-select	تحديد
+xlsx.pivot-select-entire-table	كامل PivotTable
+xlsx.pivot-select-values	القيم
+xlsx.pivot-select-labels	التسميات
+xlsx.pivot-blank-rows	صفوف فارغة
+xlsx.pivot-insert-blank-line	إدراج سطر فارغ بعد كل عنصر
+xlsx.pivot-remove-blank-line	إزالة السطر الفارغ بعد كل عنصر
+xlsx.pivot-move	نقل PivotTable…
+xlsx.pivot-cleared	تم مسح PivotTable
+xlsx.pivot-filters-cleared	تم مسح عوامل تصفية PivotTable
+xlsx.recommended-pivots	الجداول المحورية الموصى بها
+xlsx.recommended-pivot-inserted	تم إدراج الجدول المحوري الموصى به
+xlsx.pivot-styles	أنماط PivotTable
+xlsx.pivot-style-applied	تم تطبيق نمط PivotTable
+xlsx.pivot-style.none	(بدون)
+xlsx.recommended-pivot-tables	الجداول المحورية الموصى بها
+xlsx.pivot-row-headers	ترويسات الصفوف
+xlsx.pivot-col-headers	ترويسات الأعمدة
+_xlsx.pivot-fields-cleared	تم مسح حقول PivotTable
+_xlsx.pivot-table-selected	تم تحديد PivotTable
+_xlsx.pivot-table-moved	تم نقل PivotTable
+_xlsx.blank-rows-inserted	تم إدراج سطر فارغ بعد كل عنصر
+_xlsx.blank-rows-removed	تمت إزالة السطر الفارغ بعد كل عنصر
+_xlsx.row-headers-enabled	تم تفعيل ترويسات الصفوف
+_xlsx.row-headers-disabled	تم إلغاء تفعيل ترويسات الصفوف
+_xlsx.col-headers-enabled	تم تفعيل ترويسات الأعمدة
+_xlsx.col-headers-disabled	تم إلغاء تفعيل ترويسات الأعمدة
+_xlsx.pivot-style-applied	تم تطبيق نمط PivotTable "{style}"
+_xlsx.cannot-use-on-multiple-selections	لا يمكن استخدام هذا الأمر مع عدة تحديدات
+xlsx.match-entire-cell	مطابقة محتويات الخلية كاملة
+xlsx.find-all	بحث عن الكل
+_xlsx.find-matches-count	تم العثور على {n} خلية
+xlsx.find-results	نتائج البحث
+xlsx.comment-new	تعليق جديد
+xlsx.comment-reply	الرد على التعليق…
+xlsx.table-insert-row-above	إدراج صفوف جدول أعلى
+xlsx.table-insert-row-below	إدراج صفوف جدول أسفل
+xlsx.table-insert-col-left	إدراج أعمدة جدول إلى اليسار
+xlsx.table-insert-col-right	إدراج أعمدة جدول إلى اليمين
+xlsx.table-delete-row	حذف صفوف الجدول
+xlsx.table-delete-col	حذف أعمدة الجدول
+_xlsx.cf-top	الأعلى
+_xlsx.cf-bottom	الأدنى
+_xlsx.cf-items	العناصر
+_xlsx.cf-percent	% من النطاق المحدد
+_xlsx.repeat-item-labels	تكرار تسميات العناصر
+xlsx.slicer-settings.name	الاسم
+xlsx.slicer-settings.name-in-use	هذا الاسم مستخدم بالفعل.
+xlsx.slicer-settings.style	النمط
+_xlsx.auto-fill	التعبئة التلقائية
+xlsx.sparkline-show-axis	إظهار المحور
+xlsx.sparkline-right-to-left	رسم البيانات من اليمين إلى اليسار
+xlsx.sparkline-min-individual	القيمة الدنيا: تلقائية لكل خط مصغّر
+xlsx.sparkline-min-group	القيمة الدنيا: نفسها لكل الخطوط المصغّرة
+xlsx.sparkline-min-custom	القيمة الدنيا: قيمة مخصصة…
+xlsx.sparkline-max-individual	القيمة القصوى: تلقائية لكل خط مصغّر
+xlsx.sparkline-max-group	القيمة القصوى: نفسها لكل الخطوط المصغّرة
+xlsx.sparkline-max-custom	القيمة القصوى: قيمة مخصصة…
+_xlsx.vertical-axis-min	الحد الأدنى للمحور الرأسي
+_xlsx.vertical-axis-max	الحد الأقصى للمحور الرأسي
+_xlsx.automatic-for-each	تلقائي
+_xlsx.same-for-all	نفسه للكل
+_xlsx.custom-value	مخصص
+xlsx.sparkline-marker-colors	لون العلامة
+xlsx.sparkline-weight	السُمك
+xlsx.sparkline-empty-cells	الخلايا الفارغة
+xlsx.find-and-select	بحث وتحديد
+xlsx.select-formulas	الصيغ
+xlsx.select-notes	الملاحظات
+xlsx.select-conditional-formats	التنسيق الشرطي
+xlsx.select-constants	الثوابت
+xlsx.select-data-validation	التحقق من صحة البيانات
+xlsx.select-objects	تحديد الكائنات
+xlsx.format-as-table	تنسيق كجدول
+xlsx.format-as-table.light-1	فاتح 1
+xlsx.format-as-table.light-9	فاتح 9
+xlsx.format-as-table.medium-2	متوسط 2
+xlsx.format-as-table.medium-4	متوسط 4
+xlsx.format-as-table.medium-9	متوسط 9
+xlsx.format-as-table.dark-1	داكن 1
+xlsx.format-as-table.dark-2	داكن 2
+xlsx.scale-to-fit	تغيير الحجم للملاءمة
+xlsx.scale-width-auto	العرض: تلقائي
+xlsx.scale-width-1	العرض: صفحة واحدة
+xlsx.scale-width-2	العرض: صفحتان
+xlsx.scale-height-auto	الارتفاع: تلقائي
+xlsx.scale-height-1	الارتفاع: صفحة واحدة
+xlsx.scale-height-2	الارتفاع: صفحتان
+xlsx.print-scale-100	المقياس: 100%
+xlsx.print-scale-80	المقياس: 80%
+xlsx.scale-50	المقياس: 50%
+xlsx.timeline.show-header	الترويسة
+xlsx.timeline.show-selection-label	تسمية التحديد
+xlsx.timeline.show-time-level	مستوى الوقت
+xlsx.timeline.show-scroll-bar	شريط التمرير
+xlsx.table-select	تحديد
+xlsx.table-select-all	الجدول بأكمله
+xlsx.table-select-data	بيانات الجدول
+xlsx.table-select-col	عمود الجدول
+xlsx.table-select-col-data	بيانات عمود الجدول
+xlsx.table-select-row	صف الجدول
+_xlsx.table-selected	تم تحديد الجدول
+xlsx.report-connections	اتصالات التقرير
+xlsx.names.scope	النطاق
+xlsx.names.scope.workbook	المصنف
+xlsx.names.scope.sheet	الورقة الحالية
+xlsx.move-sheet-first	نقل إلى البداية
+xlsx.move-sheet-last	نقل إلى النهاية
+xlsx.move-copy-sheet	نقل أو نسخ
+xlsx.sheet-transfer.title	نقل ورقة أو نسخها
+xlsx.sheet-transfer.book	إلى المصنف
+xlsx.sheet-transfer.before	قبل الورقة
+xlsx.sheet-transfer.to-end	(نقل إلى النهاية)
+xlsx.sheet-transfer.copy	إنشاء نسخة
+xlsx.sheet-transfer.this-book	{name} (هذا المصنف)
+xlsx.sheet-transfer.closed	تم إغلاق المصنف الوجهة.
+xlsx.sheet-transfer.last-sheet	يجب أن يحتفظ المصنف بورقة واحدة على الأقل، لذلك لا يمكن نقل هذه الورقة إلى مصنف آخر. أنشئ نسخة، أو أضف ورقة أولًا.
+xlsx.sheet-transfer.failed	تعذّر نقل الورقة أو نسخها.
+xlsx.unhide-all-sheets	إظهار كل الأوراق
+xlsx.status-bar-summary	ملخص شريط الحالة
+xlsx.status-summary-average	المتوسط
+xlsx.status-summary-count	العدد
+xlsx.status-summary-num-count	عدد الأرقام
+xlsx.status-summary-min	الحد الأدنى
+xlsx.status-summary-max	الحد الأقصى
+xlsx.status-summary-sum	المجموع
+xlsx.cf.preset-red	تعبئة حمراء فاتحة مع نص أحمر داكن
+xlsx.cf.preset-yellow	تعبئة صفراء مع نص أصفر داكن
+xlsx.cf.preset-green	تعبئة خضراء مع نص أخضر داكن
+xlsx.cf.preset-red-text	نص أحمر
+xlsx.cf.filter-sheet	ورقة العمل هذه
+xlsx.cf.filter-selection	التحديد الحالي
+xlsx.validation.apply-same	تطبيق هذه التغييرات على كل الخلايا الأخرى ذات الإعدادات نفسها
+xlsx.validation.select-same	تحديد الخلايا ذات التحقق نفسه
+xlsx.validation.select-all	تحديد كل خلايا التحقق
+xlsx.validation.next-invalid	البيانات غير الصالحة التالية
+xlsx.formula-auditing	تدقيق الصيغ
+xlsx.filter-by-selected-icon	تصفية حسب أيقونة الخلية المحددة
+xlsx.sort-by-selected-color	وضع لون الخلية المحددة في الأعلى
+xlsx.sort-by-selected-font-color	وضع لون خط الخلية المحددة في الأعلى
+xlsx.sort-by-selected-icon	وضع أيقونة الخلية المحددة في الأعلى
+xlsx.sort-copy-level	نسخ المستوى
+xlsx.sort-icon-key	أيقونة التنسيق الشرطي: {set} ({id})
+xlsx.find-prev	بحث عن السابق
+xlsx.find-within-workbook	البحث داخل المصنف
+xlsx.find-by-columns	البحث حسب الأعمدة
+xlsx.find-include-comments	تضمين الملاحظات والتعليقات
+xlsx.link-display-text	النص المعروض
+xlsx.link-tooltip	تلميح الشاشة
+xlsx.link-places-in-workbook	المكان في هذا المستند
+xlsx.select-blanks	الخلايا الفارغة
+xlsx.select-visible-cells	الخلايا المرئية
+xlsx.select-current-region	المنطقة الحالية
+xlsx.cell-select-special	الانتقال إلى خاص
+xlsx.use-selected-cell	استخدام الخلية المحددة
+xlsx.subtotal-select-all	تحديد الكل
+xlsx.subtotal-unselect-all	مسح الكل
+xlsx.subtotal-use-selection	استخدام التحديد
+xlsx.data-tools	أدوات البيانات
+xlsx.what-if-analysis	تحليل ماذا-إذا
+xlsx.consolidate-add-selection	إضافة التحديد
+xlsx.consolidate-clear-all	مسح الكل
+xlsx.scenario-duplicate	تكرار
+xlsx.solver.reset-all	إعادة تعيين الكل
+xlsx.pivot.sum-of	مجموع {name}
+xlsx.pivot.count-of	عدد {name}
+xlsx.size.preset-default-row	18.75 نقطة (افتراضي)
+xlsx.size.preset-chars	{n} حرفًا
+xlsx.size.preset-default-column	8.43 حرفًا (افتراضي)
+_xlsx.data-validation	التحقق من صحة البيانات
+_xlsx.clear-all	مسح الكل
+_xlsx.remove-duplicates	إزالة التكرارات
+xlsx.shape-panel.fill-color	لون التعبئة
+xlsx.shape-panel.outline-color	لون المخطط التفصيلي
+xlsx.shape-panel.outline-width	عرض المخطط التفصيلي
+xlsx.shape-panel.text-size	حجم النص
+xlsx.shape-panel.title	تنسيق الشكل
+xlsx.paste-options-button	خيارات اللصق
+xlsx.qa.button	التحليل السريع
+xlsx.qa.formatting	التنسيق
+xlsx.qa.charts	المخططات
+xlsx.qa.totals	الإجماليات
+xlsx.qa.tables	الجداول
+xlsx.qa.sparklines	الخطوط المصغّرة
+xlsx.fndesc.sum	يجمع الأرقام
+xlsx.fndesc.average	يحسب متوسط الأرقام
+xlsx.fndesc.count	يعدّ الخلايا التي تحتوي على أرقام
+xlsx.fndesc.counta	يعدّ الخلايا غير الفارغة
+xlsx.fndesc.max	يجد أكبر رقم
+xlsx.fndesc.min	يجد أصغر رقم
+xlsx.fndesc.ibis.fieldmatch	يقارن قيمتين بوصفهما تاريخًا أو عنوانًا أو جنسًا أو اسمًا أو قراءات كانا (الأسماء اليابانية) أو الاسم مع قراءاته (name-with-kana) أو هاتفًا أو الرمز البريدي (postal) أو بريدًا إلكترونيًا أو رقم الشركة الياباني (corporate-number) أو الرقم الفردي الياباني (mynumber) أو رقم رخصة القيادة الياباني (drivers-license) أو رقم جواز السفر الياباني أو منطقة MRZ من سطرين (passport-jp). يعيد 2 عند التطابق بعد التطبيع، و1 عند احتمال التطابق، و0 عند عدم التطابق، أو #N/A عندما لا تتوفر المقارنة. بالنسبة إلى العناوين والأسماء، يمكن للوسيطة الرابعة تحديد محارف استبدال إضافية.
+xlsx.fndesc.ibis.recordmatch	يجمع درجات تطابق الحقول. يعيد النطاق الواحد نتيجة واحدة لكل صف. يعيد 0 إذا اختلف أي حقل، و2 إذا اتفقت كلها، و1 إذا لزمت المراجعة، أو #N/A إذا لم يمكن مقارنة أي حقل.
+xlsx.fndesc.if	يعطي قيمة أو أخرى، حسب تحقق شرط ما
+xlsx.fndesc.iferror	يعطي قيمة أخرى فقط عندما تنتهي الصيغة بخطأ
+xlsx.fndesc.ifs	يختبر عدة شروط بالتتابع ويعطي قيمة أول شرط متحقق
+xlsx.fndesc.and	يتحقق من تحقق كل الشروط
+xlsx.fndesc.or	يتحقق من تحقق شرط واحد على الأقل
+xlsx.fndesc.not	يحوّل TRUE إلى FALSE وFALSE إلى TRUE
+xlsx.fndesc.vlookup	يبحث عن قيمة في العمود الأيسر من جدول ويعطي القيمة من عمود آخر في الصف نفسه
+xlsx.fndesc.xlookup	يبحث عن قيمة في نطاق ويعطي القيمة المطابقة من نطاق آخر
+xlsx.fndesc.hlookup	يبحث عن قيمة في الصف العلوي من جدول ويعطي القيمة من صف آخر في العمود نفسه
+xlsx.fndesc.index	يعطي القيمة الموجودة في صف وعمود محددين من نطاق
+xlsx.fndesc.match	يعطي موضع قيمة داخل نطاق
+xlsx.fndesc.countif	يعدّ الخلايا التي تستوفي شرطًا
+xlsx.fndesc.sumif	يجمع الخلايا التي تستوفي شرطًا فقط
+xlsx.fndesc.averageif	يحسب متوسط الخلايا التي تستوفي شرطًا فقط
+xlsx.fndesc.countifs	يعدّ الخلايا التي تستوفي كل الشروط
+xlsx.fndesc.sumifs	يجمع الخلايا التي تستوفي كل الشروط فقط
+xlsx.fndesc.round	يقرّب رقمًا إلى عدد محدد من المنازل
+xlsx.fndesc.roundup	يقرّب رقمًا لأعلى إلى عدد محدد من المنازل
+xlsx.fndesc.rounddown	يقرّب رقمًا لأسفل إلى عدد محدد من المنازل
+xlsx.fndesc.int	يحذف الكسور العشرية ويترك عددًا صحيحًا
+xlsx.fndesc.abs	يعطي مقدار الرقم دون إشارته
+xlsx.fndesc.mod	يعطي باقي القسمة
+xlsx.fndesc.power	يرفع رقمًا إلى قوة
+xlsx.fndesc.sqrt	يعطي الجذر التربيعي لرقم
+xlsx.fndesc.concat	يدمج نص عدة سلاسل أو نطاقات
+xlsx.fndesc.textjoin	يدمج عدة أجزاء من النص مع فاصل بينها
+xlsx.fndesc.left	يأخذ عددًا من الأحرف من بداية النص
+xlsx.fndesc.right	يأخذ عددًا من الأحرف من نهاية النص
+xlsx.fndesc.mid	يأخذ عددًا من الأحرف من وسط النص
+xlsx.fndesc.len	يعطي طول النص
+xlsx.fndesc.trim	يزيل المسافات الزائدة من النص
+xlsx.fndesc.upper	يحوّل الأحرف إلى أحرف كبيرة
+xlsx.fndesc.lower	يحوّل الأحرف إلى أحرف صغيرة
+xlsx.fndesc.text	يحوّل رقمًا إلى نص بتنسيق أرقام محدد
+xlsx.fndesc.value	يحوّل النص الذي يبدو كرقم إلى رقم
+xlsx.fndesc.today	يعطي تاريخ اليوم
+xlsx.fndesc.now	يعطي التاريخ والوقت الحاليين
+xlsx.fndesc.date	ينشئ تاريخًا من سنة وشهر ويوم
+xlsx.fndesc.year	يستخرج السنة من تاريخ
+xlsx.fndesc.month	يستخرج الشهر من تاريخ
+xlsx.fndesc.day	يستخرج اليوم من تاريخ
+xlsx.fndesc.filter	يستخرج الصفوف التي تستوفي شرطًا فقط
+xlsx.fndesc.sort	يعطي نطاقًا مرتبًا
+xlsx.fndesc.unique	يعطي قائمة القيم بعد إزالة التكرارات
+xlsx.function.title	إدراج دالة
+xlsx.function.search	البحث بالاسم أو بما تريد فعله
+xlsx.function.pick	اختر دالة
+xlsx.function.argument	الوسيطة {n}
+xlsx.function.optional	 (اختياري)
+xlsx.function.add-argument	إضافة وسيطة
+xlsx.function.result	النتيجة: {value}
+xlsx.function.ok	موافق
+xlsx.word-count.selection	التحديد
+xlsx.word-count.sheet	الورقة بأكملها
+xlsx.word-count.cells	الخلايا التي تحتوي على بيانات
+xlsx.page-break-preview-page	الصفحة {page}
+_xlsx.headings	إظهار العناوين
+xlsx.delete-menu	حذف الصفوف والأعمدة والخلايا
+xlsx.sheet-menu	الورقة
+xlsx.view-mode	وضع العرض
+xlsx.insert-cells-menu	إدراج الخلايا
+xlsx.notes-comments-menu	الملاحظات/التعليقات
+xlsx.recommended-charts.empty	لا توجد بيانات رقمية في التحديد؛ سيتم إدراج مخطط ببيانات نموذجية.
+
+xlsx.range-field.pick	حدّد نطاقًا في الورقة
+chart.ui.add	إضافة
+chart.ui.axes-legend	المحاور ومفتاح الرسم
+chart.ui.overall	الكل
+chart.ui.horizontal-axis	أفقي
+chart.ui.left-axis	المحور الأيسر
+chart.ui.right-axis	المحور الأيمن
+chart.ui.edit-axis	تحرير المحور
+chart.ui.data	البيانات
+chart.ui.display	العرض
+chart.ui.analysis	التحليل
+chart.ui.name	اسم السلسلة
+chart.ui.categories	نطاق الفئات
+chart.ui.values	نطاق القيم
+chart.ui.use-axis	المحور
+chart.ui.marker-size	حجم العلامة
+chart.ui.order	الترتيب
+chart.ui.period	الفترة
+chart.ui.error-value	القيمة
+chart.ui.edit-series	تحرير السلسلة
+chart.ui.invalid-series	أدخل نطاقات ورقة صالحة وعرض خط وحجم علامة صالحين.
+chart.ui.edit	تحرير
+chart.ui.ok	موافق
+chart.ui.type	نوع المخطط
+chart.ui.smooth	خط منحنٍ
+chart.ui.kind-settings	إعدادات خاصة بالمخطط
+chart.ui.visible-data	البيانات المعروضة
+chart.ui.template-placement	القوالب والموضع
+chart.ui.horizontal-categories	الفئات الأفقية
+chart.ui.combination	مزيج
+chart.ui.left-short	ي
+chart.ui.right-short	يم
+chart.ui.type-unsupported	التحويل الفردي غير مدعوم
+chart.ui.type-family	عائلة مخطط مختلفة
+chart.ui.type-three-d	تغيير أنواع ثلاثية الأبعاد للمخطط بأكمله
+chart.ui.type-round-mixed	لا يمكن دمج المخطط الدائري ومخطط الحلقة
+chart.ui.type-orientation	اتجاه محور مختلف
+chart.ui.analysis-unsupported	خطوط الاتجاه وأشرطة الخطأ غير متاحة لهذا النوع من المخططات.
+chart.ui.error-direction	اتجاه الخطأ
+chart.ui.left-value-axis	المحور الرأسي الأيسر
+chart.ui.right-value-axis	المحور الرأسي الأيمن
+chart.ui.bottom-value-axis	المحور الأفقي السفلي
+chart.ui.top-value-axis	المحور الأفقي العلوي
+chart.ui.vertical-categories	محور الفئات الرأسي
+chart.ui.vertical-categories-label	الفئات الرأسية
+chart.ui.horizontal-values	القيم الأفقية
+chart.ui.horizontal-value-axis	محور القيم الأفقي
+chart.ui.bottom-short	س
+chart.ui.top-short	ع
+
+chart.ui.axes	المحاور
+chart.ui.show-title	إظهار عنوان المخطط
+chart.ui.style-standard	قياسي
+chart.ui.style-simple	بسيط
+chart.ui.style-framed	مؤطر
+chart.ui.style-dark	داكن
+chart.ui.style-custom	مخصص
+
+xlsx.function.not-found	لم يتم العثور على دوال
+
+xlsx.validation.tools	التحقق من البيانات الموجودة
+
+xlsx.cf.rule	القاعدة
+xlsx.cf.other-rule	قاعدة أخرى
+xlsx.cf.manage-title	قواعد التنسيق الشرطي
+xlsx.cf.edit-title	تحرير قاعدة التنسيق الشرطي
+
+
+xlsx.sort-level.edit	تحرير شرط الفرز
+
+xlsx.sort.has-header	استخدام الصف الأول كترويسات
+
+xlsx.sort-realtime	التحديث في الوقت الفعلي
+
+text-columns.quote-label	محدِّد النص
+text-columns.column-label	العمود {n}
+
+xlsx.sort.key.cell-color	لون الخلية
+xlsx.sort.key.font-color	لون الخط
+xlsx.sort.key.icon	الأيقونة
+
+xlsx.sparkline.low-point	النقطة الدنيا
+xlsx.watch.invalid-cell	أدخل مرجع خلية صالحًا.
+xlsx.shape-panel.height	الارتفاع
+xlsx.shape-panel.width	العرض
+xlsx.shape-panel.rotation	الدوران
+xlsx.shape-panel.horizontal	الموضع الأفقي
+xlsx.shape-panel.vertical	الموضع الرأسي
+chart.ui.first-cell-name	استخدام الخلية الأولى كاسم للسلسلة
+xlsx.infobar.final.title	مُعلَّم كنهائي
+xlsx.infobar.final.message	قام أحد المؤلفين بتعليم هذا المصنف كنهائي للحد من التحرير.
+xlsx.infobar.final.edit-anyway	التحرير على أي حال
+xlsx.infobar.legacy.title	[وضع التوافق] (Excel 97-2003)
+xlsx.infobar.legacy.message	تم فتح هذا المصنف بالتنسيق القديم (وضع التوافق). حوّله إلى التنسيق الحالي لاستخدام كل الميزات الجديدة.
+xlsx.infobar.legacy.convert	التحويل إلى أحدث تنسيق
+xlsx.print-panel.title	طباعة
+xlsx.print-panel.note	في هذه البيئة، تنشئ الطباعة ملف PDF وتفتحه في التطبيق الافتراضي. اطبعه من ذلك التطبيق.
+xlsx.paste-names.title	تعارض في الاسم
+xlsx.paste-names.title-duplicate	اسم مكرر
+xlsx.paste-names.exists	الاسم '{name}' موجود بالفعل. لاستخدام هذا الاسم انقر على نعم. لإعادة تسمية '{name}' لهذا اللصق، انقر على لا وأدخل اسمًا جديدًا.
+xlsx.paste-names.duplicate	الاسم نفسه موجود بالفعل في الورقة الوجهة.
+xlsx.paste-names.new-name	اسم جديد
+xlsx.paste-names.invalid	لا يمكن استخدام هذا الاسم. أدخل اسمًا غير مستخدم.
+xlsx.paste-names.yes-to-all	نعم للكل
+xlsx.print-panel.scale-100	100%
+xlsx.status.mode-enter	إدخال
+xlsx.status.mode-edit	تحرير
+xlsx.names.title	مدير الأسماء
+xlsx.names.search.placeholder	البحث في الأسماء والمراجع
+xlsx.names.filter.button	تصفية
+xlsx.names.filter.scope-all	النطاق: الكل
+xlsx.names.filter.scope-book	النطاق: المصنف
+xlsx.names.filter.scope-sheet	النطاق: الورقة {sheet}
+xlsx.names.filter.kind-range	النوع: نطاق
+xlsx.names.filter.kind-constant	النوع: ثابت
+xlsx.names.filter.kind-formula	النوع: صيغة
+xlsx.names.filter.kind-lambda	النوع: LAMBDA
+xlsx.names.filter.errors-only	الأسماء التي بها أخطاء فقط
+xlsx.names.filter.hide-helpers	إخفاء الأسماء المساعدة (التي تبدأ بـ _ أو ¥)
+xlsx.names.filter.clear	مسح عوامل التصفية
+xlsx.names.count	{total} اسمًا
+xlsx.names.count-filtered	عرض {shown} من {total}
+xlsx.names.col.name	الاسم
+xlsx.names.col.value	القيمة
+xlsx.names.col.ref	يشير إلى
+xlsx.names.col.scope	النطاق
+xlsx.names.col.kind	النوع
+xlsx.names.kind.error	خطأ: مرجع غير صالح
+xlsx.names.value.function	(دالة)
+xlsx.names.empty.none	لا توجد أسماء بعد
+xlsx.names.empty.nomatch	لا توجد أسماء مطابقة
+xlsx.names.scope.book	المصنف
+xlsx.names.dialog.title-new	اسم جديد
+xlsx.names.dialog.title-edit	تحرير الاسم
+xlsx.names.dialog.name	الاسم
+xlsx.names.dialog.scope	النطاق
+xlsx.names.dialog.ref	يشير إلى
+xlsx.names.dialog.current-value	القيمة الحالية
+xlsx.names.dialog.lambda-args	المعاملات
+xlsx.names.dialog.arg-required	مطلوب
+xlsx.names.dialog.arg-optional	اختياري
+xlsx.names.dialog.length	{n} حرفًا
+xlsx.names.dialog.error-ref	تم حذف الورقة أو الخلية المرجعية. اختر مرجعًا جديدًا.
+xlsx.names.action.add	إضافة
+xlsx.names.action.update	تحديث
+xlsx.names.action.cancel	إلغاء
+xlsx.names.action.edit-row	تحرير: {name}
+xlsx.names.action.delete-row	حذف: {name}
+xlsx.names.action.more	إجراءات أخرى
+xlsx.names.menu.paste	لصق القائمة في الورقة (الأسماء المعروضة {n} عند {cell})
+xlsx.names.menu.copy	نسخ الأسماء المعروضة كـ TSV
+xlsx.names.menu.create-from-selection	إنشاء من التحديد (الصف العلوي)
+xlsx.names.menu.create-left	إنشاء من التحديد (العمود الأيسر)
+xlsx.names.menu.create-both	إنشاء من التحديد (الصف العلوي والعمود الأيسر)
+xlsx.names.menu.delete-errors	حذف كل الأسماء التي بها أخطاء ({n})
+xlsx.names.err.empty	أدخل اسمًا
+xlsx.names.err.cell-ref	لا يمكن أن يبدو الاسم كمرجع خلية
+xlsx.names.err.first-char	يجب أن يكون الحرف الأول حرفًا أو _ أو ¥
+xlsx.names.err.chars	المسافات والرموز غير المسموح بها عدا . و_
+xlsx.names.err.dupe-book	يوجد اسم بهذا الاسم بالفعل في المصنف
+xlsx.names.err.dupe-sheet	يوجد اسم بالفعل في الورقة "{sheet}"
+xlsx.names.err.ref-empty	أدخل مرجعًا أو صيغة
+xlsx.names.status.invalid-name	لا يمكن استخدام "{name}" كاسم
+xlsx.names.toast.added	تمت إضافة الاسم "{name}"
+xlsx.names.toast.updated	تم تحديث الاسم "{name}"
+xlsx.names.toast.deleted	تم حذف الاسم "{name}" (التراجع يستعيده)
+xlsx.names.toast.pasted	تم لصق {n} أسماء عند {cell} (التراجع يستعيدها)
+xlsx.names.toast.deleted-errors	تم حذف {n} أسماء بها أخطاء (التراجع يستعيدها)
+xlsx.names.toast.copied	تم نسخ {n} أسماء
+xlsx.cf.fill-color	لون التعبئة
+xlsx.cf.text-color	لون النص
+xlsx.cf.stop-if-true	إيقاف إذا تحقق الشرط
+xlsx.cf.no-rules	لا توجد قواعد
+xlsx.format-pane.tab-format	تنسيق
+xlsx.format-pane.tab-border	الحدود
+xlsx.format-pane.tab-protection	الحماية
+xlsx.table-design.tab-design	تصميم
+xlsx.table-design.tab-commands	الأوامر
+xlsx.pivot-fields.search-placeholder	البحث في الحقول
+xlsx.pivot-fields.count-all	{n} حقلًا
+xlsx.pivot-fields.count-found	{n} من {total} حقلًا
+xlsx.pivot-fields.hint	اسحب حقلًا أو حدده لوضعه
+xlsx.pivot-fields.column-field	الحقل
+xlsx.pivot-fields.column-area	موضوع في
+xlsx.pivot-fields.no-match	لا توجد حقول مطابقة
+xlsx.pivot-fields.layout-title	التخطيط
+xlsx.pivot-fields.layout-note	يتم تلخيصها بهذا الترتيب
+xlsx.pivot-fields.drop-here	اسحب حقلًا إلى هنا
+xlsx.pivot-fields.action.value-settings	إعدادات حقل القيم
+xlsx.pivot-fields.action.field-settings	إعدادات الحقل
+xlsx.pivot-fields.action.remove	إزالة {name} من التخطيط
+xlsx.pivot-field.title	إعدادات الحقل
+xlsx.pivot-value.title	إعدادات حقل القيم
+xlsx.pivot-value.tab-summarize	تلخيص القيم حسب
+xlsx.pivot-value.tab-show-as	إظهار القيم كـ
+xlsx.pivot-value.source-name	الاسم المصدر
+xlsx.pivot-value.custom-name	اسم مخصص
+xlsx.pivot-value.summarize-by	تلخيص حقل القيم حسب
+xlsx.pivot-value.summarize-help	اختر نوع الحساب الذي تريد استخدامه لتلخيص البيانات من الحقل المحدد
+xlsx.pivot-value.number-format	تنسيق الأرقام
+xlsx.pivot-value.sample	مثال: {sample}
+xlsx.pivot-value.show-as	إظهار القيم كـ
+xlsx.pivot-value.base-field	الحقل الأساسي
+xlsx.pivot-value.base-item	العنصر الأساسي
+xlsx.pivot-value.not-needed	(غير مطلوب)
+xlsx.pivot-value.fn.sum	المجموع
+xlsx.pivot-value.fn.count	العدد
+xlsx.pivot-value.fn.average	المتوسط
+xlsx.pivot-value.fn.max	الأقصى
+xlsx.pivot-value.fn.min	الأدنى
+xlsx.pivot-value.fn.product	حاصل الضرب
+xlsx.pivot-value.fn.count-numbers	عدّ الأرقام
+xlsx.pivot-value.fn.stddev	الانحراف المعياري للعينة
+xlsx.pivot-value.fn.stddevp	الانحراف المعياري للمجتمع
+xlsx.pivot-value.fn.var	تباين العينة
+xlsx.pivot-value.fn.varp	تباين المجتمع
+xlsx.format-pane.category	تنسيق الأرقام
+xlsx.format-pane.angle	درجات
+xlsx.format-pane.size	الحجم
+xlsx.format-pane.style	النمط
+xlsx.recommended-charts.menu	المخططات الموصى بها...
+xlsx.pivot-expand-collapse	توسيع/طي
+xlsx.pivot-expand	توسيع
+xlsx.pivot-collapse	طي
+xlsx.pivot-expand-field	توسيع الحقل
+xlsx.pivot-collapse-field	طي الحقل
+xlsx.pivot-select-an-item	حدّد خلية عنصر بزر +/-
+xlsx.pivot.cannot-change-part	لا يمكنك تغيير هذا الجزء من تقرير PivotTable.
+xlsx.pivot.affects-pivot	لا يمكننا إجراء هذا التغيير على الخلايا المحددة لأنه سيؤثر في PivotTable. استخدم قائمة الحقول لتغيير التقرير. إذا كنت تحاول إدراج خلايا أو حذفها، فانقل PivotTable وحاول مرة أخرى.
+xlsx.pivot.name-exists	اسم حقل PivotTable موجود بالفعل.
+xlsx.pivot.name-null	لا يمكن إدخال قيمة فارغة كاسم عنصر أو حقل في تقرير PivotTable.
+xlsx.pivot.name-formula	لا يمكن إدخال صيغة كاسم عنصر أو حقل في تقرير PivotTable.
+xlsx.pivot.not-an-item	'{item}' ليس عنصرًا في هذا الحقل.
+xlsx.format-pane.live-update	التحديث المباشر
+xlsx.format-pane.rotation-numeric	رقمي
+xlsx.format-pane.underline	تسطير
+xlsx.format-pane.stop-color	لون نقطة التوقف
+xlsx.format-pane.stop-position	موضع نقطة التوقف
+xlsx.format-pane.remove-stop	إزالة نقطة التوقف
+xlsx.margins-normal	عادي
+xlsx.margins-wide	عريض
+xlsx.margins-narrow	ضيق
+xlsx.margins-custom	هوامش مخصصة…
+xlsx.hf.back-to-page-setup	العودة إلى إعداد الصفحة
+xlsx.validation.list-needs-extension	هذا الإعداد غير موجود في Excel (التحقق من صحة البيانات لا يعمل في Excel). هل تريد استخدامه؟
+xlsx.design-mode.close	إغلاق وضع التصميم
+xlsx.sheet.delete-ask	هل تريد حذف الورقة؟
+xlsx.grid.menu-insert-columns	إدراج أعمدة…
+xlsx.grid.menu-insert-rows	إدراج صفوف…
+xlsx.grid.menu-shrink-columns	تقليص إلى آخر عمود يحتوي على بيانات
+xlsx.grid.menu-shrink-rows	تقليص إلى آخر صف يحتوي على بيانات
+xlsx.grid.insert-above-n	إدراج صفوف أعلى…
+xlsx.grid.insert-below-n	إدراج صفوف أسفل…
+xlsx.grid.insert-left-n	إدراج أعمدة إلى اليسار…
+xlsx.grid.insert-right-n	إدراج أعمدة إلى اليمين…
+xlsx.grid.add-columns-title	إدراج أعمدة
+xlsx.grid.add-columns-message	عدد الأعمدة المراد إضافتها (من 1 إلى {max}):
+xlsx.grid.add-rows-title	إدراج صفوف
+xlsx.grid.add-rows-message	عدد الصفوف المراد إضافتها (من 1 إلى {max}):
+xlsx.grid.plus-column	إضافة عمود (النقر بالزر الأيمن: عدة أعمدة)
+xlsx.grid.plus-row	إضافة صف (النقر بالزر الأيمن: عدة صفوف)
+xlsx.grid.at-limit-columns	يحتوي الشبكة على أكبر عدد من الأعمدة يمكن أن تحتويه.
+xlsx.grid.at-limit-rows	تحتوي الشبكة على أكبر عدد من الصفوف يمكن أن تحتويه.
+xlsx.grid.paste-trimmed	اللصق أكبر من أكبر شبكة ({columns} عمودًا × {rows} صفًا): تم استبعاد ما يقع خارجها.
+xlsx.machine-readability-check	وكالة التحول الرقمي (اليابان): التحقق من قابلية القراءة الآلية…
+xlsx.machine.title	قابلية القراءة الآلية
+xlsx.machine.desc	يتحقق من المطابقة لـ "{rule}" الصادرة عن وكالة التحول الرقمي. بما يعادل {tool} الإصدار {version}.
+xlsx.machine.rule-link	القواعد الخاصة بقابلية القراءة الآلية في البيانات الإدارية
+xlsx.machine.tool-link	Harunobu
+xlsx.machine.realtime	تحقق في الوقت الفعلي
+xlsx.machine.passed	لم يُعثر على مشكلات في قابلية القراءة الآلية.
+xlsx.machine.passed-sub	لم يُعثر على خلايا مدمجة أو صفوف أو أعمدة مخفية أو صيغ أو كائنات.
+xlsx.machine.scope-note	يتم فحص العناصر التي يمكن الحكم عليها من محتوى الورقة فقط. لا يتم فحص جداول الرموز ورموز المناطق والوحدات وما شابهها.
+xlsx.machine.recheck	إعادة الفحص
+xlsx.machine.recheck-done	اكتملت إعادة الفحص
+xlsx.machine.issue-title	[{id}] {sheet}: {title} ({count})
+xlsx.machine.examples	على سبيل المثال: {cells}
+xlsx.machine.multiple-tables.title	تحتوي الورقة على أكثر من جدول
+xlsx.machine.multiple-tables.desc	ضع جدولًا واحدًا في كل ورقة. انقل الجداول الأخرى إلى أوراق خاصة بها.
+xlsx.machine.split-data.title	البيانات مقسومة بصفوف أو أعمدة فارغة
+xlsx.machine.split-data.desc	احذف الصفوف والأعمدة الفارغة المستخدمة للتخطيط حتى يكون الجدول متصلًا.
+xlsx.machine.stray-info.title	توجد معلومات غير متصلة خارج الجدول
+xlsx.machine.stray-info.desc	احذف الملاحظات والمذكرات، أو انقلها إلى ورقة أخرى.
+xlsx.machine.missing-header.title	لا يوجد ترويسة لأحد الأعمدة
+xlsx.machine.missing-header.desc	أعطِ كل عمود ترويسة تبيّن ما يحتويه.
+xlsx.machine.padded-text.title	تُستخدم المسافات أو فواصل الأسطر للتخطيط
+xlsx.machine.padded-text.desc	أزل المسافات وفواصل الأسطر المضافة للمظهر.
+xlsx.machine.objects.title	تحتوي الورقة على كائنات مثل الأشكال أو الصور أو المخططات
+xlsx.machine.objects.desc	لا تستطيع الآلات قراءة ما بداخل الكائن. أدخل المعلومات في الخلايا.
+xlsx.machine.merged-cells.title	توجد خلايا مدمجة
+xlsx.machine.merged-cells.desc	ألغِ دمج الخلايا وأدخل المحتوى نفسه في كل خلية.
+xlsx.machine.hidden-lines.title	توجد صفوف أو أعمدة مخفية
+xlsx.machine.hidden-lines.desc	احذف الصفوف والأعمدة التي لا تحتاجها بدلًا من إخفائها.
+xlsx.machine.number-as-text.title	تم تخزين رقم كنص
+xlsx.machine.number-as-text.desc	أزل الوحدات والفواصل وعلامات الحواشي لتحويله إلى رقم؛ واحتفظ بالوحدات والملاحظات في عمود آخر.
+xlsx.machine.duplicate-header.title	عمودان لهما الترويسة نفسها
+xlsx.machine.duplicate-header.desc	اجعل ترويسة كل عمود مختلفة.
+xlsx.machine.formula.title	توجد خلايا تحتوي على صيغ
+xlsx.machine.formula.desc	حوّل الصيغ إلى قيم باستخدام لصق القيم.
+xlsx.machine.title-row.title	يوجد صف عنوان قبل صف الترويسة
+xlsx.machine.title-row.desc	ابدأ الورقة بصف الترويسة وأدخل البيانات من الصف الثاني.
+query.step-name.source	المصدر
+query.step-name.promoted-headers	ترقية الترويسات
+query.step-name.demoted-headers	تخفيض الترويسات
+query.step-name.changed-type	تم تغيير النوع
+query.step-name.changed-type-locale	تم تغيير النوع مع المنطقة
+query.step-name.removed-other-columns	تمت إزالة الأعمدة الأخرى
+query.step-name.removed-columns	تمت إزالة الأعمدة
+query.step-name.renamed-columns	تمت إعادة تسمية الأعمدة
+query.step-name.reordered-columns	تمت إعادة ترتيب الأعمدة
+query.step-name.filtered-rows	تمت تصفية الصفوف
+query.step-name.sorted-rows	تم فرز الصفوف
+query.step-name.grouped-rows	تم تجميع الصفوف
+query.step-name.split-delimiter	تقسيم العمود حسب المحدِّد
+query.step-name.split-positions	تقسيم العمود حسب الموضع
+query.step-name.split-lengths	تقسيم العمود حسب الموضع
+query.step-name.split-transition	تقسيم العمود حسب انتقال الحرف
+query.step-name.lowercased-text	نص بأحرف صغيرة
+query.step-name.uppercased-text	نص بأحرف كبيرة
+query.step-name.capitalized-each-word	جعل أول حرف من كل كلمة كبيرًا
+query.step-name.trimmed-text	النص بعد القص
+query.step-name.cleaned-text	نص منظّف
+query.step-name.added-prefix	تمت إضافة بادئة
+query.step-name.added-suffix	تمت إضافة لاحقة
+query.step-name.text-length	طول النص المحسوب
+query.step-name.reversed-rows	الصفوف بترتيب عكسي
+query.step-name.rounded-off	تم التقريب
+query.step-name.rounded-up	تم التقريب لأعلى
+query.step-name.rounded-down	تم التقريب لأسفل
+query.step-name.absolute-value	القيمة المطلقة المحسوبة
+query.step-name.square-root	الجذر التربيعي المحسوب
+query.step-name.extracted-year	تم استخراج السنة
+query.step-name.extracted-month	تم استخراج الشهر
+query.step-name.extracted-day	تم استخراج اليوم
+query.step-name.inserted-year	تم إدراج السنة
+query.step-name.inserted-month	تم إدراج الشهر
+query.step-name.inserted-day	تم إدراج اليوم
+query.step-name.duplicated-column	عمود مكرر
+query.step-name.removed-alternate-rows	تمت إزالة الصفوف المتناوبة
+query.step-name.kept-range	تم الاحتفاظ بنطاق الصفوف
+query.step-name.kept-first-rows	تم الاحتفاظ بأول الصفوف
+query.step-name.kept-last-rows	تم الاحتفاظ بآخر الصفوف
+query.step-name.removed-top-rows	تمت إزالة الصفوف العلوية
+query.step-name.removed-bottom-rows	تمت إزالة الصفوف السفلية
+query.step-name.removed-duplicates	تمت إزالة التكرارات
+query.step-name.removed-blank-rows	تمت إزالة الصفوف الفارغة
+query.step-name.removed-errors	تمت إزالة الأخطاء
+query.step-name.replaced-errors	تم استبدال الأخطاء
+query.step-name.merged-columns	تم دمج الأعمدة
+query.step-name.replaced-value	تم استبدال القيمة
+query.step-name.filled-down	تمت التعبئة لأسفل
+query.step-name.filled-up	تمت التعبئة لأعلى
+query.step-name.transposed-table	تم تبديل الجدول
+query.step-name.pivoted-column	تم تحويل العمود
+query.step-name.unpivoted-columns	تم إلغاء تحويل الأعمدة
+query.step-name.unpivoted-other-columns	تم إلغاء تحويل الأعمدة الأخرى
+query.step-name.merged-queries	تم دمج الاستعلامات
+query.step-name.appended-query	تم إلحاق الاستعلام
+query.step-name.added-custom	تمت الإضافة المخصصة
+query.step-name.added-conditional-column	تمت إضافة عمود شرطي
+query.step-name.added-index	تمت إضافة فهرس
+query.culture.zh-cn	الصينية (المبسطة، الصين)
+query.culture.en-gb	الإنجليزية (المملكة المتحدة)
+query.culture.th-th	التايلاندية (تايلاند)
+query.step-name.inserted-text-length	طول النص المدرج
+query.step-name.inserted-absolute-value	القيمة المطلقة المدرجة
+query.step-name.inserted-square-root	الجذر التربيعي المدرج
+query.op.m-code	خطوة M (كود)
+query.m-error.unsupported	السطر {line}: {name} غير مدعوم حتى الآن.
+query.m-error.syntax	السطر {line}: تعذّرت قراءة الكود: {message}
+query.m-error.raised	{reason}: {message}
+query.m-error.limit	استغرق الكود وقتًا طويلًا للتشغيل أو تعمّق كثيرًا: {message}
+query.m-error.not-table	النتيجة ليست جدولًا (إنها {type}).
+xlsx.query-from-json-array	من ملف JSON
+query.json-arrays	اختر مصفوفة JSON
+query.json-no-arrays	لا توجد مصفوفات JSON للاستيراد
+xlsx.query-from-delimited	من CSV أو TSV (استعلام)
+query.delimited-headers	استخدام الصف الأول كترويسات أعمدة
+xlsx.query-from-parquet-folder	من مجلد Parquet
+xlsx.query-from-sql	تجميع الملفات بـ SQL…
+query.sql-inputs	ملفات الإدخال
+query.sql-no-inputs	أضف ملفًا واحدًا على الأقل
+query.sql-add-file	إضافة ملفات…
+query.sql-sql	SQL (عبارة SELECT واحدة؛ أسماء الإدخال هي أسماء الجداول)
+query.sql-check	التحقق (اختياري)
+query.sql-check-note	عبارة SELECT تعيد رقمًا واحدًا. إذا تجاوز الحد لا يتم تحميل النتيجة (مثلًا عدد الصفوف التي لم تتصل).
+query.sql-check-max	الحد
+query.sql-run	تشغيل
+query.sql-bad-alias	لا يمكن أن يكون "{alias}" اسم جدول (أحرف وأرقام و_ فقط، ولا يبدأ برقم)
+query.sql-alias-twice	اسم الإدخال "{alias}" مستخدم مرتين
+query.sql-bad-max	أدخل الحد كعدد صحيح
+query.sql-unknown-file	"{name}" ليس نوع ملف يمكن قراءته
+query.sql-web-csv-only	يمكن لنسخة المتصفح قراءة ملفات CSV وTSV لأغراض SQL (الأنواع الأخرى تحتاج إلى نسخة سطح المكتب)
+query.sql-too-many	الحد الأقصى {max} إدخالات
+query.sql-file-missing	لم يتم تحديد الملف "{name}" لـ "{alias}"
+query.sql-check-over	التحقق "{name}" تجاوز حده: {value} (الحد {max}). لم يتم تحميل أي شيء.
+query.refreshed-change	تم تحديث {name} ({before} صف ← {rows} صف).
+xlsx.refresh-sql-queries	تحديث كل استعلامات SQL…
+query.sql-none	لا توجد استعلامات SQL في هذا المصنف
+query.sql-refreshed-all	تم تحديث استعلامات SQL: {done}؛ لم يتم تحديث: {failed}.
+xlsx.cell-style.normal	عادي
+xlsx.cell-style.bad	سيئ
+xlsx.cell-style.good	جيد
+xlsx.cell-style.neutral	محايد
+xlsx.cell-style.calculation	حساب
+xlsx.cell-style.checkCell	خلية تحقق
+xlsx.cell-style.explanatoryText	نص توضيحي
+xlsx.cell-style.input	إدخال
+xlsx.cell-style.linkedCell	خلية مرتبطة
+xlsx.cell-style.note	ملاحظة
+xlsx.cell-style.output	إخراج
+xlsx.cell-style.warningText	نص تحذير
+xlsx.cell-style.title	عنوان
+xlsx.cell-style.heading1	عنوان 1
+xlsx.cell-style.heading2	عنوان 2
+xlsx.cell-style.heading3	عنوان 3
+xlsx.cell-style.heading4	عنوان 4
+xlsx.cell-style.total	الإجمالي
+xlsx.cell-style.accent1pct20	20% - تمييز1
+xlsx.cell-style.accent2pct20	20% - تمييز2
+xlsx.cell-style.accent3pct20	20% - تمييز3
+xlsx.cell-style.accent4pct20	20% - تمييز4
+xlsx.cell-style.accent5pct20	20% - تمييز5
+xlsx.cell-style.accent6pct20	20% - تمييز6
+xlsx.cell-style.accent1pct40	40% - تمييز1
+xlsx.cell-style.accent2pct40	40% - تمييز2
+xlsx.cell-style.accent3pct40	40% - تمييز3
+xlsx.cell-style.accent4pct40	40% - تمييز4
+xlsx.cell-style.accent5pct40	40% - تمييز5
+xlsx.cell-style.accent6pct40	40% - تمييز6
+xlsx.cell-style.accent1pct60	60% - تمييز1
+xlsx.cell-style.accent2pct60	60% - تمييز2
+xlsx.cell-style.accent3pct60	60% - تمييز3
+xlsx.cell-style.accent4pct60	60% - تمييز4
+xlsx.cell-style.accent5pct60	60% - تمييز5
+xlsx.cell-style.accent6pct60	60% - تمييز6
+xlsx.cell-style.accent1	تمييز1
+xlsx.cell-style.accent2	تمييز2
+xlsx.cell-style.accent3	تمييز3
+xlsx.cell-style.accent4	تمييز4
+xlsx.cell-style.accent5	تمييز5
+xlsx.cell-style.accent6	تمييز6
+xlsx.cell-style.comma	فاصلة
+xlsx.cell-style.comma0	فاصلة [0]
+xlsx.cell-style.currency	عملة
+xlsx.cell-style.currency0	عملة [0]
+xlsx.cell-style.percent	نسبة مئوية
+docname.sheet	ورقة{n}
+docname.series	سلسلة{n}

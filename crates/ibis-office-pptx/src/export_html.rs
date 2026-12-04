@@ -6,7 +6,7 @@
 
 use gpui_kit::*;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 
 /// The words the page writes itself, in the UI's language.
 fn labels() -> ibis_formats::slides_html::Labels {
@@ -30,29 +30,29 @@ pub(crate) fn page_for(presentation: &ibis_doc_model::Presentation, title: &str,
 }
 
 #[ibis_office_macros::editor_ext(ExportHtml)]
-impl SlideEditor {
+impl BaseEditor {
     /// ファイル > 書き出し > Web ページ（.html）.
     pub(crate) fn export_html(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_edit(window, cx);
         let (stem, _) = self.name_parts();
         let title = if stem.is_empty() { "Presentation".to_string() } else { stem.clone() };
-        let english = crate::shell::i18n::language() == crate::shell::i18n::Language::English;
+        let english = crate::shell::i18n::language() != crate::shell::i18n::Language::Japanese;
         let page = page_for(self.presentation(), &title, english);
         // The browser makes the page itself, with the pictures (below): here it only asks whether there is a page.
         #[cfg(target_family = "wasm")]
         if let Err(message) = page {
-            return self.report(Err(message), cx);
+            return self.report_written(Err(message), cx);
         }
         #[cfg(not(target_family = "wasm"))]
         let html = match page {
             Ok(html) => html,
-            Err(message) => return self.report(Err(message), cx),
+            Err(message) => return self.report_written(Err(message), cx),
         };
         let name = format!("{title}.html");
         #[cfg(not(target_family = "wasm"))]
         {
             let directory = self.path.as_deref().and_then(|p| p.parent()).map(std::path::Path::to_path_buf).or_else(|| std::env::var_os("HOME").map(Into::into)).unwrap_or_else(|| ".".into());
-            let picked = cx.prompt_for_new_path(&directory, Some(&name));
+            let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
                 // The page with its charts and SmartArt as pictures (`--export html`, #208); without the program, the page as it is made here (their places framed).
@@ -61,8 +61,8 @@ impl SlideEditor {
                     Some(job) => cx.background_executor().spawn(async move { job() }).await.map(|written| crate::shell::i18n::format("pptx.html-exported", &[("path", &written.display())]).to_string()),
                     None => std::fs::write(&path, html).map(|()| crate::shell::i18n::format("pptx.html-exported", &[("path", &path.display())]).to_string()).map_err(|e| e.to_string()),
                 }
-                .map_err(|e| crate::shell::i18n::format("pptx.html-export-failed", &[("error", &e)]).to_string());
-                this.update(cx, |this, cx| this.report(result, cx)).ok();
+                .map_err(|e| e.to_string());
+                this.update(cx, |this, cx| this.report_written(result, cx)).ok();
             })
             .detach();
         }

@@ -55,6 +55,7 @@ pub(crate) fn authors(package: &Package, main_rels: &HashMap<String, Relationshi
 
 /// A comment's text: its paragraphs (`a:p`, or `p:text` for an older one)
 /// joined by `\n`.
+// limit-ok: the XML tree of a part that `Package::read` checked (nested at most `MAX_ELEMENT_NESTING`; tests/limits_nesting.rs)
 fn text(node: Node) -> String {
     // PowerPoint's line breaks are CR LF in the text (an escaped CR stays
     // one when read): one `\n` each.

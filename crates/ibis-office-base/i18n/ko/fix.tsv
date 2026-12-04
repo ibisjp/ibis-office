@@ -1,0 +1,600 @@
+# ibisOffice UI text (Korean): fix 담당. 키<TAB>문자(shell/i18n.rs).
+fix.dedupe-edit.my-data-has-headers	내 데이터에 머리글 있음: 켜기
+fix.dedupe-edit.my-data-has-headers-off	내 데이터에 머리글 있음: 끄기
+fix.dedupe-edit.columns-compare	비교할 열
+fix.dedupe-edit.unselect-all	모두 선택 취소
+fix.dedupe-edit.remove-duplicates	중복 항목 제거
+fix.goto-special.select	선택
+fix.goto-special.constants	상수
+fix.goto-special.blanks	빈 셀
+fix.goto-special.current-region	현재 영역
+fix.goto-special.last-cell	마지막 셀
+fix.goto-special.visible-cells-only	보이는 셀만
+fix.goto-special.text	텍스트
+fix.goto-special.logicals	논리값
+fix.goto-special.errors	오류
+fix.goto-special.go-special	이동 옵션
+fix.text-columns.enter-break-positions-character	나눌 위치를 1 이상의 글자 수로 쉼표로 구분하여 입력하십시오(예: 3, 8).
+fix.text-columns.enter-break-positions-e-g	나눌 위치를 입력하십시오(예: 3, 8).
+fix.text-columns.select-least-one-delimiter	구분 기호를 하나 이상 선택하십시오.
+fix.text-columns.other-1-character	기타(글자 1개)
+fix.text-columns.only-one-column-can-converted	한 번에 한 열만 변환할 수 있습니다.
+fix.text-columns.enter-destination-cell-e-g	대상 셀을 입력하십시오(예: B1).
+fix.text-columns.there-no-data-split	나눌 데이터가 없습니다.
+fix.text-columns.there-already-data-here-replace	여기에 이미 데이터가 있습니다. 덮어쓰려면 나누기를 다시 누르십시오.
+fix.text-columns.delimiters	구분 기호
+fix.text-columns.fixed-width	고정 너비
+fix.text-columns.break-positions-characters-start	나눌 위치(처음부터의 글자 수)
+fix.text-columns.tab	탭
+fix.text-columns.semicolon	세미콜론
+fix.text-columns.comma	쉼표
+fix.text-columns.space	공백
+fix.text-columns.treat-consecutive-delimiters-one	연속된 구분 기호를 하나로 처리
+fix.text-columns.destination	대상
+fix.text-columns.preview	미리 보기
+fix.text-columns.replace	바꾸기
+fix.text-columns.split	나누기
+fix.text-columns.text-columns	텍스트 나누기
+fix.validation.value-does-not-match-data	이 값은 이 셀에 지정된 데이터 유효성 검사 제한에 맞지 않습니다.
+fix.validation.input-message-optional	입력 메시지(선택 사항)
+fix.pivot-options.data	데이터
+fix.goto.footnote	각주
+fix.goto.endnote	미주
+fix.help-panels.start	시작 번호
+fix.dedupe-edit.select-all	모두 선택
+fix.validation.clear-all	모두 지우기
+fix.pivot.settings	설정
+dedupe.done	중복 값 {gone}개를 찾아 제거했습니다. 고유 값 {left}개가 남았습니다.
+dedupe.column-heading	열 {column}({heading})
+dedupe.column	열 {column}
+text-columns.done	행 {rows}개를 나누었습니다.
+text-columns.source	나눌 셀: {cells}
+text-columns.quote	텍스트 한정자: {quote}
+text-columns.format	열 데이터 서식: {format}
+goto-special.done	셀 {count}개를 선택했습니다.
+edit.refused	이 작업을 할 수 없습니다({error}).
+flash-fill.done	빠른 채우기: 셀 {count}개를 채웠습니다.
+fix.misc.flash-fill-couldn-t-recognize	빠른 채우기가 패턴을 인식하지 못했습니다. 열에 예시를 입력한 후 다시 시도하십시오.
+fix.validation.any-value	모든 값
+fix.validation.whole-number	정수
+fix.validation.decimal	소수
+fix.validation.list	목록
+fix.validation.text-length	텍스트 길이
+fix.validation.between	사이
+fix.validation.not-between	사이가 아님
+fix.validation.equal	같음
+fix.validation.not-equal	같지 않음
+fix.validation.greater-than	보다 큼
+fix.validation.less-than	보다 작음
+fix.validation.greater-than-equal	보다 크거나 같음
+fix.validation.less-than-equal	보다 작거나 같음
+fix.validation.stop	중지
+fix.validation.warning	경고
+fix.validation.information	정보
+fix.validation.allow	허용
+fix.validation.source	원본
+fix.validation.ignore-blank	빈 셀 무시
+fix.validation.cell-dropdown	셀 내 드롭다운
+fix.validation.input-message	입력 메시지
+fix.validation.error-alert	오류 메시지
+fix.validation.show-input-message-when-cell	셀을 선택하면 입력 메시지 표시
+fix.validation.show-error-alert-after-invalid	잘못된 데이터를 입력하면 오류 메시지 표시
+fix.validation.value-range-formula-list-comma	값, 범위 또는 수식(목록: 쉼표로 구분)
+fix.validation.second-value-between	두 번째 값(사이 조건용)
+fix.validation.enter-source	원본을 입력하십시오.
+fix.validation.enter-formula	수식을 입력하십시오.
+fix.validation.validation-rule-set	유효성 검사 규칙을 설정했습니다.
+fix.validation.validation-rules-cleared	유효성 검사 규칙을 지웠습니다.
+xlsx.protect-sheet	시트 보호…
+xlsx.unprotect-sheet	시트 보호 해제…
+xlsx.lock-cells	셀 잠금
+xlsx.hide-formulas	수식 숨기기
+fix.protection.cell-chart-you-re-trying	변경하려는 셀 또는 차트가 보호된 시트에 있습니다. 변경하려면 시트 보호를 해제하십시오. 암호를 입력하라는 메시지가 표시될 수 있습니다.
+fix.protection.select-locked-cells	잠긴 셀 선택
+fix.protection.select-unlocked-cells	잠기지 않은 셀 선택
+fix.protection.format-cells	셀 서식
+fix.protection.format-columns	열 서식
+fix.protection.format-rows	행 서식
+fix.protection.insert-columns	열 삽입
+fix.protection.insert-rows	행 삽입
+fix.protection.insert-hyperlinks	하이퍼링크 삽입
+fix.protection.delete-columns	열 삭제
+fix.protection.delete-rows	행 삭제
+fix.protection.use-autofilter	자동 필터 사용
+fix.protection.use-pivottable-pivotchart	피벗 테이블 및 피벗 차트 사용
+fix.protection.edit-objects	개체 편집
+fix.protection.edit-scenarios	시나리오 편집
+fix.protection.password-optional	암호(선택 사항)
+fix.protection.reenter-password	암호 다시 입력
+fix.protection.protect-worksheet-contents-locked	워크시트 및 잠긴 셀의 내용 보호
+fix.protection.allow-all-users-worksheet	이 워크시트의 모든 사용자에게 다음을 허용
+fix.protection.unprotect-sheet	시트 보호 해제
+fix.protection.protect-sheet	시트 보호
+fix.protection.unprotect	보호 해제
+fix.protection.protect-sheet-2	시트 보호
+fix.protection.confirmation-password-not	확인 암호가 일치하지 않습니다.
+fix.protection.password-you-supplied-not-correct	입력한 암호가 올바르지 않습니다.
+xlsx.series	계열…
+fix.series.series	계열
+fix.series.type	유형
+fix.series.date-unit	날짜 단위
+fix.series.day	일
+fix.series.weekday	평일
+fix.series.month	월
+fix.series.year	년
+fix.series.step-value	증분 값
+fix.series.stop-value	종료 값
+fix.series.enter-step-value	증분 값을 입력하십시오.
+fix.series.enter-number-date-stop-value	종료 값으로 숫자 또는 날짜를 입력하십시오.
+fix.series.enter-stop-value-fill-one	한 셀에서 채우려면 종료 값을 입력하십시오.
+fix.series.enter-number-date-first-cell	첫 번째 셀에 숫자 또는 날짜를 입력하십시오.
+page-setup.bad	{field}에 0 이상의 수(mm)를 입력하십시오.
+fix.help-panels.left-inside	왼쪽(안쪽)
+fix.help-panels.right-outside	오른쪽(바깥쪽)
+fix.help-panels.gutter	제본 여백
+fix.help-panels.gutter-position	제본 여백 위치
+fix.help-panels.mirror-margins	대칭 여백
+fix.help-panels.header-footer-edge	머리글 및 바닥글(가장자리에서)
+fix.help-panels.top	위쪽
+fix.help-panels.center	가운데
+fix.help-panels.bottom	아래쪽
+fix.help-panels.margins-too-large-paper	여백이 용지에 비해 너무 큽니다.
+fix.help-panels.page-setup-changed	페이지 설정이 바뀌었습니다.
+fix.help-panels.footnote-endnote	각주 및 미주
+fix.help-panels.location	위치
+fix.help-panels.bottom-page	페이지 아래쪽
+fix.help-panels.below-text	텍스트 아래
+fix.help-panels.end-section	구역 끝
+fix.help-panels.end-document	문서 끝
+fix.help-panels.number-format	번호 서식
+fix.help-panels.numbering	번호 매기기
+fix.help-panels.continuous	연속
+fix.help-panels.restart-each-section	구역마다 다시 시작
+fix.help-panels.restart-each-page	페이지마다 다시 시작
+fix.help-panels.enter-whole-number-1-more	시작 번호에 1 이상의 정수를 입력하십시오.
+fix.help-panels.footnote-endnote-settings-changed	각주 및 미주 설정이 바뀌었습니다.
+docx.list.format	번호 서식
+docx.list.suffix	번호 뒤에 넣을 문자
+docx.list.suffix-tab	탭 문자
+docx.list.suffix-space	공백
+docx.list.suffix-none	없음
+docx.bookmark	책갈피…
+fix.help-panels.bookmark	책갈피
+fix.help-panels.bookmark-name	책갈피 이름
+fix.common.add	추가
+fix.help-panels.hidden-bookmarks	숨겨진 책갈피
+fix.help-panels.bookmark-name-must-begin-letter	책갈피 이름은 글자로 시작해야 하며, 글자, 숫자 및 _만 포함할 수 있습니다(최대 40자).
+fix.help-panels.bookmark-added	책갈피를 추가했습니다.
+fix.help-panels.bookmark-deleted	책갈피를 삭제했습니다.
+fix.list-formats.japanese-counting	일본식 번호 매기기
+fix.list-formats.iroha	이로하
+docx.watermark	워터마크…
+fix.help-panels.watermark	워터마크
+fix.help-panels.remove-watermark	워터마크 제거
+fix.help-panels.semitransparent	반투명
+fix.help-panels.diagonal	대각선
+fix.print.horizontal	가로
+fix.help-panels.confidential	대외비
+fix.help-panels.do-not-copy	복사 금지
+fix.help-panels.asap	긴급
+fix.help-panels.draft	초안
+fix.help-panels.sample	샘플
+fix.help-panels.urgent	긴급
+fix.help-panels.silver	은색
+docx.style.new	새 스타일…
+fix.style-new.new-style	새 스타일
+fix.style-new.paragraph	단락
+fix.style-new.style-based	다음을 기준으로 한 스타일
+fix.style-new.style-following-paragraph	다음 단락의 스타일
+fix.style-new.change-base	기준 변경
+fix.style-new.style-name-based	스타일 "{name}"은(는) 다음을 기준으로 합니다
+fix.style-new.enter-name-style	스타일 이름을 입력하십시오.
+fix.style-new.style-name-already-exists	같은 이름의 스타일이 이미 있습니다.
+fix.style-new.there-no-style-named-name	"{name}" 스타일이 없습니다.
+fix.misc.style-name-created	스타일 "{name}"을(를) 만들었습니다.
+fix.style-new.style-can-t-base-based	이 스타일을 기준 스타일로 할 수 없습니다(이 스타일을 기준으로 하고 있습니다).
+fix.style-new.base-style-changed	기준 스타일을 바꾸었습니다.
+docx.cstyle	글자 스타일
+docx.cstyle.clear	글자 스타일 지우기
+app.settings	설정…
+fix.right-tabs.chart-editor	차트 편집기
+fix.right-tabs.format	서식
+fix.file-actions.opened-preview-press-p-print	미리 보기에서 열었습니다. 인쇄하려면 ⌘P를 누르십시오.
+app.file.print	인쇄…
+fix.symbols.punctuation-symbols	구두점 및 기호
+fix.symbols.mathematical-operators	수학 연산자
+fix.symbols.greek	그리스 문자
+fix.symbols.box-drawing-shapes	상자 그리기 및 도형
+fix.symbols.circled-numbers-units	원 숫자 및 단위
+fix.symbols.symbols-special-characters	기호 및 특수 문자
+about.version	버전 {version}
+about.license	AGPL-3.0-only 또는 상업용 라이선스에 따라 제공됩니다.
+about.hwp-spec-credit	본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
+about.update-available	새 버전을 사용할 수 있습니다.
+fix.picture-panel.rotate-flip	회전 및 대칭
+fix.picture-panel.rotate-left-90	왼쪽으로 90° 회전
+fix.picture-panel.rotate-right-90	오른쪽으로 90° 회전
+fix.picture-panel.flip-horizontal	좌우 대칭
+fix.picture-panel.flip-vertical	상하 대칭
+fix.picture-panel.crop	자르기
+fix.picture-panel.apply-crop	자르기 적용
+fix.picture-panel.enter-crop-number-0-up	자르기 값을 0 이상 100(%) 미만의 수로 입력하십시오.
+fix.picture-panel.top-plus-bottom-left-plus	위+아래, 왼쪽+오른쪽 값은 각각 100% 미만이어야 합니다.
+fix.toolbar.don-t-add-space-between	같은 스타일의 단락 사이에 간격을 넣지 않기
+fix.toolbar.none-0-pt	없음(0pt)
+fix.toolbar.1-pt-above	1pt 이상
+fix.toolbar.10-pt-above	10pt 이상
+fix.toolbar.12-pt-above-default	12pt 이상(기본값)
+fix.toolbar.14-pt-above	14pt 이상
+fix.toolbar.16-pt-above	16pt 이상
+fix.toolbar.18-pt-above	18pt 이상
+fix.toolbar.clear-setting	설정 지우기
+xlsx.print-options	인쇄 옵션
+xlsx.print.gridlines	눈금선
+xlsx.print.headings	행/열 머리글
+xlsx.print.black-white	흑백
+xlsx.print.draft	빠른 인쇄
+fix.print.columns-repeat-left	왼쪽에 반복할 열
+fix.print.use-selected-columns	선택한 열 사용
+fix.print.columns-repeat-left-cols-printed	왼쪽에 반복할 열: {cols}(모든 페이지의 왼쪽에 인쇄)
+fix.print.columns-repeat-left-none	왼쪽에 반복할 열: 없음
+fix.print.postcard	엽서
+fix.print.center-page	페이지 가운데 맞춤
+fix.print.vertical	세로
+pptx.insert-chart.pie-of-pie	원형 대 원형
+pptx.insert-chart.bar-of-pie	원형 대 가로 막대
+fix.chart-edit.pie-chart-type	원형 대 원형/막대형 차트 종류
+fix.chart-edit.pie-pie	원형 대 원형
+fix.chart-edit.bar-pie	원형 대 가로 막대
+fix.chart-edit.split-series	계열 분할 기준
+fix.chart-edit.percent	%
+fix.chart-edit.split-position-value	분할 위치/값
+fix.chart-edit.second-plot-size	두 번째 플롯 크기
+fix.chart-edit.enter-number-split-position-value	분할 위치/값에 숫자를 입력하십시오.
+fix.chart-edit.enter-integer-between-5-200	두 번째 플롯 크기에 5에서 200 사이의 정수를 입력하십시오.
+pptx.insert-chart.stock-hlc	주식형(고가-저가-종가)
+pptx.insert-chart.stock-ohlc	주식형(시가-고가-저가-종가)
+pptx.insert-chart.stock-vhlc	주식형(거래량-고가-저가-종가)
+pptx.insert-chart.stock-vohlc	주식형(거래량-시가-고가-저가-종가)
+fix.chart-edit.stock-chart-options	주식형 차트 옵션
+fix.chart-edit.high-low-lines	고저선
+fix.chart-edit.up-down-bars	상승/하락 막대
+fix.chart-edit.drop-lines	강하선
+xlsx.chart-series	계열
+xlsx.chart-series-add	+ 계열 추가
+xlsx.chart-series-last-error	마지막 계열은 삭제할 수 없습니다.
+xlsx.chart-series-reorder-error	이 차트에서는 계열 순서를 바꿀 수 없습니다.
+xlsx.chart-series-add-error	이 차트에는 계열을 추가할 수 없습니다.
+xlsx.chart-series-delete-error	이 차트의 계열을 삭제할 수 없습니다.
+xlsx.arrange-all	모두 정렬...
+xlsx.arrange-windows	창 정렬
+xlsx.arrange-tiled	바둑판식 배열
+xlsx.arrange-horizontal	가로
+xlsx.arrange-vertical	세로
+xlsx.arrange-cascade	계단식
+xlsx.arrange-active-only	활성 통합 문서의 창
+fix.arrange-windows.arrange-windows	창 정렬
+fix.arrange-windows.arrange	정렬
+fix.arrange-windows.tiled	바둑판식 배열
+fix.arrange-windows.horizontal	가로
+fix.arrange-windows.vertical	세로
+fix.arrange-windows.cascade	계단식
+fix.arrange-windows.windows-active-workbook	활성 통합 문서의 창
+xlsx.new-window	새 창
+fix.misc.new-window	새 창
+fix.editor.do-you-want-save-changes	변경 내용을 저장하시겠습니까?
+fix.editor.don-t-save	저장 안 함
+xlsx.sync-scrolling	동기 스크롤
+xlsx.reset-window-position	창 위치 재설정
+fix.misc.view-side-side	나란히 보기
+fix.misc.synchronous-scrolling	동기 스크롤
+fix.misc.reset-window-position	창 위치 재설정
+xlsx.compatibility.title	호환성 검사
+xlsx.compatibility.desc	통합 문서에서 이전 버전 Excel(97-2003)이 지원하지 않는 기능을 검사하고 문제를 요약합니다.
+xlsx.compatibility.passed	호환성 문제가 없습니다
+xlsx.compatibility.passed-sub	이 통합 문서에는 Excel 97-2003에서 기능이 크게 손실되는 요소가 없습니다.
+xlsx.compatibility.significant	기능이 크게 손실됨
+xlsx.compatibility.minor	충실도가 약간 손실됨
+xlsx.compatibility.recheck	다시 검사
+xlsx.compatibility.recheck-done	호환성 검사를 다시 평가했습니다.
+fix.misc.check-compatibility	호환성 검사…
+fix.misc.compatibility-checker	호환성 검사
+fix.misc.significant-loss-functionality	기능이 크게 손실됨
+fix.misc.minor-loss-fidelity	충실도가 약간 손실됨
+fix.misc.recheck	다시 검사
+xlsx.autorecover-settings	자동 복구 설정…
+xlsx.autorecover.settings-title	자동 복구 설정
+xlsx.autorecover.section-general	일반 설정
+xlsx.autorecover.enabled-label	자동 복구 정보 저장 간격
+xlsx.autorecover.interval-label	간격
+xlsx.autorecover.interval-minutes-unit	분
+xlsx.autorecover.keep-unsaved-label	저장하지 않고 닫으면 마지막 자동 복구 버전 유지
+xlsx.autorecover.section-location	파일 위치
+xlsx.autorecover.location-label	자동 복구 파일 위치
+xlsx.autorecover.reset-location	기본값으로 다시 설정
+xlsx.autorecover.section-workbook	현재 통합 문서
+xlsx.autorecover.disable-workbook-label	이 통합 문서만 자동 복구 사용 안 함
+xlsx.autorecover.save-now-btn	지금 자동 복구 데이터 저장
+xlsx.autorecover.save-btn	설정 저장
+xlsx.autorecover.saved-msg	설정을 저장했습니다.
+xlsx.autorecover.error-interval	1에서 120분 사이의 간격을 지정하십시오.
+xlsx.autorecover.error-path	대상 폴더를 만들 수 없습니다
+xlsx.autorecover.now-done	자동 복구 스냅숏을 저장했습니다
+xlsx.autorecover.now-failed	자동 복구 스냅숏을 저장하지 못했습니다
+xlsx.autorecover.banner-text	[자동 복구] 이 통합 문서는 예기치 않게 닫힌 뒤 복구되었습니다. 변경 내용을 유지하려면 저장하십시오.
+xlsx.autorecover.save-as	다른 이름으로 저장
+xlsx.autorecover.discard	버리기
+xlsx.autorecover.wasm-save-unsupported	웹 브라우저 버전에서는 자동 복구 스냅숏을 지원하지 않습니다
+xlsx.recover-unsaved	저장되지 않은 통합 문서 복구…
+xlsx.recover.title	저장되지 않은 통합 문서 복구
+xlsx.recover.panel-desc	저장하지 않고 닫은 통합 문서의 자동 백업 목록입니다.
+xlsx.recover.empty-title	복구할 저장되지 않은 통합 문서가 없습니다
+xlsx.recover.empty-desc	저장하지 않고 닫았거나 예기치 않게 종료된 파일이 여기에 표시됩니다.
+xlsx.recover.date-label	날짜
+xlsx.recover.size-label	크기
+xlsx.recover.opened-status	복구한 통합 문서를 열었습니다
+xlsx.recover.open-failed	파일을 열지 못했습니다
+xlsx.recover.deleted-msg	복구 파일을 삭제했습니다.
+xlsx.recover.all-deleted-msg	복구 파일을 모두 삭제했습니다.
+xlsx.recover.clear-all	모두 지우기
+xlsx.recover.rescan	다시 검색
+xlsx.recover.wasm-unsupported	웹 브라우저 버전에서는 저장되지 않은 통합 문서 복구를 지원하지 않습니다
+xlsx.backup-save-settings	백업 및 저장 설정…
+xlsx.backupsave.panel-title	백업 및 저장 설정
+xlsx.backupsave.section-default-loc	기본 저장 위치
+xlsx.backupsave.default-loc-desc	새 통합 문서를 저장할 때의 기본 폴더를 지정합니다.
+xlsx.backupsave.reset-default-loc	기본값으로 다시 설정
+xlsx.backupsave.section-backup	백업 복사본 만들기
+xlsx.backupsave.always-backup-label	저장할 때 항상 백업 복사본 만들기
+xlsx.backupsave.backup-format-label	백업 형식
+xlsx.backupsave.format-xlk	Excel 호환(.xlk)
+xlsx.backupsave.format-xlsx	Excel 통합 문서(.xlsx)
+xlsx.backupsave.backup-location-label	위치
+xlsx.backupsave.loc-same-folder	원본 파일과 같은 위치
+xlsx.backupsave.loc-custom-folder	지정한 폴더
+xlsx.backupsave.custom-folder-label	백업 대상 폴더
+xlsx.backupsave.section-workbook	현재 통합 문서 설정
+xlsx.backupsave.wb-backup-label	이 통합 문서는 항상 백업 만들기
+xlsx.backupsave.backup-now-btn	지금 백업 만들기
+xlsx.backupsave.error-default-path	기본 저장 폴더를 만들 수 없습니다
+xlsx.backupsave.error-backup-path	백업 대상 폴더를 만들 수 없습니다
+xlsx.backupsave.save-failed	설정을 저장하지 못했습니다
+xlsx.backupsave.saved-msg	설정을 저장했습니다.
+xlsx.backupsave.wasm-unsupported	웹 브라우저 버전에서는 백업 설정을 지원하지 않습니다
+xlsx.backupsave.backup-now-done	백업을 만들었습니다
+xlsx.backupsave.backup-now-failed	백업을 만들지 못했습니다
+xlsx.backupsave.need-save-first	통합 문서가 아직 저장되지 않았습니다. 먼저 저장하십시오.
+xlsx.backupsave.save-settings-btn	설정 저장
+xlsx.open-and-repair	손상된 통합 문서 복구…
+xlsx.repair.title	손상된 통합 문서 복구
+xlsx.repair.desc	손상된 Excel 통합 문서를 복구하거나 수식과 값을 추출합니다.
+xlsx.repair.file-label	복구할 통합 문서
+xlsx.repair.browse-btn	찾아보기…
+xlsx.repair.prompt-file	복구할 통합 문서 선택
+xlsx.repair.mode-label	복구 옵션
+xlsx.repair.mode-repair	복구(권장)
+xlsx.repair.mode-repair-desc	데이터, 서식 및 수식을 가능한 한 많이 복구합니다.
+xlsx.repair.mode-formulas	데이터 추출: 수식 복구
+xlsx.repair.mode-formulas-desc	스타일과 개체를 제거하고 수식과 값을 추출합니다.
+xlsx.repair.mode-values	데이터 추출: 값으로 변환
+xlsx.repair.mode-values-desc	수식을 계산된 고정 값으로 변환하여 안전하게 추출합니다.
+xlsx.repair.execute-btn	복구하여 열기
+xlsx.repair.close-btn	닫기
+xlsx.repair.error-no-file	파일을 지정하지 않았습니다.
+xlsx.repair.error-not-found	지정한 파일을 찾을 수 없습니다.
+xlsx.repair.error-read	파일을 읽지 못했습니다
+xlsx.repair.error-failed	통합 문서를 복구하지 못했습니다
+xlsx.repair.success-msg	통합 문서를 복구했습니다.
+xlsx.repair.banner-default	[복구됨] 이 통합 문서는 손상에서 복구되었습니다. 결과를 확인한 후 새 파일로 저장하십시오.
+xlsx.repair.banner-tag	복구됨
+xlsx.repair.banner-advice	결과를 확인한 후 새 파일로 저장하십시오.
+xlsx.repair.show-report-btn	보고서 표시
+xlsx.repair.banner-close	닫기
+xlsx.insert.wordart	WordArt
+xlsx.insert.wordart-styles	WordArt 스타일
+xlsx.text.warp	변형
+xlsx.text.wordart-styles	WordArt 스타일
+xlsx.wordart.style1	채우기: 검정, 텍스트 1
+xlsx.wordart.style2	채우기: 파랑, 강조 1, 그림자
+xlsx.wordart.style3	채우기: 주황, 강조 2, 윤곽선
+xlsx.wordart.style4	채우기: 흰색, 윤곽선: 검정
+xlsx.wordart.style5	채우기: 금색, 그림자
+xlsx.wordart.style6	채우기: 파랑, 윤곽선: 흰색, 그림자
+xlsx.text.warp.none	변형 없음
+xlsx.text.warp.arch-up	위로 아치형
+xlsx.text.warp.arch-down	아래로 아치형
+xlsx.text.warp.circle	원
+xlsx.text.warp.button	단추
+xlsx.text.warp.curve-up	위로 곡선
+xlsx.text.warp.curve-down	아래로 곡선
+xlsx.text.warp.wave1	물결 1
+xlsx.text.warp.wave2	물결 2
+xlsx.text.warp.double-wave1	이중 물결 1
+xlsx.text.warp.inflate	부풀리기
+xlsx.text.warp.deflate	줄이기
+xlsx.text.warp.stop	정지
+xlsx.text.warp.triangle	삼각형
+xlsx.text.warp.triangle-inverted	역삼각형
+xlsx.text.warp.chevron	셰브론
+xlsx.text.warp.chevron-inverted	역셰브론
+xlsx.text.warp.fade-right	오른쪽 페이드
+xlsx.text.warp.fade-left	왼쪽 페이드
+xlsx.text.warp.fade-up	위쪽 페이드
+xlsx.text.warp.fade-down	아래쪽 페이드
+xlsx.chart.save-template	서식 파일로 저장…
+xlsx.chart-save-template	서식 파일로 저장…
+xlsx.chart.apply-template	서식 파일 적용…
+xlsx.chart-apply-template	서식 파일 적용…
+fix.chart-template.chart-template	차트 서식 파일
+fix.chart-template.apply-template	서식 파일 적용
+fix.chart-template.save-template	서식 파일로 저장
+fix.chart-template.template-name	서식 파일 이름
+fix.chart-template.saved-templates	저장된 서식 파일
+fix.chart-template.no-saved-templates-found	저장된 서식 파일이 없습니다.
+fix.chart-template.apply-file	파일에서 적용…
+fix.chart-template.select-chart-template	차트 서식 파일 선택
+fix.chart-template.invalid-template-name	서식 파일 이름이 올바르지 않습니다.
+fix.chart-template.please-select-template-apply	적용할 서식 파일을 선택하십시오.
+fix.chart-edit.surface-type	표면 유형
+fix.chart-edit.3-d-surface	3차원 표면
+fix.chart-edit.3-d-wireframe	3차원 와이어프레임
+fix.chart-edit.contour	등고선
+fix.chart-edit.wireframe-contour	와이어프레임 등고선
+pptx.insert-chart.surface-3d	3차원 표면
+pptx.insert-chart.surface-3d-wireframe	3차원 와이어프레임 표면
+pptx.insert-chart.contour	등고선
+pptx.insert-chart.contour-wireframe	와이어프레임 등고선
+xlsx.insert-pivot-chart	피벗 차트…
+xlsx.pivot-chart	피벗 차트
+xlsx.pivot-chart-source	연결된 피벗 테이블
+xlsx.pivot-chart-open-fields	피벗 테이블 필드…
+xlsx.pivot-chart-inserted	피벗 차트를 삽입했습니다
+xlsx.toggle-phonetic	후리가나 표시/숨기기
+xlsx.phonetic-edit	후리가나 편집…
+fix.phonetic.edit-furigana	후리가나 편집
+fix.phonetic.furigana	후리가나
+fix.phonetic.cell	셀
+
+
+fix.font-name.yu-mincho	유 명조
+fix.font-name.yu-gothic	유 고딕
+fix.font-name.ms-mincho	MS 명조
+fix.font-name.ms-gothic	MS 고딕
+fix.font-name.biz-udp-mincho	BIZ UDP명조
+fix.font-name.biz-udp-gothic	BIZ UDP고딕
+help.update-log	업데이트 기록 표시
+fix.update.found	ibisOffice의 새 버전을 사용할 수 있습니다. 업데이트하시겠습니까?
+fix.update.found.detail	버전 {version}(현재 {current}). 업데이트하려면 ibisOffice가 종료된 후 다시 열립니다.
+fix.update.yes	예
+fix.update.open-site	다운로드 페이지 열기
+fix.update.no	아니요
+fix.update.failed	ibisOffice를 업데이트할 수 없습니다.
+fix.update.failed.detail	다운로드 페이지에서 다시 내려받아 설치하십시오: {url}
+fix.update.translocated.detail	ibisOffice.app을 응용 프로그램 폴더로 옮긴 후 다시 열면 자동으로 업데이트할 수 있습니다.
+fix.update.setting	시작할 때 업데이트 확인
+fix.update.setting.note	더 새로운 버전이 있으면 ibisOffice가 내려받은 후 업데이트할지 묻습니다.
+fix.update.log-path	업데이트 기록: {log}
+fix.formula-bar.expand	수식 입력줄 펼치기
+fix.formula-bar.collapse	수식 입력줄 접기
+xlsx.chart-type	차트 종류
+fix.validation.continue	계속하시겠습니까?
+fix.validation.cancel	취소
+fix.move.overwrite	대상 셀의 내용을 바꾸시겠습니까?
+fix.move.ok	확인
+fix.menu.search-placeholder	검색
+fix.menu.not-found	찾을 수 없음
+help.check-update	업데이트 확인
+fix.update.latest	ibisOffice가 최신 버전입니다.
+fix.update.latest.detail	현재 버전은 {current}입니다.
+fix.update.check-failed	업데이트를 확인할 수 없습니다.
+fix.update.check-failed.detail	인터넷에 연결되어 있는지 확인한 후 다시 시도하십시오.
+
+# 메뉴 항목의 액세스 키(Windows 및 Linux): Alt 없이 쓰는 메뉴 키의 문자입니다. 키의 뒷부분이 id인 항목에 쓰입니다. ASCII 문자 또는 숫자 하나이며, 영어에서는 항목 이름의 한 글자입니다. 없는 항목은 자동으로 문자를 배정합니다(shell/access_key.rs).
+access.file.new	n
+access.file.open	o
+access.file.recent	r
+access.file.save	s
+access.file.save-as	a
+access.file.copy	y
+access.file.export	e
+access.file.print	p
+access.file.info	i
+access.tools.settings	t
+access.file.close	c
+access.file.page-setup	u
+access.edit.undo	u
+access.edit.redo	r
+access.edit.cut	t
+access.edit.copy	c
+access.edit.paste	p
+access.docx.paste-special	s
+access.edit.copy-format	o
+access.edit.paste-format	m
+access.edit.select-all	a
+access.edit.delete	d
+access.edit.duplicate	i
+access.edit.find-replace	f
+access.docx.find.next	n
+access.docx.find.previous	v
+access.docx.go-to	g
+access.insert.table	t
+access.insert.image	p
+access.insert.shape	s
+access.insert.chart	c
+access.insert.link	l
+access.insert.comment	m
+access.review.comments	c
+access.insert.text-box	x
+access.insert.equation	q
+access.insert.symbol	y
+access.docx.bookmark	k
+access.docx.xref	r
+access.docx.header-footer	h
+access.docx.page-break	b
+access.pptx.insert.wordart	w
+access.view.zoom	z
+access.view.fullscreen	f
+access.window.new-window	n
+access.window.arrange-all	a
+access.window.cascade	c
+access.window.tile-side-by-side	s
+access.window.tile-stacked	t
+access.help.help	h
+access.help.search	s
+access.help.shortcuts	k
+access.help.check-update	u
+access.help.about	a
+access.tools.spelling	s
+access.tools.word-count	w
+access.tools.dictionary	d
+access.tools.accessibility	a
+fix.update.user-files	이 폴더에는 ibisOffice의 일부가 아닌 파일 {count}개가 있습니다. 업데이트는 이 파일을 삭제하지 않습니다. 안전을 위해 다른 폴더로 옮기는 것을 권장합니다.
+fix.update.manual	새 버전 {version}을(를) 사용할 수 있습니다.
+fix.update.flatpak.detail	다운로드 페이지에서 사용 중인 시스템(x86_64 또는 aarch64)에 맞는 .flatpak 파일을 받은 후 다음 명령으로 다시 설치하십시오: {command}
+fix.update.source.detail	소스를 업데이트한 후 다시 빌드하십시오. 다운로드 페이지: {url}
+fix.update.copy-command	명령 복사
+menu.group.wrap-text	텍스트 줄 바꿈
+help.register-desktop	앱 목록에 추가
+help.setup	설정
+pptx.print-panel.paper	용지
+pptx.print-panel.paper-own	슬라이드 자체 크기
+pptx.print-panel.fit-paper	용지에 맞게 페이지 배율 조정
+docx.show-form-fill	양식 입력…
+docx.form-fill.title	양식 입력
+docx.form-fill.empty	이 문서에는 입력 필드가 없습니다. 커서를 일반 텍스트 콘텐츠 컨트롤에 놓고 아래에서 필드 ID를 지정하십시오. 해당 상자가 여기에 표시됩니다.
+docx.form-fill.count	입력 필드: {count}
+docx.form-fill.define	필드 설정
+docx.form-fill.define-hint	커서가 있는 일반 텍스트 컨트롤에 필드 ID(글자, 숫자, . _ -)를 지정합니다. 같은 ID를 가진 컨트롤은 함께 채워집니다.
+docx.form-fill.tag	커서가 있는 컨트롤을 필드로 만들기
+docx.form-fill.tagged	컨트롤을 입력 필드로 만들었습니다.
+docx.form-fill.bad-id	필드 ID에는 글자, 숫자, . _ - 만 사용하십시오.
+docx.form-fill.not-in-control	커서가 일반 텍스트 콘텐츠 컨트롤 안에 있지 않습니다.
+docx.form-fill.form-id	기록할 레코드의 양식 ID
+docx.form-fill.bad-form-id	양식 ID에는 글자, 숫자, . _ - 만 사용하십시오.
+docx.form-fill.export-csv	CSV로 쓰기
+docx.form-fill.export-json	JSON으로 쓰기
+docx.form-fill.exported	저장했습니다
+docx.form-fill.load-csv	CSV 읽기
+docx.form-fill.csv-loaded	CSV의 행 {count}개를 읽었습니다. 첫 번째 행이 양식을 채웁니다.
+docx.form-fill.csv-empty	CSV에 행이 없습니다.
+docx.form-fill.csv-native-only	웹 브라우저 버전에서는 아직 CSV를 읽을 수 없습니다.
+docx.form-fill.prev	이전 행
+docx.form-fill.next	다음 행
+docx.form-fill.write-documents	채운 문서 쓰기
+docx.form-fill.write-needs-file	먼저 양식을 저장하십시오. 그 파일이 문서의 서식 파일이 됩니다.
+docx.form-fill.write-needs-csv	먼저 CSV를 읽으십시오. 행마다 문서 하나가 만들어집니다.
+docx.form-fill.write-definition	양식 정의 선택(JSON 또는 YAML)
+docx.form-fill.write-done	문서 {count}개(record-1.docx ...)를 폴더에 저장했습니다.
+docx.form-fill.load-definition	양식 정의 읽기
+docx.form-fill.make-definition	양식 정의 만들기(모든 필드를 텍스트로)
+docx.form-fill.definition-loaded	필드 {count}개의 정의(유형, maxChars, 서식)를 읽었습니다.
+docx.form-fill.too-long	{chars}자입니다. 제한은 {max}자입니다.
+docx.form-fill.not-number	숫자를 입력하십시오(숫자와 소수점만 사용하고 쉼표나 단위는 쓰지 마십시오).
+docx.form-fill.export-refused	아직 쓰지 않았습니다. 먼저 이 필드를 수정하십시오: {fields}
+fix.update.log-none	아직 업데이트 로그가 없습니다.
+fix.update.log-unreadable	업데이트 로그를 읽을 수 없습니다: {reason}
+fix.update.log-title	{name} (읽기 전용)
+shape.fill-transparency	채우기 투명도
+shape.line-transparency	선 투명도
+shape.picture-transparency	그림 투명도
+xlsx.chart.select-data	데이터 선택…

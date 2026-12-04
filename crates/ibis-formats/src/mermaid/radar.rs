@@ -102,6 +102,7 @@ pub(super) fn parse_radar(source: &str) -> Radar {
         }
     }
     for (id, label, entries) in raw_curves {
+        // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
         let mut values = vec![0.0; r.axes.len()];
         for (k, entry) in entries.iter().enumerate() {
             // `{ m: 85, s: 90 }` names the axis; `{85, 90}` goes in axis order.

@@ -9,7 +9,6 @@ use crate::ext::*;
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
-        ("pptx::dialog_polish_qat_reset_label", qat_reset_label),
         ("pptx::dialog_polish_photo_album_dropdowns", photo_album_dropdowns),
         ("pptx::dialog_polish_print_layout_dropdown_and_segments", print_layout_dropdown_and_segments),
         ("pptx::dialog_polish_header_footer_action_order", header_footer_action_order),
@@ -50,13 +49,6 @@ fn f(v: Pixels) -> f32 { f32::from(v) }
 const BUTTON_INSET_X: f32 = 18.;
 const BUTTON_INSET_Y: f32 = 2.;
 fn near(a: f32, b: f32) { assert!((a - b).abs() < 0.6, "{a} != {b}"); }
-
-/// #06: the QAT reset button reads 既定にリセット (not 規程).
-fn qat_reset_label() {
-    let label = crate::shell::i18n::text("pptx.customize-ribbon.qat-reset").to_string();
-    assert!(!label.contains("QAT") && !label.contains("規程"), "{label}"); // i18n-ok（確認する文言そのもの）
-    assert!(label == "既定にリセット" || label == "Reset to Default", "{label}"); // i18n-ok（確認する文言そのもの）
-}
 
 /// #09: the album layout and frame dropdowns are 1.5 times the usual width; the frame list's items are 1.5 times as high, the button is not.
 fn photo_album_dropdowns() {

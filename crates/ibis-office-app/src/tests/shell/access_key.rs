@@ -93,13 +93,13 @@ fn alert_and_save_confirm() {
 /// Every message box by the keyboard: ask (OK and キャンセル, then はい and いいえ) and alert (OK only).
 fn message_box_keys_ask_and_alert() {
     use std::{cell::Cell, rc::Rc};
-    use crate::shell::editor::SlideEditor;
+    use crate::shell::editor::BaseEditor;
     let mut s = Scenario::open("test/editing/docx-report.docx");
     let ran = Rc::new(Cell::new(0));
     let ask = |s: &mut Scenario, yes_no: bool| {
         let ran = ran.clone();
         s.update(move |e, _, cx| {
-            let on_ok: Rc<dyn Fn(&mut SlideEditor, &mut gpui_kit::Context<SlideEditor>)> = Rc::new(move |_, _| ran.set(ran.get() + 1));
+            let on_ok: Rc<dyn Fn(&mut BaseEditor, &mut gpui_kit::Context<BaseEditor>)> = Rc::new(move |_, _| ran.set(ran.get() + 1));
             if yes_no { e.ask_yes_no("t".into(), "m".into(), on_ok, cx) } else { e.ask("t".into(), "m".into(), on_ok, cx) }
         });
         s.settle();

@@ -35,6 +35,7 @@ fn fixture() -> (
 }
 #[test]
 fn duplicate_series_names_preserve_unknown_metadata_by_reference() {
+    if ibis_doc_model::test_fixture::folder("editing").is_none() { return; }
     let (mut doc, mut chart, mut refs) = fixture();
     let root = doc.root_element().unwrap();
     doc.set_attr(root, "xmlns:ibisTest", "urn:ibis:test:chart-preservation");
@@ -94,6 +95,7 @@ fn duplicate_series_names_preserve_unknown_metadata_by_reference() {
 
 #[test]
 fn ambiguous_identical_series_do_not_mix_unknown_metadata() {
+    if ibis_doc_model::test_fixture::folder("editing").is_none() { return; }
     let (mut doc, mut chart, mut refs) = fixture();
     let root = doc.root_element().unwrap();
     let plot = doc.path(root, &["chart", "plotArea"]).unwrap();
@@ -141,6 +143,7 @@ fn ambiguous_identical_series_do_not_mix_unknown_metadata() {
 
 #[test]
 fn split_group_adds_secondary_axis_and_keeps_chart_settings_supported() {
+    if ibis_doc_model::test_fixture::folder("editing").is_none() { return; }
     let (mut doc, old, mut refs) = fixture();
     let mut new = old.clone();
     let mut line = new.groups[0].clone();

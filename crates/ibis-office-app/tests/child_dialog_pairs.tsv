@@ -1,0 +1,32 @@
+# K0134 appendix B of tasks/doc/test-design/K0134-ui-rows.md: every pair, and whether it goes through the shared mechanism (BaseEditor::open_child_dialog / close_child_dialog, or Format::extra_dialogs drawn over its parent).
+# id	status (child|mode|pending)	source (crate path|marker the file must contain)	scenario (name in src/tests/shell/k0134_child_dialogs.rs)	note
+P-01	child	xlsx/src/print.rs|open_page_setup_from_print	shell::k0134_p01_the_page_setup_is_a_child_of_the_print_dialog	xlsx print panel -> page setup
+P-02	child	xlsx/src/sheet_ui.rs|open_child_dialog	shell::k0134_p02_go_to_special_is_a_child_of_go_to	goto -> goto special
+P-03	child	xlsx/src/header_footer_edit.rs|open_child_dialog	shell::k0134_p03_the_header_footer_editor_is_a_child_of_the_page_setup	page setup -> header/footer
+P-04	child	xlsx/src/protection.rs|open_child_dialog	shell::k0134_p04_the_protect_panel_is_a_child_of_the_allowed_ranges	allow edit ranges -> protect
+P-05	child	xlsx/src/solver_panel.rs|open_child_dialog	shell::k0134_p05_the_solver_constraint_editor_is_a_child_of_the_solver	solver -> constraint editor
+P-06	child	xlsx/src/custom_views.rs|custom_views_list_panel	shell::k0134_p06_the_custom_view_form_is_a_child_of_the_list	custom views add (mode)
+P-07	child	docx/src/merge_panel/workflow.rs|merge_workflow_dialogs	shell::k0134_p07_the_merge_tasks_are_children_of_the_merge_pane	mail merge steps (mode)
+P-08	child	docx/src/merge_panel/workflow.rs|merge_workflow_dialogs	shell::k0134_p08_the_merge_filter_and_columns_are_children_of_the_recipients	review recipients filter/columns (mode)
+P-09	child	docx/src/merge_panel/workflow.rs|merge_workflow_dialogs	shell::k0134_p09_the_merge_row_editor_is_a_child_of_the_recipients	review recipients -> row editor
+P-10	child	docx/src/lib.rs|tab_stop_editor	shell::k0134_p10_the_tab_stop_editor_is_a_child_of_the_tabs	tabs -> tab stop editor (Format::extra_dialogs)
+P-11	child	docx/src/tab_panel.rs|open_child_dialog	shell::k0134_p11_the_tabs_are_a_child_of_the_paragraph_dialog	paragraph -> tabs
+P-12	child	xlsx/src/conditional_edit.rs|open_child_dialog	shell::k0134_p12_the_conditional_rule_editor_is_a_child_of_the_manager	manager -> rule editor
+P-13	child	xlsx/src/lib.rs|retain_sort	shell::k0134_p13_the_sort_level_editor_is_a_child_of_the_sort_pane	sort -> level editor
+P-14	child	xlsx/src/lib.rs|retain_names	shell::k0134_p14_the_name_dialog_is_a_child_of_the_names_pane	names list -> names dialog
+P-15	child	xlsx/src/lib.rs|retain_pivot	shell::k0134_p15_the_pivot_dialogs_are_children_of_the_pivot_fields_pane	pivot fields -> value/field dialog
+P-16	child	xlsx/src/lib.rs|retain_chart	shell::k0134_p16_the_chart_dialogs_are_children_of_the_chart_pane	chart pane -> series/move/template
+P-17	child	pptx/src/lib.rs|retain_animation	shell::k0134_p17_the_animation_options_are_a_child_of_the_animation_pane	animation pane -> options
+P-18	child	xlsx/src/lib.rs|retain_table_design	shell::k0134_p18_the_dialogs_of_the_table_design_pane_are_its_children	table design -> resize/pivot/slicer/timeline/dedupe
+P-19	child	shell/src/color_picker_dialog.rs|open_child_dialog	shell::k0134_p19_the_colour_picker_is_a_child_of_the_dialog_it_was_opened_from	colour picker
+P-20	child	shell/src/cmyk_profile.rs|open_child_dialog	shell::k0134_p20_the_cmyk_profile_chooser_is_a_child_of_the_print_panel	cmyk chooser
+P-21	child	shell/src/host_file_dialog.rs|open_child_dialog	shell::k0134_p21_the_file_window_is_a_child_of_the_dialog_it_was_opened_from	host file dialog
+P-22	layer	shell/src/dialog.rs|InteractionLayer::Ask	shell::k0134_p22_a_confirmation_box_is_over_the_dialog_and_the_dialog_stays	confirmation boxes
+P-23	child	shell/src/ai/settings_page.rs|open_child_dialog	shell::k0134_t39_the_ai_connection_editor_is_a_child_of_the_settings	settings -> AI connection
+P-24	child	shell/src/toolbar_customize.rs|open_child_dialog	shell::k0134_t39_the_toolbar_customization_is_a_child_of_the_settings	settings -> toolbar customization
+P-25	child	docx/src/lib.rs|retain_picture	shell::k0134_p25_the_compress_dialog_is_a_child_of_the_picture_pane	picture panel -> compress
+P-26	child	shell/src/autocorrect.rs|open_child_dialog	shell::k0134_p26_the_autocorrect_entry_of_the_document_screen_is_a_child_of_the_list	docx autocorrect entry (mode)
+P-27	child	xlsx/src/autocorrect.rs|autocorrect_list_panel	shell::k0134_p27_the_autocorrect_entry_of_the_spreadsheet_screen_is_a_child_of_the_list	xlsx autocorrect entry (mode)
+P-28	child	pptx/src/autocorrect_panel.rs|pptx_autocorrect_list_panel	shell::k0134_p28_the_autocorrect_entry_of_the_presentation_screen_is_a_child_of_the_list	pptx autocorrect entry (mode)
+P-29	outside			outside: a right pane replaced by another right pane (a pivot chart's fields pane), not a dialog opened from a dialog
+P-30	child	docx/src/merge_panel/workflow.rs|merge_workflow_dialogs	shell::k0134_p30_the_row_editor_opened_from_a_review_issue_is_a_child_of_the_recipients	review results -> row editor

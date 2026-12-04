@@ -6,15 +6,15 @@
 
 use gpui_kit::*;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The dialogs' parts that are the workbook's (`FormatEditor`'s dialog hooks; the code came from `shell/dialog.rs`).
 #[ibis_office_macros::editor_ext(DialogHooks)]
-impl SlideEditor {
+impl BaseEditor {
     /// Closing a dialog the workbook closes in its own way: true if it did.
     pub(crate) fn xlsx_close_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if self.dialog.key==Some("solver_constraint_editor") { if let Some(p)=self.sheet_state_mut().and_then(|s|s.panels.solver.as_mut()){p.editor=None;} self.dialog=Default::default();cx.notify();return true; }
+        if self.dialog.key==Some("solver_constraint_editor") { if let Some(p)=self.sheet_state_mut().and_then(|s|s.panels.solver.as_mut()){p.editor=None;} if !self.close_child_dialog() { self.dialog=Default::default(); } cx.notify();return true; }
         if self.dialog.key==Some("watch_editor") { if let Some(p)=self.sheet_state_mut().and_then(|s|s.panels.watch_window.as_mut()){p.editor=None;} self.dialog=Default::default();cx.notify();return true; }
         if self.sheet_range_pick_active(){self.finish_sheet_range_pick(true,window,cx);return true;}
         if matches!(self.dialog.key,Some("pivot_value_dialog"|"pivot_field_dialog")) { self.pivot_dialog_closed(window,cx);return true; }
@@ -80,6 +80,8 @@ impl SlideEditor {
             "advanced_filter_panel" => { state.panels.advanced_filter = None; }
             "autofilter_condition_dialog" | "autofilter_top_dialog" => { state.panels.filter_dialog = None; }
             "consolidate_panel" => { state.panels.consolidate = None; }
+            #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux", target_family = "wasm"))]
+            "sql_query_panel" => { state.panels.sql_query = None; }
             "analysis_panel" => { state.panels.analysis = None; }
             "solver_panel" => { state.panels.solver = None; }
             "slicer_insert_panel" => { state.panels.slicer_insert = None; }
@@ -98,6 +100,8 @@ impl SlideEditor {
             "xlsx_compatibility_panel" => { state.panels.compatibility = None; }
             "xlsx_theme_panel" => { state.panels.theme = None; }
             "custom_views_panel" => { state.panels.custom_views = None; }
+            // Escape and the close box of the form of a new view go back to the list.
+            "custom_view_add_dialog" => { if let Some(p) = state.panels.custom_views.as_mut() { p.mode = super::custom_views::CustomViewDialogMode::List; } }
             "unhide_window_panel" => { state.panels.unhide_window = None; }
             "move_chart_panel" => { state.panels.move_chart = None; }
             "chart_template_panel" => { state.panels.chart_template = None; }

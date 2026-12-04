@@ -42,7 +42,7 @@ pub fn is_odp(data: &[u8]) -> bool {
         return false;
     }
     let Ok(archive) = ibis_formats::zip::Archive::new(data) else { return false };
-    archive.read("mimetype").ok().flatten().is_some_and(|m| m.starts_with(MIMETYPE.as_bytes()))
+    archive.read_bounded("mimetype", 256).ok().flatten().is_some_and(|m| m.starts_with(MIMETYPE.as_bytes()))
 }
 
 /// The pictures of the package so far.
@@ -126,7 +126,7 @@ impl<'s, 'a, 'i> Cx<'s, 'a, 'i> {
         if reversed {
             chart.series.reverse();
         }
-        let xml = ibis_formats::xls_chart::chart_xml(&chart, &crate::ods::chart::OdsCells { tables: Vec::new() }, &|n| format!("Series{n}"));
+        let xml = ibis_formats::xls_chart::chart_xml(&chart, &crate::ods::chart::OdsCells { tables: Vec::new(), formats: Default::default() }, &|n| format!("Series{n}"));
         let xml = crate::odp_chart_style::style_chart(xml, &content, reversed);
         let name = {
             let mut media = self.media.borrow_mut();
@@ -317,11 +317,15 @@ pub fn to_pptx(data: &[u8]) -> Result<Vec<u8>, Error> {
         }
     };
     let content_text = read_xml("content.xml")?.ok_or_else(|| bad("content.xml がありません"))?;
+    crate::check_nesting("content.xml", &content_text)?;
     let options = || roxmltree::ParsingOptions { allow_dtd: true, ..Default::default() };
     let content = Document::parse_with_options(&content_text, options()).map_err(|e| bad(&format!("content.xml を読めません：{e}")))?;
     let styles_text = read_xml("styles.xml")?;
     let styles_doc = match &styles_text {
-        Some(t) => Some(Document::parse_with_options(t, options()).map_err(|e| bad(&format!("styles.xml を読めません：{e}")))?),
+        Some(t) => {
+            crate::check_nesting("styles.xml", t)?;
+            Some(Document::parse_with_options(t, options()).map_err(|e| bad(&format!("styles.xml を読めません：{e}")))?)
+        }
         None => None,
     };
     let mut roots: Vec<Node> = Vec::new();

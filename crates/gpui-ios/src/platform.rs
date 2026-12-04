@@ -11,8 +11,8 @@ use gpui::{
     Action, AnyWindowHandle, AppLifecyclePhase, BackgroundExecutor, ClipboardItem, CursorStyle,
     DummyKeyboardMapper, ForegroundExecutor, KeyDownEvent, KeyUpEvent, Keymap, Keystroke, Menu,
     MenuItem, Modifiers, 
-    PathPromptOptions, PinchEvent, Pixels, Platform, PlatformDisplay, PlatformInput,
-    PlatformKeyboardLayout, PlatformKeyboardMapper, PlatformTextSystem, PlatformWindow, Point,
+    PathPromptOptions, PinchEvent, Platform, PlatformDisplay, PlatformInput,
+    PlatformKeyboardLayout, PlatformKeyboardMapper, PlatformTextSystem, PlatformWindow,
     Task, ThermalState, TouchEvent, TouchId, TouchPhase, WindowAppearance,
     WindowParams, point, px,
 };
@@ -79,6 +79,18 @@ pub struct IosPlatform {
     keyboard_check: Cell<u8>,
     /// The soft keyboard the window was last laid out with (K0064): the window is laid out again when it moves.
     keyboard_seen: Cell<bridge::KeyboardInfo>,
+}
+
+/// The text system of a window-less drawing (the Quick Look extension's PDF of a file's first page): the one the app's window uses, with the fonts of the files named (mapped,
+/// not read into memory: K0066). The fonts that cannot be added are skipped.
+pub fn headless_text_system(font_files: &[&Path]) -> Arc<dyn PlatformTextSystem> {
+    let text_system = Arc::new(CosmicTextSystem::new("sans-serif"));
+    for path in font_files {
+        if let Err(e) = text_system.add_font_file(path) {
+            log::warn!("{}: {e}", path.display());
+        }
+    }
+    text_system
 }
 
 impl IosPlatform {

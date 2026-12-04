@@ -34,7 +34,7 @@ impl DropdownItem {
         item.icon=self.icon;item.checked=self.checked;item.disabled=self.disabled;item.handler=self.on_select;item.dropdown_content=self.content;item
     }
 }
-/// How a searchable list opened without a button of its own (`SlideEditor::open_searchable_list`) is shown: the search field even for a short
+/// How a searchable list opened without a button of its own (`BaseEditor::open_searchable_list`) is shown: the search field even for a short
 /// list, and the most rows it shows before it scrolls (the default is what the window's height allows).
 #[derive(Clone,Copy,Default)]
 pub(crate) struct ListSpec {pub always_search:bool,pub rows:Option<usize>}
@@ -44,12 +44,12 @@ pub enum ListWidth { Content, #[allow(dead_code)] /* The list as wide as its but
 pub(crate) struct Options {pub checkmarks:bool,pub width:ListWidth,pub offset_x:Pixels,pub search:bool,pub hover_reveal:Option<&'static str>,pub row_height:f32,
     /// The objects have different values (`Shown::Mixed`): the list opens with no row highlighted (nothing is selected).
     pub mixed:bool}
-impl Default for Options {fn default()->Self {Self{checkmarks:true,width:ListWidth::Content,offset_x:px(0.),search:true,hover_reveal:None,row_height:dropdown_list::ROW_HEIGHT,mixed:false}}}
+impl Default for Options {fn default()->Self {Self{checkmarks:true,width:ListWidth::Content,offset_x:px(0.),search:true,hover_reveal:None,row_height:dropdown_list::row_height(),mixed:false}}}
 
 #[derive(IntoElement)]
 pub struct Dropdown {
     id:&'static str, button:Button, entries:Vec<MenuEntry>,single_select:bool,index:usize,
-    editor:Option<WeakEntity<SlideEditor>>,options:Options,button_width:Option<Pixels>,application_items:Vec<DropdownItem>,fill:bool,
+    editor:Option<WeakEntity<BaseEditor>>,options:Options,button_width:Option<Pixels>,application_items:Vec<DropdownItem>,fill:bool,
     /// The id the label button was made with (`new` and `from_entries`), so `mixed` can make the button again without a label.
     label_button:Option<SharedString>,
     /// The label the button was made with (`new` and `from_entries`), to make it again for `mixed` and `disabled`.
@@ -57,19 +57,19 @@ pub struct Dropdown {
     is_mixed:bool,is_disabled:bool,
 }
 impl Dropdown {
-    pub fn new(id:&'static str,label:impl Into<SharedString>,items:Vec<DropdownItem>,editor:&WeakEntity<SlideEditor>)->Self {
+    pub fn new(id:&'static str,label:impl Into<SharedString>,items:Vec<DropdownItem>,editor:&WeakEntity<BaseEditor>)->Self {
         let label=label.into();
         let mut dropdown=Self::with_button(id,dropdown_button(id,label.clone()).w(FIELD_WIDTH),items.into_iter().map(|i|i.menu().into()).collect(),true,0,editor).button_width(FIELD_WIDTH);
         dropdown.label_button=Some(id.into());dropdown.label=Some(label);dropdown
     }
-    pub fn from_entries(id:&'static str,label:impl Into<SharedString>,entries:Vec<MenuEntry>,single_select:bool,index:usize,editor:&WeakEntity<SlideEditor>)->Self {
+    pub fn from_entries(id:&'static str,label:impl Into<SharedString>,entries:Vec<MenuEntry>,single_select:bool,index:usize,editor:&WeakEntity<BaseEditor>)->Self {
         let button_id=if index==0 {id.to_owned()}else{format!("{id}-{index}")};
         let label=label.into();
         let mut dropdown=Self::with_button(id,dropdown_button(SharedString::from(button_id.clone()),label.clone()),entries,single_select,index,editor).button_width(FIELD_WIDTH);
         dropdown.label_button=Some(button_id.into());dropdown.label=Some(label);dropdown
     }
     /// Adapts menu-model item arrays and compound controls to the same dropdown lifecycle.
-    pub fn with_button(id:&'static str,button:Button,entries:Vec<MenuEntry>,single_select:bool,index:usize,editor:&WeakEntity<SlideEditor>)->Self {
+    pub fn with_button(id:&'static str,button:Button,entries:Vec<MenuEntry>,single_select:bool,index:usize,editor:&WeakEntity<BaseEditor>)->Self {
         Self{id,button,entries,single_select,index,editor:Some(editor.clone()),options:Options::default(),button_width:None,application_items:Vec::new(),fill:false,label_button:None,label:None,is_mixed:false,is_disabled:false}
     }
     #[allow(dead_code)] // See `DropdownItem::on_app_select`: kept for a window with no editor.
@@ -112,6 +112,8 @@ impl Dropdown {
     pub fn offset_x(mut self,offset:Pixels)->Self {self.options.offset_x=offset;self}
     pub fn list_width(mut self,width:ListWidth)->Self {self.options.width=width;self}
     pub fn button_width(mut self,width:Pixels)->Self {self.button=self.button.w(width);self.button_width=Some(width);self}
+    /// The wide standard width ([`FONT_DROPDOWN_WIDTH`]) for a dropdown whose entries are long (a screen does not give a width of its own: K0134, docs/rule/uiDesignRule.md 2).
+    pub fn wide(self)->Self {self.button_width(FONT_DROPDOWN_WIDTH)}
     pub fn instance(mut self,index:usize)->Self {self.index=index;self}
     /// The button fills its parent (the control cell of a [`dropdown_row`]) so its right edge is the row's, like a `full_width` text field.
     pub fn fill_width(mut self)->Self {self.button=self.button.w_full();self.fill=true;self}
@@ -148,7 +150,7 @@ pub(crate) fn is_font_item_id(id:&str)->bool {
 pub(crate) fn font_item(family:&str,label:SharedString,color:Hsla)->AnyElement {
     if let Some(preview)=crate::font_preview::get_or_render_preview(family,&label) {
         let fallback=label.clone();
-        div().flex_1().truncate().child(img(preview.image).w(px(preview.width)).h(px(preview.height))
+        div().flex_1().truncate().child(img(preview.image).w(px(preview.width)).h(px(preview.height)) // body-picture-ok: the preview of a drop-down choice, not a picture of a document
             .with_loading(move||div().text_size(px(13.)).text_color(color).child(fallback.clone()).into_any_element())).into_any_element()
     }else{div().flex_1().truncate().text_size(px(13.)).text_color(color).child(label).into_any_element()}
 }
@@ -159,7 +161,7 @@ pub(crate) fn color_palette_item(colors:&[u32])->AnyElement {
 #[derive(IntoElement)]
 pub struct FontDropdown(Dropdown);
 impl FontDropdown {
-    pub fn new(id:&'static str,current:&str,entries:Vec<MenuEntry>,index:usize,editor:&WeakEntity<SlideEditor>)->Self {
+    pub fn new(id:&'static str,current:&str,entries:Vec<MenuEntry>,index:usize,editor:&WeakEntity<BaseEditor>)->Self {
         let items=flatten_menu_entries(&entries).into_iter().map(|mut i| {
             if !i.id.starts_with("font.section."){i.dropdown_content=Some(ItemContent::Font(i.label.clone()));} i.into()
         }).collect();
@@ -177,9 +179,9 @@ impl ColorPaletteItem {
 }
 #[derive(IntoElement)]
 pub struct ColorPaletteDropdown {body:PaletteBody}
-enum PaletteBody { List(Dropdown), Grid {id:&'static str,button:Button,entries:Rc<Vec<MenuEntry>>,editor:WeakEntity<SlideEditor>} }
+enum PaletteBody { List(Dropdown), Grid {id:&'static str,button:Button,entries:Rc<Vec<MenuEntry>>,editor:WeakEntity<BaseEditor>} }
 impl ColorPaletteDropdown {
-    pub fn new(id:&'static str,items:Vec<ColorPaletteItem>,selected:usize,editor:&WeakEntity<SlideEditor>)->Self {
+    pub fn new(id:&'static str,items:Vec<ColorPaletteItem>,selected:usize,editor:&WeakEntity<BaseEditor>)->Self {
         let current=selected.min(items.len().saturating_sub(1));
         let preview=items.get(current).map(|i|color_palette_item(&i.colors)).unwrap_or_else(||div().into_any_element());
         let label=items.get(current).map(|i|i.label.clone()).unwrap_or_default();
@@ -189,7 +191,7 @@ impl ColorPaletteDropdown {
         }).collect();
         Self{body:PaletteBody::List(Dropdown::with_button(id,dropdown_button(id,preview).w(FIELD_WIDTH).tooltip(label),entries,true,0,editor).checkmarks(false).list_width(ListWidth::Fixed(FIELD_WIDTH)).button_width(FIELD_WIDTH))}
     }
-    pub(crate) fn from_palette(id:&'static str,button:Button,entries:Vec<MenuEntry>,editor:&WeakEntity<SlideEditor>)->Self {
+    pub(crate) fn from_palette(id:&'static str,button:Button,entries:Vec<MenuEntry>,editor:&WeakEntity<BaseEditor>)->Self {
         Self{body:PaletteBody::Grid{id,button,entries:Rc::new(entries),editor:editor.clone()}}
     }
     #[allow(dead_code)] // Shared-control option; no colour palette asks for it yet.

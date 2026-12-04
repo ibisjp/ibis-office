@@ -6,9 +6,9 @@
 //! (tasks/doc/crate-split-plan.md, section 10).
 //!
 //! ```
-//! # struct SlideEditor { count: i32 }
+//! # struct BaseEditor { count: i32 }
 //! #[ibis_office_macros::editor_ext(Keys)]
-//! impl SlideEditor {
+//! impl BaseEditor {
 //!     /// Seen in the whole crate: goes to the trait `KeysCrate`.
 //!     pub(crate) fn key_down(&mut self, key: &str) -> bool {
 //!         self.count += 1;
@@ -19,7 +19,7 @@
 //!         key.len() == 1
 //!     }
 //! }
-//! # let mut editor = SlideEditor { count: 0 };
+//! # let mut editor = BaseEditor { count: 0 };
 //! # assert!(editor.key_down("a"));
 //! ```
 //!
@@ -44,17 +44,17 @@
 //! error at its place, not something passed on quietly. A constant or a type goes outside the block:
 //!
 //! ```compile_fail
-//! # struct SlideEditor;
+//! # struct BaseEditor;
 //! #[ibis_office_macros::editor_ext(Keys)]
-//! impl SlideEditor {
+//! impl BaseEditor {
 //!     const LIMIT: usize = 3;
 //! }
 //! ```
 //!
 //! ```compile_fail
-//! # struct SlideEditor;
+//! # struct BaseEditor;
 //! #[ibis_office_macros::editor_ext(Keys)]
-//! impl SlideEditor {
+//! impl BaseEditor {
 //!     pub(crate) const fn limit() -> usize { 3 }
 //! }
 //! ```
@@ -62,16 +62,16 @@
 //! A method of one of the traits cannot be reached from a module that does not see the trait:
 //!
 //! ```compile_fail,E0599
-//! # struct SlideEditor;
+//! # struct BaseEditor;
 //! mod keys {
-//!     # use super::SlideEditor;
+//!     # use super::BaseEditor;
 //!     #[ibis_office_macros::editor_ext(Keys)]
-//!     impl SlideEditor {
+//!     impl BaseEditor {
 //!         fn only_here(&self) {}
 //!     }
 //! }
 //! fn main() {
-//!     SlideEditor.only_here();
+//!     BaseEditor.only_here();
 //! }
 //! ```
 //!

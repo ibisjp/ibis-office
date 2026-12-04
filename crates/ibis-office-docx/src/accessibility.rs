@@ -5,11 +5,11 @@
 //! DOCX-ACCESS-005, DOCX-ACCESS-006): scanning for missing alt text,
 //! missing table headers, skipped heading levels, and ambiguous links.
 
-use gpui_kit::component::{Icon, Sizable as _, h_flex, v_flex};
+use gpui_kit::component::{Icon, h_flex, v_flex};
 use gpui_kit::*;
 use crate::shell::palette::rgb;
 use ibis_doc_model::{Block, FlowDocument, FlowPos, FlowRunKind, ShapeKind};
-use crate::shell::{chrome::SidebarPanel, editor::SlideEditor, icons::Material};
+use crate::shell::{chrome::SidebarPanel, editor::BaseEditor, icons::Material};
 use crate::ext::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -57,6 +57,7 @@ pub(crate) fn check_document_accessibility(doc: &FlowDocument) -> Vec<Accessibil
     }
 
     // 2. Scan all blocks (body and table cells) for pictures, tables, and links
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn scan_blocks(blocks: &[Block], doc: &FlowDocument, issues: &mut Vec<AccessibilityIssue>) {
         let _ = doc;
         for b in blocks {
@@ -156,7 +157,7 @@ pub(crate) fn check_document_accessibility(doc: &FlowDocument) -> Vec<Accessibil
 }
 
 #[ibis_office_macros::editor_ext(Accessibility)]
-impl SlideEditor {
+impl BaseEditor {
     /// Open Accessibility Checker pane.
     pub fn open_accessibility_panel(&mut self, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
@@ -329,6 +330,7 @@ fn collect_screen_reader_landmarks(doc: &FlowDocument, filter: Option<ScreenRead
         Some(f) => f == kind,
     };
 
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn scan(blocks: &[Block], doc: &FlowDocument, matches_filter: &dyn Fn(ScreenReaderLandmarkKind) -> bool, out: &mut Vec<ScreenReaderLandmark>) {
         for b in blocks {
             match b {
@@ -488,7 +490,7 @@ fn collect_screen_reader_landmarks(doc: &FlowDocument, filter: Option<ScreenRead
 }
 
 #[ibis_office_macros::editor_ext(Accessibility2)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_docx_screen_reader_panel(&mut self, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         if let Some(state) = self.doc_state_mut() {
@@ -714,9 +716,9 @@ impl SlideEditor {
         let mut filter_row = h_flex().gap_1().flex_wrap();
         for f in filters {
             let active = sr.filter == f;
-            filter_row = filter_row.child(crate::shell::chrome::radio_button(
+            filter_row = filter_row.child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button(
                 SharedString::from(format!("sr-filter-{f:?}")),active,false,crate::shell::i18n::text(f.label_key()),
-                cx.listener(move |e,_,_,cx|e.set_docx_screen_reader_filter(f,cx))));
+                cx.listener(move |e,_,_,cx|e.set_docx_screen_reader_filter(f,cx)))).into_any_element()]));
         }
 
         let mut list = v_flex().gap_1();
@@ -847,7 +849,7 @@ fn collect_read_aloud_units(doc: &FlowDocument) -> Vec<(u32, usize, String)> {
 }
 
 #[ibis_office_macros::editor_ext(Accessibility3)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_docx_read_aloud(&mut self, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let units = self.flow().map(|d| collect_read_aloud_units(d)).unwrap_or_default();
@@ -995,13 +997,6 @@ impl SlideEditor {
             ReadAloudVoice::SamanthaEn,
             ReadAloudVoice::AlexEn,
         ];
-        let mut voice_col = v_flex().gap_1();
-        for v in voices {
-            let active = ra.voice == v;
-            voice_col = voice_col.child(crate::shell::chrome::radio_button(
-                SharedString::from(format!("ra-voice-{v:?}")),active,false,crate::shell::i18n::text(v.label_key()),
-                cx.listener(move |e,_,_,cx|e.docx_read_aloud_set_voice(v,cx))));
-        }
 
         let body = v_flex()
             .gap_3()
@@ -1042,8 +1037,12 @@ impl SlideEditor {
             )
             .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("docx.read-aloud.speed")))
             .child(speed_row)
-            .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("docx.read-aloud.voice")))
-            .child(voice_col)
+            .child(crate::shell::chrome::radio_group_row(
+                crate::shell::i18n::text("docx.read-aloud.voice"),
+                voices.into_iter().map(|v| crate::shell::chrome::radio_button(
+                    SharedString::from(format!("ra-voice-{v:?}")),ra.voice == v,false,crate::shell::i18n::text(v.label_key()),
+                    cx.listener(move |e,_,_,cx|e.docx_read_aloud_set_voice(v,cx)))),
+            ))
             ;
 
         let panel_terminal_actions = crate::shell::chrome::action_bar().action(crate::shell::chrome::ActionDefinition::new("ra-close-btn", crate::shell::i18n::text("docx.convert.close"), crate::shell::chrome::ActionButtonKind::Normal)
@@ -1051,214 +1050,6 @@ impl SlideEditor {
                         this.close_docx_read_aloud(cx);
                     })));
         Some(SidebarPanel::with_footer(crate::shell::i18n::text("docx.read-aloud.title"), body.into_any_element(), panel_terminal_actions))
-    }
-}
-
-// =============================================================================
-// DOCX-CLOUD-020: リボンとクイックアクセスのカスタマイズ (Toolbar & QAT Customization)
-// =============================================================================
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum DocxToolbarGroup {
-    Styles,
-    Font,
-    Color,
-    Insert,
-    Paragraph,
-    Review,
-}
-
-impl DocxToolbarGroup {
-    pub(crate) const ALL: [Self; 6] = [
-        Self::Styles,
-        Self::Font,
-        Self::Color,
-        Self::Insert,
-        Self::Paragraph,
-        Self::Review,
-    ];
-
-    pub(crate) fn label_key(self) -> &'static str {
-        match self {
-            Self::Styles => "docx.customize.group.styles",
-            Self::Font => "docx.customize.group.font",
-            Self::Color => "docx.customize.group.color",
-            Self::Insert => "docx.customize.group.insert",
-            Self::Paragraph => "docx.customize.group.paragraph",
-            Self::Review => "docx.customize.group.review",
-        }
-    }
-}
-
-#[derive(Clone, Debug)]
-pub(crate) struct DocxToolbarCustomizeState {
-    pub(crate) open: bool,
-    pub(crate) show_styles: bool,
-    pub(crate) show_font: bool,
-    pub(crate) show_color: bool,
-    pub(crate) show_insert: bool,
-    pub(crate) show_paragraph: bool,
-    pub(crate) show_review: bool,
-}
-
-impl Default for DocxToolbarCustomizeState {
-    fn default() -> Self {
-        Self {
-            open: false,
-            show_styles: true,
-            show_font: true,
-            show_color: true,
-            show_insert: true,
-            show_paragraph: true,
-            show_review: true,
-        }
-    }
-}
-
-#[ibis_office_macros::editor_ext(Accessibility4)]
-impl SlideEditor {
-    pub fn open_docx_customize_toolbar_panel(&mut self, cx: &mut Context<Self>) {
-        if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
-        if let Some(state) = self.doc_state_mut() {
-            let mut c = state.toolbar_customize.take().unwrap_or_default();
-            c.open = true;
-            state.toolbar_customize = Some(c);
-        }
-        self.sidebar_open = true;
-        cx.notify();
-    }
-
-    pub(crate) fn close_docx_customize_toolbar_panel(&mut self, cx: &mut Context<Self>) {
-        if let Some(state) = self.doc_state_mut() {
-            if let Some(c) = &mut state.toolbar_customize {
-                c.open = false;
-            }
-        }
-        cx.notify();
-    }
-
-    pub(crate) fn is_docx_customize_toolbar_open(&self) -> bool {
-        self.doc_state().and_then(|s| s.toolbar_customize.as_ref()).is_some_and(|c| c.open)
-    }
-
-    pub(crate) fn is_docx_toolbar_group_visible(&self, group: DocxToolbarGroup) -> bool {
-        let Some(c) = self.doc_state().and_then(|s| s.toolbar_customize.as_ref()) else {
-            return true;
-        };
-        match group {
-            DocxToolbarGroup::Styles => c.show_styles,
-            DocxToolbarGroup::Font => c.show_font,
-            DocxToolbarGroup::Color => c.show_color,
-            DocxToolbarGroup::Insert => c.show_insert,
-            DocxToolbarGroup::Paragraph => c.show_paragraph,
-            DocxToolbarGroup::Review => c.show_review,
-        }
-    }
-
-    pub(crate) fn set_docx_toolbar_group_visible(&mut self, group: DocxToolbarGroup, visible: bool, cx: &mut Context<Self>) {
-        if let Some(state) = self.doc_state_mut() {
-            let mut c = state.toolbar_customize.take().unwrap_or_default();
-            match group {
-                DocxToolbarGroup::Styles => c.show_styles = visible,
-                DocxToolbarGroup::Font => c.show_font = visible,
-                DocxToolbarGroup::Color => c.show_color = visible,
-                DocxToolbarGroup::Insert => c.show_insert = visible,
-                DocxToolbarGroup::Paragraph => c.show_paragraph = visible,
-                DocxToolbarGroup::Review => c.show_review = visible,
-            }
-            state.toolbar_customize = Some(c);
-        }
-        cx.notify();
-    }
-
-    pub(crate) fn toggle_docx_toolbar_group(&mut self, group: DocxToolbarGroup, cx: &mut Context<Self>) {
-        let cur = self.is_docx_toolbar_group_visible(group);
-        self.set_docx_toolbar_group_visible(group, !cur, cx);
-    }
-
-    pub(crate) fn reset_docx_toolbar_customization(&mut self, cx: &mut Context<Self>) {
-        if let Some(state) = self.doc_state_mut() {
-            let open = state.toolbar_customize.as_ref().is_some_and(|c| c.open);
-            state.toolbar_customize = Some(DocxToolbarCustomizeState {
-                open,
-                ..DocxToolbarCustomizeState::default()
-            });
-        }
-        crate::shell::qat::reset();
-        cx.notify();
-    }
-
-    pub fn docx_customize_toolbar_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
-        use gpui_kit::component::button::{Button, ButtonVariants as _};
-        let c = self.doc_state().and_then(|s| s.toolbar_customize.clone())?;
-        if !c.open {
-            return None;
-        }
-
-        let mut group_col = v_flex().gap_1();
-        for g in DocxToolbarGroup::ALL {
-            let on = self.is_docx_toolbar_group_visible(g);
-            group_col = group_col.child(
-                Button::new(SharedString::from(format!("cust-grp-{g:?}")))
-                    .child(div().w_full().text_align(TextAlign::Left).child(crate::shell::i18n::text(g.label_key())))
-                    .icon(Icon::new(Material(if on { "check_box" } else { "check_box_outline_blank" })))
-                    .small()
-                    .ghost()
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.toggle_docx_toolbar_group(g, cx);
-                    })),
-            );
-        }
-
-        let qat_chosen = crate::shell::qat::commands();
-        let docx_qat_candidates = [
-            "file.save",
-            "file.print",
-            "file.export.pdf",
-            "edit.find-replace",
-            "docx.track.record",
-            "docx.track.accept",
-            "docx.track.reject",
-            "review.accessibility-check",
-            "docx.read-aloud",
-            "docx.inspect-document",
-            "review.compatibility-check",
-            "docx.print-settings",
-            "docx.file.convert-format",
-        ];
-        let mut qat_col = v_flex().gap_1();
-        for &id in &docx_qat_candidates {
-            let on = qat_chosen.iter().any(|x| x == id);
-            qat_col = qat_col.child(
-                Button::new(SharedString::from(format!("cust-qat-{id}")))
-                    .child(div().w_full().text_align(TextAlign::Left).child(crate::shell::i18n::text(id)))
-                    .icon(Icon::new(Material(if on { "check_box" } else { "check_box_outline_blank" })))
-                    .small()
-                    .ghost()
-                    .on_click(cx.listener(move |_, _, _, cx| {
-                        crate::shell::qat::toggle(id);
-                        cx.notify();
-                    })),
-            );
-        }
-
-        let body = v_flex()
-            .gap_3()
-            .p_3()
-            .p_0().child(div().text_sm().font_weight(FontWeight::BOLD).child(crate::shell::i18n::text("docx.customize.ribbon-groups")))
-            .child(group_col)
-            .child(div().text_sm().font_weight(FontWeight::BOLD).child(crate::shell::i18n::text("docx.customize.qat-commands")))
-            .child(qat_col)
-            ;
-
-        let panel_terminal_actions = crate::shell::chrome::action_bar().action(crate::shell::chrome::ActionDefinition::new("cust-reset-btn", crate::shell::i18n::text("docx.customize.reset"), crate::shell::chrome::ActionButtonKind::Normal)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.reset_docx_toolbar_customization(cx);
-                    }))).action(crate::shell::chrome::ActionDefinition::new("cust-close-btn", crate::shell::i18n::text("docx.convert.close"), crate::shell::chrome::ActionButtonKind::Normal)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.close_docx_customize_toolbar_panel(cx);
-                    })));
-        Some(SidebarPanel::with_footer(crate::shell::i18n::text("docx.customize.title"), body.into_any_element(), panel_terminal_actions))
     }
 }
 

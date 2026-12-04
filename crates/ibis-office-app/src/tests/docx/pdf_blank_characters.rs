@@ -12,7 +12,7 @@ fn pdf_text(file: &str) -> String {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let data = std::fs::read(root.join("test/editing").join(file)).expect("the file");
     let presentation = ibis_formats::read(&data).expect("a document");
-    let out_dir = root.join("target/scenario/pdf_blank_characters");
+    let out_dir = crate::test_support::private_dir("pdf_blank_characters");
     std::fs::create_dir_all(&out_dir).unwrap();
     let name = std::path::Path::new(file).file_stem().unwrap().to_string_lossy().into_owned();
     let options = Options {
@@ -29,7 +29,7 @@ fn pdf_text(file: &str) -> String {
         color: Default::default(),
         handout: None,
         frame: false,
-        handout_landscape: false,
+        handout_landscape: false, dpi: 0,
         paper: None,
         fit_paper: true,
         notes_pages: false,
@@ -46,6 +46,7 @@ fn pdf_text(file: &str) -> String {
 
 #[test]
 fn the_ideographic_space_is_a_character_of_the_pdf_in_a_line_and_in_a_column() {
+    if !["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     for file in ["space-advance-mspmincho-h.docx", "space-advance-mspmincho-v.docx", "space-advance-msmincho-v.docx"] {
         let text = pdf_text(file);
         assert!(text.contains('\u{3000}'), "{file}: U+3000 is in the PDF's text: {text:?}");

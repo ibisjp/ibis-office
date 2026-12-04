@@ -1,0 +1,132 @@
+medical.dicom.tag.modality	Modalidade
+medical.dicom.tag.study-description	Descrição do Estudo
+medical.dicom.tag.series-description	Descrição da Série
+medical.dicom.tag.slice-thickness	Espessura do Corte
+medical.dicom.tag.kvp	Tensão do Tubo (KVP)
+medical.dicom.tag.photometric	Interpretação Fotométrica
+medical.dicom.tag.rows	Linhas
+medical.dicom.tag.columns	Colunas
+medical.dicom.tag.bits-allocated	Bits Alocados
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES: informações do paciente podem estar gravadas nos pixels da imagem. Especifique as áreas a ocultar com roi_masks.
+medical.dicom.title	Recurso DICOM não diagnóstico para pesquisa e apresentações
+medical.dicom.heading	Recurso DICOM não diagnóstico (anonimizado)
+medical.dicom.notice	**Não é SaMD, não se destina a diagnóstico**: esta visualização serve para preparar apresentações em congressos, relatos de caso e material de pesquisa clínica; não pode ser usada para laudo principal, diagnóstico ou tratamento.
+medical.dicom.stripped-tags	Tags de identificação removidas na memória ({count}): `{tags}`
+medical.dicom.no-stripped-tags	Tags de identificação: nenhuma encontrada
+medical.dicom.note	Nota: {text}
+medical.dicom.preview-heading	Imagem de visualização anonimizada
+medical.dicom.params-heading	Parâmetros de imagem e de aquisição (não são informações pessoais)
+medical.dicom.params-head	| Item | Valor |
+medical.dicom.warning.compressed	A sintaxe de transferência `{ts_uid}` é comprimida; por isso a imagem não foi decodificada no modo Wasm ou leve, e apenas os metadados foram extraídos (use uma imagem não comprimida ou converta na versão para desktop).
+medical.dicom.warning.size	O tamanho da imagem está fora da faixa suportada; por isso a visualização foi ignorada.
+medical.dicom.warning.pixel-format	O formato de pixel (samples={samples}, bits={bits}) não é suportado; por isso apenas os metadados foram extraídos.
+medical.dicom.warning.j2k-unreadable	Não foi possível ler os dados de pixel JPEG 2000; por isso apenas os metadados foram extraídos.
+medical.dicom.warning.jls-unreadable	Não foi possível ler os dados de pixel JPEG-LS; por isso apenas os metadados foram extraídos.
+medical.dicom.warning.jxl-unreadable	Não foi possível ler os dados de pixel JPEG-XL; por isso apenas os metadados foram extraídos.
+medical.dicom.warning.j2k-decode	Falha na decodificação JPEG 2000; por isso apenas os metadados foram extraídos: {error}
+medical.dicom.warning.jls-decode	Falha na decodificação JPEG-LS; por isso apenas os metadados foram extraídos: {error}
+medical.dicom.warning.jxl-header	Não foi possível ler o cabeçalho JPEG-XL; por isso apenas os metadados foram extraídos: {error}
+medical.dicom.warning.jxl-frame	Não foi possível renderizar um quadro JPEG-XL; por isso apenas os metadados foram extraídos: {error}
+medical.dicom.warning.j2k-channels	Uma imagem JPEG 2000 com {count} canais não pode ser convertida em PNG; por isso apenas os metadados foram extraídos.
+medical.dicom.warning.jls-channels	Uma imagem JPEG-LS com {count} componentes não pode ser convertida em PNG; por isso apenas os metadados foram extraídos.
+medical.dicom.warning.jxl-channels	Uma imagem JPEG-XL com {count} canais não pode ser convertida em PNG; por isso apenas os metadados foram extraídos.
+medical.fhir.default-title	Documento HL7 FHIR
+medical.fhir.default-title-xml	Documento XML HL7 FHIR
+medical.cda.default-title	Documento de Check-up de Saúde Específico (HL7 CDA)
+medical.fhir.default-title-docx	Carta de Encaminhamento
+medical.fhir.notice	Esta visualização é uma transcrição estruturada fiel dos dados HL7 FHIR e não oferece suporte a decisões sobre diagnóstico ou tratamento.
+medical.fhir.authenticity	**Autenticidade (Proveniência/Assinatura)**: {provenance} de Proveniência, {signatures} elementos de assinatura (assinado por: {signers})
+medical.fhir.patient-heading	Informações do paciente
+medical.fhir.patient-head	| Item | Conteúdo |
+medical.fhir.patient-id	ID do paciente
+medical.fhir.patient-name	Nome
+medical.fhir.patient-gender	Sexo
+medical.fhir.patient-birth	Data de nascimento
+medical.fhir.issuer-heading	Emissores e profissionais
+medical.fhir.issuer-head	| Tipo | Nome |
+medical.fhir.condition-heading	Diagnósticos (Condition)
+medical.fhir.condition-head	| Diagnóstico | Código | Status clínico | Início/registro |
+medical.fhir.allergy-heading	Alergias e contraindicações a medicamentos (AllergyIntolerance)
+medical.fhir.allergy-head	| Substância | Tipo | Criticidade | Status clínico |
+medical.fhir.observation-heading	Resultados de exames e achados (Observation)
+medical.fhir.observation-head	| Item | Código | Valor | Data e hora |
+medical.fhir.medication-heading	Prescrições e medicação (Medication)
+medical.fhir.medication-head	| Medicamento | Código | Dosagem | Status |
+medical.cda.time	Criado/realizado: `{time}`
+medical.cda.observation-heading	Itens de exame e observação (Observation)
+medical.cda.observation-head	| Item | Código | Valor | Unidade |
+medical.fhir-xml.resources-heading	Recursos no documento
+medical.fhir-xml.resources-head	| # | Tipo de recurso | ID |
+medical.hl7v2.title	Inspetor de mensagens HL7 v2
+medical.hl7v2.heading	Mensagem HL7 v2 ({type})
+medical.hl7v2.control-id	ID de controle da mensagem: `{id}`
+medical.hl7v2.segment-count	Segmentos: {count}
+medical.hl7v2.segments-heading	Segmentos
+medical.hl7v2.segments-head	| # | Segmento | Campos principais |
+medical.uke.record.information	Instituição médica
+medical.uke.record.common-dental	Recibo comum (odontologia/dispensação)
+medical.uke.record.common	Recibo comum
+medical.uke.record.insurer	Seguradora
+medical.uke.record.public	Despesa pública
+medical.uke.record.public-extra	Despesa pública (complemento)
+medical.uke.record.eligibility	Verificação de elegibilidade
+medical.uke.record.visit-date	Datas de atendimento
+medical.uke.record.copay	Coparticipação
+medical.uke.record.diagnosis	Diagnósticos
+medical.uke.record.procedure	Procedimentos
+medical.uke.record.medicine	Medicamentos
+medical.uke.record.material	Materiais específicos
+medical.uke.record.comment	Comentários
+medical.uke.record.symptoms	Detalhes dos sintomas
+medical.uke.record.inpatient	Taxas básicas de internação
+medical.uke.record.elderly	Assistência a idosos
+medical.uke.record.dispensing	Dispensação
+medical.uke.record.claim-total	Total da cobrança
+medical.uke.record.reception	Informações de recepção
+medical.uke.record.other	Outros registros
+medical.uke.sheet-detail	Detalhes do recibo
+medical.uke.sheet-summary	Resumo do recibo
+medical.uke.detail.line	Linha
+medical.uke.detail.kind	Tipo
+medical.uke.detail.record	Registro
+medical.uke.detail.receipt-no	Nº do recibo
+medical.uke.detail.main-code	Código principal
+medical.uke.detail.master-name	Nome na tabela mestre
+medical.uke.detail.points	Pontos
+medical.uke.detail.count	Quantidade
+medical.uke.detail.raw	Campos originais...
+medical.uke.summary.facility-code	Código da instituição
+medical.uke.summary.facility-name	Nome da instituição
+medical.uke.summary.billing-month	Mês do tratamento
+medical.uke.summary.receipt-no	Nº do recibo
+medical.uke.summary.patient	Nome do paciente
+medical.uke.summary.sex	Sexo
+medical.uke.summary.birth	Data de nascimento
+medical.uke.summary.insurer-no	Nº do segurado
+medical.uke.summary.claimed	Pontos cobrados (HO)
+medical.uke.summary.computed	Pontos somados (SI/IY/TO)
+medical.uke.summary.difference	Diferença
+medical.uke.summary.diseases	Diagnósticos
+medical.uke.summary.items	Linhas de detalhe
+medical.uke.summary.total	Total
+medical.uke.summary.go-total	Total de pontos do registro GO
+medical.dpc.sheet-detail	Detalhes DPC
+medical.dpc.sheet-summary	Resumo DPC
+medical.dpc.summary.patient-id	ID de dados
+medical.dpc.summary.facility-code	Código da unidade
+medical.dpc.summary.item-count	Linhas de detalhe
+medical.dpc.summary.points	Total de pontos (pontos x quantidade)
+medical.pii.location.slide	Slide {no}
+medical.pii.location.notes	Anotações do slide {no}
+medical.pii.location.comments	Comentários do slide {no}
+medical.pii.location.sheet-cell	Planilha {no} (L{row}C{column})
+medical.pii.location.text	Texto do slide {no}
+medical.pii.location.hidden-sheet	Planilha `{name}`
+medical.pii.location.document	Documento
+medical.pii.location.paragraph	Parágrafo {no}
+medical.pii.detail.hidden-slide	Contém um slide oculto
+medical.pii.detail.notes	As anotações do apresentador contêm texto
+medical.pii.detail.comments	Contém {count} comentários
+medical.pii.detail.hidden-sheet	Contém uma planilha oculta
+medical.pii.detail.personal-number	Foi encontrada uma sequência de 12 dígitos no formato de Número Individual (My Number)
+medical.pii.detail.patient-id	Foi encontrado texto com um ID de paciente ou número de segurado

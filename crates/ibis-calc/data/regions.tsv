@@ -1,0 +1,18 @@
+# What Windows had for each region (HKCU\Control Panel\International, as Excel read it with Application.International) when Excel (Microsoft 365, 16.0) was measured on 2026-11-28
+# by scripts/region/measure.ps1 (K0039). The correct answers of the tests of the regional reading, and the values for a place that cannot read the systems own (the web version).
+# The app reads the values from the system (ibis_office_shell::region_setting). date_order is the iDate of Windows: 0 month-day-year, 1 day-month-year, 2 year-month-day. Made by gen_regions.py.
+name	decimal	thousands	list	date_order	date_separator	currency	grouping	short_date
+ja-JP	.	,	,	2	/	\u00a5	3;0	yyyy/MM/dd
+en-US	.	,	,	0	/	$	3;0	M/d/yyyy
+en-GB	.	,	,	1	/	\u00a3	3;0	dd/MM/yyyy
+de-DE	,	.	;	1	.	\u20ac	3;0	dd.MM.yyyy
+fr-FR	,	\u202f	;	1	/	\u20ac	3;0	dd/MM/yyyy
+zh-CN	.	,	,	2	/	\u00a5	3;0	yyyy/M/d
+ko-KR	.	,	,	2	-	\u20a9	3;0	yyyy-MM-dd
+es-ES	,	.	;	1	/	\u20ac	3;0	dd/MM/yyyy
+pt-BR	,	.	;	1	/	R$	3;0	dd/MM/yyyy
+ru-RU	,	\u00a0	;	1	.	\u20bd	3;0	dd.MM.yyyy
+de-CH	.	\u2019	;	1	.	CHF	3;0	dd.MM.yyyy
+sv-SE	,	\u00a0	;	2	-	kr	3;0	yyyy-MM-dd
+en-IN	.	,	,	1	-	\u20b9	3;2;0	dd-MM-yyyy
+th-TH	.	,	,	1	/	\u0e3f	3;0	d/M/yyyy

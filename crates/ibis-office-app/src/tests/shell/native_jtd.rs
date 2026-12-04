@@ -9,6 +9,12 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![("shell::native_jtd_open_read_only", open_read_only), ("shell::native_jtd_html_export", html_export), ("shell::native_jtd_omissions", omissions), ("shell::native_jtd_template", template), ("shell::native_jtd_compressed_template", compressed_template), ("shell::native_jtd_unplaced_images", unplaced_images), ("shell::native_jtd_image_switch", image_switch)]
 }
 
+/// A file of `test/fixtures/jtd/`, which the public repository does not have yet (each file is checked before it is published): the scenario is skipped there (GitHub issue #348).
+fn jtd_fixture(name: &str) -> &'static [u8] {
+    // (Kept for the rest of the run: a scenario reads it once, and it is a few kilobytes.)
+    Box::leak(std::fs::read(ibis_doc_model::test_fixture::require(&format!("fixtures/jtd/{name}"))).expect("a jtd fixture").into_boxed_slice())
+}
+
 fn synthetic_thumbnail() -> Vec<u8> {
     let (width, height) = (32u32, 48u32);
     let mut raw = Vec::new();
@@ -39,7 +45,7 @@ fn synthetic_thumbnail() -> Vec<u8> {
 
 fn image_switch() {
     use ibis_formats::ibis_ooxml::cfb::{self, Item};
-    let original = include_bytes!("../../../../../test/fixtures/jtd/synthetic.jtd");
+    let original = jtd_fixture("synthetic.jtd");
     let text = cfb::stream_path(original, "DocumentText").unwrap();
     let wmf = &include_bytes!("../../../../ibis-emf/tests/fixtures/shapes.wmf")[22..];
     let mut press = vec![0u8; 48];
@@ -164,9 +170,9 @@ fn image_switch() {
 
 fn html_export() {
     let mut s = Scenario::start_view();
-    let bytes = include_bytes!("../../../../../test/fixtures/jtd/synthetic.jtd");
-    let compressed = include_bytes!("../../../../../test/fixtures/jtd/synthetic.jttc");
-    for (extension, source) in [("JTD", bytes.as_slice()), ("JTT", bytes.as_slice()), ("JTTC", compressed.as_slice()), ("html", bytes.as_slice())] {
+    let bytes = jtd_fixture("synthetic.jtd");
+    let compressed = jtd_fixture("synthetic.jttc");
+    for (extension, source) in [("JTD", bytes), ("JTT", bytes), ("JTTC", compressed), ("html", bytes)] {
         let path = s.screenshot_path("synthetic-html-export").with_extension(extension);
         let output = path.with_file_name(format!("export-{extension}.HTML"));
         assert!(s.with(|e, _| e.export_jtd_html_to(&output)).is_err());
@@ -289,7 +295,7 @@ fn unplaced_images() {
 fn compressed_template() {
     let mut s = Scenario::start_view();
     let path = s.screenshot_path("synthetic-compressed-template").with_extension("JTTC");
-    let bytes = include_bytes!("../../../../../test/fixtures/jtd/synthetic.jttc");
+    let bytes = jtd_fixture("synthetic.jttc");
     std::fs::write(&path, bytes).unwrap();
     assert_eq!(ibis_formats::Kind::from_extension("JTTC"), Some(ibis_formats::Kind::Document));
     assert!(ibis_formats::Kind::OPENABLE_EXTENSIONS.contains(&"jttc"));
@@ -321,7 +327,7 @@ fn compressed_template() {
 fn template() {
     let mut s = Scenario::start_view();
     let path = s.screenshot_path("synthetic-template").with_extension("JTT");
-    let bytes = include_bytes!("../../../../../test/fixtures/jtd/synthetic.jtd");
+    let bytes = jtd_fixture("synthetic.jtd");
     std::fs::write(&path, bytes).unwrap();
     assert_eq!(ibis_formats::Kind::from_extension("JTT"), Some(ibis_formats::Kind::Document));
     assert!(ibis_formats::Kind::OPENABLE_EXTENSIONS.contains(&"jtt"));
@@ -348,13 +354,14 @@ fn template() {
 
 fn omissions() {
     use ibis_formats::ibis_ooxml::cfb::{self, Item};
-    let original = include_bytes!("../../../../../test/fixtures/jtd/synthetic.jtd");
+    let original = jtd_fixture("synthetic.jtd");
     let text = cfb::stream_path(original, "DocumentText").unwrap();
     let bytes = cfb::write(&[
         Item::storage("ObjectSheets"),
         Item::storage("ObjectSheets/DocSheet"),
         Item::storage("ObjectSheets/DocSheet/DOCS_0001"),
-        Item::stream("ObjectSheets/DocSheet/DOCS_0001/DocumentText", text.clone()),
+        // A sheet that cannot be read is the one that is left out (a sheet that can be read is added to the text, #80).
+        Item::stream("ObjectSheets/DocSheet/DOCS_0001/DocumentText", vec![1, 2, 3]),
         Item::storage("Embedding 1"),
         Item::stream("DocumentText", text),
     ]);
@@ -384,7 +391,7 @@ fn omissions() {
 fn open_read_only() {
     let mut s = Scenario::start_view();
     let path = s.screenshot_path("synthetic").with_extension("JTD");
-    let bytes = include_bytes!("../../../../../test/fixtures/jtd/synthetic.jtd");
+    let bytes = jtd_fixture("synthetic.jtd");
     std::fs::write(&path, bytes).unwrap();
     assert_eq!(ibis_formats::Kind::from_extension("JTD"), Some(ibis_formats::Kind::Document));
     assert!(ibis_formats::Kind::OPENABLE_EXTENSIONS.contains(&"jtd"));
@@ -415,6 +422,8 @@ fn open_read_only() {
     s.click_text(ibis_doc_model::FlowPos::new(paragraph, 0));
     s.type_text("forbidden");
     assert!(!s.paragraph(0).1.contains("forbidden"));
+    // #80 F01: the editing tools of the toolbar are greyed out for a document that is read only, caret or not.
+    assert!(s.with(|e, _| !ibis_office_docx::editing_tools_enabled(e)));
     s.update(|e, w, cx| e.save(&crate::Save, w, cx));
     s.update(|e, w, cx| e.save_as(&crate::SaveAs, w, cx));
     assert!(s.update(|e, w, _| e.save_to(path.clone(), w)).is_err());
@@ -449,6 +458,7 @@ fn open_read_only() {
     s.click_text(ibis_doc_model::FlowPos::new(paragraph, 0));
     s.type_text("edited");
     assert!(s.paragraph(0).1.contains("edited"));
+    assert!(s.with(|e, _| ibis_office_docx::editing_tools_enabled(e)));
     assert!(s.update(|e, w, _| e.save_to(path.clone(), w)).is_err());
     assert!(s.with(|e, _| e.copy_to(&path)).is_err());
     assert!(s.with(|e, _| e.write_pdf(path.clone())).is_err());

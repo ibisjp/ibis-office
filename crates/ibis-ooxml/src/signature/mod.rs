@@ -9,9 +9,15 @@
 //! its Manifest) is what the signature says, and whether the signature value is a valid signature of `SignedInfo` by the key of the
 //! certificate the signature carries.
 //!
+//! What it tells of the signature's reach (GitHub issue #232, `tasks/doc/test-design/issue-232-signature-range.md`): the parts of the package the signature does not list (what Office
+//! lists is every part but the document properties `docProps/`, `[Content_Types].xml`, the signature's own parts and the entries of the file that are not parts, such as Word's
+//! `[trash]/`: measured on Office's own signatures of the three formats), and the parts whose content type is not the one the signature was made with (`?ContentType=` of the reference).
+//! The parts the signature does not list and the changed content types are reported beside the checks and do not change [`Status`]: Office says "valid" of a file with a part more, a reordered ZIP and (Word and Excel) a
+//! changed content type (Office 365 COM, `Signature.IsValid` of Word, Excel and PowerPoint files signed and then changed, 2026-11-30, T-O2, T-O7, T-O8; PowerPoint says invalid of the changed content type, not explained).
+//! A relationship added to a signed relationships part (not the package's root) makes Office say "invalid" in all three (T-O3), so it is a [`Status::Mismatch`] here.
+//!
 //! What it does not tell: whether the certificate can be trusted (it hands the certificates to the caller; the operating system judges the chain), whether
-//! there is a time stamp, whether the signature covers the whole document (a part the signature does not list is not reported),
-//! and so whether the signature is "valid" in the sense of a signing law. A result of [`Status::Consistent`] means only that the
+//! there is a time stamp, whether the relationships a signature does not list were added after it, and so whether the signature is "valid" in the sense of a signing law. A result of [`Status::Consistent`] means only that the
 //! numbers in the signature agree with the file. Nothing is fetched: a reference to anything outside the package is reported as
 //! not inspectable.
 //!
@@ -119,6 +125,53 @@ pub struct ReferenceReport {
     /// Listed in the signature's Manifest (what the package's parts are) rather than directly in `SignedInfo`.
     pub in_manifest: bool,
     pub check: Check,
+    /// For a relationships part signed through the relationship transform: which relationships it lists (`mdssi:RelationshipReference/@SourceId`, `RelationshipsGroupReference/@SourceType`).
+    /// `None` when the reference does not select relationships (the whole part is signed).
+    pub selected_relationships: Option<SelectedRelationships>,
+}
+
+/// The relationships a relationship transform selects.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SelectedRelationships {
+    pub ids: Vec<String>,
+    pub types: Vec<String>,
+}
+
+/// A signed part whose content type is no longer the one the signature's reference gives (`?ContentType=`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ContentTypeChange {
+    /// The part's name as the package has it.
+    pub part: String,
+    /// The type the reference was made with.
+    pub signed: String,
+    /// The type the package gives the part now (`None`: none).
+    pub now: Option<String>,
+}
+
+/// A relationship of a package that a signature does not list: the signature selects the relationships of a relationships part by their ids (or types) and this one is not among them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UnlistedRelationship {
+    /// The relationships part it is in.
+    pub rels_part: String,
+    pub id: String,
+    pub kind: String,
+    /// As written, and whether it is external (a URL).
+    pub target: String,
+    pub external: bool,
+}
+
+/// What a signature reaches in the package (see the module): the parts it does not list and the parts whose content type changed.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Scope {
+    /// The parts of the package that a signature of Office would have listed and this one does not (sorted by name). Empty with `unchecked`.
+    pub uncovered_parts: Vec<String>,
+    /// Signed parts whose content type is not the signed one.
+    pub content_type_changes: Vec<ContentTypeChange>,
+    /// The relationships of the signed relationships parts that the signature's selection does not include (what Office leaves out of its own selection, the relationships to the document properties and
+    /// the signature's origin, is not asked about).
+    pub unlisted_relationships: Vec<UnlistedRelationship>,
+    /// Two parts of the package have names that differ only in case (not valid in a package): which of them the signature covers cannot be said, so none is reported as uncovered.
+    pub unchecked: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -138,6 +191,22 @@ pub struct SignatureReport {
     /// The signature value against `SignedInfo` (None when malformed).
     pub signature_value: Option<Check>,
     pub references: Vec<ReferenceReport>,
+    /// What the signature reaches in the package (None when the signature is malformed).
+    pub scope: Option<Scope>,
+}
+
+/// The parts that no signature of the package lists: those every signature's report calls uncovered (sorted). Empty when a signature's reach could not be checked (`Scope::unchecked`, or a malformed signature),
+/// since which part it covers cannot be said (GitHub issue #232, R9).
+pub fn uncovered_by_every_signature(reports: &[SignatureReport]) -> Vec<String> {
+    let mut common: Option<Vec<String>> = None;
+    for report in reports {
+        let Some(scope) = report.scope.as_ref().filter(|s| !s.unchecked) else { return Vec::new() };
+        common = Some(match common {
+            None => scope.uncovered_parts.clone(),
+            Some(c) => c.into_iter().filter(|p| scope.uncovered_parts.contains(p)).collect(),
+        });
+    }
+    common.unwrap_or_default()
 }
 
 /// Whether the package has at least one signature part (cheap: the two relationship parts are read).
@@ -239,7 +308,7 @@ pub fn inspect(package: &Package) -> Inspection {
 
 fn inspect_signature(package: &Package, part: &str) -> SignatureReport {
     match analyse(package, part) {
-        Err(m) => SignatureReport { part: part.to_string(), status: Status::Malformed, malformed: Some(m), signer: None, certificates: Vec::new(), signing_time: None, signature_value: None, references: Vec::new() },
+        Err(m) => SignatureReport { part: part.to_string(), status: Status::Malformed, malformed: Some(m), signer: None, certificates: Vec::new(), signing_time: None, signature_value: None, references: Vec::new(), scope: None },
         Ok((signer, value, references, certificates, signing_time)) => {
             let mut status = Status::Consistent;
             for check in std::iter::once(&value).chain(references.iter().map(|r| &r.check)) {
@@ -250,9 +319,109 @@ fn inspect_signature(package: &Package, part: &str) -> SignatureReport {
                     Check::Mismatch | Check::PartMissing => Status::Mismatch,
                 });
             }
-            SignatureReport { part: part.to_string(), status, malformed: None, signer, certificates, signing_time, signature_value: Some(value), references }
+            let scope = scope_of(package, &references);
+            // Office's own judgment (T-O3): a relationship added to a signed relationships part, which the signature's selection does not list, is invalid, though the digests agree.
+            // PowerPoint, unlike Word and Excel, compares the content type a reference was signed with (T-O7: the content type of the theme changed: invalid in PowerPoint, valid in the other two).
+            if scope.content_type_changes.iter().any(|c| c.part.trim_start_matches('/').starts_with("ppt/")) {
+                status = status.max(Status::Mismatch);
+            }
+            if scope.unlisted_relationships.iter().any(|r| r.rels_part != "_rels/.rels") {
+                status = status.max(Status::Mismatch);
+            }
+            let scope = Some(scope);
+            SignatureReport { part: part.to_string(), status, malformed: None, signer, certificates, signing_time, signature_value: Some(value), references, scope }
         }
     }
+}
+
+/// The name of a part as OPC compares it: without the leading `/`, in lower case.
+fn part_key(name: &str) -> String {
+    name.trim_start_matches('/').to_lowercase()
+}
+
+/// The `ContentType` a reference's URI says (`/word/document.xml?ContentType=application/…`), percent-decoded.
+fn signed_content_type(uri: &str) -> Option<String> {
+    let query = uri.split_once('?')?.1.split('#').next()?;
+    query.split('&').find_map(|pair| pair.strip_prefix("ContentType=")).map(percent_decode)
+}
+
+/// The names (as [`part_key`]) of the package's signature parts: the origin part, the signature parts, their relationship parts, and everything under `_xmlsignatures/`.
+fn signature_part_keys(package: &Package) -> std::collections::HashSet<String> {
+    let mut keys: std::collections::HashSet<String> = package.names().filter(|n| n.starts_with(SIGNATURE_DIRECTORY)).map(part_key).collect();
+    if let Ok(rels) = package.relationships("") {
+        for origin in rels.iter().filter(|r| r.kind == ORIGIN_RELATIONSHIP && !r.external) {
+            let origin_part = resolve("", &origin.target);
+            keys.insert(part_key(&origin_part));
+            keys.insert(part_key(&crate::package::relationships_part(&origin_part)));
+            let dir = origin_part.rfind('/').map_or("", |i| &origin_part[..i]);
+            if let Ok(inner) = package.relationships(&origin_part) {
+                for r in inner.iter().filter(|r| r.kind == SIGNATURE_RELATIONSHIP && !r.external) {
+                    let signature = resolve(dir, &r.target);
+                    keys.insert(part_key(&crate::package::relationships_part(&signature)));
+                    keys.insert(part_key(&signature));
+                }
+            }
+        }
+    }
+    keys
+}
+
+/// The reach of a signature whose references are `references`: the parts it lists against the package's, and the content types it was made with against the package's now.
+fn scope_of(package: &Package, references: &[ReferenceReport]) -> Scope {
+    let names: Vec<&str> = package.names().collect();
+    // Two names that differ only in case: not a package; nothing is said of what is covered.
+    let mut seen = std::collections::HashSet::new();
+    if names.iter().filter(|n| !n.ends_with('/')).any(|n| !seen.insert(part_key(n))) {
+        return Scope { unchecked: true, ..Scope::default() };
+    }
+    let actual: std::collections::HashMap<String, &str> = names.iter().map(|n| (part_key(n), *n)).collect();
+    let mut covered = std::collections::HashSet::new();
+    let mut content_type_changes = Vec::new();
+    for r in references.iter().filter(|r| r.in_manifest) {
+        if r.uri.starts_with('#') || has_scheme(&r.uri) {
+            continue;
+        }
+        let key = part_key(&part_name(&r.uri));
+        covered.insert(key.clone());
+        if let (Some(signed), Some(name)) = (signed_content_type(&r.uri), actual.get(&key)) {
+            let now = package.content_type(name).ok().flatten();
+            if now.as_deref().is_none_or(|n| !n.eq_ignore_ascii_case(&signed)) {
+                content_type_changes.push(ContentTypeChange { part: name.to_string(), signed, now });
+            }
+        }
+    }
+    let signature_parts = signature_part_keys(package);
+    let mut unlisted_relationships = Vec::new();
+    for r in references.iter().filter(|r| r.in_manifest) {
+        let (Some(selected), false, false) = (&r.selected_relationships, r.uri.starts_with('#'), has_scheme(&r.uri)) else { continue };
+        let Some(rels_part) = actual.get(&part_key(&part_name(&r.uri))) else { continue };
+        let source = if *rels_part == "_rels/.rels" { Some(String::new()) } else { rels_part.rsplit_once("/_rels/").and_then(|(dir, file)| file.strip_suffix(".rels").map(|f| if dir.is_empty() { f.to_string() } else { format!("{dir}/{f}") })) };
+        let Some(source) = source else { continue };
+        let Ok(rels) = package.relationships(&source) else { continue };
+        for rel in rels {
+            if selected.ids.contains(&rel.id) || selected.types.contains(&rel.kind) || rel.kind == ORIGIN_RELATIONSHIP {
+                continue;
+            }
+            // The relationships to the document properties are not in Office's selection either.
+            if !rel.external && part_key(&resolve(source.rfind('/').map_or("", |i| &source[..i]), &rel.target)).starts_with("docprops/") {
+                continue;
+            }
+            unlisted_relationships.push(UnlistedRelationship { rels_part: rels_part.to_string(), id: rel.id, kind: rel.kind, target: rel.target, external: rel.external });
+        }
+    }
+    unlisted_relationships.sort_by(|a, b| (&a.rels_part, &a.id).cmp(&(&b.rels_part, &b.id)));
+    let mut uncovered_parts: Vec<String> = names
+        .iter()
+        .filter(|n| {
+            let key = part_key(n);
+            // Not a part (a folder entry, Word's `[trash]/`), the content types, the signature's own, the document properties (Office does not list them): not expected to be listed.
+            !n.ends_with('/') && !n.starts_with('[') && !key.starts_with("docprops/") && !signature_parts.contains(&key) && !covered.contains(&key)
+        })
+        .map(|n| n.to_string())
+        .collect();
+    uncovered_parts.sort();
+    content_type_changes.sort_by(|a, b| a.part.cmp(&b.part));
+    Scope { uncovered_parts, content_type_changes, unlisted_relationships, unchecked: false }
 }
 
 fn analyse(package: &Package, part: &str) -> Result<(Option<String>, Check, Vec<ReferenceReport>, Vec<Vec<u8>>, Option<String>), Malformed> {
@@ -370,7 +539,20 @@ fn check_reference(package: &Package, doc: &Document, reference: NodeId, in_mani
             Err(check) => check,
         }
     })();
-    Ok(ReferenceReport { uri, in_manifest, check })
+    let mut selected: Option<SelectedRelationships> = None;
+    for &tr in &transforms {
+        if doc.attr(tr, "Algorithm") == Some(RELATIONSHIP_TRANSFORM) {
+            let s = selected.get_or_insert_with(SelectedRelationships::default);
+            for n in doc.elements(tr) {
+                match doc.local_name(n) {
+                    "RelationshipReference" => s.ids.extend(doc.attr(n, "SourceId").map(str::to_string)),
+                    "RelationshipsGroupReference" => s.types.extend(doc.attr(n, "SourceType").map(str::to_string)),
+                    _ => {}
+                }
+            }
+        }
+    }
+    Ok(ReferenceReport { uri, in_manifest, check, selected_relationships: selected })
 }
 
 fn has_scheme(uri: &str) -> bool {
@@ -389,6 +571,7 @@ fn part_name(uri: &str) -> String {
 
 fn percent_decode(text: &str) -> String {
     let bytes = text.as_bytes();
+    // limit-ok: the text given (in memory)
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
     while i < bytes.len() {
@@ -504,7 +687,8 @@ fn check_signature_value(doc: &Document, root: NodeId, signed_info: NodeId, sign
             }
         }
     }
-    let first_signer = certificates.first().and_then(|c| c.subject.clone());
+    // The name of the first key that has one: a bare key (`RSAKeyValue`, which Microsoft's own code writes before the certificate) has none, and the certificate after it is the signer's.
+    let first_signer = certificates.iter().find_map(|c| c.subject.clone());
 
     let method = doc.child(signed_info, "CanonicalizationMethod").and_then(|m| doc.attr(m, "Algorithm")).unwrap_or("");
     let exclusive = match canonicalization(method) {

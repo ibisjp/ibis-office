@@ -4,7 +4,7 @@
 //! Issue #261: the primary button of every kind of message box works when it is clicked: it closes the box, and does what the box
 //! asked. (The table of the message boxes is `tasks/doc/reports/2026-11-21-261-message-boxes.md`.)
 use super::{Scenario, button_probe as buttons};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use std::{cell::Cell, rc::Rc};
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
@@ -44,7 +44,7 @@ fn ask_kinds() {
         for answer in ["ask-cancel", "ask-ok"] {
             let r = ran.clone();
             s.update(move |e, _, cx| {
-                let on_ok: Rc<dyn Fn(&mut SlideEditor, &mut gpui_kit::Context<SlideEditor>)> = Rc::new(move |_, _| r.set(r.get() + 1));
+                let on_ok: Rc<dyn Fn(&mut BaseEditor, &mut gpui_kit::Context<BaseEditor>)> = Rc::new(move |_, _| r.set(r.get() + 1));
                 match kind {
                     0 => e.ask("t".into(), "m".into(), on_ok, cx),
                     1 => e.ask_yes_no("t".into(), "m".into(), on_ok, cx),

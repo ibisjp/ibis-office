@@ -55,15 +55,20 @@ pub(crate) const SWITCH_OLD: &[(f32, [f32; 6])] = &[
     (74.0, [94.2, 115.5, -58.4, 1.712, 0.764, 0.022]),
     (76.0, [94.2, 115.5, -58.4, 1.712, 0.764, 0.022]),
 ];
+/// SWITCH_NEW: from the frame 30 the rows are the fit of each frame. The new slide is hidden behind the old one until the old one has moved a little (it shows first at the
+/// frame 20), and the free fit of those rows turned it by up to 1.2 radians about z and back (the part in view was a few thin strips): ibisOffice's new slide spun while it came out
+/// from behind the old one, and PowerPoint's does not turn (the video of `switch/r`, slide 8 of `audit-trans-3d-16x9-dur2000-720p-30fps.mp4`: its edges stay level, 2026-11-29).
+/// The rows 14 to 28 are the straight path from the slide at rest (frame 12) to the pose of the frame 30, with no turn but the one about y that the row 30 has (the blurred
+/// picture's error at the frames 20 to 30 is the same, 0.05 to 0.09, as with the free rows).
 pub(crate) const SWITCH_NEW: &[(f32, [f32; 6])] = &[
-    (14.0, [51.8, 117.2, -13.3, 0.191, 0.170, -0.363]),
-    (16.0, [40.2, 114.8, -63.9, 0.242, 0.247, -0.584]),
-    (18.0, [-32.1, 85.3, -147.1, 0.340, 0.336, -0.962]),
-    (20.0, [-218.2, -131.0, -190.8, 0.400, 0.497, -1.155]),
-    (22.0, [-219.0, -133.5, -183.9, 0.422, 0.524, -1.132]),
-    (24.0, [-133.0, -103.1, -197.4, 0.342, 0.519, -0.722]),
-    (26.0, [-112.3, -16.2, -117.1, 0.295, 0.166, -0.102]),
-    (28.0, [-112.4, -16.2, -116.9, 0.295, 0.165, -0.102]),
+    (14.0, [-21.2, 0.0, -17.1, 0.0, 0.026, 0.0]),
+    (16.0, [-42.4, 0.0, -34.2, 0.0, 0.052, 0.0]),
+    (18.0, [-63.6, 0.0, -51.3, 0.0, 0.077, 0.0]),
+    (20.0, [-84.8, 0.0, -68.4, 0.0, 0.103, 0.0]),
+    (22.0, [-106.0, 0.0, -85.6, 0.0, 0.129, 0.0]),
+    (24.0, [-127.2, 0.0, -102.7, 0.0, 0.155, 0.0]),
+    (26.0, [-148.4, 0.0, -119.8, 0.0, 0.180, 0.0]),
+    (28.0, [-169.6, 0.0, -136.9, 0.0, 0.206, 0.0]),
     (30.0, [-190.8, -0.2, -154.0, 0.022, 0.232, 0.002]),
     (32.0, [-219.1, 0.7, -141.6, -0.024, 0.263, 0.007]),
     (34.0, [-246.0, 0.1, -130.9, -0.005, 0.268, -0.001]),
@@ -136,6 +141,7 @@ pub(crate) const FERRIS_NEW: &[(f32, [f32; 6])] = &[
     (76.0, [0.6, 0.0, -0.5, -0.005, 0.005, -0.001]),
 ];
 
+#[allow(clippy::approx_constant)] // measured keyframes (0.318 is a measured value, not 1/pi)
 pub(crate) const FALL_OVER_OLD: &[(f32, [f32; 6])] = &[
     (0.0, [1.0, -0.0, 0.4, 0.002, 0.000, -0.001]),
     (2.0, [1.2, -0.0, 0.4, 0.002, 0.000, -0.001]),
@@ -143,21 +149,23 @@ pub(crate) const FALL_OVER_OLD: &[(f32, [f32; 6])] = &[
     (6.0, [1.5, -0.0, 0.4, 0.002, 0.000, -0.001]),
     (8.0, [1.6, -0.0, 0.4, 0.002, 0.000, -0.001]),
     (10.0, [1.5, -0.0, 0.4, 0.002, 0.000, -0.001]),
-    (12.0, [1.4, -0.0, 0.3, 0.002, 0.015, -0.001]),
-    (14.0, [1.7, -0.0, 0.2, 0.002, 0.025, 0.000]),
-    (16.0, [0.7, 0.0, 0.0, -0.001, 0.025, 0.000]),
-    (18.0, [0.7, 0.0, 0.0, -0.001, 0.025, 0.000]),
-    (20.0, [0.8, 0.0, 0.0, -0.001, 0.025, -0.000]),
-    (22.0, [0.9, 0.7, 0.0, 0.001, 0.025, 0.000]),
-    (24.0, [0.9, 0.7, 0.0, 0.001, 0.025, 0.000]),
-    (26.0, [0.9, 1.7, 0.0, 0.001, 0.025, 0.000]),
-    (28.0, [0.9, 1.8, 0.0, 0.001, 0.025, 0.000]),
-    (30.0, [0.9, 1.9, 0.0, 0.001, 0.025, 0.000]),
-    (32.0, [0.9, 1.9, 0.0, 0.001, 0.025, 0.000]),
-    (34.0, [0.9, 1.9, 0.0, 0.001, 0.025, 0.000]),
-    (36.0, [0.8, 2.5, 0.0, 0.001, 0.025, 0.000]),
-    (38.0, [0.8, 2.5, 0.0, -0.000, 0.025, -0.000]),
-    (40.0, [0.8, 2.5, 0.0, -0.000, 0.025, -0.000]),
+    // Frames 12 to 40: the slide begins to tip at once in PowerPoint's video (the earlier rows kept it flat until frame 40, 28 frames late). The turn of row 42 is taken in by the share s that
+    // the old slide's area in the picture has lost by then (the colour mask of PowerPoint's video frames 12 to 42 over frame 12's: measured, tasks/doc/reports/2026-11-29-fallover-onset.md), from row 0's pose.
+    (12.0, [1.0, 0.0, 0.4, 0.002, 0.000, -0.001]),
+    (14.0, [0.8, 0.2, 0.4, 0.019, 0.007, -0.002]),
+    (16.0, [0.6, 0.4, 0.4, 0.038, 0.014, -0.004]),
+    (18.0, [0.5, 0.6, 0.3, 0.052, 0.020, -0.005]),
+    (20.0, [0.3, 0.7, 0.3, 0.064, 0.025, -0.006]),
+    (22.0, [0.2, 0.9, 0.3, 0.077, 0.030, -0.007]),
+    (24.0, [0.0, 1.0, 0.3, 0.090, 0.035, -0.008]),
+    (26.0, [-0.2, 1.2, 0.3, 0.110, 0.043, -0.010]),
+    (28.0, [-0.3, 1.3, 0.3, 0.118, 0.046, -0.010]),
+    (30.0, [-0.4, 1.5, 0.3, 0.135, 0.053, -0.012]),
+    (32.0, [-0.7, 1.8, 0.2, 0.159, 0.063, -0.013]),
+    (34.0, [-1.0, 2.1, 0.2, 0.183, 0.073, -0.015]),
+    (36.0, [-1.4, 2.5, 0.2, 0.220, 0.087, -0.018]),
+    (38.0, [-1.9, 3.0, 0.1, 0.267, 0.106, -0.022]),
+    (40.0, [-2.5, 3.6, 0.1, 0.322, 0.128, -0.026]),
     (42.0, [-3.1, 4.3, 0.0, 0.381, 0.152, -0.031]),
     (44.0, [-3.6, 6.7, 0.0, 0.456, 0.184, -0.051]),
     (46.0, [-5.6, 10.9, 0.0, 0.526, 0.182, -0.060]),
@@ -167,9 +175,14 @@ pub(crate) const FALL_OVER_OLD: &[(f32, [f32; 6])] = &[
     (54.0, [-11.6, 50.0, 0.2, 0.868, 0.313, -0.153]),
     (56.0, [-7.6, 72.0, 0.1, 0.977, 0.340, -0.181]),
     (58.0, [-2.2, 94.8, 0.1, 1.191, 0.305, -0.182]),
-    (60.0, [-0.7, 223.4, 107.6, -0.154, 0.945, 0.461]),
-    (62.0, [-7.6, 253.5, 169.9, -0.155, 0.953, 0.559]),
-    (64.0, [-44.2, 368.7, 96.0, 0.382, 1.325, -0.003]),
+    // Frames 60 to 64: the slide is leaving through the bottom of the picture. The rows the frame-by-frame fit gave there were each a different turn of a card nearly out
+    // of the picture (60: rx -0.15, rz 0.46, 108 px nearer; 62: 170 px nearer; 64: ry 1.33) and made the slide jump back into the picture for two frames (the
+    // 倒れる of the comparison video, frames 47 to 49 of the transition). It goes on as it was going at frames 54 to 58 and faster (the shift down 22 px a frame, then 27, 28, 33; the turn about
+    // x 0.1 a frame, then 0.13; the others as they were), and the sliver's pose is in from frame 65 so that no frame between the rows shows a turn in between. From frame 66 the rows are the fitted ones again: a sliver of the slide that PowerPoint's video keeps at the bottom.
+    (60.0, [-2.2, 125.0, 0.1, 1.350, 0.305, -0.182]),
+    (62.0, [-2.2, 180.0, 0.1, 1.600, 0.305, -0.182]),
+    (64.0, [-2.2, 245.0, 0.1, 1.850, 0.305, -0.182]),
+    (65.0, [-0.3, 389.1, 102.5, -0.004, 0.959, -1.564]),
     (66.0, [-0.3, 389.1, 102.5, -0.004, 0.959, -1.564]),
     (68.0, [-1.0, 387.5, 101.7, -0.007, 0.959, -1.582]),
     (70.0, [-0.2, 387.5, 101.7, -0.009, 0.959, -1.584]),
@@ -199,34 +212,43 @@ pub(crate) const PAGE_CURL_SINGLE: &[(f32, f32, f32, f32)] = &[
     (48.0, 649.1, 700.0, 3.997),
 ];
 
-/// ピールオフ's roll (`invX`, the right option; the left one is its mirror): the roll's axis is a line at the angle `PEEL_OFF_THETA` (the
-/// direction of the side that is rolled), the same throughout (fitted free per frame it came out 2.35 to 2.43). The rows are (video frame,
-/// the line's place `c` along that direction in px of a 640 px slide, the radius `r`): fitted per frame by minimising the blurred squared
-/// difference to the video's frames (a perspective camera of 1000 px; `turn3d::roll_point`), then made monotone in `c` and smoothed in
-/// `r`. Mean squared difference over the frames 12 to 72: 0.0107 (0.0175 at four moments).
-pub(crate) const PEEL_OFF_THETA: f32 = 2.38;
+/// ピールオフ's roll (`invX`, the right option; the left one is its mirror): the sheet is flat, then its curvature grows from 0 to `1 / r` over the lead `PEEL_OFF_LEAD * r` (a
+/// clothoid: PowerPoint's sheet curls, its grid lines bend in front of the roll, and a circle on it is carried round without being crushed to a sliver, the frames 36 to 44; with the sheet
+/// flat up to a cylinder the circle was a thin ellipse, `turn3d::roll_profile`), then it is a cylinder of radius `r`. The axis of the roll is a line at the angle `PEEL_OFF_THETA` (the direction of the side
+/// that is rolled), the same throughout. The rows are (video frame, the place `c` along that direction where the sheet begins to bend, in px of a 640 px slide, the radius `r`).
+/// Fitted to PowerPoint for Windows (Microsoft 365 16.0.20527, slide 41 of `audit-trans-3d-16x9-dur2000-720p-30fps.mp4`, 1280 x 720 at 30 frames a second, 2026-11-29 and 30) by running
+/// ibisOffice's `transition-at` pictures against the video's frames (160 x 90, blurred with sigma 1, the mean squared difference): `c` and `r` free at each video frame 14 to 61 by a search
+/// that keeps a step only when it lowers that frame's error (steps 24 and 16 px shrinking by 0.6 over 12 rounds), once for each of the lead shares 0, 0.5, 0.75, 1, 1.5 and 2.5 and the angles
+/// 2.30 to 2.55 (the mean error over the frames: lead 0 and 2.38 0.00975, 0.5 0.00884, 0.75 0.00856, 1 0.00869, 1.5 0.0101; at the lead 0.75 the angle 2.30 0.0115, 2.38 0.00856, 2.46 0.00820, 2.55
+/// 0.0127; at 0.6: 2.42 0.00818, 2.46 0.00831, 2.50 0.00919). The lead 0.6 and the angle 2.42 are the best of those; the error is flat from 0.5 to 0.75. The rows are those of the fit at every second frame
+/// with `r` smoothed over three rows and `c` moved where the front edge of the sheet (`c` and the farthest the sheet reaches) would have gone back, so that the edge between the rolled page and the next
+/// only moves on (the earlier table's edge shook over a few frames). Mean error of the table 0.0082 (0.0122 with the earlier table, the lead 0 and the angle 2.38).
+pub(crate) const PEEL_OFF_THETA: f32 = 2.42;
+/// The lead of the roll before its line, in radii (`roll_profile`).
+pub(crate) const PEEL_OFF_LEAD: f32 = 0.6;
 pub(crate) const PEEL_OFF: &[(f32, f32, f32)] = &[
     (18.0, 724.0, 400.0),
-    (20.0, 527.6, 347.9),
-    (22.0, 344.5, 270.0),
-    (24.0, 194.8, 162.0),
-    (26.0, 86.9, 72.0),
-    (28.0, 61.7, 42.6),
-    (30.0, 39.4, 43.3),
-    (32.0, 15.4, 43.5),
-    (34.0, -3.6, 46.0),
-    (36.0, -38.1, 52.4),
-    (38.0, -76.8, 61.2),
-    (40.0, -116.3, 75.4),
-    (42.0, -190.8, 97.1),
-    (44.0, -263.4, 121.3),
-    (46.0, -338.2, 123.4),
-    (48.0, -338.2, 93.1),
-    (50.0, -338.2, 69.7),
-    (52.0, -350.8, 118.6),
-    (54.0, -569.5, 228.0),
-    (56.0, -617.5, 299.7),
-    (58.0, -675.0, 329.3),
+    (20.0, 527.6, 341.4),
+    (22.0, 344.5, 262.5),
+    (24.0, 241.8, 162.5),
+    (26.0, 56.7, 79.1),
+    (28.0, 58.3, 46.1),
+    (30.0, 35.2, 42.0),
+    (32.0, 16.6, 41.1),
+    (34.0, -12.6, 43.1),
+    (36.0, -41.5, 48.3),
+    (38.0, -81.4, 58.2),
+    (40.0, -138.9, 73.5),
+    (42.0, -197.5, 93.4),
+    (44.0, -278.7, 114.8),
+    (46.0, -344.0, 130.9),
+    (48.0, -407.2, 147.2),
+    (50.0, -501.6, 181.0),
+    (52.0, -567.4, 231.6),
+    (54.0, -631.3, 280.8),
+    (56.0, -690.7, 319.6),
+    (58.0, -750.8, 340.3),
+    (60.0, -804.6, 336.0),
 ];
 
 /// カーテン (`curtains`, no option): the old slide's left half as a quad (frame, [inner edge at the top, inner edge at the bottom, outer edge at the
@@ -304,6 +326,7 @@ pub(crate) const WIND_OLD: &[(f32, [f32; 6])] = &[
 /// mean) by minimising the blurred squared difference of the model's picture (160 x 90, sigma 1; camera 1000 px) to the frame. Mean
 /// error per frame over the 52 frames of the motion 0.0047 (0.0041, 0.0072, 0.0034 and 0.0004 at 0.4, 0.8, 1.2 and 1.6 s); the table
 /// of the left option on slide 39 (`invX`), mirrored: 0.0049; the flat stand-in at four moments 0.104.
+#[allow(clippy::approx_constant)] // measured keyframes (3.142 is a measured value, not pi)
 pub(crate) const PAGE_CURL_DOUBLE: &[(f32, [f32; 5])] = &[
     (12.0, [0.000, 0.000, 0.000, 0.000, 0.000]),
     (14.0, [-0.090, 0.054, -0.025, -0.032, 0.119]),
@@ -478,17 +501,33 @@ pub(crate) const ORIGAMI_POSE: &[(f32, [f32; 7])] = &[
     (52.0, [1.0000, 0.8005, 0.1209, 277.1409, -69.1138, 0.2492, 1.1764]),
     (53.0, [1.0000, 0.8254, 0.1209, 304.9001, -78.1641, 0.2492, 1.1764]),
     (54.0, [1.0000, 0.8504, 0.1209, 332.6593, -87.2143, 0.2492, 1.1764]),
-    (55.0, [1.0000, 0.8753, 0.1209, 360.4185, -96.2646, 0.2492, 1.1764]),
-    (56.0, [1.0000, 0.9002, 0.1209, 388.1776, -105.3148, 0.2492, 1.1764]),
-    (57.0, [1.0000, 0.9252, 0.1209, 415.9368, -114.3651, 0.2492, 1.1764]),
-    (58.0, [1.0000, 0.9501, 0.1209, 443.6960, -123.4154, 0.2492, 1.1764]),
-    (59.0, [1.0000, 0.9751, 0.1209, 471.4552, -132.4656, 0.2492, 1.1764]),
-    (60.0, [1.0000, 1.1846, 0.1209, 499.2144, -141.5159, 0.2492, 1.1764]),
-    (61.0, [1.0000, 1.1116, 0.1209, 490.1987, -148.4659, 0.2492, 1.1764]),
-    (62.0, [1.0000, 1.0543, 0.1209, 481.6173, -155.6302, 0.2492, 1.1764]),
-    (63.0, [1.0000, 1.0536, 0.1209, 481.5566, -155.6302, 0.2492, 1.1764]),
-    (64.0, [1.0000, 1.0445, 0.1209, 504.6469, -189.7319, 0.2492, 1.1764]),
-    (65.0, [1.0000, 1.0433, 0.1209, 504.6167, -177.7409, 0.2492, 1.1764]),
-    (66.0, [1.0000, 0.9866, 0.1209, 493.5674, -198.6894, 0.2492, 1.1764]),
+    (55.0, [1.0000, 0.8855, 0.1503, 357.4570, -102.1964, 0.2286, 1.2170]),
+    (56.0, [1.0000, 0.8864, 0.1532, 369.2970, -104.6415, 0.2564, 1.1595]),
+    (57.0, [1.0000, 0.8987, 0.1694, 379.4115, -111.9370, 0.2818, 1.2631]),
+    (58.0, [1.0000, 0.8997, 0.1857, 393.4865, -129.2795, 0.2789, 1.2610]),
+    (59.0, [1.0000, 0.9095, 0.2671, 403.9646, -142.3074, 0.2511, 1.2759]),
+    (60.0, [1.0000, 0.8648, 0.3209, 413.8403, -145.1920, 0.2971, 1.3565]),
+    (61.0, [1.0000, 0.8654, 0.3307, 417.1996, -157.6445, 0.2920, 1.3582]),
+    (62.0, [1.0000, 0.8647, 0.2481, 427.1670, -153.7917, 0.2441, 1.3630]),
+    (63.0, [1.0000, 0.8548, 0.1911, 434.9814, -182.8187, 0.2926, 1.3972]),
+    (64.0, [1.0000, 0.8556, 0.2195, 459.4038, -176.7761, 0.2587, 1.3348]),
+    (65.0, [1.0000, 0.9099, 0.2146, 494.0883, -169.9633, 0.1843, 1.4395]),
+    (66.0, [1.0000, 0.8958, 0.1326, 487.4543, -198.8196, 0.1831, 1.3416]),
+    // The crane's last pixels leave through the corner (K0071, `w3_origami.mp4`, PowerPoint for Windows 16.0.20625, 1280 x 720, 1000/33 frames a second): PowerPoint's last non-blue pixels are
+    // 49 at frame 66 (the picture's x 312 to 319 of 320, y 11 to 21 of 180), 6 at 67 (x 318 to 319, y 23 to 25) and none at 68, the time of a transition mapped to the frame as everywhere here
+    // (the first change of the picture at 14); the table ended at 66, where 44 pixels were still to leave. Row 67: scale, shift x and shift y fitted (area and extent of the part still on
+    // the picture against PowerPoint's: 4 pixels at x 318, y 24, against 6 at x 318 to 319, y 23 to 25); row 68: the same pose moved on until none of the crane is on the picture.
+    (67.0, [1.0000, 0.9854, 0.1209, 512.8300, -182.9700, 0.2492, 1.1764]),
+    (68.0, [1.0000, 0.9854, 0.1209, 525.0000, -186.0000, 0.2492, 1.1764]),
+    // Frames 55 to 68 refitted on the crane's tail (K0071, `w3_origami.mp4`, PowerPoint for Windows 16.0.20625, 1280 x 720 at 1000/33 frames a second; the 2 s transition of slide 6, the first
+    // change of the picture at row 14, a frame of the video 1 / 30 s after it): the earlier rows of the tail (from `trans3d.mp4`) left too little of the crane on the picture, 365 pixels at 60
+    // where PowerPoint's has 1390 (of 320 x 180, a pixel that is not the new slide's blue), 343 against 859 at 62, and ended at 66 with 44 pixels to go (PowerPoint's last pixels: 49 at 66, 6 at
+    // 67, none at 68). Each row's scale, turn, shift x, shift y, shear and stretch were fitted by Nelder-Mead on the area and the extent (left, top, right, bottom) of the part of the crane (the faces
+    // of `CRANE` placed as `origami` places them) that is on the picture, against the video's: the area to a fifth of its edge pixels, the extent to a cell, turn, shear and stretch kept near the row
+    // before. The fit's error: the areas at frames 55 to 67 are 2472, 1960, 1880, 1500, 1384, 1012, 940, 692, 476, 160, 48, 44, 8 against PowerPoint's divided by 1.25: 2911, 2040, 2175, 1522, 1474,
+    // 1112, 942, 687, 466, 155, 58, 39, 5 (a quarter short at the worst, frame 57); the extents are within 2 cells but 6 (the left edge at 57, the top at 57 and 59). Row 68: row 67's pose moved on
+    // until none of the crane is on the picture.
+    (67.0, [1.0000, 0.8883, 0.0996, 494.4825, -192.3378, 0.1932, 1.3754]),
+    (68.0, [1.0000, 0.8883, 0.0996, 525.0000, -200.0000, 0.1932, 1.3754]),
 ];
 

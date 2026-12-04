@@ -2,7 +2,9 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! A CSV or TSV file read into a query table (the data side of `import_text.rs`: no field of a panel is read here).
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 use crate::import_text::ENCODINGS;
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 use ibis_doc_model::CellValue;
 use ibis_formats::csv::ImportOptions;
 

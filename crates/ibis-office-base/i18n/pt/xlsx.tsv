@@ -1,0 +1,3129 @@
+# ibisOffice UI text (Portuguese): xlsx. Key<TAB>text (shell/i18n.rs).
+xlsx.sort	Classificar Intervalo
+xlsx.delete-row	Excluir Linha
+xlsx.delete-column	Excluir Coluna
+xlsx.delete-cells	Excluir Células…
+xlsx.rename-sheet	Renomear Planilha…
+xlsx.duplicate-sheet	Duplicar Planilha
+xlsx.hide-sheet	Ocultar Planilha
+xlsx.delete-sheet	Excluir Planilha
+xlsx.freeze	Congelar
+xlsx.freeze-panes	Congelar Painéis
+xlsx.unfreeze-panes	Descongelar Painéis
+xlsx.freeze-at-selection	Congelar Painéis na Seleção
+xlsx.freeze-top-row	Congelar Linha Superior
+xlsx.freeze-first-column	Congelar Primeira Coluna
+xlsx.print-area-menu	Área de Impressão
+xlsx.set-print-area	Definir Área de Impressão
+xlsx.print-area-add	Adicionar à Área de Impressão
+xlsx.clear-print-area	Limpar Área de Impressão
+xlsx.cell-link-open	Abrir Hiperlink
+xlsx.cell-link-edit	Editar Hiperlink…
+xlsx.cell-link-remove	Remover Hiperlink
+xlsx.ruler	Régua
+xlsx.ruler-unit	Unidades da Régua
+xlsx.ruler-unit.cm	Centímetros (cm)
+xlsx.ruler-unit.mm	Milímetros (mm)
+xlsx.ruler-unit.inch	Polegadas (pol)
+xlsx.ruler-unit.point	Pontos (pt)
+xlsx.ruler-unit.pica	Paicas (pica)
+xlsx.gridlines	Mostrar Linhas de Grade
+xlsx.headings	Mostrar Títulos
+xlsx.formula-bar	Mostrar Barra de Fórmulas
+xlsx.show-formulas	Mostrar Fórmulas
+xlsx.show-zeros	Mostrar Zeros
+xlsx.hide-ink	Ocultar Tinta
+xlsx.normal-view	Normal
+xlsx.page-break-preview	Visualização de Quebra de Página
+xlsx.page-layout	Layout da Página
+xlsx.clear-filter	Limpar Filtro
+xlsx.name-manager	Gerenciador de Nomes
+xlsx.define-name	Definir Nome…
+xlsx.page-setup	Configurar Página…
+xlsx.margins	Margens
+xlsx.header-footer	Cabeçalho e Rodapé…
+xlsx.spelling.check	Ortografia…
+xlsx.spelling	Ortografia…
+xlsx.insert-link	Inserir Hiperlink…
+xlsx.insert-symbol	Símbolo…
+xlsx.logical-functions	Funções Lógicas
+xlsx.datetime-functions	Funções de Data e Hora
+xlsx.fn.ifs	IFS
+xlsx.fn.iferror	IFERROR
+xlsx.fn.and	AND
+xlsx.fn.or	OR
+xlsx.fn.not	NOT
+xlsx.underline-menu	Sublinhado
+xlsx.underline-single	Sublinhado Simples
+xlsx.underline-double	Sublinhado Duplo
+xlsx.screenshot	Captura de Tela
+xlsx.screenshot.available-windows	Janelas Disponíveis
+xlsx.screenshot.clipping	Recorte de Tela…
+xlsx.screenshot.clipboard	Captura de Tela da Área de Transferência
+xlsx.insert.screenshot	Captura de Tela
+xlsx.insert.screenshot.available-windows	Janelas Disponíveis
+xlsx.insert.screenshot.clipping	Recorte de Tela…
+xlsx.insert.screenshot.clipboard	Captura de Tela da Área de Transferência
+xlsx.zoom-selection	Ampliar para a Seleção
+xlsx.custom-views	Modos de Exibição Personalizados…
+xlsx.hide-window	Ocultar Janela
+xlsx.unhide-window	Reexibir Janela…
+xlsx.insert-row-above	Inserir Linha Acima
+xlsx.insert-row-below	Inserir Linha Abaixo
+xlsx.insert-column-left	Inserir Coluna à Esquerda
+xlsx.insert-column-right	Inserir Coluna à Direita
+xlsx.insert-cells	Inserir Células…
+xlsx.insert-sheet	Nova Planilha
+xlsx.insert-table	Tabela…
+xlsx.chart-format	Formatar Gráfico…
+xlsx.filter	Criar Filtro
+xlsx.protect	Proteger Planilha e Intervalos
+xlsx.named-ranges	Intervalos Nomeados
+xlsx.validation	Validação de Dados
+xlsx.validation.circle-invalid	Circular Dados Inválidos
+xlsx.validation.clear-circles	Limpar Círculos de Validação
+xlsx.split-text	Texto para Colunas
+xlsx.cell-styles	Estilos de Célula
+xlsx.new-cell-style	Novo Estilo de Célula…
+xlsx.new-cell-style-title	Novo Estilo de Célula
+conditional.expression	A Fórmula É Verdadeira
+xlsx.header-clear	Limpar Conteúdo
+xlsx.header-clear-formats	Limpar Formatos
+xlsx.fill-none	Sem Preenchimento
+xlsx.number-format-custom	Personalizado…
+xlsx.merge-center	Mesclar e Centralizar
+xlsx.merge-across	Mesclar pelas Colunas
+xlsx.merge	Mesclar Células
+xlsx.unmerge	Desmesclar Células
+xlsx.shrink	Reduzir para Caber
+xlsx.unhide-sheet	Reexibir Planilha
+xlsx.tab-color-none	Sem Cor
+xlsx.move-sheet-left	Mover Planilha para a Esquerda
+xlsx.move-sheet-right	Mover Planilha para a Direita
+xlsx.split	Dividir
+xlsx.sort-manage	Opções de Classificação…
+xlsx.remove-duplicates	Remover Duplicatas…
+xlsx.goto-destination	Ir para
+xlsx.goto-no-destinations	(Nenhum nome definido ou histórico)
+xlsx.goto-type-name	Nome
+xlsx.goto-type-history	Histórico
+xlsx.goto-special-button	Especial…
+xlsx.goto-special	Ir para Especial…
+xlsx.text-to-columns	Texto para Colunas…
+xlsx.sort-descending	Classificar Intervalo (Decrescente)
+xlsx.export-csv	CSV UTF-8 (.csv, Planilha Atual)
+xlsx.export-csv-sjis	CSV Shift_JIS (.csv, Planilha Atual)
+xlsx.export-tsv	Texto TSV (.tsv, Planilha Atual)
+xlsx.export-ods	Planilha OpenDocument (.ods, Pasta de Trabalho Inteira)
+xlsx.export-html	Página da Web (.html, Planilha Atual)
+xlsx.insert-cells-right	Inserir Células (Deslocar Células para a Direita)
+xlsx.delete-cells-left	Excluir Células (Deslocar Células para a Esquerda)
+xlsx.group	Agrupar
+xlsx.ungroup	Desagrupar
+xlsx.collapse	Ocultar Detalhes
+xlsx.expand	Mostrar Detalhes
+xlsx.outline-summary-below	Linhas de Resumo Abaixo dos Detalhes
+xlsx.outline-summary-right	Colunas de Resumo à Direita dos Detalhes
+xlsx.conditional	Formatação Condicional
+xlsx.paste-skip-blanks	Ignorar Em Branco
+xlsx.clear-all	Limpar Tudo
+xlsx.border-styles	Estilo da Borda
+xlsx.border-colors	Cor da Borda
+xlsx.unhide-sheets	Reexibir Planilhas
+xlsx.tab-colors	Cor da Guia
+xlsx.compatibility-version	Versão de Compatibilidade do Cálculo
+xlsx.paste-special	Colar Especial
+xlsx.paste-special-dots	Colar Especial...
+xlsx.paste-comments	Comentários e Notas
+xlsx.paste-all-except-borders	Tudo Exceto Bordas
+xlsx.paste-column-widths	Larguras das Colunas
+xlsx.paste-formulas-and-number-formats	Fórmulas e Formatos de Número
+xlsx.paste-values-and-number-formats	Valores e Formatos de Número
+xlsx.paste-operation	Operação
+xlsx.paste-none	Nenhuma
+xlsx.paste-options	Opções
+_xlsx.light-gray	Cinza Claro
+_xlsx.sum	Soma
+_xlsx.average	Média
+_xlsx.count-numbers	Contar Números
+_xlsx.max	Máx.
+_xlsx.cannot-paste-here	Não é possível colar aqui
+_xlsx.copy-cells-first-to-use-paste-special	Copie as células primeiro para usar Colar Especial
+_xlsx.resolved	Resolvido
+_xlsx.less-than	Menor Que
+_xlsx.less-than-or-equal-to	Menor ou Igual a
+_xlsx.equal-to	Igual a
+_xlsx.not-equal-to	Diferente de
+_xlsx.greater-than-or-equal-to	Maior ou Igual a
+_xlsx.greater-than	Maior Que
+_xlsx.between	Entre
+_xlsx.not-between	Não Entre
+_xlsx.comparison-value-or-formula-e-g-10-a1-0	Valor de comparação ou fórmula (ex.: 10, A1>0)
+_xlsx.second-comparison-value-or-formula	Segundo valor de comparação ou fórmula
+_xlsx.the-sheet-or-rule-has-changed-reopen-it	A planilha ou a regra foi alterada. Reabra-a.
+_xlsx.enter-a-valid-range-or-formula-and-a-6-digit-fil	Digite um intervalo ou fórmula válido e uma cor de preenchimento de 6 dígitos.
+_xlsx.update-rule	Atualizar Regra
+_xlsx.add-rule	Adicionar Regra
+_xlsx.add-as-copy	Adicionar como Cópia
+_xlsx.delete-rules-in-selection	Excluir Regras da Seleção
+_xlsx.stop-on	Parar: Sim
+_xlsx.stop-off	Parar: Não
+_xlsx.number-format-custom	Formato de Número (Personalizado)
+_xlsx.the-sheet-has-changed-reopen-it	A planilha foi alterada. Reabra-a.
+_xlsx.enter-a-valid-cell-range	Digite um intervalo de células válido.
+_xlsx.select-at-least-one-column	Selecione pelo menos uma coluna.
+_xlsx.check-the-range-and-headers	Verifique o intervalo e os cabeçalhos.
+_xlsx.no-duplicate-values-were-found	Nenhum valor duplicado foi encontrado.
+_xlsx.copy-cells	Copiar Células
+_xlsx.fill-series	Preencher Série
+_xlsx.fill-formatting-only	Preencher Somente Formatação
+_xlsx.fill-without-formatting	Preencher Sem Formatação
+_xlsx.fill-days	Preencher Dias
+_xlsx.fill-weekdays	Preencher Dias da Semana
+_xlsx.fill-months	Preencher Meses
+_xlsx.fill-years	Preencher Anos
+_xlsx.cannot-fill-here	Não é possível preencher aqui
+_xlsx.equals	É Igual a
+_xlsx.does-not-equal	Não É Igual a
+_xlsx.greater-than-2	Maior Que
+_xlsx.greater-than-or-equal-to-2	Maior ou Igual a
+_xlsx.less-than-2	Menor Que
+_xlsx.less-than-or-equal-to-2	Menor ou Igual a
+_xlsx.begins-with	Começa com
+_xlsx.does-not-begin-with	Não Começa com
+_xlsx.ends-with	Termina com
+_xlsx.does-not-end-with	Não Termina com
+_xlsx.contains	Contém
+_xlsx.does-not-contain	Não Contém
+_xlsx.after	Depois
+_xlsx.on-or-after	Em ou Depois
+_xlsx.before	Antes
+_xlsx.on-or-before	Em ou Antes
+_xlsx.tomorrow	Amanhã
+_xlsx.today	Hoje
+_xlsx.yesterday	Ontem
+_xlsx.next-week	Próxima Semana
+_xlsx.this-week	Esta Semana
+_xlsx.last-week	Semana Passada
+_xlsx.next-month	Próximo Mês
+_xlsx.this-month	Este Mês
+_xlsx.last-month	Mês Passado
+_xlsx.next-quarter	Próximo Trimestre
+_xlsx.this-quarter	Este Trimestre
+_xlsx.last-quarter	Trimestre Passado
+_xlsx.next-year	Próximo Ano
+_xlsx.this-year	Este Ano
+_xlsx.last-year	Ano Passado
+_xlsx.year-to-date	Ano até a Data
+_xlsx.blanks	(Em Branco)
+_xlsx.search	Pesquisar
+_xlsx.enter-a-date-such-as-10-7-2026	Digite uma data, por exemplo 10/7/2026.
+_xlsx.enter-a-value	Digite um valor.
+_xlsx.enter-a-number-from-1-to-100	Digite um número de 1 a 100.
+_xlsx.enter-a-number-from-1-to-500	Digite um número de 1 a 500.
+_xlsx.sort-ascending	Classificar de A a Z
+_xlsx.sort-descending	Classificar de Z a A
+_xlsx.text-filters	Filtros de Texto
+_xlsx.sort-smallest-to-largest	Classificar do Menor para o Maior
+_xlsx.sort-largest-to-smallest	Classificar do Maior para o Menor
+_xlsx.number-filters	Filtros de Número
+_xlsx.sort-oldest-to-newest	Classificar do Mais Antigo para o Mais Recente
+_xlsx.sort-newest-to-oldest	Classificar do Mais Recente para o Mais Antigo
+_xlsx.date-filters	Filtros de Data
+_xlsx.select-all-search-results	(Selecionar Todos os Resultados da Pesquisa)
+_xlsx.select-all	(Selecionar Tudo)
+_xlsx.sort-by-cell-color	Classificar por Cor da Célula
+_xlsx.filter-by-cell-color	Filtrar por Cor da Célula
+_xlsx.sort-by-font-color	Classificar por Cor da Fonte
+_xlsx.filter-by-font-color	Filtrar por Cor da Fonte
+_xlsx.equals-2	É Igual a…
+_xlsx.does-not-equal-2	Não É Igual a…
+_xlsx.begins-with-2	Começa com…
+_xlsx.ends-with-2	Termina com…
+_xlsx.contains-2	Contém…
+_xlsx.does-not-contain-2	Não Contém…
+_xlsx.greater-than-3	Maior Que…
+_xlsx.greater-than-or-equal-to-3	Maior ou Igual a…
+_xlsx.less-than-3	Menor Que…
+_xlsx.less-than-or-equal-to-3	Menor ou Igual a…
+_xlsx.before-2	Antes…
+_xlsx.after-2	Depois…
+_xlsx.between-2	Entre…
+_xlsx.top-10	Dez Primeiros…
+_xlsx.above-average	Acima da Média
+_xlsx.below-average	Abaixo da Média
+_xlsx.all-dates-in-the-period	Todas as Datas do Período ▾
+_xlsx.all-dates-in-the-period-2	Todas as Datas do Período ▸
+_xlsx.custom-filter	Filtro Personalizado…
+_xlsx.autofilter-options	Opções do AutoFiltro
+_xlsx.none	(Nenhum)
+_xlsx.use-to-represent-any-single-character-use-to-rep	Use ? para representar qualquer caractere único. Use * para representar qualquer sequência de caracteres.
+_xlsx.top-10-autofilter	AutoFiltro de Dez Primeiros
+_xlsx.top	Superior ▾
+_xlsx.bottom	Inferior ▾
+_xlsx.percent	Porcentagem ▾
+_xlsx.items	Itens ▾
+_xlsx.find-what	Localizar
+_xlsx.replace-with	Substituir por
+_xlsx.include-formulas	Incluir fórmulas
+_xlsx.no-matching-cells-were-found	Nenhuma célula correspondente foi encontrada.
+_xlsx.numbers	Números
+_xlsx.column	Coluna
+_xlsx.row	Linha
+_xlsx.autofit-column-width	AutoAjustar Largura da Coluna
+_xlsx.autofit-row-height	AutoAjustar Altura da Linha
+_xlsx.https-or-sheet1-a1	https://… ou #Planilha1!A1
+_xlsx.no-link	(Sem link)
+_xlsx.sheet	Planilha
+_xlsx.fit-sheet-to-window	Ajustar Planilha à Janela
+_xlsx.new-name	Novo Nome
+_xlsx.use-selection	Usar Seleção
+_xlsx.name-selection	Selecionar Nome
+_xlsx.name-manager	Gerenciador de Nomes
+_xlsx.add-name	Adicionar Nome
+_xlsx.update-name	Atualizar Nome
+_xlsx.refers-to-or-formula	Refere-se a ou Fórmula
+_xlsx.refers-to-or-formula-e-g-sum-a1-a5-or-0-1	Refere-se a ou fórmula (ex.: =SOMA(A1:A5) ou 0,1)
+_xlsx.normal	Normal
+_xlsx.narrow	Estreita
+_xlsx.wide	Larga
+_xlsx.orientation	Orientação
+_xlsx.scale	Escala
+_xlsx.fit-to-1-page	Ajustar a 1 Página
+_xlsx.print-area	Área de Impressão
+_xlsx.clear	Limpar
+_xlsx.print-area-none-used-range	Área de Impressão: Nenhuma (intervalo usado)
+_xlsx.insert-delete-above-selected-row	Inserir/Excluir Acima da Linha Selecionada
+_xlsx.the-reference-is-not-valid	A referência não é válida.
+_xlsx.go-to	Ir Para
+_xlsx.reference	Referência
+_xlsx.column-a-b	Coluna (A, B…)
+_xlsx.specify-column-names-within-the-range-each-colum	Especifique os nomes das colunas dentro do intervalo. Cada coluna e chave só pode ser especificada uma vez.
+_xlsx.range-to-sort	Intervalo a Classificar
+_xlsx.select-column	Selecionar coluna
+_xlsx.cell-values	Valores das Células
+_xlsx.ascending	Crescente
+_xlsx.descending	Decrescente
+_xlsx.add-column	Adicionar Coluna
+_xlsx.sort	Classificar
+_xlsx.sort-2	Classificar
+_xlsx.no-fill	(Sem Preenchimento)
+_xlsx.automatic	(Automático)
+_xlsx.tables-cannot-overlap	As tabelas não podem se sobrepor.
+_xlsx.there-is-no-sheet	Não há planilha.
+_xlsx.a-range-containing-merged-cells-cannot-be-made-i	Um intervalo que contém células mescladas não pode ser transformado em tabela.
+_xlsx.the-cell-just-below-the-range-is-not-empty-so-a	A célula logo abaixo do intervalo não está vazia, por isso não é possível adicionar uma linha de cabeçalho.
+_xlsx.create-table	Criar Tabela
+_xlsx.specify-the-data-range-to-convert-to-a-table	Especifique o intervalo de dados a converter em tabela
+_xlsx.specify-the-new-data-range-for-your-table	Especifique o novo intervalo de dados da tabela
+_xlsx.my-table-has-headers	Minha tabela tem cabeçalhos
+_xlsx.text	Texto
+_xlsx.light-orange	Laranja Claro
+_xlsx.number-2-decimal-places	Número (2 casas decimais)
+_xlsx.currency	Moeda
+_xlsx.accounting	Contábil
+_xlsx.short-date	Data Abreviada
+_xlsx.long-date	Data Longa
+_xlsx.time	Hora
+_xlsx.percentage	Porcentagem
+_xlsx.fraction	Fração
+_xlsx.scientific	Científica
+_xlsx.cannot-move-part-of-a-merged-cell	Não é possível mover parte de uma célula mesclada
+_xlsx.this-name-cannot-be-used-as-a-sheet-name	Este nome não pode ser usado como nome de planilha
+_xlsx.thin	Fina
+_xlsx.hairline	Linha Fina
+_xlsx.medium	Média
+_xlsx.medium-dashed	Média Tracejada
+_xlsx.medium-dash-dot	Média Traço-Ponto
+_xlsx.medium-dash-dot-dot	Média Traço-Ponto-Ponto
+_xlsx.slant-dash-dot	Traço-Ponto Inclinado
+_xlsx.no-underline	Sem Sublinhado
+_xlsx.single-underline	Sublinhado Simples
+_xlsx.double-underline	Sublinhado Duplo
+_xlsx.single-accounting-underline	Sublinhado Contábil Simples
+_xlsx.double-accounting-underline	Sublinhado Contábil Duplo
+_xlsx.all-borders	Todas as Bordas
+_xlsx.outside-borders	Bordas Externas
+_xlsx.bottom-border	Borda Inferior
+_xlsx.top-border	Borda Superior
+_xlsx.left-border	Borda Esquerda
+_xlsx.right-border	Borda Direita
+_xlsx.diagonal-up-border	Borda Diagonal Ascendente
+_xlsx.diagonal-down-border	Borda Diagonal Descendente
+_xlsx.thick-bottom-border	Borda Inferior Grossa
+_xlsx.double-bottom-border	Borda Inferior Dupla
+_xlsx.no-border	Sem Borda
+_xlsx.center-across-selection	Centralizar na Seleção
+_xlsx.fill	Preencher
+_xlsx.decrease-indent	Diminuir Recuo
+_xlsx.increase-indent	Aumentar Recuo
+_xlsx.version-1	Versão 1
+_xlsx.version-2	Versão 2
+_xlsx.all	Tudo
+_xlsx.values	Valores
+_xlsx.formats	Formatos
+_xlsx.transpose	Transpor
+_xlsx.paste-link	Colar Vínculo
+_xlsx.add	Adição
+_xlsx.subtract	Subtração
+_xlsx.multiply	Multiplicação
+_xlsx.divide	Divisão
+_xlsx.edit	Editar
+_xlsx.portrait	Retrato
+_xlsx.landscape	Paisagem
+A4	A4
+B5	B5
+A3	A3
+_xlsx.letter	Carta
+_xlsx.underline-style	Estilo de Sublinhado
+_xlsx.find-next	Localizar Próxima
+100%	100%
+_xlsx.cut	Recortar
+_xlsx.paste	Colar
+_xlsx.page-break	Inserir Quebra de Página
+_xlsx.page-number	Número da Página
+_xlsx.equation	Equação
+_xlsx.formula-is-true	A Fórmula É Verdadeira
+_xlsx.conditional-formatting	Formatação Condicional
+xlsx.flash-fill	Preenchimento Relâmpago
+_xlsx.clear-filter-from-name	Limpar Filtro de "{name}"
+_xlsx.page-1-of	Página 1 de ?
+_xlsx.month-m	Mês {m}
+_xlsx.exported-to-path	Exportado para {path}
+_xlsx.this-operation-can-t-be-done-err	Não é possível realizar esta operação ({err})
+_xlsx.chart-title	Título do Gráfico
+_xlsx.format-chart	Formatar Gráfico
+_xlsx.select-a-chart	Selecione um gráfico.
+_xlsx.sheet-name	Nome da Planilha
+_xlsx.cell-color-color	Cor da Célula {color}
+_xlsx.rows-to-repeat-at-top	Linhas a Repetir no Topo
+_xlsx.rows-to-repeat-at-top-rows-printed-on-every-page	Linhas a repetir no topo: {rows} (impressas em todas as páginas)
+_xlsx.rows-to-repeat-at-top-none	Linhas a repetir no topo: nenhuma
+_xlsx.table-n	Tabela{n}
+_xlsx.count-count	Contagem: {count}
+_xlsx.file-name	Nome do Arquivo
+_xlsx.font-color-color	Cor da Fonte {color}
+_xlsx.level-n	Nível {n}
+_xlsx.column-name	Coluna {name}
+_xlsx.column-n	Coluna{n}
+_xlsx.a-different-chart-is-selected-open-format-chart	Outro gráfico está selecionado. Abra novamente Formatar Gráfico.
+_xlsx.print-area-range	Área de impressão: {range}
+_xlsx.average-average-count-count-sum-sum	Média: {average}   Contagem: {count}   Soma: {sum}
+_xlsx.show-rows-where-name	Mostrar linhas em que: {name}
+_xlsx.couldn-t-export-error	Não foi possível exportar: {error}
+_xlsx.html-export-too-large	A planilha é grande demais para ser exportada como página da Web
+_xlsx.the-minimum-must-be-less-than-the-maximum	O mínimo deve ser menor que o máximo.
+_xlsx.enter-numbers-for-the-minimum-maximum-and-major	Digite números para o mínimo, o máximo e a unidade principal (vazio para Automático).
+_xlsx.gridlines	Linhas de Grade
+_xlsx.major-unit	Unidade Principal
+_xlsx.the-major-unit-must-be-greater-than-0	A unidade principal deve ser maior que 0.
+_xlsx.quarter-q	Trimestre {q}
+_xlsx.vertical-value-axis	Eixo Vertical (de Valores)
+_xlsx.sort-by-color	Classificar por Cor
+_xlsx.filter-by-color	Filtrar por Cor
+_xlsx.show	Mostrar
+_xlsx.use-selected-rows	Usar Linhas Selecionadas
+_xlsx.select-a-cell-in-a-table	Selecione uma célula em uma tabela.
+xlsx.chart-axis-min	Mínimo
+xlsx.chart-axis-max	Máximo
+xlsx.text-direction	Orientação
+xlsx.font-effects	Sobrescrito e Subscrito
+xlsx.fill-pattern	Preenchimento de Padrão
+xlsx.pattern-color	Cor do Padrão
+xlsx.fill-gradient	Preenchimento de Gradiente
+_xlsx.angle-counterclockwise	Ângulo no Sentido Anti-Horário
+_xlsx.angle-clockwise	Ângulo no Sentido Horário
+_xlsx.rotate-text-up	Girar Texto para Cima
+_xlsx.rotate-text-down	Girar Texto para Baixo
+_xlsx.no-rotation	Sem Rotação
+_xlsx.normal-no-superscript-or-subscript	Normal (sem sobrescrito nem subscrito)
+_xlsx.75-gray	Cinza 75%
+_xlsx.50-gray	Cinza 50%
+_xlsx.25-gray	Cinza 25%
+_xlsx.12-5-gray	Cinza 12,5%
+_xlsx.6-25-gray	Cinza 6,25%
+_xlsx.horizontal-stripe	Listras Horizontais
+_xlsx.vertical-stripe	Listras Verticais
+_xlsx.reverse-diagonal-stripe	Listras Diagonais Invertidas
+_xlsx.diagonal-stripe	Listras Diagonais
+_xlsx.diagonal-crosshatch	Hachura Diagonal Cruzada
+_xlsx.thick-diagonal-crosshatch	Hachura Diagonal Cruzada Grossa
+_xlsx.thin-horizontal-stripe	Listras Horizontais Finas
+_xlsx.thin-vertical-stripe	Listras Verticais Finas
+_xlsx.thin-reverse-diagonal-stripe	Listras Diagonais Invertidas Finas
+_xlsx.thin-diagonal-stripe	Listras Diagonais Finas
+_xlsx.thin-horizontal-crosshatch	Hachura Horizontal Cruzada Fina
+_xlsx.thin-diagonal-crosshatch	Hachura Diagonal Cruzada Fina
+xlsx.pivot-refresh	Atualizar Tabela Dinâmica
+xlsx.pivot-refresh-all	Atualizar Tudo
+_xlsx.select-a-cell-in-a-pivottable	Selecione uma célula em uma tabela dinâmica.
+xlsx.pivot-insert	Tabela Dinâmica…
+xlsx.pivot-fields	Campos da Tabela Dinâmica
+xlsx.pivot-value-settings	Configurações do Campo de Valor…
+xlsx.pivot-options	Opções da Tabela Dinâmica…
+xlsx.pivot-show-details	Mostrar Detalhes
+xlsx.pivot-calculated-field	Campo Calculado…
+xlsx.pivot-calculated-item	Item Calculado…
+_xlsx.insert-calculated-field	Inserir Campo Calculado
+_xlsx.insert-field	Inserir Campo
+_xlsx.calculated-field-added	Campo calculado adicionado
+_xlsx.calculated-field-deleted	Campo calculado excluído
+_xlsx.name	Nome
+_xlsx.formula	Fórmula
+_xlsx.fields	Campos
+_xlsx.please-enter-a-field-name	Digite um nome de campo
+_xlsx.please-enter-a-formula	Digite uma fórmula
+_xlsx.insert-calculated-item	Inserir Item Calculado
+_xlsx.insert-item	Inserir Item
+_xlsx.calculated-item-added	Item calculado adicionado
+_xlsx.calculated-item-deleted	Item calculado excluído
+_xlsx.please-enter-an-item-name	Digite um nome de item
+_xlsx.please-enter-a-formula-2	Digite uma fórmula
+_xlsx.items-2	Itens
+_xlsx.no-fields-available	Nenhum campo disponível
+xlsx.pivot-group	Agrupar…
+xlsx.pivot-ungroup	Desagrupar Tabela Dinâmica
+_xlsx.table-or-range	Tabela ou intervalo
+_xlsx.where-to-place-the-pivottable	Onde colocar a Tabela Dinâmica
+_xlsx.new-worksheet	Nova planilha
+_xlsx.existing-worksheet	Planilha existente
+_xlsx.create	Criar
+_xlsx.choose-fields-to-add-to-the-report	Escolha os campos a adicionar ao relatório
+_xlsx.filters	Filtros
+_xlsx.summarize	Resumir
+_xlsx.values-2	Σ Valores
+_xlsx.pivottable	Tabela Dinâmica
+_xlsx.the-data-range-is-not-valid	O intervalo de dados não é válido.
+_xlsx.select-a-range-of-two-or-more-rows-with-a-headin	Selecione um intervalo de duas ou mais linhas com um cabeçalho em cada coluna.
+_xlsx.the-location-is-not-valid	O local não é válido.
+_xlsx.count	Contagem
+_xlsx.max-2	Máx.
+_xlsx.min	Mín.
+_xlsx.product	Produto
+_xlsx.stddev	DesvPad
+_xlsx.stddevp	DesvPadP
+_xlsx.var	VAR
+_xlsx.varp	VarP
+_xlsx.create-pivottable	Criar Tabela Dinâmica
+_xlsx.pivottable-fields	Campos da Tabela Dinâmica
+_xlsx.the-pivottable-would-overlap-other-cells-or-anot	A Tabela Dinâmica sobreporia outras células ou outra Tabela Dinâmica, por isso não pode ser alterada.
+_xlsx.select-field	Selecionar campo
+_xlsx.all-2	(Todos)
+_xlsx.blank	(em branco)
+_xlsx.table-name	Nome da Tabela
+_xlsx.change	Alterar
+_xlsx.table-style-options	Opções de Estilo de Tabela
+_xlsx.banded-rows	Linhas Alternadas
+_xlsx.banded-columns	Colunas Alternadas
+_xlsx.filter-button	Botão de Filtro
+_xlsx.total-row-functions	Funções da Linha de Total
+_xlsx.table-styles	Estilos de Tabela
+_xlsx.light	Claro
+_xlsx.medium-2	Médio
+_xlsx.dark	Escuro
+_xlsx.table-design	Design da Tabela
+_xlsx.this-table-name-is-not-valid	Este nome de tabela não é válido.
+_xlsx.this-name-is-already-in-use	Este nome já está em uso.
+_xlsx.the-cells-just-below-the-table-are-not-empty-so	As células logo abaixo da tabela não estão vazias, por isso não é possível adicionar a linha de total.
+_xlsx.the-table-has-only-its-header-row	A tabela tem somente a linha de cabeçalho.
+_xlsx.the-cells-just-above-the-table-are-not-empty-so	As células logo acima da tabela não estão vazias, por isso não é possível adicionar a linha de cabeçalho.
+xlsx.table-design	Design da Tabela…
+xlsx.theme-lighter	{name}, Mais Clara {n}%
+xlsx.theme-darker	{name}, Mais Escura {n}%
+xlsx.theme-palette	Paleta de Cores do Tema
+xlsx.theme-colors	Cores e Fontes do Tema…
+_xlsx.background-1	Plano de Fundo 1
+_xlsx.text-1	Texto 1
+_xlsx.background-2	Plano de Fundo 2
+_xlsx.text-2	Texto 2
+_xlsx.accent-1	Ênfase 1
+_xlsx.accent-2	Ênfase 2
+_xlsx.accent-3	Ênfase 3
+_xlsx.accent-4	Ênfase 4
+_xlsx.accent-5	Ênfase 5
+_xlsx.accent-6	Ênfase 6
+_xlsx.data-range	Intervalo de Dados
+_xlsx.apply-range	Aplicar Intervalo
+_xlsx.switch-row-column	Alternar Linha/Coluna
+_xlsx.the-data-range-of-this-chart-cannot-be-changed	O intervalo de dados deste gráfico não pode ser alterado.
+_xlsx.cannot-read-the-data-range-example-sheet1-a-3-d	Não é possível ler o intervalo de dados (exemplo: Planilha1!$A$3:$D$8).
+_xlsx.use-a-range-of-at-least-2-rows-and-2-columns-who	Use um intervalo de pelo menos 2 linhas e 2 colunas cuja primeira linha e primeira coluna sejam cabeçalhos (texto).
+_xlsx.show-in-compact-form	Mostrar em Formato Compacto
+_xlsx.show-in-outline-form	Mostrar em Formato de Estrutura de Tópicos
+_xlsx.show-in-tabular-form	Mostrar em Formato Tabular
+_xlsx.do-not-show-subtotals	Não Mostrar Subtotais
+_xlsx.show-all-subtotals-at-bottom-of-group	Mostrar Todos os Subtotais na Parte Inferior do Grupo
+_xlsx.show-all-subtotals-at-top-of-group	Mostrar Todos os Subtotais na Parte Superior do Grupo
+_xlsx.show-grand-total-row	Mostrar Linha de Total Geral
+_xlsx.show-grand-total-column	Mostrar Coluna de Total Geral
+_xlsx.repeat-all-item-labels	Repetir Todos os Rótulos de Item
+_xlsx.for-empty-cells-show	Para Células Vazias, Mostrar
+_xlsx.for-error-values-show	Para Valores de Erro, Mostrar
+_xlsx.apply-captions	Aplicar Legendas
+xlsx.goal-seek	Atingir Meta…
+goalseek.found	Foi encontrada uma solução que faz a célula {formula} {target}: {cell} = {value}
+_xlsx.goal-seek	Atingir Meta
+_xlsx.set-cell	Definir Célula
+_xlsx.to-value	Para o Valor
+_xlsx.by-changing-cell	Alterando a Célula
+_xlsx.run	Executar
+_xlsx.set-cell-must-be-a-single-cell-on-this-sheet	Definir Célula deve ser uma única célula desta planilha.
+_xlsx.by-changing-cell-must-be-a-single-cell-on-this-s	Alterando a Célula deve ser uma única célula desta planilha.
+_xlsx.enter-a-number-for-to-value	Digite um número para Para o Valor.
+_xlsx.by-changing-cell-must-be-a-number-cell-without-a	Alterando a Célula deve ser uma célula numérica sem fórmula.
+_xlsx.set-cell-must-be-a-cell-with-a-formula-that-retu	Definir Célula deve ser uma célula com uma fórmula que retorne um número.
+_xlsx.no-solution-was-found	Nenhuma solução foi encontrada.
+xlsx.data-table	Tabela de Dados…
+_xlsx.data-table	Tabela de Dados
+_xlsx.row-input-cell	Célula de Entrada de Linha
+_xlsx.column-input-cell	Célula de Entrada de Coluna
+_xlsx.select-the-cells-of-the-data-table-including-the	Selecione as células da tabela de dados (incluindo os valores no topo e à esquerda).
+_xlsx.an-input-cell-must-be-a-single-cell-on-this-shee	Uma célula de entrada deve ser uma única célula desta planilha.
+_xlsx.specify-a-row-input-cell-a-column-input-cell-or	Especifique uma célula de entrada de linha, uma de coluna ou ambas.
+xlsx.advanced-filter	Filtro Avançado…
+xlsx.consolidate	Consolidar…
+xlsx.subtotal	Subtotal…
+xlsx.cf-date-occurring	Uma Data que Ocorre…
+xlsx.cf-date.yesterday	Ontem
+xlsx.cf-date.today	Hoje
+xlsx.cf-date.tomorrow	Amanhã
+xlsx.cf-date.last7days	Nos últimos 7 dias
+xlsx.cf-date.last-week	Semana passada
+xlsx.cf-date.this-week	Esta semana
+xlsx.cf-date.next-week	Próxima semana
+xlsx.cf-date.last-month	Mês passado
+xlsx.cf-date.this-month	Este mês
+xlsx.cf-date.next-month	Próximo mês
+_xlsx.list-order	Ordem da Lista
+_xlsx.reverse-list-order	Inverter Ordem da Lista
+_xlsx.list-configured	Lista Configurada ▾
+_xlsx.list	Lista…
+_xlsx.custom-list-comma-separated	Lista Personalizada (separada por vírgulas)
+_xlsx.clear-list-normal-order	Limpar Lista (Ordem Normal)
+_xlsx.sun-sat	Dom–Sáb
+_xlsx.sunday-saturday	Domingo–Sábado
+_xlsx.jan-dec	Jan–Dez
+_xlsx.q1-q4	T1–T4
+_xlsx.sun-sat-2	Dom–Sáb
+_xlsx.sunday-saturday-2	Domingo–Sábado
+_xlsx.jan-dec-2	Jan–Dez
+_xlsx.e-g-sun-mon-tue-wed-thu-fri-sat	ex.: dom, seg, ter, qua, qui, sex, sáb
+xlsx.calculate-options	Opções de Cálculo
+xlsx.calculate-auto	Automático
+xlsx.calculate-auto-no-table	Automático, Exceto Tabelas de Dados
+xlsx.calculate-manual	Manual
+xlsx.calculate-now	Calcular Agora
+xlsx.calculate-sheet	Calcular Planilha
+xlsx.scenario-manager	Gerenciador de Cenários…
+xlsx.sparklines	Minigráficos
+xlsx.sparkline-line	Linha…
+xlsx.sparkline-column	Coluna…
+xlsx.sparkline-winloss	Vitória/Derrota…
+xlsx.clear-sparklines	Limpar Minigráficos
+xlsx.sparkline-clear-selected	Limpar Minigráficos Selecionados
+xlsx.sparkline-clear-group	Limpar Grupos de Minigráficos Selecionados
+xlsx.sparkline-styles	Estilos de Minigráfico
+xlsx.sparkline-style-1	Estilo 1
+xlsx.sparkline-style-2	Estilo 2
+xlsx.sparkline-style-3	Estilo 3
+xlsx.sparkline-style-4	Estilo 4
+xlsx.sparkline-style-5	Estilo 5
+xlsx.sparkline-style-6	Estilo 6
+xlsx.sparkline-colors	Cor da Linha do Minigráfico
+xlsx.sparkline-color-blue	Azul
+xlsx.sparkline-color-red	Vermelho
+xlsx.sparkline-color-green	Verde
+xlsx.sparkline-color-purple	Roxo
+xlsx.sparkline-color-cyan	Ciano
+xlsx.sparkline-color-orange	Laranja
+xlsx.sparkline-color-gray	Cinza
+xlsx.sparkline-color-black	Preto
+xlsx.sparkline-display-hidden	Mostrar Dados em Linhas e Colunas Ocultas
+xlsx.sparkline-display-hidden-on	Mostrar Dados em Linhas e Colunas Ocultas
+xlsx.sparkline-display-hidden-off	Ocultar Dados em Linhas e Colunas Ocultas
+xlsx.sparkline-date-axis-menu	Eixo de Datas
+xlsx.sparkline-date-axis-on	Usar Eixo de Datas
+xlsx.sparkline-date-axis-off	Eixo Geral (Espaçado Igualmente)
+xlsx.protect-workbook	Proteger Pasta de Trabalho…
+xlsx.unprotect-workbook	Desproteger Pasta de Trabalho…
+_xlsx.protect-structure-and-windows	Proteger estrutura e janelas
+_xlsx.protect	Proteger
+_xlsx.structure	Estrutura
+_xlsx.windows	Janelas
+_xlsx.protect-workbook	Proteger Pasta de Trabalho
+_xlsx.unprotect-workbook	Desproteger Pasta de Trabalho
+_xlsx.protect-workbook-2	Proteger Pasta de Trabalho
+_xlsx.select-at-least-one-element-to-protect	Selecione pelo menos um elemento para proteger.
+_xlsx.workbook-is-protected-and-cannot-be-changed	A pasta de trabalho está protegida e não pode ser alterada.
+xlsx.paste-validation	Validação
+xlsx.allow-edit-ranges	Permitir que Usuários Editem Intervalos…
+_xlsx.allow-users-to-edit-ranges	Permitir que Usuários Editem Intervalos
+_xlsx.ranges-unlocked-when-sheet-is-protected	Intervalos desbloqueados quando a planilha está protegida
+_xlsx.no-ranges-registered	Nenhum intervalo registrado
+_xlsx.refers-to-cells	Refere-se a células
+_xlsx.range-password-optional	Senha do intervalo (opcional)
+_xlsx.add-apply	Adicionar / Aplicar
+_xlsx.password-protected	Protegido por Senha
+_xlsx.no-password	Sem Senha
+xlsx.precision-as-displayed	Precisão como Exibida
+xlsx.iterative-calculation	Ativar Cálculo Iterativo
+xlsx.trace-precedents	Rastrear Precedentes
+xlsx.trace-dependents	Rastrear Dependentes
+xlsx.remove-arrows	Remover Setas
+xlsx.remove-all-arrows	Remover Todas as Setas
+xlsx.remove-precedent-arrows	Remover Setas de Precedentes
+xlsx.remove-dependent-arrows	Remover Setas de Dependentes
+xlsx.evaluate-formula	Avaliar Fórmula...
+xlsx.watch-window	Janela de Inspeção...
+_xlsx.evaluate-formula	Avaliar Fórmula
+_xlsx.watch-window	Janela de Inspeção
+_xlsx.evaluation-cell	Célula de Avaliação
+_xlsx.formula-and-step-evaluation	Avaliação da Fórmula e Passo a Passo
+_xlsx.step-in-available	Passo a Passo Disponível
+_xlsx.evaluate	Avaliar
+_xlsx.step-in	Avançar Passo
+_xlsx.step-out	Sair do Passo
+xlsx.eval.restart	Reiniciar
+_xlsx.the-cell-currently-being-evaluated-does-not-cont	A célula em avaliação no momento não contém uma fórmula.
+_xlsx.add-watch	Adicionar Inspeção
+_xlsx.delete-all	Excluir Tudo
+_xlsx.no-watch-cells-yet-click-add-watch-to-add	Ainda não há células em inspeção. Clique em "Adicionar Inspeção" para incluir.
+_xlsx.sort-by-value	Classificar por Valor
+xlsx.alt-text	Texto Alternativo…
+xlsx.alt-text.title	Título
+xlsx.alt-text.description	Descrição
+xlsx.alt-text.hint	Digite uma descrição da imagem ou forma para ser lida por leitores de tela.
+xlsx.alt-text.apply	Aplicar
+xlsx.delete-comment	Excluir Comentário
+xlsx.export-xltx	Modelo do Excel (.xltx)
+xlsx.new-from-template	Novo a Partir de Modelo…
+xlsx.accessibility.title	Acessibilidade
+xlsx.accessibility.desc	Verifica a pasta de trabalho quanto a problemas de acessibilidade.
+xlsx.accessibility.passed	Nenhum problema de acessibilidade encontrado.
+xlsx.accessibility.passed-sub	Todas as imagens têm texto alternativo, os cabeçalhos das tabelas e os nomes das planilhas estão configurados corretamente.
+xlsx.accessibility.recheck	Verificar Novamente
+xlsx.accessibility.recheck-done	Verificação concluída
+xlsx.print-what	Imprimir
+xlsx.print-what.active-sheet	Planilha Ativa
+xlsx.print-what.entire-workbook	Pasta de Trabalho Inteira
+xlsx.print-what.selection	Seleção
+xlsx.header.custom	Cabeçalho Personalizado…
+xlsx.footer.custom	Rodapé Personalizado…
+xlsx.header-edit.title	Editar Cabeçalho
+xlsx.footer-edit.title	Editar Rodapé
+xlsx.hf.odd-page	Padrão / Páginas Ímpares
+xlsx.hf.even-page	Páginas Pares
+xlsx.hf.first-page	Primeira Página
+xlsx.hf.left-section	Seção Esquerda
+xlsx.hf.center-section	Seção Central
+xlsx.hf.right-section	Seção Direita
+xlsx.hf.insert-page	Página (&P)
+xlsx.hf.insert-pages	Páginas (&N)
+xlsx.hf.insert-date	Data (&D)
+xlsx.hf.insert-time	Hora (&T)
+xlsx.hf.insert-file	Arquivo (&F)
+xlsx.hf.insert-sheet	Planilha (&A)
+xlsx.hf.code-preview	Código
+xlsx.hf.diff-first	Primeira Página Diferente
+xlsx.hf.diff-odd-even	Páginas Pares e Ímpares Diferentes
+xlsx.hf.scale-with-doc	Dimensionar com o Documento
+xlsx.hf.align-margins	Alinhar às Margens da Página
+xlsx.insert-textbox	Caixa de Texto
+xlsx.insert-shape	Formas
+xlsx.shape.rect	Retângulo
+xlsx.shape.round-rect	Retângulo Arredondado
+xlsx.shape.ellipse	Elipse
+xlsx.shape.triangle	Triângulo
+xlsx.shape.right-arrow	Seta para a Direita
+xlsx.shape.star5	Estrela de 5 Pontas
+xlsx.shape.callout	Chamada
+xlsx.shape.heart	Coração
+xlsx.shape.line	Linha
+xlsx.shape.line-arrow	Linha com Seta
+xlsx.insert-picture	Imagem
+xlsx.insert-picture-menu	Imagens
+xlsx.insert-picture-in-cell	Colocar na Célula
+xlsx.insert-picture-over-cells	Colocar Sobre as Células
+xlsx.place-in-cell	Colocar na Célula
+xlsx.place-over-cells	Colocar Sobre as Células
+_xlsx.place-in-cell	Colocar na Célula
+_xlsx.place-over-cells	Colocar Sobre as Células
+xlsx.image-file	Imagem a Partir de Arquivo
+xlsx.order	Ordem
+xlsx.align	Alinhar
+xlsx.distribute.horizontal	Distribuir Horizontalmente
+xlsx.distribute.vertical	Distribuir Verticalmente
+xlsx.frame-settings	Tamanho e Propriedades...
+xlsx.selection-pane	Painel de Seleção...
+xlsx.shape-fill	Preenchimento da Forma
+xlsx.shape-fill.none	Sem Preenchimento
+xlsx.shape-fill.black	Preto
+xlsx.shape-fill.white	Branco
+xlsx.shape-fill.blue	Azul
+xlsx.shape-fill.cyan	Ciano
+xlsx.shape-fill.green	Verde
+xlsx.shape-fill.yellow	Amarelo
+xlsx.shape-fill.orange	Laranja
+xlsx.shape-fill.red	Vermelho
+xlsx.shape-fill.purple	Roxo
+xlsx.shape-fill.gray	Cinza
+xlsx.shape-stroke	Contorno da Forma
+xlsx.shape-stroke.none	Sem Contorno
+xlsx.shape-stroke.black	Preto
+xlsx.shape-stroke.white	Branco
+xlsx.shape-stroke.blue	Azul
+xlsx.shape-stroke.cyan	Ciano
+xlsx.shape-stroke.green	Verde
+xlsx.shape-stroke.yellow	Amarelo
+xlsx.shape-stroke.orange	Laranja
+xlsx.shape-stroke.red	Vermelho
+xlsx.shape-stroke.purple	Roxo
+xlsx.shape-stroke.gray	Cinza
+xlsx.shape-stroke.width	Espessura
+xlsx.shape-stroke.width-0-5	0,5 pt
+xlsx.shape-stroke.width-0-75	0,75 pt
+xlsx.shape-stroke.width-1-5	1,5 pt
+xlsx.shape-stroke.width-2-25	2,25 pt
+xlsx.shape-stroke.width-3	3 pt
+xlsx.shape-stroke.width-4-5	4,5 pt
+xlsx.shape-stroke.width-6	6 pt
+xlsx.shape-stroke.dash	Traços
+xlsx.shape-stroke.dash-solid	Sólido
+xlsx.shape-stroke.dash-dash	Traço
+xlsx.shape-stroke.dash-dot	Pontilhado
+xlsx.shape-stroke.dash-dash-dot	Traço-Ponto
+xlsx.shape-effect	Efeitos de Forma
+xlsx.shape-effect.shadow-none	Sem Sombra
+xlsx.shape-effect.shadow-bottom-right	Deslocada: Inferior Direita
+xlsx.shape-effect.shadow-right	Deslocada: Direita
+xlsx.shape-effect.shadow-soft	Deslocada: Suave
+xlsx.chart-data-table	Tabela de Dados
+xlsx.group-shapes	Agrupar
+xlsx.group-shapes.group	Agrupar
+xlsx.group-shapes.ungroup	Desagrupar
+xlsx.crop	Cortar
+xlsx.crop.left	Cortar 10% da Esquerda
+xlsx.crop.right	Cortar 10% da Direita
+xlsx.crop.top	Cortar 10% do Topo
+xlsx.crop.bottom	Cortar 10% da Base
+xlsx.crop.center	Cortar 10% de Todos os Lados
+xlsx.crop.reset	Redefinir Corte
+xlsx.chart-trendline	Linha de Tendência
+xlsx.picture.color	Cor da Imagem
+xlsx.picture.color.none	Sem Efeito de Cor
+xlsx.picture.color.grayscale	Escala de Cinza
+xlsx.picture.color.sepia	Sépia
+xlsx.picture.color.blue	Azul (Monocromático)
+xlsx.picture.color.green	Verde (Monocromático)
+xlsx.picture.color.red	Vermelho (Monocromático)
+xlsx.picture.color.orange	Laranja (Monocromático)
+xlsx.picture.color.purple	Roxo (Monocromático)
+xlsx.picture.remove-background	Remover Plano de Fundo (Cor Transparente)
+xlsx.picture.color.transparent-white	Definir Cor Transparente (Branco)
+xlsx.picture.color.transparent-black	Definir Cor Transparente (Preto)
+xlsx.picture.color.transparent-clear	Redefinir Cor Transparente
+xlsx.picture.correction	Correções de Imagem (Brilho e Contraste)
+xlsx.picture.lum.normal	Normal (Brilho 0%, Contraste 0%)
+xlsx.picture.lum.bright-p40	Brilho: +40%
+xlsx.picture.lum.bright-p20	Brilho: +20%
+xlsx.picture.lum.bright-m20	Brilho: -20%
+xlsx.picture.lum.bright-m40	Brilho: -40%
+xlsx.picture.lum.contrast-p40	Contraste: +40%
+xlsx.picture.lum.contrast-p20	Contraste: +20%
+xlsx.picture.lum.contrast-m20	Contraste: -20%
+xlsx.picture.lum.contrast-m40	Contraste: -40%
+xlsx.picture.lum.bright-contrast-high	Brilho: +20%, Contraste: +20%
+xlsx.picture.lum.bright-contrast-low	Brilho: -20%, Contraste: -20%
+xlsx.picture.corner	Cantos Arredondados
+xlsx.picture.corner.none	Quadrado (sem canto)
+xlsx.picture.corner.small	Pequeno (5%)
+xlsx.picture.corner.medium	Médio (10%)
+xlsx.picture.corner.large	Grande (20%)
+xlsx.picture.corner.round	Redondo (50%)
+xlsx.picture.reset	Redefinir Efeitos da Imagem
+xlsx.chart-error-bars	Barras de Erro
+xlsx.chart-styles	Estilos de Gráfico
+xlsx.chart-style-none	Sem Estilo
+xlsx.chart-style-1	Estilo 1
+xlsx.chart-style-2	Estilo 2
+xlsx.chart-style-3	Estilo 3
+xlsx.chart-style-4	Estilo 4
+xlsx.chart-style-5	Estilo 5
+xlsx.chart-style-6	Estilo 6
+xlsx.chart-style-7	Estilo 7
+xlsx.chart-style-8	Estilo 8
+xlsx.chart-palettes	Cores do Gráfico
+xlsx.chart-palette-1	Colorido 1
+xlsx.chart-palette-2	Colorido 2
+xlsx.chart-palette-3	Colorido 3
+xlsx.chart-palette-4	Colorido 4
+xlsx.chart-palette-5	Monocromático 1
+xlsx.chart-palette-6	Monocromático 2
+xlsx.chart-palette-7	Monocromático 3
+xlsx.chart-palette-8	Monocromático 4
+xlsx.chart-palette-9	Monocromático 5
+xlsx.chart-palette-10	Monocromático 6
+_xlsx.chart-colors	Cores do Gráfico
+_xlsx.no-style	Sem Estilo
+_xlsx.style-1	Estilo 1
+_xlsx.style-2	Estilo 2
+_xlsx.style-3	Estilo 3
+_xlsx.style-4	Estilo 4
+_xlsx.style-5	Estilo 5
+_xlsx.style-6	Estilo 6
+_xlsx.style-7	Estilo 7
+_xlsx.style-8	Estilo 8
+_xlsx.colorful-1	Colorido 1
+_xlsx.colorful-2	Colorido 2
+_xlsx.colorful-3	Colorido 3
+_xlsx.colorful-4	Colorido 4
+_xlsx.monochromatic-1	Monocromático 1
+_xlsx.monochromatic-2	Monocromático 2
+_xlsx.monochromatic-3	Monocromático 3
+_xlsx.monochromatic-4	Monocromático 4
+_xlsx.monochromatic-5	Monocromático 5
+_xlsx.monochromatic-6	Monocromático 6
+xlsx.text-format	Formato do Texto
+xlsx.text.bold	Negrito
+xlsx.text.italic	Itálico
+xlsx.text.underline	Sublinhado
+xlsx.text.strikethrough	Tachado
+xlsx.text.color	Cor da Fonte
+xlsx.text.color-black	Preto
+xlsx.text.color-white	Branco
+xlsx.text.color-blue	Azul
+xlsx.text.color-cyan	Ciano
+xlsx.text.color-green	Verde
+xlsx.text.color-yellow	Amarelo
+xlsx.text.color-orange	Laranja
+xlsx.text.color-red	Vermelho
+xlsx.text.color-purple	Roxo
+xlsx.text.color-gray	Cinza
+xlsx.text.size	Tamanho da Fonte
+xlsx.text-align	Alinhamento do Texto
+xlsx.text-box	Configurações da Caixa de Texto
+xlsx.text-vertical	Alinhamento Vertical
+xlsx.text-vertical.top	Superior
+xlsx.text-vertical.middle	Meio
+xlsx.text-vertical.bottom	Inferior
+xlsx.text-direction.horizontal	Horizontal
+xlsx.text-direction.vertical	Vertical
+xlsx.text-direction.rotate-90	Girar 90° no Sentido Horário
+xlsx.text-direction.rotate-270	Girar 90° no Sentido Anti-Horário
+xlsx.text-insets	Margens Internas
+xlsx.text-insets.none	Sem Margens
+xlsx.text-insets.normal	Margens Normais
+xlsx.text-insets.wide	Margens Largas
+xlsx.text.wrap	Quebrar Texto na Forma
+xlsx.object-properties	Propriedades do Objeto
+xlsx.placement.move-and-size	Mover e Dimensionar com as Células
+xlsx.placement.move-only	Mover mas Não Dimensionar com as Células
+xlsx.placement.free	Não Mover nem Dimensionar com as Células
+xlsx.placement.print	Imprimir Objeto
+xlsx.change-shape	Alterar Forma
+xlsx.change-shape.rect	Retângulo
+xlsx.change-shape.round-rect	Retângulo Arredondado
+xlsx.change-shape.ellipse	Oval
+xlsx.change-shape.triangle	Triângulo Isósceles
+xlsx.change-shape.rt-triangle	Triângulo Retângulo
+xlsx.change-shape.diamond	Losango
+xlsx.change-shape.pentagon	Pentágono Regular
+xlsx.change-shape.hexagon	Hexágono
+xlsx.change-shape.right-arrow	Seta para a Direita
+xlsx.change-shape.left-arrow	Seta para a Esquerda
+xlsx.change-shape.up-arrow	Seta para Cima
+xlsx.change-shape.down-arrow	Seta para Baixo
+xlsx.change-shape.star5	Estrela de 5 Pontas
+xlsx.change-shape.callout	Balão Retangular
+xlsx.change-shape.cloud	Nuvem
+xlsx.change-shape.heart	Coração
+xlsx.shape-textlink	Vincular à Célula
+xlsx.shape-textlink.current-cell	Vincular à Célula Selecionada
+xlsx.shape-textlink.clear	Remover Vínculo com a Célula
+xlsx.copy-as-picture	Copiar como Imagem
+_xlsx.properties	Propriedades
+_xlsx.object-positioning	Posicionamento do Objeto
+_xlsx.move-and-size-with-cells	Mover e dimensionar com as células
+_xlsx.move-but-don-t-size-with-cells	Mover mas não dimensionar com as células
+_xlsx.don-t-move-or-size-with-cells	Não mover nem dimensionar com as células
+_xlsx.print-object	Imprimir objeto
+_xlsx.objects	Objetos
+_xlsx.row-differences	Diferenças de Linha
+_xlsx.column-differences	Diferenças de Coluna
+_xlsx.precedents	Precedentes
+_xlsx.dependents	Dependentes
+_xlsx.same-condition	Mesma Condição
+_xlsx.same-validation	Mesma Validação
+_xlsx.direct-only	Somente Diretos
+_xlsx.all-levels	Todos os Níveis
+_xlsx.no-matching-objects-found	Nenhum objeto correspondente foi encontrado.
+xlsx.move-chart	Mover Gráfico…
+_xlsx.move-chart	Mover Gráfico
+_xlsx.choose-where-you-want-the-chart-to-be-placed	Escolha onde o gráfico deve ser colocado
+_xlsx.new-sheet	Nova planilha
+_xlsx.object-in	Objeto em
+_xlsx.cannot-create-a-new-sheet-because-the-workbook-s	Não é possível criar uma nova planilha porque a estrutura da pasta de trabalho está protegida.
+_xlsx.invalid-sheet-name	Nome de planilha inválido.
+_xlsx.a-sheet-with-this-name-already-exists	Já existe uma planilha com este nome.
+_xlsx.please-select-a-destination-sheet	Selecione uma planilha de destino.
+xlsx.chart-radar-style	Estilo de Radar
+xlsx.chart-3d-rotation	Rotação 3D
+xlsx.chart-3d-x-rotation	Rotação X
+xlsx.chart-3d-y-rotation	Rotação Y
+xlsx.chart-3d-right-angle-axes	Eixos em Ângulo Reto
+xlsx.chart-3d-depth	Profundidade
+xlsx.chart-3d-reset-defaults	Redefinir para o Padrão
+_xlsx.radar-style	Estilo de Radar
+xlsx.import-text	De Texto/CSV…
+import-text.done	{rows} linhas importadas.
+import-text.file	Arquivo: {file}
+import-text.encoding	Origem do arquivo: {encoding}
+import-text.delimiter	Delimitador: {delimiter}
+import-text.column	Coluna {n}: {format}
+_xlsx.load	Carregar
+_xlsx.no-file-chosen	(nenhum arquivo escolhido)
+_xlsx.choose-file	Escolher Arquivo…
+_xlsx.start-at-row	Iniciar na linha
+_xlsx.column-data-format-click-to-change	Formato de dados da coluna (clique para alterar)
+_xlsx.make-all-columns-text	Definir todas as colunas como Texto
+_xlsx.choose-a-file-to-load	Escolha um arquivo para carregar.
+_xlsx.there-is-no-data-to-load	Não há dados para carregar.
+_xlsx.there-is-already-data-here-press-load-again-to-r	Já há dados aqui. Clique em Carregar novamente para substituí-los.
+_xlsx.do-not-import	Não importar
+_xlsx.date-ymd	Data: AAM
+_xlsx.date-mdy	Data: MDA
+_xlsx.date-dmy	Data: DMA
+_xlsx.date-dym	Data: DAM
+_xlsx.date-myd	Data: MAD
+_xlsx.date-ydm	Data: ADM
+_xlsx.from-text-csv	De Texto/CSV
+xlsx.external-links	Vínculos da Pasta de Trabalho…
+external-links.updated	Valores atualizados de {name}.
+external-links.not-found	Arquivo não encontrado: {path}
+external-links.broken	Vínculo com {name} foi quebrado.
+external-links.sheets	Planilhas: {sheets}
+_xlsx.this-workbook-has-no-links	Esta pasta de trabalho não tem vínculos.
+_xlsx.update-values	Atualizar Valores
+_xlsx.update-from-file	Atualizar a Partir de Arquivo…
+_xlsx.break-link	Quebrar Vínculo
+_xlsx.update	Atualizar
+_xlsx.workbook-links	Vínculos da Pasta de Trabalho
+_xlsx.insert-row	Inserir Linha
+_xlsx.insert-column	Inserir Coluna
+_xlsx.clear-contents	Limpar Conteúdo
+_xlsx.create-or-remove-filter	Criar ou Remover Filtro
+_xlsx.filter-by-selected-cell-s-value	Filtrar pelo Valor da Célula Selecionada
+_xlsx.format-cells	Formatar Células…
+_xlsx.hyperlink	Hiperlink…
+_xlsx.open-hyperlink	Abrir Hiperlink
+_xlsx.edit-hyperlink	Editar Hiperlink…
+_xlsx.remove-hyperlink	Remover Hiperlink
+_xlsx.define-name	Definir Nome…
+_xlsx.protect-sheet	Proteger Planilha…
+_xlsx.group-select-all	Selecionar Todas as Planilhas
+_xlsx.group-ungroup	Desagrupar Planilhas
+_xlsx.group-title	- Grupo
+_xlsx.group-blocked	Este comando não pode ser usado em várias planilhas selecionadas. Selecione uma única planilha e tente o comando novamente.
+_xlsx.the-number-in-this-cell-is-formatted-as-text	O número desta célula está formatado como texto
+_xlsx.the-formula-in-this-cell-results-in-an-error	A fórmula desta célula resulta em erro
+_xlsx.this-formula-differs-from-the-formulas-around-it	Esta fórmula difere das fórmulas ao redor
+_xlsx.convert-to-number	Converter em Número
+_xlsx.ignore-error	Ignorar Erro
+_xlsx.edit-in-formula-bar	Editar na Barra de Fórmulas
+_xlsx.pick-from-drop-down-list	Escolher da Lista Suspensa…
+_xlsx.filter-by-selected-cell-s-color	Filtrar pela Cor da Célula Selecionada
+_xlsx.filter-by-selected-cell-s-font-color	Filtrar pela Cor da Fonte da Célula Selecionada
+xlsx.chart.no-data	Não há dados para o gráfico. Selecione células com uma linha e uma coluna de cabeçalho.
+xlsx.fill-down	Preencher para Baixo
+xlsx.fill-right	Preencher para a Direita
+_xlsx.indent	Recuo
+_xlsx.set-size	Definir tamanho
+_xlsx.sample	Amostra:
+_xlsx.font-name	Fonte
+_xlsx.locked	Bloqueada
+_xlsx.locked-and-hidden-take-effect-when-the-sheet-is	Bloqueada e Oculta têm efeito quando a planilha está protegida.
+_xlsx.top-2	Superior
+_xlsx.underline	Sublinhado
+_xlsx.bottom-2	Inferior
+_xlsx.protection	Proteção
+_xlsx.right	Direita
+_xlsx.left	Esquerda
+_xlsx.wrap-text	Quebrar texto
+_xlsx.text-direction	Direção do texto
+_xlsx.diagonal-up	Diagonal ascendente
+_xlsx.diagonal-down	Diagonal descendente
+_xlsx.horizontal	Horizontal
+_xlsx.line-style	Estilo de linha
+_xlsx.vertical	Vertical
+_xlsx.shrink-to-fit	Reduzir para caber
+_xlsx.borders	Bordas
+_xlsx.background-color	Cor de plano de fundo
+_xlsx.hidden-hide-the-formula	Oculta (oculta a fórmula)
+xlsx.cf-icons-reverse-menu	Conjuntos de Ícones Invertidos
+_xlsx.unnamed	(Sem nome)
+_xlsx.name-seconds-s	{name}, {seconds} s
+_xlsx.count-shapes-selected	{count} Formas Selecionadas
+_xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
+_xlsx.dashed	, Tracejado
+_xlsx.general	Geral
+_xlsx.f-label	{f} ({label})
+_xlsx.error-error	Erro: {error}
+_xlsx.mark-filter-in-place	{mark} Filtrar no local
+_xlsx.mark-copy-to-another-location	{mark} Copiar para outro local
+_xlsx.mark-unique-records-only	{mark} Somente registros exclusivos
+_xlsx.tag-summary-advice	[{tag}] {summary} {advice}
+_xlsx.title-message	{title}: {message}
+_xlsx.opening-url	Abrindo {url}
+_xlsx.invalid-reference-place	Referência inválida: {place}
+_xlsx.created-group	{group} criado
+_xlsx.sheet-current	{sheet} (atual)
+_xlsx.this-action-is-unavailable-err	Esta ação não está disponível ({err})
+_xlsx.style-num	Estilo {num}
+_xlsx.number-format-num-desc	Formato de Número ({num_desc})
+_xlsx.alignment-align-desc	Alinhamento ({align_desc})
+_xlsx.font-font-desc	Fonte ({font_desc})
+_xlsx.border-border-desc	Borda ({border_desc})
+_xlsx.fill-fill-desc	Preenchimento ({fill_desc})
+_xlsx.protection-protect-desc	Proteção ({protect_desc})
+_xlsx.name-custom	{name} (Personalizado)
+_xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: o intervalo de células excede o limite da versão anterior (65.536 linhas / 256 colunas) ({count})
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Esta planilha tem {count} células além do tamanho máximo do Excel 97-2003 (65.536 linhas, 256 colunas). Ao abri-la em uma versão anterior, os dados fora do intervalo são perdidos (primeira célula: {cell_ref}).
+_xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: contém a função não suportada “{func}”
+_xlsx.function-func-is-not-supported-in-excel-97-2003-	A função “{func}” não é suportada no Excel 97-2003 e causa um erro #NOME? ao ser aberta em uma versão anterior.
+_xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: estão definidas quatro ou mais regras de formatação condicional
+_xlsx.sheet-name-cell-info-data-bar-conditional-format	{sheet_name}{cell_info}: está definida formatação condicional de barra de dados
+_xlsx.sheet-name-cell-info-color-scale-conditional-for	{sheet_name}{cell_info}: está definida formatação condicional de escala de cores
+_xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: está definida formatação condicional de conjunto de ícones
+_xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: a tabela “{tbl_name}” será convertida em um intervalo normal
+_xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: os minigráficos não são exibidos em versões anteriores ({total_sparklines})
+_xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: os preenchimentos em gradiente serão convertidos em cores sólidas ({count})
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Esta planilha tem {count} células com preenchimento em gradiente. O Excel 97-2003 as substitui por uma cor sólida aproximada (primeira célula: {cell_ref}).
+_xlsx.name-name-contains-unsupported-function-func	Nome “{name}”: contém a função não suportada “{func}”
+_xlsx.the-function-func-in-this-defined-name-s-formula	A função “{func}” na fórmula deste nome definido não é suportada no Excel 97-2003.
+_xlsx.formula-n	Fórmula{n}
+_xlsx.there-are-no-rules-to-delete-err	Não há regras para excluir ({err})
+_xlsx.cell-value-label	Valor da Célula {label}
+_xlsx.applies-to-range	Aplica-se a: {range}
+_xlsx.priority-priority-rule-group-number	Prioridade {priority}: Regra {group}-{number}
+_xlsx.field-number	Campo{number}
+_xlsx.insert-row-above-2	Inserir Linha Acima
+_xlsx.insert-column-left-2	Inserir Coluna à Esquerda
+_xlsx.filter	Filtro
+_xlsx.toggle-filter	Alternar Filtro
+_xlsx.sort-smallest-to-largest-2	Classificar do Menor para o Maior
+_xlsx.sort-largest-to-smallest-2	Classificar do Maior para o Menor
+_xlsx.pick-from-drop-down-list-2	Escolher da Lista Suspensa…
+_xlsx.sheet-name-default-sheet-name	{sheet_name}: nome padrão da planilha
+_xlsx.consider-renaming-the-sheet-to-a-specific-name-t	Considere renomear a planilha para um nome específico que descreva seu conteúdo.
+_xlsx.object	Objeto
+_xlsx.sheet-name-missing-alternative-text-shape-name	{sheet_name}: texto alternativo ausente ({shape_name})
+_xlsx.add-alternative-text-so-screen-reader-users-can	Adicione texto alternativo para que usuários de leitores de tela possam entender imagens e gráficos.
+_xlsx.add-alternative-text-to-the-shape-or-mark-it-as	Adicione texto alternativo à forma ou marque-a como decorativa.
+_xlsx.add-alternative-text-to-the-text-box-or-mark-it	Adicione texto alternativo à caixa de texto ou marque-a como decorativa.
+_xlsx.table	Tabela
+_xlsx.sheet-name-table-tbl-name-has-no-header-row	{sheet_name}: a tabela "{tbl_name}" não tem linha de cabeçalho
+_xlsx.set-a-header-row-so-screen-readers-can-correctly	Defina uma linha de cabeçalho para que leitores de tela reconheçam corretamente a estrutura de colunas da tabela.
+_xlsx.sheet-name-cell-ref-unclear-hyperlink-text	{sheet_name}!{cell_ref}: texto de hiperlink pouco claro
+_xlsx.use-descriptive-text-that-explains-what-the-link	Use um texto descritivo que explique para onde o link leva.
+_xlsx.workbook-protection	Proteção da Pasta de Trabalho
+_xlsx.range-n	Intervalo {n}
+_xlsx.recovered-file-name	[Recuperado] {file_name}
+_xlsx.copied-kind-name-as-a-picture	{kind_name} copiado como imagem
+_xlsx.invalid-reference-text	Referência inválida: {text}
+_xlsx.backup-of-stem-ext	Cópia de backup de {stem}.{ext}
+_xlsx.could-not-create-the-backup-e	Não foi possível criar o backup: {e}
+_xlsx.delete-unit	Excluir {unit}
+_xlsx.hide-unit	Ocultar {unit}
+_xlsx.unhide-unit	Reexibir {unit}
+_xlsx.name-count-here	{name}(  {count}  ·  {here}
+_xlsx.df-name-ascending	{df_name} (Crescente)
+_xlsx.df-name-descending	{df_name} (Decrescente)
+_xlsx.name-solid	{name} (Sólido)
+_xlsx.name-reverse	{name} (Invertido)
+_xlsx.could-not-create-the-folder-e	Não foi possível criar a pasta: {e}
+_xlsx.could-not-save-the-template-e	Não foi possível salvar o modelo: {e}
+_xlsx.template-name-was-saved	O modelo “{name}” foi salvo.
+_xlsx.could-not-load-the-template-e	Não foi possível carregar o modelo: {e}
+_xlsx.applied-template-name	Modelo “{name}” aplicado.
+_xlsx.deleted-template-name	Modelo “{name}” excluído.
+_xlsx.error-e	Erro: {e}
+_xlsx.mark-top-row	{mark} Linha Superior
+_xlsx.mark-left-column	{mark} Coluna Esquerda
+_xlsx.mark-create-links-to-source-data	{mark} Criar Vínculos com os Dados de Origem
+_xlsx.this-name-cannot-be-used-name	Este nome não pode ser usado: {name}
+_xlsx.cannot-find-query	Não é possível encontrar "{query}"
+_xlsx.replaced-n-occurrence-s	{n} ocorrência(s) substituída(s)
+_xlsx.rotate-90-clockwise	Girar 90° no Sentido Horário
+_xlsx.rotate-90-counterclockwise	Girar 90° no Sentido Anti-Horário
+_xlsx.2-2-table	Tabela 2 × 2
+_xlsx.3-3-table	Tabela 3 × 3
+_xlsx.3-4-table	Tabela 3 × 4
+_xlsx.4-4-table	Tabela 4 × 4
+_xlsx.5-5-table	Tabela 5 × 5
+_xlsx.6-4-table	Tabela 6 × 4
+_xlsx.dash-dot-dot	Traço-Ponto-Ponto
+_xlsx.number	Número
+_xlsx.number-2-decimal-places-2	Número (2 Casas Decimais)
+_xlsx.date-year-month-day	Data (Ano Mês Dia)
+_xlsx.hair	Fio
+_xlsx.medium-dash-dot-2	Média Traço-Ponto
+_xlsx.medium-dash-dot-dot-2	Média Traço-Ponto-Ponto
+_xlsx.slant-dash-dot-2	Traço-Ponto Inclinado
+_xlsx.single-accounting	Contábil Simples
+_xlsx.double-accounting	Contábil Duplo
+_xlsx.formulas	Fórmulas
+_xlsx.pasted-the-image	Imagem colada
+_xlsx.can-t-paste-here	Não é possível colar aqui
+_xlsx.to-use-paste-special-copy-cells-first	Para usar Colar Especial, copie primeiro as células
+_xlsx.count-numbers-2	Contar Números
+_xlsx.stddevp-2	DesvPadP
+_xlsx.var-2	VAR
+_xlsx.varp-2	VarP
+_xlsx.formula-2	Fórmula
+_xlsx.top-2-2	, Superior
+_xlsx.middle-2	, Meio
+_xlsx.bottom-2-2	, Inferior
+_xlsx.wrap-text-2	, Quebrar Texto
+_xlsx.default-font	Fonte Padrão
+_xlsx.bold	, Negrito
+_xlsx.italic	, Itálico
+_xlsx.with-borders	Com Bordas
+_xlsx.unlocked	Desbloqueada
+_xlsx.in-excel-97-2003-only-the-first-three-rules-are-	No Excel 97-2003, somente as três primeiras regras são avaliadas para o mesmo intervalo de células; as regras seguintes são ignoradas.
+_xlsx.data-bars-are-not-supported-in-excel-97-2003-and	Barras de dados não são suportadas no Excel 97-2003 e não serão exibidas.
+_xlsx.color-scales-are-not-supported-in-excel-97-2003-	Escalas de cores não são suportadas no Excel 97-2003 e não serão exibidas.
+_xlsx.icon-sets-are-not-supported-in-excel-97-2003-and	Conjuntos de ícones não são suportados no Excel 97-2003 e não serão exibidos.
+_xlsx.in-excel-97-2003-tables-are-converted-to-normal-	No Excel 97-2003, as tabelas são convertidas em intervalos de dados normais, e as referências estruturadas e a formatação de tabela são removidas.
+_xlsx.sparklines-were-introduced-in-excel-2010-so-they	Os minigráficos foram introduzidos no Excel 2010; por isso não são exibidos no Excel 97-2003.
+_xlsx.conditional-formats	Formatos Condicionais
+_xlsx.same-conditional-format	Mesma Formatação Condicional
+_xlsx.same-data-validation	Mesma Validação de Dados
+_xlsx.rows	Linhas
+_xlsx.columns	Colunas
+_xlsx.trend	Tendência
+_xlsx.count-2	Contagem
+_xlsx.min-2	Mín.
+_xlsx.please-enter-a-date-such-as-2026-10-7	Digite uma data, por exemplo 2026/10/7.
+_xlsx.please-enter-a-value	Digite um valor.
+_xlsx.please-enter-a-number-from-1-to-100	Digite um número de 1 a 100.
+_xlsx.please-enter-a-number-from-1-to-500	Digite um número de 1 a 500.
+_xlsx.sort-a-to-z	Classificar de A a Z
+_xlsx.sort-z-to-a	Classificar de Z a A
+_xlsx.sort-by-conditional-formatting-icon	Classificar por Ícone de Formatação Condicional
+_xlsx.filter-by-conditional-formatting-icon	Filtrar por Ícone de Formatação Condicional
+_xlsx.enter-a-valid-range-or-formula-and-a-six-digit-f	Digite um intervalo ou fórmula válido e uma cor de preenchimento de seis dígitos.
+_xlsx.formula-is-true-2	A fórmula é verdadeira
+_xlsx.inside-base	Dentro na Base
+_xlsx.inside-end	Dentro na Extremidade
+_xlsx.outside-end	Fora na Extremidade
+_xlsx.ten-thousands	Dez Mil
+_xlsx.plus	Mais
+_xlsx.minus	Menos
+_xlsx.gaps	Lacunas
+_xlsx.zero	Zero
+_xlsx.connect-data-points-with-line	Conectar Pontos de Dados com Linha
+_xlsx.radar	Radar
+_xlsx.radar-with-markers	Radar com Marcadores
+_xlsx.thin-2	Fina
+_xlsx.standard	Padrão
+_xlsx.thick-2	Grossa
+_xlsx.text-axis	Eixo de Texto
+_xlsx.monochrome-1	Monocromático 1
+_xlsx.monochrome-2	Monocromático 2
+_xlsx.monochrome-3	Monocromático 3
+_xlsx.monochrome-4	Monocromático 4
+_xlsx.monochrome-5	Monocromático 5
+_xlsx.monochrome-6	Monocromático 6
+_xlsx.header-page-of	&CPágina &P de &N
+_xlsx.header-options	Opções de Cabeçalho
+_xlsx.you-can-t-fill-here	Não é possível preencher aqui.
+_xlsx.copied-the-selection-as-a-picture	A seleção foi copiada como imagem
+_xlsx.select-a-cell-or-an-object-to-copy	Selecione uma célula ou um objeto para copiar.
+_xlsx.invalid-reference	Referência inválida.
+_xlsx.wordart-default-text	Seu Texto Aqui
+_xlsx.sheet-count	Contagem de Planilhas
+_xlsx.data-cell-count	Contagem de Células de Dados
+_xlsx.defined-names-count	Contagem de Nomes Definidos
+_xlsx.chart-format	Formato do Gráfico
+_xlsx.apply-to-pages	Aplicar às Páginas
+_xlsx.options	Opções
+_xlsx.insert-field-into-section	Inserir Campo (no cursor da última seção selecionada)
+_xlsx.number-2-decimals	Número (2 Casas Decimais)
+_xlsx.percentage-2-decimals	Porcentagem (2 Casas Decimais)
+_xlsx.no-calculation	Nenhum Cálculo
+_xlsx.of-grand-total	% do Total Geral
+_xlsx.of-column-total	% do Total da Coluna
+_xlsx.of-row-total	% do Total da Linha
+_xlsx.compact-form	Formato Compacto
+_xlsx.outline-form	Formato de Estrutura de Tópicos
+_xlsx.tabular-form	Formato Tabular
+_xlsx.equal-to-2	É Igual a…
+_xlsx.not-equal-to-2	Diferente de…
+_xlsx.does-not-begin-with-2	Não Começa com…
+_xlsx.does-not-end-with-2	Não Termina com…
+_xlsx.not-between-2	Não Entre…
+_xlsx.blank-2	(Em Branco)
+_xlsx.enter-a-number	Digite um número.
+_xlsx.label-filters	Filtros de Rótulo
+_xlsx.value-filters	Filtros de Valor
+_xlsx.percent-2	Porcentagem
+_xlsx.number-2	Número
+_xlsx.alignment	Alinhamento
+_xlsx.left-indent	Esquerda (Recuo)
+_xlsx.right-indent	Direita (Recuo)
+_xlsx.distributed-indent	Distribuído (Recuo)
+_xlsx.vertical-text	Texto Vertical
+_xlsx.top-border-2	Borda Superior
+_xlsx.bottom-border-2	Borda Inferior
+_xlsx.left-border-2	Borda Esquerda
+_xlsx.right-border-2	Borda Direita
+_xlsx.diagonal-up-border-2	Borda Diagonal Ascendente
+_xlsx.diagonal-down-border-2	Borda Diagonal Descendente
+_xlsx.3-arrows-gray	3 Setas (Cinza)
+_xlsx.4-arrows-gray	4 Setas (Cinza)
+_xlsx.5-arrows-gray	5 Setas (Cinza)
+_xlsx.3-traffic-lights-rimmed	3 Semáforos (com Contorno)
+_xlsx.3-signs	3 Sinais
+_xlsx.4-traffic-lights	4 Semáforos
+_xlsx.4-red-to-black	4 do Vermelho ao Preto
+_xlsx.3-symbols-uncircled	3 Símbolos (sem Círculo)
+_xlsx.4-ratings	4 Classificações
+_xlsx.5-quartiles	5 Quartis
+_xlsx.5-boxes	5 Caixas
+_xlsx.no-chart-is-selected	Nenhum gráfico está selecionado.
+_xlsx.downward-diagonal-stripe	Listras Diagonais Descendentes
+_xlsx.upward-diagonal-stripe	Listras Diagonais Ascendentes
+_xlsx.light-horizontal-stripe	Listras Horizontais Claras
+_xlsx.light-vertical-stripe	Listras Verticais Claras
+_xlsx.light-downward-diagonal-stripe	Listras Diagonais Descendentes Claras
+_xlsx.light-upward-diagonal-stripe	Listras Diagonais Ascendentes Claras
+_xlsx.small-grid	Grade Pequena
+_xlsx.narrow-diagonal-crosshatch	Hachura Diagonal Cruzada Estreita
+_xlsx.automatic-black	Automático / Preto
+_xlsx.no-gradient	Sem Gradiente
+_xlsx.horizontal-left-to-right	Horizontal (da Esquerda para a Direita)
+_xlsx.vertical-top-to-bottom	Vertical (de Cima para Baixo)
+_xlsx.diagonal-top-left-to-bottom-right	Diagonal (do Canto Superior Esquerdo ao Inferior Direito)
+_xlsx.diagonal-top-right-to-bottom-left	Diagonal (do Canto Superior Direito ao Inferior Esquerdo)
+_xlsx.from-center	A Partir do Centro
+_xlsx.aqua	Aqua
+_xlsx.zeros	Zeros
+_xlsx.column-2	Coluna
+_xlsx.win-loss	Vitória/Derrota
+_xlsx.do-not-import-column-skip	Não Importar a Coluna (Ignorar)
+_xlsx.import	Importar
+_xlsx.enter-a-reference-range-or-formula	Digite um intervalo de referência ou uma fórmula
+_xlsx.light-yellow	Amarelo Claro
+_xlsx.black	Preto
+_xlsx.the-filter-has-been-applied	O filtro foi aplicado.
+_xlsx.copy-to	Copiar para
+_xlsx.min-or-more-arguments	{min} ou mais argumentos
+_xlsx.select-at-least-one-format	Selecione pelo menos um formato.
+_xlsx.axis-title	Título do Eixo
+_xlsx.save-as-template	Salvar como Modelo…
+_xlsx.horizontal-category-axis	Eixo Horizontal (de Categorias)
+_xlsx.display-units	Unidades de Exibição
+_xlsx.series-axis	Eixo de Série
+_xlsx.show-data-table	Mostrar Tabela de Dados
+_xlsx.display-equation-on-chart	Exibir Equação no Gráfico
+_xlsx.error-amount	Valor do Erro
+_xlsx.show-data-in-hidden-rows-and-columns	Mostrar Dados em Linhas e Colunas Ocultas
+_xlsx.references	Referências
+_xlsx.consolidate	Consolidar
+_xlsx.views	Exibições
+_xlsx.hidden-rows-and-columns-and-filter-settings	Linhas e Colunas Ocultas e Configurações de Filtro
+_xlsx.enter-a-positive-number-for-the-height	Digite um número positivo para a altura.
+_xlsx.enter-a-number-for-the-vertical-position	Digite um número para a posição vertical.
+_xlsx.name-custom-name	Nome (nome personalizado)
+_xlsx.subtotals	Subtotais
+_xlsx.enter-a-number-greater-than-0	Digite um número maior que 0.
+_xlsx.and	e
+_xlsx.quarters	Trimestres
+_xlsx.grand-total	Total Geral
+_xlsx.layout-format	Layout e Formato
+_xlsx.allow-multiple-filters-per-field	Permitir Vários Filtros por Campo
+_xlsx.row-label-display-name	Nome de exibição do rótulo de linha
+_xlsx.refresh-data-when-opening-the-file	Atualizar Dados ao Abrir o Arquivo
+_xlsx.footer-code	Rodapé: {code}
+_xlsx.the-reference-cell-range-is-not-valid	O intervalo de células de referência não é válido.
+_xlsx.line-n	Linha {n}
+_xlsx.enter-a-data-range-and-a-location-range	Digite um intervalo de dados e um intervalo de localização.
+_xlsx.edit-sparkline	Editar Minigráfico
+_xlsx.location-range	Intervalo de Localização
+_xlsx.last-point	Último Ponto
+_xlsx.show-empty-cells-as	Mostrar Células Vazias Como
+_xlsx.select-at-least-one-column-to-subtotal	Selecione pelo menos uma coluna para o subtotal.
+_xlsx.add-subtotal-to	Adicionar Subtotal a
+_xlsx.subtotal	Subtotal
+_xlsx.unhide-workbook	Reexibir pasta de trabalho
+_xlsx.to-show-the-workbook-again-choose-unhide-window	Para mostrar a pasta de trabalho novamente, escolha Reexibir Janela.
+_xlsx.enter-the-list-range-correctly-for-example-a1-c1	Digite corretamente o intervalo da lista (por exemplo, A1:C10).
+_xlsx.advanced	Avançado
+_xlsx.min-to-max-arguments	De {min} a {max} argumentos
+_xlsx.style-name	Nome do Estilo
+_xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Digite um número inteiro de 0 a 500 para o espaçamento entre os elementos.
+_xlsx.apply-template	Aplicar Modelo…
+_xlsx.show-axis-title	Mostrar Título do Eixo
+_xlsx.minor-gridlines	Linhas de Grade Secundárias
+_xlsx.series-options	Opções de Série
+_xlsx.show-legend-keys	Mostrar Chaves de Legenda
+_xlsx.display-r-squared-value-on-chart	Exibir Valor de R-Quadrado no Gráfico
+_xlsx.end-cap	Extremidade
+_xlsx.please-add-a-source-range	Adicione um intervalo de origem.
+_xlsx.all-references	Todas as Referências
+_xlsx.custom-views-can-t-be-used-because-the-workbook	Não é possível usar exibições personalizadas porque a pasta de trabalho contém tabelas.
+_xlsx.no-views-have-been-added	(Nenhuma exibição foi adicionada)
+_xlsx.add-view	Adicionar Exibição
+_xlsx.custom-views	Modos de Exibição Personalizados
+_xlsx.enter-a-positive-number-for-the-width	Digite um número positivo para a largura.
+_xlsx.expanded-the-detail-data	Os dados de detalhe foram expandidos.
+_xlsx.summarize-values-by	Resumir Valores por
+_xlsx.show-subtotals	Mostrar Subtotais
+_xlsx.units	Unidades
+_xlsx.row-labels	Rótulos de Linha
+_xlsx.merge-and-center-cells	Mesclar e Centralizar Células
+_xlsx.show-row-grand-totals	Mostrar Totais Gerais de Linha
+_xlsx.column-labels-caption	Legenda dos Rótulos de Coluna
+_xlsx.pivottable-options	Opções da Tabela Dinâmica
+_xlsx.text-box-n	Caixa de Texto {n}
+_xlsx.object-n	Objeto {n}
+_xlsx.enter-a-valid-data-range	Digite um intervalo de dados válido.
+_xlsx.create-sparklines	Criar Minigráficos
+_xlsx.high-point	Ponto Alto
+_xlsx.show-axis	Mostrar Eixo
+_xlsx.clear-selected-sparklines	Limpar Minigráficos Selecionados
+_xlsx.range	Intervalo
+_xlsx.replace-current-subtotals	Substituir Subtotais Atuais
+_xlsx.circle-invalid-data	Circular Dados Inválidos
+_xlsx.no-hidden-workbooks	(Nenhuma pasta de trabalho oculta)
+_xlsx.unhide	Reexibir…
+_xlsx.enter-a-valid-criteria-range-for-example-e1-f2	Digite um intervalo de critérios válido (por exemplo, E1:F2).
+_xlsx.list-range	Intervalo da lista
+_xlsx.select-a-shape-or-chart	Selecione uma forma ou um gráfico.
+_xlsx.argument-n	Argumento {n}
+_xlsx.style-includes	O estilo inclui
+_xlsx.enter-an-integer-from-100-to-100-for-series-over	Digite um número inteiro de -100 a 100 para a sobreposição de séries.
+_xlsx.data-labels	Rótulos de Dados
+_xlsx.axis-type	Tipo de Eixo
+_xlsx.logarithmic-scale	Escala logarítmica
+_xlsx.gap-width	Largura do Espaçamento
+_xlsx.horizontal-border	Borda Horizontal
+_xlsx.show-error-bars	Mostrar Barras de Erro
+_xlsx.hidden-and-empty-cells	Células Ocultas e Vazias
+_xlsx.consolidation-complete	Consolidação concluída.
+_xlsx.no-ranges-have-been-added	(Nenhum intervalo foi adicionado)
+_xlsx.enter-a-name-for-the-view	Digite um nome para a exibição.
+_xlsx.include-print-settings	• Incluir configurações de impressão
+_xlsx.settings-to-include-in-view	Configurações a incluir na exibição
+_xlsx.failed-to-parse-the-formula	Não foi possível interpretar a fórmula.
+_xlsx.enter-the-rotation-as-a-number	Digite a rotação como um número.
+_xlsx.select-a-data-cell-in-the-pivottable	Selecione uma célula de dados na Tabela Dinâmica.
+_xlsx.show-values-as	Mostrar valores como
+_xlsx.show-subtotals-at-top-of-group	Mostrar subtotais no topo do grupo
+_xlsx.starting-at	Começando em
+_xlsx.column-labels	Rótulos de Coluna
+_xlsx.autofit-column-widths-on-update	Ajustar largura das colunas automaticamente ao atualizar
+_xlsx.show-grand-totals-for-columns	Mostrar totais gerais das colunas
+_xlsx.header-code	Cabeçalho: {code}
+_xlsx.document-properties	Propriedades do Documento
+_xlsx.picture-n	Imagem {n}
+_xlsx.there-are-no-shapes-or-pictures	Não há formas nem imagens.
+_xlsx.enter-a-valid-location-range	Digite um intervalo de localização válido.
+_xlsx.line-color	Cor da Linha
+_xlsx.negative-points	Pontos Negativos
+_xlsx.date-axis	Eixo de datas
+_xlsx.clear-group	Limpar Grupo
+_xlsx.at-each-change-in	A cada alteração em
+_xlsx.page-break-between-groups	Quebra de página entre grupos
+_xlsx.clear-validation-circles	Limpar Círculos de Validação
+_xlsx.unhide-window	Reexibir Janela
+_xlsx.enter-a-valid-extract-range-for-example-h1	Digite um intervalo de extração válido (por exemplo, H1).
+_xlsx.criteria-range	Intervalo de critérios
+_xlsx.n-arguments	{n} argumentos
+_xlsx.enter-a-style-name	Digite um nome de estilo.
+_xlsx.new-cell-style	Novo Estilo de Célula
+_xlsx.marker	Marcador
+_xlsx.categories-in-reverse-order	Categorias em ordem inversa
+_xlsx.secondary-value-axis	Eixo de Valores Secundário
+_xlsx.series-overlap	Sobreposição de Séries
+_xlsx.vertical-border	Borda Vertical
+_xlsx.function	Função
+_xlsx.use-labels-in	Usar rótulos em
+_xlsx.a-view-with-this-name-already-exists	Já existe uma exibição com este nome.
+_xlsx.include-hidden-rows-columns-and-filter-settings	• Incluir linhas e colunas ocultas e as configurações de filtro
+_xlsx.print-settings	Configurações de Impressão
+_xlsx.enter-a-number-for-the-horizontal-position	Digite um número para a posição horizontal.
+_xlsx.there-are-no-value-fields	Não há campos de valor.
+_xlsx.calculation-type-show-values-as	Tipo de cálculo (mostrar valores como)
+_xlsx.layout	Layout
+_xlsx.field	Campo
+_xlsx.ending-at	Terminando em
+_xlsx.pivottable-name	Nome da Tabela Dinâmica
+_xlsx.preserve-cell-formatting-on-update	Preservar formatação das células ao atualizar
+_xlsx.grand-total-caption	Legenda do total geral
+_xlsx.enter-a-title	Digite um título.
+_xlsx.chart-n	Gráfico {n}
+_xlsx.enter-a-number-in-the-first-cell	Digite um número na primeira célula.
+_xlsx.the-data-range-and-the-destination-range-don-t-h	O intervalo de dados e o intervalo de destino não têm o mesmo formato.
+_xlsx.first-point	Primeiro ponto
+_xlsx.date-range	Intervalo de datas
+_xlsx.sparklines	Minigráficos
+_xlsx.use-function	Usar função
+_xlsx.summary-below-data	Resumo abaixo dos dados
+_xlsx.this-can-t-be-done-because-the-workbook-window-i	Não é possível fazer isto porque a janela da pasta de trabalho está protegida.
+_xlsx.the-workbook-is-hidden	A pasta de trabalho está oculta.
+_xlsx.flash-fill-could-not-determine-values	O Preenchimento Relâmpago não conseguiu determinar os valores. Digite exemplos na coluna e tente novamente.
+_xlsx.enter-a-scenario-name	Digite um nome de cenário.
+_xlsx.specify-the-changing-cells	Especifique as células que mudam.
+_xlsx.specify-the-result-cells	Especifique as células de resultado.
+_xlsx.scenarios-colon	Cenários
+_xlsx.no-scenarios-defined	(Nenhum cenário definido)
+_xlsx.changing-cells-colon	Células que mudam
+_xlsx.comment-colon	Comentário
+_xlsx.edit-ellipsis	Editar…
+_xlsx.merge-ellipsis	Mesclar…
+_xlsx.summary-ellipsis	Resumo…
+_xlsx.scenario-name-colon	Nome do cenário
+_xlsx.load-values	Carregar Valores
+_xlsx.values-for-each-changing-cell-colon	Valores para cada célula que muda
+_xlsx.scenario-summary-report	Resumo de Cenários
+_xlsx.result-cells-colon	Células de resultado (separadas por vírgula ou um intervalo)
+_xlsx.merge-scenarios	Mesclar Cenários
+_xlsx.select-the-sheet-to-copy-scenarios-from	Selecione a planilha de onde copiar os cenários
+_xlsx.no-other-sheets	(Nenhuma outra planilha)
+_xlsx.scenario-manager	Gerenciador de Cenários
+xlsx.format-pane.custom	Personalizado
+xlsx.format-pane.border-inside	Interna
+xlsx.format-pane.border-hint	Clique em uma linha da amostra para adicionar ou remover. Escolha acima o estilo e a cor da linha.
+xlsx.toolbar.function-item	{name} ({label})
+xlsx.currency.jpy	¥ Japonês
+xlsx.currency.usd	$ Inglês (Estados Unidos)
+xlsx.currency.gbp	£ Inglês (Reino Unido)
+xlsx.currency.eur	€ Euro (€ 123)
+xlsx.currency.cny	¥ Chinês (RPC)
+xlsx.currency.chf	CHF Franco Suíço
+xlsx.currency.more	Mais Formatos Contábeis…
+xlsx.analysis.out.column	Coluna
+xlsx.analysis.out.row	Linha
+xlsx.analysis.out.x-variable	Variável X
+xlsx.analysis.out.mean	Média
+xlsx.analysis.out.standard-error	Erro Padrão
+xlsx.analysis.out.median	Mediana
+xlsx.analysis.out.mode	Modo
+xlsx.analysis.out.standard-deviation	Desvio Padrão
+xlsx.analysis.out.sample-variance	Variância da Amostra
+xlsx.analysis.out.kurtosis	Curtose
+xlsx.analysis.out.skewness	Assimetria
+xlsx.analysis.out.range	Intervalo
+xlsx.analysis.out.minimum	Mínimo
+xlsx.analysis.out.maximum	Máximo
+xlsx.analysis.out.sum	Soma
+xlsx.analysis.out.count	Contagem
+xlsx.analysis.out.largest	Maior
+xlsx.analysis.out.smallest	Menor
+xlsx.analysis.out.confidence-level	Nível de Confiança
+xlsx.analysis.out.point	Ponto
+xlsx.analysis.out.rank	Classificação
+xlsx.analysis.out.percent	Porcentagem
+xlsx.analysis.out.bin	Bin
+xlsx.analysis.out.frequency	Frequência
+xlsx.analysis.out.more	Mais
+xlsx.analysis.out.cumulative	% Acumulada
+xlsx.analysis.out.summary-output	SAÍDA DE RESUMO
+xlsx.analysis.out.regression-statistics	Estatística de Regressão
+xlsx.analysis.out.multiple-r	R múltiplo
+xlsx.analysis.out.r-square	R Quadrado
+xlsx.analysis.out.adjusted-r-square	R Quadrado Ajustado
+xlsx.analysis.out.observations	Observações
+xlsx.analysis.out.anova	ANOVA
+xlsx.analysis.out.df	gl
+xlsx.analysis.out.ss	SQ
+xlsx.analysis.out.ms	QM
+xlsx.analysis.out.f	F
+xlsx.analysis.out.significance-f	F de significação
+xlsx.analysis.out.regression	Regressão
+xlsx.analysis.out.residual	Resíduo
+xlsx.analysis.out.total	Total
+xlsx.analysis.out.coefficients	Coeficientes
+xlsx.analysis.out.t-stat	Stat t
+xlsx.analysis.out.p-value	valor-P
+xlsx.analysis.out.lower	Inferior
+xlsx.analysis.out.upper	Superior
+xlsx.analysis.out.intercept	Interseção
+xlsx.analysis.out.residual-output	SAÍDA DE RESÍDUOS
+xlsx.analysis.out.observation	Observação
+xlsx.analysis.out.predicted-y	Y Previsto
+xlsx.analysis.out.residuals	Resíduos
+xlsx.analysis.out.standard-residuals	Resíduos Padrão
+xlsx.analysis.out.t-paired	Teste t: duas amostras em par para médias
+xlsx.analysis.out.t-equal	Teste t: duas amostras presumindo variâncias equivalentes
+xlsx.analysis.out.t-unequal	Teste t: duas amostras presumindo variâncias diferentes
+xlsx.analysis.out.z-test	Teste z: duas amostras para médias
+xlsx.analysis.out.f-test	Teste F: duas amostras para variâncias
+xlsx.analysis.out.variable-1	Variável 1
+xlsx.analysis.out.variable-2	Variável 2
+xlsx.analysis.out.variance	Variância
+xlsx.analysis.out.pearson	Correlação de Pearson
+xlsx.analysis.out.pooled-variance	Variância Agrupada
+xlsx.analysis.out.hypothesized-diff	Diferença de Média Hipotética
+xlsx.analysis.out.p-t-one	P(T<=t) uni-caudal
+xlsx.analysis.out.t-crit-one	t crítico uni-caudal
+xlsx.analysis.out.p-t-two	P(T<=t) bi-caudal
+xlsx.analysis.out.t-crit-two	t crítico bi-caudal
+xlsx.analysis.out.known-variance	Variância Conhecida
+xlsx.analysis.out.z	z
+xlsx.analysis.out.p-z-one	P(Z<=z) uni-caudal
+xlsx.analysis.out.z-crit-one	z crítico uni-caudal
+xlsx.analysis.out.p-z-two	P(Z<=z) bi-caudal
+xlsx.analysis.out.z-crit-two	z crítico bi-caudal
+xlsx.analysis.out.p-f-one	P(F<=f) uni-caudal
+xlsx.analysis.out.f-crit-one	F crítico uni-caudal
+xlsx.analysis.out.anova-single	ANOVA: fator único
+xlsx.analysis.out.anova-two-without	ANOVA: dois fatores sem replicação
+xlsx.analysis.out.anova-two-with	ANOVA: dois fatores com replicação
+xlsx.analysis.out.summary	RESUMO
+xlsx.analysis.out.groups	Grupos
+xlsx.analysis.out.sample-count	Contagem
+xlsx.analysis.out.average	Média
+xlsx.analysis.out.source	Fonte de variação
+xlsx.analysis.out.between	Entre grupos
+xlsx.analysis.out.within	Dentro dos grupos
+xlsx.analysis.out.f-crit	F crítico
+xlsx.analysis.out.rows	Linhas
+xlsx.analysis.out.columns	Colunas
+xlsx.analysis.out.error	Erro
+xlsx.analysis.out.sample	Amostra
+xlsx.analysis.out.interaction	Interação
+xlsx.analysis.out.within-error	Dentro
+xlsx.data-analysis	Análise de Dados…
+xlsx.analysis.title	Análise de Dados
+xlsx.analysis.tool.anova-single	ANOVA: fator único
+xlsx.analysis.tool.anova-two-with	ANOVA: dois fatores com replicação
+xlsx.analysis.tool.anova-two-without	ANOVA: dois fatores sem replicação
+xlsx.analysis.tool.correlation	Correlação
+xlsx.analysis.tool.covariance	Covariância
+xlsx.analysis.tool.descriptive	Estatística Descritiva
+xlsx.analysis.tool.exponential-smoothing	Suavização Exponencial
+xlsx.analysis.tool.f-test	Teste F: duas amostras para variâncias
+xlsx.analysis.tool.fourier	Análise de Fourier
+xlsx.analysis.tool.histogram	Histograma
+xlsx.analysis.tool.moving-average	Média Móvel
+xlsx.analysis.tool.random	Geração de Número Aleatório
+xlsx.analysis.tool.rank	Classificação e Percentil
+xlsx.analysis.tool.regression	Regressão
+xlsx.analysis.tool.sampling	Amostragem
+xlsx.analysis.tool.t-paired	Teste t: duas amostras em par para médias
+xlsx.analysis.tool.t-equal	Teste t: duas amostras presumindo variâncias equivalentes
+xlsx.analysis.tool.t-unequal	Teste t: duas amostras presumindo variâncias diferentes
+xlsx.analysis.tool.z-test	Teste z: duas amostras para médias
+xlsx.analysis.dist.uniform	Uniforme
+xlsx.analysis.dist.normal	Normal
+xlsx.analysis.dist.bernoulli	Bernoulli
+xlsx.analysis.dist.binomial	Binomial
+xlsx.analysis.dist.poisson	Poisson
+xlsx.analysis.dist.patterned	Com padrão
+xlsx.analysis.dist.discrete	Discreta
+xlsx.analysis.field.tool	Ferramenta de análise
+xlsx.analysis.field.input	Intervalo de entrada
+xlsx.analysis.field.input-y	Intervalo de entrada Y
+xlsx.analysis.field.input-x	Intervalo de entrada X
+xlsx.analysis.field.variable-1	Intervalo da variável 1
+xlsx.analysis.field.variable-2	Intervalo da variável 2
+xlsx.analysis.field.bins	Intervalo de bin (opcional)
+xlsx.analysis.field.discrete-range	Intervalo de valor e probabilidade
+xlsx.analysis.field.grouped-by	Agrupado por
+xlsx.analysis.field.labels	Rótulos na primeira linha (e coluna)
+xlsx.analysis.field.alpha	Alfa
+xlsx.analysis.field.rows-per-sample	Linhas por amostra
+xlsx.analysis.field.confidence-level	Nível de confiança
+xlsx.analysis.field.kth-largest	k-ésimo maior (em branco: nenhum)
+xlsx.analysis.field.kth-smallest	k-ésimo menor (em branco: nenhum)
+xlsx.analysis.field.hypothesized-diff	Diferença de média hipotética
+xlsx.analysis.field.variance-1	Variância da variável 1 (conhecida)
+xlsx.analysis.field.variance-2	Variância da variável 2 (conhecida)
+xlsx.analysis.field.interval	Intervalo
+xlsx.analysis.field.damping	Fator de amortecimento
+xlsx.analysis.field.period	Período (em branco: aleatório)
+xlsx.analysis.field.random-count	Número de amostras aleatórias
+xlsx.analysis.field.variables	Número de variáveis
+xlsx.analysis.field.count	Número de números aleatórios
+xlsx.analysis.field.seed	Semente aleatória (em branco: qualquer)
+xlsx.analysis.field.distribution	Distribuição
+xlsx.analysis.field.between	Entre
+xlsx.analysis.field.and	e
+xlsx.analysis.field.mean	Média
+xlsx.analysis.field.standard-deviation	Desvio padrão
+xlsx.analysis.field.p-value	Valor p
+xlsx.analysis.field.trials	Número de tentativas
+xlsx.analysis.field.lambda	Lambda
+xlsx.analysis.field.from	De
+xlsx.analysis.field.to	Até
+xlsx.analysis.field.step	Etapa
+xlsx.analysis.field.repeat-each	Repetir cada número
+xlsx.analysis.field.repeat-sequence	Repetir a sequência
+xlsx.analysis.field.output	Intervalo de saída (célula superior esquerda)
+xlsx.analysis.flag.pareto	Pareto (histograma ordenado)
+xlsx.analysis.flag.cumulative	Porcentagem acumulada
+xlsx.analysis.flag.constant-zero	Constante é zero
+xlsx.analysis.flag.residuals	Resíduos
+xlsx.analysis.flag.standard-residuals	Resíduos padronizados
+xlsx.analysis.flag.standard-errors	Erros padrão
+xlsx.analysis.flag.inverse	Transformada inversa
+xlsx.analysis.flag.chart-output	Saída de gráfico
+xlsx.analysis.message.bad-range	Digite um intervalo de células como A1:C10 (não “{text}”).
+xlsx.analysis.message.no-sheet	Não há nenhuma planilha chamada “{name}”.
+xlsx.analysis.message.no-data	Não há dados para analisar.
+xlsx.analysis.message.bad-number	Digite um número para “{name}”.
+xlsx.analysis.message.regression	Não é possível calcular a regressão (poucas linhas, ou as variáveis X dependem umas das outras).
+xlsx.analysis.message.paired-size	Os dois intervalos de um teste emparelhado precisam do mesmo número de valores.
+xlsx.analysis.message.anova-blank	O intervalo de entrada tem uma célula vazia ou não numérica.
+xlsx.analysis.message.anova-size	O intervalo de entrada precisa de pelo menos duas linhas e duas colunas de dados.
+xlsx.analysis.message.rows-per-sample	As linhas por amostra devem dividir igualmente as linhas de dados.
+xlsx.analysis.message.interval	Digite um número inteiro igual ou maior que 1 para o intervalo.
+xlsx.analysis.message.damping	O fator de amortecimento deve estar entre 0 e 1.
+xlsx.analysis.message.sampling	Digite um período ou um número de amostras aleatórias, não os dois.
+xlsx.analysis.message.random-size	Digite de 1 a 256 variáveis e de 1 a 100.000 números.
+xlsx.analysis.message.random-parameters	Os parâmetros da distribuição não são válidos.
+xlsx.analysis.message.discrete	Uma distribuição discreta precisa de valores na primeira coluna e probabilidades na segunda.
+xlsx.analysis.message.fourier-blank	A entrada de Fourier deve conter somente números.
+xlsx.analysis.message.fourier-size	O número de valores deve ser uma potência de 2, até 4096.
+xlsx.analysis.message.done	Análise gravada em {range}.
+xlsx.autocorrect	Opções de Autocorreção…
+xlsx.autocorrect.title	Autocorreção
+xlsx.autocorrect.two-initials	Corrigir DUas MAiúsculas INiciais
+xlsx.autocorrect.sentences	Maiúscula na primeira letra das frases
+xlsx.autocorrect.days	Maiúscula nos nomes dos dias
+xlsx.autocorrect.caps-lock	Corrigir o uso acidental da tecla BLOQ MAIÚS
+xlsx.autocorrect.replace	Substituir texto ao digitar
+xlsx.autocorrect.as-you-type	Usar a Autocorreção ao digitar
+xlsx.autocorrect.spell-as-you-type	Marcar palavras com erro de ortografia ao digitar
+xlsx.autocorrect.replace-box	Substituir
+xlsx.autocorrect.with-box	Por
+xlsx.solver	Solver…
+xlsx.solver.title	Parâmetros do Solver
+xlsx.solver.objective	Definir Célula de Destino
+xlsx.solver.goal-max	Máx.
+xlsx.solver.goal-min	Mín.
+xlsx.solver.goal-value	Valor de
+xlsx.solver.variables	Alterando as Células Variáveis
+xlsx.solver.constraints	Sujeito às Restrições
+xlsx.solver.cell-reference	Referência de Célula
+xlsx.solver.constraint-value	Restrição (número ou célula)
+xlsx.solver.add	Adicionar
+xlsx.solver.change	Alterar
+xlsx.solver.delete	Excluir
+xlsx.solver.non-negative	Tornar Não Negativas as Variáveis Sem Restrição
+xlsx.solver.method	Selecione um Método de Solução
+xlsx.solver.precision	Precisão das Restrições
+xlsx.solver.convergence	Convergência
+xlsx.solver.integer-tolerance	Otimalidade de Inteiros
+xlsx.solver.max-iterations	Máximo de Iterações (em branco: nenhum)
+xlsx.solver.max-time	Tempo Máximo (em branco: nenhum)
+xlsx.solver.max-time-unit	s
+xlsx.solver.solve	Resolver
+xlsx.solver.keep	Manter Solução do Solver
+xlsx.solver.restore	Restaurar Valores Originais
+xlsx.solver.answer-report	Relatório de Respostas
+xlsx.solver.sensitivity-report	Relatório de Sensibilidade
+xlsx.solver.limits-report	Relatório de Limites
+xlsx.solver.bad-objective	Definir Célula de Destino deve ser uma única célula.
+xlsx.solver.bad-variables	Digite as células variáveis, por exemplo $B$1:$B$3.
+xlsx.solver.bad-constraint	Uma restrição precisa de uma referência de célula e, para <=, = e >=, um número ou uma célula.
+xlsx.solver.bad-number	Digite um número nas opções.
+xlsx.solver.rel.le	<=
+xlsx.solver.rel.eq	=
+xlsx.solver.rel.ge	>=
+xlsx.solver.rel.int	int
+xlsx.solver.rel.bin	bin
+xlsx.solver.rel.dif	dif
+xlsx.solver.method.grg	GRG Não Linear
+xlsx.solver.method.simplex	PL Simplex
+xlsx.solver.method.evolutionary	Evolucionário
+xlsx.solver.status.optimal	O Solver encontrou uma solução. Todas as restrições e condições de otimalidade foram atendidas.
+xlsx.solver.status.converged	O Solver convergiu para a solução atual. Todas as restrições foram atendidas.
+xlsx.solver.status.infeasible	O Solver não conseguiu encontrar uma solução viável.
+xlsx.solver.status.unbounded	Os valores da célula de Definir Célula de Destino não convergem.
+xlsx.solver.status.iteration-limit	Foi atingido o número máximo de iterações. Todas as restrições foram atendidas, mas a solução pode não ser ótima.
+xlsx.solver.status.stopped	O Solver parou no limite de tempo. Todas as restrições foram atendidas.
+xlsx.solver.status.not-linear	As condições de linearidade exigidas por este Solver de PL não foram atendidas.
+xlsx.solver.status.missing-bounds	O método Evolucionário exige limites superior e inferior em todas as células variáveis.
+xlsx.solver.status.bad-model	Não foi possível avaliar o modelo: uma célula que ele usa não é um número.
+xlsx.solver.report.title	Relatório de Respostas
+xlsx.solver.report.worksheet	Planilha: {sheet}
+xlsx.solver.report.goal-value	Valor de {value}
+xlsx.solver.report.objective-cell	Célula de Destino ({goal})
+xlsx.solver.report.variable-cells	Células Variáveis
+xlsx.solver.report.constraints	Restrições
+xlsx.solver.report.cell	Célula
+xlsx.solver.report.name	Nome
+xlsx.solver.report.original	Valor Original
+xlsx.solver.report.final	Valor Final
+xlsx.solver.report.integer	Inteiro
+xlsx.solver.report.cell-value	Valor da Célula
+xlsx.solver.report.formula	Fórmula
+xlsx.solver.report.status	Status
+xlsx.solver.report.slack	Folga
+xlsx.solver.report.binding	Associada
+xlsx.solver.report.not-binding	Não Associada
+xlsx.solver.report.continuous	Contín.
+xlsx.solver.report.reduced-cost	Custo Reduzido
+xlsx.solver.report.objective-coefficient	Coeficiente da Função Objetivo
+xlsx.solver.report.allowable-increase	Aumento Permissível
+xlsx.solver.report.allowable-decrease	Redução Permissível
+xlsx.solver.report.shadow-price	Preço Sombra
+xlsx.solver.report.constraint-rhs	Lado Direito da Restrição
+xlsx.solver.report.value	Valor
+xlsx.solver.report.lower-limit	Limite Inferior
+xlsx.solver.report.upper-limit	Limite Superior
+xlsx.solver.report.objective-result	Resultado da Função Objetivo
+xlsx.forecast-sheet	Planilha de Previsão…
+xlsx.forecast.title	Planilha de Previsão
+xlsx.forecast.field.timeline	Intervalo da Linha do Tempo
+xlsx.forecast.field.values	Intervalo de Valores
+xlsx.forecast.field.end	Fim da Previsão
+xlsx.forecast.field.confidence	Intervalo de Confiança
+xlsx.forecast.field.chart	Tipo de Gráfico
+xlsx.forecast.chart-line	Linha
+xlsx.forecast.chart-column	Coluna
+xlsx.forecast.field.statistics	Incluir estatísticas da previsão
+xlsx.forecast.create	Criar
+xlsx.forecast.sheet-name	Previsão
+xlsx.forecast.timeline	Linha do Tempo
+xlsx.forecast.values	Valores
+xlsx.forecast.forecast	Previsão
+xlsx.forecast.lower	Limite Inferior de Confiança
+xlsx.forecast.upper	Limite Superior de Confiança
+xlsx.forecast.statistics	Estatísticas da Previsão
+xlsx.forecast.slope	Inclinação
+xlsx.forecast.intercept	Interseção
+xlsx.forecast.r-squared	R Quadrado
+xlsx.forecast.standard-error	Erro Padrão
+xlsx.forecast.confidence-level	Nível de Confiança
+xlsx.forecast.message.sizes	A linha do tempo e os valores têm números diferentes de células.
+xlsx.forecast.message.not-numbers	A linha do tempo e os valores devem ser números (datas), sem células vazias nem texto.
+xlsx.forecast.message.end	Digite uma data ou um número para Fim da Previsão.
+xlsx.forecast.message.done	A planilha "{name}" foi criada.
+xlsx.forecast.error.too-few	São necessários pelo menos 3 pontos de dados.
+xlsx.forecast.error.not-ascending	A linha do tempo deve estar em ordem crescente.
+xlsx.forecast.error.irregular	Os passos da linha do tempo não são constantes (é preciso números em passos iguais, ou datas no mesmo dia de cada mês ou ano).
+xlsx.forecast.error.end-too-early	O Fim da Previsão deve ser posterior ao último ponto de dados.
+xlsx.forecast.error.confidence	O intervalo de confiança deve ser maior que 0 e menor que 100.
+xlsx.forecast.error.too-long	A previsão é longa demais (até 5000 pontos).
+xlsx.forecast.field.start	Início da Previsão
+xlsx.forecast.field.seasonality	Sazonalidade
+xlsx.forecast.seasonality-auto	Detectar automaticamente
+xlsx.forecast.seasonality-manual	Definir manualmente
+xlsx.forecast.field.data-completion	Preencher Pontos Ausentes Usando
+xlsx.forecast.completion-interpolate	Interpolação
+xlsx.forecast.completion-zero	Zeros
+xlsx.forecast.field.aggregation	Agregar Duplicatas Usando
+xlsx.forecast.agg-average	Média
+xlsx.forecast.agg-count	Contar
+xlsx.forecast.agg-counta	CONT.VALORES
+xlsx.forecast.agg-max	Máx.
+xlsx.forecast.agg-median	Mediana
+xlsx.forecast.agg-min	Mín.
+xlsx.forecast.agg-sum	Soma
+xlsx.forecast.message.start	Digite uma data ou um número para Início da Previsão.
+xlsx.forecast.error.seasonality	Digite um número inteiro igual ou maior que 0 para a sazonalidade.
+xlsx.forecast.error.start-after-end	O Início da Previsão deve ser anterior ao Fim da Previsão.
+xlsx.forecast.error.start-too-late	O Início da Previsão deve ser igual ou anterior ao último ponto de dados.
+xlsx.forecast.error.start-too-early	O Início da Previsão deve ser igual ou posterior ao primeiro ponto de dados.
+xlsx.error-options	Opções de Verificação de Erros…
+xlsx.error-options.title	Verificação de Erros
+xlsx.error-options.background	Ativar verificação de erros em segundo plano
+xlsx.error-options.number-as-text	Números formatados como texto ou precedidos de apóstrofo
+xlsx.error-options.eval-error	Células com fórmulas que resultam em erro
+xlsx.error-options.inconsistent-formula	Fórmulas inconsistentes com outras fórmulas da região
+xlsx.error-options.two-digit-year	Células com anos representados por 2 dígitos
+xlsx.error-options.unlocked-formula	Células desbloqueadas que contêm fórmulas
+xlsx.error-options.empty-cell-reference	Fórmulas que se referem a células vazias
+xlsx.error-options.formula-range	Fórmulas que omitem células de uma região
+xlsx.error-options.calculated-column	Fórmula de coluna calculada inconsistente em tabelas
+xlsx.error-options.list-data-validation	Células com dados inválidos em tabelas ou listas
+xlsx.error-options.reset-ignored	Redefinir Erros Ignorados
+xlsx.error.number-as-text	O número desta célula está formatado como texto ou precedido de apóstrofo.
+xlsx.error.eval-error	A fórmula desta célula resulta em erro.
+xlsx.error.inconsistent-formula	Esta fórmula é inconsistente com as fórmulas ao redor.
+xlsx.error.two-digit-year	Esta célula contém um ano representado por 2 dígitos.
+xlsx.error.unlocked-formula	Esta célula contém uma fórmula e está desbloqueada.
+xlsx.error.empty-cell-reference	Esta fórmula se refere a uma célula vazia.
+xlsx.error.formula-range	Esta fórmula omite células adjacentes.
+xlsx.error.calculated-column	Esta fórmula é inconsistente com as outras fórmulas desta coluna.
+xlsx.error.list-data-validation	O valor desta célula não atende às restrições de validação de dados.
+xlsx.error-restore-column	Restaurar para a Fórmula da Coluna Calculada
+xlsx.external.file-not-found	A pasta de trabalho "{name}" não foi encontrada junto desta pasta de trabalho.
+xlsx.export-without-macros	Exportar Sem Macros…
+xlsx.ink	Desenhar…
+xlsx.ink.title	Desenhar
+xlsx.ink.pen	Caneta
+xlsx.ink.pencil	Lápis
+xlsx.ink.highlighter	Marca-texto
+xlsx.ink.eraser	Borracha
+xlsx.ink.lasso	Seleção de Laço
+xlsx.ink.select	Selecionar
+xlsx.ink.off	Desativado
+xlsx.ink.color	Cor
+xlsx.ink.effects	Efeitos
+xlsx.ink.effect.rainbow	Arco-Íris
+xlsx.ink.effect.galaxy	Galáxia
+xlsx.ink.effect.lava	Lava
+xlsx.ink.effect.ocean	Oceano
+xlsx.ink.effect.rose-gold	Ouro Rosa
+xlsx.ink.effect.gold	Ouro
+xlsx.ink.effect.silver	Prata
+xlsx.ink.effect.bronze	Bronze
+xlsx.ink.width	Espessura
+xlsx.ink.width-pt	{pt} pt
+xlsx.ink.mouse	Desenhar com o mouse (desativado: somente caneta ou toque)
+xlsx.ink.to-shape	Tinta para Forma
+xlsx.ink.name	Tinta {n}
+xlsx.ink.message.no-ink	Selecione primeiro um traço de tinta.
+xlsx.ink.message.not-recognized	O traço não parece uma linha, um retângulo, uma elipse nem um triângulo.
+xlsx.ink.message.converted	A tinta foi convertida em uma forma.
+xlsx.insert-slicer	Segmentação de Dados…
+xlsx.slicer-insert.title	Inserir Segmentações de Dados
+xlsx.slicer-insert.select-table	Selecione primeiro uma célula de uma tabela ou de uma tabela dinâmica.
+xlsx.slicer-insert.choose	Marque pelo menos um campo.
+xlsx.slicer-insert.choose-fields	Campos para criar segmentações
+xlsx.slicer-insert.cache-prefix	Segmentação_
+xlsx.slicer-settings	Configurações de Segmentação…
+xlsx.slicer-settings.title	Configurações de Segmentação
+xlsx.slicer-settings.select	Selecione primeiro uma segmentação.
+xlsx.slicer-settings.caption	Legenda do cabeçalho
+xlsx.slicer-settings.show-caption	Exibir cabeçalho
+xlsx.slicer-settings.columns	Número de colunas
+xlsx.slicer-settings.height	Altura do botão
+xlsx.slicer-settings.connections	Conexões do relatório: tabelas dinâmicas que a segmentação filtra
+xlsx.slicer-settings.bad-number	Colunas: um número inteiro de 1 a 20; altura: de 5 a 200 pt.
+xlsx.slicer-settings.connect-one	Conecte pelo menos uma tabela dinâmica.
+xlsx.links-banner.text	Aviso de segurança: esta pasta de trabalho tem vínculos com {count} outra(s) pasta(s) de trabalho. Os valores são os últimos salvos.
+xlsx.links-banner.update	Atualizar Valores
+xlsx.links-banner.edit	Editar Vínculos...
+xlsx.links-banner.close	Dispensar
+xlsx.links-banner.updated	Os valores de {count} vínculo(s) foram atualizados.
+xlsx.links-banner.partly	{count} vínculo(s) atualizado(s). Arquivos não encontrados: {missing}
+xlsx.query-from-table	De Tabela/Intervalo…
+xlsx.query-from-sqlite	De Arquivo SQLite
+query.sqlite-tables	Selecione uma Tabela SQLite
+query.sqlite-no-tables	O arquivo SQLite não tem tabelas para importar
+xlsx.query-from-avro	De Arquivo Avro
+xlsx.query-from-arrow-ipc	De Arquivo Arrow IPC
+xlsx.query-from-json-lines	De Arquivo JSON Lines
+xlsx.query-from-parquet	De Arquivo Parquet
+xlsx.query-blank	Consulta em Branco…
+xlsx.queries	Consultas e Conexões
+query.no-data	Selecione uma célula com dados.
+query.default-name	Consulta
+query.step-failed	Erro na etapa {step}: {error}
+query.fill-in	Preencha "{field}".
+query.loaded	O resultado da consulta foi carregado.
+query.none	Esta pasta de trabalho não tem consultas.
+query.summary	Origem: {source}   Etapas: {steps}
+query.edit	Editar
+query.refresh	Atualizar
+query.delete	Excluir
+query.deleted	A consulta {name} foi excluída. A planilha que ela carregou permanece.
+query.refresh-failed	Não é possível atualizar {name}: {error}
+query.refreshed	{name} atualizada ({rows} linhas).
+query.queries-title	Consultas e Conexões
+query.editor-title	Editor de Consultas
+query.close-and-load	Fechar e Carregar
+query.cancel	Cancelar
+query.advanced-editor	Editor Avançado
+query.manage-parameters	Gerenciar Parâmetros
+query.parameters-note	Escreva o nome de um parâmetro entre chaves no texto de um filtro ou de uma substituição para usar o valor dele.
+query.code-apply	Aplicar
+query.code-note	Edite o código e pressione Aplicar para alterar as etapas. As funções são as que as telas de etapas gravam.
+query.code-error.syntax	Não é possível ler o código: {detail}
+query.code-error.source	Não é possível ler os dados de origem: {detail}
+query.code-error.function	Esta função não pode ser usada: {detail}
+query.code-error.arguments	Não é possível ler os argumentos de {detail} (o primeiro deve ser o nome da etapa anterior).
+query.code-error.result	Escreva o nome da última etapa depois de "in": {detail}
+query.code-error.merge	Uma mesclagem é escrita em duas etapas, Table.NestedJoin e depois Table.ExpandTableColumn da coluna aninhada (com o nome da consulta mesclada e os novos nomes Query.Column): {detail}
+query.code-error.at-line	Linha {line}: {message}
+query.code-applied	O código foi aplicado às etapas.
+query.code-source-failed	Não foi possível carregar os dados de origem: {error}
+query.set-parameter	Definir
+query.applied-steps	Etapas Aplicadas
+query.source	Origem
+query.source-blank	Consulta em Branco
+query.ok	OK
+query.hint	Escolha uma operação acima. Selecione primeiro as colunas pelos cabeçalhos para usá-las.
+query.status	{columns} colunas, {rows} linhas
+query.tab.home	Início
+query.tab.transform	Transformar
+query.tab.add	Adicionar Coluna
+query.tab.combine	Combinar
+query.op.promote	Usar a Primeira Linha como Cabeçalhos
+query.op.demote	Usar os Cabeçalhos como Primeira Linha
+query.op.change-type	Alterar Tipo
+query.op.change-type-locale	Alterar Tipo Usando a Configuração Regional
+query.op.select-columns	Escolher Colunas
+query.op.remove-columns	Remover Colunas
+query.op.rename	Renomear Coluna
+query.op.reorder	Reordenar Colunas
+query.op.filter	Filtrar Linhas
+query.op.keep-top	Manter as Primeiras Linhas
+query.op.keep-bottom	Manter as Últimas Linhas
+query.op.remove-top	Remover as Primeiras Linhas
+query.op.remove-bottom	Remover as Últimas Linhas
+query.op.remove-duplicates	Remover Duplicatas
+query.op.remove-blank-rows	Remover Linhas em Branco
+query.op.remove-errors	Remover Erros
+query.op.replace-errors	Substituir Erros
+query.op.sort	Classificar
+query.op.split	Dividir Coluna
+query.op.merge-columns	Mesclar Colunas
+query.op.replace	Substituir Valores
+query.op.replace-null	Substituir Nulos
+query.op.fill-down	Preencher para Baixo
+query.op.fill-up	Preencher para Cima
+query.op.transpose	Transpor
+query.op.reverse	Inverter Linhas
+query.op.trim	Remover Espaços
+query.op.upper	MAIÚSCULAS
+query.op.lower	minúsculas
+query.op.pivot	Dinamizar Coluna
+query.op.unpivot	Desdinamizar Colunas
+query.op.unpivot-other	Desdinamizar Outras Colunas
+query.op.group-by	Agrupar Por
+query.op.merge	Mesclar Consultas
+query.op.append	Anexar Consultas
+query.op.add-column	Coluna Personalizada
+query.op.add-conditional	Coluna Condicional
+query.op.add-index	Coluna de Índice
+query.op.filter-date	Filtro de Data
+query.op.transform	Transformar
+query.op.alternate-rows	Remover Linhas Alternadas
+query.op.keep-range	Manter um Intervalo de Linhas
+query.op.duplicate-column	Duplicar Coluna
+query.op.filter-code	Filtrar Linhas (em código)
+query.op.split-code	Dividir Coluna (em código)
+query.op.missing-field	Etapa que trata colunas ausentes
+query.op.group-local	Agrupar Por (linhas vizinhas)
+query.field.column	Coluna
+query.field.columns	Colunas (separadas por vírgula)
+query.field.type	Tipo
+query.field.culture	Configuração regional
+query.field.from	Nomes antigos (separados por vírgula)
+query.field.to	Nomes novos (separados por vírgula, na mesma ordem)
+query.field.comparison	Condição
+query.field.value	Valor
+query.field.count	Número de linhas
+query.field.with	Substituir por
+query.field.order	Ordem
+query.field.column2	Segunda coluna
+query.field.order2	Segunda ordem
+query.field.by	Dividir por
+query.field.separator	Separador
+query.field.new-name	Nome da nova coluna
+query.field.find	Valor a localizar
+query.field.whole	Corresponder ao conteúdo inteiro da célula
+query.field.attribute	Coluna dos novos nomes de coluna
+query.field.values	Coluna de valores
+query.field.aggregate	Agregar
+query.field.attribute-name	Nome da coluna de atributos
+query.field.value-name	Nome da coluna de valores
+query.field.name1	Nome da agregação 1
+query.field.aggregate1	Agregação 1
+query.field.column1	Coluna da agregação 1
+query.field.name2	Nome da agregação 2 (opcional)
+query.field.aggregate2	Agregação 2
+query.field.right	Consulta ou tabela a mesclar
+query.field.left-keys	Colunas-chave desta tabela
+query.field.right-keys	Colunas-chave da outra
+query.field.join	Tipo de junção
+query.field.expand	Colunas a expandir
+query.field.other	Consulta ou tabela a anexar
+query.field.formula	Fórmula (ex.: [Qtd] * [Preço])
+query.field.output	Então
+query.field.comparison2	Segunda condição
+query.field.value2	Segundo valor
+query.field.output2	Segundo então
+query.field.otherwise	Caso contrário
+query.field.start	Início
+query.field.step	Etapa
+query.field.logic	Como as duas condições se combinam
+query.field.when	Período
+query.field.unit	Unidade
+query.field.function	Função
+query.field.offset	Linhas a manter no início
+query.field.skip	Linhas a remover (repetido)
+query.field.take	Linhas a manter (repetido)
+query.field.first-row	Primeira linha (1 é a do topo)
+query.field.parameter-name	Nome do parâmetro
+query.field.parameter-value	Valor atual
+query.parquet-pick-files	Selecione todos os arquivos Parquet desta consulta
+query.parquet-file-count	{count} arquivos Parquet selecionados
+query.parquet-columns	Selecionar Colunas Parquet
+query.parquet-unsupported	Não suportado
+query.parquet-select-column	Selecione pelo menos uma coluna suportada.
+query.type.any	Qualquer
+query.type.text	Texto
+query.type.whole	Número inteiro
+query.type.decimal	Número decimal
+query.type.date	Data
+query.type.datetime	Data/Hora
+query.type.time	Hora
+query.type.logical	Verdadeiro/Falso
+query.type.currency	Número decimal fixo (moeda)
+query.type.percentage	Porcentagem
+query.type.int32	Número inteiro (32 bits)
+query.type.datetimezone	Data/hora/fuso horário
+query.type.duration	Duração
+query.culture.invariant	Padrão
+query.culture.en-us	Inglês (Estados Unidos)
+query.culture.ja-jp	Japonês (Japão)
+query.culture.de-de	Alemão (Alemanha)
+query.culture.fr-fr	Francês (França)
+query.cmp.equals	é igual a
+query.cmp.not-equals	não é igual a
+query.cmp.greater	é maior que
+query.cmp.greater-or-equal	é maior ou igual a
+query.cmp.less	é menor que
+query.cmp.less-or-equal	é menor ou igual a
+query.cmp.contains	contém
+query.cmp.does-not-contain	não contém
+query.cmp.begins-with	começa com
+query.cmp.ends-with	termina com
+query.cmp.is-null	é nulo
+query.cmp.is-not-null	não é nulo
+query.cmp.does-not-begin-with	não começa com
+query.cmp.does-not-end-with	não termina com
+query.logic.and	e
+query.logic.or	ou
+query.when.previous	anterior
+query.when.current	atual (esta)
+query.when.next	seguinte
+query.when.year-to-date	ano até a data
+query.unit.day	dia(s)
+query.unit.week	semana(s)
+query.unit.month	mês(es)
+query.unit.quarter	trimestre(s)
+query.unit.year	ano(s)
+query.split.positions	Posições (a partir de 0, separadas por vírgula)
+query.fn.trim	Remover Espaços
+query.fn.upper	Maiúsculas
+query.fn.lower	Minúsculas
+query.fn.proper	Maiúscula em Cada Palavra
+query.fn.clean	Remover Caracteres de Controle
+query.fn.length	Comprimento
+query.fn.round	Arredondar (valor: casas decimais)
+query.fn.round-up	Arredondar para Cima
+query.fn.round-down	Arredondar para Baixo
+query.fn.abs	Valor Absoluto
+query.fn.sqrt	Raiz Quadrada
+query.fn.year	Ano
+query.fn.month	Mês
+query.fn.day	Dia
+query.fn.prefix	Adicionar Prefixo (valor: texto)
+query.fn.suffix	Adicionar Sufixo (valor: texto)
+query.agg.sum	Soma
+query.agg.average	Média
+query.agg.min	Mínimo
+query.agg.max	Máximo
+query.agg.count	Contar linhas
+query.agg.distinct	Contar valores distintos
+query.agg.median	Mediana
+query.agg.first	Não agregar (primeiro valor)
+query.join.left	Externa à esquerda
+query.join.right	Externa à direita
+query.join.full	Externa completa
+query.join.inner	Interna (somente linhas correspondentes)
+query.join.left-anti	Antijunção à esquerda (linhas só na primeira)
+query.join.right-anti	Antijunção à direita (linhas só na segunda)
+query.order.ascending	Crescente
+query.order.descending	Decrescente
+query.split.delimiter	Delimitador
+query.split.length	Número de caracteres
+cells.insert-title	Inserir
+cells.delete-title	Excluir
+cells.insert-menu	Inserir…
+cells.delete-menu	Excluir…
+xlsx.forecast.alpha	Alfa
+xlsx.forecast.beta	Beta
+xlsx.forecast.gamma	Gama
+xlsx.forecast.mase	MASE
+xlsx.forecast.smape	SMAPE
+xlsx.forecast.mae	MAE
+xlsx.forecast.rmse	RMSE
+import-text.fixed-on	Largura fixa: ativada
+import-text.fixed-off	Largura fixa: desativada
+import-text.breaks	Posições de quebra (caracteres a partir do início, separados por vírgula; vazio para automático)
+import-text.to-this-sheet	Carregar em: esta planilha
+import-text.to-new-sheet	Carregar em: uma nova planilha
+xlsx.export-xls	Pasta de Trabalho do Excel 97-2003 (.xls, Pasta de Trabalho Inteira)
+xls.left-out	Salvo. O formato antigo (.xls) não comporta estes itens, por isso foram omitidos: {items}
+xls.item.drawings	{n} imagens, gráficos ou formas
+xls.item.other	{n} notas, formatações condicionais, validações ou tabelas
+xls.item.formulas	{n} fórmulas salvas como seus valores
+xls.item.cells	{n} células além dos limites de linhas e colunas
+xls.separator	;
+xlsx.timeline.all-periods	Todos os Períodos
+xlsx.timeline.level.years	Anos
+xlsx.timeline.level.quarters	Trimestres
+xlsx.timeline.level.months	Meses
+xlsx.timeline.level.days	Dias
+xlsx.timeline.year	{y}
+xlsx.timeline.quarter	T{n}
+xlsx.timeline.month	{n}
+xlsx.timeline.year-quarter	{y} T{n}
+xlsx.timeline.year-month	{y}/{n}
+xlsx.timeline.date	{y}/{m}/{d}
+xlsx.timeline.range	{a} - {b}
+xlsx.insert-timeline	Linha do Tempo…
+xlsx.timeline-insert.title	Inserir Linhas do Tempo
+xlsx.timeline-insert.select-pivot	Selecione primeiro uma célula de uma tabela dinâmica ou tabela.
+xlsx.timeline-insert.choose	Marque pelo menos um campo.
+xlsx.timeline-insert.choose-fields	Campos para criar linhas do tempo
+xlsx.timeline-insert.cache-prefix	Linha do tempo_
+xlsx.pivot-insert-timeline	Inserir Linha do Tempo…
+xlsx.get-data	Obter Dados
+xlsx.insert-cell-checkbox	Caixa de Seleção
+xlsx.insert-control	Inserir Controle de Formulário
+xlsx.insert-control.button	Botão
+xlsx.insert-control.checkbox	Controle de Caixa de Seleção
+xlsx.insert-control.radio	Botão de Opção
+xlsx.insert-control.dropdown	Caixa de Combinação
+xlsx.insert-control.list	Caixa de Listagem
+xlsx.insert-control.spin	Botão de Rotação
+xlsx.insert-control.scroll	Barra de Rolagem
+xlsx.insert-control.groupbox	Caixa de Grupo
+xlsx.insert-control.label	Rótulo
+xlsx.control-properties	Formatar Controle…
+xlsx.control-properties.title	Formatar Controle
+xlsx.control-properties.select	Selecione primeiro um controle de formulário.
+xlsx.control-properties.text	Texto da legenda
+xlsx.control-properties.link	Vínculo de célula
+xlsx.control-properties.range	Intervalo de entrada
+xlsx.control-properties.min	Valor mínimo
+xlsx.control-properties.max	Valor máximo
+xlsx.control-properties.step	Alteração incremental
+xlsx.control-properties.page	Alteração de página
+xlsx.control-properties.three-d	Sombreamento 3D
+xlsx.control-properties.font	Família da fonte
+xlsx.control-properties.font-size	Tamanho da fonte
+xlsx.control-properties.text-color	Cor do texto
+xlsx.design-mode	Modo de Design
+xlsx.design-mode.enabled	Modo de Design: Ativado
+xlsx.design-mode.disabled	Modo de Design: Desativado
+xlsx.view-code	Exibir Código
+xlsx.view-code.no-code	Não há código de macro VBA associado a esta planilha.
+xlsx.view-code.control-info	Controle: {name} ({kind})
+xlsx.new-table-style	Novo Estilo de Tabela…
+xlsx.new-table-style.title	Novo Estilo de Tabela
+xlsx.new-table-style.select-table	Selecione primeiro uma célula de uma tabela.
+xlsx.new-table-style.name	Nome do estilo de tabela
+xlsx.xml-source	Origem XML…
+xlsx.xml-source.title	Origem XML
+xlsx.xml-source.maps-in-workbook	Mapas XML nesta pasta de trabalho
+xlsx.xml-source.no-maps	Não há mapas XML nesta pasta de trabalho.
+xlsx.xml-map-properties	Propriedades do Mapa XML…
+xlsx.xml-map-properties.title	Propriedades do Mapa XML
+xlsx.xml-map-properties.name	Nome
+xlsx.xml-map-properties.name-required	Digite um nome.
+xlsx.xml-map-properties.root-element	Elemento raiz
+xlsx.xml-map-properties.schema	Esquema
+xlsx.xml-map-properties.validate	Validar os dados com o esquema ao exportar
+xlsx.xml-map-properties.overwrite	Substituir os dados existentes pelos novos
+xlsx.3d-model	Modelo 3D…
+xlsx.chart-ex.totals	Definir como total (cascata)
+xlsx.chart-ex.bins	Intervalos (histograma)
+xlsx.chart-ex.bin-width	Largura do intervalo
+xlsx.chart-ex.bin-count	Número de intervalos
+xlsx.chart-ex.underflow	Intervalo inferior (valores menores ou iguais a)
+xlsx.chart-ex.overflow	Intervalo superior (valores maiores que)
+xlsx.chart-ex.closed-right	Incluir a extremidade direita de cada intervalo
+xlsx.chart-ex.apply	Aplicar Intervalos
+xlsx.chart-ex.bins-hint	Deixe a largura e o número em branco para intervalos automáticos.
+xlsx.chart-ex.box-whisker	Configurações de Caixa e Bigode
+xlsx.chart-ex.box-mean-marker	Mostrar marcadores de média
+xlsx.chart-ex.box-mean-line	Mostrar linhas de média
+xlsx.chart-ex.box-outliers	Mostrar pontos discrepantes
+xlsx.chart-ex.box-inclusive	Mediana inclusiva nos quartis
+xlsx.chart-ex.treemap	Configurações do Mapa de Árvore
+xlsx.chart-ex.treemap-overlapping	Rótulos de categoria pai sobrepostos
+xlsx.chart-ex.funnel	Configurações do Funil
+xlsx.chart-ex.pareto	Configurações de Pareto
+xlsx.chart-ex.gap-width	Largura do Espaçamento
+xlsx.chart-ex.apply-gap	Aplicar Largura do Espaçamento
+xlsx.image.curl-missing	O curl não foi encontrado.
+xlsx.paste-picture	Imagem
+xlsx.paste-linked-picture	Imagem Vinculada
+xlsx.camera-tool	Câmera
+xlsx.pasted-linked-picture	Imagem vinculada colada
+xlsx.pasted-picture	Imagem colada
+xlsx.external.change-source	Alterar Origem…
+xlsx.external.source-changed	A origem do vínculo foi alterada para "{name}".
+xlsx.external.add-link	Adicionar Vínculo a Pasta de Trabalho Externa…
+xlsx.external.link-added	Vínculo com "{name}" adicionado.
+xlsx.fill-menu	Preencher
+xlsx.fill-up	Preencher para Cima
+xlsx.fill-left	Preencher para a Esquerda
+xlsx.clear-menu	Limpar
+xlsx.clear-formats	Limpar Formatos
+xlsx.clear-contents	Limpar Conteúdo
+xlsx.clear-hyperlinks	Limpar Hiperlinks
+xlsx.comma-style	Estilo Vírgula
+xlsx.reapply-filter	Reaplicar
+xlsx.sparkline-points	Mostrar Pontos
+xlsx.sparkline-high-point	Ponto Alto
+xlsx.sparkline-low-point	Ponto Baixo
+xlsx.sparkline-negative-points	Pontos Negativos
+xlsx.sparkline-first-point	Primeiro Ponto
+xlsx.sparkline-last-point	Último Ponto
+xlsx.sparkline-markers	Marcadores
+xlsx.previous-comment	Comentário/Nota Anterior
+xlsx.next-comment	Próximo Comentário/Nota
+xlsx.show-all-notes	Mostrar Todas as Notas
+xlsx.page-orientation	Orientação
+xlsx.orientation-portrait	Retrato
+xlsx.orientation-landscape	Paisagem
+xlsx.paper-size	Tamanho do Papel
+page.paper-letter	Carta (8,5 x 11 pol)
+xlsx.print-titles	Títulos de Impressão…
+xlsx.print-titles-dialog	Configurar Página (Títulos de Impressão)…
+xlsx.print-titles-set-rows	Definir Linhas Selecionadas como Linhas de Título
+xlsx.print-titles-clear	Limpar Títulos de Impressão
+xlsx.insert-function	Inserir Função
+xlsx.recent-functions	Usadas Recentemente
+xlsx.financial-functions	Financeiras
+xlsx.text-functions	Texto
+xlsx.lookup-functions	Pesquisa e Referência
+xlsx.math-functions	Matemática e Trigonometria
+xlsx.other-functions	Mais Funções
+xlsx.use-in-formula	Usar na Fórmula
+xlsx.use-in-formula-paste	Colar Nomes…
+xlsx.create-from-selection	Criar a Partir da Seleção…
+xlsx.create-names-top-row	Linha superior
+xlsx.create-names-left-col	Coluna esquerda
+xlsx.create-names-both	Linha superior e coluna esquerda
+xlsx.fn.sum	SUM (Soma)
+xlsx.fn.average	AVERAGE (Média)
+xlsx.fn.if	IF (Condição)
+xlsx.fn.count	COUNT (Contagem de Números)
+xlsx.fn.max	MAX (Máximo)
+xlsx.fn.min	MIN (Mínimo)
+xlsx.fn.vlookup	VLOOKUP (Pesquisa Vertical)
+xlsx.fn.xlookup	XLOOKUP (Pesquisa em Matriz)
+xlsx.fn.pmt	PMT (Pagamento)
+xlsx.fn.fv	FV (Valor Futuro)
+xlsx.fn.pv	PV (Valor Presente)
+xlsx.fn.npv	NPV (Valor Presente Líquido)
+xlsx.fn.irr	IRR (Taxa Interna de Retorno)
+xlsx.fn.rate	RATE (Taxa de Juros)
+xlsx.fn.nper	NPER (Número de Períodos)
+xlsx.fn.concat	CONCAT (Concatenar)
+xlsx.fn.text	TEXT (Formatar Texto)
+xlsx.fn.left	LEFT (Caracteres à Esquerda)
+xlsx.fn.right	RIGHT (Caracteres à Direita)
+xlsx.fn.mid	MID (Caracteres do Meio)
+xlsx.fn.len	LEN (Contagem de Caracteres)
+xlsx.fn.trim	TRIM (Remover Espaços)
+xlsx.fn.substitute	SUBSTITUTE (Substituir Texto)
+xlsx.fn.hlookup	HLOOKUP (Pesquisa Horizontal)
+xlsx.fn.index	INDEX (Valor de Índice)
+xlsx.fn.match	MATCH (Posição de Correspondência)
+xlsx.fn.xmatch	XMATCH (Correspondência em Matriz)
+xlsx.fn.filter	FILTER (Filtrar Matriz)
+xlsx.fn.unique	UNIQUE (Valores Exclusivos)
+xlsx.fn.sort	SORT (Classificar Matriz)
+xlsx.fn.sumif	SUMIF (Soma Condicional)
+xlsx.fn.sumifs	SUMIFS (Soma com Várias Condições)
+xlsx.fn.round	ROUND (Arredondar)
+xlsx.fn.roundup	ROUNDUP (Arredondar para Cima)
+xlsx.fn.rounddown	ROUNDDOWN (Arredondar para Baixo)
+xlsx.fn.abs	ABS (Valor Absoluto)
+xlsx.fn.product	PRODUCT (Produto)
+xlsx.fn.mod	MOD (Módulo)
+xlsx.fn.today	TODAY (Data Atual)
+xlsx.fn.now	NOW (Data e Hora Atuais)
+xlsx.fn.date	DATE (Data)
+xlsx.fn.year	YEAR (Ano)
+xlsx.fn.month	MONTH (Mês)
+xlsx.fn.day	DAY (Dia)
+xlsx.fn.weekday	WEEKDAY (Dia da Semana)
+xlsx.fn.edate	EDATE (Meses Depois)
+xlsx.fn.eomonth	EOMONTH (Fim do Mês)
+xlsx.fn.networkdays	NETWORKDAYS (Dias Úteis)
+xlsx.fn.datedif	DATEDIF (Intervalo)
+xlsx.fn.countif	COUNTIF (Contagem Condicional)
+xlsx.fn.countifs	COUNTIFS (Contagem com Várias Condições)
+xlsx.fn.averageif	AVERAGEIF (Média Condicional)
+xlsx.fn.median	MEDIAN (Mediana)
+xlsx.fn.stdev-s	STDEV.S (Desvio Padrão da Amostra)
+xlsx.fn.isblank	ISBLANK (É Vazio)
+xlsx.fn.iserror	ISERROR (É Erro)
+xlsx.theme-fonts	Fontes do Tema
+xlsx.theme-fonts.customize	Personalizar Fontes…
+xlsx.theme-font.office	Office (Calibri / Yu Gothic)
+xlsx.theme-font.aptos	Aptos (Aptos / BIZ UDPGothic)
+xlsx.theme-font.arial	Arial
+xlsx.theme-font.century-gothic	Century Gothic
+xlsx.theme-font.meiryo	Meiryo
+xlsx.theme-font.yu-gothic	Yu Gothic
+xlsx.theme-fonts-applied	Fontes do tema atualizadas
+xlsx.theme-effects	Efeitos do Tema
+xlsx.theme-effects.office	Office
+xlsx.theme-effects.subtle	Sutil
+xlsx.theme-effects.moderate	Moderado
+xlsx.theme-effects.intense	Intenso
+xlsx.theme-effect.office	Office
+xlsx.theme-effect.subtle	Sutil
+xlsx.theme-effect.moderate	Moderado
+xlsx.theme-effect.intense	Intenso
+xlsx.theme-effect-applied	Efeito do tema alterado para {name}
+xlsx.pivot-change-data-source	Alterar Origem dos Dados…
+xlsx.pivot-source-range	Tabela/Intervalo
+xlsx.pivot-source-changed	Origem dos dados da Tabela Dinâmica alterada
+xlsx.pivot-drill-buttons	Botões +/-
+xlsx.pivot-drill-buttons-shown	Botões +/- da Tabela Dinâmica exibidos
+xlsx.pivot-drill-buttons-hidden	Botões +/- da Tabela Dinâmica ocultos
+xlsx.recommended-charts	Gráficos Recomendados
+xlsx.recommended-chart-inserted	Gráfico recomendado inserido
+xlsx.thesaurus	Dicionário de Sinônimos
+xlsx.thesaurus.select-word	Selecione uma célula que contenha uma palavra
+xlsx.thesaurus.lookup	Pesquisando sinônimos de "{word}"
+xlsx.chart-quick-layout	Layout Rápido
+xlsx.chart-quick-layout-1	Layout 1
+xlsx.chart-quick-layout-2	Layout 2
+xlsx.chart-quick-layout-3	Layout 3
+xlsx.chart-quick-layout-4	Layout 4
+xlsx.chart-quick-layout-5	Layout 5
+xlsx.chart-quick-layout-6	Layout 6
+xlsx.chart-quick-layout-7	Layout 7
+xlsx.chart-quick-layout-8	Layout 8
+xlsx.chart-quick-layout-9	Layout 9
+xlsx.chart-quick-layout-10	Layout 10
+xlsx.picture.compress	Compactar Imagens
+xlsx.picture.compress.print	Impressão (220 ppi)
+xlsx.picture.compress.web	Web (150 ppi)
+xlsx.picture.compress.email	E-mail (96 ppi)
+xlsx.picture.compress.delete-crop	Excluir Áreas Cortadas e Compactar
+_xlsx.row-height	Altura da Linha…
+_xlsx.row-height-pt	Altura da Linha
+_xlsx.column-width	Largura da Coluna…
+_xlsx.column-width-chars	Largura da Coluna (caracteres)
+_xlsx.presets	Predefinições
+_xlsx.apply	Aplicar
+_xlsx.applied	Aplicado
+_xlsx.enter-a-valid-number	Digite um número válido
+_xlsx.banded-rows-enabled	Linhas alternadas ativadas
+_xlsx.banded-rows-disabled	Linhas alternadas desativadas
+_xlsx.banded-columns-enabled	Colunas alternadas ativadas
+_xlsx.banded-columns-disabled	Colunas alternadas desativadas
+_xlsx.pivot-layout-updated	Layout do relatório atualizado
+_xlsx.pivot-compact-layout	Mostrar em Formato Compacto
+_xlsx.pivot-outline-layout	Mostrar em Formato de Estrutura de Tópicos
+_xlsx.pivot-tabular-layout	Mostrar em Formato Tabular
+_xlsx.table-resize	Redimensionar Tabela…
+_xlsx.table-resized	Tabela redimensionada
+xlsx.pivot-clear	Limpar
+xlsx.pivot-clear-all	Limpar Tudo
+xlsx.pivot-clear-filters	Limpar Filtros
+xlsx.pivot-select	Selecionar
+xlsx.pivot-select-entire-table	Tabela Dinâmica Inteira
+xlsx.pivot-select-values	Valores
+xlsx.pivot-select-labels	Rótulos
+xlsx.pivot-blank-rows	Linhas em Branco
+xlsx.pivot-insert-blank-line	Inserir Linha em Branco Após Cada Item
+xlsx.pivot-remove-blank-line	Remover Linha em Branco Após Cada Item
+xlsx.pivot-move	Mover Tabela Dinâmica…
+xlsx.pivot-cleared	Tabela Dinâmica limpa
+xlsx.pivot-filters-cleared	Filtros da Tabela Dinâmica limpos
+xlsx.recommended-pivots	Tabelas Dinâmicas Recomendadas
+xlsx.recommended-pivot-inserted	Tabela Dinâmica recomendada inserida
+xlsx.pivot-styles	Estilos de Tabela Dinâmica
+xlsx.pivot-style-applied	Estilo de Tabela Dinâmica aplicado
+xlsx.pivot-style.none	(Nenhum)
+xlsx.recommended-pivot-tables	Tabelas Dinâmicas Recomendadas
+xlsx.pivot-row-headers	Cabeçalhos de Linha
+xlsx.pivot-col-headers	Cabeçalhos de Coluna
+_xlsx.pivot-fields-cleared	Campos da Tabela Dinâmica limpos
+_xlsx.pivot-table-selected	Tabela Dinâmica selecionada
+_xlsx.pivot-table-moved	Tabela Dinâmica movida
+_xlsx.blank-rows-inserted	Linha em branco inserida após cada item
+_xlsx.blank-rows-removed	Linha em branco removida após cada item
+_xlsx.row-headers-enabled	Cabeçalhos de linha ativados
+_xlsx.row-headers-disabled	Cabeçalhos de linha desativados
+_xlsx.col-headers-enabled	Cabeçalhos de coluna ativados
+_xlsx.col-headers-disabled	Cabeçalhos de coluna desativados
+_xlsx.pivot-style-applied	Estilo de Tabela Dinâmica "{style}" aplicado
+_xlsx.cannot-use-on-multiple-selections	Este comando não pode ser usado em várias seleções
+xlsx.match-entire-cell	Corresponder ao conteúdo inteiro da célula
+xlsx.find-all	Localizar Tudo
+_xlsx.find-matches-count	{n} célula(s) encontrada(s)
+xlsx.find-results	Resultados da Pesquisa
+xlsx.comment-new	Novo Comentário
+xlsx.comment-reply	Responder ao Comentário…
+xlsx.table-insert-row-above	Inserir Linhas da Tabela Acima
+xlsx.table-insert-row-below	Inserir Linhas da Tabela Abaixo
+xlsx.table-insert-col-left	Inserir Colunas da Tabela à Esquerda
+xlsx.table-insert-col-right	Inserir Colunas da Tabela à Direita
+xlsx.table-delete-row	Excluir Linhas da Tabela
+xlsx.table-delete-col	Excluir Colunas da Tabela
+_xlsx.cf-top	Superiores
+_xlsx.cf-bottom	Inferiores
+_xlsx.cf-items	Itens
+_xlsx.cf-percent	% do intervalo selecionado
+_xlsx.repeat-item-labels	Repetir rótulos de item
+xlsx.slicer-settings.name	Nome
+xlsx.slicer-settings.name-in-use	Este nome já está em uso.
+xlsx.slicer-settings.style	Estilo
+_xlsx.auto-fill	Preenchimento Automático
+xlsx.sparkline-show-axis	Mostrar Eixo
+xlsx.sparkline-right-to-left	Plotar Dados da Direita para a Esquerda
+xlsx.sparkline-min-individual	Valor Mínimo: Automático para Cada Minigráfico
+xlsx.sparkline-min-group	Valor Mínimo: Igual para Todos os Minigráficos
+xlsx.sparkline-min-custom	Valor Mínimo: Valor Personalizado…
+xlsx.sparkline-max-individual	Valor Máximo: Automático para Cada Minigráfico
+xlsx.sparkline-max-group	Valor Máximo: Igual para Todos os Minigráficos
+xlsx.sparkline-max-custom	Valor Máximo: Valor Personalizado…
+_xlsx.vertical-axis-min	Mínimo do Eixo Vertical
+_xlsx.vertical-axis-max	Máximo do Eixo Vertical
+_xlsx.automatic-for-each	Automático
+_xlsx.same-for-all	Igual para Todos
+_xlsx.custom-value	Personalizado
+xlsx.sparkline-marker-colors	Cor do Marcador
+xlsx.sparkline-weight	Espessura
+xlsx.sparkline-empty-cells	Células Vazias
+xlsx.find-and-select	Localizar e Selecionar
+xlsx.select-formulas	Fórmulas
+xlsx.select-notes	Notas
+xlsx.select-conditional-formats	Formatação Condicional
+xlsx.select-constants	Constantes
+xlsx.select-data-validation	Validação de Dados
+xlsx.select-objects	Selecionar Objetos
+xlsx.format-as-table	Formatar como Tabela
+xlsx.format-as-table.light-1	Clara 1
+xlsx.format-as-table.light-9	Clara 9
+xlsx.format-as-table.medium-2	Média 2
+xlsx.format-as-table.medium-4	Média 4
+xlsx.format-as-table.medium-9	Média 9
+xlsx.format-as-table.dark-1	Escura 1
+xlsx.format-as-table.dark-2	Escura 2
+xlsx.scale-to-fit	Dimensionar para Caber
+xlsx.scale-width-auto	Largura: Automática
+xlsx.scale-width-1	Largura: 1 Página
+xlsx.scale-width-2	Largura: 2 Páginas
+xlsx.scale-height-auto	Altura: Automática
+xlsx.scale-height-1	Altura: 1 Página
+xlsx.scale-height-2	Altura: 2 Páginas
+xlsx.print-scale-100	Escala: 100%
+xlsx.print-scale-80	Escala: 80%
+xlsx.scale-50	Escala: 50%
+xlsx.timeline.show-header	Cabeçalho
+xlsx.timeline.show-selection-label	Rótulo da Seleção
+xlsx.timeline.show-time-level	Nível de Tempo
+xlsx.timeline.show-scroll-bar	Barra de Rolagem
+xlsx.table-select	Selecionar
+xlsx.table-select-all	Tabela Inteira
+xlsx.table-select-data	Dados da Tabela
+xlsx.table-select-col	Coluna da Tabela
+xlsx.table-select-col-data	Dados da Coluna da Tabela
+xlsx.table-select-row	Linha da Tabela
+_xlsx.table-selected	Tabela selecionada
+xlsx.report-connections	Conexões do Relatório
+xlsx.names.scope	Escopo
+xlsx.names.scope.workbook	Pasta de Trabalho
+xlsx.names.scope.sheet	Planilha Atual
+xlsx.move-sheet-first	Mover para o Início
+xlsx.move-sheet-last	Mover para o Fim
+xlsx.move-copy-sheet	Mover ou Copiar
+xlsx.sheet-transfer.title	Mover ou Copiar Planilha
+xlsx.sheet-transfer.book	Para a pasta de trabalho
+xlsx.sheet-transfer.before	Antes da planilha
+xlsx.sheet-transfer.to-end	(mover para o fim)
+xlsx.sheet-transfer.copy	Criar uma cópia
+xlsx.sheet-transfer.this-book	{name} (esta pasta de trabalho)
+xlsx.sheet-transfer.closed	A pasta de trabalho de destino foi fechada.
+xlsx.sheet-transfer.last-sheet	Uma pasta de trabalho precisa manter pelo menos uma planilha, por isso esta não pode ser movida para outra pasta de trabalho. Crie uma cópia ou adicione uma planilha antes.
+xlsx.sheet-transfer.failed	Não foi possível mover ou copiar a planilha.
+xlsx.unhide-all-sheets	Reexibir Todas as Planilhas
+xlsx.status-bar-summary	Resumo na Barra de Status
+xlsx.status-summary-average	Média
+xlsx.status-summary-count	Contagem
+xlsx.status-summary-num-count	Contagem de Números
+xlsx.status-summary-min	Mínimo
+xlsx.status-summary-max	Máximo
+xlsx.status-summary-sum	Soma
+xlsx.cf.preset-red	Preenchimento Vermelho Claro com Texto Vermelho Escuro
+xlsx.cf.preset-yellow	Preenchimento Amarelo com Texto Amarelo Escuro
+xlsx.cf.preset-green	Preenchimento Verde com Texto Verde Escuro
+xlsx.cf.preset-red-text	Texto Vermelho
+xlsx.cf.filter-sheet	Esta Planilha
+xlsx.cf.filter-selection	Seleção Atual
+xlsx.validation.apply-same	Aplicar estas alterações a todas as outras células com as mesmas configurações
+xlsx.validation.select-same	Selecionar Células com a Mesma Validação
+xlsx.validation.select-all	Selecionar Todas as Células de Validação
+xlsx.validation.next-invalid	Próximo Dado Inválido
+xlsx.formula-auditing	Auditoria de Fórmulas
+xlsx.filter-by-selected-icon	Filtrar pelo Ícone da Célula Selecionada
+xlsx.sort-by-selected-color	Colocar a Cor da Célula Selecionada no Topo
+xlsx.sort-by-selected-font-color	Colocar a Cor da Fonte da Célula Selecionada no Topo
+xlsx.sort-by-selected-icon	Colocar o Ícone da Célula Selecionada no Topo
+xlsx.sort-copy-level	Copiar Nível
+xlsx.sort-icon-key	Ícone de Formatação Condicional: {set} ({id})
+xlsx.find-prev	Localizar Anterior
+xlsx.find-within-workbook	Pesquisar na Pasta de Trabalho
+xlsx.find-by-columns	Pesquisar por Colunas
+xlsx.find-include-comments	Incluir Notas e Comentários
+xlsx.link-display-text	Texto a exibir
+xlsx.link-tooltip	Dica de Tela
+xlsx.link-places-in-workbook	Colocar Neste Documento
+xlsx.select-blanks	Em Branco
+xlsx.select-visible-cells	Somente Células Visíveis
+xlsx.select-current-region	Região Atual
+xlsx.cell-select-special	Ir para Especial
+xlsx.use-selected-cell	Usar a Célula Selecionada
+xlsx.subtotal-select-all	Selecionar Tudo
+xlsx.subtotal-unselect-all	Limpar Tudo
+xlsx.subtotal-use-selection	Usar Seleção
+xlsx.data-tools	Ferramentas de Dados
+xlsx.what-if-analysis	Análise de Hipóteses
+xlsx.consolidate-add-selection	Adicionar Seleção
+xlsx.consolidate-clear-all	Limpar Tudo
+xlsx.scenario-duplicate	Duplicar
+xlsx.solver.reset-all	Redefinir Tudo
+xlsx.pivot.sum-of	Soma de {name}
+xlsx.pivot.count-of	Contagem de {name}
+xlsx.size.preset-default-row	18,75 pt (Padrão)
+xlsx.size.preset-chars	{n} caracteres
+xlsx.size.preset-default-column	8,43 caracteres (Padrão)
+_xlsx.data-validation	Validação de Dados
+_xlsx.clear-all	Limpar Tudo
+_xlsx.remove-duplicates	Remover Duplicatas
+xlsx.shape-panel.fill-color	Cor de preenchimento
+xlsx.shape-panel.outline-color	Cor do contorno
+xlsx.shape-panel.outline-width	Espessura do contorno
+xlsx.shape-panel.text-size	Tamanho do texto
+xlsx.shape-panel.title	Formatar Forma
+xlsx.paste-options-button	Opções de Colagem
+xlsx.qa.button	Análise Rápida
+xlsx.qa.formatting	Formatação
+xlsx.qa.charts	Gráficos
+xlsx.qa.totals	Totais
+xlsx.qa.tables	Tabelas
+xlsx.qa.sparklines	Minigráficos
+xlsx.fndesc.sum	Soma os números
+xlsx.fndesc.average	Calcula a média dos números
+xlsx.fndesc.count	Conta as células que contêm números
+xlsx.fndesc.counta	Conta as células que não estão vazias
+xlsx.fndesc.max	Encontra o maior número
+xlsx.fndesc.min	Encontra o menor número
+xlsx.fndesc.ibis.fieldmatch	Compara dois valores como data, endereço, sexo, nome, leituras em kana, nome com leituras (name-with-kana), telefone, CEP (postal), e-mail, número de pessoa jurídica japonês (corporate-number), número individual japonês (mynumber), número da carteira de motorista japonesa (drivers-license) ou número do passaporte japonês ou MRZ de duas linhas (passport-jp). Retorna 2 para uma correspondência normalizada, 1 para uma possível correspondência, 0 para nenhuma correspondência, ou #N/A quando a comparação não está disponível. Para endereços e nomes, o quarto argumento pode especificar caracteres curinga extras.
+xlsx.fndesc.ibis.recordmatch	Combina as notas de correspondência dos campos. Um único intervalo retorna um resultado por linha. Retorna 0 se algum campo divergir, 2 se todos concordarem, 1 se for necessário revisar, ou #N/A se nenhum campo pôde ser comparado.
+xlsx.fndesc.if	Dá um valor ou outro, conforme uma condição seja verdadeira
+xlsx.fndesc.iferror	Dá outro valor somente quando uma fórmula termina em erro
+xlsx.fndesc.ifs	Testa várias condições em sequência e dá o valor da primeira que for verdadeira
+xlsx.fndesc.and	Verifica se todas as condições são verdadeiras
+xlsx.fndesc.or	Verifica se pelo menos uma condição é verdadeira
+xlsx.fndesc.not	Transforma verdadeiro em falso e falso em verdadeiro
+xlsx.fndesc.vlookup	Procura um valor na coluna da esquerda de uma tabela e dá o valor de outra coluna dessa linha
+xlsx.fndesc.xlookup	Procura um valor em um intervalo e dá o valor correspondente de outro intervalo
+xlsx.fndesc.hlookup	Procura um valor na linha superior de uma tabela e dá o valor de outra linha dessa coluna
+xlsx.fndesc.index	Dá o valor de uma linha e uma coluna indicadas de um intervalo
+xlsx.fndesc.match	Dá a posição de um valor dentro de um intervalo
+xlsx.fndesc.countif	Conta as células que atendem a uma condição
+xlsx.fndesc.sumif	Soma somente as células que atendem a uma condição
+xlsx.fndesc.averageif	Calcula a média somente das células que atendem a uma condição
+xlsx.fndesc.countifs	Conta as células que atendem a todas as condições indicadas
+xlsx.fndesc.sumifs	Soma somente as células que atendem a todas as condições indicadas
+xlsx.fndesc.round	Arredonda um número para um número de casas decimais indicado
+xlsx.fndesc.roundup	Arredonda um número para cima com um número de casas decimais indicado
+xlsx.fndesc.rounddown	Arredonda um número para baixo com um número de casas decimais indicado
+xlsx.fndesc.int	Remove as casas decimais, deixando um número inteiro
+xlsx.fndesc.abs	Dá o tamanho de um número sem o sinal
+xlsx.fndesc.mod	Dá o resto de uma divisão
+xlsx.fndesc.power	Eleva um número a uma potência
+xlsx.fndesc.sqrt	Dá a raiz quadrada de um número
+xlsx.fndesc.concat	Une o texto de várias cadeias ou intervalos
+xlsx.fndesc.textjoin	Une vários textos com um separador entre eles
+xlsx.fndesc.left	Pega um número de caracteres do início do texto
+xlsx.fndesc.right	Pega um número de caracteres do fim do texto
+xlsx.fndesc.mid	Pega um número de caracteres do meio do texto
+xlsx.fndesc.len	Dá o comprimento de um texto
+xlsx.fndesc.trim	Remove os espaços extras do texto
+xlsx.fndesc.upper	Transforma as letras em maiúsculas
+xlsx.fndesc.lower	Transforma as letras em minúsculas
+xlsx.fndesc.text	Transforma um número em texto em um formato de número indicado
+xlsx.fndesc.value	Transforma um texto que parece um número em número
+xlsx.fndesc.today	Dá a data de hoje
+xlsx.fndesc.now	Dá a data e a hora atuais
+xlsx.fndesc.date	Monta uma data a partir de um ano, um mês e um dia
+xlsx.fndesc.year	Extrai o ano de uma data
+xlsx.fndesc.month	Extrai o mês de uma data
+xlsx.fndesc.day	Extrai o dia de uma data
+xlsx.fndesc.filter	Extrai somente as linhas que atendem a uma condição
+xlsx.fndesc.sort	Dá um intervalo classificado
+xlsx.fndesc.unique	Dá a lista de valores sem repetições
+xlsx.function.title	Inserir Função
+xlsx.function.search	Pesquise pelo nome ou pelo que você quer fazer
+xlsx.function.pick	Escolha uma função
+xlsx.function.argument	Argumento {n}
+xlsx.function.optional	 (opcional)
+xlsx.function.add-argument	Adicionar Argumento
+xlsx.function.result	Resultado: {value}
+xlsx.function.ok	OK
+xlsx.word-count.selection	Seleção
+xlsx.word-count.sheet	Planilha inteira
+xlsx.word-count.cells	Células com dados
+xlsx.page-break-preview-page	Página {page}
+_xlsx.headings	Mostrar Títulos
+xlsx.delete-menu	Excluir Linhas, Colunas, Células
+xlsx.sheet-menu	Planilha
+xlsx.view-mode	Modo de Exibição
+xlsx.insert-cells-menu	Inserir Células
+xlsx.notes-comments-menu	Notas/Comentários
+xlsx.recommended-charts.empty	Não há dados numéricos na seleção; insere um gráfico com dados de exemplo.
+
+xlsx.range-field.pick	Selecione um intervalo na planilha
+chart.ui.add	Adicionar
+chart.ui.axes-legend	Eixos e legenda
+chart.ui.overall	Geral
+chart.ui.horizontal-axis	Eixo horizontal
+chart.ui.left-axis	Eixo esquerdo
+chart.ui.right-axis	Eixo direito
+chart.ui.edit-axis	Editar eixo
+chart.ui.data	Dados
+chart.ui.display	Exibir
+chart.ui.analysis	Análise
+chart.ui.name	Nome da série
+chart.ui.categories	Intervalo de categorias
+chart.ui.values	Intervalo de valores
+chart.ui.use-axis	Eixo
+chart.ui.marker-size	Tamanho do marcador
+chart.ui.order	Ordem
+chart.ui.period	Período
+chart.ui.error-value	Valor
+chart.ui.edit-series	Editar série
+chart.ui.invalid-series	Digite intervalos de planilha válidos, a espessura da linha e o tamanho do marcador.
+chart.ui.edit	Editar
+chart.ui.ok	OK
+chart.ui.type	Tipo de gráfico
+chart.ui.smooth	Linha suavizada
+chart.ui.kind-settings	Configurações específicas do gráfico
+chart.ui.visible-data	Dados exibidos
+chart.ui.template-placement	Modelos e posicionamento
+chart.ui.horizontal-categories	Categorias horizontais
+chart.ui.combination	Combinação
+chart.ui.left-short	E
+chart.ui.right-short	D
+chart.ui.type-unsupported	A conversão individual não é suportada
+chart.ui.type-family	Família de gráfico diferente
+chart.ui.type-three-d	Altere os tipos 3D de todo o gráfico
+chart.ui.type-round-mixed	Pizza e rosca não podem ser combinadas
+chart.ui.type-orientation	Direção de eixo diferente
+chart.ui.analysis-unsupported	Linhas de tendência e barras de erro não estão disponíveis para este tipo de gráfico.
+chart.ui.error-direction	Direção do erro
+chart.ui.left-value-axis	Eixo vertical esquerdo
+chart.ui.right-value-axis	Eixo vertical direito
+chart.ui.bottom-value-axis	Eixo horizontal inferior
+chart.ui.top-value-axis	Eixo horizontal superior
+chart.ui.vertical-categories	Eixo de categorias vertical
+chart.ui.vertical-categories-label	Categorias verticais
+chart.ui.horizontal-values	Valores horizontais
+chart.ui.horizontal-value-axis	Eixo de valores horizontal
+chart.ui.bottom-short	I
+chart.ui.top-short	S
+
+chart.ui.axes	Eixos
+chart.ui.show-title	Mostrar título do gráfico
+chart.ui.style-standard	Padrão
+chart.ui.style-simple	Simples
+chart.ui.style-framed	Com Moldura
+chart.ui.style-dark	Escuro
+chart.ui.style-custom	Personalizado
+
+xlsx.function.not-found	Nenhuma função encontrada
+
+xlsx.validation.tools	Verificar dados existentes
+
+xlsx.cf.rule	Regra
+xlsx.cf.other-rule	Outra regra
+xlsx.cf.manage-title	Regras de formatação condicional
+xlsx.cf.edit-title	Editar regra de formatação condicional
+
+
+xlsx.sort-level.edit	Editar condição de classificação
+
+xlsx.sort.has-header	Usar a primeira linha como cabeçalhos
+
+xlsx.sort-realtime	Atualizar em tempo real
+
+text-columns.quote-label	Qualificador de texto
+text-columns.column-label	Coluna {n}
+
+xlsx.sort.key.cell-color	Cor da célula
+xlsx.sort.key.font-color	Cor da fonte
+xlsx.sort.key.icon	Ícone
+
+xlsx.sparkline.low-point	Ponto baixo
+xlsx.watch.invalid-cell	Digite uma referência de célula válida.
+xlsx.shape-panel.height	Altura
+xlsx.shape-panel.width	Largura
+xlsx.shape-panel.rotation	Rotação
+xlsx.shape-panel.horizontal	Posição horizontal
+xlsx.shape-panel.vertical	Posição vertical
+chart.ui.first-cell-name	Usar a primeira célula como nome da série
+xlsx.infobar.final.title	Marcada como Final
+xlsx.infobar.final.message	Um autor marcou esta pasta de trabalho como final para desencorajar edições.
+xlsx.infobar.final.edit-anyway	Editar Mesmo Assim
+xlsx.infobar.legacy.title	[Modo de Compatibilidade] (Excel 97-2003)
+xlsx.infobar.legacy.message	Esta pasta de trabalho foi aberta no formato antigo (Modo de Compatibilidade). Converta para o formato atual para usar todos os recursos novos.
+xlsx.infobar.legacy.convert	Converter para o Formato Mais Recente
+xlsx.print-panel.title	Imprimir
+xlsx.print-panel.note	Neste ambiente, Imprimir cria um PDF e o abre no aplicativo padrão. Imprima-o a partir desse aplicativo.
+xlsx.paste-names.title	Conflito de Nomes
+xlsx.paste-names.title-duplicate	Nome Duplicado
+xlsx.paste-names.exists	O nome '{name}' já existe. Para usar esse nome, clique em Sim. Para renomear '{name}' nesta colagem, clique em Não e digite um novo nome.
+xlsx.paste-names.duplicate	O mesmo nome já existe na planilha de destino.
+xlsx.paste-names.new-name	Novo nome
+xlsx.paste-names.invalid	Este nome não pode ser usado. Digite um nome que não esteja em uso.
+xlsx.paste-names.yes-to-all	Sim para Todos
+xlsx.print-panel.scale-100	100%
+xlsx.status.mode-enter	Digitar
+xlsx.status.mode-edit	Editar
+xlsx.names.title	Gerenciador de Nomes
+xlsx.names.search.placeholder	Pesquisar nomes e referências
+xlsx.names.filter.button	Filtrar
+xlsx.names.filter.scope-all	Escopo: Todos
+xlsx.names.filter.scope-book	Escopo: Pasta de Trabalho
+xlsx.names.filter.scope-sheet	Escopo: Planilha {sheet}
+xlsx.names.filter.kind-range	Tipo: Intervalo
+xlsx.names.filter.kind-constant	Tipo: Constante
+xlsx.names.filter.kind-formula	Tipo: Fórmula
+xlsx.names.filter.kind-lambda	Tipo: LAMBDA
+xlsx.names.filter.errors-only	Somente nomes com erros
+xlsx.names.filter.hide-helpers	Ocultar nomes auxiliares (que começam com _ ou ¥)
+xlsx.names.filter.clear	Limpar filtros
+xlsx.names.count	{total} nomes
+xlsx.names.count-filtered	Exibindo {shown} de {total}
+xlsx.names.col.name	Nome
+xlsx.names.col.value	Valor
+xlsx.names.col.ref	Refere-se a
+xlsx.names.col.scope	Escopo
+xlsx.names.col.kind	Tipo
+xlsx.names.kind.error	Erro: referência inválida
+xlsx.names.value.function	(função)
+xlsx.names.empty.none	Ainda não há nomes
+xlsx.names.empty.nomatch	Nenhum nome corresponde
+xlsx.names.scope.book	Pasta de Trabalho
+xlsx.names.dialog.title-new	Novo nome
+xlsx.names.dialog.title-edit	Editar nome
+xlsx.names.dialog.name	Nome
+xlsx.names.dialog.scope	Escopo
+xlsx.names.dialog.ref	Refere-se a
+xlsx.names.dialog.current-value	Valor atual
+xlsx.names.dialog.lambda-args	Parâmetros
+xlsx.names.dialog.arg-required	Obrigatório
+xlsx.names.dialog.arg-optional	Opcional
+xlsx.names.dialog.length	{n} caracteres
+xlsx.names.dialog.error-ref	A planilha ou a célula referenciada foi excluída. Escolha uma nova referência.
+xlsx.names.action.add	Adicionar
+xlsx.names.action.update	Atualizar
+xlsx.names.action.cancel	Cancelar
+xlsx.names.action.edit-row	Editar: {name}
+xlsx.names.action.delete-row	Excluir: {name}
+xlsx.names.action.more	Mais ações
+xlsx.names.menu.paste	Colar a lista na planilha ({n} nomes exibidos em {cell})
+xlsx.names.menu.copy	Copiar os nomes exibidos como TSV
+xlsx.names.menu.create-from-selection	Criar a partir da seleção (linha superior)
+xlsx.names.menu.create-left	Criar a partir da seleção (coluna esquerda)
+xlsx.names.menu.create-both	Criar a partir da seleção (linha superior e coluna esquerda)
+xlsx.names.menu.delete-errors	Excluir todos os nomes com erros ({n})
+xlsx.names.err.empty	Digite um nome
+xlsx.names.err.cell-ref	Um nome não pode parecer uma referência de célula
+xlsx.names.err.first-char	O primeiro caractere deve ser uma letra, _ ou ¥
+xlsx.names.err.chars	Não são permitidos espaços nem símbolos além de . e _
+xlsx.names.err.dupe-book	Já existe um nome com este nome na pasta de trabalho
+xlsx.names.err.dupe-sheet	Já existe um nome na planilha "{sheet}"
+xlsx.names.err.ref-empty	Digite uma referência ou uma fórmula
+xlsx.names.status.invalid-name	"{name}" não pode ser usado como nome
+xlsx.names.toast.added	Nome "{name}" adicionado
+xlsx.names.toast.updated	Nome "{name}" atualizado
+xlsx.names.toast.deleted	Nome "{name}" excluído (Desfazer o restaura)
+xlsx.names.toast.pasted	{n} nomes colados em {cell} (Desfazer os restaura)
+xlsx.names.toast.deleted-errors	{n} nomes com erros excluídos (Desfazer os restaura)
+xlsx.names.toast.copied	{n} nomes copiados
+xlsx.cf.fill-color	Cor de preenchimento
+xlsx.cf.text-color	Cor do texto
+xlsx.cf.stop-if-true	Parar se for verdadeiro
+xlsx.cf.no-rules	Não há regras
+xlsx.format-pane.tab-format	Formatar
+xlsx.format-pane.tab-border	Bordas
+xlsx.format-pane.tab-protection	Proteção
+xlsx.table-design.tab-design	Design
+xlsx.table-design.tab-commands	Comandos
+xlsx.pivot-fields.search-placeholder	Pesquisar campos
+xlsx.pivot-fields.count-all	{n} campos
+xlsx.pivot-fields.count-found	{n} de {total} campos
+xlsx.pivot-fields.hint	Arraste um campo ou marque-o para posicioná-lo
+xlsx.pivot-fields.column-field	Campo
+xlsx.pivot-fields.column-area	Posicionado em
+xlsx.pivot-fields.no-match	Nenhum campo correspondente
+xlsx.pivot-fields.layout-title	Layout
+xlsx.pivot-fields.layout-note	Resumido nesta ordem
+xlsx.pivot-fields.drop-here	Arraste um campo aqui
+xlsx.pivot-fields.action.value-settings	Configurações do Campo de Valor
+xlsx.pivot-fields.action.field-settings	Configurações do Campo
+xlsx.pivot-fields.action.remove	Remover {name} do layout
+xlsx.pivot-field.title	Configurações do Campo
+xlsx.pivot-value.title	Configurações do Campo de Valor
+xlsx.pivot-value.tab-summarize	Resumir Valores Por
+xlsx.pivot-value.tab-show-as	Mostrar Valores Como
+xlsx.pivot-value.source-name	Nome de origem
+xlsx.pivot-value.custom-name	Nome personalizado
+xlsx.pivot-value.summarize-by	Resumir o campo de valor por
+xlsx.pivot-value.summarize-help	Escolha o tipo de cálculo que quer usar para resumir os dados do campo selecionado
+xlsx.pivot-value.number-format	Formato de número
+xlsx.pivot-value.sample	Amostra: {sample}
+xlsx.pivot-value.show-as	Mostrar valores como
+xlsx.pivot-value.base-field	Campo base
+xlsx.pivot-value.base-item	Item base
+xlsx.pivot-value.not-needed	(não necessário)
+xlsx.pivot-value.fn.sum	Soma
+xlsx.pivot-value.fn.count	Contagem
+xlsx.pivot-value.fn.average	Média
+xlsx.pivot-value.fn.max	Máx.
+xlsx.pivot-value.fn.min	Mín.
+xlsx.pivot-value.fn.product	Produto
+xlsx.pivot-value.fn.count-numbers	Contar Números
+xlsx.pivot-value.fn.stddev	DesvPad
+xlsx.pivot-value.fn.stddevp	DesvPadP
+xlsx.pivot-value.fn.var	VAR
+xlsx.pivot-value.fn.varp	VarP
+xlsx.format-pane.category	Formato de Número
+xlsx.format-pane.angle	Graus
+xlsx.format-pane.size	Tamanho
+xlsx.format-pane.style	Estilo
+xlsx.recommended-charts.menu	Gráficos Recomendados...
+xlsx.pivot-expand-collapse	Expandir/Recolher
+xlsx.pivot-expand	Expandir
+xlsx.pivot-collapse	Recolher
+xlsx.pivot-expand-field	Expandir Campo
+xlsx.pivot-collapse-field	Recolher Campo
+xlsx.pivot-select-an-item	Selecione a célula de um item com um botão +/-
+xlsx.pivot.cannot-change-part	Não é possível alterar esta parte de um relatório de Tabela Dinâmica.
+xlsx.pivot.affects-pivot	Não podemos fazer esta alteração nas células selecionadas porque ela afetará uma Tabela Dinâmica. Use a lista de campos para alterar o relatório. Se estiver tentando inserir ou excluir células, mova a Tabela Dinâmica e tente novamente.
+xlsx.pivot.name-exists	O nome do campo da Tabela Dinâmica já existe.
+xlsx.pivot.name-null	Não é possível digitar um valor nulo como nome de item ou campo em um relatório de Tabela Dinâmica.
+xlsx.pivot.name-formula	Não é possível digitar uma fórmula como nome de item ou campo em um relatório de Tabela Dinâmica.
+xlsx.pivot.not-an-item	'{item}' não é um item deste campo.
+xlsx.format-pane.live-update	Atualização Dinâmica
+xlsx.format-pane.rotation-numeric	Numérica
+xlsx.format-pane.underline	Sublinhado
+xlsx.format-pane.stop-color	Cor da Parada
+xlsx.format-pane.stop-position	Posição da Parada
+xlsx.format-pane.remove-stop	Remover Parada
+xlsx.margins-normal	Normal
+xlsx.margins-wide	Largas
+xlsx.margins-narrow	Estreitas
+xlsx.margins-custom	Margens Personalizadas…
+xlsx.hf.back-to-page-setup	Voltar a Configurar Página
+xlsx.validation.list-needs-extension	Esta configuração não existe no Excel (a validação de dados não funciona no Excel). Deseja usá-la?
+xlsx.design-mode.close	Fechar Modo de Design
+xlsx.sheet.delete-ask	Deseja excluir a planilha?
+xlsx.grid.menu-insert-columns	Inserir colunas…
+xlsx.grid.menu-insert-rows	Inserir linhas…
+xlsx.grid.menu-shrink-columns	Reduzir até a última coluna com dados
+xlsx.grid.menu-shrink-rows	Reduzir até a última linha com dados
+xlsx.grid.insert-above-n	Inserir linhas acima…
+xlsx.grid.insert-below-n	Inserir linhas abaixo…
+xlsx.grid.insert-left-n	Inserir colunas à esquerda…
+xlsx.grid.insert-right-n	Inserir colunas à direita…
+xlsx.grid.add-columns-title	Inserir Colunas
+xlsx.grid.add-columns-message	Número de colunas a adicionar (de 1 a {max}):
+xlsx.grid.add-rows-title	Inserir Linhas
+xlsx.grid.add-rows-message	Número de linhas a adicionar (de 1 a {max}):
+xlsx.grid.plus-column	Adicionar uma coluna (clique com o botão direito: várias)
+xlsx.grid.plus-row	Adicionar uma linha (clique com o botão direito: várias)
+xlsx.grid.at-limit-columns	A grade tem o máximo de colunas possível.
+xlsx.grid.at-limit-rows	A grade tem o máximo de linhas possível.
+xlsx.grid.paste-trimmed	A colagem é maior que a maior grade ({columns} colunas por {rows} linhas): o que ficou fora dela foi omitido.
+xlsx.machine-readability-check	Agência Digital: Verificar Legibilidade por Máquina…
+xlsx.machine.title	Legibilidade por máquina
+xlsx.machine.desc	Verifica a conformidade com a "{rule}" da Agência Digital. Equivale a {tool} ver.{version}.
+xlsx.machine.rule-link	Regras sobre Legibilidade por Máquina em Dados Administrativos
+xlsx.machine.tool-link	Harunobu
+xlsx.machine.realtime	Verificação em tempo real
+xlsx.machine.passed	Nenhum problema de legibilidade por máquina encontrado.
+xlsx.machine.passed-sub	Não foram encontradas células mescladas, linhas ou colunas ocultas, fórmulas nem objetos.
+xlsx.machine.scope-note	Somente os itens que podem ser avaliados pelo conteúdo da planilha são verificados. Tabelas de códigos, códigos de região, unidades e similares não são verificados.
+xlsx.machine.recheck	Verificar Novamente
+xlsx.machine.recheck-done	Verificação concluída
+xlsx.machine.issue-title	[{id}] {sheet}: {title} ({count})
+xlsx.machine.examples	Por exemplo: {cells}
+xlsx.machine.multiple-tables.title	A planilha tem mais de uma tabela
+xlsx.machine.multiple-tables.desc	Coloque uma tabela em cada planilha. Mova as outras tabelas para planilhas próprias.
+xlsx.machine.split-data.title	Os dados estão separados por linhas ou colunas em branco
+xlsx.machine.split-data.desc	Exclua as linhas e colunas em branco usadas para o layout, para que a tabela fique em um único bloco.
+xlsx.machine.stray-info.title	Há informações não relacionadas fora da tabela
+xlsx.machine.stray-info.desc	Exclua as notas e os lembretes, ou mova-os para outra planilha.
+xlsx.machine.missing-header.title	Uma coluna não tem cabeçalho
+xlsx.machine.missing-header.desc	Dê a cada coluna um cabeçalho que diga o que ela contém.
+xlsx.machine.padded-text.title	Espaços ou quebras de linha são usados para o layout
+xlsx.machine.padded-text.desc	Remova os espaços e as quebras de linha acrescentados para a aparência.
+xlsx.machine.objects.title	A planilha tem objetos como formas, imagens ou gráficos
+xlsx.machine.objects.desc	As máquinas não conseguem ler o que há dentro de um objeto. Digite as informações em células.
+xlsx.machine.merged-cells.title	Há células mescladas
+xlsx.machine.merged-cells.desc	Desmescle as células e digite o mesmo conteúdo em cada uma.
+xlsx.machine.hidden-lines.title	Há linhas ou colunas ocultas
+xlsx.machine.hidden-lines.desc	Exclua as linhas e colunas de que não precisa, em vez de ocultá-las.
+xlsx.machine.number-as-text.title	Um número está salvo como texto
+xlsx.machine.number-as-text.desc	Remova as unidades, as vírgulas e as marcas de nota para que seja um número; mantenha as unidades e as notas em outra coluna.
+xlsx.machine.duplicate-header.title	Duas colunas têm o mesmo cabeçalho
+xlsx.machine.duplicate-header.desc	Faça o cabeçalho de cada coluna ser diferente.
+xlsx.machine.formula.title	Há células com fórmulas
+xlsx.machine.formula.desc	Converta as fórmulas em valores com Colar Valores.
+xlsx.machine.title-row.title	Há uma linha de título antes da linha de cabeçalhos
+xlsx.machine.title-row.desc	Comece a planilha com a linha de cabeçalhos e digite os dados a partir da segunda linha.
+query.step-name.source	Origem
+query.step-name.promoted-headers	Cabeçalhos Promovidos
+query.step-name.demoted-headers	Cabeçalhos Rebaixados
+query.step-name.changed-type	Tipo Alterado
+query.step-name.changed-type-locale	Tipo Alterado com Configuração Regional
+query.step-name.removed-other-columns	Outras Colunas Removidas
+query.step-name.removed-columns	Colunas Removidas
+query.step-name.renamed-columns	Colunas Renomeadas
+query.step-name.reordered-columns	Colunas Reordenadas
+query.step-name.filtered-rows	Linhas Filtradas
+query.step-name.sorted-rows	Linhas Classificadas
+query.step-name.grouped-rows	Linhas Agrupadas
+query.step-name.split-delimiter	Coluna Dividida por Delimitador
+query.step-name.split-positions	Coluna Dividida por Posição
+query.step-name.split-lengths	Coluna Dividida por Posição
+query.step-name.split-transition	Coluna Dividida por Mudança de Caractere
+query.step-name.lowercased-text	Texto em Minúsculas
+query.step-name.uppercased-text	Texto em Maiúsculas
+query.step-name.capitalized-each-word	Cada Palavra com Maiúscula Inicial
+query.step-name.trimmed-text	Texto sem Espaços
+query.step-name.cleaned-text	Texto Limpo
+query.step-name.added-prefix	Prefixo Adicionado
+query.step-name.added-suffix	Sufixo Adicionado
+query.step-name.text-length	Comprimento do Texto Calculado
+query.step-name.reversed-rows	Linhas Invertidas
+query.step-name.rounded-off	Arredondado
+query.step-name.rounded-up	Arredondado para Cima
+query.step-name.rounded-down	Arredondado para Baixo
+query.step-name.absolute-value	Valor Absoluto Calculado
+query.step-name.square-root	Raiz Quadrada Calculada
+query.step-name.extracted-year	Ano Extraído
+query.step-name.extracted-month	Mês Extraído
+query.step-name.extracted-day	Dia Extraído
+query.step-name.inserted-year	Ano Inserido
+query.step-name.inserted-month	Mês Inserido
+query.step-name.inserted-day	Dia Inserido
+query.step-name.duplicated-column	Coluna Duplicada
+query.step-name.removed-alternate-rows	Linhas Alternadas Removidas
+query.step-name.kept-range	Intervalo de Linhas Mantido
+query.step-name.kept-first-rows	Primeiras Linhas Mantidas
+query.step-name.kept-last-rows	Últimas Linhas Mantidas
+query.step-name.removed-top-rows	Primeiras Linhas Removidas
+query.step-name.removed-bottom-rows	Últimas Linhas Removidas
+query.step-name.removed-duplicates	Duplicatas Removidas
+query.step-name.removed-blank-rows	Linhas em Branco Removidas
+query.step-name.removed-errors	Erros Removidos
+query.step-name.replaced-errors	Erros Substituídos
+query.step-name.merged-columns	Colunas Mescladas
+query.step-name.replaced-value	Valor Substituído
+query.step-name.filled-down	Preenchido para Baixo
+query.step-name.filled-up	Preenchido para Cima
+query.step-name.transposed-table	Tabela Transposta
+query.step-name.pivoted-column	Coluna Dinamizada
+query.step-name.unpivoted-columns	Colunas Desdinamizadas
+query.step-name.unpivoted-other-columns	Outras Colunas Desdinamizadas
+query.step-name.merged-queries	Consultas Mescladas
+query.step-name.appended-query	Consulta Anexada
+query.step-name.added-custom	Personalizado Adicionado
+query.step-name.added-conditional-column	Coluna Condicional Adicionada
+query.step-name.added-index	Índice Adicionado
+query.culture.zh-cn	Chinês (simplificado, China)
+query.culture.en-gb	Inglês (Reino Unido)
+query.culture.th-th	Tailandês (Tailândia)
+query.step-name.inserted-text-length	Comprimento do Texto Inserido
+query.step-name.inserted-absolute-value	Valor Absoluto Inserido
+query.step-name.inserted-square-root	Raiz Quadrada Inserida
+query.op.m-code	Etapa M (código)
+query.m-error.unsupported	Linha {line}: {name} ainda não é suportado.
+query.m-error.syntax	Linha {line}: não é possível ler o código: {message}
+query.m-error.raised	{reason}: {message}
+query.m-error.limit	O código levou tempo demais para executar ou foi fundo demais: {message}
+query.m-error.not-table	O resultado não é uma tabela (é {type}).
+xlsx.query-from-json-array	De Arquivo JSON
+query.json-arrays	Selecione um Array JSON
+query.json-no-arrays	Não há arrays JSON para importar
+xlsx.query-from-delimited	De CSV ou TSV (Consulta)
+query.delimited-headers	Usar a Primeira Linha como Cabeçalhos de Coluna
+xlsx.query-from-parquet-folder	De Pasta Parquet
+xlsx.query-from-sql	Agregar Arquivos com SQL…
+query.sql-inputs	Arquivos de entrada
+query.sql-no-inputs	Adicione pelo menos um arquivo
+query.sql-add-file	Adicionar Arquivos…
+query.sql-sql	SQL (um SELECT; os nomes de entrada são os nomes das tabelas)
+query.sql-check	Verificação (opcional)
+query.sql-check-note	Um SELECT que retorna um número. Se ele passar do limite, o resultado não é carregado (por exemplo, o número de linhas que não se uniram).
+query.sql-check-max	Limite
+query.sql-run	Executar
+query.sql-bad-alias	"{alias}" não pode ser nome de tabela (somente letras, dígitos e _, sem começar por dígito)
+query.sql-alias-twice	O nome de entrada "{alias}" é usado duas vezes
+query.sql-bad-max	Digite o limite como um número inteiro
+query.sql-unknown-file	"{name}" não é um tipo de arquivo que possa ser lido
+query.sql-web-csv-only	A versão para navegador pode ler arquivos CSV e TSV para SQL (os outros tipos precisam da versão para desktop)
+query.sql-too-many	No máximo {max} entradas
+query.sql-file-missing	O arquivo "{name}" de "{alias}" não foi selecionado
+query.sql-check-over	A verificação "{name}" passou do limite: {value} (limite {max}). Nada é carregado.
+query.refreshed-change	{name} atualizada ({before} linhas -> {rows} linhas).
+xlsx.refresh-sql-queries	Atualizar Todas as Consultas SQL…
+query.sql-none	Esta pasta de trabalho não tem consultas SQL
+query.sql-refreshed-all	Consultas SQL atualizadas: {done}; não atualizadas: {failed}.
+xlsx.cell-style.normal	Normal
+xlsx.cell-style.bad	Incorreto
+xlsx.cell-style.good	Bom
+xlsx.cell-style.neutral	Neutro
+xlsx.cell-style.calculation	Cálculo
+xlsx.cell-style.checkCell	Célula de Verificação
+xlsx.cell-style.explanatoryText	Texto Explicativo
+xlsx.cell-style.input	Entrada
+xlsx.cell-style.linkedCell	Célula Vinculada
+xlsx.cell-style.note	Nota
+xlsx.cell-style.output	Saída
+xlsx.cell-style.warningText	Texto de Aviso
+xlsx.cell-style.title	Título
+xlsx.cell-style.heading1	Título 1
+xlsx.cell-style.heading2	Título 2
+xlsx.cell-style.heading3	Título 3
+xlsx.cell-style.heading4	Título 4
+xlsx.cell-style.total	Total
+xlsx.cell-style.accent1pct20	20% - Ênfase1
+xlsx.cell-style.accent2pct20	20% - Ênfase2
+xlsx.cell-style.accent3pct20	20% - Ênfase3
+xlsx.cell-style.accent4pct20	20% - Ênfase4
+xlsx.cell-style.accent5pct20	20% - Ênfase5
+xlsx.cell-style.accent6pct20	20% - Ênfase6
+xlsx.cell-style.accent1pct40	40% - Ênfase1
+xlsx.cell-style.accent2pct40	40% - Ênfase2
+xlsx.cell-style.accent3pct40	40% - Ênfase3
+xlsx.cell-style.accent4pct40	40% - Ênfase4
+xlsx.cell-style.accent5pct40	40% - Ênfase5
+xlsx.cell-style.accent6pct40	40% - Ênfase6
+xlsx.cell-style.accent1pct60	60% - Ênfase1
+xlsx.cell-style.accent2pct60	60% - Ênfase2
+xlsx.cell-style.accent3pct60	60% - Ênfase3
+xlsx.cell-style.accent4pct60	60% - Ênfase4
+xlsx.cell-style.accent5pct60	60% - Ênfase5
+xlsx.cell-style.accent6pct60	60% - Ênfase6
+xlsx.cell-style.accent1	Ênfase1
+xlsx.cell-style.accent2	Ênfase2
+xlsx.cell-style.accent3	Ênfase3
+xlsx.cell-style.accent4	Ênfase4
+xlsx.cell-style.accent5	Ênfase5
+xlsx.cell-style.accent6	Ênfase6
+xlsx.cell-style.comma	Vírgula
+xlsx.cell-style.comma0	Vírgula [0]
+xlsx.cell-style.currency	Moeda
+xlsx.cell-style.currency0	Moeda [0]
+xlsx.cell-style.percent	Porcentagem
+docname.sheet	Planilha{n}
+docname.series	Série{n}

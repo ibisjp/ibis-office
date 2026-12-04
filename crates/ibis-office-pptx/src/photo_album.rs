@@ -12,7 +12,7 @@ use ibis_doc_model::{
     MediaFormat, PhotoAlbum, PhotoAlbumFrame, PhotoAlbumLayout, Picture, Rgb, Shadow,
     Shape, ShapeKind, Slide, Stroke, TextAlign, TextBody, TextStyle,
 };
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::chrome::SidebarPanel;
 use crate::ext::*;
 
@@ -46,7 +46,7 @@ const FRAME_PREVIEW_PADDING: f32 = 2.;
 const FRAME_PREVIEW_HEIGHT: f32 = 24.;
 
 #[ibis_office_macros::editor_ext(PhotoAlbumExt)]
-impl SlideEditor {
+impl BaseEditor {
     #[allow(dead_code)]
     pub(crate) fn photo_album(&self) -> Option<&PhotoAlbum> {
         self.presentation().photo_album.as_ref()
@@ -507,14 +507,14 @@ impl SlideEditor {
         // オプション（白黒、キャプション）
         body = body.child(div().text_sm().font_weight(FontWeight::BOLD).text_color(rgb(0x3c4043)).child(crate::shell::i18n::text("pptx.photo-album.picture-options")));
         body = body
-            .child(crate::shell::chrome::checkbox_button("pptx-photo-bw", crate::shell::i18n::text("pptx.photo-album.bw-off"), cur_bw, false, cx.listener(|e, _, _, cx| {
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-photo-bw", crate::shell::i18n::text("pptx.photo-album.bw-off"), cur_bw, false, cx.listener(|e, _, _, cx| {
                 if let Some(s) = e.pptx_mut().and_then(|p| p.photo_album.as_mut()) { s.bw = !s.bw; }
                 cx.notify();
-            })))
-            .child(crate::shell::chrome::checkbox_button("pptx-photo-captions", crate::shell::i18n::text("pptx.photo-album.captions-off"), cur_captions, false, cx.listener(|e, _, _, cx| {
+            }))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-photo-captions", crate::shell::i18n::text("pptx.photo-album.captions-off"), cur_captions, false, cx.listener(|e, _, _, cx| {
                 if let Some(s) = e.pptx_mut().and_then(|p| p.photo_album.as_mut()) { s.show_captions = !s.show_captions; }
                 cx.notify();
-            })));
+            }))]));
 
         // レイアウト選択
         let layouts = [
@@ -566,7 +566,7 @@ impl SlideEditor {
                 cx.notify();
             }),
         }).collect();
-        let size = crate::shell::chrome::preview_dropdown::PreviewSize { row_height: crate::shell::chrome::BUTTON_HEIGHT * ALBUM_FRAME_ROW_SCALE, ..Default::default() }.width(width);
+        let size = crate::shell::chrome::preview_dropdown::PreviewSize { row_height: crate::shell::chrome::button_height() * ALBUM_FRAME_ROW_SCALE, ..Default::default() }.width(width);
         body = body.child(crate::shell::chrome::control_row::dropdown_row(crate::shell::i18n::text("pptx.photo-album.frame-shape"),
             crate::shell::chrome::preview_dropdown::preview_dropdown_sized("pptx-album-frame", choices, selected, size, cx)).label_scale(ALBUM_LABEL_SCALE));
 

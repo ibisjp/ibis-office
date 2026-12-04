@@ -72,7 +72,7 @@ fn remove_and_undo() {
     assert!(s.with(|e, _| e.presentation().slides.iter().all(|x| x.notes.is_empty() && x.comments.is_empty() && !x.hidden)));
     assert_eq!(s.with(|e, _| e.document.undo_len()), undo_before + 1, "one undo step");
     assert!(s.with(|e, _| e.pii_check_message().1) == 0, "nothing is left to find");
-    s.update(|e, _, cx| { e.document.undo(); });
+    s.update(|e, _, _cx| { e.document.undo(); });
     assert!(s.with(|e, _| e.presentation().slides.iter().any(|x| !x.notes.is_empty())), "undo brings the notes back");
     assert_eq!(s.with(|e, _| e.presentation().slides.len()), slides_before);
 }

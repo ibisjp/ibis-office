@@ -197,6 +197,7 @@ pub(crate) fn tile_fill(
         FillRule::EvenOdd => tiny_skia::FillRule::EvenOdd,
     };
     mask.fill_path(&path(&commands)?, rule, true, transform);
+    // limit-ok: the count was checked against the limits of the reader (`Error::Limit`) or the data's length above
     let mut rgba = Vec::with_capacity(count as usize * 4);
     for y in 0..height {
         let ty = ((((y as f32 + 0.5) / sy + bounds.y0 - origin.1) / unit.1).floor() as i32)

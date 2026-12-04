@@ -52,7 +52,7 @@ fn master_view_exports() {
     s.menu("pptx.master-view");
     assert!(s.with(|e, _| e.is_master_view()));
     let refusal = crate::shell::i18n::text("_shell.close-slide-master-view-and-notes-formatting-bef").to_string();
-    type Way = (&'static str, fn(&mut crate::shell::editor::SlideEditor, &mut gpui_kit::Window, &mut gpui_kit::Context<crate::shell::editor::SlideEditor>));
+    type Way = (&'static str, fn(&mut crate::shell::editor::BaseEditor, &mut gpui_kit::Window, &mut gpui_kit::Context<crate::shell::editor::BaseEditor>));
     let ways: Vec<Way> = vec![
         ("pdf", |e, w, cx| e.export_pdf(w, cx)),
         ("png", |e, w, cx| e.export_png(w, cx)),

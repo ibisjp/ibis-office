@@ -39,17 +39,74 @@ pub fn read_avro(path: &Path) -> Result<QTable, String> {
 
 // Avro's reader treats EOF within a block-count varint as ordinary EOF. Track
 // bytes consumed so an incomplete block header cannot yield partial success.
-struct CountedInput<'a> {
-    remaining: &'a [u8],
+struct CountedInput<'a, R: Read> {
+    remaining: R,
     position: &'a Cell<usize>,
 }
 
-impl Read for CountedInput<'_> {
+impl<R: Read> Read for CountedInput<'_, R> {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         let count = self.remaining.read(buffer)?;
         self.position.set(self.position.get() + count);
         Ok(count)
     }
+}
+
+/// Reads an Avro file record by record without holding the table (GitHub issue #263).
+pub(super) fn stream_avro(path: &Path, on_event: &mut dyn FnMut(super::RowEvent) -> Result<(), String>) -> Result<(), String> {
+    if !path.is_file() {
+        return Err("Select a local Avro file".into());
+    }
+    let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let length = std::fs::metadata(path).map_err(|error| error.to_string())?.len() as usize;
+    apache_avro::util::max_allocation_bytes(MAX_BYTES);
+    let position = Cell::new(0);
+    let input = CountedInput { remaining: std::io::BufReader::new(File::open(path).map_err(|error| error.to_string())?), position: &position };
+    let mut reader = Reader::new(input).map_err(|error| format!("{name}: {error}"))?;
+    let Schema::Record(schema) = reader.writer_schema() else {
+        return Err(format!("{name}: Avro source requires a top-level record schema"));
+    };
+    let width = schema.fields.len();
+    if width == 0 || width > MAX_COLUMNS {
+        return Err(format!("{name}: Avro source has an unsupported number of columns"));
+    }
+    let mut columns = Vec::new();
+    for field in &schema.fields {
+        check_text(&field.name)?;
+        let ty = column_type(&field.schema).ok_or_else(|| format!("{name}: Unsupported Avro type in column {}", field.name))?;
+        columns.push(QColumn { name: field.name.clone(), ty });
+    }
+    on_event(super::RowEvent::Columns(&columns))?;
+    let mut row = 0usize;
+    loop {
+        let before = position.get();
+        let Some(record) = reader.next() else {
+            if position.get() != before || before != length {
+                return Err(format!("{name}: Incomplete Avro block header"));
+            }
+            break;
+        };
+        row += 1;
+        let Value::Record(fields) = record.map_err(|error| format!("{name}: Row {row}: {error}"))? else {
+            return Err(format!("{name}: Row {row}: expected an Avro record"));
+        };
+        if fields.len() != width {
+            return Err(format!("{name}: Row {row}: Avro record does not match its schema"));
+        }
+        let mut budget = MAX_TEXT_BYTES;
+        let values = fields
+            .into_iter()
+            .zip(&columns)
+            .map(|((field, value), column)| {
+                if field != column.name {
+                    return Err(format!("{name}: Row {row}: Avro field order does not match its schema"));
+                }
+                cell(value, &mut budget).map_err(|error| format!("{name}: Row {row}, {field}: {error}"))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        on_event(super::RowEvent::Row(values))?;
+    }
+    Ok(())
 }
 
 fn read_records(bytes: &[u8]) -> Result<QTable, String> {
@@ -116,6 +173,7 @@ fn read_records(bytes: &[u8]) -> Result<QTable, String> {
 }
 
 fn column_type(schema: &Schema) -> Option<QType> {
+    let _depth = crate::depth::Depth::enter()?;
     Some(match schema {
         Schema::Null => QType::Any,
         Schema::Boolean => QType::Logical,
@@ -151,6 +209,7 @@ fn check_text(text: &str) -> Result<(), &'static str> {
 }
 
 fn cell(value: Value, text_budget: &mut usize) -> Result<CellValue, &'static str> {
+    let Some(_depth) = crate::depth::Depth::enter() else { return Err("Avro values are nested too deeply") };
     let number = match value {
         Value::Null => return Ok(CellValue::Empty),
         Value::Boolean(value) => return Ok(CellValue::Bool(value)),
@@ -225,7 +284,7 @@ mod tests {
                 Value::Union(0, Box::new(Value::Null)),
             ] {
                 writer
-                    .append(Value::Record(vec![
+                    .append_value(Value::Record(vec![
                         ("code".into(), code),
                         ("count".into(), Value::Long(37)),
                         ("day".into(), Value::Date(0)),

@@ -444,6 +444,7 @@ pub(super) fn advance_skip(trimmed: &str, skip_until: &mut Option<UmlSkip>) -> b
 /// Normalize PlantUML directional arrow hints (`-up->`, `-right->`, `-d->`, `.down.>`, etc.)
 /// outside double quotes into standard `--` / `..` arrow shafts.
 pub(super) fn normalize_directional_arrows(line: &str) -> String {
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = String::with_capacity(line.len());
     let mut in_quotes = false;
     let bytes = line.as_bytes();

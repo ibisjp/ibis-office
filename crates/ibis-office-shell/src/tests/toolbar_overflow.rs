@@ -37,7 +37,7 @@ fn split_button_menu() {
             probe::click(&mut s, "toolbar-more-button");
             s.settle();
         }
-        let caret_dbg = |s: &mut Scenario| format!("window {width}, caret {:?}, more {:?}", probe::bounds("borders-1012-menu"), probe::bounds("toolbar-more-button"));
+        let caret_dbg = |_s: &mut Scenario| format!("window {width}, caret {:?}, more {:?}", probe::bounds("borders-1012-menu"), probe::bounds("toolbar-more-button"));
         let _ = &s;
         let caret = drawn("borders", "-menu").unwrap_or_else(|| panic!("the borders ▼ is not drawn (narrow: {narrow}): {:?}", probe::all()));
         let done = s.with(|e, _| e.document.can_undo());

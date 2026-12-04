@@ -45,6 +45,7 @@ impl LatexParser {
     }
 
     fn parse_row(&mut self, stop: &[char]) -> Vec<Math> {
+        let Some(_depth) = crate::depth::Depth::enter() else { return Vec::new() };
         let mut items = Vec::new();
         while let Some(c) = self.peek_non_ws() {
             if stop.contains(&c) {
@@ -119,6 +120,7 @@ impl LatexParser {
     }
 
     fn parse_command(&mut self) -> Math {
+    let Some(_depth) = crate::depth::Depth::enter() else { return Math::Text(String::new()) };
         let start = self.at;
         if let Some(c) = self.peek() {
             if !c.is_ascii_alphabetic() {

@@ -7,12 +7,12 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use crate::shell::editor::{SlideEditor, SlideLayout, WorkspaceContent};
+use crate::shell::editor::{BaseEditor, SlideLayout, WorkspaceContent};
 use crate::shell::palette::rgb;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(WorkspaceHooks)]
-impl SlideEditor {
+impl BaseEditor {
     /// Independent horizontal and vertical scrollbars for each split pane (#135).
     pub(crate) fn render_split_scrollbars(&self, content: WorkspaceContent, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let (Some(ws), Some(panes)) = (self.workspace_bounds, self.split_panes()) else { return Vec::new() };
@@ -28,13 +28,15 @@ impl SlideEditor {
         let thumb_bg = crate::shell::palette::shade(0.38, 0.65);
 
         let mut bars: Vec<AnyElement> = Vec::new();
+        let right_to_left = self.current_sheet().is_some_and(|(_, s)| s.right_to_left);
         let h_seg = |id: &'static str, left_px: f32, width_px: f32, scroll_x: f32, max_scroll: f32, axis: crate::shell::split_axis::SplitAxis, cx: &mut Context<Self>| -> AnyElement {
             let w = width_px.max(24.0);
             let ratio_vis = (w / content_w).clamp(0.08, 0.90);
             let thumb_w = (w * ratio_vis).max(20.0).min((w - 4.0).max(4.0));
             let scroll_ratio = if max_scroll > 0.0 { (-scroll_x / max_scroll).clamp(0.0, 1.0) } else { 0.0 };
             let avail = (w - thumb_w - 4.0).max(0.0);
-            let thumb_x = 2.0 + avail * scroll_ratio;
+            // (The first pane of a sheet that runs right to left is at the right: its thumb runs from the right.)
+            let thumb_x = 2.0 + avail * if right_to_left { 1.0 - scroll_ratio } else { scroll_ratio };
             div()
                 .id(id)
                 .absolute()
@@ -77,12 +79,12 @@ impl SlideEditor {
             div()
                 .id(id)
                 .absolute()
-                .right_0()
+                .map(|d| if right_to_left { d.left_0() } else { d.right_0() })
                 .top(px(top_px))
                 .w(px(bar_t))
                 .h(px(h))
                 .bg(track_bg)
-                .border_l_1()
+                .map(|d| if right_to_left { d.border_r_1() } else { d.border_l_1() })
                 .border_b_1()
                 .border_color(border_col)
                 .cursor_pointer()
@@ -110,15 +112,23 @@ impl SlideEditor {
         let head_w = self.current_sheet().map_or(0.0, |(_, s)| if s.headings { crate::shell::sheet_metrics::row_header_width(s) } else { 0.0 });
         let head_h = self.current_sheet().map_or(0.0, |(_, s)| if s.headings { crate::shell::sheet_metrics::column_header_height(s) } else { 0.0 });
         if let Some(sx) = split_x {
-            let left_w = sx.clamp(24.0, (ws_w - bar_t - 24.0).max(24.0));
+            // (In a sheet that runs right to left the first pane is at the right, `sx` is where it begins, and the other pane is left of it.)
+            let first_w = if right_to_left { ws_w - sx } else { sx };
+            let left_w = first_w.clamp(24.0, (ws_w - bar_t - 24.0).max(24.0));
             let right_w = (ws_w - bar_t - left_w).max(24.0);
-            let max_lead_x = (sx - head_w).max(0.0);
+            // (A sheet that runs right to left has the vertical bar at the left edge: the horizontal ones begin after it.)
+            let max_lead_x = if right_to_left { 0.0 } else { (sx - head_w).max(0.0) };
             let max_right = (content_w - ws_w).max(1.0);
-            let right_scrolled = -(max_lead_x - (f32::from(offset.x) + f32::from(panes.main_lead.x)));
-            bars.push(h_seg("split-scrollbar-h-left", 0.0, left_w, f32::from(panes.shift.x), (content_w - sx).max(1.0), crate::shell::split_axis::SplitAxis::ScrollHLeft, cx));
-            bars.push(h_seg("split-scrollbar-h-right", left_w, right_w, right_scrolled, (max_lead_x + max_right).max(1.0), crate::shell::split_axis::SplitAxis::ScrollHRight, cx));
+            let (right_scrolled, right_range) = match self.rtl_left_pane_scroll() {
+                // (The pane at the left of a sheet that runs right to left: how far its page is from the first columns.)
+                Some((from_right, range)) => (-from_right, range),
+                None => (-(max_lead_x - (f32::from(offset.x) + f32::from(panes.main_lead.x))), (max_lead_x + max_right).max(1.0)),
+            };
+            let (first_at, second_at) = if right_to_left { (ws_w - left_w, bar_t) } else { (0.0, left_w) };
+            bars.push(h_seg("split-scrollbar-h-left", first_at, left_w, f32::from(panes.shift.x), (content_w - first_w).max(1.0), crate::shell::split_axis::SplitAxis::ScrollHLeft, cx));
+            bars.push(h_seg("split-scrollbar-h-right", second_at, right_w, right_scrolled, right_range, crate::shell::split_axis::SplitAxis::ScrollHRight, cx));
         } else {
-            bars.push(h_seg("split-scrollbar-h-right", 0.0, (ws_w - bar_t).max(24.0), f32::from(offset.x), (content_w - ws_w).max(1.0), crate::shell::split_axis::SplitAxis::ScrollHRight, cx));
+            bars.push(h_seg("split-scrollbar-h-right", if right_to_left { bar_t } else { 0.0 }, (ws_w - bar_t).max(24.0), f32::from(offset.x), (content_w - ws_w).max(1.0), crate::shell::split_axis::SplitAxis::ScrollHRight, cx));
         }
 
         if let Some(sy) = split_y {
@@ -136,6 +146,17 @@ impl SlideEditor {
     }
 
 
+    /// What the headers take of the workspace (left, top, right): the floating objects are drawn only in the rest.
+    pub(crate) fn cell_area_insets(&self) -> (Pixels, Pixels, Pixels) {
+        match self.current_sheet() {
+            Some((_, sheet)) if sheet.headings && !self.page_layout_shown() => {
+                let (left, right) = crate::shell::sheet_metrics::row_header_room(sheet);
+                (px(left), px(crate::shell::sheet_metrics::column_header_height(sheet)), px(right))
+            }
+            _ => (Pixels::ZERO, Pixels::ZERO, Pixels::ZERO),
+        }
+    }
+
     /// The frozen rows (which scroll only sideways), the frozen columns
     /// (only up and down) and their corner (not at all), each a copy of the
     /// page clipped to its part of the workspace, with a line along their
@@ -148,12 +169,28 @@ impl SlideEditor {
         // by the wheel over them; frozen ones not at all.
         let pane_shift = self.pane_shift();
         let split = self.split_panes().is_some();
+        // A sheet that runs right to left has its frozen columns at the right of the window: a pane of them is at the right, and its page is put so its right end is at the window's.
+        let right_to_left = self.current_sheet().is_some_and(|(_, s)| s.right_to_left);
+        let window_width = self.workspace_bounds.map_or(f32::from(content.size.width), |b| f32::from(b.size.width));
         let pane = |this: &Self, id: &'static str, width: Option<f32>, height: Option<f32>, shift: Point<Pixels>, cx: &mut Context<Self>| {
+            // The pane's left edge, and its page's left edge in it (`shift` is the page's in the workspace).
+            let (pane_left, shift) = match width {
+                Some(w) if right_to_left => {
+                    let left = ibis_office_base::text_direction::Direction::RightToLeft.span_left(0.0, w, window_width);
+                    (left, point(shift.x - px(left), shift.y))
+                }
+                _ => (0.0, shift),
+            };
+            // The part of the headers' bands over this pane is left out of what is drawn in it, as it is of the main page.
+            let (head_left, head_top, head_right) = this.cell_area_insets();
+            let pane_width = width.unwrap_or(window_width);
+            let right_gap = window_width - (pane_left + pane_width);
+            let insets = (px((f32::from(head_left) - pane_left).max(0.0)), head_top, px((f32::from(head_right) - right_gap).max(0.0)));
             div()
                 .id(id)
                 .absolute()
                 .top_0()
-                .left_0()
+                .left(px(pane_left))
                 .map(|d| match width {
                     Some(w) => d.w(px(w)),
                     None => d.w_full(),
@@ -176,7 +213,8 @@ impl SlideEditor {
                         }
                     }))
                 })
-                .child(
+                .child(crate::shell::cell_area_clip::cell_area_only(
+                    insets,
                     div()
                         .absolute()
                         .left(shift.x)
@@ -184,18 +222,21 @@ impl SlideEditor {
                         .w(content.size.width)
                         .h(content.size.height)
                         .child(this.render_slide(layout, content, cx)),
-                )
+                ))
                 .into_any_element()
         };
         let main_lead = self.main_pane_lead();
         if let Some(h) = split_y {
             panes.push(pane(self, "frozen-rows", None, Some(h), point(offset.x + main_lead.x, pane_shift.y), cx));
         }
+        // (The frozen panes' width: from the window's left edge to where the frozen columns end, or from where they begin to the window's right edge.)
+        let frozen_width = |x: f32| ibis_office_base::text_direction::Direction::from_right_to_left(right_to_left).x(x, window_width);
+        let columns_left = self.frozen_columns_left(content);
         if let Some(w) = split_x {
-            panes.push(pane(self, "frozen-columns", Some(w), None, point(pane_shift.x, offset.y + main_lead.y), cx));
+            panes.push(pane(self, "frozen-columns", Some(frozen_width(w)), None, point(columns_left, offset.y + main_lead.y), cx));
         }
         if let (Some(w), Some(h)) = (split_x, split_y) {
-            panes.push(pane(self, "frozen-corner", Some(w), Some(h), pane_shift, cx));
+            panes.push(pane(self, "frozen-corner", Some(frozen_width(w)), Some(h), point(columns_left, pane_shift.y), cx));
         }
         if split {
             let bar_size = 4.0;
@@ -285,7 +326,8 @@ impl SlideEditor {
                 panes.push(div().absolute().left_0().top(px(h - 1.0)).w_full().h(px(1.)).bg(line).into_any_element());
             }
             if let Some(w) = split_x {
-                panes.push(div().absolute().top_0().left(px(w - 1.0)).h_full().w(px(1.)).bg(line).into_any_element());
+                // The line is on the frozen columns' side that faces the cells: the right of them, the left of them in a sheet that runs right to left.
+                panes.push(div().absolute().top_0().left(px(if right_to_left { w } else { w - 1.0 })).h_full().w(px(1.)).bg(line).into_any_element());
             }
         }
         panes

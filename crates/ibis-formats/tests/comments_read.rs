@@ -21,6 +21,7 @@ fn s(v: &str) -> String {
 
 #[test]
 fn threaded_comments_are_read() {
+    if !fixtures_present() { return; }
     let p = read("pptx-comments-modern.pptx");
     assert_eq!(
         summary(&p.slides[0]),
@@ -38,6 +39,7 @@ fn threaded_comments_are_read() {
 
 #[test]
 fn older_comments_are_read_with_their_answers() {
+    if !fixtures_present() { return; }
     let p = read("pptx-comments-legacy.pptx");
     assert_eq!(
         summary(&p.slides[0]),
@@ -51,6 +53,7 @@ fn older_comments_are_read_with_their_answers() {
 
 #[test]
 fn comments_stay_when_saved_untouched() {
+    if !fixtures_present() { return; }
     for name in ["pptx-comments-modern.pptx", "pptx-comments-legacy.pptx"] {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing").join(name);
         let data = std::fs::read(path).unwrap();
@@ -58,4 +61,9 @@ fn comments_stay_when_saved_untouched() {
         let saved = opened.source.save(&opened.presentation, ibis_formats::SaveOptions::default()).unwrap();
         assert_eq!(saved, data, "{name}: untouched, the same file");
     }
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

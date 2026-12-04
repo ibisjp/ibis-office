@@ -71,13 +71,14 @@ fn check_retention(xlsx: bool) {
 }
 
 #[test]
-fn pptx_overlay_presence_and_lexical_forms_survive_unrelated_edits() { check_retention(false); }
+fn pptx_overlay_presence_and_lexical_forms_survive_unrelated_edits() { if !fixtures_present() { return; } check_retention(false); }
 
 #[test]
-fn xlsx_overlay_presence_and_lexical_forms_survive_unrelated_edits() { check_retention(true); }
+fn xlsx_overlay_presence_and_lexical_forms_survive_unrelated_edits() { if !fixtures_present() { return; } check_retention(true); }
 
 #[test]
 fn changed_overlay_is_rejected_not_silently_dropped() {
+    if !fixtures_present() { return; }
     for xlsx in [false, true] {
         let (data, _) = fixture(xlsx, "<c:overlay val=\"1\"/>");
         let opened = ibis_formats::open(data.clone()).unwrap();
@@ -87,4 +88,9 @@ fn changed_overlay_is_rejected_not_silently_dropped() {
         assert!(opened.source.save(&current, SaveOptions::default()).is_err());
         assert_eq!(opened.source.save(&opened.presentation, SaveOptions::default()).unwrap(), data);
     }
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

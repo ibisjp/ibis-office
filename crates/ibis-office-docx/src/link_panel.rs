@@ -11,7 +11,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use ibis_doc_model::{FlowCommand, Link};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The panel's address field.
@@ -22,7 +22,7 @@ pub struct LinkState {
 }
 
 #[ibis_office_macros::editor_ext(LinkPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// The link of the selection's first character.
     pub(crate) fn link_at_selection(&self) -> Option<Link> {
         let (start,end)=self.ordered_selection()?;
@@ -176,7 +176,7 @@ impl SlideEditor {
                 other=>vec![other],
             }).collect();
         }
-        if !self.run_flow(commands, cx){return false;}
+        if !crate::document_values::SET_LINK.run(self, commands, cx){return false;}
         if inserting {self.set_caret(end,false,cx);return true;}
         if let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut()) {
             state.anchor = Some(a);
@@ -250,7 +250,7 @@ impl SlideEditor {
 }
 
 #[ibis_office_macros::editor_ext(LinkPanel2)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn doc_hyperlink_menu(&self)->Vec<crate::shell::chrome::MenuEntry>{
         use crate::shell::chrome::{MenuItem,Submenu};
         if self.link_at_selection().is_none(){return Vec::new();}

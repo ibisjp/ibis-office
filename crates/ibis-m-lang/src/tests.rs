@@ -5,6 +5,7 @@
 //! try/error, laziness) and the limits.
 use crate::*;
 
+// limit-ok: a value built by the evaluator, which stops at `MAX_DEPTH` (160)
 fn show(it: &Interp, v: &Value) -> String {
     match v {
         Value::Null => "null".into(),

@@ -8,11 +8,11 @@
 use gpui_kit::*;
 use ibis_doc_model::{CellEdit, CellInput, CellRange, CellValue, Command, SheetCommand, StyleChange};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(CheckboxExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// The check box cells (row, column, ticked) among the selected cells that a press of the space bar turns: those with a check
     /// box format and a logical value that no formula gives.
     fn selected_checkboxes(&self) -> Vec<(u32, u32, bool)> {

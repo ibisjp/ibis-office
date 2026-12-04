@@ -11,17 +11,17 @@
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use crate::shell::chrome::{ActionButtonKind, ActionDefinition, Checkbox, Dropdown, DropdownItem, RadioGroupLayout, SidebarPanel, radio_button, radio_group};
+use crate::shell::chrome::{ActionButtonKind, ActionDefinition, Checkbox, Dropdown, DropdownItem, SidebarPanel, radio_button};
 use crate::shell::dialog::SubmitType;
 use gpui_kit::component::input::{InputEvent, InputState};
-use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
+use gpui_kit::component::{ActiveTheme as _, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use crate::shell::palette::rgb;
 use ibis_doc_model::sheet_command::SortBy;
 use ibis_doc_model::{AutoFilter, CellRange, CellValue, ColumnFilter, Command, Rgb, SheetCommand};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The keys of the two filter dialogs in the shared dialog host (`shell/dialog.rs` closes and sizes them by key).
@@ -189,10 +189,10 @@ fn color_label(color: Option<Rgb>, cell: bool) -> String {
     }
 }
 
-pub(crate) type Action = Rc<dyn Fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>)>;
+pub(crate) type Action = Rc<dyn Fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>)>;
 
 #[ibis_office_macros::editor_ext(Filter)]
-impl SlideEditor {
+impl BaseEditor {
     /// The table around the selected cell (the cells next to each other with something in them).
     pub(crate) fn current_region(&self) -> Option<CellRange> {
         let (column, row) = self.current_cell()?;
@@ -731,11 +731,11 @@ impl SlideEditor {
                         let on = ticked.contains(&v);
                         (label(&v), Some(v), on)
                     };
-                    div().h(px(22.)).px_1().flex().items_center().child(Checkbox::new(("filter-value", i)).label(text).checked(checked).on_click(move |on: &bool, _, cx| {
+                    div().h(px(22.)).px_1().flex().items_center().child(crate::shell::chrome::checkbox_row("", [Checkbox::new(("filter-value", i)).label(text).checked(checked).on_click(move |on: &bool, _, cx| {
                         let on = *on;
                         let value = value.clone();
                         editor.update(cx, |this, cx| this.filter_panel_tick(value.as_deref(), on, cx)).ok();
-                    }))
+                    })]))
                 })
                 .collect()
         })
@@ -877,19 +877,11 @@ impl SlideEditor {
                 items.push(DropdownItem::new(crate::shell::i18n::text(CONDITIONS[o].label)).checked(d.ops[i] == Some(o))
                     .on_select(Rc::new(move |this, _, cx| this.with_condition(cx, |d| d.ops[i] = Some(o)))));
             }
-            body = body.child(
-                h_flex()
-                    .gap_2()
-                    .items_center()
-                    .child(Dropdown::new("filter-dialog-op", current, items, &editor).instance(i).button_width(px(160.)))
-                    .child(div().flex_1().child(crate::shell::chrome::text_field(&d.values[i]).full_width())),
-            );
+            body = body.child(crate::shell::chrome::dropdown_row("", Dropdown::new("filter-dialog-op", current, items, &editor).instance(i).wide()))
+                .child(crate::shell::chrome::text_field_row("", crate::shell::chrome::text_field(&d.values[i]).full_width()));
             if i == 0 {
                 body = body.child(
-                    radio_group()
-                        .layout(RadioGroupLayout::Flow)
-                        .child(radio_button("filter-dialog-and", d.and, false, "AND", cx.listener(|this, _, _, cx| this.with_condition(cx, |d| d.and = true))))
-                        .child(radio_button("filter-dialog-or", !d.and, false, "OR", cx.listener(|this, _, _, cx| this.with_condition(cx, |d| d.and = false)))),
+                    crate::shell::chrome::radio_group_row("", vec![(radio_button("filter-dialog-and", d.and, false, "AND", cx.listener(|this, _, _, cx| this.with_condition(cx, |d| d.and = true)))).into_any_element(), (radio_button("filter-dialog-or", !d.and, false, "OR", cx.listener(|this, _, _, cx| this.with_condition(cx, |d| d.and = false)))).into_any_element()]),
                 );
             }
         }
@@ -911,13 +903,12 @@ impl SlideEditor {
                 DropdownItem::new(crate::shell::i18n::text(id)).checked(d.percent == percent).on_select(Rc::new(move |this, _, cx| this.with_top(cx, |d| d.percent = percent)))
             }).collect(), &editor).button_width(px(100.));
         let mut body = v_flex().gap_2().child(
-            h_flex()
-                .gap_2()
-                .items_center()
-                .child(which)
-                // Applied by OK (not on Enter): a step only changes the box. Excel: 1–500 items or percent.
-                .child(div().w(px(70.)).child(crate::shell::chrome::text_field(&d.count).full_width().spinner("filter-top-count", crate::shell::chrome::SpinnerSpec::new(1.0).range(1.0, 500.0).integer_only(), cx, |_, _, _, _| {})))
-                .child(unit),
+            // "Top" [n] "Items" is one sentence. The box is applied by OK (not on Enter): a step only changes it. Excel: 1–500 items or percent.
+            crate::shell::chrome::inline_row("", [
+                which.into_any_element(),
+                div().w(px(70.)).child(crate::shell::chrome::text_field(&d.count).full_width().spinner("filter-top-count", crate::shell::chrome::SpinnerSpec::new(1.0, 3).range(1.0, 500.0).integer_only(), cx, |_, _, _, _| {})).into_any_element(),
+                unit.into_any_element(),
+            ]),
         );
         if let Some(e) = d.error.as_ref() {
             body = body.children(crate::shell::chrome::panel_message(e));
@@ -948,13 +939,15 @@ impl SlideEditor {
                 FilterTarget::Sheet => 0,
                 FilterTarget::Table(i) => i + 1,
             };
-            for &(column, _, right) in g.columns.iter().filter(|(c, _, _)| (f.range.first_column..=f.range.last_column).contains(c)) {
+            for &(column, left, right) in g.columns.iter().filter(|(c, _, _)| (f.range.first_column..=f.range.last_column).contains(c)) {
+                // At the end of the cell: the left one in a right to left sheet (Excel 365, measured 2026-12-02).
+                let button_left = if g.flipped { left - ox + 2.0 } else { right - ox - side - 2.0 };
                 let filtered = f.columns.iter().any(|(c, _)| *c == column);
                 out.push(
                     div()
                         .id(SharedString::from(format!("filter-button-{key}-{column}")))
                         .absolute()
-                        .left(px(right - ox - side - 2.0))
+                        .left(px(button_left))
                         .top(px(bottom - oy - side - 2.0))
                         .size(px(side))
                         .flex()

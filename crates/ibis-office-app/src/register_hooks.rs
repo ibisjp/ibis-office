@@ -58,7 +58,7 @@ fn underline_shapes(style: UnderlineStyle, size_pt: f32, x_pt: f32, width_pt: f3
 }
 
 /// The page breaks of a worksheet, for the workbook's page break lines (`xlsx/export_hooks.rs`).
-#[cfg(all(any(target_os = "macos", target_os = "windows"), feature = "export"))]
+#[cfg(all(any(target_os = "macos", target_os = "linux", target_os = "windows"), feature = "export"))]
 fn preview_pages(presentation: &ibis_doc_model::Presentation, slide: &ibis_doc_model::Slide, resources: &Resources) -> (f64, Vec<EmuRect>) {
     crate::export::preview_pages(presentation, slide, resources)
 }
@@ -67,6 +67,11 @@ fn preview_pages(presentation: &ibis_doc_model::Presentation, slide: &ibis_doc_m
 pub fn register_hooks() {
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+        crate::ai_backend::register();
+        crate::shell::document_release::register(crate::docx::flow_layout::forget_document);
+        // How a CSV or TSV is read as a table (K0149): the setting `xlsx.csv.excel-compat`, off until the user turns it on (the libraries below ask here).
+        ibis_calc::input::set_csv_excel_compat_source(crate::shell::settings_dialog::csv_excel_compat);
         ibis_office_render::shape_view::format_hooks::register(ibis_office_render::shape_view::format_hooks::Hooks {
             sheet_element,
             page_element,
@@ -81,7 +86,7 @@ pub fn register_hooks() {
             #[cfg(target_family = "wasm")]
             web_pdf: crate::web_pdf::make,
         });
-        #[cfg(all(any(target_os = "macos", target_os = "windows"), feature = "export"))]
+        #[cfg(all(any(target_os = "macos", target_os = "linux", target_os = "windows"), feature = "export"))]
         ibis_office_xlsx::export_hooks::register(preview_pages);
     });
 }
@@ -93,6 +98,6 @@ mod tests {
     fn registering_gives_the_shell_its_drivers() {
         super::register_hooks();
         super::register_hooks();
-        assert_eq!(crate::shell::format::drivers().len(), 4);
+        assert_eq!(crate::shell::format::drivers().len(), 5);
     }
 }

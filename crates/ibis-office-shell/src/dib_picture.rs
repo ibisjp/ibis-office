@@ -18,6 +18,7 @@ pub(crate) fn bmp_to_rgba(bmp: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
 }
 
 /// RGBA pixels of a DIB (the bytes after the file header: header, masks, palette, pixels).
+// limit-ok: width and height are at most 65536 and the `rows` slice below must exist in the DIB (stride * height bytes), so the pixels asked for are at most 32 times the bytes in memory (1 bit per pixel)
 pub(crate) fn dib_to_rgba(dib: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
     let u16_at = |i: usize| Some(u16::from_le_bytes(dib.get(i..i + 2)?.try_into().ok()?) as u32);
     let u32_at = |i: usize| Some(u32::from_le_bytes(dib.get(i..i + 4)?.try_into().ok()?));

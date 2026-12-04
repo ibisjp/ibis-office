@@ -16,7 +16,7 @@ use ibis_doc_model::timeline::Timeline;
 use ibis_doc_model::{CellValue, Command, EmuRect, Shape, ShapeKind, SheetCommand};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::ext::*;
 
@@ -45,7 +45,8 @@ const HEIGHT: i64 = 1_371_600;
 const GAP: i64 = 190_500;
 
 #[ibis_office_macros::editor_ext(TimelineInsert)]
-impl SlideEditor {
+impl BaseEditor {
+    // limit-ok: sized by the text, list or cells already held, not by a number read from a file
     pub fn open_timeline_insert_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let mut panel = TimelineInsertPanel {
@@ -106,7 +107,7 @@ impl SlideEditor {
         }
         panel.checked = vec![false; panel.fields.len()];
         let state = self.wb_mut();
-        state.close_settings();
+        state.close_settings_keeping(crate::right_pane::ParentKept::TableDesign);
         state.panels.timeline_insert = Some(panel);
         self.sidebar_open = true;
         cx.notify();

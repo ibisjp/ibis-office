@@ -2,9 +2,8 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! K0054: a window whose document was changed is never replaced by the file opened from it (a new workbook with one typed cell was closed, unasked, by a csv opened over
-//! it); only a new document that was never changed is. The same rule for every way of opening (`SlideEditor::replaceable_by_open`).
+//! it); only a new document that was never changed is. The same rule for every way of opening (`BaseEditor::replaceable_by_open`).
 use super::Scenario;
-use crate::docx::scenarios::DocSteps;
 use crate::xlsx::scenarios::SheetSteps;
 use ibis_formats::Kind;
 
@@ -26,7 +25,7 @@ fn other_file(kind: Kind) -> (std::path::PathBuf, Kind) {
         Kind::Workbook => ("test/editing/docx-report.docx", Kind::Document),
         _ => ("test/editing/xlsx-sales.xlsx", Kind::Workbook),
     };
-    (crate::shell::scenario::repo_root().join(file), other)
+    (crate::shell::scenario::fixture(file), other)
 }
 
 /// Change the new document of `kind` the way a user does: type a character (a cell, the first paragraph) or add a slide.
@@ -78,7 +77,7 @@ fn a_file_window_is_kept() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
     s.settle();
     assert!(!s.with(|e, _| e.replaceable_by_open()));
-    let path = crate::shell::scenario::repo_root().join("test/editing/docx-report.docx");
+    let path = crate::shell::scenario::fixture("test/editing/docx-report.docx");
     s.update(|e, w, cx| e.open_path_or_raise(path.clone(), w, cx));
     s.wait(1500);
     s.settle();

@@ -12,7 +12,7 @@ use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::*;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -32,7 +32,7 @@ pub(crate) struct WordCountPanel {
 }
 
 #[ibis_office_macros::editor_ext(WordCount)]
-impl SlideEditor {
+impl BaseEditor {
     /// The text of the selected range's cells, or of the sheet's when one cell is selected (what the cells show).
     pub(crate) fn sheet_statistics(&self) -> SheetStatistics {
         let Some((_, sheet)) = self.current_sheet() else { return SheetStatistics::default() };

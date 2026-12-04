@@ -1933,3 +1933,6 @@ ibisOffice が実装している Word (.docx)・Excel (.xlsx)・PowerPoint (.ppt
 | 392 | pptx: 狭い窓でスライドの一覧を隠し、スライド ショーのボタンを丸くする | <nobr>完了</nobr> |
 | 393 | pptx: OpenDocument プレゼンテーション（.odp）の読み込み（3-D 円グラフ・ページへのリンク・行間・タブ） | <nobr>一部</nobr> |
 | 394 | pptx: Web ページの書き出しでグラフと SmartArt を画像として描く | <nobr>完了</nobr> |
+| 395 | docx: Hancom Office の HWP 5.0・HWPX を編集できる docx として開く（表・画像・リスト・図形・図形内の文字。保存は別の docx） | <nobr>一部</nobr> |
+| 396 | xlsx: CycloneDX の SBOM・CBOM と OSV-Scanner の JSON を、担当・期限・判断を新しいスキャンに引き継ぐ編集可能なブックとして開く（`--export sbom-review`・`sbom-table`） | <nobr>完了</nobr> |
+| 397 | docx: Markdown を開いて保存しても内容が変わらない（CommonMark 0.31.2 の 652 例すべて。文書モデルで表せないものは Markdown のソースとして保つ） | <nobr>完了</nobr> |

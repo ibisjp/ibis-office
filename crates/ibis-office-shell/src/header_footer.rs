@@ -15,7 +15,7 @@ use gpui_kit::*;
 use ibis_doc_model::{AutoShape, Command, Fill, Geometry, Run, RunStyle, Shape, ShapeKind, Slide, SlideId, SlidePlaceholder, TextBody, TextField};
 
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 /// The panel's choices.
@@ -58,7 +58,7 @@ fn date_field() -> TextField {
     TextField::DateTime { format: 1, east_asian: crate::i18n::language() == crate::i18n::Language::Japanese }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// 挿入 > ヘッダーとフッター…: the panel, as the current slide has them.
     pub fn open_header_footer(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
@@ -303,7 +303,7 @@ impl SlideEditor {
         let p = self.shape_edit.header_footer.as_ref()?;
         let t = crate::i18n::text;
         let check = |id: &'static str, label: &'static str, on: bool, which: &'static str| {
-            Checkbox::new(id).label(t(label)).checked(on).on_click(cx.listener(move |this, on: &bool, _, cx| this.toggle_header_footer(which, *on, cx)))
+            crate::chrome::checkbox_row("", [Checkbox::new(id).label(t(label)).checked(on).on_click(cx.listener(move |this, on: &bool, _, cx| this.toggle_header_footer(which, *on, cx)))])
         };
         let body = v_flex()
             .id("pptx-header-footer-panel")

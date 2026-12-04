@@ -7,7 +7,7 @@ use gpui_kit::component::v_flex;
 use gpui_kit::*;
 use ibis_doc_model::math::{Math, parse_latex, parse_linear};
 use super::chrome::{self, ActionDefinition, SidebarPanel};
-use super::editor::SlideEditor;
+use super::editor::BaseEditor;
 use super::i18n::text;
 use super::palette::rgb;
 
@@ -34,8 +34,8 @@ impl MathEditorState {
     pub fn new(
         initial: &str,
         window: &mut Window,
-        cx: &mut Context<SlideEditor>,
-        on_enter: fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>),
+        cx: &mut Context<BaseEditor>,
+        on_enter: fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>),
     ) -> Self {
         let input = cx.new(|cx| {
             let mut input = InputState::new(window, cx)
@@ -56,15 +56,15 @@ impl MathEditorState {
 pub struct MathDialogSpec {
     pub input: Entity<InputState>,
     pub format: MathFormat,
-    pub set_format: fn(&mut SlideEditor, MathFormat, &mut Context<SlideEditor>),
+    pub set_format: fn(&mut BaseEditor, MathFormat, &mut Context<BaseEditor>),
     pub options: Vec<AnyElement>,
     pub error: Option<String>,
-    pub context_menu: Option<fn(&mut SlideEditor, Point<Pixels>, &mut Window, &mut Context<SlideEditor>)>,
+    pub context_menu: Option<fn(&mut BaseEditor, Point<Pixels>, &mut Window, &mut Context<BaseEditor>)>,
     pub insert: ActionDefinition,
     pub commands: Vec<ActionDefinition>,
 }
 /// Layout, preview rendering, field styling and terminal action construction live here.
-pub fn math_dialog(spec: MathDialogSpec, cx: &Context<SlideEditor>) -> SidebarPanel {
+pub fn math_dialog(spec: MathDialogSpec, cx: &Context<BaseEditor>) -> SidebarPanel {
     let set_format = spec.set_format;
     let format = spec.format;
     let format_control = chrome::SegmentControlRow::new(chrome::segment_control::Mode::Intrinsic)
@@ -97,7 +97,7 @@ impl RenderOnce for MathPreview {
         let height = (boxed.ascent + boxed.descent + 24.).max(80.);
         div().w_full().h(px(height)).flex_none().border_1().border_color(rgb(chrome::BORDER)).rounded_md().overflow_hidden()
             .child(canvas(|_, _, _| (), move |bounds, _, window, cx| {
-                #[cfg(all(feature="scenarios", any(target_os="macos", target_os="linux")))]
+                #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                 super::scenario::button_probe::record_bounds("math-editor-preview", bounds);
                 let origin = point(bounds.origin.x + px(12.), bounds.origin.y + px(12. + boxed.ascent));
                 crate::render::math_view::paint(&boxed, origin, chrome::text_secondary(), &font, window, cx);

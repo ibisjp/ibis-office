@@ -7,7 +7,7 @@
 use crate::shell::sidebars::SidebarGroup as G;
 use crate::shell::sidebars::SidebarKind::{Pane, Task};
 use crate::shell::sidebars::SidebarSlot::Right;
-use crate::shell::sidebars::{SidebarDef, always, by_format, chart, frame, open_comments, pivot, sheet_table, sidebar_def};
+use crate::shell::sidebars::{SidebarDef, ai_assistant, open_ai_assistant, always, by_format, chart, frame, open_comments, pivot, sheet_table, sidebar_def};
 
 pub(crate) const SIDEBARS: &[SidebarDef] = &[
     // Right pane: format and objects.
@@ -30,6 +30,7 @@ pub(crate) const SIDEBARS: &[SidebarDef] = &[
     sidebar_def!("sidebar.machine-readability", "sidebar.machine-readability", Right, G::Review, Pane, panels: &["machine_readability_panel"], cmd: Some("xlsx.machine-readability-check"), open: None, start: true, available: always, key: None, toolbar: None),
     // Right pane: drawing and settings.
     sidebar_def!("sidebar.ink", "sidebar.ink", Right, G::Tools, Pane, panels: &["ink_panel"], cmd: Some("xlsx.ink"), open: Some(by_format), start: false, available: always, key: None, toolbar: None),
+    sidebar_def!("sidebar.ai-assistant", "sidebar.ai-assistant", Right, G::Tools, Pane, panels: &[], cmd: None, open: Some(open_ai_assistant), start: false, available: ai_assistant, key: None, toolbar: None),
     // Settings dialogs the pane chain shows without a dialog wrapper (their own commands open them; the menu leaves them out).
     sidebar_def!("sidebar.sort", "sidebar.sort", Right, G::Tools, Task, panels: &["sort_panel"], cmd: None, open: None, start: false, available: always, key: None, toolbar: None),
     sidebar_def!("sidebar.filter", "sidebar.filter", Right, G::Tools, Task, panels: &["filter_dialog_panel"], cmd: None, open: None, start: false, available: always, key: None, toolbar: None),

@@ -22,7 +22,7 @@ use crate::shell::chrome::data_table::DataTable;
 use crate::shell::chrome::row_dnd::{DropPlace, RowDnd, RowDropEvent};
 use crate::shell::chrome::virtual_table::{TableColumn, TableRow, TableState};
 use crate::shell::chrome::{self, Dropdown, DropdownItem, SidebarPanel, TEXT_SECONDARY};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::shell::palette::rgb;
 use crate::ext::*;
@@ -117,7 +117,7 @@ pub(crate) struct FieldsUi {
 }
 
 impl FieldsUi {
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<SlideEditor>) -> Self {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
         let placeholder = text("xlsx.pivot-fields.search-placeholder");
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
         let fields_table = TableState::default();
@@ -215,7 +215,7 @@ fn highlighted(name: &str, needle: &str) -> AnyElement {
 }
 
 #[ibis_office_macros::editor_ext(PivotFields)]
-impl SlideEditor {
+impl BaseEditor {
     fn pivot_ref(&self, target: (SlideId, usize)) -> Option<&PivotTable> {
         self.presentation().slide(target.0)?.shapes.iter().find_map(|sh| if let ShapeKind::Sheet(s) = &sh.kind { s.pivots.get(target.1) } else { None })
     }
@@ -264,7 +264,7 @@ impl SlideEditor {
     }
 
     /// A value field's dialog (the pencil of its row, a double click, データ > 値フィールドの設定).
-    pub(crate) fn open_pivot_value_dialog(&mut self, pos: usize, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn open_pivot_value_dialog(&mut self, pos: usize, window: &mut Window, cx: &mut Context<Self>) {
         let Some(target) = self.sheet_state().and_then(|s| s.panels.pivot.as_ref()).and_then(|p| p.target) else { return };
         let Some(df) = self.pivot_ref(target).and_then(|p| p.data_fields.get(pos).cloned()) else { return };
         let name = cx.new(|cx| InputState::new(window, cx));
@@ -571,7 +571,7 @@ impl SlideEditor {
                 .iter()
                 .map(|(code, _)| {
                     let code: &'static str = code;
-                    DropdownItem::new(text(function_label_id(code))).checked(draft.function == code).on_select(Rc::new(move |e: &mut SlideEditor, _, cx| {
+                    DropdownItem::new(text(function_label_id(code))).checked(draft.function == code).on_select(Rc::new(move |e: &mut BaseEditor, _, cx| {
                         e.set_draft(|d| d.function = code.to_string());
                         cx.notify();
                     }))
@@ -585,7 +585,7 @@ impl SlideEditor {
                 .iter()
                 .map(|(label, code)| {
                     let code = code.map(str::to_string);
-                    DropdownItem::new(text(label)).checked(draft.number_format == code).on_select(Rc::new(move |e: &mut SlideEditor, _, cx| {
+                    DropdownItem::new(text(label)).checked(draft.number_format == code).on_select(Rc::new(move |e: &mut BaseEditor, _, cx| {
                         let code = code.clone();
                         e.set_draft(|d| d.number_format = code);
                         cx.notify();
@@ -602,7 +602,7 @@ impl SlideEditor {
                 .iter()
                 .map(|(label, mode)| {
                     let mode = mode.map(str::to_string);
-                    DropdownItem::new(text(label)).checked(draft.show_as == mode).on_select(Rc::new(move |e: &mut SlideEditor, _, cx| {
+                    DropdownItem::new(text(label)).checked(draft.show_as == mode).on_select(Rc::new(move |e: &mut BaseEditor, _, cx| {
                         let mode = mode.clone();
                         e.set_draft(|d| d.show_as = mode);
                         cx.notify();
@@ -652,13 +652,13 @@ impl SlideEditor {
         };
         let owner_id = |s: &str| SharedString::from(format!("pivot-field-dialog-{s}"));
         let toggle = |id: &'static str, label: &'static str, on: bool, change: fn(&mut ibis_doc_model::PivotField)| {
-            chrome::checkbox_button(owner_id(id), text(label), on, false, cx.listener(move |this, _, _, cx| {
+            crate::shell::chrome::checkbox_row("", [chrome::checkbox_button(owner_id(id), text(label), on, false, cx.listener(move |this, _, _, cx| {
                 this.change_pivot(target, |p| {
                     if let Some(fld) = p.fields.get_mut(f) {
                         change(fld);
                     }
                 }, cx)
-            }))
+            }))])
         };
         let mut body = chrome::panel_form().p_0();
         body = body.child(chrome::control_row(text("xlsx.pivot-value.source-name"), div().w_full().min_w_0().truncate().child(SharedString::from(fld.name.clone()))));
@@ -669,20 +669,20 @@ impl SlideEditor {
         }
         body = body.child(div().pt(px(2.)).font_weight(FontWeight::SEMIBOLD).child(text("_xlsx.layout")));
         let current = if fld.compact { 0 } else if fld.outline { 1 } else { 2 };
-        let mut layouts = chrome::radio_group().layout(chrome::RadioGroupLayout::Flow);
+        let mut layouts: Vec<AnyElement> = Vec::new();
         for (i, (id, label)) in [("compact", "_xlsx.compact-form"), ("outline", "_xlsx.outline-form"), ("tabular", "_xlsx.tabular-form")].into_iter().enumerate() {
-            layouts = layouts.child(chrome::radio_button(owner_id(id), current == i, false, text(label), cx.listener(move |this, _, _, cx| {
+            layouts.push((chrome::radio_button(owner_id(id), current == i, false, text(label), cx.listener(move |this, _, _, cx| {
                 this.change_pivot(target, |p| {
                     if let Some(fld) = p.fields.get_mut(f) {
                         fld.compact = i == 0;
                         fld.outline = i != 2;
                     }
                 }, cx)
-            })));
+            }))).into_any_element());
         }
-        body = body.child(layouts);
+        body = body.child(chrome::radio_group_row("", layouts));
         let repeat = fld.fill_down_labels.unwrap_or(table_repeat);
-        body = body.child(chrome::checkbox_button(owner_id("repeat"), text("_xlsx.repeat-item-labels"), repeat, false, cx.listener(move |this, _, _, cx| {
+        body = body.child(crate::shell::chrome::checkbox_row("", [chrome::checkbox_button(owner_id("repeat"), text("_xlsx.repeat-item-labels"), repeat, false, cx.listener(move |this, _, _, cx| {
             this.change_pivot(target, |p| {
                 let table_default = p.fill_down_labels;
                 if let Some(fld) = p.fields.get_mut(f) {
@@ -690,7 +690,7 @@ impl SlideEditor {
                     fld.fill_down_labels = Some(next);
                 }
             }, cx)
-        })));
+        }))]));
         body = body.child(toggle("blank", "xlsx.pivot-blank-rows", fld.insert_blank_row, |x| x.insert_blank_row = !x.insert_blank_row));
         let footer = chrome::action_bar().action(chrome::dialog_close_definition(cx));
         Some(SidebarPanel::with_footer(text("xlsx.pivot-field.title"), body.into_any_element(), footer))

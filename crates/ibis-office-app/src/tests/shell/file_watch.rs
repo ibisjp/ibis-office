@@ -36,7 +36,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 /// A sample of each kind, and another sample of the kind to stand for what the other app wrote.
 fn samples(kind: Kind) -> (&'static str, &'static str) {
     match kind {
-        Kind::Pdf => unreachable!("a PDF is only viewed: the scenarios do not make one"),
+        Kind::Pdf | Kind::Diagram => unreachable!("a PDF is only viewed and a drawing is not made here: the scenarios do not make one"),
         Kind::Document => ("test/editing/docx-report.docx", "test/editing/docx-index-basic.docx"),
         Kind::Workbook => ("test/editing/xlsx-sales.xlsx", "test/editing/xlsx-cell-images-excel.xlsx"),
         Kind::Presentation => ("test/editing/pptx-comments-modern.pptx", "test/editing/pptx-footer-by-powerpoint.pptx"),
@@ -91,7 +91,7 @@ fn dialog_open(s: &mut Scenario) -> bool {
 
 fn edit(s: &mut Scenario, kind: Kind) {
     match kind {
-        Kind::Pdf => unreachable!("a PDF is only viewed: the scenarios do not make one"),
+        Kind::Pdf | Kind::Diagram => unreachable!("a PDF is only viewed and a drawing is not made here: the scenarios do not make one"),
         Kind::Document => {
             let (id, _) = s.paragraph(0);
             s.click_text(ibis_doc_model::FlowPos::new(id, 0));
@@ -395,7 +395,7 @@ fn os_watcher_reaches_the_window() {
         for w in cx.windows() {
             let Some(root) = w.downcast::<gpui_kit::component::Root>() else { continue };
             root.update(cx, |root, _, cx| {
-                if let Ok(editor) = root.view().clone().downcast::<crate::shell::editor::SlideEditor>() {
+                if let Ok(editor) = root.view().clone().downcast::<crate::shell::editor::BaseEditor>() {
                     asked += usize::from(editor.read(cx).watch.dialog);
                 }
             })
@@ -414,7 +414,7 @@ fn same_file() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("sub")).unwrap();
     let file = dir.join("Report.docx");
-    std::fs::copy(root("test/editing/docx-report.docx"), &file).unwrap();
+    std::fs::copy(crate::shell::scenario::fixture("test/editing/docx-report.docx"), &file).unwrap();
     let other = dir.join("other.docx");
     std::fs::copy(root("test/editing/docx-report.docx"), &other).unwrap();
     assert!(same_file(&file, &file));

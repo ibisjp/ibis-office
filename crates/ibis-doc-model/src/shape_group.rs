@@ -21,6 +21,7 @@ pub fn leaves(group: &ShapeGroup, out: &mut Vec<ShapeId>) {
 
 /// The ids (`native_id`) the groups and the groups inside them use.
 pub fn native_ids(groups: &[ShapeGroup]) -> HashSet<u32> {
+    // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
     fn walk(groups: &[ShapeGroup], out: &mut HashSet<u32>) {
         for g in groups {
             if let Ok(id) = g.native_id.parse::<u32>() {
@@ -146,6 +147,7 @@ pub fn group(slide: &Slide, selected: &[ShapeId], name_of: impl Fn(usize) -> Str
 /// The groups whose shapes are all among `shape_ids` (the groups a copy of those shapes takes along): the outermost ones, whole; where an
 /// outer group is only partly chosen, the groups inside it that are chosen whole (a chosen group in a group is copied as a group).
 pub fn groups_of(groups: &[ShapeGroup], shape_ids: &[ShapeId]) -> Vec<ShapeGroup> {
+    // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
     fn collect(groups: &[ShapeGroup], set: &HashSet<ShapeId>, out: &mut Vec<ShapeGroup>) {
         for g in groups {
             let mut l = Vec::new();
@@ -166,6 +168,7 @@ pub fn groups_of(groups: &[ShapeGroup], shape_ids: &[ShapeId]) -> Vec<ShapeGroup
 
 /// A copy of a group (and the groups in it) over the copied shapes: `id_map` is from the original shapes to their copies, `used` the
 /// `native_id`s taken (the ones of the new groups are added).
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 pub fn copy_group(group: &ShapeGroup, id_map: &HashMap<ShapeId, ShapeId>, used: &mut HashSet<u32>) -> ShapeGroup {
     let native = unused_native_id(used);
     used.insert(native);

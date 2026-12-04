@@ -195,7 +195,7 @@ fn d2_touch_seen() {
     let _probe = buttons::Probe::new();
     let mut s = open(FILES[0]);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();

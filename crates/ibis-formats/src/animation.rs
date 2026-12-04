@@ -123,6 +123,7 @@ pub(crate) fn read(slide: Node, shapes: &HashMap<String, ShapeId>, groups: &Hash
 
 /// CT_TimeNodeList permits nested parallel and sequential containers. Office
 /// versions need not insert exactly the same number of wrapper nodes.
+// limit-ok: the XML tree of a part that `Package::read` checked (nested at most `MAX_ELEMENT_NESTING`; tests/limits_nesting.rs)
 fn read_time_node(node:Node,parent_delay:u32,targets:&Targets<'_>,trigger:&AnimationTrigger,out:&mut Vec<Animation>){
     if node.attribute("presetClass").is_some(){read_effects(node,parent_delay,targets,trigger,out);return;}
     let nested_delay=parent_delay.saturating_add(delay(node));
@@ -271,6 +272,9 @@ pub(crate) fn read_effect(e: Node, group_delay: u32, shape: ShapeId, trigger: An
             _ => None,
         })?),
         AnimationClass::Entrance | AnimationClass::Exit => match preset.0 {
+            // アピール whose `set` of the visibility begins later than the effect (a deck made with Timing.Duration = 2 s: PowerPoint writes the `set` at
+            // `delay="1999"`, and the shape comes in at 1999 ms into the effect, #89 entr/1): played as the behaviours say, not at once.
+            1 if behaviors.iter().any(|b| b.begin > 1) => AnimationLook::Preset,
             1 => AnimationLook::Appear,
             // Fly in / out (スライドイン): the subtype says from where.
             2 => match side(preset.1) {
@@ -667,6 +671,22 @@ mod tests {
         // A shape that is neither is no effect.
         let doc = roxmltree::Document::parse(xml).unwrap();
         assert!(read(doc.root_element(), &shapes, &HashMap::new()).is_empty());
+    }
+
+    /// アピール as PowerPoint writes it with a duration of 2 s (#89 entr/1): the `set` of the visibility at `delay="1999"` comes in at the end of the 2 s, not at once;
+    /// the usual アピール (`delay="0"`) stays an Appear.
+    #[test]
+    fn an_appear_whose_set_is_late_is_played_as_its_behaviours() {
+        let xml = |delay: &str| format!(r#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst><p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="5" presetID="1" presetClass="entr" presetSubtype="0" fill="hold" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="6" dur="1" fill="hold"><p:stCondLst><p:cond delay="{delay}"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="4"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing></p:sld>"#);
+        let shapes: HashMap<String, ShapeId> = [("4".to_string(), ShapeId(40))].into();
+        let look = |delay: &str| {
+            let x = xml(delay);
+            let doc = roxmltree::Document::parse(&x).unwrap();
+            let e = read(doc.root_element(), &shapes, &HashMap::new());
+            (e[0].look, e[0].behaviors.iter().map(|b| b.begin).collect::<Vec<_>>())
+        };
+        assert_eq!(look("0").0, AnimationLook::Appear);
+        assert_eq!(look("1999"), (AnimationLook::Preset, vec![1999]));
     }
 
     #[test]

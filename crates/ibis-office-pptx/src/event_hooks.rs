@@ -5,11 +5,11 @@
 
 use gpui_kit::*;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(EventHooks)]
-impl SlideEditor {
+impl BaseEditor {
     /// Escape, before the window's dialogs: the slide show in progress takes it.
     pub(crate) fn pptx_cancel_tool_early(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if let Some(show) = super::slideshow::Slideshow::of_mut(&mut *self.format) {

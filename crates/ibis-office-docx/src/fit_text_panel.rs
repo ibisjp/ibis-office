@@ -4,7 +4,7 @@
 //! Character distribution uses the existing OOXML fitText layout and editing history.
 use crate::shell::{
     chrome::{self, SidebarPanel},
-    editor::SlideEditor,
+    editor::BaseEditor,
     i18n::text,
 };
 use gpui_kit::component::input::InputState;
@@ -20,7 +20,7 @@ pub struct FitTextState {
     id: u32,
 }
 #[ibis_office_macros::editor_ext(FitTextPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// The whole contiguous fitText group containing the insertion point.
     pub fn fit_text_at_caret(&self) -> Option<(FlowPos, FlowPos, u32, u32)> {
         let caret = self.doc_state()?.caret?;
@@ -129,7 +129,7 @@ impl SlideEditor {
             to: p.to,
             change: RunChange::FitText(value),
         };
-        if self.run_flow(vec![command], cx) {
+        if crate::document_values::SET_FIT_TEXT.run(self, vec![command], cx) {
             self.doc_state_mut().unwrap().fit_text_edit = None;
             self.sidebar_open = false;
             self.focus_handle.focus(window, cx);
@@ -139,7 +139,7 @@ impl SlideEditor {
         let p = self.doc_state()?.fit_text_edit.as_ref()?;
         let field = chrome::text_field(&p.input).spinner(
             "fit-text-width",
-            chrome::SpinnerSpec::new(0.5).min(0.05),
+            chrome::SpinnerSpec::new(0.5, 6).min(0.05),
             cx,
             |e, v, w, cx| {
                 if let Some(p) = e.doc_state().and_then(|s| s.fit_text_edit.as_ref()) {

@@ -1,0 +1,3129 @@
+# ibisOffice UI text (Indonesian): xlsx. Kunci<TAB>teks (shell/i18n.rs).
+xlsx.sort	Urutkan Rentang
+xlsx.delete-row	Hapus Baris
+xlsx.delete-column	Hapus Kolom
+xlsx.delete-cells	Hapus Sel…
+xlsx.rename-sheet	Ganti Nama Lembar…
+xlsx.duplicate-sheet	Duplikat Lembar
+xlsx.hide-sheet	Sembunyikan Lembar
+xlsx.delete-sheet	Hapus Lembar
+xlsx.freeze	Bekukan
+xlsx.freeze-panes	Bekukan Panel
+xlsx.unfreeze-panes	Lepas Pembekuan Panel
+xlsx.freeze-at-selection	Bekukan Panel pada Pilihan
+xlsx.freeze-top-row	Bekukan Baris Teratas
+xlsx.freeze-first-column	Bekukan Kolom Pertama
+xlsx.print-area-menu	Area Cetak
+xlsx.set-print-area	Atur Area Cetak
+xlsx.print-area-add	Tambahkan ke Area Cetak
+xlsx.clear-print-area	Hapus Area Cetak
+xlsx.cell-link-open	Buka Tautan
+xlsx.cell-link-edit	Edit Tautan…
+xlsx.cell-link-remove	Hapus Tautan
+xlsx.ruler	Penggaris
+xlsx.ruler-unit	Satuan Penggaris
+xlsx.ruler-unit.cm	Sentimeter (cm)
+xlsx.ruler-unit.mm	Milimeter (mm)
+xlsx.ruler-unit.inch	Inci (in)
+xlsx.ruler-unit.point	Poin (pt)
+xlsx.ruler-unit.pica	Pica (pica)
+xlsx.gridlines	Tampilkan Garis Kisi
+xlsx.headings	Tampilkan Judul Baris dan Kolom
+xlsx.formula-bar	Tampilkan Bilah Rumus
+xlsx.show-formulas	Tampilkan Rumus
+xlsx.show-zeros	Tampilkan Nol
+xlsx.hide-ink	Sembunyikan Tinta
+xlsx.normal-view	Normal
+xlsx.page-break-preview	Pratinjau Pemisah Halaman
+xlsx.page-layout	Tata Letak Halaman
+xlsx.clear-filter	Hapus Filter
+xlsx.name-manager	Pengelola Nama
+xlsx.define-name	Tentukan Nama…
+xlsx.page-setup	Pengaturan Halaman…
+xlsx.margins	Margin
+xlsx.header-footer	Header & Footer…
+xlsx.spelling.check	Ejaan…
+xlsx.spelling	Ejaan…
+xlsx.insert-link	Sisipkan Tautan…
+xlsx.insert-symbol	Simbol…
+xlsx.logical-functions	Fungsi Logika
+xlsx.datetime-functions	Fungsi Tanggal & Waktu
+xlsx.fn.ifs	IFS
+xlsx.fn.iferror	IFERROR
+xlsx.fn.and	AND
+xlsx.fn.or	OR
+xlsx.fn.not	NOT
+xlsx.underline-menu	Garis Bawah
+xlsx.underline-single	Garis Bawah Tunggal
+xlsx.underline-double	Garis Bawah Ganda
+xlsx.screenshot	Tangkapan Layar
+xlsx.screenshot.available-windows	Jendela yang Tersedia
+xlsx.screenshot.clipping	Cuplikan Layar…
+xlsx.screenshot.clipboard	Tangkapan Layar dari Papan Klip
+xlsx.insert.screenshot	Tangkapan Layar
+xlsx.insert.screenshot.available-windows	Jendela yang Tersedia
+xlsx.insert.screenshot.clipping	Cuplikan Layar…
+xlsx.insert.screenshot.clipboard	Tangkapan Layar dari Papan Klip
+xlsx.zoom-selection	Perbesar ke Pilihan
+xlsx.custom-views	Tampilan Kustom…
+xlsx.hide-window	Sembunyikan Jendela
+xlsx.unhide-window	Tampilkan Jendela…
+xlsx.insert-row-above	Sisipkan Baris di Atas
+xlsx.insert-row-below	Sisipkan Baris di Bawah
+xlsx.insert-column-left	Sisipkan Kolom di Kiri
+xlsx.insert-column-right	Sisipkan Kolom di Kanan
+xlsx.insert-cells	Sisipkan Sel…
+xlsx.insert-sheet	Lembar Baru
+xlsx.insert-table	Tabel…
+xlsx.chart-format	Format Bagan…
+xlsx.filter	Buat Filter
+xlsx.protect	Lindungi Lembar dan Rentang
+xlsx.named-ranges	Rentang Bernama
+xlsx.validation	Validasi Data
+xlsx.validation.circle-invalid	Lingkari Data Tidak Valid
+xlsx.validation.clear-circles	Hapus Lingkaran Validasi
+xlsx.split-text	Pisahkan Teks ke Kolom
+xlsx.cell-styles	Gaya Sel
+xlsx.new-cell-style	Gaya Sel Baru…
+xlsx.new-cell-style-title	Gaya Sel Baru
+conditional.expression	Rumus Bernilai Benar
+xlsx.header-clear	Hapus Isi
+xlsx.header-clear-formats	Hapus Format
+xlsx.fill-none	Tanpa Isian
+xlsx.number-format-custom	Kustom…
+xlsx.merge-center	Gabung & Tengah
+xlsx.merge-across	Gabung Lintas
+xlsx.merge	Gabungkan Sel
+xlsx.unmerge	Batalkan Penggabungan Sel
+xlsx.shrink	Kecilkan agar Muat
+xlsx.unhide-sheet	Tampilkan Lembar
+xlsx.tab-color-none	Tanpa Warna
+xlsx.move-sheet-left	Pindahkan Lembar ke Kiri
+xlsx.move-sheet-right	Pindahkan Lembar ke Kanan
+xlsx.split	Pisah
+xlsx.sort-manage	Opsi Urutkan…
+xlsx.remove-duplicates	Hapus Duplikat…
+xlsx.goto-destination	Buka
+xlsx.goto-no-destinations	(Tidak ada nama atau riwayat)
+xlsx.goto-type-name	Nama
+xlsx.goto-type-history	Riwayat
+xlsx.goto-special-button	Khusus…
+xlsx.goto-special	Buka Khusus…
+xlsx.text-to-columns	Teks ke Kolom…
+xlsx.sort-descending	Urutkan Rentang (Menurun)
+xlsx.export-csv	CSV UTF-8 (.csv, Lembar Saat Ini)
+xlsx.export-csv-sjis	CSV Shift_JIS (.csv, Lembar Saat Ini)
+xlsx.export-tsv	TSV Teks (.tsv, Lembar Saat Ini)
+xlsx.export-ods	Spreadsheet OpenDocument (.ods, Seluruh Buku Kerja)
+xlsx.export-html	Halaman Web (.html, Lembar Saat Ini)
+xlsx.insert-cells-right	Sisipkan Sel (Geser Sel ke Kanan)
+xlsx.delete-cells-left	Hapus Sel (Geser Sel ke Kiri)
+xlsx.group	Kelompokkan
+xlsx.ungroup	Batalkan Pengelompokan
+xlsx.collapse	Sembunyikan Detail
+xlsx.expand	Tampilkan Detail
+xlsx.outline-summary-below	Baris Ringkasan di Bawah Detail
+xlsx.outline-summary-right	Kolom Ringkasan di Kanan Detail
+xlsx.conditional	Pemformatan Bersyarat
+xlsx.paste-skip-blanks	Lewati Sel Kosong
+xlsx.clear-all	Hapus Semua
+xlsx.border-styles	Gaya Garis Tepi
+xlsx.border-colors	Warna Garis Tepi
+xlsx.unhide-sheets	Tampilkan Lembar
+xlsx.tab-colors	Warna Tab
+xlsx.compatibility-version	Versi Kompatibilitas Perhitungan
+xlsx.paste-special	Tempel Spesial
+xlsx.paste-special-dots	Tempel Spesial...
+xlsx.paste-comments	Komentar dan Catatan
+xlsx.paste-all-except-borders	Semua Kecuali Garis Tepi
+xlsx.paste-column-widths	Lebar Kolom
+xlsx.paste-formulas-and-number-formats	Rumus dan Format Angka
+xlsx.paste-values-and-number-formats	Nilai dan Format Angka
+xlsx.paste-operation	Operasi
+xlsx.paste-none	Tidak Ada
+xlsx.paste-options	Opsi
+_xlsx.light-gray	Abu-abu Muda
+_xlsx.sum	Jumlah
+_xlsx.average	Rata-rata
+_xlsx.count-numbers	Hitung Angka
+_xlsx.max	Maks
+_xlsx.cannot-paste-here	Tidak dapat menempel di sini
+_xlsx.copy-cells-first-to-use-paste-special	Salin sel terlebih dahulu untuk menggunakan Tempel Spesial
+_xlsx.resolved	Diselesaikan
+_xlsx.less-than	Kurang Dari
+_xlsx.less-than-or-equal-to	Kurang Dari atau Sama Dengan
+_xlsx.equal-to	Sama Dengan
+_xlsx.not-equal-to	Tidak Sama Dengan
+_xlsx.greater-than-or-equal-to	Lebih Dari atau Sama Dengan
+_xlsx.greater-than	Lebih Dari
+_xlsx.between	Di Antara
+_xlsx.not-between	Tidak Di Antara
+_xlsx.comparison-value-or-formula-e-g-10-a1-0	Nilai pembanding atau rumus (misalnya 10, A1>0)
+_xlsx.second-comparison-value-or-formula	Nilai atau rumus pembanding kedua
+_xlsx.the-sheet-or-rule-has-changed-reopen-it	Lembar atau aturan telah berubah. Buka kembali.
+_xlsx.enter-a-valid-range-or-formula-and-a-6-digit-fil	Masukkan rentang atau rumus yang valid dan warna isian 6 digit.
+_xlsx.update-rule	Perbarui Aturan
+_xlsx.add-rule	Tambahkan Aturan
+_xlsx.add-as-copy	Tambahkan sebagai Salinan
+_xlsx.delete-rules-in-selection	Hapus Aturan dalam Pilihan
+_xlsx.stop-on	Berhenti: Aktif
+_xlsx.stop-off	Berhenti: Nonaktif
+_xlsx.number-format-custom	Format Angka (Kustom)
+_xlsx.the-sheet-has-changed-reopen-it	Lembar telah berubah. Buka kembali.
+_xlsx.enter-a-valid-cell-range	Masukkan rentang sel yang valid.
+_xlsx.select-at-least-one-column	Pilih setidaknya satu kolom.
+_xlsx.check-the-range-and-headers	Periksa rentang dan judul.
+_xlsx.no-duplicate-values-were-found	Tidak ditemukan nilai duplikat.
+_xlsx.copy-cells	Salin Sel
+_xlsx.fill-series	Isi Deret
+_xlsx.fill-formatting-only	Isi Pemformatan Saja
+_xlsx.fill-without-formatting	Isi Tanpa Pemformatan
+_xlsx.fill-days	Isi Hari
+_xlsx.fill-weekdays	Isi Hari Kerja
+_xlsx.fill-months	Isi Bulan
+_xlsx.fill-years	Isi Tahun
+_xlsx.cannot-fill-here	Tidak dapat mengisi di sini
+_xlsx.equals	Sama Dengan
+_xlsx.does-not-equal	Tidak Sama Dengan
+_xlsx.greater-than-2	Lebih Dari
+_xlsx.greater-than-or-equal-to-2	Lebih Dari atau Sama Dengan
+_xlsx.less-than-2	Kurang Dari
+_xlsx.less-than-or-equal-to-2	Kurang Dari atau Sama Dengan
+_xlsx.begins-with	Diawali Dengan
+_xlsx.does-not-begin-with	Tidak Diawali Dengan
+_xlsx.ends-with	Diakhiri Dengan
+_xlsx.does-not-end-with	Tidak Diakhiri Dengan
+_xlsx.contains	Berisi
+_xlsx.does-not-contain	Tidak Berisi
+_xlsx.after	Setelah
+_xlsx.on-or-after	Pada atau Setelah
+_xlsx.before	Sebelum
+_xlsx.on-or-before	Pada atau Sebelum
+_xlsx.tomorrow	Besok
+_xlsx.today	Hari Ini
+_xlsx.yesterday	Kemarin
+_xlsx.next-week	Minggu Depan
+_xlsx.this-week	Minggu Ini
+_xlsx.last-week	Minggu Lalu
+_xlsx.next-month	Bulan Depan
+_xlsx.this-month	Bulan Ini
+_xlsx.last-month	Bulan Lalu
+_xlsx.next-quarter	Kuartal Depan
+_xlsx.this-quarter	Kuartal Ini
+_xlsx.last-quarter	Kuartal Lalu
+_xlsx.next-year	Tahun Depan
+_xlsx.this-year	Tahun Ini
+_xlsx.last-year	Tahun Lalu
+_xlsx.year-to-date	Tahun hingga Saat Ini
+_xlsx.blanks	(Kosong)
+_xlsx.search	Cari
+_xlsx.enter-a-date-such-as-10-7-2026	Masukkan tanggal, misalnya 10/7/2026.
+_xlsx.enter-a-value	Masukkan nilai.
+_xlsx.enter-a-number-from-1-to-100	Masukkan angka dari 1 sampai 100.
+_xlsx.enter-a-number-from-1-to-500	Masukkan angka dari 1 sampai 500.
+_xlsx.sort-ascending	Urutkan Naik
+_xlsx.sort-descending	Urutkan Turun
+_xlsx.text-filters	Filter Teks
+_xlsx.sort-smallest-to-largest	Urutkan Terkecil ke Terbesar
+_xlsx.sort-largest-to-smallest	Urutkan Terbesar ke Terkecil
+_xlsx.number-filters	Filter Angka
+_xlsx.sort-oldest-to-newest	Urutkan Terlama ke Terbaru
+_xlsx.sort-newest-to-oldest	Urutkan Terbaru ke Terlama
+_xlsx.date-filters	Filter Tanggal
+_xlsx.select-all-search-results	(Pilih Semua Hasil Pencarian)
+_xlsx.select-all	(Pilih Semua)
+_xlsx.sort-by-cell-color	Urutkan menurut Warna Sel
+_xlsx.filter-by-cell-color	Filter menurut Warna Sel
+_xlsx.sort-by-font-color	Urutkan menurut Warna Font
+_xlsx.filter-by-font-color	Filter menurut Warna Font
+_xlsx.equals-2	Sama Dengan…
+_xlsx.does-not-equal-2	Tidak Sama Dengan…
+_xlsx.begins-with-2	Diawali Dengan…
+_xlsx.ends-with-2	Diakhiri Dengan…
+_xlsx.contains-2	Berisi…
+_xlsx.does-not-contain-2	Tidak Berisi…
+_xlsx.greater-than-3	Lebih Dari…
+_xlsx.greater-than-or-equal-to-3	Lebih Dari atau Sama Dengan…
+_xlsx.less-than-3	Kurang Dari…
+_xlsx.less-than-or-equal-to-3	Kurang Dari atau Sama Dengan…
+_xlsx.before-2	Sebelum…
+_xlsx.after-2	Setelah…
+_xlsx.between-2	Di Antara…
+_xlsx.top-10	10 Teratas…
+_xlsx.above-average	Di Atas Rata-rata
+_xlsx.below-average	Di Bawah Rata-rata
+_xlsx.all-dates-in-the-period	Semua Tanggal dalam Periode ▾
+_xlsx.all-dates-in-the-period-2	Semua Tanggal dalam Periode ▸
+_xlsx.custom-filter	Filter Kustom…
+_xlsx.autofilter-options	Opsi AutoFilter
+_xlsx.none	(Tidak Ada)
+_xlsx.use-to-represent-any-single-character-use-to-rep	Gunakan ? untuk mewakili satu karakter apa pun. Gunakan * untuk mewakili rangkaian karakter apa pun.
+_xlsx.top-10-autofilter	AutoFilter 10 Teratas
+_xlsx.top	Teratas ▾
+_xlsx.bottom	Terbawah ▾
+_xlsx.percent	Persen ▾
+_xlsx.items	Item ▾
+_xlsx.find-what	Temukan apa
+_xlsx.replace-with	Ganti dengan
+_xlsx.include-formulas	Sertakan rumus
+_xlsx.no-matching-cells-were-found	Tidak ada sel yang cocok.
+_xlsx.numbers	Angka
+_xlsx.column	Kolom
+_xlsx.row	Baris
+_xlsx.autofit-column-width	Sesuaikan Lebar Kolom Otomatis
+_xlsx.autofit-row-height	Sesuaikan Tinggi Baris Otomatis
+_xlsx.https-or-sheet1-a1	https://… atau #Sheet1!A1
+_xlsx.no-link	(Tanpa tautan)
+_xlsx.sheet	Lembar
+_xlsx.fit-sheet-to-window	Sesuaikan Lembar ke Jendela
+_xlsx.new-name	Nama Baru
+_xlsx.use-selection	Gunakan Pilihan
+_xlsx.name-selection	Beri Nama Pilihan
+_xlsx.name-manager	Pengelola Nama
+_xlsx.add-name	Tambahkan Nama
+_xlsx.update-name	Perbarui Nama
+_xlsx.refers-to-or-formula	Merujuk ke atau Rumus
+_xlsx.refers-to-or-formula-e-g-sum-a1-a5-or-0-1	Rujukan atau rumus (misalnya =SUM(A1:A5) atau 0.1)
+_xlsx.normal	Normal
+_xlsx.narrow	Sempit
+_xlsx.wide	Lebar
+_xlsx.orientation	Orientasi
+_xlsx.scale	Skala
+_xlsx.fit-to-1-page	Muat dalam 1 Halaman
+_xlsx.print-area	Area Cetak
+_xlsx.clear	Hapus
+_xlsx.print-area-none-used-range	Area Cetak: Tidak Ada (rentang terpakai)
+_xlsx.insert-delete-above-selected-row	Sisipkan/Hapus di Atas Baris yang Dipilih
+_xlsx.the-reference-is-not-valid	Rujukan tidak valid.
+_xlsx.go-to	Buka
+_xlsx.reference	Rujukan
+_xlsx.column-a-b	Kolom (A, B…)
+_xlsx.specify-column-names-within-the-range-each-colum	Tentukan nama kolom dalam rentang. Setiap kolom dan kunci hanya dapat ditentukan sekali.
+_xlsx.range-to-sort	Rentang untuk Diurutkan
+_xlsx.select-column	Pilih kolom
+_xlsx.cell-values	Nilai Sel
+_xlsx.ascending	Naik
+_xlsx.descending	Turun
+_xlsx.add-column	Tambahkan Kolom
+_xlsx.sort	Urutkan
+_xlsx.sort-2	Urutkan
+_xlsx.no-fill	(Tanpa Isian)
+_xlsx.automatic	(Otomatis)
+_xlsx.tables-cannot-overlap	Tabel tidak boleh tumpang tindih.
+_xlsx.there-is-no-sheet	Tidak ada lembar.
+_xlsx.a-range-containing-merged-cells-cannot-be-made-i	Rentang yang berisi sel gabungan tidak dapat dijadikan tabel.
+_xlsx.the-cell-just-below-the-range-is-not-empty-so-a	Sel tepat di bawah rentang tidak kosong, sehingga baris judul tidak dapat ditambahkan.
+_xlsx.create-table	Buat Tabel
+_xlsx.specify-the-data-range-to-convert-to-a-table	Tentukan rentang data yang akan diubah menjadi tabel
+_xlsx.specify-the-new-data-range-for-your-table	Tentukan rentang data baru untuk tabel Anda
+_xlsx.my-table-has-headers	Tabel saya memiliki judul
+_xlsx.text	Teks
+_xlsx.light-orange	Oranye Muda
+_xlsx.number-2-decimal-places	Angka (2 desimal)
+_xlsx.currency	Mata Uang
+_xlsx.accounting	Akuntansi
+_xlsx.short-date	Tanggal Singkat
+_xlsx.long-date	Tanggal Panjang
+_xlsx.time	Waktu
+_xlsx.percentage	Persentase
+_xlsx.fraction	Pecahan
+_xlsx.scientific	Ilmiah
+_xlsx.cannot-move-part-of-a-merged-cell	Tidak dapat memindahkan sebagian sel gabungan
+_xlsx.this-name-cannot-be-used-as-a-sheet-name	Nama ini tidak dapat digunakan sebagai nama lembar
+_xlsx.thin	Tipis
+_xlsx.hairline	Sangat Tipis
+_xlsx.medium	Sedang
+_xlsx.medium-dashed	Sedang Putus-putus
+_xlsx.medium-dash-dot	Sedang Strip-Titik
+_xlsx.medium-dash-dot-dot	Sedang Strip-Titik-Titik
+_xlsx.slant-dash-dot	Miring Strip-Titik
+_xlsx.no-underline	Tanpa Garis Bawah
+_xlsx.single-underline	Garis Bawah Tunggal
+_xlsx.double-underline	Garis Bawah Ganda
+_xlsx.single-accounting-underline	Garis Bawah Akuntansi Tunggal
+_xlsx.double-accounting-underline	Garis Bawah Akuntansi Ganda
+_xlsx.all-borders	Semua Garis Tepi
+_xlsx.outside-borders	Garis Tepi Luar
+_xlsx.bottom-border	Garis Tepi Bawah
+_xlsx.top-border	Garis Tepi Atas
+_xlsx.left-border	Garis Tepi Kiri
+_xlsx.right-border	Garis Tepi Kanan
+_xlsx.diagonal-up-border	Garis Tepi Diagonal Naik
+_xlsx.diagonal-down-border	Garis Tepi Diagonal Turun
+_xlsx.thick-bottom-border	Garis Tepi Bawah Tebal
+_xlsx.double-bottom-border	Garis Tepi Bawah Ganda
+_xlsx.no-border	Tanpa Garis Tepi
+_xlsx.center-across-selection	Rata Tengah di Seluruh Pilihan
+_xlsx.fill	Isi
+_xlsx.decrease-indent	Kurangi Indentasi
+_xlsx.increase-indent	Tambah Indentasi
+_xlsx.version-1	Versi 1
+_xlsx.version-2	Versi 2
+_xlsx.all	Semua
+_xlsx.values	Nilai
+_xlsx.formats	Format
+_xlsx.transpose	Transpos
+_xlsx.paste-link	Tempel Tautan
+_xlsx.add	Tambah
+_xlsx.subtract	Kurangi
+_xlsx.multiply	Kalikan
+_xlsx.divide	Bagi
+_xlsx.edit	Edit
+_xlsx.portrait	Potret
+_xlsx.landscape	Lanskap
+A4	A4
+B5	B5
+A3	A3
+_xlsx.letter	Letter
+_xlsx.underline-style	Gaya Garis Bawah
+_xlsx.find-next	Temukan Berikutnya
+100%	100%
+_xlsx.cut	Potong
+_xlsx.paste	Tempel
+_xlsx.page-break	Sisipkan Pemisah Halaman
+_xlsx.page-number	Nomor Halaman
+_xlsx.equation	Persamaan
+_xlsx.formula-is-true	Rumus Bernilai Benar
+_xlsx.conditional-formatting	Pemformatan Bersyarat
+xlsx.flash-fill	Isi Kilat
+_xlsx.clear-filter-from-name	Hapus Filter dari "{name}"
+_xlsx.page-1-of	Halaman 1 dari ?
+_xlsx.month-m	Bulan {m}
+_xlsx.exported-to-path	Diekspor ke {path}
+_xlsx.this-operation-can-t-be-done-err	Operasi ini tidak dapat dilakukan ({err})
+_xlsx.chart-title	Judul Bagan
+_xlsx.format-chart	Format Bagan
+_xlsx.select-a-chart	Pilih bagan.
+_xlsx.sheet-name	Nama Lembar
+_xlsx.cell-color-color	Warna Sel {color}
+_xlsx.rows-to-repeat-at-top	Baris untuk Diulang di Atas
+_xlsx.rows-to-repeat-at-top-rows-printed-on-every-page	Baris untuk diulang di atas: {rows} (dicetak di setiap halaman)
+_xlsx.rows-to-repeat-at-top-none	Baris untuk diulang di atas: tidak ada
+_xlsx.table-n	Tabel{n}
+_xlsx.count-count	Hitung: {count}
+_xlsx.file-name	Nama Berkas
+_xlsx.font-color-color	Warna Font {color}
+_xlsx.level-n	Tingkat {n}
+_xlsx.column-name	Kolom {name}
+_xlsx.column-n	Kolom{n}
+_xlsx.a-different-chart-is-selected-open-format-chart	Bagan lain dipilih. Buka kembali Format Bagan.
+_xlsx.print-area-range	Area cetak: {range}
+_xlsx.average-average-count-count-sum-sum	Rata-rata: {average}   Hitung: {count}   Jumlah: {sum}
+_xlsx.show-rows-where-name	Tampilkan baris jika: {name}
+_xlsx.couldn-t-export-error	Tidak dapat mengekspor: {error}
+_xlsx.html-export-too-large	Lembar terlalu besar untuk diekspor sebagai halaman web
+_xlsx.the-minimum-must-be-less-than-the-maximum	Nilai minimum harus lebih kecil dari nilai maksimum.
+_xlsx.enter-numbers-for-the-minimum-maximum-and-major	Masukkan angka untuk nilai minimum, maksimum, dan satuan utama (kosong untuk Otomatis).
+_xlsx.gridlines	Garis Kisi
+_xlsx.major-unit	Satuan Utama
+_xlsx.the-major-unit-must-be-greater-than-0	Satuan utama harus lebih besar dari 0.
+_xlsx.quarter-q	Kuartal {q}
+_xlsx.vertical-value-axis	Sumbu Vertikal (Nilai)
+_xlsx.sort-by-color	Urutkan menurut Warna
+_xlsx.filter-by-color	Filter menurut Warna
+_xlsx.show	Tampilkan
+_xlsx.use-selected-rows	Gunakan Baris yang Dipilih
+_xlsx.select-a-cell-in-a-table	Pilih sel dalam tabel.
+xlsx.chart-axis-min	Minimum
+xlsx.chart-axis-max	Maksimum
+xlsx.text-direction	Orientasi
+xlsx.font-effects	Superskrip dan Subskrip
+xlsx.fill-pattern	Isian Pola
+xlsx.pattern-color	Warna Pola
+xlsx.fill-gradient	Isian Gradasi
+_xlsx.angle-counterclockwise	Sudut Berlawanan Arah Jarum Jam
+_xlsx.angle-clockwise	Sudut Searah Jarum Jam
+_xlsx.rotate-text-up	Putar Teks ke Atas
+_xlsx.rotate-text-down	Putar Teks ke Bawah
+_xlsx.no-rotation	Tanpa Rotasi
+_xlsx.normal-no-superscript-or-subscript	Normal (Tanpa Superskrip atau Subskrip)
+_xlsx.75-gray	Abu-abu 75%
+_xlsx.50-gray	Abu-abu 50%
+_xlsx.25-gray	Abu-abu 25%
+_xlsx.12-5-gray	Abu-abu 12.5%
+_xlsx.6-25-gray	Abu-abu 6.25%
+_xlsx.horizontal-stripe	Garis Horizontal
+_xlsx.vertical-stripe	Garis Vertikal
+_xlsx.reverse-diagonal-stripe	Garis Diagonal Terbalik
+_xlsx.diagonal-stripe	Garis Diagonal
+_xlsx.diagonal-crosshatch	Silang Diagonal
+_xlsx.thick-diagonal-crosshatch	Silang Diagonal Tebal
+_xlsx.thin-horizontal-stripe	Garis Horizontal Tipis
+_xlsx.thin-vertical-stripe	Garis Vertikal Tipis
+_xlsx.thin-reverse-diagonal-stripe	Garis Diagonal Terbalik Tipis
+_xlsx.thin-diagonal-stripe	Garis Diagonal Tipis
+_xlsx.thin-horizontal-crosshatch	Silang Horizontal Tipis
+_xlsx.thin-diagonal-crosshatch	Silang Diagonal Tipis
+xlsx.pivot-refresh	Segarkan PivotTable
+xlsx.pivot-refresh-all	Segarkan Semua
+_xlsx.select-a-cell-in-a-pivottable	Pilih sel dalam PivotTable.
+xlsx.pivot-insert	PivotTable…
+xlsx.pivot-fields	Bidang PivotTable
+xlsx.pivot-value-settings	Pengaturan Bidang Nilai…
+xlsx.pivot-options	Opsi PivotTable…
+xlsx.pivot-show-details	Tampilkan Detail
+xlsx.pivot-calculated-field	Bidang Terhitung…
+xlsx.pivot-calculated-item	Item Terhitung…
+_xlsx.insert-calculated-field	Sisipkan Bidang Terhitung
+_xlsx.insert-field	Sisipkan Bidang
+_xlsx.calculated-field-added	Bidang terhitung ditambahkan
+_xlsx.calculated-field-deleted	Bidang terhitung dihapus
+_xlsx.name	Nama
+_xlsx.formula	Rumus
+_xlsx.fields	Bidang
+_xlsx.please-enter-a-field-name	Masukkan nama bidang
+_xlsx.please-enter-a-formula	Masukkan rumus
+_xlsx.insert-calculated-item	Sisipkan Item Terhitung
+_xlsx.insert-item	Sisipkan Item
+_xlsx.calculated-item-added	Item terhitung ditambahkan
+_xlsx.calculated-item-deleted	Item terhitung dihapus
+_xlsx.please-enter-an-item-name	Masukkan nama item
+_xlsx.please-enter-a-formula-2	Masukkan rumus
+_xlsx.items-2	Item
+_xlsx.no-fields-available	Tidak ada bidang yang tersedia
+xlsx.pivot-group	Kelompokkan…
+xlsx.pivot-ungroup	Batalkan Pengelompokan PivotTable
+_xlsx.table-or-range	Tabel atau rentang
+_xlsx.where-to-place-the-pivottable	Lokasi PivotTable
+_xlsx.new-worksheet	Lembar kerja baru
+_xlsx.existing-worksheet	Lembar kerja yang ada
+_xlsx.create	Buat
+_xlsx.choose-fields-to-add-to-the-report	Pilih bidang untuk ditambahkan ke laporan
+_xlsx.filters	Filter
+_xlsx.summarize	Ringkas
+_xlsx.values-2	Σ Nilai
+_xlsx.pivottable	PivotTable
+_xlsx.the-data-range-is-not-valid	Rentang data tidak valid.
+_xlsx.select-a-range-of-two-or-more-rows-with-a-headin	Pilih rentang dua baris atau lebih dengan judul di setiap kolom.
+_xlsx.the-location-is-not-valid	Lokasi tidak valid.
+_xlsx.count	Hitung
+_xlsx.max-2	Maks
+_xlsx.min	Min
+_xlsx.product	Produk
+_xlsx.stddev	StdDev
+_xlsx.stddevp	StdDevp
+_xlsx.var	Var
+_xlsx.varp	Varp
+_xlsx.create-pivottable	Buat PivotTable
+_xlsx.pivottable-fields	Bidang PivotTable
+_xlsx.the-pivottable-would-overlap-other-cells-or-anot	PivotTable akan menimpa sel lain atau PivotTable lain, sehingga tidak dapat diubah.
+_xlsx.select-field	Pilih bidang
+_xlsx.all-2	(Semua)
+_xlsx.blank	(kosong)
+_xlsx.table-name	Nama Tabel
+_xlsx.change	Ubah
+_xlsx.table-style-options	Opsi Gaya Tabel
+_xlsx.banded-rows	Baris Berselang-seling
+_xlsx.banded-columns	Kolom Berselang-seling
+_xlsx.filter-button	Tombol Filter
+_xlsx.total-row-functions	Fungsi Baris Total
+_xlsx.table-styles	Gaya Tabel
+_xlsx.light	Terang
+_xlsx.medium-2	Sedang
+_xlsx.dark	Gelap
+_xlsx.table-design	Desain Tabel
+_xlsx.this-table-name-is-not-valid	Nama tabel ini tidak valid.
+_xlsx.this-name-is-already-in-use	Nama ini sudah digunakan.
+_xlsx.the-cells-just-below-the-table-are-not-empty-so	Sel tepat di bawah tabel tidak kosong, sehingga baris total tidak dapat ditambahkan.
+_xlsx.the-table-has-only-its-header-row	Tabel hanya memiliki baris judul.
+_xlsx.the-cells-just-above-the-table-are-not-empty-so	Sel tepat di atas tabel tidak kosong, sehingga baris judul tidak dapat ditambahkan.
+xlsx.table-design	Desain Tabel…
+xlsx.theme-lighter	{name}, Lebih Terang {n}%
+xlsx.theme-darker	{name}, Lebih Gelap {n}%
+xlsx.theme-palette	Palet Warna Tema
+xlsx.theme-colors	Warna dan Font Tema…
+_xlsx.background-1	Latar Belakang 1
+_xlsx.text-1	Teks 1
+_xlsx.background-2	Latar Belakang 2
+_xlsx.text-2	Teks 2
+_xlsx.accent-1	Aksen 1
+_xlsx.accent-2	Aksen 2
+_xlsx.accent-3	Aksen 3
+_xlsx.accent-4	Aksen 4
+_xlsx.accent-5	Aksen 5
+_xlsx.accent-6	Aksen 6
+_xlsx.data-range	Rentang Data
+_xlsx.apply-range	Terapkan Rentang
+_xlsx.switch-row-column	Tukar Baris/Kolom
+_xlsx.the-data-range-of-this-chart-cannot-be-changed	Rentang data bagan ini tidak dapat diubah.
+_xlsx.cannot-read-the-data-range-example-sheet1-a-3-d	Rentang data tidak dapat dibaca (contoh: Sheet1!$A$3:$D$8).
+_xlsx.use-a-range-of-at-least-2-rows-and-2-columns-who	Gunakan rentang minimal 2 baris dan 2 kolom, dengan baris dan kolom pertama berupa judul (teks).
+_xlsx.show-in-compact-form	Tampilkan dalam Bentuk Ringkas
+_xlsx.show-in-outline-form	Tampilkan dalam Bentuk Garis Besar
+_xlsx.show-in-tabular-form	Tampilkan dalam Bentuk Tabel
+_xlsx.do-not-show-subtotals	Jangan Tampilkan Subtotal
+_xlsx.show-all-subtotals-at-bottom-of-group	Tampilkan Semua Subtotal di Bawah Grup
+_xlsx.show-all-subtotals-at-top-of-group	Tampilkan Semua Subtotal di Atas Grup
+_xlsx.show-grand-total-row	Tampilkan Baris Total Keseluruhan
+_xlsx.show-grand-total-column	Tampilkan Kolom Total Keseluruhan
+_xlsx.repeat-all-item-labels	Ulangi Semua Label Item
+_xlsx.for-empty-cells-show	Untuk Sel Kosong Tampilkan
+_xlsx.for-error-values-show	Untuk Nilai Galat Tampilkan
+_xlsx.apply-captions	Terapkan Keterangan
+xlsx.goal-seek	Pencarian Nilai Target…
+goalseek.found	Ditemukan solusi yang membuat sel {formula} {target}: {cell} = {value}
+_xlsx.goal-seek	Pencarian Nilai Target
+_xlsx.set-cell	Atur Sel
+_xlsx.to-value	Ke Nilai
+_xlsx.by-changing-cell	Dengan Mengubah Sel
+_xlsx.run	Jalankan
+_xlsx.set-cell-must-be-a-single-cell-on-this-sheet	Atur Sel harus berupa satu sel di lembar ini.
+_xlsx.by-changing-cell-must-be-a-single-cell-on-this-s	Dengan Mengubah Sel harus berupa satu sel di lembar ini.
+_xlsx.enter-a-number-for-to-value	Masukkan angka untuk Ke Nilai.
+_xlsx.by-changing-cell-must-be-a-number-cell-without-a	Dengan Mengubah Sel harus berupa sel angka tanpa rumus.
+_xlsx.set-cell-must-be-a-cell-with-a-formula-that-retu	Atur Sel harus berupa sel dengan rumus yang menghasilkan angka.
+_xlsx.no-solution-was-found	Tidak ditemukan solusi.
+xlsx.data-table	Tabel Data…
+_xlsx.data-table	Tabel Data
+_xlsx.row-input-cell	Sel Input Baris
+_xlsx.column-input-cell	Sel Input Kolom
+_xlsx.select-the-cells-of-the-data-table-including-the	Pilih sel tabel data (termasuk nilai di bagian atas dan di kiri).
+_xlsx.an-input-cell-must-be-a-single-cell-on-this-shee	Sel input harus berupa satu sel di lembar ini.
+_xlsx.specify-a-row-input-cell-a-column-input-cell-or	Tentukan sel input baris, sel input kolom, atau keduanya.
+xlsx.advanced-filter	Filter Lanjutan…
+xlsx.consolidate	Konsolidasi…
+xlsx.subtotal	Subtotal…
+xlsx.cf-date-occurring	Tanggal yang Terjadi…
+xlsx.cf-date.yesterday	Kemarin
+xlsx.cf-date.today	Hari Ini
+xlsx.cf-date.tomorrow	Besok
+xlsx.cf-date.last7days	Dalam 7 hari terakhir
+xlsx.cf-date.last-week	Minggu lalu
+xlsx.cf-date.this-week	Minggu ini
+xlsx.cf-date.next-week	Minggu depan
+xlsx.cf-date.last-month	Bulan lalu
+xlsx.cf-date.this-month	Bulan ini
+xlsx.cf-date.next-month	Bulan depan
+_xlsx.list-order	Urutan Daftar
+_xlsx.reverse-list-order	Balik Urutan Daftar
+_xlsx.list-configured	Daftar Dikonfigurasi ▾
+_xlsx.list	Daftar…
+_xlsx.custom-list-comma-separated	Daftar Kustom (dipisahkan koma)
+_xlsx.clear-list-normal-order	Hapus Daftar (Urutan Normal)
+_xlsx.sun-sat	Min–Sab
+_xlsx.sunday-saturday	Minggu–Sabtu
+_xlsx.jan-dec	Jan–Des
+_xlsx.q1-q4	K1–K4
+_xlsx.sun-sat-2	Min–Sab
+_xlsx.sunday-saturday-2	Minggu–Sabtu
+_xlsx.jan-dec-2	Jan–Des
+_xlsx.e-g-sun-mon-tue-wed-thu-fri-sat	misalnya Min, Sen, Sel, Rab, Kam, Jum, Sab
+xlsx.calculate-options	Opsi Penghitungan
+xlsx.calculate-auto	Otomatis
+xlsx.calculate-auto-no-table	Otomatis Kecuali Tabel Data
+xlsx.calculate-manual	Manual
+xlsx.calculate-now	Hitung Sekarang
+xlsx.calculate-sheet	Hitung Lembar
+xlsx.scenario-manager	Pengelola Skenario…
+xlsx.sparklines	Sparkline
+xlsx.sparkline-line	Garis…
+xlsx.sparkline-column	Kolom…
+xlsx.sparkline-winloss	Menang/Kalah…
+xlsx.clear-sparklines	Hapus Sparkline
+xlsx.sparkline-clear-selected	Hapus Sparkline yang Dipilih
+xlsx.sparkline-clear-group	Hapus Grup Sparkline yang Dipilih
+xlsx.sparkline-styles	Gaya Sparkline
+xlsx.sparkline-style-1	Gaya 1
+xlsx.sparkline-style-2	Gaya 2
+xlsx.sparkline-style-3	Gaya 3
+xlsx.sparkline-style-4	Gaya 4
+xlsx.sparkline-style-5	Gaya 5
+xlsx.sparkline-style-6	Gaya 6
+xlsx.sparkline-colors	Warna Garis Sparkline
+xlsx.sparkline-color-blue	Biru
+xlsx.sparkline-color-red	Merah
+xlsx.sparkline-color-green	Hijau
+xlsx.sparkline-color-purple	Ungu
+xlsx.sparkline-color-cyan	Sian
+xlsx.sparkline-color-orange	Oranye
+xlsx.sparkline-color-gray	Abu-abu
+xlsx.sparkline-color-black	Hitam
+xlsx.sparkline-display-hidden	Tampilkan Data di Baris dan Kolom Tersembunyi
+xlsx.sparkline-display-hidden-on	Tampilkan Data di Baris dan Kolom Tersembunyi
+xlsx.sparkline-display-hidden-off	Sembunyikan Data di Baris dan Kolom Tersembunyi
+xlsx.sparkline-date-axis-menu	Sumbu Tanggal
+xlsx.sparkline-date-axis-on	Gunakan Sumbu Tanggal
+xlsx.sparkline-date-axis-off	Sumbu Umum (Berjarak Sama)
+xlsx.protect-workbook	Lindungi Buku Kerja…
+xlsx.unprotect-workbook	Batalkan Perlindungan Buku Kerja…
+_xlsx.protect-structure-and-windows	Lindungi struktur dan jendela
+_xlsx.protect	Lindungi
+_xlsx.structure	Struktur
+_xlsx.windows	Jendela
+_xlsx.protect-workbook	Lindungi Buku Kerja
+_xlsx.unprotect-workbook	Batalkan Perlindungan Buku Kerja
+_xlsx.protect-workbook-2	Lindungi Buku Kerja
+_xlsx.select-at-least-one-element-to-protect	Pilih setidaknya satu elemen untuk dilindungi.
+_xlsx.workbook-is-protected-and-cannot-be-changed	Buku kerja dilindungi dan tidak dapat diubah.
+xlsx.paste-validation	Validasi
+xlsx.allow-edit-ranges	Izinkan Pengguna Mengedit Rentang…
+_xlsx.allow-users-to-edit-ranges	Izinkan Pengguna Mengedit Rentang
+_xlsx.ranges-unlocked-when-sheet-is-protected	Rentang dibuka kuncinya saat lembar dilindungi
+_xlsx.no-ranges-registered	Tidak ada rentang terdaftar
+_xlsx.refers-to-cells	Merujuk ke sel
+_xlsx.range-password-optional	Kata sandi rentang (opsional)
+_xlsx.add-apply	Tambah / Terapkan
+_xlsx.password-protected	Dilindungi Kata Sandi
+_xlsx.no-password	Tanpa Kata Sandi
+xlsx.precision-as-displayed	Presisi Seperti yang Ditampilkan
+xlsx.iterative-calculation	Aktifkan Penghitungan Berulang
+xlsx.trace-precedents	Telusuri Preseden
+xlsx.trace-dependents	Telusuri Dependen
+xlsx.remove-arrows	Hapus Panah
+xlsx.remove-all-arrows	Hapus Semua Panah
+xlsx.remove-precedent-arrows	Hapus Panah Preseden
+xlsx.remove-dependent-arrows	Hapus Panah Dependen
+xlsx.evaluate-formula	Evaluasi Rumus...
+xlsx.watch-window	Jendela Pantau...
+_xlsx.evaluate-formula	Evaluasi Rumus
+_xlsx.watch-window	Jendela Pantau
+_xlsx.evaluation-cell	Sel Evaluasi
+_xlsx.formula-and-step-evaluation	Evaluasi Rumus dan Langkah
+_xlsx.step-in-available	Langkah Masuk Tersedia
+_xlsx.evaluate	Evaluasi
+_xlsx.step-in	Masuk
+_xlsx.step-out	Keluar
+xlsx.eval.restart	Mulai Ulang
+_xlsx.the-cell-currently-being-evaluated-does-not-cont	Sel yang sedang dievaluasi tidak berisi rumus.
+_xlsx.add-watch	Tambahkan Pantauan
+_xlsx.delete-all	Hapus Semua
+_xlsx.no-watch-cells-yet-click-add-watch-to-add	Belum ada sel pantauan. Klik "Tambahkan Pantauan" untuk menambahkan.
+_xlsx.sort-by-value	Urutkan menurut Nilai
+xlsx.alt-text	Teks Alternatif…
+xlsx.alt-text.title	Judul
+xlsx.alt-text.description	Deskripsi
+xlsx.alt-text.hint	Masukkan deskripsi gambar atau bentuk yang akan dibacakan oleh pembaca layar.
+xlsx.alt-text.apply	Terapkan
+xlsx.delete-comment	Hapus Komentar
+xlsx.export-xltx	Templat Excel (.xltx)
+xlsx.new-from-template	Baru dari Templat…
+xlsx.accessibility.title	Aksesibilitas
+xlsx.accessibility.desc	Memeriksa buku kerja untuk masalah aksesibilitas.
+xlsx.accessibility.passed	Tidak ditemukan masalah aksesibilitas.
+xlsx.accessibility.passed-sub	Semua gambar memiliki teks alternatif, judul tabel, dan nama lembar sudah diatur dengan benar.
+xlsx.accessibility.recheck	Periksa Ulang
+xlsx.accessibility.recheck-done	Pemeriksaan ulang selesai
+xlsx.print-what	Cetak Apa
+xlsx.print-what.active-sheet	Lembar Aktif
+xlsx.print-what.entire-workbook	Seluruh Buku Kerja
+xlsx.print-what.selection	Pilihan
+xlsx.header.custom	Header Kustom…
+xlsx.footer.custom	Footer Kustom…
+xlsx.header-edit.title	Edit Header
+xlsx.footer-edit.title	Edit Footer
+xlsx.hf.odd-page	Standar / Halaman Ganjil
+xlsx.hf.even-page	Halaman Genap
+xlsx.hf.first-page	Halaman Pertama
+xlsx.hf.left-section	Bagian Kiri
+xlsx.hf.center-section	Bagian Tengah
+xlsx.hf.right-section	Bagian Kanan
+xlsx.hf.insert-page	Halaman (&P)
+xlsx.hf.insert-pages	Jumlah Halaman (&N)
+xlsx.hf.insert-date	Tanggal (&D)
+xlsx.hf.insert-time	Waktu (&T)
+xlsx.hf.insert-file	Berkas (&F)
+xlsx.hf.insert-sheet	Lembar (&A)
+xlsx.hf.code-preview	Kode
+xlsx.hf.diff-first	Halaman Pertama Berbeda
+xlsx.hf.diff-odd-even	Halaman Ganjil & Genap Berbeda
+xlsx.hf.scale-with-doc	Skala Mengikuti Dokumen
+xlsx.hf.align-margins	Rata dengan Margin Halaman
+xlsx.insert-textbox	Kotak Teks
+xlsx.insert-shape	Bentuk
+xlsx.shape.rect	Persegi Panjang
+xlsx.shape.round-rect	Persegi Panjang Sudut Bulat
+xlsx.shape.ellipse	Elips
+xlsx.shape.triangle	Segitiga
+xlsx.shape.right-arrow	Panah Kanan
+xlsx.shape.star5	Bintang 5 Sudut
+xlsx.shape.callout	Callout
+xlsx.shape.heart	Hati
+xlsx.shape.line	Garis
+xlsx.shape.line-arrow	Garis Panah
+xlsx.insert-picture	Gambar
+xlsx.insert-picture-menu	Gambar
+xlsx.insert-picture-in-cell	Tempatkan dalam Sel
+xlsx.insert-picture-over-cells	Tempatkan di atas Sel
+xlsx.place-in-cell	Tempatkan dalam Sel
+xlsx.place-over-cells	Tempatkan di atas Sel
+_xlsx.place-in-cell	Tempatkan dalam Sel
+_xlsx.place-over-cells	Tempatkan di atas Sel
+xlsx.image-file	Gambar dari Berkas
+xlsx.order	Urutan
+xlsx.align	Rata
+xlsx.distribute.horizontal	Distribusikan secara Horizontal
+xlsx.distribute.vertical	Distribusikan secara Vertikal
+xlsx.frame-settings	Ukuran dan Properti...
+xlsx.selection-pane	Panel Pilihan...
+xlsx.shape-fill	Isian Bentuk
+xlsx.shape-fill.none	Tanpa Isian
+xlsx.shape-fill.black	Hitam
+xlsx.shape-fill.white	Putih
+xlsx.shape-fill.blue	Biru
+xlsx.shape-fill.cyan	Sian
+xlsx.shape-fill.green	Hijau
+xlsx.shape-fill.yellow	Kuning
+xlsx.shape-fill.orange	Oranye
+xlsx.shape-fill.red	Merah
+xlsx.shape-fill.purple	Ungu
+xlsx.shape-fill.gray	Abu-abu
+xlsx.shape-stroke	Garis Tepi Bentuk
+xlsx.shape-stroke.none	Tanpa Garis Tepi
+xlsx.shape-stroke.black	Hitam
+xlsx.shape-stroke.white	Putih
+xlsx.shape-stroke.blue	Biru
+xlsx.shape-stroke.cyan	Sian
+xlsx.shape-stroke.green	Hijau
+xlsx.shape-stroke.yellow	Kuning
+xlsx.shape-stroke.orange	Oranye
+xlsx.shape-stroke.red	Merah
+xlsx.shape-stroke.purple	Ungu
+xlsx.shape-stroke.gray	Abu-abu
+xlsx.shape-stroke.width	Ketebalan
+xlsx.shape-stroke.width-0-5	0.5 pt
+xlsx.shape-stroke.width-0-75	0.75 pt
+xlsx.shape-stroke.width-1-5	1.5 pt
+xlsx.shape-stroke.width-2-25	2.25 pt
+xlsx.shape-stroke.width-3	3 pt
+xlsx.shape-stroke.width-4-5	4.5 pt
+xlsx.shape-stroke.width-6	6 pt
+xlsx.shape-stroke.dash	Putus-putus
+xlsx.shape-stroke.dash-solid	Padat
+xlsx.shape-stroke.dash-dash	Strip
+xlsx.shape-stroke.dash-dot	Titik
+xlsx.shape-stroke.dash-dash-dot	Strip Titik
+xlsx.shape-effect	Efek Bentuk
+xlsx.shape-effect.shadow-none	Tanpa Bayangan
+xlsx.shape-effect.shadow-bottom-right	Geser: Kanan Bawah
+xlsx.shape-effect.shadow-right	Geser: Kanan
+xlsx.shape-effect.shadow-soft	Geser: Lembut
+xlsx.chart-data-table	Tabel Data
+xlsx.group-shapes	Kelompokkan
+xlsx.group-shapes.group	Kelompokkan
+xlsx.group-shapes.ungroup	Batalkan Pengelompokan
+xlsx.crop	Pangkas
+xlsx.crop.left	Pangkas Kiri 10%
+xlsx.crop.right	Pangkas Kanan 10%
+xlsx.crop.top	Pangkas Atas 10%
+xlsx.crop.bottom	Pangkas Bawah 10%
+xlsx.crop.center	Pangkas Semua Sisi 10%
+xlsx.crop.reset	Atur Ulang Pangkasan
+xlsx.chart-trendline	Garis Tren
+xlsx.picture.color	Warna Gambar
+xlsx.picture.color.none	Tanpa Efek Warna
+xlsx.picture.color.grayscale	Skala Abu-abu
+xlsx.picture.color.sepia	Sepia
+xlsx.picture.color.blue	Biru (Monokrom)
+xlsx.picture.color.green	Hijau (Monokrom)
+xlsx.picture.color.red	Merah (Monokrom)
+xlsx.picture.color.orange	Oranye (Monokrom)
+xlsx.picture.color.purple	Ungu (Monokrom)
+xlsx.picture.remove-background	Hapus Latar Belakang (Warna Transparan)
+xlsx.picture.color.transparent-white	Atur Warna Transparan (Putih)
+xlsx.picture.color.transparent-black	Atur Warna Transparan (Hitam)
+xlsx.picture.color.transparent-clear	Atur Ulang Warna Transparan
+xlsx.picture.correction	Koreksi Gambar (Kecerahan & Kontras)
+xlsx.picture.lum.normal	Normal (Kecerahan 0%, Kontras 0%)
+xlsx.picture.lum.bright-p40	Kecerahan: +40%
+xlsx.picture.lum.bright-p20	Kecerahan: +20%
+xlsx.picture.lum.bright-m20	Kecerahan: -20%
+xlsx.picture.lum.bright-m40	Kecerahan: -40%
+xlsx.picture.lum.contrast-p40	Kontras: +40%
+xlsx.picture.lum.contrast-p20	Kontras: +20%
+xlsx.picture.lum.contrast-m20	Kontras: -20%
+xlsx.picture.lum.contrast-m40	Kontras: -40%
+xlsx.picture.lum.bright-contrast-high	Kecerahan: +20%, Kontras: +20%
+xlsx.picture.lum.bright-contrast-low	Kecerahan: -20%, Kontras: -20%
+xlsx.picture.corner	Sudut Membulat
+xlsx.picture.corner.none	Persegi (Tanpa Sudut)
+xlsx.picture.corner.small	Kecil (5%)
+xlsx.picture.corner.medium	Sedang (10%)
+xlsx.picture.corner.large	Besar (20%)
+xlsx.picture.corner.round	Bulat (50%)
+xlsx.picture.reset	Atur Ulang Efek Gambar
+xlsx.chart-error-bars	Bilah Kesalahan
+xlsx.chart-styles	Gaya Bagan
+xlsx.chart-style-none	Tanpa Gaya
+xlsx.chart-style-1	Gaya 1
+xlsx.chart-style-2	Gaya 2
+xlsx.chart-style-3	Gaya 3
+xlsx.chart-style-4	Gaya 4
+xlsx.chart-style-5	Gaya 5
+xlsx.chart-style-6	Gaya 6
+xlsx.chart-style-7	Gaya 7
+xlsx.chart-style-8	Gaya 8
+xlsx.chart-palettes	Warna Bagan
+xlsx.chart-palette-1	Berwarna 1
+xlsx.chart-palette-2	Berwarna 2
+xlsx.chart-palette-3	Berwarna 3
+xlsx.chart-palette-4	Berwarna 4
+xlsx.chart-palette-5	Monokrom 1
+xlsx.chart-palette-6	Monokrom 2
+xlsx.chart-palette-7	Monokrom 3
+xlsx.chart-palette-8	Monokrom 4
+xlsx.chart-palette-9	Monokrom 5
+xlsx.chart-palette-10	Monokrom 6
+_xlsx.chart-colors	Warna Bagan
+_xlsx.no-style	Tanpa Gaya
+_xlsx.style-1	Gaya 1
+_xlsx.style-2	Gaya 2
+_xlsx.style-3	Gaya 3
+_xlsx.style-4	Gaya 4
+_xlsx.style-5	Gaya 5
+_xlsx.style-6	Gaya 6
+_xlsx.style-7	Gaya 7
+_xlsx.style-8	Gaya 8
+_xlsx.colorful-1	Berwarna 1
+_xlsx.colorful-2	Berwarna 2
+_xlsx.colorful-3	Berwarna 3
+_xlsx.colorful-4	Berwarna 4
+_xlsx.monochromatic-1	Monokrom 1
+_xlsx.monochromatic-2	Monokrom 2
+_xlsx.monochromatic-3	Monokrom 3
+_xlsx.monochromatic-4	Monokrom 4
+_xlsx.monochromatic-5	Monokrom 5
+_xlsx.monochromatic-6	Monokrom 6
+xlsx.text-format	Format Teks
+xlsx.text.bold	Tebal
+xlsx.text.italic	Miring
+xlsx.text.underline	Garis Bawah
+xlsx.text.strikethrough	Coret
+xlsx.text.color	Warna Font
+xlsx.text.color-black	Hitam
+xlsx.text.color-white	Putih
+xlsx.text.color-blue	Biru
+xlsx.text.color-cyan	Sian
+xlsx.text.color-green	Hijau
+xlsx.text.color-yellow	Kuning
+xlsx.text.color-orange	Oranye
+xlsx.text.color-red	Merah
+xlsx.text.color-purple	Ungu
+xlsx.text.color-gray	Abu-abu
+xlsx.text.size	Ukuran Font
+xlsx.text-align	Perataan Teks
+xlsx.text-box	Pengaturan Kotak Teks
+xlsx.text-vertical	Perataan Vertikal
+xlsx.text-vertical.top	Atas
+xlsx.text-vertical.middle	Tengah
+xlsx.text-vertical.bottom	Bawah
+xlsx.text-direction.horizontal	Horizontal
+xlsx.text-direction.vertical	Vertikal
+xlsx.text-direction.rotate-90	Putar 90° Searah Jarum Jam
+xlsx.text-direction.rotate-270	Putar 90° Berlawanan Arah Jarum Jam
+xlsx.text-insets	Margin Dalam
+xlsx.text-insets.none	Tanpa Margin
+xlsx.text-insets.normal	Margin Normal
+xlsx.text-insets.wide	Margin Lebar
+xlsx.text.wrap	Bungkus Teks dalam Bentuk
+xlsx.object-properties	Properti Objek
+xlsx.placement.move-and-size	Pindahkan dan Ubah Ukuran Mengikuti Sel
+xlsx.placement.move-only	Pindahkan tetapi Jangan Ubah Ukuran Mengikuti Sel
+xlsx.placement.free	Jangan Pindahkan atau Ubah Ukuran Mengikuti Sel
+xlsx.placement.print	Cetak Objek
+xlsx.change-shape	Ubah Bentuk
+xlsx.change-shape.rect	Persegi Panjang
+xlsx.change-shape.round-rect	Persegi Panjang Sudut Bulat
+xlsx.change-shape.ellipse	Lingkaran Lonjong
+xlsx.change-shape.triangle	Segitiga Sama Kaki
+xlsx.change-shape.rt-triangle	Segitiga Siku-siku
+xlsx.change-shape.diamond	Belah Ketupat
+xlsx.change-shape.pentagon	Segi Lima Beraturan
+xlsx.change-shape.hexagon	Segi Enam
+xlsx.change-shape.right-arrow	Panah Kanan
+xlsx.change-shape.left-arrow	Panah Kiri
+xlsx.change-shape.up-arrow	Panah Atas
+xlsx.change-shape.down-arrow	Panah Bawah
+xlsx.change-shape.star5	Bintang 5 Sudut
+xlsx.change-shape.callout	Callout Persegi Panjang
+xlsx.change-shape.cloud	Awan
+xlsx.change-shape.heart	Hati
+xlsx.shape-textlink	Tautkan ke Sel
+xlsx.shape-textlink.current-cell	Tautkan ke Sel yang Dipilih
+xlsx.shape-textlink.clear	Hapus Tautan ke Sel
+xlsx.copy-as-picture	Salin sebagai Gambar
+_xlsx.properties	Properti
+_xlsx.object-positioning	Posisi Objek
+_xlsx.move-and-size-with-cells	Pindahkan dan ubah ukuran mengikuti sel
+_xlsx.move-but-don-t-size-with-cells	Pindahkan tetapi jangan ubah ukuran mengikuti sel
+_xlsx.don-t-move-or-size-with-cells	Jangan pindahkan atau ubah ukuran mengikuti sel
+_xlsx.print-object	Cetak objek
+_xlsx.objects	Objek
+_xlsx.row-differences	Selisih Baris
+_xlsx.column-differences	Selisih Kolom
+_xlsx.precedents	Preseden
+_xlsx.dependents	Dependen
+_xlsx.same-condition	Kondisi Sama
+_xlsx.same-validation	Validasi Sama
+_xlsx.direct-only	Hanya Langsung
+_xlsx.all-levels	Semua Tingkat
+_xlsx.no-matching-objects-found	Tidak ditemukan objek yang cocok.
+xlsx.move-chart	Pindahkan Bagan…
+_xlsx.move-chart	Pindahkan Bagan
+_xlsx.choose-where-you-want-the-chart-to-be-placed	Pilih lokasi tempat bagan akan ditempatkan
+_xlsx.new-sheet	Lembar baru
+_xlsx.object-in	Objek di
+_xlsx.cannot-create-a-new-sheet-because-the-workbook-s	Tidak dapat membuat lembar baru karena struktur buku kerja dilindungi.
+_xlsx.invalid-sheet-name	Nama lembar tidak valid.
+_xlsx.a-sheet-with-this-name-already-exists	Lembar dengan nama ini sudah ada.
+_xlsx.please-select-a-destination-sheet	Pilih lembar tujuan.
+xlsx.chart-radar-style	Gaya Radar
+xlsx.chart-3d-rotation	Rotasi 3-D
+xlsx.chart-3d-x-rotation	Rotasi X
+xlsx.chart-3d-y-rotation	Rotasi Y
+xlsx.chart-3d-right-angle-axes	Sumbu Siku-siku
+xlsx.chart-3d-depth	Kedalaman
+xlsx.chart-3d-reset-defaults	Atur Ulang ke Default
+_xlsx.radar-style	Gaya Radar
+xlsx.import-text	Dari Teks/CSV…
+import-text.done	Mengimpor {rows} baris.
+import-text.file	Berkas: {file}
+import-text.encoding	Asal berkas: {encoding}
+import-text.delimiter	Pemisah: {delimiter}
+import-text.column	Kolom {n}: {format}
+_xlsx.load	Muat
+_xlsx.no-file-chosen	(tidak ada berkas dipilih)
+_xlsx.choose-file	Pilih Berkas…
+_xlsx.start-at-row	Mulai dari baris
+_xlsx.column-data-format-click-to-change	Format data kolom (klik untuk mengubah)
+_xlsx.make-all-columns-text	Jadikan semua kolom Teks
+_xlsx.choose-a-file-to-load	Pilih berkas untuk dimuat.
+_xlsx.there-is-no-data-to-load	Tidak ada data untuk dimuat.
+_xlsx.there-is-already-data-here-press-load-again-to-r	Sudah ada data di sini. Tekan Muat lagi untuk menggantinya.
+_xlsx.do-not-import	Jangan impor
+_xlsx.date-ymd	Tanggal: YMD
+_xlsx.date-mdy	Tanggal: MDY
+_xlsx.date-dmy	Tanggal: DMY
+_xlsx.date-dym	Tanggal: DYM
+_xlsx.date-myd	Tanggal: MYD
+_xlsx.date-ydm	Tanggal: YDM
+_xlsx.from-text-csv	Dari Teks/CSV
+xlsx.external-links	Tautan Buku Kerja…
+external-links.updated	Nilai dari {name} telah diperbarui.
+external-links.not-found	Berkas tidak ditemukan: {path}
+external-links.broken	Tautan ke {name} telah diputus.
+external-links.sheets	Lembar: {sheets}
+_xlsx.this-workbook-has-no-links	Buku kerja ini tidak memiliki tautan.
+_xlsx.update-values	Perbarui Nilai
+_xlsx.update-from-file	Perbarui dari Berkas…
+_xlsx.break-link	Putus Tautan
+_xlsx.update	Perbarui
+_xlsx.workbook-links	Tautan Buku Kerja
+_xlsx.insert-row	Sisipkan Baris
+_xlsx.insert-column	Sisipkan Kolom
+_xlsx.clear-contents	Hapus Isi
+_xlsx.create-or-remove-filter	Buat atau Hapus Filter
+_xlsx.filter-by-selected-cell-s-value	Filter menurut Nilai Sel yang Dipilih
+_xlsx.format-cells	Format Sel…
+_xlsx.hyperlink	Hyperlink…
+_xlsx.open-hyperlink	Buka Hyperlink
+_xlsx.edit-hyperlink	Edit Hyperlink…
+_xlsx.remove-hyperlink	Hapus Hyperlink
+_xlsx.define-name	Tentukan Nama…
+_xlsx.protect-sheet	Lindungi Lembar…
+_xlsx.group-select-all	Pilih Semua Lembar
+_xlsx.group-ungroup	Batalkan Pengelompokan Lembar
+_xlsx.group-title	- Kelompok
+_xlsx.group-blocked	Perintah itu tidak dapat digunakan pada beberapa lembar yang dipilih. Pilih satu lembar, lalu coba lagi perintahnya.
+_xlsx.the-number-in-this-cell-is-formatted-as-text	Angka di sel ini diformat sebagai teks
+_xlsx.the-formula-in-this-cell-results-in-an-error	Rumus di sel ini menghasilkan galat
+_xlsx.this-formula-differs-from-the-formulas-around-it	Rumus ini berbeda dari rumus di sekitarnya
+_xlsx.convert-to-number	Ubah menjadi Angka
+_xlsx.ignore-error	Abaikan Galat
+_xlsx.edit-in-formula-bar	Edit di Bilah Rumus
+_xlsx.pick-from-drop-down-list	Pilih dari Daftar Drop-down…
+_xlsx.filter-by-selected-cell-s-color	Filter menurut Warna Sel yang Dipilih
+_xlsx.filter-by-selected-cell-s-font-color	Filter menurut Warna Font Sel yang Dipilih
+xlsx.chart.no-data	Tidak ada data untuk dibuat bagan. Pilih sel dengan baris dan kolom judul.
+xlsx.fill-down	Isi ke Bawah
+xlsx.fill-right	Isi ke Kanan
+_xlsx.indent	Indentasi
+_xlsx.set-size	Atur ukuran
+_xlsx.sample	Contoh:
+_xlsx.font-name	Font
+_xlsx.locked	Dikunci
+_xlsx.locked-and-hidden-take-effect-when-the-sheet-is	Dikunci dan Disembunyikan berlaku saat lembar dilindungi.
+_xlsx.top-2	Atas
+_xlsx.underline	Garis Bawah
+_xlsx.bottom-2	Bawah
+_xlsx.protection	Perlindungan
+_xlsx.right	Kanan
+_xlsx.left	Kiri
+_xlsx.wrap-text	Bungkus teks
+_xlsx.text-direction	Arah teks
+_xlsx.diagonal-up	Diagonal naik
+_xlsx.diagonal-down	Diagonal turun
+_xlsx.horizontal	Horizontal
+_xlsx.line-style	Gaya garis
+_xlsx.vertical	Vertikal
+_xlsx.shrink-to-fit	Kecilkan agar muat
+_xlsx.borders	Garis Tepi
+_xlsx.background-color	Warna latar
+_xlsx.hidden-hide-the-formula	Tersembunyi (sembunyikan rumus)
+xlsx.cf-icons-reverse-menu	Set Ikon Terbalik
+_xlsx.unnamed	(Tanpa nama)
+_xlsx.name-seconds-s	{name}, {seconds} dtk
+_xlsx.count-shapes-selected	{count} Bentuk Dipilih
+_xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
+_xlsx.dashed	, Putus-putus
+_xlsx.general	Umum
+_xlsx.f-label	{f} ({label})
+_xlsx.error-error	Galat: {error}
+_xlsx.mark-filter-in-place	{mark} Filter di tempat
+_xlsx.mark-copy-to-another-location	{mark} Salin ke lokasi lain
+_xlsx.mark-unique-records-only	{mark} Hanya rekaman unik
+_xlsx.tag-summary-advice	[{tag}] {summary} {advice}
+_xlsx.title-message	{title}: {message}
+_xlsx.opening-url	Membuka {url}
+_xlsx.invalid-reference-place	Rujukan tidak valid: {place}
+_xlsx.created-group	Membuat {group}
+_xlsx.sheet-current	{sheet} (saat ini)
+_xlsx.this-action-is-unavailable-err	Tindakan ini tidak tersedia ({err})
+_xlsx.style-num	Gaya {num}
+_xlsx.number-format-num-desc	Format Angka ({num_desc})
+_xlsx.alignment-align-desc	Perataan ({align_desc})
+_xlsx.font-font-desc	Font ({font_desc})
+_xlsx.border-border-desc	Garis Tepi ({border_desc})
+_xlsx.fill-fill-desc	Isian ({fill_desc})
+_xlsx.protection-protect-desc	Perlindungan ({protect_desc})
+_xlsx.name-custom	{name} (Kustom)
+_xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: Rentang sel melebihi batas versi lama (65.536 baris / 256 kolom) ({count})
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Lembar ini memiliki {count} sel di luar ukuran maksimum Excel 97-2003 (65.536 baris, 256 kolom). Jika dibuka di versi lama, data di luar rentang akan hilang (sel pertama: {cell_ref}).
+_xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: Berisi fungsi yang tidak didukung “{func}”
+_xlsx.function-func-is-not-supported-in-excel-97-2003-	Fungsi “{func}” tidak didukung di Excel 97-2003 dan menyebabkan galat #NAME? saat dibuka di versi lama.
+_xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: Empat aturan pemformatan bersyarat atau lebih diatur
+_xlsx.sheet-name-cell-info-data-bar-conditional-format	{sheet_name}{cell_info}: Pemformatan bersyarat bilah data diatur
+_xlsx.sheet-name-cell-info-color-scale-conditional-for	{sheet_name}{cell_info}: Pemformatan bersyarat skala warna diatur
+_xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: Pemformatan bersyarat set ikon diatur
+_xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: Tabel “{tbl_name}” akan diubah menjadi rentang biasa
+_xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: Sparkline tidak ditampilkan di versi lama ({total_sparklines})
+_xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: Isian gradasi akan diubah menjadi warna solid ({count})
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Lembar ini memiliki {count} sel dengan isian gradasi. Excel 97-2003 menggantinya dengan warna solid yang mendekati (sel pertama: {cell_ref}).
+_xlsx.name-name-contains-unsupported-function-func	Nama “{name}”: berisi fungsi yang tidak didukung “{func}”
+_xlsx.the-function-func-in-this-defined-name-s-formula	Fungsi “{func}” dalam rumus nama yang ditentukan ini tidak didukung di Excel 97-2003.
+_xlsx.formula-n	Rumus{n}
+_xlsx.there-are-no-rules-to-delete-err	Tidak ada aturan yang dapat dihapus ({err})
+_xlsx.cell-value-label	Nilai Sel {label}
+_xlsx.applies-to-range	Berlaku untuk: {range}
+_xlsx.priority-priority-rule-group-number	Prioritas {priority}: Aturan {group}-{number}
+_xlsx.field-number	Bidang{number}
+_xlsx.insert-row-above-2	Sisipkan Baris di Atas
+_xlsx.insert-column-left-2	Sisipkan Kolom di Kiri
+_xlsx.filter	Filter
+_xlsx.toggle-filter	Aktifkan/Nonaktifkan Filter
+_xlsx.sort-smallest-to-largest-2	Urutkan Terkecil ke Terbesar
+_xlsx.sort-largest-to-smallest-2	Urutkan Terbesar ke Terkecil
+_xlsx.pick-from-drop-down-list-2	Pilih dari Daftar Drop-down…
+_xlsx.sheet-name-default-sheet-name	{sheet_name}: Nama lembar default
+_xlsx.consider-renaming-the-sheet-to-a-specific-name-t	Pertimbangkan untuk mengganti nama lembar dengan nama spesifik yang menggambarkan isinya.
+_xlsx.object	Objek
+_xlsx.sheet-name-missing-alternative-text-shape-name	{sheet_name}: Teks alternatif belum ada ({shape_name})
+_xlsx.add-alternative-text-so-screen-reader-users-can	Tambahkan teks alternatif agar pengguna pembaca layar dapat memahami gambar dan bagan.
+_xlsx.add-alternative-text-to-the-shape-or-mark-it-as	Tambahkan teks alternatif ke bentuk, atau tandai sebagai dekoratif.
+_xlsx.add-alternative-text-to-the-text-box-or-mark-it	Tambahkan teks alternatif ke kotak teks, atau tandai sebagai dekoratif.
+_xlsx.table	Tabel
+_xlsx.sheet-name-table-tbl-name-has-no-header-row	{sheet_name}: Tabel "{tbl_name}" tidak memiliki baris judul
+_xlsx.set-a-header-row-so-screen-readers-can-correctly	Atur baris judul agar pembaca layar dapat mengenali struktur kolom tabel dengan benar.
+_xlsx.sheet-name-cell-ref-unclear-hyperlink-text	{sheet_name}!{cell_ref}: Teks tautan tidak jelas
+_xlsx.use-descriptive-text-that-explains-what-the-link	Gunakan teks deskriptif yang menjelaskan tujuan tautan.
+_xlsx.workbook-protection	Perlindungan Buku Kerja
+_xlsx.range-n	Rentang {n}
+_xlsx.recovered-file-name	[Dipulihkan] {file_name}
+_xlsx.copied-kind-name-as-a-picture	{kind_name} disalin sebagai gambar
+_xlsx.invalid-reference-text	Rujukan tidak valid: {text}
+_xlsx.backup-of-stem-ext	Cadangan dari {stem}.{ext}
+_xlsx.could-not-create-the-backup-e	Tidak dapat membuat cadangan: {e}
+_xlsx.delete-unit	Hapus {unit}
+_xlsx.hide-unit	Sembunyikan {unit}
+_xlsx.unhide-unit	Tampilkan {unit}
+_xlsx.name-count-here	{name}(  {count}  ·  {here}
+_xlsx.df-name-ascending	{df_name} (Naik)
+_xlsx.df-name-descending	{df_name} (Turun)
+_xlsx.name-solid	{name} (Padat)
+_xlsx.name-reverse	{name} (Terbalik)
+_xlsx.could-not-create-the-folder-e	Tidak dapat membuat folder: {e}
+_xlsx.could-not-save-the-template-e	Tidak dapat menyimpan templat: {e}
+_xlsx.template-name-was-saved	Templat “{name}” telah disimpan.
+_xlsx.could-not-load-the-template-e	Tidak dapat memuat templat: {e}
+_xlsx.applied-template-name	Templat “{name}” diterapkan.
+_xlsx.deleted-template-name	Templat “{name}” dihapus.
+_xlsx.error-e	Galat: {e}
+_xlsx.mark-top-row	{mark} Baris Atas
+_xlsx.mark-left-column	{mark} Kolom Kiri
+_xlsx.mark-create-links-to-source-data	{mark} Buat Tautan ke Data Sumber
+_xlsx.this-name-cannot-be-used-name	Nama ini tidak dapat digunakan: {name}
+_xlsx.cannot-find-query	Tidak dapat menemukan "{query}"
+_xlsx.replaced-n-occurrence-s	{n} kemunculan telah diganti
+_xlsx.rotate-90-clockwise	Putar 90° Searah Jarum Jam
+_xlsx.rotate-90-counterclockwise	Putar 90° Berlawanan Arah Jarum Jam
+_xlsx.2-2-table	Tabel 2 × 2
+_xlsx.3-3-table	Tabel 3 × 3
+_xlsx.3-4-table	Tabel 3 × 4
+_xlsx.4-4-table	Tabel 4 × 4
+_xlsx.5-5-table	Tabel 5 × 5
+_xlsx.6-4-table	Tabel 6 × 4
+_xlsx.dash-dot-dot	Strip Titik Titik
+_xlsx.number	Angka
+_xlsx.number-2-decimal-places-2	Angka (2 Desimal)
+_xlsx.date-year-month-day	Tanggal (Tahun Bulan Hari)
+_xlsx.hair	Sangat Tipis
+_xlsx.medium-dash-dot-2	Sedang Strip Titik
+_xlsx.medium-dash-dot-dot-2	Sedang Strip Titik Titik
+_xlsx.slant-dash-dot-2	Miring Strip Titik
+_xlsx.single-accounting	Akuntansi Tunggal
+_xlsx.double-accounting	Akuntansi Ganda
+_xlsx.formulas	Rumus
+_xlsx.pasted-the-image	Menempel gambar
+_xlsx.can-t-paste-here	Tidak dapat menempel di sini
+_xlsx.to-use-paste-special-copy-cells-first	Untuk menggunakan Tempel Spesial, salin sel terlebih dahulu
+_xlsx.count-numbers-2	Hitung Angka
+_xlsx.stddevp-2	StdDevp
+_xlsx.var-2	Var
+_xlsx.varp-2	Varp
+_xlsx.formula-2	Rumus
+_xlsx.top-2-2	, Atas
+_xlsx.middle-2	, Tengah
+_xlsx.bottom-2-2	, Bawah
+_xlsx.wrap-text-2	, Bungkus Teks
+_xlsx.default-font	Font Default
+_xlsx.bold	, Tebal
+_xlsx.italic	, Miring
+_xlsx.with-borders	Dengan Garis Tepi
+_xlsx.unlocked	Tidak Dikunci
+_xlsx.in-excel-97-2003-only-the-first-three-rules-are-	Dalam Excel 97-2003, hanya tiga aturan pertama yang dievaluasi untuk rentang sel yang sama; aturan berikutnya diabaikan.
+_xlsx.data-bars-are-not-supported-in-excel-97-2003-and	Bilah data tidak didukung di Excel 97-2003 dan tidak akan ditampilkan.
+_xlsx.color-scales-are-not-supported-in-excel-97-2003-	Skala warna tidak didukung di Excel 97-2003 dan tidak akan ditampilkan.
+_xlsx.icon-sets-are-not-supported-in-excel-97-2003-and	Set ikon tidak didukung di Excel 97-2003 dan tidak akan ditampilkan.
+_xlsx.in-excel-97-2003-tables-are-converted-to-normal-	Dalam Excel 97-2003, tabel diubah menjadi rentang data biasa, dan referensi terstruktur serta format tabel dihapus.
+_xlsx.sparklines-were-introduced-in-excel-2010-so-they	Sparkline diperkenalkan di Excel 2010, jadi tidak ditampilkan di Excel 97-2003.
+_xlsx.conditional-formats	Format Bersyarat
+_xlsx.same-conditional-format	Pemformatan Bersyarat yang Sama
+_xlsx.same-data-validation	Validasi Data yang Sama
+_xlsx.rows	Baris
+_xlsx.columns	Kolom
+_xlsx.trend	Tren
+_xlsx.count-2	Hitung
+_xlsx.min-2	Minimum
+_xlsx.please-enter-a-date-such-as-2026-10-7	Masukkan tanggal, misalnya 2026/10/7.
+_xlsx.please-enter-a-value	Masukkan nilai.
+_xlsx.please-enter-a-number-from-1-to-100	Masukkan angka dari 1 sampai 100.
+_xlsx.please-enter-a-number-from-1-to-500	Masukkan angka dari 1 sampai 500.
+_xlsx.sort-a-to-z	Urutkan A ke Z
+_xlsx.sort-z-to-a	Urutkan Z ke A
+_xlsx.sort-by-conditional-formatting-icon	Urutkan menurut Ikon Pemformatan Bersyarat
+_xlsx.filter-by-conditional-formatting-icon	Filter menurut Ikon Pemformatan Bersyarat
+_xlsx.enter-a-valid-range-or-formula-and-a-six-digit-f	Masukkan rentang atau rumus yang valid dan warna isian enam digit.
+_xlsx.formula-is-true-2	Rumus bernilai benar
+_xlsx.inside-base	Di Dalam Dasar
+_xlsx.inside-end	Di Dalam Ujung
+_xlsx.outside-end	Di Luar Ujung
+_xlsx.ten-thousands	Sepuluh Ribu
+_xlsx.plus	Plus
+_xlsx.minus	Minus
+_xlsx.gaps	Celah
+_xlsx.zero	Nol
+_xlsx.connect-data-points-with-line	Hubungkan Titik Data dengan Garis
+_xlsx.radar	Radar
+_xlsx.radar-with-markers	Radar dengan Penanda
+_xlsx.thin-2	Tipis
+_xlsx.standard	Standar
+_xlsx.thick-2	Tebal
+_xlsx.text-axis	Sumbu Teks
+_xlsx.monochrome-1	Monokrom 1
+_xlsx.monochrome-2	Monokrom 2
+_xlsx.monochrome-3	Monokrom 3
+_xlsx.monochrome-4	Monokrom 4
+_xlsx.monochrome-5	Monokrom 5
+_xlsx.monochrome-6	Monokrom 6
+_xlsx.header-page-of	&CHalaman &P dari &N
+_xlsx.header-options	Opsi Header
+_xlsx.you-can-t-fill-here	Anda tidak dapat mengisi di sini.
+_xlsx.copied-the-selection-as-a-picture	Pilihan disalin sebagai gambar
+_xlsx.select-a-cell-or-an-object-to-copy	Pilih sel atau objek untuk disalin.
+_xlsx.invalid-reference	Rujukan tidak valid.
+_xlsx.wordart-default-text	Teks Anda di Sini
+_xlsx.sheet-count	Jumlah Lembar
+_xlsx.data-cell-count	Jumlah Sel Data
+_xlsx.defined-names-count	Jumlah Nama yang Ditentukan
+_xlsx.chart-format	Format Bagan
+_xlsx.apply-to-pages	Terapkan ke Halaman
+_xlsx.options	Opsi
+_xlsx.insert-field-into-section	Sisipkan Bidang (di kursor bagian yang dipilih terakhir)
+_xlsx.number-2-decimals	Angka (2 Desimal)
+_xlsx.percentage-2-decimals	Persentase (2 Desimal)
+_xlsx.no-calculation	Tanpa Perhitungan
+_xlsx.of-grand-total	% dari Total Keseluruhan
+_xlsx.of-column-total	% dari Total Kolom
+_xlsx.of-row-total	% dari Total Baris
+_xlsx.compact-form	Bentuk Ringkas
+_xlsx.outline-form	Bentuk Garis Besar
+_xlsx.tabular-form	Bentuk Tabel
+_xlsx.equal-to-2	Sama Dengan…
+_xlsx.not-equal-to-2	Tidak Sama Dengan…
+_xlsx.does-not-begin-with-2	Tidak Diawali Dengan…
+_xlsx.does-not-end-with-2	Tidak Diakhiri Dengan…
+_xlsx.not-between-2	Tidak Di Antara…
+_xlsx.blank-2	(Kosong)
+_xlsx.enter-a-number	Masukkan angka.
+_xlsx.label-filters	Filter Label
+_xlsx.value-filters	Filter Nilai
+_xlsx.percent-2	Persen
+_xlsx.number-2	Angka
+_xlsx.alignment	Perataan
+_xlsx.left-indent	Kiri (Indentasi)
+_xlsx.right-indent	Kanan (Indentasi)
+_xlsx.distributed-indent	Terdistribusi (Indentasi)
+_xlsx.vertical-text	Teks Vertikal
+_xlsx.top-border-2	Garis Tepi Atas
+_xlsx.bottom-border-2	Garis Tepi Bawah
+_xlsx.left-border-2	Garis Tepi Kiri
+_xlsx.right-border-2	Garis Tepi Kanan
+_xlsx.diagonal-up-border-2	Garis Tepi Diagonal Naik
+_xlsx.diagonal-down-border-2	Garis Tepi Diagonal Turun
+_xlsx.3-arrows-gray	3 Panah (Abu-abu)
+_xlsx.4-arrows-gray	4 Panah (Abu-abu)
+_xlsx.5-arrows-gray	5 Panah (Abu-abu)
+_xlsx.3-traffic-lights-rimmed	3 Lampu Lalu Lintas (Berbingkai)
+_xlsx.3-signs	3 Tanda
+_xlsx.4-traffic-lights	4 Lampu Lalu Lintas
+_xlsx.4-red-to-black	4 Merah ke Hitam
+_xlsx.3-symbols-uncircled	3 Simbol (Tanpa Lingkaran)
+_xlsx.4-ratings	4 Peringkat
+_xlsx.5-quartiles	5 Kuartil
+_xlsx.5-boxes	5 Kotak
+_xlsx.no-chart-is-selected	Tidak ada bagan yang dipilih.
+_xlsx.downward-diagonal-stripe	Garis Diagonal Menurun
+_xlsx.upward-diagonal-stripe	Garis Diagonal Menaik
+_xlsx.light-horizontal-stripe	Garis Horizontal Terang
+_xlsx.light-vertical-stripe	Garis Vertikal Terang
+_xlsx.light-downward-diagonal-stripe	Garis Diagonal Menurun Terang
+_xlsx.light-upward-diagonal-stripe	Garis Diagonal Menaik Terang
+_xlsx.small-grid	Kisi Kecil
+_xlsx.narrow-diagonal-crosshatch	Silang Diagonal Sempit
+_xlsx.automatic-black	Otomatis / Hitam
+_xlsx.no-gradient	Tanpa Gradasi
+_xlsx.horizontal-left-to-right	Horizontal (Kiri ke Kanan)
+_xlsx.vertical-top-to-bottom	Vertikal (Atas ke Bawah)
+_xlsx.diagonal-top-left-to-bottom-right	Diagonal (Kiri Atas ke Kanan Bawah)
+_xlsx.diagonal-top-right-to-bottom-left	Diagonal (Kanan Atas ke Kiri Bawah)
+_xlsx.from-center	Dari Tengah
+_xlsx.aqua	Aqua
+_xlsx.zeros	Nol
+_xlsx.column-2	Kolom
+_xlsx.win-loss	Menang/Kalah
+_xlsx.do-not-import-column-skip	Jangan Impor Kolom (Lewati)
+_xlsx.import	Impor
+_xlsx.enter-a-reference-range-or-formula	Masukkan Rentang Rujukan atau Rumus
+_xlsx.light-yellow	Kuning Muda
+_xlsx.black	Hitam
+_xlsx.the-filter-has-been-applied	Filter sudah diterapkan.
+_xlsx.copy-to	Salin ke
+_xlsx.min-or-more-arguments	{min} argumen atau lebih
+_xlsx.select-at-least-one-format	Pilih setidaknya satu format.
+_xlsx.axis-title	Judul Sumbu
+_xlsx.save-as-template	Simpan sebagai Templat…
+_xlsx.horizontal-category-axis	Sumbu Horizontal (Kategori)
+_xlsx.display-units	Satuan Tampilan
+_xlsx.series-axis	Sumbu Seri
+_xlsx.show-data-table	Tampilkan Tabel Data
+_xlsx.display-equation-on-chart	Tampilkan Persamaan pada Bagan
+_xlsx.error-amount	Jumlah Kesalahan
+_xlsx.show-data-in-hidden-rows-and-columns	Tampilkan Data di Baris dan Kolom Tersembunyi
+_xlsx.references	Rujukan
+_xlsx.consolidate	Konsolidasi
+_xlsx.views	Tampilan
+_xlsx.hidden-rows-and-columns-and-filter-settings	Baris dan Kolom Tersembunyi, serta Pengaturan Filter
+_xlsx.enter-a-positive-number-for-the-height	Masukkan angka positif untuk tinggi.
+_xlsx.enter-a-number-for-the-vertical-position	Masukkan angka untuk posisi vertikal.
+_xlsx.name-custom-name	Nama (nama kustom)
+_xlsx.subtotals	Subtotal
+_xlsx.enter-a-number-greater-than-0	Masukkan angka lebih dari 0.
+_xlsx.and	dan
+_xlsx.quarters	Kuartal
+_xlsx.grand-total	Total Keseluruhan
+_xlsx.layout-format	Tata Letak & Format
+_xlsx.allow-multiple-filters-per-field	Izinkan Beberapa Filter per Bidang
+_xlsx.row-label-display-name	Nama tampilan label baris
+_xlsx.refresh-data-when-opening-the-file	Segarkan Data saat Membuka Berkas
+_xlsx.footer-code	Footer: {code}
+_xlsx.the-reference-cell-range-is-not-valid	Rentang sel rujukan tidak valid.
+_xlsx.line-n	Baris {n}
+_xlsx.enter-a-data-range-and-a-location-range	Masukkan rentang data dan rentang lokasi.
+_xlsx.edit-sparkline	Edit Sparkline
+_xlsx.location-range	Rentang Lokasi
+_xlsx.last-point	Titik Terakhir
+_xlsx.show-empty-cells-as	Tampilkan Sel Kosong Sebagai
+_xlsx.select-at-least-one-column-to-subtotal	Pilih setidaknya satu kolom untuk subtotal.
+_xlsx.add-subtotal-to	Tambahkan Subtotal ke
+_xlsx.subtotal	Subtotal
+_xlsx.unhide-workbook	Tampilkan buku kerja
+_xlsx.to-show-the-workbook-again-choose-unhide-window	Untuk menampilkan buku kerja lagi, pilih Tampilkan Jendela.
+_xlsx.enter-the-list-range-correctly-for-example-a1-c1	Masukkan rentang daftar dengan benar (misalnya A1:C10).
+_xlsx.advanced	Lanjutan
+_xlsx.min-to-max-arguments	{min} sampai {max} argumen
+_xlsx.style-name	Nama Gaya
+_xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Masukkan bilangan bulat dari 0 sampai 500 untuk jarak elemen.
+_xlsx.apply-template	Terapkan Templat…
+_xlsx.show-axis-title	Tampilkan Judul Sumbu
+_xlsx.minor-gridlines	Kisi Minor
+_xlsx.series-options	Opsi Seri
+_xlsx.show-legend-keys	Tampilkan Kunci Legenda
+_xlsx.display-r-squared-value-on-chart	Tampilkan Nilai R-Squared pada Bagan
+_xlsx.end-cap	Ujung Garis
+_xlsx.please-add-a-source-range	Tambahkan rentang sumber.
+_xlsx.all-references	Semua Rujukan
+_xlsx.custom-views-can-t-be-used-because-the-workbook	Tampilan kustom tidak dapat digunakan karena buku kerja berisi tabel.
+_xlsx.no-views-have-been-added	(Belum ada tampilan)
+_xlsx.add-view	Tambahkan Tampilan
+_xlsx.custom-views	Tampilan Kustom
+_xlsx.enter-a-positive-number-for-the-width	Masukkan angka positif untuk lebar.
+_xlsx.expanded-the-detail-data	Detail data telah diperluas.
+_xlsx.summarize-values-by	Ringkas Nilai Menurut
+_xlsx.show-subtotals	Tampilkan Subtotal
+_xlsx.units	Satuan
+_xlsx.row-labels	Label Baris
+_xlsx.merge-and-center-cells	Gabungkan dan Tengahkan Sel
+_xlsx.show-row-grand-totals	Tampilkan Total Keseluruhan Baris
+_xlsx.column-labels-caption	Keterangan Label Kolom
+_xlsx.pivottable-options	Opsi PivotTable
+_xlsx.text-box-n	Kotak Teks {n}
+_xlsx.object-n	Objek {n}
+_xlsx.enter-a-valid-data-range	Masukkan rentang data yang valid.
+_xlsx.create-sparklines	Buat Sparkline
+_xlsx.high-point	Titik Tertinggi
+_xlsx.show-axis	Tampilkan Sumbu
+_xlsx.clear-selected-sparklines	Hapus Sparkline yang Dipilih
+_xlsx.range	Rentang
+_xlsx.replace-current-subtotals	Ganti Subtotal Saat Ini
+_xlsx.circle-invalid-data	Lingkari Data Tidak Valid
+_xlsx.no-hidden-workbooks	(Tidak ada buku kerja tersembunyi)
+_xlsx.unhide	Tampilkan…
+_xlsx.enter-a-valid-criteria-range-for-example-e1-f2	Masukkan rentang kriteria yang valid (misalnya E1:F2).
+_xlsx.list-range	Rentang daftar
+_xlsx.select-a-shape-or-chart	Pilih bentuk atau bagan.
+_xlsx.argument-n	Argumen {n}
+_xlsx.style-includes	Gaya meliputi
+_xlsx.enter-an-integer-from-100-to-100-for-series-over	Masukkan bilangan bulat dari -100 sampai 100 untuk tumpang tindih seri.
+_xlsx.data-labels	Label Data
+_xlsx.axis-type	Jenis Sumbu
+_xlsx.logarithmic-scale	Skala logaritmik
+_xlsx.gap-width	Lebar Celah
+_xlsx.horizontal-border	Garis Tepi Horizontal
+_xlsx.show-error-bars	Tampilkan Bilah Kesalahan
+_xlsx.hidden-and-empty-cells	Sel Tersembunyi dan Kosong
+_xlsx.consolidation-complete	Konsolidasi selesai.
+_xlsx.no-ranges-have-been-added	(Belum ada rentang yang ditambahkan)
+_xlsx.enter-a-name-for-the-view	Masukkan nama untuk tampilan.
+_xlsx.include-print-settings	• Sertakan pengaturan cetak
+_xlsx.settings-to-include-in-view	Pengaturan yang disertakan dalam tampilan
+_xlsx.failed-to-parse-the-formula	Gagal mengurai rumus.
+_xlsx.enter-the-rotation-as-a-number	Masukkan rotasi sebagai angka.
+_xlsx.select-a-data-cell-in-the-pivottable	Pilih sel data di PivotTable.
+_xlsx.show-values-as	Tampilkan nilai sebagai
+_xlsx.show-subtotals-at-top-of-group	Tampilkan subtotal di atas grup
+_xlsx.starting-at	Mulai dari
+_xlsx.column-labels	Label Kolom
+_xlsx.autofit-column-widths-on-update	Sesuaikan lebar kolom otomatis saat diperbarui
+_xlsx.show-grand-totals-for-columns	Tampilkan total keseluruhan untuk kolom
+_xlsx.header-code	Header: {code}
+_xlsx.document-properties	Properti Dokumen
+_xlsx.picture-n	Gambar {n}
+_xlsx.there-are-no-shapes-or-pictures	Tidak ada bentuk atau gambar.
+_xlsx.enter-a-valid-location-range	Masukkan rentang lokasi yang valid.
+_xlsx.line-color	Warna Garis
+_xlsx.negative-points	Titik Negatif
+_xlsx.date-axis	Sumbu tanggal
+_xlsx.clear-group	Hapus Grup
+_xlsx.at-each-change-in	Pada setiap perubahan di
+_xlsx.page-break-between-groups	Pemisah halaman antargrup
+_xlsx.clear-validation-circles	Hapus Lingkaran Validasi
+_xlsx.unhide-window	Tampilkan Jendela
+_xlsx.enter-a-valid-extract-range-for-example-h1	Masukkan rentang ekstrak yang valid (misalnya H1).
+_xlsx.criteria-range	Rentang kriteria
+_xlsx.n-arguments	{n} argumen
+_xlsx.enter-a-style-name	Masukkan nama gaya.
+_xlsx.new-cell-style	Gaya Sel Baru
+_xlsx.marker	Penanda
+_xlsx.categories-in-reverse-order	Kategori dalam urutan terbalik
+_xlsx.secondary-value-axis	Sumbu Nilai Sekunder
+_xlsx.series-overlap	Tumpang Tindih Seri
+_xlsx.vertical-border	Garis Tepi Vertikal
+_xlsx.function	Fungsi
+_xlsx.use-labels-in	Gunakan label di
+_xlsx.a-view-with-this-name-already-exists	Tampilan dengan nama ini sudah ada.
+_xlsx.include-hidden-rows-columns-and-filter-settings	• Sertakan baris dan kolom tersembunyi, serta pengaturan filter
+_xlsx.print-settings	Pengaturan Cetak
+_xlsx.enter-a-number-for-the-horizontal-position	Masukkan angka untuk posisi horizontal.
+_xlsx.there-are-no-value-fields	Tidak ada bidang nilai.
+_xlsx.calculation-type-show-values-as	Jenis perhitungan (tampilkan nilai sebagai)
+_xlsx.layout	Tata Letak
+_xlsx.field	Bidang
+_xlsx.ending-at	Berakhir pada
+_xlsx.pivottable-name	Nama PivotTable
+_xlsx.preserve-cell-formatting-on-update	Pertahankan pemformatan sel saat diperbarui
+_xlsx.grand-total-caption	Keterangan total keseluruhan
+_xlsx.enter-a-title	Masukkan judul.
+_xlsx.chart-n	Bagan {n}
+_xlsx.enter-a-number-in-the-first-cell	Masukkan angka di sel pertama.
+_xlsx.the-data-range-and-the-destination-range-don-t-h	Rentang data dan rentang tujuan tidak memiliki bentuk yang sama.
+_xlsx.first-point	Titik pertama
+_xlsx.date-range	Rentang tanggal
+_xlsx.sparklines	Sparkline
+_xlsx.use-function	Gunakan fungsi
+_xlsx.summary-below-data	Ringkasan di bawah data
+_xlsx.this-can-t-be-done-because-the-workbook-window-i	Tindakan ini tidak dapat dilakukan karena jendela buku kerja dilindungi.
+_xlsx.the-workbook-is-hidden	Buku kerja disembunyikan.
+_xlsx.flash-fill-could-not-determine-values	Isi Kilat tidak dapat menentukan nilai. Masukkan contoh di kolom lalu coba lagi.
+_xlsx.enter-a-scenario-name	Masukkan nama skenario.
+_xlsx.specify-the-changing-cells	Tentukan sel yang berubah.
+_xlsx.specify-the-result-cells	Tentukan sel hasil.
+_xlsx.scenarios-colon	Skenario:
+_xlsx.no-scenarios-defined	(Belum ada skenario yang ditentukan)
+_xlsx.changing-cells-colon	Sel yang berubah:
+_xlsx.comment-colon	Komentar:
+_xlsx.edit-ellipsis	Edit…
+_xlsx.merge-ellipsis	Gabung…
+_xlsx.summary-ellipsis	Ringkasan…
+_xlsx.scenario-name-colon	Nama skenario:
+_xlsx.load-values	Muat Nilai
+_xlsx.values-for-each-changing-cell-colon	Nilai untuk setiap sel yang berubah:
+_xlsx.scenario-summary-report	Ringkasan Skenario
+_xlsx.result-cells-colon	Sel hasil (dipisahkan koma atau rentang):
+_xlsx.merge-scenarios	Gabungkan Skenario
+_xlsx.select-the-sheet-to-copy-scenarios-from	Pilih lembar untuk menyalin skenario dari
+_xlsx.no-other-sheets	(Tidak ada lembar lain)
+_xlsx.scenario-manager	Pengelola Skenario
+xlsx.format-pane.custom	Kustom
+xlsx.format-pane.border-inside	Dalam
+xlsx.format-pane.border-hint	Klik garis di contoh untuk menambahkan atau menghapusnya. Pilih gaya dan warna garis di atas.
+xlsx.toolbar.function-item	{name} ({label})
+xlsx.currency.jpy	¥ Jepang
+xlsx.currency.usd	$ Inggris (Amerika Serikat)
+xlsx.currency.gbp	£ Inggris (Britania Raya)
+xlsx.currency.eur	€ Euro (€ 123)
+xlsx.currency.cny	¥ Tiongkok (RRT)
+xlsx.currency.chf	CHF Franc Swiss
+xlsx.currency.more	Format Akuntansi Lainnya…
+xlsx.analysis.out.column	Kolom
+xlsx.analysis.out.row	Baris
+xlsx.analysis.out.x-variable	Variabel X
+xlsx.analysis.out.mean	Rata-rata
+xlsx.analysis.out.standard-error	Galat Baku
+xlsx.analysis.out.median	Median
+xlsx.analysis.out.mode	Modus
+xlsx.analysis.out.standard-deviation	Deviasi Standar
+xlsx.analysis.out.sample-variance	Varians Sampel
+xlsx.analysis.out.kurtosis	Kurtosis
+xlsx.analysis.out.skewness	Kemiringan
+xlsx.analysis.out.range	Rentang
+xlsx.analysis.out.minimum	Minimum
+xlsx.analysis.out.maximum	Maksimum
+xlsx.analysis.out.sum	Jumlah
+xlsx.analysis.out.count	Hitung
+xlsx.analysis.out.largest	Terbesar
+xlsx.analysis.out.smallest	Terkecil
+xlsx.analysis.out.confidence-level	Tingkat Kepercayaan
+xlsx.analysis.out.point	Titik
+xlsx.analysis.out.rank	Peringkat
+xlsx.analysis.out.percent	Persen
+xlsx.analysis.out.bin	Kelas
+xlsx.analysis.out.frequency	Frekuensi
+xlsx.analysis.out.more	Lainnya
+xlsx.analysis.out.cumulative	% Kumulatif
+xlsx.analysis.out.summary-output	HASIL RINGKASAN
+xlsx.analysis.out.regression-statistics	Statistik Regresi
+xlsx.analysis.out.multiple-r	R Berganda
+xlsx.analysis.out.r-square	R Kuadrat
+xlsx.analysis.out.adjusted-r-square	R Kuadrat Disesuaikan
+xlsx.analysis.out.observations	Observasi
+xlsx.analysis.out.anova	ANOVA
+xlsx.analysis.out.df	df
+xlsx.analysis.out.ss	SS
+xlsx.analysis.out.ms	MS
+xlsx.analysis.out.f	F
+xlsx.analysis.out.significance-f	Signifikansi F
+xlsx.analysis.out.regression	Regresi
+xlsx.analysis.out.residual	Residu
+xlsx.analysis.out.total	Total
+xlsx.analysis.out.coefficients	Koefisien
+xlsx.analysis.out.t-stat	Statistik t
+xlsx.analysis.out.p-value	Nilai-P
+xlsx.analysis.out.lower	Bawah
+xlsx.analysis.out.upper	Atas
+xlsx.analysis.out.intercept	Intersep
+xlsx.analysis.out.residual-output	HASIL RESIDU
+xlsx.analysis.out.observation	Observasi
+xlsx.analysis.out.predicted-y	Y Prediksi
+xlsx.analysis.out.residuals	Residu
+xlsx.analysis.out.standard-residuals	Residu Baku
+xlsx.analysis.out.t-paired	Uji-t: Dua Sampel Berpasangan untuk Rata-rata
+xlsx.analysis.out.t-equal	Uji-t: Dua Sampel dengan Varians Sama
+xlsx.analysis.out.t-unequal	Uji-t: Dua Sampel dengan Varians Berbeda
+xlsx.analysis.out.z-test	Uji-z: Dua Sampel untuk Rata-rata
+xlsx.analysis.out.f-test	Uji-F Dua Sampel untuk Varians
+xlsx.analysis.out.variable-1	Variabel 1
+xlsx.analysis.out.variable-2	Variabel 2
+xlsx.analysis.out.variance	Varians
+xlsx.analysis.out.pearson	Korelasi Pearson
+xlsx.analysis.out.pooled-variance	Varians Gabungan
+xlsx.analysis.out.hypothesized-diff	Selisih Rata-rata Hipotesis
+xlsx.analysis.out.p-t-one	P(T<=t) satu ekor
+xlsx.analysis.out.t-crit-one	t Kritis satu ekor
+xlsx.analysis.out.p-t-two	P(T<=t) dua ekor
+xlsx.analysis.out.t-crit-two	t Kritis dua ekor
+xlsx.analysis.out.known-variance	Varians Diketahui
+xlsx.analysis.out.z	z
+xlsx.analysis.out.p-z-one	P(Z<=z) satu ekor
+xlsx.analysis.out.z-crit-one	z Kritis satu ekor
+xlsx.analysis.out.p-z-two	P(Z<=z) dua ekor
+xlsx.analysis.out.z-crit-two	z Kritis dua ekor
+xlsx.analysis.out.p-f-one	P(F<=f) satu ekor
+xlsx.analysis.out.f-crit-one	F Kritis satu ekor
+xlsx.analysis.out.anova-single	Anova: Faktor Tunggal
+xlsx.analysis.out.anova-two-without	Anova: Dua Faktor Tanpa Replikasi
+xlsx.analysis.out.anova-two-with	Anova: Dua Faktor dengan Replikasi
+xlsx.analysis.out.summary	RINGKASAN
+xlsx.analysis.out.groups	Grup
+xlsx.analysis.out.sample-count	Hitung
+xlsx.analysis.out.average	Rata-rata
+xlsx.analysis.out.source	Sumber Variasi
+xlsx.analysis.out.between	Antargrup
+xlsx.analysis.out.within	Dalam Grup
+xlsx.analysis.out.f-crit	F kritis
+xlsx.analysis.out.rows	Baris
+xlsx.analysis.out.columns	Kolom
+xlsx.analysis.out.error	Galat
+xlsx.analysis.out.sample	Sampel
+xlsx.analysis.out.interaction	Interaksi
+xlsx.analysis.out.within-error	Dalam
+xlsx.data-analysis	Analisis Data…
+xlsx.analysis.title	Analisis Data
+xlsx.analysis.tool.anova-single	Anova: Faktor Tunggal
+xlsx.analysis.tool.anova-two-with	Anova: Dua Faktor dengan Replikasi
+xlsx.analysis.tool.anova-two-without	Anova: Dua Faktor Tanpa Replikasi
+xlsx.analysis.tool.correlation	Korelasi
+xlsx.analysis.tool.covariance	Kovarians
+xlsx.analysis.tool.descriptive	Statistik Deskriptif
+xlsx.analysis.tool.exponential-smoothing	Penghalusan Eksponensial
+xlsx.analysis.tool.f-test	Uji-F Dua Sampel untuk Varians
+xlsx.analysis.tool.fourier	Analisis Fourier
+xlsx.analysis.tool.histogram	Histogram
+xlsx.analysis.tool.moving-average	Rata-rata Bergerak
+xlsx.analysis.tool.random	Pembangkitan Bilangan Acak
+xlsx.analysis.tool.rank	Peringkat dan Persentil
+xlsx.analysis.tool.regression	Regresi
+xlsx.analysis.tool.sampling	Pengambilan Sampel
+xlsx.analysis.tool.t-paired	Uji-t: Dua Sampel Berpasangan untuk Rata-rata
+xlsx.analysis.tool.t-equal	Uji-t: Dua Sampel dengan Varians Sama
+xlsx.analysis.tool.t-unequal	Uji-t: Dua Sampel dengan Varians Berbeda
+xlsx.analysis.tool.z-test	Uji-z: Dua Sampel untuk Rata-rata
+xlsx.analysis.dist.uniform	Seragam
+xlsx.analysis.dist.normal	Normal
+xlsx.analysis.dist.bernoulli	Bernoulli
+xlsx.analysis.dist.binomial	Binomial
+xlsx.analysis.dist.poisson	Poisson
+xlsx.analysis.dist.patterned	Berpola
+xlsx.analysis.dist.discrete	Diskret
+xlsx.analysis.field.tool	Alat analisis
+xlsx.analysis.field.input	Rentang input
+xlsx.analysis.field.input-y	Rentang input Y
+xlsx.analysis.field.input-x	Rentang input X
+xlsx.analysis.field.variable-1	Rentang variabel 1
+xlsx.analysis.field.variable-2	Rentang variabel 2
+xlsx.analysis.field.bins	Rentang kelas (opsional)
+xlsx.analysis.field.discrete-range	Rentang nilai dan probabilitas
+xlsx.analysis.field.grouped-by	Dikelompokkan menurut
+xlsx.analysis.field.labels	Label di baris (dan kolom) pertama
+xlsx.analysis.field.alpha	Alfa
+xlsx.analysis.field.rows-per-sample	Baris per sampel
+xlsx.analysis.field.confidence-level	Tingkat kepercayaan
+xlsx.analysis.field.kth-largest	Terbesar ke-k (kosong: tidak ada)
+xlsx.analysis.field.kth-smallest	Terkecil ke-k (kosong: tidak ada)
+xlsx.analysis.field.hypothesized-diff	Selisih rata-rata hipotesis
+xlsx.analysis.field.variance-1	Varians variabel 1 (diketahui)
+xlsx.analysis.field.variance-2	Varians variabel 2 (diketahui)
+xlsx.analysis.field.interval	Interval
+xlsx.analysis.field.damping	Faktor redaman
+xlsx.analysis.field.period	Periode (kosong: acak)
+xlsx.analysis.field.random-count	Jumlah sampel acak
+xlsx.analysis.field.variables	Jumlah variabel
+xlsx.analysis.field.count	Jumlah bilangan acak
+xlsx.analysis.field.seed	Nilai awal acak (kosong: apa saja)
+xlsx.analysis.field.distribution	Distribusi
+xlsx.analysis.field.between	Antara
+xlsx.analysis.field.and	dan
+xlsx.analysis.field.mean	Rata-rata
+xlsx.analysis.field.standard-deviation	Deviasi standar
+xlsx.analysis.field.p-value	Nilai p
+xlsx.analysis.field.trials	Jumlah percobaan
+xlsx.analysis.field.lambda	Lambda
+xlsx.analysis.field.from	Dari
+xlsx.analysis.field.to	Sampai
+xlsx.analysis.field.step	Langkah
+xlsx.analysis.field.repeat-each	Ulangi setiap angka
+xlsx.analysis.field.repeat-sequence	Ulangi urutan
+xlsx.analysis.field.output	Rentang keluaran (sel kiri atas)
+xlsx.analysis.flag.pareto	Pareto (histogram terurut)
+xlsx.analysis.flag.cumulative	Persentase kumulatif
+xlsx.analysis.flag.constant-zero	Konstanta bernilai nol
+xlsx.analysis.flag.residuals	Residu
+xlsx.analysis.flag.standard-residuals	Residu terstandar
+xlsx.analysis.flag.standard-errors	Galat baku
+xlsx.analysis.flag.inverse	Transformasi invers
+xlsx.analysis.flag.chart-output	Keluaran Bagan
+xlsx.analysis.message.bad-range	Masukkan rentang sel seperti A1:C10 (bukan “{text}”).
+xlsx.analysis.message.no-sheet	Tidak ada lembar bernama “{name}”.
+xlsx.analysis.message.no-data	Tidak ada data untuk dianalisis.
+xlsx.analysis.message.bad-number	Masukkan angka untuk “{name}”.
+xlsx.analysis.message.regression	Regresi tidak dapat dihitung (baris terlalu sedikit, atau variabel X saling bergantung).
+xlsx.analysis.message.paired-size	Dua rentang uji berpasangan harus memiliki jumlah nilai yang sama.
+xlsx.analysis.message.anova-blank	Rentang input memiliki sel kosong atau bukan angka.
+xlsx.analysis.message.anova-size	Rentang input harus memiliki minimal dua baris dan dua kolom data.
+xlsx.analysis.message.rows-per-sample	Baris per sampel harus membagi baris data secara merata.
+xlsx.analysis.message.interval	Masukkan bilangan bulat 1 atau lebih untuk interval.
+xlsx.analysis.message.damping	Faktor redaman harus antara 0 dan 1.
+xlsx.analysis.message.sampling	Masukkan periode atau jumlah sampel acak, jangan keduanya.
+xlsx.analysis.message.random-size	Masukkan 1 sampai 256 variabel dan 1 sampai 100.000 bilangan.
+xlsx.analysis.message.random-parameters	Parameter distribusi tidak valid.
+xlsx.analysis.message.discrete	Distribusi diskret memerlukan nilai di kolom pertama dan probabilitas di kolom kedua.
+xlsx.analysis.message.fourier-blank	Masukan Fourier harus berupa angka saja.
+xlsx.analysis.message.fourier-size	Jumlah nilai harus berupa pangkat 2, hingga 4096.
+xlsx.analysis.message.done	Analisis ditulis ke {range}.
+xlsx.autocorrect	Opsi Koreksi Otomatis…
+xlsx.autocorrect.title	Koreksi Otomatis
+xlsx.autocorrect.two-initials	Perbaiki Dua Huruf Kapital di Awal Kata
+xlsx.autocorrect.sentences	Jadikan huruf pertama kalimat kapital
+xlsx.autocorrect.days	Jadikan nama hari kapital
+xlsx.autocorrect.caps-lock	Perbaiki penggunaan tidak sengaja tombol CAPS LOCK
+xlsx.autocorrect.replace	Ganti teks saat mengetik
+xlsx.autocorrect.as-you-type	Gunakan Koreksi Otomatis saat mengetik
+xlsx.autocorrect.spell-as-you-type	Tandai kata salah eja saat mengetik
+xlsx.autocorrect.replace-box	Ganti
+xlsx.autocorrect.with-box	Dengan
+xlsx.solver	Solver…
+xlsx.solver.title	Parameter Solver
+xlsx.solver.objective	Atur Sasaran
+xlsx.solver.goal-max	Maks
+xlsx.solver.goal-min	Min
+xlsx.solver.goal-value	Nilai Dari
+xlsx.solver.variables	Dengan Mengubah Sel Variabel
+xlsx.solver.constraints	Dengan Kendala
+xlsx.solver.cell-reference	Rujukan Sel
+xlsx.solver.constraint-value	Kendala (angka atau sel)
+xlsx.solver.add	Tambah
+xlsx.solver.change	Ubah
+xlsx.solver.delete	Hapus
+xlsx.solver.non-negative	Jadikan Variabel Tanpa Kendala Non-Negatif
+xlsx.solver.method	Pilih Metode Penyelesaian
+xlsx.solver.precision	Presisi Kendala
+xlsx.solver.convergence	Konvergensi
+xlsx.solver.integer-tolerance	Optimalitas Bilangan Bulat
+xlsx.solver.max-iterations	Iterasi Maksimum (kosong: tidak ada)
+xlsx.solver.max-time	Waktu Maksimum (kosong: tidak ada)
+xlsx.solver.max-time-unit	dtk
+xlsx.solver.solve	Selesaikan
+xlsx.solver.keep	Simpan Solusi Solver
+xlsx.solver.restore	Pulihkan Nilai Asli
+xlsx.solver.answer-report	Laporan Jawaban
+xlsx.solver.sensitivity-report	Laporan Sensitivitas
+xlsx.solver.limits-report	Laporan Batas
+xlsx.solver.bad-objective	Atur Sasaran harus berupa satu sel.
+xlsx.solver.bad-variables	Masukkan sel variabel, misalnya $B$1:$B$3.
+xlsx.solver.bad-constraint	Kendala memerlukan rujukan sel dan, untuk <=, = dan >=, sebuah angka atau sel.
+xlsx.solver.bad-number	Masukkan angka di opsi.
+xlsx.solver.rel.le	<=
+xlsx.solver.rel.eq	=
+xlsx.solver.rel.ge	>=
+xlsx.solver.rel.int	int
+xlsx.solver.rel.bin	bin
+xlsx.solver.rel.dif	dif
+xlsx.solver.method.grg	GRG Nonlinear
+xlsx.solver.method.simplex	Simplex LP
+xlsx.solver.method.evolutionary	Evolusioner
+xlsx.solver.status.optimal	Solver menemukan solusi. Semua kendala dan kondisi optimalitas terpenuhi.
+xlsx.solver.status.converged	Solver telah konvergen ke solusi saat ini. Semua kendala terpenuhi.
+xlsx.solver.status.infeasible	Solver tidak dapat menemukan solusi yang layak.
+xlsx.solver.status.unbounded	Nilai sel Atur Sasaran tidak konvergen.
+xlsx.solver.status.iteration-limit	Jumlah iterasi maksimum telah tercapai. Semua kendala terpenuhi, tetapi solusi mungkin belum optimal.
+xlsx.solver.status.stopped	Solver berhenti pada batas waktu. Semua kendala terpenuhi.
+xlsx.solver.status.not-linear	Kondisi linearitas yang diperlukan oleh Solver LP ini tidak terpenuhi.
+xlsx.solver.status.missing-bounds	Metode Evolusioner memerlukan batas atas dan bawah pada semua sel variabel.
+xlsx.solver.status.bad-model	Model tidak dapat dievaluasi: sel yang digunakannya bukan angka.
+xlsx.solver.report.title	Laporan Jawaban
+xlsx.solver.report.worksheet	Lembar Kerja: {sheet}
+xlsx.solver.report.goal-value	Nilai Dari {value}
+xlsx.solver.report.objective-cell	Sel Sasaran ({goal})
+xlsx.solver.report.variable-cells	Sel Variabel
+xlsx.solver.report.constraints	Kendala
+xlsx.solver.report.cell	Sel
+xlsx.solver.report.name	Nama
+xlsx.solver.report.original	Nilai Asli
+xlsx.solver.report.final	Nilai Akhir
+xlsx.solver.report.integer	Bilangan Bulat
+xlsx.solver.report.cell-value	Nilai Sel
+xlsx.solver.report.formula	Rumus
+xlsx.solver.report.status	Status
+xlsx.solver.report.slack	Slack
+xlsx.solver.report.binding	Terikat
+xlsx.solver.report.not-binding	Tidak Terikat
+xlsx.solver.report.continuous	Kontinu
+xlsx.solver.report.reduced-cost	Biaya Tereduksi
+xlsx.solver.report.objective-coefficient	Koefisien Sasaran
+xlsx.solver.report.allowable-increase	Kenaikan yang Diizinkan
+xlsx.solver.report.allowable-decrease	Penurunan yang Diizinkan
+xlsx.solver.report.shadow-price	Harga Bayangan
+xlsx.solver.report.constraint-rhs	Sisi Kanan Kendala
+xlsx.solver.report.value	Nilai
+xlsx.solver.report.lower-limit	Batas Bawah
+xlsx.solver.report.upper-limit	Batas Atas
+xlsx.solver.report.objective-result	Hasil Sasaran
+xlsx.forecast-sheet	Lembar Prakiraan…
+xlsx.forecast.title	Lembar Prakiraan
+xlsx.forecast.field.timeline	Rentang Garis Waktu
+xlsx.forecast.field.values	Rentang Nilai
+xlsx.forecast.field.end	Akhir Prakiraan
+xlsx.forecast.field.confidence	Interval Kepercayaan
+xlsx.forecast.field.chart	Jenis Bagan
+xlsx.forecast.chart-line	Garis
+xlsx.forecast.chart-column	Kolom
+xlsx.forecast.field.statistics	Sertakan statistik prakiraan
+xlsx.forecast.create	Buat
+xlsx.forecast.sheet-name	Prakiraan
+xlsx.forecast.timeline	Garis Waktu
+xlsx.forecast.values	Nilai
+xlsx.forecast.forecast	Prakiraan
+xlsx.forecast.lower	Batas Kepercayaan Bawah
+xlsx.forecast.upper	Batas Kepercayaan Atas
+xlsx.forecast.statistics	Statistik Prakiraan
+xlsx.forecast.slope	Kemiringan
+xlsx.forecast.intercept	Intersep
+xlsx.forecast.r-squared	R Kuadrat
+xlsx.forecast.standard-error	Galat Baku
+xlsx.forecast.confidence-level	Tingkat Kepercayaan
+xlsx.forecast.message.sizes	Garis waktu dan nilai memiliki jumlah sel yang berbeda.
+xlsx.forecast.message.not-numbers	Garis waktu dan nilai harus berupa angka (tanggal) tanpa sel kosong atau teks.
+xlsx.forecast.message.end	Masukkan tanggal atau angka untuk Akhir Prakiraan.
+xlsx.forecast.message.done	Lembar "{name}" telah dibuat.
+xlsx.forecast.error.too-few	Diperlukan minimal 3 titik data.
+xlsx.forecast.error.not-ascending	Garis waktu harus berurutan naik.
+xlsx.forecast.error.irregular	Langkah garis waktu tidak konstan (diperlukan angka dengan langkah sama, atau tanggal pada hari yang sama setiap bulan atau tahun).
+xlsx.forecast.error.end-too-early	Akhir Prakiraan harus setelah titik data terakhir.
+xlsx.forecast.error.confidence	Interval kepercayaan harus lebih dari 0 dan kurang dari 100.
+xlsx.forecast.error.too-long	Prakiraan terlalu panjang (maksimum 5000 titik).
+xlsx.forecast.field.start	Mulai Prakiraan
+xlsx.forecast.field.seasonality	Musiman
+xlsx.forecast.seasonality-auto	Deteksi otomatis
+xlsx.forecast.seasonality-manual	Atur manual
+xlsx.forecast.field.data-completion	Isi Titik yang Hilang dengan
+xlsx.forecast.completion-interpolate	Interpolasi
+xlsx.forecast.completion-zero	Nol
+xlsx.forecast.field.aggregation	Agregasi Duplikat dengan
+xlsx.forecast.agg-average	Rata-rata
+xlsx.forecast.agg-count	Hitung
+xlsx.forecast.agg-counta	CountA
+xlsx.forecast.agg-max	Maks
+xlsx.forecast.agg-median	Median
+xlsx.forecast.agg-min	Min
+xlsx.forecast.agg-sum	Jumlah
+xlsx.forecast.message.start	Masukkan tanggal atau angka untuk Mulai Prakiraan.
+xlsx.forecast.error.seasonality	Masukkan bilangan bulat 0 atau lebih untuk musiman.
+xlsx.forecast.error.start-after-end	Mulai Prakiraan harus sebelum Akhir Prakiraan.
+xlsx.forecast.error.start-too-late	Mulai Prakiraan harus pada atau sebelum titik data terakhir.
+xlsx.forecast.error.start-too-early	Mulai Prakiraan harus pada atau sesudah titik data pertama.
+xlsx.error-options	Opsi Pemeriksaan Galat…
+xlsx.error-options.title	Pemeriksaan Galat
+xlsx.error-options.background	Aktifkan pemeriksaan galat latar belakang
+xlsx.error-options.number-as-text	Angka yang diformat sebagai teks atau diawali tanda kutip
+xlsx.error-options.eval-error	Sel yang berisi rumus yang menghasilkan galat
+xlsx.error-options.inconsistent-formula	Rumus yang tidak konsisten dengan rumus lain di wilayah
+xlsx.error-options.two-digit-year	Sel yang berisi tahun dengan 2 digit
+xlsx.error-options.unlocked-formula	Sel tidak terkunci yang berisi rumus
+xlsx.error-options.empty-cell-reference	Rumus yang merujuk ke sel kosong
+xlsx.error-options.formula-range	Rumus yang menghilangkan sel di suatu wilayah
+xlsx.error-options.calculated-column	Rumus kolom terhitung yang tidak konsisten dalam tabel
+xlsx.error-options.list-data-validation	Sel dengan data tidak valid dalam tabel atau daftar
+xlsx.error-options.reset-ignored	Atur Ulang Galat yang Diabaikan
+xlsx.error.number-as-text	Angka di sel ini diformat sebagai teks atau diawali tanda kutip.
+xlsx.error.eval-error	Rumus di sel ini menghasilkan galat.
+xlsx.error.inconsistent-formula	Rumus ini tidak konsisten dengan rumus di sekitarnya.
+xlsx.error.two-digit-year	Sel ini berisi tahun dengan 2 digit.
+xlsx.error.unlocked-formula	Sel ini berisi rumus dan tidak terkunci.
+xlsx.error.empty-cell-reference	Rumus ini merujuk ke sel kosong.
+xlsx.error.formula-range	Rumus ini menghilangkan sel yang berdampingan.
+xlsx.error.calculated-column	Rumus ini tidak konsisten dengan rumus lain di kolom ini.
+xlsx.error.list-data-validation	Nilai di sel ini tidak sesuai dengan batasan validasi data.
+xlsx.error-restore-column	Kembalikan ke Rumus Kolom Terhitung
+xlsx.external.file-not-found	Buku kerja "{name}" tidak ditemukan di sebelah buku kerja ini.
+xlsx.export-without-macros	Ekspor Tanpa Makro…
+xlsx.ink	Gambar…
+xlsx.ink.title	Gambar
+xlsx.ink.pen	Pena
+xlsx.ink.pencil	Pensil
+xlsx.ink.highlighter	Penyorot
+xlsx.ink.eraser	Penghapus
+xlsx.ink.lasso	Pilih Lasso
+xlsx.ink.select	Pilih
+xlsx.ink.off	Nonaktif
+xlsx.ink.color	Warna
+xlsx.ink.effects	Efek
+xlsx.ink.effect.rainbow	Pelangi
+xlsx.ink.effect.galaxy	Galaksi
+xlsx.ink.effect.lava	Lava
+xlsx.ink.effect.ocean	Samudra
+xlsx.ink.effect.rose-gold	Emas Mawar
+xlsx.ink.effect.gold	Emas
+xlsx.ink.effect.silver	Perak
+xlsx.ink.effect.bronze	Perunggu
+xlsx.ink.width	Ketebalan
+xlsx.ink.width-pt	{pt} pt
+xlsx.ink.mouse	Gambar dengan mouse (nonaktif: hanya pena atau sentuh)
+xlsx.ink.to-shape	Tinta ke Bentuk
+xlsx.ink.name	Tinta {n}
+xlsx.ink.message.no-ink	Pilih goresan tinta terlebih dahulu.
+xlsx.ink.message.not-recognized	Goresan tidak menyerupai garis, persegi panjang, elips, atau segitiga.
+xlsx.ink.message.converted	Tinta telah diubah menjadi bentuk.
+xlsx.insert-slicer	Pengiris…
+xlsx.slicer-insert.title	Sisipkan Pengiris
+xlsx.slicer-insert.select-table	Pilih sel dalam tabel atau PivotTable terlebih dahulu.
+xlsx.slicer-insert.choose	Centang setidaknya satu bidang.
+xlsx.slicer-insert.choose-fields	Bidang untuk membuat pengiris
+xlsx.slicer-insert.cache-prefix	Pengiris_
+xlsx.slicer-settings	Pengaturan Pengiris…
+xlsx.slicer-settings.title	Pengaturan Pengiris
+xlsx.slicer-settings.select	Pilih pengiris terlebih dahulu.
+xlsx.slicer-settings.caption	Keterangan header
+xlsx.slicer-settings.show-caption	Tampilkan header
+xlsx.slicer-settings.columns	Jumlah kolom
+xlsx.slicer-settings.height	Tinggi tombol
+xlsx.slicer-settings.connections	Koneksi laporan: PivotTable yang difilter pengiris
+xlsx.slicer-settings.bad-number	Kolom: bilangan bulat 1 sampai 20; tinggi: 5 sampai 200 pt.
+xlsx.slicer-settings.connect-one	Hubungkan setidaknya satu PivotTable.
+xlsx.links-banner.text	Peringatan keamanan: buku kerja ini tertaut ke {count} buku kerja lain. Nilai yang ditampilkan adalah nilai saat terakhir disimpan.
+xlsx.links-banner.update	Perbarui Nilai
+xlsx.links-banner.edit	Edit Tautan...
+xlsx.links-banner.close	Tutup
+xlsx.links-banner.updated	Telah memperbarui nilai {count} tautan.
+xlsx.links-banner.partly	Telah memperbarui {count} tautan. Berkas tidak ditemukan: {missing}
+xlsx.query-from-table	Dari Tabel/Rentang…
+xlsx.query-from-sqlite	Dari Berkas SQLite
+query.sqlite-tables	Pilih Tabel SQLite
+query.sqlite-no-tables	Berkas SQLite tidak memiliki tabel untuk diimpor
+xlsx.query-from-avro	Dari Berkas Avro
+xlsx.query-from-arrow-ipc	Dari Berkas Arrow IPC
+xlsx.query-from-json-lines	Dari Berkas JSON Lines
+xlsx.query-from-parquet	Dari Berkas Parquet
+xlsx.query-blank	Kueri Kosong…
+xlsx.queries	Kueri & Koneksi
+query.no-data	Pilih sel yang berisi data.
+query.default-name	Kueri
+query.step-failed	Galat pada langkah {step}: {error}
+query.fill-in	Isi "{field}".
+query.loaded	Hasil kueri telah dimuat.
+query.none	Buku kerja ini tidak memiliki kueri.
+query.summary	Sumber: {source}   Langkah: {steps}
+query.edit	Edit
+query.refresh	Segarkan
+query.delete	Hapus
+query.deleted	Kueri {name} telah dihapus. Lembar hasil muatannya tetap ada.
+query.refresh-failed	Tidak dapat menyegarkan {name}: {error}
+query.refreshed	{name} telah disegarkan ({rows} baris).
+query.queries-title	Kueri & Koneksi
+query.editor-title	Editor Kueri
+query.close-and-load	Tutup & Muat
+query.cancel	Batal
+query.advanced-editor	Editor Lanjutan
+query.manage-parameters	Kelola Parameter
+query.parameters-note	Tulis nama parameter dalam kurung kurawal pada teks filter atau penggantian untuk memakai nilainya.
+query.code-apply	Terapkan
+query.code-note	Edit kode lalu tekan Terapkan untuk mengubah langkah. Fungsinya adalah fungsi yang ditulis oleh layar langkah.
+query.code-error.syntax	Kode tidak dapat dibaca: {detail}
+query.code-error.source	Sumber tidak dapat dibaca: {detail}
+query.code-error.function	Fungsi ini tidak dapat digunakan: {detail}
+query.code-error.arguments	Argumen {detail} tidak dapat dibaca (argumen pertama harus nama langkah sebelumnya).
+query.code-error.result	Tulis nama langkah terakhir setelah "in": {detail}
+query.code-error.merge	Penggabungan ditulis sebagai dua langkah, Table.NestedJoin lalu Table.ExpandTableColumn dari kolom bersarangnya (dinamai sesuai kueri gabungan, dengan nama baru Query.Column): {detail}
+query.code-error.at-line	Baris {line}: {message}
+query.code-applied	Kode telah diterapkan ke langkah.
+query.code-source-failed	Data sumber tidak dapat dimuat: {error}
+query.set-parameter	Atur
+query.applied-steps	Langkah yang Diterapkan
+query.source	Sumber
+query.source-blank	Kueri Kosong
+query.ok	OK
+query.hint	Pilih operasi di atas. Pilih kolom menurut judulnya terlebih dahulu untuk memakainya.
+query.status	{columns} kolom, {rows} baris
+query.tab.home	Beranda
+query.tab.transform	Transformasi
+query.tab.add	Tambah Kolom
+query.tab.combine	Gabungkan
+query.op.promote	Gunakan Baris Pertama sebagai Judul
+query.op.demote	Gunakan Judul sebagai Baris Pertama
+query.op.change-type	Ubah Jenis
+query.op.change-type-locale	Ubah Jenis dengan Lokal
+query.op.select-columns	Pilih Kolom
+query.op.remove-columns	Hapus Kolom
+query.op.rename	Ganti Nama Kolom
+query.op.reorder	Atur Ulang Urutan Kolom
+query.op.filter	Filter Baris
+query.op.keep-top	Simpan Baris Teratas
+query.op.keep-bottom	Simpan Baris Terbawah
+query.op.remove-top	Hapus Baris Teratas
+query.op.remove-bottom	Hapus Baris Terbawah
+query.op.remove-duplicates	Hapus Duplikat
+query.op.remove-blank-rows	Hapus Baris Kosong
+query.op.remove-errors	Hapus Galat
+query.op.replace-errors	Ganti Galat
+query.op.sort	Urutkan
+query.op.split	Pisah Kolom
+query.op.merge-columns	Gabungkan Kolom
+query.op.replace	Ganti Nilai
+query.op.replace-null	Ganti Nilai Null
+query.op.fill-down	Isi ke Bawah
+query.op.fill-up	Isi ke Atas
+query.op.transpose	Transposisi
+query.op.reverse	Balik Baris
+query.op.trim	Potong
+query.op.upper	HURUF BESAR
+query.op.lower	huruf kecil
+query.op.pivot	Pivot Kolom
+query.op.unpivot	Unpivot Kolom
+query.op.unpivot-other	Unpivot Kolom Lainnya
+query.op.group-by	Kelompokkan Menurut
+query.op.merge	Gabungkan Kueri
+query.op.append	Tambahkan Kueri
+query.op.add-column	Kolom Kustom
+query.op.add-conditional	Kolom Bersyarat
+query.op.add-index	Kolom Indeks
+query.op.filter-date	Filter Tanggal
+query.op.transform	Transformasi
+query.op.alternate-rows	Hapus Baris Selang-seling
+query.op.keep-range	Simpan Rentang Baris
+query.op.duplicate-column	Duplikat Kolom
+query.op.filter-code	Filter Baris (dalam kode)
+query.op.split-code	Pisah Kolom (dalam kode)
+query.op.missing-field	Langkah yang menangani kolom yang hilang
+query.op.group-local	Kelompokkan Menurut (baris bersebelahan)
+query.field.column	Kolom
+query.field.columns	Kolom (dipisahkan koma)
+query.field.type	Jenis
+query.field.culture	Lokal
+query.field.from	Nama lama (dipisahkan koma)
+query.field.to	Nama baru (dipisahkan koma, dengan urutan yang sama)
+query.field.comparison	Kondisi
+query.field.value	Nilai
+query.field.count	Jumlah baris
+query.field.with	Ganti dengan
+query.field.order	Urutan
+query.field.column2	Kolom kedua
+query.field.order2	Urutan kedua
+query.field.by	Pisah menurut
+query.field.separator	Pemisah
+query.field.new-name	Nama kolom baru
+query.field.find	Nilai yang dicari
+query.field.whole	Cocokkan seluruh isi sel
+query.field.attribute	Kolom nama kolom baru
+query.field.values	Kolom nilai
+query.field.aggregate	Agregat
+query.field.attribute-name	Nama kolom atribut
+query.field.value-name	Nama kolom nilai
+query.field.name1	Nama agregasi 1
+query.field.aggregate1	Agregasi 1
+query.field.column1	Kolom agregasi 1
+query.field.name2	Nama agregasi 2 (opsional)
+query.field.aggregate2	Agregasi 2
+query.field.right	Kueri atau tabel untuk digabungkan
+query.field.left-keys	Kolom kunci tabel ini
+query.field.right-keys	Kolom kunci tabel lainnya
+query.field.join	Jenis gabungan
+query.field.expand	Kolom yang akan diperluas
+query.field.other	Kueri atau tabel untuk ditambahkan
+query.field.formula	Rumus (misalnya [Qty] * [Price])
+query.field.output	Maka
+query.field.comparison2	Kondisi kedua
+query.field.value2	Nilai kedua
+query.field.output2	Maka kedua
+query.field.otherwise	Jika tidak
+query.field.start	Mulai
+query.field.step	Langkah
+query.field.logic	Cara kedua kondisi digabungkan
+query.field.when	Periode
+query.field.unit	Satuan
+query.field.function	Fungsi
+query.field.offset	Baris yang disimpan di awal
+query.field.skip	Baris yang dihapus (berulang)
+query.field.take	Baris yang disimpan (berulang)
+query.field.first-row	Baris pertama (1 adalah baris paling atas)
+query.field.parameter-name	Nama parameter
+query.field.parameter-value	Nilai saat ini
+query.parquet-pick-files	Pilih semua berkas Parquet untuk kueri ini
+query.parquet-file-count	{count} berkas Parquet dipilih
+query.parquet-columns	Pilih Kolom Parquet
+query.parquet-unsupported	Tidak didukung
+query.parquet-select-column	Pilih setidaknya satu kolom yang didukung.
+query.type.any	Apa saja
+query.type.text	Teks
+query.type.whole	Bilangan bulat
+query.type.decimal	Angka desimal
+query.type.date	Tanggal
+query.type.datetime	Tanggal/Waktu
+query.type.time	Waktu
+query.type.logical	Benar/Salah
+query.type.currency	Angka desimal tetap (mata uang)
+query.type.percentage	Persentase
+query.type.int32	Bilangan bulat (32-bit)
+query.type.datetimezone	Tanggal/waktu/zona waktu
+query.type.duration	Durasi
+query.culture.invariant	Default
+query.culture.en-us	Inggris (Amerika Serikat)
+query.culture.ja-jp	Jepang (Jepang)
+query.culture.de-de	Jerman (Jerman)
+query.culture.fr-fr	Prancis (Prancis)
+query.cmp.equals	sama dengan
+query.cmp.not-equals	tidak sama dengan
+query.cmp.greater	lebih besar dari
+query.cmp.greater-or-equal	lebih besar dari atau sama dengan
+query.cmp.less	kurang dari
+query.cmp.less-or-equal	kurang dari atau sama dengan
+query.cmp.contains	berisi
+query.cmp.does-not-contain	tidak berisi
+query.cmp.begins-with	diawali dengan
+query.cmp.ends-with	diakhiri dengan
+query.cmp.is-null	adalah null
+query.cmp.is-not-null	bukan null
+query.cmp.does-not-begin-with	tidak diawali dengan
+query.cmp.does-not-end-with	tidak diakhiri dengan
+query.logic.and	dan
+query.logic.or	atau
+query.when.previous	sebelumnya
+query.when.current	saat ini (ini)
+query.when.next	berikutnya
+query.when.year-to-date	tahun hingga saat ini
+query.unit.day	hari
+query.unit.week	minggu
+query.unit.month	bulan
+query.unit.quarter	kuartal
+query.unit.year	tahun
+query.split.positions	Posisi (dimulai dari 0, dipisahkan koma)
+query.fn.trim	Potong
+query.fn.upper	Huruf besar
+query.fn.lower	Huruf kecil
+query.fn.proper	Kapitalkan setiap kata
+query.fn.clean	Hapus karakter kontrol
+query.fn.length	Panjang
+query.fn.round	Bulatkan (nilai: desimal)
+query.fn.round-up	Bulatkan ke atas
+query.fn.round-down	Bulatkan ke bawah
+query.fn.abs	Nilai absolut
+query.fn.sqrt	Akar kuadrat
+query.fn.year	Tahun
+query.fn.month	Bulan
+query.fn.day	Hari
+query.fn.prefix	Tambahkan awalan (nilai: teks)
+query.fn.suffix	Tambahkan akhiran (nilai: teks)
+query.agg.sum	Jumlah
+query.agg.average	Rata-rata
+query.agg.min	Minimum
+query.agg.max	Maksimum
+query.agg.count	Hitung baris
+query.agg.distinct	Hitung berbeda
+query.agg.median	Median
+query.agg.first	Jangan agregasi (nilai pertama)
+query.join.left	Kiri luar
+query.join.right	Kanan luar
+query.join.full	Penuh luar
+query.join.inner	Dalam (hanya baris yang cocok)
+query.join.left-anti	Kiri anti (baris hanya di yang pertama)
+query.join.right-anti	Kanan anti (baris hanya di yang kedua)
+query.order.ascending	Naik
+query.order.descending	Turun
+query.split.delimiter	Pemisah
+query.split.length	Jumlah karakter
+cells.insert-title	Sisipkan
+cells.delete-title	Hapus
+cells.insert-menu	Sisipkan…
+cells.delete-menu	Hapus…
+xlsx.forecast.alpha	Alfa
+xlsx.forecast.beta	Beta
+xlsx.forecast.gamma	Gamma
+xlsx.forecast.mase	MASE
+xlsx.forecast.smape	SMAPE
+xlsx.forecast.mae	MAE
+xlsx.forecast.rmse	RMSE
+import-text.fixed-on	Lebar tetap: aktif
+import-text.fixed-off	Lebar tetap: nonaktif
+import-text.breaks	Posisi pemisah (karakter dari awal, dipisahkan koma; kosong untuk otomatis)
+import-text.to-this-sheet	Muat ke: lembar ini
+import-text.to-new-sheet	Muat ke: lembar baru
+xlsx.export-xls	Buku Kerja Excel 97-2003 (.xls, Seluruh Buku Kerja)
+xls.left-out	Tersimpan. Format lama (.xls) tidak dapat menyimpan ini, sehingga dilewati: {items}
+xls.item.drawings	{n} gambar, bagan, atau bentuk
+xls.item.other	{n} catatan, pemformatan bersyarat, validasi, atau tabel
+xls.item.formulas	{n} rumus disimpan sebagai nilainya
+xls.item.cells	{n} sel di luar batas baris dan kolom
+xls.separator	;
+xlsx.timeline.all-periods	Semua Periode
+xlsx.timeline.level.years	Tahun
+xlsx.timeline.level.quarters	Kuartal
+xlsx.timeline.level.months	Bulan
+xlsx.timeline.level.days	Hari
+xlsx.timeline.year	{y}
+xlsx.timeline.quarter	K{n}
+xlsx.timeline.month	{n}
+xlsx.timeline.year-quarter	{y} K{n}
+xlsx.timeline.year-month	{y}/{n}
+xlsx.timeline.date	{y}/{m}/{d}
+xlsx.timeline.range	{a} - {b}
+xlsx.insert-timeline	Garis Waktu…
+xlsx.timeline-insert.title	Sisipkan Garis Waktu
+xlsx.timeline-insert.select-pivot	Pilih sel dalam PivotTable atau tabel terlebih dahulu.
+xlsx.timeline-insert.choose	Centang setidaknya satu bidang.
+xlsx.timeline-insert.choose-fields	Bidang untuk membuat garis waktu
+xlsx.timeline-insert.cache-prefix	Garis Waktu_
+xlsx.pivot-insert-timeline	Sisipkan Garis Waktu…
+xlsx.get-data	Dapatkan Data
+xlsx.insert-cell-checkbox	Kotak centang
+xlsx.insert-control	Sisipkan Kontrol Formulir
+xlsx.insert-control.button	Tombol
+xlsx.insert-control.checkbox	Kontrol Kotak Centang
+xlsx.insert-control.radio	Tombol Opsi
+xlsx.insert-control.dropdown	Kotak Kombo
+xlsx.insert-control.list	Kotak Daftar
+xlsx.insert-control.spin	Tombol Putar
+xlsx.insert-control.scroll	Bilah Gulir
+xlsx.insert-control.groupbox	Kotak Grup
+xlsx.insert-control.label	Label
+xlsx.control-properties	Format Kontrol…
+xlsx.control-properties.title	Format Kontrol
+xlsx.control-properties.select	Pilih kontrol formulir terlebih dahulu.
+xlsx.control-properties.text	Teks keterangan
+xlsx.control-properties.link	Tautan sel
+xlsx.control-properties.range	Rentang input
+xlsx.control-properties.min	Nilai minimum
+xlsx.control-properties.max	Nilai maksimum
+xlsx.control-properties.step	Perubahan kenaikan
+xlsx.control-properties.page	Perubahan halaman
+xlsx.control-properties.three-d	Bayangan 3-D
+xlsx.control-properties.font	Keluarga font
+xlsx.control-properties.font-size	Ukuran font
+xlsx.control-properties.text-color	Warna teks
+xlsx.design-mode	Mode Desain
+xlsx.design-mode.enabled	Mode Desain: Aktif
+xlsx.design-mode.disabled	Mode Desain: Nonaktif
+xlsx.view-code	Lihat Kode
+xlsx.view-code.no-code	Tidak ada kode makro VBA yang terkait dengan lembar ini.
+xlsx.view-code.control-info	Kontrol: {name} ({kind})
+xlsx.new-table-style	Gaya Tabel Baru…
+xlsx.new-table-style.title	Gaya Tabel Baru
+xlsx.new-table-style.select-table	Pilih sel dalam tabel terlebih dahulu.
+xlsx.new-table-style.name	Nama gaya tabel
+xlsx.xml-source	Sumber XML…
+xlsx.xml-source.title	Sumber XML
+xlsx.xml-source.maps-in-workbook	Peta XML di buku kerja ini
+xlsx.xml-source.no-maps	Tidak ada peta XML di buku kerja ini.
+xlsx.xml-map-properties	Properti Peta XML…
+xlsx.xml-map-properties.title	Properti Peta XML
+xlsx.xml-map-properties.name	Nama
+xlsx.xml-map-properties.name-required	Masukkan nama.
+xlsx.xml-map-properties.root-element	Elemen akar
+xlsx.xml-map-properties.schema	Skema
+xlsx.xml-map-properties.validate	Validasi data terhadap skema untuk ekspor
+xlsx.xml-map-properties.overwrite	Timpa data yang ada dengan data baru
+xlsx.3d-model	Model 3D…
+xlsx.chart-ex.totals	Atur sebagai total (air terjun)
+xlsx.chart-ex.bins	Kelas (histogram)
+xlsx.chart-ex.bin-width	Lebar kelas
+xlsx.chart-ex.bin-count	Jumlah kelas
+xlsx.chart-ex.underflow	Kelas underflow (nilai di bawah atau sama dengan)
+xlsx.chart-ex.overflow	Kelas overflow (nilai di atas)
+xlsx.chart-ex.closed-right	Sertakan ujung kanan setiap interval
+xlsx.chart-ex.apply	Terapkan kelas
+xlsx.chart-ex.bins-hint	Biarkan lebar dan jumlah kosong untuk kelas otomatis.
+xlsx.chart-ex.box-whisker	Pengaturan Kotak dan Whisker
+xlsx.chart-ex.box-mean-marker	Tampilkan penanda rata-rata
+xlsx.chart-ex.box-mean-line	Tampilkan garis rata-rata
+xlsx.chart-ex.box-outliers	Tampilkan titik pencilan
+xlsx.chart-ex.box-inclusive	Median inklusif dalam kuartil
+xlsx.chart-ex.treemap	Pengaturan Treemap
+xlsx.chart-ex.treemap-overlapping	Label induk yang tumpang tindih
+xlsx.chart-ex.funnel	Pengaturan Corong
+xlsx.chart-ex.pareto	Pengaturan Pareto
+xlsx.chart-ex.gap-width	Lebar Celah
+xlsx.chart-ex.apply-gap	Terapkan Lebar Celah
+xlsx.image.curl-missing	curl tidak ditemukan.
+xlsx.paste-picture	Gambar
+xlsx.paste-linked-picture	Gambar Tertaut
+xlsx.camera-tool	Kamera
+xlsx.pasted-linked-picture	Gambar tertaut ditempel
+xlsx.pasted-picture	Gambar ditempel
+xlsx.external.change-source	Ubah Sumber…
+xlsx.external.source-changed	Sumber tautan diubah menjadi "{name}".
+xlsx.external.add-link	Tambahkan Tautan ke Buku Kerja Eksternal…
+xlsx.external.link-added	Tautan ke "{name}" telah ditambahkan.
+xlsx.fill-menu	Isi
+xlsx.fill-up	Isi ke Atas
+xlsx.fill-left	Isi ke Kiri
+xlsx.clear-menu	Hapus
+xlsx.clear-formats	Hapus Format
+xlsx.clear-contents	Hapus Isi
+xlsx.clear-hyperlinks	Hapus Hyperlink
+xlsx.comma-style	Gaya Koma
+xlsx.reapply-filter	Terapkan Ulang
+xlsx.sparkline-points	Tampilkan Titik
+xlsx.sparkline-high-point	Titik Tertinggi
+xlsx.sparkline-low-point	Titik Terendah
+xlsx.sparkline-negative-points	Titik Negatif
+xlsx.sparkline-first-point	Titik Pertama
+xlsx.sparkline-last-point	Titik Terakhir
+xlsx.sparkline-markers	Penanda
+xlsx.previous-comment	Komentar/Catatan Sebelumnya
+xlsx.next-comment	Komentar/Catatan Berikutnya
+xlsx.show-all-notes	Tampilkan Semua Catatan
+xlsx.page-orientation	Orientasi
+xlsx.orientation-portrait	Potret
+xlsx.orientation-landscape	Lanskap
+xlsx.paper-size	Ukuran Kertas
+page.paper-letter	Letter (8,5 x 11 inci)
+xlsx.print-titles	Judul Cetak…
+xlsx.print-titles-dialog	Pengaturan Halaman (Judul Cetak)…
+xlsx.print-titles-set-rows	Atur Baris Terpilih sebagai Baris Judul
+xlsx.print-titles-clear	Hapus Judul Cetak
+xlsx.insert-function	Sisipkan Fungsi
+xlsx.recent-functions	Baru Digunakan
+xlsx.financial-functions	Keuangan
+xlsx.text-functions	Teks
+xlsx.lookup-functions	Pencarian & Referensi
+xlsx.math-functions	Matematika & Trigonometri
+xlsx.other-functions	Fungsi Lainnya
+xlsx.use-in-formula	Gunakan dalam Rumus
+xlsx.use-in-formula-paste	Tempel Nama…
+xlsx.create-from-selection	Buat dari Pilihan…
+xlsx.create-names-top-row	Baris atas
+xlsx.create-names-left-col	Kolom kiri
+xlsx.create-names-both	Baris atas dan kolom kiri
+xlsx.fn.sum	SUM (Jumlah)
+xlsx.fn.average	AVERAGE (Rata-rata)
+xlsx.fn.if	IF (Kondisi)
+xlsx.fn.count	COUNT (Hitung Angka)
+xlsx.fn.max	MAX (Maksimum)
+xlsx.fn.min	MIN (Minimum)
+xlsx.fn.vlookup	VLOOKUP (Pencarian Vertikal)
+xlsx.fn.xlookup	XLOOKUP (Pencarian Array)
+xlsx.fn.pmt	PMT (Pembayaran)
+xlsx.fn.fv	FV (Nilai Masa Depan)
+xlsx.fn.pv	PV (Nilai Sekarang)
+xlsx.fn.npv	NPV (Nilai Sekarang Bersih)
+xlsx.fn.irr	IRR (Tingkat Pengembalian Internal)
+xlsx.fn.rate	RATE (Tingkat Bunga)
+xlsx.fn.nper	NPER (Jumlah Periode)
+xlsx.fn.concat	CONCAT (Gabungkan)
+xlsx.fn.text	TEXT (Format Teks)
+xlsx.fn.left	LEFT (Karakter Kiri)
+xlsx.fn.right	RIGHT (Karakter Kanan)
+xlsx.fn.mid	MID (Karakter Tengah)
+xlsx.fn.len	LEN (Jumlah Karakter)
+xlsx.fn.trim	TRIM (Hapus Spasi)
+xlsx.fn.substitute	SUBSTITUTE (Ganti Teks)
+xlsx.fn.hlookup	HLOOKUP (Pencarian Horizontal)
+xlsx.fn.index	INDEX (Nilai Indeks)
+xlsx.fn.match	MATCH (Posisi Cocok)
+xlsx.fn.xmatch	XMATCH (Pencocokan Array)
+xlsx.fn.filter	FILTER (Filter Array)
+xlsx.fn.unique	UNIQUE (Nilai Unik)
+xlsx.fn.sort	SORT (Urutkan Array)
+xlsx.fn.sumif	SUMIF (Jumlah Bersyarat)
+xlsx.fn.sumifs	SUMIFS (Jumlah Multi-kondisi)
+xlsx.fn.round	ROUND (Bulatkan)
+xlsx.fn.roundup	ROUNDUP (Bulatkan ke Atas)
+xlsx.fn.rounddown	ROUNDDOWN (Bulatkan ke Bawah)
+xlsx.fn.abs	ABS (Nilai Absolut)
+xlsx.fn.product	PRODUCT (Hasil Kali)
+xlsx.fn.mod	MOD (Modulo)
+xlsx.fn.today	TODAY (Tanggal Hari Ini)
+xlsx.fn.now	NOW (Tanggal dan Waktu Sekarang)
+xlsx.fn.date	DATE (Tanggal)
+xlsx.fn.year	YEAR (Tahun)
+xlsx.fn.month	MONTH (Bulan)
+xlsx.fn.day	DAY (Hari)
+xlsx.fn.weekday	WEEKDAY (Hari dalam Minggu)
+xlsx.fn.edate	EDATE (Bulan Berikutnya)
+xlsx.fn.eomonth	EOMONTH (Akhir Bulan)
+xlsx.fn.networkdays	NETWORKDAYS (Hari Kerja)
+xlsx.fn.datedif	DATEDIF (Selisih)
+xlsx.fn.countif	COUNTIF (Hitung Bersyarat)
+xlsx.fn.countifs	COUNTIFS (Hitung Multi-kondisi)
+xlsx.fn.averageif	AVERAGEIF (Rata-rata Bersyarat)
+xlsx.fn.median	MEDIAN (Median)
+xlsx.fn.stdev-s	STDEV.S (Deviasi Standar Sampel)
+xlsx.fn.isblank	ISBLANK (Apakah Kosong)
+xlsx.fn.iserror	ISERROR (Apakah Galat)
+xlsx.theme-fonts	Font Tema
+xlsx.theme-fonts.customize	Sesuaikan Font…
+xlsx.theme-font.office	Office (Calibri / Yu Gothic)
+xlsx.theme-font.aptos	Aptos (Aptos / BIZ UDPGothic)
+xlsx.theme-font.arial	Arial
+xlsx.theme-font.century-gothic	Century Gothic
+xlsx.theme-font.meiryo	Meiryo
+xlsx.theme-font.yu-gothic	Yu Gothic
+xlsx.theme-fonts-applied	Font tema diperbarui
+xlsx.theme-effects	Efek Tema
+xlsx.theme-effects.office	Office
+xlsx.theme-effects.subtle	Halus
+xlsx.theme-effects.moderate	Sedang
+xlsx.theme-effects.intense	Kuat
+xlsx.theme-effect.office	Office
+xlsx.theme-effect.subtle	Halus
+xlsx.theme-effect.moderate	Sedang
+xlsx.theme-effect.intense	Kuat
+xlsx.theme-effect-applied	Efek tema diubah menjadi {name}
+xlsx.pivot-change-data-source	Ubah Sumber Data…
+xlsx.pivot-source-range	Tabel/Rentang
+xlsx.pivot-source-changed	Sumber data PivotTable diubah
+xlsx.pivot-drill-buttons	Tombol +/-
+xlsx.pivot-drill-buttons-shown	Tombol +/- PivotTable ditampilkan
+xlsx.pivot-drill-buttons-hidden	Tombol +/- PivotTable disembunyikan
+xlsx.recommended-charts	Bagan yang Direkomendasikan
+xlsx.recommended-chart-inserted	Bagan yang direkomendasikan disisipkan
+xlsx.thesaurus	Tesaurus
+xlsx.thesaurus.select-word	Pilih sel yang berisi sebuah kata
+xlsx.thesaurus.lookup	Mencari sinonim untuk "{word}"
+xlsx.chart-quick-layout	Tata Letak Cepat
+xlsx.chart-quick-layout-1	Tata Letak 1
+xlsx.chart-quick-layout-2	Tata Letak 2
+xlsx.chart-quick-layout-3	Tata Letak 3
+xlsx.chart-quick-layout-4	Tata Letak 4
+xlsx.chart-quick-layout-5	Tata Letak 5
+xlsx.chart-quick-layout-6	Tata Letak 6
+xlsx.chart-quick-layout-7	Tata Letak 7
+xlsx.chart-quick-layout-8	Tata Letak 8
+xlsx.chart-quick-layout-9	Tata Letak 9
+xlsx.chart-quick-layout-10	Tata Letak 10
+xlsx.picture.compress	Kompres Gambar
+xlsx.picture.compress.print	Cetak (220 ppi)
+xlsx.picture.compress.web	Web (150 ppi)
+xlsx.picture.compress.email	Email (96 ppi)
+xlsx.picture.compress.delete-crop	Hapus Area yang Dipangkas dan Kompres
+_xlsx.row-height	Tinggi Baris…
+_xlsx.row-height-pt	Tinggi Baris
+_xlsx.column-width	Lebar Kolom…
+_xlsx.column-width-chars	Lebar Kolom (karakter)
+_xlsx.presets	Preset
+_xlsx.apply	Terapkan
+_xlsx.applied	Diterapkan
+_xlsx.enter-a-valid-number	Masukkan angka yang valid
+_xlsx.banded-rows-enabled	Baris berselang-seling diaktifkan
+_xlsx.banded-rows-disabled	Baris berselang-seling dinonaktifkan
+_xlsx.banded-columns-enabled	Kolom berselang-seling diaktifkan
+_xlsx.banded-columns-disabled	Kolom berselang-seling dinonaktifkan
+_xlsx.pivot-layout-updated	Tata letak laporan diperbarui
+_xlsx.pivot-compact-layout	Tampilkan dalam Bentuk Ringkas
+_xlsx.pivot-outline-layout	Tampilkan dalam Bentuk Garis Besar
+_xlsx.pivot-tabular-layout	Tampilkan dalam Bentuk Tabel
+_xlsx.table-resize	Ubah Ukuran Tabel…
+_xlsx.table-resized	Ukuran tabel diubah
+xlsx.pivot-clear	Hapus
+xlsx.pivot-clear-all	Hapus Semua
+xlsx.pivot-clear-filters	Hapus Filter
+xlsx.pivot-select	Pilih
+xlsx.pivot-select-entire-table	PivotTable Seluruhnya
+xlsx.pivot-select-values	Nilai
+xlsx.pivot-select-labels	Label
+xlsx.pivot-blank-rows	Baris Kosong
+xlsx.pivot-insert-blank-line	Sisipkan Baris Kosong Setelah Setiap Item
+xlsx.pivot-remove-blank-line	Hapus Baris Kosong Setelah Setiap Item
+xlsx.pivot-move	Pindahkan PivotTable…
+xlsx.pivot-cleared	PivotTable dihapus
+xlsx.pivot-filters-cleared	Filter PivotTable dihapus
+xlsx.recommended-pivots	PivotTable yang Direkomendasikan
+xlsx.recommended-pivot-inserted	PivotTable yang direkomendasikan disisipkan
+xlsx.pivot-styles	Gaya PivotTable
+xlsx.pivot-style-applied	Gaya PivotTable diterapkan
+xlsx.pivot-style.none	(Tidak Ada)
+xlsx.recommended-pivot-tables	PivotTable yang Direkomendasikan
+xlsx.pivot-row-headers	Judul Baris
+xlsx.pivot-col-headers	Judul Kolom
+_xlsx.pivot-fields-cleared	Bidang PivotTable dihapus
+_xlsx.pivot-table-selected	PivotTable dipilih
+_xlsx.pivot-table-moved	PivotTable dipindahkan
+_xlsx.blank-rows-inserted	Baris kosong disisipkan setelah setiap item
+_xlsx.blank-rows-removed	Baris kosong dihapus setelah setiap item
+_xlsx.row-headers-enabled	Judul baris diaktifkan
+_xlsx.row-headers-disabled	Judul baris dinonaktifkan
+_xlsx.col-headers-enabled	Judul kolom diaktifkan
+_xlsx.col-headers-disabled	Judul kolom dinonaktifkan
+_xlsx.pivot-style-applied	Gaya PivotTable "{style}" diterapkan
+_xlsx.cannot-use-on-multiple-selections	Perintah itu tidak dapat digunakan pada beberapa pilihan
+xlsx.match-entire-cell	Cocokkan seluruh isi sel
+xlsx.find-all	Temukan Semua
+_xlsx.find-matches-count	{n} sel ditemukan
+xlsx.find-results	Hasil Pencarian
+xlsx.comment-new	Komentar Baru
+xlsx.comment-reply	Balas Komentar…
+xlsx.table-insert-row-above	Sisipkan Baris Tabel di Atas
+xlsx.table-insert-row-below	Sisipkan Baris Tabel di Bawah
+xlsx.table-insert-col-left	Sisipkan Kolom Tabel di Kiri
+xlsx.table-insert-col-right	Sisipkan Kolom Tabel di Kanan
+xlsx.table-delete-row	Hapus Baris Tabel
+xlsx.table-delete-col	Hapus Kolom Tabel
+_xlsx.cf-top	Atas
+_xlsx.cf-bottom	Bawah
+_xlsx.cf-items	Item
+_xlsx.cf-percent	% dari rentang yang dipilih
+_xlsx.repeat-item-labels	Ulangi label item
+xlsx.slicer-settings.name	Nama
+xlsx.slicer-settings.name-in-use	Nama ini sudah digunakan.
+xlsx.slicer-settings.style	Gaya
+_xlsx.auto-fill	Isi Otomatis
+xlsx.sparkline-show-axis	Tampilkan Sumbu
+xlsx.sparkline-right-to-left	Plot Data Kanan ke Kiri
+xlsx.sparkline-min-individual	Nilai Min: Otomatis untuk Setiap Sparkline
+xlsx.sparkline-min-group	Nilai Min: Sama untuk Semua Sparkline
+xlsx.sparkline-min-custom	Nilai Min: Nilai Kustom…
+xlsx.sparkline-max-individual	Nilai Maks: Otomatis untuk Setiap Sparkline
+xlsx.sparkline-max-group	Nilai Maks: Sama untuk Semua Sparkline
+xlsx.sparkline-max-custom	Nilai Maks: Nilai Kustom…
+_xlsx.vertical-axis-min	Minimum Sumbu Vertikal
+_xlsx.vertical-axis-max	Maksimum Sumbu Vertikal
+_xlsx.automatic-for-each	Otomatis
+_xlsx.same-for-all	Sama untuk Semua
+_xlsx.custom-value	Kustom
+xlsx.sparkline-marker-colors	Warna Penanda
+xlsx.sparkline-weight	Ketebalan
+xlsx.sparkline-empty-cells	Sel Kosong
+xlsx.find-and-select	Temukan & Pilih
+xlsx.select-formulas	Rumus
+xlsx.select-notes	Catatan
+xlsx.select-conditional-formats	Pemformatan Bersyarat
+xlsx.select-constants	Konstanta
+xlsx.select-data-validation	Validasi Data
+xlsx.select-objects	Pilih Objek
+xlsx.format-as-table	Format sebagai Tabel
+xlsx.format-as-table.light-1	Terang 1
+xlsx.format-as-table.light-9	Terang 9
+xlsx.format-as-table.medium-2	Sedang 2
+xlsx.format-as-table.medium-4	Sedang 4
+xlsx.format-as-table.medium-9	Sedang 9
+xlsx.format-as-table.dark-1	Gelap 1
+xlsx.format-as-table.dark-2	Gelap 2
+xlsx.scale-to-fit	Skala agar Muat
+xlsx.scale-width-auto	Lebar: Otomatis
+xlsx.scale-width-1	Lebar: 1 Halaman
+xlsx.scale-width-2	Lebar: 2 Halaman
+xlsx.scale-height-auto	Tinggi: Otomatis
+xlsx.scale-height-1	Tinggi: 1 Halaman
+xlsx.scale-height-2	Tinggi: 2 Halaman
+xlsx.print-scale-100	Skala: 100%
+xlsx.print-scale-80	Skala: 80%
+xlsx.scale-50	Skala: 50%
+xlsx.timeline.show-header	Header
+xlsx.timeline.show-selection-label	Label Pilihan
+xlsx.timeline.show-time-level	Tingkat Waktu
+xlsx.timeline.show-scroll-bar	Bilah Gulir
+xlsx.table-select	Pilih
+xlsx.table-select-all	Seluruh Tabel
+xlsx.table-select-data	Data Tabel
+xlsx.table-select-col	Kolom Tabel
+xlsx.table-select-col-data	Data Kolom Tabel
+xlsx.table-select-row	Baris Tabel
+_xlsx.table-selected	Tabel dipilih
+xlsx.report-connections	Koneksi Laporan
+xlsx.names.scope	Lingkup
+xlsx.names.scope.workbook	Buku Kerja
+xlsx.names.scope.sheet	Lembar Saat Ini
+xlsx.move-sheet-first	Pindahkan ke Awal
+xlsx.move-sheet-last	Pindahkan ke Akhir
+xlsx.move-copy-sheet	Pindahkan atau Salin
+xlsx.sheet-transfer.title	Pindahkan atau Salin Lembar
+xlsx.sheet-transfer.book	Ke buku kerja
+xlsx.sheet-transfer.before	Sebelum lembar
+xlsx.sheet-transfer.to-end	(pindahkan ke akhir)
+xlsx.sheet-transfer.copy	Buat salinan
+xlsx.sheet-transfer.this-book	{name} (buku kerja ini)
+xlsx.sheet-transfer.closed	Buku kerja tujuan telah ditutup.
+xlsx.sheet-transfer.last-sheet	Buku kerja harus memiliki setidaknya satu lembar, sehingga lembar ini tidak dapat dipindahkan ke buku kerja lain. Buat salinan, atau tambahkan lembar terlebih dahulu.
+xlsx.sheet-transfer.failed	Lembar tidak dapat dipindahkan atau disalin.
+xlsx.unhide-all-sheets	Tampilkan Semua Lembar
+xlsx.status-bar-summary	Ringkasan Bilah Status
+xlsx.status-summary-average	Rata-rata
+xlsx.status-summary-count	Hitung
+xlsx.status-summary-num-count	Hitung Numerik
+xlsx.status-summary-min	Minimum
+xlsx.status-summary-max	Maksimum
+xlsx.status-summary-sum	Jumlah
+xlsx.cf.preset-red	Isian Merah Muda dengan Teks Merah Tua
+xlsx.cf.preset-yellow	Isian Kuning dengan Teks Kuning Tua
+xlsx.cf.preset-green	Isian Hijau dengan Teks Hijau Tua
+xlsx.cf.preset-red-text	Teks Merah
+xlsx.cf.filter-sheet	Lembar Kerja Ini
+xlsx.cf.filter-selection	Pilihan Saat Ini
+xlsx.validation.apply-same	Terapkan perubahan ini ke semua sel lain dengan pengaturan yang sama
+xlsx.validation.select-same	Pilih Sel dengan Validasi yang Sama
+xlsx.validation.select-all	Pilih Semua Sel Validasi
+xlsx.validation.next-invalid	Data Tidak Valid Berikutnya
+xlsx.formula-auditing	Audit Rumus
+xlsx.filter-by-selected-icon	Filter menurut Ikon Sel Terpilih
+xlsx.sort-by-selected-color	Letakkan Warna Sel Terpilih di Atas
+xlsx.sort-by-selected-font-color	Letakkan Warna Font Sel Terpilih di Atas
+xlsx.sort-by-selected-icon	Letakkan Ikon Sel Terpilih di Atas
+xlsx.sort-copy-level	Salin Tingkat
+xlsx.sort-icon-key	Ikon Pemformatan Bersyarat: {set} ({id})
+xlsx.find-prev	Temukan Sebelumnya
+xlsx.find-within-workbook	Cari dalam Buku Kerja
+xlsx.find-by-columns	Cari menurut Kolom
+xlsx.find-include-comments	Sertakan Catatan & Komentar
+xlsx.link-display-text	Teks yang ditampilkan
+xlsx.link-tooltip	Tip Layar
+xlsx.link-places-in-workbook	Tempat dalam Dokumen Ini
+xlsx.select-blanks	Kosong
+xlsx.select-visible-cells	Sel Terlihat
+xlsx.select-current-region	Area Saat Ini
+xlsx.cell-select-special	Buka Khusus
+xlsx.use-selected-cell	Gunakan Sel Terpilih
+xlsx.subtotal-select-all	Pilih Semua
+xlsx.subtotal-unselect-all	Hapus Semua
+xlsx.subtotal-use-selection	Gunakan Pilihan
+xlsx.data-tools	Alat Data
+xlsx.what-if-analysis	Analisis What-If
+xlsx.consolidate-add-selection	Tambahkan Pilihan
+xlsx.consolidate-clear-all	Hapus Semua
+xlsx.scenario-duplicate	Duplikat
+xlsx.solver.reset-all	Atur Ulang Semua
+xlsx.pivot.sum-of	Jumlah {name}
+xlsx.pivot.count-of	Hitungan {name}
+xlsx.size.preset-default-row	18.75 pt (Default)
+xlsx.size.preset-chars	{n} karakter
+xlsx.size.preset-default-column	8.43 karakter (Default)
+_xlsx.data-validation	Validasi Data
+_xlsx.clear-all	Hapus Semua
+_xlsx.remove-duplicates	Hapus Duplikat
+xlsx.shape-panel.fill-color	Warna isian
+xlsx.shape-panel.outline-color	Warna garis tepi
+xlsx.shape-panel.outline-width	Ketebalan garis tepi
+xlsx.shape-panel.text-size	Ukuran teks
+xlsx.shape-panel.title	Format Bentuk
+xlsx.paste-options-button	Opsi Tempel
+xlsx.qa.button	Analisis Cepat
+xlsx.qa.formatting	Pemformatan
+xlsx.qa.charts	Bagan
+xlsx.qa.totals	Total
+xlsx.qa.tables	Tabel
+xlsx.qa.sparklines	Sparkline
+xlsx.fndesc.sum	Menjumlahkan angka
+xlsx.fndesc.average	Mencari rata-rata angka
+xlsx.fndesc.count	Menghitung sel yang berisi angka
+xlsx.fndesc.counta	Menghitung sel yang tidak kosong
+xlsx.fndesc.max	Mencari angka terbesar
+xlsx.fndesc.min	Mencari angka terkecil
+xlsx.fndesc.ibis.fieldmatch	Membandingkan dua nilai sebagai tanggal, alamat, jenis kelamin, nama, bacaan kana, nama dengan bacaan (name-with-kana), telepon, kode pos (postal), email, nomor badan hukum Jepang (corporate-number), nomor individu Jepang (mynumber), nomor SIM Jepang (drivers-license), atau nomor paspor Jepang atau MRZ dua baris (passport-jp). Mengembalikan 2 untuk kecocokan yang dinormalisasi, 1 untuk kemungkinan kecocokan, 0 untuk tidak cocok, atau #N/A jika perbandingan tidak tersedia. Untuk alamat dan nama, argumen keempat dapat menentukan karakter wildcard tambahan.
+xlsx.fndesc.ibis.recordmatch	Menggabungkan nilai kecocokan kolom. Satu rentang menghasilkan satu hasil per baris. Mengembalikan 0 jika ada kolom yang tidak sesuai, 2 jika semua sesuai, 1 jika perlu ditinjau, atau #N/A jika tidak ada kolom yang dapat dibandingkan.
+xlsx.fndesc.if	Memberikan satu nilai atau nilai lain, tergantung pada apakah suatu kondisi terpenuhi
+xlsx.fndesc.iferror	Memberikan nilai lain hanya jika suatu rumus berakhir dengan galat
+xlsx.fndesc.ifs	Memeriksa beberapa kondisi secara berurutan dan memberikan nilai dari yang pertama terpenuhi
+xlsx.fndesc.and	Memeriksa apakah semua kondisi terpenuhi
+xlsx.fndesc.or	Memeriksa apakah setidaknya satu kondisi terpenuhi
+xlsx.fndesc.not	Mengubah benar menjadi salah dan salah menjadi benar
+xlsx.fndesc.vlookup	Mencari nilai di kolom kiri tabel dan memberikan nilai dari kolom lain pada baris tersebut
+xlsx.fndesc.xlookup	Mencari nilai dalam rentang dan memberikan nilai yang cocok dari rentang lain
+xlsx.fndesc.hlookup	Mencari nilai di baris atas tabel dan memberikan nilai dari baris lain pada kolom tersebut
+xlsx.fndesc.index	Memberikan nilai pada baris dan kolom tertentu dalam rentang
+xlsx.fndesc.match	Memberikan posisi nilai dalam rentang
+xlsx.fndesc.countif	Menghitung sel yang memenuhi suatu kondisi
+xlsx.fndesc.sumif	Menjumlahkan hanya sel yang memenuhi suatu kondisi
+xlsx.fndesc.averageif	Mencari rata-rata hanya sel yang memenuhi suatu kondisi
+xlsx.fndesc.countifs	Menghitung sel yang memenuhi semua kondisi
+xlsx.fndesc.sumifs	Menjumlahkan hanya sel yang memenuhi semua kondisi
+xlsx.fndesc.round	Membulatkan angka ke jumlah digit tertentu
+xlsx.fndesc.roundup	Membulatkan angka ke atas hingga jumlah digit tertentu
+xlsx.fndesc.rounddown	Membulatkan angka ke bawah hingga jumlah digit tertentu
+xlsx.fndesc.int	Membuang desimal, menyisakan bilangan bulat
+xlsx.fndesc.abs	Memberikan besar angka tanpa tandanya
+xlsx.fndesc.mod	Memberikan sisa dari suatu pembagian
+xlsx.fndesc.power	Memangkatkan angka
+xlsx.fndesc.sqrt	Memberikan akar kuadrat dari suatu angka
+xlsx.fndesc.concat	Menggabungkan teks dari beberapa string atau rentang
+xlsx.fndesc.textjoin	Menggabungkan beberapa potongan teks dengan pemisah di antaranya
+xlsx.fndesc.left	Mengambil sejumlah karakter dari awal teks
+xlsx.fndesc.right	Mengambil sejumlah karakter dari akhir teks
+xlsx.fndesc.mid	Mengambil sejumlah karakter dari tengah teks
+xlsx.fndesc.len	Memberikan panjang suatu teks
+xlsx.fndesc.trim	Menghapus spasi berlebih dari teks
+xlsx.fndesc.upper	Mengubah huruf menjadi huruf kapital
+xlsx.fndesc.lower	Mengubah huruf menjadi huruf kecil
+xlsx.fndesc.text	Mengubah angka menjadi teks dengan format angka tertentu
+xlsx.fndesc.value	Mengubah teks yang menyerupai angka menjadi angka
+xlsx.fndesc.today	Memberikan tanggal hari ini
+xlsx.fndesc.now	Memberikan tanggal dan waktu sekarang
+xlsx.fndesc.date	Membuat tanggal dari tahun, bulan, dan hari
+xlsx.fndesc.year	Mengambil tahun dari suatu tanggal
+xlsx.fndesc.month	Mengambil bulan dari suatu tanggal
+xlsx.fndesc.day	Mengambil hari dari suatu tanggal
+xlsx.fndesc.filter	Mengambil hanya baris yang memenuhi suatu kondisi
+xlsx.fndesc.sort	Memberikan rentang yang diurutkan
+xlsx.fndesc.unique	Memberikan daftar nilai dengan pengulangan dihapus
+xlsx.function.title	Sisipkan Fungsi
+xlsx.function.search	Cari menurut nama atau menurut apa yang ingin dilakukan
+xlsx.function.pick	Pilih fungsi
+xlsx.function.argument	Argumen {n}
+xlsx.function.optional	 (opsional)
+xlsx.function.add-argument	Tambahkan Argumen
+xlsx.function.result	Hasil: {value}
+xlsx.function.ok	OK
+xlsx.word-count.selection	Pilihan
+xlsx.word-count.sheet	Seluruh lembar
+xlsx.word-count.cells	Sel dengan data
+xlsx.page-break-preview-page	Halaman {page}
+_xlsx.headings	Tampilkan Judul Baris dan Kolom
+xlsx.delete-menu	Hapus Baris, Kolom, Sel
+xlsx.sheet-menu	Lembar
+xlsx.view-mode	Mode Tampilan
+xlsx.insert-cells-menu	Sisipkan Sel
+xlsx.notes-comments-menu	Catatan/Komentar
+xlsx.recommended-charts.empty	Tidak ada data numerik dalam pilihan; akan menyisipkan bagan dengan data contoh.
+
+xlsx.range-field.pick	Pilih rentang pada lembar
+chart.ui.add	Tambah
+chart.ui.axes-legend	Sumbu & legenda
+chart.ui.overall	Keseluruhan
+chart.ui.horizontal-axis	Sumbu horizontal
+chart.ui.left-axis	Sumbu kiri
+chart.ui.right-axis	Sumbu kanan
+chart.ui.edit-axis	Edit sumbu
+chart.ui.data	Data
+chart.ui.display	Tampilan
+chart.ui.analysis	Analisis
+chart.ui.name	Nama seri
+chart.ui.categories	Rentang kategori
+chart.ui.values	Rentang nilai
+chart.ui.use-axis	Sumbu
+chart.ui.marker-size	Ukuran penanda
+chart.ui.order	Urutan
+chart.ui.period	Periode
+chart.ui.error-value	Nilai
+chart.ui.edit-series	Edit seri
+chart.ui.invalid-series	Masukkan rentang lembar, ketebalan garis, dan ukuran penanda yang valid.
+chart.ui.edit	Edit
+chart.ui.ok	OK
+chart.ui.type	Jenis bagan
+chart.ui.smooth	Garis halus
+chart.ui.kind-settings	Pengaturan khusus bagan
+chart.ui.visible-data	Data yang ditampilkan
+chart.ui.template-placement	Templat & penempatan
+chart.ui.horizontal-categories	Kategori horizontal
+chart.ui.combination	Kombinasi
+chart.ui.left-short	K
+chart.ui.right-short	Ka
+chart.ui.type-unsupported	Konversi per individu tidak didukung
+chart.ui.type-family	Keluarga bagan berbeda
+chart.ui.type-three-d	Ubah jenis 3-D untuk seluruh bagan
+chart.ui.type-round-mixed	Diagram lingkaran dan donat tidak dapat digabungkan
+chart.ui.type-orientation	Arah sumbu berbeda
+chart.ui.analysis-unsupported	Garis tren dan bilah kesalahan tidak tersedia untuk jenis bagan ini.
+chart.ui.error-direction	Arah galat
+chart.ui.left-value-axis	Sumbu vertikal kiri
+chart.ui.right-value-axis	Sumbu vertikal kanan
+chart.ui.bottom-value-axis	Sumbu horizontal bawah
+chart.ui.top-value-axis	Sumbu horizontal atas
+chart.ui.vertical-categories	Sumbu kategori vertikal
+chart.ui.vertical-categories-label	Kategori vertikal
+chart.ui.horizontal-values	Nilai horizontal
+chart.ui.horizontal-value-axis	Sumbu nilai horizontal
+chart.ui.bottom-short	B
+chart.ui.top-short	A
+
+chart.ui.axes	Sumbu
+chart.ui.show-title	Tampilkan judul bagan
+chart.ui.style-standard	Standar
+chart.ui.style-simple	Sederhana
+chart.ui.style-framed	Berbingkai
+chart.ui.style-dark	Gelap
+chart.ui.style-custom	Kustom
+
+xlsx.function.not-found	Fungsi tidak ditemukan
+
+xlsx.validation.tools	Periksa data yang sudah ada
+
+xlsx.cf.rule	Aturan
+xlsx.cf.other-rule	Aturan lain
+xlsx.cf.manage-title	Aturan pemformatan bersyarat
+xlsx.cf.edit-title	Edit aturan pemformatan bersyarat
+
+
+xlsx.sort-level.edit	Edit kondisi pengurutan
+
+xlsx.sort.has-header	Gunakan baris pertama sebagai judul
+
+xlsx.sort-realtime	Perbarui secara real time
+
+text-columns.quote-label	Pembatas teks
+text-columns.column-label	Kolom {n}
+
+xlsx.sort.key.cell-color	Warna sel
+xlsx.sort.key.font-color	Warna font
+xlsx.sort.key.icon	Ikon
+
+xlsx.sparkline.low-point	Titik rendah
+xlsx.watch.invalid-cell	Masukkan rujukan sel yang valid.
+xlsx.shape-panel.height	Tinggi
+xlsx.shape-panel.width	Lebar
+xlsx.shape-panel.rotation	Rotasi
+xlsx.shape-panel.horizontal	Posisi horizontal
+xlsx.shape-panel.vertical	Posisi vertikal
+chart.ui.first-cell-name	Gunakan sel pertama sebagai nama seri
+xlsx.infobar.final.title	Ditandai sebagai Final
+xlsx.infobar.final.message	Seorang penulis telah menandai buku kerja ini sebagai final untuk mencegah pengeditan.
+xlsx.infobar.final.edit-anyway	Tetap Edit
+xlsx.infobar.legacy.title	[Mode Kompatibilitas] (Excel 97-2003)
+xlsx.infobar.legacy.message	Buku kerja ini dibuka dalam format lama (Mode Kompatibilitas). Ubah ke format terbaru untuk memakai semua fitur baru.
+xlsx.infobar.legacy.convert	Ubah ke Format Terbaru
+xlsx.print-panel.title	Cetak
+xlsx.print-panel.note	Di lingkungan ini, Cetak membuat PDF dan membukanya dengan aplikasi default. Cetaklah dari aplikasi tersebut.
+xlsx.paste-names.title	Konflik Nama
+xlsx.paste-names.title-duplicate	Nama Duplikat
+xlsx.paste-names.exists	Nama '{name}' sudah ada. Untuk memakai nama itu, klik Ya. Untuk mengganti nama '{name}' untuk tempelan ini, klik Tidak dan masukkan nama baru.
+xlsx.paste-names.duplicate	Nama yang sama sudah ada di lembar tujuan.
+xlsx.paste-names.new-name	Nama baru
+xlsx.paste-names.invalid	Nama ini tidak dapat digunakan. Masukkan nama yang belum dipakai.
+xlsx.paste-names.yes-to-all	Ya untuk Semua
+xlsx.print-panel.scale-100	100%
+xlsx.status.mode-enter	Masuk
+xlsx.status.mode-edit	Edit
+xlsx.names.title	Pengelola Nama
+xlsx.names.search.placeholder	Cari nama dan rujukan
+xlsx.names.filter.button	Filter
+xlsx.names.filter.scope-all	Lingkup: Semua
+xlsx.names.filter.scope-book	Lingkup: Buku Kerja
+xlsx.names.filter.scope-sheet	Lingkup: Lembar {sheet}
+xlsx.names.filter.kind-range	Jenis: Rentang
+xlsx.names.filter.kind-constant	Jenis: Konstanta
+xlsx.names.filter.kind-formula	Jenis: Rumus
+xlsx.names.filter.kind-lambda	Jenis: LAMBDA
+xlsx.names.filter.errors-only	Hanya nama dengan galat
+xlsx.names.filter.hide-helpers	Sembunyikan nama bantu (diawali _ atau ¥)
+xlsx.names.filter.clear	Hapus filter
+xlsx.names.count	{total} nama
+xlsx.names.count-filtered	Menampilkan {shown} dari {total}
+xlsx.names.col.name	Nama
+xlsx.names.col.value	Nilai
+xlsx.names.col.ref	Merujuk ke
+xlsx.names.col.scope	Lingkup
+xlsx.names.col.kind	Jenis
+xlsx.names.kind.error	Galat: rujukan tidak valid
+xlsx.names.value.function	(fungsi)
+xlsx.names.empty.none	Belum ada nama
+xlsx.names.empty.nomatch	Tidak ada nama yang cocok
+xlsx.names.scope.book	Buku Kerja
+xlsx.names.dialog.title-new	Nama baru
+xlsx.names.dialog.title-edit	Edit nama
+xlsx.names.dialog.name	Nama
+xlsx.names.dialog.scope	Lingkup
+xlsx.names.dialog.ref	Merujuk ke
+xlsx.names.dialog.current-value	Nilai saat ini
+xlsx.names.dialog.lambda-args	Parameter
+xlsx.names.dialog.arg-required	Wajib
+xlsx.names.dialog.arg-optional	Opsional
+xlsx.names.dialog.length	{n} karakter
+xlsx.names.dialog.error-ref	Lembar atau sel yang dirujuk telah dihapus. Pilih rujukan baru.
+xlsx.names.action.add	Tambah
+xlsx.names.action.update	Perbarui
+xlsx.names.action.cancel	Batal
+xlsx.names.action.edit-row	Edit: {name}
+xlsx.names.action.delete-row	Hapus: {name}
+xlsx.names.action.more	Tindakan lainnya
+xlsx.names.menu.paste	Tempel daftar ke lembar ({n} nama yang ditampilkan di {cell})
+xlsx.names.menu.copy	Salin nama yang ditampilkan sebagai TSV
+xlsx.names.menu.create-from-selection	Buat dari pilihan (baris atas)
+xlsx.names.menu.create-left	Buat dari pilihan (kolom kiri)
+xlsx.names.menu.create-both	Buat dari pilihan (baris atas dan kolom kiri)
+xlsx.names.menu.delete-errors	Hapus semua nama dengan galat ({n})
+xlsx.names.err.empty	Masukkan nama
+xlsx.names.err.cell-ref	Nama tidak boleh menyerupai rujukan sel
+xlsx.names.err.first-char	Karakter pertama harus berupa huruf, _ atau ¥
+xlsx.names.err.chars	Spasi dan simbol selain . dan _ tidak diizinkan
+xlsx.names.err.dupe-book	Nama dengan nama ini sudah ada di buku kerja
+xlsx.names.err.dupe-sheet	Nama sudah ada di lembar "{sheet}"
+xlsx.names.err.ref-empty	Masukkan rujukan atau rumus
+xlsx.names.status.invalid-name	"{name}" tidak dapat digunakan sebagai nama
+xlsx.names.toast.added	Nama "{name}" telah ditambahkan
+xlsx.names.toast.updated	Nama "{name}" telah diperbarui
+xlsx.names.toast.deleted	Nama "{name}" telah dihapus (Urungkan untuk memulihkan)
+xlsx.names.toast.pasted	{n} nama telah ditempel di {cell} (Urungkan untuk memulihkan)
+xlsx.names.toast.deleted-errors	{n} nama dengan galat telah dihapus (Urungkan untuk memulihkan)
+xlsx.names.toast.copied	{n} nama telah disalin
+xlsx.cf.fill-color	Warna isian
+xlsx.cf.text-color	Warna teks
+xlsx.cf.stop-if-true	Berhenti jika benar
+xlsx.cf.no-rules	Tidak ada aturan
+xlsx.format-pane.tab-format	Format
+xlsx.format-pane.tab-border	Garis Tepi
+xlsx.format-pane.tab-protection	Perlindungan
+xlsx.table-design.tab-design	Desain
+xlsx.table-design.tab-commands	Perintah
+xlsx.pivot-fields.search-placeholder	Cari bidang
+xlsx.pivot-fields.count-all	{n} bidang
+xlsx.pivot-fields.count-found	{n} dari {total} bidang
+xlsx.pivot-fields.hint	Seret bidang, atau centang untuk menempatkannya
+xlsx.pivot-fields.column-field	Bidang
+xlsx.pivot-fields.column-area	Ditempatkan di
+xlsx.pivot-fields.no-match	Tidak ada bidang yang cocok
+xlsx.pivot-fields.layout-title	Tata Letak
+xlsx.pivot-fields.layout-note	Diringkas dalam urutan ini
+xlsx.pivot-fields.drop-here	Seret bidang ke sini
+xlsx.pivot-fields.action.value-settings	Pengaturan Bidang Nilai
+xlsx.pivot-fields.action.field-settings	Pengaturan Bidang
+xlsx.pivot-fields.action.remove	Hapus {name} dari tata letak
+xlsx.pivot-field.title	Pengaturan Bidang
+xlsx.pivot-value.title	Pengaturan Bidang Nilai
+xlsx.pivot-value.tab-summarize	Ringkas Nilai Menurut
+xlsx.pivot-value.tab-show-as	Tampilkan Nilai Sebagai
+xlsx.pivot-value.source-name	Nama sumber
+xlsx.pivot-value.custom-name	Nama kustom
+xlsx.pivot-value.summarize-by	Ringkas bidang nilai menurut
+xlsx.pivot-value.summarize-help	Pilih jenis perhitungan yang ingin dipakai untuk meringkas data dari bidang yang dipilih
+xlsx.pivot-value.number-format	Format angka
+xlsx.pivot-value.sample	Contoh: {sample}
+xlsx.pivot-value.show-as	Tampilkan nilai sebagai
+xlsx.pivot-value.base-field	Bidang dasar
+xlsx.pivot-value.base-item	Item dasar
+xlsx.pivot-value.not-needed	(tidak diperlukan)
+xlsx.pivot-value.fn.sum	Jumlah
+xlsx.pivot-value.fn.count	Hitung
+xlsx.pivot-value.fn.average	Rata-rata
+xlsx.pivot-value.fn.max	Maks
+xlsx.pivot-value.fn.min	Min
+xlsx.pivot-value.fn.product	Produk
+xlsx.pivot-value.fn.count-numbers	Hitung Angka
+xlsx.pivot-value.fn.stddev	StdDev
+xlsx.pivot-value.fn.stddevp	StdDevp
+xlsx.pivot-value.fn.var	Var
+xlsx.pivot-value.fn.varp	Varp
+xlsx.format-pane.category	Format Angka
+xlsx.format-pane.angle	Derajat
+xlsx.format-pane.size	Ukuran
+xlsx.format-pane.style	Gaya
+xlsx.recommended-charts.menu	Bagan yang Direkomendasikan...
+xlsx.pivot-expand-collapse	Perluas/Ciutkan
+xlsx.pivot-expand	Perluas
+xlsx.pivot-collapse	Ciutkan
+xlsx.pivot-expand-field	Perluas Bidang
+xlsx.pivot-collapse-field	Ciutkan Bidang
+xlsx.pivot-select-an-item	Pilih sel item dengan tombol +/-
+xlsx.pivot.cannot-change-part	Anda tidak dapat mengubah bagian ini dari laporan PivotTable.
+xlsx.pivot.affects-pivot	Perubahan ini tidak dapat dilakukan pada sel yang dipilih karena akan memengaruhi PivotTable. Gunakan daftar bidang untuk mengubah laporan. Jika Anda ingin menyisipkan atau menghapus sel, pindahkan PivotTable lalu coba lagi.
+xlsx.pivot.name-exists	Nama bidang PivotTable sudah ada.
+xlsx.pivot.name-null	Nilai null tidak dapat dimasukkan sebagai nama item atau bidang dalam laporan PivotTable.
+xlsx.pivot.name-formula	Rumus tidak dapat dimasukkan sebagai nama item atau bidang dalam laporan PivotTable.
+xlsx.pivot.not-an-item	'{item}' bukan item dalam bidang ini.
+xlsx.format-pane.live-update	Pembaruan Langsung
+xlsx.format-pane.rotation-numeric	Numerik
+xlsx.format-pane.underline	Garis Bawah
+xlsx.format-pane.stop-color	Warna Henti
+xlsx.format-pane.stop-position	Posisi Henti
+xlsx.format-pane.remove-stop	Hapus Henti
+xlsx.margins-normal	Normal
+xlsx.margins-wide	Lebar
+xlsx.margins-narrow	Sempit
+xlsx.margins-custom	Margin Kustom…
+xlsx.hf.back-to-page-setup	Kembali ke Pengaturan Halaman
+xlsx.validation.list-needs-extension	Pengaturan ini tidak ada di Excel (validasi data tidak akan berfungsi di Excel). Apakah Anda ingin memakainya?
+xlsx.design-mode.close	Tutup Mode Desain
+xlsx.sheet.delete-ask	Apakah Anda ingin menghapus lembar ini?
+xlsx.grid.menu-insert-columns	Sisipkan kolom…
+xlsx.grid.menu-insert-rows	Sisipkan baris…
+xlsx.grid.menu-shrink-columns	Kecilkan sampai kolom terakhir yang berisi data
+xlsx.grid.menu-shrink-rows	Kecilkan sampai baris terakhir yang berisi data
+xlsx.grid.insert-above-n	Sisipkan baris di atas…
+xlsx.grid.insert-below-n	Sisipkan baris di bawah…
+xlsx.grid.insert-left-n	Sisipkan kolom di kiri…
+xlsx.grid.insert-right-n	Sisipkan kolom di kanan…
+xlsx.grid.add-columns-title	Sisipkan kolom
+xlsx.grid.add-columns-message	Jumlah kolom yang akan ditambahkan (1 sampai {max}):
+xlsx.grid.add-rows-title	Sisipkan baris
+xlsx.grid.add-rows-message	Jumlah baris yang akan ditambahkan (1 sampai {max}):
+xlsx.grid.plus-column	Tambahkan kolom (klik kanan: beberapa)
+xlsx.grid.plus-row	Tambahkan baris (klik kanan: beberapa)
+xlsx.grid.at-limit-columns	Kisi sudah memiliki jumlah kolom maksimum.
+xlsx.grid.at-limit-rows	Kisi sudah memiliki jumlah baris maksimum.
+xlsx.grid.paste-trimmed	Tempelan lebih besar dari kisi terbesar ({columns} kolom kali {rows} baris): bagian di luarnya tidak disertakan.
+xlsx.machine-readability-check	Digital Agency: Periksa Keterbacaan Mesin…
+xlsx.machine.title	Keterbacaan mesin
+xlsx.machine.desc	Memeriksa kesesuaian dengan “{rule}” dari Digital Agency. Setara dengan {tool} ver.{version}.
+xlsx.machine.rule-link	Aturan tentang Keterbacaan Mesin dalam Data Administratif
+xlsx.machine.tool-link	Harunobu
+xlsx.machine.realtime	Pemeriksaan real-time
+xlsx.machine.passed	Tidak ditemukan masalah keterbacaan mesin.
+xlsx.machine.passed-sub	Tidak ditemukan sel gabungan, baris atau kolom tersembunyi, rumus, atau objek.
+xlsx.machine.scope-note	Hanya item yang dapat dinilai dari isi lembar yang diperiksa. Tabel kode, kode wilayah, satuan, dan sejenisnya tidak diperiksa.
+xlsx.machine.recheck	Periksa Ulang
+xlsx.machine.recheck-done	Pemeriksaan ulang selesai
+xlsx.machine.issue-title	[{id}] {sheet}: {title} ({count})
+xlsx.machine.examples	Misalnya: {cells}
+xlsx.machine.multiple-tables.title	Lembar memiliki lebih dari satu tabel
+xlsx.machine.multiple-tables.desc	Letakkan satu tabel di setiap lembar. Pindahkan tabel lain ke lembarnya sendiri.
+xlsx.machine.split-data.title	Data terpisah oleh baris atau kolom kosong
+xlsx.machine.split-data.desc	Hapus baris dan kolom kosong yang dipakai untuk tata letak agar tabel menjadi satu bagian.
+xlsx.machine.stray-info.title	Ada informasi yang tidak berkaitan di luar tabel
+xlsx.machine.stray-info.desc	Hapus catatan dan memo, atau pindahkan ke lembar lain.
+xlsx.machine.missing-header.title	Ada kolom tanpa judul
+xlsx.machine.missing-header.desc	Beri setiap kolom judul yang menjelaskan isinya.
+xlsx.machine.padded-text.title	Spasi atau pemisah baris dipakai untuk tata letak
+xlsx.machine.padded-text.desc	Hapus spasi dan pemisah baris yang ditambahkan untuk tampilan.
+xlsx.machine.objects.title	Lembar memiliki objek seperti bentuk, gambar, atau bagan
+xlsx.machine.objects.desc	Mesin tidak dapat membaca isi objek. Masukkan informasinya ke dalam sel.
+xlsx.machine.merged-cells.title	Ada sel gabungan
+xlsx.machine.merged-cells.desc	Batalkan penggabungan sel dan masukkan isi yang sama di setiap sel.
+xlsx.machine.hidden-lines.title	Ada baris atau kolom tersembunyi
+xlsx.machine.hidden-lines.desc	Hapus baris dan kolom yang tidak diperlukan, daripada menyembunyikannya.
+xlsx.machine.number-as-text.title	Angka disimpan sebagai teks
+xlsx.machine.number-as-text.desc	Hapus satuan, koma, dan tanda catatan kaki agar menjadi angka; simpan satuan dan catatan di kolom lain.
+xlsx.machine.duplicate-header.title	Dua kolom memiliki judul yang sama
+xlsx.machine.duplicate-header.desc	Buat judul setiap kolom berbeda.
+xlsx.machine.formula.title	Ada sel berisi rumus
+xlsx.machine.formula.desc	Ubah rumus menjadi nilai dengan Tempel Nilai.
+xlsx.machine.title-row.title	Ada baris judul sebelum baris header
+xlsx.machine.title-row.desc	Mulai lembar dengan baris header dan masukkan data mulai dari baris kedua.
+query.step-name.source	Sumber
+query.step-name.promoted-headers	Judul yang Dinaikkan
+query.step-name.demoted-headers	Judul yang Diturunkan
+query.step-name.changed-type	Tipe Diubah
+query.step-name.changed-type-locale	Tipe Diubah dengan Lokal
+query.step-name.removed-other-columns	Kolom Lain Dihapus
+query.step-name.removed-columns	Kolom Dihapus
+query.step-name.renamed-columns	Kolom Diganti Nama
+query.step-name.reordered-columns	Kolom Diatur Ulang
+query.step-name.filtered-rows	Baris Difilter
+query.step-name.sorted-rows	Baris Diurutkan
+query.step-name.grouped-rows	Baris Dikelompokkan
+query.step-name.split-delimiter	Kolom Dipisah menurut Pemisah
+query.step-name.split-positions	Kolom Dipisah menurut Posisi
+query.step-name.split-lengths	Kolom Dipisah menurut Posisi
+query.step-name.split-transition	Kolom Dipisah menurut Perubahan Karakter
+query.step-name.lowercased-text	Teks Huruf Kecil
+query.step-name.uppercased-text	Teks Huruf Besar
+query.step-name.capitalized-each-word	Setiap Kata Dikapitalkan
+query.step-name.trimmed-text	Teks Dipotong
+query.step-name.cleaned-text	Teks Dibersihkan
+query.step-name.added-prefix	Awalan Ditambahkan
+query.step-name.added-suffix	Akhiran Ditambahkan
+query.step-name.text-length	Panjang Teks Dihitung
+query.step-name.reversed-rows	Baris Dibalik
+query.step-name.rounded-off	Dibulatkan
+query.step-name.rounded-up	Dibulatkan ke Atas
+query.step-name.rounded-down	Dibulatkan ke Bawah
+query.step-name.absolute-value	Nilai Absolut Dihitung
+query.step-name.square-root	Akar Kuadrat Dihitung
+query.step-name.extracted-year	Tahun Diambil
+query.step-name.extracted-month	Bulan Diambil
+query.step-name.extracted-day	Hari Diambil
+query.step-name.inserted-year	Tahun Disisipkan
+query.step-name.inserted-month	Bulan Disisipkan
+query.step-name.inserted-day	Hari Disisipkan
+query.step-name.duplicated-column	Kolom Diduplikasi
+query.step-name.removed-alternate-rows	Baris Selang-seling Dihapus
+query.step-name.kept-range	Rentang Baris Disimpan
+query.step-name.kept-first-rows	Baris Pertama Disimpan
+query.step-name.kept-last-rows	Baris Terakhir Disimpan
+query.step-name.removed-top-rows	Baris Teratas Dihapus
+query.step-name.removed-bottom-rows	Baris Terbawah Dihapus
+query.step-name.removed-duplicates	Duplikat Dihapus
+query.step-name.removed-blank-rows	Baris Kosong Dihapus
+query.step-name.removed-errors	Galat Dihapus
+query.step-name.replaced-errors	Galat Diganti
+query.step-name.merged-columns	Kolom Digabungkan
+query.step-name.replaced-value	Nilai Diganti
+query.step-name.filled-down	Diisi ke Bawah
+query.step-name.filled-up	Diisi ke Atas
+query.step-name.transposed-table	Tabel Ditranspos
+query.step-name.pivoted-column	Kolom Dipivot
+query.step-name.unpivoted-columns	Kolom Di-unpivot
+query.step-name.unpivoted-other-columns	Kolom Lain Di-unpivot
+query.step-name.merged-queries	Kueri Digabungkan
+query.step-name.appended-query	Kueri Ditambahkan
+query.step-name.added-custom	Kustom Ditambahkan
+query.step-name.added-conditional-column	Kolom Bersyarat Ditambahkan
+query.step-name.added-index	Indeks Ditambahkan
+query.culture.zh-cn	Tionghoa (Sederhana, Tiongkok)
+query.culture.en-gb	Inggris (Britania Raya)
+query.culture.th-th	Thai (Thailand)
+query.step-name.inserted-text-length	Panjang Teks Disisipkan
+query.step-name.inserted-absolute-value	Nilai Absolut Disisipkan
+query.step-name.inserted-square-root	Akar Kuadrat Disisipkan
+query.op.m-code	Langkah M (kode)
+query.m-error.unsupported	Baris {line}: {name} belum didukung.
+query.m-error.syntax	Baris {line}: Kode tidak dapat dibaca: {message}
+query.m-error.raised	{reason}: {message}
+query.m-error.limit	Kode terlalu lama berjalan atau terlalu dalam: {message}
+query.m-error.not-table	Hasilnya bukan tabel (melainkan {type}).
+xlsx.query-from-json-array	Dari Berkas JSON
+query.json-arrays	Pilih Array JSON
+query.json-no-arrays	Tidak ada array JSON untuk diimpor
+xlsx.query-from-delimited	Dari CSV atau TSV (Kueri)
+query.delimited-headers	Gunakan Baris Pertama sebagai Judul Kolom
+xlsx.query-from-parquet-folder	Dari Folder Parquet
+xlsx.query-from-sql	Gabungkan Berkas dengan SQL…
+query.sql-inputs	Berkas masukan
+query.sql-no-inputs	Tambahkan setidaknya satu berkas
+query.sql-add-file	Tambahkan Berkas…
+query.sql-sql	SQL (satu SELECT; nama masukan adalah nama tabel)
+query.sql-check	Periksa (opsional)
+query.sql-check-note	SELECT yang mengembalikan satu angka. Jika melebihi batas, hasilnya tidak dimuat (misalnya jumlah baris yang tidak tergabung).
+query.sql-check-max	Batas
+query.sql-run	Jalankan
+query.sql-bad-alias	"{alias}" tidak dapat dijadikan nama tabel (hanya huruf, angka, dan _, tidak diawali angka)
+query.sql-alias-twice	Nama masukan "{alias}" dipakai dua kali
+query.sql-bad-max	Masukkan batas sebagai bilangan bulat
+query.sql-unknown-file	"{name}" bukan jenis berkas yang dapat dibaca
+query.sql-web-csv-only	Versi browser dapat membaca berkas CSV dan TSV untuk SQL (jenis lainnya memerlukan versi desktop)
+query.sql-too-many	Paling banyak {max} masukan
+query.sql-file-missing	Berkas "{name}" untuk "{alias}" belum dipilih
+query.sql-check-over	Pemeriksaan "{name}" melebihi batasnya: {value} (batas {max}). Tidak ada yang dimuat.
+query.refreshed-change	{name} telah disegarkan ({before} baris -> {rows} baris).
+xlsx.refresh-sql-queries	Segarkan Semua Kueri SQL…
+query.sql-none	Buku kerja ini tidak memiliki kueri SQL
+query.sql-refreshed-all	Kueri SQL telah disegarkan: {done}; tidak disegarkan: {failed}.
+xlsx.cell-style.normal	Normal
+xlsx.cell-style.bad	Buruk
+xlsx.cell-style.good	Baik
+xlsx.cell-style.neutral	Netral
+xlsx.cell-style.calculation	Penghitungan
+xlsx.cell-style.checkCell	Sel Periksa
+xlsx.cell-style.explanatoryText	Teks Penjelasan
+xlsx.cell-style.input	Input
+xlsx.cell-style.linkedCell	Sel Tertaut
+xlsx.cell-style.note	Catatan
+xlsx.cell-style.output	Output
+xlsx.cell-style.warningText	Teks Peringatan
+xlsx.cell-style.title	Judul
+xlsx.cell-style.heading1	Judul 1
+xlsx.cell-style.heading2	Judul 2
+xlsx.cell-style.heading3	Judul 3
+xlsx.cell-style.heading4	Judul 4
+xlsx.cell-style.total	Total
+xlsx.cell-style.accent1pct20	20% - Aksen1
+xlsx.cell-style.accent2pct20	20% - Aksen2
+xlsx.cell-style.accent3pct20	20% - Aksen3
+xlsx.cell-style.accent4pct20	20% - Aksen4
+xlsx.cell-style.accent5pct20	20% - Aksen5
+xlsx.cell-style.accent6pct20	20% - Aksen6
+xlsx.cell-style.accent1pct40	40% - Aksen1
+xlsx.cell-style.accent2pct40	40% - Aksen2
+xlsx.cell-style.accent3pct40	40% - Aksen3
+xlsx.cell-style.accent4pct40	40% - Aksen4
+xlsx.cell-style.accent5pct40	40% - Aksen5
+xlsx.cell-style.accent6pct40	40% - Aksen6
+xlsx.cell-style.accent1pct60	60% - Aksen1
+xlsx.cell-style.accent2pct60	60% - Aksen2
+xlsx.cell-style.accent3pct60	60% - Aksen3
+xlsx.cell-style.accent4pct60	60% - Aksen4
+xlsx.cell-style.accent5pct60	60% - Aksen5
+xlsx.cell-style.accent6pct60	60% - Aksen6
+xlsx.cell-style.accent1	Aksen1
+xlsx.cell-style.accent2	Aksen2
+xlsx.cell-style.accent3	Aksen3
+xlsx.cell-style.accent4	Aksen4
+xlsx.cell-style.accent5	Aksen5
+xlsx.cell-style.accent6	Aksen6
+xlsx.cell-style.comma	Koma
+xlsx.cell-style.comma0	Koma [0]
+xlsx.cell-style.currency	Mata Uang
+xlsx.cell-style.currency0	Mata Uang [0]
+xlsx.cell-style.percent	Persen
+docname.sheet	Sheet{n}
+docname.series	Series{n}

@@ -579,6 +579,7 @@ pub(super) fn parse_gantt_chart(source: &str) -> Option<GanttChart> {
                 id_end.insert(id, end);
             }
         }
+        // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
         let mut next = Vec::with_capacity(pending.len());
         let mut last_end: Option<i64> = None;
         let mut known_end: HashMap<&str, i64> = HashMap::new();

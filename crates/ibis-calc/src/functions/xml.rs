@@ -42,6 +42,7 @@ impl XmlElement {
     }
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn unescape_xml(s: &str) -> Result<String, CellError> {
     if !s.contains('&') {
         return Ok(s.to_string());
@@ -90,6 +91,10 @@ fn unescape_xml(s: &str) -> Result<String, CellError> {
     }
     Ok(out)
 }
+
+/// How deep an element may nest in the text FILTERXML reads: 256, as the readers of the files do (`MAX_ELEMENT_NESTING` of ibis-ooxml; ibis-calc
+/// depends on no other crate). A cell holds up to 32,767 characters, which is `<a>` nested 5,000 deep: the walk of the tree (and its drop) would overflow the stack.
+pub const MAX_XML_NESTING: usize = 256;
 
 pub fn parse_xml(input: &str) -> Result<XmlElement, CellError> {
     let s = input.trim();
@@ -321,6 +326,9 @@ pub fn parse_xml(input: &str) -> Result<XmlElement, CellError> {
                     if root.is_some() && stack.is_empty() {
                         return Err(CellError::Value);
                     }
+                    if stack.len() >= MAX_XML_NESTING {
+                        return Err(CellError::Value);
+                    }
                     stack.push(el);
                 }
             }
@@ -423,6 +431,7 @@ enum MatchItem<'a> {
     Attr(&'a str),
 }
 
+// limit-ok: the element tree is at most MAX_XML_NESTING deep (parse_xml)
 fn collect_descendants<'a>(el: &'a XmlElement, out: &mut Vec<&'a XmlElement>) {
     out.push(el);
     for child in &el.children {

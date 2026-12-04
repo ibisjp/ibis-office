@@ -16,7 +16,7 @@ use gpui_kit::*;
 use ibis_formats::master_page::{self, LevelStyle, Page, StyleKind};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The master view, while it is open.
@@ -93,7 +93,7 @@ impl MasterView {
 }
 
 #[ibis_office_macros::editor_ext(MasterViewExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// The master view, while it is open (the presentation's state has it).
     fn master_view(&self) -> Option<&MasterView> {
         self.pptx()?.master_view.as_ref()
@@ -212,7 +212,7 @@ impl SlideEditor {
         };
         let bytes = match source.save(self.presentation(), ibis_formats::SaveOptions::default()) {
             Ok(bytes) => bytes,
-            Err(err) => return self.set_status(crate::shell::i18n::format("file.save-failed", &[("error", &err)]), cx),
+            Err(err) => return self.tell_save_failure(&err.to_string(), cx),
         };
         let pages = match master_page::pages(&bytes) {
             Ok(pages) if !pages.is_empty() => pages,
@@ -252,6 +252,7 @@ impl SlideEditor {
     }
 
     /// Page `index` of `view` made the document.
+    // limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
     fn show_master_page(&mut self, mut view: MasterView, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         let part = view.pages[index].part.clone();
         // The pictures of the grid are made from the file: a changed file makes them anew.
@@ -271,10 +272,13 @@ impl SlideEditor {
                 view.current = index;
                 let name = view.file_name.clone().unwrap_or_default();
                 let flags = self.view_aids();
+                // The right pane stays as it was: loading a page is not closing the pane, and the list of pages keeps its keyboard focus (a pane closed under it takes the focus to the editor).
+                let right_pane = self.sidebar_open;
                 self.load(opened.presentation, name, window, cx);
                 self.source = Some(std::sync::Arc::new(opened.source));
                 self.set_master_view(view);
                 self.restore_view_aids(flags);
+                self.sidebar_open = right_pane;
                 crate::clock::debug_timing::report("master switch: load", timing);
                 let (name_input, page_name) = self.master_view().map(|v| (v.name.clone(), v.pages[index].name.clone())).unzip();
                 if let (Some(input), Some(page_name)) = (name_input, page_name) {
@@ -638,8 +642,7 @@ impl SlideEditor {
         let master_w = self.thumbnail_width();
         let layout_w = master_w * LAYOUT_THUMB_RATIO;
         let mut master_no = 0usize;
-        let mut items: Vec<AnyElement> = Vec::new();
-        for (i, page) in view.pages.iter().enumerate() {
+        let items: Vec<AnyElement> = (view.pages.iter().enumerate()).into_iter().map(|(i, page)| {
             let name = if page.name.is_empty() { t("pptx.chrome.no-name").to_string() } else { page.name.clone() };
             let label: SharedString = if page.master { crate::shell::i18n::format("pptx.master-view.slide-master-name", &[("name", &name)]).into() } else { name.into() };
             let selected = i == view.current;
@@ -681,8 +684,7 @@ impl SlideEditor {
                 .when(!page.master, |d| d.pl(px(8. + MASTER_NUMBER_W + LAYOUT_INDENT)))
                 .children(number)
                 .child(card);
-            items.push(row.into_any_element());
-        }
+            row.into_any_element()}).collect();
         items
     }
 
@@ -720,10 +722,7 @@ impl SlideEditor {
         let style = &view.style;
         let (kind, level, bold) = (style.kind, style.level, style.bold);
         body = body.child(div().mt_2().text_sm().font_weight(FontWeight::BOLD).child(t("pptx.master-view.text-styles")));
-        body = body.child(crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-            .child(crate::shell::chrome::radio_button("pptx-master-style-title", kind == StyleKind::Title, false, crate::shell::i18n::text("_shell.title"), cx.listener(move |e, _, w, cx| e.choose_master_style(StyleKind::Title, level, w, cx))))
-            .child(crate::shell::chrome::radio_button("pptx-master-style-body", kind == StyleKind::Body, false, crate::shell::i18n::text("pptx.master-view.body"), cx.listener(move |e, _, w, cx| e.choose_master_style(StyleKind::Body, level, w, cx))))
-            .child(crate::shell::chrome::radio_button("pptx-master-style-other", kind == StyleKind::Other, false, crate::shell::i18n::text("_shell.more"), cx.listener(move |e, _, w, cx| e.choose_master_style(StyleKind::Other, level, w, cx)))));
+        body = body.child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("pptx-master-style-title", kind == StyleKind::Title, false, crate::shell::i18n::text("_shell.title"), cx.listener(move |e, _, w, cx| e.choose_master_style(StyleKind::Title, level, w, cx)))).into_any_element(), (crate::shell::chrome::radio_button("pptx-master-style-body", kind == StyleKind::Body, false, crate::shell::i18n::text("pptx.master-view.body"), cx.listener(move |e, _, w, cx| e.choose_master_style(StyleKind::Body, level, w, cx)))).into_any_element(), (crate::shell::chrome::radio_button("pptx-master-style-other", kind == StyleKind::Other, false, crate::shell::i18n::text("_shell.more"), cx.listener(move |e, _, w, cx| e.choose_master_style(StyleKind::Other, level, w, cx)))).into_any_element()]));
         let mut levels = h_flex().gap_1().flex_wrap();
         for n in 1..=9u8 {
             levels = levels.child(crate::shell::chrome::action_button(ElementId::Name(format!("pptx-master-level-{n}").into())).small().label(if n == level { format!("[{n}]") } else { n.to_string() }).on_click(cx.listener(move |e, _, w, cx| e.choose_master_style(kind, n, w, cx))));
@@ -731,8 +730,8 @@ impl SlideEditor {
         body = body
             .child(div().text_sm().child(t("pptx.master-view.level")))
             .child(levels)
-            .child(crate::shell::chrome::text_field(&style.size).full_width().unit("pt", px(20.)).spinner("pptx-master-style-size", crate::shell::chrome::SpinnerSpec::new(1.0).steps(FONT_SIZE_STEPS).range(1.0, 4000.0), cx, |_, _, _, _| {}))
-            .child(Checkbox::new("pptx-master-style-bold").label(t("_shell.bold")).checked(bold).on_click(cx.listener(|e, on: &bool, _, cx| e.toggle_master_style_bold(*on, cx))))
+            .child(crate::shell::chrome::text_field(&style.size).full_width().unit("pt", px(20.)).spinner("pptx-master-style-size", crate::shell::chrome::SpinnerSpec::new(1.0, 6).steps(FONT_SIZE_STEPS).range(1.0, 4000.0), cx, |_, _, _, _| {}))
+            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("pptx-master-style-bold").label(t("_shell.bold")).checked(bold).on_click(cx.listener(|e, on: &bool, _, cx| e.toggle_master_style_bold(*on, cx)))]))
             .child(crate::shell::chrome::panel_color_field("master-color",&style.color,cx))
             .child(crate::shell::chrome::panel_font_dropdown("panel-font-master",&style.font,cx))
             .child(crate::shell::chrome::primary_button("pptx-master-style-apply").small().label(t("pptx.master-view.apply-style")).on_click(cx.listener(|e, _, w, cx| e.apply_master_style(w, cx))));

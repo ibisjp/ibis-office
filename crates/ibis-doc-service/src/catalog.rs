@@ -76,6 +76,8 @@ pub fn catalog() -> &'static [Tool] {
         all.extend(tools_xlsx_set::edit_tools());
         all.extend(tools_xlsx_struct::edit_tools());
         all.extend(tools_xlsx_chart::edit_tools());
+        #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+        all.extend(crate::tools_xlsx_sql::tools());
         all.extend(tools_pptx::tools());
         all.extend(tools_pptx::edit_tools());
         all.extend(tools_pptx_b::tools());

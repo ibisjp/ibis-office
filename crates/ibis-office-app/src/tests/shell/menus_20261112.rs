@@ -187,6 +187,7 @@ fn text_box_item() {
     let before = counts(&mut s);
     s.key("enter");
     s.settle();
+    { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
     s.screenshot("text-box-inserted");
     let after = counts(&mut s);
     assert_eq!(after.0, before.0 + 1, "a text box was inserted ({before:?} -> {after:?})");

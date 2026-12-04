@@ -21,14 +21,51 @@ pub fn set_english_names(english: bool) {
     ENGLISH_NAMES.store(english, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// The patterns (`Sheet{n}`, `Tabelle{n}`) of the names Office gives what is made in a document, in the language the UI shows (the app's tables give them
+/// by `set_doc_names`; it is below the tables' crate and cannot ask). Without them (a file read with no screen, a test), the English or Japanese names as before.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct DocNames {
+    pub picture: String,
+    pub chart: String,
+    pub series: String,
+    pub sheet: String,
+}
+
+static DOC_NAMES: std::sync::RwLock<Option<DocNames>> = std::sync::RwLock::new(None);
+
+/// Name what is made in a document by `names` (K0129 Q1: the names follow the UI's language, as Excel's `Tabelle1` and `Diagramm 1` do).
+pub fn set_doc_names(names: Option<DocNames>) {
+    if let Ok(mut guard) = DOC_NAMES.write() {
+        *guard = names;
+    }
+}
+
+fn doc_name(pick: impl Fn(&DocNames) -> &str, n: impl std::fmt::Display, english: &str, japanese: &str) -> String {
+    let pattern = DOC_NAMES.read().ok().and_then(|g| g.as_ref().map(|names| pick(names).to_string()));
+    match pattern {
+        Some(p) if !p.is_empty() => p.replace("{n}", &n.to_string()),
+        _ => format!("{}{n}", if english_names() { english } else { japanese }),
+    }
+}
+
 /// The name Office gives a new picture (`Picture 3`), in the UI's language.
 pub(crate) fn picture_name(n: impl std::fmt::Display) -> String {
-    if english_names() { format!("Picture {n}") } else { format!("図 {n}") } // i18n-ok（文書に保存する名前）
+    doc_name(|d| &d.picture, n, "Picture ", "図 ") // i18n-ok（文書に保存する名前）
 }
 
 /// The name Office gives a new chart (`Chart 3`), in the UI's language.
 pub(crate) fn chart_name(n: impl std::fmt::Display) -> String {
-    if english_names() { format!("Chart {n}") } else { format!("グラフ {n}") } // i18n-ok（文書に保存する名前）
+    doc_name(|d| &d.chart, n, "Chart ", "グラフ ") // i18n-ok（文書に保存する名前）
+}
+
+/// The name of a chart's `n`th series (`Series1`, `Reihe1`), in the UI's language.
+pub fn series_name(n: impl std::fmt::Display) -> String {
+    doc_name(|d| &d.series, n, "Series", "系列") // i18n-ok（文書に保存する名前）
+}
+
+/// The name Office gives a new sheet (`Sheet2`, `Tabelle2`), in the UI's language (Excel Japanese's is `Sheet2` too).
+pub fn sheet_name(n: impl std::fmt::Display) -> String {
+    doc_name(|d| &d.sheet, n, "Sheet", "Sheet") // i18n-ok（文書に保存する名前）
 }
 
 pub fn english_names() -> bool {
@@ -42,6 +79,8 @@ pub mod animation_catalog;
 mod comments;
 pub mod art_borders;
 mod blank;
+pub mod builtin_styles;
+mod builtin_styles_english;
 mod cfb;
 mod cell_style;
 mod clip_poster;
@@ -50,11 +89,14 @@ mod chart;
 mod chart_ex;
 pub mod csv;
 pub mod dicom;
+pub mod sbom_review;
 pub mod form_data;
 pub mod form_fill;
 pub mod form_template;
 pub mod dpc;
 pub mod fhir;
+pub mod xml_preview;
+pub mod okf;
 pub mod pii_preflight;
 pub mod uke;
 pub mod words;
@@ -87,6 +129,9 @@ mod xlsb;
 mod xlsb_formula;
 mod xls;
 mod msdoc;
+mod hangul_structure;
+pub mod hwp;
+pub mod hwpx;
 pub mod slides_html;
 pub mod officeart_xml;
 pub mod ppt;
@@ -133,9 +178,14 @@ pub fn write_xls_report(presentation: &Presentation) -> Result<(Vec<u8>, XlsRepo
 /// Password-protected files: whether `data` is one, its package opened with a password, a package protected.
 pub use ibis_ooxml::encryption::{encrypt, DecryptError};
 
-/// Whether `data` is protected with a password: a package kept encrypted, or an old workbook (`.xls`) or presentation (`.ppt`) with RC4.
+/// Whether `data` is protected with a password: a package kept encrypted, or an old workbook (`.xls`), presentation (`.ppt`) or document (`.doc`) with RC4.
 pub fn is_encrypted(data: &[u8]) -> bool {
-    ibis_ooxml::encryption::is_encrypted(data) || xls::is_encrypted(data) || ppt::is_encrypted(data)
+    ibis_ooxml::encryption::is_encrypted(data) || xls::is_encrypted(data) || ppt::is_encrypted(data) || msdoc::is_encrypted(data)
+}
+
+/// Whether `data` is an encrypted Word 97-2003 document (`decrypt` gives the `.docx` bytes of it).
+pub fn is_encrypted_word_97(data: &[u8]) -> bool {
+    msdoc::is_encrypted(data)
 }
 
 /// `data` opened with `password`: the package, or (for an old workbook) the `.xlsx` made from it.
@@ -144,6 +194,8 @@ pub fn decrypt(data: &[u8], password: &str) -> Result<Vec<u8>, DecryptError> {
         xls::decrypt(data, password)
     } else if ppt::is_encrypted(data) {
         ppt::decrypt(data, password)
+    } else if msdoc::is_encrypted(data) {
+        msdoc::decrypt(data, password)
     } else {
         ibis_ooxml::encryption::decrypt(data, password)
     }
@@ -151,10 +203,12 @@ pub fn decrypt(data: &[u8], password: &str) -> Result<Vec<u8>, DecryptError> {
 
 use ibis_doc_model::Presentation;
 
-pub use geometry::preset as preset_geometry;
+pub use geometry::{preset as preset_geometry, preset_names};
 pub use geometry::text_warp as text_warp_geometry;
 pub use new_file::new_presentation;
-pub use save::{CsvProgressiveChunk, ForeignSlide, NewChartKind, Opened, SaveOptions, Source, open, open_progressive, open_progressive_with};
+#[cfg(not(target_family = "wasm"))]
+pub use save::open_package_file;
+pub use save::{CsvProgressiveChunk, ForeignSlide, NewChartKind, Opened, SaveOptions, Source, open, open_progressive, open_progressive_table_with, open_progressive_with};
 pub use reader::script_pieces;
 pub use save::pptx_chart_data::{ChartData, SeriesRefs, bubble_refs_for_range, chart_from_data, sheet_chart_from_data, format_ref, grown_refs, parse_ref, quote_sheet, refs_for_range, preferred_series_columns, leading_line_is_time_axis, refs_range, scatter_refs_for_range, sheet_of, stock_refs_for_range};
 pub use svg_convert::convert_svg_to_shapes;
@@ -203,6 +257,7 @@ pub(crate) fn is_opendocument(data: &[u8]) -> bool {
 /// main part.
 pub fn read(data: &[u8]) -> Result<Presentation, Error> {
     if is_opendocument(data) { return Err(Error::new(ODF_MESSAGE)); }
+    if xls::is_bare_biff(data) { return Err(xls::bare_biff_error()); }
     if markdown::is_markdown(data) { return markdown::read_markdown(data); }
     // An old workbook (.xls) is read as the .xlsx made from it.
     let converted;
@@ -230,6 +285,9 @@ pub fn read(data: &[u8]) -> Result<Presentation, Error> {
     }
 }
 
+/// The extensions of the text tables: workbooks (`Kind::from_extension`).
+pub const TEXT_TABLE_EXTENSIONS: &[&str] = &["csv", "tsv", "tab"];
+
 /// The kinds of document, as their files are named.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -237,6 +295,8 @@ pub enum Kind {
     Workbook,
     Document,
     Pdf,
+    /// A drawing (`.vsdx` that ibisOffice wrote and edits, #292).
+    Diagram,
 }
 
 impl Kind {
@@ -247,18 +307,25 @@ impl Kind {
         match extension.to_ascii_lowercase().as_str() {
             "pptx" | "pptm" | "ppsx" | "ppsm" | "potx" | "potm" | "ppt" | "pps" | "pot" | "odp" | "otp" => Some(Kind::Presentation),
             "xlsx" | "xlsm" | "xlsb" | "xls" | "ods" | "ots" | "csv" | "tsv" | "tab" | "xltx" | "xltm" | "xlk" => Some(Kind::Workbook),
-            "docx" | "docm" | "dotx" | "dotm" | "doc" | "dot" | "odt" | "ott" | "md" | "markdown" | "jtd" | "jtt" | "jttc" => Some(Kind::Document),
-            "pdf" | "ofd" | "xps" | "oxps" | "xdw" | "xbd" => Some(Kind::Pdf),
+            "docx" | "docm" | "dotx" | "dotm" | "doc" | "dot" | "odt" | "ott" | "hwp" | "hwpx" | "md" | "markdown" | "jtd" | "jtt" | "jttc" => Some(Kind::Document),
+            "pdf" | "ofd" | "xps" | "oxps" | "xdw" | "xbd" | "vsdx" => Some(Kind::Pdf),
             _ => None,
         }
     }
 
+    /// Whether `extension` names a text table (`csv`, `tsv`, `tab`, any case): read as a table whatever its text looks like (#368).
+    pub fn is_text_table_extension(extension: &str) -> bool {
+        TEXT_TABLE_EXTENSIONS.iter().any(|t| extension.eq_ignore_ascii_case(t))
+    }
+
     /// The extensions of the files that can be opened (what `from_extension` knows), for the file dialog.
-    pub const OPENABLE_EXTENSIONS: &[&str] = &["pptx", "pptm", "ppsx", "ppsm", "potx", "potm", "ppt", "pps", "pot", "odp", "otp", "xlsx", "xlsm", "xlsb", "xls", "ods", "ots", "csv", "tsv", "tab", "xltx", "xltm", "xlk", "docx", "docm", "dotx", "dotm", "doc", "dot", "md", "markdown", "jtd", "jtt", "jttc", "pdf", "ofd", "xps", "oxps", "xdw", "xbd"];
+    pub const OPENABLE_EXTENSIONS: &[&str] = &["pptx", "pptm", "ppsx", "ppsm", "potx", "potm", "ppt", "pps", "pot", "odp", "otp", "xlsx", "xlsm", "xlsb", "xls", "ods", "ots", "csv", "tsv", "tab", "xltx", "xltm", "xlk", "docx", "docm", "dotx", "dotm", "doc", "dot", "hwp", "hwpx", "md", "markdown", "jtd", "jtt", "jttc", "pdf", "ofd", "xps", "oxps", "xdw", "xbd", "vsdx"];
 
     /// The kind of document contained in `presentation`.
     pub fn of(presentation: &Presentation) -> Self {
-        if presentation.pdf_bytes.is_some() {
+        if presentation.diagram.is_some() {
+            Kind::Diagram
+        } else if presentation.pdf_bytes.is_some() {
             Kind::Pdf
         } else if presentation.workbook.is_some() {
             Kind::Workbook
@@ -290,14 +357,14 @@ pub fn is_chart_template(extension: &str) -> bool {
     extension.eq_ignore_ascii_case("crtx")
 }
 
-pub use blank::blank_file;
+pub use blank::{blank_file, blank_file_for};
 pub use ppt::dump as ppt_dump;
 pub use ppt_write::to_pptx as ppt_to_pptx;
 pub use xlsb::to_xlsx as xlsb_to_xlsx;
 pub use xls::to_xlsx as xls_to_xlsx;
 pub use cell_style::{
     PresetCellStyle, preset_cell_styles, preset_cell_styles_of, preset_cell_styles_with_theme, tinted,
-    workbook_theme_colors, workbook_theme_colors_from_slice,
+    document_theme_colors, workbook_theme_colors, workbook_theme_colors_from_slice,
 };
 
 /// An empty document of `kind`, as a new one looks: one blank slide, an
@@ -314,23 +381,33 @@ pub fn blank(kind: Kind) -> Presentation {
         floating: None,
     };
     match kind {
-        Kind::Presentation => Presentation::new(),
+        Kind::Presentation => {
+            let mut presentation = Presentation::new();
+            let (colours, fonts) = new_file::theme_365_model();
+            presentation.theme_colors = colours;
+            presentation.theme_fonts = Some(fonts);
+            presentation
+        }
         Kind::Workbook => {
             // Excel's defaults: 8.43 characters (64 px) wide, 15 pt high.
             let (width, height) = (64 * ibis_doc_model::EMU_PER_POINT, 15 * ibis_doc_model::EMU_PER_POINT);
             let (columns, rows) = (reader::MIN_GRID_COLUMNS as usize, reader::MIN_GRID_ROWS as usize);
+            // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
             let sheet = Sheet { columns: vec![width; columns], rows: vec![height; rows], grid_lines: true, headings: true, show_ruler: true, ..Sheet::default() };
             let mut presentation = Presentation::empty(EmuSize::new(1, 1));
             let mut slide = Slide::new(presentation.new_slide_id());
-            slide.name = Some("Sheet1".into());
+            slide.name = Some(sheet_name(1));
             slide.size = Some(EmuSize::new(1, 1));
             let frame = EmuRect::new(0, 0, width * columns as i64, height * rows as i64);
             let slide_id = slide.id;
             slide.shapes.push(frame_shape(&mut presentation, frame, ShapeKind::Sheet(std::sync::Arc::new(sheet))));
             presentation.slides.push(slide);
+            let (colours, fonts) = new_file::theme_365_model();
             let workbook = ibis_doc_model::Workbook {
+                theme_colors: colours,
+                theme_fonts: Some(fonts),
                 sheets: vec![ibis_doc_model::WorkbookSheet {
-                    name: "Sheet1".into(),
+                    name: sheet_name(1),
                     state: ibis_doc_model::SheetState::Visible,
                     slide: Some(slide_id),
                     hidden: None,
@@ -350,6 +427,9 @@ pub fn blank(kind: Kind) -> Presentation {
             slide.shapes.push(frame_shape(&mut presentation, frame, ShapeKind::Page { document: document.clone(), index: 0 }));
             presentation.slides.push(slide);
             presentation.flow = Some(document);
+            let (colours, fonts) = new_file::theme_365_model();
+            presentation.theme_colors = colours;
+            presentation.theme_fonts = Some(fonts);
             presentation
         }
         Kind::Pdf => {
@@ -357,6 +437,16 @@ pub fn blank(kind: Kind) -> Presentation {
             let slide = Slide::new(presentation.new_slide_id());
             presentation.slides.push(slide);
             presentation.pdf_bytes = Some(std::sync::Arc::from([]));
+            presentation
+        }
+        Kind::Diagram => {
+            // One blank slide stands for the page (the window's lists of pages); the diagram is the page's content: an empty A4 landscape.
+            let diagram = ibis_doc_model::diagram::Diagram::new();
+            let size = EmuSize::new((diagram.page.0 * ibis_doc_model::EMU_PER_POINT as f64).round() as i64, (diagram.page.1 * ibis_doc_model::EMU_PER_POINT as f64).round() as i64);
+            let mut presentation = Presentation::empty(size);
+            let slide = Slide::new(presentation.new_slide_id());
+            presentation.slides.push(slide);
+            presentation.diagram = Some(std::sync::Arc::new(diagram));
             presentation
         }
     }

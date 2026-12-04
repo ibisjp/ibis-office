@@ -7,7 +7,7 @@
 use gpui_kit::*;
 use ibis_doc_model::{FlowCommand, FlowPos, RowHeight, TableEdit};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// A box being drawn: its page, where it began and where the mouse is (points of the page).
@@ -18,10 +18,40 @@ pub(crate) struct DrawBox {
     pub(crate) now: (f32, f32),
 }
 
+impl DrawKind {
+    /// The shell's insert mode that stands for this kind.
+    pub(crate) fn tool(self) -> crate::shell::editor::Tool {
+        use crate::shell::shape_items::{ArrowKind, LineKind};
+        let arrow = |on: bool| if on { ArrowKind::Single } else { ArrowKind::None };
+        match self {
+            DrawKind::Shape(preset) => crate::shell::editor::Tool::Shape(preset),
+            DrawKind::TextBox => crate::shell::editor::Tool::TextBox,
+            DrawKind::Line { arrow: a } => crate::shell::editor::Tool::Line { kind: LineKind::Straight, arrow: arrow(a) },
+            DrawKind::Connector { curved, arrow: a } => crate::shell::editor::Tool::Line { kind: if curved { LineKind::Curved } else { LineKind::Bent }, arrow: arrow(a) },
+        }
+    }
+
+    /// The kind an insert mode of the shell is, `None` for none or one the document does not draw (a freehand line).
+    pub(crate) fn of_tool(tool: crate::shell::editor::Tool) -> Option<DrawKind> {
+        use crate::shell::editor::Tool;
+        use crate::shell::shape_items::{ArrowKind, LineKind};
+        match tool {
+            Tool::Select => None,
+            Tool::TextBox => Some(DrawKind::TextBox),
+            Tool::Shape(preset) => Some(DrawKind::Shape(preset)),
+            Tool::Line { kind: LineKind::Freehand, .. } => None,
+            Tool::Line { kind: LineKind::Straight, arrow } => Some(DrawKind::Line { arrow: arrow != ArrowKind::None }),
+            Tool::Line { kind, arrow } => Some(DrawKind::Connector { curved: kind == LineKind::Curved, arrow: arrow != ArrowKind::None }),
+        }
+    }
+}
+
 /// What the box being drawn becomes besides a table: a shape of a preset geometry, or a line (DOCX-IMAGE-011).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DrawKind {
     Shape(&'static str),
+    /// A text box (挿入 > テキスト ボックス): the same cross, drag and release as a shape (K0142), its text edited once it is placed.
+    TextBox,
     Line { arrow: bool },
     /// An elbow (`bentConnector3`) or curved (`curvedConnector3`) connector, with an arrow at its end or not.
     Connector { curved: bool, arrow: bool },
@@ -31,7 +61,7 @@ pub enum DrawKind {
 const MIN_SIZE: (f32, f32) = (24.0, 12.0);
 
 #[ibis_office_macros::editor_ext(DrawTable)]
-impl SlideEditor {
+impl BaseEditor {
     /// 挿入 > 罫線を引いて表を作成: the mode on or off.
     pub(crate) fn toggle_draw_table(&mut self, cx: &mut Context<Self>) {
         if let Some(state) = self.doc_state_mut() {
@@ -43,17 +73,30 @@ impl SlideEditor {
 
     /// 挿入 > 図形: the next drag on the page draws this shape (a click puts it at its usual size).
     pub(crate) fn arm_draw_shape(&mut self, kind: DrawKind, cx: &mut Context<Self>) {
+        // The insert mode is the shell's `BaseEditor::tool`, the one of the three screens (K0142).
+        self.tool = kind.tool();
         if let Some(state) = self.doc_state_mut() {
-            state.draw_shape = Some(kind);
             state.draw_table_mode = false;
             state.draw_box = None;
         }
         cx.notify();
     }
 
+    /// The shape the insert mode is armed with (`BaseEditor::tool`), if it is.
+    pub fn armed_kind(&self) -> Option<DrawKind> {
+        DrawKind::of_tool(self.tool)
+    }
+
+    /// The armed shape, and the mode is over.
+    fn take_armed_kind(&mut self) -> Option<DrawKind> {
+        let kind = self.armed_kind();
+        self.tool = crate::shell::editor::Tool::Select;
+        kind
+    }
+
     /// The mouse went down on the page with the mode on. Whether it began a box.
     pub(crate) fn begin_draw_table(&mut self, page: usize, x: f32, y: f32, cx: &mut Context<Self>) -> bool {
-        if !self.doc_state().is_some_and(|s| s.draw_table_mode || s.draw_shape.is_some()) {
+        if !self.doc_state().is_some_and(|s| s.draw_table_mode) && self.armed_kind().is_none() {
             return false;
         }
         if let Some(state) = self.doc_state_mut() {
@@ -72,10 +115,15 @@ impl SlideEditor {
 
     /// The mouse went up: a box big enough becomes a table of one cell (one step of undo), the mode off.
     pub(crate) fn end_draw_table(&mut self, cx: &mut Context<Self>) {
+        self.end_draw_table_with(None, cx);
+    }
+
+    /// `end_draw_table`, with the window a text box needs to be edited as soon as it is placed.
+    pub(crate) fn end_draw_table_with(&mut self, window: Option<&mut Window>, cx: &mut Context<Self>) {
         let Some(b) = self.doc_state_mut().and_then(|s| s.draw_box.take()) else { return };
         let (w, h) = ((b.now.0 - b.start.0).abs(), (b.now.1 - b.start.1).abs());
-        if let Some(kind) = self.doc_state_mut().and_then(|s| s.draw_shape.take()) {
-            self.finish_draw_shape(kind, b, cx);
+        if let Some(kind) = self.take_armed_kind() {
+            self.finish_draw_shape(kind, b, window, cx);
             return;
         }
         if w < MIN_SIZE.0 || h < MIN_SIZE.1 {
@@ -102,21 +150,46 @@ impl SlideEditor {
 
     /// The mouse went up with a shape armed: dragged, the shape takes the box (placed from the top left of the page); a click
     /// puts it at its usual size at the clicked place. One step of undo; the shape is selected.
-    fn finish_draw_shape(&mut self, kind: DrawKind, b: DrawBox, cx: &mut Context<Self>) {
+    /// The shape of `kind` at its usual size at the caret (a click with the mode on, or Enter).
+    fn insert_default_at_caret(&mut self, kind: DrawKind, window: Option<&mut Window>, cx: &mut Context<Self>) {
+        match kind {
+            DrawKind::Shape(preset) => self.doc_insert_shape(preset, cx),
+            DrawKind::TextBox => self.insert_text_box_at_caret(None, window, cx),
+            DrawKind::Line { arrow } => self.doc_insert_connector(None, arrow, cx),
+            DrawKind::Connector { curved, arrow } => self.doc_insert_connector(Some(if curved { "curvedConnector3" } else { "bentConnector3" }), arrow, cx),
+        }
+    }
+
+    /// Esc with an insert mode on and nothing being dragged (K0142 C4): the mode is over, nothing is placed. Whether the key was taken.
+    pub(crate) fn end_insert_mode(&mut self, cx: &mut Context<Self>) -> bool {
+        let on = self.doc_state().is_some_and(|s| s.draw_table_mode) || self.armed_kind().is_some();
+        self.tool = crate::shell::editor::Tool::Select;
+        if on && let Some(state) = self.doc_state_mut() {
+            state.draw_table_mode = false;
+            state.draw_box = None;
+        }
+        if on {
+            cx.notify();
+        }
+        on
+    }
+
+    fn finish_draw_shape(&mut self, kind: DrawKind, b: DrawBox, window: Option<&mut Window>, cx: &mut Context<Self>) {
         let Some(at) = self.position_at(b.page, b.start.0.min(b.now.0), b.start.1.min(b.now.1)) else { return };
         let (w, h) = ((b.now.0 - b.start.0).abs(), (b.now.1 - b.start.1).abs());
         let emu = |v: f32| (v * 12_700.0) as i64;
         if w < 4.0 && h < 4.0 {
             self.set_caret(at, false, cx);
-            match kind {
-                DrawKind::Shape(preset) => self.doc_insert_shape(preset, cx),
-                DrawKind::Line { arrow } => self.doc_insert_connector(None, arrow, cx),
-                DrawKind::Connector { curved, arrow } => self.doc_insert_connector(Some(if curved { "curvedConnector3" } else { "bentConnector3" }), arrow, cx),
-            }
+            self.insert_default_at_caret(kind, window, cx);
             return;
         }
         let place = |insert: FlowCommand, size: ibis_doc_model::EmuSize, x: i64, y: i64| vec![insert, FlowCommand::SetShapePagePosition { at, size, x, y }];
         let commands = match kind {
+            DrawKind::TextBox => {
+                let size = ibis_doc_model::EmuSize::new(emu(w), emu(h));
+                self.insert_text_box_at_caret(Some((size, emu(b.start.0.min(b.now.0)), emu(b.start.1.min(b.now.1)))), window, cx);
+                return;
+            }
             DrawKind::Shape(preset) => {
                 let size = ibis_doc_model::EmuSize::new(emu(w), emu(h));
                 let Some(insert) = Self::shape_command(preset, at, size) else { return };
@@ -149,9 +222,7 @@ impl SlideEditor {
         };
         if self.run_flow(commands, cx) {
             self.set_caret(FlowPos::new(at.para, at.offset + 1), false, cx);
-            if let Some(state) = self.doc_state_mut() {
-                state.shape_selected = true;
-            }
+            self.select_shape(at, &[]);
         }
         cx.notify();
     }

@@ -12,7 +12,7 @@ use ibis_doc_model::{
 };
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The open state of the Insert Slide Zoom modal dialog.
@@ -22,7 +22,7 @@ pub struct SlideZoomDialog {
 }
 
 #[ibis_office_macros::editor_ext(SlideZoom)]
-impl SlideEditor {
+impl BaseEditor {
     /// Open the Insert Slide Zoom dialog.
     pub fn open_slide_zoom_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);

@@ -163,7 +163,9 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
                             cells: Default::default(),
                             styles: Vec::new(),
                             merges: Vec::new(),
+                            // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
                             columns: vec![content.default_column; content.columns.len()],
+                            // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
                             rows: vec![content.default_row; content.rows.len()],
                             hidden_rows: Default::default(),
             custom_rows: Default::default(),
@@ -371,6 +373,13 @@ fn write_theme(package: &mut Package, workbook: &str, colors: &[(String, Rgb)], 
     for part in parts {
         let doc = package.xml_mut(&part)?;
         super::pptx_theme::write_theme_elements(doc, colors, fonts);
+    }
+    // Excel takes the theme of the version `workbookPr/@defaultThemeVersion` names from itself and ignores the colours and fonts of the theme part (GitHub issue #290 T37:
+    // Excel 365 shows Microsoft 365's "Office" colours of a file with `defaultThemeVersion="202300"` whose theme part says Aspect, and the file's own once the attribute is
+    // left out). Excel itself writes `<workbookPr/>` after a colour scheme is chosen (`ThemeColorScheme.Load`), so it is left out whenever the theme is written.
+    let doc = package.xml_mut(workbook)?;
+    if let Some(pr) = doc.root_element().and_then(|root| doc.child(root, "workbookPr")) {
+        doc.remove_attr(pr, "defaultThemeVersion");
     }
     Ok(())
 }
@@ -1022,12 +1031,16 @@ impl Writer<'_> {
             default_row_rule: Default::default(),
             rows_as_saved: Default::default(),
             printed_rows: Default::default(),
+            declared_rows: Default::default(),
             printed: Default::default(),
             column_chars: Default::default(),
             printed_text_extra: Default::default(),
+            printed_kerned: Default::default(),
+            printed_font_sizes: Default::default(),
             row_ids: Default::default(),
             column_ids: Default::default(),
             column_fonts: Default::default(),
+            column_styles: Default::default(),
             row_fonts: Default::default(),
             written_fonts: Default::default(),
             merges: Vec::new(),
@@ -1052,6 +1065,7 @@ impl Writer<'_> {
             print_area: None,
             grid_lines: true,
             headings: true,
+            right_to_left: false,
             zoom: None,
             page_break_preview: false,
             page_layout: false,
@@ -1167,6 +1181,10 @@ impl Writer<'_> {
         if old.grid_lines != new.grid_lines {
             let doc = self.package.xml_mut(part)?;
             sizes::write_grid_lines(doc, new.grid_lines)?;
+        }
+        if old.right_to_left != new.right_to_left {
+            let doc = self.package.xml_mut(part)?;
+            sizes::write_right_to_left(doc, new.right_to_left)?;
         }
         if old.headings != new.headings {
             let doc = self.package.xml_mut(part)?;
@@ -1310,7 +1328,7 @@ impl Writer<'_> {
         for &(row, column, before, after) in &changes {
             let formula_changed = before.and_then(|c| c.formula.as_ref()) != after.and_then(|c| c.formula.as_ref());
             if formula_changed {
-                sheet.unshare_around(row, column, old, &self.books)?;
+                sheet.unshare_around(row, column, old, &self.books, &self.multi_names)?;
             }
             match after {
                 None => {
@@ -1337,7 +1355,9 @@ impl Writer<'_> {
                             // the cell's recognized composite metadata reference.
                             let f = sheet.formula(c).unwrap_or_else(|| sheet.insert_child(c, "f", 0));
                             for attr in ["t", "ref", "si"] { sheet.doc.remove_attr(f, attr); }
-                            sheet.doc.set_text(f, &file_formula_in(&self.books, formula, table_at(new, row, column))?);
+                            // A formula that does not spill is saved as Excel 365 saves one edited: where it shows the `@` it would have shown as a plain formula, the plain form (`A1:A3`, not `_xlfn.SINGLE(A1:A3)`).
+                            let written = if new.spills.contains_key(&(row, column)) { std::borrow::Cow::Borrowed(formula.as_str()) } else { ibis_calc::formula::legacy_original(formula, &|n| self.multi_names.contains(&n.to_lowercase())).map_or(std::borrow::Cow::Borrowed(formula.as_str()), std::borrow::Cow::Owned) };
+                            sheet.doc.set_text(f, &file_formula_in(&self.books, &written, table_at(new, row, column))?);
                             if !new.spills.contains_key(&(row, column)) { sheet.doc.remove_attr(c, "cm"); }
                             if let Some(index) = activated_metadata.get(&(row,column)) { sheet.doc.set_attr(c,"cm",index); }
                             write_dynamic(&mut sheet, c, f, new, row, column, cm.as_deref(), &self.multi_names);
@@ -1941,6 +1961,7 @@ impl<'d> SheetXml<'d> {
     }
 
     /// The `c` element of a cell, made (in order) if there is none.
+    // limit-ok: walks a cell value of the model (nests at most as the formula parser's `MAX_PARSE_DEPTH` lets)
     fn cell(&mut self, row: u32, column: u32) -> NodeId {
         if let Some(c) = self.find_cell(row, column) {
             return c;
@@ -2025,7 +2046,7 @@ impl<'d> SheetXml<'d> {
     /// Before a cell's formula changes: if it belongs to a shared formula,
     /// write every cell of that group with its own formula (from the model
     /// as read), so that no cell depends on the one that changes.
-    fn unshare_around(&mut self, row: u32, column: u32, old: &Sheet, books: &[String]) -> Result<(), Error> {
+    fn unshare_around(&mut self, row: u32, column: u32, old: &Sheet, books: &[String], multi_names: &HashSet<String>) -> Result<(), Error> {
         let Some(c) = self.find_cell(row, column) else { return Ok(()) };
         let Some(f) = self.formula(c) else { return Ok(()) };
         match self.doc.attr(f, "t") {
@@ -2048,6 +2069,8 @@ impl<'d> SheetXml<'d> {
                 return Err(unsupported("位置の書かれていない共有数式の変更"));
             };
             let formula = old.cell(r, col).and_then(|c| c.formula.clone()).ok_or_else(|| unsupported("この共有数式の変更"))?;
+            // A plain formula the file had (shown with the `@` Excel shows): written back as it was, not as `_xlfn.SINGLE`.
+            let formula = if old.spills.contains_key(&(r, col)) { formula } else { ibis_calc::formula::legacy_original(&formula, &|n| multi_names.contains(&n.to_lowercase())).unwrap_or(formula) };
             for attr in ["t", "si", "ref"] {
                 self.doc.remove_attr(f, attr);
             }
@@ -2092,6 +2115,7 @@ fn write_dxfs(package: &mut Package, part: &str, sheet_part: &str, old_formats: 
     let matches = sizes::conditional_matches(old_formats, formats);
     let origins = sizes::conditional_origins(old_formats, formats)?;
     if !formats.iter().zip(&matches).zip(&origins).any(|((f, matched), origin)| matched.is_none() && f.rules.iter().enumerate().any(|(j,r)| r.style.is_some() && origin.is_none_or(|i| old_formats[i].rules.get(j).is_none_or(|old| old.style != r.style)))) {
+        // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
         return Ok(formats.iter().map(|f| vec![None; f.rules.len()]).collect());
     }
     // Keep the referenced source dxf for a fill-only edit. A fresh modeled
@@ -2127,6 +2151,7 @@ fn write_dxfs(package: &mut Package, part: &str, sheet_part: &str, old_formats: 
     let mut out = Vec::new();
     for ((f, matched), origin) in formats.iter().zip(matches).zip(origins) {
         if matched.is_some() {
+            // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
             out.push(vec![None; f.rules.len()]);
             continue;
         }
@@ -3404,14 +3429,9 @@ fn set_control_tx_body(doc: &mut XmlDocument, sp: NodeId, c: &ibis_doc_model::Fo
 }
 
 fn update_two_cell_corners(doc: &mut XmlDocument, anchor: NodeId, sheet: &Sheet, frame: ibis_doc_model::EmuRect) {
-    let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
-    let cell = |offsets: &[i64], v: i64| -> (usize, i64) {
-        let i = offsets.partition_point(|&o| o <= v).saturating_sub(1).min(offsets.len().saturating_sub(2));
-        (i, v - offsets.get(i).copied().unwrap_or(0))
-    };
     for (corner_name, x, y) in [("from", frame.x, frame.y), ("to", frame.x + frame.width, frame.y + frame.height)] {
         let Some(corner) = doc.child(anchor, corner_name) else { continue };
-        let ((c, co), (r, ro)) = (cell(&xs, x), cell(&ys, y));
+        let ((c, co), (r, ro)) = sheet.locate_emu(x, y);
         for (tag, val) in [("col", c as i64), ("colOff", co), ("row", r as i64), ("rowOff", ro)] {
             if let Some(el) = doc.child(corner, tag) {
                 doc.set_text(el, &val.to_string());
@@ -3496,14 +3516,9 @@ fn write_legacy_control(package: &mut Package, sheet_part: &str, sheet: &Sheet, 
         vml_set_client_tag(&mut shape, "FmlaRange", c.range.as_deref().filter(|s| !s.is_empty()));
     }
     if let Some(frame) = frame {
-        let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
-        let cell = |offsets: &[i64], v: i64| -> (usize, i64) {
-            let i = offsets.partition_point(|&o| o <= v).saturating_sub(1).min(offsets.len().saturating_sub(2));
-            (i, v - offsets.get(i).copied().unwrap_or(0))
-        };
         // `x:Anchor`'s offsets are in pixels (96 per inch).
-        let ((c0, co0), (r0, ro0)) = (cell(&xs, frame.x), cell(&ys, frame.y));
-        let ((c1, co1), (r1, ro1)) = (cell(&xs, frame.x + frame.width), cell(&ys, frame.y + frame.height));
+        let ((c0, co0), (r0, ro0)) = sheet.locate_emu(frame.x, frame.y);
+        let ((c1, co1), (r1, ro1)) = sheet.locate_emu(frame.x + frame.width, frame.y + frame.height);
         let px = |emu: i64| (emu as f64 / 9525.0).round() as i64;
         let anchor = format!("\r\n    {c0}, {}, {r0}, {}, {c1}, {}, {r1}, {}", px(co0), px(ro0), px(co1), px(ro1));
         vml_set_client_tag(&mut shape, "Anchor", Some(&anchor));
@@ -3870,11 +3885,6 @@ fn write_control_removals(
 /// The graphic frame's anchor in the drawing, to cover `frame`: its
 /// corners' cells and offsets (`xdr:from`, `xdr:to`), or its extent.
 fn write_anchor(package: &mut Package, source: &ChartSource, sheet: &Sheet, frame: ibis_doc_model::EmuRect) -> Result<(), Error> {
-    let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
-    let cell = |offsets: &[i64], v: i64| -> (usize, i64) {
-        let i = offsets.partition_point(|&o| o <= v).saturating_sub(1).min(offsets.len().saturating_sub(2));
-        (i, v - offsets.get(i).copied().unwrap_or(0))
-    };
     let doc = package.xml_mut(&source.drawing)?;
     let root = doc.root_element().ok_or_else(|| Error::new("描画の XML が空です"))?;
     let frame_node = doc.descendants(root).into_iter().find(|&n| {
@@ -3905,7 +3915,7 @@ fn write_anchor(package: &mut Package, source: &ChartSource, sheet: &Sheet, fram
             let corners: Vec<(&str, i64, i64)> = if kind == "twoCellAnchor" { vec![("from", frame.x, frame.y), ("to", frame.x + frame.width, frame.y + frame.height)] } else { vec![("from", frame.x, frame.y)] };
             for (name, x, y) in corners {
                 let Some(corner) = doc.child(anchor, name) else { continue };
-                let ((c, co), (r, ro)) = (cell(&xs, x), cell(&ys, y));
+                let ((c, co), (r, ro)) = sheet.locate_emu(x, y);
                 set(doc, corner, "col", c as i64);
                 set(doc, corner, "colOff", co);
                 set(doc, corner, "row", r as i64);

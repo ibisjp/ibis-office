@@ -17,7 +17,7 @@ use ibis_doc_model::{CellRange, Command, SheetCommand, SlideId};
 use super::dedupe_edit::parse_range;
 use super::sheet_ui::parse_reference;
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -45,7 +45,7 @@ fn format_cell_range_a1(r: CellRange) -> String {
 }
 
 #[ibis_office_macros::editor_ext(AdvancedFilterExt)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn resolve_advanced_filter_range(&self, raw: &str) -> Option<CellRange> {
         let t = raw.trim().strip_prefix('=').unwrap_or(raw.trim()).trim();
         if t.is_empty() {
@@ -185,7 +185,7 @@ impl SlideEditor {
 
         // Action selector (Radio buttons: in-place vs copy-to)
         body = body.child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.copy-to")));
-        body = body.child(mark(
+        body = body.child(crate::shell::chrome::radio_group_row("", [mark(
             "action-inplace",
             crate::shell::chrome::radio_button("adv-action-inplace", !copy_to_other, false,
                 crate::shell::i18n::format("_xlsx.mark-filter-in-place", &[("mark", &"")]).trim().to_string(), cx.listener(|this, _, _, cx| {
@@ -195,8 +195,8 @@ impl SlideEditor {
                     cx.notify();
                 }))
                 .into_any_element(),
-        ));
-        body = body.child(mark(
+        ),
+        mark(
             "action-copy",
             crate::shell::chrome::radio_button("adv-action-copy", copy_to_other, false,
                 crate::shell::i18n::format("_xlsx.mark-copy-to-another-location", &[("mark", &"")]).trim().to_string(), cx.listener(|this, _, _, cx| {
@@ -206,7 +206,7 @@ impl SlideEditor {
                     cx.notify();
                 }))
                 .into_any_element(),
-        ));
+        )]));
 
         // Inputs
         body = body.child(
@@ -236,7 +236,7 @@ impl SlideEditor {
         }
 
         // Unique records checkbox
-        body = body.child(mark(
+        body = body.child(crate::shell::chrome::checkbox_row("", [mark(
             "unique",
             crate::shell::chrome::checkbox_button("adv-unique", crate::shell::i18n::format("_xlsx.mark-unique-records-only", &[("mark", &"")]).trim().to_string(), unique, false, cx.listener(|this, _, _, cx| {
                     if let Some(p) = this.wb_mut().panels.advanced_filter.as_mut() {
@@ -245,7 +245,7 @@ impl SlideEditor {
                     cx.notify();
                 }))
                 .into_any_element(),
-        ));
+        )]));
 
         if !p.message.is_empty() {
             body = body.children(crate::shell::chrome::panel_message(&p.message));

@@ -80,7 +80,7 @@ fn setup(which: Splitter, touch_on: bool) -> Scenario {
     };
     s.size(1200., 800.);
     s.update(move |e, _, cx| {
-        e.touch_seen = touch_on;
+        e.set_touch_seen(touch_on);
         cx.notify();
     });
     s.settle();

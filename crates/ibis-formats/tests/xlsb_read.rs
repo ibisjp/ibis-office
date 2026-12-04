@@ -8,6 +8,7 @@ use ibis_doc_model::{CellValue, Rgb, sheet_calc::sheet_of_slide};
 
 #[test]
 fn a_binary_workbook_is_read() {
+    if !fixtures_present() { return; }
     let data = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/generated.xlsb")).unwrap();
     assert!(ibis_formats::xlsb_to_xlsx(&data).is_ok());
     let p = ibis_formats::read(&data).unwrap();
@@ -59,6 +60,7 @@ fn a_binary_workbook_is_read() {
 /// note, an AutoFilter, and formulas that name another sheet.
 #[test]
 fn an_excel_binary_workbook_keeps_its_features() {
+    if !fixtures_present() { return; }
     let data = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/editing/xlsb-features.xlsb")).unwrap();
     let p = ibis_formats::read(&data).unwrap();
     let sheet = sheet_of_slide(&p.slides[0]).unwrap();
@@ -77,4 +79,9 @@ fn an_excel_binary_workbook_keeps_its_features() {
     let refs = sheet_of_slide(&p.slides[3]).unwrap();
     assert_eq!(refs.cell(1, 0).unwrap().formula.as_deref(), Some("月次売上!E9*2"));
     assert_eq!(refs.cell(1, 0).unwrap().value, CellValue::Number(41_030_000.0));
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

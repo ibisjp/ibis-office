@@ -1,0 +1,600 @@
+# ibisOffice UI text (Simplified Chinese): fix 负责人。键<TAB>文字（shell/i18n.rs）。
+fix.dedupe-edit.my-data-has-headers	数据包含标题：开
+fix.dedupe-edit.my-data-has-headers-off	数据包含标题：关
+fix.dedupe-edit.columns-compare	要比较的列
+fix.dedupe-edit.unselect-all	取消全选
+fix.dedupe-edit.remove-duplicates	删除重复值
+fix.goto-special.select	选择
+fix.goto-special.constants	常量
+fix.goto-special.blanks	空值
+fix.goto-special.current-region	当前区域
+fix.goto-special.last-cell	最后一个单元格
+fix.goto-special.visible-cells-only	仅可见单元格
+fix.goto-special.text	文本
+fix.goto-special.logicals	逻辑值
+fix.goto-special.errors	错误
+fix.goto-special.go-special	定位条件
+fix.text-columns.enter-break-positions-character	请输入分列位置（字符数，1 或更大），以逗号分隔（例如 3, 8）。
+fix.text-columns.enter-break-positions-e-g	请输入分列位置（例如 3, 8）。
+fix.text-columns.select-least-one-delimiter	请至少选择一个分隔符。
+fix.text-columns.other-1-character	其他（1 个字符）
+fix.text-columns.only-one-column-can-converted	一次只能转换一列。
+fix.text-columns.enter-destination-cell-e-g	请输入目标单元格（例如 B1）。
+fix.text-columns.there-no-data-split	没有可拆分的数据。
+fix.text-columns.there-already-data-here-replace	此处已有数据。若要替换，请再次单击“拆分”。
+fix.text-columns.delimiters	分隔符号
+fix.text-columns.fixed-width	固定宽度
+fix.text-columns.break-positions-characters-start	分列位置（从开头起的字符数）
+fix.text-columns.tab	Tab 键
+fix.text-columns.semicolon	分号
+fix.text-columns.comma	逗号
+fix.text-columns.space	空格
+fix.text-columns.treat-consecutive-delimiters-one	连续分隔符号视为单个处理
+fix.text-columns.destination	目标区域
+fix.text-columns.preview	预览
+fix.text-columns.replace	替换
+fix.text-columns.split	拆分
+fix.text-columns.text-columns	分列
+fix.validation.value-does-not-match-data	此值与此单元格定义的数据验证限制不匹配。
+fix.validation.input-message-optional	输入信息（可选）
+fix.pivot-options.data	数据
+fix.goto.footnote	脚注
+fix.goto.endnote	尾注
+fix.help-panels.start	起始于
+fix.dedupe-edit.select-all	全选
+fix.validation.clear-all	全部清除
+fix.pivot.settings	设置
+dedupe.done	已找到并删除 {gone} 个重复值；保留了 {left} 个唯一值。
+dedupe.column-heading	列 {column}（{heading}）
+dedupe.column	列 {column}
+text-columns.done	已拆分 {rows} 行。
+text-columns.source	要拆分的单元格：{cells}
+text-columns.quote	文本识别符号：{quote}
+text-columns.format	列数据格式：{format}
+goto-special.done	已选择 {count} 个单元格。
+edit.refused	无法执行此操作（{error}）。
+flash-fill.done	快速填充：已填充 {count} 个单元格。
+fix.misc.flash-fill-couldn-t-recognize	快速填充无法识别模式。请在该列中输入一个示例，然后重试。
+fix.validation.any-value	任何值
+fix.validation.whole-number	整数
+fix.validation.decimal	小数
+fix.validation.list	序列
+fix.validation.text-length	文本长度
+fix.validation.between	介于
+fix.validation.not-between	未介于
+fix.validation.equal	等于
+fix.validation.not-equal	不等于
+fix.validation.greater-than	大于
+fix.validation.less-than	小于
+fix.validation.greater-than-equal	大于或等于
+fix.validation.less-than-equal	小于或等于
+fix.validation.stop	停止
+fix.validation.warning	警告
+fix.validation.information	信息
+fix.validation.allow	允许
+fix.validation.source	来源
+fix.validation.ignore-blank	忽略空值
+fix.validation.cell-dropdown	提供下拉箭头
+fix.validation.input-message	输入信息
+fix.validation.error-alert	出错警告
+fix.validation.show-input-message-when-cell	选定单元格时显示输入信息
+fix.validation.show-error-alert-after-invalid	输入无效数据时显示出错警告
+fix.validation.value-range-formula-list-comma	值、区域或公式（序列：以逗号分隔）
+fix.validation.second-value-between	第二个值（用于“介于”）
+fix.validation.enter-source	请输入来源。
+fix.validation.enter-formula	请输入公式。
+fix.validation.validation-rule-set	已设置验证规则。
+fix.validation.validation-rules-cleared	已清除验证规则。
+xlsx.protect-sheet	保护工作表…
+xlsx.unprotect-sheet	撤销工作表保护…
+xlsx.lock-cells	锁定单元格
+xlsx.hide-formulas	隐藏公式
+fix.protection.cell-chart-you-re-trying	您试图更改的单元格或图表位于受保护的工作表中。若要进行更改，请撤销工作表保护。可能会提示您输入密码。
+fix.protection.select-locked-cells	选定锁定单元格
+fix.protection.select-unlocked-cells	选定未锁定的单元格
+fix.protection.format-cells	设置单元格格式
+fix.protection.format-columns	设置列格式
+fix.protection.format-rows	设置行格式
+fix.protection.insert-columns	插入列
+fix.protection.insert-rows	插入行
+fix.protection.insert-hyperlinks	插入超链接
+fix.protection.delete-columns	删除列
+fix.protection.delete-rows	删除行
+fix.protection.use-autofilter	使用自动筛选
+fix.protection.use-pivottable-pivotchart	使用数据透视表和数据透视图
+fix.protection.edit-objects	编辑对象
+fix.protection.edit-scenarios	编辑方案
+fix.protection.password-optional	密码（可选）
+fix.protection.reenter-password	重新输入密码
+fix.protection.protect-worksheet-contents-locked	保护工作表及锁定的单元格内容
+fix.protection.allow-all-users-worksheet	允许此工作表的所有用户进行
+fix.protection.unprotect-sheet	撤销工作表保护
+fix.protection.protect-sheet	保护工作表
+fix.protection.unprotect	撤销保护
+fix.protection.protect-sheet-2	保护工作表
+fix.protection.confirmation-password-not	确认密码不一致。
+fix.protection.password-you-supplied-not-correct	您提供的密码不正确。
+xlsx.series	序列…
+fix.series.series	序列
+fix.series.type	类型
+fix.series.date-unit	日期单位
+fix.series.day	日
+fix.series.weekday	工作日
+fix.series.month	月
+fix.series.year	年
+fix.series.step-value	步长值
+fix.series.stop-value	终止值
+fix.series.enter-step-value	请输入步长值。
+fix.series.enter-number-date-stop-value	请输入数字或日期作为终止值。
+fix.series.enter-stop-value-fill-one	请输入终止值，以便从一个单元格开始填充。
+fix.series.enter-number-date-first-cell	请在第一个单元格中输入数字或日期。
+page-setup.bad	请为 {field} 输入 0 或更大的数字（mm）。
+fix.help-panels.left-inside	左（内侧）
+fix.help-panels.right-outside	右（外侧）
+fix.help-panels.gutter	装订线
+fix.help-panels.gutter-position	装订线位置
+fix.help-panels.mirror-margins	对称页边距
+fix.help-panels.header-footer-edge	页眉和页脚（距边缘）
+fix.help-panels.top	上
+fix.help-panels.center	居中
+fix.help-panels.bottom	下
+fix.help-panels.margins-too-large-paper	页边距对于纸张过大。
+fix.help-panels.page-setup-changed	已更改页面设置。
+fix.help-panels.footnote-endnote	脚注和尾注
+fix.help-panels.location	位置
+fix.help-panels.bottom-page	页面底端
+fix.help-panels.below-text	文字下方
+fix.help-panels.end-section	节的结尾
+fix.help-panels.end-document	文档结尾
+fix.help-panels.number-format	编号格式
+fix.help-panels.numbering	编号
+fix.help-panels.continuous	连续
+fix.help-panels.restart-each-section	每节重新编号
+fix.help-panels.restart-each-page	每页重新编号
+fix.help-panels.enter-whole-number-1-more	请为“起始于”输入 1 或更大的整数。
+fix.help-panels.footnote-endnote-settings-changed	已更改脚注和尾注设置。
+docx.list.format	编号格式
+docx.list.suffix	编号之后
+docx.list.suffix-tab	制表符
+docx.list.suffix-space	空格
+docx.list.suffix-none	不特别标注
+docx.bookmark	书签…
+fix.help-panels.bookmark	书签
+fix.help-panels.bookmark-name	书签名称
+fix.common.add	添加
+fix.help-panels.hidden-bookmarks	隐藏书签
+fix.help-panels.bookmark-name-must-begin-letter	书签名称必须以字母开头，且只能包含字母、数字和 _（最多 40 个字符）。
+fix.help-panels.bookmark-added	已添加书签。
+fix.help-panels.bookmark-deleted	已删除书签。
+fix.list-formats.japanese-counting	日文数数
+fix.list-formats.iroha	伊吕波
+docx.watermark	水印…
+fix.help-panels.watermark	水印
+fix.help-panels.remove-watermark	删除水印
+fix.help-panels.semitransparent	半透明
+fix.help-panels.diagonal	斜式
+fix.print.horizontal	水平
+fix.help-panels.confidential	机密
+fix.help-panels.do-not-copy	严禁复制
+fix.help-panels.asap	尽快
+fix.help-panels.draft	草稿
+fix.help-panels.sample	样本
+fix.help-panels.urgent	紧急
+fix.help-panels.silver	银色
+docx.style.new	新建样式…
+fix.style-new.new-style	新建样式
+fix.style-new.paragraph	段落
+fix.style-new.style-based	样式基于
+fix.style-new.style-following-paragraph	后续段落样式
+fix.style-new.change-base	更改基准
+fix.style-new.style-name-based	样式“{name}”基于
+fix.style-new.enter-name-style	请输入样式名称。
+fix.style-new.style-name-already-exists	已存在同名样式。
+fix.style-new.there-no-style-named-name	不存在名为“{name}”的样式。
+fix.misc.style-name-created	已创建样式“{name}”。
+fix.style-new.style-can-t-base-based	该样式不能作为基准（它基于此样式）。
+fix.style-new.base-style-changed	已更改基准样式。
+docx.cstyle	字符样式
+docx.cstyle.clear	清除字符样式
+app.settings	设置…
+fix.right-tabs.chart-editor	图表编辑器
+fix.right-tabs.format	格式
+fix.file-actions.opened-preview-press-p-print	已在“预览”中打开。按 ⌘P 打印。
+app.file.print	打印…
+fix.symbols.punctuation-symbols	标点和符号
+fix.symbols.mathematical-operators	数学运算符
+fix.symbols.greek	希腊字母
+fix.symbols.box-drawing-shapes	制表符和形状
+fix.symbols.circled-numbers-units	带圈数字和单位
+fix.symbols.symbols-special-characters	符号和特殊字符
+about.version	版本 {version}
+about.license	依据 AGPL-3.0-only 或商业许可证提供。
+about.hwp-spec-credit	HWP 导入基于 Hancom 公布的规范。
+about.update-available	有新版本可用。
+fix.picture-panel.rotate-flip	旋转和翻转
+fix.picture-panel.rotate-left-90	向左旋转 90°
+fix.picture-panel.rotate-right-90	向右旋转 90°
+fix.picture-panel.flip-horizontal	水平翻转
+fix.picture-panel.flip-vertical	垂直翻转
+fix.picture-panel.crop	裁剪
+fix.picture-panel.apply-crop	应用裁剪
+fix.picture-panel.enter-crop-number-0-up	请将裁剪值输入为 0 至小于 100 的数字（%）。
+fix.picture-panel.top-plus-bottom-left-plus	上加下、左加右的裁剪值之和都必须小于 100%。
+fix.toolbar.don-t-add-space-between	相同样式的段落之间不添加空格
+fix.toolbar.none-0-pt	无（0 磅）
+fix.toolbar.1-pt-above	1 磅及以上
+fix.toolbar.10-pt-above	10 磅及以上
+fix.toolbar.12-pt-above-default	12 磅及以上（默认）
+fix.toolbar.14-pt-above	14 磅及以上
+fix.toolbar.16-pt-above	16 磅及以上
+fix.toolbar.18-pt-above	18 磅及以上
+fix.toolbar.clear-setting	清除设置
+xlsx.print-options	打印选项
+xlsx.print.gridlines	网格线
+xlsx.print.headings	行号列标
+xlsx.print.black-white	单色打印
+xlsx.print.draft	草稿质量
+fix.print.columns-repeat-left	左端标题列
+fix.print.use-selected-columns	使用所选列
+fix.print.columns-repeat-left-cols-printed	左端标题列：{cols}（在每页左侧打印）
+fix.print.columns-repeat-left-none	左端标题列：无
+fix.print.postcard	明信片
+fix.print.center-page	居中方式
+fix.print.vertical	垂直
+pptx.insert-chart.pie-of-pie	复合饼图
+pptx.insert-chart.bar-of-pie	复合条饼图
+fix.chart-edit.pie-chart-type	复合饼图类型
+fix.chart-edit.pie-pie	复合饼图
+fix.chart-edit.bar-pie	复合条饼图
+fix.chart-edit.split-series	系列分割依据
+fix.chart-edit.percent	%
+fix.chart-edit.split-position-value	分割位置 / 值
+fix.chart-edit.second-plot-size	第二绘图区大小
+fix.chart-edit.enter-number-split-position-value	请为分割位置 / 值输入数字。
+fix.chart-edit.enter-integer-between-5-200	请为第二绘图区大小输入 5 到 200 之间的整数。
+pptx.insert-chart.stock-hlc	股价图（最高-最低-收盘）
+pptx.insert-chart.stock-ohlc	股价图（开盘-最高-最低-收盘）
+pptx.insert-chart.stock-vhlc	股价图（成交量-最高-最低-收盘）
+pptx.insert-chart.stock-vohlc	股价图（成交量-开盘-最高-最低-收盘）
+fix.chart-edit.stock-chart-options	股价图选项
+fix.chart-edit.high-low-lines	高低点连线
+fix.chart-edit.up-down-bars	涨跌柱
+fix.chart-edit.drop-lines	垂直线
+xlsx.chart-series	系列
+xlsx.chart-series-add	+ 添加系列
+xlsx.chart-series-last-error	无法删除最后一个系列。
+xlsx.chart-series-reorder-error	无法对此图表的系列重新排序。
+xlsx.chart-series-add-error	无法向此图表添加系列。
+xlsx.chart-series-delete-error	无法删除此图表的系列。
+xlsx.arrange-all	全部重排...
+xlsx.arrange-windows	重排窗口
+xlsx.arrange-tiled	平铺
+xlsx.arrange-horizontal	水平并排
+xlsx.arrange-vertical	垂直并排
+xlsx.arrange-cascade	层叠
+xlsx.arrange-active-only	当前活动工作簿的窗口
+fix.arrange-windows.arrange-windows	重排窗口
+fix.arrange-windows.arrange	排列方式
+fix.arrange-windows.tiled	平铺
+fix.arrange-windows.horizontal	水平并排
+fix.arrange-windows.vertical	垂直并排
+fix.arrange-windows.cascade	层叠
+fix.arrange-windows.windows-active-workbook	当前活动工作簿的窗口
+xlsx.new-window	新建窗口
+fix.misc.new-window	新建窗口
+fix.editor.do-you-want-save-changes	是否保存更改？
+fix.editor.don-t-save	不保存
+xlsx.sync-scrolling	同步滚动
+xlsx.reset-window-position	重设窗口位置
+fix.misc.view-side-side	并排查看
+fix.misc.synchronous-scrolling	同步滚动
+fix.misc.reset-window-position	重设窗口位置
+xlsx.compatibility.title	兼容性检查器
+xlsx.compatibility.desc	扫描工作簿中早期版本 Excel（97-2003）不支持的功能，并汇总问题。
+xlsx.compatibility.passed	未发现兼容性问题
+xlsx.compatibility.passed-sub	此工作簿不包含会在 Excel 97-2003 中导致功能显著丢失的功能。
+xlsx.compatibility.significant	功能显著丢失
+xlsx.compatibility.minor	保真度轻微降低
+xlsx.compatibility.recheck	重新检查
+xlsx.compatibility.recheck-done	已重新评估兼容性检查。
+fix.misc.check-compatibility	检查兼容性…
+fix.misc.compatibility-checker	兼容性检查器
+fix.misc.significant-loss-functionality	功能显著丢失
+fix.misc.minor-loss-fidelity	保真度轻微降低
+fix.misc.recheck	重新检查
+xlsx.autorecover-settings	自动恢复设置…
+xlsx.autorecover.settings-title	自动恢复设置
+xlsx.autorecover.section-general	常规设置
+xlsx.autorecover.enabled-label	保存自动恢复信息的时间间隔
+xlsx.autorecover.interval-label	间隔
+xlsx.autorecover.interval-minutes-unit	分钟
+xlsx.autorecover.keep-unsaved-label	如果我没有保存就关闭，则保留上一个自动恢复的版本
+xlsx.autorecover.section-location	文件位置
+xlsx.autorecover.location-label	自动恢复文件位置
+xlsx.autorecover.reset-location	恢复默认值
+xlsx.autorecover.section-workbook	当前工作簿
+xlsx.autorecover.disable-workbook-label	仅对此工作簿禁用自动恢复
+xlsx.autorecover.save-now-btn	立即保存自动恢复数据
+xlsx.autorecover.save-btn	保存设置
+xlsx.autorecover.saved-msg	设置已保存。
+xlsx.autorecover.error-interval	请指定 1 到 120 分钟之间的间隔。
+xlsx.autorecover.error-path	无法创建目标文件夹
+xlsx.autorecover.now-done	已保存自动恢复快照
+xlsx.autorecover.now-failed	保存自动恢复快照失败
+xlsx.autorecover.banner-text	[自动恢复] 此工作簿是在意外关闭后恢复的。请保存以保留您的更改。
+xlsx.autorecover.save-as	另存为
+xlsx.autorecover.discard	放弃
+xlsx.autorecover.wasm-save-unsupported	浏览器版本不支持自动恢复快照
+xlsx.recover-unsaved	恢复未保存的工作簿…
+xlsx.recover.title	恢复未保存的工作簿
+xlsx.recover.panel-desc	未保存就关闭的工作簿的自动备份列表。
+xlsx.recover.empty-title	没有可恢复的未保存工作簿
+xlsx.recover.empty-desc	未保存就关闭或意外终止的文件将显示在此处。
+xlsx.recover.date-label	日期
+xlsx.recover.size-label	大小
+xlsx.recover.opened-status	已打开恢复的工作簿
+xlsx.recover.open-failed	打开文件失败
+xlsx.recover.deleted-msg	已删除恢复的文件。
+xlsx.recover.all-deleted-msg	已删除所有恢复的文件。
+xlsx.recover.clear-all	全部清除
+xlsx.recover.rescan	重新扫描
+xlsx.recover.wasm-unsupported	浏览器版本不支持恢复未保存的工作簿
+xlsx.backup-save-settings	备份和保存设置…
+xlsx.backupsave.panel-title	备份和保存设置
+xlsx.backupsave.section-default-loc	默认保存位置
+xlsx.backupsave.default-loc-desc	指定保存新工作簿时的默认文件夹。
+xlsx.backupsave.reset-default-loc	恢复默认值
+xlsx.backupsave.section-backup	创建备份副本
+xlsx.backupsave.always-backup-label	保存时始终创建备份副本
+xlsx.backupsave.backup-format-label	备份格式
+xlsx.backupsave.format-xlk	Excel 兼容格式 (.xlk)
+xlsx.backupsave.format-xlsx	Excel 工作簿 (.xlsx)
+xlsx.backupsave.backup-location-label	位置
+xlsx.backupsave.loc-same-folder	与原文件相同
+xlsx.backupsave.loc-custom-folder	专用文件夹
+xlsx.backupsave.custom-folder-label	备份目标文件夹
+xlsx.backupsave.section-workbook	当前工作簿设置
+xlsx.backupsave.wb-backup-label	始终为此工作簿创建备份
+xlsx.backupsave.backup-now-btn	立即创建备份
+xlsx.backupsave.error-default-path	无法创建默认保存文件夹
+xlsx.backupsave.error-backup-path	无法创建备份目标文件夹
+xlsx.backupsave.save-failed	保存设置失败
+xlsx.backupsave.saved-msg	设置已保存。
+xlsx.backupsave.wasm-unsupported	浏览器版本不支持备份设置
+xlsx.backupsave.backup-now-done	已创建备份
+xlsx.backupsave.backup-now-failed	创建备份失败
+xlsx.backupsave.need-save-first	工作簿尚未保存。请先保存工作簿。
+xlsx.backupsave.save-settings-btn	保存设置
+xlsx.open-and-repair	修复损坏的工作簿…
+xlsx.repair.title	修复损坏的工作簿
+xlsx.repair.desc	修复损坏的 Excel 工作簿，或提取公式和值。
+xlsx.repair.file-label	要修复的工作簿
+xlsx.repair.browse-btn	浏览…
+xlsx.repair.prompt-file	选择要修复的工作簿
+xlsx.repair.mode-label	修复选项
+xlsx.repair.mode-repair	修复（推荐）
+xlsx.repair.mode-repair-desc	尽可能多地恢复数据、格式和公式。
+xlsx.repair.mode-formulas	提取数据：恢复公式
+xlsx.repair.mode-formulas-desc	提取公式和值，并删除样式和对象。
+xlsx.repair.mode-values	提取数据：转换为值
+xlsx.repair.mode-values-desc	将公式转换为静态计算值并安全提取。
+xlsx.repair.execute-btn	修复并打开
+xlsx.repair.close-btn	关闭
+xlsx.repair.error-no-file	未指定文件。
+xlsx.repair.error-not-found	找不到指定的文件。
+xlsx.repair.error-read	读取文件失败
+xlsx.repair.error-failed	修复工作簿失败
+xlsx.repair.success-msg	已成功修复工作簿。
+xlsx.repair.banner-default	[已修复] 此工作簿已从损坏状态中修复。请检查结果并另存为新文件。
+xlsx.repair.banner-tag	已修复
+xlsx.repair.banner-advice	请检查结果并另存为新文件。
+xlsx.repair.show-report-btn	显示报告
+xlsx.repair.banner-close	关闭
+xlsx.insert.wordart	艺术字
+xlsx.insert.wordart-styles	艺术字样式
+xlsx.text.warp	转换
+xlsx.text.wordart-styles	艺术字样式
+xlsx.wordart.style1	填充: 黑色，文本 1
+xlsx.wordart.style2	填充: 蓝色，主题色 1，阴影
+xlsx.wordart.style3	填充: 橙色，主题色 2，轮廓
+xlsx.wordart.style4	填充: 白色，轮廓: 黑色
+xlsx.wordart.style5	填充: 金色，阴影
+xlsx.wordart.style6	填充: 蓝色，轮廓: 白色，阴影
+xlsx.text.warp.none	无转换
+xlsx.text.warp.arch-up	上弯弧
+xlsx.text.warp.arch-down	下弯弧
+xlsx.text.warp.circle	圆
+xlsx.text.warp.button	按钮
+xlsx.text.warp.curve-up	上弯曲
+xlsx.text.warp.curve-down	下弯曲
+xlsx.text.warp.wave1	波形 1
+xlsx.text.warp.wave2	波形 2
+xlsx.text.warp.double-wave1	双波形 1
+xlsx.text.warp.inflate	膨胀
+xlsx.text.warp.deflate	收缩
+xlsx.text.warp.stop	停止
+xlsx.text.warp.triangle	正三角
+xlsx.text.warp.triangle-inverted	倒三角
+xlsx.text.warp.chevron	V 形
+xlsx.text.warp.chevron-inverted	倒 V 形
+xlsx.text.warp.fade-right	向右渐变
+xlsx.text.warp.fade-left	向左渐变
+xlsx.text.warp.fade-up	向上渐变
+xlsx.text.warp.fade-down	向下渐变
+xlsx.chart.save-template	另存为模板…
+xlsx.chart-save-template	另存为模板…
+xlsx.chart.apply-template	应用模板…
+xlsx.chart-apply-template	应用模板…
+fix.chart-template.chart-template	图表模板
+fix.chart-template.apply-template	应用模板
+fix.chart-template.save-template	另存为模板
+fix.chart-template.template-name	模板名称
+fix.chart-template.saved-templates	已保存的模板
+fix.chart-template.no-saved-templates-found	未找到已保存的模板。
+fix.chart-template.apply-file	从文件应用…
+fix.chart-template.select-chart-template	选择图表模板
+fix.chart-template.invalid-template-name	模板名称无效。
+fix.chart-template.please-select-template-apply	请选择要应用的模板。
+fix.chart-edit.surface-type	曲面图类型
+fix.chart-edit.3-d-surface	三维曲面图
+fix.chart-edit.3-d-wireframe	三维曲面图（框架图）
+fix.chart-edit.contour	曲面图（俯视）
+fix.chart-edit.wireframe-contour	曲面图（俯视框架图）
+pptx.insert-chart.surface-3d	三维曲面图
+pptx.insert-chart.surface-3d-wireframe	三维曲面图（框架图）
+pptx.insert-chart.contour	曲面图（俯视）
+pptx.insert-chart.contour-wireframe	曲面图（俯视框架图）
+xlsx.insert-pivot-chart	数据透视图…
+xlsx.pivot-chart	数据透视图
+xlsx.pivot-chart-source	关联的数据透视表
+xlsx.pivot-chart-open-fields	数据透视表字段…
+xlsx.pivot-chart-inserted	已插入数据透视图
+xlsx.toggle-phonetic	显示/隐藏拼音
+xlsx.phonetic-edit	编辑拼音…
+fix.phonetic.edit-furigana	编辑拼音
+fix.phonetic.furigana	拼音
+fix.phonetic.cell	单元格
+
+
+fix.font-name.yu-mincho	Yu Mincho
+fix.font-name.yu-gothic	Yu Gothic
+fix.font-name.ms-mincho	MS Mincho
+fix.font-name.ms-gothic	MS Gothic
+fix.font-name.biz-udp-mincho	BIZ UDPMincho
+fix.font-name.biz-udp-gothic	BIZ UDPGothic
+help.update-log	显示更新日志
+fix.update.found	有新版本的 ibisOffice 可用。是否更新？
+fix.update.found.detail	版本 {version}（当前为 {current}）。ibisOffice 将退出并重新打开以完成更新。
+fix.update.yes	是
+fix.update.open-site	打开下载页面
+fix.update.no	否
+fix.update.failed	无法更新 ibisOffice。
+fix.update.failed.detail	请从下载页面重新下载并安装：{url}
+fix.update.translocated.detail	将 ibisOffice.app 移动到“应用程序”文件夹并重新打开，即可自动更新。
+fix.update.setting	启动时检查更新
+fix.update.setting.note	如果有更新版本，ibisOffice 会下载该版本并询问是否更新。
+fix.update.log-path	更新日志：{log}
+fix.formula-bar.expand	展开编辑栏
+fix.formula-bar.collapse	折叠编辑栏
+xlsx.chart-type	图表类型
+fix.validation.continue	是否继续？
+fix.validation.cancel	取消
+fix.move.overwrite	是否替换目标单元格的内容？
+fix.move.ok	确定
+fix.menu.search-placeholder	搜索
+fix.menu.not-found	未找到
+help.check-update	检查更新
+fix.update.latest	ibisOffice 已是最新版本。
+fix.update.latest.detail	您使用的是版本 {current}。
+fix.update.check-failed	无法检查更新。
+fix.update.check-failed.detail	请确认已连接到互联网，然后重试。
+
+# 菜单行的访问键（Windows 和 Linux）：不按 Alt 的菜单键所用的字母，对应 id 末尾相同的行。为单个 ASCII 字母或数字；英文中是标签里的一个字母。没有访问键的行会自动分配字母（shell/access_key.rs）。
+access.file.new	n
+access.file.open	o
+access.file.recent	r
+access.file.save	s
+access.file.save-as	a
+access.file.copy	y
+access.file.export	e
+access.file.print	p
+access.file.info	i
+access.tools.settings	t
+access.file.close	c
+access.file.page-setup	u
+access.edit.undo	u
+access.edit.redo	r
+access.edit.cut	t
+access.edit.copy	c
+access.edit.paste	p
+access.docx.paste-special	s
+access.edit.copy-format	o
+access.edit.paste-format	m
+access.edit.select-all	a
+access.edit.delete	d
+access.edit.duplicate	i
+access.edit.find-replace	f
+access.docx.find.next	n
+access.docx.find.previous	v
+access.docx.go-to	g
+access.insert.table	t
+access.insert.image	p
+access.insert.shape	s
+access.insert.chart	c
+access.insert.link	l
+access.insert.comment	m
+access.review.comments	c
+access.insert.text-box	x
+access.insert.equation	q
+access.insert.symbol	y
+access.docx.bookmark	k
+access.docx.xref	r
+access.docx.header-footer	h
+access.docx.page-break	b
+access.pptx.insert.wordart	w
+access.view.zoom	z
+access.view.fullscreen	f
+access.window.new-window	n
+access.window.arrange-all	a
+access.window.cascade	c
+access.window.tile-side-by-side	s
+access.window.tile-stacked	t
+access.help.help	h
+access.help.search	s
+access.help.shortcuts	k
+access.help.check-update	u
+access.help.about	a
+access.tools.spelling	s
+access.tools.word-count	w
+access.tools.dictionary	d
+access.tools.accessibility	a
+fix.update.user-files	此文件夹中有 {count} 个不属于 ibisOffice 的文件。更新不会删除这些文件。为安全起见，建议将它们移到其他文件夹。
+fix.update.manual	有新版本 {version} 可用。
+fix.update.flatpak.detail	请从下载页面获取适合您系统的 .flatpak（x86_64 或 aarch64），并使用以下命令重新安装：{command}
+fix.update.source.detail	请更新源代码并重新生成。下载页面：{url}
+fix.update.copy-command	复制命令
+menu.group.wrap-text	文字环绕
+help.register-desktop	添加到应用列表
+help.setup	安装
+pptx.print-panel.paper	纸张
+pptx.print-panel.paper-own	幻灯片自身的大小
+pptx.print-panel.fit-paper	缩放页面以适应纸张
+docx.show-form-fill	表单输入…
+docx.form-fill.title	表单输入
+docx.form-fill.empty	此文档没有输入字段。请将插入点放在纯文本内容控件中，并在下方为其指定字段 ID；其输入框将显示在此处。
+docx.form-fill.count	输入字段：{count}
+docx.form-fill.define	字段设置
+docx.form-fill.define-hint	为插入点所在的纯文本控件指定字段 ID（字母、数字、. _ -）。ID 相同的控件会一起填写。
+docx.form-fill.tag	将插入点所在的控件设为字段
+docx.form-fill.tagged	该控件已成为输入字段。
+docx.form-fill.bad-id	字段 ID 只能使用字母、数字、. _ -。
+docx.form-fill.not-in-control	插入点不在纯文本内容控件中。
+docx.form-fill.form-id	要写入的记录的表单 ID
+docx.form-fill.bad-form-id	表单 ID 只能使用字母、数字、. _ -。
+docx.form-fill.export-csv	写为 CSV
+docx.form-fill.export-json	写为 JSON
+docx.form-fill.exported	已写入
+docx.form-fill.load-csv	读取 CSV
+docx.form-fill.csv-loaded	已读取 CSV 的 {count} 行；第一行将填入表单。
+docx.form-fill.csv-empty	CSV 中没有行。
+docx.form-fill.csv-native-only	浏览器版本暂不支持读取 CSV。
+docx.form-fill.prev	上一行
+docx.form-fill.next	下一行
+docx.form-fill.write-documents	写出已填写的文档
+docx.form-fill.write-needs-file	请先保存表单；其文件即为文档的模板。
+docx.form-fill.write-needs-csv	请先读取 CSV；每一行生成一个文档。
+docx.form-fill.write-definition	选择表单定义（JSON 或 YAML）
+docx.form-fill.write-done	已将 {count} 个文档（record-1.docx ...）写入该文件夹。
+docx.form-fill.load-definition	读取表单定义
+docx.form-fill.make-definition	生成表单定义（所有字段均为文本）
+docx.form-fill.definition-loaded	已读取 {count} 个字段的定义（type、maxChars、format）。
+docx.form-fill.too-long	{chars} 个字符；上限为 {max}。
+docx.form-fill.not-number	请输入数字（数字和小数点，不含逗号或单位）。
+docx.form-fill.export-refused	未写入：请先修正这些字段：{fields}
+fix.update.log-none	还没有更新日志。
+fix.update.log-unreadable	无法读取更新日志：{reason}
+fix.update.log-title	{name}（只读）
+shape.fill-transparency	填充透明度
+shape.line-transparency	线条透明度
+shape.picture-transparency	图片透明度
+xlsx.chart.select-data	选择数据…

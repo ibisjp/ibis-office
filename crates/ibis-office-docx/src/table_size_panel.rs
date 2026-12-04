@@ -7,7 +7,7 @@ use gpui_kit::component::{h_flex,v_flex};
 use gpui_kit::*;
 use ibis_doc_model::{Block,FlowTable,FlowCommand,RowHeight};
 use ibis_doc_model::flow_command;
-use crate::shell::{chrome::SidebarPanel,editor::SlideEditor};
+use crate::shell::{chrome::SidebarPanel,editor::BaseEditor};
 use crate::ext::*;
 
 #[derive(Clone,Copy,PartialEq,Eq)]
@@ -23,7 +23,7 @@ pub(crate) struct TableSizeState {
     _subscriptions:Vec<Subscription>,
 }
 #[ibis_office_macros::editor_ext(TableSizePanel)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn caret_table(&self)->Option<&FlowTable> {
         let (id,_,_)=self.table_at_caret()?;
         let d=self.flow()?;
@@ -82,7 +82,7 @@ impl SlideEditor {
             self.focus_handle.focus(window,cx);return;
         }
         let Some((container,index))=self.flow().and_then(|d|flow_command::locate(d,target.0)) else{return};
-        if self.run_flow(vec![FlowCommand::ReplaceBlockRange {container,index,remove:1,blocks:vec![Block::Table(table.clone())]}],cx) {
+        if crate::document_values::REPLACE_TABLE.run(self, vec![FlowCommand::ReplaceBlockRange {container,index,remove:1,blocks:vec![Block::Table(table.clone())]}],cx) {
             if let Some(edit)=self.doc_state_mut().and_then(|s|s.table_size.as_mut()) {edit.table=table;edit.initial=(values,rule);edit.error=None;}
             self.focus_handle.focus(window,cx);
         }
@@ -94,12 +94,12 @@ impl SlideEditor {
         let field_cx=&*cx;
         // Column width and row height (pt): ▲▼ by 1 pt, applied as Enter applies them.
         let row=|label:&'static str,i:usize|h_flex().gap_2().child(div().w(px(80.)).text_sm().child(crate::shell::i18n::text(label)))
-            .child(crate::shell::chrome::text_field(&fields[i]).full_width().unit("pt",px(22.)).spinner(format!("table-size-{i}"),crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0,1584.0),field_cx,|this,_,window,cx|this.apply_table_size(window,cx)));
+            .child(crate::shell::chrome::text_field(&fields[i]).full_width().unit("pt",px(22.)).spinner(format!("table-size-{i}"),crate::shell::chrome::SpinnerSpec::new(1.0, 6).range(0.0,1584.0),field_cx,|this,_,window,cx|this.apply_table_size(window,cx)));
         let choice=|id:&'static str,label:&'static str,r:HeightRule|crate::shell::chrome::radio_button(id, rule==r, false, crate::shell::i18n::text(label), cx.listener(move|this,_,window,cx|this.choose_table_height(r,window,cx)));
         let body=v_flex().gap_2().px(px(18.)).py(px(8.))
             .p_0().child(div().text_sm().child(crate::shell::i18n::text("docx.table-size-panel.changes-width-column-where")))
             .child(row("docx.table-size-panel.column-width-pt",0))
-            .child(crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow).child(choice("row-auto","_shell.auto",HeightRule::Auto)).child(choice("row-minimum","_shell.at-least",HeightRule::AtLeast)).child(choice("row-exact","docx.common.exactly",HeightRule::Exact)))
+            .child(crate::shell::chrome::radio_group_row("", vec![(choice("row-auto","_shell.auto",HeightRule::Auto)).into_any_element(), (choice("row-minimum","_shell.at-least",HeightRule::AtLeast)).into_any_element(), (choice("row-exact","docx.common.exactly",HeightRule::Exact)).into_any_element()]))
             .child(row("docx.table-size-panel.row-height-pt",1))
             .children(error.map(|e|div().text_sm().child(e)))
             ;

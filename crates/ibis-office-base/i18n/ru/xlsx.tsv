@@ -1,0 +1,3129 @@
+# ibisOffice UI text (Russian): xlsx. Key<TAB>text (shell/i18n.rs).
+xlsx.sort	Сортировка диапазона
+xlsx.delete-row	Удалить строку
+xlsx.delete-column	Удалить столбец
+xlsx.delete-cells	Удалить ячейки…
+xlsx.rename-sheet	Переименовать лист…
+xlsx.duplicate-sheet	Создать копию листа
+xlsx.hide-sheet	Скрыть лист
+xlsx.delete-sheet	Удалить лист
+xlsx.freeze	Закрепить
+xlsx.freeze-panes	Закрепить области
+xlsx.unfreeze-panes	Снять закрепление областей
+xlsx.freeze-at-selection	Закрепить области по выделению
+xlsx.freeze-top-row	Закрепить верхнюю строку
+xlsx.freeze-first-column	Закрепить первый столбец
+xlsx.print-area-menu	Область печати
+xlsx.set-print-area	Задать область печати
+xlsx.print-area-add	Добавить в область печати
+xlsx.clear-print-area	Очистить область печати
+xlsx.cell-link-open	Открыть гиперссылку
+xlsx.cell-link-edit	Изменить гиперссылку…
+xlsx.cell-link-remove	Удалить гиперссылку
+xlsx.ruler	Линейка
+xlsx.ruler-unit	Единицы линейки
+xlsx.ruler-unit.cm	Сантиметры (см)
+xlsx.ruler-unit.mm	Миллиметры (мм)
+xlsx.ruler-unit.inch	Дюймы (дюйм)
+xlsx.ruler-unit.point	Пункты (пт)
+xlsx.ruler-unit.pica	Пики (pica)
+xlsx.gridlines	Показывать сетку
+xlsx.headings	Показывать заголовки
+xlsx.formula-bar	Показывать строку формул
+xlsx.show-formulas	Показывать формулы
+xlsx.show-zeros	Показывать нули
+xlsx.hide-ink	Скрыть рукописный ввод
+xlsx.normal-view	Обычный
+xlsx.page-break-preview	Страничный режим
+xlsx.page-layout	Разметка страницы
+xlsx.clear-filter	Очистить фильтр
+xlsx.name-manager	Диспетчер имен
+xlsx.define-name	Присвоить имя…
+xlsx.page-setup	Параметры страницы…
+xlsx.margins	Поля
+xlsx.header-footer	Колонтитулы…
+xlsx.spelling.check	Правописание…
+xlsx.spelling	Правописание…
+xlsx.insert-link	Вставить гиперссылку…
+xlsx.insert-symbol	Символ…
+xlsx.logical-functions	Логические функции
+xlsx.datetime-functions	Функции даты и времени
+xlsx.fn.ifs	IFS
+xlsx.fn.iferror	IFERROR
+xlsx.fn.and	AND
+xlsx.fn.or	OR
+xlsx.fn.not	NOT
+xlsx.underline-menu	Подчеркивание
+xlsx.underline-single	Одинарное подчеркивание
+xlsx.underline-double	Двойное подчеркивание
+xlsx.screenshot	Снимок экрана
+xlsx.screenshot.available-windows	Доступные окна
+xlsx.screenshot.clipping	Фрагмент экрана…
+xlsx.screenshot.clipboard	Снимок экрана из буфера обмена
+xlsx.insert.screenshot	Снимок экрана
+xlsx.insert.screenshot.available-windows	Доступные окна
+xlsx.insert.screenshot.clipping	Фрагмент экрана…
+xlsx.insert.screenshot.clipboard	Снимок экрана из буфера обмена
+xlsx.zoom-selection	Масштаб по выделенному фрагменту
+xlsx.custom-views	Настраиваемые представления…
+xlsx.hide-window	Скрыть окно
+xlsx.unhide-window	Отобразить окно…
+xlsx.insert-row-above	Вставить строку выше
+xlsx.insert-row-below	Вставить строку ниже
+xlsx.insert-column-left	Вставить столбец слева
+xlsx.insert-column-right	Вставить столбец справа
+xlsx.insert-cells	Вставить ячейки…
+xlsx.insert-sheet	Новый лист
+xlsx.insert-table	Таблица…
+xlsx.chart-format	Формат диаграммы…
+xlsx.filter	Создать фильтр
+xlsx.protect	Защитить лист и диапазоны
+xlsx.named-ranges	Именованные диапазоны
+xlsx.validation	Проверка данных
+xlsx.validation.circle-invalid	Обвести неверные данные
+xlsx.validation.clear-circles	Убрать круги проверки
+xlsx.split-text	Текст по столбцам
+xlsx.cell-styles	Стили ячеек
+xlsx.new-cell-style	Новый стиль ячейки…
+xlsx.new-cell-style-title	Новый стиль ячейки
+conditional.expression	Формула истинна
+xlsx.header-clear	Очистить содержимое
+xlsx.header-clear-formats	Очистить форматы
+xlsx.fill-none	Без заливки
+xlsx.number-format-custom	Другой…
+xlsx.merge-center	Объединить и поместить в центре
+xlsx.merge-across	Объединить по строкам
+xlsx.merge	Объединить ячейки
+xlsx.unmerge	Отменить объединение ячеек
+xlsx.shrink	Уменьшить до размера
+xlsx.unhide-sheet	Отобразить лист
+xlsx.tab-color-none	Без цвета
+xlsx.move-sheet-left	Переместить лист влево
+xlsx.move-sheet-right	Переместить лист вправо
+xlsx.split	Разделить
+xlsx.sort-manage	Параметры сортировки…
+xlsx.remove-duplicates	Удалить дубликаты…
+xlsx.goto-destination	Перейти к
+xlsx.goto-no-destinations	(Нет определенных имен или журнала)
+xlsx.goto-type-name	Имя
+xlsx.goto-type-history	Журнал
+xlsx.goto-special-button	Выделить…
+xlsx.goto-special	Выделение группы ячеек…
+xlsx.text-to-columns	Текст по столбцам…
+xlsx.sort-descending	Сортировка диапазона (по убыванию)
+xlsx.export-csv	CSV UTF-8 (.csv, текущий лист)
+xlsx.export-csv-sjis	CSV Shift_JIS (.csv, текущий лист)
+xlsx.export-tsv	Текст TSV (.tsv, текущий лист)
+xlsx.export-ods	Электронная таблица OpenDocument (.ods, вся книга)
+xlsx.export-html	Веб-страница (.html, текущий лист)
+xlsx.insert-cells-right	Вставить ячейки (со сдвигом вправо)
+xlsx.delete-cells-left	Удалить ячейки (со сдвигом влево)
+xlsx.group	Группировать
+xlsx.ungroup	Разгруппировать
+xlsx.collapse	Скрыть детали
+xlsx.expand	Показать детали
+xlsx.outline-summary-below	Итоговые строки под деталями
+xlsx.outline-summary-right	Итоговые столбцы справа от деталей
+xlsx.conditional	Условное форматирование
+xlsx.paste-skip-blanks	Пропускать пустые ячейки
+xlsx.clear-all	Очистить все
+xlsx.border-styles	Стиль границы
+xlsx.border-colors	Цвет границы
+xlsx.unhide-sheets	Отобразить листы
+xlsx.tab-colors	Цвет ярлычка
+xlsx.compatibility-version	Версия совместимости вычислений
+xlsx.paste-special	Специальная вставка
+xlsx.paste-special-dots	Специальная вставка...
+xlsx.paste-comments	Примечания
+xlsx.paste-all-except-borders	Все, кроме границ
+xlsx.paste-column-widths	Ширина столбцов
+xlsx.paste-formulas-and-number-formats	Формулы и форматы чисел
+xlsx.paste-values-and-number-formats	Значения и форматы чисел
+xlsx.paste-operation	Операция
+xlsx.paste-none	Нет
+xlsx.paste-options	Параметры
+_xlsx.light-gray	Светло-серый
+_xlsx.sum	Сумма
+_xlsx.average	Среднее
+_xlsx.count-numbers	Количество чисел
+_xlsx.max	Максимум
+_xlsx.cannot-paste-here	Здесь нельзя вставить
+_xlsx.copy-cells-first-to-use-paste-special	Сначала скопируйте ячейки, чтобы использовать специальную вставку
+_xlsx.resolved	Решено
+_xlsx.less-than	Меньше
+_xlsx.less-than-or-equal-to	Меньше или равно
+_xlsx.equal-to	Равно
+_xlsx.not-equal-to	Не равно
+_xlsx.greater-than-or-equal-to	Больше или равно
+_xlsx.greater-than	Больше
+_xlsx.between	Между
+_xlsx.not-between	Не между
+_xlsx.comparison-value-or-formula-e-g-10-a1-0	Значение для сравнения или формула (например, 10, A1>0)
+_xlsx.second-comparison-value-or-formula	Второе значение для сравнения или формула
+_xlsx.the-sheet-or-rule-has-changed-reopen-it	Лист или правило изменились. Откройте заново.
+_xlsx.enter-a-valid-range-or-formula-and-a-6-digit-fil	Введите допустимый диапазон или формулу и 6-значный цвет заливки.
+_xlsx.update-rule	Обновить правило
+_xlsx.add-rule	Добавить правило
+_xlsx.add-as-copy	Добавить как копию
+_xlsx.delete-rules-in-selection	Удалить правила в выделенном фрагменте
+_xlsx.stop-on	Остановить: вкл.
+_xlsx.stop-off	Остановить: выкл.
+_xlsx.number-format-custom	Формат числа (другой)
+_xlsx.the-sheet-has-changed-reopen-it	Лист изменился. Откройте заново.
+_xlsx.enter-a-valid-cell-range	Введите допустимый диапазон ячеек.
+_xlsx.select-at-least-one-column	Выберите хотя бы один столбец.
+_xlsx.check-the-range-and-headers	Проверьте диапазон и заголовки.
+_xlsx.no-duplicate-values-were-found	Повторяющихся значений не найдено.
+_xlsx.copy-cells	Копировать ячейки
+_xlsx.fill-series	Заполнить прогрессию
+_xlsx.fill-formatting-only	Заполнить только форматы
+_xlsx.fill-without-formatting	Заполнить без форматирования
+_xlsx.fill-days	Заполнить по дням
+_xlsx.fill-weekdays	Заполнить по будням
+_xlsx.fill-months	Заполнить по месяцам
+_xlsx.fill-years	Заполнить по годам
+_xlsx.cannot-fill-here	Здесь нельзя заполнить
+_xlsx.equals	Равно
+_xlsx.does-not-equal	Не равно
+_xlsx.greater-than-2	Больше
+_xlsx.greater-than-or-equal-to-2	Больше или равно
+_xlsx.less-than-2	Меньше
+_xlsx.less-than-or-equal-to-2	Меньше или равно
+_xlsx.begins-with	Начинается с
+_xlsx.does-not-begin-with	Не начинается с
+_xlsx.ends-with	Заканчивается на
+_xlsx.does-not-end-with	Не заканчивается на
+_xlsx.contains	Содержит
+_xlsx.does-not-contain	Не содержит
+_xlsx.after	После
+_xlsx.on-or-after	Не раньше
+_xlsx.before	До
+_xlsx.on-or-before	Не позже
+_xlsx.tomorrow	Завтра
+_xlsx.today	Сегодня
+_xlsx.yesterday	Вчера
+_xlsx.next-week	На следующей неделе
+_xlsx.this-week	На этой неделе
+_xlsx.last-week	На прошлой неделе
+_xlsx.next-month	В следующем месяце
+_xlsx.this-month	В этом месяце
+_xlsx.last-month	В прошлом месяце
+_xlsx.next-quarter	В следующем квартале
+_xlsx.this-quarter	В этом квартале
+_xlsx.last-quarter	В прошлом квартале
+_xlsx.next-year	В следующем году
+_xlsx.this-year	В этом году
+_xlsx.last-year	В прошлом году
+_xlsx.year-to-date	С начала года
+_xlsx.blanks	(Пустые)
+_xlsx.search	Поиск
+_xlsx.enter-a-date-such-as-10-7-2026	Введите дату, например 07.10.2026.
+_xlsx.enter-a-value	Введите значение.
+_xlsx.enter-a-number-from-1-to-100	Введите число от 1 до 100.
+_xlsx.enter-a-number-from-1-to-500	Введите число от 1 до 500.
+_xlsx.sort-ascending	Сортировка по возрастанию
+_xlsx.sort-descending	Сортировка по убыванию
+_xlsx.text-filters	Текстовые фильтры
+_xlsx.sort-smallest-to-largest	Сортировка от наименьшего к наибольшему
+_xlsx.sort-largest-to-smallest	Сортировка от наибольшего к наименьшему
+_xlsx.number-filters	Числовые фильтры
+_xlsx.sort-oldest-to-newest	Сортировка от старых к новым
+_xlsx.sort-newest-to-oldest	Сортировка от новых к старым
+_xlsx.date-filters	Фильтры по дате
+_xlsx.select-all-search-results	(Выделить все результаты поиска)
+_xlsx.select-all	(Выделить все)
+_xlsx.sort-by-cell-color	Сортировка по цвету ячейки
+_xlsx.filter-by-cell-color	Фильтр по цвету ячейки
+_xlsx.sort-by-font-color	Сортировка по цвету шрифта
+_xlsx.filter-by-font-color	Фильтр по цвету шрифта
+_xlsx.equals-2	Равно…
+_xlsx.does-not-equal-2	Не равно…
+_xlsx.begins-with-2	Начинается с…
+_xlsx.ends-with-2	Заканчивается на…
+_xlsx.contains-2	Содержит…
+_xlsx.does-not-contain-2	Не содержит…
+_xlsx.greater-than-3	Больше…
+_xlsx.greater-than-or-equal-to-3	Больше или равно…
+_xlsx.less-than-3	Меньше…
+_xlsx.less-than-or-equal-to-3	Меньше или равно…
+_xlsx.before-2	До…
+_xlsx.after-2	После…
+_xlsx.between-2	Между…
+_xlsx.top-10	Первые 10…
+_xlsx.above-average	Выше среднего
+_xlsx.below-average	Ниже среднего
+_xlsx.all-dates-in-the-period	Все даты в периоде ▾
+_xlsx.all-dates-in-the-period-2	Все даты в периоде ▸
+_xlsx.custom-filter	Настраиваемый фильтр…
+_xlsx.autofilter-options	Параметры автофильтра
+_xlsx.none	(Нет)
+_xlsx.use-to-represent-any-single-character-use-to-rep	Используйте ? для обозначения любого одного символа. Используйте * для обозначения любой последовательности символов.
+_xlsx.top-10-autofilter	Автофильтр: первые 10
+_xlsx.top	Первые ▾
+_xlsx.bottom	Последние ▾
+_xlsx.percent	Процентов ▾
+_xlsx.items	Элементов ▾
+_xlsx.find-what	Что найти
+_xlsx.replace-with	Заменить на
+_xlsx.include-formulas	Искать в формулах
+_xlsx.no-matching-cells-were-found	Подходящих ячеек не найдено.
+_xlsx.numbers	Числа
+_xlsx.column	Столбец
+_xlsx.row	Строка
+_xlsx.autofit-column-width	Подобрать ширину столбца
+_xlsx.autofit-row-height	Подобрать высоту строки
+_xlsx.https-or-sheet1-a1	https://… или #Лист1!A1
+_xlsx.no-link	(Нет ссылки)
+_xlsx.sheet	Лист
+_xlsx.fit-sheet-to-window	Вписать лист в окно
+_xlsx.new-name	Новое имя
+_xlsx.use-selection	Использовать выделение
+_xlsx.name-selection	Присвоить имя выделению
+_xlsx.name-manager	Диспетчер имен
+_xlsx.add-name	Добавить имя
+_xlsx.update-name	Обновить имя
+_xlsx.refers-to-or-formula	Диапазон или формула
+_xlsx.refers-to-or-formula-e-g-sum-a1-a5-or-0-1	Диапазон или формула (например, =СУММ(A1:A5) или 0,1)
+_xlsx.normal	Обычные
+_xlsx.narrow	Узкие
+_xlsx.wide	Широкие
+_xlsx.orientation	Ориентация
+_xlsx.scale	Масштаб
+_xlsx.fit-to-1-page	Вписать в 1 страницу
+_xlsx.print-area	Область печати
+_xlsx.clear	Очистить
+_xlsx.print-area-none-used-range	Область печати: нет (используемый диапазон)
+_xlsx.insert-delete-above-selected-row	Вставить/удалить над выделенной строкой
+_xlsx.the-reference-is-not-valid	Ссылка недопустима.
+_xlsx.go-to	Переход
+_xlsx.reference	Ссылка
+_xlsx.column-a-b	Столбец (A, B…)
+_xlsx.specify-column-names-within-the-range-each-colum	Укажите имена столбцов в диапазоне. Каждый столбец и ключ можно указать только один раз.
+_xlsx.range-to-sort	Диапазон для сортировки
+_xlsx.select-column	Выберите столбец
+_xlsx.cell-values	Значения ячеек
+_xlsx.ascending	По возрастанию
+_xlsx.descending	По убыванию
+_xlsx.add-column	Добавить столбец
+_xlsx.sort	Сортировка
+_xlsx.sort-2	Сортировка
+_xlsx.no-fill	(Без заливки)
+_xlsx.automatic	(Автоматически)
+_xlsx.tables-cannot-overlap	Таблицы не могут перекрываться.
+_xlsx.there-is-no-sheet	Листа нет.
+_xlsx.a-range-containing-merged-cells-cannot-be-made-i	Диапазон с объединенными ячейками нельзя преобразовать в таблицу.
+_xlsx.the-cell-just-below-the-range-is-not-empty-so-a	Ячейка сразу под диапазоном не пуста, поэтому строку заголовков добавить нельзя.
+_xlsx.create-table	Создание таблицы
+_xlsx.specify-the-data-range-to-convert-to-a-table	Укажите диапазон данных для преобразования в таблицу
+_xlsx.specify-the-new-data-range-for-your-table	Укажите новый диапазон данных для таблицы
+_xlsx.my-table-has-headers	Таблица с заголовками
+_xlsx.text	Текст
+_xlsx.light-orange	Светло-оранжевый
+_xlsx.number-2-decimal-places	Числовой (2 десятичных знака)
+_xlsx.currency	Денежный
+_xlsx.accounting	Финансовый
+_xlsx.short-date	Краткий формат даты
+_xlsx.long-date	Полный формат даты
+_xlsx.time	Время
+_xlsx.percentage	Процентный
+_xlsx.fraction	Дробный
+_xlsx.scientific	Экспоненциальный
+_xlsx.cannot-move-part-of-a-merged-cell	Часть объединенной ячейки нельзя переместить
+_xlsx.this-name-cannot-be-used-as-a-sheet-name	Это имя нельзя использовать как имя листа
+_xlsx.thin	Тонкая
+_xlsx.hairline	Волосяная
+_xlsx.medium	Средняя
+_xlsx.medium-dashed	Средняя пунктирная
+_xlsx.medium-dash-dot	Средняя штрихпунктирная
+_xlsx.medium-dash-dot-dot	Средняя штрихпунктирная с двумя точками
+_xlsx.slant-dash-dot	Наклонная штрихпунктирная
+_xlsx.no-underline	Без подчеркивания
+_xlsx.single-underline	Одинарное подчеркивание
+_xlsx.double-underline	Двойное подчеркивание
+_xlsx.single-accounting-underline	Одинарное финансовое подчеркивание
+_xlsx.double-accounting-underline	Двойное финансовое подчеркивание
+_xlsx.all-borders	Все границы
+_xlsx.outside-borders	Внешние границы
+_xlsx.bottom-border	Нижняя граница
+_xlsx.top-border	Верхняя граница
+_xlsx.left-border	Левая граница
+_xlsx.right-border	Правая граница
+_xlsx.diagonal-up-border	Диагональная граница снизу вверх
+_xlsx.diagonal-down-border	Диагональная граница сверху вниз
+_xlsx.thick-bottom-border	Толстая нижняя граница
+_xlsx.double-bottom-border	Двойная нижняя граница
+_xlsx.no-border	Без границ
+_xlsx.center-across-selection	По центру выделения
+_xlsx.fill	Заливка
+_xlsx.decrease-indent	Уменьшить отступ
+_xlsx.increase-indent	Увеличить отступ
+_xlsx.version-1	Версия 1
+_xlsx.version-2	Версия 2
+_xlsx.all	Все
+_xlsx.values	Значения
+_xlsx.formats	Форматы
+_xlsx.transpose	Транспонировать
+_xlsx.paste-link	Вставить связь
+_xlsx.add	Сложить
+_xlsx.subtract	Вычесть
+_xlsx.multiply	Умножить
+_xlsx.divide	Разделить
+_xlsx.edit	Изменить
+_xlsx.portrait	Книжная
+_xlsx.landscape	Альбомная
+A4	A4
+B5	B5
+A3	A3
+_xlsx.letter	Letter
+_xlsx.underline-style	Стиль подчеркивания
+_xlsx.find-next	Найти далее
+100%	100%
+_xlsx.cut	Вырезать
+_xlsx.paste	Вставить
+_xlsx.page-break	Вставить разрыв страницы
+_xlsx.page-number	Номер страницы
+_xlsx.equation	Формула
+_xlsx.formula-is-true	Формула истинна
+_xlsx.conditional-formatting	Условное форматирование
+xlsx.flash-fill	Мгновенное заполнение
+_xlsx.clear-filter-from-name	Очистить фильтр в столбце «{name}»
+_xlsx.page-1-of	Страница 1 из ?
+_xlsx.month-m	Месяц {m}
+_xlsx.exported-to-path	Экспортировано в {path}
+_xlsx.this-operation-can-t-be-done-err	Эту операцию нельзя выполнить ({err})
+_xlsx.chart-title	Название диаграммы
+_xlsx.format-chart	Формат диаграммы
+_xlsx.select-a-chart	Выберите диаграмму.
+_xlsx.sheet-name	Имя листа
+_xlsx.cell-color-color	Цвет ячейки {color}
+_xlsx.rows-to-repeat-at-top	Сквозные строки
+_xlsx.rows-to-repeat-at-top-rows-printed-on-every-page	Сквозные строки: {rows} (печатаются на каждой странице)
+_xlsx.rows-to-repeat-at-top-none	Сквозные строки: нет
+_xlsx.table-n	Таблица{n}
+_xlsx.count-count	Количество: {count}
+_xlsx.file-name	Имя файла
+_xlsx.font-color-color	Цвет шрифта {color}
+_xlsx.level-n	Уровень {n}
+_xlsx.column-name	Столбец {name}
+_xlsx.column-n	Столбец{n}
+_xlsx.a-different-chart-is-selected-open-format-chart	Выбрана другая диаграмма. Откройте формат диаграммы снова.
+_xlsx.print-area-range	Область печати: {range}
+_xlsx.average-average-count-count-sum-sum	Среднее: {average}   Количество: {count}   Сумма: {sum}
+_xlsx.show-rows-where-name	Показывать строки, где: {name}
+_xlsx.couldn-t-export-error	Не удалось экспортировать: {error}
+_xlsx.html-export-too-large	Лист слишком велик для экспорта в веб-страницу
+_xlsx.the-minimum-must-be-less-than-the-maximum	Минимум должен быть меньше максимума.
+_xlsx.enter-numbers-for-the-minimum-maximum-and-major	Введите числа для минимума, максимума и основной единицы (пусто — авто).
+_xlsx.gridlines	Линии сетки
+_xlsx.major-unit	Основная единица
+_xlsx.the-major-unit-must-be-greater-than-0	Основная единица должна быть больше 0.
+_xlsx.quarter-q	Квартал {q}
+_xlsx.vertical-value-axis	Вертикальная ось (значений)
+_xlsx.sort-by-color	Сортировка по цвету
+_xlsx.filter-by-color	Фильтр по цвету
+_xlsx.show	Показать
+_xlsx.use-selected-rows	Использовать выбранные строки
+_xlsx.select-a-cell-in-a-table	Выберите ячейку в таблице.
+xlsx.chart-axis-min	Минимум
+xlsx.chart-axis-max	Максимум
+xlsx.text-direction	Ориентация
+xlsx.font-effects	Надстрочный и подстрочный
+xlsx.fill-pattern	Узорная заливка
+xlsx.pattern-color	Цвет узора
+xlsx.fill-gradient	Градиентная заливка
+_xlsx.angle-counterclockwise	Угол против часовой стрелки
+_xlsx.angle-clockwise	Угол по часовой стрелке
+_xlsx.rotate-text-up	Повернуть текст вверх
+_xlsx.rotate-text-down	Повернуть текст вниз
+_xlsx.no-rotation	Без поворота
+_xlsx.normal-no-superscript-or-subscript	Обычный (без надстрочного и подстрочного)
+_xlsx.75-gray	Серый 75%
+_xlsx.50-gray	Серый 50%
+_xlsx.25-gray	Серый 25%
+_xlsx.12-5-gray	Серый 12,5%
+_xlsx.6-25-gray	Серый 6,25%
+_xlsx.horizontal-stripe	Горизонтальные полосы
+_xlsx.vertical-stripe	Вертикальные полосы
+_xlsx.reverse-diagonal-stripe	Обратные диагональные полосы
+_xlsx.diagonal-stripe	Диагональные полосы
+_xlsx.diagonal-crosshatch	Диагональная сетка
+_xlsx.thick-diagonal-crosshatch	Толстая диагональная сетка
+_xlsx.thin-horizontal-stripe	Тонкие горизонтальные полосы
+_xlsx.thin-vertical-stripe	Тонкие вертикальные полосы
+_xlsx.thin-reverse-diagonal-stripe	Тонкие обратные диагональные полосы
+_xlsx.thin-diagonal-stripe	Тонкие диагональные полосы
+_xlsx.thin-horizontal-crosshatch	Тонкая горизонтальная сетка
+_xlsx.thin-diagonal-crosshatch	Тонкая диагональная сетка
+xlsx.pivot-refresh	Обновить сводную таблицу
+xlsx.pivot-refresh-all	Обновить все
+_xlsx.select-a-cell-in-a-pivottable	Выберите ячейку в сводной таблице.
+xlsx.pivot-insert	Сводная таблица…
+xlsx.pivot-fields	Поля сводной таблицы
+xlsx.pivot-value-settings	Параметры поля значений…
+xlsx.pivot-options	Параметры сводной таблицы…
+xlsx.pivot-show-details	Показать детали
+xlsx.pivot-calculated-field	Вычисляемое поле…
+xlsx.pivot-calculated-item	Вычисляемый элемент…
+_xlsx.insert-calculated-field	Вставить вычисляемое поле
+_xlsx.insert-field	Вставить поле
+_xlsx.calculated-field-added	Вычисляемое поле добавлено
+_xlsx.calculated-field-deleted	Вычисляемое поле удалено
+_xlsx.name	Имя
+_xlsx.formula	Формула
+_xlsx.fields	Поля
+_xlsx.please-enter-a-field-name	Введите имя поля
+_xlsx.please-enter-a-formula	Введите формулу
+_xlsx.insert-calculated-item	Вставить вычисляемый элемент
+_xlsx.insert-item	Вставить элемент
+_xlsx.calculated-item-added	Вычисляемый элемент добавлен
+_xlsx.calculated-item-deleted	Вычисляемый элемент удален
+_xlsx.please-enter-an-item-name	Введите имя элемента
+_xlsx.please-enter-a-formula-2	Введите формулу
+_xlsx.items-2	Элементы
+_xlsx.no-fields-available	Нет доступных полей
+xlsx.pivot-group	Группировать…
+xlsx.pivot-ungroup	Разгруппировать сводную таблицу
+_xlsx.table-or-range	Таблица или диапазон
+_xlsx.where-to-place-the-pivottable	Куда поместить сводную таблицу
+_xlsx.new-worksheet	Новый лист
+_xlsx.existing-worksheet	Существующий лист
+_xlsx.create	Создать
+_xlsx.choose-fields-to-add-to-the-report	Выберите поля для добавления в отчет
+_xlsx.filters	Фильтры
+_xlsx.summarize	Итоги
+_xlsx.values-2	Σ Значения
+_xlsx.pivottable	Сводная таблица
+_xlsx.the-data-range-is-not-valid	Диапазон данных недопустим.
+_xlsx.select-a-range-of-two-or-more-rows-with-a-headin	Выберите диапазон из двух и более строк с заголовком в каждом столбце.
+_xlsx.the-location-is-not-valid	Место назначения недопустимо.
+_xlsx.count	Количество
+_xlsx.max-2	Максимум
+_xlsx.min	Мин
+_xlsx.product	Произведение
+_xlsx.stddev	СТАНДОТКЛОН
+_xlsx.stddevp	СТАНДОТКЛОНП
+_xlsx.var	ДИСП
+_xlsx.varp	ДИСПР
+_xlsx.create-pivottable	Создать сводную таблицу
+_xlsx.pivottable-fields	Поля сводной таблицы
+_xlsx.the-pivottable-would-overlap-other-cells-or-anot	Сводная таблица перекрыла бы другие ячейки или другую сводную таблицу, поэтому ее нельзя изменить.
+_xlsx.select-field	Выберите поле
+_xlsx.all-2	(Все)
+_xlsx.blank	(пусто)
+_xlsx.table-name	Имя таблицы
+_xlsx.change	Изменить
+_xlsx.table-style-options	Параметры стиля таблицы
+_xlsx.banded-rows	Чередующиеся строки
+_xlsx.banded-columns	Чередующиеся столбцы
+_xlsx.filter-button	Кнопка фильтра
+_xlsx.total-row-functions	Функции строки итогов
+_xlsx.table-styles	Стили таблицы
+_xlsx.light	Светлый
+_xlsx.medium-2	Средний
+_xlsx.dark	Темный
+_xlsx.table-design	Конструктор таблиц
+_xlsx.this-table-name-is-not-valid	Это имя таблицы недопустимо.
+_xlsx.this-name-is-already-in-use	Это имя уже используется.
+_xlsx.the-cells-just-below-the-table-are-not-empty-so	Ячейки сразу под таблицей не пусты, поэтому строку итогов добавить нельзя.
+_xlsx.the-table-has-only-its-header-row	В таблице есть только строка заголовков.
+_xlsx.the-cells-just-above-the-table-are-not-empty-so	Ячейки сразу над таблицей не пусты, поэтому строку заголовков добавить нельзя.
+xlsx.table-design	Конструктор таблиц…
+xlsx.theme-lighter	{name}, светлее {n}%
+xlsx.theme-darker	{name}, темнее {n}%
+xlsx.theme-palette	Палитра цветов темы
+xlsx.theme-colors	Цвета и шрифты темы…
+_xlsx.background-1	Фон 1
+_xlsx.text-1	Текст 1
+_xlsx.background-2	Фон 2
+_xlsx.text-2	Текст 2
+_xlsx.accent-1	Акцент 1
+_xlsx.accent-2	Акцент 2
+_xlsx.accent-3	Акцент 3
+_xlsx.accent-4	Акцент 4
+_xlsx.accent-5	Акцент 5
+_xlsx.accent-6	Акцент 6
+_xlsx.data-range	Диапазон данных
+_xlsx.apply-range	Применить диапазон
+_xlsx.switch-row-column	Строка/столбец
+_xlsx.the-data-range-of-this-chart-cannot-be-changed	Диапазон данных этой диаграммы нельзя изменить.
+_xlsx.cannot-read-the-data-range-example-sheet1-a-3-d	Не удалось прочитать диапазон данных (например, Лист1!$A$3:$D$8).
+_xlsx.use-a-range-of-at-least-2-rows-and-2-columns-who	Используйте диапазон не менее чем из 2 строк и 2 столбцов, первая строка и первый столбец которого содержат заголовки (текст).
+_xlsx.show-in-compact-form	Показать в сжатой форме
+_xlsx.show-in-outline-form	Показать в виде структуры
+_xlsx.show-in-tabular-form	Показать в табличной форме
+_xlsx.do-not-show-subtotals	Не показывать промежуточные итоги
+_xlsx.show-all-subtotals-at-bottom-of-group	Показывать все промежуточные итоги внизу группы
+_xlsx.show-all-subtotals-at-top-of-group	Показывать все промежуточные итоги вверху группы
+_xlsx.show-grand-total-row	Показывать общий итог по строкам
+_xlsx.show-grand-total-column	Показывать общий итог по столбцам
+_xlsx.repeat-all-item-labels	Повторять подписи всех элементов
+_xlsx.for-empty-cells-show	Для пустых ячеек показывать
+_xlsx.for-error-values-show	Для значений ошибок показывать
+_xlsx.apply-captions	Применить подписи
+xlsx.goal-seek	Подбор параметра…
+goalseek.found	Найдено решение, при котором ячейка {formula} {target}: {cell} = {value}
+_xlsx.goal-seek	Подбор параметра
+_xlsx.set-cell	Установить в ячейке
+_xlsx.to-value	Значение
+_xlsx.by-changing-cell	Изменяя значение ячейки
+_xlsx.run	Выполнить
+_xlsx.set-cell-must-be-a-single-cell-on-this-sheet	«Установить в ячейке» должна быть одна ячейка на этом листе.
+_xlsx.by-changing-cell-must-be-a-single-cell-on-this-s	«Изменяя значение ячейки» должна быть одна ячейка на этом листе.
+_xlsx.enter-a-number-for-to-value	Введите число в поле «Значение».
+_xlsx.by-changing-cell-must-be-a-number-cell-without-a	«Изменяя значение ячейки» должна быть ячейка с числом без формулы.
+_xlsx.set-cell-must-be-a-cell-with-a-formula-that-retu	«Установить в ячейке» должна быть ячейка с формулой, возвращающей число.
+_xlsx.no-solution-was-found	Решение не найдено.
+xlsx.data-table	Таблица данных…
+_xlsx.data-table	Таблица данных
+_xlsx.row-input-cell	Ячейка для подстановки значений по строкам
+_xlsx.column-input-cell	Ячейка для подстановки значений по столбцам
+_xlsx.select-the-cells-of-the-data-table-including-the	Выберите ячейки таблицы данных (включая значения сверху и слева).
+_xlsx.an-input-cell-must-be-a-single-cell-on-this-shee	Ячейка для подстановки должна быть одной ячейкой на этом листе.
+_xlsx.specify-a-row-input-cell-a-column-input-cell-or	Укажите ячейку для подстановки по строкам, по столбцам или обе.
+xlsx.advanced-filter	Расширенный фильтр…
+xlsx.consolidate	Консолидация…
+xlsx.subtotal	Промежуточные итоги…
+xlsx.cf-date-occurring	Дата, которая наступает…
+xlsx.cf-date.yesterday	Вчера
+xlsx.cf-date.today	Сегодня
+xlsx.cf-date.tomorrow	Завтра
+xlsx.cf-date.last7days	За последние 7 дней
+xlsx.cf-date.last-week	На прошлой неделе
+xlsx.cf-date.this-week	На этой неделе
+xlsx.cf-date.next-week	На следующей неделе
+xlsx.cf-date.last-month	В прошлом месяце
+xlsx.cf-date.this-month	В этом месяце
+xlsx.cf-date.next-month	В следующем месяце
+_xlsx.list-order	Порядок списка
+_xlsx.reverse-list-order	Обратный порядок списка
+_xlsx.list-configured	Список настроен ▾
+_xlsx.list	Список…
+_xlsx.custom-list-comma-separated	Настраиваемый список (через запятую)
+_xlsx.clear-list-normal-order	Очистить список (обычный порядок)
+_xlsx.sun-sat	Вс–Сб
+_xlsx.sunday-saturday	Воскресенье–суббота
+_xlsx.jan-dec	Янв–Дек
+_xlsx.q1-q4	К1–К4
+_xlsx.sun-sat-2	Вс–Сб
+_xlsx.sunday-saturday-2	Воскресенье–суббота
+_xlsx.jan-dec-2	Янв–Дек
+_xlsx.e-g-sun-mon-tue-wed-thu-fri-sat	например, Вс, Пн, Вт, Ср, Чт, Пт, Сб
+xlsx.calculate-options	Параметры вычислений
+xlsx.calculate-auto	Автоматически
+xlsx.calculate-auto-no-table	Автоматически, кроме таблиц данных
+xlsx.calculate-manual	Вручную
+xlsx.calculate-now	Пересчитать
+xlsx.calculate-sheet	Пересчитать лист
+xlsx.scenario-manager	Диспетчер сценариев…
+xlsx.sparklines	Спарклайны
+xlsx.sparkline-line	График…
+xlsx.sparkline-column	Гистограмма…
+xlsx.sparkline-winloss	Выигрыш/проигрыш…
+xlsx.clear-sparklines	Очистить спарклайны
+xlsx.sparkline-clear-selected	Очистить выбранные спарклайны
+xlsx.sparkline-clear-group	Очистить выбранные группы спарклайнов
+xlsx.sparkline-styles	Стили спарклайнов
+xlsx.sparkline-style-1	Стиль 1
+xlsx.sparkline-style-2	Стиль 2
+xlsx.sparkline-style-3	Стиль 3
+xlsx.sparkline-style-4	Стиль 4
+xlsx.sparkline-style-5	Стиль 5
+xlsx.sparkline-style-6	Стиль 6
+xlsx.sparkline-colors	Цвет линии спарклайна
+xlsx.sparkline-color-blue	Синий
+xlsx.sparkline-color-red	Красный
+xlsx.sparkline-color-green	Зеленый
+xlsx.sparkline-color-purple	Фиолетовый
+xlsx.sparkline-color-cyan	Голубой
+xlsx.sparkline-color-orange	Оранжевый
+xlsx.sparkline-color-gray	Серый
+xlsx.sparkline-color-black	Черный
+xlsx.sparkline-display-hidden	Показывать данные в скрытых строках и столбцах
+xlsx.sparkline-display-hidden-on	Показывать данные в скрытых строках и столбцах
+xlsx.sparkline-display-hidden-off	Скрывать данные в скрытых строках и столбцах
+xlsx.sparkline-date-axis-menu	Ось дат
+xlsx.sparkline-date-axis-on	Использовать ось дат
+xlsx.sparkline-date-axis-off	Обычная ось (с равными интервалами)
+xlsx.protect-workbook	Защитить книгу…
+xlsx.unprotect-workbook	Снять защиту книги…
+_xlsx.protect-structure-and-windows	Защитить структуру и окна
+_xlsx.protect	Защитить
+_xlsx.structure	Структуру
+_xlsx.windows	Окна
+_xlsx.protect-workbook	Защитить книгу
+_xlsx.unprotect-workbook	Снять защиту книги
+_xlsx.protect-workbook-2	Защитить книгу
+_xlsx.select-at-least-one-element-to-protect	Выберите хотя бы один элемент для защиты.
+_xlsx.workbook-is-protected-and-cannot-be-changed	Книга защищена, и ее нельзя изменить.
+xlsx.paste-validation	Проверка данных
+xlsx.allow-edit-ranges	Разрешить пользователям изменять диапазоны…
+_xlsx.allow-users-to-edit-ranges	Разрешить пользователям изменять диапазоны
+_xlsx.ranges-unlocked-when-sheet-is-protected	Диапазоны, разблокированные при защите листа
+_xlsx.no-ranges-registered	Диапазоны не зарегистрированы
+_xlsx.refers-to-cells	Ссылка на ячейки
+_xlsx.range-password-optional	Пароль диапазона (необязательно)
+_xlsx.add-apply	Добавить / Применить
+_xlsx.password-protected	Защищено паролем
+_xlsx.no-password	Без пароля
+xlsx.precision-as-displayed	Точность как на экране
+xlsx.iterative-calculation	Включить итеративные вычисления
+xlsx.trace-precedents	Влияющие ячейки
+xlsx.trace-dependents	Зависимые ячейки
+xlsx.remove-arrows	Удалить стрелки
+xlsx.remove-all-arrows	Удалить все стрелки
+xlsx.remove-precedent-arrows	Удалить стрелки влияющих ячеек
+xlsx.remove-dependent-arrows	Удалить стрелки зависимых ячеек
+xlsx.evaluate-formula	Вычислить формулу...
+xlsx.watch-window	Окно контрольного значения...
+_xlsx.evaluate-formula	Вычисление формулы
+_xlsx.watch-window	Окно контрольного значения
+_xlsx.evaluation-cell	Ячейка вычисления
+_xlsx.formula-and-step-evaluation	Вычисление формулы и шагов
+_xlsx.step-in-available	Вход доступен
+_xlsx.evaluate	Вычислить
+_xlsx.step-in	Вход
+_xlsx.step-out	Выход
+xlsx.eval.restart	Начать заново
+_xlsx.the-cell-currently-being-evaluated-does-not-cont	Вычисляемая ячейка не содержит формулы.
+_xlsx.add-watch	Добавить контрольное значение
+_xlsx.delete-all	Удалить все
+_xlsx.no-watch-cells-yet-click-add-watch-to-add	Контрольных ячеек пока нет. Нажмите «Добавить контрольное значение».
+_xlsx.sort-by-value	Сортировка по значению
+xlsx.alt-text	Альтернативный текст…
+xlsx.alt-text.title	Заголовок
+xlsx.alt-text.description	Описание
+xlsx.alt-text.hint	Введите описание рисунка или фигуры для программ чтения с экрана.
+xlsx.alt-text.apply	Применить
+xlsx.delete-comment	Удалить примечание
+xlsx.export-xltx	Шаблон Excel (.xltx)
+xlsx.new-from-template	Создать из шаблона…
+xlsx.accessibility.title	Специальные возможности
+xlsx.accessibility.desc	Проверяет книгу на наличие проблем специальных возможностей.
+xlsx.accessibility.passed	Проблем специальных возможностей не найдено.
+xlsx.accessibility.passed-sub	У всех рисунков есть альтернативный текст, заголовки таблиц и имена листов настроены правильно.
+xlsx.accessibility.recheck	Проверить снова
+xlsx.accessibility.recheck-done	Повторная проверка завершена
+xlsx.print-what	Что печатать
+xlsx.print-what.active-sheet	Активный лист
+xlsx.print-what.entire-workbook	Всю книгу
+xlsx.print-what.selection	Выделенный фрагмент
+xlsx.header.custom	Настраиваемый верхний колонтитул…
+xlsx.footer.custom	Настраиваемый нижний колонтитул…
+xlsx.header-edit.title	Изменить верхний колонтитул
+xlsx.footer-edit.title	Изменить нижний колонтитул
+xlsx.hf.odd-page	Стандартные / нечетные страницы
+xlsx.hf.even-page	Четные страницы
+xlsx.hf.first-page	Первая страница
+xlsx.hf.left-section	Левая часть
+xlsx.hf.center-section	Центральная часть
+xlsx.hf.right-section	Правая часть
+xlsx.hf.insert-page	Страница (&P)
+xlsx.hf.insert-pages	Страниц (&N)
+xlsx.hf.insert-date	Дата (&D)
+xlsx.hf.insert-time	Время (&T)
+xlsx.hf.insert-file	Файл (&F)
+xlsx.hf.insert-sheet	Лист (&A)
+xlsx.hf.code-preview	Код
+xlsx.hf.diff-first	Особый колонтитул для первой страницы
+xlsx.hf.diff-odd-even	Разные колонтитулы для четных и нечетных страниц
+xlsx.hf.scale-with-doc	Масштабировать вместе с документом
+xlsx.hf.align-margins	Выровнять по полям страницы
+xlsx.insert-textbox	Текстовое поле
+xlsx.insert-shape	Фигуры
+xlsx.shape.rect	Прямоугольник
+xlsx.shape.round-rect	Прямоугольник со скругленными углами
+xlsx.shape.ellipse	Эллипс
+xlsx.shape.triangle	Треугольник
+xlsx.shape.right-arrow	Стрелка вправо
+xlsx.shape.star5	5-конечная звезда
+xlsx.shape.callout	Выноска
+xlsx.shape.heart	Сердце
+xlsx.shape.line	Линия
+xlsx.shape.line-arrow	Стрелка
+xlsx.insert-picture	Рисунок
+xlsx.insert-picture-menu	Рисунки
+xlsx.insert-picture-in-cell	Поместить в ячейку
+xlsx.insert-picture-over-cells	Поместить поверх ячеек
+xlsx.place-in-cell	Поместить в ячейку
+xlsx.place-over-cells	Поместить поверх ячеек
+_xlsx.place-in-cell	Поместить в ячейку
+_xlsx.place-over-cells	Поместить поверх ячеек
+xlsx.image-file	Рисунок из файла
+xlsx.order	Порядок
+xlsx.align	Выровнять
+xlsx.distribute.horizontal	Распределить по горизонтали
+xlsx.distribute.vertical	Распределить по вертикали
+xlsx.frame-settings	Размер и свойства...
+xlsx.selection-pane	Область выделения...
+xlsx.shape-fill	Заливка фигуры
+xlsx.shape-fill.none	Без заливки
+xlsx.shape-fill.black	Черный
+xlsx.shape-fill.white	Белый
+xlsx.shape-fill.blue	Синий
+xlsx.shape-fill.cyan	Голубой
+xlsx.shape-fill.green	Зеленый
+xlsx.shape-fill.yellow	Желтый
+xlsx.shape-fill.orange	Оранжевый
+xlsx.shape-fill.red	Красный
+xlsx.shape-fill.purple	Фиолетовый
+xlsx.shape-fill.gray	Серый
+xlsx.shape-stroke	Контур фигуры
+xlsx.shape-stroke.none	Без контура
+xlsx.shape-stroke.black	Черный
+xlsx.shape-stroke.white	Белый
+xlsx.shape-stroke.blue	Синий
+xlsx.shape-stroke.cyan	Голубой
+xlsx.shape-stroke.green	Зеленый
+xlsx.shape-stroke.yellow	Желтый
+xlsx.shape-stroke.orange	Оранжевый
+xlsx.shape-stroke.red	Красный
+xlsx.shape-stroke.purple	Фиолетовый
+xlsx.shape-stroke.gray	Серый
+xlsx.shape-stroke.width	Толщина
+xlsx.shape-stroke.width-0-5	0,5 пт
+xlsx.shape-stroke.width-0-75	0,75 пт
+xlsx.shape-stroke.width-1-5	1,5 пт
+xlsx.shape-stroke.width-2-25	2,25 пт
+xlsx.shape-stroke.width-3	3 пт
+xlsx.shape-stroke.width-4-5	4,5 пт
+xlsx.shape-stroke.width-6	6 пт
+xlsx.shape-stroke.dash	Штрихи
+xlsx.shape-stroke.dash-solid	Сплошная
+xlsx.shape-stroke.dash-dash	Штриховая
+xlsx.shape-stroke.dash-dot	Пунктирная
+xlsx.shape-stroke.dash-dash-dot	Штрихпунктирная
+xlsx.shape-effect	Эффекты фигуры
+xlsx.shape-effect.shadow-none	Без тени
+xlsx.shape-effect.shadow-bottom-right	Смещение: вниз и вправо
+xlsx.shape-effect.shadow-right	Смещение: вправо
+xlsx.shape-effect.shadow-soft	Смещение: мягкая
+xlsx.chart-data-table	Таблица данных
+xlsx.group-shapes	Группировать
+xlsx.group-shapes.group	Группировать
+xlsx.group-shapes.ungroup	Разгруппировать
+xlsx.crop	Обрезка
+xlsx.crop.left	Обрезать слева на 10%
+xlsx.crop.right	Обрезать справа на 10%
+xlsx.crop.top	Обрезать сверху на 10%
+xlsx.crop.bottom	Обрезать снизу на 10%
+xlsx.crop.center	Обрезать со всех сторон на 10%
+xlsx.crop.reset	Сбросить обрезку
+xlsx.chart-trendline	Линия тренда
+xlsx.picture.color	Цвет рисунка
+xlsx.picture.color.none	Без эффекта цвета
+xlsx.picture.color.grayscale	Оттенки серого
+xlsx.picture.color.sepia	Сепия
+xlsx.picture.color.blue	Синий (монохромный)
+xlsx.picture.color.green	Зеленый (монохромный)
+xlsx.picture.color.red	Красный (монохромный)
+xlsx.picture.color.orange	Оранжевый (монохромный)
+xlsx.picture.color.purple	Фиолетовый (монохромный)
+xlsx.picture.remove-background	Удалить фон (прозрачный цвет)
+xlsx.picture.color.transparent-white	Задать прозрачный цвет (белый)
+xlsx.picture.color.transparent-black	Задать прозрачный цвет (черный)
+xlsx.picture.color.transparent-clear	Сбросить прозрачный цвет
+xlsx.picture.correction	Коррекция рисунка (яркость и контраст)
+xlsx.picture.lum.normal	Обычный (яркость 0%, контраст 0%)
+xlsx.picture.lum.bright-p40	Яркость: +40%
+xlsx.picture.lum.bright-p20	Яркость: +20%
+xlsx.picture.lum.bright-m20	Яркость: -20%
+xlsx.picture.lum.bright-m40	Яркость: -40%
+xlsx.picture.lum.contrast-p40	Контраст: +40%
+xlsx.picture.lum.contrast-p20	Контраст: +20%
+xlsx.picture.lum.contrast-m20	Контраст: -20%
+xlsx.picture.lum.contrast-m40	Контраст: -40%
+xlsx.picture.lum.bright-contrast-high	Яркость: +20%, контраст: +20%
+xlsx.picture.lum.bright-contrast-low	Яркость: -20%, контраст: -20%
+xlsx.picture.corner	Скругленные углы
+xlsx.picture.corner.none	Квадратные (без скругления)
+xlsx.picture.corner.small	Малые (5%)
+xlsx.picture.corner.medium	Средние (10%)
+xlsx.picture.corner.large	Большие (20%)
+xlsx.picture.corner.round	Круглые (50%)
+xlsx.picture.reset	Сбросить эффекты рисунка
+xlsx.chart-error-bars	Планки погрешностей
+xlsx.chart-styles	Стили диаграмм
+xlsx.chart-style-none	Без стиля
+xlsx.chart-style-1	Стиль 1
+xlsx.chart-style-2	Стиль 2
+xlsx.chart-style-3	Стиль 3
+xlsx.chart-style-4	Стиль 4
+xlsx.chart-style-5	Стиль 5
+xlsx.chart-style-6	Стиль 6
+xlsx.chart-style-7	Стиль 7
+xlsx.chart-style-8	Стиль 8
+xlsx.chart-palettes	Цвета диаграммы
+xlsx.chart-palette-1	Разноцветная 1
+xlsx.chart-palette-2	Разноцветная 2
+xlsx.chart-palette-3	Разноцветная 3
+xlsx.chart-palette-4	Разноцветная 4
+xlsx.chart-palette-5	Одноцветная 1
+xlsx.chart-palette-6	Одноцветная 2
+xlsx.chart-palette-7	Одноцветная 3
+xlsx.chart-palette-8	Одноцветная 4
+xlsx.chart-palette-9	Одноцветная 5
+xlsx.chart-palette-10	Одноцветная 6
+_xlsx.chart-colors	Цвета диаграммы
+_xlsx.no-style	Без стиля
+_xlsx.style-1	Стиль 1
+_xlsx.style-2	Стиль 2
+_xlsx.style-3	Стиль 3
+_xlsx.style-4	Стиль 4
+_xlsx.style-5	Стиль 5
+_xlsx.style-6	Стиль 6
+_xlsx.style-7	Стиль 7
+_xlsx.style-8	Стиль 8
+_xlsx.colorful-1	Разноцветная 1
+_xlsx.colorful-2	Разноцветная 2
+_xlsx.colorful-3	Разноцветная 3
+_xlsx.colorful-4	Разноцветная 4
+_xlsx.monochromatic-1	Одноцветная 1
+_xlsx.monochromatic-2	Одноцветная 2
+_xlsx.monochromatic-3	Одноцветная 3
+_xlsx.monochromatic-4	Одноцветная 4
+_xlsx.monochromatic-5	Одноцветная 5
+_xlsx.monochromatic-6	Одноцветная 6
+xlsx.text-format	Формат текста
+xlsx.text.bold	Полужирный
+xlsx.text.italic	Курсив
+xlsx.text.underline	Подчеркнутый
+xlsx.text.strikethrough	Зачеркнутый
+xlsx.text.color	Цвет шрифта
+xlsx.text.color-black	Черный
+xlsx.text.color-white	Белый
+xlsx.text.color-blue	Синий
+xlsx.text.color-cyan	Голубой
+xlsx.text.color-green	Зеленый
+xlsx.text.color-yellow	Желтый
+xlsx.text.color-orange	Оранжевый
+xlsx.text.color-red	Красный
+xlsx.text.color-purple	Фиолетовый
+xlsx.text.color-gray	Серый
+xlsx.text.size	Размер шрифта
+xlsx.text-align	Выравнивание текста
+xlsx.text-box	Параметры текстового поля
+xlsx.text-vertical	Вертикальное выравнивание
+xlsx.text-vertical.top	По верхнему краю
+xlsx.text-vertical.middle	По центру
+xlsx.text-vertical.bottom	По нижнему краю
+xlsx.text-direction.horizontal	По горизонтали
+xlsx.text-direction.vertical	По вертикали
+xlsx.text-direction.rotate-90	Повернуть на 90° по часовой стрелке
+xlsx.text-direction.rotate-270	Повернуть на 90° против часовой стрелки
+xlsx.text-insets	Внутренние поля
+xlsx.text-insets.none	Без полей
+xlsx.text-insets.normal	Обычные поля
+xlsx.text-insets.wide	Широкие поля
+xlsx.text.wrap	Перенос текста в фигуре
+xlsx.object-properties	Свойства объекта
+xlsx.placement.move-and-size	Перемещать и изменять размер вместе с ячейками
+xlsx.placement.move-only	Перемещать, но не изменять размер вместе с ячейками
+xlsx.placement.free	Не перемещать и не изменять размер вместе с ячейками
+xlsx.placement.print	Печатать объект
+xlsx.change-shape	Изменить фигуру
+xlsx.change-shape.rect	Прямоугольник
+xlsx.change-shape.round-rect	Прямоугольник со скругленными углами
+xlsx.change-shape.ellipse	Овал
+xlsx.change-shape.triangle	Равнобедренный треугольник
+xlsx.change-shape.rt-triangle	Прямоугольный треугольник
+xlsx.change-shape.diamond	Ромб
+xlsx.change-shape.pentagon	Правильный пятиугольник
+xlsx.change-shape.hexagon	Шестиугольник
+xlsx.change-shape.right-arrow	Стрелка вправо
+xlsx.change-shape.left-arrow	Стрелка влево
+xlsx.change-shape.up-arrow	Стрелка вверх
+xlsx.change-shape.down-arrow	Стрелка вниз
+xlsx.change-shape.star5	5-конечная звезда
+xlsx.change-shape.callout	Прямоугольная выноска
+xlsx.change-shape.cloud	Облако
+xlsx.change-shape.heart	Сердце
+xlsx.shape-textlink	Связать с ячейкой
+xlsx.shape-textlink.current-cell	Связать с выбранной ячейкой
+xlsx.shape-textlink.clear	Удалить связь с ячейкой
+xlsx.copy-as-picture	Копировать как рисунок
+_xlsx.properties	Свойства
+_xlsx.object-positioning	Размещение объекта
+_xlsx.move-and-size-with-cells	Перемещать и изменять размер вместе с ячейками
+_xlsx.move-but-don-t-size-with-cells	Перемещать, но не изменять размер вместе с ячейками
+_xlsx.don-t-move-or-size-with-cells	Не перемещать и не изменять размер вместе с ячейками
+_xlsx.print-object	Печатать объект
+_xlsx.objects	Объекты
+_xlsx.row-differences	Отличия по строкам
+_xlsx.column-differences	Отличия по столбцам
+_xlsx.precedents	Влияющие ячейки
+_xlsx.dependents	Зависимые ячейки
+_xlsx.same-condition	Такое же условие
+_xlsx.same-validation	Такая же проверка
+_xlsx.direct-only	Только прямые
+_xlsx.all-levels	Все уровни
+_xlsx.no-matching-objects-found	Подходящих объектов не найдено.
+xlsx.move-chart	Переместить диаграмму…
+_xlsx.move-chart	Переместить диаграмму
+_xlsx.choose-where-you-want-the-chart-to-be-placed	Выберите, куда поместить диаграмму
+_xlsx.new-sheet	Новый лист
+_xlsx.object-in	Объект на
+_xlsx.cannot-create-a-new-sheet-because-the-workbook-s	Нельзя создать новый лист, так как структура книги защищена.
+_xlsx.invalid-sheet-name	Недопустимое имя листа.
+_xlsx.a-sheet-with-this-name-already-exists	Лист с таким именем уже существует.
+_xlsx.please-select-a-destination-sheet	Выберите лист назначения.
+xlsx.chart-radar-style	Стиль лепестковой диаграммы
+xlsx.chart-3d-rotation	Поворот объемной фигуры
+xlsx.chart-3d-x-rotation	Поворот по оси X
+xlsx.chart-3d-y-rotation	Поворот по оси Y
+xlsx.chart-3d-right-angle-axes	Прямоугольные оси
+xlsx.chart-3d-depth	Глубина
+xlsx.chart-3d-reset-defaults	Восстановить значения по умолчанию
+_xlsx.radar-style	Стиль лепестковой диаграммы
+xlsx.import-text	Из текста/CSV…
+import-text.done	Импортировано строк: {rows}.
+import-text.file	Файл: {file}
+import-text.encoding	Источник файла: {encoding}
+import-text.delimiter	Разделитель: {delimiter}
+import-text.column	Столбец {n}: {format}
+_xlsx.load	Загрузить
+_xlsx.no-file-chosen	(файл не выбран)
+_xlsx.choose-file	Выбрать файл…
+_xlsx.start-at-row	Начать со строки
+_xlsx.column-data-format-click-to-change	Формат данных столбца (нажмите, чтобы изменить)
+_xlsx.make-all-columns-text	Сделать все столбцы текстовыми
+_xlsx.choose-a-file-to-load	Выберите файл для загрузки.
+_xlsx.there-is-no-data-to-load	Нет данных для загрузки.
+_xlsx.there-is-already-data-here-press-load-again-to-r	Здесь уже есть данные. Нажмите «Загрузить» еще раз, чтобы заменить их.
+_xlsx.do-not-import	Не импортировать
+_xlsx.date-ymd	Дата: ГМД
+_xlsx.date-mdy	Дата: МДГ
+_xlsx.date-dmy	Дата: ДМГ
+_xlsx.date-dym	Дата: ДГМ
+_xlsx.date-myd	Дата: МГД
+_xlsx.date-ydm	Дата: ГДМ
+_xlsx.from-text-csv	Из текста/CSV
+xlsx.external-links	Связи книги…
+external-links.updated	Значения обновлены из {name}.
+external-links.not-found	Файл не найден: {path}
+external-links.broken	Связь с {name} разорвана.
+external-links.sheets	Листы: {sheets}
+_xlsx.this-workbook-has-no-links	В этой книге нет связей.
+_xlsx.update-values	Обновить значения
+_xlsx.update-from-file	Обновить из файла…
+_xlsx.break-link	Разорвать связь
+_xlsx.update	Обновить
+_xlsx.workbook-links	Связи книги
+_xlsx.insert-row	Вставить строку
+_xlsx.insert-column	Вставить столбец
+_xlsx.clear-contents	Очистить содержимое
+_xlsx.create-or-remove-filter	Создать или удалить фильтр
+_xlsx.filter-by-selected-cell-s-value	Фильтровать по значению выбранной ячейки
+_xlsx.format-cells	Формат ячеек…
+_xlsx.hyperlink	Гиперссылка…
+_xlsx.open-hyperlink	Открыть гиперссылку
+_xlsx.edit-hyperlink	Изменить гиперссылку…
+_xlsx.remove-hyperlink	Удалить гиперссылку
+_xlsx.define-name	Присвоить имя…
+_xlsx.protect-sheet	Защитить лист…
+_xlsx.group-select-all	Выбрать все листы
+_xlsx.group-ungroup	Разгруппировать листы
+_xlsx.group-title	- Группа
+_xlsx.group-blocked	Эту команду нельзя использовать для нескольких выбранных листов. Выберите один лист и повторите команду.
+_xlsx.the-number-in-this-cell-is-formatted-as-text	Число в этой ячейке имеет текстовый формат
+_xlsx.the-formula-in-this-cell-results-in-an-error	Формула в этой ячейке возвращает ошибку
+_xlsx.this-formula-differs-from-the-formulas-around-it	Эта формула отличается от соседних формул
+_xlsx.convert-to-number	Преобразовать в число
+_xlsx.ignore-error	Пропустить ошибку
+_xlsx.edit-in-formula-bar	Изменить в строке формул
+_xlsx.pick-from-drop-down-list	Выбрать из раскрывающегося списка…
+_xlsx.filter-by-selected-cell-s-color	Фильтровать по цвету выбранной ячейки
+_xlsx.filter-by-selected-cell-s-font-color	Фильтровать по цвету шрифта выбранной ячейки
+xlsx.chart.no-data	Нет данных для диаграммы. Выберите ячейки с строкой и столбцом заголовков.
+xlsx.fill-down	Заполнить вниз
+xlsx.fill-right	Заполнить вправо
+_xlsx.indent	Отступ
+_xlsx.set-size	Задать размер
+_xlsx.sample	Образец: 
+_xlsx.font-name	Шрифт
+_xlsx.locked	Защищаемая ячейка
+_xlsx.locked-and-hidden-take-effect-when-the-sheet-is	Защищаемая ячейка и скрытие действуют, когда лист защищен.
+_xlsx.top-2	По верхнему краю
+_xlsx.underline	Подчеркивание
+_xlsx.bottom-2	По нижнему краю
+_xlsx.protection	Защита
+_xlsx.right	Справа
+_xlsx.left	Слева
+_xlsx.wrap-text	Переносить по словам
+_xlsx.text-direction	Направление текста
+_xlsx.diagonal-up	Диагональ снизу вверх
+_xlsx.diagonal-down	Диагональ сверху вниз
+_xlsx.horizontal	По горизонтали
+_xlsx.line-style	Тип линии
+_xlsx.vertical	По вертикали
+_xlsx.shrink-to-fit	Автоподбор ширины
+_xlsx.borders	Границы
+_xlsx.background-color	Цвет фона
+_xlsx.hidden-hide-the-formula	Скрытая (скрыть формулу)
+xlsx.cf-icons-reverse-menu	Обратные наборы значков
+_xlsx.unnamed	(Без имени)
+_xlsx.name-seconds-s	{name}, {seconds} с
+_xlsx.count-shapes-selected	Выбрано фигур: {count}
+_xlsx.hex-width-pt-dashed	#{hex}, {width} пт{dashed}
+_xlsx.dashed	, пунктирная
+_xlsx.general	Общий
+_xlsx.f-label	{f} ({label})
+_xlsx.error-error	Ошибка: {error}
+_xlsx.mark-filter-in-place	{mark} Фильтровать на месте
+_xlsx.mark-copy-to-another-location	{mark} Копировать в другое место
+_xlsx.mark-unique-records-only	{mark} Только уникальные записи
+_xlsx.tag-summary-advice	[{tag}] {summary} {advice}
+_xlsx.title-message	{title}: {message}
+_xlsx.opening-url	Открывается {url}
+_xlsx.invalid-reference-place	Недопустимая ссылка: {place}
+_xlsx.created-group	Создана группа: {group}
+_xlsx.sheet-current	{sheet} (текущий)
+_xlsx.this-action-is-unavailable-err	Это действие недоступно ({err})
+_xlsx.style-num	Стиль {num}
+_xlsx.number-format-num-desc	Формат числа ({num_desc})
+_xlsx.alignment-align-desc	Выравнивание ({align_desc})
+_xlsx.font-font-desc	Шрифт ({font_desc})
+_xlsx.border-border-desc	Граница ({border_desc})
+_xlsx.fill-fill-desc	Заливка ({fill_desc})
+_xlsx.protection-protect-desc	Защита ({protect_desc})
+_xlsx.name-custom	{name} (настраиваемый)
+_xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: диапазон ячеек превышает ограничение старой версии (65 536 строк / 256 столбцов) ({count})
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	На этом листе {count} ячеек за пределами максимального размера Excel 97–2003 (65 536 строк, 256 столбцов). При открытии в старой версии данные за пределами диапазона будут потеряны (первая ячейка: {cell_ref}).
+_xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: содержит неподдерживаемую функцию «{func}»
+_xlsx.function-func-is-not-supported-in-excel-97-2003-	Функция «{func}» не поддерживается в Excel 97–2003 и при открытии в старой версии вызывает ошибку #ИМЯ?.
+_xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: задано четыре или более правил условного форматирования
+_xlsx.sheet-name-cell-info-data-bar-conditional-format	{sheet_name}{cell_info}: задано условное форматирование гистограммами
+_xlsx.sheet-name-cell-info-color-scale-conditional-for	{sheet_name}{cell_info}: задано условное форматирование цветовыми шкалами
+_xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: задано условное форматирование наборами значков
+_xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: таблица «{tbl_name}» будет преобразована в обычный диапазон
+_xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: спарклайны не отображаются в старых версиях ({total_sparklines})
+_xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: градиентные заливки будут преобразованы в сплошные цвета ({count})
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	На этом листе {count} ячеек с градиентной заливкой. Excel 97–2003 заменяет их приблизительным сплошным цветом (первая ячейка: {cell_ref}).
+_xlsx.name-name-contains-unsupported-function-func	Имя «{name}»: содержит неподдерживаемую функцию «{func}»
+_xlsx.the-function-func-in-this-defined-name-s-formula	Функция «{func}» в формуле этого имени не поддерживается в Excel 97–2003.
+_xlsx.formula-n	Формула{n}
+_xlsx.there-are-no-rules-to-delete-err	Нет правил для удаления ({err})
+_xlsx.cell-value-label	Значение ячейки {label}
+_xlsx.applies-to-range	Применяется к: {range}
+_xlsx.priority-priority-rule-group-number	Приоритет {priority}: правило {group}-{number}
+_xlsx.field-number	Поле{number}
+_xlsx.insert-row-above-2	Вставить строку выше
+_xlsx.insert-column-left-2	Вставить столбец слева
+_xlsx.filter	Фильтр
+_xlsx.toggle-filter	Включить или выключить фильтр
+_xlsx.sort-smallest-to-largest-2	Сортировка от наименьшего к наибольшему
+_xlsx.sort-largest-to-smallest-2	Сортировка от наибольшего к наименьшему
+_xlsx.pick-from-drop-down-list-2	Выбрать из раскрывающегося списка…
+_xlsx.sheet-name-default-sheet-name	{sheet_name}: имя листа по умолчанию
+_xlsx.consider-renaming-the-sheet-to-a-specific-name-t	Рекомендуется переименовать лист, указав имя, описывающее его содержимое.
+_xlsx.object	Объект
+_xlsx.sheet-name-missing-alternative-text-shape-name	{sheet_name}: отсутствует альтернативный текст ({shape_name})
+_xlsx.add-alternative-text-so-screen-reader-users-can	Добавьте альтернативный текст, чтобы пользователи программ чтения с экрана могли понять изображения и диаграммы.
+_xlsx.add-alternative-text-to-the-shape-or-mark-it-as	Добавьте альтернативный текст к фигуре или пометьте ее как декоративную.
+_xlsx.add-alternative-text-to-the-text-box-or-mark-it	Добавьте альтернативный текст к текстовому полю или пометьте его как декоративное.
+_xlsx.table	Таблица
+_xlsx.sheet-name-table-tbl-name-has-no-header-row	{sheet_name}: у таблицы «{tbl_name}» нет строки заголовков
+_xlsx.set-a-header-row-so-screen-readers-can-correctly	Задайте строку заголовков, чтобы программы чтения с экрана правильно распознавали структуру столбцов таблицы.
+_xlsx.sheet-name-cell-ref-unclear-hyperlink-text	{sheet_name}!{cell_ref}: неясный текст гиперссылки
+_xlsx.use-descriptive-text-that-explains-what-the-link	Используйте описательный текст, поясняющий, куда ведет ссылка.
+_xlsx.workbook-protection	Защита книги
+_xlsx.range-n	Диапазон {n}
+_xlsx.recovered-file-name	[Восстановлено] {file_name}
+_xlsx.copied-kind-name-as-a-picture	Скопировано как рисунок: {kind_name}
+_xlsx.invalid-reference-text	Недопустимая ссылка: {text}
+_xlsx.backup-of-stem-ext	Резервная копия {stem}.{ext}
+_xlsx.could-not-create-the-backup-e	Не удалось создать резервную копию: {e}
+_xlsx.delete-unit	Удалить: {unit}
+_xlsx.hide-unit	Скрыть: {unit}
+_xlsx.unhide-unit	Отобразить: {unit}
+_xlsx.name-count-here	{name}(  {count}  ·  {here}
+_xlsx.df-name-ascending	{df_name} (по возрастанию)
+_xlsx.df-name-descending	{df_name} (по убыванию)
+_xlsx.name-solid	{name} (сплошная)
+_xlsx.name-reverse	{name} (обратная)
+_xlsx.could-not-create-the-folder-e	Не удалось создать папку: {e}
+_xlsx.could-not-save-the-template-e	Не удалось сохранить шаблон: {e}
+_xlsx.template-name-was-saved	Шаблон «{name}» сохранен.
+_xlsx.could-not-load-the-template-e	Не удалось загрузить шаблон: {e}
+_xlsx.applied-template-name	Применен шаблон «{name}».
+_xlsx.deleted-template-name	Шаблон «{name}» удален.
+_xlsx.error-e	Ошибка: {e}
+_xlsx.mark-top-row	{mark} Верхняя строка
+_xlsx.mark-left-column	{mark} Левый столбец
+_xlsx.mark-create-links-to-source-data	{mark} Создать связи с исходными данными
+_xlsx.this-name-cannot-be-used-name	Это имя нельзя использовать: {name}
+_xlsx.cannot-find-query	Не удалось найти «{query}»
+_xlsx.replaced-n-occurrence-s	Заменено вхождений: {n}
+_xlsx.rotate-90-clockwise	Повернуть на 90° по часовой стрелке
+_xlsx.rotate-90-counterclockwise	Повернуть на 90° против часовой стрелки
+_xlsx.2-2-table	Таблица 2 × 2
+_xlsx.3-3-table	Таблица 3 × 3
+_xlsx.3-4-table	Таблица 3 × 4
+_xlsx.4-4-table	Таблица 4 × 4
+_xlsx.5-5-table	Таблица 5 × 5
+_xlsx.6-4-table	Таблица 6 × 4
+_xlsx.dash-dot-dot	Штрихпунктирная с двумя точками
+_xlsx.number	Числовой
+_xlsx.number-2-decimal-places-2	Числовой (2 десятичных знака)
+_xlsx.date-year-month-day	Дата (год, месяц, день)
+_xlsx.hair	Волосяная
+_xlsx.medium-dash-dot-2	Средняя штрихпунктирная
+_xlsx.medium-dash-dot-dot-2	Средняя штрихпунктирная с двумя точками
+_xlsx.slant-dash-dot-2	Наклонная штрихпунктирная
+_xlsx.single-accounting	Одинарная финансовая
+_xlsx.double-accounting	Двойная финансовая
+_xlsx.formulas	Формулы
+_xlsx.pasted-the-image	Изображение вставлено
+_xlsx.can-t-paste-here	Здесь нельзя вставить
+_xlsx.to-use-paste-special-copy-cells-first	Чтобы использовать специальную вставку, сначала скопируйте ячейки
+_xlsx.count-numbers-2	Количество чисел
+_xlsx.stddevp-2	СТАНДОТКЛОНП
+_xlsx.var-2	ДИСП
+_xlsx.varp-2	ДИСПР
+_xlsx.formula-2	Формула
+_xlsx.top-2-2	, по верхнему краю
+_xlsx.middle-2	, по центру
+_xlsx.bottom-2-2	, по нижнему краю
+_xlsx.wrap-text-2	, переносить по словам
+_xlsx.default-font	Шрифт по умолчанию
+_xlsx.bold	, полужирный
+_xlsx.italic	, курсив
+_xlsx.with-borders	С границами
+_xlsx.unlocked	Снята защита
+_xlsx.in-excel-97-2003-only-the-first-three-rules-are-	В Excel 97–2003 для одного диапазона ячеек учитываются только первые три правила; последующие правила игнорируются.
+_xlsx.data-bars-are-not-supported-in-excel-97-2003-and	Гистограммы не поддерживаются в Excel 97–2003 и не будут отображаться.
+_xlsx.color-scales-are-not-supported-in-excel-97-2003-	Цветовые шкалы не поддерживаются в Excel 97–2003 и не будут отображаться.
+_xlsx.icon-sets-are-not-supported-in-excel-97-2003-and	Наборы значков не поддерживаются в Excel 97–2003 и не будут отображаться.
+_xlsx.in-excel-97-2003-tables-are-converted-to-normal-	В Excel 97–2003 таблицы преобразуются в обычные диапазоны данных, структурированные ссылки и форматирование таблиц удаляются.
+_xlsx.sparklines-were-introduced-in-excel-2010-so-they	Спарклайны появились в Excel 2010, поэтому в Excel 97–2003 они не отображаются.
+_xlsx.conditional-formats	Условные форматы
+_xlsx.same-conditional-format	Такой же условный формат
+_xlsx.same-data-validation	Такая же проверка данных
+_xlsx.rows	Строки
+_xlsx.columns	Столбцы
+_xlsx.trend	Тренд
+_xlsx.count-2	Количество
+_xlsx.min-2	Минимум
+_xlsx.please-enter-a-date-such-as-2026-10-7	Введите дату, например 07.10.2026.
+_xlsx.please-enter-a-value	Введите значение.
+_xlsx.please-enter-a-number-from-1-to-100	Введите число от 1 до 100.
+_xlsx.please-enter-a-number-from-1-to-500	Введите число от 1 до 500.
+_xlsx.sort-a-to-z	Сортировка от А до Я
+_xlsx.sort-z-to-a	Сортировка от Я до А
+_xlsx.sort-by-conditional-formatting-icon	Сортировка по значку условного форматирования
+_xlsx.filter-by-conditional-formatting-icon	Фильтр по значку условного форматирования
+_xlsx.enter-a-valid-range-or-formula-and-a-six-digit-f	Введите допустимый диапазон или формулу и шестизначный цвет заливки.
+_xlsx.formula-is-true-2	Формула истинна
+_xlsx.inside-base	У основания внутри
+_xlsx.inside-end	У вершины внутри
+_xlsx.outside-end	У вершины снаружи
+_xlsx.ten-thousands	Десятки тысяч
+_xlsx.plus	Плюс
+_xlsx.minus	Минус
+_xlsx.gaps	Пропуски
+_xlsx.zero	Нуль
+_xlsx.connect-data-points-with-line	Соединить точки данных линией
+_xlsx.radar	Лепестковая
+_xlsx.radar-with-markers	Лепестковая с маркерами
+_xlsx.thin-2	Тонкая
+_xlsx.standard	Стандартная
+_xlsx.thick-2	Толстая
+_xlsx.text-axis	Текстовая ось
+_xlsx.monochrome-1	Одноцветная 1
+_xlsx.monochrome-2	Одноцветная 2
+_xlsx.monochrome-3	Одноцветная 3
+_xlsx.monochrome-4	Одноцветная 4
+_xlsx.monochrome-5	Одноцветная 5
+_xlsx.monochrome-6	Одноцветная 6
+_xlsx.header-page-of	&CСтраница &P из &N
+_xlsx.header-options	Параметры верхнего колонтитула
+_xlsx.you-can-t-fill-here	Здесь нельзя заполнить.
+_xlsx.copied-the-selection-as-a-picture	Выделенный фрагмент скопирован как рисунок
+_xlsx.select-a-cell-or-an-object-to-copy	Выберите ячейку или объект для копирования.
+_xlsx.invalid-reference	Недопустимая ссылка.
+_xlsx.wordart-default-text	Ваш текст здесь
+_xlsx.sheet-count	Количество листов
+_xlsx.data-cell-count	Количество ячеек с данными
+_xlsx.defined-names-count	Количество определенных имен
+_xlsx.chart-format	Формат диаграммы
+_xlsx.apply-to-pages	Применить к страницам
+_xlsx.options	Параметры
+_xlsx.insert-field-into-section	Вставить поле (в позицию курсора в последнем выбранном разделе)
+_xlsx.number-2-decimals	Числовой (2 знака)
+_xlsx.percentage-2-decimals	Процентный (2 знака)
+_xlsx.no-calculation	Без вычисления
+_xlsx.of-grand-total	% от общего итога
+_xlsx.of-column-total	% от итога по столбцу
+_xlsx.of-row-total	% от итога по строке
+_xlsx.compact-form	Сжатая форма
+_xlsx.outline-form	Форма структуры
+_xlsx.tabular-form	Табличная форма
+_xlsx.equal-to-2	Равно…
+_xlsx.not-equal-to-2	Не равно…
+_xlsx.does-not-begin-with-2	Не начинается с…
+_xlsx.does-not-end-with-2	Не заканчивается на…
+_xlsx.not-between-2	Не между…
+_xlsx.blank-2	(Пусто)
+_xlsx.enter-a-number	Введите число.
+_xlsx.label-filters	Фильтры по подписи
+_xlsx.value-filters	Фильтры по значению
+_xlsx.percent-2	Проценты
+_xlsx.number-2	Число
+_xlsx.alignment	Выравнивание
+_xlsx.left-indent	Слева (с отступом)
+_xlsx.right-indent	Справа (с отступом)
+_xlsx.distributed-indent	По ширине (с отступом)
+_xlsx.vertical-text	Вертикальный текст
+_xlsx.top-border-2	Верхняя граница
+_xlsx.bottom-border-2	Нижняя граница
+_xlsx.left-border-2	Левая граница
+_xlsx.right-border-2	Правая граница
+_xlsx.diagonal-up-border-2	Диагональная граница снизу вверх
+_xlsx.diagonal-down-border-2	Диагональная граница сверху вниз
+_xlsx.3-arrows-gray	3 стрелки (серые)
+_xlsx.4-arrows-gray	4 стрелки (серые)
+_xlsx.5-arrows-gray	5 стрелок (серые)
+_xlsx.3-traffic-lights-rimmed	3 светофора (в обводке)
+_xlsx.3-signs	3 знака
+_xlsx.4-traffic-lights	4 светофора
+_xlsx.4-red-to-black	4 цвета от красного к черному
+_xlsx.3-symbols-uncircled	3 символа (без круга)
+_xlsx.4-ratings	4 рейтинга
+_xlsx.5-quartiles	5 квартилей
+_xlsx.5-boxes	5 ячеек
+_xlsx.no-chart-is-selected	Диаграмма не выбрана.
+_xlsx.downward-diagonal-stripe	Диагональные полосы вниз
+_xlsx.upward-diagonal-stripe	Диагональные полосы вверх
+_xlsx.light-horizontal-stripe	Светлые горизонтальные полосы
+_xlsx.light-vertical-stripe	Светлые вертикальные полосы
+_xlsx.light-downward-diagonal-stripe	Светлые диагональные полосы вниз
+_xlsx.light-upward-diagonal-stripe	Светлые диагональные полосы вверх
+_xlsx.small-grid	Мелкая сетка
+_xlsx.narrow-diagonal-crosshatch	Узкая диагональная сетка
+_xlsx.automatic-black	Автоматически / черный
+_xlsx.no-gradient	Без градиента
+_xlsx.horizontal-left-to-right	По горизонтали (слева направо)
+_xlsx.vertical-top-to-bottom	По вертикали (сверху вниз)
+_xlsx.diagonal-top-left-to-bottom-right	По диагонали (от левого верхнего к правому нижнему)
+_xlsx.diagonal-top-right-to-bottom-left	По диагонали (от правого верхнего к левому нижнему)
+_xlsx.from-center	От центра
+_xlsx.aqua	Аквамариновый
+_xlsx.zeros	Нули
+_xlsx.column-2	Столбец
+_xlsx.win-loss	Выигрыш/проигрыш
+_xlsx.do-not-import-column-skip	Не импортировать столбец (пропустить)
+_xlsx.import	Импорт
+_xlsx.enter-a-reference-range-or-formula	Введите диапазон ссылок или формулу
+_xlsx.light-yellow	Светло-желтый
+_xlsx.black	Черный
+_xlsx.the-filter-has-been-applied	Фильтр применен.
+_xlsx.copy-to	Копировать в
+_xlsx.min-or-more-arguments	{min} или больше аргументов
+_xlsx.select-at-least-one-format	Выберите хотя бы один формат.
+_xlsx.axis-title	Название оси
+_xlsx.save-as-template	Сохранить как шаблон…
+_xlsx.horizontal-category-axis	Горизонтальная ось (категорий)
+_xlsx.display-units	Единицы отображения
+_xlsx.series-axis	Ось рядов
+_xlsx.show-data-table	Показывать таблицу данных
+_xlsx.display-equation-on-chart	Показывать уравнение на диаграмме
+_xlsx.error-amount	Величина погрешности
+_xlsx.show-data-in-hidden-rows-and-columns	Показывать данные в скрытых строках и столбцах
+_xlsx.references	Ссылки
+_xlsx.consolidate	Консолидация
+_xlsx.views	Представления
+_xlsx.hidden-rows-and-columns-and-filter-settings	Скрытые строки и столбцы, а также параметры фильтра
+_xlsx.enter-a-positive-number-for-the-height	Введите положительное число для высоты.
+_xlsx.enter-a-number-for-the-vertical-position	Введите число для вертикального положения.
+_xlsx.name-custom-name	Имя (настраиваемое имя)
+_xlsx.subtotals	Промежуточные итоги
+_xlsx.enter-a-number-greater-than-0	Введите число больше 0.
+_xlsx.and	и
+_xlsx.quarters	Кварталы
+_xlsx.grand-total	Общий итог
+_xlsx.layout-format	Макет и формат
+_xlsx.allow-multiple-filters-per-field	Разрешить несколько фильтров для поля
+_xlsx.row-label-display-name	Имя для отображения подписей строк
+_xlsx.refresh-data-when-opening-the-file	Обновлять данные при открытии файла
+_xlsx.footer-code	Нижний колонтитул: {code}
+_xlsx.the-reference-cell-range-is-not-valid	Диапазон ячеек ссылки недопустим.
+_xlsx.line-n	Линия {n}
+_xlsx.enter-a-data-range-and-a-location-range	Введите диапазон данных и диапазон размещения.
+_xlsx.edit-sparkline	Изменить спарклайн
+_xlsx.location-range	Диапазон размещения
+_xlsx.last-point	Последняя точка
+_xlsx.show-empty-cells-as	Показывать пустые ячейки как
+_xlsx.select-at-least-one-column-to-subtotal	Выберите хотя бы один столбец для промежуточного итога.
+_xlsx.add-subtotal-to	Добавить промежуточный итог к
+_xlsx.subtotal	Промежуточный итог
+_xlsx.unhide-workbook	Отобразить книгу
+_xlsx.to-show-the-workbook-again-choose-unhide-window	Чтобы снова показать книгу, выберите «Отобразить окно».
+_xlsx.enter-the-list-range-correctly-for-example-a1-c1	Введите диапазон списка правильно (например, A1:C10).
+_xlsx.advanced	Дополнительно
+_xlsx.min-to-max-arguments	От {min} до {max} аргументов
+_xlsx.style-name	Имя стиля
+_xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Введите целое число от 0 до 500 для интервала между элементами.
+_xlsx.apply-template	Применить шаблон…
+_xlsx.show-axis-title	Показывать название оси
+_xlsx.minor-gridlines	Вспомогательные линии сетки
+_xlsx.series-options	Параметры ряда
+_xlsx.show-legend-keys	Показывать ключи легенды
+_xlsx.display-r-squared-value-on-chart	Показывать значение R² на диаграмме
+_xlsx.end-cap	Концевой элемент
+_xlsx.please-add-a-source-range	Добавьте исходный диапазон.
+_xlsx.all-references	Все ссылки
+_xlsx.custom-views-can-t-be-used-because-the-workbook	Настраиваемые представления нельзя использовать, так как книга содержит таблицы.
+_xlsx.no-views-have-been-added	(Представления не добавлены)
+_xlsx.add-view	Добавить представление
+_xlsx.custom-views	Настраиваемые представления
+_xlsx.enter-a-positive-number-for-the-width	Введите положительное число для ширины.
+_xlsx.expanded-the-detail-data	Данные подробностей развернуты.
+_xlsx.summarize-values-by	Операция для значений
+_xlsx.show-subtotals	Показывать промежуточные итоги
+_xlsx.units	Единицы
+_xlsx.row-labels	Подписи строк
+_xlsx.merge-and-center-cells	Объединять и выравнивать ячейки по центру
+_xlsx.show-row-grand-totals	Показывать общие итоги по строкам
+_xlsx.column-labels-caption	Надпись подписей столбцов
+_xlsx.pivottable-options	Параметры сводной таблицы
+_xlsx.text-box-n	Текстовое поле {n}
+_xlsx.object-n	Объект {n}
+_xlsx.enter-a-valid-data-range	Введите допустимый диапазон данных.
+_xlsx.create-sparklines	Создать спарклайны
+_xlsx.high-point	Высшая точка
+_xlsx.show-axis	Показывать ось
+_xlsx.clear-selected-sparklines	Очистить выбранные спарклайны
+_xlsx.range	Диапазон
+_xlsx.replace-current-subtotals	Заменить текущие промежуточные итоги
+_xlsx.circle-invalid-data	Обвести неверные данные
+_xlsx.no-hidden-workbooks	(Скрытых книг нет)
+_xlsx.unhide	Отобразить…
+_xlsx.enter-a-valid-criteria-range-for-example-e1-f2	Введите допустимый диапазон условий (например, E1:F2).
+_xlsx.list-range	Диапазон списка
+_xlsx.select-a-shape-or-chart	Выберите фигуру или диаграмму.
+_xlsx.argument-n	Аргумент {n}
+_xlsx.style-includes	Стиль включает
+_xlsx.enter-an-integer-from-100-to-100-for-series-over	Введите целое число от -100 до 100 для перекрытия рядов.
+_xlsx.data-labels	Подписи данных
+_xlsx.axis-type	Тип оси
+_xlsx.logarithmic-scale	Логарифмическая шкала
+_xlsx.gap-width	Ширина зазора
+_xlsx.horizontal-border	Горизонтальная граница
+_xlsx.show-error-bars	Показывать планки погрешностей
+_xlsx.hidden-and-empty-cells	Скрытые и пустые ячейки
+_xlsx.consolidation-complete	Консолидация завершена.
+_xlsx.no-ranges-have-been-added	(Диапазоны не добавлены)
+_xlsx.enter-a-name-for-the-view	Введите имя представления.
+_xlsx.include-print-settings	• Включить параметры печати
+_xlsx.settings-to-include-in-view	Параметры, включаемые в представление
+_xlsx.failed-to-parse-the-formula	Не удалось разобрать формулу.
+_xlsx.enter-the-rotation-as-a-number	Введите поворот числом.
+_xlsx.select-a-data-cell-in-the-pivottable	Выберите ячейку данных в сводной таблице.
+_xlsx.show-values-as	Показывать значения как
+_xlsx.show-subtotals-at-top-of-group	Показывать промежуточные итоги вверху группы
+_xlsx.starting-at	Начиная с
+_xlsx.column-labels	Подписи столбцов
+_xlsx.autofit-column-widths-on-update	Подбирать ширину столбцов при обновлении
+_xlsx.show-grand-totals-for-columns	Показывать общие итоги по столбцам
+_xlsx.header-code	Верхний колонтитул: {code}
+_xlsx.document-properties	Свойства документа
+_xlsx.picture-n	Рисунок {n}
+_xlsx.there-are-no-shapes-or-pictures	Фигур и рисунков нет.
+_xlsx.enter-a-valid-location-range	Введите допустимый диапазон размещения.
+_xlsx.line-color	Цвет линии
+_xlsx.negative-points	Отрицательные точки
+_xlsx.date-axis	Ось дат
+_xlsx.clear-group	Очистить группу
+_xlsx.at-each-change-in	При каждом изменении в
+_xlsx.page-break-between-groups	Разрыв страницы между группами
+_xlsx.clear-validation-circles	Убрать круги проверки
+_xlsx.unhide-window	Отобразить окно
+_xlsx.enter-a-valid-extract-range-for-example-h1	Введите допустимый диапазон извлечения (например, H1).
+_xlsx.criteria-range	Диапазон условий
+_xlsx.n-arguments	Аргументов: {n}
+_xlsx.enter-a-style-name	Введите имя стиля.
+_xlsx.new-cell-style	Новый стиль ячейки
+_xlsx.marker	Маркер
+_xlsx.categories-in-reverse-order	Категории в обратном порядке
+_xlsx.secondary-value-axis	Вспомогательная ось значений
+_xlsx.series-overlap	Перекрытие рядов
+_xlsx.vertical-border	Вертикальная граница
+_xlsx.function	Функция
+_xlsx.use-labels-in	Использовать подписи в
+_xlsx.a-view-with-this-name-already-exists	Представление с таким именем уже существует.
+_xlsx.include-hidden-rows-columns-and-filter-settings	• Включить скрытые строки, столбцы и параметры фильтра
+_xlsx.print-settings	Параметры печати
+_xlsx.enter-a-number-for-the-horizontal-position	Введите число для горизонтального положения.
+_xlsx.there-are-no-value-fields	Полей значений нет.
+_xlsx.calculation-type-show-values-as	Тип вычисления (показывать значения как)
+_xlsx.layout	Макет
+_xlsx.field	Поле
+_xlsx.ending-at	Заканчивая
+_xlsx.pivottable-name	Имя сводной таблицы
+_xlsx.preserve-cell-formatting-on-update	Сохранять форматирование ячеек при обновлении
+_xlsx.grand-total-caption	Надпись общего итога
+_xlsx.enter-a-title	Введите название.
+_xlsx.chart-n	Диаграмма {n}
+_xlsx.enter-a-number-in-the-first-cell	Введите число в первую ячейку.
+_xlsx.the-data-range-and-the-destination-range-don-t-h	Диапазон данных и целевой диапазон не совпадают по форме.
+_xlsx.first-point	Первая точка
+_xlsx.date-range	Диапазон дат
+_xlsx.sparklines	Спарклайны
+_xlsx.use-function	Использовать функцию
+_xlsx.summary-below-data	Итоги под данными
+_xlsx.this-can-t-be-done-because-the-workbook-window-i	Это невозможно, так как окно книги защищено.
+_xlsx.the-workbook-is-hidden	Книга скрыта.
+_xlsx.flash-fill-could-not-determine-values	Мгновенному заполнению не удалось определить значения. Введите примеры в столбце и повторите попытку.
+_xlsx.enter-a-scenario-name	Введите имя сценария.
+_xlsx.specify-the-changing-cells	Укажите изменяемые ячейки.
+_xlsx.specify-the-result-cells	Укажите ячейки результата.
+_xlsx.scenarios-colon	Сценарии:
+_xlsx.no-scenarios-defined	(Сценарии не заданы)
+_xlsx.changing-cells-colon	Изменяемые ячейки:
+_xlsx.comment-colon	Примечание:
+_xlsx.edit-ellipsis	Изменить…
+_xlsx.merge-ellipsis	Объединить…
+_xlsx.summary-ellipsis	Сводка…
+_xlsx.scenario-name-colon	Имя сценария:
+_xlsx.load-values	Загрузить значения
+_xlsx.values-for-each-changing-cell-colon	Значения для каждой изменяемой ячейки:
+_xlsx.scenario-summary-report	Сводка по сценариям
+_xlsx.result-cells-colon	Ячейки результата (через запятую или диапазон)
+_xlsx.merge-scenarios	Объединить сценарии
+_xlsx.select-the-sheet-to-copy-scenarios-from	Выберите лист, с которого нужно скопировать сценарии
+_xlsx.no-other-sheets	(Других листов нет)
+_xlsx.scenario-manager	Диспетчер сценариев
+xlsx.format-pane.custom	Настраиваемая
+xlsx.format-pane.border-inside	Внутренние
+xlsx.format-pane.border-hint	Щелкните линию в образце, чтобы добавить или убрать ее. Выше выберите тип линии и цвет.
+xlsx.toolbar.function-item	{name} ({label})
+xlsx.currency.jpy	¥ Японский
+xlsx.currency.usd	$ Английский (США)
+xlsx.currency.gbp	£ Английский (Великобритания)
+xlsx.currency.eur	€ Евро (€ 123)
+xlsx.currency.cny	¥ Китайский (КНР)
+xlsx.currency.chf	CHF Швейцарский франк
+xlsx.currency.more	Другие бухгалтерские форматы…
+xlsx.analysis.out.column	Столбец
+xlsx.analysis.out.row	Строка
+xlsx.analysis.out.x-variable	Переменная X
+xlsx.analysis.out.mean	Среднее
+xlsx.analysis.out.standard-error	Стандартная ошибка
+xlsx.analysis.out.median	Медиана
+xlsx.analysis.out.mode	Мода
+xlsx.analysis.out.standard-deviation	Стандартное отклонение
+xlsx.analysis.out.sample-variance	Выборочная дисперсия
+xlsx.analysis.out.kurtosis	Эксцесс
+xlsx.analysis.out.skewness	Асимметричность
+xlsx.analysis.out.range	Интервал
+xlsx.analysis.out.minimum	Минимум
+xlsx.analysis.out.maximum	Максимум
+xlsx.analysis.out.sum	Сумма
+xlsx.analysis.out.count	Счет
+xlsx.analysis.out.largest	Наибольший
+xlsx.analysis.out.smallest	Наименьший
+xlsx.analysis.out.confidence-level	Уровень надежности
+xlsx.analysis.out.point	Точка
+xlsx.analysis.out.rank	Ранг
+xlsx.analysis.out.percent	Процент
+xlsx.analysis.out.bin	Интервал
+xlsx.analysis.out.frequency	Частота
+xlsx.analysis.out.more	Еще
+xlsx.analysis.out.cumulative	Накопленный %
+xlsx.analysis.out.summary-output	ИТОГОВЫЙ ВЫВОД
+xlsx.analysis.out.regression-statistics	Регрессионная статистика
+xlsx.analysis.out.multiple-r	Множественный R
+xlsx.analysis.out.r-square	R-квадрат
+xlsx.analysis.out.adjusted-r-square	Нормированный R-квадрат
+xlsx.analysis.out.observations	Наблюдения
+xlsx.analysis.out.anova	Дисперсионный анализ
+xlsx.analysis.out.df	df
+xlsx.analysis.out.ss	Сумма квадратов
+xlsx.analysis.out.ms	Среднее квадратов
+xlsx.analysis.out.f	F
+xlsx.analysis.out.significance-f	Значимость F
+xlsx.analysis.out.regression	Регрессия
+xlsx.analysis.out.residual	Остаток
+xlsx.analysis.out.total	Итого
+xlsx.analysis.out.coefficients	Коэффициенты
+xlsx.analysis.out.t-stat	t-статистика
+xlsx.analysis.out.p-value	P-Значение
+xlsx.analysis.out.lower	Нижние 95%
+xlsx.analysis.out.upper	Верхние 95%
+xlsx.analysis.out.intercept	Y-пересечение
+xlsx.analysis.out.residual-output	ВЫВОД ОСТАТКА
+xlsx.analysis.out.observation	Наблюдение
+xlsx.analysis.out.predicted-y	Предсказанное Y
+xlsx.analysis.out.residuals	Остатки
+xlsx.analysis.out.standard-residuals	Стандартные остатки
+xlsx.analysis.out.t-paired	Парный двухвыборочный t-тест для средних
+xlsx.analysis.out.t-equal	Двухвыборочный t-тест с одинаковыми дисперсиями
+xlsx.analysis.out.t-unequal	Двухвыборочный t-тест с различными дисперсиями
+xlsx.analysis.out.z-test	z-тест: двухвыборочный для средних
+xlsx.analysis.out.f-test	F-тест: двухвыборочный для дисперсий
+xlsx.analysis.out.variable-1	Переменная 1
+xlsx.analysis.out.variable-2	Переменная 2
+xlsx.analysis.out.variance	Дисперсия
+xlsx.analysis.out.pearson	Корреляция Пирсона
+xlsx.analysis.out.pooled-variance	Объединенная дисперсия
+xlsx.analysis.out.hypothesized-diff	Гипотетическая разность средних
+xlsx.analysis.out.p-t-one	P(T<=t) односторонний
+xlsx.analysis.out.t-crit-one	t критическое одностороннее
+xlsx.analysis.out.p-t-two	P(T<=t) двусторонний
+xlsx.analysis.out.t-crit-two	t критическое двустороннее
+xlsx.analysis.out.known-variance	Известная дисперсия
+xlsx.analysis.out.z	z
+xlsx.analysis.out.p-z-one	P(Z<=z) односторонний
+xlsx.analysis.out.z-crit-one	z критическое одностороннее
+xlsx.analysis.out.p-z-two	P(Z<=z) двусторонний
+xlsx.analysis.out.z-crit-two	z критическое двустороннее
+xlsx.analysis.out.p-f-one	P(F<=f) односторонний
+xlsx.analysis.out.f-crit-one	F критическое одностороннее
+xlsx.analysis.out.anova-single	Дисперсионный анализ: однофакторный
+xlsx.analysis.out.anova-two-without	Дисперсионный анализ: двухфакторный без повторений
+xlsx.analysis.out.anova-two-with	Дисперсионный анализ: двухфакторный с повторениями
+xlsx.analysis.out.summary	ИТОГИ
+xlsx.analysis.out.groups	Группы
+xlsx.analysis.out.sample-count	Счет
+xlsx.analysis.out.average	Среднее
+xlsx.analysis.out.source	Источник вариации
+xlsx.analysis.out.between	Между группами
+xlsx.analysis.out.within	Внутри групп
+xlsx.analysis.out.f-crit	F критическое
+xlsx.analysis.out.rows	Строки
+xlsx.analysis.out.columns	Столбцы
+xlsx.analysis.out.error	Погрешность
+xlsx.analysis.out.sample	Выборка
+xlsx.analysis.out.interaction	Взаимодействие
+xlsx.analysis.out.within-error	Внутри
+xlsx.data-analysis	Анализ данных…
+xlsx.analysis.title	Анализ данных
+xlsx.analysis.tool.anova-single	Дисперсионный анализ: однофакторный
+xlsx.analysis.tool.anova-two-with	Дисперсионный анализ: двухфакторный с повторениями
+xlsx.analysis.tool.anova-two-without	Дисперсионный анализ: двухфакторный без повторений
+xlsx.analysis.tool.correlation	Корреляция
+xlsx.analysis.tool.covariance	Ковариация
+xlsx.analysis.tool.descriptive	Описательная статистика
+xlsx.analysis.tool.exponential-smoothing	Экспоненциальное сглаживание
+xlsx.analysis.tool.f-test	F-тест: двухвыборочный для дисперсий
+xlsx.analysis.tool.fourier	Анализ Фурье
+xlsx.analysis.tool.histogram	Гистограмма
+xlsx.analysis.tool.moving-average	Скользящее среднее
+xlsx.analysis.tool.random	Генерация случайных чисел
+xlsx.analysis.tool.rank	Ранг и процентиль
+xlsx.analysis.tool.regression	Регрессия
+xlsx.analysis.tool.sampling	Выборка
+xlsx.analysis.tool.t-paired	Парный двухвыборочный t-тест для средних
+xlsx.analysis.tool.t-equal	Двухвыборочный t-тест с одинаковыми дисперсиями
+xlsx.analysis.tool.t-unequal	Двухвыборочный t-тест с различными дисперсиями
+xlsx.analysis.tool.z-test	z-тест: двухвыборочный для средних
+xlsx.analysis.dist.uniform	Равномерное
+xlsx.analysis.dist.normal	Нормальное
+xlsx.analysis.dist.bernoulli	Бернулли
+xlsx.analysis.dist.binomial	Биномиальное
+xlsx.analysis.dist.poisson	Пуассона
+xlsx.analysis.dist.patterned	По шаблону
+xlsx.analysis.dist.discrete	Дискретное
+xlsx.analysis.field.tool	Инструмент анализа
+xlsx.analysis.field.input	Входной интервал
+xlsx.analysis.field.input-y	Входной интервал Y
+xlsx.analysis.field.input-x	Входной интервал X
+xlsx.analysis.field.variable-1	Интервал переменной 1
+xlsx.analysis.field.variable-2	Интервал переменной 2
+xlsx.analysis.field.bins	Интервал карманов (необязательно)
+xlsx.analysis.field.discrete-range	Интервал значений и вероятностей
+xlsx.analysis.field.grouped-by	Группировать по
+xlsx.analysis.field.labels	Метки в первой строке (и столбце)
+xlsx.analysis.field.alpha	Альфа
+xlsx.analysis.field.rows-per-sample	Строк в выборке
+xlsx.analysis.field.confidence-level	Уровень надежности
+xlsx.analysis.field.kth-largest	k-е наибольшее (пусто: нет)
+xlsx.analysis.field.kth-smallest	k-е наименьшее (пусто: нет)
+xlsx.analysis.field.hypothesized-diff	Гипотетическая разность средних
+xlsx.analysis.field.variance-1	Дисперсия переменной 1 (известная)
+xlsx.analysis.field.variance-2	Дисперсия переменной 2 (известная)
+xlsx.analysis.field.interval	Интервал
+xlsx.analysis.field.damping	Коэффициент затухания
+xlsx.analysis.field.period	Период (пусто: случайный)
+xlsx.analysis.field.random-count	Число случайных выборок
+xlsx.analysis.field.variables	Число переменных
+xlsx.analysis.field.count	Число случайных чисел
+xlsx.analysis.field.seed	Начальное значение (пусто: любое)
+xlsx.analysis.field.distribution	Распределение
+xlsx.analysis.field.between	Между
+xlsx.analysis.field.and	и
+xlsx.analysis.field.mean	Среднее
+xlsx.analysis.field.standard-deviation	Стандартное отклонение
+xlsx.analysis.field.p-value	p-значение
+xlsx.analysis.field.trials	Число испытаний
+xlsx.analysis.field.lambda	Лямбда
+xlsx.analysis.field.from	От
+xlsx.analysis.field.to	До
+xlsx.analysis.field.step	Шаг
+xlsx.analysis.field.repeat-each	Повторять каждое число
+xlsx.analysis.field.repeat-sequence	Повторять последовательность
+xlsx.analysis.field.output	Выходной интервал (верхняя левая ячейка)
+xlsx.analysis.flag.pareto	Парето (отсортированная гистограмма)
+xlsx.analysis.flag.cumulative	Накопленный процент
+xlsx.analysis.flag.constant-zero	Константа равна нулю
+xlsx.analysis.flag.residuals	Остатки
+xlsx.analysis.flag.standard-residuals	Стандартизированные остатки
+xlsx.analysis.flag.standard-errors	Стандартные ошибки
+xlsx.analysis.flag.inverse	Обратное преобразование
+xlsx.analysis.flag.chart-output	Вывод диаграммы
+xlsx.analysis.message.bad-range	Введите диапазон ячеек, например A1:C10 (не «{text}»).
+xlsx.analysis.message.no-sheet	Лист с именем «{name}» не найден.
+xlsx.analysis.message.no-data	Нет данных для анализа.
+xlsx.analysis.message.bad-number	Введите число для «{name}».
+xlsx.analysis.message.regression	Регрессию нельзя вычислить (слишком мало строк или переменные X зависят друг от друга).
+xlsx.analysis.message.paired-size	Для парного теста оба диапазона должны содержать одинаковое количество значений.
+xlsx.analysis.message.anova-blank	Во входном диапазоне есть пустая или нечисловая ячейка.
+xlsx.analysis.message.anova-size	Во входном диапазоне нужно не меньше двух строк и двух столбцов данных.
+xlsx.analysis.message.rows-per-sample	Число строк в выборке должно точно делить число строк данных.
+xlsx.analysis.message.interval	Введите целое число 1 или больше для интервала.
+xlsx.analysis.message.damping	Коэффициент затухания должен быть от 0 до 1.
+xlsx.analysis.message.sampling	Введите либо период, либо число случайных выборок, но не оба.
+xlsx.analysis.message.random-size	Введите от 1 до 256 переменных и от 1 до 100 000 чисел.
+xlsx.analysis.message.random-parameters	Параметры распределения недопустимы.
+xlsx.analysis.message.discrete	Для дискретного распределения нужны значения в первом столбце и вероятности во втором.
+xlsx.analysis.message.fourier-blank	Входные данные для Фурье должны содержать только числа.
+xlsx.analysis.message.fourier-size	Количество значений должно быть степенью 2, не более 4096.
+xlsx.analysis.message.done	Анализ записан в {range}.
+xlsx.autocorrect	Параметры автозамены…
+xlsx.autocorrect.title	Автозамена
+xlsx.autocorrect.two-initials	Исправлять две ПРописные буквы в начале слова
+xlsx.autocorrect.sentences	Начинать предложения с прописной буквы
+xlsx.autocorrect.days	Писать названия дней с прописной буквы
+xlsx.autocorrect.caps-lock	Исправлять случайное использование клавиши CAPS LOCK
+xlsx.autocorrect.replace	Заменять текст при вводе
+xlsx.autocorrect.as-you-type	Использовать автозамену при вводе
+xlsx.autocorrect.spell-as-you-type	Помечать ошибки правописания при вводе
+xlsx.autocorrect.replace-box	Заменить
+xlsx.autocorrect.with-box	на
+xlsx.solver	Поиск решения…
+xlsx.solver.title	Параметры поиска решения
+xlsx.solver.objective	Целевая ячейка
+xlsx.solver.goal-max	Максимум
+xlsx.solver.goal-min	Минимум
+xlsx.solver.goal-value	Значению
+xlsx.solver.variables	Изменяя ячейки переменных
+xlsx.solver.constraints	При соблюдении ограничений
+xlsx.solver.cell-reference	Ссылка на ячейку
+xlsx.solver.constraint-value	Ограничение (число или ячейка)
+xlsx.solver.add	Добавить
+xlsx.solver.change	Изменить
+xlsx.solver.delete	Удалить
+xlsx.solver.non-negative	Сделать переменные без ограничений неотрицательными
+xlsx.solver.method	Выберите метод решения
+xlsx.solver.precision	Точность ограничений
+xlsx.solver.convergence	Сходимость
+xlsx.solver.integer-tolerance	Оптимальность целых чисел
+xlsx.solver.max-iterations	Макс. число итераций (пусто: нет)
+xlsx.solver.max-time	Макс. время (пусто: нет)
+xlsx.solver.max-time-unit	с
+xlsx.solver.solve	Найти решение
+xlsx.solver.keep	Сохранить найденное решение
+xlsx.solver.restore	Восстановить исходные значения
+xlsx.solver.answer-report	Отчет по результатам
+xlsx.solver.sensitivity-report	Отчет по устойчивости
+xlsx.solver.limits-report	Отчет по пределам
+xlsx.solver.bad-objective	Целевая ячейка должна быть одной ячейкой.
+xlsx.solver.bad-variables	Введите ячейки переменных, например $B$1:$B$3.
+xlsx.solver.bad-constraint	Ограничение требует ссылку на ячейку и, для <=, = и >=, число или ячейку.
+xlsx.solver.bad-number	Введите число в параметрах.
+xlsx.solver.rel.le	<=
+xlsx.solver.rel.eq	=
+xlsx.solver.rel.ge	>=
+xlsx.solver.rel.int	цел
+xlsx.solver.rel.bin	дв
+xlsx.solver.rel.dif	разл
+xlsx.solver.method.grg	Нелинейный GRG
+xlsx.solver.method.simplex	Симплекс-метод для ЛП
+xlsx.solver.method.evolutionary	Эволюционный
+xlsx.solver.status.optimal	Поиск решения нашел решение. Все ограничения и условия оптимальности выполнены.
+xlsx.solver.status.converged	Поиск решения сошелся к текущему решению. Все ограничения выполнены.
+xlsx.solver.status.infeasible	Поиск решения не смог найти допустимое решение.
+xlsx.solver.status.unbounded	Значения целевой ячейки не сходятся.
+xlsx.solver.status.iteration-limit	Достигнуто максимальное число итераций. Все ограничения выполнены, но решение может быть не оптимальным.
+xlsx.solver.status.stopped	Поиск решения остановлен по истечении времени. Все ограничения выполнены.
+xlsx.solver.status.not-linear	Условия линейности, требуемые этим решателем ЛП, не выполнены.
+xlsx.solver.status.missing-bounds	Эволюционный метод требует верхних и нижних границ для всех ячеек переменных.
+xlsx.solver.status.bad-model	Модель не удалось вычислить: одна из используемых ячеек не является числом.
+xlsx.solver.report.title	Отчет по результатам
+xlsx.solver.report.worksheet	Рабочий лист: {sheet}
+xlsx.solver.report.goal-value	Значение {value}
+xlsx.solver.report.objective-cell	Целевая ячейка ({goal})
+xlsx.solver.report.variable-cells	Изменяемые ячейки
+xlsx.solver.report.constraints	Ограничения
+xlsx.solver.report.cell	Ячейка
+xlsx.solver.report.name	Имя
+xlsx.solver.report.original	Исходное значение
+xlsx.solver.report.final	Результат
+xlsx.solver.report.integer	Целое
+xlsx.solver.report.cell-value	Значение ячейки
+xlsx.solver.report.formula	Формула
+xlsx.solver.report.status	Статус
+xlsx.solver.report.slack	Разница
+xlsx.solver.report.binding	Связанное
+xlsx.solver.report.not-binding	Не связанное
+xlsx.solver.report.continuous	Непрерывное
+xlsx.solver.report.reduced-cost	Приведенная стоимость
+xlsx.solver.report.objective-coefficient	Коэффициент целевой функции
+xlsx.solver.report.allowable-increase	Допустимое увеличение
+xlsx.solver.report.allowable-decrease	Допустимое уменьшение
+xlsx.solver.report.shadow-price	Теневая цена
+xlsx.solver.report.constraint-rhs	Правая часть ограничения
+xlsx.solver.report.value	Значение
+xlsx.solver.report.lower-limit	Нижний предел
+xlsx.solver.report.upper-limit	Верхний предел
+xlsx.solver.report.objective-result	Результат целевой функции
+xlsx.forecast-sheet	Лист прогноза…
+xlsx.forecast.title	Лист прогноза
+xlsx.forecast.field.timeline	Диапазон временной шкалы
+xlsx.forecast.field.values	Диапазон значений
+xlsx.forecast.field.end	Конец прогноза
+xlsx.forecast.field.confidence	Доверительный интервал
+xlsx.forecast.field.chart	Тип диаграммы
+xlsx.forecast.chart-line	График
+xlsx.forecast.chart-column	Гистограмма
+xlsx.forecast.field.statistics	Включить статистику прогноза
+xlsx.forecast.create	Создать
+xlsx.forecast.sheet-name	Прогноз
+xlsx.forecast.timeline	Временная шкала
+xlsx.forecast.values	Значения
+xlsx.forecast.forecast	Прогноз
+xlsx.forecast.lower	Нижняя граница доверительного интервала
+xlsx.forecast.upper	Верхняя граница доверительного интервала
+xlsx.forecast.statistics	Статистика прогноза
+xlsx.forecast.slope	Наклон
+xlsx.forecast.intercept	Пересечение
+xlsx.forecast.r-squared	R-квадрат
+xlsx.forecast.standard-error	Стандартная ошибка
+xlsx.forecast.confidence-level	Уровень надежности
+xlsx.forecast.message.sizes	Во временной шкале и в значениях разное количество ячеек.
+xlsx.forecast.message.not-numbers	Временная шкала и значения должны быть числами (датами) без пустых ячеек и текста.
+xlsx.forecast.message.end	Введите дату или число для конца прогноза.
+xlsx.forecast.message.done	Создан лист «{name}».
+xlsx.forecast.error.too-few	Нужно не меньше 3 точек данных.
+xlsx.forecast.error.not-ascending	Временная шкала должна идти по возрастанию.
+xlsx.forecast.error.irregular	Шаг временной шкалы непостоянен (нужны числа с равным шагом или даты в одно и то же число каждого месяца или года).
+xlsx.forecast.error.end-too-early	Конец прогноза должен быть позже последней точки данных.
+xlsx.forecast.error.confidence	Доверительный интервал должен быть больше 0 и меньше 100.
+xlsx.forecast.error.too-long	Прогноз слишком длинный (до 5000 точек).
+xlsx.forecast.field.start	Начало прогноза
+xlsx.forecast.field.seasonality	Сезонность
+xlsx.forecast.seasonality-auto	Определить автоматически
+xlsx.forecast.seasonality-manual	Задать вручную
+xlsx.forecast.field.data-completion	Заполнять пропущенные точки методом
+xlsx.forecast.completion-interpolate	Интерполяция
+xlsx.forecast.completion-zero	Нули
+xlsx.forecast.field.aggregation	Агрегировать повторы функцией
+xlsx.forecast.agg-average	Среднее
+xlsx.forecast.agg-count	Количество
+xlsx.forecast.agg-counta	Количество непустых
+xlsx.forecast.agg-max	Максимум
+xlsx.forecast.agg-median	Медиана
+xlsx.forecast.agg-min	Минимум
+xlsx.forecast.agg-sum	Сумма
+xlsx.forecast.message.start	Введите дату или число для начала прогноза.
+xlsx.forecast.error.seasonality	Введите целое число 0 или больше для сезонности.
+xlsx.forecast.error.start-after-end	Начало прогноза должно быть раньше конца прогноза.
+xlsx.forecast.error.start-too-late	Начало прогноза должно быть не позже последней точки данных.
+xlsx.forecast.error.start-too-early	Начало прогноза должно быть не раньше первой точки данных.
+xlsx.error-options	Параметры проверки ошибок…
+xlsx.error-options.title	Проверка ошибок
+xlsx.error-options.background	Включить фоновую проверку ошибок
+xlsx.error-options.number-as-text	Числа с текстовым форматом или с апострофом в начале
+xlsx.error-options.eval-error	Ячейки с формулами, которые возвращают ошибку
+xlsx.error-options.inconsistent-formula	Формулы, не согласованные с другими формулами области
+xlsx.error-options.two-digit-year	Ячейки с годами, записанными двумя цифрами
+xlsx.error-options.unlocked-formula	Незащищаемые ячейки с формулами
+xlsx.error-options.empty-cell-reference	Формулы, ссылающиеся на пустые ячейки
+xlsx.error-options.formula-range	Формулы, которые пропускают ячейки в области
+xlsx.error-options.calculated-column	Несогласованная формула вычисляемого столбца в таблицах
+xlsx.error-options.list-data-validation	Ячейки с недопустимыми данными в таблицах или списках
+xlsx.error-options.reset-ignored	Сбросить пропущенные ошибки
+xlsx.error.number-as-text	Число в этой ячейке имеет текстовый формат или начинается с апострофа.
+xlsx.error.eval-error	Формула в этой ячейке возвращает ошибку.
+xlsx.error.inconsistent-formula	Эта формула не согласована с соседними формулами.
+xlsx.error.two-digit-year	Эта ячейка содержит год, записанный двумя цифрами.
+xlsx.error.unlocked-formula	Эта ячейка содержит формулу и не защищена.
+xlsx.error.empty-cell-reference	Эта формула ссылается на пустую ячейку.
+xlsx.error.formula-range	Эта формула пропускает соседние ячейки.
+xlsx.error.calculated-column	Эта формула не согласована с другими формулами этого столбца.
+xlsx.error.list-data-validation	Значение в этой ячейке не соответствует ограничениям проверки данных.
+xlsx.error-restore-column	Восстановить формулу вычисляемого столбца
+xlsx.external.file-not-found	Книга «{name}» не найдена рядом с этой книгой.
+xlsx.export-without-macros	Экспорт без макросов…
+xlsx.ink	Рисование…
+xlsx.ink.title	Рисование
+xlsx.ink.pen	Ручка
+xlsx.ink.pencil	Карандаш
+xlsx.ink.highlighter	Маркер
+xlsx.ink.eraser	Ластик
+xlsx.ink.lasso	Выделение лассо
+xlsx.ink.select	Выделение
+xlsx.ink.off	Выкл.
+xlsx.ink.color	Цвет
+xlsx.ink.effects	Эффекты
+xlsx.ink.effect.rainbow	Радуга
+xlsx.ink.effect.galaxy	Галактика
+xlsx.ink.effect.lava	Лава
+xlsx.ink.effect.ocean	Океан
+xlsx.ink.effect.rose-gold	Розовое золото
+xlsx.ink.effect.gold	Золото
+xlsx.ink.effect.silver	Серебро
+xlsx.ink.effect.bronze	Бронза
+xlsx.ink.width	Толщина
+xlsx.ink.width-pt	{pt} пт
+xlsx.ink.mouse	Рисовать мышью (выкл.: только ручкой или касанием)
+xlsx.ink.to-shape	Рукописный ввод в фигуру
+xlsx.ink.name	Рукописный ввод {n}
+xlsx.ink.message.no-ink	Сначала выберите штрих рукописного ввода.
+xlsx.ink.message.not-recognized	Штрих не похож на линию, прямоугольник, эллипс или треугольник.
+xlsx.ink.message.converted	Рукописный ввод преобразован в фигуру.
+xlsx.insert-slicer	Срез…
+xlsx.slicer-insert.title	Вставка срезов
+xlsx.slicer-insert.select-table	Сначала выберите ячейку в таблице или сводной таблице.
+xlsx.slicer-insert.choose	Отметьте хотя бы одно поле.
+xlsx.slicer-insert.choose-fields	Поля, для которых создать срезы
+xlsx.slicer-insert.cache-prefix	Срез_
+xlsx.slicer-settings	Параметры среза…
+xlsx.slicer-settings.title	Параметры среза
+xlsx.slicer-settings.select	Сначала выберите срез.
+xlsx.slicer-settings.caption	Подпись заголовка
+xlsx.slicer-settings.show-caption	Показывать заголовок
+xlsx.slicer-settings.columns	Количество столбцов
+xlsx.slicer-settings.height	Высота кнопки
+xlsx.slicer-settings.connections	Подключения к отчетам: сводные таблицы, которые фильтрует срез
+xlsx.slicer-settings.bad-number	Столбцы: целое число от 1 до 20; высота: от 5 до 200 пт.
+xlsx.slicer-settings.connect-one	Подключите хотя бы одну сводную таблицу.
+xlsx.links-banner.text	Предупреждение системы безопасности: эта книга связана с книгами ({count}). Показаны значения, сохраненные в последний раз.
+xlsx.links-banner.update	Обновить значения
+xlsx.links-banner.edit	Изменить связи...
+xlsx.links-banner.close	Скрыть
+xlsx.links-banner.updated	Обновлены значения связей: {count}.
+xlsx.links-banner.partly	Обновлено связей: {count}. Не найдены файлы: {missing}
+xlsx.query-from-table	Из таблицы или диапазона…
+xlsx.query-from-sqlite	Из файла SQLite
+query.sqlite-tables	Выберите таблицу SQLite
+query.sqlite-no-tables	В файле SQLite нет таблиц для импорта
+xlsx.query-from-avro	Из файла Avro
+xlsx.query-from-arrow-ipc	Из файла Arrow IPC
+xlsx.query-from-json-lines	Из файла JSON Lines
+xlsx.query-from-parquet	Из файла Parquet
+xlsx.query-blank	Пустой запрос…
+xlsx.queries	Запросы и подключения
+query.no-data	Выберите ячейку с данными.
+query.default-name	Запрос
+query.step-failed	Ошибка на шаге {step}: {error}
+query.fill-in	Заполните «{field}».
+query.loaded	Результат запроса загружен.
+query.none	В этой книге нет запросов.
+query.summary	Источник: {source}   Шагов: {steps}
+query.edit	Изменить
+query.refresh	Обновить
+query.delete	Удалить
+query.deleted	Запрос {name} удален. Лист, в который он был загружен, сохранен.
+query.refresh-failed	Не удалось обновить {name}: {error}
+query.refreshed	Обновлен {name} (строк: {rows}).
+query.queries-title	Запросы и подключения
+query.editor-title	Редактор запросов
+query.close-and-load	Закрыть и загрузить
+query.cancel	Отмена
+query.advanced-editor	Расширенный редактор
+query.manage-parameters	Управление параметрами
+query.parameters-note	Чтобы использовать значение параметра, укажите его имя в фигурных скобках в тексте фильтра или замены.
+query.code-apply	Применить
+query.code-note	Измените код и нажмите «Применить», чтобы изменить шаги. Функции — те, которые записывают экраны шагов.
+query.code-error.syntax	Код не удалось прочитать: {detail}
+query.code-error.source	Источник не удалось прочитать: {detail}
+query.code-error.function	Эту функцию нельзя использовать: {detail}
+query.code-error.arguments	Не удалось прочитать аргументы {detail} (первым должно быть имя предыдущего шага).
+query.code-error.result	После «in» укажите имя последнего шага: {detail}
+query.code-error.merge	Объединение записывается двумя шагами: Table.NestedJoin и затем Table.ExpandTableColumn для его вложенного столбца (с именем объединяемого запроса и новыми именами Query.Column): {detail}
+query.code-error.at-line	Строка {line}: {message}
+query.code-applied	Код применен к шагам.
+query.code-source-failed	Не удалось загрузить исходные данные: {error}
+query.set-parameter	Задать
+query.applied-steps	Примененные шаги
+query.source	Источник
+query.source-blank	Пустой запрос
+query.ok	ОК
+query.hint	Выберите действие выше. Чтобы использовать столбцы, сначала выберите их по заголовкам.
+query.status	Столбцов: {columns}, строк: {rows}
+query.tab.home	Главная
+query.tab.transform	Преобразование
+query.tab.add	Добавить столбец
+query.tab.combine	Объединить
+query.op.promote	Использовать первую строку как заголовки
+query.op.demote	Использовать заголовки как первую строку
+query.op.change-type	Изменить тип
+query.op.change-type-locale	Изменить тип с учетом региональных параметров
+query.op.select-columns	Выбрать столбцы
+query.op.remove-columns	Удалить столбцы
+query.op.rename	Переименовать столбец
+query.op.reorder	Переупорядочить столбцы
+query.op.filter	Фильтровать строки
+query.op.keep-top	Оставить первые строки
+query.op.keep-bottom	Оставить последние строки
+query.op.remove-top	Удалить первые строки
+query.op.remove-bottom	Удалить последние строки
+query.op.remove-duplicates	Удалить дубликаты
+query.op.remove-blank-rows	Удалить пустые строки
+query.op.remove-errors	Удалить ошибки
+query.op.replace-errors	Заменить ошибки
+query.op.sort	Сортировка
+query.op.split	Разделить столбец
+query.op.merge-columns	Объединить столбцы
+query.op.replace	Заменить значения
+query.op.replace-null	Заменить пустые значения
+query.op.fill-down	Заполнить вниз
+query.op.fill-up	Заполнить вверх
+query.op.transpose	Транспонировать
+query.op.reverse	Обратный порядок строк
+query.op.trim	Удалить пробелы
+query.op.upper	ВЕРХНИЙ РЕГИСТР
+query.op.lower	нижний регистр
+query.op.pivot	Развернуть столбец
+query.op.unpivot	Свернуть столбцы
+query.op.unpivot-other	Свернуть остальные столбцы
+query.op.group-by	Группировать по
+query.op.merge	Объединить запросы
+query.op.append	Добавить запросы
+query.op.add-column	Настраиваемый столбец
+query.op.add-conditional	Условный столбец
+query.op.add-index	Столбец индекса
+query.op.filter-date	Фильтр по дате
+query.op.transform	Преобразование
+query.op.alternate-rows	Удалить чередующиеся строки
+query.op.keep-range	Оставить диапазон строк
+query.op.duplicate-column	Дублировать столбец
+query.op.filter-code	Фильтровать строки (в коде)
+query.op.split-code	Разделить столбец (в коде)
+query.op.missing-field	Шаг, обрабатывающий отсутствующие столбцы
+query.op.group-local	Группировать по (соседние строки)
+query.field.column	Столбец
+query.field.columns	Столбцы (через запятую)
+query.field.type	Тип
+query.field.culture	Региональные параметры
+query.field.from	Старые имена (через запятую)
+query.field.to	Новые имена (через запятую, в том же порядке)
+query.field.comparison	Условие
+query.field.value	Значение
+query.field.count	Число строк
+query.field.with	Заменить на
+query.field.order	Порядок
+query.field.column2	Второй столбец
+query.field.order2	Второй порядок
+query.field.by	Разделить по
+query.field.separator	Разделитель
+query.field.new-name	Имя нового столбца
+query.field.find	Значение для поиска
+query.field.whole	Сравнивать все содержимое ячейки
+query.field.attribute	Столбец с новыми именами
+query.field.values	Столбец значений
+query.field.aggregate	Агрегирование
+query.field.attribute-name	Имя столбца атрибутов
+query.field.value-name	Имя столбца значений
+query.field.name1	Имя агрегирования 1
+query.field.aggregate1	Агрегирование 1
+query.field.column1	Столбец агрегирования 1
+query.field.name2	Имя агрегирования 2 (необязательно)
+query.field.aggregate2	Агрегирование 2
+query.field.right	Запрос или таблица для объединения
+query.field.left-keys	Столбцы ключей этой таблицы
+query.field.right-keys	Столбцы ключей другой таблицы
+query.field.join	Тип объединения
+query.field.expand	Столбцы для развертывания
+query.field.other	Запрос или таблица для добавления
+query.field.formula	Формула (например, [Кол] * [Цена])
+query.field.output	Тогда
+query.field.comparison2	Второе условие
+query.field.value2	Второе значение
+query.field.output2	Второе тогда
+query.field.otherwise	Иначе
+query.field.start	Начало
+query.field.step	Шаг
+query.field.logic	Как объединить два условия
+query.field.when	Период
+query.field.unit	Единица
+query.field.function	Функция
+query.field.offset	Строк оставить сверху
+query.field.skip	Строк удалить (повторяется)
+query.field.take	Строк оставить (повторяется)
+query.field.first-row	Первая строка (1 — верхняя)
+query.field.parameter-name	Имя параметра
+query.field.parameter-value	Текущее значение
+query.parquet-pick-files	Выбрать все файлы Parquet для этого запроса
+query.parquet-file-count	Выбрано файлов Parquet: {count}
+query.parquet-columns	Выбор столбцов Parquet
+query.parquet-unsupported	Не поддерживается
+query.parquet-select-column	Выберите хотя бы один поддерживаемый столбец.
+query.type.any	Любой
+query.type.text	Текст
+query.type.whole	Целое число
+query.type.decimal	Десятичное число
+query.type.date	Дата
+query.type.datetime	Дата/время
+query.type.time	Время
+query.type.logical	Истина/ложь
+query.type.currency	Число с фиксированной десятичной точкой (валюта)
+query.type.percentage	Процент
+query.type.int32	Целое число (32-разрядное)
+query.type.datetimezone	Дата/время/часовой пояс
+query.type.duration	Длительность
+query.culture.invariant	По умолчанию
+query.culture.en-us	Английский (США)
+query.culture.ja-jp	Японский (Япония)
+query.culture.de-de	Немецкий (Германия)
+query.culture.fr-fr	Французский (Франция)
+query.cmp.equals	равно
+query.cmp.not-equals	не равно
+query.cmp.greater	больше
+query.cmp.greater-or-equal	больше или равно
+query.cmp.less	меньше
+query.cmp.less-or-equal	меньше или равно
+query.cmp.contains	содержит
+query.cmp.does-not-contain	не содержит
+query.cmp.begins-with	начинается с
+query.cmp.ends-with	заканчивается на
+query.cmp.is-null	пусто
+query.cmp.is-not-null	не пусто
+query.cmp.does-not-begin-with	не начинается с
+query.cmp.does-not-end-with	не заканчивается на
+query.logic.and	и
+query.logic.or	или
+query.when.previous	предыдущий
+query.when.current	текущий (этот)
+query.when.next	следующий
+query.when.year-to-date	с начала года
+query.unit.day	дн.
+query.unit.week	нед.
+query.unit.month	мес.
+query.unit.quarter	кв.
+query.unit.year	г.
+query.split.positions	Позиции (с 0, через запятую)
+query.fn.trim	Удалить пробелы
+query.fn.upper	Верхний регистр
+query.fn.lower	Нижний регистр
+query.fn.proper	Прописная буква в каждом слове
+query.fn.clean	Удалить управляющие символы
+query.fn.length	Длина
+query.fn.round	Округлить (значение: знаков)
+query.fn.round-up	Округлить вверх
+query.fn.round-down	Округлить вниз
+query.fn.abs	Абсолютное значение
+query.fn.sqrt	Квадратный корень
+query.fn.year	Год
+query.fn.month	Месяц
+query.fn.day	День
+query.fn.prefix	Добавить префикс (значение: текст)
+query.fn.suffix	Добавить суффикс (значение: текст)
+query.agg.sum	Сумма
+query.agg.average	Среднее
+query.agg.min	Минимум
+query.agg.max	Максимум
+query.agg.count	Число строк
+query.agg.distinct	Число уникальных
+query.agg.median	Медиана
+query.agg.first	Не агрегировать (первое значение)
+query.join.left	Левое внешнее
+query.join.right	Правое внешнее
+query.join.full	Полное внешнее
+query.join.inner	Внутреннее (только совпадающие строки)
+query.join.left-anti	Левое исключающее (строки только в первой)
+query.join.right-anti	Правое исключающее (строки только во второй)
+query.order.ascending	По возрастанию
+query.order.descending	По убыванию
+query.split.delimiter	Разделитель
+query.split.length	Количество символов
+cells.insert-title	Вставка
+cells.delete-title	Удаление
+cells.insert-menu	Вставить…
+cells.delete-menu	Удалить…
+xlsx.forecast.alpha	Альфа
+xlsx.forecast.beta	Бета
+xlsx.forecast.gamma	Гамма
+xlsx.forecast.mase	MASE
+xlsx.forecast.smape	SMAPE
+xlsx.forecast.mae	MAE
+xlsx.forecast.rmse	RMSE
+import-text.fixed-on	Фиксированная ширина: вкл.
+import-text.fixed-off	Фиксированная ширина: выкл.
+import-text.breaks	Позиции разрывов (символы от начала, через запятую; пусто — автоматически)
+import-text.to-this-sheet	Загрузить в: этот лист
+import-text.to-new-sheet	Загрузить в: новый лист
+xlsx.export-xls	Книга Excel 97–2003 (.xls, вся книга)
+xls.left-out	Сохранено. Старый формат (.xls) не может хранить следующее, поэтому это не сохранено: {items}
+xls.item.drawings	рисунков, диаграмм или фигур: {n}
+xls.item.other	примечаний, условных форматов, проверок или таблиц: {n}
+xls.item.formulas	формул, сохраненных как значения: {n}
+xls.item.cells	ячеек за пределами ограничений строк и столбцов: {n}
+xls.separator	; 
+xlsx.timeline.all-periods	Все периоды
+xlsx.timeline.level.years	Годы
+xlsx.timeline.level.quarters	Кварталы
+xlsx.timeline.level.months	Месяцы
+xlsx.timeline.level.days	Дни
+xlsx.timeline.year	{y}
+xlsx.timeline.quarter	К{n}
+xlsx.timeline.month	{n}
+xlsx.timeline.year-quarter	{y} К{n}
+xlsx.timeline.year-month	{y}/{n}
+xlsx.timeline.date	{y}/{m}/{d}
+xlsx.timeline.range	{a} - {b}
+xlsx.insert-timeline	Временная шкала…
+xlsx.timeline-insert.title	Вставка временных шкал
+xlsx.timeline-insert.select-pivot	Сначала выберите ячейку в сводной таблице или таблице.
+xlsx.timeline-insert.choose	Отметьте хотя бы одно поле.
+xlsx.timeline-insert.choose-fields	Поля, для которых создать временные шкалы
+xlsx.timeline-insert.cache-prefix	Временная шкала_
+xlsx.pivot-insert-timeline	Вставить временную шкалу…
+xlsx.get-data	Получить данные
+xlsx.insert-cell-checkbox	Флажок
+xlsx.insert-control	Вставить элемент управления формы
+xlsx.insert-control.button	Кнопка
+xlsx.insert-control.checkbox	Флажок
+xlsx.insert-control.radio	Переключатель
+xlsx.insert-control.dropdown	Поле со списком
+xlsx.insert-control.list	Список
+xlsx.insert-control.spin	Счетчик
+xlsx.insert-control.scroll	Полоса прокрутки
+xlsx.insert-control.groupbox	Группа
+xlsx.insert-control.label	Надпись
+xlsx.control-properties	Формат элемента управления…
+xlsx.control-properties.title	Формат элемента управления
+xlsx.control-properties.select	Сначала выберите элемент управления формы.
+xlsx.control-properties.text	Текст надписи
+xlsx.control-properties.link	Связь с ячейкой
+xlsx.control-properties.range	Входной диапазон
+xlsx.control-properties.min	Минимальное значение
+xlsx.control-properties.max	Максимальное значение
+xlsx.control-properties.step	Шаг изменения
+xlsx.control-properties.page	Изменение страницы
+xlsx.control-properties.three-d	Объемная тень
+xlsx.control-properties.font	Гарнитура шрифта
+xlsx.control-properties.font-size	Размер шрифта
+xlsx.control-properties.text-color	Цвет текста
+xlsx.design-mode	Режим конструктора
+xlsx.design-mode.enabled	Режим конструктора: вкл.
+xlsx.design-mode.disabled	Режим конструктора: выкл.
+xlsx.view-code	Просмотр кода
+xlsx.view-code.no-code	С этим листом не связан код макроса VBA.
+xlsx.view-code.control-info	Элемент управления: {name} ({kind})
+xlsx.new-table-style	Новый стиль таблицы…
+xlsx.new-table-style.title	Новый стиль таблицы
+xlsx.new-table-style.select-table	Сначала выберите ячейку в таблице.
+xlsx.new-table-style.name	Имя стиля таблицы
+xlsx.xml-source	Источник XML…
+xlsx.xml-source.title	Источник XML
+xlsx.xml-source.maps-in-workbook	Сопоставления XML в этой книге
+xlsx.xml-source.no-maps	В этой книге нет сопоставлений XML.
+xlsx.xml-map-properties	Свойства сопоставления XML…
+xlsx.xml-map-properties.title	Свойства сопоставления XML
+xlsx.xml-map-properties.name	Имя
+xlsx.xml-map-properties.name-required	Введите имя.
+xlsx.xml-map-properties.root-element	Корневой элемент
+xlsx.xml-map-properties.schema	Схема
+xlsx.xml-map-properties.validate	Проверять данные по схеме при экспорте
+xlsx.xml-map-properties.overwrite	Перезаписывать существующие данные новыми
+xlsx.3d-model	Трехмерная модель…
+xlsx.chart-ex.totals	Задать как итог (водопад)
+xlsx.chart-ex.bins	Интервалы (гистограмма)
+xlsx.chart-ex.bin-width	Ширина интервала
+xlsx.chart-ex.bin-count	Число интервалов
+xlsx.chart-ex.underflow	Интервал для значений (не более)
+xlsx.chart-ex.overflow	Интервал для значений (более)
+xlsx.chart-ex.closed-right	Включать правую границу каждого интервала
+xlsx.chart-ex.apply	Применить интервалы
+xlsx.chart-ex.bins-hint	Оставьте ширину и число пустыми для автоматических интервалов.
+xlsx.chart-ex.box-whisker	Параметры «ящика с усами»
+xlsx.chart-ex.box-mean-marker	Показывать маркеры среднего
+xlsx.chart-ex.box-mean-line	Показывать линии среднего
+xlsx.chart-ex.box-outliers	Показывать выбросы
+xlsx.chart-ex.box-inclusive	Включать медиану в квартили
+xlsx.chart-ex.treemap	Параметры древовидной диаграммы
+xlsx.chart-ex.treemap-overlapping	Подписи родителей с перекрытием
+xlsx.chart-ex.funnel	Параметры воронки
+xlsx.chart-ex.pareto	Параметры Парето
+xlsx.chart-ex.gap-width	Ширина зазора
+xlsx.chart-ex.apply-gap	Применить ширину зазора
+xlsx.image.curl-missing	Не найден curl.
+xlsx.paste-picture	Рисунок
+xlsx.paste-linked-picture	Связанный рисунок
+xlsx.camera-tool	Камера
+xlsx.pasted-linked-picture	Вставлен связанный рисунок
+xlsx.pasted-picture	Вставлен рисунок
+xlsx.external.change-source	Изменить источник…
+xlsx.external.source-changed	Источник связи изменен на «{name}».
+xlsx.external.add-link	Добавить связь с внешней книгой…
+xlsx.external.link-added	Добавлена связь с «{name}».
+xlsx.fill-menu	Заполнить
+xlsx.fill-up	Заполнить вверх
+xlsx.fill-left	Заполнить влево
+xlsx.clear-menu	Очистить
+xlsx.clear-formats	Очистить форматы
+xlsx.clear-contents	Очистить содержимое
+xlsx.clear-hyperlinks	Очистить гиперссылки
+xlsx.comma-style	Финансовый с разделителем
+xlsx.reapply-filter	Повторить
+xlsx.sparkline-points	Показывать точки
+xlsx.sparkline-high-point	Высшая точка
+xlsx.sparkline-low-point	Низшая точка
+xlsx.sparkline-negative-points	Отрицательные точки
+xlsx.sparkline-first-point	Первая точка
+xlsx.sparkline-last-point	Последняя точка
+xlsx.sparkline-markers	Маркеры
+xlsx.previous-comment	Предыдущее примечание
+xlsx.next-comment	Следующее примечание
+xlsx.show-all-notes	Показать все примечания
+xlsx.page-orientation	Ориентация
+xlsx.orientation-portrait	Книжная
+xlsx.orientation-landscape	Альбомная
+xlsx.paper-size	Размер бумаги
+page.paper-letter	Letter (8,5 x 11 дюйма)
+xlsx.print-titles	Печатать заголовки…
+xlsx.print-titles-dialog	Параметры страницы (печатать заголовки)…
+xlsx.print-titles-set-rows	Задать выделенные строки как сквозные
+xlsx.print-titles-clear	Очистить сквозные строки
+xlsx.insert-function	Вставить функцию
+xlsx.recent-functions	Использовались недавно
+xlsx.financial-functions	Финансовые
+xlsx.text-functions	Текстовые
+xlsx.lookup-functions	Просмотр и ссылки
+xlsx.math-functions	Математические
+xlsx.other-functions	Другие функции
+xlsx.use-in-formula	Использовать в формуле
+xlsx.use-in-formula-paste	Вставить имена…
+xlsx.create-from-selection	Создать из выделенного фрагмента…
+xlsx.create-names-top-row	В верхней строке
+xlsx.create-names-left-col	В левом столбце
+xlsx.create-names-both	В верхней строке и левом столбце
+xlsx.fn.sum	SUM (Сумма)
+xlsx.fn.average	AVERAGE (Среднее)
+xlsx.fn.if	IF (Условие)
+xlsx.fn.count	COUNT (Количество чисел)
+xlsx.fn.max	MAX (Максимум)
+xlsx.fn.min	MIN (Минимум)
+xlsx.fn.vlookup	VLOOKUP (Вертикальный просмотр)
+xlsx.fn.xlookup	XLOOKUP (Просмотр в массиве)
+xlsx.fn.pmt	PMT (Платеж)
+xlsx.fn.fv	FV (Будущая стоимость)
+xlsx.fn.pv	PV (Приведенная стоимость)
+xlsx.fn.npv	NPV (Чистая приведенная стоимость)
+xlsx.fn.irr	IRR (Внутренняя норма доходности)
+xlsx.fn.rate	RATE (Процентная ставка)
+xlsx.fn.nper	NPER (Число периодов)
+xlsx.fn.concat	CONCAT (Объединить)
+xlsx.fn.text	TEXT (Форматировать текст)
+xlsx.fn.left	LEFT (Левые символы)
+xlsx.fn.right	RIGHT (Правые символы)
+xlsx.fn.mid	MID (Символы из середины)
+xlsx.fn.len	LEN (Количество символов)
+xlsx.fn.trim	TRIM (Удалить пробелы)
+xlsx.fn.substitute	SUBSTITUTE (Замена текста)
+xlsx.fn.hlookup	HLOOKUP (Горизонтальный просмотр)
+xlsx.fn.index	INDEX (Значение по индексу)
+xlsx.fn.match	MATCH (Позиция)
+xlsx.fn.xmatch	XMATCH (Поиск в массиве)
+xlsx.fn.filter	FILTER (Фильтровать массив)
+xlsx.fn.unique	UNIQUE (Уникальные значения)
+xlsx.fn.sort	SORT (Сортировать массив)
+xlsx.fn.sumif	SUMIF (Условная сумма)
+xlsx.fn.sumifs	SUMIFS (Сумма по нескольким условиям)
+xlsx.fn.round	ROUND (Округление)
+xlsx.fn.roundup	ROUNDUP (Округление вверх)
+xlsx.fn.rounddown	ROUNDDOWN (Округление вниз)
+xlsx.fn.abs	ABS (Абсолютное значение)
+xlsx.fn.product	PRODUCT (Произведение)
+xlsx.fn.mod	MOD (Остаток от деления)
+xlsx.fn.today	TODAY (Текущая дата)
+xlsx.fn.now	NOW (Текущая дата и время)
+xlsx.fn.date	DATE (Дата)
+xlsx.fn.year	YEAR (Год)
+xlsx.fn.month	MONTH (Месяц)
+xlsx.fn.day	DAY (День)
+xlsx.fn.weekday	WEEKDAY (День недели)
+xlsx.fn.edate	EDATE (Через месяцев)
+xlsx.fn.eomonth	EOMONTH (Конец месяца)
+xlsx.fn.networkdays	NETWORKDAYS (Рабочие дни)
+xlsx.fn.datedif	DATEDIF (Интервал)
+xlsx.fn.countif	COUNTIF (Условный подсчет)
+xlsx.fn.countifs	COUNTIFS (Подсчет по нескольким условиям)
+xlsx.fn.averageif	AVERAGEIF (Условное среднее)
+xlsx.fn.median	MEDIAN (Медиана)
+xlsx.fn.stdev-s	STDEV.S (Выборочное стандартное отклонение)
+xlsx.fn.isblank	ISBLANK (Пусто ли)
+xlsx.fn.iserror	ISERROR (Ошибка ли)
+xlsx.theme-fonts	Шрифты темы
+xlsx.theme-fonts.customize	Настроить шрифты…
+xlsx.theme-font.office	Office (Calibri / Yu Gothic)
+xlsx.theme-font.aptos	Aptos (Aptos / BIZ UDPGothic)
+xlsx.theme-font.arial	Arial
+xlsx.theme-font.century-gothic	Century Gothic
+xlsx.theme-font.meiryo	Meiryo
+xlsx.theme-font.yu-gothic	Yu Gothic
+xlsx.theme-fonts-applied	Шрифты темы обновлены
+xlsx.theme-effects	Эффекты темы
+xlsx.theme-effects.office	Office
+xlsx.theme-effects.subtle	Тонкие
+xlsx.theme-effects.moderate	Умеренные
+xlsx.theme-effects.intense	Яркие
+xlsx.theme-effect.office	Office
+xlsx.theme-effect.subtle	Тонкие
+xlsx.theme-effect.moderate	Умеренные
+xlsx.theme-effect.intense	Яркие
+xlsx.theme-effect-applied	Эффект темы изменен на {name}
+xlsx.pivot-change-data-source	Изменить источник данных…
+xlsx.pivot-source-range	Таблица/диапазон
+xlsx.pivot-source-changed	Источник данных сводной таблицы изменен
+xlsx.pivot-drill-buttons	Кнопки +/-
+xlsx.pivot-drill-buttons-shown	Кнопки +/- сводной таблицы показаны
+xlsx.pivot-drill-buttons-hidden	Кнопки +/- сводной таблицы скрыты
+xlsx.recommended-charts	Рекомендуемые диаграммы
+xlsx.recommended-chart-inserted	Вставлена рекомендуемая диаграмма
+xlsx.thesaurus	Тезаурус
+xlsx.thesaurus.select-word	Выберите ячейку, содержащую слово
+xlsx.thesaurus.lookup	Поиск синонимов для «{word}»
+xlsx.chart-quick-layout	Экспресс-макет
+xlsx.chart-quick-layout-1	Макет 1
+xlsx.chart-quick-layout-2	Макет 2
+xlsx.chart-quick-layout-3	Макет 3
+xlsx.chart-quick-layout-4	Макет 4
+xlsx.chart-quick-layout-5	Макет 5
+xlsx.chart-quick-layout-6	Макет 6
+xlsx.chart-quick-layout-7	Макет 7
+xlsx.chart-quick-layout-8	Макет 8
+xlsx.chart-quick-layout-9	Макет 9
+xlsx.chart-quick-layout-10	Макет 10
+xlsx.picture.compress	Сжать рисунки
+xlsx.picture.compress.print	Печать (220 ppi)
+xlsx.picture.compress.web	Веб (150 ppi)
+xlsx.picture.compress.email	Эл. почта (96 ppi)
+xlsx.picture.compress.delete-crop	Удалить обрезанные области и сжать
+_xlsx.row-height	Высота строки…
+_xlsx.row-height-pt	Высота строки
+_xlsx.column-width	Ширина столбца…
+_xlsx.column-width-chars	Ширина столбца (символов)
+_xlsx.presets	Заготовки
+_xlsx.apply	Применить
+_xlsx.applied	Применено
+_xlsx.enter-a-valid-number	Введите допустимое число
+_xlsx.banded-rows-enabled	Чередование строк включено
+_xlsx.banded-rows-disabled	Чередование строк выключено
+_xlsx.banded-columns-enabled	Чередование столбцов включено
+_xlsx.banded-columns-disabled	Чередование столбцов выключено
+_xlsx.pivot-layout-updated	Макет отчета обновлен
+_xlsx.pivot-compact-layout	Показать в сжатой форме
+_xlsx.pivot-outline-layout	Показать в виде структуры
+_xlsx.pivot-tabular-layout	Показать в табличной форме
+_xlsx.table-resize	Изменить размер таблицы…
+_xlsx.table-resized	Размер таблицы изменен
+xlsx.pivot-clear	Очистить
+xlsx.pivot-clear-all	Очистить все
+xlsx.pivot-clear-filters	Очистить фильтры
+xlsx.pivot-select	Выделить
+xlsx.pivot-select-entire-table	Целую сводную таблицу
+xlsx.pivot-select-values	Значения
+xlsx.pivot-select-labels	Подписи
+xlsx.pivot-blank-rows	Пустые строки
+xlsx.pivot-insert-blank-line	Вставить пустую строку после каждого элемента
+xlsx.pivot-remove-blank-line	Удалить пустую строку после каждого элемента
+xlsx.pivot-move	Переместить сводную таблицу…
+xlsx.pivot-cleared	Сводная таблица очищена
+xlsx.pivot-filters-cleared	Фильтры сводной таблицы очищены
+xlsx.recommended-pivots	Рекомендуемые сводные таблицы
+xlsx.recommended-pivot-inserted	Вставлена рекомендуемая сводная таблица
+xlsx.pivot-styles	Стили сводной таблицы
+xlsx.pivot-style-applied	Стиль сводной таблицы применен
+xlsx.pivot-style.none	(Нет)
+xlsx.recommended-pivot-tables	Рекомендуемые сводные таблицы
+xlsx.pivot-row-headers	Заголовки строк
+xlsx.pivot-col-headers	Заголовки столбцов
+_xlsx.pivot-fields-cleared	Поля сводной таблицы очищены
+_xlsx.pivot-table-selected	Сводная таблица выделена
+_xlsx.pivot-table-moved	Сводная таблица перемещена
+_xlsx.blank-rows-inserted	Пустая строка вставлена после каждого элемента
+_xlsx.blank-rows-removed	Пустая строка удалена после каждого элемента
+_xlsx.row-headers-enabled	Заголовки строк включены
+_xlsx.row-headers-disabled	Заголовки строк выключены
+_xlsx.col-headers-enabled	Заголовки столбцов включены
+_xlsx.col-headers-disabled	Заголовки столбцов выключены
+_xlsx.pivot-style-applied	Применен стиль сводной таблицы «{style}»
+_xlsx.cannot-use-on-multiple-selections	Эту команду нельзя использовать для нескольких выделений
+xlsx.match-entire-cell	Сравнивать все содержимое ячейки
+xlsx.find-all	Найти все
+_xlsx.find-matches-count	Найдено ячеек: {n}
+xlsx.find-results	Результаты поиска
+xlsx.comment-new	Новое примечание
+xlsx.comment-reply	Ответить на примечание…
+xlsx.table-insert-row-above	Вставить строки таблицы выше
+xlsx.table-insert-row-below	Вставить строки таблицы ниже
+xlsx.table-insert-col-left	Вставить столбцы таблицы слева
+xlsx.table-insert-col-right	Вставить столбцы таблицы справа
+xlsx.table-delete-row	Удалить строки таблицы
+xlsx.table-delete-col	Удалить столбцы таблицы
+_xlsx.cf-top	Первые
+_xlsx.cf-bottom	Последние
+_xlsx.cf-items	элементов
+_xlsx.cf-percent	% выделенного диапазона
+_xlsx.repeat-item-labels	Повторять подписи элементов
+xlsx.slicer-settings.name	Имя
+xlsx.slicer-settings.name-in-use	Это имя уже используется.
+xlsx.slicer-settings.style	Стиль
+_xlsx.auto-fill	Автозаполнение
+xlsx.sparkline-show-axis	Показывать ось
+xlsx.sparkline-right-to-left	Строить данные справа налево
+xlsx.sparkline-min-individual	Минимум: автоматически для каждого спарклайна
+xlsx.sparkline-min-group	Минимум: одинаково для всех спарклайнов
+xlsx.sparkline-min-custom	Минимум: пользовательское значение…
+xlsx.sparkline-max-individual	Максимум: автоматически для каждого спарклайна
+xlsx.sparkline-max-group	Максимум: одинаково для всех спарклайнов
+xlsx.sparkline-max-custom	Максимум: пользовательское значение…
+_xlsx.vertical-axis-min	Минимум вертикальной оси
+_xlsx.vertical-axis-max	Максимум вертикальной оси
+_xlsx.automatic-for-each	Автоматически
+_xlsx.same-for-all	Одинаково для всех
+_xlsx.custom-value	Пользовательское
+xlsx.sparkline-marker-colors	Цвет маркера
+xlsx.sparkline-weight	Толщина
+xlsx.sparkline-empty-cells	Пустые ячейки
+xlsx.find-and-select	Найти и выделить
+xlsx.select-formulas	Формулы
+xlsx.select-notes	Примечания
+xlsx.select-conditional-formats	Условное форматирование
+xlsx.select-constants	Константы
+xlsx.select-data-validation	Проверка данных
+xlsx.select-objects	Выделить объекты
+xlsx.format-as-table	Форматировать как таблицу
+xlsx.format-as-table.light-1	Светлый 1
+xlsx.format-as-table.light-9	Светлый 9
+xlsx.format-as-table.medium-2	Средний 2
+xlsx.format-as-table.medium-4	Средний 4
+xlsx.format-as-table.medium-9	Средний 9
+xlsx.format-as-table.dark-1	Темный 1
+xlsx.format-as-table.dark-2	Темный 2
+xlsx.scale-to-fit	Масштаб по размеру
+xlsx.scale-width-auto	Ширина: автоматически
+xlsx.scale-width-1	Ширина: 1 стр.
+xlsx.scale-width-2	Ширина: 2 стр.
+xlsx.scale-height-auto	Высота: автоматически
+xlsx.scale-height-1	Высота: 1 стр.
+xlsx.scale-height-2	Высота: 2 стр.
+xlsx.print-scale-100	Масштаб: 100%
+xlsx.print-scale-80	Масштаб: 80%
+xlsx.scale-50	Масштаб: 50%
+xlsx.timeline.show-header	Заголовок
+xlsx.timeline.show-selection-label	Подпись выделения
+xlsx.timeline.show-time-level	Уровень времени
+xlsx.timeline.show-scroll-bar	Полоса прокрутки
+xlsx.table-select	Выделить
+xlsx.table-select-all	Вся таблица
+xlsx.table-select-data	Данные таблицы
+xlsx.table-select-col	Столбец таблицы
+xlsx.table-select-col-data	Данные столбца таблицы
+xlsx.table-select-row	Строка таблицы
+_xlsx.table-selected	Таблица выделена
+xlsx.report-connections	Подключения отчетов
+xlsx.names.scope	Область
+xlsx.names.scope.workbook	Книга
+xlsx.names.scope.sheet	Текущий лист
+xlsx.move-sheet-first	Переместить в начало
+xlsx.move-sheet-last	Переместить в конец
+xlsx.move-copy-sheet	Переместить или скопировать
+xlsx.sheet-transfer.title	Перемещение или копирование листа
+xlsx.sheet-transfer.book	В книгу
+xlsx.sheet-transfer.before	Перед листом
+xlsx.sheet-transfer.to-end	(переместить в конец)
+xlsx.sheet-transfer.copy	Создать копию
+xlsx.sheet-transfer.this-book	{name} (эта книга)
+xlsx.sheet-transfer.closed	Целевая книга была закрыта.
+xlsx.sheet-transfer.last-sheet	В книге должен остаться хотя бы один лист, поэтому этот лист нельзя переместить в другую книгу. Создайте копию или сначала добавьте лист.
+xlsx.sheet-transfer.failed	Не удалось переместить или скопировать лист.
+xlsx.unhide-all-sheets	Отобразить все листы
+xlsx.status-bar-summary	Сводка в строке состояния
+xlsx.status-summary-average	Среднее
+xlsx.status-summary-count	Количество
+xlsx.status-summary-num-count	Количество чисел
+xlsx.status-summary-min	Минимум
+xlsx.status-summary-max	Максимум
+xlsx.status-summary-sum	Сумма
+xlsx.cf.preset-red	Светло-красная заливка и темно-красный текст
+xlsx.cf.preset-yellow	Желтая заливка и темно-желтый текст
+xlsx.cf.preset-green	Зеленая заливка и темно-зеленый текст
+xlsx.cf.preset-red-text	Красный текст
+xlsx.cf.filter-sheet	Этот лист
+xlsx.cf.filter-selection	Текущее выделение
+xlsx.validation.apply-same	Применить эти изменения ко всем другим ячейкам с такими же параметрами
+xlsx.validation.select-same	Выделить ячейки с такой же проверкой
+xlsx.validation.select-all	Выделить все ячейки с проверкой
+xlsx.validation.next-invalid	Следующие неверные данные
+xlsx.formula-auditing	Зависимости формул
+xlsx.filter-by-selected-icon	Фильтровать по значку выбранной ячейки
+xlsx.sort-by-selected-color	Поставить цвет выбранной ячейки сверху
+xlsx.sort-by-selected-font-color	Поставить цвет шрифта выбранной ячейки сверху
+xlsx.sort-by-selected-icon	Поставить значок выбранной ячейки сверху
+xlsx.sort-copy-level	Копировать уровень
+xlsx.sort-icon-key	Значок условного форматирования: {set} ({id})
+xlsx.find-prev	Найти предыдущее
+xlsx.find-within-workbook	Искать в книге
+xlsx.find-by-columns	Искать по столбцам
+xlsx.find-include-comments	Учитывать примечания
+xlsx.link-display-text	Текст для отображения
+xlsx.link-tooltip	Подсказка
+xlsx.link-places-in-workbook	Место в этом документе
+xlsx.select-blanks	Пустые ячейки
+xlsx.select-visible-cells	Видимые ячейки
+xlsx.select-current-region	Текущая область
+xlsx.cell-select-special	Выделение группы ячеек
+xlsx.use-selected-cell	Использовать выделенную ячейку
+xlsx.subtotal-select-all	Выбрать все
+xlsx.subtotal-unselect-all	Снять все
+xlsx.subtotal-use-selection	Использовать выделение
+xlsx.data-tools	Работа с данными
+xlsx.what-if-analysis	Анализ «что если»
+xlsx.consolidate-add-selection	Добавить выделенное
+xlsx.consolidate-clear-all	Очистить все
+xlsx.scenario-duplicate	Создать копию
+xlsx.solver.reset-all	Сбросить все
+xlsx.pivot.sum-of	Сумма: {name}
+xlsx.pivot.count-of	Количество: {name}
+xlsx.size.preset-default-row	18,75 пт (по умолчанию)
+xlsx.size.preset-chars	{n} символов
+xlsx.size.preset-default-column	8,43 символа (по умолчанию)
+_xlsx.data-validation	Проверка данных
+_xlsx.clear-all	Очистить все
+_xlsx.remove-duplicates	Удалить дубликаты
+xlsx.shape-panel.fill-color	Цвет заливки
+xlsx.shape-panel.outline-color	Цвет контура
+xlsx.shape-panel.outline-width	Толщина контура
+xlsx.shape-panel.text-size	Размер текста
+xlsx.shape-panel.title	Формат фигуры
+xlsx.paste-options-button	Параметры вставки
+xlsx.qa.button	Быстрый анализ
+xlsx.qa.formatting	Форматирование
+xlsx.qa.charts	Диаграммы
+xlsx.qa.totals	Итоги
+xlsx.qa.tables	Таблицы
+xlsx.qa.sparklines	Спарклайны
+xlsx.fndesc.sum	Складывает числа
+xlsx.fndesc.average	Находит среднее значение чисел
+xlsx.fndesc.count	Считает ячейки с числами
+xlsx.fndesc.counta	Считает непустые ячейки
+xlsx.fndesc.max	Находит наибольшее число
+xlsx.fndesc.min	Находит наименьшее число
+xlsx.fndesc.ibis.fieldmatch	Сравнивает два значения как дату, адрес, пол, имя, чтения кана, имя с чтениями (name-with-kana), телефон, почтовый индекс (postal), эл. почту, японский корпоративный номер (corporate-number), японский личный номер (mynumber), номер водительского удостоверения (drivers-license) или номер японского паспорта либо двухстрочную MRZ (passport-jp). Возвращает 2 при нормализованном совпадении, 1 при возможном совпадении, 0 при несовпадении или #Н/Д, если сравнение недоступно. Для адресов и имен четвертый аргумент может задавать дополнительные символы-шаблоны.
+xlsx.fndesc.ibis.recordmatch	Объединяет оценки совпадения полей. Одиночный диапазон возвращает один результат на строку. Возвращает 0, если какое-либо поле не совпадает, 2, если все совпадают, 1, если нужна проверка, или #Н/Д, если ни одно поле нельзя сравнить.
+xlsx.fndesc.if	Возвращает одно значение или другое, в зависимости от выполнения условия
+xlsx.fndesc.iferror	Возвращает другое значение, только если формула завершается ошибкой
+xlsx.fndesc.ifs	По очереди проверяет несколько условий и возвращает значение первого выполненного
+xlsx.fndesc.and	Проверяет, что выполняются все условия
+xlsx.fndesc.or	Проверяет, что выполняется хотя бы одно условие
+xlsx.fndesc.not	Меняет ИСТИНА на ЛОЖЬ и ЛОЖЬ на ИСТИНА
+xlsx.fndesc.vlookup	Ищет значение в левом столбце таблицы и возвращает значение из другого столбца этой строки
+xlsx.fndesc.xlookup	Ищет значение в диапазоне и возвращает совпадающее значение из другого диапазона
+xlsx.fndesc.hlookup	Ищет значение в верхней строке таблицы и возвращает значение из другой строки этого столбца
+xlsx.fndesc.index	Возвращает значение в заданной строке и столбце диапазона
+xlsx.fndesc.match	Возвращает положение значения в диапазоне
+xlsx.fndesc.countif	Считает ячейки, которые удовлетворяют условию
+xlsx.fndesc.sumif	Суммирует только ячейки, которые удовлетворяют условию
+xlsx.fndesc.averageif	Находит среднее только для ячеек, которые удовлетворяют условию
+xlsx.fndesc.countifs	Считает ячейки, которые удовлетворяют всем нескольким условиям
+xlsx.fndesc.sumifs	Суммирует только ячейки, которые удовлетворяют всем нескольким условиям
+xlsx.fndesc.round	Округляет число до заданного количества знаков
+xlsx.fndesc.roundup	Округляет число вверх до заданного количества знаков
+xlsx.fndesc.rounddown	Округляет число вниз до заданного количества знаков
+xlsx.fndesc.int	Отбрасывает дробную часть, оставляя целое число
+xlsx.fndesc.abs	Возвращает абсолютную величину числа без знака
+xlsx.fndesc.mod	Возвращает остаток от деления
+xlsx.fndesc.power	Возводит число в степень
+xlsx.fndesc.sqrt	Возвращает квадратный корень числа
+xlsx.fndesc.concat	Объединяет текст нескольких строк или диапазонов
+xlsx.fndesc.textjoin	Объединяет несколько фрагментов текста с разделителем между ними
+xlsx.fndesc.left	Берет заданное количество символов с начала текста
+xlsx.fndesc.right	Берет заданное количество символов с конца текста
+xlsx.fndesc.mid	Берет заданное количество символов из середины текста
+xlsx.fndesc.len	Возвращает длину текста
+xlsx.fndesc.trim	Удаляет лишние пробелы из текста
+xlsx.fndesc.upper	Переводит буквы в прописные
+xlsx.fndesc.lower	Переводит буквы в строчные
+xlsx.fndesc.text	Преобразует число в текст в заданном числовом формате
+xlsx.fndesc.value	Преобразует текст, похожий на число, в число
+xlsx.fndesc.today	Возвращает сегодняшнюю дату
+xlsx.fndesc.now	Возвращает текущие дату и время
+xlsx.fndesc.date	Создает дату из года, месяца и дня
+xlsx.fndesc.year	Выделяет год из даты
+xlsx.fndesc.month	Выделяет месяц из даты
+xlsx.fndesc.day	Выделяет день из даты
+xlsx.fndesc.filter	Выбирает только строки, которые удовлетворяют условию
+xlsx.fndesc.sort	Возвращает отсортированный диапазон
+xlsx.fndesc.unique	Возвращает список значений без повторов
+xlsx.function.title	Вставка функции
+xlsx.function.search	Поиск по имени или по тому, что нужно сделать
+xlsx.function.pick	Выберите функцию
+xlsx.function.argument	Аргумент {n}
+xlsx.function.optional	 (необязательный)
+xlsx.function.add-argument	Добавить аргумент
+xlsx.function.result	Результат: {value}
+xlsx.function.ok	ОК
+xlsx.word-count.selection	Выделенный фрагмент
+xlsx.word-count.sheet	Весь лист
+xlsx.word-count.cells	Ячейки с данными
+xlsx.page-break-preview-page	Страница {page}
+_xlsx.headings	Показывать заголовки
+xlsx.delete-menu	Удалить строки, столбцы, ячейки
+xlsx.sheet-menu	Лист
+xlsx.view-mode	Режим просмотра
+xlsx.insert-cells-menu	Вставить ячейки
+xlsx.notes-comments-menu	Примечания/комментарии
+xlsx.recommended-charts.empty	В выделении нет числовых данных; вставляется диаграмма с примерными данными.
+
+xlsx.range-field.pick	Выберите диапазон на листе
+chart.ui.add	Добавить
+chart.ui.axes-legend	Оси и легенда
+chart.ui.overall	Общие
+chart.ui.horizontal-axis	Горизонтальная
+chart.ui.left-axis	Левая ось
+chart.ui.right-axis	Правая ось
+chart.ui.edit-axis	Изменить ось
+chart.ui.data	Данные
+chart.ui.display	Отображение
+chart.ui.analysis	Анализ
+chart.ui.name	Имя ряда
+chart.ui.categories	Диапазон категорий
+chart.ui.values	Диапазон значений
+chart.ui.use-axis	Ось
+chart.ui.marker-size	Размер маркера
+chart.ui.order	Порядок
+chart.ui.period	Период
+chart.ui.error-value	Значение
+chart.ui.edit-series	Изменить ряд
+chart.ui.invalid-series	Введите допустимые диапазоны листа, толщину линии и размер маркера.
+chart.ui.edit	Изменить
+chart.ui.ok	ОК
+chart.ui.type	Тип диаграммы
+chart.ui.smooth	Сглаженная линия
+chart.ui.kind-settings	Параметры для типа диаграммы
+chart.ui.visible-data	Отображаемые данные
+chart.ui.template-placement	Шаблоны и размещение
+chart.ui.horizontal-categories	Горизонтальные категории
+chart.ui.combination	Комбинация
+chart.ui.left-short	Л
+chart.ui.right-short	П
+chart.ui.type-unsupported	Поэлементное преобразование не поддерживается
+chart.ui.type-family	Другой тип диаграмм
+chart.ui.type-three-d	Измените типы 3-D для всей диаграммы
+chart.ui.type-round-mixed	Круговую и кольцевую диаграммы нельзя объединять
+chart.ui.type-orientation	Другое направление оси
+chart.ui.analysis-unsupported	Линии тренда и планки погрешностей недоступны для этого типа диаграммы.
+chart.ui.error-direction	Направление погрешности
+chart.ui.left-value-axis	Левая вертикальная ось
+chart.ui.right-value-axis	Правая вертикальная ось
+chart.ui.bottom-value-axis	Нижняя горизонтальная ось
+chart.ui.top-value-axis	Верхняя горизонтальная ось
+chart.ui.vertical-categories	Вертикальная ось категорий
+chart.ui.vertical-categories-label	Вертикальные категории
+chart.ui.horizontal-values	Горизонтальные значения
+chart.ui.horizontal-value-axis	Горизонтальная ось значений
+chart.ui.bottom-short	Н
+chart.ui.top-short	В
+
+chart.ui.axes	Оси
+chart.ui.show-title	Показывать название диаграммы
+chart.ui.style-standard	Стандартный
+chart.ui.style-simple	Простой
+chart.ui.style-framed	В рамке
+chart.ui.style-dark	Темный
+chart.ui.style-custom	Настраиваемый
+
+xlsx.function.not-found	Функции не найдены
+
+xlsx.validation.tools	Проверить существующие данные
+
+xlsx.cf.rule	Правило
+xlsx.cf.other-rule	Другое правило
+xlsx.cf.manage-title	Правила условного форматирования
+xlsx.cf.edit-title	Изменить правило условного форматирования
+
+
+xlsx.sort-level.edit	Изменить условие сортировки
+
+xlsx.sort.has-header	Использовать первую строку как заголовки
+
+xlsx.sort-realtime	Обновлять в реальном времени
+
+text-columns.quote-label	Ограничитель текста
+text-columns.column-label	Столбец {n}
+
+xlsx.sort.key.cell-color	Цвет ячейки
+xlsx.sort.key.font-color	Цвет шрифта
+xlsx.sort.key.icon	Значок
+
+xlsx.sparkline.low-point	Низшая точка
+xlsx.watch.invalid-cell	Введите допустимую ссылку на ячейку.
+xlsx.shape-panel.height	Высота
+xlsx.shape-panel.width	Ширина
+xlsx.shape-panel.rotation	Поворот
+xlsx.shape-panel.horizontal	Положение по горизонтали
+xlsx.shape-panel.vertical	Положение по вертикали
+chart.ui.first-cell-name	Использовать первую ячейку как имя ряда
+xlsx.infobar.final.title	Помечено как окончательное
+xlsx.infobar.final.message	Автор пометил эту книгу как окончательную, чтобы не допустить редактирования.
+xlsx.infobar.final.edit-anyway	Все равно редактировать
+xlsx.infobar.legacy.title	[Режим совместимости] (Excel 97–2003)
+xlsx.infobar.legacy.message	Эта книга открыта в старом формате (режим совместимости). Преобразуйте ее в текущий формат, чтобы использовать все новые возможности.
+xlsx.infobar.legacy.convert	Преобразовать в последний формат
+xlsx.print-panel.title	Печать
+xlsx.print-panel.note	В этой среде «Печать» создает PDF и открывает его в программе по умолчанию. Напечатайте его из этой программы.
+xlsx.paste-names.title	Конфликт имен
+xlsx.paste-names.title-duplicate	Повторяющееся имя
+xlsx.paste-names.exists	Имя «{name}» уже существует. Чтобы использовать это имя, нажмите «Да». Чтобы переименовать «{name}» для этой вставки, нажмите «Нет» и введите новое имя.
+xlsx.paste-names.duplicate	Такое же имя уже есть на листе назначения.
+xlsx.paste-names.new-name	Новое имя
+xlsx.paste-names.invalid	Это имя нельзя использовать. Введите имя, которое еще не занято.
+xlsx.paste-names.yes-to-all	Да для всех
+xlsx.print-panel.scale-100	100%
+xlsx.status.mode-enter	Ввод
+xlsx.status.mode-edit	Правка
+xlsx.names.title	Диспетчер имен
+xlsx.names.search.placeholder	Поиск имен и ссылок
+xlsx.names.filter.button	Фильтр
+xlsx.names.filter.scope-all	Область: все
+xlsx.names.filter.scope-book	Область: книга
+xlsx.names.filter.scope-sheet	Область: лист {sheet}
+xlsx.names.filter.kind-range	Тип: диапазон
+xlsx.names.filter.kind-constant	Тип: константа
+xlsx.names.filter.kind-formula	Тип: формула
+xlsx.names.filter.kind-lambda	Тип: LAMBDA
+xlsx.names.filter.errors-only	Только имена с ошибками
+xlsx.names.filter.hide-helpers	Скрыть служебные имена (начинающиеся с _ или ¥)
+xlsx.names.filter.clear	Очистить фильтры
+xlsx.names.count	Имен: {total}
+xlsx.names.count-filtered	Показано {shown} из {total}
+xlsx.names.col.name	Имя
+xlsx.names.col.value	Значение
+xlsx.names.col.ref	Диапазон
+xlsx.names.col.scope	Область
+xlsx.names.col.kind	Тип
+xlsx.names.kind.error	Ошибка: недопустимая ссылка
+xlsx.names.value.function	(функция)
+xlsx.names.empty.none	Имен пока нет
+xlsx.names.empty.nomatch	Подходящих имен нет
+xlsx.names.scope.book	Книга
+xlsx.names.dialog.title-new	Новое имя
+xlsx.names.dialog.title-edit	Изменить имя
+xlsx.names.dialog.name	Имя
+xlsx.names.dialog.scope	Область
+xlsx.names.dialog.ref	Диапазон
+xlsx.names.dialog.current-value	Текущее значение
+xlsx.names.dialog.lambda-args	Параметры
+xlsx.names.dialog.arg-required	Обязательный
+xlsx.names.dialog.arg-optional	Необязательный
+xlsx.names.dialog.length	Символов: {n}
+xlsx.names.dialog.error-ref	Лист или ячейка, на которые ссылалось имя, были удалены. Выберите новую ссылку.
+xlsx.names.action.add	Добавить
+xlsx.names.action.update	Обновить
+xlsx.names.action.cancel	Отмена
+xlsx.names.action.edit-row	Изменить: {name}
+xlsx.names.action.delete-row	Удалить: {name}
+xlsx.names.action.more	Другие действия
+xlsx.names.menu.paste	Вставить список на лист (показанных имен: {n}, в ячейку {cell})
+xlsx.names.menu.copy	Копировать показанные имена как TSV
+xlsx.names.menu.create-from-selection	Создать из выделенного (верхняя строка)
+xlsx.names.menu.create-left	Создать из выделенного (левый столбец)
+xlsx.names.menu.create-both	Создать из выделенного (верхняя строка и левый столбец)
+xlsx.names.menu.delete-errors	Удалить все имена с ошибками ({n})
+xlsx.names.err.empty	Введите имя
+xlsx.names.err.cell-ref	Имя не может быть похоже на ссылку на ячейку
+xlsx.names.err.first-char	Первый символ должен быть буквой, _ или ¥
+xlsx.names.err.chars	Пробелы и символы, кроме . и _, не допускаются
+xlsx.names.err.dupe-book	Имя с таким названием уже есть в книге
+xlsx.names.err.dupe-sheet	Имя уже есть на листе «{sheet}»
+xlsx.names.err.ref-empty	Введите ссылку или формулу
+xlsx.names.status.invalid-name	«{name}» нельзя использовать как имя
+xlsx.names.toast.added	Добавлено имя «{name}»
+xlsx.names.toast.updated	Имя «{name}» обновлено
+xlsx.names.toast.deleted	Имя «{name}» удалено (отмена восстановит его)
+xlsx.names.toast.pasted	Вставлено имен: {n} в ячейку {cell} (отмена восстановит их)
+xlsx.names.toast.deleted-errors	Удалено имен с ошибками: {n} (отмена восстановит их)
+xlsx.names.toast.copied	Скопировано имен: {n}
+xlsx.cf.fill-color	Цвет заливки
+xlsx.cf.text-color	Цвет текста
+xlsx.cf.stop-if-true	Остановить, если истина
+xlsx.cf.no-rules	Правил нет
+xlsx.format-pane.tab-format	Формат
+xlsx.format-pane.tab-border	Границы
+xlsx.format-pane.tab-protection	Защита
+xlsx.table-design.tab-design	Конструктор
+xlsx.table-design.tab-commands	Команды
+xlsx.pivot-fields.search-placeholder	Поиск полей
+xlsx.pivot-fields.count-all	Полей: {n}
+xlsx.pivot-fields.count-found	Найдено полей: {n} из {total}
+xlsx.pivot-fields.hint	Перетащите поле или отметьте его, чтобы разместить
+xlsx.pivot-fields.column-field	Поле
+xlsx.pivot-fields.column-area	Размещено в
+xlsx.pivot-fields.no-match	Подходящих полей нет
+xlsx.pivot-fields.layout-title	Макет
+xlsx.pivot-fields.layout-note	Итоги подводятся в этом порядке
+xlsx.pivot-fields.drop-here	Перетащите поле сюда
+xlsx.pivot-fields.action.value-settings	Параметры поля значений
+xlsx.pivot-fields.action.field-settings	Параметры поля
+xlsx.pivot-fields.action.remove	Удалить {name} из макета
+xlsx.pivot-field.title	Параметры поля
+xlsx.pivot-value.title	Параметры поля значений
+xlsx.pivot-value.tab-summarize	Операция над значениями
+xlsx.pivot-value.tab-show-as	Показать значения как
+xlsx.pivot-value.source-name	Имя источника
+xlsx.pivot-value.custom-name	Пользовательское имя
+xlsx.pivot-value.summarize-by	Операция для поля значений
+xlsx.pivot-value.summarize-help	Выберите тип вычисления, которым нужно подвести итоги данных выбранного поля
+xlsx.pivot-value.number-format	Формат числа
+xlsx.pivot-value.sample	Образец: {sample}
+xlsx.pivot-value.show-as	Показывать значения как
+xlsx.pivot-value.base-field	Базовое поле
+xlsx.pivot-value.base-item	Базовый элемент
+xlsx.pivot-value.not-needed	(не требуется)
+xlsx.pivot-value.fn.sum	Сумма
+xlsx.pivot-value.fn.count	Количество
+xlsx.pivot-value.fn.average	Среднее
+xlsx.pivot-value.fn.max	Максимум
+xlsx.pivot-value.fn.min	Минимум
+xlsx.pivot-value.fn.product	Произведение
+xlsx.pivot-value.fn.count-numbers	Количество чисел
+xlsx.pivot-value.fn.stddev	СТАНДОТКЛОН
+xlsx.pivot-value.fn.stddevp	СТАНДОТКЛОНП
+xlsx.pivot-value.fn.var	ДИСП
+xlsx.pivot-value.fn.varp	ДИСПР
+xlsx.format-pane.category	Формат числа
+xlsx.format-pane.angle	Градусы
+xlsx.format-pane.size	Размер
+xlsx.format-pane.style	Стиль
+xlsx.recommended-charts.menu	Рекомендуемые диаграммы...
+xlsx.pivot-expand-collapse	Развернуть/свернуть
+xlsx.pivot-expand	Развернуть
+xlsx.pivot-collapse	Свернуть
+xlsx.pivot-expand-field	Развернуть поле
+xlsx.pivot-collapse-field	Свернуть поле
+xlsx.pivot-select-an-item	Выберите ячейку элемента с кнопкой +/-
+xlsx.pivot.cannot-change-part	Эту часть отчета сводной таблицы изменить нельзя.
+xlsx.pivot.affects-pivot	Это изменение нельзя применить к выделенным ячейкам, так как оно затронет сводную таблицу. Измените отчет с помощью списка полей. Если вы хотите вставить или удалить ячейки, переместите сводную таблицу и повторите попытку.
+xlsx.pivot.name-exists	Имя поля сводной таблицы уже существует.
+xlsx.pivot.name-null	В отчете сводной таблицы нельзя ввести пустое значение как имя элемента или поля.
+xlsx.pivot.name-formula	В отчете сводной таблицы нельзя ввести формулу как имя элемента или поля.
+xlsx.pivot.not-an-item	«{item}» не является элементом этого поля.
+xlsx.format-pane.live-update	Обновлять на лету
+xlsx.format-pane.rotation-numeric	Число
+xlsx.format-pane.underline	Подчеркивание
+xlsx.format-pane.stop-color	Цвет остановки
+xlsx.format-pane.stop-position	Положение остановки
+xlsx.format-pane.remove-stop	Удалить остановку
+xlsx.margins-normal	Обычные
+xlsx.margins-wide	Широкие
+xlsx.margins-narrow	Узкие
+xlsx.margins-custom	Настраиваемые поля…
+xlsx.hf.back-to-page-setup	Назад к параметрам страницы
+xlsx.validation.list-needs-extension	Этого параметра нет в Excel (проверка данных в Excel не будет работать). Использовать его?
+xlsx.design-mode.close	Закрыть режим конструктора
+xlsx.sheet.delete-ask	Удалить лист?
+xlsx.grid.menu-insert-columns	Вставить столбцы…
+xlsx.grid.menu-insert-rows	Вставить строки…
+xlsx.grid.menu-shrink-columns	Уменьшить до последнего столбца с данными
+xlsx.grid.menu-shrink-rows	Уменьшить до последней строки с данными
+xlsx.grid.insert-above-n	Вставить строки выше…
+xlsx.grid.insert-below-n	Вставить строки ниже…
+xlsx.grid.insert-left-n	Вставить столбцы слева…
+xlsx.grid.insert-right-n	Вставить столбцы справа…
+xlsx.grid.add-columns-title	Вставить столбцы
+xlsx.grid.add-columns-message	Количество добавляемых столбцов (от 1 до {max}):
+xlsx.grid.add-rows-title	Вставить строки
+xlsx.grid.add-rows-message	Количество добавляемых строк (от 1 до {max}):
+xlsx.grid.plus-column	Добавить столбец (правый щелчок: несколько)
+xlsx.grid.plus-row	Добавить строку (правый щелчок: несколько)
+xlsx.grid.at-limit-columns	Таблица уже имеет максимально возможное количество столбцов.
+xlsx.grid.at-limit-rows	Таблица уже имеет максимально возможное количество строк.
+xlsx.grid.paste-trimmed	Вставляемые данные больше самой большой таблицы ({columns} столбцов на {rows} строк): то, что за ее пределами, не вставлено.
+xlsx.machine-readability-check	Цифровое агентство: проверить машиночитаемость…
+xlsx.machine.title	Машиночитаемость
+xlsx.machine.desc	Проверяет соответствие правилу «{rule}» Цифрового агентства. Эквивалентно {tool} ver.{version}.
+xlsx.machine.rule-link	Правила машиночитаемости административных данных
+xlsx.machine.tool-link	Harunobu
+xlsx.machine.realtime	Проверка в реальном времени
+xlsx.machine.passed	Проблем машиночитаемости не найдено.
+xlsx.machine.passed-sub	Объединенных ячеек, скрытых строк или столбцов, формул и объектов не найдено.
+xlsx.machine.scope-note	Проверяются только пункты, которые можно определить по содержимому листа. Таблицы кодов, коды регионов, единицы измерения и подобное не проверяются.
+xlsx.machine.recheck	Проверить снова
+xlsx.machine.recheck-done	Повторная проверка завершена
+xlsx.machine.issue-title	[{id}] {sheet}: {title} ({count})
+xlsx.machine.examples	Например: {cells}
+xlsx.machine.multiple-tables.title	На листе больше одной таблицы
+xlsx.machine.multiple-tables.desc	Поместите одну таблицу на каждый лист. Перенесите остальные таблицы на отдельные листы.
+xlsx.machine.split-data.title	Данные разделены пустыми строками или столбцами
+xlsx.machine.split-data.desc	Удалите пустые строки и столбцы, используемые для оформления, чтобы таблица была цельной.
+xlsx.machine.stray-info.title	За пределами таблицы есть посторонние сведения
+xlsx.machine.stray-info.desc	Удалите примечания и заметки или перенесите их на другой лист.
+xlsx.machine.missing-header.title	У столбца нет заголовка
+xlsx.machine.missing-header.desc	Дайте каждому столбцу заголовок, который объясняет, что в нем содержится.
+xlsx.machine.padded-text.title	Пробелы или разрывы строк используются для оформления
+xlsx.machine.padded-text.desc	Удалите пробелы и разрывы строк, добавленные для внешнего вида.
+xlsx.machine.objects.title	На листе есть объекты, например фигуры, рисунки или диаграммы
+xlsx.machine.objects.desc	Машина не может прочитать содержимое объекта. Введите сведения в ячейки.
+xlsx.machine.merged-cells.title	Есть объединенные ячейки
+xlsx.machine.merged-cells.desc	Отмените объединение ячеек и введите одно и то же содержимое в каждую ячейку.
+xlsx.machine.hidden-lines.title	Есть скрытые строки или столбцы
+xlsx.machine.hidden-lines.desc	Удаляйте ненужные строки и столбцы, а не скрывайте их.
+xlsx.machine.number-as-text.title	Число хранится как текст
+xlsx.machine.number-as-text.desc	Удалите единицы измерения, запятые и знаки сносок, чтобы получилось число; единицы и примечания храните в другом столбце.
+xlsx.machine.duplicate-header.title	У двух столбцов одинаковые заголовки
+xlsx.machine.duplicate-header.desc	Сделайте заголовки каждого столбца разными.
+xlsx.machine.formula.title	Есть ячейки с формулами
+xlsx.machine.formula.desc	Преобразуйте формулы в значения командой «Вставить значения».
+xlsx.machine.title-row.title	Строка заголовка таблицы идет после строки названия
+xlsx.machine.title-row.desc	Начинайте лист со строки заголовков и вводите данные со второй строки.
+query.step-name.source	Источник
+query.step-name.promoted-headers	Повышенные заголовки
+query.step-name.demoted-headers	Понижённые заголовки
+query.step-name.changed-type	Измененный тип
+query.step-name.changed-type-locale	Измененный тип с учетом региональных параметров
+query.step-name.removed-other-columns	Удаленные другие столбцы
+query.step-name.removed-columns	Удаленные столбцы
+query.step-name.renamed-columns	Переименованные столбцы
+query.step-name.reordered-columns	Переупорядоченные столбцы
+query.step-name.filtered-rows	Отфильтрованные строки
+query.step-name.sorted-rows	Отсортированные строки
+query.step-name.grouped-rows	Сгруппированные строки
+query.step-name.split-delimiter	Столбец, разделенный разделителем
+query.step-name.split-positions	Столбец, разделенный по позициям
+query.step-name.split-lengths	Столбец, разделенный по позициям
+query.step-name.split-transition	Столбец, разделенный по смене символов
+query.step-name.lowercased-text	Текст в нижнем регистре
+query.step-name.uppercased-text	Текст в верхнем регистре
+query.step-name.capitalized-each-word	Каждое слово с прописной буквы
+query.step-name.trimmed-text	Текст без пробелов
+query.step-name.cleaned-text	Очищенный текст
+query.step-name.added-prefix	Добавлен префикс
+query.step-name.added-suffix	Добавлен суффикс
+query.step-name.text-length	Вычислена длина текста
+query.step-name.reversed-rows	Строки в обратном порядке
+query.step-name.rounded-off	Округлено
+query.step-name.rounded-up	Округлено вверх
+query.step-name.rounded-down	Округлено вниз
+query.step-name.absolute-value	Вычислено абсолютное значение
+query.step-name.square-root	Вычислен квадратный корень
+query.step-name.extracted-year	Извлечен год
+query.step-name.extracted-month	Извлечен месяц
+query.step-name.extracted-day	Извлечен день
+query.step-name.inserted-year	Вставлен год
+query.step-name.inserted-month	Вставлен месяц
+query.step-name.inserted-day	Вставлен день
+query.step-name.duplicated-column	Столбец продублирован
+query.step-name.removed-alternate-rows	Удалены чередующиеся строки
+query.step-name.kept-range	Оставлен диапазон строк
+query.step-name.kept-first-rows	Оставлены первые строки
+query.step-name.kept-last-rows	Оставлены последние строки
+query.step-name.removed-top-rows	Удалены первые строки
+query.step-name.removed-bottom-rows	Удалены последние строки
+query.step-name.removed-duplicates	Удалены дубликаты
+query.step-name.removed-blank-rows	Удалены пустые строки
+query.step-name.removed-errors	Удалены ошибки
+query.step-name.replaced-errors	Заменены ошибки
+query.step-name.merged-columns	Объединены столбцы
+query.step-name.replaced-value	Заменено значение
+query.step-name.filled-down	Заполнено вниз
+query.step-name.filled-up	Заполнено вверх
+query.step-name.transposed-table	Таблица транспонирована
+query.step-name.pivoted-column	Столбец развернут
+query.step-name.unpivoted-columns	Столбцы свернуты
+query.step-name.unpivoted-other-columns	Остальные столбцы свернуты
+query.step-name.merged-queries	Объединенные запросы
+query.step-name.appended-query	Добавленный запрос
+query.step-name.added-custom	Добавлен настраиваемый столбец
+query.step-name.added-conditional-column	Добавлен условный столбец
+query.step-name.added-index	Добавлен столбец индекса
+query.culture.zh-cn	Китайский (упрощенное письмо, Китай)
+query.culture.en-gb	Английский (Великобритания)
+query.culture.th-th	Тайский (Таиланд)
+query.step-name.inserted-text-length	Вставлена длина текста
+query.step-name.inserted-absolute-value	Вставлено абсолютное значение
+query.step-name.inserted-square-root	Вставлен квадратный корень
+query.op.m-code	Шаг M (код)
+query.m-error.unsupported	Строка {line}: {name} пока не поддерживается.
+query.m-error.syntax	Строка {line}: код не удалось прочитать: {message}
+query.m-error.raised	{reason}: {message}
+query.m-error.limit	Выполнение кода заняло слишком много времени или код слишком глубокий: {message}
+query.m-error.not-table	Результат не является таблицей (это {type}).
+xlsx.query-from-json-array	Из файла JSON
+query.json-arrays	Выберите массив JSON
+query.json-no-arrays	Нет массивов JSON для импорта
+xlsx.query-from-delimited	Из CSV или TSV (запрос)
+query.delimited-headers	Использовать первую строку как заголовки столбцов
+xlsx.query-from-parquet-folder	Из папки Parquet
+xlsx.query-from-sql	Объединить файлы с помощью SQL…
+query.sql-inputs	Входные файлы
+query.sql-no-inputs	Добавьте хотя бы один файл
+query.sql-add-file	Добавить файлы…
+query.sql-sql	SQL (один SELECT; имена входных файлов — это имена таблиц)
+query.sql-check	Проверка (необязательно)
+query.sql-check-note	SELECT, который возвращает одно число. Если оно превышает предел, результат не загружается (например, число строк, которые не объединились).
+query.sql-check-max	Предел
+query.sql-run	Выполнить
+query.sql-bad-alias	«{alias}» не может быть именем таблицы (только буквы, цифры и _, не начинаясь с цифры)
+query.sql-alias-twice	Имя входных данных «{alias}» используется дважды
+query.sql-bad-max	Введите предел целым числом
+query.sql-unknown-file	«{name}» — тип файла, который нельзя прочитать
+query.sql-web-csv-only	Версия для браузера может читать для SQL только файлы CSV и TSV (другие типы требуют настольной версии)
+query.sql-too-many	Не больше {max} входных данных
+query.sql-file-missing	Файл «{name}» для «{alias}» не выбран
+query.sql-check-over	Проверка «{name}» превышает предел: {value} (предел {max}). Ничего не загружено.
+query.refreshed-change	Обновлен {name} (строк: {before} → {rows}).
+xlsx.refresh-sql-queries	Обновить все SQL-запросы…
+query.sql-none	В этой книге нет SQL-запросов
+query.sql-refreshed-all	SQL-запросы обновлены: {done}; не обновлены: {failed}.
+xlsx.cell-style.normal	Обычный
+xlsx.cell-style.bad	Плохой
+xlsx.cell-style.good	Хороший
+xlsx.cell-style.neutral	Нейтральный
+xlsx.cell-style.calculation	Вычисление
+xlsx.cell-style.checkCell	Контрольная ячейка
+xlsx.cell-style.explanatoryText	Пояснение
+xlsx.cell-style.input	Ввод
+xlsx.cell-style.linkedCell	Связанная ячейка
+xlsx.cell-style.note	Примечание
+xlsx.cell-style.output	Вывод
+xlsx.cell-style.warningText	Текст предупреждения
+xlsx.cell-style.title	Название
+xlsx.cell-style.heading1	Заголовок 1
+xlsx.cell-style.heading2	Заголовок 2
+xlsx.cell-style.heading3	Заголовок 3
+xlsx.cell-style.heading4	Заголовок 4
+xlsx.cell-style.total	Итог
+xlsx.cell-style.accent1pct20	20% - Акцент1
+xlsx.cell-style.accent2pct20	20% - Акцент2
+xlsx.cell-style.accent3pct20	20% - Акцент3
+xlsx.cell-style.accent4pct20	20% - Акцент4
+xlsx.cell-style.accent5pct20	20% - Акцент5
+xlsx.cell-style.accent6pct20	20% - Акцент6
+xlsx.cell-style.accent1pct40	40% - Акцент1
+xlsx.cell-style.accent2pct40	40% - Акцент2
+xlsx.cell-style.accent3pct40	40% - Акцент3
+xlsx.cell-style.accent4pct40	40% - Акцент4
+xlsx.cell-style.accent5pct40	40% - Акцент5
+xlsx.cell-style.accent6pct40	40% - Акцент6
+xlsx.cell-style.accent1pct60	60% - Акцент1
+xlsx.cell-style.accent2pct60	60% - Акцент2
+xlsx.cell-style.accent3pct60	60% - Акцент3
+xlsx.cell-style.accent4pct60	60% - Акцент4
+xlsx.cell-style.accent5pct60	60% - Акцент5
+xlsx.cell-style.accent6pct60	60% - Акцент6
+xlsx.cell-style.accent1	Акцент1
+xlsx.cell-style.accent2	Акцент2
+xlsx.cell-style.accent3	Акцент3
+xlsx.cell-style.accent4	Акцент4
+xlsx.cell-style.accent5	Акцент5
+xlsx.cell-style.accent6	Акцент6
+xlsx.cell-style.comma	Финансовый
+xlsx.cell-style.comma0	Финансовый [0]
+xlsx.cell-style.currency	Денежный
+xlsx.cell-style.currency0	Денежный [0]
+xlsx.cell-style.percent	Процентный
+docname.sheet	Лист{n}
+docname.series	Ряд{n}

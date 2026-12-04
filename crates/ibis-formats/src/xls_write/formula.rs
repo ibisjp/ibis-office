@@ -251,6 +251,7 @@ fn operand_class(class: Class) -> Class {
     if class == Class::Array { Class::Array } else { Class::Value }
 }
 
+// limit-ok: an expression of the calc parser, which refuses a nest past its limit (ibis-calc tests/limits_nesting.rs)
 fn expr_tokens(e: &Expr, class: Class, own: &Cx, refs: &mut Refs, out: &mut Vec<u8>) -> Option<()> {
     match e {
         Expr::Number(n) => {

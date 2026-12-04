@@ -23,7 +23,7 @@ use crate::shell::chrome::gradient_slider::{GradientSliderState, gradient_slider
 use crate::shell::chrome::preview_dropdown::{PreviewChoice, preview_dropdown};
 use crate::shell::chrome::synced_field::{Commit, FieldSpec, SyncedFields};
 use crate::shell::chrome::{ActionButtonKind, ActionDefinition, ButtonGroupItem, MenuEntry, MenuItem, SidebarPanel, ToolbarItem, button_group, color_row, control_row, dropdown_row, font_dropdown_row, text_field_row, toolbar_row};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::icons::Material;
 use crate::ext::*;
 
@@ -117,7 +117,7 @@ pub struct FormatPanel {
 struct Pane {
     ui: PaneBounds,
     menus: PaneMenus,
-    editor: WeakEntity<SlideEditor>,
+    editor: WeakEntity<BaseEditor>,
 }
 
 impl Pane {
@@ -127,12 +127,7 @@ impl Pane {
         div().relative().child(element).child(canvas(|_, _, _| {}, move |bounds, _, _, _| { ui.borrow_mut().insert(id.clone(), bounds); }).absolute().top_0().left_0().size_full()).into_any_element()
     }
 
-    /// A drop-down filling its row's control cell: the choice now made and, when pressed, `menu`.
-    fn select(&self, id: &'static str, label: SharedString, menu: Vec<MenuEntry>) -> AnyElement {
-        self.select_with_icon(id, None, label, menu)
-    }
-
-    /// [`Pane::select`] whose items have icons (the items' `icon`): the icon of the choice made is on the closed button
+    /// A drop-down filling its row's control cell: the choice now made and, when pressed, `menu`; with `icon` the items have icons (the items' `icon`): the icon of the choice made is on the closed button
     /// (`icon`) and every row of the list keeps its icon, the choice made shows by its row's background.
     fn select_with_icon(&self, id: &'static str, icon: Option<&'static str>, label: SharedString, menu: Vec<MenuEntry>) -> AnyElement {
         self.menus.borrow_mut().insert(id.to_string(), menu.clone());
@@ -146,7 +141,7 @@ impl Pane {
 
     /// A drop-down whose items are pictures (the shared `preview_dropdown`: the same picture on the closed button
     /// and in the list, the name in a tooltip at the left of the item). `menu` is kept for the scenarios.
-    fn preview(&self, id: &'static str, choices: Vec<PreviewChoice>, selected: usize, cx: &Context<SlideEditor>) -> AnyElement {
+    fn preview(&self, id: &'static str, choices: Vec<PreviewChoice>, selected: usize, cx: &Context<BaseEditor>) -> AnyElement {
         self.menus.borrow_mut().insert(id.to_string(), choices.iter().map(|c| {
             let mut item = MenuItem::new("xlsx.preview-choice", c.label.clone());
             item.handler = Some(c.choose.clone());
@@ -387,7 +382,7 @@ fn gradient_stops_mut(g: &mut ibis_doc_model::CellGradient) -> &mut Vec<(u16, ib
 /// indent, font colour, fill colour, pattern colour, border colour, gradient stop colour, gradient stop position.
 /// What the fields read is the pane's style (the document's with the draft of 適用 applied) and what they write goes through
 /// `panel_change` (at once, or into the draft when リアルタイム更新 is off).
-fn format_fields(fields: &SyncedFields, editor: &SlideEditor, subs: &mut Vec<Subscription>, window: &mut Window, cx: &mut Context<SlideEditor>) -> [Entity<InputState>; 11] {
+fn format_fields(fields: &SyncedFields, editor: &BaseEditor, subs: &mut Vec<Subscription>, window: &mut Window, cx: &mut Context<BaseEditor>) -> [Entity<InputState>; 11] {
     use ibis_doc_model::Rgb;
     let code = fields.add(FieldSpec::<String> {
         id: "code", placeholder: "#,##0", commit: Commit::Typing,
@@ -490,7 +485,7 @@ fn live_update_setting() -> bool {
 }
 
 #[ibis_office_macros::editor_ext(CustomFormat)]
-impl SlideEditor {
+impl BaseEditor {
     /// セルの書式設定 (⌘1): the sections open as they were left.
     pub fn open_custom_format(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_cell_format_with(FormatTab::Number, false, window, cx);
@@ -762,8 +757,8 @@ impl SlideEditor {
         let text = |s: &str| SharedString::from(crate::shell::i18n::text(s).to_string());
         let caption = |s: &str| div().text_sm().text_color(crate::shell::chrome::text_secondary()).child(text(s));
         let change_check = |id: String, label: SharedString, checked: bool, change: StyleChange, cx: &mut Context<Self>| {
-            pane.marked(&id.clone(), crate::shell::chrome::checkbox_button(SharedString::from(id), label, checked, false,
-                cx.listener(move |this, _, _, cx| this.panel_change(change.clone(), cx))))
+            crate::shell::chrome::checkbox_row("", [pane.marked(&id.clone(), crate::shell::chrome::checkbox_button(SharedString::from(id), label, checked, false,
+                cx.listener(move |this, _, _, cx| this.panel_change(change.clone(), cx))))])
         };
         // A menu item that changes the selected cells' format.
         let choice = |id: &'static str, label: SharedString, on: bool, change: StyleChange| -> MenuEntry {
@@ -774,9 +769,9 @@ impl SlideEditor {
         let mut body = v_flex().gap_1().px(px(10.)).py(px(8.)).p_0();
         // リアルタイム更新: on the top of the first tab. Off, the changes wait for 適用 (the action bar area).
         if current_tab == 0 {
-            body = body.child(div().px(px(10.)).pt(px(8.)).child(pane.marked("cell-format-live",
+            body = body.child(div().px(px(10.)).pt(px(8.)).child(crate::shell::chrome::checkbox_row("", [pane.marked("cell-format-live",
                 crate::shell::chrome::checkbox_button("cell-format-live", text("xlsx.format-pane.live-update"), live, false,
-                    cx.listener(move |this, _, _, cx| this.panel_set_live(!live, cx))))));
+                    cx.listener(move |this, _, _, cx| this.panel_set_live(!live, cx))))])));
         }
         // The sections of the tab, one under the other (the tabs of the panel header do the switching; they have no headings).
         for &tab in FormatTab::of_header_tab(current_tab) {
@@ -830,19 +825,19 @@ impl SlideEditor {
                     }
 
                     section = section
-                        .child(dropdown_row(text("_xlsx.horizontal"), pane.select("cell-format-halign", h_label, h_items)))
-                        .child(dropdown_row(text("_xlsx.vertical"), pane.select("cell-format-valign", v_label, v_items)))
-                        .child(dropdown_row(text("_xlsx.text-direction"), pane.select("cell-format-rotation", t_label, t_items)))
+                        .child(dropdown_row(text("_xlsx.horizontal"), pane.select_with_icon("cell-format-halign", None, h_label, h_items)))
+                        .child(dropdown_row(text("_xlsx.vertical"), pane.select_with_icon("cell-format-valign", None, v_label, v_items)))
+                        .child(dropdown_row(text("_xlsx.text-direction"), pane.select_with_icon("cell-format-rotation", None, t_label, t_items)))
                         .child(text_field_row(text("xlsx.format-pane.angle"), crate::shell::chrome::text_field(&rotation).unit("°",px(20.)).disabled(!is_custom).spinner(
                             "cell-format-rotation-spin",
-                            crate::shell::chrome::SpinnerSpec::new(1.0).range(-90.0, 90.0).integer_only(),
+                            crate::shell::chrome::SpinnerSpec::new(1.0, 2).range(-90.0, 90.0).integer_only(),
                             cx,
                             |this, deg, _, cx| this.apply_pane_rotation(&format!("{}", deg as i32), cx),
                         )))
                         .child(h_flex().gap_1().flex_wrap()
                             .child(change_check("cell-format-wrap".into(), text("_xlsx.wrap-text"), style.wrap, StyleChange::WrapText(!style.wrap), cx))
                             .child(change_check("cell-format-shrink".into(), text("_xlsx.shrink-to-fit"), style.shrink, StyleChange::ShrinkToFit(!style.shrink), cx)))
-                        .child(pane.marked("cell-format-indent", text_field_row(text("_xlsx.indent"),crate::shell::chrome::text_field(&indent).spinner("cell-indent",crate::shell::chrome::SpinnerSpec::new(1.).range(0.,250.).integer_only(),cx,|e,n,_,cx|e.panel_change(StyleChange::IndentLevel(n as u32),cx)))));
+                        .child(pane.marked("cell-format-indent", text_field_row(text("_xlsx.indent"),crate::shell::chrome::text_field(&indent).spinner("cell-indent",crate::shell::chrome::SpinnerSpec::new(1., 3).range(0.,250.).integer_only(),cx,|e,n,_,cx|e.panel_change(StyleChange::IndentLevel(n as u32),cx)))));
                 }
                 FormatTab::Font => {
                     // Bold, italic, underline and strike: the toolbar's buttons, in a row.
@@ -880,18 +875,18 @@ impl SlideEditor {
                     section = section
                         .child(font_dropdown_row(text("_xlsx.font-name"), "panel-font-xlsx-custom-format-1", &font, cx,
                             |this, name, _, cx| this.panel_change(StyleChange::Font((!name.is_empty()).then(|| name.to_string())), cx)))
-                        .child(text_field_row(text("xlsx.format-pane.size"),crate::shell::chrome::text_field(&size).unit("pt",px(20.)).spinner("cell-format-size-spin",crate::shell::chrome::SpinnerSpec::new(1.).range(1.,409.),cx,|this,n,_,cx|this.apply_pane_size(&n.to_string(),cx))))
+                        .child(text_field_row(text("xlsx.format-pane.size"),crate::shell::chrome::text_field(&size).unit("pt",px(20.)).spinner("cell-format-size-spin",crate::shell::chrome::SpinnerSpec::new(1., 5).range(1.,409.),cx,|this,n,_,cx|this.apply_pane_size(&n.to_string(),cx))))
                         .child(color_row(text("_shell.font-color"), pane.marked("cell-format-color",crate::shell::chrome::panel_color_field("cell-format-color-input",&panel.font_color,cx))))
                         .child(toolbar_row(text("xlsx.format-pane.style"), styles))
-                        .child(dropdown_row(text("xlsx.format-pane.underline"), pane.select("cell-format-underline-kind", u_label(style.underline), u_items)))
-                        .child(dropdown_row(text("xlsx.font-effects"), pane.select("cell-format-effect", e_label, e_items)));
+                        .child(dropdown_row(text("xlsx.format-pane.underline"), pane.select_with_icon("cell-format-underline-kind", None, u_label(style.underline), u_items)))
+                        .child(dropdown_row(text("xlsx.font-effects"), pane.select_with_icon("cell-format-effect", None, e_label, e_items)));
                 }
                 FormatTab::Border => {
                     let range = self.selected_range();
                     let multi_rows = range.is_some_and(|r| r.last_row > r.first_row);
                     let multi_columns = range.is_some_and(|r| r.last_column > r.first_column);
                     section = section
-                        .child(dropdown_row(text("_xlsx.line-style"), pane.select("cell-format-line", border_line_label(self.wb().border_line), super::toolbar::border_style_items(self))))
+                        .child(dropdown_row(text("_xlsx.line-style"), pane.select_with_icon("cell-format-line", None, border_line_label(self.wb().border_line), super::toolbar::border_style_items(self))))
                         .child(color_row(text("docx.common.color"), pane.marked("cell-format-border-color", crate::shell::chrome::panel_color_field("cell-format-border-color-input", &border_color, cx))))
                         .child(caption("_xlsx.borders"))
                         .child(self.border_sample(&pane, multi_rows, multi_columns, cx));
@@ -955,11 +950,11 @@ impl SlideEditor {
                         let points: Vec<ibis_doc_model::GradientStop> = stops.iter().map(|&(pos, c)| ibis_doc_model::GradientStop { position: pos as u32 * 100, color: ibis_doc_model::Color::opaque(c) }).collect();
                         section = section
                             .child(pane.marked("cell-format-gradient-slider", gradient_slider(points, selected, true, panel.grad_slider.clone(), cx,
-                                |this: &mut SlideEditor, points, selected, _, cx| this.panel_slider_changed(points, selected, cx))))
+                                |this: &mut BaseEditor, points, selected, _, cx| this.panel_slider_changed(points, selected, cx))))
                             .child(color_row(text("xlsx.format-pane.stop-color"), pane.marked("cell-format-gradient-stop-color", crate::shell::chrome::panel_color_field("cell-format-gradient-stop-color-input", &panel.grad_color, cx))))
                             .child(text_field_row(text("xlsx.format-pane.stop-position"), crate::shell::chrome::text_field(&panel.grad_pos).unit("%", px(20.)).spinner(
                                 "cell-format-gradient-stop-spin",
-                                crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0, 100.0),
+                                crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(0.0, 100.0),
                                 cx,
                                 |this, percent, _, cx| this.panel_edit_gradient_stop(cx, |s| s.0 = (percent * 10.0).round() as u16),
                             )))

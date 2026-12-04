@@ -55,6 +55,7 @@ pub(crate) struct Brought {
 pub(crate) type Answer = (String, Option<String>);
 
 /// `formula` with the names `renames` says renamed (`(old, new)`) written with their new names.
+// limit-ok: sized by the text, list or cells already held, not by a number read from a file
 pub(crate) fn rename_in_formula(formula: &str, renames: &[(String, String)]) -> String {
     if renames.is_empty() {
         return formula.to_string();

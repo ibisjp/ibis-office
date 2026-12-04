@@ -9,7 +9,7 @@ use crate::palette::rgb;
 use ibis_doc_model::{Color, Command, Shape, ShapeKind, SlideId, Shadow};
 use crate::chrome::{Shown, ShownNumber, SidebarPanel, Typed};
 use crate::glow_panel::{EffectColor, GlowEdit};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 pub struct ShadowPanel {
@@ -27,7 +27,7 @@ pub struct ShadowPanel {
 }
 
 /// The angle (degrees) is shown with one digit after the decimal point.
-fn angle_spec()->crate::chrome::SpinnerSpec {crate::chrome::SpinnerSpec::new(1.0).range(0.0,359.0).decimals(1)}
+fn angle_spec()->crate::chrome::SpinnerSpec {crate::chrome::SpinnerSpec::new(1.0, 4).range(0.0,359.0).decimals(1)}
 
 /// What the fields of a shadow ask for: each is written to a shape only when it holds a value.
 struct ShadowEdit {glow:GlowEdit,distance:Typed<i64>,direction:Typed<i32>}
@@ -48,9 +48,9 @@ impl ShadowEdit {
 /// The shadow of a shape without one (what the panel starts from).
 fn default_shadow()->Shadow {Shadow::simple(Color::BLACK,50_800,50_800,0)}
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_shadow_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.commit_marked(cx);
+        self.end_composing(cx);
         let targets: Vec<_> = self.selected_shapes().into_iter().map(|s| (self.current_slide, s.clone())).collect();
         if targets.is_empty() || targets.iter().any(|(_,s)| !matches!(s.kind, ShapeKind::Auto(_))) { return; }
         let shadows:Vec<Shadow>=targets.iter().filter_map(|(_,s)|match &s.kind {ShapeKind::Auto(auto)=>Some(auto.shadow.unwrap_or_else(default_shadow)),_=>None}).collect();

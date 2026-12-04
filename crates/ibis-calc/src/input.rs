@@ -5,7 +5,6 @@
 //! (with the number format Excel gives it: `1,234` → `#,##0`, `50%` →
 //! `0%`, `2026/9/30` → `yyyy/m/d`…), a logical value, an error, or text.
 
-use crate::eval::convert::parse_number_text;
 use crate::value::{CellError, CellValue};
 
 /// Typed text read.
@@ -39,6 +38,7 @@ fn is_fullwidth_ascii(c: char) -> bool {
 
 /// `text` with its full-width ASCII and ideographic spaces made half-width, outside the string literals (`"..."`) of a formula,
 /// whose text is kept as it is. `None` if nothing changed.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn narrow_fullwidth(text: &str) -> Option<String> {
     let mut out = String::with_capacity(text.len());
     let mut in_string = false;
@@ -90,9 +90,16 @@ pub fn parse_program_text(text: &str) -> Typed {
 }
 
 /// Read `text` as Excel does for an entrance of kind `source`.
+// limit-ok: one step: the text is rewritten with half-width characters, which has none left to rewrite
 pub fn parse_input_from(text: &str, date1904: bool, source: InputSource) -> Typed {
     // Full-width digits, signs, `％`, `．`, `，`, `＝`…typed (not read from a file): Excel takes what they spell as a number, a
     // date, a time or a formula, and puts it in as the half-width text (#240). Text they do not spell as one stays as it was typed.
+    // The digits of Arabic-Indic and Devanagari are numbers as the digits they are (the cell keeps the number, not the script).
+    if text.chars().any(|c| matches!(c, '\u{0660}'..='\u{0669}' | '\u{06F0}'..='\u{06F9}' | '\u{0966}'..='\u{096F}'))
+        && let Typed::Value(CellValue::Number(n), f) = parse_input_from(&crate::eval::convert::native_digits_to_ascii(text), date1904, source)
+    {
+        return Typed::Value(CellValue::Number(n), f);
+    }
     if text.chars().any(is_fullwidth_ascii)
         && let Some(narrow) = narrow_fullwidth(text)
     {
@@ -113,10 +120,13 @@ pub fn parse_input_from(text: &str, date1904: bool, source: InputSource) -> Type
     {
         return Typed::Formula(f.to_string());
     }
+    // The apostrophe that says "text". (Excel's own when something is typed; in a CSV file Excel keeps it as part of the text, but ibisOffice's own pipelines (the merge's recipient file,
+    // the text columns) write it to keep a number-like text as text and read it back here.)
     if let Some(t) = text.strip_prefix('\'') {
         return Typed::Value(CellValue::Text(t.to_string()), None);
     }
-    let t = text.trim();
+    // Only spaces are trimmed (a tab or a no-break space around a number makes it text, as in Excel).
+    let t = text.trim_matches([' ', '\u{3000}']);
     if t.is_empty() {
         return Typed::Value(CellValue::Text(text.to_string()), None);
     }
@@ -129,13 +139,24 @@ pub fn parse_input_from(text: &str, date1904: bool, source: InputSource) -> Type
     if let Some(e) = CellError::parse(t) {
         return Typed::Value(CellValue::Error(e), None);
     }
+    // A region of its own (not the legacy reading): numbers, fractions, dates and times by its settings.
+    let region = crate::region::current();
+    if !region.is_legacy() {
+        if let Some(typed) = typed_in_region(t, date1904, &region) {
+            return typed;
+        }
+        if source == InputSource::Typed && text.starts_with(['+', '-']) && text.len() > 1 {
+            return Typed::Formula(text.to_string());
+        }
+        return Typed::Value(CellValue::Text(text.to_string()), None);
+    }
     // Plain numbers and their decorations.
     let plain = t.trim_start_matches(['+', '-', '(']);
-    if plain.starts_with(|c: char| c.is_ascii_digit() || c == '.' || c == '¥' || c == '￥' || c == '$')
+    if plain.starts_with(|c: char| c.is_ascii_digit() || c == '.' || c == '¥' || c == '￥' || c == '$' || c == '%')
         && !t.contains(['/', ':', '年', '月', '日'])
-        && let Some(n) = parse_number_text(t, date1904)
+        && let Some(n) = crate::eval::convert::parse_plain_number_text(t)
     {
-        let format = if t.ends_with('%') {
+        let format = if t.contains('%') {
             Some(if t.contains('.') { "0.00%" } else { "0%" })
         } else if t.contains(['¥', '￥']) {
             Some(if t.contains('.') { "\"¥\"#,##0.00;\"¥\"\\-#,##0.00" } else { "\"¥\"#,##0;\"¥\"\\-#,##0" })
@@ -150,10 +171,28 @@ pub fn parse_input_from(text: &str, date1904: bool, source: InputSource) -> Type
         };
         return Typed::Value(CellValue::Number(n), format);
     }
+    // A whole number and a fraction (`1 1/2`): a number in the fraction format.
+    if let Some(n) = crate::eval::convert::parse_fraction(t) {
+        let denominator = t.rsplit('/').next().map_or(0, str::len);
+        return Typed::Value(CellValue::Number(n), Some(if denominator >= 2 { "# ??/??" } else { "# ?/?" }));
+    }
     // Dates and times. `12:30PM` with no space before the AM/PM is text, as in Excel (Windows, Japanese; GitHub issue #240).
     let upper = t.to_ascii_uppercase();
     let glued_meridiem = (upper.ends_with("AM") || upper.ends_with("PM")) && upper.contains(':') && upper.chars().rev().nth(2).is_some_and(|c| c.is_ascii_digit());
     if !glued_meridiem && let Some(n) = crate::eval::convert::parse_date_time_typed(t, date1904) {
+        return Typed::Value(CellValue::Number(n), Some(typed_date_format(t, n, date1904)));
+    }
+    // Signed literals have already been read as numbers/dates above. Remaining
+    // leading signs introduce an expression, while apostrophe-escaped text was
+    // handled before numeric parsing. Preserve the sign as a unary operator.
+    if source == InputSource::Typed && text.starts_with(['+', '-']) && text.len() > 1 {
+        return Typed::Formula(text.to_string());
+    }
+    Typed::Value(CellValue::Text(text.to_string()), None)
+}
+
+/// The number format Excel gives a cell that a date or a time `t` (read as the serial `n`) is typed into.
+fn typed_date_format(t: &str, n: f64, date1904: bool) -> &'static str {
         let has_time = t.contains(':') || t.to_ascii_uppercase().ends_with('M');
         let has_date = n.abs() >= 1.0 || t.contains(['/', '年', '月']);
         let parts = t.split(['/', '-']).filter(|p| !p.is_empty()).count();
@@ -162,7 +201,7 @@ pub fn parse_input_from(text: &str, date1904: bool, source: InputSource) -> Type
             let (y, _, d) = crate::eval::convert::date_from_serial(n as i64, date1904);
             y == crate::eval::convert::current_year() && t.split(['/', '-']).filter(|p| !p.is_empty()).nth(1).and_then(|p| p.trim().parse::<u32>().ok()) == Some(d)
         };
-        let format = match (has_date, has_time) {
+        match (has_date, has_time) {
             (true, true) => "yyyy/m/d h:mm",
             (false, true) if t.to_ascii_uppercase().contains("AM") || t.to_ascii_uppercase().contains("PM") => {
                 if t.matches(':').count() >= 2 { "h:mm:ss AM/PM" } else { "h:mm AM/PM" }
@@ -184,16 +223,60 @@ pub fn parse_input_from(text: &str, date1904: bool, source: InputSource) -> Type
             // Sep/32, 2/29 (February 2029): Excel shows month and year as `Sep-32`.
             _ if parts == 2 => "mmm-yy",
             _ => "yyyy/m/d",
+        }
+}
+
+/// What typed text is in `region` (not legacy): a number (with the format Excel gives it), a fraction, a date or a time. `None`: text (or a formula, which the caller decides).
+fn typed_in_region(t: &str, date1904: bool, region: &crate::region::Region) -> Option<Typed> {
+    if let Some(read) = crate::region::read_number(t, region) {
+        let decimals = read.decimals;
+        let format: Option<String> = if read.percent {
+            Some(if decimals { "0.00%" } else { "0%" }.into())
+        } else if let Some(sign) = &read.currency {
+            let digits = if decimals { "#,##0.00" } else { "#,##0" };
+            Some(match sign.as_str() {
+                "$" => format!("\"$\"{digits}_);\\(\"$\"{digits}\\)"),
+                sign => format!("\"{sign}\"{digits};\"{sign}\"\\-{digits}"),
+            })
+        } else if read.exponent {
+            Some("0.00E+00".into())
+        } else if read.grouped {
+            Some(if decimals { "#,##0.00" } else { "#,##0" }.into())
+        } else {
+            None
         };
-        return Typed::Value(CellValue::Number(n), Some(format));
+        let n = read.value;
+        return Some(match format {
+            Some(f) => Typed::Value(CellValue::Number(n), Some(leak_format(f))),
+            None => Typed::Value(CellValue::Number(n), None),
+        });
     }
-    // Signed literals have already been read as numbers/dates above. Remaining
-    // leading signs introduce an expression, while apostrophe-escaped text was
-    // handled before numeric parsing. Preserve the sign as a unary operator.
-    if source == InputSource::Typed && text.starts_with(['+', '-']) && text.len() > 1 {
-        return Typed::Formula(text.to_string());
+    if let Some(n) = crate::eval::convert::parse_fraction(t) {
+        let denominator = t.rsplit('/').next().map_or(0, str::len);
+        return Some(Typed::Value(CellValue::Number(n), Some(if denominator >= 2 { "# ??/??" } else { "# ?/?" })));
     }
-    Typed::Value(CellValue::Text(text.to_string()), None)
+    // `12:30PM` with no space before the AM/PM is text, as in Excel (Windows, Japanese; GitHub issue #240).
+    let upper = t.to_ascii_uppercase();
+    let glued_meridiem = (upper.ends_with("AM") || upper.ends_with("PM")) && upper.contains(':') && upper.chars().rev().nth(2).is_some_and(|c| c.is_ascii_digit());
+    if glued_meridiem {
+        return None;
+    }
+    let n = crate::region::read_date_time(t, region, date1904)?;
+    Some(Typed::Value(CellValue::Number(n), Some(typed_date_format(t, n, date1904))))
+}
+
+/// Number formats of the currencies of a region are made once and kept: `Typed` holds a `&'static str`.
+fn leak_format(format: String) -> &'static str {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    static FORMATS: OnceLock<Mutex<HashMap<String, &'static str>>> = OnceLock::new();
+    let mut map = FORMATS.get_or_init(Default::default).lock().unwrap();
+    if let Some(f) = map.get(&format) {
+        return f;
+    }
+    let leaked: &'static str = Box::leak(format.clone().into_boxed_str());
+    map.insert(format, leaked);
+    leaked
 }
 
 /// The text Excel puts in the edit box and the formula bar for a number in a
@@ -515,5 +598,74 @@ mod tests {
         assert_eq!(d("abc", DateOrder::Ymd), None);
         assert_eq!(d("2026/4", DateOrder::Ymd), None);
         assert_eq!(d("1/2/99", DateOrder::Mdy), Some(36162.0));
+    }
+}
+
+// ---- How a text file's fields are typed (K0149) ----------------------------------------------------------------------------------------------------------------
+
+/// The app's answer to "does opening a CSV or TSV read each field as Excel would" (the setting `xlsx.csv.excel-compat`): given once at the start by the application (`set_csv_excel_compat_source`),
+/// asked each time a text file is read. With none given (a library, a tool, a test: nobody asked) the answer is yes, as it always was; the application's setting is off until the user turns it on.
+static CSV_EXCEL_COMPAT_SOURCE: std::sync::OnceLock<fn() -> bool> = std::sync::OnceLock::new();
+
+thread_local! {
+    /// What a test (`with_csv_excel_compat`) chose for the thread, ahead of the application's setting.
+    static CSV_EXCEL_COMPAT_OVERRIDE: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
+}
+
+/// The application tells where the setting is (once; a second call does nothing).
+pub fn set_csv_excel_compat_source(source: fn() -> bool) {
+    let _ = CSV_EXCEL_COMPAT_SOURCE.set(source);
+}
+
+/// Runs `f` with the setting taken as `on` on this thread (for a test).
+pub fn with_csv_excel_compat<R>(on: bool, f: impl FnOnce() -> R) -> R {
+    struct Restore(Option<bool>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            CSV_EXCEL_COMPAT_OVERRIDE.with(|c| c.set(self.0));
+        }
+    }
+    let _restore = Restore(CSV_EXCEL_COMPAT_OVERRIDE.with(|c| c.replace(Some(on))));
+    f()
+}
+
+/// How the fields of a CSV or TSV are typed when it is read as a table: the one place that decides (K0149, 2026-12-02). Taken once on the thread that opens the file (`CsvTyping::current()`) and passed to
+/// whatever reads the fields (it may run on another thread).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CsvTyping {
+    excel: bool,
+}
+
+impl CsvTyping {
+    /// The setting now (the test's choice on this thread, else the application's, else Excel's way).
+    pub fn current() -> Self {
+        let excel = CSV_EXCEL_COMPAT_OVERRIDE.with(|c| c.get()).unwrap_or_else(|| CSV_EXCEL_COMPAT_SOURCE.get().is_none_or(|source| source()));
+        Self { excel }
+    }
+
+    /// Excel's way (a date, a number, a formula where the text reads as one): for data a program makes itself, not for a user's file.
+    pub const EXCEL: Self = Self { excel: true };
+
+    /// Whether the fields are read as Excel would.
+    pub fn is_excel(self) -> bool {
+        self.excel
+    }
+
+    /// A field of a text file as a cell takes it: as typed in (`parse_imported`) with Excel's way; else the text as it is (`007` stays `007`, `=A1+B1` is text, `12/31` is not a date).
+    pub fn parse(self, field: &str, date1904: bool) -> Typed {
+        if self.excel { parse_imported(field, date1904) } else { Typed::Value(CellValue::Text(field.to_string()), None) }
+    }
+
+    /// A field of a text file as a value of a table a query reads (a CSV of the SQL panel or of a dataset): a number when the text is one (Excel's way), else the text; with the setting off, the text.
+    /// An empty field is empty.
+    pub fn table_value(self, field: &str) -> CellValue {
+        if field.is_empty() {
+            return CellValue::Empty;
+        }
+        let text = || CellValue::Text(field.chars().take(32_767).collect());
+        if !self.excel {
+            return text();
+        }
+        field.trim().parse::<f64>().ok().filter(|n| n.is_finite()).map(CellValue::Number).unwrap_or_else(text)
     }
 }

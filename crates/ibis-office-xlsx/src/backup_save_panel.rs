@@ -14,12 +14,12 @@ use gpui_kit::*;
 
 use crate::shell::backup_save::*;
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(BackupSavePanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// ツール > バックアップと保存先の設定… を開く.
     pub fn open_xlsx_backup_save_settings_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.sheet_state().is_none() {
@@ -256,14 +256,12 @@ impl SlideEditor {
                             .text_color(theme.foreground)
                             .child(text("xlsx.backupsave.section-backup")),
                     )
-                    .child(
-                        crate::shell::chrome::checkbox_button("toggle-always-backup-btn", text("xlsx.backupsave.always-backup-label"), always_create, false, cx.listener(|this, _, _, cx| {
+                    .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("toggle-always-backup-btn", text("xlsx.backupsave.always-backup-label"), always_create, false, cx.listener(|this, _, _, cx| {
                                 if let Some(p) = this.wb_mut().panels.backup_save.as_mut() {
                                     p.always_create_backup = !p.always_create_backup;
                                     cx.notify();
                                 }
-                            })),
-                    )
+                            })),]))
                     .child(
                         div()
                             .text_sm()
@@ -273,22 +271,17 @@ impl SlideEditor {
                     .child(
                         h_flex()
                             .gap_2()
-                            .child(
-                                crate::shell::chrome::radio_button("fmt-xlk-btn", is_xlk, false, text("xlsx.backupsave.format-xlk"), cx.listener(|this, _, _, cx| {
+                            .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("fmt-xlk-btn", is_xlk, false, text("xlsx.backupsave.format-xlk"), cx.listener(|this, _, _, cx| {
                                         if let Some(p) = this.wb_mut().panels.backup_save.as_mut() {
                                             p.backup_format = BackupFormat::Xlk;
                                             cx.notify();
                                         }
-                                    })),
-                            )
-                            .child(
-                                crate::shell::chrome::radio_button("fmt-xlsx-btn", !is_xlk, false, text("xlsx.backupsave.format-xlsx"), cx.listener(|this, _, _, cx| {
+                                    }))).into_any_element(), (crate::shell::chrome::radio_button("fmt-xlsx-btn", !is_xlk, false, text("xlsx.backupsave.format-xlsx"), cx.listener(|this, _, _, cx| {
                                         if let Some(p) = this.wb_mut().panels.backup_save.as_mut() {
                                             p.backup_format = BackupFormat::Xlsx;
                                             cx.notify();
                                         }
-                                    })),
-                            ),
+                                    }))).into_any_element()])),
                     )
                     .child(
                         div()
@@ -299,22 +292,17 @@ impl SlideEditor {
                     .child(
                         h_flex()
                             .gap_2()
-                            .child(
-                                crate::shell::chrome::radio_button("loc-same-btn", use_same_folder, false, text("xlsx.backupsave.loc-same-folder"), cx.listener(|this, _, _, cx| {
+                            .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("loc-same-btn", use_same_folder, false, text("xlsx.backupsave.loc-same-folder"), cx.listener(|this, _, _, cx| {
                                         if let Some(p) = this.wb_mut().panels.backup_save.as_mut() {
                                             p.use_same_folder = true;
                                             cx.notify();
                                         }
-                                    })),
-                            )
-                            .child(
-                                crate::shell::chrome::radio_button("loc-custom-btn", !use_same_folder, false, text("xlsx.backupsave.loc-custom-folder"), cx.listener(|this, _, _, cx| {
+                                    }))).into_any_element(), (crate::shell::chrome::radio_button("loc-custom-btn", !use_same_folder, false, text("xlsx.backupsave.loc-custom-folder"), cx.listener(|this, _, _, cx| {
                                         if let Some(p) = this.wb_mut().panels.backup_save.as_mut() {
                                             p.use_same_folder = false;
                                             cx.notify();
                                         }
-                                    })),
-                            ),
+                                    }))).into_any_element()])),
                     )
                     .when(!use_same_folder, |this| {
                         this.child(
@@ -341,7 +329,7 @@ impl SlideEditor {
                             .text_color(theme.foreground)
                             .child(text("xlsx.backupsave.section-workbook")),
                     )
-                    .child(
+                    .child(crate::shell::chrome::checkbox_row("", [
                         crate::shell::chrome::Checkbox::new("toggle-wb-backup-override-btn")
                             .label(text("xlsx.backupsave.wb-backup-label"))
                             .shown(&match wb_override { Some(on) => crate::shell::chrome::Shown::One(on), None => crate::shell::chrome::Shown::Mixed })
@@ -355,7 +343,7 @@ impl SlideEditor {
                                     cx.notify();
                                 }
                             })),
-                    )
+                    ]))
                     .child(
                         crate::shell::chrome::action_button("manual-backup-now-btn")
                             .outline()

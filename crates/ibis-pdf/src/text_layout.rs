@@ -124,6 +124,7 @@ pub fn page_text(index: &PageTextIndex, layout: TextLayout) -> String {
 /// vertical counts too.)
 fn vertical_runs(glyphs: &[Glyph], flagged: &[bool]) -> Vec<bool> {
     let n = glyphs.len();
+    // limit-ok: one for each character of the page's text (in memory)
     let mut steps = vec![false; n.saturating_sub(1)];
     for i in 0..n.saturating_sub(1) {
         let (a, b) = (&glyphs[i], &glyphs[i + 1]);

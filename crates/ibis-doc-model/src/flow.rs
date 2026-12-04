@@ -103,6 +103,40 @@ pub struct PageSetup {
     /// 文字列の方向 (`w:sectPr/w:textDirection`): across (`LrTb`), down with
     /// the lines right to left (`TbRl`, 縦書き) or up (`BtLr`).
     pub direction: CellDirection,
+    /// 描画グリッド (the settings' `w:drawingGrid*`: the document's): the lines 表示 > グリッド線 draws.
+    pub drawing_grid: DrawingGrid,
+}
+
+/// The drawing grid (描画グリッド; the settings' `w:drawingGridHorizontalSpacing`, `w:drawingGridVerticalSpacing`, `w:displayHorizontalDrawingGridEvery`,
+/// `w:displayVerticalDrawingGridEvery`, `w:doNotUseMarginsForDrawingGridOrigin`, `w:drawingGridHorizontalOrigin`, `w:drawingGridVerticalOrigin`), which Word's 表示 > グリッド線
+/// draws (not the document grid `w:docGrid`: #287). Word 365 on Windows, `Document.GridDistanceHorizontal` and the others of a file without each setting: 9 pt, every 1,
+/// from the margins (the origin 85.05 pt, 99.2 pt = 1701, 1984 twips when the margins are not used and no origin is given). `Horizontal` is along the text (across writing: the
+/// vertical lines' distance; vertical writing: the horizontal lines'), `Vertical` across it. Spacings and origins in EMU.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DrawingGrid {
+    pub horizontal_spacing: Emu,
+    pub vertical_spacing: Emu,
+    /// A line is drawn every this many grid steps (0: no lines in that direction, Word 365).
+    pub horizontal_every: u32,
+    pub vertical_every: u32,
+    /// The origin is the text area's corner (`w:doNotUseMarginsForDrawingGridOrigin` absent); else the paper's.
+    pub origin_from_margins: bool,
+    pub horizontal_origin: Emu,
+    pub vertical_origin: Emu,
+}
+
+impl Default for DrawingGrid {
+    fn default() -> Self {
+        Self {
+            horizontal_spacing: 9 * 12_700,
+            vertical_spacing: 9 * 12_700,
+            horizontal_every: 1,
+            vertical_every: 1,
+            origin_from_margins: true,
+            horizontal_origin: 1701 * 635,
+            vertical_origin: 1984 * 635,
+        }
+    }
 }
 
 /// 行番号 (`w:lnNumType`): every `count_by`th line numbered, from `start`,
@@ -405,6 +439,7 @@ impl Default for PageSetup {
             columns: PageColumns::default(),
             line_numbers: None,
             direction: CellDirection::LrTb,
+            drawing_grid: DrawingGrid::default(),
         }
     }
 }
@@ -1491,6 +1526,47 @@ fn substitute_for_kana(name: &str) -> &str {
 /// `hAnsi` typefaces other than Century and Calibri (expected to be this one, as the two agree character for character), `w:hint="eastAsia"`, Complex Script, vertical text.
 const FALLBACK_TYPEFACES_TSV: &str = include_str!("fallback_typefaces.tsv");
 
+/// Where the fallback typeface depends on the `hAnsi` typeface (#188, Word 365 on Windows, 2026-11-27): the rows of `fallback_typefaces_by_hansi.tsv`, made by
+/// `scripts/gen-word-fallback-by-hansi.py` from the characters of the nine blocks above set apart, in 15 `hAnsi` typefaces. An `hAnsi` typeface of the Mincho family (ＭＳ 明朝,
+/// ＭＳ Ｐ明朝, 游明朝) draws ⁊ ⁎ ⁕ (204A - 205E), ‗ ‣ ⇕ ▬ ► ◄ ◘ ◙ in Times New Roman, where Calibri, Century, Arial, Courier New, Meiryo, ＭＳ ゴシック and 游ゴシック draw them in
+/// Segoe UI Symbol, Cambria Math or Courier New; Segoe UI draws ․ ‥ ‵ ※ Ⅰ - ⅼ ⑴ - ⒵ in ＭＳ ゴシック instead of ＭＳ 明朝. The `eastAsia` typeface does not change it.
+const FALLBACK_BY_HANSI_TSV: &str = include_str!("fallback_typefaces_by_hansi.tsv");
+
+/// The family of an `hAnsi` typeface that has its own fallback typefaces (`fallback_typefaces_by_hansi.tsv`).
+fn hansi_family(typeface: &str) -> Option<&'static str> {
+    let t = typeface.trim();
+    const MINCHO: [&str; 6] = ["ＭＳ 明朝", "ＭＳ Ｐ明朝", "游明朝", "MS Mincho", "MS PMincho", "Yu Mincho"];
+    if MINCHO.iter().any(|m| t.eq_ignore_ascii_case(m)) {
+        Some("mincho")
+    } else if t.eq_ignore_ascii_case("Segoe UI") {
+        Some("segoeui")
+    } else {
+        None
+    }
+}
+
+/// `fallback_typeface` for a character of the `hAnsi` typeface `h_ansi`: the typeface its family draws it in where that differs (`fallback_typefaces_by_hansi.tsv`).
+pub fn fallback_typeface_in(h_ansi: &str, c: char) -> Option<&'static str> {
+    if let Some(family) = hansi_family(h_ansi) {
+        static TABLE: std::sync::OnceLock<Vec<(&'static str, u32, u32, &'static str)>> = std::sync::OnceLock::new();
+        let table = TABLE.get_or_init(|| {
+            FALLBACK_BY_HANSI_TSV
+                .lines()
+                .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+                .filter_map(|l| {
+                    let mut f = l.split('\t');
+                    Some((f.next()?, u32::from_str_radix(f.next()?, 16).ok()?, u32::from_str_radix(f.next()?, 16).ok()?, f.next()?))
+                })
+                .collect()
+        });
+        let u = c as u32;
+        if let Some((.., name)) = table.iter().find(|(fam, first, last, _)| *fam == family && *first <= u && u <= *last) {
+            return Some(name);
+        }
+    }
+    fallback_typeface(c)
+}
+
 /// A character the carrying over of Word's fallback typeface looks at: see `FallbackCarry::next`.
 #[derive(Clone, Copy, Debug)]
 pub struct CarryInput<'a> {
@@ -1540,13 +1616,13 @@ impl FallbackCarry {
         let CarryInput { c, slot, typeface, bold, italic, line_start, has_glyph: own } = input;
         // A zero width space is seen through: it neither cuts nor carries.
         if c == '\u{200b}' {
-            return CarryChoice { fallback: fallback_typeface(c), carried: false };
+            return CarryChoice { fallback: fallback_typeface_in(typeface, c), carried: false };
         }
         if slot != FontSlot::HAnsi || own || c == ' ' || c == '\u{a0}' || c == '\t' {
             self.previous = None;
             return CarryChoice { fallback: None, carried: false };
         }
-        let apart = fallback_typeface(c);
+        let apart = fallback_typeface_in(typeface, c);
         let carried_from = self
             .previous
             .as_ref()
@@ -2216,6 +2292,20 @@ pub struct TextEffects {
     /// A gradient fill (`w14:textFill/w14:gradFill`): stops (position in 100 000ths, colour) and the angle in
     /// 60 000ths of a degree (0: left to right).
     pub gradient: Option<(Vec<(u32, Rgb)>, i32)>,
+    /// The gradient is a path one (`w14:path`, from the middle) and not a linear one.
+    pub gradient_path: bool,
+    /// A solid fill (`w14:textFill/w14:solidFill`): colour and opacity (0 to 255).
+    pub solid_fill: Option<(Rgb, u8)>,
+    /// No fill (`w14:textFill/w14:noFill`): only the outline shows.
+    pub no_fill: bool,
+    /// The outline's dash (`w14:textOutline/w14:prstDash`, `a:prstDash`'s names), `None` solid.
+    pub outline_dash: Option<crate::LineDash>,
+    /// A gradient of the outline (`w14:textOutline/w14:gradFill`), as `gradient`.
+    pub outline_gradient: Option<(Vec<(u32, Rgb)>, i32)>,
+    /// A reflection (`w14:reflection`).
+    pub reflection: Option<crate::Reflection>,
+    /// A bevel (`w14:props3d/w14:bevelT`).
+    pub bevel: Option<crate::Bevel>,
 }
 
 /// A text shadow (`w14:shadow`): blur and distance (EMU), direction (60 000ths of a degree), colour, opacity.
@@ -2226,6 +2316,12 @@ pub struct TextShadow {
     pub direction: i32,
     pub color: Rgb,
     pub alpha: u8,
+    /// Scale (`w14:sx`, `w14:sy`, 100 000ths), skew (`w14:kx`, `w14:ky`, 60 000ths of a degree) and alignment (`w14:algn`).
+    pub sx: i32,
+    pub sy: i32,
+    pub kx: i32,
+    pub ky: i32,
+    pub align: crate::TileAlign,
 }
 
 /// A two-color shading pattern (`ST_Shd` stripes and crosses).
@@ -3563,19 +3659,67 @@ impl FlowThemeColor {
                 "folHlink" => Some(Rgb(0x954f72)),
                 _ => None,
             })?;
-        let byte = |v: Option<&str>| v.and_then(|s| u8::from_str_radix(s, 16).ok()).map(|b| b as f32 / 255.0);
-        let channels = [(base.0 >> 16) & 0xff, (base.0 >> 8) & 0xff, base.0 & 0xff].map(|c| {
-            let mut c = c as f32;
-            if let Some(t) = byte(self.tint.as_deref()) {
-                c += (255.0 - c) * (1.0 - t);
-            }
-            if let Some(s) = byte(self.shade.as_deref()) {
-                c *= s;
-            }
-            c.round().clamp(0.0, 255.0) as u32
-        });
-        Some(Rgb((channels[0] << 16) | (channels[1] << 8) | channels[2]))
+        let byte = |v: Option<&str>| v.and_then(|s| u8::from_str_radix(s, 16).ok()).map(|b| f64::from(b) / 255.0);
+        let (tint, shade) = (byte(self.tint.as_deref()), byte(self.shade.as_deref()));
+        if tint.is_none() && shade.is_none() {
+            return Some(base);
+        }
+        // Word works on the colour's lightness (HSL), not on its channels (Microsoft Word 16.0.20625, all 60 squares of the colour table of a new document, `tasks/doc/requests/2026-11-30-290-theme-truth-result.md`:
+        // text 2, 0E2841, 90% lighter: DCEAF7, where the channels' own tint gives E7EAEC): `w:themeTint` t is `L * t + (1 - t)`, `w:themeShade` s is `L * s`; the channels are cut, not rounded
+        // (E8E8E8 with BF: ADADAD). Word's own integer steps of hue and saturation leave a channel one off in some squares.
+        let (h, mut l, sat) = rgb_to_hls(base);
+        if let Some(t) = tint {
+            l = l * t + (1.0 - t);
+        }
+        if let Some(s) = shade {
+            l *= s;
+        }
+        Some(hls_to_rgb(h, l.clamp(0.0, 1.0), sat))
     }
+}
+
+fn rgb_to_hls(rgb: Rgb) -> (f64, f64, f64) {
+    let (r, g, b) = (f64::from((rgb.0 >> 16) & 0xff) / 255.0, f64::from((rgb.0 >> 8) & 0xff) / 255.0, f64::from(rgb.0 & 0xff) / 255.0);
+    let (max, min) = (r.max(g).max(b), r.min(g).min(b));
+    let l = (max + min) / 2.0;
+    if max == min {
+        return (0.0, l, 0.0);
+    }
+    let d = max - min;
+    let s = if l > 0.5 { d / (2.0 - max - min) } else { d / (max + min) };
+    let h = if max == r {
+        (g - b) / d + if g < b { 6.0 } else { 0.0 }
+    } else if max == g {
+        (b - r) / d + 2.0
+    } else {
+        (r - g) / d + 4.0
+    } / 6.0;
+    (h, l, s)
+}
+
+fn hls_to_rgb(h: f64, l: f64, s: f64) -> Rgb {
+    let channel = |t: f64, p: f64, q: f64| {
+        let t = t.rem_euclid(1.0);
+        if t < 1.0 / 6.0 {
+            p + (q - p) * 6.0 * t
+        } else if t < 0.5 {
+            q
+        } else if t < 2.0 / 3.0 {
+            p + (q - p) * (2.0 / 3.0 - t) * 6.0
+        } else {
+            p
+        }
+    };
+    let (r, g, b) = if s == 0.0 {
+        (l, l, l)
+    } else {
+        let q = if l < 0.5 { l * (1.0 + s) } else { l + s - l * s };
+        let p = 2.0 * l - q;
+        (channel(h + 1.0 / 3.0, p, q), channel(h, p, q), channel(h - 1.0 / 3.0, p, q))
+    };
+    // Cut to the channel (a whole 8-bit step is never reached by arithmetic noise: the 1e-9).
+    let byte = |v: f64| (v * 255.0 + 1e-9).floor().clamp(0.0, 255.0) as u32;
+    Rgb((byte(r) << 16) | (byte(g) << 8) | byte(b))
 }
 
 /// Run properties, each unset (`None`) until some level sets it: the direct
@@ -4330,10 +4474,20 @@ impl FlowStyles {
         run
     }
 
-    /// The id of the paragraph style named `name` (`heading 1`), ignoring case.
+    /// The id of the paragraph style named `name` (`heading 1`), ignoring case; failing that the one whose name is the same with the spaces, hyphens and underscores taken out (`Heading1`, `heading-1`: K0144 R9).
     pub fn paragraph_style_named(&self, name: &str) -> Option<&str> {
-        self.styles.iter().find(|(_, s)| s.kind == StyleKind::Paragraph && s.name.eq_ignore_ascii_case(name)).map(|(id, _)| id.as_str())
+        let paragraphs = || self.styles.iter().filter(|(_, s)| s.kind == StyleKind::Paragraph);
+        if let Some((id, _)) = paragraphs().find(|(_, s)| s.name.eq_ignore_ascii_case(name)) {
+            return Some(id.as_str());
+        }
+        let wanted = style_key(name);
+        paragraphs().find(|(_, s)| style_key(&s.name) == wanted).map(|(id, _)| id.as_str())
     }
+}
+
+/// The key styles are compared by: a name or an id with its case, spaces, hyphens and underscores taken out (`heading 1`, `Heading 1` and `Heading1` are one).
+pub fn style_key(name: &str) -> String {
+    name.chars().filter(|c| !c.is_whitespace() && *c != '-' && *c != '_').flat_map(char::to_lowercase).collect()
 }
 
 impl FlowParagraph {
@@ -4384,6 +4538,7 @@ impl FlowParagraph {
 impl FlowDocument {
     /// An id for a new shape (a chart): above the ids of the shapes in the document, and as `new_id`.
     pub fn new_shape_id(&self) -> u64 {
+        // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
         fn max(blocks: &[Block], m: &mut u64) {
             for b in blocks {
                 match b {
@@ -4417,6 +4572,7 @@ impl FlowDocument {
     /// An id for a new paragraph or table: larger than any in the document
     /// and than any the file had.
     pub fn new_id(&self) -> u32 {
+        // limit-ok: walks a document tree whose nest is kept by every reader and command (`MAX_TABLE_NESTING`, `valid_groups`)
         fn max(blocks: &[Block], m: &mut u32) {
             for b in blocks {
                 match b {
@@ -4486,6 +4642,7 @@ impl FlowDocument {
             }
         }
         let styles_arc = self.styles.clone();
+        // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
         fn retheme_blocks(blocks: &mut [Block], colors: &[(String, Rgb)], styles: &FlowStyles) {
             for b in blocks {
                 match b {
@@ -4900,6 +5057,7 @@ fn labels_and_chapter_numbers(doc: &FlowDocument) -> (std::collections::HashMap<
     let mut counters: HashMap<(u32, bool), [u32; 9]> = HashMap::new();
     let mut out = HashMap::new();
     let mut chapters = HashMap::new();
+    // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
     fn walk(blocks: &[Block], numbering: &Numbering, counters: &mut HashMap<(u32, bool), [u32; 9]>, out: &mut HashMap<u32, String>, chapters: &mut HashMap<u32, String>) {
         for b in blocks {
             match b {
@@ -5392,6 +5550,7 @@ impl FlowDocument {
             false
         };
 
+        // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
         fn collect_blocks<'a>(blocks: &'a [crate::Block], rev: bool, ps: &mut Vec<&'a FlowParagraph>) {
             let iter: Box<dyn Iterator<Item = &'a crate::Block>> = if rev {
                 Box::new(blocks.iter().rev())

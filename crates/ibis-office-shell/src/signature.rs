@@ -15,7 +15,7 @@ use gpui_kit::*;
 use crate::signature_trust::{self, Trust};
 use ibis_formats::ibis_ooxml::signature::{Check, Inspection, Malformed, Reason, SignatureReport, Status};
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 use crate::i18n::{format, text};
 
@@ -42,7 +42,7 @@ pub(crate) enum SignatureWay {
 /// How many lines of what does not agree one signature lists.
 const DETAIL_LINES: usize = 5;
 
-impl SlideEditor {
+impl BaseEditor {
     /// Whether the file as opened has digital signatures.
     pub fn has_digital_signature(&self) -> bool {
         self.signature.present
@@ -120,6 +120,7 @@ impl SlideEditor {
     }
 
     /// The information bar's button: look at the signatures of the file as opened, and show the result.
+    // limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
     pub fn show_signature_report(&mut self, cx: &mut Context<Self>) {
         // A viewer of a PDF, XPS or OFD words its own report (its signatures are not an Open Packaging package).
         if let Some(report) = with_format!(self, signature_report(self)) {
@@ -165,6 +166,11 @@ pub(crate) fn report_text(inspection: &Inspection, trusts: &[Option<Trust>]) -> 
             for (i, report) in reports.iter().enumerate() {
                 lines.extend(signature_lines(i + 1, report, trusts.get(i).copied().flatten()));
             }
+            // With several signatures: the parts none of them lists, as a line of its own (GitHub issue #232, R9).
+            let by_none = ibis_formats::ibis_ooxml::signature::uncovered_by_every_signature(reports);
+            if reports.len() > 1 && !by_none.is_empty() {
+                lines.push(format("shell.signature.report.uncovered-by-all", &[("count", &by_none.len())]));
+            }
         }
     }
     lines.push(String::new());
@@ -200,6 +206,26 @@ fn signature_lines(n: usize, report: &SignatureReport, trust: Option<Trust>) -> 
         }
         if others.len() > DETAIL_LINES {
             lines.push(format("shell.signature.report.more", &[("count", &(others.len() - DETAIL_LINES))]));
+        }
+    }
+    if let Some(scope) = &report.scope {
+        if scope.unchecked {
+            lines.push(text("shell.signature.report.duplicate-names").to_string());
+        }
+        if !scope.uncovered_parts.is_empty() {
+            lines.push(format("shell.signature.report.uncovered", &[("count", &scope.uncovered_parts.len())]));
+            for name in scope.uncovered_parts.iter().take(DETAIL_LINES) {
+                lines.push(format("shell.signature.report.uncovered-item", &[("what", name)]));
+            }
+            if scope.uncovered_parts.len() > DETAIL_LINES {
+                lines.push(format("shell.signature.report.more", &[("count", &(scope.uncovered_parts.len() - DETAIL_LINES))]));
+            }
+        }
+        if !scope.content_type_changes.is_empty() {
+            lines.push(format("shell.signature.report.content-type-changed", &[("count", &scope.content_type_changes.len())]));
+        }
+        if !scope.unlisted_relationships.is_empty() {
+            lines.push(format("shell.signature.report.unlisted-relationships", &[("count", &scope.unlisted_relationships.len())]));
         }
     }
     lines

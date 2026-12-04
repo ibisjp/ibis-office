@@ -22,6 +22,12 @@ pub fn is_xdw(bytes: &[u8]) -> bool {
     }) && bytes.get(10..16) == Some(&[0x83, 0x04, 0x01, 0x0d, 0x0a, 0x01])
 }
 
+/// Whether the file is a DocuWorks binder (.xbd): the header of a document, whose first record (the root of the property tree, `0xc014`) is the binder's, not the document's (`0xc013`).
+/// `is_xdw` is true for both: a binder is opened by `XdwContainer` as the pages of its documents one after the other.
+pub fn is_xbd(bytes: &[u8]) -> bool {
+    is_xdw(bytes) && bytes.get(8..10) == Some(&[0xc0, 0x14])
+}
+
 impl XdwContainer {
     pub fn from_bytes(bytes: Arc<[u8]>) -> Result<Self> {
         let document = Document::open(bytes).map_err(map_error)?;
@@ -62,20 +68,43 @@ impl XdwContainer {
     }
 }
 
+/// The error as the i18n key of its message (`xdw.error.*` in the shell's tables, both languages): the one that shows the error turns the key into the
+/// language's text (`ibis_office_shell::i18n::text`, which gives back a text that is not a key as it is).
 fn map_error(error: ibis_xdw_read::Error) -> Error {
     use ibis_xdw_read::Error::*;
     Error::new(match error {
-        Invalid => "Invalid DocuWorks document",
-        Protected => "This DocuWorks document is protected",
-        Binder => "DocuWorks binders (.xbd) are unsupported",
-        UnsupportedDrawing => "Unsupported DocuWorks drawing",
-        Limit => "DocuWorks document exceeds the resource limits",
+        Invalid => "xdw.error.invalid",
+        Protected => "xdw.error.protected",
+        Binder => "xdw.error.binder",
+        UnsupportedDrawing => "xdw.error.unsupported-drawing",
+        Limit => "xdw.error.limit",
     })
 }
+
+/// The i18n keys of the messages `map_error` gives.
+pub const ERROR_KEYS: [&str; 5] = ["xdw.error.invalid", "xdw.error.protected", "xdw.error.binder", "xdw.error.unsupported-drawing", "xdw.error.limit"];
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// #254: the binders of the sample set (not in the repository; skipped where they are not): `is_xbd` and the pages of the documents in order.
+    #[test]
+    fn k254_a_binder_opens_as_the_pages_of_its_documents() {
+        let root = std::env::var_os("IBIS_DOCUWORKS_DIR").map(std::path::PathBuf::from).unwrap_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/docuworks"));
+        for name in ["test_xbd_ver8.xbd", "test_xbd_ver9.xbd", "test_xbd_ver10.xbd"] {
+            let Ok(bytes) = std::fs::read(root.join(name)) else { continue };
+            assert!(is_xdw(&bytes) && is_xbd(&bytes), "{name}");
+            let binder = XdwContainer::from_bytes(Arc::from(bytes)).unwrap();
+            assert_eq!(binder.page_infos().len(), 2, "{name}");
+            for index in 0..2 {
+                assert!(!binder.interpret_page_scene(index).unwrap().display_list.is_empty(), "{name} page {index}");
+            }
+            assert!(binder.interpret_page_scene(2).is_err());
+        }
+        let document = include_bytes!("../../ibis-xdw-read/tests/fixtures/rotated-emf-scan.xdw");
+        assert!(is_xdw(document) && !is_xbd(document));
+    }
 
     #[test]
     fn opens_scan_without_a_legacy_decoder() {

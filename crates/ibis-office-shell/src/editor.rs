@@ -4,13 +4,14 @@
 //! The presentation editor window: state, editing operations and layout.
 //!
 //! Rendering is split by area: `chrome.rs`, `status_bar.rs`, `workspace.rs` and
-//! `thumbnails.rs` add `impl SlideEditor` blocks for their part of the window.
+//! `thumbnails.rs` add `impl BaseEditor` blocks for their part of the window.
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::slider::{SliderEvent, SliderScale, SliderState};
 use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
+use crate::interaction;
 
 use ibis_doc_model::{
     Command, Document, EmuPoint, EmuRect, Presentation, ResizeHandle, Shape, ShapeId, ShapeKind, Sheet,
@@ -23,7 +24,7 @@ use crate::format::{FormatState, state_for_model, with_format};
 use crate::actions::{CancelTool, CloseFile, DeleteSelection, NextSlide, Open, PreviousSlide, Redo, Undo};
 
 /// Key context of the editor; see the bindings in `ibis_office_app::init`.
-pub const CONTEXT: &str = "SlideEditor";
+pub const CONTEXT: &str = "BaseEditor";
 /// Key context of the workspace with the slide (the editor's focus).
 pub const WORKSPACE_CONTEXT: &str = "SlideWorkspace";
 /// Key context of the slide list.
@@ -87,33 +88,19 @@ const ZOOM_LIST_DOWN: f32 = 0.8;
 const WHEEL_ZOOM_STEP: f32 = 1.1;
 const WHEEL_ZOOM_DOUBLING: f32 = 150.0;
 /// A press that moves less than this is a click, not a drag, in pixels.
-pub const DRAG_THRESHOLD: f32 = 3.0;
+pub use crate::shape_gesture::DRAG_THRESHOLD;
 /// The smallest side a text box can be resized to, in EMU (0.1 in).
 const MIN_SHAPE_SIDE: i64 = 91_440;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Tool {
-    Select,
-    TextBox,
-    /// The insert mode of a preset shape (`ST_ShapeType`, such as `"rect"`), as the sheet's Insert > Shapes arms it.
-    Shape(&'static str),
-    /// The insert mode of a line or connector (straight, elbow, curved; its arrow heads), as `shape_state::Tool::Line`.
-    Line { kind: crate::shape_items::LineKind, arrow: crate::shape_items::ArrowKind },
-}
+/// What a press on the page does (the insert mode): one type and one field (`BaseEditor::tool`) on the three screens (K0142).
+pub use crate::shape_state::Tool;
 
-/// A pointer drag in progress. Frames are previewed while dragging and
+/// A pointer drag in progress. Frames are previewed while dragging (`shape_gesture`, the same on every screen) and
 /// committed as one command on release.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub enum Drag {
-    Move { shape: ShapeId, start: Point<Pixels>, current: Point<Pixels>, origin: EmuRect },
-    Resize {
-        shape: ShapeId,
-        handle: ResizeHandle,
-        start: Point<Pixels>,
-        current: Point<Pixels>,
-        origin: EmuRect,
-        keep_aspect_on_corners: bool,
-    },
+    /// Shapes carried, one resized or one turned.
+    Shape(crate::shape_gesture::ShapeDrag),
     Create { start: Point<Pixels>, current: Point<Pixels> },
 }
 
@@ -134,9 +121,32 @@ pub struct SlideLayout {
     pub origin: Point<Pixels>,
     /// Pixels per EMU.
     pub scale: f32,
+    /// The span (left, right) of the EMU x that the page is shown turned over in (K0129 T59: a sheet that runs right to left): a pointer is turned back into the page's own x by `to_emu`.
+    pub mirror: Option<(i64, i64)>,
+}
+
+/// The handle of a frame that is shown turned over (K0129 T59) as it is on the page's own frame: the one on the left is on the right.
+pub fn handle_turned_over(handle: ResizeHandle) -> ResizeHandle {
+    match handle {
+        ResizeHandle::TopLeft => ResizeHandle::TopRight,
+        ResizeHandle::TopRight => ResizeHandle::TopLeft,
+        ResizeHandle::BottomLeft => ResizeHandle::BottomRight,
+        ResizeHandle::BottomRight => ResizeHandle::BottomLeft,
+        ResizeHandle::Left => ResizeHandle::Right,
+        ResizeHandle::Right => ResizeHandle::Left,
+        other => other,
+    }
 }
 
 impl SlideLayout {
+    /// The x of the page, in EMU, that is shown at `x`: the same, or turned back (the turning over is its own inverse).
+    pub fn turned_x(&self, x: i64) -> i64 {
+        match self.mirror {
+            Some((left, right)) => left + ibis_office_base::text_direction::Direction::RightToLeft.x_i64(x - left, right - left),
+            None => x,
+        }
+    }
+
     /// The zoom this scale shows, 1.0 being 100%.
     pub(crate) fn zoom(&self, px_per_inch_at_100: f32) -> f32 {
         self.scale * ibis_doc_model::EMU_PER_INCH as f32 / px_per_inch_at_100
@@ -151,7 +161,7 @@ impl SlideLayout {
     }
 
     pub fn to_emu(&self, p: Point<Pixels>) -> EmuPoint {
-        EmuPoint::new(self.to_emu_len(p.x - self.origin.x), self.to_emu_len(p.y - self.origin.y))
+        EmuPoint::new(self.turned_x(self.to_emu_len(p.x - self.origin.x)), self.to_emu_len(p.y - self.origin.y))
     }
 }
 
@@ -271,7 +281,7 @@ impl RulerUnit {
 }
 
 // The ruler's unit is one setting for the three screens (each screen's menus call these).
-impl SlideEditor {
+impl BaseEditor {
     /// The colour just picked from a palette: with its theme reference when it was a square of the theme's rows (so a fill or an outline
     /// follows the theme), else `rgb` as it is. The reference is taken: it serves one pick.
     pub fn picked_color(&mut self, rgb: ibis_doc_model::Rgb) -> ibis_doc_model::Color {
@@ -303,7 +313,7 @@ impl SlideEditor {
     }
 }
 
-pub struct SlideEditor {
+pub struct BaseEditor {
     /// The theme reference of the theme square of a colour palette just picked, for the format that takes the colour to keep (see
     /// `picked_color`). Cleared when another square is picked.
     pub theme_pick: Option<ibis_doc_model::ThemeRef>,
@@ -382,7 +392,7 @@ pub struct SlideEditor {
     /// The input state inside the zoom dialog.
     pub zoom_dialog_input: Entity<InputState>,
     _zoom_dialog_subscription: Subscription,
-    /// EntityId of this SlideEditor, used to identify this window in the Window menu (#111).
+    /// EntityId of this BaseEditor, used to identify this window in the Window menu (#111).
     pub entity_id: gpui::EntityId,
     /// Whether the toolbar font size pulldown is open (#120).
     pub font_size_menu_open: bool,
@@ -438,6 +448,10 @@ pub struct SlideEditor {
     pub replace_fonts: Option<crate::replace_fonts::ReplaceFontsState>,
     /// ファイル名を変更 (the dialog of the menu at the file name in the title row: `shell/rename_file.rs`).
     pub rename_file: Option<crate::rename_file::RenameFileState>,
+    /// The AIアシスタント panel while it is open in the right pane (#229).
+    pub ai_panel: Option<crate::ai::panel::AiPanelState>,
+    /// The AIアシスタント conversation (kept while the app runs, also with the panel closed).
+    pub ai_chat: crate::ai::chat_ui::AiChat,
     /// 校閲 > 医療画像（DICOM）の匿名化と挿入… (the dialog that blacks out parts of the image: `shell/dicom_dialog.rs`).
     pub dicom_dialog: Option<crate::dicom_dialog::DicomDialogState>,
     /// The host that embeds the editor and keeps the file (`shell/host_editor.rs`): the file the document is tied to, read-only by the host.
@@ -464,6 +478,13 @@ pub struct SlideEditor {
     /// Scrolling of the recent files list of the start view.
     #[cfg(not(target_family = "wasm"))]
     pub(crate) recent_scroll: ScrollHandle,
+    /// The narrow start view's (K0133 item 1): whether 協力のお願い is open, the animation of its height (started at, from), the height its text has whole and the height it shows now.
+    /// The row of 新規作成 that scrolls sideways, and the whole view that scrolls up and down.
+    pub start_new_scroll: ScrollHandle,
+    /// Where the title row's middle part begins and where its buttons right of it begin, as this window last drew them (K0133 item 18: the room the file name has).
+    pub title_name_geometry: std::rc::Rc<std::cell::Cell<(f32, f32)>>,
+    /// Where the open list of a dropdown was drawn last in this window (K0133 item 8: a touch outside it only closes it).
+    pub dropdown_surface: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     /// Whether each file of the recent list exists, checked once on a background thread (a network share
     /// may be slow), not at every paint; a path with no entry yet is drawn as existing. Cleared when the
     /// start view shows again (`close_file`).
@@ -488,6 +509,8 @@ pub struct SlideEditor {
     pub(crate) format_prefs: Vec<Box<dyn std::any::Any>>,
     /// The sidebar is asked for (the title row's toggle, a panel opened). Whether it is on screen is `right_pane`.
     pub sidebar_open: bool,
+    /// Whether the right pane was on screen at the last draw: when it goes (closed by whatever way), the keys go back to the document if the pane's field had them (#310).
+    sidebar_was_open: bool,
     /// The last text typed into the find panel (kept after the panel closes: ⌘G / Shift+⌘G find with it).
     pub last_find_query: String,
     pub(crate) sidebar_layout: std::rc::Rc<std::cell::Cell<super::chrome::panel::PanelMeasurements>>,
@@ -530,6 +553,18 @@ pub struct SlideEditor {
     /// A finger has touched this window (K0061): with the system's own touch screens (iOS, Android) it is always so. A narrow window
     /// of a touch device scrolls the menu bar and the toolbar sideways instead of folding them (`shell/narrow_layout.rs`).
     pub touch_seen: bool,
+    /// A mouse has been used in this window since a finger (K0113): with `touch_seen`, what the use of the window says (`ibis_office_base::touch_mode::Evidence`).
+    pub mouse_seen: bool,
+    /// When a finger last touched this window (a touch screen's mouse events that follow it are not a mouse's).
+    pub last_touch_at: Option<crate::clock::Instant>,
+    /// When the arrow key last moved the selected shapes and how long the history was then (`shape_nudge`: presses a moment apart are one step of undo).
+    pub arrow_group: Option<(crate::clock::Instant, usize)>,
+    /// The colours (0xRRGGBB, above and below) of the bands this window drew last (`apply_edge_colors`): the window's root paints them over its safe-area margins (K0102). The window's own
+    /// (it was a `thread_local` shared by every window).
+    pub(crate) edge_colors: std::cell::Cell<(u32, u32)>,
+    /// A finger is on this window now (from `TouchPhase::Started` to `Ended` or `Cancelled`): the mouse events of that finger (every system's single finger also sends the
+    /// mouse's press, moves and release: Windows promotes it, the browser and the phones' layers send them) are not a mouse's.
+    pub touch_down: bool,
     /// The sideways scroll of the menu bar and of the toolbar in a narrow window of a touch device (K0061).
     pub menu_bar_scroll: ScrollHandle,
     pub toolbar_scroll: ScrollHandle,
@@ -545,6 +580,9 @@ pub struct SlideEditor {
     /// K0091: the ⌄ of the keyboard's toolbar closed the soft keyboard: the window takes no text input (`accepts_text_now`) until the user taps a place on the page
     /// (`on_touch_session`) or another file is loaded. The caret, the selection and what is being edited are kept.
     pub keyboard_closed: bool,
+    /// K0140: the text the app took in when it ended the input method's composition itself (the focus went to another place: `end_ime_session`), kept for the input method's own commit of the same text
+    /// that may follow (the Windows input method commits a click's composition too): `ime_replace_text` ignores that one commit. Ended by a key press, a new composition or the commit.
+    pub(crate) ime_entered: Option<String>,
     /// What the soft keyboard's scrolling last saw (`keyboard_scroll.rs`): the keyboard's height and where what is typed into is on the content, and how many more frames to look.
     pub(crate) kb_scroll: crate::keyboard_scroll::KeyboardScroll,
     /// The places the splitters (the lines a finger can take hold of, K0084) were drawn at: kept again with each render (`splitter_mark`).
@@ -585,6 +623,10 @@ pub struct SlideEditor {
     pub cmyk_notice: Option<crate::cmyk_profile::CmykNotice>,
     /// The file's digital signatures: whether it has any and whether the user was told saving invalidates them (shell/signature.rs).
     pub signature: crate::signature::SignatureState,
+    /// The question of what the file written does not keep (`after_save_loss_confirmed`) was answered with 続ける for this document.
+    pub(crate) save_loss_acknowledged: bool,
+    /// For the scenarios (K0129 T40): the information bar shown whatever the file is, so that every kind of bar can be looked at. `None` in the app.
+    pub infobar_forced: Option<crate::infobar::InfoBarKind>,
     /// Whether the save confirmation was asked by closing the window (its close button, or quitting the app) rather
     /// than by ファイル > 閉じる: once answered, the window goes instead of showing the start view (GitHub issue #27).
     pub close_window_after_confirm: bool,
@@ -597,7 +639,7 @@ pub struct SlideEditor {
     /// Whether synchronous scrolling (同期スクロール / XLSX-VIEW-014) is active.
     pub sync_scrolling: bool,
     /// Paired window and editor entity for side-by-side mode.
-    pub(crate) side_by_side_peer: Option<(AnyWindowHandle, Entity<SlideEditor>)>,
+    pub(crate) side_by_side_peer: Option<(AnyWindowHandle, Entity<BaseEditor>)>,
     /// Guard against recursive scroll syncing between paired windows.
     pub(crate) is_syncing_scroll: std::cell::Cell<bool>,
     /// Last scroll offset synced with peer window.
@@ -624,6 +666,13 @@ pub struct SlideEditor {
     pub opened_from_legacy: bool,
     /// Whether this document is opened in read-only / viewing mode (--read-only or ?view=1).
     pub read_only: bool,
+    /// The file the window opened has the read-only attribute (or no write permission): the window can still be edited and saved elsewhere, as Word does; what cannot be edited shows no editing
+    /// marks (#331, `is_view_only_window`).
+    pub file_read_only: bool,
+    /// The window shows the update log (`updater.log`: ヘルプ > 更新のログを表示): a copy of its text, read only, with no file (K0125). The menu again reads it again into this window.
+    pub update_log: bool,
+    /// The window has been rendered at least once (the セットアップ dialog of the startup check does not open before the first frame).
+    pub rendered_once: bool,
     /// Original JTD bytes: presence makes this document permanently read-only.
     pub jtd_original: Option<std::sync::Arc<[u8]>>,
     /// An auxiliary preview, not a reconstruction of the source document.
@@ -650,14 +699,19 @@ pub struct SlideEditor {
 
 static NEXT_FILE_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn new(mut presentation: Presentation, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        crate::menu_bar::install_item_row_height();
         crate::app::track_start_window(cx.entity_id(),Some(window.window_handle()),true,cx);
+        // When the window's editor is released, the formats let go of what they kept of its document (`document_release`).
+        cx.on_release(|this, _| crate::document_release::released(this.presentation())).detach();
         let owner = window.window_handle();
         let editor = cx.weak_entity();
         let dialog_keystrokes = cx.intercept_keystrokes(move |event, window, app| {
             if window.window_handle() == owner {
                 editor.update(app, |this, cx| {
+                    // K0140: a key press (whichever place has the focus) ends the memory of what `end_ime_session` entered: the input method's late commit comes without one.
+                    this.ime_entered = None;
                     // A key pressed with Alt held makes a combination, whoever takes the key (the app's own shortcuts, Ctrl+Alt+letter, take it before the bar's
                     // handler sees it): letting go of Alt is then not "Alt alone", which puts the focus on the bar (K0070, F1 of the Windows check).
                     if event.keystroke.modifiers.alt {
@@ -856,6 +910,8 @@ impl SlideEditor {
             grid_only: false,
             replace_fonts: None,
             rename_file: None,
+            ai_panel: None,
+            ai_chat: Default::default(),
             dicom_dialog: None,
             host: Default::default(),
             #[cfg(not(target_family = "wasm"))]
@@ -870,6 +926,9 @@ impl SlideEditor {
             last_choices: Default::default(),
             #[cfg(not(target_family = "wasm"))]
             recent_scroll: ScrollHandle::new(),
+            start_new_scroll: ScrollHandle::new(),
+            title_name_geometry: Default::default(),
+            dropdown_surface: Default::default(),
             #[cfg(not(target_family = "wasm"))]
             recent_exists: Default::default(),
             #[cfg(not(target_family = "wasm"))]
@@ -882,6 +941,7 @@ impl SlideEditor {
             format,
             format_prefs: crate::format::drivers().iter().map(|(_, driver)| driver.new_prefs()).collect(),
             sidebar_open: true,
+            sidebar_was_open: true,
             last_find_query: String::new(),
             sidebar_layout:Default::default(),
             active_row_dnd:None,
@@ -906,13 +966,19 @@ impl SlideEditor {
             slideshow_pill_width: Default::default(),
             body_width: 0.0,
             touch_seen: false,
+            mouse_seen: false,
+            last_touch_at: None,
+            arrow_group: None,
+            edge_colors: std::cell::Cell::new((0, 0)),
+            touch_down: false,
             menu_bar_scroll: ScrollHandle::new(),
             toolbar_scroll: ScrollHandle::new(),
             touch_scroll: Default::default(),
             overscroll_x: Default::default(),
             overscroll_y: Default::default(),
             soft_keyboard: crate::keyboard_toolbar::SoftKeyboard::HIDDEN,
-            keyboard_closed: false,
+            keyboard_closed: crate::mobile_os::is_mobile_os(),
+            ime_entered: None,
             kb_scroll: Default::default(),
             splitter_lines: Default::default(),
             keyboard_toolbar_scroll: ScrollHandle::new(),
@@ -931,6 +997,8 @@ impl SlideEditor {
             comment_delete: None,
             cmyk_notice: None,
             signature: Default::default(),
+            save_loss_acknowledged: false,
+            infobar_forced: None,
             soft_proof: true,
             print_cmyk_origin: None,
             close_window_after_confirm: false,
@@ -955,6 +1023,9 @@ impl SlideEditor {
             read_only: crate::embed::is_view_only(),
             #[cfg(not(target_arch = "wasm32"))]
             read_only: false,
+            update_log: false,
+            file_read_only: false,
+            rendered_once: false,
 
 
             jtd_original: None,
@@ -999,9 +1070,9 @@ impl SlideEditor {
         self.read_only || self.is_jtd_read_only() || self.host.read_only.is_some() || self.is_xdw() || self.is_csv_streaming || self.is_xlsx_mark_as_final() || self.is_modify_locked()
     }
 
-    /// Whether the open file is a DocuWorks document (shown, never edited or saved).
+    /// Whether the open file is a DocuWorks or Visio document (shown, never edited or saved).
     pub(crate) fn is_xdw(&self) -> bool {
-        self.presentation().pdf_bytes.as_deref().is_some_and(ibis_xdw::is_xdw)
+        self.presentation().pdf_bytes.as_deref().is_some_and(|bytes| ibis_xdw::is_xdw(bytes) || ibis_vsdx::is_vsdx(bytes))
     }
 
     pub fn is_jtd_read_only(&self) -> bool {
@@ -1015,6 +1086,9 @@ impl SlideEditor {
             }
             if omissions.embedded_objects > 0 {
                 notice.push_str(&crate::i18n::format("view.jtd-omitted-objects", &[("count", &omissions.embedded_objects)]));
+            }
+            if omissions.unplaced_frames > 0 {
+                notice.push_str(&crate::i18n::format("view.jtd-omitted-frames", &[("count", &omissions.unplaced_frames)]));
             }
         }
     }
@@ -1154,12 +1228,17 @@ impl SlideEditor {
 
     /// Replace the open presentation, dropping undo history and selection.
     pub fn load(&mut self, mut presentation: Presentation, name: SharedString, window: &mut Window, cx: &mut Context<Self>) {
-        self.keyboard_closed = false; // the ⌄ of another file is forgotten (K0091)
+        // The pictures are decoded for this window's scale (a first decode at the size shown times it).
+        ibis_office_base::picture_cache::set_display_scale(window.scale_factor());
+        // The ⌄ of another file is forgotten (K0091). On a phone or a tablet a file that is made or opened has no keyboard until a place to type in is tapped (K0133 item 5: it came up by itself,
+        // over the file's first screen); with a mouse and a keyboard the file takes the typing at once.
+        self.keyboard_closed = crate::mobile_os::is_mobile_os();
 
         self.jtd_gallery_generation = self.jtd_gallery_generation.wrapping_add(1);
         with_format!(self, show_end(self, window, cx));
         self.opened_from_legacy = presentation.opened_from_legacy;
         self.signature = Default::default();
+        self.save_loss_acknowledged = false;
         self.jtd_original = None;
         self.jtd_gallery = false;
         self.jtd_gallery_body = None;
@@ -1227,11 +1306,18 @@ impl SlideEditor {
                 }
             }
         }
+        // A narrow window (a phone) opens a file with pages fitted to its width, as the mobile Word and Acrobat do: at 141% (a document) or at the zoom the file was saved at, a 595-point page
+        // is wider than a 390-point window, and only its left margin is in sight (a vertical document starts its text at the right edge, so the whole of it is out of sight).
+        // A wider window keeps the zoom it had; what is zoomed after the opening is the person's.
+        if crate::narrow_layout::is_narrow(window) && self.document.presentation().workbook.is_none() {
+            let view_width = f32::from(window.viewport_size().width);
+            self.zoom = with_format!(self, narrow_open_zoom(self, view_width));
+        }
         self.workspace_scroll.set_offset(Point::default());
         self.sidebar_scroll.set_offset(Point::default());
         // The document's split, reading mode, focus mode and the way its pages move are in its own state, which is
         // new (`docx::State`).
-        window.set_window_title(&format!("{name} - ibisOffice"));
+        window.set_window_title(&self.window_title_of(&name));
         self.file_name = Some(name);
         self.has_document = true;
         crate::app::track_start_window(cx.entity_id(),None,false,cx);
@@ -1366,11 +1452,10 @@ impl SlideEditor {
     /// Show the loading state before parsing and prefetching the complete
     /// document. Initial links and the file picker use the same safe path.
     #[cfg(target_family = "wasm")]
-    pub fn open_web_bytes(&mut self, name: String, data: Vec<u8>, initial: bool, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn open_web_bytes(&mut self, name: String, data: Vec<u8>, _initial: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.jtd_gallery_generation = self.jtd_gallery_generation.wrapping_add(1);
         self.web_open_generation = self.web_open_generation.wrapping_add(1);
         let generation = self.web_open_generation;
-        let closed = self.closed;
         cx.spawn_in(window, async move |this, cx| {
             let name: SharedString = name.into();
             let closed = this.update(cx, |this, _| this.closed).unwrap_or_default();
@@ -1390,7 +1475,10 @@ impl SlideEditor {
                     if this.closed != closed || this.web_open_generation != generation { return; }
                     match result {
                         Ok((presentation, gallery)) => this.load_jtd(presentation, name, data, gallery, window, cx),
-                        Err(err) => this.fail_loading(crate::i18n::format("file.open-failed", &[("name", &name), ("error", &err)]), cx),
+                        Err(err) => {
+                            crate::embed::notify_open_failed(&name, &err.to_string());
+                            this.fail_loading(crate::i18n::format("file.open-failed", &[("name", &name), ("error", &crate::fixed_layout::readable(&err))]), cx)
+                        }
                     }
                 }).ok();
                 return;
@@ -1406,7 +1494,10 @@ impl SlideEditor {
                         this.host_document_changed(crate::host::DocumentSource::Local);
                     }
                 }
-                Err(err) => this.fail_loading(crate::i18n::format("file.open-failed", &[("name", &name), ("error", &err)]), cx),
+                Err(err) => {
+                    crate::embed::notify_open_failed(&name, &err.to_string());
+                    this.fail_loading(crate::i18n::format("file.open-failed", &[("name", &name), ("error", &crate::fixed_layout::readable(&err))]), cx)
+                }
             })
             .ok();
         })
@@ -1417,7 +1508,9 @@ impl SlideEditor {
     pub(crate) fn apply_opened(&mut self, name: SharedString, opened: ibis_formats::Opened, window: &mut Window, cx: &mut Context<Self>) {
         let is_ppsx = name.rsplit_once('.').is_some_and(|(_, e)| ibis_formats::is_slideshow(e));
         let is_tmpl = name.rsplit_once('.').is_some_and(|(_, e)| ibis_formats::is_template(e));
-        let doc_name = if is_tmpl { crate::file_actions::next_new_file_name(ibis_formats::Kind::of(&opened.presentation)) } else { name };
+        let hangul = name.rsplit_once('.').is_some_and(|(_, e)| ibis_formats::hwp::is_extension(e) || ibis_formats::hwpx::is_extension(e));
+        // A Hancom document (HWP 5.0, HWPX) is read as a Word document: saving goes to a new .docx beside its name.
+        let doc_name = if is_tmpl { crate::file_actions::next_new_file_name(ibis_formats::Kind::of(&opened.presentation)) } else if hangul { format!("{}.docx", name.rsplit_once('.').map_or(name.as_ref(), |(stem, _)| stem)).into() } else { name };
         self.load(opened.presentation, doc_name, window, cx);
         self.set_loaded_source(std::sync::Arc::new(opened.source));
         // (A presentation opens without the speaker notes, as a new one does.)
@@ -1440,6 +1533,7 @@ impl SlideEditor {
     /// Open `path` as `open_path` does, with `read` reading it (on a
     /// background thread; it may wait for a read started earlier).
     #[cfg(not(target_family = "wasm"))]
+    // limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
     pub fn open_read(
         &mut self,
         path: std::path::PathBuf,
@@ -1474,6 +1568,7 @@ impl SlideEditor {
                     if let Some(bytes) = loaded.jtd_original {
                         this.load_jtd(loaded.presentation, name, bytes, loaded.jtd_gallery, window, cx);
                         this.set_file_path(Some(path.clone()));
+                        this.refresh_window_title(window);
                         this.watch.known = stamp_before_read;
                     } else if is_tmpl {
                         let tmpl_name = crate::file_actions::next_new_file_name(ibis_formats::Kind::of(&loaded.presentation));
@@ -1481,14 +1576,26 @@ impl SlideEditor {
                         this.set_loaded_source(loaded.source);
                         this.path = None;
                         this.document.set_file(None);
-                    } else if path.extension().is_some_and(|e| ["xls", "ods", "ppt", "pps", "pot", "odp", "otp", "odt", "ott", "doc", "dot", "rtf", "txt", "text", "html", "htm", "pdf"].iter().any(|x| e.eq_ignore_ascii_case(x))) {
+                    } else if (ibis_formats::Kind::of(&loaded.presentation) == ibis_formats::Kind::Workbook && path.extension().is_some_and(|e| e.eq_ignore_ascii_case("json")))
+                        || loaded.xml_view
+                        || path.extension().is_some_and(|e| ["xls", "ods", "ppt", "pps", "pot", "odp", "otp", "odt", "ott", "hwp", "hwpx", "doc", "dot", "rtf", "txt", "text", "log", "html", "htm", "pdf"].iter().any(|x| e.eq_ignore_ascii_case(x))) {
                         // An old workbook or presentation (or an OpenDocument workbook) is read as a new .xlsx or .pptx: saving asks where, and leaves the old file as it is.
                         let stem = path.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                         let extension = crate::format::info(ibis_formats::Kind::of(&loaded.presentation)).extension;
-                        this.load(loaded.presentation, format!("{stem}.{extension}").into(), window, cx);
+                        // The update log (K0125): shown as a copy of its text that cannot be changed, and no file: saving asks where (as `updater-log.docx`), and never writes `updater.log`.
+                        let is_update_log = ibis_office_updater::paths::log_file().is_some_and(|log| crate::open_guard::same_file(&log, &path));
+                        this.load(loaded.presentation, if is_update_log { name.clone() } else { format!("{stem}.{extension}").into() }, window, cx);
                         this.set_loaded_source(loaded.source);
                         this.path = None;
                         this.document.set_file(None);
+                        this.update_log = is_update_log;
+                        if is_update_log {
+                            window.set_window_title(&format!("{} - ibisOffice", crate::i18n::format("fix.update.log-title", &[("name", &name)])));
+                        }
+                        if this.update_log {
+                            this.read_only = true;
+                            this.document.set_read_only(true);
+                        }
                     } else {
                         this.load(loaded.presentation, name, window, cx);
                         // A sheet read in chunks is saved as changes from the empty sheet it starts as.
@@ -1498,6 +1605,7 @@ impl SlideEditor {
                             this.set_loaded_source(loaded.source);
                         }
                         this.set_file_path(Some(path.clone()));
+                        this.refresh_window_title(window);
                         this.watch.known = stamp_before_read;
                         this.protection_password = loaded.password.clone();
                     }
@@ -1574,7 +1682,10 @@ impl SlideEditor {
                     if let Some(view) = restore {
                         this.restore_view_state(&view, window, cx);
                     }
-                    this.recent_files = crate::recent_files::add(&path);
+                    // The update log is not a file to come back to (K0125).
+                    if !this.update_log {
+                        this.recent_files = crate::recent_files::add(&path);
+                    }
                     crate::app::set_app_menus(cx);
                     crate::timing::document_loaded(window);
                     if path.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::is_slideshow) {
@@ -1591,8 +1702,26 @@ impl SlideEditor {
                     this.ask_password_to_open(path.clone(), slide, err == crate::read_file::WRONG_PASSWORD, window, cx);
                 }
                 Err(err) => {
-                    let message = crate::i18n::format("file.open-failed", &[("name", &name), ("error", &err)]);
+                    // Shared XML view definitions that conflict (#293): the message box also opens the folder to take the extra one out.
+                    let conflict = err.strip_prefix(crate::xml_preview::XML_VIEW_CONFLICT);
+                    let message = crate::i18n::format("file.open-failed", &[("name", &name), ("error", &crate::fixed_layout::readable(conflict.unwrap_or(&err)))]);
                     // A file that cannot be opened (gone, no permission, broken) is told in a message box, not only in the status.
+                    #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+                    if conflict.is_some() {
+                        this.ask_with_buttons(
+                            crate::i18n::text("shell.open-failed.title"),
+                            message.clone().into(),
+                            crate::i18n::text("settings.xml-views.open"),
+                            crate::i18n::text("xml-preview.close"),
+                            std::rc::Rc::new(|editor, cx| {
+                                if let Err(error) = crate::xml_preview::open_shared_directory(cx) {
+                                    editor.show_alert(crate::i18n::text("shell.open-failed.title"), crate::i18n::format("settings.xml-views.failure", &[("error", &error)]).into(), cx);
+                                }
+                            }),
+                            cx,
+                        );
+                        return this.fail_loading(message, cx);
+                    }
                     this.show_alert(crate::i18n::text("shell.open-failed.title"), message.clone().into(), cx);
                     this.fail_loading(message, cx)
                 }
@@ -1958,6 +2087,7 @@ impl SlideEditor {
 
     /// The scrolled content of the workspace at the current zoom, as the
     /// open document's format lays it out (`FormatEditor::workspace_content`).
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     pub fn workspace_content(&self) -> Option<WorkspaceContent> {
         let ws = self.workspace_bounds?;
         Some(with_format!(self, workspace_content(self, ws.size)))
@@ -1999,7 +2129,7 @@ impl SlideEditor {
         let ws = self.workspace_bounds?;
         let content = self.workspace_content()?;
         let origin = ws.origin + self.workspace_scroll.offset() + content.slide_origin;
-        Some(SlideLayout { origin, scale: content.scale })
+        Some(SlideLayout { origin, scale: content.scale, mirror: self.mirror_span() })
     }
 
     /// Pixels per inch at 100%: a slide's, or a worksheet's (the screen's size
@@ -2037,7 +2167,9 @@ impl SlideEditor {
                 };
                 let y = with_format!(self, zoom_scroll_y(self, &before, &after, old.y, ws.size.height, anchor.y))
                     .unwrap_or_else(|| axis(anchor.y, ws.size.height, old.y, before.slide_origin.y, after.slide_origin.y, after.size.height));
-                point(axis(anchor.x, ws.size.width, old.x, before.slide_origin.x, after.slide_origin.x, after.size.width), y)
+                // A sheet that runs right to left keeps its distance from the right end (column A), not the pixels: the content frame just laid out at the new zoom (`after`) has put the window where that is.
+                let x = if self.mirror_span().is_some() { old.x } else { axis(anchor.x, ws.size.width, old.x, before.slide_origin.x, after.slide_origin.x, after.size.width) };
+                point(x, y)
             }
             // Fitting a document keeps its place: only the sideways
             // scrolling goes, as the pages then fit across.
@@ -2089,6 +2221,8 @@ impl SlideEditor {
     /// in (pinch out, fingers moving apart) increases zoom, out (pinch in) decreases zoom.
     /// Returns whether the pinch event was handled.
     pub(crate) fn on_pinch_zoom(&mut self, event: &PinchEvent, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        // Over a dialog the pinch is the dialog's (the medical image's picture zooms with it).
+        if self.dialog.active && self.dialog.bounds.is_some_and(|b| b.contains(&event.position)) { return false; }
         if !self.has_document {
             return false;
         }
@@ -2233,7 +2367,7 @@ impl SlideEditor {
                 editor.zoom = current_zoom;
                 with_format!(editor, relayout_if_changed(editor));
                 let title = format!("{name}:{new_num}");
-                window.set_window_title(&format!("{title} - ibisOffice"));
+                window.set_window_title(&editor.window_title_of(&title));
             });
         } else if let Some(path) = self.file_path() {
             let slide = self.presentation().slide_index(self.current_slide).map(|i| i + 1);
@@ -2276,6 +2410,7 @@ impl SlideEditor {
                 self.watch.known = crate::file_watch::DiskStamp::stat(path);
                 crate::file_watch::watch(path);
             }
+            self.file_read_only = path.as_ref().is_some_and(|p| std::fs::metadata(p).is_ok_and(|m| m.permissions().readonly()));
             self.path = path;
         }
         #[cfg(target_family = "wasm")]
@@ -2289,7 +2424,7 @@ impl SlideEditor {
         file_id: u64,
         my_entity_id: gpui::EntityId,
         cx: &mut App,
-    ) -> Vec<(AnyWindowHandle, Entity<SlideEditor>)> {
+    ) -> Vec<(AnyWindowHandle, Entity<BaseEditor>)> {
         if file_id == 0 {
             return Vec::new();
         }
@@ -2297,7 +2432,7 @@ impl SlideEditor {
         for &w in &cx.windows() {
             if let Some(root) = w.downcast::<gpui_kit::component::Root>() {
                 if let Ok(Some(entity)) = root.update(cx, |root, _, app| {
-                    if let Ok(entity) = root.view().clone().downcast::<SlideEditor>() {
+                    if let Ok(entity) = root.view().clone().downcast::<BaseEditor>() {
                         if entity.entity_id() != my_entity_id && entity.read(app).file_id == file_id {
                             return Some(entity);
                         }
@@ -2312,7 +2447,7 @@ impl SlideEditor {
     }
 
     /// Every window that shows the file `file_id`.
-    pub fn find_matching_windows(file_id: u64, cx: &mut App) -> Vec<(AnyWindowHandle, Entity<SlideEditor>)> {
+    pub fn find_matching_windows(file_id: u64, cx: &mut App) -> Vec<(AnyWindowHandle, Entity<BaseEditor>)> {
         if file_id == 0 {
             return Vec::new();
         }
@@ -2320,7 +2455,7 @@ impl SlideEditor {
         for &w in &cx.windows() {
             if let Some(root) = w.downcast::<gpui_kit::component::Root>() {
                 if let Ok(Some(entity)) = root.update(cx, |root, _, app| {
-                    if let Ok(entity) = root.view().clone().downcast::<SlideEditor>() {
+                    if let Ok(entity) = root.view().clone().downcast::<BaseEditor>() {
                         if entity.read(app).file_id == file_id {
                             return Some(entity);
                         }
@@ -2351,12 +2486,27 @@ impl SlideEditor {
                 editor_entity.update(app, |editor, cx| {
                     editor.window_number = num;
                     let title = editor.display_title_formatted();
-                    window.set_window_title(&format!("{title} - ibisOffice"));
+                    window.set_window_title(&editor.window_title_of(&title));
                     cx.notify();
                     window.refresh();
                 });
             });
         }
+    }
+
+    /// The window's title for the name `shown`: the name, 読み取り専用 when the file has the read-only attribute (Word, Excel and PowerPoint put it after the name, `tasks/doc/test-design/issue-331-view-no-marks.md`),
+    /// then ibisOffice. The one place that makes it: every `set_window_title` for a file goes through here.
+    pub fn window_title_of(&self, shown: &str) -> String {
+        if self.file_read_only {
+            format!("{shown} - {} - ibisOffice", crate::i18n::text("shell.infobar.host.readonly.title"))
+        } else {
+            format!("{shown} - ibisOffice")
+        }
+    }
+
+    /// The title again, after the file's attribute is known (`set_file_path`).
+    pub fn refresh_window_title(&self, window: &mut Window) {
+        window.set_window_title(&self.window_title_of(&self.display_title_formatted()));
     }
 
     pub fn display_title_formatted(&self) -> String {
@@ -2379,7 +2529,7 @@ impl SlideEditor {
         for &w in &cx.windows() {
             if let Some(root) = w.downcast::<gpui_kit::component::Root>() {
                 if let Ok(root_ref) = root.read(cx) {
-                    if let Ok(peer_entity) = root_ref.view().clone().downcast::<SlideEditor>() {
+                    if let Ok(peer_entity) = root_ref.view().clone().downcast::<BaseEditor>() {
                         if peer_entity.entity_id() == my_entity_id {
                             continue;
                         }
@@ -2405,13 +2555,13 @@ impl SlideEditor {
         kind: ibis_formats::Kind,
         file_id: u64,
         cx: &mut App,
-    ) -> Vec<(AnyWindowHandle, Entity<SlideEditor>)> {
+    ) -> Vec<(AnyWindowHandle, Entity<BaseEditor>)> {
         let mut same = Vec::new();
         let mut different = Vec::new();
         for &w in &cx.windows() {
             if let Some(root) = w.downcast::<gpui_kit::component::Root>() {
                 if let Ok(Some((entity, is_same))) = root.update(cx, |root, _, app| {
-                    if let Ok(entity) = root.view().clone().downcast::<SlideEditor>() {
+                    if let Ok(entity) = root.view().clone().downcast::<BaseEditor>() {
                         if entity.entity_id() != my_entity_id && entity.read(app).kind() == kind {
                             let is_same = file_id != 0 && entity.read(app).file_id == file_id;
                             return Some((entity, is_same));
@@ -2599,6 +2749,8 @@ impl SlideEditor {
     /// The message box button the keyboard is on (0 is the first button).
     pub fn message_box_focus(&self) -> usize { self.msgbox.focus() }
     pub fn close_save_confirm_dialog(&mut self, cx: &mut Context<Self>) {
+        // キャンセル also gives up the ⌘Q that asked (K0150: a Mac's app ends with its last window only when a quit is waiting for the answers).
+        crate::app::cancel_pending_quit();
         self.save_confirm_dialog_open = false;
         self.host.after_confirm = None;
         self.close_window_after_confirm = false;
@@ -2837,6 +2989,11 @@ impl SlideEditor {
 
     /// Keep the status bar's slider on the zoom shown, which changes with
     /// the window size while the slide is fitted.
+    /// The zoom slider's value now (for the scenarios).
+    pub fn zoom_slider_percent(&self, cx: &App) -> f32 {
+        self.zoom_slider.read(cx).value().end()
+    }
+
     fn sync_zoom_slider(&self, window: &mut Window, cx: &mut Context<Self>) {
         let percent = (self.current_zoom() * 100.0).clamp(MIN_ZOOM * 100.0, MAX_ZOOM * 100.0);
         // Setting the value notifies; only a real change may, or render would repeat.
@@ -2866,39 +3023,38 @@ impl SlideEditor {
         ));
     }
 
-    /// The frame to draw for `shape`, including an in-progress drag.
+    /// The span of x (EMU) a sheet that runs right to left is shown turned over in (the columns in `sheet_view::canvas_size`: column A at the right end), or `None`:
+    /// the screens' shapes, charts and pictures, the pointer and the drags go through this one (`mirror_frame`, `SlideLayout::to_emu`, `gesture_preview`). Only such a sheet has one.
+    pub fn mirror_span(&self) -> Option<(i64, i64)> {
+        let (shape, sheet) = self.current_sheet()?;
+        let right = self.resources.sheet_page_width.get();
+        (sheet.right_to_left && right > shape.frame.x).then_some((shape.frame.x, right))
+    }
+
+    /// `frame` (in the page's own x) where it is shown: turned over in `mirror_span`; the shape itself, its text and its picture, are not.
+    pub fn mirror_frame(&self, frame: EmuRect) -> EmuRect {
+        let Some((left, right)) = self.mirror_span() else { return frame };
+        let dir = ibis_office_base::text_direction::Direction::RightToLeft;
+        EmuRect::new(left + dir.span_left_i64(frame.x - left, frame.width, right - left), frame.y, frame.width, frame.height)
+    }
+
+    /// The frame to draw for `shape`, including an in-progress drag, where it is shown (turned over in a sheet that runs right to left).
     pub fn display_frame(&self, shape: &Shape) -> EmuRect {
-        match (self.drag, self.slide_layout()) {
-            (Some(drag @ (Drag::Move { shape: id, .. } | Drag::Resize { shape: id, .. })), Some(layout))
-                if id == shape.id =>
-            {
-                self.display_frame_for(shape, drag, layout)
-            }
-            (Some(Drag::Move { shape: id, start, current, origin }), Some(layout))
-                if self.selected_ids().len() > 1
-                    && self.selected_ids().contains(&id)
-                    && self.selected_ids().contains(&shape.id) =>
-            {
-                let moved_primary = self.display_frame_for(
-                    &Shape { id, frame: origin, ..shape.clone() },
-                    Drag::Move { shape: id, start, current, origin },
-                    layout,
-                );
-                let (dx, dy) = (moved_primary.x - origin.x, moved_primary.y - origin.y);
-                EmuRect::new(
-                    (shape.frame.x + dx).max(0),
-                    (shape.frame.y + dy).max(0),
-                    shape.frame.width,
-                    shape.frame.height,
-                )
-            }
-            _ => shape.frame,
-        }
+        let (Some(Drag::Shape(drag)), Some(layout)) = (&self.drag, self.slide_layout()) else { return self.mirror_frame(shape.frame) };
+        let frame = self.gesture_preview(drag, shape, &|d| layout.to_emu_len(d), self.shape_edit.shift).0;
+        // A sheet's shapes stay in its quadrant.
+        self.mirror_frame(EmuRect::new(frame.x.max(0), frame.y.max(0), frame.width, frame.height))
+    }
+
+    /// The rotation to draw `shape` with, including an in-progress drag.
+    pub fn display_rotation(&self, shape: &Shape) -> i32 {
+        let (Some(Drag::Shape(drag)), Some(layout)) = (&self.drag, self.slide_layout()) else { return shape.rotation };
+        self.gesture_preview(drag, shape, &|d| layout.to_emu_len(d), self.shape_edit.shift).1
     }
 
     /// The rubber band of a text box being drawn.
     pub fn creation_rect(&self) -> Option<EmuRect> {
-        let Some(Drag::Create { start, current }) = self.drag else { return None };
+        let Some(Drag::Create { start, current }) = self.drag.clone() else { return None };
         let layout = self.slide_layout()?;
         Some(EmuRect::from_corners(layout.to_emu(start), layout.to_emu(current)))
     }
@@ -3062,8 +3218,9 @@ impl SlideEditor {
             self.end_text_edit(window, cx);
         } else if self.tool != Tool::Select {
             self.tool = Tool::Select;
-        } else if self.selection.is_some() {
-            self.selection = None;
+        } else if self.selection.is_some() || !self.shape_edit.selection.is_empty() {
+            // The second Esc (K0132): the shapes that are only selected are let go, whichever the screen keeps its selection in.
+            self.set_selection(Vec::new());
         } else if self.host_escape_closes(window, cx) {
             return;
         }
@@ -3402,6 +3559,7 @@ impl SlideEditor {
             return;
         }
         self.commit_edit(window, cx);
+        let Ok(added_body) = self.give_text_body(shape) else { return };
         let len = self
             .slide()
             .shape(shape)
@@ -3421,7 +3579,7 @@ impl SlideEditor {
                 typing: false,
                 cell: None,
                 cell_anchor: None,
-            added_body: None,
+                added_body,
             },
             positions: Default::default(),
             goal_x: None,
@@ -3442,7 +3600,7 @@ impl SlideEditor {
     /// Finish in-place editing and write the text back to the document.
     pub fn commit_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.editing.as_ref().is_some_and(|e| e.edit.marked.is_some()) {
-            self.commit_marked(cx);
+            self.end_composing(cx);
         }
         let Some(edit) = self.editing.take() else { return };
         let empty = self
@@ -3455,6 +3613,9 @@ impl SlideEditor {
             // PowerPoint drops a new text box that was left empty.
             self.document.retract_last();
             self.selection = None;
+        } else if empty && self.body_added_and_untouched(edit.shape, edit.edit.added_body) {
+            // Nothing was typed: the body the edit added goes (no redo step).
+            self.document.retract_last();
         }
         self.fix_selection();
         self.focus_handle.focus(window, cx);
@@ -3527,13 +3688,11 @@ impl SlideEditor {
         } else if !self.selected_ids().contains(&shape) {
             self.set_selection(vec![shape]);
         }
-        if let Some(origin) = self.slide().shape(shape).map(|s| s.frame) {
-            self.drag = Some(Drag::Move {
-                shape,
-                start: event.position,
-                current: event.position,
-                origin,
-            });
+        // The shape pressed first, then the others selected with it: they all go.
+        let mut origins: Vec<(ShapeId, EmuRect)> = self.slide().shape(shape).map(|s| (shape, s.frame)).into_iter().collect();
+        origins.extend(self.selected_ids().into_iter().filter(|id| *id != shape).filter_map(|id| self.slide().shape(id).map(|s| (id, s.frame))));
+        if !origins.is_empty() {
+            self.drag = Some(Drag::Shape(crate::shape_gesture::ShapeDrag::carry(origins, event.position)));
         }
         cx.notify();
     }
@@ -3556,14 +3715,10 @@ impl SlideEditor {
             .shape(shape)
             .map(|s| (s.frame, matches!(s.kind, ShapeKind::Picture(_))))
         {
-            self.drag = Some(Drag::Resize {
-                shape,
-                handle,
-                start: event.position,
-                current: event.position,
-                origin,
-                keep_aspect_on_corners,
-            });
+            let rotation = self.slide().shape(shape).map_or(0, |s| s.rotation);
+            // The handle pressed is on the side it is shown on: turned over, it is the other side of the page's own frame.
+            let handle = if self.mirror_span().is_some() { handle_turned_over(handle) } else { handle };
+            self.drag = Some(Drag::Shape(crate::shape_gesture::ShapeDrag::resize(shape, handle, origin, rotation, keep_aspect_on_corners, event.position)));
         }
         cx.notify();
     }
@@ -3581,7 +3736,7 @@ impl SlideEditor {
         if with_format!(self, pointer_move(self, event, window, cx)) { return; }
         let Some(drag) = self.drag.as_mut() else { return };
         match drag {
-            Drag::Move { current, .. } | Drag::Resize { current, .. } | Drag::Create { current, .. } => {
+            Drag::Shape(crate::shape_gesture::ShapeDrag { current, .. }) | Drag::Create { current, .. } => {
                 *current = event.position;
             }
         }
@@ -3597,9 +3752,16 @@ impl SlideEditor {
         let Some(layout) = self.slide_layout() else { return };
         let slide = self.current_slide;
         match drag {
-            Drag::Move { shape, start, current, .. } | Drag::Resize { shape, start, current, .. } => {
+            Drag::Shape(shape_drag) => {
+                let (start, current) = (shape_drag.start, shape_drag.current);
+                let carried = matches!(shape_drag.gesture, crate::shape_gesture::Gesture::Move { .. });
+                let shape = match &shape_drag.gesture {
+                    crate::shape_gesture::Gesture::Move { origins } => origins.first().map(|(id, _)| *id),
+                    _ => shape_drag.target(),
+                };
+                let Some(shape) = shape else { return cx.notify() };
                 if !moved(start, current) {
-                    if matches!(drag,Drag::Move{..}) {
+                    if carried {
                         self.set_selection(vec![shape]);
                         let at=layout.to_emu(start);
                         let border=self.slide().shape(shape).is_some_and(|s|super::selection_handles::on_border((s.frame.x as f32,s.frame.y as f32,s.frame.width as f32,s.frame.height as f32),s.rotation,(at.x as f32,at.y as f32),super::selection_handles::BORDER_SLOP_PX/layout.scale));
@@ -3610,32 +3772,30 @@ impl SlideEditor {
                     }
                     return cx.notify();
                 }
-                let Some(current_shape) = self.slide().shape(shape) else { return };
-                let frame = self.display_frame_for(current_shape, drag, layout);
-                if frame != current_shape.frame {
-                    if matches!(drag, Drag::Move { .. })
-                        && self.selected_ids().len() > 1
-                        && self.selected_ids().contains(&shape)
+                let shift = self.shape_edit.shift;
+                let emu = |d: Pixels| layout.to_emu_len(d);
+                if let Some(rotation) = shape_drag.rotation_now(shift) {
+                    if let Some(s) = self.slide().shape(shape).cloned()
+                        && rotation != s.rotation
                     {
-                        let (dx, dy) = (frame.x - current_shape.frame.x, frame.y - current_shape.frame.y);
-                        let cmds: Vec<Command> = self
-                            .selected_ids()
-                            .into_iter()
-                            .filter_map(|id| {
-                                let s = self.slide().shape(id)?;
-                                let next = EmuRect::new(
-                                    (s.frame.x + dx).max(0),
-                                    (s.frame.y + dy).max(0),
-                                    s.frame.width,
-                                    s.frame.height,
-                                );
-                                Some(Command::SetFrame { slide, frames: vec![(id, next)], with_attached: true })
-                            })
-                            .collect();
-                        self.execute(cmds, cx);
-                    } else {
-                        self.execute(vec![Command::SetFrame { slide, frames: vec![(shape, frame)], with_attached: true }], cx);
+                        self.execute(vec![Command::SetTransform { slide, shape, rotation, flip_h: s.flip_h, flip_v: s.flip_v }], cx);
                     }
+                    return cx.notify();
+                }
+                // Every shape carried, or the one resized, to the frame the drag shows (a sheet's shapes stay in its quadrant).
+                let frames: Vec<(ShapeId, EmuRect)> = self
+                    .slide()
+                    .shapes
+                    .iter()
+                    .filter_map(|s| {
+                        let frame = self.gesture_preview(&shape_drag, s, &emu, shift).0;
+                        let frame = EmuRect::new(frame.x.max(0), frame.y.max(0), frame.width, frame.height);
+                        (frame != s.frame).then_some((s.id, frame))
+                    })
+                    .collect();
+                if !frames.is_empty() {
+                    let cmds: Vec<Command> = frames.into_iter().map(|(id, frame)| Command::SetFrame { slide, frames: vec![(id, frame)], with_attached: true }).collect();
+                    self.execute(cmds, cx);
                     if let Some(edit) = self.editing.as_mut() {
                         edit.edit.is_new = false;
                     }
@@ -3662,28 +3822,21 @@ impl SlideEditor {
         }
     }
 
-    fn display_frame_for(&self, shape: &Shape, drag: Drag, layout: SlideLayout) -> EmuRect {
-        match drag {
-            Drag::Move { start, current, origin, .. } => origin.translated(
-                layout.to_emu_len(current.x - start.x),
-                layout.to_emu_len(current.y - start.y),
-            ),
-            Drag::Resize {
-                handle,
-                start,
-                current,
-                origin,
-                keep_aspect_on_corners,
-                ..
-            } => origin.resized_with_aspect(
-                handle,
-                layout.to_emu_len(current.x - start.x),
-                layout.to_emu_len(current.y - start.y),
-                MIN_SHAPE_SIDE,
-                keep_aspect_on_corners,
-            ),
-            Drag::Create { .. } => shape.frame,
+    /// A press on the rotation handle of a shape.
+    pub(crate) fn on_rotate_down(&mut self, shape: ShapeId, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        cx.stop_propagation();
+        if !self.editing.as_ref().is_some_and(|e| e.shape == shape) {
+            self.commit_edit(window, cx);
         }
+        let Some(layout) = self.slide_layout() else { return };
+        let Some(s) = self.slide().shape(shape) else { return };
+        let c = interaction::P::new(s.frame.x as f64 + s.frame.width as f64 / 2.0, s.frame.y as f64 + s.frame.height as f64 / 2.0);
+        // (The centre of where it is shown, which the pointer turns it about.)
+        let shown = self.mirror_frame(s.frame);
+        let c = interaction::P::new(shown.x as f64 + shown.width as f64 / 2.0, c.y);
+        let center = layout.origin + point(px(c.x as f32 * layout.scale), px(c.y as f32 * layout.scale));
+        self.drag = Some(Drag::Shape(crate::shape_gesture::ShapeDrag::turn(shape, s.rotation, center, event.position)));
+        cx.notify();
     }
 }
 
@@ -3774,13 +3927,9 @@ pub fn sheet_of(slide: &Slide) -> Option<(&Shape, &std::sync::Arc<Sheet>)> {
     })
 }
 
-fn moved(a: Point<Pixels>, b: Point<Pixels>) -> bool {
-    let dx = f32::from(b.x - a.x);
-    let dy = f32::from(b.y - a.y);
-    dx.abs() >= DRAG_THRESHOLD || dy.abs() >= DRAG_THRESHOLD
-}
+use crate::shape_gesture::moved;
 
-impl Focusable for SlideEditor {
+impl Focusable for BaseEditor {
     fn focus_handle(&self, _: &App) -> FocusHandle {
         self.focus_handle.clone()
     }
@@ -3795,7 +3944,7 @@ thread_local! {
 }
 
 #[cfg(target_family = "wasm")]
-impl SlideEditor {
+impl BaseEditor {
     /// GitHub issue #157, stage 2: the chunks that have the characters of the open file are taken when it is opened (`request_subset_blocks_for`); a character typed or pasted
     /// afterwards may be in a chunk not taken yet (it is drawn with the viewer's own font until it comes). Looked at no oftener than every 300 ms while the screen is drawn
     /// (the file's text is read each time), and only when a font the page has chunks of has a chunk that is not taken. A chunk that is wanted comes, and the windows draw again
@@ -3824,8 +3973,35 @@ impl SlideEditor {
     }
 }
 
-impl Render for SlideEditor {
+impl Render for BaseEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        crate::frame_bench::mark();
+        ibis_office_base::touch_mode::begin_frame();
+        // A window moved to a screen of another scale: the pictures shown are asked for at the new one (`note_shown`).
+        ibis_office_base::picture_cache::set_display_scale(window.scale_factor());
+        // The pictures a closed document or a cache's making room dropped leave the window's sprite atlas (#323).
+        ibis_office_render::shape_view::release_dropped_pictures(window);
+        // One frame of the picture cache for this draw, whatever it builds (a sheet and its backdrop, the pages in view, the thumbnails).
+        let _picture_frame = ibis_office_render::picture_cache::begin_draw();
+        // #310: the pane closes and the field in it, which had the keys, is not drawn any more: the focus is on an element that is not there, and ⌘F and every key of the document find nobody until a click. It goes back to the
+        // document (unless the keys are in something else that is there: a menu, a dialog).
+        let pane_closed = std::mem::replace(&mut self.sidebar_was_open, self.sidebar_open) && !self.sidebar_open;
+        if pane_closed {
+            let editor = cx.entity().downgrade();
+            window.defer(cx, move |window, cx| {
+                editor
+                    .update(cx, |this, cx| {
+                        if this.open_menu.is_none() && !this.focus_handle.contains_focused(window, cx) && !this.dialog.active {
+                            this.focus_handle.focus(window, cx);
+                        }
+                    })
+                    .ok();
+            });
+        }
+        if !self.rendered_once {
+            crate::font_setup_dialog::note("frame");
+        }
+        self.rendered_once = true;
         self.splitter_lines.borrow_mut().clear();
         crate::cmyk::set_display_gamut(self.has_document && self.cmyk_on() && self.soft_proof);
         self.sync_zoom_slider(window, cx);
@@ -3860,6 +4036,8 @@ impl Render for SlideEditor {
             .capture_any_mouse_down(cx.listener(|this, event: &MouseDownEvent, window, cx| {
                 // The press that closed a menu is swallowed now, so a stale mark must not turn the next press on the bar into a close.
                 this.menu_dismissed_at=None;
+                // K0140: a press anywhere moves the focus: what the input method is composing goes in first (the one place for the pointer, `commit_composition`).
+                this.commit_composition(window, cx);
                 if with_format!(this, range_pick_down(this, event, window, cx)) {cx.stop_propagation();return;}
                 if !this.dialog_allows_pointer(event.position, window) { cx.stop_propagation();return; }
                 if this.interaction_layer().is_confirmation() {return;}
@@ -3893,6 +4071,10 @@ impl Render for SlideEditor {
                 let _ = (this, paths, window, cx);
             }))
             .on_action(cx.listener(|e,_:&crate::actions::AddSlide,w,cx|{if e.pages_are_slides(){e.add_slide(w,cx);}}))
+            // The keys are on the slide list after a presentation is opened, which is outside the slide workspace that handles the find keys: the window takes them too (#310).
+            .on_action(cx.listener(|e, _: &crate::find::OpenFind, w, cx| { if e.pages_are_slides() { e.open_pptx_find(w, cx); } }))
+            // Escape in a find field is the screen's (`FormatEditor::FIND_ESCAPE`): the field's own Escape gives it to the window when it has nothing to undo.
+            .on_action(cx.listener(|e, _: &gpui_kit::component::input::Escape, w, cx| e.escape_in_find(w, cx)))
             .on_action(cx.listener(Self::undo))
             .on_action(cx.listener(Self::redo))
             .on_action(cx.listener(Self::delete_selection))
@@ -3906,6 +4088,13 @@ impl Render for SlideEditor {
             .on_action(cx.listener(|this, _: &crate::actions::StartNewDocument, window, cx| this.new_file(ibis_formats::Kind::Document, window, cx)))
             .on_action(cx.listener(|this, _: &crate::actions::StartNewWorkbook, window, cx| this.new_file(ibis_formats::Kind::Workbook, window, cx)))
             .on_action(cx.listener(|this, _: &crate::actions::StartNewPresentation, window, cx| this.new_file(ibis_formats::Kind::Presentation, window, cx)))
+            .on_action(cx.listener(|this, _: &crate::actions::StartNewDrawing, window, cx| this.new_file(ibis_formats::Kind::Diagram, window, cx)))
+            .on_action(cx.listener(|this, _: &crate::actions::AndroidBack, window, cx| {
+                if this.handle_back(window, cx) == crate::back_button::BackOutcome::LeaveApp {
+                    #[cfg(target_os = "android")]
+                    gpui_android::move_task_to_back();
+                }
+            }))
             .on_action(cx.listener(|this, action: &crate::actions::OpenRecent, window, cx| {
                 #[cfg(not(target_family = "wasm"))]
                 this.open_path_or_raise(action.path.clone(), window, cx);
@@ -3960,10 +4149,20 @@ impl Render for SlideEditor {
                     .on_action(cx.listener(|this, _: &crate::actions::PreviousWindow, window, cx| this.step_window(false, window, cx)));
                 d
             })
-            .on_action(cx.listener(|_, _: &crate::actions::ArrangeAllWindows, window, cx| SlideEditor::arrange_all_windows(Some(window), cx)))
-            .on_action(cx.listener(|_, _: &crate::actions::CascadeWindows, window, cx| SlideEditor::cascade_windows(Some(window), cx)))
+            .on_action(cx.listener(|_, _: &crate::actions::ArrangeAllWindows, window, cx| BaseEditor::arrange_all_windows(Some(window), cx)))
+            .on_action(cx.listener(|_, _: &crate::actions::CascadeWindows, window, cx| BaseEditor::cascade_windows(Some(window), cx)))
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
                 let ks = &event.keystroke;
+                // The AIアシスタント's key (#229; the row of the Window menu's サイドバー shows it).
+                if crate::ai::available()
+                    && this.has_document
+                    && !this.show_running()
+                    && crate::text_keys::shortcut_of(ks).is_some_and(|k| crate::text_keys::parse_shortcut(crate::ai::panel::shortcut()) == Some(k))
+                {
+                    this.toggle_ai_panel(window, cx);
+                    cx.stop_propagation();
+                    return;
+                }
                 if this.has_document
                     && !this.show_running()
                     && ks.modifiers.alt
@@ -3977,12 +4176,35 @@ impl Render for SlideEditor {
             }))
             // Drags are tracked on the whole window so they continue past the slide.
             .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, window, cx| {
+                // The hover (no button pressed) says a mouse (K0131); a drag with a button down is a press's move.
+                if event.pressed_button.is_none() {
+                    this.note_mouse_used(cx);
+                }
                 if !this.move_dialog(event, window, cx) { Self::on_pointer_move(this, event, window, cx); }
             }))
+            .on_scroll_wheel(cx.listener(|this, event: &ScrollWheelEvent, _, _| {
+                // A scroll made by fingers on a touch screen (`touch_fingers` is not 0) is the fingers' own: they are the use of the window with fingers, however long they scroll or coast.
+                // (The wheel is no evidence of a mouse any more: K0131, the hover and the right click are.)
+                if event.touch_fingers > 0 {
+                    this.last_touch_at = Some(crate::clock::Instant::now());
+                }
+            }))
+            // A right click says a mouse (K0131); the one a long press of a finger sends is the finger's (`touch_down`).
+            .on_mouse_down(MouseButton::Right, cx.listener(|this, _: &MouseDownEvent, _, cx| this.note_mouse_used(cx)))
             .on_mouse_up(MouseButton::Left, cx.listener(Self::on_pointer_up))
             .size_full()
             // The window's safe area (Android's window is the whole screen: the content stays off the system bars, the cutout and the gesture grip).
-            .pl(px(crate::safe_area::current()[0]))
+            .pl(px({
+                let area = crate::safe_area::current();
+                // The soft keyboard's height is kept off by popups as the safe area is (K0133 item 10).
+                #[cfg(any(target_os = "ios", target_os = "android"))]
+                let covered = crate::keyboard_toolbar::os_keyboard().covered();
+                #[cfg(not(any(target_os = "ios", target_os = "android")))]
+                let covered = self.soft_keyboard.covered();
+                crate::safe_area::set_keyboard_cover(covered);
+                gpui_kit::set_safe_insets([area[0], area[1], area[2], crate::safe_area::bottom_with_keyboard(area[3], covered)]);
+                area[0]
+            }))
             .pt(px(crate::safe_area::current()[1]))
             .pr(px(crate::safe_area::current()[2]))
             .pb(px(crate::safe_area::current()[3]))
@@ -3995,9 +4217,12 @@ impl Render for SlideEditor {
             // The slide show takes the whole window, in place of the rest.
             .when_some(with_format!(self, show_element(self, window, cx)), |d, show| d.child(show))
             .when(!with_format!(self, show_in_main(self)), |d| self.render_window(d, window, cx))
+            .map(|d| self.safe_area_bands(d))
             // The touch gestures of the whole window (`shell/gesture.rs`): here, once, for every format.
             .child(crate::gesture::touch_session_listener(cx))
             .child(crate::touch_scroll::touch_scroll_listener(cx))
+            // The handles at the ends of the text being edited, on a touch screen (K0116).
+            .children(self.touch_text_handle_elements())
             .when_some(crate::host::watermark().filter(|_| self.has_document), |d, mark| d.child(crate::host_editor::watermark_overlay(&mark, window)))
             .map(|d| self.render_dialog_stack(d, window, cx))
             .map(|d| {
@@ -4005,14 +4230,14 @@ impl Render for SlideEditor {
                 let d = d.when_some(self.render_window_switcher(window, cx), |d, list| d.child(list));
                 d
             })
+            .child(crate::frame_bench::end_marker())
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The editor window's parts, into `d`: the title bar, and the start view
     /// or the chrome, the document and the status bar.
     fn render_window(&mut self, d: Stateful<Div>, window: &mut Window, cx: &mut Context<Self>) -> Stateful<Div> {
-        #[cfg(not(target_family = "wasm"))]
         self.sync_open_documents(window, cx);
         // A host that embeds the editor is told when the unsaved-changes mark changes (the browser version too: it has no table of
         // open documents, but it has hosts).
@@ -4031,16 +4256,25 @@ impl SlideEditor {
             window.set_window_title(&crate::start_view::start_title());
             // The settings dialog (modal) over the start view: its panel is built, and drawn, by the sidebar's code as in a document.
             // The セットアップ dialog (K0001) is shown the same way: the first window at launch is often this one.
-            if self.settings.is_some() || self.font_setup_is_open() {
+            // The window that asks for the password of a file the start window was asked to open too (GitHub issue #347: it was never drawn, and the start view stayed saying nothing).
+            // (The password's dialog is the desktop's: the web build has none.)
+            #[cfg(not(target_family = "wasm"))]
+            let password_open = self.password_dialog.is_some();
+            #[cfg(target_family = "wasm")]
+            let password_open = false;
+            if self.settings.is_some() || self.font_setup_is_open() || password_open {
                 let _ = self.render_sidebar(window, cx);
             }
             // Windows and Linux: the start window's menus below the title row (macOS has them in the system's menu bar).
             let d = d.child(self.render_title_row(window, cx));
             // A window under 720 px has the menus at its bottom, below the start view (K0061, `narrow_layout.rs`).
             let at_bottom = crate::narrow_layout::bars_at_bottom(self, window);
-            let d = d.when(crate::start_menu::shows_bar() && !at_bottom, |d| d.child(self.render_menu_bar(window, cx)));
+            // (Batch 2 item 1: a narrow start window has no menu bar at all: its room is the logo's, the recent files', 選択's and 新規作成's.)
+            let bar = crate::start_menu::shows_bar() && !crate::narrow_layout::is_narrow(window);
+            let d = d.when(bar && !at_bottom, |d| d.child(self.render_menu_bar(window, cx)));
+            self.apply_edge_colors(true, if bar && at_bottom { crate::safe_area::BottomRow::Bars } else { crate::safe_area::BottomRow::Plain }, window, cx);
             let narrow = f32::from(window.viewport_size().width) < crate::start_view::NARROW_WIDTH;
-            return d.child(self.render_start_view(narrow, cx)).when(crate::start_menu::shows_bar() && at_bottom, |d| d.child(self.render_menu_bar(window, cx)));
+            return d.child(self.render_start_view(narrow, window, cx)).when(bar && at_bottom, |d| d.child(self.render_menu_bar(window, cx)));
         }
         // A window under 720 px (K0061): the fingers' home is the bottom, so the menu bar and the toolbar are below the document and the
         // status bar, and they are not hidden by the toolbar's ^ (which is not shown there).
@@ -4051,7 +4285,9 @@ impl SlideEditor {
         self.sync_soft_keyboard();
         let keyboard_bar = self.keyboard_toolbar_shown();
         let keyboard_height = if keyboard_bar { self.soft_keyboard.height } else { 0.0 };
-        let bottom_bars = !keyboard_bar;
+        // K0133 item 10: while the menu search is open (its list hangs from the toolbar's button, which is not drawn under the keyboard's own toolbar) the bars stay and the keyboard's toolbar waits.
+        let keyboard_toolbar_drawn = keyboard_bar && self.toolbar_search_open != Some("menu-search");
+        let bottom_bars = !keyboard_toolbar_drawn;
         let focus = with_format!(self, chrome_hidden(self));
         let show_menu_bar = self.show_menu_bar;
         let show_toolbar = self.show_toolbar;
@@ -4075,6 +4311,7 @@ impl SlideEditor {
         let body = with_format!(self, render_body(self, window, cx));
         // K0089: a row of the body that goes under the toolbar in a narrow touch window (the worksheet's formula bar); it is drawn after the body, which leaves it out.
         let bottom_row = if at_bottom && !focus { with_format!(self, render_bottom_row(self, window, cx)) } else { None };
+        self.apply_edge_colors(true, self.bottom_row_kind(at_bottom, bottom_bars, keyboard_bar, focus, bottom_row.is_some()), window, cx);
         if self.grid_only {
             return d.child(div().relative().flex().flex_col().flex_1().min_w_0().min_h_0().child(body).child(crate::input::input_region(cx)));
         }
@@ -4091,12 +4328,65 @@ impl SlideEditor {
                     .child(div().relative().flex().flex_col().flex_1().min_w_0().min_h_0().child(body).child(crate::input::input_region(cx)))
                     .children(sidebar),
             )
-            .when(!focus && (bottom_bars || !at_bottom), |d| d.child(self.render_status_bar(at_bottom, cx)))
+            .when(!focus && (bottom_bars || !at_bottom), |d| d.child(self.render_status_bar(at_bottom && self.is_touch_device(), cx)))
             .when(at_bottom && bottom_bars && !focus && show_menu_bar, |d| d.child(self.render_menu_bar(window, cx)))
             .when(at_bottom && bottom_bars && !focus && show_toolbar, |d| d.child(self.render_toolbar(window, cx)))
             // The row stays with the soft keyboard up: just above the keyboard's toolbar (K0064 hides the menu bar and the toolbar; the typing is seen).
             .children(bottom_row)
-            .when(keyboard_bar, |d| d.child(self.render_keyboard_toolbar(window, cx)).child(div().w_full().h(px(keyboard_height)).flex_none()))
+            .when(keyboard_bar, |d| d.when(keyboard_toolbar_drawn, |d| d.child(self.render_keyboard_toolbar(window, cx))).child(div().w_full().h(px(keyboard_height)).flex_none()))
+    }
+
+    /// The row that is last at the bottom of the window now (what `render_window` lays out in this order: the status bar, the menu bar and the toolbar of a narrow touch window's bottom, the
+    /// format's own row, the keyboard's toolbar and the keyboard).
+    pub fn bottom_row_kind(&self, at_bottom: bool, bottom_bars: bool, keyboard_bar: bool, focus: bool, has_bottom_row: bool) -> crate::safe_area::BottomRow {
+        use crate::safe_area::BottomRow;
+        if keyboard_bar {
+            BottomRow::Keyboard
+        } else if has_bottom_row {
+            BottomRow::Plain
+        } else if at_bottom && bottom_bars && !focus && (self.show_toolbar || self.show_menu_bar) {
+            BottomRow::Bars
+        } else if !focus {
+            BottomRow::Status
+        } else {
+            BottomRow::Plain
+        }
+    }
+
+    /// The bands of the screen above and below the safe area are the colours of the rows next to them (K0058 iOS, K0102 Android; `safe_area::edge_colors`). iOS hands them to the
+    /// view behind the window; the other systems have the window's root paint them over its safe-area margins (`safe_area_bands`), which are nothing where there is no safe area.
+    fn apply_edge_colors(&self, title_row: bool, bottom: crate::safe_area::BottomRow, _window: &Window, cx: &App) {
+        let rgb = |c: Hsla| -> u32 {
+            let c: Rgba = c.into();
+            ((c.r * 255.0).round() as u32) << 16 | ((c.g * 255.0).round() as u32) << 8 | (c.b * 255.0).round() as u32
+        };
+        let theme = cx.theme();
+        // (Batch 2 item 6: the title row's colour as the chrome shows it now, in the dark appearance too: `APP_BG` is the light one.)
+        let app_bg = rgb(crate::palette::rgb(crate::chrome::APP_BG).into());
+        let (top, bottom) = crate::safe_area::edge_colors(title_row, bottom, app_bg, rgb(theme.background), rgb(theme.title_bar));
+        self.edge_colors.set((top, bottom));
+        #[cfg(target_os = "ios")]
+        gpui_ios::set_edge_colors(top, bottom);
+        // K0133 item 11: Android's status bar and navigation bar are the title row's colour and the last row's (the notch's sides are not left black).
+        #[cfg(target_os = "android")]
+        gpui_android::set_edge_colors(top, bottom);
+    }
+
+    /// The root's safe-area margins painted: above, the title row's colour; below, the last row's (K0102). Over the margins only (the root's padding keeps the content off them).
+    fn safe_area_bands(&self, d: Stateful<Div>) -> Stateful<Div> {
+        use crate::safe_area::Side;
+        let area = crate::safe_area::current();
+        let (top_color, bottom_color) = self.edge_colors.get();
+        // (Batch 2 item 6: the bands are what `safe_area::bands` says; the sides' bands lie between the top and the bottom ones.)
+        crate::safe_area::bands(area, top_color, bottom_color).into_iter().fold(d, |d, (side, thickness, color)| {
+            let band = div().absolute().bg(rgb(color));
+            d.child(match side {
+                Side::Top => band.top_0().left_0().right_0().h(px(thickness)),
+                Side::Bottom => band.bottom_0().left_0().right_0().h(px(thickness)),
+                Side::Left => band.top(px(area[1])).bottom(px(area[3])).left_0().w(px(thickness)),
+                Side::Right => band.top(px(area[1])).bottom(px(area[3])).right_0().w(px(thickness)),
+            })
+        })
     }
 
     /// Apply a font size (in points) chosen or typed in the toolbar font size pulldown (#120).
@@ -4128,6 +4418,7 @@ impl SlideEditor {
     /// field is shown whatever the number of items and has the focus, nothing is highlighted until a key is typed. The list is drawn by
     /// the dropdown whose popup has the id `id` (`Dropdown::with_button`), and Enter, the arrows, Escape and the pointer work as in every
     /// searchable list.
+    #[allow(dead_code)] // The settings dialog's add menu used it; kept as the way to open a searchable list without a button.
     pub(crate) fn open_searchable_list(&mut self, id: &'static str, items: Vec<crate::chrome::MenuItem>, spec: crate::chrome::dropdown::ListSpec, window: &mut Window, cx: &mut Context<Self>) {
         self.close_menu(cx);
         let input = self.ensure_toolbar_search_input(id, window, cx);
@@ -4348,6 +4639,18 @@ impl SlideEditor {
         }
     }
 
+    /// The browser has one window and no Window menu: it only tells the table about it (the AIアシスタント's tools find the document through the table).
+    #[cfg(target_family = "wasm")]
+    fn sync_open_documents(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        use crate::open_documents::OpenDocuments;
+        if self.has_document {
+            let (handle, me, weak) = (window.window_handle(), self.entity_id, cx.entity().downgrade());
+            OpenDocuments::sync(cx, handle, me, weak, self.window_menu_label(), self.kind(), self.is_dirty(), false);
+        } else {
+            OpenDocuments::unregister(cx, self.entity_id);
+        }
+    }
+
     /// Tell the app's table of open documents about this window, and read the table back (once a frame).
     #[cfg(not(target_family = "wasm"))]
     fn sync_open_documents(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -4437,10 +4740,10 @@ pub fn bounds_observer(f: impl FnOnce(Bounds<Pixels>, &mut Window, &mut App) + '
 }
 
 /// An element filling the (positioned) workspace that hands wheel and pinch
-/// gestures over it to `SlideEditor::on_wheel_zoom` and `on_pinch_zoom`
+/// gestures over it to `BaseEditor::on_wheel_zoom` and `on_pinch_zoom`
 /// before anything in the workspace scrolls, and stops the event there when
 /// it zooms.
-pub fn wheel_zoom_listener(cx: &Context<SlideEditor>) -> impl IntoElement {
+pub fn wheel_zoom_listener(cx: &Context<BaseEditor>) -> impl IntoElement {
     let editor_wheel = cx.entity().downgrade();
     let editor_pinch = cx.entity().downgrade();
     let f_wheel = move |event: &ScrollWheelEvent, window: &mut Window, cx: &mut App| {
@@ -4478,7 +4781,7 @@ pub fn wheel_zoom_listener(cx: &Context<SlideEditor>) -> impl IntoElement {
     .size_full()
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// What a touch on the page can change in the window now, for `GestureTransaction` (`shell/gesture.rs`). Here, not there,
     /// because it names every private field of the editor.
     pub(crate) fn take_view_snapshot(&self) -> crate::gesture::ViewSnapshot {
@@ -4487,7 +4790,8 @@ impl SlideEditor {
         // A field is in the snapshot when a touch on the page (a press, a drag, a tap) can change it. The others are
         // panels, dialogs, menus, caches and settings that a touch on the page does not change, or that the document
         // history already carries (`document`).
-        let SlideEditor {
+        let BaseEditor {
+                rendered_once: _,
                 theme_pick: _,
                 focus_handle: _,
                 list_focus: _,
@@ -4575,6 +4879,9 @@ impl SlideEditor {
                 last_choices: _,
                 #[cfg(not(target_family = "wasm"))]
                 recent_scroll: _,
+                start_new_scroll: _,
+                title_name_geometry: _,
+                dropdown_surface: _,
                 #[cfg(not(target_family = "wasm"))]
                 recent_exists: _,
                 #[cfg(not(target_family = "wasm"))]
@@ -4587,6 +4894,7 @@ impl SlideEditor {
                 format,
                 format_prefs: _,
                 sidebar_open: _,
+                sidebar_was_open: _,
                 last_find_query: _,
                 sidebar_layout: _,
                 active_row_dnd: _,
@@ -4611,6 +4919,11 @@ impl SlideEditor {
                 slideshow_pill_width: _,
                 body_width: _,
                 touch_seen: _,
+                mouse_seen: _,
+                last_touch_at: _,
+                arrow_group: _,
+                edge_colors: _,
+                touch_down: _,
                 menu_bar_scroll: _,
                 toolbar_scroll: _,
                 touch_scroll: _,
@@ -4618,6 +4931,7 @@ impl SlideEditor {
                 overscroll_y: _,
                 soft_keyboard: _,
                 keyboard_closed: _,
+                ime_entered: _,
                 kb_scroll: _,
                 splitter_lines: _,
                 keyboard_toolbar_scroll: _,
@@ -4638,6 +4952,8 @@ impl SlideEditor {
                 print_cmyk_origin: _,
                 cmyk_notice: _,
                 signature: _,
+                save_loss_acknowledged: _,
+                infobar_forced: _,
                 close_window_after_confirm: _,
                 office_path_confirm_dialog_open: _,
                 watch: _,
@@ -4658,6 +4974,8 @@ impl SlideEditor {
                 repair_report: _,
                 opened_from_legacy: _,
                 read_only: _,
+                file_read_only: _,
+                update_log: _,
                 modify_unlocked: _,
                 show_menu_bar: _,
                 show_toolbar: _,
@@ -4672,10 +4990,11 @@ impl SlideEditor {
                 jtd_source_path: _,
                 #[cfg(target_family = "wasm")]
                 html_rasters: _,
+                ai_panel: _,
+                ai_chat: _,
         } = editor;
         let crate::shape_state::ShapeEditState {
                 selection: shape_selection,
-                tool: shape_tool,
                 drag: shape_drag,
                 shift: shape_shift,
                 clipboard: _,
@@ -4698,6 +5017,7 @@ impl SlideEditor {
                 autocorrect: _,
                 symbols: _,
                 character_format_copy: _,
+                shape_format_copy: _,
                 paragraph_format_copy: _,
                 clipboard_stamp: _,
                 read_only_dismissed: _,
@@ -4728,9 +5048,8 @@ impl SlideEditor {
             selection: *selection,
             current_slide: *current_slide,
             tool: *tool,
-            drag: *drag,
+            drag: drag.clone(),
             shape_selection: shape_selection.clone(),
-            shape_tool: *shape_tool,
             shape_drag: shape_drag.clone(),
             shape_shift: *shape_shift,
             shape_edit: shape_edit_text.clone(),
@@ -4793,7 +5112,7 @@ mod tests {
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The name a window shows for its file: the file's own, else the name a new file is given (Book1: it is kept for a new
     /// file of any format; it was in `xlsx/window_hide.rs`).
     pub fn workbook_display_name(&self) -> String {

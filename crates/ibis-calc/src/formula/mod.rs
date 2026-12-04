@@ -13,7 +13,7 @@ pub mod arrays;
 pub mod lexer;
 pub mod parser;
 
-pub use parser::{AreaRef, BinaryOp, Corner, Expr, MAX_COLUMN, MAX_ROW, ParseError, SheetRef, parse};
+pub use parser::{AreaRef, BinaryOp, Corner, Expr, MAX_COLUMN, MAX_FORMULA_LENGTH, MAX_FORMULA_NESTING, MAX_ROW, ParseError, SheetRef, parse};
 
 use lexer::{Op, Token, tokenize};
 
@@ -22,6 +22,7 @@ use crate::functions::table::function_info;
 /// A formula as a file stores it, as the user sees it: without the
 /// `_xlfn.` / `_xlws.` / `_xlpm.` prefixes, except parameter prefixes
 /// needed to distinguish names from cell references or Boolean literals.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn from_file(text: &str) -> String {
     if !text.contains("_xl") {
         return text.to_string();
@@ -74,6 +75,7 @@ fn strip_prefixes(word: &str) -> &str {
 }
 
 /// Strip whitespace outside string literals for Excel OpenXML compatibility.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn strip_formula_spaces(formula: &str) -> String {
     let mut out = String::with_capacity(formula.len());
     let mut in_str = false;
@@ -91,6 +93,7 @@ pub fn strip_formula_spaces(formula: &str) -> String {
 /// A formula as the user sees it, as a file stores it: the functions that
 /// need a prefix get it (`_xlfn.`, `_xlfn._xlws.`), and the parameters of
 /// LAMBDA and LET get `_xlpm.`.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn to_file(text: &str) -> String {
     let text = &implicit_to_single_calls(&spills_to_anchor_arrays(&trim_operators_to_calls(text)));
     let Ok(tokens) = tokenize(text) else { return text.to_string() };
@@ -248,6 +251,7 @@ fn takes_functions(tokens: &[lexer::Spanned], i: usize) -> bool {
 }
 
 /// Rewrite only parser-recognised @ operators, never @ inside strings or table brackets.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn implicit_to_single_calls(text: &str) -> String {
     if !text.contains('@') { return text.to_string(); }
     let Ok(spans) = parser::implicit_spans(text) else { return text.to_string() };
@@ -261,6 +265,45 @@ fn implicit_to_single_calls(text: &str) -> String {
     }
     if let Some(count) = ends.get(&text.len()) { out.push_str(&")".repeat(*count)); }
     out
+}
+
+/// A plain formula (the file has no dynamic array mark on its cell) as Excel 365 shows it: where a range or an array is wanted as one value, or the formula gives more than
+/// one, the implicit intersection operator `@` (`A1:A3*2` shows as `@A1:A3*2`, `SEQUENCE(3)` as `@SEQUENCE(3)`; measured with `Range.Formula` and `Range.Formula2`,
+/// `tasks/doc/requests/2026-12-01-345-excel-at-rule.md`). A formula that does not parse is as it was.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+pub fn legacy_display(formula: &str, multi_name: &dyn Fn(&str) -> bool) -> String {
+    let Some(at) = parser::legacy_at_positions(formula, multi_name) else { return formula.to_string() };
+    if at.is_empty() {
+        return formula.to_string();
+    }
+    let mut out = String::with_capacity(formula.len() + at.len());
+    let mut last = 0;
+    for p in at {
+        out.push_str(&formula[last..p]);
+        out.push('@');
+        last = p;
+    }
+    out.push_str(&formula[last..]);
+    out
+}
+
+/// The plain formula `shown` is the display of (`legacy_display`), to write back as the file had it (`A1:A3`, not `_xlfn.SINGLE(A1:A3)`): `None` when it is not one (an `@` the user wrote
+/// where Excel would not have put one).
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+pub fn legacy_original(shown: &str, multi_name: &dyn Fn(&str) -> bool) -> Option<String> {
+    let tokens = tokenize(shown).ok()?;
+    let ats: Vec<usize> = tokens.iter().filter(|t| matches!(t.token, Token::At)).map(|t| t.start).collect();
+    if ats.is_empty() {
+        return None;
+    }
+    let mut plain = String::with_capacity(shown.len());
+    let mut last = 0;
+    for p in ats {
+        plain.push_str(&shown[last..p]);
+        last = p + 1;
+    }
+    plain.push_str(&shown[last..]);
+    (legacy_display(&plain, multi_name) == shown).then_some(plain)
 }
 
 /// Read the file's SINGLE form as the implicit-intersection operator.
@@ -298,6 +341,7 @@ fn single_calls_to_implicit(text: &str) -> String {
 }
 
 /// `A1#` as a file stores it: `_xlfn.ANCHORARRAY(A1)`.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn spills_to_anchor_arrays(text: &str) -> String {
     if !text.contains('#') {
         return text.to_string();
@@ -325,6 +369,7 @@ fn spills_to_anchor_arrays(text: &str) -> String {
 }
 
 /// `_xlfn.ANCHORARRAY(A1)` from a file, as the user sees it: `A1#`.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn anchor_arrays_to_spills(text: &str) -> String {
     if !text.to_ascii_uppercase().contains("ANCHORARRAY") {
         return text.to_string();
@@ -476,6 +521,7 @@ pub fn transpose(formula: &str, from_row: u32, from_column: u32, row: u32, colum
 /// Rewrite each reference of `formula` (cells, ranges, whole rows and
 /// columns, with their sheet) through `f`; `None` makes it `#REF!`. The
 /// rest of the text is kept as written.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn rewrite_references(formula: &str, mut f: impl FnMut(&AreaRef) -> Option<AreaRef>) -> String {
     let Ok(tokens) = tokenize(formula) else { return formula.to_string() };
     let mut out = String::with_capacity(formula.len());
@@ -550,6 +596,7 @@ pub fn rewrite_references(formula: &str, mut f: impl FnMut(&AreaRef) -> Option<A
 /// `Sheet2!C3`, `sheets` being the names of the workbook's sheets). Text in quotes, defined names, table and column names, and the
 /// spaces and everything else stay as typed. The formula is read by the lexer and the parser (no pattern on the text); one that does not
 /// read is returned as it is.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn normalize_case(formula: &str, sheets: &[&str]) -> String {
     let refs = rewrite_references(formula, |area| {
         let mut area = area.clone();
@@ -767,6 +814,7 @@ pub fn unknown_books(formula: &str, books: &[String]) -> Vec<String> {
 /// `[@Qty]` without its table) through `f` (the table's name, empty when
 /// left out, and the part in brackets): `Some` text replaces it, `None`
 /// keeps it. The rest of the text is kept as written.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn rewrite_structured(formula: &str, mut f: impl FnMut(&str, &str) -> Option<String>) -> String {
     let Ok(tokens) = tokenize(formula) else { return formula.to_string() };
     let mut out = String::with_capacity(formula.len());
@@ -1298,6 +1346,15 @@ mod adjust_tests {
         assert_eq!(adjust_references("'My S'!B:B", "x", "My S", Axis::Rows, 0, 1), "'My S'!B:B");
     }
 
+    /// GitHub issue #345 T18: the references under an `@` move with the rows and columns like any (the `@` stays, once).
+    #[test]
+    fn the_at_follows_inserted_rows() {
+        assert_eq!(adjust_references("@A1:A3*2", "S", "S", Axis::Rows, 0, 1), "@A2:A4*2");
+        assert_eq!(adjust_references("LEN(@A1:A3)+@Sheet2!B1:B3", "S", "Sheet2", Axis::Rows, 0, 2), "LEN(@A1:A3)+@Sheet2!B3:B5");
+        assert_eq!(adjust_references("@Tbl[#All]", "S", "S", Axis::Rows, 0, 1), "@Tbl[#All]");
+        assert_eq!(adjust_references("SUM(@A1:A3)", "S", "S", Axis::Columns, 0, 1), "SUM(@B1:B3)");
+    }
+
     #[test]
     fn inserting_and_deleting() {
         // Insert 2 rows before row 3 (index 2) of Sheet1.
@@ -1313,6 +1370,7 @@ mod adjust_tests {
 }
 
 /// References to the sheet `old` renamed `new` (quoted as need be).
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn rename_sheet(formula: &str, old: &str, new: &str) -> String {
     let Ok(tokens) = tokenize(formula) else { return formula.to_string() };
     let same = |s: &str| s.to_lowercase() == old.to_lowercase();
@@ -1334,6 +1392,7 @@ pub fn rename_sheet(formula: &str, old: &str, new: &str) -> String {
 }
 
 /// References to the sheet `name`, which is deleted, as `#REF!`.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn remove_sheet(formula: &str, name: &str) -> String {
     let Ok(tokens) = tokenize(formula) else { return formula.to_string() };
     let same = |s: &str| s.to_lowercase() == name.to_lowercase();
@@ -1386,6 +1445,7 @@ pub fn name_candidates(formula: &str) -> Vec<(Option<String>, String)> {
 /// Every use of the defined name `name` in `formula` (the word, with the sheet written before it, `Sheet1!Name`),
 /// passed to `f` as the written sheet. `f` returns `Some(sheet)` to write the use as `sheet!Name` (`Some(None)`:
 /// without a sheet) and `None` to leave it as it is. Used when a name changes its scope.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn rewrite_name_uses(formula: &str, name: &str, mut f: impl FnMut(Option<&str>) -> Option<Option<String>>) -> String {
     let Ok(tokens) = tokenize(formula) else { return formula.to_string() };
     let mut out = String::with_capacity(formula.len());
@@ -1449,5 +1509,118 @@ mod sheet_name_tests {
         assert_eq!(rename_sheet("Data!A1+data!B2:C3+'Other'!A1", "Data", "売上 2026"), "'売上 2026'!A1+'売上 2026'!B2:C3+'Other'!A1");
         assert_eq!(rename_sheet("SUM(Jan:Mar!A1)", "Mar", "End"), "SUM(Jan:End!A1)");
         assert_eq!(remove_sheet("Data!A1+SUM(Data!B2:C3)+X!A1", "data"), "#REF!+SUM(#REF!)+X!A1");
+    }
+}
+
+#[cfg(test)]
+mod legacy_at_tests {
+    use super::{legacy_display as display, legacy_original as original};
+
+    // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+    fn legacy_display(f: &str) -> String {
+        display(f, &|n| n == "Rng")
+    }
+
+    // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+    fn legacy_original(f: &str) -> Option<String> {
+        original(f, &|n| n == "Rng")
+    }
+
+    /// GitHub issue #345: the formulas set with `Range.Formula` in Excel 365 and what `Range.Formula2` shows of them (`tasks/doc/requests/2026-12-01-345-excel-at-rule.md`).
+    /// A1:A3 hold numbers, D1:E1 too; a range is wanted as one value where an `@` is shown.
+    #[test]
+    fn a_plain_formula_shows_the_at_where_excel_does() {
+        let cases: &[(&str, &str)] = &[
+        ("A1:A3", "@A1:A3"),
+        ("SUM(A1:A3)", "SUM(A1:A3)"),
+        ("A1:A3*2", "@A1:A3*2"),
+        ("INDEX(A1:A3,2)", "INDEX(A1:A3,2)"),
+        ("OFFSET(A1,0,0,3,1)", "@OFFSET(A1,0,0,3,1)"),
+        ("SEQUENCE(3)", "@SEQUENCE(3)"),
+        ("{1;2;3}", "@{1;2;3}"),
+        ("A1", "A1"),
+        ("A1+1", "A1+1"),
+        ("IF(TRUE,A1:A3)", "@IF(TRUE,A1:A3)"),
+        ("TRANSPOSE(A1:A3)", "@TRANSPOSE(@A1:A3)"),
+        ("INDIRECT(\"A1:A3\")", "@INDIRECT(\"A1:A3\")"),
+        ("SORT(A1:A3)", "@SORT(A1:A3)"),
+        ("FILTER(A1:A3,A1:A3>10)", "@FILTER(A1:A3,A1:A3>10)"),
+        ("ROW(A1:A3)", "@ROW(A1:A3)"),
+        ("LEN(A1:A3)", "LEN(@A1:A3)"),
+        ("MAX(A1:A3)", "MAX(A1:A3)"),
+        ("A1:A3+A1:A3", "@A1:A3+@A1:A3"),
+        ("SUMPRODUCT(A1:A3*2)", "SUMPRODUCT(A1:A3*2)"),
+        ("ABS(A1:A3)", "ABS(@A1:A3)"),
+        ("CHOOSE({1,2},A1,A2)", "@CHOOSE({1,2},A1,A2)"),
+        ("MMULT(A1:A3,D1:E1)", "@MMULT(A1:A3,D1:E1)"),
+        ("LET(x,A1:A3,x)", "@LET(x,A1:A3,x)"),
+        ("UNIQUE(A1:A3)", "@UNIQUE(A1:A3)"),
+        ("TEXTJOIN(\",\",,A1:A3)", "TEXTJOIN(\",\",,A1:A3)"),
+        ("VLOOKUP(A1,A1:A3,1,0)", "VLOOKUP(A1,A1:A3,1,0)"),
+        ("A1:A3=A1:A3", "@A1:A3=@A1:A3"),
+        ("INDEX(A1:A3,0)", "@INDEX(A1:A3,0)"),
+        ("ROWS(A1:A3)", "ROWS(A1:A3)"),
+        ("SUM(A1:A3*2)", "SUM(@A1:A3*2)"),
+        ("LOOKUP(20,A1:A3)", "LOOKUP(20,A1:A3)"),
+        ("MATCH(20,A1:A3,0)", "MATCH(20,A1:A3,0)"),
+        ("A1:A3 A2:D2", "@A1:A3 A2:D2"),
+        ("Sheet1!A1:A3", "@Sheet1!A1:A3"),
+        ("XLOOKUP(20,A1:A3,A1:A3)", "XLOOKUP(20,A1:A3,A1:A3)"),
+        ("SUBTOTAL(9,A1:A3)", "SUBTOTAL(9,A1:A3)"),
+        ("RAND()", "RAND()"),
+        ("RANDARRAY(2)", "@RANDARRAY(2)"),
+        ("A2#", "@A2#"),
+        ("T(A1:A3)", "T(A1:A3)"),
+        ("N(A1:A3)", "N(A1:A3)"),
+        ("IFERROR(A1:A3,0)", "IFERROR(@A1:A3,0)"),
+        ("NOW()+A1:A3", "NOW()+@A1:A3"),
+        ];
+        let mut wrong = Vec::new();
+        for (set, shown) in cases {
+            let got = legacy_display(set);
+            if got != *shown {
+                wrong.push(format!("{set}: {got} (Excel {shown})"));
+            }
+        }
+        assert!(wrong.is_empty(), "{} of {}: {wrong:#?}", wrong.len(), cases.len());
+    }
+
+    #[test]
+    fn the_shown_form_goes_back_to_the_plain_one_and_a_written_at_is_kept() {
+        assert_eq!(legacy_original("@A1:A3*2").as_deref(), Some("A1:A3*2"));
+        assert_eq!(legacy_original("@SEQUENCE(3)").as_deref(), Some("SEQUENCE(3)"));
+        assert_eq!(legacy_original("LEN(@A1:A3)").as_deref(), Some("LEN(A1:A3)"));
+        // An @ Excel would not have put: the user's own.
+        assert_eq!(legacy_original("SUM(@A1:A3)"), None);
+        assert_eq!(legacy_original("A1+1"), None);
+    }
+
+    /// GitHub issue #345 T09, T10: names (`Rng` stands for A1:A3) and tables as Excel 365 shows them (`Range.Formula` then `Range.Formula2`).
+    #[test]
+    fn names_and_tables() {
+        for (set, shown) in [
+            ("Rng", "@Rng"),
+            ("Rng*2", "@Rng*2"),
+            ("SUM(Rng)", "SUM(Rng)"),
+            ("LEN(Rng)", "LEN(@Rng)"),
+            ("INDEX(Rng,2)", "INDEX(Rng,2)"),
+            ("One", "One"),
+            ("Tbl[Qty]", "Tbl[@Qty]"),
+            ("Tbl[Qty]*2", "Tbl[@Qty]*2"),
+            ("SUM(Tbl[Qty])", "SUM(Tbl[Qty])"),
+            ("Tbl[Qty]+Tbl[Price]", "Tbl[@Qty]+Tbl[@Price]"),
+            ("LEN(Tbl[Qty])", "LEN(Tbl[@Qty])"),
+            ("INDEX(Tbl[Qty],2)", "INDEX(Tbl[Qty],2)"),
+            ("Tbl[#All]", "@Tbl[#All]"),
+            // 3-D references (Excel 365: even one cell on each sheet is intersected).
+            ("Sheet1:Sheet2!A1", "@Sheet1:Sheet2!A1"),
+            ("SUM(Sheet1:Sheet2!A1)", "SUM(Sheet1:Sheet2!A1)"),
+            ("Sheet1:Sheet2!A1:A2", "@Sheet1:Sheet2!A1:A2"),
+            ("Sheet1:Sheet2!A1*2", "@Sheet1:Sheet2!A1*2"),
+            ("LEN(Sheet1:Sheet2!A1:A2)", "LEN(@Sheet1:Sheet2!A1:A2)"),
+            ("Tbl[[Qty]:[Price]]", "@Tbl[[Qty]:[Price]]"),
+        ] {
+            assert_eq!(display(set, &|n| n == "Rng"), shown, "{set}");
+        }
     }
 }

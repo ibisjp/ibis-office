@@ -24,7 +24,7 @@ use gpui_kit::*;
 use super::chrome::virtual_table::{TableColumn, TableRow, TableState};
 use super::chrome::data_table::DataTable;
 use super::chrome::{self, Shown};
-use super::editor::SlideEditor;
+use super::editor::BaseEditor;
 use super::font_setup::{self, DownloadError, FontEntry, Row};
 use super::i18n::text;
 
@@ -115,9 +115,7 @@ pub fn start(cx: &mut App) {
         return;
     }
     cx.spawn(async move |cx: &mut AsyncApp| {
-        // Not while the app is starting.
-        let delay = if cfg!(any(test, feature = "scenarios")) { Duration::from_millis(200) } else { Duration::from_secs(5) };
-        cx.background_executor().timer(delay).await;
+        // The list is read at once, on another thread (the window is made already; it does not wait for the list).
         let (entries, installed) = match load_entries(cx).await {
             Ok(loaded) => loaded,
             Err(err) => {
@@ -129,38 +127,55 @@ pub fn start(cx: &mut App) {
         if !font_setup::has_new(&entries, |e| installed.contains(&e.file), |e| font_setup::is_skipped(&e.file)) {
             return;
         }
-        // Over the window the user is working in, when it has nothing else open.
+        // Over the window the user is working in, when it has nothing else open, and once the window has drawn its first frame (the list
+        // can come back before it did: the dialog is not the first thing the window shows).
         loop {
             let rows = rows_for(&entries, &installed);
-            if cx.update(|cx| show_in_a_window(rows, cx)) {
+            let (shown, drawn) = cx.update(|cx| show_in_a_window(rows, cx));
+            if shown {
                 return;
             }
-            cx.background_executor().timer(Duration::from_secs(30)).await;
+            let wait = if drawn { Duration::from_secs(30) } else { Duration::from_millis(50) };
+            cx.background_executor().timer(wait).await;
         }
     })
     .detach();
 }
 
-/// Open the dialog with `rows` over the active window (or the first one) if it is an editor with no dialog open. Whether it was.
-fn show_in_a_window(rows: Vec<Row>, cx: &mut App) -> bool {
-    let Some(window) = cx.active_window().or_else(|| cx.windows().first().copied()) else { return false };
-    let Some(root) = window.downcast::<gpui_kit::component::Root>() else { return false };
+/// What happened, in order (the scenarios check that the first frame comes before the dialog).
+#[cfg(any(test, feature = "scenarios"))]
+pub static ORDER: std::sync::Mutex<Vec<&'static str>> = std::sync::Mutex::new(Vec::new());
+
+pub(crate) fn note(_what: &'static str) {
+    #[cfg(any(test, feature = "scenarios"))]
+    ORDER.lock().unwrap().push(_what);
+}
+
+/// Open the dialog with `rows` over the active window (or the first one) if it is an editor that has drawn its first frame and has no
+/// dialog open. Whether it was, and whether the window had drawn (when it had not, the caller asks again soon, not in 30 s).
+fn show_in_a_window(rows: Vec<Row>, cx: &mut App) -> (bool, bool) {
+    let Some(window) = cx.active_window().or_else(|| cx.windows().first().copied()) else { return (false, false) };
+    let Some(root) = window.downcast::<gpui_kit::component::Root>() else { return (false, true) };
     root.update(cx, |root, window, app| {
-        let Ok(editor) = root.view().clone().downcast::<SlideEditor>() else { return false };
+        let Ok(editor) = root.view().clone().downcast::<BaseEditor>() else { return (false, true) };
         editor.update(app, |editor, cx| {
+            if !editor.rendered_once {
+                return (false, false);
+            }
             if editor.dialog.active || editor.font_setup_state().is_some() || editor.interaction_layer().is_confirmation() {
-                return false;
+                return (false, true);
             }
             editor.show_font_setup(rows, window, cx);
-            true
+            note("dialog");
+            (true, true)
         })
     })
-    .unwrap_or(false)
+    .unwrap_or((false, true))
 }
 
 // ---- The editor's side -----------------------------------------------------------
 
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn font_setup_is_open(&self) -> bool {
         self.font_setup_state().is_some()
     }
@@ -410,22 +425,20 @@ impl SlideEditor {
             Some(on) => Shown::One(on),
             None => Shown::Mixed,
         };
-        let header_check = {
-            let editor = editor.clone();
-            chrome::Checkbox::new("font-setup-all")
-                .accessibility_label(text("shell.font-setup.select-all"))
-                .shown(&all)
-                .disabled(!idle || rows.is_empty())
-                .on_click(move |_, _, cx| {
-                    editor.update(cx, |e, cx| e.font_setup_toggle_all(cx)).ok();
-                })
-        };
+        let header_editor = editor.clone();
+        let header_check = chrome::Checkbox::new("font-setup-all")
+            .accessibility_label(text("shell.font-setup.select-all"))
+            .shown(&all)
+            .disabled(!idle || rows.is_empty())
+            .on_click(move |_, _, cx| {
+                header_editor.update(cx, |e, cx| e.font_setup_toggle_all(cx)).ok();
+            });
         let heading = |label: &'static str| {
             div().h_full().flex().items_center().text_xs().font_weight(FontWeight::MEDIUM).text_color(chrome::text_secondary()).child(text(label)).into_any_element()
         };
         let columns = vec![TableColumn::fixed("check", 40.), TableColumn::flex("name"), TableColumn::fixed("size", 80.), TableColumn::fixed("license", 170.)];
         let header = vec![
-            div().size_full().flex().items_center().justify_center().child(header_check).into_any_element(),
+            div().size_full().flex().items_center().justify_center().child(chrome::cell_checkbox_row(header_check)).into_any_element(),
             heading("shell.font-setup.col.name"),
             heading("shell.font-setup.col.size"),
             heading("shell.font-setup.col.license"),
@@ -437,16 +450,14 @@ impl SlideEditor {
                     .filter_map(|i| rows.get(i).map(|r| (i, r)))
                     .map(|(i, row)| {
                         let file = row.entry.file.clone();
-                        let check = {
-                            let (editor, file) = (editor.clone(), file.clone());
-                            chrome::Checkbox::new(SharedString::from(format!("font-setup-check-{i}")))
-                                .accessibility_label(SharedString::from(row.entry.display_name().to_string()))
-                                .checked(row.checked)
-                                .disabled(!idle)
-                                .on_click(move |_, _, cx| {
-                                    editor.update(cx, |e, cx| e.font_setup_toggle(&file, cx)).ok();
-                                })
-                        };
+                        let (check_editor, check_file) = (editor.clone(), file.clone());
+                        let check = chrome::Checkbox::new(SharedString::from(format!("font-setup-check-{i}")))
+                            .accessibility_label(SharedString::from(row.entry.display_name().to_string()))
+                            .checked(row.checked)
+                            .disabled(!idle)
+                            .on_click(move |_, _, cx| {
+                                check_editor.update(cx, |e, cx| e.font_setup_toggle(&check_file, cx)).ok();
+                            });
                         let name = div()
                             .w_full()
                             .pr_1()
@@ -478,7 +489,7 @@ impl SlideEditor {
                         };
                         TableRow {
                             cells: vec![
-                                div().size_full().flex().items_center().justify_center().child(check).into_any_element(),
+                                div().size_full().flex().items_center().justify_center().child(chrome::cell_checkbox_row(check)).into_any_element(),
                                 name.into_any_element(),
                                 size.into_any_element(),
                                 license,
@@ -549,7 +560,7 @@ impl SlideEditor {
 /// Download one font: off the main thread (the transfer is curl's), with the progress polled for the dialog. Stops when the
 /// user cancels or the editor is gone.
 #[cfg(not(target_family = "wasm"))]
-async fn download_entry(this: &WeakEntity<SlideEditor>, cx: &mut AsyncApp, entry: &FontEntry, cancel: &Arc<AtomicBool>) -> Result<(), DownloadError> {
+async fn download_entry(this: &WeakEntity<BaseEditor>, cx: &mut AsyncApp, entry: &FontEntry, cancel: &Arc<AtomicBool>) -> Result<(), DownloadError> {
     let progress = Arc::new(AtomicU64::new(0));
     let (sender, receiver) = std::sync::mpsc::channel();
     {
@@ -580,7 +591,7 @@ async fn download_entry(this: &WeakEntity<SlideEditor>, cx: &mut AsyncApp, entry
 
 /// The browser keeps the font in IndexedDB, in chunks (`crate::web`).
 #[cfg(target_family = "wasm")]
-async fn download_entry(_this: &WeakEntity<SlideEditor>, _cx: &mut AsyncApp, entry: &FontEntry, cancel: &Arc<AtomicBool>) -> Result<(), DownloadError> {
+async fn download_entry(_this: &WeakEntity<BaseEditor>, _cx: &mut AsyncApp, entry: &FontEntry, cancel: &Arc<AtomicBool>) -> Result<(), DownloadError> {
     let _ = AtomicU64::new(0);
     if cancel.load(Ordering::SeqCst) {
         return Err(DownloadError::Cancelled);

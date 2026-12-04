@@ -536,6 +536,7 @@ fn push_table_row(out: &mut String, new_cell: &str, old_cell: &str, new_on_left:
     }
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn collect_divisions<'a>(nodes: &'a [LawNode]) -> Vec<(DivisionKind, &'a str, &'a str)> {
     let mut out = Vec::new();
     for n in nodes {
@@ -557,6 +558,7 @@ fn diff_divisions(old_nodes: &[LawNode], new_nodes: &[LawNode]) -> Vec<DivisionC
     let old_divs = collect_divisions(old_nodes);
     let new_divs = collect_divisions(new_nodes);
     let mut changes = Vec::new();
+    // limit-ok: one for each article or table of the law text in memory
     let mut old_used = vec![false; old_divs.len()];
 
     for (nk, nnum, ntitle) in &new_divs {
@@ -602,6 +604,7 @@ fn diff_divisions(old_nodes: &[LawNode], new_nodes: &[LawNode]) -> Vec<DivisionC
     changes
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn collect_articles<'a>(nodes: &'a [LawNode]) -> Vec<&'a LawArticle> {
     let mut out = Vec::new();
     for n in nodes {
@@ -628,7 +631,9 @@ fn diff_article_lists(old_articles: &[&LawArticle], new_articles: &[&LawArticle]
     // Pass 1: anchor exact `num` matches that also share compatible caption/content.
     // This prevents an inserted article (e.g. new 第2条) from stealing the anchor
     // of a pushed-down article (old 第2条 -> new 第3条).
+    // limit-ok: one for each article or table of the law text in memory
     let mut old_matched: Vec<Option<usize>> = vec![None; old_articles.len()];
+    // limit-ok: one for each article or table of the law text in memory
     let mut new_matched: Vec<Option<usize>> = vec![None; new_articles.len()];
 
     let mut old_cursor = 0usize;
@@ -757,6 +762,7 @@ fn article_similarity(old: &LawArticle, new: &LawArticle) -> f64 {
     let b = tokenize_legal_clauses(&new_text);
     if !a.is_empty() && !b.is_empty() {
         let mut common = 0usize;
+        // limit-ok: one for each article or table of the law text in memory
         let mut used = vec![false; b.len()];
         for tok in &a {
             if let Some(pos) = b.iter().enumerate().position(|(j, t)| !used[j] && t == tok) {
@@ -1090,6 +1096,7 @@ fn diff_appdx_tables(
     new_tables: &[LawAppdxTable],
 ) -> Vec<AppdxTableChange> {
     let mut changes = Vec::new();
+    // limit-ok: one for each article or table of the law text in memory
     let mut old_used = vec![false; old_tables.len()];
 
     for nt in new_tables {
@@ -1474,6 +1481,7 @@ fn render_item_changes(
     }
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn render_subitem_changes(
     changes: &[SubitemChange],
     omit_unchanged: bool,
@@ -1564,6 +1572,7 @@ fn format_article_plain(art: &LawArticle, wrap: Option<&str>) -> String {
     parts.join("<br>")
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn format_subitem_plain(
     sub: &LawSubitem,
     indent_level: usize,
@@ -1642,10 +1651,44 @@ pub(crate) fn tokenize_legal_clauses(text: &str) -> Vec<&str> {
 }
 
 pub(crate) fn diff_ops(old_text: &str, new_text: &str) -> Vec<DiffOp> {
-    let a = tokenize_legal_clauses(old_text);
-    let b = tokenize_legal_clauses(new_text);
-    let m = a.len();
-    let n = b.len();
+    let (a_all, b_all) = (tokenize_legal_clauses(old_text), tokenize_legal_clauses(new_text));
+    // What the two texts share at the start and at the end is kept as it is; the table below is made for the rest only.
+    let mut head = 0;
+    while head < a_all.len() && head < b_all.len() && a_all[head] == b_all[head] {
+        head += 1;
+    }
+    let mut tail = 0;
+    while tail < a_all.len() - head && tail < b_all.len() - head && a_all[a_all.len() - 1 - tail] == b_all[b_all.len() - 1 - tail] {
+        tail += 1;
+    }
+    let (a, b) = (&a_all[head..a_all.len() - tail], &b_all[head..b_all.len() - tail]);
+    let (m, n) = (a.len(), b.len());
+    let mut ops: Vec<DiffOp> = Vec::new();
+    let push_op = |ops: &mut Vec<DiffOp>, kind: u8, tok: &str| match (ops.last_mut(), kind) {
+        (Some(DiffOp::Equal(s)), 0) => s.push_str(tok),
+        (Some(DiffOp::Delete(s)), 1) => s.push_str(tok),
+        (Some(DiffOp::Insert(s)), 2) => s.push_str(tok),
+        (_, 0) => ops.push(DiffOp::Equal(tok.to_string())),
+        (_, 1) => ops.push(DiffOp::Delete(tok.to_string())),
+        _ => ops.push(DiffOp::Insert(tok.to_string())),
+    };
+    for tok in &a_all[..head] {
+        push_op(&mut ops, 0, tok);
+    }
+    if m.saturating_mul(n) > MAX_DIFF_CELLS {
+        // Too much left for a table (it grows with the product of the two lengths): the rest is one deletion and one insertion.
+        for tok in a {
+            push_op(&mut ops, 1, tok);
+        }
+        for tok in b {
+            push_op(&mut ops, 2, tok);
+        }
+        for tok in &a_all[a_all.len() - tail..] {
+            push_op(&mut ops, 0, tok);
+        }
+        return ops;
+    }
+    // limit-ok: m * n is at most MAX_DIFF_CELLS (the branch above returns otherwise)
     let mut dp = vec![vec![0usize; n + 1]; m + 1];
     for i in (0..m).rev() {
         for j in (0..n).rev() {
@@ -1656,16 +1699,6 @@ pub(crate) fn diff_ops(old_text: &str, new_text: &str) -> Vec<DiffOp> {
             };
         }
     }
-
-    let mut ops: Vec<DiffOp> = Vec::new();
-    let push_op = |ops: &mut Vec<DiffOp>, kind: u8, tok: &str| match (ops.last_mut(), kind) {
-        (Some(DiffOp::Equal(s)), 0) => s.push_str(tok),
-        (Some(DiffOp::Delete(s)), 1) => s.push_str(tok),
-        (Some(DiffOp::Insert(s)), 2) => s.push_str(tok),
-        (_, 0) => ops.push(DiffOp::Equal(tok.to_string())),
-        (_, 1) => ops.push(DiffOp::Delete(tok.to_string())),
-        _ => ops.push(DiffOp::Insert(tok.to_string())),
-    };
 
     let (mut i, mut j) = (0, 0);
     while i < m && j < n {
@@ -1689,8 +1722,14 @@ pub(crate) fn diff_ops(old_text: &str, new_text: &str) -> Vec<DiffOp> {
         push_op(&mut ops, 2, b[j]);
         j += 1;
     }
+    for tok in &a_all[a_all.len() - tail..] {
+        push_op(&mut ops, 0, tok);
+    }
     ops
 }
+
+/// The most cells the table of `diff_ops` may have (8 bytes each: 128 MiB at the limit); a diff of more is one deletion and one insertion.
+const MAX_DIFF_CELLS: usize = 16 << 20;
 
 fn diff_clause_tokens(old_text: &str, new_text: &str) -> (String, String) {
     let ops = diff_ops(old_text, new_text);
@@ -1725,6 +1764,24 @@ fn escape_md_cell(s: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    /// GitHub issues #350, #351: two long texts that differ at both ends and share their middle do not make a table of 10^8 cells: one deletion and one insertion.
+    #[test]
+    fn a_diff_of_two_long_texts_is_one_deletion_and_one_insertion() {
+        let old = format!("甲{}乙", "1甲".repeat(5000));
+        let new = format!("丙{}丁", "1甲".repeat(5000));
+        let ops = diff_ops(&old, &new);
+        assert_eq!(ops.len(), 2);
+        assert!(matches!(ops[0], DiffOp::Delete(_)) && matches!(ops[1], DiffOp::Insert(_)));
+    }
+
+    /// What the texts share at the start and at the end is kept as it is.
+    #[test]
+    fn a_diff_keeps_the_head_and_the_tail() {
+        let ops = diff_ops("一、二、三", "一、四、三");
+        assert!(ops.iter().any(|o| matches!(o, DiffOp::Equal(_))), "{ops:?}");
+        assert!(ops.iter().any(|o| matches!(o, DiffOp::Delete(_))) && ops.iter().any(|o| matches!(o, DiffOp::Insert(_))), "{ops:?}");
+    }
+
     use super::*;
     use crate::lawtext::parse_lawtext;
 

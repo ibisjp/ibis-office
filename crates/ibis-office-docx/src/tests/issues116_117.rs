@@ -24,6 +24,15 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 
 const FILE: &str = "test/github-issue/116/NewLine.docx";
 
+/// The reporter's file is not kept in the repository (a public clone has no `test/github-issue/`): where it is not there, the test says so and ends instead of failing.
+fn have_file() -> bool {
+    let found = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(FILE).exists() || std::path::Path::new(FILE).exists();
+    if !found {
+        eprintln!("{FILE} is not there: the test of issues #116 and #117 is not run");
+    }
+    found
+}
+
 /// The body's paragraphs: (id, text, in a list, left indent, style).
 fn paragraphs(s: &mut Scenario) -> Vec<(u32, String, bool, i64, Option<String>)> {
     s.with(|e, _| {
@@ -51,6 +60,9 @@ fn marks_on(s: &mut Scenario) {
 
 /// Item 1: Japanese Word shows ↵ for a paragraph's end and ↓ for a line break, the other languages ¶ and ↵.
 fn marks_glyphs() {
+    if !have_file() {
+        return;
+    }
     assert_eq!(crate::doc_ui::mark_glyphs(true), ("\u{21b5}", "\u{2193}"));
     assert_eq!(crate::doc_ui::mark_glyphs(false), ("\u{b6}", "\u{21b5}"));
     let mut s = Scenario::open(FILE);
@@ -66,6 +78,9 @@ fn marks_glyphs() {
 /// Items 2 and 5: Shift+Enter at the end of a paragraph puts the paragraph's end on a line of its own below (the break's mark and the
 /// paragraph's end no longer overlap) and the caret goes there.
 fn line_break_at_end() {
+    if !have_file() {
+        return;
+    }
     let mut s = Scenario::open(FILE);
     i18n::show(Language::Japanese);
     marks_on(&mut s);
@@ -100,6 +115,9 @@ fn line_break_at_end() {
 /// Items 3 and 5: Ctrl+Enter makes Word's three paragraphs (the text before, the break alone, the text after), and the caret goes to the
 /// start of the last, on the next page; the break is drawn as a dashed line with its name.
 fn page_break() {
+    if !have_file() {
+        return;
+    }
     let mut s = Scenario::open(FILE);
     i18n::show(Language::Japanese);
     marks_on(&mut s);
@@ -146,6 +164,9 @@ fn page_break() {
 
 /// Item 4: the tab after a bullet is marked (→) on a list item's first line only.
 fn bullet_tab() {
+    if !have_file() {
+        return;
+    }
     let mut s = Scenario::open(FILE);
     i18n::show(Language::Japanese);
     marks_on(&mut s);
@@ -165,6 +186,9 @@ fn bullet_tab() {
 /// Issue 117: Enter on an empty bullet takes the list off, and the item's indent with it (the list's style, List Paragraph, goes back
 /// to the standard one, as Word's RemoveNumbers does): the same for an item of the file as for one just made by Enter.
 fn empty_bullet() {
+    if !have_file() {
+        return;
+    }
     // A new item: Enter at the end of "Mac", then Enter on the empty item.
     let mut s = Scenario::open(FILE);
     let mac = id_of(&mut s, "Mac");
@@ -198,6 +222,9 @@ fn empty_bullet() {
 /// The user's F15 of #117 (2026-11-12): in Word, Enter at the end of an item, Tab (the new item goes to the second level), then Enter
 /// on it while it is empty: the item goes back to the first level and keeps its mark. A second Enter takes the list off.
 fn empty_second_level() {
+    if !have_file() {
+        return;
+    }
     let level = |s: &mut Scenario, id: u32| -> Option<u32> {
         s.with(|e, _| e.flow().expect("a document").body.iter().find_map(|b| if let Block::Paragraph(p) = b { (p.id == id).then(|| p.list.map(|l| l.level)) } else { None })).flatten()
     };
@@ -219,6 +246,9 @@ fn empty_second_level() {
 /// Vertical writing (`tbRl`) has the marks too: the tab after a bullet, a line break, a paragraph's end and a page break, each turned a
 /// quarter turn with the line (the line runs down, so a tab's → is drawn ↓).
 fn vertical_marks() {
+    if !have_file() {
+        return;
+    }
     let mut s = Scenario::open(FILE);
     i18n::show(Language::Japanese);
     marks_on(&mut s);

@@ -345,6 +345,7 @@ mod other {
 /// in (blue, green, red, alpha: `RenderImage` is BGRA, so the bytes are kept
 /// as they are, not swapped to RGBA), made opaque (a video frame has no alpha).
 #[cfg(any(windows, test))]
+// limit-ok: the frame is one the system video decoder has made (its own width, height and pitch, with `src` that long)
 pub(crate) fn opaque_bgra_rows(src: &[u8], width: usize, height: usize, pitch: usize) -> Vec<u8> {
     let mut out = vec![0; width * height * 4];
     for y in 0..height {

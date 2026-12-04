@@ -13,7 +13,7 @@ use gpui_kit::*;
 use ibis_doc_model::{Clip, ClipOptions, Command, EmuPoint, EmuRect, MediaId, MediaStart, MediaVolume, Shape, ShapeId, ShapeKind, SlideId};
 
 use crate::media_player::Player;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// A clip being played.
@@ -27,8 +27,6 @@ pub(crate) struct Playing {
 
 /// The sound of a transition being played (#224).
 pub(crate) struct TransitionPlaying {
-    /// The embedded audio, or none for one of the shipped sounds (`ibis_formats::transition_sounds`).
-    pub(crate) media: Option<MediaId>,
     /// The sound runs again from its start when it ends (`p:stSnd/@loop`).
     pub(crate) looped: bool,
     pub(crate) player: Player,
@@ -53,7 +51,7 @@ const FRAME_MS: u64 = 33;
 #[cfg(not(target_family = "wasm"))]
 fn shipped_sound_file(name: &str) -> Option<PathBuf> {
     let wav = ibis_formats::transition_sounds::wav(name)?;
-    let dir = std::env::temp_dir().join(format!("ibisOffice-clips-{}", std::process::id()));
+    let dir = ibis_doc_model::app_temp::app_temp_dir().join(format!("ibisOffice-clips-{}", std::process::id()));
     std::fs::create_dir_all(&dir).ok()?;
     let path = dir.join(format!("transition-{}.wav", ibis_formats::transition_sounds::id_of(name)));
     if std::fs::metadata(&path).map(|f| f.len()).ok() != Some(wav.len() as u64) {
@@ -80,7 +78,7 @@ fn clip_file(presentation: &ibis_doc_model::Presentation, media: MediaId, link: 
     {
         let m = presentation.media(media)?;
         let (ext, _) = m.format.av_type()?;
-        let dir = std::env::temp_dir().join(format!("ibisOffice-clips-{}", std::process::id()));
+        let dir = ibis_doc_model::app_temp::app_temp_dir().join(format!("ibisOffice-clips-{}", std::process::id()));
         std::fs::create_dir_all(&dir).ok()?;
         let path = dir.join(format!("clip-{}.{ext}", media.0));
         if std::fs::metadata(&path).map(|f| f.len()).ok() != Some(m.data.len() as u64) {
@@ -109,6 +107,7 @@ pub(crate) fn linked_path(link: &str, base: Option<&Path>) -> PathBuf {
     }
 }
 
+// limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
 fn percent_decode(text: &str) -> String {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
@@ -126,7 +125,7 @@ fn percent_decode(text: &str) -> String {
 }
 
 #[ibis_office_macros::editor_ext(Clips)]
-impl SlideEditor {
+impl BaseEditor {
     /// The sound of the transition of the slide just shown (`p:sndAc`): played from its start (the one before stopped), or the one playing stopped (`p:endSnd`); a slide whose
     /// transition has no sound action leaves a playing sound alone, as PowerPoint does. The audio is the wav the file embeds (`Slide::transition_sound`).
     pub(crate) fn play_transition_sound(&mut self, cx: &mut Context<Self>) {
@@ -154,7 +153,7 @@ impl SlideEditor {
                 player.play();
                 let Some(state) = self.pptx_mut() else { return };
                 let generation = state.transition_sound.as_ref().map_or(0, |p| p.generation) + 1;
-                state.transition_sound = Some(TransitionPlaying { media, looped: loop_sound, player, generation });
+                state.transition_sound = Some(TransitionPlaying { looped: loop_sound, player, generation });
                 if loop_sound {
                     cx.spawn(async move |this, cx| loop {
                         cx.background_executor().timer(std::time::Duration::from_millis(200)).await;
@@ -759,7 +758,7 @@ impl SlideEditor {
     pub(crate) fn add_selected_clip_bookmark(&mut self, time_ms: Option<u32>, name: Option<String>, cx: &mut Context<Self>) {
         let current_time = time_ms.or_else(|| {
             let selected = self.selected_shapes();
-            let shape = selected.into_iter().find(|s| SlideEditor::clip_of(s).is_some())?;
+            let shape = selected.into_iter().find(|s| BaseEditor::clip_of(s).is_some())?;
             if let Some(state) = self.pptx() {
                 if let Some(playing) = state.clips.iter().find(|c| c.shape == shape.id) {
                     return Some(playing.player.current_time_ms());
@@ -811,7 +810,7 @@ impl SlideEditor {
 
     /// 選択されているクリップの指定ブックマーク位置へシーク（必要に応じて再生開始）
     pub(crate) fn seek_selected_clip_to_bookmark(&mut self, index: usize, cx: &mut Context<Self>) {
-        let Some(shape) = self.selected_shapes().into_iter().find(|s| SlideEditor::clip_of(s).is_some()) else { return };
+        let Some(shape) = self.selected_shapes().into_iter().find(|s| BaseEditor::clip_of(s).is_some()) else { return };
         let shape_id = shape.id;
         let Some(opt) = self.selected_clip_options() else { return };
         let Some(bmk) = opt.bookmarks.get(index) else { return };

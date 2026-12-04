@@ -25,6 +25,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::issue191_the_editors_drop_cap_has_words_size_and_raise", the_editors_drop_cap_has_words_size_and_raise),
         ("docx::issue191_a_text_frame_goes_where_it_says_and_the_text_goes_round_it", a_text_frame_goes_where_it_says_and_the_text_goes_round_it),
         ("docx::issue191_a_frames_height_wrap_and_missing_width", a_frames_height_wrap_and_missing_width),
+        ("docx::issue191_a_frame_is_not_divided_at_the_end_of_a_page", a_frame_is_not_divided_at_the_end_of_a_page),
+        ("docx::issue191_a_frame_taller_than_the_page_stands_at_the_paper_and_one_in_columns_goes_by_the_column", a_frame_taller_than_the_page_and_in_columns),
         ("docx::issue191_dump", dump),
     ]
 }
@@ -379,6 +381,99 @@ fn a_text_frame_goes_where_it_says_and_the_text_goes_round_it() {
 /// (12 lines), `exact` 10 pt draws one frame line and the text is beside only the first line; `atLeast` and no `hRule` take 150 pt, or the lines' height when that is more
 /// (4 lines of them), `auto` takes the lines' height whatever `w:h` is; `notBeside` has the text start at 137.2 below the 4 lines; `none` has it start at 82.4 under the frame; a frame
 /// of no width is 157.5 pt wide, as its line is, the text beside it from 229.6.
+/// A frame (`w:framePr`, 22 lines of 15 characters in 150 pt) after 50 lines of text (Word's PDFs of `target/i191/in4`: MS Mincho 10.5 pt, A4, 72 pt margins): a frame set from its text
+/// that does not fit under the text goes whole on to the next page (all 300 of its characters there, from 82.6; not 1 line left at the foot as 14 characters
+/// or 5 lines as 84), as 5 lines of room left (45 lines of text) do; one set from the margin with `w:y` stays where it says, over the bottom margin.
+fn a_frame_is_not_divided_at_the_end_of_a_page() {
+    let ft1 = "アイウエオカキクケコサシスセソ";
+    let ft = ft1.repeat(20);
+    let is_kata = |t: &str| t.chars().next().is_some_and(|c| ('ァ'..='ヶ').contains(&c));
+    let run = |name: &str, filler: usize, frame_pr: &str, ft: &str| -> Vec<(usize, f32)> {
+        let mut doc = String::new();
+        for i in 0..filler {
+            doc += &p(r#"<w:spacing w:before="0" w:after="0"/>"#, "", &format!("行{i}"));
+        }
+        doc += &p(&format!(r#"<w:framePr w:w="3000" {frame_pr}/><w:spacing w:before="0" w:after="0"/>"#), "", ft);
+        doc += &p(r#"<w:spacing w:before="0" w:after="0"/>"#, "", &"あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめも".repeat(10));
+        let pg = pages_of(&make(name, &doc));
+        pg.pages.iter().map(|page| {
+            let mut ks: Vec<f32> = Vec::new();
+            for it in &page.items {
+                if let Item::Text { y, text, .. } = it && is_kata(text) && !ks.iter().any(|k| (k - y).abs() < 0.5) {
+                    ks.push(*y);
+                }
+            }
+            (ks.len(), ks.iter().cloned().fold(f32::MAX, f32::min))
+        }).collect()
+    };
+    let text = r#"w:wrap="around" w:vAnchor="text" w:hAnchor="margin" w:xAlign="left""#;
+    for filler in [50, 45] {
+        let v = run(&format!("whole{filler}"), filler, text, &ft);
+        assert_eq!(v[0].0, 0, "{filler} lines: no line of the frame at the foot of the first page: {v:?}");
+        assert_eq!(v[1].0, 22, "{filler} lines: the frame's 22 lines on the next page: {v:?}");
+        near(v[1].1, 82.6, 0.3, "the frame's first line at the top of the page");
+    }
+    let v = run("margin", 50, r#"w:wrap="around" w:vAnchor="margin" w:hAnchor="margin" w:xAlign="left" w:y="12000""#, &ft1.repeat(10));
+    assert_eq!(v[0].0, 11, "set from the margin the frame stays on the first page: {v:?}");
+    near(v[0].1, 682.7, 0.3, "at its y");
+}
+
+/// Word 365 (Windows, the PDFs of `target/i191/in5` and `in6`, the page's first baseline of the frame): a frame is whole; one that goes by its text and does not fit below it goes
+/// to the next page (the first column of it when no column holds it); put on a page it is kept on the paper: its bottom no lower than the paper's foot, its top no higher than
+/// the paper's top (taller than the page: the top of the paper, the rest off it). In two columns a frame that does not fit goes to the next column.
+fn a_frame_taller_than_the_page_and_in_columns() {
+    let ft1 = "アイウエオカキクケコサシスセソ";
+    let is_kata = |t: &str| t.chars().next().is_some_and(|c| ('ァ'..='ヶ').contains(&c));
+    // The (page, first baseline, left) of the frame's lines.
+    let run = |name: &str, filler: usize, frame_pr: &str, lines: usize, cols: bool| -> (usize, f32, f32) {
+        let mut doc = String::new();
+        for i in 0..filler {
+            doc += &p(r#"<w:spacing w:before="0" w:after="0"/>"#, "", &format!("行{i}"));
+        }
+        doc += &p(&format!(r#"<w:framePr w:w="3000" {frame_pr}/><w:spacing w:before="0" w:after="0"/>"#), "", &ft1.repeat(lines));
+        doc += &p(r#"<w:spacing w:before="0" w:after="0"/>"#, "", &"あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめも".repeat(10));
+        let extra = if cols { r#"<w:cols w:num="2" w:space="425"/>"# } else { "" };
+        let pg = pages_of(&make_in(name, &doc, extra));
+        let mut best: Option<(usize, f32, f32)> = None;
+        for (n, page) in pg.pages.iter().enumerate() {
+            for it in &page.items {
+                if let Item::Text { x, y, text, .. } = it && is_kata(text) && best.is_none_or(|b| (n, *y) < (b.0, b.1)) {
+                    best = Some((n, *y, *x));
+                }
+            }
+        }
+        best.unwrap_or_else(|| panic!("{name}: no frame"))
+    };
+    let text = r#"w:wrap="around" w:vAnchor="text" w:hAnchor="margin" w:xAlign="left""#;
+    let margin = |y: i32| format!(r#"w:wrap="around" w:vAnchor="margin" w:hAnchor="margin" w:xAlign="left" w:y="{y}""#);
+    let page = |y: i32| format!(r#"w:wrap="around" w:vAnchor="page" w:hAnchor="margin" w:xAlign="left" w:y="{y}""#);
+    // (name, filler lines, frame properties, the frame's paragraph length, columns, Word's page, first baseline, left)
+    let cases: Vec<(&str, usize, String, usize, bool, usize, f32, f32)> = vec![
+        ("tall-top", 2, text.into(), 80, false, 1, 10.6, 72.0),
+        ("tall-mid", 30, text.into(), 80, false, 1, 10.6, 72.0),
+        ("tall-page", 2, margin(2000), 80, false, 0, 10.6, 72.0),
+        ("mid-top", 2, text.into(), 52, false, 1, 82.6, 72.0),
+        ("mid-page", 2, margin(2000), 52, false, 0, 89.9, 72.0),
+        ("clamp-margin", 2, margin(12000), 25, false, 0, 484.9, 72.0),
+        ("clamp-margin2", 2, margin(9000), 25, false, 0, 484.9, 72.0),
+        ("clamp-page", 2, page(12000), 25, false, 0, 484.9, 72.0),
+        ("fits-page", 2, margin(6000), 25, false, 0, 382.6, 72.0),
+        ("col-fit", 5, text.into(), 10, true, 0, 150.6, 72.0),
+        ("col-next", 50, text.into(), 10, true, 0, 82.6, 308.3),
+        ("col-second", 70, text.into(), 10, true, 0, 341.3, 308.3),
+        ("col-tall", 2, text.into(), 80, true, 1, 10.6, 72.0),
+        ("col-margin", 5, margin(12000), 10, true, 0, 682.7, 72.0),
+    ];
+    let mut bad = Vec::new();
+    for (name, filler, pr, lines, cols, pg, y, x) in cases {
+        let got = run(&format!("tall-{name}"), filler, &pr, lines, cols);
+        if got.0 != pg || (got.1 - y).abs() > 0.3 || (got.2 - x).abs() > 0.5 {
+            bad.push(format!("{name}: page {} y {:.1} x {:.1}, Word page {pg} y {y} x {x}", got.0, got.1, got.2));
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
 fn a_frames_height_wrap_and_missing_width() {
     let ft1 = "アイウエオカキクケコサシスセソ";
     let ft = ft1.repeat(3);

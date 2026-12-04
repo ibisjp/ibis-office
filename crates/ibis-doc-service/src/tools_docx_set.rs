@@ -22,7 +22,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
     vec![
         Tool {
             name: "docx_set_paragraph_format",
-            description: "Set the format of body paragraphs: alignment, indents (points; indent_first_line negative hangs), space before and after (points), line spacing ({ rule: multiple|exactly|at_least, value }: a multiple of single spacing, or points), keep_with_next, keep_together, page_break_before, widow_control. What is not given is not changed. Read it back with docx_get_paragraph.",
+            description: "Set the format of body paragraphs: alignment, indents (points; indent_first_line negative hangs), space before and after (points), line spacing ({ rule: multiple|exactly|at_least, value }: a multiple of single spacing, or points), keep_with_next, keep_together, page_break_before, widow_control, right_to_left (w:bidi). What is not given is not changed. Read it back with docx_get_paragraph.",
             access: Access::Edit,
             returns_content: false,
             schema: &|| {
@@ -38,6 +38,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                         ("space_after", json!({ "type": "number", "minimum": 0, "description": "Points." })),
                         ("line_spacing", json!({ "type": "object", "properties": { "rule": { "enum": ["multiple", "exactly", "at_least"] }, "value": { "type": "number", "exclusiveMinimum": 0 } }, "required": ["rule", "value"] })),
                         ("keep_with_next", boolean("Keep with the next paragraph.")),
+                        ("right_to_left", boolean("The paragraph runs from right to left (w:bidi).")),
                         ("keep_together", boolean("Keep the lines of the paragraph together.")),
                         ("page_break_before", boolean("Start a new page before the paragraph.")),
                         ("widow_control", boolean("Widow and orphan control.")),
@@ -122,7 +123,7 @@ fn points(args: &Value, name: &str) -> Result<Option<i64>, ToolError> {
 }
 
 fn set_paragraph_format(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
-    only_known(args, &["document_id", "paragraphs", "alignment", "indent_left", "indent_right", "indent_first_line", "space_before", "space_after", "line_spacing", "keep_with_next", "keep_together", "page_break_before", "widow_control"])?;
+    only_known(args, &["document_id", "paragraphs", "alignment", "indent_left", "indent_right", "indent_first_line", "space_before", "space_after", "line_spacing", "keep_with_next", "keep_together", "page_break_before", "widow_control", "right_to_left"])?;
     let id = args.str_arg("document_id")?;
     let list = args.get("paragraphs").and_then(Value::as_array).filter(|l| !l.is_empty()).ok_or_else(|| ToolError::invalid("paragraphs is a list of paragraph numbers"))?;
     let mut changes = Vec::new();
@@ -179,8 +180,11 @@ fn set_paragraph_format(service: &mut Service, args: &Value) -> Result<Value, To
     if let Some(v) = args.get("widow_control") {
         changes.push(ParaChange::WidowControl(parse_bool("widow_control", v)?));
     }
+    if let Some(v) = args.get("right_to_left") {
+        changes.push(ParaChange::Bidi(parse_bool("right_to_left", v)?));
+    }
     if changes.is_empty() {
-        return Err(ToolError::invalid("give at least one of alignment, indent_*, space_*, line_spacing, keep_with_next, keep_together, page_break_before, widow_control"));
+        return Err(ToolError::invalid("give at least one of alignment, indent_*, space_*, line_spacing, keep_with_next, keep_together, page_break_before, widow_control, right_to_left"));
     }
     let open = service.open_document(id)?;
     let flow = flow_of(open)?;

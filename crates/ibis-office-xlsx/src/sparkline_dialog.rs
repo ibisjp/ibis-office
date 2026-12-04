@@ -18,7 +18,7 @@ use ibis_doc_model::{Command, Rgb, SheetCommand, SparklineAxis, SparklineEmpty, 
 
 use super::sheet_ui::{Reference, Target, parse_reference};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -202,7 +202,7 @@ pub struct SparklinePanel {
 }
 
 #[ibis_office_macros::editor_ext(SparklineDialog)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_sparkline_panel(&mut self, default_kind: Option<SparklineKind>, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let current_cell = self.current_cell();
@@ -1256,46 +1256,46 @@ impl SlideEditor {
                 v_flex()
                     .gap_1()
                     .child(div().text_sm().font_weight(gpui::FontWeight::BOLD).child(text("_shell.view")))
-                    .child(mark("xlsx.sparkline.high", Checkbox::new("sparkline-high").label(text("_xlsx.high-point")).checked(high).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.high", Checkbox::new("sparkline-high").label(text("_xlsx.high-point")).checked(high).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.high = *on; }
                         cx.notify();
-                    })).into_any_element()))
-                    .child(mark("xlsx.sparkline.low", Checkbox::new("sparkline-low").label(text("_shell.at-least")).checked(low).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    })).into_any_element())]))
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.low", Checkbox::new("sparkline-low").label(text("_shell.at-least")).checked(low).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.low = *on; }
                         cx.notify();
-                    })).into_any_element()))
-                    .child(mark("xlsx.sparkline.negative", Checkbox::new("sparkline-negative").label(text("_xlsx.negative-points")).checked(negative_points).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    })).into_any_element())]))
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.negative", Checkbox::new("sparkline-negative").label(text("_xlsx.negative-points")).checked(negative_points).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.negative_points = *on; }
                         cx.notify();
-                    })).into_any_element()))
-                    .child(mark("xlsx.sparkline.first", Checkbox::new("sparkline-first").label(text("_xlsx.first-point")).checked(first).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    })).into_any_element())]))
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.first", Checkbox::new("sparkline-first").label(text("_xlsx.first-point")).checked(first).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.first = *on; }
                         cx.notify();
-                    })).into_any_element()))
-                    .child(mark("xlsx.sparkline.last", Checkbox::new("sparkline-last").label(text("_xlsx.last-point")).checked(last).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    })).into_any_element())]))
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.last", Checkbox::new("sparkline-last").label(text("_xlsx.last-point")).checked(last).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.last = *on; }
                         cx.notify();
-                    })).into_any_element()))
-                    .child(mark("xlsx.sparkline.markers", Checkbox::new("sparkline-markers").label(text("_xlsx.marker")).checked(markers).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    })).into_any_element())]))
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.markers", Checkbox::new("sparkline-markers").label(text("_xlsx.marker")).checked(markers).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.markers = *on; }
                         cx.notify();
-                    })).into_any_element()))
-                    .child(mark("xlsx.sparkline.axis", Checkbox::new("sparkline-axis").label(text("_xlsx.show-axis")).checked(display_x_axis).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    })).into_any_element())]))
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.axis", Checkbox::new("sparkline-axis").label(text("_xlsx.show-axis")).checked(display_x_axis).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.display_x_axis = *on; }
                         cx.notify();
-                    })).into_any_element()))
-                    .child(mark("xlsx.sparkline.right-to-left", Checkbox::new("sparkline-right-to-left").label(text("xlsx.sparkline-right-to-left")).checked(right_to_left).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    })).into_any_element())]))
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.right-to-left", Checkbox::new("sparkline-right-to-left").label(text("xlsx.sparkline-right-to-left")).checked(right_to_left).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.right_to_left = *on; }
                         cx.notify();
-                    })).into_any_element()))
-                    .child(mark("xlsx.sparkline.display-hidden", Checkbox::new("sparkline-display-hidden").label(text("_xlsx.show-data-in-hidden-rows-and-columns")).checked(display_hidden).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    })).into_any_element())]))
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.display-hidden", Checkbox::new("sparkline-display-hidden").label(text("_xlsx.show-data-in-hidden-rows-and-columns")).checked(display_hidden).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.display_hidden = *on; }
                         cx.notify();
-                    })).into_any_element()))
-                    .child(mark("xlsx.sparkline.date-axis", Checkbox::new("sparkline-date-axis").label(text("_xlsx.date-axis")).checked(date_axis).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    })).into_any_element())]))
+                    .child(crate::shell::chrome::checkbox_row("", [mark("xlsx.sparkline.date-axis", Checkbox::new("sparkline-date-axis").label(text("_xlsx.date-axis")).checked(date_axis).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.date_axis = *on; }
                         cx.notify();
-                    })).into_any_element()))
+                    })).into_any_element())]))
             )
             .when(date_axis, |b| {
                 b.child(
@@ -1315,31 +1315,28 @@ impl SlideEditor {
                     .gap_1()
                     .child(div().text_sm().child(text("_xlsx.vertical-axis-min")))
                     .child(
-                        crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                            .child(mark(
+                        crate::shell::chrome::radio_group_row("", vec![(mark(
                                 "xlsx.sparkline.min.individual",
                                 crate::shell::chrome::radio_button("xlsx.sparkline.min.individual", min_axis_kind == 0, false, text("_xlsx.automatic-for-each"), cx.listener(|this, _, _, cx| {
                                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.min_axis_kind = 0; }
                                         cx.notify();
                                     }))
                                     .into_any_element(),
-                            ))
-                            .child(mark(
+                            )).into_any_element(), (mark(
                                 "xlsx.sparkline.min.group",
                                 crate::shell::chrome::radio_button("xlsx.sparkline.min.group", min_axis_kind == 1, false, text("_xlsx.same-for-all"), cx.listener(|this, _, _, cx| {
                                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.min_axis_kind = 1; }
                                         cx.notify();
                                     }))
                                     .into_any_element(),
-                            ))
-                            .child(mark(
+                            )).into_any_element(), (mark(
                                 "xlsx.sparkline.min.custom",
                                 crate::shell::chrome::radio_button("xlsx.sparkline.min.custom", min_axis_kind == 2, false, text("_xlsx.custom-value"), cx.listener(|this, _, _, cx| {
                                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.min_axis_kind = 2; }
                                         cx.notify();
                                     }))
                                     .into_any_element(),
-                            )),
+                            )).into_any_element()]),
                     )
                     .when(min_axis_kind == 2, |b| {
                         b.child(mark("xlsx.sparkline.min-value", crate::shell::chrome::text_field(&min_custom_input).full_width().into_any_element()))
@@ -1350,31 +1347,28 @@ impl SlideEditor {
                     .gap_1()
                     .child(div().text_sm().child(text("_xlsx.vertical-axis-max")))
                     .child(
-                        crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                            .child(mark(
+                        crate::shell::chrome::radio_group_row("", vec![(mark(
                                 "xlsx.sparkline.max.individual",
                                 crate::shell::chrome::radio_button("xlsx.sparkline.max.individual", max_axis_kind == 0, false, text("_xlsx.automatic-for-each"), cx.listener(|this, _, _, cx| {
                                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.max_axis_kind = 0; }
                                         cx.notify();
                                     }))
                                     .into_any_element(),
-                            ))
-                            .child(mark(
+                            )).into_any_element(), (mark(
                                 "xlsx.sparkline.max.group",
                                 crate::shell::chrome::radio_button("xlsx.sparkline.max.group", max_axis_kind == 1, false, text("_xlsx.same-for-all"), cx.listener(|this, _, _, cx| {
                                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.max_axis_kind = 1; }
                                         cx.notify();
                                     }))
                                     .into_any_element(),
-                            ))
-                            .child(mark(
+                            )).into_any_element(), (mark(
                                 "xlsx.sparkline.max.custom",
                                 crate::shell::chrome::radio_button("xlsx.sparkline.max.custom", max_axis_kind == 2, false, text("_xlsx.custom-value"), cx.listener(|this, _, _, cx| {
                                         if let Some(p) = this.wb_mut().panels.sparkline.as_mut() { p.max_axis_kind = 2; }
                                         cx.notify();
                                     }))
                                     .into_any_element(),
-                            )),
+                            )).into_any_element()]),
                     )
                     .when(max_axis_kind == 2, |b| {
                         b.child(mark("xlsx.sparkline.max-value", crate::shell::chrome::text_field(&max_custom_input).full_width().into_any_element()))
@@ -1384,7 +1378,7 @@ impl SlideEditor {
                 v_flex()
                     .gap_1()
                     .child(div().text_sm().child(text("_xlsx.show-empty-cells-as")))
-                    .child(h_flex().gap_1().flex_wrap().children(empty_buttons))
+                    .child(crate::shell::chrome::radio_group_row("", empty_buttons))
             )
             .when(!p.message.is_empty(), |b| {
                 let msg = p.message.clone();

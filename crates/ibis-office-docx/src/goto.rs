@@ -9,12 +9,12 @@ use std::rc::Rc;
 use std::cell::RefCell;
 
 use gpui_kit::component::input::InputState;
-use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
+use gpui_kit::component::{ActiveTheme as _, Sizable as _, v_flex};
 use gpui_kit::*;
 use ibis_doc_model::{Block, FlowDocument, FlowPos, FlowRunKind};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -77,6 +77,7 @@ pub(crate) struct GoToPanel {
 fn body_para_order(doc: &FlowDocument) -> HashMap<u32, usize> {
     let mut order = HashMap::new();
     let mut idx = 0;
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn walk(blocks: &[Block], idx: &mut usize, order: &mut HashMap<u32, usize>) {
         for b in blocks {
             match b {
@@ -99,7 +100,7 @@ fn body_para_order(doc: &FlowDocument) -> HashMap<u32, usize> {
 }
 
 /// 各ページの先頭段落 ID 一覧。
-pub(crate) fn document_page_paras(editor: &SlideEditor) -> Vec<u32> {
+pub(crate) fn document_page_paras(editor: &BaseEditor) -> Vec<u32> {
     let Some(doc) = editor.flow() else { return Vec::new() };
     let pgs = super::flow_layout::pages(doc, &editor.resources);
     let mut paras = Vec::new();
@@ -118,7 +119,7 @@ pub(crate) fn document_page_paras(editor: &SlideEditor) -> Vec<u32> {
 }
 
 /// 各セクションの先頭段落 ID 一覧。
-pub(crate) fn document_section_paras(editor: &SlideEditor) -> Vec<u32> {
+pub(crate) fn document_section_paras(editor: &BaseEditor) -> Vec<u32> {
     let Some(doc) = editor.flow() else { return Vec::new() };
     let pgs = super::flow_layout::pages(doc, &editor.resources);
     let mut paras = Vec::new();
@@ -145,7 +146,7 @@ pub(crate) fn document_section_paras(editor: &SlideEditor) -> Vec<u32> {
 }
 
 /// 全行の段落 ID 一覧。
-pub(crate) fn document_line_paras(editor: &SlideEditor) -> Vec<u32> {
+pub(crate) fn document_line_paras(editor: &BaseEditor) -> Vec<u32> {
     let Some(doc) = editor.flow() else { return Vec::new() };
     let pgs = super::flow_layout::pages(doc, &editor.resources);
     let mut paras = Vec::new();
@@ -161,6 +162,7 @@ pub(crate) fn document_line_paras(editor: &SlideEditor) -> Vec<u32> {
 
 /// ブックマーク一覧: (名前, 段落ID).
 pub(crate) fn document_bookmarks(doc: &FlowDocument) -> Vec<(String, u32)> {
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn walk(blocks: &[Block], out: &mut Vec<(String, u32)>) {
         for b in blocks {
             match b {
@@ -185,7 +187,7 @@ pub(crate) fn document_bookmarks(doc: &FlowDocument) -> Vec<(String, u32)> {
 }
 
 /// 脚注参照段落 ID 一覧。
-pub(crate) fn document_footnote_paras(editor: &SlideEditor) -> Vec<u32> {
+pub(crate) fn document_footnote_paras(editor: &BaseEditor) -> Vec<u32> {
     let Some(doc) = editor.flow() else { return Vec::new() };
     let mut paras = Vec::new();
     for b in &doc.body {
@@ -199,7 +201,7 @@ pub(crate) fn document_footnote_paras(editor: &SlideEditor) -> Vec<u32> {
 }
 
 /// 文末脚注参照段落 ID 一覧。
-pub(crate) fn document_endnote_paras(editor: &SlideEditor) -> Vec<u32> {
+pub(crate) fn document_endnote_paras(editor: &BaseEditor) -> Vec<u32> {
     let Some(doc) = editor.flow() else { return Vec::new() };
     let mut paras = Vec::new();
     for b in &doc.body {
@@ -213,7 +215,7 @@ pub(crate) fn document_endnote_paras(editor: &SlideEditor) -> Vec<u32> {
 }
 
 /// 表段落 ID 一覧（各表の最初の段落）。
-pub(crate) fn document_table_paras(editor: &SlideEditor) -> Vec<u32> {
+pub(crate) fn document_table_paras(editor: &BaseEditor) -> Vec<u32> {
     let Some(doc) = editor.flow() else { return Vec::new() };
     let mut paras = Vec::new();
     for b in &doc.body {
@@ -231,7 +233,7 @@ pub(crate) fn document_table_paras(editor: &SlideEditor) -> Vec<u32> {
 }
 
 /// 図・画像段落 ID 一覧。
-pub(crate) fn document_graphic_paras(editor: &SlideEditor) -> Vec<u32> {
+pub(crate) fn document_graphic_paras(editor: &BaseEditor) -> Vec<u32> {
     let Some(doc) = editor.flow() else { return Vec::new() };
     let mut paras = Vec::new();
     for b in &doc.body {
@@ -245,7 +247,7 @@ pub(crate) fn document_graphic_paras(editor: &SlideEditor) -> Vec<u32> {
 }
 
 /// コメント段落 ID 一覧。
-pub(crate) fn document_comment_paras(editor: &SlideEditor) -> Vec<u32> {
+pub(crate) fn document_comment_paras(editor: &BaseEditor) -> Vec<u32> {
     let Some(doc) = editor.flow() else { return Vec::new() };
     let mut paras = Vec::new();
     for b in &doc.body {
@@ -259,7 +261,7 @@ pub(crate) fn document_comment_paras(editor: &SlideEditor) -> Vec<u32> {
 }
 
 #[ibis_office_macros::editor_ext(Goto)]
-impl SlideEditor {
+impl BaseEditor {
     /// 編集 > ジャンプ…: サイドバーにジャンプパネルを開く。
     pub fn open_go_to_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
@@ -640,11 +642,11 @@ impl SlideEditor {
             GoToTarget::Comment,
         ];
 
-        let mut target_grid = h_flex().gap_1().flex_wrap();
+        let mut target_radios = Vec::new();
         for t in targets {
             let is_sel = current_target == t;
             let id_str = format!("goto-target-{:?}", t).to_lowercase();
-            target_grid = target_grid.child(
+            target_radios.push(
                 mark(
                     &id_str,
                     crate::shell::chrome::radio_button(SharedString::from(id_str.clone()), is_sel, false, text(t.label_key()), cx.listener(move |this, _, _, cx| {
@@ -654,7 +656,7 @@ impl SlideEditor {
                 )
             );
         }
-        body = body.child(target_grid);
+        body = body.child(crate::shell::chrome::radio_group_row("", target_radios));
 
         // 3. 入力欄セクション
         body = body.child(
@@ -757,7 +759,7 @@ impl SlideEditor {
 }
 
 #[ibis_office_macros::editor_ext(Goto2)]
-impl SlideEditor {
+impl BaseEditor {
     /// 参考資料 > 次の脚注／前の脚注（文末脚注）: the caret goes to the next (previous) note reference, round the end of the
     /// document (DOCX-REF-017).
     pub(crate) fn go_to_note(&mut self, endnote: bool, forward: bool, cx: &mut Context<Self>) {

@@ -32,31 +32,54 @@ python3 scripts/check-web-sources.py
 
 PROFILE=debug
 FLAGS=()
-if [[ "${1:-}" == "--release" ]]; then PROFILE=release; FLAGS=(--release); fi
+FEATURES=()
+TARGET=target/dist
+PKG=www/pkg
+for arg in "$@"; do
+  case "$arg" in
+    --release) PROFILE=release; FLAGS=(--release) ;;
+    # For the browser tests (scripts/test-web-browser.mjs): adds `window.ibisOfficeRunCommand`. Never for a distributed build: the wasm goes to target/web-test-pkg
+    # (its own cargo target directory too) and the page to target/web-test/, never into www/pkg or target/dist.
+    --test-hooks) FEATURES=(--features web-test); TARGET=target/web-test-cargo; PKG=target/web-test-pkg ;;
+  esac
+done
 
 # A deep UI tree needs more than wasm-ld's default 1 MiB stack in debug builds
 # (gpui-component's own web gallery does the same).
 # The paths of this machine are not to go into the wasm (see bundle-macos.sh):
 # rewritten, in a target directory of its own.
 REMAP="--remap-path-prefix=$HOME/.cargo/registry/src=crates.io --remap-path-prefix=$HOME/.cargo/git/checkouts=git --remap-path-prefix=$HOME/.rustup=rustup --remap-path-prefix=$(pwd)=."
-RUSTFLAGS="$REMAP" CARGO_TARGET_DIR=target/dist cargo rustc -p ibis-office-app --lib --crate-type cdylib --target wasm32-unknown-unknown ${FLAGS[@]+"${FLAGS[@]}"} -- \
+RUSTFLAGS="$REMAP" CARGO_TARGET_DIR=$TARGET cargo rustc -p ibis-office-app --lib --crate-type cdylib --target wasm32-unknown-unknown ${FLAGS[@]+"${FLAGS[@]}"} ${FEATURES[@]+"${FEATURES[@]}"} -- \
   -C link-arg=-zstack-size=8388608
 
-WASM="target/dist/wasm32-unknown-unknown/$PROFILE/ibis_office_app.wasm"
-wasm-bindgen "$WASM" --out-dir www/pkg --target web
+WASM="$TARGET/wasm32-unknown-unknown/$PROFILE/ibis_office_app.wasm"
+wasm-bindgen "$WASM" --out-dir "$PKG" --target web
 
 if [[ "$PROFILE" == release ]] && command -v wasm-opt >/dev/null; then
   wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int \
-    www/pkg/ibis_office_app_bg.wasm -o www/pkg/ibis_office_app_bg.wasm
+    $PKG/ibis_office_app_bg.wasm -o $PKG/ibis_office_app_bg.wasm
 fi
+
+# The tables of the languages the program does not hold (it holds English's and Japanese's only: ibis-office-base's i18n.rs, `other_files!`), one file a language, fetched by
+# the page when the language is shown (www/language.ts): the files of the language's folder one after the other.
+rm -rf www/i18n && mkdir -p www/i18n
+for dir in crates/ibis-office-base/i18n/*/; do
+  code=$(basename "$dir")
+  [[ $code == en || $code == ja ]] && continue
+  awk 1 "$dir"*.tsv > "www/i18n/$code.tsv"
+done
 
 # The wasm's size, for the download's progress bar: a server that compresses
 # it (GitHub Pages sends gzip) gives Content-Length of the compressed bytes,
 # while the browser hands main.ts the uncompressed ones.
 # BSD stat (macOS) or GNU stat (Linux, Git Bash on Windows).
-stat -f %z www/pkg/ibis_office_app_bg.wasm > www/pkg/ibis_office_app_bg.wasm.size 2>/dev/null || stat -c %s www/pkg/ibis_office_app_bg.wasm > www/pkg/ibis_office_app_bg.wasm.size
+stat -f %z $PKG/ibis_office_app_bg.wasm > $PKG/ibis_office_app_bg.wasm.size 2>/dev/null || stat -c %s $PKG/ibis_office_app_bg.wasm > $PKG/ibis_office_app_bg.wasm.size
 
-# main.ts imports the typings wasm-bindgen just wrote.
+# main.ts imports the typings wasm-bindgen just wrote (a test build has them in its own directory: the typings of the last normal build in www/pkg are used).
+if [[ "$PKG" != www/pkg && ! -f www/pkg/ibis_office_app.d.ts ]]; then
+  echo "Build www/ without --test-hooks first (tsc needs www/pkg's typings)." >&2
+  exit 1
+fi
 if [[ ! -x node_modules/.bin/tsc ]]; then
   echo "TypeScript is not installed; run: npm ci" >&2
   exit 1
@@ -91,4 +114,13 @@ mkdir -p www/assets/artborders
 unzip -q -o crates/ibis-formats/data/artborders/OfficeOpenXML-WordprocessingMLArtBorders.zip -d www/assets/artborders
 cp crates/ibis-formats/data/artborders/ECMA-NOTICE.txt www/assets/artborders/
 
+if [[ "$PKG" != www/pkg ]]; then
+  # The test page: a copy of www/ with the test build's wasm. www/pkg is not touched.
+  rm -rf target/web-test
+  cp -R www target/web-test
+  rm -rf target/web-test/pkg
+  cp -R "$PKG" target/web-test/pkg
+  echo "Built target/web-test/ ($PROFILE, with the test hooks; not for distribution). Serve it: node scripts/serve-web.mjs target/web-test"
+  exit 0
+fi
 echo "Built www/ ($PROFILE). Serve it, e.g.: python3 -m http.server -d www 8080"

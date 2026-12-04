@@ -84,6 +84,7 @@ pub fn compare(a: &RgbaImage, b: &RgbaImage, options: &Options) -> Result<Report
 
     let cell = options.cell.max(1);
     let (cols, rows) = (w.div_ceil(cell), h.div_ceil(cell));
+    // limit-ok: the size of the images given (in memory)
     let mut counts = vec![0u32; (cols * rows) as usize];
     let mut differing_pixels = 0u64;
     for y in 0..h {
@@ -106,6 +107,7 @@ pub fn compare(a: &RgbaImage, b: &RgbaImage, options: &Options) -> Result<Report
 
     // Group marked cells: those within `merge` cells of each other join.
     let reach = options.merge as i64;
+    // limit-ok: the size of the images given (in memory)
     let mut group = vec![usize::MAX; marked.len()];
     let mut boxes: Vec<(u32, u32, u32, u32)> = Vec::new();
     for start in 0..marked.len() {

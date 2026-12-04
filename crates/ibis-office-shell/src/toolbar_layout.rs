@@ -36,6 +36,7 @@ pub struct ButtonSet {
 pub const SETS: &[ButtonSet] = &[
     ButtonSet { key: "set:align-h", buttons: &["align-left", "align-center", "align-right", "align", "halign"], icon: "format_align_left", name: "toolbar.customize.set.align-h" },
     ButtonSet { key: "set:align-v", buttons: &["valign-top", "valign-center", "valign-bottom", "vertical-align", "valign"], icon: "vertical_align_top", name: "toolbar.customize.set.align-v" },
+    ButtonSet { key: "set:reading-order", buttons: &["set-reading-order-left-to-right", "set-reading-order-right-to-left"], icon: "format_textdirection_l_to_r", name: "toolbar.customize.set.reading-order" },
 ];
 
 /// The set that has the button `id`.
@@ -121,6 +122,7 @@ pub fn item_key(item: &ToolItem) -> &'static str {
 }
 
 /// The keys of the toolbar as a format makes it, without the locked buttons: the order a scene has until the user changes it.
+// limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
 pub fn default_keys(items: &[ToolItem]) -> Vec<String> {
     let keys: Vec<&str> = items.iter().filter(|i| !matches!(i, ToolItem::Button(b) if b.hidden)).map(item_key).filter(|k| !LOCKED.contains(k)).collect();
     // The buttons of a set are one part of the order.
@@ -136,6 +138,7 @@ pub fn default_keys(items: &[ToolItem]) -> Vec<String> {
 }
 
 /// An order without a separator at its ends or two together.
+// limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
 fn tidy(keys: Vec<&str>) -> Vec<&str> {
     let mut out: Vec<&str> = Vec::with_capacity(keys.len());
     for key in keys {
@@ -154,7 +157,11 @@ fn tidy(keys: Vec<&str>) -> Vec<&str> {
 /// no such command (the document is another format's or the command is not there now).
 pub fn menu_button(menus: &Menus, key: &str) -> Option<ToolItem> {
     if let Some(id) = key.strip_prefix(COMMAND) {
-        let item = crate::chrome::quick_access_item(menus, id)?;
+        let item = match crate::chrome::quick_access_entry(menus, id)? {
+            crate::chrome::QuickAccess::Item(item) => item,
+            // A command that is a submenu in the menus is a button that opens it (as a submenu put in the toolbar is).
+            crate::chrome::QuickAccess::Menu(sub) => return Some(ToolButton::new(sub.id, sub.icon.filter(|n| !n.is_empty()).unwrap_or("more_horiz"), sub.label.clone()).menu(sub.items.clone()).into()),
+        };
         let mut button = match item.icon.filter(|n| !n.is_empty()) {
             Some(icon) => ToolButton::new(item.id, icon, item.label.clone()),
             None => ToolButton::text(item.id, item.label.clone(), item.label.clone()),
@@ -174,6 +181,7 @@ pub fn menu_button(menus: &Menus, key: &str) -> Option<ToolItem> {
 /// `items` (the toolbar as the format makes it) in the order `layout` says. A key whose button is not in `items` (another scene's)
 /// or whose command the menus do not have is left out. The locked buttons come first, and the buttons that are not drawn (hidden:
 /// their menus are the Format menu's) stay.
+// limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
 pub fn apply(items: Vec<ToolItem>, layout: &[String], menus: Option<&Menus>) -> Vec<ToolItem> {
     let mut hidden: Vec<ToolItem> = Vec::new();
     let mut pool: Vec<(&'static str, ToolItem)> = Vec::new();

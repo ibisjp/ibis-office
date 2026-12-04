@@ -260,6 +260,7 @@ impl EvaluateSession {
 
 /// 次に評価すべきノードのパス（Next Redex）を見つける。
 /// 最も内側の部分式を左から右へ探索する。
+// limit-ok: the tree is the parser's: at most MAX_FORMULA_NESTING deep, and a chain of binary operators is walked as a list (Expr::binary_operands)
 fn find_next_redex(expr: &Expr, inside_range_func: bool) -> Option<NodePath> {
     if is_reduced(expr) {
         return None;
@@ -352,6 +353,7 @@ fn find_next_redex(expr: &Expr, inside_range_func: bool) -> Option<NodePath> {
 }
 
 /// 指定パスのノードを取り出す。
+// limit-ok: the tree is the parser's: at most MAX_FORMULA_NESTING deep, and a chain of binary operators is walked as a list (Expr::binary_operands)
 fn get_node_by_path<'a>(expr: &'a Expr, path: &[usize]) -> Option<&'a Expr> {
     if path.is_empty() {
         return Some(expr);
@@ -384,6 +386,7 @@ fn get_node_by_path<'a>(expr: &'a Expr, path: &[usize]) -> Option<&'a Expr> {
 }
 
 /// 指定パスのノードを置換する。
+// limit-ok: the tree is the parser's: at most MAX_FORMULA_NESTING deep, and a chain of binary operators is walked as a list (Expr::binary_operands)
 fn replace_node_by_path(expr: &mut Expr, path: &[usize], replacement: Expr) {
     if path.is_empty() {
         *expr = replacement;
@@ -467,6 +470,7 @@ fn reduce_node(book: &dyn Book, sheet: usize, row: u32, column: u32, root_expr: 
 }
 
 /// Value を Expr に変換する。
+// limit-ok: the tree is the parser's: at most MAX_FORMULA_NESTING deep, and a chain of binary operators is walked as a list (Expr::binary_operands)
 fn value_to_expr(v: Value) -> Expr {
     match v {
         Value::Number(n) => Expr::Number(n),
@@ -582,6 +586,7 @@ impl<'a> ExprFormatter<'a> {
         self.check_target_end(start);
     }
 
+    // limit-ok: the tree is the parser's: at most MAX_FORMULA_NESTING deep, and a chain of binary operators is walked as a list (Expr::binary_operands)
     fn format_inner(&mut self, expr: &Expr, parent_prec: u8) {
         match expr {
             Expr::Number(n) => {

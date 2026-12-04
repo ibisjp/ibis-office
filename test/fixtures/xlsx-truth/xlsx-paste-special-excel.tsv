@@ -1,0 +1,3403 @@
+# Excel truth for the Paste Special matrix (Excel 365 for Windows, Japanese UI, COM Range.PasteSpecial; see tasks/doc/xlsx-paste-special-matrix.md)
+# key = type|op|skipblanks|transpose ; cell lines: key, addr, formula, value(n:..|s:..|e:Div0|-), bold, fill, fontcolor, numfmt, borders(L T B R as Excel reports them, neighbours included), comment, validation(0 none, 1 whole), mergearea
+# width lines: key, W, widths of columns E F G (characters)
+all|add|0|0	W	8	9	10
+all|add|0|0	E5	110	n:110	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|add|0|0	F5	=200+(E5*2)	n:420	0	FFFF00	008000	#,##0	0000	-	0	-
+all|add|0|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+all|add|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+all|add|0|0	E6	txt	s:txt	0	99CCFF	000000	General	0010	-	0	-
+all|add|0|0	F6	=(E5+1)+4	n:115	0	-	000000	0.0	0000	-	0	-
+all|add|0|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+all|add|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+all|add|0|0	E7	7	n:7	0	D9D9D9	000000	General	1101	-	0	-
+all|add|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+all|add|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|add|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+all|add|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+all|add|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+all|add|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+all|add|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+all|add|0|1	W	8	9	10
+all|add|0|1	E5	110	n:110	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|add|0|1	F5	200	n:200	0	99CCFF	000000	General	0011	-	0	-
+all|add|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+all|add|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+all|add|0|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+all|add|0|1	F6	=(E5+1)+4	n:115	0	-	000000	0.0	0101	-	0	-
+all|add|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+all|add|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+all|add|0|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+all|add|0|1	F7	8	n:8	1	-	000000	General	0001	-	0	E7:F7
+all|add|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|add|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+all|add|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+all|add|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+all|add|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+all|add|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|0	W	8	9	10
+all|add|1|0	E5	110	n:110	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|add|1|0	F5	=200+(E5*2)	n:420	0	FFFF00	008000	#,##0	0000	-	0	-
+all|add|1|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+all|add|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1000	-	0	-
+all|add|1|0	F6	=(E5+1)+4	n:115	0	-	000000	0.0	0000	-	0	-
+all|add|1|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+all|add|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+all|add|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+all|add|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|add|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|1	W	8	9	10
+all|add|1|1	E5	110	n:110	1	FF0000	0000FF	0.00	1101	src note	1	-
+all|add|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+all|add|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+all|add|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+all|add|1|1	F6	=(E5+1)+4	n:115	0	-	000000	0.0	0001	-	0	-
+all|add|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+all|add|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+all|add|1|1	F7	8	n:8	1	-	000000	General	0001	dst note	0	E7:F7
+all|add|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|add|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+all|add|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|0	W	8	9	10
+all|div|0|0	E5	10	n:10	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|div|0|0	F5	=200/(E5*2)	n:10	0	FFFF00	008000	#,##0	0000	-	0	-
+all|div|0|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+all|div|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|0	E6	txt	s:txt	0	99CCFF	000000	General	0010	-	0	-
+all|div|0|0	F6	=(E5+1)/4	n:2.75	0	-	000000	0.0	0000	-	0	-
+all|div|0|0	G6	-	e:Div0	1	-	000000	General	0000	-	0	G5:G6
+all|div|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|0	E7	7	n:7	0	D9D9D9	000000	General	1101	-	0	-
+all|div|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+all|div|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|div|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|1	W	8	9	10
+all|div|0|1	E5	10	n:10	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|div|0|1	F5	-	e:Div0	0	99CCFF	000000	General	0011	-	0	-
+all|div|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+all|div|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+all|div|0|1	F6	=(E5+1)/4	n:2.75	0	-	000000	0.0	0101	-	0	-
+all|div|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+all|div|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+all|div|0|1	F7	-	e:Div0	1	-	000000	General	0001	-	0	E7:F7
+all|div|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|div|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+all|div|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|0	W	8	9	10
+all|div|1|0	E5	10	n:10	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|div|1|0	F5	=200/(E5*2)	n:10	0	FFFF00	008000	#,##0	0000	-	0	-
+all|div|1|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+all|div|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1000	-	0	-
+all|div|1|0	F6	=(E5+1)/4	n:2.75	0	-	000000	0.0	0000	-	0	-
+all|div|1|0	G6	-	e:Div0	1	-	000000	General	0000	-	0	G5:G6
+all|div|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+all|div|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+all|div|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|div|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|1	W	8	9	10
+all|div|1|1	E5	10	n:10	1	FF0000	0000FF	0.00	1101	src note	1	-
+all|div|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+all|div|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+all|div|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+all|div|1|1	F6	=(E5+1)/4	n:2.75	0	-	000000	0.0	0001	-	0	-
+all|div|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+all|div|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+all|div|1|1	F7	-	e:Div0	1	-	000000	General	0001	dst note	0	E7:F7
+all|div|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|div|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+all|div|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|0	W	8	9	10
+all|mul|0|0	E5	1000	n:1000	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|mul|0|0	F5	=200*(E5*2)	n:400000	0	FFFF00	008000	#,##0	0000	-	0	-
+all|mul|0|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+all|mul|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|0	E6	txt	s:txt	0	99CCFF	000000	General	0010	-	0	-
+all|mul|0|0	F6	=(E5+1)*4	n:4004	0	-	000000	0.0	0000	-	0	-
+all|mul|0|0	G6	0	n:0	1	-	000000	General	0000	-	0	G5:G6
+all|mul|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|0	E7	7	n:7	0	D9D9D9	000000	General	1101	-	0	-
+all|mul|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+all|mul|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|mul|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|1	W	8	9	10
+all|mul|0|1	E5	1000	n:1000	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|mul|0|1	F5	0	n:0	0	99CCFF	000000	General	0011	-	0	-
+all|mul|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+all|mul|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+all|mul|0|1	F6	=(E5+1)*4	n:4004	0	-	000000	0.0	0101	-	0	-
+all|mul|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+all|mul|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+all|mul|0|1	F7	0	n:0	1	-	000000	General	0001	-	0	E7:F7
+all|mul|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|mul|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|0	W	8	9	10
+all|mul|1|0	E5	1000	n:1000	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|mul|1|0	F5	=200*(E5*2)	n:400000	0	FFFF00	008000	#,##0	0000	-	0	-
+all|mul|1|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+all|mul|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1000	-	0	-
+all|mul|1|0	F6	=(E5+1)*4	n:4004	0	-	000000	0.0	0000	-	0	-
+all|mul|1|0	G6	0	n:0	1	-	000000	General	0000	-	0	G5:G6
+all|mul|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+all|mul|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+all|mul|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|mul|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|1	W	8	9	10
+all|mul|1|1	E5	1000	n:1000	1	FF0000	0000FF	0.00	1101	src note	1	-
+all|mul|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+all|mul|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+all|mul|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+all|mul|1|1	F6	=(E5+1)*4	n:4004	0	-	000000	0.0	0001	-	0	-
+all|mul|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+all|mul|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+all|mul|1|1	F7	0	n:0	1	-	000000	General	0001	dst note	0	E7:F7
+all|mul|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|mul|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+all|mul|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|0	W	8	9	10
+all|none|0|0	E5	10	n:10	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|none|0|0	F5	=E5*2	n:20	0	FFFF00	008000	#,##0	0000	-	0	-
+all|none|0|0	G5	abc	s:abc	1	-	000000	General	0000	-	0	G5:G6
+all|none|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|0	E6	-	-	0	99CCFF	000000	General	0010	-	0	-
+all|none|0|0	F6	4	n:4	0	-	000000	0.0	0000	-	0	-
+all|none|0|0	G6	-	-	1	-	000000	General	0000	-	0	G5:G6
+all|none|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|0	E7	7	n:7	0	D9D9D9	000000	General	1101	-	0	-
+all|none|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+all|none|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|none|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|1	W	8	9	10
+all|none|0|1	E5	10	n:10	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|none|0|1	F5	-	-	0	99CCFF	000000	General	0011	-	0	-
+all|none|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+all|none|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|1	E6	=E5*2	n:20	0	FFFF00	008000	#,##0	0000	-	0	-
+all|none|0|1	F6	4	n:4	0	-	000000	0.0	0101	-	0	-
+all|none|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+all|none|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|1	E7	abc	s:abc	1	-	000000	General	0000	-	0	E7:F7
+all|none|0|1	F7	-	-	1	-	000000	General	0001	-	0	E7:F7
+all|none|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|none|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+all|none|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|0	W	8	9	10
+all|none|1|0	E5	10	n:10	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|none|1|0	F5	=E5*2	n:20	0	FFFF00	008000	#,##0	0000	-	0	-
+all|none|1|0	G5	abc	s:abc	1	-	000000	General	0000	-	0	G5:G6
+all|none|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1000	-	0	-
+all|none|1|0	F6	4	n:4	0	-	000000	0.0	0000	-	0	-
+all|none|1|0	G6	-	-	1	-	000000	General	0000	-	0	G5:G6
+all|none|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+all|none|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+all|none|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|none|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|1	W	8	9	10
+all|none|1|1	E5	10	n:10	1	FF0000	0000FF	0.00	1101	src note	1	-
+all|none|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+all|none|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+all|none|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|1	E6	=E5*2	n:20	0	FFFF00	008000	#,##0	0000	-	0	-
+all|none|1|1	F6	4	n:4	0	-	000000	0.0	0001	-	0	-
+all|none|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+all|none|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|1	E7	abc	s:abc	1	-	000000	General	0000	-	0	E7:F7
+all|none|1|1	F7	-	-	1	-	000000	General	0001	dst note	0	E7:F7
+all|none|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|none|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+all|none|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|0	W	8	9	10
+all|sub|0|0	E5	90	n:90	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|sub|0|0	F5	=200-(E5*2)	n:20	0	FFFF00	008000	#,##0	0000	-	0	-
+all|sub|0|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+all|sub|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|0	E6	txt	s:txt	0	99CCFF	000000	General	0010	-	0	-
+all|sub|0|0	F6	=(E5+1)-4	n:87	0	-	000000	0.0	0000	-	0	-
+all|sub|0|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+all|sub|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|0	E7	7	n:7	0	D9D9D9	000000	General	1101	-	0	-
+all|sub|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+all|sub|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|sub|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|1	W	8	9	10
+all|sub|0|1	E5	90	n:90	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|sub|0|1	F5	200	n:200	0	99CCFF	000000	General	0011	-	0	-
+all|sub|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+all|sub|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+all|sub|0|1	F6	=(E5+1)-4	n:87	0	-	000000	0.0	0101	-	0	-
+all|sub|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+all|sub|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+all|sub|0|1	F7	8	n:8	1	-	000000	General	0001	-	0	E7:F7
+all|sub|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|sub|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|0	W	8	9	10
+all|sub|1|0	E5	90	n:90	1	FF0000	0000FF	0.00	1100	src note	1	-
+all|sub|1|0	F5	=200-(E5*2)	n:20	0	FFFF00	008000	#,##0	0000	-	0	-
+all|sub|1|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+all|sub|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1000	-	0	-
+all|sub|1|0	F6	=(E5+1)-4	n:87	0	-	000000	0.0	0000	-	0	-
+all|sub|1|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+all|sub|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+all|sub|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+all|sub|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|sub|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|1	W	8	9	10
+all|sub|1|1	E5	90	n:90	1	FF0000	0000FF	0.00	1101	src note	1	-
+all|sub|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+all|sub|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+all|sub|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+all|sub|1|1	F6	=(E5+1)-4	n:87	0	-	000000	0.0	0001	-	0	-
+all|sub|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+all|sub|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+all|sub|1|1	F7	8	n:8	1	-	000000	General	0001	dst note	0	E7:F7
+all|sub|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+all|sub|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+all|sub|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|0	W	8	9	10
+comments|add|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|add|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|add|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|add|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|add|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|add|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|1	W	8	9	10
+comments|add|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|add|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|add|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|add|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|add|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|0	W	8	9	10
+comments|add|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|add|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|add|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|add|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|add|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|add|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|1	W	8	9	10
+comments|add|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|add|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|add|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|add|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|add|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|add|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|add|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|add|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|0	W	8	9	10
+comments|div|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|div|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|div|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|div|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|div|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|div|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|1	W	8	9	10
+comments|div|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|div|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|div|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|div|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|div|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|0	W	8	9	10
+comments|div|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|div|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|div|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|div|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|div|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|div|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|1	W	8	9	10
+comments|div|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|div|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|div|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|div|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|div|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|div|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|div|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|div|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|0	W	8	9	10
+comments|mul|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|mul|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|mul|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|mul|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|mul|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|mul|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|1	W	8	9	10
+comments|mul|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|mul|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|mul|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|mul|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|mul|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|0	W	8	9	10
+comments|mul|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|mul|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|mul|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|mul|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|mul|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|mul|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|1	W	8	9	10
+comments|mul|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|mul|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|mul|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|mul|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|mul|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|mul|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|mul|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|mul|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|0	W	8	9	10
+comments|none|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|none|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|none|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|none|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|none|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|none|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|1	W	8	9	10
+comments|none|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|none|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|none|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|none|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|none|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|0	W	8	9	10
+comments|none|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|none|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|none|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|none|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|none|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|none|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|1	W	8	9	10
+comments|none|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|none|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|none|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|none|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|none|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|none|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|none|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|none|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|0	W	8	9	10
+comments|sub|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|sub|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|sub|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|sub|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|sub|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|sub|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|1	W	8	9	10
+comments|sub|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|sub|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|sub|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|sub|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|sub|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|0	W	8	9	10
+comments|sub|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|sub|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|sub|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|sub|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|sub|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|sub|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|1	W	8	9	10
+comments|sub|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	src note	0	-
+comments|sub|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+comments|sub|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+comments|sub|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+comments|sub|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+comments|sub|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+comments|sub|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+comments|sub|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|0	W	8	9	10
+formats|add|0|0	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|add|0|0	F5	200	n:200	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|add|0|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+formats|add|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|0	E6	txt	s:txt	0	99CCFF	000000	General	0010	-	0	-
+formats|add|0|0	F6	=E5+1	n:101	0	-	000000	0.0	0000	-	0	-
+formats|add|0|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+formats|add|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|0	E7	7	n:7	0	D9D9D9	000000	General	1101	-	0	-
+formats|add|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formats|add|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|add|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|1	W	8	9	10
+formats|add|0|1	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|add|0|1	F5	200	n:200	0	99CCFF	000000	General	0011	-	0	-
+formats|add|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formats|add|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|add|0|1	F6	=E5+1	n:101	0	-	000000	0.0	0101	-	0	-
+formats|add|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formats|add|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+formats|add|0|1	F7	8	n:8	1	-	000000	General	0001	dst note	0	E7:F7
+formats|add|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|add|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|0	W	8	9	10
+formats|add|1|0	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|add|1|0	F5	200	n:200	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|add|1|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+formats|add|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1000	-	0	-
+formats|add|1|0	F6	=E5+1	n:101	0	-	000000	0.0	0000	-	0	-
+formats|add|1|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+formats|add|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formats|add|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formats|add|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|add|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|1	W	8	9	10
+formats|add|1|1	E5	100	n:100	1	FF0000	0000FF	0.00	1101	-	0	-
+formats|add|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formats|add|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formats|add|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|add|1|1	F6	=E5+1	n:101	0	-	000000	0.0	0001	-	0	-
+formats|add|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formats|add|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+formats|add|1|1	F7	8	n:8	1	-	000000	General	0001	dst note	0	E7:F7
+formats|add|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|add|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|add|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|0	W	8	9	10
+formats|div|0|0	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|div|0|0	F5	200	n:200	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|div|0|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+formats|div|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|0	E6	txt	s:txt	0	99CCFF	000000	General	0010	-	0	-
+formats|div|0|0	F6	=E5+1	n:101	0	-	000000	0.0	0000	-	0	-
+formats|div|0|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+formats|div|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|0	E7	7	n:7	0	D9D9D9	000000	General	1101	-	0	-
+formats|div|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formats|div|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|div|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|1	W	8	9	10
+formats|div|0|1	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|div|0|1	F5	200	n:200	0	99CCFF	000000	General	0011	-	0	-
+formats|div|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formats|div|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|div|0|1	F6	=E5+1	n:101	0	-	000000	0.0	0101	-	0	-
+formats|div|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formats|div|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+formats|div|0|1	F7	8	n:8	1	-	000000	General	0001	dst note	0	E7:F7
+formats|div|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|div|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|0	W	8	9	10
+formats|div|1|0	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|div|1|0	F5	200	n:200	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|div|1|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+formats|div|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1000	-	0	-
+formats|div|1|0	F6	=E5+1	n:101	0	-	000000	0.0	0000	-	0	-
+formats|div|1|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+formats|div|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formats|div|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formats|div|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|div|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|1	W	8	9	10
+formats|div|1|1	E5	100	n:100	1	FF0000	0000FF	0.00	1101	-	0	-
+formats|div|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formats|div|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formats|div|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|div|1|1	F6	=E5+1	n:101	0	-	000000	0.0	0001	-	0	-
+formats|div|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formats|div|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+formats|div|1|1	F7	8	n:8	1	-	000000	General	0001	dst note	0	E7:F7
+formats|div|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|div|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|div|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|0	W	8	9	10
+formats|mul|0|0	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|mul|0|0	F5	200	n:200	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|mul|0|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+formats|mul|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|0	E6	txt	s:txt	0	99CCFF	000000	General	0010	-	0	-
+formats|mul|0|0	F6	=E5+1	n:101	0	-	000000	0.0	0000	-	0	-
+formats|mul|0|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+formats|mul|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|0	E7	7	n:7	0	D9D9D9	000000	General	1101	-	0	-
+formats|mul|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formats|mul|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|mul|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|1	W	8	9	10
+formats|mul|0|1	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|mul|0|1	F5	200	n:200	0	99CCFF	000000	General	0011	-	0	-
+formats|mul|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formats|mul|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|mul|0|1	F6	=E5+1	n:101	0	-	000000	0.0	0101	-	0	-
+formats|mul|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formats|mul|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+formats|mul|0|1	F7	8	n:8	1	-	000000	General	0001	dst note	0	E7:F7
+formats|mul|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|mul|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|0	W	8	9	10
+formats|mul|1|0	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|mul|1|0	F5	200	n:200	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|mul|1|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+formats|mul|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1000	-	0	-
+formats|mul|1|0	F6	=E5+1	n:101	0	-	000000	0.0	0000	-	0	-
+formats|mul|1|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+formats|mul|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formats|mul|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formats|mul|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|mul|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|1	W	8	9	10
+formats|mul|1|1	E5	100	n:100	1	FF0000	0000FF	0.00	1101	-	0	-
+formats|mul|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formats|mul|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formats|mul|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|mul|1|1	F6	=E5+1	n:101	0	-	000000	0.0	0001	-	0	-
+formats|mul|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formats|mul|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+formats|mul|1|1	F7	8	n:8	1	-	000000	General	0001	dst note	0	E7:F7
+formats|mul|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|mul|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|mul|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|0	W	8	9	10
+formats|none|0|0	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|none|0|0	F5	200	n:200	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|none|0|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+formats|none|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|0	E6	txt	s:txt	0	99CCFF	000000	General	0010	-	0	-
+formats|none|0|0	F6	=E5+1	n:101	0	-	000000	0.0	0000	-	0	-
+formats|none|0|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+formats|none|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|0	E7	7	n:7	0	D9D9D9	000000	General	1101	-	0	-
+formats|none|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formats|none|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|none|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|1	W	8	9	10
+formats|none|0|1	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|none|0|1	F5	200	n:200	0	99CCFF	000000	General	0011	-	0	-
+formats|none|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formats|none|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|none|0|1	F6	=E5+1	n:101	0	-	000000	0.0	0101	-	0	-
+formats|none|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formats|none|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+formats|none|0|1	F7	8	n:8	1	-	000000	General	0001	dst note	0	E7:F7
+formats|none|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|none|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|0	W	8	9	10
+formats|none|1|0	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|none|1|0	F5	200	n:200	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|none|1|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+formats|none|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1000	-	0	-
+formats|none|1|0	F6	=E5+1	n:101	0	-	000000	0.0	0000	-	0	-
+formats|none|1|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+formats|none|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formats|none|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formats|none|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|none|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|1	W	8	9	10
+formats|none|1|1	E5	100	n:100	1	FF0000	0000FF	0.00	1101	-	0	-
+formats|none|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formats|none|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formats|none|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|none|1|1	F6	=E5+1	n:101	0	-	000000	0.0	0001	-	0	-
+formats|none|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formats|none|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+formats|none|1|1	F7	8	n:8	1	-	000000	General	0001	dst note	0	E7:F7
+formats|none|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|none|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|none|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|0	W	8	9	10
+formats|sub|0|0	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|sub|0|0	F5	200	n:200	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|sub|0|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+formats|sub|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|0	E6	txt	s:txt	0	99CCFF	000000	General	0010	-	0	-
+formats|sub|0|0	F6	=E5+1	n:101	0	-	000000	0.0	0000	-	0	-
+formats|sub|0|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+formats|sub|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|0	E7	7	n:7	0	D9D9D9	000000	General	1101	-	0	-
+formats|sub|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formats|sub|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|sub|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|1	W	8	9	10
+formats|sub|0|1	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|sub|0|1	F5	200	n:200	0	99CCFF	000000	General	0011	-	0	-
+formats|sub|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formats|sub|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|sub|0|1	F6	=E5+1	n:101	0	-	000000	0.0	0101	-	0	-
+formats|sub|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formats|sub|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+formats|sub|0|1	F7	8	n:8	1	-	000000	General	0001	dst note	0	E7:F7
+formats|sub|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|sub|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|0	W	8	9	10
+formats|sub|1|0	E5	100	n:100	1	FF0000	0000FF	0.00	1100	-	0	-
+formats|sub|1|0	F5	200	n:200	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|sub|1|0	G5	300	n:300	1	-	000000	General	0000	-	0	G5:G6
+formats|sub|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1000	-	0	-
+formats|sub|1|0	F6	=E5+1	n:101	0	-	000000	0.0	0000	-	0	-
+formats|sub|1|0	G6	50	n:50	1	-	000000	General	0000	-	0	G5:G6
+formats|sub|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formats|sub|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formats|sub|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|sub|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|1	W	8	9	10
+formats|sub|1|1	E5	100	n:100	1	FF0000	0000FF	0.00	1101	-	0	-
+formats|sub|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formats|sub|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formats|sub|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	0000	-	0	-
+formats|sub|1|1	F6	=E5+1	n:101	0	-	000000	0.0	0001	-	0	-
+formats|sub|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formats|sub|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|1	E7	7	n:7	1	-	000000	General	0000	-	0	E7:F7
+formats|sub|1|1	F7	8	n:8	1	-	000000	General	0001	dst note	0	E7:F7
+formats|sub|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formats|sub|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formats|sub|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|0	W	8	9	10
+formulas_nf|add|0|0	E5	110	n:110	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|add|0|0	F5	=200+(E5*2)	n:420	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|add|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|add|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|add|0|0	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|add|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|add|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|add|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|add|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|add|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|1	W	8	9	10
+formulas_nf|add|0|1	E5	110	n:110	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|add|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|add|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|add|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|add|0|1	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|add|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|add|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|add|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|add|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|add|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|0	W	8	9	10
+formulas_nf|add|1|0	E5	110	n:110	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|add|1|0	F5	=200+(E5*2)	n:420	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|add|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|add|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|add|1|0	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|add|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|add|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|add|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|add|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|add|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|1	W	8	9	10
+formulas_nf|add|1|1	E5	110	n:110	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|add|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|add|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|add|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|add|1|1	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|add|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|add|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|add|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|add|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|add|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|add|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|0	W	8	9	10
+formulas_nf|div|0|0	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|div|0|0	F5	=200/(E5*2)	n:10	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|div|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|div|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|div|0|0	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|div|0|0	G6	-	e:Div0	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|div|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|div|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|div|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|div|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|1	W	8	9	10
+formulas_nf|div|0|1	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|div|0|1	F5	-	e:Div0	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|div|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|div|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|div|0|1	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|div|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|div|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|div|0|1	F7	-	e:Div0	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|div|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|div|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|0	W	8	9	10
+formulas_nf|div|1|0	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|div|1|0	F5	=200/(E5*2)	n:10	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|div|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|div|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|div|1|0	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|div|1|0	G6	-	e:Div0	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|div|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|div|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|div|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|div|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|1	W	8	9	10
+formulas_nf|div|1|1	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|div|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|div|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|div|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|div|1|1	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|div|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|div|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|div|1|1	F7	-	e:Div0	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|div|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|div|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|div|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|0	W	8	9	10
+formulas_nf|mul|0|0	E5	1000	n:1000	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|mul|0|0	F5	=200*(E5*2)	n:400000	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|mul|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|mul|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|mul|0|0	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|mul|0|0	G6	0	n:0	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|mul|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|mul|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|mul|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|mul|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|1	W	8	9	10
+formulas_nf|mul|0|1	E5	1000	n:1000	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|mul|0|1	F5	0	n:0	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|mul|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|mul|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|mul|0|1	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|mul|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|mul|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|mul|0|1	F7	0	n:0	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|mul|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|mul|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|0	W	8	9	10
+formulas_nf|mul|1|0	E5	1000	n:1000	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|mul|1|0	F5	=200*(E5*2)	n:400000	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|mul|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|mul|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|mul|1|0	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|mul|1|0	G6	0	n:0	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|mul|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|mul|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|mul|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|mul|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|1	W	8	9	10
+formulas_nf|mul|1|1	E5	1000	n:1000	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|mul|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|mul|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|mul|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|mul|1|1	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|mul|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|mul|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|mul|1|1	F7	0	n:0	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|mul|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|mul|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|mul|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|0	W	8	9	10
+formulas_nf|none|0|0	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|none|0|0	F5	=E5*2	n:20	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|none|0|0	G5	abc	s:abc	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|none|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|0	E6	-	-	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|none|0|0	F6	4	n:4	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|none|0|0	G6	-	-	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|none|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|none|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|none|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|none|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|1	W	8	9	10
+formulas_nf|none|0|1	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|none|0|1	F5	-	-	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|none|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|none|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|1	E6	=E5*2	n:20	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|none|0|1	F6	4	n:4	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|none|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|none|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|1	E7	abc	s:abc	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|none|0|1	F7	-	-	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|none|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|none|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|0	W	8	9	10
+formulas_nf|none|1|0	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|none|1|0	F5	=E5*2	n:20	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|none|1|0	G5	abc	s:abc	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|none|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|none|1|0	F6	4	n:4	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|none|1|0	G6	-	-	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|none|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|none|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|none|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|none|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|1	W	8	9	10
+formulas_nf|none|1|1	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|none|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|none|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|none|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|1	E6	=E5*2	n:20	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|none|1|1	F6	4	n:4	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|none|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|none|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|1	E7	abc	s:abc	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|none|1|1	F7	-	-	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|none|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|none|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|none|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|0	W	8	9	10
+formulas_nf|sub|0|0	E5	90	n:90	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|sub|0|0	F5	=200-(E5*2)	n:20	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|sub|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|sub|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|sub|0|0	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|sub|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|sub|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|sub|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|sub|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|sub|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|1	W	8	9	10
+formulas_nf|sub|0|1	E5	90	n:90	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|sub|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|sub|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|sub|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|sub|0|1	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|sub|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|sub|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|sub|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|sub|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|sub|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|0	W	8	9	10
+formulas_nf|sub|1|0	E5	90	n:90	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|sub|1|0	F5	=200-(E5*2)	n:20	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|sub|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|sub|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|sub|1|0	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|sub|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|sub|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|sub|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|sub|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|sub|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|1	W	8	9	10
+formulas_nf|sub|1|1	E5	90	n:90	0	D9D9D9	000000	0.00	1001	-	0	-
+formulas_nf|sub|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|sub|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|sub|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+formulas_nf|sub|1|1	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	0.0	1001	-	0	-
+formulas_nf|sub|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|sub|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas_nf|sub|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas_nf|sub|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas_nf|sub|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas_nf|sub|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|0	W	8	9	10
+formulas|add|0|0	E5	110	n:110	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|0|0	F5	=200+(E5*2)	n:420	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|add|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|0|0	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|add|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|add|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|add|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|1	W	8	9	10
+formulas|add|0|1	E5	110	n:110	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|add|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|0|1	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|add|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|add|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|add|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|0	W	8	9	10
+formulas|add|1|0	E5	110	n:110	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|1|0	F5	=200+(E5*2)	n:420	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|add|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|1|0	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|add|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|add|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|add|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|1	W	8	9	10
+formulas|add|1|1	E5	110	n:110	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|add|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|1|1	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|add|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|add|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|add|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|add|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|add|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|0	W	8	9	10
+formulas|div|0|0	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|0|0	F5	=200/(E5*2)	n:10	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|div|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|0|0	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|0|0	G6	-	e:Div0	0	D9D9D9	000000	General	1000	-	0	-
+formulas|div|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|div|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|div|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|1	W	8	9	10
+formulas|div|0|1	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|0|1	F5	-	e:Div0	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|div|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|0|1	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|div|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|0|1	F7	-	e:Div0	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|div|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|div|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|0	W	8	9	10
+formulas|div|1|0	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|1|0	F5	=200/(E5*2)	n:10	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|div|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|1|0	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|1|0	G6	-	e:Div0	0	D9D9D9	000000	General	1000	-	0	-
+formulas|div|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|div|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|div|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|1	W	8	9	10
+formulas|div|1|1	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|div|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|1|1	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|div|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|div|1|1	F7	-	e:Div0	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|div|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|div|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|div|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|0	W	8	9	10
+formulas|mul|0|0	E5	1000	n:1000	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|0|0	F5	=200*(E5*2)	n:400000	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|mul|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|0|0	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|0|0	G6	0	n:0	0	D9D9D9	000000	General	1000	-	0	-
+formulas|mul|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|mul|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|mul|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|1	W	8	9	10
+formulas|mul|0|1	E5	1000	n:1000	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|0|1	F5	0	n:0	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|mul|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|0|1	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|mul|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|0|1	F7	0	n:0	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|mul|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|mul|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|0	W	8	9	10
+formulas|mul|1|0	E5	1000	n:1000	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|1|0	F5	=200*(E5*2)	n:400000	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|mul|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|1|0	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|1|0	G6	0	n:0	0	D9D9D9	000000	General	1000	-	0	-
+formulas|mul|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|mul|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|mul|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|1	W	8	9	10
+formulas|mul|1|1	E5	1000	n:1000	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|mul|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|1|1	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|mul|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|mul|1|1	F7	0	n:0	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|mul|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|mul|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|mul|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|0	W	8	9	10
+formulas|none|0|0	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|0|0	F5	=E5*2	n:20	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|0|0	G5	abc	s:abc	0	D9D9D9	000000	General	1000	-	0	-
+formulas|none|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|0	E6	-	-	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|0|0	F6	4	n:4	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|0|0	G6	-	-	0	D9D9D9	000000	General	1000	-	0	-
+formulas|none|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|none|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|none|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|1	W	8	9	10
+formulas|none|0|1	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|0|1	F5	-	-	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|none|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|1	E6	=E5*2	n:20	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|0|1	F6	4	n:4	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|none|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|1	E7	abc	s:abc	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|0|1	F7	-	-	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|none|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|none|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|0	W	8	9	10
+formulas|none|1|0	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|1|0	F5	=E5*2	n:20	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|1|0	G5	abc	s:abc	0	D9D9D9	000000	General	1000	-	0	-
+formulas|none|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|1|0	F6	4	n:4	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|1|0	G6	-	-	0	D9D9D9	000000	General	1000	-	0	-
+formulas|none|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|none|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|none|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|1	W	8	9	10
+formulas|none|1|1	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|none|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|1	E6	=E5*2	n:20	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|1|1	F6	4	n:4	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|none|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|1	E7	abc	s:abc	0	D9D9D9	000000	General	1001	-	0	-
+formulas|none|1|1	F7	-	-	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|none|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|none|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|none|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|0	W	8	9	10
+formulas|sub|0|0	E5	90	n:90	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|0|0	F5	=200-(E5*2)	n:20	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|sub|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|0|0	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|sub|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|sub|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|sub|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|1	W	8	9	10
+formulas|sub|0|1	E5	90	n:90	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|sub|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|0|1	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|sub|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|sub|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|sub|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|0	W	8	9	10
+formulas|sub|1|0	E5	90	n:90	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|1|0	F5	=200-(E5*2)	n:20	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|sub|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|1|0	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|sub|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|sub|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|sub|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|1	W	8	9	10
+formulas|sub|1|1	E5	90	n:90	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+formulas|sub|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|1|1	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+formulas|sub|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+formulas|sub|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+formulas|sub|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+formulas|sub|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+formulas|sub|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|0	W	8	9	10
+noborders|add|0|0	E5	110	n:110	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|add|0|0	F5	=200+(E5*2)	n:420	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|add|0|0	G5	300	n:300	1	-	000000	General	1000	-	0	G5:G6
+noborders|add|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|0	E6	txt	s:txt	0	99CCFF	000000	General	1001	-	0	-
+noborders|add|0|0	F6	=(E5+1)+4	n:115	0	-	000000	0.0	1001	-	0	-
+noborders|add|0|0	G6	50	n:50	1	-	000000	General	1000	-	0	G5:G6
+noborders|add|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+noborders|add|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+noborders|add|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|add|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|1	W	8	9	10
+noborders|add|0|1	E5	110	n:110	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|add|0|1	F5	200	n:200	0	99CCFF	000000	General	1001	-	0	-
+noborders|add|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+noborders|add|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|add|0|1	F6	=(E5+1)+4	n:115	0	-	000000	0.0	1001	-	0	-
+noborders|add|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+noborders|add|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|1	E7	7	n:7	1	-	000000	General	1001	-	0	E7:F7
+noborders|add|0|1	F7	8	n:8	1	-	000000	General	1001	-	0	E7:F7
+noborders|add|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|add|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|0	W	8	9	10
+noborders|add|1|0	E5	110	n:110	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|add|1|0	F5	=200+(E5*2)	n:420	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|add|1|0	G5	300	n:300	1	-	000000	General	1000	-	0	G5:G6
+noborders|add|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+noborders|add|1|0	F6	=(E5+1)+4	n:115	0	-	000000	0.0	1001	-	0	-
+noborders|add|1|0	G6	50	n:50	1	-	000000	General	1000	-	0	G5:G6
+noborders|add|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+noborders|add|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+noborders|add|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|add|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|1	W	8	9	10
+noborders|add|1|1	E5	110	n:110	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|add|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+noborders|add|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+noborders|add|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|add|1|1	F6	=(E5+1)+4	n:115	0	-	000000	0.0	1001	-	0	-
+noborders|add|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+noborders|add|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|1	E7	7	n:7	1	-	000000	General	1001	-	0	E7:F7
+noborders|add|1|1	F7	8	n:8	1	-	000000	General	1001	dst note	0	E7:F7
+noborders|add|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|add|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|add|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|0	W	8	9	10
+noborders|div|0|0	E5	10	n:10	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|div|0|0	F5	=200/(E5*2)	n:10	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|div|0|0	G5	300	n:300	1	-	000000	General	1000	-	0	G5:G6
+noborders|div|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|0	E6	txt	s:txt	0	99CCFF	000000	General	1001	-	0	-
+noborders|div|0|0	F6	=(E5+1)/4	n:2.75	0	-	000000	0.0	1001	-	0	-
+noborders|div|0|0	G6	-	e:Div0	1	-	000000	General	1000	-	0	G5:G6
+noborders|div|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+noborders|div|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+noborders|div|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|div|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|1	W	8	9	10
+noborders|div|0|1	E5	10	n:10	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|div|0|1	F5	-	e:Div0	0	99CCFF	000000	General	1001	-	0	-
+noborders|div|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+noborders|div|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|div|0|1	F6	=(E5+1)/4	n:2.75	0	-	000000	0.0	1001	-	0	-
+noborders|div|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+noborders|div|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|1	E7	7	n:7	1	-	000000	General	1001	-	0	E7:F7
+noborders|div|0|1	F7	-	e:Div0	1	-	000000	General	1001	-	0	E7:F7
+noborders|div|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|div|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|0	W	8	9	10
+noborders|div|1|0	E5	10	n:10	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|div|1|0	F5	=200/(E5*2)	n:10	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|div|1|0	G5	300	n:300	1	-	000000	General	1000	-	0	G5:G6
+noborders|div|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+noborders|div|1|0	F6	=(E5+1)/4	n:2.75	0	-	000000	0.0	1001	-	0	-
+noborders|div|1|0	G6	-	e:Div0	1	-	000000	General	1000	-	0	G5:G6
+noborders|div|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+noborders|div|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+noborders|div|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|div|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|1	W	8	9	10
+noborders|div|1|1	E5	10	n:10	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|div|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+noborders|div|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+noborders|div|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|div|1|1	F6	=(E5+1)/4	n:2.75	0	-	000000	0.0	1001	-	0	-
+noborders|div|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+noborders|div|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|1	E7	7	n:7	1	-	000000	General	1001	-	0	E7:F7
+noborders|div|1|1	F7	-	e:Div0	1	-	000000	General	1001	dst note	0	E7:F7
+noborders|div|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|div|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|div|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|0	W	8	9	10
+noborders|mul|0|0	E5	1000	n:1000	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|mul|0|0	F5	=200*(E5*2)	n:400000	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|mul|0|0	G5	300	n:300	1	-	000000	General	1000	-	0	G5:G6
+noborders|mul|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|0	E6	txt	s:txt	0	99CCFF	000000	General	1001	-	0	-
+noborders|mul|0|0	F6	=(E5+1)*4	n:4004	0	-	000000	0.0	1001	-	0	-
+noborders|mul|0|0	G6	0	n:0	1	-	000000	General	1000	-	0	G5:G6
+noborders|mul|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+noborders|mul|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+noborders|mul|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|mul|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|1	W	8	9	10
+noborders|mul|0|1	E5	1000	n:1000	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|mul|0|1	F5	0	n:0	0	99CCFF	000000	General	1001	-	0	-
+noborders|mul|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+noborders|mul|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|mul|0|1	F6	=(E5+1)*4	n:4004	0	-	000000	0.0	1001	-	0	-
+noborders|mul|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+noborders|mul|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|1	E7	7	n:7	1	-	000000	General	1001	-	0	E7:F7
+noborders|mul|0|1	F7	0	n:0	1	-	000000	General	1001	-	0	E7:F7
+noborders|mul|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|mul|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|0	W	8	9	10
+noborders|mul|1|0	E5	1000	n:1000	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|mul|1|0	F5	=200*(E5*2)	n:400000	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|mul|1|0	G5	300	n:300	1	-	000000	General	1000	-	0	G5:G6
+noborders|mul|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+noborders|mul|1|0	F6	=(E5+1)*4	n:4004	0	-	000000	0.0	1001	-	0	-
+noborders|mul|1|0	G6	0	n:0	1	-	000000	General	1000	-	0	G5:G6
+noborders|mul|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+noborders|mul|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+noborders|mul|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|mul|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|1	W	8	9	10
+noborders|mul|1|1	E5	1000	n:1000	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|mul|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+noborders|mul|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+noborders|mul|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|mul|1|1	F6	=(E5+1)*4	n:4004	0	-	000000	0.0	1001	-	0	-
+noborders|mul|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+noborders|mul|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|1	E7	7	n:7	1	-	000000	General	1001	-	0	E7:F7
+noborders|mul|1|1	F7	0	n:0	1	-	000000	General	1001	dst note	0	E7:F7
+noborders|mul|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|mul|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|mul|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|0	W	8	9	10
+noborders|none|0|0	E5	10	n:10	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|none|0|0	F5	=E5*2	n:20	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|none|0|0	G5	abc	s:abc	1	-	000000	General	1000	-	0	G5:G6
+noborders|none|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|0	E6	-	-	0	99CCFF	000000	General	1001	-	0	-
+noborders|none|0|0	F6	4	n:4	0	-	000000	0.0	1001	-	0	-
+noborders|none|0|0	G6	-	-	1	-	000000	General	1000	-	0	G5:G6
+noborders|none|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+noborders|none|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+noborders|none|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|none|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|1	W	8	9	10
+noborders|none|0|1	E5	10	n:10	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|none|0|1	F5	-	-	0	99CCFF	000000	General	1001	-	0	-
+noborders|none|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+noborders|none|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|1	E6	=E5*2	n:20	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|none|0|1	F6	4	n:4	0	-	000000	0.0	1001	-	0	-
+noborders|none|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+noborders|none|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|1	E7	abc	s:abc	1	-	000000	General	1001	-	0	E7:F7
+noborders|none|0|1	F7	-	-	1	-	000000	General	1001	-	0	E7:F7
+noborders|none|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|none|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|0	W	8	9	10
+noborders|none|1|0	E5	10	n:10	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|none|1|0	F5	=E5*2	n:20	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|none|1|0	G5	abc	s:abc	1	-	000000	General	1000	-	0	G5:G6
+noborders|none|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+noborders|none|1|0	F6	4	n:4	0	-	000000	0.0	1001	-	0	-
+noborders|none|1|0	G6	-	-	1	-	000000	General	1000	-	0	G5:G6
+noborders|none|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+noborders|none|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+noborders|none|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|none|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|1	W	8	9	10
+noborders|none|1|1	E5	10	n:10	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|none|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+noborders|none|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+noborders|none|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|1	E6	=E5*2	n:20	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|none|1|1	F6	4	n:4	0	-	000000	0.0	1001	-	0	-
+noborders|none|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+noborders|none|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|1	E7	abc	s:abc	1	-	000000	General	1001	-	0	E7:F7
+noborders|none|1|1	F7	-	-	1	-	000000	General	1001	dst note	0	E7:F7
+noborders|none|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|none|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|none|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|0	W	8	9	10
+noborders|sub|0|0	E5	90	n:90	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|sub|0|0	F5	=200-(E5*2)	n:20	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|sub|0|0	G5	300	n:300	1	-	000000	General	1000	-	0	G5:G6
+noborders|sub|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|0	E6	txt	s:txt	0	99CCFF	000000	General	1001	-	0	-
+noborders|sub|0|0	F6	=(E5+1)-4	n:87	0	-	000000	0.0	1001	-	0	-
+noborders|sub|0|0	G6	50	n:50	1	-	000000	General	1000	-	0	G5:G6
+noborders|sub|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+noborders|sub|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+noborders|sub|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|sub|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|1	W	8	9	10
+noborders|sub|0|1	E5	90	n:90	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|sub|0|1	F5	200	n:200	0	99CCFF	000000	General	1001	-	0	-
+noborders|sub|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+noborders|sub|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|sub|0|1	F6	=(E5+1)-4	n:87	0	-	000000	0.0	1001	-	0	-
+noborders|sub|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+noborders|sub|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|1	E7	7	n:7	1	-	000000	General	1001	-	0	E7:F7
+noborders|sub|0|1	F7	8	n:8	1	-	000000	General	1001	-	0	E7:F7
+noborders|sub|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|sub|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|0	W	8	9	10
+noborders|sub|1|0	E5	90	n:90	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|sub|1|0	F5	=200-(E5*2)	n:20	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|sub|1|0	G5	300	n:300	1	-	000000	General	1000	-	0	G5:G6
+noborders|sub|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+noborders|sub|1|0	F6	=(E5+1)-4	n:87	0	-	000000	0.0	1001	-	0	-
+noborders|sub|1|0	G6	50	n:50	1	-	000000	General	1000	-	0	G5:G6
+noborders|sub|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+noborders|sub|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+noborders|sub|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|sub|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|1	W	8	9	10
+noborders|sub|1|1	E5	90	n:90	1	FF0000	0000FF	0.00	1001	src note	1	-
+noborders|sub|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+noborders|sub|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+noborders|sub|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|1	E6	txt	s:txt	0	FFFF00	008000	#,##0	1001	-	0	-
+noborders|sub|1|1	F6	=(E5+1)-4	n:87	0	-	000000	0.0	1001	-	0	-
+noborders|sub|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+noborders|sub|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|1	E7	7	n:7	1	-	000000	General	1001	-	0	E7:F7
+noborders|sub|1|1	F7	8	n:8	1	-	000000	General	1001	dst note	0	E7:F7
+noborders|sub|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+noborders|sub|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+noborders|sub|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|0	W	8	9	10
+validation|add|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|add|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|add|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|add|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|add|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|add|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|1	W	8	9	10
+validation|add|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|add|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|add|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|add|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|add|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|add|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|0	W	8	9	10
+validation|add|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|add|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|add|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|add|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|add|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|add|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|1	W	8	9	10
+validation|add|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|add|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|add|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|add|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|add|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|add|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|add|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|add|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|0	W	8	9	10
+validation|div|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|div|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|div|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|div|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|div|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|div|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|1	W	8	9	10
+validation|div|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|div|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|div|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|div|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|div|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|div|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|0	W	8	9	10
+validation|div|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|div|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|div|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|div|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|div|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|div|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|1	W	8	9	10
+validation|div|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|div|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|div|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|div|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|div|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|div|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|div|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|div|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|0	W	8	9	10
+validation|mul|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|mul|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|mul|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|mul|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|mul|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|mul|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|1	W	8	9	10
+validation|mul|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|mul|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|mul|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|mul|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|mul|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|mul|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|0	W	8	9	10
+validation|mul|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|mul|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|mul|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|mul|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|mul|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|mul|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|1	W	8	9	10
+validation|mul|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|mul|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|mul|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|mul|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|mul|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|mul|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|mul|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|mul|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|0	W	8	9	10
+validation|none|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|none|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|none|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|none|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|none|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|none|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|1	W	8	9	10
+validation|none|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|none|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|none|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|none|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|none|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|none|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|0	W	8	9	10
+validation|none|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|none|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|none|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|none|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|none|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|none|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|1	W	8	9	10
+validation|none|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|none|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|none|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|none|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|none|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|none|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|none|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|none|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|0	W	8	9	10
+validation|sub|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|sub|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|sub|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|sub|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|sub|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|sub|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|1	W	8	9	10
+validation|sub|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|sub|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|sub|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|sub|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|sub|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|sub|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|0	W	8	9	10
+validation|sub|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|sub|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|sub|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|sub|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|sub|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|sub|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|1	W	8	9	10
+validation|sub|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	1	-
+validation|sub|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+validation|sub|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+validation|sub|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+validation|sub|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+validation|sub|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+validation|sub|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+validation|sub|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|0	W	8	9	10
+values_nf|add|0|0	E5	110	n:110	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|add|0|0	F5	220	n:220	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|add|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|add|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|add|0|0	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|add|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|add|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|add|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|add|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|add|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|1	W	8	9	10
+values_nf|add|0|1	E5	110	n:110	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|add|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|add|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|add|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|add|0|1	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|add|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|add|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|add|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|add|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|add|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|0	W	8	9	10
+values_nf|add|1|0	E5	110	n:110	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|add|1|0	F5	220	n:220	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|add|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|add|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|add|1|0	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|add|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|add|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|add|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|add|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|add|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|1	W	8	9	10
+values_nf|add|1|1	E5	110	n:110	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|add|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|add|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|add|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|add|1|1	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|add|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|add|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|add|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|add|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|add|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|add|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|0	W	8	9	10
+values_nf|div|0|0	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|div|0|0	F5	10	n:10	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|div|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|div|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|div|0|0	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|div|0|0	G6	-	e:Div0	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|div|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|div|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|div|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|div|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|1	W	8	9	10
+values_nf|div|0|1	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|div|0|1	F5	-	e:Div0	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|div|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|div|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|div|0|1	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|div|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|div|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|div|0|1	F7	-	e:Div0	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|div|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|div|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|0	W	8	9	10
+values_nf|div|1|0	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|div|1|0	F5	10	n:10	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|div|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|div|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|div|1|0	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|div|1|0	G6	-	e:Div0	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|div|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|div|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|div|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|div|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|1	W	8	9	10
+values_nf|div|1|1	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|div|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|div|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|div|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|div|1|1	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|div|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|div|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|div|1|1	F7	-	e:Div0	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|div|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|div|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|div|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|0	W	8	9	10
+values_nf|mul|0|0	E5	1000	n:1000	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|mul|0|0	F5	4000	n:4000	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|mul|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|mul|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|mul|0|0	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|mul|0|0	G6	0	n:0	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|mul|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|mul|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|mul|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|mul|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|1	W	8	9	10
+values_nf|mul|0|1	E5	1000	n:1000	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|mul|0|1	F5	0	n:0	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|mul|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|mul|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|mul|0|1	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|mul|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|mul|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|mul|0|1	F7	0	n:0	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|mul|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|mul|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|0	W	8	9	10
+values_nf|mul|1|0	E5	1000	n:1000	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|mul|1|0	F5	4000	n:4000	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|mul|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|mul|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|mul|1|0	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|mul|1|0	G6	0	n:0	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|mul|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|mul|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|mul|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|mul|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|1	W	8	9	10
+values_nf|mul|1|1	E5	1000	n:1000	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|mul|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|mul|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|mul|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|mul|1|1	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|mul|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|mul|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|mul|1|1	F7	0	n:0	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|mul|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|mul|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|mul|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|0	W	8	9	10
+values_nf|none|0|0	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|none|0|0	F5	20	n:20	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|none|0|0	G5	abc	s:abc	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|none|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|0	E6	-	-	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|none|0|0	F6	4	n:4	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|none|0|0	G6	-	-	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|none|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|none|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|none|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|none|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|1	W	8	9	10
+values_nf|none|0|1	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|none|0|1	F5	-	-	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|none|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|none|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|1	E6	20	n:20	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|none|0|1	F6	4	n:4	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|none|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|none|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|1	E7	abc	s:abc	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|none|0|1	F7	-	-	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|none|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|none|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|0	W	8	9	10
+values_nf|none|1|0	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|none|1|0	F5	20	n:20	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|none|1|0	G5	abc	s:abc	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|none|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|none|1|0	F6	4	n:4	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|none|1|0	G6	-	-	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|none|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|none|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|none|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|none|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|1	W	8	9	10
+values_nf|none|1|1	E5	10	n:10	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|none|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|none|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|none|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|1	E6	20	n:20	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|none|1|1	F6	4	n:4	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|none|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|none|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|1	E7	abc	s:abc	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|none|1|1	F7	-	-	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|none|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|none|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|none|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|0	W	8	9	10
+values_nf|sub|0|0	E5	90	n:90	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|sub|0|0	F5	180	n:180	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|sub|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|sub|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|sub|0|0	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|sub|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|sub|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|sub|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|sub|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|sub|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|1	W	8	9	10
+values_nf|sub|0|1	E5	90	n:90	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|sub|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|sub|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|sub|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|sub|0|1	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|sub|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|sub|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|sub|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|sub|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|sub|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|0	W	8	9	10
+values_nf|sub|1|0	E5	90	n:90	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|sub|1|0	F5	180	n:180	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|sub|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|sub|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|sub|1|0	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|sub|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|sub|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|sub|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|sub|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|sub|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|1	W	8	9	10
+values_nf|sub|1|1	E5	90	n:90	0	D9D9D9	000000	0.00	1001	-	0	-
+values_nf|sub|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|sub|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|sub|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|1	E6	txt	s:txt	0	D9D9D9	000000	#,##0	1001	-	0	-
+values_nf|sub|1|1	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	0.0	1001	-	0	-
+values_nf|sub|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|sub|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values_nf|sub|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values_nf|sub|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values_nf|sub|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values_nf|sub|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|0	W	8	9	10
+values|add|0|0	E5	110	n:110	0	D9D9D9	000000	General	1001	-	0	-
+values|add|0|0	F5	220	n:220	0	D9D9D9	000000	General	1001	-	0	-
+values|add|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|add|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|add|0|0	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	General	1001	-	0	-
+values|add|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|add|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|add|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|add|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|add|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|1	W	8	9	10
+values|add|0|1	E5	110	n:110	0	D9D9D9	000000	General	1001	-	0	-
+values|add|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values|add|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|add|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|add|0|1	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	General	1001	-	0	-
+values|add|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|add|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|add|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|add|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|add|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values|add|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|0	W	8	9	10
+values|add|1|0	E5	110	n:110	0	D9D9D9	000000	General	1001	-	0	-
+values|add|1|0	F5	220	n:220	0	D9D9D9	000000	General	1001	-	0	-
+values|add|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|add|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|add|1|0	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	General	1001	-	0	-
+values|add|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|add|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|add|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|add|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|add|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|1	W	8	9	10
+values|add|1|1	E5	110	n:110	0	D9D9D9	000000	General	1001	-	0	-
+values|add|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values|add|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|add|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|add|1|1	F6	=(E5+1)+4	n:115	0	D9D9D9	000000	General	1001	-	0	-
+values|add|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|add|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|add|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|add|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|add|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values|add|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|0	W	8	9	10
+values|div|0|0	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+values|div|0|0	F5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+values|div|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|div|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|div|0|0	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	General	1001	-	0	-
+values|div|0|0	G6	-	e:Div0	0	D9D9D9	000000	General	1000	-	0	-
+values|div|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|div|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|div|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|div|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|1	W	8	9	10
+values|div|0|1	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+values|div|0|1	F5	-	e:Div0	0	D9D9D9	000000	General	1001	-	0	-
+values|div|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|div|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|div|0|1	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	General	1001	-	0	-
+values|div|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|div|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|div|0|1	F7	-	e:Div0	0	D9D9D9	000000	General	1001	dst note	0	-
+values|div|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|div|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values|div|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|0	W	8	9	10
+values|div|1|0	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+values|div|1|0	F5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+values|div|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|div|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|div|1|0	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	General	1001	-	0	-
+values|div|1|0	G6	-	e:Div0	0	D9D9D9	000000	General	1000	-	0	-
+values|div|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|div|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|div|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|div|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|1	W	8	9	10
+values|div|1|1	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+values|div|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values|div|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|div|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|div|1|1	F6	=(E5+1)/4	n:2.75	0	D9D9D9	000000	General	1001	-	0	-
+values|div|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|div|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|div|1|1	F7	-	e:Div0	0	D9D9D9	000000	General	1001	dst note	0	-
+values|div|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|div|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values|div|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|0	W	8	9	10
+values|mul|0|0	E5	1000	n:1000	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|0|0	F5	4000	n:4000	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|mul|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|0|0	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|0|0	G6	0	n:0	0	D9D9D9	000000	General	1000	-	0	-
+values|mul|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|mul|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|mul|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|1	W	8	9	10
+values|mul|0|1	E5	1000	n:1000	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|0|1	F5	0	n:0	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|mul|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|0|1	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|mul|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|0|1	F7	0	n:0	0	D9D9D9	000000	General	1001	dst note	0	-
+values|mul|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|mul|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|0	W	8	9	10
+values|mul|1|0	E5	1000	n:1000	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|1|0	F5	4000	n:4000	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|mul|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|1|0	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|1|0	G6	0	n:0	0	D9D9D9	000000	General	1000	-	0	-
+values|mul|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|mul|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|mul|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|1	W	8	9	10
+values|mul|1|1	E5	1000	n:1000	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|mul|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|1|1	F6	=(E5+1)*4	n:4004	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|mul|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|mul|1|1	F7	0	n:0	0	D9D9D9	000000	General	1001	dst note	0	-
+values|mul|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|mul|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values|mul|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|0	W	8	9	10
+values|none|0|0	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+values|none|0|0	F5	20	n:20	0	D9D9D9	000000	General	1001	-	0	-
+values|none|0|0	G5	abc	s:abc	0	D9D9D9	000000	General	1000	-	0	-
+values|none|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|0	E6	-	-	0	D9D9D9	000000	General	1001	-	0	-
+values|none|0|0	F6	4	n:4	0	D9D9D9	000000	General	1001	-	0	-
+values|none|0|0	G6	-	-	0	D9D9D9	000000	General	1000	-	0	-
+values|none|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|none|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|none|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|none|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|1	W	8	9	10
+values|none|0|1	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+values|none|0|1	F5	-	-	0	D9D9D9	000000	General	1001	-	0	-
+values|none|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|none|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|1	E6	20	n:20	0	D9D9D9	000000	General	1001	-	0	-
+values|none|0|1	F6	4	n:4	0	D9D9D9	000000	General	1001	-	0	-
+values|none|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|none|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|1	E7	abc	s:abc	0	D9D9D9	000000	General	1001	-	0	-
+values|none|0|1	F7	-	-	0	D9D9D9	000000	General	1001	dst note	0	-
+values|none|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|none|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values|none|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|0	W	8	9	10
+values|none|1|0	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+values|none|1|0	F5	20	n:20	0	D9D9D9	000000	General	1001	-	0	-
+values|none|1|0	G5	abc	s:abc	0	D9D9D9	000000	General	1000	-	0	-
+values|none|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|none|1|0	F6	4	n:4	0	D9D9D9	000000	General	1001	-	0	-
+values|none|1|0	G6	-	-	0	D9D9D9	000000	General	1000	-	0	-
+values|none|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|none|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|none|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|none|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|1	W	8	9	10
+values|none|1|1	E5	10	n:10	0	D9D9D9	000000	General	1001	-	0	-
+values|none|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values|none|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|none|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|1	E6	20	n:20	0	D9D9D9	000000	General	1001	-	0	-
+values|none|1|1	F6	4	n:4	0	D9D9D9	000000	General	1001	-	0	-
+values|none|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|none|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|1	E7	abc	s:abc	0	D9D9D9	000000	General	1001	-	0	-
+values|none|1|1	F7	-	-	0	D9D9D9	000000	General	1001	dst note	0	-
+values|none|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|none|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values|none|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|0	W	8	9	10
+values|sub|0|0	E5	90	n:90	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|0|0	F5	180	n:180	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|sub|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|0|0	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|sub|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|sub|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|sub|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|1	W	8	9	10
+values|sub|0|1	E5	90	n:90	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|sub|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|0|1	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|sub|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|sub|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|sub|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|0	W	8	9	10
+values|sub|1|0	E5	90	n:90	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|1|0	F5	180	n:180	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|sub|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|1|0	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|sub|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|sub|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|sub|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|1	W	8	9	10
+values|sub|1|1	E5	90	n:90	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+values|sub|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|1|1	F6	=(E5+1)-4	n:87	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+values|sub|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+values|sub|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+values|sub|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+values|sub|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+values|sub|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|0	W	20	12	15
+widths|add|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|add|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|add|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|add|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|add|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|1	W	20	12	10
+widths|add|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|add|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|add|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|add|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|add|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|0	W	20	12	15
+widths|add|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|add|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|add|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|add|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|add|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|1	W	20	12	10
+widths|add|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|add|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|add|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|add|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|add|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|add|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|add|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|0	W	20	12	15
+widths|div|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|div|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|div|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|div|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|div|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|1	W	20	12	10
+widths|div|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|div|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|div|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|div|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|div|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|0	W	20	12	15
+widths|div|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|div|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|div|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|div|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|div|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|1	W	20	12	10
+widths|div|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|div|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|div|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|div|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|div|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|div|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|div|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|0	W	20	12	15
+widths|mul|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|mul|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|mul|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|mul|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|mul|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|1	W	20	12	10
+widths|mul|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|mul|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|mul|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|mul|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|mul|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|0	W	20	12	15
+widths|mul|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|mul|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|mul|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|mul|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|mul|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|1	W	20	12	10
+widths|mul|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|mul|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|mul|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|mul|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|mul|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|mul|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|mul|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|0	W	20	12	15
+widths|none|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|none|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|none|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|none|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|none|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|1	W	20	12	10
+widths|none|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|none|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|none|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|none|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|none|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|0	W	20	12	15
+widths|none|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|none|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|none|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|none|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|none|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|1	W	20	12	10
+widths|none|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|none|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|none|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|none|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|none|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|none|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|none|1|1	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|0	W	20	12	15
+widths|sub|0|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|0|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|0|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|sub|0|0	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|0|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|0|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|sub|0|0	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|0|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|sub|0|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|sub|0|0	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|0	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|0	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|0	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|0	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|1	W	20	12	10
+widths|sub|0|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|0|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|0|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|sub|0|1	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|0|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|0|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|sub|0|1	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|0|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|sub|0|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|sub|0|1	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|1	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|1	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|1	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|0|1	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|0	W	20	12	15
+widths|sub|1|0	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|1|0	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|1|0	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|sub|1|0	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|0	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|1|0	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|1|0	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|sub|1|0	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|0	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|1|0	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|sub|1|0	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|sub|1|0	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|0	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|0	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|0	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|0	H8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|1	W	20	12	10
+widths|sub|1|1	E5	100	n:100	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|1|1	F5	200	n:200	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|1|1	G5	300	n:300	0	D9D9D9	000000	General	1000	-	0	-
+widths|sub|1|1	H5	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|1	E6	txt	s:txt	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|1|1	F6	=E5+1	n:101	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|1|1	G6	50	n:50	0	D9D9D9	000000	General	1000	-	0	-
+widths|sub|1|1	H6	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|1	E7	7	n:7	0	D9D9D9	000000	General	1001	-	0	-
+widths|sub|1|1	F7	8	n:8	0	D9D9D9	000000	General	1001	dst note	0	-
+widths|sub|1|1	G7	9	n:9	0	D9D9D9	000000	General	1000	-	0	-
+widths|sub|1|1	H7	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|1	E8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|1	F8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|1	G8	-	-	0	-	000000	General	0000	-	0	-
+widths|sub|1|1	H8	-	-	0	-	000000	General	0000	-	0	-

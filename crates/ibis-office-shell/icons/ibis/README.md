@@ -7,3 +7,4 @@ ibisOffice のために描いた SVG（著作権はアイビス。ibisOffice の
 - `merge-center.svg`・`merge-across.svg`・`unmerge.svg`：セルを結合のメニューの項目。
 
 アプリへの埋め込みは `build.rs` が自動で行う。名前は `ibis/<ファイル名>`（`Material("ibis/border-thin")`、メニュー項目は `.icon("ibis/border-thin")`）。
+- `ai-sparkle.svg`：AIアシスタントのタイトル行のボタン（#229。大小 2 つの 4 点の星を紫系のグラデーションで塗る。単色の部品では描けないので、色つきの画像として出す）。

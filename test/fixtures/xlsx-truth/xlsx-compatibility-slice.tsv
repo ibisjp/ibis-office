@@ -1,0 +1,25 @@
+formula	legacy	modern
+MID("😀x",1,1)	�	😀
+MID("😀x",2,1)	�	x
+MID("😀x",3,1)	x	
+MID("😀x",1,2)	😀	😀x
+MID("😀️x",2,1)	�	️
+MID("😀🏽x",2,1)	�	🏽
+MID("👩‍👩‍👧‍👧",2,1)	�	‍
+MID("日本語",2,1)	本	本
+MID("😀x",1,0)		
+MID("😀x",4,1024)		
+MID("😀x",0,1)	#VALUE!	#VALUE!
+MID("😀x",1,-1)	#VALUE!	#VALUE!
+REPLACE("😀x",1,1,"Q")	Q�x	Qx
+REPLACE("😀x",2,1,"Q")	�Qx	😀Q
+REPLACE("😀x",3,1,"Q")	😀Q	😀xQ
+REPLACE("😀️x",2,1,"Q")	�Q️x	😀Qx
+REPLACE("😀🏽x",2,1,"Q")	�Q🏽x	😀Qx
+REPLACE("日本語",2,1,"Q")	日Q語	日Q語
+REPLACE("😀x",2,0,"Q")	�Q�x	😀Qx
+REPLACE("😀x",1,1024,"Q")	Q	Q
+REPLACE("😀x",0,1,"Q")	#VALUE!	#VALUE!
+REPLACE("😀x",1,-1,"Q")	#VALUE!	#VALUE!
+MIDB("😀x",1,1)	 	 
+REPLACEB("😀x",1,1,"Q")	Q x	Q x

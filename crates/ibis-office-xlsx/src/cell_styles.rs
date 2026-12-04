@@ -6,7 +6,7 @@
 //! ECMA-376's data with the workbook's theme) put on the selected cells as
 //! their formats, in one step.
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::v_flex;
@@ -43,7 +43,7 @@ pub(crate) struct NewCellStylePanel {
 }
 
 #[ibis_office_macros::editor_ext(CellStyles)]
-impl SlideEditor {
+impl BaseEditor {
     /// The built-in cell styles with this workbook's theme.
     pub(crate) fn cell_styles(&self) -> Option<std::rc::Rc<Vec<ibis_formats::PresetCellStyle>>> {
         let state = self.sheet_state()?;
@@ -245,7 +245,7 @@ impl SlideEditor {
         body = body.child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.style-includes")));
 
         let check_btn = |id: &'static str, btn_id: &'static str, checked: bool, label_text: String| {
-            mark(
+            crate::shell::chrome::checkbox_row("", [mark(
                 id,
                 crate::shell::chrome::checkbox_button(btn_id, label_text, checked, false, cx.listener(move |this, _, _, cx| {
                         if let Some(p) = this.wb_mut().panels.new_cell_style.as_mut() {
@@ -262,7 +262,7 @@ impl SlideEditor {
                         cx.notify();
                     }))
                     .into_any_element(),
-            )
+            )])
         };
 
         let num_desc = if base.number_format.is_empty() || base.number_format == "General" { crate::shell::i18n::text("_xlsx.general").to_string() } else { base.number_format.clone() };
@@ -342,7 +342,9 @@ impl SlideEditor {
                 group = style.group;
             }
             let key = style.key;
-            items.push(MenuItem::new(item_id(key), style.name.clone()).on(move |this, _, cx| this.apply_cell_style(key, cx)).into());
+            // The name Excel shows in the screen's language (the tables), not the Japanese one the formats crate holds.
+            let shown = crate::shell::i18n::lookup(&format!("xlsx.cell-style.{key}")).map_or_else(|| style.name.clone(), |name| name.to_string());
+            items.push(MenuItem::new(item_id(key), shown).on(move |this, _, cx| this.apply_cell_style(key, cx)).into());
         }
 
         items.push(MenuEntry::Separator);

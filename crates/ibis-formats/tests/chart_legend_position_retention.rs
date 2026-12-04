@@ -47,9 +47,10 @@ fn all_values(xlsx: bool) {
  for child in ["","<c:legendPos/>","<c:legendPos val=\"future\"/>","<f:legendPos xmlns:f=\"urn:foreign\" val=\"tr\"/>","<c:legendPos xmlns:f=\"urn:foreign\" f:val=\"tr\"/>"] {check(xlsx,&format!("<c:legend>{child}</c:legend>"),Some(None));}
  check(xlsx,"",None);check(xlsx,"<f:legend xmlns:f=\"urn:foreign\"><c:legendPos val=\"tr\"/></f:legend>",None);
 }
-#[test] fn pptx_all_positions_overlay_presence_opaque_xml_save_undo() {all_values(false);}
-#[test] fn xlsx_all_positions_overlay_presence_opaque_xml_save_undo() {all_values(true);}
+#[test] fn pptx_all_positions_overlay_presence_opaque_xml_save_undo() { if !fixtures_present() { return; }all_values(false);}
+#[test] fn xlsx_all_positions_overlay_presence_opaque_xml_save_undo() { if !fixtures_present() { return; }all_values(true);}
 #[test] fn changed_source_position_save_is_rejected_without_dropping_it() {
+    if !fixtures_present() { return; }
  for xlsx in [false,true] {let(data,_)=fixture(xlsx,&chart_xml("<c:legend><c:legendPos val=\"tr\"/></c:legend>"));let opened=ibis_formats::open(data).unwrap();assert_eq!(chart(&opened.presentation).legend.as_ref().unwrap().side,Side::Top,"legacy drawing remains unchanged until native calibration");let mut p=opened.presentation.clone();let c=p.slides.iter_mut().flat_map(|s|&mut s.shapes).find_map(|s|match &mut s.kind {ShapeKind::Chart(c)=>Some(c),_=>None}).unwrap();c.legend.as_mut().unwrap().source_position=Some(P::Right);
   // A workbook's chart takes the change (グラフの書式, 2026-10-07); a presentation's still refuses it.
   if xlsx {let saved=opened.source.save(&p,SaveOptions::default()).unwrap();assert_eq!(chart(&ibis_formats::read(&saved).unwrap()).legend.as_ref().unwrap().source_position,Some(P::Right));} else {assert!(opened.source.save(&p,SaveOptions::default()).is_err());}}
@@ -58,6 +59,7 @@ fn all_values(xlsx: bool) {
 #[test]
 #[ignore = "Requires existing native corpus; set IBIS_CHART_CORPUS"]
 fn original_corpus_legend_positions_preserve_all_five_source_values() {
+    if !fixtures_present() { return; }
  let root=std::path::PathBuf::from(std::env::var("IBIS_CHART_CORPUS").unwrap());
  for (file,prefix) in [("pptx-PCHT.pptx","ppt/slides/charts"),("xlsx-XCHT.xlsx","xl/drawings/charts")] {
   let data=std::fs::read(root.join(file)).unwrap();let package=Package::open(data.clone()).unwrap();let mut expected=Vec::new();
@@ -70,4 +72,9 @@ fn original_corpus_legend_positions_preserve_all_five_source_values() {
   let p=ibis_formats::read(&data).unwrap();let mut actual:Vec<_>=p.slides.iter().flat_map(|s|&s.shapes).filter_map(|s|match &s.kind {ShapeKind::Chart(c)=>c.legend.as_ref(),_=>None}).map(|l|format!("{:?}",l.source_position)).collect();actual.sort();expected.sort();assert_eq!(actual,expected);
   for position in [P::Bottom,P::Left,P::Right,P::Top,P::TopRight] {assert!(actual.iter().any(|p|p==&format!("Some({position:?})")));}
  }
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

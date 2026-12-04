@@ -668,6 +668,7 @@ pub(crate) fn read_chart(records: &[&Record<'_>]) -> Option<Chart> {
             if let Source::Lit(values) = source {
                 let points: Vec<(u16, &Cell)> = cached.range((index, k as u16, 0)..=(index, k as u16, u16::MAX)).map(|(&(_, _, row), c)| (row, c)).collect();
                 let count = points.last().map_or(0, |&(row, _)| row as usize + 1);
+                // limit-ok: one for each point of the chart, at most `MAX_CACHE_POINTS`
                 *values = vec![Cell::Empty; count];
                 for (row, c) in points {
                     values[row as usize] = c.clone();
@@ -828,7 +829,12 @@ fn marker_symbol(imk: u16) -> &'static str {
 /// The `c:chartSpace` of a chart; `cells` reads the cells its series name, `default_name` gives the name of
 /// a series with none (its number from 1).
 pub fn chart_xml(chart: &Chart, cells: &dyn Cells, default_name: &dyn Fn(usize) -> String) -> String {
-    let scatter = chart.groups.iter().any(|g| g.kind == Kind::Scatter);
+    // The groups on the secondary axes (a second pair of axes, when there is a first pair too): a scatter among them has axes of its own, two value axes, whatever the primary pair is
+    // (a bar and a scatter in one chart: the bars have a category axis and a value axis, the dots two value axes).
+    let has_pair = chart.group_secondary.iter().any(|s| *s) && chart.group_secondary.iter().any(|s| !s);
+    let is_secondary = |gi: usize| has_pair && chart.group_secondary.get(gi).copied().unwrap_or(false);
+    let scatter = chart.groups.iter().enumerate().any(|(gi, g)| g.kind == Kind::Scatter && !is_secondary(gi));
+    let secondary_scatter = chart.groups.iter().enumerate().any(|(gi, g)| g.kind == Kind::Scatter && is_secondary(gi));
     let pie = chart.groups.iter().all(|g| g.kind == Kind::Pie);
     let mut plot = String::new();
     for (gi, g) in chart.groups.iter().enumerate() {
@@ -948,6 +954,26 @@ pub fn chart_xml(chart: &Chart, cells: &dyn Cells, default_name: &dyn Fn(usize) 
             };
             let strings = |r: &Ref| -> String {
                 match cells.range(r) {
+                    // Categories over several columns and rows are the levels of one axis (`c:multiLvlStrRef`: the first `c:lvl` is the
+                    // innermost, the last column; a label of an outer level stands over the rows up to the next one).
+                    Some((sheet, v)) if r.columns.1 > r.columns.0 && r.rows.1 > r.rows.0 => {
+                        let width = (r.columns.1 - r.columns.0) as usize + 1;
+                        let rows = v.len() / width;
+                        let mut levels = String::new();
+                        for col in (0..width).rev() {
+                            let mut pts = String::new();
+                            for row in 0..rows {
+                                let t = match &v[row * width + col] {
+                                    Cell::Number(n) => ibis_calc::number_to_xml(*n),
+                                    Cell::Text(t) => t.clone(),
+                                    Cell::Empty => continue,
+                                };
+                                pts += &format!("<c:pt idx=\"{row}\"><c:v>{}</c:v></c:pt>", esc(&t));
+                            }
+                            levels += &format!("<c:lvl>{pts}</c:lvl>");
+                        }
+                        format!("<c:multiLvlStrRef><c:f>{}</c:f><c:multiLvlStrCache><c:ptCount val=\"{rows}\"/>{levels}</c:multiLvlStrCache></c:multiLvlStrRef>", esc(&formula_of(&sheet, r)))
+                    }
                     Some((sheet, v)) => format!("<c:strRef><c:f>{}</c:f>{}</c:strRef>", esc(&formula_of(&sheet, r)), str_cache(&v)),
                     None => String::new(),
                 }
@@ -1054,7 +1080,13 @@ pub fn chart_xml(chart: &Chart, cells: &dyn Cells, default_name: &dyn Fn(usize) 
     }
     let title = chart.title.as_ref().map(|t| format!("<c:title>{}</c:title>", rich(t))).unwrap_or_default();
     // The secondary axes: a hidden category axis and a value axis on the other side, crossing at the end.
-    if !pie && !scatter && chart.group_secondary.iter().any(|s| *s) && chart.group_secondary.iter().any(|s| !s) {
+    if !pie && secondary_scatter && has_pair {
+        // The dots' axes (x across, y up), not drawn (the chart's own axes are the bars'): their scales are the second pair's.
+        let major_x = chart.category2.major.map(|m| format!("<c:majorUnit val=\"{}\"/>", ibis_calc::number_to_xml(m))).unwrap_or_default();
+        let major_y = chart.value2.major.map(|m| format!("<c:majorUnit val=\"{}\"/>", ibis_calc::number_to_xml(m))).unwrap_or_default();
+        axes += &format!("<c:valAx><c:axId val=\"333\"/>{}<c:delete val=\"1\"/><c:axPos val=\"t\"/><c:numFmt formatCode=\"General\" sourceLinked=\"1\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"444\"/><c:crosses val=\"max\"/>{major_x}</c:valAx>", axis_scaling(&chart.category2, true));
+        axes += &format!("<c:valAx><c:axId val=\"444\"/>{}<c:delete val=\"1\"/><c:axPos val=\"r\"/><c:numFmt formatCode=\"General\" sourceLinked=\"1\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"333\"/><c:crosses val=\"max\"/>{major_y}</c:valAx>", axis_scaling(&chart.value2, true));
+    } else if !pie && !scatter && has_pair {
         let horizontal = chart.groups.iter().any(|g| g.kind == Kind::Bar && g.horizontal);
         let (cat_pos, val_pos) = if horizontal { ("l", "t") } else { ("b", "r") };
         let code = match chart.value2.format.and_then(|i| cells.format_code(i)) {
@@ -1093,6 +1125,46 @@ pub fn chart_xml(chart: &Chart, cells: &dyn Cells, default_name: &dyn Fn(usize) 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    struct NoCells;
+    impl Cells for NoCells {
+        fn range(&self, _r: &Ref) -> Option<(String, Vec<Cell>)> {
+            None
+        }
+        fn color(&self, _index: usize) -> u32 {
+            0
+        }
+    }
+
+    /// GitHub issue #249: a bar group and a scatter group on the secondary axes in one chart: the bars keep their category axis and value axis, and the dots have two value axes of their own
+    /// (their ids are the ones the scatter chart names), with the scales of the second pair.
+    #[test]
+    fn a_bar_and_a_scatter_have_a_category_axis_and_the_dots_two_value_axes() {
+        let group = |kind, horizontal| Group { kind, horizontal, stacked: false, percent: false, overlap: 0, gap: 40, hole: 0, angle: 0, filled: false };
+        let lit = |v: &[f64]| Source::Lit(v.iter().map(|n| Cell::Number(*n)).collect());
+        let mut chart = Chart::default();
+        chart.groups = vec![group(Kind::Bar, true), group(Kind::Scatter, false)];
+        chart.group_secondary = vec![false, true];
+        chart.series = vec![
+            Series { group: 0, values: lit(&[0.05, 0.1]), categories: Source::Lit(vec![Cell::Text("A".into()), Cell::Text("B".into())]), ..Default::default() },
+            Series { group: 1, values: lit(&[0.25, 0.75]), categories: lit(&[0.07, 0.09]), ..Default::default() },
+        ];
+        chart.category2.max = Some(0.5);
+        chart.value2.max = Some(1.0);
+        let xml = chart_xml(&chart, &NoCells, &|n| format!("S{n}"));
+        assert!(xml.contains("<c:catAx><c:axId val=\"111\"/>"), "the bars' category axis: {xml}");
+        assert!(xml.contains("<c:valAx><c:axId val=\"222\"/>"), "the bars' value axis");
+        assert!(xml.contains("<c:valAx><c:axId val=\"333\"/>") && xml.contains("<c:valAx><c:axId val=\"444\"/>"), "the dots' two value axes");
+        assert!(xml.contains("<c:max val=\"0.5\"/>") && xml.contains("<c:max val=\"1\"/>"), "the second pair's scales");
+        assert_eq!(xml.matches("<c:valAx>").count(), 3);
+        // The same chart with the scatter alone has the old two value axes.
+        let mut alone = Chart::default();
+        alone.groups = vec![group(Kind::Scatter, false)];
+        alone.group_secondary = vec![false];
+        alone.series = vec![Series { group: 0, values: lit(&[0.25]), categories: lit(&[0.07]), ..Default::default() }];
+        let xml = chart_xml(&alone, &NoCells, &|n| format!("S{n}"));
+        assert!(!xml.contains("<c:catAx>") && xml.matches("<c:valAx>").count() == 2);
+    }
 
     #[test]
     fn a_series_data_labels_are_read() {

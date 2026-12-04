@@ -8,7 +8,7 @@ use ibis_doc_model::{
     CellValue, Color, Command, Emu, EmuRect, Fill, LineDash, Paragraph, Run, RunStyle,
     Shadow, Shape, ShapeId, ShapeKind, SheetCommand, Stroke, TextBody, TextStyle, TileAlign,
 };
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::editor::sheet_of;
 use crate::ext::*;
 
@@ -23,13 +23,15 @@ pub(crate) fn sheet_text_style() -> TextStyle {
 }
 
 /// The size of a shape put by a click, and of a text box (EMU): Excel's usual ones for a click are about this.
-pub(crate) const SHEET_SHAPE_SIZE: (i64, i64) = (2_000_000, 1_200_000);
+pub(crate) const SHEET_SHAPE_SIZE: (i64, i64) = (crate::shell::shape_items::CLICK_SHAPE_SIZE, crate::shell::shape_items::CLICK_SHAPE_SIZE);
+/// The length a line or a connector put by a click has (not measured: the size of a shape put by a click is).
+pub(crate) const SHEET_LINE_LENGTH: i64 = 2_000_000;
 pub(crate) const SHEET_TEXT_BOX_SIZE: (i64, i64) = (2_000_000, 1_000_000);
 /// The height an elbow or curved connector put by a click bends in (EMU).
 const SHEET_CONNECTOR_BEND_HEIGHT: i64 = 1_000_000;
 
 #[ibis_office_macros::editor_ext(ShapeEdit)]
-impl SlideEditor {
+impl BaseEditor {
     /// Calculate insertion coordinates (x, y in EMU) on the worksheet.
     /// Prefers the top-left of the currently selected cell, or a default visible offset.
     pub fn sheet_insertion_origin(&self) -> (i64, i64) {
@@ -84,7 +86,7 @@ impl SlideEditor {
                     crate::shell::interaction::line_frame(a, b, event.modifiers.shift && kind == crate::shell::shape_items::LineKind::Straight)
                 } else {
                     let height = if kind == crate::shell::shape_items::LineKind::Straight { 0 } else { SHEET_CONNECTOR_BEND_HEIGHT };
-                    (EmuRect::new(a.x, a.y, SHEET_SHAPE_SIZE.0, height), false, false)
+                    (EmuRect::new(a.x, a.y, SHEET_LINE_LENGTH, height), false, false)
                 };
                 self.insert_sheet_connector_in(frame, flip_h, flip_v, kind, arrow, cx);
             }
@@ -891,20 +893,6 @@ impl SlideEditor {
         self.set_selection(vec![id]);
         cx.notify();
         id
-    }
-
-    /// Insert a line or arrow line on the worksheet.
-    pub(crate) fn insert_sheet_line(&mut self, arrow: bool, cx: &mut Context<Self>) -> ShapeId {
-        use crate::shell::shape_items::{ArrowKind, LineKind};
-        self.insert_sheet_connector(LineKind::Straight, if arrow { ArrowKind::Single } else { ArrowKind::None }, cx)
-    }
-
-    /// Insert a line or connector (straight, elbow or curved) with its arrow heads on the worksheet (挿入 > 図形, K0031).
-    pub(crate) fn insert_sheet_connector(&mut self, kind: crate::shell::shape_items::LineKind, arrow: crate::shell::shape_items::ArrowKind, cx: &mut Context<Self>) -> ShapeId {
-        let (x, y) = self.sheet_insertion_origin();
-        // A straight line has no height; an elbow or a curve needs one to bend in.
-        let height = if kind == crate::shell::shape_items::LineKind::Straight { 0 } else { SHEET_CONNECTOR_BEND_HEIGHT };
-        self.insert_sheet_connector_in(EmuRect::new(x, y, SHEET_SHAPE_SIZE.0, height), false, false, kind, arrow, cx)
     }
 
     /// Insert a line or connector on the worksheet in `frame` (`flip_h`, `flip_v`: it runs up or to the left).
@@ -2039,7 +2027,7 @@ pub(crate) fn parse_shape_formula(raw: &str) -> Option<(Option<String>, u32, u32
 }
 
 #[ibis_office_macros::editor_ext(ShapeEdit2)]
-impl SlideEditor {
+impl BaseEditor {
     /// Insert a screenshot onto the worksheet (prefers clipboard, falls back to window snapshot).
     pub(crate) fn insert_sheet_screenshot(&mut self, cx: &mut Context<Self>) -> Option<ShapeId> {
         if let Some(id) = self.insert_sheet_screenshot_from_clipboard(cx) {

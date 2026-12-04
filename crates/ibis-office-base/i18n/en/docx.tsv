@@ -139,6 +139,7 @@ docx.cell.split-grid	Split Cells by Grid Column
 docx.table.repeat-header	Repeat Header Rows
 docx.table.cant-split	Don't Allow Row to Break Across Pages
 docx.table.size	Column Width and Row Height…
+docx.table.gridlines	View Table Gridlines
 docx.heading-numbers	Number Headings (1 / 1.1 / 1.1.1)
 docx.page.direction.horizontal	Horizontal
 docx.page.direction.vertical	Vertical
@@ -524,7 +525,7 @@ docx.cell.unmerge-below	Unmerge Vertically
 docx.toolbar.distribute-columns-evenly	Distribute Columns Evenly
 docx.help-panels.enter-whole-number-1-more	Enter a whole number of 1 or more for the starting page number.
 docx.chrome.text-direction	Text Direction
-docx.help-panels.blank-continue	(blank: continue)
+docx.help-panels.blank-continue	blank = continue
 docx.table.select-cell	Select Cell
 docx.table.select-row	Select Row
 docx.table.select-table	Select Table
@@ -2135,17 +2136,6 @@ docx.read-aloud.voice.kyoko	Kyoko (Japanese, Female)
 docx.read-aloud.voice.otoya	Otoya (Japanese, Male)
 docx.read-aloud.voice.samantha	Samantha (English, Female)
 docx.read-aloud.voice.alex	Alex (English, Male)
-docx.customize-toolbar	Customize Toolbar & Quick Access…
-docx.customize.title	Customize Toolbar & Quick Access
-docx.customize.ribbon-groups	Toolbar (Ribbon) Groups
-docx.customize.qat-commands	Quick Access Toolbar Commands
-docx.customize.reset	Reset All Customizations
-docx.customize.group.styles	Styles
-docx.customize.group.font	Font & Formatting
-docx.customize.group.color	Font Color & Highlight
-docx.customize.group.insert	Insert (Link, Picture, Equation)
-docx.customize.group.paragraph	Paragraph, Lists & Indent
-docx.customize.group.review	Editing & Review Mode
 docx.quick-parts.gallery.quick-parts	Quick Parts
 docx.quick-parts.gallery.auto-text	AutoText
 docx.quick-parts.gallery.custom	Custom
@@ -2418,3 +2408,10 @@ docx.style-panel.theme-body-latin	+Body
 docx.style-panel.theme-heading-latin	+Headings
 docx.style-panel.theme-body-east-asian	+Body Asian
 docx.style-panel.theme-heading-east-asian	+Headings Asian
+docx.odt-unkept.headers	headers and footers
+docx.odt-unkept.notes	footnotes and endnotes
+docx.odt-unkept.comments	comments
+docx.odt-unkept.shapes	shapes and text boxes
+docx.odt-unkept.layout	page setup, paragraph indents and spacing, numbering, table borders and widths
+docx.odt-unkept.controls	form and content controls (check boxes, drop-down lists, ...; what they show stays as text)
+docx.odt-unkept.table-styles	table styles (the formatting of heading rows and bands; the tables keep their look)

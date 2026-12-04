@@ -16,7 +16,7 @@ use gpui_kit::*;
 use crate::palette::rgb;
 
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::i18n::text;
 use crate::icons::Material;
 
@@ -46,7 +46,8 @@ impl Default for AutoRecoverConfig {
 
 /// The default directory for AutoRecover files.
 pub(crate) fn default_autorecover_dir() -> PathBuf {
-    let base = crate::app_data::base();
+    // On this machine, not in the roaming profile (K0126): the unsaved work of a document is big and of this PC.
+    let base = crate::app_data::local_base();
     let dir = base.unwrap_or_else(|| PathBuf::from(".")).join("ibisOffice").join("AutoRecover");
     let _ = std::fs::create_dir_all(&dir);
     dir
@@ -103,6 +104,14 @@ pub fn save_autorecover_config(config: &AutoRecoverConfig) {
         loc_str
     );
     let _ = std::fs::write(path, text);
+}
+
+/// For the scenarios: the AutoRecover settings are the defaults (the file is taken away), so that what one scenario saved (a press of the save page's check box turned them off) is not the next one's start.
+#[cfg(feature = "scenarios")]
+pub fn reset_config_for_scenarios() {
+    if let Some(path) = config_store_path() {
+        let _ = std::fs::remove_file(path);
+    }
 }
 
 /// Get effective directory for AutoRecover files.
@@ -184,7 +193,7 @@ pub struct RecoverUnsavedPanel {
 /// How often (ms) the timer looks whether a snapshot is due.
 const TICK_MS: u64 = 30_000;
 
-impl SlideEditor {
+impl BaseEditor {
     /// The extension of the snapshot of the open file.
     fn autorecover_extension(&self) -> &'static str {
         self.format_info().extension
@@ -199,6 +208,7 @@ impl SlideEditor {
         let _ = std::fs::create_dir_all(&dir);
         let id = self.file_id;
         let target = dir.join(format!("{stem}_autorecover_{id}.{}", self.autorecover_extension()));
+        // save-entry-ok: the automatic recovery copy (no name the user chose, and it is not the file)
         self.copy_to(&target)?;
         self.active_autorecover_file = Some(target.clone());
         self.last_autorecover_ms = crate::clock::unix_millis();
@@ -209,16 +219,38 @@ impl SlideEditor {
     /// wrote one.
     #[cfg(not(target_family = "wasm"))]
     pub fn autorecover_tick(&mut self, now_ms: u64) -> bool {
+        self.autorecover_tick_result(now_ms).is_ok_and(|wrote| wrote)
+    }
+
+    /// `autorecover_tick`, with the reason when the snapshot could not be written. The next try is a whole interval later (the failure is not tried, and told, again at
+    /// every look of the timer).
+    #[cfg(not(target_family = "wasm"))]
+    pub fn autorecover_tick_result(&mut self, now_ms: u64) -> Result<bool, String> {
         let config = load_autorecover_config();
         let doc_freq = crate::format::with_format!(self, autorecover_minutes(self));
         if !config.enabled || self.autorecover_off || doc_freq == Some(0) || !self.has_document || self.is_recovered || !self.document.can_undo() {
-            return false;
+            return Ok(false);
         }
         let interval_minutes = doc_freq.filter(|&f| f > 0).unwrap_or(config.interval_minutes);
         if now_ms.saturating_sub(self.last_autorecover_ms) < u64::from(interval_minutes) * 60_000 {
-            return false;
+            return Ok(false);
         }
-        self.write_autorecover_snapshot().is_ok()
+        match self.write_autorecover_snapshot() {
+            Ok(_) => Ok(true),
+            Err(error) => {
+                self.last_autorecover_ms = now_ms;
+                Err(error)
+            }
+        }
+    }
+
+    /// What the timer does at each look: a snapshot when one is due, and a failure to write it told like any failed save (the file is not in the AutoRecover folder: a crash would
+    /// lose the edits).
+    #[cfg(not(target_family = "wasm"))]
+    pub fn autorecover_tick_told(&mut self, now_ms: u64, cx: &mut Context<Self>) {
+        if let Err(error) = self.autorecover_tick_result(now_ms) {
+            self.tell_save_failure(&error, cx);
+        }
     }
 
     /// Start the timer of this window (once): every half minute it looks whether a snapshot is due.
@@ -232,7 +264,8 @@ impl SlideEditor {
         cx.spawn_in(window, async move |this, cx| {
             loop {
                 cx.background_executor().timer(std::time::Duration::from_millis(TICK_MS)).await;
-                if this.update(cx, |this, _| this.autorecover_tick(crate::clock::unix_millis())).is_err() {
+                // A snapshot that could not be written is told like any failed save (the file is not in the AutoRecover folder: a crash would lose the edits).
+                if this.update(cx, |this, cx| this.autorecover_tick_told(crate::clock::unix_millis(), cx)).is_err() {
                     break;
                 }
             }
@@ -367,19 +400,19 @@ impl SlideEditor {
         let (enabled, keep, disable, message) = (panel.enabled, panel.keep_last_unsaved, panel.disable_for_this_file, panel.message.clone());
         let (interval_input, location_input) = (panel.interval_input.clone(), panel.location_input.clone());
         let check = |id: &'static str, on: bool, label: &'static str, set: fn(&mut AutoRecoverSettingsPanel)| {
-            crate::chrome::checkbox_button(id,text(label),on,false,cx.listener(move |this, _, _, cx| {
+            crate::chrome::checkbox_row("", [crate::chrome::checkbox_button(id,text(label),on,false,cx.listener(move |this, _, _, cx| {
                 if let Some(p) = this.autorecover_settings.as_mut() {
                     set(p);
                 }
                 cx.notify();
-            }))
+            }))])
         };
         let note = |label: &'static str| div().text_sm().text_color(cx.theme().muted_foreground).child(text(label));
         let body = v_flex()
             .gap(px(10.))
             .p(px(12.))
             .p_0().child(check("autorecover-enabled", enabled, "shell.autorecover.enable", |p| p.enabled = !p.enabled))
-            .child(v_flex().gap(px(4.)).child(note("shell.autorecover.minutes")).child(crate::chrome::text_field(&interval_input).unit(text("field.minutes"),px(28.)).spinner("autorecover-interval", crate::chrome::SpinnerSpec::new(1.0).range(1.0, 120.0).integer_only(), cx, |_, _, _, _| {})))
+            .child(v_flex().gap(px(4.)).child(note("shell.autorecover.minutes")).child(crate::chrome::text_field(&interval_input).unit(text("field.minutes"),px(28.)).spinner("autorecover-interval", crate::chrome::SpinnerSpec::new(1.0, 3).range(1.0, 120.0).integer_only(), cx, |_, _, _, _| {})))
             .child(check("autorecover-keep", keep, "shell.autorecover.keep", |p| p.keep_last_unsaved = !p.keep_last_unsaved))
             .child(
                 v_flex()
@@ -454,7 +487,7 @@ impl SlideEditor {
             }
             Err(err) => {
                 if let Some(p) = self.recover_unsaved.as_mut() {
-                    p.message = format!("{}: {err}", text("shell.autorecover.open-failed"));
+                    p.message = format!("{}: {}", text("shell.autorecover.open-failed"), crate::read_file::readable(&err));
                 }
                 cx.notify();
             }

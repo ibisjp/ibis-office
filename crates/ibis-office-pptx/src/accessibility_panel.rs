@@ -12,7 +12,7 @@ use gpui_kit::*;
 use ibis_doc_model::{ShapeId, ShapeKind, SlideId};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -449,7 +449,7 @@ pub(crate) struct AccessibilityPanel {
 }
 
 #[ibis_office_macros::editor_ext(AccessibilityPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// アクセシビリティ チェック パネルを開く
     pub fn open_pptx_accessibility_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let report = check_accessibility(self.presentation());
@@ -508,10 +508,10 @@ impl SlideEditor {
         self.selection = issue.shape_id;
         if let Some(shape_id) = issue.shape_id {
             if self.pptx().is_some() {
-                self.shape_edit.selection = vec![shape_id];
+                self.set_selection(vec![shape_id]);
             }
         } else if self.pptx().is_some() {
-            self.shape_edit.selection.clear();
+            self.set_selection(Vec::new());
         }
 
         if let Some(p) = self.pptx_mut().and_then(|s| s.accessibility_panel.as_mut()) {
@@ -526,7 +526,7 @@ impl SlideEditor {
         self.jump_to_pptx_accessibility_issue(issue_idx, cx);
         let slide = self.current_slide;
         if let Some(shape) = self.selection {
-            self.run(vec![ibis_doc_model::Command::SetShapeDecorative { slide, shape, decorative: true }], cx);
+            crate::document_values::SHAPE_DECORATIVE.set(self, &(slide, shape), true, cx);
             self.recheck_pptx_accessibility(cx);
         }
     }
@@ -618,7 +618,7 @@ impl SlideEditor {
                             if let Some(sid) = sh_id {
                                 e.selection = Some(sid);
                                 if e.pptx().is_some() {
-                                    e.shape_edit.selection = vec![sid];
+                                    e.set_selection(vec![sid]);
                                 }
                                 e.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), "ja-JP", &crate::shell::i18n::text("_pptx.caption-template"), cx);
                             }
@@ -808,7 +808,7 @@ impl SlideEditor {
                                                 if let Some(sid) = sh_id {
                                                     this.selection = Some(sid);
                                                     if this.pptx().is_some() {
-                                                        this.shape_edit.selection = vec![sid];
+                                                        this.set_selection(vec![sid]);
                                                     }
                                                     this.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), "ja-JP", &crate::shell::i18n::text("_pptx.caption-template"), cx);
                                                 }

@@ -11,7 +11,7 @@ use gpui_kit::*;
 use ibis_doc_model::{CellRange, Command, SheetCommand, SheetPrint};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The paper sizes offered: name, width and height (EMU).
@@ -46,8 +46,8 @@ pub enum PrintWhat {
     Selection,
 }
 
-#[ibis_office_macros::editor_ext(Print)]
-impl SlideEditor {
+#[ibis_office_macros::editor_ext(PrintExt)]
+impl BaseEditor {
     /// 現在の印刷対象（作業中のシート / ブック全体 / 選択した部分）
     pub fn print_what(&self) -> PrintWhat {
         self.wb().print_what
@@ -265,6 +265,12 @@ impl SlideEditor {
         }
     }
 
+    /// The page setup is a child of the print dialog (K0134 P-01): the print dialog stays behind it and is the open dialog again when the page setup is done.
+    pub fn open_page_setup_from_print(&mut self, cx: &mut Context<Self>) {
+        self.open_child_dialog(|_| {});
+        self.open_page_setup(cx);
+    }
+
     pub fn close_xlsx_print_panel(&mut self, cx: &mut Context<Self>) {
         if let Some(s) = self.sheet_state_mut() {
             s.print_panel = false;
@@ -278,7 +284,7 @@ impl SlideEditor {
         }
         let print = self.current_print()?;
         let what = self.print_what();
-        let radio = |id: &'static str, label: &'static str, on: bool, f: Box<dyn Fn(&mut SlideEditor, &mut Context<SlideEditor>)>| -> AnyElement {
+        let radio = |id: &'static str, label: &'static str, on: bool, f: Box<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>| {
             crate::shell::chrome::radio_button(id, on, false, crate::shell::i18n::text(label), cx.listener(move |this, _, _, cx| f(this, cx))).into_any_element()
         };
         let section = |label: &'static str| div().text_sm().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text(label));
@@ -286,25 +292,25 @@ impl SlideEditor {
         let body = v_flex()
             .gap_3()
             .child(section("xlsx.print-what"))
-            .child(v_flex().gap_1()
-                .child(radio("xlsx-print-what-sheet", "xlsx.print-what.active-sheet", what == PrintWhat::ActiveSheet, Box::new(|this, cx| this.set_print_what(PrintWhat::ActiveSheet, cx))))
-                .child(radio("xlsx-print-what-book", "xlsx.print-what.entire-workbook", what == PrintWhat::EntireWorkbook, Box::new(|this, cx| this.set_print_what(PrintWhat::EntireWorkbook, cx))))
-                .child(radio("xlsx-print-what-selection", "xlsx.print-what.selection", what == PrintWhat::Selection, Box::new(|this, cx| this.set_print_what(PrintWhat::Selection, cx)))))
+            .child(crate::shell::chrome::radio_group_row("", [
+                radio("xlsx-print-what-sheet", "xlsx.print-what.active-sheet", what == PrintWhat::ActiveSheet, Box::new(|this, cx| this.set_print_what(PrintWhat::ActiveSheet, cx))),
+                radio("xlsx-print-what-book", "xlsx.print-what.entire-workbook", what == PrintWhat::EntireWorkbook, Box::new(|this, cx| this.set_print_what(PrintWhat::EntireWorkbook, cx))),
+                radio("xlsx-print-what-selection", "xlsx.print-what.selection", what == PrintWhat::Selection, Box::new(|this, cx| this.set_print_what(PrintWhat::Selection, cx))),
+            ]))
             .child(section("_xlsx.orientation"))
-            .child(h_flex().gap_1()
-                .child(radio("xlsx-print-portrait", "_xlsx.portrait", !print.landscape, Box::new(|this, cx| this.set_print(|p| p.landscape = false, None, cx))))
-                .child(radio("xlsx-print-landscape", "_xlsx.landscape", print.landscape, Box::new(|this, cx| this.set_print(|p| p.landscape = true, None, cx)))))
+            .child(crate::shell::chrome::radio_group_row("", [
+                radio("xlsx-print-portrait", "_xlsx.portrait", !print.landscape, Box::new(|this, cx| this.set_print(|p| p.landscape = false, None, cx))),
+                radio("xlsx-print-landscape", "_xlsx.landscape", print.landscape, Box::new(|this, cx| this.set_print(|p| p.landscape = true, None, cx))),
+            ]))
             .child(section("_shell.paper-size"))
-            .child(h_flex().flex_wrap().gap_1().children(papers))
+            .child(crate::shell::chrome::radio_group_row("", papers))
             .child(section("_xlsx.scale"))
-            .child(h_flex().flex_wrap().gap_1()
-                .child(radio("xlsx-print-scale-100", "xlsx.print-panel.scale-100", print.fit_to.is_none() && print.scale == 100, Box::new(|this, cx| this.set_print_scale_percent(100, cx))))
-                .child(radio("xlsx-print-fit-one", "_xlsx.fit-to-1-page", print.fit_to == Some((1, 1)), Box::new(|this, cx| this.set_print(|p| p.fit_to = Some((1, 1)), None, cx))))
-                .child(radio("xlsx-print-fit-width", "xlsx.scale-width-1", print.fit_to.map(|(w, _)| w) == Some(1) && print.fit_to != Some((1, 1)), Box::new(|this, cx| this.set_print_fit_width(1, cx)))))
-            .child(crate::shell::chrome::action_button("xlsx-print-page-setup").label(crate::shell::i18n::text("xlsx.page-setup")).on_click(cx.listener(|this, _, _, cx| {
-                this.close_xlsx_print_panel(cx);
-                this.open_page_setup(cx);
-            })));
+            .child(crate::shell::chrome::radio_group_row("", [
+                radio("xlsx-print-scale-100", "xlsx.print-panel.scale-100", print.fit_to.is_none() && print.scale == 100, Box::new(|this, cx| this.set_print_scale_percent(100, cx))),
+                radio("xlsx-print-fit-one", "_xlsx.fit-to-1-page", print.fit_to == Some((1, 1)), Box::new(|this, cx| this.set_print(|p| p.fit_to = Some((1, 1)), None, cx))),
+                radio("xlsx-print-fit-width", "xlsx.scale-width-1", print.fit_to.map(|(w, _)| w) == Some(1) && print.fit_to != Some((1, 1)), Box::new(|this, cx| this.set_print_fit_width(1, cx))),
+            ]))
+            .child(crate::shell::chrome::action_button("xlsx-print-page-setup").label(crate::shell::i18n::text("xlsx.page-setup")).on_click(cx.listener(|this, _, _, cx| this.open_page_setup_from_print(cx))));
         // Printing makes a PDF; where there is no print dialog of the system to give it to, the PDF app prints it.
         #[cfg(not(target_os = "macos"))]
         let body = body.child(div().text_sm().text_color(rgb(0x5f6368)).child(crate::shell::i18n::text("xlsx.print-panel.note")));
@@ -337,7 +343,7 @@ impl SlideEditor {
         }
         let print = self.current_print()?;
         let area = self.current_sheet().and_then(|(_, s)| s.print_area);
-        type Change = Box<dyn Fn(&mut SlideEditor, &mut Context<SlideEditor>)>;
+        type Change = Box<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>;
         let seg = |id: SharedString, label: SharedString, on: bool, f: Change| SegmentItem::label(id, label, on).on_click(cx.listener(move |e, _, _, cx| f(e, cx)));
         let segments = |items: Vec<SegmentItem>| SegmentControlRow::new(Mode::Intrinsic).children(items);
         let check = |id: &'static str, label: &'static str, on: bool, f: Change| checkbox_button(id, text(label), on, false, cx.listener(move |e, _, _, cx| f(e, cx)));
@@ -360,7 +366,7 @@ impl SlideEditor {
                 })
                 .collect(),
         );
-        let centre = h_flex().gap_4().child(check("center-horizontal", "fix.print.horizontal", print.centered.0, Box::new(|e, cx| e.set_print(|p| p.centered.0 = !p.centered.0, None, cx)))).child(check("center-vertical", "fix.print.vertical", print.centered.1, Box::new(|e, cx| e.set_print(|p| p.centered.1 = !p.centered.1, None, cx))));
+        let centre = crate::shell::chrome::inline_row("", [check("center-horizontal", "fix.print.horizontal", print.centered.0, Box::new(|e, cx| e.set_print(|p| p.centered.0 = !p.centered.0, None, cx))), check("center-vertical", "fix.print.vertical", print.centered.1, Box::new(|e, cx| e.set_print(|p| p.centered.1 = !p.centered.1, None, cx)))]);
         let scale_pct = |pct: u32| seg(format!("scale-{pct}").into(), format!("{pct}%").into(), print.fit_to.is_none() && print.scale == pct, Box::new(move |e, cx| e.set_print_scale_percent(pct, cx)));
         let scale = segments(vec![
             scale_pct(100),
@@ -415,12 +421,13 @@ impl SlideEditor {
             .child(div().text_size(px(crate::shell::chrome::label_form::LABEL_SIZE)).child(text("_xlsx.header-options")))
             .child(
                 v_flex()
-                    .gap_1()
                     .pl(px(INDENT))
-                    .child(toggle("hf-diff-first", "xlsx.hf.diff-first", hf.different_first, |h| h.different_first = !h.different_first))
-                    .child(toggle("hf-diff-odd-even", "xlsx.hf.diff-odd-even", hf.different_odd_even, |h| h.different_odd_even = !h.different_odd_even))
-                    .child(toggle("hf-scale-doc", "xlsx.hf.scale-with-doc", hf.scale_with_doc, |h| h.scale_with_doc = !h.scale_with_doc))
-                    .child(toggle("hf-align-margins", "xlsx.hf.align-margins", hf.align_with_margins, |h| h.align_with_margins = !h.align_with_margins)),
+                    .child(crate::shell::chrome::checkbox_row("", [
+                        toggle("hf-diff-first", "xlsx.hf.diff-first", hf.different_first, |h| h.different_first = !h.different_first),
+                        toggle("hf-diff-odd-even", "xlsx.hf.diff-odd-even", hf.different_odd_even, |h| h.different_odd_even = !h.different_odd_even),
+                        toggle("hf-scale-doc", "xlsx.hf.scale-with-doc", hf.scale_with_doc, |h| h.scale_with_doc = !h.scale_with_doc),
+                        toggle("hf-align-margins", "xlsx.hf.align-margins", hf.align_with_margins, |h| h.align_with_margins = !h.align_with_margins),
+                    ])),
             );
 
         let rows_buttons = h_flex().gap_2().child(command("titles-set", "_xlsx.use-selected-rows", Box::new(|e, cx| {
@@ -442,14 +449,12 @@ impl SlideEditor {
             }
             None => text("fix.print.columns-repeat-left-none"),
         });
-        let print_options = h_flex()
-            .flex_wrap()
-            .gap_x_4()
-            .gap_y_1()
-            .child(check("print-grid-lines", "xlsx.print.gridlines", print.grid_lines, Box::new(|e, cx| e.set_print(|p| p.grid_lines = !p.grid_lines, None, cx))))
-            .child(check("print-headings", "xlsx.print.headings", print.headings, Box::new(|e, cx| e.set_print(|p| p.headings = !p.headings, None, cx))))
-            .child(check("print-black-white", "xlsx.print.black-white", print.black_and_white, Box::new(|e, cx| e.set_print(|p| p.black_and_white = !p.black_and_white, None, cx))))
-            .child(check("print-draft", "xlsx.print.draft", print.draft, Box::new(|e, cx| e.set_print(|p| p.draft = !p.draft, None, cx))));
+        let print_options = crate::shell::chrome::inline_row("", [
+            check("print-grid-lines", "xlsx.print.gridlines", print.grid_lines, Box::new(|e, cx| e.set_print(|p| p.grid_lines = !p.grid_lines, None, cx))),
+            check("print-headings", "xlsx.print.headings", print.headings, Box::new(|e, cx| e.set_print(|p| p.headings = !p.headings, None, cx))),
+            check("print-black-white", "xlsx.print.black-white", print.black_and_white, Box::new(|e, cx| e.set_print(|p| p.black_and_white = !p.black_and_white, None, cx))),
+            check("print-draft", "xlsx.print.draft", print.draft, Box::new(|e, cx| e.set_print(|p| p.draft = !p.draft, None, cx))),
+        ]);
 
         let body = label_form("page-setup")
             .row(text("_xlsx.orientation"), orientation)

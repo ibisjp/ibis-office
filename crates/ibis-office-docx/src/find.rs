@@ -16,7 +16,6 @@
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::component::button::{ButtonVariants as _};
-use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 use crate::shell::palette::rgb;
@@ -24,7 +23,7 @@ use ibis_doc_model::flow_command::{self, ParaChange, RunChange};
 use ibis_doc_model::{Block, FlowAlign, FlowCommand, FlowDocument, FlowPos, InsertFormat, Rgb};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// Key context of the find panel (the keys work with its fields focused).
@@ -226,13 +225,11 @@ pub(crate) fn resolve_style_id(doc: &FlowDocument, name_or_id: &str) -> String {
 
 /// The panel's fields and what the last search found.
 pub struct FindState {
-    pub query: Entity<InputState>,
-    pub(crate) replacement: Entity<InputState>,
+    /// The fields and their keys, the one part of the three screens (`find_fields.rs`): `query`, `replacement` and `replace_mode` are read and set through it.
+    pub fields: crate::shell::find_fields::FindFields,
     pub matches: Vec<(FlowPos, FlowPos)>,
     /// The match shown (selected).
     pub current: Option<usize>,
-    pub(crate) case_sensitive: bool,
-    pub whole_words: bool,
     pub(crate) wildcards: bool,
     pub(crate) direction: SearchDirection,
     pub(crate) scope: SearchScope,
@@ -241,13 +238,36 @@ pub struct FindState {
     pub(crate) find_format: FindFormatting,
     pub(crate) replace_format: ReplaceFormatting,
     pub(crate) format_section_open: bool,
-    pub replace_mode: bool,
-    _subscription: Subscription,
 }
+
+impl std::ops::Deref for FindState {
+    type Target = crate::shell::find_fields::FindFields;
+    fn deref(&self) -> &Self::Target {
+        &self.fields
+    }
+}
+
+impl std::ops::DerefMut for FindState {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.fields
+    }
+}
+
+/// What the document screen does with the keys of the find fields: the text is found as it is typed, Enter and Shift+Enter walk the matches (Up searches the other way round).
+const FIND_HOOKS: crate::shell::find_fields::FindHooks = crate::shell::find_fields::FindHooks {
+    changed: |this, text, _, _, cx| {
+        this.find_text(text, cx);
+    },
+    step: |this, previous, _, cx| {
+        let forward = this.doc_state().and_then(|s| s.find.as_ref()).map_or(true, |f| f.direction != SearchDirection::Up);
+        this.find_next(forward != previous, cx);
+    },
+};
 
 /// The paragraphs searched, in order: the body (with its tables), the
 /// section-owned/default/first/even headers and footers, notes, and comments.
 pub(super) fn paragraphs(view: &crate::flow_layout::MarkupView, doc: &FlowDocument, scope: SearchScope) -> Vec<(u32, Vec<(usize, char)>)> {
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn walk(view: &crate::flow_layout::MarkupView, blocks: &[Block], out: &mut Vec<(u32, Vec<(usize, char)>)>) {
         for b in blocks {
             match b {
@@ -364,6 +384,7 @@ pub fn special_characters(text: &str) -> String {
 /// The paragraph after paragraph `id` in the same list of blocks (the
 /// body, a cell, a header, a note), if the next block is one.
 fn next_in_list(doc: &FlowDocument, id: u32) -> Option<u32> {
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn walk(blocks: &[Block], id: u32) -> Option<Option<u32>> {
         for (i, b) in blocks.iter().enumerate() {
             match b {
@@ -524,7 +545,15 @@ pub(crate) fn find_all_with_options(
                         first.checked_sub(1).and_then(|j| text.get(j)).is_none_or(|(_, c)| !word_char(*c)) &&
                             text.get(last).is_none_or(|(_, c)| !word_char(*c))
                     };
-                    if begins_character && ends_character && complete_word && lower[i..end].iter().map(|(_, c)| *c).eq(needle.iter().copied()) {
+                    // A match begins and ends between two clusters (Word 365, K0121 C01: the base of an IVS, of a mark, of a skin tone, a member of a family are not found by themselves;
+                    // the regional indicators of a flag are no cluster to its Find, `joins_previous` knows no flags).
+                    let boundary = |at: usize| {
+                        at == 0 || at >= text.len() || !crate::render::rich_text::joins_previous(Some(text[at - 1].1), text[at].1)
+                    };
+                    let first_char = text.partition_point(|(o, _)| *o < lower[i].0);
+                    let after_char = text.partition_point(|(o, _)| *o <= lower[end - 1].0);
+                    let on_clusters = boundary(first_char) && boundary(after_char);
+                    if begins_character && ends_character && on_clusters && complete_word && lower[i..end].iter().map(|(_, c)| *c).eq(needle.iter().copied()) {
                         out.push((FlowPos::new(id, lower[i].0), FlowPos::new(id, lower[end - 1].0 + 1)));
                         i = end;
                     } else {
@@ -623,14 +652,14 @@ fn matched_text(view: &crate::flow_layout::MarkupView, doc: &FlowDocument, a: Fl
 }
 
 #[ibis_office_macros::editor_ext(Find)]
-impl SlideEditor {
+impl BaseEditor {
     /// Search for `query`: the matches, the first one after the caret shown.
     pub(crate) fn find_text(&mut self, query: &str, cx: &mut Context<Self>) -> usize {
         let Some(doc) = self.flow().cloned() else { return 0 };
         let (case_sensitive, whole_words, wildcards, direction, scope, mut selection_range, find_format) = self
             .doc_state()
             .and_then(|s| s.find.as_ref())
-            .map(|s| (s.case_sensitive, s.whole_words, s.wildcards, s.direction, s.scope, s.selection_range, s.find_format.clone()))
+            .map(|s| (s.match_case, s.whole_word, s.wildcards, s.direction, s.scope, s.selection_range, s.find_format.clone()))
             .unwrap_or((false, false, false, SearchDirection::All, SearchScope::All, None, FindFormatting::default()));
         if scope == SearchScope::Selection && selection_range.is_none() {
             if let Some(sel) = self.ordered_selection().filter(|(a, b)| a != b) {
@@ -698,7 +727,7 @@ impl SlideEditor {
 
     pub(crate) fn set_find_case_sensitive(&mut self, checked: bool, cx: &mut Context<Self>) {
         let Some(state) = self.doc_state_mut().and_then(|s| s.find.as_mut()) else { return };
-        state.case_sensitive = checked;
+        state.match_case = checked;
         let query = state.query.read(cx).value().to_string();
         self.find_text(&query, cx);
         cx.notify();
@@ -706,7 +735,7 @@ impl SlideEditor {
 
     pub(crate) fn set_find_whole_words(&mut self, checked: bool, cx: &mut Context<Self>) {
         let Some(state) = self.doc_state_mut().and_then(|s| s.find.as_mut()) else { return };
-        state.whole_words = checked;
+        state.whole_word = checked;
         let query = state.query.read(cx).value().to_string();
         self.find_text(&query, cx);
         cx.notify();
@@ -910,8 +939,8 @@ impl SlideEditor {
             }
         };
         let wildcards = state.wildcards;
-        let case_sensitive = state.case_sensitive;
-        let whole_words = state.whole_words;
+        let case_sensitive = state.match_case;
+        let whole_words = state.whole_word;
         let scope = state.scope;
         let selection_range = state.selection_range;
         let find_format = state.find_format.clone();
@@ -963,12 +992,13 @@ impl SlideEditor {
 
     /// Replace every match of `query` with `text`, as one step of undo; the
     /// number replaced.
+    // limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
     pub fn replace_all(&mut self, query: &str, text: &str, cx: &mut Context<Self>) -> usize {
         let Some(doc) = self.flow().cloned() else { return 0 };
         let (wildcards, case_sensitive, whole_words, scope, selection_range, find_format, replace_format) = self
             .doc_state()
             .and_then(|s| s.find.as_ref())
-            .map(|s| (s.wildcards, s.case_sensitive, s.whole_words, s.scope, s.selection_range, s.find_format.clone(), s.replace_format.clone()))
+            .map(|s| (s.wildcards, s.match_case, s.whole_word, s.scope, s.selection_range, s.find_format.clone(), s.replace_format.clone()))
             .unwrap_or((false, false, false, SearchScope::All, None, FindFormatting::default(), ReplaceFormatting::default()));
         let matches = find_all_with_options(&self.resources.markup_view, &doc, query, case_sensitive, whole_words, wildcards, scope, selection_range, Some(&find_format));
         if matches.is_empty() { return 0; }
@@ -1190,31 +1220,14 @@ impl SlideEditor {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let prefill = Some(self.selected_text()).filter(|t| selection_to_query && !t.is_empty() && !t.contains('\n'));
         if self.doc_state().is_some_and(|s| s.find.is_none()) {
-            let query = cx.new(|cx| InputState::new(window, cx).placeholder(crate::shell::i18n::text("_shell.find-what")));
-            let replacement = cx.new(|cx| InputState::new(window, cx).placeholder(crate::shell::i18n::text("_shell.replace-with")));
-            let subscription = cx.subscribe_in(&query, window, |this, input, event: &InputEvent, _, cx| match event {
-                InputEvent::Change => {
-                    let q = input.read(cx).value().to_string();
-                    this.last_find_query = q.clone();
-                    this.find_text(&q, cx);
-                }
-                // Enter is the Next button, Shift+Enter the Previous one (Up searches the other way round).
-                InputEvent::PressEnter { shift, .. } => {
-                    let forward = this.doc_state().and_then(|s| s.find.as_ref()).map_or(true, |f| f.direction != SearchDirection::Up);
-                    this.find_next(forward != *shift, cx);
-                }
-                _ => {}
-            });
+            let fields = crate::shell::find_fields::FindFields::new("_shell.find-what", "_shell.replace-with", FIND_HOOKS, window, cx);
             let initial_selection = self.ordered_selection().filter(|(a, b)| a != b);
             if let Some(state) = self.doc_state_mut() {
                 state.link = None;
                 state.find = Some(FindState {
-                    query,
-                    replacement,
+                    fields,
                     matches: Vec::new(),
                     current: None,
-                    case_sensitive: false,
-                    whole_words: false,
                     wildcards: false,
                     direction: SearchDirection::All,
                     scope: SearchScope::All,
@@ -1223,8 +1236,6 @@ impl SlideEditor {
                     find_format: FindFormatting::default(),
                     replace_format: ReplaceFormatting::default(),
                     format_section_open: false,
-                    replace_mode: false,
-                    _subscription: subscription,
                 });
             }
         } else if let Some(sel) = self.ordered_selection().filter(|(a, b)| a != b) {
@@ -1265,8 +1276,8 @@ impl SlideEditor {
     fn render_find_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         let state = self.doc_state()?.find.as_ref()?;
         let (query, replacement) = (state.query.clone(), state.replacement.clone());
-        let case_sensitive = state.case_sensitive;
-        let whole_words = state.whole_words;
+        let case_sensitive = state.match_case;
+        let whole_words = state.whole_word;
         let wildcards = state.wildcards;
         let direction = state.direction;
         let scope = state.scope;
@@ -1341,20 +1352,18 @@ impl SlideEditor {
         }
 
         let common_options=v_flex().gap_1()
-            .child(crate::shell::chrome::checkbox_button("find-case-sensitive",crate::shell::i18n::text("_shell.match-case"),case_sensitive,false,cx.listener(move |e,_,_,cx|e.set_find_case_sensitive(!case_sensitive,cx))))
-            .child(crate::shell::chrome::checkbox_button("find-whole-words",crate::shell::i18n::text("docx.find.find-whole-words-only"),whole_words,false,cx.listener(move |e,_,_,cx|e.set_find_whole_words(!whole_words,cx))))
-            .child(crate::shell::chrome::checkbox_button("find-wildcards",crate::shell::i18n::text("docx.find.use-wildcards"),wildcards,false,cx.listener(move |e,_,_,cx|e.set_find_wildcards(!wildcards,cx))));
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("find-case-sensitive",crate::shell::i18n::text("_shell.match-case"),case_sensitive,false,cx.listener(move |e,_,_,cx|e.set_find_case_sensitive(!case_sensitive,cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("find-whole-words",crate::shell::i18n::text("docx.find.find-whole-words-only"),whole_words,false,cx.listener(move |e,_,_,cx|e.set_find_whole_words(!whole_words,cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("find-wildcards",crate::shell::i18n::text("docx.find.use-wildcards"),wildcards,false,cx.listener(move |e,_,_,cx|e.set_find_wildcards(!wildcards,cx)))]));
         let mut body = v_flex()
             .gap_2()
             .px(px(18.))
             .py(px(8.))
-            .p_0().child(crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                .child(crate::shell::chrome::radio_button("find-mode-search", !replace_mode, false, crate::shell::i18n::text("_shell.find"), cx.listener(|this, _, _, cx| {
+            .p_0().child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("find-mode-search", !replace_mode, false, crate::shell::i18n::text("_shell.find"), cx.listener(|this, _, _, cx| {
                     if let Some(f) = this.doc_state_mut().and_then(|s| s.find.as_mut()) { f.replace_mode = false; } cx.notify();
-                })))
-                .child(crate::shell::chrome::radio_button("find-mode-replace", replace_mode, false, crate::shell::i18n::text("_shell.replace"), cx.listener(|this, _, _, cx| {
+                }))).into_any_element(), (crate::shell::chrome::radio_button("find-mode-replace", replace_mode, false, crate::shell::i18n::text("_shell.replace"), cx.listener(|this, _, _, cx| {
                     if let Some(f) = this.doc_state_mut().and_then(|s| s.find.as_mut()) { f.replace_mode = true; } cx.notify();
-                }))))
+                }))).into_any_element()]))
             .child(query_section)
             .when(replace_mode, |d| d.child(rep_section)).child(common_options)
             .child(h_flex().gap_1().flex_wrap()
@@ -1369,7 +1378,7 @@ impl SlideEditor {
             ;
 
         if fmt_open {
-            let fmt_btn = |id: &'static str, label_key: &'static str, state_opt: Option<bool>, on_click: Box<dyn Fn(&mut SlideEditor, &mut Context<SlideEditor>) + Send + Sync>| {
+            let fmt_btn = |id: &'static str, label_key: &'static str, state_opt: Option<bool>, on_click: Box<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>) + Send + Sync>| {
                 let label_text = match state_opt {
                     Some(true) => crate::shell::i18n::text(label_key),
                     Some(false) => SharedString::from(crate::shell::i18n::format("_docx.label-clear", &[("label", &crate::shell::i18n::text(label_key).to_string())])),
@@ -1438,17 +1447,14 @@ impl SlideEditor {
                 v_flex()
                     .gap_1()
                     .child(div().text_sm().child(crate::shell::i18n::text("docx.find.scope")))
-                    .child(
-                        h_flex()
-                            .gap_1()
-                            .flex_wrap()
-                            .child(scope_button(SearchScope::All, "docx.find.scope.all"))
-                            .child(scope_button(SearchScope::Main, "docx.find.scope.main"))
-                            .child(scope_button(SearchScope::HeaderFooter, "docx.find.scope.headers-footers"))
-                            .child(scope_button(SearchScope::Notes, "docx.find.scope.notes"))
-                            .child(scope_button(SearchScope::Comments, "docx.find.scope.comments"))
-                            .child(scope_button(SearchScope::Selection, "docx.find.scope.selection")),
-                    ),
+                    .child(crate::shell::chrome::radio_group_row("", [
+                        scope_button(SearchScope::All, "docx.find.scope.all"),
+                        scope_button(SearchScope::Main, "docx.find.scope.main"),
+                        scope_button(SearchScope::HeaderFooter, "docx.find.scope.headers-footers"),
+                        scope_button(SearchScope::Notes, "docx.find.scope.notes"),
+                        scope_button(SearchScope::Comments, "docx.find.scope.comments"),
+                        scope_button(SearchScope::Selection, "docx.find.scope.selection"),
+                    ])),
             )
 ;
         // The keys of the document's find also work with the focus in the panel's fields.
@@ -1458,5 +1464,54 @@ impl SlideEditor {
             .on_action(cx.listener(|this, _: &super::editing::FindNext, window, cx| this.find_shortcut(true, window, cx)))
             .on_action(cx.listener(|this, _: &super::editing::FindPrevious, window, cx| this.find_shortcut(false, window, cx)));
         Some(SidebarPanel { title: crate::shell::i18n::text("_shell.find-and-replace"), body: body.into_any_element() })
+    }
+}
+
+#[cfg(test)]
+mod k0121_find_tests {
+    use super::{find_all_with_options, SearchScope};
+    use ibis_doc_model::{Block, FlowDocument, FlowParagraph, FlowRun, FlowRunKind};
+
+    fn text_of(hex: &str) -> String {
+        hex.split(' ').map(|h| char::from_u32(u32::from_str_radix(h, 16).unwrap()).unwrap()).collect()
+    }
+
+    fn hex_of(s: &str) -> String {
+        s.chars().map(|c| format!("{:X}", c as u32)).collect::<Vec<_>>().join(" ")
+    }
+
+    /// K0121 C01, C04, C05: what Word 365 finds and replaces in a text of character clusters (`data/k0121_word_find.tsv`, made by `scripts/corpus/word_find_truth_win.ps1`): a match
+    /// begins and ends at a cluster boundary (an IVS' base alone, a base without its mark, a skin tone's base, a family's member, a keycap's digit are not found), a flag's
+    /// regional indicators are not a cluster for it, and a composed character and its decomposition are not the same text.
+    #[test]
+    fn word_finds_whole_clusters_only() {
+        let data = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/k0121_word_find.tsv")).unwrap();
+        let mut diffs = Vec::new();
+        let mut total = 0;
+        for line in data.lines().skip(1) {
+            let f: Vec<&str> = line.trim_end_matches('\r').split('\t').collect();
+            if f.len() < 4 {
+                continue;
+            }
+            total += 1;
+            let (text, search) = (text_of(f[0].trim_start_matches('\u{feff}')), text_of(f[1]));
+            let mut p = FlowParagraph { id: 1, ..FlowParagraph::default() };
+            p.runs.push(FlowRun { kind: FlowRunKind::Text(text.clone()), ..FlowRun::default() });
+            let mut doc = FlowDocument::default();
+            doc.body.push(Block::Paragraph(p));
+            let view = crate::flow_layout::MarkupView::default();
+            let found = find_all_with_options(&view, &doc, &search, true, false, false, SearchScope::All, None, None);
+            // Replace every match with X, last first.
+            let mut chars: Vec<char> = text.chars().collect();
+            for (a, b) in found.iter().rev() {
+                chars.splice(a.offset..b.offset, std::iter::once('X'));
+            }
+            let after = hex_of(&chars.iter().collect::<String>());
+            let want = (f[2].parse::<usize>().unwrap(), f[3].trim());
+            if (found.len(), after.as_str()) != want {
+                diffs.push(format!("{} / {}: Word {} matches -> {}, ours {} -> {}", f[0], f[1], want.0, want.1, found.len(), after));
+            }
+        }
+        assert!(diffs.is_empty(), "{} of {total} rows differ from Word:\n{}", diffs.len(), diffs.join("\n"));
     }
 }

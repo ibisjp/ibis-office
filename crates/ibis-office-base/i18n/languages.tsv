@@ -1,0 +1,20 @@
+# code<TAB>name: the languages of ibisOffice (the UI words in crates/ibis-office-base/i18n/<code>/ and the README of each in publish/), in the order of the README's language line. The name is the language's own name as ibispaint.com shows it. scripts/lint-i18n.py reads this list.
+en	English
+ja	日本語
+id	Bahasa Indonesia
+de	Deutsch
+es	Español
+fr	Français
+it	Italiano
+nl	Nederlands
+pt	Português
+ru	Русский
+vi	Tiếng Việt
+tr	Türkçe
+he	עברית
+ar	العربية
+hi	हिन्दी
+th	ภาษาไทย
+zh-Hans	简体中文
+zh-Hant	繁體中文
+ko	한국어

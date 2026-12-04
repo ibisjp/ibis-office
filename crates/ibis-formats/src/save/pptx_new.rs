@@ -99,6 +99,7 @@ impl Prefixes {
 }
 
 pub(crate) fn escape(text: &str) -> String {
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         match c {
@@ -115,6 +116,7 @@ pub(crate) fn escape(text: &str) -> String {
 }
 
 pub(crate) fn escape_attr(text: &str) -> String {
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         match c {
@@ -674,10 +676,16 @@ fn paragraph_xml(x: &Prefixes, body: &TextStyle, p: &Paragraph, seed: u64, field
     if p.margin_left != 0 {
         write!(attrs, " marL=\"{}\"", p.margin_left).unwrap();
     }
+    if p.margin_right != 0 {
+        write!(attrs, " marR=\"{}\"", p.margin_right).unwrap();
+    }
     if p.indent != 0 {
         write!(attrs, " indent=\"{}\"", p.indent).unwrap();
     }
     write!(attrs, " algn=\"{}\"", align_value(p.align.unwrap_or(body.align))).unwrap();
+    if p.right_to_left {
+        attrs.push_str(" rtl=\"1\"");
+    }
     let font_align = match p.font_align { ibis_doc_model::FontAlign::Auto => "auto", ibis_doc_model::FontAlign::Baseline => "base", ibis_doc_model::FontAlign::Top => "t", ibis_doc_model::FontAlign::Center => "ctr", ibis_doc_model::FontAlign::Bottom => "b" };
     write!(attrs, " fontAlgn=\"{font_align}\"").unwrap();
     let mut children = String::new();
@@ -1097,7 +1105,15 @@ pub(crate) fn shape_xml_with_glue(
                 None => line_xml(x, None),
             };
             let effects = auto_effects_xml(x, auto)?;
-            let scene3d = auto.tilt.as_ref().map(|t| scene3d_xml(x, t)).unwrap_or_default();
+            // A bevel needs a 3-D scene to show: PowerPoint (and Word) draw `a:sp3d/a:bevelT` with no `a:scene3d` as the flat shape, so a bevel with no tilt gets the front camera PowerPoint writes with every bevel.
+            let scene3d = match (auto.tilt.as_ref(), auto.bevel.is_some()) {
+                (Some(t), _) => scene3d_xml(x, t),
+                (None, true) => {
+                    let a = &x.a;
+                    format!("<{a}scene3d><{a}camera prst=\"orthographicFront\"/><{a}lightRig rig=\"threePt\" dir=\"t\"/></{a}scene3d>")
+                }
+                (None, false) => String::new(),
+            };
             let sp3d = sp3d_xml(x, auto.tilt.as_ref(), auto.bevel.as_ref());
             format!(
                 "<{p}sp><{p}nvSpPr><{p}cNvPr id=\"{id}\" name=\"{name} {n}\"/>{nv}<{p}nvPr/></{p}nvSpPr><{p}spPr>{xfrm}{}{}{line}{effects}{scene3d}{sp3d}</{p}spPr>{}</{p}sp>",

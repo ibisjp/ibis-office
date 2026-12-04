@@ -86,8 +86,14 @@ fn paragraph_chars(paragraph: &Paragraph) -> Vec<(char, usize)> {
     paragraph.runs.iter().enumerate().flat_map(|(i, r)| r.text.chars().map(move |c| (c, i))).collect()
 }
 
+/// The most cells of the table `common` makes (4 million, 16 MB of `u32`): 2000 tokens against 2000, where a slide's text has a few hundred words (a memory limit this program sets, not a number from Office).
+#[cfg(test)]
+const MAX_COMMON_CELLS: usize = 4_000_000;
+
 /// The words (or characters) both texts have, in order: the longest run of tokens that read the same in the old and the new
 /// (a longest common subsequence), as (index in `old`, index in `new`).
+// limit-ok: the table is at most MAX_COMMON_CELLS cells, checked just before it is made
+#[cfg(test)]
 pub(crate) fn common(old: &[&str], new: &[&str]) -> Vec<(usize, usize)> {
     let prefix = old.iter().zip(new).take_while(|(a, b)| a == b).count();
     let suffix = old[prefix..].iter().rev().zip(new[prefix..].iter().rev()).take_while(|(a, b)| a == b).count();
@@ -95,6 +101,12 @@ pub(crate) fn common(old: &[&str], new: &[&str]) -> Vec<(usize, usize)> {
     let mut out: Vec<(usize, usize)> = (0..prefix).map(|i| (i, i)).collect();
     // table[i][j]: the length of the longest common subsequence of a[i..] and b[j..].
     let width = b.len() + 1;
+    // Two texts of thousands of tokens each would ask for a table of millions of cells (GitHub issues #350, #351): past MAX_COMMON_CELLS the middle is left unmatched (it fades out and in),
+    // and only the words the two texts begin and end with are kept.
+    if (a.len() + 1).saturating_mul(width) > MAX_COMMON_CELLS {
+        out.extend((0..suffix).map(|k| (old.len() - suffix + k, new.len() - suffix + k)));
+        return out;
+    }
     let mut table = vec![0u32; (a.len() + 1) * width];
     for i in (0..a.len()).rev() {
         for j in (0..b.len()).rev() {
@@ -129,6 +141,7 @@ pub(crate) enum Move {
 }
 
 /// Which tokens move, which fade out and which fade in.
+// limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
 pub(crate) fn plan(old: Vec<Token>, new: Vec<Token>) -> Vec<Move> {
     // Each word (character) of the new text takes the first one of the same text in the old text that is not taken yet, whatever their order:
     // PowerPoint moves "Morph" to where "Morph" is even when the words are in another order (the frames of the by-word morph of
@@ -216,6 +229,17 @@ pub(crate) fn at(m: &Move, progress: f32) -> (Token, f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Two texts of 100,000 different words each are matched in the words they begin and end with, without a table of ten billion cells (GitHub issues #350, #351); a slide whose size says 1 EMU
+    /// wide has a mesh of a few thousand rows at most.
+    #[test]
+    fn very_long_texts_and_a_very_thin_slide_are_bounded() {
+        let (a, b): (Vec<String>, Vec<String>) = ((0..100_000).map(|i| format!("a{i}")).collect(), (0..100_000).map(|i| format!("b{i}")).collect());
+        let (ar, br): (Vec<&str>, Vec<&str>) = (a.iter().map(String::as_str).collect(), b.iter().map(String::as_str).collect());
+        assert!(common(&ar, &br).is_empty());
+        assert!(crate::turn3d::slide_aspect(1.0, 1e12) <= crate::turn3d::MAX_SLIDE_ASPECT);
+        assert!(crate::turn3d::rolled_sheet(0.5, 0.1, 0.2, 0.3, false, 1.0, 1e12).len() < 10);
+    }
 
     fn words(text: &str) -> Vec<&str> {
         text.split_whitespace().collect()

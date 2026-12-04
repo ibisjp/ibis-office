@@ -14,7 +14,7 @@ use gpui_kit::*;
 use ibis_doc_model::{CellRange, Command, ShapeId, ShapeKind, SlideId};
 use ibis_formats::SeriesRefs;
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 /// The colours of the frames, as PowerPoint's data sheet: the series'
@@ -25,7 +25,7 @@ const VALUE_COLOR: u32 = 0x44_72_C4;
 
 /// A chart's data grid, embedded in its presentation's chart pane (the spreadsheet screen's editor, grid only).
 pub struct DataWindow {
-    pub view: Entity<SlideEditor>,
+    pub view: Entity<BaseEditor>,
     pub(crate) slide: SlideId,
     pub shape: ShapeId,
     /// The ranges, as last given to the chart.
@@ -48,9 +48,10 @@ fn sheets_of(p: &ibis_doc_model::Presentation) -> Vec<usize> {
         .collect()
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The data grid of the chart being edited: where it is kept is the screen's to say (`FormatEditor::chart_data_window`,
     /// `chart_data_slot`).
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     pub fn chart_data_window(&self) -> Option<&DataWindow> {
         with_format!(self, chart_data_window(self))
     }
@@ -80,7 +81,7 @@ impl SlideEditor {
 
     /// The workbook editor holding the data of chart `shape` (grid only, to put in the pane), made once and kept
     /// while the pane is open. None, with the reason in the status, when the chart's data cannot be opened.
-    pub fn chart_data_grid(&mut self, slide: SlideId, shape: ShapeId, window: &mut Window, cx: &mut Context<Self>) -> Option<Entity<SlideEditor>> {
+    pub fn chart_data_grid(&mut self, slide: SlideId, shape: ShapeId, window: &mut Window, cx: &mut Context<Self>) -> Option<Entity<BaseEditor>> {
         if let Some(open) = self.chart_data_window()
             && (open.slide, open.shape) == (slide, shape)
         {
@@ -106,7 +107,7 @@ impl SlideEditor {
         let name: SharedString = crate::i18n::text("pptx.chart-data.chart-data").into();
         let ranges = refs.clone();
         let view = cx.new(|cx| {
-            let mut editor = SlideEditor::new(ibis_doc_model::Presentation::new(), window, cx);
+            let mut editor = BaseEditor::new(ibis_doc_model::Presentation::new(), window, cx);
             editor.grid_only = true;
             editor.load(opened.presentation, name, window, cx);
             editor.source = Some(std::sync::Arc::new(opened.source));
@@ -120,7 +121,7 @@ impl SlideEditor {
 
     /// The data grid changed: if its workbook did, the chart made anew
     /// from it.
-    fn sync_chart_data(&mut self, view: &Entity<SlideEditor>, cx: &mut Context<Self>) {
+    fn sync_chart_data(&mut self, view: &Entity<BaseEditor>, cx: &mut Context<Self>) {
         let Some(open) = self.chart_data_window() else { return };
         let (slide, shape, old_refs, seen) = (open.slide, open.shape, open.refs.clone(), open.seen.clone());
         let (book, workbook_source) = {

@@ -9,11 +9,11 @@ use gpui_kit::*;
 
 use crate::shell::autocorrect::{AutoCorrectPanel, PanelAccess, render_panel, set_settings};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(AutocorrectPanel)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_pptx_autocorrect_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
         let panel = AutoCorrectPanel::new(window, cx);
@@ -34,13 +34,16 @@ impl SlideEditor {
 
     pub fn pptx_autocorrect_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         self.shape_edit.autocorrect.as_ref()?;
-        render_panel(
-            self,
-            PanelAccess {
-                get: |e| e.shape_edit.autocorrect.as_mut(),
-                apply: |e, cx| e.apply_pptx_autocorrect_panel(cx),
-            },
-            cx,
-        )
+        render_panel(self, Self::pptx_autocorrect_access(), cx)
+    }
+
+    /// The autocorrect list as it is behind the form of an entry (K0134 P-28).
+    pub(crate) fn pptx_autocorrect_list_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
+        self.shape_edit.autocorrect.as_ref()?;
+        crate::shell::autocorrect::render_list_panel(self, Self::pptx_autocorrect_access(), cx)
+    }
+
+    fn pptx_autocorrect_access() -> PanelAccess {
+        PanelAccess { get: |e| e.shape_edit.autocorrect.as_mut(), apply: |e, cx| e.apply_pptx_autocorrect_panel(cx) }
     }
 }

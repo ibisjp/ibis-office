@@ -165,6 +165,7 @@ impl Player {
             bytes.extend_from_slice(&[p[2], p[1], p[0], 255]);
         }
         let buffer = image::RgbaImage::from_raw(width, height, bytes)?;
+        // picture-source-ok: one frame of a video, drawn once and not kept.
         Some(Arc::new(RenderImage::new([image::Frame::new(buffer)])))
     }
 }

@@ -7,11 +7,11 @@ use gpui_kit::*;
 
 use ibis_doc_model::ShapeKind;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(EventHooks)]
-impl SlideEditor {
+impl BaseEditor {
     /// The pointer moved: the workbook's drags (the Draw panel's pen stroke first).
     pub(crate) fn xlsx_pointer_move(&mut self, event: &MouseMoveEvent, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.ink_move(event.position, event.pressed_button == Some(MouseButton::Left), cx) {

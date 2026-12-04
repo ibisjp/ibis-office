@@ -9,7 +9,7 @@
 //! what ibisOffice writes (not tried).
 
 use super::SheetSteps;
-use crate::shell::scenario::{Scenario, repo_root};
+use crate::shell::scenario::{fixture, Scenario};
 use crate::clipboard_native::{embed_source, matches_text, package_of, read};
 use ibis_doc_model::sheet_command::StyleChange;
 use ibis_doc_model::{CellRange, CellValue, Command, Rgb, SheetCommand, SlideId, sheet_calc::sheet_of_slide};
@@ -18,7 +18,7 @@ use crate::ext::*;
 const SRC: &str = "test/editing/issue100-names-src.xlsx";
 
 fn excel_bytes() -> Option<Vec<u8>> {
-    let path = repo_root().join("test/github-issue/83/0-com.microsoft.Embed-Source.bin");
+    let path = fixture("test/github-issue/83/0-com.microsoft.Embed-Source.bin");
     let bytes = std::fs::read(&path).ok();
     if bytes.is_none() {
         eprintln!("no {}: skipped", path.display());

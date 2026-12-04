@@ -17,6 +17,9 @@ icu_normalizer = "2.3"
 gpui-kit.workspace = true
 unicode-vo = "0.1.0"
 unicode-width = "0.2"
+unicode-bidi = "0.3"
+# Which characters go with the one before them (K0121: the extended grapheme clusters of UAX #29; MIT OR Apache-2.0, the version Cargo.lock already has).
+unicode-segmentation = "1.13"
 lyon_tessellation = "1.0"
 # The pictures drawn (the desktop reads gif, jpeg and tiff too; the browser only png: see below).
 log = "0.4"
@@ -31,6 +34,14 @@ zune-core = { version = "=0.4.12", optional = true }
 moxcms = { version = "0.8", optional = true }
 skrifa = { version = "=0.42.1", optional = true }
 image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg", "tiff"] }
+# #323 (b): a picture decoded smaller than it is (`shrink_decode.rs`): jpeg-decoder's DCT scaling (MIT OR Apache-2.0) and png's rows one at a time (MIT OR Apache-2.0); both are packages Cargo.lock already has
+# (jpeg-decoder from the platform layer, png 0.17 from `image`). rayon (its default) is left out.
+jpeg-decoder = { version = "0.3.2", default-features = false }
+png = "0.17"
+# The frames a picture made small by `shrink_decode` is given to GPUI as (the same package GPUI has).
+smallvec = "1"
+# The downloaded fonts are mapped, not read into the heap (K0068; MIT OR Apache-2.0; the version Cargo.lock already has, from the Linux platform layer).
+memmap2 = "0.9"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc = "0.2.7"
@@ -44,7 +55,9 @@ windows = { version = "0.61.3", features = ["Foundation", "Graphics_DirectX_Dire
 futures = { version = "0.3", default-features = false, features = ["std"] }
 wasm-bindgen = "0.2"
 skrifa = "=0.42.1"
-image = { version = "0.25", default-features = false, features = ["png"] }
+# A GIF that plays is shrunk frame by frame here (`shrink_decode`, #323 T70); a picture of one frame, a JPEG and a PNG are shrunk by the browser (`browser_shrink`).
+image = { version = "0.25", default-features = false, features = ["png", "gif"] }
+smallvec = "1"
 wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
 

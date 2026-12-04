@@ -61,10 +61,14 @@ fn add_path(out: &mut PathBuilder, path: &tiny_skia_path::Path, by: tiny_skia_pa
 }
 
 /// The outline of a clip path (its paths, in its own space) as one path.
-fn clip_outline(group: &usvg::Group, by: tiny_skia_path::Transform, out: &mut PathBuilder) {
+fn clip_outline(group: &usvg::Group, by: tiny_skia_path::Transform, out: &mut PathBuilder, depth: usize) {
+    // See `MAX_GROUP_NESTING`: a clip path nested deeper is left out rather than followed to the end of the stack (GitHub issues #350, #351).
+    if depth > crate::svg_emf::MAX_GROUP_NESTING {
+        return;
+    }
     for node in group.children() {
         match node {
-            usvg::Node::Group(g) => clip_outline(g, by.pre_concat(g.transform()), out),
+            usvg::Node::Group(g) => clip_outline(g, by.pre_concat(g.transform()), out, depth + 1),
             usvg::Node::Path(p) => add_path(out, p.data(), by),
             _ => {}
         }
@@ -138,7 +142,7 @@ fn draw_nested(surface: &mut Surface, g: &usvg::Group) {
     pushed += 1;
     if let Some(clip) = g.clip_path() {
         let mut outline = PathBuilder::new();
-        clip_outline(clip.root(), clip.transform(), &mut outline);
+        clip_outline(clip.root(), clip.transform(), &mut outline, 0);
         if let Some(path) = outline.finish() {
             surface.push_clip_path(&path, &FillRule::NonZero);
             pushed += 1;

@@ -82,6 +82,7 @@ fn text_color() -> [u8; 3] {
 }
 
 #[cfg(target_os = "macos")]
+// limit-ok: the width is clamped to 440 above and the height comes from one line of text at a font size the program sets
 fn render_preview_bmp_macos(font_name: &str, display_name: &str, text: [u8; 3]) -> Option<(Vec<u8>, f32, f32)> {
     use core_foundation::attributed_string::CFMutableAttributedString;
     use core_foundation::base::{CFRange, TCFType};
@@ -172,6 +173,7 @@ fn render_preview_bmp_macos(font_name: &str, display_name: &str, text: [u8; 3]) 
 /// Encodes an RGBA byte slice (top-down row order) into a 32-bit BMP with an explicit alpha channel
 /// (`BITMAPV4HEADER` with `BI_BITFIELDS` masks so `image`'s BMP decoder preserves transparency).
 #[cfg(any(target_os = "macos", test))]
+// limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
 fn rgba_to_bmp(width: usize, height: usize, rgba: &[u8]) -> Vec<u8> {
     const FILE_HEADER_SIZE: usize = 14;
     const DIB_HEADER_SIZE: usize = 108; // BITMAPV4HEADER

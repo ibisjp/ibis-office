@@ -7,7 +7,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
 use ibis_doc_model::{LineHeight, ParaChange};
-use crate::shell::{chrome::SidebarPanel, editor::SlideEditor};
+use crate::shell::{chrome::SidebarPanel, editor::BaseEditor};
 use crate::ext::*;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -105,7 +105,7 @@ fn parse_indent_value(raw: &str, current_unit: IndentUnit, char_emu: i64) -> Opt
 }
 
 #[ibis_office_macros::editor_ext(ParagraphPanel)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_paragraph_edit(&mut self, rule: Option<LineRule>, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let Some(target) = self.selected_paragraphs() else { return };
@@ -336,7 +336,7 @@ impl SlideEditor {
             cx.notify();
             return;
         }
-        if self.run_flow(commands, cx) {
+        if crate::document_values::APPLY_PARAGRAPH_FORMAT.run(self, commands, cx) {
             let document = self.flow().unwrap().clone();
             if let Some(edit) = self.doc_state_mut().and_then(|s| s.paragraph_edit.as_mut()) {
                 edit.initial = (values, rule, indent_unit, edit.contextual_spacing, edit.widow_control, edit.suppress_line_numbers, edit.suppress_auto_hyphens);
@@ -357,9 +357,9 @@ impl SlideEditor {
         let error = edit.error.clone();
         use crate::shell::chrome::SpinnerSpec;
         // ▲▼ as Word's: spacing before/after by 6 pt, indents by 0.5 character or 1 pt, line spacing by 0.5 line or 1 pt.
-        let indent_spec = if indent_unit == IndentUnit::Chars { SpinnerSpec::new(0.5) } else { SpinnerSpec::new(1.0) };
-        let line_spec = if rule == LineRule::Multiple { SpinnerSpec::new(0.5).range(0.06, 132.0) } else { SpinnerSpec::new(1.0).range(0.0, 1584.0) };
-        let specs = [SpinnerSpec::new(6.0).range(0.0, 1584.0), SpinnerSpec::new(6.0).range(0.0, 1584.0), indent_spec, indent_spec, indent_spec, line_spec];
+        let indent_spec = if indent_unit == IndentUnit::Chars { SpinnerSpec::new(0.5, 6) } else { SpinnerSpec::new(1.0, 6) };
+        let line_spec = if rule == LineRule::Multiple { SpinnerSpec::new(0.5, 5).range(0.06, 132.0) } else { SpinnerSpec::new(1.0, 6).range(0.0, 1584.0) };
+        let specs = [SpinnerSpec::new(6.0, 6).range(0.0, 1584.0), SpinnerSpec::new(6.0, 6).range(0.0, 1584.0), indent_spec, indent_spec, indent_spec, line_spec];
         let field_cx = &*cx;
         // The unit is the field's own: pt for the indents and for "at least" / "exactly", a multiple (×) for the "multiple" line spacing.
         let unit = |i: usize| -> Option<SharedString> { match i { 5 if mixed => None, 5 if rule == LineRule::Multiple => Some(crate::shell::i18n::text("docx.paragraph-panel.line-spacing-multiple-unit")), 2..=4 if indent_unit == IndentUnit::Chars => None, _ => Some("pt".into()) } };
@@ -375,32 +375,29 @@ impl SlideEditor {
             cx.listener(move |this, _, window, cx| this.choose_paragraph_indent_unit(value, window, cx)));
         let body = v_flex().gap_2().px(px(18.)).py(px(8.))
             .p_0().child(div().text_sm().child(crate::shell::i18n::text("docx.paragraph-panel.indent-units")))
-            .child(crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                .child(indent_choice("indent-chars", "docx.paragraph-panel.characters", IndentUnit::Chars))
-                .child(indent_choice("indent-pt", "pt", IndentUnit::Pt)))
+            .child(crate::shell::chrome::radio_group_row("", vec![(indent_choice("indent-chars", "docx.paragraph-panel.characters", IndentUnit::Chars)).into_any_element(), (indent_choice("indent-pt", "pt", IndentUnit::Pt)).into_any_element()]))
             .child(div().text_sm().child(crate::shell::i18n::text("docx.paragraph-panel.spacing-indent-unit-pt-use")))
             .child(row("docx.paragraph-panel.before", 0)).child(row("docx.paragraph-panel.after", 1))
             .child(row("docx.paragraph-panel.left-indent", 2)).child(row("docx.paragraph-panel.right-indent", 3)).child(row("docx.paragraph-panel.first-line", 4))
             .child(div().text_sm().child(crate::shell::i18n::text("docx.paragraph-panel.line-type")))
-            .child(crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow).child(choice("para-multiple", "_shell.multiple", LineRule::Multiple))
-                .child(choice("para-atleast", "_shell.at-least", LineRule::AtLeast)).child(choice("para-exact", "docx.common.exactly", LineRule::Exact)))
+            .child(crate::shell::chrome::radio_group_row("", vec![(choice("para-multiple", "_shell.multiple", LineRule::Multiple)).into_any_element(), (choice("para-atleast", "_shell.at-least", LineRule::AtLeast)).into_any_element(), (choice("para-exact", "docx.common.exactly", LineRule::Exact)).into_any_element()]))
             .child(row(if mixed { "docx.paragraph-panel.line-spacing-mixed" } else if rule == LineRule::Multiple { "docx.paragraph-panel.line-spacing-multiple" } else { "docx.paragraph-panel.line-spacing-pt" }, 5))
-            .child(Checkbox::new("para-widow-control")
+            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("para-widow-control")
                 .label(crate::shell::i18n::text("docx.paragraph-panel.widow-orphan-control"))
                 .checked(edit.widow_control == Some(true))
-                .on_click(cx.listener(|this, on: &bool, _, cx| this.toggle_paragraph_widow_control(*on, cx))))
-            .child(Checkbox::new("para-suppress-line-numbers")
+                .on_click(cx.listener(|this, on: &bool, _, cx| this.toggle_paragraph_widow_control(*on, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("para-suppress-line-numbers")
                 .label(crate::shell::i18n::text("docx.paragraph-panel.suppress-line-numbers"))
                 .checked(edit.suppress_line_numbers == Some(true))
-                .on_click(cx.listener(|this, on: &bool, _, cx| this.toggle_paragraph_suppress_line_numbers(*on, cx))))
-            .child(Checkbox::new("para-suppress-auto-hyphens")
+                .on_click(cx.listener(|this, on: &bool, _, cx| this.toggle_paragraph_suppress_line_numbers(*on, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("para-suppress-auto-hyphens")
                 .label(crate::shell::i18n::text("docx.paragraph-panel.don-t-hyphenate"))
                 .checked(edit.suppress_auto_hyphens == Some(true))
-                .on_click(cx.listener(|this, on: &bool, _, cx| this.toggle_paragraph_suppress_auto_hyphens(*on, cx))))
-            .child(Checkbox::new("para-contextual-spacing")
+                .on_click(cx.listener(|this, on: &bool, _, cx| this.toggle_paragraph_suppress_auto_hyphens(*on, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("para-contextual-spacing")
                 .label(crate::shell::i18n::text("fix.toolbar.don-t-add-space-between"))
                 .checked(edit.contextual_spacing == Some(true))
-                .on_click(cx.listener(|this, on: &bool, _, cx| this.toggle_paragraph_contextual_spacing(*on, cx))))
+                .on_click(cx.listener(|this, on: &bool, _, cx| this.toggle_paragraph_contextual_spacing(*on, cx)))]))
             .children(error.map(|error| div().text_sm().child(error)))
             .child(div().text_sm().child(crate::shell::i18n::text("docx.paragraph-panel.blank-means-mixed-only-changed")));
         let footer = crate::shell::chrome::action_bar()
@@ -414,7 +411,7 @@ impl SlideEditor {
                     cx.notify();
                 })))
             .action(crate::shell::chrome::ActionDefinition::new("para-tabs", crate::shell::i18n::text("docx.paragraph-panel.tabs"), crate::shell::chrome::ActionButtonKind::Normal)
-                .on_click(cx.listener(|this, _, window, cx| this.open_tab_edit(window, cx))));
+                .on_click(cx.listener(|this, _, window, cx| this.open_tab_edit_from_paragraph(window, cx))));
         Some(SidebarPanel::with_footer(crate::shell::i18n::text("docx.paragraph-panel.align-indent"), body.into_any_element(), footer))
     }
 }

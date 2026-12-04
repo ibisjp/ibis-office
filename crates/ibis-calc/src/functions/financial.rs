@@ -752,6 +752,7 @@ fn irr(c: &mut Ctx, a: &[Expr]) -> Value {
         .map_or(err(CellError::Num), number)
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn dated_flows(c: &mut Ctx, a: &[Expr], allow_empty: bool) -> Result<(Vec<f64>, Vec<f64>), CellError> {
     // Each argument is evaluated once: a second evaluation would run its side effects (NOW, RAND, a LAMBDA call) twice.
     let values = arg_array(c, &a[0])?;

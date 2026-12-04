@@ -121,7 +121,7 @@ pub fn is_ppt(data: &[u8]) -> bool {
 pub(crate) fn persist_directory(doc: &[u8], current: &[u8]) -> Result<(HashMap<u32, usize>, u32), Error> {
     let (atom, _) = record_at(current, 0).ok_or_else(|| bad("Current User がありません"))?;
     if u32_at(atom.data, 4) == Some(ENCRYPTED_TOKEN) {
-        return Err(Error::new("パスワードで保護された旧形式（.ppt）のプレゼンテーションです（パスワードが必要です）"));
+        return Err(Error::new("a password-protected PowerPoint 97-2003 (.ppt) presentation (a password is needed)"));
     }
     persist_directory_any(doc, current)
 }
@@ -316,6 +316,7 @@ pub fn dump(data: &[u8]) -> Result<String, Error> {
             }
         }
         for (i, slide) in ir.slides.iter().chain(ir.masters.iter()).enumerate() {
+// limit-ok: the shapes are the tree `read_group_nested` made, at most `MAX_ELEMENT_NESTING` groups deep
             fn texts(out: &mut String, shapes: &[ShapeIr]) {
                 for s in shapes {
                     let mut props: Vec<_> = s.props.values.iter().collect();
@@ -614,6 +615,9 @@ pub(crate) struct MasterStyle {
     pub(crate) levels: Vec<(Pf, Cf)>,
 }
 
+/// The deepest indent level of a paragraph: [MS-PPT] gives the text styles five levels (TextMasterStyleAtom: lstLvl1 to lstLvl5; TextPFException.indentLevel 0 to 4).
+pub(crate) const MAX_INDENT_LEVEL: u16 = 4;
+
 fn parse_master_style(rec: &Rec) -> Option<MasterStyle> {
     let mut c = Cur { d: rec.data, at: 0 };
     let count = c.u16()? as usize;
@@ -748,12 +752,19 @@ fn parse_ruler_tabs(d: &[u8]) -> Vec<(i16, u16)> {
     tabs
 }
 
+/// An XML part of the zip a shape keeps (`drs/shapexml.xml`, a slide layout): `None` when it is not there, cannot be read or has elements nested deeper than `MAX_ELEMENT_NESTING` (the one check
+/// of how deep an XML part nests, GitHub issues #350, #351; `tests/xml_entry_rule.rs`).
+fn xml_bytes(archive: &crate::zip::Archive, name: &str) -> Option<Vec<u8>> {
+    let bytes = archive.read(name).ok().flatten()?;
+    (!ibis_ooxml::nesting::element_nesting_exceeds(&bytes, ibis_ooxml::nesting::MAX_ELEMENT_NESTING)).then_some(bytes)
+}
+
 /// The spacing between characters of each paragraph of the shape's DrawingML: per paragraph, per run (the characters it has, its `spc`).
 /// PowerPoint 2007 and later keeps the shape as DrawingML in the file (the `drs/shapexml.xml` of a zip in the shape's property 0x03A9,
 /// `metroBlob` of [MS-ODRAW] "Group Shape / Shape Properties" (a complex property; section number not looked up), in the OfficeArtTertiaryFOPT), because the binary format has no field for the spacing (031.ppt: `spc="300"` on a title in HG Maru Gothic).
 fn shape_xml_spacing(blob: &[u8]) -> Option<Vec<Vec<(usize, Option<i32>, Option<u16>)>>> {
     let archive = crate::zip::Archive::new(blob).ok()?;
-    let xml = archive.read("drs/shapexml.xml").ok()??;
+    let xml = xml_bytes(&archive, "drs/shapexml.xml")?;
     // The names in it are in the writer's code page, not UTF-8: only the markup and the numbers are used.
     let xml = String::from_utf8_lossy(&xml).into_owned();
     let doc = roxmltree::Document::parse(&xml).ok()?;
@@ -777,7 +788,7 @@ fn shape_xml_spacing(blob: &[u8]) -> Option<Vec<Vec<(usize, Option<i32>, Option<
 /// kerning off (136's and 138's titles, which PowerPoint's PDF does not kern although the master's title style says 1200).
 fn shape_xml_kern(blob: &[u8]) -> Option<Vec<Vec<(usize, Option<i32>)>>> {
     let archive = crate::zip::Archive::new(blob).ok()?;
-    let xml = String::from_utf8_lossy(&archive.read("drs/shapexml.xml").ok()??).into_owned();
+    let xml = String::from_utf8_lossy(&xml_bytes(&archive, "drs/shapexml.xml")?).into_owned();
     let doc = roxmltree::Document::parse(&xml).ok()?;
     let mut paragraphs = Vec::new();
     for p in doc.descendants().filter(|n| n.has_tag_name("p") && n.parent().is_some_and(|b| b.has_tag_name("txBody"))) {
@@ -795,7 +806,7 @@ fn shape_xml_kern(blob: &[u8]) -> Option<Vec<Vec<(usize, Option<i32>)>>> {
 /// The style of the placeholder (`p:ph`) a shape's DrawingML is: title 0, body 1, any other kind 2; None when its root is not a `p:sp` with one.
 fn shape_xml_placeholder_style(blob: &[u8]) -> Option<u8> {
     let archive = crate::zip::Archive::new(blob).ok()?;
-    let xml = String::from_utf8_lossy(&archive.read("drs/shapexml.xml").ok()??).into_owned();
+    let xml = String::from_utf8_lossy(&xml_bytes(&archive, "drs/shapexml.xml")?).into_owned();
     let doc = roxmltree::Document::parse(&xml).ok()?;
     if !doc.root_element().has_tag_name("sp") {
         return None;
@@ -811,7 +822,7 @@ fn shape_xml_placeholder_style(blob: &[u8]) -> Option<u8> {
 /// The left margin and the indent (`marL`, `indent` of `a:pPr`, EMU) of each paragraph of the shape's DrawingML.
 fn shape_xml_margins(blob: &[u8]) -> Option<Vec<(Option<i64>, Option<i64>)>> {
     let archive = crate::zip::Archive::new(blob).ok()?;
-    let xml = String::from_utf8_lossy(&archive.read("drs/shapexml.xml").ok()??).into_owned();
+    let xml = String::from_utf8_lossy(&xml_bytes(&archive, "drs/shapexml.xml")?).into_owned();
     let doc = roxmltree::Document::parse(&xml).ok()?;
     Some(
         doc.descendants()
@@ -829,7 +840,7 @@ fn shape_xml_margins(blob: &[u8]) -> Option<Vec<(Option<i64>, Option<i64>)>> {
 /// after count; 155.ppt: Google Slides' text boxes, 8 pt before the first line in PowerPoint's PDF).
 fn shape_xml_space_first_last(blob: &[u8]) -> bool {
     let Some(archive) = crate::zip::Archive::new(blob).ok() else { return false };
-    let Some(Some(bytes)) = archive.read("drs/shapexml.xml").ok() else { return false };
+    let Some(bytes) = xml_bytes(&archive, "drs/shapexml.xml") else { return false };
     let xml = String::from_utf8_lossy(&bytes).into_owned();
     let Ok(doc) = roxmltree::Document::parse(&xml) else { return false };
     doc.descendants().find(|n| n.has_tag_name("bodyPr")).and_then(|n| n.attribute("spcFirstLastPara")).is_some_and(|v| v == "1" || v == "true")
@@ -840,7 +851,7 @@ fn shape_xml_space_first_last(blob: &[u8]) -> bool {
 fn layout_first_last(zip: &[u8]) -> Vec<(String, bool)> {
     let Ok(archive) = crate::zip::Archive::new(zip) else { return Vec::new() };
     let Some(name) = archive.names().into_iter().find(|n| n.starts_with("drs/slideLayouts/") && n.ends_with(".xml") && !n.contains("_rels")) else { return Vec::new() };
-    let Some(Some(bytes)) = archive.read(&name).ok() else { return Vec::new() };
+    let Some(bytes) = xml_bytes(&archive, &name) else { return Vec::new() };
     let xml = String::from_utf8_lossy(&bytes).into_owned();
     let Ok(doc) = roxmltree::Document::parse(&xml) else { return Vec::new() };
     doc.descendants()
@@ -872,7 +883,7 @@ fn master_spacing(zip: &[u8]) -> Option<HashMap<(u8, u8), i32>> {
 fn master_defrpr(zip: &[u8], attr: &str) -> Option<HashMap<(u8, u8), i32>> {
     let archive = crate::zip::Archive::new(zip).ok()?;
     let name = archive.names().into_iter().find(|n| n.starts_with("drs/slideMasters/") && n.ends_with(".xml") && !n.contains("_rels"))?;
-    let bytes = archive.read(&name).ok()??;
+    let bytes = xml_bytes(&archive, &name)?;
     let xml = String::from_utf8_lossy(&bytes).into_owned();
     let doc = roxmltree::Document::parse(&xml).ok()?;
     let styles = doc.descendants().find(|n| n.has_tag_name("txStyles"))?;
@@ -927,7 +938,7 @@ fn shape_xml_frame_agrees(blob: &[u8], frame: Option<(i64, i64, i64, i64)>, with
 /// The DrawingML a shape's property 0x03A9 holds: `drs/shapexml.xml`, or `drs/connectorxml.xml` for a connector (014's lines).
 fn shape_or_connector_xml(blob: &[u8]) -> Option<Vec<u8>> {
     let archive = crate::zip::Archive::new(blob).ok()?;
-    ["drs/shapexml.xml", "drs/connectorxml.xml"].iter().find_map(|name| archive.read(name).ok().flatten())
+    ["drs/shapexml.xml", "drs/connectorxml.xml"].iter().find_map(|name| xml_bytes(&archive, name))
 }
 
 /// The transform of the shape's DrawingML as text, for the dump: `off`, `ext`, and a group's `chOff`, `chExt`.
@@ -957,7 +968,7 @@ pub(crate) fn shape_xml_line_is_none(blob: &[u8]) -> bool {
 /// None for `rect` (nothing to add) or when there is no DrawingML.
 pub(crate) fn shape_xml_geometry(blob: &[u8]) -> Option<String> {
     let archive = crate::zip::Archive::new(blob).ok()?;
-    let bytes = archive.read("drs/shapexml.xml").ok()??;
+    let bytes = xml_bytes(&archive, "drs/shapexml.xml")?;
     let xml = String::from_utf8_lossy(&bytes).into_owned();
     let doc = roxmltree::Document::parse(&xml).ok()?;
     let geom = doc.descendants().find(|n| n.has_tag_name("prstGeom"))?;
@@ -977,7 +988,7 @@ pub(crate) fn shape_xml_geometry(blob: &[u8]) -> Option<String> {
 /// this (147.ppt: the poster's four-column body). None when the DrawingML has no text with characters in it.
 pub(crate) fn shape_xml_text_body(blob: &[u8]) -> Option<String> {
     let archive = crate::zip::Archive::new(blob).ok()?;
-    let bytes = archive.read("drs/shapexml.xml").ok()??;
+    let bytes = xml_bytes(&archive, "drs/shapexml.xml")?;
     // The XML says UTF-8; the names in it are in the writer's code page when they are not ASCII.
     let xml = match String::from_utf8(bytes.clone()) {
         Ok(x) => x,
@@ -1151,6 +1162,8 @@ fn build_text(atoms: &TextAtoms) -> Option<TextIr> {
         let mut covered = 0usize;
         while covered < chars.len() + 1 {
             let (Some(count), Some(level)) = (c.u32(), c.u16()) else { break };
+            // [MS-PPT] TextPFRun / TextPFException: the indent level is 0 to 4 (the styles have five levels). A damaged file's larger number is taken as the deepest level, not followed (GitHub issue #350).
+            let level = level.min(MAX_INDENT_LEVEL);
             let Some(pf) = parse_pf(&mut c) else { break };
             pf_runs.push((count as usize, level, pf));
             covered += count as usize;
@@ -1680,6 +1693,15 @@ fn utf16_string(d: &[u8]) -> String {
 /// The shapes of a group container (`OfficeArtSpgrContainer`), its first shape being the group itself. For the
 /// patriarch (the whole drawing) the group's own shape is dropped.
 pub(crate) fn read_group(rec: &Rec, patriarch: bool) -> Vec<ShapeIr> {
+    read_group_nested(rec, patriarch, 0)
+}
+
+/// `read_group`, with the number of groups it is inside: a group nested past `MAX_ELEMENT_NESTING` (the one limit of nested parts, `ibis_ooxml::nesting`) is not read, so that a damaged file with groups
+/// inside groups without end cannot overflow the stack here or in what walks the shapes after (GitHub issues #350, #351).
+fn read_group_nested(rec: &Rec, patriarch: bool, depth: usize) -> Vec<ShapeIr> {
+    if depth > ibis_ooxml::nesting::MAX_ELEMENT_NESTING {
+        return Vec::new();
+    }
     let children = rec.children();
     let mut out = Vec::new();
     let mut it = children.iter();
@@ -1695,7 +1717,7 @@ pub(crate) fn read_group(rec: &Rec, patriarch: bool) -> Vec<ShapeIr> {
         match r.ty {
             rt::SP_CONTAINER => members.push(read_shape(r, true, None)),
             rt::SPGR_CONTAINER => {
-                let mut inner = read_group(r, false);
+                let mut inner = read_group_nested(r, false, depth + 1);
                 members.append(&mut inner);
             }
             _ => {}
@@ -1713,6 +1735,7 @@ pub(crate) fn read_group(rec: &Rec, patriarch: bool) -> Vec<ShapeIr> {
 }
 
 /// Sets the `abs_frame` of the shapes and of those in their groups: a group's children are in its child space, which its frame maps on the slide.
+// limit-ok: the shapes are the tree `read_group_nested` made, at most `MAX_ELEMENT_NESTING` groups deep
 fn assign_absolute_frames(shapes: &mut [ShapeIr], group: Option<((i64, i64, i64, i64), (i64, i64, i64, i64))>) {
     for s in shapes {
         s.abs_frame = match (s.frame, group) {
@@ -1732,6 +1755,7 @@ fn assign_absolute_frames(shapes: &mut [ShapeIr], group: Option<((i64, i64, i64,
 
 /// The DrawingML of a shape in a group (its spacing between characters, `spcFirstLastPara`) is taken as the one of a shape of the slide is: its
 /// frame is in the group's child space, so it could not be compared with the DrawingML's (`read_shape`); the size, through the groups, is.
+// limit-ok: the shapes are the tree `read_group_nested` made, at most `MAX_ELEMENT_NESTING` groups deep
 fn apply_group_child_shape_xml(shapes: &mut [ShapeIr]) {
     for s in shapes {
         if s.is_group {
@@ -1988,6 +2012,7 @@ fn dib_to_bmp(dib: &[u8]) -> Vec<u8> {
     let colors = if used != 0 { used } else if bits <= 8 { 1u32 << bits } else { 0 };
     let masks = if compression == 3 && header_size == 40 { 12 } else { 0 };
     let offset = 14 + header_size + masks + colors as usize * 4;
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = Vec::with_capacity(dib.len() + 14);
     out.extend_from_slice(b"BM");
     out.extend_from_slice(&((dib.len() + 14) as u32).to_le_bytes());
@@ -2132,6 +2157,31 @@ pub(crate) fn art_color_of(v: u32) -> TextColor {
 
 #[cfg(test)]
 mod tests {
+
+    /// #350, #351: shape groups nested 50,000 deep (a damaged drawing: each group container holds the next, 8 bytes of header a level) are read on a thread of 2 MiB without overflowing its stack,
+    /// and no more than `MAX_ELEMENT_NESTING` of them are kept.
+    #[test]
+    fn groups_nested_without_end_do_not_overflow_the_stack() {
+        const DEEP: usize = 50_000;
+        let mut data = Vec::with_capacity(DEEP * 8);
+        for level in 0..DEEP {
+            data.extend_from_slice(&0x000Fu16.to_le_bytes());
+            data.extend_from_slice(&rt::SPGR_CONTAINER.to_le_bytes());
+            data.extend_from_slice(&(((DEEP - 1 - level) * 8) as u32).to_le_bytes());
+        }
+        let kept = std::thread::Builder::new()
+            .stack_size(2 * 1024 * 1024)
+            .spawn(move || {
+                let (patriarch, _) = record_at(&data, 0).expect("the outer container");
+                let groups = read_group(&patriarch, true);
+                // No shape holds a shape here, so nothing is made of the empty groups; the reading ended.
+                groups.len()
+            })
+            .unwrap()
+            .join()
+            .expect("the reading did not overflow the stack");
+        assert_eq!(kept, 0);
+    }
     use super::*;
 
     fn rec(ver: u8, inst: u16, ty: u16, data: &[u8]) -> Vec<u8> {
@@ -2284,6 +2334,7 @@ mod tests {
 
     #[test]
     fn a_presentation_with_a_password_is_opened_with_it() {
+        if ibis_doc_model::test_fixture::folder("editing").is_none() { return; }
         let plain = fixture("pptx-legacy.ppt");
         assert!(!is_encrypted(&plain));
         assert!(!cfb::stream(&plain, "Pictures").unwrap_or_default().is_empty(), "the pictures are in the Pictures stream");
@@ -2292,7 +2343,7 @@ mod tests {
             assert!(is_ppt(&locked) && is_encrypted(&locked), "{bits}");
             // Without the password the presentation is not read (and says why).
             let err = to_pptx_message(&locked);
-            assert!(err.contains("パスワード"), "{err}");
+            assert!(err.contains("password"), "{err}");
             assert_eq!(decrypt(&locked, "wrong").unwrap_err(), ibis_ooxml::encryption::DecryptError::WrongPassword);
             let opened = decrypt(&locked, "secret").unwrap();
             // The same presentation as the one that was not locked: the same text, shapes and pictures.

@@ -25,10 +25,10 @@ fn sidebar_shot(s:&mut Scenario,name:&str){
 }
 fn effects(){
  let _probe=buttons::Probe::new();let mut s=Scenario::open("test/editing/docx-report.docx");s.size(1200.,900.);
- let(id,_)=s.paragraph(0);s.click_text(ibis_doc_model::FlowPos::new(id,0));s.menu("insert.text-box");
+ let(id,_)=s.paragraph(0);s.click_text(ibis_doc_model::FlowPos::new(id,0));s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
  let tab=buttons::all().into_iter().find(|k|k.contains("docx-shape-format-tabs")&&k.ends_with(", 1)")).expect("decoration tab");buttons::click(&mut s,&tab);
- assert!(s.with(|e,_|e.doc_state().unwrap().text_box.as_ref().unwrap().effects.open.iter().all(|b|!*b)));
- sidebar_shot(&mut s,"shape-decoration-collapsed");
+ assert!(s.with(|e,_|e.doc_state().unwrap().text_box.as_ref().unwrap().effects.open.iter().all(|b|*b)),"the sections are expanded at first (K0107)");
+ sidebar_shot(&mut s,"shape-decoration-expanded");
  for index in 0..5{
   s.update(|e,_,cx|{let x=e.doc_state_mut().unwrap().text_box.as_mut().unwrap();x.effects.open=[false;8];x.effects.open[index]=true;cx.notify();});
   let key=buttons::all().into_iter().find(|k|k.contains("shape-effect-enable")&&k.ends_with(&format!(", {index})"))).expect("enabled checkbox");buttons::click(&mut s,&key);
@@ -42,10 +42,15 @@ fn effects(){
  let at=info.at;let effects=reloaded.flow.as_ref().unwrap().body.iter().find_map(|b|if let ibis_doc_model::Block::Paragraph(p)=b{if p.id==at.para{p.runs.iter().find_map(|r|if let ibis_doc_model::FlowRunKind::Shape(shape)=&r.kind{if let ibis_doc_model::ShapeKind::Auto(a)=&shape.kind{Some(a)}else{None}}else{None})}else{None}}else{None});
  assert!(effects.is_some(),"saved shape survives reopen");
  let saved=effects.unwrap();assert_eq!(saved.fill,info.effects.fill);assert_eq!(saved.shadow,info.effects.shadow);assert_eq!(saved.glow,info.effects.glow);assert_eq!(saved.soft_edge,info.effects.soft);assert_eq!(saved.reflection,info.effects.reflection);
+ // The gradient's check box turns it off and on again (K0107).
+ s.update(|e,_,cx|{let x=e.doc_state_mut().unwrap().text_box.as_mut().unwrap();x.effects.open=[false;8];x.effects.open[0]=true;cx.notify();});
+ let key=buttons::all().into_iter().find(|k|k.contains("shape-effect-enable")&&k.ends_with(", 0)")).expect("gradient check box");
+ buttons::click(&mut s,&key);assert!(!matches!(s.with(|e,_|e.text_box_at_caret().unwrap()).effects.fill,ibis_doc_model::Fill::Linear{..}),"OFF makes a solid fill");
+ buttons::click(&mut s,&key);assert!(matches!(s.with(|e,_|e.text_box_at_caret().unwrap()).effects.fill,ibis_doc_model::Fill::Linear{..}),"ON again");
 }
 fn text_tab(){
  let _probe=buttons::Probe::new();let mut s=Scenario::open("test/editing/docx-report.docx");s.size(1200.,900.);
- let(id,_)=s.paragraph(0);s.click_text(ibis_doc_model::FlowPos::new(id,0));s.menu("insert.text-box");
+ let(id,_)=s.paragraph(0);s.click_text(ibis_doc_model::FlowPos::new(id,0));s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
  s.update(|e,w,cx|{let t=e.doc_state().unwrap().text_box.as_ref().unwrap().text.clone();t.update(cx,|i,cx|i.replace_all("Sample text",w,cx));});
  let tab=buttons::all().into_iter().find(|k|k.contains("docx-shape-format-tabs")&&k.ends_with(", 2)")).expect("text tab");buttons::click(&mut s,&tab);
  sidebar_shot(&mut s,"docx-text-tab-collapsed");
@@ -108,7 +113,7 @@ fn sort_level(){
  s.screenshot("sort-levels-table");
 }
 
-fn tab_fixture(_: &mut crate::shell::editor::SlideEditor,_:&mut Window,cx:&mut Context<crate::shell::editor::SlideEditor>)->Option<crate::shell::chrome::SidebarPanel>{
+fn tab_fixture(_: &mut crate::shell::editor::BaseEditor,_:&mut Window,cx:&mut Context<crate::shell::editor::BaseEditor>)->Option<crate::shell::chrome::SidebarPanel>{
  use crate::shell::chrome::{self,TabMode};
  let row=|id,mode,labels:Vec<SharedString>,width|chrome::tab_control_with_mode(labels,0,id,mode,|_,_,_|{},cx).w(px(width));
  Some(chrome::SidebarPanel{title:"Tabs".into(),body:gpui_kit::component::v_flex().gap_3()
@@ -153,7 +158,7 @@ fn palette_wrap(){
  struct Reset; impl Drop for Reset{fn drop(&mut self){crate::shell::chrome::FORCED_SIDEBAR.with(|v|v.set(None));}} let _reset=Reset;
  use crate::shell::chrome::{self,SidebarPanel,FORCED_SIDEBAR};
  thread_local!{static FIELD:std::cell::Cell<Option<Bounds<Pixels>>>=const{std::cell::Cell::new(None)};}
- fn panel(_: &mut crate::shell::editor::SlideEditor,w:&mut Window,cx:&mut Context<crate::shell::editor::SlideEditor>)->Option<SidebarPanel>{
+ fn panel(_: &mut crate::shell::editor::BaseEditor,w:&mut Window,cx:&mut Context<crate::shell::editor::BaseEditor>)->Option<SidebarPanel>{
   let input=cx.new(|cx|gpui_kit::component::input::InputState::new(w,cx).default_value("000000"));
   let body=div().relative().w(px(124.)).child(chrome::panel_color_field("palette-wrap-test",&input,cx))
    .child(canvas(|_,_,_|(),|b,_,_,_|FIELD.with(|v|v.set(Some(b)))).absolute().inset_0());
@@ -192,7 +197,7 @@ fn theme_palette(){
 /// Integration coverage for the public popup API, including its real mouse hitboxes and dismiss chain.
 mod submenu_cascade_review {
     use super::{Scenario, buttons};
-    use crate::shell::{chrome::{self, FORCED_SIDEBAR, SidebarPanel}, editor::SlideEditor};
+    use crate::shell::{chrome::{self, FORCED_SIDEBAR, SidebarPanel}, editor::BaseEditor};
     use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
     use gpui_kit::*;
     use std::{cell::{Cell, RefCell}, rc::Rc};
@@ -213,7 +218,7 @@ mod submenu_cascade_review {
             STATE.with(|slot| { slot.borrow_mut().take(); });
         }
     }
-    fn panel(_: &mut SlideEditor, window: &mut Window, cx: &mut Context<SlideEditor>) -> Option<SidebarPanel> {
+    fn panel(_: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
         let (popup, measured, position) = STATE.with(|slot| {
             let mut slot = slot.borrow_mut();
             let state = slot.as_mut().expect("cascade scenario installed");

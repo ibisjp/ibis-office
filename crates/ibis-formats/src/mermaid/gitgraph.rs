@@ -189,6 +189,7 @@ pub(super) fn render_git_graph_svg(source: &str, config: &MermaidConfig) -> Opti
     }
 
     // Position along the time axis: one slot per commit, or (parallelCommits) one past the parents.
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut slot: Vec<usize> = Vec::with_capacity(commits.len());
     for (idx, c) in commits.iter().enumerate() {
         let s = if parallel {

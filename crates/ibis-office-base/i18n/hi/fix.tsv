@@ -1,0 +1,600 @@
+# ibisOffice UI text (Hindi): fix. key<TAB>text (shell/i18n.rs).
+fix.dedupe-edit.my-data-has-headers	मेरे डेटा में हेडर हैं: चालू
+fix.dedupe-edit.my-data-has-headers-off	मेरे डेटा में हेडर हैं: बंद
+fix.dedupe-edit.columns-compare	तुलना के कॉलम
+fix.dedupe-edit.unselect-all	सभी का चयन हटाएँ
+fix.dedupe-edit.remove-duplicates	डुप्लिकेट हटाएँ
+fix.goto-special.select	चुनें
+fix.goto-special.constants	स्थिरांक
+fix.goto-special.blanks	खाली सेल
+fix.goto-special.current-region	वर्तमान क्षेत्र
+fix.goto-special.last-cell	अंतिम सेल
+fix.goto-special.visible-cells-only	केवल दिखाई देने वाले सेल
+fix.goto-special.text	टेक्स्ट
+fix.goto-special.logicals	तार्किक मान
+fix.goto-special.errors	त्रुटियाँ
+fix.goto-special.go-special	विशेष पर जाएँ
+fix.text-columns.enter-break-positions-character	विभाजन स्थितियाँ 1 या अधिक वर्ण-गिनती के रूप में अल्पविराम से अलग करके लिखें (जैसे 3, 8)।
+fix.text-columns.enter-break-positions-e-g	विभाजन स्थितियाँ लिखें (जैसे 3, 8)।
+fix.text-columns.select-least-one-delimiter	कम से कम एक विभाजक चुनें।
+fix.text-columns.other-1-character	अन्य (1 वर्ण)
+fix.text-columns.only-one-column-can-converted	एक बार में केवल एक कॉलम बदला जा सकता है।
+fix.text-columns.enter-destination-cell-e-g	गंतव्य सेल लिखें (जैसे B1)।
+fix.text-columns.there-no-data-split	विभाजित करने के लिए कोई डेटा नहीं है।
+fix.text-columns.there-already-data-here-replace	यहाँ पहले से डेटा है। उसे बदलने के लिए फिर से विभाजित करें पर क्लिक करें।
+fix.text-columns.delimiters	विभाजक
+fix.text-columns.fixed-width	निश्चित चौड़ाई
+fix.text-columns.break-positions-characters-start	विभाजन स्थितियाँ (शुरू से वर्ण)
+fix.text-columns.tab	टैब
+fix.text-columns.semicolon	अर्धविराम
+fix.text-columns.comma	अल्पविराम
+fix.text-columns.space	स्पेस
+fix.text-columns.treat-consecutive-delimiters-one	लगातार विभाजकों को एक माने
+fix.text-columns.destination	गंतव्य
+fix.text-columns.preview	पूर्वावलोकन
+fix.text-columns.replace	बदलें
+fix.text-columns.split	विभाजित करें
+fix.text-columns.text-columns	टेक्स्ट को कॉलम में बदलें
+fix.validation.value-does-not-match-data	यह मान इस सेल के लिए तय डेटा सत्यापन की शर्तों से मेल नहीं खाता।
+fix.validation.input-message-optional	इनपुट संदेश (वैकल्पिक)
+fix.pivot-options.data	डेटा
+fix.goto.footnote	फ़ुटनोट
+fix.goto.endnote	एंडनोट
+fix.help-panels.start	इससे शुरू करें
+fix.dedupe-edit.select-all	सभी चुनें
+fix.validation.clear-all	सभी साफ़ करें
+fix.pivot.settings	सेटिंग
+dedupe.done	{gone} डुप्लिकेट मान मिले और हटाए गए; {left} अनोखे मान बचे हैं।
+dedupe.column-heading	कॉलम {column} ({heading})
+dedupe.column	कॉलम {column}
+text-columns.done	{rows} पंक्तियाँ विभाजित की गईं।
+text-columns.source	विभाजित किए जाने वाले सेल: {cells}
+text-columns.quote	टेक्स्ट क्वालिफ़ायर: {quote}
+text-columns.format	कॉलम डेटा फ़ॉर्मैट: {format}
+goto-special.done	{count} सेल चुने गए।
+edit.refused	यह नहीं किया जा सकता ({error})।
+flash-fill.done	फ़्लैश फ़िल: {count} सेल भरे गए।
+fix.misc.flash-fill-couldn-t-recognize	फ़्लैश फ़िल कोई पैटर्न नहीं पहचान सका। कॉलम में एक उदाहरण लिखें और फिर कोशिश करें।
+fix.validation.any-value	कोई भी मान
+fix.validation.whole-number	पूर्ण संख्या
+fix.validation.decimal	दशमलव
+fix.validation.list	सूची
+fix.validation.text-length	टेक्स्ट की लंबाई
+fix.validation.between	के बीच
+fix.validation.not-between	के बीच नहीं
+fix.validation.equal	बराबर
+fix.validation.not-equal	बराबर नहीं
+fix.validation.greater-than	से बड़ा
+fix.validation.less-than	से छोटा
+fix.validation.greater-than-equal	से बड़ा या बराबर
+fix.validation.less-than-equal	से छोटा या बराबर
+fix.validation.stop	रोकें
+fix.validation.warning	चेतावनी
+fix.validation.information	सूचना
+fix.validation.allow	अनुमति दें
+fix.validation.source	स्रोत
+fix.validation.ignore-blank	खाली को अनदेखा करें
+fix.validation.cell-dropdown	सेल में ड्रॉप-डाउन
+fix.validation.input-message	इनपुट संदेश
+fix.validation.error-alert	त्रुटि चेतावनी
+fix.validation.show-input-message-when-cell	सेल चुने जाने पर इनपुट संदेश दिखाएँ
+fix.validation.show-error-alert-after-invalid	अमान्य डेटा लिखे जाने पर त्रुटि चेतावनी दिखाएँ
+fix.validation.value-range-formula-list-comma	मान, सीमा या सूत्र (सूची: अल्पविराम से अलग)
+fix.validation.second-value-between	दूसरा मान (के बीच के लिए)
+fix.validation.enter-source	स्रोत लिखें।
+fix.validation.enter-formula	सूत्र लिखें।
+fix.validation.validation-rule-set	सत्यापन नियम सेट किया गया।
+fix.validation.validation-rules-cleared	सत्यापन नियम साफ़ किए गए।
+xlsx.protect-sheet	शीट सुरक्षित करें…
+xlsx.unprotect-sheet	शीट की सुरक्षा हटाएँ…
+xlsx.lock-cells	सेल लॉक करें
+xlsx.hide-formulas	सूत्र छिपाएँ
+fix.protection.cell-chart-you-re-trying	जिस सेल या चार्ट को आप बदलना चाहते हैं, वह सुरक्षित शीट पर है। बदलाव के लिए शीट की सुरक्षा हटाएँ। पासवर्ड माँगा जा सकता है।
+fix.protection.select-locked-cells	लॉक किए सेल चुनें
+fix.protection.select-unlocked-cells	अनलॉक किए सेल चुनें
+fix.protection.format-cells	सेल फ़ॉर्मैट करें
+fix.protection.format-columns	कॉलम फ़ॉर्मैट करें
+fix.protection.format-rows	पंक्तियाँ फ़ॉर्मैट करें
+fix.protection.insert-columns	कॉलम सम्मिलित करें
+fix.protection.insert-rows	पंक्तियाँ सम्मिलित करें
+fix.protection.insert-hyperlinks	हाइपरलिंक सम्मिलित करें
+fix.protection.delete-columns	कॉलम हटाएँ
+fix.protection.delete-rows	पंक्तियाँ हटाएँ
+fix.protection.use-autofilter	स्वतः फ़िल्टर उपयोग करें
+fix.protection.use-pivottable-pivotchart	PivotTable & PivotChart उपयोग करें
+fix.protection.edit-objects	ऑब्जेक्ट संपादित करें
+fix.protection.edit-scenarios	परिदृश्य संपादित करें
+fix.protection.password-optional	पासवर्ड (वैकल्पिक)
+fix.protection.reenter-password	पासवर्ड फिर से लिखें
+fix.protection.protect-worksheet-contents-locked	वर्कशीट और लॉक किए सेल की सामग्री सुरक्षित करें
+fix.protection.allow-all-users-worksheet	इस वर्कशीट के सभी उपयोगकर्ताओं को अनुमति दें
+fix.protection.unprotect-sheet	शीट की सुरक्षा हटाएँ
+fix.protection.protect-sheet	शीट सुरक्षित करें
+fix.protection.unprotect	सुरक्षा हटाएँ
+fix.protection.protect-sheet-2	शीट सुरक्षित करें
+fix.protection.confirmation-password-not	पुष्टि पासवर्ड मेल नहीं खाता।
+fix.protection.password-you-supplied-not-correct	आपने जो पासवर्ड दिया वह सही नहीं है।
+xlsx.series	श्रृंखला…
+fix.series.series	श्रृंखला
+fix.series.type	प्रकार
+fix.series.date-unit	दिनांक इकाई
+fix.series.day	दिन
+fix.series.weekday	सप्ताह का दिन
+fix.series.month	महीना
+fix.series.year	वर्ष
+fix.series.step-value	चरण मान
+fix.series.stop-value	समाप्ति मान
+fix.series.enter-step-value	चरण मान लिखें।
+fix.series.enter-number-date-stop-value	समाप्ति मान के रूप में संख्या या दिनांक लिखें।
+fix.series.enter-stop-value-fill-one	एक सेल से भरने के लिए समाप्ति मान लिखें।
+fix.series.enter-number-date-first-cell	पहले सेल में संख्या या दिनांक लिखें।
+page-setup.bad	{field} के लिए 0 या उससे अधिक की संख्या (mm) लिखें।
+fix.help-panels.left-inside	बाएँ (अंदर)
+fix.help-panels.right-outside	दाएँ (बाहर)
+fix.help-panels.gutter	गटर
+fix.help-panels.gutter-position	गटर की स्थिति
+fix.help-panels.mirror-margins	दर्पण हाशिए
+fix.help-panels.header-footer-edge	हेडर और फ़ुटर (किनारे से)
+fix.help-panels.top	ऊपर
+fix.help-panels.center	केंद्र
+fix.help-panels.bottom	नीचे
+fix.help-panels.margins-too-large-paper	हाशिए कागज़ के लिए बहुत बड़े हैं।
+fix.help-panels.page-setup-changed	पृष्ठ सेटअप बदला गया।
+fix.help-panels.footnote-endnote	फ़ुटनोट और एंडनोट
+fix.help-panels.location	स्थान
+fix.help-panels.bottom-page	पृष्ठ के नीचे
+fix.help-panels.below-text	टेक्स्ट के नीचे
+fix.help-panels.end-section	अनुभाग के अंत में
+fix.help-panels.end-document	दस्तावेज़ के अंत में
+fix.help-panels.number-format	संख्या फ़ॉर्मैट
+fix.help-panels.numbering	क्रमांकन
+fix.help-panels.continuous	सतत
+fix.help-panels.restart-each-section	हर अनुभाग पर फिर से शुरू करें
+fix.help-panels.restart-each-page	हर पृष्ठ पर फिर से शुरू करें
+fix.help-panels.enter-whole-number-1-more	इससे शुरू करें के लिए 1 या उससे बड़ी पूर्ण संख्या लिखें।
+fix.help-panels.footnote-endnote-settings-changed	फ़ुटनोट और एंडनोट सेटिंग बदली गईं।
+docx.list.format	संख्या फ़ॉर्मैट
+docx.list.suffix	संख्या के बाद
+docx.list.suffix-tab	टैब वर्ण
+docx.list.suffix-space	स्पेस
+docx.list.suffix-none	कुछ नहीं
+docx.bookmark	बुकमार्क…
+fix.help-panels.bookmark	बुकमार्क
+fix.help-panels.bookmark-name	बुकमार्क नाम
+fix.common.add	जोड़ें
+fix.help-panels.hidden-bookmarks	छिपे बुकमार्क
+fix.help-panels.bookmark-name-must-begin-letter	बुकमार्क नाम अक्षर से शुरू होना चाहिए और उसमें केवल अक्षर, संख्याएँ और _ हों (अधिकतम 40 वर्ण)।
+fix.help-panels.bookmark-added	बुकमार्क जोड़ा गया।
+fix.help-panels.bookmark-deleted	बुकमार्क हटाया गया।
+fix.list-formats.japanese-counting	जापानी गिनती
+fix.list-formats.iroha	इरोहा
+docx.watermark	वॉटरमार्क…
+fix.help-panels.watermark	वॉटरमार्क
+fix.help-panels.remove-watermark	वॉटरमार्क हटाएँ
+fix.help-panels.semitransparent	अर्ध-पारदर्शी
+fix.help-panels.diagonal	तिरछा
+fix.print.horizontal	क्षैतिज
+fix.help-panels.confidential	गोपनीय
+fix.help-panels.do-not-copy	कॉपी न करें
+fix.help-panels.asap	तुरंत
+fix.help-panels.draft	ड्राफ़्ट
+fix.help-panels.sample	नमूना
+fix.help-panels.urgent	अत्यावश्यक
+fix.help-panels.silver	चाँदी
+docx.style.new	नई शैली…
+fix.style-new.new-style	नई शैली
+fix.style-new.paragraph	अनुच्छेद
+fix.style-new.style-based	इस पर आधारित शैली
+fix.style-new.style-following-paragraph	अगले अनुच्छेद की शैली
+fix.style-new.change-base	आधार बदलें
+fix.style-new.style-name-based	शैली “{name}” इस पर आधारित है
+fix.style-new.enter-name-style	शैली का नाम लिखें।
+fix.style-new.style-name-already-exists	इस नाम की शैली पहले से मौजूद है।
+fix.style-new.there-no-style-named-name	“{name}” नाम की कोई शैली नहीं है।
+fix.misc.style-name-created	शैली “{name}” बनाई गई।
+fix.style-new.style-can-t-base-based	वह शैली आधार नहीं बन सकती (वह इसी पर आधारित है)।
+fix.style-new.base-style-changed	आधार शैली बदली गई।
+docx.cstyle	वर्ण शैलियाँ
+docx.cstyle.clear	वर्ण शैली साफ़ करें
+app.settings	सेटिंग…
+fix.right-tabs.chart-editor	चार्ट संपादक
+fix.right-tabs.format	फ़ॉर्मैट
+fix.file-actions.opened-preview-press-p-print	Preview में खोला गया। छापने के लिए ⌘P दबाएँ।
+app.file.print	छापें…
+fix.symbols.punctuation-symbols	विराम चिह्न और प्रतीक
+fix.symbols.mathematical-operators	गणितीय संक्रियक
+fix.symbols.greek	ग्रीक
+fix.symbols.box-drawing-shapes	बॉक्स ड्रॉइंग और आकार
+fix.symbols.circled-numbers-units	वृत्ताकार संख्याएँ और इकाइयाँ
+fix.symbols.symbols-special-characters	प्रतीक और विशेष वर्ण
+about.version	संस्करण {version}
+about.license	AGPL-3.0-only या वाणिज्यिक लाइसेंस के तहत प्रदान किया गया।
+about.hwp-spec-credit	HWP आयात Hancom के प्रकाशित विनिर्देश पर आधारित है।
+about.update-available	नया संस्करण उपलब्ध है।
+fix.picture-panel.rotate-flip	घुमाएँ और पलटें
+fix.picture-panel.rotate-left-90	बाईं ओर 90° घुमाएँ
+fix.picture-panel.rotate-right-90	दाईं ओर 90° घुमाएँ
+fix.picture-panel.flip-horizontal	क्षैतिज पलटें
+fix.picture-panel.flip-vertical	लंबवत पलटें
+fix.picture-panel.crop	क्रॉप
+fix.picture-panel.apply-crop	क्रॉप लागू करें
+fix.picture-panel.enter-crop-number-0-up	क्रॉप को 0 से 100 (%) से कम की संख्या के रूप में लिखें।
+fix.picture-panel.top-plus-bottom-left-plus	ऊपर और नीचे का योग, तथा बाएँ और दाएँ का योग, प्रत्येक 100% से कम होना चाहिए।
+fix.toolbar.don-t-add-space-between	एक ही शैली के अनुच्छेदों के बीच स्थान न जोड़ें
+fix.toolbar.none-0-pt	कोई नहीं (0 pt)
+fix.toolbar.1-pt-above	1 pt और उससे अधिक
+fix.toolbar.10-pt-above	10 pt और उससे अधिक
+fix.toolbar.12-pt-above-default	12 pt और उससे अधिक (डिफ़ॉल्ट)
+fix.toolbar.14-pt-above	14 pt और उससे अधिक
+fix.toolbar.16-pt-above	16 pt और उससे अधिक
+fix.toolbar.18-pt-above	18 pt और उससे अधिक
+fix.toolbar.clear-setting	सेटिंग साफ़ करें
+xlsx.print-options	छपाई विकल्प
+xlsx.print.gridlines	ग्रिडलाइन
+xlsx.print.headings	शीर्षक
+xlsx.print.black-white	काला & सफ़ेद
+xlsx.print.draft	ड्राफ़्ट
+fix.print.columns-repeat-left	बाईं ओर दोहराए जाने वाले कॉलम
+fix.print.use-selected-columns	चुने गए कॉलम उपयोग करें
+fix.print.columns-repeat-left-cols-printed	बाईं ओर दोहराए जाने वाले कॉलम: {cols} (हर पृष्ठ के बाईं ओर छपेंगे)
+fix.print.columns-repeat-left-none	बाईं ओर दोहराए जाने वाले कॉलम: कोई नहीं
+fix.print.postcard	पोस्टकार्ड
+fix.print.center-page	पृष्ठ पर केंद्रित करें
+fix.print.vertical	लंबवत
+pptx.insert-chart.pie-of-pie	पाई ऑफ़ पाई
+pptx.insert-chart.bar-of-pie	बार ऑफ़ पाई
+fix.chart-edit.pie-chart-type	ऑफ़-पाई चार्ट प्रकार
+fix.chart-edit.pie-pie	पाई ऑफ़ पाई
+fix.chart-edit.bar-pie	बार ऑफ़ पाई
+fix.chart-edit.split-series	श्रृंखला इसके अनुसार विभाजित करें
+fix.chart-edit.percent	%
+fix.chart-edit.split-position-value	विभाजन स्थिति / मान
+fix.chart-edit.second-plot-size	दूसरे प्लॉट का आकार
+fix.chart-edit.enter-number-split-position-value	विभाजन स्थिति / मान के लिए संख्या लिखें।
+fix.chart-edit.enter-integer-between-5-200	दूसरे प्लॉट के आकार के लिए 5 से 200 के बीच पूर्ण संख्या लिखें।
+pptx.insert-chart.stock-hlc	स्टॉक (हाई-लो-क्लोज़)
+pptx.insert-chart.stock-ohlc	स्टॉक (ओपन-हाई-लो-क्लोज़)
+pptx.insert-chart.stock-vhlc	स्टॉक (वॉल्यूम-हाई-लो-क्लोज़)
+pptx.insert-chart.stock-vohlc	स्टॉक (वॉल्यूम-ओपन-हाई-लो-क्लोज़)
+fix.chart-edit.stock-chart-options	स्टॉक चार्ट विकल्प
+fix.chart-edit.high-low-lines	हाई-लो रेखाएँ
+fix.chart-edit.up-down-bars	अप/डाउन बार
+fix.chart-edit.drop-lines	ड्रॉप रेखाएँ
+xlsx.chart-series	श्रृंखला
+xlsx.chart-series-add	+ श्रृंखला जोड़ें
+xlsx.chart-series-last-error	अंतिम श्रृंखला हटाई नहीं जा सकती।
+xlsx.chart-series-reorder-error	इस चार्ट की श्रृंखलाओं का क्रम नहीं बदला जा सकता।
+xlsx.chart-series-add-error	इस चार्ट में श्रृंखला नहीं जोड़ी जा सकती।
+xlsx.chart-series-delete-error	इस चार्ट की श्रृंखला नहीं हटाई जा सकती।
+xlsx.arrange-all	सभी व्यवस्थित करें...
+xlsx.arrange-windows	विंडो व्यवस्थित करें
+xlsx.arrange-tiled	टाइल
+xlsx.arrange-horizontal	क्षैतिज
+xlsx.arrange-vertical	लंबवत
+xlsx.arrange-cascade	कैस्केड
+xlsx.arrange-active-only	सक्रिय कार्यपुस्तिका की विंडो
+fix.arrange-windows.arrange-windows	विंडो व्यवस्थित करें
+fix.arrange-windows.arrange	व्यवस्थित करें
+fix.arrange-windows.tiled	टाइल
+fix.arrange-windows.horizontal	क्षैतिज
+fix.arrange-windows.vertical	लंबवत
+fix.arrange-windows.cascade	कैस्केड
+fix.arrange-windows.windows-active-workbook	सक्रिय कार्यपुस्तिका की विंडो
+xlsx.new-window	नई विंडो
+fix.misc.new-window	नई विंडो
+fix.editor.do-you-want-save-changes	क्या आप बदलाव सहेजना चाहते हैं?
+fix.editor.don-t-save	सहेजें नहीं
+xlsx.sync-scrolling	एक साथ स्क्रॉल करें
+xlsx.reset-window-position	विंडो की स्थिति रीसेट करें
+fix.misc.view-side-side	साथ-साथ देखें
+fix.misc.synchronous-scrolling	एक साथ स्क्रॉल करें
+fix.misc.reset-window-position	विंडो की स्थिति रीसेट करें
+xlsx.compatibility.title	संगतता जाँचकर्ता
+xlsx.compatibility.desc	कार्यपुस्तिका में ऐसी सुविधाएँ खोजता है जो Excel के पुराने संस्करणों (97-2003) में समर्थित नहीं हैं, और समस्याओं का सारांश देता है।
+xlsx.compatibility.passed	कोई संगतता समस्या नहीं मिली
+xlsx.compatibility.passed-sub	इस कार्यपुस्तिका में ऐसी सुविधाएँ नहीं हैं जिनसे Excel 97-2003 में कार्यक्षमता की बड़ी हानि हो।
+xlsx.compatibility.significant	कार्यक्षमता की बड़ी हानि
+xlsx.compatibility.minor	सटीकता में मामूली हानि
+xlsx.compatibility.recheck	फिर से जाँचें
+xlsx.compatibility.recheck-done	संगतता जाँच फिर से की गई।
+fix.misc.check-compatibility	संगतता जाँचें…
+fix.misc.compatibility-checker	संगतता जाँचकर्ता
+fix.misc.significant-loss-functionality	कार्यक्षमता की बड़ी हानि
+fix.misc.minor-loss-fidelity	सटीकता में मामूली हानि
+fix.misc.recheck	फिर से जाँचें
+xlsx.autorecover-settings	स्वतः पुनर्प्राप्ति सेटिंग…
+xlsx.autorecover.settings-title	स्वतः पुनर्प्राप्ति सेटिंग
+xlsx.autorecover.section-general	सामान्य सेटिंग
+xlsx.autorecover.enabled-label	स्वतः पुनर्प्राप्ति जानकारी इतने अंतराल पर सहेजें
+xlsx.autorecover.interval-label	अंतराल
+xlsx.autorecover.interval-minutes-unit	मिनट
+xlsx.autorecover.keep-unsaved-label	बिना सहेजे बंद करने पर अंतिम स्वतः पुनर्प्राप्त संस्करण रखें
+xlsx.autorecover.section-location	फ़ाइल स्थान
+xlsx.autorecover.location-label	स्वतः पुनर्प्राप्ति फ़ाइल स्थान
+xlsx.autorecover.reset-location	डिफ़ॉल्ट पर रीसेट करें
+xlsx.autorecover.section-workbook	वर्तमान कार्यपुस्तिका
+xlsx.autorecover.disable-workbook-label	केवल इस कार्यपुस्तिका के लिए स्वतः पुनर्प्राप्ति बंद करें
+xlsx.autorecover.save-now-btn	अभी स्वतः पुनर्प्राप्ति डेटा सहेजें
+xlsx.autorecover.save-btn	सेटिंग सहेजें
+xlsx.autorecover.saved-msg	सेटिंग सहेजी गईं।
+xlsx.autorecover.error-interval	1 से 120 मिनट के बीच अंतराल निर्दिष्ट करें।
+xlsx.autorecover.error-path	गंतव्य फ़ोल्डर नहीं बनाया जा सका
+xlsx.autorecover.now-done	स्वतः पुनर्प्राप्ति स्नैपशॉट सहेजा गया
+xlsx.autorecover.now-failed	स्वतः पुनर्प्राप्ति स्नैपशॉट सहेजने में विफल
+xlsx.autorecover.banner-text	[स्वतः पुनर्प्राप्ति] यह कार्यपुस्तिका अप्रत्याशित बंद होने के बाद पुनर्प्राप्त की गई। बदलाव रखने के लिए इसे सहेजें।
+xlsx.autorecover.save-as	इस नाम से सहेजें
+xlsx.autorecover.discard	त्यागें
+xlsx.autorecover.wasm-save-unsupported	ब्राउज़र संस्करण में स्वतः पुनर्प्राप्ति स्नैपशॉट समर्थित नहीं हैं
+xlsx.recover-unsaved	बिना सहेजी कार्यपुस्तिकाएँ पुनर्प्राप्त करें…
+xlsx.recover.title	बिना सहेजी कार्यपुस्तिकाएँ पुनर्प्राप्त करें
+xlsx.recover.panel-desc	बिना सहेजे बंद की गई कार्यपुस्तिकाओं के स्वचालित बैकअप की सूची।
+xlsx.recover.empty-title	पुनर्प्राप्त करने के लिए कोई बिना सहेजी कार्यपुस्तिका नहीं है
+xlsx.recover.empty-desc	बिना सहेजे या अप्रत्याशित समाप्ति के बाद बंद हुई फ़ाइलें यहाँ दिखेंगी।
+xlsx.recover.date-label	दिनांक
+xlsx.recover.size-label	आकार
+xlsx.recover.opened-status	पुनर्प्राप्त कार्यपुस्तिका खोली गई
+xlsx.recover.open-failed	फ़ाइल खोलने में विफल
+xlsx.recover.deleted-msg	पुनर्प्राप्त फ़ाइल हटाई गई।
+xlsx.recover.all-deleted-msg	सभी पुनर्प्राप्त फ़ाइलें हटाई गईं।
+xlsx.recover.clear-all	सभी साफ़ करें
+xlsx.recover.rescan	फिर से खोजें
+xlsx.recover.wasm-unsupported	ब्राउज़र संस्करण में बिना सहेजी कार्यपुस्तिकाएँ पुनर्प्राप्त करना समर्थित नहीं है
+xlsx.backup-save-settings	बैकअप और सहेजने की सेटिंग…
+xlsx.backupsave.panel-title	बैकअप & सहेजने की सेटिंग
+xlsx.backupsave.section-default-loc	डिफ़ॉल्ट सहेजने का स्थान
+xlsx.backupsave.default-loc-desc	नई कार्यपुस्तिकाएँ सहेजते समय डिफ़ॉल्ट फ़ोल्डर निर्दिष्ट करें।
+xlsx.backupsave.reset-default-loc	डिफ़ॉल्ट पर रीसेट करें
+xlsx.backupsave.section-backup	बैकअप प्रति बनाएँ
+xlsx.backupsave.always-backup-label	सहेजते समय हमेशा बैकअप प्रति बनाएँ
+xlsx.backupsave.backup-format-label	बैकअप फ़ॉर्मैट
+xlsx.backupsave.format-xlk	Excel संगत (.xlk)
+xlsx.backupsave.format-xlsx	Excel कार्यपुस्तिका (.xlsx)
+xlsx.backupsave.backup-location-label	स्थान
+xlsx.backupsave.loc-same-folder	मूल फ़ाइल जैसा
+xlsx.backupsave.loc-custom-folder	अलग फ़ोल्डर
+xlsx.backupsave.custom-folder-label	बैकअप गंतव्य फ़ोल्डर
+xlsx.backupsave.section-workbook	वर्तमान कार्यपुस्तिका सेटिंग
+xlsx.backupsave.wb-backup-label	इस कार्यपुस्तिका का हमेशा बैकअप बनाएँ
+xlsx.backupsave.backup-now-btn	अभी बैकअप बनाएँ
+xlsx.backupsave.error-default-path	डिफ़ॉल्ट सहेजने का फ़ोल्डर नहीं बनाया जा सका
+xlsx.backupsave.error-backup-path	बैकअप गंतव्य फ़ोल्डर नहीं बनाया जा सका
+xlsx.backupsave.save-failed	सेटिंग सहेजने में विफल
+xlsx.backupsave.saved-msg	सेटिंग सहेजी गईं।
+xlsx.backupsave.wasm-unsupported	ब्राउज़र संस्करण में बैकअप सेटिंग समर्थित नहीं हैं
+xlsx.backupsave.backup-now-done	बैकअप बनाया गया
+xlsx.backupsave.backup-now-failed	बैकअप बनाने में विफल
+xlsx.backupsave.need-save-first	कार्यपुस्तिका अभी सहेजी नहीं गई है। पहले कार्यपुस्तिका सहेजें।
+xlsx.backupsave.save-settings-btn	सेटिंग सहेजें
+xlsx.open-and-repair	खराब कार्यपुस्तिका की मरम्मत करें…
+xlsx.repair.title	खराब कार्यपुस्तिका की मरम्मत करें
+xlsx.repair.desc	दूषित Excel कार्यपुस्तिकाओं की मरम्मत करें या सूत्र और मान निकालें।
+xlsx.repair.file-label	मरम्मत के लिए कार्यपुस्तिका
+xlsx.repair.browse-btn	ब्राउज़ करें…
+xlsx.repair.prompt-file	मरम्मत के लिए कार्यपुस्तिका चुनें
+xlsx.repair.mode-label	मरम्मत विकल्प
+xlsx.repair.mode-repair	मरम्मत (अनुशंसित)
+xlsx.repair.mode-repair-desc	यथासंभव अधिक डेटा, फ़ॉर्मैटिंग और सूत्र पुनर्प्राप्त करें।
+xlsx.repair.mode-formulas	डेटा निकालें: सूत्र पुनर्प्राप्त करें
+xlsx.repair.mode-formulas-desc	सूत्र और मान निकालें, शैलियाँ और ऑब्जेक्ट हटाते हुए।
+xlsx.repair.mode-values	डेटा निकालें: मानों में बदलें
+xlsx.repair.mode-values-desc	सूत्रों को स्थिर गणना किए मानों में बदलें और सुरक्षित रूप से निकालें।
+xlsx.repair.execute-btn	मरम्मत करें और खोलें
+xlsx.repair.close-btn	बंद करें
+xlsx.repair.error-no-file	कोई फ़ाइल निर्दिष्ट नहीं।
+xlsx.repair.error-not-found	निर्दिष्ट फ़ाइल नहीं मिली।
+xlsx.repair.error-read	फ़ाइल पढ़ने में विफल
+xlsx.repair.error-failed	कार्यपुस्तिका की मरम्मत विफल
+xlsx.repair.success-msg	कार्यपुस्तिका की मरम्मत सफलतापूर्वक हो गई।
+xlsx.repair.banner-default	[मरम्मत किया गया] यह कार्यपुस्तिका दूषित होने से मरम्मत की गई। परिणाम जाँचें और नई फ़ाइल के रूप में सहेजें।
+xlsx.repair.banner-tag	मरम्मत किया गया
+xlsx.repair.banner-advice	परिणाम जाँचें और नई फ़ाइल के रूप में सहेजें।
+xlsx.repair.show-report-btn	रिपोर्ट दिखाएँ
+xlsx.repair.banner-close	खारिज करें
+xlsx.insert.wordart	WordArt
+xlsx.insert.wordart-styles	WordArt शैलियाँ
+xlsx.text.warp	रूपांतरण
+xlsx.text.wordart-styles	WordArt शैलियाँ
+xlsx.wordart.style1	भरण: काला, टेक्स्ट 1
+xlsx.wordart.style2	भरण: नीला, एक्सेंट 1, छाया
+xlsx.wordart.style3	भरण: नारंगी, एक्सेंट 2, रूपरेखा
+xlsx.wordart.style4	भरण: सफ़ेद, रूपरेखा: काला
+xlsx.wordart.style5	भरण: सुनहरा, छाया
+xlsx.wordart.style6	भरण: नीला, रूपरेखा: सफ़ेद, छाया
+xlsx.text.warp.none	कोई रूपांतरण नहीं
+xlsx.text.warp.arch-up	ऊपर मेहराब
+xlsx.text.warp.arch-down	नीचे मेहराब
+xlsx.text.warp.circle	वृत्त
+xlsx.text.warp.button	बटन
+xlsx.text.warp.curve-up	ऊपर वक्र
+xlsx.text.warp.curve-down	नीचे वक्र
+xlsx.text.warp.wave1	लहर 1
+xlsx.text.warp.wave2	लहर 2
+xlsx.text.warp.double-wave1	डबल लहर 1
+xlsx.text.warp.inflate	फुलाएँ
+xlsx.text.warp.deflate	सिकोड़ें
+xlsx.text.warp.stop	रोकें
+xlsx.text.warp.triangle	त्रिभुज
+xlsx.text.warp.triangle-inverted	उल्टा त्रिभुज
+xlsx.text.warp.chevron	शेवरॉन
+xlsx.text.warp.chevron-inverted	उल्टा शेवरॉन
+xlsx.text.warp.fade-right	दाएँ फ़ेड
+xlsx.text.warp.fade-left	बाएँ फ़ेड
+xlsx.text.warp.fade-up	ऊपर फ़ेड
+xlsx.text.warp.fade-down	नीचे फ़ेड
+xlsx.chart.save-template	टेम्पलेट के रूप में सहेजें…
+xlsx.chart-save-template	टेम्पलेट के रूप में सहेजें…
+xlsx.chart.apply-template	टेम्पलेट लागू करें…
+xlsx.chart-apply-template	टेम्पलेट लागू करें…
+fix.chart-template.chart-template	चार्ट टेम्पलेट
+fix.chart-template.apply-template	टेम्पलेट लागू करें
+fix.chart-template.save-template	टेम्पलेट के रूप में सहेजें
+fix.chart-template.template-name	टेम्पलेट नाम
+fix.chart-template.saved-templates	सहेजे गए टेम्पलेट
+fix.chart-template.no-saved-templates-found	कोई सहेजा टेम्पलेट नहीं मिला।
+fix.chart-template.apply-file	फ़ाइल से लागू करें…
+fix.chart-template.select-chart-template	चार्ट टेम्पलेट चुनें
+fix.chart-template.invalid-template-name	अमान्य टेम्पलेट नाम।
+fix.chart-template.please-select-template-apply	लागू करने के लिए टेम्पलेट चुनें।
+fix.chart-edit.surface-type	सतह प्रकार
+fix.chart-edit.3-d-surface	3-D सतह
+fix.chart-edit.3-d-wireframe	3-D वायरफ़्रेम
+fix.chart-edit.contour	कंटूर
+fix.chart-edit.wireframe-contour	वायरफ़्रेम कंटूर
+pptx.insert-chart.surface-3d	3-D सतह
+pptx.insert-chart.surface-3d-wireframe	3-D वायरफ़्रेम सतह
+pptx.insert-chart.contour	कंटूर
+pptx.insert-chart.contour-wireframe	वायरफ़्रेम कंटूर
+xlsx.insert-pivot-chart	पिवोट चार्ट…
+xlsx.pivot-chart	पिवोट चार्ट
+xlsx.pivot-chart-source	जुड़ी PivotTable
+xlsx.pivot-chart-open-fields	PivotTable फ़ील्ड…
+xlsx.pivot-chart-inserted	PivotChart सम्मिलित किया गया
+xlsx.toggle-phonetic	फ़ुरिगाना दिखाएँ/छिपाएँ
+xlsx.phonetic-edit	फ़ुरिगाना संपादित करें…
+fix.phonetic.edit-furigana	फ़ुरिगाना संपादित करें
+fix.phonetic.furigana	फ़ुरिगाना
+fix.phonetic.cell	सेल
+
+
+fix.font-name.yu-mincho	Yu Mincho
+fix.font-name.yu-gothic	Yu Gothic
+fix.font-name.ms-mincho	MS Mincho
+fix.font-name.ms-gothic	MS Gothic
+fix.font-name.biz-udp-mincho	BIZ UDPMincho
+fix.font-name.biz-udp-gothic	BIZ UDPGothic
+help.update-log	अपडेट लॉग दिखाएँ
+fix.update.found	ibisOffice का नया संस्करण उपलब्ध है। क्या आप अपडेट करना चाहते हैं?
+fix.update.found.detail	संस्करण {version} (आपके पास {current})। अपडेट के लिए ibisOffice बंद होकर फिर खुलेगा।
+fix.update.yes	हाँ
+fix.update.open-site	डाउनलोड पेज खोलें
+fix.update.no	नहीं
+fix.update.failed	ibisOffice अपडेट नहीं किया जा सका।
+fix.update.failed.detail	डाउनलोड पेज से फिर से डाउनलोड और इंस्टॉल करें: {url}
+fix.update.translocated.detail	ibisOffice.app को Applications फ़ोल्डर में ले जाकर फिर से खोलें, तब यह अपने आप अपडेट हो सकता है।
+fix.update.setting	शुरू होते समय अपडेट जाँचें
+fix.update.setting.note	नया संस्करण होने पर ibisOffice उसे डाउनलोड करता है और अपडेट करने के लिए पूछता है।
+fix.update.log-path	अपडेट लॉग: {log}
+fix.formula-bar.expand	सूत्र बार विस्तृत करें
+fix.formula-bar.collapse	सूत्र बार संक्षिप्त करें
+xlsx.chart-type	चार्ट प्रकार
+fix.validation.continue	जारी रखें?
+fix.validation.cancel	रद्द करें
+fix.move.overwrite	क्या आप गंतव्य सेल की सामग्री बदलना चाहते हैं?
+fix.move.ok	ठीक है
+fix.menu.search-placeholder	खोजें
+fix.menu.not-found	नहीं मिला
+help.check-update	अपडेट जाँचें
+fix.update.latest	ibisOffice अद्यतन है।
+fix.update.latest.detail	आपके पास संस्करण {current} है।
+fix.update.check-failed	अपडेट नहीं जाँचे जा सके।
+fix.update.check-failed.detail	जाँचें कि इंटरनेट से जुड़े हैं, फिर से कोशिश करें।
+
+# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+access.file.new	n
+access.file.open	o
+access.file.recent	r
+access.file.save	s
+access.file.save-as	a
+access.file.copy	y
+access.file.export	e
+access.file.print	p
+access.file.info	i
+access.tools.settings	t
+access.file.close	c
+access.file.page-setup	u
+access.edit.undo	u
+access.edit.redo	r
+access.edit.cut	t
+access.edit.copy	c
+access.edit.paste	p
+access.docx.paste-special	s
+access.edit.copy-format	o
+access.edit.paste-format	m
+access.edit.select-all	a
+access.edit.delete	d
+access.edit.duplicate	i
+access.edit.find-replace	f
+access.docx.find.next	n
+access.docx.find.previous	v
+access.docx.go-to	g
+access.insert.table	t
+access.insert.image	p
+access.insert.shape	s
+access.insert.chart	c
+access.insert.link	l
+access.insert.comment	m
+access.review.comments	c
+access.insert.text-box	x
+access.insert.equation	q
+access.insert.symbol	y
+access.docx.bookmark	k
+access.docx.xref	r
+access.docx.header-footer	h
+access.docx.page-break	b
+access.pptx.insert.wordart	w
+access.view.zoom	z
+access.view.fullscreen	f
+access.window.new-window	n
+access.window.arrange-all	a
+access.window.cascade	c
+access.window.tile-side-by-side	s
+access.window.tile-stacked	t
+access.help.help	h
+access.help.search	s
+access.help.shortcuts	k
+access.help.check-update	u
+access.help.about	a
+access.tools.spelling	s
+access.tools.word-count	w
+access.tools.dictionary	d
+access.tools.accessibility	a
+fix.update.user-files	इस फ़ोल्डर में {count} फ़ाइल(एँ) हैं जो ibisOffice का हिस्सा नहीं हैं। अपडेट इन्हें नहीं हटाएगा। सुरक्षा के लिए इन्हें किसी दूसरे फ़ोल्डर में ले जाने की सलाह दी जाती है।
+fix.update.manual	नया संस्करण {version} उपलब्ध है।
+fix.update.flatpak.detail	डाउनलोड पेज से अपने सिस्टम (x86_64 या aarch64) के लिए .flatpak लें और इस कमांड से फिर से इंस्टॉल करें: {command}
+fix.update.source.detail	सोर्स अपडेट करके फिर से बिल्ड करें। डाउनलोड पेज: {url}
+fix.update.copy-command	कमांड कॉपी करें
+menu.group.wrap-text	टेक्स्ट लपेटना
+help.register-desktop	ऐप्स की सूची में जोड़ें
+help.setup	सेटअप
+pptx.print-panel.paper	कागज़
+pptx.print-panel.paper-own	स्लाइड का अपना आकार
+pptx.print-panel.fit-paper	कागज़ में फ़िट करने के लिए पृष्ठ स्केल करें
+docx.show-form-fill	फ़ॉर्म इनपुट…
+docx.form-fill.title	फ़ॉर्म इनपुट
+docx.form-fill.empty	इस दस्तावेज़ में कोई इनपुट फ़ील्ड नहीं है। कर्सर सादा-टेक्स्ट सामग्री नियंत्रण में रखें और नीचे उसे फ़ील्ड ID दें; उसका बॉक्स यहाँ दिखेगा।
+docx.form-fill.count	इनपुट फ़ील्ड: {count}
+docx.form-fill.define	फ़ील्ड सेटअप
+docx.form-fill.define-hint	कर्सर वाले सादा-टेक्स्ट नियंत्रण को फ़ील्ड ID देता है (अक्षर, अंक, . _ -)। एक ही ID वाले नियंत्रण एक साथ भरे जाते हैं।
+docx.form-fill.tag	कर्सर वाले नियंत्रण को फ़ील्ड बनाएँ
+docx.form-fill.tagged	नियंत्रण अब इनपुट फ़ील्ड है।
+docx.form-fill.bad-id	फ़ील्ड ID में केवल अक्षर, अंक, . _ - उपयोग करें।
+docx.form-fill.not-in-control	कर्सर सादा-टेक्स्ट सामग्री नियंत्रण में नहीं है।
+docx.form-fill.form-id	लिखे जाने वाले रिकॉर्ड की फ़ॉर्म ID
+docx.form-fill.bad-form-id	फ़ॉर्म ID में केवल अक्षर, अंक, . _ - उपयोग करें।
+docx.form-fill.export-csv	CSV के रूप में लिखें
+docx.form-fill.export-json	JSON के रूप में लिखें
+docx.form-fill.exported	लिखा गया
+docx.form-fill.load-csv	CSV पढ़ें
+docx.form-fill.csv-loaded	CSV की {count} पंक्तियाँ पढ़ी गईं; पहली पंक्ति फ़ॉर्म भरती है।
+docx.form-fill.csv-empty	CSV में कोई पंक्ति नहीं है।
+docx.form-fill.csv-native-only	ब्राउज़र में अभी CSV पढ़ना उपलब्ध नहीं है।
+docx.form-fill.prev	पिछली पंक्ति
+docx.form-fill.next	अगली पंक्ति
+docx.form-fill.write-documents	भरे दस्तावेज़ लिखें
+docx.form-fill.write-needs-file	पहले फ़ॉर्म सहेजें; उसकी फ़ाइल दस्तावेज़ों का टेम्पलेट है।
+docx.form-fill.write-needs-csv	पहले CSV पढ़ें; हर पंक्ति से एक दस्तावेज़ बनता है।
+docx.form-fill.write-definition	फ़ॉर्म परिभाषा चुनें (JSON या YAML)
+docx.form-fill.write-done	फ़ोल्डर में {count} दस्तावेज़ (record-1.docx ...) लिखे गए।
+docx.form-fill.load-definition	फ़ॉर्म परिभाषा पढ़ें
+docx.form-fill.make-definition	फ़ॉर्म परिभाषा बनाएँ (हर फ़ील्ड टेक्स्ट के रूप में)
+docx.form-fill.definition-loaded	{count} फ़ील्ड की परिभाषा पढ़ी गई (type, maxChars, format)।
+docx.form-fill.too-long	{chars} वर्ण; सीमा {max} है।
+docx.form-fill.not-number	संख्या लिखें (अंक और दशमलव बिंदु, कॉमा या इकाइयाँ नहीं)।
+docx.form-fill.export-refused	नहीं लिखा गया: पहले ये फ़ील्ड सुधारें: {fields}
+fix.update.log-none	अभी तक कोई अपडेट लॉग नहीं है।
+fix.update.log-unreadable	अपडेट लॉग पढ़ा नहीं जा सका: {reason}
+fix.update.log-title	{name} (केवल पढ़ने के लिए)
+shape.fill-transparency	भरण की पारदर्शिता
+shape.line-transparency	रेखा की पारदर्शिता
+shape.picture-transparency	चित्र की पारदर्शिता
+xlsx.chart.select-data	डेटा चुनें…

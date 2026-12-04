@@ -1,0 +1,1942 @@
+# ibisOffice UI text (Spanish): common (shell). Key<TAB>text (shell/i18n.rs).
+menu.file	Archivo
+menu.edit	Edición
+menu.view	Ver
+menu.insert	Insertar
+menu.format	Formato
+menu.data	Datos
+menu.slide	Diapositiva
+menu.arrange	Organizar
+menu.tools	Herramientas
+menu.help	Ayuda
+slideshow.from-start	Reproducir desde el principio
+slideshow.from-current	Reproducir desde la diapositiva actual
+slideshow.presenter	Vista del presentador
+slideshow.settings	Configurar presentación…
+slideshow.custom-shows	Presentaciones personalizadas
+slideshow.rehearse-timings	Ensayar intervalos
+slideshow.rehearsal.prompt	El tiempo total de la presentación fue {time}. ¿Desea guardar los nuevos intervalos de las diapositivas para usarlos al ver la presentación?
+slideshow.rehearsal.yes	Sí
+slideshow.rehearsal.no	No
+slideshow.rehearsal.repeat	Repetir
+slideshow.rehearsal.pause	Pausa
+slideshow.rehearsal.resume	Reanudar
+file.recent.none	No hay archivos recientes
+view.sidebar	Mostrar panel lateral
+view.menus	Ocultar menús
+view.zoom-100	100 %
+tools.dictionary	Diccionario
+tools.word-count	Recuento de palabras…
+compare.law-command	Crear comparación de leyes…
+compare.pick-baseline	Elija la ley vigente (XML de ley, Lawtext o Markdown de ley)
+compare.failed	No se pudieron comparar los documentos
+compare.different-laws	Los dos documentos tienen números de ley diferentes.
+compare.current	Vigente
+compare.amended	Modificada
+compare.open-result	Abrir como documento
+compare.swap	Intercambiar versiones
+compare.law-preview	Crear comparación de leyes
+compare.law-result	Comparación de leyes
+compare.no-law-body	El documento actual no tiene disposiciones principales, disposiciones adicionales ni tablas anexas que comparar.
+tools.accessibility	Accesibilidad
+tools.settings	Configuración…
+help.search	Buscar en menús
+help.help	Ayuda
+help.shortcuts	Métodos abreviados de teclado
+help.source-code	Código fuente (AGPL)…
+help.about	Acerca de ibisOffice
+file.new.document	Documento (.docx)
+file.new.workbook	Hoja de cálculo (.xlsx)
+file.new.presentation	Presentación (.pptx)
+file.new.diagram	Dibujo (.vsdx)
+file.open	Abrir…
+file.save	Guardar
+file.save-as	Guardar como…
+file.copy	Crear una copia…
+file.export.pdf	PDF (.pdf)
+file.export.png	Imagen PNG (.png)
+file.export.gif	GIF animado (.gif)
+file.export.svg	Imagen SVG (.svg)
+file.export.odp	Presentación de OpenDocument (.odp)
+file.export.thmx	Tema de Office (.thmx)
+file.print	Imprimir…
+file.info	Información del archivo
+file.language	Idioma
+file.page-setup	Configurar página…
+file.close	Cerrar
+file.back	Atrás
+file.quit	Salir
+edit.undo	Deshacer
+edit.redo	Rehacer
+edit.cut	Cortar
+edit.copy	Copiar
+edit.paste	Pegar
+edit.paste-plain	Pegar como texto sin formato
+edit.paste-match	Pegar y combinar estilo
+edit.copy-format	Copiar formato
+edit.paste-format	Pegar formato
+edit.select-all	Seleccionar todo
+edit.delete	Eliminar
+edit.duplicate	Duplicar
+edit.find-replace	Buscar y reemplazar…
+edit.replace-fonts	Reemplazar fuentes…
+view.slideshow	Presentación con diapositivas
+view.zoom-in	Acercar
+view.zoom-out	Alejar
+view.zoom-400	400 %
+view.zoom-200	200 %
+view.zoom-66	66 %
+view.zoom-50	50 %
+view.zoom-33	33 %
+view.zoom-fit	Ajustar a la ventana
+view.zoom-dialog	Zoom…
+view.zoom-menu	Niveles de zoom
+view.zoom-custom	Personalizado
+view.window	Ventana
+window.new-window	Nueva ventana
+window.arrange-all	Organizar todo
+window.cascade	En cascada
+window.split	Dividir
+zoom.dialog.title	Zoom
+zoom.dialog.percent	Porcentaje
+zoom.dialog.fit	Ajustar a la ventana
+zoom.dialog.presets	Preajustes
+view.fullscreen	Pantalla completa
+insert.text-box	Cuadro de texto
+insert.video	Vídeo…
+insert.audio	Audio…
+insert.equation	Ecuación
+insert.symbol	Símbolo…
+insert.link	Vínculo
+insert.comment	Comentario
+review.new-comment	Nuevo comentario
+review.comments	Comentarios
+format.options	Opciones de formato
+format.clear	Borrar formato
+tools.spelling	Ortografía
+file.start-window	Ventana de inicio
+file.new	Nuevo
+file.recent	Abrir reciente
+file.export	Exportar
+view.zoom	Zoom
+insert.image	Imagen
+insert.shape	Forma
+insert.table	Tabla
+insert.chart	Gráfico
+insert.smartart	SmartArt
+format.text	Texto
+format.align	Alineación y sangría
+format.spacing	Espaciado de línea y párrafo
+format.lists	Viñetas y numeración
+format.borders	Bordes y líneas
+settings.title	Configuración
+settings.general	General
+settings.language	Idioma
+settings.language.system	Usar la configuración del sistema
+settings.language.note	Idioma de los menús, las barras de herramientas y los paneles. Se cambia de inmediato.
+app.quit	Salir de ibisOffice
+app.file.new	Nuevo documento
+app.file.open	Abrir…
+app.file.save	Guardar
+app.file.save-as	Guardar como…
+app.file.close	Cerrar
+_shell.top	Superior
+_shell.right	Derecha
+_shell.bottom	Inferior
+_shell.left	Izquierda
+_shell.black	Negro
+_shell.red	Rojo
+_shell.blue	Azul
+_shell.green	Verde
+_shell.reply	Responder
+_shell.resolved	(Resuelto)
+pptx.comments.reopen	Volver a abrir
+_shell.resolve	Resolver
+_shell.find-what	Buscar
+_shell.replace-with	Reemplazar con
+_shell.previous	Anterior
+_shell.next	Siguiente
+_shell.find-and-replace	Buscar y reemplazar
+_shell.font	Fuente
+_shell.remove-link	Quitar vínculo
+_shell.thick	Grueso
+_shell.double	Doble
+_shell.dotted	Punteada
+_shell.dashed	Discontinua
+_shell.dash-dot	Trazo-punto
+_shell.dash-dot-dot	Trazo-punto-punto
+_shell.wave	Ondulada
+_shell.light-blue	Azul claro
+_shell.light-green	Verde claro
+_shell.light-yellow	Amarillo claro
+_shell.gray	Gris
+_shell.at-least	Mínimo
+_shell.size	Tamaño
+_shell.bold	Negrita
+_shell.center	Centrar
+_shell.auto	Automático
+_shell.normal	Normal
+_shell.title	Título
+_shell.dark-red	Rojo oscuro
+_shell.orange	Naranja
+_shell.yellow	Amarillo
+_shell.dark-blue	Azul oscuro
+_shell.purple	Morado
+_shell.light-blue-2	Azul claro
+_shell.white	Blanco
+_shell.header	Encabezado
+_shell.footer	Pie de página
+_shell.styles	Estilos
+_shell.bold-b	Negrita (⌘B)
+_shell.italic-i	Cursiva (⌘I)
+_shell.underline-u	Subrayado (⌘U)
+_shell.font-color	Color de fuente
+_shell.insert-picture	Insertar imagen
+_shell.distributed	Distribuido
+_shell.bullets	Viñetas
+_shell.numbering	Numeración
+_shell.decrease-indent	Reducir sangría
+_shell.increase-indent	Aumentar sangría
+_shell.vertical-alignment	Alineación vertical
+_shell.align-left	Alinear a la izquierda
+_shell.center-2	Centrar
+_shell.align-right	Alinear a la derecha
+_shell.justify	Justificar
+_shell.picture-fill-for-shape	Relleno de imagen para la forma
+_shell.horizontal	Horizontal
+_shell.vertical	Vertical
+_shell.rotate-right-90	Girar 90° a la derecha
+_shell.rotate-left-90	Girar 90° a la izquierda
+_shell.text-zoom-100	Escala del texto 100 %
+_shell.text-zoom-80	Escala del texto 80 %
+_shell.text-zoom-50	Escala del texto 50 %
+_shell.crop-10-from-left	Recortar 10 % por la izquierda
+_shell.crop-10-from-right	Recortar 10 % por la derecha
+_shell.crop-10-from-top	Recortar 10 % por arriba
+_shell.crop-10-from-bottom	Recortar 10 % por abajo
+_shell.crop-10-from-all-sides	Recortar 10 % por todos los lados
+_shell.align-center	Centrar
+_shell.no-outer-shadow	Sin sombra exterior
+_shell.right-4-pt	Derecha · 4 pt
+_shell.bottom-right-4-pt	Abajo a la derecha · 4 pt
+_shell.bottom-right-blur-4-pt	Abajo a la derecha · desenfoque 4 pt
+_shell.no-glow	Sin resplandor
+_shell.blue-5-pt	Azul · 5 pt
+_shell.blue-10-pt	Azul · 10 pt
+_shell.yellow-10-pt	Amarillo · 10 pt
+_shell.blue-to-white-0	De azul a blanco · 0°
+_shell.blue-to-white-90	De azul a blanco · 90°
+_shell.blue-to-white-180	De azul a blanco · 180°
+_shell.blue-to-white-270	De azul a blanco · 270°
+_shell.center-blue-to-white-radial	Centro de azul a blanco · radial
+_shell.center-blue-to-white-rectangular	Centro de azul a blanco · rectangular
+_shell.center-blue-to-white-path	Centro de azul a blanco · trayectoria
+_shell.2-rows-2-columns	2 filas × 2 columnas
+_shell.3-rows-3-columns	3 filas × 3 columnas
+_shell.3-rows-4-columns	3 filas × 4 columnas
+_shell.4-rows-4-columns	4 filas × 4 columnas
+_shell.5-rows-5-columns	5 filas × 5 columnas
+_shell.6-rows-4-columns	6 filas × 4 columnas
+_shell.cut	Cortar
+_shell.fade	Desvanecer
+_shell.push	Empujar
+_shell.wipe	Limpiar
+_shell.split	Dividir
+_shell.cover	Cubrir
+_shell.uncover	Descubrir
+_shell.random-bars	Barras aleatorias
+_shell.dissolve	Disolver
+_shell.swirl	Remolino
+_shell.ripple	Ondulación
+_shell.glitter	Destello
+_shell.wheel	Rueda
+_shell.duration-0-5-s	Duración 0,5 s
+_shell.duration-1-s	Duración 1 s
+_shell.duration-2-s	Duración 2 s
+_shell.do-not-advance-automatically	No avanzar automáticamente
+_shell.advance-after-0-s	Avanzar después de 0 s
+_shell.advance-after-1-s	Avanzar después de 1 s
+_shell.advance-after-5-s	Avanzar después de 5 s
+_shell.advance-after-10-s	Avanzar después de 10 s
+_shell.border-color	Color del borde
+_shell.flat	Plano
+_shell.round	Redondo
+_shell.single	Simple
+_shell.thick-thin	Grueso-fino
+_shell.thin-thick	Fino-grueso
+_shell.triangle	Triángulo
+_shell.open-arrow	Flecha abierta
+_shell.sharp-arrow	Flecha puntiaguda
+_shell.diamond	Rombo
+_shell.width	Ancho
+_shell.length	Longitud
+_shell.small	Pequeño
+_shell.medium	Medio
+_shell.large	Grande
+_shell.select-esc	Seleccionar (Esc)
+_shell.background	Fondo
+_shell.layout	Diseño
+_shell.theme	Tema
+_shell.transitions	Transiciones
+_shell.line	Línea
+_shell.size-rotation	Tamaño y rotación
+_shell.height	Alto
+_shell.position	Posición
+_shell.custom	Personalizado
+_shell.rectangle	Rectángulo
+_shell.rounded-rectangle	Rectángulo redondeado
+_shell.oval	Óvalo
+_shell.isosceles-triangle	Triángulo isósceles
+_shell.right-triangle	Triángulo rectángulo
+_shell.pentagon	Pentágono
+_shell.hexagon	Hexágono
+_shell.right-arrow	Flecha derecha
+_shell.left-arrow	Flecha izquierda
+_shell.up-arrow	Flecha arriba
+_shell.down-arrow	Flecha abajo
+_shell.5-point-star	Estrella de 5 puntas
+_shell.speech-bubble-rectangle	Bocadillo (rectángulo)
+_shell.cloud	Nube
+_shell.heart	Corazón
+_shell.dark-gray	Gris oscuro
+_shell.accent-1-blue	Énfasis 1 (azul)
+_shell.press-esc-to-finish-editing	Pulse Esc para terminar de editar
+_shell.name	Nombre
+_shell.chart-not-supported	Gráfico (no compatible)
+_shell.table-not-supported	Tabla (no compatible)
+_shell.emf-picture-not-supported	Imagen EMF (no compatible)
+_shell.wmf-picture-not-supported	Imagen WMF (no compatible)
+_shell.picture-not-supported	Imagen (no compatible)
+_shell.open	Abrir
+_shell.hide-comments	Ocultar comentarios
+_shell.hide-ink-panel	Cerrar panel de tinta
+_shell.hide-sidebar	Ocultar panel lateral
+_shell.undo-z	Deshacer (⌘Z)
+_shell.redo-z	Rehacer (⇧⌘Z)
+_shell.play-from-current-slide	Reproducir desde la diapositiva actual (⌘↩)
+_shell.choose-how-to-start	Elija cómo empezar
+_shell.more	Más
+_shell.show-menu-f	Mostrar menú (⌃⇧F)
+_shell.hide-menu-f	Ocultar menú (⌃⇧F)
+_shell.decrease-font-size	Reducir tamaño de fuente
+_shell.increase-font-size	Aumentar tamaño de fuente
+_shell.search-menus	Buscar en menús (⌥/)
+_shell.new-slide-m	Nueva diapositiva (⌘M)
+_shell.spelling-and-grammar	Ortografía y gramática
+_shell.fill-color	Color de relleno
+_shell.accounting-number-format	Formato de número contable
+_shell.percent-style	Estilo porcentual
+_shell.decrease-decimal	Reducir decimales
+_shell.increase-decimal	Aumentar decimales
+_shell.more-number-formats	Más formatos de número
+_shell.horizontal-alignment	Alineación horizontal
+_shell.wrap-text	Ajustar texto
+_shell.text-rotation	Orientación del texto
+_shell.insert-link	Insertar vínculo
+_shell.insert-chart	Insertar gráfico
+_shell.functions	Funciones
+_shell.chart-editor	Editor de gráficos
+_shell.macros-in-this-file-will-not-run-they-are-preser	Las macros de este archivo no se ejecutarán (se conservan al guardar)
+_shell.loading	Cargando...
+_shell.document-1-docx	Documento1.docx
+_shell.presentation-1-pptx	Presentación1.pptx
+_shell.this-file-cannot-be-saved-yet	Todavía no se puede guardar este archivo
+_shell.copy-saved	Copia guardada
+_shell.saving-is-not-yet-available-in-the-browser-versi	El guardado todavía no está disponible en la versión para navegador
+_shell.could-not-create-the-pdf	No se pudo crear el PDF
+_shell.exporting-to-pdf	Exportando a PDF…
+_shell.exporting-is-not-yet-available-in-the-browser-ve	La exportación todavía no está disponible en la versión para navegador
+_shell.preparing-to-print	Preparando la impresión…
+_shell.print-dialog-opened	Se abrió el cuadro de diálogo de impresión
+_shell.printing-is-not-yet-available-in-this-environmen	La impresión todavía no está disponible en este entorno
+_shell.saving-new-documents-is-not-yet-supported	Todavía no se admite guardar documentos nuevos
+_shell.saved	Guardado
+_shell.click-or-drag-on-the-slide-to-place-a-text-box	Haga clic o arrastre en la diapositiva para colocar un cuadro de texto
+_shell.zoom-levels	Niveles de zoom
+_shell.custom-2	Personalizado
+_shell.fit-to-screen	Ajustar a la pantalla
+_shell.range	Intervalo
+_shell.paper-size	Tamaño de papel
+_shell.margins	Márgenes
+_shell.items-comma-separated	Elementos (separados por comas)
+_shell.list-in-selection	Lista (en la selección)
+_shell.clear-validation	Borrar validación
+_shell.file	Archivo
+_shell.view	Ver
+_shell.insert	Insertar
+_shell.format	Formato
+_shell.slide	Diapositiva
+_shell.arrange	Organizar
+_shell.tools	Herramientas
+_shell.help	Ayuda
+_shell.no-borders	Sin bordes
+_shell.diagonal-border-for-selected-cells	Borde diagonal para las celdas seleccionadas ↘
+_shell.diagonal-border-for-selected-cells-2	Borde diagonal para las celdas seleccionadas ↗
+_shell.apply-border-to-edge-of-selected-cells	Aplicar borde al contorno de las celdas seleccionadas
+_shell.borders-for-selected-cells	Bordes de las celdas seleccionadas
+_shell.line-weight-for-selected-cells	Grosor de línea de las celdas seleccionadas
+_shell.line-color-for-selected-cells	Color de línea de las celdas seleccionadas
+_shell.none	Ninguno
+_shell.apply-border-to-edge	Aplicar borde al contorno
+_shell.paragraph-shading	Sombreado de párrafo
+_shell.border-style	Estilo de borde
+_shell.border-weight	Grosor del borde
+_shell.border-color-2	Color del borde
+_shell.modify-style	Modificar estilo…
+_shell.latin-and-asian-fonts	Fuentes latinas y asiáticas…
+_shell.more-colors	Más colores…
+_shell.paragraph-details	Detalles del párrafo…
+_shell.add-space-before-paragraph-12-pt	Agregar espacio antes del párrafo (12 pt)
+_shell.remove-space-after-paragraph	Quitar espacio después del párrafo
+_shell.align-top	Alinear arriba
+_shell.align-center-vertically	Centrar verticalmente
+_shell.align-bottom	Alinear abajo
+_shell.apply-copied-character-formatting	Aplicar formato de carácter copiado
+_shell.picture-size	Tamaño de la imagen…
+_shell.lock-aspect-ratio	Bloquear relación de aspecto
+_shell.all-caps	Versalitas
+_shell.small-caps	Versalitas
+_shell.baseline	Línea base
+_shell.details	Detalles…
+_shell.update-table-of-contents	Actualizar tabla de contenido
+_shell.no-captions-found	No se encontraron títulos
+_shell.caption-figure	Título (figura)
+_shell.caption-table	Título (tabla)
+_shell.update-fields	Actualizar campos
+_shell.convert-footnotes-to-endnotes	Convertir notas al pie en notas al final
+_shell.convert-endnotes-to-footnotes	Convertir notas al final en notas al pie
+_shell.update-automatically	Actualizar automáticamente
+_shell.track-changes	Control de cambios
+_shell.show-markup-off-shows-final-document	Mostrar marcas (desactivado muestra el documento final)
+_shell.accept-selected-change	Aceptar cambio seleccionado
+_shell.reject-selected-change	Rechazar cambio seleccionado
+_shell.accept-all-changes	Aceptar todos los cambios
+_shell.reject-all-changes	Rechazar todos los cambios
+_shell.show-comments	Mostrar comentarios
+_shell.show-ink-panel	Abrir panel de tinta
+_shell.section-break-next-page	Salto de sección (página siguiente)
+_shell.section-break-continuous	Salto de sección (continuo)
+_shell.section-break-odd-page	Salto de sección (página impar)
+_shell.section-break-even-page	Salto de sección (página par)
+_shell.from-file	Desde un archivo…
+_shell.merge-with-right-cell	Combinar con la celda de la derecha
+_shell.split-cells-by-grid-column	Dividir celdas por columna de la cuadrícula
+_shell.repeat-header-rows	Repetir filas de encabezado
+_shell.don-t-allow-row-to-break-across-pages	No permitir que la fila se divida entre páginas
+_shell.column-width-and-row-height	Ancho de columna y alto de fila…
+_shell.number-headings-1-1-1-1-1-1	Numerar encabezados (1 / 1.1 / 1.1.1)
+_shell.margins-normal	Márgenes: normales
+_shell.margins-narrow	Márgenes: estrechos
+_shell.margins-wide	Márgenes: anchos
+_shell.different-first-page	Primera página diferente
+_shell.different-odd-even-pages	Páginas pares e impares diferentes
+_shell.restart-page-numbering-at-1	Reiniciar numeración de páginas en 1
+_shell.character-scaling	Escala de caracteres
+_shell.character-spacing	Espaciado de caracteres
+_shell.levels-shown-in-table-of-contents	Niveles mostrados en la tabla de contenido
+_shell.cross-reference	Referencia cruzada
+_shell.date-time	Fecha y hora
+_shell.restart-numbering	Reiniciar numeración
+_shell.line-and-page-breaks	Saltos de línea y de página
+_shell.page-setup	Configurar página
+_shell.wrap-text-in-shape	Ajustar texto en forma
+_shell.no-internal-margins	Sin márgenes internos
+_shell.default-internal-margins	Márgenes internos predeterminados
+_shell.internal-margins-and-text-scale	Márgenes internos y escala del texto…
+_shell.copy-paragraph-format	Copiar formato de párrafo
+_shell.paste-paragraph-format	Pegar formato de párrafo
+_shell.copy-text-format	Copiar formato de texto
+_shell.paste-text-format	Pegar formato de texto
+_shell.crop-mode	Recortar
+_shell.crop-settings	Configuración de recorte…
+_shell.upload-from-computer	Cargar desde el equipo
+_shell.line-2	Línea
+_shell.arrow	Flecha
+_shell.apply	Aplicar
+_shell.cancel	Cancelar
+_shell.delete-first-stop	Eliminar primera parada
+_shell.delete-last-stop	Eliminar última parada
+_shell.automatically	Automáticamente
+_shell.on-click	Al hacer clic
+_shell.black-1-pt	Negro, 1 pt
+_shell.no-outline	Sin contorno
+_shell.size-position	Tamaño y posición…
+_shell.line-and-paragraph-spacing-options	Opciones de interlineado y espaciado de párrafo…
+_shell.default	Predeterminado
+_shell.multiple	Múltiple
+_shell.match-case	Coincidir mayúsculas y minúsculas
+_shell.find-previous	Buscar anterior
+_shell.replace	Reemplazar
+_shell.replace-all	Reemplazar todo
+_shell.align-center-2	Centrar
+_shell.align-middle	Centrar verticalmente
+_shell.distribute-horizontally	Distribuir horizontalmente
+_shell.distribute-vertically	Distribuir verticalmente
+_shell.character-spacing-tight	Espaciado de caracteres: estrecho
+_shell.character-spacing-normal	Espaciado de caracteres: normal
+_shell.character-spacing-loose	Espaciado de caracteres: expandido
+_shell.linear-gradient-options	Opciones de degradado lineal…
+_shell.background-linear-gradient-options	Opciones de degradado lineal del fondo…
+_shell.path-gradient-options	Opciones de degradado de ruta…
+_shell.background-path-gradient-options	Opciones de degradado de ruta del fondo…
+_shell.pattern-options	Opciones de trama…
+_shell.background-pattern-options	Opciones de trama del fondo…
+_shell.glow-options	Opciones de resplandor…
+_shell.shadow-options	Opciones de sombra…
+_shell.reset-picture-color-effects	Restablecer efectos de color de imagen
+_shell.reset-placeholder-position	Restablecer posición del marcador de posición
+_shell.add-section	Agregar sección…
+_shell.rename	Cambiar nombre…
+_shell.collapse-expand	Contraer/expandir
+_shell.move-section-up	Mover sección hacia arriba
+_shell.move-section-down	Mover sección hacia abajo
+_shell.remove-section	Quitar sección
+_shell.custom-slide-size	Tamaño de diapositiva personalizado…
+_shell.reset-to-theme	Restablecer al tema
+_shell.merge-cells-cells-selected-with-shift-click	Combinar celdas (celdas seleccionadas con Mayús+clic)
+_shell.split-cells	Dividir celdas
+_shell.on-mouse-click	Al hacer clic con el ratón
+_shell.timing-options	Opciones de temporización…
+_shell.apply-to-all-slides	Aplicar a todas las diapositivas
+_shell.section-input	Entrada de sección
+_shell.slide-size-input	Entrada de tamaño de diapositiva
+_shell.internal-margins-input	Entrada de márgenes internos
+_shell.size-position-input	Entrada de tamaño y posición
+_shell.crop-input	Entrada de recorte
+_shell.glow-input	Entrada de resplandor
+_shell.shadow-input	Entrada de sombra
+_shell.timing-input	Entrada de temporización
+_shell.text-outline	Contorno del texto
+_shell.paragraph-spacing-input	Entrada de espaciado de párrafo
+_shell.font-size-alignment	Alineación del tamaño de fuente
+_shell.find-and-replace-actions	Acciones de buscar y reemplazar
+_shell.copy-paste-formatting	Copiar/pegar formato
+_shell.text-box	Cuadro de texto
+_shell.outer-shadow	Sombra exterior
+_shell.glow	Resplandor
+_shell.slide-size-keep-shape-size	Tamaño de diapositiva (mantener tamaño de forma)
+_shell.new-slide-with-layout	Nueva diapositiva con diseño
+_shell.cap-type	Tipo de extremo
+_shell.compound-type	Tipo de línea compuesta
+_shell.sort-range	Ordenar rango
+_shell.play-from-start	Reproducir desde el principio
+_shell.play-from-current-slide-2	Reproducir desde la diapositiva actual
+_shell.presenter-view	Vista del presentador
+_shell.show-sidebar	Mostrar panel lateral
+_shell.hide-menus	Ocultar menús
+_shell.new-slide	Nueva diapositiva
+_shell.dictionary	Diccionario
+_shell.accessibility	Accesibilidad
+_shell.settings	Configuración…
+_shell.search-menus-2	Buscar en menús
+_shell.keyboard-shortcuts	Métodos abreviados de teclado
+_shell.about-ibisoffice	Acerca de ibisOffice
+_shell.document	Documento
+_shell.spreadsheet	Hoja de cálculo
+_shell.presentation	Presentación
+_shell.open-2	Abrir…
+_shell.save	Guardar
+_shell.save-as	Guardar como…
+_shell.make-a-copy	Crear una copia…
+_shell.pdf-pdf	PDF (.pdf)
+_shell.png-image-png	Imagen PNG (.png)
+_shell.svg-image-svg	Imagen SVG (.svg)
+_shell.print	Imprimir…
+_shell.file-info	Información del archivo
+_shell.language	Idioma
+_shell.page-setup-2	Configurar página…
+_shell.close	Cerrar
+_shell.minimize	Minimizar
+_shell.maximize	Maximizar
+_shell.restore	Restaurar
+_shell.undo	Deshacer
+_shell.redo	Rehacer
+_shell.copy	Copiar
+_shell.paste-as-plain-text	Pegar como texto sin formato
+_shell.delete	Eliminar
+_shell.duplicate	Duplicar
+_shell.find-and-replace-2	Buscar y reemplazar…
+_shell.delete-cells	Eliminar celdas…
+_shell.rename-sheet	Cambiar nombre de la hoja…
+_shell.duplicate-sheet	Duplicar hoja
+_shell.hide-sheet	Ocultar hoja
+_shell.delete-sheet	Eliminar hoja
+_shell.slide-show	Presentación con diapositivas
+_shell.motion	Movimiento
+_shell.grid-view	Vista de clasificador de diapositivas
+_shell.show-speaker-notes	Mostrar notas del orador
+_shell.freeze	Inmovilizar
+_shell.show-gridlines	Mostrar líneas de cuadrícula
+_shell.show-formula-bar	Mostrar barra de fórmulas
+_shell.print-layout	Diseño de impresión
+_shell.zoom-in	Acercar
+_shell.zoom-out	Alejar
+_shell.fit-to-window	Ajustar a la ventana
+_shell.full-screen	Pantalla completa
+_shell.insert-row-above	Insertar fila encima
+_shell.insert-row-below	Insertar fila debajo
+_shell.insert-column-left	Insertar columna a la izquierda
+_shell.insert-column-right	Insertar columna a la derecha
+_shell.insert-cells	Insertar celdas…
+_shell.new-sheet	Nueva hoja
+_shell.table	Tabla…
+_shell.header-footer	Encabezado y pie de página
+_shell.table-of-contents	Tabla de contenido
+_shell.video	Vídeo…
+_shell.audio	Audio…
+_shell.symbol	Símbolo…
+_shell.link	Vínculo
+_shell.comment	Comentario
+_shell.format-options	Opciones de formato
+_shell.clear-formatting	Borrar formato
+_shell.create-filter	Crear filtro
+_shell.protect-sheet-and-ranges	Proteger hoja y rangos
+_shell.named-ranges	Rangos con nombre
+_shell.data-validation	Validación de datos
+_shell.split-text-to-columns	Dividir texto en columnas
+_shell.duplicate-slide	Duplicar diapositiva
+_shell.delete-slide	Eliminar diapositiva
+_shell.hide-slide	Ocultar diapositiva
+_shell.change-transition	Cambiar transición
+_shell.change-background	Cambiar fondo
+_shell.change-theme	Cambiar tema
+_shell.edit-theme	Editar tema
+_shell.bring-to-front	Traer al frente
+_shell.bring-forward	Traer hacia delante
+_shell.send-backward	Enviar hacia atrás
+_shell.send-to-back	Enviar al fondo
+_shell.rotate-right-90-2	Girar 90° a la derecha
+_shell.rotate-left-90-2	Girar 90° a la izquierda
+_shell.flip-horizontal	Voltear horizontalmente
+_shell.flip-vertical	Voltear verticalmente
+_shell.group	Agrupar
+_shell.ungroup	Desagrupar
+_shell.spelling	Ortografía
+_shell.new	Nuevo
+_shell.open-recent	Abrir reciente
+_shell.export	Exportar
+_shell.zoom	Zoom
+_shell.shape	Forma
+_shell.chart	Gráfico
+_shell.text	Texto
+_shell.line-paragraph-spacing	Espaciado de línea y de párrafo
+_shell.bullets-numbering	Viñetas y numeración
+_shell.borders-lines	Bordes y líneas
+_shell.apply-layout	Aplicar diseño
+_shell.distribute	Distribuir
+_shell.center-on-page	Centrar en la página
+_shell.rotate	Girar
+_shell.cell-styles	Estilos de celda
+_shell.clear-contents	Borrar contenido
+_shell.no-fill	Sin relleno
+_shell.custom-3	Personalizado…
+_shell.merge-center	Combinar y centrar
+_shell.merge-across	Combinar en horizontal
+_shell.merge-cells	Combinar celdas
+_shell.unmerge-cells	Separar celdas
+_shell.shrink-to-fit	Reducir hasta ajustar
+_shell.unhide-sheet	Mostrar hoja
+_shell.move-sheet-left	Mover hoja a la izquierda
+_shell.move-sheet-right	Mover hoja a la derecha
+_shell.split-2	Dividir
+_shell.sort-options	Opciones de ordenación…
+_shell.remove-duplicates	Quitar duplicados…
+_shell.go-to-special	Ir a Especial…
+_shell.text-to-columns	Texto en columnas…
+_shell.sort-range-descending	Ordenar rango (descendente)
+_shell.csv-csv-current-sheet	CSV (.csv, hoja actual)
+_shell.insert-cells-shift-cells-right	Insertar celdas (desplazar celdas a la derecha)
+_shell.delete-cells-shift-cells-left	Eliminar celdas (desplazar celdas a la izquierda)
+_shell.hide-detail	Ocultar detalle
+_shell.show-detail	Mostrar detalle
+_shell.skip-blanks	Omitir blancos
+_shell.tab-color	Color de pestaña
+_shell.calculation-compatibility-version	Versión de compatibilidad del cálculo
+_shell.paste-special	Pegado especial
+_shell.general	General
+_shell.use-system-setting	Usar la configuración del sistema
+_shell.the-language-of-the-menus-toolbars-and-panes-it	Idioma de los menús, las barras de herramientas y los paneles. Se cambia de inmediato.
+_shell.quit-ibisoffice	Salir de ibisOffice
+_shell.new-document	Nuevo documento
+_shell.legend	Leyenda
+file.cannot-write	No se puede escribir en {path}: {error}
+file.save-failed	No se pudo guardar: {error}
+file.save-failed-dialog	No se pudo guardar el archivo.
+file.save-failed-detail	Detalles: {error}
+file.export-failed	No se pudo exportar: {error}
+file.new-failed	No se pudo crear un archivo nuevo: {error}
+file.copy-name	{name} copia.{ext}
+file.copy-failed	No se pudo guardar la copia: {error}
+file.pdf-exit	No se pudo crear el PDF (código de salida {status})
+file.pdf-failed	No se pudo exportar a PDF: {error}
+file.pdf-done	Exportado a PDF: {path}
+file.png-exit	No se pudo crear el PNG (código de salida {status})
+file.png-failed	No se pudo exportar a PNG: {error}
+file.png-done	Exportado a PNG: {path}
+file.odp-failed	No se pudo exportar a presentación de OpenDocument: {error}
+file.odp-done	Exportado a presentación de OpenDocument: {path}
+file.gif-failed	No se pudo exportar a GIF: {error}
+file.gif-done	Exportado a GIF: {path}
+file.ppsx-done	Exportado a presentación con diapositivas: {path}
+file.potx-done	Exportado a plantilla: {path}
+file.thmx-done	Tema exportado: {path}
+file.xltx-done	Exportado a plantilla de Excel: {path}
+file.new-from-template-done	Se creó un documento nuevo a partir de la plantilla
+file.print-failed	No se pudo imprimir: {error}
+file.print-exit	No se pudo imprimir con Vista previa (código de salida {status})
+file.pick-failed	No se pudo elegir un archivo: {error}
+file.opening	Abriendo {name}…
+file.open-failed	No se pudo abrir {name}: {error}
+file.read-crashed	No se pudo leer el contenido de este archivo (error interno)
+align.left	Alinear a la izquierda
+align.center	Centrar
+align.right	Alinear a la derecha
+align.justify	Justificar
+status.hint.textbox	Haga clic o arrastre en la diapositiva para colocar un cuadro de texto
+status.hint.esc	Pulse Esc para terminar de editar
+status.hint.shape	Haga clic o arrastre para colocar la forma (Esc para cancelar)
+_shell.chart-styles	Estilos de gráfico
+file.protect	Proteger con contraseña…
+_shell.password	Contraseña
+_shell.enter-password	Escriba la contraseña
+_shell.protect-with-password	Proteger con contraseña
+_shell.confirm-password	Confirmar contraseña
+_shell.the-password-is-not-correct	La contraseña no es correcta
+_shell.enter-a-password	Escriba una contraseña
+_shell.the-passwords-do-not-match	Las contraseñas no coinciden
+_shell.remove-password	&Quitar contraseña
+OK	Aceptar
+_shell.a-forgotten-password-cannot-be-recovered	Una contraseña olvidada no se puede recuperar.
+_shell.password-required-to-open-the-file	Se necesita una contraseña para abrir el archivo
+_shell.this-file-is-protected-with-a-password	Este archivo está protegido con una contraseña
+_shell.passwords-cannot-be-set-in-this-environment	No se pueden establecer contraseñas en este entorno
+_shell.the-password-is-applied-when-you-save-the-file	La contraseña se aplica al guardar el archivo
+_shell.saved-with-the-password	Guardado con contraseña
+_shell.saved-without-a-password	Guardado sin contraseña
+_shell.not-available-in-the-browser-version-yet	Todavía no está disponible en la versión para navegador
+shell.read-stopped	Carga detenida
+start.new	Nuevo
+start.select	Seleccionar
+start.open	Abrir…
+start.recent	Archivos recientes
+start.recent-none	No hay archivos recientes
+start.request	Necesitamos su ayuda
+start.request-body	ibisOffice es una suite ofimática gratuita. Su objetivo es la máxima fidelidad con los archivos de Word, Excel y PowerPoint, tanto en el diseño de lo que dibuja como en la compatibilidad de la estructura del archivo.
+start.request-more	Mostrar más
+start.request-less	Contraer
+start.request-report	Si encuentra un error o tiene una petición, le agradeceríamos que lo comunique en {link}.
+start.request-link	Incidencias de GitHub
+_shell.stem-slide-slide-index-png	{stem}-Diapositiva{slide_index}.png
+_app.cannot-write-the-pdf-error	No se puede escribir el PDF: {error}
+_render.period-point-moving-average	Media móvil de {period} puntos
+_shell.opened-the-print-dialog	Se abrió el cuadro de diálogo de impresión
+_shell.saved-with-password	Guardado con contraseña
+_shell.saved-without-password	Guardado sin contraseña
+_shell.show-menus-f	Mostrar menús (⌃⇧F)
+_shell.hide-menus-f	Ocultar menús (⌃⇧F)
+_shell.currency-symbols	Símbolos de moneda
+_shell.arrows	Flechas
+_shell.normal-text	Texto normal
+_shell.style	Estilo
+_render.chart-unsupported	Gráfico (no compatible)
+_render.table-unsupported	Tabla (no compatible)
+_render.emf-image-unsupported	Imagen EMF (no compatible)
+_render.wmf-image-unsupported	Imagen WMF (no compatible)
+_render.image-unsupported	Imagen (no compatible)
+_shell.password-required-to-open-the-file-2	Se necesita una contraseña para abrir el archivo
+_shell.this-file-is-protected-by-a-password	Este archivo está protegido con una contraseña
+_shell.could-not-create-the-png	No se pudo crear el PNG.
+_shell.close-slide-master-view-and-notes-formatting-bef	Cierre la vista de patrón de diapositiva y el formato de las notas antes de guardar.
+_shell.could-not-create-the-gif	No se pudo crear el GIF.
+_shell.exporting-png	Exportando PNG…
+_shell.exporting-gif	Exportando GIF…
+shell.autorecover.settings-title	Configuración de recuperación automática
+shell.autorecover.enable	Guardar la información de recuperación automática periódicamente
+shell.autorecover.minutes	Guardar cada (minutos, 1-120)
+shell.autorecover.keep	Conservar la última versión recuperada automáticamente al cerrar sin guardar
+shell.autorecover.location	Ubicación del archivo de recuperación automática
+shell.autorecover.reset-location	Restablecer la ubicación predeterminada
+shell.autorecover.disable-file	Desactivar la recuperación automática para este archivo
+shell.autorecover.save-now	Guardar ahora
+shell.autorecover.save	Guardar configuración
+shell.autorecover.saved	Configuración guardada
+shell.autorecover.error-interval	Escriba un intervalo de 1 a 120 minutos
+shell.autorecover.error-path	No se puede crear la carpeta
+shell.autorecover.now-done	Se guardó la información de recuperación automática
+shell.autorecover.now-failed	No se pudo guardar
+shell.autorecover.wasm	No disponible en la edición para navegador
+shell.autorecover.banner	Este archivo se abrió desde la recuperación automática. Guárdelo con un nombre
+shell.autorecover.save-as	Guardar como
+shell.autorecover.discard	Descartar
+shell.autorecover.recover-title	Recuperar archivos no guardados
+shell.autorecover.refresh	Actualizar
+shell.autorecover.empty	No hay archivos que recuperar
+shell.autorecover.open	Abrir
+shell.autorecover.deleted	Eliminado
+shell.autorecover.open-failed	No se pudo abrir
+shell.autorecover.opened	Se abrió el archivo de recuperación automática. Guárdelo con un nombre
+shell.autorecover.recovered-name	[Recuperado] {file_name}
+file.without-macros-done	Exportado sin macros: {path}
+settings.save	Guardar
+settings.trust	Centro de confianza
+settings.qat	Personalizar barra
+settings.cmyk	Perfil CMYK
+settings.save.autorecover	Guardar la información de recuperación automática cada
+settings.save.interval	Intervalo
+settings.save.minutes	minutos
+settings.save.export-resolution	Resolución de las imágenes exportadas (PNG, etc.)
+settings.save.dpi	ppp
+settings.save.export-resolution-note	Una imagen mide el tamaño de la página en pulgadas por esta resolución. Un valor mayor da una imagen más grande y una exportación más lenta.
+settings.save.keep-unsaved	Conservar la última versión guardada automáticamente si cierro sin guardar
+settings.save.backup	Crear siempre una copia de seguridad al guardar sobre un libro
+settings.save.note	La ubicación de la recuperación automática y el formato y la ubicación de las copias de seguridad están en el menú Archivo: Configuración de recuperación automática y Configuración de guardado.
+settings.save.web	En el navegador, el navegador conserva lo que guarda.
+settings.trust.links-warning	Mostrar una barra de advertencia al abrir un libro que tiene vínculos a otros libros
+settings.trust.links-note	Los valores de los vínculos se quedan como se guardaron por última vez. Actualícelos con la barra o con Datos > Vínculos del libro.
+settings.trust.macros	Macros
+settings.trust.macros-note	No se ejecutan macros VBA. Un archivo con macros (.xlsm y similares) se guarda con sus macros tal cual.
+settings.qat.note	Elija los comandos que poner en la fila de título sobre la barra de herramientas, junto a deshacer y rehacer. Es lo mismo para los tres formatos; un comando que el documento no tiene no se muestra en él.
+settings.qat.order	Comandos seleccionados (orden)
+settings.qat.add	Agregar
+settings.qat.remove	Quitar
+settings.qat.empty	Elija comandos con Agregar.
+settings.qat.reset	Restablecer valores predeterminados
+autocorrect.spell-ignore-upper	Omitir palabras en MAYÚSCULAS
+autocorrect.spell-ignore-numbers	Omitir palabras con números
+autocorrect.spell-ignore-internet	Omitir direcciones de Internet y de archivos
+autocorrect.spell-language	Idioma de revisión
+autocorrect.lang.auto	Automático
+autocorrect.lang.ja-JP	Japonés
+autocorrect.lang.en-US	Inglés (EE. UU.)
+autocorrect.lang.en-GB	Inglés (Reino Unido)
+autocorrect.lang.fr-FR	Francés
+autocorrect.lang.de-DE	Alemán
+autocorrect.lang.es-ES	Español
+autocorrect.lang.it-IT	Italiano
+autocorrect.lang.ko-KR	Coreano
+autocorrect.lang.zh-CN	Chino (simplificado)
+autocorrect.smart-quotes	Reemplazar las comillas rectas por comillas tipográficas
+autocorrect.auto-lists	Convertir en listas los párrafos que empiezan por * o 1.
+autocorrect.auto-borders	Convertir un párrafo de --- o === en una línea de borde al pulsar Intro
+_shell.hide-notes-pane	Ocultar notas
+_shell.show-notes-pane	Mostrar notas
+shell.linux-desktop.ask	¿Agregar ibisOffice a la lista de aplicaciones?
+shell.linux-desktop.ask.detail	Después podrá iniciarlo desde la lista de aplicaciones, y aparecerá en "Abrir con otra aplicación" para los documentos, los libros y las presentaciones (.docx, .xlsx, .pptx y otros). Sin esto, el dock puede no mostrar un icono de ibisOffice. Solo se modifica su carpeta personal, y puede hacerlo más tarde desde Ayuda > Agregar a la lista de aplicaciones.
+shell.linux-desktop.yes	Agregar
+shell.linux-desktop.no	No agregar
+_shell.comma-style	Estilo con separador de miles
+_shell.font-recent	Fuentes recientes
+_shell.font-system	Fuentes del sistema
+_shell.font-used	Usadas en este archivo
+_shell.font-all	Todas
+grammar.repeated-word	Palabra repetida
+grammar.repeated-punctuation	Puntuación repetida
+grammar.missing-space	Falta un espacio
+grammar.multiple-spaces	Espacios múltiples
+grammar.capitalization	Uso de mayúsculas
+editor.csv.loading-first	Cargando CSV... (100 000 filas cargadas)
+editor.csv.loaded	CSV cargado ({rows} filas)
+editor.csv.loading	Cargando CSV... ({rows} filas cargadas)
+shell.embed.download	Descargar
+shell.embed.close	Cerrar
+settings.view.scrollbars-always	Mostrar siempre las barras de desplazamiento
+file.save-format.docx	Documento de Word (.docx)
+file.save-format.dotx	Plantilla de Word (.dotx)
+file.save-format.odt	Texto de OpenDocument (.odt)
+file.save-format.md	Documento Markdown (.md)
+file.save-format.lawtext	Ley en Lawtext (.lawtext)
+file.save-format.lawxml	XML de ley japonesa estándar (.xml)
+file.save-format.xlsx	Libro de Excel (.xlsx)
+file.save-format.xltx	Plantilla de Excel (.xltx)
+file.save-format.xls	Libro de Excel 97-2003 (.xls)
+file.save-format.ods	Hoja de cálculo de OpenDocument (.ods)
+file.save-format.csv	CSV UTF-8 (.csv)
+file.save-format.tsv	Texto (delimitado por tabulaciones) (.tsv)
+file.save-format.pptx	Presentación de PowerPoint (.pptx)
+file.save-format.ppsx	Presentación con diapositivas de PowerPoint (.ppsx)
+file.save-format.potx	Plantilla de PowerPoint (.potx)
+file.save-format.odp	Presentación de OpenDocument (.odp)
+file.print-opened-pdf	PDF abierto en la aplicación predeterminada
+menu.window	Ventana
+window.open-in-word	Abrir en Word
+window.open-in-excel	Abrir en Excel
+window.open-in-powerpoint	Abrir en PowerPoint
+window.open-in-office.confirm-title	Confirmar
+window.open-in-office.specify-path	Especifique la ruta de {app}.
+
+_shell.find	Buscar
+
+ui.custom	Personalizado
+ui.caption-label	Rótulo
+ui.merge-row	Editar destinatario
+ui.add	Agregar
+
+ui.tab-duplicate	Ya existe una tabulación en esta posición. Elija otra posición.
+ui.merge-add-column	Agregar una columna (campo de combinación)
+ui.merge-csv	Cargar archivo CSV
+ui.merge-manual	Entrada manual
+ui.merge-recipient	Destinatario
+
+field.browse	Examinar…
+field.minutes	min
+
+autocorrect.entry-title	Editar sustitución
+autocorrect.entry-required	Escriba el texto que reemplazar.
+autocorrect.entry-duplicate	Esta sustitución ya existe. Edite la regla existente.
+
+hyperlink.menu	Vínculo
+hyperlink.open	Abrir vínculo
+hyperlink.edit	Editar vínculo…
+hyperlink.remove	Quitar vínculo
+
+autocorrect.tab.settings	Configuración
+autocorrect.tab.dictionary	Diccionario de sustituciones
+theme.custom-editor	Editar colores personalizados
+theme.palette-list	Combinaciones de colores
+math.editor.title	Ecuación
+math.editor.hint	Escriba una ecuación en UnicodeMath o LaTeX
+ink.panel.title	Dibujar (tinta)
+ink.panel.tools	Herramienta de dibujo
+ink.panel.width	Grosor
+ink.panel.color	Color
+ink.panel.effects	Efecto de tinta
+theme.custom-scheme	Colores personalizados
+ink.panel.mouse	Dibujar con el ratón
+
+shell.action.ok	Aceptar
+shell.action.yes	Sí
+shell.action.no	No
+
+start.recent.remove	Quitar de la lista
+shell.row.actions	Más acciones
+
+color.palette.more	Más colores...
+color.dialog.title	Selector de color
+color.dialog.invalid	Escriba un color hexadecimal de seis dígitos.
+
+shell.start-window	Ventana de inicio
+shell.file-changed.message	Otra aplicación cambió el archivo. ¿Desea volver a cargarlo?
+shell.file-changed.yes	Sí
+shell.file-changed.no	No
+shell.file-changed.discard	Descartar mis cambios y volver a cargar
+shell.file-changed.save-as	Guardar como y abrir
+shell.save-failed.title	No se pudo guardar
+shell.comments.post	Publicar
+shell.comments.post-tip-mac	Publicar (⌘Intro)
+shell.comments.post-tip-other	Publicar (Ctrl+Intro)
+shell.comments.save-tip-mac	Guardar (⌘Intro)
+shell.comments.save-tip-other	Guardar (Ctrl+Intro)
+shell.comments.cancel	Cancelar
+shell.comments.reply	Responder
+shell.comments.edit	Editar
+shell.comments.resolve	Resolver
+shell.comments.reopen	Volver a abrir
+shell.comments.delete	Eliminar
+shell.comments.resolved	Resuelto
+shell.comments.reply-prompt	Responder
+shell.comments.edit-prompt	Editar comentario
+shell.comments.empty	No hay comentarios
+shell.comments.delete-title	Eliminar comentario
+shell.comments.delete-message	¿Eliminar este comentario? También se eliminan todas las respuestas.
+shell.comments.new-cell	Comentario en la celda {cell}
+shell.comments.new-selection	Comentario en la selección
+shell.comments.new-shape	Comentario en la forma seleccionada
+shell.comments.new-slide	Comentario en la diapositiva
+shell.comments.hint-select-text	Seleccione un texto y luego Insertar > Comentario
+shell.comments.hint-insert	Insertar > Comentario agrega un comentario nuevo
+shell.comments.no-selection	No hay nada seleccionado. Seleccione primero una palabra o una frase y después agregue el comentario.
+shell.comments.title	Comentario
+shell.comments.placeholder	Escriba un comentario
+shell.comments.save-hint-mac	+Intro para guardar
+shell.comments.save-hint-other	Ctrl+Intro para guardar
+shell.menu-search.history	Historial
+shell.menu-search.commands	Comandos
+file.modify-locked-no-overwrite	Este archivo necesita su contraseña para modificarlo, por lo que no se puede sobrescribir. Use Guardar como
+start.update	Actualizar ibisOffice
+start.version	ver. {version}
+shell.open-failed.title	No se pudo abrir el archivo
+shell.file-name-menu.tooltip	Menú del nombre del archivo
+shell.file-name-menu.copy-name	Copiar nombre del archivo
+shell.file-name-menu.copy-path	Copiar ruta del archivo
+shell.file-name-menu.rename	Cambiar nombre del archivo…
+shell.file-name-menu.name-copied	Se copió el nombre del archivo
+shell.file-name-menu.path-copied	Se copió la ruta del archivo
+shell.file-name-menu.path-copy-failed	No se pudo copiar (sin permiso para el portapapeles)
+shell.file-name-menu.renamed	Se cambió el nombre del archivo
+shell.rename-file.title	Cambiar nombre del archivo
+shell.rename-file.name	Nombre del archivo
+shell.rename-file.extension-note	No se puede cambiar la extensión "{extension}"
+shell.rename-file.apply	Cambiar nombre
+shell.rename-file.error-title	No se pudo cambiar el nombre del archivo
+shell.rename-file.error-empty	Escriba un nombre de archivo
+shell.rename-file.error-char	Un nombre de archivo no puede contener este carácter: {char}
+shell.rename-file.error-end	Un nombre de archivo no puede terminar en punto ni en espacio
+shell.rename-file.error-reserved	"{name}" es un nombre reservado por el sistema
+shell.rename-file.error-long	El nombre del archivo es demasiado largo (255 bytes como máximo, con la extensión)
+shell.rename-file.error-missing	No se encontró el archivo. Puede que se haya movido o eliminado: {path}
+shell.rename-file.error-exists	Ya existe un archivo con el mismo nombre (no se sobrescribe): {name}
+shell.rename-file.error-permission	No tiene permiso para cambiar el nombre de este archivo: {path}
+shell.rename-file.error-readonly	El archivo está en una ubicación de solo lectura y no se puede renombrar: {path}
+shell.rename-file.error-in-use	Otra aplicación está usando el archivo, por lo que no se puede renombrar: {path}
+shell.rename-file.error-other	No se pudo cambiar el nombre del archivo: {error}
+menu.design	Diseño
+menu.layout	Disposición
+menu.references	Referencias
+menu.mailings	Correspondencia
+menu.review	Revisar
+menu.page-layout	Diseño de página
+menu.formulas	Fórmulas
+menu.transitions	Transiciones
+menu.animations	Animaciones
+menu.slide-show	Presentación con diapositivas
+menu.window.sidebar	Panel lateral
+menu.group.add-text	Agregar texto
+menu.group.advanced-filter	Filtro avanzado
+menu.group.arrange-windows	Organizar ventanas
+menu.group.autosum	Autosuma
+menu.group.breaks	Saltos
+menu.group.changes	Cambios
+menu.group.compare	Comparar
+menu.group.content-controls	Controles de contenido
+menu.group.control-actions	Acciones de control
+menu.group.controls	Controles
+menu.group.asian-layout	Diseño asiático
+menu.group.copy	Copiar
+menu.group.delete-cells	Eliminar celdas
+menu.group.display-for-review	Mostrar para revisión
+menu.group.document-options	Opciones del documento
+menu.group.finish-merge	Finalizar y combinar
+menu.group.function-library	Biblioteca de funciones
+menu.group.gridlines	Líneas de cuadrícula
+menu.group.headings	Encabezados
+menu.group.insert-cells	Insertar celdas
+menu.group.insert-citation	Insertar cita
+menu.group.legacy-forms	Formularios heredados
+menu.group.margins	Márgenes
+menu.group.text-direction	Dirección del texto
+menu.group.master-views	Vistas de patrón
+menu.group.media	Multimedia
+menu.group.orientation	Orientación
+menu.group.page-breaks	Saltos
+menu.group.pages	Páginas
+menu.group.paste-special	Pegado especial
+menu.group.presentation-options	Opciones de presentación
+menu.group.protect	Proteger
+menu.group.protect-document	Proteger documento
+menu.group.protect-presentation	Proteger presentación
+menu.group.rows-columns	Filas y columnas
+menu.group.select	Seleccionar
+menu.group.sheets	Hojas
+menu.group.outline-settings	Configuración del esquema
+menu.group.show-detail	Mostrar/ocultar detalle
+menu.group.size	Tamaño
+menu.group.slides	Diapositivas
+menu.group.smartart	SmartArt
+menu.group.snap	Ajustar
+menu.group.table-of-authorities	Tabla de referencias jurídicas
+menu.group.what-if	Análisis de hipótesis
+menu.group.workbook-options	Opciones del libro
+menu.group.add-chart-element	Agregar elemento de gráfico
+menu.group.adjust	Ajustar
+menu.group.align	Alinear
+menu.group.axes	Ejes
+menu.group.borders	Bordes
+menu.group.calculations	Cálculos
+menu.group.change-shape	Cambiar forma
+menu.group.chart-elements	Elementos del gráfico
+menu.group.convert	Convertir
+menu.group.crop	Recortar
+menu.group.edit-data	Editar datos
+menu.group.export	Exportar
+menu.group.group	Agrupar
+menu.group.position	Posición
+menu.group.refresh	Actualizar
+menu.group.rotate	Girar
+menu.group.same-size	Mismo tamaño
+menu.group.show	Mostrar
+menu.group.symbols	Símbolos
+menu.group.wordart-styles	Estilos de WordArt
+menu.context.table-design	Diseño de tabla
+menu.context.table-layout	Presentación de tabla
+menu.context.shape-format	Formato de forma
+menu.context.picture-format	Formato de imagen
+menu.context.chart-design	Diseño de gráfico
+menu.context.chart-format	Formato de gráfico
+menu.context.equation	Ecuación
+menu.context.header-footer	Encabezado y pie de página
+menu.context.outline	Esquema
+menu.context.pivot-analyze	Analizar tabla dinámica
+menu.context.pivot-design	Diseño de tabla dinámica
+menu.context.sparkline	Minigráfico
+menu.context.slicer	Segmentación de datos
+menu.context.smartart-design	Diseño de SmartArt
+menu.context.smartart-format	Formato de SmartArt
+menu.context.video-format	Formato de vídeo
+menu.context.video-playback	Reproducción de vídeo
+menu.context.slide-master	Patrón de diapositiva
+menu.context.empty	Todavía no hay elementos en este menú
+menu.context.gone	Se cerró el menú porque su destino ya no existe
+menu.overflow	Más menús
+window.list	Lista de ventanas…
+window.next	Ventana siguiente
+window.previous	Ventana anterior
+window.current	Ventana actual
+window.more	Más ventanas ({n})…
+sidebar.navigation	Panel de navegación
+sidebar.thumbnails	Miniaturas de diapositiva y esquema
+sidebar.notes	Panel de notas
+sidebar.format	Formato
+sidebar.cell-format	Formato de celdas
+sidebar.picture	Configuración de imagen
+sidebar.text-box	Configuración del cuadro de texto
+sidebar.chart	Dar formato al gráfico
+sidebar.frame	Dar formato a la forma
+sidebar.table-design	Diseño de tabla
+sidebar.pivot-fields	Campos de tabla dinámica
+sidebar.tabs	Tabulaciones y rellenos
+sidebar.3d-model	Configuración del modelo 3D
+sidebar.smartart-text	Panel de texto de SmartArt
+sidebar.master	Patrón de diapositiva
+sidebar.notes-format	Formato de notas
+sidebar.master-doc	Documento maestro
+sidebar.header-footer	Encabezado y pie de página
+sidebar.comments	Comentarios
+sidebar.form-fill	Entrada de formulario
+sidebar.find	Buscar y reemplazar
+sidebar.selection	Panel de selección
+sidebar.reading-order	Panel de orden de lectura
+sidebar.animation	Panel de animación
+sidebar.quick-parts	Partes rápidas
+sidebar.merge	Combinar correspondencia
+sidebar.names	Administrador de nombres
+sidebar.watch	Ventana Inspección
+sidebar.xml-source	Origen XML
+sidebar.record-preview	Vista previa de la grabación
+sidebar.spelling	Ortografía y gramática
+sidebar.thesaurus	Sinónimos
+sidebar.word-count	Recuento de palabras
+sidebar.accessibility	Comprobador de accesibilidad
+sidebar.machine-readability	Agencia Digital: comprobación de legibilidad automática
+sidebar.filter	Filtro
+sidebar.screen-reader	Navegación del lector de pantalla
+sidebar.read-aloud	Leer en voz alta
+sidebar.ink	Tinta
+sidebar.sort	Ordenar
+sidebar.edit-basics	Conceptos básicos de edición
+sidebar.heading.left	Panel izquierdo
+sidebar.heading.bottom	Panel inferior
+sidebar.heading.right	Panel derecho
+sidebar.reason.picture	Seleccione una imagen para usarlo
+sidebar.reason.shape	Seleccione un cuadro de texto o una forma para usarlo
+sidebar.reason.frame	Seleccione una forma o una imagen para usarlo
+sidebar.reason.chart	Seleccione un gráfico para usarlo
+sidebar.reason.sheet-table	Seleccione una celda de una tabla para usarlo
+sidebar.reason.pivot	Seleccione una celda de una tabla dinámica para usarlo
+sidebar.reason.outline	Disponible en la vista de esquema
+sidebar.reason.smartart	Seleccione un gráfico SmartArt para usarlo
+sidebar.reason.master	Disponible en la vista de patrón
+sidebar.reason.automatic	Se abre solo al seleccionar
+sidebar.reason.unavailable	No disponible ahora
+menu.search.where-toolbar	Inicio ▸ Barra de herramientas
+menu.search.where-other	Búsqueda de comandos
+menu.group.text	Texto
+menu.draw	Dibujar
+draw.select	Seleccionar
+draw.lasso	Selección de lazo
+draw.pen	Plumas
+draw.pen.black	Pluma (negra, 0,5 mm)
+draw.pen.pencil	Lápiz
+draw.pen.highlighter	Marcador
+draw.pen.add	Agregar pluma…
+draw.eraser	Borrador
+draw.ruler	Regla
+draw.to-shape	Convertir tinta en forma
+draw.to-math	Convertir tinta en ecuación
+draw.canvas	Lienzo de dibujo
+draw.replay	Repetir tinta
+draw.hide-ink	Ocultar tinta
+draw.ink-panel	Abrir panel de tinta…
+draw.reason.not-yet	Todavía no disponible
+draw.reason.ink	Seleccione tinta para usarlo
+draw.reason.document-only	Disponible solo en la pantalla del documento
+window.tile-side-by-side	Mosaico en paralelo
+window.tile-stacked	Mosaico de arriba abajo
+window.bring-all-front	Traer todas al frente
+window.close-all	Cerrar todos los documentos
+shell.infobar.cmyk.title	CMYK
+shell.infobar.cmyk.hint.message	Para mostrar colores parecidos a los de la impresión, elija un perfil (ICC). Ahora se usa una conversión simple.
+shell.infobar.cmyk.missing.message	Este archivo usa {name}. No se encontró.
+shell.infobar.cmyk.choose	Elegir perfil
+shell.infobar.cmyk.choose-short	Elegir
+shell.infobar.cmyk.source	Abrir la página de descarga
+shell.infobar.cmyk.later	Más tarde
+shell.infobar.cmyk.simple	Continuar con la conversión simple
+shell.cmyk.profile.title	Perfil CMYK
+shell.cmyk.profile.simple	Conversión simple (sin perfil)
+shell.cmyk.profile.choose-file	Elegir archivo…
+shell.cmyk.profile.not-cmyk	El archivo elegido no es un perfil ICC CMYK.
+shell.cmyk.profile.in-use	En uso: {name}
+shell.cmyk.profile.steps	Descargue un perfil (archivo ICC) desde la página de descarga y, después, elija ese archivo con "Elegir archivo…". Los perfiles que ya hay en este equipo aparecen en la lista de abajo.
+shell.cmyk.profile.reset	Restablecer a la predeterminada
+shell.cmyk.profile.found	Se encontraron {count} perfil(es) CMYK en este equipo (buscados en: {places}).
+shell.cmyk.profile.none-found	No se encontró ningún perfil CMYK en este equipo (buscado en: {places}). Elija un archivo.
+shell.cmyk.profile.web-note	El navegador no puede buscar perfiles en este equipo. El archivo que elija se conserva en este navegador.
+shell.action.cancel	Cancelar
+shell.ibis-ext.title	Función de ibisOffice
+shell.ibis-ext.message	Esta función no está en Microsoft Office. ¿Desea activarla?
+view.print-colors	Mostrar en colores de impresión
+shell.print.cmyk-heading	Color (CMYK)
+shell.print.cmyk-mode	Modo CMYK (gama de impresión)
+shell.print.cmyk-note	La pantalla muestra los colores tal como se verán al imprimir. El controlador de la impresora hace la conversión a CMYK.
+shell.print.save-settings	Guardar configuración
+shell.find.previous-tip	Anterior
+shell.find.next-tip	Siguiente
+shell.find.all-tip	Buscar todo
+shell.find.with-key	{name} ({key})
+settings.spreadsheet	Hoja de cálculo
+settings.spreadsheet.formula-bar-font	Fuente de la barra de fórmulas para letras y dígitos
+settings.spreadsheet.formula-bar-font-note	La fuente para letras y dígitos de la barra de fórmulas; por ejemplo, una que distinga el punto del separador decimal. Los caracteres que la fuente elegida no tiene, como los japoneses, se muestran con la fuente habitual.
+settings.spreadsheet.formula-bar-font-default	Predeterminada (la fuente de la aplicación)
+settings.spreadsheet.csv	Al abrir archivos CSV, TSV y de texto
+settings.spreadsheet.csv-font	Fuente de visualización
+settings.spreadsheet.csv-font-default	Predeterminada (Yu Gothic)
+settings.spreadsheet.csv-font-size	Tamaño de fuente
+settings.spreadsheet.csv-font-size-unit	pt
+settings.spreadsheet.csv-note	La fuente y el tamaño con que se muestran las celdas al abrir un archivo CSV (csv, tsv, txt). Los archivos ya abiertos no cambian.
+settings.spreadsheet.csv-excel-compat	Convertir los valores como Excel (fechas, números, fórmulas)
+settings.spreadsheet.csv-excel-compat-note	Desactivado (predeterminado): cada campo queda exactamente como está en el archivo, de modo que se puede editar como un CSV sin más. Activado: `12/31` pasa a ser una fecha, `=A1+B1` una fórmula y `007` el número 7, como en Excel. Se aplica a los archivos CSV, TSV y de texto que se abran a partir de ahora; los ya abiertos no cambian.
+shell.font-setup.title	Configuración
+shell.font-setup.heading	Descargar fuentes
+shell.font-setup.col.name	Nombre de la fuente
+shell.font-setup.col.size	Tamaño
+shell.font-setup.col.license	Licencia
+shell.font-setup.license-file	Archivo de licencia
+shell.font-setup.select-all	Seleccionar todo
+shell.font-setup.install	Instalar
+shell.font-setup.skip	No instalar
+shell.font-setup.cancel	Cancelar
+shell.font-setup.loading	Cargando la lista de fuentes.
+shell.font-setup.empty	No hay fuentes que descargar (todas están instaladas).
+shell.font-setup.list-failed	No se pudo cargar la lista de fuentes. Compruebe la conexión de red. ({error})
+shell.font-setup.progress	Descargando {name} ({index}/{count}, {received} / {total})
+shell.font-setup.failed	No se pudo instalar {name} ({count} con error). {error}
+shell.font-setup.cancelled	Cancelado.
+shell.font-setup.done	Instalado. Las fuentes ya aparecen en las listas de fuentes.
+shell.panel-message.title	Mensaje
+shell.host.saving	Guardando…
+shell.host.text-save-values-only	Guardado. Un archivo CSV o TSV solo contiene los valores de la hoja mostrada (no se guardan otras hojas ni el formato).
+shell.host.exported	Exportado
+shell.host.error-title	No se pudo guardar
+shell.host.error-save-as	No se pudo guardar. Use Guardar como.
+shell.host.error-network	No se puede comunicar con el servidor. Vuelva a intentar guardar cuando se restablezca la conexión.
+shell.host.error-network-status	No se puede comunicar con el servidor. Vuelva a intentar guardar cuando se restablezca la conexión.
+shell.host.error-unauthorized	Su inicio de sesión ha caducado. Inicie sesión de nuevo y guarde.
+shell.host.error-exists	Ya existe un archivo con el mismo nombre. Cambie el nombre.
+shell.host.error-too-large	El archivo es demasiado grande para guardarlo.
+shell.host.error-other	No se pudo guardar.
+shell.host-file.title-open	Abrir
+shell.host-file.title-save-as	Guardar como
+shell.host-file.title-copy	Guardar una copia
+shell.host-file.title-export	Exportar
+shell.host-file.more	Mostrar más…
+shell.host-file.deferred	Mostrar el resto
+shell.host-file.deferred-loading	Obteniendo...
+shell.host-file.deferred-empty	No hay otras carpetas vinculadas.
+shell.host-file.loading	Cargando…
+shell.host-file.empty	No hay archivos
+shell.host-file.col.folders	Carpetas
+shell.host-file.col.name	Nombre
+shell.host-file.col.updated	Fecha de modificación
+shell.host-file.col.size	Tamaño
+shell.host-file.file-name	Nombre de archivo
+shell.host-file.file-type	Tipo de archivo
+shell.host-file.type-docx	Documento de Word (*.docx)
+shell.host-file.type-xlsx	Libro de Excel (*.xlsx)
+shell.host-file.type-pptx	Presentación de PowerPoint (*.pptx)
+shell.host-file.open	Abrir
+shell.host-file.opening	Abriendo…
+shell.host-file.save	Guardar
+shell.host-file.export	Exportar
+shell.host-file.open-local	Abrir desde el almacenamiento local
+shell.host-file.save-local	Guardar en el equipo (descargar)
+shell.host-file.error-empty	Escriba un nombre de archivo
+shell.host-file.error-char	El nombre del archivo tiene un carácter que no se puede usar: {char}
+shell.host-file.error-end	Un nombre de archivo no puede empezar por un espacio ni terminar en punto
+shell.host-file.error-long	El nombre del archivo es demasiado largo
+shell.host-file.error-list	No se pudo obtener la lista
+shell.host-file.error-open-title	No se pudo abrir
+shell.host-file.error-open	No se pudo abrir el archivo.
+shell.host-file.error-no-permission	No se puede guardar en esta carpeta (sin permiso de escritura)
+shell.host-file.overwrite-title	Confirmar sobrescritura
+shell.host-file.overwrite	{name} ya existe. ¿Desea reemplazarlo?
+shell.file-name-menu.get-path	Obtener ruta
+shell.host-file.error-rename	No se pudo cambiar el nombre del archivo.
+shell.host-file.error-path-title	No se puede obtener la ruta
+shell.host-file.error-path	No se pudo obtener la ruta.
+shell.infobar.host.readonly.title	Solo lectura
+shell.infobar.host.readonly.message	Este documento es de solo lectura.
+shell.infobar.host.save-as	Guardar como
+shell.infobar.host.notice.title	Aviso
+shell.infobar.host.notice.message	Un aviso del servidor.
+shell.infobar.host.notice.error	Error
+shell.infobar.host.notice.warn	Advertencia
+shell.infobar.host.notice.info	Aviso
+shell.web-pdf.making	Creando el PDF…
+shell.web-pdf.exported	Exportado a PDF
+shell.web-pdf.print-opened	El PDF se abrió en una pestaña nueva. Imprímalo desde el navegador
+shell.web-pdf.pictures-skipped	En la versión para navegador, la configuración de impresión de color, marco, documentos para asistentes, notas y esquema no se aplica al PDF. Las páginas se crearon tal como están
+shell.web-pdf.missing-glyphs	No se pudieron obtener los datos de la fuente, por lo que faltan {count} caracteres en el PDF
+shell.host.export-not-allowed	La exportación en este formato está desactivada.
+shell.host.local-save-refused	El archivo no se guardó en este equipo.
+shell.infobar.signature.title	Firma digital
+shell.infobar.signature.message	Este documento tiene firmas digitales. Si lo edita y lo guarda, se eliminarán.
+shell.infobar.signature.inspect	Comprobar firmas…
+shell.signature.confirm.title	Firma digital
+shell.signature.confirm.save	Este documento tiene firmas digitales. Al guardarlo se eliminarán las firmas digitales. ¿Desea continuar?
+shell.signature.confirm.export	Este documento tiene firmas digitales. Un archivo que exporte o guarde en otro formato no las conservará. ¿Desea continuar?
+shell.signature.report.title	Comprobar firmas digitales
+shell.signature.report.none	Este archivo no tiene firmas digitales.
+shell.signature.report.broken	Las firmas digitales están almacenadas incorrectamente ({reason}).
+shell.signature.report.head	Firma {n} ({part}): {result}
+shell.signature.report.signer	  Firmante (nombre escrito en el certificado): {name}
+shell.signature.report.value	  Valor de la firma: {state}
+shell.signature.report.trust	  Certificado: {state}
+shell.signature.trust.checking	comprobando...
+shell.signature.trust.trusted	de confianza (comprobado con el almacén de confianza del sistema; sin problemas en la cadena, la revocación ni el período de validez)
+shell.signature.trust.revocation-unknown	la cadena es de confianza, pero no se pudo comprobar la revocación
+shell.signature.trust.expired	fuera de su período de validez (caducado o aún no válido)
+shell.signature.trust.partial-chain	no se puede acceder al emisor (falta un certificado intermedio)
+shell.signature.trust.untrusted-root	no es de confianza (el emisor no es una raíz de confianza del sistema)
+shell.signature.trust.revoked	revocado
+shell.signature.trust.not-checked	no se puede comprobar la confianza en este entorno
+shell.signature.trust.failed	la comprobación falló
+shell.signature.report.digests	  Resúmenes de las partes firmadas: {matched} de {total} coinciden
+shell.signature.report.detail	  - {what}: {state}
+shell.signature.report.more	  - y {count} más
+shell.signature.report.uncovered	  Partes que la firma no enumera: {count} (Microsoft Office sigue considerando válido un archivo así)
+shell.signature.report.uncovered-item	  - {what}
+shell.signature.report.content-type-changed	  Partes cuyo tipo de contenido no es el firmado: {count}
+shell.signature.report.unlisted-relationships	  Relaciones añadidas después de firmar: {count} (Microsoft Office considera no válido un archivo así)
+shell.signature.report.duplicate-names	  El archivo tiene dos partes cuyos nombres solo se diferencian en mayúsculas y minúsculas (no válido en un paquete): no se comprueba cuál está firmada
+shell.signature.report.uncovered-by-all	Partes que ninguna firma del archivo enumera: {count}
+shell.signature.report.notice	Qué se comprobó: el valor de la firma, los resúmenes de las partes que cubre y la confianza del certificado del firmante (cadena, revocación y período de validez, juzgados por el almacén de confianza del sistema). No se comprobaron las marcas de tiempo ni si la firma cubre todo el documento, por lo que esto no es un juicio de que la firma sea válida. Para comprobar el documento después de editarlo, guárdelo y vuelva a abrir el archivo guardado.
+shell.signature.result.consistent	el valor de la firma y los resúmenes coinciden
+shell.signature.result.mismatch	algo no coincide (el archivo puede haberse modificado después de firmarlo)
+shell.signature.result.unsupported	no se admite un algoritmo o una transformación, por lo que no se pudieron comprobar algunas partes
+shell.signature.result.uninspectable	no se pudieron comprobar algunas partes
+shell.signature.result.malformed	la firma está mal formada ({reason})
+shell.signature.check.match	coincide
+shell.signature.check.mismatch	no coincide
+shell.signature.check.part-missing	falta la parte
+shell.signature.check.unsupported	no se admite ({what})
+shell.signature.check.uninspectable	no se puede comprobar ({reason})
+shell.signature.reason.external	apunta fuera del archivo; no se descarga
+shell.signature.reason.no-key	la firma no tiene certificado ni clave
+shell.signature.reason.bad-key	no se puede leer el certificado
+shell.signature.reason.target-missing	el destino no existe
+shell.signature.reason.not-xml	no es XML
+shell.signature.malformed.relationships	no se puede leer una parte de relaciones
+shell.signature.malformed.origin-missing	hay partes de firma pero no hay ninguna relación con el origen de la firma
+shell.signature.malformed.origin-part-missing	falta la parte de origen de la firma
+shell.signature.malformed.signature-part-missing	falta una parte de firma
+shell.signature.malformed.unreadable	no se puede leer la parte de firma
+shell.signature.malformed.xml	la firma no es XML bien formado
+shell.signature.malformed.not-signature	la raíz no es un elemento Signature
+shell.signature.malformed.no-signed-info	falta SignedInfo
+shell.signature.malformed.no-signature-value	falta SignatureValue
+shell.signature.malformed.no-reference	no hay ninguna Reference
+shell.signature.malformed.bad-reference	una Reference no tiene DigestMethod o DigestValue
+shell.signature.malformed.bad-base64	el valor de la firma o un resumen no está en base64
+shell.infobar.signature.message-viewer	Este archivo tiene firmas digitales. Se muestra tal cual y aquí no se modifica.
+shell.signature.report.pdf-signer	  Firmante (nombre escrito en el campo de firma): {name}
+shell.signature.report.pdf-reason	  Motivo: {reason}
+shell.signature.report.pdf-format	  Formato de firma: {name}
+shell.signature.report.pdf-notice	Solo se comparó la estructura: si el intervalo de bytes que cubre la firma encaja con el archivo y si se añadió contenido al archivo después de firmarlo. No se comprobaron el valor de la firma (la firma del certificado), la confianza y la revocación del certificado, ni las marcas de tiempo, por lo que esto no es un juicio de que la firma sea válida.
+shell.signature.report.xps-count	Este archivo tiene {count} firma(s) digital(es). No se compararon sus valores ni sus resúmenes.
+shell.signature.result.pdf-whole	el intervalo firmado cubre todo el archivo
+shell.signature.result.pdf-later	se añadió contenido al archivo después de firmarlo (revisión {revision}, {count} objeto(s) modificado(s))
+shell.signature.result.pdf-invalid	el intervalo firmado está mal formado o no encaja con el archivo
+shell.signature.report.ofd-algorithms	  Algoritmos: firma {sig}, resumen {check}
+toolbar.scene.doc.none	Ninguno
+toolbar.scene.doc.table	Tabla
+toolbar.scene.doc.image	Imagen
+toolbar.scene.sheet.cell	Celdas
+toolbar.scene.slide.none	Ninguno
+toolbar.scene.slide.shape	Forma
+toolbar.scene.slide.image	Imagen
+toolbar.scene.slide.video	Vídeo
+toolbar.scene.slide.line	Línea
+toolbar.scene.slide.table	Tabla
+settings.document	Documento
+settings.presentation	Presentación
+settings.toolbar	Barra de herramientas
+settings.toolbar.note	Elija y reordene los botones de la barra de herramientas de este tipo de archivo, para cada contexto.
+settings.toolbar.customize	Personalizar barra de herramientas
+settings.toolbar.default	Predeterminada
+settings.toolbar.customized	Personalizada
+toolbar.customize.context	Contexto
+toolbar.customize.font-size	Tamaño de fuente
+toolbar.customize.commands	Comandos
+toolbar.customize.search	Buscar comandos
+toolbar.customize.count	{n} encontrados
+toolbar.customize.order	Orden de la barra de herramientas
+toolbar.customize.add-separator	Agregar separador
+toolbar.customize.separator	Separador
+toolbar.customize.reset	Restablecer
+toolbar.customize.reset-scene	Restablecer este contexto
+toolbar.customize.reset-all	Restablecer todos los contextos
+toolbar.customize.undo	Deshacer
+toolbar.customize.redo	Rehacer
+toolbar.customize.add	Agregar
+toolbar.customize.remove	Quitar
+toolbar.customize.added	Agregado
+toolbar.customize.hide-added	Ocultar los comandos agregados
+toolbar.customize.preview	Vista previa
+toolbar.customize.changed	Modificado
+toolbar.customize.empty	Agregue comandos desde la lista de la izquierda.
+toolbar.customize.no-hit	Ningún comando coincide con "{q}".
+toolbar.customize.menu-button	Se coloca como botón de menú (▼) que abre el submenú
+toolbar.customize.toolbar-buttons	Botones de la barra de herramientas
+toolbar.customize.unknown-default	El orden predeterminado de este contexto se conocerá cuando se haya abierto un documento en ese estado.
+toolbar.customize.popular	Comandos habituales
+toolbar.customize.set.align-h	Alineación horizontal (izquierda, centro, derecha y ▼)
+toolbar.customize.set.align-v	Alineación vertical (arriba, centro, abajo y ▼)
+toolbar.customize.all-scenes	Agregar a todos los contextos
+settings.qat.customize	Personalizar barra
+review.accessibility-check	Comprobar accesibilidad…
+review.compatibility-check	Comprobar compatibilidad…
+review.pii-check	Buscar información personal sobrante…
+pii.clean	No se encontró información personal sobrante (diapositivas u hojas ocultas, notas, comentarios, números que parecen un número individual o un ID de paciente).
+pii.found	{count} lugares que revisar.
+pii.more	{count} más
+insert.medical-image	Imagen médica (DICOM)…
+dicom.insert.title	Anonimizar e insertar imagen médica (DICOM)
+dicom.insert.not-dicom	El archivo elegido no es un archivo DICOM.
+dicom.insert.no-image	No se pudo obtener ninguna imagen de este archivo DICOM.\n{reason}
+dicom.insert.read-failed	No se pudo leer el archivo: {error}
+dicom.insert.burned-in	Esta imagen está marcada (BurnedInAnnotation) como si tuviera el nombre, el ID o las fechas del paciente grabados en sus píxeles. Arrastre sobre esas partes de la imagen de la izquierda para ocultarlas antes de insertarla.
+dicom.insert.hint	Arrastre sobre la imagen para agregar una zona que ocultar. Arrastre una zona para moverla.
+dicom.insert.ranges	Zonas que ocultar
+dicom.insert.none	Todavía no hay zonas.
+dicom.insert.range-label	Zona {no}   izquierda {x}   superior {y}   {width} × {height}
+dicom.rect.delete	Eliminar
+dicom.insert.strip-dates	Quitar las fechas (de estudio, de serie, de adquisición y de contenido)
+dicom.insert.extra-tags	Más etiquetas que quitar
+dicom.tags.open	Elegir etiquetas...
+dicom.tags.chosen	Etiquetas elegidas: {count} (el nombre del paciente, el ID, la fecha de nacimiento, la institución y similares siempre se eliminan)
+dicom.tags.title	Más etiquetas que quitar
+dicom.tags.hint	Se eliminan las etiquetas marcadas. Las filas grises marcadas siempre se eliminan. Una marca (*) indica una etiqueta que podría identificar a alguien.
+dicom.tags.search	Buscar (etiqueta, nombre, VR, valor, tipo)
+dicom.tags.all	Seleccionar todo / borrar todo
+dicom.tags.col.tag	Etiqueta
+dicom.tags.col.name	Nombre
+dicom.tags.col.vr	VR
+dicom.tags.col.value	Valor
+dicom.tags.col.kind	Tipo
+dicom.tags.category.patient	Paciente
+dicom.tags.category.institution	Institución
+dicom.tags.category.date	Fecha
+dicom.tags.category.device	Equipo
+dicom.tags.category.other	Otros
+dicom.insert.size	Tamaño de la imagen: {width} × {height} píxeles
+dicom.insert.note	Para charlas de congresos, casos clínicos y material de investigación. No es para diagnóstico. Las zonas ocultas desaparecen de los píxeles; los píxeles originales no se conservan en el documento.
+dicom.insert.apply	Insertar
+dicom.insert.inserted	Se insertó la imagen médica anonimizada ({count} zonas ocultas).
+edit.go-to	Ir a…
+page.paper-a3	A3 (297 x 420 mm)
+page.paper-a4	A4 (210 x 297 mm)
+page.paper-b5	B5 (182 x 257 mm)
+arrange.send-to-back	Enviar al fondo
+arrange.send-backward	Enviar hacia atrás
+arrange.bring-forward	Traer hacia delante
+arrange.bring-to-front	Traer al frente
+insert.signature-line	Línea de firma…
+table.banded-columns	Columnas con bandas
+table.first-column	Primera columna
+table.header-row	Fila de encabezado
+table.last-column	Última columna
+table.total-row	Fila de total
+table.banded-rows	Filas con bandas
+view.side-by-side	Ver en paralelo
+arrange.align-bottom	Alinear abajo
+arrange.align-center	Centrar
+arrange.align-left	Alinear a la izquierda
+arrange.align-middle	Alinear al centro
+arrange.align-right	Alinear a la derecha
+arrange.align-top	Alinear arriba
+shell.pdf.signatures	Firmas: {count}
+shell.pdf.signatures-mismatch	Firmas: {count} (modificadas o que no coinciden)
+shell.pdf.signatures-verified	Firmas: {count} (verificadas con SM3 y SM2)
+shell.pdf.signatures-digests	Firmas: {count} (los resúmenes SM3 coinciden)
+window.open-pdf-in-preview	Abrir en Vista previa
+window.open-pdf-in-edge	Abrir en Microsoft Edge
+shell.pdf.page-number	Número de página
+shell.pdf.page-of	/ {total}
+shell.pdf.go	Ir
+file.new-document	Nuevo documento
+file.new-workbook	Nueva hoja de cálculo
+file.new-presentation	Nueva presentación
+file.new-drawing	Nuevo dibujo
+file.close-window	Cerrar ventana
+window.minimize	Minimizar
+app.services	Servicios
+app.hide	Ocultar ibisOffice
+file.copy-download	Guardar una copia (descargar)
+shell.action.close	Cerrar
+pii.remove	Quitar…
+pii.remove.what	Se quitarán: {slides} diapositivas ocultas, {sheets} hojas ocultas, {notes} notas, {comments} comentarios.
+pii.remove.confirm	Se quitan del documento. Puede deshacerlo. ¿Continuar?
+vsdx.read-only	Los dibujos de Visio son de solo lectura.
+vsdx.preview	Vista previa de Visio · Solo lectura
+vsdx.page-error	No se pudo mostrar esta página de Visio.
+vsdx.draft-unsupported	La exportación de Visio admite una página con rectángulos, rectángulos redondeados, elipses, rombos, paralelogramos y conectores rectos unidos en ambos extremos.
+vsdx.export-extension	Use la extensión de archivo .vsdx.
+edit.set-shape-label	Editar rótulos del diagrama…
+vsdx.no-editable-labels	Esta página no tiene rótulos de texto sin formato editables.
+vsdx.edit-formatted-run	Editar dentro de un mismo fragmento de formato
+vsdx.label-number	Página {page} · Rótulo {n} / {total}
+vsdx.save-label-copy	Guardar copia VSDX
+vsdx.keep-original	Elija otra ruta para conservar el diagrama original.
+vsdx.label-copy-saved	Se guardó la copia VSDX actualizada.
+arrange.move-diagram-shapes	Mover o volver a conectar formas…
+vsdx.geometry-command-help	Página {page} · Use los ID de forma (coordenadas del padre, en pulgadas, positivas hacia arriba)
+vsdx.geometry-command-error	Escriba move FORMA DX DY o connect CONECTOR inicio/fin DESTINO.
+vsdx.close-geometry-first	Cierre el editor de geometría antes de editar los rótulos.
+vsdx.close-label-first	Cierre el editor de rótulos antes de editar la geometría.
+vsdx.geometry-mode	Modo de edición del dibujo
+vsdx.geometry-apply	Aplicar
+vsdx.geometry-applied	Se actualizó la vista previa. Guarde una copia para conservar los cambios.
+vsdx.geometry-discard	Descartar cambios
+vsdx.geometry-drop-target	Arrastre el extremo sobre una forma de destino.
+vsdx.geometry-drag-help	Arrastre una forma o un extremo azul
+vsdx.hover-move	Arrastre para mover esta forma
+vsdx.hover-endpoint	Arrastre para volver a conectar este extremo
+vsdx.hover-formula	Una fórmula fija la posición de esta forma
+vsdx.hover-connections	Mover esta forma rompería una conexión no admitida
+vsdx.hover-unsupported	Esta forma no se puede arrastrar
+vsdx.stencil.title	Figuras
+vsdx.stencil.subtitle	Haga clic para colocar y conectar
+vsdx.stencil.section.shapes	Diagrama de flujo básico
+vsdx.stencil.section.connectors	Conectores y selección
+vsdx.stencil.section.colors	Relleno rápido
+vsdx.stencil.section.templates	Plantillas iniciales
+vsdx.stencil.section.page	Tamaño de página
+vsdx.page.paper.a3	A3
+vsdx.page.paper.a4	A4
+vsdx.page.paper.a5	A5
+vsdx.page.paper.b4	B4
+vsdx.page.paper.b5	B5
+vsdx.page.paper.letter	Carta
+vsdx.page.paper.legal	Oficio
+vsdx.page.landscape	Horizontal
+vsdx.page.portrait	Vertical
+vsdx.page.paper.custom	Personalizado
+vsdx.page-setup.title	Configurar página
+vsdx.page-setup.paper	Papel
+vsdx.page-setup.orientation	Orientación
+vsdx.page-setup.width	Ancho
+vsdx.page-setup.height	Alto
+vsdx.page-setup.unit	mm
+vsdx.page-setup.open	Configurar página…
+vsdx.stencil.process	Proceso
+vsdx.stencil.decision	Decisión
+vsdx.stencil.terminator	Inicio / fin
+vsdx.stencil.rounded	Proceso redondeado
+vsdx.stencil.data	Datos / E/S
+vsdx.stencil.box	Recuadro
+vsdx.stencil.default.process	Proceso
+vsdx.stencil.default.decision	Decisión
+vsdx.stencil.default.start	Inicio
+vsdx.stencil.default.end	Fin
+vsdx.stencil.default.rounded	Subproceso
+vsdx.stencil.default.data	Datos
+vsdx.stencil.default.box	Elemento
+vsdx.stencil.auto-connect	Conexión automática
+vsdx.stencil.tool.select	Herramienta de selección
+vsdx.stencil.tool.arrow	Conector con flecha
+vsdx.stencil.tool.double-arrow	Conector con doble flecha
+vsdx.stencil.tool.line	Conector de línea
+vsdx.template.basic-flow	Flujo básico (4 pasos)
+vsdx.template.decision-flow	Flujo con decisión
+vsdx.template.step1	Paso 1
+vsdx.template.step2	Paso 2
+vsdx.template.approve	Aprobar
+vsdx.template.revise	Revisar
+vsdx.guide.title	Crear un dibujo
+vsdx.guide.step1	Haga clic en una figura de la izquierda para colocar una forma
+vsdx.guide.step2	Haga doble clic en cualquier forma para editar su rótulo
+vsdx.guide.step3	Conecte las formas con conectores y guarde como .vsdx
+vsdx.drawing-1	Dibujo 1
+_shell.drawing-1-vsdx	Dibujo1.vsdx
+vsdx.page	Página
+file.save-format.vsdx	Dibujo (.vsdx)
+xdw.read-only	Los documentos de DocuWorks son de solo lectura.
+xdw.preview	Vista previa de DocuWorks · Solo lectura
+xdw.page-error	No se pudo mostrar esta página de DocuWorks.
+xdw.error.invalid	Este archivo no se puede leer como documento de DocuWorks.
+xdw.error.protected	Este documento de DocuWorks está protegido y no se puede abrir.
+xdw.error.binder	Esta carpeta de DocuWorks (.xbd) no tiene ninguna página que mostrar.
+xdw.error.unsupported-drawing	La página tiene un dibujo que no se admite.
+xdw.error.limit	Este documento de DocuWorks supera los límites de lectura.
+settings.document.marks	Marcas de formato
+settings.document.marks-note	Elija las marcas de formato que siempre muestra una ventana de documento. El botón ¶ muestra todas ellas, también las que no se eligen aquí.
+settings.spreadsheet.sheet-list	Lista de hojas
+settings.spreadsheet.sheet-list-search-min	Mostrar el cuadro de búsqueda a partir de este número de hojas
+settings.spreadsheet.sheet-list-search-min-unit	hojas
+settings.spreadsheet.sheet-list-note	Cuando la lista de hojas tiene cuadro de búsqueda: con este número de hojas o más (1 lo muestra siempre). La búsqueda no distingue entre letras y dígitos de ancho completo y de ancho medio, ni entre mayúsculas y minúsculas.
+settings.spreadsheet.grid	Cuadrícula
+settings.spreadsheet.limited-grid	Cuadrícula limitada
+settings.shapes.snap-to-grid	Ajustar las formas a la cuadrícula (las flechas mueven la forma seleccionada a la siguiente línea)
+settings.spreadsheet.limited-grid-note	Muestra una cuadrícula de tamaño propio (5 columnas y 10 filas en una hoja nueva) en lugar de toda la hoja. El + después de la última columna y debajo de la última fila la amplía; pegar datos más grandes que ella también. El tamaño se guarda en el archivo. Desactivada muestra toda la cuadrícula, como antes.
+settings.spreadsheet.grid-default-columns	Columnas de una hoja nueva
+settings.spreadsheet.grid-default-columns-unit	columnas
+settings.spreadsheet.grid-default-rows	Filas de una hoja nueva
+settings.spreadsheet.grid-default-rows-unit	filas
+shell.back-to-start.label	Volver al inicio
+shell.keyboard-toolbar.hide	Ocultar teclado
+shell.keyboard-toolbar.undo	Deshacer
+shell.keyboard-toolbar.caret-left	Mover el cursor a la izquierda
+shell.keyboard-toolbar.caret-right	Mover el cursor a la derecha
+shell.keyboard-toolbar.bold	Negrita
+shell.keyboard-toolbar.bullets	Viñetas
+shell.keyboard-toolbar.previous-cell	Celda anterior
+shell.keyboard-toolbar.next-cell	Celda siguiente
+shell.keyboard-toolbar.lower-level	Bajar de nivel
+shell.keyboard-toolbar.raise-level	Subir de nivel
+shell.keyboard-toolbar.commit-down	Intro y bajar
+shell.keyboard-toolbar.commit-right	Intro y avanzar a la derecha
+shell.keyboard-toolbar.open-paren	Paréntesis de apertura
+shell.keyboard-toolbar.close-paren	Paréntesis de cierre
+shell.keyboard-toolbar.range-colon	Dos puntos de rango
+shell.keyboard-toolbar.insert-function	Insertar función
+shell.keyboard-toolbar.toggle-reference	Alternar referencia absoluta y relativa
+shell.keyboard-toolbar.previous-field	Campo anterior
+shell.keyboard-toolbar.next-field	Campo siguiente
+shell.keyboard-toolbar.find-previous	Buscar anterior
+shell.keyboard-toolbar.find-next	Buscar siguiente
+view.jtd-read-only-notice	Ichitaro: vista previa de solo lectura con texto vertical, ruby y tablas limitados. Los bordes de las tablas son aproximados; el formato y las imágenes se omiten.
+view.jtd-gallery-heading	Algunas imágenes incrustadas sin colocar (no se reproducen las páginas originales, la posición, el tamaño ni el orden; la representación es aproximada).
+view.jtd-gallery-item	Elemento incrustado {index}
+view.jtd-gallery-count	Se muestran {displayed} de {candidates} candidatas a imagen inspeccionadas. Es posible que no se incluya otro contenido incrustado.
+view.jtd-gallery-notice	Algunas imágenes incrustadas se muestran como una lista sin colocar, no como el documento original.
+view.jtd-gallery-unavailable	No se encontró texto del cuerpo que mostrar ni imágenes incrustadas.
+file.jtd-gallery-export-disabled	Esta vista de referencia no es el documento original y no se puede convertir en documento (DOCX).
+view.show-jtd-thumbnail	Mostrar la miniatura guardada de Ichitaro
+view.hide-jtd-thumbnail	Volver a la vista previa anterior
+view.jtd-thumbnail-loading	Cargando la miniatura guardada…
+view.jtd-thumbnail-unavailable	No se encontró una miniatura guardada que mostrar. La vista actual no cambia.
+view.jtd-thumbnail-heading	Miniatura guardada (puede estar desactualizada y no es una reconstrucción del documento actual).
+view.jtd-thumbnail-notice	Esta miniatura guardada puede estar desactualizada o mostrar solo una parte del documento.
+view.show-jtd-images	Mostrar las imágenes incrustadas de Ichitaro
+view.show-jtd-body	Volver a la vista previa del cuerpo de Ichitaro
+view.jtd-gallery-loading	Cargando las imágenes incrustadas…
+view.jtd-no-embedded-images	No se encontraron imágenes incrustadas que mostrar. La vista previa del cuerpo no cambia.
+view.jtd-omitted-sheets	 {count} hoja(s) adicional(es) no se muestran ni se convierten.
+view.jtd-omitted-objects	 {count} almacén(es) de objetos incrustados no se muestran ni se convierten.
+view.jtd-omitted-frames	 No se restauran las posiciones de {count} marco(s) (su texto sigue al cuerpo).
+file.jtd-read-only	Los documentos de Ichitaro son de solo lectura
+file.edit-as-docx	Convertir en documento (DOCX) y editar
+file.edit-as-docx-done	Convertido en documento (DOCX). Se omiten el formato no admitido, las imágenes y algunas líneas de tabla. Guarde por separado del archivo original de Ichitaro.
+file.jtd-source-protected	No se admite guardar como archivo de Ichitaro. Guarde por separado del archivo original.
+file.export.docx	Documento (DOCX) (vista previa; se omiten algunas líneas)
+file.docx-done	Convertido en documento (DOCX). Se omiten algunas líneas de tabla, el formato no admitido y las imágenes.
+file.export.html	HTML (vista previa; se omiten algunas líneas)
+file.html-done	Convertido a HTML. Se omiten algunas líneas de tabla, el formato no admitido y las imágenes.
+settings.ai	IA
+settings.associations	Asociaciones de archivos
+settings.assoc.note	Los archivos de las extensiones marcadas aparecen en "Abrir con ibisOffice", y el Explorador muestra sus miniaturas (iconos grandes) y las vistas previas que dibuja ibisOffice. Al desmarcar una, se quita todo y se devuelve lo que tenía otro programa (Office).
+settings.assoc.default-apps	Establecer aplicaciones predeterminadas...
+settings.assoc.default-apps-note	El programa con el que se abre un archivo por defecto se elige en la configuración de Windows (ibisOffice no puede cambiarlo por sí mismo).
+settings.assoc.explorer	Explorador
+settings.assoc.thumbnail	Mostrar miniaturas
+settings.assoc.preview	Mostrar en el panel de vista previa
+settings.assoc.formats	Formatos de archivo y extensiones
+settings.assoc.other	lo tiene otro programa
+settings.assoc.windows-only	Esta página es para Windows.
+settings.assoc.docx	Documento (formato Word)
+settings.assoc.odt	Documento (OpenDocument)
+settings.assoc.rtf	Texto enriquecido
+settings.assoc.markdown	Markdown
+settings.assoc.text	Texto
+settings.assoc.xlsx	Hoja de cálculo (formato Excel)
+settings.assoc.ods	Hoja de cálculo (OpenDocument)
+settings.assoc.csv	CSV, TSV
+settings.assoc.pptx	Presentación (formato PowerPoint)
+settings.assoc.odp	Presentación (OpenDocument)
+settings.assoc.pdf	PDF
+settings.assoc.xps	XPS
+settings.assoc.ofd	OFD
+settings.assoc.xdw	DocuWorks
+settings.assoc.table-note	Para cada formato, elija si ibisOffice aparece en "Abrir con" del Explorador, y si las miniaturas y el panel de vista previa muestran lo que dibuja ibisOffice. Un cambio surte efecto de inmediato. La aplicación que abre un archivo con doble clic (la aplicación predeterminada) se elige en la configuración de Windows.
+settings.assoc.col-format	Formato
+settings.assoc.col-open	Abrir con
+settings.assoc.col-thumbnail	Miniatura
+settings.assoc.col-preview	Vista previa
+settings.assoc.all	Todos
+settings.assoc.footnote	* Las miniaturas y vistas previas de otra aplicación (por ejemplo, Microsoft Office) están registradas, por eso vienen desactivadas. Activarlas las sustituye por las de ibisOffice; desactivarlas devuelve las de la otra aplicación.
+settings.assoc.aria-open	Incluir ibisOffice en "Abrir con" para {format}
+settings.assoc.aria-thumbnail	Miniatura de {format}
+settings.assoc.aria-preview	Vista previa de {format}
+settings.assoc.aria-all-open	Incluir ibisOffice en "Abrir con" para todos los formatos
+settings.assoc.aria-all-thumbnail	Miniaturas de todos los formatos
+settings.assoc.aria-all-preview	Vistas previas de todos los formatos
+settings.assoc.mac-note	En el Finder puede hacer de ibisOffice la aplicación predeterminada para abrir los formatos de esta lista. macOS pide confirmación. Para devolverla, seleccione un archivo en el Finder, elija Obtener información y vuelva a elegir la aplicación en "Abrir con".
+settings.assoc.mac-old-os	En este Mac (macOS 11) una aplicación no puede cambiar la aplicación predeterminada. Cámbiela en el Finder: Obtener información, "Abrir con".
+settings.assoc.mac-current	Predeterminada:
+settings.assoc.mac-none	Predeterminada: ninguna
+settings.assoc.mac-set-default	Hacer de ibisOffice la predeterminada
+settings.assoc.mac-restore	Devolver
+settings.assoc.android-note	En Android, el sistema decide qué aplicación abre cada formato. Los formatos de los que ibisOffice es la predeterminada se deshacen en esta pantalla ("Abrir de forma predeterminada").
+settings.assoc.android-open	Abrir la configuración de "Abrir de forma predeterminada"
+shell.ai.settings.connections	Conexiones de IA
+shell.ai.settings.add	Agregar
+shell.ai.settings.empty	No hay conexiones de IA. Agregue una para usar el Asistente de IA.
+shell.ai.table.name	Nombre
+shell.ai.table.service	Servicio
+shell.ai.table.status	Estado
+shell.ai.table.delete	Eliminar
+shell.ai.status.connected	Conectado
+shell.ai.status.untested	Sin probar
+shell.ai.status.failed	Error de conexión
+shell.ai.status.no-variable	Sin variable
+shell.ai.service.openai	OpenAI
+shell.ai.service.claude	Claude
+shell.ai.service.gemini	Gemini
+shell.ai.service.compat	Compatible con OpenAI
+shell.ai.service.env	Leer desde una variable de entorno
+shell.ai.apply.heading	Cuando la IA cambia el texto
+shell.ai.send.heading	Enviar
+shell.ai.apply.ask	Mostrar los cambios y pulsar Aplicar
+shell.ai.apply.auto	Aplicar sin preguntar
+shell.ai.log.heading	Registro de envíos
+shell.ai.log.record	Registrar un registro de envíos
+shell.ai.log.open	Abrir el registro
+shell.ai.log.folder-mac	Mostrar en el Finder
+shell.ai.log.folder-windows	Mostrar en el Explorador de archivos
+shell.ai.log.folder-other	Abrir la carpeta
+shell.ai.log.delete	Eliminar el registro
+shell.ai.log.note	Solo se guarda cuándo, a dónde, cuántos caracteres y qué intervalo se enviaron. El contenido del documento y la clave no se guardan.
+shell.ai.log.delete.title	Eliminar el registro de envíos
+shell.ai.log.delete.question	¿Eliminar el registro de envíos?
+shell.ai.log.delete.files	Archivos de registro: {count}, {size}
+shell.ai.log.delete.warning	Esto no se puede deshacer.
+shell.ai.delete.title	Eliminar la conexión de IA
+shell.ai.delete.message	¿Eliminar "{name}"? La clave guardada para ella también se elimina.
+shell.ai.dialog.title	Editar conexión de IA
+shell.ai.dialog.service	Servicio
+shell.ai.dialog.env	Variable
+shell.ai.dialog.name	Nombre
+shell.ai.dialog.url	URL
+shell.ai.dialog.key	Clave de API
+shell.ai.dialog.model	Modelo
+shell.ai.dialog.model-candidates	Opciones de modelo
+shell.ai.dialog.model-choose	Elegir de la lista
+shell.ai.dialog.test	Probar conexión
+shell.ai.dialog.save	Guardar
+shell.ai.dialog.key-session	No se pudo guardar la clave en este PC; solo se recuerda hasta que se cierre la aplicación.
+shell.ai.dialog.key-lost	No se puede abrir la clave guardada (falta su archivo de sello o se modificó). Vuelva a escribir la clave.
+shell.ai.dialog.key-unset	La clave no está establecida. Escríbala.
+shell.ai.dialog.key-optional	La clave puede estar vacía.
+shell.ai.dialog.key-env-set	{name} está definida (su valor no se muestra)
+shell.ai.dialog.key-env-unset	{name} no está definida
+shell.ai.url-note	En este equipo solo se puede usar https:// o http://localhost.
+shell.ai.url-note.private	Es una dirección de una red privada. Compruebe a dónde envía.
+shell.ai.url-error.empty	Escriba una URL.
+shell.ai.url-error.scheme	La URL debe empezar por https://.
+shell.ai.url-error.no-host	La URL no tiene destino.
+shell.ai.url-error.credentials	No se puede usar una URL con nombre de usuario o contraseña.
+shell.ai.url-error.plain-http	http:// solo se puede usar para un destino en este equipo (localhost).
+shell.ai.url-error.malformed	La URL no está bien formada.
+shell.ai.test.title	Probar conexión
+shell.ai.test.running	Comprobando la conexión...
+shell.ai.test.ok	Conectado ({model}, {millis} ms)
+shell.ai.test.ok-no-model	Conectado ({millis} ms)
+shell.ai.test.ok-models	Conectado ({count} modelos, {millis} ms)
+shell.ai.test.ok-unlisted	Conectado ({model}, {millis} ms). El modelo no está en la lista del servicio.
+shell.ai.save.question	Hay un error de conexión. ¿Guardar de todos modos?
+shell.ai.error.detail	Detalles: {detail}
+shell.ai.error.key	No se puede conectar. Parece que la clave de API no es correcta.
+shell.ai.error.key-lost	No se puede abrir la clave guardada. Vuelva a escribirla en los ajustes de la conexión.
+shell.ai.error.key-unset	La clave no está establecida. Escríbala en los ajustes de la conexión.
+shell.ai.error.unreachable	No se puede conectar. No se puede acceder al destino.
+shell.ai.error.timeout	No se puede conectar. No hubo respuesta.
+shell.ai.error.tls	No se puede conectar. No se puede establecer una conexión segura.
+shell.ai.error.network	No se puede conectar.
+shell.ai.error.not-found	No se puede conectar. No se encontró el destino ni el nombre del modelo.
+shell.ai.error.model-not-found	No se puede conectar. No se encontró el modelo. Elija uno de la lista de modelos del servicio.
+shell.ai.error.model-not-found-detail	{model}: el servicio tiene {models}
+shell.ai.error.model-unusable	No se puede usar este modelo. Elija otro modelo.
+shell.ai.error.rate-limit	No se puede conectar. Hay demasiadas solicitudes. Inténtelo más tarde.
+shell.ai.error.busy	No se puede conectar. El servicio está saturado. Espere un poco o elija otro modelo.
+shell.ai.error.server	No se puede conectar. El servicio tiene un error.
+shell.ai.error.redirect	No se puede conectar. No se acepta el reenvío a otro lugar.
+shell.ai.error.other	No se puede conectar.
+shell.ai.error.address	No se puede conectar. La dirección no se puede usar.
+shell.ai.error.no-variable	No se puede conectar. La variable de entorno no está definida.
+shell.ai.error.code	 ({code})
+xlsx.refresh-sbom-review	Actualizar revisión de vulnerabilidades…
+xlsx.refresh-sbom-review-failed	No se pudo actualizar la revisión de vulnerabilidades: {error}
+xlsx.show-sbom-actions	Mostrar los hallazgos que requieren acción…
+xlsx.show-sbom-actions-failed	No se pudo abrir la cola de acciones de vulnerabilidades: {error}
+sidebar.ai-assistant	Asistente de IA
+shell.ai.title-button	Asistente de IA
+shell.ai.panel.empty-title	Para usar el Asistente de IA
+shell.ai.panel.empty-note	Agregue una conexión de IA.
+shell.ai.panel.connect	Configuración de conexión
+shell.ai.panel.connection-settings	Configuración de conexión
+shell.ai.panel.empty-chat	Escriba un mensaje.
+shell.ai.panel.placeholder	Escriba lo que quiere que haga la IA
+shell.ai.panel.send-key	{keys} para enviar
+shell.ai.panel.newline-key	{keys} para nueva línea
+shell.ai.panel.model-loading	Leyendo los modelos…
+shell.ai.panel.model-other	Escribir otro nombre de modelo…
+shell.ai.panel.model-placeholder	Nombre del modelo y Intro
+shell.ai.panel.model-list-failed	No se pudo leer la lista de modelos del servicio: estos son los habituales, o escriba otro nombre.
+shell.ai.panel.send	Enviar
+shell.ai.dialog.key-show	Mostrar la clave
+shell.ai.dialog.key-hide	Ocultar la clave
+shell.ai.panel.waiting	...
+shell.ai.panel.retry	Intentar de nuevo
+shell.ai.panel.stop	Detener
+shell.ai.error.too-long	No se puede enviar. Hay demasiado contenido. Reduzca el intervalo.
+shell.ai.error.too-long-detail	{characters} caracteres (el límite es {limit})
+shell.ai.error.service	El servicio de IA devolvió un error.
+shell.ai.note.applied	Aplicado: {tool}
+shell.ai.note.read	Leído: {what}
+shell.ai.note.working	Leyendo el documento...
+shell.ai.proposal.title	Cambios propuestos ({count})
+shell.ai.proposal.apply	Aplicar
+shell.ai.proposal.reject	Descartar
+shell.ai.proposal.undo-note	Después de aplicarlos, Deshacer los revierte.
+shell.ai.error.tool-limit	Detenido: la IA alcanzó el límite de rondas de herramientas.
+shell.ai.error.tool-limit-detail	Hasta {rounds} rondas
+shell.ai.proposal.now	Ahora: {value}
+shell.ai.web-unavailable	El Asistente de IA no está disponible en la versión para navegador.
+shell.ai.service.bedrock	Amazon Bedrock
+shell.ai.dialog.region	Región
+shell.ai.dialog.aws-note	Las credenciales de AWS se leen al usar la conexión, del entorno (AWS_ACCESS_KEY_ID y similares), del perfil (AWS_PROFILE) o del inicio de sesión aws sso login. No se guardan.
+shell.ai.error.aws-credentials	No se puede conectar. No se encontraron las credenciales de AWS.
+shell.ai.error.aws-sso-login	No se puede conectar. Inicie sesión en AWS (aws sso login).
+shell.ai.error.no-model	No se puede conectar. Escriba un modelo.
+settings.xml-views	Definiciones de vista XML
+settings.xml-views.note	Agregue archivos .view.json a esta carpeta y, después, vuelva a abrir el XML para aplicar una definición que coincida.
+settings.xml-views.open	Abrir la carpeta de definiciones de vista
+settings.xml-views.unavailable	La carpeta de datos de la aplicación no está disponible.
+settings.xml-views.failure	No se pudo abrir la carpeta de definiciones de vista ({error})
+xml-preview.definition-conflict	Las definiciones de vista XML compartidas están en conflicto ({files}). Quite las definiciones sobrantes de la carpeta compartida y vuelva a abrir el XML.
+xml-preview.title	Vista previa de XML
+xml-preview.read-only	Vista previa de solo lectura
+xml-preview.close	Cerrar
+shell.ai.panel.no-variable	{label} (sin variable)
+shell.ai.dialog.format	Formato de la API
+shell.ai.dialog.effort	Esfuerzo de razonamiento
+shell.ai.format.auto	Automático
+shell.ai.format.chat	Chat Completions
+shell.ai.format.responses	Responses
+shell.ai.effort.none	Sin especificar
+settings.assoc.linux-note	Hace que los archivos de los formatos marcados se abran con ibisOffice. Escribe ibisoffice.desktop en ~/.local/share/applications y las asociaciones añadidas de ~/.config/mimeapps.list (no cambia la aplicación predeterminada; al desmarcar, ibisOffice se quita de ese tipo; no se tocan los ajustes de otros programas).
+settings.assoc.file-manager	Gestor de archivos
+settings.assoc.thumbnail-linux	Mostrar miniaturas de ibisOffice en el gestor de archivos
+settings.assoc.thumbnail-linux-note	Escribe ibisoffice.thumbnailer en ~/.local/share/thumbnailers (lo leen Files, Nautilus, Nemo, Thunar y otros). Una miniatura es una imagen de la primera página.
+settings.assoc.linux-failure	No se pudieron escribir las asociaciones ({error})
+settings.assoc.footnote-linux	* El generador de miniaturas de otra aplicación (por ejemplo, LibreOffice) ya dibuja este formato, por eso su miniatura viene desactivada. Activarla pone el generador de ibisOffice en ~/.local/share/thumbnailers, que se lee primero; desactivarla devuelve el de la otra aplicación.
+settings.region	Configuración regional (lectura de números y fechas)
+settings.region.system	Usar la configuración del sistema
+settings.region.note	Los separadores decimal y de miles y el orden de la fecha, para el texto que se lee como número o como fecha (texto escrito, CSV, VALOR, FECHANUMERO y similares). Como Excel, por defecto sigue la configuración regional del equipo.
+settings.touch-mode	Manejo táctil
+settings.touch-mode.auto	Automático (ahora: {now})
+settings.touch-mode.touch	Táctil
+settings.touch-mode.mouse	Ratón
+settings.touch-mode.now-touch	táctil
+settings.touch-mode.now-mouse	ratón
+settings.touch-mode.note	Si los botones y las barras están hechos para los dedos o para el ratón. Automático sigue al equipo (un teléfono o una tableta, el puntero principal del navegador, el modo tableta de Windows) y lo último que se usó: un dedo lo cambia a táctil al levantarlo, y un ratón lo vuelve a cambiar. Táctil o Ratón lo fijan.
+shell.ai.error.host-disabled	No se puede conectar. Su administrador no ha permitido la IA.
+shell.ai.error.host-unauthorized	No se puede conectar. No tiene permiso para usar la IA.
+shell.ai.host-managed	Su administrador decide si se puede usar el Asistente de IA.
+shell.ai.panel.host-label	IA
+jtd.error.no-body	No se encontró texto del cuerpo de Ichitaro (es posible que el documento solo tenga imágenes o esté en una forma no admitida).
+jtd.error.not-container	Este no es un archivo de Ichitaro.
+pdf.page-error	No se pudo mostrar esta página.
+pdf.error.page-panic	Se produjo un problema inesperado al leer la página.
+image.out-of-memory	Memoria insuficiente
+file.save-extension-not-written	No se admite guardar como .{ext}. Guarde en otro formato (por ejemplo, .docx).
+shell.save-loss.title	Confirmar al guardar
+shell.save-loss.message	Un archivo .{ext} no conserva: {list}. ¿Guardar como .{ext} de todos modos?
+shell.save-loss.continue	Continuar
+pdf.copy-not-allowed	Este PDF no permite copiar (ábralo con la contraseña de propietario para copiar).
+pdf.print-not-allowed	Este PDF no permite imprimir (ábralo con la contraseña de propietario para imprimir).
+_shell.odf-protected-unsupported	No se admiten los archivos OpenDocument protegidos con contraseña.
+_shell.hwp-protected-unsupported	No se admiten los archivos HWP 5.0 cifrados, de solo distribución o con DRM.
+_shell.ppt-protected	Esta presentación de PowerPoint 97-2003 (.ppt) está protegida con contraseña.
+_shell.xls-protected	Este libro de Excel 97-2003 (.xls) está protegido con contraseña.
+_shell.encryption-unsupported	No se admite el cifrado de este archivo ({what}).
+_shell.encryption-damaged	No se puede leer el archivo cifrado ({what}).
+settings.momentum	Coasting and bounce (for tuning)
+settings.momentum.note	The numbers of the movement after a flick and of the bounce at an end (a temporary setting for tuning; it is removed when the tuning is done). They take effect at once.
+settings.momentum.rubber-band	Rubber band coefficient (pull past an end)
+settings.momentum.deceleration	Deceleration (left per millisecond; smaller stops sooner)
+settings.momentum.fling-speed	Fastest fling (px/s)
+settings.momentum.cap-time	Time to slow to the fastest (s)
+settings.momentum.boost-ratio	Share of the fastest that arms the boost
+settings.momentum.boost-factor	Factor of the fastest for a boosted fling
+settings.momentum.spring-period	Period of the spring back (s)
+settings.momentum.reset	Reset to the defaults
+settings.momentum.release-limit	Limit of the speed at release (times the fastest)
+_shell.left-to-right-text-direction	Dirección del texto de izquierda a derecha
+_shell.right-to-left-text-direction	Dirección del texto de derecha a izquierda
+toolbar.customize.set.reading-order	Orden de lectura (de izquierda a derecha, de derecha a izquierda)
+shell.ai.verb.set	Cambiado: {object}
+shell.ai.verb.insert	Insertado: {object}
+shell.ai.verb.delete	Eliminado: {object}
+shell.ai.verb.add	Agregado: {object}
+shell.ai.verb.copy	Copiado: {object}
+shell.ai.verb.move	Movido: {object}
+shell.ai.verb.replace	Reemplazado: {object}
+shell.ai.verb.show	Mostrado: {object}
+shell.ai.verb.hide	Oculto: {object}
+shell.ai.verb.merge	Combinado: {object}
+shell.ai.verb.apply	Aplicado: {object}
+shell.ai.object.sheet	hoja
+shell.ai.object.cells	celdas
+shell.ai.object.text	texto
+shell.ai.object.comment	comentario
+shell.ai.object.chart	gráfico
+shell.ai.object.table	tabla
+shell.ai.object.slide	diapositiva
+shell.ai.object.shape	forma
+shell.ai.object.rows	filas
+shell.ai.object.columns	columnas
+shell.ai.object.table_cell	celda de tabla
+shell.ai.object.document_properties	propiedades del documento
+shell.ai.object.picture	imagen
+shell.ai.object.format	formato
+shell.ai.object.page_setup	configuración de página
+shell.ai.object.name	nombre
+shell.ai.object.hyperlink	hipervínculo
+shell.ai.object.conditional_format	formato condicional
+shell.ai.object.animation	animación
+shell.ai.object.header_footer	encabezado o pie de página
+shell.ai.object.text_box	cuadro de texto
+shell.ai.object.watermark	marca de agua
+shell.ai.object.validation	validación de datos
+shell.ai.object.transition	transición
+shell.ai.object.notes	notas
+shell.ai.object.line	línea
+shell.ai.object.fill	relleno
+shell.ai.object.sql_query	consulta SQL
+shell.ai.did.other	Documento cambiado
+shell.ai.panel.to-bottom	Ir al último mensaje
+shell.ai.doing.set	Cambiando: {object}
+shell.ai.doing.insert	Insertando: {object}
+shell.ai.doing.delete	Eliminando: {object}
+shell.ai.doing.add	Agregando: {object}
+shell.ai.doing.copy	Copiando: {object}
+shell.ai.doing.move	Moviendo: {object}
+shell.ai.doing.replace	Reemplazando: {object}
+shell.ai.doing.show	Mostrando: {object}
+shell.ai.doing.hide	Ocultando: {object}
+shell.ai.doing.merge	Combinando: {object}
+shell.ai.doing.apply	Aplicando: {object}
+shell.ai.doing.read	Leyendo: {object}
+shell.ai.doing.other	Procesando el documento
+shell.ai.progress.n	Procesando {n}…

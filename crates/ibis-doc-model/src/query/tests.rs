@@ -877,3 +877,32 @@ fn single_file_query_saves_its_source_without_granting_file_access() {
         assert!(read_source(&Presentation::default(), &saved[0].source).is_err());
     }
 }
+
+/// GitHub issue #263 T7/T10: a SQL query's definition round-trips, its text has no folder, and a version that does not know an input's kind
+/// leaves that input out without losing the other queries.
+#[test]
+fn a_sql_query_round_trips_and_unknown_inputs_are_left_out() {
+    let source = Source::Sql {
+        sql: "SELECT s.region,\tSUM(o.amount)\nFROM orders o JOIN stores s ON o.store_id = s.id GROUP BY 1".into(),
+        inputs: vec![
+            SqlInput { alias: "orders".into(), name: "取引.csv".into(), kind: SqlInputKind::Csv, table: None },
+            SqlInput { alias: "stores".into(), name: "店.db".into(), kind: SqlInputKind::Sqlite, table: Some("店舗".into()) },
+        ],
+        checks: vec![SqlCheck { name: "unmatched".into(), sql: "SELECT COUNT(*) FROM orders".into(), max: 3 }],
+    };
+    let query = Query::new("Report", source);
+    let other = Query::new("Other", Source::Blank);
+    let text = encode_queries(&[query.clone(), other.clone()], &[]);
+    assert!(!text.contains('/') && !text.contains("C:"), "no folder in {text:?}");
+    let (saved, _) = decode_queries(&text);
+    assert_eq!(saved, [query.clone(), other.clone()]);
+    assert!(read_source(&Presentation::default(), &saved[0].source).is_err());
+    // A future kind of input is left out; the query after it is still read.
+    let future = text.replacen("\tcsv\t", "\tfuture-kind\t", 1);
+    let (saved, _) = decode_queries(&future);
+    assert_eq!(saved.len(), 2);
+    let Source::Sql { inputs, checks, .. } = &saved[0].source else { panic!("a SQL source") };
+    assert_eq!(inputs.len(), 1);
+    assert_eq!(checks.len(), 1);
+    assert_eq!(saved[1], other);
+}

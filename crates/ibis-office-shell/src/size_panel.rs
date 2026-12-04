@@ -9,7 +9,7 @@ use gpui_kit::*;
 use crate::palette::rgb;
 use ibis_doc_model::EmuSize;
 use crate::chrome::{ShownNumber, SidebarPanel, SpinnerSpec, Typed};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 pub struct SizePanel {
@@ -36,7 +36,7 @@ pub enum ScaleMode {
 }
 
 /// The digits a length (cm) is shown with (the same as the size and position panel).
-fn cm_spec() -> SpinnerSpec { SpinnerSpec::new(0.1).decimals(2) }
+fn cm_spec() -> SpinnerSpec { SpinnerSpec::new(0.1, 6).decimals(2) }
 
 fn dimension(number: &ShownNumber, value: &str) -> Option<i64> {
     match number.resolve(value) {
@@ -46,7 +46,7 @@ fn dimension(number: &ShownNumber, value: &str) -> Option<i64> {
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_slide_size_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_slide_size_panel_for(self.presentation().slide_size, ScaleMode::Keep, window, cx);
     }
@@ -98,7 +98,7 @@ impl SlideEditor {
         }
         self.set_slide_size_scaled(EmuSize::new(width, height), mode, window, cx);
         if let Some(number) = first.filter(|n| *n != self.presentation().first_slide_number) {
-            self.run(vec![ibis_doc_model::Command::SetFirstSlideNumber { number }], cx);
+            crate::document_values::FIRST_SLIDE_NUMBER.set(self, number, cx);
         }
         if self.uses_shape_edit() { self.shape_edit.size_panel = None; }
         self.focus_handle.focus(window, cx);
@@ -130,10 +130,10 @@ impl SlideEditor {
                 .child(choice("pptx-size-keep", "pptx.size-panel.keep", ScaleMode::Keep))
                 .child(choice("pptx-size-maximize", "pptx.size-panel.maximize", ScaleMode::Maximize))
                 .child(choice("pptx-size-fit", "pptx.size-panel.ensure-fit", ScaleMode::Fit)))
-            .child(crate::chrome::text_field_row(crate::i18n::text("pptx.frame-panel.width-cm"), crate::chrome::text_field(&width).unit("cm", px(24.)).spinner("pptx-size-width", crate::chrome::SpinnerSpec::new(0.1).range(2.54, 142.24), cx, |_, _, _, _| {})))
-            .child(crate::chrome::text_field_row(crate::i18n::text("pptx.frame-panel.height-cm"), crate::chrome::text_field(&height).unit("cm", px(24.)).spinner("pptx-size-height", crate::chrome::SpinnerSpec::new(0.1).range(2.54, 142.24), cx, |_, _, _, _| {})))
+            .child(crate::chrome::text_field_row(crate::i18n::text("pptx.frame-panel.width-cm"), crate::chrome::text_field(&width).unit("cm", px(24.)).spinner("pptx-size-width", crate::chrome::SpinnerSpec::new(0.1, 5).range(2.54, 142.24), cx, |_, _, _, _| {})))
+            .child(crate::chrome::text_field_row(crate::i18n::text("pptx.frame-panel.height-cm"), crate::chrome::text_field(&height).unit("cm", px(24.)).spinner("pptx-size-height", crate::chrome::SpinnerSpec::new(0.1, 5).range(2.54, 142.24), cx, |_, _, _, _| {})))
             .child(div().text_sm().child(crate::i18n::text("pptx.size-panel.first-slide-number")))
-            .child(crate::chrome::text_field(&first).full_width().spinner("pptx-size-first", crate::chrome::SpinnerSpec::new(1.0).range(0.0, 9999.0).integer_only(), cx, |_, _, _, _| {}));
+            .child(crate::chrome::text_field(&first).full_width().spinner("pptx-size-first", crate::chrome::SpinnerSpec::new(1.0, 4).range(0.0, 9999.0).integer_only(), cx, |_, _, _, _| {}));
         if let Some(error) = error { body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error)); }
         let body = body;
         let panel_actions = crate::chrome::action_bar()

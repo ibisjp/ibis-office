@@ -307,8 +307,38 @@ pub struct RecentFile {
     pub url: String,
 }
 
+/// What the host says of the AIアシスタント for this user (`aiGetStatus`, K0110): the host stands in for the AI service, so the administrator's choice and the name shown are its own.
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub struct AiStatus {
+    /// The user may use it. When it is not, no AIアシスタント is shown.
+    pub enabled: bool,
+    /// The name shown on the panel (「ibisWorks AI」).
+    pub label: Option<String>,
+    /// Where the conversation goes, as the panel tells it (「送り先：…」).
+    pub destination: Option<String>,
+    /// The most characters of one send, if the host limits it.
+    pub max_chars: Option<usize>,
+}
+
 /// The most recent files kept and shown (ファイル > 最近使ったファイル).
 pub const RECENT_FILES_MAX: usize = 20;
+
+/// K0130: what a file that leaves for the user's own computer is, as `beforeLocalSave` is told (`kind`): `Save` is the document itself (保存 as a download, コピーを作成), `Export` is another
+/// format of it (PDF, images, CSV, HTML, ...).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum LocalSaveKind {
+    Save,
+    Export,
+}
+
+impl LocalSaveKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Save => "save",
+            Self::Export => "export",
+        }
+    }
+}
 
 /// The host's functions. A function the host did not give returns `HostReason::Other` (the editor checks `HostCapabilities` first).
 pub trait HostBridge {
@@ -334,6 +364,13 @@ pub trait HostBridge {
     fn print_cancel(&self) -> HostFuture<()>;
     /// Printing, step 2 (`printPdf`): the PDF; the host shows it in the tab it opened.
     fn print_pdf(&self, name: String, bytes: Vec<u8>) -> HostFuture<Result<(), HostFailure>>;
+    /// K0130: before a file is downloaded to the user's own computer (`beforeLocalSave`, optional: see `HostCapabilities::before_local_save`): `Ok` lets it be written, a failure
+    /// (the host's refusal, a rejection, a throw, a time-out, an answer that is not `{ ok: true }`) stops it.
+    fn before_local_save(&self, name: String, kind: LocalSaveKind) -> HostFuture<Result<(), HostFailure>>;
+    /// K0110: whether this user may use the AIアシスタント, and how it is shown (`aiGetStatus`).
+    fn ai_get_status(&self) -> HostFuture<Result<AiStatus, HostFailure>>;
+    /// K0110: ask the AI through the host (`aiStreamChat`): returns at once; the host gives the answer's events to `sink`. The returned function stops it.
+    fn ai_stream_chat(&self, request: crate::ai::host_chat::HostRequest, sink: crate::ai::host_chat::HostSink) -> crate::ai::host_chat::Abort;
     fn emit(&self, event: HostEvent);
 }
 
@@ -350,15 +387,20 @@ pub struct HostCapabilities {
     pub get_file_location: bool,
     pub open_url: bool,
     pub print_pdf: bool,
+    /// K0130: `beforeLocalSave` (asked before a file is downloaded; without it a file is downloaded as before).
+    pub before_local_save: bool,
     /// `listRecentFiles` (the menu's list of recent files; with `openUrl` to open one).
     pub list_recent_files: bool,
     pub add_recent_file: bool,
+    /// K0110: `aiGetStatus` and `aiStreamChat` (both are needed for the AIアシスタント to show).
+    pub ai_get_status: bool,
+    pub ai_stream_chat: bool,
 }
 
 impl HostCapabilities {
     /// All of them (a host that implements everything; the tests').
     pub fn all() -> Self {
-        Self { list_folder: true, check_save_target: true, open_file: true, save_file: true, save_file_as: true, rename_file: true, get_file_location: true, open_url: true, print_pdf: true, list_recent_files: true, add_recent_file: true }
+        Self { list_folder: true, check_save_target: true, open_file: true, save_file: true, save_file_as: true, rename_file: true, get_file_location: true, open_url: true, print_pdf: true, before_local_save: true, list_recent_files: true, add_recent_file: true, ai_get_status: false, ai_stream_chat: false }
     }
 
     pub fn from_names<'a>(names: impl IntoIterator<Item = &'a str>) -> Self {
@@ -374,8 +416,11 @@ impl HostCapabilities {
                 "getFileLocation" => caps.get_file_location = true,
                 "openUrl" => caps.open_url = true,
                 "printPdf" => caps.print_pdf = true,
+                "beforeLocalSave" => caps.before_local_save = true,
                 "listRecentFiles" => caps.list_recent_files = true,
                 "addRecentFile" => caps.add_recent_file = true,
+                "aiGetStatus" => caps.ai_get_status = true,
+                "aiStreamChat" => caps.ai_stream_chat = true,
                 _ => {}
             }
         }
@@ -390,6 +435,9 @@ pub struct HostOptions {
     pub local_files: bool,
     /// `features.export`: `None` all formats; `Some(vec![])` none; `Some(list)` those.
     pub export: Option<Vec<String>>,
+    /// `features.exportDestination`: where an export and a conversion go (`Both`: the host's storage through its file window, which also has 「ローカルに保存」; `Host`: the host's storage only;
+    /// `Local`: the user's computer only, as a download, with no file window). `None`: not given, and then `localFiles` decides (see [`HostOptions::export_destination`]).
+    pub export_destination: Option<ExportDestination>,
     /// `features.openLinks` (default on).
     pub open_links: bool,
     /// Where 「ソースコード (AGPL)…」 goes (the host's modified source), if it gave one.
@@ -433,11 +481,49 @@ impl Watermark {
 
 impl Default for HostOptions {
     fn default() -> Self {
-        Self { local_files: true, export: None, open_links: true, source_url: None, start_url: None, start_window: true, resource_list_url: None, font_list_url: None, user_name: None, dark: None, font_download: true, watermark: None }
+        Self { local_files: true, export: None, export_destination: None, open_links: true, source_url: None, start_url: None, start_window: true, resource_list_url: None, font_list_url: None, user_name: None, dark: None, font_download: true, watermark: None }
+    }
+}
+
+/// Where an export or a conversion goes (K0130, ibisWorks F-002: `features.exportDestination` of the options).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ExportDestination {
+    /// The host's storage through the file window, and 「ローカルに保存」 there (what a host that gave `listFolder` and `saveFileAs` has always had).
+    Both,
+    /// The host's storage only: the file window has no 「ローカルに保存」.
+    Host,
+    /// The user's computer only: the download, with no file window.
+    Local,
+}
+
+impl ExportDestination {
+    /// The word of the option (`features.exportDestination`).
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Both => "both",
+            Self::Host => "host",
+            Self::Local => "local",
+        }
+    }
+
+    /// The destination a word of the option names.
+    pub fn parse(word: &str) -> Option<Self> {
+        match word {
+            "both" => Some(Self::Both),
+            "host" => Some(Self::Host),
+            "local" => Some(Self::Local),
+            _ => None,
+        }
     }
 }
 
 impl HostOptions {
+    /// Where exports and conversions go: `features.exportDestination` when it was given, else what `features.localFiles` has made of the file window all along: on (the default), the window
+    /// with 「ローカルに保存」 (`Both`); off, the window without it (`Host`).
+    pub fn export_destination(&self) -> ExportDestination {
+        self.export_destination.unwrap_or(if self.local_files { ExportDestination::Both } else { ExportDestination::Host })
+    }
+
     /// Whether exporting in `format` (`pdf`, `html`, ...) is allowed.
     pub fn export_allowed(&self, format: &str) -> bool {
         self.export.as_ref().is_none_or(|list| list.iter().any(|f| f.eq_ignore_ascii_case(format)))
@@ -469,6 +555,7 @@ pub fn uninstall() {
     }
     HOST.with(|h| *h.borrow_mut() = None);
     set_recent_files(Vec::new());
+    set_ai_status(None);
 }
 
 fn connected() -> Option<Rc<Connected>> {
@@ -487,6 +574,16 @@ pub fn capabilities() -> HostCapabilities {
 
 thread_local! {
     static RECENT: RefCell<Vec<RecentFile>> = const { RefCell::new(Vec::new()) };
+    static AI_STATUS: RefCell<Option<AiStatus>> = const { RefCell::new(None) };
+}
+
+/// What the host last said of the AIアシスタント (`None`: not asked yet, or no host).
+pub fn ai_status() -> Option<AiStatus> {
+    AI_STATUS.with(|s| s.borrow().clone())
+}
+
+pub fn set_ai_status(status: Option<AiStatus>) {
+    AI_STATUS.with(|s| *s.borrow_mut() = status);
 }
 
 /// The recent files the host gave last (`refresh_recent_files`), newest first.
@@ -516,6 +613,11 @@ pub fn watermark() -> Option<Watermark> {
 /// Whether the host lets the file be exported as `format` (`features.export`; always with no host).
 pub fn export_allowed(format: &str) -> bool {
     !is_connected() || options().export_allowed(format)
+}
+
+/// Where exports and conversions go now (`HostOptions::export_destination`; with no host, the download).
+pub fn export_destination() -> ExportDestination {
+    if is_connected() { options().export_destination() } else { ExportDestination::Local }
 }
 
 /// Whether printing is there: with no host, or with a host that gave `printPdf` (the bridge gives its own unless `features.print` is off).
@@ -585,12 +687,22 @@ struct MemoryState {
     fail_next: HashMap<&'static str, HostFailure>,
     calls: Vec<String>,
     printed: Vec<(String, Vec<u8>)>,
+    /// K0130: what `beforeLocalSave` was asked (the name, the kind), in order.
+    local_saves: Vec<(String, LocalSaveKind)>,
+    /// K0130: while true `beforeLocalSave` does not answer (a slow host); the waker is woken when it is let go (`hold_local_saves(false)`).
+    local_save_hold: bool,
+    local_save_waker: Option<std::task::Waker>,
     events: Vec<HostEvent>,
     opened_urls: Vec<String>,
     recent: Vec<RecentFile>,
     opened: Vec<String>,
     /// Folders whose list always has a `deferredCursor`, though nothing is behind it (a host that finds nothing more).
     deferred_empty: HashSet<String>,
+    /// K0110: what `aiGetStatus` answers, and the events `aiStreamChat` gives for a request (a script); the requests it was given.
+    ai_status: Option<AiStatus>,
+    ai_script: Option<Rc<dyn Fn(&crate::ai::host_chat::HostRequest) -> Vec<crate::ai::host_chat::HostEvent>>>,
+    ai_requests: Vec<serde_json::Value>,
+    ai_aborts: usize,
 }
 
 /// A host with its folders and files in memory (the scenario tests'; also what a test of the file window lists). The test builds the
@@ -651,6 +763,23 @@ impl MemoryHost {
         self.state.borrow_mut().current = file_id.map(str::to_string);
     }
 
+    /// K0130: what `beforeLocalSave` was asked, in order (the name of the file, its kind).
+    pub fn local_saves(&self) -> Vec<(String, LocalSaveKind)> {
+        self.state.borrow().local_saves.clone()
+    }
+
+    /// K0130: a slow host: while `hold` is true `beforeLocalSave` does not answer; letting it go (false) lets the waiting calls answer.
+    pub fn hold_local_saves(&self, hold: bool) {
+        let waker = {
+            let mut s = self.state.borrow_mut();
+            s.local_save_hold = hold;
+            if hold { None } else { s.local_save_waker.take() }
+        };
+        if let Some(waker) = waker {
+            waker.wake();
+        }
+    }
+
     /// The next call of `function` fails with `failure`.
     pub fn fail_next(&self, function: &'static str, failure: HostFailure) {
         self.state.borrow_mut().fail_next.insert(function, failure);
@@ -684,6 +813,22 @@ impl MemoryHost {
     /// The id of the first folder named `name`.
     pub fn find_folder(&self, name: &str) -> String {
         self.state.borrow().folders.iter().find(|(_, f)| f.name == name).map(|(id, _)| id.clone()).unwrap_or_else(|| panic!("no folder named {name}"))
+    }
+
+    /// K0110: the AI this host stands in for: its status, and the events it answers a request with.
+    pub fn set_ai(&self, status: AiStatus, script: impl Fn(&crate::ai::host_chat::HostRequest) -> Vec<crate::ai::host_chat::HostEvent> + 'static) {
+        let mut s = self.state.borrow_mut();
+        s.ai_status = Some(status);
+        s.ai_script = Some(Rc::new(script));
+    }
+
+    /// K0110: the requests `aiStreamChat` was given (as the host's JSON), and how many times a stop reached it.
+    pub fn ai_requests(&self) -> Vec<serde_json::Value> {
+        self.state.borrow().ai_requests.clone()
+    }
+
+    pub fn ai_aborts(&self) -> usize {
+        self.state.borrow().ai_aborts
     }
 
     pub fn calls(&self) -> Vec<String> {
@@ -946,6 +1091,34 @@ impl HostBridge for MemoryHost {
         })
     }
 
+    fn ai_get_status(&self) -> HostFuture<Result<AiStatus, HostFailure>> {
+        let this = self.clone();
+        Box::pin(async move {
+            if let Some(failure) = this.take_failure("aiGetStatus") {
+                return Err(failure);
+            }
+            Ok(this.state.borrow().ai_status.clone().unwrap_or_default())
+        })
+    }
+
+    fn ai_stream_chat(&self, request: crate::ai::host_chat::HostRequest, mut sink: crate::ai::host_chat::HostSink) -> crate::ai::host_chat::Abort {
+        use crate::ai::host_chat::HostEvent as Event;
+        let events = {
+            let mut s = self.state.borrow_mut();
+            s.ai_requests.push(request.to_json());
+            s.ai_script.clone().map(|script| script(&request))
+        };
+        // The answer comes from another thread, a piece at a time, as a promise's callbacks would.
+        std::thread::spawn(move || {
+            for event in events.unwrap_or_else(|| vec![Event::Error { code: "unavailable".into(), message: "no AI".into() }]) {
+                std::thread::sleep(std::time::Duration::from_millis(2));
+                sink.event(event);
+            }
+        });
+        let state = self.state.clone();
+        Box::new(move || state.borrow_mut().ai_aborts += 1)
+    }
+
     fn open_url(&self, url: String) -> HostFuture<Result<(), HostFailure>> {
         let this = self.clone();
         Box::pin(async move {
@@ -982,6 +1155,27 @@ impl HostBridge for MemoryHost {
         })
     }
 
+    fn before_local_save(&self, name: String, kind: LocalSaveKind) -> HostFuture<Result<(), HostFailure>> {
+        let this = self.clone();
+        Box::pin(async move {
+            this.state.borrow_mut().local_saves.push((name, kind));
+            std::future::poll_fn(|cx| {
+                let mut s = this.state.borrow_mut();
+                if s.local_save_hold {
+                    s.local_save_waker = Some(cx.waker().clone());
+                    std::task::Poll::Pending
+                } else {
+                    std::task::Poll::Ready(())
+                }
+            })
+            .await;
+            match this.take_failure("beforeLocalSave") {
+                Some(failure) => Err(failure),
+                None => Ok(()),
+            }
+        })
+    }
+
     fn emit(&self, event: HostEvent) {
         self.state.borrow_mut().events.push(event);
     }
@@ -1006,6 +1200,9 @@ mod js_host {
         /// Defined by `www/main.ts`: a notice to the host (an object; `bytes` for 'download').
         #[wasm_bindgen(js_name = ibisOfficeHostEvent)]
         fn host_event_js(event: &JsValue, bytes: Option<Vec<u8>>);
+        /// Defined by `www/main.ts` (K0110): a function of the host that answers in events (`aiStreamChat`; `params.request`). `on_event` is given each event; returns the function that stops it.
+        #[wasm_bindgen(js_name = ibisOfficeHostStream)]
+        fn host_stream_js(method: &str, params: &JsValue, on_event: &js_sys::Function) -> js_sys::Function;
     }
 
     fn set(object: &Object, key: &str, value: impl Into<JsValue>) {
@@ -1195,6 +1392,38 @@ mod js_host {
             })
         }
 
+        fn ai_get_status(&self) -> HostFuture<Result<AiStatus, HostFailure>> {
+            Box::pin(async move {
+                let answer = call("aiGetStatus", Object::new(), None).await?;
+                let limits = get(&answer, "limits");
+                Ok(AiStatus {
+                    enabled: get_bool(&answer, "enabled").unwrap_or(false),
+                    label: get_string(&answer, "label").filter(|l| !l.trim().is_empty()),
+                    destination: get_string(&answer, "destination").filter(|l| !l.trim().is_empty()),
+                    max_chars: if limits.is_object() { get(&limits, "maxChars").as_f64().filter(|n| *n >= 1.0).map(|n| n as usize) } else { None },
+                })
+            })
+        }
+
+        fn ai_stream_chat(&self, request: crate::ai::host_chat::HostRequest, mut sink: crate::ai::host_chat::HostSink) -> crate::ai::host_chat::Abort {
+            let params = Object::new();
+            // The request goes as JSON text read back in the page (plain objects, no wasm types).
+            let json = request.to_json().to_string();
+            set(&params, "request", js_sys::JSON::parse(&json).unwrap_or(JsValue::NULL));
+            let on_event = Closure::<dyn FnMut(JsValue)>::new(move |event: JsValue| {
+                let text = js_sys::JSON::stringify(&event).ok().and_then(|t| t.as_string()).unwrap_or_default();
+                if let Some(event) = serde_json::from_str::<serde_json::Value>(&text).ok().and_then(|v| crate::ai::host_chat::HostEvent::from_json(&v)) {
+                    sink.event(event);
+                }
+            });
+            let stop = host_stream_js("aiStreamChat", &params, on_event.as_ref().unchecked_ref());
+            // The callback lives as long as the answer may come (it is small; the page keeps it until the page is closed).
+            on_event.forget();
+            Box::new(move || {
+                let _ = stop.call0(&JsValue::NULL);
+            })
+        }
+
         fn print_begin(&self) -> HostFuture<()> {
             Box::pin(async move {
                 let _ = call("printBegin", Object::new(), None).await;
@@ -1212,6 +1441,21 @@ mod js_host {
                 let params = Object::new();
                 set(&params, "name", name.as_str());
                 call("printPdf", params, Some(bytes)).await.map(|_| ())
+            })
+        }
+
+        fn before_local_save(&self, name: String, kind: LocalSaveKind) -> HostFuture<Result<(), HostFailure>> {
+            Box::pin(async move {
+                let params = Object::new();
+                set(&params, "name", name.as_str());
+                set(&params, "kind", kind.as_str());
+                // Only `{ ok: true }` lets the file go: `call` gives a refusal as an `Err`, but an answer with no `ok` (a listing's) is an `Ok` there, and here it is not an agreement.
+                let answer = call("beforeLocalSave", params, None).await?;
+                if answer.is_object() && get_bool(&answer, "ok") == Some(true) {
+                    Ok(())
+                } else {
+                    Err(HostFailure { reason: HostReason::Other, message: None, offer_save_as: None })
+                }
             })
         }
 
@@ -1259,6 +1503,9 @@ mod js_host {
             if let Some(links) = get_bool(&features, "openLinks") {
                 result.open_links = links;
             }
+            if let Some(word) = get_string(&features, "exportDestination") {
+                result.export_destination = ExportDestination::parse(word.trim());
+            }
             let export = get(&features, "export");
             if let Some(all) = export.as_bool() {
                 result.export = if all { None } else { Some(Vec::new()) };
@@ -1305,10 +1552,8 @@ mod js_host {
     pub fn set_host_mode(options: JsValue, capabilities: Vec<String>) {
         // The page's storage is the host's: the settings are kept in memory only, and the language is the host's (`locale`) when it gave one.
         ibis_office_base::settings::use_memory_only();
-        match get_string(&options, "locale").as_deref() {
-            Some("ja") => ibis_office_base::i18n::set_setting(ibis_office_base::i18n::LanguageSetting::Fixed(ibis_office_base::i18n::Language::Japanese)),
-            Some("en") => ibis_office_base::i18n::set_setting(ibis_office_base::i18n::LanguageSetting::Fixed(ibis_office_base::i18n::Language::English)),
-            _ => {}
+        if let Some(setting) = get_string(&options, "locale").as_deref().and_then(ibis_office_base::i18n::host_locale) {
+            ibis_office_base::i18n::set_setting(setting);
         }
         install(Rc::new(JsHost), HostCapabilities::from_names(capabilities.iter().map(String::as_str)), options_of(&options));
     }

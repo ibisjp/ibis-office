@@ -25,6 +25,7 @@ pub fn digits(text: &str, level: u8) -> String {
 }
 
 /// A whole number written with units (千二百三十四万…).
+// limit-ok: one step: 12 digits are left for the second call, which takes the plain path
 pub fn positional(int: &str, level: u8) -> String {
     let ds: Vec<u8> = int.bytes().filter(|b| b.is_ascii_digit()).map(|b| b - b'0').collect();
     if ds.iter().all(|d| *d == 0) {

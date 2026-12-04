@@ -19,7 +19,7 @@ use ibis_calc::functions::table::{FUNCTIONS, FunctionInfo};
 use ibis_doc_model::{CellEdit, CellInput, Command, SheetCommand};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::ext::*;
 
@@ -83,7 +83,7 @@ pub(crate) fn formula_of(name: &str, args: &[String]) -> String {
 }
 
 #[ibis_office_macros::editor_ext(FunctionDialog)]
-impl SlideEditor {
+impl BaseEditor {
     /// 関数の挿入…: the panel, with the search box to type in.
     pub fn open_function_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);

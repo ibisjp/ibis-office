@@ -14,7 +14,7 @@ use gpui_kit::component::v_flex;
 use gpui_kit::*;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 
 // Shared with the window: shell/arrange_kind.rs.
@@ -28,7 +28,7 @@ pub struct ArrangeWindowsPanel {
 }
 
 #[ibis_office_macros::editor_ext(ArrangeWindows)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn toggle_arrange_windows_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if self.wb().panels.arrange_windows.is_some() {
             self.wb_mut().panels.arrange_windows = None;
@@ -139,11 +139,7 @@ impl SlideEditor {
             )
         };
 
-        body = body.child(crate::shell::chrome::radio_group()
-            .child(radio_btn(ArrangeKind::Tiled, "fix.arrange-windows.tiled", "btn-arrange-tiled", "arrange-tiled", cx))
-            .child(radio_btn(ArrangeKind::Horizontal, "fix.arrange-windows.horizontal", "btn-arrange-horizontal", "arrange-horizontal", cx))
-            .child(radio_btn(ArrangeKind::Vertical, "fix.arrange-windows.vertical", "btn-arrange-vertical", "arrange-vertical", cx))
-            .child(radio_btn(ArrangeKind::Cascade, "fix.arrange-windows.cascade", "btn-arrange-cascade", "arrange-cascade", cx))
+        body = body.child(crate::shell::chrome::radio_group_row("", vec![(radio_btn(ArrangeKind::Tiled, "fix.arrange-windows.tiled", "btn-arrange-tiled", "arrange-tiled", cx)).into_any_element(), (radio_btn(ArrangeKind::Horizontal, "fix.arrange-windows.horizontal", "btn-arrange-horizontal", "arrange-horizontal", cx)).into_any_element(), (radio_btn(ArrangeKind::Vertical, "fix.arrange-windows.vertical", "btn-arrange-vertical", "arrange-vertical", cx)).into_any_element(), (radio_btn(ArrangeKind::Cascade, "fix.arrange-windows.cascade", "btn-arrange-cascade", "arrange-cascade", cx)).into_any_element()])
         );
 
         body = body.child(div().h(px(6.)));

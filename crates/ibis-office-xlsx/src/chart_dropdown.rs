@@ -3,11 +3,11 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Compact chart styles and palette samples, sharing the standard dropdown trigger.
 use super::chart_edit::{CHART_STYLES, COLOR_PALETTES};
-use crate::shell::{chrome, editor::SlideEditor};
+use crate::shell::{chrome, editor::BaseEditor};
 use gpui_kit::*;
 use crate::ext::*;
 #[ibis_office_macros::editor_ext(ChartDropdown)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn chart_style_dropdown(&self, cx: &Context<Self>) -> AnyElement {
         let chart = self.sheet_chart().unwrap().1;
         let selected = CHART_STYLES

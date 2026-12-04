@@ -68,7 +68,7 @@ fn link_line_corners_and_drag() {
     s.update(|e, _, _| {
         let start = gpui_kit::point(gpui_kit::px(from.0), gpui_kit::px(from.1));
         let current = gpui_kit::point(gpui_kit::px(to.0), gpui_kit::px(to.1));
-        e.set_drag(Some(crate::slide_view::Drag::Move { start, current, origins: vec![(a, ra)] }));
+        e.set_drag(Some(crate::slide_view::Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Move { origins: vec![(a, ra)] }, start, current })));
     });
     let moved = seg(&mut s);
     let dx = (60.0 / layout.scale) as i64;

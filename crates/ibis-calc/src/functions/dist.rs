@@ -748,6 +748,7 @@ fn inverse(f: impl Fn(f64) -> f64, p: f64, lo: f64, mut hi: f64) -> Option<f64> 
     None
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn number_list(c: &mut Ctx, e: &Expr) -> Result<Vec<Option<f64>>, CellError> {
     let a = arg_array(c, e)?;
     let mut out = Vec::with_capacity(a.data.len());

@@ -23,6 +23,7 @@ use image::RgbaImage;
 
 fn ink(img: &RgbaImage) -> (u32, u32, Vec<bool>) {
     let (w, h) = img.dimensions();
+    // limit-ok: the size of the images given (in memory)
     let mut v = vec![false; (w * h) as usize];
     for (x, y, p) in img.enumerate_pixels() {
         let a = p[3] as u32;

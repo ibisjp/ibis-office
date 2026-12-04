@@ -8,7 +8,7 @@
 //! records hold that this does not carry over (tables, comments, conditional
 //! formats, data validation, pivot tables, external links) is left out.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 
 use roxmltree::Document;
@@ -115,6 +115,7 @@ fn parsed_formula<'a>(c: &mut Cur<'a>) -> Option<(&'a [u8], &'a [u8])> {
 }
 
 fn esc(s: &str) -> String {
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut o = String::with_capacity(s.len());
     for ch in s.chars() {
         match ch {
@@ -1686,7 +1687,7 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
     content_types.insert("/xl/workbook.xml".into(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml");
 
     let mut strings: Vec<String> = Vec::new();
-    let mut converted_bins: Vec<String> = vec!["xl/workbook.bin".into()];
+    let mut converted_bins: HashSet<String> = HashSet::from(["xl/workbook.bin".to_string()]);
     for r in &book_rels {
         if r.external {
             continue;
@@ -1698,22 +1699,34 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                 strings = items;
                 made.insert(xml_name(&path), xml);
                 content_types.insert(format!("/{}", xml_name(&path)), "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml");
-                converted_bins.push(path);
+                converted_bins.insert(path);
             }
         } else if r.kind.ends_with("/styles") {
             if let Some(d) = archive.read(&path)? {
                 made.insert(xml_name(&path), styles_xml(&d));
                 content_types.insert(format!("/{}", xml_name(&path)), "application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml");
-                converted_bins.push(path);
+                converted_bins.insert(path);
             }
         }
     }
     // The sheets (a chart sheet or a macro sheet becomes an empty worksheet).
     let mut sheet_kind_rel: HashMap<String, ()> = HashMap::new();
+    // The relationships by id (the first of an id, as a search of them finds), and the sheet parts made so far: records that name the same part again do not convert it again (#344: the
+    // same part named by thousands of records was converted for each).
+    let mut rel_by_id: HashMap<&str, &Relationship> = HashMap::new();
+    for r in &book_rels {
+        rel_by_id.entry(r.id.as_str()).or_insert(r);
+    }
+    let mut converted_sheets: HashSet<(String, bool)> = HashSet::new();
     for s in &book.sheets {
-        let Some(r) = book_rels.iter().find(|r| r.id == s.rel) else { continue };
+        let Some(&r) = rel_by_id.get(s.rel.as_str()) else { continue };
         let path = resolve("xl/workbook.bin", &r.target);
-        let xml = if r.kind.ends_with("/worksheet") {
+        let is_worksheet = r.kind.ends_with("/worksheet");
+        if converted_sheets.contains(&(path.clone(), is_worksheet)) {
+            sheet_kind_rel.insert(r.id.clone(), ());
+            continue;
+        }
+        let xml = if is_worksheet {
             match archive.read(&path)? {
                 Some(d) => sheet_xml(&d, &strings, &book.cx).xml,
                 None => continue,
@@ -1730,12 +1743,13 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                 if let Some(d) = archive.read(&comments)? {
                     made.insert(xml_name(&comments), comments_xml(&d));
                     content_types.insert(format!("/{}", xml_name(&comments)), "application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml");
-                    converted_bins.push(comments);
+                    converted_bins.insert(comments);
                 }
             }
         }
         sheet_kind_rel.insert(r.id.clone(), ());
-        converted_bins.push(path);
+        converted_sheets.insert((path.clone(), is_worksheet));
+        converted_bins.insert(path);
     }
 
     let mut zip = ibis_ooxml::zip::Writer::new();
@@ -1799,7 +1813,7 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                 let file = file.trim_end_matches(".rels");
                 format!("{dir}/{file}")
             };
-            if part.ends_with(".bin") && !converted_bins.contains(&part) {
+            if part.ends_with(".bin") && !converted_bins.contains(part.as_str()) {
                 continue;
             }
             let rels = parse_rels(&archive.read(name)?.unwrap_or_default());

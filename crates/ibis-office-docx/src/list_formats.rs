@@ -9,7 +9,7 @@
 use gpui_kit::*;
 use ibis_doc_model::{FlowCommand, ListSuffix, ParaChange, flow_command};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The library: the menu item's id, its label, the format (`w:numFmt`) and
@@ -107,7 +107,7 @@ mod tests {
 }
 
 #[ibis_office_macros::editor_ext(ListFormats)]
-impl SlideEditor {
+impl BaseEditor {
     /// The caret's list (its number, its level) if it is in one.
     fn caret_list_ref(&self) -> Option<ibis_doc_model::ListRef> {
         let (start, _) = self.ordered_selection()?;

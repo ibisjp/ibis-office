@@ -7,7 +7,7 @@
 #[cfg(headless_export)]
 use crate::native_shape_clipboard::image_fallback;
 use crate::native_shape_clipboard::{read, write};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use gpui_kit::*;
 use ibis_doc_model::{Command, Fill, MediaId, ShapeKind, TextBody};
 
@@ -28,7 +28,7 @@ fn carry_tate_chu_yoko(body: &mut TextBody, from: Option<&TextBody>) {
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn paste_office_shapes(&mut self, cx: &mut Context<Self>) -> bool {
         let Some(bytes) = read() else {
             return false;
@@ -131,7 +131,7 @@ impl SlideEditor {
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn copy_office_shapes(
         &mut self,
         shapes: &[ibis_doc_model::Shape],
@@ -181,6 +181,8 @@ impl SlideEditor {
             cx.write_to_clipboard(ClipboardItem { entries });
         }
         let _ = write(&native, (!text.is_empty()).then_some(text.as_str()));
+        // The shapes are what was copied last, on every screen (⌘V over a text being edited pastes them as shapes: `paste_edited_text`).
+        self.stamp_shape_clipboard(cx);
         true
     }
 }

@@ -7,7 +7,7 @@
 use gpui_kit::*;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 #[cfg(feature = "scenarios")]
 // Used by the scenarios only, which Windows does not build: unused there.
 #[allow(unused_imports)]
@@ -17,7 +17,7 @@ use crate::shell::autocorrect::{PanelAccess, render_panel, set_settings};
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(Autocorrect)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_autocorrect_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let panel = AutoCorrectPanel::new(window, cx);
@@ -37,10 +37,16 @@ impl SlideEditor {
 
     pub fn autocorrect_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         self.sheet_state()?.panels.autocorrect.as_ref()?;
-        render_panel(
-            self,
-            PanelAccess { get: |e| e.wb_mut().panels.autocorrect.as_mut(), apply: |e, cx| e.apply_autocorrect_panel(cx) },
-            cx,
-        )
+        render_panel(self, Self::autocorrect_access(), cx)
+    }
+
+    /// The autocorrect list as it is behind the form of an entry (K0134 P-27).
+    pub(crate) fn autocorrect_list_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
+        self.sheet_state()?.panels.autocorrect.as_ref()?;
+        crate::shell::autocorrect::render_list_panel(self, Self::autocorrect_access(), cx)
+    }
+
+    fn autocorrect_access() -> PanelAccess {
+        PanelAccess { get: |e| e.wb_mut().panels.autocorrect.as_mut(), apply: |e, cx| e.apply_autocorrect_panel(cx) }
     }
 }

@@ -11,7 +11,7 @@ use gpui_kit::*;
 
 use crate::shell::chrome::SidebarPanel;
 use crate::shell::comments::{self, CommentFormat, CommentPanelState, CommentPost, CommentTarget, CommentThread};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The panel's state: the comments' common one, with a cell (column, row) as the place of a new comment.
@@ -26,11 +26,11 @@ fn thread_key(t: &ThreadedComment) -> String {
 }
 
 impl XlsxComments {
-    fn find(editor: &SlideEditor, key: &str) -> Option<ThreadedComment> {
+    fn find(editor: &BaseEditor, key: &str) -> Option<ThreadedComment> {
         editor.current_sheet()?.1.threads.iter().find(|t| thread_key(t) == key).cloned()
     }
 
-    fn set(editor: &mut SlideEditor, t: &ThreadedComment, thread: Option<ThreadedComment>) -> bool {
+    fn set(editor: &mut BaseEditor, t: &ThreadedComment, thread: Option<ThreadedComment>) -> bool {
         let slide = editor.current_slide;
         match editor.document.execute(vec![Command::Sheet(SheetCommand::SetThreadedComment { sheet: slide, row: t.row, column: t.column, thread })]) {
             Ok(_) => true,
@@ -45,10 +45,10 @@ impl XlsxComments {
 impl CommentFormat for XlsxComments {
     type Anchor = (u32, u32);
 
-    fn state(editor: &SlideEditor) -> Option<&ThreadedCommentPanel> { editor.sheet_state()?.panels.threaded_comment.as_ref() }
-    fn state_mut(editor: &mut SlideEditor) -> Option<&mut ThreadedCommentPanel> { editor.sheet_state_mut()?.panels.threaded_comment.as_mut() }
-    fn install(editor: &mut SlideEditor, state: ThreadedCommentPanel) { editor.wb_mut().panels.threaded_comment = Some(state); }
-    fn close_others(editor: &mut SlideEditor) {
+    fn state(editor: &BaseEditor) -> Option<&ThreadedCommentPanel> { editor.sheet_state()?.panels.threaded_comment.as_ref() }
+    fn state_mut(editor: &mut BaseEditor) -> Option<&mut ThreadedCommentPanel> { editor.sheet_state_mut()?.panels.threaded_comment.as_mut() }
+    fn install(editor: &mut BaseEditor, state: ThreadedCommentPanel) { editor.wb_mut().panels.threaded_comment = Some(state); }
+    fn close_others(editor: &mut BaseEditor) {
         let s = editor.wb_mut();
         s.custom_format = None;
         s.page_setup = false;
@@ -60,9 +60,9 @@ impl CommentFormat for XlsxComments {
         s.sort_edit = None;
         s.close_settings();
     }
-    fn close(editor: &mut SlideEditor) { editor.wb_mut().panels.threaded_comment = None; }
+    fn close(editor: &mut BaseEditor) { editor.wb_mut().panels.threaded_comment = None; }
 
-    fn threads(editor: &SlideEditor) -> Vec<CommentThread> {
+    fn threads(editor: &BaseEditor) -> Vec<CommentThread> {
         let Some((_, sheet)) = editor.current_sheet() else { return Vec::new() };
         let mut all: Vec<&ThreadedComment> = sheet.threads.iter().collect();
         all.sort_by_key(|t| (t.row, t.column));
@@ -81,19 +81,19 @@ impl CommentFormat for XlsxComments {
             .collect()
     }
 
-    fn active_thread(editor: &SlideEditor) -> Option<String> {
+    fn active_thread(editor: &BaseEditor) -> Option<String> {
         let (column, row) = editor.current_cell()?;
         editor.current_sheet()?.1.thread_at(row, column).map(thread_key)
     }
 
-    fn new_prompt(_editor: &SlideEditor, anchor: Option<&(u32, u32)>) -> SharedString {
+    fn new_prompt(_editor: &BaseEditor, anchor: Option<&(u32, u32)>) -> SharedString {
         comments::cell_prompt(&anchor.map(|&(c, r)| ibis_doc_model::cell_name(c, r)).unwrap_or_default())
     }
 
     /// The field follows the selected cell (`live_target`): it is never fixed when the panel opens.
-    fn open_target(_editor: &SlideEditor, _anchor: Option<&(u32, u32)>) -> Option<CommentTarget> { None }
+    fn open_target(_editor: &BaseEditor, _anchor: Option<&(u32, u32)>) -> Option<CommentTarget> { None }
 
-    fn live_target(editor: &SlideEditor) -> Option<CommentTarget> {
+    fn live_target(editor: &BaseEditor) -> Option<CommentTarget> {
         let (column, row) = editor.current_cell()?;
         match editor.current_sheet()?.1.thread_at(row, column) {
             Some(t) => Some(CommentTarget::Reply(thread_key(t))),
@@ -101,9 +101,9 @@ impl CommentFormat for XlsxComments {
         }
     }
 
-    fn anchor_now(editor: &SlideEditor) -> Option<(u32, u32)> { editor.current_cell() }
+    fn anchor_now(editor: &BaseEditor) -> Option<(u32, u32)> { editor.current_cell() }
 
-    fn add(editor: &mut SlideEditor, &(column, row): &(u32, u32), text: &str, _cx: &mut Context<SlideEditor>) -> bool {
+    fn add(editor: &mut BaseEditor, &(column, row): &(u32, u32), text: &str, _cx: &mut Context<BaseEditor>) -> bool {
         let who = comments::author_and_date();
         let date = format!("{}.00", who.date.trim_end_matches('Z'));
         let post = ThreadPost { author: who.author, date, text: text.to_string() };
@@ -111,34 +111,34 @@ impl CommentFormat for XlsxComments {
         Self::set(editor, &thread.clone(), Some(thread))
     }
 
-    fn reply(editor: &mut SlideEditor, key: &str, text: &str, _cx: &mut Context<SlideEditor>) -> bool {
+    fn reply(editor: &mut BaseEditor, key: &str, text: &str, _cx: &mut Context<BaseEditor>) -> bool {
         let Some(mut t) = Self::find(editor, key) else { return false };
         let who = comments::author_and_date();
         t.posts.push(ThreadPost { author: who.author, date: format!("{}.00", who.date.trim_end_matches('Z')), text: text.to_string() });
         Self::set(editor, &t.clone(), Some(t))
     }
 
-    fn edit(editor: &mut SlideEditor, key: &str, post: &str, text: &str, _cx: &mut Context<SlideEditor>) -> bool {
+    fn edit(editor: &mut BaseEditor, key: &str, post: &str, text: &str, _cx: &mut Context<BaseEditor>) -> bool {
         let Some(mut t) = Self::find(editor, key) else { return false };
         let Some(p) = post.parse::<usize>().ok().and_then(|i| t.posts.get_mut(i)) else { return false };
         p.text = text.to_string();
         Self::set(editor, &t.clone(), Some(t))
     }
 
-    fn set_resolved(editor: &mut SlideEditor, key: &str, resolved: bool, _cx: &mut Context<SlideEditor>) {
+    fn set_resolved(editor: &mut BaseEditor, key: &str, resolved: bool, _cx: &mut Context<BaseEditor>) {
         if let Some(mut t) = Self::find(editor, key) {
             t.done = resolved;
             Self::set(editor, &t.clone(), Some(t));
         }
     }
 
-    fn delete(editor: &mut SlideEditor, key: &str, _cx: &mut Context<SlideEditor>) {
+    fn delete(editor: &mut BaseEditor, key: &str, _cx: &mut Context<BaseEditor>) {
         if let Some(t) = Self::find(editor, key) {
             Self::set(editor, &t, None);
         }
     }
 
-    fn goto(editor: &mut SlideEditor, key: &str, _cx: &mut Context<SlideEditor>) {
+    fn goto(editor: &mut BaseEditor, key: &str, _cx: &mut Context<BaseEditor>) {
         if let Some(t) = Self::find(editor, key) {
             editor.set_cell(t.column, t.row);
             editor.scroll_range_into_view(true);
@@ -147,7 +147,7 @@ impl CommentFormat for XlsxComments {
 }
 
 #[ibis_office_macros::editor_ext(ThreadedComments)]
-impl SlideEditor {
+impl BaseEditor {
     /// Open the comments' panel on the selected cell (the cell's thread, or the field for a new one).
     pub fn open_threaded_comment_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);

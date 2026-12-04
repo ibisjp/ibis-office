@@ -209,6 +209,7 @@ pub(super) fn layout_sankey(n: usize, links: &[SankeyLink], width: f32, height: 
 
 /// Baselines at least `gap` apart, as close to `desired` (sorted) as they can be, within `lo..=hi`.
 pub(super) fn spread_labels(desired: &[f32], gap: f32, lo: f32, hi: f32) -> Vec<f32> {
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out: Vec<f32> = Vec::with_capacity(desired.len());
     for &d in desired {
         let floor = out.last().map_or(lo, |&prev| prev + gap);

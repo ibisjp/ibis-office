@@ -13,7 +13,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use ibis_doc_model::{Command, SlideId};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The notes field and the slide it shows.
@@ -106,7 +106,7 @@ pub(crate) enum PaneDrag {
 }
 
 #[ibis_office_macros::editor_ext(NotesExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// Whether the notes pane shows (it does unless hidden from the menu).
     pub(crate) fn notes_shown(&self) -> bool {
         self.pptx().is_some_and(|s| !s.notes_hidden)
@@ -439,6 +439,11 @@ impl SlideEditor {
                 Some(state)
             }
         }
+    }
+
+    /// The notes pane's field, as the pane has made it (for the scenarios that put text in it as an input method does).
+    pub fn notes_input(&self) -> Option<Entity<TextareaState>> {
+        self.pptx()?.notes_field.as_ref().map(|f| f.state.clone())
     }
 
     /// The notes pane, when it shows.

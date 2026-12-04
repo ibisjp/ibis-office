@@ -49,6 +49,7 @@ impl Default for CompareOptions {
 }
 
 fn normalize_whitespace(s: &str) -> String {
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut out = String::with_capacity(s.len());
     let mut in_ws = false;
     for c in s.chars() {
@@ -96,6 +97,7 @@ fn lcs<T: PartialEq>(a: &[T], b: &[T]) -> Option<Vec<(usize, usize)>> {
     if n.saturating_mul(m) > 16_000_000 {
         return None;
     }
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut table = vec![0u32; (n + 1) * (m + 1)];
     let at = |i: usize, j: usize| i * (m + 1) + j;
     for i in (0..n).rev() {
@@ -241,6 +243,7 @@ fn compare_paragraphs(original: &FlowParagraph, revised: &FlowParagraph, author:
 }
 
 /// The largest id in `blocks`, cells, rows and paragraphs included.
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 fn max_id(blocks: &[Block]) -> u32 {
     blocks
         .iter()
@@ -253,6 +256,7 @@ fn max_id(blocks: &[Block]) -> u32 {
 }
 
 /// `blocks` with fresh ids (the original's blocks put into the revision must not share ids with it).
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 fn renumber(blocks: &mut [Block], next_id: &mut u32) {
     fn take(next_id: &mut u32) -> u32 {
         let id = *next_id;
@@ -277,6 +281,7 @@ fn renumber(blocks: &mut [Block], next_id: &mut u32) {
 }
 
 /// `blocks` with all of their text marked `kind`.
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 fn mark_all(blocks: &[Block], kind: &RevisionKind, author: &str, date: &str, combine: bool) -> Vec<Block> {
     blocks
         .iter()
@@ -432,6 +437,7 @@ pub fn combine_documents_with(original: &FlowDocument, revised: &FlowDocument, a
     out
 }
 
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 fn compare_in(original: &[Block], revised: &[Block], author: &str, date: &str, opts: &CompareOptions, next_id: &mut u32, combine: bool) -> Vec<Block> {
     let (ok, rk): (Vec<String>, Vec<String>) = (original.iter().map(|b| key(b, opts)).collect(), revised.iter().map(|b| key(b, opts)).collect());
     let mut anchors = lcs(&ok, &rk).unwrap_or_default();

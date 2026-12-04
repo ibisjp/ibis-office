@@ -8,10 +8,9 @@
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use ibis_doc_model::Command;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -106,7 +105,7 @@ pub(crate) struct PresentationInspectPanel {
 }
 
 #[ibis_office_macros::editor_ext(InspectPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// ドキュメント検査パネルを開く
     pub fn open_presentation_inspect_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let inspection = inspect_presentation(self.presentation());
@@ -150,8 +149,7 @@ impl SlideEditor {
 
     /// ドキュメントのプロパティと個人情報をすべて削除
     pub(crate) fn inspect_remove_all_properties(&mut self, cx: &mut Context<Self>) {
-        let empty_props = ibis_doc_model::flow::DocProperties::default();
-        self.run(vec![Command::SetDocumentProperties { properties: empty_props }], cx);
+        crate::document_values::DOCUMENT_PROPERTIES.set(self, ibis_doc_model::flow::DocProperties::default(), cx);
         let inspection = inspect_presentation(self.presentation());
         if let Some(p) = self.pptx_mut().and_then(|s| s.inspect_panel.as_mut()) {
             p.properties_removed = true;
@@ -163,14 +161,9 @@ impl SlideEditor {
 
     /// コメントをすべて削除
     pub(crate) fn inspect_remove_all_comments(&mut self, cx: &mut Context<Self>) {
-        let mut commands = Vec::new();
-        for slide in &self.presentation().slides {
-            if !slide.comments.is_empty() {
-                commands.push(Command::SetComments { slide: slide.id, comments: Vec::new() });
-            }
-        }
-        if !commands.is_empty() {
-            self.run(commands, cx);
+        let slides: Vec<_> = self.presentation().slides.iter().filter(|slide| !slide.comments.is_empty()).map(|slide| slide.id).collect();
+        if !slides.is_empty() {
+            crate::document_values::CLEAR_COMMENTS.run(self, slides, cx);
         }
         let inspection = inspect_presentation(self.presentation());
         if let Some(p) = self.pptx_mut().and_then(|s| s.inspect_panel.as_mut()) {
@@ -183,14 +176,9 @@ impl SlideEditor {
 
     /// プレゼンテーション ノートをすべて削除
     pub(crate) fn inspect_remove_all_notes(&mut self, cx: &mut Context<Self>) {
-        let mut commands = Vec::new();
-        for slide in &self.presentation().slides {
-            if !slide.notes.trim().is_empty() {
-                commands.push(Command::SetNotes { slide: slide.id, notes: String::new() });
-            }
-        }
-        if !commands.is_empty() {
-            self.run(commands, cx);
+        let slides: Vec<_> = self.presentation().slides.iter().filter(|slide| !slide.notes.trim().is_empty()).map(|slide| slide.id).collect();
+        if !slides.is_empty() {
+            crate::document_values::CLEAR_NOTES.run(self, slides, cx);
         }
         let inspection = inspect_presentation(self.presentation());
         if let Some(p) = self.pptx_mut().and_then(|s| s.inspect_panel.as_mut()) {
@@ -206,17 +194,11 @@ impl SlideEditor {
         let hidden_ids: Vec<_> = self.presentation().slides.iter().filter(|s| s.hidden).map(|s| s.id).collect();
         let total_slides = self.presentation().slides.len();
         if hidden_ids.len() < total_slides {
-            let commands: Vec<_> = hidden_ids.into_iter().map(|slide| Command::DeleteSlide { slide }).collect();
-            self.run(commands, cx);
+            crate::document_values::DELETE_SLIDES.run(self, hidden_ids, cx);
         } else {
             // 全スライドが非表示の場合は非表示フラグを解除
-            let mut commands = Vec::new();
-            for slide in &self.presentation().slides {
-                let mut unhidden = slide.clone();
-                unhidden.hidden = false;
-                commands.push(Command::SetSlide { slide: unhidden });
-            }
-            self.run(commands, cx);
+            let slides: Vec<_> = self.presentation().slides.iter().map(|slide| ibis_doc_model::Slide { hidden: false, ..slide.clone() }).collect();
+            crate::document_values::REPLACE_SLIDES.run(self, slides, cx);
         }
         let inspection = inspect_presentation(self.presentation());
         if let Some(p) = self.pptx_mut().and_then(|s| s.inspect_panel.as_mut()) {
@@ -230,18 +212,18 @@ impl SlideEditor {
     /// スライド領域外の図形をすべて削除
     pub(crate) fn inspect_remove_all_off_slide_shapes(&mut self, cx: &mut Context<Self>) {
         let p = self.presentation();
-        let mut commands = Vec::new();
+        let mut shapes = Vec::new();
         for slide in &p.slides {
             let size = p.size_of(slide);
             for shape in &slide.shapes {
                 let f = shape.frame;
                 if f.x + f.width <= 0 || f.y + f.height <= 0 || f.x >= size.width || f.y >= size.height {
-                    commands.push(Command::DeleteShape { slide: slide.id, shapes: vec![shape.id], with_attached: true });
+                    shapes.push((slide.id, shape.id));
                 }
             }
         }
-        if !commands.is_empty() {
-            self.run(commands, cx);
+        if !shapes.is_empty() {
+            crate::document_values::DELETE_SHAPES_ON_SLIDES.run(self, shapes, cx);
         }
         let inspection = inspect_presentation(self.presentation());
         if let Some(panel) = self.pptx_mut().and_then(|s| s.inspect_panel.as_mut()) {

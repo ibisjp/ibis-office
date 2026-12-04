@@ -71,7 +71,12 @@ pub struct Package {
 
 impl Package {
     pub fn open(data: impl Into<Arc<[u8]>>) -> Result<Self, Error> {
-        let archive = Archive::new(data.into())?;
+        Self::from_archive(Archive::new(data.into())?)
+    }
+
+    /// The package of an archive that was opened (from a file by position, `Archive::open_file`, or from bytes).
+    pub fn from_archive(archive: Archive) -> Result<Self, Error> {
+        // limit-ok: one for each entry of the archive (listed in memory)
         let mut parts = Vec::with_capacity(archive.entries().len());
         let mut index = HashMap::new();
         for (i, entry) in archive.entries().iter().enumerate() {
@@ -304,9 +309,27 @@ impl Package {
 
     // ----- Saving ---------------------------------------------------------
 
+    /// Whether the package's original parts are read by position from a file (not held in memory).
+    pub fn is_file_backed(&self) -> bool {
+        self.archive.is_file_backed()
+    }
+
     /// The package as a ZIP archive.
     pub fn save(&self, options: SaveOptions) -> Result<Vec<u8>, Error> {
         let mut writer = Writer::new();
+        self.write_parts(options, &mut writer)?;
+        writer.finish()
+    }
+
+    /// The package as a ZIP archive put on `stream` as it is made (#323 (d)): the parts that were not changed go from the original file to `stream` as they are, a few MB at a time, and
+    /// the archive is never held whole. The number of bytes written. The same archive as `save`, byte for byte.
+    pub fn save_streaming(&self, options: SaveOptions, stream: impl std::io::Write + Send + 'static) -> Result<u64, Error> {
+        let mut writer = Writer::streaming(stream);
+        self.write_parts(options, &mut writer)?;
+        writer.finish_streaming()
+    }
+
+    fn write_parts(&self, options: SaveOptions, writer: &mut Writer) -> Result<(), Error> {
         writer.set_comment(self.archive.comment());
         for part in &self.parts {
             match &part.content {
@@ -327,7 +350,7 @@ impl Package {
                 }
             }
         }
-        writer.finish()
+        Ok(())
     }
 }
 

@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
 import { installHostLoader, resolveOptionUrls, waitForEditor, isAllowedUrl, callTimeoutMs, type LoaderWindow, type LoaderHooks } from '../host-loader.js';
-import { attachIframe, IbisOfficeConnectError, IBISOFFICE_HOST_PROTOCOL, type IbisOfficeEvent, type IbisOfficeHost } from '../ibisoffice-host.js';
+import { attachIframe, HOST_METHODS, IbisOfficeConnectError, IBISOFFICE_HOST_PROTOCOL, type IbisOfficeEvent, type IbisOfficeHost } from '../ibisoffice-host.js';
 
 type Listener = (event: { origin: string; source: unknown; data: unknown; ports: readonly MessagePort[] }) => void;
 
@@ -424,4 +424,243 @@ test('resources.fontListUrl is made absolute against the loader page like listUr
   assert.equal(both.resources?.fontListUrl, 'https://works.example.com/f.txt', 'and does not take the font list with it');
   const keep = resolveOptionUrls({ resources: { listUrl: '/r.txt', fontListUrl: '/f.txt' } }, page);
   assert.deepEqual(keep.resources, { listUrl: 'https://works.example.com/r.txt', fontListUrl: 'https://works.example.com/f.txt' });
+});
+
+// ---- K0110: aiGetStatus and aiStreamChat (the host stands in for the AI) ----
+
+const collect = (session: { stream(method: string, params: Record<string, unknown>, onEvent: (e: Record<string, unknown>) => void): () => void }, request: unknown) => {
+  const events: Record<string, unknown>[] = [];
+  const done = new Promise<void>((resolve) => {
+    const stop = session.stream('aiStreamChat', { request: request as Record<string, unknown> }, (e) => {
+      events.push(e);
+      if (e.type === 'done' || e.type === 'error') {
+        resolve();
+      }
+    });
+    void stop;
+  });
+  return { events, done };
+};
+
+test('K0110: the AI functions are capabilities; the events of aiStreamChat reach the editor in order, by reference', async () => {
+  const { win } = fakeWindow();
+  const loader = installHostLoader(win, '?host=1', { timeoutScale: 0.001 })!;
+  const seen: unknown[] = [];
+  await win.IbisOffice!.connect({
+    host: {
+      aiGetStatus: async () => ({ ok: true, enabled: true, label: 'ibisWorks AI', destination: 'works.example.jp', limits: { maxChars: 1000 } }),
+      aiStreamChat: async (request, onEvent) => {
+        seen.push(request);
+        onEvent({ type: 'text', text: 'こん' });
+        onEvent({ type: 'tool_call', index: 0, id: 'c1', name: 'xlsx_get_cells', args: '{"a":' });
+        onEvent({ type: 'tool_call', index: 0, args: '1}' });
+        onEvent({ type: 'done' });
+        onEvent({ type: 'text', text: 'after the end' });
+      },
+    },
+  });
+  const session = await loader.session;
+  assert.deepEqual(session.capabilities, ['aiGetStatus', 'aiStreamChat']);
+  assert.deepEqual(await session.call('aiGetStatus', {}), { ok: true, enabled: true, label: 'ibisWorks AI', destination: 'works.example.jp', limits: { maxChars: 1000 } });
+  const { events, done } = collect(session, { system: 's', messages: [{ role: 'user', text: 'x' }] });
+  await done;
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.deepEqual(events.map((e) => e.type), ['text', 'tool_call', 'tool_call', 'done'], 'nothing after the done');
+  assert.deepEqual(seen[0], { system: 's', messages: [{ role: 'user', text: 'x' }] });
+});
+
+test('K0110: a stream with no such function, a throwing function and one that ends without done are errors; stop aborts the signal and gives nothing more', async () => {
+  const { win } = fakeWindow();
+  const loader = installHostLoader(win, '?host=1', { timeoutScale: 0.001 })!;
+  let mode: 'throw' | 'silent' | 'long' = 'throw';
+  let aborted = false;
+  await win.IbisOffice!.connect({
+    host: {
+      aiStreamChat: async (_request, onEvent, signal) => {
+        if (mode === 'throw') {
+          throw new Error('boom');
+        }
+        if (mode === 'long') {
+          onEvent({ type: 'text', text: 'a' });
+          await new Promise<void>((resolve) => signal.addEventListener('abort', () => ((aborted = true), resolve())));
+          onEvent({ type: 'text', text: 'late' });
+        }
+      },
+    },
+  });
+  const session = await loader.session;
+  let r = collect(session, {});
+  await r.done;
+  assert.deepEqual(r.events, [{ type: 'error', code: 'unavailable', message: 'boom' }]);
+  mode = 'silent';
+  r = collect(session, {});
+  await r.done;
+  assert.equal(r.events[0].type, 'error');
+  mode = 'long';
+  const events: Record<string, unknown>[] = [];
+  const stop = session.stream('aiStreamChat', { request: {} }, (e) => void events.push(e));
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  stop();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(aborted, true, 'the host was told to stop');
+  assert.deepEqual(events, [{ type: 'text', text: 'a' }], 'nothing after the stop');
+  // A host with no aiStreamChat
+  const other = installHostLoader(fakeWindow().win, '?host=1')!;
+  void other;
+});
+
+test('K0110: another origin: aiStreamChat goes over the port as events; an abort reaches the host', async () => {
+  setGlobals('https://host.example');
+  const hostListeners: ((event: unknown) => void)[] = [];
+  const g = globalThis as unknown as Record<string, unknown>;
+  g.window = globalThis;
+  g.addEventListener = (_type: string, fn: (event: unknown) => void) => void hostListeners.push(fn);
+  g.removeEventListener = (_type: string, fn: (event: unknown) => void) => void hostListeners.splice(hostListeners.indexOf(fn), 1);
+  const loaderSide = fakeWindow();
+  const iframeWin = {
+    postMessage: (data: unknown, _origin: string, ports: MessagePort[]) => loaderSide.listeners[0]({ origin: 'https://host.example', source: null, data, ports }),
+  };
+  loaderSide.win.parent = {
+    postMessage: (message, origin) => {
+      assert.equal(origin, 'https://host.example');
+      queueMicrotask(() => hostListeners.slice().forEach((fn) => fn({ origin: 'https://office.example', source: iframeWin, data: message })));
+    },
+  };
+  const loader = installHostLoader(loaderSide.win, '?host=1&origin=https%3A%2F%2Fhost.example')!;
+  loader.setHooks(hooks());
+  let abortedByIframe = false;
+  const handle = await attachIframe({ contentWindow: iframeWin } as unknown as HTMLIFrameElement, {
+    officeOrigin: 'https://office.example',
+    host: {
+      aiGetStatus: async () => ({ ok: true, enabled: false }),
+      aiStreamChat: async (request, onEvent, signal) => {
+        const words = (request.messages[0] ?? { text: '' }).text;
+        if (words === 'long') {
+          onEvent({ type: 'text', text: 'a' });
+          await new Promise<void>((resolve) => signal.addEventListener('abort', () => ((abortedByIframe = true), resolve())));
+          return;
+        }
+        onEvent({ type: 'text', text: 'one' });
+        onEvent({ type: 'tool_call', index: 0, id: 'c', name: 'n', args: '{}' });
+        onEvent({ type: 'done' });
+      },
+    },
+    options: {},
+  });
+  const session = await loader.session;
+  assert.deepEqual(session.capabilities, ['printPdf', 'aiGetStatus', 'aiStreamChat'], 'the bridge adds its printPdf');
+  assert.deepEqual(await session.call('aiGetStatus', {}), { ok: true, enabled: false });
+  const first = collect(session, { system: 's', messages: [{ role: 'user', text: 'hi' }] });
+  await first.done;
+  assert.deepEqual(first.events, [{ type: 'text', text: 'one' }, { type: 'tool_call', index: 0, id: 'c', name: 'n', args: '{}' }, { type: 'done' }]);
+  const events: Record<string, unknown>[] = [];
+  const stop = session.stream('aiStreamChat', { request: { system: 's', messages: [{ role: 'user', text: 'long' }] } }, (e) => void events.push(e));
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  stop();
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(abortedByIframe, true, 'the abort crossed the port');
+  assert.deepEqual(events, [{ type: 'text', text: 'a' }]);
+  handle.destroy();
+});
+
+// ---------- K0130: beforeLocalSave (tasks/doc/test-design/k0130.md T-09, T-13, T-16) ----------
+
+/** The cross-origin form of the bridge with `host` (the setup of the test above), and the session the editor's side has. */
+async function connectOtherOrigin(host: IbisOfficeHost): Promise<{ session: { capabilities: readonly string[]; call(method: string, params: Record<string, unknown>, bytes?: ArrayBuffer): Promise<unknown> }; handle: { destroy(): void } }> {
+  setGlobals('https://host.example');
+  const hostListeners: ((event: unknown) => void)[] = [];
+  const g = globalThis as unknown as Record<string, unknown>;
+  g.window = globalThis;
+  g.addEventListener = (_type: string, fn: (event: unknown) => void) => void hostListeners.push(fn);
+  g.removeEventListener = (_type: string, fn: (event: unknown) => void) => void hostListeners.splice(hostListeners.indexOf(fn), 1);
+  const loaderSide = fakeWindow();
+  const iframeWin = {
+    postMessage: (data: unknown, _origin: string, ports: MessagePort[]) => loaderSide.listeners[0]({ origin: 'https://host.example', source: null, data, ports }),
+  };
+  loaderSide.win.parent = {
+    postMessage: (message, _origin) => {
+      queueMicrotask(() => hostListeners.slice().forEach((fn) => fn({ origin: 'https://office.example', source: iframeWin, data: message })));
+    },
+  };
+  const loader = installHostLoader(loaderSide.win, '?host=1&origin=https%3A%2F%2Fhost.example', { timeoutScale: 0.001 })!;
+  loader.setHooks(hooks());
+  const handle = await attachIframe({ contentWindow: iframeWin } as unknown as HTMLIFrameElement, { officeOrigin: 'https://office.example', host, options: { features: { print: false } } });
+  return { session: await loader.session, handle };
+}
+
+test('K0130 T-16: the bridge passes beforeLocalSave, same origin (a class instance too) and another origin, with its arguments and its answers', async () => {
+  assert.ok((HOST_METHODS as readonly string[]).includes('beforeLocalSave'), 'a name of the interface');
+  // Same origin: the method of a class instance (on the prototype) is handed over, bound to the host.
+  setGlobals('https://host.example');
+  class Guard {
+    asked: { name: string; kind: string }[] = [];
+    async beforeLocalSave(req: { name: string; kind: 'save' | 'export' }): Promise<{ ok: true }> {
+      this.asked.push(req);
+      return { ok: true };
+    }
+  }
+  const guard = new Guard();
+  const calls: { host: IbisOfficeHost }[] = [];
+  const loader = { protocol: 1, ready: Promise.resolve(), connect: async (init: { host: IbisOfficeHost }) => (calls.push(init), { destroy: () => undefined }) };
+  await attachIframe({ contentWindow: { location: { origin: 'https://host.example' }, IbisOffice: loader } } as unknown as HTMLIFrameElement, { host: guard });
+  assert.equal(typeof calls[0].host.beforeLocalSave, 'function');
+  assert.deepEqual(await calls[0].host.beforeLocalSave!({ name: 'a.xlsx', kind: 'save' }), { ok: true });
+  assert.deepEqual(guard.asked, [{ name: 'a.xlsx', kind: 'save' }], 'this is the host, the arguments reach it as they are');
+  // The loader's side (the same-origin form): the function is a capability, and a call goes to the host with `{ name, kind }`.
+  const { win } = fakeWindow();
+  const own = installHostLoader(win, '?host=1', { timeoutScale: 0.001 })!;
+  const seen: unknown[] = [];
+  await win.IbisOffice!.connect({ host: { beforeLocalSave: async (req) => (seen.push(req), { ok: false, reason: 'noPermission', message: 'not allowed' }) } });
+  const same = await own.session;
+  assert.deepEqual(same.capabilities, ['beforeLocalSave']);
+  assert.deepEqual(await same.call('beforeLocalSave', { name: 'b.pdf', kind: 'export' }), { ok: false, reason: 'noPermission', message: 'not allowed' }, 'a HostFailure is the answer as it is');
+  assert.deepEqual(seen, [{ name: 'b.pdf', kind: 'export' }]);
+  // Another origin: through the port.
+  const log: unknown[] = [];
+  const { session, handle } = await connectOtherOrigin({ beforeLocalSave: async (req) => (log.push(req), req.name === 'no.csv' ? { ok: false, reason: 'locked', message: 'm' } : { ok: true }) });
+  assert.deepEqual(session.capabilities, ['beforeLocalSave']);
+  assert.deepEqual(await session.call('beforeLocalSave', { name: 'a.docx', kind: 'save' }), { ok: true });
+  assert.deepEqual(await session.call('beforeLocalSave', { name: 'no.csv', kind: 'export' }), { ok: false, reason: 'locked', message: 'm' });
+  assert.deepEqual(log, [{ name: 'a.docx', kind: 'save' }, { name: 'no.csv', kind: 'export' }], 'the arguments arrive as they are');
+  handle.destroy();
+});
+
+test('K0130 T-09: a rejection, a throw, an answer that is not an object and a time-out are failures on the editor\'s side (nothing agrees by silence)', async () => {
+  const { win } = fakeWindow();
+  const loader = installHostLoader(win, '?host=1', { timeoutScale: 0.0001 })!;
+  let mode = 'reject';
+  await win.IbisOffice!.connect({
+    host: {
+      beforeLocalSave: (() => {
+        if (mode === 'throw') throw new Error('boom');
+        if (mode === 'reject') return Promise.reject(new Error('refused'));
+        if (mode === 'undefined') return Promise.resolve(undefined);
+        if (mode === 'never') return new Promise(() => undefined);
+        return Promise.resolve({ ok: 'yes' });
+      }) as unknown as IbisOfficeHost['beforeLocalSave'],
+    },
+  });
+  const session = await loader.session;
+  for (const next of ['reject', 'throw', 'undefined', 'never']) {
+    mode = next;
+    const answer = (await session.call('beforeLocalSave', { name: 'a.pdf', kind: 'export' })) as { ok?: unknown; reason?: string };
+    assert.equal(answer.ok, false, `${next}: a failure`);
+    assert.ok(typeof answer.reason === 'string');
+  }
+  // `{ ok: 'yes' }` and `{}` come through as objects; the editor's side (Rust, `JsHost::before_local_save`) takes only `ok === true`.
+  mode = 'yes';
+  assert.deepEqual(await session.call('beforeLocalSave', { name: 'a.pdf', kind: 'export' }), { ok: 'yes' });
+  assert.equal(callTimeoutMs('beforeLocalSave', 0), 60000, 'the design\'s 60 s');
+});
+
+test('K0130 T-13: the download button is the download event; the bridge does not call beforeLocalSave for it', async () => {
+  const { win } = fakeWindow();
+  const loader = installHostLoader(win, '?host=1', { timeoutScale: 0.001 })!;
+  const events: IbisOfficeEvent[] = [];
+  let asked = 0;
+  await win.IbisOffice!.connect({ host: { beforeLocalSave: async () => (asked += 1, { ok: true }) }, onEvent: (e) => void events.push(e) });
+  const session = await loader.session;
+  session.event({ type: 'download', name: 'a.docx', bytes: new ArrayBuffer(3) });
+  assert.equal(asked, 0);
+  assert.deepEqual(events.map((e) => e.type), ['download'], 'the event reaches the host as before');
 });

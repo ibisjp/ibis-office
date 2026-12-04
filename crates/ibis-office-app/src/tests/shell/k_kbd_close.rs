@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! K-kbd-close (iOS and Android; design: `tasks/doc/test-design/K0091.md`; the numbers KC1... are that document's): the ⌄ of the keyboard's toolbar
 //! (K0064) closes the soft keyboard and it stays closed until the user taps a place to type in. What the platform asks after a tap is
-//! `SlideEditor::accepts_text_now` (the same test `input_region` registers the text input by: the iOS platform's `tick` shows the keyboard when it is
+//! `BaseEditor::accepts_text_now` (the same test `input_region` registers the text input by: the iOS platform's `tick` shows the keyboard when it is
 //! true and hides it when not): it must be false after the ⌄ while the caret, the selection, the cell being typed into and the text box being edited
 //! stay. The platforms' own tick and the real keyboard are for the simulators (the design's section 5): no scenario here is proof of them.
 use crate::docx::scenarios::DocSteps;
@@ -51,7 +51,7 @@ fn tap(s: &mut Scenario, at: Point<Pixels>) {
 fn screen(s: &mut Scenario) {
     s.size(390., 700.);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         e.soft_keyboard = PHONE_KEYBOARD;
         cx.notify();
     });
@@ -63,6 +63,11 @@ fn document() -> Scenario {
     screen(&mut s);
     let (id, _) = s.paragraph(0);
     s.click_text(ibis_doc_model::FlowPos::new(id, 0));
+    // (the click the scenario sends is a mouse's, which turns the window to a mouse: the finger's use is put back, K0113)
+    s.update(|e, _, cx| {
+        e.set_touch_seen(true);
+        cx.notify();
+    });
     s.type_text("abc");
     s
 }

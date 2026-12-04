@@ -193,6 +193,7 @@ fn wrap(tag: &str, inner: String) -> String {
 }
 
 /// The content of a part (`m:e`, `m:num`, ...) as markup.
+// limit-ok: the XML tree of a part that `Package::read` checked (nested at most `MAX_ELEMENT_NESTING`; tests/limits_nesting.rs)
 fn content(m: &Math, upright: bool) -> String {
     match m {
         Math::Text(t) => run(t, upright, None),

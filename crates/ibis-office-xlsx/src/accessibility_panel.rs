@@ -13,7 +13,7 @@ use ibis_doc_model::sheet_calc::sheet_of_slide;
 use ibis_doc_model::{ShapeId, ShapeKind, SlideId};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -209,7 +209,7 @@ pub struct AccessibilityPanel {
 }
 
 #[ibis_office_macros::editor_ext(AccessibilityPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// アクセシビリティ チェック パネルを開く
     pub fn open_xlsx_accessibility_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let report = check_accessibility(self.presentation());

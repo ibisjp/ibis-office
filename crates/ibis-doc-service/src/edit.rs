@@ -57,11 +57,6 @@ pub(crate) fn parse_color(name: &str, value: &Value) -> Result<ColorArg, ToolErr
     }
 }
 
-/// The error of a format a screen cannot take back to the inherited one yet (`null`).
-pub(crate) fn no_inherit(name: &str) -> ToolError {
-    ToolError::new("unsupported_operation", format!("{name}: null (back to the inherited value) is not supported on this screen yet"))
-}
-
 /// A size in points (design 6.6) as hundredths of a point: 1 to 409.5 in steps of 0.5, as Office has it.
 pub(crate) fn parse_size(name: &str, value: &Value) -> Result<u32, ToolError> {
     let bad = || ToolError::invalid(format!("{name} is a number of points, 1 to 409.5 in steps of 0.5"));

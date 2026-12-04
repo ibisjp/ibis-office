@@ -68,6 +68,14 @@ fn cell_at(chars: &[char], i: usize) -> Option<usize> {
 
 /// An Excel formula (without `=`) as an OpenFormula one (`of:=…`).
 pub(crate) fn formula_to_odf(formula: &str) -> String {
+    // The implicit intersection operator `@` (GitHub issue #345) is `COM.MICROSOFT.SINGLE(...)` in the file Excel 365 writes.
+    let singled;
+    let formula = if formula.contains('@') {
+        singled = ibis_calc::formula::to_file(formula).replace("_xlfn.SINGLE(", "COM.MICROSOFT.SINGLE(").replace("_xlfn.", "").replace("_xlws.", "");
+        singled.as_str()
+    } else {
+        formula
+    };
     let chars: Vec<char> = formula.chars().collect();
     let mut out = String::from("of:=");
     let mut i = 0;
@@ -872,6 +880,8 @@ mod tests {
         assert_eq!(formula_to_odf("IF(A1>0,\"a,b\",\"c\")"), "of:=IF([.A1]>0;\"a,b\";\"c\")");
         assert_eq!(formula_to_odf("SUM('My Sheet'!A1:B2)"), "of:=SUM([$'My Sheet'.A1:.B2])");
         assert_eq!(formula_to_odf("LOG10($A$1)"), "of:=LOG10([.$A$1])");
+        assert_eq!(formula_to_odf("LEN(@A1:A3)"), "of:=LEN(COM.MICROSOFT.SINGLE([.A1:.A3]))");
+        assert_eq!(formula_to_odf("@A1:A3*2"), "of:=COM.MICROSOFT.SINGLE([.A1:.A3])*2");
         assert_eq!(column_letters(27), "AB");
     }
 

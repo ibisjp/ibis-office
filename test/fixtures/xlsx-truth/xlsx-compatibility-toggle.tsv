@@ -1,0 +1,7 @@
+formula	kind	legacy	modern
+LEN("😀x")	N	3	2
+MID("😀x",1,1)	T	�	😀
+REPLACE("😀x",1,1,"Q")	T	Q�x	Qx
+FIND("x","😀x")	N	3	2
+SEARCH("?x","😀x")	N	2	1
+SEQUENCE(LEN("😀"))	A	1;2	1

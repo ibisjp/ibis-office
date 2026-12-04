@@ -3,7 +3,6 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! GPUI drawing pass for [`ibis_pdf::PageScene`].
 
-use std::collections::HashMap;
 use std::sync::Arc;
 
 use gpui_kit::{
@@ -78,16 +77,44 @@ fn build_gpui_path(
     builder.build().ok()
 }
 
-fn rgba_to_render_image(width: u32, height: u32, rgba: &[u8]) -> Option<Arc<RenderImage>> {
-    if width == 0 || height == 0 || rgba.len() != (width as usize) * (height as usize) * 4 {
-        return None;
+/// The picture of an image, `reduction` times smaller in each direction (1: as it is): made by the part that makes the pictures of the body (`ibis_office_base::body_picture`).
+fn rgba_to_render_image(width: u32, height: u32, rgba: &[u8], reduction: u32) -> Option<Arc<RenderImage>> {
+    ibis_office_base::body_picture::picture_from_rgba(width, height, rgba, reduction)
+}
+
+/// Takes the pictures the cache dropped out of the window's sprite atlas.
+pub fn release_dropped(cache: &mut crate::cache::FixedLayoutCache, window: &mut Window) {
+    for image in cache.take_dropped() {
+        let _ = window.drop_image(image);
     }
-    let mut bgra = Vec::with_capacity(rgba.len());
-    for px_rgba in rgba.chunks_exact(4) {
-        bgra.extend_from_slice(&[px_rgba[2], px_rgba[1], px_rgba[0], px_rgba[3]]);
+}
+
+/// Whether an image drawn in `dest` can show inside `visible` (the clip of the page and of the window): it does if the two have any area in common. An image that
+/// does not is not "used" (it is neither made nor kept alive for the frame). #323 E05.
+pub fn image_is_used(dest: Bounds<Pixels>, visible: Bounds<Pixels>) -> bool {
+    let overlap = dest.intersect(&visible);
+    overlap.size.width > px(0.0) && overlap.size.height > px(0.0)
+}
+
+#[cfg(test)]
+mod used_tests {
+    use super::*;
+
+    fn rect(x: f32, y: f32, w: f32, h: f32) -> Bounds<Pixels> {
+        Bounds { origin: point(px(x), px(y)), size: size(px(w), px(h)) }
     }
-    let buffer = image::RgbaImage::from_raw(width, height, bgra)?;
-    Some(Arc::new(RenderImage::new([image::Frame::new(buffer)])))
+
+    /// #323 E05: only an image that can show is "used": inside the clip, partly inside; not one outside it, one with no area, or one in a clip with no area.
+    #[test]
+    fn only_an_image_that_can_show_is_used() {
+        let view = rect(0.0, 0.0, 100.0, 100.0);
+        assert!(image_is_used(rect(10.0, 10.0, 20.0, 20.0), view));
+        assert!(image_is_used(rect(90.0, 90.0, 50.0, 50.0), view), "partly inside");
+        assert!(!image_is_used(rect(200.0, 10.0, 20.0, 20.0), view), "scrolled out of the view");
+        assert!(!image_is_used(rect(0.0, 100.0, 20.0, 20.0), view), "touching the edge only");
+        assert!(!image_is_used(rect(10.0, 10.0, 0.0, 20.0), view), "no width");
+        assert!(!image_is_used(rect(10.0, 10.0, 20.0, 20.0), rect(50.0, 50.0, 0.0, 0.0)), "a clip with no area");
+    }
 }
 
 /// Paint a [`PageScene`] onto the GPUI `window` within `page_bounds`.
@@ -96,7 +123,7 @@ pub fn paint_page_scene(
     scene: &PageScene,
     page_bounds: Bounds<Pixels>,
     scale: f32,
-    image_cache: &mut HashMap<(usize, usize), Option<Arc<RenderImage>>>,
+    cache: &mut crate::cache::FixedLayoutCache,
     window: &mut Window,
     cx: &mut App,
 ) {
@@ -144,14 +171,27 @@ pub fn paint_page_scene(
                 height,
                 rgba,
             } => {
-                let img = image_cache
-                    .entry((page_index, cmd_idx))
-                    .or_insert_with(|| rgba_to_render_image(*width, *height, rgba))
-                    .clone();
-                if let Some(img) = img {
-                    let dest = map_rect(origin, scale, *bounds);
-                    let _ =
-                        window.paint_image(dest, dest, gpui_kit::Corners::default(), img, 0, false);
+                let dest = map_rect(origin, scale, *bounds);
+                // An image is "used" in a frame only if its drawing is run and it can show: one outside the clip of the page and of the window (a page scrolled
+                // out of the view, a clip that leaves it out; the mask of the window already holds the page's clip) is not asked for, so it is not made, and what holds the room it needs may go (#323 E05).
+                let visible = window.content_mask().bounds;
+                if !image_is_used(dest, visible) {
+                    return;
+                }
+                // The picture is the image's own size (made smaller only past the biggest texture), never made for the size it is shown at.
+                let slot = cache.image(page_index, cmd_idx, *width, *height, |reduction| rgba_to_render_image(*width, *height, rgba, reduction));
+                // What the cache dropped to make room goes out of the window's sprite atlas too (or its texture stays on the graphics card).
+                release_dropped(cache, window);
+                match slot {
+                    crate::cache::ImageSlot::Ready(img) => {
+                        let _ = ibis_office_base::body_picture::paint(window, dest, dest, gpui_kit::Corners::default(), img, 0, false);
+                    }
+                    // Not made, for the cache is full of what this frame shows: a grey box where the image is, "out of memory" in grey at its middle when the box is
+                    // big enough for it (it is tried again in the next frame, when what is shown, by the zoom or the scroll, may need less).
+                    crate::cache::ImageSlot::Gray => {
+                        let _ = ibis_office_base::body_picture::paint(window, dest, dest, gpui_kit::Corners::default(), ibis_office_base::picture_cache::grey_picture(), 0, false);
+                    }
+                    crate::cache::ImageSlot::Broken => {}
                 }
             }
             DisplayCmd::DrawGlyphRun {
@@ -202,6 +242,8 @@ pub fn paint_page_scene(
                 italic,
                 angle,
                 horizontal_scale,
+                anchor,
+                continues_text: _,
                 max_width,
                 rgba,
             } => {
@@ -247,10 +289,16 @@ pub fn paint_page_scene(
                 }
                 let baseline = map_pt(origin, scale, *x, *y);
                 let (sin, cos) = angle.sin_cos();
+                let anchor_fraction = match anchor {
+                    ibis_pdf::scene::TextAnchor::Start => 0.0,
+                    ibis_pdf::scene::TextAnchor::Center => 0.5,
+                    ibis_pdf::scene::TextAnchor::End => 1.0,
+                };
+                let shift = f32::from(shaped.width) * sx * anchor_fraction;
                 let device_scale = window.scale_factor();
                 for run in &shaped.runs {
                     for glyph in &run.glyphs {
-                        let dx = f32::from(glyph.position.x) * sx;
+                        let dx = f32::from(glyph.position.x) * sx - shift;
                         let dy = f32::from(glyph.position.y);
                         let at = point(
                             baseline.x + px(dx * cos - dy * sin),

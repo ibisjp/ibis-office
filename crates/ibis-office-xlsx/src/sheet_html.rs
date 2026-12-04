@@ -17,6 +17,7 @@ pub enum SheetHtmlError {
     TooLarge { cells: u64 },
 }
 
+// limit-ok: sized by the text, list or cells already held, not by a number read from a file
 fn escape(text: &str, attribute: bool) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
@@ -34,6 +35,7 @@ fn escape(text: &str, attribute: bool) -> String {
     out
 }
 
+// limit-ok: sized by the text, list or cells already held, not by a number read from a file
 fn base64(data: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(data.len().div_ceil(3) * 4);

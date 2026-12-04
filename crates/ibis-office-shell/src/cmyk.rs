@@ -6,9 +6,9 @@
 
 pub use ibis_office_base::cmyk::*;
 
-use super::editor::SlideEditor;
+use super::editor::BaseEditor;
 
-impl SlideEditor {
+impl BaseEditor {
     /// Whether the screen's format has the CMYK mode (a presentation) and its file has it on.
     pub(crate) fn cmyk_on(&self) -> bool {
         self.has_cmyk() && self.presentation().cmyk.enabled

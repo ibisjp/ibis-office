@@ -11,7 +11,7 @@ use ibis_doc_model::{Command, EMU_PER_POINT, Emu, SheetCommand, sheet_command::A
 
 use super::dedupe_edit::column_name;
 use crate::shell::chrome::{ShownNumber, SidebarPanel, SpinnerSpec, Typed};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -31,13 +31,13 @@ pub struct RowColSizePanel {
 /// The digits a row height (pt) and a column width (characters) are shown with.
 fn spec_for(axis: Axis) -> SpinnerSpec {
     match axis {
-        Axis::Rows => SpinnerSpec::new(1.0).decimals(2),
-        Axis::Columns => SpinnerSpec::new(1.0).decimals(2),
+        Axis::Rows => SpinnerSpec::new(1.0, 6).decimals(2),
+        Axis::Columns => SpinnerSpec::new(1.0, 6).decimals(2),
     }
 }
 
 #[ibis_office_macros::editor_ext(RowColSize)]
-impl SlideEditor {
+impl BaseEditor {
     /// 行の高さパネルを開く (`xlsx.row-height`)
     pub fn open_row_height_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_row_col_size_panel(Axis::Rows, window, cx);
@@ -98,7 +98,7 @@ impl SlideEditor {
         let (first, last) = self.selected_lines(Axis::Rows).or_else(|| {
             self.selected_range().map(|r| (r.first_row, r.last_row))
         }).unwrap_or((0, 0));
-        let emu = (height_pt.clamp(0.0, 409.0) * EMU_PER_POINT as f32).round() as Emu;
+        let emu = (height_pt.clamp(0.0, super::headers::MAX_ROW_HEIGHT_PT) * EMU_PER_POINT as f32).round() as Emu;
         let slide = self.current_slide;
         let _ = self.document.execute(self.group_commands(vec![Command::Sheet(SheetCommand::SetSize { sheet: slide, axis: Axis::Rows, first, last, size: emu })]));
         cx.notify();
@@ -109,7 +109,7 @@ impl SlideEditor {
         let (first, last) = self.selected_lines(Axis::Columns).or_else(|| {
             self.selected_range().map(|r| (r.first_column, r.last_column))
         }).unwrap_or((0, 0));
-        let pt = width_chars.clamp(0.0, 255.0) * 6.4;
+        let pt = width_chars.clamp(0.0, super::headers::MAX_COLUMN_WIDTH_CHARS) * 6.4;
         let emu = (pt * EMU_PER_POINT as f32).round() as Emu;
         let slide = self.current_slide;
         let _ = self.document.execute(self.group_commands(vec![Command::Sheet(SheetCommand::SetSize { sheet: slide, axis: Axis::Columns, first, last, size: emu })]));
@@ -173,8 +173,8 @@ impl SlideEditor {
         let message = p.message.clone();
         // Row height in points (0–409), column width in characters (0–255), as `apply_row_col_size` clamps them.
         let spec = match axis {
-            Axis::Rows => crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0, 409.0),
-            Axis::Columns => crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0, 255.0),
+            Axis::Rows => crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(0.0, 409.0),
+            Axis::Columns => crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(0.0, 255.0),
         };
 
         let mut body = crate::shell::chrome::panel_form().gap(px(12.))

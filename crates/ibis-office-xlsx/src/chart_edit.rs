@@ -22,7 +22,7 @@ use ibis_doc_model::{CellRange, Chart, Color, Command, DispBlanksAs, Fill, Rgb, 
 use crate::shell::chrome::SidebarPanel;
 use crate::shell::chrome::segment_control::{SegmentItem,Mode};
 use crate::shell::chrome::SegmentControlRow;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The fields of the panel, for the chart they were filled from.
@@ -217,7 +217,7 @@ fn parse_field(text: &str) -> Result<Option<Number>, ()> {
 }
 
 #[ibis_office_macros::editor_ext(ChartEdit)]
-impl SlideEditor {
+impl BaseEditor {
     /// The chart selected on the current sheet.
     pub(crate) fn sheet_chart(&self) -> Option<(ShapeId, &Chart)> {
         if let Some(p) = self.sheet_state().and_then(|s| s.chart_edit.as_ref()) {
@@ -237,6 +237,26 @@ impl SlideEditor {
     }
 
     /// 表示形式 > グラフの書式…: the panel for the selected chart.
+    /// For the scenarios: the folded sections of the chart tab (the kind's settings, the data, the template) are opened.
+    pub fn open_chart_detail_sections(&mut self, cx: &mut Context<Self>) {
+        if let Some(p) = self.wb_mut().chart_edit.as_mut() {
+            p.detail_open = [true; 3];
+        }
+        cx.notify();
+    }
+
+    /// 書式 > データの選択… (Excel's 「データの選択」, #367 (3)): the chart's panel on its 全体 tab, with the 「データの範囲」 field (the range the series are made from, typed or picked on the sheet with
+    /// its right-end button) focused. The panel is the one 表示形式 > グラフの書式… opens; this is the way to the range that does not need the tab to be found first.
+    pub fn open_sheet_chart_data_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_sheet_chart_panel(window, cx);
+        let Some(panel) = self.wb_mut().chart_edit.as_mut() else { return };
+        panel.tab = 2;
+        let range = panel.range.clone();
+        self.document_memory.set("xlsx.chart-format.tab", 2usize);
+        range.update(cx, |i, cx| i.focus(window, cx));
+        cx.notify();
+    }
+
     pub fn open_sheet_chart_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some((id, chart)) = self.sheet_chart() else {
             self.wb_mut().chart_edit=None;
@@ -1986,14 +2006,12 @@ impl SlideEditor {
             ibis_doc_model::ChartType::Surface { is_3d, wireframe } => Some((is_3d, wireframe)),
             _ => None,
         });
-        let mut surface_type_buttons = crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow);
-        for (i, (label, is_3d, wireframe)) in SURFACE_TYPES.iter().enumerate() {
+        let surface_type_buttons: Vec<AnyElement> = (SURFACE_TYPES.iter().enumerate()).into_iter().map(|(i, (label, is_3d, wireframe))| {
             let (is_3d, wireframe) = (*is_3d, *wireframe);
             let on = current_surface == Some((is_3d, wireframe));
-            surface_type_buttons = surface_type_buttons.child(
-                crate::shell::chrome::radio_button(("chart-surface-type", i),on,false,crate::shell::i18n::text(label),cx.listener(move |this, _, _, cx| this.set_sheet_chart_surface_type(is_3d, wireframe, cx))),
-            );
-        }
+            (
+                crate::shell::chrome::radio_button(("chart-surface-type", i),on,false,crate::shell::i18n::text(label),cx.listener(move |this, _, _, cx| this.set_sheet_chart_surface_type(is_3d, wireframe, cx)))
+            ).into_any_element()}).collect();
         let mut of_pie_kind_buttons = crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic);
         for (i, (label, kind)) in OF_PIE_KINDS.iter().enumerate() {
             let kind = *kind;
@@ -2034,61 +2052,61 @@ impl SlideEditor {
                 let names: Vec<String> = chart.groups.first().and_then(|g| g.series.first()).map(|s| s.categories.clone()).unwrap_or_default();
                 for (i, name) in names.iter().enumerate().take(60) {
                     let on = o.subtotals.contains(&i);
-                    section = section.child(Checkbox::new(("chart-ex-total", i)).label(name.clone()).checked(on).on_click(cx.listener(move |this, _: &bool, _, cx| this.toggle_chart_ex_total(i, cx))));
+                    section = section.child(crate::shell::chrome::checkbox_row("", [Checkbox::new(("chart-ex-total", i)).label(name.clone()).checked(on).on_click(cx.listener(move |this, _: &bool, _, cx| this.toggle_chart_ex_total(i, cx)))]));
                 }
             }
             if xml.contains("layoutId=\"clusteredColumn\"") && !is_pareto(&xml) {
                 section = section
                     .child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("xlsx.chart-ex.bins")))
                     .child(labeled("xlsx.chart-ex.bin-width", crate::shell::chrome::text_field(&p.ex_bin_width).full_width()))
-                    .child(labeled("xlsx.chart-ex.bin-count", chart_spin(&p.ex_bin_count, "chart-ex-bin-count", crate::shell::chrome::SpinnerSpec::new(1.0).min(1.0).integer_only(), cx)))
+                    .child(labeled("xlsx.chart-ex.bin-count", chart_spin(&p.ex_bin_count, "chart-ex-bin-count", crate::shell::chrome::SpinnerSpec::new(1.0, 4).min(1.0).integer_only(), cx)))
                     .child(labeled("xlsx.chart-ex.underflow", crate::shell::chrome::text_field(&p.ex_underflow).full_width()))
                     .child(labeled("xlsx.chart-ex.overflow", crate::shell::chrome::text_field(&p.ex_overflow).full_width()))
                     .child(div().text_color(crate::shell::palette::rgb(0x5f6368)).child(crate::shell::i18n::text("xlsx.chart-ex.bins-hint")))
-                    .child(Checkbox::new("chart-ex-closed-right").label(crate::shell::i18n::text("xlsx.chart-ex.closed-right")).checked(o.closed_right).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-ex-closed-right").label(crate::shell::i18n::text("xlsx.chart-ex.closed-right")).checked(o.closed_right).on_click(cx.listener(|this, on: &bool, _, cx| {
                         let on = *on;
                         this.set_chart_ex_options(move |o| o.closed_right = on, cx)
-                    })))
+                    }))]))
                     .child(crate::shell::chrome::primary_button("chart-ex-bins-apply").small().label(crate::shell::i18n::text("xlsx.chart-ex.apply")).on_click(cx.listener(|this, _, _, cx| this.apply_chart_ex_bins(cx))));
             }
             if xml.contains("layoutId=\"boxWhisker\"") {
                 section = section
                     .child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("xlsx.chart-ex.box-whisker")))
-                    .child(Checkbox::new("chart-ex-box-mean-marker").label(crate::shell::i18n::text("xlsx.chart-ex.box-mean-marker")).checked(o.box_mean_marker).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-ex-box-mean-marker").label(crate::shell::i18n::text("xlsx.chart-ex.box-mean-marker")).checked(o.box_mean_marker).on_click(cx.listener(|this, on: &bool, _, cx| {
                         let on = *on;
                         this.set_chart_ex_options(move |o| o.box_mean_marker = on, cx)
-                    })))
-                    .child(Checkbox::new("chart-ex-box-mean-line").label(crate::shell::i18n::text("xlsx.chart-ex.box-mean-line")).checked(o.box_mean_line).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    }))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-ex-box-mean-line").label(crate::shell::i18n::text("xlsx.chart-ex.box-mean-line")).checked(o.box_mean_line).on_click(cx.listener(|this, on: &bool, _, cx| {
                         let on = *on;
                         this.set_chart_ex_options(move |o| o.box_mean_line = on, cx)
-                    })))
-                    .child(Checkbox::new("chart-ex-box-outliers").label(crate::shell::i18n::text("xlsx.chart-ex.box-outliers")).checked(o.box_outliers).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    }))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-ex-box-outliers").label(crate::shell::i18n::text("xlsx.chart-ex.box-outliers")).checked(o.box_outliers).on_click(cx.listener(|this, on: &bool, _, cx| {
                         let on = *on;
                         this.set_chart_ex_options(move |o| o.box_outliers = on, cx)
-                    })))
-                    .child(Checkbox::new("chart-ex-box-inclusive").label(crate::shell::i18n::text("xlsx.chart-ex.box-inclusive")).checked(o.box_inclusive).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    }))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-ex-box-inclusive").label(crate::shell::i18n::text("xlsx.chart-ex.box-inclusive")).checked(o.box_inclusive).on_click(cx.listener(|this, on: &bool, _, cx| {
                         let on = *on;
                         this.set_chart_ex_options(move |o| o.box_inclusive = on, cx)
-                    })));
+                    }))]));
             }
             if xml.contains("layoutId=\"treemap\"") {
                 section = section
                     .child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("xlsx.chart-ex.treemap")))
-                    .child(Checkbox::new("chart-ex-treemap-overlapping").label(crate::shell::i18n::text("xlsx.chart-ex.treemap-overlapping")).checked(o.treemap_overlapping).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-ex-treemap-overlapping").label(crate::shell::i18n::text("xlsx.chart-ex.treemap-overlapping")).checked(o.treemap_overlapping).on_click(cx.listener(|this, on: &bool, _, cx| {
                         let on = *on;
                         this.set_chart_ex_options(move |o| o.treemap_overlapping = on, cx)
-                    })));
+                    }))]));
             }
             if is_funnel(&xml) {
                 section = section
                     .child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("xlsx.chart-ex.funnel")))
-                    .child(labeled("xlsx.chart-ex.gap-width", chart_spin(&p.ex_gap_width, "chart-ex-funnel-gap", crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0, 500.0).integer_only(), cx).unit("%", px(20.))))
+                    .child(labeled("xlsx.chart-ex.gap-width", chart_spin(&p.ex_gap_width, "chart-ex-funnel-gap", crate::shell::chrome::SpinnerSpec::new(1.0, 3).range(0.0, 500.0).integer_only(), cx).unit("%", px(20.))))
                     .child(crate::shell::chrome::primary_button("chart-ex-funnel-apply").small().label(crate::shell::i18n::text("xlsx.chart-ex.apply-gap")).on_click(cx.listener(|this, _, _, cx| this.apply_chart_ex_gap_width(cx))));
             }
             if is_pareto(&xml) {
                 section = section
                     .child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("xlsx.chart-ex.pareto")))
-                    .child(labeled("xlsx.chart-ex.gap-width", chart_spin(&p.ex_gap_width, "chart-ex-pareto-gap", crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0, 500.0).integer_only(), cx).unit("%", px(20.))))
+                    .child(labeled("xlsx.chart-ex.gap-width", chart_spin(&p.ex_gap_width, "chart-ex-pareto-gap", crate::shell::chrome::SpinnerSpec::new(1.0, 3).range(0.0, 500.0).integer_only(), cx).unit("%", px(20.))))
                     .child(crate::shell::chrome::primary_button("chart-ex-pareto-apply").small().label(crate::shell::i18n::text("xlsx.chart-ex.apply-gap")).on_click(cx.listener(|this, _, _, cx| this.apply_chart_ex_gap_width(cx))));
             }
             section
@@ -2099,8 +2117,8 @@ impl SlideEditor {
         let kind_settings=v_flex().gap_2().when_some(ex_section,|b,section|b.child(section))
             .when(has_bar, |b| {
                 b.child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("_xlsx.series-options")))
-                    .child(field(&crate::shell::i18n::text("_xlsx.gap-width"), chart_spin(&p.gap_width, "chart-gap-width", crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0, 500.0).integer_only(), cx)))
-                    .child(field(&crate::shell::i18n::text("_xlsx.series-overlap"), chart_spin(&p.overlap, "chart-overlap", crate::shell::chrome::SpinnerSpec::new(1.0).range(-100.0, 100.0).integer_only(), cx)))
+                    .child(field(&crate::shell::i18n::text("_xlsx.gap-width"), chart_spin(&p.gap_width, "chart-gap-width", crate::shell::chrome::SpinnerSpec::new(1.0, 3).range(0.0, 500.0).integer_only(), cx)))
+                    .child(field(&crate::shell::i18n::text("_xlsx.series-overlap"), chart_spin(&p.overlap, "chart-overlap", crate::shell::chrome::SpinnerSpec::new(1.0, 3).range(-100.0, 100.0).integer_only(), cx)))
             })
             .when(has_radar, |b| {
                 b.child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("_xlsx.radar-style")))
@@ -2112,24 +2130,24 @@ impl SlideEditor {
                     .child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("fix.chart-edit.split-series")))
                     .child(of_pie_split_buttons)
                     .child(field(&crate::shell::i18n::text("fix.chart-edit.split-position-value"), crate::shell::chrome::text_field(&p.of_pie_split_pos).full_width()))
-                    .child(field(&crate::shell::i18n::text("fix.chart-edit.second-plot-size"), chart_spin(&p.of_pie_second_size, "chart-of-pie-size", crate::shell::chrome::SpinnerSpec::new(1.0).range(5.0, 200.0).integer_only(), cx).unit("%", px(20.))))
+                    .child(field(&crate::shell::i18n::text("fix.chart-edit.second-plot-size"), chart_spin(&p.of_pie_second_size, "chart-of-pie-size", crate::shell::chrome::SpinnerSpec::new(1.0, 3).range(5.0, 200.0).integer_only(), cx).unit("%", px(20.))))
             })
             .when(has_stock, |b| {
                 b.child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("fix.chart-edit.stock-chart-options")))
-                    .child(Checkbox::new("chart-stock-hi-low").label(crate::shell::i18n::text("fix.chart-edit.high-low-lines")).checked(stock_hi_low).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_stock_hi_low_lines(*on, cx))))
-                    .child(Checkbox::new("chart-stock-up-down").label(crate::shell::i18n::text("fix.chart-edit.up-down-bars")).checked(stock_up_down).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_stock_up_down_bars(*on, cx))))
-                    .child(Checkbox::new("chart-stock-drop").label(crate::shell::i18n::text("fix.chart-edit.drop-lines")).checked(stock_drop).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_stock_drop_lines(*on, cx))))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-stock-hi-low").label(crate::shell::i18n::text("fix.chart-edit.high-low-lines")).checked(stock_hi_low).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_stock_hi_low_lines(*on, cx)))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-stock-up-down").label(crate::shell::i18n::text("fix.chart-edit.up-down-bars")).checked(stock_up_down).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_stock_up_down_bars(*on, cx)))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-stock-drop").label(crate::shell::i18n::text("fix.chart-edit.drop-lines")).checked(stock_drop).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_stock_drop_lines(*on, cx)))]))
             })
             .when(has_surface, |b| {
                 b.child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("fix.chart-edit.surface-type")))
-                    .child(surface_type_buttons)
+                    .child(crate::shell::chrome::radio_group_row("", surface_type_buttons))
             })
             .when(has_3d, |b| {
                 b.child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("xlsx.chart-3d-rotation")))
-                    .child(field(&crate::shell::i18n::text("xlsx.chart-3d-x-rotation"), chart_spin(&p.three_d_rot_x, "chart-3d-rot-x", crate::shell::chrome::SpinnerSpec::new(1.0).range(-90.0, 90.0).integer_only(), cx)))
-                    .child(field(&crate::shell::i18n::text("xlsx.chart-3d-y-rotation"), chart_spin(&p.three_d_rot_y, "chart-3d-rot-y", crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0, 360.0).integer_only(), cx)))
-                    .child(Checkbox::new("chart-3d-right-angle-axes").label(crate::shell::i18n::text("xlsx.chart-3d-right-angle-axes")).checked(right_angle_axes).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_3d_rotation(None, None, Some(*on), None, cx))))
-                    .child(field(&crate::shell::i18n::text("xlsx.chart-3d-depth"), chart_spin(&p.three_d_depth, "chart-3d-depth", crate::shell::chrome::SpinnerSpec::new(1.0).range(20.0, 2000.0).integer_only(), cx)))
+                    .child(field(&crate::shell::i18n::text("xlsx.chart-3d-x-rotation"), chart_spin(&p.three_d_rot_x, "chart-3d-rot-x", crate::shell::chrome::SpinnerSpec::new(1.0, 2).range(-90.0, 90.0).integer_only(), cx)))
+                    .child(field(&crate::shell::i18n::text("xlsx.chart-3d-y-rotation"), chart_spin(&p.three_d_rot_y, "chart-3d-rot-y", crate::shell::chrome::SpinnerSpec::new(1.0, 3).range(0.0, 360.0).integer_only(), cx)))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-3d-right-angle-axes").label(crate::shell::i18n::text("xlsx.chart-3d-right-angle-axes")).checked(right_angle_axes).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_3d_rotation(None, None, Some(*on), None, cx)))]))
+                    .child(field(&crate::shell::i18n::text("xlsx.chart-3d-depth"), chart_spin(&p.three_d_depth, "chart-3d-depth", crate::shell::chrome::SpinnerSpec::new(1.0, 4).range(20.0, 2000.0).integer_only(), cx)))
                     .child(
                         crate::shell::chrome::action_button("chart-3d-reset-defaults")
                             .small()
@@ -2140,16 +2158,16 @@ impl SlideEditor {
 ;
         let data_settings=v_flex().gap_2()
             .child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("_xlsx.data-table")))
-            .child(Checkbox::new("chart-data-table-shown").label(crate::shell::i18n::text("_xlsx.show-data-table")).checked(has_data_table).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_data_table_shown(*on, cx))))
+            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-data-table-shown").label(crate::shell::i18n::text("_xlsx.show-data-table")).checked(has_data_table).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_data_table_shown(*on, cx)))]))
             .when(has_data_table, |b| {
-                b.child(Checkbox::new("chart-data-table-keys").label(crate::shell::i18n::text("_xlsx.show-legend-keys")).checked(dt_keys).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_data_table_show_keys(*on, cx))))
-                    .child(Checkbox::new("chart-data-table-horz").label(crate::shell::i18n::text("_xlsx.horizontal-border")).checked(dt_horz).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_data_table_show_horz_border(*on, cx))))
-                    .child(Checkbox::new("chart-data-table-vert").label(crate::shell::i18n::text("_xlsx.vertical-border")).checked(dt_vert).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_data_table_show_vert_border(*on, cx))))
-                    .child(Checkbox::new("chart-data-table-outline").label(crate::shell::i18n::text("_xlsx.outside-borders")).checked(dt_outline).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_data_table_show_outline(*on, cx))))
+                b.child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-data-table-keys").label(crate::shell::i18n::text("_xlsx.show-legend-keys")).checked(dt_keys).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_data_table_show_keys(*on, cx)))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-data-table-horz").label(crate::shell::i18n::text("_xlsx.horizontal-border")).checked(dt_horz).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_data_table_show_horz_border(*on, cx)))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-data-table-vert").label(crate::shell::i18n::text("_xlsx.vertical-border")).checked(dt_vert).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_data_table_show_vert_border(*on, cx)))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-data-table-outline").label(crate::shell::i18n::text("_xlsx.outside-borders")).checked(dt_outline).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_data_table_show_outline(*on, cx)))]))
             })
             .child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("_xlsx.hidden-and-empty-cells")))
             .child(blank_buttons.label(crate::shell::i18n::text("_xlsx.show-empty-cells-as")))
-            .child(Checkbox::new("chart-show-hidden").label(crate::shell::i18n::text("_xlsx.show-data-in-hidden-rows-and-columns")).checked(show_hidden).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_plot_vis_only(!*on, cx))))
+            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-show-hidden").label(crate::shell::i18n::text("_xlsx.show-data-in-hidden-rows-and-columns")).checked(show_hidden).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_plot_vis_only(!*on, cx)))]))
 ;
         let template_commands=v_flex().gap_2()
             .child(crate::shell::chrome::action_button("chart-move").w(px(command_width)).max_w_full().label(crate::shell::i18n::text("_xlsx.move-chart")).on_click(cx.listener(|e,_,w,cx|e.open_move_chart_panel(w,cx))))
@@ -2187,7 +2205,7 @@ impl SlideEditor {
             .child(div().child(crate::shell::i18n::text("_shell.chart-styles")))
             .child(self.chart_style_dropdown(cx))
             .child(crate::shell::chrome::dropdown_row(crate::shell::i18n::text("_xlsx.chart-colors"),self.chart_palette_dropdown(cx)))
-            .child(Checkbox::new("chart-title-shown").label(crate::shell::i18n::text("chart.ui.show-title")).checked(titled).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_title_shown(*on, cx))))
+            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-title-shown").label(crate::shell::i18n::text("chart.ui.show-title")).checked(titled).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_title_shown(*on, cx)))]))
             .child(div().pl(px(14.)).child(crate::shell::chrome::text_field(&p.title).full_width().disabled(!titled)))
             .child(places.label(crate::shell::i18n::text("_shell.legend")))
             .child(crate::shell::chrome::color_text_field_row(crate::shell::i18n::text("_shell.background"),crate::shell::chrome::panel_color_field("chart-background",&p.background,cx)))
@@ -2196,42 +2214,42 @@ impl SlideEditor {
             .child(self.chart_axis_tabs(cx))
             .when(cat_axis.is_some() && p.axis_tab == 0, |b| {
                 b.child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text(if cat_axis.is_some_and(|i|chart.axes[i].kind==AxisKind::Value){"chart.ui.horizontal-value-axis"}else if cat_axis.is_some_and(|i|matches!(chart.axes[i].side,Side::Left|Side::Right)){"chart.ui.vertical-categories"}else{"_xlsx.horizontal-category-axis"})))
-                    .child(Checkbox::new("chart-cat-title-shown").label(crate::shell::i18n::text("_xlsx.show-axis-title")).checked(cat_titled).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_cat_axis_title_shown(*on, cx))))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-cat-title-shown").label(crate::shell::i18n::text("_xlsx.show-axis-title")).checked(cat_titled).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_cat_axis_title_shown(*on, cx)))]))
                     .child(crate::shell::chrome::text_field(&p.cat_title).full_width())
                     .when(cat_axis.is_some_and(|i|chart.axes[i].kind==AxisKind::Category),|b|b.child(div().text_color(crate::shell::palette::rgb(0x5f6368)).child(crate::shell::i18n::text("_xlsx.axis-type"))).child(axis_type_buttons))
-                    .when(cat_axis.is_some_and(|i|chart.axes[i].kind==AxisKind::Value),|b|b.child(field(&crate::shell::i18n::text("xlsx.chart-axis-min"),chart_spin(&p.domain_min,"chart-domain-min",crate::shell::chrome::SpinnerSpec::new(1.),cx))).child(field(&crate::shell::i18n::text("xlsx.chart-axis-max"),chart_spin(&p.domain_max,"chart-domain-max",crate::shell::chrome::SpinnerSpec::new(1.),cx))).child(field(&crate::shell::i18n::text("_xlsx.major-unit"),chart_spin(&p.domain_unit,"chart-domain-unit",crate::shell::chrome::SpinnerSpec::new(1.).min(0.),cx))))
-                    .child(Checkbox::new("chart-cat-gridlines").label(crate::shell::i18n::text("_xlsx.gridlines")).checked(cat_gridlines).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_cat_gridlines(*on, cx))))
-                    .child(Checkbox::new("chart-cat-reversed").label(crate::shell::i18n::text("_xlsx.categories-in-reverse-order")).checked(cat_reversed).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_cat_axis_reversed(*on, cx))))
+                    .when(cat_axis.is_some_and(|i|chart.axes[i].kind==AxisKind::Value),|b|b.child(field(&crate::shell::i18n::text("xlsx.chart-axis-min"),chart_spin(&p.domain_min,"chart-domain-min",crate::shell::chrome::SpinnerSpec::new(1., 6),cx))).child(field(&crate::shell::i18n::text("xlsx.chart-axis-max"),chart_spin(&p.domain_max,"chart-domain-max",crate::shell::chrome::SpinnerSpec::new(1., 6),cx))).child(field(&crate::shell::i18n::text("_xlsx.major-unit"),chart_spin(&p.domain_unit,"chart-domain-unit",crate::shell::chrome::SpinnerSpec::new(1., 6).min(0.),cx))))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-cat-gridlines").label(crate::shell::i18n::text("_xlsx.gridlines")).checked(cat_gridlines).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_cat_gridlines(*on, cx)))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-cat-reversed").label(crate::shell::i18n::text("_xlsx.categories-in-reverse-order")).checked(cat_reversed).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_cat_axis_reversed(*on, cx)))]))
             })
             .when(val_axis.is_some() && p.axis_tab == 1, |b| {
                 b.child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text(super::chart_series::value_axis_label(chart,false))))
-                    .child(Checkbox::new("chart-val-title-shown").label(crate::shell::i18n::text("_xlsx.show-axis-title")).checked(val_titled).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_val_axis_title_shown(*on, cx))))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-val-title-shown").label(crate::shell::i18n::text("_xlsx.show-axis-title")).checked(val_titled).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_val_axis_title_shown(*on, cx)))]))
                     .child(crate::shell::chrome::text_field(&p.val_title).full_width())
                     .child(field(&crate::shell::i18n::text("xlsx.chart-axis-min"), crate::shell::chrome::text_field(&p.min).full_width()))
                     .child(field(&crate::shell::i18n::text("xlsx.chart-axis-max"), crate::shell::chrome::text_field(&p.max).full_width()))
                     .child(field(&crate::shell::i18n::text("_xlsx.major-unit"), crate::shell::chrome::text_field(&p.unit).full_width()))
                     .child(disp_unit_buttons.label(crate::shell::i18n::text("_xlsx.display-units")))
-                    .child(Checkbox::new("chart-gridlines").label(crate::shell::i18n::text("_xlsx.gridlines")).checked(gridlines).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_gridlines(*on, cx))))
-                    .child(Checkbox::new("chart-val-minor-gridlines").label(crate::shell::i18n::text("_xlsx.minor-gridlines")).checked(val_minor_gridlines).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_val_minor_gridlines(*on, cx))))
-                    .child(Checkbox::new("chart-val-reversed").label(crate::shell::i18n::text("_xlsx.categories-in-reverse-order")).checked(val_reversed).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_val_axis_reversed(*on, cx))))
-                    .child(Checkbox::new("chart-val-log-scale").label(crate::shell::i18n::text("_xlsx.logarithmic-scale")).checked(val_log_scale).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_val_axis_log_scale(on.then_some(Number(10.0)), cx))))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-gridlines").label(crate::shell::i18n::text("_xlsx.gridlines")).checked(gridlines).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_gridlines(*on, cx)))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-val-minor-gridlines").label(crate::shell::i18n::text("_xlsx.minor-gridlines")).checked(val_minor_gridlines).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_val_minor_gridlines(*on, cx)))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-val-reversed").label(crate::shell::i18n::text("_xlsx.categories-in-reverse-order")).checked(val_reversed).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_val_axis_reversed(*on, cx)))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-val-log-scale").label(crate::shell::i18n::text("_xlsx.logarithmic-scale")).checked(val_log_scale).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_val_axis_log_scale(on.then_some(Number(10.0)), cx)))]))
             })
             .when(sec_val_axis.is_some() && p.axis_tab == 2, |b| {
                 b.child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text(super::chart_series::value_axis_label(chart,true))))
-                    .child(Checkbox::new("chart-sec-val-title-shown").label(crate::shell::i18n::text("_xlsx.show-axis-title")).checked(sec_val_titled).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_sec_val_axis_title_shown(*on, cx))))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-sec-val-title-shown").label(crate::shell::i18n::text("_xlsx.show-axis-title")).checked(sec_val_titled).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_sec_val_axis_title_shown(*on, cx)))]))
                     .child(crate::shell::chrome::text_field(&p.sec_val_title).full_width())
                     .child(sec_disp_unit_buttons.label(crate::shell::i18n::text("_xlsx.display-units")))
-                    .child(Checkbox::new("chart-sec-gridlines").label(crate::shell::i18n::text("_xlsx.gridlines")).checked(sec_val_gridlines).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_sec_val_axis_gridlines(*on, cx))))
-                    .child(Checkbox::new("chart-sec-val-minor-gridlines").label(crate::shell::i18n::text("_xlsx.minor-gridlines")).checked(sec_val_minor_gridlines).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_sec_val_axis_minor_gridlines(*on, cx))))
-                    .child(Checkbox::new("chart-sec-val-reversed").label(crate::shell::i18n::text("_xlsx.categories-in-reverse-order")).checked(sec_val_reversed).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_sec_val_axis_reversed(*on, cx))))
-                    .child(Checkbox::new("chart-sec-val-log-scale").label(crate::shell::i18n::text("_xlsx.logarithmic-scale")).checked(sec_val_log_scale).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_sec_val_axis_log_scale(on.then_some(Number(10.0)), cx))))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-sec-gridlines").label(crate::shell::i18n::text("_xlsx.gridlines")).checked(sec_val_gridlines).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_sec_val_axis_gridlines(*on, cx)))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-sec-val-minor-gridlines").label(crate::shell::i18n::text("_xlsx.minor-gridlines")).checked(sec_val_minor_gridlines).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_sec_val_axis_minor_gridlines(*on, cx)))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-sec-val-reversed").label(crate::shell::i18n::text("_xlsx.categories-in-reverse-order")).checked(sec_val_reversed).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_sec_val_axis_reversed(*on, cx)))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-sec-val-log-scale").label(crate::shell::i18n::text("_xlsx.logarithmic-scale")).checked(sec_val_log_scale).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_sec_val_axis_log_scale(on.then_some(Number(10.0)), cx)))]))
             })
             .when(ser_axis.is_some() && p.axis_tab == 3, |b| {
                 b.child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text("_xlsx.series-axis")))
-                    .child(Checkbox::new("chart-ser-title-shown").label(crate::shell::i18n::text("_xlsx.show-axis-title")).checked(ser_titled).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_ser_axis_title_shown(*on, cx))))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-ser-title-shown").label(crate::shell::i18n::text("_xlsx.show-axis-title")).checked(ser_titled).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_ser_axis_title_shown(*on, cx)))]))
                     .child(crate::shell::chrome::text_field(&p.ser_title).full_width())
-                    .child(Checkbox::new("chart-ser-gridlines").label(crate::shell::i18n::text("_xlsx.gridlines")).checked(ser_gridlines).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_ser_axis_gridlines(*on, cx))))
-                    .child(Checkbox::new("chart-ser-reversed").label(crate::shell::i18n::text("_xlsx.categories-in-reverse-order")).checked(ser_reversed).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_ser_axis_reversed(*on, cx))))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-ser-gridlines").label(crate::shell::i18n::text("_xlsx.gridlines")).checked(ser_gridlines).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_ser_axis_gridlines(*on, cx)))]))
+                    .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("chart-ser-reversed").label(crate::shell::i18n::text("_xlsx.categories-in-reverse-order")).checked(ser_reversed).on_click(cx.listener(|this, on: &bool, _, cx| this.set_sheet_chart_ser_axis_reversed(*on, cx)))]))
             })
             )
             .when(p.tab == 2, |b| b
@@ -2255,6 +2273,6 @@ fn is_pareto(raw: &str) -> bool {
 
 /// A number field of the chart panel with ▲▼. The panel applies its fields with its buttons (適用), not on Enter, so a
 /// step only changes the field.
-fn chart_spin(input: &Entity<InputState>, id: &'static str, spec: crate::shell::chrome::SpinnerSpec, cx: &Context<SlideEditor>) -> crate::shell::chrome::TextField {
+fn chart_spin(input: &Entity<InputState>, id: &'static str, spec: crate::shell::chrome::SpinnerSpec, cx: &Context<BaseEditor>) -> crate::shell::chrome::TextField {
     crate::shell::chrome::text_field(input).full_width().spinner(id, spec, cx, |e, _, _, cx| e.apply_sheet_chart_panel(cx))
 }

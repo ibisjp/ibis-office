@@ -10,7 +10,7 @@
 use gpui_kit::*;
 use crate::format::with_format;
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::palette::rgb;
 
 /// The bars the screens can show.
@@ -114,7 +114,7 @@ impl InfoBarKind {
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// XLSX: the workbook is marked as final (`_MarkAsFinal` in docProps/custom.xml, Excel's 最終版にする).
     pub fn is_xlsx_mark_as_final(&self) -> bool {
         use ibis_doc_model::CustomPropertyValue;
@@ -134,7 +134,7 @@ impl SlideEditor {
 
     /// The one place that decides which information bar the open file's screen shows (None for none).
     pub fn infobar_kind(&self) -> Option<InfoBarKind> {
-        self.base_infobar_kind().or_else(|| self.cmyk_notice.map(|n| match n {
+        self.infobar_forced.or_else(|| self.base_infobar_kind()).or_else(|| self.cmyk_notice.map(|n| match n {
             crate::cmyk_profile::CmykNotice::Hint => InfoBarKind::CmykProfileHint,
             crate::cmyk_profile::CmykNotice::Missing => InfoBarKind::CmykProfileMissing,
         }))
@@ -197,20 +197,27 @@ impl SlideEditor {
                 .py(px(6.))
                 .flex()
                 .flex_row()
+                // The words and the buttons are in the room the window has: what does not fit goes on to the next line (the buttons under the words, the message under the title), as long as it takes,
+                // rather than the words running behind the buttons or past the window's edge (a long language, a narrow window).
+                .flex_wrap()
                 .items_center()
                 .justify_between()
-                .gap_3()
+                .gap_x_3()
+                .gap_y_1()
                 .child(
                     div()
                         .flex()
                         .flex_row()
+                        .flex_wrap()
                         .items_center()
-                        .gap_2()
+                        .gap_x_2()
                         .min_w_0()
-                        .child(div().text_size(px(12.)).font_weight(FontWeight::BOLD).text_color(rgb(0x323130)).child(title))
-                        .child(div().text_size(px(12.)).text_color(rgb(0x605e5c)).child(message)),
+                        .max_w_full()
+                        .flex_1()
+                        .child(div().flex_none().text_size(px(12.)).font_weight(FontWeight::BOLD).text_color(rgb(0x323130)).child(title))
+                        .child(div().min_w_0().max_w_full().text_size(px(12.)).text_color(rgb(0x605e5c)).child(message)),
                 )
-                .child(div().flex().flex_row().items_center().gap_2().flex_none().children(buttons.into_iter().map(|(id, key, action)| {
+                .child(div().flex().flex_row().flex_wrap().items_center().gap_2().flex_none().max_w_full().children(buttons.into_iter().map(|(id, key, action)| {
                     div()
                         .id(id)
                         .relative()
@@ -227,9 +234,9 @@ impl SlideEditor {
                         .child(crate::i18n::text(key))
                         // (Where the button is drawn, for the scenarios' clicks.)
                         .child(canvas(|_, _, _| (), move |bounds, _, _, _| {
-                            #[cfg(not(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows))))]
+                            #[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
                             let _ = bounds;
-                            #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+                            #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                             crate::scenario::button_probe::record_bounds(id, bounds);
                         }).absolute().inset_0())
                         .on_click(cx.listener(move |this, _, window, cx| this.run_infobar_button(kind, action, window, cx)))
@@ -254,7 +261,10 @@ impl SlideEditor {
         match kind {
             InfoBarKind::ModifyPassword => self.ask_modify_password_to_unlock(window, cx),
             // The model is already the current format; saving it under a new name (.xlsx / .pptx) makes it so.
-            InfoBarKind::LegacyFormat => self.save_as_then(window, cx, |_, _, _| {}),
+            InfoBarKind::LegacyFormat => self.save_as_then(window, cx, |this, _, cx| {
+                this.opened_from_legacy = false;
+                cx.notify();
+            }),
             // 名前を付けて保存 of the host's read-only bar: the file window, to save a copy of its own.
             InfoBarKind::HostReadOnly => self.open_host_file_dialog(crate::host_file_dialog::Mode::SaveAs, None, window, cx),
             InfoBarKind::HostNotice => {}

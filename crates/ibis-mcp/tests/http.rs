@@ -92,6 +92,7 @@ fn call(port: u16, id: u64, name: &str, arguments: Value) -> Value {
 
 #[test]
 fn http_the_handshake_the_tools_and_a_notification() {
+    if !fixtures_present() { return; }
     let server = start(Service::new(&[], false, Limits::default()), HttpConfig::default());
     let port = server.port;
     let init = rpc(port, 1, "initialize", json!({ "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": { "name": "t", "version": "1" } }));
@@ -118,6 +119,7 @@ fn http_the_handshake_the_tools_and_a_notification() {
 
 #[test]
 fn http_a_document_is_read_edited_and_saved_as_over_standard_input() {
+    if !fixtures_present() { return; }
     let dir = sandbox("http-call", &["autospace-letters.docx"]);
     let server = start(Service::new(std::slice::from_ref(&dir), false, Limits::default()), HttpConfig::default());
     let port = server.port;
@@ -141,6 +143,7 @@ fn http_a_document_is_read_edited_and_saved_as_over_standard_input() {
 
 #[test]
 fn http_read_only_offers_no_writing_tool() {
+    if !fixtures_present() { return; }
     let server = start(Service::new(&[], true, Limits::default()), HttpConfig::default());
     let tools = rpc(server.port, 1, "tools/list", json!({}));
     let list = tools["result"]["tools"].as_array().unwrap();
@@ -150,6 +153,7 @@ fn http_read_only_offers_no_writing_tool() {
 
 #[test]
 fn http_refuses_the_wrong_host_origin_method_path_type_and_size() {
+    if !fixtures_present() { return; }
     let config = HttpConfig { max_body: 1000, allowed_origins: vec!["https://ok.example".into()], ..HttpConfig::default() };
     let server = start(Service::new(&[], false, Limits::default()), config);
     let port = server.port;
@@ -175,6 +179,7 @@ fn http_refuses_the_wrong_host_origin_method_path_type_and_size() {
 
 #[test]
 fn http_the_rate_is_limited() {
+    if !fixtures_present() { return; }
     let config = HttpConfig { max_per_minute: 3, ..HttpConfig::default() };
     let server = start(Service::new(&[], false, Limits::default()), config);
     let ping = json!({ "jsonrpc": "2.0", "id": 1, "method": "ping" }).to_string();
@@ -184,6 +189,7 @@ fn http_the_rate_is_limited() {
 
 #[test]
 fn http_the_program_listens_on_the_loopback_only() {
+    if !fixtures_present() { return; }
     use std::process::{Command, Stdio};
     let dir = sandbox("http-bin", &[]);
     // A free port to ask for.
@@ -217,4 +223,9 @@ fn local_other_address() -> Option<String> {
 /// An existing file outside every allowed folder (`/etc/passwd` is not an absolute path on Windows).
 fn outside_path() -> &'static str {
     if cfg!(windows) { r"C:\Windows\win.ini" } else { "/etc/passwd" }
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

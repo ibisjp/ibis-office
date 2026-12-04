@@ -13,6 +13,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::menus_20261114_docx_shape_grid_is_four_columns", docx_shape_columns),
         ("shell::menus_20261114_xlsx_shape_grid_is_four_columns_and_inserts", xlsx_shapes),
         ("shell::menus_20261114_pptx_shape_grid_is_four_columns_and_arms", pptx_shapes),
+        ("shell::ios_insert_shape_a_finger_tap_chooses_the_tile_it_is_on", finger_tap_chooses_the_tile),
+        ("shell::ios_insert_shape_the_tile_lit_while_a_finger_is_down_is_the_tile_pressed", lit_tile_is_the_pressed_tile),
         ("shell::menus_20261114_docx_chart_grid_is_three_columns", docx_chart_columns),
         ("shell::menus_20261114_xlsx_chart_grid_is_three_columns_and_inserts", xlsx_charts),
         ("shell::menus_20261114_pptx_chart_grid_is_three_columns_and_inserts", pptx_charts),
@@ -180,4 +182,53 @@ fn pptx_charts() {
     s.settle();
     s.screenshot("chart-inserted");
     assert_eq!(charts_in(&mut s), before + 1, "a chart was put on the slide");
+}
+
+/// H2 (written, not run yet): a finger does not hover, so a tap on a tile of the 挿入 > 図形 grid must choose the tile it is on, not the first tile of its row (iOS: the rectangle, the third of the second row, put the curved connector, the first
+/// of that row). The tap here is a press and a release with no pointer move before them; the shape put by the next drag is what the tapped tile says (a closed shape, not a line or a connector), on the sheet and on the slide.
+fn finger_tap_chooses_the_tile() {
+    use ibis_doc_model::ShapeKind;
+    for (name, path) in [("xlsx", XLSX), ("pptx", PPTX)] {
+        let _probe = buttons::Probe::new();
+        let mut s = Scenario::open(path);
+        s.size(1200., 900.);
+        open_submenu(&mut s, "insert.shape", "shape-submenu");
+        let before = s.with(|e, _| e.slide().shapes.len());
+        s.tap(center("menu-item-shape.rect"));
+        s.settle();
+        s.drag((500., 400.), (640., 480.));
+        s.settle();
+        let (count, closed) = s.with(|e, _| {
+            let shapes = &e.slide().shapes;
+            (shapes.len(), shapes.last().is_some_and(|shape| matches!(&shape.kind, ShapeKind::Auto(a) if !crate::shell::shape_items::is_connector_geometry(&a.geometry))))
+        });
+        assert_eq!(count, before + 1, "{name}: a shape was put");
+        assert!(closed, "{name}: the tapped rectangle was put (not the first tile of its row, a connector)");
+    }
+}
+
+/// The tile that is lit while a finger is down on a tile of the grid is that tile, not the first of its row: the highlight and the choice are read from one value (the row's `active`), which a press sets and the row is drawn again from.
+/// The screenshot is read at the left edge of three tiles (the pressed rectangle, the first tile of its row, a rounded rectangle that is next to it): the pressed one has the highlight's colour, the other two have the menu's.
+fn lit_tile_is_the_pressed_tile() {
+    for (name, path, hover_first) in [("xlsx touch", XLSX, false), ("pptx touch", PPTX, false), ("xlsx mouse", XLSX, true), ("pptx mouse", PPTX, true)] {
+        let _probe = buttons::Probe::new();
+        let mut s = Scenario::open(path);
+        s.size(1200., 900.);
+        open_submenu(&mut s, "insert.shape", "shape-submenu");
+        let (rect, next) = (center("menu-item-shape.rect"), center("menu-item-shape.roundRect"));
+        let pitch = next.0 - rect.0;
+        assert!(pitch > 20., "{name}: the rounded rectangle is the next tile of the row ({pitch})");
+        if hover_first {
+            s.hover(rect);
+        }
+        let position = gpui_kit::point(gpui_kit::px(rect.0), gpui_kit::px(rect.1));
+        s.dispatch(vec![gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position, click_count: 1, ..Default::default() })]);
+        s.settle();
+        let shot = image::open(s.screenshot("finger-down")).expect("the screenshot").to_rgba8();
+        let k = shot.width() as f32 / 1200.0;
+        let edge = |x: f32, y: f32| *shot.get_pixel(((x - pitch / 2. + 2.) * k) as u32, (y * k) as u32);
+        let (pressed, first, beside) = (edge(rect.0, rect.1), edge(rect.0 - 2. * pitch, rect.1), edge(next.0, next.1));
+        assert_ne!(pressed, beside, "{name}: the tile pressed is lit");
+        assert_eq!(first, beside, "{name}: the first tile of the row is not lit while another is pressed");
+    }
 }

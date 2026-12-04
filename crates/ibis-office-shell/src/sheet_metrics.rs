@@ -74,6 +74,17 @@ pub fn row_header_width(sheet: &ibis_doc_model::Sheet) -> f32 {
     row_number_width(sheet) + outline_width(sheet)
 }
 
+/// The room the row headers take at the left of the cells, and at their right: they are at the left, and at the right of a sheet that runs right to left (K0129 T51;
+/// `ibis_office_base::text_direction` says which side).
+pub fn row_header_room(sheet: &ibis_doc_model::Sheet) -> (f32, f32) {
+    use ibis_office_base::text_direction::{Direction, Side};
+    let width = if sheet.headings { row_header_width(sheet) } else { 0.0 };
+    match Direction::from_right_to_left(sheet.right_to_left).side(Side::Left) {
+        Side::Left => (width, 0.0),
+        Side::Right => (0.0, width),
+    }
+}
+
 /// Width of the row headers dynamically sized based on sheet row count digits (Excel specification), without the outline.
 pub fn row_number_width(sheet: &ibis_doc_model::Sheet) -> f32 {
     // The rows with a size of their own, or with a cell (the cells are in row order: the last one is the lowest). Not

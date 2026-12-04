@@ -12,7 +12,7 @@ pub(crate) struct PanelMeasurements {
 fn measure(
     slot: u8,
     state: Rc<std::cell::Cell<PanelMeasurements>>,
-    editor: WeakEntity<SlideEditor>,
+    editor: WeakEntity<BaseEditor>,
 ) -> impl IntoElement {
     canvas(
         |_, _, _| (),
@@ -47,7 +47,7 @@ pub(crate) fn panel_contents(
     footer: Option<crate::chrome::ActionBar>,
     scroll: ScrollHandle,
     state: Rc<std::cell::Cell<PanelMeasurements>>,
-    editor: WeakEntity<SlideEditor>,
+    editor: WeakEntity<BaseEditor>,
     fill: bool,
 ) -> Div {
     if fill {
@@ -73,10 +73,12 @@ pub(crate) fn panel_contents(
             let inner = div()
                 .id("sidebar-body")
                 .w_full()
+                // The panel's scroll handle is on its body whether it scrolls now or not (K0148 item 15): what brings a field into view finds the view.
+                .track_scroll(&scroll)
                 .when(sticky, |d| {
-                    d.h_full().overflow_y_scroll().no_bounce().track_scroll(&scroll)
+                    d.h_full().overflow_y_scroll().no_bounce()
                 })
-                .child(body);
+                .child(crate::text_field_registry::scroll_scope(scroll.clone(), body));
             // A scrolling panel stretches past an end and springs back, as `UIScrollView` does (K0065, `gpui-base`'s `ScrollBounce`).
             if sticky { gpui_kit::base::ScrollBounce::new("sidebar-bounce", &scroll, inner).enabled(true).touch_only().into_any_element() } else { inner.into_any_element() }
         })

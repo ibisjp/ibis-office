@@ -16,7 +16,30 @@ use gpui_kit::*;
 use wasm_bindgen::prelude::*;
 
 #[cfg(target_arch = "wasm32")]
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
+
+/// The embedding page is told that a document it handed over could not be opened (`ibisoffice:open-failed`, #321): the name of the document and the reason. Once
+/// per failure. In the tests the notice is kept (`last_open_failure`).
+pub fn notify_open_failed(name: &str, error: &str) {
+    #[cfg(target_arch = "wasm32")]
+    open_failed_js(name, error);
+    #[cfg(test)]
+    OPEN_FAILURES.with(|f| f.borrow_mut().push((name.to_string(), error.to_string())));
+    // (Neither in the browser nor in the tests: nobody to tell.)
+    #[cfg(not(any(target_arch = "wasm32", test)))]
+    let _ = (name, error);
+}
+
+#[cfg(test)]
+thread_local! {
+    static OPEN_FAILURES: std::cell::RefCell<Vec<(String, String)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The notices of failed opens made so far on this thread (tests), taken out.
+#[cfg(test)]
+pub fn take_open_failures() -> Vec<(String, String)> {
+    OPEN_FAILURES.with(|f| std::mem::take(&mut *f.borrow_mut()))
+}
 
 static CLOSE: AtomicBool = AtomicBool::new(false);
 static DOWNLOAD: AtomicBool = AtomicBool::new(false);
@@ -120,14 +143,13 @@ extern "C" {
     /// `"download"` with the file's name and bytes).
     #[wasm_bindgen(js_name = ibisOfficeEmbedAction)]
     fn embed_action_js(kind: &str, name: &str, bytes: Option<Vec<u8>>);
-    #[wasm_bindgen(js_name = ibisOfficeDownloadDocx)]
-    fn download_docx_js(name: &str, bytes: Vec<u8>);
-    #[wasm_bindgen(js_name = ibisOfficeDownloadHtml)]
-    fn download_html_js(name: &str, bytes: Vec<u8>);
+    /// Defined by `www/main.ts`: tells the embedding page that the document could not be opened (the name, the reason).
+    #[wasm_bindgen(js_name = ibisOfficeOpenFailed)]
+    fn open_failed_js(name: &str, error: &str);
 }
 
 #[cfg(target_arch = "wasm32")]
-impl SlideEditor {
+impl BaseEditor {
     /// The close button: the embedding page is told to close the preview.
     pub(crate) fn embed_close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_edit(window, cx);
@@ -140,30 +162,36 @@ impl SlideEditor {
     }
 
     /// Download only the content currently recognized from the read-only JTD.
-    pub(crate) fn export_jtd_docx(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn export_jtd_docx(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.is_jtd_read_only() || self.jtd_gallery { return; }
         match ibis_jtd::export_docx(self.presentation()) {
             Ok(bytes) => {
                 let name = self.file_name.as_deref().unwrap_or("document.jtd");
                 let stem = name.rsplit_once('.').map_or(name, |(stem, _)| stem);
-                download_docx_js(&format!("{stem}.docx"), bytes);
-                self.set_status(crate::i18n::text("file.docx-done").to_string(), cx);
+                // Like every export: the host's file window (`saveFileAs`) or the download, as `features.exportDestination` says (K0130, ibisWorks F-002); the status says it when the file is written.
+                let done = crate::i18n::text("file.docx-done").to_string();
+                if !self.browser_export_noted(format!("{stem}.docx"), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", bytes, Some(done.clone()), window, cx) {
+                    self.set_status(done, cx);
+                }
             }
-            Err(err) => self.set_status(crate::i18n::format("file.save-failed", &[("error", &err.to_string())]), cx),
+            Err(err) => self.tell_save_failure(&err.to_string(), cx),
         }
     }
 
     /// Download the content currently recognized from the read-only JTD as HTML.
-    pub(crate) fn export_jtd_html(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn export_jtd_html(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.is_jtd_read_only() { return; }
         match ibis_jtd::export_html(self.presentation()) {
             Ok(bytes) => {
                 let name = self.file_name.as_deref().unwrap_or("document.jtd");
                 let stem = name.rsplit_once('.').map_or(name, |(stem, _)| stem);
-                download_html_js(&format!("{stem}.html"), bytes);
-                self.set_status(crate::i18n::text("file.html-done").to_string(), cx);
+                // Like every export (see `export_jtd_docx`).
+                let done = crate::i18n::text("file.html-done").to_string();
+                if !self.browser_export_noted(format!("{stem}.html"), "text/html;charset=utf-8", bytes, Some(done.clone()), window, cx) {
+                    self.set_status(done, cx);
+                }
             }
-            Err(err) => self.set_status(crate::i18n::format("file.save-failed", &[("error", &err.to_string())]), cx),
+            Err(err) => self.tell_save_failure(&err.to_string(), cx),
         }
     }
 
@@ -181,8 +209,7 @@ impl SlideEditor {
         match source.save(&self.presentation_for_save(), ibis_formats::SaveOptions::default()) {
             Ok(bytes) => embed_action_js("download", self.file_name.as_deref().unwrap_or(""), Some(bytes)),
             Err(err) => {
-                self.status = Some(crate::i18n::format("file.save-failed", &[("error", &err)]).into());
-                cx.notify();
+                self.tell_save_failure(&err, cx);
             }
         }
     }
@@ -191,6 +218,15 @@ impl SlideEditor {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// #321 T3: a notice carries the name and the reason, once for one failure.
+    #[test]
+    fn web_embed_t3_open_failure_is_reported_once_with_name_and_error() {
+        let _ = take_open_failures();
+        notify_open_failed("broken.xls", "not a workbook");
+        assert_eq!(take_open_failures(), vec![("broken.xls".to_string(), "not a workbook".to_string())]);
+        assert!(take_open_failures().is_empty());
+    }
 
     #[test]
     fn embed_view_mode_keeps_menu_bar_and_tool_bar_enabled_by_default() {

@@ -19,7 +19,7 @@ pub struct AppHooks {
     pub app_init: fn(&mut App),
     /// The drivers of every format, by kind (a new format adds one line, in the app's `format_drivers.rs`).
     pub drivers: &'static [(Kind, &'static dyn FormatDriver)],
-    /// The browser version's PDF (`SlideEditor::web_pdf`): the export of the desktop's `--export pdf`, made in the page from the file's
+    /// The browser version's PDF (`BaseEditor::web_pdf`): the export of the desktop's `--export pdf`, made in the page from the file's
     /// bytes, the slides and arguments of a `PdfJob`, the file's name and the arguments of its format (`FormatEditor::export_args`).
     #[cfg(target_family = "wasm")]
     pub web_pdf: fn(crate::format::PdfJob, String, Vec<&'static str>) -> crate::web_pdf::PdfFuture,

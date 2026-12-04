@@ -11,6 +11,7 @@ use crate::eval::{Area, Array, Ctx, Value, compare, to_bool, to_number};
 use crate::formula::{AreaRef, Corner, Expr, MAX_COLUMN, MAX_ROW, quote_sheet, write_reference};
 use crate::value::CellError;
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub(super) fn get(name: &str) -> Option<Func> {
     Some(match name {
         "ROW" => |c, a| row_column(c, a, true),
@@ -322,6 +323,7 @@ fn address(c: &mut Ctx, a: &[Expr]) -> Value {
     })
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn index(c: &mut Ctx, a: &[Expr]) -> Value {
     let given = |i: usize| a.get(i).is_some_and(|e| !matches!(e, Expr::Missing));
     let part = |c: &mut Ctx, i: usize| -> Value { if given(i) { c.eval_scalar_or_array(&a[i]) } else { Value::Number(0.0) } };
@@ -1368,6 +1370,9 @@ fn take_drop(c: &mut Ctx, a: &[Expr], take: bool) -> Value {
             (Some(v), None) => count_of(c, v).map(Some),
         }
     };
+    if out_rows.saturating_mul(out_columns) > super::MAX_ARRAY_CELLS {
+        return err(CellError::Value);
+    }
     let mut data = Vec::with_capacity(out_rows * out_columns);
     for i in 0..out_rows {
         for j in 0..out_columns {
@@ -1427,7 +1432,7 @@ fn expand_to(c: &mut Ctx, x: &Array, rows: &Value, columns: &Value, pad: &Value)
         (Ok(r), Ok(col)) => (r, col),
         (Err(e), _) | (_, Err(e)) => return err(e),
     };
-    let Some(len) = rows.checked_mul(columns).filter(|&len| len <= isize::MAX as usize / std::mem::size_of::<Value>()) else {
+    let Some(len) = rows.checked_mul(columns).filter(|&len| len <= super::MAX_ARRAY_CELLS) else {
         return err(CellError::Num);
     };
     let mut data = Vec::with_capacity(len);
@@ -1452,6 +1457,9 @@ fn stack(c: &mut Ctx, a: &[Expr], vertical: bool) -> Value {
     } else {
         (parts.iter().map(|p| p.rows).max().unwrap_or(0), parts.iter().map(|p| p.columns).sum())
     };
+    if rows.saturating_mul(columns) > super::MAX_ARRAY_CELLS {
+        return err(CellError::Value);
+    }
     let mut data = vec![err(CellError::NA); rows * columns];
     let mut offset = 0;
     for p in &parts {
@@ -1505,6 +1513,7 @@ fn to_line(c: &mut Ctx, a: &[Expr], column: bool) -> Value {
     if column { array_value(n, 1, values) } else { array_value(1, n, values) }
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn wrap(c: &mut Ctx, a: &[Expr], rows: bool) -> Value {
     let x = match arg_array(c, &a[0]) {
         Ok(t) => t,
@@ -1582,6 +1591,7 @@ fn choose_lines(c: &mut Ctx, a: &[Expr], rows: bool) -> Value {
 
 /// TRIMRANGE: a reference stays a reference (`FORMULATEXT(TRIMRANGE(A1:B5))`, and `a:.b`, `a.:b`, `a.:.b`
 /// which are it), trimmed to the cells inside; an array is trimmed as an array.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn trimrange(c: &mut Ctx, a: &[Expr]) -> Value {
     let first = c.eval(&a[0]);
     let area = match &first {
@@ -1690,6 +1700,7 @@ fn trimrange(c: &mut Ctx, a: &[Expr]) -> Value {
     array_value(rows, cols, data)
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn getpivotdata(c: &mut Ctx, args: &[Expr]) -> Value {
     if args.len() < 2 {
         return err(CellError::Value);

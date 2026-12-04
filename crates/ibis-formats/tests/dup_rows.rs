@@ -25,6 +25,7 @@ fn expect(pairs: &[(u32, &str)]) -> Vec<(u32, String)> {
 
 #[test]
 fn rows_of_one_number_are_one_row_as_excel_reads_them() {
+    if !fixtures_present() { return; }
     assert_eq!(row_two("dup-row-control.xlsx"), expect(&[(0, "only-A2"), (1, "only-B2")]));
     assert_eq!(row_two("dup-row-same-cells.xlsx"), expect(&[(0, "second-A2"), (1, "second-B2")]));
     assert_eq!(row_two("dup-row-other-cells.xlsx"), expect(&[(0, "first-A2"), (1, "first-B2"), (2, "second-C2"), (3, "second-D2")]));
@@ -37,6 +38,7 @@ fn rows_of_one_number_are_one_row_as_excel_reads_them() {
 /// rows after it keep their numbers.
 #[test]
 fn the_later_rows_attributes_are_the_rows() {
+    if !fixtures_present() { return; }
     let presentation = read("dup-row-height.xlsx");
     let sheet = ibis_doc_model::sheet_calc::sheet_of_slide(&presentation.slides[0]).unwrap();
     let height = |row: usize| sheet.rows[row] as f64 / 12_700.0;
@@ -48,6 +50,7 @@ fn the_later_rows_attributes_are_the_rows() {
 /// whose row 4 is written twice (the second has B4 and a new G4).
 #[test]
 fn a_saved_sheet_has_each_row_once() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{CellEdit, CellInput, Command, Document, SheetCommand};
     use ibis_formats::ibis_ooxml::package::{Package, SaveOptions as PackageSave};
     use ibis_formats::SaveOptions;
@@ -102,6 +105,7 @@ fn cell(r: &str, text: &str) -> String {
 /// tasks/doc/requests/2026-11-16-k0043-row-order-result.md): the earlier row wins, and the rows after it that go on up are kept.
 #[test]
 fn a_row_numbered_below_the_row_before_it_is_dropped_as_excel_repairs() {
+    if !fixtures_present() { return; }
     // Descending: r3, then r2 (dropped), then r4.
     let desc = format!(r#"<row r="1">{}</row><row r="3">{}</row><row r="2">{}</row><row r="4">{}</row>"#, cell("A1", "r1"), cell("A3", "r3-first"), cell("A2", "r2-first"), cell("A4", "r4"));
     assert_eq!(texts(&read_rows(&desc)), vec![(0, 0, "r1".into()), (2, 0, "r3-first".into()), (3, 0, "r4".into())]);
@@ -115,6 +119,7 @@ fn a_row_numbered_below_the_row_before_it_is_dropped_as_excel_repairs() {
 /// number is one row with it, the later one's cells winning.
 #[test]
 fn a_row_without_a_number_is_the_one_after_the_row_before_it() {
+    if !fixtures_present() { return; }
     let nor = format!(r#"<row r="1">{}</row><row>{}</row><row>{}</row><row r="5">{}</row><row>{}</row>"#, cell("A1", "r1"), cell("A2", "nor-after1"), cell("A3", "nor-after1-b"), cell("A5", "r5"), cell("A6", "nor-after5"));
     assert_eq!(texts(&read_rows(&nor)), vec![(0, 0, "r1".into()), (1, 0, "nor-after1".into()), (2, 0, "nor-after1-b".into()), (4, 0, "r5".into()), (5, 0, "nor-after5".into())]);
     let nor2 = format!(r#"<row r="2">{}</row><row>{}</row><row r="3">{}</row><row>{}</row>"#, cell("A2", "r2"), cell("A3", "nor"), cell("A3", "r3-explicit"), cell("A4", "nor-last"));
@@ -127,6 +132,7 @@ fn a_row_without_a_number_is_the_one_after_the_row_before_it() {
 /// a formula) are read, and saved again with the sheet's other rules (once).
 #[test]
 fn x14_data_validations_are_read_and_saved_once_issue_260() {
+    if !fixtures_present() { return; }
     use ibis_formats::ibis_ooxml::package::{Package, SaveOptions as PackageSave};
     use ibis_doc_model::{CellEdit, CellInput, Command, Document, SheetCommand};
     let original = std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/xlsx-sales.xlsx")).unwrap();
@@ -158,6 +164,7 @@ fn x14_data_validations_are_read_and_saved_once_issue_260() {
 /// A file that has `_xlnm.Print_Titles` before `_xlnm.Print_Area` in its `definedNames` keeps both (Windows ODF team's finding, 2026-11-20).
 #[test]
 fn print_titles_before_print_area_are_both_read() {
+    if !fixtures_present() { return; }
     use ibis_formats::ibis_ooxml::package::{Package, SaveOptions as PackageSave};
     let original = std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/xlsx-sales.xlsx")).unwrap();
     let mut package = Package::open(original).unwrap();
@@ -171,4 +178,9 @@ fn print_titles_before_print_area_are_both_read() {
     assert!(found.contains(&"_xlnm.Print_Titles") && found.contains(&"_xlnm.Print_Area"), "{found:?}");
     let sheet = ibis_doc_model::sheet_calc::sheet_of_slide(&p.slides[0]).unwrap();
     assert!(sheet.print_area.is_some(), "the print area is read");
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

@@ -174,6 +174,7 @@ pub(crate) fn csv_records(text: &str, delimiter: char, quoted: bool) -> Vec<Vec<
 /// A source as a table: a table of the workbook (its headings the column names, its columns typed from
 /// their values), a defined name's range, or a range of a sheet (the columns `Column1`, `Column2`…).
 pub fn read_source(p: &Presentation, source: &Source) -> Result<QTable, String> {
+    let Some(_depth) = crate::depth::Depth::enter() else { return Err("The sources of the query refer to each other too deeply".into()) }; // i18n-ok
     match source {
         Source::JsonArray { .. } => Err("Select the JSON source".into()),
         Source::Delimited { .. } => Err("Select the CSV or TSV source".into()),
@@ -182,6 +183,7 @@ pub fn read_source(p: &Presentation, source: &Source) -> Result<QTable, String> 
         Source::Avro { .. } => Err("Select the Avro source file".into()),
         Source::ArrowIpc { .. } => Err("Select the Arrow IPC source file".into()),
         Source::JsonLines { .. } => Err("Select the JSON Lines source file".into()),
+        Source::Sql { .. } => Err("Select the SQL source files".into()),
         Source::Parquet { .. } => Err("Select the Parquet source files".into()),
         Source::Blank => Ok(QTable {
             columns: vec![QColumn {

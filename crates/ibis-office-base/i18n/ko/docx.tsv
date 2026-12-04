@@ -1,0 +1,2417 @@
+# ibisOffice UI text (Korean): docx 담당. 키<TAB>문자(shell/i18n.rs).
+docx.cell.border.none	테두리 없음
+docx.cell.diagonal.down	선택한 셀의 대각선 테두리 ↘
+docx.cell.diagonal.up	선택한 셀의 대각선 테두리 ↗
+docx.cell.border-edge	선택한 셀의 바깥쪽 테두리 적용
+docx.cell.border.types	선택한 셀의 테두리
+docx.cell.border.width	선택한 셀의 선 두께
+docx.cell.border.color	선택한 셀의 선 색
+docx.paragraph.fill.none	없음
+docx.paragraph.border.none	없음
+docx.paragraph.border-edge	바깥쪽 테두리 적용
+docx.paragraph.fill	문단 음영
+docx.paragraph.border	테두리 스타일
+docx.paragraph.border-width	테두리 두께
+docx.paragraph.border-color	테두리 색
+docx.style.modify	스타일 수정…
+docx.font.custom	영어, 아시아어 및 복합 스크립트 글꼴…
+docx.font.cs	복합 스크립트 글꼴
+docx.color.custom	기타 색…
+docx.highlight-none	없음
+docx.paragraph.details	문단 세부 정보…
+docx.spacing.before-add	문단 앞에 간격 추가(12pt)
+docx.spacing.after-remove	문단 뒤 간격 제거
+docx.spacing.contextual	같은 스타일의 문단 사이에 간격 넣지 않기
+docx.fill.none	없음
+docx.cell.valign-top	위쪽 맞춤
+docx.cell.valign-center	세로 가운데 맞춤
+docx.cell.valign-bottom	아래쪽 맞춤
+docx.format-brush.apply	복사한 서식 적용
+docx.format-brush.lock	서식 복사 반복
+docx.format-brush.cancel	서식 복사 취소
+docx.picture.size	그림 크기…
+docx.picture.alt-text	대체 텍스트…
+docx.picture.alt-text.heading	대체 텍스트
+docx.picture.alt-text.hint	이 그림을 설명하는 대체 텍스트를 입력하십시오.
+docx.picture.alt-text.title	제목
+docx.picture.alt-text.desc	설명
+docx.picture.alt-text.apply	대체 텍스트 적용
+docx.picture.decorative	장식용으로 표시
+docx.picture.decorative.hint	장식용 그림은 순수하게 시각적인 요소이므로 화면 낭독기가 무시합니다.
+docx.picture.replace	그림 변경…
+docx.picture.ratio	가로 세로 비율 잠금
+docx.underline.none	없음
+docx.underline.auto	자동
+docx.underline.custom	기타 색…
+docx.text.strike	취소선
+docx.text.double-strike	이중 취소선
+docx.text.caps	모두 대문자
+docx.text.small-caps	작은 대문자
+docx.text.hidden	숨김
+docx.format.hidden	숨김
+docx.text.outline	윤곽선
+docx.text.shadow	그림자
+docx.text.emboss	양각
+docx.text.imprint	음각
+docx.text.baseline	기준선
+docx.text.border	글자 테두리
+docx.text.shading	글자 음영
+docx.text.case	대/소문자 바꾸기
+docx.text.case.sentence	문장의 첫 글자만 대문자
+docx.text.case.lower	소문자
+docx.text.case.upper	대문자
+docx.text.case.title	각 단어의 첫 글자를 대문자로
+docx.text.case.toggle	대/소문자 전환
+docx.text.case.half-width	반자
+docx.text.case.full-width	전자
+docx.text.case.katakana	가타카나
+docx.text.case.hiragana	히라가나
+docx.text.enclose.none	(없음)
+docx.paragraph.details#2	세부 정보…
+docx.table-of-contents.update-menu	목차 업데이트
+docx.table-of-contents.update-dialog	목차 업데이트…
+docx.table-of-contents.update-dialog.title	목차 업데이트
+docx.table-of-contents.update-dialog.prompt	Word에서 목차를 업데이트하고 있습니다. 다음 옵션 중 하나를 선택하십시오.
+docx.table-of-contents.update-page-numbers-only	페이지 번호만 업데이트
+docx.table-of-contents.update-entire-table	목차 전체 업데이트
+docx.table-of-contents.update-ok	확인
+docx.table-of-contents.update-cancel	취소
+docx.table-of-figures	그림 목차
+docx.table-of-figures.figure	그림 목차(그림)
+docx.table-of-figures.table	그림 목차(표)
+docx.table-of-figures.equation	그림 목차(수식)
+docx.cross-reference.none	캡션을 찾을 수 없음
+docx.caption.figure	캡션(그림)
+docx.caption.table	캡션(표)
+docx.caption.equation	캡션(수식)
+docx.caption.insert	캡션 삽입…
+docx.fields.insert	필드…
+docx.fields.edit	필드 편집…
+docx.fields.update	필드 업데이트
+docx.fields.unlink	필드 연결 끊기
+docx.fields.toggle	필드 코드 설정/해제
+docx.fields.toggle-all	모든 필드 코드 설정/해제
+docx.fields.lock	필드 잠금
+docx.fields.unlock	필드 잠금 해제
+docx.footnote	각주 삽입
+docx.endnote	미주
+docx.notes.to-endnotes	각주를 미주로 변환
+docx.notes.to-footnotes	미주를 각주로 변환
+docx.date.update	자동으로 업데이트
+docx.track.record	변경 내용 추적
+docx.compare	문서 비교…
+docx.compare.new-doc	새 문서로 비교…
+docx.compare.result-title	비교 결과
+docx.combine	문서 병합…
+docx.compare.format	비교: 서식 변경 확인
+docx.compare.case	비교: 대/소문자 변경 확인
+docx.compare.white-space	비교: 공백 변경 확인
+docx.compare.tables	비교: 표 확인
+docx.compare.headers	비교: 머리글 및 바닥글 확인
+docx.compare.footnotes	비교: 각주 및 미주 확인
+docx.compare.comments	비교: 메모 확인
+docx.compare.fields	비교: 필드 확인
+docx.track.lock	추적 잠금
+docx.track.display	검토용 표시
+docx.track.display.simple	간단한 표시
+docx.track.display.all	모든 표시
+docx.track.display.none	표시 없음
+docx.track.display.original	원본
+docx.track.show	변경 내용 표시(끄면 최종 문서 표시)
+docx.track.accept	선택한 변경 내용 수락
+docx.track.reject	선택한 변경 내용 거부
+docx.track.accept-shown	표시된 모든 변경 내용 수락
+docx.track.reject-shown	표시된 모든 변경 내용 거부
+docx.track.accept-all	모든 변경 내용 수락
+docx.track.reject-all	모든 변경 내용 거부
+docx.track.accept-all-stop	모든 변경 내용 수락 후 추적 중지
+docx.track.reject-all-stop	모든 변경 내용 거부 후 추적 중지
+docx.track.reviewers	특정 사용자
+docx.track.reviewers.all	모든 검토자
+docx.comments.show	메모 표시
+docx.section-next	구역 나누기(다음 페이지)
+docx.section-continuous	구역 나누기(연속)
+docx.section-odd	구역 나누기(홀수 페이지)
+docx.section-even	구역 나누기(짝수 페이지)
+docx.picture.file	파일에서…
+docx.cell.merge-right	오른쪽 셀과 병합
+docx.cell.split-grid	눈금 열 기준으로 셀 나누기
+docx.table.repeat-header	머리글 행 반복
+docx.table.cant-split	행이 페이지에 걸쳐 나뉘지 않도록 설정
+docx.table.size	열 너비 및 행 높이…
+docx.table.gridlines	표 눈금선 표시
+docx.heading-numbers	제목 번호 매기기(1 / 1.1 / 1.1.1)
+docx.page.direction.horizontal	가로
+docx.page.direction.vertical	세로
+docx.page.portrait	세로
+docx.page.landscape	가로
+docx.page.letter	Letter
+docx.page.margins-normal	여백: 보통
+docx.page.margins-narrow	여백: 좁게
+docx.page.margins-wide	여백: 넓게
+docx.page.color	페이지 색
+docx.page.color.none	색 없음
+docx.page.multiple-pages	여러 페이지
+docx.page.multiple-pages.normal	보통
+docx.page.multiple-pages.mirror-margins	대칭 여백
+docx.page.multiple-pages.book-fold	책 접기
+docx.page.multiple-pages.reverse-book-fold	책 접기(역순)
+docx.page.multiple-pages.two-on-one	용지 한 장당 2페이지
+docx.page.book-fold-sheets	소책자당 용지 수
+docx.page.book-fold-sheets.all	모두
+docx.help-panels.book-fold-sheets-hint	(0 또는 비워 두면 모두)
+docx.columns	단
+docx.columns.1	하나
+docx.columns.2	둘
+docx.columns.3	셋
+docx.columns.separator	단 사이 구분선
+docx.section.title-page	첫 페이지 다르게
+docx.section.even-odd	홀수/짝수 페이지 다르게
+docx.section.show-document-text	문서 텍스트 표시
+docx.section.restart	페이지 번호를 1부터 다시 시작
+docx.section.start-page	시작 페이지 번호
+docx.section.page-start-continue	이전 구역에서 계속
+docx.section.page-start-1	시작: 1
+docx.section.page-start-2	시작: 2
+docx.section.page-start-3	시작: 3
+docx.section.page-start-5	시작: 5
+docx.section.page-start-10	시작: 10
+docx.section.page-start-custom	페이지 설정에서 지정…
+docx.underline.types	밑줄 스타일
+docx.underline.colors	밑줄 색
+docx.text.scale_menu	글자 장평
+docx.text.spacing_menu	글자 간격
+docx.text.kern_menu	커닝
+docx.text.opentype	OpenType 기능
+docx.text.opentype.ligatures	합자
+docx.text.opentype.ligatures.none	없음
+docx.text.opentype.ligatures.standard	표준만
+docx.text.opentype.ligatures.standard-contextual	표준 및 문맥
+docx.text.opentype.ligatures.historical-discretional	역사적 및 임의
+docx.text.opentype.ligatures.all	모두
+docx.text.opentype.num-spacing	숫자 간격
+docx.text.opentype.num-spacing.default	기본
+docx.text.opentype.num-spacing.proportional	비례
+docx.text.opentype.num-spacing.tabular	고정폭
+docx.text.opentype.num-form	숫자 형식
+docx.text.opentype.num-form.default	기본
+docx.text.opentype.num-form.lining	라이닝
+docx.text.opentype.num-form.old-style	올드 스타일
+docx.text.opentype.cntxt-alts	문맥 대체 사용
+docx.table-of-contents.levels	목차에 표시할 수준
+docx.cross-reference	상호 참조
+docx.cross-reference.dialog	상호 참조…
+docx.cross-reference.title	상호 참조
+docx.cross-reference.type	참조 종류
+docx.cross-reference.type.heading	제목
+docx.cross-reference.type.bookmark	책갈피
+docx.cross-reference.type.footnote	각주
+docx.cross-reference.type.endnote	미주
+docx.cross-reference.type.caption	그림/표
+docx.cross-reference.kind	다음에 대한 참조 삽입
+docx.cross-reference.kind.text	텍스트
+docx.cross-reference.kind.page	페이지 번호
+docx.cross-reference.kind.paragraph	문단 번호
+docx.cross-reference.kind.note	주석 번호
+docx.cross-reference.kind.label_number	레이블 및 번호만
+docx.cross-reference.kind.entire_caption	캡션 전체
+docx.cross-reference.kind.caption_text	캡션 텍스트만
+docx.cross-reference.kind.relative	상대 위치
+docx.cross-reference.hyperlink	하이퍼링크로 삽입
+docx.cross-reference.insert	삽입
+docx.cross-reference.close	닫기
+docx.cross-reference.empty	(참조할 수 있는 항목이 없습니다)
+docx.cross-reference.inserted	상호 참조를 삽입했습니다.
+docx.date	날짜 및 시간
+docx.track	변경 내용 추적
+docx.table	표
+docx.list.start	시작 번호
+docx.list	번호 다시 시작
+docx.paragraph.pagination	줄 및 페이지 나누기
+docx.paragraph.suppress-auto-hyphens	하이픈 넣지 않기
+docx.paragraph.overflow-punct	행잉 구두점
+docx.paragraph.auto-space-de	아시아어와 영어 사이 간격 자동 조정
+docx.paragraph.auto-space-dn	아시아어와 숫자 사이 간격 자동 조정
+docx.paragraph.kinsoku	줄 머리·줄 끝 문자 제어에 아시아 규칙 사용
+docx.paragraph.word-wrap	영어 텍스트를 단어 중간에서 줄 바꿈
+docx.paragraph.bidi	오른쪽에서 왼쪽으로 텍스트 방향
+docx.paragraph.snap-to-grid	문자 눈금에 맞추기
+docx.page	페이지 설정
+docx.line-numbers	줄 번호
+docx.line-numbers.none	없음
+docx.line-numbers.continuous	연속
+docx.line-numbers.restart-page	페이지마다 다시 시작
+docx.line-numbers.restart-section	구역마다 다시 시작
+docx.context.font	글꼴…
+docx.context.paragraph	문단…
+docx.line-numbers.count-by	간격
+docx.line-numbers.every-1	매 줄
+docx.line-numbers.every-5	5줄마다
+docx.line-numbers.every-10	10줄마다
+docx.line-numbers.distance	텍스트와의 거리
+docx.line-numbers.distance-auto	자동
+docx.line-numbers.distance-5	5mm
+docx.line-numbers.distance-10	10mm
+docx.section	구역
+docx.print-layout	인쇄 레이아웃
+docx.view.read-mode	읽기 모드
+docx.view.web-layout	웹 레이아웃
+docx.view.outline	개요
+docx.view.draft	초안
+docx.view.focus	집중
+docx.ruler	눈금자
+docx.vertical-ruler	세로 눈금자
+docx.ruler-unit	눈금자 단위
+docx.ruler-unit.cm	센티미터(cm)
+docx.ruler-unit.mm	밀리미터(mm)
+docx.ruler-unit.inch	인치(in)
+docx.ruler-unit.point	포인트(pt)
+docx.ruler-unit.pica	파이카(pica)
+docx.gridlines	눈금선
+docx.formatting-marks	서식 기호 표시
+docx.white-space	페이지 사이 여백
+docx.page-movement	페이지 이동
+docx.page-movement.vertical	세로
+docx.page-movement.side-to-side	좌우
+docx.view.marks-options	서식 기호 옵션
+docx.view.marks.spaces	공백
+docx.view.marks.tabs	탭 문자
+docx.view.marks.paragraph	문단 기호
+docx.view.marks.line-breaks	줄 바꿈
+docx.view.marks.hidden	숨겨진 텍스트
+docx.page-break	페이지 나누기
+docx.column-break	단 나누기
+docx.header-footer	머리글 및 바닥글
+docx.page-number	페이지 번호
+docx.page-number.position	페이지 번호 위치
+docx.page-number.bottom	페이지 아래쪽(바닥글)
+docx.page-number.bottom-left	왼쪽
+docx.page-number.bottom-center	가운데
+docx.page-number.bottom-right	오른쪽
+docx.page-number.top	페이지 위쪽(머리글)
+docx.page-number.top-left	왼쪽
+docx.page-number.top-center	가운데
+docx.page-number.top-right	오른쪽
+docx.page-number.current	현재 위치
+docx.table-of-contents	목차
+docx.cell-borders.all-borders	모든 테두리
+docx.color-panel.check-6-digit-rgb-value	6자리 RGB 값(예: 2A7FC1)과 텍스트 선택을 확인하십시오.
+docx.color-panel.rgb-6-digit-hex	RGB(6자리 16진수)
+docx.editing.replacing-deleting-across-multiple	변경 내용 추적 중에는 여러 문단에 걸친 바꾸기 또는 삭제를 지원하지 않습니다. 문단을 하나씩 편집하십시오.
+docx.editing.select-changes-accept-reject	같은 본문, 머리글 또는 각주 안에서 수락하거나 거부할 변경 내용을 선택하십시오.
+docx.find.replacing-across-multiple	변경 내용 추적 중에는 여러 문단에 걸친 바꾸기를 지원하지 않습니다.
+docx.find.search-results-have-changed-check	검색 결과가 바뀌었습니다. 바꿀 항목을 확인하십시오.
+docx.find.not-found	찾을 수 없음
+docx.find.find-whole-words-only	온전한 단어만 찾기
+docx.find.use-wildcards	와일드카드 사용
+docx.font-panel.check-font-name-selection-if	글꼴 이름과 선택 영역을 확인하십시오. 문서가 바뀌었다면 설정을 다시 여십시오.
+docx.font-panel.blank-means-not-specified-mixed	비워 두면 지정하지 않았거나 여러 값이 섞인 것입니다. 바뀐 글꼴 이름만 적용됩니다.
+docx.font-panel.latin-font	영어 글꼴
+docx.font-panel.east-asian-font	동아시아 글꼴
+docx.font-panel.complex-script-font	복합 스크립트 글꼴
+docx.link-panel.https-start-bookmark	https://… (책갈피는 #으로 시작)
+docx.mod.page	페이지
+docx.mod.zoom-page-width	페이지 너비에 맞춤
+docx.misc.outline	윤곽선
+docx.paragraph-decorations.single	단일
+docx.chrome.triple	삼중
+docx.paragraph-decorations.fine-dashed	가는 파선
+docx.paragraph-decorations.dash-dot-stroked	일점쇄선
+docx.paragraph-decorations.thin-thick-narrow-gap	가는 선-굵은 선(좁은 간격)
+docx.paragraph-decorations.thick-thin-narrow-gap	굵은 선-가는 선(좁은 간격)
+docx.paragraph-decorations.thin-thick-thin-narrow-gap	가는 선-굵은 선-가는 선(좁은 간격)
+docx.paragraph-decorations.thin-thick-medium-gap	가는 선-굵은 선(보통 간격)
+docx.paragraph-decorations.thick-thin-medium-gap	굵은 선-가는 선(보통 간격)
+docx.paragraph-decorations.thin-thick-thin-medium-gap	가는 선-굵은 선-가는 선(보통 간격)
+docx.paragraph-decorations.thin-thick-wide-gap	가는 선-굵은 선(넓은 간격)
+docx.paragraph-decorations.thick-thin-wide-gap	굵은 선-가는 선(넓은 간격)
+docx.paragraph-decorations.thin-thick-thin-wide-gap	가는 선-굵은 선-가는 선(넓은 간격)
+docx.paragraph-decorations.double-wave	이중 물결선
+docx.paragraph-decorations.emboss	양각
+docx.paragraph-decorations.engrave	음각
+docx.paragraph-decorations.outset	돌출
+docx.paragraph-decorations.inset	들어감
+docx.paragraph-decorations.light-red	연한 빨강
+docx.paragraph-panel.document-has-changed-reopen	문서가 바뀌었습니다. 문단 설정을 다시 여십시오.
+docx.paragraph-panel.check-numbers-paragraph-selection	숫자, 문단 선택 및 줄 간격 종류를 확인하십시오.
+docx.paragraph-panel.spacing-indent-unit-pt-use	간격 및 들여쓰기 단위: pt. 내어쓰기는 음수 값을 사용하십시오.
+docx.paragraph-panel.before	앞
+docx.paragraph-panel.after	뒤
+docx.paragraph-panel.left-indent	왼쪽 들여쓰기
+docx.paragraph-panel.right-indent	오른쪽 들여쓰기
+docx.paragraph-panel.first-line	첫 줄
+docx.paragraph-panel.line-spacing-mixed	줄 간격(여러 값)
+docx.paragraph-panel.line-spacing-multiple	줄 간격
+docx.paragraph-panel.line-spacing-pt	줄 간격
+docx.paragraph-panel.line-spacing-multiple-unit	×
+docx.paragraph-panel.blank-means-mixed-only-changed	비워 두면 여러 값이 섞인 것입니다. 바뀐 항목만 적용됩니다.
+docx.picture-panel.check-picture-selection-value	그림 선택 영역과 0.01~1584pt 사이의 값을 확인하십시오. 가로 세로 비율을 잠근 상태에서는 너비 또는 높이 중 하나를 바꾸십시오.
+docx.picture-panel.width-pt	너비
+docx.picture-panel.height-pt	높이
+docx.picture-panel.lock-aspect-ratio	가로 세로 비율 잠금
+docx.picture-panel.picture-size	그림 크기
+docx.common.color	색
+docx.common.italic	기울임꼴
+docx.style-panel.justify	양쪽 맞춤
+docx.style-panel.update-match-selection	선택 영역과 일치하도록 업데이트
+docx.table-size-panel.check-table-selection-values-width	표 선택 영역과 값을 확인하십시오(너비/높이 0.05~1584pt, 높이를 자동으로 하려면 0).
+docx.table-size-panel.changes-width-column-where	선택한 셀이 시작하는 열의 너비와 해당 행의 높이를 바꿉니다.
+docx.table-size-panel.column-width-pt	열 너비
+docx.table-size-panel.row-height-pt	행 높이
+docx.table-size-panel.table-column-width-row-height	표 열 너비 및 행 높이
+docx.toolbar.subtitle	부제목
+docx.toolbar.heading-1	제목 1
+docx.toolbar.heading-2	제목 2
+docx.toolbar.heading-3	제목 3
+docx.toolbar.automatic-black	자동(검정)
+docx.toolbar.bright-green	밝은 녹색
+docx.toolbar.pink	분홍
+docx.toolbar.gray-25-percent	회색 25%
+docx.toolbar.dark-teal	어두운 청록
+docx.toolbar.dark-green	어두운 녹색
+docx.toolbar.dark-pink	어두운 분홍
+docx.toolbar.dark-yellow	어두운 노랑
+docx.toolbar.gray-50-percent	회색 50%
+docx.toolbar.quote	인용
+docx.toolbar.intense-quote	강한 인용
+docx.toolbar.list-paragraph	목록 단락
+docx.help-panels.caption	캡션
+docx.toolbar.no-spacing	간격 없음
+docx.toolbar.toc-heading	목차 제목
+docx.toolbar.update-style-match-selection	선택 영역과 일치하도록 스타일 업데이트
+docx.toolbar.highlight-color	형광펜 색
+docx.toolbar.insert-link-k	하이퍼링크 삽입(⌘K)
+docx.toolbar.align-left-l	왼쪽 맞춤(⌘L)
+docx.toolbar.center-e	가운데 맞춤(⌘E)
+docx.toolbar.align-right-r	오른쪽 맞춤(⌘R)
+docx.toolbar.justify-j	양쪽 맞춤(⌘J)
+docx.toolbar.checklist	체크리스트
+docx.toolbar.shading-cell	음영(셀)
+docx.toolbar.words-only	단어만
+docx.toolbar.thick-dotted	굵은 점선
+docx.toolbar.thick-dashed	굵은 파선
+docx.toolbar.long-dashed	긴 파선
+docx.toolbar.thick-long-dashed	굵은 긴 파선
+docx.toolbar.thick-dash-dot	굵은 일점쇄선
+docx.toolbar.thick-dash-dot-dot	굵은 이점쇄선
+docx.toolbar.thick-wave	굵은 물결선
+docx.toolbar.100-percent-normal	100%(보통)
+docx.toolbar.normal-0-pt	보통(0pt)
+docx.toolbar.expanded-plus-0-5-pt	넓게(+0.5pt)
+docx.toolbar.expanded-plus-1-pt	넓게(+1pt)
+docx.toolbar.expanded-plus-1-5-pt	넓게(+1.5pt)
+docx.toolbar.expanded-plus-2-pt	넓게(+2pt)
+docx.toolbar.expanded-plus-3-pt	넓게(+3pt)
+docx.toolbar.expanded-plus-4-pt	넓게(+4pt)
+docx.toolbar.condensed-0-5-pt	좁게(-0.5pt)
+docx.toolbar.condensed-1-pt	좁게(-1pt)
+docx.toolbar.condensed-1-5-pt	좁게(-1.5pt)
+docx.toolbar.condensed-2-pt	좁게(-2pt)
+docx.toolbar.multiple	배수…
+docx.toolbar.least	최소…
+docx.toolbar.exactly	정확히…
+docx.toolbar.up-heading-1	제목 1까지
+docx.toolbar.up-heading-2	제목 2까지
+docx.toolbar.up-heading-3	제목 3까지
+docx.toolbar.up-heading-4	제목 4까지
+docx.common.figure	그림
+docx.toolbar.5-rows-times-3-columns	5행 × 3열
+docx.toolbar.delete-table	표 삭제
+docx.toolbar.row-height-auto	행 높이: 자동
+docx.toolbar.row-height-least	행 높이: 최소
+docx.toolbar.row-height-exactly	행 높이: 정확히
+docx.toolbar.cell-vertical-alignment-top	셀 세로 맞춤: 위쪽
+docx.toolbar.cell-vertical-alignment-center	셀 세로 맞춤: 가운데
+docx.toolbar.cell-vertical-alignment-bottom	셀 세로 맞춤: 아래쪽
+docx.toolbar.restart-1	1부터 다시 시작
+docx.toolbar.continue-previous-list	이전 목록 계속
+docx.toolbar.keep-next	다음 단락과 함께
+docx.toolbar.keep-lines-together	줄을 같은 페이지에 유지
+docx.toolbar.page-break-before	이전 페이지 나누기
+docx.toolbar.hanging-punctuation	행잉 구두점
+docx.toolbar.automatically-adjust-space-between	아시아어와 영어 사이 간격 자동 조정
+docx.toolbar.automatically-adjust-space-between-2	아시아어와 숫자 사이 간격 자동 조정
+docx.toolbar.use-asian-rules-controlling-first	줄 머리·줄 끝 문자 제어에 아시아 규칙 사용
+docx.toolbar.allow-latin-text-wrap-middle	영어 텍스트를 단어 중간에서 줄 바꿈
+docx.toolbar.edit-header-section	이 구역의 머리글 편집
+docx.toolbar.edit-footer-section	이 구역의 바닥글 편집
+docx.toolbar.edit-first-page-header	첫 페이지 머리글 편집
+docx.toolbar.edit-first-page-footer	첫 페이지 바닥글 편집
+docx.toolbar.edit-even-page-header	짝수 페이지 머리글 편집
+docx.toolbar.edit-even-page-footer	짝수 페이지 바닥글 편집
+docx.toolbar.link-header-previous	머리글을 이전 구역에 연결
+docx.toolbar.link-footer-previous	바닥글을 이전 구역에 연결
+docx.toolbar.page-number-1-2-3	페이지 번호: 1, 2, 3
+docx.toolbar.page-number-i-ii-iii	페이지 번호: i, ii, iii
+docx.toolbar.page-number-i-ii-iii-2	페이지 번호: I, II, III
+docx.toolbar.page-number-b-c	페이지 번호: a, b, c
+docx.toolbar.page-number-b-c-2	페이지 번호: A, B, C
+docx.toolbar.automatic	자동
+docx.color-panel.underline-color	밑줄 색
+docx.misc.track-changes	변경 내용 추적
+docx.common.table	표
+docx.common.exactly	정확히
+docx.chrome.superscript	위 첨자
+docx.chrome.subscript	아래 첨자
+docx.context-menu.delete-row	행 삭제
+docx.context-menu.delete-column	열 삭제
+docx.paragraph-panel.align-indent	맞춤 및 들여쓰기
+docx.cell-structure.merging-splitting-cells-can-t	셀 병합 또는 분할은 이 문서에 저장할 수 없습니다: {error}
+docx.find.i-n	{n}개 중 {i}번째
+docx.find.n-results	결과 {n}개
+docx.mod.n-characters	문자 {n}개
+docx.style-panel.modify-style-name	스타일 수정: {name}
+docx.help-panels.heading-n	제목 {n}
+docx.toolbar.toc-n	목차 {n}
+docx.toolbar.update-name-match-selection	선택 영역과 일치하도록 {name} 업데이트
+docx.toolbar.emphasis-mark	강조점
+docx.toolbar.none	(없음)
+docx.toolbar.dot	점
+docx.toolbar.comma	쉼표
+docx.toolbar.circle	동그라미
+docx.toolbar.under-dot	아래 점
+docx.toolbar.phonetic-guide	덧말 넣기…
+docx.ruby-panel.phonetic-guide	덧말
+docx.ruby-panel.ruby-text	덧말 텍스트
+docx.ruby-panel.remove-ruby	덧말 삭제
+docx.ruby-panel.select-text-add-phonetic-guide	덧말을 넣을 텍스트를 선택하십시오
+xlsx.table-to-range	범위로 변환
+xlsx.conditional-menu	조건부 서식
+xlsx.cf-highlight	셀 강조 규칙
+xlsx.cf-top-bottom	상위/하위 규칙
+xlsx.cf-bars	데이터 막대
+xlsx.cf-scales	색조
+xlsx.cf-icon-sets	아이콘 집합
+docx.conditional-quick.text-contains	다음을 포함하는 텍스트…
+docx.conditional-quick.duplicate-values	중복 값
+docx.conditional-quick.unique-values	고유 값
+docx.conditional-quick.top-10-items	상위 10개 항목
+docx.conditional-quick.top-10-percent	상위 10%
+docx.conditional-quick.bottom-10-items	하위 10개 항목
+docx.conditional-quick.bottom-10-percent	하위 10%
+docx.conditional-quick.green-yellow-red	녹색 - 노란색 - 빨간색
+docx.conditional-quick.red-yellow-green	빨간색 - 노란색 - 녹색
+docx.conditional-quick.green-white-red	녹색 - 흰색 - 빨간색
+docx.conditional-quick.red-white-green	빨간색 - 흰색 - 녹색
+docx.conditional-quick.blue-white-red	파란색 - 흰색 - 빨간색
+docx.conditional-quick.red-white-blue	빨간색 - 흰색 - 파란색
+docx.conditional-quick.white-green	흰색 - 녹색
+docx.conditional-quick.green-yellow	녹색 - 노란색
+docx.conditional-quick.3-arrows-colored	화살표 3개(색)
+docx.conditional-quick.3-traffic-lights-unrimmed	신호등 3개(테두리 없음)
+docx.conditional-quick.3-symbols-circled	기호 3개(원형)
+docx.conditional-quick.3-flags	깃발 3개
+docx.conditional-quick.4-arrows-colored	화살표 4개(색)
+docx.conditional-quick.5-arrows-colored	화살표 5개(색)
+docx.conditional-quick.5-ratings	별 5개
+docx.conditional-quick.clear-rules-selected-cells	선택한 셀에서 규칙 지우기
+docx.conditional-quick.clear-rules-entire-sheet	시트 전체에서 규칙 지우기
+docx.page.setup	페이지 설정…
+docx.notes.settings	각주 및 미주 설정…
+docx.toolbar.table-style-options	표 스타일 옵션
+docx.table-design.header-row	머리글 행
+docx.table-design.total-row	요약 행
+docx.table-design.first-column	첫 열
+docx.table-design.last-column	마지막 열
+docx.toolbar.banded-rows	줄무늬 행
+docx.toolbar.banded-columns	줄무늬 열
+docx.toolbar.combine-characters	문자 겹쳐 쓰기
+docx.toolbar.none-2	(없음)
+docx.toolbar.no-brackets	괄호 없음
+docx.toolbar.enclose-characters	문자 둘러싸기
+docx.ruby-panel.select-1-2-characters-enclose	둘러쌀 문자 1~2개를 선택하십시오
+docx.cell.merge-below	아래 셀과 병합
+docx.cell.unmerge-below	세로 병합 해제
+docx.toolbar.distribute-columns-evenly	열 너비 같게
+docx.help-panels.enter-whole-number-1-more	시작 페이지 번호를 1 이상의 정수로 입력하십시오.
+docx.chrome.text-direction	텍스트 방향
+docx.help-panels.blank-continue	비워 두면 계속
+docx.table.select-cell	셀 선택
+docx.table.select-row	행 선택
+docx.table.select-table	표 선택
+docx.table.to-text	표를 텍스트로 변환(탭)
+docx.table.from-text	텍스트를 표로 변환(탭)
+docx.table-convert.document-cannot-save-table-text	이 문서에서는 표와 텍스트의 변환을 저장할 수 없습니다: {error}
+docx.paragraph-panel.widow-orphan-control	외톨이 행 방지
+docx.paragraph-panel.suppress-line-numbers	줄 번호 표시 안 함
+docx.paragraph-panel.don-t-hyphenate	하이픈 넣지 않기
+docx.toolbar.distribute-rows-evenly	행 높이 같게
+docx.table.equal-columns	열 너비 같게
+docx.table.equal-rows	행 높이 같게
+docx.table.autofit	자동 맞춤
+docx.table.autofit-contents	내용에 맞춤
+docx.table.autofit-window	창에 맞춤
+docx.table.autofit-fixed	열 너비 고정
+docx.toolbar.autofit-contents	내용에 맞춤
+docx.toolbar.autofit-window	창에 맞춤
+docx.toolbar.fixed-column-width	열 너비 고정
+docx.bullet	글머리 기호
+docx.bullet.toggle	글머리 기호
+docx.list.toggle	번호 매기기
+docx.bullet.format	글머리 기호 서식
+docx.bullet.suffix	글머리 기호 뒤에 넣을 문자
+docx.bullet.disc	검은색 원
+docx.bullet.circle	빈 원
+docx.bullet.square	검은색 사각형
+docx.bullet.diamond	검은색 마름모
+docx.bullet.arrow	화살표
+docx.bullet.check	체크 표시
+docx.bullet.dash	대시
+docx.bullet.box	상자
+docx.bullet.diamond-outline	빈 마름모
+docx.bullet.star	별
+docx.bullet.star-outline	빈 별
+docx.bullet.check-heavy	굵은 체크 표시
+docx.bullet.four-diamonds	마름모 4개
+docx.bullet.sparkle	반짝임
+docx.bullet.arrow-right	오른쪽 화살표
+docx.bullet.suffix-tab	탭 문자
+docx.bullet.suffix-space	공백
+docx.bullet.suffix-none	없음
+docx.cell.direction	텍스트 방향
+docx.cell.direction.lrtb	가로
+docx.cell.direction.tbrl	세로(오른쪽에서 왼쪽)
+docx.cell.direction.tblrv	세로(왼쪽에서 오른쪽)
+docx.cell.direction.btlr	270° 회전(아래에서 위)
+docx.cell.margins	셀 여백
+docx.cell.margins.normal	보통(좌/우 5.4pt)
+docx.cell.margins.none	없음(0pt)
+docx.cell.margins.narrow	좁게(위/아래 2pt, 좌/우 3pt)
+docx.cell.margins.wide	넓게(위/아래 4pt, 좌/우 8pt)
+docx.cell.wrap-text	셀 안에서 텍스트 줄 바꿈
+docx.toolbar.cell-margins	셀 여백
+docx.toolbar.wrap-text-cell	셀 안에서 텍스트 줄 바꿈
+docx.table.align	표 맞춤
+docx.table.align.left	왼쪽 맞춤
+docx.table.align.center	가운데 맞춤
+docx.table.align.right	오른쪽 맞춤
+docx.table.indent	왼쪽에서 표 들여쓰기
+docx.table.indent.0	없음(0pt)
+docx.table.indent.1	글자 1개(10.5pt)
+docx.table.indent.2	글자 2개(21pt)
+docx.table.indent.3	글자 3개(31.5pt)
+docx.table.indent.4	글자 4개(42pt)
+docx.table.indent.none	없음(0mm)
+docx.table.indent.5mm	5mm
+docx.table.indent.10mm	10mm
+docx.table.indent.15mm	15mm
+docx.table.indent.20mm	20mm
+docx.toolbar.table-alignment	표 맞춤
+docx.toolbar.table-indent	표 들여쓰기
+docx.table.split	표 나누기
+docx.table.select	선택
+docx.table.select.cell	셀 선택
+docx.table.select.column	열 선택
+docx.table.select.row	행 선택
+docx.table.select.table	표 선택
+docx.table.cell-insert	셀 삽입
+docx.table.cell-insert.shift-right	셀 삽입(오른쪽으로 밀기)
+docx.table.cell-insert.shift-down	셀 삽입(아래로 밀기)
+docx.table.delete-cell	셀 삭제
+docx.table.cell-delete.shift-left	셀 삭제(왼쪽으로 밀기)
+docx.table.cell-delete.shift-up	셀 삭제(위로 밀기)
+docx.toolbar.select-cell	셀 선택
+docx.toolbar.select-column	열 선택
+docx.toolbar.select-row	행 선택
+docx.misc.insert-cells	셀 삽입
+docx.context-menu.insert-cells-shift-down	셀 삽입(아래로 밀기)
+docx.misc.delete-cells	셀 삭제
+docx.context-menu.delete-cells-shift-up	셀 삭제(위로 밀기)
+docx.toolbar.select-table	표 선택
+docx.picture.border	그림 테두리
+docx.picture.border.none	테두리 없음
+docx.picture.border.width	두께
+docx.picture.border.w050	0.5pt
+docx.picture.border.w100	1pt
+docx.picture.border.w150	1.5pt
+docx.picture.border.w225	2.25pt
+docx.picture.border.w300	3pt
+docx.picture.border.w450	4.5pt
+docx.picture.border.w600	6pt
+docx.picture.border.color	색
+docx.picture.border.color.black	검정
+docx.picture.border.color.gray	회색
+docx.picture.border.color.red	빨강
+docx.picture.border.color.blue	파랑
+docx.picture.border.color.green	녹색
+docx.picture.border.color.orange	주황
+docx.picture.border.dash	대시
+docx.picture.border.dash.solid	실선
+docx.picture.border.dash.dot	둥근 점선
+docx.picture.border.dash.dash	파선
+docx.picture.border.dash.lgdash	긴 파선
+docx.picture.border.dash.dashdot	파선 점선
+docx.picture.border.label	테두리
+docx.picture.crop-to-shape	도형에 맞게 자르기
+docx.picture.crop-to-shape.label	도형에 맞게 자르기
+docx.picture.crop-to-shape.rect	직사각형
+docx.picture.crop-to-shape.round-rect	둥근 모서리 직사각형
+docx.picture.crop-to-shape.ellipse	타원
+docx.picture.crop-to-shape.triangle	이등변 삼각형
+docx.picture.crop-to-shape.diamond	마름모
+docx.picture.crop-to-shape.parallelogram	평행 사변형
+docx.picture.crop-to-shape.trapezoid	사다리꼴
+docx.picture.crop-to-shape.hexagon	육각형
+docx.picture.crop-to-shape.octagon	팔각형
+docx.picture.crop-to-shape.heart	하트
+docx.picture.crop-to-shape.star5	별: 꼭짓점 5개
+docx.picture.crop-to-shape.cloud	구름
+docx.picture.crop-to-shape.arrow	오른쪽 화살표
+docx.picture.crop-to-shape.teardrop	물방울
+docx.picture.crop-to-shape.callout	둥근 모서리 직사각형 설명선
+docx.picture.recolor	다시 칠하기
+docx.picture.recolor.none	다시 칠하기 없음
+docx.picture.recolor.grayscale	회색조
+docx.picture.recolor.sepia	세피아
+docx.picture.recolor.washout	워시아웃
+docx.picture.recolor.bw50	흑백 50%
+docx.picture.recolor.blue	파랑
+docx.picture.recolor.green	녹색
+docx.picture.recolor.red	빨강
+docx.picture.recolor.orange	주황
+docx.picture.recolor.purple	보라
+docx.picture.saturation	색 채도
+docx.picture.saturation.0	채도 0%
+docx.picture.saturation.50	채도 50%
+docx.picture.saturation.100	채도 100%(보통)
+docx.picture.saturation.200	채도 200%
+docx.picture.saturation.300	채도 300%
+docx.picture.transparency	그림 투명도
+docx.picture.transparency.0	투명도 0%(불투명)
+docx.picture.transparency.15	투명도 15%
+docx.picture.transparency.30	투명도 30%
+docx.picture.transparency.50	투명도 50%
+docx.picture.transparency.65	투명도 65%
+docx.picture.transparency.80	투명도 80%
+docx.picture.soft-edge	부드러운 가장자리
+docx.picture.soft-edge.none	없음
+docx.picture.soft-edge.1pt	1pt
+docx.picture.soft-edge.2pt5	2.5pt
+docx.picture.soft-edge.5pt	5pt
+docx.picture.soft-edge.10pt	10pt
+docx.table.cell-spacing	셀 간격
+docx.table.cell-spacing.none	없음(0pt)
+docx.table.cell-spacing.1pt	1pt
+docx.table.cell-spacing.2pt	2pt
+docx.table.cell-spacing.3pt	3pt
+docx.table.cell-spacing.4pt	4pt
+docx.table.cell-spacing.6pt	6pt
+docx.toolbar.cell-spacing	셀 간격
+docx.help-panels.word-count	단어 수
+docx.help-panels.selected-text	선택한 텍스트
+docx.help-panels.entire-document	문서 전체
+docx.help-panels.pages	페이지
+docx.help-panels.words	단어
+docx.help-panels.characters-no-spaces	글자 수(공백 제외)
+docx.help-panels.characters-spaces	글자 수(공백 포함)
+docx.help-panels.paragraphs	문단
+docx.help-panels.lines	줄
+docx.help-panels.half-width-words	반자 영숫자 단어
+docx.help-panels.full-width-chars	전자 문자 + 반자 가타카나
+docx.help-panels.include-notes	텍스트 상자, 각주 및 미주 포함
+docx.paste-special	선택하여 붙여넣기
+docx.paste-special.keep-source	원본 서식 유지
+docx.paste-special.match-format	대상 서식에 맞춤
+docx.paste-special.text-only	텍스트만 유지
+docx.paste-special.format-only	서식만 붙여넣기
+docx.paste-special.markdown	Markdown으로 붙여넣기
+docx.edit.copy-markdown	Markdown으로 복사
+docx.options.paste-default	기본 붙여넣기 동작
+docx.options.paste-default.keep-source	원본 서식 유지(기본값)
+docx.options.paste-default.merge-format	서식 병합
+docx.options.paste-default.text-only	텍스트만 유지
+docx.edit.overtype	덮어쓰기
+docx.status.insert	삽입
+docx.status.overtype	덮어쓰기
+docx.status.read-mode	읽기 모드
+docx.status.web-layout	웹 레이아웃
+docx.status.outline	개요
+docx.status.draft	초안
+docx.table.sort	정렬
+docx.table.sort.asc	오름차순 정렬(머리글 제외)
+docx.table.sort.desc	내림차순 정렬(머리글 제외)
+docx.table.sort.asc-all	오름차순 정렬(머리글 포함)
+docx.table.sort.desc-all	내림차순 정렬(머리글 포함)
+align.distribute	배분
+docx.table.wrap	텍스트 줄 바꿈
+docx.table.wrap.none	없음(글자처럼 취급)
+docx.table.wrap.around-left	주위(왼쪽)
+docx.table.wrap.around-center	주위(가운데)
+docx.table.wrap.around-right	주위(오른쪽)
+docx.table.float-distance	주변 텍스트와의 거리
+docx.table.float-distance.none	없음(0pt)
+docx.table.float-distance.standard	표준(좌/우 9pt, 위/아래 0pt)
+docx.table.float-distance.medium	보통(좌/우 9pt, 위/아래 6pt)
+docx.table.float-distance.large	넓게(좌/우 18pt, 위/아래 12pt)
+docx.toolbar.text-wrapping-table	텍스트 줄 바꿈(표)
+docx.table.style	표 스타일
+docx.table.style.none	일반 표(없음)
+docx.table.style.table-grid	표 격자
+docx.toolbar.table-style	표 스타일
+docx.picture.wrap	텍스트 줄 바꿈(그림)
+docx.picture.wrap.inline	텍스트와 함께 이동
+docx.picture.wrap.square	사각형
+docx.picture.wrap.tight	밀착
+docx.picture.wrap.through	투과
+docx.picture.wrap.top-and-bottom	위/아래
+docx.picture.wrap.behind-text	텍스트 뒤
+docx.picture.wrap.in-front-of-text	텍스트 앞
+docx.picture.distance	주변 텍스트와의 거리(그림)
+docx.picture.distance.none	없음(0pt)
+docx.picture.distance.standard	표준(좌/우 9pt, 위/아래 0pt)
+docx.picture.distance.medium	보통(좌/우 9pt, 위/아래 6pt)
+docx.picture.distance.large	넓게(좌/우 18pt, 위/아래 12pt)
+docx.picture.align-h	가로 맞춤(그림)
+docx.picture.align-h.left	왼쪽
+docx.picture.align-h.center	가운데
+docx.picture.align-h.right	오른쪽
+docx.toolbar.text-wrapping-picture	텍스트 줄 바꿈(그림)
+docx.misc.distance-surrounding-text-picture	주변 텍스트와의 거리(그림)
+docx.toolbar.horizontal-alignment-picture	가로 맞춤(그림)
+docx.toolbar.distance-text-picture	텍스트와의 거리(그림)
+docx.picture.align-v	세로 맞춤(그림)
+docx.picture.align-v.top	위쪽
+docx.picture.align-v.center	가운데
+docx.picture.align-v.bottom	아래쪽
+docx.toolbar.vertical-alignment-picture	세로 맞춤(그림)
+docx.picture.allow-overlap	겹치기 허용
+docx.picture.lock-anchor	앵커 잠금
+docx.picture.layout-in-cell	표 셀 안에서 배치
+docx.picture.move-with-text	텍스트와 함께 이동
+docx.picture.fix-position-on-page	페이지에서 위치 고정
+docx.picture.zorder	순서(그림)
+docx.toolbar.order-picture	순서(그림)
+docx.picture.align-distribute	맞춤 및 배분(그림)
+docx.picture.align.left	왼쪽 맞춤
+docx.picture.align.center	가운데 맞춤
+docx.picture.align.right	오른쪽 맞춤
+docx.picture.align.top	위쪽 맞춤
+docx.picture.align.middle	가운데 맞춤
+docx.picture.align.bottom	아래쪽 맞춤
+docx.picture.distribute.horizontally	가로 간격 같게
+docx.picture.distribute.vertically	세로 간격 같게
+docx.picture.align-to.margin	여백에 맞춤
+docx.picture.align-to.page	페이지에 맞춤
+docx.toolbar.align-distribute-picture	맞춤 및 배분(그림)
+docx.page.borders	페이지 테두리
+docx.page.borders.none	없음
+docx.page.borders.box-thin	상자(0.5pt)
+docx.page.borders.box-medium	상자(1pt)
+docx.page.borders.box-thick	상자(2pt)
+docx.page.borders.box-double	상자(이중)
+docx.page.borders.top-bottom	위쪽 및 아래쪽
+docx.page.borders.from-page	페이지 가장자리에서
+docx.page.borders.from-text	텍스트에서
+docx.design.style-set	스타일 세트
+docx.design.style-set.default	기본
+docx.design.style-set.casual	캐주얼
+docx.design.style-set.centered	가운데 정렬
+docx.design.style-set.formal	공식
+docx.design.style-set.elegant	우아한
+docx.design.style-set.modern	현대적
+docx.design.style-set.simple	단순
+docx.design.style-set.minimalist	미니멀
+docx.design.paragraph-spacing	문단 간격
+docx.design.paragraph-spacing.default	기본
+docx.design.paragraph-spacing.none	문단 간격 없음
+docx.design.paragraph-spacing.compact	조밀
+docx.design.paragraph-spacing.tight	좁게
+docx.design.paragraph-spacing.open	넓게
+docx.design.paragraph-spacing.relaxed	여유 있게
+docx.design.paragraph-spacing.double	두 배
+docx.design.theme-fonts	글꼴
+docx.design.theme-fonts.office	Office(Aptos)
+docx.design.theme-fonts.calibri	Office 2007-2022(Calibri)
+docx.design.theme-fonts.arial	Arial
+docx.design.theme-fonts.times	Times New Roman
+docx.design.theme-fonts.century-gothic	Century Gothic
+docx.design.theme-fonts.meiryo	메이리오
+docx.design.set-as-default	기본값으로 설정
+docx.design.set-as-default.done	현재 스타일과 테마를 새 문서의 기본값으로 설정했습니다.
+docx.toolbar.right-left-text-direction	오른쪽에서 왼쪽으로 텍스트 방향
+docx.toolbar.snap-grid	문자 눈금에 맞추기
+docx.field.page	페이지 번호
+docx.field.numpages	전체 페이지 수
+docx.field.date	날짜
+docx.field.time	시간
+docx.field.createdate	만든 날짜
+docx.field.savedate	저장한 날짜
+docx.field.filename	파일 이름
+docx.field.filesize	파일 크기
+docx.field.docvariable	문서 변수(DOCVARIABLE)
+docx.field.username	사용자 이름(USERNAME)
+docx.field.userinitials	사용자 이니셜(USERINITIALS)
+docx.field.quote	리터럴 텍스트(QUOTE)
+docx.field.symbol	기호/문자(SYMBOL)
+docx.field.set	책갈피 설정(SET)
+docx.field.ask	입력 변수(ASK)
+docx.field.fillin	채우기 텍스트(FILLIN)
+docx.field.hyperlink	하이퍼링크(HYPERLINK)
+docx.field.template	서식 파일(TEMPLATE)
+docx.field.advance	텍스트 위치 이동(ADVANCE)
+docx.field.info	문서 정보(INFO)
+docx.field.nested-page-calc	중첩 수식(= { PAGE } + 1)
+docx.field.author	작성자
+docx.field.title	제목
+docx.field.subject	주제
+docx.field.docprop-author	작성자(속성)
+docx.field.docprop-title	제목(속성)
+docx.field.seq-figure	순서 번호
+docx.field.listnum	인라인 목록 번호(LISTNUM)
+docx.field.autonum	문단 번호(AUTONUM)
+docx.field.autonumout	개요 번호(AUTONUMOUT)
+docx.field.pageref	페이지 참조
+docx.field.noteref	각주/미주 참조
+docx.field.if	조건 분기(IF)
+docx.field.compare	조건 비교(COMPARE)
+docx.field.toc	목차(TOC)
+docx.field.toc-custom	사용자 지정 스타일이 있는 목차(TOC \t)
+docx.help-panels.document-properties	문서 속성
+docx.properties	문서 속성
+docx.properties.apply	적용
+docx.properties.reset	다시 설정
+docx.properties-panel.keywords	키워드
+docx.properties-panel.manager	관리자
+docx.properties-panel.company	회사
+docx.properties-panel.category	범주
+docx.properties-panel.last-printed	마지막 인쇄
+docx.properties-panel.revision	수정 번호
+docx.properties-panel.document-properties-updated	문서 속성을 업데이트했습니다.
+docx.properties-panel.fonts-section	글꼴
+docx.selection-pane	선택 창…
+docx.selection-pane.title	선택
+docx.selection-pane.empty	이 문서에 도형이나 그림이 없습니다.
+docx.picture.name	개체 이름
+docx.accessibility.title	접근성
+docx.accessibility.passed	접근성 문제가 없습니다.
+docx.accessibility.missing-alt	대체 텍스트 없음
+docx.accessibility.missing-alt.desc	그림에 설명을 추가하거나 장식용으로 표시하십시오.
+docx.accessibility.table-header	표 머리글 행이 지정되지 않음
+docx.accessibility.table-header.desc	첫 행을 머리글 행으로 지정하십시오.
+docx.accessibility.heading-skip	건너뛴 제목 수준
+docx.accessibility.ambiguous-link	하이퍼링크 텍스트가 명확하지 않음
+docx.navigation-pane	탐색 창
+docx.navigation.title	탐색
+docx.navigation.headings	제목
+docx.navigation.pages	페이지
+docx.navigation.results	결과
+docx.navigation.no-headings	이 문서에서 제목을 찾을 수 없습니다.
+docx.navigation.search-prompt	검색할 텍스트를 입력하십시오.
+docx.mark-as-final	최종본으로 표시
+docx.read-only-recommended	읽기 전용 권장
+docx.infobar.final.title	최종본으로 표시됨
+docx.infobar.final.message	작성자가 편집을 자제하도록 이 문서를 최종본으로 표시했습니다.
+docx.infobar.final.edit-anyway	그래도 편집
+docx.infobar.readonly.title	읽기 전용 권장
+docx.infobar.readonly.message	변경할 내용이 없으면 읽기 전용으로 여는 것을 작성자가 권장합니다.
+docx.infobar.readonly.enable-editing	편집 사용
+docx.infobar.readmode.title	읽기 모드
+docx.infobar.readmode.message	이 문서는 읽기 전용 모드로 표시됩니다.
+docx.infobar.readmode.exit	인쇄 레이아웃으로 돌아가기
+docx.focus.exit	집중 모드 끝내기(Esc)
+docx.protect	편집 제한
+docx.protect.formatting	서식 제한
+docx.protect.read-only	읽기 전용(변경 불가)
+docx.protect.comments	메모만 허용
+docx.protect.forms	양식 입력만 허용
+docx.protect.stop	보호 중지
+docx.infobar.protect.readonly.title	편집 제한
+docx.infobar.protect.readonly.message	이 문서는 읽기 전용으로 보호되어 있습니다.
+docx.infobar.protect.comments.title	메모 보호
+docx.infobar.protect.comments.message	이 문서에서는 메모의 추가와 편집만 허용됩니다.
+docx.infobar.protect.forms.title	양식 보호
+docx.infobar.protect.forms.message	이 문서에서는 양식 필드 입력만 허용됩니다.
+docx.infobar.protect.formatting.title	서식 제한
+docx.infobar.protect.formatting.message	이 문서에서는 서식이 제한되어 있습니다.
+docx.infobar.protect.stop	보호 중지
+docx.page.doc-grid	문서 격자…
+docx.help-panels.document-grid	문서 격자
+docx.help-panels.no-grid	격자 없음
+docx.help-panels.lines-only	줄만
+docx.help-panels.line-pitch	줄 피치
+docx.help-panels.characters	글자
+docx.help-panels.character-pitch	글자 피치
+docx.help-panels.please-enter-positive-number-line	줄 피치 또는 줄 수에 양수를 입력하십시오.
+docx.paragraph-panel.indent-units	들여쓰기 단위
+docx.paragraph-panel.characters	글자
+docx.misc.spacing-pt-indents-ch-pt	간격: pt. 들여쓰기: 글자 / pt. 내어쓰기는 음수.
+docx.table.formula	수식…
+docx.table-formula-panel.formula	수식
+docx.table-formula-panel.formula-2	수식
+docx.table-formula-panel.insert-formula-into-table-cell	표 셀에 수식을 삽입합니다.
+docx.table-formula-panel.please-enter-formula	수식을 입력하십시오.
+docx.table-formula-panel.paste-function	함수 붙여넣기
+docx.table-formula-panel.direction-keywords	방향 키워드
+docx.toolbar.sort-ascending-header-row	오름차순 정렬(머리글 행)
+docx.toolbar.sort-descending-header-row	내림차순 정렬(머리글 행)
+docx.toolbar.sort-ascending-no-header-row	오름차순 정렬(머리글 행 없음)
+docx.toolbar.sort-descending-no-header-row	내림차순 정렬(머리글 행 없음)
+docx.toolbar.none-0-pt	없음(0pt)
+docx.toolbar.1-character-10-5-pt	글자 1개(10.5pt)
+docx.toolbar.2-characters-21-pt	글자 2개(21pt)
+docx.toolbar.3-characters-31-5-pt	글자 3개(31.5pt)
+docx.toolbar.4-characters-42-pt	글자 4개(42pt)
+docx.toolbar.standard-left-right-9-pt	표준(좌/우 9pt, 위/아래 0pt)
+docx.toolbar.medium-left-right-9-pt	보통(좌/우 9pt, 위/아래 6pt)
+docx.toolbar.large-left-right-18-pt	넓게(좌/우 18pt, 위/아래 12pt)
+docx.editing.table-grid	표 격자
+docx.toolbar.continue-previous-section	이전 구역에서 계속
+docx.toolbar.start-1	시작: 1
+docx.toolbar.start-2	시작: 2
+docx.toolbar.start-3	시작: 3
+docx.toolbar.start-5	시작: 5
+docx.toolbar.start-10	시작: 10
+docx.toolbar.page-setup	페이지 설정…
+docx.toolbar.theme-colors	테마 색
+docx.toolbar.text-1-black	텍스트 1(검정)
+docx.toolbar.background-1-white	배경 1(흰색)
+docx.toolbar.text-2-dark-blue-gray	텍스트 2(어두운 청회색)
+docx.toolbar.background-2-light-gray	배경 2(밝은 회색)
+docx.toolbar.accent-2-orange	강조 2(주황)
+docx.toolbar.accent-3-gray	강조 3(회색)
+docx.toolbar.accent-4-yellow	강조 4(노랑)
+docx.toolbar.accent-5-light-blue	강조 5(밝은 파랑)
+docx.toolbar.accent-6-green	강조 6(녹색)
+docx.toolbar.accent-1-lighter-80-percent	강조 1(80% 더 밝게)
+docx.toolbar.accent-1-darker-25-percent	강조 1(25% 더 어둡게)
+docx.toolbar.accent-2-lighter-80-percent	강조 2(80% 더 밝게)
+docx.toolbar.accent-2-darker-25-percent	강조 2(25% 더 어둡게)
+docx.toolbar.accent-5-lighter-80-percent	강조 5(80% 더 밝게)
+docx.toolbar.accent-6-lighter-80-percent	강조 6(80% 더 밝게)
+docx.toolbar.horizontal-vertical	세로 중 가로
+docx.paragraph-panel.tabs	탭…
+docx.toolbar.light-gray	밝은 회색
+docx.toolbar.show-formatting-marks-8	서식 기호 표시(⌘8)
+docx.track.change-user-name	사용자 이름 변경...
+docx.options.user-info	사용자 정보...
+docx.user-info.title	사용자 정보
+docx.user-info.description	문서에 기록되는 사용자 정보(이름과 이니셜)
+docx.user-info.name	사용자 이름
+docx.user-info.initials	이니셜
+docx.user-info.name-placeholder	사용자 이름을 입력하십시오
+docx.user-info.initials-placeholder	이니셜을 입력하십시오
+docx.user-info.apply	적용
+docx.user-info.cancel	취소
+docx.user-info.reset-default	기본값으로 다시 설정
+docx.print-options	인쇄 옵션
+docx.options.print.update-fields	인쇄 전에 필드 업데이트
+docx.options.print.update-links	인쇄 전에 연결된 데이터 업데이트
+docx.options.print.backgrounds	배경색 및 이미지 인쇄
+docx.options.print.hidden-text	숨겨진 텍스트 인쇄
+docx.options.print.markup	검토 기호 인쇄
+docx.goto.title	이동
+docx.goto.what	이동 대상
+docx.goto.page	페이지
+docx.goto.section	구역
+docx.goto.line	줄
+docx.goto.bookmark	책갈피
+docx.goto.comment	메모
+docx.goto.footnote	각주
+docx.goto.endnote	미주
+docx.goto.heading	제목
+docx.goto.table	표
+docx.goto.graphic	그래픽
+docx.goto.btn-jump	이동
+docx.goto.btn-prev	이전
+docx.goto.btn-next	다음
+docx.goto.btn-close	닫기
+docx.goto.enter-page	페이지 번호를 입력하십시오
+docx.goto.enter-section	구역 번호를 입력하십시오
+docx.goto.enter-line	줄 번호를 입력하십시오
+docx.goto.enter-bookmark	책갈피 이름을 입력하거나 선택하십시오
+docx.goto.enter-comment	메모 번호를 입력하십시오
+docx.goto.enter-footnote	각주 번호를 입력하십시오
+docx.goto.enter-endnote	미주 번호를 입력하십시오
+docx.goto.enter-heading	제목 번호를 입력하거나 선택하십시오
+docx.goto.enter-table	표 번호를 입력하십시오
+docx.goto.enter-graphic	그래픽 번호를 입력하십시오
+docx.goto.placeholder	번호 또는 이름을 입력하십시오(예: 2, +1, -1)
+docx.goto.not-found	지정한 대상을 찾을 수 없습니다.
+docx.find.next	다음 찾기
+docx.find.previous	이전 찾기
+docx.find.direction	검색 방향
+docx.find.dir.all	모두
+docx.find.dir.down	아래로
+docx.find.dir.up	위로
+docx.find.scope	검색 범위
+docx.find.scope.all	문서 전체
+docx.find.scope.main	본문
+docx.find.scope.headers-footers	머리글 및 바닥글
+docx.find.scope.notes	각주 및 미주
+docx.find.scope.comments	메모
+docx.find.scope.selection	선택 영역
+docx.find.no-selection	선택 영역 없음
+docx.view.one-page	한 페이지
+docx.view.multiple-pages	여러 페이지
+docx.view.page-width	페이지 너비
+insert.rich-text	서식 있는 텍스트
+insert.plain-text	일반 텍스트
+insert.picture-control	그림 콘텐츠 컨트롤
+insert.building-block-gallery	빌딩 블록 갤러리
+insert.repeating-section	반복 구역
+insert.group	그룹
+insert.checkbox	확인란
+docx.form.checkbox.toggle	확인란 전환
+checklist	체크리스트
+insert.dropdown-list	드롭다운 목록
+docx.form.dropdown.cycle	다음 항목 선택
+insert.combo-box	콤보 상자
+insert.date-picker	날짜 선택기
+docx.form.date.step	날짜를 내일로 이동
+insert.form-text	텍스트 양식 필드
+insert.form-checkbox	확인란 양식 필드
+insert.form-dropdown	드롭다운 양식 필드
+docx.form.legacy-dropdown.cycle	다음 드롭다운 항목 선택
+docx.form.picture.replace	그림 바꾸기…
+docx.form.picture.reset	그림 컨트롤을 자리 표시자로 되돌리기
+docx.form.picture.replaced	그림을 바꾸었습니다
+docx.form.picture.reset-done	자리 표시자로 되돌렸습니다
+docx.form.gallery.cycle	다음 빌딩 블록 선택
+docx.form.gallery.reset	빌딩 블록 갤러리를 자리 표시자로 되돌리기
+docx.form.gallery.cycled	빌딩 블록 "{part}"을(를) 선택했습니다
+docx.form.gallery.reset-done	자리 표시자로 되돌렸습니다
+docx.form.repeating.add	구역 추가
+docx.form.repeating.delete	구역 삭제
+docx.form.repeating.cycle	다음 구역 선택
+docx.form.repeating.added	구역 "{section}"을(를) 추가했습니다
+docx.form.repeating.deleted	구역 "{section}"을(를) 삭제했습니다
+docx.form.repeating.cycled	구역 "{section}"을(를) 선택했습니다
+docx.form.group	컨트롤 그룹화
+docx.form.ungroup	컨트롤 그룹 해제
+docx.form.grouped	콘텐츠 컨트롤을 그룹화했습니다
+docx.form.ungrouped	콘텐츠 컨트롤 그룹을 해제했습니다
+docx.form.design-mode	디자인 모드
+docx.form.design-mode.enabled	디자인 모드를 켰습니다
+docx.form.design-mode.disabled	디자인 모드를 껐습니다
+docx.new-window	새 창
+docx.arrange-all	모두 정렬
+docx.split	나누기
+docx.remove-split	나누기 제거
+docx.sync-scrolling	동기 스크롤
+docx.reset-window-position	창 위치 재설정
+docx.interaction	모드
+docx.interaction.editing	편집
+docx.interaction.reviewing	검토
+docx.interaction.viewing	보기
+docx.status.interaction-editing	편집
+docx.status.interaction-reviewing	검토
+docx.status.interaction-viewing	보기
+docx.infobar.viewing.title	보기
+docx.infobar.viewing.message	이 문서는 보기 모드입니다. 변경하려면 편집 모드로 전환하십시오.
+docx.infobar.viewing.edit	편집 모드로 전환
+docx.interaction.locked-warning	변경 내용 추적이 잠겨 있어 편집 모드로 전환할 수 없습니다.
+docx.find.format.toggle	서식
+docx.find.format.find-label	찾을 서식
+docx.find.format.replace-label	바꿀 서식
+docx.find.format.bold	굵게
+docx.find.format.italic	기울임꼴
+docx.find.format.underline	밑줄
+docx.find.format.strike	취소선
+docx.find.format.clear	서식 없음
+docx.find.format.find-active	찾을 서식
+docx.find.format.replace-active	바꿀 서식
+docx.toolbar.shape-text-box-format	도형 및 텍스트 상자 서식…
+docx.text-box-panel.place-cursor-before-after-text	커서를 텍스트 상자 앞이나 뒤에 놓으십시오
+docx.table-of-contents.manual	수동 목차
+docx.language	언어
+docx.language.ja	일본어
+docx.language.en-US	영어(미국)
+docx.language.en-GB	영어(영국)
+docx.language.fr	프랑스어
+docx.language.de	독일어
+docx.language.zh	중국어(간체)
+docx.language.ko	한국어
+docx.language.ar	아랍어
+docx.language.he	히브리어
+docx.language.set-default	기본 언어로 설정…
+docx.language.default-set	기본 언어를 설정했습니다
+docx.text-box-panel.left-pt	왼쪽
+docx.text-box-panel.top-pt	위쪽
+docx.text-box-panel.font-size	글꼴 크기
+docx.text-box-panel.text-color	글꼴 색
+docx.outline.promote	제목 수준 올리기
+docx.outline.demote	제목 수준 내리기
+docx.outline.move-up	제목 위로 이동
+docx.outline.move-down	제목 아래로 이동
+docx.outline-ops.cannot-move-any-further	더 이상 이동할 수 없습니다
+docx.outline-ops.cannot-move-across-section-break	구역 나누기를 넘어 이동할 수 없습니다
+docx.outline-ops.heading-level-cannot-changed-any	제목 수준을 더 이상 바꿀 수 없습니다
+docx.outline.collapse	제목 접기 또는 펼치기
+docx.outline.collapse-all	모든 제목 접기
+docx.outline.expand-all	모든 제목 펼치기
+docx.style-panel.automatically-update-style	스타일 자동 업데이트
+docx.text-box-panel.fill-color	채우기 색
+docx.text-box-panel.outline-color	윤곽선 색
+docx.text-box-panel.line-width-pt	선 두께
+docx.shape.line	선
+docx.shape.arrow	화살표
+docx.shape.elbow	꺾은선 연결선
+docx.shape.elbow-arrow	꺾은 화살표 연결선
+docx.shape.curved	곡선 연결선
+docx.shape.curved-arrow	곡선 화살표 연결선
+docx.text-box-panel.arrow-start	시작 화살표
+docx.text-box-panel.arrow-end	끝 화살표
+docx.text-box-panel.apply-selection	선택한 텍스트에 적용
+docx.merge-panel.recipient-list-first-line-field	받는 사람 목록(첫 줄은 필드 이름이며 쉼표 또는 탭으로 구분)
+docx.merge-panel.insert-merge-field	병합 필드 삽입
+docx.merge-panel.preview-results	결과 미리 보기
+docx.merge-panel.create-individual-documents	개별 문서 만들기…
+docx.merge-panel.no-recipients	받는 사람이 없습니다
+docx.merge-panel.cannot-read-file	파일을 읽을 수 없습니다
+docx.merge-panel.there-no-recipient-list	받는 사람 목록이 없습니다
+docx.merge-panel.there-no-document	문서가 없습니다
+docx.merge-panel.mail-merge	편지 병합
+docx.mail-merge	편지 병합…
+merge.done	받는 사람 {n}명의 결과를 저장했습니다
+docx.picture-panel.picture-corrections	그림 보정
+docx.picture-panel.brightness-10-percent	밝기 −10%
+docx.picture-panel.brightness-plus-10-percent	밝기 +10%
+docx.picture-panel.contrast-10-percent	대비 −10%
+docx.picture-panel.contrast-plus-10-percent	대비 +10%
+docx.picture-panel.no-recolor	다시 칠하기 없음
+docx.picture-panel.sepia	세피아
+docx.picture-panel.color-recolor	다시 칠하기
+docx.picture-panel.washout	워시아웃
+docx.picture-panel.black-and-white	흑백 50%
+docx.picture-panel.purple	보라
+docx.picture-panel.saturation	색 채도
+docx.picture-panel.transparency	투명도
+docx.picture-panel.soft-edge	부드러운 가장자리
+docx.merge-panel.field-sort	정렬 기준 필드
+docx.merge-panel.field-value-contains-field-value	필드=값(포함: 필드~값)
+docx.merge-panel.filter	필터
+docx.merge-panel.recipients-click-leave-out-add	받는 사람(클릭하여 제외하거나 추가)
+docx.index	색인
+docx.index.mark	색인 항목 표시
+docx.editing.select-text-mark-index-entry	한 문단 안에서 색인 항목으로 표시할 텍스트를 선택하십시오
+docx.editing.changes-were-marked-tracked	변경 내용을 추적 변경으로 표시했습니다
+docx.editing.documents-combined	문서를 병합했습니다
+docx.kinsoku.menu	줄 바꿈 문자…
+docx.kinsoku.mode	금칙 처리 모드
+docx.kinsoku.mode.normal	보통
+docx.kinsoku.mode.strict	엄격
+docx.kinsoku.rule_label	금칙 처리 사전 설정
+docx.kinsoku.rule_normal	보통(작은 가나 허용)
+docx.kinsoku.rule_strict	엄격(표준 JIS)
+docx.kinsoku.rule_custom	(사용자 정의)
+docx.kinsoku.title	줄 바꿈 문자
+docx.kinsoku.description	줄 머리나 줄 끝에 올 수 없는 문자(문서 전체). 비워 두면 표준 문자로 되돌아갑니다
+docx.kinsoku.start	줄 머리에 올 수 없음
+docx.kinsoku.end	줄 끝에 올 수 없음
+docx.kinsoku.apply	적용
+docx.kinsoku.cancel	닫기
+docx.kinsoku.reset	표준으로 복원
+docx.format.text.color.custom	기타 색…
+_docx.start-number-first-page	시작 번호: {first_page}
+_docx.moved-to-page-page	{page} 페이지로 이동했습니다
+_docx.moved-to-section-section	{section} 구역으로 이동했습니다
+_docx.moved-to-line-line	{line} 줄로 이동했습니다
+_docx.moved-to-bookmark-bm-name	책갈피 "{bm_name}"(으)로 이동했습니다
+_docx.moved-to-heading-title	제목 "{title}"(으)로 이동했습니다
+_docx.item-name-was-not-found	{item_name}을(를) 찾을 수 없습니다.
+_docx.moved-to-item-name-n	{item_name} {n}(으)로 이동했습니다
+_docx.moved-to-item-name-idx	{item_name} {idx}(으)로 이동했습니다
+_docx.moved-to-bookmark-name	책갈피 "{name}"(으)로 이동했습니다
+_docx.picture-n	그림 {n}
+_docx.heading-level	제목 {level}
+_docx.table-rows-rows-columns-columns	표({rows}행 × {columns}열)
+_docx.author-text	{author}: {text}
+_docx.merged-result-n	병합 결과 {n}
+_docx.style-st	스타일: {st}
+_docx.label-clear	{label}(지우기)
+_docx.page-page	{page} 페이지
+_docx.blue-accent-1	파랑, 강조 1
+_docx.distribute-j	배분(⇧⌘J)
+_docx.double-underline	이중 밑줄
+_docx.thick-underline	굵은 밑줄
+_docx.dash-dot-dot	파선 이점쇄선
+_docx.form-choice-1	선택 1
+_docx.form-choice-2	선택 2
+_docx.form-choice-3	선택 3
+_docx.form-item-1	항목 1
+_docx.form-item-2	항목 2
+_docx.form-item-3	항목 3
+_docx.heading-level-skipped-from-prev-to-curr-title	제목 수준이 {prev}에서 {curr}(으)로 건너뛰었습니다({title})
+_docx.unclear-link-text-text-use-descriptive-text-that	하이퍼링크 텍스트가 명확하지 않습니다("{text}"). 링크 대상을 설명하는 텍스트를 사용하십시오.
+_docx.check-results-errors-errors-warnings-warnings-no	검사 결과: 오류 {errors}개, 경고 {warnings}개, 힌트 {notices}개
+_docx.index-heading-symbols	기호
+_docx.no-index-entries-found	색인 항목을 찾을 수 없습니다.
+_docx.hyphen	하이픈
+_docx.period	마침표
+_docx.colon	콜론
+_docx.em-dash	em 대시
+_docx.en-dash	en 대시
+_docx.caption-seq-figure	SEQ 그림
+_docx.heading-reference-heading-1	제목 참조(제목 1)
+_docx.edit-field	필드 편집
+_docx.decimal	소수
+_docx.dotted-2	점선(…)
+_docx.thick-line	굵은 선
+_docx.double-line	이중 선
+_docx.dotted-line	점선
+_docx.dashed-line	파선
+_docx.dash-dot-line	일점쇄선
+_docx.dash-dot-dot-line	이점쇄선
+_docx.wavy-line	물결선
+_docx.merged-result-docx	병합 결과.docx
+_docx.none-2	없음
+_docx.not-bold	굵게 아님
+_docx.not-italic	기울임꼴 아님
+_docx.not-underline	밑줄 아님
+_docx.not-strikethrough	취소선 아님
+_docx.remove-bold	굵게 제거
+_docx.remove-italic	기울임꼴 제거
+_docx.remove-underline	밑줄 제거
+_docx.remove-strikethrough	취소선 제거
+_docx.content-control-placeholder	여기를 클릭하거나 누르고 텍스트를 입력하십시오.
+_docx.building-block-gallery-placeholder	여기를 클릭하거나 누르고 빌딩 블록 갤러리 항목을 삽입하십시오.
+_docx.repeating-section-placeholder	여기를 클릭하거나 누르고 구역 내용을 입력하십시오.
+_docx.group-placeholder	여기를 클릭하거나 누르고 그룹 텍스트를 입력하십시오.
+_docx.black	검정
+_docx.gray-2	회색
+_docx.red	빨강
+_docx.blue	파랑
+_docx.green	녹색
+_docx.orange	주황
+_docx.round-dot	둥근 점선
+_docx.dash	파선
+_docx.dash-dot	파선 점선
+_docx.dotted	점선
+_docx.cannot-accept-or-reject-changes-because-track-ch	변경 내용 추적이 잠겨 있어 변경 내용을 수락하거나 거부할 수 없습니다.
+_docx.enter-a-field-code	필드 코드를 입력하십시오.
+_docx.caption-text	캡션 텍스트
+_docx.caption-text-2	캡션 텍스트
+_docx.count-results	결과 {count}개
+_docx.in-line-with-text	텍스트와 함께 이동
+_docx.tab-stop-position-pt	탭 위치
+_docx.distribute-horizontally	가로 간격 같게
+_docx.no-accessibility-issues-were-found-in-the-docume	문서에서 접근성 문제가 발견되지 않았습니다.
+_docx.existing-bookmarks	기존 책갈피
+_docx.enter-a-label	레이블을 입력하십시오.
+_docx.number-format	번호 서식
+_docx.change-picture	그림 변경…
+_docx.enter-a-number-for-the-tab-position	탭 위치에 대한 숫자를 입력하십시오.
+_docx.leader	채움 문자
+_docx.distribute-vertically	세로 간격 같게
+_docx.headings-in-document	문서의 제목
+_docx.field-codes	필드 코드
+_docx.insert-caption	캡션 삽입
+_docx.exclude-label-from-caption	캡션에서 레이블 제외
+_docx.shapes-and-pictures-n	도형 및 그림({n})
+_docx.enter-a-value-greater-than-0-and-up-to-1584	0보다 크고 1584 이하의 값을 입력하십시오.
+_docx.tabs-and-leaders	탭 및 채움 문자
+_docx.align-to-margin	여백에 맞춤
+_docx.track-changes-is-locked-so-it-can-t-be-turned-of	변경 내용 추적이 잠겨 있어 끌 수 없습니다.
+_docx.field-code	필드 코드
+_docx.label	레이블
+_docx.label-2	레이블
+_docx.include-chapter-number	장 번호 포함
+_docx.floating	떠 있음
+_docx.the-document-has-changed-reopen-the-tabs-setting	문서가 바뀌었습니다. 탭 설정을 다시 여십시오.
+_docx.select-the-target-cell-in-the-table	표에서 대상 셀을 선택하십시오.
+_docx.align-to-page	페이지에 맞춤
+docx.form.properties	콘텐츠 컨트롤 속성…
+docx.control-panel.panel-title	콘텐츠 컨트롤 속성
+docx.control-panel.title	제목
+docx.control-panel.tag	태그
+docx.control-panel.gallery	갤러리
+docx.control-panel.category	범주
+docx.control-panel.section-title	구역 제목
+docx.control-panel.no-insert-delete	구역의 삽입 및 삭제를 허용하지 않음
+docx.control-panel.lock	잠금
+docx.control-panel.lock-none	잠기지 않음
+docx.control-panel.lock-control	콘텐츠 컨트롤을 삭제할 수 없음
+docx.control-panel.lock-content	내용을 편집할 수 없음
+docx.control-panel.lock-both	삭제하거나 편집할 수 없음
+docx.control-panel.select-control	커서를 콘텐츠 컨트롤 안에 놓으십시오
+docx.new-from-template	서식 파일에서 새로 만들기…
+docx.merge-panel.address-block	주소 블록
+docx.merge-panel.greeting-line	인사말
+docx.merge-panel.address-block-shown	«주소 블록»
+docx.merge-panel.greeting-line-shown	«인사말»
+docx.merge-panel.rule-placeholder	규칙(예: IF { MERGEFIELD Age } >= 20 "성인" "미성년")
+docx.merge-panel.insert-rule	규칙 삽입
+docx.merge-panel.create-separate-documents	받는 사람별로 별도 파일 만들기…
+_docx.merged-result-stem	병합 결과
+docx.edit.autocorrect	입력할 때 자동 고침
+docx.autocorrect-options	자동 고침 옵션…
+docx.autorecover-settings	자동 복구 설정…
+docx.recover-unsaved	저장되지 않은 파일 복구…
+docx.insert.draw-table	표 그리기
+docx.backup-always	항상 백업 복사본 만들기
+_docx.backup-of-stem	{stem}.wbk 백업
+docx.table-of-contents.mark-entry	목차 항목 표시
+docx.table-of-contents.mark-level-1	수준 1
+docx.table-of-contents.mark-level-2	수준 2
+docx.table-of-contents.mark-level-3	수준 3
+docx.table-of-contents.from-entries	항목에서 목차 만들기
+docx.editing.select-text-mark-toc-entry	한 문단 안에서 목차 항목으로 표시할 텍스트를 선택하십시오
+docx.table-of-authorities.mark	인용 표시
+docx.table-of-authorities.mark-category-1	판례
+docx.table-of-authorities.mark-category-2	법령
+docx.table-of-authorities.mark-category-3	기타 근거
+docx.table-of-authorities.mark-category-4	규칙
+docx.table-of-authorities.mark-category-5	논문
+docx.table-of-authorities.mark-category-6	규정
+docx.table-of-authorities	인용 목록
+docx.table-of-authorities.update	인용 목록 업데이트
+docx.editing.select-text-mark-citation	한 문단 안에서 인용으로 표시할 텍스트를 선택하십시오
+_docx.toa-category-1	판례
+_docx.toa-category-2	법령
+_docx.toa-category-3	기타 근거
+_docx.toa-category-4	규칙
+_docx.toa-category-5	논문
+_docx.toa-category-6	규정
+_docx.toa-category-custom	범주
+_docx.toa-passim	passim
+_docx.no-toa-entries-found	인용 목록 항목을 찾을 수 없습니다.
+docx.outline.to-heading	본문을 제목으로 만들기
+docx.outline.to-body	제목을 본문으로 만들기
+docx.merge-panel.new-field-name	열 이름
+docx.merge-panel.go-to-number	번호
+docx.merge-panel.find-recipient-placeholder	받는 사람을 찾을 텍스트
+docx.merge-panel.recipient-not-found	해당 텍스트가 있는 받는 사람이 없습니다
+docx.merge-panel.add-recipient	받는 사람 추가
+docx.merge-panel.select-all	모두 선택
+docx.merge-panel.select-none	모두 지우기
+docx.merge-panel.add-field	열 추가
+docx.merge-panel.go-to	이동
+docx.merge-panel.find-recipient	찾기
+docx.merge-panel.document-type	문서 종류
+docx.merge-panel.type-letters	편지
+docx.merge-panel.type-email	이메일 메시지
+docx.merge-panel.type-envelopes	봉투
+docx.merge-panel.type-labels	레이블
+docx.merge-panel.type-directory	디렉터리
+docx.merge-panel.type-normal	일반 Word 문서
+docx.merge-panel.envelope-setup	봉투 설정
+docx.merge-panel.apply-envelope	봉투 적용
+docx.merge-panel.sender-address	보내는 사람 주소(선택 사항)
+docx.merge-panel.label-setup	레이블 규격 설정
+docx.merge-panel.create-labels	레이블 용지 만들기
+docx.merge.match-fields	필드 일치…
+docx.merge.auto-match-fields	필드 자동 일치
+docx.merge.clear-match-fields	필드 일치 지우기
+docx.merge-panel.match-fields	필드 일치…
+docx.merge-panel.auto-match	자동 일치
+docx.merge-panel.clear-match	지우기
+docx.merge-panel.match-fields-guide	표준 필드를 클릭하면 받는 사람 열 연결을 바꿉니다
+docx.merge-panel.unmatched	(일치하지 않음)
+docx.merge.print	병합된 문서 인쇄…
+docx.merge.envelopes	봉투…
+docx.merge.labels	레이블…
+docx.merge.select-recipients	받는 사람 선택…
+docx.merge.insert-field	병합 필드 삽입
+docx.merge.preview	결과 미리 보기
+docx.merge.export-pdf	병합 PDF 내보내기…
+docx.merge-panel.print-range	인쇄 범위
+docx.merge-panel.print-documents	문서 인쇄…
+docx.merge-panel.export-pdf	병합 PDF 내보내기…
+docx.merge-panel.range-all	모두
+docx.merge-panel.range-current	현재 받는 사람
+docx.merge-panel.range-from-to	시작 - 끝
+docx.merge-panel.print-from	시작
+docx.merge-panel.print-to	끝
+docx.merge.printed-count	병합 문서 {n}개를 인쇄했습니다
+docx.merge.exported-pdf-count	병합 문서 {n}개를 PDF로 내보냈습니다
+docx.merge.print-failed	병합 문서를 인쇄하지 못했습니다: {error}
+docx.merge.pdf-failed	병합 PDF를 내보내지 못했습니다: {error}
+docx.merge.printing	병합 문서를 처리하고 있습니다…
+docx.section.chapter	페이지 번호에 장 번호 포함
+docx.section.chapter-none	포함하지 않음
+docx.section.chapter-level-1	제목 1의 번호
+docx.section.chapter-level-2	제목 2의 번호
+docx.section.chapter-level-3	제목 3의 번호
+docx.section.chapter-sep-hyphen	구분 기호: 하이픈(-)
+docx.section.chapter-sep-period	구분 기호: 마침표(.)
+docx.section.chapter-sep-colon	구분 기호: 콜론(:)
+docx.section.chapter-sep-emdash	구분 기호: em 대시
+docx.section.chapter-sep-endash	구분 기호: en 대시
+docx.view.dark-page	다크 모드(페이지)
+docx.notes.separator-footnote	각주 구분선
+docx.notes.separator-endnote	미주 구분선
+docx.notes.separator-standard	짧은 선
+docx.notes.separator-full	본문 전체에 걸친 선
+docx.notes.separator-none	없음
+docx.language.no-proof	맞춤법 검사 안 함
+docx.bullet.picture	그림 글머리 기호…
+docx.text-box-panel.line-style	선 스타일
+docx.text-box-panel.line-solid	실선
+docx.text-box-panel.line-dash	파선
+docx.text-box-panel.line-dot	점선
+docx.text-box-panel.line-dash-dot	일점쇄선
+docx.text-box-panel.gradient	그라데이션
+docx.text-box-panel.shadow	그림자
+docx.text-box-panel.glow	네온
+docx.text-box-panel.soft-edge	부드러운 가장자리
+docx.text-box-panel.reflection	반사
+docx.footnote.next	다음 각주
+docx.footnote.previous	이전 각주
+docx.notes.show	주석 표시
+docx.comments.next	다음 메모
+docx.comments.previous	이전 메모
+docx.blank-page	빈 페이지
+docx.picture.reset	그림 원래대로
+docx.text-box-panel.shape-styles	도형 스타일
+docx.cover	표지
+docx.cover.1	단순
+docx.cover.2	띠
+docx.cover.3	현대적
+docx.cover.title-placeholder	문서 제목
+docx.cover.inserted	표지를 삽입했습니다.
+docx.picture.compress	그림 압축…
+docx.compress.title	그림 압축
+docx.compress.options	압축 옵션
+docx.compress.apply-only-selected	이 그림에만 적용
+docx.compress.delete-cropped	그림의 자른 영역 삭제
+docx.compress.resolution	해상도
+docx.compress.hd-330-ppi	HD(330ppi)
+docx.compress.print-220-ppi	인쇄(220ppi)
+docx.compress.web-150-ppi	웹(150ppi)
+docx.compress.email-96-ppi	이메일(96ppi)
+docx.compress.no-smaller	더 작게 만들 수 있는 그림이 없습니다
+docx.compress.compressed-n	그림 {n}개를 압축했습니다({before}KB → {after}KB)
+docx.options.image-quality	이미지 크기 및 품질…
+docx.options.image-quality.heading	이미지 크기 및 품질
+docx.options.image.do-not-compress	파일의 이미지를 압축하지 않음
+docx.options.image.discard-cropped	편집 데이터 삭제
+docx.options.image.default-resolution	기본 해상도
+docx.options.image.res-high-fidelity	고충실도
+docx.options.image.res-hd	HD(330ppi)
+docx.options.image.res-print	인쇄(220ppi)
+docx.options.image.res-web	웹(150ppi)
+docx.options.image.res-email	이메일(96ppi)
+docx.options.autorecover	자동 복구 및 저장 옵션…
+docx.options.autorecover.interval	자동 복구 정보 저장 간격
+docx.options.save-frequency.default	기본 간격(앱 설정 사용)
+docx.options.save-frequency.5min	5분마다
+docx.options.save-frequency.10min	10분마다
+docx.options.save-frequency.15min	15분마다
+docx.options.save-frequency.20min	20분마다
+docx.options.save-frequency.30min	30분마다
+docx.options.save-frequency.off	이 문서의 자동 복구 사용 안 함
+docx.options.autorecover.disable-doc	이 문서만 자동 복구 사용 안 함
+docx.options.font-embedding	파일에 글꼴 포함…
+docx.options.font.embed	파일에 글꼴 포함
+docx.options.font.save-subset	문서에서 사용한 문자만 포함(파일 크기를 줄이는 데 가장 좋음)
+docx.options.font.embed-system	일반 시스템 글꼴은 포함하지 않음
+docx.options.compatibility	호환성 옵션…
+docx.options.compat.mode	이 문서를 다음 버전에서 만든 것처럼 배치
+docx.options.compat.mode-word2013	Microsoft Word 2013-2021 / 365(모드 15)
+docx.options.compat.mode-word2010	Microsoft Word 2010(모드 14)
+docx.options.compat.mode-word2007	Microsoft Word 2007(모드 12)
+docx.options.compat.mode-word2003	Microsoft Word 2003(모드 11)
+docx.options.compat.use-fe-layout	동아시아 줄 바꿈 규칙 사용
+docx.options.compat.shift-return	Shift+Enter로 끝나는 줄의 문자 간격을 넓히지 않음
+docx.drop-cap	첫 글자 장식
+docx.drop-cap.none	없음
+docx.drop-cap.drop	본문에 삽입
+docx.drop-cap.margin	여백에 삽입
+docx.drop-cap.lines	내릴 줄 수
+docx.drop-cap.lines.2	2줄
+docx.drop-cap.lines.3	3줄
+docx.drop-cap.lines.4	4줄
+docx.drop-cap.lines.5	5줄
+docx.drop-cap.distance	텍스트와의 거리
+docx.drop-cap.distance.0	0pt
+docx.drop-cap.distance.3	3pt
+docx.drop-cap.distance.6	6pt
+docx.drop-cap.distance.12	12pt
+docx.shape.align-text	텍스트 맞춤
+docx.shape.align-text.top	위쪽
+docx.shape.align-text.middle	가운데
+docx.shape.align-text.bottom	아래쪽
+docx.design.effects	효과
+docx.design.effects.applied	테마 효과를 "{name}"(으)로 바꾸었습니다
+docx.design.effects.office	Office(표준)
+docx.design.effects.office_2007_2010	Office 2007 - 2010
+docx.design.effects.metro	메트로
+docx.design.effects.aspect	측면
+docx.design.effects.apex	정점
+docx.design.effects.slate	슬레이트
+docx.design.effects.median	중앙값
+docx.design.effects.glossy	광택
+docx.design.effects.bubbles	거품
+docx.design.effects.shadow	그림자
+docx.merge.check-errors	오류 검사
+docx.merge-panel.check-errors	오류 검사
+docx.merge-panel.error-check.no-recipients	받는 사람 목록이 불러와지지 않았습니다.
+docx.merge-panel.error-check.no-fields	문서에서 병합 필드를 찾을 수 없습니다.
+docx.merge-panel.error-check.missing-fields	받는 사람 목록에서 찾을 수 없는 필드: {fields}
+docx.merge-panel.error-check.empty-records	빈 레코드 {count}개를 찾았습니다.
+docx.merge-panel.error-check.passed	편지 병합 오류가 없습니다(레코드 {count}개, 필드 {field_count}개).
+docx.picture.artistic-effects	예술 효과
+docx.picture.artistic-effects.applied	예술 효과를 적용했습니다.
+docx.picture.artistic-effects.none	없음
+docx.picture.artistic-effects.marker	마커
+docx.picture.artistic-effects.pencil-grayscale	연필 회색조
+docx.picture.artistic-effects.chalk-sketch	분필 스케치
+docx.picture.artistic-effects.blur	흐리게
+docx.picture.artistic-effects.glass	유리
+docx.picture.artistic-effects.paint-strokes	페인트 선
+docx.picture.artistic-effects.cutout	오려 내기
+docx.picture.artistic-effects.mosaic-bubbles	모자이크 거품
+docx.picture.artistic-effects.glow-edges	가장자리 빛
+docx.picture.styles	그림 스타일
+docx.picture.styles.applied	그림 스타일을 적용했습니다.
+docx.picture.styles.simple-white	단순 프레임, 흰색
+docx.picture.styles.simple-black	단순 프레임, 검정
+docx.picture.styles.thick-black	굵은 프레임, 검정
+docx.picture.styles.round-rect	둥근 모서리 직사각형
+docx.picture.styles.ellipse	타원
+docx.picture.styles.soft-edge	부드러운 가장자리 프레임
+docx.picture.styles.drop-shadow	그림자 프레임
+docx.picture.styles.reflection	반사 프레임
+docx.picture.effects	그림 효과
+docx.picture.effects.applied	그림 효과를 적용했습니다.
+docx.picture.effects.shadow	그림자
+docx.picture.effects.shadow.none	없음
+docx.picture.effects.shadow.outer	바깥쪽
+docx.picture.effects.shadow.inner	안쪽
+docx.picture.effects.reflection	반사
+docx.picture.effects.reflection.none	없음
+docx.picture.effects.reflection.tight	밀착 반사
+docx.picture.effects.reflection.half	절반 반사
+docx.picture.effects.glow	네온
+docx.picture.effects.glow.none	없음
+docx.picture.effects.glow.blue	파랑
+docx.picture.effects.glow.orange	주황
+docx.picture.effects.glow.yellow	노랑
+docx.picture.effects.soft-edge	부드러운 가장자리
+docx.picture.effects.soft-edge.none	없음
+docx.picture.effects.soft-edge.1pt	1pt
+docx.picture.effects.soft-edge.2_5pt	2.5pt
+docx.picture.effects.soft-edge.5pt	5pt
+docx.picture.effects.soft-edge.10pt	10pt
+docx.picture.effects.soft-edge.25pt	25pt
+docx.picture.effects.soft-edge.50pt	50pt
+docx.picture.remove-background	배경 제거(투명한 색)
+docx.picture.remove-background.applied	그림의 투명한 배경색을 설정했습니다.
+docx.picture.remove-background.reset	그림의 투명한 배경색을 초기화했습니다.
+docx.shape.edit-shape	도형 편집
+docx.shape.edit-shape.applied	도형의 모양을 바꾸었습니다.
+docx.shape.edit-shape.change-shape	도형 변경
+docx.shape.edit-shape.rect	직사각형
+docx.shape.edit-shape.round-rect	둥근 모서리 직사각형
+docx.shape.edit-shape.ellipse	타원
+docx.shape.edit-shape.triangle	이등변 삼각형
+docx.shape.edit-shape.diamond	마름모
+docx.shape.edit-shape.right-arrow	오른쪽 화살표
+docx.shape.edit-shape.heart	하트
+docx.shape.edit-shape.star5	꼭짓점 5개 별
+docx.shape.edit-shape.callout	둥근 모서리 직사각형 설명선
+docx.shape.edit-shape.edit-points	꼭짓점 편집
+docx.shape.edit-shape.points-on	도형 꼭짓점 편집을 시작했습니다.
+docx.shape.edit-shape.points-off	도형 꼭짓점 편집을 마쳤습니다.
+docx.shape.wordart-styles	WordArt 스타일
+docx.shape.wordart-styles.applied	WordArt 스타일을 적용했습니다.
+docx.shape.wordart-styles.style1	채우기: 검정, 텍스트 1
+docx.shape.wordart-styles.style2	채우기: 파랑, 강조 1, 그림자
+docx.shape.wordart-styles.style3	채우기: 주황, 강조 2, 윤곽선
+docx.shape.wordart-styles.style4	채우기: 보라, 반사
+docx.shape.wordart-styles.style5	채우기: 금색, 강조 4, 굵게
+docx.shape.text-effects	텍스트 효과
+docx.shape.text-effects.applied	텍스트 효과를 적용했습니다.
+docx.shape.text-effects.fill	텍스트 채우기
+docx.shape.text-effects.fill.black	검정
+docx.shape.text-effects.fill.blue	파랑
+docx.shape.text-effects.fill.orange	주황
+docx.shape.text-effects.fill.red	빨강
+docx.shape.text-effects.fill.green	녹색
+docx.shape.text-effects.fill.white	흰색
+docx.shape.text-effects.outline	텍스트 윤곽선
+docx.shape.text-effects.outline.none	윤곽선 없음
+docx.shape.text-effects.outline.black	검정
+docx.shape.text-effects.outline.blue	파랑
+docx.shape.text-effects.outline.orange	주황
+docx.shape.text-effects.shadow	그림자
+docx.shape.text-effects.shadow.none	없음
+docx.shape.text-effects.shadow.outer	바깥쪽
+docx.shape.text-effects.shadow.inner	안쪽
+docx.shape.text-effects.reflection	반사
+docx.shape.text-effects.glow	네온
+docx.reference.insert-citation	인용 삽입
+docx.reference.bibliography	참고 문헌
+docx.reference.bibliography.update	참고 문헌 업데이트
+docx.reference.citation.inserted	인용 "{tag}"을(를) 삽입했습니다.
+docx.reference.bibliography.inserted	참고 문헌을 삽입했습니다({count}개 항목).
+docx.reference.bibliography.updated	참고 문헌을 업데이트했습니다({count}개 항목).
+docx.reference.bibliography.heading	참고 문헌
+docx.reference.bibliography.no-citations	현재 문서에 출처가 없습니다.
+docx.reference.citation.default-tag	출처
+docx.quick-parts	빠른 입력
+docx.quick-parts.panel	빠른 입력 창...
+docx.quick-parts.autotext	자동 텍스트
+docx.quick-parts.prop	문서 속성
+docx.quick-parts.prop.title	제목
+docx.quick-parts.prop.author	작성자
+docx.quick-parts.prop.subject	주제
+docx.quick-parts.prop.company	회사
+docx.quick-parts.prop.comments	설명
+docx.quick-parts.prop.createdate	만든 날짜
+docx.quick-parts.prop.savedate	저장한 날짜
+docx.quick-parts.prop.page	페이지 번호
+docx.quick-parts.prop.numpages	전체 페이지 수
+docx.quick-parts.prop.filename	파일 이름
+docx.quick-parts.field	필드...
+docx.quick-parts.organizer	빌딩 블록 구성 기준...
+docx.quick-parts.author	작성자
+docx.quick-parts.title	제목
+docx.quick-parts.subject	주제
+docx.quick-parts.createdate	만든 날짜
+docx.quick-parts.filename	파일 이름
+docx.quick-parts.numpages	페이지 수
+docx.quick-parts.save-selection	선택 영역을 빠른 입력 갤러리에 저장...
+docx.quick-parts.building-blocks	빌딩 블록 및 자동 텍스트
+docx.quick-parts.name	이름
+docx.quick-parts.gallery	갤러리
+docx.quick-parts.category	범주
+docx.quick-parts.description	설명
+docx.quick-parts.content	내용
+docx.quick-parts.scope	저장 위치
+docx.quick-parts.options	옵션
+docx.quick-parts.save	저장
+docx.quick-parts.cancel	취소
+docx.quick-parts.insert	삽입
+docx.quick-parts.delete	삭제
+docx.quick-parts.filter-placeholder	빌딩 블록 검색...
+docx.quick-parts.no-blocks	등록된 빌딩 블록이 없습니다
+docx.math.panel	수식 창...
+docx.math.builtin	기본 제공 수식
+docx.math.builtin.quadratic	이차방정식의 근의 공식
+docx.math.builtin.binomial	이항 정리
+docx.math.builtin.circle-area	원의 넓이
+docx.math.builtin.pythagorean	피타고라스 정리
+docx.math.builtin.fourier	푸리에 급수
+docx.math.builtin.taylor	테일러 전개
+docx.math.structures	구조
+docx.math.convert	변환
+docx.math.struct.fraction	분수
+docx.math.struct.script	첨자
+docx.math.struct.radical	근호
+docx.math.struct.integral	적분
+docx.math.struct.large-op	큰 연산자
+docx.math.struct.brackets	괄호
+docx.math.struct.function	함수
+docx.math.struct.accent	악센트
+docx.math.struct.limit	극한
+docx.math.struct.matrix	행렬
+docx.math.convert.professional	전문가용(2D)
+docx.math.convert.linear	선형(1D)
+docx.math.convert.display	표시 수식
+docx.math.convert.inline	인라인 수식
+docx.math.mode.unicodemath	UnicodeMath
+docx.math.mode.latex	LaTeX
+docx.math.mode.display	표시 수식
+docx.math.insert	수식 삽입
+docx.math.error.empty	수식을 입력하십시오.
+docx.math.error.invalid	올바르지 않은 수식입니다.
+docx.math.title	수식
+docx.math.hint	수식 입력(UnicodeMath 또는 LaTeX)
+docx.math.format-label	입력 형식
+docx.math.layout-label	배치
+docx.quick-parts.doc-property	문서 속성
+docx.quick-parts.custom-field	사용자 지정 필드 코드
+docx.math.inline	인라인
+docx.math.display	표시
+docx.insert.icon	아이콘…
+docx.insert.smartart	SmartArt
+docx.insert.wordart	WordArt
+docx.insert.wordart-styles	WordArt 스타일
+docx.wordart.style1	스타일 1
+docx.wordart.style2	스타일 2
+docx.wordart.style3	스타일 3
+docx.wordart.style4	스타일 4
+docx.wordart.style5	스타일 5
+docx.wordart.style6	스타일 6
+_docx.smartart-step-1	단계 1
+_docx.smartart-step-2	단계 2
+_docx.smartart-step-3	단계 3
+_docx.smartart-item-1	항목 1
+_docx.smartart-item-2	항목 2
+_docx.smartart-item-3	항목 3
+_docx.smartart-phase-1	단계 1
+_docx.smartart-phase-2	단계 2
+_docx.smartart-phase-3	단계 3
+_docx.smartart-leader	리더
+_docx.smartart-manager	관리자
+_docx.smartart-member	구성원
+_docx.smartart-elem-a	요소 A
+_docx.smartart-elem-b	요소 B
+_docx.smartart-quad-1	사분면 1
+_docx.smartart-quad-2	사분면 2
+_docx.smartart-quad-3	사분면 3
+_docx.smartart-quad-4	사분면 4
+_docx.smartart-top	위
+_docx.smartart-middle	가운데
+_docx.smartart-base	아래
+docx.insert.icon-categories	범주별 아이콘…
+docx.inspect-document	문서 검사…
+docx.inspect-panel.title	문서 검사기
+docx.inspect-panel.inspect-hint	문서에서 개인 정보와 숨겨진 내용을 검사하고 삭제합니다.
+docx.inspect-panel.document-properties	문서 속성 및 개인 정보
+docx.inspect-panel.removed-properties	문서 속성과 개인 정보를 삭제했습니다
+docx.inspect-panel.no-properties	문서 속성이나 개인 정보를 찾을 수 없습니다
+docx.inspect-panel.comments	메모
+docx.inspect-panel.removed-comments	모든 메모를 삭제했습니다
+docx.inspect-panel.no-comments	메모를 찾을 수 없습니다
+docx.inspect-panel.revisions	검토 및 변경 내용 추적
+docx.inspect-panel.removed-revisions	모든 검토 내용을 수락했습니다
+docx.inspect-panel.no-revisions	검토 내용을 찾을 수 없습니다
+docx.inspect-panel.headers-footers	머리글 및 바닥글
+docx.inspect-panel.removed-headers-footers	모든 머리글과 바닥글을 삭제했습니다
+docx.inspect-panel.no-headers-footers	머리글이나 바닥글을 찾을 수 없습니다
+docx.inspect-panel.hidden-text	숨겨진 텍스트
+docx.inspect-panel.removed-hidden-text	모든 숨겨진 텍스트를 삭제했습니다
+docx.inspect-panel.no-hidden-text	숨겨진 텍스트를 찾을 수 없습니다
+docx.inspect.remove-all	모두 삭제
+docx.inspect-panel.reinspect	다시 검사
+docx.inspect-panel.reinspection-complete	다시 검사를 마쳤습니다
+docx.compat.title	호환성 검사
+docx.compat.summary-hint	이전 버전의 Word에서 손실되거나 저하될 수 있는 기능을 검사합니다
+docx.compat.recheck	다시 검사
+docx.compat.no-issues	호환성 문제가 없습니다
+docx.compat.clean-desc	이 문서는 이전 버전의 Word와 완전히 호환됩니다.
+docx.compat.significant-loss	기능이 크게 손실됨
+docx.compat.minor-loss	충실도가 약간 손실됨
+docx.compat.jump	이동
+docx.compat.math-title	수식(OMML)
+docx.compat.math-desc	Office 2007 이전 버전의 Word에서는 수식이 그림으로 변환되며 편집할 수 없습니다.
+docx.compat.smartart-title	SmartArt 그래픽
+docx.compat.smartart-desc	SmartArt 그래픽은 하나의 그리기 개체로 변환되며 더 이상 편집할 수 없습니다.
+docx.compat.content-control-title	콘텐츠 컨트롤
+docx.compat.content-control-desc	콘텐츠 컨트롤은 일반 텍스트로 변환되며 속성과 보호 설정이 사라집니다.
+docx.compat.text-effects-title	고급 글꼴 효과 및 OpenType 기능
+docx.compat.text-effects-desc	이전 버전에서는 OpenType 기능과 글꼴 효과를 지원하지 않으며 일반 텍스트로 표시됩니다.
+docx.compat.shape-effects-title	고급 도형 효과
+docx.compat.shape-effects-desc	이전 버전에서는 도형의 반사, 부드러운 가장자리, 3차원 효과가 단순화되거나 삭제됩니다.
+_docx.title-value	제목: {value}
+_docx.author-value	작성자: {value}
+_docx.subject-value	주제: {value}
+_docx.keywords-value	키워드: {value}
+_docx.comments-value	설명: {value}
+_docx.category-value	범주: {value}
+_docx.manager-value	관리자: {value}
+_docx.company-value	회사: {value}
+_docx.last-modified-by-value	마지막으로 수정한 사람: {value}
+_docx.custom-properties-count	사용자 지정 속성({count})
+_docx.found-details	발견됨: {details}
+_docx.count-comments-found	메모 {count}개를 찾았습니다
+_docx.count-revisions-found	변경 내용 추적 {count}개를 찾았습니다
+_docx.count-headers-footers-found	머리글 및 바닥글 {count}개를 찾았습니다
+_docx.count-hidden-text-found	숨겨진 텍스트 {count}개를 찾았습니다
+_docx.items	항목
+_docx.para-item	문단 {para}
+docx.print-settings	인쇄 설정…
+docx.print-panel.title	인쇄 설정
+docx.print-panel.section.range	인쇄 범위
+docx.print-panel.range.all	모든 페이지 인쇄
+docx.print-panel.range.current	현재 페이지 인쇄
+docx.print-panel.range.selection	선택 영역 인쇄
+docx.print-panel.range.custom	사용자 지정 범위
+docx.print-panel.custom-placeholder	예: 1-3, 5, s2, p1s2-p3s2
+docx.print-panel.custom-hint	페이지 번호 및/또는 구역 번호를 입력하십시오(예: 1-3, 5, s2, p1s2-p3s2)
+docx.print-panel.section.subset	페이지 선택
+docx.print-panel.subset.all	범위 안의 모든 페이지
+docx.print-panel.subset.odd	홀수 페이지만 인쇄
+docx.print-panel.subset.even	짝수 페이지만 인쇄
+docx.print-panel.section.copies-duplex	인쇄 매수 및 양면 인쇄
+docx.print-panel.copies	인쇄 매수
+docx.print-panel.collate	한 부씩 인쇄(1,2,3  1,2,3)
+docx.print-panel.duplex.one-sided	한쪽 면만 인쇄
+docx.print-panel.duplex.both-long	양면 인쇄(장변 넘기기)
+docx.print-panel.duplex.both-short	양면 인쇄(단변 넘기기)
+docx.print-panel.duplex.manual	수동 양면 인쇄
+docx.print-panel.section.nup	용지 한 장당 페이지 수
+docx.print-panel.nup.1	용지 한 장당 1페이지
+docx.print-panel.nup.2	용지 한 장당 2페이지
+docx.print-panel.nup.4	용지 한 장당 4페이지
+docx.print-panel.nup.6	용지 한 장당 6페이지
+docx.print-panel.nup.8	용지 한 장당 8페이지
+docx.print-panel.nup.16	용지 한 장당 16페이지
+docx.print-panel.page-border	페이지 테두리 그리기
+docx.print-panel.section.options	인쇄 옵션
+docx.print-panel.summary	전체 {total}페이지 중 {pages}페이지(인쇄 매수 {copies})
+docx.print-panel.print	인쇄
+docx.print-panel.no-pages-selected	인쇄할 페이지를 선택하지 않았습니다.
+docx.print-panel.invalid-range-token	잘못된 페이지 지정: '{token}'
+docx.print-panel.section-not-found	지정한 구역을 찾을 수 없습니다: '{section}'
+docx.print-panel.page-in-section-not-found	구역 {section}에서 {page} 페이지를 찾을 수 없습니다
+docx.print-panel.page-out-of-range	지정한 {page} 페이지는 범위를 벗어났습니다(전체 {total}페이지)
+docx.reference.source-manager	참고 자료 관리자…
+docx.source-manager.title	참고 자료 관리자
+docx.source-manager.master-list	마스터 목록
+docx.source-manager.current-list	현재 목록
+docx.source-manager.copy-to-current	문서로 복사
+docx.source-manager.copy-to-master	마스터로 복사
+docx.source-manager.new	새로 만들기…
+docx.source-manager.edit	편집…
+docx.source-manager.delete	삭제
+docx.source-manager.insert-citation	인용 삽입
+docx.source-manager.preview-title	미리 보기
+docx.source-manager.citation-preview	인용
+docx.source-manager.bib-preview	참고 문헌
+docx.source-manager.form.new-title	참고 자료 만들기
+docx.source-manager.form.edit-title	참고 자료 편집
+docx.source-manager.form.tag	태그 이름
+docx.source-manager.form.type	자료 종류
+docx.source-manager.form.author	작성자
+docx.source-manager.form.title	제목
+docx.source-manager.form.year	연도
+docx.source-manager.form.publisher	출판사
+docx.source-manager.form.city	도시
+docx.source-manager.form.url	URL
+docx.source-manager.form.save	저장
+docx.source-manager.filter-placeholder	검색(태그, 작성자, 제목)…
+docx.reference.source.type.book	도서
+docx.reference.source.type.book-section	도서의 장
+docx.reference.source.type.journal-article	학술지 논문
+docx.reference.source.type.report	보고서
+docx.reference.source.type.website	웹 사이트
+docx.reference.source.type.proceedings	학술 회의록
+docx.reference.source.type.misc	기타
+docx.review.spelling-grammar	맞춤법 및 문법…
+docx.review.thesaurus	유의어 사전…
+docx.thesaurus.title	유의어 사전
+docx.thesaurus.search-placeholder	검색할 단어를 입력하십시오…
+docx.thesaurus.search-btn	검색
+docx.thesaurus.insert	삽입
+docx.thesaurus.insert-tooltip	선택한 텍스트를 이 유의어로 바꿉니다
+docx.thesaurus.copy-tooltip	클립보드에 복사
+docx.thesaurus.lookup-tooltip	이 단어의 유의어를 찾습니다
+docx.thesaurus.no-results	"{word}"의 유의어를 찾을 수 없습니다.
+docx.thesaurus.hint	다른 단어나 기본형으로 검색해 보십시오.
+docx.thesaurus.empty-prompt	문서에서 단어를 선택하거나 위에 단어를 입력해 검색하십시오.
+docx.thesaurus.no-selection-error	바꿀 텍스트나 단어가 선택되지 않았습니다.
+docx.thesaurus.replaced-msg	"{word}"(으)로 바꾸었습니다.
+docx.thesaurus.copied-msg	"{word}"을(를) 클립보드에 복사했습니다.
+docx.view.immersive-reader	몰입형 리더
+docx.immersive.title	몰입형 리더
+docx.immersive.close	✕ 몰입형 리더 닫기
+docx.immersive.column-width	열 너비
+docx.immersive.width.very-narrow	아주 좁게
+docx.immersive.width.narrow	좁게
+docx.immersive.width.moderate	보통
+docx.immersive.width.wide	넓게
+docx.immersive.page-color	페이지 색
+docx.immersive.color.none	없음
+docx.immersive.color.sepia	세피아
+docx.immersive.color.inverse	반전
+docx.immersive.color.soft-yellow	부드러운 노랑
+docx.immersive.color.soft-blue	부드러운 파랑
+docx.immersive.text-spacing	텍스트 간격
+docx.immersive.syllables	음절
+docx.immersive.syllables-active	음절 켜짐
+docx.immersive.line-focus	줄 강조
+docx.immersive.focus.off	없음
+docx.immersive.focus.one-line	1줄
+docx.immersive.focus.three-lines	3줄
+docx.immersive.focus.five-lines	5줄
+docx.immersive.focus.up	이전 줄
+docx.immersive.focus.down	다음 줄
+docx.view.mini-toolbar	미니 도구 모음
+docx.mini.grow-font	글꼴 크기 크게
+docx.mini.shrink-font	글꼴 크기 작게
+docx.mini.bold	굵게
+docx.mini.italic	기울임꼴
+docx.mini.underline	밑줄
+docx.mini.strikethrough	취소선
+docx.mini.highlight	텍스트 강조 색
+docx.mini.font-color	글꼴 색
+docx.mini.bullet	글머리 기호
+docx.mini.numbered	번호 매기기
+docx.mini.format-painter	서식 복사
+docx.view.screentips	화면 설명
+docx.view.screentips.show-descriptions	화면 설명에 기능 설명 표시
+docx.view.screentips.dont-show-descriptions	화면 설명에 기능 설명 표시 안 함
+docx.view.screentips.dont-show	화면 설명 표시 안 함
+docx.tip.desc.bold	텍스트를 굵게 만드십시오.
+docx.tip.desc.italic	텍스트를 기울임꼴로 만드십시오.
+docx.tip.desc.underline	텍스트에 밑줄을 긋습니다.
+docx.tip.desc.strikethrough	글자 위에 선을 그어 지웁니다.
+docx.tip.desc.highlight	밝은 색으로 강조하여 텍스트를 돋보이게 하십시오.
+docx.tip.desc.font-color	텍스트의 색을 바꿉니다.
+docx.edit.drag-select	끌어서 놓기 및 선택 옵션
+docx.edit.drag-drop	끌어서 놓기로 텍스트 편집 허용
+docx.edit.select-word	선택할 때 단어 전체를 자동으로 선택
+docx.file.repair	문서 열기 및 복구…
+docx.repair.title	문서 복구
+docx.repair.desc	손상된 Word 문서(.docx)의 XML 구문, 누락된 부분, 문서 구조를 자동으로 복구합니다.
+docx.repair.file-label	복구할 문서
+docx.repair.browse-btn	찾아보기…
+docx.repair.prompt-file	손상된 Word 문서 선택
+docx.repair.mode-label	복구 모드
+docx.repair.mode-repair	열기 및 복구(표준)
+docx.repair.mode-repair-desc	서식을 유지하면서 XML 태그의 짝을 맞추고 누락된 부분을 다시 만듭니다.
+docx.repair.mode-recover-text	모든 파일에서 텍스트 복구
+docx.repair.mode-recover-text-desc	손상된 파일에서 사용할 수 있는 모든 텍스트 실행과 문단을 추출하여 복구합니다.
+docx.repair.execute-btn	복구하여 열기
+docx.repair.success-msg	문서를 복구하여 열었습니다.
+docx.repair.error-no-file	복구할 파일을 지정하십시오.
+docx.repair.error-not-found	지정한 파일을 찾을 수 없습니다.
+docx.repair.error-read	파일을 읽지 못했습니다
+docx.repair.error-failed	복구하지 못했습니다
+docx.repair.close-btn	닫기
+docx.repair.show-report-btn	복구 보고서 표시
+docx.repair.banner-default	손상된 문서를 복구하여 열었습니다.
+docx.repair.banner-tag	복구됨
+docx.repair.banner-advice	내용을 확인한 후 새 파일 이름으로 저장하십시오.
+docx.repair.banner-close	닫기
+docx.template.attach	서식 파일 및 추가 기능…
+docx.template.title	서식 파일 및 추가 기능
+docx.template.desc	서식 파일을 연결하여 스타일을 자동으로 업데이트합니다.
+docx.template.current_status	현재 서식 파일
+docx.template.attached_file	연결됨
+docx.template.normal_template	Normal 서식 파일(기본값)
+docx.template.path_label	서식 파일 경로(.dotx, .dotm, .docx)
+docx.template.path_placeholder	파일 경로를 입력하십시오
+docx.template.apply	연결
+docx.template.detach	연결 해제
+docx.template.link_styles	문서 스타일 자동 업데이트
+docx.template.link_styles_desc	열 때 서식 파일에서 문서 스타일을 업데이트합니다(w:linkStyles)
+docx.template.update_now	지금 스타일 업데이트
+docx.template.update_now_desc	지정한 서식 파일에서 최신 스타일을 즉시 가져옵니다
+docx.template.attached	서식 파일을 연결했습니다
+docx.template.detached	서식 파일 연결을 해제했습니다
+docx.template.updated	스타일을 업데이트했습니다
+docx.template.no_path	서식 파일 경로를 지정하십시오
+docx.template.close	닫기
+docx.list.define-style	새 목록 스타일 정의…
+docx.list.define-style.title	새 목록 스타일 정의
+docx.list.define-style.name	이름
+docx.list.define-style.name-placeholder	목록 스타일 이름
+docx.list.define-style.level	수정할 수준
+docx.list.define-style.format	이 수준의 번호 스타일
+docx.list.define-style.prefix	앞에 붙는 문자
+docx.list.define-style.suffix-text	뒤에 붙는 문자
+docx.list.define-style.start-at	시작 번호
+docx.list.define-style.align	맞춤
+docx.list.define-style.follow-number	번호 뒤에 넣을 문자
+docx.list.define-style.indent-left	왼쪽 들여쓰기
+docx.list.define-style.indent-hanging	내어쓰기
+docx.list.define-style.add	추가
+docx.list.define-style.cancel	취소
+docx.list.styles	목록 스타일
+docx.list.styles.empty	(목록 스타일 없음)
+docx.align.left	왼쪽
+docx.align.center	가운데
+docx.align.right	오른쪽
+docx.file.convert	호환 모드 변환
+docx.file.convert.done	문서를 최신 형식(Word 2013-2024)으로 변환했습니다
+docx.infobar.compat.title	[호환 모드]
+docx.infobar.compat.message	이 문서는 호환 모드입니다. 모든 새 기능을 사용하려면 최신 형식으로 변환하십시오.
+docx.infobar.compat.convert	최신 형식으로 변환
+docx.compat.current-mode	현재 문서 형식
+docx.design.themes	테마
+docx.design.themes.office	Office
+docx.design.themes.office_2013_2022	Office 2013 - 2022
+docx.design.themes.office_2007_2010	Office 2007 - 2010
+docx.design.themes.facet	패싯
+docx.design.themes.gallery	갤러리
+docx.design.themes.integral	인테그럴
+docx.design.themes.ion	이온
+docx.design.themes.organic	유기적
+docx.design.themes.retrospect	회고
+docx.design.themes.slice	슬라이스
+docx.design.themes.customize	테마 색 및 글꼴 편집…
+docx.design.themes.applied	"{name}" 테마를 적용했습니다
+docx.design.theme-colors	색
+docx.design.theme-colors.office	Office
+docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
+docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
+docx.design.theme-colors.grayscale	회색 음영
+docx.design.theme-colors.blue_warm	파랑 따뜻한 톤
+docx.design.theme-colors.blue	파랑
+docx.design.theme-colors.blue_green	파랑 녹색
+docx.design.theme-colors.green	녹색
+docx.design.theme-colors.orange	주황
+docx.design.theme-colors.red_orange	빨강 주황
+docx.design.theme-colors.violet	보라
+docx.design.theme-colors.aspect	측면
+docx.design.theme-colors.median	중앙값
+docx.design.theme-colors.customize	색 사용자 지정…
+docx.design.theme-colors.applied	"{name}" 테마 색을 적용했습니다
+docx.design.theme-colors.custom-applied	사용자 지정 테마 색 및 글꼴을 적용했습니다
+docx.picture.edit-wrap-points	텍스트 감싸기 점 편집
+docx.picture.wrap-points.rect	직사각형
+docx.picture.wrap-points.diamond	마름모
+docx.picture.wrap-points.octagon	팔각형
+docx.picture.wrap-points.inset	들어감
+docx.picture.wrap-points.reset	텍스트 감싸기 점 다시 설정
+docx.picture.wrap-points.add-vertex	꼭짓점 추가
+docx.master-doc	마스터 문서
+docx.master-doc.panel	마스터 문서 및 하위 문서…
+docx.master-doc.title	마스터 문서 및 하위 문서
+docx.master-doc.target-label	하위 문서 파일 경로(.docx)
+docx.master-doc.insert	하위 문서 삽입
+docx.master-doc.create-from-heading	제목으로 하위 문서 만들기
+docx.master-doc.toggle-expand	하위 문서 펼치기/접기
+docx.master-doc.lock	하위 문서 잠금
+docx.master-doc.unlink	하위 문서 연결 끊기(마스터에 병합)
+docx.master-doc.merge	인접한 하위 문서 병합
+docx.master-doc.split	하위 문서 나누기
+docx.master-doc.empty	(하위 문서 없음)
+docx.master-doc.collapsed-tag	[접힘]
+docx.ink	그리기(잉크)
+docx.ink.panel	잉크 주석 및 그리기 도구…
+docx.ink.title	그리기(잉크)
+docx.ink.tools	그리기 도구
+docx.ink.pen	펜
+docx.ink.pencil	연필
+docx.ink.highlighter	형광펜
+docx.ink.eraser	지우개
+docx.ink.lasso	올가미 선택
+docx.ink.draw-with-mouse	터치/마우스로 그리기
+docx.ink.ink-to-shape	잉크를 도형으로(자동)
+docx.ink.convert-now	선택한 잉크를 도형으로 변환
+docx.ink.ink-editor	잉크 편집기(제스처)
+docx.ink.thickness	두께
+docx.ink.color	펜 색
+docx.ink.effects	잉크 효과
+docx.ink.effect.none	단색
+docx.ink.effect.rainbow	무지개
+docx.ink.effect.galaxy	은하
+docx.ink.effect.lava	용암
+docx.ink.effect.ocean	바다
+docx.ink.effect.rosegold	로즈 골드
+docx.ink.effect.gold	금
+docx.ink.effect.silver	은
+docx.ink.effect.bronze	청동
+docx.ink.actions	선택한 잉크 작업
+docx.ink.select-all	잉크 모두 선택
+docx.ink.erase-selected	선택한 잉크 지우기
+docx.ink.erase-all	잉크 모두 지우기
+docx.ink.status.drawn	잉크 획을 추가했습니다
+docx.ink.status.converted-shape	잉크를 도형으로 변환했습니다
+docx.ink.status.erased	잉크를 지웠습니다
+docx.ink.status.selected-count	잉크 획 {count}개를 선택했습니다
+docx.ink.status.gesture-delete	제스처: 취소선으로 텍스트를 삭제했습니다
+docx.ink.status.gesture-select	제스처: 원으로 텍스트를 선택했습니다
+docx.ink.status.gesture-highlight	제스처: 텍스트를 강조했습니다
+docx.ink.status.gesture-space	제스처: 공백을 넣었습니다
+docx.file.convert-format	문서 형식 변환 및 내보내기…
+docx.convert.title	문서 형식 변환
+docx.convert.desc	Word 97-2003(.doc), RTF, 일반 텍스트, HTML 또는 OpenDocument(.odt)로 내보내거나, 이들 형식과 PDF에서 가져올 수 있습니다.
+docx.convert.format.doc	Word 97-2003 문서(.doc)
+docx.convert.format.rtf	서식 있는 텍스트(.rtf)
+docx.convert.format.txt	일반 텍스트(.txt)
+docx.convert.format.html	웹 페이지(.html)
+docx.convert.format.odt	OpenDocument 텍스트(.odt)
+docx.convert.format.md	Markdown 문서(.md)
+docx.convert.export-title	다른 형식으로 내보내기
+docx.convert.export-path	출력 파일 경로
+docx.convert.export-btn	내보내기
+docx.convert.import-title	외부 형식 또는 PDF에서 가져와 변환
+docx.convert.import-desc	원본 파일 경로(.doc / .rtf / .txt / .html / .odt / .pdf)
+docx.convert.import-btn	변환하여 열기
+docx.convert.exported	문서를 내보냈습니다
+docx.convert.imported	문서를 가져와 변환했습니다
+docx.convert.error-no-path	파일 경로를 입력하십시오
+docx.convert.close	닫기
+docx.screen-reader	화면 낭독기 탐색…
+docx.screen-reader.title	화면 낭독기 탐색
+docx.screen-reader.current	현재 커서 안내
+docx.screen-reader.prev	이전 랜드마크
+docx.screen-reader.next	다음 랜드마크
+docx.screen-reader.filter.all	모두
+docx.screen-reader.filter.headings	제목
+docx.screen-reader.filter.tables	표
+docx.screen-reader.filter.graphics	그래픽
+docx.screen-reader.filter.links	링크
+docx.screen-reader.filter.lists	목록
+docx.screen-reader.filter.comments	메모
+docx.screen-reader.filter.footnotes	각주
+docx.screen-reader.filter.fields	필드
+docx.read-aloud	소리 내어 읽기…
+docx.read-aloud.title	소리 내어 읽기
+docx.read-aloud.speaking	현재 읽는 문단
+docx.read-aloud.prev	이전
+docx.read-aloud.next	다음
+docx.read-aloud.play	재생
+docx.read-aloud.pause	일시 정지
+docx.read-aloud.speed	읽기 속도
+docx.read-aloud.voice	음성 선택
+docx.read-aloud.voice.default	시스템 기본 음성
+docx.read-aloud.voice.kyoko	Kyoko(일본어, 여성)
+docx.read-aloud.voice.otoya	Otoya(일본어, 남성)
+docx.read-aloud.voice.samantha	Samantha(영어, 여성)
+docx.read-aloud.voice.alex	Alex(영어, 남성)
+docx.quick-parts.gallery.quick-parts	빠른 입력
+docx.quick-parts.gallery.auto-text	자동 텍스트
+docx.quick-parts.gallery.custom	사용자 지정
+docx.quick-parts.option.content-only	내용만 삽입
+docx.quick-parts.option.paragraph	내용을 별도의 문단에 삽입
+docx.quick-parts.option.page	내용을 별도의 페이지에 삽입
+docx.quick-parts.scope.global	모든 문서
+docx.quick-parts.scope.document	이 문서
+docx.quick-parts.default-category	일반
+docx.quick-parts.default-name	새 빌딩 블록
+docx.quick-parts.name-required	이름을 입력하십시오.
+docx.quick-parts.registered	빌딩 블록 "{name}"을(를) 저장했습니다.
+docx.quick-parts.inserted	빌딩 블록 "{name}"을(를) 삽입했습니다.
+docx.quick-parts.deleted	빌딩 블록 "{name}"을(를) 삭제했습니다.
+docx.quick-parts.save-title	새 빌딩 블록 만들기
+docx.quick-parts.field.page	PAGE(페이지 번호)
+docx.quick-parts.field.numpages	NUMPAGES(전체 페이지 수)
+docx.quick-parts.field.filename	FILENAME(파일 이름)
+docx.quick-parts.field.autotext	AUTOTEXT(자동 텍스트)
+docx.quick-parts.field.date	DATE(오늘 날짜)
+docx.quick-parts.field.time	TIME(현재 시간)
+docx.source-manager.added-current	"{tag}"을(를) 현재 문서에 추가했습니다.
+docx.source-manager.saved-master	"{tag}"을(를) 마스터 목록에 저장했습니다.
+docx.source-manager.deleted-master	"{tag}"을(를) 마스터 목록에서 삭제했습니다.
+docx.source-manager.deleted-current	"{tag}"을(를) 현재 문서에서 삭제했습니다.
+docx.source-manager.tag-placeholder	태그(예: Smith2024)
+docx.source-manager.author-placeholder	작성자(예: 홍길동)
+docx.source-manager.title-placeholder	제목
+docx.source-manager.year-placeholder	연도(예: 2024)
+docx.source-manager.publisher-placeholder	출판사
+docx.source-manager.city-placeholder	도시(예: 서울)
+docx.source-manager.tag-required	태그 이름을 입력하십시오.
+docx.source-manager.saved-master2	"{tag}"을(를) 마스터 목록에 저장했습니다.
+docx.source-manager.saved-current	"{tag}"을(를) 현재 문서에 저장했습니다.
+docx.source-manager.citation-inserted	인용 "{tag}"을(를) 삽입했습니다.
+docx.list-style.default-name	사용자 지정 목록
+docx.print-panel.range.no-selection	선택 영역 없음
+docx.print-panel.pages-of-total	전체 {total}페이지 중
+docx.template.parse-error	구문 분석 오류: {error}
+docx.template.no-word-data	서식 파일에 Word 문서 데이터가 없습니다.
+docx.template.no-document	열린 문서가 없습니다.
+docx.template.updated-count	{title}({n})
+docx.view.view-mode	보기 모드
+docx.color-panel.text-color	글꼴 색
+
+docx.ruler.horizontal	가로 눈금자
+docx.compress.target	대상
+docx.compress.entire-file	파일 전체
+docx.compress.selected-picture	선택한 그림
+docx.paragraph-panel.line-type	줄 간격 종류
+docx.tab-panel.registered-stops	등록된 탭 위치
+docx.tab-panel.no-stops	위치를 입력하고 설정을 선택하여 탭 위치를 추가하십시오
+color.editor.palette	팔레트
+color.editor.current	현재 색
+color.editor.previous	이전 색
+color.editor.hue	색조
+color.editor.saturation	채도
+color.editor.brightness	밝기
+color.editor.red	빨강
+color.editor.green	녹색
+color.editor.blue	파랑
+
+docx.tab-panel.operation-help	설정은 위치, 맞춤 및 채움 문자를 함께 등록하며, 같은 위치의 탭 위치는 대체됩니다. 행을 선택하고 지우기를 누르면 삭제됩니다. 적용을 누르면 목록이 문서에 반영됩니다.
+merge.flow.title	병합 문서 만들기
+merge.flow.recipients	받는 사람
+merge.flow.compose	작성
+merge.flow.preview	미리 보기
+merge.flow.output	출력
+merge.flow.start-title	받는 사람 준비
+merge.flow.start-help	목록의 각 받는 사람을 위해 개인화된 문서를 만듭니다.
+merge.flow.load	받는 사람 파일 불러오기…
+merge.flow.formats	형식: XLSX, CSV, TSV, XLS, XLSM
+merge.flow.equation	받는 사람 목록 + 이 문서 → 개인화된 편지
+merge.flow.edit-recipients	받는 사람 편집…
+merge.flow.count	{n}개 선택 / 전체 {total}개
+merge.flow.target-count	받는 사람 {n}명 선택됨
+merge.flow.new-list	받는 사람 목록 만들기…
+merge.flow.name	이름
+merge.flow.company	회사
+merge.flow.address	주소
+merge.flow.compose-title	문서에 필드 삽입
+merge.flow.compose-help	문서에서 삽입 위치를 클릭한 다음 아래에서 필드를 선택하십시오.
+merge.flow.advanced	주소, 인사말 및 조건
+merge.flow.condition	조건부 텍스트 삽입…
+merge.flow.preview-title	결과 검토
+merge.flow.preview-help	받는 사람을 바꾸어 개인화된 문서를 검토하십시오.
+merge.flow.fields	필드
+merge.flow.result	결과
+merge.flow.output-title	만들기 또는 인쇄
+merge.flow.output-help	출력 방법을 선택한 다음 포함할 받는 사람을 설정하십시오.
+merge.flow.document	문서 만들기
+merge.flow.pdf	PDF로 저장
+merge.flow.print	인쇄
+merge.flow.back	뒤로
+merge.flow.next-compose	작성
+merge.flow.next-preview	검토
+merge.flow.next-output	출력
+merge.flow.settings	출력 설정
+merge.flow.recipient-help	선택한 받는 사람이 포함됩니다. 세 줄 손잡이를 끌어서 순서를 바꾸십시오.
+merge.flow.filter	받는 사람 필터링…
+merge.flow.columns	열 편집…
+merge.flow.confirm-recipients	확인
+merge.flow.import-title	받는 사람 파일 검토
+merge.flow.import-help	시트와 머리글 행을 확인하십시오. 미리 보기에는 처음 5개 레코드가 표시됩니다.
+merge.flow.sheet	가져올 시트
+merge.flow.header	첫 행을 열 이름으로 사용
+merge.flow.import-confirm	가져오기
+merge.flow.columns-help	열을 추가하거나 삭제합니다. 문서에 이미 삽입된 필드는 바뀌지 않습니다.
+merge.flow.recipient-draft	받는 사람 목록을 확인하면 변경 내용이 반영됩니다.
+merge.flow.filter-help	정확히 일치하려면 열=값, 부분 일치하려면 열~값을 사용하십시오. 비워 두면 필터가 해제됩니다.
+merge.flow.condition-help	필드 값에 따라 다른 텍스트를 삽입합니다.
+merge.flow.condition-field	검사할 필드
+merge.flow.equals	값이 다음과 같을 때
+merge.flow.yes	일치할 때의 텍스트
+merge.flow.no	그 밖의 경우의 텍스트
+merge.flow.kind-help	문서 종류를 선택하십시오. 봉투와 레이블은 문서 레이아웃도 바꿉니다.
+merge.flow.combine	문서 묶기
+merge.flow.one-file	한 파일로 합치기
+merge.flow.separate-file	받는 사람마다 파일 만들기
+merge.flow.output-location	다음 대화 상자에서 저장 위치나 프린터를 선택하십시오.
+merge.flow.column-number	열 {n}
+merge.flow.data	데이터
+merge.flow.unsupported	XLSX, CSV, TSV, XLS 또는 XLSM 받는 사람 파일을 선택하십시오.
+merge.flow.invalid-data	열 이름은 고유하고 비어 있지 않아야 하며, 받는 사람이 한 명 이상 있어야 합니다.
+merge.flow.filter-simple-help	필드와 비교 방식을 선택한 다음 값을 입력하십시오. 비워 두면 필터가 해제됩니다.
+merge.flow.contains	포함
+merge.flow.exact	같음
+merge.flow.filter-value	일치시킬 값
+merge.review.fields-list	삽입할 병합 필드
+merge.review.row-number	받는 사람 {n}
+merge.review.no-issues	병합 필드 문제가 없습니다.
+merge.review.issue-count	{n}개 항목을 검토해야 합니다
+merge.review.empty-field	{name}: {field}이(가) 비어 있습니다
+merge.review.missing-field	받는 사람 목록에 “{field}” 필드가 없습니다
+merge.review.more-issues	비어 있는 필드가 더 있습니다. 받는 사람 목록을 검토하십시오.
+merge.review.continue-empty	빈 필드가 있는 상태로 출력
+merge.review.fix-missing	항목을 선택하여 문서를 확인하고 필드나 받는 사람 목록을 수정하십시오.
+merge.review.actual-output	이번 출력: 받는 사람 {n}명
+merge.review.more-recipients	외 {n}명
+merge.review.invalid-range	선택한 받는 사람 목록 안에서 올바른 시작 위치와 끝 위치를 입력하십시오.
+merge.review.output-range	출력할 받는 사람(대상 목록의 위치)
+merge.review.current-recipient	현재 받는 사람: {name}
+merge.review.all-view	모두 표시
+merge.review.targets-view	대상만 표시
+merge.review.filtered-out	필터로 제외됨
+merge.review.included	포함됨
+merge.review.excluded	제외됨
+merge.review.target	대상
+merge.review.edit-row	이 받는 사람 편집
+merge.review.delete-row	이 받는 사람 삭제
+merge.review.move-up	받는 사람을 위로 이동
+merge.review.move-down	받는 사람을 아래로 이동
+merge.review.drag-row	끌어서 받는 사람 순서 바꾸기
+merge.review.recipient-help	선택한 받는 사람이 출력됩니다. 필터 조건으로 제외된 받는 사람을 되돌리려면 필터를 지우십시오.
+merge.review.recipients-title	받는 사람 목록 편집
+merge.review.clear-filter	필터 지우기
+merge.review.list-counts	표시 {shown} · 대상 {target} · 전체 {total}
+merge.review.select-visible	표시된 받는 사람 포함
+merge.review.clear-visible	표시된 대상 제외
+merge.review.header-row	가져오기 범위의 첫 행을 머리글로 사용
+merge.review.import-advanced	범위 및 머리글 변경…
+merge.review.import-range-help	행과 열은 원본의 1부터 시작하는 위치를 사용합니다. 범위를 적용하면 미리 보기가 갱신됩니다.
+merge.review.start-row	시작 행
+merge.review.end-row	끝 행
+merge.review.start-column	시작 열
+merge.review.end-column	끝 열
+merge.review.apply-range	범위 적용
+merge.review.rename-headers	머리글 이름 편집
+merge.review.invalid-headers	비어 있거나 중복된 머리글 이름을 수정하십시오.
+merge.review.invalid-import-range	파일 안에서 올바른 행과 열 범위를 입력하십시오.
+merge.review.save-list	받는 사람 목록을 XLSX로 저장…
+merge.review.copy-help	가져온 사본을 편집하고 있습니다. 원본 파일은 바뀌지 않습니다.
+merge.review.resume-help	편집한 받는 사람을 XLSX로 저장하면 다음에 불러올 수 있습니다. 모든 행의 값이 저장되며, 필터와 포함 설정은 저장되지 않습니다.
+merge.review.list-saved	받는 사람 목록을 XLSX로 저장했습니다.
+merge.review.kind-help	문서 종류를 선택하십시오. 봉투와 레이블은 현재 문서의 본문을 바꿉니다.
+merge.review.replace-warning	현재 본문 전체를 지우고 봉투나 레이블 레이아웃으로 바꿉니다. 용지 크기만 바꾸는 것이 아닙니다. 적용한 후에는 실행 취소할 수 있습니다.
+merge.review.replace-ack	현재 문서 본문 바꾸기
+merge.review.replace-action	본문을 바꾸고 적용
+merge.review.resume-short	받는 사람은 문서에 저장되지 않습니다. 나중에 이어서 작업하려면 XLSX로 저장한 후 불러오십시오.
+merge.review.select-all-header	표시된 모든 받는 사람 선택
+
+docx.list.define-style.text-example	예를 들어, 앞에 Chapter, 뒤에 : 를 지정하면 Chapter 1:, Chapter 2: 같은 형식이 됩니다.
+
+shape.effects.basic	기본
+shape.effects.decoration	장식
+shape.effects.gradient-angle	각도
+shape.effects.stop-position	중지점 위치
+shape.effects.stop-color	중지점 색
+shape.effects.shadow-color	색
+shape.effects.shadow-transparency	투명도
+shape.effects.shadow-size	크기
+shape.effects.shadow-blur	흐리게
+shape.effects.shadow-angle	각도
+shape.effects.shadow-distance	거리
+shape.effects.glow-color	색
+shape.effects.glow-transparency	투명도
+shape.effects.glow-size	크기
+shape.effects.soft-size	너비
+shape.effects.reflection-transparency	투명도
+shape.effects.reflection-size	크기
+shape.effects.reflection-blur	흐리게
+shape.effects.reflection-distance	거리
+shape.effects.remove-stop	중지점 삭제
+shape.effects.enable-0	그라데이션 사용
+shape.effects.enable-1	그림자 사용
+shape.effects.enable-2	네온 사용
+shape.effects.enable-3	부드러운 가장자리 사용
+shape.effects.enable-4	반사 사용
+
+docx.find.replace-next	현재 항목을 바꾸고 다음 찾기
+docx.quick-parts.tab.parts	빌딩 블록
+docx.quick-parts.tab.properties	속성
+docx.quick-parts.tab.fields	필드
+docx.selection-pane.object-number	개체 {number}
+docx.selection-pane.object-name	개체
+
+docx.fit-text.title	텍스트 맞춤
+docx.fit-text.width	너비
+docx.fit-text.characters	글자
+docx.fit-text.no-selection	선택 영역이 없습니다. 텍스트를 선택한 후 다시 시도하십시오.
+docx.align.distribute-line	배분(줄)
+docx.tate-chu-yoko.fit-line	줄에 맞춤
+_docx.tab-leader-hyphen	하이픈
+_docx.tab-leader-underscore	밑줄
+_docx.tab-leader-heavy	굵은 선
+_docx.tab-leader-middle-dot	가운뎃점
+_docx.tab-bar	막대
+_docx.tab-num	목록
+docx.marks.page-break	페이지 나누기
+docx.marks.column-break	단 나누기
+docx.header-footer.close	머리글 및 바닥글 닫기
+docx.view.marks.optional-hyphens	선택적 하이픈
+docx.view.marks.anchors	개체 앵커
+docx.page-setup.tab-other	레이아웃
+docx.page-setup.columns	단
+docx.page-setup.columns-unit	단
+docx.page-setup.grid-spec	격자
+docx.page-setup.grid-default	격자 없음
+docx.page-setup.grid-lines	줄 격자만 지정
+docx.page-setup.grid-lines-chars	줄 및 글자 격자 지정
+docx.page-setup.grid-snap	원고지(글자에 맞춤)
+docx.page-setup.orientation	용지 방향
+docx.page-setup.paper-kind	용지 크기
+docx.page-setup.paper-a5	A5(148 x 210mm)
+docx.page-setup.paper-b4	B4(257 x 364mm)
+docx.page-setup.paper-legal	Legal(8.5 x 14인치)
+docx.page-setup.paper-custom	사용자 지정
+docx.page-setup.apply-to	적용 대상
+docx.page-setup.apply-all	문서 전체
+docx.page-setup.apply-section	이 구역
+docx.page-setup.bad-columns	1에서 12 사이의 정수로 단 수를 입력하십시오.
+docx.page-setup.bad-char-pitch	0보다 큰 글자 피치를 입력하십시오.
+docx.page-setup.genko-style	원고지 스타일
+docx.page-setup.genko-none	원고지 없음
+docx.page-setup.genko-grid	칸이 있는 원고지
+docx.page-setup.genko-underline	밑줄이 있는 원고지
+docx.page-setup.genko-frame	바깥 테두리가 있는 원고지
+docx.page-setup.genko-color	선 색
+docx.page-setup.genko-color-green	녹색
+docx.page-setup.genko-color-black	검정
+docx.page-setup.genko-color-red	빨강
+docx.page-setup.genko-color-blue	파랑
+docx.page-setup.genko-color-gray	회색
+docx.font-panel.nothing-changed	적용할 변경 내용이 없습니다.
+docx.paragraph-panel.nothing-changed	적용할 변경 내용이 없습니다.
+docx.edit-blocked.protected	문서가 보호되어 있거나(최종본으로 표시, 읽기 전용) 있어 이 변경을 할 수 없습니다.
+docx.style-panel.east-asian-font	동아시아
+docx.style-panel.latin-font	영어
+docx.style-panel.theme-body-latin	+본문
+docx.style-panel.theme-heading-latin	+제목
+docx.style-panel.theme-body-east-asian	+본문 아시아
+docx.style-panel.theme-heading-east-asian	+제목 아시아
+docx.odt-unkept.headers	머리글 및 바닥글
+docx.odt-unkept.notes	각주 및 미주
+docx.odt-unkept.comments	메모
+docx.odt-unkept.shapes	도형 및 텍스트 상자
+docx.odt-unkept.layout	페이지 설정, 단락 들여쓰기 및 간격, 번호 매기기, 표 테두리 및 너비
+docx.odt-unkept.controls	양식 및 콘텐츠 컨트롤(확인란, 드롭다운 목록 등, 표시되는 내용은 텍스트로 남습니다)
+docx.odt-unkept.table-styles	표 스타일(머리글 행과 줄무늬의 서식, 표의 모양은 그대로 유지됩니다)

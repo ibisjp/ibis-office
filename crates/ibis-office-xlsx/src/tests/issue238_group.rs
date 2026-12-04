@@ -226,7 +226,7 @@ fn spread_more() {
 fn opens_as_group() {
     let dir = crate::shell::scenario::repo_root().join("target/scenario/issue238-open");
     std::fs::create_dir_all(&dir).unwrap();
-    let data = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/xlsx-compatibility-v1.xlsx")).unwrap();
+    let data = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-compatibility-v1.xlsx")).unwrap();
     let opened = ibis_formats::open(data).unwrap();
     let mut presentation = opened.presentation.clone();
     std::sync::Arc::make_mut(presentation.workbook.as_mut().unwrap()).selected_tabs = vec![0, 2];

@@ -12,7 +12,7 @@ use ibis_doc_model::form_control::{ControlHit, radio_group, resolve};
 use ibis_doc_model::{CellEdit, CellInput, CellValue, Command, ControlKind, FormControl, ShapeId, ShapeKind, SheetCommand, SlideId};
 
 use crate::shell::chrome::{MenuEntry, MenuItem, fill_menu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[derive(Clone, Copy, Debug)]
@@ -22,7 +22,7 @@ pub(crate) struct ControlThumbDrag {
 }
 
 #[ibis_office_macros::editor_ext(ControlExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// A press on a control shape: operates it unless design mode or a selection modifier is active.
     pub(crate) fn control_press(&mut self, shape: ShapeId, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.is_design_mode_active() || event.modifiers.alt || event.modifiers.platform || event.modifiers.control {

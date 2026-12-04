@@ -1,0 +1,3129 @@
+# ibisOffice UI text (Traditional Chinese): xlsx 負責人。鍵<TAB>文字（shell/i18n.rs）。
+xlsx.sort	排序範圍
+xlsx.delete-row	刪除列
+xlsx.delete-column	刪除欄
+xlsx.delete-cells	刪除儲存格…
+xlsx.rename-sheet	重新命名工作表…
+xlsx.duplicate-sheet	複製工作表
+xlsx.hide-sheet	隱藏工作表
+xlsx.delete-sheet	刪除工作表
+xlsx.freeze	凍結
+xlsx.freeze-panes	凍結窗格
+xlsx.unfreeze-panes	取消凍結窗格
+xlsx.freeze-at-selection	在選取位置凍結窗格
+xlsx.freeze-top-row	凍結頂端列
+xlsx.freeze-first-column	凍結第一欄
+xlsx.print-area-menu	列印範圍
+xlsx.set-print-area	設定列印範圍
+xlsx.print-area-add	新增至列印範圍
+xlsx.clear-print-area	清除列印範圍
+xlsx.cell-link-open	開啟超連結
+xlsx.cell-link-edit	編輯超連結…
+xlsx.cell-link-remove	移除超連結
+xlsx.ruler	尺規
+xlsx.ruler-unit	尺規單位
+xlsx.ruler-unit.cm	公分 (cm)
+xlsx.ruler-unit.mm	公釐 (mm)
+xlsx.ruler-unit.inch	英吋 (in)
+xlsx.ruler-unit.point	點 (pt)
+xlsx.ruler-unit.pica	派卡 (pica)
+xlsx.gridlines	顯示格線
+xlsx.headings	顯示標題
+xlsx.formula-bar	顯示編輯列
+xlsx.show-formulas	顯示公式
+xlsx.show-zeros	顯示零值
+xlsx.hide-ink	隱藏筆跡
+xlsx.normal-view	標準模式
+xlsx.page-break-preview	換頁預覽
+xlsx.page-layout	整頁模式
+xlsx.clear-filter	清除篩選
+xlsx.name-manager	名稱管理員
+xlsx.define-name	定義名稱…
+xlsx.page-setup	版面設定…
+xlsx.margins	邊界
+xlsx.header-footer	頁首及頁尾…
+xlsx.spelling.check	拼字檢查…
+xlsx.spelling	拼字檢查…
+xlsx.insert-link	插入連結…
+xlsx.insert-symbol	符號…
+xlsx.logical-functions	邏輯函數
+xlsx.datetime-functions	日期及時間函數
+xlsx.fn.ifs	IFS
+xlsx.fn.iferror	IFERROR
+xlsx.fn.and	AND
+xlsx.fn.or	OR
+xlsx.fn.not	NOT
+xlsx.underline-menu	底線
+xlsx.underline-single	單底線
+xlsx.underline-double	雙底線
+xlsx.screenshot	螢幕擷取畫面
+xlsx.screenshot.available-windows	可用的視窗
+xlsx.screenshot.clipping	畫面剪輯…
+xlsx.screenshot.clipboard	從剪貼簿擷取畫面
+xlsx.insert.screenshot	螢幕擷取畫面
+xlsx.insert.screenshot.available-windows	可用的視窗
+xlsx.insert.screenshot.clipping	畫面剪輯…
+xlsx.insert.screenshot.clipboard	從剪貼簿擷取畫面
+xlsx.zoom-selection	縮放至選取範圍
+xlsx.custom-views	自訂檢視…
+xlsx.hide-window	隱藏視窗
+xlsx.unhide-window	取消隱藏視窗…
+xlsx.insert-row-above	在上方插入列
+xlsx.insert-row-below	在下方插入列
+xlsx.insert-column-left	在左側插入欄
+xlsx.insert-column-right	在右側插入欄
+xlsx.insert-cells	插入儲存格…
+xlsx.insert-sheet	新增工作表
+xlsx.insert-table	表格…
+xlsx.chart-format	圖表格式…
+xlsx.filter	建立篩選
+xlsx.protect	保護工作表及範圍
+xlsx.named-ranges	已命名的範圍
+xlsx.validation	資料驗證
+xlsx.validation.circle-invalid	圈選錯誤資料
+xlsx.validation.clear-circles	清除驗證圈選
+xlsx.split-text	將文字分割成多欄
+xlsx.cell-styles	儲存格樣式
+xlsx.new-cell-style	新增儲存格樣式…
+xlsx.new-cell-style-title	新增儲存格樣式
+conditional.expression	公式為 True
+xlsx.header-clear	清除內容
+xlsx.header-clear-formats	清除格式
+xlsx.fill-none	無填滿
+xlsx.number-format-custom	自訂…
+xlsx.merge-center	跨欄置中
+xlsx.merge-across	跨欄合併
+xlsx.merge	合併儲存格
+xlsx.unmerge	取消合併儲存格
+xlsx.shrink	縮小字型以符合欄寬
+xlsx.unhide-sheet	取消隱藏工作表
+xlsx.tab-color-none	無色彩
+xlsx.move-sheet-left	將工作表左移
+xlsx.move-sheet-right	將工作表右移
+xlsx.split	分割
+xlsx.sort-manage	排序選項…
+xlsx.remove-duplicates	移除重複項…
+xlsx.goto-destination	到
+xlsx.goto-no-destinations	(沒有已定義的名稱或記錄)
+xlsx.goto-type-name	名稱
+xlsx.goto-type-history	記錄
+xlsx.goto-special-button	特殊…
+xlsx.goto-special	特殊目標…
+xlsx.text-to-columns	文字轉欄…
+xlsx.sort-descending	排序範圍 (遞減)
+xlsx.export-csv	CSV UTF-8 (.csv，目前的工作表)
+xlsx.export-csv-sjis	CSV Shift_JIS (.csv，目前的工作表)
+xlsx.export-tsv	文字 TSV (.tsv，目前的工作表)
+xlsx.export-ods	OpenDocument 試算表 (.ods，整個活頁簿)
+xlsx.export-html	網頁 (.html，目前的工作表)
+xlsx.insert-cells-right	插入儲存格 (現有儲存格右移)
+xlsx.delete-cells-left	刪除儲存格 (右側儲存格左移)
+xlsx.group	群組
+xlsx.ungroup	取消群組
+xlsx.collapse	隱藏詳細資料
+xlsx.expand	顯示詳細資料
+xlsx.outline-summary-below	摘要列置於詳細資料下方
+xlsx.outline-summary-right	摘要欄置於詳細資料右側
+xlsx.conditional	設定格式化的條件
+xlsx.paste-skip-blanks	略過空白儲存格
+xlsx.clear-all	全部清除
+xlsx.border-styles	框線樣式
+xlsx.border-colors	框線色彩
+xlsx.unhide-sheets	取消隱藏工作表
+xlsx.tab-colors	索引標籤色彩
+xlsx.compatibility-version	計算相容性版本
+xlsx.paste-special	選擇性貼上
+xlsx.paste-special-dots	選擇性貼上...
+xlsx.paste-comments	註解及備註
+xlsx.paste-all-except-borders	框線以外的全部內容
+xlsx.paste-column-widths	欄寬
+xlsx.paste-formulas-and-number-formats	公式及數字格式
+xlsx.paste-values-and-number-formats	值及數字格式
+xlsx.paste-operation	運算
+xlsx.paste-none	無
+xlsx.paste-options	選項
+_xlsx.light-gray	淺灰色
+_xlsx.sum	加總
+_xlsx.average	平均
+_xlsx.count-numbers	數字計數
+_xlsx.max	最大值
+_xlsx.cannot-paste-here	無法貼到這裡
+_xlsx.copy-cells-first-to-use-paste-special	請先複製儲存格，才能使用選擇性貼上
+_xlsx.resolved	已解決
+_xlsx.less-than	小於
+_xlsx.less-than-or-equal-to	小於或等於
+_xlsx.equal-to	等於
+_xlsx.not-equal-to	不等於
+_xlsx.greater-than-or-equal-to	大於或等於
+_xlsx.greater-than	大於
+_xlsx.between	介於
+_xlsx.not-between	不介於
+_xlsx.comparison-value-or-formula-e-g-10-a1-0	比較值或公式 (例如 10、A1>0)
+_xlsx.second-comparison-value-or-formula	第二個比較值或公式
+_xlsx.the-sheet-or-rule-has-changed-reopen-it	工作表或規則已變更。請重新開啟。
+_xlsx.enter-a-valid-range-or-formula-and-a-6-digit-fil	請輸入有效的範圍或公式，以及 6 位數的填滿色彩。
+_xlsx.update-rule	更新規則
+_xlsx.add-rule	新增規則
+_xlsx.add-as-copy	以複本新增
+_xlsx.delete-rules-in-selection	刪除選取範圍中的規則
+_xlsx.stop-on	停止：開
+_xlsx.stop-off	停止：關
+_xlsx.number-format-custom	數字格式 (自訂)
+_xlsx.the-sheet-has-changed-reopen-it	工作表已變更。請重新開啟。
+_xlsx.enter-a-valid-cell-range	請輸入有效的儲存格範圍。
+_xlsx.select-at-least-one-column	請至少選取一欄。
+_xlsx.check-the-range-and-headers	請檢查範圍和標題。
+_xlsx.no-duplicate-values-were-found	找不到重複的值。
+_xlsx.copy-cells	複製儲存格
+_xlsx.fill-series	以數列填滿
+_xlsx.fill-formatting-only	僅填滿格式
+_xlsx.fill-without-formatting	填滿但不含格式
+_xlsx.fill-days	以日填滿
+_xlsx.fill-weekdays	以工作日填滿
+_xlsx.fill-months	以月填滿
+_xlsx.fill-years	以年填滿
+_xlsx.cannot-fill-here	無法填滿這裡
+_xlsx.equals	等於
+_xlsx.does-not-equal	不等於
+_xlsx.greater-than-2	大於
+_xlsx.greater-than-or-equal-to-2	大於或等於
+_xlsx.less-than-2	小於
+_xlsx.less-than-or-equal-to-2	小於或等於
+_xlsx.begins-with	開頭是
+_xlsx.does-not-begin-with	開頭不是
+_xlsx.ends-with	結尾是
+_xlsx.does-not-end-with	結尾不是
+_xlsx.contains	包含
+_xlsx.does-not-contain	不包含
+_xlsx.after	之後
+_xlsx.on-or-after	等於或之後
+_xlsx.before	之前
+_xlsx.on-or-before	等於或之前
+_xlsx.tomorrow	明天
+_xlsx.today	今天
+_xlsx.yesterday	昨天
+_xlsx.next-week	下週
+_xlsx.this-week	本週
+_xlsx.last-week	上週
+_xlsx.next-month	下個月
+_xlsx.this-month	本月
+_xlsx.last-month	上個月
+_xlsx.next-quarter	下一季
+_xlsx.this-quarter	本季
+_xlsx.last-quarter	上一季
+_xlsx.next-year	明年
+_xlsx.this-year	今年
+_xlsx.last-year	去年
+_xlsx.year-to-date	本年度至今
+_xlsx.blanks	(空白)
+_xlsx.search	搜尋
+_xlsx.enter-a-date-such-as-10-7-2026	請輸入日期，例如 10/7/2026。
+_xlsx.enter-a-value	請輸入值。
+_xlsx.enter-a-number-from-1-to-100	請輸入 1 到 100 的數字。
+_xlsx.enter-a-number-from-1-to-500	請輸入 1 到 500 的數字。
+_xlsx.sort-ascending	從小到大排序
+_xlsx.sort-descending	從大到小排序
+_xlsx.text-filters	文字篩選
+_xlsx.sort-smallest-to-largest	從最小到最大排序
+_xlsx.sort-largest-to-smallest	從最大到最小排序
+_xlsx.number-filters	數字篩選
+_xlsx.sort-oldest-to-newest	從最舊到最新排序
+_xlsx.sort-newest-to-oldest	從最新到最舊排序
+_xlsx.date-filters	日期篩選
+_xlsx.select-all-search-results	(全選搜尋結果)
+_xlsx.select-all	(全選)
+_xlsx.sort-by-cell-color	依儲存格色彩排序
+_xlsx.filter-by-cell-color	依儲存格色彩篩選
+_xlsx.sort-by-font-color	依字型色彩排序
+_xlsx.filter-by-font-color	依字型色彩篩選
+_xlsx.equals-2	等於…
+_xlsx.does-not-equal-2	不等於…
+_xlsx.begins-with-2	開頭是…
+_xlsx.ends-with-2	結尾是…
+_xlsx.contains-2	包含…
+_xlsx.does-not-contain-2	不包含…
+_xlsx.greater-than-3	大於…
+_xlsx.greater-than-or-equal-to-3	大於或等於…
+_xlsx.less-than-3	小於…
+_xlsx.less-than-or-equal-to-3	小於或等於…
+_xlsx.before-2	之前…
+_xlsx.after-2	之後…
+_xlsx.between-2	介於…
+_xlsx.top-10	前 10 項…
+_xlsx.above-average	高於平均
+_xlsx.below-average	低於平均
+_xlsx.all-dates-in-the-period	期間內的所有日期 ▾
+_xlsx.all-dates-in-the-period-2	期間內的所有日期 ▸
+_xlsx.custom-filter	自訂篩選…
+_xlsx.autofilter-options	自動篩選選項
+_xlsx.none	(無)
+_xlsx.use-to-represent-any-single-character-use-to-rep	使用 ? 代表任何單一字元。使用 * 代表任何一連串字元。
+_xlsx.top-10-autofilter	前 10 項自動篩選
+_xlsx.top	最大 ▾
+_xlsx.bottom	最小 ▾
+_xlsx.percent	百分比 ▾
+_xlsx.items	項 ▾
+_xlsx.find-what	尋找目標
+_xlsx.replace-with	取代為
+_xlsx.include-formulas	包含公式
+_xlsx.no-matching-cells-were-found	找不到相符的儲存格。
+_xlsx.numbers	數字
+_xlsx.column	欄
+_xlsx.row	列
+_xlsx.autofit-column-width	自動調整欄寬
+_xlsx.autofit-row-height	自動調整列高
+_xlsx.https-or-sheet1-a1	https://… 或 #Sheet1!A1
+_xlsx.no-link	(無連結)
+_xlsx.sheet	工作表
+_xlsx.fit-sheet-to-window	讓工作表符合視窗大小
+_xlsx.new-name	新名稱
+_xlsx.use-selection	使用選取範圍
+_xlsx.name-selection	為選取範圍命名
+_xlsx.name-manager	名稱管理員
+_xlsx.add-name	新增名稱
+_xlsx.update-name	更新名稱
+_xlsx.refers-to-or-formula	參照到或公式
+_xlsx.refers-to-or-formula-e-g-sum-a1-a5-or-0-1	參照到或公式 (例如 =SUM(A1:A5) 或 0.1)
+_xlsx.normal	標準
+_xlsx.narrow	窄
+_xlsx.wide	寬
+_xlsx.orientation	方向
+_xlsx.scale	縮放比例
+_xlsx.fit-to-1-page	調整為 1 頁
+_xlsx.print-area	列印範圍
+_xlsx.clear	清除
+_xlsx.print-area-none-used-range	列印範圍：無 (使用範圍)
+_xlsx.insert-delete-above-selected-row	在選取列上方插入/刪除
+_xlsx.the-reference-is-not-valid	參照無效。
+_xlsx.go-to	到
+_xlsx.reference	參照
+_xlsx.column-a-b	欄 (A、B…)
+_xlsx.specify-column-names-within-the-range-each-colum	請指定範圍內的欄名稱。每一欄和每個索引鍵只能指定一次。
+_xlsx.range-to-sort	要排序的範圍
+_xlsx.select-column	選取欄
+_xlsx.cell-values	儲存格值
+_xlsx.ascending	遞增
+_xlsx.descending	遞減
+_xlsx.add-column	新增欄
+_xlsx.sort	排序
+_xlsx.sort-2	排序
+_xlsx.no-fill	(無填滿)
+_xlsx.automatic	(自動)
+_xlsx.tables-cannot-overlap	表格不可重疊。
+_xlsx.there-is-no-sheet	沒有工作表。
+_xlsx.a-range-containing-merged-cells-cannot-be-made-i	包含合併儲存格的範圍無法轉換成表格。
+_xlsx.the-cell-just-below-the-range-is-not-empty-so-a	範圍正下方的儲存格不是空白，因此無法新增標題列。
+_xlsx.create-table	建立表格
+_xlsx.specify-the-data-range-to-convert-to-a-table	指定要轉換成表格的資料範圍
+_xlsx.specify-the-new-data-range-for-your-table	指定表格的新資料範圍
+_xlsx.my-table-has-headers	我的表格有標題
+_xlsx.text	文字
+_xlsx.light-orange	淺橙色
+_xlsx.number-2-decimal-places	數值 (小數 2 位)
+_xlsx.currency	貨幣
+_xlsx.accounting	會計專用
+_xlsx.short-date	簡短日期
+_xlsx.long-date	詳細日期
+_xlsx.time	時間
+_xlsx.percentage	百分比
+_xlsx.fraction	分數
+_xlsx.scientific	科學記號
+_xlsx.cannot-move-part-of-a-merged-cell	無法移動合併儲存格的一部分
+_xlsx.this-name-cannot-be-used-as-a-sheet-name	此名稱無法用作工作表名稱
+_xlsx.thin	細線
+_xlsx.hairline	極細線
+_xlsx.medium	中等
+_xlsx.medium-dashed	中等虛線
+_xlsx.medium-dash-dot	中等虛線點線
+_xlsx.medium-dash-dot-dot	中等虛線雙點線
+_xlsx.slant-dash-dot	斜線虛線點線
+_xlsx.no-underline	無底線
+_xlsx.single-underline	單底線
+_xlsx.double-underline	雙底線
+_xlsx.single-accounting-underline	會計用單底線
+_xlsx.double-accounting-underline	會計用雙底線
+_xlsx.all-borders	所有框線
+_xlsx.outside-borders	外框線
+_xlsx.bottom-border	下框線
+_xlsx.top-border	上框線
+_xlsx.left-border	左框線
+_xlsx.right-border	右框線
+_xlsx.diagonal-up-border	右上斜線
+_xlsx.diagonal-down-border	右下斜線
+_xlsx.thick-bottom-border	粗下框線
+_xlsx.double-bottom-border	雙下框線
+_xlsx.no-border	無框線
+_xlsx.center-across-selection	跨選取範圍置中
+_xlsx.fill	填滿
+_xlsx.decrease-indent	減少縮排
+_xlsx.increase-indent	增加縮排
+_xlsx.version-1	版本 1
+_xlsx.version-2	版本 2
+_xlsx.all	全部
+_xlsx.values	值
+_xlsx.formats	格式
+_xlsx.transpose	轉置
+_xlsx.paste-link	貼上連結
+_xlsx.add	加
+_xlsx.subtract	減
+_xlsx.multiply	乘
+_xlsx.divide	除
+_xlsx.edit	編輯
+_xlsx.portrait	直向
+_xlsx.landscape	橫向
+A4	A4
+B5	B5
+A3	A3
+_xlsx.letter	Letter
+_xlsx.underline-style	底線樣式
+_xlsx.find-next	找下一個
+100%	100%
+_xlsx.cut	剪下
+_xlsx.paste	貼上
+_xlsx.page-break	插入分頁符號
+_xlsx.page-number	頁碼
+_xlsx.equation	方程式
+_xlsx.formula-is-true	公式為 True
+_xlsx.conditional-formatting	設定格式化的條件
+xlsx.flash-fill	快速填入
+_xlsx.clear-filter-from-name	清除「{name}」的篩選
+_xlsx.page-1-of	第 1 頁，共 ? 頁
+_xlsx.month-m	{m} 月
+_xlsx.exported-to-path	已匯出至 {path}
+_xlsx.this-operation-can-t-be-done-err	無法執行此作業 ({err})
+_xlsx.chart-title	圖表標題
+_xlsx.format-chart	設定圖表格式
+_xlsx.select-a-chart	請選取圖表。
+_xlsx.sheet-name	工作表名稱
+_xlsx.cell-color-color	儲存格色彩 {color}
+_xlsx.rows-to-repeat-at-top	頂端重複列
+_xlsx.rows-to-repeat-at-top-rows-printed-on-every-page	頂端重複列：{rows} (每頁都會列印)
+_xlsx.rows-to-repeat-at-top-none	頂端重複列：無
+_xlsx.table-n	表格{n}
+_xlsx.count-count	計數：{count}
+_xlsx.file-name	檔案名稱
+_xlsx.font-color-color	字型色彩 {color}
+_xlsx.level-n	階層 {n}
+_xlsx.column-name	欄 {name}
+_xlsx.column-n	欄{n}
+_xlsx.a-different-chart-is-selected-open-format-chart	已選取其他圖表。請再次開啟「設定圖表格式」。
+_xlsx.print-area-range	列印範圍：{range}
+_xlsx.average-average-count-count-sum-sum	平均：{average}   計數：{count}   加總：{sum}
+_xlsx.show-rows-where-name	顯示符合下列條件的列：{name}
+_xlsx.couldn-t-export-error	無法匯出：{error}
+_xlsx.html-export-too-large	工作表太大，無法匯出為網頁
+_xlsx.the-minimum-must-be-less-than-the-maximum	最小值必須小於最大值。
+_xlsx.enter-numbers-for-the-minimum-maximum-and-major	請輸入最小值、最大值和主要刻度間距的數字 (空白表示自動)。
+_xlsx.gridlines	格線
+_xlsx.major-unit	主要刻度間距
+_xlsx.the-major-unit-must-be-greater-than-0	主要刻度間距必須大於 0。
+_xlsx.quarter-q	第 {q} 季
+_xlsx.vertical-value-axis	垂直 (值) 座標軸
+_xlsx.sort-by-color	依色彩排序
+_xlsx.filter-by-color	依色彩篩選
+_xlsx.show	顯示
+_xlsx.use-selected-rows	使用選取的列
+_xlsx.select-a-cell-in-a-table	請選取表格中的儲存格。
+xlsx.chart-axis-min	最小值
+xlsx.chart-axis-max	最大值
+xlsx.text-direction	方向
+xlsx.font-effects	上標和下標
+xlsx.fill-pattern	圖樣填滿
+xlsx.pattern-color	圖樣色彩
+xlsx.fill-gradient	漸層填滿
+_xlsx.angle-counterclockwise	逆時針角度
+_xlsx.angle-clockwise	順時針角度
+_xlsx.rotate-text-up	向上旋轉文字
+_xlsx.rotate-text-down	向下旋轉文字
+_xlsx.no-rotation	不旋轉
+_xlsx.normal-no-superscript-or-subscript	標準 (無上標或下標)
+_xlsx.75-gray	75% 灰色
+_xlsx.50-gray	50% 灰色
+_xlsx.25-gray	25% 灰色
+_xlsx.12-5-gray	12.5% 灰色
+_xlsx.6-25-gray	6.25% 灰色
+_xlsx.horizontal-stripe	水平條紋
+_xlsx.vertical-stripe	垂直條紋
+_xlsx.reverse-diagonal-stripe	反斜線條紋
+_xlsx.diagonal-stripe	對角線條紋
+_xlsx.diagonal-crosshatch	對角交叉線
+_xlsx.thick-diagonal-crosshatch	粗對角交叉線
+_xlsx.thin-horizontal-stripe	細水平條紋
+_xlsx.thin-vertical-stripe	細垂直條紋
+_xlsx.thin-reverse-diagonal-stripe	細反斜線條紋
+_xlsx.thin-diagonal-stripe	細對角線條紋
+_xlsx.thin-horizontal-crosshatch	細水平交叉線
+_xlsx.thin-diagonal-crosshatch	細對角交叉線
+xlsx.pivot-refresh	重新整理樞紐分析表
+xlsx.pivot-refresh-all	全部重新整理
+_xlsx.select-a-cell-in-a-pivottable	請選取樞紐分析表中的儲存格。
+xlsx.pivot-insert	樞紐分析表…
+xlsx.pivot-fields	樞紐分析表欄位
+xlsx.pivot-value-settings	值欄位設定…
+xlsx.pivot-options	樞紐分析表選項…
+xlsx.pivot-show-details	顯示詳細資料
+xlsx.pivot-calculated-field	計算欄位…
+xlsx.pivot-calculated-item	計算項目…
+_xlsx.insert-calculated-field	插入計算欄位
+_xlsx.insert-field	插入欄位
+_xlsx.calculated-field-added	已新增計算欄位
+_xlsx.calculated-field-deleted	已刪除計算欄位
+_xlsx.name	名稱
+_xlsx.formula	公式
+_xlsx.fields	欄位
+_xlsx.please-enter-a-field-name	請輸入欄位名稱
+_xlsx.please-enter-a-formula	請輸入公式
+_xlsx.insert-calculated-item	插入計算項目
+_xlsx.insert-item	插入項目
+_xlsx.calculated-item-added	已新增計算項目
+_xlsx.calculated-item-deleted	已刪除計算項目
+_xlsx.please-enter-an-item-name	請輸入項目名稱
+_xlsx.please-enter-a-formula-2	請輸入公式
+_xlsx.items-2	項目
+_xlsx.no-fields-available	沒有可用的欄位
+xlsx.pivot-group	群組…
+xlsx.pivot-ungroup	取消樞紐分析表群組
+_xlsx.table-or-range	表格或範圍
+_xlsx.where-to-place-the-pivottable	放置樞紐分析表的位置
+_xlsx.new-worksheet	新工作表
+_xlsx.existing-worksheet	現有工作表
+_xlsx.create	建立
+_xlsx.choose-fields-to-add-to-the-report	選擇要新增到報表的欄位
+_xlsx.filters	篩選
+_xlsx.summarize	摘要
+_xlsx.values-2	Σ 值
+_xlsx.pivottable	樞紐分析表
+_xlsx.the-data-range-is-not-valid	資料範圍無效。
+_xlsx.select-a-range-of-two-or-more-rows-with-a-headin	請選取兩列以上的範圍，且每欄都要有標題。
+_xlsx.the-location-is-not-valid	位置無效。
+_xlsx.count	計數
+_xlsx.max-2	最大值
+_xlsx.min	最小值
+_xlsx.product	乘積
+_xlsx.stddev	標準差
+_xlsx.stddevp	母體標準差
+_xlsx.var	變異數
+_xlsx.varp	母體變異數
+_xlsx.create-pivottable	建立樞紐分析表
+_xlsx.pivottable-fields	樞紐分析表欄位
+_xlsx.the-pivottable-would-overlap-other-cells-or-anot	樞紐分析表會與其他儲存格或另一個樞紐分析表重疊，因此無法變更。
+_xlsx.select-field	選取欄位
+_xlsx.all-2	(全部)
+_xlsx.blank	(空白)
+_xlsx.table-name	表格名稱
+_xlsx.change	變更
+_xlsx.table-style-options	表格樣式選項
+_xlsx.banded-rows	帶狀列
+_xlsx.banded-columns	帶狀欄
+_xlsx.filter-button	篩選按鈕
+_xlsx.total-row-functions	摘要列函數
+_xlsx.table-styles	表格樣式
+_xlsx.light	淺色
+_xlsx.medium-2	中等
+_xlsx.dark	深色
+_xlsx.table-design	表格設計
+_xlsx.this-table-name-is-not-valid	此表格名稱無效。
+_xlsx.this-name-is-already-in-use	此名稱已被使用。
+_xlsx.the-cells-just-below-the-table-are-not-empty-so	表格正下方的儲存格不是空白，因此無法新增摘要列。
+_xlsx.the-table-has-only-its-header-row	此表格只有標題列。
+_xlsx.the-cells-just-above-the-table-are-not-empty-so	表格正上方的儲存格不是空白，因此無法新增標題列。
+xlsx.table-design	表格設計…
+xlsx.theme-lighter	{name}，較淺 {n}%
+xlsx.theme-darker	{name}，較深 {n}%
+xlsx.theme-palette	佈景主題色彩色盤
+xlsx.theme-colors	佈景主題色彩與字型…
+_xlsx.background-1	背景 1
+_xlsx.text-1	文字 1
+_xlsx.background-2	背景 2
+_xlsx.text-2	文字 2
+_xlsx.accent-1	輔色 1
+_xlsx.accent-2	輔色 2
+_xlsx.accent-3	輔色 3
+_xlsx.accent-4	輔色 4
+_xlsx.accent-5	輔色 5
+_xlsx.accent-6	輔色 6
+_xlsx.data-range	資料範圍
+_xlsx.apply-range	套用範圍
+_xlsx.switch-row-column	切換列/欄
+_xlsx.the-data-range-of-this-chart-cannot-be-changed	無法變更此圖表的資料範圍。
+_xlsx.cannot-read-the-data-range-example-sheet1-a-3-d	無法讀取資料範圍 (例如：Sheet1!$A$3:$D$8)。
+_xlsx.use-a-range-of-at-least-2-rows-and-2-columns-who	請使用至少 2 列、2 欄的範圍，且第一列和第一欄為標題 (文字)。
+_xlsx.show-in-compact-form	以精簡格式顯示
+_xlsx.show-in-outline-form	以大綱格式顯示
+_xlsx.show-in-tabular-form	以列表方式顯示
+_xlsx.do-not-show-subtotals	不要顯示小計
+_xlsx.show-all-subtotals-at-bottom-of-group	在群組底端顯示所有小計
+_xlsx.show-all-subtotals-at-top-of-group	在群組頂端顯示所有小計
+_xlsx.show-grand-total-row	顯示列總計
+_xlsx.show-grand-total-column	顯示欄總計
+_xlsx.repeat-all-item-labels	重複所有項目標籤
+_xlsx.for-empty-cells-show	空白儲存格顯示
+_xlsx.for-error-values-show	錯誤值顯示
+_xlsx.apply-captions	套用標題
+xlsx.goal-seek	目標搜尋…
+goalseek.found	已找到解答，使儲存格 {formula} {target}：{cell} = {value}
+_xlsx.goal-seek	目標搜尋
+_xlsx.set-cell	設定儲存格
+_xlsx.to-value	目標值
+_xlsx.by-changing-cell	變數儲存格
+_xlsx.run	執行
+_xlsx.set-cell-must-be-a-single-cell-on-this-sheet	「設定儲存格」必須是此工作表上的單一儲存格。
+_xlsx.by-changing-cell-must-be-a-single-cell-on-this-s	「變數儲存格」必須是此工作表上的單一儲存格。
+_xlsx.enter-a-number-for-to-value	請為「目標值」輸入數字。
+_xlsx.by-changing-cell-must-be-a-number-cell-without-a	「變數儲存格」必須是不含公式的數字儲存格。
+_xlsx.set-cell-must-be-a-cell-with-a-formula-that-retu	「設定儲存格」必須是含有傳回數字之公式的儲存格。
+_xlsx.no-solution-was-found	找不到解答。
+xlsx.data-table	資料表…
+_xlsx.data-table	資料表
+_xlsx.row-input-cell	列變數儲存格
+_xlsx.column-input-cell	欄變數儲存格
+_xlsx.select-the-cells-of-the-data-table-including-the	請選取資料表的儲存格 (包含上方和左側的值)。
+_xlsx.an-input-cell-must-be-a-single-cell-on-this-shee	變數儲存格必須是此工作表上的單一儲存格。
+_xlsx.specify-a-row-input-cell-a-column-input-cell-or	請指定列變數儲存格、欄變數儲存格，或兩者皆指定。
+xlsx.advanced-filter	進階篩選…
+xlsx.consolidate	合併彙算…
+xlsx.subtotal	小計…
+xlsx.cf-date-occurring	發生的日期…
+xlsx.cf-date.yesterday	昨天
+xlsx.cf-date.today	今天
+xlsx.cf-date.tomorrow	明天
+xlsx.cf-date.last7days	過去 7 天
+xlsx.cf-date.last-week	上週
+xlsx.cf-date.this-week	本週
+xlsx.cf-date.next-week	下週
+xlsx.cf-date.last-month	上個月
+xlsx.cf-date.this-month	本月
+xlsx.cf-date.next-month	下個月
+_xlsx.list-order	清單順序
+_xlsx.reverse-list-order	反向清單順序
+_xlsx.list-configured	已設定清單 ▾
+_xlsx.list	清單…
+_xlsx.custom-list-comma-separated	自訂清單 (以逗號分隔)
+_xlsx.clear-list-normal-order	清除清單 (標準順序)
+_xlsx.sun-sat	週日–週六
+_xlsx.sunday-saturday	星期日–星期六
+_xlsx.jan-dec	1月–12月
+_xlsx.q1-q4	第1季至第4季
+_xlsx.sun-sat-2	週日–週六
+_xlsx.sunday-saturday-2	星期日–星期六
+_xlsx.jan-dec-2	1月–12月
+_xlsx.e-g-sun-mon-tue-wed-thu-fri-sat	例如 週日、週一、週二、週三、週四、週五、週六
+xlsx.calculate-options	計算選項
+xlsx.calculate-auto	自動
+xlsx.calculate-auto-no-table	自動 (資料表除外)
+xlsx.calculate-manual	手動
+xlsx.calculate-now	立即計算
+xlsx.calculate-sheet	計算工作表
+xlsx.scenario-manager	版本管理員…
+xlsx.sparklines	走勢圖
+xlsx.sparkline-line	折線圖…
+xlsx.sparkline-column	直條圖…
+xlsx.sparkline-winloss	輸贏分析…
+xlsx.clear-sparklines	清除走勢圖
+xlsx.sparkline-clear-selected	清除選取的走勢圖
+xlsx.sparkline-clear-group	清除選取的走勢圖群組
+xlsx.sparkline-styles	走勢圖樣式
+xlsx.sparkline-style-1	樣式 1
+xlsx.sparkline-style-2	樣式 2
+xlsx.sparkline-style-3	樣式 3
+xlsx.sparkline-style-4	樣式 4
+xlsx.sparkline-style-5	樣式 5
+xlsx.sparkline-style-6	樣式 6
+xlsx.sparkline-colors	走勢圖線條色彩
+xlsx.sparkline-color-blue	藍色
+xlsx.sparkline-color-red	紅色
+xlsx.sparkline-color-green	綠色
+xlsx.sparkline-color-purple	紫色
+xlsx.sparkline-color-cyan	青色
+xlsx.sparkline-color-orange	橙色
+xlsx.sparkline-color-gray	灰色
+xlsx.sparkline-color-black	黑色
+xlsx.sparkline-display-hidden	顯示隱藏列和欄中的資料
+xlsx.sparkline-display-hidden-on	顯示隱藏列和欄中的資料
+xlsx.sparkline-display-hidden-off	隱藏隱藏列和欄中的資料
+xlsx.sparkline-date-axis-menu	日期座標軸
+xlsx.sparkline-date-axis-on	使用日期座標軸
+xlsx.sparkline-date-axis-off	一般座標軸 (等距)
+xlsx.protect-workbook	保護活頁簿…
+xlsx.unprotect-workbook	取消保護活頁簿…
+_xlsx.protect-structure-and-windows	保護結構與視窗
+_xlsx.protect	保護
+_xlsx.structure	結構
+_xlsx.windows	視窗
+_xlsx.protect-workbook	保護活頁簿
+_xlsx.unprotect-workbook	取消保護活頁簿
+_xlsx.protect-workbook-2	保護活頁簿
+_xlsx.select-at-least-one-element-to-protect	請至少選取一個要保護的項目。
+_xlsx.workbook-is-protected-and-cannot-be-changed	活頁簿受到保護，無法變更。
+xlsx.paste-validation	驗證
+xlsx.allow-edit-ranges	允許使用者編輯範圍…
+_xlsx.allow-users-to-edit-ranges	允許使用者編輯範圍
+_xlsx.ranges-unlocked-when-sheet-is-protected	工作表受保護時解除鎖定的範圍
+_xlsx.no-ranges-registered	尚未登錄任何範圍
+_xlsx.refers-to-cells	參照儲存格
+_xlsx.range-password-optional	範圍密碼 (選用)
+_xlsx.add-apply	新增 / 套用
+_xlsx.password-protected	受密碼保護
+_xlsx.no-password	無密碼
+xlsx.precision-as-displayed	以顯示精確度為準
+xlsx.iterative-calculation	啟用反覆運算
+xlsx.trace-precedents	追蹤前導參照
+xlsx.trace-dependents	追蹤從屬參照
+xlsx.remove-arrows	移除箭號
+xlsx.remove-all-arrows	移除所有箭號
+xlsx.remove-precedent-arrows	移除前導參照箭號
+xlsx.remove-dependent-arrows	移除從屬參照箭號
+xlsx.evaluate-formula	公式查核...
+xlsx.watch-window	監看視窗...
+_xlsx.evaluate-formula	公式查核
+_xlsx.watch-window	監看視窗
+_xlsx.evaluation-cell	查核儲存格
+_xlsx.formula-and-step-evaluation	公式與逐步查核
+_xlsx.step-in-available	可逐步執行
+_xlsx.evaluate	查核
+_xlsx.step-in	逐步執行
+_xlsx.step-out	跳出
+xlsx.eval.restart	重新開始
+_xlsx.the-cell-currently-being-evaluated-does-not-cont	目前查核的儲存格不含公式。
+_xlsx.add-watch	新增監看
+_xlsx.delete-all	全部刪除
+_xlsx.no-watch-cells-yet-click-add-watch-to-add	尚無監看儲存格。請按一下「新增監看」來新增。
+_xlsx.sort-by-value	依值排序
+xlsx.alt-text	替代文字…
+xlsx.alt-text.title	標題
+xlsx.alt-text.description	描述
+xlsx.alt-text.hint	請輸入圖片或圖案的描述，供螢幕助讀程式朗讀。
+xlsx.alt-text.apply	套用
+xlsx.delete-comment	刪除註解
+xlsx.export-xltx	Excel 範本 (.xltx)
+xlsx.new-from-template	從範本新增…
+xlsx.accessibility.title	協助工具
+xlsx.accessibility.desc	檢查活頁簿是否有協助工具問題。
+xlsx.accessibility.passed	找不到協助工具問題。
+xlsx.accessibility.passed-sub	所有圖片都有替代文字，表格標題與工作表名稱皆已正確設定。
+xlsx.accessibility.recheck	重新檢查
+xlsx.accessibility.recheck-done	重新檢查完成
+xlsx.print-what	列印內容
+xlsx.print-what.active-sheet	使用中的工作表
+xlsx.print-what.entire-workbook	整個活頁簿
+xlsx.print-what.selection	選取範圍
+xlsx.header.custom	自訂頁首…
+xlsx.footer.custom	自訂頁尾…
+xlsx.header-edit.title	編輯頁首
+xlsx.footer-edit.title	編輯頁尾
+xlsx.hf.odd-page	標準 / 奇數頁
+xlsx.hf.even-page	偶數頁
+xlsx.hf.first-page	第一頁
+xlsx.hf.left-section	左側區段
+xlsx.hf.center-section	中間區段
+xlsx.hf.right-section	右側區段
+xlsx.hf.insert-page	頁碼(&P)
+xlsx.hf.insert-pages	總頁數(&N)
+xlsx.hf.insert-date	日期(&D)
+xlsx.hf.insert-time	時間(&T)
+xlsx.hf.insert-file	檔案(&F)
+xlsx.hf.insert-sheet	工作表(&A)
+xlsx.hf.code-preview	代碼
+xlsx.hf.diff-first	第一頁不同
+xlsx.hf.diff-odd-even	奇偶頁不同
+xlsx.hf.scale-with-doc	隨文件縮放
+xlsx.hf.align-margins	與頁面邊界對齊
+xlsx.insert-textbox	文字方塊
+xlsx.insert-shape	圖案
+xlsx.shape.rect	矩形
+xlsx.shape.round-rect	圓角矩形
+xlsx.shape.ellipse	橢圓形
+xlsx.shape.triangle	三角形
+xlsx.shape.right-arrow	向右箭號
+xlsx.shape.star5	五角星形
+xlsx.shape.callout	圖說文字
+xlsx.shape.heart	愛心
+xlsx.shape.line	線條
+xlsx.shape.line-arrow	箭號線條
+xlsx.insert-picture	圖片
+xlsx.insert-picture-menu	圖片
+xlsx.insert-picture-in-cell	置於儲存格中
+xlsx.insert-picture-over-cells	置於儲存格上方
+xlsx.place-in-cell	置於儲存格中
+xlsx.place-over-cells	置於儲存格上方
+_xlsx.place-in-cell	置於儲存格中
+_xlsx.place-over-cells	置於儲存格上方
+xlsx.image-file	檔案中的圖片
+xlsx.order	排序
+xlsx.align	對齊
+xlsx.distribute.horizontal	水平均分
+xlsx.distribute.vertical	垂直均分
+xlsx.frame-settings	大小及屬性...
+xlsx.selection-pane	選取範圍窗格...
+xlsx.shape-fill	圖案填滿
+xlsx.shape-fill.none	無填滿
+xlsx.shape-fill.black	黑色
+xlsx.shape-fill.white	白色
+xlsx.shape-fill.blue	藍色
+xlsx.shape-fill.cyan	青色
+xlsx.shape-fill.green	綠色
+xlsx.shape-fill.yellow	黃色
+xlsx.shape-fill.orange	橙色
+xlsx.shape-fill.red	紅色
+xlsx.shape-fill.purple	紫色
+xlsx.shape-fill.gray	灰色
+xlsx.shape-stroke	圖案外框
+xlsx.shape-stroke.none	無外框
+xlsx.shape-stroke.black	黑色
+xlsx.shape-stroke.white	白色
+xlsx.shape-stroke.blue	藍色
+xlsx.shape-stroke.cyan	青色
+xlsx.shape-stroke.green	綠色
+xlsx.shape-stroke.yellow	黃色
+xlsx.shape-stroke.orange	橙色
+xlsx.shape-stroke.red	紅色
+xlsx.shape-stroke.purple	紫色
+xlsx.shape-stroke.gray	灰色
+xlsx.shape-stroke.width	粗細
+xlsx.shape-stroke.width-0-5	0.5 pt
+xlsx.shape-stroke.width-0-75	0.75 pt
+xlsx.shape-stroke.width-1-5	1.5 pt
+xlsx.shape-stroke.width-2-25	2.25 pt
+xlsx.shape-stroke.width-3	3 pt
+xlsx.shape-stroke.width-4-5	4.5 pt
+xlsx.shape-stroke.width-6	6 pt
+xlsx.shape-stroke.dash	虛線
+xlsx.shape-stroke.dash-solid	實線
+xlsx.shape-stroke.dash-dash	虛線
+xlsx.shape-stroke.dash-dot	點線
+xlsx.shape-stroke.dash-dash-dot	虛線點線
+xlsx.shape-effect	圖案效果
+xlsx.shape-effect.shadow-none	無陰影
+xlsx.shape-effect.shadow-bottom-right	位移：右下
+xlsx.shape-effect.shadow-right	位移：靠右
+xlsx.shape-effect.shadow-soft	位移：柔化
+xlsx.chart-data-table	資料表
+xlsx.group-shapes	群組
+xlsx.group-shapes.group	群組
+xlsx.group-shapes.ungroup	取消群組
+xlsx.crop	裁剪
+xlsx.crop.left	裁剪左側 10%
+xlsx.crop.right	裁剪右側 10%
+xlsx.crop.top	裁剪頂端 10%
+xlsx.crop.bottom	裁剪底端 10%
+xlsx.crop.center	裁剪四邊各 10%
+xlsx.crop.reset	重設裁剪
+xlsx.chart-trendline	趨勢線
+xlsx.picture.color	圖片色彩
+xlsx.picture.color.none	無色彩效果
+xlsx.picture.color.grayscale	灰階
+xlsx.picture.color.sepia	深褐色
+xlsx.picture.color.blue	藍色 (單色)
+xlsx.picture.color.green	綠色 (單色)
+xlsx.picture.color.red	紅色 (單色)
+xlsx.picture.color.orange	橙色 (單色)
+xlsx.picture.color.purple	紫色 (單色)
+xlsx.picture.remove-background	移除背景 (透明色)
+xlsx.picture.color.transparent-white	設定透明色 (白色)
+xlsx.picture.color.transparent-black	設定透明色 (黑色)
+xlsx.picture.color.transparent-clear	重設透明色
+xlsx.picture.correction	圖片校正 (亮度與對比)
+xlsx.picture.lum.normal	標準 (亮度 0%，對比 0%)
+xlsx.picture.lum.bright-p40	亮度：+40%
+xlsx.picture.lum.bright-p20	亮度：+20%
+xlsx.picture.lum.bright-m20	亮度：-20%
+xlsx.picture.lum.bright-m40	亮度：-40%
+xlsx.picture.lum.contrast-p40	對比：+40%
+xlsx.picture.lum.contrast-p20	對比：+20%
+xlsx.picture.lum.contrast-m20	對比：-20%
+xlsx.picture.lum.contrast-m40	對比：-40%
+xlsx.picture.lum.bright-contrast-high	亮度：+20%，對比：+20%
+xlsx.picture.lum.bright-contrast-low	亮度：-20%，對比：-20%
+xlsx.picture.corner	圓角
+xlsx.picture.corner.none	方形 (無圓角)
+xlsx.picture.corner.small	小 (5%)
+xlsx.picture.corner.medium	中 (10%)
+xlsx.picture.corner.large	大 (20%)
+xlsx.picture.corner.round	圓形 (50%)
+xlsx.picture.reset	重設圖片效果
+xlsx.chart-error-bars	誤差線
+xlsx.chart-styles	圖表樣式
+xlsx.chart-style-none	無樣式
+xlsx.chart-style-1	樣式 1
+xlsx.chart-style-2	樣式 2
+xlsx.chart-style-3	樣式 3
+xlsx.chart-style-4	樣式 4
+xlsx.chart-style-5	樣式 5
+xlsx.chart-style-6	樣式 6
+xlsx.chart-style-7	樣式 7
+xlsx.chart-style-8	樣式 8
+xlsx.chart-palettes	圖表色彩
+xlsx.chart-palette-1	彩色 1
+xlsx.chart-palette-2	彩色 2
+xlsx.chart-palette-3	彩色 3
+xlsx.chart-palette-4	彩色 4
+xlsx.chart-palette-5	單色 1
+xlsx.chart-palette-6	單色 2
+xlsx.chart-palette-7	單色 3
+xlsx.chart-palette-8	單色 4
+xlsx.chart-palette-9	單色 5
+xlsx.chart-palette-10	單色 6
+_xlsx.chart-colors	圖表色彩
+_xlsx.no-style	無樣式
+_xlsx.style-1	樣式 1
+_xlsx.style-2	樣式 2
+_xlsx.style-3	樣式 3
+_xlsx.style-4	樣式 4
+_xlsx.style-5	樣式 5
+_xlsx.style-6	樣式 6
+_xlsx.style-7	樣式 7
+_xlsx.style-8	樣式 8
+_xlsx.colorful-1	彩色 1
+_xlsx.colorful-2	彩色 2
+_xlsx.colorful-3	彩色 3
+_xlsx.colorful-4	彩色 4
+_xlsx.monochromatic-1	單色 1
+_xlsx.monochromatic-2	單色 2
+_xlsx.monochromatic-3	單色 3
+_xlsx.monochromatic-4	單色 4
+_xlsx.monochromatic-5	單色 5
+_xlsx.monochromatic-6	單色 6
+xlsx.text-format	文字格式
+xlsx.text.bold	粗體
+xlsx.text.italic	斜體
+xlsx.text.underline	底線
+xlsx.text.strikethrough	刪除線
+xlsx.text.color	字型色彩
+xlsx.text.color-black	黑色
+xlsx.text.color-white	白色
+xlsx.text.color-blue	藍色
+xlsx.text.color-cyan	青色
+xlsx.text.color-green	綠色
+xlsx.text.color-yellow	黃色
+xlsx.text.color-orange	橙色
+xlsx.text.color-red	紅色
+xlsx.text.color-purple	紫色
+xlsx.text.color-gray	灰色
+xlsx.text.size	字型大小
+xlsx.text-align	文字對齊
+xlsx.text-box	文字方塊設定
+xlsx.text-vertical	垂直對齊
+xlsx.text-vertical.top	靠上
+xlsx.text-vertical.middle	置中
+xlsx.text-vertical.bottom	靠下
+xlsx.text-direction.horizontal	水平
+xlsx.text-direction.vertical	垂直
+xlsx.text-direction.rotate-90	順時針旋轉 90°
+xlsx.text-direction.rotate-270	逆時針旋轉 90°
+xlsx.text-insets	內部邊界
+xlsx.text-insets.none	無邊界
+xlsx.text-insets.normal	標準邊界
+xlsx.text-insets.wide	寬邊界
+xlsx.text.wrap	圖案中的文字自動換行
+xlsx.object-properties	物件屬性
+xlsx.placement.move-and-size	隨儲存格移動並調整大小
+xlsx.placement.move-only	隨儲存格移動但不調整大小
+xlsx.placement.free	不隨儲存格移動或調整大小
+xlsx.placement.print	列印物件
+xlsx.change-shape	變更圖案
+xlsx.change-shape.rect	矩形
+xlsx.change-shape.round-rect	圓角矩形
+xlsx.change-shape.ellipse	橢圓形
+xlsx.change-shape.triangle	等腰三角形
+xlsx.change-shape.rt-triangle	直角三角形
+xlsx.change-shape.diamond	菱形
+xlsx.change-shape.pentagon	正五邊形
+xlsx.change-shape.hexagon	六邊形
+xlsx.change-shape.right-arrow	向右箭號
+xlsx.change-shape.left-arrow	向左箭號
+xlsx.change-shape.up-arrow	向上箭號
+xlsx.change-shape.down-arrow	向下箭號
+xlsx.change-shape.star5	五角星形
+xlsx.change-shape.callout	矩形圖說文字
+xlsx.change-shape.cloud	雲朵
+xlsx.change-shape.heart	愛心
+xlsx.shape-textlink	連結至儲存格
+xlsx.shape-textlink.current-cell	連結至選取的儲存格
+xlsx.shape-textlink.clear	移除儲存格連結
+xlsx.copy-as-picture	複製為圖片
+_xlsx.properties	屬性
+_xlsx.object-positioning	物件位置
+_xlsx.move-and-size-with-cells	隨儲存格移動並調整大小
+_xlsx.move-but-don-t-size-with-cells	隨儲存格移動但不調整大小
+_xlsx.don-t-move-or-size-with-cells	不隨儲存格移動或調整大小
+_xlsx.print-object	列印物件
+_xlsx.objects	物件
+_xlsx.row-differences	列差異
+_xlsx.column-differences	欄差異
+_xlsx.precedents	前導參照
+_xlsx.dependents	從屬參照
+_xlsx.same-condition	相同條件
+_xlsx.same-validation	相同驗證
+_xlsx.direct-only	僅直接
+_xlsx.all-levels	所有階層
+_xlsx.no-matching-objects-found	找不到相符的物件。
+xlsx.move-chart	移動圖表…
+_xlsx.move-chart	移動圖表
+_xlsx.choose-where-you-want-the-chart-to-be-placed	選擇要放置圖表的位置
+_xlsx.new-sheet	新工作表
+_xlsx.object-in	物件位於
+_xlsx.cannot-create-a-new-sheet-because-the-workbook-s	活頁簿結構受到保護，無法建立新工作表。
+_xlsx.invalid-sheet-name	工作表名稱無效。
+_xlsx.a-sheet-with-this-name-already-exists	已有相同名稱的工作表。
+_xlsx.please-select-a-destination-sheet	請選取目的工作表。
+xlsx.chart-radar-style	雷達圖樣式
+xlsx.chart-3d-rotation	立體旋轉
+xlsx.chart-3d-x-rotation	X 旋轉
+xlsx.chart-3d-y-rotation	Y 旋轉
+xlsx.chart-3d-right-angle-axes	直角座標軸
+xlsx.chart-3d-depth	深度
+xlsx.chart-3d-reset-defaults	重設為預設值
+_xlsx.radar-style	雷達圖樣式
+xlsx.import-text	從文字/CSV…
+import-text.done	已匯入 {rows} 列。
+import-text.file	檔案：{file}
+import-text.encoding	檔案來源：{encoding}
+import-text.delimiter	分隔符號：{delimiter}
+import-text.column	欄 {n}：{format}
+_xlsx.load	載入
+_xlsx.no-file-chosen	(未選擇檔案)
+_xlsx.choose-file	選擇檔案…
+_xlsx.start-at-row	起始列
+_xlsx.column-data-format-click-to-change	欄資料格式 (按一下即可變更)
+_xlsx.make-all-columns-text	將所有欄設為文字
+_xlsx.choose-a-file-to-load	請選擇要載入的檔案。
+_xlsx.there-is-no-data-to-load	沒有可載入的資料。
+_xlsx.there-is-already-data-here-press-load-again-to-r	此處已有資料。請再按一次「載入」以取代。
+_xlsx.do-not-import	不匯入
+_xlsx.date-ymd	日期：YMD
+_xlsx.date-mdy	日期：MDY
+_xlsx.date-dmy	日期：DMY
+_xlsx.date-dym	日期：DYM
+_xlsx.date-myd	日期：MYD
+_xlsx.date-ydm	日期：YDM
+_xlsx.from-text-csv	從文字/CSV
+xlsx.external-links	活頁簿連結…
+external-links.updated	已從 {name} 更新值。
+external-links.not-found	找不到檔案：{path}
+external-links.broken	已中斷與 {name} 的連結。
+external-links.sheets	工作表：{sheets}
+_xlsx.this-workbook-has-no-links	此活頁簿沒有連結。
+_xlsx.update-values	更新值
+_xlsx.update-from-file	從檔案更新…
+_xlsx.break-link	中斷連結
+_xlsx.update	更新
+_xlsx.workbook-links	活頁簿連結
+_xlsx.insert-row	插入列
+_xlsx.insert-column	插入欄
+_xlsx.clear-contents	清除內容
+_xlsx.create-or-remove-filter	建立或移除篩選
+_xlsx.filter-by-selected-cell-s-value	依選取儲存格的值篩選
+_xlsx.format-cells	儲存格格式…
+_xlsx.hyperlink	超連結…
+_xlsx.open-hyperlink	開啟超連結
+_xlsx.edit-hyperlink	編輯超連結…
+_xlsx.remove-hyperlink	移除超連結
+_xlsx.define-name	定義名稱…
+_xlsx.protect-sheet	保護工作表…
+_xlsx.group-select-all	選取所有工作表
+_xlsx.group-ungroup	取消工作表群組
+_xlsx.group-title	- 群組
+_xlsx.group-blocked	此命令無法用於多個選取的工作表。請選取單一工作表，然後再試一次。
+_xlsx.the-number-in-this-cell-is-formatted-as-text	此儲存格中的數字格式為文字
+_xlsx.the-formula-in-this-cell-results-in-an-error	此儲存格中的公式產生錯誤
+_xlsx.this-formula-differs-from-the-formulas-around-it	此公式與周圍的公式不一致
+_xlsx.convert-to-number	轉換成數字
+_xlsx.ignore-error	略過錯誤
+_xlsx.edit-in-formula-bar	在編輯列中編輯
+_xlsx.pick-from-drop-down-list	從下拉式清單挑選…
+_xlsx.filter-by-selected-cell-s-color	依選取儲存格的色彩篩選
+_xlsx.filter-by-selected-cell-s-font-color	依選取儲存格的字型色彩篩選
+xlsx.chart.no-data	沒有可製作圖表的資料。請選取含有標題列和標題欄的儲存格。
+xlsx.fill-down	向下填滿
+xlsx.fill-right	向右填滿
+_xlsx.indent	縮排
+_xlsx.set-size	設定大小
+_xlsx.sample	範例：
+_xlsx.font-name	字型
+_xlsx.locked	鎖定
+_xlsx.locked-and-hidden-take-effect-when-the-sheet-is	「鎖定」和「隱藏」在工作表受保護時才會生效。
+_xlsx.top-2	靠上
+_xlsx.underline	底線
+_xlsx.bottom-2	靠下
+_xlsx.protection	保護
+_xlsx.right	靠右
+_xlsx.left	靠左
+_xlsx.wrap-text	自動換行
+_xlsx.text-direction	文字方向
+_xlsx.diagonal-up	右上斜線
+_xlsx.diagonal-down	右下斜線
+_xlsx.horizontal	水平
+_xlsx.line-style	線條樣式
+_xlsx.vertical	垂直
+_xlsx.shrink-to-fit	縮小字型以符合欄寬
+_xlsx.borders	框線
+_xlsx.background-color	背景色彩
+_xlsx.hidden-hide-the-formula	隱藏 (隱藏公式)
+xlsx.cf-icons-reverse-menu	反向圖示集
+_xlsx.unnamed	(未命名)
+_xlsx.name-seconds-s	{name}，{seconds} 秒
+_xlsx.count-shapes-selected	已選取 {count} 個圖案
+_xlsx.hex-width-pt-dashed	#{hex}，{width} pt{dashed}
+_xlsx.dashed	，虛線
+_xlsx.general	通用格式
+_xlsx.f-label	{f} ({label})
+_xlsx.error-error	錯誤：{error}
+_xlsx.mark-filter-in-place	{mark} 在原有位置顯示篩選結果
+_xlsx.mark-copy-to-another-location	{mark} 複製到其他地方
+_xlsx.mark-unique-records-only	{mark} 不重複的記錄
+_xlsx.tag-summary-advice	[{tag}] {summary} {advice}
+_xlsx.title-message	{title}：{message}
+_xlsx.opening-url	正在開啟 {url}
+_xlsx.invalid-reference-place	參照無效：{place}
+_xlsx.created-group	已建立 {group}
+_xlsx.sheet-current	{sheet} (目前)
+_xlsx.this-action-is-unavailable-err	無法執行此動作 ({err})
+_xlsx.style-num	樣式 {num}
+_xlsx.number-format-num-desc	數字格式 ({num_desc})
+_xlsx.alignment-align-desc	對齊方式 ({align_desc})
+_xlsx.font-font-desc	字型 ({font_desc})
+_xlsx.border-border-desc	框線 ({border_desc})
+_xlsx.fill-fill-desc	填滿 ({fill_desc})
+_xlsx.protection-protect-desc	保護 ({protect_desc})
+_xlsx.name-custom	{name} (自訂)
+_xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}：儲存格範圍超過舊版限制 (65,536 列 / 256 欄) ({count})
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	此工作表有 {count} 個儲存格超出 Excel 97-2003 的大小上限 (65,536 列、256 欄)。以舊版開啟時，範圍外的資料會遺失 (第一個儲存格：{cell_ref})。
+_xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}：包含不支援的函數「{func}」
+_xlsx.function-func-is-not-supported-in-excel-97-2003-	Excel 97-2003 不支援函數「{func}」，以舊版開啟時會發生 #NAME? 錯誤。
+_xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}：已設定四個以上的設定格式化的條件規則
+_xlsx.sheet-name-cell-info-data-bar-conditional-format	{sheet_name}{cell_info}：已設定資料橫條的設定格式化的條件
+_xlsx.sheet-name-cell-info-color-scale-conditional-for	{sheet_name}{cell_info}：已設定色階的設定格式化的條件
+_xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}：已設定圖示集的設定格式化的條件
+_xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}：表格「{tbl_name}」將轉換成一般範圍
+_xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}：舊版不會顯示走勢圖 ({total_sparklines})
+_xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}：漸層填滿將轉換成純色 ({count})
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	此工作表有 {count} 個儲存格使用漸層填滿。Excel 97-2003 會以近似的純色取代 (第一個儲存格：{cell_ref})。
+_xlsx.name-name-contains-unsupported-function-func	名稱「{name}」：包含不支援的函數「{func}」
+_xlsx.the-function-func-in-this-defined-name-s-formula	Excel 97-2003 不支援此已定義名稱之公式中的函數「{func}」。
+_xlsx.formula-n	公式{n}
+_xlsx.there-are-no-rules-to-delete-err	沒有可刪除的規則 ({err})
+_xlsx.cell-value-label	儲存格值 {label}
+_xlsx.applies-to-range	套用範圍：{range}
+_xlsx.priority-priority-rule-group-number	優先順序 {priority}：規則 {group}-{number}
+_xlsx.field-number	欄位{number}
+_xlsx.insert-row-above-2	在上方插入列
+_xlsx.insert-column-left-2	在左側插入欄
+_xlsx.filter	篩選
+_xlsx.toggle-filter	切換篩選
+_xlsx.sort-smallest-to-largest-2	從最小到最大排序
+_xlsx.sort-largest-to-smallest-2	從最大到最小排序
+_xlsx.pick-from-drop-down-list-2	從下拉式清單挑選…
+_xlsx.sheet-name-default-sheet-name	{sheet_name}：預設工作表名稱
+_xlsx.consider-renaming-the-sheet-to-a-specific-name-t	建議將工作表重新命名為能說明其內容的具體名稱。
+_xlsx.object	物件
+_xlsx.sheet-name-missing-alternative-text-shape-name	{sheet_name}：缺少替代文字 ({shape_name})
+_xlsx.add-alternative-text-so-screen-reader-users-can	請新增替代文字，讓使用螢幕助讀程式的使用者能了解圖片和圖表。
+_xlsx.add-alternative-text-to-the-shape-or-mark-it-as	請為圖案新增替代文字，或將其標示為裝飾性。
+_xlsx.add-alternative-text-to-the-text-box-or-mark-it	請為文字方塊新增替代文字，或將其標示為裝飾性。
+_xlsx.table	表格
+_xlsx.sheet-name-table-tbl-name-has-no-header-row	{sheet_name}：表格「{tbl_name}」沒有標題列
+_xlsx.set-a-header-row-so-screen-readers-can-correctly	請設定標題列，讓螢幕助讀程式能正確辨識表格的欄結構。
+_xlsx.sheet-name-cell-ref-unclear-hyperlink-text	{sheet_name}!{cell_ref}：超連結文字不明確
+_xlsx.use-descriptive-text-that-explains-what-the-link	請使用能說明連結目的地的描述性文字。
+_xlsx.workbook-protection	活頁簿保護
+_xlsx.range-n	範圍 {n}
+_xlsx.recovered-file-name	[已復原] {file_name}
+_xlsx.copied-kind-name-as-a-picture	已將{kind_name}複製為圖片
+_xlsx.invalid-reference-text	參照無效：{text}
+_xlsx.backup-of-stem-ext	{stem}.{ext} 的備份
+_xlsx.could-not-create-the-backup-e	無法建立備份：{e}
+_xlsx.delete-unit	刪除{unit}
+_xlsx.hide-unit	隱藏{unit}
+_xlsx.unhide-unit	取消隱藏{unit}
+_xlsx.name-count-here	{name}(  {count}  ·  {here}
+_xlsx.df-name-ascending	{df_name} (遞增)
+_xlsx.df-name-descending	{df_name} (遞減)
+_xlsx.name-solid	{name} (實心)
+_xlsx.name-reverse	{name} (反向)
+_xlsx.could-not-create-the-folder-e	無法建立資料夾：{e}
+_xlsx.could-not-save-the-template-e	無法儲存範本：{e}
+_xlsx.template-name-was-saved	已儲存範本「{name}」。
+_xlsx.could-not-load-the-template-e	無法載入範本：{e}
+_xlsx.applied-template-name	已套用範本「{name}」。
+_xlsx.deleted-template-name	已刪除範本「{name}」。
+_xlsx.error-e	錯誤：{e}
+_xlsx.mark-top-row	{mark} 頂端列
+_xlsx.mark-left-column	{mark} 最左欄
+_xlsx.mark-create-links-to-source-data	{mark} 建立來源資料的連結
+_xlsx.this-name-cannot-be-used-name	無法使用此名稱：{name}
+_xlsx.cannot-find-query	找不到「{query}」
+_xlsx.replaced-n-occurrence-s	已取代 {n} 個項目
+_xlsx.rotate-90-clockwise	順時針旋轉 90°
+_xlsx.rotate-90-counterclockwise	逆時針旋轉 90°
+_xlsx.2-2-table	2 × 2 表格
+_xlsx.3-3-table	3 × 3 表格
+_xlsx.3-4-table	3 × 4 表格
+_xlsx.4-4-table	4 × 4 表格
+_xlsx.5-5-table	5 × 5 表格
+_xlsx.6-4-table	6 × 4 表格
+_xlsx.dash-dot-dot	虛線雙點線
+_xlsx.number	數值
+_xlsx.number-2-decimal-places-2	數值 (小數 2 位)
+_xlsx.date-year-month-day	日期 (年月日)
+_xlsx.hair	極細線
+_xlsx.medium-dash-dot-2	中等虛線點線
+_xlsx.medium-dash-dot-dot-2	中等虛線雙點線
+_xlsx.slant-dash-dot-2	斜線虛線點線
+_xlsx.single-accounting	會計用單底線
+_xlsx.double-accounting	會計用雙底線
+_xlsx.formulas	公式
+_xlsx.pasted-the-image	已貼上圖片
+_xlsx.can-t-paste-here	無法貼到這裡
+_xlsx.to-use-paste-special-copy-cells-first	若要使用選擇性貼上，請先複製儲存格
+_xlsx.count-numbers-2	數字計數
+_xlsx.stddevp-2	母體標準差
+_xlsx.var-2	變異數
+_xlsx.varp-2	母體變異數
+_xlsx.formula-2	公式
+_xlsx.top-2-2	，靠上
+_xlsx.middle-2	，置中
+_xlsx.bottom-2-2	，靠下
+_xlsx.wrap-text-2	，自動換行
+_xlsx.default-font	預設字型
+_xlsx.bold	，粗體
+_xlsx.italic	，斜體
+_xlsx.with-borders	含框線
+_xlsx.unlocked	未鎖定
+_xlsx.in-excel-97-2003-only-the-first-three-rules-are-	在 Excel 97-2003 中，同一儲存格範圍只會評估前三個規則；後面的規則會被忽略。
+_xlsx.data-bars-are-not-supported-in-excel-97-2003-and	Excel 97-2003 不支援資料橫條，不會顯示。
+_xlsx.color-scales-are-not-supported-in-excel-97-2003-	Excel 97-2003 不支援色階，不會顯示。
+_xlsx.icon-sets-are-not-supported-in-excel-97-2003-and	Excel 97-2003 不支援圖示集，不會顯示。
+_xlsx.in-excel-97-2003-tables-are-converted-to-normal-	在 Excel 97-2003 中，表格會轉換成一般資料範圍，結構化參照和表格格式會被移除。
+_xlsx.sparklines-were-introduced-in-excel-2010-so-they	走勢圖是從 Excel 2010 開始引進，因此 Excel 97-2003 不會顯示。
+_xlsx.conditional-formats	設定格式化的條件
+_xlsx.same-conditional-format	相同的設定格式化的條件
+_xlsx.same-data-validation	相同的資料驗證
+_xlsx.rows	列
+_xlsx.columns	欄
+_xlsx.trend	趨勢
+_xlsx.count-2	計數
+_xlsx.min-2	最小值
+_xlsx.please-enter-a-date-such-as-2026-10-7	請輸入日期，例如 2026/10/7。
+_xlsx.please-enter-a-value	請輸入值。
+_xlsx.please-enter-a-number-from-1-to-100	請輸入 1 到 100 的數字。
+_xlsx.please-enter-a-number-from-1-to-500	請輸入 1 到 500 的數字。
+_xlsx.sort-a-to-z	從 A 到 Z 排序
+_xlsx.sort-z-to-a	從 Z 到 A 排序
+_xlsx.sort-by-conditional-formatting-icon	依設定格式化的條件圖示排序
+_xlsx.filter-by-conditional-formatting-icon	依設定格式化的條件圖示篩選
+_xlsx.enter-a-valid-range-or-formula-and-a-six-digit-f	請輸入有效的範圍或公式，以及六位數的填滿色彩。
+_xlsx.formula-is-true-2	公式為 True
+_xlsx.inside-base	內部基底
+_xlsx.inside-end	內側終點
+_xlsx.outside-end	外側終點
+_xlsx.ten-thousands	萬
+_xlsx.plus	加
+_xlsx.minus	減
+_xlsx.gaps	間距
+_xlsx.zero	零
+_xlsx.connect-data-points-with-line	以線條連接資料點
+_xlsx.radar	雷達圖
+_xlsx.radar-with-markers	有標記的雷達圖
+_xlsx.thin-2	細
+_xlsx.standard	標準
+_xlsx.thick-2	粗
+_xlsx.text-axis	文字座標軸
+_xlsx.monochrome-1	單色 1
+_xlsx.monochrome-2	單色 2
+_xlsx.monochrome-3	單色 3
+_xlsx.monochrome-4	單色 4
+_xlsx.monochrome-5	單色 5
+_xlsx.monochrome-6	單色 6
+_xlsx.header-page-of	&C第 &P 頁，共 &N 頁
+_xlsx.header-options	頁首選項
+_xlsx.you-can-t-fill-here	無法填滿這裡。
+_xlsx.copied-the-selection-as-a-picture	已將選取範圍複製為圖片
+_xlsx.select-a-cell-or-an-object-to-copy	請選取要複製的儲存格或物件。
+_xlsx.invalid-reference	參照無效。
+_xlsx.wordart-default-text	在此輸入文字
+_xlsx.sheet-count	工作表數量
+_xlsx.data-cell-count	資料儲存格數量
+_xlsx.defined-names-count	已定義名稱數量
+_xlsx.chart-format	圖表格式
+_xlsx.apply-to-pages	套用至頁面
+_xlsx.options	選項
+_xlsx.insert-field-into-section	插入欄位 (在最後選取區段的插入點)
+_xlsx.number-2-decimals	數值 (小數 2 位)
+_xlsx.percentage-2-decimals	百分比 (小數 2 位)
+_xlsx.no-calculation	無計算
+_xlsx.of-grand-total	總計百分比
+_xlsx.of-column-total	欄總計百分比
+_xlsx.of-row-total	列總計百分比
+_xlsx.compact-form	精簡格式
+_xlsx.outline-form	大綱格式
+_xlsx.tabular-form	列表格式
+_xlsx.equal-to-2	等於…
+_xlsx.not-equal-to-2	不等於…
+_xlsx.does-not-begin-with-2	開頭不是…
+_xlsx.does-not-end-with-2	結尾不是…
+_xlsx.not-between-2	不介於…
+_xlsx.blank-2	(空白)
+_xlsx.enter-a-number	請輸入數字。
+_xlsx.label-filters	標籤篩選
+_xlsx.value-filters	值篩選
+_xlsx.percent-2	百分比
+_xlsx.number-2	數字
+_xlsx.alignment	對齊方式
+_xlsx.left-indent	靠左 (縮排)
+_xlsx.right-indent	靠右 (縮排)
+_xlsx.distributed-indent	分散對齊 (縮排)
+_xlsx.vertical-text	垂直文字
+_xlsx.top-border-2	上框線
+_xlsx.bottom-border-2	下框線
+_xlsx.left-border-2	左框線
+_xlsx.right-border-2	右框線
+_xlsx.diagonal-up-border-2	右上斜線
+_xlsx.diagonal-down-border-2	右下斜線
+_xlsx.3-arrows-gray	3 個箭號 (灰色)
+_xlsx.4-arrows-gray	4 個箭號 (灰色)
+_xlsx.5-arrows-gray	5 個箭號 (灰色)
+_xlsx.3-traffic-lights-rimmed	3 個交通號誌 (有框)
+_xlsx.3-signs	3 個標誌
+_xlsx.4-traffic-lights	4 個交通號誌
+_xlsx.4-red-to-black	4 個紅到黑
+_xlsx.3-symbols-uncircled	3 個符號 (無圓圈)
+_xlsx.4-ratings	4 個等級
+_xlsx.5-quartiles	5 個四分位數
+_xlsx.5-boxes	5 個方塊
+_xlsx.no-chart-is-selected	未選取圖表。
+_xlsx.downward-diagonal-stripe	向下對角線條紋
+_xlsx.upward-diagonal-stripe	向上對角線條紋
+_xlsx.light-horizontal-stripe	淺色水平條紋
+_xlsx.light-vertical-stripe	淺色垂直條紋
+_xlsx.light-downward-diagonal-stripe	淺色向下對角線條紋
+_xlsx.light-upward-diagonal-stripe	淺色向上對角線條紋
+_xlsx.small-grid	小格線
+_xlsx.narrow-diagonal-crosshatch	窄對角交叉線
+_xlsx.automatic-black	自動 / 黑色
+_xlsx.no-gradient	無漸層
+_xlsx.horizontal-left-to-right	水平 (由左至右)
+_xlsx.vertical-top-to-bottom	垂直 (由上至下)
+_xlsx.diagonal-top-left-to-bottom-right	對角線 (由左上至右下)
+_xlsx.diagonal-top-right-to-bottom-left	對角線 (由右上至左下)
+_xlsx.from-center	從中心
+_xlsx.aqua	水藍色
+_xlsx.zeros	零值
+_xlsx.column-2	欄
+_xlsx.win-loss	輸贏分析
+_xlsx.do-not-import-column-skip	不匯入欄 (略過)
+_xlsx.import	匯入
+_xlsx.enter-a-reference-range-or-formula	輸入參照範圍或公式
+_xlsx.light-yellow	淺黃色
+_xlsx.black	黑色
+_xlsx.the-filter-has-been-applied	已套用篩選。
+_xlsx.copy-to	複製到
+_xlsx.min-or-more-arguments	{min} 個以上的引數
+_xlsx.select-at-least-one-format	請至少選取一種格式。
+_xlsx.axis-title	座標軸標題
+_xlsx.save-as-template	另存為範本…
+_xlsx.horizontal-category-axis	水平 (類別) 座標軸
+_xlsx.display-units	顯示單位
+_xlsx.series-axis	數列座標軸
+_xlsx.show-data-table	顯示資料表
+_xlsx.display-equation-on-chart	在圖表上顯示方程式
+_xlsx.error-amount	誤差量
+_xlsx.show-data-in-hidden-rows-and-columns	顯示隱藏列和欄中的資料
+_xlsx.references	參照
+_xlsx.consolidate	合併彙算
+_xlsx.views	檢視
+_xlsx.hidden-rows-and-columns-and-filter-settings	隱藏的列和欄，以及篩選設定
+_xlsx.enter-a-positive-number-for-the-height	請為高度輸入正數。
+_xlsx.enter-a-number-for-the-vertical-position	請為垂直位置輸入數字。
+_xlsx.name-custom-name	名稱 (自訂名稱)
+_xlsx.subtotals	小計
+_xlsx.enter-a-number-greater-than-0	請輸入大於 0 的數字。
+_xlsx.and	和
+_xlsx.quarters	季
+_xlsx.grand-total	總計
+_xlsx.layout-format	版面配置與格式
+_xlsx.allow-multiple-filters-per-field	允許每個欄位使用多個篩選
+_xlsx.row-label-display-name	列標籤顯示名稱
+_xlsx.refresh-data-when-opening-the-file	開啟檔案時重新整理資料
+_xlsx.footer-code	頁尾：{code}
+_xlsx.the-reference-cell-range-is-not-valid	參照儲存格範圍無效。
+_xlsx.line-n	線條 {n}
+_xlsx.enter-a-data-range-and-a-location-range	請輸入資料範圍和位置範圍。
+_xlsx.edit-sparkline	編輯走勢圖
+_xlsx.location-range	位置範圍
+_xlsx.last-point	最後點
+_xlsx.show-empty-cells-as	空白儲存格顯示為
+_xlsx.select-at-least-one-column-to-subtotal	請至少選取一欄來計算小計。
+_xlsx.add-subtotal-to	小計項目
+_xlsx.subtotal	小計
+_xlsx.unhide-workbook	取消隱藏活頁簿
+_xlsx.to-show-the-workbook-again-choose-unhide-window	若要再次顯示活頁簿，請選擇「取消隱藏視窗」。
+_xlsx.enter-the-list-range-correctly-for-example-a1-c1	請正確輸入清單範圍 (例如 A1:C10)。
+_xlsx.advanced	進階
+_xlsx.min-to-max-arguments	{min} 到 {max} 個引數
+_xlsx.style-name	樣式名稱
+_xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	請為項目間距輸入 0 到 500 的整數。
+_xlsx.apply-template	套用範本…
+_xlsx.show-axis-title	顯示座標軸標題
+_xlsx.minor-gridlines	次要格線
+_xlsx.series-options	數列選項
+_xlsx.show-legend-keys	顯示圖例標記
+_xlsx.display-r-squared-value-on-chart	在圖表上顯示 R 平方值
+_xlsx.end-cap	端點
+_xlsx.please-add-a-source-range	請新增來源範圍。
+_xlsx.all-references	所有參照
+_xlsx.custom-views-can-t-be-used-because-the-workbook	活頁簿包含表格，因此無法使用自訂檢視。
+_xlsx.no-views-have-been-added	(尚未新增任何檢視)
+_xlsx.add-view	新增檢視
+_xlsx.custom-views	自訂檢視
+_xlsx.enter-a-positive-number-for-the-width	請為寬度輸入正數。
+_xlsx.expanded-the-detail-data	已展開詳細資料。
+_xlsx.summarize-values-by	值的彙總方式
+_xlsx.show-subtotals	顯示小計
+_xlsx.units	單位
+_xlsx.row-labels	列標籤
+_xlsx.merge-and-center-cells	合併並置中儲存格
+_xlsx.show-row-grand-totals	顯示列總計
+_xlsx.column-labels-caption	欄標籤標題
+_xlsx.pivottable-options	樞紐分析表選項
+_xlsx.text-box-n	文字方塊 {n}
+_xlsx.object-n	物件 {n}
+_xlsx.enter-a-valid-data-range	請輸入有效的資料範圍。
+_xlsx.create-sparklines	建立走勢圖
+_xlsx.high-point	最高點
+_xlsx.show-axis	顯示座標軸
+_xlsx.clear-selected-sparklines	清除選取的走勢圖
+_xlsx.range	範圍
+_xlsx.replace-current-subtotals	取代目前小計
+_xlsx.circle-invalid-data	圈選錯誤資料
+_xlsx.no-hidden-workbooks	(沒有隱藏的活頁簿)
+_xlsx.unhide	取消隱藏…
+_xlsx.enter-a-valid-criteria-range-for-example-e1-f2	請輸入有效的準則範圍 (例如 E1:F2)。
+_xlsx.list-range	清單範圍
+_xlsx.select-a-shape-or-chart	請選取圖案或圖表。
+_xlsx.argument-n	引數 {n}
+_xlsx.style-includes	樣式包含
+_xlsx.enter-an-integer-from-100-to-100-for-series-over	請為數列重疊輸入 -100 到 100 的整數。
+_xlsx.data-labels	資料標籤
+_xlsx.axis-type	座標軸類型
+_xlsx.logarithmic-scale	對數刻度
+_xlsx.gap-width	間距寬度
+_xlsx.horizontal-border	水平框線
+_xlsx.show-error-bars	顯示誤差線
+_xlsx.hidden-and-empty-cells	隱藏和空白儲存格
+_xlsx.consolidation-complete	合併彙算完成。
+_xlsx.no-ranges-have-been-added	(尚未新增任何範圍)
+_xlsx.enter-a-name-for-the-view	請輸入檢視名稱。
+_xlsx.include-print-settings	• 包含列印設定
+_xlsx.settings-to-include-in-view	檢視中要包含的設定
+_xlsx.failed-to-parse-the-formula	無法剖析公式。
+_xlsx.enter-the-rotation-as-a-number	請以數字輸入旋轉角度。
+_xlsx.select-a-data-cell-in-the-pivottable	請選取樞紐分析表中的資料儲存格。
+_xlsx.show-values-as	值的顯示方式
+_xlsx.show-subtotals-at-top-of-group	在群組頂端顯示小計
+_xlsx.starting-at	起始於
+_xlsx.column-labels	欄標籤
+_xlsx.autofit-column-widths-on-update	更新時自動調整欄寬
+_xlsx.show-grand-totals-for-columns	顯示欄總計
+_xlsx.header-code	頁首：{code}
+_xlsx.document-properties	文件屬性
+_xlsx.picture-n	圖片 {n}
+_xlsx.there-are-no-shapes-or-pictures	沒有圖案或圖片。
+_xlsx.enter-a-valid-location-range	請輸入有效的位置範圍。
+_xlsx.line-color	線條色彩
+_xlsx.negative-points	負點
+_xlsx.date-axis	日期座標軸
+_xlsx.clear-group	清除群組
+_xlsx.at-each-change-in	每當以下項目變更時
+_xlsx.page-break-between-groups	群組之間分頁
+_xlsx.clear-validation-circles	清除驗證圈選
+_xlsx.unhide-window	取消隱藏視窗
+_xlsx.enter-a-valid-extract-range-for-example-h1	請輸入有效的擷取範圍 (例如 H1)。
+_xlsx.criteria-range	準則範圍
+_xlsx.n-arguments	{n} 個引數
+_xlsx.enter-a-style-name	請輸入樣式名稱。
+_xlsx.new-cell-style	新增儲存格樣式
+_xlsx.marker	標記
+_xlsx.categories-in-reverse-order	類別次序反轉
+_xlsx.secondary-value-axis	次要值座標軸
+_xlsx.series-overlap	數列重疊
+_xlsx.vertical-border	垂直框線
+_xlsx.function	函數
+_xlsx.use-labels-in	使用標籤於
+_xlsx.a-view-with-this-name-already-exists	已有相同名稱的檢視。
+_xlsx.include-hidden-rows-columns-and-filter-settings	• 包含隱藏的列、欄和篩選設定
+_xlsx.print-settings	列印設定
+_xlsx.enter-a-number-for-the-horizontal-position	請為水平位置輸入數字。
+_xlsx.there-are-no-value-fields	沒有值欄位。
+_xlsx.calculation-type-show-values-as	計算類型 (值的顯示方式)
+_xlsx.layout	版面配置
+_xlsx.field	欄位
+_xlsx.ending-at	結束於
+_xlsx.pivottable-name	樞紐分析表名稱
+_xlsx.preserve-cell-formatting-on-update	更新時保留儲存格格式
+_xlsx.grand-total-caption	總計標題
+_xlsx.enter-a-title	請輸入標題。
+_xlsx.chart-n	圖表 {n}
+_xlsx.enter-a-number-in-the-first-cell	請在第一個儲存格輸入數字。
+_xlsx.the-data-range-and-the-destination-range-don-t-h	資料範圍與目的範圍的形狀不同。
+_xlsx.first-point	第一點
+_xlsx.date-range	日期範圍
+_xlsx.sparklines	走勢圖
+_xlsx.use-function	使用函數
+_xlsx.summary-below-data	摘要置於資料下方
+_xlsx.this-can-t-be-done-because-the-workbook-window-i	活頁簿視窗受到保護，因此無法執行此作業。
+_xlsx.the-workbook-is-hidden	活頁簿已隱藏。
+_xlsx.flash-fill-could-not-determine-values	快速填入無法判斷值。請在欄中輸入範例後再試一次。
+_xlsx.enter-a-scenario-name	請輸入版本名稱。
+_xlsx.specify-the-changing-cells	請指定變數儲存格。
+_xlsx.specify-the-result-cells	請指定結果儲存格。
+_xlsx.scenarios-colon	版本
+_xlsx.no-scenarios-defined	(未定義版本)
+_xlsx.changing-cells-colon	變數儲存格
+_xlsx.comment-colon	註解
+_xlsx.edit-ellipsis	編輯…
+_xlsx.merge-ellipsis	合併…
+_xlsx.summary-ellipsis	摘要…
+_xlsx.scenario-name-colon	版本名稱
+_xlsx.load-values	載入值
+_xlsx.values-for-each-changing-cell-colon	每個變數儲存格的值
+_xlsx.scenario-summary-report	版本摘要
+_xlsx.result-cells-colon	結果儲存格 (以逗號分隔或範圍)
+_xlsx.merge-scenarios	合併版本
+_xlsx.select-the-sheet-to-copy-scenarios-from	選取要複製版本的來源工作表
+_xlsx.no-other-sheets	(沒有其他工作表)
+_xlsx.scenario-manager	版本管理員
+xlsx.format-pane.custom	自訂
+xlsx.format-pane.border-inside	內部
+xlsx.format-pane.border-hint	按一下範例中的線條即可新增或移除。請在上方選擇線條樣式和色彩。
+xlsx.toolbar.function-item	{name} ({label})
+xlsx.currency.jpy	¥ 日文
+xlsx.currency.usd	$ 英文 (美國)
+xlsx.currency.gbp	£ 英文 (英國)
+xlsx.currency.eur	€ 歐元 (€ 123)
+xlsx.currency.cny	¥ 中文 (中華人民共和國)
+xlsx.currency.chf	CHF 瑞士法郎
+xlsx.currency.more	其他會計專用格式…
+xlsx.analysis.out.column	欄
+xlsx.analysis.out.row	列
+xlsx.analysis.out.x-variable	X 變數
+xlsx.analysis.out.mean	平均數
+xlsx.analysis.out.standard-error	標準誤
+xlsx.analysis.out.median	中位數
+xlsx.analysis.out.mode	眾數
+xlsx.analysis.out.standard-deviation	標準差
+xlsx.analysis.out.sample-variance	樣本變異數
+xlsx.analysis.out.kurtosis	峰度
+xlsx.analysis.out.skewness	偏態
+xlsx.analysis.out.range	範圍
+xlsx.analysis.out.minimum	最小值
+xlsx.analysis.out.maximum	最大值
+xlsx.analysis.out.sum	加總
+xlsx.analysis.out.count	個數
+xlsx.analysis.out.largest	最大值
+xlsx.analysis.out.smallest	最小值
+xlsx.analysis.out.confidence-level	信賴度
+xlsx.analysis.out.point	點
+xlsx.analysis.out.rank	等級
+xlsx.analysis.out.percent	百分比
+xlsx.analysis.out.bin	組界
+xlsx.analysis.out.frequency	次數
+xlsx.analysis.out.more	其他
+xlsx.analysis.out.cumulative	累積 %
+xlsx.analysis.out.summary-output	摘要輸出
+xlsx.analysis.out.regression-statistics	迴歸統計
+xlsx.analysis.out.multiple-r	R 的倍數
+xlsx.analysis.out.r-square	R 平方
+xlsx.analysis.out.adjusted-r-square	調整後 R 平方
+xlsx.analysis.out.observations	觀察值個數
+xlsx.analysis.out.anova	變異數分析
+xlsx.analysis.out.df	自由度
+xlsx.analysis.out.ss	平方和
+xlsx.analysis.out.ms	均方
+xlsx.analysis.out.f	F
+xlsx.analysis.out.significance-f	顯著值
+xlsx.analysis.out.regression	迴歸
+xlsx.analysis.out.residual	殘差
+xlsx.analysis.out.total	總和
+xlsx.analysis.out.coefficients	係數
+xlsx.analysis.out.t-stat	t 統計
+xlsx.analysis.out.p-value	P-值
+xlsx.analysis.out.lower	下限
+xlsx.analysis.out.upper	上限
+xlsx.analysis.out.intercept	截距
+xlsx.analysis.out.residual-output	殘差輸出
+xlsx.analysis.out.observation	觀察值
+xlsx.analysis.out.predicted-y	預測 Y
+xlsx.analysis.out.residuals	殘差
+xlsx.analysis.out.standard-residuals	標準殘差
+xlsx.analysis.out.t-paired	t 檢定：成對母體平均數差異檢定
+xlsx.analysis.out.t-equal	t 檢定：兩個母體平均數差異檢定，假設變異數相等
+xlsx.analysis.out.t-unequal	t 檢定：兩個母體平均數差異檢定，假設變異數不相等
+xlsx.analysis.out.z-test	z 檢定：兩個母體平均數差異檢定
+xlsx.analysis.out.f-test	F 檢定：兩個常態母體變異數的檢定
+xlsx.analysis.out.variable-1	變數 1
+xlsx.analysis.out.variable-2	變數 2
+xlsx.analysis.out.variance	變異數
+xlsx.analysis.out.pearson	皮爾森相關係數
+xlsx.analysis.out.pooled-variance	合併變異數
+xlsx.analysis.out.hypothesized-diff	假設的均數差
+xlsx.analysis.out.p-t-one	P(T<=t) 單尾
+xlsx.analysis.out.t-crit-one	臨界值：單尾
+xlsx.analysis.out.p-t-two	P(T<=t) 雙尾
+xlsx.analysis.out.t-crit-two	臨界值：雙尾
+xlsx.analysis.out.known-variance	已知的變異數
+xlsx.analysis.out.z	z
+xlsx.analysis.out.p-z-one	P(Z<=z) 單尾
+xlsx.analysis.out.z-crit-one	臨界值：單尾
+xlsx.analysis.out.p-z-two	P(Z<=z) 雙尾
+xlsx.analysis.out.z-crit-two	臨界值：雙尾
+xlsx.analysis.out.p-f-one	P(F<=f) 單尾
+xlsx.analysis.out.f-crit-one	臨界值：單尾
+xlsx.analysis.out.anova-single	單因子變異數分析
+xlsx.analysis.out.anova-two-without	雙因子變異數分析：無重複試驗
+xlsx.analysis.out.anova-two-with	雙因子變異數分析：重複試驗
+xlsx.analysis.out.summary	摘要
+xlsx.analysis.out.groups	組
+xlsx.analysis.out.sample-count	個數
+xlsx.analysis.out.average	平均
+xlsx.analysis.out.source	變源
+xlsx.analysis.out.between	組間
+xlsx.analysis.out.within	組內
+xlsx.analysis.out.f-crit	臨界值
+xlsx.analysis.out.rows	列
+xlsx.analysis.out.columns	欄
+xlsx.analysis.out.error	錯誤
+xlsx.analysis.out.sample	樣本
+xlsx.analysis.out.interaction	交互作用
+xlsx.analysis.out.within-error	組內
+xlsx.data-analysis	資料分析…
+xlsx.analysis.title	資料分析
+xlsx.analysis.tool.anova-single	單因子變異數分析
+xlsx.analysis.tool.anova-two-with	雙因子變異數分析：重複試驗
+xlsx.analysis.tool.anova-two-without	雙因子變異數分析：無重複試驗
+xlsx.analysis.tool.correlation	相關係數
+xlsx.analysis.tool.covariance	共變異數
+xlsx.analysis.tool.descriptive	敘述統計
+xlsx.analysis.tool.exponential-smoothing	指數平滑法
+xlsx.analysis.tool.f-test	F 檢定：兩個常態母體變異數的檢定
+xlsx.analysis.tool.fourier	傅立葉分析
+xlsx.analysis.tool.histogram	直方圖
+xlsx.analysis.tool.moving-average	移動平均
+xlsx.analysis.tool.random	亂數產生器
+xlsx.analysis.tool.rank	等級和百分比
+xlsx.analysis.tool.regression	迴歸
+xlsx.analysis.tool.sampling	抽樣
+xlsx.analysis.tool.t-paired	t 檢定：成對母體平均數差異檢定
+xlsx.analysis.tool.t-equal	t 檢定：兩個母體平均數差異檢定，假設變異數相等
+xlsx.analysis.tool.t-unequal	t 檢定：兩個母體平均數差異檢定，假設變異數不相等
+xlsx.analysis.tool.z-test	z 檢定：兩個母體平均數差異檢定
+xlsx.analysis.dist.uniform	均勻
+xlsx.analysis.dist.normal	常態
+xlsx.analysis.dist.bernoulli	伯努利
+xlsx.analysis.dist.binomial	二項
+xlsx.analysis.dist.poisson	帕松
+xlsx.analysis.dist.patterned	模式
+xlsx.analysis.dist.discrete	離散
+xlsx.analysis.field.tool	分析工具
+xlsx.analysis.field.input	輸入範圍
+xlsx.analysis.field.input-y	Y 輸入範圍
+xlsx.analysis.field.input-x	X 輸入範圍
+xlsx.analysis.field.variable-1	變數 1 範圍
+xlsx.analysis.field.variable-2	變數 2 範圍
+xlsx.analysis.field.bins	組界範圍 (選用)
+xlsx.analysis.field.discrete-range	值與機率範圍
+xlsx.analysis.field.grouped-by	分組方式
+xlsx.analysis.field.labels	標記在第一列 (及第一欄)
+xlsx.analysis.field.alpha	α 值
+xlsx.analysis.field.rows-per-sample	每個樣本的列數
+xlsx.analysis.field.confidence-level	信賴度
+xlsx.analysis.field.kth-largest	第 K 個最大值 (空白：無)
+xlsx.analysis.field.kth-smallest	第 K 個最小值 (空白：無)
+xlsx.analysis.field.hypothesized-diff	假設的均數差
+xlsx.analysis.field.variance-1	變數 1 的變異數 (已知)
+xlsx.analysis.field.variance-2	變數 2 的變異數 (已知)
+xlsx.analysis.field.interval	間隔
+xlsx.analysis.field.damping	阻尼係數
+xlsx.analysis.field.period	週期 (空白：隨機)
+xlsx.analysis.field.random-count	隨機樣本數
+xlsx.analysis.field.variables	變數個數
+xlsx.analysis.field.count	亂數個數
+xlsx.analysis.field.seed	亂數種子 (空白：任意)
+xlsx.analysis.field.distribution	分配
+xlsx.analysis.field.between	介於
+xlsx.analysis.field.and	和
+xlsx.analysis.field.mean	平均數
+xlsx.analysis.field.standard-deviation	標準差
+xlsx.analysis.field.p-value	p 值
+xlsx.analysis.field.trials	試驗次數
+xlsx.analysis.field.lambda	λ
+xlsx.analysis.field.from	從
+xlsx.analysis.field.to	到
+xlsx.analysis.field.step	間隔
+xlsx.analysis.field.repeat-each	每個數字重複
+xlsx.analysis.field.repeat-sequence	數列重複
+xlsx.analysis.field.output	輸出範圍 (左上角儲存格)
+xlsx.analysis.flag.pareto	柏拉圖 (排序後的直方圖)
+xlsx.analysis.flag.cumulative	累積百分比
+xlsx.analysis.flag.constant-zero	常數為零
+xlsx.analysis.flag.residuals	殘差
+xlsx.analysis.flag.standard-residuals	標準化殘差
+xlsx.analysis.flag.standard-errors	標準誤
+xlsx.analysis.flag.inverse	反轉換
+xlsx.analysis.flag.chart-output	圖表輸出
+xlsx.analysis.message.bad-range	請輸入儲存格範圍，例如 A1:C10 (不是「{text}」)。
+xlsx.analysis.message.no-sheet	沒有名為「{name}」的工作表。
+xlsx.analysis.message.no-data	沒有可分析的資料。
+xlsx.analysis.message.bad-number	請為「{name}」輸入數字。
+xlsx.analysis.message.regression	無法計算迴歸 (列數太少，或 X 變數互相相依)。
+xlsx.analysis.message.paired-size	成對檢定的兩個範圍必須有相同數量的值。
+xlsx.analysis.message.anova-blank	輸入範圍中有空白或非數字的儲存格。
+xlsx.analysis.message.anova-size	輸入範圍至少需要兩列和兩欄的資料。
+xlsx.analysis.message.rows-per-sample	每個樣本的列數必須能整除資料列數。
+xlsx.analysis.message.interval	請為間隔輸入 1 以上的整數。
+xlsx.analysis.message.damping	阻尼係數必須介於 0 和 1 之間。
+xlsx.analysis.message.sampling	請輸入週期或隨機樣本數其中之一，不可同時輸入。
+xlsx.analysis.message.random-size	請輸入 1 到 256 個變數，以及 1 到 100,000 個數字。
+xlsx.analysis.message.random-parameters	分配的參數無效。
+xlsx.analysis.message.discrete	離散分配需要在第一欄輸入值，第二欄輸入機率。
+xlsx.analysis.message.fourier-blank	傅立葉輸入只能是數字。
+xlsx.analysis.message.fourier-size	值的個數必須是 2 的冪次，且最多 4096。
+xlsx.analysis.message.done	分析結果已寫入 {range}。
+xlsx.autocorrect	自動校正選項…
+xlsx.autocorrect.title	自動校正
+xlsx.autocorrect.two-initials	更正前兩個字母連續大寫
+xlsx.autocorrect.sentences	每個句子的第一個字母大寫
+xlsx.autocorrect.days	星期名稱的第一個字母大寫
+xlsx.autocorrect.caps-lock	更正意外使用大寫鎖定鍵所產生的大小寫錯誤
+xlsx.autocorrect.replace	自動取代文字
+xlsx.autocorrect.as-you-type	輸入時使用自動校正
+xlsx.autocorrect.spell-as-you-type	輸入時標示拼字錯誤的字
+xlsx.autocorrect.replace-box	取代
+xlsx.autocorrect.with-box	為
+xlsx.solver	規劃求解…
+xlsx.solver.title	規劃求解參數
+xlsx.solver.objective	設定目標式
+xlsx.solver.goal-max	最大值
+xlsx.solver.goal-min	最小值
+xlsx.solver.goal-value	值為
+xlsx.solver.variables	藉由變更變數儲存格
+xlsx.solver.constraints	受限於條件限制
+xlsx.solver.cell-reference	儲存格參照
+xlsx.solver.constraint-value	限制式 (數字或儲存格)
+xlsx.solver.add	新增
+xlsx.solver.change	變更
+xlsx.solver.delete	刪除
+xlsx.solver.non-negative	使未設限的變數為非負數
+xlsx.solver.method	選取求解方法
+xlsx.solver.precision	限制式精確度
+xlsx.solver.convergence	收斂
+xlsx.solver.integer-tolerance	整數最佳率
+xlsx.solver.max-iterations	最大反覆運算次數 (空白：無)
+xlsx.solver.max-time	最長時間 (空白：無)
+xlsx.solver.max-time-unit	秒
+xlsx.solver.solve	求解
+xlsx.solver.keep	保留規劃求解解答
+xlsx.solver.restore	還原原始值
+xlsx.solver.answer-report	解答報告
+xlsx.solver.sensitivity-report	敏感度報告
+xlsx.solver.limits-report	限制式報告
+xlsx.solver.bad-objective	「設定目標式」必須是單一儲存格。
+xlsx.solver.bad-variables	請輸入變數儲存格，例如 $B$1:$B$3。
+xlsx.solver.bad-constraint	限制式需要儲存格參照；若使用 <=、= 和 >=，還需要數字或儲存格。
+xlsx.solver.bad-number	請在選項中輸入數字。
+xlsx.solver.rel.le	<=
+xlsx.solver.rel.eq	=
+xlsx.solver.rel.ge	>=
+xlsx.solver.rel.int	int
+xlsx.solver.rel.bin	bin
+xlsx.solver.rel.dif	dif
+xlsx.solver.method.grg	GRG 非線性
+xlsx.solver.method.simplex	單純 LP
+xlsx.solver.method.evolutionary	演化
+xlsx.solver.status.optimal	規劃求解找到解答，所有限制式和最佳條件均已滿足。
+xlsx.solver.status.converged	規劃求解已收斂至目前的解答，所有限制式均已滿足。
+xlsx.solver.status.infeasible	規劃求解找不到可行的解答。
+xlsx.solver.status.unbounded	「設定目標式」儲存格的值不收斂。
+xlsx.solver.status.iteration-limit	已達到最大反覆運算次數。所有限制式均已滿足，但解答可能不是最佳。
+xlsx.solver.status.stopped	規劃求解已在時間限制處停止。所有限制式均已滿足。
+xlsx.solver.status.not-linear	不符合此 LP 求解所需的線性條件。
+xlsx.solver.status.missing-bounds	演化方法需要所有變數儲存格都有上限和下限。
+xlsx.solver.status.bad-model	無法評估模型：其使用的儲存格不是數字。
+xlsx.solver.report.title	解答報告
+xlsx.solver.report.worksheet	工作表：{sheet}
+xlsx.solver.report.goal-value	值為 {value}
+xlsx.solver.report.objective-cell	目標儲存格 ({goal})
+xlsx.solver.report.variable-cells	變數儲存格
+xlsx.solver.report.constraints	限制式
+xlsx.solver.report.cell	儲存格
+xlsx.solver.report.name	名稱
+xlsx.solver.report.original	原始值
+xlsx.solver.report.final	最終值
+xlsx.solver.report.integer	整數
+xlsx.solver.report.cell-value	儲存格值
+xlsx.solver.report.formula	公式
+xlsx.solver.report.status	狀態
+xlsx.solver.report.slack	寬鬆度
+xlsx.solver.report.binding	限制
+xlsx.solver.report.not-binding	未限制
+xlsx.solver.report.continuous	連續
+xlsx.solver.report.reduced-cost	遞減成本
+xlsx.solver.report.objective-coefficient	目標式係數
+xlsx.solver.report.allowable-increase	允許的增加量
+xlsx.solver.report.allowable-decrease	允許的減少量
+xlsx.solver.report.shadow-price	影子價格
+xlsx.solver.report.constraint-rhs	限制式右側
+xlsx.solver.report.value	值
+xlsx.solver.report.lower-limit	下限
+xlsx.solver.report.upper-limit	上限
+xlsx.solver.report.objective-result	目標式結果
+xlsx.forecast-sheet	預測工作表…
+xlsx.forecast.title	預測工作表
+xlsx.forecast.field.timeline	時間表範圍
+xlsx.forecast.field.values	值範圍
+xlsx.forecast.field.end	預測結束
+xlsx.forecast.field.confidence	信賴區間
+xlsx.forecast.field.chart	圖表類型
+xlsx.forecast.chart-line	折線圖
+xlsx.forecast.chart-column	直條圖
+xlsx.forecast.field.statistics	包含預測統計資料
+xlsx.forecast.create	建立
+xlsx.forecast.sheet-name	預測
+xlsx.forecast.timeline	時間表
+xlsx.forecast.values	值
+xlsx.forecast.forecast	預測
+xlsx.forecast.lower	信賴下限
+xlsx.forecast.upper	信賴上限
+xlsx.forecast.statistics	預測統計資料
+xlsx.forecast.slope	斜率
+xlsx.forecast.intercept	截距
+xlsx.forecast.r-squared	R 平方
+xlsx.forecast.standard-error	標準誤
+xlsx.forecast.confidence-level	信賴度
+xlsx.forecast.message.sizes	時間表和值的儲存格數量不同。
+xlsx.forecast.message.not-numbers	時間表和值必須是數字 (日期)，不可有空白或文字。
+xlsx.forecast.message.end	請為「預測結束」輸入日期或數字。
+xlsx.forecast.message.done	已建立工作表「{name}」。
+xlsx.forecast.error.too-few	至少需要 3 個資料點。
+xlsx.forecast.error.not-ascending	時間表必須遞增排列。
+xlsx.forecast.error.irregular	時間表的間隔不固定 (需要等間隔的數字，或每個月或每年同一天的日期)。
+xlsx.forecast.error.end-too-early	「預測結束」必須在最後一個資料點之後。
+xlsx.forecast.error.confidence	信賴區間必須大於 0 且小於 100。
+xlsx.forecast.error.too-long	預測太長 (最多 5000 個點)。
+xlsx.forecast.field.start	預測開始
+xlsx.forecast.field.seasonality	季節性
+xlsx.forecast.seasonality-auto	自動偵測
+xlsx.forecast.seasonality-manual	手動設定
+xlsx.forecast.field.data-completion	使用下列方式填補遺漏的點
+xlsx.forecast.completion-interpolate	內插
+xlsx.forecast.completion-zero	零值
+xlsx.forecast.field.aggregation	使用下列方式彙總重複項目
+xlsx.forecast.agg-average	平均
+xlsx.forecast.agg-count	計數
+xlsx.forecast.agg-counta	非空白計數
+xlsx.forecast.agg-max	最大值
+xlsx.forecast.agg-median	中位數
+xlsx.forecast.agg-min	最小值
+xlsx.forecast.agg-sum	加總
+xlsx.forecast.message.start	請為「預測開始」輸入日期或數字。
+xlsx.forecast.error.seasonality	請為季節性輸入 0 以上的整數。
+xlsx.forecast.error.start-after-end	「預測開始」必須在「預測結束」之前。
+xlsx.forecast.error.start-too-late	「預測開始」必須等於或早於最後一個資料點。
+xlsx.forecast.error.start-too-early	「預測開始」必須等於或晚於第一個資料點。
+xlsx.error-options	錯誤檢查選項…
+xlsx.error-options.title	錯誤檢查
+xlsx.error-options.background	啟用背景錯誤檢查
+xlsx.error-options.number-as-text	格式為文字或前面加上單引號的數字
+xlsx.error-options.eval-error	含有會產生錯誤之公式的儲存格
+xlsx.error-options.inconsistent-formula	與區域中其他公式不一致的公式
+xlsx.error-options.two-digit-year	以 2 位數表示年份的儲存格
+xlsx.error-options.unlocked-formula	含有公式的未鎖定儲存格
+xlsx.error-options.empty-cell-reference	參照空白儲存格的公式
+xlsx.error-options.formula-range	遺漏區域中儲存格的公式
+xlsx.error-options.calculated-column	表格中不一致的計算欄公式
+xlsx.error-options.list-data-validation	表格或清單中含有無效資料的儲存格
+xlsx.error-options.reset-ignored	重設略過的錯誤
+xlsx.error.number-as-text	此儲存格中的數字格式為文字，或前面加上單引號。
+xlsx.error.eval-error	此儲存格中的公式產生錯誤。
+xlsx.error.inconsistent-formula	此公式與周圍的公式不一致。
+xlsx.error.two-digit-year	此儲存格包含以 2 位數表示的年份。
+xlsx.error.unlocked-formula	此儲存格含有公式且未鎖定。
+xlsx.error.empty-cell-reference	此公式參照空白儲存格。
+xlsx.error.formula-range	此公式遺漏相鄰的儲存格。
+xlsx.error.calculated-column	此公式與此欄中的其他公式不一致。
+xlsx.error.list-data-validation	此儲存格中的值不符合資料驗證的限制。
+xlsx.error-restore-column	還原為計算欄公式
+xlsx.external.file-not-found	在此活頁簿旁找不到活頁簿「{name}」。
+xlsx.export-without-macros	匯出但不含巨集…
+xlsx.ink	繪圖…
+xlsx.ink.title	繪圖
+xlsx.ink.pen	筆
+xlsx.ink.pencil	鉛筆
+xlsx.ink.highlighter	螢光筆
+xlsx.ink.eraser	橡皮擦
+xlsx.ink.lasso	套索選取
+xlsx.ink.select	選取
+xlsx.ink.off	關閉
+xlsx.ink.color	色彩
+xlsx.ink.effects	效果
+xlsx.ink.effect.rainbow	彩虹
+xlsx.ink.effect.galaxy	銀河
+xlsx.ink.effect.lava	熔岩
+xlsx.ink.effect.ocean	海洋
+xlsx.ink.effect.rose-gold	玫瑰金
+xlsx.ink.effect.gold	金色
+xlsx.ink.effect.silver	銀色
+xlsx.ink.effect.bronze	青銅色
+xlsx.ink.width	粗細
+xlsx.ink.width-pt	{pt} pt
+xlsx.ink.mouse	以滑鼠繪圖 (關閉：僅限手寫筆或觸控)
+xlsx.ink.to-shape	筆跡轉圖案
+xlsx.ink.name	筆跡 {n}
+xlsx.ink.message.no-ink	請先選取筆跡。
+xlsx.ink.message.not-recognized	此筆跡看起來不像直線、矩形、橢圓形或三角形。
+xlsx.ink.message.converted	已將筆跡轉換成圖案。
+xlsx.insert-slicer	交叉分析篩選器…
+xlsx.slicer-insert.title	插入交叉分析篩選器
+xlsx.slicer-insert.select-table	請先選取表格或樞紐分析表中的儲存格。
+xlsx.slicer-insert.choose	請至少勾選一個欄位。
+xlsx.slicer-insert.choose-fields	要建立交叉分析篩選器的欄位
+xlsx.slicer-insert.cache-prefix	切片器_
+xlsx.slicer-settings	交叉分析篩選器設定…
+xlsx.slicer-settings.title	交叉分析篩選器設定
+xlsx.slicer-settings.select	請先選取交叉分析篩選器。
+xlsx.slicer-settings.caption	標頭標題
+xlsx.slicer-settings.show-caption	顯示標頭
+xlsx.slicer-settings.columns	欄數
+xlsx.slicer-settings.height	按鈕高度
+xlsx.slicer-settings.connections	報表連線：交叉分析篩選器所篩選的樞紐分析表
+xlsx.slicer-settings.bad-number	欄數：1 到 20 的整數；高度：5 到 200 pt。
+xlsx.slicer-settings.connect-one	請至少連接一個樞紐分析表。
+xlsx.links-banner.text	安全性警告：此活頁簿連結到 {count} 個其他活頁簿。顯示的是上次儲存的值。
+xlsx.links-banner.update	更新值
+xlsx.links-banner.edit	編輯連結...
+xlsx.links-banner.close	關閉
+xlsx.links-banner.updated	已更新 {count} 個連結的值。
+xlsx.links-banner.partly	已更新 {count} 個連結。找不到的檔案：{missing}
+xlsx.query-from-table	從表格/範圍…
+xlsx.query-from-sqlite	從 SQLite 檔案
+query.sqlite-tables	選取 SQLite 表格
+query.sqlite-no-tables	此 SQLite 檔案沒有可匯入的表格
+xlsx.query-from-avro	從 Avro 檔案
+xlsx.query-from-arrow-ipc	從 Arrow IPC 檔案
+xlsx.query-from-json-lines	從 JSON Lines 檔案
+xlsx.query-from-parquet	從 Parquet 檔案
+xlsx.query-blank	空白查詢…
+xlsx.queries	查詢與連線
+query.no-data	請選取含有資料的儲存格。
+query.default-name	查詢
+query.step-failed	步驟 {step} 發生錯誤：{error}
+query.fill-in	請填寫「{field}」。
+query.loaded	已載入查詢結果。
+query.none	此活頁簿沒有查詢。
+query.summary	來源：{source}   步驟：{steps}
+query.edit	編輯
+query.refresh	重新整理
+query.delete	刪除
+query.deleted	已刪除查詢 {name}。其載入的工作表會保留。
+query.refresh-failed	無法重新整理 {name}：{error}
+query.refreshed	已重新整理 {name} ({rows} 列)。
+query.queries-title	查詢與連線
+query.editor-title	查詢編輯器
+query.close-and-load	關閉並載入
+query.cancel	取消
+query.advanced-editor	進階編輯器
+query.manage-parameters	管理參數
+query.parameters-note	在篩選或取代的文字中，以大括號寫入參數名稱即可使用其值。
+query.code-apply	套用
+query.code-note	編輯程式碼後按「套用」即可變更步驟。使用的函數與步驟畫面所寫入的相同。
+query.code-error.syntax	無法讀取程式碼：{detail}
+query.code-error.source	無法讀取來源：{detail}
+query.code-error.function	無法使用此函數：{detail}
+query.code-error.arguments	無法讀取 {detail} 的引數 (第一個必須是前一個步驟的名稱)。
+query.code-error.result	請在「in」後面寫入最後一個步驟的名稱：{detail}
+query.code-error.merge	合併是以兩個步驟寫成：Table.NestedJoin，接著是其巢狀資料行的 Table.ExpandTableColumn (名稱與合併的查詢相同，新名稱為 Query.Column)：{detail}
+query.code-error.at-line	第 {line} 行：{message}
+query.code-applied	已將程式碼套用至步驟。
+query.code-source-failed	無法載入來源資料：{error}
+query.set-parameter	設定
+query.applied-steps	已套用的步驟
+query.source	來源
+query.source-blank	空白查詢
+query.ok	確定
+query.hint	請在上方選擇一項作業。若要使用欄，請先按標題選取。
+query.status	{columns} 欄，{rows} 列
+query.tab.home	常用
+query.tab.transform	轉換
+query.tab.add	新增欄
+query.tab.combine	合併
+query.op.promote	將第一列用作標題
+query.op.demote	將標題用作第一列
+query.op.change-type	變更類型
+query.op.change-type-locale	使用地區設定變更類型
+query.op.select-columns	選擇欄
+query.op.remove-columns	移除欄
+query.op.rename	重新命名欄
+query.op.reorder	重新排列欄
+query.op.filter	篩選列
+query.op.keep-top	保留最前面幾列
+query.op.keep-bottom	保留最後面幾列
+query.op.remove-top	移除最前面幾列
+query.op.remove-bottom	移除最後面幾列
+query.op.remove-duplicates	移除重複項
+query.op.remove-blank-rows	移除空白列
+query.op.remove-errors	移除錯誤
+query.op.replace-errors	取代錯誤
+query.op.sort	排序
+query.op.split	分割欄
+query.op.merge-columns	合併欄
+query.op.replace	取代值
+query.op.replace-null	取代 Null
+query.op.fill-down	向下填滿
+query.op.fill-up	向上填滿
+query.op.transpose	轉置
+query.op.reverse	反轉列
+query.op.trim	修剪
+query.op.upper	大寫
+query.op.lower	小寫
+query.op.pivot	樞紐欄
+query.op.unpivot	取消樞紐欄
+query.op.unpivot-other	取消樞紐其他欄
+query.op.group-by	群組依據
+query.op.merge	合併查詢
+query.op.append	附加查詢
+query.op.add-column	自訂欄
+query.op.add-conditional	條件式欄
+query.op.add-index	索引欄
+query.op.filter-date	日期篩選
+query.op.transform	轉換
+query.op.alternate-rows	移除間隔列
+query.op.keep-range	保留列範圍
+query.op.duplicate-column	複製欄
+query.op.filter-code	篩選列 (以程式碼)
+query.op.split-code	分割欄 (以程式碼)
+query.op.missing-field	處理遺漏欄的步驟
+query.op.group-local	群組依據 (相鄰列)
+query.field.column	欄
+query.field.columns	欄 (以逗號分隔)
+query.field.type	類型
+query.field.culture	地區設定
+query.field.from	舊名稱 (以逗號分隔)
+query.field.to	新名稱 (以逗號分隔，順序相同)
+query.field.comparison	條件
+query.field.value	值
+query.field.count	列數
+query.field.with	取代為
+query.field.order	順序
+query.field.column2	第二欄
+query.field.order2	第二順序
+query.field.by	分割依據
+query.field.separator	分隔符號
+query.field.new-name	新欄名稱
+query.field.find	要尋找的值
+query.field.whole	完全符合儲存格內容
+query.field.attribute	新欄名稱所在的欄
+query.field.values	值欄
+query.field.aggregate	彙總
+query.field.attribute-name	屬性欄名稱
+query.field.value-name	值欄名稱
+query.field.name1	彙總 1 的名稱
+query.field.aggregate1	彙總 1
+query.field.column1	彙總 1 的欄
+query.field.name2	彙總 2 的名稱 (選用)
+query.field.aggregate2	彙總 2
+query.field.right	要合併的查詢或表格
+query.field.left-keys	此表格的索引鍵欄
+query.field.right-keys	另一方的索引鍵欄
+query.field.join	聯結種類
+query.field.expand	要展開的欄
+query.field.other	要附加的查詢或表格
+query.field.formula	公式 (例如 [Qty] * [Price])
+query.field.output	則
+query.field.comparison2	第二個條件
+query.field.value2	第二個值
+query.field.output2	第二個則
+query.field.otherwise	否則
+query.field.start	起始
+query.field.step	間隔
+query.field.logic	兩個條件的結合方式
+query.field.when	期間
+query.field.unit	單位
+query.field.function	函數
+query.field.offset	最前面要保留的列數
+query.field.skip	要移除的列數 (重複)
+query.field.take	要保留的列數 (重複)
+query.field.first-row	第一列 (1 為最上方)
+query.field.parameter-name	參數名稱
+query.field.parameter-value	目前的值
+query.parquet-pick-files	請選取此查詢的所有 Parquet 檔案
+query.parquet-file-count	已選取 {count} 個 Parquet 檔案
+query.parquet-columns	選取 Parquet 欄
+query.parquet-unsupported	不支援
+query.parquet-select-column	請至少選取一個支援的欄。
+query.type.any	任意
+query.type.text	文字
+query.type.whole	整數
+query.type.decimal	十進位數
+query.type.date	日期
+query.type.datetime	日期/時間
+query.type.time	時間
+query.type.logical	邏輯值
+query.type.currency	固定十進位數 (貨幣)
+query.type.percentage	百分比
+query.type.int32	整數 (32 位元)
+query.type.datetimezone	日期/時間/時區
+query.type.duration	持續時間
+query.culture.invariant	預設
+query.culture.en-us	英文 (美國)
+query.culture.ja-jp	日文 (日本)
+query.culture.de-de	德文 (德國)
+query.culture.fr-fr	法文 (法國)
+query.cmp.equals	等於
+query.cmp.not-equals	不等於
+query.cmp.greater	大於
+query.cmp.greater-or-equal	大於或等於
+query.cmp.less	小於
+query.cmp.less-or-equal	小於或等於
+query.cmp.contains	包含
+query.cmp.does-not-contain	不包含
+query.cmp.begins-with	開頭是
+query.cmp.ends-with	結尾是
+query.cmp.is-null	為 Null
+query.cmp.is-not-null	不為 Null
+query.cmp.does-not-begin-with	開頭不是
+query.cmp.does-not-end-with	結尾不是
+query.logic.and	且
+query.logic.or	或
+query.when.previous	上一個
+query.when.current	目前 (本)
+query.when.next	下一個
+query.when.year-to-date	本年度至今
+query.unit.day	日
+query.unit.week	週
+query.unit.month	月
+query.unit.quarter	季
+query.unit.year	年
+query.split.positions	位置 (從 0 開始，以逗號分隔)
+query.fn.trim	修剪
+query.fn.upper	大寫
+query.fn.lower	小寫
+query.fn.proper	每個字的第一個字母大寫
+query.fn.clean	移除控制字元
+query.fn.length	長度
+query.fn.round	四捨五入 (值：小數位數)
+query.fn.round-up	無條件進位
+query.fn.round-down	無條件捨去
+query.fn.abs	絕對值
+query.fn.sqrt	平方根
+query.fn.year	年
+query.fn.month	月
+query.fn.day	日
+query.fn.prefix	加入前置詞 (值：文字)
+query.fn.suffix	加入後置詞 (值：文字)
+query.agg.sum	加總
+query.agg.average	平均
+query.agg.min	最小值
+query.agg.max	最大值
+query.agg.count	計算列數
+query.agg.distinct	相異計數
+query.agg.median	中位數
+query.agg.first	不彙總 (第一個值)
+query.join.left	左外部
+query.join.right	右外部
+query.join.full	完整外部
+query.join.inner	內部 (僅相符的列)
+query.join.left-anti	左反 (僅第一個中的列)
+query.join.right-anti	右反 (僅第二個中的列)
+query.order.ascending	遞增
+query.order.descending	遞減
+query.split.delimiter	分隔符號
+query.split.length	字元數
+cells.insert-title	插入
+cells.delete-title	刪除
+cells.insert-menu	插入…
+cells.delete-menu	刪除…
+xlsx.forecast.alpha	α（水準）
+xlsx.forecast.beta	β（趨勢）
+xlsx.forecast.gamma	γ（季節）
+xlsx.forecast.mase	MASE
+xlsx.forecast.smape	SMAPE
+xlsx.forecast.mae	MAE
+xlsx.forecast.rmse	RMSE
+import-text.fixed-on	固定寬度：開
+import-text.fixed-off	固定寬度：關
+import-text.breaks	分隔位置 (從開頭起算的字元數，以逗號分隔；留空表示自動)
+import-text.to-this-sheet	載入到：此工作表
+import-text.to-new-sheet	載入到：新工作表
+xlsx.export-xls	Excel 97-2003 活頁簿 (.xls，整個活頁簿)
+xls.left-out	已儲存。舊格式 (.xls) 無法包含下列項目，因此已省略：{items}
+xls.item.drawings	{n} 個圖片、圖表或圖案
+xls.item.other	{n} 個備註、設定格式化的條件、驗證或表格
+xls.item.formulas	{n} 個公式已儲存為其值
+xls.item.cells	{n} 個超出列和欄上限的儲存格
+xls.separator	；
+xlsx.timeline.all-periods	所有期間
+xlsx.timeline.level.years	年
+xlsx.timeline.level.quarters	季
+xlsx.timeline.level.months	月
+xlsx.timeline.level.days	日
+xlsx.timeline.year	{y}
+xlsx.timeline.quarter	第{n}季
+xlsx.timeline.month	{n}
+xlsx.timeline.year-quarter	{y}年第{n}季
+xlsx.timeline.year-month	{y}/{n}
+xlsx.timeline.date	{y}/{m}/{d}
+xlsx.timeline.range	{a} - {b}
+xlsx.insert-timeline	時間表…
+xlsx.timeline-insert.title	插入時間表
+xlsx.timeline-insert.select-pivot	請先選取樞紐分析表或表格中的儲存格。
+xlsx.timeline-insert.choose	請至少勾選一個欄位。
+xlsx.timeline-insert.choose-fields	要建立時間表的欄位
+xlsx.timeline-insert.cache-prefix	時間軸_
+xlsx.pivot-insert-timeline	插入時間表…
+xlsx.get-data	取得資料
+xlsx.insert-cell-checkbox	核取方塊
+xlsx.insert-control	插入表單控制項
+xlsx.insert-control.button	按鈕
+xlsx.insert-control.checkbox	核取方塊控制項
+xlsx.insert-control.radio	選項按鈕
+xlsx.insert-control.dropdown	下拉方塊
+xlsx.insert-control.list	清單方塊
+xlsx.insert-control.spin	微調按鈕
+xlsx.insert-control.scroll	捲軸
+xlsx.insert-control.groupbox	群組方塊
+xlsx.insert-control.label	標籤
+xlsx.control-properties	控制項格式…
+xlsx.control-properties.title	控制項格式
+xlsx.control-properties.select	請先選取表單控制項。
+xlsx.control-properties.text	標題文字
+xlsx.control-properties.link	儲存格連結
+xlsx.control-properties.range	輸入範圍
+xlsx.control-properties.min	最小值
+xlsx.control-properties.max	最大值
+xlsx.control-properties.step	遞增變更
+xlsx.control-properties.page	頁面變更
+xlsx.control-properties.three-d	立體陰影
+xlsx.control-properties.font	字型
+xlsx.control-properties.font-size	字型大小
+xlsx.control-properties.text-color	文字色彩
+xlsx.design-mode	設計模式
+xlsx.design-mode.enabled	設計模式：已啟用
+xlsx.design-mode.disabled	設計模式：已停用
+xlsx.view-code	檢視程式碼
+xlsx.view-code.no-code	沒有與此工作表相關聯的 VBA 巨集程式碼。
+xlsx.view-code.control-info	控制項：{name} ({kind})
+xlsx.new-table-style	新增表格樣式…
+xlsx.new-table-style.title	新增表格樣式
+xlsx.new-table-style.select-table	請先選取表格中的儲存格。
+xlsx.new-table-style.name	表格樣式名稱
+xlsx.xml-source	XML 來源…
+xlsx.xml-source.title	XML 來源
+xlsx.xml-source.maps-in-workbook	此活頁簿中的 XML 對應
+xlsx.xml-source.no-maps	此活頁簿中沒有 XML 對應。
+xlsx.xml-map-properties	XML 對應內容…
+xlsx.xml-map-properties.title	XML 對應內容
+xlsx.xml-map-properties.name	名稱
+xlsx.xml-map-properties.name-required	請輸入名稱。
+xlsx.xml-map-properties.root-element	根項目
+xlsx.xml-map-properties.schema	結構描述
+xlsx.xml-map-properties.validate	匯出時依結構描述驗證資料
+xlsx.xml-map-properties.overwrite	以新資料覆寫現有資料
+xlsx.3d-model	3D 模型…
+xlsx.chart-ex.totals	設為總計 (瀑布圖)
+xlsx.chart-ex.bins	組距 (直方圖)
+xlsx.chart-ex.bin-width	組距寬度
+xlsx.chart-ex.bin-count	組距數目
+xlsx.chart-ex.underflow	下溢組距 (等於或低於的值)
+xlsx.chart-ex.overflow	溢位組距 (高於的值)
+xlsx.chart-ex.closed-right	包含每個區間的右端點
+xlsx.chart-ex.apply	套用組距
+xlsx.chart-ex.bins-hint	寬度和數目留空表示自動決定組距。
+xlsx.chart-ex.box-whisker	盒鬚圖設定
+xlsx.chart-ex.box-mean-marker	顯示平均值標記
+xlsx.chart-ex.box-mean-line	顯示平均值線
+xlsx.chart-ex.box-outliers	顯示離群點
+xlsx.chart-ex.box-inclusive	四分位數包含中位數
+xlsx.chart-ex.treemap	矩形式樹狀結構圖設定
+xlsx.chart-ex.treemap-overlapping	重疊的父代標籤
+xlsx.chart-ex.funnel	漏斗圖設定
+xlsx.chart-ex.pareto	柏拉圖設定
+xlsx.chart-ex.gap-width	間距寬度
+xlsx.chart-ex.apply-gap	套用間距寬度
+xlsx.image.curl-missing	找不到 curl。
+xlsx.paste-picture	圖片
+xlsx.paste-linked-picture	連結的圖片
+xlsx.camera-tool	相機
+xlsx.pasted-linked-picture	已貼上連結的圖片
+xlsx.pasted-picture	已貼上圖片
+xlsx.external.change-source	變更來源…
+xlsx.external.source-changed	已將連結來源變更為「{name}」。
+xlsx.external.add-link	新增外部活頁簿的連結…
+xlsx.external.link-added	已新增「{name}」的連結。
+xlsx.fill-menu	填滿
+xlsx.fill-up	向上填滿
+xlsx.fill-left	向左填滿
+xlsx.clear-menu	清除
+xlsx.clear-formats	清除格式
+xlsx.clear-contents	清除內容
+xlsx.clear-hyperlinks	清除超連結
+xlsx.comma-style	千分位樣式
+xlsx.reapply-filter	重新套用
+xlsx.sparkline-points	顯示點
+xlsx.sparkline-high-point	最高點
+xlsx.sparkline-low-point	最低點
+xlsx.sparkline-negative-points	負點
+xlsx.sparkline-first-point	第一點
+xlsx.sparkline-last-point	最後點
+xlsx.sparkline-markers	標記
+xlsx.previous-comment	上一個註解/備註
+xlsx.next-comment	下一個註解/備註
+xlsx.show-all-notes	顯示所有備註
+xlsx.page-orientation	方向
+xlsx.orientation-portrait	直向
+xlsx.orientation-landscape	橫向
+xlsx.paper-size	紙張大小
+page.paper-letter	Letter (8.5 x 11 英吋)
+xlsx.print-titles	列印標題…
+xlsx.print-titles-dialog	版面設定 (列印標題)…
+xlsx.print-titles-set-rows	將選取的列設為標題列
+xlsx.print-titles-clear	清除列印標題
+xlsx.insert-function	插入函數
+xlsx.recent-functions	最近使用
+xlsx.financial-functions	財務
+xlsx.text-functions	文字
+xlsx.lookup-functions	查閱與參照
+xlsx.math-functions	數學與三角函數
+xlsx.other-functions	其他函數
+xlsx.use-in-formula	用於公式
+xlsx.use-in-formula-paste	貼上名稱…
+xlsx.create-from-selection	依選取範圍建立…
+xlsx.create-names-top-row	頂端列
+xlsx.create-names-left-col	最左欄
+xlsx.create-names-both	頂端列與最左欄
+xlsx.fn.sum	SUM (加總)
+xlsx.fn.average	AVERAGE (平均)
+xlsx.fn.if	IF (條件)
+xlsx.fn.count	COUNT (數字計數)
+xlsx.fn.max	MAX (最大值)
+xlsx.fn.min	MIN (最小值)
+xlsx.fn.vlookup	VLOOKUP (垂直查閱)
+xlsx.fn.xlookup	XLOOKUP (陣列查閱)
+xlsx.fn.pmt	PMT (付款額)
+xlsx.fn.fv	FV (未來值)
+xlsx.fn.pv	PV (現值)
+xlsx.fn.npv	NPV (淨現值)
+xlsx.fn.irr	IRR (內部報酬率)
+xlsx.fn.rate	RATE (利率)
+xlsx.fn.nper	NPER (期數)
+xlsx.fn.concat	CONCAT (串連)
+xlsx.fn.text	TEXT (設定文字格式)
+xlsx.fn.left	LEFT (左側字元)
+xlsx.fn.right	RIGHT (右側字元)
+xlsx.fn.mid	MID (中間字元)
+xlsx.fn.len	LEN (字元數)
+xlsx.fn.trim	TRIM (移除空格)
+xlsx.fn.substitute	SUBSTITUTE (替換文字)
+xlsx.fn.hlookup	HLOOKUP (水平查閱)
+xlsx.fn.index	INDEX (索引值)
+xlsx.fn.match	MATCH (比對位置)
+xlsx.fn.xmatch	XMATCH (陣列比對)
+xlsx.fn.filter	FILTER (篩選陣列)
+xlsx.fn.unique	UNIQUE (唯一值)
+xlsx.fn.sort	SORT (排序陣列)
+xlsx.fn.sumif	SUMIF (條件加總)
+xlsx.fn.sumifs	SUMIFS (多重條件加總)
+xlsx.fn.round	ROUND (四捨五入)
+xlsx.fn.roundup	ROUNDUP (無條件進位)
+xlsx.fn.rounddown	ROUNDDOWN (無條件捨去)
+xlsx.fn.abs	ABS (絕對值)
+xlsx.fn.product	PRODUCT (乘積)
+xlsx.fn.mod	MOD (餘數)
+xlsx.fn.today	TODAY (目前日期)
+xlsx.fn.now	NOW (目前日期和時間)
+xlsx.fn.date	DATE (日期)
+xlsx.fn.year	YEAR (年)
+xlsx.fn.month	MONTH (月)
+xlsx.fn.day	DAY (日)
+xlsx.fn.weekday	WEEKDAY (星期)
+xlsx.fn.edate	EDATE (幾個月後)
+xlsx.fn.eomonth	EOMONTH (月底)
+xlsx.fn.networkdays	NETWORKDAYS (工作日)
+xlsx.fn.datedif	DATEDIF (間隔)
+xlsx.fn.countif	COUNTIF (條件計數)
+xlsx.fn.countifs	COUNTIFS (多重條件計數)
+xlsx.fn.averageif	AVERAGEIF (條件平均)
+xlsx.fn.median	MEDIAN (中位數)
+xlsx.fn.stdev-s	STDEV.S (樣本標準差)
+xlsx.fn.isblank	ISBLANK (是否為空白)
+xlsx.fn.iserror	ISERROR (是否為錯誤)
+xlsx.theme-fonts	佈景主題字型
+xlsx.theme-fonts.customize	自訂字型…
+xlsx.theme-font.office	Office (Calibri / Yu Gothic)
+xlsx.theme-font.aptos	Aptos (Aptos / BIZ UDPGothic)
+xlsx.theme-font.arial	Arial
+xlsx.theme-font.century-gothic	Century Gothic
+xlsx.theme-font.meiryo	Meiryo
+xlsx.theme-font.yu-gothic	Yu Gothic
+xlsx.theme-fonts-applied	已更新佈景主題字型
+xlsx.theme-effects	佈景主題效果
+xlsx.theme-effects.office	Office
+xlsx.theme-effects.subtle	細微
+xlsx.theme-effects.moderate	中等
+xlsx.theme-effects.intense	強烈
+xlsx.theme-effect.office	Office
+xlsx.theme-effect.subtle	細微
+xlsx.theme-effect.moderate	中等
+xlsx.theme-effect.intense	強烈
+xlsx.theme-effect-applied	佈景主題效果已變更為 {name}
+xlsx.pivot-change-data-source	變更資料來源…
+xlsx.pivot-source-range	表格/範圍
+xlsx.pivot-source-changed	已變更樞紐分析表資料來源
+xlsx.pivot-drill-buttons	+/- 按鈕
+xlsx.pivot-drill-buttons-shown	已顯示樞紐分析表 +/- 按鈕
+xlsx.pivot-drill-buttons-hidden	已隱藏樞紐分析表 +/- 按鈕
+xlsx.recommended-charts	建議圖表
+xlsx.recommended-chart-inserted	已插入建議圖表
+xlsx.thesaurus	同義字
+xlsx.thesaurus.select-word	請選取含有文字的儲存格
+xlsx.thesaurus.lookup	正在搜尋「{word}」的同義字
+xlsx.chart-quick-layout	快速版面配置
+xlsx.chart-quick-layout-1	版面配置 1
+xlsx.chart-quick-layout-2	版面配置 2
+xlsx.chart-quick-layout-3	版面配置 3
+xlsx.chart-quick-layout-4	版面配置 4
+xlsx.chart-quick-layout-5	版面配置 5
+xlsx.chart-quick-layout-6	版面配置 6
+xlsx.chart-quick-layout-7	版面配置 7
+xlsx.chart-quick-layout-8	版面配置 8
+xlsx.chart-quick-layout-9	版面配置 9
+xlsx.chart-quick-layout-10	版面配置 10
+xlsx.picture.compress	壓縮圖片
+xlsx.picture.compress.print	列印 (220 ppi)
+xlsx.picture.compress.web	網頁 (150 ppi)
+xlsx.picture.compress.email	電子郵件 (96 ppi)
+xlsx.picture.compress.delete-crop	刪除裁剪區域並壓縮
+_xlsx.row-height	列高…
+_xlsx.row-height-pt	列高
+_xlsx.column-width	欄寬…
+_xlsx.column-width-chars	欄寬 (字元數)
+_xlsx.presets	預設集
+_xlsx.apply	套用
+_xlsx.applied	已套用
+_xlsx.enter-a-valid-number	請輸入有效的數字
+_xlsx.banded-rows-enabled	已啟用帶狀列
+_xlsx.banded-rows-disabled	已停用帶狀列
+_xlsx.banded-columns-enabled	已啟用帶狀欄
+_xlsx.banded-columns-disabled	已停用帶狀欄
+_xlsx.pivot-layout-updated	已更新報表版面配置
+_xlsx.pivot-compact-layout	以精簡格式顯示
+_xlsx.pivot-outline-layout	以大綱格式顯示
+_xlsx.pivot-tabular-layout	以列表方式顯示
+_xlsx.table-resize	調整表格大小…
+_xlsx.table-resized	已調整表格大小
+xlsx.pivot-clear	清除
+xlsx.pivot-clear-all	全部清除
+xlsx.pivot-clear-filters	清除篩選
+xlsx.pivot-select	選取
+xlsx.pivot-select-entire-table	整個樞紐分析表
+xlsx.pivot-select-values	值
+xlsx.pivot-select-labels	標籤
+xlsx.pivot-blank-rows	空白列
+xlsx.pivot-insert-blank-line	在每個項目後面插入空白行
+xlsx.pivot-remove-blank-line	移除每個項目後面的空白行
+xlsx.pivot-move	移動樞紐分析表…
+xlsx.pivot-cleared	已清除樞紐分析表
+xlsx.pivot-filters-cleared	已清除樞紐分析表篩選
+xlsx.recommended-pivots	建議的樞紐分析表
+xlsx.recommended-pivot-inserted	已插入建議的樞紐分析表
+xlsx.pivot-styles	樞紐分析表樣式
+xlsx.pivot-style-applied	已套用樞紐分析表樣式
+xlsx.pivot-style.none	(無)
+xlsx.recommended-pivot-tables	建議的樞紐分析表
+xlsx.pivot-row-headers	列標題
+xlsx.pivot-col-headers	欄標題
+_xlsx.pivot-fields-cleared	已清除樞紐分析表欄位
+_xlsx.pivot-table-selected	已選取樞紐分析表
+_xlsx.pivot-table-moved	已移動樞紐分析表
+_xlsx.blank-rows-inserted	已在每個項目後面插入空白行
+_xlsx.blank-rows-removed	已移除每個項目後面的空白行
+_xlsx.row-headers-enabled	已啟用列標題
+_xlsx.row-headers-disabled	已停用列標題
+_xlsx.col-headers-enabled	已啟用欄標題
+_xlsx.col-headers-disabled	已停用欄標題
+_xlsx.pivot-style-applied	已套用樞紐分析表樣式「{style}」
+_xlsx.cannot-use-on-multiple-selections	此命令無法用於多重選取範圍
+xlsx.match-entire-cell	完全符合儲存格內容
+xlsx.find-all	尋找全部
+_xlsx.find-matches-count	找到 {n} 個儲存格
+xlsx.find-results	搜尋結果
+xlsx.comment-new	新增註解
+xlsx.comment-reply	回覆註解…
+xlsx.table-insert-row-above	在上方插入表格列
+xlsx.table-insert-row-below	在下方插入表格列
+xlsx.table-insert-col-left	在左側插入表格欄
+xlsx.table-insert-col-right	在右側插入表格欄
+xlsx.table-delete-row	刪除表格列
+xlsx.table-delete-col	刪除表格欄
+_xlsx.cf-top	最前
+_xlsx.cf-bottom	最後
+_xlsx.cf-items	項
+_xlsx.cf-percent	% (佔選取範圍)
+_xlsx.repeat-item-labels	重複項目標籤
+xlsx.slicer-settings.name	名稱
+xlsx.slicer-settings.name-in-use	此名稱已被使用。
+xlsx.slicer-settings.style	樣式
+_xlsx.auto-fill	自動填滿
+xlsx.sparkline-show-axis	顯示座標軸
+xlsx.sparkline-right-to-left	由右至左繪製資料
+xlsx.sparkline-min-individual	最小值：每個走勢圖自動決定
+xlsx.sparkline-min-group	最小值：所有走勢圖相同
+xlsx.sparkline-min-custom	最小值：自訂值…
+xlsx.sparkline-max-individual	最大值：每個走勢圖自動決定
+xlsx.sparkline-max-group	最大值：所有走勢圖相同
+xlsx.sparkline-max-custom	最大值：自訂值…
+_xlsx.vertical-axis-min	垂直座標軸最小值
+_xlsx.vertical-axis-max	垂直座標軸最大值
+_xlsx.automatic-for-each	自動
+_xlsx.same-for-all	全部相同
+_xlsx.custom-value	自訂
+xlsx.sparkline-marker-colors	標記色彩
+xlsx.sparkline-weight	粗細
+xlsx.sparkline-empty-cells	空白儲存格
+xlsx.find-and-select	尋找及選取
+xlsx.select-formulas	公式
+xlsx.select-notes	備註
+xlsx.select-conditional-formats	設定格式化的條件
+xlsx.select-constants	常數
+xlsx.select-data-validation	資料驗證
+xlsx.select-objects	選取物件
+xlsx.format-as-table	格式化為表格
+xlsx.format-as-table.light-1	淺色 1
+xlsx.format-as-table.light-9	淺色 9
+xlsx.format-as-table.medium-2	中等 2
+xlsx.format-as-table.medium-4	中等 4
+xlsx.format-as-table.medium-9	中等 9
+xlsx.format-as-table.dark-1	深色 1
+xlsx.format-as-table.dark-2	深色 2
+xlsx.scale-to-fit	縮放至符合
+xlsx.scale-width-auto	寬度：自動
+xlsx.scale-width-1	寬度：1 頁
+xlsx.scale-width-2	寬度：2 頁
+xlsx.scale-height-auto	高度：自動
+xlsx.scale-height-1	高度：1 頁
+xlsx.scale-height-2	高度：2 頁
+xlsx.print-scale-100	縮放比例：100%
+xlsx.print-scale-80	縮放比例：80%
+xlsx.scale-50	縮放比例：50%
+xlsx.timeline.show-header	標頭
+xlsx.timeline.show-selection-label	選取標籤
+xlsx.timeline.show-time-level	時間層級
+xlsx.timeline.show-scroll-bar	捲軸
+xlsx.table-select	選取
+xlsx.table-select-all	整個表格
+xlsx.table-select-data	表格資料
+xlsx.table-select-col	表格欄
+xlsx.table-select-col-data	表格欄資料
+xlsx.table-select-row	表格列
+_xlsx.table-selected	已選取表格
+xlsx.report-connections	報表連線
+xlsx.names.scope	範圍
+xlsx.names.scope.workbook	活頁簿
+xlsx.names.scope.sheet	目前的工作表
+xlsx.move-sheet-first	移到最前面
+xlsx.move-sheet-last	移到最後面
+xlsx.move-copy-sheet	移動或複製
+xlsx.sheet-transfer.title	移動或複製工作表
+xlsx.sheet-transfer.book	目的活頁簿
+xlsx.sheet-transfer.before	在工作表之前
+xlsx.sheet-transfer.to-end	(移到最後)
+xlsx.sheet-transfer.copy	建立複本
+xlsx.sheet-transfer.this-book	{name} (此活頁簿)
+xlsx.sheet-transfer.closed	目的活頁簿已關閉。
+xlsx.sheet-transfer.last-sheet	活頁簿至少要保留一張工作表，因此無法將此工作表移到其他活頁簿。請建立複本，或先新增工作表。
+xlsx.sheet-transfer.failed	無法移動或複製工作表。
+xlsx.unhide-all-sheets	取消隱藏所有工作表
+xlsx.status-bar-summary	狀態列摘要
+xlsx.status-summary-average	平均
+xlsx.status-summary-count	計數
+xlsx.status-summary-num-count	數字計數
+xlsx.status-summary-min	最小值
+xlsx.status-summary-max	最大值
+xlsx.status-summary-sum	加總
+xlsx.cf.preset-red	淺紅色填滿與深紅色文字
+xlsx.cf.preset-yellow	黃色填滿與深黃色文字
+xlsx.cf.preset-green	綠色填滿與深綠色文字
+xlsx.cf.preset-red-text	紅色文字
+xlsx.cf.filter-sheet	此工作表
+xlsx.cf.filter-selection	目前選取範圍
+xlsx.validation.apply-same	將這些變更套用到所有其他具有相同設定的儲存格
+xlsx.validation.select-same	選取具有相同驗證的儲存格
+xlsx.validation.select-all	選取所有驗證儲存格
+xlsx.validation.next-invalid	下一個錯誤資料
+xlsx.formula-auditing	公式稽核
+xlsx.filter-by-selected-icon	依選取儲存格的圖示篩選
+xlsx.sort-by-selected-color	將選取儲存格的色彩置於最上方
+xlsx.sort-by-selected-font-color	將選取儲存格的字型色彩置於最上方
+xlsx.sort-by-selected-icon	將選取儲存格的圖示置於最上方
+xlsx.sort-copy-level	複製層級
+xlsx.sort-icon-key	設定格式化的條件圖示：{set} ({id})
+xlsx.find-prev	找上一個
+xlsx.find-within-workbook	在活頁簿內搜尋
+xlsx.find-by-columns	按欄搜尋
+xlsx.find-include-comments	包含備註與註解
+xlsx.link-display-text	要顯示的文字
+xlsx.link-tooltip	提示文字
+xlsx.link-places-in-workbook	本文件中的位置
+xlsx.select-blanks	空白儲存格
+xlsx.select-visible-cells	可見儲存格
+xlsx.select-current-region	目前區域
+xlsx.cell-select-special	特殊目標
+xlsx.use-selected-cell	使用選取的儲存格
+xlsx.subtotal-select-all	全選
+xlsx.subtotal-unselect-all	全部清除
+xlsx.subtotal-use-selection	使用選取範圍
+xlsx.data-tools	資料工具
+xlsx.what-if-analysis	模擬分析
+xlsx.consolidate-add-selection	新增選取範圍
+xlsx.consolidate-clear-all	全部清除
+xlsx.scenario-duplicate	複製
+xlsx.solver.reset-all	全部重設
+xlsx.pivot.sum-of	{name} 的加總
+xlsx.pivot.count-of	{name} 的計數
+xlsx.size.preset-default-row	18.75 pt (預設)
+xlsx.size.preset-chars	{n} 個字元
+xlsx.size.preset-default-column	8.43 個字元 (預設)
+_xlsx.data-validation	資料驗證
+_xlsx.clear-all	全部清除
+_xlsx.remove-duplicates	移除重複項
+xlsx.shape-panel.fill-color	填滿色彩
+xlsx.shape-panel.outline-color	外框色彩
+xlsx.shape-panel.outline-width	外框寬度
+xlsx.shape-panel.text-size	文字大小
+xlsx.shape-panel.title	設定圖案格式
+xlsx.paste-options-button	貼上選項
+xlsx.qa.button	快速分析
+xlsx.qa.formatting	格式設定
+xlsx.qa.charts	圖表
+xlsx.qa.totals	總計
+xlsx.qa.tables	表格
+xlsx.qa.sparklines	走勢圖
+xlsx.fndesc.sum	將數字相加
+xlsx.fndesc.average	求數字的平均數
+xlsx.fndesc.count	計算含有數字的儲存格個數
+xlsx.fndesc.counta	計算非空白的儲存格個數
+xlsx.fndesc.max	求最大的數字
+xlsx.fndesc.min	求最小的數字
+xlsx.fndesc.ibis.fieldmatch	將兩個值依日期、地址、性別、姓名、假名讀音、姓名與讀音 (name-with-kana)、電話、郵遞區號 (postal)、電子郵件、日本法人編號 (corporate-number)、日本個人編號 (mynumber)、日本駕照號碼 (drivers-license)，或日本護照號碼或兩行 MRZ (passport-jp) 進行比較。正規化後相符傳回 2，可能相符傳回 1，不相符傳回 0，無法比較時傳回 #N/A。對於地址和姓名，第四個引數可指定額外的萬用字元。
+xlsx.fndesc.ibis.recordmatch	合併各欄位的比對等級。單一範圍會為每一列傳回一個結果。任何欄位不一致傳回 0，全部一致傳回 2，需要檢視傳回 1，沒有任何欄位可比較時傳回 #N/A。
+xlsx.fndesc.if	依條件是否成立，傳回其中一個值
+xlsx.fndesc.iferror	僅在公式以錯誤結束時傳回另一個值
+xlsx.fndesc.ifs	依序檢查多個條件，傳回第一個成立之條件的值
+xlsx.fndesc.and	檢查是否所有條件都成立
+xlsx.fndesc.or	檢查是否至少有一個條件成立
+xlsx.fndesc.not	將 True 變成 False，將 False 變成 True
+xlsx.fndesc.vlookup	在表格最左欄中查閱值，並傳回該列另一欄的值
+xlsx.fndesc.xlookup	在範圍中查閱值，並傳回另一個範圍中相符的值
+xlsx.fndesc.hlookup	在表格頂端列中查閱值，並傳回該欄另一列的值
+xlsx.fndesc.index	傳回範圍中指定列和欄交會處的值
+xlsx.fndesc.match	傳回值在範圍中的位置
+xlsx.fndesc.countif	計算符合條件的儲存格個數
+xlsx.fndesc.sumif	僅將符合條件的儲存格相加
+xlsx.fndesc.averageif	求僅符合條件之儲存格的平均數
+xlsx.fndesc.countifs	計算符合多個條件的儲存格個數
+xlsx.fndesc.sumifs	僅將符合多個條件的儲存格相加
+xlsx.fndesc.round	將數字四捨五入到指定位數
+xlsx.fndesc.roundup	將數字無條件進位到指定位數
+xlsx.fndesc.rounddown	將數字無條件捨去到指定位數
+xlsx.fndesc.int	去掉小數，只留下整數
+xlsx.fndesc.abs	傳回不含正負號的數字大小
+xlsx.fndesc.mod	傳回除法的餘數
+xlsx.fndesc.power	傳回數字的乘冪
+xlsx.fndesc.sqrt	傳回數字的平方根
+xlsx.fndesc.concat	將多個字串或範圍的文字串連在一起
+xlsx.fndesc.textjoin	以分隔符號將多段文字串連在一起
+xlsx.fndesc.left	從文字的開頭取出指定數量的字元
+xlsx.fndesc.right	從文字的結尾取出指定數量的字元
+xlsx.fndesc.mid	從文字的中間取出指定數量的字元
+xlsx.fndesc.len	傳回文字的長度
+xlsx.fndesc.trim	移除文字中多餘的空格
+xlsx.fndesc.upper	將字母轉換為大寫
+xlsx.fndesc.lower	將字母轉換為小寫
+xlsx.fndesc.text	依指定的數字格式將數字轉換為文字
+xlsx.fndesc.value	將看起來像數字的文字轉換為數字
+xlsx.fndesc.today	傳回今天的日期
+xlsx.fndesc.now	傳回目前的日期和時間
+xlsx.fndesc.date	依年、月、日組成日期
+xlsx.fndesc.year	取出日期中的年
+xlsx.fndesc.month	取出日期中的月
+xlsx.fndesc.day	取出日期中的日
+xlsx.fndesc.filter	僅取出符合條件的列
+xlsx.fndesc.sort	傳回排序後的範圍
+xlsx.fndesc.unique	傳回移除重複項後的值清單
+xlsx.function.title	插入函數
+xlsx.function.search	依名稱或想執行的動作搜尋
+xlsx.function.pick	選擇函數
+xlsx.function.argument	引數 {n}
+xlsx.function.optional	 (選用)
+xlsx.function.add-argument	新增引數
+xlsx.function.result	結果：{value}
+xlsx.function.ok	確定
+xlsx.word-count.selection	選取範圍
+xlsx.word-count.sheet	整張工作表
+xlsx.word-count.cells	含有資料的儲存格
+xlsx.page-break-preview-page	第 {page} 頁
+_xlsx.headings	顯示標題
+xlsx.delete-menu	刪除列、欄、儲存格
+xlsx.sheet-menu	工作表
+xlsx.view-mode	檢視模式
+xlsx.insert-cells-menu	插入儲存格
+xlsx.notes-comments-menu	備註/註解
+xlsx.recommended-charts.empty	選取範圍中沒有數值資料；將插入含範例資料的圖表。
+
+xlsx.range-field.pick	請在工作表上選取範圍
+chart.ui.add	新增
+chart.ui.axes-legend	座標軸與圖例
+chart.ui.overall	整體
+chart.ui.horizontal-axis	水平
+chart.ui.left-axis	左座標軸
+chart.ui.right-axis	右座標軸
+chart.ui.edit-axis	編輯座標軸
+chart.ui.data	資料
+chart.ui.display	顯示
+chart.ui.analysis	分析
+chart.ui.name	數列名稱
+chart.ui.categories	類別範圍
+chart.ui.values	值範圍
+chart.ui.use-axis	座標軸
+chart.ui.marker-size	標記大小
+chart.ui.order	順序
+chart.ui.period	週期
+chart.ui.error-value	值
+chart.ui.edit-series	編輯數列
+chart.ui.invalid-series	請輸入有效的工作表範圍、線條寬度和標記大小。
+chart.ui.edit	編輯
+chart.ui.ok	確定
+chart.ui.type	圖表類型
+chart.ui.smooth	平滑線
+chart.ui.kind-settings	圖表專屬設定
+chart.ui.visible-data	顯示的資料
+chart.ui.template-placement	範本與位置
+chart.ui.horizontal-categories	水平類別
+chart.ui.combination	組合
+chart.ui.left-short	左
+chart.ui.right-short	右
+chart.ui.type-unsupported	不支援個別轉換
+chart.ui.type-family	不同的圖表系列
+chart.ui.type-three-d	變更整個圖表的立體類型
+chart.ui.type-round-mixed	圓形圖和環圈圖無法組合
+chart.ui.type-orientation	座標軸方向不同
+chart.ui.analysis-unsupported	此圖表類型無法使用趨勢線和誤差線。
+chart.ui.error-direction	誤差方向
+chart.ui.left-value-axis	左側垂直座標軸
+chart.ui.right-value-axis	右側垂直座標軸
+chart.ui.bottom-value-axis	底部水平座標軸
+chart.ui.top-value-axis	頂端水平座標軸
+chart.ui.vertical-categories	垂直類別座標軸
+chart.ui.vertical-categories-label	垂直類別
+chart.ui.horizontal-values	水平值
+chart.ui.horizontal-value-axis	水平值座標軸
+chart.ui.bottom-short	下
+chart.ui.top-short	上
+
+chart.ui.axes	座標軸
+chart.ui.show-title	顯示圖表標題
+chart.ui.style-standard	標準
+chart.ui.style-simple	簡單
+chart.ui.style-framed	有框線
+chart.ui.style-dark	深色
+chart.ui.style-custom	自訂
+
+xlsx.function.not-found	找不到函數
+
+xlsx.validation.tools	檢查現有資料
+
+xlsx.cf.rule	規則
+xlsx.cf.other-rule	其他規則
+xlsx.cf.manage-title	設定格式化的條件規則
+xlsx.cf.edit-title	編輯設定格式化的條件規則
+
+
+xlsx.sort-level.edit	編輯排序條件
+
+xlsx.sort.has-header	將第一列用作標題
+
+xlsx.sort-realtime	即時更新
+
+text-columns.quote-label	文字辨識符號
+text-columns.column-label	欄 {n}
+
+xlsx.sort.key.cell-color	儲存格色彩
+xlsx.sort.key.font-color	字型色彩
+xlsx.sort.key.icon	圖示
+
+xlsx.sparkline.low-point	最低點
+xlsx.watch.invalid-cell	請輸入有效的儲存格參照。
+xlsx.shape-panel.height	高度
+xlsx.shape-panel.width	寬度
+xlsx.shape-panel.rotation	旋轉
+xlsx.shape-panel.horizontal	水平位置
+xlsx.shape-panel.vertical	垂直位置
+chart.ui.first-cell-name	使用第一個儲存格作為數列名稱
+xlsx.infobar.final.title	標示為完稿
+xlsx.infobar.final.message	作者已將此活頁簿標示為完稿，以避免被編輯。
+xlsx.infobar.final.edit-anyway	仍要編輯
+xlsx.infobar.legacy.title	[相容模式] (Excel 97-2003)
+xlsx.infobar.legacy.message	此活頁簿是以舊格式 (相容模式) 開啟。請轉換為目前的格式，以使用所有新功能。
+xlsx.infobar.legacy.convert	轉換為最新格式
+xlsx.print-panel.title	列印
+xlsx.print-panel.note	在此環境中，列印會產生 PDF 並以預設應用程式開啟。請從該應用程式列印。
+xlsx.paste-names.title	名稱衝突
+xlsx.paste-names.title-duplicate	重複的名稱
+xlsx.paste-names.exists	名稱「{name}」已存在。若要使用該名稱，請按「是」。若要為此次貼上重新命名「{name}」，請按「否」並輸入新名稱。
+xlsx.paste-names.duplicate	目的工作表上已有相同的名稱。
+xlsx.paste-names.new-name	新名稱
+xlsx.paste-names.invalid	無法使用此名稱。請輸入未使用的名稱。
+xlsx.paste-names.yes-to-all	全部皆是
+xlsx.print-panel.scale-100	100%
+xlsx.status.mode-enter	輸入
+xlsx.status.mode-edit	編輯
+xlsx.names.title	名稱管理員
+xlsx.names.search.placeholder	搜尋名稱和參照
+xlsx.names.filter.button	篩選
+xlsx.names.filter.scope-all	範圍：全部
+xlsx.names.filter.scope-book	範圍：活頁簿
+xlsx.names.filter.scope-sheet	範圍：工作表 {sheet}
+xlsx.names.filter.kind-range	類型：範圍
+xlsx.names.filter.kind-constant	類型：常數
+xlsx.names.filter.kind-formula	類型：公式
+xlsx.names.filter.kind-lambda	類型：LAMBDA
+xlsx.names.filter.errors-only	僅顯示有錯誤的名稱
+xlsx.names.filter.hide-helpers	隱藏輔助名稱 (以 _ 或 ¥ 開頭)
+xlsx.names.filter.clear	清除篩選
+xlsx.names.count	{total} 個名稱
+xlsx.names.count-filtered	顯示 {shown} / {total}
+xlsx.names.col.name	名稱
+xlsx.names.col.value	值
+xlsx.names.col.ref	參照到
+xlsx.names.col.scope	範圍
+xlsx.names.col.kind	類型
+xlsx.names.kind.error	錯誤：參照無效
+xlsx.names.value.function	(函數)
+xlsx.names.empty.none	尚無名稱
+xlsx.names.empty.nomatch	沒有相符的名稱
+xlsx.names.scope.book	活頁簿
+xlsx.names.dialog.title-new	新名稱
+xlsx.names.dialog.title-edit	編輯名稱
+xlsx.names.dialog.name	名稱
+xlsx.names.dialog.scope	範圍
+xlsx.names.dialog.ref	參照到
+xlsx.names.dialog.current-value	目前的值
+xlsx.names.dialog.lambda-args	參數
+xlsx.names.dialog.arg-required	必要
+xlsx.names.dialog.arg-optional	選用
+xlsx.names.dialog.length	{n} 個字元
+xlsx.names.dialog.error-ref	參照的工作表或儲存格已被刪除。請選擇新的參照。
+xlsx.names.action.add	新增
+xlsx.names.action.update	更新
+xlsx.names.action.cancel	取消
+xlsx.names.action.edit-row	編輯：{name}
+xlsx.names.action.delete-row	刪除：{name}
+xlsx.names.action.more	更多動作
+xlsx.names.menu.paste	將清單貼到工作表 ({cell} 處的 {n} 個顯示名稱)
+xlsx.names.menu.copy	將顯示的名稱複製為 TSV
+xlsx.names.menu.create-from-selection	依選取範圍建立 (頂端列)
+xlsx.names.menu.create-left	依選取範圍建立 (最左欄)
+xlsx.names.menu.create-both	依選取範圍建立 (頂端列與最左欄)
+xlsx.names.menu.delete-errors	刪除所有有錯誤的名稱 ({n})
+xlsx.names.err.empty	請輸入名稱
+xlsx.names.err.cell-ref	名稱不可與儲存格參照相似
+xlsx.names.err.first-char	第一個字元必須是字母、_ 或 ¥
+xlsx.names.err.chars	不可使用空格，以及 . 和 _ 以外的符號
+xlsx.names.err.dupe-book	活頁簿中已有相同的名稱
+xlsx.names.err.dupe-sheet	工作表「{sheet}」中已有相同的名稱
+xlsx.names.err.ref-empty	請輸入參照或公式
+xlsx.names.status.invalid-name	「{name}」無法用作名稱
+xlsx.names.toast.added	已新增名稱「{name}」
+xlsx.names.toast.updated	已更新名稱「{name}」
+xlsx.names.toast.deleted	已刪除名稱「{name}」(復原即可還原)
+xlsx.names.toast.pasted	已在 {cell} 貼上 {n} 個名稱 (復原即可還原)
+xlsx.names.toast.deleted-errors	已刪除 {n} 個有錯誤的名稱 (復原即可還原)
+xlsx.names.toast.copied	已複製 {n} 個名稱
+xlsx.cf.fill-color	填滿色彩
+xlsx.cf.text-color	文字色彩
+xlsx.cf.stop-if-true	如果為 True 則停止
+xlsx.cf.no-rules	沒有規則
+xlsx.format-pane.tab-format	格式
+xlsx.format-pane.tab-border	框線
+xlsx.format-pane.tab-protection	保護
+xlsx.table-design.tab-design	設計
+xlsx.table-design.tab-commands	命令
+xlsx.pivot-fields.search-placeholder	搜尋欄位
+xlsx.pivot-fields.count-all	{n} 個欄位
+xlsx.pivot-fields.count-found	{total} 個欄位中的 {n} 個
+xlsx.pivot-fields.hint	拖曳欄位或勾選即可放置
+xlsx.pivot-fields.column-field	欄位
+xlsx.pivot-fields.column-area	放置於
+xlsx.pivot-fields.no-match	沒有相符的欄位
+xlsx.pivot-fields.layout-title	版面配置
+xlsx.pivot-fields.layout-note	依此順序彙總
+xlsx.pivot-fields.drop-here	將欄位拖曳到此處
+xlsx.pivot-fields.action.value-settings	值欄位設定
+xlsx.pivot-fields.action.field-settings	欄位設定
+xlsx.pivot-fields.action.remove	從版面配置中移除 {name}
+xlsx.pivot-field.title	欄位設定
+xlsx.pivot-value.title	值欄位設定
+xlsx.pivot-value.tab-summarize	值的彙總方式
+xlsx.pivot-value.tab-show-as	值的顯示方式
+xlsx.pivot-value.source-name	來源名稱
+xlsx.pivot-value.custom-name	自訂名稱
+xlsx.pivot-value.summarize-by	值欄位的彙總方式
+xlsx.pivot-value.summarize-help	請選擇要用來彙總所選欄位資料的計算類型
+xlsx.pivot-value.number-format	數字格式
+xlsx.pivot-value.sample	範例：{sample}
+xlsx.pivot-value.show-as	值的顯示方式
+xlsx.pivot-value.base-field	基本欄位
+xlsx.pivot-value.base-item	基本項目
+xlsx.pivot-value.not-needed	(不需要)
+xlsx.pivot-value.fn.sum	加總
+xlsx.pivot-value.fn.count	計數
+xlsx.pivot-value.fn.average	平均
+xlsx.pivot-value.fn.max	最大值
+xlsx.pivot-value.fn.min	最小值
+xlsx.pivot-value.fn.product	乘積
+xlsx.pivot-value.fn.count-numbers	數字計數
+xlsx.pivot-value.fn.stddev	標準差
+xlsx.pivot-value.fn.stddevp	母體標準差
+xlsx.pivot-value.fn.var	變異數
+xlsx.pivot-value.fn.varp	母體變異數
+xlsx.format-pane.category	數字格式
+xlsx.format-pane.angle	度數
+xlsx.format-pane.size	大小
+xlsx.format-pane.style	樣式
+xlsx.recommended-charts.menu	建議圖表...
+xlsx.pivot-expand-collapse	展開/摺疊
+xlsx.pivot-expand	展開
+xlsx.pivot-collapse	摺疊
+xlsx.pivot-expand-field	展開欄位
+xlsx.pivot-collapse-field	摺疊欄位
+xlsx.pivot-select-an-item	請選取有 +/- 按鈕之項目的儲存格
+xlsx.pivot.cannot-change-part	您無法變更樞紐分析表報表的這個部分。
+xlsx.pivot.affects-pivot	我們無法對選取的儲存格進行此變更，因為它會影響樞紐分析表。請使用欄位清單來變更報表。如果您要插入或刪除儲存格，請先移動樞紐分析表，然後再試一次。
+xlsx.pivot.name-exists	樞紐分析表欄位名稱已存在。
+xlsx.pivot.name-null	樞紐分析表報表中的項目或欄位名稱不可輸入 Null 值。
+xlsx.pivot.name-formula	樞紐分析表報表中的項目或欄位名稱不可輸入公式。
+xlsx.pivot.not-an-item	「{item}」不是此欄位中的項目。
+xlsx.format-pane.live-update	即時更新
+xlsx.format-pane.rotation-numeric	數值
+xlsx.format-pane.underline	底線
+xlsx.format-pane.stop-color	停駐點色彩
+xlsx.format-pane.stop-position	停駐點位置
+xlsx.format-pane.remove-stop	移除停駐點
+xlsx.margins-normal	標準
+xlsx.margins-wide	寬
+xlsx.margins-narrow	窄
+xlsx.margins-custom	自訂邊界…
+xlsx.hf.back-to-page-setup	返回版面設定
+xlsx.validation.list-needs-extension	此設定在 Excel 中不存在 (資料驗證在 Excel 中無法運作)。要使用嗎？
+xlsx.design-mode.close	關閉設計模式
+xlsx.sheet.delete-ask	要刪除這張工作表嗎？
+xlsx.grid.menu-insert-columns	插入欄…
+xlsx.grid.menu-insert-rows	插入列…
+xlsx.grid.menu-shrink-columns	縮減至最後一個有資料的欄
+xlsx.grid.menu-shrink-rows	縮減至最後一個有資料的列
+xlsx.grid.insert-above-n	在上方插入列…
+xlsx.grid.insert-below-n	在下方插入列…
+xlsx.grid.insert-left-n	在左側插入欄…
+xlsx.grid.insert-right-n	在右側插入欄…
+xlsx.grid.add-columns-title	插入欄
+xlsx.grid.add-columns-message	要新增的欄數 (1 到 {max})：
+xlsx.grid.add-rows-title	插入列
+xlsx.grid.add-rows-message	要新增的列數 (1 到 {max})：
+xlsx.grid.plus-column	新增一欄 (按一下滑鼠右鍵：多欄)
+xlsx.grid.plus-row	新增一列 (按一下滑鼠右鍵：多列)
+xlsx.grid.at-limit-columns	格線的欄數已達上限。
+xlsx.grid.at-limit-rows	格線的列數已達上限。
+xlsx.grid.paste-trimmed	貼上的內容大於最大格線 ({columns} 欄 x {rows} 列)：超出範圍的部分已省略。
+xlsx.machine-readability-check	日本數位廳：檢查機器可讀性…
+xlsx.machine.title	機器可讀性
+xlsx.machine.desc	檢查是否符合日本數位廳的「{rule}」。相當於 {tool} ver.{version}。
+xlsx.machine.rule-link	行政資料機器可讀性相關規則
+xlsx.machine.tool-link	Harunobu
+xlsx.machine.realtime	即時檢查
+xlsx.machine.passed	找不到機器可讀性問題。
+xlsx.machine.passed-sub	找不到合併儲存格、隱藏列或欄、公式或物件。
+xlsx.machine.scope-note	僅檢查能從工作表內容判斷的項目。代碼表、區域代碼、單位等不在檢查範圍內。
+xlsx.machine.recheck	重新檢查
+xlsx.machine.recheck-done	重新檢查完成
+xlsx.machine.issue-title	[{id}] {sheet}：{title} ({count})
+xlsx.machine.examples	例如：{cells}
+xlsx.machine.multiple-tables.title	工作表中有多個表格
+xlsx.machine.multiple-tables.desc	每張工作表只放一個表格。請將其他表格移到各自的工作表。
+xlsx.machine.split-data.title	資料被空白列或欄分割
+xlsx.machine.split-data.desc	請刪除用於排版的空白列和欄，讓表格連成一體。
+xlsx.machine.stray-info.title	表格外有不相關的資訊
+xlsx.machine.stray-info.desc	請刪除附註和備忘，或將其移到其他工作表。
+xlsx.machine.missing-header.title	有欄沒有標題
+xlsx.machine.missing-header.desc	請為每一欄加上說明其內容的標題。
+xlsx.machine.padded-text.title	使用空格或換行來排版
+xlsx.machine.padded-text.desc	請移除為了外觀而加入的空格和換行。
+xlsx.machine.objects.title	工作表中有圖案、圖片或圖表等物件
+xlsx.machine.objects.desc	機器無法讀取物件內的內容。請將資訊輸入儲存格。
+xlsx.machine.merged-cells.title	有合併儲存格
+xlsx.machine.merged-cells.desc	請取消合併儲存格，並在每個儲存格輸入相同的內容。
+xlsx.machine.hidden-lines.title	有隱藏的列或欄
+xlsx.machine.hidden-lines.desc	請刪除不需要的列和欄，而不要隱藏它們。
+xlsx.machine.number-as-text.title	數字以文字儲存
+xlsx.machine.number-as-text.desc	請移除單位、逗號和註腳標記使其成為數字；單位和註記請放在另一欄。
+xlsx.machine.duplicate-header.title	兩欄有相同的標題
+xlsx.machine.duplicate-header.desc	請讓每一欄的標題各不相同。
+xlsx.machine.formula.title	有含公式的儲存格
+xlsx.machine.formula.desc	請使用貼上值將公式轉換為值。
+xlsx.machine.title-row.title	標題列在標題列之前
+xlsx.machine.title-row.desc	請讓工作表從標題列開始，並從第二列起輸入資料。
+query.step-name.source	來源
+query.step-name.promoted-headers	已提升的標題
+query.step-name.demoted-headers	已降級的標題
+query.step-name.changed-type	已變更類型
+query.step-name.changed-type-locale	已使用地區設定變更類型
+query.step-name.removed-other-columns	已移除其他欄
+query.step-name.removed-columns	已移除欄
+query.step-name.renamed-columns	已重新命名欄
+query.step-name.reordered-columns	已重新排列欄
+query.step-name.filtered-rows	已篩選列
+query.step-name.sorted-rows	已排序列
+query.step-name.grouped-rows	已群組列
+query.step-name.split-delimiter	已依分隔符號分割欄
+query.step-name.split-positions	已依位置分割欄
+query.step-name.split-lengths	已依位置分割欄
+query.step-name.split-transition	已依字元轉換分割欄
+query.step-name.lowercased-text	已轉為小寫的文字
+query.step-name.uppercased-text	已轉為大寫的文字
+query.step-name.capitalized-each-word	已將每個字的第一個字母大寫
+query.step-name.trimmed-text	已修剪的文字
+query.step-name.cleaned-text	已清理的文字
+query.step-name.added-prefix	已加入前置詞
+query.step-name.added-suffix	已加入後置詞
+query.step-name.text-length	已計算文字長度
+query.step-name.reversed-rows	已反轉列
+query.step-name.rounded-off	已四捨五入
+query.step-name.rounded-up	已無條件進位
+query.step-name.rounded-down	已無條件捨去
+query.step-name.absolute-value	已計算絕對值
+query.step-name.square-root	已計算平方根
+query.step-name.extracted-year	已擷取年
+query.step-name.extracted-month	已擷取月
+query.step-name.extracted-day	已擷取日
+query.step-name.inserted-year	已插入年
+query.step-name.inserted-month	已插入月
+query.step-name.inserted-day	已插入日
+query.step-name.duplicated-column	已複製欄
+query.step-name.removed-alternate-rows	已移除間隔列
+query.step-name.kept-range	已保留列範圍
+query.step-name.kept-first-rows	已保留最前面幾列
+query.step-name.kept-last-rows	已保留最後面幾列
+query.step-name.removed-top-rows	已移除最前面幾列
+query.step-name.removed-bottom-rows	已移除最後面幾列
+query.step-name.removed-duplicates	已移除重複項
+query.step-name.removed-blank-rows	已移除空白列
+query.step-name.removed-errors	已移除錯誤
+query.step-name.replaced-errors	已取代錯誤
+query.step-name.merged-columns	已合併欄
+query.step-name.replaced-value	已取代值
+query.step-name.filled-down	已向下填滿
+query.step-name.filled-up	已向上填滿
+query.step-name.transposed-table	已轉置表格
+query.step-name.pivoted-column	已樞紐欄
+query.step-name.unpivoted-columns	已取消樞紐欄
+query.step-name.unpivoted-other-columns	已取消樞紐其他欄
+query.step-name.merged-queries	已合併查詢
+query.step-name.appended-query	已附加查詢
+query.step-name.added-custom	已新增自訂
+query.step-name.added-conditional-column	已新增條件式欄
+query.step-name.added-index	已新增索引
+query.culture.zh-cn	中文 (簡體，中國)
+query.culture.en-gb	英文 (英國)
+query.culture.th-th	泰文 (泰國)
+query.step-name.inserted-text-length	已插入文字長度
+query.step-name.inserted-absolute-value	已插入絕對值
+query.step-name.inserted-square-root	已插入平方根
+query.op.m-code	M 步驟 (程式碼)
+query.m-error.unsupported	第 {line} 行：尚不支援 {name}。
+query.m-error.syntax	第 {line} 行：無法讀取程式碼：{message}
+query.m-error.raised	{reason}：{message}
+query.m-error.limit	程式碼執行時間過長或層級過深：{message}
+query.m-error.not-table	結果不是表格 (而是 {type})。
+xlsx.query-from-json-array	從 JSON 檔案
+query.json-arrays	選取 JSON 陣列
+query.json-no-arrays	沒有可匯入的 JSON 陣列
+xlsx.query-from-delimited	從 CSV 或 TSV (查詢)
+query.delimited-headers	將第一列用作欄標題
+xlsx.query-from-parquet-folder	從 Parquet 資料夾
+xlsx.query-from-sql	以 SQL 彙總檔案…
+query.sql-inputs	輸入檔案
+query.sql-no-inputs	請至少新增一個檔案
+query.sql-add-file	新增檔案…
+query.sql-sql	SQL (一個 SELECT；輸入名稱即為表格名稱)
+query.sql-check	檢查 (選用)
+query.sql-check-note	傳回一個數字的 SELECT。如果超過上限，就不會載入結果 (例如未能聯結的列數)。
+query.sql-check-max	上限
+query.sql-run	執行
+query.sql-bad-alias	「{alias}」不能用作表格名稱 (僅限字母、數字和 _，且不得以數字開頭)
+query.sql-alias-twice	輸入名稱「{alias}」重複使用
+query.sql-bad-max	請以整數輸入上限
+query.sql-unknown-file	「{name}」不是可讀取的檔案類型
+query.sql-web-csv-only	瀏覽器版可讀取 CSV 和 TSV 檔案進行 SQL (其他類型需要桌面版)
+query.sql-too-many	最多 {max} 個輸入
+query.sql-file-missing	尚未選取「{alias}」的檔案「{name}」
+query.sql-check-over	檢查「{name}」超過上限：{value} (上限 {max})。未載入任何內容。
+query.refreshed-change	已重新整理 {name} ({before} 列 -> {rows} 列)。
+xlsx.refresh-sql-queries	重新整理所有 SQL 查詢…
+query.sql-none	此活頁簿沒有 SQL 查詢
+query.sql-refreshed-all	SQL 查詢已重新整理：{done}；未重新整理：{failed}。
+xlsx.cell-style.normal	標準
+xlsx.cell-style.bad	不良
+xlsx.cell-style.good	良好
+xlsx.cell-style.neutral	中性
+xlsx.cell-style.calculation	計算方式
+xlsx.cell-style.checkCell	檢查儲存格
+xlsx.cell-style.explanatoryText	說明文字
+xlsx.cell-style.input	輸入
+xlsx.cell-style.linkedCell	已連結的儲存格
+xlsx.cell-style.note	附註
+xlsx.cell-style.output	輸出
+xlsx.cell-style.warningText	警告文字
+xlsx.cell-style.title	標題
+xlsx.cell-style.heading1	標題 1
+xlsx.cell-style.heading2	標題 2
+xlsx.cell-style.heading3	標題 3
+xlsx.cell-style.heading4	標題 4
+xlsx.cell-style.total	總計
+xlsx.cell-style.accent1pct20	20% - 輔色1
+xlsx.cell-style.accent2pct20	20% - 輔色2
+xlsx.cell-style.accent3pct20	20% - 輔色3
+xlsx.cell-style.accent4pct20	20% - 輔色4
+xlsx.cell-style.accent5pct20	20% - 輔色5
+xlsx.cell-style.accent6pct20	20% - 輔色6
+xlsx.cell-style.accent1pct40	40% - 輔色1
+xlsx.cell-style.accent2pct40	40% - 輔色2
+xlsx.cell-style.accent3pct40	40% - 輔色3
+xlsx.cell-style.accent4pct40	40% - 輔色4
+xlsx.cell-style.accent5pct40	40% - 輔色5
+xlsx.cell-style.accent6pct40	40% - 輔色6
+xlsx.cell-style.accent1pct60	60% - 輔色1
+xlsx.cell-style.accent2pct60	60% - 輔色2
+xlsx.cell-style.accent3pct60	60% - 輔色3
+xlsx.cell-style.accent4pct60	60% - 輔色4
+xlsx.cell-style.accent5pct60	60% - 輔色5
+xlsx.cell-style.accent6pct60	60% - 輔色6
+xlsx.cell-style.accent1	輔色1
+xlsx.cell-style.accent2	輔色2
+xlsx.cell-style.accent3	輔色3
+xlsx.cell-style.accent4	輔色4
+xlsx.cell-style.accent5	輔色5
+xlsx.cell-style.accent6	輔色6
+xlsx.cell-style.comma	千分位
+xlsx.cell-style.comma0	千分位[0]
+xlsx.cell-style.currency	貨幣
+xlsx.cell-style.currency0	貨幣[0]
+xlsx.cell-style.percent	百分比
+docname.sheet	Sheet{n}
+docname.series	數列{n}

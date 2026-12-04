@@ -1,0 +1,2417 @@
+# ibisOffice UI text (Dutch): docx. key<TAB>text (shell/i18n.rs).
+docx.cell.border.none	Geen randen
+docx.cell.diagonal.down	Diagonale rand voor geselecteerde cellen ↘
+docx.cell.diagonal.up	Diagonale rand voor geselecteerde cellen ↗
+docx.cell.border-edge	Rand toepassen op de buitenrand van geselecteerde cellen
+docx.cell.border.types	Randen voor geselecteerde cellen
+docx.cell.border.width	Lijndikte voor geselecteerde cellen
+docx.cell.border.color	Lijnkleur voor geselecteerde cellen
+docx.paragraph.fill.none	Geen
+docx.paragraph.border.none	Geen
+docx.paragraph.border-edge	Rand toepassen op buitenrand
+docx.paragraph.fill	Alineaarcering
+docx.paragraph.border	Randstijl
+docx.paragraph.border-width	Lijndikte van rand
+docx.paragraph.border-color	Randkleur
+docx.style.modify	Opmaakprofiel wijzigen…
+docx.font.custom	Lettertypen voor Latijns, Aziatisch en complex schrift…
+docx.font.cs	Lettertype voor complex schrift
+docx.color.custom	Meer kleuren…
+docx.highlight-none	Geen
+docx.paragraph.details	Alinea-details…
+docx.spacing.before-add	Ruimte vóór alinea toevoegen (12 pt)
+docx.spacing.after-remove	Ruimte na alinea verwijderen
+docx.spacing.contextual	Geen ruimte toevoegen tussen alinea's met dezelfde opmaakprofiel
+docx.fill.none	Geen
+docx.cell.valign-top	Bovenaan uitlijnen
+docx.cell.valign-center	Verticaal centreren
+docx.cell.valign-bottom	Onderaan uitlijnen
+docx.format-brush.apply	Gekopieerde opmaak toepassen
+docx.format-brush.lock	Opmaakkwast vergrendelen
+docx.format-brush.cancel	Opmaakkwast annuleren
+docx.picture.size	Afbeeldingsformaat…
+docx.picture.alt-text	Alternatieve tekst…
+docx.picture.alt-text.heading	Alternatieve tekst
+docx.picture.alt-text.hint	Voer een alternatieve tekst in om deze afbeelding te beschrijven.
+docx.picture.alt-text.title	Titel
+docx.picture.alt-text.desc	Beschrijving
+docx.picture.alt-text.apply	Alternatieve tekst toepassen
+docx.picture.decorative	Markeren als decoratief
+docx.picture.decorative.hint	Decoratieve afbeeldingen zijn puur visueel en worden door schermlezers genegeerd.
+docx.picture.replace	Afbeelding wijzigen…
+docx.picture.ratio	Beeldverhouding vergrendelen
+docx.underline.none	Geen
+docx.underline.auto	Automatisch
+docx.underline.custom	Meer kleuren…
+docx.text.strike	Doorhalen
+docx.text.double-strike	Dubbel doorhalen
+docx.text.caps	Alle hoofdletters
+docx.text.small-caps	Kapitalen
+docx.text.hidden	Verborgen
+docx.format.hidden	Verborgen
+docx.text.outline	Overzicht
+docx.text.shadow	Schaduw
+docx.text.emboss	Reliëf
+docx.text.imprint	Gravure
+docx.text.baseline	Grondlijn
+docx.text.border	Tekenrand
+docx.text.shading	Tekenarcering
+docx.text.case	Hoofdletters wijzigen
+docx.text.case.sentence	Zinsconstructie
+docx.text.case.lower	kleine letters
+docx.text.case.upper	HOOFDLETTERS
+docx.text.case.title	Elk woord met hoofdletter
+docx.text.case.toggle	Hoofdletters omwisselen
+docx.text.case.half-width	Halve breedte
+docx.text.case.full-width	Volle breedte
+docx.text.case.katakana	Katakana
+docx.text.case.hiragana	Hiragana
+docx.text.enclose.none	(Geen)
+docx.paragraph.details#2	Details…
+docx.table-of-contents.update-menu	Inhoudsopgave bijwerken
+docx.table-of-contents.update-dialog	Inhoudsopgave bijwerken…
+docx.table-of-contents.update-dialog.title	Inhoudsopgave bijwerken
+docx.table-of-contents.update-dialog.prompt	Word werkt de inhoudsopgave bij. Kies een van de volgende opties
+docx.table-of-contents.update-page-numbers-only	Alleen paginanummers bijwerken
+docx.table-of-contents.update-entire-table	Hele inhoudsopgave bijwerken
+docx.table-of-contents.update-ok	OK
+docx.table-of-contents.update-cancel	Annuleren
+docx.table-of-figures	Figurenlijst
+docx.table-of-figures.figure	Figurenlijst (figuren)
+docx.table-of-figures.table	Figurenlijst (tabellen)
+docx.table-of-figures.equation	Figurenlijst (formules)
+docx.cross-reference.none	Geen bijschriften gevonden
+docx.caption.figure	Bijschrift (figuur)
+docx.caption.table	Bijschrift (tabel)
+docx.caption.equation	Bijschrift (formule)
+docx.caption.insert	Bijschrift invoegen…
+docx.fields.insert	Veld…
+docx.fields.edit	Veld bewerken…
+docx.fields.update	Velden bijwerken
+docx.fields.unlink	Koppeling van velden opheffen
+docx.fields.toggle	Veldcodes wisselen
+docx.fields.toggle-all	Alle veldcodes wisselen
+docx.fields.lock	Veld vergrendelen
+docx.fields.unlock	Veld ontgrendelen
+docx.footnote	Voetnoot invoegen
+docx.endnote	Eindnoot
+docx.notes.to-endnotes	Voetnoten omzetten in eindnoten
+docx.notes.to-footnotes	Eindnoten omzetten in voetnoten
+docx.date.update	Automatisch bijwerken
+docx.track.record	Wijzigingen bijhouden
+docx.compare	Documenten vergelijken…
+docx.compare.new-doc	Vergelijken in nieuw document…
+docx.compare.result-title	Vergelijkingsresultaat
+docx.combine	Documenten combineren…
+docx.compare.format	Vergelijken: opmaakwijzigingen controleren
+docx.compare.case	Vergelijken: hoofdlettergebruik controleren
+docx.compare.white-space	Vergelijken: witruimtewijzigingen controleren
+docx.compare.tables	Vergelijken: tabellen controleren
+docx.compare.headers	Vergelijken: koptekst en voettekst controleren
+docx.compare.footnotes	Vergelijken: voetnoten en eindnoten controleren
+docx.compare.comments	Vergelijken: opmerkingen controleren
+docx.compare.fields	Vergelijken: velden controleren
+docx.track.lock	Bijhouden vergrendelen
+docx.track.display	Weergave voor beoordeling
+docx.track.display.simple	Eenvoudige markering
+docx.track.display.all	Alle markeringen
+docx.track.display.none	Geen markeringen
+docx.track.display.original	Oorspronkelijk
+docx.track.show	Markeringen weergeven (uit toont het definitieve document)
+docx.track.accept	Geselecteerde wijziging accepteren
+docx.track.reject	Geselecteerde wijziging weigeren
+docx.track.accept-shown	Alle zichtbare wijzigingen accepteren
+docx.track.reject-shown	Alle zichtbare wijzigingen weigeren
+docx.track.accept-all	Alle wijzigingen accepteren
+docx.track.reject-all	Alle wijzigingen weigeren
+docx.track.accept-all-stop	Alle wijzigingen accepteren en bijhouden stoppen
+docx.track.reject-all-stop	Alle wijzigingen weigeren en bijhouden stoppen
+docx.track.reviewers	Specifieke personen
+docx.track.reviewers.all	Alle beoordelaars
+docx.comments.show	Opmerkingen weergeven
+docx.section-next	Sectie-einde (volgende pagina)
+docx.section-continuous	Sectie-einde (doorlopend)
+docx.section-odd	Sectie-einde (oneven pagina)
+docx.section-even	Sectie-einde (even pagina)
+docx.picture.file	Uit bestand…
+docx.cell.merge-right	Samenvoegen met cel rechts
+docx.cell.split-grid	Cellen splitsen per rasterkolom
+docx.table.repeat-header	Kopregels herhalen
+docx.table.cant-split	Rijen niet over pagina's laten breken
+docx.table.size	Kolombreedte en rijhoogte…
+docx.table.gridlines	Rasterlijnen van tabel weergeven
+docx.heading-numbers	Koppen nummeren (1 / 1.1 / 1.1.1)
+docx.page.direction.horizontal	Horizontaal
+docx.page.direction.vertical	Verticaal
+docx.page.portrait	Staand
+docx.page.landscape	Liggend
+docx.page.letter	Letter
+docx.page.margins-normal	Marges: normaal
+docx.page.margins-narrow	Marges: smal
+docx.page.margins-wide	Marges: breed
+docx.page.color	Paginakleur
+docx.page.color.none	Geen kleur
+docx.page.multiple-pages	Meerdere pagina's
+docx.page.multiple-pages.normal	Normaal
+docx.page.multiple-pages.mirror-margins	Spiegelmarges
+docx.page.multiple-pages.book-fold	Boekvouw
+docx.page.multiple-pages.reverse-book-fold	Omgekeerde boekvouw
+docx.page.multiple-pages.two-on-one	2 pagina's per vel
+docx.page.book-fold-sheets	Vellen per boekje
+docx.page.book-fold-sheets.all	Alle
+docx.help-panels.book-fold-sheets-hint	(0 of leeg voor alle)
+docx.columns	Kolommen
+docx.columns.1	Één
+docx.columns.2	Twee
+docx.columns.3	Drie
+docx.columns.separator	Lijn ertussen
+docx.section.title-page	Andere eerste pagina
+docx.section.even-odd	Afwijkende oneven en even pagina's
+docx.section.show-document-text	Documenttekst weergeven
+docx.section.restart	Paginanummering opnieuw beginnen bij 1
+docx.section.start-page	Startpaginanummer
+docx.section.page-start-continue	Doorgaan vanaf vorige sectie
+docx.section.page-start-1	Beginnen bij: 1
+docx.section.page-start-2	Beginnen bij: 2
+docx.section.page-start-3	Beginnen bij: 3
+docx.section.page-start-5	Beginnen bij: 5
+docx.section.page-start-10	Beginnen bij: 10
+docx.section.page-start-custom	Opgeven in pagina-instelling…
+docx.underline.types	Onderstrepingsstijl
+docx.underline.colors	Onderstrepingskleur
+docx.text.scale_menu	Tekenschaal
+docx.text.spacing_menu	Tekenafstand
+docx.text.kern_menu	Kerning
+docx.text.opentype	OpenType-functies
+docx.text.opentype.ligatures	Ligaturen
+docx.text.opentype.ligatures.none	Geen
+docx.text.opentype.ligatures.standard	Alleen standaard
+docx.text.opentype.ligatures.standard-contextual	Standaard en contextueel
+docx.text.opentype.ligatures.historical-discretional	Historisch en discretionair
+docx.text.opentype.ligatures.all	Alle
+docx.text.opentype.num-spacing	Cijferafstand
+docx.text.opentype.num-spacing.default	Standaard
+docx.text.opentype.num-spacing.proportional	Proportioneel
+docx.text.opentype.num-spacing.tabular	Tabelcijfers
+docx.text.opentype.num-form	Cijfervormen
+docx.text.opentype.num-form.default	Standaard
+docx.text.opentype.num-form.lining	Lijncijfers
+docx.text.opentype.num-form.old-style	Oude stijl
+docx.text.opentype.cntxt-alts	Contextuele alternatieven gebruiken
+docx.table-of-contents.levels	Niveaus in de inhoudsopgave
+docx.cross-reference	Kruisverwijzing
+docx.cross-reference.dialog	Kruisverwijzing…
+docx.cross-reference.title	Kruisverwijzing
+docx.cross-reference.type	Verwijzingstype
+docx.cross-reference.type.heading	Kop
+docx.cross-reference.type.bookmark	Bladwijzer
+docx.cross-reference.type.footnote	Voetnoot
+docx.cross-reference.type.endnote	Eindnoot
+docx.cross-reference.type.caption	Figuur/tabel
+docx.cross-reference.kind	Verwijzing invoegen naar
+docx.cross-reference.kind.text	Tekst
+docx.cross-reference.kind.page	Paginanummer
+docx.cross-reference.kind.paragraph	Alinea-nummer
+docx.cross-reference.kind.note	Voetnootnummer
+docx.cross-reference.kind.label_number	Alleen label en nummer
+docx.cross-reference.kind.entire_caption	Volledig bijschrift
+docx.cross-reference.kind.caption_text	Alleen bijschrifttekst
+docx.cross-reference.kind.relative	Relatieve positie
+docx.cross-reference.hyperlink	Invoegen als hyperlink
+docx.cross-reference.insert	Invoegen
+docx.cross-reference.close	Sluiten
+docx.cross-reference.empty	(Geen verwijsbare items gevonden)
+docx.cross-reference.inserted	Kruisverwijzing ingevoegd.
+docx.date	Datum en tijd
+docx.track	Wijzigingen bijhouden
+docx.table	Tabel
+docx.list.start	Beginnen bij
+docx.list	Nummering opnieuw beginnen
+docx.paragraph.pagination	Regel- en paginaeinden
+docx.paragraph.suppress-auto-hyphens	Niet afbreken
+docx.paragraph.overflow-punct	Hangende leestekens
+docx.paragraph.auto-space-de	Afstand tussen Aziatische en Latijnse tekst automatisch aanpassen
+docx.paragraph.auto-space-dn	Afstand tussen Aziatische tekst en getallen automatisch aanpassen
+docx.paragraph.kinsoku	Aziatische regels gebruiken voor begin en einde van regels
+docx.paragraph.word-wrap	Latijnse tekst binnen een woord laten afbreken toestaan
+docx.paragraph.bidi	Schrijfrichting van rechts naar links
+docx.paragraph.snap-to-grid	Uitlijnen op raster
+docx.page	Pagina-instelling
+docx.line-numbers	Regelnummers
+docx.line-numbers.none	Geen
+docx.line-numbers.continuous	Doorlopend
+docx.line-numbers.restart-page	Elke pagina opnieuw beginnen
+docx.line-numbers.restart-section	Elke sectie opnieuw beginnen
+docx.context.font	Lettertype…
+docx.context.paragraph	Alinea…
+docx.line-numbers.count-by	Tellen per
+docx.line-numbers.every-1	Elke regel
+docx.line-numbers.every-5	Elke 5 regels
+docx.line-numbers.every-10	Elke 10 regels
+docx.line-numbers.distance	Afstand tot tekst
+docx.line-numbers.distance-auto	Automatisch
+docx.line-numbers.distance-5	5 mm
+docx.line-numbers.distance-10	10 mm
+docx.section	Sectie
+docx.print-layout	Afdrukweergave
+docx.view.read-mode	Leesmodus
+docx.view.web-layout	Weblayout
+docx.view.outline	Overzicht
+docx.view.draft	Concept
+docx.view.focus	Focus
+docx.ruler	Liniaal
+docx.vertical-ruler	Verticale liniaal
+docx.ruler-unit	Liniaaleenheden
+docx.ruler-unit.cm	Centimeters (cm)
+docx.ruler-unit.mm	Millimeters (mm)
+docx.ruler-unit.inch	Inches (in)
+docx.ruler-unit.point	Punten (pt)
+docx.ruler-unit.pica	Pica's (pica)
+docx.gridlines	Rasterlijnen
+docx.formatting-marks	Opmaaktekens weergeven
+docx.white-space	Witruimte tussen pagina's
+docx.page-movement	Paginabeweging
+docx.page-movement.vertical	Verticaal
+docx.page-movement.side-to-side	Naast elkaar
+docx.view.marks-options	Opties voor opmaaktekens
+docx.view.marks.spaces	Spaties
+docx.view.marks.tabs	Tabtekens
+docx.view.marks.paragraph	Alineatekens
+docx.view.marks.line-breaks	Regelafbrekingen
+docx.view.marks.hidden	Verborgen tekst
+docx.page-break	Pagina-einde
+docx.column-break	Kolomeinde
+docx.header-footer	Koptekst en voettekst
+docx.page-number	Paginanummer
+docx.page-number.position	Positie van paginanummer
+docx.page-number.bottom	Onderaan de pagina (voettekst)
+docx.page-number.bottom-left	Links
+docx.page-number.bottom-center	Midden
+docx.page-number.bottom-right	Rechts
+docx.page-number.top	Bovenaan de pagina (koptekst)
+docx.page-number.top-left	Links
+docx.page-number.top-center	Midden
+docx.page-number.top-right	Rechts
+docx.page-number.current	Huidige positie
+docx.table-of-contents	Inhoudsopgave
+docx.cell-borders.all-borders	Alle randen
+docx.color-panel.check-6-digit-rgb-value	Controleer de 6-cijferige RGB-waarde (bijv. 2A7FC1) en de tekstselectie.
+docx.color-panel.rgb-6-digit-hex	RGB (6-cijferig hex)
+docx.editing.replacing-deleting-across-multiple	Vervangen of verwijderen over meerdere alinea's heen is niet mogelijk met bijgehouden wijzigingen. Bewerk één alinea tegelijk.
+docx.editing.select-changes-accept-reject	Selecteer wijzigingen die u binnen dezelfde hoofdtekst, koptekst of voetnoot wilt accepteren of weigeren.
+docx.find.replacing-across-multiple	Vervangen over meerdere alinea's heen is niet mogelijk terwijl wijzigingen worden bijgehouden.
+docx.find.search-results-have-changed-check	De zoekresultaten zijn gewijzigd. Controleer de items die u wilt vervangen.
+docx.find.not-found	Niet gevonden
+docx.find.find-whole-words-only	Alleen hele woorden zoeken
+docx.find.use-wildcards	Jokertekens gebruiken
+docx.font-panel.check-font-name-selection-if	Controleer de lettertypenaam en de selectie. Als het document is gewijzigd, opent u de instellingen opnieuw.
+docx.font-panel.blank-means-not-specified-mixed	Leeg betekent niet opgegeven of gemengd. Alleen gewijzigde lettertypenamen worden toegepast.
+docx.font-panel.latin-font	Latijns lettertype
+docx.font-panel.east-asian-font	Oost-Aziatisch lettertype
+docx.font-panel.complex-script-font	Lettertype voor complex schrift
+docx.link-panel.https-start-bookmark	https://… (begin met # voor een bladwijzer)
+docx.mod.page	Pagina
+docx.mod.zoom-page-width	Zoomen naar paginabreedte
+docx.misc.outline	Overzicht
+docx.paragraph-decorations.single	Enkel
+docx.chrome.triple	Driedubbel
+docx.paragraph-decorations.fine-dashed	Fijn gestreept
+docx.paragraph-decorations.dash-dot-stroked	Streep-punt
+docx.paragraph-decorations.thin-thick-narrow-gap	Dun-dik (smalle tussenruimte)
+docx.paragraph-decorations.thick-thin-narrow-gap	Dik-dun (smalle tussenruimte)
+docx.paragraph-decorations.thin-thick-thin-narrow-gap	Dun-dik-dun (smalle tussenruimte)
+docx.paragraph-decorations.thin-thick-medium-gap	Dun-dik (middelgrote tussenruimte)
+docx.paragraph-decorations.thick-thin-medium-gap	Dik-dun (middelgrote tussenruimte)
+docx.paragraph-decorations.thin-thick-thin-medium-gap	Dun-dik-dun (middelgrote tussenruimte)
+docx.paragraph-decorations.thin-thick-wide-gap	Dun-dik (brede tussenruimte)
+docx.paragraph-decorations.thick-thin-wide-gap	Dik-dun (brede tussenruimte)
+docx.paragraph-decorations.thin-thick-thin-wide-gap	Dun-dik-dun (brede tussenruimte)
+docx.paragraph-decorations.double-wave	Dubbele golf
+docx.paragraph-decorations.emboss	Reliëf
+docx.paragraph-decorations.engrave	Gravure
+docx.paragraph-decorations.outset	Uitsteken
+docx.paragraph-decorations.inset	Ingesprongen
+docx.paragraph-decorations.light-red	Lichtrood
+docx.paragraph-panel.document-has-changed-reopen	Het document is gewijzigd. Open de alinea-instellingen opnieuw.
+docx.paragraph-panel.check-numbers-paragraph-selection	Controleer de getallen, de alineaselectie en het type regelafstand.
+docx.paragraph-panel.spacing-indent-unit-pt-use	Eenheid voor afstand en inspringing: pt. Gebruik een negatieve waarde voor een hangende eerste regel.
+docx.paragraph-panel.before	Voor
+docx.paragraph-panel.after	Na
+docx.paragraph-panel.left-indent	Inspringen links
+docx.paragraph-panel.right-indent	Inspringen rechts
+docx.paragraph-panel.first-line	Eerste regel
+docx.paragraph-panel.line-spacing-mixed	Regelafstand (gemengd)
+docx.paragraph-panel.line-spacing-multiple	Regelafstand
+docx.paragraph-panel.line-spacing-pt	Regelafstand
+docx.paragraph-panel.line-spacing-multiple-unit	×
+docx.paragraph-panel.blank-means-mixed-only-changed	Leeg betekent gemengd. Alleen gewijzigde items worden toegepast.
+docx.picture-panel.check-picture-selection-value	Controleer de afbeeldingsselectie en een waarde tussen 0,01 en 1584 pt. Met een vergrendelde beeldverhouding wijzigt u de breedte of de hoogte.
+docx.picture-panel.width-pt	Breedte
+docx.picture-panel.height-pt	Hoogte
+docx.picture-panel.lock-aspect-ratio	Beeldverhouding vergrendelen
+docx.picture-panel.picture-size	Afbeeldingsgrootte
+docx.common.color	Kleur
+docx.common.italic	Cursief
+docx.style-panel.justify	Uitvullen
+docx.style-panel.update-match-selection	Bijwerken op basis van selectie
+docx.table-size-panel.check-table-selection-values-width	Controleer de tabelselectie en de waarden (breedte/hoogte 0,05–1584 pt; 0 voor automatische hoogte).
+docx.table-size-panel.changes-width-column-where	Wijzigt de breedte van de kolom waarin de geselecteerde cel begint en de hoogte van de rij.
+docx.table-size-panel.column-width-pt	Kolombreedte
+docx.table-size-panel.row-height-pt	Rijhoogte
+docx.table-size-panel.table-column-width-row-height	Tabelkolombreedte en rijhoogte
+docx.toolbar.subtitle	Ondertitel
+docx.toolbar.heading-1	Kop 1
+docx.toolbar.heading-2	Kop 2
+docx.toolbar.heading-3	Kop 3
+docx.toolbar.automatic-black	Automatisch (zwart)
+docx.toolbar.bright-green	Lichtgroen
+docx.toolbar.pink	Roze
+docx.toolbar.gray-25-percent	Grijs 25%
+docx.toolbar.dark-teal	Donkerturquoise
+docx.toolbar.dark-green	Donkergroen
+docx.toolbar.dark-pink	Donkerroze
+docx.toolbar.dark-yellow	Donkergeel
+docx.toolbar.gray-50-percent	Grijs 50%
+docx.toolbar.quote	Citaat
+docx.toolbar.intense-quote	Intens citaat
+docx.toolbar.list-paragraph	Lijstalinea
+docx.help-panels.caption	Bijschrift
+docx.toolbar.no-spacing	Geen afstand
+docx.toolbar.toc-heading	Kop inhoudsopgave
+docx.toolbar.update-style-match-selection	Opmaakprofiel bijwerken op basis van selectie
+docx.toolbar.highlight-color	Markeringskleur
+docx.toolbar.insert-link-k	Koppeling invoegen (⌘K)
+docx.toolbar.align-left-l	Links uitlijnen (⌘L)
+docx.toolbar.center-e	Centreren (⌘E)
+docx.toolbar.align-right-r	Rechts uitlijnen (⌘R)
+docx.toolbar.justify-j	Uitvullen (⌘J)
+docx.toolbar.checklist	Checklist
+docx.toolbar.shading-cell	Arcering (cel)
+docx.toolbar.words-only	Alleen woorden
+docx.toolbar.thick-dotted	Dik gestippeld
+docx.toolbar.thick-dashed	Dik gestreept
+docx.toolbar.long-dashed	Lang gestreept
+docx.toolbar.thick-long-dashed	Dik lang gestreept
+docx.toolbar.thick-dash-dot	Dik streep-punt
+docx.toolbar.thick-dash-dot-dot	Dik streep-punt-punt
+docx.toolbar.thick-wave	Dikke golf
+docx.toolbar.100-percent-normal	100% (normaal)
+docx.toolbar.normal-0-pt	Normaal (0 pt)
+docx.toolbar.expanded-plus-0-5-pt	Uitgebreid (+0,5 pt)
+docx.toolbar.expanded-plus-1-pt	Uitgebreid (+1 pt)
+docx.toolbar.expanded-plus-1-5-pt	Uitgebreid (+1,5 pt)
+docx.toolbar.expanded-plus-2-pt	Uitgebreid (+2 pt)
+docx.toolbar.expanded-plus-3-pt	Uitgebreid (+3 pt)
+docx.toolbar.expanded-plus-4-pt	Uitgebreid (+4 pt)
+docx.toolbar.condensed-0-5-pt	Samengedrukt (-0,5 pt)
+docx.toolbar.condensed-1-pt	Samengedrukt (-1 pt)
+docx.toolbar.condensed-1-5-pt	Samengedrukt (-1,5 pt)
+docx.toolbar.condensed-2-pt	Samengedrukt (-2 pt)
+docx.toolbar.multiple	Meerdere…
+docx.toolbar.least	Minimaal…
+docx.toolbar.exactly	Exact…
+docx.toolbar.up-heading-1	Tot kop 1
+docx.toolbar.up-heading-2	Tot kop 2
+docx.toolbar.up-heading-3	Tot kop 3
+docx.toolbar.up-heading-4	Tot kop 4
+docx.common.figure	Figuur
+docx.toolbar.5-rows-times-3-columns	5 rijen × 3 kolommen
+docx.toolbar.delete-table	Tabel verwijderen
+docx.toolbar.row-height-auto	Rijhoogte: automatisch
+docx.toolbar.row-height-least	Rijhoogte: minimaal
+docx.toolbar.row-height-exactly	Rijhoogte: exact
+docx.toolbar.cell-vertical-alignment-top	Verticale celuitlijning: boven
+docx.toolbar.cell-vertical-alignment-center	Verticale celuitlijning: midden
+docx.toolbar.cell-vertical-alignment-bottom	Verticale celuitlijning: onder
+docx.toolbar.restart-1	Opnieuw beginnen bij 1
+docx.toolbar.continue-previous-list	Vorige lijst voortzetten
+docx.toolbar.keep-next	Met volgende alinea samenhouden
+docx.toolbar.keep-lines-together	Regels bijeenhouden
+docx.toolbar.page-break-before	Pagina-einde vóór
+docx.toolbar.hanging-punctuation	Hangende leestekens
+docx.toolbar.automatically-adjust-space-between	Afstand tussen Aziatische en Latijnse tekst automatisch aanpassen
+docx.toolbar.automatically-adjust-space-between-2	Afstand tussen Aziatische tekst en getallen automatisch aanpassen
+docx.toolbar.use-asian-rules-controlling-first	Aziatische regels gebruiken voor begin en einde van tekens
+docx.toolbar.allow-latin-text-wrap-middle	Latijnse tekst binnen een woord laten afbreken toestaan
+docx.toolbar.edit-header-section	Koptekst voor deze sectie bewerken
+docx.toolbar.edit-footer-section	Voettekst voor deze sectie bewerken
+docx.toolbar.edit-first-page-header	Koptekst van eerste pagina bewerken
+docx.toolbar.edit-first-page-footer	Voettekst van eerste pagina bewerken
+docx.toolbar.edit-even-page-header	Koptekst van even pagina's bewerken
+docx.toolbar.edit-even-page-footer	Voettekst van even pagina's bewerken
+docx.toolbar.link-header-previous	Koptekst koppelen aan vorige
+docx.toolbar.link-footer-previous	Voettekst koppelen aan vorige
+docx.toolbar.page-number-1-2-3	Paginanummer: 1, 2, 3
+docx.toolbar.page-number-i-ii-iii	Paginanummer: i, ii, iii
+docx.toolbar.page-number-i-ii-iii-2	Paginanummer: I, II, III
+docx.toolbar.page-number-b-c	Paginanummer: a, b, c
+docx.toolbar.page-number-b-c-2	Paginanummer: A, B, C
+docx.toolbar.automatic	Automatisch
+docx.color-panel.underline-color	Onderstrepingskleur
+docx.misc.track-changes	Wijzigingen bijhouden
+docx.common.table	Tabel
+docx.common.exactly	Exact
+docx.chrome.superscript	Superscript
+docx.chrome.subscript	Subscript
+docx.context-menu.delete-row	Rij verwijderen
+docx.context-menu.delete-column	Kolom verwijderen
+docx.paragraph-panel.align-indent	Uitlijnen en inspringen
+docx.cell-structure.merging-splitting-cells-can-t	Het samenvoegen of splitsen van cellen kan niet worden opgeslagen in dit document: {error}
+docx.find.i-n	{i} van {n}
+docx.find.n-results	{n} resultaten
+docx.mod.n-characters	{n} tekens
+docx.style-panel.modify-style-name	Opmaakprofiel wijzigen: {name}
+docx.help-panels.heading-n	Kop {n}
+docx.toolbar.toc-n	Inhoudsopgave {n}
+docx.toolbar.update-name-match-selection	{name} bijwerken op basis van selectie
+docx.toolbar.emphasis-mark	Nadrukteken
+docx.toolbar.none	(geen)
+docx.toolbar.dot	Punt
+docx.toolbar.comma	Komma
+docx.toolbar.circle	Cirkel
+docx.toolbar.under-dot	Punt onder
+docx.toolbar.phonetic-guide	Uitspraakhulp…
+docx.ruby-panel.phonetic-guide	Uitspraakhulp
+docx.ruby-panel.ruby-text	Ruby-tekst
+docx.ruby-panel.remove-ruby	Ruby verwijderen
+docx.ruby-panel.select-text-add-phonetic-guide	Selecteer de tekst waaraan een uitspraakhulp moet worden toegevoegd
+xlsx.table-to-range	Converteren naar bereik
+xlsx.conditional-menu	Voorwaardelijke opmaak
+xlsx.cf-highlight	Regels voor het markeren van cellen
+xlsx.cf-top-bottom	Regels voor boven-/onderwaarden
+xlsx.cf-bars	Databalken
+xlsx.cf-scales	Kleurenschalen
+xlsx.cf-icon-sets	Pictogramsets
+docx.conditional-quick.text-contains	Tekst die bevat…
+docx.conditional-quick.duplicate-values	Dubbele waarden
+docx.conditional-quick.unique-values	Unieke waarden
+docx.conditional-quick.top-10-items	Bovenste 10 items
+docx.conditional-quick.top-10-percent	Bovenste 10%
+docx.conditional-quick.bottom-10-items	Onderste 10 items
+docx.conditional-quick.bottom-10-percent	Onderste 10%
+docx.conditional-quick.green-yellow-red	Groen - geel - rood
+docx.conditional-quick.red-yellow-green	Rood - geel - groen
+docx.conditional-quick.green-white-red	Groen - wit - rood
+docx.conditional-quick.red-white-green	Rood - wit - groen
+docx.conditional-quick.blue-white-red	Blauw - wit - rood
+docx.conditional-quick.red-white-blue	Rood - wit - blauw
+docx.conditional-quick.white-green	Wit - groen
+docx.conditional-quick.green-yellow	Groen - geel
+docx.conditional-quick.3-arrows-colored	3 pijlen (gekleurd)
+docx.conditional-quick.3-traffic-lights-unrimmed	3 verkeerslichten (zonder rand)
+docx.conditional-quick.3-symbols-circled	3 symbolen (omcirkeld)
+docx.conditional-quick.3-flags	3 vlaggen
+docx.conditional-quick.4-arrows-colored	4 pijlen (gekleurd)
+docx.conditional-quick.5-arrows-colored	5 pijlen (gekleurd)
+docx.conditional-quick.5-ratings	5 beoordelingen
+docx.conditional-quick.clear-rules-selected-cells	Regels wissen uit geselecteerde cellen
+docx.conditional-quick.clear-rules-entire-sheet	Regels wissen uit het hele blad
+docx.page.setup	Pagina-instelling…
+docx.notes.settings	Instellingen voor voetnoten en eindnoten…
+docx.toolbar.table-style-options	Opties voor tabelstijl
+docx.table-design.header-row	Koprij
+docx.table-design.total-row	Totaalrij
+docx.table-design.first-column	Eerste kolom
+docx.table-design.last-column	Laatste kolom
+docx.toolbar.banded-rows	Gebande rijen
+docx.toolbar.banded-columns	Gebande kolommen
+docx.toolbar.combine-characters	Tekens combineren
+docx.toolbar.none-2	(geen)
+docx.toolbar.no-brackets	Geen haakjes
+docx.toolbar.enclose-characters	Tekens omlijsten
+docx.ruby-panel.select-1-2-characters-enclose	Selecteer 1 of 2 tekens om te omlijsten
+docx.cell.merge-below	Samenvoegen met cel eronder
+docx.cell.unmerge-below	Verticaal splitsen
+docx.toolbar.distribute-columns-evenly	Kolommen gelijkmatig verdelen
+docx.help-panels.enter-whole-number-1-more	Voer een geheel getal van 1 of hoger in voor het startpaginanummer.
+docx.chrome.text-direction	Tekstrichting
+docx.help-panels.blank-continue	leeg = doorgaan
+docx.table.select-cell	Cel selecteren
+docx.table.select-row	Rij selecteren
+docx.table.select-table	Tabel selecteren
+docx.table.to-text	Tabel omzetten naar tekst (tabs)
+docx.table.from-text	Tekst omzetten naar tabel (tabs)
+docx.table-convert.document-cannot-save-table-text	Dit document kan de conversie van tabel en tekst niet opslaan: {error}
+docx.paragraph-panel.widow-orphan-control	Weeskinderen en wezen voorkomen
+docx.paragraph-panel.suppress-line-numbers	Regelnummers onderdrukken
+docx.paragraph-panel.don-t-hyphenate	Niet afbreken
+docx.toolbar.distribute-rows-evenly	Rijen gelijkmatig verdelen
+docx.table.equal-columns	Kolommen gelijkmatig verdelen
+docx.table.equal-rows	Rijen gelijkmatig verdelen
+docx.table.autofit	Automatisch aanpassen
+docx.table.autofit-contents	Automatisch aanpassen aan inhoud
+docx.table.autofit-window	Automatisch aanpassen aan venster
+docx.table.autofit-fixed	Vaste kolombreedte
+docx.toolbar.autofit-contents	Aanpassen aan inhoud
+docx.toolbar.autofit-window	Aanpassen aan venster
+docx.toolbar.fixed-column-width	Vaste kolombreedte
+docx.bullet	Opsommingstekens
+docx.bullet.toggle	Opsommingstekens
+docx.list.toggle	Nummering
+docx.bullet.format	Opmaak van opsommingsteken
+docx.bullet.suffix	Opsommingsteken gevolgd door
+docx.bullet.disc	Schijf
+docx.bullet.circle	Cirkel
+docx.bullet.square	Vierkant
+docx.bullet.diamond	Ruit
+docx.bullet.arrow	Pijl
+docx.bullet.check	Vinkje
+docx.bullet.dash	Streepje
+docx.bullet.box	Vakje
+docx.bullet.diamond-outline	Ruit (omtrek)
+docx.bullet.star	Ster
+docx.bullet.star-outline	Ster (omtrek)
+docx.bullet.check-heavy	Dikke vinkje
+docx.bullet.four-diamonds	Vier ruiten
+docx.bullet.sparkle	Sterretje
+docx.bullet.arrow-right	Pijl naar rechts
+docx.bullet.suffix-tab	Tabteken
+docx.bullet.suffix-space	Spatie
+docx.bullet.suffix-none	Niets
+docx.cell.direction	Tekstrichting
+docx.cell.direction.lrtb	Horizontaal
+docx.cell.direction.tbrl	Verticaal (rechts naar links)
+docx.cell.direction.tblrv	Verticaal (links naar rechts)
+docx.cell.direction.btlr	270° gedraaid (van onder naar boven)
+docx.cell.margins	Celmarges
+docx.cell.margins.normal	Normaal (links/rechts 5,4 pt)
+docx.cell.margins.none	Geen (0 pt)
+docx.cell.margins.narrow	Smal (boven/onder 2 pt, links/rechts 3 pt)
+docx.cell.margins.wide	Breed (boven/onder 4 pt, links/rechts 8 pt)
+docx.cell.wrap-text	Tekst in cel laten afbreken
+docx.toolbar.cell-margins	Celmarges
+docx.toolbar.wrap-text-cell	Tekst in cel laten afbreken
+docx.table.align	Tabeluitlijning
+docx.table.align.left	Links uitlijnen
+docx.table.align.center	Centreren
+docx.table.align.right	Rechts uitlijnen
+docx.table.indent	Tabelinspringing vanaf links
+docx.table.indent.0	Geen (0 pt)
+docx.table.indent.1	1 teken (10,5 pt)
+docx.table.indent.2	2 tekens (21 pt)
+docx.table.indent.3	3 tekens (31,5 pt)
+docx.table.indent.4	4 tekens (42 pt)
+docx.table.indent.none	Geen (0 mm)
+docx.table.indent.5mm	5 mm
+docx.table.indent.10mm	10 mm
+docx.table.indent.15mm	15 mm
+docx.table.indent.20mm	20 mm
+docx.toolbar.table-alignment	Tabeluitlijning
+docx.toolbar.table-indent	Tabelinspringing
+docx.table.split	Tabel splitsen
+docx.table.select	Selecteren
+docx.table.select.cell	Cel selecteren
+docx.table.select.column	Kolom selecteren
+docx.table.select.row	Rij selecteren
+docx.table.select.table	Tabel selecteren
+docx.table.cell-insert	Cellen invoegen
+docx.table.cell-insert.shift-right	Cellen invoegen (naar rechts verschuiven)
+docx.table.cell-insert.shift-down	Cellen invoegen (naar beneden verschuiven)
+docx.table.delete-cell	Cellen verwijderen
+docx.table.cell-delete.shift-left	Cellen verwijderen (naar links verschuiven)
+docx.table.cell-delete.shift-up	Cellen verwijderen (naar boven verschuiven)
+docx.toolbar.select-cell	Cel selecteren
+docx.toolbar.select-column	Kolom selecteren
+docx.toolbar.select-row	Rij selecteren
+docx.misc.insert-cells	Cellen invoegen
+docx.context-menu.insert-cells-shift-down	Cellen invoegen (naar beneden verschuiven)
+docx.misc.delete-cells	Cellen verwijderen
+docx.context-menu.delete-cells-shift-up	Cellen verwijderen (naar boven verschuiven)
+docx.toolbar.select-table	Tabel selecteren
+docx.picture.border	Afbeeldingsrand
+docx.picture.border.none	Geen rand
+docx.picture.border.width	Dikte
+docx.picture.border.w050	0,5 pt
+docx.picture.border.w100	1 pt
+docx.picture.border.w150	1,5 pt
+docx.picture.border.w225	2,25 pt
+docx.picture.border.w300	3 pt
+docx.picture.border.w450	4,5 pt
+docx.picture.border.w600	6 pt
+docx.picture.border.color	Kleur
+docx.picture.border.color.black	Zwart
+docx.picture.border.color.gray	Grijs
+docx.picture.border.color.red	Rood
+docx.picture.border.color.blue	Blauw
+docx.picture.border.color.green	Groen
+docx.picture.border.color.orange	Oranje
+docx.picture.border.dash	Streepjes
+docx.picture.border.dash.solid	Doorgetrokken
+docx.picture.border.dash.dot	Ronde stip
+docx.picture.border.dash.dash	Streep
+docx.picture.border.dash.lgdash	Lange streep
+docx.picture.border.dash.dashdot	Streep-punt
+docx.picture.border.label	Rand
+docx.picture.crop-to-shape	Bijsnijden tot vorm
+docx.picture.crop-to-shape.label	Bijsnijden tot vorm
+docx.picture.crop-to-shape.rect	Rechthoek
+docx.picture.crop-to-shape.round-rect	Afgeronde rechthoek
+docx.picture.crop-to-shape.ellipse	Ovaal
+docx.picture.crop-to-shape.triangle	Gelijkbenige driehoek
+docx.picture.crop-to-shape.diamond	Ruit
+docx.picture.crop-to-shape.parallelogram	Parallellogram
+docx.picture.crop-to-shape.trapezoid	Trapezium
+docx.picture.crop-to-shape.hexagon	Zeshoek
+docx.picture.crop-to-shape.octagon	Achthoek
+docx.picture.crop-to-shape.heart	Hart
+docx.picture.crop-to-shape.star5	Ster: 5 punten
+docx.picture.crop-to-shape.cloud	Wolk
+docx.picture.crop-to-shape.arrow	Pijl naar rechts
+docx.picture.crop-to-shape.teardrop	Druppel
+docx.picture.crop-to-shape.callout	Afgeronde rechthoekige toelichting
+docx.picture.recolor	Kleur wijzigen
+docx.picture.recolor.none	Geen kleurwijziging
+docx.picture.recolor.grayscale	Grijstinten
+docx.picture.recolor.sepia	Sepia
+docx.picture.recolor.washout	Uitgewassen
+docx.picture.recolor.bw50	Zwart-wit 50%
+docx.picture.recolor.blue	Blauw
+docx.picture.recolor.green	Groen
+docx.picture.recolor.red	Rood
+docx.picture.recolor.orange	Oranje
+docx.picture.recolor.purple	Paars
+docx.picture.saturation	Kleurverzadiging
+docx.picture.saturation.0	Verzadiging 0%
+docx.picture.saturation.50	Verzadiging 50%
+docx.picture.saturation.100	Verzadiging 100% (normaal)
+docx.picture.saturation.200	Verzadiging 200%
+docx.picture.saturation.300	Verzadiging 300%
+docx.picture.transparency	Transparantie van afbeelding
+docx.picture.transparency.0	Transparantie 0% (ondoorzichtig)
+docx.picture.transparency.15	Transparantie 15%
+docx.picture.transparency.30	Transparantie 30%
+docx.picture.transparency.50	Transparantie 50%
+docx.picture.transparency.65	Transparantie 65%
+docx.picture.transparency.80	Transparantie 80%
+docx.picture.soft-edge	Zachte randen
+docx.picture.soft-edge.none	Geen
+docx.picture.soft-edge.1pt	1 pt
+docx.picture.soft-edge.2pt5	2,5 pt
+docx.picture.soft-edge.5pt	5 pt
+docx.picture.soft-edge.10pt	10 pt
+docx.table.cell-spacing	Celafstand
+docx.table.cell-spacing.none	Geen (0 pt)
+docx.table.cell-spacing.1pt	1 pt
+docx.table.cell-spacing.2pt	2 pt
+docx.table.cell-spacing.3pt	3 pt
+docx.table.cell-spacing.4pt	4 pt
+docx.table.cell-spacing.6pt	6 pt
+docx.toolbar.cell-spacing	Celafstand
+docx.help-panels.word-count	Aantal woorden
+docx.help-panels.selected-text	Geselecteerde tekst
+docx.help-panels.entire-document	Heel document
+docx.help-panels.pages	Pagina's
+docx.help-panels.words	Woorden
+docx.help-panels.characters-no-spaces	Tekens (zonder spaties)
+docx.help-panels.characters-spaces	Tekens (met spaties)
+docx.help-panels.paragraphs	Alinea's
+docx.help-panels.lines	Regels
+docx.help-panels.half-width-words	Alfanumerieke woorden in halve breedte
+docx.help-panels.full-width-chars	Tekens in volle breedte + katakana in halve breedte
+docx.help-panels.include-notes	Tekstvakken, voetnoten en eindnoten meetellen
+docx.paste-special	Plakken speciaal
+docx.paste-special.keep-source	Bronopmaak behouden
+docx.paste-special.match-format	Opmaak van doel gebruiken
+docx.paste-special.text-only	Alleen tekst behouden
+docx.paste-special.format-only	Alleen opmaak plakken
+docx.paste-special.markdown	Plakken als Markdown
+docx.edit.copy-markdown	Kopiëren als Markdown
+docx.options.paste-default	Standaard plakgedrag
+docx.options.paste-default.keep-source	Bronopmaak behouden (standaard)
+docx.options.paste-default.merge-format	Opmaak samenvoegen
+docx.options.paste-default.text-only	Alleen tekst behouden
+docx.edit.overtype	Overtypen
+docx.status.insert	Invoegen
+docx.status.overtype	Overtypen
+docx.status.read-mode	Leesmodus
+docx.status.web-layout	Weblayout
+docx.status.outline	Overzicht
+docx.status.draft	Concept
+docx.table.sort	Sorteren
+docx.table.sort.asc	Oplopend sorteren (zonder kopregel)
+docx.table.sort.desc	Aflopend sorteren (zonder kopregel)
+docx.table.sort.asc-all	Oplopend sorteren (met kopregel)
+docx.table.sort.desc-all	Aflopend sorteren (met kopregel)
+align.distribute	Verdeeld
+docx.table.wrap	Tekstterugloop
+docx.table.wrap.none	Geen (inline)
+docx.table.wrap.around-left	Om tabel heen (links)
+docx.table.wrap.around-center	Om tabel heen (gecentreerd)
+docx.table.wrap.around-right	Om tabel heen (rechts)
+docx.table.float-distance	Afstand tot omringende tekst
+docx.table.float-distance.none	Geen (0 pt)
+docx.table.float-distance.standard	Standaard (links/rechts 9 pt, boven/onder 0 pt)
+docx.table.float-distance.medium	Gemiddeld (links/rechts 9 pt, boven/onder 6 pt)
+docx.table.float-distance.large	Groot (links/rechts 18 pt, boven/onder 12 pt)
+docx.toolbar.text-wrapping-table	Tekstterugloop (tabel)
+docx.table.style	Tabelstijl
+docx.table.style.none	Normale tabel (geen)
+docx.table.style.table-grid	Tabelraster
+docx.toolbar.table-style	Tabelstijl
+docx.picture.wrap	Tekstterugloop (afbeelding)
+docx.picture.wrap.inline	In lijn met tekst
+docx.picture.wrap.square	Vierkant
+docx.picture.wrap.tight	Strak
+docx.picture.wrap.through	Doorlopend
+docx.picture.wrap.top-and-bottom	Boven en onder
+docx.picture.wrap.behind-text	Achter de tekst
+docx.picture.wrap.in-front-of-text	Voor de tekst
+docx.picture.distance	Afstand tot omringende tekst (afbeelding)
+docx.picture.distance.none	Geen (0 pt)
+docx.picture.distance.standard	Standaard (links/rechts 9 pt, boven/onder 0 pt)
+docx.picture.distance.medium	Gemiddeld (links/rechts 9 pt, boven/onder 6 pt)
+docx.picture.distance.large	Groot (links/rechts 18 pt, boven/onder 12 pt)
+docx.picture.align-h	Horizontale uitlijning (afbeelding)
+docx.picture.align-h.left	Links
+docx.picture.align-h.center	Gecentreerd
+docx.picture.align-h.right	Rechts
+docx.toolbar.text-wrapping-picture	Tekstterugloop (afbeelding)
+docx.misc.distance-surrounding-text-picture	Afstand tot omringende tekst (afbeelding)
+docx.toolbar.horizontal-alignment-picture	Horizontale uitlijning (afbeelding)
+docx.toolbar.distance-text-picture	Afstand tot tekst (afbeelding)
+docx.picture.align-v	Verticale uitlijning (afbeelding)
+docx.picture.align-v.top	Boven
+docx.picture.align-v.center	Midden
+docx.picture.align-v.bottom	Onder
+docx.toolbar.vertical-alignment-picture	Verticale uitlijning (afbeelding)
+docx.picture.allow-overlap	Overlappen toestaan
+docx.picture.lock-anchor	Verankering vergrendelen
+docx.picture.layout-in-cell	Indeling in tabelcel
+docx.picture.move-with-text	Verplaatsen met tekst
+docx.picture.fix-position-on-page	Positie op pagina vastzetten
+docx.picture.zorder	Volgorde (afbeelding)
+docx.toolbar.order-picture	Volgorde (afbeelding)
+docx.picture.align-distribute	Uitlijnen en verdelen (afbeelding)
+docx.picture.align.left	Links uitlijnen
+docx.picture.align.center	Centreren
+docx.picture.align.right	Rechts uitlijnen
+docx.picture.align.top	Bovenaan uitlijnen
+docx.picture.align.middle	Verticaal centreren
+docx.picture.align.bottom	Onderaan uitlijnen
+docx.picture.distribute.horizontally	Horizontaal verdelen
+docx.picture.distribute.vertically	Verticaal verdelen
+docx.picture.align-to.margin	Uitlijnen op marge
+docx.picture.align-to.page	Uitlijnen op pagina
+docx.toolbar.align-distribute-picture	Uitlijnen en verdelen (afbeelding)
+docx.page.borders	Paginaranden
+docx.page.borders.none	Geen
+docx.page.borders.box-thin	Vak (0,5 pt)
+docx.page.borders.box-medium	Vak (1 pt)
+docx.page.borders.box-thick	Vak (2 pt)
+docx.page.borders.box-double	Vak (dubbel)
+docx.page.borders.top-bottom	Boven en onder
+docx.page.borders.from-page	Vanaf paginarand
+docx.page.borders.from-text	Vanaf tekst
+docx.design.style-set	Stijlenset
+docx.design.style-set.default	Standaard
+docx.design.style-set.casual	Informeel
+docx.design.style-set.centered	Gecentreerd
+docx.design.style-set.formal	Formeel
+docx.design.style-set.elegant	Elegant
+docx.design.style-set.modern	Modern
+docx.design.style-set.simple	Eenvoudig
+docx.design.style-set.minimalist	Minimalistisch
+docx.design.paragraph-spacing	Alineaafstand
+docx.design.paragraph-spacing.default	Standaard
+docx.design.paragraph-spacing.none	Geen alineaafstand
+docx.design.paragraph-spacing.compact	Compact
+docx.design.paragraph-spacing.tight	Strak
+docx.design.paragraph-spacing.open	Ruim
+docx.design.paragraph-spacing.relaxed	Ontspannen
+docx.design.paragraph-spacing.double	Dubbel
+docx.design.theme-fonts	Lettertypen
+docx.design.theme-fonts.office	Office (Aptos)
+docx.design.theme-fonts.calibri	Office 2007-2022 (Calibri)
+docx.design.theme-fonts.arial	Arial
+docx.design.theme-fonts.times	Times New Roman
+docx.design.theme-fonts.century-gothic	Century Gothic
+docx.design.theme-fonts.meiryo	Meiryo
+docx.design.set-as-default	Instellen als standaard
+docx.design.set-as-default.done	De huidige stijlen en het thema zijn ingesteld als standaard voor nieuwe documenten.
+docx.toolbar.right-left-text-direction	Schrijfrichting van rechts naar links
+docx.toolbar.snap-grid	Uitlijnen op raster
+docx.field.page	Paginanummer
+docx.field.numpages	Totaal aantal pagina's
+docx.field.date	Datum
+docx.field.time	Tijd
+docx.field.createdate	Datum van maken
+docx.field.savedate	Opslagdatum
+docx.field.filename	Bestandsnaam
+docx.field.filesize	Bestandsgrootte
+docx.field.docvariable	Documentvariabele (DOCVARIABLE)
+docx.field.username	Gebruikersnaam (USERNAME)
+docx.field.userinitials	Initialen gebruiker (USERINITIALS)
+docx.field.quote	Letterlijke tekst (QUOTE)
+docx.field.symbol	Symbool / teken (SYMBOL)
+docx.field.set	Bladwijzer instellen (SET)
+docx.field.ask	Vraag (ASK)
+docx.field.fillin	Invulveld (FILLIN)
+docx.field.hyperlink	Hyperlink (HYPERLINK)
+docx.field.template	Sjabloon (TEMPLATE)
+docx.field.advance	Tekstverschuiving (ADVANCE)
+docx.field.info	Documentinformatie (INFO)
+docx.field.nested-page-calc	Geneste formule (= { PAGE } + 1)
+docx.field.author	Auteur
+docx.field.title	Titel
+docx.field.subject	Onderwerp
+docx.field.docprop-author	Auteur (eigenschap)
+docx.field.docprop-title	Titel (eigenschap)
+docx.field.seq-figure	Volgnummer
+docx.field.listnum	Lijstnummer in tekst (LISTNUM)
+docx.field.autonum	Alineanummer (AUTONUM)
+docx.field.autonumout	Overzichtsnummer (AUTONUMOUT)
+docx.field.pageref	Paginaverwijzing
+docx.field.noteref	Verwijzing naar voetnoot/eindnoot
+docx.field.if	Voorwaardelijke vertakking (IF)
+docx.field.compare	Voorwaardelijke vergelijking (COMPARE)
+docx.field.toc	Inhoudsopgave (TOC)
+docx.field.toc-custom	Inhoudsopgave met aangepaste stijlen (TOC \t)
+docx.help-panels.document-properties	Documenteigenschappen
+docx.properties	Documenteigenschappen
+docx.properties.apply	Toepassen
+docx.properties.reset	Opnieuw instellen
+docx.properties-panel.keywords	Trefwoorden
+docx.properties-panel.manager	Beheerder
+docx.properties-panel.company	Bedrijf
+docx.properties-panel.category	Categorie
+docx.properties-panel.last-printed	Laatst afgedrukt
+docx.properties-panel.revision	Revisie
+docx.properties-panel.document-properties-updated	Documenteigenschappen bijgewerkt.
+docx.properties-panel.fonts-section	Lettertypen
+docx.selection-pane	Selectiedeelvenster…
+docx.selection-pane.title	Selectie
+docx.selection-pane.empty	Geen vormen of afbeeldingen in dit document.
+docx.picture.name	Objectnaam
+docx.accessibility.title	Toegankelijkheid
+docx.accessibility.passed	Geen toegankelijkheidsproblemen gevonden.
+docx.accessibility.missing-alt	Alternatieve tekst ontbreekt
+docx.accessibility.missing-alt.desc	Voeg een beschrijving toe aan de afbeelding of markeer deze als decoratief.
+docx.accessibility.table-header	Geen kopregel in de tabel opgegeven
+docx.accessibility.table-header.desc	Geef de eerste rij op als kopregel.
+docx.accessibility.heading-skip	Overgeslagen kopniveau
+docx.accessibility.ambiguous-link	Onduidelijke tekst van hyperlink
+docx.navigation-pane	Navigatiedeelvenster
+docx.navigation.title	Navigatie
+docx.navigation.headings	Koppen
+docx.navigation.pages	Pagina's
+docx.navigation.results	Resultaten
+docx.navigation.no-headings	Geen koppen gevonden in dit document.
+docx.navigation.search-prompt	Typ tekst om te zoeken.
+docx.mark-as-final	Markeren als definitief
+docx.read-only-recommended	Alleen-lezen aanbevolen
+docx.infobar.final.title	Gemarkeerd als definitief
+docx.infobar.final.message	Een auteur heeft dit document als definitief gemarkeerd om bewerken te ontmoedigen.
+docx.infobar.final.edit-anyway	Toch bewerken
+docx.infobar.readonly.title	Alleen-lezen aanbevolen
+docx.infobar.readonly.message	De auteur raadt aan dit document alleen-lezen te openen, tenzij u wijzigingen moet aanbrengen.
+docx.infobar.readonly.enable-editing	Bewerken inschakelen
+docx.infobar.readmode.title	Leesmodus
+docx.infobar.readmode.message	Het document wordt weergegeven in de alleen-leesmodus.
+docx.infobar.readmode.exit	Terug naar afdrukweergave
+docx.focus.exit	Focus afsluiten (Esc)
+docx.protect	Bewerken beperken
+docx.protect.formatting	Opmaak beperken
+docx.protect.read-only	Alleen-lezen (geen wijzigingen)
+docx.protect.comments	Alleen opmerkingen
+docx.protect.forms	Alleen formulieren invullen
+docx.protect.stop	Beveiliging stoppen
+docx.infobar.protect.readonly.title	Bewerkingsbeperking
+docx.infobar.protect.readonly.message	Dit document is beveiligd als alleen-lezen.
+docx.infobar.protect.comments.title	Opmerkingenbeveiliging
+docx.infobar.protect.comments.message	In dit document mogen alleen opmerkingen worden toegevoegd en bewerkt.
+docx.infobar.protect.forms.title	Formulierbeveiliging
+docx.infobar.protect.forms.message	In dit document mogen alleen formuliervelden worden ingevuld.
+docx.infobar.protect.formatting.title	Opmaakbeperkingen
+docx.infobar.protect.formatting.message	De opmaak is in dit document beperkt.
+docx.infobar.protect.stop	Beveiliging stoppen
+docx.page.doc-grid	Documentraster…
+docx.help-panels.document-grid	Documentraster
+docx.help-panels.no-grid	Geen raster
+docx.help-panels.lines-only	Alleen regels
+docx.help-panels.line-pitch	Regelraster
+docx.help-panels.characters	Tekens
+docx.help-panels.character-pitch	Tekenraster
+docx.help-panels.please-enter-positive-number-line	Voer een positief getal in voor het regelraster of het aantal regels.
+docx.paragraph-panel.indent-units	Inspringeenheden
+docx.paragraph-panel.characters	Tekens
+docx.misc.spacing-pt-indents-ch-pt	Afstand: pt. Inspringing: tekens / pt. Negatief voor hangend.
+docx.table.formula	Formule…
+docx.table-formula-panel.formula	Formule
+docx.table-formula-panel.formula-2	Formule
+docx.table-formula-panel.insert-formula-into-table-cell	Voeg een formule in de tabelcel in.
+docx.table-formula-panel.please-enter-formula	Voer een formule in.
+docx.table-formula-panel.paste-function	Functie invoegen
+docx.table-formula-panel.direction-keywords	Richtingsaanduidingen
+docx.toolbar.sort-ascending-header-row	Oplopend sorteren (met kopregel)
+docx.toolbar.sort-descending-header-row	Aflopend sorteren (met kopregel)
+docx.toolbar.sort-ascending-no-header-row	Oplopend sorteren (zonder kopregel)
+docx.toolbar.sort-descending-no-header-row	Aflopend sorteren (zonder kopregel)
+docx.toolbar.none-0-pt	Geen (0 pt)
+docx.toolbar.1-character-10-5-pt	1 teken (10,5 pt)
+docx.toolbar.2-characters-21-pt	2 tekens (21 pt)
+docx.toolbar.3-characters-31-5-pt	3 tekens (31,5 pt)
+docx.toolbar.4-characters-42-pt	4 tekens (42 pt)
+docx.toolbar.standard-left-right-9-pt	Standaard (links/rechts 9 pt, boven/onder 0 pt)
+docx.toolbar.medium-left-right-9-pt	Gemiddeld (links/rechts 9 pt, boven/onder 6 pt)
+docx.toolbar.large-left-right-18-pt	Groot (links/rechts 18 pt, boven/onder 12 pt)
+docx.editing.table-grid	Tabelraster
+docx.toolbar.continue-previous-section	Doorgaan vanaf vorige sectie
+docx.toolbar.start-1	Beginnen bij: 1
+docx.toolbar.start-2	Beginnen bij: 2
+docx.toolbar.start-3	Beginnen bij: 3
+docx.toolbar.start-5	Beginnen bij: 5
+docx.toolbar.start-10	Beginnen bij: 10
+docx.toolbar.page-setup	Pagina-instelling…
+docx.toolbar.theme-colors	Themakleuren
+docx.toolbar.text-1-black	Tekst 1 (zwart)
+docx.toolbar.background-1-white	Achtergrond 1 (wit)
+docx.toolbar.text-2-dark-blue-gray	Tekst 2 (donkerblauwgrijs)
+docx.toolbar.background-2-light-gray	Achtergrond 2 (lichtgrijs)
+docx.toolbar.accent-2-orange	Accent 2 (oranje)
+docx.toolbar.accent-3-gray	Accent 3 (grijs)
+docx.toolbar.accent-4-yellow	Accent 4 (geel)
+docx.toolbar.accent-5-light-blue	Accent 5 (lichtblauw)
+docx.toolbar.accent-6-green	Accent 6 (groen)
+docx.toolbar.accent-1-lighter-80-percent	Accent 1 (lichter 80%)
+docx.toolbar.accent-1-darker-25-percent	Accent 1 (donkerder 25%)
+docx.toolbar.accent-2-lighter-80-percent	Accent 2 (lichter 80%)
+docx.toolbar.accent-2-darker-25-percent	Accent 2 (donkerder 25%)
+docx.toolbar.accent-5-lighter-80-percent	Accent 5 (lichter 80%)
+docx.toolbar.accent-6-lighter-80-percent	Accent 6 (lichter 80%)
+docx.toolbar.horizontal-vertical	Horizontaal in verticaal
+docx.paragraph-panel.tabs	Tabs…
+docx.toolbar.light-gray	Lichtgrijs
+docx.toolbar.show-formatting-marks-8	Opmaaktekens weergeven (⌘8)
+docx.track.change-user-name	Gebruikersnaam wijzigen...
+docx.options.user-info	Gebruikersinformatie...
+docx.user-info.title	Gebruikersinformatie
+docx.user-info.description	Gebruikersgegevens die in documenten worden opgeslagen (naam en initialen)
+docx.user-info.name	Gebruikersnaam
+docx.user-info.initials	Initialen
+docx.user-info.name-placeholder	Gebruikersnaam invoeren
+docx.user-info.initials-placeholder	Initialen invoeren
+docx.user-info.apply	Toepassen
+docx.user-info.cancel	Annuleren
+docx.user-info.reset-default	Standaardwaarden herstellen
+docx.print-options	Afdrukopties
+docx.options.print.update-fields	Velden bijwerken voor het afdrukken
+docx.options.print.update-links	Gekoppelde gegevens bijwerken voor het afdrukken
+docx.options.print.backgrounds	Achtergrondkleuren en -afbeeldingen afdrukken
+docx.options.print.hidden-text	Verborgen tekst afdrukken
+docx.options.print.markup	Markeringen afdrukken
+docx.goto.title	Ga naar
+docx.goto.what	Ga naar wat
+docx.goto.page	Pagina
+docx.goto.section	Sectie
+docx.goto.line	Regel
+docx.goto.bookmark	Bladwijzer
+docx.goto.comment	Opmerking
+docx.goto.footnote	Voetnoot
+docx.goto.endnote	Eindnoot
+docx.goto.heading	Kop
+docx.goto.table	Tabel
+docx.goto.graphic	Afbeelding
+docx.goto.btn-jump	Ga naar
+docx.goto.btn-prev	Vorige
+docx.goto.btn-next	Volgende
+docx.goto.btn-close	Sluiten
+docx.goto.enter-page	Paginanummer invoeren
+docx.goto.enter-section	Sectienummer invoeren
+docx.goto.enter-line	Regelnummer invoeren
+docx.goto.enter-bookmark	Naam van bladwijzer invoeren of selecteren
+docx.goto.enter-comment	Opmerkingsnummer invoeren
+docx.goto.enter-footnote	Voetnootnummer invoeren
+docx.goto.enter-endnote	Eindnootnummer invoeren
+docx.goto.enter-heading	Kopnummer invoeren of selecteren
+docx.goto.enter-table	Tabelnummer invoeren
+docx.goto.enter-graphic	Afbeeldingsnummer invoeren
+docx.goto.placeholder	Nummer of naam invoeren (bijv. 2, +1, -1)
+docx.goto.not-found	Het opgegeven doel is niet gevonden.
+docx.find.next	Volgende zoeken
+docx.find.previous	Vorige zoeken
+docx.find.direction	Zoekrichting
+docx.find.dir.all	Alle
+docx.find.dir.down	Omlaag
+docx.find.dir.up	Omhoog
+docx.find.scope	Zoeken in
+docx.find.scope.all	Heel document
+docx.find.scope.main	Hoofddocument
+docx.find.scope.headers-footers	Koptekst en voettekst
+docx.find.scope.notes	Voetnoten en eindnoten
+docx.find.scope.comments	Opmerkingen
+docx.find.scope.selection	Selectie
+docx.find.no-selection	Geen selectie
+docx.view.one-page	Eén pagina
+docx.view.multiple-pages	Meerdere pagina's
+docx.view.page-width	Paginabreedte
+insert.rich-text	Opgemaakte tekst
+insert.plain-text	Platte tekst
+insert.picture-control	Afbeeldingsbesturingselement
+insert.building-block-gallery	Galerie met bouwstenen
+insert.repeating-section	Herhalend gedeelte
+insert.group	Groep
+insert.checkbox	Selectievakje
+docx.form.checkbox.toggle	Selectievakje wisselen
+checklist	Checklist
+insert.dropdown-list	Vervolgkeuzelijst
+docx.form.dropdown.cycle	Volgend item selecteren
+insert.combo-box	Keuzelijst met invoer
+insert.date-picker	Datumkiezer
+docx.form.date.step	Datum naar morgen verschuiven
+insert.form-text	Tekstformulierveld
+insert.form-checkbox	Selectievakje-formulierveld
+insert.form-dropdown	Vervolgkeuzeformulierveld
+docx.form.legacy-dropdown.cycle	Volgend vervolgkeuzeitem selecteren
+docx.form.picture.replace	Afbeelding vervangen…
+docx.form.picture.reset	Afbeeldingsbesturingselement terugzetten naar tijdelijke aanduiding
+docx.form.picture.replaced	Afbeelding vervangen
+docx.form.picture.reset-done	Teruggezet naar tijdelijke aanduiding
+docx.form.gallery.cycle	Volgend bouwsteen selecteren
+docx.form.gallery.reset	Galerie met bouwstenen terugzetten naar tijdelijke aanduiding
+docx.form.gallery.cycled	Bouwsteen "{part}" geselecteerd
+docx.form.gallery.reset-done	Teruggezet naar tijdelijke aanduiding
+docx.form.repeating.add	Sectie toevoegen
+docx.form.repeating.delete	Sectie verwijderen
+docx.form.repeating.cycle	Volgende sectie selecteren
+docx.form.repeating.added	Sectie "{section}" toegevoegd
+docx.form.repeating.deleted	Sectie "{section}" verwijderd
+docx.form.repeating.cycled	Sectie "{section}" geselecteerd
+docx.form.group	Besturingselementen groeperen
+docx.form.ungroup	Groepering van besturingselementen opheffen
+docx.form.grouped	Inhoudsbesturingselementen gegroepeerd
+docx.form.ungrouped	Groepering van inhoudsbesturingselementen opgeheven
+docx.form.design-mode	Ontwerpmodus
+docx.form.design-mode.enabled	Ontwerpmodus ingeschakeld
+docx.form.design-mode.disabled	Ontwerpmodus uitgeschakeld
+docx.new-window	Nieuw venster
+docx.arrange-all	Alles rangschikken
+docx.split	Splitsen
+docx.remove-split	Splitsing opheffen
+docx.sync-scrolling	Synchroon scrollen
+docx.reset-window-position	Vensterpositie herstellen
+docx.interaction	Modus
+docx.interaction.editing	Bewerken
+docx.interaction.reviewing	Beoordelen
+docx.interaction.viewing	Lezen
+docx.status.interaction-editing	Bewerken
+docx.status.interaction-reviewing	Beoordelen
+docx.status.interaction-viewing	Lezen
+docx.infobar.viewing.title	Lezen
+docx.infobar.viewing.message	Dit document staat in de leesmodus. Schakel over naar de bewerkingsmodus om wijzigingen aan te brengen.
+docx.infobar.viewing.edit	Overschakelen naar bewerken
+docx.interaction.locked-warning	Wijzigingen bijhouden is vergrendeld. Overschakelen naar de bewerkingsmodus is niet mogelijk.
+docx.find.format.toggle	Opmaak
+docx.find.format.find-label	Opmaak zoeken
+docx.find.format.replace-label	Opmaak vervangen
+docx.find.format.bold	Vet
+docx.find.format.italic	Cursief
+docx.find.format.underline	Onderstreept
+docx.find.format.strike	Doorgehaald
+docx.find.format.clear	Geen opmaak
+docx.find.format.find-active	Opmaak zoeken
+docx.find.format.replace-active	Opmaak vervangen
+docx.toolbar.shape-text-box-format	Opmaak van vorm en tekstvak…
+docx.text-box-panel.place-cursor-before-after-text	Plaats de cursor vóór of na een tekstvak.
+docx.table-of-contents.manual	Handmatige inhoudsopgave
+docx.language	Taal
+docx.language.ja	Japans
+docx.language.en-US	Engels (VS)
+docx.language.en-GB	Engels (Verenigd Koninkrijk)
+docx.language.fr	Frans
+docx.language.de	Duits
+docx.language.zh	Chinees (vereenvoudigd)
+docx.language.ko	Koreaans
+docx.language.ar	Arabisch
+docx.language.he	Hebreeuws
+docx.language.set-default	Instellen als standaardtaal…
+docx.language.default-set	De standaardtaal is ingesteld
+docx.text-box-panel.left-pt	Links
+docx.text-box-panel.top-pt	Boven
+docx.text-box-panel.font-size	Lettergrootte
+docx.text-box-panel.text-color	Tekstkleur
+docx.outline.promote	Kop een niveau omhoog
+docx.outline.demote	Kop een niveau omlaag
+docx.outline.move-up	Kop omhoog verplaatsen
+docx.outline.move-down	Kop omlaag verplaatsen
+docx.outline-ops.cannot-move-any-further	Verder verplaatsen is niet mogelijk
+docx.outline-ops.cannot-move-across-section-break	Verplaatsen over een sectie-einde heen is niet mogelijk
+docx.outline-ops.heading-level-cannot-changed-any	Het kopniveau kan niet verder worden gewijzigd
+docx.outline.collapse	Kop samenvouwen of uitvouwen
+docx.outline.collapse-all	Alle koppen samenvouwen
+docx.outline.expand-all	Alle koppen uitvouwen
+docx.style-panel.automatically-update-style	Opmaakprofiel automatisch bijwerken
+docx.text-box-panel.fill-color	Vulkleur
+docx.text-box-panel.outline-color	Lijnkleur
+docx.text-box-panel.line-width-pt	Lijndikte
+docx.shape.line	Lijn
+docx.shape.arrow	Pijl
+docx.shape.elbow	Haakse verbindingslijn
+docx.shape.elbow-arrow	Haakse pijlverbinder
+docx.shape.curved	Gebogen verbindingslijn
+docx.shape.curved-arrow	Gebogen pijlverbinder
+docx.text-box-panel.arrow-start	Pijl aan het begin
+docx.text-box-panel.arrow-end	Pijl aan het einde
+docx.text-box-panel.apply-selection	Toepassen op geselecteerde tekst
+docx.merge-panel.recipient-list-first-line-field	Ontvangerslijst (de eerste regel bevat de veldnamen; gescheiden door komma of tab)
+docx.merge-panel.insert-merge-field	Samenvoegveld invoegen
+docx.merge-panel.preview-results	Resultaten voorbeeld
+docx.merge-panel.create-individual-documents	Afzonderlijke documenten maken…
+docx.merge-panel.no-recipients	Geen ontvangers
+docx.merge-panel.cannot-read-file	Het bestand kan niet worden gelezen
+docx.merge-panel.there-no-recipient-list	Er is geen ontvangerslijst
+docx.merge-panel.there-no-document	Er is geen document
+docx.merge-panel.mail-merge	Samenvoegen
+docx.mail-merge	Samenvoegen…
+merge.done	De resultaten voor {n} ontvangers zijn opgeslagen
+docx.picture-panel.picture-corrections	Afbeeldingscorrecties
+docx.picture-panel.brightness-10-percent	Helderheid −10%
+docx.picture-panel.brightness-plus-10-percent	Helderheid +10%
+docx.picture-panel.contrast-10-percent	Contrast −10%
+docx.picture-panel.contrast-plus-10-percent	Contrast +10%
+docx.picture-panel.no-recolor	Geen kleurwijziging
+docx.picture-panel.sepia	Sepia
+docx.picture-panel.color-recolor	Kleur wijzigen
+docx.picture-panel.washout	Uitgewassen
+docx.picture-panel.black-and-white	Zwart-wit 50%
+docx.picture-panel.purple	Paars
+docx.picture-panel.saturation	Kleurverzadiging
+docx.picture-panel.transparency	Transparantie
+docx.picture-panel.soft-edge	Zachte randen
+docx.merge-panel.field-sort	Veld om op te sorteren
+docx.merge-panel.field-value-contains-field-value	veld=waarde (bevat: veld~waarde)
+docx.merge-panel.filter	Filter
+docx.merge-panel.recipients-click-leave-out-add	Ontvangers (klik om uit te sluiten of toe te voegen)
+docx.index	Register
+docx.index.mark	Registeritem markeren
+docx.editing.select-text-mark-index-entry	Selecteer de tekst die als registeritem moet worden gemarkeerd, binnen één alinea.
+docx.editing.changes-were-marked-tracked	De wijzigingen zijn gemarkeerd als bijgehouden wijzigingen
+docx.editing.documents-combined	Documenten samengevoegd
+docx.kinsoku.menu	Regeleindetekens…
+docx.kinsoku.mode	Kinsoku-modus
+docx.kinsoku.mode.normal	Normaal
+docx.kinsoku.mode.strict	Streng
+docx.kinsoku.rule_label	Kinsoku-voorinstellingen
+docx.kinsoku.rule_normal	Normaal (kleine kana toestaan)
+docx.kinsoku.rule_strict	Streng (JIS-standaard)
+docx.kinsoku.rule_custom	(Aangepast)
+docx.kinsoku.title	Regeleindetekens
+docx.kinsoku.description	Tekens waarmee een regel niet mag beginnen of eindigen (heel document). Leeg herstelt de standaardtekens.
+docx.kinsoku.start	Niet aan het begin van een regel
+docx.kinsoku.end	Niet aan het einde van een regel
+docx.kinsoku.apply	Toepassen
+docx.kinsoku.cancel	Sluiten
+docx.kinsoku.reset	Standaard herstellen
+docx.format.text.color.custom	Meer kleuren…
+_docx.start-number-first-page	Startnummer: {first_page}
+_docx.moved-to-page-page	Naar pagina {page} verplaatst
+_docx.moved-to-section-section	Naar sectie {section} verplaatst
+_docx.moved-to-line-line	Naar regel {line} verplaatst
+_docx.moved-to-bookmark-bm-name	Naar bladwijzer "{bm_name}" verplaatst
+_docx.moved-to-heading-title	Naar kop "{title}" verplaatst
+_docx.item-name-was-not-found	{item_name} is niet gevonden.
+_docx.moved-to-item-name-n	Naar {item_name} {n} verplaatst
+_docx.moved-to-item-name-idx	Naar {item_name} {idx} verplaatst
+_docx.moved-to-bookmark-name	Naar bladwijzer "{name}" verplaatst
+_docx.picture-n	Afbeelding {n}
+_docx.heading-level	Kop {level}
+_docx.table-rows-rows-columns-columns	Tabel ({rows} rijen × {columns} kolommen)
+_docx.author-text	{author}: {text}
+_docx.merged-result-n	Samengevoegd resultaat {n}
+_docx.style-st	Opmaakprofiel: {st}
+_docx.label-clear	{label} (wissen)
+_docx.page-page	Pagina {page}
+_docx.blue-accent-1	Blauw, accent 1
+_docx.distribute-j	Uitvullen (⇧⌘J)
+_docx.double-underline	Dubbele onderstreping
+_docx.thick-underline	Dikke onderstreping
+_docx.dash-dot-dot	Streep-punt-punt
+_docx.form-choice-1	Keuze 1
+_docx.form-choice-2	Keuze 2
+_docx.form-choice-3	Keuze 3
+_docx.form-item-1	Item 1
+_docx.form-item-2	Item 2
+_docx.form-item-3	Item 3
+_docx.heading-level-skipped-from-prev-to-curr-title	Kopniveau overgeslagen van {prev} naar {curr} ({title})
+_docx.unclear-link-text-text-use-descriptive-text-that	Onduidelijke linktekst ("{text}"). Gebruik beschrijvende tekst die aangeeft waar de link naartoe gaat.
+_docx.check-results-errors-errors-warnings-warnings-no	Controleresultaten: {errors} fouten, {warnings} waarschuwingen, {notices} tips
+_docx.index-heading-symbols	Symbolen
+_docx.no-index-entries-found	Geen registeritems gevonden.
+_docx.hyphen	Koppelteken
+_docx.period	Punt
+_docx.colon	Dubbele punt
+_docx.em-dash	Em-streepje
+_docx.en-dash	En-streepje
+_docx.caption-seq-figure	SEQ Figuur
+_docx.heading-reference-heading-1	Kopverwijzing (Kop 1)
+_docx.edit-field	Veld bewerken
+_docx.decimal	Decimaal
+_docx.dotted-2	Gestippeld (…)
+_docx.thick-line	Dikke lijn
+_docx.double-line	Dubbele lijn
+_docx.dotted-line	Gestippelde lijn
+_docx.dashed-line	Gestreepte lijn
+_docx.dash-dot-line	Streep-punt-lijn
+_docx.dash-dot-dot-line	Streep-punt-punt-lijn
+_docx.wavy-line	Golflijn
+_docx.merged-result-docx	Samengevoegd resultaat.docx
+_docx.none-2	Geen
+_docx.not-bold	Niet vet
+_docx.not-italic	Niet cursief
+_docx.not-underline	Niet onderstreept
+_docx.not-strikethrough	Niet doorgehaald
+_docx.remove-bold	Vet verwijderen
+_docx.remove-italic	Cursief verwijderen
+_docx.remove-underline	Onderstreping verwijderen
+_docx.remove-strikethrough	Doorhalen verwijderen
+_docx.content-control-placeholder	Klik of tik hier om tekst in te voeren.
+_docx.building-block-gallery-placeholder	Klik of tik hier om een item uit de galerie met bouwstenen in te voegen.
+_docx.repeating-section-placeholder	Klik of tik hier om sectie-inhoud in te voeren.
+_docx.group-placeholder	Klik of tik hier om gegroepeerde tekst in te voeren.
+_docx.black	Zwart
+_docx.gray-2	Grijs
+_docx.red	Rood
+_docx.blue	Blauw
+_docx.green	Groen
+_docx.orange	Oranje
+_docx.round-dot	Ronde stip
+_docx.dash	Streep
+_docx.dash-dot	Streep-punt
+_docx.dotted	Gestippeld
+_docx.cannot-accept-or-reject-changes-because-track-ch	Wijzigingen kunnen niet worden geaccepteerd of geweigerd omdat Wijzigingen bijhouden is vergrendeld.
+_docx.enter-a-field-code	Voer een veldcode in.
+_docx.caption-text	Bijschrifttekst
+_docx.caption-text-2	Bijschrifttekst
+_docx.count-results	{count} resultaten
+_docx.in-line-with-text	In lijn met tekst
+_docx.tab-stop-position-pt	Positie van tabstop
+_docx.distribute-horizontally	Horizontaal verdelen
+_docx.no-accessibility-issues-were-found-in-the-docume	Geen toegankelijkheidsproblemen gevonden in het document.
+_docx.existing-bookmarks	Bestaande bladwijzers
+_docx.enter-a-label	Voer een label in.
+_docx.number-format	Getalnotatie
+_docx.change-picture	Afbeelding wijzigen…
+_docx.enter-a-number-for-the-tab-position	Voer een getal in voor de tabpositie.
+_docx.leader	Opvulteken
+_docx.distribute-vertically	Verticaal verdelen
+_docx.headings-in-document	Koppen in het document
+_docx.field-codes	Veldcodes
+_docx.insert-caption	Bijschrift invoegen
+_docx.exclude-label-from-caption	Label niet opnemen in bijschrift
+_docx.shapes-and-pictures-n	Vormen en afbeeldingen ({n})
+_docx.enter-a-value-greater-than-0-and-up-to-1584	Voer een waarde in die groter is dan 0 en maximaal 1584 is.
+_docx.tabs-and-leaders	Tabs en opvultekens
+_docx.align-to-margin	Uitlijnen op marge
+_docx.track-changes-is-locked-so-it-can-t-be-turned-of	Wijzigingen bijhouden is vergrendeld, dus het kan niet worden uitgeschakeld.
+_docx.field-code	Veldcode
+_docx.label	Label
+_docx.label-2	Label
+_docx.include-chapter-number	Hoofdstuknummer opnemen
+_docx.floating	Zwevend
+_docx.the-document-has-changed-reopen-the-tabs-setting	Het document is gewijzigd. Open de instellingen voor tabs opnieuw.
+_docx.select-the-target-cell-in-the-table	Selecteer de doelcel in de tabel.
+_docx.align-to-page	Uitlijnen op pagina
+docx.form.properties	Eigenschappen van inhoudsbesturingselement…
+docx.control-panel.panel-title	Eigenschappen van inhoudsbesturingselement
+docx.control-panel.title	Titel
+docx.control-panel.tag	Tag
+docx.control-panel.gallery	Galerie
+docx.control-panel.category	Categorie
+docx.control-panel.section-title	Sectietitel
+docx.control-panel.no-insert-delete	Invoegen of verwijderen van secties niet toestaan
+docx.control-panel.lock	Vergrendelen
+docx.control-panel.lock-none	Niet vergrendeld
+docx.control-panel.lock-control	Inhoudsbesturingselement kan niet worden verwijderd
+docx.control-panel.lock-content	Inhoud kan niet worden bewerkt
+docx.control-panel.lock-both	Kan niet worden verwijderd of bewerkt
+docx.control-panel.select-control	Plaats de cursor in een inhoudsbesturingselement.
+docx.new-from-template	Nieuw uit sjabloon…
+docx.merge-panel.address-block	Adresblok
+docx.merge-panel.greeting-line	Aanhef
+docx.merge-panel.address-block-shown	«Adresblok»
+docx.merge-panel.greeting-line-shown	«Aanhef»
+docx.merge-panel.rule-placeholder	Regel (bijv. IF { MERGEFIELD Age } >= 20 "Volwassene" "Minderjarig")
+docx.merge-panel.insert-rule	Regel invoegen
+docx.merge-panel.create-separate-documents	Afzonderlijk bestand per ontvanger maken…
+_docx.merged-result-stem	Samengevoegd resultaat
+docx.edit.autocorrect	Automatisch corrigeren tijdens het typen
+docx.autocorrect-options	Opties voor automatisch corrigeren…
+docx.autorecover-settings	Instellingen voor automatisch herstellen…
+docx.recover-unsaved	Niet-opgeslagen bestanden herstellen…
+docx.insert.draw-table	Tabel tekenen
+docx.backup-always	Altijd een back-upkopie maken
+_docx.backup-of-stem	Back-up van {stem}.wbk
+docx.table-of-contents.mark-entry	Inhoudsopgave-item markeren
+docx.table-of-contents.mark-level-1	Niveau 1
+docx.table-of-contents.mark-level-2	Niveau 2
+docx.table-of-contents.mark-level-3	Niveau 3
+docx.table-of-contents.from-entries	Inhoudsopgave uit items
+docx.editing.select-text-mark-toc-entry	Selecteer de tekst die als inhoudsopgave-item moet worden gemarkeerd, binnen één alinea.
+docx.table-of-authorities.mark	Citaat markeren
+docx.table-of-authorities.mark-category-1	Jurisprudentie
+docx.table-of-authorities.mark-category-2	Wetten
+docx.table-of-authorities.mark-category-3	Overige bronnen
+docx.table-of-authorities.mark-category-4	Regels
+docx.table-of-authorities.mark-category-5	Handboeken
+docx.table-of-authorities.mark-category-6	Verordeningen
+docx.table-of-authorities	Overzicht van bronnen
+docx.table-of-authorities.update	Overzicht van bronnen bijwerken
+docx.editing.select-text-mark-citation	Selecteer de tekst die als citaat moet worden gemarkeerd, binnen één alinea.
+_docx.toa-category-1	Jurisprudentie
+_docx.toa-category-2	Wetten
+_docx.toa-category-3	Overige bronnen
+_docx.toa-category-4	Regels
+_docx.toa-category-5	Handboeken
+_docx.toa-category-6	Verordeningen
+_docx.toa-category-custom	Categorie
+_docx.toa-passim	passim
+_docx.no-toa-entries-found	Geen items voor overzicht van bronnen gevonden.
+docx.outline.to-heading	Hoofdtekst als kop maken
+docx.outline.to-body	Kop als hoofdtekst maken
+docx.merge-panel.new-field-name	Kolomnaam
+docx.merge-panel.go-to-number	Nummer
+docx.merge-panel.find-recipient-placeholder	Tekst waarmee een ontvanger wordt gezocht
+docx.merge-panel.recipient-not-found	Geen ontvanger bevat die tekst
+docx.merge-panel.add-recipient	Ontvanger toevoegen
+docx.merge-panel.select-all	Alles selecteren
+docx.merge-panel.select-none	Alles wissen
+docx.merge-panel.add-field	Kolom toevoegen
+docx.merge-panel.go-to	Ga
+docx.merge-panel.find-recipient	Zoeken
+docx.merge-panel.document-type	Documenttype
+docx.merge-panel.type-letters	Brieven
+docx.merge-panel.type-email	E-mailberichten
+docx.merge-panel.type-envelopes	Enveloppen
+docx.merge-panel.type-labels	Etiketten
+docx.merge-panel.type-directory	Map
+docx.merge-panel.type-normal	Normaal Word-document
+docx.merge-panel.envelope-setup	Envelop instellen
+docx.merge-panel.apply-envelope	Envelop toepassen
+docx.merge-panel.sender-address	Afzenderadres (optioneel)
+docx.merge-panel.label-setup	Etiketinstellingen
+docx.merge-panel.create-labels	Etikettenvel maken
+docx.merge.match-fields	Velden koppelen…
+docx.merge.auto-match-fields	Velden automatisch koppelen
+docx.merge.clear-match-fields	Veldkoppelingen wissen
+docx.merge-panel.match-fields	Velden koppelen…
+docx.merge-panel.auto-match	Automatisch koppelen
+docx.merge-panel.clear-match	Wissen
+docx.merge-panel.match-fields-guide	Klik op een standaardveld om de koppeling van de ontvangerskolom te wisselen
+docx.merge-panel.unmatched	(niet gekoppeld)
+docx.merge.print	Samengevoegde documenten afdrukken…
+docx.merge.envelopes	Enveloppen…
+docx.merge.labels	Etiketten…
+docx.merge.select-recipients	Ontvangers selecteren…
+docx.merge.insert-field	Samenvoegveld invoegen
+docx.merge.preview	Resultaten voorbeeld
+docx.merge.export-pdf	Samengevoegde PDF exporteren…
+docx.merge-panel.print-range	Afdrukbereik
+docx.merge-panel.print-documents	Documenten afdrukken…
+docx.merge-panel.export-pdf	Samengevoegde PDF exporteren…
+docx.merge-panel.range-all	Alle
+docx.merge-panel.range-current	Huidige ontvanger
+docx.merge-panel.range-from-to	Van - tot
+docx.merge-panel.print-from	Van
+docx.merge-panel.print-to	Tot
+docx.merge.printed-count	{n} samengevoegde documenten afgedrukt
+docx.merge.exported-pdf-count	{n} samengevoegde documenten geëxporteerd naar PDF
+docx.merge.print-failed	Samengevoegde documenten konden niet worden afgedrukt: {error}
+docx.merge.pdf-failed	Samengevoegde PDF kon niet worden geëxporteerd: {error}
+docx.merge.printing	Samengevoegde documenten worden verwerkt…
+docx.section.chapter	Hoofdstuknummer opnemen in paginanummers
+docx.section.chapter-none	Niet opnemen
+docx.section.chapter-level-1	Aantal van kop 1
+docx.section.chapter-level-2	Aantal van kop 2
+docx.section.chapter-level-3	Aantal van kop 3
+docx.section.chapter-sep-hyphen	Scheidingsteken: koppelteken (-)
+docx.section.chapter-sep-period	Scheidingsteken: punt (.)
+docx.section.chapter-sep-colon	Scheidingsteken: dubbele punt (:)
+docx.section.chapter-sep-emdash	Scheidingsteken: em-streepje
+docx.section.chapter-sep-endash	Scheidingsteken: en-streepje
+docx.view.dark-page	Donkere modus (pagina)
+docx.notes.separator-footnote	Scheidingslijn voetnoten
+docx.notes.separator-endnote	Scheidingslijn eindnoten
+docx.notes.separator-standard	Korte lijn
+docx.notes.separator-full	Lijn over de volle breedte
+docx.notes.separator-none	Geen
+docx.language.no-proof	Niet controleren op spelling
+docx.bullet.picture	Afbeeldingsopsommingstekens…
+docx.text-box-panel.line-style	Lijnstijl
+docx.text-box-panel.line-solid	Doorgetrokken
+docx.text-box-panel.line-dash	Gestreept
+docx.text-box-panel.line-dot	Gestippeld
+docx.text-box-panel.line-dash-dot	Streep-punt
+docx.text-box-panel.gradient	Verloop
+docx.text-box-panel.shadow	Schaduw
+docx.text-box-panel.glow	Gloed
+docx.text-box-panel.soft-edge	Zachte randen
+docx.text-box-panel.reflection	Weerspiegeling
+docx.footnote.next	Volgende voetnoot
+docx.footnote.previous	Vorige voetnoot
+docx.notes.show	Notities weergeven
+docx.comments.next	Volgende opmerking
+docx.comments.previous	Vorige opmerking
+docx.blank-page	Lege pagina
+docx.picture.reset	Afbeelding opnieuw instellen
+docx.text-box-panel.shape-styles	Vormstijlen
+docx.cover	Voorblad
+docx.cover.1	Eenvoudig
+docx.cover.2	Band
+docx.cover.3	Modern
+docx.cover.title-placeholder	Documenttitel
+docx.cover.inserted	Voorblad ingevoegd.
+docx.picture.compress	Afbeeldingen comprimeren…
+docx.compress.title	Afbeeldingen comprimeren
+docx.compress.options	Compressieopties
+docx.compress.apply-only-selected	Alleen op deze afbeelding toepassen
+docx.compress.delete-cropped	Bijgesneden gebieden van afbeeldingen verwijderen
+docx.compress.resolution	Resolutie
+docx.compress.hd-330-ppi	HD (330 ppi)
+docx.compress.print-220-ppi	Afdrukken (220 ppi)
+docx.compress.web-150-ppi	Web (150 ppi)
+docx.compress.email-96-ppi	E-mail (96 ppi)
+docx.compress.no-smaller	Geen afbeeldingen kunnen worden verkleind
+docx.compress.compressed-n	{n} afbeelding(en) gecomprimeerd ({before} KB → {after} KB)
+docx.options.image-quality	Afbeeldingsgrootte en -kwaliteit…
+docx.options.image-quality.heading	Afbeeldingsgrootte en -kwaliteit
+docx.options.image.do-not-compress	Afbeeldingen in het bestand niet comprimeren
+docx.options.image.discard-cropped	Bewerkingsgegevens weggooien
+docx.options.image.default-resolution	Standaardresolutie
+docx.options.image.res-high-fidelity	Hoge getrouwheid
+docx.options.image.res-hd	HD (330 ppi)
+docx.options.image.res-print	Afdrukken (220 ppi)
+docx.options.image.res-web	Web (150 ppi)
+docx.options.image.res-email	E-mail (96 ppi)
+docx.options.autorecover	Automatisch herstellen en opslaanopties…
+docx.options.autorecover.interval	Informatie voor automatisch herstellen opslaan elke
+docx.options.save-frequency.default	Standaardinterval (app-instellingen gebruiken)
+docx.options.save-frequency.5min	Elke 5 minuten
+docx.options.save-frequency.10min	Elke 10 minuten
+docx.options.save-frequency.15min	Elke 15 minuten
+docx.options.save-frequency.20min	Elke 20 minuten
+docx.options.save-frequency.30min	Elke 30 minuten
+docx.options.save-frequency.off	Automatisch herstellen voor dit document uitschakelen
+docx.options.autorecover.disable-doc	Automatisch herstellen alleen voor dit document uitschakelen
+docx.options.font-embedding	Lettertypen in het bestand insluiten…
+docx.options.font.embed	Lettertypen in het bestand insluiten
+docx.options.font.save-subset	Alleen de in het document gebruikte tekens insluiten (beste voor een kleiner bestand)
+docx.options.font.embed-system	Gangbare systeemlettertypen niet insluiten
+docx.options.compatibility	Compatibiliteitsopties…
+docx.options.compat.mode	Dit document weergeven alsof het is gemaakt in
+docx.options.compat.mode-word2013	Microsoft Word 2013-2021 / 365 (modus 15)
+docx.options.compat.mode-word2010	Microsoft Word 2010 (modus 14)
+docx.options.compat.mode-word2007	Microsoft Word 2007 (modus 12)
+docx.options.compat.mode-word2003	Microsoft Word 2003 (modus 11)
+docx.options.compat.use-fe-layout	Aziatische regels voor regelafbreking gebruiken
+docx.options.compat.shift-return	Tekenspatiëring niet uitvullen op een regel die eindigt met SHIFT+ENTER
+docx.drop-cap	Initiaal
+docx.drop-cap.none	Geen
+docx.drop-cap.drop	In de tekst
+docx.drop-cap.margin	In de marge
+docx.drop-cap.lines	Regels om in te springen
+docx.drop-cap.lines.2	2 regels
+docx.drop-cap.lines.3	3 regels
+docx.drop-cap.lines.4	4 regels
+docx.drop-cap.lines.5	5 regels
+docx.drop-cap.distance	Afstand tot tekst
+docx.drop-cap.distance.0	0 pt
+docx.drop-cap.distance.3	3 pt
+docx.drop-cap.distance.6	6 pt
+docx.drop-cap.distance.12	12 pt
+docx.shape.align-text	Tekst uitlijnen
+docx.shape.align-text.top	Boven
+docx.shape.align-text.middle	Midden
+docx.shape.align-text.bottom	Onder
+docx.design.effects	Effecten
+docx.design.effects.applied	Themaeffecten gewijzigd naar "{name}"
+docx.design.effects.office	Office (standaard)
+docx.design.effects.office_2007_2010	Office 2007 - 2010
+docx.design.effects.metro	Metro
+docx.design.effects.aspect	Aspect
+docx.design.effects.apex	Apex
+docx.design.effects.slate	Leisteen
+docx.design.effects.median	Mediaan
+docx.design.effects.glossy	Glanzend
+docx.design.effects.bubbles	Bellen
+docx.design.effects.shadow	Schaduw
+docx.merge.check-errors	Controleren op fouten
+docx.merge-panel.check-errors	Controleren op fouten
+docx.merge-panel.error-check.no-recipients	Geen ontvangerslijst geladen.
+docx.merge-panel.error-check.no-fields	Geen samenvoegvelden gevonden in het document.
+docx.merge-panel.error-check.missing-fields	Velden niet gevonden in de ontvangerslijst: {fields}
+docx.merge-panel.error-check.empty-records	{count} lege records gevonden.
+docx.merge-panel.error-check.passed	Geen fouten bij samenvoegen gevonden ({count} records, {field_count} velden).
+docx.picture.artistic-effects	Artistieke effecten
+docx.picture.artistic-effects.applied	Artistiek effect toegepast.
+docx.picture.artistic-effects.none	Geen
+docx.picture.artistic-effects.marker	Markeerstift
+docx.picture.artistic-effects.pencil-grayscale	Potlood in grijstinten
+docx.picture.artistic-effects.chalk-sketch	Krijttekening
+docx.picture.artistic-effects.blur	Vervagen
+docx.picture.artistic-effects.glass	Glas
+docx.picture.artistic-effects.paint-strokes	Penseelstreken
+docx.picture.artistic-effects.cutout	Uitsnijden
+docx.picture.artistic-effects.mosaic-bubbles	Mozaïek-bellen
+docx.picture.artistic-effects.glow-edges	Gloeiende randen
+docx.picture.styles	Afbeeldingsstijlen
+docx.picture.styles.applied	Afbeeldingsstijl toegepast.
+docx.picture.styles.simple-white	Eenvoudige lijst, wit
+docx.picture.styles.simple-black	Eenvoudige lijst, zwart
+docx.picture.styles.thick-black	Dikke lijst, zwart
+docx.picture.styles.round-rect	Afgeronde rechthoek
+docx.picture.styles.ellipse	Ovaal
+docx.picture.styles.soft-edge	Lijst met zachte randen
+docx.picture.styles.drop-shadow	Lijst met schaduw
+docx.picture.styles.reflection	Lijst met weerspiegeling
+docx.picture.effects	Afbeeldingseffecten
+docx.picture.effects.applied	Afbeeldingseffect toegepast.
+docx.picture.effects.shadow	Schaduw
+docx.picture.effects.shadow.none	Geen
+docx.picture.effects.shadow.outer	Buiten
+docx.picture.effects.shadow.inner	Binnen
+docx.picture.effects.reflection	Weerspiegeling
+docx.picture.effects.reflection.none	Geen
+docx.picture.effects.reflection.tight	Strakke weerspiegeling
+docx.picture.effects.reflection.half	Halve weerspiegeling
+docx.picture.effects.glow	Gloed
+docx.picture.effects.glow.none	Geen
+docx.picture.effects.glow.blue	Blauw
+docx.picture.effects.glow.orange	Oranje
+docx.picture.effects.glow.yellow	Geel
+docx.picture.effects.soft-edge	Zachte randen
+docx.picture.effects.soft-edge.none	Geen
+docx.picture.effects.soft-edge.1pt	1 pt
+docx.picture.effects.soft-edge.2_5pt	2,5 pt
+docx.picture.effects.soft-edge.5pt	5 pt
+docx.picture.effects.soft-edge.10pt	10 pt
+docx.picture.effects.soft-edge.25pt	25 pt
+docx.picture.effects.soft-edge.50pt	50 pt
+docx.picture.remove-background	Achtergrond verwijderen (transparante kleur)
+docx.picture.remove-background.applied	Transparante achtergrondkleur voor de afbeelding ingesteld.
+docx.picture.remove-background.reset	Transparante achtergrondkleur van de afbeelding teruggezet.
+docx.shape.edit-shape	Vorm bewerken
+docx.shape.edit-shape.applied	Vormgeometrie gewijzigd.
+docx.shape.edit-shape.change-shape	Vorm wijzigen
+docx.shape.edit-shape.rect	Rechthoek
+docx.shape.edit-shape.round-rect	Afgeronde rechthoek
+docx.shape.edit-shape.ellipse	Ovaal
+docx.shape.edit-shape.triangle	Gelijkbenige driehoek
+docx.shape.edit-shape.diamond	Ruit
+docx.shape.edit-shape.right-arrow	Pijl naar rechts
+docx.shape.edit-shape.heart	Hart
+docx.shape.edit-shape.star5	Ster met 5 punten
+docx.shape.edit-shape.callout	Afgeronde rechthoekige toelichting
+docx.shape.edit-shape.edit-points	Punten bewerken
+docx.shape.edit-shape.points-on	Bewerken van vormpunten gestart.
+docx.shape.edit-shape.points-off	Bewerken van vormpunten beëindigd.
+docx.shape.wordart-styles	WordArt-stijlen
+docx.shape.wordart-styles.applied	WordArt-stijl toegepast.
+docx.shape.wordart-styles.style1	Opvulling: zwart, tekst 1
+docx.shape.wordart-styles.style2	Opvulling: blauw, accent 1, schaduw
+docx.shape.wordart-styles.style3	Opvulling: oranje, accent 2, omtrek
+docx.shape.wordart-styles.style4	Opvulling: paars, weerspiegeling
+docx.shape.wordart-styles.style5	Opvulling: goud, accent 4, vet
+docx.shape.text-effects	Teksteffecten
+docx.shape.text-effects.applied	Teksteffect toegepast.
+docx.shape.text-effects.fill	Tekstopvulling
+docx.shape.text-effects.fill.black	Zwart
+docx.shape.text-effects.fill.blue	Blauw
+docx.shape.text-effects.fill.orange	Oranje
+docx.shape.text-effects.fill.red	Rood
+docx.shape.text-effects.fill.green	Groen
+docx.shape.text-effects.fill.white	Wit
+docx.shape.text-effects.outline	Tekstomtrek
+docx.shape.text-effects.outline.none	Geen omtrek
+docx.shape.text-effects.outline.black	Zwart
+docx.shape.text-effects.outline.blue	Blauw
+docx.shape.text-effects.outline.orange	Oranje
+docx.shape.text-effects.shadow	Schaduw
+docx.shape.text-effects.shadow.none	Geen
+docx.shape.text-effects.shadow.outer	Buiten
+docx.shape.text-effects.shadow.inner	Binnen
+docx.shape.text-effects.reflection	Weerspiegeling
+docx.shape.text-effects.glow	Gloed
+docx.reference.insert-citation	Bron invoegen
+docx.reference.bibliography	Bronnenlijst
+docx.reference.bibliography.update	Bronnenlijst bijwerken
+docx.reference.citation.inserted	Bron "{tag}" ingevoegd.
+docx.reference.bibliography.inserted	Bronnenlijst ingevoegd ({count} items).
+docx.reference.bibliography.updated	Bronnenlijst bijgewerkt ({count} items).
+docx.reference.bibliography.heading	Bronnenlijst
+docx.reference.bibliography.no-citations	Geen bronnen in het huidige document.
+docx.reference.citation.default-tag	Bron
+docx.quick-parts	Snelonderdelen
+docx.quick-parts.panel	Deelvenster Snelonderdelen...
+docx.quick-parts.autotext	AutoTekst
+docx.quick-parts.prop	Documenteigenschap
+docx.quick-parts.prop.title	Titel
+docx.quick-parts.prop.author	Auteur
+docx.quick-parts.prop.subject	Onderwerp
+docx.quick-parts.prop.company	Bedrijf
+docx.quick-parts.prop.comments	Opmerkingen
+docx.quick-parts.prop.createdate	Datum van maken
+docx.quick-parts.prop.savedate	Opslagdatum
+docx.quick-parts.prop.page	Paginanummer
+docx.quick-parts.prop.numpages	Totaal aantal pagina's
+docx.quick-parts.prop.filename	Bestandsnaam
+docx.quick-parts.field	Veld...
+docx.quick-parts.organizer	Organizer voor bouwstenen...
+docx.quick-parts.author	Auteur
+docx.quick-parts.title	Titel
+docx.quick-parts.subject	Onderwerp
+docx.quick-parts.createdate	Datum van maken
+docx.quick-parts.filename	Bestandsnaam
+docx.quick-parts.numpages	Aantal pagina's
+docx.quick-parts.save-selection	Selectie opslaan in galerie Snelonderdelen...
+docx.quick-parts.building-blocks	Bouwstenen en AutoTekst
+docx.quick-parts.name	Naam
+docx.quick-parts.gallery	Galerie
+docx.quick-parts.category	Categorie
+docx.quick-parts.description	Beschrijving
+docx.quick-parts.content	Inhoud
+docx.quick-parts.scope	Opslaan in
+docx.quick-parts.options	Opties
+docx.quick-parts.save	Opslaan
+docx.quick-parts.cancel	Annuleren
+docx.quick-parts.insert	Invoegen
+docx.quick-parts.delete	Verwijderen
+docx.quick-parts.filter-placeholder	Bouwstenen zoeken...
+docx.quick-parts.no-blocks	Geen bouwstenen geregistreerd
+docx.math.panel	Deelvenster Vergelijking...
+docx.math.builtin	Ingebouwde vergelijkingen
+docx.math.builtin.quadratic	Kwadratische formule
+docx.math.builtin.binomial	Binomium van Newton
+docx.math.builtin.circle-area	Oppervlakte van cirkel
+docx.math.builtin.pythagorean	Stelling van Pythagoras
+docx.math.builtin.fourier	Fourierreeks
+docx.math.builtin.taylor	Taylorreeks
+docx.math.structures	Structuren
+docx.math.convert	Conversies
+docx.math.struct.fraction	Breuk
+docx.math.struct.script	Index
+docx.math.struct.radical	Wortel
+docx.math.struct.integral	Integraal
+docx.math.struct.large-op	Grote operator
+docx.math.struct.brackets	Haakje
+docx.math.struct.function	Functie
+docx.math.struct.accent	Accent
+docx.math.struct.limit	Limiet
+docx.math.struct.matrix	Matrix
+docx.math.convert.professional	Professioneel (2D)
+docx.math.convert.linear	Lineair (1D)
+docx.math.convert.display	Weergave
+docx.math.convert.inline	In de tekst
+docx.math.mode.unicodemath	UnicodeMath
+docx.math.mode.latex	LaTeX
+docx.math.mode.display	Weergave
+docx.math.insert	Vergelijking invoegen
+docx.math.error.empty	Voer een wiskundige uitdrukking in.
+docx.math.error.invalid	Ongeldige wiskundige uitdrukking.
+docx.math.title	Vergelijking
+docx.math.hint	Vergelijking invoeren (UnicodeMath of LaTeX)
+docx.math.format-label	Invoerformaat
+docx.math.layout-label	Indeling
+docx.quick-parts.doc-property	Documenteigenschappen
+docx.quick-parts.custom-field	Aangepaste veldcode
+docx.math.inline	In de tekst
+docx.math.display	Weergave
+docx.insert.icon	Pictogrammen…
+docx.insert.smartart	SmartArt
+docx.insert.wordart	WordArt
+docx.insert.wordart-styles	WordArt-stijlen
+docx.wordart.style1	Stijl 1
+docx.wordart.style2	Stijl 2
+docx.wordart.style3	Stijl 3
+docx.wordart.style4	Stijl 4
+docx.wordart.style5	Stijl 5
+docx.wordart.style6	Stijl 6
+_docx.smartart-step-1	Stap 1
+_docx.smartart-step-2	Stap 2
+_docx.smartart-step-3	Stap 3
+_docx.smartart-item-1	Item 1
+_docx.smartart-item-2	Item 2
+_docx.smartart-item-3	Item 3
+_docx.smartart-phase-1	Fase 1
+_docx.smartart-phase-2	Fase 2
+_docx.smartart-phase-3	Fase 3
+_docx.smartart-leader	Leidinggevende
+_docx.smartart-manager	Manager
+_docx.smartart-member	Lid
+_docx.smartart-elem-a	Element A
+_docx.smartart-elem-b	Element B
+_docx.smartart-quad-1	Kwadrant 1
+_docx.smartart-quad-2	Kwadrant 2
+_docx.smartart-quad-3	Kwadrant 3
+_docx.smartart-quad-4	Kwadrant 4
+_docx.smartart-top	Boven
+_docx.smartart-middle	Midden
+_docx.smartart-base	Onder
+docx.insert.icon-categories	Pictogrammen per categorie…
+docx.inspect-document	Document inspecteren…
+docx.inspect-panel.title	Documentinspecteur
+docx.inspect-panel.inspect-hint	Het document controleren op persoonlijke gegevens en verborgen inhoud, en deze verwijderen.
+docx.inspect-panel.document-properties	Documenteigenschappen en persoonlijke gegevens
+docx.inspect-panel.removed-properties	Documenteigenschappen en persoonlijke gegevens zijn verwijderd
+docx.inspect-panel.no-properties	Er zijn geen documenteigenschappen of persoonlijke gegevens gevonden
+docx.inspect-panel.comments	Opmerkingen
+docx.inspect-panel.removed-comments	Alle opmerkingen zijn verwijderd
+docx.inspect-panel.no-comments	Er zijn geen opmerkingen gevonden
+docx.inspect-panel.revisions	Revisies en bijgehouden wijzigingen
+docx.inspect-panel.removed-revisions	Alle revisies zijn geaccepteerd
+docx.inspect-panel.no-revisions	Er zijn geen revisies gevonden
+docx.inspect-panel.headers-footers	Koptekst en voettekst
+docx.inspect-panel.removed-headers-footers	Alle koptekst- en voettekstgegevens zijn verwijderd
+docx.inspect-panel.no-headers-footers	Er zijn geen koptekst of voettekst gevonden
+docx.inspect-panel.hidden-text	Verborgen tekst
+docx.inspect-panel.removed-hidden-text	Alle verborgen tekst is verwijderd
+docx.inspect-panel.no-hidden-text	Er is geen verborgen tekst gevonden
+docx.inspect.remove-all	Alles verwijderen
+docx.inspect-panel.reinspect	Opnieuw inspecteren
+docx.inspect-panel.reinspection-complete	Opnieuw inspecteren voltooid
+docx.compat.title	Compatibiliteitscontrole
+docx.compat.summary-hint	Controleer op functies die in eerdere versies van Word verloren kunnen gaan of beperkt worden
+docx.compat.recheck	Opnieuw controleren
+docx.compat.no-issues	Geen compatibiliteitsproblemen gevonden
+docx.compat.clean-desc	Dit document is volledig compatibel met eerdere versies van Word.
+docx.compat.significant-loss	Aanzienlijk verlies van functionaliteit
+docx.compat.minor-loss	Kleine afname van getrouwheid
+docx.compat.jump	Ga naar
+docx.compat.math-title	Vergelijkingen (OMML)
+docx.compat.math-desc	Vergelijkingen worden in Word-versies vóór Office 2007 omgezet naar afbeeldingen en zijn daarin niet meer te bewerken.
+docx.compat.smartart-title	SmartArt-graphics
+docx.compat.smartart-desc	SmartArt-graphics worden omgezet in één tekenobject en zijn niet meer te bewerken.
+docx.compat.content-control-title	Inhoudsbesturingselementen
+docx.compat.content-control-desc	Inhoudsbesturingselementen worden omgezet in gewone tekst; hun eigenschappen en beveiliging gaan verloren.
+docx.compat.text-effects-title	Geavanceerde lettereffecten en OpenType-functies
+docx.compat.text-effects-desc	OpenType-functies en lettereffecten worden in eerdere versies niet ondersteund en als gewone tekst weergegeven.
+docx.compat.shape-effects-title	Geavanceerde vormeffecten
+docx.compat.shape-effects-desc	Weerspiegeling, zachte randen en 3D-effecten van vormen worden in eerdere versies vereenvoudigd of verwijderd.
+_docx.title-value	Titel: {value}
+_docx.author-value	Auteur: {value}
+_docx.subject-value	Onderwerp: {value}
+_docx.keywords-value	Trefwoorden: {value}
+_docx.comments-value	Opmerkingen: {value}
+_docx.category-value	Categorie: {value}
+_docx.manager-value	Beheerder: {value}
+_docx.company-value	Bedrijf: {value}
+_docx.last-modified-by-value	Laatst gewijzigd door: {value}
+_docx.custom-properties-count	Aangepaste eigenschappen ({count})
+_docx.found-details	Gevonden: {details}
+_docx.count-comments-found	{count} opmerkingen gevonden
+_docx.count-revisions-found	{count} bijgehouden wijzigingen gevonden
+_docx.count-headers-footers-found	{count} koptekst- en voettekstonderdelen gevonden
+_docx.count-hidden-text-found	{count} reeksen verborgen tekst gevonden
+_docx.items	items
+_docx.para-item	Alinea {para}
+docx.print-settings	Afdrukinstellingen…
+docx.print-panel.title	Afdrukinstellingen
+docx.print-panel.section.range	Afdrukbereik
+docx.print-panel.range.all	Alle pagina's afdrukken
+docx.print-panel.range.current	Huidige pagina afdrukken
+docx.print-panel.range.selection	Selectie afdrukken
+docx.print-panel.range.custom	Aangepast bereik
+docx.print-panel.custom-placeholder	bijv. 1-3, 5, s2, p1s2-p3s2
+docx.print-panel.custom-hint	Paginanummers en/of sectienummers invoeren (bijv. 1-3, 5, s2, p1s2-p3s2)
+docx.print-panel.section.subset	Paginaselectie
+docx.print-panel.subset.all	Alle pagina's in het bereik
+docx.print-panel.subset.odd	Alleen oneven pagina's afdrukken
+docx.print-panel.subset.even	Alleen even pagina's afdrukken
+docx.print-panel.section.copies-duplex	Exemplaren en dubbelzijdig afdrukken
+docx.print-panel.copies	Exemplaren
+docx.print-panel.collate	Sorteren (1,2,3  1,2,3)
+docx.print-panel.duplex.one-sided	Eenzijdig afdrukken
+docx.print-panel.duplex.both-long	Dubbelzijdig afdrukken (lange zijde)
+docx.print-panel.duplex.both-short	Dubbelzijdig afdrukken (korte zijde)
+docx.print-panel.duplex.manual	Handmatig dubbelzijdig afdrukken
+docx.print-panel.section.nup	Pagina's per vel
+docx.print-panel.nup.1	1 pagina per vel
+docx.print-panel.nup.2	2 pagina's per vel
+docx.print-panel.nup.4	4 pagina's per vel
+docx.print-panel.nup.6	6 pagina's per vel
+docx.print-panel.nup.8	8 pagina's per vel
+docx.print-panel.nup.16	16 pagina's per vel
+docx.print-panel.page-border	Paginaranden afdrukken
+docx.print-panel.section.options	Afdrukopties
+docx.print-panel.summary	{pages} van {total} pagina's ({copies} exemplaren)
+docx.print-panel.print	Afdrukken
+docx.print-panel.no-pages-selected	Geen pagina's geselecteerd om af te drukken.
+docx.print-panel.invalid-range-token	Ongeldige paginaspecificatie: '{token}'
+docx.print-panel.section-not-found	Opgegeven sectie niet gevonden: '{section}'
+docx.print-panel.page-in-section-not-found	Pagina {page} niet gevonden in sectie {section}
+docx.print-panel.page-out-of-range	Opgegeven pagina {page} valt buiten het bereik (in totaal {total} pagina's)
+docx.reference.source-manager	Bronnenbeheer…
+docx.source-manager.title	Bronnenbeheer
+docx.source-manager.master-list	Hoofdlijst
+docx.source-manager.current-list	Huidige lijst
+docx.source-manager.copy-to-current	Naar document kopiëren
+docx.source-manager.copy-to-master	Naar hoofdlijst kopiëren
+docx.source-manager.new	Nieuw…
+docx.source-manager.edit	Bewerken…
+docx.source-manager.delete	Verwijderen
+docx.source-manager.insert-citation	Bron invoegen
+docx.source-manager.preview-title	Voorbeeld
+docx.source-manager.citation-preview	Citaat
+docx.source-manager.bib-preview	Bronnenlijst
+docx.source-manager.form.new-title	Bron maken
+docx.source-manager.form.edit-title	Bron bewerken
+docx.source-manager.form.tag	Tagnaam
+docx.source-manager.form.type	Brontype
+docx.source-manager.form.author	Auteur
+docx.source-manager.form.title	Titel
+docx.source-manager.form.year	Jaar
+docx.source-manager.form.publisher	Uitgever
+docx.source-manager.form.city	Plaats
+docx.source-manager.form.url	URL
+docx.source-manager.form.save	Opslaan
+docx.source-manager.filter-placeholder	Zoeken (tag, auteur, titel)…
+docx.reference.source.type.book	Boek
+docx.reference.source.type.book-section	Boekdeel
+docx.reference.source.type.journal-article	Tijdschriftartikel
+docx.reference.source.type.report	Rapport
+docx.reference.source.type.website	Website
+docx.reference.source.type.proceedings	Congresverslag
+docx.reference.source.type.misc	Overig
+docx.review.spelling-grammar	Spelling en grammatica…
+docx.review.thesaurus	Synoniemenlijst…
+docx.thesaurus.title	Synoniemenlijst
+docx.thesaurus.search-placeholder	Voer een woord in om te zoeken…
+docx.thesaurus.search-btn	Zoeken
+docx.thesaurus.insert	Invoegen
+docx.thesaurus.insert-tooltip	De geselecteerde tekst vervangen door dit synoniem
+docx.thesaurus.copy-tooltip	Naar het klembord kopiëren
+docx.thesaurus.lookup-tooltip	Synoniemen voor dit woord opzoeken
+docx.thesaurus.no-results	Geen synoniemen gevonden voor "{word}".
+docx.thesaurus.hint	Probeer het met een ander woord of de stamvorm.
+docx.thesaurus.empty-prompt	Selecteer een woord in het document of typ hierboven een woord om te zoeken.
+docx.thesaurus.no-selection-error	Er is geen tekst of woord geselecteerd om te vervangen.
+docx.thesaurus.replaced-msg	Vervangen door "{word}".
+docx.thesaurus.copied-msg	"{word}" naar het klembord gekopieerd.
+docx.view.immersive-reader	Insluitende lezer
+docx.immersive.title	Insluitende lezer
+docx.immersive.close	✕ Immersive Reader sluiten
+docx.immersive.column-width	Kolombreedte
+docx.immersive.width.very-narrow	Zeer smal
+docx.immersive.width.narrow	Smal
+docx.immersive.width.moderate	Gemiddeld
+docx.immersive.width.wide	Breed
+docx.immersive.page-color	Paginakleur
+docx.immersive.color.none	Geen
+docx.immersive.color.sepia	Sepia
+docx.immersive.color.inverse	Omgekeerd
+docx.immersive.color.soft-yellow	Zacht geel
+docx.immersive.color.soft-blue	Zacht blauw
+docx.immersive.text-spacing	Tekstafstand
+docx.immersive.syllables	Lettergrepen
+docx.immersive.syllables-active	Lettergrepen actief
+docx.immersive.line-focus	Regelfocus
+docx.immersive.focus.off	Geen
+docx.immersive.focus.one-line	1 regel
+docx.immersive.focus.three-lines	3 regels
+docx.immersive.focus.five-lines	5 regels
+docx.immersive.focus.up	Vorige regel
+docx.immersive.focus.down	Volgende regel
+docx.view.mini-toolbar	Minibalk
+docx.mini.grow-font	Lettergrootte vergroten
+docx.mini.shrink-font	Lettergrootte verkleinen
+docx.mini.bold	Vet
+docx.mini.italic	Cursief
+docx.mini.underline	Onderstrepen
+docx.mini.strikethrough	Doorhalen
+docx.mini.highlight	Tekstmarkeringskleur
+docx.mini.font-color	Lettertypekleur
+docx.mini.bullet	Opsommingstekens
+docx.mini.numbered	Nummering
+docx.mini.format-painter	Opmaak kopiëren
+docx.view.screentips	Infovensters
+docx.view.screentips.show-descriptions	Functiebeschrijvingen in infovensters tonen
+docx.view.screentips.dont-show-descriptions	Functiebeschrijvingen in infovensters niet tonen
+docx.view.screentips.dont-show	Infovensters niet tonen
+docx.tip.desc.bold	Maak uw tekst vet.
+docx.tip.desc.italic	Zet uw tekst cursief.
+docx.tip.desc.underline	Onderstreep uw tekst.
+docx.tip.desc.strikethrough	Streep iets door door er een lijn doorheen te trekken.
+docx.tip.desc.highlight	Laat uw tekst opvallen door hem met een heldere kleur te markeren.
+docx.tip.desc.font-color	Wijzig de kleur van uw tekst.
+docx.edit.drag-select	Slepen en selectieopties
+docx.edit.drag-drop	Tekst bewerken door slepen en neerzetten toestaan
+docx.edit.select-word	Bij het selecteren automatisch het hele woord selecteren
+docx.file.repair	Beschadigd document openen en herstellen…
+docx.repair.title	Document herstellen
+docx.repair.desc	Herstelt automatisch de XML-syntaxis, ontbrekende onderdelen en de documentstructuur van beschadigde Word-documenten (.docx).
+docx.repair.file-label	Te herstellen document
+docx.repair.browse-btn	Bladeren…
+docx.repair.prompt-file	Beschadigd Word-document selecteren
+docx.repair.mode-label	Herstelmodus
+docx.repair.mode-repair	Openen en herstellen (standaard)
+docx.repair.mode-repair-desc	Herstelt een onbalans in XML-tags en reconstrueert ontbrekende onderdelen met behoud van de opmaak.
+docx.repair.mode-recover-text	Tekst uit elk bestand herstellen
+docx.repair.mode-recover-text-desc	Haalt alle beschikbare tekstfragmenten en alinea's uit een beschadigd bestand en herstelt ze.
+docx.repair.execute-btn	Herstellen en openen
+docx.repair.success-msg	Document is hersteld en succesvol geopend.
+docx.repair.error-no-file	Geef een bestand op om te herstellen.
+docx.repair.error-not-found	Het opgegeven bestand is niet gevonden.
+docx.repair.error-read	Bestand kon niet worden gelezen
+docx.repair.error-failed	Herstellen mislukt
+docx.repair.close-btn	Sluiten
+docx.repair.show-report-btn	Herstelrapport tonen
+docx.repair.banner-default	Het beschadigde document is hersteld en geopend.
+docx.repair.banner-tag	Hersteld
+docx.repair.banner-advice	Controleer de inhoud en sla op onder een nieuwe bestandsnaam.
+docx.repair.banner-close	Verbergen
+docx.template.attach	Sjablonen en invoegtoepassingen…
+docx.template.title	Sjablonen en invoegtoepassingen
+docx.template.desc	Koppel een documentsjabloon om de stijlen automatisch bij te werken.
+docx.template.current_status	Huidige sjabloon
+docx.template.attached_file	Gekoppeld
+docx.template.normal_template	Normale sjabloon (standaard)
+docx.template.path_label	Pad naar sjabloon (.dotx, .dotm, .docx)
+docx.template.path_placeholder	Bestandspad invoeren
+docx.template.apply	Koppelen
+docx.template.detach	Loskoppelen
+docx.template.link_styles	Documentstijlen automatisch bijwerken
+docx.template.link_styles_desc	Stijlen bij het openen bijwerken vanuit de sjabloon (w:linkStyles)
+docx.template.update_now	Stijlen nu bijwerken
+docx.template.update_now_desc	Onmiddellijk de nieuwste stijlen importeren uit het opgegeven sjabloonbestand
+docx.template.attached	Sjabloon is succesvol gekoppeld
+docx.template.detached	Sjabloon is succesvol losgekoppeld
+docx.template.updated	Stijlen zijn succesvol bijgewerkt
+docx.template.no_path	Geef een pad naar een sjabloonbestand op.
+docx.template.close	Sluiten
+docx.list.define-style	Nieuwe lijststijl definiëren…
+docx.list.define-style.title	Nieuwe lijststijl definiëren
+docx.list.define-style.name	Naam
+docx.list.define-style.name-placeholder	Naam van lijststijl
+docx.list.define-style.level	Te wijzigen niveau
+docx.list.define-style.format	Getalnotatie voor dit niveau
+docx.list.define-style.prefix	Voorvoegsel
+docx.list.define-style.suffix-text	Achtervoegsel
+docx.list.define-style.start-at	Beginnen bij
+docx.list.define-style.align	Uitlijning
+docx.list.define-style.follow-number	Nummer gevolgd door
+docx.list.define-style.indent-left	Linker inspringing
+docx.list.define-style.indent-hanging	Hangende inspringing
+docx.list.define-style.add	Toevoegen
+docx.list.define-style.cancel	Annuleren
+docx.list.styles	Lijststijlen
+docx.list.styles.empty	(Geen lijststijlen)
+docx.align.left	Links
+docx.align.center	Gecentreerd
+docx.align.right	Rechts
+docx.file.convert	Compatibiliteitsmodus converteren
+docx.file.convert.done	Document omgezet naar het nieuwste formaat (Word 2013-2024)
+docx.infobar.compat.title	[Compatibiliteitsmodus]
+docx.infobar.compat.message	Dit document is in compatibiliteitsmodus. Converteer naar de huidige indeling om alle nieuwe functies te gebruiken.
+docx.infobar.compat.convert	Converteren naar nieuwste indeling
+docx.compat.current-mode	Huidige documentindeling
+docx.design.themes	Thema's
+docx.design.themes.office	Office
+docx.design.themes.office_2013_2022	Office 2013-2022
+docx.design.themes.office_2007_2010	Office 2007-2010
+docx.design.themes.facet	Facet
+docx.design.themes.gallery	Galerie
+docx.design.themes.integral	Integraal
+docx.design.themes.ion	Ion
+docx.design.themes.organic	Organisch
+docx.design.themes.retrospect	Terugblik
+docx.design.themes.slice	Segment
+docx.design.themes.customize	Themakleuren en -lettertypen bewerken…
+docx.design.themes.applied	Thema "{name}" toegepast
+docx.design.theme-colors	Kleuren
+docx.design.theme-colors.office	Office
+docx.design.theme-colors.office_2013_2022	Office 2013-2022
+docx.design.theme-colors.office_2007_2010	Office 2007-2010
+docx.design.theme-colors.grayscale	Grijstinten
+docx.design.theme-colors.blue_warm	Warm blauw
+docx.design.theme-colors.blue	Blauw
+docx.design.theme-colors.blue_green	Blauwgroen
+docx.design.theme-colors.green	Groen
+docx.design.theme-colors.orange	Oranje
+docx.design.theme-colors.red_orange	Rood-oranje
+docx.design.theme-colors.violet	Violet
+docx.design.theme-colors.aspect	Aspect
+docx.design.theme-colors.median	Mediaan
+docx.design.theme-colors.customize	Kleuren aanpassen…
+docx.design.theme-colors.applied	Themakleuren "{name}" toegepast
+docx.design.theme-colors.custom-applied	Aangepaste themakleuren en -lettertypen toegepast
+docx.picture.edit-wrap-points	Teruglooppunten bewerken
+docx.picture.wrap-points.rect	Rechthoek
+docx.picture.wrap-points.diamond	Ruit
+docx.picture.wrap-points.octagon	Achthoek
+docx.picture.wrap-points.inset	Inspringing
+docx.picture.wrap-points.reset	Teruglooppunten herstellen
+docx.picture.wrap-points.add-vertex	Hoekpunt toevoegen
+docx.master-doc	Hoofddocument
+docx.master-doc.panel	Hoofddocument en subdocumenten…
+docx.master-doc.title	Hoofddocument en subdocumenten
+docx.master-doc.target-label	Bestandspad van subdocument (.docx)
+docx.master-doc.insert	Subdocument invoegen
+docx.master-doc.create-from-heading	Subdocument maken uit kop
+docx.master-doc.toggle-expand	Subdocumenten uitvouwen / samenvouwen
+docx.master-doc.lock	Subdocument vergrendelen
+docx.master-doc.unlink	Koppeling van subdocument opheffen (samenvoegen in hoofddocument)
+docx.master-doc.merge	Aangrenzende subdocumenten samenvoegen
+docx.master-doc.split	Subdocument splitsen
+docx.master-doc.empty	(Geen subdocumenten)
+docx.master-doc.collapsed-tag	[Samengevouwen]
+docx.ink	Tekenen (inkt)
+docx.ink.panel	Inktaantekeningen en tekenhulpmiddelen…
+docx.ink.title	Tekenen (inkt)
+docx.ink.tools	Tekenhulpmiddelen
+docx.ink.pen	Pen
+docx.ink.pencil	Potlood
+docx.ink.highlighter	Markeerstift
+docx.ink.eraser	Gum
+docx.ink.lasso	Lasso-selectie
+docx.ink.draw-with-mouse	Tekenen met aanraking / muis
+docx.ink.ink-to-shape	Inkt omzetten naar vorm (automatisch)
+docx.ink.convert-now	Geselecteerde inkt nu omzetten naar vorm
+docx.ink.ink-editor	Inktbewerker (gebaren)
+docx.ink.thickness	Dikte
+docx.ink.color	Pen kleur
+docx.ink.effects	Inkteffecten
+docx.ink.effect.none	Effen
+docx.ink.effect.rainbow	Regenboog
+docx.ink.effect.galaxy	Galaxy
+docx.ink.effect.lava	Lava
+docx.ink.effect.ocean	Oceaan
+docx.ink.effect.rosegold	Rosé goud
+docx.ink.effect.gold	Goud
+docx.ink.effect.silver	Zilver
+docx.ink.effect.bronze	Brons
+docx.ink.actions	Acties voor geselecteerde inkt
+docx.ink.select-all	Alle inkt selecteren
+docx.ink.erase-selected	Geselecteerde inkt wissen
+docx.ink.erase-all	Alle inkt wissen
+docx.ink.status.drawn	Inktstreek toegevoegd
+docx.ink.status.converted-shape	Inkt omgezet naar vorm
+docx.ink.status.erased	Inkt gewist
+docx.ink.status.selected-count	{count} inktstreek(en) geselecteerd
+docx.ink.status.gesture-delete	Gebaar: tekst verwijderd door doorhalen
+docx.ink.status.gesture-select	Gebaar: tekst geselecteerd met cirkel
+docx.ink.status.gesture-highlight	Gebaar: tekst gemarkeerd
+docx.ink.status.gesture-space	Gebaar: spatie ingevoegd
+docx.file.convert-format	Documentindeling converteren en exporteren…
+docx.convert.title	Documentindeling converteren
+docx.convert.desc	Exporteren naar Word 97-2003 (.doc), RTF, platte tekst, HTML of OpenDocument (.odt), of importeren uit deze indelingen en PDF.
+docx.convert.format.doc	Word 97-2003-document (.doc)
+docx.convert.format.rtf	Rich Text-indeling (.rtf)
+docx.convert.format.txt	Platte tekst (.txt)
+docx.convert.format.html	Webpagina (.html)
+docx.convert.format.odt	OpenDocument-tekst (.odt)
+docx.convert.format.md	Markdown-document (.md)
+docx.convert.export-title	Exporteren naar andere indeling
+docx.convert.export-path	Pad van uitvoerbestand
+docx.convert.export-btn	Exporteren
+docx.convert.import-title	Importeren en converteren uit extern formaat of PDF
+docx.convert.import-desc	Pad van bronbestand (.doc / .rtf / .txt / .html / .odt / .pdf)
+docx.convert.import-btn	Converteren en openen
+docx.convert.exported	Document geëxporteerd
+docx.convert.imported	Document geïmporteerd en geconverteerd
+docx.convert.error-no-path	Voer een bestandspad in.
+docx.convert.close	Sluiten
+docx.screen-reader	Navigatie voor schermlezer…
+docx.screen-reader.title	Navigatie voor schermlezer
+docx.screen-reader.current	Huidige aankondiging van invoegpunt
+docx.screen-reader.prev	Vorig oriëntatiepunt
+docx.screen-reader.next	Volgend oriëntatiepunt
+docx.screen-reader.filter.all	Alle
+docx.screen-reader.filter.headings	Koppen
+docx.screen-reader.filter.tables	Tabellen
+docx.screen-reader.filter.graphics	Afbeeldingen
+docx.screen-reader.filter.links	Koppelingen
+docx.screen-reader.filter.lists	Lijsten
+docx.screen-reader.filter.comments	Opmerkingen
+docx.screen-reader.filter.footnotes	Voetnoten
+docx.screen-reader.filter.fields	Velden
+docx.read-aloud	Voorlezen…
+docx.read-aloud.title	Voorlezen
+docx.read-aloud.speaking	Momenteel voorgelezen alinea
+docx.read-aloud.prev	Vorige
+docx.read-aloud.next	Volgende
+docx.read-aloud.play	Afspelen
+docx.read-aloud.pause	Pauzeren
+docx.read-aloud.speed	Leessnelheid
+docx.read-aloud.voice	Stemkeuze
+docx.read-aloud.voice.default	Standaardstem van het systeem
+docx.read-aloud.voice.kyoko	Kyoko (Japans, vrouwelijk)
+docx.read-aloud.voice.otoya	Otoya (Japans, mannelijk)
+docx.read-aloud.voice.samantha	Samantha (Engels, vrouwelijk)
+docx.read-aloud.voice.alex	Alex (Engels, mannelijk)
+docx.quick-parts.gallery.quick-parts	Snelonderdelen
+docx.quick-parts.gallery.auto-text	AutoTekst
+docx.quick-parts.gallery.custom	Aangepast
+docx.quick-parts.option.content-only	Alleen inhoud invoegen
+docx.quick-parts.option.paragraph	Inhoud in eigen alinea invoegen
+docx.quick-parts.option.page	Inhoud op eigen pagina invoegen
+docx.quick-parts.scope.global	Alle documenten
+docx.quick-parts.scope.document	Dit document
+docx.quick-parts.default-category	Algemeen
+docx.quick-parts.default-name	Nieuw bouwsteen
+docx.quick-parts.name-required	Voer een naam in.
+docx.quick-parts.registered	Bouwsteen "{name}" is opgeslagen.
+docx.quick-parts.inserted	Bouwsteen "{name}" is ingevoegd.
+docx.quick-parts.deleted	Bouwsteen "{name}" is verwijderd.
+docx.quick-parts.save-title	Nieuw bouwsteen maken
+docx.quick-parts.field.page	PAGE (paginanummer)
+docx.quick-parts.field.numpages	NUMPAGES (totaal aantal pagina's)
+docx.quick-parts.field.filename	FILENAME (bestandsnaam)
+docx.quick-parts.field.autotext	AUTOTEXT (AutoTekst)
+docx.quick-parts.field.date	DATE (vandaag)
+docx.quick-parts.field.time	TIME (huidige tijd)
+docx.source-manager.added-current	"{tag}" is aan het huidige document toegevoegd.
+docx.source-manager.saved-master	"{tag}" is opgeslagen in de hoofdlijst.
+docx.source-manager.deleted-master	"{tag}" is uit de hoofdlijst verwijderd.
+docx.source-manager.deleted-current	"{tag}" is uit het huidige document verwijderd.
+docx.source-manager.tag-placeholder	Tag (bijv. Jansen2024)
+docx.source-manager.author-placeholder	Auteur (bijv. Jan Jansen)
+docx.source-manager.title-placeholder	Titel
+docx.source-manager.year-placeholder	Jaar (bijv. 2024)
+docx.source-manager.publisher-placeholder	Uitgever
+docx.source-manager.city-placeholder	Plaats (bijv. Amsterdam)
+docx.source-manager.tag-required	Voer een tagnaam in.
+docx.source-manager.saved-master2	"{tag}" is opgeslagen in de hoofdlijst.
+docx.source-manager.saved-current	"{tag}" is opgeslagen in het huidige document.
+docx.source-manager.citation-inserted	Bron "{tag}" is ingevoegd.
+docx.list-style.default-name	Aangepaste lijst
+docx.print-panel.range.no-selection	geen selectie
+docx.print-panel.pages-of-total	van {total} pagina's
+docx.template.parse-error	Ontledingsfout: {error}
+docx.template.no-word-data	De sjabloon bevat geen Word-documentgegevens.
+docx.template.no-document	Er is geen document geopend.
+docx.template.updated-count	{title} ({n})
+docx.view.view-mode	Weergavemodus
+docx.color-panel.text-color	Lettertypekleur
+
+docx.ruler.horizontal	Horizontale liniaal
+docx.compress.target	Doel
+docx.compress.entire-file	Volledig bestand
+docx.compress.selected-picture	Geselecteerde afbeelding
+docx.paragraph-panel.line-type	Type regelafstand
+docx.tab-panel.registered-stops	Geregistreerde tabs
+docx.tab-panel.no-stops	Voer een positie in en kies Instellen om een tabstop toe te voegen
+color.editor.palette	Palet
+color.editor.current	Huidige kleur
+color.editor.previous	Vorige kleur
+color.editor.hue	Tint
+color.editor.saturation	Verzadiging
+color.editor.brightness	Helderheid
+color.editor.red	Rood
+color.editor.green	Groen
+color.editor.blue	Blauw
+
+docx.tab-panel.operation-help	"Instellen" slaat positie, uitlijning en opvulteken samen op en vervangt een tabstop op dezelfde positie. Selecteer een rij en kies "Wissen" om deze te verwijderen. "Toepassen" schrijft de lijst naar het document.
+merge.flow.title	Samengevoegde documenten maken
+merge.flow.recipients	Ontvangers
+merge.flow.compose	Opstellen
+merge.flow.preview	Voorbeeld
+merge.flow.output	Uitvoer
+merge.flow.start-title	Ontvangers voorbereiden
+merge.flow.start-help	Maak voor elke ontvanger in een lijst een gepersonaliseerd document.
+merge.flow.load	Ontvangersbestand laden…
+merge.flow.formats	Indelingen: XLSX, CSV, TSV, XLS, XLSM
+merge.flow.equation	Ontvangerslijst + dit document → gepersonaliseerde brieven
+merge.flow.edit-recipients	Ontvangers bewerken…
+merge.flow.count	{n} geselecteerd / {total} in totaal
+merge.flow.target-count	{n} ontvangers geselecteerd
+merge.flow.new-list	Ontvangerslijst maken…
+merge.flow.name	Naam
+merge.flow.company	Bedrijf
+merge.flow.address	Adres
+merge.flow.compose-title	Velden in het document invoegen
+merge.flow.compose-help	Klik in het document op een invoegpunt en kies daarna hieronder een veld.
+merge.flow.advanced	Adres, aanhef en voorwaarden
+merge.flow.condition	Voorwaardelijke tekst invoegen…
+merge.flow.preview-title	Resultaten controleren
+merge.flow.preview-help	Wissel tussen ontvangers om het gepersonaliseerde document te controleren.
+merge.flow.fields	Velden
+merge.flow.result	Resultaten
+merge.flow.output-title	Maken of afdrukken
+merge.flow.output-help	Kies een uitvoermethode en stel daarna de op te nemen ontvangers in.
+merge.flow.document	Document maken
+merge.flow.pdf	Opslaan als PDF
+merge.flow.print	Afdrukken
+merge.flow.back	Terug
+merge.flow.next-compose	Opstellen
+merge.flow.next-preview	Controleren
+merge.flow.next-output	Uitvoer
+merge.flow.settings	Uitvoerinstellingen
+merge.flow.recipient-help	Aangevinkte ontvangers worden opgenomen. Sleep het handvat met drie regels om de volgorde te wijzigen.
+merge.flow.filter	Ontvangers filteren…
+merge.flow.columns	Kolommen bewerken…
+merge.flow.confirm-recipients	OK
+merge.flow.import-title	Ontvangersbestand controleren
+merge.flow.import-help	Controleer het blad en de kopregel. De voorbeeldweergave toont de eerste vijf records.
+merge.flow.sheet	Te importeren blad
+merge.flow.header	Eerste rij als kolomnamen gebruiken
+merge.flow.import-confirm	Importeren
+merge.flow.columns-help	Kolommen toevoegen of verwijderen. Velden die al in het document zijn ingevoegd, blijven ongewijzigd.
+merge.flow.recipient-draft	Wijzigingen worden opgeslagen wanneer u de ontvangerslijst bevestigt.
+merge.flow.filter-help	Gebruik Kolom=Waarde voor een exacte overeenkomst of Kolom~Waarde voor een gedeeltelijke overeenkomst. Leeg laten om te wissen.
+merge.flow.condition-help	Voeg verschillende tekst in afhankelijk van een veldwaarde.
+merge.flow.condition-field	Te testen veld
+merge.flow.equals	Als de waarde gelijk is
+merge.flow.yes	Tekst bij overeenkomst
+merge.flow.no	Anders tekst
+merge.flow.kind-help	Kies een documenttype. Enveloppen en etiketten wijzigen ook de documentindeling.
+merge.flow.combine	Documentgroepering
+merge.flow.one-file	Samenvoegen in één bestand
+merge.flow.separate-file	Eén bestand per ontvanger maken
+merge.flow.output-location	Kies in het volgende dialoogvenster een opslaglocatie of printer.
+merge.flow.column-number	Kolom {n}
+merge.flow.data	Gegevens
+merge.flow.unsupported	Kies een ontvangersbestand in de indeling XLSX, CSV, TSV, XLS of XLSM.
+merge.flow.invalid-data	Kolomnamen moeten uniek en niet leeg zijn, en er moet minstens één ontvanger zijn.
+merge.flow.filter-simple-help	Kies een veld en een vergelijking en voer daarna een waarde in. Leeg laten om te wissen.
+merge.flow.contains	Bevat
+merge.flow.exact	Is gelijk aan
+merge.flow.filter-value	Te zoeken waarde
+merge.review.fields-list	In te voegen samenvoegvelden
+merge.review.row-number	Ontvanger {n}
+merge.review.no-issues	Geen problemen met samenvoegvelden gevonden.
+merge.review.issue-count	{n} items moeten worden gecontroleerd
+merge.review.empty-field	{name}: {field} is leeg
+merge.review.missing-field	Het veld "{field}" ontbreekt in de ontvangerslijst
+merge.review.more-issues	Er zijn nog meer lege velden. Controleer de ontvangerslijst.
+merge.review.continue-empty	Uitvoeren met lege velden
+merge.review.fix-missing	Selecteer een item om het document te controleren en het veld of de ontvangerslijst te corrigeren.
+merge.review.actual-output	Deze uitvoer: {n} ontvangers
+merge.review.more-recipients	en {n} meer
+merge.review.invalid-range	Voer een geldige start- en eindpositie in binnen de geselecteerde ontvangerslijst.
+merge.review.output-range	Uit te voeren ontvangers (posities in de doellijst)
+merge.review.current-recipient	Huidige ontvanger: {name}
+merge.review.all-view	Alles tonen
+merge.review.targets-view	Alleen doelen
+merge.review.filtered-out	Uitgefilterd
+merge.review.included	Opgenomen
+merge.review.excluded	Uitgesloten
+merge.review.target	Doel
+merge.review.edit-row	Deze ontvanger bewerken
+merge.review.delete-row	Deze ontvanger verwijderen
+merge.review.move-up	Ontvanger omhoog verplaatsen
+merge.review.move-down	Ontvanger omlaag verplaatsen
+merge.review.drag-row	Slepen om ontvangers te herordenen
+merge.review.recipient-help	Aangevinkte ontvangers worden uitgevoerd. Wis het filter om ontvangers terug te zetten die door de voorwaarden zijn uitgesloten.
+merge.review.recipients-title	Ontvangerslijst bewerken
+merge.review.clear-filter	Filter wissen
+merge.review.list-counts	Getoond {shown} · Doelen {target} · Totaal {total}
+merge.review.select-visible	Getoonde ontvangers opnemen
+merge.review.clear-visible	Getoonde doelen uitsluiten
+merge.review.header-row	Eerste rij van het importbereik als koppen gebruiken
+merge.review.import-advanced	Bereik en koppen wijzigen…
+merge.review.import-range-help	Rijen en kolommen verwijzen naar posities vanaf 1 in de bron. Pas het bereik toe om de voorbeeldweergave bij te werken.
+merge.review.start-row	Eerste rij
+merge.review.end-row	Laatste rij
+merge.review.start-column	Eerste kolom
+merge.review.end-column	Laatste kolom
+merge.review.apply-range	Bereik toepassen
+merge.review.rename-headers	Kopnamen bewerken
+merge.review.invalid-headers	Corrigeer lege of dubbele kopnamen.
+merge.review.invalid-import-range	Voer een geldig rij- en kolombereik in binnen het bestand.
+merge.review.save-list	Ontvangerslijst opslaan als XLSX…
+merge.review.copy-help	U bewerkt een geïmporteerde kopie. Het bronbestand blijft ongewijzigd.
+merge.review.resume-help	Sla de bewerkte ontvangers op als XLSX en laad dat bestand de volgende keer. Alle rijwaarden worden opgeslagen; filters en keuzes voor opname niet.
+merge.review.list-saved	Ontvangerslijst opgeslagen als XLSX.
+merge.review.kind-help	Kies een documenttype. Enveloppen en etiketten vervangen de huidige documenttekst.
+merge.review.replace-warning	Hiermee wordt de volledige huidige documenttekst verwijderd en vervangen door de envelop- of etiketindeling. Alleen het papierformaat wijzigen gebeurt niet. U kunt dit na toepassen ongedaan maken.
+merge.review.replace-ack	De huidige documenttekst vervangen
+merge.review.replace-action	Tekst vervangen en toepassen
+merge.review.resume-short	Ontvangers worden niet in het document opgeslagen. Sla op als XLSX en laad het bestand later om verder te gaan.
+merge.review.select-all-header	Alle getoonde ontvangers selecteren
+
+docx.list.define-style.text-example	Bijvoorbeeld voorvoegsel Hoofdstuk en achtervoegsel : geeft Hoofdstuk 1:, Hoofdstuk 2:, enzovoort.
+
+shape.effects.basic	Basis
+shape.effects.decoration	Opmaak
+shape.effects.gradient-angle	Hoek
+shape.effects.stop-position	Positie van verloopstop
+shape.effects.stop-color	Kleur van verloopstop
+shape.effects.shadow-color	Kleur
+shape.effects.shadow-transparency	Transparantie
+shape.effects.shadow-size	Grootte
+shape.effects.shadow-blur	Vervaging
+shape.effects.shadow-angle	Hoek
+shape.effects.shadow-distance	Afstand
+shape.effects.glow-color	Kleur
+shape.effects.glow-transparency	Transparantie
+shape.effects.glow-size	Grootte
+shape.effects.soft-size	Breedte
+shape.effects.reflection-transparency	Transparantie
+shape.effects.reflection-size	Grootte
+shape.effects.reflection-blur	Vervaging
+shape.effects.reflection-distance	Afstand
+shape.effects.remove-stop	Verloopstop verwijderen
+shape.effects.enable-0	Verloop inschakelen
+shape.effects.enable-1	Schaduw inschakelen
+shape.effects.enable-2	Gloed inschakelen
+shape.effects.enable-3	Zachte randen inschakelen
+shape.effects.enable-4	Weerspiegeling inschakelen
+
+docx.find.replace-next	Huidige treffer vervangen en volgende zoeken
+docx.quick-parts.tab.parts	Onderdelen
+docx.quick-parts.tab.properties	Eigenschappen
+docx.quick-parts.tab.fields	Velden
+docx.selection-pane.object-number	Object {number}
+docx.selection-pane.object-name	Object
+
+docx.fit-text.title	Tekst aanpassen
+docx.fit-text.width	Breedte
+docx.fit-text.characters	tekens
+docx.fit-text.no-selection	Er is geen selectie. Selecteer tekst en probeer het opnieuw.
+docx.align.distribute-line	Verdeeld (regel)
+docx.tate-chu-yoko.fit-line	In regel passen
+_docx.tab-leader-hyphen	Streepjes
+_docx.tab-leader-underscore	Onderstrepingstekens
+_docx.tab-leader-heavy	Dikke lijn
+_docx.tab-leader-middle-dot	Middelpunten
+_docx.tab-bar	Balk
+_docx.tab-num	Lijst
+docx.marks.page-break	Pagina-einde
+docx.marks.column-break	Kolomeinde
+docx.header-footer.close	Koptekst en voettekst sluiten
+docx.view.marks.optional-hyphens	Optionele koppeltekens
+docx.view.marks.anchors	Objectankers
+docx.page-setup.tab-other	Indeling
+docx.page-setup.columns	Kolommen
+docx.page-setup.columns-unit	kolommen
+docx.page-setup.grid-spec	Raster
+docx.page-setup.grid-default	Geen raster
+docx.page-setup.grid-lines	Alleen regelraster opgeven
+docx.page-setup.grid-lines-chars	Regel- en tekenraster opgeven
+docx.page-setup.grid-snap	Manuscriptpapier (uitlijnen op tekens)
+docx.page-setup.orientation	Afdrukstand
+docx.page-setup.paper-kind	Papierformaat
+docx.page-setup.paper-a5	A5 (148 x 210 mm)
+docx.page-setup.paper-b4	B4 (257 x 364 mm)
+docx.page-setup.paper-legal	Legal (8,5 x 14 in)
+docx.page-setup.paper-custom	Aangepast
+docx.page-setup.apply-to	Toepassen op
+docx.page-setup.apply-all	Heel document
+docx.page-setup.apply-section	Deze sectie
+docx.page-setup.bad-columns	Voer een geheel getal van 1 tot en met 12 in voor de kolommen.
+docx.page-setup.bad-char-pitch	Voer een tekenafstand groter dan 0 in.
+docx.page-setup.genko-style	Stijl van manuscriptpapier
+docx.page-setup.genko-none	Geen manuscriptpapier
+docx.page-setup.genko-grid	Manuscriptpapier met vakjes
+docx.page-setup.genko-underline	Manuscriptpapier met onderstrepingen
+docx.page-setup.genko-frame	Manuscriptpapier met buitenste kader
+docx.page-setup.genko-color	Lijnkleur
+docx.page-setup.genko-color-green	Groen
+docx.page-setup.genko-color-black	Zwart
+docx.page-setup.genko-color-red	Rood
+docx.page-setup.genko-color-blue	Blauw
+docx.page-setup.genko-color-gray	Grijs
+docx.font-panel.nothing-changed	Geen wijzigingen om toe te passen.
+docx.paragraph-panel.nothing-changed	Geen wijzigingen om toe te passen.
+docx.edit-blocked.protected	Het document is beveiligd (of als definitief, alleen-lezen gemarkeerd), dus deze wijziging kan niet worden doorgevoerd.
+docx.style-panel.east-asian-font	Oost-Aziatisch
+docx.style-panel.latin-font	Latijns
+docx.style-panel.theme-body-latin	+Hoofdtekst
+docx.style-panel.theme-heading-latin	+Koppen
+docx.style-panel.theme-body-east-asian	+Hoofdtekst Aziatisch
+docx.style-panel.theme-heading-east-asian	+Koppen Aziatisch
+docx.odt-unkept.headers	kop- en voetteksten
+docx.odt-unkept.notes	voetnoten en eindnoten
+docx.odt-unkept.comments	opmerkingen
+docx.odt-unkept.shapes	vormen en tekstvakken
+docx.odt-unkept.layout	pagina-instelling, inspringing en afstand van alinea's, nummering, tabelranden en -breedtes
+docx.odt-unkept.controls	formulier- en inhoudsbesturingselementen (selectievakjes, keuzelijsten, enz.; wat ze tonen blijft als tekst)
+docx.odt-unkept.table-styles	tabelstijlen (de opmaak van koprijen en banden; de tabellen behouden hun uiterlijk)

@@ -10,7 +10,7 @@ use crate::chrome::{
     collapsible_section::SectionState,
     gradient_slider::{self, GradientSliderState},
 };
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::i18n::text;
 use gpui_kit::{
     component::{
@@ -25,6 +25,26 @@ use std::{collections::BTreeMap, rc::Rc};
 
 /// How many sections there are: 0 gradient, 1 shadow, 2 glow, 3 soft edge, 4 reflection, 5 text outline, 6 text shadow, 7 text glow.
 pub const SECTIONS: usize = 8;
+
+/// The setting that records which sections are expanded (the same for the three screens): the names of the expanded sections, separated by
+/// commas (an empty value: none). Not set: all of them are expanded.
+pub const EXPANDED_SETTING: &str = "view.shape-format.expanded-sections";
+/// The names of the sections in the setting, in the order of [`SECTIONS`].
+const SECTION_NAMES: [&str; SECTIONS] = ["gradient", "shadow", "glow", "soft-edge", "reflection", "text-outline", "text-shadow", "text-glow"];
+
+/// Which sections are expanded, as the setting says (all of them when it is not set).
+pub fn expanded_sections() -> [bool; SECTIONS] {
+    match ibis_office_base::settings::get(EXPANDED_SETTING) {
+        None => [true; SECTIONS],
+        Some(names) => std::array::from_fn(|i| names.split(',').any(|n| n.trim() == SECTION_NAMES[i])),
+    }
+}
+
+/// Record which sections are expanded, to be as they were the next time a pane opens (also after the app is started again).
+pub fn save_expanded_sections(open: &[bool; SECTIONS]) {
+    let names: Vec<&str> = (0..SECTIONS).filter(|&i| open[i]).map(|i| SECTION_NAMES[i]).collect();
+    ibis_office_base::settings::set(EXPANDED_SETTING, &names.join(","));
+}
 
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct EffectModel {
@@ -53,11 +73,15 @@ impl EffectModel {
     }
     /// Which sections are on (the check boxes) for this model.
     pub fn flags(&self) -> [bool; SECTIONS] {
-        [false, self.shadow.is_some(), self.glow.is_some(), self.soft.is_some(), self.reflection.is_some(), self.text_outline.is_some(), self.text_shadow.is_some(), self.text_glow.is_some()]
+        [matches!(self.fill, Fill::Linear { .. }), self.shadow.is_some(), self.glow.is_some(), self.soft.is_some(), self.reflection.is_some(), self.text_outline.is_some(), self.text_shadow.is_some(), self.text_glow.is_some()]
     }
     /// `auto` with the shape effects that differ between `initial` and `self` written in (the others are left as they are).
     pub fn written_to(&self, initial: &EffectModel, auto: &ibis_doc_model::AutoShape) -> ibis_doc_model::AutoShape {
         let mut next = auto.clone();
+        // The gradient switched on or off (a gradient fill, or the solid one that replaces it).
+        if self.fill != initial.fill {
+            next.fill = self.fill.clone();
+        }
         if self.shadow != initial.shadow {
             next.shadow = self.shadow;
         }
@@ -86,9 +110,9 @@ impl EffectModel {
 /// What a screen gives the editor: where its `EffectEditor` is, what a toggle does, and what to run after a change.
 #[derive(Clone, Copy)]
 pub struct EffectHooks {
-    pub get: fn(&mut SlideEditor) -> Option<&mut EffectEditor>,
-    pub toggle: fn(&mut SlideEditor, usize),
-    pub apply: fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>),
+    pub get: fn(&mut BaseEditor) -> Option<&mut EffectEditor>,
+    pub toggle: fn(&mut BaseEditor, usize),
+    pub apply: fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>),
 }
 
 pub struct EffectEditor {
@@ -133,7 +157,7 @@ fn leak(s: String) -> &'static str {
 }
 
 impl EffectEditor {
-    pub fn new(model: &EffectModel, hooks: EffectHooks, window: &mut Window, cx: &mut Context<SlideEditor>) -> (Self, Vec<Subscription>) {
+    pub fn new(model: &EffectModel, hooks: EffectHooks, window: &mut Window, cx: &mut Context<BaseEditor>) -> (Self, Vec<Subscription>) {
         // Existing document parameters always take precedence, including skew/alignment and fade values.
         let color = match model.fill {
             Fill::Solid(c) => c,
@@ -198,12 +222,12 @@ impl EffectEditor {
             fields.insert(key, field);
         }
         (
-            Self { tab: 0, open: [false; SECTIONS], sections: std::array::from_fn(|_| Rc::new(SectionState::default())), fields, stops, selected: 0, slider: Default::default() },
+            Self { tab: 0, open: expanded_sections(), sections: std::array::from_fn(|_| Rc::new(SectionState::default())), fields, stops, selected: 0, slider: Default::default() },
             subscriptions,
         )
     }
     /// Show the values of a model (after the document changed under the panel): fields whose text differs are rewritten.
-    pub fn show(&self, model: &EffectModel, hooks: EffectHooks, window: &mut Window, cx: &mut Context<SlideEditor>) {
+    pub fn show(&self, model: &EffectModel, hooks: EffectHooks, window: &mut Window, cx: &mut Context<BaseEditor>) {
         let (fresh, _) = Self::new(model, hooks, window, cx);
         for (key, field) in &fresh.fields {
             let value = field.read(cx).value().to_string();
@@ -290,7 +314,7 @@ pub fn model(s: &EffectEditor, initial: &EffectModel, enabled: &[bool; SECTIONS]
 }
 
 /// A field of a gradient stop changed (or any other field): keep the selected stop in step, then let the screen apply.
-pub fn field_changed(e: &mut SlideEditor, key: &str, hooks: EffectHooks, window: &mut Window, cx: &mut Context<SlideEditor>) {
+pub fn field_changed(e: &mut BaseEditor, key: &str, hooks: EffectHooks, window: &mut Window, cx: &mut Context<BaseEditor>) {
     let changed = (hooks.get)(e).and_then(|s| {
         let old = s.stops.get(s.selected)?;
         if key == "stop-position" {
@@ -321,12 +345,12 @@ const SECTION_FIELDS: [(&str, &[&str]); SECTIONS] = [
 ];
 
 /// The sections `shown` (indices into [`SECTIONS`]) as collapsible sections, each with its enable checkbox and its fields.
-pub fn panel(s: &EffectEditor, enabled: &[bool; SECTIONS], shown: &[usize], hooks: EffectHooks, scroll: ScrollHandle, cx: &Context<SlideEditor>) -> gpui_kit::Div {
+pub fn panel(s: &EffectEditor, enabled: &[bool; SECTIONS], shown: &[usize], hooks: EffectHooks, scroll: ScrollHandle, cx: &Context<BaseEditor>) -> gpui_kit::Div {
     let mut body = v_flex().gap_2();
     for &index in shown {
         let (label, keys) = SECTION_FIELDS[index];
         let on = enabled[index];
-        let mut content = v_flex().gap_2().px_3().pb_2().child(chrome::checkbox_button(
+        let mut content = v_flex().gap_2().px_3().pb_2().child(chrome::checkbox_row("", [chrome::checkbox_button(
             ("shape-effect-enable", index),
             text(&format!("shape.effects.enable-{index}")),
             on,
@@ -335,7 +359,7 @@ pub fn panel(s: &EffectEditor, enabled: &[bool; SECTIONS], shown: &[usize], hook
                 (hooks.toggle)(e, index);
                 (hooks.apply)(e, w, cx);
             }),
-        ));
+        )]));
         if index == 0 {
             content = content.child(gradient_slider::gradient_slider(s.stops.clone(), s.selected, on, s.slider.clone(), cx, move |e, stops, selected, w, cx| {
                 if let Some(s) = (hooks.get)(e) {
@@ -388,7 +412,7 @@ pub fn panel(s: &EffectEditor, enabled: &[bool; SECTIONS], shown: &[usize], hook
                     label,
                     chrome::text_field(field)
                         .disabled(!on)
-                        .spinner(SharedString::from(format!("shape-{key}")), chrome::SpinnerSpec::new(1.).range(0., max), cx, move |e, _, w, cx| field_changed(e, key, hooks, w, cx))
+                        .spinner(SharedString::from(format!("shape-{key}")), chrome::SpinnerSpec::new(1., 6).range(0., max), cx, move |e, _, w, cx| field_changed(e, key, hooks, w, cx))
                         .unit(unit, px(22.)),
                 ));
             }
@@ -420,6 +444,7 @@ pub fn panel(s: &EffectEditor, enabled: &[bool; SECTIONS], shown: &[usize], hook
             cx.listener(move |e, _, _, cx| {
                 if let Some(s) = (hooks.get)(e) {
                     s.open[index] = !open;
+                    save_expanded_sections(&s.open);
                 }
                 cx.notify();
             }),

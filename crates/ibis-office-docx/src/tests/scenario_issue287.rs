@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! #287 and #289: the grid lines follow the text direction (across writing has lines across from the top, vertical writing lines down from the right
-//! edge) and the marks at the corners of the text area stay at the corners of the body when the text direction is vertical, whichever way the paper
+//! #287 and #289: the grid lines are the drawing grid (`w:drawingGrid*`) and the marks at the corners of the text area stay at the corners of the body when the text direction is vertical, whichever way the paper
 //! is turned.
 
 use crate::ext::*;
@@ -16,7 +15,6 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     ]
 }
 
-const REPORT: &str = "test/editing/docx-report.docx";
 const MARGINS_PT: [i64; 4] = [60, 40, 50, 70]; // left, right, top, bottom
 
 /// The paper `portrait` or landscape, the text `vertical` or across, margins as above and a gutter of `gutter_pt` on the left (`at_top`: on the top).
@@ -39,29 +37,52 @@ fn set(s: &mut Scenario, vertical: bool, portrait: bool, gutter_pt: i64, at_top:
     s.with(|e, _| e.caret_page().expect("a page"))
 }
 
+/// The lines are the drawing grid (`w:drawingGrid*` of the settings), both across and down, in the text area (Word 365 on Windows, `2026-11-24-287-gridlines-word-result.md`
+/// and `Document.GridDistanceHorizontal` ...): 9 pt each without the settings, a step of the spacing times the `Every`, from the text area's top left corner (across writing) or
+/// top right corner (vertical writing, the lines going left), or from the paper's corner plus the origin with `doNotUseMarginsForDrawingGridOrigin`. The text area of these
+/// documents is the paper (595.3 x 841.9 pt) less 72 pt each side.
 fn gridlines_follow_direction() {
-    let mut s = Scenario::open(REPORT);
-    s.size(1200.0, 900.0);
-    for (vertical, portrait) in [(false, true), (false, false), (true, true), (true, false)] {
-        let page = set(&mut s, vertical, portrait, 0, false);
+    let lines = |file: &str| {
+        let mut s = Scenario::open(file);
+        let page = s.with(|e, _| e.flow().expect("a document").page);
         let (w, h) = (page.size.width as f32 / EMU_PER_POINT as f32, page.size.height as f32 / EMU_PER_POINT as f32);
-        // One pixel a point.
         let g = crate::doc_ui::gridline_stops(Some(page), w, h, 1.0 / EMU_PER_POINT as f32).expect("lines");
-        let label = format!("vertical {vertical}, portrait {portrait}");
-        assert_eq!(g.vertical, vertical, "{label}: only the lines of the text direction");
-        let [l, t, r, b] = g.area;
-        let m = MARGINS_PT.map(|m| m as f32);
-        if vertical {
-            // From the right edge of the text area (the right margin) to the left, a line pitch apart.
-            assert!((r - (w - m[1])).abs() < 0.01 && (l - m[0]).abs() < 0.01, "{label}: {:?}", g.area);
-            assert!((g.stops[0] - r).abs() < 0.01 && (g.stops[0] - g.stops[1] - 18.0).abs() < 0.01, "{label}: {:?}", &g.stops[..2]);
-            assert!(g.stops.iter().all(|x| *x >= l - 0.5 && *x <= r + 0.01), "{label}");
-        } else {
-            assert!((t - m[2]).abs() < 0.01 && (b - (h - m[3])).abs() < 0.01 && (l - m[0]).abs() < 0.01, "{label}: {:?}", g.area);
-            assert!((g.stops[0] - t).abs() < 0.01 && (g.stops[1] - g.stops[0] - 18.0).abs() < 0.01, "{label}");
-            assert!(g.stops.iter().all(|y| *y >= t - 0.01 && *y <= b + 0.5), "{label}");
-        }
-    }
+        (g, w, h)
+    };
+    let steps = |v: &[f32]| v.windows(2).map(|p| (p[1] - p[0]).abs()).collect::<Vec<_>>();
+    let all_near = |v: Vec<f32>, want: f32, what: &str| assert!(v.iter().all(|d| (d - want).abs() < 0.05) && !v.is_empty(), "{what}: {v:?} want {want}");
+    // No settings: 9 pt in both directions from the corner.
+    let (g, w, h) = lines("test/editing/drawing-grid-default.docx");
+    assert_eq!(g.area.map(|v| v.round()), [72.0, 72.0, (w - 72.0).round(), (h - 72.0).round()]);
+    assert!((g.x_stops[0] - 72.0).abs() < 0.01 && (g.y_stops[0] - 72.0).abs() < 0.01);
+    all_near(steps(&g.x_stops), 9.0, "default x");
+    all_near(steps(&g.y_stops), 9.0, "default y");
+    assert_eq!((g.x_stops.len(), g.y_stops.len()), (51, 78), "the lines of the text area, a line on an edge only where a step falls");
+    // Across writing: `Horizontal` 14 pt every 2 between the lines down, `Vertical` 20 pt every 3 between the lines across.
+    let (g, ..) = lines("test/editing/drawing-grid-across.docx");
+    assert!((g.x_stops[0] - 72.0).abs() < 0.01 && (g.y_stops[0] - 72.0).abs() < 0.01);
+    all_near(steps(&g.x_stops), 28.0, "across x");
+    all_near(steps(&g.y_stops), 60.0, "across y");
+    // Vertical writing: the other way round (`Horizontal` runs along the text), the lines down from the text area's right edge to the left.
+    let (g, w, _) = lines("test/editing/drawing-grid-vertical.docx");
+    assert!((g.x_stops[0] - (w - 72.0)).abs() < 0.01 && g.x_stops[1] < g.x_stops[0] && (g.y_stops[0] - 72.0).abs() < 0.01);
+    all_near(steps(&g.x_stops), 60.0, "vertical x");
+    all_near(steps(&g.y_stops), 28.0, "vertical y");
+    // `doNotUseMarginsForDrawingGridOrigin` with the origin 18 pt (`Horizontal`) and 36 pt (`Vertical`): counted from the paper's corner over the whole paper (Word 365, screen:
+    // the lines down at 18 + 28 k, the lines across at 36 + 60 k, from the paper's edge on, the margins too).
+    let (g, w, h) = lines("test/editing/drawing-grid-page-origin.docx");
+    assert_eq!(g.area, [0.0, 0.0, w, h]);
+    assert!((g.x_stops[0] - 18.0).abs() < 0.01 && (g.y_stops[0] - 36.0).abs() < 0.01, "{:?} {:?}", &g.x_stops[..2], &g.y_stops[..2]);
+    all_near(steps(&g.x_stops), 28.0, "origin x");
+    all_near(steps(&g.y_stops), 60.0, "origin y");
+    // Vertical writing: the spacings swap but the origins do not (Word 365, screen, spacing 14 pt and 20 pt, origins 18 pt and 36 pt: lines down at 18 + 20 k, across at 36 + 14 k).
+    let (g, ..) = lines("test/editing/drawing-grid-vertical-origin.docx");
+    assert!((g.x_stops[0] - 18.0).abs() < 0.01 && (g.y_stops[0] - 8.0).abs() < 0.01, "{:?} {:?}", &g.x_stops[..2], &g.y_stops[..2]);
+    all_near(steps(&g.x_stops), 20.0, "vertical origin x");
+    all_near(steps(&g.y_stops), 14.0, "vertical origin y");
+    // Shown every 0 steps: no lines (Word 365, screen).
+    let (g, ..) = lines("test/editing/drawing-grid-every0.docx");
+    assert!(g.x_stops.is_empty() && g.y_stops.is_empty());
 }
 
 fn boundary_corners() {

@@ -1,0 +1,132 @@
+medical.dicom.tag.modality	Phương thức (Modality)
+medical.dicom.tag.study-description	Mô tả nghiên cứu
+medical.dicom.tag.series-description	Mô tả chuỗi ảnh
+medical.dicom.tag.slice-thickness	Độ dày lát cắt
+medical.dicom.tag.kvp	Điện áp ống (KVP)
+medical.dicom.tag.photometric	Diễn giải trắc quang
+medical.dicom.tag.rows	Số hàng
+medical.dicom.tag.columns	Số cột
+medical.dicom.tag.bits-allocated	Số bit cấp phát
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES: thông tin bệnh nhân có thể đã được in chìm vào điểm ảnh. Hãy xác định các vùng cần che đen bằng roi_masks.
+medical.dicom.title	Tài liệu DICOM không dùng để chẩn đoán cho nghiên cứu và thuyết trình
+medical.dicom.heading	Tài liệu DICOM không dùng để chẩn đoán (đã ẩn danh)
+medical.dicom.notice	**Không phải SaMD, không dùng để chẩn đoán**: chế độ xem này nhằm hỗ trợ chuẩn bị bài thuyết trình hội nghị, báo cáo ca bệnh và tài liệu nghiên cứu lâm sàng; không được dùng để đọc kết quả chính, chẩn đoán hay điều trị.
+medical.dicom.stripped-tags	Đã xóa khỏi bộ nhớ các thẻ nhận dạng ({count}): `{tags}`
+medical.dicom.no-stripped-tags	Thẻ nhận dạng: không tìm thấy
+medical.dicom.note	Ghi chú: {text}
+medical.dicom.preview-heading	Ảnh xem trước đã ẩn danh
+medical.dicom.params-heading	Thông số hình ảnh và chụp (không phải thông tin cá nhân)
+medical.dicom.params-head	| Mục | Giá trị |
+medical.dicom.warning.compressed	Cú pháp truyền `{ts_uid}` đã nén nên ảnh không được giải mã ở chế độ Wasm hoặc chế độ nhẹ, chỉ trích xuất siêu dữ liệu (hãy dùng ảnh không nén hoặc chuyển đổi trên phiên bản máy tính).
+medical.dicom.warning.size	Kích thước ảnh nằm ngoài phạm vi hỗ trợ nên đã bỏ qua xem trước.
+medical.dicom.warning.pixel-format	Định dạng điểm ảnh (samples={samples}, bits={bits}) không được hỗ trợ nên chỉ trích xuất siêu dữ liệu.
+medical.dicom.warning.j2k-unreadable	Không đọc được dữ liệu điểm ảnh JPEG 2000 nên chỉ trích xuất siêu dữ liệu.
+medical.dicom.warning.jls-unreadable	Không đọc được dữ liệu điểm ảnh JPEG-LS nên chỉ trích xuất siêu dữ liệu.
+medical.dicom.warning.jxl-unreadable	Không đọc được dữ liệu điểm ảnh JPEG-XL nên chỉ trích xuất siêu dữ liệu.
+medical.dicom.warning.j2k-decode	Giải mã JPEG 2000 thất bại nên chỉ trích xuất siêu dữ liệu: {error}
+medical.dicom.warning.jls-decode	Giải mã JPEG-LS thất bại nên chỉ trích xuất siêu dữ liệu: {error}
+medical.dicom.warning.jxl-header	Không đọc được tiêu đề JPEG-XL nên chỉ trích xuất siêu dữ liệu: {error}
+medical.dicom.warning.jxl-frame	Không thể hiển thị khung JPEG-XL nên chỉ trích xuất siêu dữ liệu: {error}
+medical.dicom.warning.j2k-channels	Ảnh JPEG 2000 có {count} kênh không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
+medical.dicom.warning.jls-channels	Ảnh JPEG-LS có {count} thành phần không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
+medical.dicom.warning.jxl-channels	Ảnh JPEG-XL có {count} kênh không thể chuyển sang PNG nên chỉ trích xuất siêu dữ liệu.
+medical.fhir.default-title	Tài liệu HL7 FHIR
+medical.fhir.default-title-xml	Tài liệu XML HL7 FHIR
+medical.cda.default-title	Tài liệu khám sức khỏe định kỳ (HL7 CDA)
+medical.fhir.default-title-docx	Thư giới thiệu chuyển tuyến
+medical.fhir.notice	Chế độ xem này là bản chuyển ghi có cấu trúc, trung thực từ dữ liệu HL7 FHIR và không hỗ trợ quyết định về chẩn đoán hay điều trị.
+medical.fhir.authenticity	**Tính xác thực (Nguồn gốc/Chữ ký)**: {provenance} nguồn gốc, {signatures} phần tử chữ ký (ký bởi: {signers})
+medical.fhir.patient-heading	Thông tin bệnh nhân
+medical.fhir.patient-head	| Mục | Nội dung |
+medical.fhir.patient-id	Mã bệnh nhân
+medical.fhir.patient-name	Họ tên
+medical.fhir.patient-gender	Giới tính
+medical.fhir.patient-birth	Ngày sinh
+medical.fhir.issuer-heading	Cơ quan cấp và người hành nghề
+medical.fhir.issuer-head	| Loại | Tên |
+medical.fhir.condition-heading	Chẩn đoán (Condition)
+medical.fhir.condition-head	| Chẩn đoán | Mã | Tình trạng lâm sàng | Khởi phát/ghi nhận |
+medical.fhir.allergy-heading	Dị ứng và chống chỉ định thuốc (AllergyIntolerance)
+medical.fhir.allergy-head	| Chất | Loại | Mức độ nghiêm trọng | Tình trạng lâm sàng |
+medical.fhir.observation-heading	Kết quả xét nghiệm và phát hiện (Observation)
+medical.fhir.observation-head	| Mục | Mã | Giá trị | Ngày và giờ |
+medical.fhir.medication-heading	Đơn thuốc và thuốc (Medication)
+medical.fhir.medication-head	| Thuốc | Mã | Liều | Trạng thái |
+medical.cda.time	Được tạo/thực hiện: `{time}`
+medical.cda.observation-heading	Mục xét nghiệm và quan sát (Observation)
+medical.cda.observation-head	| Mục | Mã | Giá trị | Đơn vị |
+medical.fhir-xml.resources-heading	Tài nguyên trong tài liệu
+medical.fhir-xml.resources-head	| # | Loại tài nguyên | ID |
+medical.hl7v2.title	Trình kiểm tra thông điệp HL7 v2
+medical.hl7v2.heading	Thông điệp HL7 v2 ({type})
+medical.hl7v2.control-id	Mã kiểm soát thông điệp: `{id}`
+medical.hl7v2.segment-count	Phân đoạn: {count}
+medical.hl7v2.segments-heading	Phân đoạn
+medical.hl7v2.segments-head	| # | Phân đoạn | Trường chính |
+medical.uke.record.information	Cơ sở y tế
+medical.uke.record.common-dental	Thông tin chung phiếu (nha khoa/cấp phát thuốc)
+medical.uke.record.common	Thông tin chung phiếu
+medical.uke.record.insurer	Đơn vị bảo hiểm
+medical.uke.record.public	Chi phí công
+medical.uke.record.public-extra	Chi phí công (bổ sung)
+medical.uke.record.eligibility	Kiểm tra quyền lợi
+medical.uke.record.visit-date	Ngày khám
+medical.uke.record.copay	Đồng chi trả
+medical.uke.record.diagnosis	Chẩn đoán
+medical.uke.record.procedure	Thủ thuật
+medical.uke.record.medicine	Thuốc
+medical.uke.record.material	Vật tư đặc biệt
+medical.uke.record.comment	Nhận xét
+medical.uke.record.symptoms	Chi tiết triệu chứng
+medical.uke.record.inpatient	Phí cơ bản nội trú
+medical.uke.record.elderly	Chăm sóc người cao tuổi
+medical.uke.record.dispensing	Cấp phát thuốc
+medical.uke.record.claim-total	Tổng yêu cầu thanh toán
+medical.uke.record.reception	Thông tin tiếp nhận
+medical.uke.record.other	Bản ghi khác
+medical.uke.sheet-detail	Chi tiết phiếu
+medical.uke.sheet-summary	Tóm tắt phiếu
+medical.uke.detail.line	Dòng
+medical.uke.detail.kind	Loại
+medical.uke.detail.record	Bản ghi
+medical.uke.detail.receipt-no	Số phiếu
+medical.uke.detail.main-code	Mã chính
+medical.uke.detail.master-name	Tên theo danh mục
+medical.uke.detail.points	Điểm
+medical.uke.detail.count	Số lượng
+medical.uke.detail.raw	Các trường gốc...
+medical.uke.summary.facility-code	Mã cơ sở
+medical.uke.summary.facility-name	Tên cơ sở
+medical.uke.summary.billing-month	Tháng điều trị
+medical.uke.summary.receipt-no	Số phiếu
+medical.uke.summary.patient	Họ tên bệnh nhân
+medical.uke.summary.sex	Giới tính
+medical.uke.summary.birth	Ngày sinh
+medical.uke.summary.insurer-no	Số đơn vị bảo hiểm
+medical.uke.summary.claimed	Điểm đã yêu cầu (HO)
+medical.uke.summary.computed	Tổng điểm (SI/IY/TO)
+medical.uke.summary.difference	Chênh lệch
+medical.uke.summary.diseases	Chẩn đoán
+medical.uke.summary.items	Dòng chi tiết
+medical.uke.summary.total	Tổng
+medical.uke.summary.go-total	Tổng điểm bản ghi GO
+medical.dpc.sheet-detail	Chi tiết DPC
+medical.dpc.sheet-summary	Tóm tắt DPC
+medical.dpc.summary.patient-id	Mã dữ liệu
+medical.dpc.summary.facility-code	Mã cơ sở
+medical.dpc.summary.item-count	Dòng chi tiết
+medical.dpc.summary.points	Tổng điểm (điểm x số lượng)
+medical.pii.location.slide	Trang chiếu {no}
+medical.pii.location.notes	Ghi chú slide {no}
+medical.pii.location.comments	Nhận xét slide {no}
+medical.pii.location.sheet-cell	Trang tính {no} (R{row}C{column})
+medical.pii.location.text	Văn bản slide {no}
+medical.pii.location.hidden-sheet	Trang tính `{name}`
+medical.pii.location.document	Tài liệu
+medical.pii.location.paragraph	Đoạn {no}
+medical.pii.detail.hidden-slide	Có chứa slide ẩn
+medical.pii.detail.notes	Ghi chú của người trình bày có chứa văn bản
+medical.pii.detail.comments	Có {count} nhận xét
+medical.pii.detail.hidden-sheet	Có chứa trang tính ẩn
+medical.pii.detail.personal-number	Tìm thấy chuỗi 12 chữ số có dạng Mã số cá nhân (My Number)
+medical.pii.detail.patient-id	Tìm thấy văn bản có mã bệnh nhân hoặc số người được bảo hiểm

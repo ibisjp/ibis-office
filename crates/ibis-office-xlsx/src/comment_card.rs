@@ -12,7 +12,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use crate::shell::palette::rgb;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The popup of a comment: a card as tall as its thread, at most as tall as the window allows, which scrolls (the pointer on
@@ -81,7 +81,7 @@ pub struct PopupTimers {
 }
 
 #[ibis_office_macros::editor_ext(CommentCard)]
-impl SlideEditor {
+impl BaseEditor {
     /// The pointer moved with no button down: `position` is on a comment's mark (the popup of that cell shows), or not.
     /// The pointer on the popup itself does not come here (the popup hides the sheet from the pointer, `popup_hovered`).
     pub(crate) fn comment_pointer_moved(&mut self, position: Point<Pixels>, cx: &mut Context<Self>) {

@@ -194,7 +194,7 @@ pub(crate) fn corpus_report_xlsx_x2c_page_numbers_across_sheets() {
     let status = std::process::Command::new(&app).arg("--export").arg("pdf").arg("--out-dir").arg(&out).arg(&file).status().expect("ibisOffice を起動できる");
     assert!(status.success(), "PDF に書き出せる");
     let pdf = out.join("page-numbers-across-sheets.pdf");
-    let text = std::process::Command::new("pdftotext").arg(&pdf).arg("-").output().expect("pdftotext（poppler）が要る");
+    let text = crate::test_support::pdftotext().arg(&pdf).arg("-").output().expect("pdftotext（poppler）が要る");
     let text = String::from_utf8_lossy(&text.stdout).into_owned();
     let footers: Vec<&str> = text.lines().map(str::trim).filter(|l| l.starts_with("Page ")).collect();
     assert_eq!(footers, vec!["Page 1 of 4", "Page 2 of 4", "Page 3 of 4", "Page 4 of 4"]);
@@ -425,7 +425,7 @@ fn export_pdf(file: &str, label: &str) -> PathBuf {
         color: Default::default(),
         handout: None,
         frame: false,
-        handout_landscape: false, paper: None, fit_paper: true,
+        handout_landscape: false, dpi: 0, paper: None, fit_paper: true,
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
@@ -460,7 +460,7 @@ impl TextLine {
 
 /// The lines of text of each page of the PDF, by page.
 fn pdf_pages(pdf: &Path) -> Vec<Vec<TextLine>> {
-    let out = Command::new("pdftotext").arg("-bbox-layout").arg(pdf).arg("-").output().expect("pdftotext（poppler）が要る");
+    let out = crate::test_support::pdftotext().arg("-bbox-layout").arg(pdf).arg("-").output().expect("pdftotext（poppler）が要る");
     let xml = String::from_utf8_lossy(&out.stdout).into_owned();
     let number = |tag: &str, name: &str| -> f32 {
         let start = tag.find(&format!("{name}=\"")).unwrap_or_else(|| panic!("{name} in {tag}")) + name.len() + 2;

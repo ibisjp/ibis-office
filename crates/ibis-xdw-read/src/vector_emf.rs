@@ -29,6 +29,8 @@ enum Object {
     Pattern(Arc<image::RgbaImage>),
     Font(Font),
     Pen([u8; 4], f32),
+    /// A pen with a dash pattern (PS_USERSTYLE: lengths of the dashes and the gaps, in points).
+    DashedPen([u8; 4], f32, Arc<Vec<f32>>),
 }
 
 #[derive(Clone)]
@@ -46,6 +48,8 @@ struct State {
     brush_origin: (f32, f32),
     font: Option<Font>,
     pen: ([u8; 4], f32),
+    /// The dash pattern of the selected pen (`Object::DashedPen`), none for a solid line.
+    dash: Option<Arc<Vec<f32>>>,
     path_points: usize,
     text_color: [u8; 4],
     align: i32,
@@ -192,6 +196,7 @@ impl State {
                 }
                 let mut data = comment.get(8..).ok_or(Error::Invalid)?;
                 let mut point = (0i32, 0i32);
+                // limit-ok: the count was checked against the limits of the reader (`Error::Limit`) or the data's length above
                 let mut coordinates = Vec::with_capacity(count);
                 for index in 0..count {
                     if index == 0 || *encoding == 0x20 {
@@ -221,6 +226,7 @@ impl State {
                 }
                 let mut points = coordinates.into_iter();
                 let standalone = matches!(op, 0x20 | 0x40 | 0x50);
+                // limit-ok: the count was checked against the limits of the reader (`Error::Limit`) or the data's length above
                 let mut commands = Vec::with_capacity(count + 1);
                 if standalone || op & 1 != 0 {
                     let (x, y) = points.next().ok_or(Error::Invalid)?;
@@ -339,6 +345,8 @@ impl State {
                     font.angle
                 },
                 horizontal_scale: 1.0,
+                anchor: ibis_pdf::scene::TextAnchor::Start,
+                continues_text: false,
                 max_width,
                 rgba: self.text_color,
             }
@@ -531,6 +539,7 @@ pub(crate) fn render(
         path: Vec::new(),
         path_points: 0,
         pen: (color(0), POINTS_PER_UNIT),
+        dash: None,
         fill_rule: FillRule::EvenOdd,
         window: (0, 0),
         viewport: (0, 0),
@@ -557,6 +566,8 @@ pub(crate) fn render(
     let mut picture = 300u32;
     let mut picture_selected = false;
     let mut raster_budget = 16_777_216u64;
+    let mut skipped = 0usize;
+    let mut skipped_kinds: Vec<i32> = Vec::new();
     while !rest.is_empty() {
         let size = positive(rest, 4)?;
         if size < 8 || size % 4 != 0 {
@@ -565,7 +576,12 @@ pub(crate) fn render(
         let (record, tail) = rest.split_at_checked(size).ok_or(Error::Invalid)?;
         rest = tail;
         let before = output.len();
-        match word(record, 0)? {
+        let kind = word(record, 0)?;
+        let mut finished = false;
+        // A record the reader cannot draw (an unknown one, one with settings outside what is handled) is left out and counted, the page is drawn with
+        // the rest (#254: one record failed the whole page); `Invalid` and `Limit` still end the page.
+        let step = (|| -> Result<()> {
+        match kind {
             9 if !page_content && !has_window && output.is_empty() => {
                 let (width, height) = object.size.ok_or(Error::UnsupportedDrawing)?;
                 let (wx, wy) = (positive(record, 8)?, positive(record, 12)?);
@@ -666,7 +682,8 @@ pub(crate) fn render(
                     _ => return Err(Error::UnsupportedDrawing),
                 }
             }
-            21 if word(record, 8)? == 3 => {}
+            // Settings that do not change what is drawn: the stretch mode (how a bitmap is shrunk), the colour management mode, the layout direction.
+            21 | 98 | 115 => {}
             20 => {
                 state.multiply = match word(record, 8)? {
                     9 => true,
@@ -693,6 +710,7 @@ pub(crate) fn render(
                 if state.path_points > 2_000_000 {
                     return Err(Error::Limit);
                 }
+                // limit-ok: the count was checked against the limits of the reader (`Error::Limit`) or the data's length above
                 let mut commands = Vec::with_capacity(count);
                 for i in 0..count {
                     let offset = 28 + i * 8;
@@ -723,15 +741,7 @@ pub(crate) fn render(
                 }
             }
             14 if rest.is_empty() && has_window && !picture_selected => {
-                if rotation != 0 {
-                    rotate_commands(
-                        &mut output,
-                        rotation,
-                        page.width as f32 * POINTS_PER_UNIT,
-                        page.height as f32 * POINTS_PER_UNIT,
-                    )?;
-                }
-                return Ok(output);
+                finished = true;
             }
             22 => state.align = word(record, 8)?,
             24 => state.text_color = color(word(record, 8)?),
@@ -752,8 +762,14 @@ pub(crate) fn render(
                     state.brush = None;
                     state.pattern = None;
                 }
-                0x8000_0008 => state.pen = ([0; 4], 0.0),
-                0x8000_0007 => state.pen = (color(0), state.unit.0),
+                0x8000_0008 => {
+                    state.pen = ([0; 4], 0.0);
+                    state.dash = None;
+                }
+                0x8000_0007 => {
+                    state.pen = (color(0), state.unit.0);
+                    state.dash = None;
+                }
                 0x8000_000d => state.font = None,
                 handle => match objects.get(&handle) {
                     Some(Object::Brush(brush)) => {
@@ -765,7 +781,14 @@ pub(crate) fn render(
                         state.pattern = Some(tile.clone());
                     }
                     Some(Object::Font(font)) => state.font = Some(font.clone()),
-                    Some(Object::Pen(color, width)) => state.pen = (*color, *width),
+                    Some(Object::Pen(color, width)) => {
+                        state.pen = (*color, *width);
+                        state.dash = None;
+                    }
+                    Some(Object::DashedPen(color, width, dashes)) => {
+                        state.pen = (*color, *width);
+                        state.dash = Some(dashes.clone());
+                    }
                     None => return Err(Error::UnsupportedDrawing),
                 },
             },
@@ -896,18 +919,66 @@ pub(crate) fn render(
             }
             95 if word(record, 16)? == 0
                 && word(record, 24)? == 0
-                && word(record, 28)? & !0x0001_3300 == 0
-                && word(record, 36)? == 0
-                && word(record, 48)? == 0 =>
+                && word(record, 28)? & !0x0001_330f == 0
+                && matches!(word(record, 28)? & 15, 0 | 7)
+                && word(record, 36)? == 0 =>
             {
                 let width = positive(record, 32)?.max(1) as f32 * state.unit.0;
-                objects.insert(
-                    word(record, 8)? as u32,
-                    Object::Pen(color(word(record, 40)?), width),
-                );
+                let entries = positive(record, 48)?;
+                let dashed = word(record, 28)? & 15 == 7;
+                // A solid pen has no entries; a user-style one has the lengths of its dashes and gaps (logical units, as the width is).
+                if dashed != (entries > 0) || entries > 16 {
+                    return Err(Error::UnsupportedDrawing);
+                }
+                let handle = word(record, 8)? as u32;
+                let rgba = color(word(record, 40)?);
+                if dashed {
+                    let dashes = (0..entries)
+                        .map(|i| Ok(positive(record, 52 + 4 * i)? as f32 * state.unit.0))
+                        .collect::<Result<Vec<f32>>>()?;
+                    if dashes.iter().sum::<f32>() <= 0.0 {
+                        return Err(Error::UnsupportedDrawing);
+                    }
+                    objects.insert(handle, Object::DashedPen(rgba, width, Arc::new(dashes)));
+                } else {
+                    objects.insert(handle, Object::Pen(rgba, width));
+                }
             }
             kind @ (83 | 84) if has_window => state.text(record, kind == 84, &mut output)?,
             _ => return Err(Error::UnsupportedDrawing),
+        }
+        Ok(())
+        })();
+        match step {
+            Ok(()) => {}
+            Err(Error::UnsupportedDrawing) => {
+                output.truncate(before);
+                skipped += 1;
+                if skipped_kinds.len() < 8 && !skipped_kinds.contains(&kind) {
+                    skipped_kinds.push(kind);
+                }
+                continue;
+            }
+            Err(error) => return Err(error),
+        }
+        if finished {
+            if skipped > 0 {
+                log::warn!("DocuWorks page: {skipped} EMF records could not be read and were left out (record types {skipped_kinds:?})");
+            }
+            if rotation != 0 {
+                rotate_commands(
+                    &mut output,
+                    rotation,
+                    page.width as f32 * POINTS_PER_UNIT,
+                    page.height as f32 * POINTS_PER_UNIT,
+                )?;
+            }
+            return Ok(output);
+        }
+        if let Some(dashes) = &state.dash
+            && output.len() > before
+        {
+            dash_strokes(&mut output, before, dashes);
         }
         if output.len() > before && (state.pattern.is_some() || state.complex_clip.is_some()) {
             let bounds = state.clip.unwrap_or(state.page_bounds);
@@ -950,6 +1021,100 @@ pub(crate) fn render(
         }
     }
     Err(Error::Invalid)
+}
+
+/// The strokes among `output[from..]` drawn with the dash pattern `dashes` (lengths of dash, gap, dash ... in points, repeated): a path with a fill keeps
+/// the fill as a path of its own, and its outline becomes the dashes, each a line of its own (`DisplayCmd::DrawPath` has no dash setting).
+fn dash_strokes(output: &mut Vec<DisplayCmd>, from: usize, dashes: &[f32]) {
+    let added = output.split_off(from);
+    for command in added {
+        let DisplayCmd::DrawPath { bounds, commands, fill_rule, fill_rgba, stroke_rgba: Some(stroke), stroke_width } = command else {
+            output.push(command);
+            continue;
+        };
+        if fill_rgba.is_some() {
+            output.push(DisplayCmd::DrawPath { bounds, commands: commands.clone(), fill_rule, fill_rgba, stroke_rgba: None, stroke_width });
+        }
+        let pieces = dash_path(&commands, dashes);
+        if let Some(bounds) = path_bounds(&pieces) {
+            output.push(DisplayCmd::DrawPath { bounds, commands: pieces, fill_rule, fill_rgba: None, stroke_rgba: Some(stroke), stroke_width });
+        }
+    }
+}
+
+/// `path` cut into the dashes of the pattern: a `MoveTo` and a `LineTo` for each dash. Curves are flattened into 16 lines, a closed subpath ends where it began.
+fn dash_path(path: &[PathCmd], dashes: &[f32]) -> Vec<PathCmd> {
+    let mut out = Vec::new();
+    let mut at = (0.0f32, 0.0f32);
+    let mut start = at;
+    // Where in the pattern the walk is: the index of the entry, and how much of it is left.
+    let (mut index, mut left) = (0usize, dashes[0]);
+    let walk = |from: (f32, f32), to: (f32, f32), index: &mut usize, left: &mut f32, out: &mut Vec<PathCmd>| {
+        let length = ((to.0 - from.0).powi(2) + (to.1 - from.1).powi(2)).sqrt();
+        let mut done = 0.0f32;
+        while done < length {
+            let step = (*left).min(length - done);
+            if *index % 2 == 0 && step > 0.0 {
+                let a = done / length;
+                let b = (done + step) / length;
+                out.push(PathCmd::MoveTo(from.0 + (to.0 - from.0) * a, from.1 + (to.1 - from.1) * a));
+                out.push(PathCmd::LineTo(from.0 + (to.0 - from.0) * b, from.1 + (to.1 - from.1) * b));
+            }
+            done += step;
+            *left -= step;
+            if *left <= 0.0 {
+                *index = (*index + 1) % dashes.len();
+                *left = dashes[*index];
+                // A zero-length entry would never move the walk on.
+                if *left <= 0.0 {
+                    *left = f32::EPSILON;
+                }
+            }
+        }
+    };
+    for command in path {
+        match *command {
+            PathCmd::MoveTo(x, y) => {
+                at = (x, y);
+                start = at;
+                (index, left) = (0, dashes[0]);
+            }
+            PathCmd::LineTo(x, y) => {
+                walk(at, (x, y), &mut index, &mut left, &mut out);
+                at = (x, y);
+            }
+            PathCmd::CubicTo(x1, y1, x2, y2, x3, y3) => {
+                let mut previous = at;
+                for i in 1..=16 {
+                    let t = i as f32 / 16.0;
+                    let u = 1.0 - t;
+                    let point = (
+                        u * u * u * at.0 + 3.0 * u * u * t * x1 + 3.0 * u * t * t * x2 + t * t * t * x3,
+                        u * u * u * at.1 + 3.0 * u * u * t * y1 + 3.0 * u * t * t * y2 + t * t * t * y3,
+                    );
+                    walk(previous, point, &mut index, &mut left, &mut out);
+                    previous = point;
+                }
+                at = (x3, y3);
+            }
+            PathCmd::QuadTo(x1, y1, x2, y2) => {
+                let mut previous = at;
+                for i in 1..=16 {
+                    let t = i as f32 / 16.0;
+                    let u = 1.0 - t;
+                    let point = (u * u * at.0 + 2.0 * u * t * x1 + t * t * x2, u * u * at.1 + 2.0 * u * t * y1 + t * t * y2);
+                    walk(previous, point, &mut index, &mut left, &mut out);
+                    previous = point;
+                }
+                at = (x2, y2);
+            }
+            PathCmd::Close => {
+                walk(at, start, &mut index, &mut left, &mut out);
+                at = start;
+            }
+        }
+    }
+    out
 }
 
 fn rotate_commands(
@@ -1161,6 +1326,7 @@ mod tests {
             attributes: &[],
         };
         let page = Page {
+            document: 0,
             width: 21000,
             height: 29700,
             objects: vec![object],
@@ -1168,6 +1334,84 @@ mod tests {
         render(&page, &page.objects[0], emf, |_, _, _, _| {
             Err(Error::UnsupportedDrawing)
         })
+    }
+
+    /// The fixture with `extra` records put in front of its closing EOF record.
+    fn with_records(extra: &[u8]) -> Vec<u8> {
+        let mut emf = fixture();
+        let eof = emf.len() - 20;
+        emf.splice(eof..eof, extra.iter().copied());
+        emf
+    }
+
+    /// #254 D01: records that change nothing that is drawn (the stretch mode, the colour management mode, the layout direction) do not fail the page.
+    /// SETSTRETCHBLTMODE (21) was thought to be what failed the page of a real document (the page failed on the dashed pens, see
+    /// `a_user_style_pen_draws_dashes`), and a mode other than the one handled before (3) was refused as an unsupported record.
+    #[test]
+    fn settings_that_do_not_change_the_drawing_are_read_over() {
+        let base = draw(&fixture()).unwrap();
+        for extra in [
+            record(21, &1i32.to_le_bytes()),
+            record(21, &3i32.to_le_bytes()),
+            record(21, &4i32.to_le_bytes()),
+            record(98, &1i32.to_le_bytes()),
+            record(115, &1i32.to_le_bytes()),
+        ] {
+            assert_eq!(draw(&with_records(&extra)).unwrap(), base);
+        }
+    }
+
+    /// #254 D09: a record that cannot be drawn (an unknown type, one with settings outside what is handled) is left out and the page is drawn with the
+    /// rest; a record whose length is wrong still fails the page (the file is damaged, not out of what is read).
+    #[test]
+    fn a_record_that_cannot_be_drawn_is_left_out_not_the_page() {
+        let base = draw(&fixture()).unwrap();
+        // An unknown type, an unsupported fill rule, a pen with settings that are not read (PS_ALTERNATE).
+        let unknown = record(999, &[0; 8]);
+        let fill_rule = record(19, &7i32.to_le_bytes());
+        let alternate = record(95, &words(&[9, 0, 0, 0, 0, 0x10006, 10, 0, 0, 0, 0]));
+        for extra in [unknown.clone(), fill_rule, alternate, [unknown.clone(), unknown.clone()].concat()] {
+            assert_eq!(draw(&with_records(&extra)).unwrap(), base);
+        }
+        // A length that is not a multiple of four is a damaged file.
+        let mut damaged = record(999, &[0; 8]);
+        put(&mut damaged, 4, 17);
+        assert_eq!(draw(&with_records(&damaged)), Err(Error::Invalid));
+    }
+
+    /// #254 D01: a pen of the user style (PS_USERSTYLE with the lengths of its dashes and gaps, `EMR_EXTCREATEPEN`) draws dashes. The page of a real document
+    /// (a form with dashed rules) failed on it. 1000 logical units of line with a dash of 100, a gap of 100: 5 dashes of 100 units each.
+    #[test]
+    fn a_user_style_pen_draws_dashes() {
+        let pen = record(95, &words(&[5, 0, 0, 0, 0, 0x0001_0007, 10, 0, 0x0000_ff00, 0, 2, 100, 100]));
+        let line = [record(37, &5i32.to_le_bytes()), record(27, &words(&[100, 100])), record(54, &words(&[1100, 100]))].concat();
+        let output = draw(&with_records(&[pen, line].concat())).unwrap();
+        let dashes: Vec<&Vec<PathCmd>> = output
+            .iter()
+            .filter_map(|c| match c {
+                DisplayCmd::DrawPath { commands, stroke_rgba: Some([0, 255, 0, 255]), .. } => Some(commands),
+                _ => None,
+            })
+            .collect();
+        let [commands] = dashes.as_slice() else { panic!("expected one stroked path: {output:?}") };
+        // MoveTo and LineTo for each of the 5 dashes.
+        assert_eq!(commands.len(), 10);
+        let unit = 10.0 * POINTS_PER_UNIT;
+        let mut previous_end: Option<f32> = None;
+        for pair in commands.chunks(2) {
+            let [PathCmd::MoveTo(x0, y0), PathCmd::LineTo(x1, y1)] = pair else { panic!("{pair:?}") };
+            assert!((x1 - x0 - 100.0 * unit).abs() < 0.001, "a dash is 100 units long");
+            assert_eq!(y0, y1);
+            if let Some(end) = previous_end {
+                assert!((x0 - end - 100.0 * unit).abs() < 0.001, "a gap is 100 units long");
+            }
+            previous_end = Some(*x1);
+        }
+        // A solid pen (no entries) is not cut.
+        let solid = record(95, &words(&[6, 0, 0, 0, 0, 0x0001_0000, 10, 0, 0x0000_ff00, 0, 0]));
+        let line = [record(37, &6i32.to_le_bytes()), record(27, &words(&[100, 100])), record(54, &words(&[1100, 100]))].concat();
+        let output = draw(&with_records(&[solid, line].concat())).unwrap();
+        assert!(output.iter().any(|c| matches!(c, DisplayCmd::DrawPath { commands, stroke_rgba: Some([0, 255, 0, 255]), .. } if commands.len() == 2)));
     }
 
     #[test]
@@ -1233,11 +1477,12 @@ mod tests {
     }
 
     #[test]
-    fn rejects_unknown_records_and_truncated_drawings() {
+    fn rejects_drawings_without_their_end_and_truncated_drawings() {
         let mut emf = fixture();
         let eof = emf.len() - 20;
+        // An unknown record is left out (#254), so a drawing that ends with one has no EOF record.
         put(&mut emf, eof, 999);
-        assert_eq!(draw(&emf), Err(Error::UnsupportedDrawing));
+        assert_eq!(draw(&emf), Err(Error::Invalid));
         assert_eq!(draw(&emf[..emf.len() - 1]), Err(Error::Invalid));
     }
 }

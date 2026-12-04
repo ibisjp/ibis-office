@@ -1,0 +1,132 @@
+medical.dicom.tag.modality	मोडैलिटी
+medical.dicom.tag.study-description	अध्ययन विवरण
+medical.dicom.tag.series-description	श्रृंखला विवरण
+medical.dicom.tag.slice-thickness	स्लाइस मोटाई
+medical.dicom.tag.kvp	ट्यूब वोल्टेज (KVP)
+medical.dicom.tag.photometric	फ़ोटोमेट्रिक व्याख्या
+medical.dicom.tag.rows	पंक्तियाँ
+medical.dicom.tag.columns	कॉलम
+medical.dicom.tag.bits-allocated	आवंटित बिट्स
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES: चित्र के पिक्सल में रोगी की जानकारी अंकित हो सकती है। roi_masks से काले किए जाने वाले क्षेत्र निर्दिष्ट करें।
+medical.dicom.title	शोध और प्रस्तुतियों के लिए DICOM गैर-नैदानिक सामग्री
+medical.dicom.heading	DICOM गैर-नैदानिक सामग्री (गुमनाम)
+medical.dicom.notice	**SaMD नहीं, निदान के लिए नहीं**: यह दृश्य सम्मेलन प्रस्तुतियों, केस रिपोर्ट और नैदानिक शोध सामग्री तैयार करने में मदद के लिए है; इसे प्राथमिक पठन, निदान या उपचार के लिए उपयोग नहीं किया जा सकता।
+medical.dicom.stripped-tags	मेमोरी में हटाए गए पहचान टैग ({count}): `{tags}`
+medical.dicom.no-stripped-tags	पहचान टैग: कोई नहीं मिला
+medical.dicom.note	नोट: {text}
+medical.dicom.preview-heading	गुमनाम पूर्वावलोकन चित्र
+medical.dicom.params-heading	इमेजिंग और चित्र मापदंड (व्यक्तिगत जानकारी नहीं)
+medical.dicom.params-head	| मद | मान |
+medical.dicom.warning.compressed	ट्रांसफ़र सिंटैक्स `{ts_uid}` संपीड़ित है, इसलिए Wasm या लाइट मोड में चित्र डीकोड नहीं हुआ और केवल मेटाडेटा निकाला गया (असंपीड़ित चित्र उपयोग करें या डेस्कटॉप संस्करण पर बदलें)।
+medical.dicom.warning.size	चित्र का आकार समर्थित सीमा से बाहर है, इसलिए पूर्वावलोकन छोड़ा गया।
+medical.dicom.warning.pixel-format	पिक्सल फ़ॉर्मैट (samples={samples}, bits={bits}) समर्थित नहीं है, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.j2k-unreadable	JPEG 2000 पिक्सल डेटा पढ़ा नहीं जा सका, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.jls-unreadable	JPEG-LS पिक्सल डेटा पढ़ा नहीं जा सका, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.jxl-unreadable	JPEG-XL पिक्सल डेटा पढ़ा नहीं जा सका, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.j2k-decode	JPEG 2000 डीकोडिंग विफल रही, इसलिए केवल मेटाडेटा निकाला गया: {error}
+medical.dicom.warning.jls-decode	JPEG-LS डीकोडिंग विफल रही, इसलिए केवल मेटाडेटा निकाला गया: {error}
+medical.dicom.warning.jxl-header	JPEG-XL हेडर पढ़ा नहीं जा सका, इसलिए केवल मेटाडेटा निकाला गया: {error}
+medical.dicom.warning.jxl-frame	JPEG-XL फ़्रेम रेंडर नहीं हो सका, इसलिए केवल मेटाडेटा निकाला गया: {error}
+medical.dicom.warning.j2k-channels	{count} चैनल वाला JPEG 2000 चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.jls-channels	{count} घटकों वाला JPEG-LS चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.dicom.warning.jxl-channels	{count} चैनल वाला JPEG-XL चित्र PNG में नहीं बदला जा सकता, इसलिए केवल मेटाडेटा निकाला गया।
+medical.fhir.default-title	HL7 FHIR दस्तावेज़
+medical.fhir.default-title-xml	HL7 FHIR XML दस्तावेज़
+medical.cda.default-title	विशिष्ट स्वास्थ्य जाँच (HL7 CDA) दस्तावेज़
+medical.fhir.default-title-docx	रेफ़रल पत्र
+medical.fhir.notice	यह दृश्य HL7 FHIR डेटा का सटीक संरचित प्रतिलेखन है और निदान या उपचार संबंधी निर्णयों का समर्थन नहीं करता।
+medical.fhir.authenticity	**प्रामाणिकता (Provenance/हस्ताक्षर)**: {provenance} Provenance, {signatures} हस्ताक्षर तत्व (हस्ताक्षरकर्ता: {signers})
+medical.fhir.patient-heading	रोगी की जानकारी
+medical.fhir.patient-head	| मद | सामग्री |
+medical.fhir.patient-id	रोगी ID
+medical.fhir.patient-name	नाम
+medical.fhir.patient-gender	लिंग
+medical.fhir.patient-birth	जन्मतिथि
+medical.fhir.issuer-heading	जारीकर्ता और चिकित्सक
+medical.fhir.issuer-head	| प्रकार | नाम |
+medical.fhir.condition-heading	निदान (Condition)
+medical.fhir.condition-head	| निदान | कोड | नैदानिक स्थिति | आरंभ/दर्ज |
+medical.fhir.allergy-heading	एलर्जी और दवा निषेध (AllergyIntolerance)
+medical.fhir.allergy-head	| पदार्थ | प्रकार | गंभीरता | नैदानिक स्थिति |
+medical.fhir.observation-heading	जाँच परिणाम और निष्कर्ष (Observation)
+medical.fhir.observation-head	| मद | कोड | मान | दिनांक और समय |
+medical.fhir.medication-heading	नुस्खे और दवाएँ (Medication)
+medical.fhir.medication-head	| दवा | कोड | खुराक | स्थिति |
+medical.cda.time	बनाया गया/किया गया: `{time}`
+medical.cda.observation-heading	जाँच और अवलोकन मद (Observation)
+medical.cda.observation-head	| मद | कोड | मान | इकाई |
+medical.fhir-xml.resources-heading	दस्तावेज़ में संसाधन
+medical.fhir-xml.resources-head	| # | संसाधन प्रकार | ID |
+medical.hl7v2.title	HL7 v2 संदेश निरीक्षक
+medical.hl7v2.heading	HL7 v2 संदेश ({type})
+medical.hl7v2.control-id	संदेश नियंत्रण ID: `{id}`
+medical.hl7v2.segment-count	सेगमेंट: {count}
+medical.hl7v2.segments-heading	सेगमेंट
+medical.hl7v2.segments-head	| # | सेगमेंट | मुख्य फ़ील्ड |
+medical.uke.record.information	चिकित्सा संस्थान
+medical.uke.record.common-dental	रसीद सामान्य (दंत/दवा वितरण)
+medical.uke.record.common	रसीद सामान्य
+medical.uke.record.insurer	बीमाकर्ता
+medical.uke.record.public	सार्वजनिक व्यय
+medical.uke.record.public-extra	सार्वजनिक व्यय (पूरक)
+medical.uke.record.eligibility	पात्रता जाँच
+medical.uke.record.visit-date	भेंट की तिथियाँ
+medical.uke.record.copay	सह-भुगतान
+medical.uke.record.diagnosis	निदान
+medical.uke.record.procedure	प्रक्रियाएँ
+medical.uke.record.medicine	दवाएँ
+medical.uke.record.material	विशेष सामग्री
+medical.uke.record.comment	टिप्पणियाँ
+medical.uke.record.symptoms	लक्षण विवरण
+medical.uke.record.inpatient	इनपेशेंट बुनियादी शुल्क
+medical.uke.record.elderly	वृद्ध देखभाल
+medical.uke.record.dispensing	दवा वितरण
+medical.uke.record.claim-total	दावा कुल
+medical.uke.record.reception	रिसेप्शन जानकारी
+medical.uke.record.other	अन्य रिकॉर्ड
+medical.uke.sheet-detail	रसीद विवरण
+medical.uke.sheet-summary	रसीद सारांश
+medical.uke.detail.line	पंक्ति
+medical.uke.detail.kind	प्रकार
+medical.uke.detail.record	रिकॉर्ड
+medical.uke.detail.receipt-no	रसीद संख्या
+medical.uke.detail.main-code	मुख्य कोड
+medical.uke.detail.master-name	मास्टर से नाम
+medical.uke.detail.points	अंक
+medical.uke.detail.count	गिनती
+medical.uke.detail.raw	मूल फ़ील्ड...
+medical.uke.summary.facility-code	संस्थान कोड
+medical.uke.summary.facility-name	संस्थान का नाम
+medical.uke.summary.billing-month	उपचार का महीना
+medical.uke.summary.receipt-no	रसीद संख्या
+medical.uke.summary.patient	रोगी का नाम
+medical.uke.summary.sex	लिंग
+medical.uke.summary.birth	जन्मतिथि
+medical.uke.summary.insurer-no	बीमाकर्ता संख्या
+medical.uke.summary.claimed	दावा किए गए अंक (HO)
+medical.uke.summary.computed	जोड़े गए अंक (SI/IY/TO)
+medical.uke.summary.difference	अंतर
+medical.uke.summary.diseases	निदान
+medical.uke.summary.items	विवरण पंक्तियाँ
+medical.uke.summary.total	कुल
+medical.uke.summary.go-total	GO रिकॉर्ड के कुल अंक
+medical.dpc.sheet-detail	DPC विवरण
+medical.dpc.sheet-summary	DPC सारांश
+medical.dpc.summary.patient-id	डेटा ID
+medical.dpc.summary.facility-code	सुविधा कोड
+medical.dpc.summary.item-count	विवरण पंक्तियाँ
+medical.dpc.summary.points	कुल अंक (अंक x गिनती)
+medical.pii.location.slide	स्लाइड {no}
+medical.pii.location.notes	स्लाइड {no} की नोट्स
+medical.pii.location.comments	स्लाइड {no} की टिप्पणियाँ
+medical.pii.location.sheet-cell	शीट {no} (R{row}C{column})
+medical.pii.location.text	स्लाइड {no} का टेक्स्ट
+medical.pii.location.hidden-sheet	शीट `{name}`
+medical.pii.location.document	दस्तावेज़
+medical.pii.location.paragraph	अनुच्छेद {no}
+medical.pii.detail.hidden-slide	इसमें छिपी स्लाइड है
+medical.pii.detail.notes	स्पीकर नोट्स में टेक्स्ट है
+medical.pii.detail.comments	इसमें {count} टिप्पणियाँ हैं
+medical.pii.detail.hidden-sheet	इसमें छिपी वर्कशीट है
+medical.pii.detail.personal-number	व्यक्तिगत संख्या (My Number) के रूप में 12 अंकों की स्ट्रिंग मिली
+medical.pii.detail.patient-id	रोगी ID या बीमित व्यक्ति संख्या वाला टेक्स्ट मिला

@@ -139,6 +139,7 @@ docx.cell.split-grid	グリッド列ごとにセルを分割
 docx.table.repeat-header	タイトル行の繰り返し
 docx.table.cant-split	行の途中で改ページしない
 docx.table.size	列幅と行高…
+docx.table.gridlines	表のグリッド線の表示
 docx.heading-numbers	見出しに番号を付ける（1 / 1.1 / 1.1.1）
 docx.page.direction.horizontal	横書き
 docx.page.direction.vertical	縦書き
@@ -1107,7 +1108,7 @@ docx.ruby-panel.select-1-2-characters-enclose	囲む文字を 1〜2 文字選択
 docx.toolbar.distribute-columns-evenly	列の幅を揃える
 docx.help-panels.enter-whole-number-1-more	開始ページ番号には 1 以上の整数を入力してください。
 docx.chrome.text-direction	文字列の方向
-docx.help-panels.blank-continue	（空欄は前の続き）
+docx.help-panels.blank-continue	空欄＝前の続き
 docx.table-convert.document-cannot-save-table-text	この文書では表と文字列の変換を保存できません: {error}
 docx.paragraph-panel.widow-orphan-control	改行時 1 行残して段落を区切らない
 docx.paragraph-panel.suppress-line-numbers	行番号を表示しない
@@ -2126,17 +2127,6 @@ docx.read-aloud.voice.kyoko	Kyoko（日本語・女性）
 docx.read-aloud.voice.otoya	Otoya（日本語・男性）
 docx.read-aloud.voice.samantha	Samantha（英語・女性）
 docx.read-aloud.voice.alex	Alex（英語・男性）
-docx.customize-toolbar	ツールバーとクイックアクセスのカスタマイズ…
-docx.customize.title	ツールバーとクイックアクセス
-docx.customize.ribbon-groups	ツールバーのグループ表示
-docx.customize.qat-commands	クイックアクセス ツールバーのコマンド
-docx.customize.reset	すべて既定値に戻す
-docx.customize.group.styles	スタイル
-docx.customize.group.font	フォントと書式
-docx.customize.group.color	文字色と蛍光ペン
-docx.customize.group.insert	挿入（リンク・画像・数式）
-docx.customize.group.paragraph	段落・箇条書き・インデント
-docx.customize.group.review	編集・校閲・表示モード
 docx.quick-parts.gallery.quick-parts	クイック パーツ
 docx.quick-parts.gallery.auto-text	定型句
 docx.quick-parts.gallery.custom	ユーザー設定
@@ -2409,3 +2399,10 @@ docx.style-panel.theme-body-latin	+本文のフォント
 docx.style-panel.theme-heading-latin	+見出しのフォント
 docx.style-panel.theme-body-east-asian	+本文の日本語のフォント
 docx.style-panel.theme-heading-east-asian	+見出しの日本語のフォント
+docx.odt-unkept.headers	ヘッダー・フッター
+docx.odt-unkept.notes	脚注・文末脚注
+docx.odt-unkept.comments	コメント
+docx.odt-unkept.shapes	図形・テキスト ボックス
+docx.odt-unkept.layout	ページの設定・段落の字下げと間隔・番号・表の罫線と幅
+docx.odt-unkept.controls	フォーム・コンテンツ コントロール（チェック ボックス・ドロップダウン リストなど。見える文字は残るが、コントロールではなくなる）
+docx.odt-unkept.table-styles	表のスタイル（見出し行・縞などの条件つきの書式。表の見た目はそのまま残る）

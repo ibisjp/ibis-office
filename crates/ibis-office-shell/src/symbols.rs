@@ -6,7 +6,7 @@
 //! Unicode's blocks (punctuation, currency, arrows, mathematical operators,
 //! Greek, box drawing and shapes, circled and squared signs), built from the
 //! blocks' code point ranges. The editor keeps which group is shown
-//! (`SlideEditor::symbol`); the format says where a character pressed goes
+//! (`BaseEditor::symbol`); the format says where a character pressed goes
 //! (`FormatEditor::insert_symbol`).
 
 use std::rc::Rc;
@@ -15,7 +15,7 @@ use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::*;
 
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 /// The panel's state: the group shown.
@@ -24,7 +24,7 @@ pub struct SymbolState {
     pub(crate) group: usize,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// 挿入 > 記号と特殊文字… (Word / PowerPoint / Excel): open the shared symbols panel in the sidebar.
     pub fn open_symbols(&mut self, cx: &mut Context<Self>) {
         self.symbol.get_or_insert_with(SymbolState::default);
@@ -46,13 +46,13 @@ impl SlideEditor {
     /// The shared symbols panel for the sidebar.
     pub fn symbol_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         let group = self.symbol.as_ref()?.group;
-        let select = Rc::new(|this: &mut SlideEditor, i: usize, cx: &mut Context<SlideEditor>| {
+        let select = Rc::new(|this: &mut BaseEditor, i: usize, cx: &mut Context<BaseEditor>| {
             if let Some(s) = this.symbol.as_mut() {
                 s.group = i;
             }
             cx.notify();
         });
-        let pick = Rc::new(|this: &mut SlideEditor, c: char, window: &mut Window, cx: &mut Context<SlideEditor>| {
+        let pick = Rc::new(|this: &mut BaseEditor, c: char, window: &mut Window, cx: &mut Context<BaseEditor>| {
             this.insert_symbol_with_window(c, window, cx);
             this.focus_handle.focus(window, cx);
         });
@@ -86,11 +86,11 @@ pub fn group_names() -> Vec<&'static str> {
 }
 
 /// What pressing a character does.
-pub(crate) type Pick = Rc<dyn Fn(&mut SlideEditor, char, &mut Window, &mut Context<SlideEditor>)>;
+pub(crate) type Pick = Rc<dyn Fn(&mut BaseEditor, char, &mut Window, &mut Context<BaseEditor>)>;
 
 /// The panel's body: the groups across the top (`select` chooses one) and
 /// the characters of group `group` below (`pick` is given the one pressed).
-pub fn picker(group: usize, select: Rc<dyn Fn(&mut SlideEditor, usize, &mut Context<SlideEditor>)>, pick: Pick, _dialog_width: Pixels, cx: &mut Context<SlideEditor>) -> AnyElement {
+pub fn picker(group: usize, select: Rc<dyn Fn(&mut BaseEditor, usize, &mut Context<BaseEditor>)>, pick: Pick, _dialog_width: Pixels, cx: &mut Context<BaseEditor>) -> AnyElement {
     let theme = cx.theme().clone();
     let tabs=crate::chrome::SegmentControlRow::new(crate::chrome::segment_control::Mode::Intrinsic).children(GROUPS.iter().enumerate().map(|(i,(name,_))| {
         let select=select.clone();crate::chrome::segment_control::SegmentItem::label(("symbol-group",i),crate::i18n::text(name),i==group)

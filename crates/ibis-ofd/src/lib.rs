@@ -22,6 +22,9 @@ pub use signature::{
 const PT_PER_MM: f32 = 72.0 / 25.4;
 const MAX_ENTRY_BYTES: usize = 32 * 1024 * 1024;
 const MAX_DELTA_REPEAT: usize = 10_000;
+/// The most pages a package may have: a real document of 100 000 pages is a thousand-page book a hundred times over, and the references of a few hundred bytes can name millions
+/// of pages (#343), each a page to hold in memory.
+const MAX_PAGES: usize = 100_000;
 
 /// Errors returned when reading or interpreting an OFD package.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -142,6 +145,9 @@ impl OfdContainer {
                     continue;
                 };
                 let path = resolve_path(doc_dir, base_loc)?;
+                if pages.len() >= MAX_PAGES {
+                    return Err(Error::new(format!("ページが {MAX_PAGES} 枚を超えるので読み込めません"))); // i18n-ok（読めないファイルの理由）
+                }
                 pages.push(OfdPageRef {
                     path,
                     box_mm: default_box_mm,
@@ -150,11 +156,15 @@ impl OfdContainer {
         }
 
         // Resolve per-page Area overrides lazily or upfront; upfront keeps PageInfo accurate.
+        // (A page part named again and again is read and parsed once, by its path: #343.)
+        let mut areas: HashMap<String, Option<[f32; 4]>> = HashMap::new();
         for page in &mut pages {
-            if let Ok(page_xml) = read_entry_utf8(&archive, &page.path)
-                && let Ok(page_doc) = XmlDoc::parse(&page_xml)
-                && let Some(area) = parse_page_area(page_doc.root_element())
-            {
+            let area = areas.entry(page.path.clone()).or_insert_with(|| {
+                read_entry_utf8(&archive, &page.path)
+                    .ok()
+                    .and_then(|xml| XmlDoc::parse(&xml).ok().and_then(|doc| parse_page_area(doc.root_element())))
+            });
+            if let Some(area) = *area {
                 page.box_mm = area;
             }
         }
@@ -286,6 +296,7 @@ impl OfdContainer {
         }
     }
 
+    // limit-ok: walks the XML of a part that `check_nesting` limited (`MAX_ELEMENT_NESTING`)
     fn render_container(
         &self,
         container: Node<'_, '_>,
@@ -396,7 +407,10 @@ fn read_entry_bytes(archive: &Archive, path: &str) -> Result<Vec<u8>> {
 
 fn read_entry_utf8(archive: &Archive, path: &str) -> Result<String> {
     let bytes = read_entry_bytes(archive, path)?;
-    String::from_utf8(bytes).map_err(|e| Error::new(format!("{path} is not valid UTF-8: {e}")))
+    let text = String::from_utf8(bytes).map_err(|e| Error::new(format!("{path} is not valid UTF-8: {e}")))?;
+    // Nested without end the file overflows the stack of the readers (GitHub issue #351): refused past `MAX_ELEMENT_NESTING`.
+    ibis_ooxml::nesting::check(path, &text).map_err(Error::new)?;
+    Ok(text)
 }
 
 fn load_resources(

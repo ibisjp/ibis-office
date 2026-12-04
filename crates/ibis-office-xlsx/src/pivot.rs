@@ -12,7 +12,7 @@ use ibis_doc_model::{CellStyle, Command, EMU_PER_POINT, Presentation, Shape, Sha
 
 use crate::render::shape_view::Resources;
 use crate::shell::chrome::{MenuEntry, MenuItem};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The room Excel leaves beside a fitted pivot column's widest text, and
@@ -112,7 +112,7 @@ fn fitted_for(sheet: &Sheet, which: &[usize], default_size: f32, res: &Resources
 }
 
 #[ibis_office_macros::editor_ext(Pivot)]
-impl SlideEditor {
+impl BaseEditor {
     /// The pivot table the selected cell is in (or in its report filters).
     pub(crate) fn pivot_at_selection(&self) -> Option<usize> {
         let (_, sheet) = self.current_sheet()?;
@@ -426,7 +426,7 @@ pub(crate) enum PivotReportLayout {
 }
 
 #[ibis_office_macros::editor_ext(Pivot2)]
-impl SlideEditor {
+impl BaseEditor {
     fn sheet_name_of(&self, slide: SlideId) -> Option<String> {
         self.presentation().slide(slide).and_then(|s| s.name.clone())
     }
@@ -445,7 +445,7 @@ impl SlideEditor {
         s.link = None;
         s.conditional_edit = None;
         s.sort_edit = None;
-        s.close_settings();
+        s.close_settings_keeping(crate::right_pane::ParentKept::TableDesign);
         s.panels.pivot = Some(panel);
         self.sidebar_open = true;
         cx.notify();
@@ -1236,7 +1236,7 @@ impl SlideEditor {
             let index = wb.sheets.iter().position(|s| s.slide == Some(self.current_slide)).map_or(0, |i| i + 1);
             let mut n = wb.sheets.len() + 1;
             let sheet_name = loop {
-                let name = format!("Sheet{n}");
+                let name = ibis_formats::sheet_name(n);
                 if ibis_doc_model::sheet_ops::valid_sheet_name(self.presentation(), &name, None) {
                     break name;
                 }
@@ -1312,7 +1312,7 @@ impl SlideEditor {
         let index = wb.sheets.iter().position(|s| s.slide == Some(self.current_slide)).unwrap_or(0);
         let mut n = wb.sheets.len() + 1;
         let sheet_name = loop {
-            let name = format!("Sheet{n}");
+            let name = ibis_formats::sheet_name(n);
             if ibis_doc_model::sheet_ops::valid_sheet_name(self.presentation(), &name, None) {
                 break name;
             }
@@ -1552,8 +1552,7 @@ impl SlideEditor {
                 .p_0().child(text("_xlsx.table-or-range"))
                 .child(super::range_field::local_range_field(&c.source,"pivot-c-source",false,cx))
                 .child(text("_xlsx.where-to-place-the-pivottable"))
-                .child(radio("pivot-new-sheet", new_sheet, "_xlsx.new-worksheet", true))
-                .child(radio("pivot-existing", !new_sheet, "_xlsx.existing-worksheet", false))
+                .child(crate::shell::chrome::radio_group_row("", [radio("pivot-new-sheet", new_sheet, "_xlsx.new-worksheet", true), radio("pivot-existing", !new_sheet, "_xlsx.existing-worksheet", false)]))
                 .child(super::range_field::local_range_field(&c.at,"pivot-c-at",true,cx))
                 .child(div().text_sm().child(SharedString::from(message)))
 ;
@@ -1764,7 +1763,7 @@ fn item_labels(p: &PivotTable, f: usize) -> Vec<(usize, String)> {
 }
 
 #[ibis_office_macros::editor_ext(Pivot3)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn pivot_def(&self, target: (SlideId, usize)) -> Option<PivotTable> {
         self.current_sheet_of(target.0).and_then(|s| s.pivots.get(target.1).cloned())
     }
@@ -2039,28 +2038,24 @@ impl SlideEditor {
         let top = d.kind == "count";
         let mut body = v_flex().gap_2().child(div().font_weight(gpui_kit::FontWeight::SEMIBOLD).child(SharedString::from(format!("{} ({name})", text(title)))));
         if !d.label && p.data_fields.len() > 1 {
-            let mut choose = crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow);
-            for (i, df) in p.data_fields.iter().enumerate() {
-                choose = choose.child(crate::shell::chrome::radio_button(SharedString::from(format!("pivot-dialog-measure-{i}")), d.measure == i, false, df.name.clone(), cx.listener(move |this, _, _, cx| this.with_pivot_dialog(cx, |d| d.measure = i))));
-            }
-            body = body.child(div().child(text("_xlsx.values"))).child(choose);
+            let choose: Vec<gpui_kit::AnyElement> = (p.data_fields.iter().enumerate()).into_iter().map(|(i, df)| {
+                (crate::shell::chrome::radio_button(SharedString::from(format!("pivot-dialog-measure-{i}")), d.measure == i, false, df.name.clone(), cx.listener(move |this, _, _, cx| this.with_pivot_dialog(cx, |d| d.measure = i)))).into_any_element()}).collect();
+            body = body.child(div().child(text("_xlsx.values"))).child(crate::shell::chrome::radio_group_row("", choose));
         }
         if top {
             let kinds: [(&'static str, &str); 3] = [("count", "pptx.pivot.category"), ("percent", "_xlsx.percent-2"), ("sum", "_xlsx.sum")];
-            let mut unit = crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow);
-            for (kind, label) in kinds {
-                unit = unit.child(crate::shell::chrome::radio_button(SharedString::from(format!("pivot-dialog-{kind}")), d.top_kind == kind, false, text(label), cx.listener(move |this, _, _, cx| this.with_pivot_dialog(cx, |d| d.top_kind = kind))));
-            }
+            let unit: Vec<gpui_kit::AnyElement> = (kinds).into_iter().map(|(kind, label)| {
+                (crate::shell::chrome::radio_button(SharedString::from(format!("pivot-dialog-{kind}")), d.top_kind == kind, false, text(label), cx.listener(move |this, _, _, cx| this.with_pivot_dialog(cx, |d| d.top_kind = kind)))).into_any_element()}).collect();
             body = body
-                .child(crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow).child(crate::shell::chrome::radio_button("pivot-dialog-top", d.top, false, text("_xlsx.top"), cx.listener(|this, _, _, cx| this.with_pivot_dialog(cx, |d| d.top = true)))).child(crate::shell::chrome::radio_button("pivot-dialog-bottom", !(d.top), false, text("_xlsx.bottom"), cx.listener(|this, _, _, cx| this.with_pivot_dialog(cx, |d| d.top = false)))))
+                .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("pivot-dialog-top", d.top, false, text("_xlsx.top"), cx.listener(|this, _, _, cx| this.with_pivot_dialog(cx, |d| d.top = true)))).into_any_element(), (crate::shell::chrome::radio_button("pivot-dialog-bottom", !(d.top), false, text("_xlsx.bottom"), cx.listener(|this, _, _, cx| this.with_pivot_dialog(cx, |d| d.top = false)))).into_any_element()]))
                 .child(match d.top_kind {
                     // トップテン: how many items (1–500) or what percent (1–100) to show, read when OK is pressed. A sum is any value.
                     "count" | "percent" => crate::shell::chrome::text_field(&d.values[0])
                         .full_width()
-                        .spinner("pivot-dialog-top-value", crate::shell::chrome::SpinnerSpec::new(1.0).range(1.0, if d.top_kind == "count" { 500.0 } else { 100.0 }).integer_only(), cx, |_, _, _, _| {}),
+                        .spinner("pivot-dialog-top-value", crate::shell::chrome::SpinnerSpec::new(1.0, 3).range(1.0, if d.top_kind == "count" { 500.0 } else { 100.0 }).integer_only(), cx, |_, _, _, _| {}),
                     _ => crate::shell::chrome::text_field(&d.values[0]).full_width(),
                 })
-                .child(unit);
+                .child(crate::shell::chrome::radio_group_row("", unit));
         } else {
             let label = LABEL_FILTERS.iter().chain(VALUE_FILTERS).find(|(_, k)| *k == d.kind).map_or("", |(l, _)| l.trim_end_matches('…'));
             body = body.child(div().child(text(label))).child(crate::shell::chrome::text_field(&d.values[0]).full_width());
@@ -2094,15 +2089,15 @@ impl SlideEditor {
             let mut choose = h_flex().gap_1().flex_wrap().child(text("_xlsx.select-field"));
             for &f in &popup.fields {
                 let on = f == popup.field;
-                choose = choose.child(crate::shell::chrome::radio_button(SharedString::from(format!("pivot-popup-field-{f}")), on, false, p.fields[f].name.clone(), cx.listener(move |this, _, _, cx| this.pivot_popup_field(f, cx))));
+                choose = choose.child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button(SharedString::from(format!("pivot-popup-field-{f}")), on, false, p.fields[f].name.clone(), cx.listener(move |this, _, _, cx| this.pivot_popup_field(f, cx)))).into_any_element()]));
             }
             body = body.child(choose);
         }
         if let Some(_) = popup.page {
             let chosen = popup.chosen;
-            body = body.child(crate::shell::chrome::radio_button("pivot-popup-all", chosen.is_none(), false, text("_xlsx.all-2"), cx.listener(|this, _, _, cx| this.pivot_popup_choose(None, cx))));
+            body = body.child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("pivot-popup-all", chosen.is_none(), false, text("_xlsx.all-2"), cx.listener(|this, _, _, cx| this.pivot_popup_choose(None, cx)))).into_any_element()]));
             for (i, label) in items {
-                body = body.child(crate::shell::chrome::radio_button(SharedString::from(format!("pivot-popup-item-{i}")), chosen == Some(i), false, label, cx.listener(move |this, _, _, cx| this.pivot_popup_choose(Some(i), cx))));
+                body = body.child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button(SharedString::from(format!("pivot-popup-item-{i}")), chosen == Some(i), false, label, cx.listener(move |this, _, _, cx| this.pivot_popup_choose(Some(i), cx)))).into_any_element()]));
             }
         } else if popup.dialog.is_none() {
             // As the オートフィルター's panel: sorting, clearing, the label and value filters, the search box and the items.
@@ -2150,10 +2145,10 @@ impl SlideEditor {
             let searching = !query.is_empty();
             let shown: Vec<(usize, String)> = items.iter().filter(|(_, l)| !searching || l.to_lowercase().contains(&query)).cloned().collect();
             let all = shown.iter().all(|(i, _)| popup.ticked.get(*i).copied().unwrap_or(true));
-            let mut list = v_flex().child(Checkbox::new("pivot-popup-all").label(text(if searching { "_xlsx.select-all-search-results" } else { "_xlsx.select-all" })).checked(all).on_click(cx.listener(|this, on: &bool, _, cx| this.pivot_popup_tick(None, *on, cx))));
+            let mut list = v_flex().child(crate::shell::chrome::checkbox_row("", [Checkbox::new("pivot-popup-all").label(text(if searching { "_xlsx.select-all-search-results" } else { "_xlsx.select-all" })).checked(all).on_click(cx.listener(|this, on: &bool, _, cx| this.pivot_popup_tick(None, *on, cx)))]));
             for (i, label) in shown {
                 let on = popup.ticked.get(i).copied().unwrap_or(true);
-                list = list.child(Checkbox::new(SharedString::from(format!("pivot-popup-item-{i}"))).label(label).checked(on).on_click(cx.listener(move |this, on: &bool, _, cx| this.pivot_popup_tick(Some(i), *on, cx))));
+                list = list.child(crate::shell::chrome::checkbox_row("", [Checkbox::new(SharedString::from(format!("pivot-popup-item-{i}"))).label(label).checked(on).on_click(cx.listener(move |this, on: &bool, _, cx| this.pivot_popup_tick(Some(i), *on, cx)))]));
             }
             body = body
                 .child(menu)

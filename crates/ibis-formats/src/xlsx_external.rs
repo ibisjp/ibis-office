@@ -22,6 +22,7 @@ pub(crate) fn book_name(target: &str) -> String {
 
 fn percent_decode(s: &str) -> String {
     let b = s.as_bytes();
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = Vec::with_capacity(b.len());
     let mut i = 0;
     while i < b.len() {

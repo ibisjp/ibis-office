@@ -11,7 +11,7 @@ use gpui_kit::*;
 use ibis_doc_model::{Command, ModifyVerifier};
 use ibis_formats::ibis_ooxml::modify_password::{hash as password_hash, Algorithm};
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::i18n;
 
 /// The rounds a new password is hashed with (what PowerPoint uses).
@@ -28,10 +28,16 @@ pub(crate) fn verifier_accepts(v: &ModifyVerifier, password: &str) -> Result<boo
     Ok(password_hash(algorithm, &salt, password, v.spin_count) == expected)
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// A file with a password to modify it, not yet given.
     pub fn is_modify_locked(&self) -> bool {
         self.presentation().modify_verifier.is_some() && !self.modify_unlocked
+    }
+
+    /// Whether Save writes the file it was opened from. A file whose password to modify is not given, or that has the read-only attribute, is edited and saved under another name (Word, Excel and PowerPoint
+    /// all open such a file editable, say 読み取り専用 in the title, and Save asks for a new name). The one question every save entry asks.
+    pub fn can_overwrite_own_file(&self) -> bool {
+        !self.is_modify_locked() && !self.file_read_only
     }
 
     /// Edits are refused: by the password to modify, or the read-only recommendation not yet set aside.

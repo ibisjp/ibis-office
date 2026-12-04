@@ -1,0 +1,2716 @@
+# ibisOffice UI text (Hebrew): pptx. key<TAB>text (shell/i18n.rs).
+pptx.text.wrap	גלישת טקסט בצורה
+pptx.text.autofit-none	ללא התאמה אוטומטית
+pptx.text.autofit-shrink	כווץ טקסט בעת חריגה
+pptx.text.autofit-resize-shape	שנה גודל צורה להתאמה לטקסט
+pptx.text.columns	עמודות
+pptx.text.columns.1	עמודה 1
+pptx.text.columns.2	2 עמודות
+pptx.text.columns.3	3 עמודות
+pptx.text.columns.4	4 עמודות
+pptx.text.columns.spacing	מרווח
+pptx.text.columns.spacing.0	0 ס״מ
+pptx.text.columns.spacing.0-5cm	0.5 ס״מ
+pptx.text.columns.spacing.1cm	1 ס״מ
+pptx.text.columns.spacing.2cm	2 ס״מ
+pptx.text.indent	הזחה
+pptx.text.indent.first-line	הזחת שורה ראשונה
+pptx.text.indent.hanging	הזחה תלויה
+pptx.text.indent.none	ללא הזחה
+pptx.text.tabs	עצירות טאב
+pptx.text.tabs.default	טאבים ברירת מחדל (2 ס״מ)
+pptx.text.tabs.clear	נקה את כל הטאבים
+pptx.text.insets-none	ללא שוליים פנימיים
+pptx.text.insets-default	שוליים פנימיים ברירת מחדל
+pptx.text.insets-custom	שוליים פנימיים וקנה מידה של טקסט…
+pptx.paragraph-copy	העתק עיצוב פסקה
+pptx.paragraph-paste	הדבק עיצוב פסקה
+pptx.format-copy	העתק עיצוב טקסט
+pptx.format-paste	הדבק עיצוב טקסט
+pptx.crop.custom	הגדרות חיתוך…
+image.file	העלה מהמחשב
+pptx.line	קו
+pptx.arrow	חץ
+pptx.double-arrow	חץ כפול
+pptx.connector.bent	מחבר זוויתי
+pptx.connector.bent-arrow	מחבר זוויתי עם חץ
+pptx.connector.bent-double-arrow	מחבר זוויתי עם חץ כפול
+pptx.connector.curved	מחבר מעוקל
+pptx.connector.curved-arrow	מחבר מעוקל עם חץ
+pptx.connector.curved-double-arrow	מחבר מעוקל עם חץ כפול
+pptx.line.freehand	צורה חופשית: שרבוט
+pptx.lines-and-connectors	קווים ומחברים
+pptx.section.apply	החל
+pptx.section.cancel	ביטול
+pptx.slide-size.apply	החל
+pptx.slide-size.cancel	ביטול
+pptx.insets.apply	החל
+pptx.insets.cancel	ביטול
+pptx.frame.apply	החל
+pptx.frame.cancel	ביטול
+pptx.crop.apply	החל
+pptx.crop.cancel	ביטול
+pptx.gradient.apply	החל
+pptx.gradient.cancel	ביטול
+pptx.gradient.add	הוסף עצירה
+pptx.gradient.remove-first	מחק את העצירה הראשונה
+pptx.gradient.remove-last	מחק את העצירה האחרונה
+pptx.glow.apply	החל
+pptx.glow.cancel	ביטול
+pptx.shadow.apply	החל
+pptx.shadow.cancel	ביטול
+pptx.timing.auto	אוטומטית
+pptx.timing.click	בלחיצה
+pptx.timing.apply	החל
+pptx.timing.cancel	ביטול
+pptx.text-outline.none	ללא מתאר
+pptx.text-outline.black	שחור
+pptx.text-outline.white	לבן
+pptx.text-outline.red	אדום
+pptx.text-outline.blue	כחול
+pptx.text-outline.yellow	צהוב
+pptx.text-outline.green	ירוק
+pptx.text-outline.weight	עובי
+pptx.text-outline.0-5pt	0.5 נק׳
+pptx.text-outline.1pt	1 נק׳
+pptx.text-outline.1-5pt	1.5 נק׳
+pptx.text-outline.2-25pt	2.25 נק׳
+pptx.text-outline.3pt	3 נק׳
+pptx.text-outline.4-5pt	4.5 נק׳
+pptx.text-outline.6pt	6 נק׳
+pptx.frame.settings	גודל ומיקום…
+pptx.paragraph.settings	אפשרויות מרווח שורות ופסקאות…
+pptx.paragraph.default	ברירת מחדל
+pptx.paragraph.multiple	מרובה
+pptx.paragraph.points	מדויק
+pptx.paragraph.apply	החל
+pptx.paragraph.cancel	ביטול
+pptx.find-case	התאם רישיות
+pptx.find-word	חפש מילים שלמות בלבד
+pptx.find-next	חיפוש הבא
+pptx.find-previous	חיפוש הקודם
+pptx.replace-one	החלף
+pptx.replace-all	החלף הכול
+pptx.center.h	יישור למרכז אופקית
+pptx.center.v	יישור לאמצע אנכית
+pptx.distribute.h	פיזור אופקי
+pptx.distribute.v	פיזור אנכי
+text.superscript	כתב עילי
+text.subscript	כתב תחתי
+text.spacing-very-tight	מרווח תווים: צפוף מאוד
+text.spacing-tight	מרווח תווים: צפוף
+text.spacing-normal	מרווח תווים: רגיל
+text.spacing-loose	מרווח תווים: רחב
+text.spacing-very-loose	מרווח תווים: רחב מאוד
+pptx.text.character-spacing	מרווח בין תווים
+pptx.spacing.very-tight	צפוף מאוד (-3 נק׳)
+pptx.spacing.tight	צפוף (-1.5 נק׳)
+pptx.spacing.normal	רגיל (0 נק׳)
+pptx.spacing.loose	רחב (+3 נק׳)
+pptx.spacing.very-loose	רחב מאוד (+6 נק׳)
+text.caps	כל האותיות גדולות
+text.small-caps	אותיות קטנות מורמות
+pptx.text.case	שינוי רישיות
+pptx.case.sentence	רישיות משפט
+pptx.case.lower	אותיות קטנות
+pptx.case.upper	אותיות גדולות
+pptx.case.title	הגדלת האות הראשונה בכל מילה
+pptx.case.toggle	החלף אותיות גדולות וקטנות
+pptx.fill.custom	אפשרויות מעבר צבע ליניארי…
+pptx.background.custom	אפשרויות מעבר צבע ליניארי לרקע…
+pptx.fill.custom-path	אפשרויות מעבר צבע נתיבי…
+pptx.background.custom-path	אפשרויות מעבר צבע נתיבי לרקע…
+pptx.fill.custom-pattern	אפשרויות תבנית…
+pptx.background.custom-pattern	אפשרויות תבנית לרקע…
+pptx.fill.picture	תמונה…
+pptx.background.picture	תמונת רקע…
+pptx.glow.custom	אפשרויות זוהר…
+pptx.shadow.custom	אפשרויות צל…
+pptx.picture.convert-to-shape	המר לצורה
+pptx.picture.color	צבע תמונה
+pptx.picture.color.none	ללא אפקט צבע
+pptx.picture.color.grayscale	גווני אפור
+pptx.picture.color.sepia	ספיה
+pptx.picture.color.blue	כחול (מונוכרומטי)
+pptx.picture.color.green	ירוק (מונוכרומטי)
+pptx.picture.color.red	אדום (מונוכרומטי)
+pptx.picture.color.transparent-white	הגדר צבע שקוף (לבן)
+pptx.picture.color.transparent-black	הגדר צבע שקוף (שחור)
+pptx.picture.color.transparent-clear	אפס צבע שקוף
+pptx.picture.remove-background	הסר רקע (צבע שקוף)
+pptx.picture.reset-colors	אפס אפקטי צבע לתמונה
+pptx.picture.correction	תיקוני תמונה (בהירות וניגודיות)
+pptx.picture.lum.normal	רגיל (בהירות 0%, ניגודיות 0%)
+pptx.picture.lum.bright-p40	בהירות: +40%
+pptx.picture.lum.bright-p20	בהירות: +20%
+pptx.picture.lum.bright-m20	בהירות: -20%
+pptx.picture.lum.bright-m40	בהירות: -40%
+pptx.picture.lum.contrast-p40	ניגודיות: +40%
+pptx.picture.lum.contrast-p20	ניגודיות: +20%
+pptx.picture.lum.contrast-m20	ניגודיות: -20%
+pptx.picture.lum.contrast-m40	ניגודיות: -40%
+pptx.picture.lum.bright-contrast-high	בהירות: +20%, ניגודיות: +20%
+pptx.picture.lum.bright-contrast-low	בהירות: -20%, ניגודיות: -20%
+pptx.picture.artistic-effect	אפקטים אמנותיים
+pptx.picture.artistic.none	ללא
+pptx.picture.artistic.marker	טוש
+pptx.picture.artistic.chalk-sketch	רישום בגיר
+pptx.picture.artistic.crisscross-etching	חריטה משוכנת
+pptx.picture.artistic.pencil-grayscale	עיפרון בגווני אפור
+pptx.picture.artistic.pencil-sketch	רישום בעיפרון
+pptx.picture.artistic.line-drawing	ציור קווים
+pptx.picture.artistic.watercolor-sponge	צבעי מים בספוג
+pptx.picture.artistic.paint-brush	מברשת צבע
+pptx.picture.artistic.paint-strokes	משיחות צבע
+pptx.picture.artistic.blur	טשטוש
+pptx.picture.artistic.glow-diffused	זוהר מפוזר
+pptx.picture.artistic.glow-edges	קצוות זוהרים
+pptx.picture.artistic.glass	זכוכית
+pptx.picture.artistic.pastels-smooth	פסטל חלק
+pptx.picture.artistic.plastic-wrap	עטיפת פלסטיק
+pptx.picture.artistic.mosaic-bubbles	פסיפס בועות
+pptx.picture.artistic.texturizer	מרקם
+pptx.picture.artistic.film-grain	גרעיני סרט
+pptx.picture.artistic.cutout	גזירה
+pptx.picture.artistic.photocopy	צילום
+pptx.picture.artistic.cement	מלט
+pptx.picture.artistic.light-screen	מסך אור
+pptx.reset-slide	אפס שקף
+pptx.reset-placement	אפס את מיקום מציין המיקום
+pptx.section.add	הוסף מקטע…
+pptx.section.rename	שנה שם…
+pptx.section.fold	כווץ/הרחב
+pptx.section.move-up	הזז מקטע למעלה
+pptx.section.move-down	הזז מקטע למטה
+pptx.section.remove	הסר מקטע
+pptx.slide-size.standard	רגיל (4:3)
+pptx.slide-size.wide	מסך רחב (16:9)
+pptx.slide-size.custom	גודל שקף מותאם אישית…
+background.reset	אפס לערכת הנושא
+table.merge	מזג תאים (תאים שנבחרו עם Shift+לחיצה)
+table.split	פצל תאים
+transition.none	ללא
+transition.on-click	בלחיצת עכבר
+transition.timing	אפשרויות תזמון…
+transition.all	החל על כל השקפים
+pptx.section-actions	קלט מקטע
+pptx.slide-size-actions	קלט גודל שקף
+pptx.insets-actions	קלט שוליים פנימיים
+pptx.frame-actions	קלט גודל ומיקום
+pptx.crop-actions	קלט חיתוך
+pptx.glow-actions	קלט זוהר
+pptx.shadow-actions	קלט צל
+pptx.timing-actions	קלט תזמון
+pptx.text-outline	מתאר טקסט
+pptx.paragraph-actions	קלט מרווח פסקאות
+pptx.paragraph.font-align	יישור לגודל גופן
+pptx.find-menu	פעולות חיפוש והחלפה
+pptx.format-copy-menu	העתקה/הדבקה של עיצוב
+pptx.text-body	תיבת טקסט
+pptx.text.shadow	צל טקסט
+pptx.shadow	צל חיצוני
+pptx.glow	זוהר
+pptx.reflection	השתקפות
+pptx.soft-edge	קצוות רכים
+pptx.bevel	שיפוע
+pptx.3d-rotation	סיבוב תלת-ממדי
+pptx.3d-depth	עומק תלת-ממדי
+pptx.sections	מקטעים
+pptx.slide-size	גודל שקף (שמור על גודל הצורה)
+pptx.new-slide-layout	שקף חדש עם פריסה
+pptx.fill-gradients	מעבר צבע
+pptx.fill-patterns	תבנית
+pptx.stroke-caps	סוג קצה
+pptx.stroke-compound	סוג קו מורכב
+pptx.new-slide.blank	שקף חדש
+pptx.motion	תנועה
+pptx.normal-view	תצוגה רגילה
+pptx.grid-view	תצוגת רשת
+pptx.reading-view	תצוגת קריאה
+pptx.reading.slide-count	שקף {current} מתוך {total}
+pptx.notes	הצג הערות דובר
+pptx.new-slide	שקף חדש
+pptx.duplicate-slide	שכפל שקף
+pptx.delete-slide	מחק שקף
+pptx.skip-slide	הסתר שקף
+pptx.transition	שנה מעבר
+pptx.background	שנה רקע
+pptx.theme	שנה ערכת נושא
+pptx.edit-theme	ערוך ערכת נושא
+pptx.rotate.right	סובב ימינה ב-90°
+pptx.rotate.left	סובב שמאלה ב-90°
+pptx.rotate.flip-h	הפוך אופקית
+pptx.rotate.flip-v	הפוך אנכית
+pptx.group	קבץ
+pptx.ungroup	בטל קיבוץ
+pptx.layout	החל פריסה
+pptx.order	סדר
+pptx.align	יישור
+pptx.distribute	פיזור
+pptx.center	מרכז בעמוד
+pptx.rotate	סיבוב
+pptx.chrome.no-name	(ללא שם)
+pptx.common.circle	עיגול
+pptx.chrome.square	ריבוע
+pptx.chrome.pattern-fill	מילוי בתבנית
+pptx.chrome.gradient-fill	מילוי מעבר צבע
+pptx.chrome.baseline	קו בסיס
+pptx.chrome.black-white-25-percent	שחור ולבן · 25%
+pptx.chrome.black-white-50-percent	שחור ולבן · 50%
+pptx.chrome.black-white-75-percent	שחור ולבן · 75%
+pptx.chrome.black-white-horizontal-lines	שחור ולבן · קווים אופקיים
+pptx.chrome.black-white-vertical-lines	שחור ולבן · קווים אנכיים
+pptx.chrome.black-white-diagonal-grid	שחור ולבן · רשת אלכסונית
+pptx.chrome.rows-columns	שורות ועמודות
+pptx.chrome.none-timing-only	ללא (תזמון בלבד)
+pptx.chrome.line-weight	עובי קו
+pptx.chrome.border-weight	עובי גבול
+pptx.chrome.border-style	סגנון גבול
+pptx.chrome.solid	מלא
+pptx.chrome.dotted-round	מנוקד (עגול)
+pptx.chrome.long-dash	מקף ארוך
+pptx.chrome.long-dash-dot	מקף ארוך-נקודה
+pptx.chrome.dashed-fine	מקווקו (דק)
+pptx.chrome.dotted-square	מנוקד (מרובע)
+pptx.chrome.dash-dot-fine	מקף-נקודה (דק)
+pptx.chrome.dash-dot-dot-fine	מקף-נקודה-נקודה (דק)
+pptx.chrome.no-border	ללא גבול
+pptx.chrome.theme-fonts	גופני ערכת נושא
+pptx.chrome.highlight-color	צבע הדגשה
+pptx.common.fill	מילוי
+pptx.chrome.format-options-sidebar	אפשרויות עיצוב (סרגל צד)
+pptx.chrome.animations	אנימציות
+pptx.chrome.animations-motion	אנימציות (תנועה)
+pptx.chrome.crop-picture	חתוך תמונה
+pptx.chrome.reset-crop	אפס חיתוך
+pptx.chrome.replace-picture	החלף תמונה
+pptx.chrome.begin-arrow	חץ התחלה
+pptx.chrome.end-arrow	חץ סיום
+pptx.chrome.dashed	· מקווקו
+pptx.chrome.fill-line	מילוי וקו
+pptx.chrome.slide-size	גודל שקף
+pptx.crop-panel.enter-finite-numbers-left-right	הזן מספרים סופיים; סך השמאל והימין, וסך העליון והתחתון, חייבים להיות כל אחד מתחת ל-100%.
+pptx.crop-panel.keeps-picture-frame-negative	שומר על מסגרת התמונה. ערכים שליליים מוסיפים שוליים.
+pptx.crop-panel.left-percent	שמאל
+pptx.crop-panel.top-percent	למעלה
+pptx.crop-panel.right-percent	ימין
+pptx.crop-panel.bottom-percent	למטה
+pptx.crop-panel.crop-picture	חיתוך תמונה
+pptx.crop-panel.unit	יחידה
+pptx.crop-panel.size	גודל: {width} x {height}
+pptx.editing.click-drag-place-text-box	לחץ או גרור כדי להציב תיבת טקסט (Esc לביטול)
+pptx.editing.drag-place-shape-shift-square	גרור כדי להציב צורה (Shift לריבוע/עיגול, Esc לביטול)
+pptx.misc.drag-draw-line-shift-45	גרור כדי לצייר קו (Shift לצעדים של 45°, Esc לביטול)
+pptx.editing.group	קבוצה
+pptx.find.match-case	✓ התאם רישיות
+pptx.find.whole-words	✓ מילים שלמות
+pptx.frame-panel.height-width-must-0-1584	הגובה והרוחב חייבים להיות בין 0 ל-1584 ס״מ, המיקום בין -1584 ל-1584 ס״מ, והסיבוב זווית במעלות.
+pptx.frame-panel.height-cm	גובה
+pptx.frame-panel.width-cm	רוחב
+pptx.frame-panel.scale-height-percent	קנה מידה לגובה
+pptx.frame-panel.scale-width-percent	קנה מידה לרוחב
+pptx.frame-panel.rotation-degrees	סיבוב
+pptx.frame-panel.horizontal-position-cm-top-left	מיקום אופקי
+pptx.frame-panel.vertical-position-cm-top-left	מיקום אנכי
+pptx.frame-panel.size-position	גודל ומיקום
+pptx.glow-panel.target-shape-has-changed-reopen	הצורה שנבחרה השתנתה. פתח מחדש את ההגדרות.
+pptx.glow-panel.enter-radius-0-169093-20055118	הזן רדיוס בין 0 ל-169093.20055118 נק׳, צבע RGB בן 6 ספרות, ועוצמה של 0-100%.
+pptx.glow-panel.glow-cannot-saved-selected-shape	לא ניתן לשמור זוהר זה לצורה שנבחרה.
+pptx.glow-panel.radius-pt	רדיוס
+pptx.gradient-panel.color-rgb-rrggbb	צבע
+pptx.gradient-panel.intensity-percent	אטימות
+pptx.gradient-panel.horizontal-lines	קווים אופקיים
+pptx.gradient-panel.vertical-lines	קווים אנכיים
+pptx.gradient-panel.light-horizontal-lines	קווים אופקיים בהירים
+pptx.gradient-panel.light-vertical-lines	קווים אנכיים בהירים
+pptx.gradient-panel.dark-horizontal-lines	קווים אופקיים כהים
+pptx.gradient-panel.dark-vertical-lines	קווים אנכיים כהים
+pptx.gradient-panel.narrow-horizontal-lines	קווים אופקיים צרים
+pptx.gradient-panel.narrow-vertical-lines	קווים אנכיים צרים
+pptx.gradient-panel.dashed-horizontal-lines	קווים אופקיים מקווקווים
+pptx.gradient-panel.dashed-vertical-lines	קווים אנכיים מקווקווים
+pptx.gradient-panel.cross	צלב
+pptx.gradient-panel.large-grid	רשת גדולה
+pptx.gradient-panel.small-grid	רשת קטנה
+pptx.gradient-panel.dotted-grid	רשת מנוקדת
+pptx.gradient-panel.downward-diagonal	אלכסון יורד
+pptx.gradient-panel.upward-diagonal	אלכסון עולה
+pptx.gradient-panel.light-downward-diagonal	אלכסון יורד בהיר
+pptx.gradient-panel.light-upward-diagonal	אלכסון עולה בהיר
+pptx.gradient-panel.dark-downward-diagonal	אלכסון יורד כהה
+pptx.gradient-panel.dark-upward-diagonal	אלכסון עולה כהה
+pptx.gradient-panel.wide-downward-diagonal	אלכסון יורד רחב
+pptx.gradient-panel.wide-upward-diagonal	אלכסון עולה רחב
+pptx.gradient-panel.dashed-downward-diagonal	אלכסון יורד מקווקו
+pptx.gradient-panel.dashed-upward-diagonal	אלכסון עולה מקווקו
+pptx.gradient-panel.diagonal-cross	צלב אלכסוני
+pptx.gradient-panel.small-checker-board	לוח משבצות קטן
+pptx.gradient-panel.large-checker-board	לוח משבצות גדול
+pptx.gradient-panel.small-confetti	קונפטי קטן
+pptx.gradient-panel.large-confetti	קונפטי גדול
+pptx.gradient-panel.horizontal-brick	לבנים אופקיות
+pptx.gradient-panel.diagonal-brick	לבנים אלכסוניות
+pptx.gradient-panel.solid-diamond	יהלום מלא
+pptx.gradient-panel.outlined-diamond	יהלום מתאר
+pptx.gradient-panel.dotted-diamond	יהלום מנוקד
+pptx.gradient-panel.plaid	משבצות סקוטיות
+pptx.gradient-panel.sphere	כדור
+pptx.gradient-panel.weave	ארג
+pptx.gradient-panel.divot	חריץ
+pptx.gradient-panel.shingle	רעפים
+pptx.gradient-panel.trellis	סבך
+pptx.gradient-panel.zig-zag	זיגזג
+pptx.gradient-panel.target-has-changed-reopen-settings	היעד השתנה. פתח מחדש את ההגדרות.
+pptx.gradient-panel.enter-6-digit-rgb-color	הזן צבע RGB בן 6 ספרות ואטימות של 0-100%.
+pptx.gradient-panel.enter-position-intensity-0-100	הזן מיקום ועוצמה של 0-100%, צבע RGB בן 6 ספרות, ומוקד בין -2147483.648 ל-2147483.647%.
+pptx.gradient-panel.enter-angle-0-more-less	הזן זווית של 0 ומעלה ופחות מ-360 מעלות, מיקום ואטימות של 0-100%, וצבע RGB בן 6 ספרות.
+pptx.gradient-panel.fill-cannot-saved-selected-target	לא ניתן לשמור מילוי זה ליעד שנבחר.
+pptx.gradient-panel.path-gradient	מעבר צבע נתיבי
+pptx.gradient-panel.linear-gradient	מעבר צבע ליניארי
+pptx.gradient-panel.not-supported	לא נתמך
+pptx.gradient-panel.focus-left-percent	מוקד שמאל
+pptx.gradient-panel.focus-top-percent	מוקד למעלה
+pptx.gradient-panel.focus-right-percent	מוקד ימין
+pptx.gradient-panel.focus-bottom-percent	מוקד למטה
+pptx.gradient-panel.angle-degrees	זווית
+pptx.gradient-panel.foreground	חזית
+pptx.gradient-panel.position-percent	מיקום
+pptx.gradient-panel.select-type	סוג
+pptx.insets-panel.enter-finite-number-0-more	הזן מספר סופי של 0 ומעלה עבור השוליים.
+pptx.paragraph-panel.target-text-has-changed-confirm	הטקסט שנבחר השתנה. אשר את הקלט שלך ופתח מחדש את החלונית.
+pptx.insets-panel.enter-text-scale-1-100	הזן קנה מידה לטקסט של 1-100%, או השאר ריק כדי לשמור על הערך הנוכחי.
+pptx.insets-panel.text-scale-cannot-changed-target	לא ניתן לשנות את קנה המידה לטקסט עבור יעד זה. ההגדרות לא הוחלו.
+pptx.insets-panel.left-cm	שמאל
+pptx.insets-panel.top-cm	למעלה
+pptx.insets-panel.right-cm	ימין
+pptx.insets-panel.bottom-cm	למטה
+pptx.insets-panel.text-zoom-percent-blank-keep	קנה מידה לטקסט
+pptx.insets-panel.internal-margins-text-zoom	שוליים פנימיים וזום טקסט
+pptx.insets-panel.columns	עמודות
+pptx.insets-panel.column-spacing-cm	מרווח בין עמודות
+pptx.insets-panel.enter-columns-1-16	הזן מספר עמודות מ-1 עד 16, ומרווח של 0 ומעלה.
+pptx.mod.fit-slide-window	התאם שקף לחלון
+pptx.notes.click-add-notes	לחץ כדי להוסיף הערות
+pptx.misc.enter-line-spacing-multiple	הזן מכפיל מרווח שורות גדול מ-0 (עד 10) או בנקודות, ומרווח לפני/אחרי של 0-4000 נק׳.
+pptx.paragraph-panel.default-line-spacing	מרווח שורות ברירת מחדל
+pptx.paragraph-panel.exactly-pt	מדויק
+pptx.paragraph-panel.alignment-mixed-font-sizes-keep	יישור גופנים מעורב
+pptx.paragraph-panel.line-spacing-value	ערך מרווח שורות
+pptx.paragraph-panel.before-pt	לפני
+pptx.paragraph-panel.after-pt	אחרי
+pptx.paragraph-panel.start-at	התחל ממספר
+pptx.paragraph-panel.invalid-start-at	המספר להתחלה חייב להיות מספר שלם בין 1 ל-32767
+pptx.misc.line-paragraph-spacing	מרווח שורות ופסקאות
+pptx.section-panel.new-section	מקטע חדש
+pptx.section-panel.slide-structure-has-changed	מבנה השקפים השתנה. אשר את הקלט שלך ופתח מחדש את החלונית.
+pptx.section-panel.enter-name	הזן שם
+pptx.section-panel.default-section	מקטע ברירת מחדל
+pptx.section-panel.cannot-apply-because-original	לא ניתן להחיל מכיוון שהמקור לא ניתן לשמירה בעת השמירה
+pptx.shadow-panel.enter-blur-distance-0-169093	הזן טשטוש ומרחק של 0-169093.20055118 נק׳, זווית של 0 ומעלה ופחות מ-360 מעלות, צבע RGB בן 6 ספרות, ועוצמה של 0-100%.
+pptx.shadow-panel.outer-shadow-cannot-saved-selected	לא ניתן לשמור צל חיצוני זה לצורה שנבחרה.
+pptx.shadow-panel.blur-pt	טשטוש
+pptx.shadow-panel.distance-pt	מרחק
+pptx.size-panel.width-cm	רוחב (ס״מ)
+pptx.size-panel.height-cm	גובה (ס״מ)
+pptx.size-panel.enter-width-height-between-2	הזן רוחב וגובה בין 2.54 ל-142.24 ס״מ.
+pptx.size-panel.keeps-position-size-shapes	שומר על המיקום והגודל של הצורות
+pptx.size-panel.custom-slide-size	גודל שקף מותאם אישית
+pptx.slideshow.end-slide-show-click-exit	סוף מצגת. לחץ כדי לצאת.
+pptx.links.next-slide	השקף הבא
+pptx.slideshow.last-slide	(שקף אחרון)
+pptx.slideshow.no-notes	(אין הערות)
+pptx.timing-panel.enter-finite-numbers-duration-0	הזן מספרים סופיים: משך 0-4294967.295 שניות, מעבר אוטומטי 0-2147483.647 שניות.
+pptx.timing-panel.target-slide-transition-settings	השקף או הגדרות המעבר שנבחרו השתנו. פתח מחדש את החלונית.
+pptx.timing-panel.timing-deleted-slide	תזמון של שקף שנמחק
+pptx.timing-panel.transition-duration-s	משך המעבר
+pptx.timing-panel.mouse-click	✓ בלחיצת עכבר
+pptx.timing-panel.mouse-click-2	בלחיצת עכבר
+pptx.timing-panel.after	✓ אחרי
+pptx.timing-panel.after-2	אחרי
+pptx.timing-panel.advance-after-s	מעבר אחרי
+pptx.chrome.strikethrough	קו חוצה
+pptx.goto.section	מקטע
+pptx.chrome.add-stop	הוסף עצירה
+pptx.chrome.find-whole-words-only	חפש מילים שלמות בלבד
+pptx.chrome.standard-4-3	רגיל (4:3)
+pptx.chrome.widescreen-16-9	מסך רחב (16:9)
+pptx.chrome.gradient	מעבר צבע
+pptx.chrome.pattern	תבנית
+pptx.chrome.picture	תמונה
+pptx.chrome.order	סדר
+pptx.chrome.no-color	ללא צבע
+pptx.chrome.border-style-2	סגנון גבול
+pptx.chrome.border-color	צבע גבול
+pptx.chart-actions	קלט נתוני תרשים
+pptx.chart.apply	החל
+pptx.chart.cancel	ביטול
+pptx.chart.data	ערוך נתונים…
+pptx.chart.data-quick	ערוך נתונים (מהיר)…
+pptx.insert-chart.column	עמודות מקובצות
+pptx.insert-chart.stacked-column	עמודות מוערמות
+pptx.insert-chart.percent-stacked-column	עמודות מוערמות 100%
+pptx.insert-chart.3d-clustered-column	עמודות מקובצות תלת-ממד
+pptx.insert-chart.3d-stacked-column	עמודות מוערמות תלת-ממד
+pptx.insert-chart.3d-percent-stacked-column	עמודות מוערמות 100% תלת-ממד
+pptx.insert-chart.3d-column	עמודות תלת-ממד
+pptx.insert-chart.bar	פסים מקובצים
+pptx.insert-chart.stacked-bar	פסים מוערמים
+pptx.insert-chart.percent-stacked-bar	פסים מוערמים 100%
+pptx.insert-chart.3d-clustered-bar	פסים מקובצים תלת-ממד
+pptx.insert-chart.3d-stacked-bar	פסים מוערמים תלת-ממד
+pptx.insert-chart.3d-percent-stacked-bar	פסים מוערמים 100% תלת-ממד
+pptx.insert-chart.line	קו
+pptx.insert-chart.stacked-line	קו מוערם
+pptx.insert-chart.percent-stacked-line	קו מוערם 100%
+pptx.insert-chart.3d-line	קו תלת-ממד
+pptx.insert-chart.area	שטח
+pptx.insert-chart.stacked-area	שטח מוערם
+pptx.insert-chart.percent-stacked-area	שטח מוערם 100%
+pptx.insert-chart.3d-area	שטח תלת-ממד
+pptx.insert-chart.3d-stacked-area	שטח מוערם תלת-ממד
+pptx.insert-chart.3d-percent-stacked-area	שטח מוערם 100% תלת-ממד
+pptx.insert-chart.pie	עוגה
+pptx.insert-chart.3d-pie	עוגה תלת-ממד
+pptx.insert-chart.doughnut	טבעת
+pptx.insert-chart.scatter	פיזור
+pptx.insert-chart.scatter-smooth	פיזור עם קווים חלקים
+pptx.insert-chart.scatter-lines	פיזור עם קווים ישרים
+pptx.insert-chart.bubble	בועות
+pptx.insert-chart.combo-column-line	עמודות מקובצות - קו
+pptx.insert-chart.combo-column-line-secondary	עמודות מקובצות - קו בציר משני
+pptx.insert-chart.combo-area-column	שטח מוערם - עמודות מקובצות
+chart.labels.value	הצג ערכים
+chart.labels.none	ללא
+chart.labels.center	מרכז
+chart.labels.inside-end	בקצה פנימי
+chart.labels.inside-base	בבסיס פנימי
+chart.labels.outside-end	בקצה חיצוני
+chart.labels.above	מעל
+chart.labels.below	מתחת
+chart.labels.left	שמאל
+chart.labels.right	ימין
+chart.labels.best-fit	התאמה מיטבית
+chart.labels.content-menu	אפשרויות תווית
+chart.labels.show-value	ערך
+chart.labels.show-category	שם קטגוריה
+chart.labels.show-series-name	שם סדרה
+chart.labels.show-percent	אחוז
+chart.title.none	ללא
+chart.title.above	מעל התרשים
+chart.legend.none	ללא
+chart.legend.right	ימין
+chart.legend.top	למעלה
+chart.legend.left	שמאל
+chart.legend.bottom	למטה
+pptx.chart.title-menu	כותרת תרשים
+pptx.chart.legend-menu	מקרא
+pptx.chart.labels-menu	תוויות נתונים
+pptx.chart.axis-settings	הגדרות צירים
+pptx.chart.axis-menu	ציר
+pptx.chart.val-axis	ציר אנכי (ערכים)
+pptx.chart.cat-axis	ציר אופקי (קטגוריות)
+pptx.chart.axis.min	מינימום
+pptx.chart.axis.min-auto	אוטומטי
+pptx.chart.axis.min-0	קבוע על 0
+pptx.chart.axis.max	מקסימום
+pptx.chart.axis.max-auto	אוטומטי
+pptx.chart.axis.max-100	100
+pptx.chart.axis.max-1000	1,000
+pptx.chart.axis.major	יחידה ראשית
+pptx.chart.axis.major-auto	אוטומטי
+pptx.chart.axis.major-10	10
+pptx.chart.axis.major-20	20
+pptx.chart.axis.major-50	50
+pptx.chart.axis.major-100	100
+pptx.chart.axis.display-units	יחידות תצוגה
+pptx.chart.axis.disp-none	ללא
+pptx.chart.axis.disp-hundreds	מאות
+pptx.chart.axis.disp-thousands	אלפים
+pptx.chart.axis.disp-millions	מיליונים
+pptx.chart.axis.disp-billions	מיליארדים
+pptx.chart.axis.log-scale	סקאלה לוגריתמית
+pptx.chart.axis.reversed	ערכים בסדר הפוך
+pptx.chart.trendline-menu	קו מגמה
+pptx.chart.trendline.none	ללא
+pptx.chart.trendline.linear	ליניארי
+pptx.chart.trendline.exp	אקספוננציאלי
+pptx.chart.trendline.log	לוגריתמי
+pptx.chart.trendline.poly	פולינומי
+pptx.chart.trendline.power	חזקה
+pptx.chart.trendline.moving-avg	ממוצע נע
+pptx.chart.trendline.disp-eq	הצג משוואה בתרשים
+pptx.chart.trendline.disp-rsqr	הצג ערך R בריבוע בתרשים
+pptx.chart.error-bars-menu	סרגלי שגיאה
+pptx.chart.error-bars.none	ללא
+pptx.chart.error-bars.std-err	שגיאה תקנית
+pptx.chart.error-bars.fixed	ערך קבוע
+pptx.chart.error-bars.percent	אחוז
+pptx.chart.error-bars.std-dev	סטיית תקן
+pptx.chart.error-bars.both	שניהם
+pptx.chart.error-bars.plus	חיובי
+pptx.chart.error-bars.minus	שלילי
+pptx.chart.error-bars.end-cap	הצג קצה
+pptx.chart.series-format-menu	עיצוב סדרה
+pptx.chart.plot-area-menu	עיצוב אזור התרשים
+pptx.chart.series.fill	מילוי סדרה
+pptx.chart.series.outline	מתאר סדרה
+pptx.chart.series.marker	סמנים
+pptx.chart.marker.none	ללא
+pptx.chart.marker.circle	עיגול
+pptx.chart.marker.square	ריבוע
+pptx.chart.marker.diamond	מעוין
+pptx.chart.marker.triangle	משולש
+pptx.chart.stroke.0-75	0.75 נק׳
+pptx.chart.stroke.1-5	1.5 נק׳
+pptx.chart.stroke.2-25	2.25 נק׳
+pptx.chart.stroke.3-0	3 נק׳
+pptx.chart.stroke.4-5	4.5 נק׳
+pptx.chart.stroke.6-0	6 נק׳
+pptx.chart.plot-area.fill	מילוי אזור התרשים
+pptx.chart.no-series	אין סדרות
+pptx.chart.style-menu	סגנונות תרשים
+pptx.chart.style.none	ללא סגנון
+pptx.chart.style.1	סגנון 1
+pptx.chart.style.2	סגנון 2
+pptx.chart.style.3	סגנון 3
+pptx.chart.style.4	סגנון 4
+pptx.chart.style.5	סגנון 5
+pptx.chart.style.6	סגנון 6
+pptx.chart.style.7	סגנון 7
+pptx.chart.style.8	סגנון 8
+pptx.chart.palette-menu	צבעי תרשים
+pptx.chart.palette.1	צבעוני 1
+pptx.chart.palette.2	צבעוני 2
+pptx.chart.palette.3	צבעוני 3
+pptx.chart.palette.4	צבעוני 4
+pptx.chart.palette.5	מונוכרומטי 1
+pptx.chart.palette.6	מונוכרומטי 2
+pptx.chart.palette.7	מונוכרומטי 3
+pptx.chart.palette.8	מונוכרומטי 4
+pptx.chart.palette.9	מונוכרומטי 5
+pptx.chart.palette.10	מונוכרומטי 6
+pptx.chart.first-angle-menu	זווית הפרוסה הראשונה
+pptx.chart.first-angle.0	0°
+pptx.chart.first-angle.45	45°
+pptx.chart.first-angle.90	90°
+pptx.chart.first-angle.180	180°
+pptx.chart.first-angle.270	270°
+pptx.chart.hole-size-menu	גודל החור בטבעת
+pptx.chart.hole-size.25	25%
+pptx.chart.hole-size.50	50%
+pptx.chart.hole-size.75	75%
+pptx.chart.bubble-scale-menu	גודל בועה
+pptx.chart.bubble-scale.50	50%
+pptx.chart.bubble-scale.100	100%
+pptx.chart.bubble-scale.150	150%
+pptx.chart.bubble-scale.200	200%
+pptx.chart.bubble-scale.250	250%
+pptx.chart.scatter-smooth-menu	קווים חלקים
+pptx.chart.scatter-smooth.straight	קווים ישרים
+pptx.chart.scatter-smooth.smooth	קווים חלקים
+pptx.chrome.change-colors	שנה צבעים
+pptx.chrome.change-chart-colors	שנה צבעי תרשים
+pptx.chrome.series-format	עיצוב סדרה
+pptx.chrome.format-data-series	עיצוב סדרת נתונים
+pptx.chrome.plot-area	אזור התרשים
+pptx.chrome.format-plot-area	עיצוב אזור התרשים
+pptx.chrome.all-series	כל הסדרות
+pptx.chrome.trendline	קו מגמה
+pptx.chrome.error-bars	סרגלי שגיאה
+pptx.chrome.axis	ציר
+pptx.chrome.format-axis	עיצוב ציר
+pptx.chart-panel.values-must-numeric-blank-auto	הערכים חייבים להיות מספריים (ריק לאוטומטי)
+pptx.misc.enter-number-value-leave-blank	הזן מספר לערך (השאר ריק לאין ערך)
+pptx.pivot.category	קטגוריה
+pptx.chart-panel.series-names-categories-values	שמות סדרות, קטגוריות וערכים (השאר ריק לאין ערך)
+pptx.chart-data.chart-data	נתוני תרשים
+pptx.chrome.edit-data	ערוך נתונים
+pptx.chrome.edit-chart-data	ערוך נתוני תרשים
+pptx.chrome.data-labels	תוויות נתונים
+pptx.misc.click-add-title	לחץ כדי להוסיף כותרת
+pptx.misc.click-add-subtitle	לחץ כדי להוסיף כותרת משנה
+pptx.misc.click-add-text	לחץ כדי להוסיף טקסט
+shape.rect	מלבן
+shape.roundRect	מלבן מעוגל
+shape.ellipse	אליפסה
+shape.triangle	משולש שווה-שוקיים
+shape.rtTriangle	משולש ישר-זווית
+shape.diamond	מעוין
+shape.pentagon	מחומש
+shape.hexagon	משושה
+shape.rightArrow	חץ: ימינה
+shape.leftArrow	חץ: שמאלה
+shape.upArrow	חץ: למעלה
+shape.downArrow	חץ: למטה
+shape.star5	כוכב: 5 קודקודים
+shape.wedgeRectCallout	בועת דיבור: מלבן
+shape.cloud	ענן
+shape.heart	לב
+color.black	שחור
+color.dark-gray	אפור כהה
+color.gray	אפור
+color.light-gray	אפור בהיר
+color.white	לבן
+color.dark-red	אדום כהה
+color.red	אדום
+color.orange	כתום
+color.yellow	צהוב
+color.light-green	ירוק בהיר
+color.green	ירוק
+color.light-blue	כחול בהיר
+color.blue	כחול
+color.dark-blue	כחול כהה
+color.purple	סגול
+color.accent1	הדגשה 1 (כחול)
+pptx.text.top	למעלה
+pptx.text.middle	אמצע
+pptx.text.bottom	למטה
+pptx.text.horizontal	אופקי
+pptx.text.vertical	אנכי
+pptx.text.clockwise	סובב את כל הטקסט ב-90°
+pptx.text.counterclockwise	סובב את כל הטקסט ב-270°
+pptx.text.scale100	קנה מידה לטקסט 100%
+pptx.text.scale80	קנה מידה לטקסט 80%
+pptx.text.scale50	קנה מידה לטקסט 50%
+pptx.crop.left	חתוך 10% מהשמאל
+pptx.crop.right	חתוך 10% מהימין
+pptx.crop.top	חתוך 10% מלמעלה
+pptx.crop.bottom	חתוך 10% מלמטה
+pptx.crop.center	חתוך 10% מכל הצדדים
+pptx.crop.aspect	יחס גובה-רוחב
+pptx.crop.aspect.1-1	1:1 (ריבוע)
+pptx.crop.aspect.portrait	לאורך
+pptx.crop.aspect.2-3	2:3
+pptx.crop.aspect.3-4	3:4
+pptx.crop.aspect.3-5	3:5
+pptx.crop.aspect.4-5	4:5
+pptx.crop.aspect.9-16	9:16
+pptx.crop.aspect.landscape	לרוחב
+pptx.crop.aspect.3-2	3:2
+pptx.crop.aspect.4-3	4:3
+pptx.crop.aspect.5-3	5:3
+pptx.crop.aspect.5-4	5:4
+pptx.crop.aspect.16-9	16:9
+pptx.crop.aspect.16-10	16:10
+pptx.crop.shape	חיתוך לצורה
+pptx.crop.shape.rect	מלבן (פינות ישרות)
+pptx.crop.shape.round-small	מלבן מעוגל (קטן: 10%)
+pptx.crop.shape.round-medium	מלבן מעוגל (בינוני: 20%)
+pptx.crop.shape.round-large	מלבן מעוגל (גדול: 33%)
+pptx.crop.shape.round-full	מלבן מעוגל (מלא: 50%)
+pptx.gradient.circle	עיגול
+pptx.gradient.rect	מלבן
+pptx.gradient.shape	צורה
+pptx.paragraph.font-auto	אוטומטי
+pptx.paragraph.font-top	למעלה
+pptx.paragraph.font-center	במרכז
+pptx.paragraph.font-baseline	קו בסיס
+pptx.paragraph.font-bottom	למטה
+pptx.shadow.none	ללא צל
+pptx.shadow.right	ימין, 4 נק׳
+pptx.shadow.diagonal	ימין תחתון, 4 נק׳
+pptx.shadow.soft	ימין תחתון, טשטוש 4 נק׳
+pptx.text.shadow.none	ללא צל
+pptx.text.shadow.offset-diagonal-bottom-right	הזזה: ימין תחתון
+pptx.text.shadow.offset-bottom	הזזה: למטה
+pptx.text.shadow.offset-right	הזזה: ימינה
+pptx.text.shadow.offset-diagonal-bottom-left	הזזה: שמאל תחתון
+pptx.glow.none	ללא זוהר
+pptx.glow.blue5	כחול, 5 נק׳
+pptx.glow.blue10	כחול, 10 נק׳
+pptx.glow.yellow10	צהוב, 10 נק׳
+pptx.reflection.none	ללא השתקפות
+pptx.reflection.tight	השתקפות הדוקה
+pptx.reflection.half	השתקפות חצי
+pptx.reflection.full	השתקפות מלאה
+pptx.soft-edge.none	ללא קצוות רכים
+pptx.soft-edge.1pt	1 נק׳
+pptx.soft-edge.2-5pt	2.5 נק׳
+pptx.soft-edge.5pt	5 נק׳
+pptx.soft-edge.10pt	10 נק׳
+pptx.soft-edge.25pt	25 נק׳
+pptx.soft-edge.50pt	50 נק׳
+pptx.bevel.none	ללא שיפוע
+pptx.bevel.circle	עיגול
+pptx.bevel.relaxed-inset	הזחה רגועה
+pptx.bevel.slope	שיפוע
+pptx.bevel.cross	צלב
+pptx.bevel.angle	זווית
+pptx.bevel.soft-round	מעוגל רך
+pptx.bevel.convex	קמור
+pptx.bevel.cool-slant	שיפוע קריר
+pptx.bevel.hard-edge	קצה קשיח
+pptx.bevel.art-deco	ארט דקו
+pptx.3d-rotation.none	ללא סיבוב
+pptx.3d-rotation.isometric-right-up	איזומטרי: ימין למעלה
+pptx.3d-rotation.isometric-left-up	איזומטרי: שמאל למעלה
+pptx.3d-rotation.isometric-top-up	איזומטרי: למעלה
+pptx.3d-rotation.off-axis-1-top	ציר חורג 1: למעלה
+pptx.3d-rotation.off-axis-1-left	ציר חורג 1: שמאל
+pptx.3d-rotation.off-axis-1-right	ציר חורג 1: ימין
+pptx.3d-rotation.perspective-front	פרספקטיבה: חזית
+pptx.3d-rotation.perspective-above	פרספקטיבה: מלמעלה
+pptx.3d-rotation.perspective-below	פרספקטיבה: מלמטה
+pptx.3d-rotation.perspective-left	פרספקטיבה: שמאל
+pptx.3d-rotation.perspective-right	פרספקטיבה: ימין
+pptx.3d-rotation.oblique-top-left	אלכסוני: שמאל עליון
+pptx.3d-rotation.oblique-top-right	אלכסוני: ימין עליון
+pptx.3d-depth.none	ללא עומק
+pptx.3d-depth.10pt	10 נק׳
+pptx.3d-depth.20pt	20 נק׳
+pptx.3d-depth.36pt	36 נק׳
+pptx.3d-depth.72pt	72 נק׳
+table.new.2x2	2 שורות × 2 עמודות
+table.new.3x3	3 שורות × 3 עמודות
+table.new.3x4	3 שורות × 4 עמודות
+table.new.4x4	4 שורות × 4 עמודות
+table.new.5x5	5 שורות × 5 עמודות
+table.new.6x4	6 שורות × 4 עמודות
+table.insert-above	הוסף שורה מעל
+table.insert-below	הוסף שורה מתחת
+table.insert-left	הוסף עמודה משמאל
+table.insert-right	הוסף עמודה מימין
+table.remove-row	מחק שורה
+table.remove-column	מחק עמודה
+table.borders	גבולות
+table.borders.all	כל הגבולות
+table.borders.none	ללא גבול
+table.borders.outside	גבולות חיצוניים
+table.borders.inside	גבולות פנימיים
+table.borders.top	גבול עליון
+table.borders.bottom	גבול תחתון
+table.borders.left	גבול שמאלי
+table.borders.right	גבול ימני
+table.borders.diagonal-down	גבול אלכסוני יורד
+table.borders.diagonal-up	גבול אלכסוני עולה
+table.borders.weight	עובי
+table.borders.0-5pt	0.5 נק׳
+table.borders.1pt	1 נק׳
+table.borders.1-5pt	1.5 נק׳
+table.borders.2-25pt	2.25 נק׳
+table.borders.3pt	3 נק׳
+table.borders.4-5pt	4.5 נק׳
+table.borders.6pt	6 נק׳
+table.borders.color	צבע
+table.borders.black	שחור
+table.borders.white	לבן
+table.borders.red	אדום
+table.borders.blue	כחול
+table.borders.yellow	צהוב
+table.borders.green	ירוק
+transition.cut	חיתוך
+transition.fade	דהייה
+transition.push	דחיפה
+transition.wipe	מחייה
+transition.split	פיצול
+transition.cover	כיסוי
+transition.pull	חשיפה
+transition.randomBar	פסים אקראיים
+transition.circle	צורה
+transition.dissolve	התמוססות
+transition.zoom	זום
+transition.vortex	מערבולת
+transition.ripple	אדווה
+transition.glitter	נצנוץ
+transition.wheel	גלגל
+transition.duration.500	משך: 0.5 שנ׳
+transition.duration.1000	משך: 1 שנ׳
+transition.duration.2000	משך: 2 שנ׳
+transition.after.none	אל תעבור אוטומטית
+transition.after.0	מעבר אוטומטי אחרי 0 שנ׳
+transition.after.1000	מעבר אוטומטי אחרי 1 שנ׳
+transition.after.5000	מעבר אוטומטי אחרי 5 שנ׳
+transition.after.10000	מעבר אוטומטי אחרי 10 שנ׳
+cap.flat	שטוח
+cap.round	עגול
+cap.square	מרובע
+compound.single	בודד
+compound.double	כפול
+compound.thick-thin	עבה-דק
+compound.thin-thick	דק-עבה
+compound.triple	משולש
+end.none	ללא
+end.triangle	חץ משולש
+end.arrow	חץ פתוח
+end.stealth	חץ סטלת
+end.diamond	חץ מעוין
+end.oval	חץ אליפטי
+end.width	רוחב
+end.length	אורך
+end.width.small	קטן
+end.width.medium	בינוני
+end.width.large	גדול
+end.length.small	קטן
+end.length.medium	בינוני
+end.length.large	גדול
+order.front	הבא לחזית
+order.forward	הבא קדימה
+order.backward	שלח אחורה
+order.back	שלח לרקע
+arrange.left	יישור לשמאל
+arrange.center	יישור למרכז
+arrange.right	יישור לימין
+arrange.top	יישור לחלק העליון
+arrange.middle	יישור לאמצע
+arrange.bottom	יישור לחלק התחתון
+fill.gradient.0	כחול ללבן, 0°
+fill.gradient.90	כחול ללבן, 90°
+fill.gradient.180	כחול ללבן, 180°
+fill.gradient.270	כחול ללבן, 270°
+fill.path.circle	מרכז כחול ללבן, עיגול
+fill.path.rect	מרכז כחול ללבן, מלבן
+fill.path.shape	מרכז כחול ללבן, צורה
+pptx.chrome.clear-all-formatting	נקה את כל העיצוב (⌘\)
+pptx.chrome.name-sec-s	{name} · {sec} שנ׳
+pptx.chrome.count-shapes-selected	נבחרו {count} צורות
+pptx.chrome.pattern-preset	תבנית ({preset})
+pptx.chrome.slide-index	שקף {index}
+pptx.grid-view.slide-n	שקף {n}
+pptx.timing-panel.transition-timing-slide-index	תזמון המעבר של שקף {index}
+pptx.copy-slide	העתק שקף
+pptx.cut-slide	גזור שקף
+pptx.paste-slide	הדבק שקף
+xlsx.new-note	הערה חדשה
+xlsx.note-edit	ערוך הערה
+xlsx.note-delete	מחק הערה
+xlsx.clear-comments	נקה הערות והערות שוליים
+pptx.animation.preview	תצוגה מקדימה
+pptx.animation.play-all	הפעל הכול
+pptx.animation.entrance	כניסה
+pptx.animation.emphasis	הדגשה
+pptx.animation.exit	יציאה
+pptx.animation.in.appear	הופעה
+pptx.animation.in.fade	דהייה
+pptx.animation.in.fly-bottom	טיסה פנימה (מלמטה)
+pptx.animation.in.fly-left	טיסה פנימה (משמאל)
+pptx.animation.in.fly-right	טיסה פנימה (מימין)
+pptx.animation.in.fly-top	טיסה פנימה (מלמעלה)
+pptx.animation.in.float	ריחוף פנימה
+pptx.animation.in.float-down	ריחוף פנימה (למטה)
+pptx.animation.in.wipe	מחייה
+pptx.animation.in.wipe-bottom	מחייה (מלמטה)
+pptx.animation.in.wipe-left	מחייה (משמאל)
+pptx.animation.in.wipe-right	מחייה (מימין)
+pptx.animation.in.wipe-top	מחייה (מלמעלה)
+pptx.animation.in.zoom	זום
+pptx.animation.in.replay	הפעל שוב
+pptx.animation.em.spin	סיבוב
+pptx.animation.em.grow	הגדלה/הקטנה
+pptx.animation.out.disappear	היעלמות
+pptx.animation.out.fade	דהייה
+pptx.animation.out.fly-bottom	טיסה החוצה (למטה)
+pptx.animation.out.fly-left	טיסה החוצה (שמאלה)
+pptx.animation.out.fly-right	טיסה החוצה (ימינה)
+pptx.animation.out.fly-top	טיסה החוצה (למעלה)
+pptx.animation.out.float	ריחוף החוצה
+pptx.animation.out.float-up	ריחוף החוצה (למעלה)
+pptx.animation.out.wipe	מחייה
+pptx.animation.out.wipe-bottom	מחייה (למטה)
+pptx.animation.out.wipe-left	מחייה (שמאלה)
+pptx.animation.out.wipe-right	מחייה (ימינה)
+pptx.animation.out.wipe-top	מחייה (למעלה)
+pptx.animation.out.zoom	זום
+pptx.animation.out.rewind	חזרה אחורה
+pptx.animation.start	התחלה
+pptx.animation.start.click	בלחיצה
+pptx.animation.start.with	יחד עם הקודם
+pptx.animation.start.after	אחרי הקודם
+pptx.animation.duration	משך
+pptx.animation.duration.500	0.5 שניות
+pptx.animation.duration.1000	שנייה אחת
+pptx.animation.duration.2000	2 שניות
+pptx.animation.delay	השהיה
+pptx.animation.delay.0	ללא
+pptx.animation.delay.500	0.5 שניות
+pptx.animation.delay.1000	שנייה אחת
+pptx.animation.delay.2000	2 שניות
+pptx.animation.repeat	חזרה
+pptx.animation.repeat.none	ללא
+pptx.animation.repeat.2	2
+pptx.animation.repeat.3	3
+pptx.animation.repeat.4	4
+pptx.animation.repeat.5	5
+pptx.animation.repeat.10	10
+pptx.animation.repeat.until-click	עד הלחיצה הבאה
+pptx.animation.repeat.until-end	עד סוף השקף
+pptx.animation.autoreverse	היפוך אוטומטי
+pptx.animation.rewind	החזר לתחילה בסיום ההפעלה
+pptx.animation.smooth	חלק
+pptx.animation.smooth.none	ללא (ליניארי)
+pptx.animation.smooth.start	התחלה חלקה (50%)
+pptx.animation.smooth.end	סיום חלק (50%)
+pptx.animation.smooth.both	שניהם (התחלה וסיום)
+pptx.animation.smooth-start	התחלה חלקה
+pptx.animation.smooth-end	סיום חלק
+pptx.animation.after	אחרי האנימציה
+pptx.animation.after.hold	המשך להציג
+pptx.animation.after.hide	הסתר אחרי האנימציה
+pptx.animation.after.dim	עמעם בצבע
+pptx.animation.after.hide-next	הסתר בלחיצה הבאה
+pptx.animation.remove	הסר אנימציה
+pptx.animation.order.earlier	הזז קודם
+pptx.animation.order.later	הזז מאוחר
+pptx.animation.trigger	טריגר
+pptx.animation.trigger.click	בלחיצה על
+pptx.animation.trigger.bookmark	בסימנייה
+pptx.animation.trigger.none	ללא
+pptx.chrome.change-shape	שנה צורה
+pptx.paste-slide-keep	הדבק שקף (שמור על עיצוב המקור)
+table.distribute-rows	פיזור שורות
+table.distribute-columns	פיזור עמודות
+background.apply-all	החל על הכול
+pptx.header-footer	כותרת עליונה ותחתונה…
+pptx.header-footer.slide-number	מספר שקף
+pptx.header-footer.don-t-show-title-slide	אל תציג בשקף הכותרת
+pptx.notes-marks-panel.apply-all	החל על הכול
+pptx.animation.add	הוסף אנימציה
+pptx.animation.pane	חלונית אנימציה
+pptx.animation.path	נתיב תנועה
+pptx.animation.path.down	קו (למטה)
+pptx.animation.path.left	קו (שמאלה)
+pptx.animation.path.right	קו (ימינה)
+pptx.animation.path.up	קו (למעלה)
+pptx.animation.other	אפקט אחר
+pptx.animation.options-dialog	אפשרויות אפקט…
+pptx.animation.panel.effect	אפקט
+pptx.animation.panel.timing	תזמון
+pptx.menu.animation	אנימציה
+pptx.animation-ui.there-no-animations-slide	אין אנימציות בשקף זה.
+pptx.selection-pane.shape-n	צורה {n}
+pptx.animation-ui.animation-pane	חלונית אנימציה
+pptx.chart-data.cannot-open-chart-data	לא ניתן לפתוח את נתוני התרשים
+pptx.chart-data.cannot-apply-chart-data	לא ניתן להחיל את נתוני התרשים
+pptx.selection-pane	חלונית בחירה
+pptx.selection-pane.hide	הסתר
+pptx.selection-pane.rename	שנה שם
+pptx.selection-pane.show-all	הצג הכול
+pptx.selection-pane.hide-all	הסתר הכול
+pptx.selection-pane.selection-pane	חלונית בחירה
+pptx.selection-pane.no-shapes-slide	אין צורות בשקף זה
+align.distributed	מפוזר
+background.hide-graphics	הסתר גרפיקה של הרקע
+pptx.notes-marks-panel.update-automatically	עדכן אוטומטית
+pptx.link	קישור…
+pptx.links.links-text-table-cells-not	קישורים בטקסט בתאי טבלה אינם נתמכים עדיין
+pptx.links.web-page-file	דף אינטרנט או קובץ
+pptx.links.place-document	מקם במסמך זה
+pptx.links.address	כתובת
+pptx.links.first-slide	השקף הראשון
+pptx.links.last-slide	השקף האחרון
+pptx.links.previous-slide	השקף הקודם
+pptx.links.last-slide-viewed	השקף האחרון שנצפה
+pptx.links.end-show	סיום המצגת
+pptx.links.remove-link	הסר קישור
+pptx.links.hyperlink	קישור
+pptx.slide-size.landscape	כיוון שקף: לרוחב
+pptx.slide-size.portrait	כיוון שקף: לאורך
+pptx.size-panel.keep	שמור
+pptx.size-panel.maximize	הגדל למקסימום
+pptx.size-panel.ensure-fit	הבטח התאמה
+pptx.size-panel.shapes-scaled-fill-new-size	הצורות יוקטנו או יוגדלו כדי למלא את הגודל החדש
+pptx.size-panel.shapes-scaled-fit-new-size	הצורות יוקטנו או יוגדלו כדי להתאים לגודל החדש
+pptx.theme-colors	צבעי ערכת נושא וגופנים…
+pptx.theme.palette	לוח צבעי ערכת נושא
+pptx.theme.palette-selected	החל צבעי ערכת נושא על השקפים שנבחרו
+pptx.theme.palette.office	Office (רגיל)
+pptx.theme.palette.office_2013_2022	Office 2013 - 2022
+pptx.theme.palette.aspect	Aspect
+pptx.theme.palette.apex	Apex
+pptx.theme.palette.slate	Slate
+pptx.theme.palette.median	Median
+pptx.theme.palette.orient	Orient
+pptx.theme.palette.blue	Blue II
+pptx.theme.save-theme	שמור את ערכת הנושא הנוכחית...
+pptx.theme.effects	אפקטי ערכת נושא
+pptx.theme.effects.office	Office (רגיל)
+pptx.theme.effects.office-2007-2010	Office 2007 - 2010
+pptx.theme.effects.metro	Metro
+pptx.theme.effects.aspect	Aspect
+pptx.theme.effects.apex	Apex
+pptx.theme.effects.slate	Slate
+pptx.theme.effects.median	Median
+pptx.theme.effects.glossy	Glossy
+pptx.theme.effects.bubbles	Bubbles
+pptx.theme.effects.shadow	Shadow
+pptx.theme-panel.file-has-no-theme-colors	לקובץ זה אין צבעי ערכת נושא
+pptx.theme-panel.enter-colors-rrggbb	הזן צבעים בתבנית #RRGGBB
+pptx.theme-panel.text-background-dark-1	טקסט/רקע - כהה 1
+pptx.theme-panel.text-background-light-1	טקסט/רקע - בהיר 1
+pptx.theme-panel.text-background-dark-2	טקסט/רקע - כהה 2
+pptx.theme-panel.text-background-light-2	טקסט/רקע - בהיר 2
+pptx.theme-panel.followed-hyperlink	קישור שנפתח
+pptx.theme-panel.heading-font-latin	גופן כותרות (לטיני)
+pptx.theme-panel.heading-font-east-asian	גופן כותרות (מזרח אסייתי)
+pptx.theme-panel.body-font-latin	גופן גוף (לטיני)
+pptx.theme-panel.body-font-east-asian	גופן גוף (מזרח אסייתי)
+pptx.theme-panel.theme-colors-fonts	צבעי ערכת נושא וגופנים
+chart.type.column	עמודות מקובצות
+chart.type.column-stacked	עמודות מוערמות
+chart.type.column-percent	עמודות מוערמות 100%
+chart.type.bar	פסים מקובצים
+chart.type.bar-stacked	פסים מוערמים
+chart.type.bar-percent	פסים מוערמים 100%
+chart.type.line	קו
+chart.type.area	שטח
+chart.type.area-stacked	שטח מוערם
+chart.type.pie	עוגה
+chart.type.doughnut	טבעת
+chart.type.scatter	פיזור
+chart.type.scatter-smooth	פיזור עם קווים חלקים
+chart.type.bubble	בועות
+pptx.chrome.chart-type	סוג תרשים
+pptx.chrome.change-chart-type	שנה סוג תרשים
+pptx.chart-panel.type-combo-chart-cannot-changed	לא ניתן לשנות את הסוג של תרשים משולב
+pptx.chart-panel.chart-type-cannot-changed	לא ניתן לשנות את סוג התרשים הזה
+pptx.misc.cannot-convert-between-axis-charts	לא ניתן להמיר בין תרשימי צירים לתרשימי עוגה
+pptx.chart-panel.cannot-convert-between-charts	לא ניתן להמיר בין תרשימים מסוגים שונים
+pptx.chrome.slice-angle	זווית פרוסה
+pptx.chrome.angle-first-slice	זווית הפרוסה הראשונה
+pptx.chrome.hole-size	גודל החור
+pptx.chrome.doughnut-hole-size	גודל החור בטבעת
+pptx.chrome.bubble-size	גודל בועה
+pptx.chrome.bubble-size-scale	גודל בועה (קנה מידה)
+pptx.chrome.smooth-lines	קווים חלקים
+pptx.clips.cannot-played-here	לא ניתן לנגן זאת כאן
+pptx.clips.file-cannot-inserted	לא ניתן להוסיף קובץ זה
+pptx.clips.web-format-unsupported	פורמט קובץ זה אינו נתמך. השתמש בגרסת שולחן העבודה של ibisOffice.
+pptx.clips.web-playback-failed	הדפדפן לא הצליח לנגן אותו ({reason})
+pptx.misc.play	הפעל
+pptx.slideshow.swap-displays	החלף תצוגות
+bullet.type.disc	עיגול מלא
+bullet.type.circle	עיגול
+bullet.type.square	ריבוע
+bullet.type.box	תיבה
+bullet.type.diamond	מעוין
+bullet.type.arrow	חץ
+bullet.type.dash	מקף
+bullet.type.star	כוכב
+bullet.type.starOutline	כוכב מתאר
+bullet.type.checkHeavy	סימן וי כבד
+bullet.type.fourDiamonds	ארבעה מעוינים
+bullet.type.sparkle	ניצוץ
+bullet.type.arrowRight	חץ ימינה
+bullet.type.diamondOutline	מעוין מתאר
+bullet.type.check	סימן וי
+number.type.arabicPeriod	1. 2. 3.
+number.type.arabicParenR	1) 2) 3)
+number.type.alphaLcPeriod	א. ב. ג.
+number.type.alphaUcPeriod	A. B. C.
+number.type.alphaLcParenR	א) ב) ג)
+number.type.romanLcPeriod	i. ii. iii.
+number.type.romanUcPeriod	I. II. III.
+pptx.numbering.start-at	התחל מ
+pptx.numbering.start-at-1	התחל מ-1
+pptx.numbering.start-at-2	התחל מ-2
+pptx.numbering.start-at-3	התחל מ-3
+pptx.numbering.start-at-4	התחל מ-4
+pptx.numbering.start-at-5	התחל מ-5
+pptx.numbering.start-at-10	התחל מ-10
+pptx.numbering.options	אפשרויות תבליטים ומספור...
+pptx.index-fields.bullets	תבליטים
+pptx.chrome.bullet-symbol	סמל תבליט
+pptx.chrome.numbering	מספור
+pptx.chrome.numbering-style	סגנון מספור
+pptx.size-panel.first-slide-number	מספר השקף הראשון
+pptx.size-panel.enter-whole-number-0-9999	הזן מספר שלם בין 0 ל-9999 למספר השקף הראשון
+pptx.action-buttons	לחצני פעולה
+pptx.action.previous	חזרה או הקודם
+pptx.action.next	קדימה או הבא
+pptx.action.first	התחלה
+pptx.action.last	סוף
+pptx.action.home	בית
+pptx.action.return	חזרה
+pptx.action.help	עזרה
+pptx.action.information	מידע
+pptx.action.document	מסמך
+pptx.action.sound	צליל
+pptx.action.movie	סרט
+pptx.action.blank	מותאם אישית
+pptx.frame-panel.lock-aspect-ratio	נעילת יחס גובה-רוחב
+pptx.default-shape	הגדר כצורת ברירת מחדל (קו)
+pptx.editing.set-default-shape-line	הגדר כצורת ברירת המחדל (קו)
+pptx.export-slide-png	ייצא את השקף הנוכחי כתמונה…
+pptx.export-all-slides-png	ייצא את כל השקפים כתמונות…
+pptx.export-gif	ייצא כ-GIF מונפש…
+pptx.export-ppsx	מצגת PowerPoint (.ppsx)
+pptx.export-potx	תבנית PowerPoint (.potx)
+pptx.export-thmx	ערכת נושא של Office (.thmx)
+pptx.new-from-template	חדש מתבנית...
+pptx.outline-view	תצוגת מתאר
+pptx.notes-page-view	דף הערות
+pptx.thumbnails-view	תמונות ממוזערות
+pptx.outline.untitled	(שקף ללא כותרת)
+pptx.replace-fonts	החלף גופנים…
+pptx.replace-fonts.with	עם
+pptx.replace-fonts.replace	החלף עם
+pptx.replace-fonts.fonts-used-presentation	גופנים שבשימוש במצגת
+pptx.replace-fonts.replaced-fonts-n-location-s	הגופנים הוחלפו ב-{n} מקומות
+pptx.replace-fonts.font-replace-was-not-found	הגופן להחלפה לא נמצא
+pptx.table-style-options	אפשרויות סגנון טבלה
+pptx.table-style	סגנון טבלה
+pptx.table-style.none	ללא סגנון
+pptx.table-style.grid	רשת טבלה
+pptx.table-style.medium2-accent1	סגנון בינוני 2 - הדגשה 1
+pptx.table-style.medium1	סגנון בינוני 1
+pptx.table-style.medium1-accent1	סגנון בינוני 1 - הדגשה 1
+pptx.table-style.light1	סגנון בהיר 1
+pptx.table-style.light1-accent1	סגנון בהיר 1 - הדגשה 1
+pptx.table-style.dark1	סגנון כהה 1
+pptx.table-style.dark1-accent1	סגנון כהה 1 - הדגשה 1
+transition.effect-options	אפשרויות אפקט
+transition.dir.down	מלמטה
+transition.dir.left	משמאל
+transition.dir.right	מימין
+transition.dir.up	מלמעלה
+transition.dir.split-in	אנכי פנימה
+transition.dir.split-out	אנכי החוצה
+transition.dir.horz-in	אופקי פנימה
+transition.dir.horz-out	אופקי החוצה
+transition.dir.horz	אופקי
+transition.dir.vert	אנכי
+transition.dir.in	פנימה
+transition.dir.out	החוצה
+transition.dir.spokes-1	קרן 1
+transition.dir.spokes-2	2 קרניים
+transition.dir.spokes-3	3 קרניים
+transition.dir.spokes-4	4 קרניים
+transition.dir.spokes-8	8 קרניים
+pptx.show-settings-actions	קלט הגדרות מצגת
+pptx.show-settings.apply	החל
+pptx.show-settings.cancel	ביטול
+pptx.show-panel.set-up-slide-show	הגדרת מצגת
+pptx.show.type	סוג מצגת
+pptx.show-panel.presented-speaker-full-screen	● מוצגת על ידי מציג (מסך מלא)
+pptx.show-panel.presented-speaker-full-screen-2	מוצגת על ידי מציג (מסך מלא)
+pptx.show-panel.browsed-individual-window	● נצפית על ידי אדם (חלון)
+pptx.show-panel.browsed-individual-window-2	נצפית על ידי אדם (חלון)
+pptx.show-panel.browsed-kiosk-full-screen	● נצפית בקיוסק (מסך מלא)
+pptx.show-panel.browsed-kiosk-full-screen-2	נצפית בקיוסק (מסך מלא)
+pptx.show-panel.show-slides	הצג שקפים
+pptx.show-panel.all	● הכול
+pptx.show-panel.all-2	הכול
+pptx.show-panel.from	● מ-
+pptx.show-panel.from-2	מ-
+pptx.animation-ui.from	מ-
+pptx.show-panel.to	עד
+pptx.show-panel.show-options	אפשרויות הצגה
+pptx.show-panel.loop-continuously-until-esc	☑ הפעל בלולאה עד 'Esc'
+pptx.show-panel.loop-continuously-until-esc-2	הפעל בלולאה עד 'Esc'
+pptx.show-panel.show-without-animation	☑ הצג ללא אנימציה
+pptx.show-panel.show-without-animation-2	הצג ללא אנימציה
+pptx.show-panel.show-without-narration	☑ הצג ללא הקראה
+pptx.show-panel.show-without-narration-2	הצג ללא הקראה
+pptx.show-panel.use-timings	☑ השתמש בתזמונים
+pptx.show-panel.use-timings-2	השתמש בתזמונים
+pptx.show-panel.please-enter-valid-slide-number	הזן מספר שקף תקין (1 ומעלה)
+pptx.misc.pause	השהה
+pptx.slideshow.reset	אפס
+pptx.animation.options	אפשרויות אפקט
+pptx.animation.options.tooltip	אפשרויות אפקט
+pptx.animation.painter	מברשת אנימציה
+pptx.animation.painter.tooltip	מברשת אנימציה (העתק והדבק אנימציות)
+pptx.animation.opt.fly-bottom	מלמטה
+pptx.animation.opt.fly-left	משמאל
+pptx.animation.opt.fly-right	מימין
+pptx.animation.opt.fly-top	מלמעלה
+pptx.animation.opt.float-up	ריחוף למעלה
+pptx.animation.opt.float-down	ריחוף למטה
+pptx.animation.opt.wipe-bottom	מלמטה
+pptx.animation.opt.wipe-left	משמאל
+pptx.animation.opt.wipe-right	מימין
+pptx.animation.opt.wipe-top	מלמעלה
+pptx.animation.opt.spin-360-cw	360° עם כיוון השעון
+pptx.animation.opt.spin-360-ccw	360° נגד כיוון השעון
+pptx.animation.opt.spin-180	חצי סיבוב (180°)
+pptx.animation.opt.spin-720	שני סיבובים (720°)
+pptx.animation.opt.scale-150	גדול יותר (150%)
+pptx.animation.opt.scale-200	פי 2 (200%)
+pptx.animation.opt.scale-50	קטן יותר (50%)
+pptx.animation.opt.scale-25	זעיר (25%)
+pptx.animation.opt.path-down	למטה
+pptx.animation.opt.path-left	שמאלה
+pptx.animation.opt.path-right	ימינה
+pptx.animation.opt.path-up	למעלה
+pptx.alt-text	טקסט חלופי…
+pptx.alt-text.title	כותרת
+pptx.alt-text.description	תיאור
+pptx.alt-text.hint	הזן תיאור של התמונה או הצורה שיקראו קוראי מסך.
+pptx.alt-text.decorative	סמן כדקורטיבי
+pptx.alt-text.decorative.hint	לאובייקטים דקורטיביים אין צורך בתיאור, וקוראי מסך מתעלמים מהם.
+pptx.alt-text.apply	החל
+pptx.misc.laser-pointer	מצביע לייזר
+pptx.misc.pen	עט
+pptx.misc.highlighter	מדגיש
+pptx.misc.eraser	מחק
+pptx.misc.clear-all-ink-slide	מחק את כל הדיו בשקף
+pptx.slideshow.see-all-slides	ראה את כל השקפים
+pptx.misc.see-all-slides	ראה את כל השקפים
+pptx.grid-view.slide-sorter	מיון שקפים
+pptx.grid-view.n-slides	{n} שקפים
+pptx.gridlines	קווי רשת
+pptx.guides	קווי עזר
+pptx.snap-to-grid	הצמדה לרשת
+pptx.snap-to-shape	הצמדה לצורה
+pptx.animation.copy	מברשת אנימציה (העתקה)
+pptx.animation.paste	מברשת אנימציה (הדבקה)
+pptx.animation.copied	מברשת האנימציה הועתקה
+pptx.animation.pasted	מברשת האנימציה הודבקה
+pptx.mark-as-final	סמן כסופי
+pptx.read-only-recommended	מומלץ לקריאה בלבד
+pptx.infobar.final.title	סומן כסופי
+pptx.infobar.final.message	מחבר סימן את המצגת כסופית כדי להניא מעריכה.
+pptx.infobar.final.edit-anyway	ערוך בכל זאת
+pptx.infobar.legacy.title	[מצב תאימות] (PowerPoint 97-2003)
+pptx.infobar.legacy.message	המצגת נפתחה בפורמט הישן (מצב תאימות). המר לפורמט הנוכחי כדי להשתמש בכל התכונות החדשות.
+pptx.infobar.legacy.convert	המר לפורמט העדכני ביותר
+pptx.infobar.readonly.title	מומלץ לקריאה בלבד
+pptx.infobar.readonly.message	המחבר מבקש שתפתח מצגת זו לקריאה בלבד, אלא אם אתה צריך לבצע שינויים.
+pptx.infobar.readonly.enable-editing	אפשר עריכה
+pptx.properties-panel.presentation-properties	מאפייני מצגת
+pptx.properties-panel.slides	שקפים
+pptx.properties-panel.shapes	צורות
+pptx.properties-panel.notes	הערות
+pptx.properties-panel.sections	מקטעים
+pptx.properties-panel.custom-properties	מאפיינים מותאמים אישית
+pptx.properties-panel.created	נוצר
+pptx.properties-panel.modified	שונה
+pptx.properties-panel.author	מחבר
+pptx.properties-panel.subject	נושא
+pptx.properties-panel.fonts-section	גופנים
+pptx.properties-panel.embed-fonts	הטמע גופנים בקובץ
+pptx.inspect-document	בדוק מצגת…
+pptx.inspect-panel.inspect-presentation	בדיקת מצגת
+pptx.inspect-panel.inspect-presentation-personal	בדוק את המצגת אם יש בה מידע אישי ותוכן מוסתר, והסר אותם.
+pptx.inspect-panel.document-properties-personal	מאפייני מסמך ומידע אישי
+pptx.inspect-panel.removed-document-properties	מאפייני המסמך והמידע האישי הוסרו.
+pptx.inspect-panel.no-document-properties-personal	לא נמצאו מאפייני מסמך או מידע אישי.
+pptx.inspect-panel.removed-all-comments	כל ההערות הוסרו.
+pptx.inspect-panel.no-comments-were-found	לא נמצאו הערות.
+pptx.inspect-panel.presentation-notes	הערות מצגת
+pptx.inspect-panel.removed-all-presentation-notes	כל הערות המצגת הוסרו.
+pptx.inspect-panel.no-presentation-notes-were-found	לא נמצאו הערות מצגת.
+pptx.inspect-panel.hidden-slides	שקפים מוסתרים
+pptx.inspect-panel.removed-hidden-slides	השקפים המוסתרים הוסרו.
+pptx.inspect-panel.no-hidden-slides-were-found	לא נמצאו שקפים מוסתרים.
+pptx.inspect-panel.off-slide-content	תוכן מחוץ לשקף
+pptx.inspect-panel.removed-off-slide-content	תוכן מחוץ לשקף הוסר.
+pptx.inspect-panel.no-off-slide-objects-were	לא נמצאו אובייקטים מחוץ לשקף.
+pptx.inspect.remove-all	הסר הכול
+pptx.inspect-panel.reinspect	בדוק שוב
+pptx.inspect-panel.reinspection-complete	הבדיקה החוזרת הושלמה.
+pptx.accessibility-panel.accessibility	נגישות
+pptx.accessibility-panel.check-presentation-accessibility	בדוק את המצגת לאיתור בעיות נגישות, כדי לוודא שהיא קלה לקריאה לכולם.
+pptx.accessibility-panel.no-accessibility-issues-found	לא נמצאו בעיות נגישות.
+pptx.accessibility-panel.all-images-have-alternative-text	לכל התמונות יש טקסט חלופי, לטבלאות יש שורות כותרת, ולשקפים יש כותרות.
+pptx.slide.add-hidden-title	הוסף כותרת מוסתרת לשקף
+pptx.accessibility-panel.add-hidden-title	הוסף כותרת מוסתרת
+pptx.links.screentip	טיפ על המסך
+pptx.links.screentip-text	טקסט הטיפ על המסך
+pptx.reading-order	סדר הקריאה
+pptx.reading-order-pane.reading-order	סדר הקריאה
+pptx.reading-order-pane.order-which-objects-will-read	הסדר שבו קוראי מסך יקראו את האובייקטים, מלמעלה למטה.
+pptx.reading-order-pane.decorative-skipped	דקורטיבי (מדולג)
+pptx.reading-order-pane.move-up-read-earlier	הזז למעלה (ייקרא מוקדם יותר)
+pptx.reading-order-pane.move-down-read-later	הזז למטה (ייקרא מאוחר יותר)
+pptx.reading-order-pane.auto-order-top-bottom	סדר אוטומטי (מלמעלה למטה)
+pptx.reading-order-pane.automatically-orders-reading-order	סדר הקריאה נקבע אוטומטית: הכותרת תחילה, ואחריה לפי מיקומם בשקף.
+pptx.reading-order-pane.selection-pane	חלונית בחירה…
+pptx.reading-order-pane.open-selection-pane-manage-z	פתח את חלונית הבחירה כדי לנהל את סדר השכבות והנראות.
+pptx.accessibility-panel.check-reading-order	בדוק את סדר הקריאה
+pptx.accessibility-panel.check-reading-order-pane-ensure	בדוק את חלונית סדר הקריאה כדי לוודא שהאובייקטים מוצגים בסדר לוגי לקוראי מסך.
+pptx.proofing-language	שפת הגהה
+pptx.proofing-lang.ja-JP	יפנית
+pptx.proofing-lang.en-US	אנגלית (ארה״ב)
+pptx.proofing-lang.en-GB	אנגלית (בריטניה)
+pptx.proofing-lang.zh-CN	סינית (פשוטה)
+pptx.proofing-lang.zh-TW	סינית (מסורתית)
+pptx.proofing-lang.fr-FR	צרפתית
+pptx.proofing-lang.de-DE	גרמנית
+pptx.proofing-lang.es-ES	ספרדית
+pptx.proofing-lang.ko-KR	קוריאנית
+pptx.proofing-lang.it-IT	איטלקית
+pptx.proofing-lang.none	אל תבדוק שפה
+transition.sound	צליל
+transition.sound.none	[ללא צליל]
+transition.sound.applause	מחיאות כפיים
+transition.sound.arrow	חץ
+transition.sound.bomb	פצצה
+transition.sound.breeze	רוח קלה
+transition.sound.camera	מצלמה
+transition.sound.cash-register	קופה רושמת
+transition.sound.chime	צלצול
+transition.sound.click	קליק
+transition.sound.coin	מטבע
+transition.sound.drum-roll	תיפוף
+transition.sound.explosion	פיצוץ
+transition.sound.hammer	פטיש
+transition.sound.laser	לייזר
+transition.sound.push	דחיפה
+transition.sound.suction	שאיבה
+transition.sound.typewriter	מכונת כתיבה
+transition.sound.voltage	מתח
+transition.sound.wind	רוח
+transition.sound.stop	[עצור את הצליל הקודם]
+transition.sound.loop	חזרה עד הצליל הבא
+pptx.chrome.transition-effect-options	אפשרויות אפקט מעבר
+pptx.chrome.effect-options	אפשרויות אפקט
+pptx.chrome.transition-sound	צליל מעבר
+pptx.editing.sound	צליל
+pptx.chrome.picture-color	צבע תמונה
+pptx.chrome.brightness-contrast	בהירות וניגודיות
+pptx.chrome.artistic-effects	אפקטים אמנותיים
+pptx.custom-format.borders	גבולות
+pptx.chrome.table-styles	סגנונות טבלה
+pptx.chrome.table-style-options	אפשרויות סגנון טבלה
+pptx.clip.playback	ניגון
+pptx.clip.play	הפעל/השהה
+pptx.clip.bar.play	הפעל
+pptx.clip.bar.pause	השהה
+pptx.clip.bar.seek	חיפוש
+pptx.clip.bar.back	חזרה להתחלה
+pptx.clip.bar.mute	השתק
+pptx.clip.bar.unmute	בטל השתקה
+pptx.clip.bar.volume	עוצמה
+pptx.clip.bar.time	{current} / {total}
+pptx.clip.start	התחלה
+pptx.clip.start.on-click	בלחיצה
+pptx.clip.start.auto	אוטומטית
+pptx.clip.volume	עוצמה
+pptx.clip.volume.high	גבוהה
+pptx.clip.volume.medium	בינונית
+pptx.clip.volume.low	נמוכה
+pptx.clip.volume.mute	השתקה
+pptx.clip.loop	חזרה עד העצירה
+pptx.clip.rewind	החזרה לתחילה לאחר הניגון
+pptx.clip.fullscreen	הפעלה במסך מלא
+pptx.clip.hide-stopped	הסתר כשלא מנגן
+pptx.clip.hide-show	הסתר במהלך ההצגה
+pptx.clip.play-across	ניגון על פני שקפים
+pptx.clip.background	ניגון ברקע
+pptx.clip.poster	מסגרת תצוגה
+pptx.clip.poster.from-file	תמונה מקובץ...
+pptx.clip.poster.reset	אפס
+pptx.clip.trim	חיתוך
+pptx.clip.trim.none	ללא חיתוך
+pptx.clip.trim.start-1s	חתוך את השנייה הראשונה
+pptx.clip.trim.start-2s	חתוך את 2 השניות הראשונות
+pptx.clip.trim.start-5s	חתוך את 5 השניות הראשונות
+pptx.clip.trim.first-5s	רק 5 השניות הראשונות
+pptx.clip.trim.first-10s	רק 10 השניות הראשונות
+pptx.clip.fade	דהייה
+pptx.clip.fade-in	דהייה פנימה
+pptx.clip.fade-out	דהייה החוצה
+pptx.clip.fade.none	ללא
+pptx.clip.fade.05s	0.5 שנ׳
+pptx.clip.fade.1s	1.0 שנ׳
+pptx.clip.fade.2s	2.0 שנ׳
+pptx.clip.bookmarks	סימניות
+pptx.clip.bookmark.add	הוסף סימנייה
+pptx.clip.bookmark.clear	מחק את כל הסימניות
+pptx.video.styles	סגנונות וידאו
+pptx.video.shape	צורת וידאו
+pptx.video.effects	אפקטי וידאו
+pptx.video.style.none	ללא סגנון
+pptx.video.style.simple-white	מסגרת פשוטה, לבן
+pptx.video.style.simple-black	מסגרת פשוטה, שחור
+pptx.video.style.rounded	מלבן מעוגל
+pptx.video.style.rounded-frame	מסגרת מעוגלת
+pptx.video.style.shadow	צל
+pptx.video.style.reflection	השתקפות
+pptx.video.style.rounded-reflection	מעוגל עם השתקפות
+pptx.video.style.rounded-shadow	מעוגל עם צל
+pptx.video.style.soft-edge	קצה רך
+pptx.video.reset-effects	אפס וידאו
+pptx.insert.wordart	WordArt
+pptx.insert.wordart-styles	סגנונות WordArt
+pptx.text.warp	טרנספורמציה
+pptx.text.wordart-styles	סגנונות WordArt
+pptx.wordart.style1	מילוי: שחור, טקסט 1
+pptx.wordart.style2	מילוי: כחול, הדגשה 1, צל
+pptx.wordart.style3	מילוי: כתום, הדגשה 2, מתאר
+pptx.wordart.style4	מילוי: לבן, מתאר: שחור
+pptx.wordart.style5	מילוי: זהב, צל
+pptx.wordart.style6	מילוי: כחול, מתאר: לבן, צל
+pptx.text.warp.none	ללא טרנספורמציה
+pptx.text.warp.plain	פשוט
+pptx.text.warp.arch-up	קשת למעלה
+pptx.text.warp.arch-down	קשת למטה
+pptx.text.warp.circle	עיגול
+pptx.text.warp.button	כפתור
+pptx.text.warp.curve-up	עקומה למעלה
+pptx.text.warp.curve-down	עקומה למטה
+pptx.text.warp.wave1	גל 1
+pptx.text.warp.wave2	גל 2
+pptx.text.warp.double-wave1	גל כפול 1
+pptx.text.warp.inflate	נפיחה
+pptx.text.warp.deflate	הצרה
+pptx.text.warp.stop	עצירה
+pptx.text.warp.triangle	משולש
+pptx.text.warp.triangle-inverted	משולש הפוך
+pptx.text.warp.chevron	שברון
+pptx.text.warp.chevron-inverted	שברון הפוך
+pptx.text.warp.fade-right	דהייה ימינה
+pptx.text.warp.fade-left	דהייה שמאלה
+pptx.text.warp.fade-up	דהייה למעלה
+pptx.text.warp.fade-down	דהייה למטה
+pptx.insert.screenshot	צילום מסך
+pptx.insert.screenshot.available-windows	חלונות זמינים
+pptx.insert.screenshot.clipping	קטע מסך…
+pptx.insert.screenshot.clipboard	צילום מסך מהלוח
+pptx.insert.icon	סמלים…
+pptx.icon-category.arrows	חיצים וניווט
+pptx.icon-category.business	עסקים ומשרד
+pptx.icon-category.media	מדיה ותקשורת
+pptx.icon-category.symbols	סמלים וסטטוס
+pptx.icon.arrow-right	חץ ימינה
+pptx.icon.arrow-left	חץ שמאלה
+pptx.icon.arrow-up	חץ למעלה
+pptx.icon.arrow-down	חץ למטה
+pptx.icon.arrow-right-alt	חץ ימינה (דק)
+pptx.icon.turn-right	פנה ימינה
+pptx.icon.swap-horiz	החלף אופקית
+pptx.icon.document	מסמך
+pptx.icon.folder	תיקייה
+pptx.icon.chart	תרשים
+pptx.icon.table	טבלה
+pptx.icon.bar-chart	תרשים עמודות
+pptx.icon.schedule	לוח זמנים
+pptx.icon.edit	עריכה
+pptx.icon.save	שמירה
+pptx.icon.print	הדפסה
+pptx.icon.search	חיפוש
+pptx.icon.image	תמונה
+pptx.icon.movie	סרט
+pptx.icon.music	מוזיקה
+pptx.icon.camera	מצלמה
+pptx.icon.play	הפעלה
+pptx.icon.link	קישור
+pptx.icon.globe	כדור הארץ
+pptx.icon.chat	בועת צ׳אט
+pptx.icon.presentation	מצגת
+pptx.icon.check	סימון
+pptx.icon.close	סגירה
+pptx.icon.add	הוספה
+pptx.icon.info	מידע
+pptx.icon.help	עזרה
+pptx.icon.settings	הגדרות
+pptx.icon.palette	לוח צבעים
+pptx.icon.lock	נעילה
+pptx.icon.sparkle	ניצוץ
+pptx.icon.badge	תג
+slideshow.ink.title	הערות דיו
+slideshow.ink.prompt	האם לשמור את הערות הדיו שלך?
+slideshow.ink.keep	שמור
+slideshow.ink.discard	מחק
+pptx.insert.zoom	זום
+pptx.insert.slide-zoom	זום שקף…
+pptx.insert.section-zoom	זום מקטע…
+pptx.zoom.dialog.title	הוספת זום שקף
+pptx.zoom.dialog.prompt	בחר את השקף שאליו תרצה לעשות זום מהשקף הנוכחי
+pptx.zoom.section.dialog.title	הוספת זום מקטע
+pptx.zoom.section.dialog.prompt	בחר את המקטע שאליו תרצה לעשות זום מהשקף הנוכחי
+pptx.zoom.summary.dialog.title	הוספת זום סיכום
+pptx.zoom.summary.dialog.prompt	בחר את השקפים שייכללו בזום הסיכום
+pptx.insert.summary-zoom	זום סיכום...
+pptx.zoom.insert	הוסף
+pptx.zoom.cancel	ביטול
+pptx.zoom.return-to-zoom	חזרה לזום
+pptx.zoom.change-image	שנה תמונת זום...
+pptx.zoom.reset-image	אפס תמונת זום
+pptx.zoom.background	רקע זום
+pptx.zoom.duration	משך
+pptx.zoom.duration-500	0.50 שניות
+pptx.zoom.duration-1000	שנייה אחת
+pptx.zoom.duration-1500	1.50 שניות
+pptx.zoom.duration-2000	2.00 שניות
+pptx.zoom.duration-2500	2.50 שניות
+pptx.chrome.radar	רדאר
+pptx.chrome.filled-radar	רדאר מלא
+pptx.compat.recheck	בדוק שוב
+pptx.compat.summary-hint	בודק תכונות שאינן נתמכות בגרסאות קודמות של PowerPoint.
+pptx.compat.no-issues	לא נמצאו בעיות תאימות.
+pptx.compat.clean-desc	מצגת זו תואמת לחלוטין לגרסאות קודמות של PowerPoint.
+pptx.compat.significant-loss	אובדן משמעותי של פונקציונליות
+pptx.compat.minor-loss	אובדן קל של נאמנות
+pptx.compat.media-title	מדיה מקושרת (וידאו/שמע)
+pptx.compat.media-desc	המדיה לא תנוגן במחשב שאין בו את הקובץ המקושר. הטמע אותה כדי לשאת אותה יחד עם המצגת.
+pptx.compat.svg-title	גרפיקת SVG
+pptx.compat.svg-desc	תמונות SVG אינן נתמכות ב-PowerPoint 2016 ומטה, ויומרו לתמונות רסטר או יאבדו.
+pptx.compat.advanced-chart-title	סוג תרשים מודרני
+pptx.compat.advanced-chart-desc	לא ניתן לערוך תרשימים אלה בגרסאות קודמות של PowerPoint, והם יוצגו כתמונות סטטיות.
+pptx.compat.text-warp-title	טרנספורמציית טקסט של WordArt
+pptx.compat.text-warp-desc	טרנספורמציות טקסט יומרו לאפקטי טקסט רגילים בגרסאות קודמות.
+pptx.compat.cust-geom-title	גיאומטריה מותאמת אישית
+pptx.compat.cust-geom-desc	נתיבי צורות מותאמים אישית עשויים להתקרב או לא לערוך בגרסאות קודמות.
+pptx.compat.effects-title	אפקטים חזותיים מתקדמים (השתקפות/קצה רך/שיפוע)
+pptx.compat.effects-desc	אפקטים חזותיים אלה יפושטו או יוסרו בגרסאות קודמות.
+pptx.clip.captions	כתוביות
+pptx.clip.caption.add	הוסף כתוביות…
+pptx.clip.caption.clear	הסר את כל הכתוביות
+pptx.autorecover-settings	הגדרות שחזור אוטומטי…
+pptx.recover-unsaved	שחזר מצגות שלא נשמרו…
+pptx.autorecover.settings-title	הגדרות שחזור אוטומטי
+pptx.autorecover.section-general	הגדרות כלליות
+pptx.autorecover.enable-label	שמור מידע לשחזור אוטומטי כל
+pptx.autorecover.minutes-label	דקות (1-120)
+pptx.autorecover.keep-unsaved-label	שמור את הגרסה האחרונה ששוחזרה אוטומטית אם אסגור ללא שמירה
+pptx.autorecover.location-label	מיקום קובץ השחזור האוטומטי
+pptx.autorecover.reset-location-btn	איפוס לברירת המחדל
+pptx.autorecover.section-presentation	חריגים למצגת
+pptx.autorecover.disable-presentation-label	השבת שחזור אוטומטי למצגת זו בלבד
+pptx.autorecover.save-now-btn	שמור תמונת שחזור אוטומטי עכשיו
+pptx.autorecover.cancel	ביטול
+pptx.autorecover.save-btn	שמור הגדרות
+pptx.autorecover.saved-msg	הגדרות השחזור האוטומטי נשמרו
+pptx.autorecover.now-done	תמונת השחזור האוטומטי נשמרה
+pptx.autorecover.now-failed	שמירת תמונת השחזור האוטומטי נכשלה
+pptx.autorecover.error-interval	המרווח חייב להיות בין 1 ל-120 דקות
+pptx.autorecover.error-path	יצירת התיקייה שצוינה נכשלה
+pptx.autorecover.banner-title	מצגת ששוחזרה
+pptx.autorecover.banner-desc	זוהי גרסה ששוחזרה אוטומטית ולא נשמרה. שמור אותה כקובץ חדש כדי לשמור את השינויים.
+pptx.autorecover.save-as	שמור בשם…
+pptx.autorecover.discard	סגירה
+pptx.recover.panel-title	שחזור מצגות שלא נשמרו
+pptx.recover.empty	לא נמצאו מצגות ששוחזרו אוטומטית
+pptx.recover.refresh-btn	רענן
+pptx.recover.open-btn	פתח
+pptx.recover.delete-btn	מחק
+pptx.recover.opened-status	המצגת ששוחזרה נפתחה
+pptx.recover.open-failed	פתיחת הקובץ נכשלה
+pptx.recover.delete-done	קובץ השחזור נמחק
+pptx.recover.delete-failed	מחיקת קובץ השחזור נכשלה
+
+pptx.layout.rename	שנה שם לפריסה…
+pptx.layout.duplicate	שכפל פריסה
+pptx.layout-panel.layout-not-found	הפריסה לא נמצאה
+pptx.misc.layout-name	שם הפריסה
+pptx.layout-panel.copy-name	עותק של {name}
+pptx.layout.masters	נהל מסטרים של שקפים
+pptx.layout.master.rename	שנה שם למסטר…
+pptx.layout.master.duplicate	שכפל מסטר
+pptx.layout.master.remove	מחק מסטר
+pptx.print-panel.slides-print	שקפים להדפסה
+pptx.print-panel.current-slide	השקף הנוכחי
+pptx.print-panel.custom-range	טווח מותאם אישית
+pptx.print-panel.slides-placeholder	למשל 1,3,5-8
+pptx.print-panel.full-page-slides	שקפים בעמוד מלא
+pptx.print-panel.handouts-n-slides-per-page	חומרי עזר ({n} שקפים בעמוד)
+pptx.print-panel.color	צבע
+pptx.print-panel.grayscale	גווני אפור
+pptx.print-panel.pure-black-white	שחור ולבן טהור
+pptx.print-panel.frame-slides	מסגרת לשקפים
+pptx.print-panel.print	הדפס
+pptx.print-panel.enter-slides-like-1-3	הזן שקפים כמו 1,3,5-8, מ-1 עד {n}
+pptx.merge	מיזוג צורות
+pptx.merge.union	איחוד
+pptx.merge.combine	שילוב
+pptx.merge.fragment	פיצול
+pptx.merge.intersect	חיתוך
+pptx.merge.subtract	חיסור
+pptx.notes-header-footer	כותרת עליונה ותחתונה להערות…
+pptx.notes-marks-panel.notes-header-footer	כותרת עליונה ותחתונה להערות
+pptx.edit-points	ערוך נקודות
+pptx.picture.compress	דחיסת תמונות…
+pptx.compress.compression-options	אפשרויות דחיסה
+pptx.compress.delete-cropped-areas-pictures	מחק אזורים חתוכים בתמונות
+pptx.compress.apply-only-selected-pictures	החל רק על התמונות שנבחרו
+pptx.compress.resolution	רזולוציה
+pptx.compress.print-220-ppi	הדפסה (220 ppi)
+pptx.compress.web-150-ppi	אינטרנט (150 ppi)
+pptx.compress.e-mail-96-ppi	דואר אלקטרוני (96 ppi)
+pptx.compress.compress-pictures	דחיסת תמונות
+pptx.compress.no-pictures-can-made-smaller	לא ניתן להקטין אף תמונה
+pptx.compress.compressed-n-picture-s-before	נדחסו {n} תמונות ({before} KB ל-{after} KB)
+transition.morph	מורף
+transition.dir.by-object	אובייקטים
+transition.dir.by-word	מילים
+transition.dir.by-char	תווים
+pptx.video-link	וידאו (קישור לקובץ)…
+pptx.audio-link	שמע (קישור לקובץ)…
+pptx.clips.linked-file-was-not-found	הקובץ המקושר לא נמצא: {path}
+pptx.clips.linking-file-not-available-here	קישור לקובץ אינו זמין כאן
+pptx.spelling.check	איות…
+pptx.autocorrect-options	אפשרויות תיקון אוטומטי…
+pptx.math.title	משוואה
+pptx.math.hint	הקלד את המשוואה בצורה ליניארית (UnicodeMath) או ב-LaTeX (למשל a/b, \frac{a}{b}, x^2, \sqrt{x+1}, \sum_{i=1}^n x)
+pptx.math.insert	הוסף
+pptx.ink.pen	עט
+pptx.ink.pencil	עיפרון
+pptx.ink.highlighter	מדגיש
+pptx.ink.eraser	מחק
+pptx.ink.ruler	סרגל
+pptx.ink.ruler-angle	זווית
+pptx.ink.ruler-length	אורך
+pptx.ink.ruler-level	רמה
+pptx.ink.replay	הפעל שוב
+pptx.ink.replayed	הוגדרה אנימציית הפעלה חוזרת של הדיו
+pptx.ink.to-shape	המר דיו לצורה
+pptx.ink.to-text	המר דיו לטקסט
+pptx.ink.to-math	המר דיו למשוואה
+pptx.ink.message.converted-text	הדיו הומר לטקסט
+pptx.ink.message.converted-math	הדיו הומר למשוואה
+pptx.spelling-panel.spelling	איות
+pptx.spelling-panel.suggestions	הצעות
+pptx.spelling-panel.no-suggestions	אין הצעות
+pptx.spelling-panel.change-all	שנה הכול
+pptx.spelling-panel.ignore	התעלם
+pptx.spelling-panel.ignore-all	התעלם מהכול
+pptx.spelling-panel.add-dictionary	הוסף למילון
+pptx.spelling-panel.spell-checking-not-available	בדיקת איות אינה זמינה בסביבה זו
+pptx.spelling-panel.no-spelling-errors-found	לא נמצאו שגיאות איות
+pptx.print-panel.landscape-handouts	חומרי עזר לרוחב
+pptx.print-panel.vertical-order-handouts	חומרי עזר בסדר אנכי
+pptx.master-view	מסטר שקפים
+pptx.master-view.slide-master	מסטר שקפים
+pptx.master-view.master-document-cannot-edited-yet	מסטר המסמך הזה אינו ניתן לעריכה עדיין
+pptx.master-view.there-no-slide-master	אין מסטר שקפים
+pptx.master-view.slide-master-view-undo-history	תצוגת מסטר השקפים: היסטוריית הביטול נמחקת כשתסגור אותה
+pptx.master-view.slide-master-name	מסטר שקפים: {name}
+pptx.master-view.close-master-view	סגור תצוגת מסטר
+pptx.master-view.master-could-not-saved-error	לא ניתן לשמור את המסטר: {error}
+pptx.master-view.slide-master-view-closed-undo	תצוגת מסטר השקפים נסגרה (היסטוריית הביטול נמחקה)
+pptx.misc.close-slide-master-view-before	סגור את תצוגת מסטר השקפים לפני השמירה
+pptx.master-view.size-pt	גודל
+pptx.master-view.color-rrggbb	צבע (RRGGBB)
+pptx.master-view.text-styles	סגנונות טקסט
+pptx.master-view.body	גוף
+pptx.master-view.level	רמה
+pptx.master-view.apply-style	החל סגנון זה
+pptx.notes-format	עיצוב טקסט הערות
+pptx.notes-format.notes-document-cannot-formatted	לא ניתן לעצב עדיין את ההערות של מסמך זה
+pptx.notes-format.notes-formatting-undo-history	עיצוב ההערות: היסטוריית הביטול נמחקת כשתסגור אותו
+pptx.notes-format.notes-could-not-saved-error	לא ניתן לשמור את ההערות: {error}
+pptx.notes-format.notes-formatting-closed-undo	עיצוב ההערות נסגר (היסטוריית הביטול נמחקה)
+pptx.notes-format.select-notes-text-set-bold	בחר את טקסט ההערות והגדר מודגש, צבע, גודל, תבליטים ועוד כמו בטקסט השקף.
+pptx.notes-format.notes-formatting	עיצוב הערות
+pptx.notes-format.close-notes-formatting	צא ממצב עיצוב
+pptx.notes.edit-notes-formatting	ערוך עיצוב הערות
+pptx.animation.path.custom	נתיב מותאם אישית
+pptx.path-draw.custom-path-click-slide-place	נתיב מותאם אישית: לחץ על השקף כדי להציב נקודות; לחיצה כפולה או Enter לסיום (Esc לביטול)
+pptx.smartart-to-shapes	המר SmartArt לצורות
+pptx.smartart.smartart-has-parts-cannot	ל-SmartArt זה יש חלקים שלא ניתן להמיר לצורות
+pptx.animation.build	אנימציית טקסט
+pptx.animation.build.whole	כאובייקט אחד
+pptx.animation.build.paragraph	לפי פסקה
+pptx.handout-master	מסטר חומרי עזר
+pptx.notes-format.handout-master-undo-history	מסטר חומרי העזר: היסטוריית הביטול נמחקת כשתסגור אותו
+pptx.notes-format.handout-master-closed-undo-history	מסטר חומרי העזר נסגר (היסטוריית הביטול נמחקה)
+pptx.notes-format.move-resize-boxes-set-size	הזז ושנה את גודל התיבות, והגדר את הגודל, הצבע וההיישור של הטקסט בהן (כותרת עליונה בשמאל למעלה, תאריך בימין למעלה, כותרת תחתונה בשמאל למטה, מספר עמוד בימין למטה). חומרי העזר המודפסים משתמשים בהן.
+pptx.notes-format.close-handout-master	צא ממצב עיצוב
+pptx.notes-format.handout-master	מסטר חומרי עזר
+pptx.print-panel.notes-pages-1-slide-its	דפי הערות (שקף אחד עם הערותיו בכל עמוד)
+pptx.modify-password	סיסמה לשינוי…
+pptx.infobar.modify.title	סיסמה לשינוי
+pptx.infobar.modify.message	הקובץ מוגן בסיסמה לשינוי. הזן את הסיסמה כדי לערוך אותו.
+pptx.infobar.modify.unlock	הזן סיסמה לעריכה…
+pptx.modify-password.password-modify-uses-method-not	הסיסמה לשינוי משתמשת בשיטה שאינה נתמכת
+pptx.modify-password.password-information-file-damaged	מידע הסיסמה בקובץ פגום
+pptx.modify-password.password-was-accepted-you-can	הסיסמה התקבלה. אפשר לערוך כעת
+pptx.modify-password.password-modify-set-goes-into	הסיסמה לשינוי הוגדרה (היא תיכנס לקובץ בעת השמירה)
+pptx.modify-password.password-modify-removed	הסיסמה לשינוי הוסרה
+pptx.password-window.enter-password-modify	הזן סיסמה לשינוי
+pptx.password-window.set-password-modify	הגדר סיסמה לשינוי
+pptx.password-window.password-needed-edit-file	נדרשת הסיסמה כדי לערוך את הקובץ
+pptx.password-window.password-needed-edit-file-2	נדרשת סיסמה כדי לערוך קובץ זה
+pptx.password-window.open-read-only	פתח לקריאה בלבד (&R)
+pptx.password-window.remove-password-modify	הסר סיסמה לשינוי (&R)
+pptx.insert-chart.waterfall	מפל
+pptx.insert-chart.histogram	היסטוגרמה
+pptx.insert-chart.pareto	פארטו
+pptx.insert-chart.funnel	משפך
+table.cell-size	גודל תא…
+pptx.cell-size-panel.row-height-cm	גובה שורה
+pptx.cell-size-panel.column-width-cm	רוחב עמודה
+pptx.cell-size-panel.cell-size	גודל תא
+pptx.cell-size-panel.height-width-must-numbers-0	הגובה והרוחב חייבים להיות מספרים בין 0.25 ל-1584 ס״מ
+pptx.align.to-slide	יישור לשקף
+pptx.autorecover.wasm-save-unsupported	שמירת שחזור אוטומטי אינה זמינה בגרסת הרשת.
+color.palette.theme	צבעי ערכת נושא
+color.palette.standard	צבעים סטנדרטיים
+color.palette.recent	צבעים אחרונים
+color.theme.bg1	רקע 1
+color.theme.text1	טקסט 1
+color.theme.bg2	רקע 2
+color.theme.text2	טקסט 2
+color.theme.accent1	הדגשה 1
+color.theme.accent2	הדגשה 2
+color.theme.accent3	הדגשה 3
+color.theme.accent4	הדגשה 4
+color.theme.accent5	הדגשה 5
+color.theme.accent6	הדגשה 6
+color.theme.lighter	{name}, בהיר {n}%
+color.theme.darker	{name}, כהה {n}%
+_pptx.title-value	כותרת: {value}
+_pptx.author-value	מחבר: {value}
+_pptx.subject-value	נושא: {value}
+_pptx.keywords-value	מילות מפתח: {value}
+_pptx.comments-value	הערות: {value}
+_pptx.category-value	קטגוריה: {value}
+_pptx.manager-value	מנהל: {value}
+_pptx.company-value	חברה: {value}
+_pptx.last-modified-by-value	עודכן לאחרונה על ידי: {value}
+_pptx.custom-properties-count	מאפיינים מותאמים אישית ({count})
+_pptx.found-details	נמצא: {details}
+_pptx.count-comments-found	נמצאו {count} הערות
+_pptx.speaker-notes-found-on-count-slides	נמצאו הערות דובר ב-{count} שקפים
+_pptx.count-hidden-slides-found	נמצאו {count} שקפים מוסתרים
+_pptx.count-off-slide-objects-found	נמצאו {count} אובייקטים מחוץ לשקף
+_pptx.series-number	סדרה {number}
+_pptx.hex-width-pt-dash	#{hex}, {width} נק׳{dash}
+_pptx.count-slides	({count} שקפים)
+_pptx.shape-n	צורה {n}
+_pptx.n-times	🔁{n} פעמים
+_pptx.start-s-end-s	{start}ש׳–{end}ש׳
+_pptx.value-s	{value}ש׳
+_pptx.on-click-name	⚡️ בלחיצה: {name}
+_pptx.on-bookmark-bookmark	🔖 בסימנייה: {bookmark}
+_pptx.recovered-file-name	[שוחזר] {file_name}
+_pptx.slide-slide-num-missing-slide-title	שקף {slide_num}: חסרה כותרת שקף
+_pptx.slide-slide-num-missing-alternative-text-shape-n	שקף {slide_num}: חסר טקסט חלופי ({shape_name})
+_pptx.slide-slide-num-media-is-missing-captions-shape	שקף {slide_num}: לקטע המדיה חסרות כתוביות ({shape_name})
+_pptx.slide-slide-num-table-header-row-is-not-set	שקף {slide_num}: שורת הכותרת של הטבלה לא הוגדרה
+_pptx.slide-slide-num-use-descriptive-link-text-displa	שקף {slide_num}: השתמש בטקסט קישור תיאורי ({display_label})
+_pptx.slide-slide-num-text-contrast-is-insufficient-sh	שקף {slide_num}: הניגודיות של הטקסט אינה מספקת ({shape_name})
+_pptx.the-contrast-between-the-text-color-text-and-the	הניגודיות בין צבע הטקסט (#{text}) לצבע הרקע (#{background}) נמוכה ({ratio}:1; מומלץ {recommended}:1 ומעלה), ולכן הטקסט עלול להיות קשה לקריאה. התאם את צבע הטקסט או הרקע.
+_pptx.slide-slide-num-check-the-reading-order	שקף {slide_num}: בדוק את סדר הקריאה
+_pptx.slide-slide-num-duplicate-slide-title-title	שקף {slide_num}: כותרת שקף כפולה ({title})
+_pptx.checked-again-count-issues	נבדק שוב: {count} בעיות
+_pptx.slide-slide-num-shape-name	שקף {slide_num} - {shape_name}
+_pptx.group-n	קבוצה {n}
+_pptx.name-text	{name}: {text}
+_pptx.caption-track-language	עברית
+_pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[כתובית]
+_pptx.stop	עצור
+_pptx.timeline	ציר זמן
+_pptx.with-previous	יחד עם הקודם
+_pptx.after-previous	אחרי הקודם
+_pptx.entrance	כניסה
+_pptx.emphasis	הדגשה
+_pptx.exit	יציאה
+_pptx.motion-path	נתיב תנועה
+_pptx.once	פעם אחת
+_pptx.until-next-click	🔁 עד הלחיצה הבאה
+_pptx.until-end-of-slide	🔁 עד סוף השקף
+_pptx.reverse	↩️ היפוך
+_pptx.none	↩️ ללא
+_pptx.rewind	⏪ החזרה לתחילה
+_pptx.none-2	⏪ ללא
+_pptx.both	🌊 שניהם
+_pptx.start	🌊 התחלה
+_pptx.end	🌊 סוף
+_pptx.constant	🌊 קבוע
+_pptx.hold	⏹️ השארה
+_pptx.hide	👻 הסתרה
+_pptx.dim	🔅 עמעום
+_pptx.hide-on-next-click	⏭️ הסתר בלחיצה הבאה
+_pptx.time	זמן
+_pptx.delay	השהיה
+_pptx.direction	כיוון
+_pptx.smooth-start	✓ התחלה חלקה
+_pptx.smooth-end	✓ סיום חלק
+_pptx.auto-reverse	✓ היפוך אוטומטי
+_pptx.auto-reverse-2	היפוך אוטומטי
+_pptx.don-t-hide	המשך להציג
+_pptx.dim-2	עמעום
+_pptx.after-animation	אחרי האנימציה
+_pptx.dim-color	צבע עמעום
+_pptx.with-previous-2	יחד עם הקודם
+_pptx.after-previous-2	אחרי הקודם
+_pptx.duration	משך
+_pptx.2-times	פעמיים
+_pptx.3-times	3 פעמים
+_pptx.5-times	5 פעמים
+_pptx.10-times	10 פעמים
+_pptx.multiple-times	מספר פעמים
+_pptx.repeat	חזרה
+_pptx.rewind-when-done-playing	✓ החזרה לתחילה בסיום ההפעלה
+_pptx.rewind-when-done-playing-2	החזרה לתחילה בסיום ההפעלה
+_pptx.normal-click-or-auto	רגיל (בלחיצה או אוטומטי)
+_pptx.trigger-2	טריגר
+_pptx.clear	נקה
+_pptx.give-each-slide-a-title-so-screen-reader-users-c	תן לכל שקף כותרת כדי שמשתמשי קורא מסך יוכלו לנוע בין השקפים.
+_pptx.add-alternative-text-so-people-with-low-vision-c	הוסף טקסט חלופי כדי שאנשים עם לקות ראייה יוכלו להבין תמונות ותרשימים, או סמן אותם כדקורטיביים.
+_pptx.add-closed-captions-webvtt-so-people-who-are-dea	הוסף כתוביות סגורות (WebVTT) כדי שאנשים חירשים או כבדי שמיעה, או כאלה שאינם יכולים להשמיע צליל, יוכלו לעקוב אחר התוכן.
+_pptx.add-alternative-text-to-the-shape-or-mark-it-as	הוסף טקסט חלופי לצורה, או סמן אותה כדקורטיבית.
+_pptx.turn-on-the-header-row-option-so-screen-readers	הפעל את האפשרות שורת כותרת כדי שקוראי מסך יוכלו לזהות את תוכן עמודות הטבלה.
+_pptx.instead-of-showing-a-url-or-using-general-phrase	במקום להציג כתובת URL או להשתמש בביטויים כלליים כמו "לחץ כאן", כתוב טקסט שמתאר את התוכן המקושר או את מטרתו.
+_pptx.give-each-slide-a-unique-title-such-as-a-number	תן לכל שקף כותרת ייחודית, כמו מספר או כותרת משנה, כדי שמשתמשי קורא מסך יוכלו להבחין בין השקפים.
+_pptx.insert-table	הוסף טבלה
+_pptx.insert-chart	הוסף תרשים
+_pptx.insert-picture	הוסף תמונה
+_pptx.insert-video	הוסף וידאו
+_pptx.drag-to-draw-a-line-shift-for-45-steps-esc-to-ca	גרור כדי לצייר קו (Shift לצעדים של 45°, Esc לביטול)
+_pptx.drag-to-draw-an-elbow-connector-esc-to-cancel	גרור כדי לצייר מחבר זוויתי (Esc לביטול)
+_pptx.drag-to-draw-a-curved-connector-esc-to-cancel	גרור כדי לצייר מחבר מעוקל (Esc לביטול)
+_pptx.drag-to-draw-freehand-esc-to-cancel	גרור כדי לצייר ביד חופשית (Esc לביטול)
+_pptx.wordart-default-text	הטקסט שלך כאן
+_pptx.slide-n	שקף {n}
+_pptx.poster-image	תמונת כרזה
+_pptx.kind-background	רקע {kind}
+_pptx.slide-n-of-total	שקף {n} מתוך {total}
+_pptx.left-indent-pt	הזחה משמאל
+_pptx.outer-shadow-count-shapes	צל חיצוני ({count} צורות)
+_pptx.100	100%
+_pptx.items	פריטים
+_pptx.kind-count-shapes	{kind} ({count} צורות)
+_pptx.return-to-normal-view	חזרה לתצוגה רגילה
+_pptx.first-line-indent-pt	הזחת שורה ראשונה
+_pptx.custom-show	הצגה מותאמת אישית
+_pptx.add-captions	הוסף כתוביות
+_pptx.n-of-total	{n} מתוך {total}
+_pptx.speaker-notes	הערות דובר
+_pptx.paragraph-line-spacing-spacing-indentation	פסקה (מרווח שורות, מרווח, הזחה)
+_pptx.this-file-is-not-a-picture	הקובץ הזה אינו תמונה.
+_pptx.glow-count-shapes	זוהר ({count} צורות)
+_pptx.can-t-save	לא ניתן לשמור.
+_pptx.enter-valid-values-in-points-for-line-spacing-pa	הזן ערכים תקינים בנקודות עבור מרווח שורות, מרווח פסקאות או הזחה.
+_pptx.replace-fonts	החלף גופנים
+_pptx.no-custom-shows-have-been-defined	(לא הוגדרו הצגות מותאמות אישית.)
+pptx.master-view.placeholder.insert	הוסף מציין מיקום
+pptx.master-view.placeholder.title	כותרת
+pptx.master-view.placeholder.text	טקסט
+pptx.master-view.placeholder.content	תוכן
+pptx.master-view.placeholder.picture	תמונה
+pptx.master-view.placeholder.chart	תרשים
+pptx.master-view.placeholder.table	טבלה
+pptx.master-view.placeholder.media	מדיה
+pptx.notes-master	מסטר הערות
+pptx.notes-format.notes-master-undo-history	מסטר ההערות: היסטוריית הביטול נמחקת כשתסגור אותו
+pptx.notes-format.notes-master-closed-undo-history	מסטר ההערות נסגר (היסטוריית הביטול נמחקה)
+pptx.notes-format.notes-master-help	הזז ושנה את גודל התיבות של תמונת השקף, ההערות, הכותרת העליונה, התאריך, הכותרת התחתונה ומספר העמוד, ושנה את עיצוב הטקסט שלהן. סגנונות הטקסט של ההערות לפי רמה אינם משתנים
+pptx.notes-format.close-notes-master	צא ממצב עיצוב
+pptx.notes-format.notes-master	מסטר הערות
+pptx.slideshow.notes-smaller	טקסט קטן יותר
+pptx.slideshow.notes-larger	טקסט גדול יותר
+pptx.slideshow.teleprompter	טלפרומפטר
+pptx.slideshow.teleprompter-speed	{n} נק׳/ש׳
+pptx.edit-points.smooth	נקודה חלקה
+pptx.edit-points.straight	נקודה ישרה
+pptx.edit-points.corner	נקודת פינה
+pptx.insert-chart.box-whisker	קופסה ושפמים
+pptx.insert-chart.treemap	מפת עצים
+pptx.insert-chart.sunburst	פיצוץ שמש
+pptx.print-panel.outline	מתאר (כותרות השקפים וטקסטים)
+pptx.animation.build.word	לפי מילה
+pptx.animation.build.letter	לפי אות
+pptx.chart.ex.own-color	צבע משלו של התרשים
+pptx.chart.ex.increase	עלייה
+pptx.chart.ex.decrease	ירידה
+pptx.chart.ex.total	סך הכול
+pptx.math.insert-inline	הוסף בשורה (בסוף הטקסט של הצורה שנבחרה)
+pptx.math.format-unicodemath	UnicodeMath
+pptx.math.format-latex	LaTeX
+pptx.math.copy-latex	העתק LaTeX
+pptx.math.copy-selection-latex	העתק משוואה כ-LaTeX
+pptx.math.latex-copied	ה-LaTeX הועתק ללוח
+pptx.color-mode	צבע/גווני אפור
+pptx.view.color	צבע
+pptx.view.grayscale	גווני אפור
+pptx.view.high-contrast	שחור ולבן
+pptx.accessibility-panel.high-contrast	תצוגת ניגודיות גבוהה
+pptx.accessibility-panel.color-view	תצוגת צבע
+pptx.ink.effects	אפקטים
+pptx.ink.custom-color	צבע מותאם אישית
+pptx.ink.effect.rainbow	קשת
+pptx.ink.effect.galaxy	גלקסיה
+pptx.ink.effect.lava	לבה
+pptx.ink.effect.ocean	אוקיינוס
+pptx.ink.effect.rose-gold	זהב ורוד
+pptx.ink.effect.gold	זהב
+pptx.ink.effect.silver	כסף
+pptx.ink.effect.bronze	ברונזה
+pptx.replace-fonts.substitute	הגדר כגופן חלופי
+pptx.replace-fonts.substitute-success	הגופן החלופי עבור "{target}" הוגדר ל-"{substitute}"
+pptx.replace-fonts.substitute-removed	הגופן החלופי עבור "{target}" הוסר
+pptx.replace-fonts.substitutions-title	החלפות גופנים פעילות
+pptx.replace-fonts.missing-fonts-title	גופנים חסרים (מומלצת החלפה או הטמעה)
+pptx.replace-fonts.embedded-fonts-title	גופנים מוטמעים בקובץ
+pptx.replace-fonts.embed-button	הטמע גופן
+pptx.replace-fonts.embed-success	הגופן "{name}" הוטמע במצגת
+pptx.replace-fonts.remove-embed	הסר הטמעה
+pptx.replace-fonts.remove-embed-success	הגופן המוטמע "{name}" הוסר
+pptx.photo-album	אלבום תמונות...
+pptx.photo-album.title	אלבום תמונות
+pptx.photo-album.pictures-in-album	תמונות באלבום
+pptx.photo-album.move-up	הזז למעלה
+pptx.photo-album.move-down	הזז למטה
+pptx.photo-album.remove	הסר
+pptx.photo-album.picture-options	אפשרויות תמונה
+pptx.photo-album.bw-on	☑ כל התמונות בשחור-לבן
+pptx.photo-album.bw-off	כל התמונות בשחור-לבן
+pptx.photo-album.captions-on	☑ כיתובים מתחת לכל התמונות
+pptx.photo-album.captions-off	כיתובים מתחת לכל התמונות
+pptx.photo-album.album-layout	פריסת האלבום
+pptx.photo-album.layout.fit-to-slide	התאמה לשקף
+pptx.photo-album.layout.1pic	תמונה 1
+pptx.photo-album.layout.2pic	2 תמונות
+pptx.photo-album.layout.4pic	4 תמונות
+pptx.photo-album.layout.1pic-title	תמונה 1 עם כותרת
+pptx.photo-album.layout.2pic-title	2 תמונות עם כותרת
+pptx.photo-album.layout.4pic-title	4 תמונות עם כותרת
+pptx.photo-album.frame-shape	צורת מסגרת
+pptx.photo-album.frame.rect	מלבן
+pptx.photo-album.frame.round-rect	מלבן מעוגל
+pptx.photo-album.frame.simple-white	מסגרת פשוטה, לבן
+pptx.photo-album.frame.simple-black	מסגרת פשוטה, שחור
+pptx.photo-album.frame.compound-black	מסגרת מורכבת, שחור
+pptx.photo-album.frame.center-shadow	צל במרכז
+pptx.photo-album.frame.soft-edge	קצה רך
+pptx.photo-album.create	צור
+pptx.photo-album.create-success	אלבום התמונות נוצר בהצלחה
+pptx.photo-album.no-pictures	הוסף קודם תמונות לאלבום.
+pptx.animation.chart-build	אנימציית תרשים
+pptx.animation.chart.whole	כאובייקט אחד
+pptx.animation.chart.series	לפי סדרה
+pptx.animation.chart.category	לפי קטגוריה
+pptx.animation.chart.series-el	לפי רכיב בסדרה
+pptx.animation.chart.category-el	לפי רכיב בקטגוריה
+pptx.animation.chart.anim-bg	התחל בציור רקע התרשים
+pptx.animation.dgm-build	אנימציית SmartArt
+pptx.animation.dgm.whole	כאובייקט אחד
+pptx.animation.dgm.all	הכול בבת אחת
+pptx.animation.dgm.one-by-one	אחד אחד
+pptx.animation.dgm.level-at-once	רמה בבת אחת
+pptx.animation.dgm.level-one-by-one	רמה אחת אחרי השנייה
+pptx.insert.smartart.list	רשימת בלוקים בסיסית
+pptx.insert.smartart.vlist	רשימת תבליטים אנכית
+pptx.insert.smartart.process	תהליך בסיסי
+pptx.insert.smartart.chevron	חץ שברון רציף
+pptx.insert.smartart.cycle	מחזור בסיסי
+pptx.insert.smartart.hierarchy	תרשים ארגוני
+pptx.insert.smartart.relationship	קשר בסיסי
+pptx.insert.smartart.matrix	מטריצה בסיסית
+pptx.insert.smartart.pyramid	פירמידה בסיסית
+pptx.insert.smartart.picture	רשימת הדגשת תמונות
+pptx.smartart.convert-text	המר ל-SmartArt
+pptx.smartart.add-shape	הוסף פריט ל-SmartArt
+pptx.smartart.remove-shape	הסר פריט מ-SmartArt
+pptx.smartart.add-assistant	הוסף עוזר
+pptx.smartart.move-up	הזז למעלה
+pptx.smartart.move-down	הזז למטה
+pptx.smartart.promote	קדם
+pptx.smartart.demote	הורד
+pptx.smartart.text-pane	חלונית טקסט
+pptx.smartart.change-layout	שנה פריסה
+pptx.smartart.layout.list	רשימת בלוקים בסיסית
+pptx.smartart.layout.vlist	רשימת תבליטים אנכית
+pptx.smartart.layout.process	תהליך בסיסי
+pptx.smartart.layout.chevron	חץ שברון רציף
+pptx.smartart.layout.cycle	מחזור בסיסי
+pptx.smartart.layout.hierarchy	תרשים ארגוני
+pptx.smartart.layout.relationship	קשר בסיסי
+pptx.smartart.layout.matrix	מטריצה בסיסית
+pptx.smartart.layout.pyramid	פירמידה בסיסית
+pptx.smartart.layout.picture	רשימת הדגשת תמונות
+pptx.smartart.color	שנה צבעים
+pptx.smartart.color.colorful	צבעוני
+pptx.smartart.color.accent1	הדגשה 1 (כחול)
+pptx.smartart.color.accent2	הדגשה 2 (כתום)
+pptx.smartart.color.accent3	הדגשה 3 (ירוק)
+pptx.smartart.color.outline	מתאר
+pptx.review.compare	השוואת מצגות…
+pptx.review.accept	קבל שינוי
+pptx.review.accept-all	קבל את כל השינויים
+pptx.review.reject	דחה שינוי
+pptx.review.reject-all	דחה את כל השינויים
+pptx.review.end-review	סיים סקירה
+pptx.compare.title	השוואת מצגות
+pptx.compare.no-changes	לא נמצאו הבדלים. המצגות זהות.
+pptx.compare.accept	קבל
+pptx.compare.reject	דחה
+pptx.compare.cannot-read	לא ניתן לקרוא את קובץ המצגת להשוואה.
+pptx.thesaurus	אוצר מילים
+pptx.thesaurus.select-word	בחר צורה או טקסט המכיל מילה
+pptx.thesaurus.lookup	מחפש מילים נרדפות ל-"{word}"
+pptx.audio.record	הקלט
+pptx.audio.stop	עצור
+pptx.audio.record-title	הקלטת שמע
+pptx.audio.recorded-sound-default	צליל מוקלט
+pptx.audio.sound-name	שם
+pptx.audio.total-sound-length	אורך הצליל הכולל
+pptx.audio.status-ready	מוכן
+pptx.audio.status-recording	מקליט...
+pptx.audio.status-recorded	הוקלט
+pptx.audio.insert-to-slide	הוסף לשקף
+pptx.audio.recorded-inserted	הוסף השמע "{name}"
+pptx.audio-record	הקלט שמע…
+pptx.media.section-title	דחיסת מדיה ותאימות
+pptx.media.media-count	{count} קובצי מדיה
+pptx.media.compress	דחוס מדיה
+pptx.media.compress-1080p	Full HD (1080p)
+pptx.media.compress-720p	HD (720p)
+pptx.media.compress-480p	רגיל (480p)
+pptx.media.optimize-compatibility	מטב תאימות
+pptx.media.no-media-found	לא נמצאה מדיה במצגת זו
+pptx.media.already-compressed	המדיה כבר דחוסה
+pptx.media.compressed-report	המדיה נדחסה: נחסכו {saved} KB
+pptx.media.optimized-compatible	כל המדיה עברה אופטימיזציה לתאימות
+pptx.3d-model	מודל תלת-ממדי…
+pptx.3d-model.not-available-here	הוספת מודלים תלת-ממדיים אינה זמינה בסביבה זו.
+pptx.insert-object	הוסף אובייקט…
+pptx.insert-object.not-available-here	הוספת אובייקטים אינה זמינה בסביבה זו.
+pptx.table.distribute	פיזור
+table.remove-table	מחק טבלה
+pptx.text.edit	ערוך טקסט
+pptx.grid-and-guides	רשת וקווי עזר
+pptx.format-shape	עיצוב צורה…
+pptx.format-picture	עיצוב תמונה…
+pptx.text-direction	כיוון טקסט
+pptx.text.autofit	התאמה אוטומטית של טקסט
+pptx.3d-model.panel	הגדרות מודל תלת-ממדי…
+pptx.3d-model.title	הגדרות מודל תלת-ממדי
+pptx.3d-model.views	תצוגות מוגדרות מראש של המודל
+pptx.3d-model.view.default	ברירת מחדל (חזית)
+pptx.3d-model.view.above	מלמעלה
+pptx.3d-model.view.below	מלמטה
+pptx.3d-model.view.left	משמאל
+pptx.3d-model.view.right	מימין
+pptx.3d-model.view.iso-top-left	איזומטרי (שמאל עליון)
+pptx.3d-model.view.iso-top-right	איזומטרי (ימין עליון)
+pptx.3d-model.view.iso-bottom-left	איזומטרי (שמאל תחתון)
+pptx.3d-model.view.iso-bottom-right	איזומטרי (ימין תחתון)
+pptx.3d-model.view.front-ortho	אורתוגרפי (חזית)
+pptx.3d-model.rotation	סיבוב בשלושה צירים (X / Y / Z)
+pptx.3d-model.rot-x	סיבוב X
+pptx.3d-model.rot-y	סיבוב Y
+pptx.3d-model.rot-z	סיבוב Z
+pptx.3d-model.pan-zoom	הזזה והגדלה
+pptx.3d-model.pan-left	← הזז שמאלה
+pptx.3d-model.pan-right	הזז ימינה →
+pptx.3d-model.pan-up	↑ הזז למעלה
+pptx.3d-model.pan-down	↓ הזז למטה
+pptx.3d-model.zoom-in	הגדל (+25%)
+pptx.3d-model.zoom-out	הקטן (-25%)
+pptx.3d-model.pos-size	מיקום וגודל המודל
+pptx.3d-model.width-plus	רוחב +10%
+pptx.3d-model.width-minus	רוחב -10%
+pptx.3d-model.height-plus	גובה +10%
+pptx.3d-model.height-minus	גובה -10%
+pptx.3d-model.reset	אפס מודל תלת-ממדי
+pptx.3d-model.reset-size	אפס מודל וגודל
+pptx.3d-model.scenes	בחירת סצנה והפעלה
+pptx.3d-model.scene.1	סצנה 1 (ברירת מחדל)
+pptx.3d-model.scene.2	סצנה 2 (פיצוץ)
+pptx.3d-model.scene.3	סצנה 3 (סיבוב)
+pptx.3d-model.scene.4	סצנה 4 (פעימה)
+pptx.3d-model.play	הפעל
+pptx.3d-model.pause	השהה
+pptx.3d-model.animations	אפקטי אנימציה תלת-ממדיים
+pptx.3d-model.anim.arrive	הגעה
+pptx.3d-model.anim.turntable	פטיפון
+pptx.3d-model.anim.swing	נדנוד
+pptx.3d-model.anim.jump-turn	קפיצה וסיבוב
+pptx.3d-model.anim.leave	עזיבה
+pptx.record-preview	תצוגה מקדימה של ההקלטה…
+pptx.record-preview.title	תצוגה מקדימה של ההקלטה
+pptx.record-preview.play	הפעל
+pptx.record-preview.pause	השהה
+pptx.record-preview.prev-slide	הקודם
+pptx.record-preview.next-slide	הבא
+pptx.record-preview.seconds	זמן שקף
+pptx.record-preview.on-click	בלחיצה
+pptx.record-preview.automatic	אוטומטי
+pptx.record-preview.start-show	התחל הצגה מהשקף הנוכחי
+pptx.screen-reader	ניווט בקורא מסך…
+pptx.screen-reader.title	ניווט בקורא מסך
+pptx.screen-reader.current	ההכרזה הנוכחית
+pptx.screen-reader.prev	הקודם
+pptx.screen-reader.next	הבא
+pptx.screen-reader.read-aloud	הקרא את הפריט הנוכחי בקול רם
+pptx.screen-reader.stop-aloud	הפסק קריאה
+pptx.screen-reader.filter.all	הכול
+pptx.screen-reader.filter.title	כותרות
+pptx.screen-reader.filter.text	גוף הטקסט וטקסט
+pptx.screen-reader.filter.table	טבלאות
+pptx.screen-reader.filter.chart	תרשימים
+pptx.screen-reader.filter.media	תמונות ומדיה
+pptx.screen-reader.filter.notes	הערות והערות
+pptx.trust-center	מרכז האמון…
+pptx.trust-center.title	מרכז האמון והגדרות אבטחה
+pptx.trust-center.links-warning	הצג אזהרה בעת פתיחת מצגות עם קישורים חיצוניים
+pptx.trust-center.media-warning	בקש אישור לפני ניגון מדיה חיצונית או קטעים מקושרים
+pptx.trust-center.protected-view	פתח קבצים ממיקומים לא מהימנים בתצוגה מוגנת (לקריאה בלבד)
+pptx.trust-center.macro-note	קבצים עם מאקרו (.pptm / .ppsm / .potm) נשמרים בבטחה במחזור פתיחה ושמירה, בלי להריץ קוד VBA.
+pptx.common.close	סגור
+pptx.compare.kind.text-box	תיבת טקסט
+pptx.compare.kind.picture	תמונה
+pptx.compare.kind.chart	תרשים
+pptx.compare.kind.line	קו
+pptx.compare.kind.shape	צורה
+pptx.compare.kind.table	טבלה
+pptx.compare.kind.object	אובייקט
+pptx.compare.title-count	{title} ({n} שינויים)
+pptx.compare.slide-added	➕ [שקף נוסף] שקף {n}: {title}
+pptx.compare.slide-deleted	➖ [שקף נמחק] שקף {n}: {title}
+pptx.compare.slide-modified	📝 שקף {n}: {title}
+pptx.compare.shape-added	  - נוספה צורה: {kind}
+pptx.compare.shape-deleted	  - נמחקה צורה: {name}
+pptx.compare.text-changed	  - הטקסט השתנה ({name}): "{old}" ← "{new}"
+pptx.compare.frame-changed	  - המיקום והגודל השתנו: {name}
+pptx.compare.notes-changed	  - ההערות השתנו: "{old}" ← "{new}"
+pptx.smartart.item.item-n	פריט {n}
+pptx.smartart.item.step-n	שלב {n}
+pptx.smartart.item.plan	תכנון
+pptx.smartart.item.do	ביצוע
+pptx.smartart.item.evaluate	הערכה
+pptx.smartart.item.improve	שיפור
+pptx.smartart.item.leader	מנהיג
+pptx.smartart.item.member-a	חבר A
+pptx.smartart.item.member-b	חבר B
+pptx.smartart.item.element-a	אלמנט A
+pptx.smartart.item.element-b	אלמנט B
+pptx.smartart.item.quadrant-n	רביע {n}
+pptx.smartart.item.quadrant	רביע
+pptx.smartart.item.top	עליון
+pptx.smartart.item.middle	אמצעי
+pptx.smartart.item.base	בסיס
+pptx.smartart.item.item-a	פריט A
+pptx.smartart.item.assistant	עוזר
+pptx.smartart.color.blue-short	כחול
+pptx.smartart.color.orange-short	כתום
+pptx.smartart.color.green-short	ירוק
+pptx.smartart.color.outline-short	מתאר
+pptx.smartart.select-prompt	בחר גרפיקת SmartArt.
+pptx.smartart.item.item-b	פריט B
+pptx.find.clear	נקה
+pptx.inspect.remove-properties	הסר מאפיינים ומידע אישי
+pptx.chart.legend.trendline.linear	ליניארי ({series})
+pptx.chart.legend.trendline.exp	מעריכי ({series})
+pptx.chart.legend.trendline.log	לוגריתמי ({series})
+pptx.chart.legend.trendline.poly	פולינומי ({series})
+pptx.chart.legend.trendline.power	חזקה ({series})
+pptx.chart.legend.trendline.moving-avg	ממוצע נע {period} תקופות ({series})
+pptx.tools.word-count	שקפים: {slides}, מילים: {words}, תווים (ללא רווחים): {chars}
+
+pptx.common.automatic	אוטומטי
+pptx.common.seconds-unit	ש׳
+pptx.paragraph-panel.keep-existing	שמור את הנוכחי
+pptx.smartart.add-item-short	הוסף
+pptx.3d-model.zoom	זום
+pptx.guides.add-vertical	הוסף קו עזר אנכי
+pptx.guides.add-horizontal	הוסף קו עזר אופקי
+pptx.guides.remove-all	מחק את כל קווי העזר
+pptx.master-view.rename	שנה שם
+pptx.master-view.duplicate-layout	שכפל פריסה
+pptx.master-view.delete-layout	מחק פריסה
+pptx.master-view.apply-to-slide	החל על השקף וסגור
+pptx.master-view.layout-in-use	לא ניתן למחוק פריסה שבשימוש שקף.
+pptx.animation.preset.blinds	תריסים
+pptx.animation.preset.blinds.horizontal	אופקי
+pptx.animation.preset.blinds.vertical	אנכי
+pptx.animation.preset.box	תיבה
+pptx.animation.preset.box.in	פנימה
+pptx.animation.preset.box.out	החוצה
+pptx.animation.preset.checkerboard	לוח משבצות
+pptx.animation.preset.checkerboard.across	לרוחב
+pptx.animation.preset.checkerboard.down	למטה
+pptx.animation.preset.circle	עיגול
+pptx.animation.preset.circle.in	פנימה
+pptx.animation.preset.circle.out	החוצה
+pptx.animation.preset.diamond	מעוין
+pptx.animation.preset.diamond.in	פנימה
+pptx.animation.preset.diamond.out	החוצה
+pptx.animation.preset.peek	הצצה
+pptx.animation.preset.peek.bottom	מלמטה
+pptx.animation.preset.peek.left	משמאל
+pptx.animation.preset.peek.right	מימין
+pptx.animation.preset.peek.top	מלמעלה
+pptx.animation.preset.plus	פלוס
+pptx.animation.preset.plus.in	פנימה
+pptx.animation.preset.plus.out	החוצה
+pptx.animation.preset.randombar	פסים אקראיים
+pptx.animation.preset.randombar.horizontal	אופקי
+pptx.animation.preset.randombar.vertical	אנכי
+pptx.animation.preset.split	פיצול
+pptx.animation.preset.split.out-vertical	אנכי החוצה
+pptx.animation.preset.split.in-vertical	אנכי פנימה
+pptx.animation.preset.split.out-horizontal	אופקי החוצה
+pptx.animation.preset.split.in-horizontal	אופקי פנימה
+pptx.animation.preset.strips	רצועות
+pptx.animation.preset.strips.down-left	למטה ושמאלה
+pptx.animation.preset.strips.up-left	למעלה ושמאלה
+pptx.animation.preset.strips.down-right	למטה וימינה
+pptx.animation.preset.strips.up-right	למעלה וימינה
+pptx.animation.preset.other	אפקט אחר
+transition.checker	לוח משבצות
+transition.blinds	תריסים
+transition.comb	מסרק
+transition.strips	רצועות
+transition.wedge	טריז
+transition.diamond	מעוין
+transition.plus	פלוס
+transition.random	אקראי
+transition.newsflash	חדשות דחופות
+transition.switch	מתג
+transition.flip	היפוך
+transition.honeycomb	חלת דבש
+transition.cube	קובייה
+transition.box	תיבה
+transition.rotate	סיבוב
+transition.orbit	מסלול
+transition.doors	דלתות
+transition.window	חלון
+transition.ferris	גלגל ענק
+transition.gallery	גלריה
+transition.conveyor	מסוע
+transition.pan	פנורמה
+transition.warp	עיוות
+transition.flythrough	מעוף דרך
+transition.flash	הבזק
+transition.shred	קיצוץ
+transition.reveal	חשיפה
+transition.wheelReverse	שעון
+transition.curtains	וילונות
+transition.wind	רוח
+transition.prestige	יוקרה
+transition.fracture	שבר
+transition.crush	מעיכה
+transition.peelOff	קילוף
+transition.pageCurlDouble	קיפול דף כפול
+transition.pageCurlSingle	קיפול דף יחיד
+transition.airplane	מטוס
+transition.origami	אוריגמי
+transition.fallOver	נפילה
+transition.drape	וילון
+transition.dir.left-down	מלמטה משמאל
+transition.dir.left-up	מלמעלה משמאל
+transition.dir.right-down	מלמטה מימין
+transition.dir.right-up	מלמעלה מימין
+transition.dir.center	מהמרכז
+transition.dir.smoothly	בחלקות
+transition.dir.through-black	דרך שחור
+transition.dir.strips-in	רצועות פנימה
+transition.dir.strips-out	רצועות החוצה
+transition.dir.rects-in	מלבנים פנימה
+transition.dir.rects-out	מלבנים החוצה
+pptx.animation.trigger.shape-click	בלחיצה על צורה
+pptx.animation.trigger.target	צורה
+pptx.animation.unit.seconds	ש׳
+pptx.gradient-panel.path-shape	צורה
+pptx.gradient-panel.stop-n	עצירה {n}
+pptx.animation.pane.col.order	סדר
+pptx.animation.pane.col.effect	צורה ואפקט
+pptx.animation.pane.total	סך הכול {s} ש׳
+pptx.zoom.summary-section	מקטע סיכום
+pptx.zoom.summary-needs-sections	זום סיכום דורש מקטעים. הוסף תחילה מקטעים.
+pptx.notes-format.close-format-editing	סגור עריכת עיצוב
+pptx.animation.media.play	הפעל
+pptx.animation.media.pause	השהה
+pptx.animation.media.stop	עצור
+pptx.animation.media.class	מדיה
+pptx.animation.panel.effect-change	שנה אפקט
+transition.dir.smoothly-left	בחלקות משמאל
+transition.dir.smoothly-right	בחלקות מימין
+transition.dir.through-black-left	דרך שחור משמאל
+transition.dir.through-black-right	דרך שחור מימין
+transition.dir.diamonds-right	מעוינים מימין
+transition.dir.diamonds-down	מעוינים מלמטה
+transition.dir.diamonds-left	מעוינים משמאל
+transition.dir.diamonds-up	מעוינים מלמעלה
+transition.dir.hexagons-right	משושים מימין
+transition.dir.hexagons-down	משושים מלמטה
+transition.dir.hexagons-left	משושים משמאל
+transition.dir.hexagons-up	משושים מלמעלה
+transition.dir.in-bounce	פנימה עם קפיצה
+transition.dir.out-bounce	החוצה עם קפיצה
+# Names of PowerPoint's animation effects (made by scripts/gen-animation-presets.py)
+pptx.animation.cat.entr.1	הופעה
+pptx.animation.cat.entr.2	טיסה פנימה
+pptx.animation.cat.entr.2.1	למעלה
+pptx.animation.cat.entr.2.2	ימינה
+pptx.animation.cat.entr.2.4	למטה
+pptx.animation.cat.entr.2.8	שמאלה
+pptx.animation.cat.entr.2.9	למעלה-שמאלה
+pptx.animation.cat.entr.2.3	למעלה-ימינה
+pptx.animation.cat.entr.2.6	למטה-ימינה
+pptx.animation.cat.entr.2.12	למטה-שמאלה
+pptx.animation.cat.entr.3	תריסים
+pptx.animation.cat.entr.3.10	אופקי
+pptx.animation.cat.entr.3.5	אנכי
+pptx.animation.cat.entr.4	תיבה
+pptx.animation.cat.entr.4.16	פנימה
+pptx.animation.cat.entr.4.32	החוצה
+pptx.animation.cat.entr.5	לוח משבצות
+pptx.animation.cat.entr.5.10	אופקי
+pptx.animation.cat.entr.5.5	אנכי
+pptx.animation.cat.entr.6	עיגול
+pptx.animation.cat.entr.6.16	פנימה
+pptx.animation.cat.entr.6.32	החוצה
+pptx.animation.cat.entr.7	זחילה פנימה
+pptx.animation.cat.entr.7.1	למעלה
+pptx.animation.cat.entr.7.2	ימינה
+pptx.animation.cat.entr.7.4	למטה
+pptx.animation.cat.entr.7.8	שמאלה
+pptx.animation.cat.entr.8	מעוין
+pptx.animation.cat.entr.8.16	פנימה
+pptx.animation.cat.entr.8.32	החוצה
+pptx.animation.cat.entr.9	התמוססות פנימה
+pptx.animation.cat.entr.10	דהייה
+pptx.animation.cat.entr.11	הבזק חד-פעמי
+pptx.animation.cat.entr.12	הצצה פנימה
+pptx.animation.cat.entr.12.1	למעלה
+pptx.animation.cat.entr.12.2	ימינה
+pptx.animation.cat.entr.12.4	למטה
+pptx.animation.cat.entr.12.8	שמאלה
+pptx.animation.cat.entr.13	פלוס
+pptx.animation.cat.entr.13.16	פנימה
+pptx.animation.cat.entr.13.32	החוצה
+pptx.animation.cat.entr.14	פסים אקראיים
+pptx.animation.cat.entr.14.10	אופקי
+pptx.animation.cat.entr.14.5	אנכי
+pptx.animation.cat.entr.15	ספירלה פנימה
+pptx.animation.cat.entr.16	פיצול
+pptx.animation.cat.entr.16.26	אופקי פנימה
+pptx.animation.cat.entr.16.42	אופקי החוצה
+pptx.animation.cat.entr.16.21	אנכי פנימה
+pptx.animation.cat.entr.16.37	אנכי החוצה
+pptx.animation.cat.entr.17	מתיחה
+pptx.animation.cat.entr.17.1	למעלה
+pptx.animation.cat.entr.17.2	ימינה
+pptx.animation.cat.entr.17.4	למטה
+pptx.animation.cat.entr.17.8	שמאלה
+pptx.animation.cat.entr.17.10	אופקי
+pptx.animation.cat.entr.18	רצועות
+pptx.animation.cat.entr.18.9	למעלה-שמאלה
+pptx.animation.cat.entr.18.3	למעלה-ימינה
+pptx.animation.cat.entr.18.6	למטה-ימינה
+pptx.animation.cat.entr.18.12	למטה-שמאלה
+pptx.animation.cat.entr.19	הטיה
+pptx.animation.cat.entr.19.10	אופקי
+pptx.animation.cat.entr.19.5	אנכי
+pptx.animation.cat.entr.20	טריז
+pptx.animation.cat.entr.21	גלגל
+pptx.animation.cat.entr.21.1	קרן 1
+pptx.animation.cat.entr.21.2	2 קרניים
+pptx.animation.cat.entr.21.3	3 קרניים
+pptx.animation.cat.entr.21.4	4 קרניים
+pptx.animation.cat.entr.21.8	8 קרניים
+pptx.animation.cat.entr.22	מחייה
+pptx.animation.cat.entr.22.1	למעלה
+pptx.animation.cat.entr.22.2	ימינה
+pptx.animation.cat.entr.22.4	למטה
+pptx.animation.cat.entr.22.8	שמאלה
+pptx.animation.cat.entr.23	זום בסיסי
+pptx.animation.cat.entr.23.16	פנימה
+pptx.animation.cat.entr.23.32	החוצה
+pptx.animation.cat.entr.23.272	פנימה במעט
+pptx.animation.cat.entr.23.528	פנימה במרכז
+pptx.animation.cat.entr.23.288	החוצה במעט
+pptx.animation.cat.entr.23.36	החוצה למטה
+pptx.animation.cat.entr.24	אפקטים אקראיים
+pptx.animation.cat.entr.25	בומרנג
+pptx.animation.cat.entr.26	קפיצה
+pptx.animation.cat.entr.27	חשיפת צבע
+pptx.animation.cat.entr.28	קרדיטים
+pptx.animation.cat.entr.29	כניסה רכה
+pptx.animation.cat.entr.30	ריחוף
+pptx.animation.cat.entr.31	הגדלה וסיבוב
+pptx.animation.cat.entr.34	מהירות האור
+pptx.animation.cat.entr.35	מניפה
+pptx.animation.cat.entr.37	עלייה
+pptx.animation.cat.entr.38	שיש
+pptx.animation.cat.entr.39	קו דק
+pptx.animation.cat.entr.40	פתיחה
+pptx.animation.cat.entr.41	שוט
+pptx.animation.cat.entr.42	ריחוף למעלה
+pptx.animation.cat.entr.43	סיבוב במרכז
+pptx.animation.cat.entr.45	הטיה דהויה
+pptx.animation.cat.entr.47	ריחוף למטה
+pptx.animation.cat.entr.48	קלע
+pptx.animation.cat.entr.49	מסתובב
+pptx.animation.cat.entr.50	מתיחה אלסטית
+pptx.animation.cat.entr.51	רוכסן
+pptx.animation.cat.entr.52	קשת למעלה
+pptx.animation.cat.entr.53	זום (זום דהוי)
+pptx.animation.cat.entr.53.16	פנימה
+pptx.animation.cat.entr.53.528	פנימה במרכז
+pptx.animation.cat.entr.54	החלקה
+pptx.animation.cat.entr.55	הרחבה
+pptx.animation.cat.entr.56	היפוך
+pptx.animation.cat.entr.58	קיפול
+pptx.animation.cat.exit.1	היעלמות
+pptx.animation.cat.exit.2	טיסה החוצה
+pptx.animation.cat.exit.2.1	למעלה
+pptx.animation.cat.exit.2.2	ימינה
+pptx.animation.cat.exit.2.4	למטה
+pptx.animation.cat.exit.2.8	שמאלה
+pptx.animation.cat.exit.2.9	למעלה-שמאלה
+pptx.animation.cat.exit.2.3	למעלה-ימינה
+pptx.animation.cat.exit.2.6	למטה-ימינה
+pptx.animation.cat.exit.2.12	למטה-שמאלה
+pptx.animation.cat.exit.3	תריסים
+pptx.animation.cat.exit.3.10	אופקי
+pptx.animation.cat.exit.3.5	אנכי
+pptx.animation.cat.exit.4	תיבה
+pptx.animation.cat.exit.4.16	פנימה
+pptx.animation.cat.exit.4.32	החוצה
+pptx.animation.cat.exit.5	לוח משבצות
+pptx.animation.cat.exit.5.10	אופקי
+pptx.animation.cat.exit.5.5	אנכי
+pptx.animation.cat.exit.6	עיגול
+pptx.animation.cat.exit.6.16	פנימה
+pptx.animation.cat.exit.6.32	החוצה
+pptx.animation.cat.exit.7	זחילה החוצה
+pptx.animation.cat.exit.7.1	למעלה
+pptx.animation.cat.exit.7.2	ימינה
+pptx.animation.cat.exit.7.4	למטה
+pptx.animation.cat.exit.7.8	שמאלה
+pptx.animation.cat.exit.8	מעוין
+pptx.animation.cat.exit.8.16	פנימה
+pptx.animation.cat.exit.8.32	החוצה
+pptx.animation.cat.exit.9	התמוססות החוצה
+pptx.animation.cat.exit.10	דהייה
+pptx.animation.cat.exit.11	הבזק חד-פעמי
+pptx.animation.cat.exit.12	הצצה החוצה
+pptx.animation.cat.exit.12.1	למעלה
+pptx.animation.cat.exit.12.2	ימינה
+pptx.animation.cat.exit.12.4	למטה
+pptx.animation.cat.exit.12.8	שמאלה
+pptx.animation.cat.exit.13	פלוס
+pptx.animation.cat.exit.13.16	פנימה
+pptx.animation.cat.exit.13.32	החוצה
+pptx.animation.cat.exit.14	פסים אקראיים
+pptx.animation.cat.exit.14.10	אופקי
+pptx.animation.cat.exit.14.5	אנכי
+pptx.animation.cat.exit.15	ספירלה החוצה
+pptx.animation.cat.exit.16	פיצול
+pptx.animation.cat.exit.16.26	אופקי פנימה
+pptx.animation.cat.exit.16.42	אופקי החוצה
+pptx.animation.cat.exit.16.21	אנכי פנימה
+pptx.animation.cat.exit.16.37	אנכי החוצה
+pptx.animation.cat.exit.17	מתיחה
+pptx.animation.cat.exit.17.1	למעלה
+pptx.animation.cat.exit.17.2	ימינה
+pptx.animation.cat.exit.17.4	למטה
+pptx.animation.cat.exit.17.8	שמאלה
+pptx.animation.cat.exit.17.10	אופקי
+pptx.animation.cat.exit.18	רצועות
+pptx.animation.cat.exit.18.9	למעלה-שמאלה
+pptx.animation.cat.exit.18.3	למעלה-ימינה
+pptx.animation.cat.exit.18.6	למטה-ימינה
+pptx.animation.cat.exit.18.12	למטה-שמאלה
+pptx.animation.cat.exit.19	הטיה
+pptx.animation.cat.exit.19.10	אופקי
+pptx.animation.cat.exit.19.5	אנכי
+pptx.animation.cat.exit.20	טריז
+pptx.animation.cat.exit.21	גלגל
+pptx.animation.cat.exit.21.1	קרן 1
+pptx.animation.cat.exit.21.2	2 קרניים
+pptx.animation.cat.exit.21.3	3 קרניים
+pptx.animation.cat.exit.21.4	4 קרניים
+pptx.animation.cat.exit.21.8	8 קרניים
+pptx.animation.cat.exit.22	מחייה
+pptx.animation.cat.exit.22.1	למעלה
+pptx.animation.cat.exit.22.2	ימינה
+pptx.animation.cat.exit.22.4	למטה
+pptx.animation.cat.exit.22.8	שמאלה
+pptx.animation.cat.exit.23	זום בסיסי
+pptx.animation.cat.exit.23.16	פנימה
+pptx.animation.cat.exit.23.32	החוצה למטה
+pptx.animation.cat.exit.23.272	פנימה במעט
+pptx.animation.cat.exit.23.288	החוצה במעט
+pptx.animation.cat.exit.24	אפקטים אקראיים
+pptx.animation.cat.exit.25	בומרנג
+pptx.animation.cat.exit.26	קפיצה
+pptx.animation.cat.exit.27	חשיפת צבע
+pptx.animation.cat.exit.28	הפעלה לאחור
+pptx.animation.cat.exit.29	כניסה רכה
+pptx.animation.cat.exit.30	ריחוף
+pptx.animation.cat.exit.31	הגדלה וסיבוב
+pptx.animation.cat.exit.34	מהירות האור
+pptx.animation.cat.exit.35	מניפה
+pptx.animation.cat.exit.37	עלייה
+pptx.animation.cat.exit.38	שיש
+pptx.animation.cat.exit.39	קו דק
+pptx.animation.cat.exit.40	פתיחה
+pptx.animation.cat.exit.41	שוט
+pptx.animation.cat.exit.42	ריחוף החוצה
+pptx.animation.cat.exit.43	סיבוב במרכז
+pptx.animation.cat.exit.45	הטיה דהויה
+pptx.animation.cat.exit.47	ריחוף החוצה למטה
+pptx.animation.cat.exit.48	קלע
+pptx.animation.cat.exit.49	מסתובב
+pptx.animation.cat.exit.50	מתיחה אלסטית
+pptx.animation.cat.exit.51	רוכסן
+pptx.animation.cat.exit.52	קשת למעלה
+pptx.animation.cat.exit.53	זום (זום דהוי)
+pptx.animation.cat.exit.53.32	פנימה במרכז
+pptx.animation.cat.exit.54	החלקה
+pptx.animation.cat.exit.55	הרחבה
+pptx.animation.cat.exit.56	היפוך
+pptx.animation.cat.exit.58	קיפול
+pptx.animation.cat.emph.36	נצנוץ
+pptx.animation.cat.emph.1	שנה צבע מילוי
+pptx.animation.cat.emph.2	שנה גופן
+pptx.animation.cat.emph.3	שנה צבע גופן
+pptx.animation.cat.emph.4	שנה גודל גופן
+pptx.animation.cat.emph.5	שנה סגנון גופן
+pptx.animation.cat.emph.6	הגדלה/הקטנה
+pptx.animation.cat.emph.7	שנה צבע קו
+pptx.animation.cat.emph.8	סיבוב
+pptx.animation.cat.emph.9	שקיפות
+pptx.animation.cat.emph.10	הבזק מודגש
+pptx.animation.cat.emph.14	פיצוץ
+pptx.animation.cat.emph.15	חשיפה מודגשת
+pptx.animation.cat.emph.16	מברשת צבע
+pptx.animation.cat.emph.18	מברשת קו תחתון
+pptx.animation.cat.emph.19	מיזוג צבעים
+pptx.animation.cat.emph.20	גל צבעים
+pptx.animation.cat.emph.21	צבע משלים
+pptx.animation.cat.emph.22	צבע משלים 2
+pptx.animation.cat.emph.23	צבע מנוגד
+pptx.animation.cat.emph.24	הכהיה
+pptx.animation.cat.emph.25	הפחתת רוויה
+pptx.animation.cat.emph.26	הבזק זרקור
+pptx.animation.cat.emph.27	ריצוד
+pptx.animation.cat.emph.28	הגדלה עם צבע
+pptx.animation.cat.emph.30	הבהרה
+pptx.animation.cat.emph.31	הדגשת סגנון
+pptx.animation.cat.emph.32	נדנוד
+pptx.animation.cat.emph.33	הגדלה אנכית
+pptx.animation.cat.emph.34	גל
+pptx.animation.cat.path.1	עיגול
+pptx.animation.cat.path.2	משולש ישר-זווית
+pptx.animation.cat.path.3	מעוין
+pptx.animation.cat.path.4	משושה
+pptx.animation.cat.path.5	כוכב 5 קודקודים
+pptx.animation.cat.path.6	סהר
+pptx.animation.cat.path.7	ריבוע
+pptx.animation.cat.path.8	טרפז
+pptx.animation.cat.path.9	לב
+pptx.animation.cat.path.10	מתומן
+pptx.animation.cat.path.11	כוכב 6 קודקודים
+pptx.animation.cat.path.12	כדורגל
+pptx.animation.cat.path.13	משולש שווה-צלעות
+pptx.animation.cat.path.14	מקבילית
+pptx.animation.cat.path.15	מחומש
+pptx.animation.cat.path.16	כוכב 4 קודקודים
+pptx.animation.cat.path.17	כוכב 8 קודקודים
+pptx.animation.cat.path.18	טיפה
+pptx.animation.cat.path.19	כוכב חד
+pptx.animation.cat.path.20	ריבוע מעוקל
+pptx.animation.cat.path.21	X מעוקל
+pptx.animation.cat.path.22	שמונה אנכי
+pptx.animation.cat.path.23	כוכב מעוקל
+pptx.animation.cat.path.24	לולאה
+pptx.animation.cat.path.25	מסור
+pptx.animation.cat.path.26	שמונה אופקי
+pptx.animation.cat.path.27	בוטן
+pptx.animation.cat.path.28	שמונה כפול
+pptx.animation.cat.path.29	נויטרון
+pptx.animation.cat.path.30	שביל
+pptx.animation.cat.path.31	שעועית
+pptx.animation.cat.path.32	פלוס
+pptx.animation.cat.path.33	משולש הפוך
+pptx.animation.cat.path.34	ריבוע הפוך
+pptx.animation.cat.path.35	שמאלה
+pptx.animation.cat.path.36	פנייה ימינה
+pptx.animation.cat.path.37	קשת למטה
+pptx.animation.cat.path.38	זיגזג
+pptx.animation.cat.path.39	עקומת S 2
+pptx.animation.cat.path.40	גל סינוס
+pptx.animation.cat.path.41	קפיצה שמאלה
+pptx.animation.cat.path.42	למטה
+pptx.animation.cat.path.43	פנייה למעלה
+pptx.animation.cat.path.44	קשת למעלה
+pptx.animation.cat.path.45	פעימת לב
+pptx.animation.cat.path.46	סליל ימינה
+pptx.animation.cat.path.47	גל
+pptx.animation.cat.path.48	מעוקל שמאלה
+pptx.animation.cat.path.49	אלכסון ימינה-למטה
+pptx.animation.cat.path.50	פנייה למטה
+pptx.animation.cat.path.51	קשת שמאלה
+pptx.animation.cat.path.52	משפך
+pptx.animation.cat.path.53	קפיץ
+pptx.animation.cat.path.54	קפיצה ימינה
+pptx.animation.cat.path.55	סליל שמאלה
+pptx.animation.cat.path.56	אלכסון ימינה-למעלה
+pptx.animation.cat.path.57	פנייה ימינה-למעלה
+pptx.animation.cat.path.58	קשת ימינה
+pptx.animation.cat.path.59	עקומת S 1
+pptx.animation.cat.path.60	גל דועך
+pptx.animation.cat.path.61	מעוקל ימינה
+pptx.animation.cat.path.62	מדרגות למטה
+pptx.animation.cat.path.64	למעלה
+pptx.animation.cat.path.63	ימינה
+pptx.animation.more-effects	אפקטים נוספים
+transition.dir.from-top	מלמעלה
+transition.dir.from-right	מימין
+transition.dir.from-left	משמאל
+transition.dir.from-bottom	מלמטה
+transition.dir.from-right-up	מלמעלה מימין
+transition.dir.from-right-down	מלמטה מימין
+transition.dir.from-left-up	מלמעלה משמאל
+transition.dir.from-left-down	מלמטה משמאל
+transition.dir.toward-left-down	שמאלה למטה
+transition.dir.toward-left-up	שמאלה למעלה
+transition.dir.toward-right-down	ימינה למטה
+transition.dir.toward-right-up	ימינה למעלה
+pptx.wrap.menu	עטיפת טקסט
+pptx.wrap.none	ללא
+pptx.wrap.square	מרובע
+pptx.wrap.top-bottom	למעלה ולמטה
+pptx.wrap.margin-0	מרחק 0 מ״מ
+pptx.wrap.margin-2	מרחק 2 מ״מ
+pptx.wrap.margin-5	מרחק 5 מ״מ
+pptx.wrap.margin-10	מרחק 10 מ״מ
+pptx.wrap.ignore	התעלם מעטיפת טקסט
+pptx.chain.menu	קשר תיבות טקסט
+pptx.chain.link	צור קישור
+pptx.chain.unlink	שבור קישור
+pptx.chain.next	עבור לתיבה הבאה
+pptx.chain.previous	עבור לתיבה הקודמת
+pptx.frame-panel.wrap-section	עטיפת טקסט
+pptx.frame-panel.wrap-left-mm	מרחק עטיפה משמאל (מ״מ)
+pptx.frame-panel.wrap-top-mm	מרחק עטיפה מלמעלה (מ״מ)
+pptx.frame-panel.wrap-right-mm	מרחק עטיפה מימין (מ״מ)
+pptx.frame-panel.wrap-bottom-mm	מרחק עטיפה מלמטה (מ״מ)
+pptx.frame-panel.wrap-distance-range	הזן מרחק עטיפה מ-0 עד 50 מ״מ.
+slideshow.narration	הפעל הקראות
+slideshow.use-timings	השתמש בתזמונים
+slideshow.media-controls	הצג בקרי מדיה
+slideshow.captions-always	השתמש תמיד בכתוביות
+slideshow.captions-settings	הגדרות כתוביות
+slideshow.monitor	מסך
+slideshow.presenter-tools	השתמש בתצוגת מגיש
+transition.duration	משך
+transition.after	קדם שקף
+shape.effects.title-text-outline	מתאר טקסט
+shape.effects.title-text-shadow	צל טקסט
+shape.effects.title-text-glow	זוהר טקסט
+shape.effects.enable-5	אפשר מתאר טקסט
+shape.effects.enable-6	אפשר צל טקסט
+shape.effects.enable-7	אפשר זוהר טקסט
+shape.effects.text-outline-color	צבע
+shape.effects.text-outline-width	רוחב
+shape.effects.text-shadow-color	צבע
+shape.effects.text-shadow-transparency	שקיפות
+shape.effects.text-shadow-size	גודל
+shape.effects.text-shadow-blur	טשטוש
+shape.effects.text-shadow-angle	זווית
+shape.effects.text-shadow-distance	מרחק
+shape.effects.text-glow-color	צבע
+shape.effects.text-glow-transparency	שקיפות
+shape.effects.text-glow-size	גודל
+pptx.sidebar.text-fill	מילוי טקסט
+shape.effects.panel-title	עיצוב צורה
+shape.effects.text	טקסט
+pptx.export-html	דף אינטרנט (.html)
+pptx.html-label-chart	תרשים
+pptx.html-label-diagram	SmartArt
+pptx.html-label-picture	תמונה
+pptx.html-label-object	אובייקט
+pptx.html-label-slide	שקף {n}
+pptx.html-no-slides	אין שקפים לייצוא (כולם מוסתרים)
+pptx.html-too-large	התמונות גדולות מדי לייצוא כדף אינטרנט
+pptx.html-exported	יוצא אל {path}
+pptx.html-export-failed	הייצוא נכשל: {error}
+pptx.grid-guides.settings	הגדרות רשת וקווי עזר...
+pptx.grid-guides-panel.snap-to-grid	הצמד אובייקטים לרשת
+pptx.grid-guides-panel.snap-to-objects	הצמד אובייקטים לאובייקטים אחרים
+pptx.grid-guides-panel.spacing-cm	מרווח רשת
+pptx.grid-guides-panel.show-grid	הצג רשת על המסך
+pptx.grid-guides-panel.show-guides	הצג קווי עזר לציור על המסך
+pptx.grid-guides-panel.smart-guides	הצג קווי עזר חכמים כשצורות מיושרות
+pptx.grid-guides-panel.spacing-error	הזן מרווח רשת כמספר בין 0.03 ס״מ ל-14.2 ס״מ
+pptx.links.enter-address	הזן את כתובת הקישור, או בחר מקום במסמך זה.

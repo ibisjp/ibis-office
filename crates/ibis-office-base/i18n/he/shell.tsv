@@ -1,0 +1,1942 @@
+# ibisOffice UI text (Hebrew): shell (common). key<TAB>text (shell/i18n.rs).
+menu.file	קובץ
+menu.edit	עריכה
+menu.view	תצוגה
+menu.insert	הוספה
+menu.format	עיצוב
+menu.data	נתונים
+menu.slide	שקף
+menu.arrange	סידור
+menu.tools	כלים
+menu.help	עזרה
+slideshow.from-start	הפעל מההתחלה
+slideshow.from-current	הפעל מהשקף הנוכחי
+slideshow.presenter	תצוגת מגיש
+slideshow.settings	הגדרת הצגת שקפים…
+slideshow.custom-shows	הצגות שקפים מותאמות אישית
+slideshow.rehearse-timings	תרגל תזמונים
+slideshow.rehearsal.prompt	סך הזמן של הצגת השקפים שלך היה {time}. האם לשמור את התזמונים החדשים של השקפים כדי להשתמש בהם בעת הצגת ההצגה?
+slideshow.rehearsal.yes	כן
+slideshow.rehearsal.no	לא
+slideshow.rehearsal.repeat	חזור
+slideshow.rehearsal.pause	השהה
+slideshow.rehearsal.resume	המשך
+file.recent.none	אין קבצים אחרונים
+view.sidebar	הצג סרגל צד
+view.menus	הסתר תפריטים
+view.zoom-100	100%
+tools.dictionary	מילון
+tools.word-count	ספירת מילים…
+compare.law-command	צור השוואת נוסח חוק…
+compare.pick-baseline	בחר את נוסח החוק הנוכחי (XML של חוק, Lawtext או Markdown של חוק)
+compare.failed	לא ניתן היה להשוות את המסמכים
+compare.different-laws	לשני המסמכים מספרי חוק שונים.
+compare.current	נוכחי
+compare.amended	מתוקן
+compare.open-result	פתח כמסמך
+compare.swap	החלף גרסאות
+compare.law-preview	צור השוואת נוסח חוק
+compare.law-result	השוואת נוסח חוק
+compare.no-law-body	למסמך הנוכחי אין הוראות עיקריות, הוראות משלימות או טבלאות נספח להשוואה.
+tools.accessibility	נגישות
+tools.settings	הגדרות…
+help.search	חפש בתפריטים
+help.help	עזרה
+help.shortcuts	מקשי קיצור
+help.source-code	קוד מקור (AGPL)…
+help.about	אודות ibisOffice
+file.new.document	מסמך (.docx)
+file.new.workbook	גיליון חישוב (.xlsx)
+file.new.presentation	מצגת (.pptx)
+file.new.diagram	שרטוט (.vsdx)
+file.open	פתח…
+file.save	שמור
+file.save-as	שמור בשם…
+file.copy	צור עותק…
+file.export.pdf	PDF (.pdf)
+file.export.png	תמונת PNG (.png)
+file.export.gif	GIF מונפש (.gif)
+file.export.svg	תמונת SVG (.svg)
+file.export.odp	מצגת OpenDocument (.odp)
+file.export.thmx	ערכת נושא של Office (.thmx)
+file.print	הדפס…
+file.info	מידע על הקובץ
+file.language	שפה
+file.page-setup	הגדרות עמוד…
+file.close	סגור
+file.back	חזרה
+file.quit	יציאה
+edit.undo	בטל
+edit.redo	בצע שוב
+edit.cut	גזור
+edit.copy	העתק
+edit.paste	הדבק
+edit.paste-plain	הדבק כטקסט פשוט
+edit.paste-match	הדבק והתאם לסגנון
+edit.copy-format	העתק עיצוב
+edit.paste-format	הדבק עיצוב
+edit.select-all	בחר הכול
+edit.delete	מחק
+edit.duplicate	שכפל
+edit.find-replace	חפש והחלף…
+edit.replace-fonts	החלף גופנים…
+view.slideshow	הצגת שקפים
+view.zoom-in	הגדל
+view.zoom-out	הקטן
+view.zoom-400	400%
+view.zoom-200	200%
+view.zoom-66	66%
+view.zoom-50	50%
+view.zoom-33	33%
+view.zoom-fit	התאם לחלון
+view.zoom-dialog	זום…
+view.zoom-menu	רמות זום
+view.zoom-custom	מותאם אישית
+view.window	חלון
+window.new-window	חלון חדש
+window.arrange-all	סדר הכול
+window.cascade	מדורג
+window.split	פיצול
+zoom.dialog.title	זום
+zoom.dialog.percent	אחוז
+zoom.dialog.fit	התאם לחלון
+zoom.dialog.presets	ערכים קבועים
+view.fullscreen	מסך מלא
+insert.text-box	תיבת טקסט
+insert.video	וידאו…
+insert.audio	שמע…
+insert.equation	משוואה
+insert.symbol	סמל…
+insert.link	קישור
+insert.comment	הערה
+review.new-comment	הערה חדשה
+review.comments	הערות
+format.options	אפשרויות עיצוב
+format.clear	נקה עיצוב
+tools.spelling	איות
+file.start-window	חלון התחלה
+file.new	חדש
+file.recent	פתח אחרונים
+file.export	ייצוא
+view.zoom	זום
+insert.image	תמונה
+insert.shape	צורה
+insert.table	טבלה
+insert.chart	תרשים
+insert.smartart	SmartArt
+format.text	טקסט
+format.align	יישור והזחה
+format.spacing	מרווח שורות ופסקאות
+format.lists	תבליטים ומספור
+format.borders	גבולות וקווים
+settings.title	הגדרות
+settings.general	כללי
+settings.language	שפה
+settings.language.system	השתמש בהגדרת המערכת
+settings.language.note	השפה של התפריטים, סרגלי הכלים והחלוניות. השינוי נכנס לתוקף מיד.
+app.quit	צא מ-ibisOffice
+app.file.new	מסמך חדש
+app.file.open	פתח…
+app.file.save	שמור
+app.file.save-as	שמור בשם…
+app.file.close	סגור
+_shell.top	למעלה
+_shell.right	ימין
+_shell.bottom	למטה
+_shell.left	שמאל
+_shell.black	שחור
+_shell.red	אדום
+_shell.blue	כחול
+_shell.green	ירוק
+_shell.reply	השב
+_shell.resolved	(נפתר)
+pptx.comments.reopen	פתח מחדש
+_shell.resolve	סמן כנפתר
+_shell.find-what	חפש את
+_shell.replace-with	החלף ב
+_shell.previous	הקודם
+_shell.next	הבא
+_shell.find-and-replace	חפש והחלף
+_shell.font	גופן
+_shell.remove-link	הסר קישור
+_shell.thick	עבה
+_shell.double	כפול
+_shell.dotted	מנוקד
+_shell.dashed	מקווקו
+_shell.dash-dot	קו-נקודה
+_shell.dash-dot-dot	קו-נקודה-נקודה
+_shell.wave	גל
+_shell.light-blue	כחול בהיר
+_shell.light-green	ירוק בהיר
+_shell.light-yellow	צהוב בהיר
+_shell.gray	אפור
+_shell.at-least	לפחות
+_shell.size	גודל
+_shell.bold	מודגש
+_shell.center	מרכז
+_shell.auto	אוטומטי
+_shell.normal	רגיל
+_shell.title	כותרת
+_shell.dark-red	אדום כהה
+_shell.orange	כתום
+_shell.yellow	צהוב
+_shell.dark-blue	כחול כהה
+_shell.purple	סגול
+_shell.light-blue-2	כחול בהיר
+_shell.white	לבן
+_shell.header	כותרת עליונה
+_shell.footer	כותרת תחתונה
+_shell.styles	סגנונות
+_shell.bold-b	מודגש (⌘B)
+_shell.italic-i	נטוי (⌘I)
+_shell.underline-u	קו תחתון (⌘U)
+_shell.font-color	צבע גופן
+_shell.insert-picture	הוסף תמונה
+_shell.distributed	מפוזר
+_shell.bullets	תבליטים
+_shell.numbering	מספור
+_shell.decrease-indent	הקטן הזחה
+_shell.increase-indent	הגדל הזחה
+_shell.vertical-alignment	יישור אנכי
+_shell.align-left	יישור לשמאל
+_shell.center-2	מרכז
+_shell.align-right	יישור לימין
+_shell.justify	יישור לשני הצדדים
+_shell.picture-fill-for-shape	מילוי תמונה לצורה
+_shell.horizontal	אופקי
+_shell.vertical	אנכי
+_shell.rotate-right-90	סובב ימינה 90°
+_shell.rotate-left-90	סובב שמאלה 90°
+_shell.text-zoom-100	קנה מידה לטקסט 100%
+_shell.text-zoom-80	קנה מידה לטקסט 80%
+_shell.text-zoom-50	קנה מידה לטקסט 50%
+_shell.crop-10-from-left	חתוך 10% מהשמאל
+_shell.crop-10-from-right	חתוך 10% מהימין
+_shell.crop-10-from-top	חתוך 10% מלמעלה
+_shell.crop-10-from-bottom	חתוך 10% מלמטה
+_shell.crop-10-from-all-sides	חתוך 10% מכל הצדדים
+_shell.align-center	יישור למרכז
+_shell.no-outer-shadow	ללא צל חיצוני
+_shell.right-4-pt	ימין · 4 נק׳
+_shell.bottom-right-4-pt	ימין תחתון · 4 נק׳
+_shell.bottom-right-blur-4-pt	ימין תחתון · טשטוש 4 נק׳
+_shell.no-glow	ללא זוהר
+_shell.blue-5-pt	כחול · 5 נק׳
+_shell.blue-10-pt	כחול · 10 נק׳
+_shell.yellow-10-pt	צהוב · 10 נק׳
+_shell.blue-to-white-0	מכחול ללבן · 0°
+_shell.blue-to-white-90	מכחול ללבן · 90°
+_shell.blue-to-white-180	מכחול ללבן · 180°
+_shell.blue-to-white-270	מכחול ללבן · 270°
+_shell.center-blue-to-white-radial	ממרכז כחול ללבן · רדיאלי
+_shell.center-blue-to-white-rectangular	ממרכז כחול ללבן · מלבני
+_shell.center-blue-to-white-path	ממרכז כחול ללבן · נתיב
+_shell.2-rows-2-columns	2 שורות × 2 עמודות
+_shell.3-rows-3-columns	3 שורות × 3 עמודות
+_shell.3-rows-4-columns	3 שורות × 4 עמודות
+_shell.4-rows-4-columns	4 שורות × 4 עמודות
+_shell.5-rows-5-columns	5 שורות × 5 עמודות
+_shell.6-rows-4-columns	6 שורות × 4 עמודות
+_shell.cut	חיתוך
+_shell.fade	דהייה
+_shell.push	דחיפה
+_shell.wipe	מחייה
+_shell.split	פיצול
+_shell.cover	כיסוי
+_shell.uncover	חשיפה
+_shell.random-bars	פסים אקראיים
+_shell.dissolve	התמוססות
+_shell.swirl	מערבולת
+_shell.ripple	אדווה
+_shell.glitter	נצנוץ
+_shell.wheel	גלגל
+_shell.duration-0-5-s	משך 0.5 שנ׳
+_shell.duration-1-s	משך 1 שנ׳
+_shell.duration-2-s	משך 2 שנ׳
+_shell.do-not-advance-automatically	אל תעבור אוטומטית
+_shell.advance-after-0-s	מעבר אוטומטי אחרי 0 שנ׳
+_shell.advance-after-1-s	מעבר אוטומטי אחרי 1 שנ׳
+_shell.advance-after-5-s	מעבר אוטומטי אחרי 5 שנ׳
+_shell.advance-after-10-s	מעבר אוטומטי אחרי 10 שנ׳
+_shell.border-color	צבע גבול
+_shell.flat	שטוח
+_shell.round	עגול
+_shell.single	בודד
+_shell.thick-thin	עבה-דק
+_shell.thin-thick	דק-עבה
+_shell.triangle	משולש
+_shell.open-arrow	חץ פתוח
+_shell.sharp-arrow	חץ חד
+_shell.diamond	מעוין
+_shell.width	רוחב
+_shell.length	אורך
+_shell.small	קטן
+_shell.medium	בינוני
+_shell.large	גדול
+_shell.select-esc	בחירה (Esc)
+_shell.background	רקע
+_shell.layout	פריסה
+_shell.theme	ערכת נושא
+_shell.transitions	מעברים
+_shell.line	קו
+_shell.size-rotation	גודל וסיבוב
+_shell.height	גובה
+_shell.position	מיקום
+_shell.custom	מותאם אישית
+_shell.rectangle	מלבן
+_shell.rounded-rectangle	מלבן מעוגל
+_shell.oval	אליפסה
+_shell.isosceles-triangle	משולש שווה-שוקיים
+_shell.right-triangle	משולש ישר-זווית
+_shell.pentagon	מחומש
+_shell.hexagon	משושה
+_shell.right-arrow	חץ ימינה
+_shell.left-arrow	חץ שמאלה
+_shell.up-arrow	חץ למעלה
+_shell.down-arrow	חץ למטה
+_shell.5-point-star	כוכב 5 קודקודים
+_shell.speech-bubble-rectangle	בועת דיבור (מלבן)
+_shell.cloud	ענן
+_shell.heart	לב
+_shell.dark-gray	אפור כהה
+_shell.accent-1-blue	הדגשה 1 (כחול)
+_shell.press-esc-to-finish-editing	לחץ Esc לסיום העריכה
+_shell.name	שם
+_shell.chart-not-supported	תרשים (לא נתמך)
+_shell.table-not-supported	טבלה (לא נתמכת)
+_shell.emf-picture-not-supported	תמונת EMF (לא נתמכת)
+_shell.wmf-picture-not-supported	תמונת WMF (לא נתמכת)
+_shell.picture-not-supported	תמונה (לא נתמכת)
+_shell.open	פתח
+_shell.hide-comments	הסתר הערות
+_shell.hide-ink-panel	סגור את חלונית הדיו
+_shell.hide-sidebar	הסתר סרגל צד
+_shell.undo-z	בטל (⌘Z)
+_shell.redo-z	בצע שוב (⇧⌘Z)
+_shell.play-from-current-slide	הפעל מהשקף הנוכחי (⌘↩)
+_shell.choose-how-to-start	בחר כיצד להתחיל
+_shell.more	עוד
+_shell.show-menu-f	הצג תפריט (⌃⇧F)
+_shell.hide-menu-f	הסתר תפריט (⌃⇧F)
+_shell.decrease-font-size	הקטן גודל גופן
+_shell.increase-font-size	הגדל גודל גופן
+_shell.search-menus	חפש בתפריטים (⌥/)
+_shell.new-slide-m	שקף חדש (⌘M)
+_shell.spelling-and-grammar	איות ודקדוק
+_shell.fill-color	צבע מילוי
+_shell.accounting-number-format	תבנית מספר חשבונאית
+_shell.percent-style	סגנון אחוזים
+_shell.decrease-decimal	הקטן מספר ספרות עשרוניות
+_shell.increase-decimal	הגדל מספר ספרות עשרוניות
+_shell.more-number-formats	תבניות מספר נוספות
+_shell.horizontal-alignment	יישור אופקי
+_shell.wrap-text	גלישת טקסט
+_shell.text-rotation	סיבוב טקסט
+_shell.insert-link	הוסף קישור
+_shell.insert-chart	הוסף תרשים
+_shell.functions	פונקציות
+_shell.chart-editor	עורך תרשימים
+_shell.macros-in-this-file-will-not-run-they-are-preser	מאקרו בקובץ זה לא ירוצו (הם נשמרים בעת השמירה)
+_shell.loading	טוען...
+_shell.document-1-docx	מסמך1.docx
+_shell.presentation-1-pptx	מצגת1.pptx
+_shell.this-file-cannot-be-saved-yet	לא ניתן לשמור את הקובץ הזה עדיין
+_shell.copy-saved	העותק נשמר
+_shell.saving-is-not-yet-available-in-the-browser-versi	שמירה עדיין אינה זמינה בגרסת הדפדפן
+_shell.could-not-create-the-pdf	לא ניתן היה ליצור את ה-PDF
+_shell.exporting-to-pdf	מייצא ל-PDF…
+_shell.exporting-is-not-yet-available-in-the-browser-ve	ייצוא עדיין אינו זמין בגרסת הדפדפן
+_shell.preparing-to-print	מתכונן להדפסה…
+_shell.print-dialog-opened	חלון ההדפסה נפתח
+_shell.printing-is-not-yet-available-in-this-environmen	הדפסה עדיין אינה זמינה בסביבה זו
+_shell.saving-new-documents-is-not-yet-supported	שמירת מסמכים חדשים עדיין אינה נתמכת
+_shell.saved	נשמר
+_shell.click-or-drag-on-the-slide-to-place-a-text-box	לחץ או גרור על השקף כדי להציב תיבת טקסט
+_shell.zoom-levels	רמות זום
+_shell.custom-2	מותאם אישית
+_shell.fit-to-screen	התאם למסך
+_shell.range	טווח
+_shell.paper-size	גודל נייר
+_shell.margins	שוליים
+_shell.items-comma-separated	פריטים (מופרדים בפסיקים)
+_shell.list-in-selection	רשימה (בבחירה)
+_shell.clear-validation	נקה אימות
+_shell.file	קובץ
+_shell.view	תצוגה
+_shell.insert	הוספה
+_shell.format	עיצוב
+_shell.slide	שקף
+_shell.arrange	סידור
+_shell.tools	כלים
+_shell.help	עזרה
+_shell.no-borders	ללא גבולות
+_shell.diagonal-border-for-selected-cells	גבול אלכסוני לתאים שנבחרו ↘
+_shell.diagonal-border-for-selected-cells-2	גבול אלכסוני לתאים שנבחרו ↗
+_shell.apply-border-to-edge-of-selected-cells	החלת גבול על קצה התאים שנבחרו
+_shell.borders-for-selected-cells	גבולות לתאים שנבחרו
+_shell.line-weight-for-selected-cells	עובי קו לתאים שנבחרו
+_shell.line-color-for-selected-cells	צבע קו לתאים שנבחרו
+_shell.none	ללא
+_shell.apply-border-to-edge	החלת גבול על הקצה
+_shell.paragraph-shading	הצללת פסקה
+_shell.border-style	סגנון גבול
+_shell.border-weight	עובי גבול
+_shell.border-color-2	צבע גבול
+_shell.modify-style	שינוי סגנון…
+_shell.latin-and-asian-fonts	גופני כתב לטיני ואסייתי…
+_shell.more-colors	צבעים נוספים…
+_shell.paragraph-details	פרטי פסקה…
+_shell.add-space-before-paragraph-12-pt	הוספת רווח לפני פסקה (12 נק׳)
+_shell.remove-space-after-paragraph	הסרת רווח אחרי פסקה
+_shell.align-top	יישור לחלק העליון
+_shell.align-center-vertically	יישור למרכז אנכית
+_shell.align-bottom	יישור לחלק התחתון
+_shell.apply-copied-character-formatting	החל עיצוב תווים שהועתק
+_shell.picture-size	גודל תמונה…
+_shell.lock-aspect-ratio	נעילת יחס גובה-רוחב
+_shell.all-caps	כל האותיות גדולות
+_shell.small-caps	אותיות קטנות מורמות
+_shell.baseline	קו בסיס
+_shell.details	פרטים…
+_shell.update-table-of-contents	עדכן תוכן עניינים
+_shell.no-captions-found	לא נמצאו כיתובים
+_shell.caption-figure	כיתוב (איור)
+_shell.caption-table	כיתוב (טבלה)
+_shell.update-fields	עדכן שדות
+_shell.convert-footnotes-to-endnotes	המר הערות שוליים להערות סיום
+_shell.convert-endnotes-to-footnotes	המר הערות סיום להערות שוליים
+_shell.update-automatically	עדכן אוטומטית
+_shell.track-changes	מעקב אחר שינויים
+_shell.show-markup-off-shows-final-document	הצג סימונים (כבוי מציג את המסמך הסופי)
+_shell.accept-selected-change	קבל שינוי שנבחר
+_shell.reject-selected-change	דחה שינוי שנבחר
+_shell.accept-all-changes	קבל את כל השינויים
+_shell.reject-all-changes	דחה את כל השינויים
+_shell.show-comments	הצג הערות
+_shell.show-ink-panel	פתח את חלונית הדיו
+_shell.section-break-next-page	מעבר מקטע (עמוד הבא)
+_shell.section-break-continuous	מעבר מקטע (רציף)
+_shell.section-break-odd-page	מעבר מקטע (עמוד אי-זוגי)
+_shell.section-break-even-page	מעבר מקטע (עמוד זוגי)
+_shell.from-file	מקובץ…
+_shell.merge-with-right-cell	מיזוג עם התא הימני
+_shell.split-cells-by-grid-column	פיצול תאים לפי עמודת רשת
+_shell.repeat-header-rows	חזרה על שורות כותרת
+_shell.don-t-allow-row-to-break-across-pages	אל תאפשר לשורה להיפרס על פני עמודים
+_shell.column-width-and-row-height	רוחב עמודה וגובה שורה…
+_shell.number-headings-1-1-1-1-1-1	מספור כותרות (1 / 1.1 / 1.1.1)
+_shell.margins-normal	שוליים: רגילים
+_shell.margins-narrow	שוליים: צרים
+_shell.margins-wide	שוליים: רחבים
+_shell.different-first-page	עמוד ראשון שונה
+_shell.different-odd-even-pages	עמודים זוגיים ואי-זוגיים שונים
+_shell.restart-page-numbering-at-1	התחלת מספור עמודים מחדש ב-1
+_shell.character-scaling	קנה מידה של תווים
+_shell.character-spacing	מרווח בין תווים
+_shell.levels-shown-in-table-of-contents	רמות המוצגות בתוכן העניינים
+_shell.cross-reference	הפניה צולבת
+_shell.date-time	תאריך ושעה
+_shell.restart-numbering	התחלת מספור מחדש
+_shell.line-and-page-breaks	מעברי שורה ועמוד
+_shell.page-setup	הגדרות עמוד
+_shell.wrap-text-in-shape	גלישת טקסט בצורה
+_shell.no-internal-margins	ללא שוליים פנימיים
+_shell.default-internal-margins	שוליים פנימיים ברירת מחדל
+_shell.internal-margins-and-text-scale	שוליים פנימיים וקנה מידה של טקסט…
+_shell.copy-paragraph-format	העתק עיצוב פסקה
+_shell.paste-paragraph-format	הדבק עיצוב פסקה
+_shell.copy-text-format	העתק עיצוב טקסט
+_shell.paste-text-format	הדבק עיצוב טקסט
+_shell.crop-mode	חיתוך
+_shell.crop-settings	הגדרות חיתוך…
+_shell.upload-from-computer	העלה מהמחשב
+_shell.line-2	קו
+_shell.arrow	חץ
+_shell.apply	החל
+_shell.cancel	ביטול
+_shell.delete-first-stop	מחק את העצירה הראשונה
+_shell.delete-last-stop	מחק את העצירה האחרונה
+_shell.automatically	אוטומטית
+_shell.on-click	בלחיצה
+_shell.black-1-pt	שחור, 1 נק׳
+_shell.no-outline	ללא מתאר
+_shell.size-position	גודל ומיקום…
+_shell.line-and-paragraph-spacing-options	אפשרויות מרווח שורות ופסקאות…
+_shell.default	ברירת מחדל
+_shell.multiple	מרובה
+_shell.match-case	התאם רישיות
+_shell.find-previous	חיפוש הקודם
+_shell.replace	החלף
+_shell.replace-all	החלף הכול
+_shell.align-center-2	יישור למרכז
+_shell.align-middle	יישור לאמצע
+_shell.distribute-horizontally	פיזור אופקי
+_shell.distribute-vertically	פיזור אנכי
+_shell.character-spacing-tight	מרווח תווים: צפוף
+_shell.character-spacing-normal	מרווח תווים: רגיל
+_shell.character-spacing-loose	מרווח תווים: רחב
+_shell.linear-gradient-options	אפשרויות מעבר צבע ליניארי…
+_shell.background-linear-gradient-options	אפשרויות מעבר צבע ליניארי לרקע…
+_shell.path-gradient-options	אפשרויות מעבר צבע נתיבי…
+_shell.background-path-gradient-options	אפשרויות מעבר צבע נתיבי לרקע…
+_shell.pattern-options	אפשרויות תבנית…
+_shell.background-pattern-options	אפשרויות תבנית לרקע…
+_shell.glow-options	אפשרויות זוהר…
+_shell.shadow-options	אפשרויות צל…
+_shell.reset-picture-color-effects	אפס אפקטי צבע לתמונה
+_shell.reset-placeholder-position	אפס את מיקום מציין המיקום
+_shell.add-section	הוסף מקטע…
+_shell.rename	שנה שם…
+_shell.collapse-expand	כווץ/הרחב
+_shell.move-section-up	הזז מקטע למעלה
+_shell.move-section-down	הזז מקטע למטה
+_shell.remove-section	הסר מקטע
+_shell.custom-slide-size	גודל שקף מותאם אישית…
+_shell.reset-to-theme	אפס לערכת הנושא
+_shell.merge-cells-cells-selected-with-shift-click	מזג תאים (תאים שנבחרו עם Shift+לחיצה)
+_shell.split-cells	פצל תאים
+_shell.on-mouse-click	בלחיצת עכבר
+_shell.timing-options	אפשרויות תזמון…
+_shell.apply-to-all-slides	החל על כל השקפים
+_shell.section-input	קלט מקטע
+_shell.slide-size-input	קלט גודל שקף
+_shell.internal-margins-input	קלט שוליים פנימיים
+_shell.size-position-input	קלט גודל ומיקום
+_shell.crop-input	קלט חיתוך
+_shell.glow-input	קלט זוהר
+_shell.shadow-input	קלט צל
+_shell.timing-input	קלט תזמון
+_shell.text-outline	מתאר טקסט
+_shell.paragraph-spacing-input	קלט מרווח פסקאות
+_shell.font-size-alignment	יישור לגודל גופן
+_shell.find-and-replace-actions	פעולות חיפוש והחלפה
+_shell.copy-paste-formatting	העתקה/הדבקה של עיצוב
+_shell.text-box	תיבת טקסט
+_shell.outer-shadow	צל חיצוני
+_shell.glow	זוהר
+_shell.slide-size-keep-shape-size	גודל שקף (שמור על גודל הצורה)
+_shell.new-slide-with-layout	שקף חדש עם פריסה
+_shell.cap-type	סוג קצה
+_shell.compound-type	סוג קו מורכב
+_shell.sort-range	מיון טווח
+_shell.play-from-start	הפעל מההתחלה
+_shell.play-from-current-slide-2	הפעל מהשקף הנוכחי
+_shell.presenter-view	תצוגת מגיש
+_shell.show-sidebar	הצג סרגל צד
+_shell.hide-menus	הסתר תפריטים
+_shell.new-slide	שקף חדש
+_shell.dictionary	מילון
+_shell.accessibility	נגישות
+_shell.settings	הגדרות…
+_shell.search-menus-2	חפש בתפריטים
+_shell.keyboard-shortcuts	מקשי קיצור
+_shell.about-ibisoffice	אודות ibisOffice
+_shell.document	מסמך
+_shell.spreadsheet	גיליון חישוב
+_shell.presentation	מצגת
+_shell.open-2	פתח…
+_shell.save	שמור
+_shell.save-as	שמור בשם…
+_shell.make-a-copy	צור עותק…
+_shell.pdf-pdf	PDF (.pdf)
+_shell.png-image-png	תמונת PNG (.png)
+_shell.svg-image-svg	תמונת SVG (.svg)
+_shell.print	הדפס…
+_shell.file-info	מידע על הקובץ
+_shell.language	שפה
+_shell.page-setup-2	הגדרות עמוד…
+_shell.close	סגור
+_shell.minimize	מזער
+_shell.maximize	הגדל
+_shell.restore	שחזר
+_shell.undo	בטל
+_shell.redo	בצע שוב
+_shell.copy	העתק
+_shell.paste-as-plain-text	הדבק כטקסט פשוט
+_shell.delete	מחק
+_shell.duplicate	שכפל
+_shell.find-and-replace-2	חפש והחלף…
+_shell.delete-cells	מחק תאים…
+_shell.rename-sheet	שנה שם לגיליון…
+_shell.duplicate-sheet	שכפל גיליון
+_shell.hide-sheet	הסתר גיליון
+_shell.delete-sheet	מחק גיליון
+_shell.slide-show	הצגת שקפים
+_shell.motion	תנועה
+_shell.grid-view	תצוגת רשת
+_shell.show-speaker-notes	הצג הערות דובר
+_shell.freeze	הקפא
+_shell.show-gridlines	הצג קווי רשת
+_shell.show-formula-bar	הצג שורת נוסחאות
+_shell.print-layout	פריסת הדפסה
+_shell.zoom-in	הגדל
+_shell.zoom-out	הקטן
+_shell.fit-to-window	התאם לחלון
+_shell.full-screen	מסך מלא
+_shell.insert-row-above	הוסף שורה מעל
+_shell.insert-row-below	הוסף שורה מתחת
+_shell.insert-column-left	הוסף עמודה משמאל
+_shell.insert-column-right	הוסף עמודה מימין
+_shell.insert-cells	הוסף תאים…
+_shell.new-sheet	גיליון חדש
+_shell.table	טבלה…
+_shell.header-footer	כותרת עליונה ותחתונה
+_shell.table-of-contents	תוכן עניינים
+_shell.video	וידאו…
+_shell.audio	שמע…
+_shell.symbol	סמל…
+_shell.link	קישור
+_shell.comment	הערה
+_shell.format-options	אפשרויות עיצוב
+_shell.clear-formatting	נקה עיצוב
+_shell.create-filter	צור מסנן
+_shell.protect-sheet-and-ranges	הגן על גיליון וטווחים
+_shell.named-ranges	טווחים בעלי שם
+_shell.data-validation	אימות נתונים
+_shell.split-text-to-columns	פצל טקסט לעמודות
+_shell.duplicate-slide	שכפל שקף
+_shell.delete-slide	מחק שקף
+_shell.hide-slide	הסתר שקף
+_shell.change-transition	שנה מעבר
+_shell.change-background	שנה רקע
+_shell.change-theme	שנה ערכת נושא
+_shell.edit-theme	ערוך ערכת נושא
+_shell.bring-to-front	הבא לחזית
+_shell.bring-forward	הבא קדימה
+_shell.send-backward	שלח אחורה
+_shell.send-to-back	שלח לרקע
+_shell.rotate-right-90-2	סובב ימינה 90°
+_shell.rotate-left-90-2	סובב שמאלה 90°
+_shell.flip-horizontal	הפוך אופקית
+_shell.flip-vertical	הפוך אנכית
+_shell.group	קבץ
+_shell.ungroup	בטל קיבוץ
+_shell.spelling	איות
+_shell.new	חדש
+_shell.open-recent	פתח אחרונים
+_shell.export	ייצוא
+_shell.zoom	זום
+_shell.shape	צורה
+_shell.chart	תרשים
+_shell.text	טקסט
+_shell.line-paragraph-spacing	מרווח שורות ופסקאות
+_shell.bullets-numbering	תבליטים ומספור
+_shell.borders-lines	גבולות וקווים
+_shell.apply-layout	החל פריסה
+_shell.distribute	פיזור
+_shell.center-on-page	מרכז בעמוד
+_shell.rotate	סיבוב
+_shell.cell-styles	סגנונות תא
+_shell.clear-contents	נקה תוכן
+_shell.no-fill	ללא מילוי
+_shell.custom-3	מותאם אישית…
+_shell.merge-center	מזג ומרכז
+_shell.merge-across	מזג לרוחב
+_shell.merge-cells	מזג תאים
+_shell.unmerge-cells	בטל מיזוג תאים
+_shell.shrink-to-fit	כווץ להתאמה
+_shell.unhide-sheet	בטל הסתרת גיליון
+_shell.move-sheet-left	הזז גיליון שמאלה
+_shell.move-sheet-right	הזז גיליון ימינה
+_shell.split-2	פיצול
+_shell.sort-options	אפשרויות מיון…
+_shell.remove-duplicates	הסר כפילויות…
+_shell.go-to-special	מעבר מיוחד…
+_shell.text-to-columns	טקסט לעמודות…
+_shell.sort-range-descending	מיון טווח (יורד)
+_shell.csv-csv-current-sheet	CSV (.csv, הגיליון הנוכחי)
+_shell.insert-cells-shift-cells-right	הוסף תאים (הזז תאים ימינה)
+_shell.delete-cells-shift-cells-left	מחק תאים (הזז תאים שמאלה)
+_shell.hide-detail	הסתר פירוט
+_shell.show-detail	הצג פירוט
+_shell.skip-blanks	דלג על ריקים
+_shell.tab-color	צבע לשונית
+_shell.calculation-compatibility-version	גרסת תאימות חישוב
+_shell.paste-special	הדבקה מיוחדת
+_shell.general	כללי
+_shell.use-system-setting	השתמש בהגדרת המערכת
+_shell.the-language-of-the-menus-toolbars-and-panes-it	השפה של התפריטים, סרגלי הכלים והחלוניות. השינוי נכנס לתוקף מיד.
+_shell.quit-ibisoffice	צא מ-ibisOffice
+_shell.new-document	מסמך חדש
+_shell.legend	מקרא
+file.cannot-write	לא ניתן לכתוב אל {path}: {error}
+file.save-failed	לא ניתן לשמור: {error}
+file.save-failed-dialog	שמירת הקובץ נכשלה.
+file.save-failed-detail	פרטים: {error}
+file.export-failed	לא ניתן לייצא: {error}
+file.new-failed	לא ניתן ליצור קובץ חדש: {error}
+file.copy-name	עותק של {name}.{ext}
+file.copy-failed	לא ניתן לשמור את העותק: {error}
+file.pdf-exit	לא ניתן ליצור את ה-PDF (קוד יציאה {status})
+file.pdf-failed	לא ניתן לייצא ל-PDF: {error}
+file.pdf-done	יוצא ל-PDF: {path}
+file.png-exit	לא ניתן ליצור את ה-PNG (קוד יציאה {status})
+file.png-failed	לא ניתן לייצא ל-PNG: {error}
+file.png-done	יוצא ל-PNG: {path}
+file.odp-failed	לא ניתן לייצא למצגת OpenDocument: {error}
+file.odp-done	יוצא למצגת OpenDocument: {path}
+file.gif-failed	לא ניתן לייצא ל-GIF: {error}
+file.gif-done	יוצא ל-GIF: {path}
+file.ppsx-done	יוצא להצגת שקפים: {path}
+file.potx-done	יוצא לתבנית: {path}
+file.thmx-done	ערכת הנושא יוצאה: {path}
+file.xltx-done	יוצא לתבנית Excel: {path}
+file.new-from-template-done	נוצר מסמך חדש מתבנית
+file.print-failed	לא ניתן להדפיס: {error}
+file.print-exit	לא ניתן להדפיס עם Preview (קוד יציאה {status})
+file.pick-failed	לא ניתן לבחור קובץ: {error}
+file.opening	פותח את {name}…
+file.open-failed	לא ניתן לפתוח את {name}: {error}
+file.read-crashed	לא ניתן היה לקרוא את תוכן הקובץ (שגיאה פנימית)
+align.left	יישור לשמאל
+align.center	יישור למרכז
+align.right	יישור לימין
+align.justify	יישור לשני הצדדים
+status.hint.textbox	לחץ או גרור על השקף כדי להציב תיבת טקסט
+status.hint.esc	לחץ Esc לסיום העריכה
+status.hint.shape	לחץ או גרור כדי להציב את הצורה (Esc לביטול)
+_shell.chart-styles	סגנונות תרשים
+file.protect	הגן בסיסמה…
+_shell.password	סיסמה
+_shell.enter-password	הזן סיסמה
+_shell.protect-with-password	הגנה בסיסמה
+_shell.confirm-password	אשר סיסמה
+_shell.the-password-is-not-correct	הסיסמה אינה נכונה
+_shell.enter-a-password	הזן סיסמה
+_shell.the-passwords-do-not-match	הסיסמאות אינן תואמות
+_shell.remove-password	הסר סיסמה (&R)
+OK	אישור
+_shell.a-forgotten-password-cannot-be-recovered	לא ניתן לשחזר סיסמה שנשכחה.
+_shell.password-required-to-open-the-file	נדרשת סיסמה לפתיחת הקובץ
+_shell.this-file-is-protected-with-a-password	הקובץ מוגן בסיסמה
+_shell.passwords-cannot-be-set-in-this-environment	לא ניתן להגדיר סיסמאות בסביבה זו
+_shell.the-password-is-applied-when-you-save-the-file	הסיסמה תחול כשתשמור את הקובץ
+_shell.saved-with-the-password	נשמר עם הסיסמה
+_shell.saved-without-a-password	נשמר ללא סיסמה
+_shell.not-available-in-the-browser-version-yet	עדיין לא זמין בגרסת הדפדפן
+shell.read-stopped	הטעינה נעצרה
+start.new	חדש
+start.select	בחר
+start.open	פתח…
+start.recent	קבצים אחרונים
+start.recent-none	אין קבצים אחרונים
+start.request	אנחנו זקוקים לעזרתך
+start.request-body	ibisOffice הוא חבילת משרד חינמית. מטרתה דיוק מלא בקבצי Word, Excel ו-PowerPoint, הן בפריסה של מה שהיא מציירת והן בתאימות מבנה הקובץ.
+start.request-more	הצג עוד
+start.request-less	כווץ
+start.request-report	אם מצאת באג או יש לך בקשה, נשמח אם תדווח עליו ב-{link}.
+start.request-link	בעיות ב-GitHub
+_shell.stem-slide-slide-index-png	{stem}-שקופית{slide_index}.png
+_app.cannot-write-the-pdf-error	לא ניתן לכתוב את ה-PDF: {error}
+_render.period-point-moving-average	ממוצע נע של {period} נקודות
+_shell.opened-the-print-dialog	חלון ההדפסה נפתח
+_shell.saved-with-password	נשמר עם סיסמה
+_shell.saved-without-password	נשמר ללא סיסמה
+_shell.show-menus-f	הצג תפריטים (⌃⇧F)
+_shell.hide-menus-f	הסתר תפריטים (⌃⇧F)
+_shell.currency-symbols	סמלי מטבע
+_shell.arrows	חצים
+_shell.normal-text	טקסט רגיל
+_shell.style	סגנון
+_render.chart-unsupported	תרשים (לא נתמך)
+_render.table-unsupported	טבלה (לא נתמכת)
+_render.emf-image-unsupported	תמונת EMF (לא נתמכת)
+_render.wmf-image-unsupported	תמונת WMF (לא נתמכת)
+_render.image-unsupported	תמונה (לא נתמכת)
+_shell.password-required-to-open-the-file-2	נדרשת סיסמה לפתיחת הקובץ
+_shell.this-file-is-protected-by-a-password	הקובץ הזה מוגן בסיסמה
+_shell.could-not-create-the-png	לא ניתן ליצור את ה-PNG.
+_shell.close-slide-master-view-and-notes-formatting-bef	סגור את תצוגת מסטר השקפים ואת עיצוב ההערות לפני השמירה.
+_shell.could-not-create-the-gif	לא ניתן ליצור את ה-GIF.
+_shell.exporting-png	מייצא PNG…
+_shell.exporting-gif	מייצא GIF…
+shell.autorecover.settings-title	הגדרות שחזור אוטומטי
+shell.autorecover.enable	שמור מידע לשחזור אוטומטי באופן קבוע
+shell.autorecover.minutes	שמור כל (דקות, 1-120)
+shell.autorecover.keep	שמור את הגרסה האחרונה ששוחזרה אוטומטית בעת סגירה ללא שמירה
+shell.autorecover.location	מיקום קובץ השחזור האוטומטי
+shell.autorecover.reset-location	אפס למיקום ברירת המחדל
+shell.autorecover.disable-file	כבה שחזור אוטומטי לקובץ זה
+shell.autorecover.save-now	שמור עכשיו
+shell.autorecover.save	שמור הגדרות
+shell.autorecover.saved	ההגדרות נשמרו
+shell.autorecover.error-interval	הזן מרווח של 1 עד 120 דקות
+shell.autorecover.error-path	לא ניתן ליצור את התיקייה
+shell.autorecover.now-done	מידע השחזור האוטומטי נשמר
+shell.autorecover.now-failed	לא ניתן לשמור
+shell.autorecover.wasm	לא זמין בגרסת הדפדפן
+shell.autorecover.banner	קובץ זה נפתח משחזור אוטומטי. שמור אותו בשם
+shell.autorecover.save-as	שמור בשם
+shell.autorecover.discard	מחק
+shell.autorecover.recover-title	שחזור קבצים שלא נשמרו
+shell.autorecover.refresh	רענן
+shell.autorecover.empty	אין קבצים לשחזור
+shell.autorecover.open	פתח
+shell.autorecover.deleted	נמחק
+shell.autorecover.open-failed	לא ניתן לפתוח
+shell.autorecover.opened	קובץ השחזור האוטומטי נפתח. שמור אותו בשם
+shell.autorecover.recovered-name	[שוחזר] {file_name}
+file.without-macros-done	יוצא ללא מאקרו: {path}
+settings.save	שמירה
+settings.trust	מרכז האמון
+settings.qat	התאמת סרגל
+settings.cmyk	פרופיל CMYK
+settings.save.autorecover	שמור מידע לשחזור אוטומטי כל
+settings.save.interval	מרווח
+settings.save.minutes	דקות
+settings.save.export-resolution	רזולוציית תמונות מיוצאות (PNG ועוד)
+settings.save.dpi	dpi
+settings.save.export-resolution-note	גודל התמונה הוא גודל העמוד באינצ'ים כפול רזולוציה זו. ערך גדול יותר נותן תמונה גדולה יותר וייצוא איטי יותר.
+settings.save.keep-unsaved	שמור את הגרסה האחרונה שנשמרה אוטומטית אם אסגור ללא שמירה
+settings.save.backup	צור תמיד עותק גיבוי בעת שמירה על חוברת
+settings.save.note	מיקום השחזור האוטומטי, ופורמט הגיבוי ומיקומו נמצאים בתפריט קובץ: הגדרות שחזור אוטומטי והגדרות שמירה.
+settings.save.web	בדפדפן, הדפדפן שומר את מה שאתה שומר.
+settings.trust.links-warning	הצג סרגל אזהרה כשאני פותח חוברת שמקשרת לחוברות אחרות
+settings.trust.links-note	ערכי הקישורים נשארים כפי שנשמרו לאחרונה. עדכן אותם מהסרגל או מנתונים > קישורי חוברות.
+settings.trust.macros	מאקרו
+settings.trust.macros-note	מאקרו VBA אינם מופעלים. קובץ עם מאקרו (.xlsm וכדומה) נשמר עם המאקרו כפי שהם.
+settings.qat.note	בחר את הפקודות שייכנסו לשורת הכותרת מעל סרגל הכלים, לצד ביטול ביצוע. אותו הדבר לשלושת הפורמטים; פקודה שאין למסמך אינה מוצגת בו.
+settings.qat.order	פקודות שנבחרו (סדר)
+settings.qat.add	הוסף
+settings.qat.remove	הסר
+settings.qat.empty	בחר פקודות בעזרת הוסף.
+settings.qat.reset	אפס לברירות המחדל
+autocorrect.spell-ignore-upper	דלג על מילים באותיות גדולות
+autocorrect.spell-ignore-numbers	דלג על מילים עם מספרים
+autocorrect.spell-ignore-internet	דלג על כתובות אינטרנט וכתובות קבצים
+autocorrect.spell-language	שפת הגהה
+autocorrect.lang.auto	אוטומטי
+autocorrect.lang.ja-JP	יפנית
+autocorrect.lang.en-US	אנגלית (ארה״ב)
+autocorrect.lang.en-GB	אנגלית (בריטניה)
+autocorrect.lang.fr-FR	Français
+autocorrect.lang.de-DE	Deutsch
+autocorrect.lang.es-ES	Español
+autocorrect.lang.it-IT	Italiano
+autocorrect.lang.ko-KR	한국어
+autocorrect.lang.zh-CN	סינית (פשוטה)
+autocorrect.smart-quotes	החלף גרשיים ישרים בגרשיים חכמים
+autocorrect.auto-lists	הפוך פסקאות שמתחילות ב-* או ב-1. לרשימות
+autocorrect.auto-borders	הפוך פסקה של --- או === לקו גבול בלחיצה על Enter
+_shell.hide-notes-pane	הסתר הערות
+_shell.show-notes-pane	הצג הערות
+shell.linux-desktop.ask	להוסיף את ibisOffice לרשימת היישומים שלך?
+shell.linux-desktop.ask.detail	לאחר מכן אפשר להפעיל אותו מרשימת היישומים, והוא יופיע תחת "פתח באמצעות יישום אחר" עבור מסמכים, חוברות ומצגות (.docx, .xlsx, .pptx ועוד). בלעדיו, הסרגל עשוי לא להציג סמל עבור ibisOffice. רק תיקיית הבית שלך משתנה, ואפשר לעשות זאת מאוחר יותר מעזרה > הוסף לרשימת היישומים.
+shell.linux-desktop.yes	הוסף
+shell.linux-desktop.no	אל תוסיף
+_shell.comma-style	סגנון פסיק
+_shell.font-recent	גופנים אחרונים
+_shell.font-system	גופני מערכת
+_shell.font-used	בשימוש בקובץ זה
+_shell.font-all	הכול
+grammar.repeated-word	מילה חוזרת
+grammar.repeated-punctuation	סימני פיסוק חוזרים
+grammar.missing-space	חסר רווח
+grammar.multiple-spaces	רווחים מרובים
+grammar.capitalization	אותיות גדולות וקטנות
+editor.csv.loading-first	טוען CSV... (נטענו 100,000 שורות)
+editor.csv.loaded	קובץ ה-CSV נטען ({rows} שורות)
+editor.csv.loading	טוען CSV... (נטענו {rows} שורות)
+shell.embed.download	הורד
+shell.embed.close	סגור
+settings.view.scrollbars-always	הצג תמיד פסי גלילה
+file.save-format.docx	מסמך Word (.docx)
+file.save-format.dotx	תבנית Word (.dotx)
+file.save-format.odt	OpenDocument Text (.odt)
+file.save-format.md	מסמך Markdown (.md)
+file.save-format.lawtext	חוק Lawtext (.lawtext)
+file.save-format.lawxml	XML של חוק יפני סטנדרטי (.xml)
+file.save-format.xlsx	חוברת Excel (.xlsx)
+file.save-format.xltx	תבנית Excel (.xltx)
+file.save-format.xls	חוברת Excel 97-2003 (.xls)
+file.save-format.ods	OpenDocument Spreadsheet (.ods)
+file.save-format.csv	CSV UTF-8 (.csv)
+file.save-format.tsv	טקסט (מופרד בטאבים) (.tsv)
+file.save-format.pptx	מצגת PowerPoint (.pptx)
+file.save-format.ppsx	הצגת שקפים PowerPoint (.ppsx)
+file.save-format.potx	תבנית PowerPoint (.potx)
+file.save-format.odp	מצגת OpenDocument (.odp)
+file.print-opened-pdf	ה-PDF נפתח ביישום ברירת המחדל
+menu.window	חלון
+window.open-in-word	פתח ב-Word
+window.open-in-excel	פתח ב-Excel
+window.open-in-powerpoint	פתח ב-PowerPoint
+window.open-in-office.confirm-title	אישור
+window.open-in-office.specify-path	ציין את הנתיב אל {app}.
+
+_shell.find	חפש
+
+ui.custom	מותאם אישית
+ui.caption-label	תווית
+ui.merge-row	ערוך נמען
+ui.add	הוסף
+
+ui.tab-duplicate	כבר קיימת עצירת טאב במיקום זה. בחר מיקום אחר.
+ui.merge-add-column	הוסף עמודה (שדה מיזוג)
+ui.merge-csv	טען קובץ CSV
+ui.merge-manual	הזנה ידנית
+ui.merge-recipient	נמען
+
+field.browse	עיון…
+field.minutes	דק׳
+
+autocorrect.entry-title	ערוך החלפה
+autocorrect.entry-required	הזן את הטקסט להחלפה.
+autocorrect.entry-duplicate	ההחלפה הזו כבר קיימת. ערוך את הכלל הקיים.
+
+hyperlink.menu	קישור
+hyperlink.open	פתח קישור
+hyperlink.edit	ערוך קישור…
+hyperlink.remove	הסר קישור
+
+autocorrect.tab.settings	הגדרות
+autocorrect.tab.dictionary	מילון החלפות
+theme.custom-editor	ערוך צבעים מותאמים אישית
+theme.palette-list	ערכות צבעים
+math.editor.title	משוואה
+math.editor.hint	הזן משוואה ב-UnicodeMath או ב-LaTeX
+ink.panel.title	ציור (דיו)
+ink.panel.tools	כלי ציור
+ink.panel.width	רוחב
+ink.panel.color	צבע
+ink.panel.effects	אפקט דיו
+theme.custom-scheme	צבעים מותאמים אישית
+ink.panel.mouse	ציור בעכבר
+
+shell.action.ok	אישור
+shell.action.yes	כן
+shell.action.no	לא
+
+start.recent.remove	הסר מהרשימה
+shell.row.actions	פעולות נוספות
+
+color.palette.more	צבעים נוספים...
+color.dialog.title	בוחר צבעים
+color.dialog.invalid	הזן צבע הקסדצימלי בן שש ספרות.
+
+shell.start-window	חלון התחלה
+shell.file-changed.message	הקובץ שונה על ידי יישום אחר. האם לטעון אותו מחדש?
+shell.file-changed.yes	כן
+shell.file-changed.no	לא
+shell.file-changed.discard	מחק את השינויים שלי וטען מחדש
+shell.file-changed.save-as	שמור בשם ופתח
+shell.save-failed.title	לא ניתן לשמור
+shell.comments.post	פרסם
+shell.comments.post-tip-mac	פרסם (⌘Enter)
+shell.comments.post-tip-other	פרסם (Ctrl+Enter)
+shell.comments.save-tip-mac	שמור (⌘Enter)
+shell.comments.save-tip-other	שמור (Ctrl+Enter)
+shell.comments.cancel	ביטול
+shell.comments.reply	השב
+shell.comments.edit	ערוך
+shell.comments.resolve	סמן כנפתר
+shell.comments.reopen	פתח מחדש
+shell.comments.delete	מחק
+shell.comments.resolved	נפתר
+shell.comments.reply-prompt	השב
+shell.comments.edit-prompt	ערוך הערה
+shell.comments.empty	אין הערות
+shell.comments.delete-title	מחק הערה
+shell.comments.delete-message	למחוק את ההערה הזו? כל התגובות נמחקות גם כן.
+shell.comments.new-cell	הערה לתא {cell}
+shell.comments.new-selection	הערה לבחירה
+shell.comments.new-shape	הערה לצורה שנבחרה
+shell.comments.new-slide	הערה לשקף
+shell.comments.hint-select-text	בחר טקסט, ואז הוספה > הערה
+shell.comments.hint-insert	הוספה > הערה מוסיפה הערה חדשה
+shell.comments.no-selection	לא נבחר דבר. בחר קודם מילה או משפט, ואז הוסף את ההערה.
+shell.comments.title	הערה
+shell.comments.placeholder	הזן הערה
+shell.comments.save-hint-mac	+Enter לשמירה
+shell.comments.save-hint-other	Ctrl+Enter לשמירה
+shell.menu-search.history	היסטוריה
+shell.menu-search.commands	פקודות
+file.modify-locked-no-overwrite	לקובץ זה נדרשת סיסמה לשינוי, ולכן לא ניתן לשכתב אותו. השתמש בשמור בשם
+start.update	עדכן את ibisOffice
+start.version	גרסה {version}
+shell.open-failed.title	לא ניתן לפתוח את הקובץ
+shell.file-name-menu.tooltip	תפריט שם הקובץ
+shell.file-name-menu.copy-name	העתק שם קובץ
+shell.file-name-menu.copy-path	העתק נתיב קובץ
+shell.file-name-menu.rename	שנה שם לקובץ…
+shell.file-name-menu.name-copied	שם הקובץ הועתק
+shell.file-name-menu.path-copied	נתיב הקובץ הועתק
+shell.file-name-menu.path-copy-failed	לא ניתן להעתיק (אין הרשאה ללוח)
+shell.file-name-menu.renamed	שם הקובץ שונה
+shell.rename-file.title	שינוי שם קובץ
+shell.rename-file.name	שם קובץ
+shell.rename-file.extension-note	את הסיומת "{extension}" לא ניתן לשנות
+shell.rename-file.apply	שנה שם
+shell.rename-file.error-title	לא ניתן לשנות את שם הקובץ
+shell.rename-file.error-empty	הזן שם קובץ
+shell.rename-file.error-char	שם קובץ לא יכול להכיל את התו הזה: {char}
+shell.rename-file.error-end	שם קובץ לא יכול להסתיים בנקודה או ברווח
+shell.rename-file.error-reserved	"{name}" הוא שם שהמערכת שומרת לעצמה
+shell.rename-file.error-long	שם הקובץ ארוך מדי (עד 255 בייטים, כולל הסיומת)
+shell.rename-file.error-missing	הקובץ לא נמצא. ייתכן שהוא הועבר או נמחק: {path}
+shell.rename-file.error-exists	קובץ בעל אותו שם כבר קיים (לא נדרס): {name}
+shell.rename-file.error-permission	אין לך הרשאה לשנות את שם הקובץ הזה: {path}
+shell.rename-file.error-readonly	הקובץ נמצא במיקום לקריאה בלבד ולא ניתן לשנות את שמו: {path}
+shell.rename-file.error-in-use	יישום אחר משתמש בקובץ, ולכן לא ניתן לשנות את שמו: {path}
+shell.rename-file.error-other	לא ניתן לשנות את שם הקובץ: {error}
+menu.design	עיצוב
+menu.layout	פריסה
+menu.references	הפניות
+menu.mailings	מיזוג דואר
+menu.review	בדיקה
+menu.page-layout	פריסת עמוד
+menu.formulas	נוסחאות
+menu.transitions	מעברים
+menu.animations	אנימציות
+menu.slide-show	הצגת שקפים
+menu.window.sidebar	סרגל צד
+menu.group.add-text	הוספת טקסט
+menu.group.advanced-filter	מסנן מתקדם
+menu.group.arrange-windows	סידור חלונות
+menu.group.autosum	סכום אוטומטי
+menu.group.breaks	מעברים
+menu.group.changes	שינויים
+menu.group.compare	השוואה
+menu.group.content-controls	בקרות תוכן
+menu.group.control-actions	פעולות בקרה
+menu.group.controls	בקרות
+menu.group.asian-layout	פריסה אסייתית
+menu.group.copy	העתק
+menu.group.delete-cells	מחק תאים
+menu.group.display-for-review	תצוגה לסקירה
+menu.group.document-options	אפשרויות מסמך
+menu.group.finish-merge	סיום ומיזוג
+menu.group.function-library	ספריית פונקציות
+menu.group.gridlines	קווי רשת
+menu.group.headings	כותרות
+menu.group.insert-cells	הוספת תאים
+menu.group.insert-citation	הוספת ציטוט
+menu.group.legacy-forms	טפסים מדור קודם
+menu.group.margins	שוליים
+menu.group.text-direction	כיוון טקסט
+menu.group.master-views	תצוגות מסטר
+menu.group.media	מדיה
+menu.group.orientation	כיוון
+menu.group.page-breaks	מעברים
+menu.group.pages	עמודים
+menu.group.paste-special	הדבקה מיוחדת
+menu.group.presentation-options	אפשרויות מצגת
+menu.group.protect	הגנה
+menu.group.protect-document	הגנת מסמך
+menu.group.protect-presentation	הגנת מצגת
+menu.group.rows-columns	שורות ועמודות
+menu.group.select	בחירה
+menu.group.sheets	גיליונות
+menu.group.outline-settings	הגדרות מתאר
+menu.group.show-detail	הצג/הסתר פירוט
+menu.group.size	גודל
+menu.group.slides	שקפים
+menu.group.smartart	SmartArt
+menu.group.snap	הצמדה
+menu.group.table-of-authorities	טבלת מקורות
+menu.group.what-if	ניתוח מה-אם
+menu.group.workbook-options	אפשרויות חוברת
+menu.group.add-chart-element	הוסף אלמנט תרשים
+menu.group.adjust	התאמה
+menu.group.align	יישור
+menu.group.axes	צירים
+menu.group.borders	גבולות
+menu.group.calculations	חישובים
+menu.group.change-shape	שנה צורה
+menu.group.chart-elements	אלמנטים של תרשים
+menu.group.convert	המר
+menu.group.crop	חיתוך
+menu.group.edit-data	ערוך נתונים
+menu.group.export	ייצוא
+menu.group.group	קבץ
+menu.group.position	מיקום
+menu.group.refresh	רענן
+menu.group.rotate	סיבוב
+menu.group.same-size	הפוך לאותו גודל
+menu.group.show	הצג
+menu.group.symbols	סמלים
+menu.group.wordart-styles	סגנונות WordArt
+menu.context.table-design	עיצוב טבלה
+menu.context.table-layout	פריסת טבלה
+menu.context.shape-format	עיצוב צורה
+menu.context.picture-format	עיצוב תמונה
+menu.context.chart-design	עיצוב תרשים
+menu.context.chart-format	עיצוב תרשים
+menu.context.equation	משוואה
+menu.context.header-footer	כותרת עליונה ותחתונה
+menu.context.outline	מתאר
+menu.context.pivot-analyze	ניתוח טבלת ציר
+menu.context.pivot-design	עיצוב טבלת ציר
+menu.context.sparkline	ספרקליין
+menu.context.slicer	מפלח
+menu.context.smartart-design	עיצוב SmartArt
+menu.context.smartart-format	עיצוב SmartArt
+menu.context.video-format	עיצוב וידאו
+menu.context.video-playback	ניגון וידאו
+menu.context.slide-master	מסטר שקפים
+menu.context.empty	אין עדיין פריטים בתפריט זה
+menu.context.gone	התפריט נסגר כי היעד שלו לא קיים
+menu.overflow	תפריטים נוספים
+window.list	רשימת חלונות…
+window.next	החלון הבא
+window.previous	החלון הקודם
+window.current	החלון הנוכחי
+window.more	חלונות נוספים ({n})…
+sidebar.navigation	חלונית ניווט
+sidebar.thumbnails	תמונות ממוזערות של שקפים ומתאר
+sidebar.notes	חלונית הערות
+sidebar.format	עיצוב
+sidebar.cell-format	עיצוב תאים
+sidebar.picture	הגדרות תמונה
+sidebar.text-box	הגדרות תיבת טקסט
+sidebar.chart	עיצוב תרשים
+sidebar.frame	עיצוב צורה
+sidebar.table-design	עיצוב טבלה
+sidebar.pivot-fields	שדות טבלת ציר
+sidebar.tabs	טאבים ומובילים
+sidebar.3d-model	הגדרות מודל תלת-ממדי
+sidebar.smartart-text	חלונית טקסט SmartArt
+sidebar.master	מסטר שקפים
+sidebar.notes-format	עיצוב הערות
+sidebar.master-doc	מסמך ראשי
+sidebar.header-footer	כותרת עליונה ותחתונה
+sidebar.comments	הערות
+sidebar.form-fill	הזנת טופס
+sidebar.find	חיפוש והחלפה
+sidebar.selection	חלונית בחירה
+sidebar.reading-order	חלונית סדר קריאה
+sidebar.animation	חלונית אנימציה
+sidebar.quick-parts	חלקים מהירים
+sidebar.merge	מיזוג דואר
+sidebar.names	מנהל שמות
+sidebar.watch	חלון מעקב
+sidebar.xml-source	מקור XML
+sidebar.record-preview	תצוגה מקדימה של הקלטה
+sidebar.spelling	איות ודקדוק
+sidebar.thesaurus	אוצר מילים
+sidebar.word-count	ספירת מילים
+sidebar.accessibility	בודק נגישות
+sidebar.machine-readability	הסוכנות הדיגיטלית: בדיקת קריאות מכונה
+sidebar.filter	מסנן
+sidebar.screen-reader	ניווט בקורא מסך
+sidebar.read-aloud	הקרא בקול רם
+sidebar.ink	דיו
+sidebar.sort	מיון
+sidebar.edit-basics	יסודות עריכה
+sidebar.heading.left	חלונית שמאל
+sidebar.heading.bottom	חלונית תחתונה
+sidebar.heading.right	חלונית ימין
+sidebar.reason.picture	בחר תמונה כדי להשתמש בה
+sidebar.reason.shape	בחר תיבת טקסט או צורה כדי להשתמש בה
+sidebar.reason.frame	בחר צורה או תמונה כדי להשתמש בה
+sidebar.reason.chart	בחר תרשים כדי להשתמש בו
+sidebar.reason.sheet-table	בחר תא בטבלה כדי להשתמש בה
+sidebar.reason.pivot	בחר תא בטבלת ציר כדי להשתמש בה
+sidebar.reason.outline	זמין בתצוגת מתאר
+sidebar.reason.smartart	בחר גרפיקת SmartArt כדי להשתמש בה
+sidebar.reason.master	זמין בתצוגת מסטר
+sidebar.reason.automatic	נפתח מעצמו כשבוחרים
+sidebar.reason.unavailable	לא זמין כעת
+menu.search.where-toolbar	בית ▸ סרגל הכלים
+menu.search.where-other	חיפוש פקודות
+menu.group.text	טקסט
+menu.draw	ציור
+draw.select	בחר
+draw.lasso	בחירת למסו
+draw.pen	עטים
+draw.pen.black	עט (שחור, 0.5 מ״מ)
+draw.pen.pencil	עיפרון
+draw.pen.highlighter	מדגיש
+draw.pen.add	הוסף עט…
+draw.eraser	מחק
+draw.ruler	סרגל
+draw.to-shape	המר דיו לצורה
+draw.to-math	המר דיו למשוואה
+draw.canvas	קנבס ציור
+draw.replay	הפעלה חוזרת של דיו
+draw.hide-ink	הסתר דיו
+draw.ink-panel	פתח את חלונית הדיו…
+draw.reason.not-yet	עדיין לא זמין
+draw.reason.ink	בחר דיו כדי להשתמש בו
+draw.reason.document-only	זמין רק במסך המסמך
+window.tile-side-by-side	סידור זה לצד זה
+window.tile-stacked	סידור מלמעלה למטה
+window.bring-all-front	הבא את הכול לחזית
+window.close-all	סגור את כל המסמכים
+shell.infobar.cmyk.title	CMYK
+shell.infobar.cmyk.hint.message	כדי להציג צבעים קרובים להדפסה, בחר פרופיל (ICC). כרגע נעשה שימוש בהמרה פשוטה.
+shell.infobar.cmyk.missing.message	קובץ זה משתמש ב-{name}. הפרופיל לא נמצא.
+shell.infobar.cmyk.choose	בחר פרופיל
+shell.infobar.cmyk.choose-short	בחר
+shell.infobar.cmyk.source	פתח את דף ההורדה
+shell.infobar.cmyk.later	מאוחר יותר
+shell.infobar.cmyk.simple	המשך בהמרה פשוטה
+shell.cmyk.profile.title	פרופיל CMYK
+shell.cmyk.profile.simple	המרה פשוטה (ללא פרופיל)
+shell.cmyk.profile.choose-file	בחר קובץ…
+shell.cmyk.profile.not-cmyk	הקובץ שבחרת אינו פרופיל ICC מסוג CMYK.
+shell.cmyk.profile.in-use	בשימוש: {name}
+shell.cmyk.profile.steps	הורד פרופיל (קובץ ICC) מדף ההורדה, ואז בחר את הקובץ בעזרת "בחר קובץ…". פרופילים שכבר נמצאים במחשב זה מופיעים ברשימה למטה.
+shell.cmyk.profile.reset	אפס לברירת המחדל
+shell.cmyk.profile.found	נמצאו {count} פרופילי CMYK במחשב זה (נסרקו: {places}).
+shell.cmyk.profile.none-found	לא נמצא פרופיל CMYK במחשב זה (נסרקו: {places}). בחר קובץ במקום זאת.
+shell.cmyk.profile.web-note	הדפדפן לא יכול לחפש פרופילים במחשב זה. הקובץ שתבחר יישמר בדפדפן זה.
+shell.action.cancel	ביטול
+shell.ibis-ext.title	תכונה של ibisOffice
+shell.ibis-ext.message	תכונה זו אינה נמצאת ב-Microsoft Office. האם להפעיל אותה?
+view.print-colors	הצג בצבעי הדפסה
+shell.print.cmyk-heading	צבע (CMYK)
+shell.print.cmyk-mode	מצב CMYK (טווח הדפסה)
+shell.print.cmyk-note	המסך מציג צבעים כפי שייראו בהדפסה. מנהל ההתקן של המדפסת מבצע את ההמרה ל-CMYK.
+shell.print.save-settings	שמור הגדרות
+shell.find.previous-tip	הקודם
+shell.find.next-tip	הבא
+shell.find.all-tip	חפש הכול
+shell.find.with-key	{name} ({key})
+settings.spreadsheet	גיליון חישוב
+settings.spreadsheet.formula-bar-font	גופן שורת הנוסחאות לאותיות וספרות
+settings.spreadsheet.formula-bar-font-note	הגופן לאותיות ולספרות בשורת הנוסחאות, למשל כזה שמבדיל בין נקודה לפסיק. תווים שהגופן שנבחר אינו מכיל, כמו יפנית, מוצגים בגופן הרגיל.
+settings.spreadsheet.formula-bar-font-default	ברירת מחדל (גופן היישום)
+settings.spreadsheet.csv	בעת פתיחת קובצי CSV, TSV וטקסט
+settings.spreadsheet.csv-font	גופן תצוגה
+settings.spreadsheet.csv-font-default	ברירת מחדל (Yu Gothic)
+settings.spreadsheet.csv-font-size	גודל גופן
+settings.spreadsheet.csv-font-size-unit	נק׳
+settings.spreadsheet.csv-note	הגופן והגודל שבהם התאים מוצגים בעת פתיחת קובץ CSV (csv, tsv, txt). קבצים שכבר פתוחים אינם משתנים.
+settings.spreadsheet.csv-excel-compat	המר ערכים כמו ב-Excel (תאריכים, מספרים, נוסחאות)
+settings.spreadsheet.csv-excel-compat-note	כבוי (ברירת מחדל): כל שדה נשאר בדיוק כפי שהוא בקובץ, כך שאפשר לערוך את הקובץ כ-CSV רגיל. מופעל: `12/31` הופך לתאריך, `=A1+B1` לנוסחה ו-`007` למספר 7, כמו ב-Excel. חל על קובצי CSV, TSV וטקסט שנפתחים מעתה; קבצים שכבר פתוחים אינם משתנים.
+shell.font-setup.title	הגדרה
+shell.font-setup.heading	הורדת גופנים
+shell.font-setup.col.name	שם גופן
+shell.font-setup.col.size	גודל
+shell.font-setup.col.license	רישיון
+shell.font-setup.license-file	קובץ רישיון
+shell.font-setup.select-all	בחר הכול
+shell.font-setup.install	התקן
+shell.font-setup.skip	אל תתקין
+shell.font-setup.cancel	ביטול
+shell.font-setup.loading	טוען את רשימת הגופנים.
+shell.font-setup.empty	אין גופנים להורדה (כולם מותקנים).
+shell.font-setup.list-failed	לא ניתן לטעון את רשימת הגופנים. בדוק את החיבור לרשת. ({error})
+shell.font-setup.progress	מוריד את {name} ({index}/{count}, {received} / {total})
+shell.font-setup.failed	לא ניתן היה להתקין את {name} ({count} נכשלו). {error}
+shell.font-setup.cancelled	בוטל.
+shell.font-setup.done	הותקן. הגופנים נמצאים כעת ברשימות הגופנים.
+shell.panel-message.title	הודעה
+shell.host.saving	שומר…
+shell.host.text-save-values-only	נשמר. קובץ CSV או TSV מכיל רק את הערכים של הגיליון המוצג (גיליונות אחרים והעיצוב אינם נשמרים).
+shell.host.exported	יוצא
+shell.host.error-title	לא ניתן לשמור
+shell.host.error-save-as	לא ניתן לשמור. השתמש בשמור בשם.
+shell.host.error-network	אין תקשורת עם השרת. נסה לשמור שוב כשהחיבור יחזור.
+shell.host.error-network-status	אין תקשורת עם השרת. נסה לשמור שוב כשהחיבור יחזור.
+shell.host.error-unauthorized	פג תוקף ההתחברות שלך. התחבר שוב ואז שמור.
+shell.host.error-exists	קובץ בעל אותו שם כבר קיים. שנה את השם.
+shell.host.error-too-large	הקובץ גדול מדי לשמירה.
+shell.host.error-other	לא ניתן לשמור.
+shell.host-file.title-open	פתח
+shell.host-file.title-save-as	שמור בשם
+shell.host-file.title-copy	שמור עותק
+shell.host-file.title-export	ייצא
+shell.host-file.more	הצג עוד…
+shell.host-file.deferred	הצג את היתר
+shell.host-file.deferred-loading	מאחזר...
+shell.host-file.deferred-empty	לא היו תיקיות מחוברות נוספות.
+shell.host-file.loading	טוען…
+shell.host-file.empty	אין קבצים
+shell.host-file.col.folders	תיקיות
+shell.host-file.col.name	שם
+shell.host-file.col.updated	תאריך שינוי
+shell.host-file.col.size	גודל
+shell.host-file.file-name	שם קובץ
+shell.host-file.file-type	סוג קובץ
+shell.host-file.type-docx	מסמך Word (*.docx)
+shell.host-file.type-xlsx	חוברת Excel (*.xlsx)
+shell.host-file.type-pptx	מצגת PowerPoint (*.pptx)
+shell.host-file.open	פתח
+shell.host-file.opening	פותח…
+shell.host-file.save	שמור
+shell.host-file.export	ייצא
+shell.host-file.open-local	פתח מאחסון מקומי
+shell.host-file.save-local	שמור במחשב (הורדה)
+shell.host-file.error-empty	הזן שם קובץ
+shell.host-file.error-char	שם הקובץ מכיל תו שאי אפשר להשתמש בו: {char}
+shell.host-file.error-end	שם קובץ לא יכול להתחיל ברווח או להסתיים בנקודה
+shell.host-file.error-long	שם הקובץ ארוך מדי
+shell.host-file.error-list	לא ניתן לקבל את הרשימה
+shell.host-file.error-open-title	לא ניתן לפתוח
+shell.host-file.error-open	לא ניתן לפתוח את הקובץ.
+shell.host-file.error-no-permission	לא ניתן לשמור בתיקייה זו (אין הרשאת כתיבה)
+shell.host-file.overwrite-title	אישור דריסה
+shell.host-file.overwrite	{name} כבר קיים. האם להחליף אותו?
+shell.file-name-menu.get-path	קבל נתיב
+shell.host-file.error-rename	לא ניתן לשנות את שם הקובץ.
+shell.host-file.error-path-title	לא ניתן לקבל את הנתיב
+shell.host-file.error-path	לא ניתן לקבל את הנתיב.
+shell.infobar.host.readonly.title	לקריאה בלבד
+shell.infobar.host.readonly.message	מסמך זה לקריאה בלבד.
+shell.infobar.host.save-as	שמור בשם
+shell.infobar.host.notice.title	הודעה
+shell.infobar.host.notice.message	הודעה מהמארח.
+shell.infobar.host.notice.error	שגיאה
+shell.infobar.host.notice.warn	אזהרה
+shell.infobar.host.notice.info	הודעה
+shell.web-pdf.making	יוצר את ה-PDF…
+shell.web-pdf.exported	יוצא ל-PDF
+shell.web-pdf.print-opened	קובץ ה-PDF נפתח בלשונית חדשה. הדפס אותו מהדפדפן
+shell.web-pdf.pictures-skipped	בגרסת הדפדפן, הגדרות ההדפסה של צבע, מסגרת, חומרי עזר, הערות ומתאר אינן חלות על ה-PDF. העמודים נוצרו כפי שהם
+shell.web-pdf.missing-glyphs	לא ניתן היה לקבל את נתוני הגופנים, ולכן {count} תווים חסרים ב-PDF
+shell.host.export-not-allowed	ייצוא בפורמט זה כבוי.
+shell.host.local-save-refused	הקובץ לא נשמר במחשב זה.
+shell.infobar.signature.title	חתימה דיגיטלית
+shell.infobar.signature.message	למסמך זה יש חתימות דיגיטליות. עריכה ושמירה שלו יסירו אותן.
+shell.infobar.signature.inspect	בדוק חתימות…
+shell.signature.confirm.title	חתימה דיגיטלית
+shell.signature.confirm.save	למסמך זה יש חתימות דיגיטליות. שמירה תסיר את החתימות הדיגיטליות. האם להמשיך?
+shell.signature.confirm.export	למסמך זה יש חתימות דיגיטליות. קובץ שתייצא או תשמור בפורמט אחר לא יכיל אותן. האם להמשיך?
+shell.signature.report.title	בדיקת חתימות דיגיטליות
+shell.signature.report.none	לקובץ זה אין חתימות דיגיטליות.
+shell.signature.report.broken	החתימות הדיגיטליות מאוחסנות באופן שגוי ({reason}).
+shell.signature.report.head	חתימה {n} ({part}): {result}
+shell.signature.report.signer	  החותם (השם שכתוב בתעודה): {name}
+shell.signature.report.value	  ערך החתימה: {state}
+shell.signature.report.trust	  תעודה: {state}
+shell.signature.trust.checking	בודק...
+shell.signature.trust.trusted	מהימנה (נבדקה מול מאגר האמון של מערכת ההפעלה; אין בעיה בשרשרת, בביטול או בתקופת התוקף)
+shell.signature.trust.revocation-unknown	השרשרת מהימנה, אך לא ניתן היה לבדוק ביטול
+shell.signature.trust.expired	מחוץ לתקופת התוקף שלה (פגה או טרם תקפה)
+shell.signature.trust.partial-chain	לא ניתן להגיע למנפיק (חסרה תעודת ביניים)
+shell.signature.trust.untrusted-root	לא מהימנה (המנפיק אינו שורש שמערכת ההפעלה סומכת עליו)
+shell.signature.trust.revoked	בוטלה
+shell.signature.trust.not-checked	לא ניתן לבדוק מהימנות בסביבה זו
+shell.signature.trust.failed	הבדיקה נכשלה
+shell.signature.report.digests	  תקצירים של החלקים החתומים: {matched} מתוך {total} תואמים
+shell.signature.report.detail	  - {what}: {state}
+shell.signature.report.more	  - ועוד {count}
+shell.signature.report.uncovered	  חלקים שהחתימה אינה מפרטת: {count} (Microsoft Office עדיין מכריז על קובץ כזה כתקין)
+shell.signature.report.uncovered-item	  - {what}
+shell.signature.report.content-type-changed	  חלקים שסוג התוכן שלהם אינו סוג התוכן החתום: {count}
+shell.signature.report.unlisted-relationships	  קשרים שנוספו אחרי החתימה: {count} (Microsoft Office מכריז על קובץ כזה כלא תקין)
+shell.signature.report.duplicate-names	  לקובץ יש שני חלקים ששמותיהם נבדלים רק באותיות גדולות וקטנות (לא תקין בחבילה): לא נבדק איזה מהם חתום
+shell.signature.report.uncovered-by-all	חלקים שאף חתימה בקובץ אינה מפרטת: {count}
+shell.signature.report.notice	מה נבדק: ערך החתימה, התקצירים של החלקים שהחתימה מכסה, ומהימנות תעודת החותם (שרשרת, ביטול ותקופת תוקף, לפי מאגר האמון של מערכת ההפעלה). חותמות זמן ושאלה אם החתימה מכסה את כל המסמך לא נבדקו, ולכן זו אינה קביעה שהחתימה תקפה. כדי לבדוק את המסמך לאחר עריכה, שמור אותו ופתח מחדש את הקובץ השמור.
+shell.signature.result.consistent	ערך החתימה והתקצירים תואמים
+shell.signature.result.mismatch	משהו אינו תואם (ייתכן שהקובץ שונה לאחר החתימה)
+shell.signature.result.unsupported	אלגוריתם או טרנספורמציה אינם נתמכים, ולכן לא ניתן היה לבדוק חלק מהחלקים
+shell.signature.result.uninspectable	לא ניתן היה לבדוק חלק מהחלקים
+shell.signature.result.malformed	החתימה פגומה ({reason})
+shell.signature.check.match	תואם
+shell.signature.check.mismatch	אינו תואם
+shell.signature.check.part-missing	החלק חסר
+shell.signature.check.unsupported	לא נתמך ({what})
+shell.signature.check.uninspectable	לא ניתן לבדוק ({reason})
+shell.signature.reason.external	הוא מצביע מחוץ לקובץ; הוא אינו נטען
+shell.signature.reason.no-key	לחתימה אין תעודה או מפתח
+shell.signature.reason.bad-key	לא ניתן לקרוא את התעודה
+shell.signature.reason.target-missing	היעד אינו קיים
+shell.signature.reason.not-xml	זה אינו XML
+shell.signature.malformed.relationships	לא ניתן לקרוא חלק של קשרים
+shell.signature.malformed.origin-missing	יש חלקי חתימה, אבל אין קשר למקור החתימות
+shell.signature.malformed.origin-part-missing	חלק מקור החתימות חסר
+shell.signature.malformed.signature-part-missing	חלק חתימה חסר
+shell.signature.malformed.unreadable	לא ניתן לקרוא את חלק החתימה
+shell.signature.malformed.xml	החתימה אינה XML תקין
+shell.signature.malformed.not-signature	השורש אינו אלמנט Signature
+shell.signature.malformed.no-signed-info	חסר SignedInfo
+shell.signature.malformed.no-signature-value	חסר SignatureValue
+shell.signature.malformed.no-reference	אין Reference
+shell.signature.malformed.bad-reference	ל-Reference אין DigestMethod או DigestValue
+shell.signature.malformed.bad-base64	ערך החתימה או תקציר אינם base64
+shell.infobar.signature.message-viewer	לקובץ זה יש חתימות דיגיטליות. הוא מוצג כמות שהוא ואינו משתנה כאן.
+shell.signature.report.pdf-signer	  החותם (השם בשדה החתימה): {name}
+shell.signature.report.pdf-reason	  סיבה: {reason}
+shell.signature.report.pdf-format	  פורמט החתימה: {name}
+shell.signature.report.pdf-notice	נבדק המבנה בלבד: האם טווח הבייטים שהחתימה מכסה מתאים לקובץ, ואם נוספו לקובץ תוספות לאחר החתימה. ערך החתימה (החתימה של התעודה), מהימנות התעודה וביטולה, וחותמות הזמן לא נבדקו, ולכן זו אינה קביעה שהחתימה תקפה.
+shell.signature.report.xps-count	לקובץ זה {count} חתימות דיגיטליות. הערכים והתקצירים שלהן לא הושוו.
+shell.signature.result.pdf-whole	טווח החתימה מכסה את כל הקובץ
+shell.signature.result.pdf-later	נוספו לקובץ תוספות לאחר החתימה (גרסה {revision}, {count} אובייקטים השתנו)
+shell.signature.result.pdf-invalid	טווח החתימה פגום או אינו מתאים לקובץ
+shell.signature.report.ofd-algorithms	  אלגוריתמים: חתימה {sig}, תקציר {check}
+toolbar.scene.doc.none	ללא
+toolbar.scene.doc.table	טבלה
+toolbar.scene.doc.image	תמונה
+toolbar.scene.sheet.cell	תאים
+toolbar.scene.slide.none	ללא
+toolbar.scene.slide.shape	צורה
+toolbar.scene.slide.image	תמונה
+toolbar.scene.slide.video	וידאו
+toolbar.scene.slide.line	קו
+toolbar.scene.slide.table	טבלה
+settings.document	מסמך
+settings.presentation	מצגת
+settings.toolbar	סרגל כלים
+settings.toolbar.note	בחר וסדר מחדש את הלחצנים בסרגל הכלים של סוג קובץ זה, לכל הקשר.
+settings.toolbar.customize	התאמה אישית של סרגל הכלים
+settings.toolbar.default	ברירת מחדל
+settings.toolbar.customized	מותאם אישית
+toolbar.customize.context	הקשר
+toolbar.customize.font-size	גודל גופן
+toolbar.customize.commands	פקודות
+toolbar.customize.search	חפש פקודות
+toolbar.customize.count	נמצאו {n}
+toolbar.customize.order	סדר סרגל הכלים
+toolbar.customize.add-separator	הוסף מפריד
+toolbar.customize.separator	מפריד
+toolbar.customize.reset	איפוס
+toolbar.customize.reset-scene	אפס הקשר זה
+toolbar.customize.reset-all	אפס את כל ההקשרים
+toolbar.customize.undo	בטל
+toolbar.customize.redo	בצע שוב
+toolbar.customize.add	הוסף
+toolbar.customize.remove	הסר
+toolbar.customize.added	נוסף
+toolbar.customize.hide-added	הסתר פקודות שנוספו
+toolbar.customize.preview	תצוגה מקדימה
+toolbar.customize.changed	שונה
+toolbar.customize.empty	הוסף פקודות מהרשימה שמשמאל.
+toolbar.customize.no-hit	אין פקודה התואמת ל-"{q}".
+toolbar.customize.menu-button	מוצב כלחצן תפריט (▼) הפותח את התפריט המשני
+toolbar.customize.toolbar-buttons	לחצני סרגל כלים
+toolbar.customize.unknown-default	הסדר המוגדר כברירת מחדל של הקשר זה ידוע לאחר שמסמך במצב כזה נפתח.
+toolbar.customize.popular	פקודות נפוצות
+toolbar.customize.set.align-h	יישור אופקי (שמאל, מרכז, ימין ו-▼)
+toolbar.customize.set.align-v	יישור אנכי (למעלה, אמצע, למטה ו-▼)
+toolbar.customize.all-scenes	הוסף לכל ההקשרים
+settings.qat.customize	התאמת סרגל
+review.accessibility-check	בדוק נגישות…
+review.compatibility-check	בדוק תאימות…
+review.pii-check	בדוק מידע אישי שנשאר בקובץ…
+pii.clean	לא נמצא מידע אישי שנשאר בקובץ (שקפים או גיליונות מוסתרים, הערות דובר, הערות, או מספרים שנראים כמספר אישי או כמזהה מטופל).
+pii.found	{count} מקומות דורשים בדיקה.
+pii.more	ועוד {count}
+insert.medical-image	תמונה רפואית (DICOM)…
+dicom.insert.title	הפוך לאנונימית והוסף תמונה רפואית (DICOM)
+dicom.insert.not-dicom	הקובץ שנבחר אינו קובץ DICOM.
+dicom.insert.no-image	לא ניתן היה להוציא תמונה מקובץ DICOM זה.\n{reason}
+dicom.insert.read-failed	לא ניתן לקרוא את הקובץ: {error}
+dicom.insert.burned-in	התמונה מסומנת (BurnedInAnnotation) כמכילה את שם המטופל, המזהה או התאריכים מודפסים בפיקסלים שלה. גרור על החלקים האלה של התמונה משמאל כדי להסתיר אותם לפני ההוספה.
+dicom.insert.hint	גרור על התמונה כדי להוסיף אזור להסתרה. גרור אזור כדי להזיז אותו.
+dicom.insert.ranges	אזורים להסתרה
+dicom.insert.none	עדיין אין אזורים.
+dicom.insert.range-label	אזור {no}   משמאל {x}   מלמעלה {y}   {width} × {height}
+dicom.rect.delete	מחק
+dicom.insert.strip-dates	הסר תאריכים (תאריך הבדיקה, הסדרה, ההדמיה והתוכן)
+dicom.insert.extra-tags	תגים נוספים להסרה
+dicom.tags.open	בחר תגים...
+dicom.tags.chosen	נבחרו תגים: {count} (שם המטופל, המזהה, תאריך הלידה, המוסד וכדומה מוסרים תמיד)
+dicom.tags.title	תגים נוספים להסרה
+dicom.tags.hint	התגים המסומנים מוסרים. שורות אפורות ומסומנות מוסרות תמיד. סימן (*) מציין תג שעשוי לזהות אדם.
+dicom.tags.search	חפש (תג, שם, VR, ערך, סוג)
+dicom.tags.all	בחר הכול / נקה הכול
+dicom.tags.col.tag	תג
+dicom.tags.col.name	שם
+dicom.tags.col.vr	VR
+dicom.tags.col.value	ערך
+dicom.tags.col.kind	סוג
+dicom.tags.category.patient	מטופל
+dicom.tags.category.institution	מוסד
+dicom.tags.category.date	תאריך
+dicom.tags.category.device	מכשיר
+dicom.tags.category.other	אחר
+dicom.insert.size	גודל התמונה: {width} × {height} פיקסלים
+dicom.insert.note	להרצאות בכנסים, דיווחי מקרה וחומרי מחקר. לא לאבחון. האזורים שהוסתרו נמחקו מהפיקסלים; הפיקסלים המקוריים אינם נשמרים במסמך.
+dicom.insert.apply	הוסף
+dicom.insert.inserted	הוספה תמונה רפואית אנונימית ({count} אזורים מוסתרים).
+edit.go-to	מעבר אל…
+page.paper-a3	A3 (297 x 420 מ״מ)
+page.paper-a4	A4 (210 x 297 מ״מ)
+page.paper-b5	B5 (182 x 257 מ״מ)
+arrange.send-to-back	שלח לרקע
+arrange.send-backward	שלח אחורה
+arrange.bring-forward	הבא קדימה
+arrange.bring-to-front	הבא לחזית
+insert.signature-line	קו חתימה…
+table.banded-columns	עמודות מפוספסות
+table.first-column	עמודה ראשונה
+table.header-row	שורת כותרת
+table.last-column	עמודה אחרונה
+table.total-row	שורת סיכום
+table.banded-rows	שורות מפוספסות
+view.side-by-side	הצג זה לצד זה
+arrange.align-bottom	יישור לחלק התחתון
+arrange.align-center	יישור למרכז
+arrange.align-left	יישור לשמאל
+arrange.align-middle	יישור לאמצע
+arrange.align-right	יישור לימין
+arrange.align-top	יישור לחלק העליון
+shell.pdf.signatures	חתימות: {count}
+shell.pdf.signatures-mismatch	חתימות: {count} (שונו או אינן תואמות)
+shell.pdf.signatures-verified	חתימות: {count} (אומתו עם SM3 ו-SM2)
+shell.pdf.signatures-digests	חתימות: {count} (תקצירי SM3 תואמים)
+window.open-pdf-in-preview	פתח ב-Preview
+window.open-pdf-in-edge	פתח ב-Microsoft Edge
+shell.pdf.page-number	מספר עמוד
+shell.pdf.page-of	/ {total}
+shell.pdf.go	עבור
+file.new-document	מסמך חדש
+file.new-workbook	גיליון חישוב חדש
+file.new-presentation	מצגת חדשה
+file.new-drawing	שרטוט חדש
+file.close-window	סגור חלון
+window.minimize	מזער
+app.services	שירותים
+app.hide	הסתר את ibisOffice
+file.copy-download	שמור עותק (הורדה)
+shell.action.close	סגור
+pii.remove	הסר…
+pii.remove.what	להסרה: {slides} שקפים מוסתרים, {sheets} גיליונות מוסתרים, {notes} הערות דובר, {comments} הערות.
+pii.remove.confirm	הם יוסרו מהמסמך. ניתן לבטל את הפעולה. להמשיך?
+vsdx.read-only	שרטוטי Visio הם לקריאה בלבד.
+vsdx.preview	תצוגה מקדימה של Visio · לקריאה בלבד
+vsdx.page-error	לא ניתן להציג את עמוד Visio זה.
+vsdx.draft-unsupported	ייצוא Visio תומך בעמוד אחד של מלבנים, מלבנים מעוגלים, אליפסות, מעוינים, מקביליות ומחברים ישרים המחוברים בשני הקצוות.
+vsdx.export-extension	השתמש בסיומת הקובץ .vsdx.
+edit.set-shape-label	ערוך תוויות תרשים…
+vsdx.no-editable-labels	לעמוד זה אין תוויות טקסט פשוט הניתנות לעריכה.
+vsdx.edit-formatted-run	ערוך בתוך קטע עיצוב אחד
+vsdx.label-number	עמוד {page} · תווית {n} / {total}
+vsdx.save-label-copy	שמור עותק VSDX
+vsdx.keep-original	בחר נתיב אחר כדי לשמור את השרטוט המקורי.
+vsdx.label-copy-saved	עותק ה-VSDX המעודכן נשמר.
+arrange.move-diagram-shapes	הזז או חבר מחדש צורות…
+vsdx.geometry-command-help	עמוד {page} · השתמש במזהי צורות (קואורדינטות הורה, אינץ׳, חיובי כלפי מעלה)
+vsdx.geometry-command-error	הזן move SHAPE DX DY או connect CONNECTOR begin/end TARGET.
+vsdx.close-geometry-first	סגור את עורך הגיאומטריה לפני עריכת תוויות.
+vsdx.close-label-first	סגור את עורך התוויות לפני עריכת גיאומטריה.
+vsdx.geometry-mode	מצב עריכת ציור
+vsdx.geometry-apply	החל
+vsdx.geometry-applied	התצוגה המקדימה עודכנה. שמור עותק כדי לשמור את השינויים.
+vsdx.geometry-discard	בטל שינויים
+vsdx.geometry-drop-target	גרור את נקודת הקצה אל צורת יעד.
+vsdx.geometry-drag-help	גרור צורה או נקודת קצה כחולה
+vsdx.hover-move	גרור כדי להזיז צורה זו
+vsdx.hover-endpoint	גרור כדי לחבר מחדש נקודת קצה זו
+vsdx.hover-formula	נוסחה קובעת את מיקום הצורה הזו
+vsdx.hover-connections	הזזת הצורה הזו תשבור חיבור שאינו נתמך
+vsdx.hover-unsupported	אי אפשר לגרור את הצורה הזו
+vsdx.stencil.title	תבניות צורה
+vsdx.stencil.subtitle	לחץ כדי להציב ולחבר
+vsdx.stencil.section.shapes	תרשים זרימה בסיסי
+vsdx.stencil.section.connectors	מחברים ובחירה
+vsdx.stencil.section.colors	מילוי מהיר
+vsdx.stencil.section.templates	תבניות התחלה
+vsdx.stencil.section.page	גודל עמוד
+vsdx.page.paper.a3	A3
+vsdx.page.paper.a4	A4
+vsdx.page.paper.a5	A5
+vsdx.page.paper.b4	B4
+vsdx.page.paper.b5	B5
+vsdx.page.paper.letter	Letter
+vsdx.page.paper.legal	Legal
+vsdx.page.landscape	לרוחב
+vsdx.page.portrait	לאורך
+vsdx.page.paper.custom	מותאם אישית
+vsdx.page-setup.title	הגדרת עמוד
+vsdx.page-setup.paper	נייר
+vsdx.page-setup.orientation	כיוון
+vsdx.page-setup.width	רוחב
+vsdx.page-setup.height	גובה
+vsdx.page-setup.unit	מ"מ
+vsdx.page-setup.open	הגדרת עמוד…
+vsdx.stencil.process	תהליך
+vsdx.stencil.decision	החלטה
+vsdx.stencil.terminator	התחלה / סיום
+vsdx.stencil.rounded	תהליך מעוגל
+vsdx.stencil.data	נתונים / קלט-פלט
+vsdx.stencil.box	תיבה
+vsdx.stencil.default.process	תהליך
+vsdx.stencil.default.decision	החלטה
+vsdx.stencil.default.start	התחלה
+vsdx.stencil.default.end	סיום
+vsdx.stencil.default.rounded	תת-תהליך
+vsdx.stencil.default.data	נתונים
+vsdx.stencil.default.box	פריט
+vsdx.stencil.auto-connect	חיבור אוטומטי
+vsdx.stencil.tool.select	כלי בחירה
+vsdx.stencil.tool.arrow	מחבר חץ
+vsdx.stencil.tool.double-arrow	מחבר חץ כפול
+vsdx.stencil.tool.line	מחבר קו
+vsdx.template.basic-flow	זרימה בסיסית (4 שלבים)
+vsdx.template.decision-flow	זרימה עם החלטה
+vsdx.template.step1	שלב 1
+vsdx.template.step2	שלב 2
+vsdx.template.approve	אשר
+vsdx.template.revise	תקן
+vsdx.guide.title	יצירת שרטוט
+vsdx.guide.step1	לחץ על תבנית מימין כדי להציב צורה
+vsdx.guide.step2	לחיצה כפולה על כל צורה כדי לערוך את התווית שלה
+vsdx.guide.step3	חבר צורות בעזרת מחברים ושמור כ-.vsdx
+vsdx.drawing-1	שרטוט 1
+_shell.drawing-1-vsdx	שרטוט1.vsdx
+vsdx.page	עמוד
+file.save-format.vsdx	שרטוט (.vsdx)
+xdw.read-only	מסמכי DocuWorks הם לקריאה בלבד.
+xdw.preview	תצוגה מקדימה של DocuWorks · לקריאה בלבד
+xdw.page-error	לא ניתן להציג את עמוד DocuWorks זה.
+xdw.error.invalid	לא ניתן לקרוא קובץ זה כמסמך DocuWorks.
+xdw.error.protected	מסמך DocuWorks זה מוגן ואי אפשר לפתוח אותו.
+xdw.error.binder	לקלסר DocuWorks (.xbd) זה אין עמוד להציג.
+xdw.error.unsupported-drawing	בעמוד יש שרטוט שאינו נתמך.
+xdw.error.limit	מסמך DocuWorks זה חורג מהמגבלות לקריאה.
+settings.document.marks	תווי עיצוב
+settings.document.marks-note	בחר את תווי העיצוב שחלון המסמך מציג תמיד. הלחצן ¶ מציג את כולם, גם את אלה שלא נבחרו כאן.
+settings.spreadsheet.sheet-list	רשימת גיליונות
+settings.spreadsheet.sheet-list-search-min	הצג את תיבת החיפוש מכמות גיליונות זו
+settings.spreadsheet.sheet-list-search-min-unit	גיליונות
+settings.spreadsheet.sheet-list-note	כשלרשימת הגיליונות יש תיבת חיפוש: מכמות גיליונות זו ומעלה (1 מציג אותה תמיד). החיפוש אינו מבחין בין אותיות וספרות ברוחב מלא לחצי, או בין אותיות גדולות לקטנות.
+settings.spreadsheet.grid	רשת
+settings.spreadsheet.limited-grid	רשת מוגבלת
+settings.shapes.snap-to-grid	הצמד צורות לרשת (מקשי החצים מזיזים צורה נבחרת לקו הרשת הבא)
+settings.spreadsheet.limited-grid-note	מציג רשת בגודל משלה (5 עמודות ו-10 שורות לגיליון חדש) במקום את כל הגיליון. הסימן + אחרי העמודה האחרונה ומתחת לשורה האחרונה מגדיל אותה; הדבקת נתונים גדולים ממנה מגדילה אותה גם כן. הגודל נשמר בקובץ. כיבוי מציג את הרשת המלאה, כמקודם.
+settings.spreadsheet.grid-default-columns	עמודות של גיליון חדש
+settings.spreadsheet.grid-default-columns-unit	עמודות
+settings.spreadsheet.grid-default-rows	שורות של גיליון חדש
+settings.spreadsheet.grid-default-rows-unit	שורות
+shell.back-to-start.label	חזרה להתחלה
+shell.keyboard-toolbar.hide	הסתר מקלדת
+shell.keyboard-toolbar.undo	בטל
+shell.keyboard-toolbar.caret-left	הזז את הסמן שמאלה
+shell.keyboard-toolbar.caret-right	הזז את הסמן ימינה
+shell.keyboard-toolbar.bold	מודגש
+shell.keyboard-toolbar.bullets	תבליטים
+shell.keyboard-toolbar.previous-cell	התא הקודם
+shell.keyboard-toolbar.next-cell	התא הבא
+shell.keyboard-toolbar.lower-level	הורד רמה
+shell.keyboard-toolbar.raise-level	קדם רמה
+shell.keyboard-toolbar.commit-down	הזן ורד למטה
+shell.keyboard-toolbar.commit-right	הזן ועבור ימינה
+shell.keyboard-toolbar.open-paren	סוגריים פותחים
+shell.keyboard-toolbar.close-paren	סוגריים סוגרים
+shell.keyboard-toolbar.range-colon	נקודתיים לטווח
+shell.keyboard-toolbar.insert-function	הוסף פונקציה
+shell.keyboard-toolbar.toggle-reference	החלף בין הפניה מוחלטת לייחסית
+shell.keyboard-toolbar.previous-field	השדה הקודם
+shell.keyboard-toolbar.next-field	השדה הבא
+shell.keyboard-toolbar.find-previous	חפש הקודם
+shell.keyboard-toolbar.find-next	חפש הבא
+view.jtd-read-only-notice	Ichitaro: תצוגה מקדימה לקריאה בלבד עם טקסט אנכי, הערות הגייה וטבלאות מוגבלים. קווי הטבלאות משוערים; העיצוב והתמונות אינם מוצגים.
+view.jtd-gallery-heading	חלק מהתמונות המוטמעות שלא הונחו (העמודים המקוריים, המיקום, הגודל והסדר אינם משוחזרים; הרינדור משוער).
+view.jtd-gallery-item	פריט מוטמע {index}
+view.jtd-gallery-count	מוצגות {displayed} מתוך {candidates} מועמדות לתמונה שנבדקו. ייתכן שתוכן מוטמע אחר לא נכלל.
+view.jtd-gallery-notice	חלק מהתמונות המוטמעות מוצג כרשימה שלא הונחה, ולא כמסמך המקורי.
+view.jtd-gallery-unavailable	לא נמצא טקסט גוף או תמונות מוטמעות שניתן להציג.
+file.jtd-gallery-export-disabled	תצוגת הייחוס הזו אינה המסמך המקורי ואי אפשר להמיר אותה למסמך (DOCX).
+view.show-jtd-thumbnail	הצג תמונה ממוזערת שנשמרה של Ichitaro
+view.hide-jtd-thumbnail	חזרה לתצוגה המקדימה הקודמת
+view.jtd-thumbnail-loading	טוען תמונה ממוזערת שנשמרה…
+view.jtd-thumbnail-unavailable	לא נמצאה תמונה ממוזערת שנשמרה שניתן להציג. התצוגה הנוכחית לא השתנתה.
+view.jtd-thumbnail-heading	תמונה ממוזערת שנשמרה (ייתכן שאינה עדכנית, ואינה שחזור של המסמך הנוכחי).
+view.jtd-thumbnail-notice	התמונה הממוזערת השמורה הזו עשויה להיות לא עדכנית או להציג רק חלק מהמסמך.
+view.show-jtd-images	הצג תמונות מוטמעות של Ichitaro
+view.show-jtd-body	חזרה לתצוגת גוף Ichitaro
+view.jtd-gallery-loading	טוען תמונות מוטמעות…
+view.jtd-no-embedded-images	לא נמצאו תמונות מוטמעות שניתן להציג. תצוגת הגוף לא השתנתה.
+view.jtd-omitted-sheets	 {count} גיליונות נוספים אינם מוצגים או מומרים.
+view.jtd-omitted-objects	 {count} אזורי אחסון של אובייקטים מוטמעים אינם מוצגים או מומרים.
+view.jtd-omitted-frames	 המיקומים של {count} מסגרות לא שוחזרו (הטקסט שלהן נמצא אחרי הגוף).
+file.jtd-read-only	מסמכי Ichitaro הם לקריאה בלבד
+file.edit-as-docx	המר למסמך (DOCX) וערוך
+file.edit-as-docx-done	הומר למסמך (DOCX). עיצוב לא נתמך, תמונות וחלק מקווי הטבלאות אינם נכללים. שמור בנפרד מקובץ Ichitaro המקורי.
+file.jtd-source-protected	שמירה כקובץ Ichitaro אינה נתמכת. שמור בנפרד מהקובץ המקורי.
+file.export.docx	מסמך (DOCX) (תצוגה מקדימה; חלק מהשורות לא נכללות)
+file.docx-done	הומר למסמך (DOCX). חלק מקווי הטבלאות, עיצוב לא נתמך ותמונות אינם נכללים.
+file.export.html	HTML (תצוגה מקדימה; חלק מהשורות לא נכללות)
+file.html-done	הומר ל-HTML. חלק מקווי הטבלאות, עיצוב לא נתמך ותמונות אינם נכללים.
+settings.ai	AI
+settings.associations	שיוכי קבצים
+settings.assoc.note	הקבצים מהסיומות המסומנות מופיעים תחת "פתח באמצעות ibisOffice", וסייר הקבצים מציג להם תמונות ממוזערות (סמלים גדולים) ותצוגות מקדימות שמצייר ibisOffice. ביטול סימון אחת מהן מסיר את כל זה ומחזיר את מה שתוכנה אחרת (Office) הגדירה.
+settings.assoc.default-apps	הגדר יישומי ברירת מחדל...
+settings.assoc.default-apps-note	היישום שבו קובץ נפתח כברירת מחדל נבחר בהגדרות של Windows (ibisOffice אינו יכול לשנות זאת בעצמו).
+settings.assoc.explorer	סייר הקבצים
+settings.assoc.thumbnail	הצג תמונות ממוזערות
+settings.assoc.preview	הצג בחלונית התצוגה המקדימה
+settings.assoc.formats	פורמטים וסיומות
+settings.assoc.other	תוכנה אחרת רשומה לכך
+settings.assoc.windows-only	עמוד זה מיועד ל-Windows.
+settings.assoc.docx	מסמך (פורמט Word)
+settings.assoc.odt	מסמך (OpenDocument)
+settings.assoc.rtf	טקסט עשיר
+settings.assoc.markdown	Markdown
+settings.assoc.text	טקסט
+settings.assoc.xlsx	גיליון חישוב (פורמט Excel)
+settings.assoc.ods	גיליון חישוב (OpenDocument)
+settings.assoc.csv	CSV, TSV
+settings.assoc.pptx	מצגת (פורמט PowerPoint)
+settings.assoc.odp	מצגת (OpenDocument)
+settings.assoc.pdf	PDF
+settings.assoc.xps	XPS
+settings.assoc.ofd	OFD
+settings.assoc.xdw	DocuWorks
+settings.assoc.table-note	לכל פורמט, בחר אם ibisOffice יופיע תחת "פתח באמצעות" בסייר הקבצים, ואם התמונות הממוזערות וחלונית התצוגה המקדימה יציגו מה ש-ibisOffice מצייר. השינוי נכנס לתוקף מיד. היישום שפותח קובץ בלחיצה כפולה (יישום ברירת המחדל) נבחר בהגדרות של Windows.
+settings.assoc.col-format	פורמט
+settings.assoc.col-open	פתח באמצעות
+settings.assoc.col-thumbnail	תמונה ממוזערת
+settings.assoc.col-preview	תצוגה מקדימה
+settings.assoc.all	הכול
+settings.assoc.footnote	* תמונות ממוזערות ותצוגות מקדימות של תוכנה אחרת (למשל Microsoft Office) רשומות במערכת, ולכן הן כבויות כברירת מחדל. הפעלתן מחליפה אותן בשל ibisOffice; כיבויין מחזיר את של התוכנה האחרת.
+settings.assoc.aria-open	הצג את ibisOffice תחת "פתח באמצעות" עבור {format}
+settings.assoc.aria-thumbnail	תמונה ממוזערת של {format}
+settings.assoc.aria-preview	תצוגה מקדימה של {format}
+settings.assoc.aria-all-open	הצג את ibisOffice תחת "פתח באמצעות" עבור כל הפורמטים
+settings.assoc.aria-all-thumbnail	תמונות ממוזערות של כל הפורמטים
+settings.assoc.aria-all-preview	תצוגות מקדימות של כל הפורמטים
+settings.assoc.mac-note	אפשר להגדיר את ibisOffice כיישום ברירת המחדל לפתיחת הפורמטים המפורטים כאן ב-Finder. macOS מבקש אישור. כדי להחזיר את המצב הקודם, בחר קובץ ב-Finder, לחץ על קבל מידע, ובחר שוב את היישום תחת "פתח באמצעות".
+settings.assoc.mac-old-os	ב-Mac זה (macOS 11) יישום אינו יכול לשנות את יישום ברירת המחדל. שנה זאת ב-Finder: קבל מידע, "פתח באמצעות".
+settings.assoc.mac-current	ברירת מחדל:
+settings.assoc.mac-none	ברירת מחדל: אין
+settings.assoc.mac-set-default	הגדר את ibisOffice כברירת מחדל
+settings.assoc.mac-restore	החזר
+settings.assoc.android-note	ב-Android המערכת מחליטה איזה יישום פותח פורמט. פורמטים שאת ברירת המחדל שלהם הגדיר ibisOffice מבוטלים במסך הזה ("פתח כברירת מחדל").
+settings.assoc.android-open	פתח את הגדרות "פתח כברירת מחדל"
+shell.ai.settings.connections	חיבורי AI
+shell.ai.settings.add	הוסף
+shell.ai.settings.empty	אין חיבורי AI. הוסף חיבור כדי להשתמש בעוזר ה-AI.
+shell.ai.table.name	שם
+shell.ai.table.service	שירות
+shell.ai.table.status	מצב
+shell.ai.table.delete	מחק
+shell.ai.status.connected	מחובר
+shell.ai.status.untested	לא נבדק
+shell.ai.status.failed	שגיאת חיבור
+shell.ai.status.no-variable	אין משתנה
+shell.ai.service.openai	OpenAI
+shell.ai.service.claude	Claude
+shell.ai.service.gemini	Gemini
+shell.ai.service.compat	תואם OpenAI
+shell.ai.service.env	קריאה ממשתנה סביבה
+shell.ai.apply.heading	כשה-AI משנה את הטקסט
+shell.ai.send.heading	שליחה
+shell.ai.apply.ask	הצג את השינויים ולחץ על החל
+shell.ai.apply.auto	החל בלי לשאול
+shell.ai.log.heading	יומן שליחה
+shell.ai.log.record	רשום יומן שליחה
+shell.ai.log.open	פתח את היומן
+shell.ai.log.folder-mac	הצג ב-Finder
+shell.ai.log.folder-windows	הצג בסייר הקבצים
+shell.ai.log.folder-other	פתח את התיקייה
+shell.ai.log.delete	מחק את היומן
+shell.ai.log.note	נשמר רק מתי, לאן, כמה תווים ואיזה טווח נשלחו. התוכן של המסמך והמפתח אינם נשמרים.
+shell.ai.log.delete.title	מחיקת יומן השליחה
+shell.ai.log.delete.question	למחוק את יומן השליחה?
+shell.ai.log.delete.files	קובצי יומן: {count}, {size}
+shell.ai.log.delete.warning	לא ניתן לבטל פעולה זו.
+shell.ai.delete.title	מחיקת חיבור ה-AI
+shell.ai.delete.message	למחוק את "{name}"? גם המפתח השמור עבורו יימחק.
+shell.ai.dialog.title	עריכת חיבור AI
+shell.ai.dialog.service	שירות
+shell.ai.dialog.env	משתנה
+shell.ai.dialog.name	שם
+shell.ai.dialog.url	כתובת URL
+shell.ai.dialog.key	מפתח API
+shell.ai.dialog.model	מודל
+shell.ai.dialog.model-candidates	אפשרויות מודל
+shell.ai.dialog.model-choose	בחר מהרשימה
+shell.ai.dialog.test	בדוק חיבור
+shell.ai.dialog.save	שמור
+shell.ai.dialog.key-session	לא ניתן היה לשמור את המפתח במחשב זה, ולכן הוא נשמר בזיכרון רק עד סגירת היישום.
+shell.ai.dialog.key-lost	לא ניתן לפתוח את המפתח השמור (קובץ החותם חסר או שונה). הקלידו את המפתח שוב.
+shell.ai.dialog.key-unset	המפתח לא הוגדר. הקלידו את המפתח.
+shell.ai.dialog.key-optional	המפתח יכול להיות ריק.
+shell.ai.dialog.key-env-set	{name} מוגדר (ערכו אינו מוצג)
+shell.ai.dialog.key-env-unset	{name} אינו מוגדר
+shell.ai.url-note	במחשב זה ניתן להשתמש רק ב-https:// או ב-http://localhost.
+shell.ai.url-note.private	זוהי כתובת ברשת פרטית. בדוק לאן היא שולחת.
+shell.ai.url-error.empty	הזן כתובת URL.
+shell.ai.url-error.scheme	כתובת ה-URL חייבת להתחיל ב-https://.
+shell.ai.url-error.no-host	בכתובת ה-URL אין יעד.
+shell.ai.url-error.credentials	לא ניתן להשתמש בכתובת URL שמכילה שם משתמש או סיסמה.
+shell.ai.url-error.plain-http	ניתן להשתמש ב-http:// רק ליעד במחשב זה (localhost).
+shell.ai.url-error.malformed	כתובת ה-URL אינה תקינה.
+shell.ai.test.title	בדיקת חיבור
+shell.ai.test.running	בודק את החיבור...
+shell.ai.test.ok	מחובר ({model}, {millis} מ״ש)
+shell.ai.test.ok-no-model	מחובר ({millis} מ״ש)
+shell.ai.test.ok-models	מחובר ({count} מודלים, {millis} מ״ש)
+shell.ai.test.ok-unlisted	מחובר ({model}, {millis} מ״ש). המודל אינו ברשימה של השירות.
+shell.ai.save.question	יש שגיאת חיבור. לשמור בכל זאת?
+shell.ai.error.detail	פרטים: {detail}
+shell.ai.error.key	לא ניתן להתחבר. נראה שמפתח ה-API שגוי.
+shell.ai.error.key-lost	לא ניתן לפתוח את המפתח השמור. הקלידו את המפתח שוב בהגדרות החיבור.
+shell.ai.error.key-unset	המפתח לא הוגדר. הקלידו את המפתח בהגדרות החיבור.
+shell.ai.error.unreachable	לא ניתן להתחבר. היעד אינו נגיש.
+shell.ai.error.timeout	לא ניתן להתחבר. לא התקבלה תשובה.
+shell.ai.error.tls	לא ניתן להתחבר. לא ניתן ליצור חיבור מאובטח.
+shell.ai.error.network	לא ניתן להתחבר.
+shell.ai.error.not-found	לא ניתן להתחבר. היעד או שם המודל לא נמצאו.
+shell.ai.error.model-not-found	לא ניתן להתחבר. המודל לא נמצא. בחרו מודל מהרשימה של השירות.
+shell.ai.error.model-not-found-detail	{model}: בשירות יש {models}
+shell.ai.error.model-unusable	לא ניתן להשתמש במודל הזה. בחרו מודל אחר.
+shell.ai.error.rate-limit	לא ניתן להתחבר. יש יותר מדי בקשות. נסה שוב מאוחר יותר.
+shell.ai.error.busy	לא ניתן להתחבר. השירות עמוס. המתינו מעט או בחרו מודל אחר.
+shell.ai.error.server	לא ניתן להתחבר. השירות מדווח על שגיאה.
+shell.ai.error.redirect	לא ניתן להתחבר. הפניה למקום אחר אינה מתקבלת.
+shell.ai.error.other	לא ניתן להתחבר.
+shell.ai.error.address	לא ניתן להתחבר. לא ניתן להשתמש בכתובת.
+shell.ai.error.no-variable	לא ניתן להתחבר. משתנה הסביבה אינו מוגדר.
+shell.ai.error.code	 ({code})
+xlsx.refresh-sbom-review	רענן סקירת פגיעויות…
+xlsx.refresh-sbom-review-failed	לא ניתן לרענן את סקירת הפגיעויות: {error}
+xlsx.show-sbom-actions	הצג ממצאים הדורשים פעולה…
+xlsx.show-sbom-actions-failed	לא ניתן לפתוח את תור פעולות הפגיעויות: {error}
+sidebar.ai-assistant	עוזר AI
+shell.ai.title-button	עוזר AI
+shell.ai.panel.empty-title	כדי להשתמש בעוזר ה-AI
+shell.ai.panel.empty-note	הוסף חיבור AI.
+shell.ai.panel.connect	הגדרות חיבור
+shell.ai.panel.connection-settings	הגדרות חיבור
+shell.ai.panel.empty-chat	הקלד הודעה.
+shell.ai.panel.placeholder	הקלד מה תרצה שה-AI יעשה
+shell.ai.panel.send-key	{keys} לשליחה
+shell.ai.panel.newline-key	{keys} לשורה חדשה
+shell.ai.panel.model-loading	קורא את המודלים…
+shell.ai.panel.model-other	הקלידו שם מודל אחר…
+shell.ai.panel.model-placeholder	שם המודל ואז Enter
+shell.ai.panel.model-list-failed	לא ניתן לקרוא את רשימת המודלים של השירות: אלה המודלים הנפוצים, או הקלידו שם אחר.
+shell.ai.panel.send	שלח
+shell.ai.dialog.key-show	הצג את המפתח
+shell.ai.dialog.key-hide	הסתר את המפתח
+shell.ai.panel.waiting	...
+shell.ai.panel.retry	נסה שוב
+shell.ai.panel.stop	עצור
+shell.ai.error.too-long	לא ניתן לשלוח. יש יותר מדי לשליחה. צמצם את הטווח.
+shell.ai.error.too-long-detail	{characters} תווים (המגבלה היא {limit})
+shell.ai.error.service	שירות ה-AI החזיר שגיאה.
+shell.ai.note.applied	הוחל: {tool}
+shell.ai.note.read	נקרא: {what}
+shell.ai.note.working	קורא את המסמך...
+shell.ai.proposal.title	שינויים מוצעים ({count})
+shell.ai.proposal.apply	החל
+shell.ai.proposal.reject	מחק
+shell.ai.proposal.undo-note	אחרי ההחלה, בטל מחזיר אותם.
+shell.ai.error.tool-limit	נעצר: ה-AI הגיע למגבלת הסבבים של הכלים.
+shell.ai.error.tool-limit-detail	עד {rounds} סבבים
+shell.ai.proposal.now	עכשיו: {value}
+shell.ai.web-unavailable	עוזר ה-AI אינו זמין בגרסת הדפדפן.
+shell.ai.service.bedrock	Amazon Bedrock
+shell.ai.dialog.region	אזור
+shell.ai.dialog.aws-note	אישורי AWS נקראים בעת השימוש בחיבור, מסביבת העבודה (AWS_ACCESS_KEY_ID וכדומה), מהפרופיל (AWS_PROFILE) או מההתחברות aws sso login. הם אינם נשמרים.
+shell.ai.error.aws-credentials	לא ניתן להתחבר. לא נמצאו אישורי AWS.
+shell.ai.error.aws-sso-login	לא ניתן להתחבר. התחבר ל-AWS (aws sso login).
+shell.ai.error.no-model	לא ניתן להתחבר. הזן מודל.
+settings.xml-views	הגדרות תצוגת XML
+settings.xml-views.note	הוסף קובצי .view.json לתיקייה זו, ואז פתח מחדש את ה-XML כדי להחיל הגדרה תואמת.
+settings.xml-views.open	פתח את תיקיית הגדרות התצוגה
+settings.xml-views.unavailable	תיקיית נתוני היישום אינה זמינה.
+settings.xml-views.failure	לא ניתן לפתוח את תיקיית הגדרות התצוגה ({error})
+xml-preview.definition-conflict	הגדרות תצוגת XML משותפות מתנגשות ({files}). הסר את ההגדרות המיותרות מהתיקייה המשותפת, ואז פתח מחדש את ה-XML.
+xml-preview.title	תצוגה מקדימה של XML
+xml-preview.read-only	תצוגה מקדימה לקריאה בלבד
+xml-preview.close	סגור
+shell.ai.panel.no-variable	{label} (אין משתנה)
+shell.ai.dialog.format	פורמט API
+shell.ai.dialog.effort	מאמץ חשיבה
+shell.ai.format.auto	אוטומטי
+shell.ai.format.chat	Chat Completions
+shell.ai.format.responses	Responses
+shell.ai.effort.none	לא צוין
+settings.assoc.linux-note	הופך את הקבצים מהפורמטים שסימנת לקבצים הנפתחים עם ibisOffice. נכתבים ibisoffice.desktop ב-~/.local/share/applications והשיוכים שנוספו ב-~/.config/mimeapps.list (היישום ברירת המחדל אינו משתנה; ביטול סימון מוציא את ibisOffice מהסוג הזה; הגדרות של תוכנות אחרות אינן נגעות).
+settings.assoc.file-manager	מנהל הקבצים
+settings.assoc.thumbnail-linux	הצג תמונות ממוזערות של ibisOffice במנהל הקבצים
+settings.assoc.thumbnail-linux-note	נכתב ibisoffice.thumbnailer ב-~/.local/share/thumbnailers (נקרא על ידי Files, Nautilus, Nemo, Thunar ועוד). תמונה ממוזערת היא תמונה של העמוד הראשון.
+settings.assoc.linux-failure	לא ניתן לכתוב את השיוכים ({error})
+settings.assoc.footnote-linux	* כלי יצירת תמונות ממוזערות של תוכנה אחרת (למשל LibreOffice) כבר מצייר פורמט זה, ולכן התמונה הממוזערת שלו כבויה כברירת מחדל. הפעלתו מציבה את כלי ibisOffice ב-~/.local/share/thumbnailers, שנקרא קודם; כיבויו מחזיר את של התוכנה האחרת.
+settings.region	הגדרות אזוריות (קריאת מספרים ותאריכים)
+settings.region.system	השתמש בהגדרת המערכת
+settings.region.note	מפרידי העשרוניים והאלפים וסדר התאריך, לטקסט שנקרא כמספר או כתאריך (טקסט שהוקלד, CSV, VALUE, DATEVALUE וכדומה). כמו ב-Excel, כברירת מחדל נעשה שימוש בהגדרות האזוריות של המחשב.
+settings.touch-mode	הפעלה במגע
+settings.touch-mode.auto	אוטומטי (כעת: {now})
+settings.touch-mode.touch	מגע
+settings.touch-mode.mouse	עכבר
+settings.touch-mode.now-touch	מגע
+settings.touch-mode.now-mouse	עכבר
+settings.touch-mode.note	האם הלחצנים והסרגלים מותאמים לאצבעות או לעכבר. אוטומטי עוקב אחר המכשיר (טלפון או טאבלט, מצביע הראשי של הדפדפן, מצב טאבלט של Windows) ואחר מה שנעשה בו שימוש לאחרונה: אצבע מעבירה למגע לאחר ההרמה, ועכבר מחזיר. מגע או עכבר קובעים זאת באופן קבוע.
+shell.ai.error.host-disabled	לא ניתן להתחבר. מנהל המערכת לא אישר שימוש ב-AI.
+shell.ai.error.host-unauthorized	לא ניתן להתחבר. אין לך הרשאה להשתמש ב-AI.
+shell.ai.host-managed	מנהל המערכת קובע אם ניתן להשתמש בעוזר ה-AI.
+shell.ai.panel.host-label	AI
+jtd.error.no-body	לא נמצא טקסט גוף של Ichitaro (ייתכן שיש במסמך רק תמונות, או שהוא בצורה שאינה נתמכת).
+jtd.error.not-container	זה אינו קובץ Ichitaro.
+pdf.page-error	לא ניתן להציג את העמוד הזה.
+pdf.error.page-panic	אירעה בעיה בלתי צפויה בעת קריאת העמוד.
+image.out-of-memory	אין מספיק זיכרון
+file.save-extension-not-written	שמירה בתבנית .{ext} אינה נתמכת. שמרו בתבנית אחרת (לדוגמה .docx).
+shell.save-loss.title	אישור שמירה
+shell.save-loss.message	קובץ .{ext} אינו שומר: {list}. לשמור כ-.{ext} בכל זאת?
+shell.save-loss.continue	המשך
+pdf.copy-not-allowed	קובץ PDF זה אינו מאפשר העתקה (פתחו אותו עם סיסמת הבעלים כדי להעתיק).
+pdf.print-not-allowed	קובץ PDF זה אינו מאפשר הדפסה (פתחו אותו עם סיסמת הבעלים כדי להדפיס).
+_shell.odf-protected-unsupported	קובצי OpenDocument המוגנים בסיסמה אינם נתמכים.
+_shell.hwp-protected-unsupported	קובצי HWP 5.0 מוצפנים, להפצה בלבד או מוגנים ב-DRM אינם נתמכים.
+_shell.ppt-protected	מצגת PowerPoint 97-2003 (‎.ppt) זו מוגנת בסיסמה.
+_shell.xls-protected	חוברת Excel 97-2003 (‎.xls) זו מוגנת בסיסמה.
+_shell.encryption-unsupported	הצפנת הקובץ ({what}) אינה נתמכת.
+_shell.encryption-damaged	לא ניתן לקרוא את הקובץ המוצפן ({what}).
+settings.momentum	Coasting and bounce (for tuning)
+settings.momentum.note	The numbers of the movement after a flick and of the bounce at an end (a temporary setting for tuning; it is removed when the tuning is done). They take effect at once.
+settings.momentum.rubber-band	Rubber band coefficient (pull past an end)
+settings.momentum.deceleration	Deceleration (left per millisecond; smaller stops sooner)
+settings.momentum.fling-speed	Fastest fling (px/s)
+settings.momentum.cap-time	Time to slow to the fastest (s)
+settings.momentum.boost-ratio	Share of the fastest that arms the boost
+settings.momentum.boost-factor	Factor of the fastest for a boosted fling
+settings.momentum.spring-period	Period of the spring back (s)
+settings.momentum.reset	Reset to the defaults
+settings.momentum.release-limit	Limit of the speed at release (times the fastest)
+_shell.left-to-right-text-direction	כיוון טקסט משמאל לימין
+_shell.right-to-left-text-direction	כיוון טקסט מימין לשמאל
+toolbar.customize.set.reading-order	סדר קריאה (משמאל לימין, מימין לשמאל)
+shell.ai.verb.set	שונה: {object}
+shell.ai.verb.insert	הוכנס: {object}
+shell.ai.verb.delete	נמחק: {object}
+shell.ai.verb.add	נוסף: {object}
+shell.ai.verb.copy	הועתק: {object}
+shell.ai.verb.move	הועבר: {object}
+shell.ai.verb.replace	הוחלף: {object}
+shell.ai.verb.show	הוצג: {object}
+shell.ai.verb.hide	הוסתר: {object}
+shell.ai.verb.merge	מוזג: {object}
+shell.ai.verb.apply	הוחל: {object}
+shell.ai.object.sheet	גיליון
+shell.ai.object.cells	תאים
+shell.ai.object.text	טקסט
+shell.ai.object.comment	הערה
+shell.ai.object.chart	תרשים
+shell.ai.object.table	טבלה
+shell.ai.object.slide	שקופית
+shell.ai.object.shape	צורה
+shell.ai.object.rows	שורות
+shell.ai.object.columns	עמודות
+shell.ai.object.table_cell	תא בטבלה
+shell.ai.object.document_properties	מאפייני המסמך
+shell.ai.object.picture	תמונה
+shell.ai.object.format	עיצוב
+shell.ai.object.page_setup	הגדרות עמוד
+shell.ai.object.name	שם
+shell.ai.object.hyperlink	קישור
+shell.ai.object.conditional_format	עיצוב מותנה
+shell.ai.object.animation	הנפשה
+shell.ai.object.header_footer	כותרת עליונה או תחתונה
+shell.ai.object.text_box	תיבת טקסט
+shell.ai.object.watermark	סימן מים
+shell.ai.object.validation	אימות נתונים
+shell.ai.object.transition	מעבר
+shell.ai.object.notes	הערות
+shell.ai.object.line	קו
+shell.ai.object.fill	מילוי
+shell.ai.object.sql_query	שאילתת SQL
+shell.ai.did.other	המסמך שונה
+shell.ai.panel.to-bottom	עבור להודעה האחרונה
+shell.ai.doing.set	משנה: {object}
+shell.ai.doing.insert	מכניס: {object}
+shell.ai.doing.delete	מוחק: {object}
+shell.ai.doing.add	מוסיף: {object}
+shell.ai.doing.copy	מעתיק: {object}
+shell.ai.doing.move	מעביר: {object}
+shell.ai.doing.replace	מחליף: {object}
+shell.ai.doing.show	מציג: {object}
+shell.ai.doing.hide	מסתיר: {object}
+shell.ai.doing.merge	ממזג: {object}
+shell.ai.doing.apply	מחיל: {object}
+shell.ai.doing.read	קורא: {object}
+shell.ai.doing.other	מעבד את המסמך
+shell.ai.progress.n	מעבד {n}…

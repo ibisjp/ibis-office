@@ -30,6 +30,13 @@ extern "C" {
 
 #[wasm_bindgen]
 extern "C" {
+    /// Defined by `www/main.ts`: the file picker for several files (`accept` is the list of extensions); an array of `{ name, bytes }`, empty when cancelled.
+    #[wasm_bindgen(catch, js_name = ibisOfficePickFiles)]
+    fn pick_files_js(accept: &str) -> Result<js_sys::Promise, JsValue>;
+}
+
+#[wasm_bindgen]
+extern "C" {
     /// Defined by `www/main.ts`: the file picker for an ICC profile (`.icc`, `.icm`); `{ name, bytes }` or `null`.
     #[wasm_bindgen(catch, js_name = ibisOfficePickIcc)]
     fn pick_icc_js() -> Result<js_sys::Promise, JsValue>;
@@ -74,6 +81,22 @@ pub(crate) fn icc_forget() {
 /// The kept CMYK profile (name and contents), if there is one.
 pub(crate) async fn icc_load() -> Result<Option<(String, Vec<u8>)>, String> {
     named_bytes(icc_load_js()).await
+}
+
+/// Let the user choose several files at once (those with an extension of `accept`, such as `.csv,.tsv`); their names and contents, none if cancelled.
+pub async fn pick_files(accept: &str) -> Result<Vec<(String, Vec<u8>)>, String> {
+    let describe = |err: JsValue| err.as_string().unwrap_or_else(|| format!("{err:?}"));
+    let promise = pick_files_js(accept).map_err(describe)?;
+    let value = wasm_bindgen_futures::JsFuture::from(promise).await.map_err(describe)?;
+    let list = js_sys::Array::from(&value);
+    let mut files = Vec::new();
+    for item in list.iter() {
+        let field = |name: &str| js_sys::Reflect::get(&item, &JsValue::from_str(name)).map_err(describe);
+        let name = field("name")?.as_string().unwrap_or_default();
+        let bytes = js_sys::Uint8Array::new(&field("bytes")?).to_vec();
+        files.push((name, bytes));
+    }
+    Ok(files)
 }
 
 /// Let the user choose a file; its name and contents, or `None` if cancelled.
@@ -354,6 +377,7 @@ pub fn new_query(kind: ibis_formats::Kind) -> &'static str {
         ibis_formats::Kind::Workbook => "?new=xlsx",
         ibis_formats::Kind::Document => "?new=docx",
         ibis_formats::Kind::Pdf => "?new=pdf",
+        ibis_formats::Kind::Diagram => "?new=vsdx",
     }
 }
 

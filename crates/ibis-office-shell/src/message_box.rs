@@ -21,7 +21,7 @@ use crate::dialog::confirmation_surface;
 pub(crate) const MESSAGE_BOX_WIDTH: f32 = 580.;
 
 /// The keyboard of the open message box (one for every message box: save confirmation, file changed, ask, alert, ...).
-/// The box registers its buttons while it renders; `SlideEditor`'s keystroke interceptor reads them:
+/// The box registers its buttons while it renders; `BaseEditor`'s keystroke interceptor reads them:
 /// Tab and Shift+Tab move the blue ring, Enter and Space press the ringed button, Esc presses the cancel (the last
 /// normal button; with none, the primary one).
 #[derive(Default)]
@@ -101,6 +101,9 @@ impl MessageBoxKeys {
     }
 }
 
+/// The message of a box is taller than this: it scrolls (a long answer of a service is read to its end, not cut).
+const MESSAGE_MAX_HEIGHT: f32 = 320.;
+
 /// A message box over the whole window: input behind it is blocked (`confirmation_surface`).
 /// `backdrop` (default OFF; ON only for a very important question) dims the window behind it.
 pub(crate) fn message_box(id: &'static str, title: SharedString, message: SharedString, actions: ActionBar, keys: &MessageBoxKeys, backdrop: bool, cx: &App) -> Stateful<Div> {
@@ -116,6 +119,11 @@ pub(crate) struct MessageBoxPlace {
 
 /// `message_box`, put at `place` (centred when `None` or without an origin).
 pub(crate) fn message_box_at(id: &'static str, title: SharedString, message: SharedString, actions: ActionBar, keys: &MessageBoxKeys, backdrop: bool, place: Option<MessageBoxPlace>, cx: &App) -> Stateful<Div> {
+    message_box_body(id, title, message, None, actions, keys, backdrop, place, cx)
+}
+
+/// `message_box_at` with a `body` (a field to fill in) under the message.
+pub(crate) fn message_box_body(id: &'static str, title: SharedString, message: SharedString, body: Option<AnyElement>, actions: ActionBar, keys: &MessageBoxKeys, backdrop: bool, place: Option<MessageBoxPlace>, cx: &App) -> Stateful<Div> {
     let theme = cx.theme();
     let actions = keys.register(id, actions);
     let (origin, measured) = match place { Some(p) => (p.origin, Some(p.measured)), None => (None, None) };
@@ -138,13 +146,14 @@ pub(crate) fn message_box_at(id: &'static str, title: SharedString, message: Sha
                     .p_6()
                     .gap_3()
                     .child(div().text_base().font_weight(FontWeight::SEMIBOLD).text_color(theme.foreground).child(title))
-                    .child(div().text_sm().text_color(theme.muted_foreground).child(message)),
+                    .child(div().id((id, 2usize)).max_h(px(MESSAGE_MAX_HEIGHT)).overflow_y_scroll().text_sm().text_color(theme.muted_foreground).child(message))
+                    .children(body),
             )
             .child(action_bar_host(actions.access_scope(crate::access_key::Scope::MessageBox))),
     )
 }
 
-impl crate::editor::SlideEditor {
+impl crate::editor::BaseEditor {
     /// A message box a format draws over its own full-window view (the slide show: it is not a window dialog layer): the shared
     /// box and action bar, with this editor's keyboard state. The format sends the keys to `message_box_keystroke`.
     pub fn render_message_box(&self, id: &'static str, title: SharedString, message: SharedString, actions: ActionBar, backdrop: bool, cx: &App) -> Stateful<Div> {

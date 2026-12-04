@@ -231,6 +231,9 @@ fn list_shapes(service: &mut Service, args: &Value) -> Result<Value, ToolError> 
                     "text": s.text_body().map(|b| b.text()),
                     "fill": shape_fill(&s.kind),
                     "line": shape_line(&s.kind),
+                    // 0 opaque to 1 clear, as docx_set_shape_properties takes them (`ibis_doc_model::transparency`); absent where the shape has no fill or no outline.
+                    "fill_transparency": ibis_doc_model::transparency::shape_percent(&s.kind, ibis_doc_model::transparency::Target::Fill).map(|p| f64::from(p) / 100.0),
+                    "line_transparency": ibis_doc_model::transparency::shape_percent(&s.kind, ibis_doc_model::transparency::Target::Line).map(|p| f64::from(p) / 100.0),
                 }));
             }
         }
@@ -301,6 +304,7 @@ pub(crate) fn paragraph_details(flow: &FlowDocument, p: &FlowParagraph) -> Value
             "line_spacing": line,
             "keep_with_next": p.keep_with_next,
             "keep_together": p.keep_lines,
+            "right_to_left": p.bidi,
             "page_break_before": p.page_break_before,
             "widow_control": p.widow_control,
         },

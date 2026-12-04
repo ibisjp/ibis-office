@@ -11,11 +11,11 @@ use ibis_doc_model::{CharacterFormat, ListKind, ParagraphFormat, ShapeKind, Text
 use crate::shell::shape_state::ContextPopup;
 use crate::editing::{Align, Order};
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::ink::stroke_points;
 use crate::ext::*;
 
-fn target_text_body(editor: &SlideEditor) -> Option<&ibis_doc_model::TextBody> {
+fn target_text_body(editor: &BaseEditor) -> Option<&ibis_doc_model::TextBody> {
     editor.edited_body().or_else(|| {
         editor.selected_shapes().into_iter().find_map(|s| match &s.kind {
             ShapeKind::Table(t) => t.rows.first().and_then(|r| r.cells.first()).map(|c| &c.text),
@@ -24,7 +24,7 @@ fn target_text_body(editor: &SlideEditor) -> Option<&ibis_doc_model::TextBody> {
     })
 }
 
-fn text_direction_submenu(editor: &SlideEditor) -> MenuEntry {
+fn text_direction_submenu(editor: &BaseEditor) -> MenuEntry {
     let body = target_text_body(editor);
     let on = body.is_some();
     Submenu::tr("pptx.text-direction", "text_rotation_none", vec![
@@ -55,7 +55,7 @@ fn text_direction_submenu(editor: &SlideEditor) -> MenuEntry {
     ]).into()
 }
 
-fn text_vertical_alignment_submenu(editor: &SlideEditor) -> MenuEntry {
+fn text_vertical_alignment_submenu(editor: &BaseEditor) -> MenuEntry {
     let body = target_text_body(editor);
     let on = body.is_some();
     let anchor = body.as_ref().map(|b| b.anchor);
@@ -81,7 +81,7 @@ fn text_vertical_alignment_submenu(editor: &SlideEditor) -> MenuEntry {
     ]).into()
 }
 
-fn text_autofit_submenu(editor: &SlideEditor) -> MenuEntry {
+fn text_autofit_submenu(editor: &BaseEditor) -> MenuEntry {
     let body = target_text_body(editor);
     let on = body.is_some();
     let autofit = body.as_ref().map(|b| b.autofit);
@@ -114,7 +114,7 @@ fn text_autofit_submenu(editor: &SlideEditor) -> MenuEntry {
     ]).into()
 }
 
-fn text_columns_submenu(editor: &SlideEditor) -> MenuEntry {
+fn text_columns_submenu(editor: &BaseEditor) -> MenuEntry {
     let body = target_text_body(editor);
     let on = body.is_some();
     let current_cols = body.as_ref().map(|b| b.columns).unwrap_or(1);
@@ -139,7 +139,7 @@ fn text_columns_submenu(editor: &SlideEditor) -> MenuEntry {
     ]).into()
 }
 
-fn text_indent_submenu(editor: &SlideEditor) -> MenuEntry {
+fn text_indent_submenu(editor: &BaseEditor) -> MenuEntry {
     let body = target_text_body(editor);
     let on = body.is_some();
     let first_p = body.and_then(|b| b.paragraphs.first());
@@ -152,7 +152,7 @@ fn text_indent_submenu(editor: &SlideEditor) -> MenuEntry {
     ]).into()
 }
 
-fn text_tabs_submenu(editor: &SlideEditor) -> MenuEntry {
+fn text_tabs_submenu(editor: &BaseEditor) -> MenuEntry {
     let body = target_text_body(editor);
     let on = body.is_some();
     let has_tabs = body.and_then(|b| b.paragraphs.first()).is_some_and(|p| !p.tabs.is_empty());
@@ -165,15 +165,15 @@ fn text_tabs_submenu(editor: &SlideEditor) -> MenuEntry {
     ]).into()
 }
 
-fn text_wordart_styles_submenu(editor: &SlideEditor) -> MenuEntry {
+fn text_wordart_styles_submenu(editor: &BaseEditor) -> MenuEntry {
     Submenu::tr("pptx.text.wordart-styles", "title", crate::chrome::wordart_style_items(editor)).into()
 }
 
-fn text_warp_submenu(editor: &SlideEditor) -> MenuEntry {
+fn text_warp_submenu(editor: &BaseEditor) -> MenuEntry {
     Submenu::tr("pptx.text.warp", "transform", crate::chrome::text_warp_items(editor)).into()
 }
 
-fn text_outline_submenu(_editor: &SlideEditor) -> MenuEntry {
+fn text_outline_submenu(_editor: &BaseEditor) -> MenuEntry {
     Submenu::tr("pptx.text-outline", "format_color_text", vec![
         MenuItem::tr("pptx.text-outline.none").on(|e, w, cx| e.set_text_outline_color(w, cx, None)).into(),
         MenuItem::tr("pptx.text-outline.black").on(|e, w, cx| e.set_text_outline_color(w, cx, Some(ibis_doc_model::Rgb(0x000000)))).into(),
@@ -194,7 +194,7 @@ fn text_outline_submenu(_editor: &SlideEditor) -> MenuEntry {
     ]).into()
 }
 
-fn text_case_submenu(_editor: &SlideEditor) -> MenuEntry {
+fn text_case_submenu(_editor: &BaseEditor) -> MenuEntry {
     Submenu::tr("pptx.text.case", "format_size", vec![
         MenuItem::tr("pptx.case.sentence").on(|e, w, cx| e.change_case(crate::editing::TextCase::Sentence, w, cx)).into(),
         MenuItem::tr("pptx.case.lower").on(|e, w, cx| e.change_case(crate::editing::TextCase::Lower, w, cx)).into(),
@@ -204,11 +204,11 @@ fn text_case_submenu(_editor: &SlideEditor) -> MenuEntry {
     ]).into()
 }
 
-fn text_proofing_language_submenu(editor: &SlideEditor) -> MenuEntry {
+fn text_proofing_language_submenu(editor: &BaseEditor) -> MenuEntry {
     Submenu::tr("pptx.proofing-language", "language", crate::chrome::proofing_language_menu_items(editor)).into()
 }
 
-fn text_font_submenu(editor: &SlideEditor) -> MenuEntry {
+fn text_font_submenu(editor: &BaseEditor) -> MenuEntry {
     let style = editor.selected_text_style();
     let first_run = target_text_body(editor)
         .and_then(|b| b.paragraphs.iter().flat_map(|p| p.runs.first()).next().map(|r| r.style.clone()));
@@ -255,7 +255,7 @@ fn text_font_submenu(editor: &SlideEditor) -> MenuEntry {
     ]).into()
 }
 
-fn text_horizontal_align_submenu(editor: &SlideEditor) -> MenuEntry {
+fn text_horizontal_align_submenu(editor: &BaseEditor) -> MenuEntry {
     let align = editor.selected_text_style().map(|s| s.align);
     Submenu::tr("_shell.arrange", "format_align_left", vec![
         MenuItem::tr("align.left").icon("format_align_left").checked(align == Some(TextAlign::Left)).on(|this, window, cx| {
@@ -276,7 +276,7 @@ fn text_horizontal_align_submenu(editor: &SlideEditor) -> MenuEntry {
     ]).into()
 }
 
-fn text_line_spacing_submenu(editor: &SlideEditor) -> MenuEntry {
+fn text_line_spacing_submenu(editor: &BaseEditor) -> MenuEntry {
     let current_ls = target_text_body(editor)
         .and_then(|b| b.paragraphs.first())
         .and_then(|p| p.line_spacing);
@@ -302,7 +302,7 @@ fn text_line_spacing_submenu(editor: &SlideEditor) -> MenuEntry {
     ]).into()
 }
 
-fn text_bullets_submenu(editor: &SlideEditor) -> MenuEntry {
+fn text_bullets_submenu(editor: &BaseEditor) -> MenuEntry {
     let list = editor.selected_list();
     let bullet_on = matches!(list, Some(ListKind::Bullet | ListKind::Symbol(_)));
     let number_on = matches!(list, Some(ListKind::Numbered | ListKind::Scheme(_)));
@@ -326,7 +326,7 @@ fn text_bullets_submenu(editor: &SlideEditor) -> MenuEntry {
 }
 
 #[ibis_office_macros::editor_ext(ShapeMenu)]
-impl SlideEditor {
+impl BaseEditor {
     /// The SmartArt commands of a selected diagram's menu on a slide: the text pane, then what every format has (the shapes,
     /// the layout and the colours, `shell/smartart.rs`).
     pub fn smartart_shape_menu_entries(&self) -> Vec<MenuEntry> {
@@ -402,7 +402,7 @@ impl SlideEditor {
                 Submenu::tr("_shell.border-color", "border_color", crate::chrome::shape_stroke_color_items(self, false)).into(),
                 Submenu::tr("pptx.chrome.border-weight", "line_weight", crate::chrome::shape_stroke_width_items(self)).into(),
                 Submenu::tr("pptx.chrome.border-style", "line_style", crate::chrome::shape_stroke_style_items(self)).into(),
-                Submenu::tr("table.borders", "border_all", crate::chrome::table_borders_menu_items(true)).into(),
+                Submenu::tr("table.borders", "border_all", crate::chrome::table_borders_menu_items(true, ibis_formats::document_theme_colors(&self.presentation().theme_colors))).into(),
                 Submenu::tr("pptx.table-style", "grid_view", crate::chrome::table_style_items(self, true)).into(),
                 Submenu::tr("pptx.table-style-options", "table", crate::chrome::table_style_option_items(self, true)).into(),
             ]);
@@ -420,7 +420,7 @@ impl SlideEditor {
             entries.extend([
                 MenuEntry::Separator,
                 MenuItem::tr("pptx.format-copy").icon("format_paint").shortcut("⌥⌘C").on(|e, w, cx| e.copy_character_format(w, cx)).into(),
-                MenuItem::tr("pptx.format-paste").icon("content_paste").shortcut("⌥⌘V").disabled(self.pptx().is_none() || self.shape_edit.character_format_copy.is_none()).on(|e, w, cx| e.paste_character_format(w, cx)).into(),
+                MenuItem::tr("pptx.format-paste").icon("content_paste").shortcut("⌥⌘V").disabled(self.pptx().is_none() || (self.shape_edit.character_format_copy.is_none() && self.shape_edit.shape_format_copy.is_none())).on(|e, w, cx| e.paste_character_format(w, cx)).into(),
                 MenuItem::tr("pptx.paragraph-copy").icon("format_paint").on(|e, _, cx| e.copy_paragraph_format(cx)).into(),
                 MenuItem::tr("pptx.paragraph-paste").icon("content_paste").disabled(self.pptx().is_none() || self.shape_edit.paragraph_format_copy.is_none()).on(|e, w, cx| e.paste_paragraph_format(w, cx)).into(),
                 MenuItem::tr("_shell.clear-formatting").icon("format_clear").shortcut("⌘\\").on(|this, window, cx| this.clear_formats(window, cx)).into(),
@@ -780,7 +780,7 @@ impl SlideEditor {
                 entries.push(MenuItem::tr("pptx.picture.convert-to-shape").icon("category").on(|e, _, cx| { e.convert_selected_svg_to_shape(cx); }).into());
             }
         }
-        if self.selected_shapes().iter().any(|s| SlideEditor::clip_of(s).is_some()) {
+        if self.selected_shapes().iter().any(|s| BaseEditor::clip_of(s).is_some()) {
             entries.push(Submenu::tr("pptx.clip.playback", "play_circle", crate::chrome::clip_playback_items(self)).into());
             entries.push(Submenu::tr("pptx.video.styles", "style", crate::chrome::video_style_items(self, true)).into());
             entries.push(Submenu::tr("pptx.media.compress", "video_settings", vec![
@@ -821,7 +821,7 @@ impl SlideEditor {
                 text_case_submenu(self),
                 text_proofing_language_submenu(self),
                 MenuItem::tr("pptx.format-copy").icon("format_paint").shortcut("⌥⌘C").on(|e, w, cx| e.copy_character_format(w, cx)).into(),
-                MenuItem::tr("pptx.format-paste").icon("content_paste").shortcut("⌥⌘V").disabled(self.pptx().is_none() || self.shape_edit.character_format_copy.is_none()).on(|e, w, cx| e.paste_character_format(w, cx)).into(),
+                MenuItem::tr("pptx.format-paste").icon("content_paste").shortcut("⌥⌘V").disabled(self.pptx().is_none() || (self.shape_edit.character_format_copy.is_none() && self.shape_edit.shape_format_copy.is_none())).on(|e, w, cx| e.paste_character_format(w, cx)).into(),
                 MenuItem::tr("pptx.paragraph-copy").icon("format_paint").on(|e, _, cx| e.copy_paragraph_format(cx)).into(),
                 MenuItem::tr("pptx.paragraph-paste").icon("content_paste").disabled(self.pptx().is_none() || self.shape_edit.paragraph_format_copy.is_none()).on(|e, w, cx| e.paste_paragraph_format(w, cx)).into(),
                 MenuItem::tr("_shell.clear-formatting").icon("format_clear").shortcut("⌘\\").on(|this, window, cx| this.clear_formats(window, cx)).into(),
@@ -913,6 +913,16 @@ impl SlideEditor {
         let slop = crate::interaction::LINE_SLOP_PX as f64 / layout.scale as f64;
         let hit = band.or_else(|| crate::interaction::hit_test(self.slide(), p, slop));
         let in_edited_text = band.is_none() && hit.is_some_and(|id| self.text_editing().is_some_and(|e| e.shape == id));
+        // K0116: a long press on a touch screen on the edited text with no range selects the word under the finger (its handles come with it), and the menu opens as it does.
+        if in_edited_text && self.is_touch_device() && self.text_editing().is_some_and(|e| e.range().is_empty()) {
+            if let Some(i) = self.text_index_at(event.position) {
+                let (a, b) = self.text_unit_around(i, false);
+                if a != b {
+                    self.shape_move_caret(a, false, cx);
+                    self.shape_move_caret(b, true, cx);
+                }
+            }
+        }
         if !in_edited_text {
             self.end_text_edit(window, cx);
             if let Some(id) = hit {

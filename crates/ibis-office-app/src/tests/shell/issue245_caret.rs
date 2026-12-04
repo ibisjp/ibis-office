@@ -49,7 +49,7 @@ fn pptx() {
     assert!(s.with(|e, _| e.text_editing().is_some()));
     assert!(is(s.with(|e, _| e.text_caret_color()), 0x000000), "a white slide in dark mode: a black caret");
     let (slide, shape) = s.with(|e, _| (e.slide().clone(), e.text_editing().unwrap().shape));
-    let color = |s: &mut Scenario, slide: &ibis_doc_model::Slide| s.with(|e, _| crate::shell::editor::SlideEditor::caret_color_in(slide, Some(shape), &e.resources));
+    let color = |s: &mut Scenario, slide: &ibis_doc_model::Slide| s.with(|e, _| crate::shell::editor::BaseEditor::caret_color_in(slide, Some(shape), &e.resources));
     let clear = |slide: &mut ibis_doc_model::Slide| {
         for sh in &mut slide.shapes {
             if let ibis_doc_model::ShapeKind::Auto(a) = &mut sh.kind {

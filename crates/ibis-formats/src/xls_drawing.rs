@@ -55,6 +55,7 @@ fn dib_to_bmp(dib: &[u8]) -> Option<Vec<u8>> {
     let colors = u32::from_le_bytes(dib.get(32..36)?.try_into().ok()?);
     let palette = if bits <= 8 { (if colors == 0 { 1u32 << bits } else { colors }) * 4 } else { 0 };
     let offset = 14 + size as u32 + palette;
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = Vec::with_capacity(14 + dib.len());
     out.extend_from_slice(b"BM");
     out.extend_from_slice(&(14 + dib.len() as u32).to_le_bytes());
@@ -101,7 +102,11 @@ fn blip_of(entry: &Record<'_>) -> Option<Image> {
 /// The pictures of a sheet's drawing, in order.
 pub(crate) fn read_pictures(drawing: &[u8]) -> Vec<Picture> {
     let mut out = Vec::new();
-    fn walk(d: &[u8], out: &mut Vec<Picture>) {
+    fn walk(d: &[u8], out: &mut Vec<Picture>, depth: usize) {
+        // A container inside containers without end (a damaged drawing) is not entered past `MAX_ELEMENT_NESTING` (GitHub issues #350, #351).
+        if depth > ibis_ooxml::nesting::MAX_ELEMENT_NESTING {
+            return;
+        }
         for r in records(d) {
             match r.kind {
                 0xF004 => {
@@ -137,12 +142,12 @@ pub(crate) fn read_pictures(drawing: &[u8]) -> Vec<Picture> {
                         out.push(Picture { blip, anchor, crop });
                     }
                 }
-                _ if r.version == 0xF => walk(r.data, out),
+                _ if r.version == 0xF => walk(r.data, out, depth + 1),
                 _ => {}
             }
         }
     }
-    walk(drawing, &mut out);
+    walk(drawing, &mut out, 0);
     out
 }
 
@@ -150,7 +155,10 @@ pub(crate) fn read_pictures(drawing: &[u8]) -> Vec<Picture> {
 /// A piece may stop inside a container (the first one holds the start of the group, whose length covers
 /// every shape of the sheet): what is there is read.
 pub(crate) fn last_anchor(drawing: &[u8]) -> Option<[u16; 8]> {
-    fn walk(mut d: &[u8], out: &mut Option<[u16; 8]>) {
+    fn walk(mut d: &[u8], out: &mut Option<[u16; 8]>, depth: usize) {
+        if depth > ibis_ooxml::nesting::MAX_ELEMENT_NESTING {
+            return;
+        }
         while d.len() >= 8 {
             let head = u16_at(d, 0).unwrap_or(0);
             let kind = u16_at(d, 2).unwrap_or(0);
@@ -162,19 +170,27 @@ pub(crate) fn last_anchor(drawing: &[u8]) -> Option<[u16; 8]> {
                 let at = |k: usize| u16_at(body, 2 + k * 2).unwrap_or(0);
                 *out = Some([at(0), at(1), at(2), at(3), at(4), at(5), at(6), at(7)]);
             } else if container {
-                walk(body, out);
+                walk(body, out, depth + 1);
             }
             d = &d[end..];
         }
     }
     let mut out = None;
-    walk(drawing, &mut out);
+    walk(drawing, &mut out, 0);
     out
 }
 
 /// The body of the last record of a kind (`0xF009` FSPGR, `0xF00F` ChildAnchor) in a piece of a drawing: the innermost
 /// shape's (the piece of a group's first shape holds the drawing's own top group before it).
 pub(crate) fn last_body(drawing: &[u8], kind: u16) -> Option<&[u8]> {
+    last_body_nested(drawing, kind, 0)
+}
+
+/// `last_body` with the number of containers it is inside: past `MAX_ELEMENT_NESTING` a container is not entered (GitHub issues #350, #351).
+fn last_body_nested(drawing: &[u8], kind: u16, depth: usize) -> Option<&[u8]> {
+    if depth > ibis_ooxml::nesting::MAX_ELEMENT_NESTING {
+        return None;
+    }
     let mut d = drawing;
     let mut found = None;
     while d.len() >= 8 {
@@ -186,7 +202,7 @@ pub(crate) fn last_body(drawing: &[u8], kind: u16) -> Option<&[u8]> {
         if k == kind {
             found = Some(body);
         } else if head & 0xF == 0xF
-            && let Some(inner) = last_body(body, kind)
+            && let Some(inner) = last_body_nested(body, kind, depth + 1)
         {
             found = Some(inner);
         }
@@ -306,7 +322,10 @@ impl ObjReader {
 
 /// The id of the last shape (`OfficeArtFSP`) of a drawing piece.
 pub(crate) fn last_spid(drawing: &[u8]) -> Option<u32> {
-    fn walk(mut d: &[u8], out: &mut Option<u32>) {
+    fn walk(mut d: &[u8], out: &mut Option<u32>, depth: usize) {
+        if depth > ibis_ooxml::nesting::MAX_ELEMENT_NESTING {
+            return;
+        }
         while d.len() >= 8 {
             let head = u16_at(d, 0).unwrap_or(0);
             let kind = u16_at(d, 2).unwrap_or(0);
@@ -316,13 +335,13 @@ pub(crate) fn last_spid(drawing: &[u8]) -> Option<u32> {
             if kind == 0xF00A && body.len() >= 4 {
                 *out = Some(u32::from_le_bytes([body[0], body[1], body[2], body[3]]));
             } else if head & 0xF == 0xF {
-                walk(body, out);
+                walk(body, out, depth + 1);
             }
             d = &d[end..];
         }
     }
     let mut out = None;
-    walk(drawing, &mut out);
+    walk(drawing, &mut out, 0);
     out
 }
 
@@ -391,6 +410,7 @@ fn read_shapes_with<A>(drawing: &[u8], anchor_of: impl Fn(&Rec<'_>) -> Option<A>
 
 /// A group's space and its shapes' places as the file gives them: `ppt::read_shape` takes them for a presentation's
 /// master units and makes them EMU (× 1587.5), but a workbook's are in a space of their own (Excel writes EMU).
+// limit-ok: the group is a tree `ppt::read_group_nested` made, at most `MAX_ELEMENT_NESTING` groups deep
 fn unscale(group: &mut ShapeIr) {
     let back = |v: i64| (v as f64 / 1587.5).round() as i64;
     let four = |(x, y, w, h): (i64, i64, i64, i64)| (back(x), back(y), back(w), back(h));
@@ -545,6 +565,7 @@ impl ShapeWriter<'_> {
     }
 
     /// A shape (`frame`: x, y, width, height in EMU in the space it is in) as `xdr` content; empty when it is not drawn.
+    // limit-ok: the shape is a tree `ppt::read_group_nested` made, at most `MAX_ELEMENT_NESTING` groups deep
     pub(crate) fn shape_xml(&mut self, shape: &ShapeIr, frame: (i64, i64, i64, i64), in_group: bool) -> String {
         use crate::officeart_xml::{fill_xml, geometry_xml, line_xml, shadow_xml};
         match self.kinds.get(&shape.id) {
@@ -654,5 +675,40 @@ mod tests {
         let shapes = read_chart_shapes(&drawing);
         assert_eq!(shapes.len(), 1);
         assert_eq!(shapes[0].1, [279, 558, 644, 1025]);
+    }
+}
+
+#[cfg(test)]
+mod nesting_tests {
+    use super::*;
+
+    /// #350, #351: records nested 50,000 deep (each container holds the next: 8 bytes a level, a record of a kind at the bottom) are walked on a thread of 2 MiB without overflowing its stack,
+    /// by every walk that goes into containers.
+    #[test]
+    fn containers_nested_without_end_do_not_overflow_the_stack() {
+        const DEEP: usize = 50_000;
+        let mut data = Vec::with_capacity(DEEP * 8 + 16);
+        for level in 0..DEEP {
+            data.extend_from_slice(&0x000Fu16.to_le_bytes());
+            data.extend_from_slice(&0xF003u16.to_le_bytes());
+            data.extend_from_slice(&((((DEEP - 1 - level) * 8) + 16) as u32).to_le_bytes());
+        }
+        // At the bottom: an FSP (0xF00A) with a shape id.
+        data.extend_from_slice(&0x0002u16.to_le_bytes());
+        data.extend_from_slice(&0xF00Au16.to_le_bytes());
+        data.extend_from_slice(&8u32.to_le_bytes());
+        data.extend_from_slice(&7u32.to_le_bytes());
+        data.extend_from_slice(&0u32.to_le_bytes());
+        std::thread::Builder::new()
+            .stack_size(2 * 1024 * 1024)
+            .spawn(move || {
+                assert!(read_pictures(&data).is_empty());
+                let _ = last_anchor(&data);
+                let _ = last_spid(&data);
+                let _ = last_body(&data, 0xF00F);
+            })
+            .unwrap()
+            .join()
+            .expect("the walks did not overflow the stack");
     }
 }

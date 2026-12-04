@@ -85,6 +85,41 @@ pub fn sqlite_tables(path: &Path) -> Result<Vec<String>, String> {
         .collect()
 }
 
+/// Reads a SQLite table row by row without holding it (the SQL query's large inputs, GitHub issue #263): the columns, then each row. The
+/// column types are not known before the rows, so they are `Any`.
+pub(super) fn stream_sqlite_table(path: &Path, table: &str, on_event: &mut dyn FnMut(super::RowEvent) -> Result<(), String>) -> Result<(), String> {
+    let (_database, connection) = open(path)?;
+    let mut lookup = connection
+        .prepare(format!("SELECT 1 FROM main.sqlite_schema WHERE {TABLE_FILTER} AND name = ?1 LIMIT 1"))
+        .map_err(|error| error.to_string())?;
+    lookup.bind_at(std::num::NonZeroUsize::MIN, Value::from_text(table.to_owned())).map_err(|error| error.to_string())?;
+    if lookup.run_collect_rows().map_err(|error| error.to_string())?.is_empty() {
+        return Err(format!("SQLite table does not exist: {table}"));
+    }
+    let identifier = table.replace('"', "\"\"");
+    let mut stmt = connection.prepare(format!("SELECT * FROM main.\"{identifier}\"")).map_err(|error| error.to_string())?;
+    let width = stmt.num_columns();
+    if width == 0 || width > 16_384 {
+        return Err("SQLite table has an unsupported number of columns".into());
+    }
+    let columns: Vec<QColumn> = (0..width).map(|index| QColumn { name: stmt.get_column_name(index).into_owned(), ty: QType::Any }).collect();
+    on_event(super::RowEvent::Columns(&columns))?;
+    let mut height = 0usize;
+    while let Some(row) = stmt.run_one_step_blocking(|| Ok(()), || Ok(())).map_err(|error| error.to_string())? {
+        height += 1;
+        let mut values = Vec::with_capacity(width);
+        for (index, column) in columns.iter().enumerate() {
+            // The text budget is per row: the rows are not kept.
+            let mut budget = MAX_TEXT_BYTES;
+            let (value, _) = cell(row.get_value(index).as_ref(), &mut budget).map_err(|error| format!("Row {height}, {}: {error}", column.name))?;
+            values.push(value);
+        }
+        on_event(super::RowEvent::Row(values))?;
+    }
+    check_sidecars(&path.canonicalize().map_err(|error| error.to_string())?)?;
+    Ok(())
+}
+
 pub fn read_sqlite_table(path: &Path, table: &str) -> Result<QTable, String> {
     let (_database, connection) = open(path)?;
     let mut lookup = connection

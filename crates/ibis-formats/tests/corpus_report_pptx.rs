@@ -14,6 +14,9 @@
 //! `text_bullets_and_runs.rs`）。
 //! 崩れが残っている試験（赤）はここに置いたままにする。
 
+#[path = "common/fixtures.rs"]
+mod fixtures;
+
 use ibis_doc_model::{Fill, MediaFormat, Presentation, Rgb, Shape, ShapeKind, Slide, TextBody};
 
 fn read(name: &str) -> Presentation {
@@ -48,6 +51,9 @@ fn bullets(body: &TextBody) -> Vec<String> {
 /// shade 48% にした縦のグラデーションなので、最初の色は bg2 より明るくならない。
 #[test]
 fn corpus_report_pptx_p1a_bgref_1002_takes_bg_fill_style() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("bgref-1002-dark.pptx");
     let background = &p.slides[0].background;
     let Fill::Linear { stops, .. } = background else { panic!("the background is bgFillStyleLst[1], a linear gradient: {background:?}") };
@@ -59,6 +65,9 @@ fn corpus_report_pptx_p1a_bgref_1002_takes_bg_fill_style() {
 /// 3 番目（赤 FF0000）ではない。
 #[test]
 fn corpus_report_pptx_p1a_bgref_1003_is_green_not_red() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("bgref-1003-red-or-green.pptx");
     let background = &p.slides[0].background;
     assert!(matches!(background, Fill::Solid(c) if c.rgb == Rgb(0x00b050)), "the background is bgFillStyleLst[2], green #00B050: {background:?}");
@@ -68,6 +77,9 @@ fn corpus_report_pptx_p1a_bgref_1003_is_green_not_red() {
 /// 範囲（上 -23%・下 9%）は塗りに持たせる。
 #[test]
 fn corpus_report_pptx_p2a_background_picture_keeps_fill_rect() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("bg-fillrect.pptx");
     let Fill::Blip(blip) = &p.slides[0].background else { panic!("the background keeps its fill rectangle: {:?}", p.slides[0].background) };
     assert_eq!(blip.fill_rect, Some([0, -23_000, 0, 9_000]));
@@ -76,6 +88,9 @@ fn corpus_report_pptx_p2a_background_picture_keeps_fill_rect() {
 /// P2a: 背景の画像の塗りで、透明度（`a:alphaModFix`）が捨てられ、写真が濃いまま全面に描かれる。
 #[test]
 fn corpus_report_pptx_p2a_background_picture_keeps_opacity() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("p3d-alphamodfix.pptx");
     let Fill::Blip(blip) = &p.slides[0].background else { panic!("the background keeps its opacity: {:?}", p.slides[0].background) };
     assert_eq!(blip.effects.opacity, Some(14_000));
@@ -85,6 +100,9 @@ fn corpus_report_pptx_p2a_background_picture_keeps_opacity() {
 /// 不透明な全面の画像になる。
 #[test]
 fn corpus_report_pptx_p2a_shape_picture_fill_keeps_its_adjustments() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("picture-effects.pptx");
     let blip = |name: &str| match &named(&p.slides[1], name).kind {
         ShapeKind::Auto(a) => match &a.fill {
@@ -106,6 +124,9 @@ fn corpus_report_pptx_p2a_shape_picture_fill_keeps_its_adjustments() {
 /// 描くので、どのセルにも塗りが無い。
 #[test]
 fn corpus_report_pptx_p1c_table_without_style_id_has_no_fill() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("table-no-style-id.pptx");
     let table = table_of(&p.slides[0]);
     let filled: Vec<(usize, usize, &Fill)> =
@@ -118,6 +139,9 @@ fn corpus_report_pptx_p1c_table_without_style_id_has_no_fill() {
 /// `ibis-office-app` の `export`）。
 #[test]
 fn corpus_report_pptx_p4a_hidden_slide_is_read_as_hidden() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("p4a-hidden-middle-slide.pptx");
     assert_eq!(p.slides.iter().map(|s| s.hidden).collect::<Vec<_>>(), vec![false, true, false]);
 }
@@ -127,6 +151,9 @@ fn corpus_report_pptx_p4a_hidden_slide_is_read_as_hidden() {
 /// 中「1. 1.」・右「3. 4.」（右は番号付きの空の段落なので続く）。
 #[test]
 fn corpus_report_pptx_p4b_numbering_restarts_after_empty_unbulleted_paragraph() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("p4b-number-after-empty-paragraph.pptx");
     let slide = &p.slides[0];
     let lists: Vec<Vec<String>> = slide.shapes.iter().filter_map(|s| s.text_body()).map(bullets).filter(|b| b.iter().any(|t| !t.is_empty())).collect();
@@ -139,6 +166,9 @@ fn corpus_report_pptx_p4b_numbering_restarts_after_empty_unbulleted_paragraph() 
 /// （4F81BD）、ほかの行も薄い色で塗られる。
 #[test]
 fn corpus_report_pptx_p5b_builtin_table_style_fills_cells() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("builtin-table-style.pptx");
     let table = table_of(&p.slides[0]);
     let header: Vec<&Fill> = table.rows[0].cells.iter().map(|c| &c.fill).collect();
@@ -151,6 +181,9 @@ fn corpus_report_pptx_p5b_builtin_table_style_fills_cells() {
 /// 消さないため、PowerPoint では影の無い文字に影が付く。
 #[test]
 fn corpus_report_pptx_p6b_empty_effect_list_removes_inherited_shadow() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("p6b-empty-effectlst.pptx");
     let slide = &p.slides[0];
     let shadow = |name: &str| named(slide, name).text_body().unwrap().paragraphs[0].runs[0].style.shadow.clone();
@@ -163,6 +196,9 @@ fn corpus_report_pptx_p6b_empty_effect_list_removes_inherited_shadow() {
 /// mc:Fallback の分数の画像を塗りにした図形を選ぶか）。
 #[test]
 fn corpus_report_pptx_p7a_math_fraction_is_kept() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("P7a-math-fraction.pptx");
     let shape = named(&p.slides[0], "Math 1");
     let text = shape.text_body().map(|b| b.text()).unwrap_or_default();
@@ -175,6 +211,9 @@ fn corpus_report_pptx_p7a_math_fraction_is_kept() {
 /// 中身も PNG なので PNG として読む。
 #[test]
 fn corpus_report_pptx_p8a_png_named_tmp_is_png() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("p8a-png-as-tmp.pptx");
     let formats: Vec<MediaFormat> = p.slides[0]
         .shapes
@@ -194,6 +233,9 @@ fn corpus_report_pptx_p8a_png_named_tmp_is_png() {
 /// 800000×1.4 = 1120000、高さは 3200000×2.0 = 6400000。
 #[test]
 fn corpus_report_pptx_p8b_turned_shape_in_scaled_group() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("p8b-turned-shape-in-scaled-group.pptx");
     let band = named(&p.slides[0], "Band 12");
     assert_eq!(band.rotation, 5_400_000);
@@ -209,6 +251,9 @@ fn corpus_report_pptx_p8b_turned_shape_in_scaled_group() {
 /// 記号は「•」でなく、四角の字（U+25A0〜25FF、U+2750〜2752）になる。
 #[test]
 fn corpus_report_pptx_wingdings_p_bullet_is_a_square() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("wingdings-p-bullet-glyph.pptx");
     let slide = &p.slides[0];
     let labels: Vec<String> = slide.shapes.iter().filter_map(|s| s.text_body()).flat_map(bullets).filter(|b| !b.is_empty()).collect();
@@ -223,6 +268,9 @@ fn corpus_report_pptx_wingdings_p_bullet_is_a_square() {
 /// ラベルの文に「[CELLRANGE]」が無く、キャッシュの「12,300 (4%)」がある。
 #[test]
 fn corpus_report_pptx_cell_range_label_takes_the_cached_text() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("cellrange-label.pptx");
     let chart = p.slides.iter().flat_map(|s| &s.shapes).find_map(|s| match &s.kind {
         ShapeKind::Chart(c) => Some(c),
@@ -271,6 +319,9 @@ fn check_chart_title_text(file: &str) {
 /// 対照（題に文字「Chart Title」を書いたもの）は題が残る。
 #[test]
 fn corpus_report_pptx_chart_title_without_text_gets_default_text() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     check_chart_title_text("chart-title-without-text.pptx");
 }
 
@@ -308,6 +359,9 @@ fn check_table_text_other_style(align_file: &str, size_file: &str, want_size: u3
 /// 対照（defaultTextStyle と otherStyle が同じ値）は、どちらも通る。
 #[test]
 fn corpus_report_pptx_table_text_follows_other_style() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     check_table_text_other_style("table-text-other-style-align.pptx", "table-othertext-size.pptx", 1350);
 }
 
@@ -324,6 +378,9 @@ fn check_chart_theme_override(file: &str) {
 /// 対照（themeOverride を外し、同じ色をスライドのテーマに書いたもの）は ED7D31・70AD47。
 #[test]
 fn corpus_report_pptx_chart_theme_override_colours_series() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     check_chart_theme_override("chart-theme-override.pptx");
 }
 
@@ -340,6 +397,9 @@ fn check_chart_style_mono(file: &str) {
 /// 4F81BD（青）。1 系列。対照（系列の色を `schemeClr accent5` で明示）は 4BACC6。
 #[test]
 fn corpus_report_pptx_chart_style_mono_uses_the_styles_accent() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     check_chart_style_mono("chart-style-mono.pptx");
 }
 
@@ -356,6 +416,9 @@ fn check_line_auto_markers(file: &str) {
 /// ので、マーカーが無く線だけになる。1 本目が菱形、2 本目が四角。対照（各系列に diamond・square を明示）は通る。
 #[test]
 fn corpus_report_pptx_line_chart_gets_automatic_markers() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     check_line_auto_markers("chart-line-auto-marker.pptx");
 }
 
@@ -371,6 +434,9 @@ fn check_auto_marker_size(file: &str) {
 /// 対照（`c:marker` に diamond・size 7 を明示）は 7。
 #[test]
 fn corpus_report_pptx_scatter_automatic_marker_is_7pt() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     check_auto_marker_size("chart-auto-marker-size.pptx");
 }
 
@@ -391,6 +457,9 @@ fn check_chart_pattern_fill(file: &str) {
 /// 対照（べた塗り）は通らないので緑の試験は足さない（期待が模様のため）。
 #[test]
 fn corpus_report_pptx_chart_pattern_fill_is_kept() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     check_chart_pattern_fill("chart-pattfill.pptx");
 }
 
@@ -399,6 +468,9 @@ fn corpus_report_pptx_chart_pattern_fill_is_kept() {
 /// slide of the corpus: a run with no `sz` in the title bar is 18 pt where the master's otherStyle says 12 pt).
 #[test]
 fn a_shape_text_without_size_is_18_and_a_table_cell_text_follows_the_other_style() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("shape-text-default-size.pptx");
     let slide = &p.slides[0];
     let shape_size = named(slide, "Box").text_body().expect("a text").paragraphs[0].runs[0].style.font_size;
@@ -411,6 +483,9 @@ fn a_shape_text_without_size_is_18_and_a_table_cell_text_follows_the_other_style
 /// bullet's size), the stand-in is drawn at 0.75 of it.
 #[test]
 fn a_symbol_typeface_bullet_keeps_the_typeface_and_its_code() {
+    if fixtures::folder("corpus-report/pptx").is_none() {
+        return;
+    }
     let p = read("wingdings-p-bullet-glyph.pptx");
     let symbols: Vec<ibis_doc_model::SymbolBullet> = p.slides[0].shapes.iter().filter_map(|s| s.text_body()).flat_map(|b| b.paragraphs.iter()).filter_map(|para| para.bullet.as_ref()?.symbol.clone()).collect();
     assert_eq!(symbols.len(), 3, "the three items carry a symbol bullet: {symbols:?}");

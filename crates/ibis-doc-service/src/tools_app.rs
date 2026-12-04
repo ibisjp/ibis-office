@@ -18,10 +18,46 @@ use std::path::PathBuf;
 use crate::paths::{self, DOCUMENT_EXTENSIONS};
 use crate::service::{Args, Fingerprint, Open, RevisionInfo, Service, hex};
 
+fn no_running_app() -> ToolError {
+    ToolError::new("no_running_app", "no running ibisOffice is connected: start this server with --running-app, with ibisOffice open")
+}
+
 pub(crate) fn tools() -> Vec<Tool> {
     vec![
         Tool { name: "app_get_version", description: "The version of ibisOffice this server runs.", access: Access::Read, returns_content: false, schema: &|| object(&[], &[]), run: get_version },
         Tool { name: "app_list_documents", description: "The documents that are open.", access: Access::Read, returns_content: false, schema: &|| object(&[], &[]), run: list_documents },
+        Tool {
+            name: "app_list_window_documents",
+            description: "The documents open in the windows of the running ibisOffice (unsaved changes and all), with the document_id each is used by (w and a number): the docx_*, xlsx_* and pptx_* tools work on them where they are, and an edit shows in the window (and is undone with its Undo). Needs the server to be started with --running-app. app_close_document does not close a window's document; app_save_document writes a copy (another name) and leaves the window as it is.",
+            access: Access::Read,
+            returns_content: false,
+            schema: &|| object(&[], &[]),
+            run: |_, _| Err(ToolError::new("no_running_app", "no running ibisOffice is connected: start this server with --running-app, with ibisOffice open")),
+        },
+        Tool {
+            name: "app_get_assistant_status",
+            description: "The AI Assistant of the running ibisOffice (needs --running-app): the documents of its windows and the change proposals that wait for the user to apply or discard them (each with its run_id). Use it after a reconnect to see what is left.",
+            access: Access::Read,
+            returns_content: false,
+            schema: &|| object(&[], &[]),
+            run: |_, _| Err(no_running_app()),
+        },
+        Tool {
+            name: "app_add_assistant_prompt",
+            description: "Send an instruction to the AI Assistant of a window of the running ibisOffice (needs --running-app) and get a run_id at once; the Assistant works in the window. A change it proposes is applied or discarded by the user in the window, not here. Read the outcome with app_get_assistant_result, also after this server was restarted.",
+            access: Access::Edit,
+            returns_content: false,
+            schema: &|| object(&[("prompt", string("The instruction.")), ("document_id", string("The window's document (w and a number, from app_list_window_documents). Default: the front window."))], &["prompt"]),
+            run: |_, _| Err(no_running_app()),
+        },
+        Tool {
+            name: "app_get_assistant_result",
+            description: "The events and the state of an Assistant run (needs --running-app): queued, running, proposed (waits for the user), applied, discarded, failed or stopped. `after` is the number of the last event already seen; the answer says the next one.",
+            access: Access::Read,
+            returns_content: false,
+            schema: &|| object(&[("run_id", string("The run_id app_add_assistant_prompt gave.")), ("after", json!({ "type": "integer", "minimum": 0, "description": "Events up to this number are left out (default 0: all that are kept)." }))], &["run_id"]),
+            run: |_, _| Err(no_running_app()),
+        },
         Tool {
             name: "app_open_document",
             description: "Open a docx, xlsx or pptx file (under an allowed folder) and get its document_id. Nothing is run and nothing outside the file is fetched.",
@@ -87,7 +123,8 @@ pub(crate) fn tools() -> Vec<Tool> {
                         ("format", json!({ "enum": ["pdf", "png"] })),
                         ("path", string("Where to write (.pdf, or .png whose name gets -01, -02, ...).")),
                         ("range", string("The pages or slides, from 1: 1,3-5.")),
-                        ("width", crate::catalog::integer("PNG width in pixels (16 to 8192).")),
+                        ("width", crate::catalog::integer("PNG width in pixels (16 to 8192). Without it the picture is the page's width at the resolution (`dpi`, or the one of the settings, 400 by default).")),
+                        ("dpi", crate::catalog::integer("PNG resolution in dots per inch: the picture is the page's size in inches times it. `width` wins when both are given.")),
                         ("overwrite", boolean("Replace files that are there.")),
                         ("paper", string("The paper the pages are printed on, as `--print-paper`: a3, a4, a5, b4, b5, letter, legal, tabloid or <width>x<height>mm (a presentation's pages and handouts are put on it as PowerPoint prints). Default: the pages' own size.")),
                         ("fit_paper", boolean("With paper: scale the pages to fit it (default true); false puts them at 100 %.")),
@@ -108,6 +145,7 @@ fn kind_name(kind: Kind) -> &'static str {
         Kind::Workbook => "xlsx",
         Kind::Presentation => "pptx",
         Kind::Pdf => "pdf",
+        Kind::Diagram => "vsdx",
     }
 }
 
@@ -213,6 +251,8 @@ fn open_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
             states: vec![source.state().to_string()],
             redo_states: Vec::new(),
             pinned: source.pinned,
+            live: false,
+            seen_serial: 0,
         };
         let id = service.new_document_id();
         let info = describe(&id, &open);
@@ -235,6 +275,21 @@ fn open_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
         }
         (std::fs::read(&path).map_err(|e| ToolError::new("file_not_found", e.to_string()))?, None)
     };
+    // A protected file (a password on an Office file, a Word, Excel or PowerPoint 97-2003 one): opened with the `password` given, else the answer is that it needs one (GitHub issue #347).
+    let data = if ibis_formats::is_encrypted(&data) {
+        let Some(password) = args.opt_str("password")? else {
+            return Err(ToolError::new("needs_password", "the file is protected with a password; give it as `password`"));
+        };
+        ibis_formats::decrypt(&data, password).map_err(|e| {
+            if e == ibis_formats::DecryptError::WrongPassword {
+                ToolError::new("wrong_password", "the password is not the file's")
+            } else {
+                ToolError::new("unsupported_format", e.to_string())
+            }
+        })?
+    } else {
+        data
+    };
     let revision = RevisionInfo { kind: if git { "git" } else { "working_tree" }, commit, path: Some(located.relative()) };
     open_data(service, data, path, revision, git)
 }
@@ -248,9 +303,10 @@ fn open_data(service: &mut Service, data: Vec<u8>, path: PathBuf, revision: Revi
     }
     let fingerprint = Fingerprint::of_file(&path, &data);
     let has_macros = Kind::has_macros(path.extension().and_then(|e| e.to_str()).unwrap_or(""));
-    let opened = ibis_odf::open(data).map_err(|e| {
+    let is_table = path.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::Kind::is_text_table_extension);
+    let opened = (if is_table { ibis_odf::open_progressive_table_with(data, usize::MAX, None).map(|(opened, _)| opened) } else { ibis_odf::open(data) }).map_err(|e| {
         let message = e.to_string();
-        if message.contains("パスワード") || message.contains("暗号") || message.to_ascii_lowercase().contains("password") {
+        if message.contains("パスワード") || message.contains("暗号") || message.to_ascii_lowercase().contains("password") || message.to_ascii_lowercase().contains("encrypt") {
             ToolError::new("needs_password", "the file is encrypted")
         } else {
             ToolError::new("unsupported_format", message)
@@ -265,7 +321,7 @@ fn open_data(service: &mut Service, data: Vec<u8>, path: PathBuf, revision: Revi
     document.set_file(Some(paths::shown(&path)));
     let id = service.new_document_id();
     let states = vec![Open::first_state(&fingerprint)];
-    let open = Open { kind, document, source: opened.source, path, fingerprint, signed, has_macros, revision, states, redo_states: Vec::new(), pinned };
+    let open = Open { kind, document, source: opened.source, path, fingerprint, signed, has_macros, revision, states, redo_states: Vec::new(), pinned, live: false, seen_serial: 0 };
     let info = describe(&id, &open);
     service.documents.insert(id, open);
     Ok(info)
@@ -281,6 +337,9 @@ fn close_document(service: &mut Service, args: &Value) -> Result<Value, ToolErro
     let id = args.str_arg("document_id")?;
     let discard = args.opt_bool("discard")?.unwrap_or(false);
     let open = service.open_document(id)?;
+    if open.live {
+        return Err(ToolError::new("unsupported_operation", "a window's document is closed in its window"));
+    }
     if open.document.is_dirty() && !discard {
         return Err(ToolError::new("discard_required", "the document has unsaved changes: save it, or close it with discard: true"));
     }
@@ -317,6 +376,9 @@ fn save_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
     let target = paths::resolve(&service.allow_dirs, args.str_arg("path")?, DOCUMENT_EXTENSIONS, false)?;
     let open = service.open_document(id)?;
     let same_file = target == open.path;
+    if same_file && open.live {
+        return Err(ToolError::new("read_only", "this is a document of an ibisOffice window: its own file is written from the window (save it under another name here, to write a copy)"));
+    }
     if same_file && open.pinned {
         return Err(ToolError::new("read_only", "this is a version read from a Git commit: it is not written over its own path (save it under another name)"));
     }
@@ -337,7 +399,9 @@ fn save_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
     }
     let bytes = open.source.save(open.document.presentation(), ibis_formats::SaveOptions::default()).map_err(|e| ToolError::new("internal", e.to_string()))?;
     write_replacing(&target, &bytes)?;
-    open.document.mark_clean();
+    if !open.live {
+        open.document.mark_clean();
+    }
     if same_file {
         open.fingerprint = Fingerprint::of_file(&target, &bytes);
     }
@@ -353,7 +417,12 @@ fn write_replacing(target: &std::path::Path, bytes: &[u8]) -> Result<(), ToolErr
     let name = target.file_name().and_then(|n| n.to_str()).unwrap_or("document");
     let temp = target.with_file_name(format!(".{name}.ibis-saving"));
     let write = || -> std::io::Result<()> {
-        let mut file = std::fs::File::create(&temp)?;
+        // What stands where the temporary file goes (a link, say) is taken away, not written through: `create_new` (O_EXCL) never follows a link, so a link placed there cannot carry the
+        // write to a file outside the allowed folders (GitHub issue #334).
+        if std::fs::symlink_metadata(&temp).is_ok() {
+            std::fs::remove_file(&temp)?;
+        }
+        let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&temp)?;
         file.write_all(bytes)?;
         file.sync_all()?;
         std::fs::rename(&temp, target)
@@ -370,6 +439,20 @@ fn valid_paper(text: &str) -> bool {
         || text.strip_suffix("mm").and_then(|n| n.split_once('x')).is_some_and(|(w, h)| [w, h].iter().all(|v| !v.is_empty() && v.len() <= 7 && v.bytes().all(|b| b.is_ascii_digit() || b == b'.') && v.parse::<f32>().is_ok_and(|n| (10.0..=5000.0).contains(&n))))
 }
 
+/// A folder of this export's own under the app's temporary folder (`ibis_doc_model::app_temp`, not the shared system one): its name cannot be guessed and it is made new (it fails if the name is taken, and another is tried), with the owner alone
+/// allowed in (unix), so that another user of a shared temporary folder cannot have it made beforehand or put another in its place (GitHub issue #335).
+#[cfg(not(target_family = "wasm"))]
+fn make_work_dir(id: &str) -> std::io::Result<PathBuf> {
+    ibis_doc_model::app_temp::new_work_dir(&format!("ibisoffice-export-{id}"))
+}
+
+/// (The browser has no exporter program and no folders: the export is not made there.)
+#[cfg(target_family = "wasm")]
+fn make_work_dir(_id: &str) -> std::io::Result<PathBuf> {
+    Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "an export is not made in the browser"))
+}
+
+#[allow(clippy::disallowed_methods)] // runs the exporter program: never in the browser
 fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     use std::process::{Command, Stdio};
 
@@ -385,6 +468,10 @@ fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolErr
         return Err(ToolError::invalid("range is pages from 1, like 1,3-5"));
     }
     let width = args.opt_usize("width")?;
+    let dpi = args.opt_usize("dpi")?;
+    if dpi.is_some_and(|d| d == 0) {
+        return Err(ToolError::invalid("dpi is a number of dots per inch, 1 or more"));
+    }
     if width.is_some_and(|w| !(16..=8192).contains(&w)) {
         return Err(ToolError::invalid("width is 16 to 8192 pixels"));
     }
@@ -409,12 +496,11 @@ fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolErr
         return Err(ToolError::new("unsupported_operation", "paper is for a presentation: the page of a document or a sheet is its own page setup's"));
     }
     // The document as it is now is written to a folder of its own, drawn there, and what is drawn is moved to where it was asked.
-    let work = std::env::temp_dir().join(format!("ibisoffice-export-{}", id.trim_start_matches('d')));
-    let _ = std::fs::remove_dir_all(&work);
+    let work = make_work_dir(id.trim_start_matches('d')).map_err(|e| ToolError::new("internal", e.to_string()))?;
     let (input_dir, out_dir) = (work.join("in"), work.join("out"));
     let make = || -> std::io::Result<()> {
-        std::fs::create_dir_all(&input_dir)?;
-        std::fs::create_dir_all(&out_dir)
+        std::fs::create_dir(&input_dir)?;
+        std::fs::create_dir(&out_dir)
     };
     make().map_err(|e| ToolError::new("internal", e.to_string()))?;
     let result = (|| -> Result<Vec<PathBuf>, ToolError> {
@@ -433,6 +519,9 @@ fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolErr
         }
         if let (Some(width), "png") = (width, format) {
             command.arg("--width").arg(width.to_string());
+        }
+        if let (Some(dpi), "png") = (dpi, format) {
+            command.arg("--dpi").arg(dpi.to_string());
         }
         let mut child = command.arg(&input).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().map_err(|e| ToolError::new("internal", format!("{}: {e}", exporter.display())))?;
         // Not more than 5 minutes.
@@ -486,4 +575,24 @@ fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolErr
     let _ = std::fs::remove_dir_all(&work);
     let places = result?;
     Ok(json!({ "exported": true, "files": places.iter().map(|p| paths::shown(p)).collect::<Vec<_>>() }))
+}
+
+#[cfg(test)]
+mod work_dir_tests {
+    /// #335: the export's folder is made new each time under a name nobody can guess (no fixed `ibisoffice-export-<id>` that another user could make first).
+    #[test]
+    fn the_export_folder_is_new_and_its_name_is_not_fixed() {
+        let first = super::make_work_dir("1").unwrap();
+        let second = super::make_work_dir("1").unwrap();
+        assert_ne!(first, second);
+        assert!(first.is_dir() && second.is_dir());
+        assert_ne!(first.file_name().unwrap(), "ibisoffice-export-1", "not the fixed name of before");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(std::fs::metadata(&first).unwrap().permissions().mode() & 0o777, 0o700, "the owner alone");
+        }
+        let _ = std::fs::remove_dir_all(&first);
+        let _ = std::fs::remove_dir_all(&second);
+    }
 }

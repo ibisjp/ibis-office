@@ -8,14 +8,11 @@
 use ibis_doc_model::{Command, SlideGuide};
 use gpui_kit::*;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The colour of a guide the file gives none (PowerPoint's own grey for the guides drawn by hand).
 const DEFAULT_COLOR: u32 = 0xa4a3a4;
-/// How near (screen pixels) a shape's edge has to come to a guide to snap to it: PowerPoint's is 2 pixels of the screen
-/// (measured at about 2.4 pt, 2026-11-09 on Windows at 100%).
-pub(crate) const GUIDE_SNAP_PX: f32 = 2.0;
 /// How near (screen pixels) a press has to be to a guide to take it.
 const GRAB_PX: f32 = 4.0;
 
@@ -36,30 +33,11 @@ pub(crate) fn quantize_from_middle(coord: i64, half: i64, step: f64) -> i64 {
     half + (((coord - half) as f64 / step).round() * step).round() as i64
 }
 
-/// The drag (`d_x`, `d_y`, EMU) of the handle `handle` of a shape at `origin` (not turned), moved so that the edge the handle
-/// moves lies on the guide (`xs` the vertical ones, `ys` the horizontal ones) within `slop` of it.
-pub(crate) fn snap_resize_to_guides(origin: ibis_doc_model::EmuRect, handle: ibis_doc_model::ResizeHandle, d_x: f64, d_y: f64, xs: &[i64], ys: &[i64], slop: i64) -> (f64, f64) {
-    use ibis_doc_model::ResizeHandle::*;
-    let edge_x = match handle {
-        TopLeft | Left | BottomLeft => Some(origin.x),
-        TopRight | Right | BottomRight => Some(origin.right()),
-        Top | Bottom => None,
-    };
-    let edge_y = match handle {
-        TopLeft | Top | TopRight => Some(origin.y),
-        BottomLeft | Bottom | BottomRight => Some(origin.bottom()),
-        Left | Right => None,
-    };
-    let near = |edge: Option<i64>, d: f64, targets: &[i64]| -> f64 {
-        let Some(edge) = edge else { return d };
-        let at = edge as f64 + d;
-        targets.iter().map(|t| *t as f64 - at).filter(|diff| diff.abs() <= slop as f64).min_by(|a, b| a.abs().total_cmp(&b.abs())).map_or(d, |diff| d + diff)
-    };
-    (near(edge_x, d_x, xs), near(edge_y, d_y, ys))
-}
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))] // Only the scenarios (tests/issue84.rs) name it through here; the shell uses it from `shape_gesture`.
+pub(crate) use crate::shell::interaction::snap_resize_to_guides;
 
 #[ibis_office_macros::editor_ext(Guides)]
-impl SlideEditor {
+impl BaseEditor {
     /// The guides shown: those of the page in the master view, else the normal view's.
     pub(crate) fn guide_list(&self) -> Vec<SlideGuide> {
         if self.is_master_view() { self.slide().guides.clone() } else { self.presentation().guides.clone() }
@@ -204,7 +182,7 @@ impl SlideEditor {
     }
 }
 
-/// The label of a guide at `coord` (EMU from the slide's start): see [`SlideEditor::guide_drag_label`].
+/// The label of a guide at `coord` (EMU from the slide's start): see [`BaseEditor::guide_drag_label`].
 pub(crate) fn guide_label(coord: i64, size: ibis_doc_model::EmuSize, horizontal: bool, unit: crate::shell::editor::RulerUnit) -> (String, &'static str) {
     let half = (if horizontal { size.height } else { size.width }) / 2;
     let d = (coord - half) as f64 / unit.emu_per_unit() as f64;

@@ -28,6 +28,7 @@ pub(crate) struct HtmlCell {
 
 // ---------------------------------------------------------------- writing
 
+// limit-ok: sized by the text, list or cells already held, not by a number read from a file
 fn escape(text: &str, attribute: bool) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
@@ -230,6 +231,7 @@ enum Token {
     Style(String),
 }
 
+// limit-ok: sized by the text, list or cells already held, not by a number read from a file
 fn decode(text: &str) -> String {
     if !text.contains('&') {
         return text.to_string();

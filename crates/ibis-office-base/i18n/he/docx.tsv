@@ -1,0 +1,2417 @@
+# ibisOffice UI text (Hebrew): docx. key<TAB>text (shell/i18n.rs).
+docx.cell.border.none	ללא גבולות
+docx.cell.diagonal.down	גבול אלכסוני לתאים שנבחרו ↘
+docx.cell.diagonal.up	גבול אלכסוני לתאים שנבחרו ↗
+docx.cell.border-edge	החלת גבול על קצה התאים שנבחרו
+docx.cell.border.types	גבולות לתאים שנבחרו
+docx.cell.border.width	עובי קו לתאים שנבחרו
+docx.cell.border.color	צבע קו לתאים שנבחרו
+docx.paragraph.fill.none	ללא
+docx.paragraph.border.none	ללא
+docx.paragraph.border-edge	החלת גבול על הקצה
+docx.paragraph.fill	הצללת פסקה
+docx.paragraph.border	סגנון גבול
+docx.paragraph.border-width	עובי גבול
+docx.paragraph.border-color	צבע גבול
+docx.style.modify	שינוי סגנון…
+docx.font.custom	גופני כתב לטיני, אסייתי ומורכב…
+docx.font.cs	גופן כתב מורכב
+docx.color.custom	צבעים נוספים…
+docx.highlight-none	ללא
+docx.paragraph.details	פרטי פסקה…
+docx.spacing.before-add	הוספת רווח לפני פסקה (12 נק׳)
+docx.spacing.after-remove	הסרת רווח אחרי פסקה
+docx.spacing.contextual	אל תוסיף רווח בין פסקאות באותו סגנון
+docx.fill.none	ללא
+docx.cell.valign-top	יישור לחלק העליון
+docx.cell.valign-center	יישור למרכז אנכית
+docx.cell.valign-bottom	יישור לחלק התחתון
+docx.format-brush.apply	החלת עיצוב שהועתק
+docx.format-brush.lock	חזרה על מברשת עיצוב
+docx.format-brush.cancel	ביטול מברשת עיצוב
+docx.picture.size	גודל תמונה…
+docx.picture.alt-text	טקסט חלופי…
+docx.picture.alt-text.heading	טקסט חלופי
+docx.picture.alt-text.hint	הזן טקסט חלופי שמתאר תמונה זו.
+docx.picture.alt-text.title	כותרת
+docx.picture.alt-text.desc	תיאור
+docx.picture.alt-text.apply	החל טקסט חלופי
+docx.picture.decorative	סמן כתמונה דקורטיבית
+docx.picture.decorative.hint	תמונות דקורטיביות הן חזותיות בלבד וקוראי מסך יתעלמו מהן.
+docx.picture.replace	שינוי תמונה…
+docx.picture.ratio	נעילת יחס גובה-רוחב
+docx.underline.none	ללא
+docx.underline.auto	אוטומטי
+docx.underline.custom	צבעים נוספים…
+docx.text.strike	קו חוצה
+docx.text.double-strike	קו חוצה כפול
+docx.text.caps	כל האותיות גדולות
+docx.text.small-caps	אותיות קטנות מורמות
+docx.text.hidden	מוסתר
+docx.format.hidden	מוסתר
+docx.text.outline	מתאר
+docx.text.shadow	צל
+docx.text.emboss	הטבעה בולטת
+docx.text.imprint	הטבעה שקועה
+docx.text.baseline	קו בסיס
+docx.text.border	גבול תו
+docx.text.shading	הצללת תו
+docx.text.case	שינוי רישיות
+docx.text.case.sentence	רישיות משפט
+docx.text.case.lower	אותיות קטנות
+docx.text.case.upper	אותיות גדולות
+docx.text.case.title	הגדלת האות הראשונה בכל מילה
+docx.text.case.toggle	החלף אותיות גדולות וקטנות
+docx.text.case.half-width	רוחב חצי
+docx.text.case.full-width	רוחב מלא
+docx.text.case.katakana	קטקנה
+docx.text.case.hiragana	הירגנה
+docx.text.enclose.none	(ללא)
+docx.paragraph.details#2	פרטים…
+docx.table-of-contents.update-menu	עדכון תוכן עניינים
+docx.table-of-contents.update-dialog	עדכון תוכן עניינים…
+docx.table-of-contents.update-dialog.title	עדכון תוכן עניינים
+docx.table-of-contents.update-dialog.prompt	Word מעדכן את תוכן העניינים. בחר אחת מהאפשרויות הבאות
+docx.table-of-contents.update-page-numbers-only	עדכון מספרי עמודים בלבד
+docx.table-of-contents.update-entire-table	עדכון כל התוכן
+docx.table-of-contents.update-ok	אישור
+docx.table-of-contents.update-cancel	ביטול
+docx.table-of-figures	רשימת איורים
+docx.table-of-figures.figure	רשימת איורים (איורים)
+docx.table-of-figures.table	רשימת איורים (טבלאות)
+docx.table-of-figures.equation	רשימת איורים (משוואות)
+docx.cross-reference.none	לא נמצאו כיתובים
+docx.caption.figure	כיתוב (איור)
+docx.caption.table	כיתוב (טבלה)
+docx.caption.equation	כיתוב (משוואה)
+docx.caption.insert	הוספת כיתוב…
+docx.fields.insert	שדה…
+docx.fields.edit	עריכת שדה…
+docx.fields.update	עדכון שדות
+docx.fields.unlink	ביטול קישור שדות
+docx.fields.toggle	הצגה/הסתרה של קודי שדה
+docx.fields.toggle-all	הצגה/הסתרה של כל קודי השדות
+docx.fields.lock	נעילת שדה
+docx.fields.unlock	ביטול נעילת שדה
+docx.footnote	הוספת הערת שוליים
+docx.endnote	הערת סיום
+docx.notes.to-endnotes	המרת הערות שוליים להערות סיום
+docx.notes.to-footnotes	המרת הערות סיום להערות שוליים
+docx.date.update	עדכון אוטומטי
+docx.track.record	מעקב אחר שינויים
+docx.compare	השוואת מסמכים…
+docx.compare.new-doc	השוואה למסמך חדש…
+docx.compare.result-title	תוצאת ההשוואה
+docx.combine	מיזוג מסמכים…
+docx.compare.format	השוואה: בדיקת שינויי עיצוב
+docx.compare.case	השוואה: בדיקת שינויי רישיות
+docx.compare.white-space	השוואה: בדיקת שינויים ברווחים
+docx.compare.tables	השוואה: בדיקת טבלאות
+docx.compare.headers	השוואה: בדיקת כותרות עליונות ותחתונות
+docx.compare.footnotes	השוואה: בדיקת הערות שוליים והערות סיום
+docx.compare.comments	השוואה: בדיקת הערות
+docx.compare.fields	השוואה: בדיקת שדות
+docx.track.lock	נעילת מעקב
+docx.track.display	תצוגה לסקירה
+docx.track.display.simple	סימון פשוט
+docx.track.display.all	כל הסימונים
+docx.track.display.none	ללא סימונים
+docx.track.display.original	מקורי
+docx.track.show	הצגת סימונים (כבוי מציג את המסמך הסופי)
+docx.track.accept	קבל שינוי שנבחר
+docx.track.reject	דחה שינוי שנבחר
+docx.track.accept-shown	קבל את כל השינויים המוצגים
+docx.track.reject-shown	דחה את כל השינויים המוצגים
+docx.track.accept-all	קבל את כל השינויים
+docx.track.reject-all	דחה את כל השינויים
+docx.track.accept-all-stop	קבל את כל השינויים והפסק מעקב
+docx.track.reject-all-stop	דחה את כל השינויים והפסק מעקב
+docx.track.reviewers	אנשים מסוימים
+docx.track.reviewers.all	כל הסוקרים
+docx.comments.show	הצג הערות
+docx.section-next	מעבר מקטע (עמוד הבא)
+docx.section-continuous	מעבר מקטע (רציף)
+docx.section-odd	מעבר מקטע (עמוד אי-זוגי)
+docx.section-even	מעבר מקטע (עמוד זוגי)
+docx.picture.file	מקובץ…
+docx.cell.merge-right	מיזוג עם התא הימני
+docx.cell.split-grid	פיצול תאים לפי עמודת רשת
+docx.table.repeat-header	חזרה על שורות כותרת
+docx.table.cant-split	אל תאפשר לשורה להיפרס על פני עמודים
+docx.table.size	רוחב עמודה וגובה שורה…
+docx.table.gridlines	הצג קווי רשת של הטבלה
+docx.heading-numbers	מספור כותרות (1 / 1.1 / 1.1.1)
+docx.page.direction.horizontal	אופקי
+docx.page.direction.vertical	אנכי
+docx.page.portrait	לאורך
+docx.page.landscape	לרוחב
+docx.page.letter	Letter
+docx.page.margins-normal	שוליים: רגילים
+docx.page.margins-narrow	שוליים: צרים
+docx.page.margins-wide	שוליים: רחבים
+docx.page.color	צבע עמוד
+docx.page.color.none	ללא צבע
+docx.page.multiple-pages	עמודים מרובים
+docx.page.multiple-pages.normal	רגיל
+docx.page.multiple-pages.mirror-margins	שוליים מראה
+docx.page.multiple-pages.book-fold	קיפול ספר
+docx.page.multiple-pages.reverse-book-fold	קיפול ספר הפוך
+docx.page.multiple-pages.two-on-one	2 עמודים בכל גיליון
+docx.page.book-fold-sheets	גיליונות בכל חוברת
+docx.page.book-fold-sheets.all	הכל
+docx.help-panels.book-fold-sheets-hint	(0 או ריק לכל)
+docx.columns	עמודות
+docx.columns.1	אחת
+docx.columns.2	שתיים
+docx.columns.3	שלוש
+docx.columns.separator	קו בין העמודות
+docx.section.title-page	עמוד ראשון שונה
+docx.section.even-odd	עמודים זוגיים ואי-זוגיים שונים
+docx.section.show-document-text	הצג טקסט מסמך
+docx.section.restart	התחלת מספור עמודים מחדש ב-1
+docx.section.start-page	מספר עמוד התחלתי
+docx.section.page-start-continue	המשך מהמקטע הקודם
+docx.section.page-start-1	התחל מ-1
+docx.section.page-start-2	התחל מ-2
+docx.section.page-start-3	התחל מ-3
+docx.section.page-start-5	התחל מ-5
+docx.section.page-start-10	התחל מ-10
+docx.section.page-start-custom	ציין בהגדרות עמוד…
+docx.underline.types	סגנון קו תחתון
+docx.underline.colors	צבע קו תחתון
+docx.text.scale_menu	קנה מידה של תווים
+docx.text.spacing_menu	מרווח בין תווים
+docx.text.kern_menu	קרנינג
+docx.text.opentype	תכונות OpenType
+docx.text.opentype.ligatures	ליגטורות
+docx.text.opentype.ligatures.none	ללא
+docx.text.opentype.ligatures.standard	רגילות בלבד
+docx.text.opentype.ligatures.standard-contextual	רגילות והקשריות
+docx.text.opentype.ligatures.historical-discretional	היסטוריות ואופציונליות
+docx.text.opentype.ligatures.all	הכל
+docx.text.opentype.num-spacing	מרווח מספרים
+docx.text.opentype.num-spacing.default	ברירת מחדל
+docx.text.opentype.num-spacing.proportional	יחסי
+docx.text.opentype.num-spacing.tabular	טבלאי
+docx.text.opentype.num-form	צורות מספרים
+docx.text.opentype.num-form.default	ברירת מחדל
+docx.text.opentype.num-form.lining	גובה שורה
+docx.text.opentype.num-form.old-style	סגנון ישן
+docx.text.opentype.cntxt-alts	שימוש בחלופות הקשריות
+docx.table-of-contents.levels	רמות המוצגות בתוכן העניינים
+docx.cross-reference	הפניה צולבת
+docx.cross-reference.dialog	הפניה צולבת…
+docx.cross-reference.title	הפניה צולבת
+docx.cross-reference.type	סוג הפניה
+docx.cross-reference.type.heading	כותרת
+docx.cross-reference.type.bookmark	סימנייה
+docx.cross-reference.type.footnote	הערת שוליים
+docx.cross-reference.type.endnote	הערת סיום
+docx.cross-reference.type.caption	איור/טבלה
+docx.cross-reference.kind	הוספת הפניה אל
+docx.cross-reference.kind.text	טקסט
+docx.cross-reference.kind.page	מספר עמוד
+docx.cross-reference.kind.paragraph	מספר פסקה
+docx.cross-reference.kind.note	מספר הערה
+docx.cross-reference.kind.label_number	רק תווית ומספר
+docx.cross-reference.kind.entire_caption	כיתוב מלא
+docx.cross-reference.kind.caption_text	רק טקסט הכיתוב
+docx.cross-reference.kind.relative	מיקום יחסי
+docx.cross-reference.hyperlink	הוספה כקישור
+docx.cross-reference.insert	הוספה
+docx.cross-reference.close	סגירה
+docx.cross-reference.empty	(לא נמצאו פריטים להפניה)
+docx.cross-reference.inserted	הפניה צולבת נוספה.
+docx.date	תאריך ושעה
+docx.track	מעקב אחר שינויים
+docx.table	טבלה
+docx.list.start	התחל מ
+docx.list	התחלת מספור מחדש
+docx.paragraph.pagination	מעברי שורה ועמוד
+docx.paragraph.suppress-auto-hyphens	ללא מקפים
+docx.paragraph.overflow-punct	פיסוק תלוי
+docx.paragraph.auto-space-de	התאמה אוטומטית של רווח בין טקסט אסייתי ללטיני
+docx.paragraph.auto-space-dn	התאמה אוטומטית של רווח בין טקסט אסייתי למספרים
+docx.paragraph.kinsoku	שימוש בכללים אסייתיים לשליטה בתווים הראשון והאחרון
+docx.paragraph.word-wrap	אפשר לטקסט לטיני להישבר באמצע מילה
+docx.paragraph.bidi	כיוון טקסט מימין לשמאל
+docx.paragraph.snap-to-grid	הצמדה לרשת
+docx.page	הגדרות עמוד
+docx.line-numbers	מספרי שורות
+docx.line-numbers.none	ללא
+docx.line-numbers.continuous	רציף
+docx.line-numbers.restart-page	התחלה מחדש בכל עמוד
+docx.line-numbers.restart-section	התחלה מחדש בכל מקטע
+docx.context.font	גופן…
+docx.context.paragraph	פסקה…
+docx.line-numbers.count-by	ספירה לפי
+docx.line-numbers.every-1	כל שורה
+docx.line-numbers.every-5	כל 5 שורות
+docx.line-numbers.every-10	כל 10 שורות
+docx.line-numbers.distance	מהטקסט
+docx.line-numbers.distance-auto	אוטומטי
+docx.line-numbers.distance-5	5 מ״מ
+docx.line-numbers.distance-10	10 מ״מ
+docx.section	מקטע
+docx.print-layout	פריסת הדפסה
+docx.view.read-mode	מצב קריאה
+docx.view.web-layout	פריסת אינטרנט
+docx.view.outline	מתאר
+docx.view.draft	טיוטה
+docx.view.focus	מיקוד
+docx.ruler	סרגל
+docx.vertical-ruler	סרגל אנכי
+docx.ruler-unit	יחידות סרגל
+docx.ruler-unit.cm	סנטימטרים (ס״מ)
+docx.ruler-unit.mm	מילימטרים (מ״מ)
+docx.ruler-unit.inch	אינצ׳ים (in)
+docx.ruler-unit.point	נקודות (נק׳)
+docx.ruler-unit.pica	פיקה (pica)
+docx.gridlines	קווי רשת
+docx.formatting-marks	הצג תווי עיצוב
+docx.white-space	רווח לבן בין עמודים
+docx.page-movement	ניווט בין עמודים
+docx.page-movement.vertical	אנכי
+docx.page-movement.side-to-side	צד לצד
+docx.view.marks-options	אפשרויות תווי עיצוב
+docx.view.marks.spaces	רווחים
+docx.view.marks.tabs	תווי טאב
+docx.view.marks.paragraph	סימני פסקה
+docx.view.marks.line-breaks	מעברי שורה
+docx.view.marks.hidden	טקסט מוסתר
+docx.page-break	מעבר עמוד
+docx.column-break	מעבר עמודה
+docx.header-footer	כותרת עליונה ותחתונה
+docx.page-number	מספר עמוד
+docx.page-number.position	מיקום מספר העמוד
+docx.page-number.bottom	תחתית העמוד (כותרת תחתונה)
+docx.page-number.bottom-left	שמאל
+docx.page-number.bottom-center	מרכז
+docx.page-number.bottom-right	ימין
+docx.page-number.top	ראש העמוד (כותרת עליונה)
+docx.page-number.top-left	שמאל
+docx.page-number.top-center	מרכז
+docx.page-number.top-right	ימין
+docx.page-number.current	מיקום נוכחי
+docx.table-of-contents	תוכן עניינים
+docx.cell-borders.all-borders	כל הגבולות
+docx.color-panel.check-6-digit-rgb-value	בדוק את ערך ה-RGB בן 6 הספרות (למשל 2A7FC1) ואת הבחירה בטקסט.
+docx.color-panel.rgb-6-digit-hex	RGB (הקסדצימלי בן 6 ספרות)
+docx.editing.replacing-deleting-across-multiple	החלפה או מחיקה על פני כמה פסקאות במעקב אחר שינויים אינה נתמכת. ערוך פסקה אחת בכל פעם.
+docx.editing.select-changes-accept-reject	בחר שינויים לקבלה או לדחייה באותו גוף טקסט, כותרת או הערת שוליים.
+docx.find.replacing-across-multiple	החלפה על פני כמה פסקאות בזמן מעקב אחר שינויים אינה נתמכת.
+docx.find.search-results-have-changed-check	תוצאות החיפוש השתנו. בדוק את הפריטים להחלפה.
+docx.find.not-found	לא נמצא
+docx.find.find-whole-words-only	חפש מילים שלמות בלבד
+docx.find.use-wildcards	השתמש בתווים כלליים
+docx.font-panel.check-font-name-selection-if	בדוק את שם הגופן ואת הבחירה. אם המסמך השתנה, פתח מחדש את ההגדרות.
+docx.font-panel.blank-means-not-specified-mixed	ריק פירושו לא צוין או מעורב. רק שמות גופנים ששונו מוחלים.
+docx.font-panel.latin-font	גופן לטיני
+docx.font-panel.east-asian-font	גופן מזרח אסייתי
+docx.font-panel.complex-script-font	גופן כתב מורכב
+docx.link-panel.https-start-bookmark	https://… (התחל ב-# לסימנייה)
+docx.mod.page	עמוד
+docx.mod.zoom-page-width	התאמה לרוחב העמוד
+docx.misc.outline	מתאר
+docx.paragraph-decorations.single	בודד
+docx.chrome.triple	משולש
+docx.paragraph-decorations.fine-dashed	מקווקו דק
+docx.paragraph-decorations.dash-dot-stroked	קו-נקודה מודגש
+docx.paragraph-decorations.thin-thick-narrow-gap	דק-עבה (רווח צר)
+docx.paragraph-decorations.thick-thin-narrow-gap	עבה-דק (רווח צר)
+docx.paragraph-decorations.thin-thick-thin-narrow-gap	דק-עבה-דק (רווח צר)
+docx.paragraph-decorations.thin-thick-medium-gap	דק-עבה (רווח בינוני)
+docx.paragraph-decorations.thick-thin-medium-gap	עבה-דק (רווח בינוני)
+docx.paragraph-decorations.thin-thick-thin-medium-gap	דק-עבה-דק (רווח בינוני)
+docx.paragraph-decorations.thin-thick-wide-gap	דק-עבה (רווח רחב)
+docx.paragraph-decorations.thick-thin-wide-gap	עבה-דק (רווח רחב)
+docx.paragraph-decorations.thin-thick-thin-wide-gap	דק-עבה-דק (רווח רחב)
+docx.paragraph-decorations.double-wave	גל כפול
+docx.paragraph-decorations.emboss	הטבעה בולטת
+docx.paragraph-decorations.engrave	הטבעה שקועה
+docx.paragraph-decorations.outset	בולט
+docx.paragraph-decorations.inset	שקוע
+docx.paragraph-decorations.light-red	אדום בהיר
+docx.paragraph-panel.document-has-changed-reopen	המסמך השתנה. פתח מחדש את הגדרות הפסקה.
+docx.paragraph-panel.check-numbers-paragraph-selection	בדוק את המספרים, את בחירת הפסקה ואת סוג מרווח השורות.
+docx.paragraph-panel.spacing-indent-unit-pt-use	יחידת מרווח והזחה: נק׳. השתמש בערך שלילי לשורה ראשונה תלויה.
+docx.paragraph-panel.before	לפני
+docx.paragraph-panel.after	אחרי
+docx.paragraph-panel.left-indent	הזחה משמאל
+docx.paragraph-panel.right-indent	הזחה מימין
+docx.paragraph-panel.first-line	שורה ראשונה
+docx.paragraph-panel.line-spacing-mixed	מרווח שורות (מעורב)
+docx.paragraph-panel.line-spacing-multiple	מרווח שורות
+docx.paragraph-panel.line-spacing-pt	מרווח שורות
+docx.paragraph-panel.line-spacing-multiple-unit	×
+docx.paragraph-panel.blank-means-mixed-only-changed	ריק פירושו מעורב. רק פריטים ששונו מוחלים.
+docx.picture-panel.check-picture-selection-value	בדוק את בחירת התמונה וערך בין 0.01 ל-1584 נק׳. כאשר יחס הגובה-רוחב נעול, שנה את הרוחב או את הגובה.
+docx.picture-panel.width-pt	רוחב
+docx.picture-panel.height-pt	גובה
+docx.picture-panel.lock-aspect-ratio	נעילת יחס גובה-רוחב
+docx.picture-panel.picture-size	גודל תמונה
+docx.common.color	צבע
+docx.common.italic	נטוי
+docx.style-panel.justify	יישור לשני הצדדים
+docx.style-panel.update-match-selection	עדכון לפי הבחירה
+docx.table-size-panel.check-table-selection-values-width	בדוק את בחירת הטבלה והערכים (רוחב/גובה 0.05-1584 נק׳; 0 לגובה אוטומטי).
+docx.table-size-panel.changes-width-column-where	משנה את רוחב העמודה שבה מתחיל התא הנבחר ואת גובה השורה שלו.
+docx.table-size-panel.column-width-pt	רוחב עמודה
+docx.table-size-panel.row-height-pt	גובה שורה
+docx.table-size-panel.table-column-width-row-height	רוחב עמודה וגובה שורה בטבלה
+docx.toolbar.subtitle	כותרת משנה
+docx.toolbar.heading-1	כותרת 1
+docx.toolbar.heading-2	כותרת 2
+docx.toolbar.heading-3	כותרת 3
+docx.toolbar.automatic-black	אוטומטי (שחור)
+docx.toolbar.bright-green	ירוק בהיר
+docx.toolbar.pink	ורוד
+docx.toolbar.gray-25-percent	אפור 25%
+docx.toolbar.dark-teal	כחול-ירוק כהה
+docx.toolbar.dark-green	ירוק כהה
+docx.toolbar.dark-pink	ורוד כהה
+docx.toolbar.dark-yellow	צהוב כהה
+docx.toolbar.gray-50-percent	אפור 50%
+docx.toolbar.quote	ציטוט
+docx.toolbar.intense-quote	ציטוט מודגש
+docx.toolbar.list-paragraph	פסקת רשימה
+docx.help-panels.caption	כיתוב
+docx.toolbar.no-spacing	ללא מרווח
+docx.toolbar.toc-heading	כותרת תוכן עניינים
+docx.toolbar.update-style-match-selection	עדכון הסגנון לפי הבחירה
+docx.toolbar.highlight-color	צבע הדגשה
+docx.toolbar.insert-link-k	הוספת קישור (⌘K)
+docx.toolbar.align-left-l	יישור לשמאל (⌘L)
+docx.toolbar.center-e	מרכוז (⌘E)
+docx.toolbar.align-right-r	יישור לימין (⌘R)
+docx.toolbar.justify-j	יישור לשני הצדדים (⌘J)
+docx.toolbar.checklist	רשימת משימות
+docx.toolbar.shading-cell	הצללה (תא)
+docx.toolbar.words-only	מילים בלבד
+docx.toolbar.thick-dotted	מנוקד עבה
+docx.toolbar.thick-dashed	מקווקו עבה
+docx.toolbar.long-dashed	מקווקו ארוך
+docx.toolbar.thick-long-dashed	מקווקו ארוך עבה
+docx.toolbar.thick-dash-dot	קו-נקודה עבה
+docx.toolbar.thick-dash-dot-dot	קו-נקודה-נקודה עבה
+docx.toolbar.thick-wave	גל עבה
+docx.toolbar.100-percent-normal	100% (רגיל)
+docx.toolbar.normal-0-pt	רגיל (0 נק׳)
+docx.toolbar.expanded-plus-0-5-pt	מורחב (+0.5 נק׳)
+docx.toolbar.expanded-plus-1-pt	מורחב (+1 נק׳)
+docx.toolbar.expanded-plus-1-5-pt	מורחב (+1.5 נק׳)
+docx.toolbar.expanded-plus-2-pt	מורחב (+2 נק׳)
+docx.toolbar.expanded-plus-3-pt	מורחב (+3 נק׳)
+docx.toolbar.expanded-plus-4-pt	מורחב (+4 נק׳)
+docx.toolbar.condensed-0-5-pt	מכווץ (-0.5 נק׳)
+docx.toolbar.condensed-1-pt	מכווץ (-1 נק׳)
+docx.toolbar.condensed-1-5-pt	מכווץ (-1.5 נק׳)
+docx.toolbar.condensed-2-pt	מכווץ (-2 נק׳)
+docx.toolbar.multiple	מרובה…
+docx.toolbar.least	לפחות…
+docx.toolbar.exactly	מדויק…
+docx.toolbar.up-heading-1	עד כותרת 1
+docx.toolbar.up-heading-2	עד כותרת 2
+docx.toolbar.up-heading-3	עד כותרת 3
+docx.toolbar.up-heading-4	עד כותרת 4
+docx.common.figure	איור
+docx.toolbar.5-rows-times-3-columns	5 שורות × 3 עמודות
+docx.toolbar.delete-table	מחיקת טבלה
+docx.toolbar.row-height-auto	גובה שורה: אוטומטי
+docx.toolbar.row-height-least	גובה שורה: לפחות
+docx.toolbar.row-height-exactly	גובה שורה: מדויק
+docx.toolbar.cell-vertical-alignment-top	יישור אנכי של תא: למעלה
+docx.toolbar.cell-vertical-alignment-center	יישור אנכי של תא: מרכז
+docx.toolbar.cell-vertical-alignment-bottom	יישור אנכי של תא: למטה
+docx.toolbar.restart-1	התחל מחדש מ-1
+docx.toolbar.continue-previous-list	המשך את הרשימה הקודמת
+docx.toolbar.keep-next	שמור עם הבאה
+docx.toolbar.keep-lines-together	שמור שורות יחד
+docx.toolbar.page-break-before	מעבר עמוד לפני
+docx.toolbar.hanging-punctuation	פיסוק תלוי
+docx.toolbar.automatically-adjust-space-between	התאמה אוטומטית של רווח בין טקסט אסייתי ללטיני
+docx.toolbar.automatically-adjust-space-between-2	התאמה אוטומטית של רווח בין טקסט אסייתי למספרים
+docx.toolbar.use-asian-rules-controlling-first	שימוש בכללים אסייתיים לשליטה בתווים הראשון והאחרון
+docx.toolbar.allow-latin-text-wrap-middle	אפשר לטקסט לטיני להישבר באמצע מילה
+docx.toolbar.edit-header-section	עריכת כותרת עליונה למקטע זה
+docx.toolbar.edit-footer-section	עריכת כותרת תחתונה למקטע זה
+docx.toolbar.edit-first-page-header	עריכת כותרת עליונה של העמוד הראשון
+docx.toolbar.edit-first-page-footer	עריכת כותרת תחתונה של העמוד הראשון
+docx.toolbar.edit-even-page-header	עריכת כותרת עליונה של עמוד זוגי
+docx.toolbar.edit-even-page-footer	עריכת כותרת תחתונה של עמוד זוגי
+docx.toolbar.link-header-previous	קישור הכותרת העליונה לקודמת
+docx.toolbar.link-footer-previous	קישור הכותרת התחתונה לקודמת
+docx.toolbar.page-number-1-2-3	מספר עמוד: 1, 2, 3
+docx.toolbar.page-number-i-ii-iii	מספר עמוד: i, ii, iii
+docx.toolbar.page-number-i-ii-iii-2	מספר עמוד: I, II, III
+docx.toolbar.page-number-b-c	מספר עמוד: a, b, c
+docx.toolbar.page-number-b-c-2	מספר עמוד: A, B, C
+docx.toolbar.automatic	אוטומטי
+docx.color-panel.underline-color	צבע קו תחתון
+docx.misc.track-changes	מעקב אחר שינויים
+docx.common.table	טבלה
+docx.common.exactly	מדויק
+docx.chrome.superscript	כתב עילי
+docx.chrome.subscript	כתב תחתי
+docx.context-menu.delete-row	מחיקת שורה
+docx.context-menu.delete-column	מחיקת עמודה
+docx.paragraph-panel.align-indent	יישור והזחה
+docx.cell-structure.merging-splitting-cells-can-t	לא ניתן לשמור מיזוג או פיצול של תאים במסמך זה: {error}
+docx.find.i-n	{i} מתוך {n}
+docx.find.n-results	{n} תוצאות
+docx.mod.n-characters	{n} תווים
+docx.style-panel.modify-style-name	שינוי סגנון: {name}
+docx.help-panels.heading-n	כותרת {n}
+docx.toolbar.toc-n	תוכן עניינים {n}
+docx.toolbar.update-name-match-selection	עדכון {name} לפי הבחירה
+docx.toolbar.emphasis-mark	סימן הדגשה
+docx.toolbar.none	(ללא)
+docx.toolbar.dot	נקודה
+docx.toolbar.comma	פסיק
+docx.toolbar.circle	עיגול
+docx.toolbar.under-dot	נקודה מתחת
+docx.toolbar.phonetic-guide	מדריך הגייה…
+docx.ruby-panel.phonetic-guide	מדריך הגייה
+docx.ruby-panel.ruby-text	טקסט הגייה
+docx.ruby-panel.remove-ruby	מחיקת הגייה
+docx.ruby-panel.select-text-add-phonetic-guide	בחר את הטקסט שאליו יש להוסיף מדריך הגייה
+xlsx.table-to-range	המרה לטווח
+xlsx.conditional-menu	עיצוב מותנה
+xlsx.cf-highlight	כללי הדגשת תאים
+xlsx.cf-top-bottom	כללי ערכים עליונים/תחתונים
+xlsx.cf-bars	פסי נתונים
+xlsx.cf-scales	סולמות צבע
+xlsx.cf-icon-sets	קבוצות סמלים
+docx.conditional-quick.text-contains	טקסט שמכיל…
+docx.conditional-quick.duplicate-values	ערכים כפולים
+docx.conditional-quick.unique-values	ערכים ייחודיים
+docx.conditional-quick.top-10-items	10 הפריטים הראשונים
+docx.conditional-quick.top-10-percent	10% הראשונים
+docx.conditional-quick.bottom-10-items	10 הפריטים האחרונים
+docx.conditional-quick.bottom-10-percent	10% האחרונים
+docx.conditional-quick.green-yellow-red	ירוק - צהוב - אדום
+docx.conditional-quick.red-yellow-green	אדום - צהוב - ירוק
+docx.conditional-quick.green-white-red	ירוק - לבן - אדום
+docx.conditional-quick.red-white-green	אדום - לבן - ירוק
+docx.conditional-quick.blue-white-red	כחול - לבן - אדום
+docx.conditional-quick.red-white-blue	אדום - לבן - כחול
+docx.conditional-quick.white-green	לבן - ירוק
+docx.conditional-quick.green-yellow	ירוק - צהוב
+docx.conditional-quick.3-arrows-colored	3 חצים (צבעוניים)
+docx.conditional-quick.3-traffic-lights-unrimmed	3 רמזורים (ללא מסגרת)
+docx.conditional-quick.3-symbols-circled	3 סמלים (בעיגול)
+docx.conditional-quick.3-flags	3 דגלים
+docx.conditional-quick.4-arrows-colored	4 חצים (צבעוניים)
+docx.conditional-quick.5-arrows-colored	5 חצים (צבעוניים)
+docx.conditional-quick.5-ratings	5 דירוגים
+docx.conditional-quick.clear-rules-selected-cells	ניקוי כללים מהתאים שנבחרו
+docx.conditional-quick.clear-rules-entire-sheet	ניקוי כללים מכל הגיליון
+docx.page.setup	הגדרות עמוד…
+docx.notes.settings	הגדרות הערות שוליים והערות סיום…
+docx.toolbar.table-style-options	אפשרויות סגנון טבלה
+docx.table-design.header-row	שורת כותרת
+docx.table-design.total-row	שורת סיכום
+docx.table-design.first-column	עמודה ראשונה
+docx.table-design.last-column	עמודה אחרונה
+docx.toolbar.banded-rows	שורות מפוספסות
+docx.toolbar.banded-columns	עמודות מפוספסות
+docx.toolbar.combine-characters	שילוב תווים
+docx.toolbar.none-2	(ללא)
+docx.toolbar.no-brackets	ללא סוגריים
+docx.toolbar.enclose-characters	הקפת תווים
+docx.ruby-panel.select-1-2-characters-enclose	בחר תו אחד או שניים להקפה
+docx.cell.merge-below	מיזוג עם התא שמתחת
+docx.cell.unmerge-below	ביטול מיזוג אנכי
+docx.toolbar.distribute-columns-evenly	פיזור עמודות באופן שווה
+docx.help-panels.enter-whole-number-1-more	הזן מספר שלם של 1 ומעלה למספר עמוד ההתחלה.
+docx.chrome.text-direction	כיוון טקסט
+docx.help-panels.blank-continue	ריק = המשך
+docx.table.select-cell	בחירת תא
+docx.table.select-row	בחירת שורה
+docx.table.select-table	בחירת טבלה
+docx.table.to-text	המרת טבלה לטקסט (טאבים)
+docx.table.from-text	המרת טקסט לטבלה (טאבים)
+docx.table-convert.document-cannot-save-table-text	המסמך אינו יכול לשמור את המרת הטבלה לטקסט: {error}
+docx.paragraph-panel.widow-orphan-control	בקרת שורה יתומה/שורה בודדת
+docx.paragraph-panel.suppress-line-numbers	ביטול מספרי שורות
+docx.paragraph-panel.don-t-hyphenate	ללא מקפים
+docx.toolbar.distribute-rows-evenly	פיזור שורות באופן שווה
+docx.table.equal-columns	פיזור עמודות באופן שווה
+docx.table.equal-rows	פיזור שורות באופן שווה
+docx.table.autofit	התאמה אוטומטית
+docx.table.autofit-contents	התאמה אוטומטית לתוכן
+docx.table.autofit-window	התאמה אוטומטית לחלון
+docx.table.autofit-fixed	רוחב עמודה קבוע
+docx.toolbar.autofit-contents	התאמה אוטומטית לתוכן
+docx.toolbar.autofit-window	התאמה אוטומטית לחלון
+docx.toolbar.fixed-column-width	רוחב עמודה קבוע
+docx.bullet	תבליטים
+docx.bullet.toggle	תבליטים
+docx.list.toggle	מספור
+docx.bullet.format	עיצוב תבליט
+docx.bullet.suffix	תו שאחרי התבליט
+docx.bullet.disc	עיגול מלא
+docx.bullet.circle	עיגול
+docx.bullet.square	ריבוע
+docx.bullet.diamond	מעוין
+docx.bullet.arrow	חץ
+docx.bullet.check	סימן וי
+docx.bullet.dash	מקף
+docx.bullet.box	תיבה
+docx.bullet.diamond-outline	מעוין מתאר
+docx.bullet.star	כוכב
+docx.bullet.star-outline	כוכב מתאר
+docx.bullet.check-heavy	סימן וי כבד
+docx.bullet.four-diamonds	ארבעה מעוינים
+docx.bullet.sparkle	ניצוץ
+docx.bullet.arrow-right	חץ ימינה
+docx.bullet.suffix-tab	תו טאב
+docx.bullet.suffix-space	רווח
+docx.bullet.suffix-none	כלום
+docx.cell.direction	כיוון טקסט
+docx.cell.direction.lrtb	אופקי
+docx.cell.direction.tbrl	אנכי (מימין לשמאל)
+docx.cell.direction.tblrv	אנכי (משמאל לימין)
+docx.cell.direction.btlr	סיבוב 270° (מלמטה למעלה)
+docx.cell.margins	שוליי תא
+docx.cell.margins.normal	רגיל (משמאל/מימין 5.4 נק׳)
+docx.cell.margins.none	ללא (0 נק׳)
+docx.cell.margins.narrow	צר (למעלה/למטה 2 נק׳, משמאל/מימין 3 נק׳)
+docx.cell.margins.wide	רחב (למעלה/למטה 4 נק׳, משמאל/מימין 8 נק׳)
+docx.cell.wrap-text	גלישת טקסט בתא
+docx.toolbar.cell-margins	שוליי תא
+docx.toolbar.wrap-text-cell	גלישת טקסט בתא
+docx.table.align	יישור טבלה
+docx.table.align.left	יישור לשמאל
+docx.table.align.center	יישור למרכז
+docx.table.align.right	יישור לימין
+docx.table.indent	הזחת טבלה משמאל
+docx.table.indent.0	ללא (0 נק׳)
+docx.table.indent.1	תו 1 (10.5 נק׳)
+docx.table.indent.2	2 תווים (21 נק׳)
+docx.table.indent.3	3 תווים (31.5 נק׳)
+docx.table.indent.4	4 תווים (42 נק׳)
+docx.table.indent.none	ללא (0 מ״מ)
+docx.table.indent.5mm	5 מ״מ
+docx.table.indent.10mm	10 מ״מ
+docx.table.indent.15mm	15 מ״מ
+docx.table.indent.20mm	20 מ״מ
+docx.toolbar.table-alignment	יישור טבלה
+docx.toolbar.table-indent	הזחת טבלה
+docx.table.split	פיצול טבלה
+docx.table.select	בחירה
+docx.table.select.cell	בחירת תא
+docx.table.select.column	בחירת עמודה
+docx.table.select.row	בחירת שורה
+docx.table.select.table	בחירת טבלה
+docx.table.cell-insert	הוספת תאים
+docx.table.cell-insert.shift-right	הוספת תאים (הזז ימינה)
+docx.table.cell-insert.shift-down	הוספת תאים (הזז למטה)
+docx.table.delete-cell	מחיקת תאים
+docx.table.cell-delete.shift-left	מחיקת תאים (הזז שמאלה)
+docx.table.cell-delete.shift-up	מחיקת תאים (הזז למעלה)
+docx.toolbar.select-cell	בחירת תא
+docx.toolbar.select-column	בחירת עמודה
+docx.toolbar.select-row	בחירת שורה
+docx.misc.insert-cells	הוספת תאים
+docx.context-menu.insert-cells-shift-down	הוספת תאים (הזז למטה)
+docx.misc.delete-cells	מחיקת תאים
+docx.context-menu.delete-cells-shift-up	מחיקת תאים (הזז למעלה)
+docx.toolbar.select-table	בחירת טבלה
+docx.picture.border	גבול תמונה
+docx.picture.border.none	ללא גבול
+docx.picture.border.width	עובי
+docx.picture.border.w050	0.5 נק׳
+docx.picture.border.w100	1 נק׳
+docx.picture.border.w150	1.5 נק׳
+docx.picture.border.w225	2.25 נק׳
+docx.picture.border.w300	3 נק׳
+docx.picture.border.w450	4.5 נק׳
+docx.picture.border.w600	6 נק׳
+docx.picture.border.color	צבע
+docx.picture.border.color.black	שחור
+docx.picture.border.color.gray	אפור
+docx.picture.border.color.red	אדום
+docx.picture.border.color.blue	כחול
+docx.picture.border.color.green	ירוק
+docx.picture.border.color.orange	כתום
+docx.picture.border.dash	קווקו
+docx.picture.border.dash.solid	מלא
+docx.picture.border.dash.dot	נקודות עגולות
+docx.picture.border.dash.dash	מקף
+docx.picture.border.dash.lgdash	מקף ארוך
+docx.picture.border.dash.dashdot	מקף-נקודה
+docx.picture.border.label	גבול
+docx.picture.crop-to-shape	חיתוך לצורה
+docx.picture.crop-to-shape.label	חיתוך לצורה
+docx.picture.crop-to-shape.rect	מלבן
+docx.picture.crop-to-shape.round-rect	מלבן מעוגל
+docx.picture.crop-to-shape.ellipse	אליפסה
+docx.picture.crop-to-shape.triangle	משולש שווה-שוקיים
+docx.picture.crop-to-shape.diamond	מעוין
+docx.picture.crop-to-shape.parallelogram	מקבילית
+docx.picture.crop-to-shape.trapezoid	טרפז
+docx.picture.crop-to-shape.hexagon	משושה
+docx.picture.crop-to-shape.octagon	מתומן
+docx.picture.crop-to-shape.heart	לב
+docx.picture.crop-to-shape.star5	כוכב: 5 קודקודים
+docx.picture.crop-to-shape.cloud	ענן
+docx.picture.crop-to-shape.arrow	חץ ימינה
+docx.picture.crop-to-shape.teardrop	טיפה
+docx.picture.crop-to-shape.callout	כרזה מלבנית מעוגלת
+docx.picture.recolor	שינוי צבע
+docx.picture.recolor.none	ללא שינוי צבע
+docx.picture.recolor.grayscale	גווני אפור
+docx.picture.recolor.sepia	ספיה
+docx.picture.recolor.washout	דהוי
+docx.picture.recolor.bw50	שחור ולבן 50%
+docx.picture.recolor.blue	כחול
+docx.picture.recolor.green	ירוק
+docx.picture.recolor.red	אדום
+docx.picture.recolor.orange	כתום
+docx.picture.recolor.purple	סגול
+docx.picture.saturation	רוויית צבע
+docx.picture.saturation.0	רוויה 0%
+docx.picture.saturation.50	רוויה 50%
+docx.picture.saturation.100	רוויה 100% (רגיל)
+docx.picture.saturation.200	רוויה 200%
+docx.picture.saturation.300	רוויה 300%
+docx.picture.transparency	שקיפות תמונה
+docx.picture.transparency.0	שקיפות 0% (אטום)
+docx.picture.transparency.15	שקיפות 15%
+docx.picture.transparency.30	שקיפות 30%
+docx.picture.transparency.50	שקיפות 50%
+docx.picture.transparency.65	שקיפות 65%
+docx.picture.transparency.80	שקיפות 80%
+docx.picture.soft-edge	קצוות רכים
+docx.picture.soft-edge.none	ללא
+docx.picture.soft-edge.1pt	1 נק׳
+docx.picture.soft-edge.2pt5	2.5 נק׳
+docx.picture.soft-edge.5pt	5 נק׳
+docx.picture.soft-edge.10pt	10 נק׳
+docx.table.cell-spacing	מרווח בין תאים
+docx.table.cell-spacing.none	ללא (0 נק׳)
+docx.table.cell-spacing.1pt	1 נק׳
+docx.table.cell-spacing.2pt	2 נק׳
+docx.table.cell-spacing.3pt	3 נק׳
+docx.table.cell-spacing.4pt	4 נק׳
+docx.table.cell-spacing.6pt	6 נק׳
+docx.toolbar.cell-spacing	מרווח בין תאים
+docx.help-panels.word-count	ספירת מילים
+docx.help-panels.selected-text	הטקסט שנבחר
+docx.help-panels.entire-document	כל המסמך
+docx.help-panels.pages	עמודים
+docx.help-panels.words	מילים
+docx.help-panels.characters-no-spaces	תווים (ללא רווחים)
+docx.help-panels.characters-spaces	תווים (עם רווחים)
+docx.help-panels.paragraphs	פסקאות
+docx.help-panels.lines	שורות
+docx.help-panels.half-width-words	מילים אלפאנומריות ברוחב חצי
+docx.help-panels.full-width-chars	תווים ברוחב מלא + קטקנה ברוחב חצי
+docx.help-panels.include-notes	כלול תיבות טקסט, הערות שוליים והערות סיום
+docx.paste-special	הדבקה מיוחדת
+docx.paste-special.keep-source	שמירה על עיצוב המקור
+docx.paste-special.match-format	התאמה לעיצוב היעד
+docx.paste-special.text-only	שמירה על טקסט בלבד
+docx.paste-special.format-only	הדבקת עיצוב בלבד
+docx.paste-special.markdown	הדבקה כ-Markdown
+docx.edit.copy-markdown	העתקה כ-Markdown
+docx.options.paste-default	התנהגות הדבקה ברירת מחדל
+docx.options.paste-default.keep-source	שמירה על עיצוב המקור (ברירת מחדל)
+docx.options.paste-default.merge-format	מיזוג עיצוב
+docx.options.paste-default.text-only	שמירה על טקסט בלבד
+docx.edit.overtype	כתיבה על גבי טקסט
+docx.status.insert	הוספה
+docx.status.overtype	כתיבה על גבי טקסט
+docx.status.read-mode	מצב קריאה
+docx.status.web-layout	פריסת אינטרנט
+docx.status.outline	מתאר
+docx.status.draft	טיוטה
+docx.table.sort	מיון
+docx.table.sort.asc	מיון בסדר עולה (ללא שורת הכותרת)
+docx.table.sort.desc	מיון בסדר יורד (ללא שורת הכותרת)
+docx.table.sort.asc-all	מיון בסדר עולה (כולל שורת הכותרת)
+docx.table.sort.desc-all	מיון בסדר יורד (כולל שורת הכותרת)
+align.distribute	מפוזר
+docx.table.wrap	עטיפת טקסט
+docx.table.wrap.none	ללא (בשורה)
+docx.table.wrap.around-left	סביב (משמאל)
+docx.table.wrap.around-center	סביב (מרכז)
+docx.table.wrap.around-right	סביב (מימין)
+docx.table.float-distance	מרחק מהטקסט שמסביב
+docx.table.float-distance.none	ללא (0 נק׳)
+docx.table.float-distance.standard	רגיל (משמאל/מימין 9 נק׳, למעלה/למטה 0 נק׳)
+docx.table.float-distance.medium	בינוני (משמאל/מימין 9 נק׳, למעלה/למטה 6 נק׳)
+docx.table.float-distance.large	גדול (משמאל/מימין 18 נק׳, למעלה/למטה 12 נק׳)
+docx.toolbar.text-wrapping-table	עטיפת טקסט (טבלה)
+docx.table.style	סגנון טבלה
+docx.table.style.none	טבלה רגילה (ללא)
+docx.table.style.table-grid	רשת טבלה
+docx.toolbar.table-style	סגנון טבלה
+docx.picture.wrap	עטיפת טקסט (תמונה)
+docx.picture.wrap.inline	בשורה עם הטקסט
+docx.picture.wrap.square	מרובע
+docx.picture.wrap.tight	הדוק
+docx.picture.wrap.through	דרך הטקסט
+docx.picture.wrap.top-and-bottom	למעלה ולמטה
+docx.picture.wrap.behind-text	מאחורי הטקסט
+docx.picture.wrap.in-front-of-text	מעל הטקסט
+docx.picture.distance	מרחק מהטקסט שמסביב (תמונה)
+docx.picture.distance.none	ללא (0 נק׳)
+docx.picture.distance.standard	רגיל (משמאל/מימין 9 נק׳, למעלה/למטה 0 נק׳)
+docx.picture.distance.medium	בינוני (משמאל/מימין 9 נק׳, למעלה/למטה 6 נק׳)
+docx.picture.distance.large	גדול (משמאל/מימין 18 נק׳, למעלה/למטה 12 נק׳)
+docx.picture.align-h	יישור אופקי (תמונה)
+docx.picture.align-h.left	שמאל
+docx.picture.align-h.center	מרכז
+docx.picture.align-h.right	ימין
+docx.toolbar.text-wrapping-picture	עטיפת טקסט (תמונה)
+docx.misc.distance-surrounding-text-picture	מרחק מהטקסט שמסביב (תמונה)
+docx.toolbar.horizontal-alignment-picture	יישור אופקי (תמונה)
+docx.toolbar.distance-text-picture	מרחק מהטקסט (תמונה)
+docx.picture.align-v	יישור אנכי (תמונה)
+docx.picture.align-v.top	למעלה
+docx.picture.align-v.center	מרכז
+docx.picture.align-v.bottom	למטה
+docx.toolbar.vertical-alignment-picture	יישור אנכי (תמונה)
+docx.picture.allow-overlap	אפשר חפיפה
+docx.picture.lock-anchor	נעילת עוגן
+docx.picture.layout-in-cell	פריסה בתא טבלה
+docx.picture.move-with-text	הזז עם הטקסט
+docx.picture.fix-position-on-page	קבע מיקום בעמוד
+docx.picture.zorder	סדר (תמונה)
+docx.toolbar.order-picture	סדר (תמונה)
+docx.picture.align-distribute	יישור ופיזור (תמונה)
+docx.picture.align.left	יישור לשמאל
+docx.picture.align.center	יישור למרכז
+docx.picture.align.right	יישור לימין
+docx.picture.align.top	יישור למעלה
+docx.picture.align.middle	יישור לאמצע
+docx.picture.align.bottom	יישור למטה
+docx.picture.distribute.horizontally	פיזור אופקי
+docx.picture.distribute.vertically	פיזור אנכי
+docx.picture.align-to.margin	יישור לשוליים
+docx.picture.align-to.page	יישור לעמוד
+docx.toolbar.align-distribute-picture	יישור ופיזור (תמונה)
+docx.page.borders	גבולות עמוד
+docx.page.borders.none	ללא
+docx.page.borders.box-thin	מסגרת (0.5 נק׳)
+docx.page.borders.box-medium	מסגרת (1 נק׳)
+docx.page.borders.box-thick	מסגרת (2 נק׳)
+docx.page.borders.box-double	מסגרת (כפולה)
+docx.page.borders.top-bottom	למעלה ולמטה
+docx.page.borders.from-page	מקצה העמוד
+docx.page.borders.from-text	מהטקסט
+docx.design.style-set	קבוצת סגנונות
+docx.design.style-set.default	ברירת מחדל
+docx.design.style-set.casual	לא רשמי
+docx.design.style-set.centered	ממורכז
+docx.design.style-set.formal	רשמי
+docx.design.style-set.elegant	אלגנטי
+docx.design.style-set.modern	מודרני
+docx.design.style-set.simple	פשוט
+docx.design.style-set.minimalist	מינימליסטי
+docx.design.paragraph-spacing	מרווח פסקאות
+docx.design.paragraph-spacing.default	ברירת מחדל
+docx.design.paragraph-spacing.none	ללא מרווח פסקאות
+docx.design.paragraph-spacing.compact	קומפקטי
+docx.design.paragraph-spacing.tight	צפוף
+docx.design.paragraph-spacing.open	מרווח
+docx.design.paragraph-spacing.relaxed	רחב
+docx.design.paragraph-spacing.double	כפול
+docx.design.theme-fonts	גופנים
+docx.design.theme-fonts.office	Office (Aptos)
+docx.design.theme-fonts.calibri	Office 2007-2022 (Calibri)
+docx.design.theme-fonts.arial	Arial
+docx.design.theme-fonts.times	Times New Roman
+docx.design.theme-fonts.century-gothic	Century Gothic
+docx.design.theme-fonts.meiryo	Meiryo
+docx.design.set-as-default	הגדר כברירת מחדל
+docx.design.set-as-default.done	הסגנונות והערכה הנוכחיים הוגדרו כברירת מחדל למסמכים חדשים.
+docx.toolbar.right-left-text-direction	כיוון טקסט מימין לשמאל
+docx.toolbar.snap-grid	הצמדה לרשת
+docx.field.page	מספר עמוד
+docx.field.numpages	סך הכל עמודים
+docx.field.date	תאריך
+docx.field.time	שעה
+docx.field.createdate	תאריך יצירה
+docx.field.savedate	תאריך שמירה
+docx.field.filename	שם קובץ
+docx.field.filesize	גודל קובץ
+docx.field.docvariable	משתנה מסמך (DOCVARIABLE)
+docx.field.username	שם משתמש (USERNAME)
+docx.field.userinitials	ראשי תיבות של משתמש (USERINITIALS)
+docx.field.quote	טקסט מילולי (QUOTE)
+docx.field.symbol	סמל / תו (SYMBOL)
+docx.field.set	הגדרת סימנייה (SET)
+docx.field.ask	משתנה הנחיה (ASK)
+docx.field.fillin	טקסט למילוי (FILLIN)
+docx.field.hyperlink	קישור (HYPERLINK)
+docx.field.template	תבנית (TEMPLATE)
+docx.field.advance	היסט טקסט (ADVANCE)
+docx.field.info	מידע על המסמך (INFO)
+docx.field.nested-page-calc	נוסחה מקוננת (= { PAGE } + 1)
+docx.field.author	מחבר
+docx.field.title	כותרת
+docx.field.subject	נושא
+docx.field.docprop-author	מחבר (מאפיין)
+docx.field.docprop-title	כותרת (מאפיין)
+docx.field.seq-figure	מספר רצף
+docx.field.listnum	מספר רשימה בשורה (LISTNUM)
+docx.field.autonum	מספר פסקה (AUTONUM)
+docx.field.autonumout	מספר מתאר (AUTONUMOUT)
+docx.field.pageref	הפניה לעמוד
+docx.field.noteref	הפניה להערת שוליים/הערת סיום
+docx.field.if	ענף מותנה (IF)
+docx.field.compare	השוואה מותנית (COMPARE)
+docx.field.toc	תוכן עניינים (TOC)
+docx.field.toc-custom	תוכן עניינים עם סגנונות מותאמים (TOC \t)
+docx.help-panels.document-properties	מאפייני מסמך
+docx.properties	מאפייני מסמך
+docx.properties.apply	החל
+docx.properties.reset	איפוס
+docx.properties-panel.keywords	מילות מפתח
+docx.properties-panel.manager	מנהל
+docx.properties-panel.company	חברה
+docx.properties-panel.category	קטגוריה
+docx.properties-panel.last-printed	הודפס לאחרונה
+docx.properties-panel.revision	גרסה
+docx.properties-panel.document-properties-updated	מאפייני המסמך עודכנו.
+docx.properties-panel.fonts-section	גופנים
+docx.selection-pane	חלונית בחירה…
+docx.selection-pane.title	בחירה
+docx.selection-pane.empty	אין צורות או תמונות במסמך זה.
+docx.picture.name	שם האובייקט
+docx.accessibility.title	נגישות
+docx.accessibility.passed	לא נמצאו בעיות נגישות.
+docx.accessibility.missing-alt	חסר טקסט חלופי
+docx.accessibility.missing-alt.desc	הוסף תיאור לתמונה או סמן אותה כתמונה דקורטיבית.
+docx.accessibility.table-header	שורת כותרת של הטבלה לא צוינה
+docx.accessibility.table-header.desc	ציין את השורה הראשונה כשורת כותרת.
+docx.accessibility.heading-skip	דילוג ברמת כותרת
+docx.accessibility.ambiguous-link	טקסט קישור לא ברור
+docx.navigation-pane	חלונית ניווט
+docx.navigation.title	ניווט
+docx.navigation.headings	כותרות
+docx.navigation.pages	עמודים
+docx.navigation.results	תוצאות
+docx.navigation.no-headings	לא נמצאו כותרות במסמך זה.
+docx.navigation.search-prompt	הקלד טקסט לחיפוש.
+docx.mark-as-final	סמן כסופי
+docx.read-only-recommended	מומלץ לקריאה בלבד
+docx.infobar.final.title	סומן כסופי
+docx.infobar.final.message	מחבר סימן את המסמך כסופי כדי להניא מעריכה.
+docx.infobar.final.edit-anyway	ערוך בכל זאת
+docx.infobar.readonly.title	מומלץ לקריאה בלבד
+docx.infobar.readonly.message	המחבר מבקש שתפתח מסמך זה לקריאה בלבד, אלא אם אתה צריך לבצע שינויים.
+docx.infobar.readonly.enable-editing	אפשר עריכה
+docx.infobar.readmode.title	מצב קריאה
+docx.infobar.readmode.message	המסמך מוצג במצב קריאה בלבד.
+docx.infobar.readmode.exit	חזרה לפריסת הדפסה
+docx.focus.exit	יציאה ממצב מיקוד (Esc)
+docx.protect	הגבלת עריכה
+docx.protect.formatting	הגבלת עיצוב
+docx.protect.read-only	קריאה בלבד (ללא שינויים)
+docx.protect.comments	הערות בלבד
+docx.protect.forms	מילוי טפסים בלבד
+docx.protect.stop	הפסק הגנה
+docx.infobar.protect.readonly.title	הגבלת עריכה
+docx.infobar.protect.readonly.message	מסמך זה מוגן לקריאה בלבד.
+docx.infobar.protect.comments.title	הגנת הערות
+docx.infobar.protect.comments.message	במסמך זה מותר רק להוסיף הערות ולערוך הערות.
+docx.infobar.protect.forms.title	הגנת טופס
+docx.infobar.protect.forms.message	במסמך זה מותר רק למלא שדות טופס.
+docx.infobar.protect.formatting.title	הגבלות עיצוב
+docx.infobar.protect.formatting.message	העיצוב מוגבל במסמך זה.
+docx.infobar.protect.stop	הפסק הגנה
+docx.page.doc-grid	רשת מסמך…
+docx.help-panels.document-grid	רשת מסמך
+docx.help-panels.no-grid	ללא רשת
+docx.help-panels.lines-only	שורות בלבד
+docx.help-panels.line-pitch	גובה שורה
+docx.help-panels.characters	תווים
+docx.help-panels.character-pitch	רוחב תו
+docx.help-panels.please-enter-positive-number-line	הזן מספר חיובי לגובה שורה או למספר השורות.
+docx.paragraph-panel.indent-units	יחידות הזחה
+docx.paragraph-panel.characters	תווים
+docx.misc.spacing-pt-indents-ch-pt	מרווח: נק׳. הזחות: ch / נק׳. ערך שלילי לתלוי.
+docx.table.formula	נוסחה…
+docx.table-formula-panel.formula	נוסחה
+docx.table-formula-panel.formula-2	נוסחה
+docx.table-formula-panel.insert-formula-into-table-cell	הוסף נוסחה לתא הטבלה.
+docx.table-formula-panel.please-enter-formula	הזן נוסחה.
+docx.table-formula-panel.paste-function	הדבק פונקציה
+docx.table-formula-panel.direction-keywords	מילות מפתח לכיוון
+docx.toolbar.sort-ascending-header-row	מיון עולה (שורת כותרת)
+docx.toolbar.sort-descending-header-row	מיון יורד (שורת כותרת)
+docx.toolbar.sort-ascending-no-header-row	מיון עולה (ללא שורת כותרת)
+docx.toolbar.sort-descending-no-header-row	מיון יורד (ללא שורת כותרת)
+docx.toolbar.none-0-pt	ללא (0 נק׳)
+docx.toolbar.1-character-10-5-pt	תו 1 (10.5 נק׳)
+docx.toolbar.2-characters-21-pt	2 תווים (21 נק׳)
+docx.toolbar.3-characters-31-5-pt	3 תווים (31.5 נק׳)
+docx.toolbar.4-characters-42-pt	4 תווים (42 נק׳)
+docx.toolbar.standard-left-right-9-pt	רגיל (משמאל/מימין 9 נק׳, למעלה/למטה 0 נק׳)
+docx.toolbar.medium-left-right-9-pt	בינוני (משמאל/מימין 9 נק׳, למעלה/למטה 6 נק׳)
+docx.toolbar.large-left-right-18-pt	גדול (משמאל/מימין 18 נק׳, למעלה/למטה 12 נק׳)
+docx.editing.table-grid	רשת טבלה
+docx.toolbar.continue-previous-section	המשך מהמקטע הקודם
+docx.toolbar.start-1	התחל מ-1
+docx.toolbar.start-2	התחל מ-2
+docx.toolbar.start-3	התחל מ-3
+docx.toolbar.start-5	התחל מ-5
+docx.toolbar.start-10	התחל מ-10
+docx.toolbar.page-setup	הגדרות עמוד…
+docx.toolbar.theme-colors	צבעי ערכת נושא
+docx.toolbar.text-1-black	טקסט 1 (שחור)
+docx.toolbar.background-1-white	רקע 1 (לבן)
+docx.toolbar.text-2-dark-blue-gray	טקסט 2 (אפור-כחול כהה)
+docx.toolbar.background-2-light-gray	רקע 2 (אפור בהיר)
+docx.toolbar.accent-2-orange	הדגשה 2 (כתום)
+docx.toolbar.accent-3-gray	הדגשה 3 (אפור)
+docx.toolbar.accent-4-yellow	הדגשה 4 (צהוב)
+docx.toolbar.accent-5-light-blue	הדגשה 5 (כחול בהיר)
+docx.toolbar.accent-6-green	הדגשה 6 (ירוק)
+docx.toolbar.accent-1-lighter-80-percent	הדגשה 1 (בהיר 80%)
+docx.toolbar.accent-1-darker-25-percent	הדגשה 1 (כהה 25%)
+docx.toolbar.accent-2-lighter-80-percent	הדגשה 2 (בהיר 80%)
+docx.toolbar.accent-2-darker-25-percent	הדגשה 2 (כהה 25%)
+docx.toolbar.accent-5-lighter-80-percent	הדגשה 5 (בהיר 80%)
+docx.toolbar.accent-6-lighter-80-percent	הדגשה 6 (בהיר 80%)
+docx.toolbar.horizontal-vertical	אופקי בתוך אנכי
+docx.paragraph-panel.tabs	טאבים…
+docx.toolbar.light-gray	אפור בהיר
+docx.toolbar.show-formatting-marks-8	הצג תווי עיצוב (⌘8)
+docx.track.change-user-name	שינוי שם משתמש...
+docx.options.user-info	מידע על המשתמש...
+docx.user-info.title	מידע על המשתמש
+docx.user-info.description	פרטי משתמש הנרשמים במסמכים (שם וראשי תיבות)
+docx.user-info.name	שם משתמש
+docx.user-info.initials	ראשי תיבות
+docx.user-info.name-placeholder	הזן שם משתמש
+docx.user-info.initials-placeholder	הזן ראשי תיבות
+docx.user-info.apply	החל
+docx.user-info.cancel	ביטול
+docx.user-info.reset-default	איפוס ברירות המחדל
+docx.print-options	אפשרויות הדפסה
+docx.options.print.update-fields	עדכן שדות לפני ההדפסה
+docx.options.print.update-links	עדכן נתונים מקושרים לפני ההדפסה
+docx.options.print.backgrounds	הדפס צבעי רקע ותמונות
+docx.options.print.hidden-text	הדפס טקסט מוסתר
+docx.options.print.markup	הדפס סימונים
+docx.goto.title	מעבר אל
+docx.goto.what	מעבר אל מה
+docx.goto.page	עמוד
+docx.goto.section	מקטע
+docx.goto.line	שורה
+docx.goto.bookmark	סימנייה
+docx.goto.comment	הערה
+docx.goto.footnote	הערת שוליים
+docx.goto.endnote	הערת סיום
+docx.goto.heading	כותרת
+docx.goto.table	טבלה
+docx.goto.graphic	גרפיקה
+docx.goto.btn-jump	מעבר אל
+docx.goto.btn-prev	הקודם
+docx.goto.btn-next	הבא
+docx.goto.btn-close	סגירה
+docx.goto.enter-page	הזן מספר עמוד
+docx.goto.enter-section	הזן מספר מקטע
+docx.goto.enter-line	הזן מספר שורה
+docx.goto.enter-bookmark	הזן או בחר שם סימנייה
+docx.goto.enter-comment	הזן מספר הערה
+docx.goto.enter-footnote	הזן מספר הערת שוליים
+docx.goto.enter-endnote	הזן מספר הערת סיום
+docx.goto.enter-heading	הזן מספר כותרת או בחר
+docx.goto.enter-table	הזן מספר טבלה
+docx.goto.enter-graphic	הזן מספר גרפיקה
+docx.goto.placeholder	הזן מספר או שם (למשל 2, +1, -1)
+docx.goto.not-found	היעד שצוין לא נמצא.
+docx.find.next	חיפוש הבא
+docx.find.previous	חיפוש הקודם
+docx.find.direction	כיוון החיפוש
+docx.find.dir.all	הכול
+docx.find.dir.down	למטה
+docx.find.dir.up	למעלה
+docx.find.scope	חפש ב
+docx.find.scope.all	כל המסמך
+docx.find.scope.main	המסמך הראשי
+docx.find.scope.headers-footers	כותרות עליונות ותחתונות
+docx.find.scope.notes	הערות שוליים והערות סיום
+docx.find.scope.comments	הערות
+docx.find.scope.selection	הבחירה
+docx.find.no-selection	אין בחירה
+docx.view.one-page	עמוד אחד
+docx.view.multiple-pages	עמודים מרובים
+docx.view.page-width	רוחב עמוד
+insert.rich-text	טקסט עשיר
+insert.plain-text	טקסט פשוט
+insert.picture-control	בקרת תוכן תמונה
+insert.building-block-gallery	גלריית בלוקי בניין
+insert.repeating-section	מקטע חוזר
+insert.group	קבוצה
+insert.checkbox	תיבת סימון
+docx.form.checkbox.toggle	הפוך תיבת סימון
+checklist	רשימת בדיקה
+insert.dropdown-list	רשימה נפתחת
+docx.form.dropdown.cycle	בחר את הפריט הבא
+insert.combo-box	תיבת שילוב
+insert.date-picker	בוחר תאריך
+docx.form.date.step	הזז את התאריך למחר
+insert.form-text	שדה טקסט בטופס
+insert.form-checkbox	שדה תיבת סימון בטופס
+insert.form-dropdown	שדה רשימה נפתחת בטופס
+docx.form.legacy-dropdown.cycle	בחר את פריט הרשימה הנפתחת הבא
+docx.form.picture.replace	החלפת תמונה…
+docx.form.picture.reset	איפוס בקרת התמונה לתוכן הזמני
+docx.form.picture.replaced	התמונה הוחלפה
+docx.form.picture.reset-done	אופס לתוכן הזמני
+docx.form.gallery.cycle	בחר את בלוק הבניין הבא
+docx.form.gallery.reset	איפוס גלריית בלוקי הבניין לתוכן הזמני
+docx.form.gallery.cycled	נבחר בלוק הבניין "{part}"
+docx.form.gallery.reset-done	אופס לתוכן הזמני
+docx.form.repeating.add	הוסף מקטע
+docx.form.repeating.delete	מחק מקטע
+docx.form.repeating.cycle	בחר את המקטע הבא
+docx.form.repeating.added	נוסף המקטע "{section}"
+docx.form.repeating.deleted	נמחק המקטע "{section}"
+docx.form.repeating.cycled	נבחר המקטע "{section}"
+docx.form.group	קבץ בקרות
+docx.form.ungroup	בטל קיבוץ בקרות
+docx.form.grouped	בקרת התוכן קובצה
+docx.form.ungrouped	בוטל קיבוץ בקרת התוכן
+docx.form.design-mode	מצב עיצוב
+docx.form.design-mode.enabled	מצב עיצוב הופעל
+docx.form.design-mode.disabled	מצב עיצוב בוטל
+docx.new-window	חלון חדש
+docx.arrange-all	סדר הכול
+docx.split	פיצול
+docx.remove-split	הסר פיצול
+docx.sync-scrolling	גלילה מסונכרנת
+docx.reset-window-position	איפוס מיקום החלון
+docx.interaction	מצב
+docx.interaction.editing	עריכה
+docx.interaction.reviewing	סקירה
+docx.interaction.viewing	צפייה
+docx.status.interaction-editing	עריכה
+docx.status.interaction-reviewing	סקירה
+docx.status.interaction-viewing	צפייה
+docx.infobar.viewing.title	צפייה
+docx.infobar.viewing.message	המסמך במצב צפייה. עבור למצב עריכה כדי לבצע שינויים.
+docx.infobar.viewing.edit	מעבר לעריכה
+docx.interaction.locked-warning	מעקב אחר שינויים נעול. לא ניתן לעבור למצב עריכה.
+docx.find.format.toggle	עיצוב
+docx.find.format.find-label	עיצוב לחיפוש
+docx.find.format.replace-label	עיצוב להחלפה
+docx.find.format.bold	מודגש
+docx.find.format.italic	נטוי
+docx.find.format.underline	קו תחתון
+docx.find.format.strike	קו חוצה
+docx.find.format.clear	ללא עיצוב
+docx.find.format.find-active	עיצוב לחיפוש
+docx.find.format.replace-active	עיצוב להחלפה
+docx.toolbar.shape-text-box-format	עיצוב צורה ותיבת טקסט…
+docx.text-box-panel.place-cursor-before-after-text	מקם את הסמן לפני או אחרי תיבת הטקסט
+docx.table-of-contents.manual	תוכן עניינים ידני
+docx.language	שפה
+docx.language.ja	יפנית
+docx.language.en-US	אנגלית (ארצות הברית)
+docx.language.en-GB	אנגלית (בריטניה)
+docx.language.fr	צרפתית
+docx.language.de	גרמנית
+docx.language.zh	סינית (פשוטה)
+docx.language.ko	קוריאנית
+docx.language.ar	ערבית
+docx.language.he	עברית
+docx.language.set-default	הגדר כשפת ברירת מחדל…
+docx.language.default-set	שפת ברירת המחדל הוגדרה
+docx.text-box-panel.left-pt	שמאל
+docx.text-box-panel.top-pt	למעלה
+docx.text-box-panel.font-size	גודל גופן
+docx.text-box-panel.text-color	צבע טקסט
+docx.outline.promote	קדם כותרת
+docx.outline.demote	הורד כותרת
+docx.outline.move-up	הזז כותרת למעלה
+docx.outline.move-down	הזז כותרת למטה
+docx.outline-ops.cannot-move-any-further	לא ניתן להזיז יותר
+docx.outline-ops.cannot-move-across-section-break	לא ניתן להזיז מעבר למעבר מקטע
+docx.outline-ops.heading-level-cannot-changed-any	לא ניתן לשנות עוד את רמת הכותרת
+docx.outline.collapse	כווץ או הרחב כותרת
+docx.outline.collapse-all	כווץ את כל הכותרות
+docx.outline.expand-all	הרחב את כל הכותרות
+docx.style-panel.automatically-update-style	עדכן את הסגנון באופן אוטומטי
+docx.text-box-panel.fill-color	צבע מילוי
+docx.text-box-panel.outline-color	צבע מתאר
+docx.text-box-panel.line-width-pt	עובי קו
+docx.shape.line	קו
+docx.shape.arrow	חץ
+docx.shape.elbow	מחבר זוויתי
+docx.shape.elbow-arrow	מחבר זוויתי עם חץ
+docx.shape.curved	מחבר מעוקל
+docx.shape.curved-arrow	מחבר מעוקל עם חץ
+docx.text-box-panel.arrow-start	חץ בהתחלה
+docx.text-box-panel.arrow-end	חץ בסוף
+docx.text-box-panel.apply-selection	החל על הטקסט הנבחר
+docx.merge-panel.recipient-list-first-line-field	רשימת נמענים (השורה הראשונה היא שמות השדות; מופרדת בפסיק או בטאב)
+docx.merge-panel.insert-merge-field	הוסף שדה מיזוג
+docx.merge-panel.preview-results	תצוגה מקדימה של התוצאות
+docx.merge-panel.create-individual-documents	צור מסמכים נפרדים…
+docx.merge-panel.no-recipients	אין נמענים
+docx.merge-panel.cannot-read-file	לא ניתן לקרוא את הקובץ
+docx.merge-panel.there-no-recipient-list	אין רשימת נמענים
+docx.merge-panel.there-no-document	אין מסמך
+docx.merge-panel.mail-merge	מיזוג דואר
+docx.mail-merge	מיזוג דואר…
+merge.done	התוצאות של {n} נמענים נשמרו
+docx.picture-panel.picture-corrections	תיקוני תמונה
+docx.picture-panel.brightness-10-percent	בהירות −10%
+docx.picture-panel.brightness-plus-10-percent	בהירות +10%
+docx.picture-panel.contrast-10-percent	ניגודיות −10%
+docx.picture-panel.contrast-plus-10-percent	ניגודיות +10%
+docx.picture-panel.no-recolor	ללא שינוי צבע
+docx.picture-panel.sepia	ספיה
+docx.picture-panel.color-recolor	שינוי צבע
+docx.picture-panel.washout	דהוי
+docx.picture-panel.black-and-white	שחור ולבן 50%
+docx.picture-panel.purple	סגול
+docx.picture-panel.saturation	רוויית צבע
+docx.picture-panel.transparency	שקיפות
+docx.picture-panel.soft-edge	קצוות רכים
+docx.merge-panel.field-sort	שדה למיון לפיו
+docx.merge-panel.field-value-contains-field-value	שדה=ערך (מכיל: שדה~ערך)
+docx.merge-panel.filter	סינון
+docx.merge-panel.recipients-click-leave-out-add	נמענים (לחץ כדי להשמיט או להוסיף)
+docx.index	מפתח
+docx.index.mark	סמן ערך במפתח
+docx.editing.select-text-mark-index-entry	בחר את הטקסט לסימון כערך במפתח, בתוך פסקה אחת
+docx.editing.changes-were-marked-tracked	השינויים סומנו כשינויים במעקב
+docx.editing.documents-combined	המסמכים מוזגו
+docx.kinsoku.menu	תווי מעבר שורה…
+docx.kinsoku.mode	מצב כללי מעבר שורה
+docx.kinsoku.mode.normal	רגיל
+docx.kinsoku.mode.strict	קפדני
+docx.kinsoku.rule_label	הגדרות קבועות מראש
+docx.kinsoku.rule_normal	רגיל (מאפשר תווים קטנים)
+docx.kinsoku.rule_strict	קפדני (JIS סטנדרטי)
+docx.kinsoku.rule_custom	(הגדרה מותאמת)
+docx.kinsoku.title	תווי מעבר שורה
+docx.kinsoku.description	תווים שאסור שהשורה תתחיל או תסתיים בהם (במסמך כולו). שדה ריק משחזר את התווים הסטנדרטיים
+docx.kinsoku.start	לא בתחילת שורה
+docx.kinsoku.end	לא בסוף שורה
+docx.kinsoku.apply	החל
+docx.kinsoku.cancel	סגירה
+docx.kinsoku.reset	שחזר לברירת המחדל
+docx.format.text.color.custom	צבעים נוספים…
+_docx.start-number-first-page	מספר התחלה: {first_page}
+_docx.moved-to-page-page	עבר לעמוד {page}
+_docx.moved-to-section-section	עבר למקטע {section}
+_docx.moved-to-line-line	עבר לשורה {line}
+_docx.moved-to-bookmark-bm-name	עבר לסימנייה "{bm_name}"
+_docx.moved-to-heading-title	עבר לכותרת "{title}"
+_docx.item-name-was-not-found	{item_name} לא נמצא.
+_docx.moved-to-item-name-n	עבר ל{item_name} {n}
+_docx.moved-to-item-name-idx	עבר ל{item_name} {idx}
+_docx.moved-to-bookmark-name	עבר לסימנייה "{name}"
+_docx.picture-n	תמונה {n}
+_docx.heading-level	כותרת {level}
+_docx.table-rows-rows-columns-columns	טבלה ({rows} שורות × {columns} עמודות)
+_docx.author-text	{author}: {text}
+_docx.merged-result-n	תוצאת מיזוג {n}
+_docx.style-st	סגנון: {st}
+_docx.label-clear	{label} (ניקוי)
+_docx.page-page	עמוד {page}
+_docx.blue-accent-1	כחול, הדגשה 1
+_docx.distribute-j	פיזור (⇧⌘J)
+_docx.double-underline	קו תחתון כפול
+_docx.thick-underline	קו תחתון עבה
+_docx.dash-dot-dot	קו-נקודה-נקודה
+_docx.form-choice-1	בחירה 1
+_docx.form-choice-2	בחירה 2
+_docx.form-choice-3	בחירה 3
+_docx.form-item-1	פריט 1
+_docx.form-item-2	פריט 2
+_docx.form-item-3	פריט 3
+_docx.heading-level-skipped-from-prev-to-curr-title	דילוג ברמת כותרת מ-{prev} ל-{curr} ({title})
+_docx.unclear-link-text-text-use-descriptive-text-that	טקסט קישור לא ברור ("{text}"). השתמש בטקסט תיאורי שמציין לאן הקישור מוביל.
+_docx.check-results-errors-errors-warnings-warnings-no	תוצאות בדיקה: {errors} שגיאות, {warnings} אזהרות, {notices} רמזים
+_docx.index-heading-symbols	סמלים
+_docx.no-index-entries-found	לא נמצאו ערכים במפתח.
+_docx.hyphen	מקף
+_docx.period	נקודה
+_docx.colon	נקודתיים
+_docx.em-dash	מקף ארוך
+_docx.en-dash	מקף בינוני
+_docx.caption-seq-figure	SEQ איור
+_docx.heading-reference-heading-1	הפניה לכותרת (כותרת 1)
+_docx.edit-field	עריכת שדה
+_docx.decimal	עשרוני
+_docx.dotted-2	מנוקד (…)
+_docx.thick-line	קו עבה
+_docx.double-line	קו כפול
+_docx.dotted-line	קו מנוקד
+_docx.dashed-line	קו מקווקו
+_docx.dash-dot-line	קו מקווקו-נקודה
+_docx.dash-dot-dot-line	קו מקווקו-נקודה-נקודה
+_docx.wavy-line	קו גלי
+_docx.merged-result-docx	תוצאת מיזוג.docx
+_docx.none-2	ללא
+_docx.not-bold	לא מודגש
+_docx.not-italic	לא נטוי
+_docx.not-underline	ללא קו תחתון
+_docx.not-strikethrough	ללא קו חוצה
+_docx.remove-bold	הסר הדגשה
+_docx.remove-italic	הסר נטוי
+_docx.remove-underline	הסר קו תחתון
+_docx.remove-strikethrough	הסר קו חוצה
+_docx.content-control-placeholder	לחץ או הקש כאן כדי להזין טקסט.
+_docx.building-block-gallery-placeholder	לחץ או הקש כאן כדי להוסיף פריט מגלריית בלוקי בניין.
+_docx.repeating-section-placeholder	לחץ או הקש כאן כדי להזין תוכן מקטע.
+_docx.group-placeholder	לחץ או הקש כאן כדי להזין טקסט מקובץ.
+_docx.black	שחור
+_docx.gray-2	אפור
+_docx.red	אדום
+_docx.blue	כחול
+_docx.green	ירוק
+_docx.orange	כתום
+_docx.round-dot	נקודות עגולות
+_docx.dash	מקף
+_docx.dash-dot	מקף-נקודה
+_docx.dotted	מנוקד
+_docx.cannot-accept-or-reject-changes-because-track-ch	לא ניתן לקבל או לדחות שינויים מכיוון שמעקב אחר שינויים נעול.
+_docx.enter-a-field-code	הזן קוד שדה.
+_docx.caption-text	טקסט כיתוב
+_docx.caption-text-2	טקסט כיתוב
+_docx.count-results	{count} תוצאות
+_docx.in-line-with-text	בשורה עם הטקסט
+_docx.tab-stop-position-pt	מיקום עצירת טאב
+_docx.distribute-horizontally	פיזור אופקי
+_docx.no-accessibility-issues-were-found-in-the-docume	לא נמצאו בעיות נגישות במסמך.
+_docx.existing-bookmarks	סימניות קיימות
+_docx.enter-a-label	הזן תווית.
+_docx.number-format	תבנית מספר
+_docx.change-picture	שינוי תמונה…
+_docx.enter-a-number-for-the-tab-position	הזן מספר למיקום הטאב.
+_docx.leader	מוביל
+_docx.distribute-vertically	פיזור אנכי
+_docx.headings-in-document	כותרות במסמך
+_docx.field-codes	קודי שדות
+_docx.insert-caption	הוספת כיתוב
+_docx.exclude-label-from-caption	הוצא את התווית מהכיתוב
+_docx.shapes-and-pictures-n	צורות ותמונות ({n})
+_docx.enter-a-value-greater-than-0-and-up-to-1584	הזן ערך גדול מ-0 ועד 1584.
+_docx.tabs-and-leaders	טאבים ומובילים
+_docx.align-to-margin	יישור לשוליים
+_docx.track-changes-is-locked-so-it-can-t-be-turned-of	מעקב אחר שינויים נעול, ולכן לא ניתן לכבות אותו.
+_docx.field-code	קוד שדה
+_docx.label	תווית
+_docx.label-2	תווית
+_docx.include-chapter-number	כלול מספר פרק
+_docx.floating	צף
+_docx.the-document-has-changed-reopen-the-tabs-setting	המסמך השתנה. פתח מחדש את הגדרות הטאבים.
+_docx.select-the-target-cell-in-the-table	בחר את התא היעד בטבלה.
+_docx.align-to-page	יישור לעמוד
+docx.form.properties	מאפייני בקרת תוכן…
+docx.control-panel.panel-title	מאפייני בקרת תוכן
+docx.control-panel.title	כותרת
+docx.control-panel.tag	תג
+docx.control-panel.gallery	גלריה
+docx.control-panel.category	קטגוריה
+docx.control-panel.section-title	כותרת מקטע
+docx.control-panel.no-insert-delete	אל תאפשר הוספה או מחיקה של מקטעים
+docx.control-panel.lock	נעילה
+docx.control-panel.lock-none	לא נעול
+docx.control-panel.lock-control	לא ניתן למחוק את בקרת התוכן
+docx.control-panel.lock-content	לא ניתן לערוך את התוכן
+docx.control-panel.lock-both	לא ניתן למחוק או לערוך
+docx.control-panel.select-control	מקם את הסמן בתוך בקרת תוכן
+docx.new-from-template	חדש מתבנית…
+docx.merge-panel.address-block	בלוק כתובת
+docx.merge-panel.greeting-line	שורת ברכה
+docx.merge-panel.address-block-shown	«בלוק כתובת»
+docx.merge-panel.greeting-line-shown	«שורת ברכה»
+docx.merge-panel.rule-placeholder	כלל (למשל IF { MERGEFIELD Age } >= 20 "Adult" "Minor")
+docx.merge-panel.insert-rule	הוסף כלל
+docx.merge-panel.create-separate-documents	צור קובץ נפרד לכל נמען…
+_docx.merged-result-stem	תוצאת מיזוג
+docx.edit.autocorrect	תיקון אוטומטי בזמן ההקלדה
+docx.autocorrect-options	אפשרויות תיקון אוטומטי…
+docx.autorecover-settings	הגדרות שחזור אוטומטי…
+docx.recover-unsaved	שחזר קבצים שלא נשמרו…
+docx.insert.draw-table	צייר טבלה
+docx.backup-always	צור תמיד עותק גיבוי
+_docx.backup-of-stem	גיבוי של {stem}.wbk
+docx.table-of-contents.mark-entry	סמן ערך בתוכן עניינים
+docx.table-of-contents.mark-level-1	רמה 1
+docx.table-of-contents.mark-level-2	רמה 2
+docx.table-of-contents.mark-level-3	רמה 3
+docx.table-of-contents.from-entries	תוכן עניינים מערכים
+docx.editing.select-text-mark-toc-entry	בחר את הטקסט לסימון כערך בתוכן עניינים, בתוך פסקה אחת
+docx.table-of-authorities.mark	סמן ציטוט
+docx.table-of-authorities.mark-category-1	פסקי דין
+docx.table-of-authorities.mark-category-2	חוקים
+docx.table-of-authorities.mark-category-3	מקורות אחרים
+docx.table-of-authorities.mark-category-4	תקנות
+docx.table-of-authorities.mark-category-5	מאמרים מקיפים
+docx.table-of-authorities.mark-category-6	תקנות ביצוע
+docx.table-of-authorities	טבלת מקורות
+docx.table-of-authorities.update	עדכן טבלת מקורות
+docx.editing.select-text-mark-citation	בחר את הטקסט לסימון כציטוט, בתוך פסקה אחת
+_docx.toa-category-1	פסקי דין
+_docx.toa-category-2	חוקים
+_docx.toa-category-3	מקורות אחרים
+_docx.toa-category-4	תקנות
+_docx.toa-category-5	מאמרים מקיפים
+_docx.toa-category-6	תקנות ביצוע
+_docx.toa-category-custom	קטגוריה
+_docx.toa-passim	passim
+_docx.no-toa-entries-found	לא נמצאו ערכים בטבלת המקורות.
+docx.outline.to-heading	הפוך טקסט גוף לכותרת
+docx.outline.to-body	הפוך כותרת לטקסט גוף
+docx.merge-panel.new-field-name	שם עמודה
+docx.merge-panel.go-to-number	מספר
+docx.merge-panel.find-recipient-placeholder	טקסט לחיפוש נמען לפיו
+docx.merge-panel.recipient-not-found	אין נמען עם הטקסט הזה
+docx.merge-panel.add-recipient	הוסף נמען
+docx.merge-panel.select-all	בחר הכול
+docx.merge-panel.select-none	נקה הכול
+docx.merge-panel.add-field	הוסף עמודה
+docx.merge-panel.go-to	עבור
+docx.merge-panel.find-recipient	חפש
+docx.merge-panel.document-type	סוג מסמך
+docx.merge-panel.type-letters	מכתבים
+docx.merge-panel.type-email	הודעות דואר אלקטרוני
+docx.merge-panel.type-envelopes	מעטפות
+docx.merge-panel.type-labels	תוויות
+docx.merge-panel.type-directory	ספריית כתובות
+docx.merge-panel.type-normal	מסמך Word רגיל
+docx.merge-panel.envelope-setup	הגדרות מעטפה
+docx.merge-panel.apply-envelope	החל מעטפה
+docx.merge-panel.sender-address	כתובת השולח (אופציונלי)
+docx.merge-panel.label-setup	הגדרות תוויות תקן
+docx.merge-panel.create-labels	צור גיליון תוויות
+docx.merge.match-fields	התאמת שדות…
+docx.merge.auto-match-fields	התאמת שדות אוטומטית
+docx.merge.clear-match-fields	נקה התאמת שדות
+docx.merge-panel.match-fields	התאמת שדות…
+docx.merge-panel.auto-match	התאמה אוטומטית
+docx.merge-panel.clear-match	נקה
+docx.merge-panel.match-fields-guide	לחץ על שדה סטנדרטי כדי להחליף בין עמודות הנמענים המשויכות אליו
+docx.merge-panel.unmatched	(לא הותאם)
+docx.merge.print	הדפס מסמכים ממוזגים…
+docx.merge.envelopes	מעטפות…
+docx.merge.labels	תוויות…
+docx.merge.select-recipients	בחר נמענים…
+docx.merge.insert-field	הוסף שדה מיזוג
+docx.merge.preview	תצוגה מקדימה של התוצאות
+docx.merge.export-pdf	ייצא PDF ממוזג…
+docx.merge-panel.print-range	טווח הדפסה
+docx.merge-panel.print-documents	הדפס מסמכים…
+docx.merge-panel.export-pdf	ייצא PDF ממוזג…
+docx.merge-panel.range-all	הכול
+docx.merge-panel.range-current	הנמען הנוכחי
+docx.merge-panel.range-from-to	מ- עד
+docx.merge-panel.print-from	מ-
+docx.merge-panel.print-to	עד
+docx.merge.printed-count	הודפסו {n} מסמכים ממוזגים
+docx.merge.exported-pdf-count	יוצאו {n} מסמכים ממוזגים ל-PDF
+docx.merge.print-failed	הדפסת המסמכים הממוזגים נכשלה: {error}
+docx.merge.pdf-failed	ייצוא ה-PDF הממוזג נכשל: {error}
+docx.merge.printing	מעבד מסמכים ממוזגים…
+docx.section.chapter	כלול מספר פרק במספרי העמודים
+docx.section.chapter-none	אל תכלול
+docx.section.chapter-level-1	מספר של כותרת 1
+docx.section.chapter-level-2	מספר של כותרת 2
+docx.section.chapter-level-3	מספר של כותרת 3
+docx.section.chapter-sep-hyphen	מפריד: מקף (-)
+docx.section.chapter-sep-period	מפריד: נקודה (.)
+docx.section.chapter-sep-colon	מפריד: נקודתיים (:)
+docx.section.chapter-sep-emdash	מפריד: מקף ארוך
+docx.section.chapter-sep-endash	מפריד: מקף בינוני
+docx.view.dark-page	מצב כהה (עמוד)
+docx.notes.separator-footnote	מפריד הערות שוליים
+docx.notes.separator-endnote	מפריד הערות סיום
+docx.notes.separator-standard	קו קצר
+docx.notes.separator-full	קו לאורך הטקסט
+docx.notes.separator-none	ללא
+docx.language.no-proof	אל תבדוק איות
+docx.bullet.picture	תבליטי תמונה…
+docx.text-box-panel.line-style	סגנון קו
+docx.text-box-panel.line-solid	מלא
+docx.text-box-panel.line-dash	מקווקו
+docx.text-box-panel.line-dot	מנוקד
+docx.text-box-panel.line-dash-dot	מקף-נקודה
+docx.text-box-panel.gradient	מעבר צבע
+docx.text-box-panel.shadow	צל
+docx.text-box-panel.glow	זוהר
+docx.text-box-panel.soft-edge	קצוות רכים
+docx.text-box-panel.reflection	השתקפות
+docx.footnote.next	הערת השוליים הבאה
+docx.footnote.previous	הערת השוליים הקודמת
+docx.notes.show	הצג הערות
+docx.comments.next	ההערה הבאה
+docx.comments.previous	ההערה הקודמת
+docx.blank-page	עמוד ריק
+docx.picture.reset	אפס תמונה
+docx.text-box-panel.shape-styles	סגנונות צורה
+docx.cover	עמוד שער
+docx.cover.1	פשוט
+docx.cover.2	פס
+docx.cover.3	מודרני
+docx.cover.title-placeholder	כותרת המסמך
+docx.cover.inserted	עמוד השער הוכנס.
+docx.picture.compress	דחיסת תמונות…
+docx.compress.title	דחיסת תמונות
+docx.compress.options	אפשרויות דחיסה
+docx.compress.apply-only-selected	החל רק על תמונה זו
+docx.compress.delete-cropped	מחק אזורים חתוכים בתמונות
+docx.compress.resolution	רזולוציה
+docx.compress.hd-330-ppi	HD (330 ppi)
+docx.compress.print-220-ppi	הדפסה (220 ppi)
+docx.compress.web-150-ppi	אינטרנט (150 ppi)
+docx.compress.email-96-ppi	דואר אלקטרוני (96 ppi)
+docx.compress.no-smaller	לא ניתן להקטין את התמונות
+docx.compress.compressed-n	נדחסו {n} תמונה/ות ({before} KB → {after} KB)
+docx.options.image-quality	גודל ואיכות תמונה…
+docx.options.image-quality.heading	גודל ואיכות תמונה
+docx.options.image.do-not-compress	אל תדחוס תמונות בקובץ
+docx.options.image.discard-cropped	מחק נתוני עריכה
+docx.options.image.default-resolution	רזולוציית ברירת מחדל
+docx.options.image.res-high-fidelity	נאמנות גבוהה
+docx.options.image.res-hd	HD (330 ppi)
+docx.options.image.res-print	הדפסה (220 ppi)
+docx.options.image.res-web	אינטרנט (150 ppi)
+docx.options.image.res-email	דואר אלקטרוני (96 ppi)
+docx.options.autorecover	אפשרויות שחזור אוטומטי ושמירה…
+docx.options.autorecover.interval	שמור מידע לשחזור אוטומטי כל
+docx.options.save-frequency.default	מרווח ברירת מחדל (לפי הגדרות היישום)
+docx.options.save-frequency.5min	כל 5 דקות
+docx.options.save-frequency.10min	כל 10 דקות
+docx.options.save-frequency.15min	כל 15 דקות
+docx.options.save-frequency.20min	כל 20 דקות
+docx.options.save-frequency.30min	כל 30 דקות
+docx.options.save-frequency.off	השבת שחזור אוטומטי למסמך זה
+docx.options.autorecover.disable-doc	השבת שחזור אוטומטי למסמך זה בלבד
+docx.options.font-embedding	הטמעת גופנים בקובץ…
+docx.options.font.embed	הטמע גופנים בקובץ
+docx.options.font.save-subset	הטמע רק את התווים שבשימוש במסמך (מומלץ להקטנת גודל הקובץ)
+docx.options.font.embed-system	אל תטמיע גופני מערכת נפוצים
+docx.options.compatibility	אפשרויות תאימות…
+docx.options.compat.mode	עצב מסמך זה כאילו נוצר ב-
+docx.options.compat.mode-word2013	Microsoft Word 2013-2021 / 365 (מצב 15)
+docx.options.compat.mode-word2010	Microsoft Word 2010 (מצב 14)
+docx.options.compat.mode-word2007	Microsoft Word 2007 (מצב 12)
+docx.options.compat.mode-word2003	Microsoft Word 2003 (מצב 11)
+docx.options.compat.use-fe-layout	השתמש בכללי מעבר שורה למזרח הרחוק
+docx.options.compat.shift-return	אל תרחיב רווחי תווים בשורה שמסתיימת ב-SHIFT-RETURN
+docx.drop-cap	אות מודגשת בראש פסקה
+docx.drop-cap.none	ללא
+docx.drop-cap.drop	בתוך הפסקה
+docx.drop-cap.margin	בשוליים
+docx.drop-cap.lines	מספר שורות לירידה
+docx.drop-cap.lines.2	2 שורות
+docx.drop-cap.lines.3	3 שורות
+docx.drop-cap.lines.4	4 שורות
+docx.drop-cap.lines.5	5 שורות
+docx.drop-cap.distance	מרחק מהטקסט
+docx.drop-cap.distance.0	0 נק׳
+docx.drop-cap.distance.3	3 נק׳
+docx.drop-cap.distance.6	6 נק׳
+docx.drop-cap.distance.12	12 נק׳
+docx.shape.align-text	יישור טקסט
+docx.shape.align-text.top	למעלה
+docx.shape.align-text.middle	אמצע
+docx.shape.align-text.bottom	למטה
+docx.design.effects	אפקטים
+docx.design.effects.applied	אפקטי ערכת הנושא שונו ל-"{name}"
+docx.design.effects.office	Office (רגיל)
+docx.design.effects.office_2007_2010	Office 2007 - 2010
+docx.design.effects.metro	Metro
+docx.design.effects.aspect	Aspect
+docx.design.effects.apex	Apex
+docx.design.effects.slate	Slate
+docx.design.effects.median	Median
+docx.design.effects.glossy	Glossy
+docx.design.effects.bubbles	Bubbles
+docx.design.effects.shadow	Shadow
+docx.merge.check-errors	בדוק שגיאות
+docx.merge-panel.check-errors	בדוק שגיאות
+docx.merge-panel.error-check.no-recipients	לא נטענה רשימת נמענים.
+docx.merge-panel.error-check.no-fields	לא נמצאו שדות מיזוג במסמך.
+docx.merge-panel.error-check.missing-fields	שדות שלא נמצאו ברשימת הנמענים: {fields}
+docx.merge-panel.error-check.empty-records	נמצאו {count} רשומות ריקות.
+docx.merge-panel.error-check.passed	לא נמצאו שגיאות מיזוג דואר ({count} רשומות, {field_count} שדות).
+docx.picture.artistic-effects	אפקטים אמנותיים
+docx.picture.artistic-effects.applied	הופעל אפקט אמנותי.
+docx.picture.artistic-effects.none	ללא
+docx.picture.artistic-effects.marker	טוש
+docx.picture.artistic-effects.pencil-grayscale	עיפרון בגווני אפור
+docx.picture.artistic-effects.chalk-sketch	רישום בגיר
+docx.picture.artistic-effects.blur	טשטוש
+docx.picture.artistic-effects.glass	זכוכית
+docx.picture.artistic-effects.paint-strokes	משיחות צבע
+docx.picture.artistic-effects.cutout	גזירה
+docx.picture.artistic-effects.mosaic-bubbles	פסיפס בועות
+docx.picture.artistic-effects.glow-edges	קצוות זוהרים
+docx.picture.styles	סגנונות תמונה
+docx.picture.styles.applied	הופעל סגנון תמונה.
+docx.picture.styles.simple-white	מסגרת פשוטה, לבן
+docx.picture.styles.simple-black	מסגרת פשוטה, שחור
+docx.picture.styles.thick-black	מסגרת עבה, שחור
+docx.picture.styles.round-rect	מלבן מעוגל
+docx.picture.styles.ellipse	אליפסה / עיגול
+docx.picture.styles.soft-edge	מסגרת קצוות רכים
+docx.picture.styles.drop-shadow	מסגרת עם צל
+docx.picture.styles.reflection	מסגרת עם השתקפות
+docx.picture.effects	אפקטים לתמונה
+docx.picture.effects.applied	הופעל אפקט תמונה.
+docx.picture.effects.shadow	צל
+docx.picture.effects.shadow.none	ללא
+docx.picture.effects.shadow.outer	חיצוני
+docx.picture.effects.shadow.inner	פנימי
+docx.picture.effects.reflection	השתקפות
+docx.picture.effects.reflection.none	ללא
+docx.picture.effects.reflection.tight	השתקפות הדוקה
+docx.picture.effects.reflection.half	השתקפות חצי
+docx.picture.effects.glow	זוהר
+docx.picture.effects.glow.none	ללא
+docx.picture.effects.glow.blue	כחול
+docx.picture.effects.glow.orange	כתום
+docx.picture.effects.glow.yellow	צהוב
+docx.picture.effects.soft-edge	קצוות רכים
+docx.picture.effects.soft-edge.none	ללא
+docx.picture.effects.soft-edge.1pt	1 נק׳
+docx.picture.effects.soft-edge.2_5pt	2.5 נק׳
+docx.picture.effects.soft-edge.5pt	5 נק׳
+docx.picture.effects.soft-edge.10pt	10 נק׳
+docx.picture.effects.soft-edge.25pt	25 נק׳
+docx.picture.effects.soft-edge.50pt	50 נק׳
+docx.picture.remove-background	הסר רקע (צבע שקוף)
+docx.picture.remove-background.applied	נקבע צבע רקע שקוף לתמונה.
+docx.picture.remove-background.reset	אופס צבע הרקע השקוף של התמונה.
+docx.shape.edit-shape	עריכת צורה
+docx.shape.edit-shape.applied	הגיאומטריה של הצורה שונתה.
+docx.shape.edit-shape.change-shape	שינוי צורה
+docx.shape.edit-shape.rect	מלבן
+docx.shape.edit-shape.round-rect	מלבן מעוגל
+docx.shape.edit-shape.ellipse	אליפסה
+docx.shape.edit-shape.triangle	משולש שווה-שוקיים
+docx.shape.edit-shape.diamond	מעוין
+docx.shape.edit-shape.right-arrow	חץ ימינה
+docx.shape.edit-shape.heart	לב
+docx.shape.edit-shape.star5	כוכב בן 5 קודקודים
+docx.shape.edit-shape.callout	כרזה מלבנית מעוגלת
+docx.shape.edit-shape.edit-points	עריכת נקודות
+docx.shape.edit-shape.points-on	התחלת עריכת נקודות הצורה.
+docx.shape.edit-shape.points-off	סיום עריכת נקודות הצורה.
+docx.shape.wordart-styles	סגנונות WordArt
+docx.shape.wordart-styles.applied	הופעל סגנון WordArt.
+docx.shape.wordart-styles.style1	מילוי: שחור, טקסט 1
+docx.shape.wordart-styles.style2	מילוי: כחול, הדגשה 1, צל
+docx.shape.wordart-styles.style3	מילוי: כתום, הדגשה 2, מתאר
+docx.shape.wordart-styles.style4	מילוי: סגול, השתקפות
+docx.shape.wordart-styles.style5	מילוי: זהב, הדגשה 4, מודגש
+docx.shape.text-effects	אפקטי טקסט
+docx.shape.text-effects.applied	הופעל אפקט טקסט.
+docx.shape.text-effects.fill	מילוי טקסט
+docx.shape.text-effects.fill.black	שחור
+docx.shape.text-effects.fill.blue	כחול
+docx.shape.text-effects.fill.orange	כתום
+docx.shape.text-effects.fill.red	אדום
+docx.shape.text-effects.fill.green	ירוק
+docx.shape.text-effects.fill.white	לבן
+docx.shape.text-effects.outline	מתאר טקסט
+docx.shape.text-effects.outline.none	ללא מתאר
+docx.shape.text-effects.outline.black	שחור
+docx.shape.text-effects.outline.blue	כחול
+docx.shape.text-effects.outline.orange	כתום
+docx.shape.text-effects.shadow	צל
+docx.shape.text-effects.shadow.none	ללא
+docx.shape.text-effects.shadow.outer	חיצוני
+docx.shape.text-effects.shadow.inner	פנימי
+docx.shape.text-effects.reflection	השתקפות
+docx.shape.text-effects.glow	זוהר
+docx.reference.insert-citation	הוספת ציטוט
+docx.reference.bibliography	ביבליוגרפיה
+docx.reference.bibliography.update	עדכון ביבליוגרפיה
+docx.reference.citation.inserted	נוסף הציטוט "{tag}".
+docx.reference.bibliography.inserted	נוספה ביבליוגרפיה ({count} ערכים).
+docx.reference.bibliography.updated	הביבליוגרפיה עודכנה ({count} ערכים).
+docx.reference.bibliography.heading	ביבליוגרפיה
+docx.reference.bibliography.no-citations	אין מקורות במסמך הנוכחי.
+docx.reference.citation.default-tag	מקור
+docx.quick-parts	חלקים מהירים
+docx.quick-parts.panel	חלונית חלקים מהירים...
+docx.quick-parts.autotext	טקסט אוטומטי
+docx.quick-parts.prop	מאפיין מסמך
+docx.quick-parts.prop.title	כותרת
+docx.quick-parts.prop.author	מחבר
+docx.quick-parts.prop.subject	נושא
+docx.quick-parts.prop.company	חברה
+docx.quick-parts.prop.comments	הערות
+docx.quick-parts.prop.createdate	תאריך יצירה
+docx.quick-parts.prop.savedate	תאריך שמירה
+docx.quick-parts.prop.page	מספר עמוד
+docx.quick-parts.prop.numpages	סך הכל עמודים
+docx.quick-parts.prop.filename	שם קובץ
+docx.quick-parts.field	שדה...
+docx.quick-parts.organizer	ארגונית בלוקי בניין...
+docx.quick-parts.author	מחבר
+docx.quick-parts.title	כותרת
+docx.quick-parts.subject	נושא
+docx.quick-parts.createdate	תאריך יצירה
+docx.quick-parts.filename	שם קובץ
+docx.quick-parts.numpages	מספר עמודים
+docx.quick-parts.save-selection	שמור את הבחירה בגלריית חלקים מהירים...
+docx.quick-parts.building-blocks	בלוקי בניין וטקסט אוטומטי
+docx.quick-parts.name	שם
+docx.quick-parts.gallery	גלריה
+docx.quick-parts.category	קטגוריה
+docx.quick-parts.description	תיאור
+docx.quick-parts.content	תוכן
+docx.quick-parts.scope	שמור ב
+docx.quick-parts.options	אפשרויות
+docx.quick-parts.save	שמור
+docx.quick-parts.cancel	ביטול
+docx.quick-parts.insert	הוסף
+docx.quick-parts.delete	מחק
+docx.quick-parts.filter-placeholder	חפש בלוקי בניין...
+docx.quick-parts.no-blocks	לא נרשמו בלוקי בניין
+docx.math.panel	חלונית משוואה...
+docx.math.builtin	משוואות מובנות
+docx.math.builtin.quadratic	נוסחת השורשים
+docx.math.builtin.binomial	משפט הבינום
+docx.math.builtin.circle-area	שטח עיגול
+docx.math.builtin.pythagorean	משפט פיתגורס
+docx.math.builtin.fourier	טור פורייה
+docx.math.builtin.taylor	פיתוח טיילור
+docx.math.structures	מבנים
+docx.math.convert	המרות
+docx.math.struct.fraction	שבר
+docx.math.struct.script	כתב
+docx.math.struct.radical	שורש
+docx.math.struct.integral	אינטגרל
+docx.math.struct.large-op	אופרטור גדול
+docx.math.struct.brackets	סוגריים
+docx.math.struct.function	פונקציה
+docx.math.struct.accent	הטיה
+docx.math.struct.limit	גבול
+docx.math.struct.matrix	מטריצה
+docx.math.convert.professional	מקצועי (דו-ממדי)
+docx.math.convert.linear	ליניארי (חד-ממדי)
+docx.math.convert.display	תצוגה
+docx.math.convert.inline	בשורה
+docx.math.mode.unicodemath	UnicodeMath
+docx.math.mode.latex	LaTeX
+docx.math.mode.display	תצוגה
+docx.math.insert	הוסף משוואה
+docx.math.error.empty	הזן ביטוי מתמטי.
+docx.math.error.invalid	ביטוי מתמטי לא תקין.
+docx.math.title	משוואה
+docx.math.hint	הזן משוואה (UnicodeMath או LaTeX)
+docx.math.format-label	פורמט קלט
+docx.math.layout-label	פריסה
+docx.quick-parts.doc-property	מאפייני מסמך
+docx.quick-parts.custom-field	קוד שדה מותאם
+docx.math.inline	בשורה
+docx.math.display	תצוגה
+docx.insert.icon	סמלים…
+docx.insert.smartart	SmartArt
+docx.insert.wordart	WordArt
+docx.insert.wordart-styles	סגנונות WordArt
+docx.wordart.style1	סגנון 1
+docx.wordart.style2	סגנון 2
+docx.wordart.style3	סגנון 3
+docx.wordart.style4	סגנון 4
+docx.wordart.style5	סגנון 5
+docx.wordart.style6	סגנון 6
+_docx.smartart-step-1	שלב 1
+_docx.smartart-step-2	שלב 2
+_docx.smartart-step-3	שלב 3
+_docx.smartart-item-1	פריט 1
+_docx.smartart-item-2	פריט 2
+_docx.smartart-item-3	פריט 3
+_docx.smartart-phase-1	שלב 1
+_docx.smartart-phase-2	שלב 2
+_docx.smartart-phase-3	שלב 3
+_docx.smartart-leader	מנהיג
+_docx.smartart-manager	מנהל
+_docx.smartart-member	חבר
+_docx.smartart-elem-a	אלמנט A
+_docx.smartart-elem-b	אלמנט B
+_docx.smartart-quad-1	רביע 1
+_docx.smartart-quad-2	רביע 2
+_docx.smartart-quad-3	רביע 3
+_docx.smartart-quad-4	רביע 4
+_docx.smartart-top	עליון
+_docx.smartart-middle	אמצעי
+_docx.smartart-base	בסיס
+docx.insert.icon-categories	סמלים לפי קטגוריה…
+docx.inspect-document	בדוק מסמך…
+docx.inspect-panel.title	בודק המסמכים
+docx.inspect-panel.inspect-hint	בדוק את המסמך אם יש בו מידע אישי ותוכן מוסתר, והסר אותם.
+docx.inspect-panel.document-properties	מאפייני מסמך ומידע אישי
+docx.inspect-panel.removed-properties	מאפייני המסמך והמידע האישי הוסרו
+docx.inspect-panel.no-properties	לא נמצאו מאפייני מסמך או מידע אישי
+docx.inspect-panel.comments	הערות
+docx.inspect-panel.removed-comments	כל ההערות הוסרו
+docx.inspect-panel.no-comments	לא נמצאו הערות
+docx.inspect-panel.revisions	עריכות ושינויים במעקב
+docx.inspect-panel.removed-revisions	כל העריכות אושרו
+docx.inspect-panel.no-revisions	לא נמצאו עריכות
+docx.inspect-panel.headers-footers	כותרות עליונות ותחתונות
+docx.inspect-panel.removed-headers-footers	כל הכותרות העליונות והתחתונות הוסרו
+docx.inspect-panel.no-headers-footers	לא נמצאו כותרות עליונות או תחתונות
+docx.inspect-panel.hidden-text	טקסט מוסתר
+docx.inspect-panel.removed-hidden-text	כל הטקסט המוסתר הוסר
+docx.inspect-panel.no-hidden-text	לא נמצא טקסט מוסתר
+docx.inspect.remove-all	הסר הכול
+docx.inspect-panel.reinspect	בדוק שוב
+docx.inspect-panel.reinspection-complete	הבדיקה החוזרת הושלמה
+docx.compat.title	בודק תאימות
+docx.compat.summary-hint	בדוק תכונות שעלולות ללכת לאיבוד או להתדרדר בגרסאות קודמות של Word
+docx.compat.recheck	בדוק שוב
+docx.compat.no-issues	לא נמצאו בעיות תאימות
+docx.compat.clean-desc	המסמך תואם לחלוטין לגרסאות קודמות של Word.
+docx.compat.significant-loss	אובדן משמעותי של פונקציונליות
+docx.compat.minor-loss	אובדן קל של נאמנות
+docx.compat.jump	מעבר אל
+docx.compat.math-title	משוואות (OMML)
+docx.compat.math-desc	המשוואות יומרו לתמונות ולא ניתן יהיה לערוך אותן ב-Word בגרסאות לפני Office 2007.
+docx.compat.smartart-title	גרפיקות SmartArt
+docx.compat.smartart-desc	גרפיקות SmartArt יומרו לאובייקט ציור יחיד ולא ניתן יהיה לערוך אותן עוד.
+docx.compat.content-control-title	בקרות תוכן
+docx.compat.content-control-desc	בקרות תוכן יומרו לטקסט רגיל, והמאפיינים וההגנה שלהן יאבדו.
+docx.compat.text-effects-title	אפקטי גופן מתקדמים ותכונות OpenType
+docx.compat.text-effects-desc	תכונות OpenType ואפקטי גופן אינם נתמכים בגרסאות קודמות ויוצגו כטקסט רגיל.
+docx.compat.shape-effects-title	אפקטי צורה מתקדמים
+docx.compat.shape-effects-desc	השתקפות צורה, קצוות רכים ואפקטים תלת-ממדיים יפשטו או יוסרו בגרסאות קודמות.
+_docx.title-value	כותרת: {value}
+_docx.author-value	מחבר: {value}
+_docx.subject-value	נושא: {value}
+_docx.keywords-value	מילות מפתח: {value}
+_docx.comments-value	הערות: {value}
+_docx.category-value	קטגוריה: {value}
+_docx.manager-value	מנהל: {value}
+_docx.company-value	חברה: {value}
+_docx.last-modified-by-value	עודכן לאחרונה על ידי: {value}
+_docx.custom-properties-count	מאפיינים מותאמים ({count})
+_docx.found-details	נמצא: {details}
+_docx.count-comments-found	נמצאו {count} הערות
+_docx.count-revisions-found	נמצאו {count} שינויים במעקב
+_docx.count-headers-footers-found	נמצאו {count} כותרות עליונות ותחתונות
+_docx.count-hidden-text-found	נמצאו {count} קטעי טקסט מוסתר
+_docx.items	פריטים
+_docx.para-item	פסקה {para}
+docx.print-settings	הגדרות הדפסה…
+docx.print-panel.title	הגדרות הדפסה
+docx.print-panel.section.range	טווח הדפסה
+docx.print-panel.range.all	הדפס את כל העמודים
+docx.print-panel.range.current	הדפס את העמוד הנוכחי
+docx.print-panel.range.selection	הדפס את הבחירה
+docx.print-panel.range.custom	טווח מותאם אישית
+docx.print-panel.custom-placeholder	למשל 1-3, 5, s2, p1s2-p3s2
+docx.print-panel.custom-hint	הזן מספרי עמודים ו/או מספרי מקטעים (למשל 1-3, 5, s2, p1s2-p3s2)
+docx.print-panel.section.subset	בחירת עמודים
+docx.print-panel.subset.all	כל העמודים בטווח
+docx.print-panel.subset.odd	הדפס עמודים אי-זוגיים בלבד
+docx.print-panel.subset.even	הדפס עמודים זוגיים בלבד
+docx.print-panel.section.copies-duplex	עותקים והדפסה דו-צדדית
+docx.print-panel.copies	עותקים
+docx.print-panel.collate	מיון עותקים (1,2,3  1,2,3)
+docx.print-panel.duplex.one-sided	הדפסה חד-צדדית
+docx.print-panel.duplex.both-long	הדפסה משני צדי הדף (קצה ארוך)
+docx.print-panel.duplex.both-short	הדפסה משני צדי הדף (קצה קצר)
+docx.print-panel.duplex.manual	הדפסה ידנית משני צדי הדף
+docx.print-panel.section.nup	עמודים בכל גיליון
+docx.print-panel.nup.1	עמוד 1 בכל גיליון
+docx.print-panel.nup.2	2 עמודים בכל גיליון
+docx.print-panel.nup.4	4 עמודים בכל גיליון
+docx.print-panel.nup.6	6 עמודים בכל גיליון
+docx.print-panel.nup.8	8 עמודים בכל גיליון
+docx.print-panel.nup.16	16 עמודים בכל גיליון
+docx.print-panel.page-border	צייר מסגרות עמוד
+docx.print-panel.section.options	אפשרויות הדפסה
+docx.print-panel.summary	{pages} מתוך {total} עמודים ({copies} עותקים)
+docx.print-panel.print	הדפסה
+docx.print-panel.no-pages-selected	לא נבחרו עמודים להדפסה.
+docx.print-panel.invalid-range-token	מפרט עמודים לא תקין: '{token}'
+docx.print-panel.section-not-found	המקטע שצוין לא נמצא: '{section}'
+docx.print-panel.page-in-section-not-found	העמוד {page} לא נמצא במקטע {section}
+docx.print-panel.page-out-of-range	העמוד שצוין {page} מחוץ לטווח (סך הכול {total} עמודים)
+docx.reference.source-manager	מנהל מקורות…
+docx.source-manager.title	מנהל מקורות
+docx.source-manager.master-list	רשימה ראשית
+docx.source-manager.current-list	רשימה נוכחית
+docx.source-manager.copy-to-current	העתק למסמך
+docx.source-manager.copy-to-master	העתק לרשימה הראשית
+docx.source-manager.new	חדש…
+docx.source-manager.edit	ערוך…
+docx.source-manager.delete	מחק
+docx.source-manager.insert-citation	הוסף ציטוט
+docx.source-manager.preview-title	תצוגה מקדימה
+docx.source-manager.citation-preview	ציטוט
+docx.source-manager.bib-preview	ביבליוגרפיה
+docx.source-manager.form.new-title	יצירת מקור
+docx.source-manager.form.edit-title	עריכת מקור
+docx.source-manager.form.tag	שם תג
+docx.source-manager.form.type	סוג המקור
+docx.source-manager.form.author	מחבר
+docx.source-manager.form.title	כותרת
+docx.source-manager.form.year	שנה
+docx.source-manager.form.publisher	מוציא לאור
+docx.source-manager.form.city	עיר
+docx.source-manager.form.url	כתובת URL
+docx.source-manager.form.save	שמור
+docx.source-manager.filter-placeholder	חיפוש (תג, מחבר, כותרת)…
+docx.reference.source.type.book	ספר
+docx.reference.source.type.book-section	פרק בספר
+docx.reference.source.type.journal-article	מאמר בכתב עת
+docx.reference.source.type.report	דוח
+docx.reference.source.type.website	אתר אינטרנט
+docx.reference.source.type.proceedings	הליכי כנס
+docx.reference.source.type.misc	שונות
+docx.review.spelling-grammar	איות ודקדוק…
+docx.review.thesaurus	אוצר מילים…
+docx.thesaurus.title	אוצר מילים
+docx.thesaurus.search-placeholder	הזן מילה לחיפוש…
+docx.thesaurus.search-btn	חפש
+docx.thesaurus.insert	הוסף
+docx.thesaurus.insert-tooltip	החלף את הטקסט שנבחר במילה נרדפת זו
+docx.thesaurus.copy-tooltip	העתק ללוח
+docx.thesaurus.lookup-tooltip	חפש מילים נרדפות למילה זו
+docx.thesaurus.no-results	לא נמצאו מילים נרדפות ל-"{word}".
+docx.thesaurus.hint	נסה לחפש עם מילה אחרת או עם צורת היסוד.
+docx.thesaurus.empty-prompt	בחר מילה במסמך או הקלד מילה למעלה כדי לחפש.
+docx.thesaurus.no-selection-error	לא נבחר טקסט או מילה להחלפה.
+docx.thesaurus.replaced-msg	הוחלף ב-"{word}".
+docx.thesaurus.copied-msg	הועתק "{word}" ללוח.
+docx.view.immersive-reader	קורא שקוע
+docx.immersive.title	קורא שקוע
+docx.immersive.close	✕ סגור את הקורא השקוע
+docx.immersive.column-width	רוחב עמודה
+docx.immersive.width.very-narrow	צר מאוד
+docx.immersive.width.narrow	צר
+docx.immersive.width.moderate	בינוני
+docx.immersive.width.wide	רחב
+docx.immersive.page-color	צבע עמוד
+docx.immersive.color.none	ללא
+docx.immersive.color.sepia	ספיה
+docx.immersive.color.inverse	הפוך
+docx.immersive.color.soft-yellow	צהוב רך
+docx.immersive.color.soft-blue	כחול רך
+docx.immersive.text-spacing	מרווח טקסט
+docx.immersive.syllables	הברות
+docx.immersive.syllables-active	הברות פעילות
+docx.immersive.line-focus	מיקוד שורה
+docx.immersive.focus.off	ללא
+docx.immersive.focus.one-line	שורה אחת
+docx.immersive.focus.three-lines	3 שורות
+docx.immersive.focus.five-lines	5 שורות
+docx.immersive.focus.up	השורה הקודמת
+docx.immersive.focus.down	השורה הבאה
+docx.view.mini-toolbar	סרגל כלים מיני
+docx.mini.grow-font	הגדל גודל גופן
+docx.mini.shrink-font	הקטן גודל גופן
+docx.mini.bold	מודגש
+docx.mini.italic	נטוי
+docx.mini.underline	קו תחתון
+docx.mini.strikethrough	קו חוצה
+docx.mini.highlight	צבע הדגשת טקסט
+docx.mini.font-color	צבע גופן
+docx.mini.bullet	תבליטים
+docx.mini.numbered	מספור
+docx.mini.format-painter	מברשת עיצוב
+docx.view.screentips	טיפים על המסך
+docx.view.screentips.show-descriptions	הצג תיאורי תכונות בטיפים על המסך
+docx.view.screentips.dont-show-descriptions	אל תציג תיאורי תכונות בטיפים על המסך
+docx.view.screentips.dont-show	אל תציג טיפים על המסך
+docx.tip.desc.bold	הפוך את הטקסט למודגש.
+docx.tip.desc.italic	הפוך את הטקסט לנטוי.
+docx.tip.desc.underline	הוסף קו תחתון לטקסט.
+docx.tip.desc.strikethrough	סמן משהו כמבוטל על ידי קו שעובר דרכו.
+docx.tip.desc.highlight	הבלט את הטקסט על ידי הדגשתו בצבע בהיר.
+docx.tip.desc.font-color	שנה את צבע הטקסט.
+docx.edit.drag-select	גרירה ואפשרויות בחירה
+docx.edit.drag-drop	אפשר עריכת טקסט בגרירה ושחרור
+docx.edit.select-word	בעת בחירה, בחר אוטומטית את המילה כולה
+docx.file.repair	פתח ותקן מסמך…
+docx.repair.title	תיקון מסמך
+docx.repair.desc	מתקן אוטומטית תחביר XML, חלקים חסרים ומבני מסמך של מסמכי Word (.docx) פגומים.
+docx.repair.file-label	מסמך לתיקון
+docx.repair.browse-btn	עיון…
+docx.repair.prompt-file	בחר מסמך Word פגום
+docx.repair.mode-label	מצב תיקון
+docx.repair.mode-repair	פתח ותקן (רגיל)
+docx.repair.mode-repair-desc	מתקן איזון תגי XML ובונה מחדש חלקים חסרים תוך שמירה על העיצוב.
+docx.repair.mode-recover-text	שחזר טקסט מכל קובץ
+docx.repair.mode-recover-text-desc	מחלץ ומשחזר את כל קטעי הטקסט והפסקאות הזמינים מכל קובץ פגום.
+docx.repair.execute-btn	תקן ופתח
+docx.repair.success-msg	המסמך תוקן ונפתח בהצלחה.
+docx.repair.error-no-file	ציין קובץ לתיקון.
+docx.repair.error-not-found	הקובץ שצוין לא נמצא.
+docx.repair.error-read	קריאת הקובץ נכשלה
+docx.repair.error-failed	התיקון נכשל
+docx.repair.close-btn	סגירה
+docx.repair.show-report-btn	הצג דוח תיקון
+docx.repair.banner-default	המסמך הפגום תוקן ונפתח.
+docx.repair.banner-tag	תוקן
+docx.repair.banner-advice	בדוק את התוכן ושמור בשם קובץ חדש.
+docx.repair.banner-close	סגור
+docx.template.attach	תבניות ותוספים…
+docx.template.title	תבניות ותוספים
+docx.template.desc	צרף תבנית מסמך כדי לעדכן סגנונות באופן אוטומטי.
+docx.template.current_status	תבנית נוכחית
+docx.template.attached_file	מצורפת
+docx.template.normal_template	תבנית רגילה (ברירת מחדל)
+docx.template.path_label	נתיב התבנית (.dotx, .dotm, .docx)
+docx.template.path_placeholder	הזן נתיב קובץ
+docx.template.apply	צרף
+docx.template.detach	נתק
+docx.template.link_styles	עדכן סגנונות מסמך באופן אוטומטי
+docx.template.link_styles_desc	עדכן את סגנונות המסמך מהתבנית בעת הפתיחה (w:linkStyles)
+docx.template.update_now	עדכן סגנונות עכשיו
+docx.template.update_now_desc	ייבא מיד את הסגנונות העדכניים מקובץ התבנית שצוין
+docx.template.attached	התבנית צורפה בהצלחה
+docx.template.detached	התבנית נותקה בהצלחה
+docx.template.updated	הסגנונות עודכנו בהצלחה
+docx.template.no_path	ציין נתיב לקובץ תבנית
+docx.template.close	סגירה
+docx.list.define-style	הגדר סגנון רשימה חדש…
+docx.list.define-style.title	הגדרת סגנון רשימה חדש
+docx.list.define-style.name	שם
+docx.list.define-style.name-placeholder	שם סגנון הרשימה
+docx.list.define-style.level	רמה לשינוי
+docx.list.define-style.format	סגנון מספור לרמה זו
+docx.list.define-style.prefix	קידומת
+docx.list.define-style.suffix-text	סיומת
+docx.list.define-style.start-at	התחל מ
+docx.list.define-style.align	יישור
+docx.list.define-style.follow-number	אחרי המספר הוסף
+docx.list.define-style.indent-left	הזחה משמאל
+docx.list.define-style.indent-hanging	הזחה תלויה
+docx.list.define-style.add	הוסף
+docx.list.define-style.cancel	ביטול
+docx.list.styles	סגנונות רשימה
+docx.list.styles.empty	(אין סגנונות רשימה)
+docx.align.left	שמאל
+docx.align.center	מרכז
+docx.align.right	ימין
+docx.file.convert	המר מצב תאימות
+docx.file.convert.done	המסמך הומר לפורמט העדכני ביותר (Word 2013-2024)
+docx.infobar.compat.title	[מצב תאימות]
+docx.infobar.compat.message	המסמך נמצא במצב תאימות. המר לפורמט הנוכחי כדי להשתמש בכל התכונות החדשות.
+docx.infobar.compat.convert	המר לפורמט העדכני ביותר
+docx.compat.current-mode	פורמט המסמך הנוכחי
+docx.design.themes	ערכות נושא
+docx.design.themes.office	Office
+docx.design.themes.office_2013_2022	Office 2013 - 2022
+docx.design.themes.office_2007_2010	Office 2007 - 2010
+docx.design.themes.facet	Facet
+docx.design.themes.gallery	Gallery
+docx.design.themes.integral	Integral
+docx.design.themes.ion	Ion
+docx.design.themes.organic	Organic
+docx.design.themes.retrospect	Retrospect
+docx.design.themes.slice	Slice
+docx.design.themes.customize	עריכת צבעים וגופנים של ערכת הנושא…
+docx.design.themes.applied	הוחלה ערכת הנושא "{name}"
+docx.design.theme-colors	צבעים
+docx.design.theme-colors.office	Office
+docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
+docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
+docx.design.theme-colors.grayscale	גווני אפור
+docx.design.theme-colors.blue_warm	כחול חם
+docx.design.theme-colors.blue	כחול
+docx.design.theme-colors.blue_green	כחול-ירוק
+docx.design.theme-colors.green	ירוק
+docx.design.theme-colors.orange	כתום
+docx.design.theme-colors.red_orange	אדום-כתום
+docx.design.theme-colors.violet	סגול
+docx.design.theme-colors.aspect	Aspect
+docx.design.theme-colors.median	Median
+docx.design.theme-colors.customize	התאמה אישית של צבעים…
+docx.design.theme-colors.applied	הוחלו צבעי ערכת הנושא "{name}"
+docx.design.theme-colors.custom-applied	הוחלו צבעים וגופנים מותאמים אישית של ערכת הנושא
+docx.picture.edit-wrap-points	עריכת נקודות עטיפה
+docx.picture.wrap-points.rect	מלבן
+docx.picture.wrap-points.diamond	מעוין
+docx.picture.wrap-points.octagon	מתומן
+docx.picture.wrap-points.inset	שקוע
+docx.picture.wrap-points.reset	איפוס נקודות עטיפה
+docx.picture.wrap-points.add-vertex	הוספת קודקוד
+docx.master-doc	מסמך ראשי
+docx.master-doc.panel	מסמך ראשי ומסמכי משנה…
+docx.master-doc.title	מסמך ראשי ומסמכי משנה
+docx.master-doc.target-label	נתיב קובץ מסמך משנה (.docx)
+docx.master-doc.insert	הוסף מסמך משנה
+docx.master-doc.create-from-heading	יצירת מסמך משנה מכותרת
+docx.master-doc.toggle-expand	הרחב / כווץ מסמכי משנה
+docx.master-doc.lock	נעל מסמך משנה
+docx.master-doc.unlink	ביטול קישור מסמך משנה (מיזוג לתוך המסמך הראשי)
+docx.master-doc.merge	מזג מסמכי משנה סמוכים
+docx.master-doc.split	פצל מסמך משנה
+docx.master-doc.empty	(אין מסמכי משנה)
+docx.master-doc.collapsed-tag	[מכווץ]
+docx.ink	ציור (דיו)
+docx.ink.panel	כלי הערה וציור בדיו…
+docx.ink.title	ציור (דיו)
+docx.ink.tools	כלי ציור
+docx.ink.pen	עט
+docx.ink.pencil	עיפרון
+docx.ink.highlighter	מדגיש
+docx.ink.eraser	מחק
+docx.ink.lasso	בחירת למסו
+docx.ink.draw-with-mouse	ציור במגע / עכבר
+docx.ink.ink-to-shape	המרת דיו לצורה (אוטומטי)
+docx.ink.convert-now	המר את הדיו שנבחר לצורה
+docx.ink.ink-editor	עורך דיו (תנועות)
+docx.ink.thickness	עובי
+docx.ink.color	צבע עט
+docx.ink.effects	אפקטי דיו
+docx.ink.effect.none	מלא
+docx.ink.effect.rainbow	קשת
+docx.ink.effect.galaxy	גלקסיה
+docx.ink.effect.lava	לבה
+docx.ink.effect.ocean	אוקיינוס
+docx.ink.effect.rosegold	זהב ורוד
+docx.ink.effect.gold	זהב
+docx.ink.effect.silver	כסף
+docx.ink.effect.bronze	ברונזה
+docx.ink.actions	פעולות על הדיו שנבחר
+docx.ink.select-all	בחר את כל הדיו
+docx.ink.erase-selected	מחק את הדיו שנבחר
+docx.ink.erase-all	מחק את כל הדיו
+docx.ink.status.drawn	נוספה קו דיו
+docx.ink.status.converted-shape	הדיו הומר לצורה
+docx.ink.status.erased	הדיו נמחק
+docx.ink.status.selected-count	נבחרו {count} קווי דיו
+docx.ink.status.gesture-delete	תנועה: הטקסט נמחק באמצעות קו חוצה
+docx.ink.status.gesture-select	תנועה: הטקסט נבחר באמצעות עיגול
+docx.ink.status.gesture-highlight	תנועה: הטקסט הודגש
+docx.ink.status.gesture-space	תנועה: נוסף רווח
+docx.file.convert-format	המר וייצא פורמט מסמך…
+docx.convert.title	המרת פורמט מסמך
+docx.convert.desc	ייצוא ל-Word 97-2003 (.doc), ל-RTF, לטקסט פשוט, ל-HTML או ל-OpenDocument (.odt), או ייבוא מפורמטים אלה וממסמכי PDF.
+docx.convert.format.doc	מסמך Word 97-2003 (.doc)
+docx.convert.format.rtf	Rich Text Format (.rtf)
+docx.convert.format.txt	טקסט פשוט (.txt)
+docx.convert.format.html	דף אינטרנט (.html)
+docx.convert.format.odt	OpenDocument Text (.odt)
+docx.convert.format.md	מסמך Markdown (.md)
+docx.convert.export-title	ייצוא לפורמט אחר
+docx.convert.export-path	נתיב קובץ הפלט
+docx.convert.export-btn	ייצוא
+docx.convert.import-title	ייבוא והמרה מפורמט חיצוני או מ-PDF
+docx.convert.import-desc	נתיב קובץ המקור (.doc / .rtf / .txt / .html / .odt / .pdf)
+docx.convert.import-btn	המר ופתח
+docx.convert.exported	המסמך יוצא
+docx.convert.imported	המסמך יובא והומר
+docx.convert.error-no-path	הזן נתיב קובץ
+docx.convert.close	סגירה
+docx.screen-reader	ניווט בקורא מסך…
+docx.screen-reader.title	ניווט בקורא מסך
+docx.screen-reader.current	הכרזה על מיקום הסמן הנוכחי
+docx.screen-reader.prev	ציון הדרך הקודם
+docx.screen-reader.next	ציון הדרך הבא
+docx.screen-reader.filter.all	הכול
+docx.screen-reader.filter.headings	כותרות
+docx.screen-reader.filter.tables	טבלאות
+docx.screen-reader.filter.graphics	גרפיקה
+docx.screen-reader.filter.links	קישורים
+docx.screen-reader.filter.lists	רשימות
+docx.screen-reader.filter.comments	הערות
+docx.screen-reader.filter.footnotes	הערות שוליים
+docx.screen-reader.filter.fields	שדות
+docx.read-aloud	הקרא בקול רם…
+docx.read-aloud.title	הקרא בקול רם
+docx.read-aloud.speaking	הפסקה המוקראת כעת
+docx.read-aloud.prev	הקודם
+docx.read-aloud.next	הבא
+docx.read-aloud.play	הפעל
+docx.read-aloud.pause	השהה
+docx.read-aloud.speed	מהירות קריאה
+docx.read-aloud.voice	בחירת קול
+docx.read-aloud.voice.default	קול ברירת המחדל של המערכת
+docx.read-aloud.voice.kyoko	Kyoko (יפנית, נשי)
+docx.read-aloud.voice.otoya	Otoya (יפנית, גברי)
+docx.read-aloud.voice.samantha	Samantha (אנגלית, נשי)
+docx.read-aloud.voice.alex	Alex (אנגלית, גברי)
+docx.quick-parts.gallery.quick-parts	חלקים מהירים
+docx.quick-parts.gallery.auto-text	טקסט אוטומטי
+docx.quick-parts.gallery.custom	מותאם אישית
+docx.quick-parts.option.content-only	הוסף רק את התוכן
+docx.quick-parts.option.paragraph	הוסף את התוכן בפסקה משלו
+docx.quick-parts.option.page	הוסף את התוכן בעמוד משלו
+docx.quick-parts.scope.global	כל המסמכים
+docx.quick-parts.scope.document	מסמך זה
+docx.quick-parts.default-category	כללי
+docx.quick-parts.default-name	בלוק בניין חדש
+docx.quick-parts.name-required	הזן שם.
+docx.quick-parts.registered	בלוק הבניין "{name}" נשמר.
+docx.quick-parts.inserted	בלוק הבניין "{name}" הוסף.
+docx.quick-parts.deleted	בלוק הבניין "{name}" נמחק.
+docx.quick-parts.save-title	יצירת בלוק בניין חדש
+docx.quick-parts.field.page	PAGE (מספר עמוד)
+docx.quick-parts.field.numpages	NUMPAGES (סך הכול עמודים)
+docx.quick-parts.field.filename	FILENAME (שם קובץ)
+docx.quick-parts.field.autotext	AUTOTEXT (טקסט אוטומטי)
+docx.quick-parts.field.date	DATE (תאריך היום)
+docx.quick-parts.field.time	TIME (השעה הנוכחית)
+docx.source-manager.added-current	"{tag}" נוסף למסמך הנוכחי.
+docx.source-manager.saved-master	"{tag}" נשמר ברשימה הראשית.
+docx.source-manager.deleted-master	"{tag}" נמחק מהרשימה הראשית.
+docx.source-manager.deleted-current	"{tag}" נמחק מהמסמך הנוכחי.
+docx.source-manager.tag-placeholder	תג (למשל Smith2024)
+docx.source-manager.author-placeholder	מחבר (למשל ישראל ישראלי)
+docx.source-manager.title-placeholder	כותרת
+docx.source-manager.year-placeholder	שנה (למשל 2024)
+docx.source-manager.publisher-placeholder	מוציא לאור
+docx.source-manager.city-placeholder	עיר (למשל תל אביב)
+docx.source-manager.tag-required	הזן שם תג.
+docx.source-manager.saved-master2	"{tag}" נשמר ברשימה הראשית.
+docx.source-manager.saved-current	"{tag}" נשמר במסמך הנוכחי.
+docx.source-manager.citation-inserted	הציטוט "{tag}" הוסף.
+docx.list-style.default-name	רשימה מותאמת אישית
+docx.print-panel.range.no-selection	אין בחירה
+docx.print-panel.pages-of-total	מתוך {total} עמודים
+docx.template.parse-error	שגיאת ניתוח: {error}
+docx.template.no-word-data	לתבנית אין נתוני מסמך Word.
+docx.template.no-document	אין מסמך פתוח.
+docx.template.updated-count	{title} ({n})
+docx.view.view-mode	מצב תצוגה
+docx.color-panel.text-color	צבע גופן
+
+docx.ruler.horizontal	סרגל אופקי
+docx.compress.target	יעד
+docx.compress.entire-file	הקובץ כולו
+docx.compress.selected-picture	התמונה שנבחרה
+docx.paragraph-panel.line-type	סוג מרווח שורות
+docx.tab-panel.registered-stops	עצירות טאב רשומות
+docx.tab-panel.no-stops	הזן מיקום ובחר הגדר כדי להוסיף עצירת טאב
+color.editor.palette	לוח צבעים
+color.editor.current	צבע נוכחי
+color.editor.previous	צבע קודם
+color.editor.hue	גוון
+color.editor.saturation	רוויה
+color.editor.brightness	בהירות
+color.editor.red	אדום
+color.editor.green	ירוק
+color.editor.blue	כחול
+
+docx.tab-panel.operation-help	הגדר שומרת יחד את המיקום, היישור והמוביל, ומחליפה כל עצירה באותו מיקום. בחר שורה ולחץ נקה כדי למחוק אותה. החל שומר את הרשימה במסמך.
+merge.flow.title	יצירת מסמכים ממוזגים
+merge.flow.recipients	נמענים
+merge.flow.compose	עריכה
+merge.flow.preview	תצוגה מקדימה
+merge.flow.output	פלט
+merge.flow.start-title	הכנת הנמענים
+merge.flow.start-help	צור מסמך מותאם אישית לכל נמען ברשימה.
+merge.flow.load	טען קובץ נמענים…
+merge.flow.formats	פורמטים: XLSX, CSV, TSV, XLS, XLSM
+merge.flow.equation	רשימת נמענים + המסמך הזה ← מכתבים מותאמים אישית
+merge.flow.edit-recipients	ערוך נמענים…
+merge.flow.count	{n} נבחרו / {total} סך הכול
+merge.flow.target-count	נבחרו {n} נמענים
+merge.flow.new-list	צור רשימת נמענים…
+merge.flow.name	שם
+merge.flow.company	חברה
+merge.flow.address	כתובת
+merge.flow.compose-title	הוספת שדות למסמך
+merge.flow.compose-help	לחץ על נקודת הוספה במסמך, ואז בחר שדה מלמטה.
+merge.flow.advanced	כתובת, ברכה ותנאים
+merge.flow.condition	הוסף טקסט מותנה…
+merge.flow.preview-title	בדיקת התוצאות
+merge.flow.preview-help	החלף נמענים כדי לבדוק את המסמך המותאם אישית.
+merge.flow.fields	שדות
+merge.flow.result	תוצאות
+merge.flow.output-title	יצירה או הדפסה
+merge.flow.output-help	בחר שיטת פלט, ואז קבע אילו נמענים ייכללו.
+merge.flow.document	צור מסמך
+merge.flow.pdf	שמור כ-PDF
+merge.flow.print	הדפסה
+merge.flow.back	חזרה
+merge.flow.next-compose	עריכה
+merge.flow.next-preview	בדיקה
+merge.flow.next-output	פלט
+merge.flow.settings	הגדרות פלט
+merge.flow.recipient-help	הנמענים המסומנים ייכללו. גרור את הידית בעלת שלוש השורות כדי לסדר מחדש.
+merge.flow.filter	סנן נמענים…
+merge.flow.columns	ערוך עמודות…
+merge.flow.confirm-recipients	אישור
+merge.flow.import-title	בדיקת קובץ הנמענים
+merge.flow.import-help	בדוק את הגיליון ואת שורת הכותרת. התצוגה המקדימה מציגה את חמש הרשומות הראשונות.
+merge.flow.sheet	גיליון לייבוא
+merge.flow.header	השתמש בשורה הראשונה כשמות עמודות
+merge.flow.import-confirm	ייבוא
+merge.flow.columns-help	הוסף או הסר עמודות. שדות שכבר הוכנסו למסמך נשארים ללא שינוי.
+merge.flow.recipient-draft	השינויים נשמרים כשאתה מאשר את רשימת הנמענים.
+merge.flow.filter-help	השתמש ב-עמודה=ערך להתאמה מדויקת, או ב-עמודה~ערך להתאמה חלקית. השאר ריק כדי לנקות.
+merge.flow.condition-help	הוסף טקסט שונה בהתאם לערך של שדה.
+merge.flow.condition-field	שדה לבדיקה
+merge.flow.equals	כאשר הערך שווה ל
+merge.flow.yes	טקסט כשיש התאמה
+merge.flow.no	טקסט אחרת
+merge.flow.kind-help	בחר סוג מסמך. מעטפות ותוויות משנות גם את פריסת המסמך.
+merge.flow.combine	קיבוץ מסמכים
+merge.flow.one-file	שלב לקובץ אחד
+merge.flow.separate-file	צור קובץ לכל נמען
+merge.flow.output-location	בחר מיקום שמירה או מדפסת בחלון הבא.
+merge.flow.column-number	עמודה {n}
+merge.flow.data	נתונים
+merge.flow.unsupported	בחר קובץ נמענים מסוג XLSX, CSV, TSV, XLS או XLSM.
+merge.flow.invalid-data	שמות העמודות חייבים להיות ייחודיים ולא ריקים, ולפחות נמען אחד.
+merge.flow.filter-simple-help	בחר שדה והשוואה, ואז הזן ערך. השאר ריק כדי לנקות.
+merge.flow.contains	מכיל
+merge.flow.exact	שווה
+merge.flow.filter-value	ערך להתאמה
+merge.review.fields-list	שדות מיזוג להוספה
+merge.review.row-number	נמען {n}
+merge.review.no-issues	לא נמצאו בעיות בשדות המיזוג.
+merge.review.issue-count	{n} פריטים דורשים בדיקה
+merge.review.empty-field	{name}: {field} ריק
+merge.review.missing-field	השדה "{field}" חסר ברשימת הנמענים
+merge.review.more-issues	נותרו שדות ריקים נוספים. בדוק את רשימת הנמענים.
+merge.review.continue-empty	הפלט עם שדות ריקים
+merge.review.fix-missing	בחר פריט כדי לבדוק את המסמך ולתקן את השדה או את רשימת הנמענים.
+merge.review.actual-output	פלט זה: {n} נמענים
+merge.review.more-recipients	ועוד {n}
+merge.review.invalid-range	הזן מיקום התחלה וסיום תקינים בתוך רשימת הנמענים שנבחרה.
+merge.review.output-range	נמענים לפלט (מיקומים ברשימת היעד)
+merge.review.current-recipient	הנמען הנוכחי: {name}
+merge.review.all-view	הצג הכול
+merge.review.targets-view	יעדים בלבד
+merge.review.filtered-out	סונן החוצה
+merge.review.included	נכלל
+merge.review.excluded	הוחרג
+merge.review.target	יעד
+merge.review.edit-row	ערוך נמען זה
+merge.review.delete-row	מחק נמען זה
+merge.review.move-up	הזז נמען למעלה
+merge.review.move-down	הזז נמען למטה
+merge.review.drag-row	גרור כדי לסדר מחדש את הנמענים
+merge.review.recipient-help	הנמענים המסומנים ייכללו בפלט. נקה את המסנן כדי לשחזר נמענים שהוחרגו לפי התנאים שלו.
+merge.review.recipients-title	עריכת רשימת הנמענים
+merge.review.clear-filter	נקה מסנן
+merge.review.list-counts	מוצגים {shown} · יעדים {target} · סך הכול {total}
+merge.review.select-visible	כלול את הנמענים המוצגים
+merge.review.clear-visible	הוצא את היעדים המוצגים
+merge.review.header-row	השתמש בשורה הראשונה של טווח הייבוא ככותרות
+merge.review.import-advanced	שנה טווח וכותרות…
+merge.review.import-range-help	השורות והעמודות משתמשות במיקומים מקור החל מ-1. החל את הטווח כדי לעדכן את התצוגה המקדימה.
+merge.review.start-row	שורה ראשונה
+merge.review.end-row	שורה אחרונה
+merge.review.start-column	עמודה ראשונה
+merge.review.end-column	עמודה אחרונה
+merge.review.apply-range	החל טווח
+merge.review.rename-headers	ערוך שמות כותרות
+merge.review.invalid-headers	תקן שמות כותרות ריקים או כפולים.
+merge.review.invalid-import-range	הזן טווח שורות ועמודות תקין בתוך הקובץ.
+merge.review.save-list	שמור רשימת נמענים כ-XLSX…
+merge.review.copy-help	אתה עורך עותק מיובא. קובץ המקור לא השתנה.
+merge.review.resume-help	שמור את הנמענים הערוכים כ-XLSX וטען אותו בפעם הבאה. נשמרים כל ערכי השורות; המסננים ובחירות ההכללה לא נשמרים.
+merge.review.list-saved	רשימת הנמענים נשמרה כ-XLSX.
+merge.review.kind-help	בחר סוג מסמך. מעטפות ותוויות מחליפות את גוף המסמך הנוכחי.
+merge.review.replace-warning	פעולה זו מסירה את כל גוף המסמך הנוכחי ומחליפה אותו בפריסת המעטפה או התווית. זו אינה רק שינוי של גודל הנייר. ניתן לבטל לאחר ההחלה.
+merge.review.replace-ack	החלף את גוף המסמך הנוכחי
+merge.review.replace-action	החלף את הגוף והחל
+merge.review.resume-short	הנמענים אינם נשמרים במסמך. שמור כ-XLSX וטען אותו כדי להמשיך מאוחר יותר.
+merge.review.select-all-header	בחר את כל הנמענים המוצגים
+
+docx.list.define-style.text-example	לדוגמה, קידומת פרק וסיומת : יוצרות פרק 1:, פרק 2: וכן הלאה.
+
+shape.effects.basic	בסיסי
+shape.effects.decoration	עיטור
+shape.effects.gradient-angle	זווית
+shape.effects.stop-position	מיקום עצירה
+shape.effects.stop-color	צבע עצירה
+shape.effects.shadow-color	צבע
+shape.effects.shadow-transparency	שקיפות
+shape.effects.shadow-size	גודל
+shape.effects.shadow-blur	טשטוש
+shape.effects.shadow-angle	זווית
+shape.effects.shadow-distance	מרחק
+shape.effects.glow-color	צבע
+shape.effects.glow-transparency	שקיפות
+shape.effects.glow-size	גודל
+shape.effects.soft-size	רוחב
+shape.effects.reflection-transparency	שקיפות
+shape.effects.reflection-size	גודל
+shape.effects.reflection-blur	טשטוש
+shape.effects.reflection-distance	מרחק
+shape.effects.remove-stop	הסר עצירה
+shape.effects.enable-0	אפשר מעבר צבע
+shape.effects.enable-1	אפשר צל
+shape.effects.enable-2	אפשר זוהר
+shape.effects.enable-3	אפשר קצוות רכים
+shape.effects.enable-4	אפשר השתקפות
+
+docx.find.replace-next	החלף את ההתאמה הנוכחית וחפש את הבאה
+docx.quick-parts.tab.parts	חלקים
+docx.quick-parts.tab.properties	מאפיינים
+docx.quick-parts.tab.fields	שדות
+docx.selection-pane.object-number	אובייקט {number}
+docx.selection-pane.object-name	אובייקט
+
+docx.fit-text.title	התאמת טקסט
+docx.fit-text.width	רוחב
+docx.fit-text.characters	תווים
+docx.fit-text.no-selection	אין בחירה. בחר טקסט ונסה שוב.
+docx.align.distribute-line	מפוזר (שורה)
+docx.tate-chu-yoko.fit-line	התאם לשורה
+_docx.tab-leader-hyphen	מקפים
+_docx.tab-leader-underscore	קווים תחתונים
+_docx.tab-leader-heavy	קו עבה
+_docx.tab-leader-middle-dot	נקודות אמצע
+_docx.tab-bar	סרגל
+_docx.tab-num	רשימה
+docx.marks.page-break	מעבר עמוד
+docx.marks.column-break	מעבר עמודה
+docx.header-footer.close	סגור כותרת עליונה ותחתונה
+docx.view.marks.optional-hyphens	מקפים אופציונליים
+docx.view.marks.anchors	עוגנים של אובייקטים
+docx.page-setup.tab-other	פריסה
+docx.page-setup.columns	עמודות
+docx.page-setup.columns-unit	עמודות
+docx.page-setup.grid-spec	רשת
+docx.page-setup.grid-default	ללא רשת
+docx.page-setup.grid-lines	הגדר רשת שורות בלבד
+docx.page-setup.grid-lines-chars	הגדר רשת שורות ותווים
+docx.page-setup.grid-snap	נייר כתב יד (הצמדה לתווים)
+docx.page-setup.orientation	כיוון
+docx.page-setup.paper-kind	גודל נייר
+docx.page-setup.paper-a5	A5 (148 x 210 מ״מ)
+docx.page-setup.paper-b4	B4 (257 x 364 מ״מ)
+docx.page-setup.paper-legal	Legal (8.5 x 14 אינץ׳)
+docx.page-setup.paper-custom	מותאם אישית
+docx.page-setup.apply-to	החל על
+docx.page-setup.apply-all	כל המסמך
+docx.page-setup.apply-section	המקטע הזה
+docx.page-setup.bad-columns	הזן מספר שלם של עמודות מ-1 עד 12.
+docx.page-setup.bad-char-pitch	הזן רוחב תו גדול מ-0.
+docx.page-setup.genko-style	סגנון נייר כתב יד
+docx.page-setup.genko-none	ללא נייר כתב יד
+docx.page-setup.genko-grid	נייר כתב יד עם ריבועים
+docx.page-setup.genko-underline	נייר כתב יד עם קווים תחתונים
+docx.page-setup.genko-frame	נייר כתב יד עם מסגרת חיצונית
+docx.page-setup.genko-color	צבע קו
+docx.page-setup.genko-color-green	ירוק
+docx.page-setup.genko-color-black	שחור
+docx.page-setup.genko-color-red	אדום
+docx.page-setup.genko-color-blue	כחול
+docx.page-setup.genko-color-gray	אפור
+docx.font-panel.nothing-changed	אין שינויים להחלה.
+docx.paragraph-panel.nothing-changed	אין שינויים להחלה.
+docx.edit-blocked.protected	המסמך מוגן (או סומן כסופי, לקריאה בלבד), ולכן לא ניתן לבצע את השינוי.
+docx.style-panel.east-asian-font	מזרח אסייתי
+docx.style-panel.latin-font	לטיני
+docx.style-panel.theme-body-latin	+גוף
+docx.style-panel.theme-heading-latin	+כותרות
+docx.style-panel.theme-body-east-asian	+גוף אסייתי
+docx.style-panel.theme-heading-east-asian	+כותרות אסייתי
+docx.odt-unkept.headers	כותרות עליונות ותחתונות
+docx.odt-unkept.notes	הערות שוליים והערות סיום
+docx.odt-unkept.comments	הערות
+docx.odt-unkept.shapes	צורות ותיבות טקסט
+docx.odt-unkept.layout	הגדרות עמוד, הזחות ורווחים בפסקאות, מספור, גבולות ורוחבים של טבלאות
+docx.odt-unkept.controls	פקדי טופס ותוכן (תיבות סימון, רשימות נפתחות ועוד; מה שהם מציגים נשאר כטקסט)
+docx.odt-unkept.table-styles	סגנונות טבלה (עיצוב שורות כותרת ופסים; הטבלאות שומרות על המראה שלהן)

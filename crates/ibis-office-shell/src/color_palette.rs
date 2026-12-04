@@ -16,10 +16,10 @@ use gpui_kit::*;
 use ibis_doc_model::Rgb;
 
 use crate::chrome::MenuItem;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 
 /// What picking a colour does (the colour, or `None` for "none").
-pub type PickColor = Rc<dyn Fn(&mut SlideEditor, Option<Rgb>, &mut Window, &mut Context<SlideEditor>)>;
+pub type PickColor = Rc<dyn Fn(&mut BaseEditor, Option<Rgb>, &mut Window, &mut Context<BaseEditor>)>;
 
 /// One square of the palette: its colour and the menu item it is (its id, its name as the tooltip, the
 /// colour now in use as checked, what picking it does).
@@ -40,7 +40,7 @@ impl Swatch {
         Self::with_id("color.swatch", rgb, label, checked, pick)
     }
 
-    /// A square of the theme's rows: picking it hands the editor the theme reference too (see `SlideEditor::picked_color`), so a
+    /// A square of the theme's rows: picking it hands the editor the theme reference too (see `BaseEditor::picked_color`), so a
     /// format that can follow the theme keeps the reference instead of the colour (#159). `rgb` is what the reference works out to.
     pub fn themed(rgb: Rgb, theme: ibis_doc_model::ThemeRef, label: impl Into<SharedString>, checked: bool, pick: &PickColor) -> Self {
         let pick = pick.clone();
@@ -77,7 +77,7 @@ fn name_of(rgb: Rgb) -> SharedString {
     format!("#{:06X}", rgb.0).into()
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// A colour was picked: it is the first of those used lately.
     pub fn note_recent_color(&mut self, rgb: Rgb) {
         ANY_RECENT.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -87,7 +87,7 @@ impl SlideEditor {
     }
 }
 
-fn row(swatches: Vec<Swatch>, editor: &WeakEntity<SlideEditor>, id: &'static str, _button: Option<&'static str>) -> impl IntoElement {
+fn row(swatches: Vec<Swatch>, editor: &WeakEntity<BaseEditor>, id: &'static str, _button: Option<&'static str>) -> impl IntoElement {
     h_flex().id(id).w_full().min_w_0().flex_wrap().gap(px(GAP)).children(swatches.into_iter().enumerate().map(|(i, s)| {
         let (editor, handler, rgb, label) = (editor.clone(), s.item.handler.clone(), s.rgb, s.item.label.clone());
         div().relative()
@@ -112,9 +112,9 @@ fn row(swatches: Vec<Swatch>, editor: &WeakEntity<SlideEditor>, id: &'static str
                     .ok();
             })
             .child(canvas(|_,_,_|(),move|bounds,_,_,_|{
-                #[cfg(not(all(feature="scenarios",any(target_os="macos",target_os="linux",windows))))]
+                #[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
                 let _=bounds;
-                #[cfg(all(feature="scenarios",any(target_os="macos",target_os="linux",windows)))]
+                #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                 crate::scenario::button_probe::record_bounds(&format!("{id}-{i}"),bounds);
             }).absolute().inset_0())
     }))
@@ -130,7 +130,7 @@ fn section(title: Option<SharedString>, rows: Vec<AnyElement>) -> impl IntoEleme
 }
 
 /// `palette` into `menu`, for the editor `editor`.
-pub(crate) fn fill_palette(mut menu: gpui_kit::component::menu::PopupMenu, palette: &Palette, editor: &WeakEntity<SlideEditor>, _cx: &mut Context<gpui_kit::component::menu::PopupMenu>) -> gpui_kit::component::menu::PopupMenu {
+pub(crate) fn fill_palette(mut menu: gpui_kit::component::menu::PopupMenu, palette: &Palette, editor: &WeakEntity<BaseEditor>, _cx: &mut Context<gpui_kit::component::menu::PopupMenu>) -> gpui_kit::component::menu::PopupMenu {
     use gpui_kit::component::menu::PopupMenuItem;
     menu=menu.min_w(px(PALETTE_WIDTH)).max_w(px(PALETTE_WIDTH));
     let t = crate::i18n::text;

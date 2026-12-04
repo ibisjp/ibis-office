@@ -1,0 +1,1942 @@
+# ibisOffice UI text (Korean): 공통(shell). 키<TAB>문자(shell/i18n.rs).
+menu.file	파일
+menu.edit	편집
+menu.view	보기
+menu.insert	삽입
+menu.format	서식
+menu.data	데이터
+menu.slide	슬라이드
+menu.arrange	정렬
+menu.tools	도구
+menu.help	도움말
+slideshow.from-start	처음부터 재생
+slideshow.from-current	현재 슬라이드부터 재생
+slideshow.presenter	발표자 보기
+slideshow.settings	슬라이드 쇼 설정…
+slideshow.custom-shows	사용자 지정 슬라이드 쇼
+slideshow.rehearse-timings	슬라이드 쇼 리허설
+slideshow.rehearsal.prompt	슬라이드 쇼의 총 시간은 {time}입니다. 슬라이드 쇼를 볼 때 사용할 새 슬라이드 시간을 저장하시겠습니까?
+slideshow.rehearsal.yes	예
+slideshow.rehearsal.no	아니요
+slideshow.rehearsal.repeat	반복
+slideshow.rehearsal.pause	일시 중지
+slideshow.rehearsal.resume	다시 시작
+file.recent.none	최근 파일 없음
+view.sidebar	사이드바 표시
+view.menus	메뉴 숨기기
+view.zoom-100	100%
+tools.dictionary	사전
+tools.word-count	단어 수…
+compare.law-command	법령 비교 만들기…
+compare.pick-baseline	현행 법령을 선택하십시오(법령 XML, Lawtext 또는 법령 Markdown)
+compare.failed	문서를 비교할 수 없습니다
+compare.different-laws	두 문서의 법령 번호가 다릅니다.
+compare.current	현행
+compare.amended	개정
+compare.open-result	문서로 열기
+compare.swap	버전 바꾸기
+compare.law-preview	법령 비교 만들기
+compare.law-result	법령 비교
+compare.no-law-body	현재 문서에 비교할 본칙, 부칙 또는 별표가 없습니다.
+tools.accessibility	접근성
+tools.settings	설정…
+help.search	메뉴 검색
+help.help	도움말
+help.shortcuts	키보드 단축키
+help.source-code	소스 코드(AGPL)…
+help.about	ibisOffice 정보
+file.new.document	문서(.docx)
+file.new.workbook	스프레드시트(.xlsx)
+file.new.presentation	프레젠테이션(.pptx)
+file.new.diagram	드로잉(.vsdx)
+file.open	열기…
+file.save	저장
+file.save-as	다른 이름으로 저장…
+file.copy	사본 만들기…
+file.export.pdf	PDF(.pdf)
+file.export.png	PNG 이미지(.png)
+file.export.gif	애니메이션 GIF(.gif)
+file.export.svg	SVG 이미지(.svg)
+file.export.odp	OpenDocument 프레젠테이션(.odp)
+file.export.thmx	Office 테마(.thmx)
+file.print	인쇄…
+file.info	파일 정보
+file.language	언어
+file.page-setup	페이지 설정…
+file.close	닫기
+file.back	뒤로
+file.quit	끝내기
+edit.undo	실행 취소
+edit.redo	다시 실행
+edit.cut	잘라내기
+edit.copy	복사
+edit.paste	붙여넣기
+edit.paste-plain	텍스트로 붙여넣기
+edit.paste-match	대상 스타일 사용하여 붙여넣기
+edit.copy-format	서식 복사
+edit.paste-format	서식 붙여넣기
+edit.select-all	모두 선택
+edit.delete	삭제
+edit.duplicate	복제
+edit.find-replace	찾기 및 바꾸기…
+edit.replace-fonts	글꼴 바꾸기…
+view.slideshow	슬라이드 쇼
+view.zoom-in	확대
+view.zoom-out	축소
+view.zoom-400	400%
+view.zoom-200	200%
+view.zoom-66	66%
+view.zoom-50	50%
+view.zoom-33	33%
+view.zoom-fit	창에 맞춤
+view.zoom-dialog	확대/축소…
+view.zoom-menu	확대/축소 수준
+view.zoom-custom	사용자 지정
+view.window	창
+window.new-window	새 창
+window.arrange-all	모두 정렬
+window.cascade	계단식
+window.split	나누기
+zoom.dialog.title	확대/축소
+zoom.dialog.percent	백분율
+zoom.dialog.fit	창에 맞춤
+zoom.dialog.presets	사전 설정
+view.fullscreen	전체 화면
+insert.text-box	텍스트 상자
+insert.video	비디오…
+insert.audio	오디오…
+insert.equation	수식
+insert.symbol	기호…
+insert.link	링크
+insert.comment	메모
+review.new-comment	새 메모
+review.comments	메모
+format.options	서식 옵션
+format.clear	서식 지우기
+tools.spelling	맞춤법
+file.start-window	시작 창
+file.new	새로 만들기
+file.recent	최근 항목 열기
+file.export	내보내기
+view.zoom	확대/축소
+insert.image	그림
+insert.shape	도형
+insert.table	표
+insert.chart	차트
+insert.smartart	SmartArt
+format.text	텍스트
+format.align	맞춤 및 들여쓰기
+format.spacing	줄 및 단락 간격
+format.lists	글머리 기호 및 번호 매기기
+format.borders	테두리 및 선
+settings.title	설정
+settings.general	일반
+settings.language	언어
+settings.language.system	시스템 설정 사용
+settings.language.note	메뉴, 도구 모음 및 창의 언어입니다. 바로 바뀝니다.
+app.quit	ibisOffice 종료
+app.file.new	새 문서
+app.file.open	열기…
+app.file.save	저장
+app.file.save-as	다른 이름으로 저장…
+app.file.close	닫기
+_shell.top	위쪽
+_shell.right	오른쪽
+_shell.bottom	아래쪽
+_shell.left	왼쪽
+_shell.black	검정
+_shell.red	빨강
+_shell.blue	파랑
+_shell.green	녹색
+_shell.reply	답글
+_shell.resolved	(해결됨)
+pptx.comments.reopen	다시 열기
+_shell.resolve	해결
+_shell.find-what	찾을 내용
+_shell.replace-with	바꿀 내용
+_shell.previous	이전
+_shell.next	다음
+_shell.find-and-replace	찾기 및 바꾸기
+_shell.font	글꼴
+_shell.remove-link	링크 제거
+_shell.thick	굵은 선
+_shell.double	이중 선
+_shell.dotted	점선
+_shell.dashed	파선
+_shell.dash-dot	일점쇄선
+_shell.dash-dot-dot	이점쇄선
+_shell.wave	물결선
+_shell.light-blue	밝은 파랑
+_shell.light-green	밝은 녹색
+_shell.light-yellow	밝은 노랑
+_shell.gray	회색
+_shell.at-least	최소
+_shell.size	크기
+_shell.bold	굵게
+_shell.center	가운데
+_shell.auto	자동
+_shell.normal	보통
+_shell.title	제목
+_shell.dark-red	진한 빨강
+_shell.orange	주황
+_shell.yellow	노랑
+_shell.dark-blue	진한 파랑
+_shell.purple	보라
+_shell.light-blue-2	밝은 파랑
+_shell.white	흰색
+_shell.header	머리글
+_shell.footer	바닥글
+_shell.styles	스타일
+_shell.bold-b	굵게(⌘B)
+_shell.italic-i	기울임꼴(⌘I)
+_shell.underline-u	밑줄(⌘U)
+_shell.font-color	글꼴 색
+_shell.insert-picture	그림 삽입
+_shell.distributed	배분
+_shell.bullets	글머리 기호
+_shell.numbering	번호 매기기
+_shell.decrease-indent	들여쓰기 줄이기
+_shell.increase-indent	들여쓰기 늘리기
+_shell.vertical-alignment	세로 맞춤
+_shell.align-left	왼쪽 맞춤
+_shell.center-2	가운데 맞춤
+_shell.align-right	오른쪽 맞춤
+_shell.justify	양쪽 맞춤
+_shell.picture-fill-for-shape	도형의 그림 채우기
+_shell.horizontal	가로
+_shell.vertical	세로
+_shell.rotate-right-90	오른쪽으로 90° 회전
+_shell.rotate-left-90	왼쪽으로 90° 회전
+_shell.text-zoom-100	텍스트 배율 100%
+_shell.text-zoom-80	텍스트 배율 80%
+_shell.text-zoom-50	텍스트 배율 50%
+_shell.crop-10-from-left	왼쪽에서 10% 자르기
+_shell.crop-10-from-right	오른쪽에서 10% 자르기
+_shell.crop-10-from-top	위쪽에서 10% 자르기
+_shell.crop-10-from-bottom	아래쪽에서 10% 자르기
+_shell.crop-10-from-all-sides	사방에서 10% 자르기
+_shell.align-center	가운데 맞춤
+_shell.no-outer-shadow	바깥쪽 그림자 없음
+_shell.right-4-pt	오른쪽 · 4pt
+_shell.bottom-right-4-pt	오른쪽 아래 · 4pt
+_shell.bottom-right-blur-4-pt	오른쪽 아래 · 흐림 4pt
+_shell.no-glow	네온 없음
+_shell.blue-5-pt	파랑 · 5pt
+_shell.blue-10-pt	파랑 · 10pt
+_shell.yellow-10-pt	노랑 · 10pt
+_shell.blue-to-white-0	파랑에서 흰색 · 0°
+_shell.blue-to-white-90	파랑에서 흰색 · 90°
+_shell.blue-to-white-180	파랑에서 흰색 · 180°
+_shell.blue-to-white-270	파랑에서 흰색 · 270°
+_shell.center-blue-to-white-radial	가운데 파랑에서 흰색 · 방사형
+_shell.center-blue-to-white-rectangular	가운데 파랑에서 흰색 · 사각형
+_shell.center-blue-to-white-path	가운데 파랑에서 흰색 · 경로
+_shell.2-rows-2-columns	2행 × 2열
+_shell.3-rows-3-columns	3행 × 3열
+_shell.3-rows-4-columns	3행 × 4열
+_shell.4-rows-4-columns	4행 × 4열
+_shell.5-rows-5-columns	5행 × 5열
+_shell.6-rows-4-columns	6행 × 4열
+_shell.cut	자르기
+_shell.fade	페이드
+_shell.push	밀어내기
+_shell.wipe	닦아내기
+_shell.split	분할
+_shell.cover	덮기
+_shell.uncover	덮개 제거
+_shell.random-bars	임의 막대형
+_shell.dissolve	디졸브
+_shell.swirl	소용돌이
+_shell.ripple	물결
+_shell.glitter	반짝이
+_shell.wheel	휠
+_shell.duration-0-5-s	기간 0.5초
+_shell.duration-1-s	기간 1초
+_shell.duration-2-s	기간 2초
+_shell.do-not-advance-automatically	자동으로 넘기지 않음
+_shell.advance-after-0-s	0초 후 넘기기
+_shell.advance-after-1-s	1초 후 넘기기
+_shell.advance-after-5-s	5초 후 넘기기
+_shell.advance-after-10-s	10초 후 넘기기
+_shell.border-color	테두리 색
+_shell.flat	평면
+_shell.round	둥근
+_shell.single	단일
+_shell.thick-thin	굵은-가는
+_shell.thin-thick	가는-굵은
+_shell.triangle	삼각형
+_shell.open-arrow	열린 화살표
+_shell.sharp-arrow	날카로운 화살표
+_shell.diamond	마름모
+_shell.width	너비
+_shell.length	길이
+_shell.small	작게
+_shell.medium	보통
+_shell.large	크게
+_shell.select-esc	선택(Esc)
+_shell.background	배경
+_shell.layout	레이아웃
+_shell.theme	테마
+_shell.transitions	전환
+_shell.line	선
+_shell.size-rotation	크기 및 회전
+_shell.height	높이
+_shell.position	위치
+_shell.custom	사용자 지정
+_shell.rectangle	직사각형
+_shell.rounded-rectangle	둥근 모서리 직사각형
+_shell.oval	타원
+_shell.isosceles-triangle	이등변 삼각형
+_shell.right-triangle	직각 삼각형
+_shell.pentagon	오각형
+_shell.hexagon	육각형
+_shell.right-arrow	오른쪽 화살표
+_shell.left-arrow	왼쪽 화살표
+_shell.up-arrow	위쪽 화살표
+_shell.down-arrow	아래쪽 화살표
+_shell.5-point-star	꼭짓점 5개 별
+_shell.speech-bubble-rectangle	말풍선(사각형)
+_shell.cloud	구름
+_shell.heart	하트
+_shell.dark-gray	진한 회색
+_shell.accent-1-blue	강조 1(파랑)
+_shell.press-esc-to-finish-editing	Esc를 눌러 편집 마치기
+_shell.name	이름
+_shell.chart-not-supported	차트(지원되지 않음)
+_shell.table-not-supported	표(지원되지 않음)
+_shell.emf-picture-not-supported	EMF 그림(지원되지 않음)
+_shell.wmf-picture-not-supported	WMF 그림(지원되지 않음)
+_shell.picture-not-supported	그림(지원되지 않음)
+_shell.open	열기
+_shell.hide-comments	메모 숨기기
+_shell.hide-ink-panel	잉크 패널 닫기
+_shell.hide-sidebar	사이드바 숨기기
+_shell.undo-z	실행 취소(⌘Z)
+_shell.redo-z	다시 실행(⇧⌘Z)
+_shell.play-from-current-slide	현재 슬라이드부터 재생(⌘↩)
+_shell.choose-how-to-start	시작 방법 선택
+_shell.more	더 보기
+_shell.show-menu-f	메뉴 표시(⌃⇧F)
+_shell.hide-menu-f	메뉴 숨기기(⌃⇧F)
+_shell.decrease-font-size	글꼴 크기 작게
+_shell.increase-font-size	글꼴 크기 크게
+_shell.search-menus	메뉴 검색(⌥/)
+_shell.new-slide-m	새 슬라이드(⌘M)
+_shell.spelling-and-grammar	맞춤법 및 문법
+_shell.fill-color	채우기 색
+_shell.accounting-number-format	회계 표시 형식
+_shell.percent-style	백분율 스타일
+_shell.decrease-decimal	자릿수 줄이기
+_shell.increase-decimal	자릿수 늘리기
+_shell.more-number-formats	기타 표시 형식
+_shell.horizontal-alignment	가로 맞춤
+_shell.wrap-text	텍스트 줄 바꿈
+_shell.text-rotation	텍스트 회전
+_shell.insert-link	하이퍼링크 삽입
+_shell.insert-chart	차트 삽입
+_shell.functions	함수
+_shell.chart-editor	차트 편집기
+_shell.macros-in-this-file-will-not-run-they-are-preser	이 파일의 매크로는 실행되지 않습니다(저장할 때 유지됩니다)
+_shell.loading	불러오는 중...
+_shell.document-1-docx	문서1.docx
+_shell.presentation-1-pptx	프레젠테이션1.pptx
+_shell.this-file-cannot-be-saved-yet	이 파일은 아직 저장할 수 없습니다
+_shell.copy-saved	사본을 저장했습니다
+_shell.saving-is-not-yet-available-in-the-browser-versi	웹 브라우저 버전에서는 아직 저장할 수 없습니다
+_shell.could-not-create-the-pdf	PDF를 만들 수 없습니다
+_shell.exporting-to-pdf	PDF로 내보내는 중…
+_shell.exporting-is-not-yet-available-in-the-browser-ve	웹 브라우저 버전에서는 아직 내보낼 수 없습니다
+_shell.preparing-to-print	인쇄를 준비하는 중…
+_shell.print-dialog-opened	인쇄 대화 상자를 열었습니다
+_shell.printing-is-not-yet-available-in-this-environmen	이 환경에서는 아직 인쇄할 수 없습니다
+_shell.saving-new-documents-is-not-yet-supported	새 문서 저장은 아직 지원되지 않습니다
+_shell.saved	저장했습니다
+_shell.click-or-drag-on-the-slide-to-place-a-text-box	슬라이드를 클릭하거나 끌어서 텍스트 상자를 배치하십시오
+_shell.zoom-levels	확대/축소 수준
+_shell.custom-2	사용자 지정
+_shell.fit-to-screen	화면에 맞춤
+_shell.range	범위
+_shell.paper-size	용지 크기
+_shell.margins	여백
+_shell.items-comma-separated	항목(쉼표로 구분)
+_shell.list-in-selection	목록(선택 영역)
+_shell.clear-validation	유효성 검사 지우기
+_shell.file	파일
+_shell.view	보기
+_shell.insert	삽입
+_shell.format	서식
+_shell.slide	슬라이드
+_shell.arrange	정렬
+_shell.tools	도구
+_shell.help	도움말
+_shell.no-borders	테두리 없음
+_shell.diagonal-border-for-selected-cells	선택한 셀의 대각선 테두리 ↘
+_shell.diagonal-border-for-selected-cells-2	선택한 셀의 대각선 테두리 ↗
+_shell.apply-border-to-edge-of-selected-cells	선택한 셀의 바깥쪽 테두리 적용
+_shell.borders-for-selected-cells	선택한 셀의 테두리
+_shell.line-weight-for-selected-cells	선택한 셀의 선 두께
+_shell.line-color-for-selected-cells	선택한 셀의 선 색
+_shell.none	없음
+_shell.apply-border-to-edge	바깥쪽 테두리 적용
+_shell.paragraph-shading	문단 음영
+_shell.border-style	테두리 스타일
+_shell.border-weight	테두리 두께
+_shell.border-color-2	테두리 색
+_shell.modify-style	스타일 수정…
+_shell.latin-and-asian-fonts	영어 및 아시아어 글꼴…
+_shell.more-colors	기타 색…
+_shell.paragraph-details	문단 세부 정보…
+_shell.add-space-before-paragraph-12-pt	문단 앞에 간격 추가(12pt)
+_shell.remove-space-after-paragraph	문단 뒤 간격 제거
+_shell.align-top	위쪽 맞춤
+_shell.align-center-vertically	세로 가운데 맞춤
+_shell.align-bottom	아래쪽 맞춤
+_shell.apply-copied-character-formatting	복사한 글자 서식 적용
+_shell.picture-size	그림 크기…
+_shell.lock-aspect-ratio	가로 세로 비율 잠금
+_shell.all-caps	모두 대문자
+_shell.small-caps	작은 대문자
+_shell.baseline	기준선
+_shell.details	세부 정보…
+_shell.update-table-of-contents	목차 업데이트
+_shell.no-captions-found	캡션을 찾을 수 없음
+_shell.caption-figure	캡션(그림)
+_shell.caption-table	캡션(표)
+_shell.update-fields	필드 업데이트
+_shell.convert-footnotes-to-endnotes	각주를 미주로 변환
+_shell.convert-endnotes-to-footnotes	미주를 각주로 변환
+_shell.update-automatically	자동으로 업데이트
+_shell.track-changes	변경 내용 추적
+_shell.show-markup-off-shows-final-document	변경 내용 표시(끄면 최종 문서 표시)
+_shell.accept-selected-change	선택한 변경 내용 수락
+_shell.reject-selected-change	선택한 변경 내용 거부
+_shell.accept-all-changes	모든 변경 내용 수락
+_shell.reject-all-changes	모든 변경 내용 거부
+_shell.show-comments	메모 표시
+_shell.show-ink-panel	잉크 패널 열기
+_shell.section-break-next-page	구역 나누기(다음 페이지)
+_shell.section-break-continuous	구역 나누기(연속)
+_shell.section-break-odd-page	구역 나누기(홀수 페이지)
+_shell.section-break-even-page	구역 나누기(짝수 페이지)
+_shell.from-file	파일에서…
+_shell.merge-with-right-cell	오른쪽 셀과 병합
+_shell.split-cells-by-grid-column	눈금 열 기준으로 셀 나누기
+_shell.repeat-header-rows	머리글 행 반복
+_shell.don-t-allow-row-to-break-across-pages	행이 페이지에 걸쳐 나뉘지 않도록 설정
+_shell.column-width-and-row-height	열 너비 및 행 높이…
+_shell.number-headings-1-1-1-1-1-1	제목 번호 매기기(1 / 1.1 / 1.1.1)
+_shell.margins-normal	여백: 보통
+_shell.margins-narrow	여백: 좁게
+_shell.margins-wide	여백: 넓게
+_shell.different-first-page	첫 페이지 다르게
+_shell.different-odd-even-pages	홀수/짝수 페이지 다르게
+_shell.restart-page-numbering-at-1	페이지 번호를 1부터 다시 시작
+_shell.character-scaling	글자 장평
+_shell.character-spacing	글자 간격
+_shell.levels-shown-in-table-of-contents	목차에 표시할 수준
+_shell.cross-reference	상호 참조
+_shell.date-time	날짜 및 시간
+_shell.restart-numbering	번호 다시 시작
+_shell.line-and-page-breaks	줄 및 페이지 나누기
+_shell.page-setup	페이지 설정
+_shell.wrap-text-in-shape	도형에서 텍스트 줄 바꿈
+_shell.no-internal-margins	내부 여백 없음
+_shell.default-internal-margins	기본 내부 여백
+_shell.internal-margins-and-text-scale	내부 여백 및 텍스트 배율…
+_shell.copy-paragraph-format	단락 서식 복사
+_shell.paste-paragraph-format	단락 서식 붙여넣기
+_shell.copy-text-format	텍스트 서식 복사
+_shell.paste-text-format	텍스트 서식 붙여넣기
+_shell.crop-mode	자르기
+_shell.crop-settings	자르기 설정…
+_shell.upload-from-computer	컴퓨터에서 업로드
+_shell.line-2	선
+_shell.arrow	화살표
+_shell.apply	적용
+_shell.cancel	취소
+_shell.delete-first-stop	첫 번째 정지점 삭제
+_shell.delete-last-stop	마지막 정지점 삭제
+_shell.automatically	자동
+_shell.on-click	클릭할 때
+_shell.black-1-pt	검정, 1pt
+_shell.no-outline	윤곽선 없음
+_shell.size-position	크기 및 위치…
+_shell.line-and-paragraph-spacing-options	줄 및 단락 간격 옵션…
+_shell.default	기본
+_shell.multiple	여러 개
+_shell.match-case	대/소문자 구분
+_shell.find-previous	이전 찾기
+_shell.replace	바꾸기
+_shell.replace-all	모두 바꾸기
+_shell.align-center-2	가운데 맞춤
+_shell.align-middle	가운데 맞춤
+_shell.distribute-horizontally	가로 간격 같게
+_shell.distribute-vertically	세로 간격 같게
+_shell.character-spacing-tight	글자 간격: 좁게
+_shell.character-spacing-normal	글자 간격: 보통
+_shell.character-spacing-loose	글자 간격: 넓게
+_shell.linear-gradient-options	선형 그라데이션 옵션…
+_shell.background-linear-gradient-options	배경 선형 그라데이션 옵션…
+_shell.path-gradient-options	경로 그라데이션 옵션…
+_shell.background-path-gradient-options	배경 경로 그라데이션 옵션…
+_shell.pattern-options	무늬 옵션…
+_shell.background-pattern-options	배경 무늬 옵션…
+_shell.glow-options	네온 옵션…
+_shell.shadow-options	그림자 옵션…
+_shell.reset-picture-color-effects	그림 색 효과 다시 설정
+_shell.reset-placeholder-position	자리 표시자 위치 다시 설정
+_shell.add-section	구역 추가…
+_shell.rename	이름 바꾸기…
+_shell.collapse-expand	접기/펼치기
+_shell.move-section-up	구역을 위로 이동
+_shell.move-section-down	구역을 아래로 이동
+_shell.remove-section	구역 제거
+_shell.custom-slide-size	사용자 지정 슬라이드 크기…
+_shell.reset-to-theme	테마로 다시 설정
+_shell.merge-cells-cells-selected-with-shift-click	셀 병합(Shift+클릭으로 선택한 셀)
+_shell.split-cells	셀 나누기
+_shell.on-mouse-click	마우스 클릭할 때
+_shell.timing-options	타이밍 옵션…
+_shell.apply-to-all-slides	모든 슬라이드에 적용
+_shell.section-input	구역 입력
+_shell.slide-size-input	슬라이드 크기 입력
+_shell.internal-margins-input	내부 여백 입력
+_shell.size-position-input	크기 및 위치 입력
+_shell.crop-input	자르기 입력
+_shell.glow-input	네온 입력
+_shell.shadow-input	그림자 입력
+_shell.timing-input	타이밍 입력
+_shell.text-outline	텍스트 윤곽선
+_shell.paragraph-spacing-input	단락 간격 입력
+_shell.font-size-alignment	글꼴 크기 맞춤
+_shell.find-and-replace-actions	찾기 및 바꾸기 작업
+_shell.copy-paste-formatting	서식 복사/붙여넣기
+_shell.text-box	텍스트 상자
+_shell.outer-shadow	바깥쪽 그림자
+_shell.glow	네온
+_shell.slide-size-keep-shape-size	슬라이드 크기(도형 크기 유지)
+_shell.new-slide-with-layout	레이아웃으로 새 슬라이드
+_shell.cap-type	끝 모양
+_shell.compound-type	겹선 종류
+_shell.sort-range	범위 정렬
+_shell.play-from-start	처음부터 재생
+_shell.play-from-current-slide-2	현재 슬라이드부터 재생
+_shell.presenter-view	발표자 보기
+_shell.show-sidebar	사이드바 표시
+_shell.hide-menus	메뉴 숨기기
+_shell.new-slide	새 슬라이드
+_shell.dictionary	사전
+_shell.accessibility	접근성
+_shell.settings	설정…
+_shell.search-menus-2	메뉴 검색
+_shell.keyboard-shortcuts	키보드 단축키
+_shell.about-ibisoffice	ibisOffice 정보
+_shell.document	문서
+_shell.spreadsheet	스프레드시트
+_shell.presentation	프레젠테이션
+_shell.open-2	열기…
+_shell.save	저장
+_shell.save-as	다른 이름으로 저장…
+_shell.make-a-copy	사본 만들기…
+_shell.pdf-pdf	PDF(.pdf)
+_shell.png-image-png	PNG 이미지(.png)
+_shell.svg-image-svg	SVG 이미지(.svg)
+_shell.print	인쇄…
+_shell.file-info	파일 정보
+_shell.language	언어
+_shell.page-setup-2	페이지 설정…
+_shell.close	닫기
+_shell.minimize	최소화
+_shell.maximize	최대화
+_shell.restore	이전 크기로 복원
+_shell.undo	실행 취소
+_shell.redo	다시 실행
+_shell.copy	복사
+_shell.paste-as-plain-text	텍스트로 붙여넣기
+_shell.delete	삭제
+_shell.duplicate	복제
+_shell.find-and-replace-2	찾기 및 바꾸기…
+_shell.delete-cells	셀 삭제…
+_shell.rename-sheet	시트 이름 바꾸기…
+_shell.duplicate-sheet	시트 복제
+_shell.hide-sheet	시트 숨기기
+_shell.delete-sheet	시트 삭제
+_shell.slide-show	슬라이드 쇼
+_shell.motion	모션
+_shell.grid-view	슬라이드 정렬기
+_shell.show-speaker-notes	발표자 노트 표시
+_shell.freeze	틀 고정
+_shell.show-gridlines	눈금선 표시
+_shell.show-formula-bar	수식 입력줄 표시
+_shell.print-layout	인쇄 레이아웃
+_shell.zoom-in	확대
+_shell.zoom-out	축소
+_shell.fit-to-window	창에 맞춤
+_shell.full-screen	전체 화면
+_shell.insert-row-above	위에 행 삽입
+_shell.insert-row-below	아래에 행 삽입
+_shell.insert-column-left	왼쪽에 열 삽입
+_shell.insert-column-right	오른쪽에 열 삽입
+_shell.insert-cells	셀 삽입…
+_shell.new-sheet	새 시트
+_shell.table	표…
+_shell.header-footer	머리글 및 바닥글
+_shell.table-of-contents	목차
+_shell.video	비디오…
+_shell.audio	오디오…
+_shell.symbol	기호…
+_shell.link	링크
+_shell.comment	메모
+_shell.format-options	서식 옵션
+_shell.clear-formatting	서식 지우기
+_shell.create-filter	필터 만들기
+_shell.protect-sheet-and-ranges	시트 및 범위 보호
+_shell.named-ranges	이름 정의된 범위
+_shell.data-validation	데이터 유효성 검사
+_shell.split-text-to-columns	텍스트 나누기
+_shell.duplicate-slide	슬라이드 복제
+_shell.delete-slide	슬라이드 삭제
+_shell.hide-slide	슬라이드 숨기기
+_shell.change-transition	전환 변경
+_shell.change-background	배경 변경
+_shell.change-theme	테마 변경
+_shell.edit-theme	테마 편집
+_shell.bring-to-front	맨 앞으로 가져오기
+_shell.bring-forward	앞으로 가져오기
+_shell.send-backward	뒤로 보내기
+_shell.send-to-back	맨 뒤로 보내기
+_shell.rotate-right-90-2	오른쪽으로 90° 회전
+_shell.rotate-left-90-2	왼쪽으로 90° 회전
+_shell.flip-horizontal	좌우 대칭
+_shell.flip-vertical	상하 대칭
+_shell.group	그룹
+_shell.ungroup	그룹 해제
+_shell.spelling	맞춤법
+_shell.new	새로 만들기
+_shell.open-recent	최근 항목 열기
+_shell.export	내보내기
+_shell.zoom	확대/축소
+_shell.shape	도형
+_shell.chart	차트
+_shell.text	텍스트
+_shell.line-paragraph-spacing	줄 및 단락 간격
+_shell.bullets-numbering	글머리 기호 및 번호 매기기
+_shell.borders-lines	테두리 및 선
+_shell.apply-layout	레이아웃 적용
+_shell.distribute	배분
+_shell.center-on-page	페이지 가운데 맞춤
+_shell.rotate	회전
+_shell.cell-styles	셀 스타일
+_shell.clear-contents	내용 지우기
+_shell.no-fill	채우기 없음
+_shell.custom-3	사용자 지정…
+_shell.merge-center	병합하고 가운데 맞춤
+_shell.merge-across	가로로 병합
+_shell.merge-cells	셀 병합
+_shell.unmerge-cells	셀 병합 해제
+_shell.shrink-to-fit	셀에 맞춤
+_shell.unhide-sheet	시트 숨기기 취소
+_shell.move-sheet-left	왼쪽으로 시트 이동
+_shell.move-sheet-right	오른쪽으로 시트 이동
+_shell.split-2	나누기
+_shell.sort-options	정렬 옵션…
+_shell.remove-duplicates	중복 항목 제거…
+_shell.go-to-special	이동 옵션…
+_shell.text-to-columns	텍스트 나누기…
+_shell.sort-range-descending	범위 내림차순 정렬
+_shell.csv-csv-current-sheet	CSV(.csv, 현재 시트)
+_shell.insert-cells-shift-cells-right	셀 삽입(셀을 오른쪽으로 이동)
+_shell.delete-cells-shift-cells-left	셀 삭제(셀을 왼쪽으로 이동)
+_shell.hide-detail	자세히 숨기기
+_shell.show-detail	자세히 표시
+_shell.skip-blanks	빈 셀 건너뛰기
+_shell.tab-color	탭 색
+_shell.calculation-compatibility-version	계산 호환 버전
+_shell.paste-special	선택하여 붙여넣기
+_shell.general	일반
+_shell.use-system-setting	시스템 설정 사용
+_shell.the-language-of-the-menus-toolbars-and-panes-it	메뉴, 도구 모음 및 창의 언어입니다. 바로 바뀝니다.
+_shell.quit-ibisoffice	ibisOffice 종료
+_shell.new-document	새 문서
+_shell.legend	범례
+file.cannot-write	{path}에 쓸 수 없습니다: {error}
+file.save-failed	저장할 수 없습니다: {error}
+file.save-failed-dialog	파일을 저장하지 못했습니다.
+file.save-failed-detail	자세한 내용: {error}
+file.export-failed	내보낼 수 없습니다: {error}
+file.new-failed	새 파일을 만들 수 없습니다: {error}
+file.copy-name	{name} 사본.{ext}
+file.copy-failed	사본을 저장할 수 없습니다: {error}
+file.pdf-exit	PDF를 만들 수 없습니다(종료 코드 {status})
+file.pdf-failed	PDF로 내보낼 수 없습니다: {error}
+file.pdf-done	PDF로 내보냈습니다: {path}
+file.png-exit	PNG를 만들 수 없습니다(종료 코드 {status})
+file.png-failed	PNG로 내보낼 수 없습니다: {error}
+file.png-done	PNG로 내보냈습니다: {path}
+file.odp-failed	OpenDocument 프레젠테이션으로 내보낼 수 없습니다: {error}
+file.odp-done	OpenDocument 프레젠테이션으로 내보냈습니다: {path}
+file.gif-failed	GIF로 내보낼 수 없습니다: {error}
+file.gif-done	GIF로 내보냈습니다: {path}
+file.ppsx-done	슬라이드 쇼로 내보냈습니다: {path}
+file.potx-done	서식 파일로 내보냈습니다: {path}
+file.thmx-done	테마로 내보냈습니다: {path}
+file.xltx-done	Excel 서식 파일로 내보냈습니다: {path}
+file.new-from-template-done	서식 파일로 새 문서를 만들었습니다
+file.print-failed	인쇄할 수 없습니다: {error}
+file.print-exit	미리 보기로 인쇄할 수 없습니다(종료 코드 {status})
+file.pick-failed	파일을 선택할 수 없습니다: {error}
+file.opening	{name} 여는 중…
+file.open-failed	{name}을(를) 열 수 없습니다: {error}
+file.read-crashed	이 파일의 내용을 읽을 수 없습니다(내부 오류)
+align.left	왼쪽 맞춤
+align.center	가운데 맞춤
+align.right	오른쪽 맞춤
+align.justify	양쪽 맞춤
+status.hint.textbox	슬라이드를 클릭하거나 끌어서 텍스트 상자를 배치하십시오
+status.hint.esc	Esc를 눌러 편집 마치기
+status.hint.shape	클릭하거나 끌어서 도형을 배치하십시오(취소: Esc)
+_shell.chart-styles	차트 스타일
+file.protect	암호로 보호…
+_shell.password	암호
+_shell.enter-password	암호 입력
+_shell.protect-with-password	암호로 보호
+_shell.confirm-password	암호 확인
+_shell.the-password-is-not-correct	암호가 올바르지 않습니다
+_shell.enter-a-password	암호를 입력하십시오
+_shell.the-passwords-do-not-match	암호가 일치하지 않습니다
+_shell.remove-password	암호 제거(&R)
+OK	확인
+_shell.a-forgotten-password-cannot-be-recovered	잊어버린 암호는 복구할 수 없습니다.
+_shell.password-required-to-open-the-file	파일을 열려면 암호가 필요합니다
+_shell.this-file-is-protected-with-a-password	이 파일은 암호로 보호되어 있습니다
+_shell.passwords-cannot-be-set-in-this-environment	이 환경에서는 암호를 설정할 수 없습니다
+_shell.the-password-is-applied-when-you-save-the-file	파일을 저장할 때 암호가 적용됩니다
+_shell.saved-with-the-password	암호를 적용하여 저장했습니다
+_shell.saved-without-a-password	암호 없이 저장했습니다
+_shell.not-available-in-the-browser-version-yet	웹 브라우저 버전에서는 아직 사용할 수 없습니다
+shell.read-stopped	불러오기가 중지되었습니다
+start.new	새로 만들기
+start.select	선택
+start.open	열기…
+start.recent	최근 파일
+start.recent-none	최근 파일 없음
+start.request	도움을 주십시오
+start.request-body	ibisOffice는 무료 오피스 스위트입니다. 목표는 그리는 레이아웃과 파일 구조의 호환성 모두에서 Word, Excel, PowerPoint 파일과 완전히 정확하게 맞추는 것입니다.
+start.request-more	더 보기
+start.request-less	접기
+start.request-report	버그를 발견하거나 요청 사항이 있다면 {link}에 알려 주시면 감사하겠습니다.
+start.request-link	GitHub 이슈
+_shell.stem-slide-slide-index-png	{stem}-슬라이드{slide_index}.png
+_app.cannot-write-the-pdf-error	PDF를 쓸 수 없습니다: {error}
+_render.period-point-moving-average	{period}점 이동 평균
+_shell.opened-the-print-dialog	인쇄 대화 상자를 열었습니다
+_shell.saved-with-password	암호를 적용하여 저장했습니다
+_shell.saved-without-password	암호 없이 저장했습니다
+_shell.show-menus-f	메뉴 표시(⌃⇧F)
+_shell.hide-menus-f	메뉴 숨기기(⌃⇧F)
+_shell.currency-symbols	통화 기호
+_shell.arrows	화살표
+_shell.normal-text	일반 텍스트
+_shell.style	스타일
+_render.chart-unsupported	차트(지원되지 않음)
+_render.table-unsupported	표(지원되지 않음)
+_render.emf-image-unsupported	EMF 이미지(지원되지 않음)
+_render.wmf-image-unsupported	WMF 이미지(지원되지 않음)
+_render.image-unsupported	이미지(지원되지 않음)
+_shell.password-required-to-open-the-file-2	파일을 열려면 암호가 필요합니다
+_shell.this-file-is-protected-by-a-password	이 파일은 암호로 보호되어 있습니다
+_shell.could-not-create-the-png	PNG를 만들 수 없습니다.
+_shell.close-slide-master-view-and-notes-formatting-bef	저장하기 전에 슬라이드 마스터 보기와 노트 서식을 닫으십시오.
+_shell.could-not-create-the-gif	GIF를 만들 수 없습니다.
+_shell.exporting-png	PNG로 내보내는 중…
+_shell.exporting-gif	GIF로 내보내는 중…
+shell.autorecover.settings-title	자동 복구 설정
+shell.autorecover.enable	자동 복구 정보를 주기적으로 저장
+shell.autorecover.minutes	저장 간격(분, 1~120)
+shell.autorecover.keep	저장하지 않고 닫을 때 마지막 자동 복구 버전 유지
+shell.autorecover.location	자동 복구 파일 위치
+shell.autorecover.reset-location	기본 위치로 다시 설정
+shell.autorecover.disable-file	이 파일의 자동 복구 끄기
+shell.autorecover.save-now	지금 저장
+shell.autorecover.save	설정 저장
+shell.autorecover.saved	설정을 저장했습니다
+shell.autorecover.error-interval	1~120분 사이의 간격을 입력하십시오
+shell.autorecover.error-path	폴더를 만들 수 없습니다
+shell.autorecover.now-done	자동 복구 정보를 저장했습니다
+shell.autorecover.now-failed	저장할 수 없습니다
+shell.autorecover.wasm	웹 브라우저 버전에서는 사용할 수 없습니다
+shell.autorecover.banner	이 파일은 자동 복구에서 열렸습니다. 이름을 지정하여 저장하십시오
+shell.autorecover.save-as	다른 이름으로 저장
+shell.autorecover.discard	버리기
+shell.autorecover.recover-title	저장되지 않은 파일 복구
+shell.autorecover.refresh	새로 고침
+shell.autorecover.empty	복구할 파일이 없습니다
+shell.autorecover.open	열기
+shell.autorecover.deleted	삭제됨
+shell.autorecover.open-failed	열 수 없습니다
+shell.autorecover.opened	자동 복구 파일을 열었습니다. 이름을 지정하여 저장하십시오
+shell.autorecover.recovered-name	[복구됨] {file_name}
+file.without-macros-done	매크로 없이 내보냈습니다: {path}
+settings.save	저장
+settings.trust	신뢰 센터
+settings.qat	도구 모음 설정
+settings.cmyk	CMYK 프로필
+settings.save.autorecover	자동 복구 정보 저장 간격
+settings.save.interval	간격
+settings.save.minutes	분
+settings.save.export-resolution	내보내는 이미지의 해상도(PNG 등)
+settings.save.dpi	dpi
+settings.save.export-resolution-note	이미지 크기는 페이지 크기(인치)에 이 해상도를 곱한 값입니다. 값이 클수록 이미지가 커지고 내보내기가 느려집니다.
+settings.save.keep-unsaved	저장하지 않고 닫을 때 마지막 자동 저장 버전 유지
+settings.save.backup	통합 문서에 덮어쓰며 저장할 때 항상 백업 복사본 만들기
+settings.save.note	자동 복구 위치와 백업 형식 및 위치는 파일 메뉴의 자동 복구 설정 및 저장 설정에 있습니다.
+settings.save.web	웹 브라우저에서는 브라우저가 저장한 내용을 보관합니다.
+settings.trust.links-warning	다른 통합 문서에 연결된 통합 문서를 열 때 경고 표시줄 표시
+settings.trust.links-note	연결된 값은 마지막으로 저장한 상태 그대로 유지됩니다. 경고 표시줄 또는 데이터 > 통합 문서 링크에서 업데이트하십시오.
+settings.trust.macros	매크로
+settings.trust.macros-note	VBA 매크로는 실행되지 않습니다. 매크로가 있는 파일(.xlsm 등)은 매크로를 그대로 둔 채 저장됩니다.
+settings.qat.note	도구 모음 위의 제목 줄, 실행 취소 및 다시 실행 옆에 넣을 명령을 선택하십시오. 세 형식 모두 같으며, 문서에 없는 명령은 그 문서에 표시되지 않습니다.
+settings.qat.order	선택한 명령(순서)
+settings.qat.add	추가
+settings.qat.remove	제거
+settings.qat.empty	추가로 명령을 선택하십시오.
+settings.qat.reset	기본값으로 다시 설정
+autocorrect.spell-ignore-upper	대문자로 된 단어 건너뛰기
+autocorrect.spell-ignore-numbers	숫자가 있는 단어 건너뛰기
+autocorrect.spell-ignore-internet	인터넷 및 파일 주소 건너뛰기
+autocorrect.spell-language	교정 언어
+autocorrect.lang.auto	자동
+autocorrect.lang.ja-JP	일본어
+autocorrect.lang.en-US	영어(미국)
+autocorrect.lang.en-GB	영어(영국)
+autocorrect.lang.fr-FR	프랑스어
+autocorrect.lang.de-DE	독일어
+autocorrect.lang.es-ES	스페인어
+autocorrect.lang.it-IT	이탈리아어
+autocorrect.lang.ko-KR	한국어
+autocorrect.lang.zh-CN	중국어(간체)
+autocorrect.smart-quotes	직선 따옴표를 스마트 따옴표로 바꾸기
+autocorrect.auto-lists	* 또는 1.으로 시작하는 단락을 목록으로 만들기
+autocorrect.auto-borders	--- 또는 ===을 입력하고 Enter를 누르면 테두리 선으로 바꾸기
+_shell.hide-notes-pane	노트 숨기기
+_shell.show-notes-pane	노트 표시
+shell.linux-desktop.ask	ibisOffice를 앱 목록에 추가하시겠습니까?
+shell.linux-desktop.ask.detail	추가하면 앱 목록에서 시작할 수 있고, 문서, 통합 문서 및 프레젠테이션(.docx, .xlsx, .pptx 등)의 “다른 앱으로 열기”에 나타납니다. 추가하지 않으면 독에 ibisOffice 아이콘이 나타나지 않을 수 있습니다. 홈 폴더만 변경되며, 나중에 도움말 > 앱 목록에 추가에서 할 수 있습니다.
+shell.linux-desktop.yes	추가
+shell.linux-desktop.no	추가하지 않음
+_shell.comma-style	쉼표 스타일
+_shell.font-recent	최근 사용한 글꼴
+_shell.font-system	시스템 글꼴
+_shell.font-used	이 파일에서 사용
+_shell.font-all	모두
+grammar.repeated-word	반복된 단어
+grammar.repeated-punctuation	반복된 문장 부호
+grammar.missing-space	공백 누락
+grammar.multiple-spaces	여러 공백
+grammar.capitalization	대/소문자
+editor.csv.loading-first	CSV 불러오는 중... (100,000행 불러옴)
+editor.csv.loaded	CSV를 불러왔습니다({rows}행)
+editor.csv.loading	CSV 불러오는 중... ({rows}행 불러옴)
+shell.embed.download	다운로드
+shell.embed.close	닫기
+settings.view.scrollbars-always	스크롤 막대 항상 표시
+file.save-format.docx	Word 문서(.docx)
+file.save-format.dotx	Word 서식 파일(.dotx)
+file.save-format.odt	OpenDocument 텍스트(.odt)
+file.save-format.md	Markdown 문서(.md)
+file.save-format.lawtext	Lawtext 법령(.lawtext)
+file.save-format.lawxml	일본 표준 법령 XML(.xml)
+file.save-format.xlsx	Excel 통합 문서(.xlsx)
+file.save-format.xltx	Excel 서식 파일(.xltx)
+file.save-format.xls	Excel 97-2003 통합 문서(.xls)
+file.save-format.ods	OpenDocument 스프레드시트(.ods)
+file.save-format.csv	CSV UTF-8(.csv)
+file.save-format.tsv	텍스트(탭으로 구분)(.tsv)
+file.save-format.pptx	PowerPoint 프레젠테이션(.pptx)
+file.save-format.ppsx	PowerPoint 슬라이드 쇼(.ppsx)
+file.save-format.potx	PowerPoint 서식 파일(.potx)
+file.save-format.odp	OpenDocument 프레젠테이션(.odp)
+file.print-opened-pdf	기본 앱에서 PDF를 열었습니다
+menu.window	창
+window.open-in-word	Word에서 열기
+window.open-in-excel	Excel에서 열기
+window.open-in-powerpoint	PowerPoint에서 열기
+window.open-in-office.confirm-title	확인
+window.open-in-office.specify-path	{app}의 경로를 지정하십시오.
+
+_shell.find	찾기
+
+ui.custom	사용자 지정
+ui.caption-label	레이블
+ui.merge-row	받는 사람 편집
+ui.add	추가
+
+ui.tab-duplicate	이 위치에는 이미 탭 위치가 있습니다. 다른 위치를 선택하십시오.
+ui.merge-add-column	열 추가(병합 필드)
+ui.merge-csv	CSV 파일 불러오기
+ui.merge-manual	직접 입력
+ui.merge-recipient	받는 사람
+
+field.browse	찾아보기…
+field.minutes	분
+
+autocorrect.entry-title	바꿀 내용 편집
+autocorrect.entry-required	바꿀 텍스트를 입력하십시오.
+autocorrect.entry-duplicate	이 바꾸기 항목이 이미 있습니다. 기존 규칙을 편집하십시오.
+
+hyperlink.menu	하이퍼링크
+hyperlink.open	링크 열기
+hyperlink.edit	링크 편집…
+hyperlink.remove	링크 제거
+
+autocorrect.tab.settings	설정
+autocorrect.tab.dictionary	바꾸기 사전
+theme.custom-editor	사용자 지정 색 편집
+theme.palette-list	색 구성표
+math.editor.title	수식
+math.editor.hint	UnicodeMath 또는 LaTeX로 수식을 입력하십시오
+ink.panel.title	그리기(잉크)
+ink.panel.tools	그리기 도구
+ink.panel.width	너비
+ink.panel.color	색
+ink.panel.effects	잉크 효과
+theme.custom-scheme	사용자 지정 색
+ink.panel.mouse	마우스로 그리기
+
+shell.action.ok	확인
+shell.action.yes	예
+shell.action.no	아니요
+
+start.recent.remove	목록에서 제거
+shell.row.actions	추가 작업
+
+color.palette.more	기타 색...
+color.dialog.title	색 선택기
+color.dialog.invalid	6자리 16진수 색을 입력하십시오.
+
+shell.start-window	시작 창
+shell.file-changed.message	다른 앱에서 파일이 변경되었습니다. 다시 불러오시겠습니까?
+shell.file-changed.yes	예
+shell.file-changed.no	아니요
+shell.file-changed.discard	내 변경 내용을 버리고 다시 불러오기
+shell.file-changed.save-as	다른 이름으로 저장 후 열기
+shell.save-failed.title	저장할 수 없습니다
+shell.comments.post	게시
+shell.comments.post-tip-mac	게시(⌘Enter)
+shell.comments.post-tip-other	게시(Ctrl+Enter)
+shell.comments.save-tip-mac	저장(⌘Enter)
+shell.comments.save-tip-other	저장(Ctrl+Enter)
+shell.comments.cancel	취소
+shell.comments.reply	답글
+shell.comments.edit	편집
+shell.comments.resolve	해결
+shell.comments.reopen	다시 열기
+shell.comments.delete	삭제
+shell.comments.resolved	해결됨
+shell.comments.reply-prompt	답글
+shell.comments.edit-prompt	메모 편집
+shell.comments.empty	메모가 없습니다
+shell.comments.delete-title	메모 삭제
+shell.comments.delete-message	이 메모를 삭제하시겠습니까? 모든 답글도 함께 삭제됩니다.
+shell.comments.new-cell	셀 {cell}의 메모
+shell.comments.new-selection	선택 영역의 메모
+shell.comments.new-shape	선택한 도형의 메모
+shell.comments.new-slide	슬라이드의 메모
+shell.comments.hint-select-text	텍스트를 선택한 다음 삽입 > 메모를 선택하십시오
+shell.comments.hint-insert	삽입 > 메모로 새 메모를 추가합니다
+shell.comments.no-selection	선택한 항목이 없습니다. 단어나 문장을 먼저 선택한 후 메모를 추가하십시오.
+shell.comments.title	메모
+shell.comments.placeholder	메모를 입력하십시오
+shell.comments.save-hint-mac	+Enter로 저장
+shell.comments.save-hint-other	Ctrl+Enter로 저장
+shell.menu-search.history	기록
+shell.menu-search.commands	명령
+file.modify-locked-no-overwrite	이 파일은 수정하려면 암호가 필요하므로 덮어쓸 수 없습니다. 다른 이름으로 저장을 사용하십시오
+start.update	ibisOffice 업데이트
+start.version	버전 {version}
+shell.open-failed.title	파일을 열 수 없습니다
+shell.file-name-menu.tooltip	파일 이름 메뉴
+shell.file-name-menu.copy-name	파일 이름 복사
+shell.file-name-menu.copy-path	파일 경로 복사
+shell.file-name-menu.rename	파일 이름 바꾸기…
+shell.file-name-menu.name-copied	파일 이름을 복사했습니다
+shell.file-name-menu.path-copied	파일 경로를 복사했습니다
+shell.file-name-menu.path-copy-failed	복사할 수 없습니다(클립보드 권한 없음)
+shell.file-name-menu.renamed	파일 이름을 바꾸었습니다
+shell.rename-file.title	파일 이름 바꾸기
+shell.rename-file.name	파일 이름
+shell.rename-file.extension-note	확장자 "{extension}"은(는) 바꿀 수 없습니다
+shell.rename-file.apply	이름 바꾸기
+shell.rename-file.error-title	파일 이름을 바꿀 수 없습니다
+shell.rename-file.error-empty	파일 이름을 입력하십시오
+shell.rename-file.error-char	파일 이름에 다음 문자를 사용할 수 없습니다: {char}
+shell.rename-file.error-end	파일 이름은 마침표나 공백으로 끝낼 수 없습니다
+shell.rename-file.error-reserved	"{name}"은(는) 시스템이 예약한 이름입니다
+shell.rename-file.error-long	파일 이름이 너무 깁니다(확장자를 포함하여 최대 255바이트)
+shell.rename-file.error-missing	파일을 찾을 수 없습니다. 이동되었거나 삭제되었을 수 있습니다: {path}
+shell.rename-file.error-exists	같은 이름의 파일이 이미 있습니다(덮어쓰지 않음): {name}
+shell.rename-file.error-permission	이 파일의 이름을 바꿀 권한이 없습니다: {path}
+shell.rename-file.error-readonly	파일이 읽기 전용 위치에 있어 이름을 바꿀 수 없습니다: {path}
+shell.rename-file.error-in-use	다른 앱이 파일을 사용 중이라 이름을 바꿀 수 없습니다: {path}
+shell.rename-file.error-other	파일 이름을 바꿀 수 없습니다: {error}
+menu.design	디자인
+menu.layout	레이아웃
+menu.references	참고 자료
+menu.mailings	편지
+menu.review	검토
+menu.page-layout	페이지 레이아웃
+menu.formulas	수식
+menu.transitions	전환
+menu.animations	애니메이션
+menu.slide-show	슬라이드 쇼
+menu.window.sidebar	사이드바
+menu.group.add-text	텍스트 추가
+menu.group.advanced-filter	고급 필터
+menu.group.arrange-windows	창 정렬
+menu.group.autosum	자동 합계
+menu.group.breaks	나누기
+menu.group.changes	변경 내용
+menu.group.compare	비교
+menu.group.content-controls	콘텐츠 컨트롤
+menu.group.control-actions	컨트롤 동작
+menu.group.controls	컨트롤
+menu.group.asian-layout	아시아어 레이아웃
+menu.group.copy	복사
+menu.group.delete-cells	셀 삭제
+menu.group.display-for-review	검토용 표시
+menu.group.document-options	문서 옵션
+menu.group.finish-merge	마침 및 병합
+menu.group.function-library	함수 라이브러리
+menu.group.gridlines	눈금선
+menu.group.headings	머리글
+menu.group.insert-cells	셀 삽입
+menu.group.insert-citation	인용 삽입
+menu.group.legacy-forms	이전 버전 양식
+menu.group.margins	여백
+menu.group.text-direction	텍스트 방향
+menu.group.master-views	마스터 보기
+menu.group.media	미디어
+menu.group.orientation	용지 방향
+menu.group.page-breaks	나누기
+menu.group.pages	페이지
+menu.group.paste-special	선택하여 붙여넣기
+menu.group.presentation-options	프레젠테이션 옵션
+menu.group.protect	보호
+menu.group.protect-document	문서 보호
+menu.group.protect-presentation	프레젠테이션 보호
+menu.group.rows-columns	행 및 열
+menu.group.select	선택
+menu.group.sheets	시트
+menu.group.outline-settings	개요 설정
+menu.group.show-detail	자세히 표시/숨기기
+menu.group.size	크기
+menu.group.slides	슬라이드
+menu.group.smartart	SmartArt
+menu.group.snap	맞춤
+menu.group.table-of-authorities	인용 목록
+menu.group.what-if	가상 분석
+menu.group.workbook-options	통합 문서 옵션
+menu.group.add-chart-element	차트 요소 추가
+menu.group.adjust	조정
+menu.group.align	맞춤
+menu.group.axes	축
+menu.group.borders	테두리
+menu.group.calculations	계산
+menu.group.change-shape	도형 변경
+menu.group.chart-elements	차트 요소
+menu.group.convert	변환
+menu.group.crop	자르기
+menu.group.edit-data	데이터 편집
+menu.group.export	내보내기
+menu.group.group	그룹
+menu.group.position	위치
+menu.group.refresh	새로 고침
+menu.group.rotate	회전
+menu.group.same-size	같은 크기로 만들기
+menu.group.show	표시
+menu.group.symbols	기호
+menu.group.wordart-styles	WordArt 스타일
+menu.context.table-design	표 디자인
+menu.context.table-layout	표 레이아웃
+menu.context.shape-format	도형 서식
+menu.context.picture-format	그림 서식
+menu.context.chart-design	차트 디자인
+menu.context.chart-format	차트 서식
+menu.context.equation	수식
+menu.context.header-footer	머리글 및 바닥글
+menu.context.outline	개요
+menu.context.pivot-analyze	피벗 테이블 분석
+menu.context.pivot-design	피벗 테이블 디자인
+menu.context.sparkline	스파크라인
+menu.context.slicer	슬라이서
+menu.context.smartart-design	SmartArt 디자인
+menu.context.smartart-format	SmartArt 서식
+menu.context.video-format	비디오 서식
+menu.context.video-playback	비디오 재생
+menu.context.slide-master	슬라이드 마스터
+menu.context.empty	이 메뉴에는 아직 항목이 없습니다
+menu.context.gone	대상이 없어져서 메뉴를 닫았습니다
+menu.overflow	추가 메뉴
+window.list	창 목록…
+window.next	다음 창
+window.previous	이전 창
+window.current	현재 창
+window.more	더 많은 창({n})…
+sidebar.navigation	탐색 창
+sidebar.thumbnails	슬라이드 미리 보기 및 개요
+sidebar.notes	노트 창
+sidebar.format	서식
+sidebar.cell-format	셀 서식
+sidebar.picture	그림 설정
+sidebar.text-box	텍스트 상자 설정
+sidebar.chart	차트 서식
+sidebar.frame	도형 서식
+sidebar.table-design	표 디자인
+sidebar.pivot-fields	피벗 테이블 필드
+sidebar.tabs	탭 및 채움 문자
+sidebar.3d-model	3D 모델 설정
+sidebar.smartart-text	SmartArt 텍스트 창
+sidebar.master	슬라이드 마스터
+sidebar.notes-format	노트 서식
+sidebar.master-doc	마스터 문서
+sidebar.header-footer	머리글 및 바닥글
+sidebar.comments	메모
+sidebar.form-fill	양식 입력
+sidebar.find	찾기 및 바꾸기
+sidebar.selection	선택 창
+sidebar.reading-order	읽기 순서 창
+sidebar.animation	애니메이션 창
+sidebar.quick-parts	빠른 입력
+sidebar.merge	편지 병합
+sidebar.names	이름 관리자
+sidebar.watch	값 추적
+sidebar.xml-source	XML 원본
+sidebar.record-preview	녹음 미리 보기
+sidebar.spelling	맞춤법 및 문법
+sidebar.thesaurus	유의어 사전
+sidebar.word-count	단어 수
+sidebar.accessibility	접근성 검사
+sidebar.machine-readability	디지털청: 기계 판독성 검사
+sidebar.filter	필터
+sidebar.screen-reader	화면 낭독기 탐색
+sidebar.read-aloud	소리 내어 읽기
+sidebar.ink	잉크
+sidebar.sort	정렬
+sidebar.edit-basics	편집 기본
+sidebar.heading.left	왼쪽 창
+sidebar.heading.bottom	아래쪽 창
+sidebar.heading.right	오른쪽 창
+sidebar.reason.picture	사용하려면 그림을 선택하십시오
+sidebar.reason.shape	사용하려면 텍스트 상자나 도형을 선택하십시오
+sidebar.reason.frame	사용하려면 도형이나 그림을 선택하십시오
+sidebar.reason.chart	사용하려면 차트를 선택하십시오
+sidebar.reason.sheet-table	사용하려면 표 안의 셀을 선택하십시오
+sidebar.reason.pivot	사용하려면 피벗 테이블 안의 셀을 선택하십시오
+sidebar.reason.outline	개요 보기에서 사용할 수 있습니다
+sidebar.reason.smartart	사용하려면 SmartArt 그래픽을 선택하십시오
+sidebar.reason.master	마스터 보기에서 사용할 수 있습니다
+sidebar.reason.automatic	선택하면 자동으로 열립니다
+sidebar.reason.unavailable	지금은 사용할 수 없습니다
+menu.search.where-toolbar	홈 ▸ 도구 모음
+menu.search.where-other	명령 검색
+menu.group.text	텍스트
+menu.draw	그리기
+draw.select	선택
+draw.lasso	올가미 선택
+draw.pen	펜
+draw.pen.black	펜(검정, 0.5mm)
+draw.pen.pencil	연필
+draw.pen.highlighter	형광펜
+draw.pen.add	펜 추가…
+draw.eraser	지우개
+draw.ruler	눈금자
+draw.to-shape	잉크를 도형으로 변환
+draw.to-math	잉크를 수식으로 변환
+draw.canvas	그리기 캔버스
+draw.replay	잉크 재생
+draw.hide-ink	잉크 숨기기
+draw.ink-panel	잉크 패널 열기…
+draw.reason.not-yet	아직 사용할 수 없음
+draw.reason.ink	사용하려면 잉크를 선택하십시오
+draw.reason.document-only	문서 화면에서만 사용할 수 있습니다
+window.tile-side-by-side	좌우로 바둑판식 배열
+window.tile-stacked	위아래로 바둑판식 배열
+window.bring-all-front	모두 앞으로 가져오기
+window.close-all	모든 문서 닫기
+shell.infobar.cmyk.title	CMYK
+shell.infobar.cmyk.hint.message	인쇄 색에 가깝게 표시하려면 프로필(ICC)을 선택하십시오. 지금은 간단한 변환을 사용하고 있습니다.
+shell.infobar.cmyk.missing.message	이 파일은 {name}을(를) 사용합니다. 찾을 수 없습니다.
+shell.infobar.cmyk.choose	프로필 선택
+shell.infobar.cmyk.choose-short	선택
+shell.infobar.cmyk.source	다운로드 페이지 열기
+shell.infobar.cmyk.later	나중에
+shell.infobar.cmyk.simple	간단한 변환으로 계속
+shell.cmyk.profile.title	CMYK 프로필
+shell.cmyk.profile.simple	간단한 변환(프로필 없음)
+shell.cmyk.profile.choose-file	파일 선택…
+shell.cmyk.profile.not-cmyk	선택한 파일은 CMYK ICC 프로필이 아닙니다.
+shell.cmyk.profile.in-use	사용 중: {name}
+shell.cmyk.profile.steps	다운로드 페이지에서 프로필(ICC 파일)을 받은 후 “파일 선택…”으로 그 파일을 선택하십시오. 이 컴퓨터에 이미 있는 프로필은 아래 목록에 표시됩니다.
+shell.cmyk.profile.reset	기본값으로 다시 설정
+shell.cmyk.profile.found	이 컴퓨터에서 CMYK 프로필 {count}개를 찾았습니다(검색 위치: {places}).
+shell.cmyk.profile.none-found	이 컴퓨터에서 CMYK 프로필을 찾지 못했습니다(검색 위치: {places}). 대신 파일을 선택하십시오.
+shell.cmyk.profile.web-note	브라우저에서는 이 컴퓨터의 프로필을 찾을 수 없습니다. 선택한 파일은 이 브라우저에 보관됩니다.
+shell.action.cancel	취소
+shell.ibis-ext.title	ibisOffice 기능
+shell.ibis-ext.message	이 기능은 Microsoft Office에 없습니다. 켜시겠습니까?
+view.print-colors	인쇄 색으로 표시
+shell.print.cmyk-heading	색(CMYK)
+shell.print.cmyk-mode	CMYK 모드(인쇄 색 범위)
+shell.print.cmyk-note	화면에 인쇄했을 때의 색을 표시합니다. CMYK로의 변환은 프린터 드라이버가 합니다.
+shell.print.save-settings	설정 저장
+shell.find.previous-tip	이전
+shell.find.next-tip	다음
+shell.find.all-tip	모두 찾기
+shell.find.with-key	{name}({key})
+settings.spreadsheet	스프레드시트
+settings.spreadsheet.formula-bar-font	수식 입력줄의 영문자와 숫자 글꼴
+settings.spreadsheet.formula-bar-font-note	수식 입력줄에서 영문자와 숫자에 쓸 글꼴입니다(예: 마침표와 쉼표를 구분하기 쉬운 글꼴). 선택한 글꼴에 없는 문자(예: 일본어)는 기본 글꼴로 표시됩니다.
+settings.spreadsheet.formula-bar-font-default	기본(앱 글꼴)
+settings.spreadsheet.csv	CSV, TSV 및 텍스트 파일을 열 때
+settings.spreadsheet.csv-font	표시 글꼴
+settings.spreadsheet.csv-font-default	기본(유 고딕)
+settings.spreadsheet.csv-font-size	글꼴 크기
+settings.spreadsheet.csv-font-size-unit	pt
+settings.spreadsheet.csv-note	CSV(csv, tsv, txt) 파일을 열 때 셀에 표시되는 글꼴과 크기입니다. 이미 열린 파일은 바뀌지 않습니다.
+settings.spreadsheet.csv-excel-compat	Excel처럼 값을 변환 (날짜, 숫자, 수식)
+settings.spreadsheet.csv-excel-compat-note	끔(기본값): 모든 필드가 파일에 있는 그대로 유지되므로 파일을 일반 CSV로 편집할 수 있습니다. 켬: `12/31`은 날짜로, `=A1+B1`은 수식으로, `007`은 숫자 7로 Excel처럼 읽습니다. 지금부터 여는 CSV, TSV, 텍스트 파일에 적용되며, 이미 열려 있는 파일은 바뀌지 않습니다.
+shell.font-setup.title	설치
+shell.font-setup.heading	글꼴 내려받기
+shell.font-setup.col.name	글꼴 이름
+shell.font-setup.col.size	크기
+shell.font-setup.col.license	라이선스
+shell.font-setup.license-file	라이선스 파일
+shell.font-setup.select-all	모두 선택
+shell.font-setup.install	설치
+shell.font-setup.skip	설치하지 않음
+shell.font-setup.cancel	취소
+shell.font-setup.loading	글꼴 목록을 불러오는 중입니다.
+shell.font-setup.empty	내려받을 글꼴이 없습니다(모두 설치되어 있습니다).
+shell.font-setup.list-failed	글꼴 목록을 불러올 수 없습니다. 네트워크 연결을 확인하십시오. ({error})
+shell.font-setup.progress	{name} 내려받는 중({index}/{count}, {received} / {total})
+shell.font-setup.failed	{name}을(를) 설치할 수 없습니다({count}개 실패). {error}
+shell.font-setup.cancelled	취소했습니다.
+shell.font-setup.done	설치했습니다. 글꼴 목록에 나타납니다.
+shell.panel-message.title	메시지
+shell.host.saving	저장하는 중…
+shell.host.text-save-values-only	저장했습니다. CSV 또는 TSV 파일에는 표시된 시트의 값만 저장됩니다(다른 시트와 서식은 저장되지 않음).
+shell.host.exported	내보냈습니다
+shell.host.error-title	저장할 수 없습니다
+shell.host.error-save-as	저장할 수 없습니다. 다른 이름으로 저장을 사용하십시오.
+shell.host.error-network	서버와 통신할 수 없습니다. 연결이 복구된 후 다시 저장하십시오.
+shell.host.error-network-status	서버와 통신할 수 없습니다. 연결이 복구된 후 다시 저장하십시오.
+shell.host.error-unauthorized	로그인이 만료되었습니다. 다시 로그인한 후 저장하십시오.
+shell.host.error-exists	같은 이름의 파일이 이미 있습니다. 이름을 바꾸십시오.
+shell.host.error-too-large	파일이 너무 커서 저장할 수 없습니다.
+shell.host.error-other	저장할 수 없습니다.
+shell.host-file.title-open	열기
+shell.host-file.title-save-as	다른 이름으로 저장
+shell.host-file.title-copy	사본 저장
+shell.host-file.title-export	내보내기
+shell.host-file.more	더 보기…
+shell.host-file.deferred	나머지 표시
+shell.host-file.deferred-loading	가져오는 중...
+shell.host-file.deferred-empty	연결된 다른 폴더가 없습니다.
+shell.host-file.loading	불러오는 중…
+shell.host-file.empty	파일 없음
+shell.host-file.col.folders	폴더
+shell.host-file.col.name	이름
+shell.host-file.col.updated	수정한 날짜
+shell.host-file.col.size	크기
+shell.host-file.file-name	파일 이름
+shell.host-file.file-type	파일 형식
+shell.host-file.type-docx	Word 문서(*.docx)
+shell.host-file.type-xlsx	Excel 통합 문서(*.xlsx)
+shell.host-file.type-pptx	PowerPoint 프레젠테이션(*.pptx)
+shell.host-file.open	열기
+shell.host-file.opening	여는 중…
+shell.host-file.save	저장
+shell.host-file.export	내보내기
+shell.host-file.open-local	로컬 저장소에서 열기
+shell.host-file.save-local	로컬에 저장(다운로드)
+shell.host-file.error-empty	파일 이름을 입력하십시오
+shell.host-file.error-char	파일 이름에 사용할 수 없는 문자가 있습니다: {char}
+shell.host-file.error-end	파일 이름은 공백으로 시작하거나 마침표로 끝낼 수 없습니다
+shell.host-file.error-long	파일 이름이 너무 깁니다
+shell.host-file.error-list	목록을 가져올 수 없습니다
+shell.host-file.error-open-title	열 수 없음
+shell.host-file.error-open	파일을 열 수 없습니다.
+shell.host-file.error-no-permission	이 폴더에 저장할 수 없습니다(쓰기 권한 없음)
+shell.host-file.overwrite-title	덮어쓰기 확인
+shell.host-file.overwrite	{name}이(가) 이미 있습니다. 바꾸시겠습니까?
+shell.file-name-menu.get-path	경로 가져오기
+shell.host-file.error-rename	파일 이름을 바꿀 수 없습니다.
+shell.host-file.error-path-title	경로를 가져올 수 없음
+shell.host-file.error-path	경로를 가져올 수 없습니다.
+shell.infobar.host.readonly.title	읽기 전용
+shell.infobar.host.readonly.message	이 문서는 읽기 전용입니다.
+shell.infobar.host.save-as	다른 이름으로 저장
+shell.infobar.host.notice.title	알림
+shell.infobar.host.notice.message	호스트에서 보낸 알림입니다.
+shell.infobar.host.notice.error	오류
+shell.infobar.host.notice.warn	경고
+shell.infobar.host.notice.info	알림
+shell.web-pdf.making	PDF를 만드는 중…
+shell.web-pdf.exported	PDF로 내보냈습니다
+shell.web-pdf.print-opened	PDF를 새 탭에서 열었습니다. 브라우저에서 인쇄하십시오
+shell.web-pdf.pictures-skipped	웹 브라우저 버전에서는 색, 틀, 유인물, 노트 및 개요의 인쇄 설정이 PDF에 적용되지 않습니다. 페이지는 있는 그대로 만들었습니다
+shell.web-pdf.missing-glyphs	글꼴 데이터를 가져올 수 없어 PDF에서 문자 {count}개가 빠졌습니다
+shell.host.export-not-allowed	이 형식으로 내보내기는 꺼져 있습니다.
+shell.host.local-save-refused	파일이 이 컴퓨터에 저장되지 않았습니다.
+shell.infobar.signature.title	디지털 서명
+shell.infobar.signature.message	이 문서에는 디지털 서명이 있습니다. 편집하고 저장하면 서명이 삭제됩니다.
+shell.infobar.signature.inspect	서명 확인…
+shell.signature.confirm.title	디지털 서명
+shell.signature.confirm.save	이 문서에는 디지털 서명이 있습니다. 저장하면 디지털 서명이 삭제됩니다. 계속하시겠습니까?
+shell.signature.confirm.export	이 문서에는 디지털 서명이 있습니다. 내보내거나 다른 형식으로 저장한 파일에는 서명이 포함되지 않습니다. 계속하시겠습니까?
+shell.signature.report.title	디지털 서명 확인
+shell.signature.report.none	이 파일에는 디지털 서명이 없습니다.
+shell.signature.report.broken	디지털 서명이 올바르지 않게 저장되어 있습니다({reason}).
+shell.signature.report.head	서명 {n}({part}): {result}
+shell.signature.report.signer	  서명자(인증서에 적힌 이름): {name}
+shell.signature.report.value	  서명 값: {state}
+shell.signature.report.trust	  인증서: {state}
+shell.signature.trust.checking	확인 중...
+shell.signature.trust.trusted	신뢰됨(OS 신뢰 저장소로 확인; 인증 경로, 해지 및 유효 기간에 문제 없음)
+shell.signature.trust.revocation-unknown	인증 경로는 신뢰되지만 해지 여부를 확인할 수 없습니다
+shell.signature.trust.expired	유효 기간 밖(만료되었거나 아직 유효하지 않음)
+shell.signature.trust.partial-chain	발급자에 도달할 수 없습니다(중간 인증서가 없음)
+shell.signature.trust.untrusted-root	신뢰되지 않음(발급자가 OS가 신뢰하는 루트가 아님)
+shell.signature.trust.revoked	해지됨
+shell.signature.trust.not-checked	이 환경에서는 신뢰 여부를 확인할 수 없습니다
+shell.signature.trust.failed	확인에 실패했습니다
+shell.signature.report.digests	  서명된 부분의 다이제스트: {matched}/{total} 일치
+shell.signature.report.detail	  - {what}: {state}
+shell.signature.report.more	  - 외 {count}개
+shell.signature.report.uncovered	  서명이 목록에 넣지 않은 부분: {count}개(Microsoft Office는 이런 파일도 유효하다고 표시함)
+shell.signature.report.uncovered-item	  - {what}
+shell.signature.report.content-type-changed	  서명 당시와 콘텐츠 형식이 다른 부분: {count}개
+shell.signature.report.unlisted-relationships	  서명 후에 추가된 관계: {count}개(Microsoft Office는 이런 파일을 올바르지 않다고 표시함)
+shell.signature.report.duplicate-names	  이름이 대/소문자만 다른 부분이 두 개 있습니다(패키지에서는 올바르지 않음). 어느 쪽이 서명되었는지는 확인하지 않았습니다
+shell.signature.report.uncovered-by-all	파일의 어떤 서명에도 나오지 않는 부분: {count}개
+shell.signature.report.notice	확인 내용: 서명 값, 서명이 다루는 부분의 다이제스트, 서명 인증서의 신뢰(인증 경로, 해지 및 유효 기간, OS 신뢰 저장소 기준). 타임스탬프와 서명이 문서 전체를 다루는지는 확인하지 않았으므로, 서명이 유효하다는 판단이 아닙니다. 편집 후 문서를 확인하려면 저장한 다음 저장한 파일을 다시 여십시오.
+shell.signature.result.consistent	서명 값과 다이제스트가 일치합니다
+shell.signature.result.mismatch	일치하지 않는 부분이 있습니다(서명 후에 파일이 바뀌었을 수 있음)
+shell.signature.result.unsupported	지원하지 않는 알고리즘이나 변환이 있어 일부 부분을 확인하지 못했습니다
+shell.signature.result.uninspectable	일부 부분을 확인하지 못했습니다
+shell.signature.result.malformed	서명이 올바르지 않습니다({reason})
+shell.signature.check.match	일치
+shell.signature.check.mismatch	일치하지 않음
+shell.signature.check.part-missing	부분이 없음
+shell.signature.check.unsupported	지원되지 않음({what})
+shell.signature.check.uninspectable	확인할 수 없음({reason})
+shell.signature.reason.external	파일 밖을 가리키므로 가져오지 않습니다
+shell.signature.reason.no-key	서명에 인증서나 키가 없습니다
+shell.signature.reason.bad-key	인증서를 읽을 수 없습니다
+shell.signature.reason.target-missing	대상이 없습니다
+shell.signature.reason.not-xml	XML이 아닙니다
+shell.signature.malformed.relationships	관계 부분을 읽을 수 없습니다
+shell.signature.malformed.origin-missing	서명 부분은 있지만 서명 원점과의 관계가 없습니다
+shell.signature.malformed.origin-part-missing	서명 원점 부분이 없습니다
+shell.signature.malformed.signature-part-missing	서명 부분이 없습니다
+shell.signature.malformed.unreadable	서명 부분을 읽을 수 없습니다
+shell.signature.malformed.xml	서명이 올바른 XML이 아닙니다
+shell.signature.malformed.not-signature	루트가 Signature 요소가 아닙니다
+shell.signature.malformed.no-signed-info	SignedInfo가 없습니다
+shell.signature.malformed.no-signature-value	SignatureValue가 없습니다
+shell.signature.malformed.no-reference	Reference가 없습니다
+shell.signature.malformed.bad-reference	Reference에 DigestMethod 또는 DigestValue가 없습니다
+shell.signature.malformed.bad-base64	서명 값이나 다이제스트가 base64가 아닙니다
+shell.infobar.signature.message-viewer	이 파일에는 디지털 서명이 있습니다. 있는 그대로 표시되며 여기서 바뀌지 않습니다.
+shell.signature.report.pdf-signer	  서명자(서명 필드에 적힌 이름): {name}
+shell.signature.report.pdf-reason	  사유: {reason}
+shell.signature.report.pdf-format	  서명 형식: {name}
+shell.signature.report.pdf-notice	구조만 비교했습니다: 서명이 다루는 바이트 범위가 파일과 맞는지, 서명 후에 파일이 추가되었는지. 서명 값(인증서의 서명), 인증서의 신뢰와 해지, 타임스탬프는 확인하지 않았으므로, 서명이 유효하다는 판단이 아닙니다.
+shell.signature.report.xps-count	이 파일에는 디지털 서명이 {count}개 있습니다. 그 값과 다이제스트는 비교하지 않았습니다.
+shell.signature.result.pdf-whole	서명된 범위가 파일 전체를 포함합니다
+shell.signature.result.pdf-later	서명 후에 파일이 추가되었습니다(리비전 {revision}, 객체 {count}개 변경)
+shell.signature.result.pdf-invalid	서명된 범위가 올바르지 않거나 파일과 맞지 않습니다
+shell.signature.report.ofd-algorithms	  알고리즘: 서명 {sig}, 다이제스트 {check}
+toolbar.scene.doc.none	없음
+toolbar.scene.doc.table	표
+toolbar.scene.doc.image	그림
+toolbar.scene.sheet.cell	셀
+toolbar.scene.slide.none	없음
+toolbar.scene.slide.shape	도형
+toolbar.scene.slide.image	그림
+toolbar.scene.slide.video	비디오
+toolbar.scene.slide.line	선
+toolbar.scene.slide.table	표
+settings.document	문서
+settings.presentation	프레젠테이션
+settings.toolbar	도구 모음
+settings.toolbar.note	이 종류의 파일 도구 모음에서 상황마다 단추를 선택하고 순서를 바꿀 수 있습니다.
+settings.toolbar.customize	도구 모음 사용자 지정
+settings.toolbar.default	기본
+settings.toolbar.customized	사용자 지정됨
+toolbar.customize.context	상황
+toolbar.customize.font-size	글꼴 크기
+toolbar.customize.commands	명령
+toolbar.customize.search	명령 검색
+toolbar.customize.count	{n}개 찾음
+toolbar.customize.order	도구 모음 순서
+toolbar.customize.add-separator	구분 기호 추가
+toolbar.customize.separator	구분 기호
+toolbar.customize.reset	다시 설정
+toolbar.customize.reset-scene	이 상황 다시 설정
+toolbar.customize.reset-all	모든 상황 다시 설정
+toolbar.customize.undo	실행 취소
+toolbar.customize.redo	다시 실행
+toolbar.customize.add	추가
+toolbar.customize.remove	제거
+toolbar.customize.added	추가됨
+toolbar.customize.hide-added	추가한 명령 숨기기
+toolbar.customize.preview	미리 보기
+toolbar.customize.changed	수정됨
+toolbar.customize.empty	왼쪽 목록에서 명령을 추가하십시오.
+toolbar.customize.no-hit	"{q}"에 해당하는 명령이 없습니다.
+toolbar.customize.menu-button	하위 메뉴를 여는 메뉴 단추(▼)로 배치됨
+toolbar.customize.toolbar-buttons	도구 모음 단추
+toolbar.customize.unknown-default	이 상황의 기본 순서는 그 상태의 문서를 한 번 연 후에 알 수 있습니다.
+toolbar.customize.popular	자주 쓰는 명령
+toolbar.customize.set.align-h	가로 맞춤(왼쪽, 가운데, 오른쪽 및 ▼)
+toolbar.customize.set.align-v	세로 맞춤(위쪽, 가운데, 아래쪽 및 ▼)
+toolbar.customize.all-scenes	모든 상황에 추가
+settings.qat.customize	도구 모음 설정
+review.accessibility-check	접근성 검사…
+review.compatibility-check	호환성 검사…
+review.pii-check	남아 있는 개인 정보 검사…
+pii.clean	남아 있는 개인 정보(숨겨진 슬라이드나 시트, 노트, 메모, 개인번호나 환자 ID처럼 보이는 숫자)가 없습니다.
+pii.found	{count}곳을 확인해야 합니다.
+pii.more	{count}개 더
+insert.medical-image	의료 영상(DICOM)…
+dicom.insert.title	의료 영상(DICOM) 익명화 후 삽입
+dicom.insert.not-dicom	선택한 파일은 DICOM 파일이 아닙니다.
+dicom.insert.no-image	이 DICOM 파일에서 그림을 꺼낼 수 없습니다.\n{reason}
+dicom.insert.read-failed	파일을 읽을 수 없습니다: {error}
+dicom.insert.burned-in	이 영상은 환자 이름, ID 또는 날짜가 픽셀에 새겨져 있을 수 있다고 표시되어 있습니다(BurnedInAnnotation). 삽입하기 전에 왼쪽 그림에서 해당 부분을 끌어서 가리십시오.
+dicom.insert.hint	그림 위를 끌어서 가릴 영역을 추가하십시오. 영역을 끌면 이동합니다.
+dicom.insert.ranges	가릴 영역
+dicom.insert.none	아직 영역이 없습니다.
+dicom.insert.range-label	영역 {no}   왼쪽 {x}   위 {y}   {width} × {height}
+dicom.rect.delete	삭제
+dicom.insert.strip-dates	날짜 제거(검사, 시리즈, 획득 및 내용 날짜)
+dicom.insert.extra-tags	추가로 제거할 태그
+dicom.tags.open	태그 선택...
+dicom.tags.chosen	선택한 태그: {count}개(환자 이름, ID, 생년월일, 기관 등은 항상 제거됩니다)
+dicom.tags.title	추가로 제거할 태그
+dicom.tags.hint	체크한 태그가 제거됩니다. 회색으로 체크된 행은 항상 제거됩니다. 별표(*)는 누군가를 식별할 수 있는 태그를 나타냅니다.
+dicom.tags.search	검색(태그, 이름, VR, 값, 종류)
+dicom.tags.all	모두 선택/모두 해제
+dicom.tags.col.tag	태그
+dicom.tags.col.name	이름
+dicom.tags.col.vr	VR
+dicom.tags.col.value	값
+dicom.tags.col.kind	종류
+dicom.tags.category.patient	환자
+dicom.tags.category.institution	기관
+dicom.tags.category.date	날짜
+dicom.tags.category.device	장치
+dicom.tags.category.other	기타
+dicom.insert.size	그림 크기: {width} × {height} 픽셀
+dicom.insert.note	학회 발표, 증례 보고 및 연구 자료용입니다. 진단용이 아닙니다. 가린 영역은 픽셀에서 지워지며, 원본 픽셀은 문서에 보관되지 않습니다.
+dicom.insert.apply	삽입
+dicom.insert.inserted	익명화된 의료 영상을 삽입했습니다(가린 영역 {count}개).
+edit.go-to	이동…
+page.paper-a3	A3(297 x 420mm)
+page.paper-a4	A4(210 x 297mm)
+page.paper-b5	B5(182 x 257mm)
+arrange.send-to-back	맨 뒤로 보내기
+arrange.send-backward	뒤로 보내기
+arrange.bring-forward	앞으로 가져오기
+arrange.bring-to-front	맨 앞으로 가져오기
+insert.signature-line	서명란…
+table.banded-columns	줄무늬 열
+table.first-column	첫 열
+table.header-row	머리글 행
+table.last-column	마지막 열
+table.total-row	요약 행
+table.banded-rows	줄무늬 행
+view.side-by-side	나란히 보기
+arrange.align-bottom	아래쪽 맞춤
+arrange.align-center	가운데 맞춤
+arrange.align-left	왼쪽 맞춤
+arrange.align-middle	가운데 맞춤
+arrange.align-right	오른쪽 맞춤
+arrange.align-top	위쪽 맞춤
+shell.pdf.signatures	서명: {count}
+shell.pdf.signatures-mismatch	서명: {count}(변경되었거나 일치하지 않음)
+shell.pdf.signatures-verified	서명: {count}(SM3 및 SM2로 검증됨)
+shell.pdf.signatures-digests	서명: {count}(SM3 다이제스트 일치)
+window.open-pdf-in-preview	미리 보기에서 열기
+window.open-pdf-in-edge	Microsoft Edge에서 열기
+shell.pdf.page-number	페이지 번호
+shell.pdf.page-of	/ {total}
+shell.pdf.go	이동
+file.new-document	새 문서
+file.new-workbook	새 스프레드시트
+file.new-presentation	새 프레젠테이션
+file.new-drawing	새 도면
+file.close-window	창 닫기
+window.minimize	최소화
+app.services	서비스
+app.hide	ibisOffice 숨기기
+file.copy-download	사본 저장(다운로드)
+shell.action.close	닫기
+pii.remove	제거…
+pii.remove.what	제거 대상: 숨겨진 슬라이드 {slides}개, 숨겨진 시트 {sheets}개, 노트 {notes}개, 메모 {comments}개.
+pii.remove.confirm	문서에서 제거됩니다. 실행 취소할 수 있습니다. 계속하시겠습니까?
+vsdx.read-only	Visio 그림은 읽기 전용입니다.
+vsdx.preview	Visio 미리 보기 · 읽기 전용
+vsdx.page-error	이 Visio 페이지를 표시할 수 없습니다.
+vsdx.draft-unsupported	Visio 내보내기는 직사각형, 둥근 모서리 직사각형, 타원, 마름모, 평행 사변형 및 양 끝이 연결된 직선 연결선으로 구성된 한 페이지만 지원합니다.
+vsdx.export-extension	확장자는 .vsdx를 사용하십시오.
+edit.set-shape-label	다이어그램 레이블 편집…
+vsdx.no-editable-labels	이 페이지에는 편집할 수 있는 일반 텍스트 레이블이 없습니다.
+vsdx.edit-formatted-run	하나의 서식 구간 안에서 편집
+vsdx.label-number	페이지 {page} · 레이블 {n} / {total}
+vsdx.save-label-copy	VSDX 사본 저장
+vsdx.keep-original	원본 다이어그램을 보존하려면 다른 경로를 선택하십시오.
+vsdx.label-copy-saved	수정한 VSDX 사본을 저장했습니다.
+arrange.move-diagram-shapes	도형 이동 또는 다시 연결…
+vsdx.geometry-command-help	페이지 {page} · 도형 ID 사용(상위 좌표, 인치, 위쪽이 양수)
+vsdx.geometry-command-error	move SHAPE DX DY 또는 connect CONNECTOR begin/end TARGET 형식으로 입력하십시오.
+vsdx.close-geometry-first	레이블을 편집하기 전에 기하 편집기를 닫으십시오.
+vsdx.close-label-first	기하를 편집하기 전에 레이블 편집기를 닫으십시오.
+vsdx.geometry-mode	그리기 편집 모드
+vsdx.geometry-apply	적용
+vsdx.geometry-applied	미리 보기를 업데이트했습니다. 변경 내용을 유지하려면 사본을 저장하십시오.
+vsdx.geometry-discard	변경 내용 버리기
+vsdx.geometry-drop-target	끝점을 대상 도형 위로 끌어 놓으십시오.
+vsdx.geometry-drag-help	도형이나 파란 끝점을 끌어 옮기십시오
+vsdx.hover-move	이 도형을 끌어서 이동
+vsdx.hover-endpoint	이 끝점을 끌어서 다시 연결
+vsdx.hover-formula	수식이 이 도형의 위치를 고정합니다
+vsdx.hover-connections	이 도형을 옮기면 지원되지 않는 연결이 끊어집니다
+vsdx.hover-unsupported	이 도형은 끌 수 없습니다
+vsdx.stencil.title	도형 모음
+vsdx.stencil.subtitle	클릭하여 배치하고 연결
+vsdx.stencil.section.shapes	기본 순서도
+vsdx.stencil.section.connectors	연결선 및 선택
+vsdx.stencil.section.colors	빠른 채우기
+vsdx.stencil.section.templates	시작 템플릿
+vsdx.stencil.section.page	페이지 크기
+vsdx.page.paper.a3	A3
+vsdx.page.paper.a4	A4
+vsdx.page.paper.a5	A5
+vsdx.page.paper.b4	B4
+vsdx.page.paper.b5	B5
+vsdx.page.paper.letter	Letter
+vsdx.page.paper.legal	Legal
+vsdx.page.landscape	가로
+vsdx.page.portrait	세로
+vsdx.page.paper.custom	사용자 지정
+vsdx.page-setup.title	페이지 설정
+vsdx.page-setup.paper	용지
+vsdx.page-setup.orientation	방향
+vsdx.page-setup.width	너비
+vsdx.page-setup.height	높이
+vsdx.page-setup.unit	mm
+vsdx.page-setup.open	페이지 설정…
+vsdx.stencil.process	프로세스
+vsdx.stencil.decision	결정
+vsdx.stencil.terminator	시작 / 끝
+vsdx.stencil.rounded	둥근 프로세스
+vsdx.stencil.data	데이터 / 입출력
+vsdx.stencil.box	상자
+vsdx.stencil.default.process	프로세스
+vsdx.stencil.default.decision	결정
+vsdx.stencil.default.start	시작
+vsdx.stencil.default.end	끝
+vsdx.stencil.default.rounded	하위 프로세스
+vsdx.stencil.default.data	데이터
+vsdx.stencil.default.box	항목
+vsdx.stencil.auto-connect	자동 연결
+vsdx.stencil.tool.select	선택 도구
+vsdx.stencil.tool.arrow	화살표 연결선
+vsdx.stencil.tool.double-arrow	양방향 화살표 연결선
+vsdx.stencil.tool.line	선 연결선
+vsdx.template.basic-flow	기본 흐름(4단계)
+vsdx.template.decision-flow	결정 흐름
+vsdx.template.step1	1단계
+vsdx.template.step2	2단계
+vsdx.template.approve	승인
+vsdx.template.revise	수정
+vsdx.guide.title	드로잉 만들기
+vsdx.guide.step1	왼쪽 도형 모음에서 도형을 클릭하여 배치하십시오
+vsdx.guide.step2	도형을 두 번 클릭하여 레이블을 편집하십시오
+vsdx.guide.step3	연결선으로 도형을 연결한 다음 .vsdx로 저장하십시오
+vsdx.drawing-1	드로잉 1
+_shell.drawing-1-vsdx	드로잉1.vsdx
+vsdx.page	페이지
+file.save-format.vsdx	드로잉(.vsdx)
+xdw.read-only	DocuWorks 문서는 읽기 전용입니다.
+xdw.preview	DocuWorks 미리 보기 · 읽기 전용
+xdw.page-error	이 DocuWorks 페이지를 표시할 수 없습니다.
+xdw.error.invalid	이 파일은 DocuWorks 문서로 읽을 수 없습니다.
+xdw.error.protected	이 DocuWorks 문서는 보호되어 있어 열 수 없습니다.
+xdw.error.binder	이 DocuWorks 바인더(.xbd)에는 표시할 페이지가 없습니다.
+xdw.error.unsupported-drawing	이 페이지에 지원되지 않는 그리기가 있습니다.
+xdw.error.limit	이 DocuWorks 문서는 읽기 제한을 넘었습니다.
+settings.document.marks	서식 기호
+settings.document.marks-note	문서 창에 항상 표시할 서식 기호를 선택하십시오. ¶ 단추는 여기서 선택하지 않은 것을 포함하여 모든 서식 기호를 표시합니다.
+settings.spreadsheet.sheet-list	시트 목록
+settings.spreadsheet.sheet-list-search-min	이 개수 이상의 시트에서 검색 상자 표시
+settings.spreadsheet.sheet-list-search-min-unit	시트
+settings.spreadsheet.sheet-list-note	시트 목록에 검색 상자가 있을 때: 이 개수 이상이면 표시합니다(1이면 항상 표시). 검색은 전각과 반각의 영문자 및 숫자, 대문자와 소문자를 구분하지 않습니다.
+settings.spreadsheet.grid	격자
+settings.spreadsheet.limited-grid	제한된 격자
+settings.shapes.snap-to-grid	도형을 눈금에 맞추기(화살표 키가 선택한 도형을 다음 눈금선으로 옮깁니다)
+settings.spreadsheet.limited-grid-note	시트 전체 대신 자체 크기의 격자(새 시트는 5열 10행)를 표시합니다. 마지막 열 오른쪽과 마지막 행 아래의 +를 누르면 커지며, 더 큰 데이터를 붙여넣어도 커집니다. 크기는 파일에 저장됩니다. 끄면 이전처럼 전체 격자를 표시합니다.
+settings.spreadsheet.grid-default-columns	새 시트의 열 수
+settings.spreadsheet.grid-default-columns-unit	열
+settings.spreadsheet.grid-default-rows	새 시트의 행 수
+settings.spreadsheet.grid-default-rows-unit	행
+shell.back-to-start.label	시작으로 돌아가기
+shell.keyboard-toolbar.hide	키보드 숨기기
+shell.keyboard-toolbar.undo	실행 취소
+shell.keyboard-toolbar.caret-left	커서를 왼쪽으로 이동
+shell.keyboard-toolbar.caret-right	커서를 오른쪽으로 이동
+shell.keyboard-toolbar.bold	굵게
+shell.keyboard-toolbar.bullets	글머리 기호
+shell.keyboard-toolbar.previous-cell	이전 셀
+shell.keyboard-toolbar.next-cell	다음 셀
+shell.keyboard-toolbar.lower-level	수준 내리기
+shell.keyboard-toolbar.raise-level	수준 올리기
+shell.keyboard-toolbar.commit-down	입력하고 아래로 이동
+shell.keyboard-toolbar.commit-right	입력하고 오른쪽으로 이동
+shell.keyboard-toolbar.open-paren	여는 괄호
+shell.keyboard-toolbar.close-paren	닫는 괄호
+shell.keyboard-toolbar.range-colon	범위 콜론
+shell.keyboard-toolbar.insert-function	함수 삽입
+shell.keyboard-toolbar.toggle-reference	절대 참조와 상대 참조 전환
+shell.keyboard-toolbar.previous-field	이전 필드
+shell.keyboard-toolbar.next-field	다음 필드
+shell.keyboard-toolbar.find-previous	이전 찾기
+shell.keyboard-toolbar.find-next	다음 찾기
+view.jtd-read-only-notice	Ichitaro: 세로쓰기, 덧말 및 표를 일부 지원하는 읽기 전용 미리 보기입니다. 표 테두리는 근사치이며 서식과 그림은 생략됩니다.
+view.jtd-gallery-heading	배치되지 않은 포함 그림이 일부 있습니다(원래 쪽, 위치, 크기 및 순서는 재현되지 않으며 렌더링은 근사치입니다).
+view.jtd-gallery-item	포함 개체 {index}
+view.jtd-gallery-count	검사한 그림 후보 {candidates}개 중 {displayed}개를 표시합니다. 다른 포함 내용은 포함되지 않을 수 있습니다.
+view.jtd-gallery-notice	일부 포함 그림은 원래 문서가 아니라 배치되지 않은 목록으로 표시됩니다.
+view.jtd-gallery-unavailable	표시할 수 있는 본문 텍스트나 포함 그림을 찾을 수 없습니다.
+file.jtd-gallery-export-disabled	이 참고 보기는 원래 문서가 아니므로 문서(DOCX)로 변환할 수 없습니다.
+view.show-jtd-thumbnail	저장된 Ichitaro 축소판 표시
+view.hide-jtd-thumbnail	이전 미리 보기로 돌아가기
+view.jtd-thumbnail-loading	저장된 축소판을 불러오는 중…
+view.jtd-thumbnail-unavailable	표시할 수 있는 저장된 축소판을 찾을 수 없습니다. 현재 보기는 바뀌지 않았습니다.
+view.jtd-thumbnail-heading	저장된 축소판(오래되었을 수 있으며 현재 문서를 재구성한 것이 아닙니다).
+view.jtd-thumbnail-notice	이 저장된 축소판은 오래되었거나 문서의 일부만 보여 줄 수 있습니다.
+view.show-jtd-images	Ichitaro 포함 그림 표시
+view.show-jtd-body	Ichitaro 본문 미리 보기로 돌아가기
+view.jtd-gallery-loading	포함 그림을 불러오는 중…
+view.jtd-no-embedded-images	표시할 수 있는 포함 그림을 찾을 수 없습니다. 본문 미리 보기는 바뀌지 않았습니다.
+view.jtd-omitted-sheets	 추가 시트 {count}개는 표시하거나 변환하지 않습니다.
+view.jtd-omitted-objects	 포함 개체 저장소 {count}개는 표시하거나 변환하지 않습니다.
+view.jtd-omitted-frames	 프레임 {count}개의 위치는 복원하지 않습니다(텍스트는 본문 뒤에 놓입니다).
+file.jtd-read-only	Ichitaro 문서는 읽기 전용입니다
+file.edit-as-docx	문서(DOCX)로 변환하여 편집
+file.edit-as-docx-done	문서(DOCX)로 변환했습니다. 지원되지 않는 서식, 그림 및 일부 표 선은 생략됩니다. 원본 Ichitaro 파일과 별도로 저장하십시오.
+file.jtd-source-protected	Ichitaro 파일 형식으로 저장은 지원되지 않습니다. 원본 파일과 별도로 저장하십시오.
+file.export.docx	문서(DOCX)(미리 보기; 일부 선 생략)
+file.docx-done	문서(DOCX)로 변환했습니다. 일부 표 선, 지원되지 않는 서식 및 그림은 생략됩니다.
+file.export.html	HTML(미리 보기; 일부 선 생략)
+file.html-done	HTML로 변환했습니다. 일부 표 선, 지원되지 않는 서식 및 그림은 생략됩니다.
+settings.ai	AI
+settings.associations	파일 연결
+settings.assoc.note	체크한 확장자의 파일은 “ibisOffice로 열기”에 표시되며, 탐색기에 ibisOffice가 그린 축소판(큰 아이콘)과 미리 보기가 나타납니다. 하나를 끄면 그와 관련된 모든 것이 없어지고, 다른 프로그램(Office)의 것이 돌아옵니다.
+settings.assoc.default-apps	기본 앱 설정...
+settings.assoc.default-apps-note	파일을 기본으로 여는 프로그램은 Windows 설정에서 선택합니다(ibisOffice가 직접 바꿀 수는 없습니다).
+settings.assoc.explorer	탐색기
+settings.assoc.thumbnail	축소판 표시
+settings.assoc.preview	미리 보기 창에 표시
+settings.assoc.formats	파일 형식 및 확장자
+settings.assoc.other	다른 프로그램이 사용 중
+settings.assoc.windows-only	이 페이지는 Windows용입니다.
+settings.assoc.docx	문서(Word 형식)
+settings.assoc.odt	문서(OpenDocument)
+settings.assoc.rtf	서식 있는 텍스트
+settings.assoc.markdown	Markdown
+settings.assoc.text	텍스트
+settings.assoc.xlsx	스프레드시트(Excel 형식)
+settings.assoc.ods	스프레드시트(OpenDocument)
+settings.assoc.csv	CSV, TSV
+settings.assoc.pptx	프레젠테이션(PowerPoint 형식)
+settings.assoc.odp	프레젠테이션(OpenDocument)
+settings.assoc.pdf	PDF
+settings.assoc.xps	XPS
+settings.assoc.ofd	OFD
+settings.assoc.xdw	DocuWorks
+settings.assoc.table-note	형식마다 탐색기의 “다음으로 열기”에 ibisOffice를 표시할지, 축소판과 미리 보기 창에 ibisOffice가 그린 내용을 표시할지 선택하십시오. 바꾸면 즉시 적용됩니다. 더블클릭으로 여는 기본 앱은 Windows 설정에서 선택합니다.
+settings.assoc.col-format	형식
+settings.assoc.col-open	다음으로 열기
+settings.assoc.col-thumbnail	축소판
+settings.assoc.col-preview	미리 보기
+settings.assoc.all	모두
+settings.assoc.footnote	* 다른 앱(예: Microsoft Office)의 축소판과 미리 보기가 등록되어 있어 기본값은 꺼짐입니다. 켜면 ibisOffice의 것으로 바뀌고, 끄면 다른 앱의 것이 돌아갑니다.
+settings.assoc.aria-open	{format}의 다음으로 열기에 ibisOffice 표시
+settings.assoc.aria-thumbnail	{format}의 축소판
+settings.assoc.aria-preview	{format}의 미리 보기
+settings.assoc.aria-all-open	모든 형식의 다음으로 열기에 ibisOffice 표시
+settings.assoc.aria-all-thumbnail	모든 형식의 축소판
+settings.assoc.aria-all-preview	모든 형식의 미리 보기
+settings.assoc.mac-note	Finder에서 여기 나열된 형식을 여는 기본 앱을 ibisOffice로 설정할 수 있습니다. macOS가 확인을 요청합니다. 되돌리려면 Finder에서 파일을 선택하고 정보 가져오기를 연 다음 “다음으로 열기”에서 앱을 다시 선택하십시오.
+settings.assoc.mac-old-os	이 Mac(macOS 11)에서는 앱이 기본 앱을 바꿀 수 없습니다. Finder에서 정보 가져오기 > “다음으로 열기”로 바꾸십시오.
+settings.assoc.mac-current	기본:
+settings.assoc.mac-none	기본: 없음
+settings.assoc.mac-set-default	ibisOffice를 기본으로 설정
+settings.assoc.mac-restore	되돌리기
+settings.assoc.android-note	Android에서는 시스템이 형식을 여는 앱을 정합니다. ibisOffice가 기본으로 설정된 형식은 이 화면(“기본으로 열기”)에서 되돌릴 수 있습니다.
+settings.assoc.android-open	“기본으로 열기” 설정 열기
+shell.ai.settings.connections	AI 연결
+shell.ai.settings.add	추가
+shell.ai.settings.empty	AI 연결이 없습니다. AI 도우미를 사용하려면 연결을 추가하십시오.
+shell.ai.table.name	이름
+shell.ai.table.service	서비스
+shell.ai.table.status	상태
+shell.ai.table.delete	삭제
+shell.ai.status.connected	연결됨
+shell.ai.status.untested	테스트 안 함
+shell.ai.status.failed	연결 오류
+shell.ai.status.no-variable	변수 없음
+shell.ai.service.openai	OpenAI
+shell.ai.service.claude	Claude
+shell.ai.service.gemini	Gemini
+shell.ai.service.compat	OpenAI 호환
+shell.ai.service.env	환경 변수에서 읽기
+shell.ai.apply.heading	AI가 텍스트를 바꿀 때
+shell.ai.send.heading	보내기
+shell.ai.apply.ask	바뀐 내용을 표시하고 적용을 누르기
+shell.ai.apply.auto	묻지 않고 적용
+shell.ai.log.heading	전송 로그
+shell.ai.log.record	전송 로그 기록
+shell.ai.log.open	로그 열기
+shell.ai.log.folder-mac	Finder에서 보기
+shell.ai.log.folder-windows	파일 탐색기에서 보기
+shell.ai.log.folder-other	폴더 열기
+shell.ai.log.delete	로그 삭제
+shell.ai.log.note	보낸 시점, 대상, 글자 수 및 보낸 범위만 보관합니다. 문서의 내용과 키는 보관하지 않습니다.
+shell.ai.log.delete.title	전송 로그 삭제
+shell.ai.log.delete.question	전송 로그를 삭제하시겠습니까?
+shell.ai.log.delete.files	로그 파일: {count}개, {size}
+shell.ai.log.delete.warning	이 작업은 실행 취소할 수 없습니다.
+shell.ai.delete.title	AI 연결 삭제
+shell.ai.delete.message	"{name}"을(를) 삭제하시겠습니까? 이 연결을 위해 보관된 키도 함께 삭제됩니다.
+shell.ai.dialog.title	AI 연결 편집
+shell.ai.dialog.service	서비스
+shell.ai.dialog.env	변수
+shell.ai.dialog.name	이름
+shell.ai.dialog.url	URL
+shell.ai.dialog.key	API 키
+shell.ai.dialog.model	모델
+shell.ai.dialog.model-candidates	모델 선택 항목
+shell.ai.dialog.model-choose	목록에서 선택
+shell.ai.dialog.test	연결 테스트
+shell.ai.dialog.save	저장
+shell.ai.dialog.key-session	이 PC에 키를 저장할 수 없어 앱을 닫을 때까지만 기억합니다.
+shell.ai.dialog.key-lost	저장된 키를 열 수 없습니다(봉인 파일이 없거나 변경되었습니다). 키를 다시 입력하세요.
+shell.ai.dialog.key-unset	키가 설정되지 않았습니다. 키를 입력하세요.
+shell.ai.dialog.key-optional	키는 비워 둘 수 있습니다.
+shell.ai.dialog.key-env-set	{name}이(가) 설정되어 있습니다(값은 표시되지 않음)
+shell.ai.dialog.key-env-unset	{name}이(가) 설정되어 있지 않습니다
+shell.ai.url-note	이 PC에서는 https:// 또는 http://localhost만 사용할 수 있습니다.
+shell.ai.url-note.private	사설 네트워크의 주소입니다. 어디로 보내는지 확인하십시오.
+shell.ai.url-error.empty	URL을 입력하십시오.
+shell.ai.url-error.scheme	URL은 https://로 시작해야 합니다.
+shell.ai.url-error.no-host	URL에 대상이 없습니다.
+shell.ai.url-error.credentials	사용자 이름이나 암호가 포함된 URL은 사용할 수 없습니다.
+shell.ai.url-error.plain-http	http://는 이 PC(localhost)의 대상에만 사용할 수 있습니다.
+shell.ai.url-error.malformed	URL 형식이 올바르지 않습니다.
+shell.ai.test.title	연결 테스트
+shell.ai.test.running	연결을 확인하는 중...
+shell.ai.test.ok	연결됨({model}, {millis}ms)
+shell.ai.test.ok-no-model	연결됨({millis}ms)
+shell.ai.test.ok-models	연결되었습니다(모델 {count}개, {millis} ms)
+shell.ai.test.ok-unlisted	연결되었습니다({model}, {millis} ms). 다만 이 모델은 서비스의 목록에 없습니다.
+shell.ai.save.question	연결 오류가 있습니다. 그래도 저장하시겠습니까?
+shell.ai.error.detail	자세한 내용: {detail}
+shell.ai.error.key	연결할 수 없습니다. API 키가 잘못된 것 같습니다.
+shell.ai.error.key-lost	저장된 키를 열 수 없습니다. 연결 설정에서 키를 다시 입력하세요.
+shell.ai.error.key-unset	키가 설정되지 않았습니다. 연결 설정에서 키를 입력하세요.
+shell.ai.error.unreachable	연결할 수 없습니다. 대상에 도달할 수 없습니다.
+shell.ai.error.timeout	연결할 수 없습니다. 응답이 없습니다.
+shell.ai.error.tls	연결할 수 없습니다. 보안 연결을 만들 수 없습니다.
+shell.ai.error.network	연결할 수 없습니다.
+shell.ai.error.not-found	연결할 수 없습니다. 대상 또는 모델 이름을 찾을 수 없습니다.
+shell.ai.error.model-not-found	연결할 수 없습니다. 모델을 찾을 수 없습니다. 서비스의 모델 목록에서 다시 선택하세요.
+shell.ai.error.model-not-found-detail	{model}: 서비스에 있는 모델은 {models} 등입니다
+shell.ai.error.model-unusable	이 모델은 사용할 수 없습니다. 다른 모델을 선택하세요.
+shell.ai.error.rate-limit	연결할 수 없습니다. 요청이 너무 많습니다. 나중에 다시 시도하십시오.
+shell.ai.error.busy	연결할 수 없습니다. 서비스가 혼잡합니다. 잠시 기다리거나 다른 모델을 선택하세요.
+shell.ai.error.server	연결할 수 없습니다. 서비스에 오류가 있습니다.
+shell.ai.error.redirect	연결할 수 없습니다. 다른 곳으로의 전달은 허용되지 않습니다.
+shell.ai.error.other	연결할 수 없습니다.
+shell.ai.error.address	연결할 수 없습니다. 이 주소는 사용할 수 없습니다.
+shell.ai.error.no-variable	연결할 수 없습니다. 환경 변수가 설정되어 있지 않습니다.
+shell.ai.error.code	 ({code})
+xlsx.refresh-sbom-review	취약점 검토 새로 고침…
+xlsx.refresh-sbom-review-failed	취약점 검토를 새로 고칠 수 없습니다: {error}
+xlsx.show-sbom-actions	조치가 필요한 항목 표시…
+xlsx.show-sbom-actions-failed	취약점 조치 대기열을 열 수 없습니다: {error}
+sidebar.ai-assistant	AI 도우미
+shell.ai.title-button	AI 도우미
+shell.ai.panel.empty-title	AI 도우미를 사용하려면
+shell.ai.panel.empty-note	AI 연결을 추가하십시오.
+shell.ai.panel.connect	연결 설정
+shell.ai.panel.connection-settings	연결 설정
+shell.ai.panel.empty-chat	메시지를 입력하십시오.
+shell.ai.panel.placeholder	AI에게 할 작업을 입력하십시오
+shell.ai.panel.send-key	{keys}로 보내기
+shell.ai.panel.newline-key	{keys}로 줄바꿈
+shell.ai.panel.model-loading	모델을 읽는 중…
+shell.ai.panel.model-other	다른 모델 이름 입력…
+shell.ai.panel.model-placeholder	모델 이름 입력 후 Enter
+shell.ai.panel.model-list-failed	서비스의 모델 목록을 읽을 수 없습니다. 자주 쓰는 모델을 보여 드립니다. 다른 이름을 입력할 수도 있습니다.
+shell.ai.panel.send	보내기
+shell.ai.dialog.key-show	키 표시
+shell.ai.dialog.key-hide	키 숨기기
+shell.ai.panel.waiting	...
+shell.ai.panel.retry	다시 시도
+shell.ai.panel.stop	중지
+shell.ai.error.too-long	보낼 수 없습니다. 보낼 내용이 너무 많습니다. 범위를 좁히십시오.
+shell.ai.error.too-long-detail	{characters}자(제한: {limit}자)
+shell.ai.error.service	AI 서비스가 오류를 반환했습니다.
+shell.ai.note.applied	적용됨: {tool}
+shell.ai.note.read	읽음: {what}
+shell.ai.note.working	문서를 읽는 중...
+shell.ai.proposal.title	제안된 변경 내용({count})
+shell.ai.proposal.apply	적용
+shell.ai.proposal.reject	버리기
+shell.ai.proposal.undo-note	적용한 후에는 실행 취소로 되돌릴 수 있습니다.
+shell.ai.error.tool-limit	중지됨: AI가 도구 호출 횟수 제한에 도달했습니다.
+shell.ai.error.tool-limit-detail	최대 {rounds}회
+shell.ai.proposal.now	현재: {value}
+shell.ai.web-unavailable	AI 도우미는 웹 브라우저 버전에서 사용할 수 없습니다.
+shell.ai.service.bedrock	Amazon Bedrock
+shell.ai.dialog.region	리전
+shell.ai.dialog.aws-note	AWS 자격 증명은 연결을 사용할 때 환경(AWS_ACCESS_KEY_ID 등), 프로필(AWS_PROFILE) 또는 aws sso login 로그인에서 읽습니다. 보관하지 않습니다.
+shell.ai.error.aws-credentials	연결할 수 없습니다. AWS 자격 증명을 찾을 수 없습니다.
+shell.ai.error.aws-sso-login	연결할 수 없습니다. AWS에 로그인하십시오(aws sso login).
+shell.ai.error.no-model	연결할 수 없습니다. 모델을 입력하십시오.
+settings.xml-views	XML 보기 정의
+settings.xml-views.note	이 폴더에 .view.json 파일을 추가한 다음 XML을 다시 열면 맞는 정의가 적용됩니다.
+settings.xml-views.open	보기 정의 폴더 열기
+settings.xml-views.unavailable	앱 데이터 폴더를 사용할 수 없습니다.
+settings.xml-views.failure	보기 정의 폴더를 열 수 없습니다({error})
+xml-preview.definition-conflict	공유 XML 보기 정의가 충돌합니다({files}). 공유 폴더에서 불필요한 정의를 제거한 다음 XML을 다시 여십시오.
+xml-preview.title	XML 미리 보기
+xml-preview.read-only	읽기 전용 미리 보기
+xml-preview.close	닫기
+shell.ai.panel.no-variable	{label}(변수 없음)
+shell.ai.dialog.format	API 형식
+shell.ai.dialog.effort	추론 강도
+shell.ai.format.auto	자동
+shell.ai.format.chat	Chat Completions
+shell.ai.format.responses	Responses
+shell.ai.effort.none	지정 안 함
+settings.assoc.linux-note	체크한 형식의 파일이 ibisOffice로 열리도록 합니다. ~/.local/share/applications에 ibisoffice.desktop을 쓰고, ~/.config/mimeapps.list에 연결을 추가합니다(기본 앱은 바꾸지 않으며, 끄면 그 형식에서 ibisOffice를 제외합니다. 다른 프로그램의 설정은 건드리지 않습니다).
+settings.assoc.file-manager	파일 관리자
+settings.assoc.thumbnail-linux	파일 관리자에 ibisOffice 축소판 표시
+settings.assoc.thumbnail-linux-note	~/.local/share/thumbnailers에 ibisoffice.thumbnailer를 씁니다(Files, Nautilus, Nemo, Thunar 등이 읽습니다). 축소판은 첫 페이지의 그림입니다.
+settings.assoc.linux-failure	연결을 쓸 수 없습니다({error})
+settings.assoc.footnote-linux	* 다른 앱(예: LibreOffice)의 축소판 생성기가 이 형식을 이미 그리므로 기본값은 꺼짐입니다. 켜면 ibisOffice의 축소판 생성기를 ~/.local/share/thumbnailers에 두며 이것이 먼저 읽힙니다. 끄면 다른 앱의 것이 돌아갑니다.
+settings.region	지역 설정(숫자와 날짜 읽기)
+settings.region.system	시스템 설정 사용
+settings.region.note	숫자나 날짜로 읽는 텍스트(직접 입력, CSV, VALUE, DATEVALUE 등)의 소수점과 천 단위 구분 기호, 날짜의 순서입니다. Excel과 같이 기본값은 컴퓨터의 지역 설정을 따릅니다.
+settings.touch-mode	터치 조작
+settings.touch-mode.auto	자동(현재: {now})
+settings.touch-mode.touch	터치
+settings.touch-mode.mouse	마우스
+settings.touch-mode.now-touch	터치
+settings.touch-mode.now-mouse	마우스
+settings.touch-mode.note	단추와 막대를 손가락용으로 할지 마우스용으로 할지 정합니다. 자동은 기기(휴대폰이나 태블릿, 브라우저의 기본 포인터, Windows의 태블릿 모드)와 마지막에 사용한 방식을 따릅니다. 손가락을 떼면 터치로, 마우스를 쓰면 다시 마우스로 바뀝니다. 터치나 마우스를 선택하면 고정됩니다.
+shell.ai.error.host-disabled	연결할 수 없습니다. 관리자가 AI 사용을 허용하지 않았습니다.
+shell.ai.error.host-unauthorized	연결할 수 없습니다. AI를 사용할 권한이 없습니다.
+shell.ai.host-managed	AI 도우미를 사용할 수 있는지는 관리자가 정합니다.
+shell.ai.panel.host-label	AI
+jtd.error.no-body	Ichitaro 본문 텍스트를 찾을 수 없습니다(문서에 그림만 있거나 지원되지 않는 형식일 수 있습니다).
+jtd.error.not-container	Ichitaro 파일이 아닙니다.
+pdf.page-error	이 페이지를 표시할 수 없습니다.
+pdf.error.page-panic	페이지를 읽는 중 예기치 않은 문제가 발생했습니다.
+image.out-of-memory	메모리 부족
+file.save-extension-not-written	.{ext} 형식으로 저장하는 것은 지원되지 않습니다. 다른 형식(예: .docx)으로 저장하세요.
+shell.save-loss.title	저장 확인
+shell.save-loss.message	.{ext} 파일에는 다음이 유지되지 않습니다: {list}. 그래도 .{ext}로 저장하시겠습니까?
+shell.save-loss.continue	계속
+pdf.copy-not-allowed	이 PDF는 복사가 허용되지 않습니다(소유자 암호로 열면 복사할 수 있습니다).
+pdf.print-not-allowed	이 PDF는 인쇄가 허용되지 않습니다(소유자 암호로 열면 인쇄할 수 있습니다).
+_shell.odf-protected-unsupported	암호로 보호된 OpenDocument 파일은 지원하지 않습니다.
+_shell.hwp-protected-unsupported	암호화된 파일, 배포용 파일, DRM이 적용된 HWP 5.0 파일은 지원하지 않습니다.
+_shell.ppt-protected	이 PowerPoint 97-2003(.ppt) 프레젠테이션은 암호로 보호되어 있습니다.
+_shell.xls-protected	이 Excel 97-2003(.xls) 통합 문서는 암호로 보호되어 있습니다.
+_shell.encryption-unsupported	이 파일의 암호화 방식({what})은 지원하지 않습니다.
+_shell.encryption-damaged	암호화된 파일을 읽을 수 없습니다({what}).
+settings.momentum	Coasting and bounce (for tuning)
+settings.momentum.note	The numbers of the movement after a flick and of the bounce at an end (a temporary setting for tuning; it is removed when the tuning is done). They take effect at once.
+settings.momentum.rubber-band	Rubber band coefficient (pull past an end)
+settings.momentum.deceleration	Deceleration (left per millisecond; smaller stops sooner)
+settings.momentum.fling-speed	Fastest fling (px/s)
+settings.momentum.cap-time	Time to slow to the fastest (s)
+settings.momentum.boost-ratio	Share of the fastest that arms the boost
+settings.momentum.boost-factor	Factor of the fastest for a boosted fling
+settings.momentum.spring-period	Period of the spring back (s)
+settings.momentum.reset	Reset to the defaults
+settings.momentum.release-limit	Limit of the speed at release (times the fastest)
+_shell.left-to-right-text-direction	왼쪽에서 오른쪽으로 텍스트 방향
+_shell.right-to-left-text-direction	오른쪽에서 왼쪽으로 텍스트 방향
+toolbar.customize.set.reading-order	읽기 순서(왼쪽에서 오른쪽, 오른쪽에서 왼쪽)
+shell.ai.verb.set	{object} 변경함
+shell.ai.verb.insert	{object} 삽입함
+shell.ai.verb.delete	{object} 삭제함
+shell.ai.verb.add	{object} 추가함
+shell.ai.verb.copy	{object} 복사함
+shell.ai.verb.move	{object} 이동함
+shell.ai.verb.replace	{object} 바꿈
+shell.ai.verb.show	{object} 표시함
+shell.ai.verb.hide	{object} 숨김
+shell.ai.verb.merge	{object} 병합함
+shell.ai.verb.apply	{object} 적용함
+shell.ai.object.sheet	시트
+shell.ai.object.cells	셀
+shell.ai.object.text	텍스트
+shell.ai.object.comment	메모
+shell.ai.object.chart	차트
+shell.ai.object.table	표
+shell.ai.object.slide	슬라이드
+shell.ai.object.shape	도형
+shell.ai.object.rows	행
+shell.ai.object.columns	열
+shell.ai.object.table_cell	표 셀
+shell.ai.object.document_properties	문서 속성
+shell.ai.object.picture	그림
+shell.ai.object.format	서식
+shell.ai.object.page_setup	페이지 설정
+shell.ai.object.name	이름
+shell.ai.object.hyperlink	하이퍼링크
+shell.ai.object.conditional_format	조건부 서식
+shell.ai.object.animation	애니메이션
+shell.ai.object.header_footer	머리글 또는 바닥글
+shell.ai.object.text_box	텍스트 상자
+shell.ai.object.watermark	워터마크
+shell.ai.object.validation	데이터 유효성 검사
+shell.ai.object.transition	화면 전환
+shell.ai.object.notes	노트
+shell.ai.object.line	선
+shell.ai.object.fill	채우기
+shell.ai.object.sql_query	SQL 쿼리
+shell.ai.did.other	문서를 변경했습니다
+shell.ai.panel.to-bottom	최신 메시지로
+shell.ai.doing.set	{object} 변경 중
+shell.ai.doing.insert	{object} 삽입 중
+shell.ai.doing.delete	{object} 삭제 중
+shell.ai.doing.add	{object} 추가 중
+shell.ai.doing.copy	{object} 복사 중
+shell.ai.doing.move	{object} 이동 중
+shell.ai.doing.replace	{object} 바꾸는 중
+shell.ai.doing.show	{object} 표시 중
+shell.ai.doing.hide	{object} 숨기는 중
+shell.ai.doing.merge	{object} 병합 중
+shell.ai.doing.apply	{object} 적용 중
+shell.ai.doing.read	{object} 읽는 중
+shell.ai.doing.other	문서를 처리하는 중
+shell.ai.progress.n	처리 중 {n}…

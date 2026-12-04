@@ -4,7 +4,7 @@
 //! Shared sheet-reference field and a reversible GUI range-picking session.
 use crate::shell::{
     chrome::{self, TextField},
-    editor::SlideEditor,
+    editor::BaseEditor,
 };
 use gpui_kit::component::input::{InputState,InputEvent};
 use gpui_kit::*;
@@ -56,7 +56,7 @@ pub(crate) struct RangePick {
 pub(crate) fn range_field(
     input: &Entity<InputState>,
     id: &'static str,
-    cx: &Context<SlideEditor>,
+    cx: &Context<BaseEditor>,
 ) -> TextField {
     let target = input.clone();
     chrome::text_field(input).full_width().trailing_icon(
@@ -69,13 +69,13 @@ pub(crate) fn range_field(
 }
 
 /// Local addresses are accepted by sheet tools; a single-cell field confirms on mouse-up.
-pub(crate) fn local_range_field(input:&Entity<InputState>,id:&'static str,single_cell:bool,cx:&Context<SlideEditor>)->TextField {
+pub(crate) fn local_range_field(input:&Entity<InputState>,id:&'static str,single_cell:bool,cx:&Context<BaseEditor>)->TextField {
  let target=input.clone();
  chrome::text_field(input).full_width().trailing_icon(id,"table_chart",crate::shell::i18n::text("xlsx.range-field.pick"),cx,move |e,w,cx|e.start_sheet_range_pick_with_options(target.clone(),single_cell,false,false,w,cx))
 }
 
 #[ibis_office_macros::editor_ext(RangeField)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn generic_range_pick_panel(&self,cx:&Context<Self>)->Option<chrome::SidebarPanel> {
         let pick=self.sheet_state()?.range_pick.as_ref()?;
         let body=gpui_kit::component::v_flex().p_3().gap_2().p_0().child(chrome::text_field(&pick.input).full_width()).child(div().text_color(chrome::text_secondary()).child(crate::shell::i18n::text("xlsx.range-field.pick")));
@@ -508,7 +508,7 @@ impl SlideEditor {
 
 /// Register before bubbling even when a modeless dialog occludes the editor's own hitbox.
 /// A root Div's capture handler is hover-filtered, so it cannot guard an occluding overlay.
-pub(crate) fn event_surface(cx: &Context<SlideEditor>) -> impl IntoElement {
+pub(crate) fn event_surface(cx: &Context<BaseEditor>) -> impl IntoElement {
     let editor = cx.weak_entity();
     canvas(
         |_, _, _| (),
@@ -558,7 +558,7 @@ pub(crate) fn event_surface(cx: &Context<SlideEditor>) -> impl IntoElement {
 /// The shared action renderer marks Cancel without allowing a custom button wrapper.
 pub(crate) fn cancel_action(
     action: chrome::ActionDefinition,
-    editor: &SlideEditor,
+    editor: &BaseEditor,
 ) -> chrome::ActionDefinition {
     let cancel = editor
         .sheet_state()

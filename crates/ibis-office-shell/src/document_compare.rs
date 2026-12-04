@@ -4,7 +4,7 @@
 
 use gpui_kit::*;
 
-use crate::{editor::SlideEditor, i18n::text};
+use crate::{editor::BaseEditor, i18n::text};
 use ibis_formats::lawtext::{LawDoc, open_comparison_document, parse_law_input};
 
 fn law_file(path: &std::path::Path) -> bool {
@@ -39,7 +39,7 @@ fn label(name: &str, law: &LawDoc) -> String {
         .join(" · ")
 }
 
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn has_law_source(&self) -> bool {
         if self.kind() != ibis_formats::Kind::Document || self.loading {
             return false;

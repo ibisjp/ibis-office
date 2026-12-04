@@ -1,0 +1,2716 @@
+# ibisOffice UI text (Simplified Chinese): pptx 担当。键<TAB>文字（shell/i18n.rs）。
+pptx.text.wrap	形状中文字自动换行
+pptx.text.autofit-none	不自动调整
+pptx.text.autofit-shrink	溢出时缩小文字
+pptx.text.autofit-resize-shape	调整形状以适应文字
+pptx.text.columns	分栏
+pptx.text.columns.1	1 栏
+pptx.text.columns.2	2 栏
+pptx.text.columns.3	3 栏
+pptx.text.columns.4	4 栏
+pptx.text.columns.spacing	间距
+pptx.text.columns.spacing.0	0 厘米
+pptx.text.columns.spacing.0-5cm	0.5 厘米
+pptx.text.columns.spacing.1cm	1 厘米
+pptx.text.columns.spacing.2cm	2 厘米
+pptx.text.indent	缩进
+pptx.text.indent.first-line	首行缩进
+pptx.text.indent.hanging	悬挂缩进
+pptx.text.indent.none	无缩进
+pptx.text.tabs	制表位
+pptx.text.tabs.default	默认制表位（2 厘米）
+pptx.text.tabs.clear	清除所有制表位
+pptx.text.insets-none	无内部边距
+pptx.text.insets-default	默认内部边距
+pptx.text.insets-custom	内部边距和文字缩放…
+pptx.paragraph-copy	复制段落格式
+pptx.paragraph-paste	粘贴段落格式
+pptx.format-copy	复制文字格式
+pptx.format-paste	粘贴文字格式
+pptx.crop.custom	裁剪设置…
+image.file	从计算机上传
+pptx.line	线条
+pptx.arrow	箭头
+pptx.double-arrow	双箭头
+pptx.connector.bent	肘形连接符
+pptx.connector.bent-arrow	肘形箭头连接符
+pptx.connector.bent-double-arrow	肘形双箭头连接符
+pptx.connector.curved	曲线连接符
+pptx.connector.curved-arrow	曲线箭头连接符
+pptx.connector.curved-double-arrow	曲线双箭头连接符
+pptx.line.freehand	自由曲线：涂鸦
+pptx.lines-and-connectors	线条和连接符
+pptx.section.apply	应用
+pptx.section.cancel	取消
+pptx.slide-size.apply	应用
+pptx.slide-size.cancel	取消
+pptx.insets.apply	应用
+pptx.insets.cancel	取消
+pptx.frame.apply	应用
+pptx.frame.cancel	取消
+pptx.crop.apply	应用
+pptx.crop.cancel	取消
+pptx.gradient.apply	应用
+pptx.gradient.cancel	取消
+pptx.gradient.add	添加渐变光圈
+pptx.gradient.remove-first	删除第一个光圈
+pptx.gradient.remove-last	删除最后一个光圈
+pptx.glow.apply	应用
+pptx.glow.cancel	取消
+pptx.shadow.apply	应用
+pptx.shadow.cancel	取消
+pptx.timing.auto	自动
+pptx.timing.click	单击时
+pptx.timing.apply	应用
+pptx.timing.cancel	取消
+pptx.text-outline.none	无轮廓
+pptx.text-outline.black	黑色
+pptx.text-outline.white	白色
+pptx.text-outline.red	红色
+pptx.text-outline.blue	蓝色
+pptx.text-outline.yellow	黄色
+pptx.text-outline.green	绿色
+pptx.text-outline.weight	粗细
+pptx.text-outline.0-5pt	0.5 磅
+pptx.text-outline.1pt	1 磅
+pptx.text-outline.1-5pt	1.5 磅
+pptx.text-outline.2-25pt	2.25 磅
+pptx.text-outline.3pt	3 磅
+pptx.text-outline.4-5pt	4.5 磅
+pptx.text-outline.6pt	6 磅
+pptx.frame.settings	大小和位置…
+pptx.paragraph.settings	行距和段落间距选项…
+pptx.paragraph.default	默认
+pptx.paragraph.multiple	多倍行距
+pptx.paragraph.points	固定值
+pptx.paragraph.apply	应用
+pptx.paragraph.cancel	取消
+pptx.find-case	区分大小写
+pptx.find-word	全字匹配
+pptx.find-next	查找下一个
+pptx.find-previous	查找上一个
+pptx.replace-one	替换
+pptx.replace-all	全部替换
+pptx.center.h	水平居中
+pptx.center.v	垂直居中
+pptx.distribute.h	横向分布
+pptx.distribute.v	纵向分布
+text.superscript	上标
+text.subscript	下标
+text.spacing-very-tight	字符间距：很紧
+text.spacing-tight	字符间距：紧
+text.spacing-normal	字符间距：常规
+text.spacing-loose	字符间距：稀疏
+text.spacing-very-loose	字符间距：很松
+pptx.text.character-spacing	字符间距
+pptx.spacing.very-tight	很紧（-3 磅）
+pptx.spacing.tight	紧（-1.5 磅）
+pptx.spacing.normal	常规（0 磅）
+pptx.spacing.loose	稀疏（+3 磅）
+pptx.spacing.very-loose	很松（+6 磅）
+text.caps	全部大写
+text.small-caps	小型大写字母
+pptx.text.case	更改大小写
+pptx.case.sentence	句首字母大写
+pptx.case.lower	全部小写
+pptx.case.upper	全部大写
+pptx.case.title	每个单词首字母大写
+pptx.case.toggle	切换大小写
+pptx.fill.custom	线性渐变选项…
+pptx.background.custom	背景线性渐变选项…
+pptx.fill.custom-path	路径渐变选项…
+pptx.background.custom-path	背景路径渐变选项…
+pptx.fill.custom-pattern	图案选项…
+pptx.background.custom-pattern	背景图案选项…
+pptx.fill.picture	图片…
+pptx.background.picture	背景图片…
+pptx.glow.custom	发光选项…
+pptx.shadow.custom	阴影选项…
+pptx.picture.convert-to-shape	转换为形状
+pptx.picture.color	图片颜色
+pptx.picture.color.none	无颜色效果
+pptx.picture.color.grayscale	灰度
+pptx.picture.color.sepia	棕褐色
+pptx.picture.color.blue	蓝色（单色）
+pptx.picture.color.green	绿色（单色）
+pptx.picture.color.red	红色（单色）
+pptx.picture.color.transparent-white	设置透明色（白色）
+pptx.picture.color.transparent-black	设置透明色（黑色）
+pptx.picture.color.transparent-clear	重置透明色
+pptx.picture.remove-background	删除背景（透明色）
+pptx.picture.reset-colors	重置图片颜色效果
+pptx.picture.correction	图片更正（亮度和对比度）
+pptx.picture.lum.normal	正常（亮度 0%，对比度 0%）
+pptx.picture.lum.bright-p40	亮度：+40%
+pptx.picture.lum.bright-p20	亮度：+20%
+pptx.picture.lum.bright-m20	亮度：-20%
+pptx.picture.lum.bright-m40	亮度：-40%
+pptx.picture.lum.contrast-p40	对比度：+40%
+pptx.picture.lum.contrast-p20	对比度：+20%
+pptx.picture.lum.contrast-m20	对比度：-20%
+pptx.picture.lum.contrast-m40	对比度：-40%
+pptx.picture.lum.bright-contrast-high	亮度：+20%，对比度：+20%
+pptx.picture.lum.bright-contrast-low	亮度：-20%，对比度：-20%
+pptx.picture.artistic-effect	艺术效果
+pptx.picture.artistic.none	无
+pptx.picture.artistic.marker	记号笔
+pptx.picture.artistic.chalk-sketch	粉笔素描
+pptx.picture.artistic.crisscross-etching	交叉线条蚀刻
+pptx.picture.artistic.pencil-grayscale	铅笔灰度
+pptx.picture.artistic.pencil-sketch	铅笔素描
+pptx.picture.artistic.line-drawing	线条图
+pptx.picture.artistic.watercolor-sponge	水彩海绵
+pptx.picture.artistic.paint-brush	画笔
+pptx.picture.artistic.paint-strokes	绘画笔触
+pptx.picture.artistic.blur	虚化
+pptx.picture.artistic.glow-diffused	发光扩散
+pptx.picture.artistic.glow-edges	发光边缘
+pptx.picture.artistic.glass	玻璃
+pptx.picture.artistic.pastels-smooth	平滑粉彩
+pptx.picture.artistic.plastic-wrap	塑封
+pptx.picture.artistic.mosaic-bubbles	马赛克气泡
+pptx.picture.artistic.texturizer	纹理化
+pptx.picture.artistic.film-grain	胶片颗粒
+pptx.picture.artistic.cutout	剪贴画
+pptx.picture.artistic.photocopy	影印
+pptx.picture.artistic.cement	水泥
+pptx.picture.artistic.light-screen	光芒
+pptx.reset-slide	重置幻灯片
+pptx.reset-placement	重置占位符位置
+pptx.section.add	新增节…
+pptx.section.rename	重命名…
+pptx.section.fold	折叠/展开
+pptx.section.move-up	上移节
+pptx.section.move-down	下移节
+pptx.section.remove	删除节
+pptx.slide-size.standard	标准（4:3）
+pptx.slide-size.wide	宽屏（16:9）
+pptx.slide-size.custom	自定义幻灯片大小…
+background.reset	重置为主题
+table.merge	合并单元格（按 Shift+单击选择的单元格）
+table.split	拆分单元格
+transition.none	无
+transition.on-click	单击鼠标时
+transition.timing	计时选项…
+transition.all	应用到所有幻灯片
+pptx.section-actions	节输入
+pptx.slide-size-actions	幻灯片大小输入
+pptx.insets-actions	内部边距输入
+pptx.frame-actions	大小和位置输入
+pptx.crop-actions	裁剪输入
+pptx.glow-actions	发光输入
+pptx.shadow-actions	阴影输入
+pptx.timing-actions	计时输入
+pptx.text-outline	文本轮廓
+pptx.paragraph-actions	段落间距输入
+pptx.paragraph.font-align	字体对齐方式
+pptx.find-menu	查找和替换操作
+pptx.format-copy-menu	复制/粘贴格式
+pptx.text-body	文本框
+pptx.text.shadow	文本阴影
+pptx.shadow	外部阴影
+pptx.glow	发光
+pptx.reflection	映像
+pptx.soft-edge	柔化边缘
+pptx.bevel	棱台
+pptx.3d-rotation	三维旋转
+pptx.3d-depth	三维深度
+pptx.sections	节
+pptx.slide-size	幻灯片大小（保持形状大小）
+pptx.new-slide-layout	使用版式新建幻灯片
+pptx.fill-gradients	渐变
+pptx.fill-patterns	图案
+pptx.stroke-caps	线端类型
+pptx.stroke-compound	复合类型
+pptx.new-slide.blank	新建幻灯片
+pptx.motion	动作
+pptx.normal-view	普通视图
+pptx.grid-view	网格视图
+pptx.reading-view	阅读视图
+pptx.reading.slide-count	第 {current} 张，共 {total} 张
+pptx.notes	显示演讲者备注
+pptx.new-slide	新建幻灯片
+pptx.duplicate-slide	复制幻灯片
+pptx.delete-slide	删除幻灯片
+pptx.skip-slide	隐藏幻灯片
+pptx.transition	更改切换效果
+pptx.background	更改背景
+pptx.theme	更改主题
+pptx.edit-theme	编辑主题
+pptx.rotate.right	向右旋转 90°
+pptx.rotate.left	向左旋转 90°
+pptx.rotate.flip-h	水平翻转
+pptx.rotate.flip-v	垂直翻转
+pptx.group	组合
+pptx.ungroup	取消组合
+pptx.layout	应用版式
+pptx.order	排列顺序
+pptx.align	对齐
+pptx.distribute	分布
+pptx.center	页面居中
+pptx.rotate	旋转
+pptx.chrome.no-name	（无名称）
+pptx.common.circle	圆形
+pptx.chrome.square	方形
+pptx.chrome.pattern-fill	图案填充
+pptx.chrome.gradient-fill	渐变填充
+pptx.chrome.baseline	基线
+pptx.chrome.black-white-25-percent	黑白 · 25%
+pptx.chrome.black-white-50-percent	黑白 · 50%
+pptx.chrome.black-white-75-percent	黑白 · 75%
+pptx.chrome.black-white-horizontal-lines	黑白 · 水平线
+pptx.chrome.black-white-vertical-lines	黑白 · 垂直线
+pptx.chrome.black-white-diagonal-grid	黑白 · 对角网格
+pptx.chrome.rows-columns	行和列
+pptx.chrome.none-timing-only	无（仅计时）
+pptx.chrome.line-weight	线条粗细
+pptx.chrome.border-weight	边框粗细
+pptx.chrome.border-style	边框样式
+pptx.chrome.solid	实线
+pptx.chrome.dotted-round	圆点
+pptx.chrome.long-dash	长划线
+pptx.chrome.long-dash-dot	长划线-点
+pptx.chrome.dashed-fine	虚线（细）
+pptx.chrome.dotted-square	方点
+pptx.chrome.dash-dot-fine	划线-点（细）
+pptx.chrome.dash-dot-dot-fine	划线-点-点（细）
+pptx.chrome.no-border	无边框
+pptx.chrome.theme-fonts	主题字体
+pptx.chrome.highlight-color	突出显示颜色
+pptx.common.fill	填充
+pptx.chrome.format-options-sidebar	格式选项（侧边栏）
+pptx.chrome.animations	动画
+pptx.chrome.animations-motion	动画（动作）
+pptx.chrome.crop-picture	裁剪图片
+pptx.chrome.reset-crop	重置裁剪
+pptx.chrome.replace-picture	更改图片
+pptx.chrome.begin-arrow	起始箭头
+pptx.chrome.end-arrow	结束箭头
+pptx.chrome.dashed	· 虚线
+pptx.chrome.fill-line	填充与线条
+pptx.chrome.slide-size	幻灯片大小
+pptx.crop-panel.enter-finite-numbers-left-right	请输入有限数值；左右合计与上下合计均须小于 100%。
+pptx.crop-panel.keeps-picture-frame-negative	保留图片框。负值会增加边距。
+pptx.crop-panel.left-percent	左
+pptx.crop-panel.top-percent	上
+pptx.crop-panel.right-percent	右
+pptx.crop-panel.bottom-percent	下
+pptx.crop-panel.crop-picture	裁剪图片
+pptx.crop-panel.unit	单位
+pptx.crop-panel.size	大小：{width} x {height}
+pptx.editing.click-drag-place-text-box	单击或拖动以放置文本框（按 Esc 取消）
+pptx.editing.drag-place-shape-shift-square	拖动以放置形状（按住 Shift 绘制正方形/圆形，按 Esc 取消）
+pptx.misc.drag-draw-line-shift-45	拖动以绘制线条（按住 Shift 以 45° 为单位，按 Esc 取消）
+pptx.editing.group	组合
+pptx.find.match-case	✓ 区分大小写
+pptx.find.whole-words	✓ 全字匹配
+pptx.frame-panel.height-width-must-0-1584	高度和宽度须为 0-1584 厘米，位置须为 -1584 至 1584 厘米，旋转为以度为单位的角度。
+pptx.frame-panel.height-cm	高度
+pptx.frame-panel.width-cm	宽度
+pptx.frame-panel.scale-height-percent	高度缩放
+pptx.frame-panel.scale-width-percent	宽度缩放
+pptx.frame-panel.rotation-degrees	旋转
+pptx.frame-panel.horizontal-position-cm-top-left	水平位置
+pptx.frame-panel.vertical-position-cm-top-left	垂直位置
+pptx.frame-panel.size-position	大小和位置
+pptx.glow-panel.target-shape-has-changed-reopen	目标形状已更改。请重新打开设置。
+pptx.glow-panel.enter-radius-0-169093-20055118	请输入 0-169093.20055118 磅的半径、6 位 RGB 颜色以及 0-100% 的强度。
+pptx.glow-panel.glow-cannot-saved-selected-shape	无法为所选形状保存此发光。
+pptx.glow-panel.radius-pt	半径
+pptx.gradient-panel.color-rgb-rrggbb	颜色
+pptx.gradient-panel.intensity-percent	不透明度
+pptx.gradient-panel.horizontal-lines	水平线
+pptx.gradient-panel.vertical-lines	垂直线
+pptx.gradient-panel.light-horizontal-lines	浅色水平线
+pptx.gradient-panel.light-vertical-lines	浅色垂直线
+pptx.gradient-panel.dark-horizontal-lines	深色水平线
+pptx.gradient-panel.dark-vertical-lines	深色垂直线
+pptx.gradient-panel.narrow-horizontal-lines	窄水平线
+pptx.gradient-panel.narrow-vertical-lines	窄垂直线
+pptx.gradient-panel.dashed-horizontal-lines	虚线水平线
+pptx.gradient-panel.dashed-vertical-lines	虚线垂直线
+pptx.gradient-panel.cross	十字
+pptx.gradient-panel.large-grid	大网格
+pptx.gradient-panel.small-grid	小网格
+pptx.gradient-panel.dotted-grid	点式网格
+pptx.gradient-panel.downward-diagonal	下对角线
+pptx.gradient-panel.upward-diagonal	上对角线
+pptx.gradient-panel.light-downward-diagonal	浅色下对角线
+pptx.gradient-panel.light-upward-diagonal	浅色上对角线
+pptx.gradient-panel.dark-downward-diagonal	深色下对角线
+pptx.gradient-panel.dark-upward-diagonal	深色上对角线
+pptx.gradient-panel.wide-downward-diagonal	宽下对角线
+pptx.gradient-panel.wide-upward-diagonal	宽上对角线
+pptx.gradient-panel.dashed-downward-diagonal	虚线下对角线
+pptx.gradient-panel.dashed-upward-diagonal	虚线上对角线
+pptx.gradient-panel.diagonal-cross	对角十字
+pptx.gradient-panel.small-checker-board	小棋盘
+pptx.gradient-panel.large-checker-board	大棋盘
+pptx.gradient-panel.small-confetti	小纸屑
+pptx.gradient-panel.large-confetti	大纸屑
+pptx.gradient-panel.horizontal-brick	水平砖形
+pptx.gradient-panel.diagonal-brick	对角砖形
+pptx.gradient-panel.solid-diamond	实心菱形
+pptx.gradient-panel.outlined-diamond	轮廓菱形
+pptx.gradient-panel.dotted-diamond	点式菱形
+pptx.gradient-panel.plaid	格子呢
+pptx.gradient-panel.sphere	球体
+pptx.gradient-panel.weave	编织物
+pptx.gradient-panel.divot	草皮
+pptx.gradient-panel.shingle	瓦形
+pptx.gradient-panel.trellis	格架
+pptx.gradient-panel.zig-zag	之字形
+pptx.gradient-panel.target-has-changed-reopen-settings	目标已更改。请重新打开设置。
+pptx.gradient-panel.enter-6-digit-rgb-color	请输入 6 位 RGB 颜色以及 0-100% 的不透明度。
+pptx.gradient-panel.enter-position-intensity-0-100	请输入 0-100% 的位置和强度、6 位 RGB 颜色，以及 -2147483.648 至 2147483.647% 的焦点。
+pptx.gradient-panel.enter-angle-0-more-less	请输入大于或等于 0 且小于 360 度的角度、0-100% 的位置和不透明度，以及 6 位 RGB 颜色。
+pptx.gradient-panel.fill-cannot-saved-selected-target	无法为所选目标保存此填充。
+pptx.gradient-panel.path-gradient	路径渐变
+pptx.gradient-panel.linear-gradient	线性渐变
+pptx.gradient-panel.not-supported	不支持
+pptx.gradient-panel.focus-left-percent	焦点左
+pptx.gradient-panel.focus-top-percent	焦点上
+pptx.gradient-panel.focus-right-percent	焦点右
+pptx.gradient-panel.focus-bottom-percent	焦点下
+pptx.gradient-panel.angle-degrees	角度
+pptx.gradient-panel.foreground	前景
+pptx.gradient-panel.position-percent	位置
+pptx.gradient-panel.select-type	类型
+pptx.insets-panel.enter-finite-number-0-more	请为边距输入大于或等于 0 的有限数值。
+pptx.paragraph-panel.target-text-has-changed-confirm	目标文字已更改。请确认输入内容并重新打开面板。
+pptx.insets-panel.enter-text-scale-1-100	请输入 1-100% 的文字缩放比例，或留空以保持当前值。
+pptx.insets-panel.text-scale-cannot-changed-target	无法更改此目标的文字缩放比例。设置未应用。
+pptx.insets-panel.left-cm	左
+pptx.insets-panel.top-cm	上
+pptx.insets-panel.right-cm	右
+pptx.insets-panel.bottom-cm	下
+pptx.insets-panel.text-zoom-percent-blank-keep	文字缩放比例
+pptx.insets-panel.internal-margins-text-zoom	内部边距和文字缩放
+pptx.insets-panel.columns	分栏
+pptx.insets-panel.column-spacing-cm	栏间距
+pptx.insets-panel.enter-columns-1-16	请输入 1 至 16 的栏数，以及大于或等于 0 的间距。
+pptx.mod.fit-slide-window	使幻灯片适应窗口
+pptx.notes.click-add-notes	单击此处添加备注
+pptx.misc.enter-line-spacing-multiple	请输入大于 0 的行距倍数（最大 10）或以磅为单位的行距，以及 0-4000 磅的段前/段后间距。
+pptx.paragraph-panel.default-line-spacing	默认行距
+pptx.paragraph-panel.exactly-pt	固定值
+pptx.paragraph-panel.alignment-mixed-font-sizes-keep	混合字号对齐
+pptx.paragraph-panel.line-spacing-value	行距值
+pptx.paragraph-panel.before-pt	段前
+pptx.paragraph-panel.after-pt	段后
+pptx.paragraph-panel.start-at	起始编号
+pptx.paragraph-panel.invalid-start-at	起始编号必须是 1 至 32767 之间的整数
+pptx.misc.line-paragraph-spacing	行距和段落间距
+pptx.section-panel.new-section	新节
+pptx.section-panel.slide-structure-has-changed	幻灯片结构已更改。请确认输入内容并重新打开面板。
+pptx.section-panel.enter-name	请输入名称
+pptx.section-panel.default-section	默认节
+pptx.section-panel.cannot-apply-because-original	无法应用，因为保存时无法保留原文件
+pptx.shadow-panel.enter-blur-distance-0-169093	请输入 0-169093.20055118 磅的模糊和距离、大于或等于 0 且小于 360 度的角度、6 位 RGB 颜色以及 0-100% 的强度。
+pptx.shadow-panel.outer-shadow-cannot-saved-selected	无法为所选形状保存此外部阴影。
+pptx.shadow-panel.blur-pt	模糊
+pptx.shadow-panel.distance-pt	距离
+pptx.size-panel.width-cm	宽度（厘米）
+pptx.size-panel.height-cm	高度（厘米）
+pptx.size-panel.enter-width-height-between-2	请输入 2.54 至 142.24 厘米之间的宽度和高度。
+pptx.size-panel.keeps-position-size-shapes	保持形状的位置和大小
+pptx.size-panel.custom-slide-size	自定义幻灯片大小
+pptx.slideshow.end-slide-show-click-exit	幻灯片放映结束。单击退出。
+pptx.links.next-slide	下一张幻灯片
+pptx.slideshow.last-slide	（最后一张幻灯片）
+pptx.slideshow.no-notes	（无备注）
+pptx.timing-panel.enter-finite-numbers-duration-0	请输入有限数值：持续时间 0-4294967.295 秒，自动换片 0-2147483.647 秒。
+pptx.timing-panel.target-slide-transition-settings	目标幻灯片或切换设置已更改。请重新打开面板。
+pptx.timing-panel.timing-deleted-slide	已删除幻灯片的计时
+pptx.timing-panel.transition-duration-s	切换持续时间
+pptx.timing-panel.mouse-click	✓ 单击鼠标时
+pptx.timing-panel.mouse-click-2	单击鼠标时
+pptx.timing-panel.after	✓ 设置自动换片时间
+pptx.timing-panel.after-2	设置自动换片时间
+pptx.timing-panel.advance-after-s	换片时间
+pptx.chrome.strikethrough	删除线
+pptx.goto.section	节
+pptx.chrome.add-stop	添加渐变光圈
+pptx.chrome.find-whole-words-only	全字匹配
+pptx.chrome.standard-4-3	标准（4:3）
+pptx.chrome.widescreen-16-9	宽屏（16:9）
+pptx.chrome.gradient	渐变
+pptx.chrome.pattern	图案
+pptx.chrome.picture	图片
+pptx.chrome.order	排列顺序
+pptx.chrome.no-color	无颜色
+pptx.chrome.border-style-2	边框样式
+pptx.chrome.border-color	边框颜色
+pptx.chart-actions	图表数据输入
+pptx.chart.apply	应用
+pptx.chart.cancel	取消
+pptx.chart.data	编辑数据…
+pptx.chart.data-quick	编辑数据（快速）…
+pptx.insert-chart.column	簇状柱形图
+pptx.insert-chart.stacked-column	堆积柱形图
+pptx.insert-chart.percent-stacked-column	百分比堆积柱形图
+pptx.insert-chart.3d-clustered-column	三维簇状柱形图
+pptx.insert-chart.3d-stacked-column	三维堆积柱形图
+pptx.insert-chart.3d-percent-stacked-column	三维百分比堆积柱形图
+pptx.insert-chart.3d-column	三维柱形图
+pptx.insert-chart.bar	簇状条形图
+pptx.insert-chart.stacked-bar	堆积条形图
+pptx.insert-chart.percent-stacked-bar	百分比堆积条形图
+pptx.insert-chart.3d-clustered-bar	三维簇状条形图
+pptx.insert-chart.3d-stacked-bar	三维堆积条形图
+pptx.insert-chart.3d-percent-stacked-bar	三维百分比堆积条形图
+pptx.insert-chart.line	折线图
+pptx.insert-chart.stacked-line	堆积折线图
+pptx.insert-chart.percent-stacked-line	百分比堆积折线图
+pptx.insert-chart.3d-line	三维折线图
+pptx.insert-chart.area	面积图
+pptx.insert-chart.stacked-area	堆积面积图
+pptx.insert-chart.percent-stacked-area	百分比堆积面积图
+pptx.insert-chart.3d-area	三维面积图
+pptx.insert-chart.3d-stacked-area	三维堆积面积图
+pptx.insert-chart.3d-percent-stacked-area	三维百分比堆积面积图
+pptx.insert-chart.pie	饼图
+pptx.insert-chart.3d-pie	三维饼图
+pptx.insert-chart.doughnut	圆环图
+pptx.insert-chart.scatter	散点图
+pptx.insert-chart.scatter-smooth	带平滑线的散点图
+pptx.insert-chart.scatter-lines	带直线的散点图
+pptx.insert-chart.bubble	气泡图
+pptx.insert-chart.combo-column-line	簇状柱形图 - 折线图
+pptx.insert-chart.combo-column-line-secondary	簇状柱形图 - 次坐标轴上的折线图
+pptx.insert-chart.combo-area-column	堆积面积图 - 簇状柱形图
+chart.labels.value	显示值
+chart.labels.none	无
+chart.labels.center	居中
+chart.labels.inside-end	数据标签内
+chart.labels.inside-base	轴内侧
+chart.labels.outside-end	数据标签外
+chart.labels.above	上方
+chart.labels.below	下方
+chart.labels.left	靠左
+chart.labels.right	靠右
+chart.labels.best-fit	最佳匹配
+chart.labels.content-menu	标签选项
+chart.labels.show-value	值
+chart.labels.show-category	类别名称
+chart.labels.show-series-name	系列名称
+chart.labels.show-percent	百分比
+chart.title.none	无
+chart.title.above	图表上方
+chart.legend.none	无
+chart.legend.right	靠右
+chart.legend.top	靠上
+chart.legend.left	靠左
+chart.legend.bottom	靠下
+pptx.chart.title-menu	图表标题
+pptx.chart.legend-menu	图例
+pptx.chart.labels-menu	数据标签
+pptx.chart.axis-settings	坐标轴设置
+pptx.chart.axis-menu	坐标轴
+pptx.chart.val-axis	纵坐标轴（值）
+pptx.chart.cat-axis	横坐标轴（类别）
+pptx.chart.axis.min	最小值
+pptx.chart.axis.min-auto	自动
+pptx.chart.axis.min-0	固定为 0
+pptx.chart.axis.max	最大值
+pptx.chart.axis.max-auto	自动
+pptx.chart.axis.max-100	100
+pptx.chart.axis.max-1000	1,000
+pptx.chart.axis.major	主要单位
+pptx.chart.axis.major-auto	自动
+pptx.chart.axis.major-10	10
+pptx.chart.axis.major-20	20
+pptx.chart.axis.major-50	50
+pptx.chart.axis.major-100	100
+pptx.chart.axis.display-units	显示单位
+pptx.chart.axis.disp-none	无
+pptx.chart.axis.disp-hundreds	百
+pptx.chart.axis.disp-thousands	千
+pptx.chart.axis.disp-millions	百万
+pptx.chart.axis.disp-billions	十亿
+pptx.chart.axis.log-scale	对数刻度
+pptx.chart.axis.reversed	逆序刻度值
+pptx.chart.trendline-menu	趋势线
+pptx.chart.trendline.none	无
+pptx.chart.trendline.linear	线性
+pptx.chart.trendline.exp	指数
+pptx.chart.trendline.log	对数
+pptx.chart.trendline.poly	多项式
+pptx.chart.trendline.power	乘幂
+pptx.chart.trendline.moving-avg	移动平均
+pptx.chart.trendline.disp-eq	在图表上显示公式
+pptx.chart.trendline.disp-rsqr	在图表上显示 R 平方值
+pptx.chart.error-bars-menu	误差线
+pptx.chart.error-bars.none	无
+pptx.chart.error-bars.std-err	标准误差
+pptx.chart.error-bars.fixed	固定值
+pptx.chart.error-bars.percent	百分比
+pptx.chart.error-bars.std-dev	标准偏差
+pptx.chart.error-bars.both	正负偏差
+pptx.chart.error-bars.plus	正偏差
+pptx.chart.error-bars.minus	负偏差
+pptx.chart.error-bars.end-cap	显示末端线帽
+pptx.chart.series-format-menu	系列格式
+pptx.chart.plot-area-menu	绘图区格式
+pptx.chart.series.fill	系列填充
+pptx.chart.series.outline	系列轮廓
+pptx.chart.series.marker	标记
+pptx.chart.marker.none	无
+pptx.chart.marker.circle	圆形
+pptx.chart.marker.square	方形
+pptx.chart.marker.diamond	菱形
+pptx.chart.marker.triangle	三角形
+pptx.chart.stroke.0-75	0.75 磅
+pptx.chart.stroke.1-5	1.5 磅
+pptx.chart.stroke.2-25	2.25 磅
+pptx.chart.stroke.3-0	3 磅
+pptx.chart.stroke.4-5	4.5 磅
+pptx.chart.stroke.6-0	6 磅
+pptx.chart.plot-area.fill	绘图区填充
+pptx.chart.no-series	无系列
+pptx.chart.style-menu	图表样式
+pptx.chart.style.none	无样式
+pptx.chart.style.1	样式 1
+pptx.chart.style.2	样式 2
+pptx.chart.style.3	样式 3
+pptx.chart.style.4	样式 4
+pptx.chart.style.5	样式 5
+pptx.chart.style.6	样式 6
+pptx.chart.style.7	样式 7
+pptx.chart.style.8	样式 8
+pptx.chart.palette-menu	更改颜色
+pptx.chart.palette.1	彩色 1
+pptx.chart.palette.2	彩色 2
+pptx.chart.palette.3	彩色 3
+pptx.chart.palette.4	彩色 4
+pptx.chart.palette.5	单色 1
+pptx.chart.palette.6	单色 2
+pptx.chart.palette.7	单色 3
+pptx.chart.palette.8	单色 4
+pptx.chart.palette.9	单色 5
+pptx.chart.palette.10	单色 6
+pptx.chart.first-angle-menu	第一扇区起始角度
+pptx.chart.first-angle.0	0°
+pptx.chart.first-angle.45	45°
+pptx.chart.first-angle.90	90°
+pptx.chart.first-angle.180	180°
+pptx.chart.first-angle.270	270°
+pptx.chart.hole-size-menu	圆环图内径大小
+pptx.chart.hole-size.25	25%
+pptx.chart.hole-size.50	50%
+pptx.chart.hole-size.75	75%
+pptx.chart.bubble-scale-menu	气泡大小
+pptx.chart.bubble-scale.50	50%
+pptx.chart.bubble-scale.100	100%
+pptx.chart.bubble-scale.150	150%
+pptx.chart.bubble-scale.200	200%
+pptx.chart.bubble-scale.250	250%
+pptx.chart.scatter-smooth-menu	平滑线
+pptx.chart.scatter-smooth.straight	直线
+pptx.chart.scatter-smooth.smooth	平滑线
+pptx.chrome.change-colors	更改颜色
+pptx.chrome.change-chart-colors	更改图表颜色
+pptx.chrome.series-format	系列格式
+pptx.chrome.format-data-series	设置数据系列格式
+pptx.chrome.plot-area	绘图区
+pptx.chrome.format-plot-area	设置绘图区格式
+pptx.chrome.all-series	所有系列
+pptx.chrome.trendline	趋势线
+pptx.chrome.error-bars	误差线
+pptx.chrome.axis	坐标轴
+pptx.chrome.format-axis	设置坐标轴格式
+pptx.chart-panel.values-must-numeric-blank-auto	值必须为数字（留空为自动）
+pptx.misc.enter-number-value-leave-blank	请输入数字作为值（留空表示无值）
+pptx.pivot.category	类别
+pptx.chart-panel.series-names-categories-values	系列名称、类别和值（留空表示无值）
+pptx.chart-data.chart-data	图表数据
+pptx.chrome.edit-data	编辑数据
+pptx.chrome.edit-chart-data	编辑图表数据
+pptx.chrome.data-labels	数据标签
+pptx.misc.click-add-title	单击此处添加标题
+pptx.misc.click-add-subtitle	单击此处添加副标题
+pptx.misc.click-add-text	单击此处添加文本
+shape.rect	矩形
+shape.roundRect	圆角矩形
+shape.ellipse	椭圆
+shape.triangle	等腰三角形
+shape.rtTriangle	直角三角形
+shape.diamond	菱形
+shape.pentagon	五边形
+shape.hexagon	六边形
+shape.rightArrow	箭头：右
+shape.leftArrow	箭头：左
+shape.upArrow	箭头：上
+shape.downArrow	箭头：下
+shape.star5	星形：五角
+shape.wedgeRectCallout	对话气泡：矩形
+shape.cloud	云形
+shape.heart	心形
+color.black	黑色
+color.dark-gray	深灰色
+color.gray	灰色
+color.light-gray	浅灰色
+color.white	白色
+color.dark-red	深红色
+color.red	红色
+color.orange	橙色
+color.yellow	黄色
+color.light-green	浅绿色
+color.green	绿色
+color.light-blue	浅蓝色
+color.blue	蓝色
+color.dark-blue	深蓝色
+color.purple	紫色
+color.accent1	着色 1（蓝色）
+pptx.text.top	顶端对齐
+pptx.text.middle	垂直居中
+pptx.text.bottom	底端对齐
+pptx.text.horizontal	横排
+pptx.text.vertical	竖排
+pptx.text.clockwise	所有文字旋转 90°
+pptx.text.counterclockwise	所有文字旋转 270°
+pptx.text.scale100	文字缩放 100%
+pptx.text.scale80	文字缩放 80%
+pptx.text.scale50	文字缩放 50%
+pptx.crop.left	从左侧裁剪 10%
+pptx.crop.right	从右侧裁剪 10%
+pptx.crop.top	从顶部裁剪 10%
+pptx.crop.bottom	从底部裁剪 10%
+pptx.crop.center	从四边裁剪 10%
+pptx.crop.aspect	纵横比
+pptx.crop.aspect.1-1	1:1（正方形）
+pptx.crop.aspect.portrait	纵向
+pptx.crop.aspect.2-3	2:3
+pptx.crop.aspect.3-4	3:4
+pptx.crop.aspect.3-5	3:5
+pptx.crop.aspect.4-5	4:5
+pptx.crop.aspect.9-16	9:16
+pptx.crop.aspect.landscape	横向
+pptx.crop.aspect.3-2	3:2
+pptx.crop.aspect.4-3	4:3
+pptx.crop.aspect.5-3	5:3
+pptx.crop.aspect.5-4	5:4
+pptx.crop.aspect.16-9	16:9
+pptx.crop.aspect.16-10	16:10
+pptx.crop.shape	裁剪为形状
+pptx.crop.shape.rect	矩形（直角）
+pptx.crop.shape.round-small	圆角矩形（小：10%）
+pptx.crop.shape.round-medium	圆角矩形（中：20%）
+pptx.crop.shape.round-large	圆角矩形（大：33%）
+pptx.crop.shape.round-full	圆角矩形（最大：50%）
+pptx.gradient.circle	圆形
+pptx.gradient.rect	矩形
+pptx.gradient.shape	形状
+pptx.paragraph.font-auto	自动
+pptx.paragraph.font-top	顶部
+pptx.paragraph.font-center	居中
+pptx.paragraph.font-baseline	基线
+pptx.paragraph.font-bottom	底部
+pptx.shadow.none	无阴影
+pptx.shadow.right	右侧，4 磅
+pptx.shadow.diagonal	右下，4 磅
+pptx.shadow.soft	右下，模糊 4 磅
+pptx.text.shadow.none	无阴影
+pptx.text.shadow.offset-diagonal-bottom-right	偏移：右下
+pptx.text.shadow.offset-bottom	偏移：下
+pptx.text.shadow.offset-right	偏移：右
+pptx.text.shadow.offset-diagonal-bottom-left	偏移：左下
+pptx.glow.none	无发光
+pptx.glow.blue5	蓝色，5 磅
+pptx.glow.blue10	蓝色，10 磅
+pptx.glow.yellow10	黄色，10 磅
+pptx.reflection.none	无映像
+pptx.reflection.tight	紧密映像
+pptx.reflection.half	半映像
+pptx.reflection.full	全映像
+pptx.soft-edge.none	无柔化边缘
+pptx.soft-edge.1pt	1 磅
+pptx.soft-edge.2-5pt	2.5 磅
+pptx.soft-edge.5pt	5 磅
+pptx.soft-edge.10pt	10 磅
+pptx.soft-edge.25pt	25 磅
+pptx.soft-edge.50pt	50 磅
+pptx.bevel.none	无棱台
+pptx.bevel.circle	圆
+pptx.bevel.relaxed-inset	松散嵌入
+pptx.bevel.slope	斜面
+pptx.bevel.cross	十字形
+pptx.bevel.angle	角度
+pptx.bevel.soft-round	柔圆
+pptx.bevel.convex	凸起
+pptx.bevel.cool-slant	冷色斜面
+pptx.bevel.hard-edge	硬边缘
+pptx.bevel.art-deco	艺术装饰
+pptx.3d-rotation.none	无旋转
+pptx.3d-rotation.isometric-right-up	等轴：右上
+pptx.3d-rotation.isometric-left-up	等轴：左上
+pptx.3d-rotation.isometric-top-up	等轴：顶部朝上
+pptx.3d-rotation.off-axis-1-top	离轴 1：顶部
+pptx.3d-rotation.off-axis-1-left	离轴 1：左
+pptx.3d-rotation.off-axis-1-right	离轴 1：右
+pptx.3d-rotation.perspective-front	透视：前
+pptx.3d-rotation.perspective-above	透视：上
+pptx.3d-rotation.perspective-below	透视：下
+pptx.3d-rotation.perspective-left	透视：左
+pptx.3d-rotation.perspective-right	透视：右
+pptx.3d-rotation.oblique-top-left	倾斜：左上
+pptx.3d-rotation.oblique-top-right	倾斜：右上
+pptx.3d-depth.none	无深度
+pptx.3d-depth.10pt	10 磅
+pptx.3d-depth.20pt	20 磅
+pptx.3d-depth.36pt	36 磅
+pptx.3d-depth.72pt	72 磅
+table.new.2x2	2 行 × 2 列
+table.new.3x3	3 行 × 3 列
+table.new.3x4	3 行 × 4 列
+table.new.4x4	4 行 × 4 列
+table.new.5x5	5 行 × 5 列
+table.new.6x4	6 行 × 4 列
+table.insert-above	在上方插入行
+table.insert-below	在下方插入行
+table.insert-left	在左侧插入列
+table.insert-right	在右侧插入列
+table.remove-row	删除行
+table.remove-column	删除列
+table.borders	边框
+table.borders.all	所有框线
+table.borders.none	无框线
+table.borders.outside	外侧框线
+table.borders.inside	内部框线
+table.borders.top	上框线
+table.borders.bottom	下框线
+table.borders.left	左框线
+table.borders.right	右框线
+table.borders.diagonal-down	斜下框线
+table.borders.diagonal-up	斜上框线
+table.borders.weight	粗细
+table.borders.0-5pt	0.5 磅
+table.borders.1pt	1 磅
+table.borders.1-5pt	1.5 磅
+table.borders.2-25pt	2.25 磅
+table.borders.3pt	3 磅
+table.borders.4-5pt	4.5 磅
+table.borders.6pt	6 磅
+table.borders.color	颜色
+table.borders.black	黑色
+table.borders.white	白色
+table.borders.red	红色
+table.borders.blue	蓝色
+table.borders.yellow	黄色
+table.borders.green	绿色
+transition.cut	切出
+transition.fade	淡入/淡出
+transition.push	推入
+transition.wipe	擦除
+transition.split	分割
+transition.cover	覆盖
+transition.pull	揭开
+transition.randomBar	随机线条
+transition.circle	形状
+transition.dissolve	溶解
+transition.zoom	缩放
+transition.vortex	漩涡
+transition.ripple	涟漪
+transition.glitter	闪耀
+transition.wheel	轮辐
+transition.duration.500	持续时间：0.5 秒
+transition.duration.1000	持续时间：1 秒
+transition.duration.2000	持续时间：2 秒
+transition.after.none	不自动换片
+transition.after.0	0 秒后换片
+transition.after.1000	1 秒后换片
+transition.after.5000	5 秒后换片
+transition.after.10000	10 秒后换片
+cap.flat	平面
+cap.round	圆形
+cap.square	方形
+compound.single	单线
+compound.double	双线
+compound.thick-thin	由粗到细
+compound.thin-thick	由细到粗
+compound.triple	三线
+end.none	无
+end.triangle	三角箭头
+end.arrow	开放型箭头
+end.stealth	燕尾箭头
+end.diamond	菱形箭头
+end.oval	圆形箭头
+end.width	宽度
+end.length	长度
+end.width.small	小
+end.width.medium	中
+end.width.large	大
+end.length.small	小
+end.length.medium	中
+end.length.large	大
+order.front	置于顶层
+order.forward	上移一层
+order.backward	下移一层
+order.back	置于底层
+arrange.left	左对齐
+arrange.center	居中对齐
+arrange.right	右对齐
+arrange.top	顶端对齐
+arrange.middle	垂直居中
+arrange.bottom	底端对齐
+fill.gradient.0	蓝色到白色，0°
+fill.gradient.90	蓝色到白色，90°
+fill.gradient.180	蓝色到白色，180°
+fill.gradient.270	蓝色到白色，270°
+fill.path.circle	中心蓝色到白色，圆形
+fill.path.rect	中心蓝色到白色，矩形
+fill.path.shape	中心蓝色到白色，形状
+pptx.chrome.clear-all-formatting	清除所有格式（⌘\）
+pptx.chrome.name-sec-s	{name} · {sec} 秒
+pptx.chrome.count-shapes-selected	已选择 {count} 个形状
+pptx.chrome.pattern-preset	图案（{preset}）
+pptx.chrome.slide-index	幻灯片 {index}
+pptx.grid-view.slide-n	幻灯片 {n}
+pptx.timing-panel.transition-timing-slide-index	幻灯片 {index} 的切换计时
+pptx.copy-slide	复制幻灯片
+pptx.cut-slide	剪切幻灯片
+pptx.paste-slide	粘贴幻灯片
+xlsx.new-note	新建备注
+xlsx.note-edit	编辑备注
+xlsx.note-delete	删除备注
+xlsx.clear-comments	清除批注和备注
+pptx.animation.preview	预览
+pptx.animation.play-all	全部播放
+pptx.animation.entrance	进入
+pptx.animation.emphasis	强调
+pptx.animation.exit	退出
+pptx.animation.in.appear	出现
+pptx.animation.in.fade	淡化
+pptx.animation.in.fly-bottom	飞入（自底部）
+pptx.animation.in.fly-left	飞入（自左侧）
+pptx.animation.in.fly-right	飞入（自右侧）
+pptx.animation.in.fly-top	飞入（自顶部）
+pptx.animation.in.float	浮入
+pptx.animation.in.float-down	下浮
+pptx.animation.in.wipe	擦除
+pptx.animation.in.wipe-bottom	擦除（自底部）
+pptx.animation.in.wipe-left	擦除（自左侧）
+pptx.animation.in.wipe-right	擦除（自右侧）
+pptx.animation.in.wipe-top	擦除（自顶部）
+pptx.animation.in.zoom	缩放
+pptx.animation.in.replay	重放
+pptx.animation.em.spin	陀螺旋
+pptx.animation.em.grow	放大/缩小
+pptx.animation.out.disappear	消失
+pptx.animation.out.fade	淡化
+pptx.animation.out.fly-bottom	飞出（至底部）
+pptx.animation.out.fly-left	飞出（至左侧）
+pptx.animation.out.fly-right	飞出（至右侧）
+pptx.animation.out.fly-top	飞出（至顶部）
+pptx.animation.out.float	浮出
+pptx.animation.out.float-up	上浮
+pptx.animation.out.wipe	擦除
+pptx.animation.out.wipe-bottom	擦除（至底部）
+pptx.animation.out.wipe-left	擦除（至左侧）
+pptx.animation.out.wipe-right	擦除（至右侧）
+pptx.animation.out.wipe-top	擦除（至顶部）
+pptx.animation.out.zoom	缩放
+pptx.animation.out.rewind	倒带
+pptx.animation.start	开始
+pptx.animation.start.click	单击时
+pptx.animation.start.with	与上一动画同时
+pptx.animation.start.after	上一动画之后
+pptx.animation.duration	持续时间
+pptx.animation.duration.500	0.5 秒
+pptx.animation.duration.1000	1 秒
+pptx.animation.duration.2000	2 秒
+pptx.animation.delay	延迟
+pptx.animation.delay.0	无
+pptx.animation.delay.500	0.5 秒
+pptx.animation.delay.1000	1 秒
+pptx.animation.delay.2000	2 秒
+pptx.animation.repeat	重复
+pptx.animation.repeat.none	无
+pptx.animation.repeat.2	2
+pptx.animation.repeat.3	3
+pptx.animation.repeat.4	4
+pptx.animation.repeat.5	5
+pptx.animation.repeat.10	10
+pptx.animation.repeat.until-click	直到下一次单击
+pptx.animation.repeat.until-end	直到幻灯片末尾
+pptx.animation.autoreverse	播完后自动返回
+pptx.animation.rewind	播放完毕后倒带
+pptx.animation.smooth	平滑
+pptx.animation.smooth.none	无（线性）
+pptx.animation.smooth.start	平滑开始（50%）
+pptx.animation.smooth.end	平滑结束（50%）
+pptx.animation.smooth.both	两者（开始和结束）
+pptx.animation.smooth-start	平滑开始
+pptx.animation.smooth-end	平滑结束
+pptx.animation.after	动画播放后
+pptx.animation.after.hold	保持显示
+pptx.animation.after.hide	动画播放后隐藏
+pptx.animation.after.dim	变暗并着色
+pptx.animation.after.hide-next	下次单击后隐藏
+pptx.animation.remove	删除动画
+pptx.animation.order.earlier	前移
+pptx.animation.order.later	后移
+pptx.animation.trigger	触发器
+pptx.animation.trigger.click	单击下列对象时启动效果
+pptx.animation.trigger.bookmark	播放书签时启动效果
+pptx.animation.trigger.none	无
+pptx.chrome.change-shape	更改形状
+pptx.paste-slide-keep	粘贴幻灯片（保留源格式）
+table.distribute-rows	平均分布各行
+table.distribute-columns	平均分布各列
+background.apply-all	全部应用
+pptx.header-footer	页眉和页脚…
+pptx.header-footer.slide-number	幻灯片编号
+pptx.header-footer.don-t-show-title-slide	标题幻灯片中不显示
+pptx.notes-marks-panel.apply-all	全部应用
+pptx.animation.add	添加动画
+pptx.animation.pane	动画窗格
+pptx.animation.path	动作路径
+pptx.animation.path.down	直线（向下）
+pptx.animation.path.left	直线（向左）
+pptx.animation.path.right	直线（向右）
+pptx.animation.path.up	直线（向上）
+pptx.animation.other	其他效果
+pptx.animation.options-dialog	效果选项…
+pptx.animation.panel.effect	效果
+pptx.animation.panel.timing	计时
+pptx.menu.animation	动画
+pptx.animation-ui.there-no-animations-slide	此幻灯片上没有动画。
+pptx.selection-pane.shape-n	形状 {n}
+pptx.animation-ui.animation-pane	动画窗格
+pptx.chart-data.cannot-open-chart-data	无法打开图表数据
+pptx.chart-data.cannot-apply-chart-data	无法应用图表数据
+pptx.selection-pane	选择窗格
+pptx.selection-pane.hide	隐藏
+pptx.selection-pane.rename	重命名
+pptx.selection-pane.show-all	全部显示
+pptx.selection-pane.hide-all	全部隐藏
+pptx.selection-pane.selection-pane	选择窗格
+pptx.selection-pane.no-shapes-slide	此幻灯片上没有形状
+align.distributed	分散对齐
+background.hide-graphics	隐藏背景图形
+pptx.notes-marks-panel.update-automatically	自动更新
+pptx.link	链接…
+pptx.links.links-text-table-cells-not	暂不支持表格单元格中文字的链接
+pptx.links.web-page-file	网页或文件
+pptx.links.place-document	本文档中的位置
+pptx.links.address	地址
+pptx.links.first-slide	第一张幻灯片
+pptx.links.last-slide	最后一张幻灯片
+pptx.links.previous-slide	上一张幻灯片
+pptx.links.last-slide-viewed	最近观看的幻灯片
+pptx.links.end-show	结束放映
+pptx.links.remove-link	删除链接
+pptx.links.hyperlink	超链接
+pptx.slide-size.landscape	幻灯片方向：横向
+pptx.slide-size.portrait	幻灯片方向：纵向
+pptx.size-panel.keep	保持
+pptx.size-panel.maximize	最大化
+pptx.size-panel.ensure-fit	确保适合
+pptx.size-panel.shapes-scaled-fill-new-size	形状将缩放以填满新大小
+pptx.size-panel.shapes-scaled-fit-new-size	形状将缩放以适应新大小
+pptx.theme-colors	主题颜色和字体…
+pptx.theme.palette	主题颜色调色板
+pptx.theme.palette-selected	将主题颜色应用于所选幻灯片
+pptx.theme.palette.office	Office（标准）
+pptx.theme.palette.office_2013_2022	Office 2013 - 2022
+pptx.theme.palette.aspect	Aspect
+pptx.theme.palette.apex	Apex
+pptx.theme.palette.slate	Slate
+pptx.theme.palette.median	Median
+pptx.theme.palette.orient	Orient
+pptx.theme.palette.blue	蓝色 II
+pptx.theme.save-theme	保存当前主题...
+pptx.theme.effects	主题效果
+pptx.theme.effects.office	Office（标准）
+pptx.theme.effects.office-2007-2010	Office 2007 - 2010
+pptx.theme.effects.metro	Metro
+pptx.theme.effects.aspect	Aspect
+pptx.theme.effects.apex	Apex
+pptx.theme.effects.slate	Slate
+pptx.theme.effects.median	Median
+pptx.theme.effects.glossy	光泽
+pptx.theme.effects.bubbles	气泡
+pptx.theme.effects.shadow	阴影
+pptx.theme-panel.file-has-no-theme-colors	此文件没有主题颜色
+pptx.theme-panel.enter-colors-rrggbb	请以 #RRGGBB 格式输入颜色
+pptx.theme-panel.text-background-dark-1	文本/背景 - 深色 1
+pptx.theme-panel.text-background-light-1	文本/背景 - 浅色 1
+pptx.theme-panel.text-background-dark-2	文本/背景 - 深色 2
+pptx.theme-panel.text-background-light-2	文本/背景 - 浅色 2
+pptx.theme-panel.followed-hyperlink	已访问的超链接
+pptx.theme-panel.heading-font-latin	标题字体（西文）
+pptx.theme-panel.heading-font-east-asian	标题字体（东亚文字）
+pptx.theme-panel.body-font-latin	正文字体（西文）
+pptx.theme-panel.body-font-east-asian	正文字体（东亚文字）
+pptx.theme-panel.theme-colors-fonts	主题颜色和字体
+chart.type.column	簇状柱形图
+chart.type.column-stacked	堆积柱形图
+chart.type.column-percent	百分比堆积柱形图
+chart.type.bar	簇状条形图
+chart.type.bar-stacked	堆积条形图
+chart.type.bar-percent	百分比堆积条形图
+chart.type.line	折线图
+chart.type.area	面积图
+chart.type.area-stacked	堆积面积图
+chart.type.pie	饼图
+chart.type.doughnut	圆环图
+chart.type.scatter	散点图
+chart.type.scatter-smooth	带平滑线的散点图
+chart.type.bubble	气泡图
+pptx.chrome.chart-type	图表类型
+pptx.chrome.change-chart-type	更改图表类型
+pptx.chart-panel.type-combo-chart-cannot-changed	无法更改组合图的类型
+pptx.chart-panel.chart-type-cannot-changed	无法更改此图表类型
+pptx.misc.cannot-convert-between-axis-charts	无法在带坐标轴的图表与饼图之间转换
+pptx.chart-panel.cannot-convert-between-charts	无法在不同类型的图表之间转换
+pptx.chrome.slice-angle	扇区角度
+pptx.chrome.angle-first-slice	第一扇区起始角度
+pptx.chrome.hole-size	内径大小
+pptx.chrome.doughnut-hole-size	圆环图内径大小
+pptx.chrome.bubble-size	气泡大小
+pptx.chrome.bubble-size-scale	气泡大小（缩放）
+pptx.chrome.smooth-lines	平滑线
+pptx.clips.cannot-played-here	无法在此处播放
+pptx.clips.file-cannot-inserted	无法插入此文件
+pptx.clips.web-format-unsupported	不支持此文件格式。请使用 ibisOffice 的桌面版。
+pptx.clips.web-playback-failed	浏览器无法播放（{reason}）
+pptx.misc.play	播放
+pptx.slideshow.swap-displays	切换显示器
+bullet.type.disc	实心圆
+bullet.type.circle	空心圆
+bullet.type.square	方形
+bullet.type.box	方框
+bullet.type.diamond	菱形
+bullet.type.arrow	箭头
+bullet.type.dash	短横线
+bullet.type.star	星形
+bullet.type.starOutline	空心星形
+bullet.type.checkHeavy	粗对勾
+bullet.type.fourDiamonds	四菱形
+bullet.type.sparkle	闪光
+bullet.type.arrowRight	右箭头
+bullet.type.diamondOutline	空心菱形
+bullet.type.check	对勾
+number.type.arabicPeriod	1. 2. 3.
+number.type.arabicParenR	1) 2) 3)
+number.type.alphaLcPeriod	a. b. c.
+number.type.alphaUcPeriod	A. B. C.
+number.type.alphaLcParenR	a) b) c)
+number.type.romanLcPeriod	i. ii. iii.
+number.type.romanUcPeriod	I. II. III.
+pptx.numbering.start-at	起始编号
+pptx.numbering.start-at-1	从 1 开始
+pptx.numbering.start-at-2	从 2 开始
+pptx.numbering.start-at-3	从 3 开始
+pptx.numbering.start-at-4	从 4 开始
+pptx.numbering.start-at-5	从 5 开始
+pptx.numbering.start-at-10	从 10 开始
+pptx.numbering.options	项目符号和编号选项...
+pptx.index-fields.bullets	项目符号
+pptx.chrome.bullet-symbol	项目符号字符
+pptx.chrome.numbering	编号
+pptx.chrome.numbering-style	编号样式
+pptx.size-panel.first-slide-number	幻灯片编号起始值
+pptx.size-panel.enter-whole-number-0-9999	请输入 0 至 9999 的整数作为幻灯片编号起始值
+pptx.action-buttons	动作按钮
+pptx.action.previous	后退或前一项
+pptx.action.next	前进或下一项
+pptx.action.first	开始
+pptx.action.last	结束
+pptx.action.home	主页
+pptx.action.return	返回
+pptx.action.help	帮助
+pptx.action.information	信息
+pptx.action.document	文档
+pptx.action.sound	声音
+pptx.action.movie	影片
+pptx.action.blank	自定义
+pptx.frame-panel.lock-aspect-ratio	锁定纵横比
+pptx.default-shape	设为默认形状（线条）
+pptx.editing.set-default-shape-line	设为默认形状（线条）
+pptx.export-slide-png	将当前幻灯片导出为图片…
+pptx.export-all-slides-png	将所有幻灯片导出为图片…
+pptx.export-gif	导出为 GIF 动画…
+pptx.export-ppsx	PowerPoint 放映文件 (.ppsx)
+pptx.export-potx	PowerPoint 模板 (.potx)
+pptx.export-thmx	Office 主题 (.thmx)
+pptx.new-from-template	从模板新建...
+pptx.outline-view	大纲视图
+pptx.notes-page-view	备注页
+pptx.thumbnails-view	缩略图
+pptx.outline.untitled	（无标题幻灯片）
+pptx.replace-fonts	替换字体…
+pptx.replace-fonts.with	替换为
+pptx.replace-fonts.replace	替换为
+pptx.replace-fonts.fonts-used-presentation	演示文稿中使用的字体
+pptx.replace-fonts.replaced-fonts-n-location-s	已替换 {n} 处字体
+pptx.replace-fonts.font-replace-was-not-found	未找到要替换的字体
+pptx.table-style-options	表格样式选项
+pptx.table-style	表格样式
+pptx.table-style.none	无样式
+pptx.table-style.grid	网格型表格
+pptx.table-style.medium2-accent1	中度样式 2 - 着色 1
+pptx.table-style.medium1	中度样式 1
+pptx.table-style.medium1-accent1	中度样式 1 - 着色 1
+pptx.table-style.light1	浅色样式 1
+pptx.table-style.light1-accent1	浅色样式 1 - 着色 1
+pptx.table-style.dark1	深色样式 1
+pptx.table-style.dark1-accent1	深色样式 1 - 着色 1
+transition.effect-options	效果选项
+transition.dir.down	自底部
+transition.dir.left	自左侧
+transition.dir.right	自右侧
+transition.dir.up	自顶部
+transition.dir.split-in	垂直向内
+transition.dir.split-out	垂直向外
+transition.dir.horz-in	水平向内
+transition.dir.horz-out	水平向外
+transition.dir.horz	水平
+transition.dir.vert	垂直
+transition.dir.in	向内
+transition.dir.out	向外
+transition.dir.spokes-1	1 根轮辐
+transition.dir.spokes-2	2 根轮辐
+transition.dir.spokes-3	3 根轮辐
+transition.dir.spokes-4	4 根轮辐
+transition.dir.spokes-8	8 根轮辐
+pptx.show-settings-actions	幻灯片放映设置输入
+pptx.show-settings.apply	应用
+pptx.show-settings.cancel	取消
+pptx.show-panel.set-up-slide-show	设置放映方式
+pptx.show.type	放映类型
+pptx.show-panel.presented-speaker-full-screen	● 演讲者放映（全屏幕）
+pptx.show-panel.presented-speaker-full-screen-2	演讲者放映（全屏幕）
+pptx.show-panel.browsed-individual-window	● 观众自行浏览（窗口）
+pptx.show-panel.browsed-individual-window-2	观众自行浏览（窗口）
+pptx.show-panel.browsed-kiosk-full-screen	● 在展台浏览（全屏幕）
+pptx.show-panel.browsed-kiosk-full-screen-2	在展台浏览（全屏幕）
+pptx.show-panel.show-slides	放映幻灯片
+pptx.show-panel.all	● 全部
+pptx.show-panel.all-2	全部
+pptx.show-panel.from	● 从
+pptx.show-panel.from-2	从
+pptx.animation-ui.from	从
+pptx.show-panel.to	到
+pptx.show-panel.show-options	放映选项
+pptx.show-panel.loop-continuously-until-esc	☑ 循环放映，按 Esc 键终止
+pptx.show-panel.loop-continuously-until-esc-2	循环放映，按 Esc 键终止
+pptx.show-panel.show-without-animation	☑ 放映时不加动画
+pptx.show-panel.show-without-animation-2	放映时不加动画
+pptx.show-panel.show-without-narration	☑ 放映时不加旁白
+pptx.show-panel.show-without-narration-2	放映时不加旁白
+pptx.show-panel.use-timings	☑ 如果存在，使用计时
+pptx.show-panel.use-timings-2	如果存在，使用计时
+pptx.show-panel.please-enter-valid-slide-number	请输入有效的幻灯片编号（1 或更大）
+pptx.misc.pause	暂停
+pptx.slideshow.reset	重置
+pptx.animation.options	效果选项
+pptx.animation.options.tooltip	效果选项
+pptx.animation.painter	动画刷
+pptx.animation.painter.tooltip	动画刷（复制和粘贴动画）
+pptx.animation.opt.fly-bottom	自底部
+pptx.animation.opt.fly-left	自左侧
+pptx.animation.opt.fly-right	自右侧
+pptx.animation.opt.fly-top	自顶部
+pptx.animation.opt.float-up	上浮
+pptx.animation.opt.float-down	下浮
+pptx.animation.opt.wipe-bottom	自底部
+pptx.animation.opt.wipe-left	自左侧
+pptx.animation.opt.wipe-right	自右侧
+pptx.animation.opt.wipe-top	自顶部
+pptx.animation.opt.spin-360-cw	顺时针 360°
+pptx.animation.opt.spin-360-ccw	逆时针 360°
+pptx.animation.opt.spin-180	半圈（180°）
+pptx.animation.opt.spin-720	两圈（720°）
+pptx.animation.opt.scale-150	放大（150%）
+pptx.animation.opt.scale-200	2 倍（200%）
+pptx.animation.opt.scale-50	缩小（50%）
+pptx.animation.opt.scale-25	极小（25%）
+pptx.animation.opt.path-down	向下
+pptx.animation.opt.path-left	向左
+pptx.animation.opt.path-right	向右
+pptx.animation.opt.path-up	向上
+pptx.alt-text	替换文字…
+pptx.alt-text.title	标题
+pptx.alt-text.description	说明
+pptx.alt-text.hint	请输入图片或形状的说明，供屏幕阅读器朗读。
+pptx.alt-text.decorative	标记为装饰性
+pptx.alt-text.decorative.hint	装饰性对象无需说明，屏幕阅读器会忽略它们。
+pptx.alt-text.apply	应用
+pptx.misc.laser-pointer	激光笔
+pptx.misc.pen	笔
+pptx.misc.highlighter	荧光笔
+pptx.misc.eraser	橡皮擦
+pptx.misc.clear-all-ink-slide	清除幻灯片上的所有墨迹
+pptx.slideshow.see-all-slides	查看所有幻灯片
+pptx.misc.see-all-slides	查看所有幻灯片
+pptx.grid-view.slide-sorter	幻灯片浏览
+pptx.grid-view.n-slides	{n} 张幻灯片
+pptx.gridlines	网格线
+pptx.guides	参考线
+pptx.snap-to-grid	对齐网格
+pptx.snap-to-shape	对齐形状
+pptx.animation.copy	动画刷（复制）
+pptx.animation.paste	动画刷（粘贴）
+pptx.animation.copied	已复制动画刷
+pptx.animation.pasted	已粘贴动画刷
+pptx.mark-as-final	标记为最终状态
+pptx.read-only-recommended	建议只读
+pptx.infobar.final.title	已标记为最终状态
+pptx.infobar.final.message	作者已将此演示文稿标记为最终状态，以防止编辑。
+pptx.infobar.final.edit-anyway	仍然编辑
+pptx.infobar.legacy.title	[兼容模式]（PowerPoint 97-2003）
+pptx.infobar.legacy.message	此演示文稿是以旧格式（兼容模式）打开的。请转换为当前格式以使用所有新功能。
+pptx.infobar.legacy.convert	转换为最新格式
+pptx.infobar.readonly.title	建议只读
+pptx.infobar.readonly.message	作者希望您以只读方式打开此演示文稿，除非需要进行更改。
+pptx.infobar.readonly.enable-editing	启用编辑
+pptx.properties-panel.presentation-properties	演示文稿属性
+pptx.properties-panel.slides	幻灯片
+pptx.properties-panel.shapes	形状
+pptx.properties-panel.notes	备注
+pptx.properties-panel.sections	节
+pptx.properties-panel.custom-properties	自定义属性
+pptx.properties-panel.created	创建时间
+pptx.properties-panel.modified	修改时间
+pptx.properties-panel.author	作者
+pptx.properties-panel.subject	主题
+pptx.properties-panel.fonts-section	字体
+pptx.properties-panel.embed-fonts	将字体嵌入文件
+pptx.inspect-document	检查演示文稿…
+pptx.inspect-panel.inspect-presentation	检查演示文稿
+pptx.inspect-panel.inspect-presentation-personal	检查演示文稿中的个人信息和隐藏内容，并将其删除。
+pptx.inspect-panel.document-properties-personal	文档属性和个人信息
+pptx.inspect-panel.removed-document-properties	已删除文档属性和个人信息。
+pptx.inspect-panel.no-document-properties-personal	未发现文档属性或个人信息。
+pptx.inspect-panel.removed-all-comments	已删除所有批注。
+pptx.inspect-panel.no-comments-were-found	未发现批注。
+pptx.inspect-panel.presentation-notes	演示文稿备注
+pptx.inspect-panel.removed-all-presentation-notes	已删除所有演示文稿备注。
+pptx.inspect-panel.no-presentation-notes-were-found	未发现演示文稿备注。
+pptx.inspect-panel.hidden-slides	隐藏的幻灯片
+pptx.inspect-panel.removed-hidden-slides	已删除隐藏的幻灯片。
+pptx.inspect-panel.no-hidden-slides-were-found	未发现隐藏的幻灯片。
+pptx.inspect-panel.off-slide-content	幻灯片外的内容
+pptx.inspect-panel.removed-off-slide-content	已删除幻灯片外的内容。
+pptx.inspect-panel.no-off-slide-objects-were	未发现幻灯片外的对象。
+pptx.inspect.remove-all	全部删除
+pptx.inspect-panel.reinspect	重新检查
+pptx.inspect-panel.reinspection-complete	重新检查完成。
+pptx.accessibility-panel.accessibility	辅助功能
+pptx.accessibility-panel.check-presentation-accessibility	检查演示文稿中的辅助功能问题，确保所有人都能轻松阅读。
+pptx.accessibility-panel.no-accessibility-issues-found	未发现辅助功能问题。
+pptx.accessibility-panel.all-images-have-alternative-text	所有图片都有替换文字，表格有标题行，幻灯片有标题。
+pptx.slide.add-hidden-title	添加隐藏的幻灯片标题
+pptx.accessibility-panel.add-hidden-title	添加隐藏标题
+pptx.links.screentip	屏幕提示
+pptx.links.screentip-text	屏幕提示文字
+pptx.reading-order	阅读顺序
+pptx.reading-order-pane.reading-order	阅读顺序
+pptx.reading-order-pane.order-which-objects-will-read	屏幕阅读器朗读对象的顺序，从上到下。
+pptx.reading-order-pane.decorative-skipped	装饰性（已跳过）
+pptx.reading-order-pane.move-up-read-earlier	上移（提前朗读）
+pptx.reading-order-pane.move-down-read-later	下移（延后朗读）
+pptx.reading-order-pane.auto-order-top-bottom	自动排序（从上到下）
+pptx.reading-order-pane.automatically-orders-reading-order	自动排列阅读顺序，先是标题，然后按在幻灯片上的位置排列。
+pptx.reading-order-pane.selection-pane	选择窗格…
+pptx.reading-order-pane.open-selection-pane-manage-z	打开选择窗格以管理叠放次序和可见性。
+pptx.accessibility-panel.check-reading-order	检查阅读顺序
+pptx.accessibility-panel.check-reading-order-pane-ensure	请查看阅读顺序窗格，确保对象按屏幕阅读器可理解的逻辑顺序呈现。
+pptx.proofing-language	校对语言
+pptx.proofing-lang.ja-JP	日语
+pptx.proofing-lang.en-US	英语（美国）
+pptx.proofing-lang.en-GB	英语（英国）
+pptx.proofing-lang.zh-CN	中文（简体）
+pptx.proofing-lang.zh-TW	中文（繁体）
+pptx.proofing-lang.fr-FR	法语
+pptx.proofing-lang.de-DE	德语
+pptx.proofing-lang.es-ES	西班牙语
+pptx.proofing-lang.ko-KR	韩语
+pptx.proofing-lang.it-IT	意大利语
+pptx.proofing-lang.none	不检查语言
+transition.sound	声音
+transition.sound.none	[无声音]
+transition.sound.applause	鼓掌
+transition.sound.arrow	箭头
+transition.sound.bomb	炸弹
+transition.sound.breeze	微风
+transition.sound.camera	照相机
+transition.sound.cash-register	收款机
+transition.sound.chime	风铃
+transition.sound.click	单击
+transition.sound.coin	硬币
+transition.sound.drum-roll	鼓声
+transition.sound.explosion	爆炸
+transition.sound.hammer	锤打
+transition.sound.laser	激光
+transition.sound.push	推动
+transition.sound.suction	吸气
+transition.sound.typewriter	打字机
+transition.sound.voltage	电压
+transition.sound.wind	风声
+transition.sound.stop	[停止前一声音]
+transition.sound.loop	播放下一声音之前一直循环
+pptx.chrome.transition-effect-options	切换效果选项
+pptx.chrome.effect-options	效果选项
+pptx.chrome.transition-sound	切换声音
+pptx.editing.sound	声音
+pptx.chrome.picture-color	图片颜色
+pptx.chrome.brightness-contrast	亮度和对比度
+pptx.chrome.artistic-effects	艺术效果
+pptx.custom-format.borders	边框
+pptx.chrome.table-styles	表格样式
+pptx.chrome.table-style-options	表格样式选项
+pptx.clip.playback	播放
+pptx.clip.play	播放/暂停
+pptx.clip.bar.play	播放
+pptx.clip.bar.pause	暂停
+pptx.clip.bar.seek	定位
+pptx.clip.bar.back	返回开头
+pptx.clip.bar.mute	静音
+pptx.clip.bar.unmute	取消静音
+pptx.clip.bar.volume	音量
+pptx.clip.bar.time	{current} / {total}
+pptx.clip.start	开始
+pptx.clip.start.on-click	单击时
+pptx.clip.start.auto	自动
+pptx.clip.volume	音量
+pptx.clip.volume.high	高
+pptx.clip.volume.medium	中
+pptx.clip.volume.low	低
+pptx.clip.volume.mute	静音
+pptx.clip.loop	循环播放，直到停止
+pptx.clip.rewind	播完返回开头
+pptx.clip.fullscreen	全屏播放
+pptx.clip.hide-stopped	未播放时隐藏
+pptx.clip.hide-show	放映时隐藏
+pptx.clip.play-across	跨幻灯片播放
+pptx.clip.background	在后台播放
+pptx.clip.poster	标牌框架
+pptx.clip.poster.from-file	来自文件的图像...
+pptx.clip.poster.reset	重置
+pptx.clip.trim	剪裁
+pptx.clip.trim.none	不剪裁
+pptx.clip.trim.start-1s	剪去开头 1 秒
+pptx.clip.trim.start-2s	剪去开头 2 秒
+pptx.clip.trim.start-5s	剪去开头 5 秒
+pptx.clip.trim.first-5s	仅保留前 5 秒
+pptx.clip.trim.first-10s	仅保留前 10 秒
+pptx.clip.fade	淡化
+pptx.clip.fade-in	淡入
+pptx.clip.fade-out	淡出
+pptx.clip.fade.none	无
+pptx.clip.fade.05s	0.5 秒
+pptx.clip.fade.1s	1.0 秒
+pptx.clip.fade.2s	2.0 秒
+pptx.clip.bookmarks	书签
+pptx.clip.bookmark.add	添加书签
+pptx.clip.bookmark.clear	清除所有书签
+pptx.video.styles	视频样式
+pptx.video.shape	视频形状
+pptx.video.effects	视频效果
+pptx.video.style.none	无样式
+pptx.video.style.simple-white	简单框架，白色
+pptx.video.style.simple-black	简单框架，黑色
+pptx.video.style.rounded	圆角矩形
+pptx.video.style.rounded-frame	圆角框架
+pptx.video.style.shadow	投影
+pptx.video.style.reflection	映像
+pptx.video.style.rounded-reflection	圆角映像
+pptx.video.style.rounded-shadow	圆角投影
+pptx.video.style.soft-edge	柔化边缘
+pptx.video.reset-effects	重置视频
+pptx.insert.wordart	艺术字
+pptx.insert.wordart-styles	艺术字样式
+pptx.text.warp	转换
+pptx.text.wordart-styles	艺术字样式
+pptx.wordart.style1	填充：黑色，文本 1
+pptx.wordart.style2	填充：蓝色，着色 1，阴影
+pptx.wordart.style3	填充：橙色，着色 2，轮廓
+pptx.wordart.style4	填充：白色，轮廓：黑色
+pptx.wordart.style5	填充：金色，阴影
+pptx.wordart.style6	填充：蓝色，轮廓：白色，阴影
+pptx.text.warp.none	无转换
+pptx.text.warp.plain	正常
+pptx.text.warp.arch-up	上弯弧
+pptx.text.warp.arch-down	下弯弧
+pptx.text.warp.circle	圆
+pptx.text.warp.button	按钮
+pptx.text.warp.curve-up	上弯弯曲
+pptx.text.warp.curve-down	下弯弯曲
+pptx.text.warp.wave1	波形 1
+pptx.text.warp.wave2	波形 2
+pptx.text.warp.double-wave1	双波形 1
+pptx.text.warp.inflate	膨胀
+pptx.text.warp.deflate	收缩
+pptx.text.warp.stop	停止
+pptx.text.warp.triangle	正三角
+pptx.text.warp.triangle-inverted	倒三角
+pptx.text.warp.chevron	V 形
+pptx.text.warp.chevron-inverted	倒 V 形
+pptx.text.warp.fade-right	向右渐变
+pptx.text.warp.fade-left	向左渐变
+pptx.text.warp.fade-up	向上渐变
+pptx.text.warp.fade-down	向下渐变
+pptx.insert.screenshot	屏幕截图
+pptx.insert.screenshot.available-windows	可用的视窗
+pptx.insert.screenshot.clipping	屏幕剪辑…
+pptx.insert.screenshot.clipboard	来自剪贴板的屏幕截图
+pptx.insert.icon	图标…
+pptx.icon-category.arrows	箭头与导航
+pptx.icon-category.business	商务与办公
+pptx.icon-category.media	媒体与通信
+pptx.icon-category.symbols	符号与状态
+pptx.icon.arrow-right	右箭头
+pptx.icon.arrow-left	左箭头
+pptx.icon.arrow-up	上箭头
+pptx.icon.arrow-down	下箭头
+pptx.icon.arrow-right-alt	右箭头（细）
+pptx.icon.turn-right	右转
+pptx.icon.swap-horiz	水平交换
+pptx.icon.document	文档
+pptx.icon.folder	文件夹
+pptx.icon.chart	图表
+pptx.icon.table	表格
+pptx.icon.bar-chart	条形图
+pptx.icon.schedule	日程
+pptx.icon.edit	编辑
+pptx.icon.save	保存
+pptx.icon.print	打印
+pptx.icon.search	搜索
+pptx.icon.image	图像
+pptx.icon.movie	影片
+pptx.icon.music	音乐
+pptx.icon.camera	照相机
+pptx.icon.play	播放
+pptx.icon.link	链接
+pptx.icon.globe	地球
+pptx.icon.chat	聊天气泡
+pptx.icon.presentation	演示
+pptx.icon.check	对勾
+pptx.icon.close	关闭
+pptx.icon.add	添加
+pptx.icon.info	信息
+pptx.icon.help	帮助
+pptx.icon.settings	设置
+pptx.icon.palette	调色板
+pptx.icon.lock	锁
+pptx.icon.sparkle	闪光
+pptx.icon.badge	徽章
+slideshow.ink.title	墨迹注释
+slideshow.ink.prompt	是否保留墨迹注释？
+slideshow.ink.keep	保留
+slideshow.ink.discard	放弃
+pptx.insert.zoom	缩放定位
+pptx.insert.slide-zoom	幻灯片缩放定位…
+pptx.insert.section-zoom	节缩放定位…
+pptx.zoom.dialog.title	插入幻灯片缩放定位
+pptx.zoom.dialog.prompt	选择要在当前幻灯片上缩放定位到的幻灯片
+pptx.zoom.section.dialog.title	插入节缩放定位
+pptx.zoom.section.dialog.prompt	选择要在当前幻灯片上缩放定位到的节
+pptx.zoom.summary.dialog.title	插入摘要缩放定位
+pptx.zoom.summary.dialog.prompt	选择要包含在摘要缩放定位中的幻灯片
+pptx.insert.summary-zoom	摘要缩放定位...
+pptx.zoom.insert	插入
+pptx.zoom.cancel	取消
+pptx.zoom.return-to-zoom	返回缩放定位
+pptx.zoom.change-image	更改缩放定位图像...
+pptx.zoom.reset-image	重置缩放定位图像
+pptx.zoom.background	缩放定位背景
+pptx.zoom.duration	持续时间
+pptx.zoom.duration-500	0.50 秒
+pptx.zoom.duration-1000	1.00 秒
+pptx.zoom.duration-1500	1.50 秒
+pptx.zoom.duration-2000	2.00 秒
+pptx.zoom.duration-2500	2.50 秒
+pptx.chrome.radar	雷达图
+pptx.chrome.filled-radar	填充雷达图
+pptx.compat.recheck	重新检查
+pptx.compat.summary-hint	检查早期版本的 PowerPoint 不支持的功能。
+pptx.compat.no-issues	未发现兼容性问题。
+pptx.compat.clean-desc	此演示文稿与早期版本的 PowerPoint 完全兼容。
+pptx.compat.significant-loss	功能严重丢失
+pptx.compat.minor-loss	保真度轻微下降
+pptx.compat.media-title	链接的媒体（视频/音频）
+pptx.compat.media-desc	在没有链接文件的计算机上，媒体将无法播放。请嵌入媒体，使其随演示文稿一起保存。
+pptx.compat.svg-title	SVG 图形
+pptx.compat.svg-desc	PowerPoint 2016 及更早版本不支持 SVG 图像，这些图像将被转换为位图或丢失。
+pptx.compat.advanced-chart-title	新式图表类型
+pptx.compat.advanced-chart-desc	这些图表在早期版本的 PowerPoint 中无法编辑，将显示为静态图像。
+pptx.compat.text-warp-title	艺术字文本转换
+pptx.compat.text-warp-desc	在早期版本中，文本转换将被转换为标准文本效果。
+pptx.compat.cust-geom-title	自定义几何图形
+pptx.compat.cust-geom-desc	在早期版本中，自定义形状路径可能会被近似处理或无法编辑。
+pptx.compat.effects-title	高级视觉效果（映像/柔化边缘/棱台）
+pptx.compat.effects-desc	在早期版本中，这些视觉效果将被简化或删除。
+pptx.clip.captions	字幕
+pptx.clip.caption.add	插入字幕…
+pptx.clip.caption.clear	删除所有字幕
+pptx.autorecover-settings	自动恢复设置…
+pptx.recover-unsaved	恢复未保存的演示文稿…
+pptx.autorecover.settings-title	自动恢复设置
+pptx.autorecover.section-general	常规设置
+pptx.autorecover.enable-label	保存自动恢复信息的时间间隔
+pptx.autorecover.minutes-label	分钟（1-120）
+pptx.autorecover.keep-unsaved-label	如果我没有保存就关闭，请保留上次自动恢复的版本
+pptx.autorecover.location-label	自动恢复文件位置
+pptx.autorecover.reset-location-btn	重置为默认值
+pptx.autorecover.section-presentation	演示文稿例外
+pptx.autorecover.disable-presentation-label	仅对此演示文稿禁用自动恢复
+pptx.autorecover.save-now-btn	立即保存自动恢复快照
+pptx.autorecover.cancel	取消
+pptx.autorecover.save-btn	保存设置
+pptx.autorecover.saved-msg	已保存自动恢复设置
+pptx.autorecover.now-done	已保存自动恢复快照
+pptx.autorecover.now-failed	保存自动恢复快照失败
+pptx.autorecover.error-interval	时间间隔必须在 1 至 120 分钟之间
+pptx.autorecover.error-path	无法创建指定的文件夹
+pptx.autorecover.banner-title	已恢复的演示文稿
+pptx.autorecover.banner-desc	这是未保存的自动恢复版本。请将其另存为新文件以保留您的更改。
+pptx.autorecover.save-as	另存为…
+pptx.autorecover.discard	关闭
+pptx.recover.panel-title	恢复未保存的演示文稿
+pptx.recover.empty	未找到自动恢复的演示文稿
+pptx.recover.refresh-btn	刷新
+pptx.recover.open-btn	打开
+pptx.recover.delete-btn	删除
+pptx.recover.opened-status	已打开恢复的演示文稿
+pptx.recover.open-failed	无法打开文件
+pptx.recover.delete-done	已删除恢复文件
+pptx.recover.delete-failed	无法删除恢复文件
+
+pptx.layout.rename	重命名版式…
+pptx.layout.duplicate	复制版式
+pptx.layout-panel.layout-not-found	未找到版式
+pptx.misc.layout-name	版式名称
+pptx.layout-panel.copy-name	{name} 的副本
+pptx.layout.masters	管理幻灯片母版
+pptx.layout.master.rename	重命名母版…
+pptx.layout.master.duplicate	复制母版
+pptx.layout.master.remove	删除母版
+pptx.print-panel.slides-print	要打印的幻灯片
+pptx.print-panel.current-slide	当前幻灯片
+pptx.print-panel.custom-range	自定义范围
+pptx.print-panel.slides-placeholder	例如 1,3,5-8
+pptx.print-panel.full-page-slides	整页幻灯片
+pptx.print-panel.handouts-n-slides-per-page	讲义（每页 {n} 张幻灯片）
+pptx.print-panel.color	颜色
+pptx.print-panel.grayscale	灰度
+pptx.print-panel.pure-black-white	纯黑白
+pptx.print-panel.frame-slides	幻灯片加框
+pptx.print-panel.print	打印
+pptx.print-panel.enter-slides-like-1-3	请输入如 1,3,5-8 的幻灯片范围，范围为 1 至 {n}
+pptx.merge	合并形状
+pptx.merge.union	联合
+pptx.merge.combine	组合
+pptx.merge.fragment	拆分
+pptx.merge.intersect	相交
+pptx.merge.subtract	剪除
+pptx.notes-header-footer	备注页眉和页脚…
+pptx.notes-marks-panel.notes-header-footer	备注页眉和页脚
+pptx.edit-points	编辑顶点
+pptx.picture.compress	压缩图片…
+pptx.compress.compression-options	压缩选项
+pptx.compress.delete-cropped-areas-pictures	删除图片的裁剪区域
+pptx.compress.apply-only-selected-pictures	仅应用于所选图片
+pptx.compress.resolution	分辨率
+pptx.compress.print-220-ppi	打印（220 ppi）
+pptx.compress.web-150-ppi	网页（150 ppi）
+pptx.compress.e-mail-96-ppi	电子邮件（96 ppi）
+pptx.compress.compress-pictures	压缩图片
+pptx.compress.no-pictures-can-made-smaller	没有可压缩的图片
+pptx.compress.compressed-n-picture-s-before	已压缩 {n} 张图片（{before} KB 压缩至 {after} KB）
+transition.morph	平滑
+transition.dir.by-object	对象
+transition.dir.by-word	单词
+transition.dir.by-char	字符
+pptx.video-link	视频（链接到文件）…
+pptx.audio-link	音频（链接到文件）…
+pptx.clips.linked-file-was-not-found	未找到链接的文件：{path}
+pptx.clips.linking-file-not-available-here	此处无法链接到文件
+pptx.spelling.check	拼写检查…
+pptx.autocorrect-options	自动更正选项…
+pptx.math.title	公式
+pptx.math.hint	请以线性格式 (UnicodeMath) 或 LaTeX 输入公式（例如 a/b、\frac{a}{b}、x^2、\sqrt{x+1}、\sum_{i=1}^n x）
+pptx.math.insert	插入
+pptx.ink.pen	笔
+pptx.ink.pencil	铅笔
+pptx.ink.highlighter	荧光笔
+pptx.ink.eraser	橡皮擦
+pptx.ink.ruler	标尺
+pptx.ink.ruler-angle	角度
+pptx.ink.ruler-length	长度
+pptx.ink.ruler-level	水平
+pptx.ink.replay	墨迹重播
+pptx.ink.replayed	已设置墨迹重播动画
+pptx.ink.to-shape	墨迹转形状
+pptx.ink.to-text	墨迹转文本
+pptx.ink.to-math	墨迹转数学公式
+pptx.ink.message.converted-text	已将墨迹转换为文本
+pptx.ink.message.converted-math	已将墨迹转换为数学公式
+pptx.spelling-panel.spelling	拼写检查
+pptx.spelling-panel.suggestions	建议
+pptx.spelling-panel.no-suggestions	无建议
+pptx.spelling-panel.change-all	全部更改
+pptx.spelling-panel.ignore	忽略
+pptx.spelling-panel.ignore-all	全部忽略
+pptx.spelling-panel.add-dictionary	添加到词典
+pptx.spelling-panel.spell-checking-not-available	此环境中无法使用拼写检查
+pptx.spelling-panel.no-spelling-errors-found	未发现拼写错误
+pptx.print-panel.landscape-handouts	横向讲义
+pptx.print-panel.vertical-order-handouts	按垂直顺序排列的讲义
+pptx.master-view	幻灯片母版
+pptx.master-view.slide-master	幻灯片母版
+pptx.master-view.master-document-cannot-edited-yet	暂时无法编辑此文档的母版
+pptx.master-view.there-no-slide-master	没有幻灯片母版
+pptx.master-view.slide-master-view-undo-history	幻灯片母版视图：关闭时将清除撤销历史记录
+pptx.master-view.slide-master-name	幻灯片母版：{name}
+pptx.master-view.close-master-view	关闭母版视图
+pptx.master-view.master-could-not-saved-error	无法保存母版：{error}
+pptx.master-view.slide-master-view-closed-undo	已关闭幻灯片母版视图（撤销历史记录已清除）
+pptx.misc.close-slide-master-view-before	保存前请先关闭幻灯片母版视图
+pptx.master-view.size-pt	大小
+pptx.master-view.color-rrggbb	颜色 (RRGGBB)
+pptx.master-view.text-styles	文本样式
+pptx.master-view.body	正文
+pptx.master-view.level	级别
+pptx.master-view.apply-style	应用此样式
+pptx.notes-format	备注文字格式
+pptx.notes-format.notes-document-cannot-formatted	暂时无法设置此文档备注的格式
+pptx.notes-format.notes-formatting-undo-history	备注格式：关闭时将清除撤销历史记录
+pptx.notes-format.notes-could-not-saved-error	无法保存备注：{error}
+pptx.notes-format.notes-formatting-closed-undo	已关闭备注格式设置（撤销历史记录已清除）
+pptx.notes-format.select-notes-text-set-bold	选择备注文字，像设置幻灯片文字一样设置加粗、颜色、大小、项目符号等。
+pptx.notes-format.notes-formatting	备注格式
+pptx.notes-format.close-notes-formatting	退出格式设置模式
+pptx.notes.edit-notes-formatting	编辑备注格式
+pptx.animation.path.custom	自定义路径
+pptx.path-draw.custom-path-click-slide-place	自定义路径：单击幻灯片以放置点；双击或按 Enter 完成（按 Esc 取消）
+pptx.smartart-to-shapes	将 SmartArt 转换为形状
+pptx.smartart.smartart-has-parts-cannot	此 SmartArt 中有无法转换为形状的部分
+pptx.animation.build	文本动画
+pptx.animation.build.whole	作为一个对象
+pptx.animation.build.paragraph	按段落
+pptx.handout-master	讲义母版
+pptx.notes-format.handout-master-undo-history	讲义母版：关闭时将清除撤销历史记录
+pptx.notes-format.handout-master-closed-undo-history	已关闭讲义母版（撤销历史记录已清除）
+pptx.notes-format.move-resize-boxes-set-size	移动框并调整其大小，设置其中文字的大小、颜色和对齐方式（页眉在左上，日期在右上，页脚在左下，页码在右下）。打印的讲义会使用这些设置。
+pptx.notes-format.close-handout-master	退出格式设置模式
+pptx.notes-format.handout-master	讲义母版
+pptx.print-panel.notes-pages-1-slide-its	备注页（每页 1 张幻灯片及其备注）
+pptx.modify-password	修改密码…
+pptx.infobar.modify.title	修改密码
+pptx.infobar.modify.message	此文件受修改密码保护。请输入密码以进行编辑。
+pptx.infobar.modify.unlock	输入密码以编辑…
+pptx.modify-password.password-modify-uses-method-not	此修改密码使用了不受支持的方法
+pptx.modify-password.password-information-file-damaged	文件中的密码信息已损坏
+pptx.modify-password.password-was-accepted-you-can	密码已接受。现在可以编辑
+pptx.modify-password.password-modify-set-goes-into	已设置修改密码（保存时将写入文件）
+pptx.modify-password.password-modify-removed	已删除修改密码
+pptx.password-window.enter-password-modify	输入修改密码
+pptx.password-window.set-password-modify	设置修改密码
+pptx.password-window.password-needed-edit-file	编辑文件所需的密码
+pptx.password-window.password-needed-edit-file-2	编辑此文件需要密码
+pptx.password-window.open-read-only	以只读方式打开(&R)
+pptx.password-window.remove-password-modify	删除修改密码(&R)
+pptx.insert-chart.waterfall	瀑布图
+pptx.insert-chart.histogram	直方图
+pptx.insert-chart.pareto	帕累托图
+pptx.insert-chart.funnel	漏斗图
+table.cell-size	单元格大小…
+pptx.cell-size-panel.row-height-cm	行高
+pptx.cell-size-panel.column-width-cm	列宽
+pptx.cell-size-panel.cell-size	单元格大小
+pptx.cell-size-panel.height-width-must-numbers-0	高度和宽度必须是 0.25 至 1584 厘米之间的数字
+pptx.align.to-slide	对齐幻灯片
+pptx.autorecover.wasm-save-unsupported	网页版不支持自动恢复保存。
+color.palette.theme	主题颜色
+color.palette.standard	标准色
+color.palette.recent	最近使用的颜色
+color.theme.bg1	背景 1
+color.theme.text1	文字 1
+color.theme.bg2	背景 2
+color.theme.text2	文字 2
+color.theme.accent1	着色 1
+color.theme.accent2	着色 2
+color.theme.accent3	着色 3
+color.theme.accent4	着色 4
+color.theme.accent5	着色 5
+color.theme.accent6	着色 6
+color.theme.lighter	{name}，浅色 {n}%
+color.theme.darker	{name}，深色 {n}%
+_pptx.title-value	标题：{value}
+_pptx.author-value	作者：{value}
+_pptx.subject-value	主题：{value}
+_pptx.keywords-value	关键词：{value}
+_pptx.comments-value	批注：{value}
+_pptx.category-value	类别：{value}
+_pptx.manager-value	经理：{value}
+_pptx.company-value	公司：{value}
+_pptx.last-modified-by-value	上次修改者：{value}
+_pptx.custom-properties-count	自定义属性（{count}）
+_pptx.found-details	发现：{details}
+_pptx.count-comments-found	发现 {count} 条批注
+_pptx.speaker-notes-found-on-count-slides	在 {count} 张幻灯片上发现演讲者备注
+_pptx.count-hidden-slides-found	发现 {count} 张隐藏的幻灯片
+_pptx.count-off-slide-objects-found	发现 {count} 个幻灯片外的对象
+_pptx.series-number	系列 {number}
+_pptx.hex-width-pt-dash	#{hex}，{width} 磅{dash}
+_pptx.count-slides	（{count} 张幻灯片）
+_pptx.shape-n	形状 {n}
+_pptx.n-times	🔁{n} 次
+_pptx.start-s-end-s	{start} 秒–{end} 秒
+_pptx.value-s	{value} 秒
+_pptx.on-click-name	⚡️ 单击时：{name}
+_pptx.on-bookmark-bookmark	🔖 播放书签时：{bookmark}
+_pptx.recovered-file-name	[已恢复] {file_name}
+_pptx.slide-slide-num-missing-slide-title	幻灯片 {slide_num}：缺少幻灯片标题
+_pptx.slide-slide-num-missing-alternative-text-shape-n	幻灯片 {slide_num}：缺少替换文字（{shape_name}）
+_pptx.slide-slide-num-media-is-missing-captions-shape	幻灯片 {slide_num}：媒体缺少字幕（{shape_name}）
+_pptx.slide-slide-num-table-header-row-is-not-set	幻灯片 {slide_num}：未设置表格标题行
+_pptx.slide-slide-num-use-descriptive-link-text-displa	幻灯片 {slide_num}：请使用有描述性的链接文字（{display_label}）
+_pptx.slide-slide-num-text-contrast-is-insufficient-sh	幻灯片 {slide_num}：文字对比度不足（{shape_name}）
+_pptx.the-contrast-between-the-text-color-text-and-the	文字颜色（#{text}）与背景颜色（#{background}）的对比度较低（{ratio}:1；建议 {recommended}:1 或更高），文字可能难以阅读。请调整文字颜色或背景颜色。
+_pptx.slide-slide-num-check-the-reading-order	幻灯片 {slide_num}：请检查阅读顺序
+_pptx.slide-slide-num-duplicate-slide-title-title	幻灯片 {slide_num}：幻灯片标题重复（{title}）
+_pptx.checked-again-count-issues	已重新检查：{count} 个问题
+_pptx.slide-slide-num-shape-name	幻灯片 {slide_num} - {shape_name}
+_pptx.group-n	组合 {n}
+_pptx.name-text	{name}：{text}
+_pptx.caption-track-language	中文（简体）
+_pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[字幕]
+_pptx.stop	停止
+_pptx.timeline	时间线
+_pptx.with-previous	与上一动画同时
+_pptx.after-previous	上一动画之后
+_pptx.entrance	进入
+_pptx.emphasis	强调
+_pptx.exit	退出
+_pptx.motion-path	动作路径
+_pptx.once	一次
+_pptx.until-next-click	🔁 直到下一次单击
+_pptx.until-end-of-slide	🔁 直到幻灯片末尾
+_pptx.reverse	↩️ 反向
+_pptx.none	↩️ 无
+_pptx.rewind	⏪ 倒带
+_pptx.none-2	⏪ 无
+_pptx.both	🌊 两者
+_pptx.start	🌊 开始
+_pptx.end	🌊 结束
+_pptx.constant	🌊 匀速
+_pptx.hold	⏹️ 保持
+_pptx.hide	👻 隐藏
+_pptx.dim	🔅 变暗
+_pptx.hide-on-next-click	⏭️ 下次单击后隐藏
+_pptx.time	时间
+_pptx.delay	延迟
+_pptx.direction	方向
+_pptx.smooth-start	✓ 平滑开始
+_pptx.smooth-end	✓ 平滑结束
+_pptx.auto-reverse	✓ 自动翻转
+_pptx.auto-reverse-2	自动翻转
+_pptx.don-t-hide	保持显示
+_pptx.dim-2	变暗
+_pptx.after-animation	动画播放后
+_pptx.dim-color	变暗颜色
+_pptx.with-previous-2	与上一动画同时
+_pptx.after-previous-2	上一动画之后
+_pptx.duration	持续时间
+_pptx.2-times	2 次
+_pptx.3-times	3 次
+_pptx.5-times	5 次
+_pptx.10-times	10 次
+_pptx.multiple-times	多次
+_pptx.repeat	重复
+_pptx.rewind-when-done-playing	✓ 播放完毕后倒带
+_pptx.rewind-when-done-playing-2	播放完毕后倒带
+_pptx.normal-click-or-auto	正常（单击或自动）
+_pptx.trigger-2	触发器
+_pptx.clear	清除
+_pptx.give-each-slide-a-title-so-screen-reader-users-c	为每张幻灯片添加标题，以便屏幕阅读器用户在幻灯片之间切换。
+_pptx.add-alternative-text-so-people-with-low-vision-c	添加替换文字，以便低视力用户理解图像和图表，或将其标记为装饰性。
+_pptx.add-closed-captions-webvtt-so-people-who-are-dea	添加隐藏式字幕 (WebVTT)，以便耳聋或听力障碍者以及无法播放声音的用户了解内容。
+_pptx.add-alternative-text-to-the-shape-or-mark-it-as	为形状添加替换文字，或将其标记为装饰性。
+_pptx.turn-on-the-header-row-option-so-screen-readers	启用“标题行”选项，以便屏幕阅读器识别表格的列内容。
+_pptx.instead-of-showing-a-url-or-using-general-phrase	请不要直接显示 URL 或使用“单击此处”之类的笼统用语，而应编写描述所链接内容或用途的文字。
+_pptx.give-each-slide-a-unique-title-such-as-a-number	为每张幻灯片设置唯一的标题（例如编号或副标题），以便屏幕阅读器用户区分各张幻灯片。
+_pptx.insert-table	插入表格
+_pptx.insert-chart	插入图表
+_pptx.insert-picture	插入图片
+_pptx.insert-video	插入视频
+_pptx.drag-to-draw-a-line-shift-for-45-steps-esc-to-ca	拖动以绘制线条（按住 Shift 以 45° 为单位，按 Esc 取消）
+_pptx.drag-to-draw-an-elbow-connector-esc-to-cancel	拖动以绘制肘形连接符（按 Esc 取消）
+_pptx.drag-to-draw-a-curved-connector-esc-to-cancel	拖动以绘制曲线连接符（按 Esc 取消）
+_pptx.drag-to-draw-freehand-esc-to-cancel	拖动以自由绘制（按 Esc 取消）
+_pptx.wordart-default-text	请在此放置您的文字
+_pptx.slide-n	幻灯片 {n}
+_pptx.poster-image	标牌框架图像
+_pptx.kind-background	{kind}背景
+_pptx.slide-n-of-total	第 {n} 张，共 {total} 张
+_pptx.left-indent-pt	左缩进
+_pptx.outer-shadow-count-shapes	外部阴影（{count} 个形状）
+_pptx.100	100%
+_pptx.items	项
+_pptx.kind-count-shapes	{kind}（{count} 个形状）
+_pptx.return-to-normal-view	返回普通视图
+_pptx.first-line-indent-pt	首行缩进
+_pptx.custom-show	自定义放映
+_pptx.add-captions	添加字幕
+_pptx.n-of-total	第 {n} 个，共 {total} 个
+_pptx.speaker-notes	演讲者备注
+_pptx.paragraph-line-spacing-spacing-indentation	段落（行距、间距、缩进）
+_pptx.this-file-is-not-a-picture	此文件不是图片。
+_pptx.glow-count-shapes	发光（{count} 个形状）
+_pptx.can-t-save	无法保存。
+_pptx.enter-valid-values-in-points-for-line-spacing-pa	请为行距、段落间距或缩进输入以磅为单位的有效值。
+_pptx.replace-fonts	替换字体
+_pptx.no-custom-shows-have-been-defined	（尚未定义自定义放映。）
+pptx.master-view.placeholder.insert	插入占位符
+pptx.master-view.placeholder.title	标题
+pptx.master-view.placeholder.text	文本
+pptx.master-view.placeholder.content	内容
+pptx.master-view.placeholder.picture	图片
+pptx.master-view.placeholder.chart	图表
+pptx.master-view.placeholder.table	表格
+pptx.master-view.placeholder.media	媒体
+pptx.notes-master	备注母版
+pptx.notes-format.notes-master-undo-history	备注母版：关闭时将清除撤销历史记录
+pptx.notes-format.notes-master-closed-undo-history	已关闭备注母版（撤销历史记录已清除）
+pptx.notes-format.notes-master-help	移动幻灯片图像、备注、页眉、日期、页脚和页码框并调整其大小，以及更改其文字格式。备注文字按级别设置的样式不会更改
+pptx.notes-format.close-notes-master	退出格式设置模式
+pptx.notes-format.notes-master	备注母版
+pptx.slideshow.notes-smaller	缩小文字
+pptx.slideshow.notes-larger	放大文字
+pptx.slideshow.teleprompter	提词器
+pptx.slideshow.teleprompter-speed	{n} 磅/秒
+pptx.edit-points.smooth	平滑顶点
+pptx.edit-points.straight	直线点
+pptx.edit-points.corner	角部顶点
+pptx.insert-chart.box-whisker	箱形图
+pptx.insert-chart.treemap	树状图
+pptx.insert-chart.sunburst	旭日图
+pptx.print-panel.outline	大纲（幻灯片的标题和文字）
+pptx.animation.build.word	按单词
+pptx.animation.build.letter	按字母
+pptx.chart.ex.own-color	图表自身的颜色
+pptx.chart.ex.increase	增加
+pptx.chart.ex.decrease	减少
+pptx.chart.ex.total	合计
+pptx.math.insert-inline	插入为行内公式（位于所选形状文字的末尾）
+pptx.math.format-unicodemath	UnicodeMath
+pptx.math.format-latex	LaTeX
+pptx.math.copy-latex	复制 LaTeX
+pptx.math.copy-selection-latex	将公式复制为 LaTeX
+pptx.math.latex-copied	已将 LaTeX 复制到剪贴板
+pptx.color-mode	颜色/灰度
+pptx.view.color	颜色
+pptx.view.grayscale	灰度
+pptx.view.high-contrast	黑白
+pptx.accessibility-panel.high-contrast	高对比度视图
+pptx.accessibility-panel.color-view	彩色视图
+pptx.ink.effects	效果
+pptx.ink.custom-color	自定义颜色
+pptx.ink.effect.rainbow	彩虹
+pptx.ink.effect.galaxy	银河
+pptx.ink.effect.lava	熔岩
+pptx.ink.effect.ocean	海洋
+pptx.ink.effect.rose-gold	玫瑰金
+pptx.ink.effect.gold	金色
+pptx.ink.effect.silver	银色
+pptx.ink.effect.bronze	青铜
+pptx.replace-fonts.substitute	设为替代字体
+pptx.replace-fonts.substitute-success	已将“{target}”的替代字体设为“{substitute}”
+pptx.replace-fonts.substitute-removed	已删除“{target}”的替代字体
+pptx.replace-fonts.substitutions-title	已启用的字体替代
+pptx.replace-fonts.missing-fonts-title	缺失的字体（建议替代或嵌入）
+pptx.replace-fonts.embedded-fonts-title	文件中嵌入的字体
+pptx.replace-fonts.embed-button	嵌入字体
+pptx.replace-fonts.embed-success	已将字体“{name}”嵌入演示文稿
+pptx.replace-fonts.remove-embed	删除嵌入
+pptx.replace-fonts.remove-embed-success	已删除嵌入的字体“{name}”
+pptx.photo-album	相册...
+pptx.photo-album.title	相册
+pptx.photo-album.pictures-in-album	相册中的图片
+pptx.photo-album.move-up	上移
+pptx.photo-album.move-down	下移
+pptx.photo-album.remove	删除
+pptx.photo-album.picture-options	图片选项
+pptx.photo-album.bw-on	☑ 所有图片以黑白方式显示
+pptx.photo-album.bw-off	所有图片以黑白方式显示
+pptx.photo-album.captions-on	☑ 所有图片的标题在下面
+pptx.photo-album.captions-off	所有图片的标题在下面
+pptx.photo-album.album-layout	相册版式
+pptx.photo-album.layout.fit-to-slide	适应幻灯片尺寸
+pptx.photo-album.layout.1pic	1 张图片
+pptx.photo-album.layout.2pic	2 张图片
+pptx.photo-album.layout.4pic	4 张图片
+pptx.photo-album.layout.1pic-title	1 张图片（带标题）
+pptx.photo-album.layout.2pic-title	2 张图片（带标题）
+pptx.photo-album.layout.4pic-title	4 张图片（带标题）
+pptx.photo-album.frame-shape	相框形状
+pptx.photo-album.frame.rect	矩形
+pptx.photo-album.frame.round-rect	圆角矩形
+pptx.photo-album.frame.simple-white	简单框架，白色
+pptx.photo-album.frame.simple-black	简单框架，黑色
+pptx.photo-album.frame.compound-black	复合框架，黑色
+pptx.photo-album.frame.center-shadow	居中阴影
+pptx.photo-album.frame.soft-edge	柔化边缘
+pptx.photo-album.create	创建
+pptx.photo-album.create-success	已成功创建相册
+pptx.photo-album.no-pictures	请先向相册中添加图片。
+pptx.animation.chart-build	图表动画
+pptx.animation.chart.whole	作为一个对象
+pptx.animation.chart.series	按系列
+pptx.animation.chart.category	按类别
+pptx.animation.chart.series-el	按系列中的元素
+pptx.animation.chart.category-el	按类别中的元素
+pptx.animation.chart.anim-bg	通过绘制图表背景开始动画
+pptx.animation.dgm-build	SmartArt 动画
+pptx.animation.dgm.whole	作为一个对象
+pptx.animation.dgm.all	同时
+pptx.animation.dgm.one-by-one	逐个
+pptx.animation.dgm.level-at-once	整批级别
+pptx.animation.dgm.level-one-by-one	逐个级别
+pptx.insert.smartart.list	基本块列表
+pptx.insert.smartart.vlist	垂直项目符号列表
+pptx.insert.smartart.process	基本流程
+pptx.insert.smartart.chevron	连续 V 形箭头
+pptx.insert.smartart.cycle	基本循环
+pptx.insert.smartart.hierarchy	组织结构图
+pptx.insert.smartart.relationship	基本关系
+pptx.insert.smartart.matrix	基本矩阵
+pptx.insert.smartart.pyramid	基本棱锥图
+pptx.insert.smartart.picture	图片重点列表
+pptx.smartart.convert-text	转换为 SmartArt
+pptx.smartart.add-shape	向 SmartArt 添加项目
+pptx.smartart.remove-shape	从 SmartArt 删除项目
+pptx.smartart.add-assistant	添加助理
+pptx.smartart.move-up	上移
+pptx.smartart.move-down	下移
+pptx.smartart.promote	升级
+pptx.smartart.demote	降级
+pptx.smartart.text-pane	文本窗格
+pptx.smartart.change-layout	更改版式
+pptx.smartart.layout.list	基本块列表
+pptx.smartart.layout.vlist	垂直项目符号列表
+pptx.smartart.layout.process	基本流程
+pptx.smartart.layout.chevron	连续 V 形箭头
+pptx.smartart.layout.cycle	基本循环
+pptx.smartart.layout.hierarchy	组织结构图
+pptx.smartart.layout.relationship	基本关系
+pptx.smartart.layout.matrix	基本矩阵
+pptx.smartart.layout.pyramid	基本棱锥图
+pptx.smartart.layout.picture	图片重点列表
+pptx.smartart.color	更改颜色
+pptx.smartart.color.colorful	彩色
+pptx.smartart.color.accent1	着色 1（蓝色）
+pptx.smartart.color.accent2	着色 2（橙色）
+pptx.smartart.color.accent3	着色 3（绿色）
+pptx.smartart.color.outline	轮廓
+pptx.review.compare	比较演示文稿…
+pptx.review.accept	接受修订
+pptx.review.accept-all	接受所有修订
+pptx.review.reject	拒绝修订
+pptx.review.reject-all	拒绝所有修订
+pptx.review.end-review	结束审阅
+pptx.compare.title	比较演示文稿
+pptx.compare.no-changes	未发现差异。演示文稿完全相同。
+pptx.compare.accept	接受
+pptx.compare.reject	拒绝
+pptx.compare.cannot-read	无法读取用于比较的演示文稿文件。
+pptx.thesaurus	同义词库
+pptx.thesaurus.select-word	请选择包含单词的形状或文字
+pptx.thesaurus.lookup	正在搜索“{word}”的同义词
+pptx.audio.record	录制
+pptx.audio.stop	停止
+pptx.audio.record-title	录制音频
+pptx.audio.recorded-sound-default	录制的声音
+pptx.audio.sound-name	名称
+pptx.audio.total-sound-length	声音总长度
+pptx.audio.status-ready	就绪
+pptx.audio.status-recording	正在录制...
+pptx.audio.status-recorded	已录制
+pptx.audio.insert-to-slide	插入到幻灯片
+pptx.audio.recorded-inserted	已插入音频“{name}”
+pptx.audio-record	录制音频…
+pptx.media.section-title	压缩媒体和兼容性
+pptx.media.media-count	{count} 个媒体文件
+pptx.media.compress	压缩媒体
+pptx.media.compress-1080p	全高清 (1080p)
+pptx.media.compress-720p	高清 (720p)
+pptx.media.compress-480p	标准 (480p)
+pptx.media.optimize-compatibility	优化兼容性
+pptx.media.no-media-found	此演示文稿中未找到媒体
+pptx.media.already-compressed	媒体已压缩
+pptx.media.compressed-report	已压缩媒体：节省 {saved} KB
+pptx.media.optimized-compatible	所有媒体均已优化兼容性
+pptx.3d-model	3D 模型…
+pptx.3d-model.not-available-here	此环境中无法插入 3D 模型。
+pptx.insert-object	插入对象…
+pptx.insert-object.not-available-here	此环境中无法插入对象。
+pptx.table.distribute	分布
+table.remove-table	删除表格
+pptx.text.edit	编辑文字
+pptx.grid-and-guides	网格和参考线
+pptx.format-shape	设置形状格式…
+pptx.format-picture	设置图片格式…
+pptx.text-direction	文字方向
+pptx.text.autofit	自动调整文字
+pptx.3d-model.panel	3D 模型设置…
+pptx.3d-model.title	3D 模型设置
+pptx.3d-model.views	预设模型视图
+pptx.3d-model.view.default	默认（正面）
+pptx.3d-model.view.above	上方
+pptx.3d-model.view.below	下方
+pptx.3d-model.view.left	左侧
+pptx.3d-model.view.right	右侧
+pptx.3d-model.view.iso-top-left	等轴（左上）
+pptx.3d-model.view.iso-top-right	等轴（右上）
+pptx.3d-model.view.iso-bottom-left	等轴（左下）
+pptx.3d-model.view.iso-bottom-right	等轴（右下）
+pptx.3d-model.view.front-ortho	正交（正面）
+pptx.3d-model.rotation	三轴旋转（X / Y / Z）
+pptx.3d-model.rot-x	X 轴旋转
+pptx.3d-model.rot-y	Y 轴旋转
+pptx.3d-model.rot-z	Z 轴旋转
+pptx.3d-model.pan-zoom	平移和缩放
+pptx.3d-model.pan-left	← 向左平移
+pptx.3d-model.pan-right	向右平移 →
+pptx.3d-model.pan-up	↑ 向上平移
+pptx.3d-model.pan-down	↓ 向下平移
+pptx.3d-model.zoom-in	放大（+25%）
+pptx.3d-model.zoom-out	缩小（-25%）
+pptx.3d-model.pos-size	模型位置和大小
+pptx.3d-model.width-plus	宽度 +10%
+pptx.3d-model.width-minus	宽度 -10%
+pptx.3d-model.height-plus	高度 +10%
+pptx.3d-model.height-minus	高度 -10%
+pptx.3d-model.reset	重置 3D 模型
+pptx.3d-model.reset-size	重置模型和大小
+pptx.3d-model.scenes	场景选择和播放
+pptx.3d-model.scene.1	场景 1（默认）
+pptx.3d-model.scene.2	场景 2（分解）
+pptx.3d-model.scene.3	场景 3（旋转）
+pptx.3d-model.scene.4	场景 4（脉冲）
+pptx.3d-model.play	播放
+pptx.3d-model.pause	暂停
+pptx.3d-model.animations	3D 动画效果
+pptx.3d-model.anim.arrive	到达
+pptx.3d-model.anim.turntable	转盘
+pptx.3d-model.anim.swing	摆动
+pptx.3d-model.anim.jump-turn	跳转
+pptx.3d-model.anim.leave	离开
+pptx.record-preview	录制预览…
+pptx.record-preview.title	录制预览
+pptx.record-preview.play	播放
+pptx.record-preview.pause	暂停
+pptx.record-preview.prev-slide	上一张
+pptx.record-preview.next-slide	下一张
+pptx.record-preview.seconds	幻灯片时间
+pptx.record-preview.on-click	单击时
+pptx.record-preview.automatic	自动
+pptx.record-preview.start-show	从当前幻灯片开始放映
+pptx.screen-reader	屏幕阅读器导航…
+pptx.screen-reader.title	屏幕阅读器导航
+pptx.screen-reader.current	当前朗读内容
+pptx.screen-reader.prev	上一项
+pptx.screen-reader.next	下一项
+pptx.screen-reader.read-aloud	朗读当前项
+pptx.screen-reader.stop-aloud	停止朗读
+pptx.screen-reader.filter.all	全部
+pptx.screen-reader.filter.title	标题
+pptx.screen-reader.filter.text	正文和文字
+pptx.screen-reader.filter.table	表格
+pptx.screen-reader.filter.chart	图表
+pptx.screen-reader.filter.media	图片和媒体
+pptx.screen-reader.filter.notes	备注和批注
+pptx.trust-center	信任中心…
+pptx.trust-center.title	信任中心和安全设置
+pptx.trust-center.links-warning	打开含有外部链接的演示文稿时显示警告
+pptx.trust-center.media-warning	播放外部媒体或链接的剪辑前先确认
+pptx.trust-center.protected-view	在受保护的视图（只读）中打开来自不受信任位置的文件
+pptx.trust-center.macro-note	启用宏的文件（.pptm / .ppsm / .potm）在往返保存时会被安全保留，且不会执行 VBA 代码。
+pptx.common.close	关闭
+pptx.compare.kind.text-box	文本框
+pptx.compare.kind.picture	图片
+pptx.compare.kind.chart	图表
+pptx.compare.kind.line	线条
+pptx.compare.kind.shape	形状
+pptx.compare.kind.table	表格
+pptx.compare.kind.object	对象
+pptx.compare.title-count	{title}（{n} 处更改）
+pptx.compare.slide-added	➕ [已添加幻灯片] 幻灯片 {n}：{title}
+pptx.compare.slide-deleted	➖ [已删除幻灯片] 幻灯片 {n}：{title}
+pptx.compare.slide-modified	📝 幻灯片 {n}：{title}
+pptx.compare.shape-added	  - 已添加形状：{kind}
+pptx.compare.shape-deleted	  - 已删除形状：{name}
+pptx.compare.text-changed	  - 文字已更改（{name}）：“{old}” → “{new}”
+pptx.compare.frame-changed	  - 位置和大小已更改：{name}
+pptx.compare.notes-changed	  - 备注已更改：“{old}” → “{new}”
+pptx.smartart.item.item-n	项目 {n}
+pptx.smartart.item.step-n	步骤 {n}
+pptx.smartart.item.plan	计划
+pptx.smartart.item.do	执行
+pptx.smartart.item.evaluate	评估
+pptx.smartart.item.improve	改进
+pptx.smartart.item.leader	负责人
+pptx.smartart.item.member-a	成员 A
+pptx.smartart.item.member-b	成员 B
+pptx.smartart.item.element-a	要素 A
+pptx.smartart.item.element-b	要素 B
+pptx.smartart.item.quadrant-n	象限 {n}
+pptx.smartart.item.quadrant	象限
+pptx.smartart.item.top	顶部
+pptx.smartart.item.middle	中部
+pptx.smartart.item.base	底部
+pptx.smartart.item.item-a	项目 A
+pptx.smartart.item.assistant	助理
+pptx.smartart.color.blue-short	蓝色
+pptx.smartart.color.orange-short	橙色
+pptx.smartart.color.green-short	绿色
+pptx.smartart.color.outline-short	轮廓
+pptx.smartart.select-prompt	请选择 SmartArt 图形。
+pptx.smartart.item.item-b	项目 B
+pptx.find.clear	清除
+pptx.inspect.remove-properties	删除属性和个人信息
+pptx.chart.legend.trendline.linear	线性（{series}）
+pptx.chart.legend.trendline.exp	指数（{series}）
+pptx.chart.legend.trendline.log	对数（{series}）
+pptx.chart.legend.trendline.poly	多项式（{series}）
+pptx.chart.legend.trendline.power	乘幂（{series}）
+pptx.chart.legend.trendline.moving-avg	{period} 期移动平均（{series}）
+pptx.tools.word-count	幻灯片：{slides}，字数：{words}，字符数（不含空格）：{chars}
+
+pptx.common.automatic	自动
+pptx.common.seconds-unit	秒
+pptx.paragraph-panel.keep-existing	保持当前
+pptx.smartart.add-item-short	添加
+pptx.3d-model.zoom	缩放
+pptx.guides.add-vertical	添加垂直参考线
+pptx.guides.add-horizontal	添加水平参考线
+pptx.guides.remove-all	删除所有参考线
+pptx.master-view.rename	重命名
+pptx.master-view.duplicate-layout	复制版式
+pptx.master-view.delete-layout	删除版式
+pptx.master-view.apply-to-slide	应用于幻灯片并关闭
+pptx.master-view.layout-in-use	无法删除幻灯片正在使用的版式。
+pptx.animation.preset.blinds	百叶窗
+pptx.animation.preset.blinds.horizontal	水平
+pptx.animation.preset.blinds.vertical	垂直
+pptx.animation.preset.box	盒状
+pptx.animation.preset.box.in	向内
+pptx.animation.preset.box.out	向外
+pptx.animation.preset.checkerboard	棋盘
+pptx.animation.preset.checkerboard.across	跨越
+pptx.animation.preset.checkerboard.down	向下
+pptx.animation.preset.circle	圆形扩展
+pptx.animation.preset.circle.in	向内
+pptx.animation.preset.circle.out	向外
+pptx.animation.preset.diamond	菱形
+pptx.animation.preset.diamond.in	向内
+pptx.animation.preset.diamond.out	向外
+pptx.animation.preset.peek	切入
+pptx.animation.preset.peek.bottom	自底部
+pptx.animation.preset.peek.left	自左侧
+pptx.animation.preset.peek.right	自右侧
+pptx.animation.preset.peek.top	自顶部
+pptx.animation.preset.plus	十字形扩展
+pptx.animation.preset.plus.in	向内
+pptx.animation.preset.plus.out	向外
+pptx.animation.preset.randombar	随机线条
+pptx.animation.preset.randombar.horizontal	水平
+pptx.animation.preset.randombar.vertical	垂直
+pptx.animation.preset.split	劈裂
+pptx.animation.preset.split.out-vertical	上下向中间收缩
+pptx.animation.preset.split.in-vertical	中间向上下展开
+pptx.animation.preset.split.out-horizontal	左右向中间收缩
+pptx.animation.preset.split.in-horizontal	中间向左右展开
+pptx.animation.preset.strips	条纹
+pptx.animation.preset.strips.down-left	左下
+pptx.animation.preset.strips.up-left	左上
+pptx.animation.preset.strips.down-right	右下
+pptx.animation.preset.strips.up-right	右上
+pptx.animation.preset.other	其他效果
+transition.checker	棋盘
+transition.blinds	百叶窗
+transition.comb	梳理
+transition.strips	条纹
+transition.wedge	楔入
+transition.diamond	菱形
+transition.plus	加号
+transition.random	随机
+transition.newsflash	新闻快报
+transition.switch	切换
+transition.flip	翻转
+transition.honeycomb	蜂巢
+transition.cube	立方体
+transition.box	框
+transition.rotate	旋转
+transition.orbit	轨道
+transition.doors	门
+transition.window	窗口
+transition.ferris	摩天轮
+transition.gallery	库
+transition.conveyor	传送带
+transition.pan	平移
+transition.warp	扭曲
+transition.flythrough	飞越
+transition.flash	闪光
+transition.shred	碎片
+transition.reveal	揭开
+transition.wheelReverse	时钟
+transition.curtains	帘式
+transition.wind	风
+transition.prestige	檐篷
+transition.fracture	断裂
+transition.crush	压碎
+transition.peelOff	剥离
+transition.pageCurlDouble	双页卷曲
+transition.pageCurlSingle	单页卷曲
+transition.airplane	飞机
+transition.origami	折纸
+transition.fallOver	倒下
+transition.drape	悬垂
+transition.dir.left-down	自左下部
+transition.dir.left-up	自左上部
+transition.dir.right-down	自右下部
+transition.dir.right-up	自右上部
+transition.dir.center	自中心
+transition.dir.smoothly	平滑
+transition.dir.through-black	淡出到黑色
+transition.dir.strips-in	条纹向内
+transition.dir.strips-out	条纹向外
+transition.dir.rects-in	矩形向内
+transition.dir.rects-out	矩形向外
+pptx.animation.trigger.shape-click	单击形状时
+pptx.animation.trigger.target	形状
+pptx.animation.unit.seconds	秒
+pptx.gradient-panel.path-shape	形状
+pptx.gradient-panel.stop-n	渐变光圈 {n}
+pptx.animation.pane.col.order	顺序
+pptx.animation.pane.col.effect	形状和效果
+pptx.animation.pane.total	共 {s} 秒
+pptx.zoom.summary-section	摘要节
+pptx.zoom.summary-needs-sections	摘要缩放定位需要节。请先添加节。
+pptx.notes-format.close-format-editing	关闭格式编辑
+pptx.animation.media.play	播放
+pptx.animation.media.pause	暂停
+pptx.animation.media.stop	停止
+pptx.animation.media.class	媒体
+pptx.animation.panel.effect-change	更改效果
+transition.dir.smoothly-left	自左侧平滑
+transition.dir.smoothly-right	自右侧平滑
+transition.dir.through-black-left	自左侧淡出到黑色
+transition.dir.through-black-right	自右侧淡出到黑色
+transition.dir.diamonds-right	菱形自右侧
+transition.dir.diamonds-down	菱形自底部
+transition.dir.diamonds-left	菱形自左侧
+transition.dir.diamonds-up	菱形自顶部
+transition.dir.hexagons-right	六边形自右侧
+transition.dir.hexagons-down	六边形自底部
+transition.dir.hexagons-left	六边形自左侧
+transition.dir.hexagons-up	六边形自顶部
+transition.dir.in-bounce	向内并弹跳
+transition.dir.out-bounce	向外并弹跳
+# Names of PowerPoint's animation effects (made by scripts/gen-animation-presets.py)
+pptx.animation.cat.entr.1	出现
+pptx.animation.cat.entr.2	飞入
+pptx.animation.cat.entr.2.1	向上
+pptx.animation.cat.entr.2.2	向右
+pptx.animation.cat.entr.2.4	向下
+pptx.animation.cat.entr.2.8	向左
+pptx.animation.cat.entr.2.9	左上
+pptx.animation.cat.entr.2.3	右上
+pptx.animation.cat.entr.2.6	右下
+pptx.animation.cat.entr.2.12	左下
+pptx.animation.cat.entr.3	百叶窗
+pptx.animation.cat.entr.3.10	水平
+pptx.animation.cat.entr.3.5	垂直
+pptx.animation.cat.entr.4	盒状
+pptx.animation.cat.entr.4.16	向内
+pptx.animation.cat.entr.4.32	向外
+pptx.animation.cat.entr.5	棋盘
+pptx.animation.cat.entr.5.10	水平
+pptx.animation.cat.entr.5.5	垂直
+pptx.animation.cat.entr.6	圆形扩展
+pptx.animation.cat.entr.6.16	向内
+pptx.animation.cat.entr.6.32	向外
+pptx.animation.cat.entr.7	缓慢进入
+pptx.animation.cat.entr.7.1	向上
+pptx.animation.cat.entr.7.2	向右
+pptx.animation.cat.entr.7.4	向下
+pptx.animation.cat.entr.7.8	向左
+pptx.animation.cat.entr.8	菱形
+pptx.animation.cat.entr.8.16	向内
+pptx.animation.cat.entr.8.32	向外
+pptx.animation.cat.entr.9	溶解
+pptx.animation.cat.entr.10	淡化
+pptx.animation.cat.entr.11	闪烁一次
+pptx.animation.cat.entr.12	切入
+pptx.animation.cat.entr.12.1	向上
+pptx.animation.cat.entr.12.2	向右
+pptx.animation.cat.entr.12.4	向下
+pptx.animation.cat.entr.12.8	向左
+pptx.animation.cat.entr.13	十字形扩展
+pptx.animation.cat.entr.13.16	向内
+pptx.animation.cat.entr.13.32	向外
+pptx.animation.cat.entr.14	随机线条
+pptx.animation.cat.entr.14.10	水平
+pptx.animation.cat.entr.14.5	垂直
+pptx.animation.cat.entr.15	螺旋飞入
+pptx.animation.cat.entr.16	劈裂
+pptx.animation.cat.entr.16.26	水平向内
+pptx.animation.cat.entr.16.42	水平向外
+pptx.animation.cat.entr.16.21	垂直向内
+pptx.animation.cat.entr.16.37	垂直向外
+pptx.animation.cat.entr.17	伸展
+pptx.animation.cat.entr.17.1	向上
+pptx.animation.cat.entr.17.2	向右
+pptx.animation.cat.entr.17.4	向下
+pptx.animation.cat.entr.17.8	向左
+pptx.animation.cat.entr.17.10	水平
+pptx.animation.cat.entr.18	条纹
+pptx.animation.cat.entr.18.9	左上
+pptx.animation.cat.entr.18.3	右上
+pptx.animation.cat.entr.18.6	右下
+pptx.animation.cat.entr.18.12	左下
+pptx.animation.cat.entr.19	旋转进入
+pptx.animation.cat.entr.19.10	水平
+pptx.animation.cat.entr.19.5	垂直
+pptx.animation.cat.entr.20	楔入
+pptx.animation.cat.entr.21	轮子
+pptx.animation.cat.entr.21.1	1 根轮辐
+pptx.animation.cat.entr.21.2	2 根轮辐
+pptx.animation.cat.entr.21.3	3 根轮辐
+pptx.animation.cat.entr.21.4	4 根轮辐
+pptx.animation.cat.entr.21.8	8 根轮辐
+pptx.animation.cat.entr.22	擦除
+pptx.animation.cat.entr.22.1	向上
+pptx.animation.cat.entr.22.2	向右
+pptx.animation.cat.entr.22.4	向下
+pptx.animation.cat.entr.22.8	向左
+pptx.animation.cat.entr.23	基本缩放
+pptx.animation.cat.entr.23.16	向内
+pptx.animation.cat.entr.23.32	向外
+pptx.animation.cat.entr.23.272	略微向内
+pptx.animation.cat.entr.23.528	从中心向内
+pptx.animation.cat.entr.23.288	略微向外
+pptx.animation.cat.entr.23.36	自底部向外
+pptx.animation.cat.entr.24	随机效果
+pptx.animation.cat.entr.25	回旋
+pptx.animation.cat.entr.26	弹跳
+pptx.animation.cat.entr.27	颜色揭示
+pptx.animation.cat.entr.28	字幕式
+pptx.animation.cat.entr.29	渐入
+pptx.animation.cat.entr.30	浮动
+pptx.animation.cat.entr.31	增大并旋转
+pptx.animation.cat.entr.34	光速
+pptx.animation.cat.entr.35	风车
+pptx.animation.cat.entr.37	上升
+pptx.animation.cat.entr.38	嗖
+pptx.animation.cat.entr.39	细线
+pptx.animation.cat.entr.40	展开
+pptx.animation.cat.entr.41	挥鞭式
+pptx.animation.cat.entr.42	上浮
+pptx.animation.cat.entr.43	中心旋转
+pptx.animation.cat.entr.45	淡化旋转
+pptx.animation.cat.entr.47	下浮
+pptx.animation.cat.entr.48	弹弓
+pptx.animation.cat.entr.49	旋转器
+pptx.animation.cat.entr.50	弹性伸展
+pptx.animation.cat.entr.51	拉链
+pptx.animation.cat.entr.52	向上弧线
+pptx.animation.cat.entr.53	淡化缩放
+pptx.animation.cat.entr.53.16	向内
+pptx.animation.cat.entr.53.528	从中心向内
+pptx.animation.cat.entr.54	滑翔
+pptx.animation.cat.entr.55	展开
+pptx.animation.cat.entr.56	翻转
+pptx.animation.cat.entr.58	折叠
+pptx.animation.cat.exit.1	消失
+pptx.animation.cat.exit.2	飞出
+pptx.animation.cat.exit.2.1	向上
+pptx.animation.cat.exit.2.2	向右
+pptx.animation.cat.exit.2.4	向下
+pptx.animation.cat.exit.2.8	向左
+pptx.animation.cat.exit.2.9	左上
+pptx.animation.cat.exit.2.3	右上
+pptx.animation.cat.exit.2.6	右下
+pptx.animation.cat.exit.2.12	左下
+pptx.animation.cat.exit.3	百叶窗
+pptx.animation.cat.exit.3.10	水平
+pptx.animation.cat.exit.3.5	垂直
+pptx.animation.cat.exit.4	盒状
+pptx.animation.cat.exit.4.16	向内
+pptx.animation.cat.exit.4.32	向外
+pptx.animation.cat.exit.5	棋盘
+pptx.animation.cat.exit.5.10	水平
+pptx.animation.cat.exit.5.5	垂直
+pptx.animation.cat.exit.6	圆形扩展
+pptx.animation.cat.exit.6.16	向内
+pptx.animation.cat.exit.6.32	向外
+pptx.animation.cat.exit.7	缓慢移出
+pptx.animation.cat.exit.7.1	向上
+pptx.animation.cat.exit.7.2	向右
+pptx.animation.cat.exit.7.4	向下
+pptx.animation.cat.exit.7.8	向左
+pptx.animation.cat.exit.8	菱形
+pptx.animation.cat.exit.8.16	向内
+pptx.animation.cat.exit.8.32	向外
+pptx.animation.cat.exit.9	溶解
+pptx.animation.cat.exit.10	淡化
+pptx.animation.cat.exit.11	闪烁一次
+pptx.animation.cat.exit.12	切出
+pptx.animation.cat.exit.12.1	向上
+pptx.animation.cat.exit.12.2	向右
+pptx.animation.cat.exit.12.4	向下
+pptx.animation.cat.exit.12.8	向左
+pptx.animation.cat.exit.13	十字形扩展
+pptx.animation.cat.exit.13.16	向内
+pptx.animation.cat.exit.13.32	向外
+pptx.animation.cat.exit.14	随机线条
+pptx.animation.cat.exit.14.10	水平
+pptx.animation.cat.exit.14.5	垂直
+pptx.animation.cat.exit.15	螺旋飞出
+pptx.animation.cat.exit.16	劈裂
+pptx.animation.cat.exit.16.26	水平向内
+pptx.animation.cat.exit.16.42	水平向外
+pptx.animation.cat.exit.16.21	垂直向内
+pptx.animation.cat.exit.16.37	垂直向外
+pptx.animation.cat.exit.17	伸展
+pptx.animation.cat.exit.17.1	向上
+pptx.animation.cat.exit.17.2	向右
+pptx.animation.cat.exit.17.4	向下
+pptx.animation.cat.exit.17.8	向左
+pptx.animation.cat.exit.17.10	水平
+pptx.animation.cat.exit.18	条纹
+pptx.animation.cat.exit.18.9	左上
+pptx.animation.cat.exit.18.3	右上
+pptx.animation.cat.exit.18.6	右下
+pptx.animation.cat.exit.18.12	左下
+pptx.animation.cat.exit.19	旋转退出
+pptx.animation.cat.exit.19.10	水平
+pptx.animation.cat.exit.19.5	垂直
+pptx.animation.cat.exit.20	楔入
+pptx.animation.cat.exit.21	轮子
+pptx.animation.cat.exit.21.1	1 根轮辐
+pptx.animation.cat.exit.21.2	2 根轮辐
+pptx.animation.cat.exit.21.3	3 根轮辐
+pptx.animation.cat.exit.21.4	4 根轮辐
+pptx.animation.cat.exit.21.8	8 根轮辐
+pptx.animation.cat.exit.22	擦除
+pptx.animation.cat.exit.22.1	向上
+pptx.animation.cat.exit.22.2	向右
+pptx.animation.cat.exit.22.4	向下
+pptx.animation.cat.exit.22.8	向左
+pptx.animation.cat.exit.23	基本缩放
+pptx.animation.cat.exit.23.16	向内
+pptx.animation.cat.exit.23.32	自底部向外
+pptx.animation.cat.exit.23.272	略微向内
+pptx.animation.cat.exit.23.288	略微向外
+pptx.animation.cat.exit.24	随机效果
+pptx.animation.cat.exit.25	回旋
+pptx.animation.cat.exit.26	弹跳
+pptx.animation.cat.exit.27	颜色揭示
+pptx.animation.cat.exit.28	倒带
+pptx.animation.cat.exit.29	渐入
+pptx.animation.cat.exit.30	浮动
+pptx.animation.cat.exit.31	增大并旋转
+pptx.animation.cat.exit.34	光速
+pptx.animation.cat.exit.35	风车
+pptx.animation.cat.exit.37	上升
+pptx.animation.cat.exit.38	嗖
+pptx.animation.cat.exit.39	细线
+pptx.animation.cat.exit.40	展开
+pptx.animation.cat.exit.41	挥鞭式
+pptx.animation.cat.exit.42	浮出
+pptx.animation.cat.exit.43	中心旋转
+pptx.animation.cat.exit.45	淡化旋转
+pptx.animation.cat.exit.47	向下浮出
+pptx.animation.cat.exit.48	弹弓
+pptx.animation.cat.exit.49	旋转器
+pptx.animation.cat.exit.50	弹性伸展
+pptx.animation.cat.exit.51	拉链
+pptx.animation.cat.exit.52	向上弧线
+pptx.animation.cat.exit.53	淡化缩放
+pptx.animation.cat.exit.53.32	从中心向外
+pptx.animation.cat.exit.54	滑翔
+pptx.animation.cat.exit.55	展开
+pptx.animation.cat.exit.56	翻转
+pptx.animation.cat.exit.58	折叠
+pptx.animation.cat.emph.36	闪烁
+pptx.animation.cat.emph.1	更改填充颜色
+pptx.animation.cat.emph.2	更改字体
+pptx.animation.cat.emph.3	更改字体颜色
+pptx.animation.cat.emph.4	更改字号
+pptx.animation.cat.emph.5	更改字形
+pptx.animation.cat.emph.6	放大/缩小
+pptx.animation.cat.emph.7	更改线条颜色
+pptx.animation.cat.emph.8	陀螺旋
+pptx.animation.cat.emph.9	透明
+pptx.animation.cat.emph.10	加粗闪烁
+pptx.animation.cat.emph.14	爆炸
+pptx.animation.cat.emph.15	加粗展示
+pptx.animation.cat.emph.16	画笔颜色
+pptx.animation.cat.emph.18	画笔下划线
+pptx.animation.cat.emph.19	颜色混合
+pptx.animation.cat.emph.20	彩色脉冲
+pptx.animation.cat.emph.21	补色
+pptx.animation.cat.emph.22	补色 2
+pptx.animation.cat.emph.23	对比色
+pptx.animation.cat.emph.24	加深
+pptx.animation.cat.emph.25	去饱和
+pptx.animation.cat.emph.26	闪光灯
+pptx.animation.cat.emph.27	闪烁
+pptx.animation.cat.emph.28	彩色延伸
+pptx.animation.cat.emph.30	变淡
+pptx.animation.cat.emph.31	样式强调
+pptx.animation.cat.emph.32	跷跷板
+pptx.animation.cat.emph.33	垂直延伸
+pptx.animation.cat.emph.34	波浪形
+pptx.animation.cat.path.1	圆形
+pptx.animation.cat.path.2	直角三角形
+pptx.animation.cat.path.3	菱形
+pptx.animation.cat.path.4	六边形
+pptx.animation.cat.path.5	五角星
+pptx.animation.cat.path.6	新月形
+pptx.animation.cat.path.7	正方形
+pptx.animation.cat.path.8	梯形
+pptx.animation.cat.path.9	心形
+pptx.animation.cat.path.10	八边形
+pptx.animation.cat.path.11	六角星
+pptx.animation.cat.path.12	橄榄球形
+pptx.animation.cat.path.13	等边三角形
+pptx.animation.cat.path.14	平行四边形
+pptx.animation.cat.path.15	五边形
+pptx.animation.cat.path.16	四角星
+pptx.animation.cat.path.17	八角星
+pptx.animation.cat.path.18	泪滴形
+pptx.animation.cat.path.19	尖角星
+pptx.animation.cat.path.20	曲线正方形
+pptx.animation.cat.path.21	曲线 X
+pptx.animation.cat.path.22	垂直 8 字形
+pptx.animation.cat.path.23	曲线星形
+pptx.animation.cat.path.24	环形
+pptx.animation.cat.path.25	圆锯形
+pptx.animation.cat.path.26	水平 8 字形
+pptx.animation.cat.path.27	花生形
+pptx.animation.cat.path.28	四叶 8 字形
+pptx.animation.cat.path.29	中子形
+pptx.animation.cat.path.30	嗖形
+pptx.animation.cat.path.31	豆形
+pptx.animation.cat.path.32	加号
+pptx.animation.cat.path.33	倒三角形
+pptx.animation.cat.path.34	倒正方形
+pptx.animation.cat.path.35	向左
+pptx.animation.cat.path.36	右转
+pptx.animation.cat.path.37	向下弧线
+pptx.animation.cat.path.38	之字形
+pptx.animation.cat.path.39	S 形曲线 2
+pptx.animation.cat.path.40	正弦波
+pptx.animation.cat.path.41	向左弹跳
+pptx.animation.cat.path.42	向下
+pptx.animation.cat.path.43	上转
+pptx.animation.cat.path.44	向上弧线
+pptx.animation.cat.path.45	心跳
+pptx.animation.cat.path.46	向右螺旋
+pptx.animation.cat.path.47	波浪
+pptx.animation.cat.path.48	向左曲线
+pptx.animation.cat.path.49	向右下对角线
+pptx.animation.cat.path.50	下转
+pptx.animation.cat.path.51	向左弧线
+pptx.animation.cat.path.52	漏斗
+pptx.animation.cat.path.53	弹簧
+pptx.animation.cat.path.54	向右弹跳
+pptx.animation.cat.path.55	向左螺旋
+pptx.animation.cat.path.56	向右上对角线
+pptx.animation.cat.path.57	右上转
+pptx.animation.cat.path.58	向右弧线
+pptx.animation.cat.path.59	S 形曲线 1
+pptx.animation.cat.path.60	衰减波
+pptx.animation.cat.path.61	向右曲线
+pptx.animation.cat.path.62	向下阶梯
+pptx.animation.cat.path.64	向上
+pptx.animation.cat.path.63	向右
+pptx.animation.more-effects	更多效果
+transition.dir.from-top	自顶部
+transition.dir.from-right	自右侧
+transition.dir.from-left	自左侧
+transition.dir.from-bottom	自底部
+transition.dir.from-right-up	自右上部
+transition.dir.from-right-down	自右下部
+transition.dir.from-left-up	自左上部
+transition.dir.from-left-down	自左下部
+transition.dir.toward-left-down	向左下
+transition.dir.toward-left-up	向左上
+transition.dir.toward-right-down	向右下
+transition.dir.toward-right-up	向右上
+pptx.wrap.menu	文字环绕
+pptx.wrap.none	无
+pptx.wrap.square	四周型
+pptx.wrap.top-bottom	上下型
+pptx.wrap.margin-0	距离 0 毫米
+pptx.wrap.margin-2	距离 2 毫米
+pptx.wrap.margin-5	距离 5 毫米
+pptx.wrap.margin-10	距离 10 毫米
+pptx.wrap.ignore	忽略文字环绕
+pptx.chain.menu	链接文本框
+pptx.chain.link	创建链接
+pptx.chain.unlink	断开链接
+pptx.chain.next	转到下一个文本框
+pptx.chain.previous	转到上一个文本框
+pptx.frame-panel.wrap-section	文字环绕
+pptx.frame-panel.wrap-left-mm	环绕距离：左（毫米）
+pptx.frame-panel.wrap-top-mm	环绕距离：上（毫米）
+pptx.frame-panel.wrap-right-mm	环绕距离：右（毫米）
+pptx.frame-panel.wrap-bottom-mm	环绕距离：下（毫米）
+pptx.frame-panel.wrap-distance-range	请输入 0 至 50 毫米的环绕距离。
+slideshow.narration	播放旁白
+slideshow.use-timings	使用计时
+slideshow.media-controls	显示媒体控件
+slideshow.captions-always	始终使用字幕
+slideshow.captions-settings	字幕设置
+slideshow.monitor	监视器
+slideshow.presenter-tools	使用演示者视图
+transition.duration	持续时间
+transition.after	换片方式
+shape.effects.title-text-outline	文本轮廓
+shape.effects.title-text-shadow	文本阴影
+shape.effects.title-text-glow	文本发光
+shape.effects.enable-5	启用文本轮廓
+shape.effects.enable-6	启用文本阴影
+shape.effects.enable-7	启用文本发光
+shape.effects.text-outline-color	颜色
+shape.effects.text-outline-width	宽度
+shape.effects.text-shadow-color	颜色
+shape.effects.text-shadow-transparency	透明度
+shape.effects.text-shadow-size	大小
+shape.effects.text-shadow-blur	模糊
+shape.effects.text-shadow-angle	角度
+shape.effects.text-shadow-distance	距离
+shape.effects.text-glow-color	颜色
+shape.effects.text-glow-transparency	透明度
+shape.effects.text-glow-size	大小
+pptx.sidebar.text-fill	文本填充
+shape.effects.panel-title	设置形状格式
+shape.effects.text	文本
+pptx.export-html	网页 (.html)
+pptx.html-label-chart	图表
+pptx.html-label-diagram	SmartArt
+pptx.html-label-picture	图片
+pptx.html-label-object	对象
+pptx.html-label-slide	幻灯片 {n}
+pptx.html-no-slides	没有可导出的幻灯片（全部已隐藏）
+pptx.html-too-large	图片过大，无法导出为网页
+pptx.html-exported	已导出到 {path}
+pptx.html-export-failed	无法导出：{error}
+pptx.grid-guides.settings	网格和参考线设置...
+pptx.grid-guides-panel.snap-to-grid	对象与网格对齐
+pptx.grid-guides-panel.snap-to-objects	对象与其他对象对齐
+pptx.grid-guides-panel.spacing-cm	网格间距
+pptx.grid-guides-panel.show-grid	在屏幕上显示网格
+pptx.grid-guides-panel.show-guides	在屏幕上显示绘图参考线
+pptx.grid-guides-panel.smart-guides	形状对齐时显示智能参考线
+pptx.grid-guides-panel.spacing-error	请输入 0.03 厘米至 14.2 厘米的网格间距数值
+pptx.links.enter-address	请输入链接地址，或选择本文档中的位置。

@@ -28,7 +28,7 @@ impl Default for Options {
 thread_local! {pub(crate) static OPTIONS:std::cell::Cell<Options>=std::cell::Cell::new(Options::default());}
 pub(crate) struct Content {
     pub body: AnyElement,
-    pub editor: WeakEntity<SlideEditor>,
+    pub editor: WeakEntity<BaseEditor>,
     pub key: Option<&'static str>,
     pub options: Options,
 }

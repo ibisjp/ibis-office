@@ -21,7 +21,7 @@ use crate::shell::chrome::{MenuId, MenuItem, Menus, SidebarPanel};
 
 /// The narrowest the zoom, width and height tracks of the 3D model pane are drawn; a row goes to two lines (the slider on the full width) before the track gets narrower.
 const THREED_SLIDER_TRACK: Pixels = px(100.);
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -145,7 +145,7 @@ fn auto_shape_of(kind: &ShapeKind) -> Option<AutoShape> {
 }
 
 #[ibis_office_macros::editor_ext(ThreedAndNav)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_3d_model_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let (x, y, z) = self.selected_3d_model_rotation_deg();
         let rotation: Vec<_> = [x, y, z].into_iter().map(|value| cx.new(|cx| InputState::new(window, cx).default_value(value.to_string()))).collect();
@@ -495,11 +495,11 @@ impl SlideEditor {
             this.set_selected_3d_model_view(view, cx);
             this.sync_3d_panel_controls(w, cx);
         }).into()).collect();
-        let views_grid = crate::shell::chrome::Dropdown::from_entries("pptx-3d-views",text(ThreeDModelView::ALL[selected].label_key()),entries,true,0,&cx.weak_entity()).into_any_element();
+        let views_grid = crate::shell::chrome::dropdown_row("", crate::shell::chrome::Dropdown::from_entries("pptx-3d-views",text(ThreeDModelView::ALL[selected].label_key()),entries,true,0,&cx.weak_entity()));
         let mut rot_controls = v_flex().gap_2().child(div().child(text("pptx.3d-model.rotation")));
         for (axis, key) in ["pptx.3d-model.rot-x", "pptx.3d-model.rot-y", "pptx.3d-model.rot-z"].into_iter().enumerate() {
             if let Some(field) = p.rotation.get(axis) {
-                rot_controls = rot_controls.child(crate::shell::chrome::text_field_row(text(key), crate::shell::chrome::text_field(field).unit("°", px(24.)).spinner(SharedString::from(format!("3d-rotation-{axis}")), crate::shell::chrome::SpinnerSpec::new(1.).range(-360., 360.).integer_only(), cx, |_, _, _, _| {})));
+                rot_controls = rot_controls.child(crate::shell::chrome::text_field_row(text(key), crate::shell::chrome::text_field(field).unit("°", px(24.)).spinner(SharedString::from(format!("3d-rotation-{axis}")), crate::shell::chrome::SpinnerSpec::new(1., 3).range(-360., 360.).integer_only(), cx, |_, _, _, _| {})));
             }
         }
         let mut pan_buttons = h_flex().gap_1();
@@ -517,7 +517,7 @@ impl SlideEditor {
             crate::shell::chrome::ButtonGroupItem::new("3d-reset-size", text("pptx.3d-model.reset-size")).on_click(cx.listener(|this, _, w, cx| {this.reset_selected_3d_model(true, cx);this.sync_3d_panel_controls(w, cx);})),
         ]));
 
-        let mut scene_row = h_flex().gap_1().flex_wrap();
+        let mut scene_radios = Vec::new();
         for idx in 1..=4u8 {
             let key = match idx {
                 1 => "pptx.3d-model.scene.1",
@@ -526,7 +526,7 @@ impl SlideEditor {
                 _ => "pptx.3d-model.scene.4",
             };
             let btn = |click| crate::shell::chrome::radio_button(SharedString::from(format!("3d-scene-{idx}")),cur_scene == idx,false,text(key),click);
-            scene_row = scene_row.child(btn(cx.listener(move |this, _, _, cx| {
+            scene_radios.push(btn(cx.listener(move |this, _, _, cx| {
                 this.select_3d_model_scene(idx, cx);
             })));
         }
@@ -535,7 +535,7 @@ impl SlideEditor {
         let scene_controls = v_flex()
             .gap_1()
             .child(div().text_sm().font_weight(FontWeight::BOLD).child(text("pptx.3d-model.scenes")))
-            .child(scene_row)
+            .child(crate::shell::chrome::radio_group_row("", scene_radios))
             .child(
                 crate::shell::chrome::primary_button("3d-toggle-play")
                     .small()
@@ -549,13 +549,12 @@ impl SlideEditor {
         // One effect at a time (choosing another replaces it), so it is a radio group, with "none" to remove it.
         let current_anim = self.target_3d_model_shape_id().and_then(|id| self.current_3d_model_animation(id));
         let has_anim = self.target_3d_model_shape_id().is_some_and(|id| self.slide().animations.iter().any(|a| a.shape == id));
-        let anim_row = crate::shell::chrome::radio_group()
-            .child(crate::shell::chrome::radio_button("3d-anim-none", !has_anim, false, text("_shell.none"),
+        let anim_row = crate::shell::chrome::radio_group_row("", std::iter::once(crate::shell::chrome::radio_button("3d-anim-none", !has_anim, false, text("_shell.none"),
                 cx.listener(|this, _, _, cx| this.set_3d_model_animation(None, cx))))
-            .children(ThreeDAnimationKind::ALL.into_iter().map(|ak| {
+            .chain(ThreeDAnimationKind::ALL.into_iter().map(|ak| {
                 crate::shell::chrome::radio_button(SharedString::from(format!("3d-anim-{ak:?}")), current_anim == Some(ak), false, text(ak.label_key()),
                     cx.listener(move |this, _, _, cx| this.set_3d_model_animation(Some(ak), cx)))
-            }));
+            })).collect::<Vec<_>>());
 
         let body = v_flex()
             .gap_3()
@@ -595,7 +594,7 @@ impl Default for RecordPreviewPanel {
 }
 
 #[ibis_office_macros::editor_ext(ThreedAndNav2)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_record_preview_panel(&mut self, cx: &mut Context<Self>) {
         if let Some(s) = self.pptx_mut() {
             s.record_preview = Some(RecordPreviewPanel { open: true, playing: false, seconds: DEFAULT_SLIDE_SECONDS });
@@ -697,7 +696,7 @@ impl SlideEditor {
         let cur_idx = self.presentation().slide_index(self.current_slide).unwrap_or(0);
         let slide_count = self.presentation().slides.len();
         let cur_after_ms = self.slide().transition.as_ref().and_then(|t| t.after);
-        let clip_count = self.slide().shapes.iter().filter(|sh| SlideEditor::clip_of(sh).is_some()).count();
+        let clip_count = self.slide().shapes.iter().filter(|sh| BaseEditor::clip_of(sh).is_some()).count();
         let anim_count = self.slide().animations.len();
 
         let summary = format!(
@@ -742,20 +741,21 @@ impl SlideEditor {
                     ),
             )
             // The slide's time, set at once as it is edited: "click" (the slide waits for a click: no time) or "auto" (it advances by itself after the seconds of the stepper).
-            .child(crate::shell::chrome::radio_group()
-                .child(crate::shell::chrome::radio_button("rec-prev-click", cur_after_ms.is_none(), false, text("pptx.record-preview.on-click"),
-                    cx.listener(|this, _, _, cx| this.record_preview_set_slide_timing_ms(None, cx))))
-                .child(crate::shell::chrome::radio_button("rec-prev-auto", cur_after_ms.is_some(), false, text("pptx.record-preview.automatic"),
+            .child(crate::shell::chrome::radio_group_row("", [
+                crate::shell::chrome::radio_button("rec-prev-click", cur_after_ms.is_none(), false, text("pptx.record-preview.on-click"),
+                    cx.listener(|this, _, _, cx| this.record_preview_set_slide_timing_ms(None, cx))),
+                crate::shell::chrome::radio_button("rec-prev-auto", cur_after_ms.is_some(), false, text("pptx.record-preview.automatic"),
                     cx.listener(|this, _, _, cx| {
                         let s = this.pptx().and_then(|s| s.record_preview.as_ref()).map_or(DEFAULT_SLIDE_SECONDS, |r| r.seconds);
                         this.record_preview_set_slide_timing_ms(Some((s * 1000.).round() as u32), cx);
-                    }))))
+                    })),
+            ]))
             .child(crate::shell::chrome::control_row(
                 text("pptx.record-preview.seconds"),
-                crate::shell::chrome::number_stepper("rec-prev-seconds", cur_after_ms.map_or(rp.seconds, |ms| ms as f32 / 1000.), cx, |e, v, _, cx| {
+                crate::shell::chrome::number_field("rec-prev-seconds", cur_after_ms.map_or(rp.seconds, |ms| ms as f32 / 1000.), crate::shell::chrome::SpinnerSpec::new(0.5, 4).range(0.1, 3600.), cx, |e, v, _, cx| {
                     e.record_preview_set_seconds(v, cx);
                     e.record_preview_set_slide_timing_ms(Some((v * 1000.).round() as u32), cx);
-                }).range(0.1, 3600.).step(0.5).unit(text("pptx.animation.unit.seconds")).plain().disabled(cur_after_ms.is_none()),
+                }).disabled(cur_after_ms.is_none()).unit(text("pptx.animation.unit.seconds")),
             ))
             ;
 
@@ -827,7 +827,7 @@ pub(crate) struct PptxScreenReaderState {
 }
 
 #[ibis_office_macros::editor_ext(ThreedAndNav3)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_pptx_screen_reader_panel(&mut self, cx: &mut Context<Self>) {
         let announcement = self.pptx_screen_reader_announce_current();
         if let Some(s) = self.pptx_mut() {
@@ -1085,10 +1085,10 @@ impl SlideEditor {
             sr.last_announcement.clone()
         };
 
-        let mut filter_row = h_flex().gap_1().flex_wrap();
+        let mut filter_radios = Vec::new();
         for f in PptxLandmarkKind::ALL {
             let btn = |click| crate::shell::chrome::radio_button(SharedString::from(format!("pptx-sr-filter-{f:?}")),sr.filter == f,false,text(f.label_key()),click);
-            filter_row = filter_row.child(btn(cx.listener(move |this, _, _, cx| {
+            filter_radios.push(btn(cx.listener(move |this, _, _, cx| {
                 this.set_pptx_screen_reader_filter(f, cx);
             })));
         }
@@ -1162,7 +1162,7 @@ impl SlideEditor {
                             })),
                     ),
             )
-            .child(filter_row)
+            .child(crate::shell::chrome::radio_group_row("", filter_radios))
             .child(list)
             ;
 
@@ -1170,218 +1170,6 @@ impl SlideEditor {
     }
 }
 
-// =============================================================================
-// 4. PPTX-FILE-013: リボンとクイックアクセスの設定 (PptxRibbonQatPanel)
-// =============================================================================
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct PptxToolbarGroups {
-    pub(crate) slides: bool,
-    pub(crate) font: bool,
-    pub(crate) paragraph: bool,
-    pub(crate) insert: bool,
-    pub(crate) drawing: bool,
-    pub(crate) arrange: bool,
-}
-
-impl Default for PptxToolbarGroups {
-    fn default() -> Self {
-        Self {
-            slides: true,
-            font: true,
-            paragraph: true,
-            insert: true,
-            drawing: true,
-            arrange: true,
-        }
-    }
-}
-
-const PPTX_GROUPS_KEY: &str = "pptx.toolbar.groups";
-
-impl PptxToolbarGroups {
-    pub(crate) fn load() -> Self {
-        let Some(raw) = crate::shell::settings::get(PPTX_GROUPS_KEY) else {
-            return Self::default();
-        };
-        let mut g = Self::default();
-        for part in raw.split(',') {
-            if let Some((k, v)) = part.split_once('=') {
-                let on = v.trim() != "0";
-                match k.trim() {
-                    "slides" => g.slides = on,
-                    "font" => g.font = on,
-                    "paragraph" => g.paragraph = on,
-                    "insert" => g.insert = on,
-                    "drawing" => g.drawing = on,
-                    "arrange" => g.arrange = on,
-                    _ => {}
-                }
-            }
-        }
-        g
-    }
-
-    pub(crate) fn save(&self) {
-        let b = |on: bool| if on { "1" } else { "0" };
-        let s = format!(
-            "slides={},font={},paragraph={},insert={},drawing={},arrange={}",
-            b(self.slides),
-            b(self.font),
-            b(self.paragraph),
-            b(self.insert),
-            b(self.drawing),
-            b(self.arrange)
-        );
-        crate::shell::settings::set(PPTX_GROUPS_KEY, &s);
-    }
-}
-
-#[derive(Clone, Debug, Default)]
-pub(crate) struct PptxRibbonQatState {
-    pub(crate) open: bool,
-    pub(crate) groups: PptxToolbarGroups,
-}
-
-#[ibis_office_macros::editor_ext(ThreedAndNav4)]
-impl SlideEditor {
-    pub fn open_pptx_ribbon_qat_panel(&mut self, cx: &mut Context<Self>) {
-        let groups = PptxToolbarGroups::load();
-        if let Some(s) = self.pptx_mut() {
-            s.ribbon_qat = Some(PptxRibbonQatState { open: true, groups });
-        }
-        self.sidebar_open = true;
-        cx.notify();
-    }
-
-    pub(crate) fn close_pptx_ribbon_qat_panel(&mut self, cx: &mut Context<Self>) {
-        if let Some(s) = self.pptx_mut() {
-            if let Some(rq) = &mut s.ribbon_qat {
-                rq.open = false;
-            }
-        }
-        cx.notify();
-    }
-
-    pub(crate) fn is_pptx_ribbon_qat_open(&self) -> bool {
-        self.pptx().and_then(|s| s.ribbon_qat.as_ref()).is_some_and(|rq| rq.open)
-    }
-
-    pub(crate) fn pptx_toolbar_groups(&self) -> PptxToolbarGroups {
-        self.pptx()
-            .and_then(|s| s.ribbon_qat.as_ref().map(|rq| rq.groups.clone()))
-            .unwrap_or_else(PptxToolbarGroups::load)
-    }
-
-    pub(crate) fn set_pptx_toolbar_group_visible(&mut self, group: &str, visible: bool, cx: &mut Context<Self>) {
-        let mut g = self.pptx_toolbar_groups();
-        match group {
-            "slides" => g.slides = visible,
-            "font" => g.font = visible,
-            "paragraph" => g.paragraph = visible,
-            "insert" => g.insert = visible,
-            "drawing" => g.drawing = visible,
-            "arrange" => g.arrange = visible,
-            _ => {}
-        }
-        g.save();
-        if let Some(s) = self.pptx_mut() {
-            let mut rq = s.ribbon_qat.take().unwrap_or_default();
-            rq.groups = g;
-            s.ribbon_qat = Some(rq);
-        }
-        cx.notify();
-    }
-
-    pub(crate) fn reset_pptx_toolbar_groups(&mut self, cx: &mut Context<Self>) {
-        let g = PptxToolbarGroups::default();
-        g.save();
-        if let Some(s) = self.pptx_mut() {
-            let mut rq = s.ribbon_qat.take().unwrap_or_default();
-            rq.groups = g;
-            s.ribbon_qat = Some(rq);
-        }
-        cx.notify();
-    }
-
-    pub fn pptx_ribbon_qat_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
-        let rq = self.pptx()?.ribbon_qat.clone()?;
-        if !rq.open {
-            return None;
-        }
-        let g = rq.groups;
-        let groups_spec = [
-            ("slides", "pptx.customize-ribbon.group.slides", g.slides),
-            ("font", "pptx.customize-ribbon.group.font", g.font),
-            ("paragraph", "pptx.customize-ribbon.group.paragraph", g.paragraph),
-            ("insert", "pptx.customize-ribbon.group.insert", g.insert),
-            ("drawing", "pptx.customize-ribbon.group.drawing", g.drawing),
-            ("arrange", "pptx.customize-ribbon.group.arrange", g.arrange),
-        ];
-        let mut group_col = v_flex().gap_1();
-        for (name, key, checked) in groups_spec {
-            group_col = group_col.child(
-                Checkbox::new(SharedString::from(format!("pptx-rg-{name}")))
-                    .label(text(key))
-                    .checked(checked)
-                    .on_click(cx.listener(move |this, on: &bool, _, cx| {
-                        this.set_pptx_toolbar_group_visible(name, *on, cx);
-                    })),
-            );
-        }
-
-        let qat_candidates = [
-            "file.save",
-            "file.export.pdf",
-            "pptx.new-slide",
-            "pptx.duplicate-slide",
-            "pptx.selection-pane",
-            "pptx.reading-order",
-            "review.accessibility-check",
-            "pptx.3d-model",
-            "pptx.record-preview",
-            "pptx.screen-reader",
-        ];
-        let chosen = crate::shell::qat::commands();
-        let mut qat_col = v_flex().gap_1();
-        for id in qat_candidates {
-            let on = chosen.iter().any(|c| c == id);
-            qat_col = qat_col.child(
-                Checkbox::new(SharedString::from(format!("pptx-qat-{id}")))
-                    .label(text(id))
-                    .checked(on)
-                    .on_click(cx.listener(move |_, _, _, cx| {
-                        crate::shell::qat::toggle(id);
-                        cx.refresh_windows();
-                        cx.notify();
-                    })),
-            );
-        }
-
-        let body = v_flex()
-            .gap_3()
-            .p_3()
-            .p_0().child(div().text_sm().font_weight(FontWeight::BOLD).child(text("pptx.customize-ribbon.groups")))
-            .child(group_col)
-            .child(
-                crate::shell::chrome::action_button("pptx-rg-reset")
-                    .small()
-                    .label(text("pptx.customize-ribbon.reset-groups"))
-                    .on_click(cx.listener(|this, _, _, cx| this.reset_pptx_toolbar_groups(cx))),
-            )
-            .child(div().text_sm().font_weight(FontWeight::BOLD).child(text("pptx.customize-ribbon.qat")))
-            .child(qat_col)
-            ;
-
-        let panel_terminal_actions = crate::shell::chrome::action_bar().action(crate::shell::chrome::ActionDefinition::new("pptx-qat-reset", text("pptx.customize-ribbon.qat-reset"), crate::shell::chrome::ActionButtonKind::Normal)
-                    .on_click(cx.listener(|_, _, _, cx| {
-                        crate::shell::qat::reset();
-                        cx.refresh_windows();
-                        cx.notify();
-                    })));
-        Some(SidebarPanel::with_footer(text("pptx.customize-ribbon.title"), body.into_any_element(), panel_terminal_actions))
-    }
-}
 
 // =============================================================================
 // 5. PPTX-FILE-015: セキュリティ センターと信頼設定 (PptxTrustCenterState)
@@ -1412,7 +1200,7 @@ pub(crate) struct PptxTrustCenterState {
 }
 
 #[ibis_office_macros::editor_ext(ThreedAndNav5)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_pptx_trust_center_panel(&mut self, cx: &mut Context<Self>) {
         if let Some(s) = self.pptx_mut() {
             s.trust_center = Some(PptxTrustCenterState { open: true });
@@ -1446,7 +1234,7 @@ impl SlideEditor {
         let body = v_flex()
             .gap_3()
             .p_3()
-            .p_0().child(
+            .p_0().child(crate::shell::chrome::checkbox_row("", [
                 Checkbox::new("pptx-trust-links")
                     .label(text("pptx.trust-center.links-warning"))
                     .checked(links_warn)
@@ -1454,8 +1242,6 @@ impl SlideEditor {
                         crate::shell::settings::set(crate::shell::settings_dialog::LINKS_WARNING_KEY, if *on { "1" } else { "0" });
                         cx.notify();
                     })),
-            )
-            .child(
                 Checkbox::new("pptx-trust-media")
                     .label(text("pptx.trust-center.media-warning"))
                     .checked(media_warn)
@@ -1463,8 +1249,6 @@ impl SlideEditor {
                         set_external_media_warning_enabled(*on);
                         cx.notify();
                     })),
-            )
-            .child(
                 Checkbox::new("pptx-trust-protected-view")
                     .label(text("pptx.trust-center.protected-view"))
                     .checked(prot_view)
@@ -1472,7 +1256,7 @@ impl SlideEditor {
                         set_protected_view_enabled(*on);
                         cx.notify();
                     })),
-            )
+            ]))
             .child(div().text_sm().text_color(cx.theme().muted_foreground).child(text("pptx.trust-center.macro-note")))
             ;
 
@@ -1483,7 +1267,7 @@ impl SlideEditor {
 }
 
 /// Append menu items to `Menus` without modifying `pptx/chrome.rs`.
-pub(crate) fn append_menus(_editor: &SlideEditor, menus: &mut Menus) {
+pub(crate) fn append_menus(_editor: &BaseEditor, menus: &mut Menus) {
     menus.items_mut(MenuId::Format).push(
         MenuItem::tr("pptx.3d-model.panel")
             .on(|this, w, cx| {
@@ -1502,13 +1286,6 @@ pub(crate) fn append_menus(_editor: &SlideEditor, menus: &mut Menus) {
         MenuItem::tr("pptx.screen-reader")
             .on(|this, _, cx| {
                 this.open_pptx_screen_reader_panel(cx);
-            })
-            .into(),
-    );
-    menus.items_mut(MenuId::Tools).push(
-        MenuItem::tr("pptx.customize-ribbon")
-            .on(|this, _, cx| {
-                this.open_pptx_ribbon_qat_panel(cx);
             })
             .into(),
     );

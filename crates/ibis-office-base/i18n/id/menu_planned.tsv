@@ -1,0 +1,269 @@
+# DIBUAT OTOMATIS oleh scripts/gen-menu-layout.py: baris rancangan menu yang belum dibuat (ditampilkan abu-abu, dengan kata-kata rancangan dan catatan).
+menu.planned.doc.file.1	Hapus Berkas Terbaru (sedang dikembangkan)
+menu.planned.doc.file.2	Jendela Awal (sedang dikembangkan)
+menu.planned.doc.file.3	PDF (.pdf) (sedang dikembangkan)
+menu.planned.doc.file.4	Gambar SVG (.svg) (sedang dikembangkan)
+menu.planned.doc.file.5	GIF Animasi (.gif) (sedang dikembangkan)
+menu.planned.doc.file.6	Templat (.dotx)… (sedang dikembangkan)
+menu.planned.doc.file.7	Buka di Microsoft Word (sedang dikembangkan)
+menu.planned.doc.file.8	Ukuran dan Kualitas Gambar… (sedang dikembangkan)
+menu.planned.doc.file.9	Sematkan Font dalam Berkas… (sedang dikembangkan)
+menu.planned.doc.file.10	Templat dan Add-in… (sedang dikembangkan)
+menu.planned.doc.edit.1	Pilih Objek (sedang dikembangkan)
+menu.planned.doc.edit.2	Pilih Teks dengan Format Serupa (sedang dikembangkan)
+menu.planned.doc.insert.1	Sisipkan Tabel… (sedang dikembangkan)
+menu.planned.doc.insert.2	Ubah Teks menjadi Tabel (Tab) (sedang dikembangkan)
+menu.planned.doc.insert.3	Lembar Kerja Excel (sedang dikembangkan)
+menu.planned.doc.insert.4	Model 3D… (sedang dikembangkan)
+menu.planned.doc.insert.5	Tangkapan Layar (sedang dikembangkan)
+menu.planned.doc.insert.6	Bentuk (sedang dikembangkan)
+menu.planned.doc.insert.7	Kanvas Gambar Baru (sedang dikembangkan)
+menu.planned.doc.insert.8	Tajuk… (sedang dikembangkan)
+menu.planned.doc.insert.9	Footer… (sedang dikembangkan)
+menu.planned.doc.insert.10	Kotak Teks (sedang dikembangkan)
+menu.planned.doc.insert.11	Kotak Teks Vertikal (sedang dikembangkan)
+menu.planned.doc.insert.12	Objek… (sedang dikembangkan)
+menu.planned.doc.insert.13	Persamaan Bawaan (sedang dikembangkan)
+menu.planned.doc.insert.14	Sisipkan Persamaan Baru (sedang dikembangkan)
+menu.planned.doc.insert.15	Persamaan Tinta (sedang dikembangkan)
+menu.planned.doc.insert.16	Bagian Berulang (sedang dikembangkan)
+menu.planned.doc.insert.17	Kelompokkan Kontrol (sedang dikembangkan)
+menu.planned.doc.design.1	Tema (sedang dikembangkan)
+menu.planned.doc.layout.1	Margin: Normal (sedang dikembangkan)
+menu.planned.doc.layout.2	Sempit (sedang dikembangkan)
+menu.planned.doc.layout.3	Sedang (sedang dikembangkan)
+menu.planned.doc.layout.4	Margin: Lebar (sedang dikembangkan)
+menu.planned.doc.layout.5	Pengaturan Halaman… (sedang dikembangkan)
+menu.planned.doc.layout.6	Potret (sedang dikembangkan)
+menu.planned.doc.layout.7	Letter (sedang dikembangkan)
+menu.planned.doc.layout.8	Jangan Gunakan Tanda Hubung (sedang dikembangkan)
+menu.planned.doc.layout.9	Pengaturan Kertas Naskah… (sedang dikembangkan)
+menu.planned.doc.layout.10	Detail Paragraf… (sedang dikembangkan)
+menu.planned.doc.references.1	Bawaan 1 (sedang dikembangkan)
+menu.planned.doc.references.2	Bawaan 2 (sedang dikembangkan)
+menu.planned.doc.references.3	Daftar Isi (sedang dikembangkan)
+menu.planned.doc.references.4	Hapus Daftar Isi (sedang dikembangkan)
+menu.planned.doc.references.5	Sisipkan Catatan Kaki (sedang dikembangkan)
+menu.planned.doc.references.6	Catatan Akhir Berikutnya (sedang dikembangkan)
+menu.planned.doc.references.7	Catatan Akhir Sebelumnya (sedang dikembangkan)
+menu.planned.doc.references.8	Tambahkan Sumber Baru… (sedang dikembangkan)
+menu.planned.doc.references.9	Tambahkan Placeholder Baru… (sedang dikembangkan)
+menu.planned.doc.references.10	Daftar Gambar (sedang dikembangkan)
+menu.planned.doc.references.11	Perbarui Indeks (sedang dikembangkan)
+menu.planned.doc.references.12	Perbarui Tabel (sedang dikembangkan)
+menu.planned.doc.mailings.1	Amplop… (sedang dikembangkan)
+menu.planned.doc.mailings.2	Label… (sedang dikembangkan)
+menu.planned.doc.mailings.3	Pilih Penerima… (sedang dikembangkan)
+menu.planned.doc.mailings.4	Sisipkan Kolom Gabungan (sedang dikembangkan)
+menu.planned.doc.mailings.5	Pratinjau Hasil (sedang dikembangkan)
+menu.planned.doc.mailings.6	Cetak Dokumen Gabungan… (sedang dikembangkan)
+menu.planned.doc.review.1	Kamus Kustom… (sedang dikembangkan)
+menu.planned.doc.review.2	Periksa Dokumen… (sedang dikembangkan)
+menu.planned.doc.review.3	Tetapkan sebagai Bahasa Default… (sedang dikembangkan)
+menu.planned.doc.review.4	Inggris (Amerika Serikat) (sedang dikembangkan)
+menu.planned.doc.review.5	Bahasa (sedang dikembangkan)
+menu.planned.doc.review.6	Hapus Komentar (sedang dikembangkan)
+menu.planned.doc.review.7	Markup Sederhana (sedang dikembangkan)
+menu.planned.doc.review.8	Semua Markup (sedang dikembangkan)
+menu.planned.doc.review.9	Asli (sedang dikembangkan)
+menu.planned.doc.review.10	Tampilkan Markup (sedang dikembangkan)
+menu.planned.doc.review.11	Terima Perubahan yang Dipilih (sedang dikembangkan)
+menu.planned.doc.review.12	Tolak Perubahan yang Dipilih (sedang dikembangkan)
+menu.planned.doc.review.13	Perubahan Sebelumnya (sedang dikembangkan)
+menu.planned.doc.review.14	Perubahan Berikutnya (sedang dikembangkan)
+menu.planned.doc.review.15	Bandingkan Dokumen… (sedang dikembangkan)
+menu.planned.doc.review.16	Gabungkan Dokumen… (sedang dikembangkan)
+menu.planned.doc.review.17	Blokir Penulis (sedang dikembangkan)
+menu.planned.doc.review.18	Sembunyikan Tinta (sedang dikembangkan)
+menu.planned.doc.view.1	Peninjauan (sedang dikembangkan)
+menu.planned.doc.window.1	Lihat Berdampingan (sedang dikembangkan)
+menu.planned.doc.window.2	Gulir Sinkron (sedang dikembangkan)
+menu.planned.doc.window.3	Atur Ulang Posisi Jendela (sedang dikembangkan)
+menu.planned.sheet.file.1	Hapus Berkas Terbaru (sedang dikembangkan)
+menu.planned.sheet.file.2	PDF (.pdf) (sedang dikembangkan)
+menu.planned.sheet.file.3	CSV UTF-8 (.csv, Lembar Saat Ini) (sedang dikembangkan)
+menu.planned.sheet.file.4	Teks TSV (.tsv, Lembar Saat Ini) (sedang dikembangkan)
+menu.planned.sheet.file.5	Buka di Microsoft Excel (sedang dikembangkan)
+menu.planned.sheet.file.6	Lindungi Lembar… (sedang dikembangkan)
+menu.planned.sheet.file.7	Lindungi Buku Kerja… (sedang dikembangkan)
+menu.planned.sheet.file.8	Pengaturan Pemulihan Otomatis… (sedang dikembangkan)
+menu.planned.sheet.file.9	Pengaturan Cadangan dan Simpan… (sedang dikembangkan)
+menu.planned.sheet.file.10	Opsi Persamaan… (sedang dikembangkan)
+menu.planned.sheet.file.11	Opsi Kompatibilitas… (sedang dikembangkan)
+menu.planned.sheet.edit.1	Pilih Objek (sedang dikembangkan)
+menu.planned.sheet.edit.2	Hapus Isi (sedang dikembangkan)
+menu.planned.sheet.edit.3	Sesuaikan Otomatis Tinggi Baris (sedang dikembangkan)
+menu.planned.sheet.edit.4	Sesuaikan Otomatis Lebar Kolom (sedang dikembangkan)
+menu.planned.sheet.edit.5	Sembunyikan Baris (sedang dikembangkan)
+menu.planned.sheet.edit.6	Sembunyikan Kolom (sedang dikembangkan)
+menu.planned.sheet.edit.7	Tampilkan Lembar (sedang dikembangkan)
+menu.planned.sheet.edit.8	Warna Tab (sedang dikembangkan)
+menu.planned.sheet.edit.9	Hapus Lembar (sedang dikembangkan)
+menu.planned.sheet.insert.1	Gabungkan (sedang dikembangkan)
+menu.planned.sheet.insert.2	Letakkan di atas Sel (sedang dikembangkan)
+menu.planned.sheet.insert.3	Ikon… (sedang dikembangkan)
+menu.planned.sheet.insert.4	Bentuk (sedang dikembangkan)
+menu.planned.sheet.insert.5	Persamaan (sedang dikembangkan)
+menu.planned.sheet.insert.6	Objek… (sedang dikembangkan)
+menu.planned.sheet.pagelayout.1	A4 (210 x 297 mm) (sedang dikembangkan)
+menu.planned.sheet.pagelayout.2	A3 (297 x 420 mm) (sedang dikembangkan)
+menu.planned.sheet.pagelayout.3	B5 (182 x 257 mm) (sedang dikembangkan)
+menu.planned.sheet.pagelayout.4	Letter (sedang dikembangkan)
+menu.planned.sheet.pagelayout.5	Hapus Pemisah Halaman (sedang dikembangkan)
+menu.planned.sheet.pagelayout.6	Atur Ulang Semua Pemisah Halaman (sedang dikembangkan)
+menu.planned.sheet.pagelayout.7	Latar Belakang… (sedang dikembangkan)
+menu.planned.sheet.pagelayout.8	Tampilkan (sedang dikembangkan)
+menu.planned.sheet.pagelayout.9	Cetak (sedang dikembangkan)
+menu.planned.sheet.pagelayout.10	Tampilkan (sedang dikembangkan)
+menu.planned.sheet.pagelayout.11	Cetak (sedang dikembangkan)
+menu.planned.sheet.formulas.1	Baru Digunakan (sedang dikembangkan)
+menu.planned.sheet.formulas.2	Keuangan (sedang dikembangkan)
+menu.planned.sheet.formulas.3	Fungsi Logika (sedang dikembangkan)
+menu.planned.sheet.formulas.4	Teks (sedang dikembangkan)
+menu.planned.sheet.formulas.5	Tanggal/Waktu (sedang dikembangkan)
+menu.planned.sheet.formulas.6	Pencarian & Referensi (sedang dikembangkan)
+menu.planned.sheet.formulas.7	Matematika & Trigonometri (sedang dikembangkan)
+menu.planned.sheet.formulas.8	Presisi sesuai Tampilan (sedang dikembangkan)
+menu.planned.sheet.data.1	Dari Web… (sedang dikembangkan)
+menu.planned.sheet.data.2	Koneksi yang Ada (sedang dikembangkan)
+menu.planned.sheet.data.3	Segarkan PivotTable (sedang dikembangkan)
+menu.planned.sheet.data.4	Properti Koneksi… (sedang dikembangkan)
+menu.planned.sheet.data.5	Urutkan Rentang (sedang dikembangkan)
+menu.planned.sheet.data.6	Urutkan Rentang (Menurun) (sedang dikembangkan)
+menu.planned.sheet.data.7	Lingkari Data Tidak Valid (sedang dikembangkan)
+menu.planned.sheet.data.8	Hapus Lingkaran Validasi (sedang dikembangkan)
+menu.planned.sheet.review.1	Statistik Buku Kerja (sedang dikembangkan)
+menu.planned.sheet.review.2	Kamus Kustom… (sedang dikembangkan)
+menu.planned.sheet.review.3	Catatan Baru (sedang dikembangkan)
+menu.planned.sheet.review.4	Komentar Sebelumnya (sedang dikembangkan)
+menu.planned.sheet.review.5	Komentar Berikutnya (sedang dikembangkan)
+menu.planned.sheet.review.6	Ubah menjadi Komentar (sedang dikembangkan)
+menu.planned.sheet.view.1	Beberapa Halaman (sedang dikembangkan)
+menu.planned.sheet.view.2	Lebar Halaman (sedang dikembangkan)
+menu.planned.sheet.window.1	Lihat Berdampingan (sedang dikembangkan)
+menu.planned.sheet.window.2	Gulir Sinkron (sedang dikembangkan)
+menu.planned.sheet.window.3	Atur Ulang Posisi Jendela (sedang dikembangkan)
+menu.planned.sheet.window.4	Sembunyikan Jendela (sedang dikembangkan)
+menu.planned.sheet.window.5	Tampilkan Jendela… (sedang dikembangkan)
+menu.planned.slide.file.1	Hapus Berkas Terbaru (sedang dikembangkan)
+menu.planned.slide.file.2	PDF (.pdf) (sedang dikembangkan)
+menu.planned.slide.file.3	Ekspor Slide Saat Ini sebagai Gambar… (sedang dikembangkan)
+menu.planned.slide.file.4	Ekspor Semua Slide sebagai Gambar… (sedang dikembangkan)
+menu.planned.slide.file.5	Ekspor sebagai GIF Animasi… (sedang dikembangkan)
+menu.planned.slide.file.6	Gambar SVG (.svg) (sedang dikembangkan)
+menu.planned.slide.file.7	Buka di Microsoft PowerPoint (sedang dikembangkan)
+menu.planned.slide.file.8	Sematkan Font dalam Berkas… (sedang dikembangkan)
+menu.planned.slide.file.9	Opsi Kompatibilitas… (sedang dikembangkan)
+menu.planned.slide.edit.1	Pertahankan Format Sumber (sedang dikembangkan)
+menu.planned.slide.edit.2	Tempel dan Sesuaikan Gaya (sedang dikembangkan)
+menu.planned.slide.edit.3	Tempel sebagai Teks Biasa (sedang dikembangkan)
+menu.planned.slide.edit.4	Tempel Spesial… (sedang dikembangkan)
+menu.planned.slide.edit.5	Pilih Objek (sedang dikembangkan)
+menu.planned.slide.edit.6	Pilih Objek dengan Format Serupa (sedang dikembangkan)
+menu.planned.slide.edit.7	Duplikat Slide (sedang dikembangkan)
+menu.planned.slide.edit.8	Hapus Slide (sedang dikembangkan)
+menu.planned.slide.edit.9	Terapkan Tata Letak (sedang dikembangkan)
+menu.planned.slide.edit.10	Atur Ulang Slide (sedang dikembangkan)
+menu.planned.slide.insert.1	Gunakan Ulang Slide… (sedang dikembangkan)
+menu.planned.slide.insert.2	Tabel 5×3 (sedang dikembangkan)
+menu.planned.slide.insert.3	Sisipkan Tabel… (sedang dikembangkan)
+menu.planned.slide.insert.4	Gambar Batas (sedang dikembangkan)
+menu.planned.slide.insert.5	Lembar Kerja Excel (sedang dikembangkan)
+menu.planned.slide.insert.6	Unggah dari Komputer (sedang dikembangkan)
+menu.planned.slide.insert.7	Bentuk (sedang dikembangkan)
+menu.planned.slide.insert.8	Tombol Aksi (sedang dikembangkan)
+menu.planned.slide.insert.9	Aksi… (sedang dikembangkan)
+menu.planned.slide.insert.10	Tanggal dan Waktu… (sedang dikembangkan)
+menu.planned.slide.insert.11	Nomor Slide (sedang dikembangkan)
+menu.planned.slide.insert.12	Rekam Audio… (sedang dikembangkan)
+menu.planned.slide.design.1	Palet Warna Tema (sedang dikembangkan)
+menu.planned.slide.design.2	Warna dan Font Tema… (sedang dikembangkan)
+menu.planned.slide.design.3	Efek Tema (sedang dikembangkan)
+menu.planned.slide.design.4	Gaya Latar Belakang (sedang dikembangkan)
+menu.planned.slide.design.5	Ukuran Slide Kustom… (sedang dikembangkan)
+menu.planned.slide.review.1	Hapus Komentar (sedang dikembangkan)
+menu.planned.slide.review.2	Komentar Sebelumnya (sedang dikembangkan)
+menu.planned.slide.review.3	Komentar Berikutnya (sedang dikembangkan)
+menu.planned.slide.review.4	Bandingkan Presentasi… (sedang dikembangkan)
+menu.planned.slide.review.5	Terima (sedang dikembangkan)
+menu.planned.slide.review.6	Urungkan (sedang dikembangkan)
+menu.planned.slide.review.7	Perubahan Sebelumnya (sedang dikembangkan)
+menu.planned.slide.review.8	Perubahan Berikutnya (sedang dikembangkan)
+menu.planned.slide.review.9	Akhiri Peninjauan (sedang dikembangkan)
+menu.planned.slide.review.10	Sembunyikan Tinta (sedang dikembangkan)
+menu.planned.slide.view.1	Halaman Catatan (sedang dikembangkan)
+menu.planned.slide.view.2	Penggaris (sedang dikembangkan)
+menu.planned.slide.view.3	Panduan (sedang dikembangkan)
+menu.planned.slide.view.4	Tambahkan Panduan Vertikal (sedang dikembangkan)
+menu.planned.slide.view.5	Tambahkan Panduan Horizontal (sedang dikembangkan)
+menu.planned.slide.view.6	Hapus Semua Panduan (sedang dikembangkan)
+menu.planned.slide.view.7	Sesuaikan dengan Jendela (sedang dikembangkan)
+menu.planned.slide.view.8	Hitam dan Putih (sedang dikembangkan)
+menu.planned.slide.view.9	Kontras Tinggi (sedang dikembangkan)
+menu.group.data-validation	Validasi Data
+menu.group.equation-group	Persamaan
+menu.group.guides	Panduan
+menu.group.protect-workbook	Lindungi Buku Kerja
+menu.group.shapes	Bentuk
+menu.group.table-of-contents	Daftar Isi
+menu.group.text-box	Kotak Teks
+menu.group.view-side-by-side	Lihat Berdampingan
+menu.group.zoom	Perbesar
+# Kata-kata menu untuk satu perintah di satu menu (LayoutItem::CmdAs): tasks/doc/menu-redesign/menu-wording-2.tsv.
+menu.as.doc.docx.arrange-all	Atur Semua
+menu.as.doc.docx.combine	Gabungkan…
+menu.as.doc.docx.insert.draw-table	Gambar Tabel
+menu.as.doc.docx.inspect-document	Periksa Dokumen…
+menu.as.doc.docx.interaction.reviewing	Peninjauan
+menu.as.doc.docx.math.builtin	Persamaan Bawaan
+menu.as.doc.docx.merge.print	Cetak Dokumen…
+menu.as.doc.docx.page.margins-normal	Normal
+menu.as.doc.docx.page.margins-wide	Lebar
+menu.as.doc.docx.paragraph.details	Pengaturan Paragraf…
+menu.as.doc.docx.reset-window-position	Atur Ulang Posisi Jendela
+menu.as.doc.docx.sync-scrolling	Gulir Sinkron
+menu.as.doc.docx.track.display.all	Semua Markup
+menu.as.doc.docx.track.display.original	Asli
+menu.as.doc.docx.track.display.simple	Markup Sederhana
+menu.as.doc.insert.audio	Audio…
+menu.as.doc.insert.repeating-section	Bagian Berulang
+menu.as.doc.insert.video	Video…
+menu.as.sheet.insert.audio	Audio…
+menu.as.sheet.insert.video	Video…
+menu.as.sheet.xlsx.autorecover-settings	Opsi Pemulihan Otomatis dan Penyimpanan…
+menu.as.sheet.xlsx.financial-functions	Keuangan
+menu.as.sheet.xlsx.gridlines	Tampilan
+menu.as.sheet.xlsx.hide-columns	Sembunyikan Kolom
+menu.as.sheet.xlsx.hide-rows	Sembunyikan Baris
+menu.as.sheet.xlsx.hide-window	Sembunyikan
+menu.as.sheet.xlsx.insert-sheet	Sisipkan Lembar
+menu.as.sheet.xlsx.logical-functions	Logika
+menu.as.sheet.xlsx.lookup-functions	Pencarian & Referensi
+menu.as.sheet.xlsx.math-functions	Matematika & Trigonometri
+menu.as.sheet.xlsx.open-and-repair	Buka dan Perbaiki…
+menu.as.sheet.xlsx.precision-as-displayed	Atur presisi sesuai tampilan
+menu.as.sheet.xlsx.recent-functions	Baru Digunakan
+menu.as.sheet.xlsx.reset-window-position	Atur Ulang Posisi Jendela
+menu.as.sheet.xlsx.sort-descending	Urutkan Menurun
+menu.as.sheet.xlsx.sync-scrolling	Gulir Sinkron
+menu.as.sheet.xlsx.text-functions	Teks
+menu.as.sheet.xlsx.theme-effects	Efek
+menu.as.sheet.xlsx.theme-palette	Warna
+menu.as.sheet.xlsx.unhide-window	Tampilkan…
+menu.as.slide.edit.paste-plain	Pertahankan Hanya Teks
+menu.as.slide.image.file	Dari Berkas…
+menu.as.slide.insert.audio	Audio…
+menu.as.slide.insert.video	Video…
+menu.as.slide.pptx.action-buttons	Tombol Aksi
+menu.as.slide.pptx.autorecover-settings	Opsi Pemulihan Otomatis dan Penyimpanan…
+menu.as.slide.pptx.delete-slide	Hapus Slide
+menu.as.slide.pptx.duplicate-slide	Duplikat Slide
+menu.as.slide.pptx.grid-view	Pengurut Slide
+menu.as.slide.pptx.notes-page-view	Halaman Catatan
+menu.as.slide.pptx.reset-slide	Atur Ulang Slide
+menu.as.slide.pptx.skip-slide	Sembunyikan Slide
+menu.as.slide.pptx.slide-size	Ukuran Slide
+menu.as.slide.pptx.slide-size.custom	Ukuran Slide Kustom…
+menu.as.slide.pptx.theme.effects	Efek
+menu.as.slide.pptx.theme.palette	Warna
+menu.as.slide.pptx.transition	Transisi

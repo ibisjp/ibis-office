@@ -1,0 +1,1942 @@
+# ibisOffice UI text (Dutch): gedeeld (shell). key<TAB>text (shell/i18n.rs).
+menu.file	Bestand
+menu.edit	Bewerken
+menu.view	Beeld
+menu.insert	Invoegen
+menu.format	Opmaak
+menu.data	Gegevens
+menu.slide	Dia
+menu.arrange	Rangschikken
+menu.tools	Extra
+menu.help	Help
+slideshow.from-start	Vanaf begin afspelen
+slideshow.from-current	Vanaf huidige dia afspelen
+slideshow.presenter	Presentatorweergave
+slideshow.settings	Diavoorstelling instellen…
+slideshow.custom-shows	Aangepaste diavoorstellingen
+slideshow.rehearse-timings	Timing oefenen
+slideshow.rehearsal.prompt	De totale duur van uw diavoorstelling was {time}. Wilt u de nieuwe diatiming opslaan om te gebruiken wanneer u de diavoorstelling bekijkt?
+slideshow.rehearsal.yes	Ja
+slideshow.rehearsal.no	Nee
+slideshow.rehearsal.repeat	Herhalen
+slideshow.rehearsal.pause	Pauzeren
+slideshow.rehearsal.resume	Hervatten
+file.recent.none	Geen recent gebruikte bestanden
+view.sidebar	Zijbalk tonen
+view.menus	Menu's verbergen
+view.zoom-100	100%
+tools.dictionary	Woordenboek
+tools.word-count	Woorden tellen…
+compare.law-command	Wetsvergelijking maken…
+compare.pick-baseline	Kies de huidige wet (wet-XML, Lawtext of wet-Markdown)
+compare.failed	Documenten konden niet worden vergeleken
+compare.different-laws	De twee documenten hebben verschillende wetnummers.
+compare.current	Huidig
+compare.amended	Gewijzigd
+compare.open-result	Openen als document
+compare.swap	Versies omwisselen
+compare.law-preview	Wetsvergelijking maken
+compare.law-result	Wetsvergelijking
+compare.no-law-body	Het huidige document heeft geen hoofdbepalingen, aanvullende bepalingen of bijgevoegde tabellen om te vergelijken.
+tools.accessibility	Toegankelijkheid
+tools.settings	Instellingen…
+help.search	Menu's doorzoeken
+help.help	Help
+help.shortcuts	Sneltoetsen
+help.source-code	Broncode (AGPL)…
+help.about	Over ibisOffice
+file.new.document	Document (.docx)
+file.new.workbook	Werkblad (.xlsx)
+file.new.presentation	Presentatie (.pptx)
+file.new.diagram	Tekening (.vsdx)
+file.open	Openen…
+file.save	Opslaan
+file.save-as	Opslaan als…
+file.copy	Kopie maken…
+file.export.pdf	PDF (.pdf)
+file.export.png	PNG-afbeelding (.png)
+file.export.gif	Geanimeerde GIF (.gif)
+file.export.svg	SVG-afbeelding (.svg)
+file.export.odp	OpenDocument-presentatie (.odp)
+file.export.thmx	Office-thema (.thmx)
+file.print	Afdrukken…
+file.info	Bestandsinformatie
+file.language	Taal
+file.page-setup	Pagina-instelling…
+file.close	Sluiten
+file.back	Terug
+file.quit	Afsluiten
+edit.undo	Ongedaan maken
+edit.redo	Opnieuw
+edit.cut	Knippen
+edit.copy	Kopiëren
+edit.paste	Plakken
+edit.paste-plain	Plakken als platte tekst
+edit.paste-match	Plakken en stijl aanpassen
+edit.copy-format	Opmaak kopiëren
+edit.paste-format	Opmaak plakken
+edit.select-all	Alles selecteren
+edit.delete	Verwijderen
+edit.duplicate	Dupliceren
+edit.find-replace	Zoeken en vervangen…
+edit.replace-fonts	Lettertypen vervangen…
+view.slideshow	Diavoorstelling
+view.zoom-in	Inzoomen
+view.zoom-out	Uitzoomen
+view.zoom-400	400%
+view.zoom-200	200%
+view.zoom-66	66%
+view.zoom-50	50%
+view.zoom-33	33%
+view.zoom-fit	Aan venster aanpassen
+view.zoom-dialog	Zoom…
+view.zoom-menu	Zoomniveaus
+view.zoom-custom	Aangepast
+view.window	Venster
+window.new-window	Nieuw venster
+window.arrange-all	Alles rangschikken
+window.cascade	Overlappend
+window.split	Splitsen
+zoom.dialog.title	Zoom
+zoom.dialog.percent	Procent
+zoom.dialog.fit	Aan venster aanpassen
+zoom.dialog.presets	Voorinstellingen
+view.fullscreen	Volledig scherm
+insert.text-box	Tekstvak
+insert.video	Video…
+insert.audio	Audio…
+insert.equation	Vergelijking
+insert.symbol	Symbool…
+insert.link	Koppeling
+insert.comment	Opmerking
+review.new-comment	Nieuwe opmerking
+review.comments	Opmerkingen
+format.options	Opmaakopties
+format.clear	Opmaak wissen
+tools.spelling	Spelling
+file.start-window	Startvenster
+file.new	Nieuw
+file.recent	Recent openen
+file.export	Exporteren
+view.zoom	Zoom
+insert.image	Afbeelding
+insert.shape	Vorm
+insert.table	Tabel
+insert.chart	Grafiek
+insert.smartart	SmartArt
+format.text	Tekst
+format.align	Uitlijnen en inspringen
+format.spacing	Regel- en alinea-afstand
+format.lists	Opsommingstekens en nummering
+format.borders	Randen en lijnen
+settings.title	Instellingen
+settings.general	Algemeen
+settings.language	Taal
+settings.language.system	Systeeminstelling gebruiken
+settings.language.note	De taal van de menu's, werkbalken en deelvensters. De wijziging gaat direct in.
+app.quit	ibisOffice afsluiten
+app.file.new	Nieuw document
+app.file.open	Openen…
+app.file.save	Opslaan
+app.file.save-as	Opslaan als…
+app.file.close	Sluiten
+_shell.top	Boven
+_shell.right	Rechts
+_shell.bottom	Onder
+_shell.left	Links
+_shell.black	Zwart
+_shell.red	Rood
+_shell.blue	Blauw
+_shell.green	Groen
+_shell.reply	Beantwoorden
+_shell.resolved	(Opgelost)
+pptx.comments.reopen	Heropenen
+_shell.resolve	Oplossen
+_shell.find-what	Zoeken naar
+_shell.replace-with	Vervangen door
+_shell.previous	Vorige
+_shell.next	Volgende
+_shell.find-and-replace	Zoeken en vervangen
+_shell.font	Lettertype
+_shell.remove-link	Koppeling verwijderen
+_shell.thick	Dik
+_shell.double	Dubbel
+_shell.dotted	Stippellijn
+_shell.dashed	Streeplijn
+_shell.dash-dot	Streep-punt
+_shell.dash-dot-dot	Streep-punt-punt
+_shell.wave	Golf
+_shell.light-blue	Lichtblauw
+_shell.light-green	Lichtgroen
+_shell.light-yellow	Lichtgeel
+_shell.gray	Grijs
+_shell.at-least	Minimaal
+_shell.size	Grootte
+_shell.bold	Vet
+_shell.center	Gecentreerd
+_shell.auto	Automatisch
+_shell.normal	Normaal
+_shell.title	Titel
+_shell.dark-red	Donkerrood
+_shell.orange	Oranje
+_shell.yellow	Geel
+_shell.dark-blue	Donkerblauw
+_shell.purple	Paars
+_shell.light-blue-2	Lichtblauw
+_shell.white	Wit
+_shell.header	Koptekst
+_shell.footer	Voettekst
+_shell.styles	Stijlen
+_shell.bold-b	Vet (⌘B)
+_shell.italic-i	Cursief (⌘I)
+_shell.underline-u	Onderstreept (⌘U)
+_shell.font-color	Lettertypekleur
+_shell.insert-picture	Afbeelding invoegen
+_shell.distributed	Verdeeld
+_shell.bullets	Opsommingstekens
+_shell.numbering	Nummering
+_shell.decrease-indent	Inspringing verkleinen
+_shell.increase-indent	Inspringing vergroten
+_shell.vertical-alignment	Verticale uitlijning
+_shell.align-left	Links uitlijnen
+_shell.center-2	Gecentreerd
+_shell.align-right	Rechts uitlijnen
+_shell.justify	Uitvullen
+_shell.picture-fill-for-shape	Vulling met afbeelding voor vorm
+_shell.horizontal	Horizontaal
+_shell.vertical	Verticaal
+_shell.rotate-right-90	90° rechtsom draaien
+_shell.rotate-left-90	90° linksom draaien
+_shell.text-zoom-100	Tekstzoom 100%
+_shell.text-zoom-80	Tekstzoom 80%
+_shell.text-zoom-50	Tekstzoom 50%
+_shell.crop-10-from-left	10% van links bijsnijden
+_shell.crop-10-from-right	10% van rechts bijsnijden
+_shell.crop-10-from-top	10% van boven bijsnijden
+_shell.crop-10-from-bottom	10% van onder bijsnijden
+_shell.crop-10-from-all-sides	10% van alle kanten bijsnijden
+_shell.align-center	Gecentreerd
+_shell.no-outer-shadow	Geen buitenschaduw
+_shell.right-4-pt	Rechts · 4 pt
+_shell.bottom-right-4-pt	Rechtsonder · 4 pt
+_shell.bottom-right-blur-4-pt	Rechtsonder · vervaging 4 pt
+_shell.no-glow	Geen gloed
+_shell.blue-5-pt	Blauw · 5 pt
+_shell.blue-10-pt	Blauw · 10 pt
+_shell.yellow-10-pt	Geel · 10 pt
+_shell.blue-to-white-0	Blauw naar wit · 0°
+_shell.blue-to-white-90	Blauw naar wit · 90°
+_shell.blue-to-white-180	Blauw naar wit · 180°
+_shell.blue-to-white-270	Blauw naar wit · 270°
+_shell.center-blue-to-white-radial	Midden blauw naar wit · Radiaal
+_shell.center-blue-to-white-rectangular	Midden blauw naar wit · Rechthoekig
+_shell.center-blue-to-white-path	Midden blauw naar wit · Pad
+_shell.2-rows-2-columns	2 rijen × 2 kolommen
+_shell.3-rows-3-columns	3 rijen × 3 kolommen
+_shell.3-rows-4-columns	3 rijen × 4 kolommen
+_shell.4-rows-4-columns	4 rijen × 4 kolommen
+_shell.5-rows-5-columns	5 rijen × 5 kolommen
+_shell.6-rows-4-columns	6 rijen × 4 kolommen
+_shell.cut	Knippen
+_shell.fade	Vervagen
+_shell.push	Duwen
+_shell.wipe	Vegen
+_shell.split	Splitsen
+_shell.cover	Bedekken
+_shell.uncover	Onthullen
+_shell.random-bars	Willekeurige balken
+_shell.dissolve	Oplossen
+_shell.swirl	Draaien
+_shell.ripple	Golven
+_shell.glitter	Glitteren
+_shell.wheel	Wiel
+_shell.duration-0-5-s	Duur 0,5 s
+_shell.duration-1-s	Duur 1 s
+_shell.duration-2-s	Duur 2 s
+_shell.do-not-advance-automatically	Niet automatisch doorgaan
+_shell.advance-after-0-s	Na 0 s doorgaan
+_shell.advance-after-1-s	Na 1 s doorgaan
+_shell.advance-after-5-s	Na 5 s doorgaan
+_shell.advance-after-10-s	Na 10 s doorgaan
+_shell.border-color	Randkleur
+_shell.flat	Plat
+_shell.round	Rond
+_shell.single	Enkel
+_shell.thick-thin	Dik-dun
+_shell.thin-thick	Dun-dik
+_shell.triangle	Driehoek
+_shell.open-arrow	Open pijl
+_shell.sharp-arrow	Scherpe pijl
+_shell.diamond	Ruit
+_shell.width	Breedte
+_shell.length	Lengte
+_shell.small	Klein
+_shell.medium	Middel
+_shell.large	Groot
+_shell.select-esc	Selecteren (Esc)
+_shell.background	Achtergrond
+_shell.layout	Indeling
+_shell.theme	Thema
+_shell.transitions	Overgangen
+_shell.line	Lijn
+_shell.size-rotation	Grootte en rotatie
+_shell.height	Hoogte
+_shell.position	Positie
+_shell.custom	Aangepast
+_shell.rectangle	Rechthoek
+_shell.rounded-rectangle	Afgeronde rechthoek
+_shell.oval	Ovaal
+_shell.isosceles-triangle	Gelijkbenige driehoek
+_shell.right-triangle	Rechthoekige driehoek
+_shell.pentagon	Vijfhoek
+_shell.hexagon	Zeshoek
+_shell.right-arrow	Pijl naar rechts
+_shell.left-arrow	Pijl naar links
+_shell.up-arrow	Pijl omhoog
+_shell.down-arrow	Pijl omlaag
+_shell.5-point-star	Ster met 5 punten
+_shell.speech-bubble-rectangle	Tekstballon (rechthoek)
+_shell.cloud	Wolk
+_shell.heart	Hart
+_shell.dark-gray	Donkergrijs
+_shell.accent-1-blue	Accent 1 (blauw)
+_shell.press-esc-to-finish-editing	Druk op Esc om het bewerken te beëindigen
+_shell.name	Naam
+_shell.chart-not-supported	Grafiek (niet ondersteund)
+_shell.table-not-supported	Tabel (niet ondersteund)
+_shell.emf-picture-not-supported	EMF-afbeelding (niet ondersteund)
+_shell.wmf-picture-not-supported	WMF-afbeelding (niet ondersteund)
+_shell.picture-not-supported	Afbeelding (niet ondersteund)
+_shell.open	Openen
+_shell.hide-comments	Opmerkingen verbergen
+_shell.hide-ink-panel	Inktdeelvenster sluiten
+_shell.hide-sidebar	Zijbalk verbergen
+_shell.undo-z	Ongedaan maken (⌘Z)
+_shell.redo-z	Opnieuw (⇧⌘Z)
+_shell.play-from-current-slide	Vanaf huidige dia afspelen (⌘↩)
+_shell.choose-how-to-start	Kies hoe u wilt beginnen
+_shell.more	Meer
+_shell.show-menu-f	Menu tonen (⌃⇧F)
+_shell.hide-menu-f	Menu verbergen (⌃⇧F)
+_shell.decrease-font-size	Lettergrootte verkleinen
+_shell.increase-font-size	Lettergrootte vergroten
+_shell.search-menus	Menu's doorzoeken (⌥/)
+_shell.new-slide-m	Nieuwe dia (⌘M)
+_shell.spelling-and-grammar	Spelling en grammatica
+_shell.fill-color	Vulkleur
+_shell.accounting-number-format	Valutaformaat
+_shell.percent-style	Procentstijl
+_shell.decrease-decimal	Decimalen verminderen
+_shell.increase-decimal	Decimalen toevoegen
+_shell.more-number-formats	Meer getalnotaties
+_shell.horizontal-alignment	Horizontale uitlijning
+_shell.wrap-text	Tekst laten afbreken
+_shell.text-rotation	Tekstrotatie
+_shell.insert-link	Koppeling invoegen
+_shell.insert-chart	Grafiek invoegen
+_shell.functions	Functies
+_shell.chart-editor	Grafiekeditor
+_shell.macros-in-this-file-will-not-run-they-are-preser	Macro's in dit bestand worden niet uitgevoerd (ze blijven behouden bij het opslaan)
+_shell.loading	Laden...
+_shell.document-1-docx	Document1.docx
+_shell.presentation-1-pptx	Presentatie1.pptx
+_shell.this-file-cannot-be-saved-yet	Dit bestand kan nog niet worden opgeslagen
+_shell.copy-saved	Kopie opgeslagen
+_shell.saving-is-not-yet-available-in-the-browser-versi	Opslaan is in de browserversie nog niet beschikbaar
+_shell.could-not-create-the-pdf	De PDF kon niet worden gemaakt
+_shell.exporting-to-pdf	Exporteren naar PDF…
+_shell.exporting-is-not-yet-available-in-the-browser-ve	Exporteren is in de browserversie nog niet beschikbaar
+_shell.preparing-to-print	Voorbereiden om af te drukken…
+_shell.print-dialog-opened	Afdrukvenster geopend
+_shell.printing-is-not-yet-available-in-this-environmen	Afdrukken is in deze omgeving nog niet beschikbaar
+_shell.saving-new-documents-is-not-yet-supported	Het opslaan van nieuwe documenten wordt nog niet ondersteund
+_shell.saved	Opgeslagen
+_shell.click-or-drag-on-the-slide-to-place-a-text-box	Klik of sleep op de dia om een tekstvak te plaatsen
+_shell.zoom-levels	Zoomniveaus
+_shell.custom-2	Aangepast
+_shell.fit-to-screen	Aan scherm aanpassen
+_shell.range	Bereik
+_shell.paper-size	Papierformaat
+_shell.margins	Marges
+_shell.items-comma-separated	Items (gescheiden door komma's)
+_shell.list-in-selection	Lijst (in selectie)
+_shell.clear-validation	Validatie wissen
+_shell.file	Bestand
+_shell.view	Beeld
+_shell.insert	Invoegen
+_shell.format	Opmaak
+_shell.slide	Dia
+_shell.arrange	Rangschikken
+_shell.tools	Extra
+_shell.help	Help
+_shell.no-borders	Geen randen
+_shell.diagonal-border-for-selected-cells	Diagonale rand voor geselecteerde cellen ↘
+_shell.diagonal-border-for-selected-cells-2	Diagonale rand voor geselecteerde cellen ↗
+_shell.apply-border-to-edge-of-selected-cells	Rand toepassen op de buitenrand van geselecteerde cellen
+_shell.borders-for-selected-cells	Randen voor geselecteerde cellen
+_shell.line-weight-for-selected-cells	Lijndikte voor geselecteerde cellen
+_shell.line-color-for-selected-cells	Lijnkleur voor geselecteerde cellen
+_shell.none	Geen
+_shell.apply-border-to-edge	Rand toepassen op buitenrand
+_shell.paragraph-shading	Alineaarcering
+_shell.border-style	Randstijl
+_shell.border-weight	Lijndikte van rand
+_shell.border-color-2	Randkleur
+_shell.modify-style	Opmaakprofiel wijzigen…
+_shell.latin-and-asian-fonts	Lettertypen voor Latijns en Aziatisch schrift…
+_shell.more-colors	Meer kleuren…
+_shell.paragraph-details	Alinea-details…
+_shell.add-space-before-paragraph-12-pt	Ruimte vóór alinea toevoegen (12 pt)
+_shell.remove-space-after-paragraph	Ruimte na alinea verwijderen
+_shell.align-top	Bovenaan uitlijnen
+_shell.align-center-vertically	Verticaal centreren
+_shell.align-bottom	Onderaan uitlijnen
+_shell.apply-copied-character-formatting	Gekopieerde tekenopmaak toepassen
+_shell.picture-size	Afbeeldingsgrootte…
+_shell.lock-aspect-ratio	Beeldverhouding vergrendelen
+_shell.all-caps	Alle hoofdletters
+_shell.small-caps	Kleine hoofdletters
+_shell.baseline	Grondlijn
+_shell.details	Details…
+_shell.update-table-of-contents	Inhoudsopgave bijwerken
+_shell.no-captions-found	Geen bijschriften gevonden
+_shell.caption-figure	Bijschrift (figuur)
+_shell.caption-table	Bijschrift (tabel)
+_shell.update-fields	Velden bijwerken
+_shell.convert-footnotes-to-endnotes	Voetnoten omzetten in eindnoten
+_shell.convert-endnotes-to-footnotes	Eindnoten omzetten in voetnoten
+_shell.update-automatically	Automatisch bijwerken
+_shell.track-changes	Wijzigingen bijhouden
+_shell.show-markup-off-shows-final-document	Markeringen weergeven (uit toont het definitieve document)
+_shell.accept-selected-change	Geselecteerde wijziging accepteren
+_shell.reject-selected-change	Geselecteerde wijziging weigeren
+_shell.accept-all-changes	Alle wijzigingen accepteren
+_shell.reject-all-changes	Alle wijzigingen weigeren
+_shell.show-comments	Opmerkingen weergeven
+_shell.show-ink-panel	Inktdeelvenster openen
+_shell.section-break-next-page	Sectie-einde (volgende pagina)
+_shell.section-break-continuous	Sectie-einde (doorlopend)
+_shell.section-break-odd-page	Sectie-einde (oneven pagina)
+_shell.section-break-even-page	Sectie-einde (even pagina)
+_shell.from-file	Uit bestand…
+_shell.merge-with-right-cell	Samenvoegen met cel rechts
+_shell.split-cells-by-grid-column	Cellen splitsen per rasterkolom
+_shell.repeat-header-rows	Kopregels herhalen
+_shell.don-t-allow-row-to-break-across-pages	Rijen niet over pagina's laten breken
+_shell.column-width-and-row-height	Kolombreedte en rijhoogte…
+_shell.number-headings-1-1-1-1-1-1	Koppen nummeren (1 / 1.1 / 1.1.1)
+_shell.margins-normal	Marges: normaal
+_shell.margins-narrow	Marges: smal
+_shell.margins-wide	Marges: breed
+_shell.different-first-page	Andere eerste pagina
+_shell.different-odd-even-pages	Verschillende oneven en even pagina's
+_shell.restart-page-numbering-at-1	Paginanummering opnieuw beginnen bij 1
+_shell.character-scaling	Tekenschaal
+_shell.character-spacing	Tekenafstand
+_shell.levels-shown-in-table-of-contents	Niveaus in de inhoudsopgave
+_shell.cross-reference	Kruisverwijzing
+_shell.date-time	Datum en tijd
+_shell.restart-numbering	Nummering opnieuw beginnen
+_shell.line-and-page-breaks	Regel- en paginaeinden
+_shell.page-setup	Pagina-instelling
+_shell.wrap-text-in-shape	Tekst laten afbreken in vorm
+_shell.no-internal-margins	Geen interne marges
+_shell.default-internal-margins	Standaard interne marges
+_shell.internal-margins-and-text-scale	Interne marges en tekstschaal…
+_shell.copy-paragraph-format	Alineaopmaak kopiëren
+_shell.paste-paragraph-format	Alineaopmaak plakken
+_shell.copy-text-format	Tekstopmaak kopiëren
+_shell.paste-text-format	Tekstopmaak plakken
+_shell.crop-mode	Bijsnijden
+_shell.crop-settings	Bijsnijdinstellingen…
+_shell.upload-from-computer	Uploaden van computer
+_shell.line-2	Lijn
+_shell.arrow	Pijl
+_shell.apply	Toepassen
+_shell.cancel	Annuleren
+_shell.delete-first-stop	Eerste tabstop verwijderen
+_shell.delete-last-stop	Laatste tabstop verwijderen
+_shell.automatically	Automatisch
+_shell.on-click	Bij klikken
+_shell.black-1-pt	Zwart, 1 pt
+_shell.no-outline	Geen omtrek
+_shell.size-position	Grootte en positie…
+_shell.line-and-paragraph-spacing-options	Opties voor regel- en alinea-afstand…
+_shell.default	Standaard
+_shell.multiple	Meervoudig
+_shell.match-case	Hoofdlettergevoelig
+_shell.find-previous	Vorige zoeken
+_shell.replace	Vervangen
+_shell.replace-all	Alles vervangen
+_shell.align-center-2	Gecentreerd
+_shell.align-middle	Verticaal centreren
+_shell.distribute-horizontally	Horizontaal verdelen
+_shell.distribute-vertically	Verticaal verdelen
+_shell.character-spacing-tight	Tekenafstand: smal
+_shell.character-spacing-normal	Tekenafstand: normaal
+_shell.character-spacing-loose	Tekenafstand: ruim
+_shell.linear-gradient-options	Opties voor lineair verloop…
+_shell.background-linear-gradient-options	Opties voor lineair achtergrondverloop…
+_shell.path-gradient-options	Opties voor padverloop…
+_shell.background-path-gradient-options	Opties voor achtergrond-padverloop…
+_shell.pattern-options	Patroonopties…
+_shell.background-pattern-options	Opties voor achtergrondpatroon…
+_shell.glow-options	Gloedopties…
+_shell.shadow-options	Schaduwopties…
+_shell.reset-picture-color-effects	Afbeeldingskleureffecten herstellen
+_shell.reset-placeholder-position	Positie van tijdelijke aanduiding herstellen
+_shell.add-section	Sectie toevoegen…
+_shell.rename	Hernoemen…
+_shell.collapse-expand	Samenvouwen/uitvouwen
+_shell.move-section-up	Sectie omhoog verplaatsen
+_shell.move-section-down	Sectie omlaag verplaatsen
+_shell.remove-section	Sectie verwijderen
+_shell.custom-slide-size	Aangepast diaformaat…
+_shell.reset-to-theme	Herstellen naar thema
+_shell.merge-cells-cells-selected-with-shift-click	Cellen samenvoegen (cellen geselecteerd met Shift+klik)
+_shell.split-cells	Cellen splitsen
+_shell.on-mouse-click	Bij muisklik
+_shell.timing-options	Timingopties…
+_shell.apply-to-all-slides	Op alle dia's toepassen
+_shell.section-input	Sectie-invoer
+_shell.slide-size-input	Invoer diaformaat
+_shell.internal-margins-input	Invoer interne marges
+_shell.size-position-input	Invoer grootte en positie
+_shell.crop-input	Invoer bijsnijden
+_shell.glow-input	Invoer gloed
+_shell.shadow-input	Invoer schaduw
+_shell.timing-input	Invoer timing
+_shell.text-outline	Tekstomtrek
+_shell.paragraph-spacing-input	Invoer alinea-afstand
+_shell.font-size-alignment	Uitlijning lettergrootte
+_shell.find-and-replace-actions	Acties zoeken en vervangen
+_shell.copy-paste-formatting	Opmaak kopiëren/plakken
+_shell.text-box	Tekstvak
+_shell.outer-shadow	Buitenschaduw
+_shell.glow	Gloed
+_shell.slide-size-keep-shape-size	Diaformaat (vormgrootte behouden)
+_shell.new-slide-with-layout	Nieuwe dia met indeling
+_shell.cap-type	Kaptype
+_shell.compound-type	Samengestelde lijnsoort
+_shell.sort-range	Bereik sorteren
+_shell.play-from-start	Vanaf begin afspelen
+_shell.play-from-current-slide-2	Vanaf huidige dia afspelen
+_shell.presenter-view	Presentatorweergave
+_shell.show-sidebar	Zijbalk tonen
+_shell.hide-menus	Menu's verbergen
+_shell.new-slide	Nieuwe dia
+_shell.dictionary	Woordenboek
+_shell.accessibility	Toegankelijkheid
+_shell.settings	Instellingen…
+_shell.search-menus-2	Menu's doorzoeken
+_shell.keyboard-shortcuts	Sneltoetsen
+_shell.about-ibisoffice	Over ibisOffice
+_shell.document	Document
+_shell.spreadsheet	Werkblad
+_shell.presentation	Presentatie
+_shell.open-2	Openen…
+_shell.save	Opslaan
+_shell.save-as	Opslaan als…
+_shell.make-a-copy	Kopie maken…
+_shell.pdf-pdf	PDF (.pdf)
+_shell.png-image-png	PNG-afbeelding (.png)
+_shell.svg-image-svg	SVG-afbeelding (.svg)
+_shell.print	Afdrukken…
+_shell.file-info	Bestandsinformatie
+_shell.language	Taal
+_shell.page-setup-2	Pagina-instelling…
+_shell.close	Sluiten
+_shell.minimize	Minimaliseren
+_shell.maximize	Maximaliseren
+_shell.restore	Herstellen
+_shell.undo	Ongedaan maken
+_shell.redo	Opnieuw
+_shell.copy	Kopiëren
+_shell.paste-as-plain-text	Plakken als platte tekst
+_shell.delete	Verwijderen
+_shell.duplicate	Dupliceren
+_shell.find-and-replace-2	Zoeken en vervangen…
+_shell.delete-cells	Cellen verwijderen…
+_shell.rename-sheet	Blad hernoemen…
+_shell.duplicate-sheet	Blad dupliceren
+_shell.hide-sheet	Blad verbergen
+_shell.delete-sheet	Blad verwijderen
+_shell.slide-show	Diavoorstelling
+_shell.motion	Animatie
+_shell.grid-view	Diasorteerweergave
+_shell.show-speaker-notes	Sprekersnotities weergeven
+_shell.freeze	Vastzetten
+_shell.show-gridlines	Rasterlijnen weergeven
+_shell.show-formula-bar	Formulebalk weergeven
+_shell.print-layout	Afdrukweergave
+_shell.zoom-in	Inzoomen
+_shell.zoom-out	Uitzoomen
+_shell.fit-to-window	Aan venster aanpassen
+_shell.full-screen	Volledig scherm
+_shell.insert-row-above	Rij boven invoegen
+_shell.insert-row-below	Rij onder invoegen
+_shell.insert-column-left	Kolom links invoegen
+_shell.insert-column-right	Kolom rechts invoegen
+_shell.insert-cells	Cellen invoegen…
+_shell.new-sheet	Nieuw blad
+_shell.table	Tabel…
+_shell.header-footer	Koptekst en voettekst
+_shell.table-of-contents	Inhoudsopgave
+_shell.video	Video…
+_shell.audio	Audio…
+_shell.symbol	Symbool…
+_shell.link	Koppeling
+_shell.comment	Opmerking
+_shell.format-options	Opmaakopties
+_shell.clear-formatting	Opmaak wissen
+_shell.create-filter	Filter maken
+_shell.protect-sheet-and-ranges	Blad en bereiken beveiligen
+_shell.named-ranges	Benoemde bereiken
+_shell.data-validation	Gegevensvalidatie
+_shell.split-text-to-columns	Tekst naar kolommen
+_shell.duplicate-slide	Dia dupliceren
+_shell.delete-slide	Dia verwijderen
+_shell.hide-slide	Dia verbergen
+_shell.change-transition	Overgang wijzigen
+_shell.change-background	Achtergrond wijzigen
+_shell.change-theme	Thema wijzigen
+_shell.edit-theme	Thema bewerken
+_shell.bring-to-front	Naar voren brengen
+_shell.bring-forward	Vooruit verplaatsen
+_shell.send-backward	Achteruit verplaatsen
+_shell.send-to-back	Naar achteren brengen
+_shell.rotate-right-90-2	90° rechtsom draaien
+_shell.rotate-left-90-2	90° linksom draaien
+_shell.flip-horizontal	Horizontaal spiegelen
+_shell.flip-vertical	Verticaal spiegelen
+_shell.group	Groeperen
+_shell.ungroup	Groepering opheffen
+_shell.spelling	Spelling
+_shell.new	Nieuw
+_shell.open-recent	Recent openen
+_shell.export	Exporteren
+_shell.zoom	Zoom
+_shell.shape	Vorm
+_shell.chart	Grafiek
+_shell.text	Tekst
+_shell.line-paragraph-spacing	Regel- en alinea-afstand
+_shell.bullets-numbering	Opsommingstekens en nummering
+_shell.borders-lines	Randen en lijnen
+_shell.apply-layout	Indeling toepassen
+_shell.distribute	Verdelen
+_shell.center-on-page	Centreren op pagina
+_shell.rotate	Draaien
+_shell.cell-styles	Celstijlen
+_shell.clear-contents	Inhoud wissen
+_shell.no-fill	Geen vulling
+_shell.custom-3	Aangepast…
+_shell.merge-center	Samenvoegen en centreren
+_shell.merge-across	Over kolommen samenvoegen
+_shell.merge-cells	Cellen samenvoegen
+_shell.unmerge-cells	Cellen opsplitsen
+_shell.shrink-to-fit	Krimpen om te passen
+_shell.unhide-sheet	Blad weergeven
+_shell.move-sheet-left	Blad naar links verplaatsen
+_shell.move-sheet-right	Blad naar rechts verplaatsen
+_shell.split-2	Splitsen
+_shell.sort-options	Sorteeropties…
+_shell.remove-duplicates	Duplicaten verwijderen…
+_shell.go-to-special	Naar speciaal…
+_shell.text-to-columns	Tekst naar kolommen…
+_shell.sort-range-descending	Bereik aflopend sorteren
+_shell.csv-csv-current-sheet	CSV (.csv, huidig blad)
+_shell.insert-cells-shift-cells-right	Cellen invoegen (cellen naar rechts verschuiven)
+_shell.delete-cells-shift-cells-left	Cellen verwijderen (cellen naar links verschuiven)
+_shell.hide-detail	Details verbergen
+_shell.show-detail	Details weergeven
+_shell.skip-blanks	Lege cellen overslaan
+_shell.tab-color	Tabbladkleur
+_shell.calculation-compatibility-version	Compatibiliteitsversie berekening
+_shell.paste-special	Plakken speciaal
+_shell.general	Algemeen
+_shell.use-system-setting	Systeeminstelling gebruiken
+_shell.the-language-of-the-menus-toolbars-and-panes-it	De taal van de menu's, werkbalken en deelvensters. De wijziging gaat direct in.
+_shell.quit-ibisoffice	ibisOffice afsluiten
+_shell.new-document	Nieuw document
+_shell.legend	Legenda
+file.cannot-write	Kan niet schrijven naar {path}: {error}
+file.save-failed	Opslaan mislukt: {error}
+file.save-failed-dialog	Het bestand kon niet worden opgeslagen.
+file.save-failed-detail	Details: {error}
+file.export-failed	Exporteren mislukt: {error}
+file.new-failed	Nieuw bestand kon niet worden gemaakt: {error}
+file.copy-name	{name} kopie.{ext}
+file.copy-failed	De kopie kon niet worden opgeslagen: {error}
+file.pdf-exit	De PDF kon niet worden gemaakt (afsluitcode {status})
+file.pdf-failed	Exporteren naar PDF mislukt: {error}
+file.pdf-done	Geëxporteerd naar PDF: {path}
+file.png-exit	De PNG kon niet worden gemaakt (afsluitcode {status})
+file.png-failed	Exporteren naar PNG mislukt: {error}
+file.png-done	Geëxporteerd naar PNG: {path}
+file.odp-failed	Exporteren als OpenDocument-presentatie mislukt: {error}
+file.odp-done	Geëxporteerd als OpenDocument-presentatie: {path}
+file.gif-failed	Exporteren naar GIF mislukt: {error}
+file.gif-done	Geëxporteerd naar GIF: {path}
+file.ppsx-done	Geëxporteerd als diavoorstelling: {path}
+file.potx-done	Geëxporteerd als sjabloon: {path}
+file.thmx-done	Thema geëxporteerd: {path}
+file.xltx-done	Geëxporteerd als Excel-sjabloon: {path}
+file.new-from-template-done	Nieuw document gemaakt op basis van sjabloon
+file.print-failed	Afdrukken mislukt: {error}
+file.print-exit	Afdrukken met Voorvertoning mislukt (afsluitcode {status})
+file.pick-failed	Bestand kon niet worden gekozen: {error}
+file.opening	{name} wordt geopend…
+file.open-failed	{name} kon niet worden geopend: {error}
+file.read-crashed	De inhoud van dit bestand kon niet worden gelezen (interne fout)
+align.left	Links uitlijnen
+align.center	Centreren
+align.right	Rechts uitlijnen
+align.justify	Uitvullen
+status.hint.textbox	Klik of sleep op de dia om een tekstvak te plaatsen
+status.hint.esc	Druk op Esc om het bewerken te beëindigen
+status.hint.shape	Klik of sleep om de vorm te plaatsen (Esc om te annuleren)
+_shell.chart-styles	Grafiekstijlen
+file.protect	Beveiligen met wachtwoord…
+_shell.password	Wachtwoord
+_shell.enter-password	Wachtwoord invoeren
+_shell.protect-with-password	Beveiligen met wachtwoord
+_shell.confirm-password	Wachtwoord bevestigen
+_shell.the-password-is-not-correct	Het wachtwoord is niet correct
+_shell.enter-a-password	Voer een wachtwoord in
+_shell.the-passwords-do-not-match	De wachtwoorden komen niet overeen
+_shell.remove-password	&Wachtwoord verwijderen
+OK	OK
+_shell.a-forgotten-password-cannot-be-recovered	Een vergeten wachtwoord kan niet worden hersteld.
+_shell.password-required-to-open-the-file	Voor het openen van het bestand is een wachtwoord vereist
+_shell.this-file-is-protected-with-a-password	Dit bestand is beveiligd met een wachtwoord
+_shell.passwords-cannot-be-set-in-this-environment	Wachtwoorden kunnen in deze omgeving niet worden ingesteld
+_shell.the-password-is-applied-when-you-save-the-file	Het wachtwoord wordt toegepast wanneer u het bestand opslaat
+_shell.saved-with-the-password	Opgeslagen met het wachtwoord
+_shell.saved-without-a-password	Opgeslagen zonder wachtwoord
+_shell.not-available-in-the-browser-version-yet	In de browserversie nog niet beschikbaar
+shell.read-stopped	Laden gestopt
+start.new	Nieuw
+start.select	Selecteren
+start.open	Openen…
+start.recent	Recent gebruikte bestanden
+start.recent-none	Geen recent gebruikte bestanden
+start.request	We hebben uw hulp nodig
+start.request-body	ibisOffice is een gratis kantoorsuite. Het doel is volledige overeenstemming met Word-, Excel- en PowerPoint-bestanden, zowel in de weergave van de indeling als in de compatibiliteit van de bestandsstructuur.
+start.request-more	Meer tonen
+start.request-less	Samenvouwen
+start.request-report	Als u een fout vindt of een verzoek heeft, meld het dan alstublieft op {link}. Dat stellen we zeer op prijs.
+start.request-link	GitHub-issues
+_shell.stem-slide-slide-index-png	{stem}-dia{slide_index}.png
+_app.cannot-write-the-pdf-error	De PDF kan niet worden geschreven: {error}
+_render.period-point-moving-average	{period}-punts voortschrijdend gemiddelde
+_shell.opened-the-print-dialog	Afdrukvenster geopend
+_shell.saved-with-password	Opgeslagen met wachtwoord
+_shell.saved-without-password	Opgeslagen zonder wachtwoord
+_shell.show-menus-f	Menu's tonen (⌃⇧F)
+_shell.hide-menus-f	Menu's verbergen (⌃⇧F)
+_shell.currency-symbols	Valutasymbolen
+_shell.arrows	Pijlen
+_shell.normal-text	Normale tekst
+_shell.style	Stijl
+_render.chart-unsupported	Grafiek (niet ondersteund)
+_render.table-unsupported	Tabel (niet ondersteund)
+_render.emf-image-unsupported	EMF-afbeelding (niet ondersteund)
+_render.wmf-image-unsupported	WMF-afbeelding (niet ondersteund)
+_render.image-unsupported	Afbeelding (niet ondersteund)
+_shell.password-required-to-open-the-file-2	Wachtwoord vereist om het bestand te openen
+_shell.this-file-is-protected-by-a-password	Dit bestand is beveiligd met een wachtwoord
+_shell.could-not-create-the-png	De PNG kon niet worden gemaakt.
+_shell.close-slide-master-view-and-notes-formatting-bef	Sluit de diamaster-weergave en de opmaak van notities af voordat u opslaat.
+_shell.could-not-create-the-gif	De GIF kon niet worden gemaakt.
+_shell.exporting-png	PNG exporteren…
+_shell.exporting-gif	GIF exporteren…
+shell.autorecover.settings-title	Instellingen voor automatisch herstellen
+shell.autorecover.enable	Informatie voor automatisch herstellen regelmatig opslaan
+shell.autorecover.minutes	Opslaan elke (minuten, 1–120)
+shell.autorecover.keep	De laatste automatisch hersteld versie bewaren als ik sluit zonder op te slaan
+shell.autorecover.location	Locatie van bestanden voor automatisch herstellen
+shell.autorecover.reset-location	Herstellen naar standaardlocatie
+shell.autorecover.disable-file	Automatisch herstellen voor dit bestand uitschakelen
+shell.autorecover.save-now	Nu opslaan
+shell.autorecover.save	Instellingen opslaan
+shell.autorecover.saved	Instellingen opgeslagen
+shell.autorecover.error-interval	Voer een interval van 1 tot 120 minuten in
+shell.autorecover.error-path	De map kan niet worden gemaakt
+shell.autorecover.now-done	Informatie voor automatisch herstellen opgeslagen
+shell.autorecover.now-failed	Kon niet worden opgeslagen
+shell.autorecover.wasm	Niet beschikbaar in de browserversie
+shell.autorecover.banner	Dit bestand is geopend vanuit automatisch herstellen. Sla het op onder een naam
+shell.autorecover.save-as	Opslaan als
+shell.autorecover.discard	Verwijderen
+shell.autorecover.recover-title	Niet-opgeslagen bestanden herstellen
+shell.autorecover.refresh	Vernieuwen
+shell.autorecover.empty	Er zijn geen bestanden om te herstellen
+shell.autorecover.open	Openen
+shell.autorecover.deleted	Verwijderd
+shell.autorecover.open-failed	Kon niet worden geopend
+shell.autorecover.opened	Het automatisch herstelde bestand is geopend. Sla het op onder een naam
+shell.autorecover.recovered-name	[Hersteld] {file_name}
+file.without-macros-done	Geëxporteerd zonder macro's: {path}
+settings.save	Opslaan
+settings.trust	Vertrouwenscentrum
+settings.qat	Werkbalk aanpassen
+settings.cmyk	CMYK-profiel
+settings.save.autorecover	Informatie voor automatisch herstellen opslaan elke
+settings.save.interval	Interval
+settings.save.minutes	minuten
+settings.save.export-resolution	Resolutie van geëxporteerde afbeeldingen (PNG e.a.)
+settings.save.dpi	dpi
+settings.save.export-resolution-note	Een afbeelding is zo groot als de pagina in inches maal deze resolutie. Een hogere waarde geeft een grotere afbeelding en een tragere export.
+settings.save.keep-unsaved	De laatst automatisch opgeslagen versie bewaren als ik sluit zonder op te slaan
+settings.save.backup	Bij het opslaan over een werkmap altijd een back-upkopie maken
+settings.save.note	De locatie voor automatisch herstellen en het back-upformaat en de back-uplocatie vindt u in het menu Bestand: Instellingen voor automatisch herstellen en Opslaaninstellingen.
+settings.save.web	In de browser bewaart de browser wat u opslaat.
+settings.trust.links-warning	Een waarschuwingsbalk tonen wanneer ik een werkmap open die naar andere werkmappen verwijst
+settings.trust.links-note	De waarden van de koppelingen blijven zoals ze het laatst zijn opgeslagen. Werk ze bij met de balk of via Gegevens > Werkmapkoppelingen.
+settings.trust.macros	Macro's
+settings.trust.macros-note	VBA-macro's worden niet uitgevoerd. Een bestand met macro's (.xlsm en dergelijke) wordt met de macro's zoals ze zijn opgeslagen.
+settings.qat.note	Kies de opdrachten die in de titelrij boven de werkbalk naast Ongedaan maken en Opnieuw worden gezet. Dit geldt voor alle drie de indelingen; een opdracht die een document niet heeft, wordt daarin niet getoond.
+settings.qat.order	Geselecteerde opdrachten (volgorde)
+settings.qat.add	Toevoegen
+settings.qat.remove	Verwijderen
+settings.qat.empty	Kies opdrachten met Toevoegen.
+settings.qat.reset	Standaard herstellen
+autocorrect.spell-ignore-upper	Woorden in HOOFDLETTERS overslaan
+autocorrect.spell-ignore-numbers	Woorden met getallen overslaan
+autocorrect.spell-ignore-internet	Internet- en bestandsadressen overslaan
+autocorrect.spell-language	Taal voor spellingcontrole
+autocorrect.lang.auto	Automatisch
+autocorrect.lang.ja-JP	Japans
+autocorrect.lang.en-US	Engels (VS)
+autocorrect.lang.en-GB	Engels (Verenigd Koninkrijk)
+autocorrect.lang.fr-FR	Frans
+autocorrect.lang.de-DE	Duits
+autocorrect.lang.es-ES	Spaans
+autocorrect.lang.it-IT	Italiaans
+autocorrect.lang.ko-KR	Koreaans
+autocorrect.lang.zh-CN	Chinees (vereenvoudigd)
+autocorrect.smart-quotes	Rechte aanhalingstekens vervangen door typografische
+autocorrect.auto-lists	Alinea's die beginnen met * of 1. omzetten in lijsten
+autocorrect.auto-borders	Een alinea van --- of === met Enter omzetten in een randlijn
+_shell.hide-notes-pane	Notities verbergen
+_shell.show-notes-pane	Notities tonen
+shell.linux-desktop.ask	ibisOffice toevoegen aan de lijst met apps?
+shell.linux-desktop.ask.detail	Daarna kunt u het starten vanuit de lijst met apps; voor documenten, werkmappen en presentaties (.docx, .xlsx, .pptx en andere) verschijnt het onder "Openen met andere toepassing". Zonder dit kan het dock mogelijk geen pictogram voor ibisOffice tonen. Alleen uw thuismap wordt gewijzigd; u kunt dit later doen via Help > Toevoegen aan lijst met apps.
+shell.linux-desktop.yes	Toevoegen
+shell.linux-desktop.no	Niet toevoegen
+_shell.comma-style	Komma-stijl
+_shell.font-recent	Recent gebruikte lettertypen
+_shell.font-system	Systeemlettertypen
+_shell.font-used	In dit bestand gebruikt
+_shell.font-all	Alle
+grammar.repeated-word	Herhaald woord
+grammar.repeated-punctuation	Herhaald leesteken
+grammar.missing-space	Ontbrekende spatie
+grammar.multiple-spaces	Meerdere spaties
+grammar.capitalization	Hoofdletters
+editor.csv.loading-first	CSV laden… (100.000 rijen geladen)
+editor.csv.loaded	CSV geladen ({rows} rijen)
+editor.csv.loading	CSV laden… ({rows} rijen geladen)
+shell.embed.download	Downloaden
+shell.embed.close	Sluiten
+settings.view.scrollbars-always	Schuifbalken altijd tonen
+file.save-format.docx	Word-document (.docx)
+file.save-format.dotx	Word-sjabloon (.dotx)
+file.save-format.odt	OpenDocument-tekst (.odt)
+file.save-format.md	Markdown-document (.md)
+file.save-format.lawtext	Lawtext-wet (.lawtext)
+file.save-format.lawxml	Japanse standaard wet-XML (.xml)
+file.save-format.xlsx	Excel-werkmap (.xlsx)
+file.save-format.xltx	Excel-sjabloon (.xltx)
+file.save-format.xls	Excel 97-2003-werkmap (.xls)
+file.save-format.ods	OpenDocument-spreadsheet (.ods)
+file.save-format.csv	CSV UTF-8 (.csv)
+file.save-format.tsv	Tekst (door tabs gescheiden) (.tsv)
+file.save-format.pptx	PowerPoint-presentatie (.pptx)
+file.save-format.ppsx	PowerPoint-diavoorstelling (.ppsx)
+file.save-format.potx	PowerPoint-sjabloon (.potx)
+file.save-format.odp	OpenDocument-presentatie (.odp)
+file.print-opened-pdf	PDF geopend in de standaard-app
+menu.window	Venster
+window.open-in-word	Openen in Word
+window.open-in-excel	Openen in Excel
+window.open-in-powerpoint	Openen in PowerPoint
+window.open-in-office.confirm-title	Bevestigen
+window.open-in-office.specify-path	Geef het pad naar {app} op.
+
+_shell.find	Zoeken
+
+ui.custom	Aangepast
+ui.caption-label	Label
+ui.merge-row	Ontvanger bewerken
+ui.add	Toevoegen
+
+ui.tab-duplicate	Op deze positie bestaat al een tabstop. Kies een andere positie.
+ui.merge-add-column	Kolom toevoegen (samenvoegveld)
+ui.merge-csv	CSV-bestand laden
+ui.merge-manual	Handmatige invoer
+ui.merge-recipient	Ontvanger
+
+field.browse	Bladeren…
+field.minutes	min
+
+autocorrect.entry-title	Vervanging bewerken
+autocorrect.entry-required	Voer de tekst in die vervangen moet worden.
+autocorrect.entry-duplicate	Deze vervanging bestaat al. Bewerk de bestaande regel.
+
+hyperlink.menu	Hyperlink
+hyperlink.open	Koppeling openen
+hyperlink.edit	Koppeling bewerken…
+hyperlink.remove	Koppeling verwijderen
+
+autocorrect.tab.settings	Instellingen
+autocorrect.tab.dictionary	Vervangingswoordenboek
+theme.custom-editor	Aangepaste kleuren bewerken
+theme.palette-list	Kleurenschema's
+math.editor.title	Vergelijking
+math.editor.hint	Voer een vergelijking in UnicodeMath of LaTeX in
+ink.panel.title	Tekening (inkt)
+ink.panel.tools	Tekenhulpmiddel
+ink.panel.width	Breedte
+ink.panel.color	Kleur
+ink.panel.effects	Inkteffect
+theme.custom-scheme	Aangepaste kleuren
+ink.panel.mouse	Tekenen met muis
+
+shell.action.ok	OK
+shell.action.yes	Ja
+shell.action.no	Nee
+
+start.recent.remove	Uit lijst verwijderen
+shell.row.actions	Meer acties
+
+color.palette.more	Meer kleuren...
+color.dialog.title	Kleurkiezer
+color.dialog.invalid	Voer een zeskansig hexadecimale kleur in.
+
+shell.start-window	Startvenster
+shell.file-changed.message	Het bestand is door een andere app gewijzigd. Wilt u het opnieuw laden?
+shell.file-changed.yes	Ja
+shell.file-changed.no	Nee
+shell.file-changed.discard	Mijn wijzigingen verwerpen en opnieuw laden
+shell.file-changed.save-as	Opslaan als en openen
+shell.save-failed.title	Opslaan mislukt
+shell.comments.post	Plaatsen
+shell.comments.post-tip-mac	Plaatsen (⌘Enter)
+shell.comments.post-tip-other	Plaatsen (Ctrl+Enter)
+shell.comments.save-tip-mac	Opslaan (⌘Enter)
+shell.comments.save-tip-other	Opslaan (Ctrl+Enter)
+shell.comments.cancel	Annuleren
+shell.comments.reply	Beantwoorden
+shell.comments.edit	Bewerken
+shell.comments.resolve	Oplossen
+shell.comments.reopen	Heropenen
+shell.comments.delete	Verwijderen
+shell.comments.resolved	Opgelost
+shell.comments.reply-prompt	Beantwoorden
+shell.comments.edit-prompt	Opmerking bewerken
+shell.comments.empty	Er zijn geen opmerkingen
+shell.comments.delete-title	Opmerking verwijderen
+shell.comments.delete-message	Deze opmerking verwijderen? Alle antwoorden worden ook verwijderd.
+shell.comments.new-cell	Opmerking bij cel {cell}
+shell.comments.new-selection	Opmerking bij de selectie
+shell.comments.new-shape	Opmerking bij de geselecteerde vorm
+shell.comments.new-slide	Opmerking bij de dia
+shell.comments.hint-select-text	Selecteer tekst en kies daarna Invoegen > Opmerking
+shell.comments.hint-insert	Invoegen > Opmerking voegt een nieuwe opmerking toe
+shell.comments.no-selection	Er is niets geselecteerd. Selecteer eerst een woord of zin en voeg dan de opmerking toe.
+shell.comments.title	Opmerking
+shell.comments.placeholder	Opmerking invoeren
+shell.comments.save-hint-mac	+Enter om op te slaan
+shell.comments.save-hint-other	Ctrl+Enter om op te slaan
+shell.menu-search.history	Geschiedenis
+shell.menu-search.commands	Opdrachten
+file.modify-locked-no-overwrite	Voor het wijzigen van dit bestand is het wachtwoord nodig, dus het kan niet worden overschreven. Gebruik Opslaan als
+start.update	ibisOffice bijwerken
+start.version	versie {version}
+shell.open-failed.title	Het bestand kon niet worden geopend
+shell.file-name-menu.tooltip	Menu voor bestandsnaam
+shell.file-name-menu.copy-name	Bestandsnaam kopiëren
+shell.file-name-menu.copy-path	Bestandspad kopiëren
+shell.file-name-menu.rename	Bestand hernoemen…
+shell.file-name-menu.name-copied	Bestandsnaam gekopieerd
+shell.file-name-menu.path-copied	Bestandspad gekopieerd
+shell.file-name-menu.path-copy-failed	Kopiëren mislukt (geen toestemming voor het klembord)
+shell.file-name-menu.renamed	Bestand hernoemd
+shell.rename-file.title	Bestand hernoemen
+shell.rename-file.name	Bestandsnaam
+shell.rename-file.extension-note	De extensie "{extension}" kan niet worden gewijzigd
+shell.rename-file.apply	Hernoemen
+shell.rename-file.error-title	Het bestand kon niet worden hernoemd
+shell.rename-file.error-empty	Voer een bestandsnaam in
+shell.rename-file.error-char	Een bestandsnaam mag dit teken niet bevatten: {char}
+shell.rename-file.error-end	Een bestandsnaam mag niet eindigen op een punt of spatie
+shell.rename-file.error-reserved	"{name}" is een naam die het systeem reserveert
+shell.rename-file.error-long	De bestandsnaam is te lang (maximaal 255 bytes, inclusief extensie)
+shell.rename-file.error-missing	Het bestand is niet gevonden. Het is mogelijk verplaatst of verwijderd: {path}
+shell.rename-file.error-exists	Er bestaat al een bestand met dezelfde naam (het wordt niet overschreven): {name}
+shell.rename-file.error-permission	U hebt geen toestemming om dit bestand te hernoemen: {path}
+shell.rename-file.error-readonly	Het bestand staat op een alleen-lezen locatie en kan niet worden hernoemd: {path}
+shell.rename-file.error-in-use	Een andere app gebruikt het bestand, dus het kan niet worden hernoemd: {path}
+shell.rename-file.error-other	Het bestand kon niet worden hernoemd: {error}
+menu.design	Ontwerp
+menu.layout	Indeling
+menu.references	Verwijzingen
+menu.mailings	Verzendingen
+menu.review	Beoordelen
+menu.page-layout	Paginaindeling
+menu.formulas	Formules
+menu.transitions	Overgangen
+menu.animations	Animaties
+menu.slide-show	Diavoorstelling
+menu.window.sidebar	Zijbalk
+menu.group.add-text	Tekst toevoegen
+menu.group.advanced-filter	Geavanceerd filter
+menu.group.arrange-windows	Vensters rangschikken
+menu.group.autosum	AutoSom
+menu.group.breaks	Einden
+menu.group.changes	Wijzigingen
+menu.group.compare	Vergelijken
+menu.group.content-controls	Inhoudsbesturingselementen
+menu.group.control-actions	Besturingselementacties
+menu.group.controls	Besturingselementen
+menu.group.asian-layout	Aziatische indeling
+menu.group.copy	Kopiëren
+menu.group.delete-cells	Cellen verwijderen
+menu.group.display-for-review	Weergave voor beoordeling
+menu.group.document-options	Documentopties
+menu.group.finish-merge	Voltooien en samenvoegen
+menu.group.function-library	Functiebibliotheek
+menu.group.gridlines	Rasterlijnen
+menu.group.headings	Koppen
+menu.group.insert-cells	Cellen invoegen
+menu.group.insert-citation	Bron invoegen
+menu.group.legacy-forms	Verouderde formulieren
+menu.group.margins	Marges
+menu.group.text-direction	Tekstrichting
+menu.group.master-views	Masterweergaven
+menu.group.media	Media
+menu.group.orientation	Afdrukstand
+menu.group.page-breaks	Einden
+menu.group.pages	Pagina's
+menu.group.paste-special	Plakken speciaal
+menu.group.presentation-options	Presentatieopties
+menu.group.protect	Beveiligen
+menu.group.protect-document	Document beveiligen
+menu.group.protect-presentation	Presentatie beveiligen
+menu.group.rows-columns	Rijen en kolommen
+menu.group.select	Selecteren
+menu.group.sheets	Bladen
+menu.group.outline-settings	Overzichtsinstellingen
+menu.group.show-detail	Details tonen/verbergen
+menu.group.size	Grootte
+menu.group.slides	Dia's
+menu.group.smartart	SmartArt
+menu.group.snap	Vastklikken
+menu.group.table-of-authorities	Overzicht van bronnen
+menu.group.what-if	Wat-als-analyse
+menu.group.workbook-options	Werkmapopties
+menu.group.add-chart-element	Grafiekelement toevoegen
+menu.group.adjust	Aanpassen
+menu.group.align	Uitlijnen
+menu.group.axes	Assen
+menu.group.borders	Randen
+menu.group.calculations	Berekeningen
+menu.group.change-shape	Vorm wijzigen
+menu.group.chart-elements	Grafiekelementen
+menu.group.convert	Converteren
+menu.group.crop	Bijsnijden
+menu.group.edit-data	Gegevens bewerken
+menu.group.export	Exporteren
+menu.group.group	Groeperen
+menu.group.position	Positie
+menu.group.refresh	Vernieuwen
+menu.group.rotate	Draaien
+menu.group.same-size	Dezelfde grootte instellen
+menu.group.show	Weergeven
+menu.group.symbols	Symbolen
+menu.group.wordart-styles	WordArt-stijlen
+menu.context.table-design	Tabelontwerp
+menu.context.table-layout	Tabelindeling
+menu.context.shape-format	Vormopmaak
+menu.context.picture-format	Afbeeldingsopmaak
+menu.context.chart-design	Grafiekontwerp
+menu.context.chart-format	Grafiekopmaak
+menu.context.equation	Vergelijking
+menu.context.header-footer	Koptekst en voettekst
+menu.context.outline	Overzicht
+menu.context.pivot-analyze	PivotTable-analyse
+menu.context.pivot-design	PivotTable-ontwerp
+menu.context.sparkline	Sparkline
+menu.context.slicer	Segment
+menu.context.smartart-design	SmartArt-ontwerp
+menu.context.smartart-format	SmartArt-opmaak
+menu.context.video-format	Videoopmaak
+menu.context.video-playback	Videoweergave
+menu.context.slide-master	Diamaster
+menu.context.empty	Voor dit menu zijn nog geen items
+menu.context.gone	Het menu is gesloten omdat het doel niet meer bestaat
+menu.overflow	Meer menu's
+window.list	Vensterlijst…
+window.next	Volgend venster
+window.previous	Vorig venster
+window.current	Huidig venster
+window.more	Meer vensters ({n})…
+sidebar.navigation	Navigatiedeelvenster
+sidebar.thumbnails	Diaminiaturen en overzicht
+sidebar.notes	Notitiedeelvenster
+sidebar.format	Opmaak
+sidebar.cell-format	Cellen opmaken
+sidebar.picture	Afbeeldingsinstellingen
+sidebar.text-box	Tekstvakinstellingen
+sidebar.chart	Grafiek opmaken
+sidebar.frame	Vorm opmaken
+sidebar.table-design	Tabelontwerp
+sidebar.pivot-fields	PivotTable-velden
+sidebar.tabs	Tabs en opvultekens
+sidebar.3d-model	3D-modelinstellingen
+sidebar.smartart-text	SmartArt-tekstdeelvenster
+sidebar.master	Diamaster
+sidebar.notes-format	Notitieopmaak
+sidebar.master-doc	Hoofddocument
+sidebar.header-footer	Koptekst en voettekst
+sidebar.comments	Opmerkingen
+sidebar.form-fill	Formulierinvoer
+sidebar.find	Zoeken en vervangen
+sidebar.selection	Selectiedeelvenster
+sidebar.reading-order	Leesvolgorde
+sidebar.animation	Animatiedeelvenster
+sidebar.quick-parts	Snelonderdelen
+sidebar.merge	Samenvoegen
+sidebar.names	Namenbeheer
+sidebar.watch	Controlevenster
+sidebar.xml-source	XML-bron
+sidebar.record-preview	Opnamevoorbeeld
+sidebar.spelling	Spelling en grammatica
+sidebar.thesaurus	Synoniemenlijst
+sidebar.word-count	Aantal woorden
+sidebar.accessibility	Toegankelijkheidscontrole
+sidebar.machine-readability	Digital Agency: controle op machineleesbaarheid
+sidebar.filter	Filter
+sidebar.screen-reader	Navigatie voor schermlezer
+sidebar.read-aloud	Voorlezen
+sidebar.ink	Inkt
+sidebar.sort	Sorteren
+sidebar.edit-basics	Basis van bewerken
+sidebar.heading.left	Linker deelvenster
+sidebar.heading.bottom	Onderste deelvenster
+sidebar.heading.right	Rechter deelvenster
+sidebar.reason.picture	Selecteer een afbeelding om deze te gebruiken
+sidebar.reason.shape	Selecteer een tekstvak of vorm om deze te gebruiken
+sidebar.reason.frame	Selecteer een vorm of afbeelding om deze te gebruiken
+sidebar.reason.chart	Selecteer een grafiek om deze te gebruiken
+sidebar.reason.sheet-table	Selecteer een cel in een tabel om deze te gebruiken
+sidebar.reason.pivot	Selecteer een cel in een PivotTable om deze te gebruiken
+sidebar.reason.outline	Beschikbaar in de overzichtsweergave
+sidebar.reason.smartart	Selecteer een SmartArt-graphic om deze te gebruiken
+sidebar.reason.master	Beschikbaar in de masterweergave
+sidebar.reason.automatic	Opent zichzelf wanneer u selecteert
+sidebar.reason.unavailable	Nu niet beschikbaar
+menu.search.where-toolbar	Start ▸ Werkbalk
+menu.search.where-other	Opdrachtzoeken
+menu.group.text	Tekst
+menu.draw	Tekenen
+draw.select	Selecteren
+draw.lasso	Lasso-selectie
+draw.pen	Pennen
+draw.pen.black	Pen (zwart, 0,5 mm)
+draw.pen.pencil	Potlood
+draw.pen.highlighter	Markeerstift
+draw.pen.add	Pen toevoegen…
+draw.eraser	Gum
+draw.ruler	Liniaal
+draw.to-shape	Inkt omzetten naar vorm
+draw.to-math	Inkt omzetten naar wiskunde
+draw.canvas	Tekenvlak
+draw.replay	Inktweergave
+draw.hide-ink	Inkt verbergen
+draw.ink-panel	Inktdeelvenster openen…
+draw.reason.not-yet	Nog niet beschikbaar
+draw.reason.ink	Selecteer inkt om deze te gebruiken
+draw.reason.document-only	Alleen beschikbaar in het documentscherm
+window.tile-side-by-side	Naast elkaar tegelsgewijs
+window.tile-stacked	Van boven naar onder tegelsgewijs
+window.bring-all-front	Alles naar voren brengen
+window.close-all	Alle documenten sluiten
+shell.infobar.cmyk.title	CMYK
+shell.infobar.cmyk.hint.message	Om kleuren weer te geven die dicht bij de druk liggen, kiest u een profiel (ICC). Nu wordt een eenvoudige conversie gebruikt.
+shell.infobar.cmyk.missing.message	Dit bestand gebruikt {name}. Het is niet gevonden.
+shell.infobar.cmyk.choose	Profiel kiezen
+shell.infobar.cmyk.choose-short	Kiezen
+shell.infobar.cmyk.source	Downloadpagina openen
+shell.infobar.cmyk.later	Later
+shell.infobar.cmyk.simple	Doorgaan met eenvoudige conversie
+shell.cmyk.profile.title	CMYK-profiel
+shell.cmyk.profile.simple	Eenvoudige conversie (geen profiel)
+shell.cmyk.profile.choose-file	Bestand kiezen…
+shell.cmyk.profile.not-cmyk	Het gekozen bestand is geen CMYK-ICC-profiel.
+shell.cmyk.profile.in-use	In gebruik: {name}
+shell.cmyk.profile.steps	Download een profiel (ICC-bestand) van de downloadpagina en kies dat bestand daarna met "Bestand kiezen…". Profielen die al op deze computer staan, verschijnen in de lijst hieronder.
+shell.cmyk.profile.reset	Standaard herstellen
+shell.cmyk.profile.found	{count} CMYK-profiel(en) op deze computer gevonden (doorzocht: {places}).
+shell.cmyk.profile.none-found	Geen CMYK-profiel op deze computer gevonden (doorzocht: {places}). Kies in plaats daarvan een bestand.
+shell.cmyk.profile.web-note	De browser kan op deze computer niet naar profielen zoeken. Het door u gekozen bestand wordt in deze browser bewaard.
+shell.action.cancel	Annuleren
+shell.ibis-ext.title	ibisOffice-functie
+shell.ibis-ext.message	Deze functie bestaat niet in Microsoft Office. Wilt u deze inschakelen?
+view.print-colors	Weergeven in drukkleuren
+shell.print.cmyk-heading	Kleur (CMYK)
+shell.print.cmyk-mode	CMYK-modus (drukbereik)
+shell.print.cmyk-note	Het scherm toont kleuren zoals ze er gedrukt uitzien. De conversie naar CMYK wordt door het printerstuurprogramma uitgevoerd.
+shell.print.save-settings	Instellingen opslaan
+shell.find.previous-tip	Vorige
+shell.find.next-tip	Volgende
+shell.find.all-tip	Alles zoeken
+shell.find.with-key	{name} ({key})
+settings.spreadsheet	Werkblad
+settings.spreadsheet.formula-bar-font	Lettertype in de formulebalk voor letters en cijfers
+settings.spreadsheet.formula-bar-font-note	Het lettertype voor letters en cijfers in de formulebalk, bijvoorbeeld een lettertype dat punt en komma duidelijk onderscheidt. Tekens die het gekozen lettertype niet heeft, zoals Japans, worden in het gebruikelijke lettertype getoond.
+settings.spreadsheet.formula-bar-font-default	Standaard (het lettertype van de app)
+settings.spreadsheet.csv	Bij het openen van CSV-, TSV- en tekstbestanden
+settings.spreadsheet.csv-font	Weergavelettertype
+settings.spreadsheet.csv-font-default	Standaard (Yu Gothic)
+settings.spreadsheet.csv-font-size	Lettergrootte
+settings.spreadsheet.csv-font-size-unit	pt
+settings.spreadsheet.csv-note	Het lettertype en de grootte waarin de cellen worden getoond wanneer een CSV-bestand (csv, tsv, txt) wordt geopend. Bestanden die al open zijn, veranderen niet.
+settings.spreadsheet.csv-excel-compat	Waarden omzetten zoals Excel (datums, getallen, formules)
+settings.spreadsheet.csv-excel-compat-note	Uit (standaard): elk veld blijft precies zoals het in het bestand staat, zodat het bestand als gewone CSV bewerkt kan worden. Aan: `12/31` wordt een datum, `=A1+B1` een formule en `007` het getal 7, zoals in Excel. Geldt voor CSV-, TSV- en tekstbestanden die vanaf nu worden geopend; bestanden die al open zijn, veranderen niet.
+shell.font-setup.title	Installatie
+shell.font-setup.heading	Lettertypen downloaden
+shell.font-setup.col.name	Lettertypenaam
+shell.font-setup.col.size	Grootte
+shell.font-setup.col.license	Licentie
+shell.font-setup.license-file	Licentiebestand
+shell.font-setup.select-all	Alles selecteren
+shell.font-setup.install	Installeren
+shell.font-setup.skip	Niet installeren
+shell.font-setup.cancel	Annuleren
+shell.font-setup.loading	De lijst met lettertypen wordt geladen.
+shell.font-setup.empty	Er zijn geen lettertypen om te downloaden (alle zijn geïnstalleerd).
+shell.font-setup.list-failed	De lijst met lettertypen kon niet worden geladen. Controleer uw netwerkverbinding. ({error})
+shell.font-setup.progress	{name} wordt gedownload ({index}/{count}, {received} / {total})
+shell.font-setup.failed	{name} kon niet worden geïnstalleerd ({count} mislukt). {error}
+shell.font-setup.cancelled	Afgebroken.
+shell.font-setup.done	Geïnstalleerd. De lettertypen staan nu in de lettertypenlijsten.
+shell.panel-message.title	Melding
+shell.host.saving	Opslaan…
+shell.host.text-save-values-only	Opgeslagen. Een CSV- of TSV-bestand bevat alleen de waarden van het getoonde blad (andere bladen en de opmaak worden niet opgeslagen).
+shell.host.exported	Geëxporteerd
+shell.host.error-title	Opslaan mislukt
+shell.host.error-save-as	Opslaan mislukt. Gebruik Opslaan als.
+shell.host.error-network	Geen verbinding met de server mogelijk. Probeer opnieuw op te slaan wanneer de verbinding is hersteld.
+shell.host.error-network-status	Geen verbinding met de server mogelijk. Probeer opnieuw op te slaan wanneer de verbinding is hersteld.
+shell.host.error-unauthorized	Uw aanmelding is verlopen. Meld u opnieuw aan en sla daarna op.
+shell.host.error-exists	Er bestaat al een bestand met dezelfde naam. Wijzig de naam.
+shell.host.error-too-large	Het bestand is te groot om op te slaan.
+shell.host.error-other	Opslaan mislukt.
+shell.host-file.title-open	Openen
+shell.host-file.title-save-as	Opslaan als
+shell.host-file.title-copy	Kopie opslaan
+shell.host-file.title-export	Exporteren
+shell.host-file.more	Meer tonen…
+shell.host-file.deferred	De rest tonen
+shell.host-file.deferred-loading	Ophalen...
+shell.host-file.deferred-empty	Er waren geen andere gekoppelde mappen.
+shell.host-file.loading	Laden…
+shell.host-file.empty	Geen bestanden
+shell.host-file.col.folders	Mappen
+shell.host-file.col.name	Naam
+shell.host-file.col.updated	Wijzigingsdatum
+shell.host-file.col.size	Grootte
+shell.host-file.file-name	Bestandsnaam
+shell.host-file.file-type	Bestandstype
+shell.host-file.type-docx	Word-document (*.docx)
+shell.host-file.type-xlsx	Excel-werkmap (*.xlsx)
+shell.host-file.type-pptx	PowerPoint-presentatie (*.pptx)
+shell.host-file.open	Openen
+shell.host-file.opening	Openen…
+shell.host-file.save	Opslaan
+shell.host-file.export	Exporteren
+shell.host-file.open-local	Openen uit lokale opslag
+shell.host-file.save-local	Lokaal opslaan (downloaden)
+shell.host-file.error-empty	Voer een bestandsnaam in
+shell.host-file.error-char	De bestandsnaam bevat een teken dat niet kan worden gebruikt: {char}
+shell.host-file.error-end	Een bestandsnaam mag niet beginnen met een spatie of eindigen op een punt
+shell.host-file.error-long	De bestandsnaam is te lang
+shell.host-file.error-list	De lijst kon niet worden opgehaald
+shell.host-file.error-open-title	Openen mislukt
+shell.host-file.error-open	Het bestand kon niet worden geopend.
+shell.host-file.error-no-permission	In deze map kan niet worden opgeslagen (geen schrijfrechten)
+shell.host-file.overwrite-title	Overschrijven bevestigen
+shell.host-file.overwrite	{name} bestaat al. Wilt u het vervangen?
+shell.file-name-menu.get-path	Pad ophalen
+shell.host-file.error-rename	Het bestand kon niet worden hernoemd.
+shell.host-file.error-path-title	Het pad kan niet worden opgehaald
+shell.host-file.error-path	Het pad kon niet worden opgehaald.
+shell.infobar.host.readonly.title	Alleen-lezen
+shell.infobar.host.readonly.message	Dit document is alleen-lezen.
+shell.infobar.host.save-as	Opslaan als
+shell.infobar.host.notice.title	Melding
+shell.infobar.host.notice.message	Een melding van de host.
+shell.infobar.host.notice.error	Fout
+shell.infobar.host.notice.warn	Waarschuwing
+shell.infobar.host.notice.info	Melding
+shell.web-pdf.making	PDF maken…
+shell.web-pdf.exported	Geëxporteerd naar PDF
+shell.web-pdf.print-opened	De PDF is in een nieuw tabblad geopend. Druk hem af vanuit de browser.
+shell.web-pdf.pictures-skipped	In de browserversie gelden de afdrukinstellingen voor kleur, kader, handouts, notities en overzicht niet voor de PDF. De pagina's zijn gemaakt zoals ze zijn.
+shell.web-pdf.missing-glyphs	De lettertypegegevens konden niet worden opgehaald, dus {count} tekens ontbreken in de PDF
+shell.host.export-not-allowed	Exporteren in dit formaat is uitgeschakeld.
+shell.host.local-save-refused	Het bestand is niet op deze computer opgeslagen.
+shell.infobar.signature.title	Digitale handtekening
+shell.infobar.signature.message	Dit document heeft digitale handtekeningen. Bewerken en opslaan verwijdert ze.
+shell.infobar.signature.inspect	Handtekeningen controleren…
+shell.signature.confirm.title	Digitale handtekening
+shell.signature.confirm.save	Dit document heeft digitale handtekeningen. Bij het opslaan worden de digitale handtekeningen verwijderd. Wilt u doorgaan?
+shell.signature.confirm.export	Dit document heeft digitale handtekeningen. Een bestand dat u exporteert of in een andere indeling opslaat, bevat ze niet. Wilt u doorgaan?
+shell.signature.report.title	Digitale handtekeningen controleren
+shell.signature.report.none	Dit bestand heeft geen digitale handtekeningen.
+shell.signature.report.broken	De digitale handtekeningen zijn onjuist opgeslagen ({reason}).
+shell.signature.report.head	Handtekening {n} ({part}): {result}
+shell.signature.report.signer	  Ondertekenaar (naam in het certificaat): {name}
+shell.signature.report.value	  Handtekeningwaarde: {state}
+shell.signature.report.trust	  Certificaat: {state}
+shell.signature.trust.checking	controleren...
+shell.signature.trust.trusted	vertrouwd (gecontroleerd met de vertrouwensopslag van het besturingssysteem; geen problemen met de keten, intrekking of geldigheidsperiode)
+shell.signature.trust.revocation-unknown	de keten is vertrouwd, maar intrekking kon niet worden gecontroleerd
+shell.signature.trust.expired	buiten de geldigheidsperiode (verlopen of nog niet geldig)
+shell.signature.trust.partial-chain	de uitgever is niet bereikbaar (een tussencertificaat ontbreekt)
+shell.signature.trust.untrusted-root	niet vertrouwd (de uitgever is geen root die het besturingssysteem vertrouwt)
+shell.signature.trust.revoked	ingetrokken
+shell.signature.trust.not-checked	vertrouwen kan in deze omgeving niet worden gecontroleerd
+shell.signature.trust.failed	de controle is mislukt
+shell.signature.report.digests	  Digests van de ondertekende delen: {matched} van {total} komen overeen
+shell.signature.report.detail	  - {what}: {state}
+shell.signature.report.more	  - en {count} meer
+shell.signature.report.uncovered	  Delen die de handtekening niet vermeldt: {count} (Microsoft Office noemt zo'n bestand toch geldig)
+shell.signature.report.uncovered-item	  - {what}
+shell.signature.report.content-type-changed	  Delen waarvan het inhoudstype niet het ondertekende is: {count}
+shell.signature.report.unlisted-relationships	  Relaties die na het ondertekenen zijn toegevoegd: {count} (Microsoft Office noemt zo'n bestand ongeldig)
+shell.signature.report.duplicate-names	  Het bestand heeft twee delen waarvan de namen alleen in hoofdletters verschillen (niet toegestaan in een pakket): er wordt niet gecontroleerd welke ervan is ondertekend
+shell.signature.report.uncovered-by-all	Delen die geen enkele handtekening van het bestand vermeldt: {count}
+shell.signature.report.notice	Gecontroleerd zijn: de handtekeningwaarde, de digests van de delen die de handtekening dekt, en de vertrouwensstatus van het ondertekeningscertificaat (keten, intrekking en geldigheidsperiode, beoordeeld met de vertrouwensopslag van het besturingssysteem). Tijdstempels en of de handtekening het hele document dekt, zijn niet gecontroleerd; dit is dus geen oordeel dat de handtekening geldig is. Om het document na bewerking te controleren, slaat u het op en opent u het opgeslagen bestand opnieuw.
+shell.signature.result.consistent	de handtekeningwaarde en de digests komen overeen
+shell.signature.result.mismatch	iets komt niet overeen (het bestand kan na het ondertekenen zijn gewijzigd)
+shell.signature.result.unsupported	een algoritme of transformatie wordt niet ondersteund, dus sommige delen konden niet worden gecontroleerd
+shell.signature.result.uninspectable	sommige delen konden niet worden gecontroleerd
+shell.signature.result.malformed	de handtekening is onjuist ({reason})
+shell.signature.check.match	komt overeen
+shell.signature.check.mismatch	komt niet overeen
+shell.signature.check.part-missing	het deel ontbreekt
+shell.signature.check.unsupported	niet ondersteund ({what})
+shell.signature.check.uninspectable	kan niet worden gecontroleerd ({reason})
+shell.signature.reason.external	hij verwijst naar een plaats buiten het bestand; die wordt niet opgehaald
+shell.signature.reason.no-key	de handtekening heeft geen certificaat of sleutel
+shell.signature.reason.bad-key	het certificaat kan niet worden gelezen
+shell.signature.reason.target-missing	het doel bestaat niet
+shell.signature.reason.not-xml	het is geen XML
+shell.signature.malformed.relationships	een relatiedeel kan niet worden gelezen
+shell.signature.malformed.origin-missing	er zijn handtekeningdelen, maar geen relatie naar de oorsprong van de handtekening
+shell.signature.malformed.origin-part-missing	het oorsprongsdeel van de handtekening ontbreekt
+shell.signature.malformed.signature-part-missing	een handtekeningdeel ontbreekt
+shell.signature.malformed.unreadable	het handtekeningdeel kan niet worden gelezen
+shell.signature.malformed.xml	de handtekening is geen goed gevormd XML
+shell.signature.malformed.not-signature	het hoofdelement is geen Signature-element
+shell.signature.malformed.no-signed-info	SignedInfo ontbreekt
+shell.signature.malformed.no-signature-value	SignatureValue ontbreekt
+shell.signature.malformed.no-reference	er is geen Reference
+shell.signature.malformed.bad-reference	een Reference heeft geen DigestMethod of DigestValue
+shell.signature.malformed.bad-base64	de handtekeningwaarde of een digest is geen base64
+shell.infobar.signature.message-viewer	Dit bestand heeft digitale handtekeningen. Het wordt zoals het is getoond en hier niet gewijzigd.
+shell.signature.report.pdf-signer	  Ondertekenaar (naam in het handtekeningveld): {name}
+shell.signature.report.pdf-reason	  Reden: {reason}
+shell.signature.report.pdf-format	  Handtekeningformaat: {name}
+shell.signature.report.pdf-notice	Alleen de structuur is vergeleken: of het door de handtekening gedekte bytebereik bij het bestand past en of er na het ondertekenen iets aan het bestand is toegevoegd. De handtekeningwaarde (de handtekening van het certificaat), het vertrouwen in en de intrekking van het certificaat, en tijdstempels zijn niet gecontroleerd; dit is dus geen oordeel dat de handtekening geldig is.
+shell.signature.report.xps-count	Dit bestand heeft {count} digitale handtekening(en). Hun waarden en digests zijn niet vergeleken.
+shell.signature.result.pdf-whole	het ondertekende bereik omvat het hele bestand
+shell.signature.result.pdf-later	er is na het ondertekenen iets aan het bestand toegevoegd (revisie {revision}, {count} object(en) gewijzigd)
+shell.signature.result.pdf-invalid	het ondertekende bereik is onjuist of past niet bij het bestand
+shell.signature.report.ofd-algorithms	  Algoritmen: handtekening {sig}, digest {check}
+toolbar.scene.doc.none	Geen
+toolbar.scene.doc.table	Tabel
+toolbar.scene.doc.image	Afbeelding
+toolbar.scene.sheet.cell	Cellen
+toolbar.scene.slide.none	Geen
+toolbar.scene.slide.shape	Vorm
+toolbar.scene.slide.image	Afbeelding
+toolbar.scene.slide.video	Video
+toolbar.scene.slide.line	Lijn
+toolbar.scene.slide.table	Tabel
+settings.document	Document
+settings.presentation	Presentatie
+settings.toolbar	Werkbalk
+settings.toolbar.note	Kies voor elke situatie de knoppen op de werkbalk van dit type bestand en rangschik ze opnieuw.
+settings.toolbar.customize	Werkbalk aanpassen
+settings.toolbar.default	Standaard
+settings.toolbar.customized	Aangepast
+toolbar.customize.context	Situatie
+toolbar.customize.font-size	Lettergrootte
+toolbar.customize.commands	Opdrachten
+toolbar.customize.search	Opdrachten zoeken
+toolbar.customize.count	{n} gevonden
+toolbar.customize.order	Volgorde van de werkbalk
+toolbar.customize.add-separator	Scheidingslijn toevoegen
+toolbar.customize.separator	Scheidingslijn
+toolbar.customize.reset	Herstellen
+toolbar.customize.reset-scene	Deze situatie herstellen
+toolbar.customize.reset-all	Alle situaties herstellen
+toolbar.customize.undo	Ongedaan maken
+toolbar.customize.redo	Opnieuw
+toolbar.customize.add	Toevoegen
+toolbar.customize.remove	Verwijderen
+toolbar.customize.added	Toegevoegd
+toolbar.customize.hide-added	Toegevoegde opdrachten verbergen
+toolbar.customize.preview	Voorbeeld
+toolbar.customize.changed	Gewijzigd
+toolbar.customize.empty	Voeg opdrachten toe uit de lijst links.
+toolbar.customize.no-hit	Geen opdracht komt overeen met "{q}".
+toolbar.customize.menu-button	Geplaatst als menuknop (▼) die het submenu opent
+toolbar.customize.toolbar-buttons	Werkbalkknoppen
+toolbar.customize.unknown-default	De standaardvolgorde van deze situatie is bekend zodra een document in die staat is geopend.
+toolbar.customize.popular	Veelgebruikte opdrachten
+toolbar.customize.set.align-h	Horizontale uitlijning (links, midden, rechts en ▼)
+toolbar.customize.set.align-v	Verticale uitlijning (boven, midden, onder en ▼)
+toolbar.customize.all-scenes	Aan alle situaties toevoegen
+settings.qat.customize	Werkbalk aanpassen
+review.accessibility-check	Toegankelijkheid controleren…
+review.compatibility-check	Compatibiliteit controleren…
+review.pii-check	Resterende persoonsgegevens controleren…
+pii.clean	Er zijn geen resterende persoonsgegevens gevonden (verborgen dia's of bladen, notities, opmerkingen, getallen die op een individueel nummer of een patiënt-ID lijken).
+pii.found	{count} plaatsen moeten worden bekeken.
+pii.more	{count} meer
+insert.medical-image	Medische afbeelding (DICOM)…
+dicom.insert.title	Medische afbeelding (DICOM) anonimiseren en invoegen
+dicom.insert.not-dicom	Het gekozen bestand is geen DICOM-bestand.
+dicom.insert.no-image	Uit dit DICOM-bestand kon geen afbeelding worden gehaald.\n{reason}
+dicom.insert.read-failed	Het bestand kon niet worden gelezen: {error}
+dicom.insert.burned-in	Deze afbeelding is (BurnedInAnnotation) gemarkeerd als afbeelding waarin de naam, het ID of de datums van de patiënt in de pixels zijn ingebrand. Sleep over die delen van de afbeelding links om ze zwart te maken voordat u invoegt.
+dicom.insert.hint	Sleep over de afbeelding om een gebied toe te voegen dat zwart wordt gemaakt. Sleep een gebied om het te verplaatsen.
+dicom.insert.ranges	Gebieden om zwart te maken
+dicom.insert.none	Er zijn nog geen gebieden.
+dicom.insert.range-label	Gebied {no}   links {x}   boven {y}   {width} × {height}
+dicom.rect.delete	Verwijderen
+dicom.insert.strip-dates	Datums verwijderen (onderzoeks-, serie-, opname- en inhoudsdatum)
+dicom.insert.extra-tags	Meer te verwijderen tags
+dicom.tags.open	Tags kiezen...
+dicom.tags.chosen	Gekozen tags: {count} (patiëntnaam, ID, geboortedatum, instelling en dergelijke worden altijd verwijderd)
+dicom.tags.title	Meer te verwijderen tags
+dicom.tags.hint	De aangevinkte tags worden verwijderd. Grijze, aangevinkte rijen worden altijd verwijderd. Een teken (*) geeft een tag aan die iemand kan identificeren.
+dicom.tags.search	Zoeken (tag, naam, VR, waarde, soort)
+dicom.tags.all	Alles selecteren / Alles wissen
+dicom.tags.col.tag	Tag
+dicom.tags.col.name	Naam
+dicom.tags.col.vr	VR
+dicom.tags.col.value	Waarde
+dicom.tags.col.kind	Soort
+dicom.tags.category.patient	Patiënt
+dicom.tags.category.institution	Instelling
+dicom.tags.category.date	Datum
+dicom.tags.category.device	Apparaat
+dicom.tags.category.other	Overig
+dicom.insert.size	Afbeeldingsgrootte: {width} × {height} pixels
+dicom.insert.note	Voor congresvoordrachten, casusbeschrijvingen en onderzoeksmateriaal. Niet voor diagnose. Zwart gemaakte gebieden zijn uit de pixels verwijderd; de oorspronkelijke pixels worden niet in het document bewaard.
+dicom.insert.apply	Invoegen
+dicom.insert.inserted	Het geanonimiseerde medische beeld is ingevoegd ({count} zwart gemaakte gebieden).
+edit.go-to	Naar…
+page.paper-a3	A3 (297 x 420 mm)
+page.paper-a4	A4 (210 x 297 mm)
+page.paper-b5	B5 (182 x 257 mm)
+arrange.send-to-back	Helemaal naar achteren
+arrange.send-backward	Naar achteren
+arrange.bring-forward	Naar voren
+arrange.bring-to-front	Helemaal naar voren
+insert.signature-line	Handtekeningregel…
+table.banded-columns	Gebande kolommen
+table.first-column	Eerste kolom
+table.header-row	Koprij
+table.last-column	Laatste kolom
+table.total-row	Totaalrij
+table.banded-rows	Gebande rijen
+view.side-by-side	Naast elkaar weergeven
+arrange.align-bottom	Onderaan uitlijnen
+arrange.align-center	Centreren
+arrange.align-left	Links uitlijnen
+arrange.align-middle	Verticaal centreren
+arrange.align-right	Rechts uitlijnen
+arrange.align-top	Bovenaan uitlijnen
+shell.pdf.signatures	Handtekeningen: {count}
+shell.pdf.signatures-mismatch	Handtekeningen: {count} (gewijzigd of niet-overeenkomend)
+shell.pdf.signatures-verified	Handtekeningen: {count} (gecontroleerd met SM3 en SM2)
+shell.pdf.signatures-digests	Handtekeningen: {count} (SM3-digests komen overeen)
+window.open-pdf-in-preview	Openen in Voorvertoning
+window.open-pdf-in-edge	Openen in Microsoft Edge
+shell.pdf.page-number	Paginanummer
+shell.pdf.page-of	/ {total}
+shell.pdf.go	Ga
+file.new-document	Nieuw document
+file.new-workbook	Nieuw werkblad
+file.new-presentation	Nieuwe presentatie
+file.new-drawing	Nieuwe tekening
+file.close-window	Venster sluiten
+window.minimize	Minimaliseren
+app.services	Diensten
+app.hide	ibisOffice verbergen
+file.copy-download	Kopie opslaan (downloaden)
+shell.action.close	Sluiten
+pii.remove	Verwijderen…
+pii.remove.what	Te verwijderen: {slides} verborgen dia's, {sheets} verborgen bladen, {notes} notities, {comments} opmerkingen.
+pii.remove.confirm	Ze worden uit het document verwijderd. U kunt dit ongedaan maken. Doorgaan?
+vsdx.read-only	Visio-tekeningen zijn alleen-lezen.
+vsdx.preview	Visio-voorbeeld · Alleen-lezen
+vsdx.page-error	Deze Visio-pagina kon niet worden getoond.
+vsdx.draft-unsupported	De Visio-export ondersteunt één pagina met rechthoeken, afgeronde rechthoeken, ellipsen, ruiten, parallellogrammen en rechte verbindingslijnen die aan beide uiteinden zijn vastgemaakt.
+vsdx.export-extension	Gebruik de bestandsextensie .vsdx.
+edit.set-shape-label	Diagramlabels bewerken…
+vsdx.no-editable-labels	Deze pagina heeft geen bewerkbare labels in platte tekst.
+vsdx.edit-formatted-run	Binnen één opmaakgedeelte bewerken
+vsdx.label-number	Pagina {page} · Label {n} / {total}
+vsdx.save-label-copy	VSDX-kopie opslaan
+vsdx.keep-original	Kies een ander pad om het oorspronkelijke diagram te bewaren.
+vsdx.label-copy-saved	De bijgewerkte VSDX-kopie is opgeslagen.
+arrange.move-diagram-shapes	Vormen verplaatsen of opnieuw verbinden…
+vsdx.geometry-command-help	Pagina {page} · Vorm-ID's gebruiken (coördinaten van het bovenliggende element, inches, positief omhoog)
+vsdx.geometry-command-error	Voer move VORM DX DY of connect VERBINDER begin/end DOEL in.
+vsdx.close-geometry-first	Sluit de geometrie-editor voordat u labels bewerkt.
+vsdx.close-label-first	Sluit de label-editor voordat u de geometrie bewerkt.
+vsdx.geometry-mode	Bewerkingsmodus voor tekeningen
+vsdx.geometry-apply	Toepassen
+vsdx.geometry-applied	Het voorbeeld is bijgewerkt. Sla een kopie op om de wijzigingen te bewaren.
+vsdx.geometry-discard	Wijzigingen verwerpen
+vsdx.geometry-drop-target	Sleep het eindpunt naar een doelvorm.
+vsdx.geometry-drag-help	Sleep een vorm of een blauw eindpunt
+vsdx.hover-move	Sleep om deze vorm te verplaatsen
+vsdx.hover-endpoint	Sleep om dit eindpunt opnieuw te verbinden
+vsdx.hover-formula	Een formule legt de positie van deze vorm vast
+vsdx.hover-connections	Het verplaatsen van deze vorm zou een niet-ondersteunde verbinding verbreken
+vsdx.hover-unsupported	Deze vorm kan niet worden gesleept
+vsdx.stencil.title	Sjablonen
+vsdx.stencil.subtitle	Klik om te plaatsen en te verbinden
+vsdx.stencil.section.shapes	Eenvoudig stroomdiagram
+vsdx.stencil.section.connectors	Verbindingslijnen en selecteren
+vsdx.stencil.section.colors	Snel invullen
+vsdx.stencil.section.templates	Startsjablonen
+vsdx.stencil.section.page	Paginaformaat
+vsdx.page.paper.a3	A3
+vsdx.page.paper.a4	A4
+vsdx.page.paper.a5	A5
+vsdx.page.paper.b4	B4
+vsdx.page.paper.b5	B5
+vsdx.page.paper.letter	Letter
+vsdx.page.paper.legal	Legal
+vsdx.page.landscape	Liggend
+vsdx.page.portrait	Staand
+vsdx.page.paper.custom	Aangepast
+vsdx.page-setup.title	Pagina-instelling
+vsdx.page-setup.paper	Papier
+vsdx.page-setup.orientation	Afdrukstand
+vsdx.page-setup.width	Breedte
+vsdx.page-setup.height	Hoogte
+vsdx.page-setup.unit	mm
+vsdx.page-setup.open	Pagina-instelling…
+vsdx.stencil.process	Proces
+vsdx.stencil.decision	Beslissing
+vsdx.stencil.terminator	Start / einde
+vsdx.stencil.rounded	Afgerond proces
+vsdx.stencil.data	Gegevens / I/O
+vsdx.stencil.box	Vak
+vsdx.stencil.default.process	Proces
+vsdx.stencil.default.decision	Beslissing
+vsdx.stencil.default.start	Start
+vsdx.stencil.default.end	Einde
+vsdx.stencil.default.rounded	Subproces
+vsdx.stencil.default.data	Gegevens
+vsdx.stencil.default.box	Item
+vsdx.stencil.auto-connect	Automatisch verbinden
+vsdx.stencil.tool.select	Selectiehulpmiddel
+vsdx.stencil.tool.arrow	Pijlverbinder
+vsdx.stencil.tool.double-arrow	Dubbele pijlverbinder
+vsdx.stencil.tool.line	Lijnverbinder
+vsdx.template.basic-flow	Eenvoudige stroom (4 stappen)
+vsdx.template.decision-flow	Beslissingsstroom
+vsdx.template.step1	Stap 1
+vsdx.template.step2	Stap 2
+vsdx.template.approve	Goedkeuren
+vsdx.template.revise	Herzien
+vsdx.guide.title	Een tekening maken
+vsdx.guide.step1	Klik links op een sjabloon om een vorm te plaatsen
+vsdx.guide.step2	Dubbelklik op een vorm om het label te bewerken
+vsdx.guide.step3	Verbind vormen met verbindingslijnen en sla op als .vsdx
+vsdx.drawing-1	Tekening 1
+_shell.drawing-1-vsdx	Tekening1.vsdx
+vsdx.page	Pagina
+file.save-format.vsdx	Tekening (.vsdx)
+xdw.read-only	DocuWorks-documenten zijn alleen-lezen.
+xdw.preview	DocuWorks-voorbeeld · Alleen-lezen
+xdw.page-error	Deze DocuWorks-pagina kon niet worden getoond.
+xdw.error.invalid	Dit bestand kan niet worden gelezen als DocuWorks-document.
+xdw.error.protected	Dit DocuWorks-document is beveiligd en kan niet worden geopend.
+xdw.error.binder	Deze DocuWorks-binder (.xbd) heeft geen pagina om te tonen.
+xdw.error.unsupported-drawing	De pagina bevat een tekening die niet wordt ondersteund.
+xdw.error.limit	Dit DocuWorks-document overschrijdt de leeslimieten.
+settings.document.marks	Opmaaktekens
+settings.document.marks-note	Kies de opmaaktekens die een documentvenster altijd toont. Met de ¶-knop worden ze allemaal getoond, ook de hier niet gekozen.
+settings.spreadsheet.sheet-list	Bladenlijst
+settings.spreadsheet.sheet-list-search-min	Zoekvak tonen vanaf dit aantal bladen
+settings.spreadsheet.sheet-list-search-min-unit	bladen
+settings.spreadsheet.sheet-list-note	Wanneer de bladenlijst een zoekvak heeft: vanaf dit aantal bladen of meer (1 toont het altijd). Het zoeken maakt geen onderscheid tussen volle en halve breedte van letters en cijfers, of tussen hoofdletters en kleine letters.
+settings.spreadsheet.grid	Raster
+settings.spreadsheet.limited-grid	Beperkt raster
+settings.shapes.snap-to-grid	Vormen aan het raster uitlijnen (de pijltoetsen verplaatsen een geselecteerde vorm naar de volgende rasterlijn)
+settings.spreadsheet.limited-grid-note	Toont een raster met een eigen grootte (5 kolommen en 10 rijen voor een nieuw blad) in plaats van het hele blad. De + na de laatste kolom en onder de laatste rij maakt het groter; ook het plakken van grotere gegevens maakt het groter. De grootte wordt in het bestand bewaard. Uit toont zoals voorheen het hele raster.
+settings.spreadsheet.grid-default-columns	Kolommen van een nieuw blad
+settings.spreadsheet.grid-default-columns-unit	kolommen
+settings.spreadsheet.grid-default-rows	Rijen van een nieuw blad
+settings.spreadsheet.grid-default-rows-unit	rijen
+shell.back-to-start.label	Terug naar begin
+shell.keyboard-toolbar.hide	Toetsenbord verbergen
+shell.keyboard-toolbar.undo	Ongedaan maken
+shell.keyboard-toolbar.caret-left	Cursor naar links verplaatsen
+shell.keyboard-toolbar.caret-right	Cursor naar rechts verplaatsen
+shell.keyboard-toolbar.bold	Vet
+shell.keyboard-toolbar.bullets	Opsommingsteken
+shell.keyboard-toolbar.previous-cell	Vorige cel
+shell.keyboard-toolbar.next-cell	Volgende cel
+shell.keyboard-toolbar.lower-level	Een niveau lager
+shell.keyboard-toolbar.raise-level	Een niveau hoger
+shell.keyboard-toolbar.commit-down	Enter en omlaag
+shell.keyboard-toolbar.commit-right	Enter en naar rechts
+shell.keyboard-toolbar.open-paren	Openingshaakje
+shell.keyboard-toolbar.close-paren	Sluithaakje
+shell.keyboard-toolbar.range-colon	Bereikdubbele punt
+shell.keyboard-toolbar.insert-function	Functie invoegen
+shell.keyboard-toolbar.toggle-reference	Absolute en relatieve verwijzing wisselen
+shell.keyboard-toolbar.previous-field	Vorig veld
+shell.keyboard-toolbar.next-field	Volgend veld
+shell.keyboard-toolbar.find-previous	Vorige zoeken
+shell.keyboard-toolbar.find-next	Volgende zoeken
+view.jtd-read-only-notice	 Ichitaro: alleen-lezen voorbeeld met beperkte verticale tekst, ruby en tabellen. Tabelranden zijn benaderend; opmaak en afbeeldingen ontbreken.
+view.jtd-gallery-heading	Enkele ingesloten afbeeldingen zonder plaatsing (oorspronkelijke pagina's, positie, grootte en volgorde worden niet weergegeven; de weergave is benaderend).
+view.jtd-gallery-item	Ingesloten item {index}
+view.jtd-gallery-count	 {displayed} van {candidates} gecontroleerde afbeeldingskandidaten worden getoond. Andere ingesloten inhoud is mogelijk niet opgenomen.
+view.jtd-gallery-notice	Enkele ingesloten afbeeldingen worden als een lijst zonder plaatsing getoond, niet als het oorspronkelijke document.
+view.jtd-gallery-unavailable	Er is geen weergeefbare hoofdtekst of ingesloten afbeelding gevonden.
+file.jtd-gallery-export-disabled	Deze naslagweergave is niet het oorspronkelijke document en kan niet worden omgezet naar een document (DOCX).
+view.show-jtd-thumbnail	Opgeslagen Ichitaro-miniatuur tonen
+view.hide-jtd-thumbnail	Terug naar de vorige weergave
+view.jtd-thumbnail-loading	Opgeslagen miniatuur wordt geladen…
+view.jtd-thumbnail-unavailable	Er is geen weergeefbare opgeslagen miniatuur gevonden. De huidige weergave blijft ongewijzigd.
+view.jtd-thumbnail-heading	Opgeslagen miniatuur (kan verouderd zijn en is geen reconstructie van het huidige document).
+view.jtd-thumbnail-notice	Deze opgeslagen miniatuur kan verouderd zijn of slechts een deel van het document tonen.
+view.show-jtd-images	Ingesloten Ichitaro-afbeeldingen tonen
+view.show-jtd-body	Terug naar de Ichitaro-hoofdtekstweergave
+view.jtd-gallery-loading	Ingesloten afbeeldingen worden geladen…
+view.jtd-no-embedded-images	Er zijn geen weergeefbare ingesloten afbeeldingen gevonden. De hoofdtekstweergave blijft ongewijzigd.
+view.jtd-omitted-sheets	 {count} extra blad/bladen worden niet getoond of omgezet.
+view.jtd-omitted-objects	 {count} opslag(en) voor ingesloten objecten worden niet getoond of omgezet.
+view.jtd-omitted-frames	 De posities van {count} kader(s) worden niet hersteld (hun tekst volgt de hoofdtekst).
+file.jtd-read-only	Ichitaro-documenten zijn alleen-lezen
+file.edit-as-docx	Omzetten naar een document (DOCX) en bewerken
+file.edit-as-docx-done	Omgezet naar een document (DOCX). Niet-ondersteunde opmaak, afbeeldingen en sommige tabelregels ontbreken. Sla op apart van het oorspronkelijke Ichitaro-bestand.
+file.jtd-source-protected	Opslaan als Ichitaro-bestand wordt niet ondersteund. Sla op apart van het oorspronkelijke bestand.
+file.export.docx	Document (DOCX) (voorbeeld; sommige regels ontbreken)
+file.docx-done	Omgezet naar een document (DOCX). Gedeeltelijke tabelregels, niet-ondersteunde opmaak en afbeeldingen ontbreken.
+file.export.html	HTML (voorbeeld; gedeeltelijke regels ontbreken)
+file.html-done	Omgezet naar HTML. Gedeeltelijke tabelregels, niet-ondersteunde opmaak en afbeeldingen ontbreken.
+settings.ai	AI
+settings.associations	Bestandskoppelingen
+settings.assoc.note	De bestanden van de aangevinkte extensies staan onder "Openen met ibisOffice", en Verkenner toont hun miniaturen (grote pictogrammen) en voorbeelden die door ibisOffice zijn getekend. Als u er een uitvinkt, wordt dat allemaal weggehaald en komt terug wat een ander programma (Office) had.
+settings.assoc.default-apps	Standaard-apps instellen...
+settings.assoc.default-apps-note	Het programma waarmee een bestand standaard opent, wordt in de Windows-instellingen gekozen (ibisOffice kan dat zelf niet wijzigen).
+settings.assoc.explorer	Verkenner
+settings.assoc.thumbnail	Miniaturen tonen
+settings.assoc.preview	Tonen in het voorbeeldvenster
+settings.assoc.formats	Bestandsindelingen en extensies
+settings.assoc.other	een ander programma heeft het
+settings.assoc.windows-only	Deze pagina is voor Windows.
+settings.assoc.docx	Document (Word-indeling)
+settings.assoc.odt	OpenDocument-tekst
+settings.assoc.rtf	Rich Text
+settings.assoc.markdown	Markdown
+settings.assoc.text	Tekst
+settings.assoc.xlsx	Spreadsheet (Excel-indeling)
+settings.assoc.ods	OpenDocument-spreadsheet
+settings.assoc.csv	CSV, TSV
+settings.assoc.pptx	Presentatie (PowerPoint-indeling)
+settings.assoc.odp	Presentatie (OpenDocument)
+settings.assoc.pdf	PDF
+settings.assoc.xps	XPS
+settings.assoc.ofd	OFD
+settings.assoc.xdw	DocuWorks
+settings.assoc.table-note	Kies per indeling of ibisOffice onder "Openen met" in Verkenner staat, en of de miniaturen en het voorbeeldvenster tonen wat ibisOffice tekent. Een wijziging werkt meteen. De app die een bestand met dubbelklikken opent (de standaard-app), kiest u in de Windows-instellingen.
+settings.assoc.col-format	Indeling
+settings.assoc.col-open	Openen met
+settings.assoc.col-thumbnail	Miniatuur
+settings.assoc.col-preview	Voorbeeld
+settings.assoc.all	Alle
+settings.assoc.footnote	* De miniaturen en voorbeelden van een andere app (bijvoorbeeld Microsoft Office) zijn geregistreerd en daarom standaard uitgeschakeld. Als u ze inschakelt, vervangen ze die van ibisOffice; als u ze uitschakelt, komen die van de andere app terug.
+settings.assoc.aria-open	ibisOffice onder "Openen met" tonen voor {format}
+settings.assoc.aria-thumbnail	Miniatuur van {format}
+settings.assoc.aria-preview	Voorbeeld van {format}
+settings.assoc.aria-all-open	ibisOffice onder "Openen met" tonen voor alle indelingen
+settings.assoc.aria-all-thumbnail	Miniaturen van alle indelingen
+settings.assoc.aria-all-preview	Voorbeelden van alle indelingen
+settings.assoc.mac-note	In de Finder kunt u ibisOffice de standaard-app maken voor de hier genoemde indelingen. macOS vraagt om bevestiging. Om het terug te zetten, selecteert u een bestand in de Finder, kiest u Informatie en kiest u de app opnieuw onder "Openen met".
+settings.assoc.mac-old-os	Op deze Mac (macOS 11) kan een app de standaard-app niet wijzigen. Wijzig dat in de Finder: Informatie, "Openen met".
+settings.assoc.mac-current	Standaard:
+settings.assoc.mac-none	Standaard: geen
+settings.assoc.mac-set-default	ibisOffice als standaard instellen
+settings.assoc.mac-restore	Terugzetten
+settings.assoc.android-note	Op Android bepaalt het systeem welke app een indeling opent. Indelingen waarvan ibisOffice de standaard is geworden, worden op dit scherm ongedaan gemaakt ("Standaard openen").
+settings.assoc.android-open	Instellingen voor "Standaard openen" openen
+shell.ai.settings.connections	AI-verbindingen
+shell.ai.settings.add	Toevoegen
+shell.ai.settings.empty	Er zijn geen AI-verbindingen. Voeg er een toe om de AI-assistent te gebruiken.
+shell.ai.table.name	Naam
+shell.ai.table.service	Service
+shell.ai.table.status	Status
+shell.ai.table.delete	Verwijderen
+shell.ai.status.connected	Verbonden
+shell.ai.status.untested	Niet getest
+shell.ai.status.failed	Verbindingsfout
+shell.ai.status.no-variable	Geen variabele
+shell.ai.service.openai	OpenAI
+shell.ai.service.claude	Claude
+shell.ai.service.gemini	Gemini
+shell.ai.service.compat	OpenAI-compatibel
+shell.ai.service.env	Lezen uit een omgevingsvariabele
+shell.ai.apply.heading	Wanneer de AI de tekst wijzigt
+shell.ai.send.heading	Verzenden
+shell.ai.apply.ask	Wijzigingen tonen en op Toepassen drukken
+shell.ai.apply.auto	Zonder vragen toepassen
+shell.ai.log.heading	Verzendlogboek
+shell.ai.log.record	Verzendlogboek bijhouden
+shell.ai.log.open	Logboek openen
+shell.ai.log.folder-mac	Tonen in de Finder
+shell.ai.log.folder-windows	Tonen in Verkenner
+shell.ai.log.folder-other	Map openen
+shell.ai.log.delete	Logboek verwijderen
+shell.ai.log.note	Alleen het moment, de bestemming, het aantal tekens en het verzonden bereik worden bewaard. De inhoud van het document en de sleutel worden niet bewaard.
+shell.ai.log.delete.title	Verzendlogboek verwijderen
+shell.ai.log.delete.question	Verzendlogboek verwijderen?
+shell.ai.log.delete.files	Logboekbestanden: {count}, {size}
+shell.ai.log.delete.warning	Dit kan niet ongedaan worden gemaakt.
+shell.ai.delete.title	AI-verbinding verwijderen
+shell.ai.delete.message	"{name}" verwijderen? De daarvoor bewaarde sleutel wordt ook verwijderd.
+shell.ai.dialog.title	AI-verbinding bewerken
+shell.ai.dialog.service	Service
+shell.ai.dialog.env	Variabele
+shell.ai.dialog.name	Naam
+shell.ai.dialog.url	URL
+shell.ai.dialog.key	API-sleutel
+shell.ai.dialog.model	Model
+shell.ai.dialog.model-candidates	Modelkeuzes
+shell.ai.dialog.model-choose	Kies uit de lijst
+shell.ai.dialog.test	Verbinding testen
+shell.ai.dialog.save	Opslaan
+shell.ai.dialog.key-session	De sleutel kon niet op deze pc worden bewaard en wordt alleen onthouden tot de app wordt gesloten.
+shell.ai.dialog.key-lost	De bewaarde sleutel kan niet worden geopend (het zegelbestand ontbreekt of is gewijzigd). Voer de sleutel opnieuw in.
+shell.ai.dialog.key-unset	De sleutel is niet ingesteld. Voer de sleutel in.
+shell.ai.dialog.key-optional	De sleutel mag leeg zijn.
+shell.ai.dialog.key-env-set	{name} is ingesteld (de waarde wordt niet getoond)
+shell.ai.dialog.key-env-unset	{name} is niet ingesteld
+shell.ai.url-note	Op deze pc kan alleen https:// of http://localhost worden gebruikt.
+shell.ai.url-note.private	Dit is een adres in een privénetwerk. Controleer waar het naartoe stuurt.
+shell.ai.url-error.empty	Voer een URL in.
+shell.ai.url-error.scheme	De URL moet beginnen met https://.
+shell.ai.url-error.no-host	De URL heeft geen bestemming.
+shell.ai.url-error.credentials	Een URL met een gebruikersnaam of wachtwoord kan niet worden gebruikt.
+shell.ai.url-error.plain-http	http:// kan alleen worden gebruikt voor een bestemming op deze pc (localhost).
+shell.ai.url-error.malformed	De URL is niet goed opgebouwd.
+shell.ai.test.title	Verbinding testen
+shell.ai.test.running	Verbinding wordt gecontroleerd...
+shell.ai.test.ok	Verbonden ({model}, {millis} ms)
+shell.ai.test.ok-no-model	Verbonden ({millis} ms)
+shell.ai.test.ok-models	Verbonden ({count} modellen, {millis} ms)
+shell.ai.test.ok-unlisted	Verbonden ({model}, {millis} ms). Het model staat niet in de lijst van de dienst.
+shell.ai.save.question	Er is een verbindingsfout. Toch opslaan?
+shell.ai.error.detail	Details: {detail}
+shell.ai.error.key	Verbinden mislukt. De API-sleutel lijkt onjuist te zijn.
+shell.ai.error.key-lost	De bewaarde sleutel kan niet worden geopend. Voer de sleutel opnieuw in bij de verbindingsinstellingen.
+shell.ai.error.key-unset	De sleutel is niet ingesteld. Voer de sleutel in bij de verbindingsinstellingen.
+shell.ai.error.unreachable	Verbinden mislukt. De bestemming is niet bereikbaar.
+shell.ai.error.timeout	Verbinden mislukt. Er kwam geen antwoord.
+shell.ai.error.tls	Verbinden mislukt. Er kan geen beveiligde verbinding worden gemaakt.
+shell.ai.error.network	Verbinden mislukt.
+shell.ai.error.not-found	Verbinden mislukt. De bestemming of de modelnaam is niet gevonden.
+shell.ai.error.model-not-found	Verbinden is niet gelukt. Het model is niet gevonden. Kies er een uit de lijst met modellen van de dienst.
+shell.ai.error.model-not-found-detail	{model}: de dienst heeft {models}
+shell.ai.error.model-unusable	Dit model kan niet worden gebruikt. Kies een ander model.
+shell.ai.error.rate-limit	Verbinden mislukt. Er zijn te veel verzoeken. Probeer het later opnieuw.
+shell.ai.error.busy	Verbinden is niet gelukt. De dienst is druk. Wacht even of kies een ander model.
+shell.ai.error.server	Verbinden mislukt. De service geeft een fout.
+shell.ai.error.redirect	Verbinden mislukt. Doorsturen naar een andere plaats wordt niet geaccepteerd.
+shell.ai.error.other	Verbinden mislukt.
+shell.ai.error.address	Verbinden mislukt. Het adres kan niet worden gebruikt.
+shell.ai.error.no-variable	Verbinden mislukt. De omgevingsvariabele is niet ingesteld.
+shell.ai.error.code	 ({code})
+xlsx.refresh-sbom-review	Beveiligingscontrole bijwerken…
+xlsx.refresh-sbom-review-failed	De beveiligingscontrole kon niet worden bijgewerkt: {error}
+xlsx.show-sbom-actions	Bevindingen die actie vereisen tonen…
+xlsx.show-sbom-actions-failed	De wachtrij met beveiligingsacties kon niet worden geopend: {error}
+sidebar.ai-assistant	AI-assistent
+shell.ai.title-button	AI-assistent
+shell.ai.panel.empty-title	Om de AI-assistent te gebruiken
+shell.ai.panel.empty-note	Voeg een AI-verbinding toe.
+shell.ai.panel.connect	Verbindingsinstellingen
+shell.ai.panel.connection-settings	Verbindingsinstellingen
+shell.ai.panel.empty-chat	Typ een bericht.
+shell.ai.panel.placeholder	Typ wat de AI moet doen
+shell.ai.panel.send-key	{keys} om te verzenden
+shell.ai.panel.newline-key	{keys} voor een nieuwe regel
+shell.ai.panel.model-loading	Modellen worden gelezen…
+shell.ai.panel.model-other	Andere modelnaam typen…
+shell.ai.panel.model-placeholder	Modelnaam, dan Enter
+shell.ai.panel.model-list-failed	De modellijst van de dienst kon niet worden gelezen: dit zijn de gebruikelijke modellen, of typ een andere naam.
+shell.ai.panel.send	Verzenden
+shell.ai.dialog.key-show	Sleutel tonen
+shell.ai.dialog.key-hide	Sleutel verbergen
+shell.ai.panel.waiting	...
+shell.ai.panel.retry	Opnieuw proberen
+shell.ai.panel.stop	Stoppen
+shell.ai.error.too-long	Verzenden mislukt. Er is te veel om te verzenden. Verklein het bereik.
+shell.ai.error.too-long-detail	{characters} tekens (de limiet is {limit})
+shell.ai.error.service	De AI-service heeft een fout gemeld.
+shell.ai.note.applied	Toegepast: {tool}
+shell.ai.note.read	Gelezen: {what}
+shell.ai.note.working	Het document wordt gelezen...
+shell.ai.proposal.title	Voorgestelde wijzigingen ({count})
+shell.ai.proposal.apply	Toepassen
+shell.ai.proposal.reject	Verwerpen
+shell.ai.proposal.undo-note	Na het toepassen worden ze met Ongedaan maken teruggedraaid.
+shell.ai.error.tool-limit	Gestopt: de AI heeft de limiet van gereedschapsrondes bereikt.
+shell.ai.error.tool-limit-detail	Tot {rounds} rondes
+shell.ai.proposal.now	Nu: {value}
+shell.ai.web-unavailable	De AI-assistent is niet beschikbaar in de browserversie.
+shell.ai.service.bedrock	Amazon Bedrock
+shell.ai.dialog.region	Regio
+shell.ai.dialog.aws-note	De AWS-inloggegevens worden bij gebruik van de verbinding gelezen uit de omgeving (AWS_ACCESS_KEY_ID enzovoort), het profiel (AWS_PROFILE) of de aanmelding met aws sso login. Ze worden niet bewaard.
+shell.ai.error.aws-credentials	Verbinden mislukt. De AWS-inloggegevens zijn niet gevonden.
+shell.ai.error.aws-sso-login	Verbinden mislukt. Meld u aan bij AWS (aws sso login).
+shell.ai.error.no-model	Verbinden mislukt. Voer een model in.
+settings.xml-views	XML-weergavedefinities
+settings.xml-views.note	Zet .view.json-bestanden in deze map en open daarna de XML opnieuw om een passende definitie toe te passen.
+settings.xml-views.open	Map met weergavedefinities openen
+settings.xml-views.unavailable	De map met app-gegevens is niet beschikbaar.
+settings.xml-views.failure	De map met weergavedefinities kon niet worden geopend ({error})
+xml-preview.definition-conflict	Gedeelde XML-weergavedefinities spreken elkaar tegen ({files}). Verwijder de extra definities uit de gedeelde map en open de XML opnieuw.
+xml-preview.title	XML-voorbeeld
+xml-preview.read-only	Alleen-lezen voorbeeld
+xml-preview.close	Sluiten
+shell.ai.panel.no-variable	{label} (geen variabele)
+shell.ai.dialog.format	API-indeling
+shell.ai.dialog.effort	Redeneerinspanning
+shell.ai.format.auto	Automatisch
+shell.ai.format.chat	Chat Completions
+shell.ai.format.responses	Responses
+shell.ai.effort.none	Niet opgegeven
+settings.assoc.linux-note	Zorgt dat bestanden van de aangevinkte indelingen met ibisOffice worden geopend. Schrijft ibisoffice.desktop in ~/.local/share/applications en de toegevoegde koppelingen van ~/.config/mimeapps.list (de standaard-app wordt niet gewijzigd; uitvinken haalt ibisOffice voor dat type weg; instellingen van andere programma's worden niet aangeraakt).
+settings.assoc.file-manager	Bestandsbeheer
+settings.assoc.thumbnail-linux	ibisOffice-miniaturen in het bestandsbeheer tonen
+settings.assoc.thumbnail-linux-note	Schrijft ibisoffice.thumbnailer in ~/.local/share/thumbnailers (gelezen door Bestanden, Nautilus, Nemo, Thunar en andere). Een miniatuur is een afbeelding van de eerste pagina.
+settings.assoc.linux-failure	De koppelingen konden niet worden geschreven ({error})
+settings.assoc.footnote-linux	* De thumbnailer van een andere app (bijvoorbeeld LibreOffice) tekent deze indeling al, daarom staat die miniatuur standaard uit. Als u hem inschakelt, komt de thumbnailer van ibisOffice in ~/.local/share/thumbnailers, die eerst wordt gelezen; als u hem uitschakelt, komt die van de andere app terug.
+settings.region	Regionale instellingen (getallen en datums lezen)
+settings.region.system	Systeeminstelling gebruiken
+settings.region.note	Decimaal- en duizendtalscheidingstekens en de volgorde van de datum voor tekst die als getal of datum wordt gelezen (ingetypte tekst, CSV, WAARDE, DATUMWAARDE en dergelijke). Zoals Excel volgt het standaard de regionale instellingen van de computer.
+settings.touch-mode	Aanraakbediening
+settings.touch-mode.auto	Automatisch (nu: {now})
+settings.touch-mode.touch	Aanraken
+settings.touch-mode.mouse	Muis
+settings.touch-mode.now-touch	aanraken
+settings.touch-mode.now-mouse	muis
+settings.touch-mode.note	Of de knoppen en balken voor vingers of voor een muis zijn gemaakt. Automatisch volgt het apparaat (een telefoon of tablet, de hoofdaanwijzer van de browser, de tabletmodus van Windows) en wat het laatst is gebruikt: een vinger schakelt na het loslaten over op aanraken, een muis schakelt terug. Aanraken of Muis legt het vast.
+shell.ai.error.host-disabled	Verbinden mislukt. Uw beheerder heeft AI niet toegestaan.
+shell.ai.error.host-unauthorized	Verbinden mislukt. U mag AI niet gebruiken.
+shell.ai.host-managed	Uw beheerder bepaalt of de AI-assistent gebruikt mag worden.
+shell.ai.panel.host-label	AI
+jtd.error.no-body	Er is geen Ichitaro-hoofdtekst gevonden (het document heeft mogelijk alleen afbeeldingen of is in een niet-ondersteunde vorm).
+jtd.error.not-container	Dit is geen Ichitaro-bestand.
+pdf.page-error	Deze pagina kon niet worden getoond.
+pdf.error.page-panic	Er is een onverwacht probleem opgetreden bij het lezen van de pagina.
+image.out-of-memory	Onvoldoende geheugen
+file.save-extension-not-written	Opslaan als .{ext} wordt niet ondersteund. Sla op in een ander formaat (bijvoorbeeld .docx).
+shell.save-loss.title	Opslaan bevestigen
+shell.save-loss.message	Een .{ext}-bestand bewaart niet: {list}. Toch opslaan als .{ext}?
+shell.save-loss.continue	Doorgaan
+pdf.copy-not-allowed	Deze pdf staat kopiëren niet toe (open hem met het eigenaarswachtwoord om te kopiëren).
+pdf.print-not-allowed	Deze pdf staat afdrukken niet toe (open hem met het eigenaarswachtwoord om af te drukken).
+_shell.odf-protected-unsupported	Met een wachtwoord beveiligde OpenDocument-bestanden worden niet ondersteund.
+_shell.hwp-protected-unsupported	Versleutelde, alleen voor distributie bestemde en met DRM beveiligde HWP 5.0-bestanden worden niet ondersteund.
+_shell.ppt-protected	Deze PowerPoint 97-2003-presentatie (.ppt) is met een wachtwoord beveiligd.
+_shell.xls-protected	Deze Excel 97-2003-werkmap (.xls) is met een wachtwoord beveiligd.
+_shell.encryption-unsupported	De versleuteling van dit bestand ({what}) wordt niet ondersteund.
+_shell.encryption-damaged	Het versleutelde bestand kan niet worden gelezen ({what}).
+settings.momentum	Coasting and bounce (for tuning)
+settings.momentum.note	The numbers of the movement after a flick and of the bounce at an end (a temporary setting for tuning; it is removed when the tuning is done). They take effect at once.
+settings.momentum.rubber-band	Rubber band coefficient (pull past an end)
+settings.momentum.deceleration	Deceleration (left per millisecond; smaller stops sooner)
+settings.momentum.fling-speed	Fastest fling (px/s)
+settings.momentum.cap-time	Time to slow to the fastest (s)
+settings.momentum.boost-ratio	Share of the fastest that arms the boost
+settings.momentum.boost-factor	Factor of the fastest for a boosted fling
+settings.momentum.spring-period	Period of the spring back (s)
+settings.momentum.reset	Reset to the defaults
+settings.momentum.release-limit	Limit of the speed at release (times the fastest)
+_shell.left-to-right-text-direction	Schrijfrichting van links naar rechts
+_shell.right-to-left-text-direction	Schrijfrichting van rechts naar links
+toolbar.customize.set.reading-order	Leesvolgorde (links naar rechts, rechts naar links)
+shell.ai.verb.set	Gewijzigd: {object}
+shell.ai.verb.insert	Ingevoegd: {object}
+shell.ai.verb.delete	Verwijderd: {object}
+shell.ai.verb.add	Toegevoegd: {object}
+shell.ai.verb.copy	Gekopieerd: {object}
+shell.ai.verb.move	Verplaatst: {object}
+shell.ai.verb.replace	Vervangen: {object}
+shell.ai.verb.show	Weergegeven: {object}
+shell.ai.verb.hide	Verborgen: {object}
+shell.ai.verb.merge	Samengevoegd: {object}
+shell.ai.verb.apply	Toegepast: {object}
+shell.ai.object.sheet	blad
+shell.ai.object.cells	cellen
+shell.ai.object.text	tekst
+shell.ai.object.comment	opmerking
+shell.ai.object.chart	grafiek
+shell.ai.object.table	tabel
+shell.ai.object.slide	dia
+shell.ai.object.shape	vorm
+shell.ai.object.rows	rijen
+shell.ai.object.columns	kolommen
+shell.ai.object.table_cell	tabelcel
+shell.ai.object.document_properties	documenteigenschappen
+shell.ai.object.picture	afbeelding
+shell.ai.object.format	opmaak
+shell.ai.object.page_setup	pagina-instelling
+shell.ai.object.name	naam
+shell.ai.object.hyperlink	hyperlink
+shell.ai.object.conditional_format	voorwaardelijke opmaak
+shell.ai.object.animation	animatie
+shell.ai.object.header_footer	koptekst of voettekst
+shell.ai.object.text_box	tekstvak
+shell.ai.object.watermark	watermerk
+shell.ai.object.validation	gegevensvalidatie
+shell.ai.object.transition	overgang
+shell.ai.object.notes	notities
+shell.ai.object.line	lijn
+shell.ai.object.fill	opvulling
+shell.ai.object.sql_query	SQL-query
+shell.ai.did.other	Document gewijzigd
+shell.ai.panel.to-bottom	Naar het nieuwste bericht
+shell.ai.doing.set	Wijzigen: {object}
+shell.ai.doing.insert	Invoegen: {object}
+shell.ai.doing.delete	Verwijderen: {object}
+shell.ai.doing.add	Toevoegen: {object}
+shell.ai.doing.copy	Kopiëren: {object}
+shell.ai.doing.move	Verplaatsen: {object}
+shell.ai.doing.replace	Vervangen: {object}
+shell.ai.doing.show	Weergeven: {object}
+shell.ai.doing.hide	Verbergen: {object}
+shell.ai.doing.merge	Samenvoegen: {object}
+shell.ai.doing.apply	Toepassen: {object}
+shell.ai.doing.read	Lezen: {object}
+shell.ai.doing.other	Document verwerken
+shell.ai.progress.n	Verwerken {n}…

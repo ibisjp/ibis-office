@@ -6,7 +6,7 @@
 use std::path::Path;
 use gpui_kit::*;
 use ibis_formats::docx_convert::DocxConvertFormat;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 
 /// `ibis_formats::docx_convert::export_docx_format`; `.odt` is written by `ibis-odf` (which sits above `ibis-formats`).
@@ -26,7 +26,7 @@ fn import_docx_format(data: &[u8], format: DocxConvertFormat) -> Result<ibis_for
 }
 
 #[ibis_office_macros::editor_ext(ConvertPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// File > Export > a supported text-document format.
     pub(crate) fn export_docx_format_dialog(&mut self, format: DocxConvertFormat, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_edit(window, cx);
@@ -36,7 +36,7 @@ impl SlideEditor {
             let name = format!("{stem}.{}", format.extension());
             let directory = self.file_path().and_then(|p| p.parent().map(Path::to_path_buf))
                 .or_else(|| std::env::var_os("HOME").map(Into::into)).unwrap_or_else(|| ".".into());
-            let picked = cx.prompt_for_new_path(&directory, Some(&name));
+            let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |editor, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
                 if format == DocxConvertFormat::Html {
@@ -45,17 +45,16 @@ impl SlideEditor {
                     if let Some(job) = job {
                         let result = cx.background_executor().spawn(async move { job() }).await;
                         let _ = editor.update_in(cx, |editor, _, cx| {
-                            let status = match result {
-                                Ok(written) => format!("{}: {}", text("docx.convert.exported"), written.display()),
-                                Err(error) => error,
-                            };
-                            editor.set_status(status, cx);
+                            match result {
+                                Ok(written) => editor.set_status(format!("{}: {}", text("docx.convert.exported"), written.display()), cx),
+                                Err(error) => editor.tell_save_failure(&error, cx),
+                            }
                         });
                         return;
                     }
                 }
                 let _ = editor.update_in(cx, |editor, _, cx| {
-                    if let Err(error) = editor.export_docx_to_file(format, &path, cx) { editor.set_status(error, cx); }
+                    if let Err(error) = editor.export_docx_to_file(format, &path, cx) { editor.tell_save_failure(&error, cx); }
                 });
             }).detach();
         }

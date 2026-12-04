@@ -23,6 +23,7 @@ fn texts(p: &Presentation) -> Vec<Vec<String>> {
 
 #[test]
 fn a_legacy_presentation_is_read_with_its_slides_and_texts() {
+    if !fixtures_present() { return; }
     let legacy = ibis_formats::read(&std::fs::read(path("pptx-legacy.ppt")).unwrap()).unwrap();
     let original = ibis_formats::read(&std::fs::read(path("pptx-plan.pptx")).unwrap()).unwrap();
     assert_eq!(legacy.slides.len(), original.slides.len());
@@ -44,6 +45,7 @@ fn a_legacy_presentation_is_read_with_its_slides_and_texts() {
 /// they were, and the link.
 #[test]
 fn a_legacy_rich_slide_keeps_its_shapes_and_links() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::SlideLink;
     let legacy = ibis_formats::read(&std::fs::read(path("pptx-legacy-rich.ppt")).unwrap()).unwrap();
     let original = ibis_formats::read(&std::fs::read(path("pptx-legacy-rich.pptx")).unwrap()).unwrap();
@@ -68,6 +70,7 @@ fn a_legacy_rich_slide_keeps_its_shapes_and_links() {
 /// A shadow and a cropped picture are read: the star has a shadow, the picture of slide 4 is cropped.
 #[test]
 fn a_legacy_shadow_and_crop_are_read() {
+    if !fixtures_present() { return; }
     let legacy = ibis_formats::read(&std::fs::read(path("pptx-legacy-rich.ppt")).unwrap()).unwrap();
     let original = ibis_formats::read(&std::fs::read(path("pptx-legacy-rich.pptx")).unwrap()).unwrap();
     let shadows = |p: &Presentation| p.slides[2].shapes.iter().filter(|s| matches!(&s.kind, ShapeKind::Auto(a) if a.shadow.is_some())).count();
@@ -79,4 +82,9 @@ fn a_legacy_shadow_and_crop_are_read() {
     for (x, y) in [(a.left, b.left), (a.top, b.top), (a.right, b.right), (a.bottom, b.bottom)] {
         assert!((x - y).abs() < 50, "{a:?} / {b:?}");
     }
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

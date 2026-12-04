@@ -9,7 +9,10 @@ use crate::ext::*;
 use ibis_doc_model::{AutoShape, Color, EmuRect, Fill, Geometry, Rgb, Shape, ShapeId, ShapeKind, TextBody};
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
-    vec![("pptx::format_pane_effects_20261112_shape_and_text_effects_persist", effects_persist)]
+    vec![
+        ("pptx::format_pane_effects_20261112_shape_and_text_effects_persist", effects_persist),
+        ("pptx::k0107_sections_expanded_by_default_and_remembered", sections_expanded_and_remembered),
+    ]
 }
 
 fn fixture() -> (Scenario, ShapeId) {
@@ -85,4 +88,31 @@ fn effects_persist() {
         });
         let _ = s.screenshot(&format!("format-pane-tab-{tab}"));
     }
+}
+
+/// K0107: the decoration and text sections are all expanded when the pane first opens; which are expanded is recorded in the settings
+/// (`view.shape-format.expanded-sections`, the same for the three screens) and a pane opened later starts from it.
+fn sections_expanded_and_remembered() {
+    use crate::shell::effect_editor::{expanded_sections, save_expanded_sections, EXPANDED_SETTING};
+    ibis_office_base::settings::remove(EXPANDED_SETTING);
+    let (mut s, _id) = fixture();
+    let open = |s: &mut Scenario| s.with(|e, _| e.pptx().unwrap().sidebar_settings.as_ref().unwrap().effects.as_ref().unwrap().editor.open);
+    assert_eq!(open(&mut s), [true; 8], "all the sections are expanded at first");
+    // The user collapsed the glow and the text outline: recorded.
+    let mut now = [true; 8];
+    now[2] = false;
+    now[5] = false;
+    save_expanded_sections(&now);
+    assert_eq!(expanded_sections(), now, "the setting reads back");
+    assert!(ibis_office_base::settings::get(EXPANDED_SETTING).is_some_and(|v| v == "gradient,shadow,soft-edge,reflection,text-shadow,text-glow"));
+    // Another shape's pane (a new editor) starts from the record.
+    s.update(|e, _, cx| {
+        let id = e.document.ids().new_shape_id();
+        let auto = AutoShape::new(Geometry::Rect, Fill::Solid(Color::opaque(Rgb(0x999999))), None);
+        e.insert_shape(Shape::new(id, EmuRect::new(6_000_000, 1_500_000, 2_000_000, 1_000_000), ShapeKind::Auto(auto)), cx);
+        cx.notify();
+    });
+    s.settle();
+    assert_eq!(open(&mut s), now, "a pane opened later has the sections as they were left");
+    ibis_office_base::settings::remove(EXPANDED_SETTING);
 }

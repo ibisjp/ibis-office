@@ -1,0 +1,600 @@
+# ibisOffice UI text (Dutch): fix. key<TAB>text (shell/i18n.rs).
+fix.dedupe-edit.my-data-has-headers	Mijn gegevens hebben koppen: Ja
+fix.dedupe-edit.my-data-has-headers-off	Mijn gegevens hebben koppen: Nee
+fix.dedupe-edit.columns-compare	Te vergelijken kolommen
+fix.dedupe-edit.unselect-all	Alles deselecteren
+fix.dedupe-edit.remove-duplicates	Duplicaten verwijderen
+fix.goto-special.select	Selecteren
+fix.goto-special.constants	Constanten
+fix.goto-special.blanks	Lege cellen
+fix.goto-special.current-region	Huidig gebied
+fix.goto-special.last-cell	Laatste cel
+fix.goto-special.visible-cells-only	Alleen zichtbare cellen
+fix.goto-special.text	Tekst
+fix.goto-special.logicals	Logische waarden
+fix.goto-special.errors	Fouten
+fix.goto-special.go-special	Naar speciaal
+fix.text-columns.enter-break-positions-character	Voer de scheidingsposities in als aantal tekens van 1 of meer, gescheiden door komma's (bijv. 3, 8).
+fix.text-columns.enter-break-positions-e-g	Voer de scheidingsposities in (bijv. 3, 8).
+fix.text-columns.select-least-one-delimiter	Selecteer minstens één scheidingsteken.
+fix.text-columns.other-1-character	Ander (1 teken)
+fix.text-columns.only-one-column-can-converted	Er kan maar één kolom tegelijk worden geconverteerd.
+fix.text-columns.enter-destination-cell-e-g	Voer de doelcel in (bijv. B1).
+fix.text-columns.there-no-data-split	Er zijn geen gegevens om te splitsen.
+fix.text-columns.there-already-data-here-replace	Hier staan al gegevens. Klik opnieuw op Splitsen om ze te vervangen.
+fix.text-columns.delimiters	Scheidingstekens
+fix.text-columns.fixed-width	Vaste breedte
+fix.text-columns.break-positions-characters-start	Scheidingsposities (tekens vanaf het begin)
+fix.text-columns.tab	Tab
+fix.text-columns.semicolon	Puntkomma
+fix.text-columns.comma	Komma
+fix.text-columns.space	Spatie
+fix.text-columns.treat-consecutive-delimiters-one	Opeenvolgende scheidingstekens als één behandelen
+fix.text-columns.destination	Doel
+fix.text-columns.preview	Voorbeeld
+fix.text-columns.replace	Vervangen
+fix.text-columns.split	Splitsen
+fix.text-columns.text-columns	Tekst naar kolommen
+fix.validation.value-does-not-match-data	Deze waarde voldoet niet aan de gegevensvalidatieregels die voor deze cel zijn ingesteld.
+fix.validation.input-message-optional	Invoerbericht (optioneel)
+fix.pivot-options.data	Gegevens
+fix.goto.footnote	Voetnoot
+fix.goto.endnote	Eindnoot
+fix.help-panels.start	Beginnen bij
+fix.dedupe-edit.select-all	Alles selecteren
+fix.validation.clear-all	Alles wissen
+fix.pivot.settings	Instellingen
+dedupe.done	{gone} dubbele waarden gevonden en verwijderd; {left} unieke waarden blijven over.
+dedupe.column-heading	Kolom {column} ({heading})
+dedupe.column	Kolom {column}
+text-columns.done	{rows} rijen gesplitst.
+text-columns.source	Te splitsen cellen: {cells}
+text-columns.quote	Tekstkwalificatie: {quote}
+text-columns.format	Gegevensindeling van kolom: {format}
+goto-special.done	{count} cellen geselecteerd.
+edit.refused	Dit kan niet ({error}).
+flash-fill.done	Snel invullen: {count} cellen ingevuld.
+fix.misc.flash-fill-couldn-t-recognize	Snel invullen kon geen patroon herkennen. Typ een voorbeeld in de kolom en probeer het opnieuw.
+fix.validation.any-value	Willekeurige waarde
+fix.validation.whole-number	Geheel getal
+fix.validation.decimal	Decimaal
+fix.validation.list	Lijst
+fix.validation.text-length	Tekstlengte
+fix.validation.between	tussen
+fix.validation.not-between	niet tussen
+fix.validation.equal	gelijk aan
+fix.validation.not-equal	niet gelijk aan
+fix.validation.greater-than	groter dan
+fix.validation.less-than	kleiner dan
+fix.validation.greater-than-equal	groter dan of gelijk aan
+fix.validation.less-than-equal	kleiner dan of gelijk aan
+fix.validation.stop	Stop
+fix.validation.warning	Waarschuwing
+fix.validation.information	Informatie
+fix.validation.allow	Toestaan
+fix.validation.source	Bron
+fix.validation.ignore-blank	Lege cellen negeren
+fix.validation.cell-dropdown	Vervolgkeuzelijst in cel
+fix.validation.input-message	Invoerbericht
+fix.validation.error-alert	Foutmelding
+fix.validation.show-input-message-when-cell	Invoerbericht tonen wanneer de cel is geselecteerd
+fix.validation.show-error-alert-after-invalid	Foutmelding tonen na ongeldige invoer
+fix.validation.value-range-formula-list-comma	Waarde, bereik of formule (een lijst: gescheiden door komma's)
+fix.validation.second-value-between	Tweede waarde (voor "tussen")
+fix.validation.enter-source	Voer de bron in.
+fix.validation.enter-formula	Voer een formule in.
+fix.validation.validation-rule-set	De validatieregel is ingesteld.
+fix.validation.validation-rules-cleared	De validatieregels zijn gewist.
+xlsx.protect-sheet	Blad beveiligen…
+xlsx.unprotect-sheet	Bladbeveiliging opheffen…
+xlsx.lock-cells	Cel vergrendelen
+xlsx.hide-formulas	Formules verbergen
+fix.protection.cell-chart-you-re-trying	De cel of grafiek die u wilt wijzigen staat op een beveiligd blad. Hef de bladbeveiliging op om een wijziging aan te brengen. U wordt mogelijk gevraagd een wachtwoord in te voeren.
+fix.protection.select-locked-cells	Vergrendelde cellen selecteren
+fix.protection.select-unlocked-cells	Ontgrendelde cellen selecteren
+fix.protection.format-cells	Cellen opmaken
+fix.protection.format-columns	Kolommen opmaken
+fix.protection.format-rows	Rijen opmaken
+fix.protection.insert-columns	Kolommen invoegen
+fix.protection.insert-rows	Rijen invoegen
+fix.protection.insert-hyperlinks	Hyperlinks invoegen
+fix.protection.delete-columns	Kolommen verwijderen
+fix.protection.delete-rows	Rijen verwijderen
+fix.protection.use-autofilter	AutoFilter gebruiken
+fix.protection.use-pivottable-pivotchart	PivotTable en PivotChart gebruiken
+fix.protection.edit-objects	Objecten bewerken
+fix.protection.edit-scenarios	Scenario's bewerken
+fix.protection.password-optional	Wachtwoord (optioneel)
+fix.protection.reenter-password	Wachtwoord opnieuw invoeren
+fix.protection.protect-worksheet-contents-locked	Werkblad en inhoud van vergrendelde cellen beveiligen
+fix.protection.allow-all-users-worksheet	Alle gebruikers van dit werkblad toestaan om
+fix.protection.unprotect-sheet	Bladbeveiliging opheffen
+fix.protection.protect-sheet	Blad beveiligen
+fix.protection.unprotect	Beveiliging opheffen
+fix.protection.protect-sheet-2	Blad beveiligen
+fix.protection.confirmation-password-not	Het bevestigingswachtwoord is niet hetzelfde.
+fix.protection.password-you-supplied-not-correct	Het opgegeven wachtwoord is niet correct.
+xlsx.series	Reeks…
+fix.series.series	Reeks
+fix.series.type	Type
+fix.series.date-unit	Datumeenheid
+fix.series.day	Dag
+fix.series.weekday	Weekdag
+fix.series.month	Maand
+fix.series.year	Jaar
+fix.series.step-value	Stapwaarde
+fix.series.stop-value	Eindwaarde
+fix.series.enter-step-value	Voer een stapwaarde in.
+fix.series.enter-number-date-stop-value	Voer een getal of datum in als eindwaarde.
+fix.series.enter-stop-value-fill-one	Voer een eindwaarde in om vanaf één cel in te vullen.
+fix.series.enter-number-date-first-cell	Voer in de eerste cel een getal of datum in.
+page-setup.bad	Voer een getal van 0 of meer (mm) in voor {field}.
+fix.help-panels.left-inside	Links (binnen)
+fix.help-panels.right-outside	Rechts (buiten)
+fix.help-panels.gutter	Binnenmarge
+fix.help-panels.gutter-position	Positie van binnenmarge
+fix.help-panels.mirror-margins	Marges spiegelen
+fix.help-panels.header-footer-edge	Koptekst en voettekst (vanaf rand)
+fix.help-panels.top	Boven
+fix.help-panels.center	Midden
+fix.help-panels.bottom	Onder
+fix.help-panels.margins-too-large-paper	De marges zijn te groot voor het papier.
+fix.help-panels.page-setup-changed	De pagina-instelling is gewijzigd.
+fix.help-panels.footnote-endnote	Voetnoot en eindnoot
+fix.help-panels.location	Positie
+fix.help-panels.bottom-page	Onderaan de pagina
+fix.help-panels.below-text	Onder de tekst
+fix.help-panels.end-section	Einde van de sectie
+fix.help-panels.end-document	Einde van het document
+fix.help-panels.number-format	Getalnotatie
+fix.help-panels.numbering	Nummering
+fix.help-panels.continuous	Doorlopend
+fix.help-panels.restart-each-section	In elke sectie opnieuw beginnen
+fix.help-panels.restart-each-page	Op elke pagina opnieuw beginnen
+fix.help-panels.enter-whole-number-1-more	Voer een geheel getal van 1 of meer in voor "Beginnen bij".
+fix.help-panels.footnote-endnote-settings-changed	De instellingen voor voetnoten en eindnoten zijn gewijzigd.
+docx.list.format	Getalnotatie
+docx.list.suffix	Nummer gevolgd door
+docx.list.suffix-tab	Tabteken
+docx.list.suffix-space	Spatie
+docx.list.suffix-none	Niets
+docx.bookmark	Bladwijzer…
+fix.help-panels.bookmark	Bladwijzer
+fix.help-panels.bookmark-name	Naam van bladwijzer
+fix.common.add	Toevoegen
+fix.help-panels.hidden-bookmarks	Verborgen bladwijzers
+fix.help-panels.bookmark-name-must-begin-letter	Een bladwijzernaam moet met een letter beginnen en mag alleen letters, cijfers en _ bevatten (maximaal 40 tekens).
+fix.help-panels.bookmark-added	De bladwijzer is toegevoegd.
+fix.help-panels.bookmark-deleted	De bladwijzer is verwijderd.
+fix.list-formats.japanese-counting	Japanse telwijze
+fix.list-formats.iroha	Iroha
+docx.watermark	Watermerk…
+fix.help-panels.watermark	Watermerk
+fix.help-panels.remove-watermark	Watermerk verwijderen
+fix.help-panels.semitransparent	Halfdoorzichtig
+fix.help-panels.diagonal	Diagonaal
+fix.print.horizontal	Horizontaal
+fix.help-panels.confidential	VERTROUWELIJK
+fix.help-panels.do-not-copy	NIET KOPIËREN
+fix.help-panels.asap	SPOED
+fix.help-panels.draft	CONCEPT
+fix.help-panels.sample	VOORBEELD
+fix.help-panels.urgent	DRINGEND
+fix.help-panels.silver	Zilver
+docx.style.new	Nieuwe stijl…
+fix.style-new.new-style	Nieuwe stijl
+fix.style-new.paragraph	Alinea
+fix.style-new.style-based	Gebaseerd op
+fix.style-new.style-following-paragraph	Stijl voor volgende alinea
+fix.style-new.change-base	Basis wijzigen
+fix.style-new.style-name-based	Stijl "{name}" is gebaseerd op
+fix.style-new.enter-name-style	Voer een naam voor de stijl in.
+fix.style-new.style-name-already-exists	Er bestaat al een stijl met die naam.
+fix.style-new.there-no-style-named-name	Er is geen stijl met de naam "{name}".
+fix.misc.style-name-created	De stijl "{name}" is gemaakt.
+fix.style-new.style-can-t-base-based	Die stijl kan niet de basis zijn (hij is op deze gebaseerd).
+fix.style-new.base-style-changed	De basisstijl is gewijzigd.
+docx.cstyle	Tekenstijlen
+docx.cstyle.clear	Tekenstijl wissen
+app.settings	Instellingen…
+fix.right-tabs.chart-editor	Grafiekeditor
+fix.right-tabs.format	Opmaak
+fix.file-actions.opened-preview-press-p-print	Geopend in Voorvertoning. Druk op ⌘P om af te drukken.
+app.file.print	Afdrukken…
+fix.symbols.punctuation-symbols	Leestekens en symbolen
+fix.symbols.mathematical-operators	Wiskundige operatoren
+fix.symbols.greek	Grieks
+fix.symbols.box-drawing-shapes	Tekentekens voor kaders en vormen
+fix.symbols.circled-numbers-units	Omcirkelde getallen en eenheden
+fix.symbols.symbols-special-characters	Symbolen en speciale tekens
+about.version	Versie {version}
+about.license	Beschikbaar onder AGPL-3.0-only of een commerciële licentie.
+about.hwp-spec-credit	HWP-import is gebaseerd op de gepubliceerde specificatie van Hancom.
+about.update-available	Er is een nieuwe versie beschikbaar.
+fix.picture-panel.rotate-flip	Draaien en spiegelen
+fix.picture-panel.rotate-left-90	90° linksom draaien
+fix.picture-panel.rotate-right-90	90° rechtsom draaien
+fix.picture-panel.flip-horizontal	Horizontaal spiegelen
+fix.picture-panel.flip-vertical	Verticaal spiegelen
+fix.picture-panel.crop	Bijsnijden
+fix.picture-panel.apply-crop	Bijsnijden toepassen
+fix.picture-panel.enter-crop-number-0-up	Voer het bijsnijden in als getal van 0 tot onder 100 (%).
+fix.picture-panel.top-plus-bottom-left-plus	Boven plus onder en links plus rechts moeten elk minder dan 100% zijn.
+fix.toolbar.don-t-add-space-between	Geen ruimte toevoegen tussen alinea's met dezelfde stijl
+fix.toolbar.none-0-pt	Geen (0 pt)
+fix.toolbar.1-pt-above	1 pt en meer
+fix.toolbar.10-pt-above	10 pt en meer
+fix.toolbar.12-pt-above-default	12 pt en meer (standaard)
+fix.toolbar.14-pt-above	14 pt en meer
+fix.toolbar.16-pt-above	16 pt en meer
+fix.toolbar.18-pt-above	18 pt en meer
+fix.toolbar.clear-setting	Instelling wissen
+xlsx.print-options	Afdrukopties
+xlsx.print.gridlines	Rasterlijnen
+xlsx.print.headings	Koppen
+xlsx.print.black-white	Zwart-wit
+xlsx.print.draft	Concept
+fix.print.columns-repeat-left	Kolommen links om te herhalen
+fix.print.use-selected-columns	Geselecteerde kolommen gebruiken
+fix.print.columns-repeat-left-cols-printed	Kolommen links om te herhalen: {cols} (links op elke pagina afgedrukt)
+fix.print.columns-repeat-left-none	Kolommen links om te herhalen: geen
+fix.print.postcard	Briefkaart
+fix.print.center-page	Centreren op pagina
+fix.print.vertical	Verticaal
+pptx.insert-chart.pie-of-pie	Cirkel uit cirkel
+pptx.insert-chart.bar-of-pie	Balk uit cirkel
+fix.chart-edit.pie-chart-type	Type van cirkel-uit-cirkeldiagram
+fix.chart-edit.pie-pie	Cirkel uit cirkel
+fix.chart-edit.bar-pie	Balk uit cirkel
+fix.chart-edit.split-series	Reeksen splitsen op
+fix.chart-edit.percent	%
+fix.chart-edit.split-position-value	Splitspositie / waarde
+fix.chart-edit.second-plot-size	Grootte van tweede plotgebied
+fix.chart-edit.enter-number-split-position-value	Voer een getal in voor de splitspositie / waarde.
+fix.chart-edit.enter-integer-between-5-200	Voer voor de grootte van het tweede plotgebied een geheel getal tussen 5 en 200 in.
+pptx.insert-chart.stock-hlc	Voorraad (hoog-laag-slot)
+pptx.insert-chart.stock-ohlc	Voorraad (open-hoog-laag-slot)
+pptx.insert-chart.stock-vhlc	Voorraad (volume-hoog-laag-slot)
+pptx.insert-chart.stock-vohlc	Voorraad (volume-open-hoog-laag-slot)
+fix.chart-edit.stock-chart-options	Opties voor voorraadgrafiek
+fix.chart-edit.high-low-lines	Hoog-laag-lijnen
+fix.chart-edit.up-down-bars	Op-/neerbalken
+fix.chart-edit.drop-lines	Neerlijnen
+xlsx.chart-series	Reeks
+xlsx.chart-series-add	+ Reeks toevoegen
+xlsx.chart-series-last-error	De laatste reeks kan niet worden verwijderd.
+xlsx.chart-series-reorder-error	De reeksen van deze grafiek kunnen niet opnieuw worden gerangschikt.
+xlsx.chart-series-add-error	Aan deze grafiek kan geen reeks worden toegevoegd.
+xlsx.chart-series-delete-error	De reeksen van deze grafiek kunnen niet worden verwijderd.
+xlsx.arrange-all	Alles rangschikken...
+xlsx.arrange-windows	Vensters rangschikken
+xlsx.arrange-tiled	Naast elkaar
+xlsx.arrange-horizontal	Horizontaal
+xlsx.arrange-vertical	Verticaal
+xlsx.arrange-cascade	Overlappend
+xlsx.arrange-active-only	Vensters van actieve werkmap
+fix.arrange-windows.arrange-windows	Vensters rangschikken
+fix.arrange-windows.arrange	Rangschikken
+fix.arrange-windows.tiled	Naast elkaar
+fix.arrange-windows.horizontal	Horizontaal
+fix.arrange-windows.vertical	Verticaal
+fix.arrange-windows.cascade	Overlappend
+fix.arrange-windows.windows-active-workbook	Vensters van actieve werkmap
+xlsx.new-window	Nieuw venster
+fix.misc.new-window	Nieuw venster
+fix.editor.do-you-want-save-changes	Wilt u de wijzigingen opslaan?
+fix.editor.don-t-save	Niet opslaan
+xlsx.sync-scrolling	Synchroon scrollen
+xlsx.reset-window-position	Vensterpositie herstellen
+fix.misc.view-side-side	Naast elkaar weergeven
+fix.misc.synchronous-scrolling	Synchroon scrollen
+fix.misc.reset-window-position	Vensterpositie herstellen
+xlsx.compatibility.title	Compatibiliteitscontrole
+xlsx.compatibility.desc	Controleert de werkmap op functies die door eerdere versies van Excel (97-2003) niet worden ondersteund en vat de problemen samen.
+xlsx.compatibility.passed	Geen compatibiliteitsproblemen gevonden
+xlsx.compatibility.passed-sub	Deze werkmap bevat geen functies die in Excel 97-2003 tot een aanzienlijk verlies van functionaliteit leiden.
+xlsx.compatibility.significant	Aanzienlijk verlies van functionaliteit
+xlsx.compatibility.minor	Kleine afname van getrouwheid
+xlsx.compatibility.recheck	Opnieuw controleren
+xlsx.compatibility.recheck-done	Compatibiliteitscontrole opnieuw uitgevoerd.
+fix.misc.check-compatibility	Compatibiliteitscontrole…
+fix.misc.compatibility-checker	Compatibiliteitscontrole
+fix.misc.significant-loss-functionality	Aanzienlijk verlies van functionaliteit
+fix.misc.minor-loss-fidelity	Kleine afname van getrouwheid
+fix.misc.recheck	Opnieuw controleren
+xlsx.autorecover-settings	Instellingen voor automatisch herstellen…
+xlsx.autorecover.settings-title	Instellingen voor automatisch herstellen
+xlsx.autorecover.section-general	Algemene instellingen
+xlsx.autorecover.enabled-label	Informatie voor automatisch herstellen opslaan elke
+xlsx.autorecover.interval-label	Interval
+xlsx.autorecover.interval-minutes-unit	minuten
+xlsx.autorecover.keep-unsaved-label	De laatst automatisch hersteld versie bewaren als ik sluit zonder op te slaan
+xlsx.autorecover.section-location	Bestandslocatie
+xlsx.autorecover.location-label	Locatie van bestanden voor automatisch herstellen
+xlsx.autorecover.reset-location	Standaard herstellen
+xlsx.autorecover.section-workbook	Huidige werkmap
+xlsx.autorecover.disable-workbook-label	Automatisch herstellen alleen voor deze werkmap uitschakelen
+xlsx.autorecover.save-now-btn	Gegevens voor automatisch herstellen nu opslaan
+xlsx.autorecover.save-btn	Instellingen opslaan
+xlsx.autorecover.saved-msg	Instellingen opgeslagen.
+xlsx.autorecover.error-interval	Geef een interval op tussen 1 en 120 minuten.
+xlsx.autorecover.error-path	De doelmap kon niet worden gemaakt
+xlsx.autorecover.now-done	Momentopname voor automatisch herstellen opgeslagen
+xlsx.autorecover.now-failed	De momentopname voor automatisch herstellen kon niet worden opgeslagen
+xlsx.autorecover.banner-text	[Automatisch herstellen] Deze werkmap is hersteld na een onverwacht afsluiten. Sla hem op om uw wijzigingen te bewaren.
+xlsx.autorecover.save-as	Opslaan als
+xlsx.autorecover.discard	Verwijderen
+xlsx.autorecover.wasm-save-unsupported	Momentopnamen voor automatisch herstellen worden in de browserversie niet ondersteund
+xlsx.recover-unsaved	Niet-opgeslagen werkmappen herstellen…
+xlsx.recover.title	Niet-opgeslagen werkmappen herstellen
+xlsx.recover.panel-desc	Lijst met automatische back-ups van werkmappen die zonder opslaan zijn gesloten.
+xlsx.recover.empty-title	Geen niet-opgeslagen werkmappen om te herstellen
+xlsx.recover.empty-desc	Bestanden die zonder opslaan of na een onverwacht afsluiten zijn gesloten, verschijnen hier.
+xlsx.recover.date-label	Datum
+xlsx.recover.size-label	Grootte
+xlsx.recover.opened-status	Hersteld werkmap geopend
+xlsx.recover.open-failed	Bestand kon niet worden geopend
+xlsx.recover.deleted-msg	Hersteld bestand verwijderd.
+xlsx.recover.all-deleted-msg	Alle herstelde bestanden verwijderd.
+xlsx.recover.clear-all	Alles wissen
+xlsx.recover.rescan	Opnieuw zoeken
+xlsx.recover.wasm-unsupported	Het herstellen van niet-opgeslagen werkmappen wordt in de browserversie niet ondersteund
+xlsx.backup-save-settings	Back-up- en opslaginstellingen…
+xlsx.backupsave.panel-title	Back-up en opslaan – instellingen
+xlsx.backupsave.section-default-loc	Standaard opslaglocatie
+xlsx.backupsave.default-loc-desc	Geef de standaardmap op die wordt gebruikt bij het opslaan van nieuwe werkmappen.
+xlsx.backupsave.reset-default-loc	Standaard herstellen
+xlsx.backupsave.section-backup	Back-upkopie maken
+xlsx.backupsave.always-backup-label	Bij het opslaan altijd een back-upkopie maken
+xlsx.backupsave.backup-format-label	Back-upindeling
+xlsx.backupsave.format-xlk	Excel-compatibel (.xlk)
+xlsx.backupsave.format-xlsx	Excel-werkmap (.xlsx)
+xlsx.backupsave.backup-location-label	Locatie
+xlsx.backupsave.loc-same-folder	Zelfde map als het oorspronkelijke bestand
+xlsx.backupsave.loc-custom-folder	Aparte map
+xlsx.backupsave.custom-folder-label	Doelmap voor back-up
+xlsx.backupsave.section-workbook	Instellingen van huidige werkmap
+xlsx.backupsave.wb-backup-label	Voor deze werkmap altijd een back-up maken
+xlsx.backupsave.backup-now-btn	Nu back-up maken
+xlsx.backupsave.error-default-path	De standaardmap voor opslaan kon niet worden gemaakt
+xlsx.backupsave.error-backup-path	De doelmap voor de back-up kon niet worden gemaakt
+xlsx.backupsave.save-failed	Instellingen konden niet worden opgeslagen
+xlsx.backupsave.saved-msg	Instellingen opgeslagen.
+xlsx.backupsave.wasm-unsupported	Back-upinstellingen worden in de browserversie niet ondersteund
+xlsx.backupsave.backup-now-done	Back-up gemaakt
+xlsx.backupsave.backup-now-failed	De back-up kon niet worden gemaakt
+xlsx.backupsave.need-save-first	De werkmap is nog niet opgeslagen. Sla de werkmap eerst op.
+xlsx.backupsave.save-settings-btn	Instellingen opslaan
+xlsx.open-and-repair	Beschadigde werkmap herstellen…
+xlsx.repair.title	Beschadigde werkmap herstellen
+xlsx.repair.desc	Beschadigde Excel-werkmappen herstellen of formules en waarden extraheren.
+xlsx.repair.file-label	Te herstellen werkmap
+xlsx.repair.browse-btn	Bladeren…
+xlsx.repair.prompt-file	Te herstellen werkmap selecteren
+xlsx.repair.mode-label	Herstelopties
+xlsx.repair.mode-repair	Herstellen (aanbevolen)
+xlsx.repair.mode-repair-desc	Zoveel mogelijk gegevens, opmaak en formules herstellen.
+xlsx.repair.mode-formulas	Gegevens extraheren: formules herstellen
+xlsx.repair.mode-formulas-desc	Formules en waarden extraheren; stijlen en objecten verwijderen.
+xlsx.repair.mode-values	Gegevens extraheren: omzetten naar waarden
+xlsx.repair.mode-values-desc	Formules omzetten in vaste berekende waarden en veilig extraheren.
+xlsx.repair.execute-btn	Herstellen en openen
+xlsx.repair.close-btn	Sluiten
+xlsx.repair.error-no-file	Geen bestand opgegeven.
+xlsx.repair.error-not-found	Het opgegeven bestand is niet gevonden.
+xlsx.repair.error-read	Bestand kon niet worden gelezen
+xlsx.repair.error-failed	De werkmap kon niet worden hersteld
+xlsx.repair.success-msg	Werkmap succesvol hersteld.
+xlsx.repair.banner-default	[Hersteld] Deze werkmap is hersteld van beschadiging. Controleer het resultaat en sla op als nieuw bestand.
+xlsx.repair.banner-tag	Hersteld
+xlsx.repair.banner-advice	Controleer het resultaat en sla op als nieuw bestand.
+xlsx.repair.show-report-btn	Rapport tonen
+xlsx.repair.banner-close	Verbergen
+xlsx.insert.wordart	WordArt
+xlsx.insert.wordart-styles	WordArt-stijlen
+xlsx.text.warp	Transformeren
+xlsx.text.wordart-styles	WordArt-stijlen
+xlsx.wordart.style1	Opvulling: zwart, tekst 1
+xlsx.wordart.style2	Opvulling: blauw, accent 1, schaduw
+xlsx.wordart.style3	Opvulling: oranje, accent 2, omtrek
+xlsx.wordart.style4	Opvulling: wit, omtrek: zwart
+xlsx.wordart.style5	Opvulling: goud, schaduw
+xlsx.wordart.style6	Opvulling: blauw, omtrek: wit, schaduw
+xlsx.text.warp.none	Geen transformatie
+xlsx.text.warp.arch-up	Boog omhoog
+xlsx.text.warp.arch-down	Boog omlaag
+xlsx.text.warp.circle	Cirkel
+xlsx.text.warp.button	Knop
+xlsx.text.warp.curve-up	Curve omhoog
+xlsx.text.warp.curve-down	Curve omlaag
+xlsx.text.warp.wave1	Golf 1
+xlsx.text.warp.wave2	Golf 2
+xlsx.text.warp.double-wave1	Dubbele golf 1
+xlsx.text.warp.inflate	Opblazen
+xlsx.text.warp.deflate	Afvlakken
+xlsx.text.warp.stop	Stop
+xlsx.text.warp.triangle	Driehoek
+xlsx.text.warp.triangle-inverted	Omgekeerde driehoek
+xlsx.text.warp.chevron	Chevron
+xlsx.text.warp.chevron-inverted	Omgekeerde chevron
+xlsx.text.warp.fade-right	Naar rechts vervagen
+xlsx.text.warp.fade-left	Naar links vervagen
+xlsx.text.warp.fade-up	Naar boven vervagen
+xlsx.text.warp.fade-down	Naar beneden vervagen
+xlsx.chart.save-template	Opslaan als sjabloon…
+xlsx.chart-save-template	Opslaan als sjabloon…
+xlsx.chart.apply-template	Sjabloon toepassen…
+xlsx.chart-apply-template	Sjabloon toepassen…
+fix.chart-template.chart-template	Grafieksjabloon
+fix.chart-template.apply-template	Sjabloon toepassen
+fix.chart-template.save-template	Opslaan als sjabloon
+fix.chart-template.template-name	Sjabloonnaam
+fix.chart-template.saved-templates	Opgeslagen sjablonen
+fix.chart-template.no-saved-templates-found	Geen opgeslagen sjablonen gevonden.
+fix.chart-template.apply-file	Toepassen uit bestand…
+fix.chart-template.select-chart-template	Grafiekvorlage selecteren
+fix.chart-template.invalid-template-name	Ongeldige sjabloonnaam.
+fix.chart-template.please-select-template-apply	Selecteer een sjabloon om toe te passen.
+fix.chart-edit.surface-type	Oppervlaktetype
+fix.chart-edit.3-d-surface	3D-oppervlak
+fix.chart-edit.3-d-wireframe	3D-draadframe-oppervlak
+fix.chart-edit.contour	Contour
+fix.chart-edit.wireframe-contour	Draadframe-contour
+pptx.insert-chart.surface-3d	3D-oppervlak
+pptx.insert-chart.surface-3d-wireframe	3D-draadframe-oppervlak
+pptx.insert-chart.contour	Contour
+pptx.insert-chart.contour-wireframe	Draadframe-contour
+xlsx.insert-pivot-chart	PivotChart…
+xlsx.pivot-chart	PivotChart
+xlsx.pivot-chart-source	Gekoppelde PivotTable
+xlsx.pivot-chart-open-fields	PivotTable-velden…
+xlsx.pivot-chart-inserted	PivotChart ingevoegd
+xlsx.toggle-phonetic	Furigana weergeven/verbergen
+xlsx.phonetic-edit	Furigana bewerken…
+fix.phonetic.edit-furigana	Furigana bewerken
+fix.phonetic.furigana	Furigana
+fix.phonetic.cell	Cel
+
+
+fix.font-name.yu-mincho	Yu Mincho
+fix.font-name.yu-gothic	Yu Gothic
+fix.font-name.ms-mincho	MS Mincho
+fix.font-name.ms-gothic	MS Gothic
+fix.font-name.biz-udp-mincho	BIZ UDPMincho
+fix.font-name.biz-udp-gothic	BIZ UDPGothic
+help.update-log	Updatelogboek tonen
+fix.update.found	Er is een nieuwe versie van ibisOffice beschikbaar. Wilt u bijwerken?
+fix.update.found.detail	Versie {version} (u heeft {current}). ibisOffice wordt afgesloten en opnieuw geopend om bij te werken.
+fix.update.yes	Ja
+fix.update.open-site	Downloadpagina openen
+fix.update.no	Nee
+fix.update.failed	ibisOffice kon niet worden bijgewerkt.
+fix.update.failed.detail	Download en installeer het opnieuw van de downloadpagina: {url}
+fix.update.translocated.detail	Verplaats ibisOffice.app naar de map Programma's en open het opnieuw; dan kan het zichzelf automatisch bijwerken.
+fix.update.setting	Bij het starten controleren op updates
+fix.update.setting.note	Als er een nieuwere versie is, downloadt ibisOffice die en vraagt of u wilt bijwerken.
+fix.update.log-path	Updatelogboek: {log}
+fix.formula-bar.expand	Formulebalk uitvouwen
+fix.formula-bar.collapse	Formulebalk samenvouwen
+xlsx.chart-type	Grafiektype
+fix.validation.continue	Doorgaan?
+fix.validation.cancel	Annuleren
+fix.move.overwrite	Wilt u de inhoud van de doelcellen vervangen?
+fix.move.ok	OK
+fix.menu.search-placeholder	Zoeken
+fix.menu.not-found	Niet gevonden
+help.check-update	Controleren op updates
+fix.update.latest	ibisOffice is up-to-date.
+fix.update.latest.detail	U heeft versie {current}.
+fix.update.check-failed	Controleren op updates is niet gelukt.
+fix.update.check-failed.detail	Controleer of u verbonden bent met internet en probeer het opnieuw.
+
+# Toegangstoetsen van de menuregels (Windows en Linux): één ASCII-letter of cijfer; zonder opgave kiest het programma automatisch een letter (shell/access_key.rs).
+access.file.new	n
+access.file.open	o
+access.file.recent	r
+access.file.save	s
+access.file.save-as	a
+access.file.copy	y
+access.file.export	e
+access.file.print	p
+access.file.info	i
+access.tools.settings	t
+access.file.close	c
+access.file.page-setup	u
+access.edit.undo	u
+access.edit.redo	r
+access.edit.cut	t
+access.edit.copy	c
+access.edit.paste	p
+access.docx.paste-special	s
+access.edit.copy-format	o
+access.edit.paste-format	m
+access.edit.select-all	a
+access.edit.delete	d
+access.edit.duplicate	i
+access.edit.find-replace	f
+access.docx.find.next	n
+access.docx.find.previous	v
+access.docx.go-to	g
+access.insert.table	t
+access.insert.image	p
+access.insert.shape	s
+access.insert.chart	c
+access.insert.link	l
+access.insert.comment	m
+access.review.comments	c
+access.insert.text-box	x
+access.insert.equation	q
+access.insert.symbol	y
+access.docx.bookmark	k
+access.docx.xref	r
+access.docx.header-footer	h
+access.docx.page-break	b
+access.pptx.insert.wordart	w
+access.view.zoom	z
+access.view.fullscreen	f
+access.window.new-window	n
+access.window.arrange-all	a
+access.window.cascade	c
+access.window.tile-side-by-side	s
+access.window.tile-stacked	t
+access.help.help	h
+access.help.search	s
+access.help.shortcuts	k
+access.help.check-update	u
+access.help.about	a
+access.tools.spelling	s
+access.tools.word-count	w
+access.tools.dictionary	d
+access.tools.accessibility	a
+fix.update.user-files	Deze map bevat {count} bestand(en) die niet bij ibisOffice horen. De update verwijdert ze niet. Voor de zekerheid raden we aan ze naar een andere map te verplaatsen.
+fix.update.manual	Er is een nieuwe versie {version} beschikbaar.
+fix.update.flatpak.detail	Haal op de downloadpagina het .flatpak-bestand voor uw systeem (x86_64 of aarch64) op en installeer het opnieuw met deze opdracht: {command}
+fix.update.source.detail	Werk de broncode bij en bouw deze opnieuw. Downloadpagina: {url}
+fix.update.copy-command	Opdracht kopiëren
+menu.group.wrap-text	Tekstterugloop
+help.register-desktop	Toevoegen aan lijst met apps
+help.setup	Installatie
+pptx.print-panel.paper	Papier
+pptx.print-panel.paper-own	Eigen formaat van de dia's
+pptx.print-panel.fit-paper	Pagina's aan het papier aanpassen
+docx.show-form-fill	Formulierinvoer…
+docx.form-fill.title	Formulierinvoer
+docx.form-fill.empty	Dit document heeft geen invoervelden. Plaats de invoegmarkering in een inhoudsbesturingselement voor platte tekst en geef hieronder een veld-ID op; het vak verschijnt dan hier.
+docx.form-fill.count	Invoervelden: {count}
+docx.form-fill.define	Veldinstelling
+docx.form-fill.define-hint	Geeft het besturingselement voor platte tekst bij de invoegmarkering een veld-ID (letters, cijfers, . _ -). Besturingselementen met dezelfde ID worden samen ingevuld.
+docx.form-fill.tag	Het besturingselement bij de invoegmarkering tot veld maken
+docx.form-fill.tagged	Het besturingselement is nu een invoerveld.
+docx.form-fill.bad-id	Gebruik in een veld-ID alleen letters, cijfers, . _ -.
+docx.form-fill.not-in-control	De invoegmarkering staat niet in een besturingselement voor platte tekst.
+docx.form-fill.form-id	Formulier-ID van de te schrijven record
+docx.form-fill.bad-form-id	Gebruik in de formulier-ID alleen letters, cijfers, . _ -.
+docx.form-fill.export-csv	Schrijven als CSV
+docx.form-fill.export-json	Schrijven als JSON
+docx.form-fill.exported	Geschreven
+docx.form-fill.load-csv	CSV lezen
+docx.form-fill.csv-loaded	{count} rijen van de CSV gelezen; de eerste vult het formulier in.
+docx.form-fill.csv-empty	De CSV bevat geen rijen.
+docx.form-fill.csv-native-only	Het lezen van een CSV is in de browserversie nog niet beschikbaar.
+docx.form-fill.prev	Vorige rij
+docx.form-fill.next	Volgende rij
+docx.form-fill.write-documents	Ingevulde documenten schrijven
+docx.form-fill.write-needs-file	Sla het formulier eerst op; het bestand is de sjabloon voor de documenten.
+docx.form-fill.write-needs-csv	Lees eerst een CSV; elke rij levert één document op.
+docx.form-fill.write-definition	Kies de formulierdefinitie (JSON of YAML)
+docx.form-fill.write-done	{count} documenten (record-1.docx ...) naar de map geschreven.
+docx.form-fill.load-definition	Een formulierdefinitie lezen
+docx.form-fill.make-definition	Formulierdefinitie maken (elk veld als tekst)
+docx.form-fill.definition-loaded	De definitie van {count} velden gelezen (type, maxChars, indeling).
+docx.form-fill.too-long	{chars} tekens; de limiet is {max}.
+docx.form-fill.not-number	Voer een getal in (cijfers en een decimaalpunt, geen komma's of eenheden).
+docx.form-fill.export-refused	Niet geschreven: corrigeer eerst deze velden: {fields}
+fix.update.log-none	Er is nog geen updatelogboek.
+fix.update.log-unreadable	Het updatelogboek kan niet worden gelezen: {reason}
+fix.update.log-title	{name} (alleen-lezen)
+shape.fill-transparency	Transparantie van vulling
+shape.line-transparency	Transparantie van lijn
+shape.picture-transparency	Transparantie van afbeelding
+xlsx.chart.select-data	Gegevens selecteren…

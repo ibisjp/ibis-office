@@ -17,7 +17,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     ]
 }
 
-const EMF: &[u8] = include_bytes!("../../../../../test/editing/xlsx-emf-picture-image1.emf");
+fn emf() -> Vec<u8> {
+    std::fs::read(ibis_doc_model::test_fixture::require("editing/xlsx-emf-picture-image1.emf")).expect("the EMF")
+}
 
 fn pictures(s: &mut Scenario) -> Vec<(MediaFormat, bool)> {
     s.with(|e, _| {
@@ -56,7 +58,7 @@ fn paste_drawings_and_bitmaps() {
     s.with_app(|_| crate::native_shape_clipboard::simulate(None));
     let before = pictures(&mut s).len();
 
-    paste_image(&mut s, ImageFormat::Png, EMF.to_vec());
+    paste_image(&mut s, ImageFormat::Png, emf());
     assert_eq!(pictures(&mut s)[before..], [(MediaFormat::Emf, true)], "an EMF is pasted and drawn");
 
     let mut tiff = std::io::Cursor::new(Vec::new());
@@ -140,8 +142,8 @@ fn copy_range_as_vector_picture() {
 /// A vector picture on the pasteboard (what Office for Mac puts there for a copied drawing: an SVG and a PDF beside a bitmap) is
 /// pasted as a vector picture, not as the bitmap beside it.
 fn paste_vector_from_the_pasteboard() {
-    let svg = include_bytes!("../../../../../test/editing/mac-office-shape.svg");
-    let pdf = include_bytes!("../../../../../test/editing/mac-office-shape.pdf");
+    let svg = std::fs::read(ibis_doc_model::test_fixture::require("editing/mac-office-shape.svg")).expect("the SVG");
+    let pdf = std::fs::read(ibis_doc_model::test_fixture::require("editing/mac-office-shape.pdf")).expect("the PDF");
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
     s.size(1200., 700.);
     s.with_app(|_| crate::native_shape_clipboard::simulate(None));

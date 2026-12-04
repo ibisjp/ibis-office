@@ -9,7 +9,7 @@
 use ibis_doc_model::{CfKind, CfRule, CfStyle, CfValue, Command, ConditionalFormat, Rgb, SheetCommand};
 
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// 濃い赤の文字、明るい赤の背景: Excel's first format for the quick rules.
@@ -63,7 +63,7 @@ const ICONS: [(&str, &str, u32); 18] = [
 ];
 
 #[ibis_office_macros::editor_ext(ConditionalQuick)]
-impl SlideEditor {
+impl BaseEditor {
     /// A rule over the selected range (one step to undo).
     pub(crate) fn add_quick_rule(&mut self, kind: CfKind, style: Option<CfStyle>, cx: &mut gpui_kit::Context<Self>) {
         self.commit_cell_edit(cx);

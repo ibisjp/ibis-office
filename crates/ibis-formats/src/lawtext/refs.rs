@@ -230,6 +230,7 @@ fn render_reference_subitems(out: &mut String, subitems: &[LawSubitem], depth: u
     }
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn collect_articles<'a>(nodes: &'a [LawNode]) -> Vec<&'a LawArticle> {
     let mut out = Vec::new();
     for n in nodes {
@@ -242,6 +243,7 @@ fn collect_articles<'a>(nodes: &'a [LawNode]) -> Vec<&'a LawArticle> {
     out
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn collect_subitem_texts<'a>(subs: &'a [LawSubitem], out: &mut Vec<&'a str>) {
     for s in subs {
         out.push(s.sentence.as_str());

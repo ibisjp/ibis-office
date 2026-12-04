@@ -1,0 +1,3129 @@
+# ibisOffice UI text (Turkish): xlsx. Key<TAB>text (shell/i18n.rs).
+xlsx.sort	Aralığı Sırala
+xlsx.delete-row	Satırı Sil
+xlsx.delete-column	Sütunu Sil
+xlsx.delete-cells	Hücreleri Sil…
+xlsx.rename-sheet	Sayfayı Yeniden Adlandır…
+xlsx.duplicate-sheet	Sayfayı Çoğalt
+xlsx.hide-sheet	Sayfayı Gizle
+xlsx.delete-sheet	Sayfayı Sil
+xlsx.freeze	Dondur
+xlsx.freeze-panes	Bölmeleri Dondur
+xlsx.unfreeze-panes	Bölme Donmasını Kaldır
+xlsx.freeze-at-selection	Seçili Yerde Bölmeleri Dondur
+xlsx.freeze-top-row	Üst Satırı Dondur
+xlsx.freeze-first-column	İlk Sütunu Dondur
+xlsx.print-area-menu	Yazdırma Alanı
+xlsx.set-print-area	Yazdırma Alanını Ayarla
+xlsx.print-area-add	Yazdırma Alanına Ekle
+xlsx.clear-print-area	Yazdırma Alanını Temizle
+xlsx.cell-link-open	Köprüyü Aç
+xlsx.cell-link-edit	Köprüyü Düzenle…
+xlsx.cell-link-remove	Köprüyü Kaldır
+xlsx.ruler	Cetvel
+xlsx.ruler-unit	Cetvel Birimleri
+xlsx.ruler-unit.cm	Santimetre (cm)
+xlsx.ruler-unit.mm	Milimetre (mm)
+xlsx.ruler-unit.inch	İnç (in)
+xlsx.ruler-unit.point	Puan (pt)
+xlsx.ruler-unit.pica	Pica (pica)
+xlsx.gridlines	Kılavuz Çizgilerini Göster
+xlsx.headings	Başlıkları Göster
+xlsx.formula-bar	Formül Çubuğunu Göster
+xlsx.show-formulas	Formülleri Göster
+xlsx.show-zeros	Sıfırları Göster
+xlsx.hide-ink	Kalemi Gizle
+xlsx.normal-view	Normal
+xlsx.page-break-preview	Sayfa Sonu Önizleme
+xlsx.page-layout	Sayfa Düzeni
+xlsx.clear-filter	Filtreyi Temizle
+xlsx.name-manager	Ad Yöneticisi
+xlsx.define-name	Ad Tanımla…
+xlsx.page-setup	Sayfa Yapısı…
+xlsx.margins	Kenar Boşlukları
+xlsx.header-footer	Üstbilgi ve Altbilgi…
+xlsx.spelling.check	Yazım Denetimi…
+xlsx.spelling	Yazım Denetimi…
+xlsx.insert-link	Köprü Ekle…
+xlsx.insert-symbol	Simge…
+xlsx.logical-functions	Mantıksal İşlevler
+xlsx.datetime-functions	Tarih ve Saat İşlevleri
+xlsx.fn.ifs	IFS
+xlsx.fn.iferror	IFERROR
+xlsx.fn.and	AND
+xlsx.fn.or	OR
+xlsx.fn.not	NOT
+xlsx.underline-menu	Altı Çizili
+xlsx.underline-single	Tek Altı Çizgi
+xlsx.underline-double	Çift Altı Çizgi
+xlsx.screenshot	Ekran Görüntüsü
+xlsx.screenshot.available-windows	Kullanılabilir Pencereler
+xlsx.screenshot.clipping	Ekran Alıntısı…
+xlsx.screenshot.clipboard	Panodan Ekran Görüntüsü
+xlsx.insert.screenshot	Ekran Görüntüsü
+xlsx.insert.screenshot.available-windows	Kullanılabilir Pencereler
+xlsx.insert.screenshot.clipping	Ekran Alıntısı…
+xlsx.insert.screenshot.clipboard	Panodan Ekran Görüntüsü
+xlsx.zoom-selection	Seçime Yakınlaştır
+xlsx.custom-views	Özel Görünümler…
+xlsx.hide-window	Pencereyi Gizle
+xlsx.unhide-window	Pencerenin Gizlenmesini Kaldır…
+xlsx.insert-row-above	Üste Satır Ekle
+xlsx.insert-row-below	Alta Satır Ekle
+xlsx.insert-column-left	Sola Sütun Ekle
+xlsx.insert-column-right	Sağa Sütun Ekle
+xlsx.insert-cells	Hücre Ekle…
+xlsx.insert-sheet	Yeni Sayfa
+xlsx.insert-table	Tablo…
+xlsx.chart-format	Grafik Biçimi…
+xlsx.filter	Filtre Oluştur
+xlsx.protect	Sayfayı ve Aralıkları Koru
+xlsx.named-ranges	Adlandırılmış Aralıklar
+xlsx.validation	Veri Doğrulama
+xlsx.validation.circle-invalid	Geçersiz Verileri Daire İçine Al
+xlsx.validation.clear-circles	Doğrulama Dairelerini Temizle
+xlsx.split-text	Metni Sütunlara Böl
+xlsx.cell-styles	Hücre Stilleri
+xlsx.new-cell-style	Yeni Hücre Stili…
+xlsx.new-cell-style-title	Yeni Hücre Stili
+conditional.expression	Formül Doğru
+xlsx.header-clear	İçeriği Temizle
+xlsx.header-clear-formats	Biçimleri Temizle
+xlsx.fill-none	Dolgu Yok
+xlsx.number-format-custom	Özel…
+xlsx.merge-center	Birleştir ve Ortala
+xlsx.merge-across	Satırlar Boyunca Birleştir
+xlsx.merge	Hücreleri Birleştir
+xlsx.unmerge	Hücreleri Ayır
+xlsx.shrink	Sığacak Şekilde Küçült
+xlsx.unhide-sheet	Sayfayı Göster
+xlsx.tab-color-none	Renk Yok
+xlsx.move-sheet-left	Sayfayı Sola Taşı
+xlsx.move-sheet-right	Sayfayı Sağa Taşı
+xlsx.split	Böl
+xlsx.sort-manage	Sıralama Seçenekleri…
+xlsx.remove-duplicates	Yinelenenleri Kaldır…
+xlsx.goto-destination	Git
+xlsx.goto-no-destinations	(Tanımlı ad veya geçmiş yok)
+xlsx.goto-type-name	Ad
+xlsx.goto-type-history	Geçmiş
+xlsx.goto-special-button	Özel…
+xlsx.goto-special	Özel Git…
+xlsx.text-to-columns	Metni Sütunlara Dönüştür…
+xlsx.sort-descending	Aralığı Sırala (Azalan)
+xlsx.export-csv	CSV UTF-8 (.csv, Geçerli Sayfa)
+xlsx.export-csv-sjis	CSV Shift_JIS (.csv, Geçerli Sayfa)
+xlsx.export-tsv	Metin TSV (.tsv, Geçerli Sayfa)
+xlsx.export-ods	OpenDocument Elektronik Tablosu (.ods, Tüm Çalışma Kitabı)
+xlsx.export-html	Web Sayfası (.html, Geçerli Sayfa)
+xlsx.insert-cells-right	Hücre Ekle (Hücreleri Sağa Kaydır)
+xlsx.delete-cells-left	Hücre Sil (Hücreleri Sola Kaydır)
+xlsx.group	Grupla
+xlsx.ungroup	Grubu Çöz
+xlsx.collapse	Ayrıntıyı Gizle
+xlsx.expand	Ayrıntıyı Göster
+xlsx.outline-summary-below	Özet Satırları Ayrıntının Altında
+xlsx.outline-summary-right	Özet Sütunları Ayrıntının Sağında
+xlsx.conditional	Koşullu Biçimlendirme
+xlsx.paste-skip-blanks	Boşlukları Atla
+xlsx.clear-all	Tümünü Temizle
+xlsx.border-styles	Kenarlık Stili
+xlsx.border-colors	Kenarlık Rengi
+xlsx.unhide-sheets	Sayfaları Göster
+xlsx.tab-colors	Sekme Rengi
+xlsx.compatibility-version	Hesaplama Uyumluluk Sürümü
+xlsx.paste-special	Özel Yapıştır
+xlsx.paste-special-dots	Özel Yapıştır...
+xlsx.paste-comments	Açıklamalar ve Notlar
+xlsx.paste-all-except-borders	Kenarlıklar Hariç Tümü
+xlsx.paste-column-widths	Sütun Genişlikleri
+xlsx.paste-formulas-and-number-formats	Formüller ve Sayı Biçimleri
+xlsx.paste-values-and-number-formats	Değerler ve Sayı Biçimleri
+xlsx.paste-operation	İşlem
+xlsx.paste-none	Yok
+xlsx.paste-options	Seçenekler
+_xlsx.light-gray	Açık Gri
+_xlsx.sum	Toplam
+_xlsx.average	Ortalama
+_xlsx.count-numbers	Sayıları Say
+_xlsx.max	En Büyük
+_xlsx.cannot-paste-here	Buraya yapıştırılamaz
+_xlsx.copy-cells-first-to-use-paste-special	Özel Yapıştır'ı kullanmak için önce hücreleri kopyalayın
+_xlsx.resolved	Çözüldü
+_xlsx.less-than	Küçüktür
+_xlsx.less-than-or-equal-to	Küçük veya eşittir
+_xlsx.equal-to	Eşittir
+_xlsx.not-equal-to	Eşit değildir
+_xlsx.greater-than-or-equal-to	Büyük veya eşittir
+_xlsx.greater-than	Büyüktür
+_xlsx.between	Arasında
+_xlsx.not-between	Arasında değil
+_xlsx.comparison-value-or-formula-e-g-10-a1-0	Karşılaştırma değeri veya formül (örn. 10, A1>0)
+_xlsx.second-comparison-value-or-formula	İkinci karşılaştırma değeri veya formül
+_xlsx.the-sheet-or-rule-has-changed-reopen-it	Sayfa veya kural değişti. Yeniden açın.
+_xlsx.enter-a-valid-range-or-formula-and-a-6-digit-fil	Geçerli bir aralık veya formül ve 6 haneli bir dolgu rengi girin.
+_xlsx.update-rule	Kuralı Güncelle
+_xlsx.add-rule	Kural Ekle
+_xlsx.add-as-copy	Kopya Olarak Ekle
+_xlsx.delete-rules-in-selection	Seçimdeki Kuralları Sil
+_xlsx.stop-on	Durdur: Açık
+_xlsx.stop-off	Durdur: Kapalı
+_xlsx.number-format-custom	Sayı Biçimi (Özel)
+_xlsx.the-sheet-has-changed-reopen-it	Sayfa değişti. Yeniden açın.
+_xlsx.enter-a-valid-cell-range	Geçerli bir hücre aralığı girin.
+_xlsx.select-at-least-one-column	En az bir sütun seçin.
+_xlsx.check-the-range-and-headers	Aralığı ve üstbilgileri denetleyin.
+_xlsx.no-duplicate-values-were-found	Yinelenen değer bulunamadı.
+_xlsx.copy-cells	Hücreleri Kopyala
+_xlsx.fill-series	Seri Doldur
+_xlsx.fill-formatting-only	Yalnızca Biçimleri Doldur
+_xlsx.fill-without-formatting	Biçimlendirmeden Doldur
+_xlsx.fill-days	Günleri Doldur
+_xlsx.fill-weekdays	Hafta Günlerini Doldur
+_xlsx.fill-months	Ayları Doldur
+_xlsx.fill-years	Yılları Doldur
+_xlsx.cannot-fill-here	Buraya doldurulamaz
+_xlsx.equals	Eşittir
+_xlsx.does-not-equal	Eşit Değildir
+_xlsx.greater-than-2	Büyüktür
+_xlsx.greater-than-or-equal-to-2	Büyük veya eşittir
+_xlsx.less-than-2	Küçüktür
+_xlsx.less-than-or-equal-to-2	Küçük veya eşittir
+_xlsx.begins-with	Şununla Başlar
+_xlsx.does-not-begin-with	Şununla Başlamaz
+_xlsx.ends-with	Şununla Biter
+_xlsx.does-not-end-with	Şununla Bitmez
+_xlsx.contains	İçerir
+_xlsx.does-not-contain	İçermez
+_xlsx.after	Sonra
+_xlsx.on-or-after	Veya sonra
+_xlsx.before	Önce
+_xlsx.on-or-before	Veya önce
+_xlsx.tomorrow	Yarın
+_xlsx.today	Bugün
+_xlsx.yesterday	Dün
+_xlsx.next-week	Gelecek Hafta
+_xlsx.this-week	Bu Hafta
+_xlsx.last-week	Geçen Hafta
+_xlsx.next-month	Gelecek Ay
+_xlsx.this-month	Bu Ay
+_xlsx.last-month	Geçen Ay
+_xlsx.next-quarter	Gelecek Çeyrek
+_xlsx.this-quarter	Bu Çeyrek
+_xlsx.last-quarter	Geçen Çeyrek
+_xlsx.next-year	Gelecek Yıl
+_xlsx.this-year	Bu Yıl
+_xlsx.last-year	Geçen Yıl
+_xlsx.year-to-date	Yıl Başından Bugüne
+_xlsx.blanks	(Boşlar)
+_xlsx.search	Ara
+_xlsx.enter-a-date-such-as-10-7-2026	10/7/2026 gibi bir tarih girin.
+_xlsx.enter-a-value	Bir değer girin.
+_xlsx.enter-a-number-from-1-to-100	1 ile 100 arasında bir sayı girin.
+_xlsx.enter-a-number-from-1-to-500	1 ile 500 arasında bir sayı girin.
+_xlsx.sort-ascending	Artan Sırala
+_xlsx.sort-descending	Azalan Sırala
+_xlsx.text-filters	Metin Filtreleri
+_xlsx.sort-smallest-to-largest	En Küçükten En Büyüğe Sırala
+_xlsx.sort-largest-to-smallest	En Büyükten En Küçüğe Sırala
+_xlsx.number-filters	Sayı Filtreleri
+_xlsx.sort-oldest-to-newest	En Eskiden En Yeniye Sırala
+_xlsx.sort-newest-to-oldest	En Yeniden En Eskiye Sırala
+_xlsx.date-filters	Tarih Filtreleri
+_xlsx.select-all-search-results	(Tüm Arama Sonuçlarını Seç)
+_xlsx.select-all	(Tümünü Seç)
+_xlsx.sort-by-cell-color	Hücre Rengine Göre Sırala
+_xlsx.filter-by-cell-color	Hücre Rengine Göre Filtrele
+_xlsx.sort-by-font-color	Yazı Tipi Rengine Göre Sırala
+_xlsx.filter-by-font-color	Yazı Tipi Rengine Göre Filtrele
+_xlsx.equals-2	Eşittir…
+_xlsx.does-not-equal-2	Eşit Değildir…
+_xlsx.begins-with-2	Şununla Başlar…
+_xlsx.ends-with-2	Şununla Biter…
+_xlsx.contains-2	İçerir…
+_xlsx.does-not-contain-2	İçermez…
+_xlsx.greater-than-3	Büyüktür…
+_xlsx.greater-than-or-equal-to-3	Büyük veya eşittir…
+_xlsx.less-than-3	Küçüktür…
+_xlsx.less-than-or-equal-to-3	Küçük veya eşittir…
+_xlsx.before-2	Önce…
+_xlsx.after-2	Sonra…
+_xlsx.between-2	Arasında…
+_xlsx.top-10	İlk 10…
+_xlsx.above-average	Ortalamanın Üstünde
+_xlsx.below-average	Ortalamanın Altında
+_xlsx.all-dates-in-the-period	Dönemdeki Tüm Tarihler ▾
+_xlsx.all-dates-in-the-period-2	Dönemdeki Tüm Tarihler ▸
+_xlsx.custom-filter	Özel Filtre…
+_xlsx.autofilter-options	Otomatik Filtre Seçenekleri
+_xlsx.none	(Yok)
+_xlsx.use-to-represent-any-single-character-use-to-rep	Tek bir karakteri göstermek için ? kullanın. Bir karakter dizisini göstermek için * kullanın.
+_xlsx.top-10-autofilter	İlk 10 Otomatik Filtre
+_xlsx.top	İlk ▾
+_xlsx.bottom	Son ▾
+_xlsx.percent	Yüzde ▾
+_xlsx.items	Öğeler ▾
+_xlsx.find-what	Bulunacak metin
+_xlsx.replace-with	Şununla değiştir
+_xlsx.include-formulas	Formülleri dahil et
+_xlsx.no-matching-cells-were-found	Eşleşen hücre bulunamadı.
+_xlsx.numbers	Sayılar
+_xlsx.column	Sütun
+_xlsx.row	Satır
+_xlsx.autofit-column-width	Sütun Genişliğini Otomatik Ayarla
+_xlsx.autofit-row-height	Satır Yüksekliğini Otomatik Ayarla
+_xlsx.https-or-sheet1-a1	https://… veya #Sayfa1!A1
+_xlsx.no-link	(Bağlantı yok)
+_xlsx.sheet	Sayfa
+_xlsx.fit-sheet-to-window	Sayfayı Pencereye Sığdır
+_xlsx.new-name	Yeni Ad
+_xlsx.use-selection	Seçimi Kullan
+_xlsx.name-selection	Seçime Ad Ver
+_xlsx.name-manager	Ad Yöneticisi
+_xlsx.add-name	Ad Ekle
+_xlsx.update-name	Adı Güncelle
+_xlsx.refers-to-or-formula	Başvuru veya Formül
+_xlsx.refers-to-or-formula-e-g-sum-a1-a5-or-0-1	Başvuru veya formül (örn. =TOPLA(A1:A5) veya 0,1)
+_xlsx.normal	Normal
+_xlsx.narrow	Dar
+_xlsx.wide	Geniş
+_xlsx.orientation	Yön
+_xlsx.scale	Ölçek
+_xlsx.fit-to-1-page	1 Sayfaya Sığdır
+_xlsx.print-area	Yazdırma Alanı
+_xlsx.clear	Temizle
+_xlsx.print-area-none-used-range	Yazdırma Alanı: Yok (kullanılan aralık)
+_xlsx.insert-delete-above-selected-row	Seçili Satırın Üstüne Ekle/Sil
+_xlsx.the-reference-is-not-valid	Başvuru geçerli değil.
+_xlsx.go-to	Git
+_xlsx.reference	Başvuru
+_xlsx.column-a-b	Sütun (A, B…)
+_xlsx.specify-column-names-within-the-range-each-colum	Aralıkta sütun adlarını belirtin. Her sütun ve anahtar yalnızca bir kez belirtilebilir.
+_xlsx.range-to-sort	Sıralanacak Aralık
+_xlsx.select-column	Sütun seçin
+_xlsx.cell-values	Hücre Değerleri
+_xlsx.ascending	Artan
+_xlsx.descending	Azalan
+_xlsx.add-column	Sütun Ekle
+_xlsx.sort	Sırala
+_xlsx.sort-2	Sırala
+_xlsx.no-fill	(Dolgu Yok)
+_xlsx.automatic	(Otomatik)
+_xlsx.tables-cannot-overlap	Tablolar çakışamaz.
+_xlsx.there-is-no-sheet	Sayfa yok.
+_xlsx.a-range-containing-merged-cells-cannot-be-made-i	Birleştirilmiş hücreler içeren bir aralık tabloya dönüştürülemez.
+_xlsx.the-cell-just-below-the-range-is-not-empty-so-a	Aralığın hemen altındaki hücre boş değil, bu yüzden başlık satırı eklenemez.
+_xlsx.create-table	Tablo Oluştur
+_xlsx.specify-the-data-range-to-convert-to-a-table	Tabloya dönüştürülecek veri aralığını belirtin
+_xlsx.specify-the-new-data-range-for-your-table	Tablonuz için yeni veri aralığını belirtin
+_xlsx.my-table-has-headers	Tablomda üstbilgiler var
+_xlsx.text	Metin
+_xlsx.light-orange	Açık Turuncu
+_xlsx.number-2-decimal-places	Sayı (2 ondalık basamak)
+_xlsx.currency	Para Birimi
+_xlsx.accounting	Muhasebe
+_xlsx.short-date	Kısa Tarih
+_xlsx.long-date	Uzun Tarih
+_xlsx.time	Saat
+_xlsx.percentage	Yüzde
+_xlsx.fraction	Kesir
+_xlsx.scientific	Bilimsel
+_xlsx.cannot-move-part-of-a-merged-cell	Birleştirilmiş hücrenin bir bölümü taşınamaz
+_xlsx.this-name-cannot-be-used-as-a-sheet-name	Bu ad sayfa adı olarak kullanılamaz
+_xlsx.thin	İnce
+_xlsx.hairline	Çok İnce
+_xlsx.medium	Orta
+_xlsx.medium-dashed	Orta Kesikli
+_xlsx.medium-dash-dot	Orta Çizgi-Nokta
+_xlsx.medium-dash-dot-dot	Orta Çizgi-Nokta-Nokta
+_xlsx.slant-dash-dot	Eğik Çizgi-Nokta
+_xlsx.no-underline	Altı Çizili Değil
+_xlsx.single-underline	Tek Altı Çizgi
+_xlsx.double-underline	Çift Altı Çizgi
+_xlsx.single-accounting-underline	Tek Muhasebe Altı Çizgisi
+_xlsx.double-accounting-underline	Çift Muhasebe Altı Çizgisi
+_xlsx.all-borders	Tüm Kenarlıklar
+_xlsx.outside-borders	Dış Kenarlıklar
+_xlsx.bottom-border	Alt Kenarlık
+_xlsx.top-border	Üst Kenarlık
+_xlsx.left-border	Sol Kenarlık
+_xlsx.right-border	Sağ Kenarlık
+_xlsx.diagonal-up-border	Yukarı Çapraz Kenarlık
+_xlsx.diagonal-down-border	Aşağı Çapraz Kenarlık
+_xlsx.thick-bottom-border	Kalın Alt Kenarlık
+_xlsx.double-bottom-border	Çift Alt Kenarlık
+_xlsx.no-border	Kenarlık Yok
+_xlsx.center-across-selection	Seçim Genelinde Ortala
+_xlsx.fill	Doldur
+_xlsx.decrease-indent	Girintiyi Azalt
+_xlsx.increase-indent	Girintiyi Artır
+_xlsx.version-1	Sürüm 1
+_xlsx.version-2	Sürüm 2
+_xlsx.all	Tümü
+_xlsx.values	Değerler
+_xlsx.formats	Biçimler
+_xlsx.transpose	Satır ve Sütunları Yer Değiştir
+_xlsx.paste-link	Bağlantı Yapıştır
+_xlsx.add	Topla
+_xlsx.subtract	Çıkar
+_xlsx.multiply	Çarp
+_xlsx.divide	Böl
+_xlsx.edit	Düzenle
+_xlsx.portrait	Dikey
+_xlsx.landscape	Yatay
+A4	A4
+B5	B5
+A3	A3
+_xlsx.letter	Letter
+_xlsx.underline-style	Altı Çizgi Stili
+_xlsx.find-next	Sonrakini Bul
+100%	%100
+_xlsx.cut	Kes
+_xlsx.paste	Yapıştır
+_xlsx.page-break	Sayfa Sonu Ekle
+_xlsx.page-number	Sayfa Numarası
+_xlsx.equation	Denklem
+_xlsx.formula-is-true	Formül Doğru
+_xlsx.conditional-formatting	Koşullu Biçimlendirme
+xlsx.flash-fill	Hızlı Doldurma
+_xlsx.clear-filter-from-name	"{name}" filtresini temizle
+_xlsx.page-1-of	1. sayfa / ?
+_xlsx.month-m	Ay {m}
+_xlsx.exported-to-path	{path} konumuna dışa aktarıldı
+_xlsx.this-operation-can-t-be-done-err	Bu işlem yapılamıyor ({err})
+_xlsx.chart-title	Grafik Başlığı
+_xlsx.format-chart	Grafiği Biçimlendir
+_xlsx.select-a-chart	Bir grafik seçin.
+_xlsx.sheet-name	Sayfa Adı
+_xlsx.cell-color-color	Hücre Rengi {color}
+_xlsx.rows-to-repeat-at-top	Üstte Yinelenecek Satırlar
+_xlsx.rows-to-repeat-at-top-rows-printed-on-every-page	Üstte yinelenecek satırlar: {rows} (her sayfada yazdırılır)
+_xlsx.rows-to-repeat-at-top-none	Üstte yinelenecek satırlar: yok
+_xlsx.table-n	Tablo{n}
+_xlsx.count-count	Sayı: {count}
+_xlsx.file-name	Dosya Adı
+_xlsx.font-color-color	Yazı Tipi Rengi {color}
+_xlsx.level-n	Düzey {n}
+_xlsx.column-name	{name} sütunu
+_xlsx.column-n	Sütun{n}
+_xlsx.a-different-chart-is-selected-open-format-chart	Başka bir grafik seçili. Grafiği Biçimlendir'i yeniden açın.
+_xlsx.print-area-range	Yazdırma alanı: {range}
+_xlsx.average-average-count-count-sum-sum	Ortalama: {average}   Sayı: {count}   Toplam: {sum}
+_xlsx.show-rows-where-name	Şu koşulu sağlayan satırları göster: {name}
+_xlsx.couldn-t-export-error	Dışa aktarılamadı: {error}
+_xlsx.html-export-too-large	Sayfa bir Web sayfası olarak dışa aktarılamayacak kadar büyük
+_xlsx.the-minimum-must-be-less-than-the-maximum	Minimum, maksimumdan küçük olmalıdır.
+_xlsx.enter-numbers-for-the-minimum-maximum-and-major	Minimum, maksimum ve ana birim için sayılar girin (Otomatik için boş bırakın).
+_xlsx.gridlines	Kılavuz Çizgileri
+_xlsx.major-unit	Ana Birim
+_xlsx.the-major-unit-must-be-greater-than-0	Ana birim 0'dan büyük olmalıdır.
+_xlsx.quarter-q	Çeyrek {q}
+_xlsx.vertical-value-axis	Dikey (Değer) Ekseni
+_xlsx.sort-by-color	Renge Göre Sırala
+_xlsx.filter-by-color	Renge Göre Filtrele
+_xlsx.show	Göster
+_xlsx.use-selected-rows	Seçili Satırları Kullan
+_xlsx.select-a-cell-in-a-table	Tablodaki bir hücre seçin.
+xlsx.chart-axis-min	Minimum
+xlsx.chart-axis-max	Maksimum
+xlsx.text-direction	Yön
+xlsx.font-effects	Üst Simge ve Alt Simge
+xlsx.fill-pattern	Desenli Dolgu
+xlsx.pattern-color	Desen Rengi
+xlsx.fill-gradient	Degrade Dolgu
+_xlsx.angle-counterclockwise	Saat Yönünün Tersine Açı
+_xlsx.angle-clockwise	Saat Yönünde Açı
+_xlsx.rotate-text-up	Metni Yukarı Döndür
+_xlsx.rotate-text-down	Metni Aşağı Döndür
+_xlsx.no-rotation	Döndürme Yok
+_xlsx.normal-no-superscript-or-subscript	Normal (Üst veya Alt Simge Yok)
+_xlsx.75-gray	%75 Gri
+_xlsx.50-gray	%50 Gri
+_xlsx.25-gray	%25 Gri
+_xlsx.12-5-gray	%12,5 Gri
+_xlsx.6-25-gray	%6,25 Gri
+_xlsx.horizontal-stripe	Yatay Çizgi
+_xlsx.vertical-stripe	Dikey Çizgi
+_xlsx.reverse-diagonal-stripe	Ters Çapraz Çizgi
+_xlsx.diagonal-stripe	Çapraz Çizgi
+_xlsx.diagonal-crosshatch	Çapraz Şebeke
+_xlsx.thick-diagonal-crosshatch	Kalın Çapraz Şebeke
+_xlsx.thin-horizontal-stripe	İnce Yatay Çizgi
+_xlsx.thin-vertical-stripe	İnce Dikey Çizgi
+_xlsx.thin-reverse-diagonal-stripe	İnce Ters Çapraz Çizgi
+_xlsx.thin-diagonal-stripe	İnce Çapraz Çizgi
+_xlsx.thin-horizontal-crosshatch	İnce Yatay Şebeke
+_xlsx.thin-diagonal-crosshatch	İnce Çapraz Şebeke
+xlsx.pivot-refresh	PivotTable'ı Yenile
+xlsx.pivot-refresh-all	Tümünü Yenile
+_xlsx.select-a-cell-in-a-pivottable	PivotTable'da bir hücre seçin.
+xlsx.pivot-insert	Özet Tablo…
+xlsx.pivot-fields	PivotTable Alanları
+xlsx.pivot-value-settings	Değer Alanı Ayarları…
+xlsx.pivot-options	PivotTable Seçenekleri…
+xlsx.pivot-show-details	Ayrıntıları Göster
+xlsx.pivot-calculated-field	Hesaplanan Alan…
+xlsx.pivot-calculated-item	Hesaplanan Öğe…
+_xlsx.insert-calculated-field	Hesaplanan Alan Ekle
+_xlsx.insert-field	Alan Ekle
+_xlsx.calculated-field-added	Hesaplanan alan eklendi
+_xlsx.calculated-field-deleted	Hesaplanan alan silindi
+_xlsx.name	Ad
+_xlsx.formula	Formül
+_xlsx.fields	Alanlar
+_xlsx.please-enter-a-field-name	Lütfen bir alan adı girin
+_xlsx.please-enter-a-formula	Lütfen bir formül girin
+_xlsx.insert-calculated-item	Hesaplanan Öğe Ekle
+_xlsx.insert-item	Öğe Ekle
+_xlsx.calculated-item-added	Hesaplanan öğe eklendi
+_xlsx.calculated-item-deleted	Hesaplanan öğe silindi
+_xlsx.please-enter-an-item-name	Lütfen bir öğe adı girin
+_xlsx.please-enter-a-formula-2	Lütfen bir formül girin
+_xlsx.items-2	Öğeler
+_xlsx.no-fields-available	Kullanılabilir alan yok
+xlsx.pivot-group	Grupla…
+xlsx.pivot-ungroup	PivotTable'ın Grubunu Çöz
+_xlsx.table-or-range	Tablo veya aralık
+_xlsx.where-to-place-the-pivottable	PivotTable'ın yerleştirileceği yer
+_xlsx.new-worksheet	Yeni çalışma sayfası
+_xlsx.existing-worksheet	Mevcut çalışma sayfası
+_xlsx.create	Oluştur
+_xlsx.choose-fields-to-add-to-the-report	Rapora eklenecek alanları seçin
+_xlsx.filters	Filtreler
+_xlsx.summarize	Özetle
+_xlsx.values-2	Σ Değerler
+_xlsx.pivottable	PivotTable
+_xlsx.the-data-range-is-not-valid	Veri aralığı geçerli değil.
+_xlsx.select-a-range-of-two-or-more-rows-with-a-headin	Her sütununda üstbilgisi olan iki veya daha fazla satırlık bir aralık seçin.
+_xlsx.the-location-is-not-valid	Konum geçerli değil.
+_xlsx.count	Sayı
+_xlsx.max-2	En Büyük
+_xlsx.min	En Küçük
+_xlsx.product	Çarpım
+_xlsx.stddev	STDSAPMA
+_xlsx.stddevp	STDSAPMAP
+_xlsx.var	VAR
+_xlsx.varp	VARP
+_xlsx.create-pivottable	PivotTable Oluştur
+_xlsx.pivottable-fields	PivotTable Alanları
+_xlsx.the-pivottable-would-overlap-other-cells-or-anot	PivotTable diğer hücreleri veya başka bir PivotTable'ı kaplayacağı için değiştirilemez.
+_xlsx.select-field	Alan seçin
+_xlsx.all-2	(Tümü)
+_xlsx.blank	(boş)
+_xlsx.table-name	Tablo Adı
+_xlsx.change	Değiştir
+_xlsx.table-style-options	Tablo Stili Seçenekleri
+_xlsx.banded-rows	Satır Bantları
+_xlsx.banded-columns	Sütun Bantları
+_xlsx.filter-button	Filtre Düğmesi
+_xlsx.total-row-functions	Toplam Satırı İşlevleri
+_xlsx.table-styles	Tablo Stilleri
+_xlsx.light	Açık
+_xlsx.medium-2	Orta
+_xlsx.dark	Koyu
+_xlsx.table-design	Tablo Tasarımı
+_xlsx.this-table-name-is-not-valid	Bu tablo adı geçerli değil.
+_xlsx.this-name-is-already-in-use	Bu ad zaten kullanılıyor.
+_xlsx.the-cells-just-below-the-table-are-not-empty-so	Tablonun hemen altındaki hücreler boş değil, bu yüzden toplam satırı eklenemez.
+_xlsx.the-table-has-only-its-header-row	Tabloda yalnızca üstbilgi satırı var.
+_xlsx.the-cells-just-above-the-table-are-not-empty-so	Tablonun hemen üstündeki hücreler boş değil, bu yüzden üstbilgi satırı eklenemez.
+xlsx.table-design	Tablo Tasarımı…
+xlsx.theme-lighter	{name}, %{n} daha açık
+xlsx.theme-darker	{name}, %{n} daha koyu
+xlsx.theme-palette	Tema Renk Paleti
+xlsx.theme-colors	Tema Renkleri ve Yazı Tipleri…
+_xlsx.background-1	Arka Plan 1
+_xlsx.text-1	Metin 1
+_xlsx.background-2	Arka Plan 2
+_xlsx.text-2	Metin 2
+_xlsx.accent-1	Vurgu 1
+_xlsx.accent-2	Vurgu 2
+_xlsx.accent-3	Vurgu 3
+_xlsx.accent-4	Vurgu 4
+_xlsx.accent-5	Vurgu 5
+_xlsx.accent-6	Vurgu 6
+_xlsx.data-range	Veri Aralığı
+_xlsx.apply-range	Aralığı Uygula
+_xlsx.switch-row-column	Satır/Sütunu Değiştir
+_xlsx.the-data-range-of-this-chart-cannot-be-changed	Bu grafiğin veri aralığı değiştirilemez.
+_xlsx.cannot-read-the-data-range-example-sheet1-a-3-d	Veri aralığı okunamıyor (örnek: Sayfa1!$A$3:$D$8).
+_xlsx.use-a-range-of-at-least-2-rows-and-2-columns-who	İlk satırı ve ilk sütunu başlık (metin) olan, en az 2 satır ve 2 sütunluk bir aralık kullanın.
+_xlsx.show-in-compact-form	Sıkıştırılmış Biçimde Göster
+_xlsx.show-in-outline-form	Ana Hat Biçiminde Göster
+_xlsx.show-in-tabular-form	Tablo Biçiminde Göster
+_xlsx.do-not-show-subtotals	Ara Toplamları Gösterme
+_xlsx.show-all-subtotals-at-bottom-of-group	Tüm Ara Toplamları Grubun Altında Göster
+_xlsx.show-all-subtotals-at-top-of-group	Tüm Ara Toplamları Grubun Üstünde Göster
+_xlsx.show-grand-total-row	Genel Toplam Satırını Göster
+_xlsx.show-grand-total-column	Genel Toplam Sütununu Göster
+_xlsx.repeat-all-item-labels	Tüm Öğe Etiketlerini Yinele
+_xlsx.for-empty-cells-show	Boş hücreler için göster
+_xlsx.for-error-values-show	Hata değerleri için göster
+_xlsx.apply-captions	Başlıkları Uygula
+xlsx.goal-seek	Hedef Ara…
+goalseek.found	{formula} hücresini {target} yapan bir çözüm bulundu: {cell} = {value}
+_xlsx.goal-seek	Hedef Ara
+_xlsx.set-cell	Hücreyi Ayarla
+_xlsx.to-value	Değer
+_xlsx.by-changing-cell	Değiştirilecek Hücre
+_xlsx.run	Çalıştır
+_xlsx.set-cell-must-be-a-single-cell-on-this-sheet	Hücreyi Ayarla, bu sayfada tek bir hücre olmalıdır.
+_xlsx.by-changing-cell-must-be-a-single-cell-on-this-s	Değiştirilecek Hücre, bu sayfada tek bir hücre olmalıdır.
+_xlsx.enter-a-number-for-to-value	Değer için bir sayı girin.
+_xlsx.by-changing-cell-must-be-a-number-cell-without-a	Değiştirilecek Hücre, formülü olmayan bir sayı hücresi olmalıdır.
+_xlsx.set-cell-must-be-a-cell-with-a-formula-that-retu	Hücreyi Ayarla, sayı döndüren bir formül içeren hücre olmalıdır.
+_xlsx.no-solution-was-found	Çözüm bulunamadı.
+xlsx.data-table	Veri Tablosu…
+_xlsx.data-table	Veri Tablosu
+_xlsx.row-input-cell	Satır Girişi Hücresi
+_xlsx.column-input-cell	Sütun Girişi Hücresi
+_xlsx.select-the-cells-of-the-data-table-including-the	Veri tablosunun hücrelerini seçin (üstteki ve soldaki değerler dahil).
+_xlsx.an-input-cell-must-be-a-single-cell-on-this-shee	Giriş hücresi, bu sayfada tek bir hücre olmalıdır.
+_xlsx.specify-a-row-input-cell-a-column-input-cell-or	Bir satır girişi hücresi, bir sütun girişi hücresi veya ikisini de belirtin.
+xlsx.advanced-filter	Gelişmiş Filtre…
+xlsx.consolidate	Birleştir…
+xlsx.subtotal	Ara Toplam…
+xlsx.cf-date-occurring	Şu tarihte gerçekleşen…
+xlsx.cf-date.yesterday	Dün
+xlsx.cf-date.today	Bugün
+xlsx.cf-date.tomorrow	Yarın
+xlsx.cf-date.last7days	Son 7 günde
+xlsx.cf-date.last-week	Geçen hafta
+xlsx.cf-date.this-week	Bu hafta
+xlsx.cf-date.next-week	Gelecek hafta
+xlsx.cf-date.last-month	Geçen ay
+xlsx.cf-date.this-month	Bu ay
+xlsx.cf-date.next-month	Gelecek ay
+_xlsx.list-order	Liste Sırası
+_xlsx.reverse-list-order	Liste Sırasını Ters Çevir
+_xlsx.list-configured	Liste yapılandırıldı ▾
+_xlsx.list	Liste…
+_xlsx.custom-list-comma-separated	Özel Liste (virgülle ayrılmış)
+_xlsx.clear-list-normal-order	Listeyi Temizle (Normal Sıra)
+_xlsx.sun-sat	Paz–Cmt
+_xlsx.sunday-saturday	Pazar–Cumartesi
+_xlsx.jan-dec	Oca–Ara
+_xlsx.q1-q4	Ç1–Ç4
+_xlsx.sun-sat-2	Paz–Cmt
+_xlsx.sunday-saturday-2	Pazar–Cumartesi
+_xlsx.jan-dec-2	Oca–Ara
+_xlsx.e-g-sun-mon-tue-wed-thu-fri-sat	örn. Paz, Pzt, Sal, Çar, Per, Cum, Cmt
+xlsx.calculate-options	Hesaplama Seçenekleri
+xlsx.calculate-auto	Otomatik
+xlsx.calculate-auto-no-table	Veri Tabloları Hariç Otomatik
+xlsx.calculate-manual	El ile
+xlsx.calculate-now	Şimdi Hesapla
+xlsx.calculate-sheet	Sayfayı Hesapla
+xlsx.scenario-manager	Senaryo Yöneticisi…
+xlsx.sparklines	Sparkline'lar
+xlsx.sparkline-line	Çizgi…
+xlsx.sparkline-column	Sütun…
+xlsx.sparkline-winloss	Kazanç/Kayıp…
+xlsx.clear-sparklines	Sparkline'ları Temizle
+xlsx.sparkline-clear-selected	Seçili Sparkline'ları Temizle
+xlsx.sparkline-clear-group	Seçili Sparkline Gruplarını Temizle
+xlsx.sparkline-styles	Sparkline Stilleri
+xlsx.sparkline-style-1	Stil 1
+xlsx.sparkline-style-2	Stil 2
+xlsx.sparkline-style-3	Stil 3
+xlsx.sparkline-style-4	Stil 4
+xlsx.sparkline-style-5	Stil 5
+xlsx.sparkline-style-6	Stil 6
+xlsx.sparkline-colors	Sparkline Çizgi Rengi
+xlsx.sparkline-color-blue	Mavi
+xlsx.sparkline-color-red	Kırmızı
+xlsx.sparkline-color-green	Yeşil
+xlsx.sparkline-color-purple	Mor
+xlsx.sparkline-color-cyan	Turkuaz
+xlsx.sparkline-color-orange	Turuncu
+xlsx.sparkline-color-gray	Gri
+xlsx.sparkline-color-black	Siyah
+xlsx.sparkline-display-hidden	Gizli Satır ve Sütunlardaki Verileri Göster
+xlsx.sparkline-display-hidden-on	Gizli Satır ve Sütunlardaki Verileri Göster
+xlsx.sparkline-display-hidden-off	Gizli Satır ve Sütunlardaki Verileri Gizle
+xlsx.sparkline-date-axis-menu	Tarih Ekseni
+xlsx.sparkline-date-axis-on	Tarih Eksenini Kullan
+xlsx.sparkline-date-axis-off	Genel Eksen (Eşit Aralıklı)
+xlsx.protect-workbook	Çalışma Kitabını Koru…
+xlsx.unprotect-workbook	Çalışma Kitabının Korumasını Kaldır…
+_xlsx.protect-structure-and-windows	Yapıyı ve pencereleri koru
+_xlsx.protect	Koru
+_xlsx.structure	Yapı
+_xlsx.windows	Pencereler
+_xlsx.protect-workbook	Çalışma Kitabını Koru
+_xlsx.unprotect-workbook	Çalışma Kitabının Korumasını Kaldır
+_xlsx.protect-workbook-2	Çalışma Kitabını Koru
+_xlsx.select-at-least-one-element-to-protect	Korunacak en az bir öğe seçin.
+_xlsx.workbook-is-protected-and-cannot-be-changed	Çalışma kitabı korumalı ve değiştirilemez.
+xlsx.paste-validation	Doğrulama
+xlsx.allow-edit-ranges	Kullanıcıların Aralıkları Düzenlemesine İzin Ver…
+_xlsx.allow-users-to-edit-ranges	Kullanıcıların Aralıkları Düzenlemesine İzin Ver
+_xlsx.ranges-unlocked-when-sheet-is-protected	Sayfa korunduğunda kilidi açılan aralıklar
+_xlsx.no-ranges-registered	Kayıtlı aralık yok
+_xlsx.refers-to-cells	Hücrelere başvurur
+_xlsx.range-password-optional	Aralık parolası (isteğe bağlı)
+_xlsx.add-apply	Ekle / Uygula
+_xlsx.password-protected	Parola Korumalı
+_xlsx.no-password	Parola Yok
+xlsx.precision-as-displayed	Görüntülendiği Gibi Hassasiyet
+xlsx.iterative-calculation	Yinelemeli Hesaplamayı Etkinleştir
+xlsx.trace-precedents	Önceki Hücreleri İzle
+xlsx.trace-dependents	Bağımlı Hücreleri İzle
+xlsx.remove-arrows	Okları Kaldır
+xlsx.remove-all-arrows	Tüm Okları Kaldır
+xlsx.remove-precedent-arrows	Önceki Hücre Oklarını Kaldır
+xlsx.remove-dependent-arrows	Bağımlı Hücre Oklarını Kaldır
+xlsx.evaluate-formula	Formülü Değerlendir...
+xlsx.watch-window	İzleme Penceresi...
+_xlsx.evaluate-formula	Formülü Değerlendir
+_xlsx.watch-window	İzleme Penceresi
+_xlsx.evaluation-cell	Değerlendirme Hücresi
+_xlsx.formula-and-step-evaluation	Formül ve Adım Değerlendirme
+_xlsx.step-in-available	Adım İçine Girme Kullanılabilir
+_xlsx.evaluate	Değerlendir
+_xlsx.step-in	Adım İçine Gir
+_xlsx.step-out	Adımdan Çık
+xlsx.eval.restart	Yeniden Başlat
+_xlsx.the-cell-currently-being-evaluated-does-not-cont	Şu anda değerlendirilen hücrede formül yok.
+_xlsx.add-watch	İzleme Ekle
+_xlsx.delete-all	Tümünü Sil
+_xlsx.no-watch-cells-yet-click-add-watch-to-add	Henüz izlenen hücre yok. Eklemek için "İzleme Ekle" düğmesine tıklayın.
+_xlsx.sort-by-value	Değere Göre Sırala
+xlsx.alt-text	Alternatif Metin…
+xlsx.alt-text.title	Başlık
+xlsx.alt-text.description	Açıklama
+xlsx.alt-text.hint	Ekran okuyucuların okuyacağı resim veya şekil açıklamasını girin.
+xlsx.alt-text.apply	Uygula
+xlsx.delete-comment	Açıklamayı Sil
+xlsx.export-xltx	Excel Şablonu (.xltx)
+xlsx.new-from-template	Şablondan Yeni…
+xlsx.accessibility.title	Erişilebilirlik
+xlsx.accessibility.desc	Çalışma kitabını erişilebilirlik sorunları açısından denetler.
+xlsx.accessibility.passed	Erişilebilirlik sorunu bulunamadı.
+xlsx.accessibility.passed-sub	Tüm resimlerin alternatif metni var, tablo üstbilgileri ve sayfa adları doğru ayarlanmış.
+xlsx.accessibility.recheck	Yeniden denetle
+xlsx.accessibility.recheck-done	Yeniden denetleme tamamlandı
+xlsx.print-what	Yazdırılacaklar
+xlsx.print-what.active-sheet	Etkin Sayfa
+xlsx.print-what.entire-workbook	Tüm Çalışma Kitabı
+xlsx.print-what.selection	Seçim
+xlsx.header.custom	Özel Üstbilgi…
+xlsx.footer.custom	Özel Altbilgi…
+xlsx.header-edit.title	Üstbilgiyi Düzenle
+xlsx.footer-edit.title	Altbilgiyi Düzenle
+xlsx.hf.odd-page	Standart / Tek Sayfalar
+xlsx.hf.even-page	Çift Sayfalar
+xlsx.hf.first-page	İlk Sayfa
+xlsx.hf.left-section	Sol Bölüm
+xlsx.hf.center-section	Orta Bölüm
+xlsx.hf.right-section	Sağ Bölüm
+xlsx.hf.insert-page	Sayfa (&P)
+xlsx.hf.insert-pages	Sayfa Sayısı (&N)
+xlsx.hf.insert-date	Tarih (&D)
+xlsx.hf.insert-time	Saat (&T)
+xlsx.hf.insert-file	Dosya (&F)
+xlsx.hf.insert-sheet	Sayfa (&A)
+xlsx.hf.code-preview	Kod
+xlsx.hf.diff-first	İlk Sayfa Farklı
+xlsx.hf.diff-odd-even	Tek ve Çift Sayfalar Farklı
+xlsx.hf.scale-with-doc	Belgeyle Birlikte Ölçeklendir
+xlsx.hf.align-margins	Sayfa Kenar Boşluklarıyla Hizala
+xlsx.insert-textbox	Metin Kutusu
+xlsx.insert-shape	Şekiller
+xlsx.shape.rect	Dikdörtgen
+xlsx.shape.round-rect	Köşeleri Yuvarlatılmış Dikdörtgen
+xlsx.shape.ellipse	Elips
+xlsx.shape.triangle	Üçgen
+xlsx.shape.right-arrow	Sağ Ok
+xlsx.shape.star5	5 Köşeli Yıldız
+xlsx.shape.callout	Açıklama Balonu
+xlsx.shape.heart	Kalp
+xlsx.shape.line	Çizgi
+xlsx.shape.line-arrow	Ok Çizgi
+xlsx.insert-picture	Resim
+xlsx.insert-picture-menu	Resimler
+xlsx.insert-picture-in-cell	Hücreye Yerleştir
+xlsx.insert-picture-over-cells	Hücrelerin Üzerine Yerleştir
+xlsx.place-in-cell	Hücreye Yerleştir
+xlsx.place-over-cells	Hücrelerin Üzerine Yerleştir
+_xlsx.place-in-cell	Hücreye Yerleştir
+_xlsx.place-over-cells	Hücrelerin Üzerine Yerleştir
+xlsx.image-file	Dosyadan Resim
+xlsx.order	Sıra
+xlsx.align	Hizala
+xlsx.distribute.horizontal	Yatay Olarak Dağıt
+xlsx.distribute.vertical	Dikey Olarak Dağıt
+xlsx.frame-settings	Boyut ve Özellikler...
+xlsx.selection-pane	Seçim Bölmesi...
+xlsx.shape-fill	Şekil Dolgusu
+xlsx.shape-fill.none	Dolgu Yok
+xlsx.shape-fill.black	Siyah
+xlsx.shape-fill.white	Beyaz
+xlsx.shape-fill.blue	Mavi
+xlsx.shape-fill.cyan	Turkuaz
+xlsx.shape-fill.green	Yeşil
+xlsx.shape-fill.yellow	Sarı
+xlsx.shape-fill.orange	Turuncu
+xlsx.shape-fill.red	Kırmızı
+xlsx.shape-fill.purple	Mor
+xlsx.shape-fill.gray	Gri
+xlsx.shape-stroke	Şekil Ana Hattı
+xlsx.shape-stroke.none	Ana Hat Yok
+xlsx.shape-stroke.black	Siyah
+xlsx.shape-stroke.white	Beyaz
+xlsx.shape-stroke.blue	Mavi
+xlsx.shape-stroke.cyan	Turkuaz
+xlsx.shape-stroke.green	Yeşil
+xlsx.shape-stroke.yellow	Sarı
+xlsx.shape-stroke.orange	Turuncu
+xlsx.shape-stroke.red	Kırmızı
+xlsx.shape-stroke.purple	Mor
+xlsx.shape-stroke.gray	Gri
+xlsx.shape-stroke.width	Kalınlık
+xlsx.shape-stroke.width-0-5	0,5 pt
+xlsx.shape-stroke.width-0-75	0,75 pt
+xlsx.shape-stroke.width-1-5	1,5 pt
+xlsx.shape-stroke.width-2-25	2,25 pt
+xlsx.shape-stroke.width-3	3 pt
+xlsx.shape-stroke.width-4-5	4,5 pt
+xlsx.shape-stroke.width-6	6 pt
+xlsx.shape-stroke.dash	Çizgi Stili
+xlsx.shape-stroke.dash-solid	Düz
+xlsx.shape-stroke.dash-dash	Kesikli
+xlsx.shape-stroke.dash-dot	Noktalı
+xlsx.shape-stroke.dash-dash-dot	Kesikli Noktalı
+xlsx.shape-effect	Şekil Efektleri
+xlsx.shape-effect.shadow-none	Gölge Yok
+xlsx.shape-effect.shadow-bottom-right	Kaydırma: Sağ Alt
+xlsx.shape-effect.shadow-right	Kaydırma: Sağ
+xlsx.shape-effect.shadow-soft	Kaydırma: Yumuşak
+xlsx.chart-data-table	Veri Tablosu
+xlsx.group-shapes	Grupla
+xlsx.group-shapes.group	Grupla
+xlsx.group-shapes.ungroup	Grubu Çöz
+xlsx.crop	Kırp
+xlsx.crop.left	Soldan %10 Kırp
+xlsx.crop.right	Sağdan %10 Kırp
+xlsx.crop.top	Üstten %10 Kırp
+xlsx.crop.bottom	Alttan %10 Kırp
+xlsx.crop.center	Tüm Kenarlardan %10 Kırp
+xlsx.crop.reset	Kırpmayı Sıfırla
+xlsx.chart-trendline	Eğilim Çizgisi
+xlsx.picture.color	Resim Rengi
+xlsx.picture.color.none	Renk Efekti Yok
+xlsx.picture.color.grayscale	Gri Tonlama
+xlsx.picture.color.sepia	Sepya
+xlsx.picture.color.blue	Mavi (Tek Renk)
+xlsx.picture.color.green	Yeşil (Tek Renk)
+xlsx.picture.color.red	Kırmızı (Tek Renk)
+xlsx.picture.color.orange	Turuncu (Tek Renk)
+xlsx.picture.color.purple	Mor (Tek Renk)
+xlsx.picture.remove-background	Arka Planı Kaldır (Saydam Renk)
+xlsx.picture.color.transparent-white	Saydam Rengi Ayarla (Beyaz)
+xlsx.picture.color.transparent-black	Saydam Rengi Ayarla (Siyah)
+xlsx.picture.color.transparent-clear	Saydam Rengi Sıfırla
+xlsx.picture.correction	Resim Düzeltmeleri (Parlaklık ve Kontrast)
+xlsx.picture.lum.normal	Normal (Parlaklık %0, Kontrast %0)
+xlsx.picture.lum.bright-p40	Parlaklık: +%40
+xlsx.picture.lum.bright-p20	Parlaklık: +%20
+xlsx.picture.lum.bright-m20	Parlaklık: -%20
+xlsx.picture.lum.bright-m40	Parlaklık: -%40
+xlsx.picture.lum.contrast-p40	Kontrast: +%40
+xlsx.picture.lum.contrast-p20	Kontrast: +%20
+xlsx.picture.lum.contrast-m20	Kontrast: -%20
+xlsx.picture.lum.contrast-m40	Kontrast: -%40
+xlsx.picture.lum.bright-contrast-high	Parlaklık: +%20, Kontrast: +%20
+xlsx.picture.lum.bright-contrast-low	Parlaklık: -%20, Kontrast: -%20
+xlsx.picture.corner	Yuvarlatılmış Köşeler
+xlsx.picture.corner.none	Kare (Köşe Yok)
+xlsx.picture.corner.small	Küçük (%5)
+xlsx.picture.corner.medium	Orta (%10)
+xlsx.picture.corner.large	Büyük (%20)
+xlsx.picture.corner.round	Yuvarlak (%50)
+xlsx.picture.reset	Resim Efektlerini Sıfırla
+xlsx.chart-error-bars	Hata Çubukları
+xlsx.chart-styles	Grafik Stilleri
+xlsx.chart-style-none	Stil Yok
+xlsx.chart-style-1	Stil 1
+xlsx.chart-style-2	Stil 2
+xlsx.chart-style-3	Stil 3
+xlsx.chart-style-4	Stil 4
+xlsx.chart-style-5	Stil 5
+xlsx.chart-style-6	Stil 6
+xlsx.chart-style-7	Stil 7
+xlsx.chart-style-8	Stil 8
+xlsx.chart-palettes	Grafik Renkleri
+xlsx.chart-palette-1	Renkli 1
+xlsx.chart-palette-2	Renkli 2
+xlsx.chart-palette-3	Renkli 3
+xlsx.chart-palette-4	Renkli 4
+xlsx.chart-palette-5	Tek Renkli 1
+xlsx.chart-palette-6	Tek Renkli 2
+xlsx.chart-palette-7	Tek Renkli 3
+xlsx.chart-palette-8	Tek Renkli 4
+xlsx.chart-palette-9	Tek Renkli 5
+xlsx.chart-palette-10	Tek Renkli 6
+_xlsx.chart-colors	Grafik Renkleri
+_xlsx.no-style	Stil Yok
+_xlsx.style-1	Stil 1
+_xlsx.style-2	Stil 2
+_xlsx.style-3	Stil 3
+_xlsx.style-4	Stil 4
+_xlsx.style-5	Stil 5
+_xlsx.style-6	Stil 6
+_xlsx.style-7	Stil 7
+_xlsx.style-8	Stil 8
+_xlsx.colorful-1	Renkli 1
+_xlsx.colorful-2	Renkli 2
+_xlsx.colorful-3	Renkli 3
+_xlsx.colorful-4	Renkli 4
+_xlsx.monochromatic-1	Tek Renkli 1
+_xlsx.monochromatic-2	Tek Renkli 2
+_xlsx.monochromatic-3	Tek Renkli 3
+_xlsx.monochromatic-4	Tek Renkli 4
+_xlsx.monochromatic-5	Tek Renkli 5
+_xlsx.monochromatic-6	Tek Renkli 6
+xlsx.text-format	Metin Biçimi
+xlsx.text.bold	Kalın
+xlsx.text.italic	İtalik
+xlsx.text.underline	Altı Çizili
+xlsx.text.strikethrough	Üstü Çizili
+xlsx.text.color	Yazı Tipi Rengi
+xlsx.text.color-black	Siyah
+xlsx.text.color-white	Beyaz
+xlsx.text.color-blue	Mavi
+xlsx.text.color-cyan	Turkuaz
+xlsx.text.color-green	Yeşil
+xlsx.text.color-yellow	Sarı
+xlsx.text.color-orange	Turuncu
+xlsx.text.color-red	Kırmızı
+xlsx.text.color-purple	Mor
+xlsx.text.color-gray	Gri
+xlsx.text.size	Yazı Tipi Boyutu
+xlsx.text-align	Metin Hizalama
+xlsx.text-box	Metin Kutusu Ayarları
+xlsx.text-vertical	Dikey Hizalama
+xlsx.text-vertical.top	Üst
+xlsx.text-vertical.middle	Orta
+xlsx.text-vertical.bottom	Alt
+xlsx.text-direction.horizontal	Yatay
+xlsx.text-direction.vertical	Dikey
+xlsx.text-direction.rotate-90	Saat Yönünde 90° Döndür
+xlsx.text-direction.rotate-270	Saat Yönünün Tersine 90° Döndür
+xlsx.text-insets	İç Kenar Boşlukları
+xlsx.text-insets.none	Kenar Boşluğu Yok
+xlsx.text-insets.normal	Normal Kenar Boşlukları
+xlsx.text-insets.wide	Geniş Kenar Boşlukları
+xlsx.text.wrap	Şekil İçinde Metni Kaydır
+xlsx.object-properties	Nesne Özellikleri
+xlsx.placement.move-and-size	Hücrelerle Birlikte Taşı ve Boyutlandır
+xlsx.placement.move-only	Hücrelerle Birlikte Taşı, Boyutlandırma
+xlsx.placement.free	Hücrelerle Birlikte Taşıma veya Boyutlandırma
+xlsx.placement.print	Nesneyi Yazdır
+xlsx.change-shape	Şekli Değiştir
+xlsx.change-shape.rect	Dikdörtgen
+xlsx.change-shape.round-rect	Köşeleri Yuvarlatılmış Dikdörtgen
+xlsx.change-shape.ellipse	Oval
+xlsx.change-shape.triangle	İkizkenar Üçgen
+xlsx.change-shape.rt-triangle	Dik Üçgen
+xlsx.change-shape.diamond	Elmas
+xlsx.change-shape.pentagon	Düzgün Beşgen
+xlsx.change-shape.hexagon	Altıgen
+xlsx.change-shape.right-arrow	Sağ Ok
+xlsx.change-shape.left-arrow	Sol Ok
+xlsx.change-shape.up-arrow	Yukarı Ok
+xlsx.change-shape.down-arrow	Aşağı Ok
+xlsx.change-shape.star5	5 Köşeli Yıldız
+xlsx.change-shape.callout	Dikdörtgen Açıklama Balonu
+xlsx.change-shape.cloud	Bulut
+xlsx.change-shape.heart	Kalp
+xlsx.shape-textlink	Hücreye Bağla
+xlsx.shape-textlink.current-cell	Seçili Hücreye Bağla
+xlsx.shape-textlink.clear	Hücre Bağlantısını Kaldır
+xlsx.copy-as-picture	Resim Olarak Kopyala
+_xlsx.properties	Özellikler
+_xlsx.object-positioning	Nesne Konumlandırma
+_xlsx.move-and-size-with-cells	Hücrelerle birlikte taşı ve boyutlandır
+_xlsx.move-but-don-t-size-with-cells	Hücrelerle birlikte taşı, boyutlandırma
+_xlsx.don-t-move-or-size-with-cells	Hücrelerle birlikte taşıma veya boyutlandırma
+_xlsx.print-object	Nesneyi yazdır
+_xlsx.objects	Nesneler
+_xlsx.row-differences	Satır Farkları
+_xlsx.column-differences	Sütun Farkları
+_xlsx.precedents	Önceki Hücreler
+_xlsx.dependents	Bağımlı Hücreler
+_xlsx.same-condition	Aynı Koşul
+_xlsx.same-validation	Aynı Doğrulama
+_xlsx.direct-only	Yalnızca Doğrudan
+_xlsx.all-levels	Tüm Düzeyler
+_xlsx.no-matching-objects-found	Eşleşen nesne bulunamadı.
+xlsx.move-chart	Grafiği Taşı…
+_xlsx.move-chart	Grafiği Taşı
+_xlsx.choose-where-you-want-the-chart-to-be-placed	Grafiğin yerleştirileceği konumu seçin
+_xlsx.new-sheet	Yeni sayfa
+_xlsx.object-in	Nesnenin konumu
+_xlsx.cannot-create-a-new-sheet-because-the-workbook-s	Çalışma kitabının yapısı korunduğu için yeni sayfa oluşturulamıyor.
+_xlsx.invalid-sheet-name	Geçersiz sayfa adı.
+_xlsx.a-sheet-with-this-name-already-exists	Bu adda bir sayfa zaten var.
+_xlsx.please-select-a-destination-sheet	Lütfen hedef sayfa seçin.
+xlsx.chart-radar-style	Radar Stili
+xlsx.chart-3d-rotation	3 Boyutlu Döndürme
+xlsx.chart-3d-x-rotation	X Döndürme
+xlsx.chart-3d-y-rotation	Y Döndürme
+xlsx.chart-3d-right-angle-axes	Dik Açılı Eksenler
+xlsx.chart-3d-depth	Derinlik
+xlsx.chart-3d-reset-defaults	Varsayılanlara Sıfırla
+_xlsx.radar-style	Radar Stili
+xlsx.import-text	Metinden/CSV'den…
+import-text.done	{rows} satır içe aktarıldı.
+import-text.file	Dosya: {file}
+import-text.encoding	Dosya kaynağı: {encoding}
+import-text.delimiter	Ayırıcı: {delimiter}
+import-text.column	{n}. sütun: {format}
+_xlsx.load	Yükle
+_xlsx.no-file-chosen	(dosya seçilmedi)
+_xlsx.choose-file	Dosya Seç…
+_xlsx.start-at-row	Şu satırda başla
+_xlsx.column-data-format-click-to-change	Sütun veri biçimi (değiştirmek için tıklayın)
+_xlsx.make-all-columns-text	Tüm sütunları Metin yap
+_xlsx.choose-a-file-to-load	Yüklemek için bir dosya seçin.
+_xlsx.there-is-no-data-to-load	Yüklenecek veri yok.
+_xlsx.there-is-already-data-here-press-load-again-to-r	Burada zaten veri var. Değiştirmek için Yükle'ye yeniden basın.
+_xlsx.do-not-import	İçe aktarma
+_xlsx.date-ymd	Tarih: YAG
+_xlsx.date-mdy	Tarih: AGY
+_xlsx.date-dmy	Tarih: GAY
+_xlsx.date-dym	Tarih: GYA
+_xlsx.date-myd	Tarih: AYG
+_xlsx.date-ydm	Tarih: YGA
+_xlsx.from-text-csv	Metinden/CSV'den
+xlsx.external-links	Çalışma Kitabı Bağlantıları…
+external-links.updated	{name} kaynağından değerler güncellendi.
+external-links.not-found	Dosya bulunamadı: {path}
+external-links.broken	{name} bağlantısı kesildi.
+external-links.sheets	Sayfalar: {sheets}
+_xlsx.this-workbook-has-no-links	Bu çalışma kitabında bağlantı yok.
+_xlsx.update-values	Değerleri Güncelle
+_xlsx.update-from-file	Dosyadan Güncelle…
+_xlsx.break-link	Bağlantıyı Kes
+_xlsx.update	Güncelle
+_xlsx.workbook-links	Çalışma Kitabı Bağlantıları
+_xlsx.insert-row	Satır Ekle
+_xlsx.insert-column	Sütun Ekle
+_xlsx.clear-contents	İçeriği Temizle
+_xlsx.create-or-remove-filter	Filtre Oluştur veya Kaldır
+_xlsx.filter-by-selected-cell-s-value	Seçili Hücrenin Değerine Göre Filtrele
+_xlsx.format-cells	Hücreleri Biçimlendir…
+_xlsx.hyperlink	Köprü…
+_xlsx.open-hyperlink	Köprüyü Aç
+_xlsx.edit-hyperlink	Köprüyü Düzenle…
+_xlsx.remove-hyperlink	Köprüyü Kaldır
+_xlsx.define-name	Ad Tanımla…
+_xlsx.protect-sheet	Sayfayı Koru…
+_xlsx.group-select-all	Tüm Sayfaları Seç
+_xlsx.group-ungroup	Sayfaların Grubunu Çöz
+_xlsx.group-title	- Grup
+_xlsx.group-blocked	Bu komut birden çok seçili sayfada kullanılamaz. Tek bir sayfa seçip komutu yeniden deneyin.
+_xlsx.the-number-in-this-cell-is-formatted-as-text	Bu hücredeki sayı metin olarak biçimlendirilmiş
+_xlsx.the-formula-in-this-cell-results-in-an-error	Bu hücredeki formül bir hataya neden oluyor
+_xlsx.this-formula-differs-from-the-formulas-around-it	Bu formül çevresindeki formüllerden farklı
+_xlsx.convert-to-number	Sayıya Dönüştür
+_xlsx.ignore-error	Hatayı Yoksay
+_xlsx.edit-in-formula-bar	Formül Çubuğunda Düzenle
+_xlsx.pick-from-drop-down-list	Açılır Listeden Seç…
+_xlsx.filter-by-selected-cell-s-color	Seçili Hücrenin Rengine Göre Filtrele
+_xlsx.filter-by-selected-cell-s-font-color	Seçili Hücrenin Yazı Tipi Rengine Göre Filtrele
+xlsx.chart.no-data	Grafik için veri yok. Üst satırı ve sütunu başlık olan hücreleri seçin.
+xlsx.fill-down	Aşağı Doldur
+xlsx.fill-right	Sağa Doldur
+_xlsx.indent	Girinti
+_xlsx.set-size	Boyutu ayarla
+_xlsx.sample	Örnek: 
+_xlsx.font-name	Yazı tipi
+_xlsx.locked	Kilitli
+_xlsx.locked-and-hidden-take-effect-when-the-sheet-is	Sayfa korunduğunda Kilitli ve Gizli seçenekleri etkili olur.
+_xlsx.top-2	Üst
+_xlsx.underline	Altı çizili
+_xlsx.bottom-2	Alt
+_xlsx.protection	Koruma
+_xlsx.right	Sağ
+_xlsx.left	Sol
+_xlsx.wrap-text	Metni kaydır
+_xlsx.text-direction	Metin yönü
+_xlsx.diagonal-up	Çapraz yukarı
+_xlsx.diagonal-down	Çapraz aşağı
+_xlsx.horizontal	Yatay
+_xlsx.line-style	Çizgi stili
+_xlsx.vertical	Dikey
+_xlsx.shrink-to-fit	Sığacak şekilde küçült
+_xlsx.borders	Kenarlıklar
+_xlsx.background-color	Arka plan rengi
+_xlsx.hidden-hide-the-formula	Gizli (formülü gizle)
+xlsx.cf-icons-reverse-menu	Ters Simge Kümeleri
+_xlsx.unnamed	(Adsız)
+_xlsx.name-seconds-s	{name}, {seconds} sn
+_xlsx.count-shapes-selected	{count} şekil seçildi
+_xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
+_xlsx.dashed	, Kesikli
+_xlsx.general	Genel
+_xlsx.f-label	{f} ({label})
+_xlsx.error-error	Hata: {error}
+_xlsx.mark-filter-in-place	{mark} Yerinde filtrele
+_xlsx.mark-copy-to-another-location	{mark} Başka bir konuma kopyala
+_xlsx.mark-unique-records-only	{mark} Yalnızca benzersiz kayıtlar
+_xlsx.tag-summary-advice	[{tag}] {summary} {advice}
+_xlsx.title-message	{title}: {message}
+_xlsx.opening-url	{url} açılıyor
+_xlsx.invalid-reference-place	Geçersiz başvuru: {place}
+_xlsx.created-group	{group} oluşturuldu
+_xlsx.sheet-current	{sheet} (geçerli)
+_xlsx.this-action-is-unavailable-err	Bu işlem kullanılamıyor ({err})
+_xlsx.style-num	Stil {num}
+_xlsx.number-format-num-desc	Sayı Biçimi ({num_desc})
+_xlsx.alignment-align-desc	Hizalama ({align_desc})
+_xlsx.font-font-desc	Yazı Tipi ({font_desc})
+_xlsx.border-border-desc	Kenarlık ({border_desc})
+_xlsx.fill-fill-desc	Dolgu ({fill_desc})
+_xlsx.protection-protect-desc	Koruma ({protect_desc})
+_xlsx.name-custom	{name} (Özel)
+_xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: Hücre aralığı eski sürüm sınırını aşıyor (65.536 satır / 256 sütun) ({count})
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Bu sayfada Excel 97-2003 en büyük boyutunun (65.536 satır, 256 sütun) dışında {count} hücre var. Eski bir sürümde açıldığında bu aralığın dışındaki veriler kaybolur (ilk hücre: {cell_ref}).
+_xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: Desteklenmeyen “{func}” işlevini içeriyor
+_xlsx.function-func-is-not-supported-in-excel-97-2003-	“{func}” işlevi Excel 97-2003'te desteklenmiyor ve eski bir sürümde açıldığında #AD? hatasına neden olur.
+_xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: Dört veya daha fazla koşullu biçimlendirme kuralı ayarlı
+_xlsx.sheet-name-cell-info-data-bar-conditional-format	{sheet_name}{cell_info}: Veri çubuğu koşullu biçimlendirmesi ayarlı
+_xlsx.sheet-name-cell-info-color-scale-conditional-for	{sheet_name}{cell_info}: Renk ölçeği koşullu biçimlendirmesi ayarlı
+_xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: Simge kümesi koşullu biçimlendirmesi ayarlı
+_xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: “{tbl_name}” tablosu normal bir aralığa dönüştürülecek
+_xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: Sparkline'lar eski sürümlerde görüntülenmez ({total_sparklines})
+_xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: Degrade dolgular düz renklere dönüştürülecek ({count})
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Bu sayfada degrade dolgulu {count} hücre var. Excel 97-2003 bunları yaklaşık bir düz renkle değiştirir (ilk hücre: {cell_ref}).
+_xlsx.name-name-contains-unsupported-function-func	“{name}” adı: Desteklenmeyen “{func}” işlevini içeriyor
+_xlsx.the-function-func-in-this-defined-name-s-formula	Bu tanımlı adın formülündeki “{func}” işlevi Excel 97-2003'te desteklenmiyor.
+_xlsx.formula-n	Formül{n}
+_xlsx.there-are-no-rules-to-delete-err	Silinecek kural yok ({err})
+_xlsx.cell-value-label	Hücre Değeri {label}
+_xlsx.applies-to-range	Uygulanan yer: {range}
+_xlsx.priority-priority-rule-group-number	Öncelik {priority}: Kural {group}-{number}
+_xlsx.field-number	Alan{number}
+_xlsx.insert-row-above-2	Üste Satır Ekle
+_xlsx.insert-column-left-2	Sola Sütun Ekle
+_xlsx.filter	Filtre
+_xlsx.toggle-filter	Filtreyi Aç/Kapat
+_xlsx.sort-smallest-to-largest-2	En Küçükten En Büyüğe Sırala
+_xlsx.sort-largest-to-smallest-2	En Büyükten En Küçüğe Sırala
+_xlsx.pick-from-drop-down-list-2	Açılır Listeden Seç…
+_xlsx.sheet-name-default-sheet-name	{sheet_name}: Varsayılan sayfa adı
+_xlsx.consider-renaming-the-sheet-to-a-specific-name-t	Sayfayı içeriğini açıklayan belirli bir adla yeniden adlandırmayı düşünün.
+_xlsx.object	Nesne
+_xlsx.sheet-name-missing-alternative-text-shape-name	{sheet_name}: Alternatif metin eksik ({shape_name})
+_xlsx.add-alternative-text-so-screen-reader-users-can	Ekran okuyucu kullanıcılarının resimleri ve grafikleri anlayabilmesi için alternatif metin ekleyin.
+_xlsx.add-alternative-text-to-the-shape-or-mark-it-as	Şekle alternatif metin ekleyin veya süs olarak işaretleyin.
+_xlsx.add-alternative-text-to-the-text-box-or-mark-it	Metin kutusuna alternatif metin ekleyin veya süs olarak işaretleyin.
+_xlsx.table	Tablo
+_xlsx.sheet-name-table-tbl-name-has-no-header-row	{sheet_name}: “{tbl_name}” tablosunda üstbilgi satırı yok
+_xlsx.set-a-header-row-so-screen-readers-can-correctly	Ekran okuyucuların tablonun sütun yapısını doğru tanıyabilmesi için bir üstbilgi satırı ayarlayın.
+_xlsx.sheet-name-cell-ref-unclear-hyperlink-text	{sheet_name}!{cell_ref}: Belirsiz köprü metni
+_xlsx.use-descriptive-text-that-explains-what-the-link	Bağlantının nereye gittiğini açıklayan bir metin kullanın.
+_xlsx.workbook-protection	Çalışma Kitabı Koruması
+_xlsx.range-n	Aralık {n}
+_xlsx.recovered-file-name	[Kurtarıldı] {file_name}
+_xlsx.copied-kind-name-as-a-picture	{kind_name} resim olarak kopyalandı
+_xlsx.invalid-reference-text	Geçersiz başvuru: {text}
+_xlsx.backup-of-stem-ext	{stem}.{ext} dosyasının yedeği
+_xlsx.could-not-create-the-backup-e	Yedek oluşturulamadı: {e}
+_xlsx.delete-unit	{unit} Sil
+_xlsx.hide-unit	{unit} Gizle
+_xlsx.unhide-unit	{unit} Göster
+_xlsx.name-count-here	{name}(  {count}  ·  {here}
+_xlsx.df-name-ascending	{df_name} (Artan)
+_xlsx.df-name-descending	{df_name} (Azalan)
+_xlsx.name-solid	{name} (Düz)
+_xlsx.name-reverse	{name} (Ters)
+_xlsx.could-not-create-the-folder-e	Klasör oluşturulamadı: {e}
+_xlsx.could-not-save-the-template-e	Şablon kaydedilemedi: {e}
+_xlsx.template-name-was-saved	“{name}” şablonu kaydedildi.
+_xlsx.could-not-load-the-template-e	Şablon yüklenemedi: {e}
+_xlsx.applied-template-name	“{name}” şablonu uygulandı.
+_xlsx.deleted-template-name	“{name}” şablonu silindi.
+_xlsx.error-e	Hata: {e}
+_xlsx.mark-top-row	{mark} Üst Satır
+_xlsx.mark-left-column	{mark} Sol Sütun
+_xlsx.mark-create-links-to-source-data	{mark} Kaynak Verilere Bağlantılar Oluştur
+_xlsx.this-name-cannot-be-used-name	Bu ad kullanılamaz: {name}
+_xlsx.cannot-find-query	“{query}” bulunamadı
+_xlsx.replaced-n-occurrence-s	{n} yer değiştirildi
+_xlsx.rotate-90-clockwise	Saat Yönünde 90° Döndür
+_xlsx.rotate-90-counterclockwise	Saat Yönünün Tersine 90° Döndür
+_xlsx.2-2-table	2 × 2 Tablo
+_xlsx.3-3-table	3 × 3 Tablo
+_xlsx.3-4-table	3 × 4 Tablo
+_xlsx.4-4-table	4 × 4 Tablo
+_xlsx.5-5-table	5 × 5 Tablo
+_xlsx.6-4-table	6 × 4 Tablo
+_xlsx.dash-dot-dot	Kesik Nokta Nokta
+_xlsx.number	Sayı
+_xlsx.number-2-decimal-places-2	Sayı (2 Ondalık Basamak)
+_xlsx.date-year-month-day	Tarih (Yıl Ay Gün)
+_xlsx.hair	Saç İnceliğinde
+_xlsx.medium-dash-dot-2	Orta Çizgi Nokta
+_xlsx.medium-dash-dot-dot-2	Orta Çizgi Nokta Nokta
+_xlsx.slant-dash-dot-2	Eğik Çizgi Nokta
+_xlsx.single-accounting	Tek Muhasebe
+_xlsx.double-accounting	Çift Muhasebe
+_xlsx.formulas	Formüller
+_xlsx.pasted-the-image	Resim yapıştırıldı
+_xlsx.can-t-paste-here	Buraya yapıştırılamaz
+_xlsx.to-use-paste-special-copy-cells-first	Özel Yapıştır'ı kullanmak için önce hücreleri kopyalayın
+_xlsx.count-numbers-2	Sayıları Say
+_xlsx.stddevp-2	STDSAPMAP
+_xlsx.var-2	VAR
+_xlsx.varp-2	VARP
+_xlsx.formula-2	Formül
+_xlsx.top-2-2	, Üst
+_xlsx.middle-2	, Orta
+_xlsx.bottom-2-2	, Alt
+_xlsx.wrap-text-2	, Metni Kaydır
+_xlsx.default-font	Varsayılan Yazı Tipi
+_xlsx.bold	, Kalın
+_xlsx.italic	, İtalik
+_xlsx.with-borders	Kenarlıklı
+_xlsx.unlocked	Kilitsiz
+_xlsx.in-excel-97-2003-only-the-first-three-rules-are-	Excel 97-2003'te aynı hücre aralığı için yalnızca ilk üç kural değerlendirilir; sonraki kurallar yok sayılır.
+_xlsx.data-bars-are-not-supported-in-excel-97-2003-and	Veri çubukları Excel 97-2003'te desteklenmez ve görüntülenmez.
+_xlsx.color-scales-are-not-supported-in-excel-97-2003-	Renk ölçekleri Excel 97-2003'te desteklenmez ve görüntülenmez.
+_xlsx.icon-sets-are-not-supported-in-excel-97-2003-and	Simge kümeleri Excel 97-2003'te desteklenmez ve görüntülenmez.
+_xlsx.in-excel-97-2003-tables-are-converted-to-normal-	Excel 97-2003'te tablolar normal veri aralıklarına dönüştürülür; yapılandırılmış başvurular ve tablo biçimlendirmesi kaldırılır.
+_xlsx.sparklines-were-introduced-in-excel-2010-so-they	Sparkline'lar Excel 2010 ile tanıtıldığı için Excel 97-2003'te görüntülenmez.
+_xlsx.conditional-formats	Koşullu Biçimler
+_xlsx.same-conditional-format	Aynı Koşullu Biçim
+_xlsx.same-data-validation	Aynı Veri Doğrulama
+_xlsx.rows	Satırlar
+_xlsx.columns	Sütunlar
+_xlsx.trend	Eğilim
+_xlsx.count-2	Sayı
+_xlsx.min-2	En Küçük
+_xlsx.please-enter-a-date-such-as-2026-10-7	Lütfen 2026/10/7 gibi bir tarih girin.
+_xlsx.please-enter-a-value	Lütfen bir değer girin.
+_xlsx.please-enter-a-number-from-1-to-100	Lütfen 1 ile 100 arasında bir sayı girin.
+_xlsx.please-enter-a-number-from-1-to-500	Lütfen 1 ile 500 arasında bir sayı girin.
+_xlsx.sort-a-to-z	A'dan Z'ye Sırala
+_xlsx.sort-z-to-a	Z'den A'ya Sırala
+_xlsx.sort-by-conditional-formatting-icon	Koşullu Biçimlendirme Simgesine Göre Sırala
+_xlsx.filter-by-conditional-formatting-icon	Koşullu Biçimlendirme Simgesine Göre Filtrele
+_xlsx.enter-a-valid-range-or-formula-and-a-six-digit-f	Geçerli bir aralık veya formül ve altı haneli bir dolgu rengi girin.
+_xlsx.formula-is-true-2	Formül doğru
+_xlsx.inside-base	Taban İçinde
+_xlsx.inside-end	Uç İçinde
+_xlsx.outside-end	Uç Dışında
+_xlsx.ten-thousands	On Binler
+_xlsx.plus	Artı
+_xlsx.minus	Eksi
+_xlsx.gaps	Boşluklar
+_xlsx.zero	Sıfır
+_xlsx.connect-data-points-with-line	Veri noktalarını çizgiyle bağla
+_xlsx.radar	Radar
+_xlsx.radar-with-markers	İşaretli Radar
+_xlsx.thin-2	İnce
+_xlsx.standard	Standart
+_xlsx.thick-2	Kalın
+_xlsx.text-axis	Metin Ekseni
+_xlsx.monochrome-1	Tek Renkli 1
+_xlsx.monochrome-2	Tek Renkli 2
+_xlsx.monochrome-3	Tek Renkli 3
+_xlsx.monochrome-4	Tek Renkli 4
+_xlsx.monochrome-5	Tek Renkli 5
+_xlsx.monochrome-6	Tek Renkli 6
+_xlsx.header-page-of	&CSayfa &P / &N
+_xlsx.header-options	Üstbilgi Seçenekleri
+_xlsx.you-can-t-fill-here	Buraya doldurulamaz.
+_xlsx.copied-the-selection-as-a-picture	Seçim resim olarak kopyalandı
+_xlsx.select-a-cell-or-an-object-to-copy	Kopyalamak için bir hücre veya nesne seçin.
+_xlsx.invalid-reference	Geçersiz başvuru.
+_xlsx.wordart-default-text	Metninizi buraya yazın
+_xlsx.sheet-count	Sayfa Sayısı
+_xlsx.data-cell-count	Veri Hücresi Sayısı
+_xlsx.defined-names-count	Tanımlı Ad Sayısı
+_xlsx.chart-format	Grafik Biçimi
+_xlsx.apply-to-pages	Sayfalara Uygula
+_xlsx.options	Seçenekler
+_xlsx.insert-field-into-section	Alan Ekle (son seçilen bölümdeki imlecin olduğu yere)
+_xlsx.number-2-decimals	Sayı (2 Ondalık)
+_xlsx.percentage-2-decimals	Yüzde (2 Ondalık)
+_xlsx.no-calculation	Hesaplama Yok
+_xlsx.of-grand-total	Genel Toplamın %'si
+_xlsx.of-column-total	Sütun Toplamının %'si
+_xlsx.of-row-total	Satır Toplamının %'si
+_xlsx.compact-form	Sıkıştırılmış Biçim
+_xlsx.outline-form	Ana Hat Biçimi
+_xlsx.tabular-form	Tablo Biçimi
+_xlsx.equal-to-2	Eşittir…
+_xlsx.not-equal-to-2	Eşit Değildir…
+_xlsx.does-not-begin-with-2	Şununla Başlamaz…
+_xlsx.does-not-end-with-2	Şununla Bitmez…
+_xlsx.not-between-2	Arasında Değildir…
+_xlsx.blank-2	(Boş)
+_xlsx.enter-a-number	Bir sayı girin.
+_xlsx.label-filters	Etiket Filtreleri
+_xlsx.value-filters	Değer Filtreleri
+_xlsx.percent-2	Yüzde
+_xlsx.number-2	Sayı
+_xlsx.alignment	Hizalama
+_xlsx.left-indent	Sol (Girinti)
+_xlsx.right-indent	Sağ (Girinti)
+_xlsx.distributed-indent	Dağıtılmış (Girinti)
+_xlsx.vertical-text	Dikey Metin
+_xlsx.top-border-2	Üst Kenarlık
+_xlsx.bottom-border-2	Alt Kenarlık
+_xlsx.left-border-2	Sol Kenarlık
+_xlsx.right-border-2	Sağ Kenarlık
+_xlsx.diagonal-up-border-2	Yukarı Çapraz Kenarlık
+_xlsx.diagonal-down-border-2	Aşağı Çapraz Kenarlık
+_xlsx.3-arrows-gray	3 Ok (Gri)
+_xlsx.4-arrows-gray	4 Ok (Gri)
+_xlsx.5-arrows-gray	5 Ok (Gri)
+_xlsx.3-traffic-lights-rimmed	3 Trafik Işığı (Çerçeveli)
+_xlsx.3-signs	3 İşaret
+_xlsx.4-traffic-lights	4 Trafik Işığı
+_xlsx.4-red-to-black	4 Kırmızıdan Siyaha
+_xlsx.3-symbols-uncircled	3 Sembol (Çembersiz)
+_xlsx.4-ratings	4 Derecelendirme
+_xlsx.5-quartiles	5 Çeyrek
+_xlsx.5-boxes	5 Kutu
+_xlsx.no-chart-is-selected	Grafik seçili değil.
+_xlsx.downward-diagonal-stripe	Aşağı Çapraz Çizgi
+_xlsx.upward-diagonal-stripe	Yukarı Çapraz Çizgi
+_xlsx.light-horizontal-stripe	Açık Yatay Çizgi
+_xlsx.light-vertical-stripe	Açık Dikey Çizgi
+_xlsx.light-downward-diagonal-stripe	Açık Aşağı Çapraz Çizgi
+_xlsx.light-upward-diagonal-stripe	Açık Yukarı Çapraz Çizgi
+_xlsx.small-grid	Küçük Şebeke
+_xlsx.narrow-diagonal-crosshatch	Dar Çapraz Şebeke
+_xlsx.automatic-black	Otomatik / Siyah
+_xlsx.no-gradient	Degrade Yok
+_xlsx.horizontal-left-to-right	Yatay (Soldan Sağa)
+_xlsx.vertical-top-to-bottom	Dikey (Yukarıdan Aşağıya)
+_xlsx.diagonal-top-left-to-bottom-right	Çapraz (Sol Üstten Sağ Alta)
+_xlsx.diagonal-top-right-to-bottom-left	Çapraz (Sağ Üstten Sol Alta)
+_xlsx.from-center	Merkezden
+_xlsx.aqua	Akuamarin
+_xlsx.zeros	Sıfırlar
+_xlsx.column-2	Sütun
+_xlsx.win-loss	Kazanç/Kayıp
+_xlsx.do-not-import-column-skip	Sütunu İçe Aktarma (Atla)
+_xlsx.import	İçe Aktar
+_xlsx.enter-a-reference-range-or-formula	Bir başvuru aralığı veya formül girin
+_xlsx.light-yellow	Açık Sarı
+_xlsx.black	Siyah
+_xlsx.the-filter-has-been-applied	Filtre uygulandı.
+_xlsx.copy-to	Şuraya kopyala
+_xlsx.min-or-more-arguments	{min} veya daha fazla bağımsız değişken
+_xlsx.select-at-least-one-format	En az bir biçim seçin.
+_xlsx.axis-title	Eksen Başlığı
+_xlsx.save-as-template	Şablon Olarak Kaydet…
+_xlsx.horizontal-category-axis	Yatay (Kategori) Ekseni
+_xlsx.display-units	Görüntüleme Birimleri
+_xlsx.series-axis	Seri Ekseni
+_xlsx.show-data-table	Veri Tablosunu Göster
+_xlsx.display-equation-on-chart	Grafikte Denklemi Göster
+_xlsx.error-amount	Hata Miktarı
+_xlsx.show-data-in-hidden-rows-and-columns	Gizli Satır ve Sütunlardaki Verileri Göster
+_xlsx.references	Başvurular
+_xlsx.consolidate	Birleştir
+_xlsx.views	Görünümler
+_xlsx.hidden-rows-and-columns-and-filter-settings	Gizli Satırlar ve Sütunlar ile Filtre Ayarları
+_xlsx.enter-a-positive-number-for-the-height	Yükseklik için pozitif bir sayı girin.
+_xlsx.enter-a-number-for-the-vertical-position	Dikey konum için bir sayı girin.
+_xlsx.name-custom-name	Ad (özel ad)
+_xlsx.subtotals	Ara Toplamlar
+_xlsx.enter-a-number-greater-than-0	0'dan büyük bir sayı girin.
+_xlsx.and	ve
+_xlsx.quarters	Çeyrekler
+_xlsx.grand-total	Genel Toplam
+_xlsx.layout-format	Düzen ve Biçim
+_xlsx.allow-multiple-filters-per-field	Alan başına birden çok filtreye izin ver
+_xlsx.row-label-display-name	Satır etiketi görünen adı
+_xlsx.refresh-data-when-opening-the-file	Dosyayı açarken verileri yenile
+_xlsx.footer-code	Altbilgi: {code}
+_xlsx.the-reference-cell-range-is-not-valid	Başvuru hücre aralığı geçerli değil.
+_xlsx.line-n	Çizgi {n}
+_xlsx.enter-a-data-range-and-a-location-range	Bir veri aralığı ve bir konum aralığı girin.
+_xlsx.edit-sparkline	Sparkline'ı Düzenle
+_xlsx.location-range	Konum Aralığı
+_xlsx.last-point	Son Nokta
+_xlsx.show-empty-cells-as	Boş Hücreleri Şöyle Göster
+_xlsx.select-at-least-one-column-to-subtotal	Ara toplam için en az bir sütun seçin.
+_xlsx.add-subtotal-to	Ara Toplam Ekle:
+_xlsx.subtotal	Ara Toplam
+_xlsx.unhide-workbook	Çalışma kitabının gizliliğini kaldır
+_xlsx.to-show-the-workbook-again-choose-unhide-window	Çalışma kitabını yeniden göstermek için Pencerenin Gizlenmesini Kaldır'ı seçin.
+_xlsx.enter-the-list-range-correctly-for-example-a1-c1	Liste aralığını doğru girin (örneğin A1:C10).
+_xlsx.advanced	Gelişmiş
+_xlsx.min-to-max-arguments	{min} ile {max} arasında bağımsız değişken
+_xlsx.style-name	Stil Adı
+_xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Öğe aralığı için 0 ile 500 arasında bir tam sayı girin.
+_xlsx.apply-template	Şablonu Uygula…
+_xlsx.show-axis-title	Eksen Başlığını Göster
+_xlsx.minor-gridlines	Yardımcı Kılavuz Çizgileri
+_xlsx.series-options	Seri Seçenekleri
+_xlsx.show-legend-keys	Gösterge Anahtarlarını Göster
+_xlsx.display-r-squared-value-on-chart	Grafikte R Kare Değerini Göster
+_xlsx.end-cap	Uç Kapağı
+_xlsx.please-add-a-source-range	Lütfen bir kaynak aralığı ekleyin.
+_xlsx.all-references	Tüm Başvurular
+_xlsx.custom-views-can-t-be-used-because-the-workbook	Çalışma kitabında tablolar olduğu için özel görünümler kullanılamaz.
+_xlsx.no-views-have-been-added	(Görünüm eklenmedi)
+_xlsx.add-view	Görünüm Ekle
+_xlsx.custom-views	Özel Görünümler
+_xlsx.enter-a-positive-number-for-the-width	Genişlik için pozitif bir sayı girin.
+_xlsx.expanded-the-detail-data	Ayrıntı verileri genişletildi.
+_xlsx.summarize-values-by	Değerleri Şuna Göre Özetle
+_xlsx.show-subtotals	Ara Toplamları Göster
+_xlsx.units	Birimler
+_xlsx.row-labels	Satır Etiketleri
+_xlsx.merge-and-center-cells	Hücreleri Birleştir ve Ortala
+_xlsx.show-row-grand-totals	Satır Genel Toplamlarını Göster
+_xlsx.column-labels-caption	Sütun Etiketleri Başlığı
+_xlsx.pivottable-options	PivotTable Seçenekleri
+_xlsx.text-box-n	Metin Kutusu {n}
+_xlsx.object-n	Nesne {n}
+_xlsx.enter-a-valid-data-range	Geçerli bir veri aralığı girin.
+_xlsx.create-sparklines	Sparkline'lar Oluştur
+_xlsx.high-point	Yüksek Nokta
+_xlsx.show-axis	Ekseni Göster
+_xlsx.clear-selected-sparklines	Seçili Sparkline'ları Temizle
+_xlsx.range	Aralık
+_xlsx.replace-current-subtotals	Geçerli Ara Toplamları Değiştir
+_xlsx.circle-invalid-data	Geçersiz Verileri Daire İçine Al
+_xlsx.no-hidden-workbooks	(Gizli çalışma kitabı yok)
+_xlsx.unhide	Gizliliği Kaldır…
+_xlsx.enter-a-valid-criteria-range-for-example-e1-f2	Geçerli bir ölçüt aralığı girin (örneğin E1:F2).
+_xlsx.list-range	Liste aralığı
+_xlsx.select-a-shape-or-chart	Bir şekil veya grafik seçin.
+_xlsx.argument-n	Bağımsız değişken {n}
+_xlsx.style-includes	Stil şunları içerir
+_xlsx.enter-an-integer-from-100-to-100-for-series-over	Seri çakışması için -100 ile 100 arasında bir tam sayı girin.
+_xlsx.data-labels	Veri Etiketleri
+_xlsx.axis-type	Eksen Türü
+_xlsx.logarithmic-scale	Logaritmik ölçek
+_xlsx.gap-width	Aralık Genişliği
+_xlsx.horizontal-border	Yatay Kenarlık
+_xlsx.show-error-bars	Hata Çubuklarını Göster
+_xlsx.hidden-and-empty-cells	Gizli ve Boş Hücreler
+_xlsx.consolidation-complete	Birleştirme tamamlandı.
+_xlsx.no-ranges-have-been-added	(Aralık eklenmedi)
+_xlsx.enter-a-name-for-the-view	Görünüm için bir ad girin.
+_xlsx.include-print-settings	• Yazdırma ayarlarını dahil et
+_xlsx.settings-to-include-in-view	Görünüme dahil edilecek ayarlar
+_xlsx.failed-to-parse-the-formula	Formül ayrıştırılamadı.
+_xlsx.enter-the-rotation-as-a-number	Döndürme açısını sayı olarak girin.
+_xlsx.select-a-data-cell-in-the-pivottable	PivotTable'da bir veri hücresi seçin.
+_xlsx.show-values-as	Değerleri şöyle göster
+_xlsx.show-subtotals-at-top-of-group	Ara toplamları grubun üstünde göster
+_xlsx.starting-at	Başlangıç
+_xlsx.column-labels	Sütun Etiketleri
+_xlsx.autofit-column-widths-on-update	Güncelleme sırasında sütun genişliklerini otomatik ayarla
+_xlsx.show-grand-totals-for-columns	Sütunlar için genel toplamları göster
+_xlsx.header-code	Üstbilgi: {code}
+_xlsx.document-properties	Belge Özellikleri
+_xlsx.picture-n	Resim {n}
+_xlsx.there-are-no-shapes-or-pictures	Şekil veya resim yok.
+_xlsx.enter-a-valid-location-range	Geçerli bir konum aralığı girin.
+_xlsx.line-color	Çizgi Rengi
+_xlsx.negative-points	Negatif Noktalar
+_xlsx.date-axis	Tarih ekseni
+_xlsx.clear-group	Grubu Temizle
+_xlsx.at-each-change-in	Her değişiklikte
+_xlsx.page-break-between-groups	Gruplar arasında sayfa sonu
+_xlsx.clear-validation-circles	Doğrulama Dairelerini Temizle
+_xlsx.unhide-window	Pencerenin Gizlenmesini Kaldır
+_xlsx.enter-a-valid-extract-range-for-example-h1	Geçerli bir ayıklama aralığı girin (örneğin H1).
+_xlsx.criteria-range	Ölçüt aralığı
+_xlsx.n-arguments	{n} bağımsız değişken
+_xlsx.enter-a-style-name	Bir stil adı girin.
+_xlsx.new-cell-style	Yeni Hücre Stili
+_xlsx.marker	İşaret
+_xlsx.categories-in-reverse-order	Kategoriler ters sırada
+_xlsx.secondary-value-axis	İkincil Değer Ekseni
+_xlsx.series-overlap	Seri Çakışması
+_xlsx.vertical-border	Dikey Kenarlık
+_xlsx.function	İşlev
+_xlsx.use-labels-in	Şurada etiketleri kullan:
+_xlsx.a-view-with-this-name-already-exists	Bu adda bir görünüm zaten var.
+_xlsx.include-hidden-rows-columns-and-filter-settings	• Gizli satırları, sütunları ve filtre ayarlarını dahil et
+_xlsx.print-settings	Yazdırma Ayarları
+_xlsx.enter-a-number-for-the-horizontal-position	Yatay konum için bir sayı girin.
+_xlsx.there-are-no-value-fields	Değer alanı yok.
+_xlsx.calculation-type-show-values-as	Hesaplama türü (değerleri şöyle göster)
+_xlsx.layout	Düzen
+_xlsx.field	Alan
+_xlsx.ending-at	Bitiş
+_xlsx.pivottable-name	PivotTable adı
+_xlsx.preserve-cell-formatting-on-update	Güncellemede hücre biçimini koru
+_xlsx.grand-total-caption	Genel toplam başlığı
+_xlsx.enter-a-title	Bir başlık girin.
+_xlsx.chart-n	Grafik {n}
+_xlsx.enter-a-number-in-the-first-cell	İlk hücreye bir sayı girin.
+_xlsx.the-data-range-and-the-destination-range-don-t-h	Veri aralığı ve hedef aralık aynı şekle sahip değil.
+_xlsx.first-point	İlk nokta
+_xlsx.date-range	Tarih aralığı
+_xlsx.sparklines	Sparkline'lar
+_xlsx.use-function	İşlev kullan
+_xlsx.summary-below-data	Veriler altında özet
+_xlsx.this-can-t-be-done-because-the-workbook-window-i	Çalışma kitabı penceresi korumalı olduğu için bu yapılamaz.
+_xlsx.the-workbook-is-hidden	Çalışma kitabı gizli.
+_xlsx.flash-fill-could-not-determine-values	Hızlı Doldurma değerleri belirleyemedi. Sütuna örnekler girip yeniden deneyin.
+_xlsx.enter-a-scenario-name	Bir senaryo adı girin.
+_xlsx.specify-the-changing-cells	Değişecek hücreleri belirtin.
+_xlsx.specify-the-result-cells	Sonuç hücrelerini belirtin.
+_xlsx.scenarios-colon	Senaryolar:
+_xlsx.no-scenarios-defined	(Tanımlı senaryo yok)
+_xlsx.changing-cells-colon	Değişen hücreler:
+_xlsx.comment-colon	Açıklama:
+_xlsx.edit-ellipsis	Düzenle…
+_xlsx.merge-ellipsis	Birleştir…
+_xlsx.summary-ellipsis	Özet…
+_xlsx.scenario-name-colon	Senaryo adı:
+_xlsx.load-values	Değerleri Yükle
+_xlsx.values-for-each-changing-cell-colon	Her değişen hücre için değerler:
+_xlsx.scenario-summary-report	Senaryo Özeti
+_xlsx.result-cells-colon	Sonuç hücreleri (virgülle ayrılmış veya bir aralık)
+_xlsx.merge-scenarios	Senaryoları Birleştir
+_xlsx.select-the-sheet-to-copy-scenarios-from	Senaryoların kopyalanacağı sayfayı seçin
+_xlsx.no-other-sheets	(Başka sayfa yok)
+_xlsx.scenario-manager	Senaryo Yöneticisi
+xlsx.format-pane.custom	Özel
+xlsx.format-pane.border-inside	İç
+xlsx.format-pane.border-hint	Eklemek veya kaldırmak için örnekteki bir çizgiye tıklayın. Çizgi stilini ve rengini yukarıdan seçin.
+xlsx.toolbar.function-item	{name} ({label})
+xlsx.currency.jpy	¥ Japonca
+xlsx.currency.usd	$ İngilizce (Amerika Birleşik Devletleri)
+xlsx.currency.gbp	£ İngilizce (Birleşik Krallık)
+xlsx.currency.eur	€ Euro (€ 123)
+xlsx.currency.cny	¥ Çince (Çin Halk Cumhuriyeti)
+xlsx.currency.chf	CHF İsviçre Frangı
+xlsx.currency.more	Diğer Muhasebe Biçimleri…
+xlsx.analysis.out.column	Sütun
+xlsx.analysis.out.row	Satır
+xlsx.analysis.out.x-variable	X Değişkeni
+xlsx.analysis.out.mean	Ortalama
+xlsx.analysis.out.standard-error	Standart Hata
+xlsx.analysis.out.median	Ortanca
+xlsx.analysis.out.mode	Mod
+xlsx.analysis.out.standard-deviation	Standart Sapma
+xlsx.analysis.out.sample-variance	Örnek Varyansı
+xlsx.analysis.out.kurtosis	Basıklık
+xlsx.analysis.out.skewness	Çarpıklık
+xlsx.analysis.out.range	Aralık
+xlsx.analysis.out.minimum	En Küçük
+xlsx.analysis.out.maximum	En Büyük
+xlsx.analysis.out.sum	Toplam
+xlsx.analysis.out.count	Sayı
+xlsx.analysis.out.largest	En Büyük
+xlsx.analysis.out.smallest	En Küçük
+xlsx.analysis.out.confidence-level	Güven Düzeyi
+xlsx.analysis.out.point	Nokta
+xlsx.analysis.out.rank	Sıra
+xlsx.analysis.out.percent	Yüzde
+xlsx.analysis.out.bin	Aralık
+xlsx.analysis.out.frequency	Sıklık
+xlsx.analysis.out.more	Daha Fazla
+xlsx.analysis.out.cumulative	Birikimli %
+xlsx.analysis.out.summary-output	ÖZET ÇIKTI
+xlsx.analysis.out.regression-statistics	Regresyon İstatistikleri
+xlsx.analysis.out.multiple-r	Çoklu R
+xlsx.analysis.out.r-square	R Kare
+xlsx.analysis.out.adjusted-r-square	Düzeltilmiş R Kare
+xlsx.analysis.out.observations	Gözlemler
+xlsx.analysis.out.anova	ANOVA
+xlsx.analysis.out.df	sd
+xlsx.analysis.out.ss	KT
+xlsx.analysis.out.ms	OK
+xlsx.analysis.out.f	F
+xlsx.analysis.out.significance-f	Anlamlılık F
+xlsx.analysis.out.regression	Regresyon
+xlsx.analysis.out.residual	Artık
+xlsx.analysis.out.total	Toplam
+xlsx.analysis.out.coefficients	Katsayılar
+xlsx.analysis.out.t-stat	t İstatistiği
+xlsx.analysis.out.p-value	P-değeri
+xlsx.analysis.out.lower	Alt %95
+xlsx.analysis.out.upper	Üst %95
+xlsx.analysis.out.intercept	Kesişim
+xlsx.analysis.out.residual-output	ARTIK ÇIKTI
+xlsx.analysis.out.observation	Gözlem
+xlsx.analysis.out.predicted-y	Tahmin Edilen Y
+xlsx.analysis.out.residuals	Artıklar
+xlsx.analysis.out.standard-residuals	Standart Artıklar
+xlsx.analysis.out.t-paired	t-Testi: Eşleştirilmiş İki Örnek Ortalama
+xlsx.analysis.out.t-equal	t-Testi: Eşit Varyanslı İki Örnek
+xlsx.analysis.out.t-unequal	t-Testi: Eşit Olmayan Varyanslı İki Örnek
+xlsx.analysis.out.z-test	z-Testi: İki Örnek Ortalama
+xlsx.analysis.out.f-test	F-Testi İki Örnek Varyans
+xlsx.analysis.out.variable-1	Değişken 1
+xlsx.analysis.out.variable-2	Değişken 2
+xlsx.analysis.out.variance	Varyans
+xlsx.analysis.out.pearson	Pearson Korelasyonu
+xlsx.analysis.out.pooled-variance	Havuzlanmış Varyans
+xlsx.analysis.out.hypothesized-diff	Varsayılan Ortalama Farkı
+xlsx.analysis.out.p-t-one	P(T<=t) tek kuyruk
+xlsx.analysis.out.t-crit-one	t Kritik tek kuyruk
+xlsx.analysis.out.p-t-two	P(T<=t) çift kuyruk
+xlsx.analysis.out.t-crit-two	t Kritik çift kuyruk
+xlsx.analysis.out.known-variance	Bilinen Varyans
+xlsx.analysis.out.z	z
+xlsx.analysis.out.p-z-one	P(Z<=z) tek kuyruk
+xlsx.analysis.out.z-crit-one	z Kritik tek kuyruk
+xlsx.analysis.out.p-z-two	P(Z<=z) çift kuyruk
+xlsx.analysis.out.z-crit-two	z Kritik çift kuyruk
+xlsx.analysis.out.p-f-one	P(F<=f) tek kuyruk
+xlsx.analysis.out.f-crit-one	F Kritik tek kuyruk
+xlsx.analysis.out.anova-single	Anova: Tek Faktör
+xlsx.analysis.out.anova-two-without	Anova: İki Faktör Tekrarsız
+xlsx.analysis.out.anova-two-with	Anova: İki Faktör Tekrarlı
+xlsx.analysis.out.summary	ÖZET
+xlsx.analysis.out.groups	Gruplar
+xlsx.analysis.out.sample-count	Sayı
+xlsx.analysis.out.average	Ortalama
+xlsx.analysis.out.source	Değişim Kaynağı
+xlsx.analysis.out.between	Gruplar Arası
+xlsx.analysis.out.within	Gruplar İçi
+xlsx.analysis.out.f-crit	F kritik
+xlsx.analysis.out.rows	Satırlar
+xlsx.analysis.out.columns	Sütunlar
+xlsx.analysis.out.error	Hata
+xlsx.analysis.out.sample	Örnek
+xlsx.analysis.out.interaction	Etkileşim
+xlsx.analysis.out.within-error	İçinde
+xlsx.data-analysis	Veri Analizi…
+xlsx.analysis.title	Veri Analizi
+xlsx.analysis.tool.anova-single	Anova: Tek Faktör
+xlsx.analysis.tool.anova-two-with	Anova: İki Faktör Tekrarlı
+xlsx.analysis.tool.anova-two-without	Anova: İki Faktör Tekrarsız
+xlsx.analysis.tool.correlation	Korelasyon
+xlsx.analysis.tool.covariance	Kovaryans
+xlsx.analysis.tool.descriptive	Betimsel İstatistik
+xlsx.analysis.tool.exponential-smoothing	Üstel Düzeltme
+xlsx.analysis.tool.f-test	F-Testi İki Örnek Varyans
+xlsx.analysis.tool.fourier	Fourier Analizi
+xlsx.analysis.tool.histogram	Histogram
+xlsx.analysis.tool.moving-average	Hareketli Ortalama
+xlsx.analysis.tool.random	Rastgele Sayı Üretimi
+xlsx.analysis.tool.rank	Sıra ve Yüzdelik
+xlsx.analysis.tool.regression	Regresyon
+xlsx.analysis.tool.sampling	Örnekleme
+xlsx.analysis.tool.t-paired	t-Testi: Eşleştirilmiş İki Örnek Ortalama
+xlsx.analysis.tool.t-equal	t-Testi: Eşit Varyanslı İki Örnek
+xlsx.analysis.tool.t-unequal	t-Testi: Eşit Olmayan Varyanslı İki Örnek
+xlsx.analysis.tool.z-test	z-Testi: İki Örnek Ortalama
+xlsx.analysis.dist.uniform	Düzgün
+xlsx.analysis.dist.normal	Normal
+xlsx.analysis.dist.bernoulli	Bernoulli
+xlsx.analysis.dist.binomial	Binom
+xlsx.analysis.dist.poisson	Poisson
+xlsx.analysis.dist.patterned	Desenli
+xlsx.analysis.dist.discrete	Ayrık
+xlsx.analysis.field.tool	Analiz aracı
+xlsx.analysis.field.input	Giriş aralığı
+xlsx.analysis.field.input-y	Y giriş aralığı
+xlsx.analysis.field.input-x	X giriş aralığı
+xlsx.analysis.field.variable-1	Değişken 1 aralığı
+xlsx.analysis.field.variable-2	Değişken 2 aralığı
+xlsx.analysis.field.bins	Aralık kutusu aralığı (isteğe bağlı)
+xlsx.analysis.field.discrete-range	Değer ve olasılık aralığı
+xlsx.analysis.field.grouped-by	Gruplama ölçütü
+xlsx.analysis.field.labels	İlk satırda (ve sütunda) etiketler
+xlsx.analysis.field.alpha	Alfa
+xlsx.analysis.field.rows-per-sample	Örnek başına satır
+xlsx.analysis.field.confidence-level	Güven düzeyi
+xlsx.analysis.field.kth-largest	k. en büyük (boş: yok)
+xlsx.analysis.field.kth-smallest	k. en küçük (boş: yok)
+xlsx.analysis.field.hypothesized-diff	Varsayılan ortalama farkı
+xlsx.analysis.field.variance-1	Değişken 1 varyansı (bilinen)
+xlsx.analysis.field.variance-2	Değişken 2 varyansı (bilinen)
+xlsx.analysis.field.interval	Aralık
+xlsx.analysis.field.damping	Sönümleme faktörü
+xlsx.analysis.field.period	Periyot (boş: rastgele)
+xlsx.analysis.field.random-count	Rastgele örnek sayısı
+xlsx.analysis.field.variables	Değişken sayısı
+xlsx.analysis.field.count	Rastgele sayı sayısı
+xlsx.analysis.field.seed	Rastgele tohum (boş: herhangi)
+xlsx.analysis.field.distribution	Dağılım
+xlsx.analysis.field.between	Arasında
+xlsx.analysis.field.and	ve
+xlsx.analysis.field.mean	Ortalama
+xlsx.analysis.field.standard-deviation	Standart sapma
+xlsx.analysis.field.p-value	p değeri
+xlsx.analysis.field.trials	Deneme sayısı
+xlsx.analysis.field.lambda	Lambda
+xlsx.analysis.field.from	Başlangıç
+xlsx.analysis.field.to	Bitiş
+xlsx.analysis.field.step	Adım
+xlsx.analysis.field.repeat-each	Her sayıyı yinele
+xlsx.analysis.field.repeat-sequence	Diziyi yinele
+xlsx.analysis.field.output	Çıkış aralığı (sol üst hücre)
+xlsx.analysis.flag.pareto	Pareto (sıralanmış histogram)
+xlsx.analysis.flag.cumulative	Birikimli yüzde
+xlsx.analysis.flag.constant-zero	Sabit sıfır
+xlsx.analysis.flag.residuals	Artıklar
+xlsx.analysis.flag.standard-residuals	Standartlaştırılmış artıklar
+xlsx.analysis.flag.standard-errors	Standart hatalar
+xlsx.analysis.flag.inverse	Ters dönüşüm
+xlsx.analysis.flag.chart-output	Grafik çıktısı
+xlsx.analysis.message.bad-range	A1:C10 gibi bir hücre aralığı girin (“{text}” değil).
+xlsx.analysis.message.no-sheet	“{name}” adında bir sayfa yok.
+xlsx.analysis.message.no-data	Analiz edilecek veri yok.
+xlsx.analysis.message.bad-number	“{name}” için bir sayı girin.
+xlsx.analysis.message.regression	Regresyon hesaplanamıyor (satır sayısı az veya X değişkenleri birbirine bağlı).
+xlsx.analysis.message.paired-size	Eşleştirilmiş bir testin iki aralığında aynı sayıda değer olmalıdır.
+xlsx.analysis.message.anova-blank	Giriş aralığında boş veya sayısal olmayan bir hücre var.
+xlsx.analysis.message.anova-size	Giriş aralığında en az iki satır ve iki sütun veri olmalıdır.
+xlsx.analysis.message.rows-per-sample	Örnek başına satır sayısı veri satırlarını tam bölmelidir.
+xlsx.analysis.message.interval	Aralık için 1 veya daha büyük bir tam sayı girin.
+xlsx.analysis.message.damping	Sönümleme faktörü 0 ile 1 arasında olmalıdır.
+xlsx.analysis.message.sampling	Periyot veya rastgele örnek sayısından yalnızca birini girin.
+xlsx.analysis.message.random-size	1 ile 256 arasında değişken ve 1 ile 100.000 arasında sayı girin.
+xlsx.analysis.message.random-parameters	Dağılımın parametreleri geçerli değil.
+xlsx.analysis.message.discrete	Ayrık dağılım için ilk sütunda değerler, ikinci sütunda olasılıklar olmalıdır.
+xlsx.analysis.message.fourier-blank	Fourier girişi yalnızca sayılardan oluşmalıdır.
+xlsx.analysis.message.fourier-size	Değer sayısı 2'nin kuvveti olmalı ve en fazla 4096 olmalıdır.
+xlsx.analysis.message.done	Analiz {range} alanına yazıldı.
+xlsx.autocorrect	Otomatik Düzeltme Seçenekleri…
+xlsx.autocorrect.title	Otomatik Düzeltme
+xlsx.autocorrect.two-initials	İki BAŞ harfle başlayan sözcüklerin düzeltilmesi
+xlsx.autocorrect.sentences	Cümlelerin ilk harfini büyük yap
+xlsx.autocorrect.days	Gün adlarını büyük harfle yaz
+xlsx.autocorrect.caps-lock	CAPS LOCK tuşunun yanlışlıkla kullanımını düzelt
+xlsx.autocorrect.replace	Yazarken metni değiştir
+xlsx.autocorrect.as-you-type	Yazarken Otomatik Düzeltmeyi kullan
+xlsx.autocorrect.spell-as-you-type	Yazarken yanlış yazılmış sözcükleri işaretle
+xlsx.autocorrect.replace-box	Değiştir
+xlsx.autocorrect.with-box	Şununla
+xlsx.solver	Çözücü…
+xlsx.solver.title	Çözücü Parametreleri
+xlsx.solver.objective	Hedef Hücreyi Ayarla
+xlsx.solver.goal-max	Maksimum
+xlsx.solver.goal-min	Minimum
+xlsx.solver.goal-value	Değeri
+xlsx.solver.variables	Değiştirilecek Değişken Hücreler
+xlsx.solver.constraints	Kısıtlamalara Tabi
+xlsx.solver.cell-reference	Hücre Başvurusu
+xlsx.solver.constraint-value	Kısıtlama (sayı veya hücre)
+xlsx.solver.add	Ekle
+xlsx.solver.change	Değiştir
+xlsx.solver.delete	Sil
+xlsx.solver.non-negative	Kısıtlanmamış Değişkenleri Negatif Olmayan Yap
+xlsx.solver.method	Bir Çözme Yöntemi Seçin
+xlsx.solver.precision	Kısıtlama Hassasiyeti
+xlsx.solver.convergence	Yakınsama
+xlsx.solver.integer-tolerance	Tam Sayı Optimalliği
+xlsx.solver.max-iterations	En Fazla Yineleme (boş: yok)
+xlsx.solver.max-time	En Fazla Süre (boş: yok)
+xlsx.solver.max-time-unit	sn
+xlsx.solver.solve	Çöz
+xlsx.solver.keep	Çözücü Çözümünü Koru
+xlsx.solver.restore	Özgün Değerleri Geri Yükle
+xlsx.solver.answer-report	Yanıt Raporu
+xlsx.solver.sensitivity-report	Duyarlılık Raporu
+xlsx.solver.limits-report	Sınırlar Raporu
+xlsx.solver.bad-objective	Hedef Hücreyi Ayarla tek bir hücre olmalıdır.
+xlsx.solver.bad-variables	$B$1:$B$3 gibi değişken hücrelerini girin.
+xlsx.solver.bad-constraint	Bir kısıtlama için hücre başvurusu ve <=, = ve >= için bir sayı veya hücre gerekir.
+xlsx.solver.bad-number	Seçeneklere bir sayı girin.
+xlsx.solver.rel.le	<=
+xlsx.solver.rel.eq	=
+xlsx.solver.rel.ge	>=
+xlsx.solver.rel.int	tam
+xlsx.solver.rel.bin	ikili
+xlsx.solver.rel.dif	fark
+xlsx.solver.method.grg	GRG Doğrusal Olmayan
+xlsx.solver.method.simplex	Simpleks LP
+xlsx.solver.method.evolutionary	Evrimsel
+xlsx.solver.status.optimal	Çözücü bir çözüm buldu. Tüm kısıtlamalar ve optimallik koşulları sağlandı.
+xlsx.solver.status.converged	Çözücü geçerli çözüme yakınsadı. Tüm kısıtlamalar sağlandı.
+xlsx.solver.status.infeasible	Çözücü uygun bir çözüm bulamadı.
+xlsx.solver.status.unbounded	Hedef Hücreyi Ayarla değerleri yakınsamıyor.
+xlsx.solver.status.iteration-limit	En fazla yineleme sayısına ulaşıldı. Tüm kısıtlamalar sağlandı, ancak çözüm en iyi olmayabilir.
+xlsx.solver.status.stopped	Çözücü süre sınırında durdu. Tüm kısıtlamalar sağlandı.
+xlsx.solver.status.not-linear	Bu LP çözücüsünün gerektirdiği doğrusallık koşulları sağlanmıyor.
+xlsx.solver.status.missing-bounds	Evrimsel yöntem, tüm değişken hücreler için üst ve alt sınır gerektirir.
+xlsx.solver.status.bad-model	Model hesaplanamadı: kullanılan bir hücre sayı değil.
+xlsx.solver.report.title	Yanıt Raporu
+xlsx.solver.report.worksheet	Çalışma Sayfası: {sheet}
+xlsx.solver.report.goal-value	{value} Değeri
+xlsx.solver.report.objective-cell	Hedef Hücre ({goal})
+xlsx.solver.report.variable-cells	Değişken Hücreler
+xlsx.solver.report.constraints	Kısıtlamalar
+xlsx.solver.report.cell	Hücre
+xlsx.solver.report.name	Ad
+xlsx.solver.report.original	Özgün Değer
+xlsx.solver.report.final	Son Değer
+xlsx.solver.report.integer	Tam Sayı
+xlsx.solver.report.cell-value	Hücre Değeri
+xlsx.solver.report.formula	Formül
+xlsx.solver.report.status	Durum
+xlsx.solver.report.slack	Boşluk
+xlsx.solver.report.binding	Bağlı
+xlsx.solver.report.not-binding	Bağlı Değil
+xlsx.solver.report.continuous	Sürekli
+xlsx.solver.report.reduced-cost	İndirgenmiş Maliyet
+xlsx.solver.report.objective-coefficient	Hedef Katsayısı
+xlsx.solver.report.allowable-increase	İzin Verilen Artış
+xlsx.solver.report.allowable-decrease	İzin Verilen Azalış
+xlsx.solver.report.shadow-price	Gölge Fiyat
+xlsx.solver.report.constraint-rhs	Kısıtlama Sağ Taraf
+xlsx.solver.report.value	Değer
+xlsx.solver.report.lower-limit	Alt Sınır
+xlsx.solver.report.upper-limit	Üst Sınır
+xlsx.solver.report.objective-result	Hedef Sonucu
+xlsx.forecast-sheet	Tahmin Sayfası…
+xlsx.forecast.title	Tahmin Sayfası
+xlsx.forecast.field.timeline	Zaman Çizelgesi Aralığı
+xlsx.forecast.field.values	Değerler Aralığı
+xlsx.forecast.field.end	Tahmin Sonu
+xlsx.forecast.field.confidence	Güven Aralığı
+xlsx.forecast.field.chart	Grafik Türü
+xlsx.forecast.chart-line	Çizgi
+xlsx.forecast.chart-column	Sütun
+xlsx.forecast.field.statistics	Tahmin istatistiklerini dahil et
+xlsx.forecast.create	Oluştur
+xlsx.forecast.sheet-name	Tahmin
+xlsx.forecast.timeline	Zaman Çizelgesi
+xlsx.forecast.values	Değerler
+xlsx.forecast.forecast	Tahmin
+xlsx.forecast.lower	Alt Güven Sınırı
+xlsx.forecast.upper	Üst Güven Sınırı
+xlsx.forecast.statistics	Tahmin İstatistikleri
+xlsx.forecast.slope	Eğim
+xlsx.forecast.intercept	Kesişim
+xlsx.forecast.r-squared	R Kare
+xlsx.forecast.standard-error	Standart Hata
+xlsx.forecast.confidence-level	Güven Düzeyi
+xlsx.forecast.message.sizes	Zaman çizelgesi ve değerlerin hücre sayısı farklı.
+xlsx.forecast.message.not-numbers	Zaman çizelgesi ve değerler boş hücre veya metin içermeyen sayılar (tarihler) olmalıdır.
+xlsx.forecast.message.end	Tahmin Sonu için bir tarih veya sayı girin.
+xlsx.forecast.message.done	“{name}” sayfası oluşturuldu.
+xlsx.forecast.error.too-few	En az 3 veri noktası gerekir.
+xlsx.forecast.error.not-ascending	Zaman çizelgesi artan sırada olmalıdır.
+xlsx.forecast.error.irregular	Zaman çizelgesi adımları sabit değil (eşit adımlı sayılar veya her ay ya da yılın aynı gününe denk gelen tarihler gerekir).
+xlsx.forecast.error.end-too-early	Tahmin Sonu, son veri noktasından sonra olmalıdır.
+xlsx.forecast.error.confidence	Güven aralığı 0'dan büyük ve 100'den küçük olmalıdır.
+xlsx.forecast.error.too-long	Tahmin çok uzun (en fazla 5000 nokta).
+xlsx.forecast.field.start	Tahmin Başlangıcı
+xlsx.forecast.field.seasonality	Mevsimsellik
+xlsx.forecast.seasonality-auto	Otomatik algıla
+xlsx.forecast.seasonality-manual	Elle ayarla
+xlsx.forecast.field.data-completion	Eksik Noktaları Şununla Doldur
+xlsx.forecast.completion-interpolate	Enterpolasyon
+xlsx.forecast.completion-zero	Sıfırlar
+xlsx.forecast.field.aggregation	Yinelenenleri Şununla Topla
+xlsx.forecast.agg-average	Ortalama
+xlsx.forecast.agg-count	Sayı
+xlsx.forecast.agg-counta	SAY.DOLU
+xlsx.forecast.agg-max	En Büyük
+xlsx.forecast.agg-median	Ortanca
+xlsx.forecast.agg-min	En Küçük
+xlsx.forecast.agg-sum	Toplam
+xlsx.forecast.message.start	Tahmin Başlangıcı için bir tarih veya sayı girin.
+xlsx.forecast.error.seasonality	Mevsimsellik için 0 veya daha büyük bir tam sayı girin.
+xlsx.forecast.error.start-after-end	Tahmin Başlangıcı, Tahmin Sonundan önce olmalıdır.
+xlsx.forecast.error.start-too-late	Tahmin Başlangıcı, son veri noktasında veya ondan önce olmalıdır.
+xlsx.forecast.error.start-too-early	Tahmin Başlangıcı, ilk veri noktasında veya ondan sonra olmalıdır.
+xlsx.error-options	Hata Denetimi Seçenekleri…
+xlsx.error-options.title	Hata Denetimi
+xlsx.error-options.background	Arka planda hata denetimini etkinleştir
+xlsx.error-options.number-as-text	Metin olarak biçimlendirilmiş veya kesme işaretiyle başlayan sayılar
+xlsx.error-options.eval-error	Hata veren formülleri içeren hücreler
+xlsx.error-options.inconsistent-formula	Bölgedeki diğer formüllerle tutarsız formüller
+xlsx.error-options.two-digit-year	2 basamaklı yıl gösteren hücreler
+xlsx.error-options.unlocked-formula	Kilidi açık, formül içeren hücreler
+xlsx.error-options.empty-cell-reference	Boş hücrelere başvuran formüller
+xlsx.error-options.formula-range	Bölgedeki hücreleri atlayan formüller
+xlsx.error-options.calculated-column	Tablolarda tutarsız hesaplanan sütun formülü
+xlsx.error-options.list-data-validation	Tablo veya listelerde geçersiz veri içeren hücreler
+xlsx.error-options.reset-ignored	Yoksayılan Hataları Sıfırla
+xlsx.error.number-as-text	Bu hücredeki sayı metin olarak biçimlendirilmiş veya kesme işaretiyle başlıyor.
+xlsx.error.eval-error	Bu hücredeki formül bir hataya neden oluyor.
+xlsx.error.inconsistent-formula	Bu formül çevresindeki formüllerle tutarsız.
+xlsx.error.two-digit-year	Bu hücre 2 basamaklı bir yıl içeriyor.
+xlsx.error.unlocked-formula	Bu hücre bir formül içeriyor ve kilidi açık.
+xlsx.error.empty-cell-reference	Bu formül boş bir hücreye başvuruyor.
+xlsx.error.formula-range	Bu formül bitişik hücreleri atlıyor.
+xlsx.error.calculated-column	Bu formül bu sütundaki diğer formüllerle tutarsız.
+xlsx.error.list-data-validation	Bu hücredeki değer veri doğrulama kısıtlamalarına uymuyor.
+xlsx.error-restore-column	Hesaplanan Sütun Formülüne Geri Yükle
+xlsx.external.file-not-found	“{name}” çalışma kitabı bu çalışma kitabının yanında bulunamadı.
+xlsx.export-without-macros	Makrosuz Dışa Aktar…
+xlsx.ink	Çiz…
+xlsx.ink.title	Çiz
+xlsx.ink.pen	Kalem
+xlsx.ink.pencil	Kurşun Kalem
+xlsx.ink.highlighter	Vurgulayıcı
+xlsx.ink.eraser	Silgi
+xlsx.ink.lasso	Kement Seçimi
+xlsx.ink.select	Seç
+xlsx.ink.off	Kapalı
+xlsx.ink.color	Renk
+xlsx.ink.effects	Efektler
+xlsx.ink.effect.rainbow	Gökkuşağı
+xlsx.ink.effect.galaxy	Galaksi
+xlsx.ink.effect.lava	Lav
+xlsx.ink.effect.ocean	Okyanus
+xlsx.ink.effect.rose-gold	Gül Altını
+xlsx.ink.effect.gold	Altın
+xlsx.ink.effect.silver	Gümüş
+xlsx.ink.effect.bronze	Bronz
+xlsx.ink.width	Kalınlık
+xlsx.ink.width-pt	{pt} pt
+xlsx.ink.mouse	Fareyle çiz (kapalıysa yalnızca kalem veya dokunma)
+xlsx.ink.to-shape	Kalemi Şekle Çevir
+xlsx.ink.name	Kalem {n}
+xlsx.ink.message.no-ink	Önce bir kalem çizgisi seçin.
+xlsx.ink.message.not-recognized	Çizgi bir doğru, dikdörtgen, elips veya üçgene benzemiyor.
+xlsx.ink.message.converted	Kalem çizimi bir şekle dönüştürüldü.
+xlsx.insert-slicer	Dilimleyici…
+xlsx.slicer-insert.title	Dilimleyici Ekle
+xlsx.slicer-insert.select-table	Önce bir tablo veya PivotTable içinde bir hücre seçin.
+xlsx.slicer-insert.choose	En az bir alan işaretleyin.
+xlsx.slicer-insert.choose-fields	Dilimleyici oluşturulacak alanlar
+xlsx.slicer-insert.cache-prefix	Dilim_
+xlsx.slicer-settings	Dilimleyici Ayarları…
+xlsx.slicer-settings.title	Dilimleyici Ayarları
+xlsx.slicer-settings.select	Önce bir dilimleyici seçin.
+xlsx.slicer-settings.caption	Üstbilgi başlığı
+xlsx.slicer-settings.show-caption	Üstbilgiyi göster
+xlsx.slicer-settings.columns	Sütun sayısı
+xlsx.slicer-settings.height	Düğme yüksekliği
+xlsx.slicer-settings.connections	Rapor bağlantıları: dilimleyicinin süzdüğü PivotTable'lar
+xlsx.slicer-settings.bad-number	Sütunlar: 1 ile 20 arasında bir tam sayı; yükseklik: 5 ile 200 pt arasında.
+xlsx.slicer-settings.connect-one	En az bir PivotTable bağlayın.
+xlsx.links-banner.text	Güvenlik uyarısı: Bu çalışma kitabı {count} başka çalışma kitabına bağlı. Değerler en son kaydedilenlerdir.
+xlsx.links-banner.update	Değerleri Güncelle
+xlsx.links-banner.edit	Bağlantıları Düzenle...
+xlsx.links-banner.close	Kapat
+xlsx.links-banner.updated	{count} bağlantının değerleri güncellendi.
+xlsx.links-banner.partly	{count} bağlantı güncellendi. Bulunamayan dosyalar: {missing}
+xlsx.query-from-table	Tablo/Aralıktan…
+xlsx.query-from-sqlite	SQLite Dosyasından
+query.sqlite-tables	Bir SQLite Tablosu seçin
+query.sqlite-no-tables	SQLite dosyasında içe aktarılacak tablo yok
+xlsx.query-from-avro	Avro Dosyasından
+xlsx.query-from-arrow-ipc	Arrow IPC Dosyasından
+xlsx.query-from-json-lines	JSON Lines Dosyasından
+xlsx.query-from-parquet	Parquet Dosyasından
+xlsx.query-blank	Boş Sorgu…
+xlsx.queries	Sorgular ve Bağlantılar
+query.no-data	Verisi olan bir hücre seçin.
+query.default-name	Sorgu
+query.step-failed	{step} adımında hata: {error}
+query.fill-in	"{field}" alanını doldurun.
+query.loaded	Sorgu sonucu yüklendi.
+query.none	Bu çalışma kitabında sorgu yok.
+query.summary	Kaynak: {source}   Adımlar: {steps}
+query.edit	Düzenle
+query.refresh	Yenile
+query.delete	Sil
+query.deleted	{name} sorgusu silindi. Yüklendiği sayfa kaldı.
+query.refresh-failed	{name} yenilenemiyor: {error}
+query.refreshed	{name} yenilendi ({rows} satır).
+query.queries-title	Sorgular ve Bağlantılar
+query.editor-title	Sorgu Düzenleyici
+query.close-and-load	Kapat ve Yükle
+query.cancel	İptal
+query.advanced-editor	Gelişmiş Düzenleyici
+query.manage-parameters	Parametreleri Yönet
+query.parameters-note	Bir filtrenin veya değiştirmenin metninde parametre değerini kullanmak için parametrenin adını süslü parantez içinde yazın.
+query.code-apply	Uygula
+query.code-note	Kodu düzenleyip Uygula'ya basarak adımları değiştirin. İşlevler, adım ekranlarının yazdığı işlevlerdir.
+query.code-error.syntax	Kod okunamıyor: {detail}
+query.code-error.source	Kaynak okunamıyor: {detail}
+query.code-error.function	Bu işlev kullanılamaz: {detail}
+query.code-error.arguments	{detail} bağımsız değişkenleri okunamıyor (ilki önceki adımın adı olmalıdır).
+query.code-error.result	"in" sözcüğünden sonra son adımın adını yazın: {detail}
+query.code-error.merge	Birleştirme iki adımla yazılır: Table.NestedJoin ve ardından iç içe sütunu için Table.ExpandTableColumn (birleştirilen sorgunun adıyla ve yeni Query.Column adlarıyla): {detail}
+query.code-error.at-line	{line}. satır: {message}
+query.code-applied	Kod adımlara uygulandı.
+query.code-source-failed	Kaynak veriler yüklenemiyor: {error}
+query.set-parameter	Ayarla
+query.applied-steps	Uygulanan Adımlar
+query.source	Kaynak
+query.source-blank	Boş Sorgu
+query.ok	Tamam
+query.hint	Yukarıdan bir işlem seçin. Sütunları kullanmak için önce başlıklarına göre seçin.
+query.status	{columns} sütun, {rows} satır
+query.tab.home	Giriş
+query.tab.transform	Dönüştür
+query.tab.add	Sütun Ekle
+query.tab.combine	Birleştir
+query.op.promote	İlk Satırı Üstbilgi Olarak Kullan
+query.op.demote	Üstbilgileri İlk Satır Olarak Kullan
+query.op.change-type	Türü Değiştir
+query.op.change-type-locale	Yerel Ayarı Kullanarak Türü Değiştir
+query.op.select-columns	Sütunları Seç
+query.op.remove-columns	Sütunları Kaldır
+query.op.rename	Sütunu Yeniden Adlandır
+query.op.reorder	Sütunları Yeniden Sırala
+query.op.filter	Satırları Filtrele
+query.op.keep-top	İlk Satırları Tut
+query.op.keep-bottom	Son Satırları Tut
+query.op.remove-top	İlk Satırları Kaldır
+query.op.remove-bottom	Son Satırları Kaldır
+query.op.remove-duplicates	Yinelenenleri Kaldır
+query.op.remove-blank-rows	Boş Satırları Kaldır
+query.op.remove-errors	Hataları Kaldır
+query.op.replace-errors	Hataları Değiştir
+query.op.sort	Sırala
+query.op.split	Sütunu Böl
+query.op.merge-columns	Sütunları Birleştir
+query.op.replace	Değerleri Değiştir
+query.op.replace-null	Boş Değerleri Değiştir
+query.op.fill-down	Aşağı Doldur
+query.op.fill-up	Yukarı Doldur
+query.op.transpose	Satır ve Sütunları Yer Değiştir
+query.op.reverse	Satırların Sırasını Ters Çevir
+query.op.trim	Boşlukları Kırp
+query.op.upper	BÜYÜK HARF
+query.op.lower	küçük harf
+query.op.pivot	Sütunu Çevir
+query.op.unpivot	Sütunların Çevrimini Kaldır
+query.op.unpivot-other	Diğer Sütunların Çevrimini Kaldır
+query.op.group-by	Şuna Göre Grupla
+query.op.merge	Sorguları Birleştir
+query.op.append	Sorguları Ekle
+query.op.add-column	Özel Sütun
+query.op.add-conditional	Koşullu Sütun
+query.op.add-index	Dizin Sütunu
+query.op.filter-date	Tarih Filtresi
+query.op.transform	Dönüştür
+query.op.alternate-rows	Dönüşümlü Satırları Kaldır
+query.op.keep-range	Satır Aralığını Tut
+query.op.duplicate-column	Sütunu Çoğalt
+query.op.filter-code	Satırları Filtrele (kodda)
+query.op.split-code	Sütunu Böl (kodda)
+query.op.missing-field	Eksik sütunları işleyen adım
+query.op.group-local	Şuna Göre Grupla (bitişik satırlar)
+query.field.column	Sütun
+query.field.columns	Sütunlar (virgülle ayrılmış)
+query.field.type	Tür
+query.field.culture	Yerel ayar
+query.field.from	Eski adlar (virgülle ayrılmış)
+query.field.to	Yeni adlar (virgülle ayrılmış, aynı sırayla)
+query.field.comparison	Koşul
+query.field.value	Değer
+query.field.count	Satır sayısı
+query.field.with	Şununla değiştir
+query.field.order	Sıra
+query.field.column2	İkinci sütun
+query.field.order2	İkinci sıra
+query.field.by	Şuna göre böl
+query.field.separator	Ayırıcı
+query.field.new-name	Yeni sütun adı
+query.field.find	Aranacak değer
+query.field.whole	Tüm hücre içeriğiyle eşleştir
+query.field.attribute	Yeni sütun adlarının sütunu
+query.field.values	Değerler sütunu
+query.field.aggregate	Toplama
+query.field.attribute-name	Öznitelik sütunu adı
+query.field.value-name	Değer sütunu adı
+query.field.name1	Toplama 1'in adı
+query.field.aggregate1	Toplama 1
+query.field.column1	Toplama 1'in sütunu
+query.field.name2	Toplama 2'nin adı (isteğe bağlı)
+query.field.aggregate2	Toplama 2
+query.field.right	Birleştirilecek sorgu veya tablo
+query.field.left-keys	Bu tablonun anahtar sütunları
+query.field.right-keys	Diğer tablonun anahtar sütunları
+query.field.join	Birleştirme türü
+query.field.expand	Genişletilecek sütunlar
+query.field.other	Eklenecek sorgu veya tablo
+query.field.formula	Formül (örn. [Miktar] * [Fiyat])
+query.field.output	O zaman
+query.field.comparison2	İkinci koşul
+query.field.value2	İkinci değer
+query.field.output2	İkinci o zaman
+query.field.otherwise	Aksi halde
+query.field.start	Başlangıç
+query.field.step	Adım
+query.field.logic	İki koşul nasıl birleşir
+query.field.when	Dönem
+query.field.unit	Birim
+query.field.function	İşlev
+query.field.offset	Başta tutulacak satır sayısı
+query.field.skip	Kaldırılacak satır sayısı (yinelenen)
+query.field.take	Tutulacak satır sayısı (yinelenen)
+query.field.first-row	İlk satır (1 en üstteki)
+query.field.parameter-name	Parametre adı
+query.field.parameter-value	Geçerli değer
+query.parquet-pick-files	Bu sorgu için tüm Parquet dosyalarını seç
+query.parquet-file-count	{count} Parquet dosyası seçildi
+query.parquet-columns	Parquet Sütunlarını Seç
+query.parquet-unsupported	Desteklenmiyor
+query.parquet-select-column	En az bir desteklenen sütun seçin.
+query.type.any	Herhangi
+query.type.text	Metin
+query.type.whole	Tam sayı
+query.type.decimal	Ondalık sayı
+query.type.date	Tarih
+query.type.datetime	Tarih/Saat
+query.type.time	Saat
+query.type.logical	Doğru/Yanlış
+query.type.currency	Sabit ondalık sayı (para birimi)
+query.type.percentage	Yüzde
+query.type.int32	Tam sayı (32 bit)
+query.type.datetimezone	Tarih/saat/saat dilimi
+query.type.duration	Süre
+query.culture.invariant	Varsayılan
+query.culture.en-us	İngilizce (Amerika Birleşik Devletleri)
+query.culture.ja-jp	Japonca (Japonya)
+query.culture.de-de	Almanca (Almanya)
+query.culture.fr-fr	Fransızca (Fransa)
+query.cmp.equals	eşittir
+query.cmp.not-equals	eşit değildir
+query.cmp.greater	büyüktür
+query.cmp.greater-or-equal	büyük veya eşittir
+query.cmp.less	küçüktür
+query.cmp.less-or-equal	küçük veya eşittir
+query.cmp.contains	içerir
+query.cmp.does-not-contain	içermez
+query.cmp.begins-with	şununla başlar
+query.cmp.ends-with	şununla biter
+query.cmp.is-null	boştur
+query.cmp.is-not-null	boş değildir
+query.cmp.does-not-begin-with	şununla başlamaz
+query.cmp.does-not-end-with	şununla bitmez
+query.logic.and	ve
+query.logic.or	veya
+query.when.previous	önceki
+query.when.current	geçerli (bu)
+query.when.next	sonraki
+query.when.year-to-date	yıl başından bugüne
+query.unit.day	gün
+query.unit.week	hafta
+query.unit.month	ay
+query.unit.quarter	çeyrek
+query.unit.year	yıl
+query.split.positions	Konumlar (0'dan başlayarak, virgülle ayrılmış)
+query.fn.trim	Boşlukları kırp
+query.fn.upper	Büyük harf
+query.fn.lower	Küçük harf
+query.fn.proper	Her sözcüğün baş harfini büyüt
+query.fn.clean	Denetim karakterlerini kaldır
+query.fn.length	Uzunluk
+query.fn.round	Yuvarla (değer: ondalık basamak)
+query.fn.round-up	Yukarı yuvarla
+query.fn.round-down	Aşağı yuvarla
+query.fn.abs	Mutlak değer
+query.fn.sqrt	Karekök
+query.fn.year	Yıl
+query.fn.month	Ay
+query.fn.day	Gün
+query.fn.prefix	Önek ekle (değer: metin)
+query.fn.suffix	Sonek ekle (değer: metin)
+query.agg.sum	Toplam
+query.agg.average	Ortalama
+query.agg.min	En küçük
+query.agg.max	En büyük
+query.agg.count	Satırları say
+query.agg.distinct	Farklı değerleri say
+query.agg.median	Ortanca
+query.agg.first	Toplama (ilk değer)
+query.join.left	Sol dış
+query.join.right	Sağ dış
+query.join.full	Tam dış
+query.join.inner	İç (yalnızca eşleşen satırlar)
+query.join.left-anti	Sol anti (yalnızca birincide olan satırlar)
+query.join.right-anti	Sağ anti (yalnızca ikincide olan satırlar)
+query.order.ascending	Artan
+query.order.descending	Azalan
+query.split.delimiter	Ayırıcı
+query.split.length	Karakter sayısı
+cells.insert-title	Ekle
+cells.delete-title	Sil
+cells.insert-menu	Ekle…
+cells.delete-menu	Sil…
+xlsx.forecast.alpha	Alfa
+xlsx.forecast.beta	Beta
+xlsx.forecast.gamma	Gama
+xlsx.forecast.mase	MASE
+xlsx.forecast.smape	SMAPE
+xlsx.forecast.mae	MAE
+xlsx.forecast.rmse	RMSE
+import-text.fixed-on	Sabit genişlik: açık
+import-text.fixed-off	Sabit genişlik: kapalı
+import-text.breaks	Kesme konumları (başlangıçtan karakter, virgülle ayrılmış; otomatik için boş)
+import-text.to-this-sheet	Yükle: bu sayfa
+import-text.to-new-sheet	Yükle: yeni sayfa
+xlsx.export-xls	Excel 97-2003 Çalışma Kitabı (.xls, Tüm Çalışma Kitabı)
+xls.left-out	Kaydedildi. Eski biçim (.xls) bunları tutamadığı için şunlar dışarıda bırakıldı: {items}
+xls.item.drawings	{n} resim, grafik veya şekil
+xls.item.other	{n} not, koşullu biçim, doğrulama veya tablo
+xls.item.formulas	Değerleri olarak kaydedilen {n} formül
+xls.item.cells	Satır ve sütun sınırlarının dışındaki {n} hücre
+xls.separator	; 
+xlsx.timeline.all-periods	Tüm Dönemler
+xlsx.timeline.level.years	Yıllar
+xlsx.timeline.level.quarters	Çeyrekler
+xlsx.timeline.level.months	Aylar
+xlsx.timeline.level.days	Günler
+xlsx.timeline.year	{y}
+xlsx.timeline.quarter	Ç{n}
+xlsx.timeline.month	{n}
+xlsx.timeline.year-quarter	{y} Ç{n}
+xlsx.timeline.year-month	{y}/{n}
+xlsx.timeline.date	{y}/{m}/{d}
+xlsx.timeline.range	{a} - {b}
+xlsx.insert-timeline	Zaman Çizelgesi…
+xlsx.timeline-insert.title	Zaman Çizelgesi Ekle
+xlsx.timeline-insert.select-pivot	Önce bir PivotTable veya tablo içinde bir hücre seçin.
+xlsx.timeline-insert.choose	En az bir alan işaretleyin.
+xlsx.timeline-insert.choose-fields	Zaman çizelgesi oluşturulacak alanlar
+xlsx.timeline-insert.cache-prefix	Zaman çizelgesi_
+xlsx.pivot-insert-timeline	Zaman Çizelgesi Ekle…
+xlsx.get-data	Veri Al
+xlsx.insert-cell-checkbox	Onay kutusu
+xlsx.insert-control	Form Denetimi Ekle
+xlsx.insert-control.button	Düğme
+xlsx.insert-control.checkbox	Onay Kutusu Denetimi
+xlsx.insert-control.radio	Seçenek Düğmesi
+xlsx.insert-control.dropdown	Açılır Liste Kutusu
+xlsx.insert-control.list	Liste Kutusu
+xlsx.insert-control.spin	Döndürme Düğmesi
+xlsx.insert-control.scroll	Kaydırma Çubuğu
+xlsx.insert-control.groupbox	Grup Kutusu
+xlsx.insert-control.label	Etiket
+xlsx.control-properties	Denetimi Biçimlendir…
+xlsx.control-properties.title	Denetimi Biçimlendir
+xlsx.control-properties.select	Önce bir form denetimi seçin.
+xlsx.control-properties.text	Başlık metni
+xlsx.control-properties.link	Hücre bağlantısı
+xlsx.control-properties.range	Giriş aralığı
+xlsx.control-properties.min	En küçük değer
+xlsx.control-properties.max	En büyük değer
+xlsx.control-properties.step	Artımlı değişim
+xlsx.control-properties.page	Sayfa değişimi
+xlsx.control-properties.three-d	3 boyutlu gölgelendirme
+xlsx.control-properties.font	Yazı tipi ailesi
+xlsx.control-properties.font-size	Yazı tipi boyutu
+xlsx.control-properties.text-color	Metin rengi
+xlsx.design-mode	Tasarım Modu
+xlsx.design-mode.enabled	Tasarım Modu: Açık
+xlsx.design-mode.disabled	Tasarım Modu: Kapalı
+xlsx.view-code	Kodu Görüntüle
+xlsx.view-code.no-code	Bu sayfayla ilişkili bir VBA makro kodu yok.
+xlsx.view-code.control-info	Denetim: {name} ({kind})
+xlsx.new-table-style	Yeni Tablo Stili…
+xlsx.new-table-style.title	Yeni Tablo Stili
+xlsx.new-table-style.select-table	Önce bir tablo içinde bir hücre seçin.
+xlsx.new-table-style.name	Tablo stili adı
+xlsx.xml-source	XML Kaynağı…
+xlsx.xml-source.title	XML Kaynağı
+xlsx.xml-source.maps-in-workbook	Bu çalışma kitabındaki XML eşlemeleri
+xlsx.xml-source.no-maps	Bu çalışma kitabında XML eşlemesi yok.
+xlsx.xml-map-properties	XML Eşleme Özellikleri…
+xlsx.xml-map-properties.title	XML Eşleme Özellikleri
+xlsx.xml-map-properties.name	Ad
+xlsx.xml-map-properties.name-required	Lütfen bir ad girin.
+xlsx.xml-map-properties.root-element	Kök öğe
+xlsx.xml-map-properties.schema	Şema
+xlsx.xml-map-properties.validate	Dışa aktarırken verileri şemaya göre doğrula
+xlsx.xml-map-properties.overwrite	Mevcut verilerin üzerine yeni verileri yaz
+xlsx.3d-model	3B Model…
+xlsx.chart-ex.totals	Toplam olarak ayarla (şelale)
+xlsx.chart-ex.bins	Aralıklar (histogram)
+xlsx.chart-ex.bin-width	Aralık genişliği
+xlsx.chart-ex.bin-count	Aralık sayısı
+xlsx.chart-ex.underflow	Alt aralık (değerler bu değer veya daha küçük)
+xlsx.chart-ex.overflow	Üst aralık (değerler bundan büyük)
+xlsx.chart-ex.closed-right	Her aralığın sağ ucunu dahil et
+xlsx.chart-ex.apply	Aralıkları uygula
+xlsx.chart-ex.bins-hint	Otomatik aralıklar için genişlik ve sayıyı boş bırakın.
+xlsx.chart-ex.box-whisker	Kutu ve Bıyık Ayarları
+xlsx.chart-ex.box-mean-marker	Ortalama işaretçilerini göster
+xlsx.chart-ex.box-mean-line	Ortalama çizgilerini göster
+xlsx.chart-ex.box-outliers	Aykırı değer noktalarını göster
+xlsx.chart-ex.box-inclusive	Çeyreklerde ortancayı dahil et
+xlsx.chart-ex.treemap	Ağaç Haritası Ayarları
+xlsx.chart-ex.treemap-overlapping	Üst etiketlerin çakışması
+xlsx.chart-ex.funnel	Huni Ayarları
+xlsx.chart-ex.pareto	Pareto Ayarları
+xlsx.chart-ex.gap-width	Aralık Genişliği
+xlsx.chart-ex.apply-gap	Aralık Genişliğini Uygula
+xlsx.image.curl-missing	curl bulunamadı.
+xlsx.paste-picture	Resim
+xlsx.paste-linked-picture	Bağlantılı Resim
+xlsx.camera-tool	Kamera
+xlsx.pasted-linked-picture	Bağlantılı resim yapıştırıldı
+xlsx.pasted-picture	Resim yapıştırıldı
+xlsx.external.change-source	Kaynağı Değiştir…
+xlsx.external.source-changed	Bağlantı kaynağı “{name}” olarak değiştirildi.
+xlsx.external.add-link	Dış Çalışma Kitabına Bağlantı Ekle…
+xlsx.external.link-added	“{name}” bağlantısı eklendi.
+xlsx.fill-menu	Doldur
+xlsx.fill-up	Yukarı Doldur
+xlsx.fill-left	Sola Doldur
+xlsx.clear-menu	Temizle
+xlsx.clear-formats	Biçimleri Temizle
+xlsx.clear-contents	İçeriği Temizle
+xlsx.clear-hyperlinks	Köprüleri Temizle
+xlsx.comma-style	Virgül Stili
+xlsx.reapply-filter	Yeniden Uygula
+xlsx.sparkline-points	Noktaları Göster
+xlsx.sparkline-high-point	Yüksek Nokta
+xlsx.sparkline-low-point	Düşük Nokta
+xlsx.sparkline-negative-points	Negatif Noktalar
+xlsx.sparkline-first-point	İlk Nokta
+xlsx.sparkline-last-point	Son Nokta
+xlsx.sparkline-markers	İşaretçiler
+xlsx.previous-comment	Önceki Açıklama/Not
+xlsx.next-comment	Sonraki Açıklama/Not
+xlsx.show-all-notes	Tüm Notları Göster
+xlsx.page-orientation	Yön
+xlsx.orientation-portrait	Dikey
+xlsx.orientation-landscape	Yatay
+xlsx.paper-size	Kağıt Boyutu
+page.paper-letter	Letter (8,5 x 11 inç)
+xlsx.print-titles	Yazdırma Başlıkları…
+xlsx.print-titles-dialog	Sayfa Yapısı (Yazdırma Başlıkları)…
+xlsx.print-titles-set-rows	Seçili Satırları Başlık Satırları Olarak Ayarla
+xlsx.print-titles-clear	Yazdırma Başlıklarını Temizle
+xlsx.insert-function	İşlev Ekle
+xlsx.recent-functions	Son Kullanılanlar
+xlsx.financial-functions	Finansal
+xlsx.text-functions	Metin
+xlsx.lookup-functions	Arama ve Başvuru
+xlsx.math-functions	Matematik ve Trigonometri
+xlsx.other-functions	Diğer İşlevler
+xlsx.use-in-formula	Formülde Kullan
+xlsx.use-in-formula-paste	Adları Yapıştır…
+xlsx.create-from-selection	Seçimden Oluştur…
+xlsx.create-names-top-row	Üst satır
+xlsx.create-names-left-col	Sol sütun
+xlsx.create-names-both	Üst satır ve sol sütun
+xlsx.fn.sum	SUM (Toplam)
+xlsx.fn.average	AVERAGE (Ortalama)
+xlsx.fn.if	IF (Koşul)
+xlsx.fn.count	COUNT (Sayıları Say)
+xlsx.fn.max	MAX (En Büyük)
+xlsx.fn.min	MIN (En Küçük)
+xlsx.fn.vlookup	VLOOKUP (Düşey Arama)
+xlsx.fn.xlookup	XLOOKUP (Dizi Arama)
+xlsx.fn.pmt	PMT (Ödeme)
+xlsx.fn.fv	FV (Gelecek Değer)
+xlsx.fn.pv	PV (Bugünkü Değer)
+xlsx.fn.npv	NPV (Net Bugünkü Değer)
+xlsx.fn.irr	IRR (İç Verim Oranı)
+xlsx.fn.rate	RATE (Faiz Oranı)
+xlsx.fn.nper	NPER (Dönem Sayısı)
+xlsx.fn.concat	CONCAT (Birleştir)
+xlsx.fn.text	TEXT (Metni Biçimlendir)
+xlsx.fn.left	LEFT (Soldaki Karakterler)
+xlsx.fn.right	RIGHT (Sağdaki Karakterler)
+xlsx.fn.mid	MID (Ortadaki Karakterler)
+xlsx.fn.len	LEN (Karakter Sayısı)
+xlsx.fn.trim	TRIM (Boşlukları Kırp)
+xlsx.fn.substitute	SUBSTITUTE (Metni Değiştir)
+xlsx.fn.hlookup	HLOOKUP (Yatay Arama)
+xlsx.fn.index	INDEX (Dizin Değeri)
+xlsx.fn.match	MATCH (Konum Eşleştir)
+xlsx.fn.xmatch	XMATCH (Dizi Eşleştirme)
+xlsx.fn.filter	FILTER (Diziyi Filtrele)
+xlsx.fn.unique	UNIQUE (Benzersiz Değerler)
+xlsx.fn.sort	SORT (Diziyi Sırala)
+xlsx.fn.sumif	SUMIF (Koşullu Toplam)
+xlsx.fn.sumifs	SUMIFS (Çoklu Koşul Toplamı)
+xlsx.fn.round	ROUND (Yuvarla)
+xlsx.fn.roundup	ROUNDUP (Yukarı Yuvarla)
+xlsx.fn.rounddown	ROUNDDOWN (Aşağı Yuvarla)
+xlsx.fn.abs	ABS (Mutlak Değer)
+xlsx.fn.product	PRODUCT (Çarpım)
+xlsx.fn.mod	MOD (Modül)
+xlsx.fn.today	TODAY (Geçerli Tarih)
+xlsx.fn.now	NOW (Geçerli Tarih ve Saat)
+xlsx.fn.date	DATE (Tarih)
+xlsx.fn.year	YEAR (Yıl)
+xlsx.fn.month	MONTH (Ay)
+xlsx.fn.day	DAY (Gün)
+xlsx.fn.weekday	WEEKDAY (Haftanın Günü)
+xlsx.fn.edate	EDATE (Ay Sonra)
+xlsx.fn.eomonth	EOMONTH (Ay Sonu)
+xlsx.fn.networkdays	NETWORKDAYS (İş Günleri)
+xlsx.fn.datedif	DATEDIF (Aralık)
+xlsx.fn.countif	COUNTIF (Koşullu Sayım)
+xlsx.fn.countifs	COUNTIFS (Çoklu Koşul Sayımı)
+xlsx.fn.averageif	AVERAGEIF (Koşullu Ortalama)
+xlsx.fn.median	MEDIAN (Ortanca)
+xlsx.fn.stdev-s	STDEV.S (Örnek Standart Sapma)
+xlsx.fn.isblank	ISBLANK (Boş mu)
+xlsx.fn.iserror	ISERROR (Hata mı)
+xlsx.theme-fonts	Tema Yazı Tipleri
+xlsx.theme-fonts.customize	Yazı Tiplerini Özelleştir…
+xlsx.theme-font.office	Office (Calibri / Yu Gothic)
+xlsx.theme-font.aptos	Aptos (Aptos / BIZ UDPGothic)
+xlsx.theme-font.arial	Arial
+xlsx.theme-font.century-gothic	Century Gothic
+xlsx.theme-font.meiryo	Meiryo
+xlsx.theme-font.yu-gothic	Yu Gothic
+xlsx.theme-fonts-applied	Tema yazı tipleri güncellendi
+xlsx.theme-effects	Tema Efektleri
+xlsx.theme-effects.office	Office
+xlsx.theme-effects.subtle	İnce
+xlsx.theme-effects.moderate	Orta
+xlsx.theme-effects.intense	Yoğun
+xlsx.theme-effect.office	Office
+xlsx.theme-effect.subtle	İnce
+xlsx.theme-effect.moderate	Orta
+xlsx.theme-effect.intense	Yoğun
+xlsx.theme-effect-applied	Tema efekti {name} olarak değiştirildi
+xlsx.pivot-change-data-source	Veri Kaynağını Değiştir…
+xlsx.pivot-source-range	Tablo/Aralık
+xlsx.pivot-source-changed	PivotTable veri kaynağı değiştirildi
+xlsx.pivot-drill-buttons	+/- Düğmeleri
+xlsx.pivot-drill-buttons-shown	PivotTable +/- düğmeleri gösterildi
+xlsx.pivot-drill-buttons-hidden	PivotTable +/- düğmeleri gizlendi
+xlsx.recommended-charts	Önerilen Grafikler
+xlsx.recommended-chart-inserted	Önerilen grafik eklendi
+xlsx.thesaurus	Eş Anlamlılar Sözlüğü
+xlsx.thesaurus.select-word	Bir sözcük içeren bir hücre seçin
+xlsx.thesaurus.lookup	“{word}” için eş anlamlılar aranıyor
+xlsx.chart-quick-layout	Hızlı Düzen
+xlsx.chart-quick-layout-1	Düzen 1
+xlsx.chart-quick-layout-2	Düzen 2
+xlsx.chart-quick-layout-3	Düzen 3
+xlsx.chart-quick-layout-4	Düzen 4
+xlsx.chart-quick-layout-5	Düzen 5
+xlsx.chart-quick-layout-6	Düzen 6
+xlsx.chart-quick-layout-7	Düzen 7
+xlsx.chart-quick-layout-8	Düzen 8
+xlsx.chart-quick-layout-9	Düzen 9
+xlsx.chart-quick-layout-10	Düzen 10
+xlsx.picture.compress	Resimleri Sıkıştır
+xlsx.picture.compress.print	Yazdırma (220 ppi)
+xlsx.picture.compress.web	Web (150 ppi)
+xlsx.picture.compress.email	E-posta (96 ppi)
+xlsx.picture.compress.delete-crop	Kırpılmış Alanları Sil ve Sıkıştır
+_xlsx.row-height	Satır Yüksekliği…
+_xlsx.row-height-pt	Satır Yüksekliği
+_xlsx.column-width	Sütun Genişliği…
+_xlsx.column-width-chars	Sütun Genişliği (karakter)
+_xlsx.presets	Ön Ayarlar
+_xlsx.apply	Uygula
+_xlsx.applied	Uygulandı
+_xlsx.enter-a-valid-number	Lütfen geçerli bir sayı girin
+_xlsx.banded-rows-enabled	Satır bantları etkinleştirildi
+_xlsx.banded-rows-disabled	Satır bantları devre dışı bırakıldı
+_xlsx.banded-columns-enabled	Sütun bantları etkinleştirildi
+_xlsx.banded-columns-disabled	Sütun bantları devre dışı bırakıldı
+_xlsx.pivot-layout-updated	Rapor düzeni güncellendi
+_xlsx.pivot-compact-layout	Sıkıştırılmış Biçimde Göster
+_xlsx.pivot-outline-layout	Ana Hat Biçiminde Göster
+_xlsx.pivot-tabular-layout	Tablo Biçiminde Göster
+_xlsx.table-resize	Tabloyu Yeniden Boyutlandır…
+_xlsx.table-resized	Tablo yeniden boyutlandırıldı
+xlsx.pivot-clear	Temizle
+xlsx.pivot-clear-all	Tümünü Temizle
+xlsx.pivot-clear-filters	Filtreleri Temizle
+xlsx.pivot-select	Seç
+xlsx.pivot-select-entire-table	Tüm PivotTable
+xlsx.pivot-select-values	Değerler
+xlsx.pivot-select-labels	Etiketler
+xlsx.pivot-blank-rows	Boş Satırlar
+xlsx.pivot-insert-blank-line	Her öğeden sonra boş satır ekle
+xlsx.pivot-remove-blank-line	Her öğeden sonraki boş satırı kaldır
+xlsx.pivot-move	PivotTable'ı Taşı…
+xlsx.pivot-cleared	PivotTable temizlendi
+xlsx.pivot-filters-cleared	PivotTable filtreleri temizlendi
+xlsx.recommended-pivots	Önerilen PivotTable'lar
+xlsx.recommended-pivot-inserted	Önerilen PivotTable eklendi
+xlsx.pivot-styles	PivotTable Stilleri
+xlsx.pivot-style-applied	PivotTable stili uygulandı
+xlsx.pivot-style.none	(Yok)
+xlsx.recommended-pivot-tables	Önerilen PivotTable'lar
+xlsx.pivot-row-headers	Satır Üstbilgileri
+xlsx.pivot-col-headers	Sütun Üstbilgileri
+_xlsx.pivot-fields-cleared	PivotTable alanları temizlendi
+_xlsx.pivot-table-selected	PivotTable seçildi
+_xlsx.pivot-table-moved	PivotTable taşındı
+_xlsx.blank-rows-inserted	Her öğeden sonra boş satır eklendi
+_xlsx.blank-rows-removed	Her öğeden sonraki boş satır kaldırıldı
+_xlsx.row-headers-enabled	Satır üstbilgileri etkinleştirildi
+_xlsx.row-headers-disabled	Satır üstbilgileri devre dışı bırakıldı
+_xlsx.col-headers-enabled	Sütun üstbilgileri etkinleştirildi
+_xlsx.col-headers-disabled	Sütun üstbilgileri devre dışı bırakıldı
+_xlsx.pivot-style-applied	“{style}” PivotTable stili uygulandı
+_xlsx.cannot-use-on-multiple-selections	Bu komut birden çok seçimde kullanılamaz
+xlsx.match-entire-cell	Tüm hücre içeriğiyle eşleştir
+xlsx.find-all	Tümünü Bul
+_xlsx.find-matches-count	{n} hücre bulundu
+xlsx.find-results	Arama Sonuçları
+xlsx.comment-new	Yeni Açıklama
+xlsx.comment-reply	Açıklamayı Yanıtla…
+xlsx.table-insert-row-above	Üstüne Tablo Satırı Ekle
+xlsx.table-insert-row-below	Altına Tablo Satırı Ekle
+xlsx.table-insert-col-left	Soluna Tablo Sütunu Ekle
+xlsx.table-insert-col-right	Sağına Tablo Sütunu Ekle
+xlsx.table-delete-row	Tablo Satırlarını Sil
+xlsx.table-delete-col	Tablo Sütunlarını Sil
+_xlsx.cf-top	İlk
+_xlsx.cf-bottom	Son
+_xlsx.cf-items	öğe
+_xlsx.cf-percent	Seçili aralığın %'si
+_xlsx.repeat-item-labels	Öğe etiketlerini yinele
+xlsx.slicer-settings.name	Ad
+xlsx.slicer-settings.name-in-use	Bu ad zaten kullanılıyor.
+xlsx.slicer-settings.style	Stil
+_xlsx.auto-fill	Otomatik Doldurma
+xlsx.sparkline-show-axis	Ekseni Göster
+xlsx.sparkline-right-to-left	Verileri Sağdan Sola Çiz
+xlsx.sparkline-min-individual	En Küçük Değer: Her Sparkline İçin Otomatik
+xlsx.sparkline-min-group	En Küçük Değer: Tüm Sparkline'lar İçin Aynı
+xlsx.sparkline-min-custom	En Küçük Değer: Özel Değer…
+xlsx.sparkline-max-individual	En Büyük Değer: Her Sparkline İçin Otomatik
+xlsx.sparkline-max-group	En Büyük Değer: Tüm Sparkline'lar İçin Aynı
+xlsx.sparkline-max-custom	En Büyük Değer: Özel Değer…
+_xlsx.vertical-axis-min	Dikey Eksen En Küçük
+_xlsx.vertical-axis-max	Dikey Eksen En Büyük
+_xlsx.automatic-for-each	Otomatik
+_xlsx.same-for-all	Tümü İçin Aynı
+_xlsx.custom-value	Özel
+xlsx.sparkline-marker-colors	İşaretçi Rengi
+xlsx.sparkline-weight	Kalınlık
+xlsx.sparkline-empty-cells	Boş Hücreler
+xlsx.find-and-select	Bul ve Seç
+xlsx.select-formulas	Formüller
+xlsx.select-notes	Notlar
+xlsx.select-conditional-formats	Koşullu Biçimlendirme
+xlsx.select-constants	Sabitler
+xlsx.select-data-validation	Veri Doğrulama
+xlsx.select-objects	Nesneleri Seç
+xlsx.format-as-table	Tablo Olarak Biçimlendir
+xlsx.format-as-table.light-1	Açık 1
+xlsx.format-as-table.light-9	Açık 9
+xlsx.format-as-table.medium-2	Orta 2
+xlsx.format-as-table.medium-4	Orta 4
+xlsx.format-as-table.medium-9	Orta 9
+xlsx.format-as-table.dark-1	Koyu 1
+xlsx.format-as-table.dark-2	Koyu 2
+xlsx.scale-to-fit	Sığdırmak için ölçekle
+xlsx.scale-width-auto	Genişlik: Otomatik
+xlsx.scale-width-1	Genişlik: 1 Sayfa
+xlsx.scale-width-2	Genişlik: 2 Sayfa
+xlsx.scale-height-auto	Yükseklik: Otomatik
+xlsx.scale-height-1	Yükseklik: 1 Sayfa
+xlsx.scale-height-2	Yükseklik: 2 Sayfa
+xlsx.print-scale-100	Ölçek: %100
+xlsx.print-scale-80	Ölçek: %80
+xlsx.scale-50	Ölçek: %50
+xlsx.timeline.show-header	Üstbilgi
+xlsx.timeline.show-selection-label	Seçim Etiketi
+xlsx.timeline.show-time-level	Zaman Düzeyi
+xlsx.timeline.show-scroll-bar	Kaydırma Çubuğu
+xlsx.table-select	Seç
+xlsx.table-select-all	Tüm Tablo
+xlsx.table-select-data	Tablo Verileri
+xlsx.table-select-col	Tablo Sütunu
+xlsx.table-select-col-data	Tablo Sütunu Verileri
+xlsx.table-select-row	Tablo Satırı
+_xlsx.table-selected	Tablo seçildi
+xlsx.report-connections	Rapor Bağlantıları
+xlsx.names.scope	Kapsam
+xlsx.names.scope.workbook	Çalışma Kitabı
+xlsx.names.scope.sheet	Geçerli Sayfa
+xlsx.move-sheet-first	Başa Taşı
+xlsx.move-sheet-last	Sona Taşı
+xlsx.move-copy-sheet	Taşı veya Kopyala
+xlsx.sheet-transfer.title	Sayfayı Taşı veya Kopyala
+xlsx.sheet-transfer.book	Çalışma kitabına
+xlsx.sheet-transfer.before	Sayfanın önüne
+xlsx.sheet-transfer.to-end	(sona taşı)
+xlsx.sheet-transfer.copy	Kopyasını oluştur
+xlsx.sheet-transfer.this-book	{name} (bu çalışma kitabı)
+xlsx.sheet-transfer.closed	Hedef çalışma kitabı kapatıldı.
+xlsx.sheet-transfer.last-sheet	Bir çalışma kitabında en az bir sayfa kalmalıdır, bu yüzden bu sayfa başka bir çalışma kitabına taşınamaz. Bir kopya oluşturun veya önce bir sayfa ekleyin.
+xlsx.sheet-transfer.failed	Sayfa taşınamadı veya kopyalanamadı.
+xlsx.unhide-all-sheets	Tüm Sayfaların Gizliliğini Kaldır
+xlsx.status-bar-summary	Durum Çubuğu Özeti
+xlsx.status-summary-average	Ortalama
+xlsx.status-summary-count	Sayı
+xlsx.status-summary-num-count	Sayısal Sayı
+xlsx.status-summary-min	En Küçük
+xlsx.status-summary-max	En Büyük
+xlsx.status-summary-sum	Toplam
+xlsx.cf.preset-red	Açık kırmızı dolgu ve koyu kırmızı metin
+xlsx.cf.preset-yellow	Sarı dolgu ve koyu sarı metin
+xlsx.cf.preset-green	Yeşil dolgu ve koyu yeşil metin
+xlsx.cf.preset-red-text	Kırmızı metin
+xlsx.cf.filter-sheet	Bu Çalışma Sayfası
+xlsx.cf.filter-selection	Geçerli Seçim
+xlsx.validation.apply-same	Bu değişiklikleri aynı ayarlara sahip diğer tüm hücrelere uygula
+xlsx.validation.select-same	Aynı Doğrulamaya Sahip Hücreleri Seç
+xlsx.validation.select-all	Tüm Doğrulama Hücrelerini Seç
+xlsx.validation.next-invalid	Sonraki Geçersiz Veri
+xlsx.formula-auditing	Formül Denetimi
+xlsx.filter-by-selected-icon	Seçili Hücrenin Simgesine Göre Filtrele
+xlsx.sort-by-selected-color	Seçili hücrenin rengini en üste koy
+xlsx.sort-by-selected-font-color	Seçili hücrenin yazı tipi rengini en üste koy
+xlsx.sort-by-selected-icon	Seçili hücrenin simgesini en üste koy
+xlsx.sort-copy-level	Düzeyi Kopyala
+xlsx.sort-icon-key	Koşullu biçimlendirme simgesi: {set} ({id})
+xlsx.find-prev	Öncekini Bul
+xlsx.find-within-workbook	Çalışma kitabında ara
+xlsx.find-by-columns	Sütunlara göre ara
+xlsx.find-include-comments	Notları ve açıklamaları dahil et
+xlsx.link-display-text	Görüntülenecek metin
+xlsx.link-tooltip	Ekran İpucu
+xlsx.link-places-in-workbook	Bu Belgede Yer
+xlsx.select-blanks	Boşluklar
+xlsx.select-visible-cells	Görünür Hücreler
+xlsx.select-current-region	Geçerli Bölge
+xlsx.cell-select-special	Özel Git
+xlsx.use-selected-cell	Seçili Hücreyi Kullan
+xlsx.subtotal-select-all	Tümünü Seç
+xlsx.subtotal-unselect-all	Tümünü Temizle
+xlsx.subtotal-use-selection	Seçimi Kullan
+xlsx.data-tools	Veri Araçları
+xlsx.what-if-analysis	Ne-Olursa Analizi
+xlsx.consolidate-add-selection	Seçimi Ekle
+xlsx.consolidate-clear-all	Tümünü Temizle
+xlsx.scenario-duplicate	Çoğalt
+xlsx.solver.reset-all	Tümünü Sıfırla
+xlsx.pivot.sum-of	{name} toplamı
+xlsx.pivot.count-of	{name} sayısı
+xlsx.size.preset-default-row	18,75 pt (Varsayılan)
+xlsx.size.preset-chars	{n} karakter
+xlsx.size.preset-default-column	8,43 karakter (Varsayılan)
+_xlsx.data-validation	Veri Doğrulama
+_xlsx.clear-all	Tümünü Temizle
+_xlsx.remove-duplicates	Yinelenenleri Kaldır
+xlsx.shape-panel.fill-color	Dolgu rengi
+xlsx.shape-panel.outline-color	Ana hat rengi
+xlsx.shape-panel.outline-width	Ana hat kalınlığı
+xlsx.shape-panel.text-size	Metin boyutu
+xlsx.shape-panel.title	Şekli biçimlendir
+xlsx.paste-options-button	Yapıştırma Seçenekleri
+xlsx.qa.button	Hızlı Analiz
+xlsx.qa.formatting	Biçimlendirme
+xlsx.qa.charts	Grafikler
+xlsx.qa.totals	Toplamlar
+xlsx.qa.tables	Tablolar
+xlsx.qa.sparklines	Sparkline'lar
+xlsx.fndesc.sum	Sayıları toplar
+xlsx.fndesc.average	Sayıların ortalamasını bulur
+xlsx.fndesc.count	Sayı içeren hücreleri sayar
+xlsx.fndesc.counta	Boş olmayan hücreleri sayar
+xlsx.fndesc.max	En büyük sayıyı bulur
+xlsx.fndesc.min	En küçük sayıyı bulur
+xlsx.fndesc.ibis.fieldmatch	İki değeri tarih, adres, cinsiyet, ad, kana okunuşları, okunuşlu ad (name-with-kana), telefon, posta kodu (postal), e-posta, Japon kurumsal numarası (corporate-number), Japon bireysel numarası (mynumber), Japon ehliyet numarası (drivers-license) veya Japon pasaport numarası ya da iki satırlık MRZ (passport-jp) olarak karşılaştırır. Normalleştirilmiş eşleşmede 2, olası eşleşmede 1, eşleşme yoksa 0, karşılaştırma kullanılamıyorsa #YOK döndürür. Adresler ve adlar için dördüncü bağımsız değişken ek joker karakterleri belirtebilir.
+xlsx.fndesc.ibis.recordmatch	Alan eşleşme derecelerini birleştirir. Tek bir aralık her satır için bir sonuç döndürür. Herhangi bir alan uyuşmuyorsa 0, hepsi uyuyorsa 2, inceleme gerekiyorsa 1, hiçbir alan karşılaştırılamadıysa #YOK döndürür.
+xlsx.fndesc.if	Bir koşulun sağlanıp sağlanmamasına göre bir değer ya da başka bir değer verir
+xlsx.fndesc.iferror	Yalnızca bir formül hatayla sonuçlanırsa başka bir değer verir
+xlsx.fndesc.ifs	Birkaç koşulu sırayla dener ve sağlanan ilk koşulun değerini verir
+xlsx.fndesc.and	Tüm koşulların sağlandığını denetler
+xlsx.fndesc.or	En az bir koşulun sağlandığını denetler
+xlsx.fndesc.not	DOĞRU'yu YANLIŞ, YANLIŞ'ı DOĞRU yapar
+xlsx.fndesc.vlookup	Bir tablonun sol sütununda değer arar ve o satırın başka bir sütunundaki değeri verir
+xlsx.fndesc.xlookup	Bir aralıkta değer arar ve başka bir aralıktaki eşleşen değeri verir
+xlsx.fndesc.hlookup	Bir tablonun üst satırında değer arar ve o sütunun başka bir satırındaki değeri verir
+xlsx.fndesc.index	Bir aralığın verilen satır ve sütunundaki değeri verir
+xlsx.fndesc.match	Bir değerin aralık içindeki konumunu verir
+xlsx.fndesc.countif	Bir koşulu karşılayan hücreleri sayar
+xlsx.fndesc.sumif	Yalnızca bir koşulu karşılayan hücreleri toplar
+xlsx.fndesc.averageif	Yalnızca bir koşulu karşılayan hücrelerin ortalamasını bulur
+xlsx.fndesc.countifs	Birkaç koşulun tümünü karşılayan hücreleri sayar
+xlsx.fndesc.sumifs	Birkaç koşulun tümünü karşılayan hücreleri toplar
+xlsx.fndesc.round	Bir sayıyı verilen basamak sayısına yuvarlar
+xlsx.fndesc.roundup	Bir sayıyı verilen basamak sayısına yukarı yuvarlar
+xlsx.fndesc.rounddown	Bir sayıyı verilen basamak sayısına aşağı yuvarlar
+xlsx.fndesc.int	Ondalık kısmı atar, tam sayı bırakır
+xlsx.fndesc.abs	Bir sayının işaretsiz büyüklüğünü verir
+xlsx.fndesc.mod	Bir bölmeden kalanı verir
+xlsx.fndesc.power	Bir sayının kuvvetini alır
+xlsx.fndesc.sqrt	Bir sayının karekökünü verir
+xlsx.fndesc.concat	Birkaç metnin veya aralığın metnini birleştirir
+xlsx.fndesc.textjoin	Birkaç metin parçasını aralarında bir ayırıcıyla birleştirir
+xlsx.fndesc.left	Metnin başından belirli sayıda karakter alır
+xlsx.fndesc.right	Metnin sonundan belirli sayıda karakter alır
+xlsx.fndesc.mid	Metnin ortasından belirli sayıda karakter alır
+xlsx.fndesc.len	Bir metnin uzunluğunu verir
+xlsx.fndesc.trim	Metindeki fazla boşlukları kaldırır
+xlsx.fndesc.upper	Harfleri büyük harfe çevirir
+xlsx.fndesc.lower	Harfleri küçük harfe çevirir
+xlsx.fndesc.text	Bir sayıyı verilen sayı biçiminde metne çevirir
+xlsx.fndesc.value	Sayıya benzeyen metni sayıya çevirir
+xlsx.fndesc.today	Bugünün tarihini verir
+xlsx.fndesc.now	Şu anki tarih ve saati verir
+xlsx.fndesc.date	Bir yıl, ay ve günden tarih oluşturur
+xlsx.fndesc.year	Bir tarihten yılı alır
+xlsx.fndesc.month	Bir tarihten ayı alır
+xlsx.fndesc.day	Bir tarihten günü alır
+xlsx.fndesc.filter	Yalnızca bir koşulu karşılayan satırları ayıklar
+xlsx.fndesc.sort	Sıralanmış bir aralık verir
+xlsx.fndesc.unique	Yinelenenler çıkarılmış değer listesini verir
+xlsx.function.title	İşlev Ekle
+xlsx.function.search	Adına veya ne yapmak istediğinize göre arayın
+xlsx.function.pick	Bir işlev seçin
+xlsx.function.argument	Bağımsız değişken {n}
+xlsx.function.optional	 (isteğe bağlı)
+xlsx.function.add-argument	Bağımsız Değişken Ekle
+xlsx.function.result	Sonuç: {value}
+xlsx.function.ok	Tamam
+xlsx.word-count.selection	Seçim
+xlsx.word-count.sheet	Tüm sayfa
+xlsx.word-count.cells	Verisi olan hücreler
+xlsx.page-break-preview-page	Sayfa {page}
+_xlsx.headings	Üstbilgileri Göster
+xlsx.delete-menu	Satır, Sütun, Hücre Sil
+xlsx.sheet-menu	Sayfa
+xlsx.view-mode	Görünüm Modu
+xlsx.insert-cells-menu	Hücre Ekle
+xlsx.notes-comments-menu	Notlar/Açıklamalar
+xlsx.recommended-charts.empty	Seçimde sayısal veri yok; örnek verilerle bir grafik eklenir.
+
+xlsx.range-field.pick	Sayfada bir aralık seçin
+chart.ui.add	Ekle
+chart.ui.axes-legend	Eksenler ve gösterge
+chart.ui.overall	Genel
+chart.ui.horizontal-axis	Yatay
+chart.ui.left-axis	Sol eksen
+chart.ui.right-axis	Sağ eksen
+chart.ui.edit-axis	Eksen Düzenle
+chart.ui.data	Veri
+chart.ui.display	Görüntüleme
+chart.ui.analysis	Analiz
+chart.ui.name	Seri adı
+chart.ui.categories	Kategori aralığı
+chart.ui.values	Değer aralığı
+chart.ui.use-axis	Eksen
+chart.ui.marker-size	İşaretçi boyutu
+chart.ui.order	Sıra
+chart.ui.period	Dönem
+chart.ui.error-value	Değer
+chart.ui.edit-series	Seriyi düzenle
+chart.ui.invalid-series	Geçerli sayfa aralıklarını, çizgi kalınlığını ve işaretçi boyutunu girin.
+chart.ui.edit	Düzenle
+chart.ui.ok	Tamam
+chart.ui.type	Grafik türü
+chart.ui.smooth	Yumuşak çizgi
+chart.ui.kind-settings	Grafiğe özel ayarlar
+chart.ui.visible-data	Görüntülenen veriler
+chart.ui.template-placement	Şablonlar ve yerleşim
+chart.ui.horizontal-categories	Yatay kategoriler
+chart.ui.combination	Birleşim
+chart.ui.left-short	S
+chart.ui.right-short	Sğ
+chart.ui.type-unsupported	Tek tek dönüştürme desteklenmiyor
+chart.ui.type-family	Farklı grafik ailesi
+chart.ui.type-three-d	Tüm grafik için 3B türleri değiştirin
+chart.ui.type-round-mixed	Pasta ve halka grafikler birleştirilemez
+chart.ui.type-orientation	Farklı eksen yönü
+chart.ui.analysis-unsupported	Eğilim çizgileri ve hata çubukları bu grafik türü için kullanılamaz.
+chart.ui.error-direction	Hata yönü
+chart.ui.left-value-axis	Sol dikey eksen
+chart.ui.right-value-axis	Sağ dikey eksen
+chart.ui.bottom-value-axis	Alt yatay eksen
+chart.ui.top-value-axis	Üst yatay eksen
+chart.ui.vertical-categories	Dikey kategori ekseni
+chart.ui.vertical-categories-label	Dikey kategoriler
+chart.ui.horizontal-values	Yatay değerler
+chart.ui.horizontal-value-axis	Yatay değer ekseni
+chart.ui.bottom-short	A
+chart.ui.top-short	Ü
+
+chart.ui.axes	Eksenler
+chart.ui.show-title	Grafik başlığını göster
+chart.ui.style-standard	Standart
+chart.ui.style-simple	Basit
+chart.ui.style-framed	Çerçeveli
+chart.ui.style-dark	Koyu
+chart.ui.style-custom	Özel
+
+xlsx.function.not-found	İşlev bulunamadı
+
+xlsx.validation.tools	Mevcut verileri denetle
+
+xlsx.cf.rule	Kural
+xlsx.cf.other-rule	Diğer kural
+xlsx.cf.manage-title	Koşullu biçimlendirme kuralları
+xlsx.cf.edit-title	Koşullu biçimlendirme kuralını düzenle
+
+
+xlsx.sort-level.edit	Sıralama koşulunu düzenle
+
+xlsx.sort.has-header	İlk satırı üstbilgi olarak kullan
+
+xlsx.sort-realtime	Gerçek zamanlı güncelle
+
+text-columns.quote-label	Metin niteleyicisi
+text-columns.column-label	{n}. sütun
+
+xlsx.sort.key.cell-color	Hücre rengi
+xlsx.sort.key.font-color	Yazı tipi rengi
+xlsx.sort.key.icon	Simge
+
+xlsx.sparkline.low-point	Düşük nokta
+xlsx.watch.invalid-cell	Geçerli bir hücre başvurusu girin.
+xlsx.shape-panel.height	Yükseklik
+xlsx.shape-panel.width	Genişlik
+xlsx.shape-panel.rotation	Döndürme
+xlsx.shape-panel.horizontal	Yatay konum
+xlsx.shape-panel.vertical	Dikey konum
+chart.ui.first-cell-name	İlk hücreyi seri adı olarak kullan
+xlsx.infobar.final.title	Son olarak işaretlendi
+xlsx.infobar.final.message	Bir yazar, düzenlemeyi önlemek için bu çalışma kitabını son olarak işaretledi.
+xlsx.infobar.final.edit-anyway	Yine de Düzenle
+xlsx.infobar.legacy.title	[Uyumluluk Modu] (Excel 97-2003)
+xlsx.infobar.legacy.message	Bu çalışma kitabı eski biçimde (Uyumluluk Modu) açıldı. Tüm yeni özellikleri kullanmak için geçerli biçime dönüştürün.
+xlsx.infobar.legacy.convert	Son Biçime Dönüştür
+xlsx.print-panel.title	Yazdır
+xlsx.print-panel.note	Bu ortamda Yazdır bir PDF oluşturup varsayılan uygulamada açar. Yazdırmayı o uygulamadan yapın.
+xlsx.paste-names.title	Ad Çakışması
+xlsx.paste-names.title-duplicate	Yinelenen Ad
+xlsx.paste-names.exists	“{name}” adı zaten var. Bu adı kullanmak için Evet'e tıklayın. Bu yapıştırma için “{name}” adını değiştirmek üzere Hayır'a tıklayıp yeni bir ad girin.
+xlsx.paste-names.duplicate	Hedef sayfada aynı ad zaten var.
+xlsx.paste-names.new-name	Yeni ad
+xlsx.paste-names.invalid	Bu ad kullanılamaz. Kullanılmayan bir ad girin.
+xlsx.paste-names.yes-to-all	Tümüne Evet
+xlsx.print-panel.scale-100	%100
+xlsx.status.mode-enter	Giriş
+xlsx.status.mode-edit	Düzenle
+xlsx.names.title	Ad Yöneticisi
+xlsx.names.search.placeholder	Adları ve başvuruları ara
+xlsx.names.filter.button	Filtre
+xlsx.names.filter.scope-all	Kapsam: Tümü
+xlsx.names.filter.scope-book	Kapsam: Çalışma kitabı
+xlsx.names.filter.scope-sheet	Kapsam: {sheet} sayfası
+xlsx.names.filter.kind-range	Tür: Aralık
+xlsx.names.filter.kind-constant	Tür: Sabit
+xlsx.names.filter.kind-formula	Tür: Formül
+xlsx.names.filter.kind-lambda	Tür: LAMBDA
+xlsx.names.filter.errors-only	Yalnızca hatalı adlar
+xlsx.names.filter.hide-helpers	Yardımcı adları gizle (_ veya ¥ ile başlayan)
+xlsx.names.filter.clear	Filtreleri temizle
+xlsx.names.count	{total} ad
+xlsx.names.count-filtered	{total} adın {shown} tanesi gösteriliyor
+xlsx.names.col.name	Ad
+xlsx.names.col.value	Değer
+xlsx.names.col.ref	Başvuru
+xlsx.names.col.scope	Kapsam
+xlsx.names.col.kind	Tür
+xlsx.names.kind.error	Hata: geçersiz başvuru
+xlsx.names.value.function	(işlev)
+xlsx.names.empty.none	Henüz ad yok
+xlsx.names.empty.nomatch	Eşleşen ad yok
+xlsx.names.scope.book	Çalışma kitabı
+xlsx.names.dialog.title-new	Yeni ad
+xlsx.names.dialog.title-edit	Adı düzenle
+xlsx.names.dialog.name	Ad
+xlsx.names.dialog.scope	Kapsam
+xlsx.names.dialog.ref	Başvuru
+xlsx.names.dialog.current-value	Geçerli değer
+xlsx.names.dialog.lambda-args	Parametreler
+xlsx.names.dialog.arg-required	Gerekli
+xlsx.names.dialog.arg-optional	İsteğe bağlı
+xlsx.names.dialog.length	{n} karakter
+xlsx.names.dialog.error-ref	Başvurulan sayfa veya hücre silindi. Yeni bir başvuru seçin.
+xlsx.names.action.add	Ekle
+xlsx.names.action.update	Güncelle
+xlsx.names.action.cancel	İptal
+xlsx.names.action.edit-row	Düzenle: {name}
+xlsx.names.action.delete-row	Sil: {name}
+xlsx.names.action.more	Diğer işlemler
+xlsx.names.menu.paste	Listeyi sayfaya yapıştır (gösterilen {n} ad, {cell} hücresinde)
+xlsx.names.menu.copy	Gösterilen adları TSV olarak kopyala
+xlsx.names.menu.create-from-selection	Seçimden oluştur (üst satır)
+xlsx.names.menu.create-left	Seçimden oluştur (sol sütun)
+xlsx.names.menu.create-both	Seçimden oluştur (üst satır ve sol sütun)
+xlsx.names.menu.delete-errors	Hatalı tüm adları sil ({n})
+xlsx.names.err.empty	Bir ad girin
+xlsx.names.err.cell-ref	Bir ad hücre başvurusu gibi görünemez
+xlsx.names.err.first-char	İlk karakter bir harf, _ veya ¥ olmalıdır
+xlsx.names.err.chars	Boşluklara ve . ile _ dışındaki simgelere izin verilmez
+xlsx.names.err.dupe-book	Bu adda bir ad çalışma kitabında zaten var
+xlsx.names.err.dupe-sheet	“{sheet}” sayfasında bu ad zaten var
+xlsx.names.err.ref-empty	Bir başvuru veya formül girin
+xlsx.names.status.invalid-name	“{name}” ad olarak kullanılamaz
+xlsx.names.toast.added	“{name}” adı eklendi
+xlsx.names.toast.updated	“{name}” adı güncellendi
+xlsx.names.toast.deleted	“{name}” adı silindi (Geri Al ile geri yüklenir)
+xlsx.names.toast.pasted	{n} ad {cell} hücresine yapıştırıldı (Geri Al ile geri yüklenir)
+xlsx.names.toast.deleted-errors	Hatalı {n} ad silindi (Geri Al ile geri yüklenir)
+xlsx.names.toast.copied	{n} ad kopyalandı
+xlsx.cf.fill-color	Dolgu rengi
+xlsx.cf.text-color	Metin rengi
+xlsx.cf.stop-if-true	Doğruysa dur
+xlsx.cf.no-rules	Kural yok
+xlsx.format-pane.tab-format	Biçim
+xlsx.format-pane.tab-border	Kenarlıklar
+xlsx.format-pane.tab-protection	Koruma
+xlsx.table-design.tab-design	Tasarım
+xlsx.table-design.tab-commands	Komutlar
+xlsx.pivot-fields.search-placeholder	Alanlarda ara
+xlsx.pivot-fields.count-all	{n} alan
+xlsx.pivot-fields.count-found	{total} alandan {n} tanesi
+xlsx.pivot-fields.hint	Yerleştirmek için bir alanı sürükleyin veya işaretleyin
+xlsx.pivot-fields.column-field	Alan
+xlsx.pivot-fields.column-area	Yerleştirildiği yer
+xlsx.pivot-fields.no-match	Eşleşen alan yok
+xlsx.pivot-fields.layout-title	Düzen
+xlsx.pivot-fields.layout-note	Bu sırayla özetlenir
+xlsx.pivot-fields.drop-here	Bir alanı buraya sürükleyin
+xlsx.pivot-fields.action.value-settings	Değer Alanı Ayarları
+xlsx.pivot-fields.action.field-settings	Alan Ayarları
+xlsx.pivot-fields.action.remove	{name} alanını düzenden kaldır
+xlsx.pivot-field.title	Alan Ayarları
+xlsx.pivot-value.title	Değer Alanı Ayarları
+xlsx.pivot-value.tab-summarize	Değerleri Şuna Göre Özetle
+xlsx.pivot-value.tab-show-as	Değerleri Şöyle Göster
+xlsx.pivot-value.source-name	Kaynak adı
+xlsx.pivot-value.custom-name	Özel ad
+xlsx.pivot-value.summarize-by	Değer alanını şuna göre özetle
+xlsx.pivot-value.summarize-help	Seçili alandaki verileri özetlemek için kullanmak istediğiniz hesaplama türünü seçin
+xlsx.pivot-value.number-format	Sayı biçimi
+xlsx.pivot-value.sample	Örnek: {sample}
+xlsx.pivot-value.show-as	Değerleri şöyle göster
+xlsx.pivot-value.base-field	Temel alan
+xlsx.pivot-value.base-item	Temel öğe
+xlsx.pivot-value.not-needed	(gerekli değil)
+xlsx.pivot-value.fn.sum	Toplam
+xlsx.pivot-value.fn.count	Sayı
+xlsx.pivot-value.fn.average	Ortalama
+xlsx.pivot-value.fn.max	En Büyük
+xlsx.pivot-value.fn.min	En Küçük
+xlsx.pivot-value.fn.product	Çarpım
+xlsx.pivot-value.fn.count-numbers	Sayıları Say
+xlsx.pivot-value.fn.stddev	STDSAPMA
+xlsx.pivot-value.fn.stddevp	STDSAPMAP
+xlsx.pivot-value.fn.var	VAR
+xlsx.pivot-value.fn.varp	VARP
+xlsx.format-pane.category	Sayı Biçimi
+xlsx.format-pane.angle	Derece
+xlsx.format-pane.size	Boyut
+xlsx.format-pane.style	Stil
+xlsx.recommended-charts.menu	Önerilen Grafikler...
+xlsx.pivot-expand-collapse	Genişlet/Daralt
+xlsx.pivot-expand	Genişlet
+xlsx.pivot-collapse	Daralt
+xlsx.pivot-expand-field	Alanı Genişlet
+xlsx.pivot-collapse-field	Alanı Daralt
+xlsx.pivot-select-an-item	+/- düğmesi olan bir öğenin hücresini seçin
+xlsx.pivot.cannot-change-part	PivotTable raporunun bu bölümünü değiştiremezsiniz.
+xlsx.pivot.affects-pivot	Seçili hücreler için bu değişiklik yapılamaz, çünkü bir PivotTable'ı etkiler. Raporu değiştirmek için alan listesini kullanın. Hücre eklemeye veya silmeye çalışıyorsanız PivotTable'ı taşıyıp yeniden deneyin.
+xlsx.pivot.name-exists	PivotTable alan adı zaten var.
+xlsx.pivot.name-null	PivotTable raporunda öğe veya alan adı olarak boş değer girilemez.
+xlsx.pivot.name-formula	PivotTable raporunda öğe veya alan adı için formül girilemez.
+xlsx.pivot.not-an-item	“{item}” bu alanda bir öğe değil.
+xlsx.format-pane.live-update	Canlı Güncelleme
+xlsx.format-pane.rotation-numeric	Sayısal
+xlsx.format-pane.underline	Altı çizili
+xlsx.format-pane.stop-color	Durak Rengi
+xlsx.format-pane.stop-position	Durak Konumu
+xlsx.format-pane.remove-stop	Durağı Kaldır
+xlsx.margins-normal	Normal
+xlsx.margins-wide	Geniş
+xlsx.margins-narrow	Dar
+xlsx.margins-custom	Özel Kenar Boşlukları…
+xlsx.hf.back-to-page-setup	Sayfa Yapısına Dön
+xlsx.validation.list-needs-extension	Bu ayar Excel'de yok (veri doğrulama Excel'de çalışmaz). Kullanmak istiyor musunuz?
+xlsx.design-mode.close	Tasarım Modunu Kapat
+xlsx.sheet.delete-ask	Sayfayı silmek istiyor musunuz?
+xlsx.grid.menu-insert-columns	Sütun ekle…
+xlsx.grid.menu-insert-rows	Satır ekle…
+xlsx.grid.menu-shrink-columns	Verisi olan son sütuna kadar küçült
+xlsx.grid.menu-shrink-rows	Verisi olan son satıra kadar küçült
+xlsx.grid.insert-above-n	Üstüne satır ekle…
+xlsx.grid.insert-below-n	Altına satır ekle…
+xlsx.grid.insert-left-n	Soluna sütun ekle…
+xlsx.grid.insert-right-n	Sağına sütun ekle…
+xlsx.grid.add-columns-title	Sütun ekle
+xlsx.grid.add-columns-message	Eklenecek sütun sayısı (1 ile {max} arası):
+xlsx.grid.add-rows-title	Satır ekle
+xlsx.grid.add-rows-message	Eklenecek satır sayısı (1 ile {max} arası):
+xlsx.grid.plus-column	Sütun ekle (sağ tık: birkaç)
+xlsx.grid.plus-row	Satır ekle (sağ tık: birkaç)
+xlsx.grid.at-limit-columns	Tablo, sahip olabileceği en fazla sütun sayısına sahip.
+xlsx.grid.at-limit-rows	Tablo, sahip olabileceği en fazla satır sayısına sahip.
+xlsx.grid.paste-trimmed	Yapıştırılan veri en büyük tablodan daha büyük ({columns} sütun, {rows} satır): dışında kalan kısım eklenmedi.
+xlsx.machine-readability-check	Dijital Ajans: Makine Okunabilirliğini Denetle…
+xlsx.machine.title	Makine okunabilirliği
+xlsx.machine.desc	Dijital Ajans'ın “{rule}” kuralına uygunluğunu denetler. {tool} ver.{version} ile eşdeğerdir.
+xlsx.machine.rule-link	İdari Verilerde Makine Okunabilirliği Kuralları
+xlsx.machine.tool-link	Harunobu
+xlsx.machine.realtime	Gerçek zamanlı denetim
+xlsx.machine.passed	Makine okunabilirliği sorunu bulunamadı.
+xlsx.machine.passed-sub	Birleştirilmiş hücre, gizli satır veya sütun, formül veya nesne bulunamadı.
+xlsx.machine.scope-note	Yalnızca sayfanın içeriğinden değerlendirilebilen öğeler denetlenir. Kod tabloları, bölge kodları, birimler ve benzeri öğeler denetlenmez.
+xlsx.machine.recheck	Yeniden denetle
+xlsx.machine.recheck-done	Yeniden denetleme tamamlandı
+xlsx.machine.issue-title	[{id}] {sheet}: {title} ({count})
+xlsx.machine.examples	Örneğin: {cells}
+xlsx.machine.multiple-tables.title	Sayfada birden fazla tablo var
+xlsx.machine.multiple-tables.desc	Her sayfaya bir tablo koyun. Diğer tabloları kendi sayfalarına taşıyın.
+xlsx.machine.split-data.title	Veriler boş satır veya sütunlarla bölünmüş
+xlsx.machine.split-data.desc	Tablonun tek parça olması için yerleşim amaçlı kullanılan boş satır ve sütunları silin.
+xlsx.machine.stray-info.title	Tablonun dışında ilgisiz bilgiler var
+xlsx.machine.stray-info.desc	Notları ve hatırlatıcıları silin veya başka bir sayfaya taşıyın.
+xlsx.machine.missing-header.title	Bir sütunun üstbilgisi yok
+xlsx.machine.missing-header.desc	Her sütuna ne içerdiğini açıklayan bir üstbilgi verin.
+xlsx.machine.padded-text.title	Boşluklar veya satır sonları yerleşim için kullanılmış
+xlsx.machine.padded-text.desc	Görünüm için eklenen boşlukları ve satır sonlarını kaldırın.
+xlsx.machine.objects.title	Sayfada şekil, resim veya grafik gibi nesneler var
+xlsx.machine.objects.desc	Makineler bir nesnenin içindekini okuyamaz. Bilgileri hücrelere girin.
+xlsx.machine.merged-cells.title	Birleştirilmiş hücreler var
+xlsx.machine.merged-cells.desc	Hücrelerin birleştirmesini kaldırın ve her hücreye aynı içeriği girin.
+xlsx.machine.hidden-lines.title	Gizli satır veya sütunlar var
+xlsx.machine.hidden-lines.desc	Gizlemek yerine ihtiyacınız olmayan satır ve sütunları silin.
+xlsx.machine.number-as-text.title	Sayı metin olarak saklanmış
+xlsx.machine.number-as-text.desc	Sayı olması için birimleri, virgülleri ve dipnot işaretlerini kaldırın; birimleri ve notları başka bir sütunda tutun.
+xlsx.machine.duplicate-header.title	İki sütunun üstbilgisi aynı
+xlsx.machine.duplicate-header.desc	Her sütunun üstbilgisini farklı yapın.
+xlsx.machine.formula.title	Formül içeren hücreler var
+xlsx.machine.formula.desc	Formülleri Değerleri Yapıştır ile değerlere dönüştürün.
+xlsx.machine.title-row.title	Üstbilgi satırından önce bir başlık satırı var
+xlsx.machine.title-row.desc	Sayfayı üstbilgi satırıyla başlatın ve verileri ikinci satırdan girin.
+query.step-name.source	Kaynak
+query.step-name.promoted-headers	Üstbilgiler Yükseltildi
+query.step-name.demoted-headers	Üstbilgiler Düşürüldü
+query.step-name.changed-type	Tür Değiştirildi
+query.step-name.changed-type-locale	Yerel Ayarla Tür Değiştirildi
+query.step-name.removed-other-columns	Diğer Sütunlar Kaldırıldı
+query.step-name.removed-columns	Sütunlar Kaldırıldı
+query.step-name.renamed-columns	Sütunlar Yeniden Adlandırıldı
+query.step-name.reordered-columns	Sütunlar Yeniden Sıralandı
+query.step-name.filtered-rows	Satırlar Filtrelendi
+query.step-name.sorted-rows	Satırlar Sıralandı
+query.step-name.grouped-rows	Satırlar Gruplandı
+query.step-name.split-delimiter	Sütun Ayırıcıya Göre Bölündü
+query.step-name.split-positions	Sütun Konuma Göre Bölündü
+query.step-name.split-lengths	Sütun Konuma Göre Bölündü
+query.step-name.split-transition	Sütun Karakter Geçişine Göre Bölündü
+query.step-name.lowercased-text	Metin Küçük Harfe Çevrildi
+query.step-name.uppercased-text	Metin Büyük Harfe Çevrildi
+query.step-name.capitalized-each-word	Her Sözcük Baş Harfi Büyük Yapıldı
+query.step-name.trimmed-text	Kırpılmış Metin
+query.step-name.cleaned-text	Temizlenmiş Metin
+query.step-name.added-prefix	Önek Eklendi
+query.step-name.added-suffix	Sonek Eklendi
+query.step-name.text-length	Hesaplanan Metin Uzunluğu
+query.step-name.reversed-rows	Ters Çevrilmiş Satırlar
+query.step-name.rounded-off	Yuvarlandı
+query.step-name.rounded-up	Yukarı Yuvarlandı
+query.step-name.rounded-down	Aşağı Yuvarlandı
+query.step-name.absolute-value	Hesaplanan Mutlak Değer
+query.step-name.square-root	Hesaplanan Karekök
+query.step-name.extracted-year	Çıkarılan Yıl
+query.step-name.extracted-month	Çıkarılan Ay
+query.step-name.extracted-day	Çıkarılan Gün
+query.step-name.inserted-year	Eklenen Yıl
+query.step-name.inserted-month	Eklenen Ay
+query.step-name.inserted-day	Eklenen Gün
+query.step-name.duplicated-column	Çoğaltılan Sütun
+query.step-name.removed-alternate-rows	Dönüşümlü Satırlar Kaldırıldı
+query.step-name.kept-range	Satır Aralığı Tutuldu
+query.step-name.kept-first-rows	İlk Satırlar Tutuldu
+query.step-name.kept-last-rows	Son Satırlar Tutuldu
+query.step-name.removed-top-rows	İlk Satırlar Kaldırıldı
+query.step-name.removed-bottom-rows	Son Satırlar Kaldırıldı
+query.step-name.removed-duplicates	Yinelenenler Kaldırıldı
+query.step-name.removed-blank-rows	Boş Satırlar Kaldırıldı
+query.step-name.removed-errors	Hatalar Kaldırıldı
+query.step-name.replaced-errors	Hatalar Değiştirildi
+query.step-name.merged-columns	Sütunlar Birleştirildi
+query.step-name.replaced-value	Değer Değiştirildi
+query.step-name.filled-down	Aşağı Doldurildi
+query.step-name.filled-up	Yukarı Doldurildi
+query.step-name.transposed-table	Tablo Satır ve Sütunları Yer Değiştirdi
+query.step-name.pivoted-column	Sütun Çevrildi
+query.step-name.unpivoted-columns	Sütunların Çevrimi Kaldırıldı
+query.step-name.unpivoted-other-columns	Diğer Sütunların Çevrimi Kaldırıldı
+query.step-name.merged-queries	Birleştirilmiş Sorgular
+query.step-name.appended-query	Eklenen Sorgu
+query.step-name.added-custom	Özel Sütun Eklendi
+query.step-name.added-conditional-column	Koşullu Sütun Eklendi
+query.step-name.added-index	Dizin Eklendi
+query.culture.zh-cn	Çince (Basitleştirilmiş, Çin)
+query.culture.en-gb	İngilizce (Birleşik Krallık)
+query.culture.th-th	Tayca (Tayland)
+query.step-name.inserted-text-length	Eklenen Metin Uzunluğu
+query.step-name.inserted-absolute-value	Eklenen Mutlak Değer
+query.step-name.inserted-square-root	Eklenen Karekök
+query.op.m-code	M Adımı (kod)
+query.m-error.unsupported	{line}. satır: {name} henüz desteklenmiyor.
+query.m-error.syntax	{line}. satır: Kod okunamıyor: {message}
+query.m-error.raised	{reason}: {message}
+query.m-error.limit	Kodun çalışması çok uzun sürdü veya çok derine indi: {message}
+query.m-error.not-table	Sonuç bir tablo değil ({type}).
+xlsx.query-from-json-array	JSON Dosyasından
+query.json-arrays	Bir JSON Dizisi seçin
+query.json-no-arrays	İçe aktarılacak JSON dizisi yok
+xlsx.query-from-delimited	CSV veya TSV'den (Sorgu)
+query.delimited-headers	İlk Satırı Sütun Üstbilgisi Olarak Kullan
+xlsx.query-from-parquet-folder	Parquet Klasöründen
+xlsx.query-from-sql	SQL ile Dosyaları Birleştir…
+query.sql-inputs	Giriş dosyaları
+query.sql-no-inputs	En az bir dosya ekleyin
+query.sql-add-file	Dosya Ekle…
+query.sql-sql	SQL (tek bir SELECT; giriş adları tablo adlarıdır)
+query.sql-check	Denetim (isteğe bağlı)
+query.sql-check-note	Tek bir sayı döndüren bir SELECT. Sınırı aşarsa sonuç yüklenmez (örneğin birleşmeyen satır sayısı).
+query.sql-check-max	Sınır
+query.sql-run	Çalıştır
+query.sql-bad-alias	“{alias}” bir tablo adı olamaz (yalnızca harf, rakam ve _; rakamla başlamaz)
+query.sql-alias-twice	“{alias}” giriş adı iki kez kullanılmış
+query.sql-bad-max	Sınırı bir tam sayı olarak girin
+query.sql-unknown-file	“{name}” okunabilen bir dosya türü değil
+query.sql-web-csv-only	Tarayıcı sürümü SQL için yalnızca CSV ve TSV dosyalarını okuyabilir (diğer türler masaüstü sürümünü gerektirir)
+query.sql-too-many	En fazla {max} giriş
+query.sql-file-missing	“{alias}” için “{name}” dosyası seçilmedi
+query.sql-check-over	“{name}” denetimi sınırını aşıyor: {value} (sınır {max}). Hiçbir şey yüklenmedi.
+query.refreshed-change	{name} yenilendi ({before} satır -> {rows} satır).
+xlsx.refresh-sql-queries	Tüm SQL Sorgularını Yenile…
+query.sql-none	Bu çalışma kitabında SQL sorgusu yok
+query.sql-refreshed-all	SQL sorguları yenildi: {done}; yenilenemedi: {failed}.
+xlsx.cell-style.normal	Normal
+xlsx.cell-style.bad	Kötü
+xlsx.cell-style.good	İyi
+xlsx.cell-style.neutral	Nötr
+xlsx.cell-style.calculation	Hesaplama
+xlsx.cell-style.checkCell	Hücreyi Denetle
+xlsx.cell-style.explanatoryText	Açıklama Metni
+xlsx.cell-style.input	Giriş
+xlsx.cell-style.linkedCell	Bağlı Hücre
+xlsx.cell-style.note	Not
+xlsx.cell-style.output	Çıkış
+xlsx.cell-style.warningText	Uyarı Metni
+xlsx.cell-style.title	Başlık
+xlsx.cell-style.heading1	Başlık 1
+xlsx.cell-style.heading2	Başlık 2
+xlsx.cell-style.heading3	Başlık 3
+xlsx.cell-style.heading4	Başlık 4
+xlsx.cell-style.total	Toplam
+xlsx.cell-style.accent1pct20	%20 - Vurgu1
+xlsx.cell-style.accent2pct20	%20 - Vurgu2
+xlsx.cell-style.accent3pct20	%20 - Vurgu3
+xlsx.cell-style.accent4pct20	%20 - Vurgu4
+xlsx.cell-style.accent5pct20	%20 - Vurgu5
+xlsx.cell-style.accent6pct20	%20 - Vurgu6
+xlsx.cell-style.accent1pct40	%40 - Vurgu1
+xlsx.cell-style.accent2pct40	%40 - Vurgu2
+xlsx.cell-style.accent3pct40	%40 - Vurgu3
+xlsx.cell-style.accent4pct40	%40 - Vurgu4
+xlsx.cell-style.accent5pct40	%40 - Vurgu5
+xlsx.cell-style.accent6pct40	%40 - Vurgu6
+xlsx.cell-style.accent1pct60	%60 - Vurgu1
+xlsx.cell-style.accent2pct60	%60 - Vurgu2
+xlsx.cell-style.accent3pct60	%60 - Vurgu3
+xlsx.cell-style.accent4pct60	%60 - Vurgu4
+xlsx.cell-style.accent5pct60	%60 - Vurgu5
+xlsx.cell-style.accent6pct60	%60 - Vurgu6
+xlsx.cell-style.accent1	Vurgu1
+xlsx.cell-style.accent2	Vurgu2
+xlsx.cell-style.accent3	Vurgu3
+xlsx.cell-style.accent4	Vurgu4
+xlsx.cell-style.accent5	Vurgu5
+xlsx.cell-style.accent6	Vurgu6
+xlsx.cell-style.comma	Virgül
+xlsx.cell-style.comma0	Virgül [0]
+xlsx.cell-style.currency	Para Birimi
+xlsx.cell-style.currency0	Para Birimi [0]
+xlsx.cell-style.percent	Yüzde
+docname.sheet	Sayfa{n}
+docname.series	Seri{n}

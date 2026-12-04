@@ -12,6 +12,10 @@ pub(crate) fn table_surface() -> Div {
         .overflow_hidden()
 }
 pub const TABLE_ROW_HEIGHT: f32 = 36.;
+/// The height of a table's row now (K0113 D).
+pub fn table_row_height() -> f32 {
+    ibis_office_base::touch_mode::control_size(TABLE_ROW_HEIGHT)
+}
 /// How long a row takes to move aside for a dragged row (`live_reorder`).
 pub(crate) const REORDER_MOVE_MS: u64 = 160;
 /// The easing of that move (ease-out, cubic).
@@ -77,7 +81,7 @@ pub struct DataTable {
     header: Option<AnyElement>,
     rows: Vec<(usize, AnyElement, bool)>,
     height: f32,
-    editor: WeakEntity<SlideEditor>,
+    editor: WeakEntity<BaseEditor>,
     virt: Option<super::virtual_table::Virtual>,
     header_bg: u32,
 }
@@ -86,13 +90,13 @@ impl DataTable {
         id: &'static str,
         header: Option<AnyElement>,
         rows: Vec<(usize, AnyElement, bool)>,
-        cx: &Context<SlideEditor>,
+        cx: &Context<BaseEditor>,
     ) -> Self {
         Self {
             id,
             header,
             rows,
-            height: TABLE_ROW_HEIGHT,
+            height: table_row_height(),
             editor: cx.weak_entity(),
             virt: None,
             header_bg: TABLE_HEADER_BG,
@@ -108,7 +112,7 @@ impl DataTable {
         state: super::virtual_table::TableState,
         count: usize,
         build: impl Fn(std::ops::Range<usize>, &mut Window, &mut App) -> Vec<super::virtual_table::TableRow> + 'static,
-        cx: &Context<SlideEditor>,
+        cx: &Context<BaseEditor>,
     ) -> Self {
         let mut table = Self::new(id, None, Vec::new(), cx);
         table.virt = Some(super::virtual_table::Virtual { columns, header, state, count, build: Rc::new(build), empty: None, dnd: None, row_actions: 0, wide_actions: 0, drag_handle: false, live_reorder: false, fit_rows: None, headerless: false });
@@ -132,7 +136,7 @@ impl DataTable {
     pub fn row_dnd(
         mut self,
         dnd: super::row_dnd::RowDnd,
-        on_drop: impl Fn(&mut SlideEditor, super::row_dnd::RowDropEvent, &mut Window, &mut Context<SlideEditor>) + 'static,
+        on_drop: impl Fn(&mut BaseEditor, super::row_dnd::RowDropEvent, &mut Window, &mut Context<BaseEditor>) + 'static,
     ) -> Self {
         if let Some(v) = self.virt.as_mut() {
             v.dnd = Some((dnd, Rc::new(on_drop)));
@@ -184,6 +188,12 @@ impl DataTable {
         self
     }
 
+    /// The table is as high as all its rows (and the heading row): it has no scroll bar of its own, so the page that holds it is the one that
+    /// scrolls (the table of the AI接続情報 in the settings, #229). `fit_rows` stops growing at a number of rows.
+    pub fn auto_height(self) -> Self {
+        self.fit_rows(usize::MAX)
+    }
+
     /// No heading row.
     pub fn headerless(mut self) -> Self {
         if let Some(v) = self.virt.as_mut() {
@@ -203,8 +213,8 @@ impl DataTable {
         list: &ListState,
         count: usize,
         build: impl Fn(std::ops::Range<usize>, &mut Window, &mut App) -> Vec<super::virtual_table::TableRow> + 'static,
-        commit: impl Fn(&mut SlideEditor, usize, usize, &mut Window, &mut Context<SlideEditor>) + 'static,
-        cx: &Context<SlideEditor>,
+        commit: impl Fn(&mut BaseEditor, usize, usize, &mut Window, &mut Context<BaseEditor>) + 'static,
+        cx: &Context<BaseEditor>,
     ) -> Self {
         Self::reorder_list_dnd(id, columns, header, list, count, build, move |e, ev, w, cx| commit(e, ev.from as usize, ev.target as usize, w, cx), cx)
     }
@@ -220,8 +230,8 @@ impl DataTable {
         list: &ListState,
         count: usize,
         build: impl Fn(std::ops::Range<usize>, &mut Window, &mut App) -> Vec<super::virtual_table::TableRow> + 'static,
-        on_drop: impl Fn(&mut SlideEditor, super::row_dnd::RowDropEvent, &mut Window, &mut Context<SlideEditor>) + 'static,
-        cx: &Context<SlideEditor>,
+        on_drop: impl Fn(&mut BaseEditor, super::row_dnd::RowDropEvent, &mut Window, &mut Context<BaseEditor>) + 'static,
+        cx: &Context<BaseEditor>,
     ) -> Self {
         list.id.set(id);
         Self::virtualized(id, columns, header, list.table.clone(), count, build, cx).drag_handles().live_reorder().row_dnd(list.dnd.clone(), on_drop)

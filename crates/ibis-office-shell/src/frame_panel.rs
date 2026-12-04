@@ -14,7 +14,7 @@ use ibis_doc_model::{Command, EmuRect, ObjectWrap, ObjectWrapKind, ShapeId, Shap
 
 use crate::shape_state::ContextPopup;
 use crate::chrome::{Shown, ShownNumber, SidebarPanel, SpinnerSpec, Typed};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 /// The fields, in the panel's internal order:
@@ -54,7 +54,7 @@ pub struct WrapSection {
 }
 
 /// The distances: 0 to 50 mm in steps of 0.1 mm (a millimetre is 36 000 EMU).
-fn wrap_spec() -> SpinnerSpec { SpinnerSpec::new(0.1).range(0.0, 50.0).decimals(1) }
+fn wrap_spec() -> SpinnerSpec { SpinnerSpec::new(0.1, 3).range(0.0, 50.0).decimals(1) }
 const WRAP_LIMIT: f64 = 50. * 36_000.;
 
 impl FramePanel {
@@ -68,8 +68,8 @@ impl FramePanel {
 const LIMIT: f64 = 570_240_000.;
 
 /// The digits a length (cm) and an angle (degrees) are shown with.
-fn cm_spec() -> SpinnerSpec { SpinnerSpec::new(0.1).decimals(2) }
-fn degrees_spec() -> SpinnerSpec { SpinnerSpec::new(1.0).decimals(1) }
+fn cm_spec() -> SpinnerSpec { SpinnerSpec::new(0.1, 6).decimals(2) }
+fn degrees_spec() -> SpinnerSpec { SpinnerSpec::new(1.0, 5).decimals(1) }
 
 /// What a length field (cm) means in EMU, if within ±1584 cm (`signed`) or 0 to 1584 cm; `Untouched` for a mixed field left empty.
 fn length(number: &ShownNumber, value: &str, signed: bool) -> Typed<i64> {
@@ -94,7 +94,7 @@ pub(super) fn cm(emu: i64) -> String {
     v.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_frame_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
         let slide = self.current_slide;
@@ -469,10 +469,10 @@ impl SlideEditor {
                 // Size and position (cm), scale (%), rotation (degrees); applied with 適用, so ▲▼ only change the field.
                 use crate::chrome::SpinnerSpec;
                 let spec = match idx {
-                    0 | 1 => SpinnerSpec::new(0.1).min(0.0),
-                    5 | 6 => SpinnerSpec::new(1.0).min(1.0),
-                    2 => SpinnerSpec::new(1.0).range(-360.0, 360.0),
-                    _ => SpinnerSpec::new(0.1),
+                    0 | 1 => SpinnerSpec::new(0.1, 6).min(0.0),
+                    5 | 6 => SpinnerSpec::new(1.0, 6).min(1.0),
+                    2 => SpinnerSpec::new(1.0, 5).range(-360.0, 360.0),
+                    _ => SpinnerSpec::new(0.1, 6),
                 };
                 let unit = match idx { 2 => "°", 5 | 6 => "%", _ => "cm" };
                 body = body.child(crate::chrome::text_field_row(crate::i18n::text(label), crate::chrome::text_field(field).unit(unit, px(24.)).spinner(format!("pptx-frame-field-{idx}"), spec, cx, |_, _, _, _| {})));
@@ -491,11 +491,9 @@ impl SlideEditor {
                 body = body.child(crate::chrome::text_field_row(crate::i18n::text(label), crate::chrome::text_field(&field).unit("mm", px(24.)).spinner(format!("pptx-frame-wrap-field-{i}"), wrap_spec(), cx, |_, _, _, _| {})));
             }
         }
-        body = body.child(
-            crate::chrome::checkbox_button("pptx-frame-lock", crate::i18n::text("pptx.frame-panel.lock-aspect-ratio"), locked, false, cx.listener(|e, _, _, cx| {
+        body = body.child(crate::chrome::checkbox_row("", vec![(crate::chrome::checkbox_button("pptx-frame-lock", crate::i18n::text("pptx.frame-panel.lock-aspect-ratio"), locked, false, cx.listener(|e, _, _, cx| {
                     e.toggle_frame_panel_lock(cx);
-                })),
-        );
+                }))).into_any_element()]));
         if let Some(error) = error {
             body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error));
         }

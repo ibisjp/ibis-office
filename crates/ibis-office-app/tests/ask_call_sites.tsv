@@ -1,0 +1,28 @@
+# K0134 P-22: where a confirmation box (ask, ask_yes_no, ask_with_buttons, ask_number, show_alert, show_panel_message) is asked in the source (not in tests): file, number of calls.
+# A box is a layer above the dialog (InteractionLayer::Ask, Alert, Message), so the dialog stays open under it; a call added or removed changes this table (tests/child_dialog_pairs_rule.rs).
+ibis-office-docx/src/editing.rs	1
+ibis-office-docx/src/fit_text_panel.rs	1
+ibis-office-docx/src/lib.rs	1
+ibis-office-docx/src/tate_chu_yoko_panel.rs	1
+ibis-office-pptx/src/links.rs	1
+ibis-office-pptx/src/photo_album.rs	1
+ibis-office-shell/src/ai/settings_page.rs	5
+ibis-office-shell/src/dialog.rs	2
+ibis-office-shell/src/dicom_dialog.rs	6
+ibis-office-shell/src/document_compare.rs	3
+ibis-office-shell/src/editor.rs	3
+ibis-office-shell/src/host_editor.rs	1
+ibis-office-shell/src/host_file_dialog.rs	5
+ibis-office-shell/src/pii_check.rs	3
+ibis-office-shell/src/rename_file.rs	4
+ibis-office-shell/src/save.rs	2
+ibis-office-shell/src/settings_associations.rs	2
+ibis-office-shell/src/shape_editing.rs	1
+ibis-office-shell/src/signature.rs	4
+ibis-office-xlsx/src/cell_edit.rs	1
+ibis-office-xlsx/src/chart_edit.rs	1
+ibis-office-xlsx/src/limited_grid_edit.rs	2
+ibis-office-xlsx/src/slicer_insert.rs	1
+ibis-office-xlsx/src/text_columns.rs	1
+ibis-office-xlsx/src/timeline_insert.rs	1
+ibis-office-xlsx/src/toolbar.rs	1

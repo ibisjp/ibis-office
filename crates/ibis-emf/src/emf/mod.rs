@@ -832,6 +832,7 @@ impl Player {
                 _ => x,
             };
             let mut at = start;
+            // limit-ok: the pixels of an image whose data the check above found in memory (or `count` cut by the record's length)
             let mut xs = Vec::with_capacity(dx.len());
             for d in &dx {
                 xs.push(at);

@@ -5,7 +5,6 @@
 //! E1... are that document's). These run on the Mac: what decides a character is an emoji and what is drawn with it (the cluster rules, the colour
 //! of what is on the screen and in a PDF); the iOS simulator and device are checked by the user (D1... of the design). Each is `#[ignore]`d (listed in
 //! `ignored()` only) until the build shows whether it fails now; the ones that pass move to `all()` as regression tests.
-use crate::docx::ext::*;
 use crate::render::rich_text::is_emoji_cluster;
 use crate::shell::scenario::Scenario;
 
@@ -214,7 +213,7 @@ fn e6_pdf() {
     let _ = std::fs::remove_dir_all(&out);
     let mut counts = Vec::new();
     for name in ["k0066-emoji-big", "k0066-letters-big"] {
-        let args = crate::parse_args_from(vec!["--export".into(), "pdf".into(), "--out-dir".into(), out.display().to_string(), root.join(format!("test/editing/{name}.docx")).display().to_string()]).unwrap();
+        let args = crate::parse_args_from(vec!["--export".into(), "pdf".into(), "--out-dir".into(), out.display().to_string(), crate::shell::scenario::fixture(&format!("test/editing/{name}.docx")).display().to_string()]).unwrap();
         crate::run_export(&args, "pdf").unwrap();
         let pdf = out.join(format!("{name}.pdf"));
         assert!(pdf.exists(), "{name}.pdf is written");
@@ -241,7 +240,12 @@ fn e7_caret() {
         s.ime("あ", sequence);
         assert_eq!(s.paragraph(0).1, format!("{sequence}{before}"), "the picture is in the text");
         s.key("backspace");
-        assert_eq!(s.paragraph(0).1, before, "one Backspace takes the whole picture of {sequence:?} away");
+        if sequence.starts_with('\u{1F1EF}') {
+            // Word 365 (K0121 B06, `scripts/corpus/word_cluster_truth_win.ps1`): Backspace takes one regional indicator off a flag, the next the other.
+            assert_eq!(s.paragraph(0).1, format!("\u{1F1EF}{before}"), "Backspace takes the second indicator of the flag");
+            s.key("backspace");
+        }
+        assert_eq!(s.paragraph(0).1, before, "Backspace takes the whole picture of {sequence:?} away");
         s.ime("あ", sequence);
         s.key("left");
         s.type_text("x");

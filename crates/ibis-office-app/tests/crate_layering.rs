@@ -21,7 +21,7 @@ use std::path::Path;
 const ALLOWED: &[(&str, &[&str])] = &[
     ("ibis-office-base", &[]),
     ("ibis-office-render", &["ibis-office-base"]),
-    ("ibis-office-shell", &["ibis-office-base", "ibis-office-render", "ibis-office-updater"]),
+    ("ibis-office-shell", &["ibis-office-base", "ibis-office-render", "ibis-office-updater", "ibis-office-shellext"]),
     // A format's crate: the shell and the crates below it, and the attribute macro; never another format (5.1).
     ("ibis-office-docx", &["ibis-office-base", "ibis-office-render", "ibis-office-shell", "ibis-office-macros"]),
     ("ibis-office-pptx", &["ibis-office-base", "ibis-office-render", "ibis-office-shell", "ibis-office-macros"]),
@@ -30,10 +30,14 @@ const ALLOWED: &[(&str, &[&str])] = &[
     // The PDF viewer's screen (#235): on the shell, and it reuses the document screen's menus and toolbar (`viewer_menu_items`, `viewer_toolbar_*`
     // of ibis-office-docx), so it is the one format that names another (a sideways dependency; the menus would move to the shell to remove it).
     ("ibis-office-pdf", &["ibis-office-base", "ibis-office-shell", "ibis-office-docx"]),
-    ("ibis-office-app", &["ibis-office-base", "ibis-office-render", "ibis-office-shell", "ibis-office-docx", "ibis-office-pptx", "ibis-office-xlsx", "ibis-office-pdf", "ibis-office-updater", "ibis-office-macros"]),
+    ("ibis-office-app", &["ibis-office-base", "ibis-office-render", "ibis-office-shell", "ibis-office-docx", "ibis-office-pptx", "ibis-office-xlsx", "ibis-office-pdf", "ibis-office-vsdx", "ibis-office-updater", "ibis-office-macros"]),
     // The attribute macro `#[editor_ext]`: built for the compiler, it depends on no crate of ibisOffice.
     ("ibis-office-macros", &[]),
     ("ibis-office-updater", &[]),
+    // The drawing screen (VSDX, #292): a format on the shell, naming no other format.
+    ("ibis-office-vsdx", &["ibis-office-shell"]),
+    // The Windows Explorer thumbnail and preview handler (K0114): names no other ibis-office crate.
+    ("ibis-office-shellext", &[]),
 ];
 
 /// The names of the `ibis-office-*` crates a manifest lists as dependencies (any section whose name has "dependencies" in it).

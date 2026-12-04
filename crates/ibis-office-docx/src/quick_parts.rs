@@ -11,7 +11,7 @@ use gpui_kit::*;
 use ibis_doc_model::{FlowCommand, FlowDocument, flow_command};
 
 use crate::shell::chrome::{SidebarPanel, text_secondary};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -322,7 +322,7 @@ pub(crate) struct QuickPartsState {
 }
 
 #[ibis_office_macros::editor_ext(QuickPartsExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// クイックパーツ（フィールド・文書プロパティ・文書パーツ）パネルを開く。
     pub fn open_quick_parts_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
@@ -694,14 +694,12 @@ impl SlideEditor {
             let mut gall_row = h_flex().gap_1();
             for g in [BuildingBlockGallery::AutoText, BuildingBlockGallery::QuickParts, BuildingBlockGallery::Custom] {
                 let is_sel = g == cur_gallery;
-                gall_row = gall_row.child(
-                    crate::shell::chrome::radio_button(format!("gall-{:?}", g), is_sel, false, g.label(), cx.listener(move |this, _, _, cx| {
+                gall_row = gall_row.child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button(format!("gall-{:?}", g), is_sel, false, g.label(), cx.listener(move |this, _, _, cx| {
                             if let Some(form) = this.doc_state_mut().and_then(|s| s.quick_parts.as_mut()).and_then(|q| q.save_form.as_mut()) {
                                 form.gallery = g;
                             }
                             cx.notify();
-                        })),
-                );
+                        }))).into_any_element()]));
             }
             form_el = form_el.child(
                 v_flex()
@@ -722,14 +720,12 @@ impl SlideEditor {
             let mut scope_row = h_flex().gap_1();
             for sc in [BuildingBlockScope::Global, BuildingBlockScope::Document] {
                 let is_sel = sc == cur_scope;
-                scope_row = scope_row.child(
-                    crate::shell::chrome::radio_button(format!("scope-{:?}", sc), is_sel, false, sc.label(), cx.listener(move |this, _, _, cx| {
+                scope_row = scope_row.child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button(format!("scope-{:?}", sc), is_sel, false, sc.label(), cx.listener(move |this, _, _, cx| {
                             if let Some(form) = this.doc_state_mut().and_then(|s| s.quick_parts.as_mut()).and_then(|q| q.save_form.as_mut()) {
                                 form.scope = sc;
                             }
                             cx.notify();
-                        })),
-                );
+                        }))).into_any_element()]));
             }
             form_el = form_el.child(
                 v_flex()
@@ -742,14 +738,12 @@ impl SlideEditor {
             let mut opt_row = h_flex().gap_1().flex_wrap();
             for op in [BuildingBlockOption::ContentOnly, BuildingBlockOption::Paragraph, BuildingBlockOption::Page] {
                 let is_sel = op == cur_opt;
-                opt_row = opt_row.child(
-                    crate::shell::chrome::radio_button(format!("opt-{:?}", op), is_sel, false, op.label(), cx.listener(move |this, _, _, cx| {
+                opt_row = opt_row.child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button(format!("opt-{:?}", op), is_sel, false, op.label(), cx.listener(move |this, _, _, cx| {
                             if let Some(form) = this.doc_state_mut().and_then(|s| s.quick_parts.as_mut()).and_then(|q| q.save_form.as_mut()) {
                                 form.insert_option = op;
                             }
                             cx.notify();
-                        })),
-                );
+                        }))).into_any_element()]));
             }
             form_el = form_el.child(
                 v_flex()
@@ -859,7 +853,7 @@ impl SlideEditor {
                                     )
                                     .child(
                                         crate::shell::chrome::action_button(format!("btn-del-bb-{}", b.name))
-                                            .small().w(px(crate::shell::chrome::BUTTON_HEIGHT)).px_0()
+                                            .small().w(px(crate::shell::chrome::button_height())).px_0()
                                             .icon(crate::shell::icons::Material("delete"))
                                             .on_click(cx.listener({
                                                 let name = b.name.clone();

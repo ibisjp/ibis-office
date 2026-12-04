@@ -398,6 +398,7 @@ impl Tree<'_, '_, '_, '_> {
         })
     }
 
+    // limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
     fn node(&mut self, n: Node) -> Option<String> {
         if n.tag_name().namespace() != Some(ANIM) {
             return None;

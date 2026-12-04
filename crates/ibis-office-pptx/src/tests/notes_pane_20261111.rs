@@ -5,7 +5,7 @@
 //! `normalViewPr`, as measured in PowerPoint): folded (no pane here) for PowerPoint's own 94606, open with the share
 //! `100 - restoredTop` for a smaller slide pane, none for `maximized`. The button (and the menu) open the folded pane at the default height.
 use crate::ext::*;
-use crate::shell::scenario::{repo_root, Scenario};
+use crate::shell::scenario::{fixture, repo_root, Scenario};
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
@@ -22,7 +22,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 
 /// The base file with its `normalViewPr` replaced, written under `target/scenario-input/`, and opened as the application opens a file (`open_path`).
 fn open_with(name: &str, normal: &str) -> Scenario {
-    let source = repo_root().join("test/editing/pptx-comments-modern.pptx");
+    let source = fixture("test/editing/pptx-comments-modern.pptx");
     let mut package = ibis_formats::ibis_ooxml::Package::open(std::fs::read(&source).unwrap()).unwrap();
     let xml = String::from_utf8(package.read("ppt/viewProps.xml").unwrap()).unwrap();
     let (start, end) = (xml.find("<p:normalViewPr>").unwrap(), xml.find("</p:normalViewPr>").unwrap() + "</p:normalViewPr>".len());

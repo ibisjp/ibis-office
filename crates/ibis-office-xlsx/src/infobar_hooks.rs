@@ -6,11 +6,11 @@
 
 use gpui_kit::*;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::infobar::InfoBarKind;
 
 #[ibis_office_macros::editor_ext(InfobarHooks)]
-impl SlideEditor {
+impl BaseEditor {
     /// The bar the workbook shows, if any.
     pub(crate) fn xlsx_infobar_kind(&self) -> Option<InfoBarKind> {
         // The spreadsheet screen: marked as final (`_MarkAsFinal` of docProps/custom.xml).

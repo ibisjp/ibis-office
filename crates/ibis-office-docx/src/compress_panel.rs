@@ -6,11 +6,13 @@ use crate::shell::chrome::Checkbox;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
 use crate::shell::palette::rgb;
-use ibis_doc_model::{Block, Crop, FlowCommand, FlowPos, FlowRunKind, MediaId, ShapeKind};
+use ibis_doc_model::{Block, Crop, FlowPos, FlowRunKind, MediaId, ShapeKind};
+#[cfg(all(target_os = "macos", feature = "export"))] // Only where the pictures are compressed (below).
+use ibis_doc_model::FlowCommand;
 #[cfg(all(target_os = "macos", feature = "export"))]
 use crate::shell::compress::{compress_picture, Resolution};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[cfg(not(all(target_os = "macos", feature = "export")))]
@@ -38,6 +40,7 @@ impl Resolution {
 /// Collect all picture usages across document blocks.
 /// Returns `(media_id, pos, width_emu, height_emu, crop, is_shape)`.
 #[cfg_attr(not(all(target_os = "macos", feature = "export")), allow(dead_code))]
+// limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
 fn collect_pictures_in_blocks(blocks: &[Block], out: &mut Vec<(MediaId, FlowPos, i64, i64, Crop, bool)>) {
     for b in blocks {
         match b {
@@ -78,14 +81,14 @@ pub struct DocxCompressState {
 }
 
 #[ibis_office_macros::editor_ext(CompressPanel)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_docx_compress_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let has_pic = self.picture_at_caret().is_some();
         let default_res = self.default_image_dpi().map(Resolution::from_dpi).unwrap_or(Resolution::Print);
         let discard_crop = self.is_discard_image_editing_data() || true;
         if let Some(s) = self.doc_state_mut() {
-            s.picture_edit = None;
+            // The picture pane, if it is open, stays behind the dialog (K0134 P-25).
             s.table_size = None;
             s.font_edit = None;
             s.color_edit = None;
@@ -134,23 +137,18 @@ impl SlideEditor {
             .px(px(18.))
             .py(px(8.))
             .p_0().child(heading("docx.compress.target"))
-            .child(crate::shell::chrome::radio_group()
-                .child(crate::shell::chrome::radio_button("docx-compress-all", !selected_only, false, t("docx.compress.entire-file"),
-                    cx.listener(|e, _, _, cx| e.edit_docx_compress_panel(|p| p.selected_only = false, cx))))
-                .child(crate::shell::chrome::radio_button("docx-compress-selected", selected_only && has_pic, !has_pic, t("docx.compress.selected-picture"),
-                    cx.listener(|e, _, _, cx| e.edit_docx_compress_panel(|p| p.selected_only = true, cx)))))
+            .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("docx-compress-all", !selected_only, false, t("docx.compress.entire-file"),
+                    cx.listener(|e, _, _, cx| e.edit_docx_compress_panel(|p| p.selected_only = false, cx)))).into_any_element(), (crate::shell::chrome::radio_button("docx-compress-selected", selected_only && has_pic, !has_pic, t("docx.compress.selected-picture"),
+                    cx.listener(|e, _, _, cx| e.edit_docx_compress_panel(|p| p.selected_only = true, cx)))).into_any_element()]))
             .child(heading("docx.compress.options"))
-            .child(
-                Checkbox::new("docx-compress-delete")
+            .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("docx-compress-delete")
                     .label(t("docx.compress.delete-cropped"))
                     .checked(delete_crop)
                     .on_click(cx.listener(|e, on: &bool, _, cx| {
                         e.edit_docx_compress_panel(|p| p.delete_crop = *on, cx);
-                    })),
-            )
+                    })),]))
             .child(heading("docx.compress.resolution"))
-            .child(crate::shell::chrome::radio_group()
-                .children([
+            .child(crate::shell::chrome::radio_group_row("", [
                     ("docx-compress-hd", Resolution::Hd, "docx.compress.hd-330-ppi"),
                     ("docx-compress-print", Resolution::Print, "docx.compress.print-220-ppi"),
                     ("docx-compress-web", Resolution::Web, "docx.compress.web-150-ppi"),
@@ -270,7 +268,7 @@ impl SlideEditor {
         }
 
         if !commands.is_empty() {
-            self.run_flow(commands, cx);
+            crate::document_values::COMPRESS_PICTURES.run(self, commands, cx);
         }
 
         (count, before, after)
@@ -283,8 +281,7 @@ impl SlideEditor {
     }
 
     pub(crate) fn set_do_not_compress_images(&mut self, val: bool, cx: &mut Context<Self>) {
-        let (dpi, crop) = self.flow().map(|f| (f.default_image_dpi, f.discard_image_editing_data)).unwrap_or_default();
-        self.run_flow(vec![FlowCommand::SetImageQualitySettings { default_dpi: dpi, discard_crop: crop, do_not_compress: val }], cx);
+        crate::document_values::DO_NOT_COMPRESS_IMAGES.set(self, val, cx);
     }
 
     pub(crate) fn toggle_do_not_compress_images(&mut self, cx: &mut Context<Self>) {
@@ -297,8 +294,7 @@ impl SlideEditor {
     }
 
     pub(crate) fn set_discard_image_editing_data(&mut self, val: bool, cx: &mut Context<Self>) {
-        let (dpi, comp) = self.flow().map(|f| (f.default_image_dpi, f.do_not_compress_images)).unwrap_or_default();
-        self.run_flow(vec![FlowCommand::SetImageQualitySettings { default_dpi: dpi, discard_crop: val, do_not_compress: comp }], cx);
+        crate::document_values::DISCARD_IMAGE_EDITING_DATA.set(self, val, cx);
     }
 
     pub(crate) fn toggle_discard_image_editing_data(&mut self, cx: &mut Context<Self>) {
@@ -311,7 +307,6 @@ impl SlideEditor {
     }
 
     pub(crate) fn set_default_image_dpi(&mut self, dpi: Option<u32>, cx: &mut Context<Self>) {
-        let (crop, comp) = self.flow().map(|f| (f.discard_image_editing_data, f.do_not_compress_images)).unwrap_or_default();
-        self.run_flow(vec![FlowCommand::SetImageQualitySettings { default_dpi: dpi, discard_crop: crop, do_not_compress: comp }], cx);
+        crate::document_values::DEFAULT_IMAGE_DPI.set(self, dpi, cx);
     }
 }

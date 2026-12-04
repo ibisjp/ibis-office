@@ -99,7 +99,8 @@ fn form_cell_is_a_column() {
     }
     // The vertical column is inside its own narrow cell (583 twips = 29.15 pt, from the left margin 36 pt), left of the across cell.
     assert!(col.iter().all(|c| c.0 > 36.0 - 1.0 && c.0 < 36.0 + 29.15 + 1.0), "inside the narrow cell: {col:?}");
-    assert!(across[0].0 > 36.0 + 29.15, "the across text is right of it: {across:?}");
+    // (A column edge is set on the 600 dpi device grid, 0.12 pt: the text may start that much short of the 29.15 pt the twips say.)
+    assert!(across[0].0 > 36.0 + 29.15 - 0.12, "the across text is right of it: {across:?}");
 }
 
 /// One cell of 1000 x 3000 twips with four characters, in each direction: `tbRlV`, `tbRl` and `tbLrV` go down, `btLr` goes up.

@@ -4,7 +4,7 @@
 //! Shared staged RGB editor: palette, hue ring, SV diamond, HSB/RGB sliders and numeric fields.
 use super::{
     chrome::{self, SpinnerSpec},
-    editor::SlideEditor,
+    editor::BaseEditor,
     i18n::text,
 };
 use gpui_kit::component::input::{InputEvent, InputState};
@@ -25,7 +25,7 @@ pub enum ColorAction {
     Mode(bool),
 }
 pub(crate) type ColorChanged =
-    fn(&mut SlideEditor, ColorAction, &mut Window, &mut Context<SlideEditor>);
+    fn(&mut BaseEditor, ColorAction, &mut Window, &mut Context<BaseEditor>);
 
 pub struct ColorEditorState {
     pub original: Rgb,
@@ -92,7 +92,7 @@ impl ColorEditorState {
     pub fn new(
         color: Rgb,
         window: &mut Window,
-        cx: &mut Context<SlideEditor>,
+        cx: &mut Context<BaseEditor>,
         changed: ColorChanged,
     ) -> Self {
         let hsv = rgb_to_hsv(color);
@@ -153,7 +153,7 @@ impl ColorEditorState {
         &mut self,
         except: Option<usize>,
         window: &mut Window,
-        cx: &mut Context<SlideEditor>,
+        cx: &mut Context<BaseEditor>,
     ) {
         for (i, value) in self.values().into_iter().enumerate() {
             self.sliders[i].update(cx, |s, cx| s.set_value(value, window, cx));
@@ -189,7 +189,7 @@ pub fn color_editor(
     hex: &Entity<InputState>,
     recent: &[Rgb],
     changed: ColorChanged,
-    cx: &Context<SlideEditor>,
+    cx: &Context<BaseEditor>,
 ) -> Div {
     let weak = cx.entity().downgrade();
     let swatch = |id: SharedString, color: Rgb, w: f32, h: f32| {
@@ -277,7 +277,7 @@ pub fn color_editor(
             )
             .child(chrome::text_field(&state.numbers[i]).no_clear().compact_spinner().spinner(
                 format!("color-channel-{i}"),
-                SpinnerSpec::new(if i < 3 { 0.1 } else { 1. }).range(0., channel_max(i)),
+                SpinnerSpec::new(if i < 3 { 0.1 } else { 1. }, 6).range(0., channel_max(i)),
                 cx,
                 move |this, value, window, cx| {
                     changed(this, ColorAction::Channel(i, value), window, cx)
@@ -326,6 +326,7 @@ thread_local! {
 
 /// The saturation/brightness square of `hue` (whole degrees) as the press prints it (the soft proof of a CMYK-mode file): `2 * diamond` logical pixels on a side,
 /// drawn at `scale` device pixels per logical pixel, transparent outside the rotated square (its edge antialiased).
+// limit-ok: the side is the color editor's own square (a few hundred device pixels at most: the diamond is a constant of the panel times the screen scale), not a file number
 fn gamut_square(hue: f32, diamond: f32, scale: f32) -> Option<std::sync::Arc<RenderImage>> {
     let hue = hue.rem_euclid(360.).round() % 360.;
     let n = (2. * diamond * scale).round() as usize;
@@ -373,7 +374,7 @@ const WHEEL_SIZE: f32 = 200.;
 fn hue_sv_wheel(
     state: &ColorEditorState,
     changed: ColorChanged,
-    cx: &Context<SlideEditor>,
+    cx: &Context<BaseEditor>,
 ) -> impl IntoElement {
     let hsv = state.hsv;
     let drag = state.drag.clone();
@@ -428,7 +429,7 @@ fn hue_sv_wheel(
             if proof {
                 if let Some(picture) = gamut_square(hsv[0], diamond, window.scale_factor()) {
                     let area = Bounds::new(center - point(px(diamond), px(diamond)), size(px(2. * diamond), px(2. * diamond)));
-                    let _ = window.paint_image(area, area, Corners::default(), picture, 0, false);
+                    let _ = window.paint_image(area, area, Corners::default(), picture, 0, false); // body-picture-ok: the colour editor's swatch, not a picture of a document
                 }
             }
             // A rotated square occupies the middle half of its axis-aligned gradient projection.
@@ -548,7 +549,7 @@ pub fn palette_colors() -> Vec<Rgb> { [
     .collect() }
 
 impl ColorEditorState {
- pub fn change(&mut self, action:ColorAction, hex:&Entity<InputState>, window:&mut Window,cx:&mut Context<SlideEditor>)->bool {
+ pub fn change(&mut self, action:ColorAction, hex:&Entity<InputState>, window:&mut Window,cx:&mut Context<BaseEditor>)->bool {
         let mut except = None;
         let action = match action {
             ColorAction::Number(i) => {

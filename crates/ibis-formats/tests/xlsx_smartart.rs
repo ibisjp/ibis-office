@@ -91,6 +91,7 @@ fn with_smartart() -> Vec<u8> {
 
 #[test]
 fn a_smartart_graphic_on_a_sheet_shows_its_shapes_and_is_kept() {
+    if !fixtures_present() { return; }
     let data = with_smartart();
     // The file, for the scenario that opens it (test/editing/xlsx-smartart.xlsx).
     let edit_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/xlsx-smartart.xlsx");
@@ -123,4 +124,9 @@ fn a_smartart_graphic_on_a_sheet_shows_its_shapes_and_is_kept() {
     let again = ibis_formats::read(&saved).unwrap();
     assert!(again.slides[0].shapes.iter().any(|s| matches!(s.kind, ShapeKind::Placeholder(Placeholder::Diagram))));
     assert!(sheet_of_slide(&again.slides[0]).is_some());
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

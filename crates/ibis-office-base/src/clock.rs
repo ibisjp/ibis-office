@@ -99,6 +99,21 @@ pub fn system_now() -> std::time::SystemTime {
     std::time::SystemTime::now()
 }
 
+/// The clock a scenario moves by hand (`use_test_clock`, `advance_test_clock`): milliseconds, -1 when it is off (the real clock). While it is on, the moments `Instant::now()` takes
+/// measure the time the scenario has advanced, so that a time kept by hand (the taps of a double tap, 400 ms apart) does not depend on how long the machine took to draw.
+static TEST_CLOCK_MS: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(-1);
+
+/// Turn the scenarios' hand-moved clock on (from 0) or off.
+pub fn use_test_clock(on: bool) {
+    TEST_CLOCK_MS.store(if on { 0 } else { -1 }, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Move the hand-moved clock on by `ms` (nothing while it is off).
+#[allow(deprecated)] // `fetch_update` is `try_update` on the newest toolchain; the stable one has only the old name.
+pub fn advance_test_clock(ms: u64) {
+    let _ = TEST_CLOCK_MS.fetch_update(std::sync::atomic::Ordering::SeqCst, std::sync::atomic::Ordering::SeqCst, |t| (t >= 0).then_some(t + ms as i64));
+}
+
 /// A moment, to measure the time since (as `std::time::Instant`).
 #[derive(Clone, Copy, Debug)]
 pub struct Instant {
@@ -107,17 +122,24 @@ pub struct Instant {
     /// The browser's milliseconds since 1970 (to a millisecond).
     #[cfg(target_family = "wasm")]
     at: f64,
+    /// The hand-moved clock's milliseconds when the moment was taken, -1 when it was off.
+    test: i64,
 }
 
 impl Instant {
     pub fn now() -> Self {
+        let test = TEST_CLOCK_MS.load(std::sync::atomic::Ordering::SeqCst);
         #[cfg(not(target_family = "wasm"))]
-        return Self { at: std::time::Instant::now() };
+        return Self { at: std::time::Instant::now(), test };
         #[cfg(target_family = "wasm")]
-        return Self { at: js_sys::Date::now() };
+        return Self { at: js_sys::Date::now(), test };
     }
 
     pub fn elapsed(&self) -> Duration {
+        let now = TEST_CLOCK_MS.load(std::sync::atomic::Ordering::SeqCst);
+        if self.test >= 0 && now >= 0 {
+            return Duration::from_millis((now - self.test).max(0) as u64);
+        }
         #[cfg(not(target_family = "wasm"))]
         return self.at.elapsed();
         #[cfg(target_family = "wasm")]

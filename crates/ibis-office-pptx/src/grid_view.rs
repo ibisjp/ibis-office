@@ -13,7 +13,7 @@ use gpui_kit::*;
 
 use crate::thumbnails::DraggedSlide;
 use crate::render::shape_view::{shape_element, slide_backdrop};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::icons::Material;
 use crate::ext::*;
 
@@ -37,7 +37,7 @@ impl Render for DraggedGridSlideView {
 }
 
 #[ibis_office_macros::editor_ext(GridView)]
-impl SlideEditor {
+impl BaseEditor {
     /// Whether the slide sorter grid view is active.
     pub(crate) fn is_grid_view(&self) -> bool {
         self.pptx().map_or(false, |p| p.grid_view)

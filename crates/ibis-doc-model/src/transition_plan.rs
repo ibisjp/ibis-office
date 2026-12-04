@@ -890,6 +890,7 @@ pub fn vortex_pieces(token: &str, q: f64) -> Vec<VortexTile> {
     out
 }
 
+#[cfg(test)]
 fn vortex_tiles(token: &str, q: f64) -> Vec<StripMix> {
     vortex_pieces(token, q)
         .into_iter()

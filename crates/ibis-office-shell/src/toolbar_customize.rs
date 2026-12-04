@@ -17,10 +17,10 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use crate::chrome::data_table::{DataTable, ListState};
-use crate::chrome::segment_control::{Mode, SegmentControl, SegmentItem};
+use crate::chrome::segment_control::SegmentItem;
 use crate::chrome::virtual_table::{TableColumn, TableRow, TableState};
 use crate::chrome::{ActionButtonKind, ActionDefinition, SidebarPanel, TEXT, action_button, icon, panel_note, section_heading};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::i18n::text;
 use crate::icons::Material;
 use crate::palette::rgb;
@@ -53,11 +53,20 @@ pub(crate) fn catalog(ext: &str) -> (Vec<SharedString>, Vec<Command>) {
     if ext != "qat" {
         return format_catalog(ext);
     }
+    qat_catalog(None)
+}
+
+/// The quick access toolbar's list: the menus of the three formats, or only of the one format `only` (the open document's: Office's quick access toolbar is the application's own).
+// limit-ok: calls the free function of the same name once (the method has no loop)
+fn qat_catalog(only: Option<&str>) -> (Vec<SharedString>, Vec<Command>) {
     // The title row's commands are chosen among the menus of the three formats (one list for all): a menu of a format is a category,
     // a submenu is not a command of it, and the buttons and separators of a toolbar are not either.
     let mut names: Vec<SharedString> = Vec::new();
     let mut commands: Vec<Command> = Vec::new();
     for (format, title) in [("docx", "settings.document"), ("xlsx", "settings.spreadsheet"), ("pptx", "settings.presentation")] {
+        if only.is_some_and(|only| only != format) {
+            continue;
+        }
         let (menu_names, menu_commands) = menu_commands(format);
         let first = names.len();
         names.extend(menu_names.iter().map(|n| SharedString::from(format!("{} › {n}", text(title)))));
@@ -90,6 +99,7 @@ fn menu_commands(ext: &str) -> (Vec<SharedString>, Vec<Command>) {
     let mut commands: Vec<Command> = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
     #[allow(clippy::too_many_arguments)]
+    // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
     fn walk(items: &[LayoutItem], category: usize, path: &str, commands: &mut Vec<Command>, seen: &mut HashSet<String>) {
         fn add(key: String, label: SharedString, submenu: bool, category: usize, path: &str, commands: &mut Vec<Command>, seen: &mut HashSet<String>) {
             if seen.insert(key.clone()) {
@@ -182,6 +192,7 @@ pub(crate) fn fold(s: &str) -> String {
 
 /// `label` cut into parts, each with whether it is a match of a word of `query` (as `matches` finds them: folded, so what is marked is
 /// what was typed in another script or width too). The folding keeps the number of characters, so the places are the label's.
+// limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
 pub(crate) fn highlight(label: &str, query: &str) -> Vec<(String, bool)> {
     let hay: Vec<char> = fold(label).chars().collect();
     let chars: Vec<char> = label.chars().collect();
@@ -253,7 +264,7 @@ pub struct ToolbarCustomize {
 
 impl ToolbarCustomize {
     /// The dialog for the format `ext`, in the scene `scene` (an id; the first one when it is not one of the format's).
-    pub(crate) fn new(ext: &'static str, scene: &str, window: &mut Window, cx: &mut Context<SlideEditor>) -> Self {
+    pub(crate) fn new(ext: &'static str, scene: &str, catalog: (Vec<SharedString>, Vec<Command>), window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
         let scenes = layout::scenes(ext);
         let orders: Vec<Option<Vec<String>>> = if ext == "qat" {
             let ids = crate::qat::commands();
@@ -261,7 +272,7 @@ impl ToolbarCustomize {
         } else {
             scenes.iter().map(|s| layout::saved(ext, s.id)).collect()
         };
-        let (names, commands) = catalog(ext);
+        let (names, commands) = catalog;
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(text("toolbar.customize.search")));
         let subscription = cx.subscribe_in(&search, window, |_, _, event: &InputEvent, _, cx| {
             if matches!(event, InputEvent::Change) {
@@ -292,11 +303,6 @@ impl ToolbarCustomize {
     /// Whether the dialog changed any order.
     pub(crate) fn changed(&self) -> bool {
         self.orders != self.original
-    }
-
-    /// The id of the scene being edited.
-    fn scene_id(&self) -> &'static str {
-        layout::scenes(self.ext).get(self.scene).map_or("", |s| s.id)
     }
 
     /// The order the scene has until it is changed (when the scene has been seen), without the locked buttons.
@@ -553,12 +559,53 @@ enum Row {
     Command(usize),
 }
 
-impl SlideEditor {
+impl BaseEditor {
+    /// The ids of the commands the quick access toolbar's list shows in this window (for the scenarios that put each in the row).
+    pub fn quick_access_candidates(&self) -> Vec<String> {
+        let (_, commands) = self.qat_catalog();
+        commands.iter().filter_map(|c| c.key.strip_prefix(layout::COMMAND).map(str::to_string)).collect()
+    }
+
+    /// The commands of the list that have no icon in this window's menus (the row shows a ring for them): their ids, with the submenu's own icon counted for a command whose menu entry has none.
+    pub fn quick_access_without_icon(&self) -> Vec<String> {
+        let menus = self.menus();
+        self.quick_access_candidates()
+            .into_iter()
+            .filter(|id| match crate::chrome::quick_access_entry(&menus, id) {
+                Some(crate::chrome::QuickAccess::Item(item)) => item.icon.is_none_or(str::is_empty),
+                Some(crate::chrome::QuickAccess::Menu(sub)) => sub.icon.is_none_or(str::is_empty),
+                None => false,
+            })
+            .collect()
+    }
+
+    /// The list of the quick access toolbar in this window: the commands of the open document's format that its menus have now (what is put in the row is drawn; a command the document
+    /// cannot show is not offered). Without a document, the three formats' commands.
+    // limit-ok: calls the free function of the same name once (the method has no loop)
+    fn qat_catalog(&self) -> (Vec<SharedString>, Vec<Command>) {
+        if !self.has_document {
+            return qat_catalog(None);
+        }
+        let (names, commands) = qat_catalog(Some(self.format_info().extension));
+        let menus = self.menus();
+        let commands = commands
+            .into_iter()
+            .filter(|c| c.key.strip_prefix(layout::COMMAND).is_none_or(|id| crate::chrome::quick_access_entry(&menus, id).is_some()))
+            .collect();
+        (names, commands)
+    }
+
+    /// Whether the toolbar's customization makes a button of the command `id` in this window (the menus have it).
+    pub fn toolbar_command_is_a_button(&self, id: &str) -> bool {
+        layout::menu_button(&self.menus(), &format!("{}{id}", layout::COMMAND)).is_some()
+    }
+
     /// Open the dialog for the format `ext` over the settings dialog.
-    pub(crate) fn open_toolbar_customize(&mut self, ext: &'static str, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn open_toolbar_customize(&mut self, ext: &'static str, window: &mut Window, cx: &mut Context<Self>) {
         // The scene the open document is in, when it is a document of that format.
         let scene = if self.has_document && self.format_info().extension == ext { crate::format::with_format!(self, toolbar_scene(self)) } else { "" };
-        let mut state = ToolbarCustomize::new(ext, scene, window, cx);
+        let catalog = if ext == "qat" { self.qat_catalog() } else { catalog(ext) };
+        let mut state = ToolbarCustomize::new(ext, scene, catalog, window, cx);
         // The commands' icons are the open menus', for the format of the open document.
         if self.has_document && (self.format_info().extension == ext || ext == "qat") {
             let menus = self.menus();
@@ -568,9 +615,16 @@ impl SlideEditor {
                 .cloned()
                 .map(|mut c| {
                     let id = c.key.split_once(':').map_or("", |(_, id)| id);
-                    if let Some(item) = crate::chrome::quick_access_item(&menus, id) {
-                        c.label = item.label.clone();
-                        c.icon = item.icon.filter(|n| !n.is_empty());
+                    match crate::chrome::quick_access_entry(&menus, id) {
+                        Some(crate::chrome::QuickAccess::Item(item)) => {
+                            c.label = item.label.clone();
+                            c.icon = item.icon.filter(|n| !n.is_empty());
+                        }
+                        Some(crate::chrome::QuickAccess::Menu(sub)) => {
+                            c.label = sub.label.clone();
+                            c.icon = sub.icon.filter(|n| !n.is_empty());
+                        }
+                        None => {}
                     }
                     c
                 })
@@ -580,6 +634,8 @@ impl SlideEditor {
         if let Some(s) = self.settings.as_mut() {
             s.customize = Some(state);
         }
+        // A child of the settings dialog (K0134): the settings stay drawn behind it and come back when it is closed.
+        self.open_child_dialog(|_| {});
         self.dialog.bounds = None;
         self.dialog.drag = None;
         cx.notify();
@@ -914,7 +970,7 @@ impl SlideEditor {
         let body = v_flex()
             .size_full()
             .gap_2()
-            .when(scenes.len() > 1, |d| d.child(h_flex().gap_2().items_center().child(panel_note(text("toolbar.customize.context"))).child(SegmentControl::new(Mode::Intrinsic).children(scene_items))))
+            .when(scenes.len() > 1, |d| d.child(crate::chrome::segment_control_row(text("toolbar.customize.context"), scene_items)))
             .child(preview)
             .child(h_flex().flex_1().min_h_0().gap_3().items_stretch().child(left).child(right));
         let changed = state.changed();
@@ -935,6 +991,7 @@ impl SlideEditor {
                 if let Some(s) = e.settings.as_mut() {
                     s.customize = None;
                 }
+                e.close_child_dialog();
                 cx.notify();
             })));
         let _ = changed;

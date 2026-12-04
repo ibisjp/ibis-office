@@ -6,7 +6,7 @@
 //! place, icon and shortcut); what they do and whether they are checked is here.
 
 use crate::shell::chrome::Menus;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// Mark the line `id` as checked or not (nothing if the menus do not have it).
@@ -18,7 +18,7 @@ fn check(menus: &mut Menus, id: &str, checked: bool) {
 
 /// Connect the View menu's lines of a presentation. Called first by the presentation's `menus()`, while the menus hold
 /// only the shell's lines (so an id names one line).
-pub(crate) fn connect(editor: &SlideEditor, menus: &mut Menus) {
+pub(crate) fn connect(editor: &BaseEditor, menus: &mut Menus) {
     check(menus, "pptx.normal-view", editor.is_normal_view());
     menus.connect("pptx.normal-view", |this, window, cx| this.switch_to_normal_view(window, cx));
     check(menus, "pptx.outline-view", editor.is_outline_view());

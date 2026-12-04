@@ -10,10 +10,10 @@ use gpui_kit::component::{Icon, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use crate::shell::palette::rgb;
-use ibis_doc_model::{Command, ShapeId};
+use ibis_doc_model::ShapeId;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::icons::Material;
 use crate::ext::*;
 
@@ -24,7 +24,7 @@ pub(crate) struct ReadingOrderPane {
 }
 
 #[ibis_office_macros::editor_ext(ReadingOrderPaneExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// 読み上げ順序ペインの開閉トグル
     pub(crate) fn toggle_reading_order_pane(&mut self, cx: &mut Context<Self>) {
         if let Some(s) = self.pptx_mut() {
@@ -61,7 +61,7 @@ impl SlideEditor {
             curr_idx + 1
         };
         self.set_selection(vec![shape]);
-        self.run(vec![Command::MoveShape { slide: slide_id, shape, index: new_idx }], cx);
+        crate::shell::document_values::SHAPE_POSITION.set(self, &(slide_id, shape), Some(new_idx), cx);
     }
 
     /// 視覚的配置に基づいて論理的な読み上げ順序に自動整列する
@@ -113,18 +113,18 @@ impl SlideEditor {
 
         // 現在の shapes から target_order の順序へ並べ替える MoveShape の列を生成
         let mut sim = current_order;
-        let mut commands = Vec::new();
+        let mut moves = Vec::new();
         for (target_idx, &id) in target_order.iter().enumerate() {
             let current_pos = sim.iter().position(|&x| x == id).unwrap();
             if current_pos != target_idx {
                 sim.remove(current_pos);
                 sim.insert(target_idx, id);
-                commands.push(Command::MoveShape { slide: slide_id, shape: id, index: target_idx });
+                moves.push((id, target_idx));
             }
         }
 
-        if !commands.is_empty() {
-            self.run(commands, cx);
+        if !moves.is_empty() {
+            crate::document_values::REORDER_SHAPES.run(self, (slide_id, moves), cx);
         }
     }
 
@@ -133,7 +133,7 @@ impl SlideEditor {
         let slide = self.current_slide;
         let is_decorative = self.slide().decorative_shapes.contains(&shape);
         self.set_selection(vec![shape]);
-        self.run(vec![Command::SetShapeDecorative { slide, shape, decorative: !is_decorative }], cx);
+        crate::document_values::SHAPE_DECORATIVE.set(self, &(slide, shape), !is_decorative, cx);
     }
 
     /// Context menu entries for a shape row in the Reading Order Pane.
@@ -233,7 +233,7 @@ impl SlideEditor {
                 if let Some(index) = e.slide().shape_index(target) {
                     let slide = e.current_slide;
                     e.set_selection(vec![shape]);
-                    e.run(vec![Command::MoveShape {slide, shape, index}], cx);
+                    crate::shell::document_values::SHAPE_POSITION.set(e, &(slide, shape), Some(index), cx);
                 }
             }, cx).headerless();
             // The right click of a row opens its menu.

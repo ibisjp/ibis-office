@@ -24,7 +24,21 @@ pub mod picture_svg;
 pub(crate) mod soft_edge;
 #[cfg(all(feature = "export", not(target_family = "wasm")))]
 pub(crate) mod cmyk_jpeg;
+pub use ibis_office_base::picture_cache;
+
+/// What a scenario's pictures leave in the process (the caches of the main thread, the limit and the switch of the tests): the next scenario starts from the application's own start.
+pub fn forget_pictures_for_test() {
+    blur_shadow::forget_all();
+    soft_edge::forget_all();
+    web_image::forget_all();
+    web_image::set_fetcher(None);
+    ibis_office_base::picture_cache::set_limit(ibis_office_base::picture_cache::DEFAULT_LIMIT);
+    ibis_office_base::picture_cache::set_downscale(ibis_office_base::picture_cache::Downscale::Cpu);
+}
 pub mod preload;
+#[cfg(target_family = "wasm")]
+pub(crate) mod browser_shrink;
+pub mod shrink_decode;
 pub mod gradient;
 pub mod line_break;
 pub(crate) mod math_font;
@@ -33,12 +47,15 @@ pub mod rich_text;
 pub(crate) mod rotated_text;
 pub mod shape_view;
 pub mod subset_fonts;
+#[cfg(all(test, not(target_family = "wasm")))]
+mod font_file_tests;
 pub mod table_view;
 pub mod web_image;
 
 pub use shape_view::ColorMode;
 
 pub mod vertical_text;
+pub mod wordart_vertical;
 pub mod ime_text;
 pub mod markup_view;
 pub mod media_player;

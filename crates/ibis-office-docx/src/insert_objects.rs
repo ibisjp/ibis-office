@@ -12,7 +12,7 @@ use ibis_doc_model::{
 };
 
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 pub(crate) const DOCX_WORDART_STYLES: &[(&'static str, &'static str, &'static str)] = &[
@@ -25,7 +25,7 @@ pub(crate) const DOCX_WORDART_STYLES: &[(&'static str, &'static str, &'static st
 ];
 
 #[ibis_office_macros::editor_ext(InsertObjects)]
-impl SlideEditor {
+impl BaseEditor {
     /// 挿入 > アイコン…: insert a bundled Material icon as an SVG picture at the caret.
     pub(crate) fn doc_insert_icon(&mut self, icon_name: &str, cx: &mut Context<Self>) -> bool {
         let Some((_, caret)) = self.text_selection() else { return false };

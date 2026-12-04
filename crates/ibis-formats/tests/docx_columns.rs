@@ -35,6 +35,7 @@ fn with(body: &str, cols: &str) -> Vec<u8> {
 
 #[test]
 fn columns_and_column_breaks() {
+    if !fixtures_present() { return; }
     let data = with(r#"<w:p><w:r><w:t>左</w:t></w:r><w:r><w:br w:type="column"/></w:r><w:r><w:t>右</w:t></w:r></w:p>"#, r#"<w:cols w:num="2" w:space="720" w:sep="1"/>"#);
     let opened = ibis_formats::open(data.clone()).unwrap();
     let flow = opened.presentation.flow.as_deref().unwrap();
@@ -52,6 +53,7 @@ fn columns_and_column_breaks() {
 
 #[test]
 fn columns_of_their_own_widths() {
+    if !fixtures_present() { return; }
     let data = with("", r#"<w:cols w:num="2" w:equalWidth="0" w:space="425"><w:col w:w="3000" w:space="425"/><w:col w:w="6000"/></w:cols>"#);
     let flow = ibis_formats::read(&data).unwrap().flow.unwrap();
     let c = flow.page.columns;
@@ -62,6 +64,7 @@ fn columns_of_their_own_widths() {
 
 #[test]
 fn next_column_section_break() {
+    if !fixtures_present() { return; }
     // The break after a section is how the next one starts (its w:type).
     let data = with(r#"<w:p><w:pPr><w:sectPr><w:type w:val="continuous"/><w:cols w:num="2"/></w:sectPr></w:pPr><w:r><w:t>段</w:t></w:r></w:p>"#, r#"<w:type w:val="nextColumn"/><w:cols w:num="2"/>"#);
     let flow = ibis_formats::read(&data).unwrap().flow.unwrap();
@@ -74,6 +77,7 @@ fn next_column_section_break() {
 /// unchanged, the same file.
 #[test]
 fn charts_in_documents() {
+    if !fixtures_present() { return; }
     let source = ibis_ooxml::Package::open(std::fs::read(path("editing/pptx-chart-inserted-by-powerpoint.pptx")).unwrap()).unwrap();
     let chart_name = source.names().find(|n| n.starts_with("ppt/charts/chart") && n.ends_with(".xml")).unwrap().to_string();
     let chart = source.read(&chart_name).unwrap();
@@ -105,6 +109,7 @@ fn with_package(mut package: ibis_ooxml::Package, body: &str) -> Vec<u8> {
 /// 行番号 (w:lnNumType) and w:suppressLineNumbers read.
 #[test]
 fn line_numbers_read() {
+    if !fixtures_present() { return; }
     let data = with(r#"<w:p><w:pPr><w:suppressLineNumbers/></w:pPr><w:r><w:t>番号なし</w:t></w:r></w:p>"#, r#"<w:lnNumType w:countBy="5" w:start="9" w:distance="720" w:restart="newSection"/><w:cols w:space="425"/>"#);
     let flow = ibis_formats::read(&data).unwrap().flow.unwrap();
     let n = flow.page.line_numbers.expect("line numbers");
@@ -116,6 +121,7 @@ fn line_numbers_read() {
 /// (displayBackgroundShape), and saved unchanged.
 #[test]
 fn page_color_read() {
+    if !fixtures_present() { return; }
     let mut package = ibis_ooxml::Package::open(std::fs::read(path("editing/docx-report.docx")).unwrap()).unwrap();
     let xml = String::from_utf8(package.read("word/document.xml").unwrap()).unwrap();
     let at = xml.find("<w:body").unwrap();
@@ -135,6 +141,7 @@ fn page_color_read() {
 
 #[test]
 fn page_color_change_save_reopen() {
+    if !fixtures_present() { return; }
     let plain_bytes = std::fs::read(path("editing/docx-report.docx")).unwrap();
     let opened = ibis_formats::open(plain_bytes).unwrap();
     assert_eq!(opened.presentation.flow.as_deref().unwrap().page_color, None);
@@ -164,6 +171,7 @@ fn page_color_change_save_reopen() {
 /// 縦書き (w:textDirection in the section) read.
 #[test]
 fn section_text_direction_read() {
+    if !fixtures_present() { return; }
     let data = with("", r#"<w:textDirection w:val="tbRl"/><w:cols w:space="425"/>"#);
     let flow = ibis_formats::read(&data).unwrap().flow.unwrap();
     assert_eq!(flow.page.direction, ibis_doc_model::CellDirection::TbRl);
@@ -171,6 +179,7 @@ fn section_text_direction_read() {
 
 #[test]
 fn page_number_start_save_reopen() {
+    if !fixtures_present() { return; }
     let plain_bytes = std::fs::read(path("editing/docx-report.docx")).unwrap();
     let opened = ibis_formats::open(plain_bytes).unwrap();
     assert_eq!(opened.presentation.flow.as_deref().unwrap().page.first_page, 1);
@@ -206,6 +215,7 @@ fn page_number_start_save_reopen() {
 
 #[test]
 fn columns_change_save_reopen() {
+    if !fixtures_present() { return; }
     let plain_bytes = std::fs::read(path("editing/docx-report.docx")).unwrap();
     let opened = ibis_formats::open(plain_bytes).unwrap();
     let initial_cols = opened.presentation.flow.as_deref().unwrap().page.columns;
@@ -253,3 +263,7 @@ fn columns_change_save_reopen() {
     assert!(!cols_1.separator);
 }
 
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
+}

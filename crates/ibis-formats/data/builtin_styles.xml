@@ -1,0 +1,1012 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+    <w:name w:val="Normal" />
+    <w:qFormat />
+    <w:pPr>
+      <w:widowControl w:val="0" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading1">
+    <w:name w:val="heading 1" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:link w:val="Heading1Char" />
+    <w:uiPriority w:val="9" />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:keepLines />
+      <w:spacing w:before="280" w:after="80" />
+      <w:outlineLvl w:val="0" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+      <w:sz w:val="32" />
+      <w:szCs w:val="32" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading2">
+    <w:name w:val="heading 2" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:link w:val="Heading2Char" />
+    <w:uiPriority w:val="9" />
+    <w:unhideWhenUsed />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:keepLines />
+      <w:spacing w:before="160" w:after="80" />
+      <w:outlineLvl w:val="1" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+      <w:sz w:val="28" />
+      <w:szCs w:val="28" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading3">
+    <w:name w:val="heading 3" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:link w:val="Heading3Char" />
+    <w:uiPriority w:val="9" />
+    <w:unhideWhenUsed />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:keepLines />
+      <w:spacing w:before="160" w:after="80" />
+      <w:outlineLvl w:val="2" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+      <w:sz w:val="24" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading4">
+    <w:name w:val="heading 4" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:link w:val="Heading4Char" />
+    <w:uiPriority w:val="9" />
+    <w:unhideWhenUsed />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:keepLines />
+      <w:spacing w:before="80" w:after="40" />
+      <w:outlineLvl w:val="3" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading5">
+    <w:name w:val="heading 5" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:link w:val="Heading5Char" />
+    <w:uiPriority w:val="9" />
+    <w:unhideWhenUsed />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:keepLines />
+      <w:spacing w:before="80" w:after="40" />
+      <w:ind w:leftChars="100" w:left="100" />
+      <w:outlineLvl w:val="4" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading6">
+    <w:name w:val="heading 6" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:link w:val="Heading6Char" />
+    <w:uiPriority w:val="9" />
+    <w:unhideWhenUsed />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:keepLines />
+      <w:spacing w:before="80" w:after="40" />
+      <w:ind w:leftChars="200" w:left="200" />
+      <w:outlineLvl w:val="5" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading7">
+    <w:name w:val="heading 7" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:link w:val="Heading7Char" />
+    <w:uiPriority w:val="9" />
+    <w:unhideWhenUsed />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:keepLines />
+      <w:spacing w:before="80" w:after="40" />
+      <w:ind w:leftChars="300" w:left="300" />
+      <w:outlineLvl w:val="6" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading8">
+    <w:name w:val="heading 8" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:link w:val="Heading8Char" />
+    <w:uiPriority w:val="9" />
+    <w:unhideWhenUsed />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:keepLines />
+      <w:spacing w:before="80" w:after="40" />
+      <w:ind w:leftChars="400" w:left="400" />
+      <w:outlineLvl w:val="7" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading9">
+    <w:name w:val="heading 9" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:link w:val="Heading9Char" />
+    <w:uiPriority w:val="9" />
+    <w:unhideWhenUsed />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:keepLines />
+      <w:spacing w:before="80" w:after="40" />
+      <w:ind w:leftChars="500" w:left="500" />
+      <w:outlineLvl w:val="8" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Title">
+    <w:name w:val="Title" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:link w:val="TitleChar" />
+    <w:uiPriority w:val="10" />
+    <w:qFormat />
+    <w:pPr>
+      <w:spacing w:after="80" />
+      <w:contextualSpacing />
+      <w:jc w:val="center" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:spacing w:val="-10" />
+      <w:kern w:val="28" />
+      <w:sz w:val="56" />
+      <w:szCs w:val="56" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Subtitle">
+    <w:name w:val="Subtitle" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:link w:val="SubtitleChar" />
+    <w:uiPriority w:val="11" />
+    <w:qFormat />
+    <w:pPr>
+      <w:numPr>
+        <w:ilvl w:val="1" />
+      </w:numPr>
+      <w:spacing w:after="160" />
+      <w:jc w:val="center" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="595959" w:themeColor="text1" w:themeTint="A6" />
+      <w:spacing w:val="15" />
+      <w:sz w:val="28" />
+      <w:szCs w:val="28" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Quote">
+    <w:name w:val="Quote" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:link w:val="QuoteChar" />
+    <w:uiPriority w:val="29" />
+    <w:qFormat />
+    <w:pPr>
+      <w:spacing w:before="160" w:after="160" />
+      <w:jc w:val="center" />
+    </w:pPr>
+    <w:rPr>
+      <w:i />
+      <w:iCs />
+      <w:color w:val="404040" w:themeColor="text1" w:themeTint="BF" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="ListParagraph">
+    <w:name w:val="List Paragraph" />
+    <w:basedOn w:val="Normal" />
+    <w:uiPriority w:val="34" />
+    <w:qFormat />
+    <w:pPr>
+      <w:ind w:left="720" />
+      <w:contextualSpacing />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="IntenseEmphasis">
+    <w:name w:val="Intense Emphasis" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:uiPriority w:val="21" />
+    <w:qFormat />
+    <w:rPr>
+      <w:i />
+      <w:iCs />
+      <w:color w:val="0F4761" w:themeColor="accent1" w:themeShade="BF" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="IntenseQuote">
+    <w:name w:val="Intense Quote" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:link w:val="IntenseQuoteChar" />
+    <w:uiPriority w:val="30" />
+    <w:qFormat />
+    <w:pPr>
+      <w:pBdr>
+        <w:top w:val="single" w:sz="4" w:space="10" w:color="0F4761" w:themeColor="accent1" w:themeShade="BF" />
+        <w:bottom w:val="single" w:sz="4" w:space="10" w:color="0F4761" w:themeColor="accent1" w:themeShade="BF" />
+      </w:pBdr>
+      <w:spacing w:before="360" w:after="360" />
+      <w:ind w:left="864" w:right="864" />
+      <w:jc w:val="center" />
+    </w:pPr>
+    <w:rPr>
+      <w:i />
+      <w:iCs />
+      <w:color w:val="0F4761" w:themeColor="accent1" w:themeShade="BF" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="IntenseReference">
+    <w:name w:val="Intense Reference" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:uiPriority w:val="32" />
+    <w:qFormat />
+    <w:rPr>
+      <w:b />
+      <w:bCs />
+      <w:smallCaps />
+      <w:color w:val="0F4761" w:themeColor="accent1" w:themeShade="BF" />
+      <w:spacing w:val="5" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Index1">
+    <w:name w:val="index 1" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:left="210" w:hangingChars="100" w:hanging="210" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Index2">
+    <w:name w:val="index 2" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="100" w:left="100" w:hangingChars="100" w:hanging="210" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Index3">
+    <w:name w:val="index 3" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="200" w:left="200" w:hangingChars="100" w:hanging="210" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Index4">
+    <w:name w:val="index 4" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="300" w:left="300" w:hangingChars="100" w:hanging="210" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Index5">
+    <w:name w:val="index 5" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="400" w:left="400" w:hangingChars="100" w:hanging="210" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Index6">
+    <w:name w:val="index 6" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="500" w:left="500" w:hangingChars="100" w:hanging="210" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Index7">
+    <w:name w:val="index 7" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="600" w:left="600" w:hangingChars="100" w:hanging="210" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Index8">
+    <w:name w:val="index 8" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="700" w:left="700" w:hangingChars="100" w:hanging="210" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Index9">
+    <w:name w:val="index 9" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="800" w:left="800" w:hangingChars="100" w:hanging="210" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="IndexHeading">
+    <w:name w:val="index heading" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Index1" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:b />
+      <w:bCs />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TableofAuthorities">
+    <w:name w:val="table of authorities" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:left="210" w:hangingChars="100" w:hanging="210" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TOAHeading">
+    <w:name w:val="toa heading" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:spacing w:before="180" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:sz w:val="24" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TableofFigures">
+    <w:name w:val="table of figures" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="200" w:hangingChars="200" w:hanging="200" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TOC1">
+    <w:name w:val="toc 1" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="39" />
+    <w:unhideWhenUsed />
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TOC2">
+    <w:name w:val="toc 2" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="39" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="100" w:left="210" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TOC3">
+    <w:name w:val="toc 3" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="39" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="200" w:left="420" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TOC4">
+    <w:name w:val="toc 4" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="39" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="300" w:left="630" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TOC5">
+    <w:name w:val="toc 5" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="39" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="400" w:left="840" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TOC6">
+    <w:name w:val="toc 6" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="39" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="500" w:left="1050" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TOC7">
+    <w:name w:val="toc 7" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="39" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="600" w:left="1260" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TOC8">
+    <w:name w:val="toc 8" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="39" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="700" w:left="1470" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TOC9">
+    <w:name w:val="toc 9" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:autoRedefine />
+    <w:uiPriority w:val="39" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="800" w:left="1680" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Header">
+    <w:name w:val="header" />
+    <w:basedOn w:val="Normal" />
+    <w:link w:val="HeaderChar" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:tabs>
+        <w:tab w:val="center" w:pos="4252" />
+        <w:tab w:val="right" w:pos="8504" />
+      </w:tabs>
+      <w:snapToGrid w:val="0" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Footer">
+    <w:name w:val="footer" />
+    <w:basedOn w:val="Normal" />
+    <w:link w:val="FooterChar" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:tabs>
+        <w:tab w:val="center" w:pos="4252" />
+        <w:tab w:val="right" w:pos="8504" />
+      </w:tabs>
+      <w:snapToGrid w:val="0" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Caption">
+    <w:name w:val="caption" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:uiPriority w:val="35" />
+    <w:unhideWhenUsed />
+    <w:qFormat />
+    <w:rPr>
+      <w:b />
+      <w:bCs />
+      <w:szCs w:val="21" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="FootnoteText">
+    <w:name w:val="footnote text" />
+    <w:basedOn w:val="Normal" />
+    <w:link w:val="FootnoteTextChar" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:snapToGrid w:val="0" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="EndnoteText">
+    <w:name w:val="endnote text" />
+    <w:basedOn w:val="Normal" />
+    <w:link w:val="EndnoteTextChar" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:snapToGrid w:val="0" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="BodyText">
+    <w:name w:val="Body Text" />
+    <w:basedOn w:val="Normal" />
+    <w:link w:val="BodyTextChar" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="BodyText2">
+    <w:name w:val="Body Text 2" />
+    <w:basedOn w:val="Normal" />
+    <w:link w:val="BodyText2Char" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:spacing w:line="480" w:lineRule="auto" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="BodyText3">
+    <w:name w:val="Body Text 3" />
+    <w:basedOn w:val="Normal" />
+    <w:link w:val="BodyText3Char" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:rPr>
+      <w:sz w:val="16" />
+      <w:szCs w:val="16" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="BodyTextIndent">
+    <w:name w:val="Body Text Indent" />
+    <w:basedOn w:val="Normal" />
+    <w:link w:val="BodyTextIndentChar" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="400" w:left="851" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="BodyTextFirstIndent">
+    <w:name w:val="Body Text First Indent" />
+    <w:basedOn w:val="BodyText" />
+    <w:link w:val="BodyTextFirstIndentChar" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:firstLineChars="100" w:firstLine="210" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="BlockText">
+    <w:name w:val="Block Text" />
+    <w:basedOn w:val="Normal" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:leftChars="700" w:left="1440" w:rightChars="700" w:right="1440" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="PlainText">
+    <w:name w:val="Plain Text" />
+    <w:basedOn w:val="Normal" />
+    <w:link w:val="PlainTextChar" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="minorEastAsia" w:hAnsi="Courier New" w:cs="Courier New" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="List">
+    <w:name w:val="List" />
+    <w:basedOn w:val="Normal" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:ind w:left="200" w:hangingChars="200" w:hanging="200" />
+      <w:contextualSpacing />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="ListBullet">
+    <w:name w:val="List Bullet" />
+    <w:basedOn w:val="Normal" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:numPr>
+        <w:numId w:val="1" />
+      </w:numPr>
+      <w:contextualSpacing />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="ListNumber">
+    <w:name w:val="List Number" />
+    <w:basedOn w:val="Normal" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:pPr>
+      <w:numPr>
+        <w:numId w:val="2" />
+      </w:numPr>
+      <w:contextualSpacing />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="NoSpacing">
+    <w:name w:val="No Spacing" />
+    <w:uiPriority w:val="1" />
+    <w:qFormat />
+    <w:pPr>
+      <w:widowControl w:val="0" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Bibliography">
+    <w:name w:val="Bibliography" />
+    <w:basedOn w:val="Normal" />
+    <w:next w:val="Normal" />
+    <w:uiPriority w:val="37" />
+    <w:unhideWhenUsed />
+  </w:style>
+  <w:style w:type="character" w:styleId="Strong">
+    <w:name w:val="Strong" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:uiPriority w:val="22" />
+    <w:qFormat />
+    <w:rPr>
+      <w:b />
+      <w:bCs />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="Emphasis">
+    <w:name w:val="Emphasis" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:uiPriority w:val="20" />
+    <w:qFormat />
+    <w:rPr>
+      <w:i />
+      <w:iCs />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="SubtleEmphasis">
+    <w:name w:val="Subtle Emphasis" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:uiPriority w:val="19" />
+    <w:qFormat />
+    <w:rPr>
+      <w:i />
+      <w:iCs />
+      <w:color w:val="404040" w:themeColor="text1" w:themeTint="BF" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="SubtleReference">
+    <w:name w:val="Subtle Reference" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:uiPriority w:val="31" />
+    <w:qFormat />
+    <w:rPr>
+      <w:smallCaps />
+      <w:color w:val="5A5A5A" w:themeColor="text1" w:themeTint="A5" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="BookTitle">
+    <w:name w:val="Book Title" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:uiPriority w:val="33" />
+    <w:qFormat />
+    <w:rPr>
+      <w:b />
+      <w:bCs />
+      <w:i />
+      <w:iCs />
+      <w:spacing w:val="5" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="Hyperlink">
+    <w:name w:val="Hyperlink" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:rPr>
+      <w:color w:val="467886" w:themeColor="hyperlink" />
+      <w:u w:val="single" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="FootnoteReference">
+    <w:name w:val="footnote reference" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+    <w:rPr>
+      <w:vertAlign w:val="superscript" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="PageNumber">
+    <w:name w:val="page number" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:uiPriority w:val="99" />
+    <w:unhideWhenUsed />
+  </w:style>
+  <w:style w:type="character" w:styleId="Heading1Char">
+    <w:name w:val="Heading 1 Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Heading1" />
+    <w:uiPriority w:val="9" />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+      <w:sz w:val="32" />
+      <w:szCs w:val="32" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="Heading2Char">
+    <w:name w:val="Heading 2 Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Heading2" />
+    <w:uiPriority w:val="9" />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+      <w:sz w:val="28" />
+      <w:szCs w:val="28" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="Heading3Char">
+    <w:name w:val="Heading 3 Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Heading3" />
+    <w:uiPriority w:val="9" />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+      <w:sz w:val="24" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="Heading4Char">
+    <w:name w:val="Heading 4 Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Heading4" />
+    <w:uiPriority w:val="9" />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="Heading5Char">
+    <w:name w:val="Heading 5 Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Heading5" />
+    <w:uiPriority w:val="9" />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="Heading6Char">
+    <w:name w:val="Heading 6 Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Heading6" />
+    <w:uiPriority w:val="9" />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="Heading7Char">
+    <w:name w:val="Heading 7 Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Heading7" />
+    <w:uiPriority w:val="9" />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="Heading8Char">
+    <w:name w:val="Heading 8 Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Heading8" />
+    <w:uiPriority w:val="9" />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="Heading9Char">
+    <w:name w:val="Heading 9 Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Heading9" />
+    <w:uiPriority w:val="9" />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="000000" w:themeColor="text1" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="TitleChar">
+    <w:name w:val="Title Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Title" />
+    <w:uiPriority w:val="10" />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:spacing w:val="-10" />
+      <w:kern w:val="28" />
+      <w:sz w:val="56" />
+      <w:szCs w:val="56" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="SubtitleChar">
+    <w:name w:val="Subtitle Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Subtitle" />
+    <w:uiPriority w:val="11" />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:color w:val="595959" w:themeColor="text1" w:themeTint="A6" />
+      <w:spacing w:val="15" />
+      <w:sz w:val="28" />
+      <w:szCs w:val="28" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="QuoteChar">
+    <w:name w:val="Quote Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Quote" />
+    <w:uiPriority w:val="29" />
+    <w:rPr>
+      <w:i />
+      <w:iCs />
+      <w:color w:val="404040" w:themeColor="text1" w:themeTint="BF" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="IntenseQuoteChar">
+    <w:name w:val="Intense Quote Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="IntenseQuote" />
+    <w:uiPriority w:val="30" />
+    <w:rPr>
+      <w:i />
+      <w:iCs />
+      <w:color w:val="0F4761" w:themeColor="accent1" w:themeShade="BF" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="HeaderChar">
+    <w:name w:val="Header Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Header" />
+    <w:uiPriority w:val="99" />
+  </w:style>
+  <w:style w:type="character" w:styleId="FooterChar">
+    <w:name w:val="Footer Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="Footer" />
+    <w:uiPriority w:val="99" />
+  </w:style>
+  <w:style w:type="character" w:styleId="FootnoteTextChar">
+    <w:name w:val="Footnote text Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="FootnoteText" />
+    <w:uiPriority w:val="99" />
+  </w:style>
+  <w:style w:type="character" w:styleId="EndnoteTextChar">
+    <w:name w:val="Endnote text Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="EndnoteText" />
+    <w:uiPriority w:val="99" />
+  </w:style>
+  <w:style w:type="character" w:styleId="BodyTextChar">
+    <w:name w:val="Body Text Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="BodyText" />
+    <w:uiPriority w:val="99" />
+  </w:style>
+  <w:style w:type="character" w:styleId="BodyText2Char">
+    <w:name w:val="Body Text 2 Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="BodyText2" />
+    <w:uiPriority w:val="99" />
+  </w:style>
+  <w:style w:type="character" w:styleId="BodyText3Char">
+    <w:name w:val="Body Text 3 Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="BodyText3" />
+    <w:uiPriority w:val="99" />
+    <w:rPr>
+      <w:sz w:val="16" />
+      <w:szCs w:val="16" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="BodyTextIndentChar">
+    <w:name w:val="Body Text Indent Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="BodyTextIndent" />
+    <w:uiPriority w:val="99" />
+  </w:style>
+  <w:style w:type="character" w:styleId="BodyTextFirstIndentChar">
+    <w:name w:val="Body Text First Indent Char" />
+    <w:basedOn w:val="BodyTextChar" />
+    <w:link w:val="BodyTextFirstIndent" />
+    <w:uiPriority w:val="99" />
+  </w:style>
+  <w:style w:type="character" w:styleId="PlainTextChar">
+    <w:name w:val="Plain Text Char" />
+    <w:basedOn w:val="DefaultParagraphFont" />
+    <w:link w:val="PlainText" />
+    <w:uiPriority w:val="99" />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="minorEastAsia" w:hAnsi="Courier New" w:cs="Courier New" />
+    </w:rPr>
+  </w:style>
+</w:styles>

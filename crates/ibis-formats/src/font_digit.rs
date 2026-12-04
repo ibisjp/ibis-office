@@ -87,6 +87,318 @@ fn measure(font: &str, pt: f64, dpi: f64) -> Option<u32> {
     }
 }
 
+/// The height of a standard row (a row with no height of its own) of a font on a device where the em is `ppem` pixels, from GDI's `TEXTMETRIC` values at that size, in pixels of
+/// the device: the screen (96 dpi, `printer` false) or Excel for Windows' printer (600 dpi, `printer` true). The pitch of a stacked (255 degrees) line is the same number
+/// (GitHub issue #189; Excel 365's screen (`StandardHeight` of 24 Normal fonts at 13 sizes) and PDFs and EMFs of 22 typefaces,
+/// `tasks/doc/requests/2026-11-28-189-stacked-pitch-xlsx-findings.md`).
+///
+/// - Screen: `tmDescent + 1 + max(ppem, 2 tmAscent - ppem + 2 floor(tmExternalLeading / 2))`, the 1 is the grid line: 296 of 312 sizes of 24 fonts; the 16 that differ are 2 px
+///   under Excel's (游ゴシック 36 pt, BIZ UD 8 and 9 pt) or fonts GDI maps to another face (HGGothicM).
+/// - Printer: `tmAscent + tmDescent + tmExternalLeading + 8` for a font without the Japanese code page (`ulCodePageRange1` bit 17), else
+///   `max(tmAscent + tmInternalLeading + 2 floor(tmExternalLeading / 2), ppem + 2) + 8`; the 8 is the grid line (8 pixels of 0.12 pt).
+///   `japanese` is that bit.
+pub fn standard_row_px_from_metrics(ascent: i32, descent: i32, external_leading: i32, ppem: i32, japanese: bool, printer: bool) -> i32 {
+    if !printer {
+        return descent + 1 + ppem.max(2 * ascent - ppem + 2 * (external_leading / 2));
+    }
+    // Never under the line's own height `tmAscent + tmDescent` (GitHub issue #305: UD デジタル 教科書体 N / NP / NK at 11 pt, ppem 92, tmAscent 81, tmDescent 25: 114 pixels in Excel 365's PDF, where the
+    // first two terms give 103 and 94 + 8; HG and BIZ UD typefaces, whose line is no higher than the em, are as before).
+    printed_row(ascent, descent, external_leading, ppem, japanese, GRID_LINE_PX)
+}
+
+/// The standard row of a font on Excel for Mac's PDF, in points: the printer's rule of `standard_row_px_from_metrics` where a pixel is a point (72 dpi, `ppem` = the size in
+/// points) and the grid line is 1 (GitHub issue #305, Excel for Mac's line pitch of 11 typefaces at 12 sizes, 8 to 36 pt, all whole points,
+/// `test/fixtures/office-truth/2026-11-30-305-mac-line-pitch-result.tsv`: all 84 of the 7 Latin typefaces and all 12 of メイリオ, and ＭＳ ゴシック and ＭＳ 明朝 from 11 pt (18 of 24); `tmAscent`
+/// and `tmDescent` are the file's `usWinAscent` and `usWinDescent` scaled to the em and rounded, without the `VDMX` group).
+pub fn standard_row_pt_mac(ascent: i32, descent: i32, external_leading: i32, ppem: i32, japanese: bool) -> i32 {
+    printed_row(ascent, descent, external_leading, ppem, japanese, 1)
+}
+
+fn printed_row(ascent: i32, descent: i32, external_leading: i32, ppem: i32, japanese: bool, grid: i32) -> i32 {
+    let japanese_row = (ascent + (ascent + descent - ppem) + 2 * (external_leading / 2)).max(ppem + 2).max(ascent + descent) + grid;
+    if japanese {
+        japanese_row
+    } else {
+        // The taller of the two: Excel 365's PDFs of workbooks whose Normal font is Segoe UI 9, 10, 11 and 12 pt (rows 108, 118, 131 and 141 px by the line's own height, 114, 124, 138 and
+        // 148 by the other formula, which is what Excel printed) and Verdana 11 pt (121 against 122). Where the line's own height is the larger (Arial, Calibri, Times New Roman, Courier
+        // New: 22 typefaces in all) it is the same number as before.
+        (ascent + descent + external_leading + grid).max(japanese_row)
+    }
+}
+
+/// The grid line in a printed row: 8 pixels of the printer (0.12 pt each).
+const GRID_LINE_PX: i32 = 8;
+
+/// A standard row of the printer split at the baseline of a stacked (255 degrees) line, in pixels: `(row, above, below)`, `above` from the top of the line to its baseline and `below` from the
+/// baseline to the bottom, `above + below = row + 2` (the two pixels of the grid line's halves; GitHub issue #189, Excel 365's PDFs of 4 fonts, a stack of 1 to 6 characters, top,
+/// centred and bottom aligned in a cell: the first baseline is `above` under the top, the last `below` over the bottom, a centred stack is `(n - 1) row + above + below` high). A font without the
+/// Japanese code page: `tmAscent + 4` and `tmDescent + tmExternalLeading + 6`; one with it: `tmAscent + 4 + floor(tmExternalLeading / 2)` and `tmInternalLeading + 6 + floor(tmExternalLeading / 2)`,
+/// or `tmAscent + 6` and `tmDescent + 6` where its row is `ppem + 10`.
+///
+/// Where the numbers come from, as far as it is known. The row is the line's own height (`tmAscent + tmDescent + tmExternalLeading`, the first branch) plus the grid line, 8 pixels of the printer
+/// (`GRID_LINE_PX` in `standard_row_px_from_metrics`) that is drawn centred on the cell's edge: half of it, 4 pixels, is above the line and 4 below. So the baseline is `tmAscent + 4` under the
+/// top edge, which is the `+ 4` of every branch. The bottom is `tmDescent + tmExternalLeading + 4` under the baseline by that reasoning, and Excel's PDFs have 2 pixels more (the `+ 6`): the
+/// stack's block is 2 pixels higher than its row, and no quantity of the font or of the sheet that makes 2 pixels is known (the same 2 in 4 fonts of 2 families and sizes 8 to 20 pt, 6 characters,
+/// three alignments). The `ppem + 10` branch has them 1 + 1 over the 4 + 4 of a line of the font's own height (`tmAscent + tmDescent = ppem`), the same 2 pixels as the other branches have,
+/// but how they are shared between the two sides is only known from ＭＳ 明朝 10.5 pt (6 and 6; BIZ UD ゴシック not measured for it).
+pub fn standard_row_parts_from_metrics(ascent: i32, descent: i32, external_leading: i32, ppem: i32, japanese: bool) -> (i32, i32, i32) {
+    if !japanese {
+        // The stacked line's own height (not `standard_row_px_from_metrics`' taller one for Segoe UI and Verdana: the stacked text of those was not measured).
+        return (ascent + descent + external_leading + GRID_LINE_PX, ascent + 4, descent + external_leading + 6);
+    }
+    let row = standard_row_px_from_metrics(ascent, descent, external_leading, ppem, japanese, true);
+    let internal_leading = ascent + descent - ppem;
+    let half = external_leading / 2;
+    if ascent + internal_leading + 2 * half >= ppem + 2 {
+        (row, ascent + 4 + half, internal_leading + 6 + half)
+    } else {
+        (row, ascent + 6, descent + 6)
+    }
+}
+
+/// `standard_row_px` and the parts of the printer's row (`standard_row_parts_from_metrics`) of `font` at `pt` points; `None` without GDI.
+pub fn standard_row_parts(font: &str, pt: f64) -> Option<(i32, i32, i32)> {
+    (0..3).find_map(|_| measure_row_parts(font, pt))
+}
+
+/// The standard row of `font` at `pt` points, in pixels of a `dpi` device (96, the screen, or 600, the printer), as Excel for Windows works it out from GDI's
+/// text metrics (`standard_row_px_from_metrics`); `None` where GDI is not there or for another resolution.
+pub fn standard_row_px(font: &str, pt: f64, dpi: f64) -> Option<u32> {
+    standard_row_px_bold(font, pt, dpi, false)
+}
+
+/// `standard_row_px` of the font's bold face (`lfWeight` 700 where `bold`): GDI's metrics of the bold face differ (Arial 11 pt on the printer: 118 pixels bold, 114 regular).
+pub fn standard_row_px_bold(font: &str, pt: f64, dpi: f64, bold: bool) -> Option<u32> {
+    thread_local! {
+        static CACHE: RefCell<HashMap<(String, u64, u64, bool), Option<u32>>> = RefCell::new(HashMap::new());
+    }
+    let key = (font.to_string(), pt.to_bits(), dpi.to_bits(), bold);
+    if let Some(hit) = CACHE.with(|c| c.borrow().get(&key).copied()) {
+        return hit;
+    }
+    let measured = (0..3).find_map(|_| measure_row(font, pt, dpi, bold));
+    if measured.is_some() {
+        CACHE.with(|c| c.borrow_mut().insert(key, measured));
+    }
+    measured
+}
+
+fn measure_row(font: &str, pt: f64, dpi: f64, bold: bool) -> Option<u32> {
+    let printer = if dpi == 600.0 {
+        true
+    } else if dpi == 96.0 {
+        false
+    } else {
+        return None;
+    };
+    measure_row_metrics(font, pt, printer, bold).map(|(row, _, _)| row as u32)
+}
+
+fn measure_row_parts(font: &str, pt: f64) -> Option<(i32, i32, i32)> {
+    measure_row_metrics(font, pt, true, false)
+}
+
+/// The metrics of a typeface by name at an em in pixels: `(tmAscent, tmDescent, tmExternalLeading, has the Japanese code page)`, for the typefaces Office ships that a PC may not have
+/// (set by the render crate from its table, `font_metrics::office_font_face`). Asked only where GDI gives another face for the name.
+pub type MissingFaceMetrics = fn(&str, i32) -> Option<(i32, i32, i32, bool)>;
+
+static MISSING_FACE: std::sync::OnceLock<MissingFaceMetrics> = std::sync::OnceLock::new();
+
+/// Sets `MissingFaceMetrics` (the first call counts).
+pub fn set_missing_face_metrics(f: MissingFaceMetrics) {
+    let _ = MISSING_FACE.set(f);
+}
+
+#[cfg(windows)]
+fn measure_row_metrics(font: &str, pt: f64, printer: bool, bold: bool) -> Option<(i32, i32, i32)> {
+    let dpi = if printer { 600.0 } else { 96.0 };
+    let _turn = GDI.lock().unwrap_or_else(|e| e.into_inner());
+    use std::ffi::c_void;
+    #[repr(C)]
+    struct TextMetric {
+        height: i32,
+        ascent: i32,
+        descent: i32,
+        internal_leading: i32,
+        external_leading: i32,
+        rest: [i32; 8],
+        tail: [u8; 24],
+    }
+    #[link(name = "gdi32")]
+    unsafe extern "system" {
+        fn CreateFontW(height: i32, width: i32, escapement: i32, orientation: i32, weight: i32, italic: u32, underline: u32, strike_out: u32, charset: u32, out_precision: u32, clip_precision: u32, quality: u32, pitch_and_family: u32, face: *const u16) -> *mut c_void;
+        fn CreateCompatibleDC(dc: *mut c_void) -> *mut c_void;
+        fn SelectObject(dc: *mut c_void, object: *mut c_void) -> *mut c_void;
+        fn GetTextMetricsW(dc: *mut c_void, metrics: *mut TextMetric) -> i32;
+        fn GetTextFaceW(dc: *mut c_void, count: i32, face: *mut u16) -> i32;
+        fn GetFontData(dc: *mut c_void, table: u32, offset: u32, buffer: *mut u8, size: u32) -> u32;
+        fn DeleteObject(object: *mut c_void) -> i32;
+        fn DeleteDC(dc: *mut c_void) -> i32;
+    }
+    if font.is_empty() || pt <= 0.0 {
+        return None;
+    }
+    let name: Vec<u16> = font.encode_utf16().chain(std::iter::once(0)).collect();
+    if name.len() > 32 {
+        return None;
+    }
+    let ppem = (pt * dpi / 72.0).round() as i32;
+    // SAFETY: plain GDI calls on objects made and freed here.
+    unsafe {
+        let dc = CreateCompatibleDC(std::ptr::null_mut());
+        if dc.is_null() {
+            return None;
+        }
+        let weight = if bold { 700 } else { 400 };
+        let mut object = CreateFontW(-ppem, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 0, 0, name.as_ptr());
+        let mut old = std::ptr::null_mut();
+        if !object.is_null() {
+            old = SelectObject(dc, object);
+            // GDI maps a name it does not know to another face. Office names a face of a cloud family `<family>-<R or B>` ("UD デジタル 教科書体 N-R": the file's name table has the family
+            // "UD デジタル 教科書体 N" with the style Regular or Bold): the family without the suffix, the weight by the letter (GitHub issue #305).
+            let mut face = [0u16; 64];
+            let got = GetTextFaceW(dc, 64, face.as_mut_ptr()).max(1) as usize - 1;
+            if face[..got.min(63)] != name[..name.len() - 1] {
+                let text: Vec<u16> = name[..name.len() - 1].to_vec();
+                if let [stem @ .., 0x2D, letter @ (0x52 | 0x42)] = text.as_slice() {
+                    let family: Vec<u16> = stem.iter().copied().chain(std::iter::once(0)).collect();
+                    let retry = CreateFontW(-ppem, 0, 0, 0, if *letter == 0x42 { 700 } else { weight }, 0, 0, 0, 1, 0, 0, 0, 0, family.as_ptr());
+                    if !retry.is_null() {
+                        SelectObject(dc, retry);
+                        let got = GetTextFaceW(dc, 64, face.as_mut_ptr()).max(1) as usize - 1;
+                        if face[..got.min(63)] == family[..family.len() - 1] {
+                            DeleteObject(object);
+                            object = retry;
+                        } else {
+                            SelectObject(dc, object);
+                            DeleteObject(retry);
+                        }
+                    }
+                }
+            }
+        }
+        let mut result = None;
+        if !object.is_null() {
+            let mut tm: TextMetric = std::mem::zeroed();
+            // GDI gave another face for a typeface this PC does not have (Aptos, a cloud font Office has in its own cache: GDI answers ＭＳ Ｐゴシック): the metrics the table of the typefaces Office
+            // ships has for the name are the ones Excel prints it by (GitHub issue #364: Aptos 11 pt 127 printer pixels, 15.24 pt; ＭＳ Ｐゴシック's row is 102).
+            let mut realized = [0u16; 64];
+            let got = GetTextFaceW(dc, 64, realized.as_mut_ptr()).max(1) as usize - 1;
+            if realized[..got.min(63)] != name[..name.len() - 1] && let Some((a, d, el, jp)) = MISSING_FACE.get().and_then(|f| f(font, ppem)) {
+                let row = standard_row_px_from_metrics(a, d, el, ppem, jp, printer);
+                let (_, above, below) = standard_row_parts_from_metrics(a, d, el, ppem, jp);
+                SelectObject(dc, old);
+                DeleteObject(object);
+                DeleteDC(dc);
+                return Some((row, above, below)).filter(|r| r.0 > 0);
+            }
+            if GetTextMetricsW(dc, &mut tm) != 0 {
+                // `ulCodePageRange1` of the OS/2 table (version 1 and later, at 78): bit 17 is the Japanese code page.
+                let mut code_pages = [0u8; 4];
+                let got = GetFontData(dc, u32::from_le_bytes(*b"OS/2"), 78, code_pages.as_mut_ptr(), 4);
+                let japanese = got == 4 && u32::from_be_bytes(code_pages) & (1 << 17) != 0;
+                let row = standard_row_px_from_metrics(tm.ascent, tm.descent, tm.external_leading, ppem, japanese, printer);
+                let (_, above, below) = standard_row_parts_from_metrics(tm.ascent, tm.descent, tm.external_leading, ppem, japanese);
+                result = Some((row, above, below)).filter(|r| r.0 > 0);
+            }
+            SelectObject(dc, old);
+            DeleteObject(object);
+        }
+        DeleteDC(dc);
+        result
+    }
+}
+
+#[cfg(not(windows))]
+fn measure_row_metrics(_font: &str, _pt: f64, _printer: bool, _bold: bool) -> Option<(i32, i32, i32)> {
+    None
+}
+
+#[cfg(all(test, windows))]
+mod gdi_row_tests {
+    use super::standard_row_px_bold as row;
+
+    /// GitHub issue #305: Excel 365's PDF pitch of 11 pt wrapped lines in pixels of 600 dpi, regular and bold (Arial 114 / 118, 游ゴシック 154 / 153), and the cloud family's name
+    /// "UD デジタル 教科書体 N-R" (GDI does not know it: it gives the face the family "UD デジタル 教科書体 N" has, 114).
+    #[test]
+    fn the_bold_face_and_a_cloud_familys_name_are_measured() {
+        assert_eq!(row("Arial", 11.0, 600.0, false), Some(114));
+        assert_eq!(row("Arial", 11.0, 600.0, true), Some(118));
+        assert_eq!(row("游ゴシック", 11.0, 600.0, false), Some(154)); // i18n-ok (typeface name)
+        assert_eq!(row("游ゴシック", 11.0, 600.0, true), Some(153)); // i18n-ok (typeface name)
+        assert_eq!(row("UD デジタル 教科書体 N-R", 11.0, 600.0, false), Some(114)); // i18n-ok (typeface name)
+        assert_eq!(row("UD デジタル 教科書体 N", 11.0, 600.0, false), Some(114)); // i18n-ok (typeface name)
+    }
+}
+
+#[cfg(test)]
+mod standard_row_tests {
+    use super::standard_row_px_from_metrics as row;
+
+    /// (font, ppem, tmAscent, tmDescent, tmExternalLeading, the standard row in pixels) as Excel for Windows 365 gives it on the screen (`StandardHeight` x 4/3) and on the printer.
+    #[test]
+    fn the_screen_row_follows_one_formula() {
+        let screen = [
+            ("Arial", 11, 11, 3, 0, 15), ("Arial", 15, 14, 3, 0, 19), ("Arial", 19, 18, 4, 1, 24), ("Arial", 32, 29, 7, 1, 40),
+            ("Calibri", 11, 10, 3, 0, 15), ("Calibri", 15, 14, 4, 0, 20), ("Calibri", 27, 26, 7, 0, 35), ("Calibri", 48, 46, 13, 0, 62),
+            ("Courier New", 15, 13, 4, 0, 20), ("Courier New", 24, 20, 7, 0, 32), ("Segoe UI", 13, 14, 3, 0, 19), ("Segoe UI", 19, 20, 5, 0, 27),
+            ("游ゴシック", 11, 11, 3, 3, 17), ("游ゴシック", 15, 15, 5, 5, 25), ("游ゴシック", 32, 32, 10, 10, 53),
+            ("メイリオ", 11, 12, 5, 0, 19), ("メイリオ", 15, 16, 7, 0, 25), ("メイリオ", 37, 39, 16, 0, 58),
+            ("ＭＳ ゴシック", 11, 9, 2, 0, 14), ("ＭＳ ゴシック", 14, 12, 2, 0, 17), ("ＭＳ ゴシック", 19, 16, 3, 0, 23), ("ＭＳ ゴシック", 48, 41, 7, 0, 56),
+            ("Noto Sans JP", 15, 17, 4, 0, 24), ("Noto Sans JP", 27, 31, 8, 0, 44),
+        ];
+        for (name, ppem, a, d, el, want) in screen {
+            assert_eq!(row(a, d, el, ppem, false, false), want, "{name} {ppem}");
+        }
+    }
+
+    /// Excel 365's PDFs of workbooks whose Normal font has no Japanese code page but whose line is shorter than the other formula's: Segoe UI 9, 10, 11 and 12 pt print rows of 114, 124,
+    /// 138 and 148 pixels (not 108, 118, 131 and 141), Verdana 11 pt 122; Arial 10 pt stays 103.
+    #[test]
+    fn a_latin_font_prints_the_taller_of_the_two_rows() {
+        assert_eq!(row(81, 19, 0, 75, false, true), 114);
+        assert_eq!(row(89, 21, 0, 83, false, true), 124);
+        assert_eq!(row(99, 24, 0, 92, false, true), 138);
+        assert_eq!(row(93, 20, 0, 92, false, true), 122);
+        assert_eq!(row(74, 18, 3, 83, false, true), 103);
+    }
+
+    /// The printer's standard rows of the Normal fonts of 8 workbooks (Excel 365's PDFs, 600 dpi: 98, 102, 121, 150, 103, 85, 152 and 154 pixels) and the pitches of stacked lines.
+    #[test]
+    fn a_stack_is_split_at_its_baseline() {
+        use super::standard_row_parts_from_metrics as parts;
+        // (ppem, tmAscent, tmDescent, tmExternalLeading, japanese) and Excel 365's PDFs: (the row, the first baseline under the top, the last over the bottom) in pixels of 600 dpi.
+        assert_eq!(parts(88, 25, 0, 92, false), (121, 92, 31)); // Calibri 11 (tmAscent 88, tmDescent 25)
+        assert_eq!(parts(98, 40, 0, 92, true), (152, 102, 52)); // メイリオ 11
+        assert_eq!(parts(91, 28, 29, 92, true), (154, 109, 47)); // 游ゴシック 11
+        assert_eq!(parts(76, 12, 0, 88, true), (98, 82, 18)); // ＭＳ 明朝 10.5
+    }
+
+    /// A Japanese code page typeface whose line is higher than the em but whose ascent is not (UD デジタル 教科書体 N 11 pt: 114 pixels of 600 dpi in Excel 365's PDF).
+    #[test]
+    fn a_japanese_row_is_not_under_the_lines_own_height() {
+        assert_eq!(row(81, 25, 0, 92, true, true), 114);
+        assert_eq!(row(81, 11, 0, 92, true, true), 102); // BIZ UDGothic 11 pt
+    }
+
+    #[test]
+    fn the_printer_row_follows_the_two_rules() {
+        let printed = [
+            ("Arial", 50, 46, 11, 2, 67), ("Arial", 133, 119, 30, 4, 161), ("Calibri", 50, 48, 13, 0, 69), ("Calibri", 133, 127, 36, 0, 171),
+        ];
+        for (name, ppem, a, d, el, want) in printed {
+            assert_eq!(row(a, d, el, ppem, false, true), want, "{name} {ppem}");
+        }
+        let japanese = [
+            ("游ゴシック", 50, 49, 15, 16, 87), ("游ゴシック", 100, 98, 30, 31, 164), ("游ゴシック", 200, 197, 60, 63, 324), ("メイリオ", 50, 53, 22, 0, 86), ("メイリオ", 133, 141, 59, 0, 216),
+            ("Noto Sans JP", 92, 107, 26, 0, 156), ("ＭＳ 明朝", 50, 43, 7, 0, 60), ("ＭＳ 明朝", 88, 76, 12, 0, 98), ("BIZ UDGothic", 167, 147, 20, 0, 177),
+        ];
+        for (name, ppem, a, d, el, want) in japanese {
+            assert_eq!(row(a, d, el, ppem, true, true), want, "{name} {ppem}");
+        }
+    }
+}
+
 /// The width of `text` in `font` at `pt` points, in points, as GDI sets it at the printer's resolution; `None`
 /// when it cannot be measured. (`bold` is the font's weight 700.)
 pub fn text_width_pt(font: &str, pt: f64, bold: bool, text: &str) -> Option<f64> {

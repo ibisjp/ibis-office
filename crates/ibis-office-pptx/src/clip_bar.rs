@@ -39,7 +39,7 @@ use gpui_kit::*;
 use ibis_doc_model::{EmuRect, ShapeId};
 
 use super::{clips, interaction};
-use crate::shell::editor::{SlideEditor, SlideLayout};
+use crate::shell::editor::{BaseEditor, SlideLayout};
 use crate::ext::*;
 
 /// The bar's height, in screen pixels: the seek bar's row and the controls' row.
@@ -184,7 +184,7 @@ pub(crate) struct BarState {
 }
 
 #[ibis_office_macros::editor_ext(ClipBar)]
-impl SlideEditor {
+impl BaseEditor {
     /// The clips whose bars are shown now: the one the pointer is over and
     /// those that play, on the slide shown.
     pub(crate) fn clip_bars_shown(&self) -> Vec<ShapeId> {

@@ -11,7 +11,7 @@ use gpui_kit::*;
 use ibis_doc_model::SlideId;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -26,7 +26,7 @@ pub(crate) struct PivotCalcFieldPanel {
 }
 
 #[ibis_office_macros::editor_ext(PivotCalcField)]
-impl SlideEditor {
+impl BaseEditor {
     /// データ > 計算フィールド…: open the calculated field panel.
     pub fn open_pivot_calc_field(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);

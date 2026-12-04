@@ -209,6 +209,7 @@ fix.symbols.circled-numbers-units	Circled Numbers and Units
 fix.symbols.symbols-special-characters	Symbols and Special Characters
 about.version	Version {version}
 about.license	Provided under AGPL-3.0-only or a commercial license.
+about.hwp-spec-credit	HWP import is based on Hancom's published specification.
 about.update-available	A new version is available.
 fix.picture-panel.rotate-flip	Rotate and Flip
 fix.picture-panel.rotate-left-90	Rotate Left 90°
@@ -585,7 +586,15 @@ docx.form-fill.write-needs-csv	Read a CSV first; each row makes one document.
 docx.form-fill.write-definition	Choose the form definition (JSON or YAML)
 docx.form-fill.write-done	Wrote {count} documents (record-1.docx ...) to the folder.
 docx.form-fill.load-definition	Read a form definition
+docx.form-fill.make-definition	Make a form definition (every field as text)
 docx.form-fill.definition-loaded	Read the definition of {count} fields (type, maxChars, format).
 docx.form-fill.too-long	{chars} characters; the limit is {max}.
 docx.form-fill.not-number	Enter a number (digits and a decimal point, no commas or units).
 docx.form-fill.export-refused	Not written: fix these fields first: {fields}
+fix.update.log-none	There is no update log yet.
+fix.update.log-unreadable	The update log could not be read: {reason}
+fix.update.log-title	{name} (read only)
+shape.fill-transparency	Fill Transparency
+shape.line-transparency	Line Transparency
+shape.picture-transparency	Picture Transparency
+xlsx.chart.select-data	Select Data…

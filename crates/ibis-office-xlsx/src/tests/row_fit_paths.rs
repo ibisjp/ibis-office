@@ -223,7 +223,7 @@ pub(super) fn open_cost_scenario() {
 /// measures the rows with cells only: the empty rows and the default row are as the reader made them.
 pub(super) fn xls_empty_rows_as_saved_scenario() {
     let path = "test/editing/legacy-compat.xls";
-    let read = crate::read_file(&crate::shell::scenario::repo_root().join(path)).expect("the xls reads");
+    let read = crate::read_file(&crate::shell::scenario::fixture(path)).expect("the xls reads");
     let raw: Vec<(Vec<ibis_doc_model::Emu>, ibis_doc_model::Emu, Vec<u32>)> = read
         .presentation
         .slides
@@ -272,4 +272,44 @@ pub(super) fn phonetic_row_with_saved_ht_scenario() {
     eprintln!("phonetic rows with ht: {r1} {r2} pt");
     assert_eq!(r1, 27.75);
     assert_eq!(r2, 27.75);
+}
+
+/// #321 (T9): an Excel 5.0/95 (BIFF5) workbook's rows without a custom height are measured again when it opens, as an .xlsx's are: this PC's Excel 365 opens
+/// `xls-biff5-sales.xls` with row 9 (two wrapped lines) at 37.5 pt, where the ROW record says 75 pt, and shows the text at the top of that row (before the fix the
+/// row stayed 75 pt and the text stood a line lower). `xls-biff5-wrap.xls` (made with Excel, saved as Excel 5.0/95: rows of 1, 7, 4, 5 and a 24 pt line) stores what Excel
+/// opens it at (`Rows(i).RowHeight`: 18.75, 131.25, 75, 93.75 and 39.75 pt), so those stay.
+pub(super) fn biff5_rows_are_measured_again_scenario() {
+    let mut s = Scenario::open("test/editing/xls-biff5-sales.xls");
+    s.size(1200., 800.);
+    let wrapped = row_pt(&mut s, 8);
+    assert!((wrapped - 37.5).abs() < 2.0, "row 9 holds two wrapped lines and is {wrapped} pt; Excel: 37.5 pt");
+    assert!(!custom(&mut s, 8));
+    drop(s);
+    let mut s = Scenario::open("test/editing/xls-biff5-wrap.xls");
+    s.size(1200., 800.);
+    for (row, excel) in [(0u32, 18.75f32), (1, 131.25), (2, 75.0), (3, 93.75), (4, 39.75)] {
+        let now = row_pt(&mut s, row);
+        assert!((now - excel).abs() < 4.0, "row {} is {now} pt; Excel: {excel} pt", row + 1);
+    }
+}
+
+/// A stacked text (rotation 255, not wrapped) makes its row `characters x the font's row + 2 px` high, as Microsoft Excel 365 does (COM
+/// AutoFit, `scripts/corpus/excel_vrow_win.ps1`: Calibri 11, 6 characters 91.5 pt = 6 x 15 + 1.5; Meiryo UI 11, 12 characters 190.5 pt). A line break
+/// counts as a character there (3 characters and a break: 4 lines, 64.5 pt); it is not entered here, the entry takes it as Enter. The rows below follow (#364 T13).
+pub(super) fn stacked_text_row_scenario() {
+    let mut s = Scenario::open("test/editing/xlsx-rowfit-calibri.xlsx");
+    s.size(1400., 900.);
+    let one = 15.0;
+    // (cell, row, text, characters)
+    let cases = [("B14", 13u32, "縦書き文字列", 6usize), ("B15", 14, "ABC", 3), ("B16", 15, "ABCDEFGHIJKL", 12)]; // i18n-ok (test text)
+    for (cell, row, text, n) in cases {
+        s.click_cell(cell);
+        s.enter(text, "enter");
+        s.click_cell(cell);
+        s.update(|e, _, cx| e.format_cells(StyleChange::Rotation(255), cx));
+        s.update(move |e, w, cx| e.fit_rows(row, w, cx));
+        let h = row_pt(&mut s, row);
+        eprintln!("stacked {cell}: {n} characters, row {h} pt");
+        assert!((h - (n as f32 * one + 1.5)).abs() < 0.01, "{cell}: {n} stacked characters make the row {h} pt, Excel's {}", n as f32 * one + 1.5);
+    }
 }

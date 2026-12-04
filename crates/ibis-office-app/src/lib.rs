@@ -16,24 +16,40 @@
 pub(crate) use ibis_office_base::clock;
 // The document screen is its own crate (tasks/doc/crate-split-plan.md, 15); the app and the tests name it `crate::docx`.
 pub(crate) use ibis_office_docx as docx;
+// (Only the scenarios name it.)
+#[cfg(feature = "scenarios")]
 pub(crate) use ibis_office_shell::jtd_preview;
+#[cfg(any(target_os = "linux", target_os = "android", target_family = "wasm", test))]
+mod ui_fonts;
 #[cfg(windows)]
 mod open_with;
-#[cfg(not(target_family = "wasm"))]
+#[cfg(any(windows, target_os = "linux"))]
 mod single_instance;
+#[cfg(not(any(target_family = "wasm", target_os = "android", target_os = "ios")))]
+mod live_link;
+// The windows as the catalog's tools reach them (the AIアシスタント's tools; the browser's too, K0110).
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+mod live_windows;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+mod ai_backend;
 // The presentation screen is its own crate (tasks/doc/crate-split-plan.md, 14); the app and its tests name it `crate::pptx`.
 pub(crate) use ibis_office_pptx as pptx;
 mod render;
 mod register_hooks;
 pub use register_hooks::register_hooks;
+// `ibisOffice -h`, `--help`, `-V` and `--version`: answered before anything of a window is made (GitHub: a sandbox aborted the start of the application).
+#[cfg(not(any(target_family = "wasm", target_os = "android", target_os = "ios")))]
+mod cli_help;
 mod format_drivers;
 // The shell is its own crate (tasks/doc/crate-split-plan.md, 12); the formats and the tests name it `crate::shell`.
 pub(crate) use ibis_office_shell as shell;
 pub(crate) use shell::actions::*;
 pub(crate) use shell::app::*;
-#[cfg(not(target_family = "wasm"))]
+// Read by the desktop start (`run_native`), the command-line export and the scenarios.
+#[cfg(any(headless_export, all(not(target_family = "wasm"), not(target_os = "android"), not(target_os = "ios"))))]
 pub(crate) use shell::read_file::*;
-#[cfg(not(target_family = "wasm"))]
+// Only `run_native` marks the stages of the start.
+#[cfg(all(not(target_family = "wasm"), not(target_os = "android"), not(target_os = "ios")))]
 pub(crate) use shell::timing;
 // What the shell took down from here (tasks/doc/crate-split-plan.md, 12.1), under the names the formats use.
 pub(crate) use shell::linux_desktop;
@@ -44,15 +60,17 @@ pub(crate) use shell::native_shape_clipboard;
 pub(crate) use shell::pdf_picture;
 // The workbook screen is its own crate (tasks/doc/crate-split-plan.md, 16); the app and the tests name it `crate::xlsx`.
 pub(crate) use ibis_office_xlsx as xlsx;
-#[cfg(any(headless_export, target_family = "wasm"))]
+#[cfg(quicklook_export)]
+mod ios_host_stubs;
+#[cfg(any(headless_export, target_family = "wasm", quicklook_export))]
 mod export;
 #[cfg(headless_export)]
 mod html_export;
-#[cfg(any(headless_export, target_family = "wasm"))]
+#[cfg(any(headless_export, target_family = "wasm", quicklook_export))]
 mod export_print;
-#[cfg(any(headless_export, target_family = "wasm"))]
+#[cfg(any(headless_export, target_family = "wasm", quicklook_export))]
 mod export_text;
-#[cfg(any(headless_export, target_family = "wasm"))]
+#[cfg(any(headless_export, target_family = "wasm", quicklook_export))]
 mod pdf_vector;
 #[cfg(target_family = "wasm")]
 mod web_pdf;
@@ -60,8 +78,9 @@ mod web_pdf;
 mod web_pdf_fonts;
 #[cfg(headless_export)]
 mod ui_snapshot;
+mod bench_slideshow;
 
-pub use shell::editor::SlideEditor;
+pub use shell::editor::BaseEditor;
 
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/shell/native_quit.rs"]
@@ -70,6 +89,10 @@ mod native_quit_scenarios;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/offscreen_3d.rs"]
 mod offscreen_3d_scenarios;
+
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/picture_turn.rs"]
+mod picture_turn_scenarios;
 
 #[cfg(all(test, any(target_os = "macos", all(target_os = "linux", feature = "export"))))]
 #[path = "tests/offscreen_readback.rs"]
@@ -100,6 +123,15 @@ mod docx_layout_tests_vertical_footnote;
 #[cfg(all(test, windows))]
 #[path = "tests/docx/layout_tests_space_advance.rs"]
 mod docx_layout_tests_space_advance;
+#[cfg(any(test, feature = "scenarios"))]
+#[path = "tests/test_support.rs"]
+pub(crate) mod test_support;
+#[cfg(all(test, windows))]
+#[path = "tests/docx/layout_tests_hansi_fallback.rs"]
+mod docx_layout_tests_hansi_fallback;
+#[cfg(all(test, windows))]
+#[path = "tests/docx/issue66_emoji_line_height.rs"]
+mod docx_issue66_emoji_line_height;
 #[cfg(all(test, windows))]
 #[path = "tests/docx/pdf_blank_characters.rs"]
 mod docx_pdf_blank_characters;
@@ -122,6 +154,15 @@ pub(crate) mod xlsx_issue189;
 #[cfg(all(test, target_os = "windows", feature = "export"))]
 #[path = "tests/xlsx/print_bounds.rs"]
 mod xlsx_print_bounds;
+#[cfg(all(test, target_os = "windows", feature = "export"))]
+#[path = "tests/xlsx/k0129_rtl_pdf.rs"]
+mod xlsx_k0129_rtl_pdf;
+#[cfg(all(test, target_os = "windows", feature = "export"))]
+#[path = "tests/pptx/k0129_rtl_paragraph_pdf.rs"]
+mod pptx_k0129_rtl_paragraph_pdf;
+#[cfg(all(test, target_os = "windows", feature = "export"))]
+#[path = "tests/pptx/k0129_rtl_table_pdf.rs"]
+mod pptx_k0129_rtl_table_pdf;
 
 #[cfg(test)]
 #[path = "tests/shell/menu_context_table.rs"]
@@ -145,6 +186,20 @@ pub const IOS_SYSTEM_FONTS: [&std::ffi::CStr; 6] = [
     c"AppleSymbols",
 ];
 
+/// The Android system fonts the app reads (the files of `/system/fonts`) and adds to its text system: the font database holds only what the app adds, so a character none of
+/// them (nor the bundled UI font) has is drawn as a box. The one that has the editing marks' ↵ (U+21B5; also ↓ and →) is NotoSansSymbols-Regular-Subsetted.ttf: it is in the
+/// `/system/fonts` of Android 11 (an OPPO CPH2099) and of Android 17 (API 37), checked on both with their cmaps; the CJK fonts, Roboto and Plex have none of them (¶ and · are in
+/// the CJK font and in Plex).
+pub const ANDROID_SYSTEM_FONTS: [&str; 6] = [
+    "/system/fonts/NotoSansCJK-Regular.ttc",
+    "/system/fonts/NotoSerifCJK-Regular.ttc",
+    "/system/fonts/Roboto-Regular.ttf",
+    "/system/fonts/Roboto-Bold.ttf",
+    "/system/fonts/DroidSansMono.ttf",
+    // The editing marks' arrows (↵ ↓ →): in Android 11 and in Android 17.
+    "/system/fonts/NotoSansSymbols-Regular-Subsetted.ttf",
+];
+
 /// Run the scenario tests (`tests/scenarios.rs`; see `shell/scenario.rs`).
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 pub fn run_scenarios(filter: &[String]) -> i32 {
@@ -162,6 +217,16 @@ use gpui_kit::*;
 pub fn init(cx: &mut App) {
     register_hooks();
     shell::settings::migrate_on_startup();
+    // A key an older version kept in the Windows Credential Manager is carried to the sealed place once, and the old copy goes (GitHub K0146: a connection made then showed an empty key field).
+    #[cfg(windows)]
+    {
+        use ibis_secret_store::{OsStore, SecretStore as _};
+        shell::ai::connection::adopt_keys_from_old_vault(&|account| OsStore.get(account).ok().flatten(), &|account| {
+            let _ = OsStore.delete(account);
+        });
+    }
+    #[cfg(not(any(target_family = "wasm", target_os = "android", target_os = "ios")))]
+    shell::ai::link::install(cx);
     #[cfg(not(target_family = "wasm"))]
     shell::read_file::register_query_workbook_loader();
     // The window knows the system's fonts; the words (ibis-office-base) ask it for their English names.
@@ -220,10 +285,8 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("shift-down", ExtendCellsDown, Some(editor::SHEET_CONTEXT)),
         KeyBinding::new("shift-left", ExtendCellsLeft, Some(editor::SHEET_CONTEXT)),
         KeyBinding::new("shift-right", ExtendCellsRight, Some(editor::SHEET_CONTEXT)),
-        // As in Excel: Enter moves down and Tab right, with Shift back.
-        KeyBinding::new("enter", SelectCellDown, Some(editor::SHEET_CONTEXT)),
+        // As in Excel: Enter moves down and Tab right, with Shift back (Enter and Tab are the workbook's `CellEnter` and `CellTab`, which move when no cell is being edited).
         KeyBinding::new("shift-enter", SelectCellUp, Some(editor::SHEET_CONTEXT)),
-        KeyBinding::new("tab", SelectCellRight, Some(editor::SHEET_CONTEXT)),
         KeyBinding::new("shift-tab", SelectCellLeft, Some(editor::SHEET_CONTEXT)),
         // As in Excel: ジャンプ with Control+G or F5 (on a Mac too); to the
         // edge of the data region with Control+arrow (⌘+arrow on a Mac),
@@ -329,6 +392,11 @@ pub fn init(cx: &mut App) {
         // Windows: cmd is the Windows key, so the same two as Ctrl (as the docx screen binds alt-ctrl-c / alt-ctrl-v).
         KeyBinding::new("alt-ctrl-c", pptx::slide_view::CopyTextFormat, Some(pptx::slide_view::CONTEXT)),
         KeyBinding::new("alt-ctrl-v", pptx::slide_view::PasteTextFormat, Some(pptx::slide_view::CONTEXT)),
+        // PowerPoint for Windows' own keys for 書式のコピー / 貼り付け (Ctrl+Shift+C / Ctrl+Shift+V); a Mac has ⌥⌘C / ⌥⌘V only.
+        #[cfg(not(target_os = "macos"))]
+        KeyBinding::new("ctrl-shift-c", pptx::slide_view::CopyTextFormat, Some(pptx::slide_view::CONTEXT)),
+        #[cfg(not(target_os = "macos"))]
+        KeyBinding::new("ctrl-shift-v", pptx::slide_view::PasteTextFormat, Some(pptx::slide_view::CONTEXT)),
         KeyBinding::new("home", FirstSlide, Some(editor::WORKSPACE_CONTEXT)),
         KeyBinding::new("end", LastSlide, Some(editor::WORKSPACE_CONTEXT)),
         KeyBinding::new("home", FirstSlide, Some(editor::LIST_CONTEXT)),
@@ -356,6 +424,8 @@ pub fn init(cx: &mut App) {
         KeyBinding::new(&secondary("d"), StartNewDocument, Some(shell::start_menu::START_CONTEXT)),
         KeyBinding::new(&secondary("e"), StartNewWorkbook, Some(shell::start_menu::START_CONTEXT)),
         KeyBinding::new(&secondary("p"), StartNewPresentation, Some(shell::start_menu::START_CONTEXT)),
+        // Android's Back (the key `gpui-android` sends for it; no keyboard has such a key): in every context.
+        KeyBinding::new("androidback", AndroidBack, None),
         KeyBinding::new(&secondary("q"), Quit, None),
         KeyBinding::new(&secondary(","), OpenSettings, None),
     ]);
@@ -388,6 +458,8 @@ pub fn init(cx: &mut App) {
     cx.on_action(|_: &HideApp, cx| cx.hide());
     #[cfg(not(target_family = "wasm"))]
     cx.on_action(|_: &CheckForUpdates, cx| shell::update::check_now(cx));
+    #[cfg(not(target_family = "wasm"))]
+    cx.on_action(|_: &ShowUpdateLog, cx| shell::update::reveal_log(cx));
     if is_mac(){cx.bind_keys([
         KeyBinding::new("ctrl-shift-up",sheet_ui::ExtendJumpUp,Some(editor::SHEET_CONTEXT)),
         KeyBinding::new("ctrl-shift-down",sheet_ui::ExtendJumpDown,Some(editor::SHEET_CONTEXT)),
@@ -420,6 +492,17 @@ pub fn init(cx: &mut App) {
     cx.on_action(|_: &OpenStartWindow, cx| crate::open_editor(None, None, cx));
     // File > New with no window open (a window handles it itself otherwise): the start window.
     cx.on_action(|_: &NewDocument, cx| crate::open_editor(None, None, cx));
+    // A Mac's app with no window left (K0150): the menu bar still opens a new file or an old one, and the Dock's icon brings a window back.
+    #[cfg(target_os = "macos")]
+    {
+        use shell::actions::{Open, OpenRecent, StartNewDocument, StartNewDrawing, StartNewPresentation, StartNewWorkbook};
+        cx.on_action(|_: &StartNewDocument, cx| shell::app::new_file_window(ibis_formats::Kind::Document, cx));
+        cx.on_action(|_: &StartNewWorkbook, cx| shell::app::new_file_window(ibis_formats::Kind::Workbook, cx));
+        cx.on_action(|_: &StartNewPresentation, cx| shell::app::new_file_window(ibis_formats::Kind::Presentation, cx));
+        cx.on_action(|_: &StartNewDrawing, cx| shell::app::new_file_window(ibis_formats::Kind::Diagram, cx));
+        cx.on_action(|_: &Open, cx| shell::app::open_file_dialog(cx));
+        cx.on_action(|action: &OpenRecent, cx| shell::app::open_path_in_app(action.path.clone(), cx));
+    }
     set_app_menus(cx);
 }
 
@@ -458,10 +541,13 @@ struct Args {
     out_dir: Option<std::path::PathBuf>,
     /// `--export row-heights <file> [out.tsv]`: the second file name.
     out_file: Option<std::path::PathBuf>,
+    /// `--export sbom-review`: `--old-sbom`, `--new-sbom`, `--old-scan`, `--new-scan` (CycloneDX and OSV-Scanner JSON).
+    sbom_review_inputs: [Option<std::path::PathBuf>; 4],
     /// `--text-layout reading|physical` (`Some(true)` for physical): how a PDF, XPS or OFD page's text is written;
     /// physical keeps the characters at their columns, in a text block.
     text_layout_physical: Option<bool>,
     width: Option<u32>,
+    dpi: Option<u32>,
     slides: Option<String>,
     layout: bool,
     /// 印刷オプション: 背景の色とイメージを印刷する (DOCX-OPTIONS-010).
@@ -495,8 +581,72 @@ struct Args {
     timing: bool,
     /// `--quit-after-first-frame`: quit once the window has been drawn.
     quit_after_first_frame: bool,
+    /// `--bench-slideshow <slides>` (GitHub issue #324, test design B02): play the slide show in the window and write how long its frames took when the transition into each of
+    /// the slides (numbers, separated by commas) played, to `--bench-out <file>`; `--bench-frames <n>` frames of each (60), `--bench-hz <refresh rate>` (60).
+    bench_slideshow: Option<String>,
+    bench_out: Option<std::path::PathBuf>,
+    bench_frames: Option<usize>,
+    bench_hz: Option<f64>,
     /// `--read-only`: open document in read-only viewing mode.
     read_only: bool,
+}
+
+/// A file read for a command-line export: one that asks for a password says so in words (the command line takes no password, which would stay in the process list and the shell history: GitHub issues #347, #352), not as the marker the windows ask by.
+#[cfg(not(target_family = "wasm"))]
+fn read_file_for_export(path: &std::path::Path) -> Result<shell::read_file::Loaded, String> {
+    shell::read_file::read_file(path).map_err(|e| {
+        if e == shell::read_file::NEEDS_PASSWORD || e == shell::read_file::WRONG_PASSWORD {
+            format!("{}: the file is protected with a password; open it in ibisOffice and give the password there (the command line takes none)", path.display())
+        } else {
+            e
+        }
+    })
+}
+
+/// What a PDF's password has to allow for an export (GitHub issue #352): the text, Markdown and Web page copy its contents out, the pages as a PDF or pictures print them.
+#[cfg(not(target_family = "wasm"))]
+#[derive(Clone, Copy)]
+enum PdfRight {
+    Copy,
+}
+
+/// The file `raw` of a command-line export, in the clear when it is a PDF with an owner password only (no password is needed to open it), and refused when what the password allows does
+/// not include the `right` the export takes.
+#[cfg(not(target_family = "wasm"))]
+fn pdf_in_the_clear(path: &std::path::Path, raw: Vec<u8>, right: PdfRight) -> Result<Vec<u8>, String> {
+    if !raw.starts_with(b"%PDF-") {
+        return Ok(raw);
+    }
+    let mut container = match ibis_office_pdf::ibis_pdf::PdfContainer::from_bytes(raw.clone()) {
+        Ok(container) => container,
+        Err(e) => {
+            return Err(match e.kind() {
+                ibis_office_pdf::ibis_pdf::ErrorKind::NeedsPassword | ibis_office_pdf::ibis_pdf::ErrorKind::WrongPassword => {
+                    format!("{}: the file is protected with a password; open it in ibisOffice and give the password there (the command line takes none)", path.display())
+                }
+                ibis_office_pdf::ibis_pdf::ErrorKind::Other => raw_error(path, &e),
+            });
+        }
+    };
+    if !container.is_encrypted() {
+        return Ok(raw);
+    }
+    let rights = container.permissions();
+    let allowed = match right {
+        PdfRight::Copy => rights.copy,
+    };
+    if !allowed {
+        let what = match right {
+            PdfRight::Copy => "copying",
+        };
+        return Err(format!("{}: this PDF does not allow {what} (open it in ibisOffice with the owner password)", path.display()));
+    }
+    container.save(ibis_office_pdf::ibis_pdf::SaveMode::FullRewrite).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn raw_error(path: &std::path::Path, e: &ibis_office_pdf::ibis_pdf::Error) -> String {
+    format!("{}: {e}", path.display())
 }
 
 #[cfg(not(target_family = "wasm"))]
@@ -505,13 +655,22 @@ fn parse_args() -> Result<Args, String> {
 }
 
 /// The arguments `--export` takes, from a list of them (the browser version's PDF is made with the arguments the print settings give
-/// the desktop's `--export` run: `SlideEditor::write_pdf_with`).
+/// the desktop's `--export` run: `BaseEditor::write_pdf_with`).
 fn parse_args_from(arguments: impl IntoIterator<Item = String>) -> Result<Args, String> {
     let mut args = Args::default();
     let mut iter = arguments.into_iter();
+    // After `--` every argument is a file name (one that begins with `-` is written there).
+    let mut files_only = false;
     while let Some(arg) = iter.next() {
         let mut value = || iter.next().ok_or_else(|| format!("{arg} needs a value"));
+        if files_only {
+            args.path = Some(arg.into());
+            continue;
+        }
         match arg.as_str() {
+            "--" => files_only = true,
+            // The Finder of old macOS passed `-psn_<number>` to a program it started: not an option and not a file.
+            _ if arg.starts_with("-psn_") => {}
             "--read-only" => args.read_only = true,
             "--slide" => args.slide = Some(value()?.parse().map_err(|_| "--slide needs a slide number".to_string())?),
             "--export" => args.export = Some(value()?),
@@ -523,6 +682,12 @@ fn parse_args_from(arguments: impl IntoIterator<Item = String>) -> Result<Args, 
                 }
             }
             "--out-dir" => args.out_dir = Some(value()?.into()),
+            "--out-file" => args.out_file = Some(value()?.into()),
+            "--old-sbom" => args.sbom_review_inputs[0] = Some(value()?.into()),
+            "--new-sbom" => args.sbom_review_inputs[1] = Some(value()?.into()),
+            "--old-scan" => args.sbom_review_inputs[2] = Some(value()?.into()),
+            "--new-scan" => args.sbom_review_inputs[3] = Some(value()?.into()),
+            "--dpi" => args.dpi = Some(value()?.parse().ok().filter(|d: &u32| *d > 0).ok_or_else(|| "--dpi needs a resolution in dots per inch".to_string())?),
             "--width" => args.width = Some(value()?.parse().map_err(|_| "--width needs a width in pixels".to_string())?),
             "--range" => args.slides = Some(value()?),
             // K0038: the old names still work, with a warning (`--slides` is pages for a document, and a singular `--slide` opens at one slide).
@@ -562,7 +727,12 @@ fn parse_args_from(arguments: impl IntoIterator<Item = String>) -> Result<Args, 
             "--steps" => args.steps = Some(value()?),
             "--timing" => args.timing = true,
             "--quit-after-first-frame" => args.quit_after_first_frame = true,
-            other if other.starts_with("--") => return Err(format!("unknown option: {other}")),
+            "--bench-slideshow" => args.bench_slideshow = Some(value()?),
+            "--bench-out" => args.bench_out = Some(value()?.into()),
+            "--bench-frames" => args.bench_frames = Some(value()?.parse().map_err(|_| "--bench-frames needs a number".to_string())?),
+            "--bench-hz" => args.bench_hz = Some(value()?.parse().map_err(|_| "--bench-hz needs a number".to_string())?),
+            // An argument that begins with `-` and is not one above is not a file name: a mistyped option is said, not opened as a file (`-h` once was, and the window's start aborted).
+            other if other.starts_with('-') && other != "-" => return Err(format!("unknown option: {other} (ibisOffice --help)")),
             _ if args.path.is_some() && args.export.as_deref() == Some("row-heights") => args.out_file = Some(arg.into()),
             _ => args.path = Some(arg.into()),
         }
@@ -570,13 +740,58 @@ fn parse_args_from(arguments: impl IntoIterator<Item = String>) -> Result<Args, 
     if args.text_layout_physical.is_some() && !matches!(args.export.as_deref(), Some("md" | "markdown" | "txt" | "text")) {
         return Err("--text-layout requires --export md or --export txt".into());
     }
+    if args.export.as_deref() == Some("sbom-review") {
+        if args.path.is_some() || args.sbom_review_inputs.iter().any(Option::is_none) {
+            return Err("--export sbom-review requires --old-sbom, --new-sbom, --old-scan and --new-scan".into());
+        }
+    } else if args.sbom_review_inputs.iter().any(Option::is_some) {
+        return Err("SBOM review inputs require --export sbom-review".into());
+    }
+    if args.export.as_deref() == Some("sbom-table") && (args.path.is_none() || !args.out_file.as_deref().is_some_and(is_xlsx_path)) {
+        return Err("--export sbom-table requires one JSON input and --out-file <report.xlsx>".into());
+    }
     Ok(args)
+}
+
+fn is_xlsx_path(path: &std::path::Path) -> bool {
+    path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("xlsx"))
+}
+
+/// One JSON input of the SBOM review, at most 32 MiB: its name and its bytes.
+#[cfg(not(target_family = "wasm"))]
+fn read_sbom_input(path: &std::path::Path) -> Result<(std::borrow::Cow<'_, str>, Vec<u8>), String> {
+    use std::io::Read;
+    const MAX_INPUT_BYTES: u64 = 32 * 1024 * 1024;
+    let read = || -> std::io::Result<Vec<u8>> {
+        let mut bytes = Vec::new();
+        std::fs::File::open(path)?.take(MAX_INPUT_BYTES + 1).read_to_end(&mut bytes)?;
+        Ok(bytes)
+    };
+    let bytes = read().map_err(|e| format!("{}: {e}", path.display()))?;
+    if bytes.len() as u64 > MAX_INPUT_BYTES {
+        return Err(format!("{} exceeds the 32 MiB input limit", path.display()));
+    }
+    let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+    Ok((name, bytes))
+}
+
+/// The report goes to the file named by `--out-file` (never over an existing file) or to the standard output.
+#[cfg(not(target_family = "wasm"))]
+fn write_sbom_export(out: Option<&std::path::Path>, bytes: &[u8]) -> Result<(), String> {
+    use std::io::Write;
+    if let Some(out) = out {
+        let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(out).map_err(|e| format!("{}: {e}", out.display()))?;
+        file.write_all(bytes).map_err(|e| format!("{}: {e}", out.display()))?;
+    } else {
+        std::io::stdout().lock().write_all(bytes).map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }
 
 /// What a handout, notes page or outline carries besides the slides. PowerPoint puts today's date and the page number on them unless
 /// the handout master's `p:hf` turns them off (the header and footer need a text, which only the arguments give); `--no-handout-date`
 /// and `--no-handout-number` turn them off.
-#[cfg(any(headless_export, target_family = "wasm"))]
+#[cfg(any(headless_export, target_family = "wasm", quicklook_export))]
 fn handout_marks(args: &Args, data: &[u8]) -> export_print::HandoutMarks {
     let flags = ibis_formats::handout_master::header_footer_flags(data).ok();
     let (date_on, number_on) = flags.map_or((true, true), |f| (f.date, f.number));
@@ -586,14 +801,16 @@ fn handout_marks(args: &Args, data: &[u8]) -> export_print::HandoutMarks {
 }
 
 /// The options of an export from the arguments `--export` takes (`file` the file's bytes, for the notes' formatting and the handout master).
-#[cfg(any(headless_export, target_family = "wasm"))]
+#[cfg(any(headless_export, target_family = "wasm", quicklook_export))]
 fn export_options(args: &Args, format: export::Format, out_dir: std::path::PathBuf, name: String, file_name: Option<String>, data: &[u8]) -> Result<export::Options, String> {
     let slides = args.slides.as_deref().map(export::parse_slides).transpose()?.unwrap_or_default();
     Ok(export::Options {
         format,
         out_dir,
         name,
-        width: args.width.unwrap_or(1920),
+        // A picture (PNG, the pictures of a PDF) is as wide as the page at the resolution (`--dpi`, or the settings'), unless `--width` says; the vector PDF's own width stays (#358).
+        width: args.width.unwrap_or(if matches!(format, export::Format::Pdf) { 1920 } else { 0 }),
+        dpi: args.dpi.unwrap_or(0),
         slides,
         layout: args.layout,
         file_name,
@@ -621,10 +838,39 @@ fn export_options(args: &Args, format: export::Format, out_dir: std::path::PathB
 /// `--export`: write the slides of the file and quit, without a window.
 #[cfg(not(target_family = "wasm"))]
 fn run_export(args: &Args, format: &str) -> Result<(), String> {
+    // The command line's export draws without a window, in a process of its own (the thumbnail and the preview of Explorer start it): DirectWrite's system fonts are not
+    // checked for changes, which was 60 to 90 ms of each run (K0114). The windows of the app, which set up fonts while they run (K0115), keep the check (the fork's
+    // `IBIS_DWRITE_FONT_UPDATE_CHECK`).
+    #[cfg(windows)]
+    if std::env::var_os("IBIS_DWRITE_FONT_UPDATE_CHECK").is_none() {
+        // SAFETY: the export's first step, on the main thread, before the text system (and its threads) is made.
+        unsafe { std::env::set_var("IBIS_DWRITE_FONT_UPDATE_CHECK", "0") };
+    }
+    if format == "sbom-table" {
+        let path = args.path.as_deref().ok_or("SBOM table requires one JSON input")?;
+        let (name, bytes) = read_sbom_input(path)?;
+        let report = ibis_formats::sbom_review::table_xlsx((name.as_ref(), &bytes))?;
+        return write_sbom_export(args.out_file.as_deref(), &report);
+    }
+    if format == "sbom-review" {
+        let inputs = args.sbom_review_inputs.iter().flatten().map(|path| read_sbom_input(path)).collect::<Result<Vec<_>, _>>()?;
+        let [old_bom, new_bom, old_scan, new_scan] = inputs.as_slice() else {
+            return Err("SBOM review requires four JSON inputs".into());
+        };
+        let inputs = [old_bom, new_bom, old_scan, new_scan].map(|(name, bytes)| (name.as_ref(), bytes.as_slice()));
+        let out = args.out_file.as_deref();
+        let report = if out.is_some_and(is_xlsx_path) {
+            ibis_formats::sbom_review::review_xlsx(inputs)?
+        } else {
+            ibis_formats::sbom_review::markdown(inputs)?.into_bytes()
+        };
+        return write_sbom_export(out, &report);
+    }
     if matches!(format, "txt" | "text") {
         // The characters of a PDF, XPS or OFD as lines, each page ended by a form feed: no escape, no drawing.
         let path = args.path.as_deref().ok_or("name the PDF, XPS or OFD document to export")?;
         let data = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let data = pdf_in_the_clear(path, data, PdfRight::Copy)?;
         let layout = if args.text_layout_physical == Some(true) {
             ibis_office_pdf::TextLayout::Physical
         } else {
@@ -646,6 +892,7 @@ fn run_export(args: &Args, format: &str) -> Result<(), String> {
         std::fs::create_dir_all(&out_dir).map_err(|e| format!("{}: {e}", out_dir.display()))?;
         let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "document".into());
         let raw_data = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let raw_data = pdf_in_the_clear(path, raw_data, PdfRight::Copy)?;
         // A PDF, XPS or OFD file is written as Markdown with its page graphics as SVG.
         if matches!(format, "md" | "markdown")
             && let Some(markdown) = ibis_office_pdf::markdown::export_with(
@@ -719,9 +966,12 @@ fn run_export(args: &Args, format: &str) -> Result<(), String> {
                 std::fs::create_dir_all(&out_dir).map_err(|e| format!("{}: {e}", out_dir.display()))?;
                 let name = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "page".into());
                 // Read as the window reads it (a .csv, .tsv or .tab text table opens as a sheet too).
-                let presentation = read_file(path)?.presentation;
+                let presentation = read_file_for_export(path)?.presentation;
+                if presentation.pdf_protection.as_ref().is_some_and(|p| !p.copy) {
+                    return Err(format!("{}: this PDF does not allow copying (open it in ibisOffice with the owner password)", path.display()));
+                }
                 let sheet = args.slides.as_deref().map(export::parse_slides).transpose()?.and_then(|v| v.first().copied());
-                let english = shell::i18n::language() == shell::i18n::Language::English;
+                let english = shell::i18n::language() != shell::i18n::Language::Japanese;
                 let written = html_export::export_html(&presentation, &out_dir, &name, english, sheet)?;
                 println!("{}", written.display());
                 return Ok(());
@@ -729,7 +979,7 @@ fn run_export(args: &Args, format: &str) -> Result<(), String> {
             "png" => export::Format::Png,
             "pdf" => export::Format::Pdf,
             "pdf-image" => export::Format::PdfImage,
-            other => return Err(format!("--export takes png, pdf, pdf-image, html, md, txt, row-heights or ui: {other}")),
+            other => return Err(format!("--export takes {}: {other}", cli_help::EXPORT_FORMATS)),
         };
         let path = args.path.as_deref().ok_or("name the .pptx, .xlsx or .docx file to export")?;
         let out_dir = args.out_dir.clone().unwrap_or_else(|| ".".into());
@@ -738,7 +988,12 @@ fn run_export(args: &Args, format: &str) -> Result<(), String> {
         let data = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
         // Read as the window reads it when the file is opened (a text table .csv/.tsv/.tab, Markdown, a legacy binary file, a fixed layout file...),
         // not as an OOXML/ODF package only: `ibis_odf::read` alone refused a .csv or .tsv ("not a ZIP file").
-        let presentation = read_file(path)?.presentation;
+        let presentation = read_file_for_export(path)?.presentation;
+        if presentation.pdf_protection.as_ref().is_some_and(|p| !p.print) {
+            return Err(format!("{}: this PDF does not allow printing (open it in ibisOffice with the owner password)", path.display()));
+        }
+        // A PDF opened with its password is exported from the file in the clear.
+        let data = presentation.pdf_bytes.as_ref().filter(|_| presentation.pdf_protection.is_some()).map_or(data, |bytes| bytes.to_vec());
         let file_name = path.file_name().map(|s| s.to_string_lossy().into_owned());
         let options = export_options(args, format, out_dir, name, file_name, &data)?;
         export::export(presentation, &options)
@@ -751,6 +1006,41 @@ fn run_export(args: &Args, format: &str) -> Result<(), String> {
 }
 
 
+/// Quick Look (K0068, K0069): the first page of the file `name` (whose bytes are `input`, as far as the extension read them) as a PDF at `out`.
+/// The same path as `--export pdf --range 1`: the file is read as the window reads it and drawn by the headless export. `read_downloaded_fonts` false (always,
+/// in an extension) points the app's data folder at an empty one, so the fonts the setup downloaded (26 MB each) are not read; the render crate is not touched.
+#[cfg(any(headless_export, quicklook_export))]
+pub fn quicklook_first_page_pdf(name: &str, input: &[u8], out: &std::path::Path, read_downloaded_fonts: bool) -> Result<(), String> {
+    // The shell asks the app for its hooks when a file is read (the app's own start does this before anything).
+    register_hooks();
+    let work = out.with_extension("work");
+    let _ = std::fs::remove_dir_all(&work);
+    std::fs::create_dir_all(&work).map_err(|e| format!("{}: {e}", work.display()))?;
+    let result = (|| {
+        if !read_downloaded_fonts {
+            let empty = work.join("no-user-data");
+            std::fs::create_dir_all(&empty).map_err(|e| e.to_string())?;
+            // Read by `app_data::base` each time it is asked: set before the text system looks for the fonts.
+            unsafe { std::env::set_var("IBIS_DATA_DIR", &empty) };
+        }
+        // A name is a name: only its last part is kept.
+        let file_name = std::path::Path::new(name).file_name().ok_or("no file name")?.to_owned();
+        let path = work.join(&file_name);
+        std::fs::write(&path, input).map_err(|e| format!("{}: {e}", path.display()))?;
+        let args = Args { slides: Some("1".into()), ..Args::default() };
+        let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "document".into());
+        let presentation = read_file_for_export(&path)?.presentation;
+        let options = export_options(&args, export::Format::Pdf, work.clone(), stem.clone(), Some(file_name.to_string_lossy().into_owned()), input)?;
+        export::set_first_page_only(true);
+        let exported = export::export(presentation, &options);
+        export::set_first_page_only(false);
+        exported?;
+        std::fs::rename(work.join(format!("{stem}.pdf")), out).map_err(|e| format!("{}: {e}", out.display()))
+    })();
+    let _ = std::fs::remove_dir_all(&work);
+    result
+}
+
 /// The file at `path`, read and parsed, with its name.
 #[cfg(headless_export)]
 fn read_document(path: &std::path::Path) -> Option<(ibis_doc_model::Presentation, SharedString)> {
@@ -761,6 +1051,7 @@ fn read_document(path: &std::path::Path) -> Option<(ibis_doc_model::Presentation
 
 /// The local path of a `file://` URL.
 #[cfg(not(target_family = "wasm"))]
+// limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
 fn url_path(url: &str) -> Option<std::path::PathBuf> {
     let rest = url.strip_prefix("file://")?;
     let rest = rest.strip_prefix("localhost").unwrap_or(rest);
@@ -794,9 +1085,29 @@ pub fn run_native() {
         ibis_calc::eval::convert::set_clock(clock::calc_clock);
         std::process::exit(ibis_mcp::run_from_args(std::env::args().skip(2)));
     }
+    // `ibisOffice -h`, `--help`, `-V`, `--version`: the usage or the version on the standard output, no application and no window (`NSApplication` aborts in a sandbox that has no window server).
+    if let Some(code) = cli_help::answer(std::env::args_os().skip(1).map(|a| a.to_string_lossy().into_owned())) {
+        std::process::exit(code);
+    }
     register_hooks();
+    // The temporary databases of SQL queries that a crash left (`ibis-datasets-*` over a day old) are removed, off the start's way (GitHub issue #263).
+    #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+    let _ = std::thread::Builder::new().name("clean-temporary-databases".into()).spawn(|| {
+        ibis_doc_model::query::clean_temporary_databases();
+    });
+    // The fonts, AutoRecover and the AI send log that the versions before kept in the roaming folder move to the local one (K0126), and the temporary and update folders are cleaned 30 seconds
+    // after the start, when they have grown: both off the start's way, in threads of their own (the fonts stay in use from the old folder until they have moved).
+    #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+    {
+        let _ = std::thread::Builder::new().name("migrate-legacy-data".into()).spawn(|| {
+            ibis_office_base::data_migration::migrate_legacy();
+        });
+        ibis_office_base::cache_cleanup::start();
+    }
     // TODAY, NOW and a date typed without its year read the local time.
     ibis_calc::eval::convert::set_clock(clock::calc_clock);
+    // How text is read as a number or a date: the setting 地域の設定 (the computer's own by default).
+    shell::region_setting::apply();
     let args = match parse_args() {
         Ok(args) => args,
         Err(err) => {
@@ -819,6 +1130,7 @@ pub fn run_native() {
     #[cfg(any(windows, target_os = "linux"))]
     let single = !args.quit_after_first_frame
         && !args.timing
+        && args.bench_slideshow.is_none()
         && !args.read_only
         && args.slide.is_none()
         && std::env::var_os("IBIS_NO_SINGLE_INSTANCE").is_none();
@@ -826,9 +1138,10 @@ pub fn run_native() {
     if single && single_instance::hand_over(&single_instance::requests_for(args.path.as_deref())) {
         std::process::exit(0);
     }
+    let live_link_wanted = !args.quit_after_first_frame && !args.timing && args.bench_slideshow.is_none() && !args.read_only && args.slide.is_none();
     // Explorer's "Open with" list gets ibisOffice for csv and tsv (Windows).
     #[cfg(windows)]
-    open_with::register();
+    open_with::register(live_link_wanted);
     timing::enable(args.timing);
     timing::mark("main");
     // The file named is read and parsed while the application starts.
@@ -839,20 +1152,27 @@ pub fn run_native() {
         (path, receiver)
     });
     let slide = args.slide;
+    let bench = args.bench_slideshow.clone().map(|slides| (slides, args.bench_out.clone(), args.bench_frames.unwrap_or(60), args.bench_hz.unwrap_or(60.0)));
     let quit_after_first_frame = args.quit_after_first_frame;
+    // An ordinary start with a window registers the file associations by itself (a distributed build only: `settings_associations::auto_registration_allowed`).
+    #[cfg(windows)]
+    let auto_register = live_link_wanted;
     timing::quit_after_document(quit_after_first_frame);
     // Files macOS hands over (a double-click in Finder, `open -a`): opened in
     // the window, or in a new one; queued until the app is running.
     let opener: std::rc::Rc<std::cell::RefCell<(Option<AsyncApp>, Vec<std::path::PathBuf>)>> = Default::default();
     let handed = opener.clone();
     let application = gpui_kit::application().with_assets(crate::shell::icons::Assets::new(""));
+    // The Dock's icon pressed with no window to show (K0150): a window comes back (`shell::app::reopen`).
+    #[cfg(target_os = "macos")]
+    application.on_reopen(shell::app::reopen);
     application.on_open_urls(move |urls| {
         let paths: Vec<std::path::PathBuf> = urls.iter().filter_map(|u| url_path(u)).collect();
         let mut state = handed.borrow_mut();
         match state.0.clone() {
             Some(cx) => {
                 drop(state);
-                cx.update(|cx| paths.into_iter().for_each(|p| open_path_in_app(p, cx)));
+                cx.update(|cx| paths.into_iter().for_each(|p| open_path_from_launch(p, cx)));
             }
             None => state.1.extend(paths),
         }
@@ -865,6 +1185,14 @@ pub fn run_native() {
             }
             let pending: Vec<std::path::PathBuf> = std::mem::take(&mut opener.borrow_mut().1);
             init(cx);
+            // The letters of hi, th, ar and he (K0129 Q3): a Linux that has no font for them (a minimal install) draws boxes.
+            #[cfg(target_os = "linux")]
+            let _ = cx.text_system().add_fonts(ui_fonts::script_fonts());
+            // The windows' documents are reachable by `ibisOffice --mcp --running-app` (GitHub issue #159), not in a run that is measured or read only.
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
+            if live_link_wanted {
+                live_link::start(cx);
+            }
             // This process answers the second starts of the user (see above); each request is handed to the app on its own thread's behalf.
             #[cfg(any(windows, target_os = "linux"))]
             if single {
@@ -882,7 +1210,7 @@ pub fn run_native() {
                                 cx.update(|cx| {
                                     for request in requests {
                                         match request {
-                                            single_instance::Request::Open(path) => open_path_in_app(path, cx),
+                                            single_instance::Request::Open(path) => open_path_from_launch(path, cx),
                                             single_instance::Request::NewWindow => open_window_with(cx, |_, _, _| {}),
                                         }
                                     }
@@ -898,7 +1226,7 @@ pub fn run_native() {
             }
             // The files that are open are watched for changes by other apps (shell/file_watch.rs).
             shell::file_watch::start(cx);
-            // macOS keeps an app running after its last window closes; quit instead.
+            // The app ends with its last window, but on a Mac (K0150: it stays, as macOS's document apps do; `last_window_closed_ends_the_app`).
             cx.on_window_closed(|cx, _| quit_if_last_window_closed(cx)).detach();
             timing::mark("app");
             // A file handed over at launch stands in for one named on the
@@ -920,17 +1248,23 @@ pub fn run_native() {
                 Some((path, receiver)) => open_window_with(cx, move |editor, window, cx| {
                     editor.read_only = read_only;
                     let read = move || receiver.recv().unwrap_or_else(|_| Err(crate::shell::i18n::text("shell.read-stopped").to_string()));
-                    editor.open_read(path, read, slide, window, cx)
+                    editor.open_read(path, read, slide, window, cx);
+                    if let Some((slides, out, frames, hz)) = bench.clone() {
+                        bench_slideshow::start(slides, out, frames, hz, window, cx);
+                    }
                 }),
                 None => open_window_with(cx, move |editor, _, _| editor.read_only = read_only),
             }
-            rest.into_iter().for_each(|p| open_path_in_app(p, cx));
+            rest.into_iter().for_each(|p| open_path_from_launch(p, cx));
             timing::mark("window");
             // Look for a newer version in the background (not in the timing runs).
             if !quit_after_first_frame {
                 crate::shell::update::start(cx);
                 // The fonts that can be downloaded, asked about at the first start of a version (セットアップ).
                 crate::shell::font_setup_dialog::start(cx);
+                // The file associations of the table (設定 > 拡張子の関連付け), made in the background (K0114).
+                #[cfg(windows)]
+                crate::shell::settings_associations::start_sync(auto_register);
                 // Offer to put the AppImage in the desktop's list of apps (Linux).
                 linux_desktop::start(cx);
             }
@@ -979,6 +1313,31 @@ mod web {
     /// Runs `f` with the app (what the host's calls act on). Nothing happens before the editor started.
     fn with_app<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
         APPLICATION.with(|app| app.borrow().as_ref().map(|handle| handle.update(f)))
+    }
+
+    /// The page's way to fetch the table of a language the program does not hold (the browser's holds English's and Japanese's only): called with the code when a language
+    /// is shown, it fetches `i18n/<code>.tsv` and gives it back by `provide_language_table` (K0129).
+    #[wasm_bindgen]
+    pub fn set_language_loader(loader: js_sys::Function) {
+        ibis_office_base::i18n::set_table_loader(loader);
+    }
+
+    /// The code of the language shown now (the setting, else the browser's preferred languages): what the page fetches before the editor starts.
+    #[wasm_bindgen]
+    pub fn language_code() -> String {
+        crate::shell::i18n::language().code().to_string()
+    }
+
+    /// The table of a language, fetched by the page; the windows are drawn again if it is the language shown. `false` for a code that is none of the 19, a language the program
+    /// holds or a table given before.
+    #[wasm_bindgen]
+    pub fn provide_language_table(code: String, text: String) -> bool {
+        let Some(language) = crate::shell::i18n::Language::from_code(&code) else { return false };
+        let took = ibis_office_base::i18n::provide_table(language, text);
+        if took && crate::shell::i18n::language() == language {
+            with_app(|cx| cx.refresh_windows());
+        }
+        took
     }
 
     /// Whether the editor window exists, so the host's calls (`host_load` and the others) act on it. `run` returns before that: the app
@@ -1034,6 +1393,109 @@ mod web {
         }
     }
 
+    /// For the browser tests only (`web-test`; #331 in a browser without a way to read pixels, as Safari): whether the document window shows any editing mark now (false when it is not a document).
+    #[cfg(feature = "web-test")]
+    #[wasm_bindgen]
+    pub fn test_marks_visible() -> bool {
+        with_app(|cx| crate::shell::host_editor::with_editor(cx, |editor, _, _| ibis_office_docx::marks_visible_for_tests(editor))).flatten().unwrap_or(false)
+    }
+
+    /// For the browser tests only (`web-test`): the text the status bar shows now ("" when there is none; K0130).
+    #[cfg(feature = "web-test")]
+    #[wasm_bindgen]
+    pub fn test_status_text() -> String {
+        with_app(|cx| crate::shell::host_editor::with_editor(cx, |editor, _, _| editor.status.as_ref().map(|s| s.to_string()).unwrap_or_default())).flatten().unwrap_or_default()
+    }
+
+    /// For the browser tests only (`web-test`; K0149): the value of A1 of the sheet the window shows, as `t:` and the text, `n:` and the number, or "" (no sheet, or an empty A1).
+    #[cfg(feature = "web-test")]
+    #[wasm_bindgen]
+    pub fn test_first_cell() -> String {
+        with_app(|cx| {
+            crate::shell::host_editor::with_editor(cx, |editor, _, _| {
+                editor.presentation().slides.iter().flat_map(|slide| slide.shapes.iter()).find_map(|shape| match &shape.kind {
+                    ibis_doc_model::ShapeKind::Sheet(sheet) => sheet.cells.iter().find(|c| c.row == 0 && c.column == 0).map(|c| match &c.value {
+                        ibis_doc_model::CellValue::Text(t) => format!("t:{t}"),
+                        ibis_doc_model::CellValue::Number(n) => format!("n:{n}"),
+                        other => format!("o:{other:?}"),
+                    }),
+                    _ => None,
+                })
+            })
+        })
+        .flatten()
+        .flatten()
+        .unwrap_or_default()
+    }
+
+    /// For the browser tests only (`web-test`; K0148 B3-01-09): the parts the window draws with their sizes, as JSON `[[id, left, top, width, height], ...]` in window pixels. The first call turns
+    /// the recording on and asks the window to draw again, so it gives `[]`; the next call (after a frame) has the parts.
+    #[cfg(feature = "web-test")]
+    #[wasm_bindgen]
+    pub fn test_control_heights() -> String {
+        crate::shell::scenario::button_probe::enable();
+        with_app(|cx| crate::shell::host_editor::with_editor(cx, |_, _, cx| cx.notify()));
+        let parts: Vec<String> = crate::shell::scenario::button_probe::drawn().into_iter().map(|(id, l, t, w, h)| format!("[{},{l},{t},{w},{h}]", serde_json::to_string(&id).unwrap_or_default())).collect();
+        format!("[{}]", parts.join(","))
+    }
+
+    /// For the browser tests only (`web-test`; K0149): puts a setting (as the settings window does; a host's editor keeps the settings in memory).
+    #[cfg(feature = "web-test")]
+    #[wasm_bindgen]
+    pub fn test_set_setting(key: String, value: String) {
+        crate::shell::settings::set(&key, &value);
+    }
+
+    /// For the browser tests only (the `web-test` feature; `scripts/build-web.sh --test-hooks`): runs the menu command `id` (a menu item's id, as `docs/rule/commandNamingRule.md`
+    /// names them) as a click on it would. `false` when the document's menus have no such enabled command. A distributed build has no such function.
+    #[cfg(feature = "web-test")]
+    #[wasm_bindgen]
+    pub fn test_run_command(id: String) -> bool {
+        with_app(|cx| {
+            crate::shell::host_editor::with_editor(cx, |editor, window, cx| {
+                let handler = match editor.menus().find_entry(&id) {
+                    Some(crate::shell::chrome::MenuEntry::Item(item)) if !item.disabled => item.handler.clone(),
+                    _ => None,
+                };
+                match handler {
+                    Some(handler) => {
+                        handler(editor, window, cx);
+                        true
+                    }
+                    None => false,
+                }
+            })
+        })
+        .flatten()
+        .unwrap_or(false)
+    }
+
+    /// For the browser tests only (`web-test`; #323 X102): the graphics memory the application holds now, as JSON (`atlas`, `dedicated`, `offscreen`, `mesh`, `backBuffer`, `picture`, `total` in bytes, and
+    /// `maxTexture` in pixels along a side, 0 before the device is made). A distributed build has no such function.
+    #[cfg(feature = "web-test")]
+    #[wasm_bindgen]
+    pub fn test_gpu_memory() -> String {
+        use gpui_kit::gpu_memory::{Kind, bytes_of, max_texture_size, total};
+        format!(
+            "{{\"atlas\":{},\"dedicated\":{},\"offscreen\":{},\"mesh\":{},\"backBuffer\":{},\"picture\":{},\"total\":{},\"maxTexture\":{}}}",
+            bytes_of(Kind::Atlas),
+            bytes_of(Kind::Dedicated),
+            bytes_of(Kind::Offscreen),
+            bytes_of(Kind::Mesh),
+            bytes_of(Kind::BackBuffer),
+            bytes_of(Kind::Picture),
+            total(),
+            max_texture_size().unwrap_or(0)
+        )
+    }
+
+    /// For the browser tests only (`web-test`): drives the AIアシスタント's panel (`op`: `open`, `send` with `arg`, `stop`, `apply`, `reject`, `state`) and answers the panel's state as JSON.
+    #[cfg(feature = "web-test")]
+    #[wasm_bindgen]
+    pub fn test_ai(op: String, arg: String) -> String {
+        with_app(|cx| crate::shell::host_editor::with_editor(cx, |editor, window, cx| editor.ai_test_op(&op, &arg, window, cx))).flatten().unwrap_or_default()
+    }
+
     /// The file name of `host_snapshot`.
     #[wasm_bindgen]
     pub fn host_snapshot_name() -> String {
@@ -1057,9 +1519,11 @@ mod web {
                 return None;
             }
             match ibis_odf::read(&data) {
-                Ok(presentation) => Some((presentation, name.into())),
+                Ok(presentation) => Some((presentation, name.clone().into())),
                 Err(err) => {
                     log::error!("{err}");
+                    // The embedding page is told (#321): the editor shows the start view, which says nothing of the document.
+                    crate::shell::embed::notify_open_failed(&name, &err.to_string());
                     None
                 }
             }
@@ -1079,7 +1543,7 @@ mod web {
         // Dates typed without a year take this year, and TODAY and NOW the
         // time now: the calculator cannot read the clock in the browser, so the
         // editor gives it the browser's (`clock::calc_clock`, in the browser's
-        // time zone; see `SlideEditor::new`).
+        // time zone; see `BaseEditor::new`).
         ibis_calc::eval::convert::set_clock(crate::clock::calc_clock);
         crate::export::set_web_text_system(platform.text_system());
         let http_client = Arc::new(platform.fetch_http_client());
@@ -1096,6 +1560,8 @@ mod web {
             cx.text_system()
                 .add_fonts(vec![Cow::Borrowed(UI_FONT)])
                 .expect("failed to load the UI font");
+            // The letters of hi, th, ar and he (K0129 Q3): the browser has no fonts of its own.
+            let _ = cx.text_system().add_fonts(crate::ui_fonts::script_fonts());
             super::init(cx);
             Theme::global_mut(cx).font_family = "IBM Plex Sans".into();
             // The blocks of the fonts the page's manifest lists (GitHub issue #157, stage 2): the fonts are known before a document opens, the base block of each comes behind.
@@ -1136,13 +1602,8 @@ mod android_entry {
             .with_assets(crate::shell::icons::Assets::new(""));
         let mut fonts: Vec<std::borrow::Cow<'static, [u8]>> =
             vec![std::borrow::Cow::Borrowed(UI_FONT)];
-        for path in [
-            "/system/fonts/NotoSansCJK-Regular.ttc",
-            "/system/fonts/NotoSerifCJK-Regular.ttc",
-            "/system/fonts/Roboto-Regular.ttf",
-            "/system/fonts/Roboto-Bold.ttf",
-            "/system/fonts/DroidSansMono.ttf",
-        ] {
+        fonts.extend(crate::ui_fonts::script_fonts());
+        for path in crate::ANDROID_SYSTEM_FONTS {
             if let Ok(bytes) = std::fs::read(path) {
                 log::info!("Loaded Android system font: {path} ({} bytes)", bytes.len());
                 fonts.push(std::borrow::Cow::Owned(bytes));
@@ -1173,7 +1634,7 @@ mod android_entry {
                     cx.update(|cx| {
                         paths
                             .into_iter()
-                            .for_each(|p| super::open_path_in_app(p, cx))
+                            .for_each(|p| super::open_path_from_launch(p, cx))
                     });
                 }
                 None => state.1.extend(paths),
@@ -1186,9 +1647,9 @@ mod android_entry {
             super::shell::file_watch::start(cx);
             gpui_kit::component::Theme::global_mut(cx).font_family = ui_font.into();
             if let Some((first, rest)) = pending.split_first() {
-                super::open_path_in_app(first.clone(), cx);
+                super::open_path_from_launch(first.clone(), cx);
                 for p in rest {
-                    super::open_path_in_app(p.clone(), cx);
+                    super::open_path_from_launch(p.clone(), cx);
                 }
             } else {
                 super::open_editor(None, None, cx);
@@ -1286,7 +1747,7 @@ mod ios_entry {
                     cx.update(|cx| {
                         paths
                             .into_iter()
-                            .for_each(|p| super::open_path_in_app(p, cx))
+                            .for_each(|p| super::open_path_from_launch(p, cx))
                     });
                 }
                 None => state.1.extend(paths),
@@ -1300,9 +1761,9 @@ mod ios_entry {
             super::shell::file_watch::start(cx);
             gpui_kit::component::Theme::global_mut(cx).font_family = ui_font.into();
             if let Some((first, rest)) = pending.split_first() {
-                super::open_path_in_app(first.clone(), cx);
+                super::open_path_from_launch(first.clone(), cx);
                 for p in rest {
-                    super::open_path_in_app(p.clone(), cx);
+                    super::open_path_from_launch(p.clone(), cx);
                 }
             } else {
                 super::open_editor(None, None, cx);
@@ -1365,6 +1826,8 @@ mod ios_entry {
 
     #[unsafe(no_mangle)]
     pub extern "C" fn ibis_ios_memory_warning() {
+        // The pictures of the fixed layout viewer (the one cache of the graphics memory) shed what is not in use at its next frame.
+        ibis_office_pdf::cache::warn_memory();
         PLATFORM.with(|p| {
             if let Some(platform) = p.borrow().as_ref() {
                 platform.memory_warning();

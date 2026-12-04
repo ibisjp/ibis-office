@@ -15,3 +15,12 @@ ibis-doc-service.workspace = true
 serde_json = "1"
 # The HTTP transport (`--http <port>`, GitHub issue #231): a small blocking HTTP/1.1 server (MIT OR Apache-2.0; no TLS: it listens on 127.0.0.1 only and the Secure MCP Tunnel carries the HTTPS).
 tiny_http = { version = "0.12", default-features = false }
+
+# The link to the running ibisOffice (live_link.rs): a named pipe with an access list for the user alone (MIT OR Apache-2.0; already in the tree).
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61.3", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading"] }
+
+[dev-dependencies]
+ibis-doc-model.workspace = true
+ibis-formats.workspace = true
+ibis-odf.workspace = true

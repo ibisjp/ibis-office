@@ -1,0 +1,132 @@
+medical.dicom.tag.modality	Modalitas
+medical.dicom.tag.study-description	Deskripsi Studi
+medical.dicom.tag.series-description	Deskripsi Seri
+medical.dicom.tag.slice-thickness	Ketebalan Irisan
+medical.dicom.tag.kvp	Tegangan Tabung (KVP)
+medical.dicom.tag.photometric	Interpretasi Fotometrik
+medical.dicom.tag.rows	Baris
+medical.dicom.tag.columns	Kolom
+medical.dicom.tag.bits-allocated	Bit yang Dialokasikan
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES: informasi pasien mungkin tertanam pada piksel gambar. Tentukan area yang akan dihitamkan dengan roi_masks.
+medical.dicom.title	Aset DICOM non-diagnostik untuk penelitian dan presentasi
+medical.dicom.heading	Aset DICOM non-diagnostik (dianonimkan)
+medical.dicom.notice	**Bukan SaMD, bukan untuk diagnosis**: tampilan ini dimaksudkan untuk membantu menyiapkan presentasi konferensi, laporan kasus, dan materi penelitian klinis; tampilan ini tidak dapat digunakan untuk pembacaan utama, diagnosis, atau pengobatan.
+medical.dicom.stripped-tags	Tag identitas dihapus dari memori ({count}): `{tags}`
+medical.dicom.no-stripped-tags	Tag identitas: tidak ditemukan
+medical.dicom.note	Catatan: {text}
+medical.dicom.preview-heading	Gambar pratinjau yang dianonimkan
+medical.dicom.params-heading	Parameter pencitraan dan gambar (bukan informasi pribadi)
+medical.dicom.params-head	| Item | Nilai |
+medical.dicom.warning.compressed	Sintaks transfer `{ts_uid}` terkompresi, sehingga gambar tidak didekode dalam mode Wasm atau ringan dan hanya metadata yang diekstrak (gunakan gambar tanpa kompresi atau konversi di versi desktop).
+medical.dicom.warning.size	Ukuran gambar di luar rentang yang didukung, sehingga pratinjau dilewati.
+medical.dicom.warning.pixel-format	Format piksel (samples={samples}, bits={bits}) tidak didukung, sehingga hanya metadata yang diekstrak.
+medical.dicom.warning.j2k-unreadable	Data piksel JPEG 2000 tidak dapat dibaca, sehingga hanya metadata yang diekstrak.
+medical.dicom.warning.jls-unreadable	Data piksel JPEG-LS tidak dapat dibaca, sehingga hanya metadata yang diekstrak.
+medical.dicom.warning.jxl-unreadable	Data piksel JPEG-XL tidak dapat dibaca, sehingga hanya metadata yang diekstrak.
+medical.dicom.warning.j2k-decode	Dekode JPEG 2000 gagal, sehingga hanya metadata yang diekstrak: {error}
+medical.dicom.warning.jls-decode	Dekode JPEG-LS gagal, sehingga hanya metadata yang diekstrak: {error}
+medical.dicom.warning.jxl-header	Header JPEG-XL tidak dapat dibaca, sehingga hanya metadata yang diekstrak: {error}
+medical.dicom.warning.jxl-frame	Bingkai JPEG-XL tidak dapat dirender, sehingga hanya metadata yang diekstrak: {error}
+medical.dicom.warning.j2k-channels	Gambar JPEG 2000 dengan {count} kanal tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
+medical.dicom.warning.jls-channels	Gambar JPEG-LS dengan {count} komponen tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
+medical.dicom.warning.jxl-channels	Gambar JPEG-XL dengan {count} kanal tidak dapat dikonversi ke PNG, sehingga hanya metadata yang diekstrak.
+medical.fhir.default-title	Dokumen HL7 FHIR
+medical.fhir.default-title-xml	Dokumen XML HL7 FHIR
+medical.cda.default-title	Dokumen pemeriksaan kesehatan khusus (HL7 CDA)
+medical.fhir.default-title-docx	Surat rujukan
+medical.fhir.notice	Tampilan ini adalah transkripsi terstruktur yang setia dari data HL7 FHIR dan tidak mendukung keputusan tentang diagnosis atau pengobatan.
+medical.fhir.authenticity	**Keaslian (Provenance/Tanda Tangan)**: {provenance} Provenance, {signatures} elemen tanda tangan (ditandatangani oleh: {signers})
+medical.fhir.patient-heading	Informasi pasien
+medical.fhir.patient-head	| Item | Isi |
+medical.fhir.patient-id	ID Pasien
+medical.fhir.patient-name	Nama
+medical.fhir.patient-gender	Jenis kelamin
+medical.fhir.patient-birth	Tanggal lahir
+medical.fhir.issuer-heading	Penerbit dan praktisi
+medical.fhir.issuer-head	| Jenis | Nama |
+medical.fhir.condition-heading	Diagnosis (Condition)
+medical.fhir.condition-head	| Diagnosis | Kode | Status klinis | Onset/dicatat |
+medical.fhir.allergy-heading	Alergi dan kontraindikasi obat (AllergyIntolerance)
+medical.fhir.allergy-head	| Zat | Jenis | Tingkat bahaya | Status klinis |
+medical.fhir.observation-heading	Hasil pemeriksaan dan temuan (Observation)
+medical.fhir.observation-head	| Item | Kode | Nilai | Tanggal dan waktu |
+medical.fhir.medication-heading	Resep dan obat (Medication)
+medical.fhir.medication-head	| Obat | Kode | Dosis | Status |
+medical.cda.time	Dibuat/dilakukan: `{time}`
+medical.cda.observation-heading	Item pemeriksaan dan observasi (Observation)
+medical.cda.observation-head	| Item | Kode | Nilai | Satuan |
+medical.fhir-xml.resources-heading	Sumber daya dalam dokumen
+medical.fhir-xml.resources-head	| # | Jenis sumber daya | ID |
+medical.hl7v2.title	Pemeriksa pesan HL7 v2
+medical.hl7v2.heading	Pesan HL7 v2 ({type})
+medical.hl7v2.control-id	ID kontrol pesan: `{id}`
+medical.hl7v2.segment-count	Segmen: {count}
+medical.hl7v2.segments-heading	Segmen
+medical.hl7v2.segments-head	| # | Segmen | Kolom utama |
+medical.uke.record.information	Institusi medis
+medical.uke.record.common-dental	Rincian umum kuitansi (gigi/peracikan)
+medical.uke.record.common	Rincian umum kuitansi
+medical.uke.record.insurer	Penanggung
+medical.uke.record.public	Biaya publik
+medical.uke.record.public-extra	Biaya publik (tambahan)
+medical.uke.record.eligibility	Pemeriksaan kelayakan
+medical.uke.record.visit-date	Tanggal kunjungan
+medical.uke.record.copay	Ko-pembayaran
+medical.uke.record.diagnosis	Diagnosis
+medical.uke.record.procedure	Tindakan
+medical.uke.record.medicine	Obat-obatan
+medical.uke.record.material	Bahan khusus
+medical.uke.record.comment	Komentar
+medical.uke.record.symptoms	Rincian gejala
+medical.uke.record.inpatient	Biaya dasar rawat inap
+medical.uke.record.elderly	Perawatan lansia
+medical.uke.record.dispensing	Peracikan
+medical.uke.record.claim-total	Total klaim
+medical.uke.record.reception	Informasi penerimaan
+medical.uke.record.other	Rekaman lainnya
+medical.uke.sheet-detail	Rincian kuitansi
+medical.uke.sheet-summary	Ringkasan kuitansi
+medical.uke.detail.line	Baris
+medical.uke.detail.kind	Jenis
+medical.uke.detail.record	Rekaman
+medical.uke.detail.receipt-no	No. kuitansi
+medical.uke.detail.main-code	Kode utama
+medical.uke.detail.master-name	Nama dari master
+medical.uke.detail.points	Poin
+medical.uke.detail.count	Jumlah
+medical.uke.detail.raw	Kolom asli...
+medical.uke.summary.facility-code	Kode institusi
+medical.uke.summary.facility-name	Nama institusi
+medical.uke.summary.billing-month	Bulan perawatan
+medical.uke.summary.receipt-no	No. kuitansi
+medical.uke.summary.patient	Nama pasien
+medical.uke.summary.sex	Jenis kelamin
+medical.uke.summary.birth	Tanggal lahir
+medical.uke.summary.insurer-no	No. penanggung
+medical.uke.summary.claimed	Poin yang diklaim (HO)
+medical.uke.summary.computed	Total poin (SI/IY/TO)
+medical.uke.summary.difference	Selisih
+medical.uke.summary.diseases	Diagnosis
+medical.uke.summary.items	Baris rincian
+medical.uke.summary.total	Total
+medical.uke.summary.go-total	Total poin rekaman GO
+medical.dpc.sheet-detail	Rincian DPC
+medical.dpc.sheet-summary	Ringkasan DPC
+medical.dpc.summary.patient-id	ID Data
+medical.dpc.summary.facility-code	Kode fasilitas
+medical.dpc.summary.item-count	Baris rincian
+medical.dpc.summary.points	Total poin (poin x jumlah)
+medical.pii.location.slide	Slide {no}
+medical.pii.location.notes	Catatan slide {no}
+medical.pii.location.comments	Komentar slide {no}
+medical.pii.location.sheet-cell	Lembar {no} (R{row}C{column})
+medical.pii.location.text	Teks slide {no}
+medical.pii.location.hidden-sheet	Lembar `{name}`
+medical.pii.location.document	Dokumen
+medical.pii.location.paragraph	Paragraf {no}
+medical.pii.detail.hidden-slide	Berisi slide tersembunyi
+medical.pii.detail.notes	Catatan pembicara berisi teks
+medical.pii.detail.comments	Berisi {count} komentar
+medical.pii.detail.hidden-sheet	Berisi lembar kerja tersembunyi
+medical.pii.detail.personal-number	Ditemukan string 12 digit berbentuk Nomor Individu (My Number)
+medical.pii.detail.patient-id	Ditemukan teks berisi ID pasien atau nomor peserta asuransi

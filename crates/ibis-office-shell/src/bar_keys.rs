@@ -12,7 +12,7 @@
 use gpui_kit::*;
 
 use crate::access_key;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::menu_bar::{BarMenu, DRAW_IX, OVERFLOW_IX};
 use crate::chrome::MenuId;
 
@@ -25,11 +25,24 @@ pub struct BarKeys {
     pub(crate) alt_combo: bool,
     /// The bar has the focus (F10): the index (into the bar's menus; `OVERFLOW_IX` for the ▾) the focus is on.
     pub focus: Option<usize>,
+    /// The menu open now was opened from the bar's focus (↓, Enter or Space on a menu in bar mode): Esc closes the menu and the focus goes back to that menu's name (the bar mode
+    /// goes on, as Windows' menus do: Notepad and Word); the next Esc leaves the bar mode. A menu opened by Alt+letter or the mouse is not (`None`): Esc closes it.
+    pub(crate) reopen_focus: Option<usize>,
     /// The coloured menu Alt+J opened last (an index into the bar's menus), so that the next press goes to the next one.
     pub(crate) last_context: Option<usize>,
 }
 
-impl SlideEditor {
+impl BaseEditor {
+    /// A menu was dismissed (closed by itself): when Esc did it (`PopupMenu::dismissed_by_cancel`, which the menu says as it closes) and the menu was the one the bar's focus opened, the focus goes
+    /// back to the menu's name; a click away, an item or another menu's opening do not.
+    pub(crate) fn menu_dismissed_from_bar(&mut self, by_cancel: bool, cx: &mut Context<Self>) {
+        let Some(at) = self.bar_keys.reopen_focus.take() else { return };
+        if by_cancel {
+            self.bar_keys.focus = Some(at);
+            cx.notify();
+        }
+    }
+
     /// Alt went down or up (the modifiers changed): the access letters are underlined while it is down; let go with no key pressed in between
     /// ("Alt alone"), it puts the focus on the bar, or takes it away (Windows: "ALT toggles in and out of menu bar mode").
     pub(crate) fn bar_alt_changed(&mut self, alt: bool, window: &mut Window, cx: &mut Context<Self>) {
@@ -75,8 +88,11 @@ impl SlideEditor {
         let items = self.bar_items();
         let layout = self.bar_layout(&items, window);
         self.bar_keys.focus = None;
+        // (A menu that the focus opens says so after this call, in `bar_key_down`.)
+        self.bar_keys.reopen_focus = None;
         let target = if layout.hidden.contains(&ix) { OVERFLOW_IX } else { ix };
         self.open_menu_at(target, window, cx);
+        // (Set by the callers that come from the focus: see `bar_key_down`.)
     }
 
     /// A key press, for the bar. True when the bar took it.
@@ -119,6 +135,7 @@ impl SlideEditor {
                     }
                     "down" | "enter" | "space" => {
                         self.open_bar_menu(at, window, cx);
+                        self.bar_keys.reopen_focus = Some(at);
                         return true;
                     }
                     "escape" | "f10" => {

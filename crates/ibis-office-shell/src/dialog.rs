@@ -9,25 +9,40 @@ use crate::format::with_format;
 use std::rc::Rc;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::component::{h_flex, v_flex};
-use super::{chrome::{SidebarPanel, BORDER, TEXT, icon}, editor::SlideEditor, palette::rgb};
+use super::{chrome::{SidebarPanel, BORDER, TEXT, icon}, editor::BaseEditor, palette::rgb};
 
 pub(crate) mod form;
 pub use form::SubmitType;
-actions!(dialog,[SubmitEnter,SubmitModifiedEnter]);
-pub fn init(cx:&mut App){cx.bind_keys([
+actions!(dialog,[SubmitEnter,SubmitModifiedEnter,DicomDeleteRect]);
+pub fn init(cx:&mut App){crate::settings_dialog::bind_keys(cx);cx.bind_keys([
     KeyBinding::new("enter",SubmitEnter,Some("Dialog")),
+    // The medical image dialog's picture: Delete and Backspace take the chosen rectangle away (before the editor's own binding of these keys).
+    KeyBinding::new("delete",DicomDeleteRect,Some("DicomPicture")),
+    KeyBinding::new("backspace",DicomDeleteRect,Some("DicomPicture")),
     KeyBinding::new(if cfg!(target_os="macos"){"cmd-enter"}else{"ctrl-enter"},SubmitModifiedEnter,Some("Dialog")),
 ]);}
 
-/// A question waiting for its answer (`SlideEditor::ask`).
+/// A question waiting for its answer (`BaseEditor::ask`).
 pub struct PendingAsk {
     pub title: SharedString,
     pub message: SharedString,
-    pub(crate) on_ok: std::rc::Rc<dyn Fn(&mut SlideEditor, &mut Context<SlideEditor>)>,
+    pub(crate) on_ok: std::rc::Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>,
     /// The buttons are はい and いいえ (a yes-or-no question such as deleting a sheet), not OK and キャンセル.
     pub yes_no: bool,
     /// The words of the two buttons when they are neither OK/キャンセル nor はい/いいえ (`ask_with_buttons`).
     pub labels: Option<(SharedString, SharedString)>,
+    /// A whole number to fill in under the message (`ask_number`): the field, its range, and what OK does with the number.
+    pub(crate) number: Option<NumberAsk>,
+}
+
+/// The number `ask_number` asks for.
+pub(crate) struct NumberAsk {
+    /// Whether the field has been given the keys (once, when the question is first drawn: `render_dialog_stack`).
+    pub(crate) focused: std::cell::Cell<bool>,
+    pub input: super::chrome::Field,
+    pub min: u32,
+    pub max: u32,
+    pub on_number: std::rc::Rc<dyn Fn(&mut BaseEditor, u32, &mut Context<BaseEditor>)>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -65,6 +80,15 @@ fn remembered_number(setting: &str) -> Option<f32> {
     crate::settings::get(setting).and_then(|v| v.trim().parse::<f32>().ok()).filter(|v| v.is_finite() && *v > 0.)
 }
 
+/// The place of a dialog that is at `base` when a soft keyboard that covers `covered` pixels of a window `window_height` high is up (K0148 item 14): its bottom at the keyboard's top, its top at
+/// the safe area's bottom at the highest (it is cut shorter then, and scrolls).
+pub(crate) fn above_keyboard(base: Bounds<Pixels>, window_height: Pixels, safe: [f32; 4], covered: f32) -> Bounds<Pixels> {
+    let keyboard_top = f32::from(window_height) - safe[3] - covered;
+    let room = (keyboard_top - safe[1]).max(64.0);
+    let height = f32::from(base.size.height).min(room);
+    Bounds::new(point(base.origin.x, px(keyboard_top - height)), size(base.size.width, px(height)))
+}
+
 /// The size the user gave the dialog `key` last time (not yet fitted to the window), if it keeps one.
 pub(crate) fn remembered_size(key: Option<&str>) -> Option<(f32, f32)> {
     let (w, h) = remembered_size_keys(key)?;
@@ -78,6 +102,9 @@ pub struct DialogState {
     pub active: bool,
     pub title: SharedString,
     pub bounds: Option<Bounds<Pixels>>,
+    /// Where the dialog is drawn while a soft keyboard is up (K0148 item 14): `bounds` moved up above the keyboard. `bounds` itself stays where the dialog is when there is none (what the content's
+    /// measuring, the user's moving and the fitting to the window work on).
+    pub lifted: Option<Bounds<Pixels>>,
     pub drag: Option<DialogDrag>,
     pub user_resized: bool,
     pub user_moved: bool,
@@ -98,13 +125,17 @@ pub struct DialogState {
     pub overlay: Option<AnyElement>,
     /// The dialog this one was opened from, which stays open behind it (a parent dialog; the child is modal over it).
     /// The parent is drawn as it was (`inert`: it neither measures itself nor takes the pointer) until the child closes
-    /// and gives it back as `SlideEditor::dialog`.
+    /// and gives it back as `BaseEditor::dialog`.
     pub parent: Option<Box<DialogState>>,
     /// Set only while the parent of a child dialog is drawn.
     pub inert: bool,
+    /// The open dialog is one of the format's own (`Format::extra_dialogs`) drawn over the dialog it was opened from (K0134).
+    pub extra_child: bool,
+    /// `parent` is the state of a dialog under the format's last extra dialog, drawn each frame from the stack of `Format::extra_dialogs` (not opened with `open_child_dialog`).
+    pub stacked: bool,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     pub fn interaction_layer(&self) -> InteractionLayer {
         if self.office_path_confirm_dialog_open {InteractionLayer::External}
         else if self.save_confirm_dialog_open {InteractionLayer::Save}
@@ -129,6 +160,13 @@ impl SlideEditor {
             }
         } else if let Some(previous)=self.dialog.confirmation_restore.take() {
             if self.has_document {previous.focus(window,cx);} else {self.focus_handle.focus(window,cx);}
+        }
+        // A number question has its field focused and selected (the keys stay on the editor under any other confirmation): typing the number replaces the 1. A question opened from a menu
+        // left the keys on the sheet behind it (a typed 3 went into A1, found on the real window, #273).
+        if layer == InteractionLayer::Ask && let Some(n) = self.ask.as_ref().and_then(|a| a.number.as_ref()) && !n.focused.replace(true) {
+            let input = n.input.clone();
+            input.update(cx, |state, cx| state.focus(window, cx));
+            window.defer(cx, move |window, cx| input.update(cx, |state, cx| state.select_all(window, cx)));
         }
         if !matches!(layer, InteractionLayer::External|InteractionLayer::Save|InteractionLayer::FileChanged|InteractionLayer::CommentDelete|InteractionLayer::Alert|InteractionLayer::Ask|InteractionLayer::Message) { self.msgbox.clear(); }
         let d=d.children(self.dialog.overlay.take());
@@ -168,28 +206,76 @@ impl SlideEditor {
         let (title, message) = self.alert.clone().unwrap_or_default();
         let ok = ActionDefinition::new("alert-ok", super::i18n::text("shell.action.ok"), ActionButtonKind::Primary)
             .on_click(cx.listener(|this, _, _, cx| this.dismiss_alert(cx)));
-        super::message_box::message_box("alert-dialog", title, message, action_bar().action(ok), &self.msgbox, true, cx)
+        // The words of an alert can be copied whole (a service's error is sent to someone who can read it).
+        let copy_text = message.to_string();
+        let copy = ActionDefinition::new("alert-copy", super::i18n::text("_shell.copy"), ActionButtonKind::Normal)
+            .on_click(cx.listener(move |_, _, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(copy_text.clone()))));
+        super::message_box::message_box("alert-dialog", title, message, action_bar().action(ok).action(copy), &self.msgbox, true, cx)
     }
     /// Ask `message` under `title` in a message box with OK and キャンセル; OK runs `on_ok`, キャンセル (or Escape) does nothing.
-    pub fn ask(&mut self, title: SharedString, message: SharedString, on_ok: Rc<dyn Fn(&mut SlideEditor, &mut Context<SlideEditor>)>, cx: &mut Context<Self>) {
-        self.ask = Some(PendingAsk { title, message, on_ok, yes_no: false, labels: None });
+    pub fn ask(&mut self, title: SharedString, message: SharedString, on_ok: Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>, cx: &mut Context<Self>) {
+        self.ask = Some(PendingAsk { title, message, on_ok, yes_no: false, labels: None, number: None });
         self.dialog.drag = None;
         cx.notify();
     }
+    /// `ask` with a whole number to fill in (`initial`, within `min` to `max`): OK is not pressed by 0, a negative, an empty or a larger one; OK runs `on_number` with it.
+    pub fn ask_number(&mut self, title: SharedString, message: SharedString, initial: u32, min: u32, max: u32, on_number: Rc<dyn Fn(&mut BaseEditor, u32, &mut Context<BaseEditor>)>, window: &mut Window, cx: &mut Context<Self>) {
+        let input = super::chrome::ShownNumber::one(i64::from(initial), 1.0, super::chrome::SpinnerSpec::new(1.0, 0)).input(window, cx);
+        self.ask = Some(PendingAsk { title, message, on_ok: Rc::new(|_, _| {}), yes_no: false, labels: None, number: Some(NumberAsk { input, min, max, on_number, focused: std::cell::Cell::new(false) }) });
+        self.dialog.drag = None;
+        cx.notify();
+    }
+    /// For the scenarios: the text in the field of `ask_number` (`None` when no such question is open).
+    pub fn ask_number_text(&self, cx: &App) -> Option<String> {
+        self.ask.as_ref().and_then(|a| a.number.as_ref()).map(|n| n.input.read(cx).value().to_string())
+    }
+    /// For the scenarios: whether the field of `ask_number` has the keys (it is given them when the question is first drawn).
+    pub fn ask_number_focused(&self, window: &Window, cx: &App) -> bool {
+        self.ask.as_ref().and_then(|a| a.number.as_ref()).is_some_and(|n| n.input.read(cx).focus_handle(cx).is_focused(window))
+    }
+    /// For the scenarios: put `text` in the field of `ask_number`.
+    pub fn set_ask_number_text(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(n) = self.ask.as_ref().and_then(|a| a.number.as_ref()) {
+            n.input.update(cx, |state, cx| state.set_value(text.to_string(), window, cx));
+        }
+    }
+    /// Whether a question is open.
+    pub fn ask_open(&self) -> bool {
+        self.ask.is_some()
+    }
+    /// The words of the question that is open (for the scenarios).
+    pub fn ask_message(&self) -> Option<SharedString> {
+        self.ask.as_ref().map(|a| a.message.clone())
+    }
     /// `ask` with the buttons はい and いいえ (the user's K0019: deleting a sheet asks so).
-    pub fn ask_yes_no(&mut self, title: SharedString, message: SharedString, on_yes: Rc<dyn Fn(&mut SlideEditor, &mut Context<SlideEditor>)>, cx: &mut Context<Self>) {
-        self.ask = Some(PendingAsk { title, message, on_ok: on_yes, yes_no: true, labels: None });
+    pub fn ask_yes_no(&mut self, title: SharedString, message: SharedString, on_yes: Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>, cx: &mut Context<Self>) {
+        self.ask = Some(PendingAsk { title, message, on_ok: on_yes, yes_no: true, labels: None, number: None });
         self.dialog.drag = None;
         cx.notify();
     }
     /// `ask` with the words of the two buttons given (the first runs `on_ok`; the second, or Escape, closes), e.g. 取り除く… and 閉じる.
-    pub fn ask_with_buttons(&mut self, title: SharedString, message: SharedString, ok_label: SharedString, cancel_label: SharedString, on_ok: Rc<dyn Fn(&mut SlideEditor, &mut Context<SlideEditor>)>, cx: &mut Context<Self>) {
-        self.ask = Some(PendingAsk { title, message, on_ok, yes_no: false, labels: Some((ok_label, cancel_label)) });
+    pub fn ask_with_buttons(&mut self, title: SharedString, message: SharedString, ok_label: SharedString, cancel_label: SharedString, on_ok: Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>, cx: &mut Context<Self>) {
+        self.ask = Some(PendingAsk { title, message, on_ok, yes_no: false, labels: Some((ok_label, cancel_label)), number: None });
         self.dialog.drag = None;
         cx.notify();
     }
     /// The answer of `ask`: OK runs what was asked, キャンセル drops it.
     pub fn answer_ask(&mut self, ok: bool, cx: &mut Context<Self>) {
+        // A number that is not one of the range keeps the question open.
+        if ok && let Some(number) = self.ask.as_ref().and_then(|a| a.number.as_ref()) {
+            let typed = number.input.read(cx).value().to_string();
+            let spec = super::chrome::SpinnerSpec::new(1.0, 0);
+            match super::chrome::ShownNumber::one(0, 1.0, spec).resolve(&typed) {
+                super::chrome::Typed::Value(n) if n >= f64::from(number.min) && n <= f64::from(number.max) && n.fract() == 0.0 => {
+                    let (n, on_number) = (n as u32, number.on_number.clone());
+                    self.ask = None;
+                    on_number(self, n, cx);
+                }
+                _ => {}
+            }
+            cx.notify();
+            return;
+        }
         if let Some(pending) = self.ask.take() {
             if ok {
                 (pending.on_ok)(self, cx);
@@ -209,7 +295,8 @@ impl SlideEditor {
             .on_click(cx.listener(|this, _, _, cx| this.answer_ask(true, cx)));
         let cancel = ActionDefinition::new("ask-cancel", cancel_text, ActionButtonKind::Normal)
             .on_click(cx.listener(|this, _, _, cx| this.answer_ask(false, cx)));
-        super::message_box::message_box("ask-dialog", title, message, action_bar().action(ok).action(cancel), &self.msgbox, false, cx)
+        let body = self.ask.as_ref().and_then(|a| a.number.as_ref()).map(|n| super::chrome::text_field(&n.input).into_any_element());
+        super::message_box::message_box_body("ask-dialog", title, message, body, action_bar().action(ok).action(cancel), &self.msgbox, false, None, cx)
     }
     /// Show the About screen as a modal dialog inside the window (every platform: shell/about.rs).
     pub fn show_about(&mut self, cx: &mut Context<Self>) {
@@ -267,12 +354,27 @@ impl SlideEditor {
         if matches!(self.dialog.key, Some("print_panel" | "doc_print_panel" | "xlsx_print_panel")) {
             self.cancel_print_cmyk(cx);
         }
+        if self.dialog.key==Some("dicom_dialog") && self.dicom_close_tags(false,cx){return;}
         if self.dialog.key==Some("color_picker_dialog"){self.close_color_picker_dialog(window,cx);return;}
         if self.theme_colors_ui.editing && matches!(self.dialog.key,Some("docx_theme_panel"|"xlsx_theme_panel"|"theme_panel")) {self.set_theme_colors_editor(false,window,cx);return;}
         if with_format!(self, close_dialog(self, window, cx)) { return; }
         if self.dialog.key.is_some_and(|key|key.contains("autocorrect")) && self.cancel_autocorrect_entry() { self.dialog.bounds=None;cx.notify();return; }
-        let keep_chart_pane = with_format!(self, keeps_sidebar_after_dialog(self));
+        // A pane that stays on screen behind the dialog (the dialog is its child, K0134) stays when the dialog is closed.
+        let keep_chart_pane = with_format!(self, keeps_sidebar_after_dialog(self)) || (self.dialog.active && self.right_pane.shown);
+        // A child dialog closed (Escape, ×): its draft goes and the parent is the open dialog again; the parent is not closed with it (K0134).
+        let depth_of = |d: &DialogState| { let mut n = 0; let mut cur = d.parent.as_deref(); while let Some(p) = cur { n += 1; cur = p.parent.as_deref(); } n };
+        let was_child = self.dialog.parent.is_some();
+        let depth_before = depth_of(&self.dialog);
         self.discard_current_dialog();
+        if was_child && self.dialog.parent.is_some() && !self.dialog.stacked && depth_of(&self.dialog) >= depth_before {
+            // The child's state is gone and its screen did not give the parent back: it is the open dialog again.
+            self.close_child_dialog();
+        }
+        // The parent is the open dialog again (the chain can be longer than two: the grandparent stays behind it).
+        if was_child && depth_of(&self.dialog) < depth_before && self.dialog.active {
+            cx.notify();
+            return;
+        }
         self.sidebar_open = keep_chart_pane;
         self.dialog.active = false;
         self.dialog.drag = None;
@@ -300,7 +402,8 @@ impl SlideEditor {
             "host_file_dialog" => { self.host_fd_discard(); return; }
             "zoom_dialog" => { self.zoom_dialog_open = false; return; }
             "font_setup_dialog" => { self.font_setup_discard(); return; }
-            "toolbar_customize_dialog" => { if let Some(s) = self.settings.as_mut() { s.customize = None; } return; }
+            "toolbar_customize_dialog" => { if let Some(s) = self.settings.as_mut() { s.customize = None; } self.close_child_dialog(); return; }
+            "ai_connection_dialog" => { if let Some(s) = self.settings.as_mut() { s.ai_edit = None; } self.close_child_dialog(); return; }
             "settings_dialog" => { self.settings = None; self.toolbar_search_open = None; return; }
             _ => {}
         }
@@ -312,7 +415,7 @@ impl SlideEditor {
         // The save question is a higher-priority overlay and supplies its own backdrop.
         if self.interaction_layer().is_confirmation() { return true; }
         if !self.dialog_is_modal() { return true; }
-        if self.dialog.bounds.is_some_and(|b| b.contains(&position)) { return true; }
+        if self.dialog.lifted.or(self.dialog.bounds).is_some_and(|b| b.contains(&position)) { return true; }
         // Native title row: window dragging and window controls remain available, and so does the logo, which opens the start window.
         if position.y < px(36.) { return true; }
         if self.logo_bounds.get().is_some_and(|b| b.contains(&position)) { return true; }
@@ -564,7 +667,7 @@ impl SlideEditor {
             self.dialog.user_moved = false;
             self.dialog.content_measured = false;
             self.dialog.focus_initialized = false;
-            self.dialog.footer_height = if footer.is_some() { px(super::chrome::BUTTON_HEIGHT + 2. * super::chrome::ACTION_BAR_PADDING_Y + 1.) } else { px(0.) };
+            self.dialog.footer_height = if footer.is_some() { px(super::chrome::button_height() + 2. * super::chrome::ACTION_BAR_PADDING_Y + 1.) } else { px(0.) };
             let height = px(560.).min((viewport.height - px(80.)).max(px(180.)));
             // The size the user gave it last time (kept to the window's view), else the default.
             let remembered = remembered_size(self.dialog.key);
@@ -591,7 +694,10 @@ impl SlideEditor {
             let fitted = resize::fit_to_viewport(self.dialog.bounds.unwrap(), viewport);
             if Some(fitted) != self.dialog.bounds { self.dialog.bounds = Some(fitted); }
         }
-        let bounds = self.dialog.bounds.unwrap();
+        // K0148 item 14: with a soft keyboard up the dialog is drawn with its bottom at the keyboard's top (and its top not above the safe area's: it is cut shorter); `bounds` is not moved.
+        let covered = self.soft_keyboard.covered();
+        self.dialog.lifted = (covered > 0.5).then(|| above_keyboard(self.dialog.bounds.unwrap(), viewport.height, crate::safe_area::current(), covered));
+        let bounds = self.dialog.lifted.unwrap_or(self.dialog.bounds.unwrap());
         let scroll = self.dialog.scroll.clone();
         let manual = self.dialog.user_resized;
         let inert = self.dialog.inert;
@@ -632,7 +738,7 @@ impl SlideEditor {
                     .when(manual || fill_height, |d| d.h_full())
                     .when(!manual && !fill_height, |d| d.max_h(max_body))
                     .when(!fill_height, |d|d.p(px(super::chrome::FORM_PADDING)).overflow_scroll().track_scroll(&scroll))
-                    .when(fill_height, |d|d.overflow_hidden()).child(body))
+                    .when(fill_height, |d|d.overflow_hidden()).child(crate::text_field_registry::scroll_scope(scroll.clone(), body)))
                 .when(!fill_height, |d|d.child(super::chrome::always_visible_scrollbar_overlay("settings-dialog-scrollbar", scroll.clone(), None))
                     .child(super::chrome::horizontal_scrollbar_overlay("settings-dialog-horizontal-scrollbar", scroll))))
             .when_some(footer, |d, footer| d.child(super::chrome::action_bar_host(footer.access_scope(if inert {super::access_key::Scope::Off} else {super::access_key::Scope::Dialog}))
@@ -684,7 +790,7 @@ pub fn viewport_shield() -> Div {
 }
 
 /// Capture the title grab so fields cannot become hovered during a drag.
-fn dialog_drag_surface(cx: &Context<SlideEditor>) -> impl IntoElement {
+fn dialog_drag_surface(cx: &Context<BaseEditor>) -> impl IntoElement {
     let editor = cx.entity().downgrade();
     canvas(
         |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
@@ -748,4 +854,50 @@ pub(crate) fn confirmation_surface(id: &'static str, backdrop: bool) -> Stateful
         .on_mouse_down(MouseButton::Right,|_,_,cx|cx.stop_propagation())
         .on_mouse_up(MouseButton::Left,|_,_,cx|cx.stop_propagation())
         .on_scroll_wheel(|_,_,cx|cx.stop_propagation())
+}
+
+impl BaseEditor {
+    /// Opens a dialog from the dialog that is open (K0134, docs/rule/uiDesignRule.md 3): the dialog that is open now is kept as the parent, which stays drawn behind the child and
+    /// takes nothing while the child is open (`DialogState::parent`, `inert`); `open` makes the child (it sets the state of the new dialog as it does for a dialog opened from a
+    /// document). With no dialog open, or one that is not active, the new dialog has no parent. The child goes away with `close_child_dialog`, which gives the parent back.
+    /// A screen does not write `dialog.parent = ..` by itself (`dialog_parent_is_written_only_here` in the tests).
+    pub fn open_child_dialog(&mut self, open: impl FnOnce(&mut Self)) {
+        let keep = self.dialog.active;
+        let parent = keep.then(|| std::mem::take(&mut self.dialog));
+        open(self);
+        self.dialog.parent = parent.map(Box::new);
+    }
+
+    /// The child dialog is done (OK, Cancel, the close box, Escape): the parent, if it has one, is the open dialog again as it was, and `true` is returned; with none, the dialog is
+    /// left to the caller to close (`false`).
+    pub fn close_child_dialog(&mut self) -> bool {
+        let Some(parent) = self.dialog.parent.take() else { return false };
+        self.dialog = *parent;
+        self.dialog.overlay = None;
+        self.dialog.drag = None;
+        self.dialog.inert = false;
+        // The focus went with the child: the parent takes it again when it is drawn.
+        self.dialog.focus_initialized = false;
+        true
+    }
+
+    /// No parent behind the open dialog (a dialog that was opened by itself).
+    pub fn clear_dialog_parent(&mut self) {
+        self.dialog.parent = None;
+    }
+
+    /// Which children of the settings dialog are open: (the AI connection's editor, the toolbar's customization) (for the tests).
+    pub fn settings_children_open(&self) -> (bool, bool) {
+        self.settings.as_ref().map_or((false, false), |s| (s.ai_edit.is_some(), s.customize.is_some()))
+    }
+
+    /// The category the settings dialog shows (for the tests); `None` when it is not open.
+    pub fn settings_category(&self) -> Option<usize> {
+        self.settings.as_ref().map(|s| s.category)
+    }
+
+    /// Whether the open dialog is a child (it has a parent behind it).
+    pub fn dialog_is_child(&self) -> bool {
+        self.dialog.parent.is_some() || self.dialog.extra_child
+    }
 }

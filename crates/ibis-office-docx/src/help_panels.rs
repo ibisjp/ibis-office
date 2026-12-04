@@ -16,8 +16,8 @@ use gpui_kit::component::input::InputState;
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 
-use crate::shell::chrome::{SidebarPanel, radio_button, radio_group, RadioGroupLayout};
-use crate::shell::editor::SlideEditor;
+use crate::shell::chrome::{SidebarPanel, radio_button};
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -176,6 +176,7 @@ pub(crate) fn bookmark_name_ok(name: &str) -> bool {
 
 /// The document's bookmarks: (name, paragraph), in the order of the body.
 fn bookmarks(doc: &ibis_doc_model::FlowDocument) -> Vec<(String, u32)> {
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn walk(blocks: &[ibis_doc_model::Block], out: &mut Vec<(String, u32)>) {
         for b in blocks {
             match b {
@@ -204,7 +205,7 @@ const FORMAT_NAMES: [&str; 8] = ["1, 2, 3, …", "I, II, III, …", "i, ii, iii,
 
 
 #[ibis_office_macros::editor_ext(HelpPanelsExt2)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_notes_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let Some(page) = self.caret_page() else { return };
@@ -312,7 +313,7 @@ impl SlideEditor {
                     ui.borrow_mut().insert(id.clone(), bounds);
                 })
         };
-        let radio = |id: String, on: bool, label: &str, f: Box<dyn Fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>)>| {
+        let radio = |id: String, on: bool, label: &str, f: Box<dyn Fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>)>| {
             let f = std::rc::Rc::new(f);
             mark(
                 &id,
@@ -321,10 +322,8 @@ impl SlideEditor {
                     .into_any_element(),
             )
         };
-        let mut formats=crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow);
-        for (i,&format) in NoteFormat::ALL.iter().enumerate() {
-            formats=formats.child(crate::shell::chrome::radio_button(("notes-format",i),set.format==format,false,FORMAT_NAMES[i],cx.listener(move|e,_,w,cx|e.edit_notes_panel(|s|s.format=format,w,cx))));
-        }
+        let formats: Vec<AnyElement> = (NoteFormat::ALL.iter().enumerate()).into_iter().map(|(i,&format)| {
+            (crate::shell::chrome::radio_button(("notes-format",i),set.format==format,false,FORMAT_NAMES[i],cx.listener(move|e,_,w,cx|e.edit_notes_panel(|s|s.format=format,w,cx)))).into_any_element()}).collect();
         let positions: Vec<(NotePosition, &str)> = if p.endnotes {
             vec![(NotePosition::SectionEnd, "fix.help-panels.end-section"), (NotePosition::DocumentEnd, "fix.help-panels.end-document")]
         } else {
@@ -337,26 +336,20 @@ impl SlideEditor {
             .p_0().children((!p.message.is_empty()).then(||div().text_sm().child(SharedString::from(p.message.clone()))))
 
             .child(
-                crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                    .child(radio("kind-foot".into(), !p.endnotes, "fix.goto.footnote", Box::new(|this, w, cx| this.switch_notes_panel(false, w, cx))))
-                    .child(radio("kind-end".into(), p.endnotes, "fix.goto.endnote", Box::new(|this, w, cx| this.switch_notes_panel(true, w, cx)))),
+                crate::shell::chrome::radio_group_row("", vec![(radio("kind-foot".into(), !p.endnotes, "fix.goto.footnote", Box::new(|this, w, cx| this.switch_notes_panel(false, w, cx)))).into_any_element(), (radio("kind-end".into(), p.endnotes, "fix.goto.endnote", Box::new(|this, w, cx| this.switch_notes_panel(true, w, cx)))).into_any_element()]),
             )
             .child(div().text_sm().child(text("fix.help-panels.location")));
-        let mut places = crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow);
-        for (i, (position, label)) in positions.into_iter().enumerate() {
-            places = places.child(radio(format!("pos-{i}"), set.position == position, label, Box::new(move |this, w, cx| this.edit_notes_panel(|s| s.position = position, w, cx))));
-        }
+        let places: Vec<AnyElement> = (positions.into_iter().enumerate()).into_iter().map(|(i, (position, label))| {
+            (radio(format!("pos-{i}"), set.position == position, label, Box::new(move |this, w, cx| this.edit_notes_panel(|s| s.position = position, w, cx)))).into_any_element()}).collect();
         body = body
-            .child(places)
-            .child(h_flex().items_center().gap_2().child(div().w(px(92.)).text_sm().child(text("fix.help-panels.number-format"))).child(div().flex_1().min_w_0().child(formats)))
+            .child(crate::shell::chrome::radio_group_row("", places))
+            .child(h_flex().items_center().gap_2().child(div().w(px(92.)).text_sm().child(text("fix.help-panels.number-format"))).child(div().flex_1().min_w_0().child(crate::shell::chrome::radio_group_row("", formats))))
             // The first note number: applied by the panel's button, so ▲▼ only change the number.
-            .child(h_flex().items_center().gap_2().child(div().w(px(92.)).text_sm().child(text("fix.help-panels.start"))).child(mark("start", crate::shell::chrome::text_field(&p.start).spinner("notes-start", crate::shell::chrome::SpinnerSpec::new(1.0).range(1.0, 32767.0).integer_only(), cx, |_, _, _, _| {}).into_any_element())))
+            .child(h_flex().items_center().gap_2().child(div().w(px(92.)).text_sm().child(text("fix.help-panels.start"))).child(mark("start", crate::shell::chrome::text_field(&p.start).spinner("notes-start", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(1.0, 32767.0).integer_only(), cx, |_, _, _, _| {}).into_any_element())))
             .child(div().text_sm().child(text("fix.help-panels.numbering")));
-        let mut restarts = crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow);
-        for (i, (restart, label)) in [(NoteRestart::Continuous, "fix.help-panels.continuous"), (NoteRestart::EachSection, "fix.help-panels.restart-each-section"), (NoteRestart::EachPage, "fix.help-panels.restart-each-page")].into_iter().enumerate() {
-            restarts = restarts.child(radio(format!("restart-{i}"), set.restart == restart, label, Box::new(move |this, w, cx| this.edit_notes_panel(|s| s.restart = restart, w, cx))));
-        }
-        body = body.child(restarts);
+        let restarts: Vec<AnyElement> = ([(NoteRestart::Continuous, "fix.help-panels.continuous"), (NoteRestart::EachSection, "fix.help-panels.restart-each-section"), (NoteRestart::EachPage, "fix.help-panels.restart-each-page")].into_iter().enumerate()).into_iter().map(|(i, (restart, label))| {
+            (radio(format!("restart-{i}"), set.restart == restart, label, Box::new(move |this, w, cx| this.edit_notes_panel(|s| s.restart = restart, w, cx)))).into_any_element()}).collect();
+        body = body.child(crate::shell::chrome::radio_group_row("", restarts));
         let footer = crate::shell::chrome::action_bar()
                     .action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("notes-apply", text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, _, cx| this.apply_notes_panel(cx)))))
 
@@ -366,7 +359,7 @@ impl SlideEditor {
 }
 
 #[ibis_office_macros::editor_ext(HelpPanelsExt3)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_bookmark_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let name = cx.new(|cx| InputState::new(window, cx).placeholder(text("fix.help-panels.bookmark-name")));
@@ -474,7 +467,7 @@ impl SlideEditor {
             .child(mark("name", crate::shell::chrome::text_field(&p.name).full_width().into_any_element()))
             .children((!p.message.is_empty()).then(||div().text_sm().child(SharedString::from(p.message.clone()))))
 
-            .child(mark(
+            .child(crate::shell::chrome::checkbox_row("", [mark(
                 "hidden",
                 Checkbox::new("bookmark-hidden").checked(p.hidden).label(text("fix.help-panels.hidden-bookmarks"))
                     .on_click(cx.listener(|this, _, _, cx| {
@@ -484,7 +477,7 @@ impl SlideEditor {
                         cx.notify();
                     }))
                     .into_any_element(),
-            ));
+            )]));
         for (name, _) in all.into_iter().filter(|(n, _)| p.hidden || !n.starts_with('_')) {
             let on = p.chosen.as_deref() == Some(name.as_str());
             let n2 = name.clone();
@@ -516,11 +509,11 @@ impl SlideEditor {
 }
 
 #[ibis_office_macros::editor_ext(HelpPanelsExt4)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_watermark_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let current = self.flow().and_then(|d| d.watermark.clone());
-        let english = crate::shell::i18n::language() == crate::shell::i18n::Language::English;
+        let english = crate::shell::i18n::language() != crate::shell::i18n::Language::Japanese;
         let first = current.as_ref().map_or_else(|| text(WATERMARK_TEXTS[0]).to_string(), |w| w.text.clone());
         let font_name = current.as_ref().map_or_else(|| if english { "Calibri".to_string() } else { "游ゴシック".to_string() }, |w| w.font.clone()); // i18n-ok（既定のフォント名（文書に保存される）。英語の画面でも Calibri の分岐のみ）
         let field = cx.new(|cx| InputState::new(window, cx));
@@ -608,16 +601,12 @@ impl SlideEditor {
                     ui.borrow_mut().insert(id.clone(), bounds);
                 })
         };
-        let mut presets=radio_group().layout(RadioGroupLayout::Flow)
-            .child(mark("custom",radio_button("watermark-custom",p.custom_text,false,text("ui.custom"),cx.listener(|e,_,_,cx|{if let Some(p)=e.doc_state_mut().and_then(|s|s.helper.watermark.as_mut()){p.custom_text=true;}cx.notify();})).into_any_element()));
-        for (i,key) in WATERMARK_TEXTS.iter().copied().enumerate() {
+        let presets: Vec<AnyElement> = vec![(mark("custom",radio_button("watermark-custom",p.custom_text,false,text("ui.custom"),cx.listener(|e,_,_,cx|{if let Some(p)=e.doc_state_mut().and_then(|s|s.helper.watermark.as_mut()){p.custom_text=true;}cx.notify();})).into_any_element())).into_any_element()].into_iter().chain((WATERMARK_TEXTS.iter().copied().enumerate()).into_iter().map(|(i,key)| {
             let on=!p.custom_text && p.text.read(cx).value().as_ref()==text(key).as_ref();
-            presets=presets.child(mark(&format!("text-{i}"),radio_button(("watermark-preset",i),on,false,text(key),cx.listener(move |e,_,w,cx|{if let Some(p)=e.doc_state_mut().and_then(|s|s.helper.watermark.as_mut()){p.custom_text=false;p.text.update(cx,|i,cx|i.set_value(text(key),w,cx));}cx.notify();})).into_any_element()));
-        }
-        let mut colors = radio_group().layout(RadioGroupLayout::Flow);
-        for (i, (name, value)) in WATERMARK_COLORS.iter().enumerate() {
+            (mark(&format!("text-{i}"),radio_button(("watermark-preset",i),on,false,text(key),cx.listener(move |e,_,w,cx|{if let Some(p)=e.doc_state_mut().and_then(|s|s.helper.watermark.as_mut()){p.custom_text=false;p.text.update(cx,|i,cx|i.set_value(text(key),w,cx));}cx.notify();})).into_any_element())).into_any_element()})).collect();
+        let colors: Vec<AnyElement> = (WATERMARK_COLORS.iter().enumerate()).into_iter().map(|(i, (name, value))| {
             let value = *value;
-            colors = colors.child(mark(
+            (mark(
                 &format!("color-{i}"),
                 crate::shell::chrome::color_radio_button(SharedString::from(format!("watermark-color-{i}")), p.color == value, value, text(name), cx.listener(move |this, _, _, cx| {
                         if let Some(p) = this.doc_state_mut().and_then(|s| s.helper.watermark.as_mut()) {
@@ -626,8 +615,7 @@ impl SlideEditor {
                         cx.notify();
                     }))
                     .into_any_element(),
-            ));
-        }
+            )).into_any_element()}).collect();
         let toggle = |id: &'static str, on: bool, label: &'static str, set: fn(&mut WatermarkPanel)| {
             radio_button(SharedString::from(format!("watermark-{id}")), on, false, text(label),
                 cx.listener(move |this, _, _, cx| {
@@ -641,21 +629,19 @@ impl SlideEditor {
             .py(px(8.))
 
             .p_0().child(div().text_sm().child(text("_shell.text")))
-            .child(presets)
+            .child(crate::shell::chrome::radio_group_row("", presets))
             .child(mark("text", crate::shell::chrome::text_field(&p.text).full_width().disabled(!p.custom_text).into_any_element()))
             .child(h_flex().items_center().gap_2().child(div().w(px(64.)).text_sm().child(text("_shell.font"))).child(mark("font",crate::shell::chrome::panel_font_dropdown("panel-font-watermark",&p.font,cx))))
             .child(div().text_sm().child(text("docx.common.color")))
-            .child(colors)
-            .child(mark("semi", Checkbox::new("watermark-semi").checked(p.semitransparent).label(text("fix.help-panels.semitransparent"))
+            .child(crate::shell::chrome::radio_group_row("", colors))
+            .child(crate::shell::chrome::checkbox_row("", [mark("semi", Checkbox::new("watermark-semi").checked(p.semitransparent).label(text("fix.help-panels.semitransparent"))
                 .on_click(cx.listener(|this, on: &bool, _, cx| {
                     if let Some(p) = this.doc_state_mut().and_then(|s| s.helper.watermark.as_mut()) { p.semitransparent = *on; }
                     cx.notify();
-                })).into_any_element()))
+                })).into_any_element())]))
             .child(div().text_sm().child(text("_shell.layout")))
             .child(
-                radio_group().layout(RadioGroupLayout::Flow)
-                    .child(mark("diagonal", toggle("diagonal", p.diagonal, "fix.help-panels.diagonal", |p| p.diagonal = true)))
-                    .child(mark("horizontal", toggle("horizontal", !p.diagonal, "fix.print.horizontal", |p| p.diagonal = false))),
+                crate::shell::chrome::radio_group_row("", vec![(mark("diagonal", toggle("diagonal", p.diagonal, "fix.help-panels.diagonal", |p| p.diagonal = true))).into_any_element(), (mark("horizontal", toggle("horizontal", !p.diagonal, "fix.print.horizontal", |p| p.diagonal = false))).into_any_element()]),
             );
         let footer = crate::shell::chrome::action_bar()
                     .action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("watermark-apply", text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, _, cx| this.apply_watermark(cx)))))
@@ -710,10 +696,52 @@ struct WordCountWalk {
     last_text: String,
     /// The lines the text boxes' paragraphs take: one each and one for each line break in them.
     text_box_lines: usize,
+    /// What Word's line count adds to the laid-out lines (`line_count_adjust`).
+    line_adjust: i64,
+}
+
+/// What Word's line count (行数) adds to the lines this layout has in a paragraph of `text` (`\u{b}` a line break, `\u{c}` a page break; `section_break`: the paragraph ends a
+/// section): a page break and a section break take one line each (a line of their own, not the end of the line before), and an empty line next to one (between two of them,
+/// after one, a paragraph of nothing but the break) is none, where an empty line after a line break only is one. Word 365, `test/editing/wc295`: "a, break, b" is 3 lines,
+/// "a, break, break" 3, "break, break" 2, "ab, line break, (section break), c" 3, a section break after "test" 3 with the next paragraph, alone 2
+/// (`tasks/doc/requests/2026-11-26-295-mechanism-result.md`).
+fn line_count_adjust(text: &str, section_break: bool) -> i64 {
+    let mut seps: Vec<char> = text.chars().filter(|c| matches!(c, '\u{b}' | '\u{c}')).collect();
+    if section_break {
+        seps.push('\u{c}');
+    }
+    if !seps.contains(&'\u{c}') {
+        return 0;
+    }
+    let mut segments: Vec<bool> = Vec::new(); // is the segment empty
+    let mut empty = true;
+    for c in text.chars() {
+        if matches!(c, '\u{b}' | '\u{c}') {
+            segments.push(empty);
+            empty = true;
+        } else {
+            empty = false;
+        }
+    }
+    segments.push(empty);
+    // The segment i lies between the separators i - 1 and i (the paragraph's end is the section break's, when there is one).
+    let page_breaks = seps.iter().filter(|c| **c == '\u{c}').count() as i64;
+    // Word: a line for each segment with text, none for an empty one next to a page or section break, one for any other empty one (after a line break only), and one for each
+    // page break and section break. This layout: a line for each segment but the empty one after the paragraph's last page break (a section break is not in it).
+    let word: i64 = segments
+        .iter()
+        .enumerate()
+        .map(|(i, empty)| i64::from(!*empty || !((i > 0 && seps[i - 1] == '\u{c}') || seps.get(i) == Some(&'\u{c}'))))
+        .sum::<i64>()
+        + page_breaks;
+    let last_page_break_ends_it = text.chars().rev().find(|c| matches!(c, '\u{b}' | '\u{c}')) == Some('\u{c}') && segments.last() == Some(&true);
+    let ours = segments.len() as i64 - i64::from(last_page_break_ends_it);
+    word - ours
 }
 
 /// Hand each paragraph of `blocks` (the cells' too; the text boxes' when `include_text_boxes`) to `add` as Word counts its text, and gather the rest in `walk`.
 /// A text box's paragraph that `line_break` marks is the line after a line break of the one before: it is that one's text after a line break (U+000B).
+// limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
 fn walk_word_count_blocks(blocks: &[ibis_doc_model::Block], include_text_boxes: bool, add: &mut dyn FnMut(&str), walk: &mut WordCountWalk) {
     for b in blocks {
         match b {
@@ -723,6 +751,7 @@ fn walk_word_count_blocks(blocks: &[ibis_doc_model::Block], include_text_boxes: 
                     walk.section_breaks += 1;
                 }
                 walk.last_text = p.text();
+                walk.line_adjust += line_count_adjust(&walk.last_text, p.section_break != ibis_doc_model::SectionBreak::None);
                 add(&p.text_with_note_marks(true));
                 if include_text_boxes {
                     for run in &p.runs {
@@ -767,7 +796,7 @@ pub struct WordCountPanel {
 }
 
 #[ibis_office_macros::editor_ext(HelpPanelsExt5)]
-impl SlideEditor {
+impl BaseEditor {
     /// Calculate document or selection statistics (pages, words, characters, paragraphs, lines).
     pub fn document_statistics(&self) -> DocStatistics {
         self.document_statistics_with(true)
@@ -847,7 +876,7 @@ impl SlideEditor {
             let wanted = |para: u32| body.para_ids.contains(&para) || notes.para_ids.contains(&para);
             let laid_out = self.flow_lines_arc().iter().filter(|l| wanted(l.para)).count();
             let last_line_empty = body.last_text.rsplit('\u{b}').next().is_some_and(str::is_empty);
-            let lines = (laid_out + body.text_box_lines).saturating_sub(usize::from(last_line_empty));
+            let lines = (laid_out as i64 + body.text_box_lines as i64 + body.line_adjust + notes.line_adjust - i64::from(last_line_empty)).max(0) as usize;
 
             DocStatistics {
                 is_selection: false,
@@ -966,7 +995,7 @@ impl SlideEditor {
             .child(stat_row("stat-half-width-words", "docx.help-panels.half-width-words", stats.half_width_words as i64))
             .child(stat_row("stat-full-width-chars", "docx.help-panels.full-width-chars", stats.full_width_chars as i64))
             .child(div().h(px(4.)))
-            .child(mark(
+            .child(crate::shell::chrome::checkbox_row("", [mark(
                 "include-notes",
                 Checkbox::new("word-count-include-notes").checked(include_notes).label(text("docx.help-panels.include-notes"))
                     .on_click(cx.listener(|this, _, _, cx| {
@@ -976,7 +1005,7 @@ impl SlideEditor {
                         cx.notify();
                     }))
                     .into_any_element(),
-            ));
+            )]));
 
         Some(SidebarPanel { title: text("docx.help-panels.word-count"), body: body.into_any_element() })
     }
@@ -1155,7 +1184,7 @@ impl SlideEditor {
 
     pub fn open_caption_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
-        let is_en = crate::shell::i18n::language() == crate::shell::i18n::Language::English;
+        let is_en = crate::shell::i18n::language() != crate::shell::i18n::Language::Japanese;
         let default_label: gpui::SharedString = if is_en { "Figure".into() } else { crate::shell::i18n::text("docx.common.figure") };
         let mut presets = if is_en {
             vec!["Figure".to_string(), "Table".to_string(), "Equation".to_string()]
@@ -1254,12 +1283,10 @@ impl SlideEditor {
         };
 
         let mut body = v_flex().gap_3().p_3().p_0();
-        let mut presets=radio_group().layout(RadioGroupLayout::Flow).child(radio_button("caption-custom",p.custom_label,false,text("ui.custom"),cx.listener(|e,_,_,cx|{if let Some(p)=e.doc_state_mut().and_then(|s|s.helper.caption.as_mut()){p.custom_label=true;}cx.notify();})));
-        for (i,preset) in p.presets.iter().enumerate() {
+        let presets: Vec<AnyElement> = vec![(radio_button("caption-custom",p.custom_label,false,text("ui.custom"),cx.listener(|e,_,_,cx|{if let Some(p)=e.doc_state_mut().and_then(|s|s.helper.caption.as_mut()){p.custom_label=true;}cx.notify();}))).into_any_element()].into_iter().chain((p.presets.iter().enumerate()).into_iter().map(|(i,preset)| {
             let value=preset.clone();let input=p.label.clone();let on=!p.custom_label && p.label.read(cx).value().as_ref()==preset;
-            presets=presets.child(radio_button(("caption-preset",i),on,false,preset.clone(),cx.listener(move |e,_,w,cx|{input.update(cx,|i,cx|i.set_value(value.clone(),w,cx));if let Some(p)=e.doc_state_mut().and_then(|s|s.helper.caption.as_mut()){p.custom_label=false;}cx.notify();})));
-        }
-        body=body.child(presets).child(h_flex().items_center().gap_2().child(div().text_sm().child(text("ui.caption-label"))).child(crate::shell::chrome::text_field(&p.label).width(px(124.)).disabled(!p.custom_label)));
+            (radio_button(("caption-preset",i),on,false,preset.clone(),cx.listener(move |e,_,w,cx|{input.update(cx,|i,cx|i.set_value(value.clone(),w,cx));if let Some(p)=e.doc_state_mut().and_then(|s|s.helper.caption.as_mut()){p.custom_label=false;}cx.notify();}))).into_any_element()})).collect();
+        body=body.child(crate::shell::chrome::radio_group_row("", presets)).child(h_flex().items_center().gap_2().child(div().text_sm().child(text("ui.caption-label"))).child(crate::shell::chrome::text_field(&p.label).width(px(124.)).disabled(!p.custom_label)));
 
         // 説明文入力
         body = body.child(
@@ -1271,10 +1298,9 @@ impl SlideEditor {
 
         // 番号書式選択
         let current_format = p.format;
-        let mut formats = radio_group().layout(RadioGroupLayout::Flow);
-        for &(fmt, lbl) in &CAPTION_FORMATS {
+        let formats: Vec<AnyElement> = (&CAPTION_FORMATS).into_iter().map(|&(fmt, lbl)| {
             let is_sel = fmt == current_format;
-            formats = formats.child(
+            (
                 mark(
                     &format!("fmt_{:?}", fmt),
                     radio_button(format!("btn_fmt_{:?}", fmt), is_sel, false, lbl, cx.listener(move |this, _, _, cx| {
@@ -1285,19 +1311,17 @@ impl SlideEditor {
                         }))
                         .into_any_element(),
                 )
-            );
-        }
+            ).into_any_element()}).collect();
         body = body.child(
             v_flex()
                 .gap_1()
                 .child(div().text_sm().text_color(theme.muted_foreground).child(text("_docx.number-format")))
-                .child(formats)
+                .child(crate::shell::chrome::radio_group_row("", formats))
         );
 
         // ラベルを除外チェックボックス
         let exclude = p.exclude_label;
-        body = body.child(
-            mark(
+        body = body.child(crate::shell::chrome::checkbox_row("", [mark(
                 "exclude_label",
                 Checkbox::new("btn_exclude_label").checked(exclude).label(text("_docx.exclude-label-from-caption"))
                     .on_click(cx.listener(|this, _, _, cx| {
@@ -1307,13 +1331,11 @@ impl SlideEditor {
                         cx.notify();
                     }))
                     .into_any_element(),
-            )
-        );
+            )]));
 
         // 章番号を含める: the heading level, and the separator.
         let chapter = p.chapter;
-        body = body.child(
-            mark(
+        body = body.child(crate::shell::chrome::checkbox_row("", [mark(
                 "chapter_toggle",
                 Checkbox::new("btn_chapter").checked(chapter.is_some()).label(text("_docx.include-chapter-number"))
                     .on_click(cx.listener(|this, _, _, cx| {
@@ -1323,28 +1345,23 @@ impl SlideEditor {
                         cx.notify();
                     }))
                     .into_any_element(),
-            )
-        );
+            )]));
         if let Some((level, sep)) = chapter {
-            let mut levels = radio_group().layout(RadioGroupLayout::Flow);
-            for l in 1..=3u32 {
-                levels = levels.child(radio_button(format!("btn_chapter_level_{l}"), l == level, false, crate::shell::i18n::format("docx.help-panels.heading-n", &[("n", &l)]), cx.listener(move |this, _, _, cx| {
+            let levels: Vec<AnyElement> = (1..=3u32).into_iter().map(|l| {
+                (radio_button(format!("btn_chapter_level_{l}"), l == level, false, crate::shell::i18n::format("docx.help-panels.heading-n", &[("n", &l)]), cx.listener(move |this, _, _, cx| {
                     if let Some(p) = this.doc_state_mut().and_then(|s| s.helper.caption.as_mut()) {
                         p.chapter = p.chapter.map(|(_, s)| (l, s));
                     }
                     cx.notify();
-                })));
-            }
-            let mut separators = radio_group().layout(RadioGroupLayout::Flow);
-            for (i, (name, _)) in CAPTION_SEPARATORS.iter().enumerate() {
-                separators = separators.child(radio_button(format!("btn_chapter_sep_{i}"), i == sep, false, text(name), cx.listener(move |this, _, _, cx| {
+                }))).into_any_element()}).collect();
+            let separators: Vec<AnyElement> = (CAPTION_SEPARATORS.iter().enumerate()).into_iter().map(|(i, (name, _))| {
+                (radio_button(format!("btn_chapter_sep_{i}"), i == sep, false, text(name), cx.listener(move |this, _, _, cx| {
                     if let Some(p) = this.doc_state_mut().and_then(|s| s.helper.caption.as_mut()) {
                         p.chapter = p.chapter.map(|(l, _)| (l, i));
                     }
                     cx.notify();
-                })));
-            }
-            body = body.child(v_flex().gap_1().child(levels).child(separators));
+                }))).into_any_element()}).collect();
+            body = body.child(v_flex().gap_1().child(crate::shell::chrome::radio_group_row("", levels)).child(crate::shell::chrome::radio_group_row("", separators)));
         }
 
         if !p.message.is_empty() {
@@ -1402,7 +1419,7 @@ pub(crate) struct DocPropertiesPanel {
 }
 
 #[ibis_office_macros::editor_ext(HelpPanelsExt6)]
-impl SlideEditor {
+impl BaseEditor {
     /// Open the Document Properties sidebar panel.
     pub fn open_doc_properties_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
@@ -1761,8 +1778,7 @@ impl SlideEditor {
                     .text_color(theme.foreground)
                     .child(text("docx.properties-panel.fonts-section"))
             )
-            .child(
-                mark(
+            .child(crate::shell::chrome::checkbox_row("", [mark(
                     "embed_fonts",
                     Checkbox::new("docx-doc-props-embed-fonts")
                         .label(text("docx.options.font.embed"))
@@ -1771,10 +1787,8 @@ impl SlideEditor {
                             this.toggle_doc_properties_embed_fonts(*on, cx);
                         }))
                         .into_any_element(),
-                )
-            )
-            .child(
-                mark(
+                )]))
+            .child(crate::shell::chrome::checkbox_row("", [mark(
                     "save_subset_fonts",
                     Checkbox::new("docx-doc-props-save-subset")
                         .label(text("docx.options.font.save-subset"))
@@ -1784,10 +1798,8 @@ impl SlideEditor {
                             this.toggle_doc_properties_save_subset_fonts(*on, cx);
                         }))
                         .into_any_element(),
-                )
-            )
-            .child(
-                mark(
+                )]))
+            .child(crate::shell::chrome::checkbox_row("", [mark(
                     "embed_system_fonts",
                     Checkbox::new("docx-doc-props-embed-system")
                         .label(text("docx.options.font.embed-system"))
@@ -1797,8 +1809,7 @@ impl SlideEditor {
                             this.toggle_doc_properties_embed_system_fonts(!*do_not_embed, cx);
                         }))
                         .into_any_element(),
-                )
-            );
+                )]));
         body = body.child(font_embed_section);
 
         if !p.message.is_empty() {
@@ -1840,7 +1851,7 @@ pub(crate) struct CrossReferencePanel {
 }
 
 #[ibis_office_macros::editor_ext(HelpPanelsExt7)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_cross_reference_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let targets = self.flow().map(|d| ibis_doc_model::cross_reference_targets(d, ibis_doc_model::CrossReferenceType::Heading)).unwrap_or_default();
@@ -1979,23 +1990,21 @@ impl SlideEditor {
             (ibis_doc_model::CrossReferenceType::Endnote, "docx.cross-reference.type.endnote"),
             (ibis_doc_model::CrossReferenceType::Caption, "docx.cross-reference.type.caption"),
         ];
-        let mut type_buttons = radio_group().layout(RadioGroupLayout::Flow);
-        for (t, label_key) in types {
+        let type_buttons: Vec<AnyElement> = (types).into_iter().map(|(t, label_key)| {
             let is_sel = ref_type == t;
             let btn_id = format!("xref-type-{}", label_key.strip_prefix("docx.cross-reference.type.").unwrap_or(label_key));
-            type_buttons = type_buttons.child(
+            (
                 mark(&btn_id,
                     radio_button(SharedString::from(btn_id.clone()), is_sel, false, text(label_key), cx.listener(move |this, _, _, cx| {
                             this.choose_cross_reference_type(t, cx);
                         }))
                         .into_any_element()
                 )
-            );
-        }
+            ).into_any_element()}).collect();
         body = body.child(
             v_flex().gap_1()
                 .child(div().text_sm().text_color(theme.muted_foreground).child(text("docx.cross-reference.type")))
-                .child(type_buttons)
+                .child(crate::shell::chrome::radio_group_row("", type_buttons))
         );
 
         // 2. 挿入する参照内容（Reference Content Kind）
@@ -2024,34 +2033,32 @@ impl SlideEditor {
                 (ibis_doc_model::CrossReferenceKind::RelativePosition, "docx.cross-reference.kind.relative"),
             ],
         };
-        let mut kind_buttons = radio_group().layout(RadioGroupLayout::Flow);
-        for (k, label_key) in available_kinds {
+        let kind_buttons: Vec<AnyElement> = (available_kinds).into_iter().map(|(k, label_key)| {
             let is_sel = ref_kind == k;
             let btn_id = format!("xref-kind-{}", label_key.strip_prefix("docx.cross-reference.kind.").unwrap_or(label_key));
-            kind_buttons = kind_buttons.child(
+            (
                 mark(&btn_id,
                     radio_button(SharedString::from(btn_id.clone()), is_sel, false, text(label_key), cx.listener(move |this, _, _, cx| {
                             this.choose_cross_reference_kind(k, cx);
                         }))
                         .into_any_element()
                 )
-            );
-        }
+            ).into_any_element()}).collect();
         body = body.child(
             v_flex().gap_1()
                 .child(div().text_sm().text_color(theme.muted_foreground).child(text("docx.cross-reference.kind")))
-                .child(kind_buttons)
+                .child(crate::shell::chrome::radio_group_row("", kind_buttons))
         );
 
         // 3. ハイパーリンクチェックボックス
-        body = body.child(mark(
+        body = body.child(crate::shell::chrome::checkbox_row("", [mark(
             "xref-hyperlink",
             Checkbox::new("xref-hyperlink").checked(hyperlink).label(text("docx.cross-reference.hyperlink"))
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.toggle_cross_reference_hyperlink(cx);
                 }))
                 .into_any_element(),
-        ));
+        )]));
 
         // 4. 対象項目リスト
         let mut list_container = v_flex().gap_1();
@@ -2196,7 +2203,7 @@ impl SlideEditor {
         let entire_btn = radio_button("toc-update-radio-entire", is_entire, false, text("docx.table-of-contents.update-entire-table"), cx.listener(|this, _, _, cx| {
                 this.set_update_toc_kind(UpdateTocKind::EntireTable, cx);
             }));
-        body = body.child(radio_group().child(pages_btn).child(entire_btn));
+        body = body.child(crate::shell::chrome::radio_group_row("", vec![(pages_btn).into_any_element(), (entire_btn).into_any_element()]));
 
         // 4. アクションボタン: OK / キャンセル
         let actions = crate::shell::chrome::action_bar()
@@ -2226,7 +2233,7 @@ pub(crate) struct UserInfoPanel {
 }
 
 #[ibis_office_macros::editor_ext(HelpPanelsExt8)]
-impl SlideEditor {
+impl BaseEditor {
     /// Open the User Information sidebar panel.
     pub fn open_user_info_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}

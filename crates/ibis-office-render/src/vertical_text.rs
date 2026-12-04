@@ -201,6 +201,34 @@ pub(crate) fn vertical_glyph_id(ts: &gpui_kit::TextSystem, font_id: gpui_kit::Fo
     glyph_pair(ts, font_id, c).filter(|(vertical, normal)| vertical != normal).map(|(vertical, _)| vertical)
 }
 
+/// A line of text a column of vertical text is made of (a character of a stacked text of a spreadsheet cell, for one), shaped with `font(..)`'s `vert`/`vrt2`: the glyph of each
+/// character that UAX #50 turns or keeps upright (`vertical_glyph`: 、。「」ー…) is the font's vertical glyph (`vertical_glyph_id`) where the font has one other than the horizontal glyph. A text
+/// system that does not apply `vert` to horizontal shaping (CoreText) gives the same glyphs as DirectWrite does. K0145: the cells of a sheet had the horizontal ー (a bar lying across
+/// the column) where the document and presentation screens' vertical text has the vertical one. Whether the line is vertical text is the caller's: it asks only when it is.
+pub fn use_vertical_glyphs(ts: &gpui_kit::TextSystem, line: &mut gpui_kit::ShapedLine) {
+    let text = line.text.to_string();
+    let mut runs = line.runs.clone();
+    let mut changed = false;
+    for run in &mut runs {
+        for glyph in &mut run.glyphs {
+            let Some(c) = text.get(glyph.index..).and_then(|t| t.chars().next()) else { continue };
+            if !vertical_glyph(c) {
+                continue;
+            }
+            if let Some(id) = vertical_glyph_id(ts, run.font_id, c) {
+                if glyph.id != id {
+                    glyph.id = id;
+                    changed = true;
+                }
+            }
+        }
+    }
+    if changed {
+        let laid: &mut std::sync::Arc<gpui_kit::LineLayout> = &mut *line;
+        *laid = std::sync::Arc::new(gpui_kit::LineLayout { font_size: laid.font_size, width: laid.width, ascent: laid.ascent, descent: laid.descent, runs, len: laid.len, ligatures: laid.ligatures.clone() });
+    }
+}
+
 /// UAX #50 Tr uses the horizontal glyph rotated when the selected face has
 /// no vert/vrt2 substitution. Use the same path for committed and IME text.
 pub fn paint_glyph(

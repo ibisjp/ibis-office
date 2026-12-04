@@ -71,7 +71,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
         },
         Tool {
             name: "xlsx_set_sheet_view",
-            description: "Set how a sheet is shown: gridlines, headings, zoom (10 to 400 percent; null is 100), tab_color (\"#RRGGBB\", or null for none), show_formulas, show_zeros. What is not given is not changed. xlsx_get_sheet_view reads it.",
+            description: "Set how a sheet is shown: gridlines, headings, zoom (10 to 400 percent; null is 100), tab_color (\"#RRGGBB\", or null for none), show_formulas, show_zeros, right_to_left (column A at the right edge). What is not given is not changed. xlsx_get_sheet_view reads it.",
             access: Access::Edit,
             returns_content: false,
             schema: &|| {
@@ -85,6 +85,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                         ("tab_color", json!({ "description": "\"#RRGGBB\" or null.", "type": ["string", "object", "null"] })),
                         ("show_formulas", boolean("Show formulas in place of their values.")),
                         ("show_zeros", boolean("Show zero values.")),
+                        ("right_to_left", boolean("The sheet runs from right to left (sheetView rightToLeft): column A at the right edge.")),
                     ],
                     &["document_id", "sheet"],
                 )
@@ -342,7 +343,7 @@ fn set_freeze_panes(service: &mut Service, args: &Value) -> Result<Value, ToolEr
 }
 
 fn set_sheet_view(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
-    only_known(args, &["document_id", "sheet", "gridlines", "headings", "zoom", "tab_color", "show_formulas", "show_zeros"])?;
+    only_known(args, &["document_id", "sheet", "gridlines", "headings", "zoom", "tab_color", "show_formulas", "show_zeros", "right_to_left"])?;
     let id = args.str_arg("document_id")?;
     let open = service.open_document(id)?;
     let (sheet, _) = sheet_id(open, args.str_arg("sheet")?)?;
@@ -373,6 +374,9 @@ fn set_sheet_view(service: &mut Service, args: &Value) -> Result<Value, ToolErro
     }
     if let Some(v) = args.get("show_zeros") {
         commands.push(SheetCommand::SetShowZeros { sheet, shown: parse_bool("show_zeros", v)? });
+    }
+    if let Some(v) = args.get("right_to_left") {
+        commands.push(SheetCommand::SetRightToLeft { sheet, on: parse_bool("right_to_left", v)? });
     }
     if commands.is_empty() {
         return Err(ToolError::invalid("no setting is given"));

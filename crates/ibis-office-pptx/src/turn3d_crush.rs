@@ -102,6 +102,7 @@ fn smoothstep(x: f32) -> f32 {
 
 /// The cards of クラッシュ at `q` (0 to 1) on a slide of `w` x `h` logical pixels: the new slide whole, and the old slide's mesh over it in
 /// its shade bands.
+// limit-ok: the vertex counts are constants of the transition (and the rows follow the slide's shape, held to 1/56 .. 56 by `slide_aspect`)
 pub(crate) fn crush(q: f32, w: f32, h: f32) -> Vec<Card> {
     let mut cards = vec![pose_card(Face::New, [0.0; 6], 1.0, w, h)];
     if q >= 1.0 {
@@ -112,7 +113,7 @@ pub(crate) fn crush(q: f32, w: f32, h: f32) -> Vec<Card> {
         return cards;
     }
     let cols = CELLS_ACROSS;
-    let rows = ((cols as f32 * h / w).round() as usize).max(2);
+    let rows = ((cols as f32 * crate::turn3d::slide_aspect(w, h)).round() as usize).max(2);
     let diagonal = (w * w + h * h).sqrt();
     let tau = (q - FALL_AT).max(0.0);
     let fallen = if tau < FALL_RAMP { FALL_SPEED * tau * tau / (2.0 * FALL_RAMP) } else { FALL_SPEED * (tau - FALL_RAMP / 2.0) };
@@ -169,7 +170,7 @@ pub(crate) fn crush(q: f32, w: f32, h: f32) -> Vec<Card> {
             transform,
             cull_back: false,
             shade: (band as f32 * SHADE_STEP).min(1.0),
-            mesh: Some(Mesh { vertices: vertices.clone(), indices }),
+            mesh: Some(Mesh { vertices: vertices.clone().into(), indices: indices.into() }),
             white: 0.0,
             opacity: 1.0,
         });
@@ -220,7 +221,7 @@ mod tests {
         let (w, h) = (640.0, 360.0);
         let p = points(&crush(0.1, w, h));
         let cols = CELLS_ACROSS + 1;
-        let rows = ((CELLS_ACROSS as f32 * h / w).round() as usize).max(2) + 1;
+        let rows = ((CELLS_ACROSS as f32 * crate::turn3d::slide_aspect(w, h)).round() as usize).max(2) + 1;
         let at = |i: usize, j: usize| p[j * cols + i];
         let moved = |i: usize, j: usize| {
             let (u, v) = (i as f32 / (cols - 1) as f32, j as f32 / (rows - 1) as f32);

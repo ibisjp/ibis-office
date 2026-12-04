@@ -3,24 +3,44 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! GPUI PDF viewer state and rendering bridge over [`ibis_pdf`].
 
-use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use gpui_kit::{App, Bounds, Pixels, Point, RenderImage, Window, px, size};
+use gpui_kit::{App, Bounds, Pixels, Point, Window, px, size};
 use ibis_ofd::OfdContainer;
 use ibis_xps::XpsContainer;
-use ibis_pdf::interpret::interpret_page_scene;
 use ibis_pdf::scene::{PageInfo, PageScene, collect_pages};
 use ibis_pdf::signature::{SignatureRecord, inspect_signatures};
 use ibis_pdf::{PdfContainer, Result};
 
+pub mod cache;
+pub mod cjk_fallback;
+mod entry;
 pub mod editor;
 pub mod render;
 pub mod markdown;
 pub mod text;
 pub use editor::PdfDocument;
 /// How a page's text is laid out by the Markdown and text exports (`--text-layout`).
+pub use ibis_pdf;
 pub use ibis_pdf::text_layout::TextLayout;
+
+/// The message (an i18n key) of an interpreter that panicked on a page.
+const PAGE_PANIC: &str = "pdf.error.page-panic";
+
+/// `f`, with a panic in it turned into an error (the page is not shown; the viewer goes on). Not in the browser: there a panic ends the program (no unwinding).
+fn isolated<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
+    #[cfg(not(target_family = "wasm"))]
+    {
+        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
+            Ok(result) => result,
+            Err(_) => Err(ibis_pdf::Error::new(PAGE_PANIC)),
+        }
+    }
+    #[cfg(target_family = "wasm")]
+    {
+        f()
+    }
+}
 
 enum ViewerSource {
     Empty,
@@ -28,6 +48,7 @@ enum ViewerSource {
     Ofd(Arc<OfdContainer>),
     Xps(Arc<XpsContainer>),
     Xdw(Arc<ibis_xdw::XdwContainer>),
+    Vsdx(Arc<ibis_vsdx::VsdxContainer>),
 }
 
 /// A character of the document: the page and its place in the page's text (the order the text is in the file).
@@ -64,8 +85,8 @@ pub struct PdfViewerState {
     pub pages: Vec<PageInfo>,
     pub signatures: Vec<SignatureRecord>,
     ofd_signature_status: Option<String>,
-    scene_cache: HashMap<usize, Arc<PageScene>>,
-    image_cache: HashMap<(usize, usize), Option<Arc<RenderImage>>>,
+    /// The scenes of the pages and the pictures of their images, under one limit of bytes (`cache`).
+    cache: cache::FixedLayoutCache,
     pub zoom: f32,
     pub current_page: usize,
     /// The text picked, if any (it is looked at and copied; the file is not changed).
@@ -87,8 +108,7 @@ impl PdfViewerState {
             pages: Vec::new(),
             signatures: Vec::new(),
             ofd_signature_status: None,
-            scene_cache: HashMap::new(),
-            image_cache: HashMap::new(),
+            cache: cache::FixedLayoutCache::new(cache::default_limit()),
             zoom: 1.0,
             current_page: 0,
             selection: None,
@@ -104,10 +124,18 @@ impl PdfViewerState {
     pub fn open(bytes: impl Into<Arc<[u8]>>) -> Result<Self> {
         let raw: Arc<[u8]> = bytes.into();
         if ibis_xdw::is_xdw(&raw) {
-            let xdw = ibis_xdw::XdwContainer::from_bytes(raw.clone())?;
+            let xdw = ibis_xdw::XdwContainer::from_bytes(raw.clone()).map_err(|e| ibis_pdf::Error::new(ibis_office_shell::i18n::text(e.message()).to_string()))?;
             return Ok(Self {
                 pages: xdw.page_infos(),
                 source: ViewerSource::Xdw(Arc::new(xdw)),
+                ..Self::empty()
+            });
+        }
+        if ibis_vsdx::is_vsdx(&raw) {
+            let visio = ibis_vsdx::VsdxContainer::from_bytes(raw)?;
+            return Ok(Self {
+                pages: visio.page_infos(),
+                source: ViewerSource::Vsdx(Arc::new(visio)),
                 ..Self::empty()
             });
         }
@@ -120,8 +148,7 @@ impl PdfViewerState {
                 pages,
                 signatures: Vec::new(),
                 ofd_signature_status,
-                scene_cache: HashMap::new(),
-                image_cache: HashMap::new(),
+                cache: cache::FixedLayoutCache::new(cache::default_limit()),
                 zoom: 1.0,
                 current_page: 0,
                 selection: None,
@@ -141,8 +168,7 @@ impl PdfViewerState {
                 pages,
                 signatures: Vec::new(),
                 ofd_signature_status,
-                scene_cache: HashMap::new(),
-                image_cache: HashMap::new(),
+                cache: cache::FixedLayoutCache::new(cache::default_limit()),
                 zoom: 1.0,
                 current_page: 0,
                 selection: None,
@@ -160,8 +186,7 @@ impl PdfViewerState {
             pages,
             signatures,
             ofd_signature_status: None,
-            scene_cache: HashMap::new(),
-            image_cache: HashMap::new(),
+            cache: cache::FixedLayoutCache::new(cache::default_limit()),
             zoom: 1.0,
             current_page: 0,
             selection: None,
@@ -174,6 +199,10 @@ impl PdfViewerState {
 
     pub fn is_xdw(&self) -> bool {
         matches!(self.source, ViewerSource::Xdw(_))
+    }
+
+    pub fn is_vsdx(&self) -> bool {
+        matches!(self.source, ViewerSource::Vsdx(_))
     }
 
     pub fn page_count(&self) -> usize {
@@ -276,46 +305,100 @@ impl PdfViewerState {
         }
     }
 
+    /// A frame begins: what it asks of the cache (pages, pictures) is not given up before `end_frame` (`cache`).
+    pub fn begin_frame(&mut self) {
+        self.cache.begin_frame();
+    }
+
+    /// The frame is painted: what the cache holds over its limit and the frame did not use is dropped.
+    pub fn end_frame(&mut self, window: &mut Window) {
+        self.cache.end_frame();
+        render::release_dropped(&mut self.cache, window);
+    }
+
+    /// Takes every picture of this document out of the window's sprite atlas (the document is closed or another is opened in the window).
+    pub fn release_pictures(&mut self, window: &mut Window) {
+        self.cache.clear();
+        render::release_dropped(&mut self.cache, window);
+    }
+
+    /// What the cache holds and has done (the tests and the benchmarks read it).
+    pub fn cache_stats(&self) -> cache::CacheStats {
+        self.cache.stats()
+    }
+
+    /// Lets the limit of the cache be another (a setting, a warning of the system about the memory); it takes effect at once.
+    pub fn set_cache_limit(&mut self, bytes: usize) {
+        self.cache.set_limit(bytes);
+    }
+
+    /// The limit exactly as given, with no floor (the benchmark of the limit tries one a page does not fit).
+    pub fn set_cache_limit_exact(&mut self, bytes: usize) {
+        self.cache.set_limit_exact(bytes);
+    }
+
+    /// A writing out (print, PDF, picture: `--export`) uses every picture of the page at its own quality and leaves none grey: the limit of the cache is taken off for
+    /// it (#323 E07). The pictures are still dropped and handed back between pages.
+    pub fn unlimit_cache(&mut self) {
+        self.cache.set_limit_exact(usize::MAX / 4);
+    }
+
+    /// How many pages' scenes are kept (the others are made again when they are asked for).
+    pub fn set_scene_limit(&mut self, pages: usize) {
+        self.cache.set_scene_limit(pages);
+    }
+
     /// Lazily interpret and cache `page_index`.
     pub fn page_scene(&mut self, page_index: usize) -> Result<Arc<PageScene>> {
-        if let Some(scene) = self.scene_cache.get(&page_index) {
-            return Ok(scene.clone());
+        if let Some(scene) = self.cache.scene(page_index) {
+            return Ok(scene);
         }
         let scene = match &self.source {
             ViewerSource::Empty => return Err(ibis_pdf::Error::new("empty pdf viewer")),
             ViewerSource::Pdf(container) => {
-                let mut guard = container.lock().expect("pdf container lock poisoned");
-                Arc::new(interpret_page_scene(&mut guard, page_index)?)
+                // A page that makes the interpreter panic is the one page that cannot be shown; a lock a panic poisoned is still the container (the pages
+                // after it are read as before).
+                let mut guard = container.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+                self.isolated_scene(isolated(|| entry::page_scene(&mut guard, page_index)), page_index)?
             }
-            ViewerSource::Ofd(ofd) => Arc::new(
-                ofd.interpret_page_scene(page_index)
-                    .map_err(|e| ibis_pdf::Error::new(e.to_string()))?,
-            ),
-            ViewerSource::Xdw(xdw) => match xdw.interpret_page_scene(page_index) {
-                Ok(scene) => Arc::new(scene),
-                Err(error) => {
-                    let info = self.pages.get(page_index).cloned().ok_or_else(|| error.clone())?;
-                    let title = ibis_office_shell::i18n::text("xdw.page-error").to_string();
-                    let display_list = [(title, 40.0), (error.to_string(), 60.0)]
-                        .into_iter()
-                        .map(|(text, y)| ibis_pdf::DisplayCmd::DrawGlyphRun {
-                            text, origin: (24.0, y), font_size: 12.0, rgba: [80, 80, 80, 255],
-                        }).collect();
-                    Arc::new(PageScene { info, display_list, text_index: Default::default() })
-                }
-            },
-            ViewerSource::Xps(xps) => Arc::new(
-                xps.interpret_page_scene(page_index)
-                    .map_err(|e| ibis_pdf::Error::new(e.to_string()))?,
-            ),
+            ViewerSource::Ofd(ofd) => self.isolated_scene(isolated(|| ofd.interpret_page_scene(page_index).map_err(|e| ibis_pdf::Error::new(e.to_string()))), page_index)?,
+            ViewerSource::Vsdx(visio) => {
+                self.scene_or_error(visio.interpret_page_scene(page_index), page_index, "vsdx.page-error")?
+            }
+            ViewerSource::Xdw(xdw) => {
+                self.scene_or_error(xdw.interpret_page_scene(page_index), page_index, "xdw.page-error")?
+            }
+            ViewerSource::Xps(xps) => self.isolated_scene(isolated(|| xps.interpret_page_scene(page_index).map_err(|e| ibis_pdf::Error::new(e.to_string()))), page_index)?,
         };
-        if self.is_xdw() && self.scene_cache.len() >= 4 {
-            // Scanned pages may retain large decoded images in both caches.
-            self.scene_cache.clear();
-            self.image_cache.clear();
-        }
-        self.scene_cache.insert(page_index, scene.clone());
+        // Every format keeps its scenes under the one limit of bytes (what no frame uses and is over it is dropped, the least recently used first).
+        self.cache.insert_scene(page_index, scene.clone());
         Ok(scene)
+    }
+
+    /// The scene a page gave, an error as it was, and a panic of the interpreter as a page that says it cannot be shown (the other pages are as they were).
+    fn isolated_scene(&self, scene: Result<PageScene>, page_index: usize) -> Result<Arc<PageScene>> {
+        match scene {
+            Err(error) if error.message() == PAGE_PANIC => self.scene_or_error(Err(error), page_index, "pdf.page-error"),
+            other => other.map(Arc::new),
+        }
+    }
+
+    /// The page's scene, or a page that says why it cannot be shown.
+    fn scene_or_error(&self, scene: Result<PageScene>, page_index: usize, error_key: &str) -> Result<Arc<PageScene>> {
+        let error = match scene {
+            Ok(scene) => return Ok(Arc::new(scene)),
+            Err(error) => error,
+        };
+        let Some(info) = self.pages.get(page_index).cloned() else {
+            return Err(error);
+        };
+        let title = ibis_office_shell::i18n::text(error_key).to_string();
+        // A DocuWorks error is the key of its message (`ibis_xdw`); any other message is not a key and stays as it is.
+        let display_list = [(title, 40.0), (ibis_office_shell::i18n::text(error.message()).to_string(), 60.0)]
+            .into_iter()
+            .map(|(text, y)| ibis_pdf::DisplayCmd::DrawGlyphRun { text, origin: (24.0, y), font_size: 12.0, rgba: [80, 80, 80, 255] })
+            .collect();
+        Ok(Arc::new(PageScene { info, display_list, text_index: Default::default() }))
     }
 
     /// The page's text with the place of each character (empty when a page cannot be read).
@@ -383,8 +466,25 @@ impl PdfViewerState {
         if query.is_empty() {
             return;
         }
+        let vsdx = self.is_vsdx();
         for page in 0..self.pages.len() {
-            let found = self.text_index(page).text_index.find(query, false);
+            let scene = self.text_index(page);
+            let text = &scene.text_index;
+            // Visio text wrapped over several lines is one label: a match may run across them.
+            let found = if vsdx {
+                text.find_with_continuation(query, false, |i| {
+                    let previous = text.chars[i - 1].stream_op_index;
+                    let current = text.chars[i].stream_op_index;
+                    previous == current
+                        || (previous + 1 == current
+                            && matches!(
+                                scene.display_list.get(current),
+                                Some(ibis_pdf::DisplayCmd::DrawStyledGlyphRun { continues_text: true, .. })
+                            ))
+                })
+            } else {
+                text.find(query, false)
+            };
             self.find_matches.extend(found.into_iter().map(|(start, end)| FindMatch { page, start, end }));
         }
     }
@@ -432,7 +532,7 @@ impl PdfViewerState {
             &scene,
             bounds,
             scale,
-            &mut self.image_cache,
+            &mut self.cache,
             window,
             cx,
         );
@@ -456,7 +556,158 @@ fn signature_text(n: usize, outcome: Option<ibis_ofd::SignatureOutcome>) -> Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// #254 J07: the messages of a DocuWorks error (the keys `ibis_xdw::ERROR_KEYS`) are in both languages, and the text of each is not the key.
+    #[test]
+    fn every_docuworks_error_is_in_both_languages() {
+        for table in [include_str!("../../ibis-office-base/i18n/ja/shell.tsv"), include_str!("../../ibis-office-base/i18n/en/shell.tsv")] {
+            for key in ibis_xdw::ERROR_KEYS {
+                let line = table.lines().find(|l| l.split(char::from(9u8)).next() == Some(key));
+                let text = line.and_then(|l| l.split(char::from(9u8)).nth(1)).unwrap_or_else(|| panic!("{key} is missing"));
+                assert!(!text.trim().is_empty() && text != key, "{key} has no text");
+            }
+        }
+    }
+
+    /// A DocuWorks error shows in the language of the app: the message of the error is a key, `text` turns it into the text.
+    #[test]
+    fn a_docuworks_error_is_shown_as_text_not_as_a_key() {
+        let bytes = vec![0x60, 0x0e, 0x82, 0x01, 10, 0, 0, 0, 0, 0, 0x83, 0x04, 0x01, 0x0d, 0x0a, 0x01];
+        let error = PdfViewerState::open(bytes).err().expect("a header and nothing more is not a document");
+        assert!(!error.message().starts_with("xdw.error."), "{}", error.message());
+    }
+    /// #254: a DocuWorks binder (.xbd) opens in the viewer with the pages of its documents one after the other, and every page draws (the samples are not in the repository: skipped where they are not).
+    #[test]
+    fn k254_a_binder_opens_with_the_pages_of_its_documents() {
+        let root = std::env::var_os("IBIS_DOCUWORKS_DIR").map(std::path::PathBuf::from).unwrap_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/docuworks"));
+        for name in ["test_xbd_ver8.xbd", "test_xbd_ver9.xbd", "test_xbd_ver10.xbd"] {
+            let Ok(bytes) = std::fs::read(root.join(name)) else { continue };
+            let viewer = PdfViewerState::open(bytes).unwrap_or_else(|e| panic!("{name}: {}", e.message()));
+            assert!(viewer.is_xdw(), "{name}");
+            assert_eq!(viewer.pages.len(), 2, "{name}");
+        }
+    }
+
     use ibis_formats::ibis_ooxml::zip::{EntryMeta, Writer};
+
+    /// #323 E05: a panic of the interpreter on a page is the one page that cannot be shown (a page that says so, in the language of the app), not the end of the
+    /// program; an error stays an error; the container's lock a panic poisoned is still usable.
+    #[test]
+    fn a_page_that_makes_the_interpreter_panic_is_the_page_that_cannot_be_shown() {
+        let panicked: Result<PageScene> = isolated(|| panic!("the interpreter fell over"));
+        assert_eq!(panicked.as_ref().err().map(|e| e.message()), Some(PAGE_PANIC));
+        let viewer = PdfViewerState::open(pdf_with_images(2, 4)).unwrap();
+        let scene = viewer.isolated_scene(panicked, 1).expect("a page that says it cannot be shown");
+        assert_eq!(scene.info.index, 1);
+        assert!(scene.display_list.iter().any(|c| matches!(c, ibis_pdf::scene::DisplayCmd::DrawGlyphRun { text, .. } if !text.is_empty())));
+        // An error that is not a panic stays an error.
+        assert!(viewer.isolated_scene(Err(ibis_pdf::Error::new("not a page")), 0).is_err());
+        // The pages go on after one: the next scene is made as usual.
+        let mut viewer = PdfViewerState::open(pdf_with_images(2, 4)).unwrap();
+        assert!(viewer.page_scene(0).is_ok() && viewer.page_scene(1).is_ok());
+        for table in [include_str!("../../ibis-office-base/i18n/ja/shell.tsv"), include_str!("../../ibis-office-base/i18n/en/shell.tsv")] {
+            for key in ["pdf.page-error", PAGE_PANIC] {
+                assert!(table.lines().any(|l| l.split(char::from(9u8)).next() == Some(key)), "{key} is missing");
+            }
+        }
+    }
+
+    /// A PDF of `pages` pages, each with one grey image of `side` x `side` pixels (raw, 1 byte a pixel).
+    fn pdf_with_images(pages: usize, side: usize) -> Vec<u8> {
+        let mut objects: Vec<Vec<u8>> = vec![b"<< /Type /Catalog /Pages 2 0 R >>".to_vec()];
+        let kids: String = (0..pages).map(|i| format!("{} 0 R ", 3 + 3 * i)).collect();
+        objects.push(format!("<< /Type /Pages /Count {pages} /Kids [{kids}] /MediaBox [0 0 200 200] >>").into_bytes());
+        for i in 0..pages {
+            let (content, image) = (4 + 3 * i, 5 + 3 * i);
+            objects.push(format!("<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 {image} 0 R >> >> /Contents {content} 0 R >>").into_bytes());
+            let body = "q 180 0 0 180 10 10 cm /Im0 Do Q";
+            objects.push(format!("<< /Length {} >>
+stream
+{body}
+endstream", body.len()).into_bytes());
+            let mut img = format!("<< /Type /XObject /Subtype /Image /Width {side} /Height {side} /ColorSpace /DeviceGray /BitsPerComponent 8 /Length {} >>
+stream
+", side * side).into_bytes();
+            img.extend(std::iter::repeat_n(128u8, side * side));
+            img.extend(b"
+endstream");
+            objects.push(img);
+        }
+        let mut out = b"%PDF-1.7
+".to_vec();
+        let mut offsets = Vec::new();
+        for (i, body) in objects.iter().enumerate() {
+            offsets.push(out.len());
+            out.extend(format!("{} 0 obj
+", i + 1).as_bytes());
+            out.extend(body);
+            out.extend(b"
+endobj
+");
+        }
+        let xref = out.len();
+        out.extend(format!("xref
+0 {}
+0000000000 65535 f 
+", objects.len() + 1).as_bytes());
+        for off in offsets {
+            out.extend(format!("{off:010} 00000 n 
+").as_bytes());
+        }
+        out.extend(format!("trailer
+<< /Size {} /Root 1 0 R >>
+startxref
+{xref}
+%%EOF", objects.len() + 1).as_bytes());
+        out
+    }
+
+    /// #323 B01: a PDF scrolled through page after page keeps no more than the limit (it kept every page's scene and pictures: 40 pages of 2 MB of pixels was
+    /// 80 MB, and 200 pages of a scan, gigabytes).
+    #[test]
+    fn scrolling_through_a_pdf_of_big_images_stays_within_the_limit() {
+        let mut viewer = PdfViewerState::open(pdf_with_images(40, 700)).unwrap();
+        // A page's scene holds 700 x 700 x 4 = 1.96 MB of pixels; the pages kept are bounded by their number (the scenes are not counted in bytes).
+        viewer.set_scene_limit(3);
+        for page in 0..viewer.pages.len() {
+            viewer.begin_frame();
+            viewer.page_scene(page).unwrap();
+            viewer.cache.end_frame();
+            let stats = viewer.cache_stats();
+            assert!(stats.scenes <= 4, "page {page}: {} scenes kept", stats.scenes);
+        }
+        let stats = viewer.cache_stats();
+        assert!(stats.scenes <= 3 && stats.evictions >= 30, "{stats:?}");
+        // The page shown stays while it is shown, and a page far back is made again (the same).
+        viewer.begin_frame();
+        let again = viewer.page_scene(0).unwrap();
+        viewer.cache.end_frame();
+        assert_eq!(again.info.index, 0);
+    }
+
+    /// #323 B02: the same for an XPS (it had no bound either): its pages are dropped under a small limit.
+    #[test]
+    fn scrolling_through_an_xps_drops_the_pages_under_the_limit() {
+        let mut w = Writer::new();
+        let meta = EntryMeta::default();
+        let pages = 30;
+        let refs: String = (1..=pages).map(|i| format!(r#"<PageContent Source="Pages/{i}.fpage"/>"#)).collect();
+        w.add("FixedDocSeq.fdseq", meta, br#"<?xml version="1.0" encoding="utf-8"?><FixedDocumentSequence xmlns="http://schemas.microsoft.com/xps/2005/06"><DocumentReference Source="Documents/1/FixedDoc.fdoc"/></FixedDocumentSequence>"#).unwrap();
+        w.add("Documents/1/FixedDoc.fdoc", meta, format!(r#"<?xml version="1.0" encoding="utf-8"?><FixedDocument xmlns="http://schemas.microsoft.com/xps/2005/06">{refs}</FixedDocument>"#).as_bytes()).unwrap();
+        for i in 1..=pages {
+            w.add(&format!("Documents/1/Pages/{i}.fpage"), meta, r##"<?xml version="1.0" encoding="utf-8"?><FixedPage Width="793.7" Height="1122.5" xmlns="http://schemas.microsoft.com/xps/2005/06"><Glyphs OriginX="50" OriginY="80" FontRenderingEmSize="16" Fill="#FF112233" UnicodeString="XPS test"/></FixedPage>"##.as_bytes()).unwrap();
+        }
+        let mut viewer = PdfViewerState::open(w.finish().unwrap()).unwrap();
+        assert_eq!(viewer.pages.len(), pages);
+        viewer.set_scene_limit(4);
+        for page in 0..pages {
+            viewer.begin_frame();
+            viewer.page_scene(page).unwrap();
+            viewer.cache.end_frame();
+        }
+        let stats = viewer.cache_stats();
+        assert!(stats.scenes <= 4 && stats.evictions >= pages - 4, "{stats:?}");
+    }
 
     /// The characters of a run of an XPS each have a box of their own along it (a drag picks the ones it passes).
     #[test]

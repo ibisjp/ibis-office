@@ -7,7 +7,7 @@
 //! once the destination has it). Two real windows, two workbooks.
 
 use super::SheetSteps;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::scenario::{Scenario, repo_root};
 use gpui_kit::{AnyWindowHandle, Entity};
 use crate::ext::*;
@@ -17,7 +17,7 @@ const DST: &str = "test/editing/issue100-names-dst.xlsx";
 const CONFLICT: &str = "test/editing/issue100-names-conflict.xlsx";
 
 /// Open `path` in a second window.
-fn open_second(s: &mut Scenario, path: &str) -> (AnyWindowHandle, Entity<SlideEditor>) {
+fn open_second(s: &mut Scenario, path: &str) -> (AnyWindowHandle, Entity<BaseEditor>) {
     let full = repo_root().join(path);
     let loaded = crate::read_file(&full).unwrap_or_else(|e| panic!("{path}: {e}"));
     let name: gpui_kit::SharedString = full.file_name().unwrap().to_string_lossy().into_owned().into();
@@ -32,28 +32,28 @@ fn open_second(s: &mut Scenario, path: &str) -> (AnyWindowHandle, Entity<SlideEd
     let handle = s.with_app(|cx| *cx.windows().last().expect("the second window"));
     let editor = s.with_app(|cx| {
         let root = handle.downcast::<gpui_kit::component::Root>().expect("a root");
-        root.update(cx, |root, _, _| root.view().clone().downcast::<SlideEditor>().ok()).ok().flatten().expect("an editor")
+        root.update(cx, |root, _, _| root.view().clone().downcast::<BaseEditor>().ok()).ok().flatten().expect("an editor")
     });
     s.update_window(handle, |w, _| w.resize(gpui_kit::size(gpui_kit::px(1000.), gpui_kit::px(700.))));
     s.settle();
     (handle, editor)
 }
 
-fn names_in(s: &mut Scenario, ed: &Entity<SlideEditor>) -> Vec<(String, Option<usize>, String)> {
+fn names_in(s: &mut Scenario, ed: &Entity<BaseEditor>) -> Vec<(String, Option<usize>, String)> {
     let mut out = s.with(|_, app| ed.read(app).presentation().workbook.as_ref().unwrap().names.iter().filter(|n| !n.name.starts_with("_xl")).map(|n| (n.name.clone(), n.sheet, n.formula.clone())).collect::<Vec<_>>());
     out.sort();
     out
 }
 
-fn name_in(s: &mut Scenario, ed: &Entity<SlideEditor>, name: &str) -> Option<(Option<usize>, String)> {
+fn name_in(s: &mut Scenario, ed: &Entity<BaseEditor>, name: &str) -> Option<(Option<usize>, String)> {
     names_in(s, ed).into_iter().find(|n| n.0 == name).map(|n| (n.1, n.2))
 }
 
-fn sheets_in(s: &mut Scenario, ed: &Entity<SlideEditor>) -> Vec<String> {
+fn sheets_in(s: &mut Scenario, ed: &Entity<BaseEditor>) -> Vec<String> {
     s.with(|_, app| ed.read(app).presentation().workbook.as_ref().unwrap().sheets.iter().map(|x| x.name.clone()).collect())
 }
 
-fn formula_in(s: &mut Scenario, ed: &Entity<SlideEditor>, sheet: usize, row: u32, column: u32) -> Option<String> {
+fn formula_in(s: &mut Scenario, ed: &Entity<BaseEditor>, sheet: usize, row: u32, column: u32) -> Option<String> {
     s.with(|_, app| {
         let p = ed.read(app).presentation();
         let slide = p.workbook.as_ref().unwrap().sheets[sheet].slide?;
@@ -61,7 +61,7 @@ fn formula_in(s: &mut Scenario, ed: &Entity<SlideEditor>, sheet: usize, row: u32
     })
 }
 
-fn value_in(s: &mut Scenario, ed: &Entity<SlideEditor>, sheet: usize, row: u32, column: u32) -> ibis_doc_model::CellValue {
+fn value_in(s: &mut Scenario, ed: &Entity<BaseEditor>, sheet: usize, row: u32, column: u32) -> ibis_doc_model::CellValue {
     s.with(|_, app| {
         let p = ed.read(app).presentation();
         let slide = p.workbook.as_ref().unwrap().sheets[sheet].slide.unwrap();
@@ -69,7 +69,7 @@ fn value_in(s: &mut Scenario, ed: &Entity<SlideEditor>, sheet: usize, row: u32, 
     })
 }
 
-fn question_in(s: &mut Scenario, ed: &Entity<SlideEditor>) -> Option<String> {
+fn question_in(s: &mut Scenario, ed: &Entity<BaseEditor>) -> Option<String> {
     s.with(|_, app| ed.read(app).sheet_state().and_then(|st| st.panels.paste_names.as_ref()).map(|p| p.asking().to_string()))
 }
 

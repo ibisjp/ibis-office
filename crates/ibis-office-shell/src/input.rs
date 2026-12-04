@@ -4,7 +4,7 @@
 //! Text input from the system (typing, the Japanese input method) handed to
 //! the open document's format.
 //!
-//! An application can have one `EntityInputHandler` for `SlideEditor`, and
+//! An application can have one `EntityInputHandler` for `BaseEditor`, and
 //! the three formats all take text (a document's paragraphs, a slide's text
 //! boxes, a worksheet's cells). So the shell registers an input handler of
 //! its own ([`FormatInput`]) over the document area, and it asks the
@@ -19,58 +19,72 @@ use std::ops::Range;
 
 use gpui_kit::*;
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 /// The shell's input handler: every call goes to the format's hooks.
 pub(crate) struct FormatInput {
-    editor: Entity<SlideEditor>,
+    // A weak handle: the platform window keeps the input handler of its last frame, and a strong one kept the editor (its document and every cache) alive after the window was closed.
+    editor: WeakEntity<BaseEditor>,
     bounds: Bounds<Pixels>,
 }
 
 impl FormatInput {
-    pub(crate) fn new(editor: Entity<SlideEditor>, bounds: Bounds<Pixels>) -> Self {
+    pub(crate) fn new(editor: WeakEntity<BaseEditor>, bounds: Bounds<Pixels>) -> Self {
         Self { editor, bounds }
+    }
+
+    /// What the editor answers, or the default of the answer (nothing) once the editor is gone.
+    fn ed<R: Default>(&self, cx: &mut App, f: impl FnOnce(&mut BaseEditor, &mut Context<BaseEditor>) -> R) -> R {
+        self.editor.update(cx, f).unwrap_or_default()
     }
 }
 
 impl InputHandler for FormatInput {
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     fn selected_text_range(&mut self, ignore_disabled_input: bool, window: &mut Window, cx: &mut App) -> Option<UTF16Selection> {
-        self.editor.update(cx, |e, cx| with_format!(e, selected_text_range(e, ignore_disabled_input, window, cx)))
+        self.ed(cx, |e, cx| with_format!(e, selected_text_range(e, ignore_disabled_input, window, cx)))
     }
 
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     fn marked_text_range(&mut self, window: &mut Window, cx: &mut App) -> Option<Range<usize>> {
-        self.editor.update(cx, |e, cx| with_format!(e, marked_text_range(e, window, cx)))
+        self.ed(cx, |e, cx| with_format!(e, marked_text_range(e, window, cx)))
     }
 
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     fn text_for_range(&mut self, range_utf16: Range<usize>, adjusted_range: &mut Option<Range<usize>>, window: &mut Window, cx: &mut App) -> Option<String> {
-        self.editor.update(cx, |e, cx| with_format!(e, text_for_range(e, range_utf16, adjusted_range, window, cx)))
+        self.ed(cx, |e, cx| with_format!(e, text_for_range(e, range_utf16, adjusted_range, window, cx)))
     }
 
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     fn replace_text_in_range(&mut self, replacement_range: Option<Range<usize>>, text: &str, window: &mut Window, cx: &mut App) {
-        self.editor.update(cx, |e, cx| { if !e.dialog_is_modal() { with_format!(e, replace_text_in_range(e, replacement_range, text, window, cx)); } })
+        self.ed(cx, |e, cx| e.ime_replace_text(replacement_range, text, window, cx))
     }
 
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     fn replace_and_mark_text_in_range(&mut self, range_utf16: Option<Range<usize>>, new_text: &str, new_selected_range: Option<Range<usize>>, window: &mut Window, cx: &mut App) {
-        self.editor.update(cx, |e, cx| { if !e.dialog_is_modal() { with_format!(e, replace_and_mark_text_in_range(e, range_utf16, new_text, new_selected_range, window, cx)); } })
+        self.ed(cx, |e, cx| e.ime_replace_and_mark(range_utf16, new_text, new_selected_range, window, cx))
     }
 
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     fn set_ime_clauses(&mut self, clauses: Vec<ImeClause>, window: &mut Window, cx: &mut App) {
-        self.editor.update(cx, |e, cx| { if !e.dialog_is_modal() { with_format!(e, set_ime_clauses(e, clauses, window, cx)); } })
+        self.ed(cx, |e, cx| { if !e.dialog_is_modal() { with_format!(e, set_ime_clauses(e, clauses, window, cx)); } })
     }
 
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     fn unmark_text(&mut self, window: &mut Window, cx: &mut App) {
-        self.editor.update(cx, |e, cx| with_format!(e, unmark_text(e, window, cx)))
+        self.ed(cx, |e, cx| with_format!(e, unmark_text(e, window, cx)))
     }
 
     fn text_input_configuration(&mut self, window: &mut Window, cx: &mut App) -> TextInputConfiguration {
-        let vertical = self.editor.update(cx, |e, cx| with_format!(e, text_vertical(e, window, cx)));
+        let vertical = self.ed(cx, |e, cx| with_format!(e, text_vertical(e, window, cx)));
         TextInputConfiguration { vertical, ..Default::default() }
     }
 
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     fn bounds_for_range(&mut self, range_utf16: Range<usize>, window: &mut Window, cx: &mut App) -> Option<Bounds<Pixels>> {
         let bounds = self.bounds;
-        self.editor.update(cx, |e, cx| with_format!(e, bounds_for_range(e, range_utf16, bounds, window, cx)))
+        self.ed(cx, |e, cx| with_format!(e, bounds_for_range(e, range_utf16, bounds, window, cx)))
     }
 
     /// The document area. The Web version asks for it when a touch tap ends, to decide whether the tap was on a text input and so
@@ -79,14 +93,15 @@ impl InputHandler for FormatInput {
         Some(self.bounds)
     }
 
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
     fn character_index_for_point(&mut self, point: Point<Pixels>, window: &mut Window, cx: &mut App) -> Option<usize> {
-        self.editor.update(cx, |e, cx| with_format!(e, character_index_for_point(e, point, window, cx)))
+        self.ed(cx, |e, cx| with_format!(e, character_index_for_point(e, point, window, cx)))
     }
 }
 
 /// An element over the document area that, while the format wants text,
 /// registers [`FormatInput`] for the editor's focus when painted.
-pub(crate) fn input_region(cx: &Context<SlideEditor>) -> impl IntoElement {
+pub(crate) fn input_region(cx: &Context<BaseEditor>) -> impl IntoElement {
     let editor = cx.entity();
     canvas(
         |_, _, _| {},
@@ -94,10 +109,14 @@ pub(crate) fn input_region(cx: &Context<SlideEditor>) -> impl IntoElement {
             let (wants, focus) = editor.update(cx, |e, cx| {
                 // The soft keyboard took part of the body (or what is typed into moved): what is typed into is brought into the part that is left.
                 e.reveal_input_over_keyboard(window, cx);
+                // (K0148 items 14, 15: and the caret of a dialog's field, in the dialog's scrolling part.)
+                e.reveal_dialog_caret(window, cx);
+                // (K0148 item 16: the soft keyboard is the number pad while a number field has the focus, the ordinary one otherwise.)
+                crate::keyboard_kind::tell_platform(crate::text_field_registry::focused_kind(window, cx));
                 (e.accepts_text_now(window, cx), e.focus_handle.clone())
             });
             if wants {
-                window.handle_input(&focus, FormatInput::new(editor.clone(), bounds), cx);
+                window.handle_input(&focus, FormatInput::new(editor.downgrade(), bounds), cx);
             }
         },
     )
@@ -107,11 +126,73 @@ pub(crate) fn input_region(cx: &Context<SlideEditor>) -> impl IntoElement {
     .size_full()
 }
 
-impl SlideEditor {
+impl BaseEditor {
+    /// The input method's commit (`FormatInput` and the scenarios' `ime_commit`: the one path). K0140: when the app has itself ended the composition (`end_ime_session`: the focus went to another place) the
+    /// input method may still send its own commit of the same text (the Windows input method does for a click): that one commit, when nothing is being composed, is not entered again.
+    pub(crate) fn ime_replace_text(&mut self, range: Option<Range<usize>>, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if self.dialog_is_modal() {
+            return;
+        }
+        let entered = self.ime_entered.take();
+        ime_log(&format!("replace_text range={range:?} text={text:?} entered={entered:?}"));
+        if entered.as_deref() == Some(text) && range.is_none() && with_format!(self, marked_text_range(self, window, cx)).is_none() {
+            return;
+        }
+        with_format!(self, replace_text_in_range(self, range, text, window, cx));
+    }
+
+    /// The input method shows text being composed (`FormatInput` and the scenarios' `ime_compose`): a new composition ends the memory of what `end_ime_session` entered.
+    pub(crate) fn ime_replace_and_mark(&mut self, range: Option<Range<usize>>, text: &str, selected: Option<Range<usize>>, window: &mut Window, cx: &mut Context<Self>) {
+        if self.dialog_is_modal() {
+            return;
+        }
+        ime_log(&format!("replace_and_mark range={range:?} text={text:?}"));
+        self.ime_entered = None;
+        with_format!(self, replace_and_mark_text_in_range(self, range, text, selected, window, cx));
+        // The input method asked for the place of the composing text once, when the composition began, before the text was painted: the place is asked again after the next frame (K0140 D8: a text on a shape of a document had
+        // none at that moment and the candidates opened at the shape's top-left corner). The one place every screen's composition goes through (the document's body asked for it by itself before).
+        window.invalidate_character_coordinates();
+    }
+
+    /// The app has taken the text the input method was composing in (`entered`; `None` when there was none) because the focus goes to another place (a click, a cell left, the edit ended):
+    /// the input method's session ends with it, so that what it composes next does not join it (#202, K0140). The one place the three screens end a session by. Deferred: the window is
+    /// borrowed while the editor updates. What was entered is kept for the input method's own commit of it (`ime_replace_text`).
+    pub fn end_ime_session(&mut self, entered: Option<String>, cx: &mut Context<Self>) {
+        ime_log(&format!("end_ime_session entered={entered:?}"));
+        // (A screen that does not know the text — `None` — leaves what the one that took it in kept.)
+        if let Some(text) = entered.filter(|t| !t.is_empty()) {
+            self.ime_entered = Some(text);
+        }
+        cx.defer(move |cx| {
+            if let Some(handle) = cx.active_window() {
+                handle.update(cx, |_, window, _| window.discard_marked_text()).ok();
+            }
+        });
+    }
+
+    /// For the scenarios: the text kept for the input method's late commit (`end_ime_session`).
+    #[cfg(feature = "scenarios")]
+    pub fn ime_entered_for_scenario(&self) -> Option<String> {
+        self.ime_entered.clone()
+    }
+
     /// Whether the window takes typed text now: what `input_region` registers the text input for, and so what the platform's check after a tap asks
     /// (iOS `gpui-ios` `tick`, Android `platform.rs`: it shows the soft keyboard when this is true and hides it when not). For the scenarios of
     /// `tasks/doc/test-design/K-kbd-close.md` too.
     pub fn accepts_text_now(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         !self.keyboard_closed && !self.dialog_is_modal() && with_format!(self, wants_text_input(self, window, cx))
     }
+}
+
+/// A record of what the input method sends and when the app ends a session (the file named by the environment variable `IBIS_IME_LOG`).
+pub(crate) fn ime_log(line: &str) {
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(path) = std::env::var_os("IBIS_IME_LOG") {
+        use std::io::Write as _;
+        if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+            let _ = writeln!(file, "{line}");
+        }
+    }
+    #[cfg(target_family = "wasm")]
+    let _ = line;
 }

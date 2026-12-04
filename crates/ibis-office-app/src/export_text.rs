@@ -20,13 +20,6 @@ pub(crate) enum Picture {
 }
 
 impl Picture {
-    pub(crate) fn width(&self) -> u32 {
-        match self {
-            Picture::Image(image) => image.width(),
-            Picture::Painted { width, .. } => *width,
-        }
-    }
-
     pub(crate) fn height(&self) -> u32 {
         match self {
             Picture::Image(image) => image.height(),

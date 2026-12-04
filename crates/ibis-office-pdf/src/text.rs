@@ -18,7 +18,7 @@ pub fn export(bytes: &[u8], layout: TextLayout) -> Result<Option<String>> {
     let mut text = String::new();
     if bytes.starts_with(b"%PDF-") {
         let mut container = ibis_pdf::PdfContainer::from_bytes(bytes.to_vec())?;
-        ibis_pdf::interpret::visit_text_scenes(&mut container, |scene| {
+        crate::entry::visit_text_scenes(&mut container, |scene| {
             text.push_str(&page_text(&scene.text_index, layout));
             text.push('\u{c}');
             Ok(())
@@ -35,7 +35,7 @@ pub fn export(bytes: &[u8], layout: TextLayout) -> Result<Option<String>> {
             .map_err(|error| Error::new(format!("Page {}: {error}", index + 1)))?;
         text.push_str(&page_text(&scene.text_index, layout));
         text.push('\u{c}');
-        viewer.scene_cache.remove(&index);
+        viewer.cache.remove_scene(index);
     }
     Ok(Some(text))
 }

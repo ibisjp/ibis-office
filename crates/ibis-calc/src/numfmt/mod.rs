@@ -676,6 +676,7 @@ fn simple_number(value: f64, section: &Section, l: &Layout) -> Option<String> {
     Some(text.replace('\0', ""))
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn number_section_with(value: f64, section: &Section, l: Layout, out: &mut Formatted) -> String {
     let negative = value < 0.0;
     let mut v = value.abs() * 100f64.powi(l.percent);
@@ -1050,6 +1051,7 @@ fn era_of(y: i64, m: u32, d: u32) -> Option<(usize, i64)> {
     found
 }
 
+// limit-ok: one step: the value is made positive
 fn date_section(value: f64, section: &Section, date1904: bool, mut out: Formatted) -> Formatted {
     // A lone elapsed-time part ([h], [mm], [ss]) takes negative values too.
     let parts: Vec<&DatePart> = section.tokens.iter().filter_map(|t| if let Token::Date(p) = t { Some(p) } else { None }).collect();
@@ -1481,6 +1483,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::approx_constant)] // the test's input is the 16-digit value Excel shows for pi
     fn generals() {
         assert_eq!(general(0.3333333333333333, 11), "0.333333333");
         assert_eq!(general(1234567890.0,11),"1234567890");

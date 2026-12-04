@@ -16,7 +16,7 @@ use crate::shell::palette::rgb;
 use ibis_formats::repair::{repair_workbook, RepairLogLevel, RepairMode, RepairReport};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::shell::icons::Material;
 use crate::ext::*;
@@ -64,7 +64,7 @@ pub(crate) struct RepairWorkbookPanel {
 }
 
 impl RepairWorkbookPanel {
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<SlideEditor>) -> Self {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
         let input = cx.new(|cx| InputState::new(window, cx).default_value(""));
         Self {
             file_path: None,
@@ -76,7 +76,7 @@ impl RepairWorkbookPanel {
         }
     }
 
-    pub(crate) fn with_path(path: PathBuf, window: &mut Window, cx: &mut Context<SlideEditor>) -> Self {
+    pub(crate) fn with_path(path: PathBuf, window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
         let text_val = path.to_string_lossy().to_string();
         let input = cx.new(|cx| InputState::new(window, cx).default_value(text_val));
         Self {
@@ -91,7 +91,7 @@ impl RepairWorkbookPanel {
 }
 
 #[ibis_office_macros::editor_ext(RepairExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// ファイル/ツール > 破損ブックの修復…: the panel for the workbook that could not be opened.
     pub(crate) fn open_xlsx_repair_damaged(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         match damaged_workbook() {
@@ -376,21 +376,15 @@ impl SlideEditor {
                 v_flex()
                     .gap_2()
                     .child(div().font_weight(FontWeight::SEMIBOLD).text_sm().child(text("xlsx.repair.mode-label")))
-                    .child(
-                        crate::shell::chrome::radio_button("repair-mode-repair", is_repair, false, text("xlsx.repair.mode-repair"), cx.listener(|this, _, _, cx| this.set_xlsx_repair_mode(RepairMode::Repair, cx))),
-                    )
+                    .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("repair-mode-repair", is_repair, false, text("xlsx.repair.mode-repair"), cx.listener(|this, _, _, cx| this.set_xlsx_repair_mode(RepairMode::Repair, cx)))).into_any_element()]))
                     .child(
                         div().text_sm().text_color(theme.muted_foreground).child(text("xlsx.repair.mode-repair-desc")),
                     )
-                    .child(
-                        crate::shell::chrome::radio_button("repair-mode-formulas", is_formulas, false, text("xlsx.repair.mode-formulas"), cx.listener(|this, _, _, cx| this.set_xlsx_repair_mode(RepairMode::ExtractFormulas, cx))),
-                    )
+                    .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("repair-mode-formulas", is_formulas, false, text("xlsx.repair.mode-formulas"), cx.listener(|this, _, _, cx| this.set_xlsx_repair_mode(RepairMode::ExtractFormulas, cx)))).into_any_element()]))
                     .child(
                         div().text_sm().text_color(theme.muted_foreground).child(text("xlsx.repair.mode-formulas-desc")),
                     )
-                    .child(
-                        crate::shell::chrome::radio_button("repair-mode-values", is_values, false, text("xlsx.repair.mode-values"), cx.listener(|this, _, _, cx| this.set_xlsx_repair_mode(RepairMode::ExtractValues, cx))),
-                    )
+                    .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("repair-mode-values", is_values, false, text("xlsx.repair.mode-values"), cx.listener(|this, _, _, cx| this.set_xlsx_repair_mode(RepairMode::ExtractValues, cx)))).into_any_element()]))
                     .child(
                         div().text_sm().text_color(theme.muted_foreground).child(text("xlsx.repair.mode-values-desc")),
                     ),

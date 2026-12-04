@@ -11,7 +11,7 @@ use ibis_doc_model::{EmuRect, Paragraph, Run, RunStyle, Shape, ShapeKind, TextAl
 
 use crate::shell::shape_state::ContextPopup;
 use crate::shell::chrome::{MenuEntry, MenuItem, SidebarPanel};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 
 pub use crate::shell::math_editor::{MathFormat, MathEditorState as MathPanel};
@@ -19,7 +19,7 @@ use crate::shell::math_editor::{MathDialogSpec, math_dialog};
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(MathPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_pptx_math_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
         let editor = MathPanel::new("", window, cx, |e, _, cx| e.apply_pptx_math_panel(false, cx));
@@ -187,7 +187,7 @@ impl SlideEditor {
         let paragraph = body.paragraphs.last_mut()?;
         let size = paragraph.runs.last().map_or(body.style.font_size, |r| r.style.font_size.unwrap_or(body.style.font_size));
         paragraph.runs.push(Run { text: math.linear(), style: RunStyle { font_size: Some(size), font: Some("Cambria Math".to_string()), math: Some(Box::new(math)), math_inline: true, ..Default::default() } });
-        self.run(vec![ibis_doc_model::Command::SetTextBody { slide: self.current_slide, shape: id, body }], cx);
+        crate::document_values::SHAPE_TEXT_BODY.set(self, &(self.current_slide, id), Some(body), cx);
         Some(id)
     }
 

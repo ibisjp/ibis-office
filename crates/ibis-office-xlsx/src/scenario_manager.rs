@@ -18,7 +18,7 @@ use ibis_doc_model::{Command, ScenarioInputCell, SheetCommand, SheetScenario, Sl
 
 use super::sheet_ui::{Target, parse_reference};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::{SlideEditor, sheet_of};
+use crate::shell::editor::{BaseEditor, sheet_of};
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -75,7 +75,7 @@ fn parse_cells_input(text: &str) -> Vec<String> {
 }
 
 #[ibis_office_macros::editor_ext(ScenarioManager)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn current_selection_a1_string(&self) -> String {
         self.selected_range()
             .map(|r| {

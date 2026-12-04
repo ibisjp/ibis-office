@@ -10,7 +10,7 @@ use futures::channel::oneshot;
 use gpui_kit::*;
 use ibis_doc_model::{EmuRect, Shape};
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 
 /// How many pictures are drawn in one frame (each is a texture of the window's size).
 const PER_FRAME: usize = 4;
@@ -36,7 +36,7 @@ pub fn width_for(shape: &Shape) -> u32 {
     ((shape.frame.width as f64 / 12_700.0 * 2.0).round() as u32).clamp(64, 2400)
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// Ask for the pictures of `wanted` (a shape and the shapes attached to it each): they are drawn in the next frames. The answers come in
     /// the order asked, a PNG or `None` where the shape could not be drawn (the picture was not painted).
     pub fn rasterize_shapes(&mut self, wanted: Vec<(Shape, Vec<Shape>)>, cx: &mut Context<Self>) -> Vec<oneshot::Receiver<Option<Vec<u8>>>> {

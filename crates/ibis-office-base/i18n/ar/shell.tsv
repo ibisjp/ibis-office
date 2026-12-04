@@ -1,0 +1,1942 @@
+# ibisOffice UI text (Arabic): shell (common). key<TAB>text (shell/i18n.rs).
+menu.file	ملف
+menu.edit	تحرير
+menu.view	عرض
+menu.insert	إدراج
+menu.format	تنسيق
+menu.data	بيانات
+menu.slide	شريحة
+menu.arrange	ترتيب
+menu.tools	أدوات
+menu.help	تعليمات
+slideshow.from-start	التشغيل من البداية
+slideshow.from-current	التشغيل من الشريحة الحالية
+slideshow.presenter	عرض المقدّم
+slideshow.settings	إعداد عرض الشرائح…
+slideshow.custom-shows	عروض الشرائح المخصصة
+slideshow.rehearse-timings	تدريب على التوقيتات
+slideshow.rehearsal.prompt	كان إجمالي وقت عرض الشرائح {time}. هل تريد حفظ توقيتات الشرائح الجديدة لاستخدامها عند عرض العرض؟
+slideshow.rehearsal.yes	نعم
+slideshow.rehearsal.no	لا
+slideshow.rehearsal.repeat	تكرار
+slideshow.rehearsal.pause	إيقاف مؤقت
+slideshow.rehearsal.resume	متابعة
+file.recent.none	لا توجد ملفات أخيرة
+view.sidebar	إظهار الشريط الجانبي
+view.menus	إخفاء القوائم
+view.zoom-100	100%
+tools.dictionary	القاموس
+tools.word-count	عدد الكلمات…
+compare.law-command	إنشاء مقارنة نص قانوني…
+compare.pick-baseline	اختر النص القانوني الحالي (XML للقانون أو Lawtext أو Markdown للقانون)
+compare.failed	تعذّرت مقارنة المستندات
+compare.different-laws	للمستندين أرقام قوانين مختلفة.
+compare.current	الحالي
+compare.amended	المعدَّل
+compare.open-result	فتح كمستند
+compare.swap	تبديل النسختين
+compare.law-preview	إنشاء مقارنة نص قانوني
+compare.law-result	مقارنة النص القانوني
+compare.no-law-body	لا تحتوي الوثيقة الحالية على أحكام رئيسية أو أحكام تكميلية أو جداول ملحقة للمقارنة.
+tools.accessibility	إمكانية الوصول
+tools.settings	الإعدادات…
+help.search	البحث في القوائم
+help.help	تعليمات
+help.shortcuts	اختصارات لوحة المفاتيح
+help.source-code	الشيفرة المصدرية (AGPL)…
+help.about	حول ibisOffice
+file.new.document	مستند (.docx)
+file.new.workbook	جدول بيانات (.xlsx)
+file.new.presentation	عرض تقديمي (.pptx)
+file.new.diagram	رسم (.vsdx)
+file.open	فتح…
+file.save	حفظ
+file.save-as	حفظ باسم…
+file.copy	إنشاء نسخة…
+file.export.pdf	PDF (.pdf)
+file.export.png	صورة PNG (.png)
+file.export.gif	صورة GIF متحركة (.gif)
+file.export.svg	صورة SVG (.svg)
+file.export.odp	عرض تقديمي OpenDocument (.odp)
+file.export.thmx	سمة Office (.thmx)
+file.print	طباعة…
+file.info	معلومات الملف
+file.language	اللغة
+file.page-setup	إعداد الصفحة…
+file.close	إغلاق
+file.back	رجوع
+file.quit	خروج
+edit.undo	تراجع
+edit.redo	إعادة
+edit.cut	قص
+edit.copy	نسخ
+edit.paste	لصق
+edit.paste-plain	لصق كنص عادي
+edit.paste-match	لصق ومطابقة النمط
+edit.copy-format	نسخ التنسيق
+edit.paste-format	لصق التنسيق
+edit.select-all	تحديد الكل
+edit.delete	حذف
+edit.duplicate	تكرار
+edit.find-replace	بحث واستبدال…
+edit.replace-fonts	استبدال الخطوط…
+view.slideshow	عرض الشرائح
+view.zoom-in	تكبير
+view.zoom-out	تصغير
+view.zoom-400	400%
+view.zoom-200	200%
+view.zoom-66	66%
+view.zoom-50	50%
+view.zoom-33	33%
+view.zoom-fit	ملاءمة للنافذة
+view.zoom-dialog	التكبير…
+view.zoom-menu	مستويات التكبير
+view.zoom-custom	مخصص
+view.window	النافذة
+window.new-window	نافذة جديدة
+window.arrange-all	ترتيب الكل
+window.cascade	متدرج
+window.split	تقسيم
+zoom.dialog.title	التكبير
+zoom.dialog.percent	النسبة المئوية
+zoom.dialog.fit	ملاءمة للنافذة
+zoom.dialog.presets	الإعدادات المسبقة
+view.fullscreen	ملء الشاشة
+insert.text-box	مربع نص
+insert.video	فيديو…
+insert.audio	صوت…
+insert.equation	معادلة
+insert.symbol	رمز…
+insert.link	ارتباط
+insert.comment	تعليق
+review.new-comment	تعليق جديد
+review.comments	التعليقات
+format.options	خيارات التنسيق
+format.clear	مسح التنسيق
+tools.spelling	التدقيق الإملائي
+file.start-window	نافذة البداية
+file.new	جديد
+file.recent	فتح الأخيرة
+file.export	تصدير
+view.zoom	التكبير
+insert.image	صورة
+insert.shape	شكل
+insert.table	جدول
+insert.chart	مخطط
+insert.smartart	SmartArt
+format.text	النص
+format.align	المحاذاة والمسافة البادئة
+format.spacing	تباعد الأسطر والفقرات
+format.lists	التعداد والترقيم
+format.borders	الحدود والخطوط
+settings.title	الإعدادات
+settings.general	عام
+settings.language	اللغة
+settings.language.system	استخدام إعداد النظام
+settings.language.note	لغة القوائم وأشرطة الأدوات واللوحات. يتغيّر فورًا.
+app.quit	إنهاء ibisOffice
+app.file.new	مستند جديد
+app.file.open	فتح…
+app.file.save	حفظ
+app.file.save-as	حفظ باسم…
+app.file.close	إغلاق
+_shell.top	أعلى
+_shell.right	يمين
+_shell.bottom	أسفل
+_shell.left	يسار
+_shell.black	أسود
+_shell.red	أحمر
+_shell.blue	أزرق
+_shell.green	أخضر
+_shell.reply	الرد
+_shell.resolved	(تمت المعالجة)
+pptx.comments.reopen	إعادة الفتح
+_shell.resolve	وضع علامة كمعالَج
+_shell.find-what	البحث عن
+_shell.replace-with	الاستبدال بـ
+_shell.previous	السابق
+_shell.next	التالي
+_shell.find-and-replace	بحث واستبدال
+_shell.font	الخط
+_shell.remove-link	إزالة الارتباط
+_shell.thick	سميك
+_shell.double	مزدوج
+_shell.dotted	منقّط
+_shell.dashed	متقطع
+_shell.dash-dot	شرطة-نقطة
+_shell.dash-dot-dot	شرطة-نقطة-نقطة
+_shell.wave	موجة
+_shell.light-blue	أزرق فاتح
+_shell.light-green	أخضر فاتح
+_shell.light-yellow	أصفر فاتح
+_shell.gray	رمادي
+_shell.at-least	على الأقل
+_shell.size	الحجم
+_shell.bold	غامق
+_shell.center	وسط
+_shell.auto	تلقائي
+_shell.normal	عادي
+_shell.title	العنوان
+_shell.dark-red	أحمر داكن
+_shell.orange	برتقالي
+_shell.yellow	أصفر
+_shell.dark-blue	أزرق داكن
+_shell.purple	بنفسجي
+_shell.light-blue-2	أزرق فاتح
+_shell.white	أبيض
+_shell.header	الترويسة
+_shell.footer	التذييل
+_shell.styles	الأنماط
+_shell.bold-b	غامق (⌘B)
+_shell.italic-i	مائل (⌘I)
+_shell.underline-u	تسطير (⌘U)
+_shell.font-color	لون الخط
+_shell.insert-picture	إدراج صورة
+_shell.distributed	موزّع
+_shell.bullets	التعداد النقطي
+_shell.numbering	الترقيم
+_shell.decrease-indent	تقليل المسافة البادئة
+_shell.increase-indent	زيادة المسافة البادئة
+_shell.vertical-alignment	المحاذاة العمودية
+_shell.align-left	محاذاة لليسار
+_shell.center-2	توسيط
+_shell.align-right	محاذاة لليمين
+_shell.justify	ضبط
+_shell.picture-fill-for-shape	تعبئة الشكل بصورة
+_shell.horizontal	أفقي
+_shell.vertical	عمودي
+_shell.rotate-right-90	تدوير لليمين 90°
+_shell.rotate-left-90	تدوير لليسار 90°
+_shell.text-zoom-100	مقياس النص 100%
+_shell.text-zoom-80	مقياس النص 80%
+_shell.text-zoom-50	مقياس النص 50%
+_shell.crop-10-from-left	قص 10% من اليسار
+_shell.crop-10-from-right	قص 10% من اليمين
+_shell.crop-10-from-top	قص 10% من الأعلى
+_shell.crop-10-from-bottom	قص 10% من الأسفل
+_shell.crop-10-from-all-sides	قص 10% من كل الجوانب
+_shell.align-center	توسيط
+_shell.no-outer-shadow	بدون ظل خارجي
+_shell.right-4-pt	يمين · 4 نقاط
+_shell.bottom-right-4-pt	أسفل يمين · 4 نقاط
+_shell.bottom-right-blur-4-pt	أسفل يمين · طمس 4 نقاط
+_shell.no-glow	بدون توهج
+_shell.blue-5-pt	أزرق · 5 نقاط
+_shell.blue-10-pt	أزرق · 10 نقاط
+_shell.yellow-10-pt	أصفر · 10 نقاط
+_shell.blue-to-white-0	من الأزرق إلى الأبيض · 0°
+_shell.blue-to-white-90	من الأزرق إلى الأبيض · 90°
+_shell.blue-to-white-180	من الأزرق إلى الأبيض · 180°
+_shell.blue-to-white-270	من الأزرق إلى الأبيض · 270°
+_shell.center-blue-to-white-radial	من المركز الأزرق إلى الأبيض · شعاعي
+_shell.center-blue-to-white-rectangular	من المركز الأزرق إلى الأبيض · مستطيل
+_shell.center-blue-to-white-path	من المركز الأزرق إلى الأبيض · مسار
+_shell.2-rows-2-columns	صفان × عمودان
+_shell.3-rows-3-columns	3 صفوف × 3 أعمدة
+_shell.3-rows-4-columns	3 صفوف × 4 أعمدة
+_shell.4-rows-4-columns	4 صفوف × 4 أعمدة
+_shell.5-rows-5-columns	5 صفوف × 5 أعمدة
+_shell.6-rows-4-columns	6 صفوف × 4 أعمدة
+_shell.cut	قطع
+_shell.fade	تلاشٍ
+_shell.push	دفع
+_shell.wipe	مسح
+_shell.split	انقسام
+_shell.cover	تغطية
+_shell.uncover	كشف
+_shell.random-bars	أشرطة عشوائية
+_shell.dissolve	تذويب
+_shell.swirl	دوامة
+_shell.ripple	تموّج
+_shell.glitter	بريق
+_shell.wheel	عجلة
+_shell.duration-0-5-s	المدة 0.5 ث
+_shell.duration-1-s	المدة 1 ث
+_shell.duration-2-s	المدة 2 ث
+_shell.do-not-advance-automatically	عدم الانتقال تلقائيًا
+_shell.advance-after-0-s	الانتقال تلقائيًا بعد 0 ث
+_shell.advance-after-1-s	الانتقال تلقائيًا بعد 1 ث
+_shell.advance-after-5-s	الانتقال تلقائيًا بعد 5 ث
+_shell.advance-after-10-s	الانتقال تلقائيًا بعد 10 ث
+_shell.border-color	لون الحدّ
+_shell.flat	مسطح
+_shell.round	دائري
+_shell.single	مفرد
+_shell.thick-thin	سميك-رفيع
+_shell.thin-thick	رفيع-سميك
+_shell.triangle	مثلث
+_shell.open-arrow	سهم مفتوح
+_shell.sharp-arrow	سهم حاد
+_shell.diamond	معيّن
+_shell.width	العرض
+_shell.length	الطول
+_shell.small	صغير
+_shell.medium	متوسط
+_shell.large	كبير
+_shell.select-esc	تحديد (Esc)
+_shell.background	الخلفية
+_shell.layout	التخطيط
+_shell.theme	السمة
+_shell.transitions	الانتقالات
+_shell.line	خط
+_shell.size-rotation	الحجم والتدوير
+_shell.height	الارتفاع
+_shell.position	الموضع
+_shell.custom	مخصص
+_shell.rectangle	مستطيل
+_shell.rounded-rectangle	مستطيل بزوايا مستديرة
+_shell.oval	بيضاوي
+_shell.isosceles-triangle	مثلث متساوي الساقين
+_shell.right-triangle	مثلث قائم الزاوية
+_shell.pentagon	خماسي
+_shell.hexagon	سداسي
+_shell.right-arrow	سهم لليمين
+_shell.left-arrow	سهم لليسار
+_shell.up-arrow	سهم لأعلى
+_shell.down-arrow	سهم لأسفل
+_shell.5-point-star	نجمة 5 رؤوس
+_shell.speech-bubble-rectangle	فقاعة كلام (مستطيل)
+_shell.cloud	سحابة
+_shell.heart	قلب
+_shell.dark-gray	رمادي داكن
+_shell.accent-1-blue	التمييز 1 (أزرق)
+_shell.press-esc-to-finish-editing	اضغط Esc لإنهاء التحرير
+_shell.name	الاسم
+_shell.chart-not-supported	مخطط (غير مدعوم)
+_shell.table-not-supported	جدول (غير مدعوم)
+_shell.emf-picture-not-supported	صورة EMF (غير مدعومة)
+_shell.wmf-picture-not-supported	صورة WMF (غير مدعومة)
+_shell.picture-not-supported	صورة (غير مدعومة)
+_shell.open	فتح
+_shell.hide-comments	إخفاء التعليقات
+_shell.hide-ink-panel	إغلاق لوحة الحبر
+_shell.hide-sidebar	إخفاء الشريط الجانبي
+_shell.undo-z	تراجع (⌘Z)
+_shell.redo-z	إعادة (⇧⌘Z)
+_shell.play-from-current-slide	التشغيل من الشريحة الحالية (⌘↩)
+_shell.choose-how-to-start	اختر كيفية البدء
+_shell.more	المزيد
+_shell.show-menu-f	إظهار القائمة (⌃⇧F)
+_shell.hide-menu-f	إخفاء القائمة (⌃⇧F)
+_shell.decrease-font-size	تصغير حجم الخط
+_shell.increase-font-size	تكبير حجم الخط
+_shell.search-menus	البحث في القوائم (⌥/)
+_shell.new-slide-m	شريحة جديدة (⌘M)
+_shell.spelling-and-grammar	التدقيق الإملائي والنحوي
+_shell.fill-color	لون التعبئة
+_shell.accounting-number-format	تنسيق أرقام محاسبي
+_shell.percent-style	نمط النسبة المئوية
+_shell.decrease-decimal	تقليل المنازل العشرية
+_shell.increase-decimal	زيادة المنازل العشرية
+_shell.more-number-formats	تنسيقات أرقام أخرى
+_shell.horizontal-alignment	المحاذاة الأفقية
+_shell.wrap-text	التفاف النص
+_shell.text-rotation	تدوير النص
+_shell.insert-link	إدراج ارتباط
+_shell.insert-chart	إدراج مخطط
+_shell.functions	الدوال
+_shell.chart-editor	محرر المخططات
+_shell.macros-in-this-file-will-not-run-they-are-preser	لن تُشغَّل وحدات الماكرو في هذا الملف (تُحفظ عند الحفظ)
+_shell.loading	جارٍ التحميل...
+_shell.document-1-docx	المستند1.docx
+_shell.presentation-1-pptx	العرض1.pptx
+_shell.this-file-cannot-be-saved-yet	لا يمكن حفظ هذا الملف بعد
+_shell.copy-saved	تم حفظ النسخة
+_shell.saving-is-not-yet-available-in-the-browser-versi	الحفظ غير متاح بعد في نسخة المتصفح
+_shell.could-not-create-the-pdf	تعذّر إنشاء ملف PDF
+_shell.exporting-to-pdf	جارٍ التصدير إلى PDF…
+_shell.exporting-is-not-yet-available-in-the-browser-ve	التصدير غير متاح بعد في نسخة المتصفح
+_shell.preparing-to-print	جارٍ التحضير للطباعة…
+_shell.print-dialog-opened	تم فتح حوار الطباعة
+_shell.printing-is-not-yet-available-in-this-environmen	الطباعة غير متاحة بعد في هذه البيئة
+_shell.saving-new-documents-is-not-yet-supported	حفظ المستندات الجديدة غير مدعوم بعد
+_shell.saved	تم الحفظ
+_shell.click-or-drag-on-the-slide-to-place-a-text-box	انقر على الشريحة أو اسحب لوضع مربع نص
+_shell.zoom-levels	مستويات التكبير
+_shell.custom-2	مخصص
+_shell.fit-to-screen	ملاءمة للشاشة
+_shell.range	النطاق
+_shell.paper-size	حجم الورق
+_shell.margins	الهوامش
+_shell.items-comma-separated	العناصر (مفصولة بفواصل)
+_shell.list-in-selection	القائمة (في التحديد)
+_shell.clear-validation	مسح التحقق من الصحة
+_shell.file	ملف
+_shell.view	عرض
+_shell.insert	إدراج
+_shell.format	تنسيق
+_shell.slide	شريحة
+_shell.arrange	ترتيب
+_shell.tools	أدوات
+_shell.help	تعليمات
+_shell.no-borders	بدون حدود
+_shell.diagonal-border-for-selected-cells	حدّ قطري للخلايا المحددة ↘
+_shell.diagonal-border-for-selected-cells-2	حدّ قطري للخلايا المحددة ↗
+_shell.apply-border-to-edge-of-selected-cells	تطبيق حدّ على حافة الخلايا المحددة
+_shell.borders-for-selected-cells	حدود الخلايا المحددة
+_shell.line-weight-for-selected-cells	سُمك الخط للخلايا المحددة
+_shell.line-color-for-selected-cells	لون الخط للخلايا المحددة
+_shell.none	بدون
+_shell.apply-border-to-edge	تطبيق حدّ على الحافة
+_shell.paragraph-shading	تظليل الفقرة
+_shell.border-style	نمط الحدّ
+_shell.border-weight	سُمك الحدّ
+_shell.border-color-2	لون الحدّ
+_shell.modify-style	تعديل النمط…
+_shell.latin-and-asian-fonts	الخطوط اللاتينية والآسيوية…
+_shell.more-colors	ألوان أخرى…
+_shell.paragraph-details	تفاصيل الفقرة…
+_shell.add-space-before-paragraph-12-pt	إضافة مسافة قبل الفقرة (12 نقطة)
+_shell.remove-space-after-paragraph	إزالة المسافة بعد الفقرة
+_shell.align-top	محاذاة للأعلى
+_shell.align-center-vertically	محاذاة عمودية للوسط
+_shell.align-bottom	محاذاة للأسفل
+_shell.apply-copied-character-formatting	تطبيق تنسيق الأحرف المنسوخ
+_shell.picture-size	حجم الصورة…
+_shell.lock-aspect-ratio	قفل نسبة الأبعاد
+_shell.all-caps	أحرف كبيرة
+_shell.small-caps	أحرف صغيرة كبيرة
+_shell.baseline	خط الأساس
+_shell.details	التفاصيل…
+_shell.update-table-of-contents	تحديث جدول المحتويات
+_shell.no-captions-found	لم يُعثر على تسميات توضيحية
+_shell.caption-figure	تسمية توضيحية (شكل)
+_shell.caption-table	تسمية توضيحية (جدول)
+_shell.update-fields	تحديث الحقول
+_shell.convert-footnotes-to-endnotes	تحويل الحواشي السفلية إلى ختامية
+_shell.convert-endnotes-to-footnotes	تحويل الحواشي الختامية إلى سفلية
+_shell.update-automatically	تحديث تلقائي
+_shell.track-changes	تتبع التغييرات
+_shell.show-markup-off-shows-final-document	إظهار التمييزات (إيقافه يعرض المستند النهائي)
+_shell.accept-selected-change	قبول التغيير المحدد
+_shell.reject-selected-change	رفض التغيير المحدد
+_shell.accept-all-changes	قبول كل التغييرات
+_shell.reject-all-changes	رفض كل التغييرات
+_shell.show-comments	إظهار التعليقات
+_shell.show-ink-panel	فتح لوحة الحبر
+_shell.section-break-next-page	فاصل مقطع (الصفحة التالية)
+_shell.section-break-continuous	فاصل مقطع (مستمر)
+_shell.section-break-odd-page	فاصل مقطع (صفحة فردية)
+_shell.section-break-even-page	فاصل مقطع (صفحة زوجية)
+_shell.from-file	من ملف…
+_shell.merge-with-right-cell	دمج مع الخلية اليمنى
+_shell.split-cells-by-grid-column	تقسيم الخلايا حسب عمود الشبكة
+_shell.repeat-header-rows	تكرار صفوف الترويسة
+_shell.don-t-allow-row-to-break-across-pages	عدم السماح للصف بالامتداد عبر الصفحات
+_shell.column-width-and-row-height	عرض العمود وارتفاع الصف…
+_shell.number-headings-1-1-1-1-1-1	ترقيم العناوين (1 / 1.1 / 1.1.1)
+_shell.margins-normal	الهوامش: عادية
+_shell.margins-narrow	الهوامش: ضيقة
+_shell.margins-wide	الهوامش: واسعة
+_shell.different-first-page	صفحة أولى مختلفة
+_shell.different-odd-even-pages	صفحات زوجية وفردية مختلفة
+_shell.restart-page-numbering-at-1	إعادة ترقيم الصفحات من 1
+_shell.character-scaling	مقياس الأحرف
+_shell.character-spacing	تباعد الأحرف
+_shell.levels-shown-in-table-of-contents	المستويات المعروضة في جدول المحتويات
+_shell.cross-reference	مرجع متبادل
+_shell.date-time	التاريخ والوقت
+_shell.restart-numbering	إعادة بدء الترقيم
+_shell.line-and-page-breaks	فواصل الأسطر والصفحات
+_shell.page-setup	إعداد الصفحة
+_shell.wrap-text-in-shape	التفاف النص داخل الشكل
+_shell.no-internal-margins	بدون هوامش داخلية
+_shell.default-internal-margins	الهوامش الداخلية الافتراضية
+_shell.internal-margins-and-text-scale	الهوامش الداخلية ومقياس النص…
+_shell.copy-paragraph-format	نسخ تنسيق الفقرة
+_shell.paste-paragraph-format	لصق تنسيق الفقرة
+_shell.copy-text-format	نسخ تنسيق النص
+_shell.paste-text-format	لصق تنسيق النص
+_shell.crop-mode	قص
+_shell.crop-settings	إعدادات القص…
+_shell.upload-from-computer	رفع من الكمبيوتر
+_shell.line-2	خط
+_shell.arrow	سهم
+_shell.apply	تطبيق
+_shell.cancel	إلغاء
+_shell.delete-first-stop	حذف التوقف الأول
+_shell.delete-last-stop	حذف التوقف الأخير
+_shell.automatically	تلقائيًا
+_shell.on-click	عند النقر
+_shell.black-1-pt	أسود، 1 نقطة
+_shell.no-outline	بدون مخطط
+_shell.size-position	الحجم والموضع…
+_shell.line-and-paragraph-spacing-options	خيارات تباعد الأسطر والفقرات…
+_shell.default	افتراضي
+_shell.multiple	متعدد
+_shell.match-case	مطابقة حالة الأحرف
+_shell.find-previous	بحث عن السابق
+_shell.replace	استبدال
+_shell.replace-all	استبدال الكل
+_shell.align-center-2	توسيط
+_shell.align-middle	محاذاة للوسط
+_shell.distribute-horizontally	توزيع أفقي
+_shell.distribute-vertically	توزيع عمودي
+_shell.character-spacing-tight	تباعد الأحرف: ضيق
+_shell.character-spacing-normal	تباعد الأحرف: عادي
+_shell.character-spacing-loose	تباعد الأحرف: واسع
+_shell.linear-gradient-options	خيارات التدرج الخطي…
+_shell.background-linear-gradient-options	خيارات التدرج الخطي للخلفية…
+_shell.path-gradient-options	خيارات التدرج المساري…
+_shell.background-path-gradient-options	خيارات التدرج المساري للخلفية…
+_shell.pattern-options	خيارات النقش…
+_shell.background-pattern-options	خيارات النقش للخلفية…
+_shell.glow-options	خيارات التوهج…
+_shell.shadow-options	خيارات الظل…
+_shell.reset-picture-color-effects	إعادة تعيين تأثيرات لون الصورة
+_shell.reset-placeholder-position	إعادة تعيين موضع العنصر النائب
+_shell.add-section	إضافة مقطع…
+_shell.rename	إعادة تسمية…
+_shell.collapse-expand	طي/توسيع
+_shell.move-section-up	نقل المقطع لأعلى
+_shell.move-section-down	نقل المقطع لأسفل
+_shell.remove-section	إزالة المقطع
+_shell.custom-slide-size	حجم الشريحة المخصص…
+_shell.reset-to-theme	إعادة تعيين إلى السمة
+_shell.merge-cells-cells-selected-with-shift-click	دمج الخلايا (الخلايا المحددة بـ Shift+نقر)
+_shell.split-cells	تقسيم الخلايا
+_shell.on-mouse-click	عند النقر بالفأرة
+_shell.timing-options	خيارات التوقيت…
+_shell.apply-to-all-slides	تطبيق على كل الشرائح
+_shell.section-input	إدخال المقطع
+_shell.slide-size-input	إدخال حجم الشريحة
+_shell.internal-margins-input	إدخال الهوامش الداخلية
+_shell.size-position-input	إدخال الحجم والموضع
+_shell.crop-input	إدخال القص
+_shell.glow-input	إدخال التوهج
+_shell.shadow-input	إدخال الظل
+_shell.timing-input	إدخال التوقيت
+_shell.text-outline	مخطط النص
+_shell.paragraph-spacing-input	إدخال تباعد الفقرات
+_shell.font-size-alignment	محاذاة حجم الخط
+_shell.find-and-replace-actions	إجراءات البحث والاستبدال
+_shell.copy-paste-formatting	نسخ/لصق التنسيق
+_shell.text-box	مربع نص
+_shell.outer-shadow	ظل خارجي
+_shell.glow	توهج
+_shell.slide-size-keep-shape-size	حجم الشريحة (الاحتفاظ بحجم الشكل)
+_shell.new-slide-with-layout	شريحة جديدة بتخطيط
+_shell.cap-type	نوع الطرف
+_shell.compound-type	نوع الخط المركّب
+_shell.sort-range	فرز النطاق
+_shell.play-from-start	التشغيل من البداية
+_shell.play-from-current-slide-2	التشغيل من الشريحة الحالية
+_shell.presenter-view	عرض المقدّم
+_shell.show-sidebar	إظهار الشريط الجانبي
+_shell.hide-menus	إخفاء القوائم
+_shell.new-slide	شريحة جديدة
+_shell.dictionary	القاموس
+_shell.accessibility	إمكانية الوصول
+_shell.settings	الإعدادات…
+_shell.search-menus-2	البحث في القوائم
+_shell.keyboard-shortcuts	اختصارات لوحة المفاتيح
+_shell.about-ibisoffice	حول ibisOffice
+_shell.document	مستند
+_shell.spreadsheet	جدول بيانات
+_shell.presentation	عرض تقديمي
+_shell.open-2	فتح…
+_shell.save	حفظ
+_shell.save-as	حفظ باسم…
+_shell.make-a-copy	إنشاء نسخة…
+_shell.pdf-pdf	PDF (.pdf)
+_shell.png-image-png	صورة PNG (.png)
+_shell.svg-image-svg	صورة SVG (.svg)
+_shell.print	طباعة…
+_shell.file-info	معلومات الملف
+_shell.language	اللغة
+_shell.page-setup-2	إعداد الصفحة…
+_shell.close	إغلاق
+_shell.minimize	تصغير
+_shell.maximize	تكبير
+_shell.restore	استعادة
+_shell.undo	تراجع
+_shell.redo	إعادة
+_shell.copy	نسخ
+_shell.paste-as-plain-text	لصق كنص عادي
+_shell.delete	حذف
+_shell.duplicate	تكرار
+_shell.find-and-replace-2	بحث واستبدال…
+_shell.delete-cells	حذف الخلايا…
+_shell.rename-sheet	إعادة تسمية الورقة…
+_shell.duplicate-sheet	تكرار الورقة
+_shell.hide-sheet	إخفاء الورقة
+_shell.delete-sheet	حذف الورقة
+_shell.slide-show	عرض الشرائح
+_shell.motion	الحركة
+_shell.grid-view	عرض الشبكة
+_shell.show-speaker-notes	إظهار ملاحظات المتحدث
+_shell.freeze	تجميد
+_shell.show-gridlines	إظهار خطوط الشبكة
+_shell.show-formula-bar	إظهار شريط الصيغ
+_shell.print-layout	تخطيط الطباعة
+_shell.zoom-in	تكبير
+_shell.zoom-out	تصغير
+_shell.fit-to-window	ملاءمة للنافذة
+_shell.full-screen	ملء الشاشة
+_shell.insert-row-above	إدراج صف أعلى
+_shell.insert-row-below	إدراج صف أسفل
+_shell.insert-column-left	إدراج عمود إلى اليسار
+_shell.insert-column-right	إدراج عمود إلى اليمين
+_shell.insert-cells	إدراج خلايا…
+_shell.new-sheet	ورقة جديدة
+_shell.table	جدول…
+_shell.header-footer	الترويسة والتذييل
+_shell.table-of-contents	جدول المحتويات
+_shell.video	فيديو…
+_shell.audio	صوت…
+_shell.symbol	رمز…
+_shell.link	ارتباط
+_shell.comment	تعليق
+_shell.format-options	خيارات التنسيق
+_shell.clear-formatting	مسح التنسيق
+_shell.create-filter	إنشاء عامل تصفية
+_shell.protect-sheet-and-ranges	حماية الورقة والنطاقات
+_shell.named-ranges	النطاقات المسماة
+_shell.data-validation	التحقق من صحة البيانات
+_shell.split-text-to-columns	تقسيم النص إلى أعمدة
+_shell.duplicate-slide	تكرار الشريحة
+_shell.delete-slide	حذف الشريحة
+_shell.hide-slide	إخفاء الشريحة
+_shell.change-transition	تغيير الانتقال
+_shell.change-background	تغيير الخلفية
+_shell.change-theme	تغيير السمة
+_shell.edit-theme	تحرير السمة
+_shell.bring-to-front	إحضار إلى الأمام
+_shell.bring-forward	تقديم للأمام
+_shell.send-backward	إرسال للخلف
+_shell.send-to-back	إرسال إلى الخلف
+_shell.rotate-right-90-2	تدوير لليمين 90°
+_shell.rotate-left-90-2	تدوير لليسار 90°
+_shell.flip-horizontal	قلب أفقي
+_shell.flip-vertical	قلب عمودي
+_shell.group	تجميع
+_shell.ungroup	إلغاء التجميع
+_shell.spelling	التدقيق الإملائي
+_shell.new	جديد
+_shell.open-recent	فتح الأخيرة
+_shell.export	تصدير
+_shell.zoom	التكبير
+_shell.shape	شكل
+_shell.chart	مخطط
+_shell.text	النص
+_shell.line-paragraph-spacing	تباعد الأسطر والفقرات
+_shell.bullets-numbering	التعداد والترقيم
+_shell.borders-lines	الحدود والخطوط
+_shell.apply-layout	تطبيق تخطيط
+_shell.distribute	توزيع
+_shell.center-on-page	توسيط في الصفحة
+_shell.rotate	تدوير
+_shell.cell-styles	أنماط الخلايا
+_shell.clear-contents	مسح المحتويات
+_shell.no-fill	بدون تعبئة
+_shell.custom-3	مخصص…
+_shell.merge-center	دمج وتوسيط
+_shell.merge-across	دمج عبر الأعمدة
+_shell.merge-cells	دمج الخلايا
+_shell.unmerge-cells	إلغاء دمج الخلايا
+_shell.shrink-to-fit	تصغير للملاءمة
+_shell.unhide-sheet	إظهار الورقة
+_shell.move-sheet-left	نقل الورقة لليسار
+_shell.move-sheet-right	نقل الورقة لليمين
+_shell.split-2	تقسيم
+_shell.sort-options	خيارات الفرز…
+_shell.remove-duplicates	إزالة التكرارات…
+_shell.go-to-special	الانتقال إلى خاص…
+_shell.text-to-columns	النص إلى أعمدة…
+_shell.sort-range-descending	فرز النطاق (تنازلي)
+_shell.csv-csv-current-sheet	CSV (.csv، الورقة الحالية)
+_shell.insert-cells-shift-cells-right	إدراج خلايا (إزاحة الخلايا لليمين)
+_shell.delete-cells-shift-cells-left	حذف خلايا (إزاحة الخلايا لليسار)
+_shell.hide-detail	إخفاء التفاصيل
+_shell.show-detail	إظهار التفاصيل
+_shell.skip-blanks	تخطي الفراغات
+_shell.tab-color	لون علامة التبويب
+_shell.calculation-compatibility-version	إصدار توافق الحساب
+_shell.paste-special	لصق خاص
+_shell.general	عام
+_shell.use-system-setting	استخدام إعداد النظام
+_shell.the-language-of-the-menus-toolbars-and-panes-it	لغة القوائم وأشرطة الأدوات واللوحات. يتغيّر فورًا.
+_shell.quit-ibisoffice	إنهاء ibisOffice
+_shell.new-document	مستند جديد
+_shell.legend	وسيلة الإيضاح
+file.cannot-write	تعذّرت الكتابة إلى {path}: {error}
+file.save-failed	تعذّر الحفظ: {error}
+file.save-failed-dialog	تعذّر حفظ الملف.
+file.save-failed-detail	التفاصيل: {error}
+file.export-failed	تعذّر التصدير: {error}
+file.new-failed	تعذّر إنشاء ملف جديد: {error}
+file.copy-name	نسخة من {name}.{ext}
+file.copy-failed	تعذّر حفظ النسخة: {error}
+file.pdf-exit	تعذّر إنشاء PDF (رمز الخروج {status})
+file.pdf-failed	تعذّر التصدير إلى PDF: {error}
+file.pdf-done	تم التصدير إلى PDF: {path}
+file.png-exit	تعذّر إنشاء PNG (رمز الخروج {status})
+file.png-failed	تعذّر التصدير إلى PNG: {error}
+file.png-done	تم التصدير إلى PNG: {path}
+file.odp-failed	تعذّر التصدير إلى عرض OpenDocument التقديمي: {error}
+file.odp-done	تم التصدير إلى عرض OpenDocument التقديمي: {path}
+file.gif-failed	تعذّر التصدير إلى GIF: {error}
+file.gif-done	تم التصدير إلى GIF: {path}
+file.ppsx-done	تم التصدير إلى عرض الشرائح: {path}
+file.potx-done	تم التصدير إلى القالب: {path}
+file.thmx-done	تم تصدير السمة: {path}
+file.xltx-done	تم التصدير إلى قالب Excel: {path}
+file.new-from-template-done	تم إنشاء مستند جديد من القالب
+file.print-failed	تعذّرت الطباعة: {error}
+file.print-exit	تعذّرت الطباعة باستخدام Preview (رمز الخروج {status})
+file.pick-failed	تعذّر اختيار ملف: {error}
+file.opening	جارٍ فتح {name}…
+file.open-failed	تعذّر فتح {name}: {error}
+file.read-crashed	تعذّرت قراءة محتويات هذا الملف (خطأ داخلي)
+align.left	محاذاة لليسار
+align.center	توسيط
+align.right	محاذاة لليمين
+align.justify	ضبط
+status.hint.textbox	انقر على الشريحة أو اسحب لوضع مربع نص
+status.hint.esc	اضغط Esc لإنهاء التحرير
+status.hint.shape	انقر أو اسحب لوضع الشكل (Esc للإلغاء)
+_shell.chart-styles	أنماط المخطط
+file.protect	حماية بكلمة مرور…
+_shell.password	كلمة المرور
+_shell.enter-password	أدخل كلمة المرور
+_shell.protect-with-password	الحماية بكلمة مرور
+_shell.confirm-password	تأكيد كلمة المرور
+_shell.the-password-is-not-correct	كلمة المرور غير صحيحة
+_shell.enter-a-password	أدخل كلمة مرور
+_shell.the-passwords-do-not-match	كلمتا المرور غير متطابقتين
+_shell.remove-password	إزالة كلمة المرور (&R)
+OK	موافق
+_shell.a-forgotten-password-cannot-be-recovered	لا يمكن استرداد كلمة المرور المنسية.
+_shell.password-required-to-open-the-file	كلمة المرور مطلوبة لفتح الملف
+_shell.this-file-is-protected-with-a-password	هذا الملف محمي بكلمة مرور
+_shell.passwords-cannot-be-set-in-this-environment	لا يمكن تعيين كلمات المرور في هذه البيئة
+_shell.the-password-is-applied-when-you-save-the-file	تُطبَّق كلمة المرور عند حفظ الملف
+_shell.saved-with-the-password	تم الحفظ بكلمة المرور
+_shell.saved-without-a-password	تم الحفظ بدون كلمة مرور
+_shell.not-available-in-the-browser-version-yet	غير متاح بعد في نسخة المتصفح
+shell.read-stopped	توقف التحميل
+start.new	جديد
+start.select	تحديد
+start.open	فتح…
+start.recent	الملفات الأخيرة
+start.recent-none	لا توجد ملفات أخيرة
+start.request	نحتاج إلى مساعدتك
+start.request-body	ibisOffice حزمة مكتبية مجانية. هدفها الدقة التامة مع ملفات Word وExcel وPowerPoint، سواء في تخطيط ما يرسمه أو في توافق بنية الملف.
+start.request-more	عرض المزيد
+start.request-less	طي
+start.request-report	إذا وجدت خطأً أو لديك طلب، فسنكون ممتنين لو أبلغت عنه في {link}.
+start.request-link	مشكلات GitHub
+_shell.stem-slide-slide-index-png	{stem}-شريحة{slide_index}.png
+_app.cannot-write-the-pdf-error	تعذّرت كتابة PDF: {error}
+_render.period-point-moving-average	متوسط متحرك لـ {period} نقطة
+_shell.opened-the-print-dialog	تم فتح حوار الطباعة
+_shell.saved-with-password	تم الحفظ بكلمة مرور
+_shell.saved-without-password	تم الحفظ بدون كلمة مرور
+_shell.show-menus-f	إظهار القوائم (⌃⇧F)
+_shell.hide-menus-f	إخفاء القوائم (⌃⇧F)
+_shell.currency-symbols	رموز العملات
+_shell.arrows	الأسهم
+_shell.normal-text	نص عادي
+_shell.style	النمط
+_render.chart-unsupported	مخطط (غير مدعوم)
+_render.table-unsupported	جدول (غير مدعوم)
+_render.emf-image-unsupported	صورة EMF (غير مدعومة)
+_render.wmf-image-unsupported	صورة WMF (غير مدعومة)
+_render.image-unsupported	صورة (غير مدعومة)
+_shell.password-required-to-open-the-file-2	كلمة المرور مطلوبة لفتح الملف
+_shell.this-file-is-protected-by-a-password	هذا الملف محمي بكلمة مرور
+_shell.could-not-create-the-png	تعذّر إنشاء PNG.
+_shell.close-slide-master-view-and-notes-formatting-bef	أغلق عرض قالب الشريحة الرئيسي وتنسيق الملاحظات قبل الحفظ.
+_shell.could-not-create-the-gif	تعذّر إنشاء GIF.
+_shell.exporting-png	جارٍ تصدير PNG…
+_shell.exporting-gif	جارٍ تصدير GIF…
+shell.autorecover.settings-title	إعدادات الاسترداد التلقائي
+shell.autorecover.enable	حفظ معلومات الاسترداد التلقائي بانتظام
+shell.autorecover.minutes	الحفظ كل (دقائق، 1-120)
+shell.autorecover.keep	الاحتفاظ بآخر نسخة مستردة تلقائيًا عند الإغلاق دون حفظ
+shell.autorecover.location	موقع ملف الاسترداد التلقائي
+shell.autorecover.reset-location	استعادة موقع الافتراضي
+shell.autorecover.disable-file	إيقاف الاسترداد التلقائي لهذا الملف
+shell.autorecover.save-now	حفظ الآن
+shell.autorecover.save	حفظ الإعدادات
+shell.autorecover.saved	تم حفظ الإعدادات
+shell.autorecover.error-interval	أدخل فاصلًا من 1 إلى 120 دقيقة
+shell.autorecover.error-path	تعذّر إنشاء المجلد
+shell.autorecover.now-done	تم حفظ معلومات الاسترداد التلقائي
+shell.autorecover.now-failed	تعذّر الحفظ
+shell.autorecover.wasm	غير متاح في نسخة المتصفح
+shell.autorecover.banner	فُتح هذا الملف من الاسترداد التلقائي. احفظه باسم
+shell.autorecover.save-as	حفظ باسم
+shell.autorecover.discard	تجاهل
+shell.autorecover.recover-title	استرداد الملفات غير المحفوظة
+shell.autorecover.refresh	تحديث
+shell.autorecover.empty	لا توجد ملفات للاسترداد
+shell.autorecover.open	فتح
+shell.autorecover.deleted	تم الحذف
+shell.autorecover.open-failed	تعذّر الفتح
+shell.autorecover.opened	تم فتح ملف الاسترداد التلقائي. احفظه باسم
+shell.autorecover.recovered-name	[مسترد] {file_name}
+file.without-macros-done	تم التصدير دون وحدات الماكرو: {path}
+settings.save	الحفظ
+settings.trust	مركز الثقة
+settings.qat	تخصيص الأدوات
+settings.cmyk	ملف تعريف CMYK
+settings.save.autorecover	حفظ معلومات الاسترداد التلقائي كل
+settings.save.interval	الفاصل الزمني
+settings.save.minutes	دقائق
+settings.save.export-resolution	دقة الصور المصدَّرة (PNG وغيرها)
+settings.save.dpi	dpi
+settings.save.export-resolution-note	حجم الصورة هو حجم الصفحة بالبوصة مضروبًا في هذه الدقة. القيمة الأكبر تعطي صورة أكبر وتصديرًا أبطأ.
+settings.save.keep-unsaved	الاحتفاظ بآخر نسخة محفوظة تلقائيًا إذا أغلقت دون حفظ
+settings.save.backup	إنشاء نسخة احتياطية دائمًا عند الحفظ فوق مصنف
+settings.save.note	موقع الاسترداد التلقائي وتنسيق النسخة الاحتياطية وموقعها موجودة في قائمة ملف: إعدادات الاسترداد التلقائي وإعدادات الحفظ.
+settings.save.web	في المتصفح، يحتفظ المتصفح بما تحفظه.
+settings.trust.links-warning	إظهار شريط تحذير عند فتح مصنف يرتبط بمصنفات أخرى
+settings.trust.links-note	تبقى قيم الارتباطات كما حُفظت آخر مرة. حدّثها من الشريط أو من البيانات > ارتباطات المصنفات.
+settings.trust.macros	وحدات الماكرو
+settings.trust.macros-note	لا تُشغَّل وحدات ماكرو VBA. يُحفظ الملف الذي يحتوي على وحدات ماكرو (.xlsm وما شابه) مع وحدات الماكرو كما هي.
+settings.qat.note	اختر الأوامر التي ستظهر في صف العنوان فوق شريط الأدوات، بجوار التراجع والإعادة. الأمر نفسه للتنسيقات الثلاثة؛ ولا يظهر الأمر في مستند لا يحتويه.
+settings.qat.order	الأوامر المحددة (الترتيب)
+settings.qat.add	إضافة
+settings.qat.remove	إزالة
+settings.qat.empty	اختر أوامر باستخدام إضافة.
+settings.qat.reset	استعادة الإعدادات الافتراضية
+autocorrect.spell-ignore-upper	تخطي الكلمات المكتوبة بأحرف كبيرة
+autocorrect.spell-ignore-numbers	تخطي الكلمات التي تحتوي على أرقام
+autocorrect.spell-ignore-internet	تخطي عناوين الإنترنت والملفات
+autocorrect.spell-language	لغة التدقيق
+autocorrect.lang.auto	تلقائي
+autocorrect.lang.ja-JP	اليابانية
+autocorrect.lang.en-US	الإنجليزية (الولايات المتحدة)
+autocorrect.lang.en-GB	الإنجليزية (المملكة المتحدة)
+autocorrect.lang.fr-FR	Français
+autocorrect.lang.de-DE	Deutsch
+autocorrect.lang.es-ES	Español
+autocorrect.lang.it-IT	Italiano
+autocorrect.lang.ko-KR	한국어
+autocorrect.lang.zh-CN	الصينية (المبسطة)
+autocorrect.smart-quotes	استبدال علامات التنصيص المستقيمة بعلامات ذكية
+autocorrect.auto-lists	تحويل الفقرات التي تبدأ بـ * أو 1. إلى قوائم
+autocorrect.auto-borders	تحويل فقرة من --- أو === إلى خط حدّ عند الضغط على Enter
+_shell.hide-notes-pane	إخفاء الملاحظات
+_shell.show-notes-pane	إظهار الملاحظات
+shell.linux-desktop.ask	هل تريد إضافة ibisOffice إلى قائمة التطبيقات لديك؟
+shell.linux-desktop.ask.detail	بعد ذلك يمكنك تشغيله من قائمة التطبيقات، وسيظهر ضمن "فتح باستخدام تطبيق آخر" للمستندات والمصنفات والعروض التقديمية (.docx و.xlsx و.pptx وغيرها). ومن دونه قد لا يظهر رمز ibisOffice في الشريط. يُعدَّل مجلد المنزل فقط، ويمكنك القيام بذلك لاحقًا من المساعدة > إضافة إلى قائمة التطبيقات.
+shell.linux-desktop.yes	إضافة
+shell.linux-desktop.no	عدم الإضافة
+_shell.comma-style	نمط الفاصلة
+_shell.font-recent	الخطوط الأخيرة
+_shell.font-system	خطوط النظام
+_shell.font-used	المستخدمة في هذا الملف
+_shell.font-all	الكل
+grammar.repeated-word	كلمة مكررة
+grammar.repeated-punctuation	علامات ترقيم مكررة
+grammar.missing-space	مسافة مفقودة
+grammar.multiple-spaces	مسافات متعددة
+grammar.capitalization	حالة الأحرف
+editor.csv.loading-first	جارٍ تحميل CSV... (تم تحميل 100,000 صف)
+editor.csv.loaded	تم تحميل CSV ({rows} صفوف)
+editor.csv.loading	جارٍ تحميل CSV... (تم تحميل {rows} صفوف)
+shell.embed.download	تنزيل
+shell.embed.close	إغلاق
+settings.view.scrollbars-always	إظهار أشرطة التمرير دائمًا
+file.save-format.docx	مستند Word (.docx)
+file.save-format.dotx	قالب Word (.dotx)
+file.save-format.odt	نص OpenDocument (.odt)
+file.save-format.md	مستند Markdown (.md)
+file.save-format.lawtext	نص قانوني Lawtext (.lawtext)
+file.save-format.lawxml	XML للقانون الياباني القياسي (.xml)
+file.save-format.xlsx	مصنف Excel (.xlsx)
+file.save-format.xltx	قالب Excel (.xltx)
+file.save-format.xls	مصنف Excel 97-2003 (.xls)
+file.save-format.ods	جدول بيانات OpenDocument (.ods)
+file.save-format.csv	CSV UTF-8 (.csv)
+file.save-format.tsv	نص (مفصول بالجدولة) (.tsv)
+file.save-format.pptx	عرض تقديمي PowerPoint (.pptx)
+file.save-format.ppsx	عرض شرائح PowerPoint (.ppsx)
+file.save-format.potx	قالب PowerPoint (.potx)
+file.save-format.odp	عرض تقديمي OpenDocument (.odp)
+file.print-opened-pdf	تم فتح ملف PDF في التطبيق الافتراضي
+menu.window	النافذة
+window.open-in-word	فتح في Word
+window.open-in-excel	فتح في Excel
+window.open-in-powerpoint	فتح في PowerPoint
+window.open-in-office.confirm-title	تأكيد
+window.open-in-office.specify-path	يرجى تحديد مسار {app}.
+
+_shell.find	بحث
+
+ui.custom	مخصص
+ui.caption-label	التسمية
+ui.merge-row	تحرير المستلم
+ui.add	إضافة
+
+ui.tab-duplicate	توجد بالفعل توقف جدولة في هذا الموضع. اختر موضعًا آخر.
+ui.merge-add-column	إضافة عمود (حقل دمج)
+ui.merge-csv	تحميل ملف CSV
+ui.merge-manual	إدخال يدوي
+ui.merge-recipient	المستلم
+
+field.browse	استعراض…
+field.minutes	د
+
+autocorrect.entry-title	تحرير الاستبدال
+autocorrect.entry-required	أدخل النص المراد استبداله.
+autocorrect.entry-duplicate	هذا الاستبدال موجود بالفعل. عدّل القاعدة الحالية.
+
+hyperlink.menu	ارتباط تشعبي
+hyperlink.open	فتح الارتباط
+hyperlink.edit	تحرير الارتباط…
+hyperlink.remove	إزالة الارتباط
+
+autocorrect.tab.settings	الإعدادات
+autocorrect.tab.dictionary	قاموس الاستبدال
+theme.custom-editor	تحرير الألوان المخصصة
+theme.palette-list	مخططات الألوان
+math.editor.title	معادلة
+math.editor.hint	أدخل معادلة بصيغة UnicodeMath أو LaTeX
+ink.panel.title	الرسم (الحبر)
+ink.panel.tools	أداة الرسم
+ink.panel.width	العرض
+ink.panel.color	اللون
+ink.panel.effects	تأثير الحبر
+theme.custom-scheme	ألوان مخصصة
+ink.panel.mouse	الرسم بالفأرة
+
+shell.action.ok	موافق
+shell.action.yes	نعم
+shell.action.no	لا
+
+start.recent.remove	إزالة من القائمة
+shell.row.actions	إجراءات أخرى
+
+color.palette.more	ألوان أخرى...
+color.dialog.title	منتقي الألوان
+color.dialog.invalid	أدخل لونًا سداسي عشريًا من 6 خانات.
+
+shell.start-window	نافذة البداية
+shell.file-changed.message	عدّل تطبيق آخر الملف. هل تريد إعادة تحميله؟
+shell.file-changed.yes	نعم
+shell.file-changed.no	لا
+shell.file-changed.discard	تجاهل تغييراتي وأعد التحميل
+shell.file-changed.save-as	حفظ باسم وفتح
+shell.save-failed.title	تعذّر الحفظ
+shell.comments.post	نشر
+shell.comments.post-tip-mac	نشر (⌘Enter)
+shell.comments.post-tip-other	نشر (Ctrl+Enter)
+shell.comments.save-tip-mac	حفظ (⌘Enter)
+shell.comments.save-tip-other	حفظ (Ctrl+Enter)
+shell.comments.cancel	إلغاء
+shell.comments.reply	رد
+shell.comments.edit	تحرير
+shell.comments.resolve	وضع علامة كمعالَج
+shell.comments.reopen	إعادة الفتح
+shell.comments.delete	حذف
+shell.comments.resolved	تمت المعالجة
+shell.comments.reply-prompt	رد
+shell.comments.edit-prompt	تحرير التعليق
+shell.comments.empty	لا توجد تعليقات
+shell.comments.delete-title	حذف التعليق
+shell.comments.delete-message	هل تريد حذف هذا التعليق؟ تُحذف كل الردود أيضًا.
+shell.comments.new-cell	تعليق على الخلية {cell}
+shell.comments.new-selection	تعليق على التحديد
+shell.comments.new-shape	تعليق على الشكل المحدد
+shell.comments.new-slide	تعليق على الشريحة
+shell.comments.hint-select-text	حدّد نصًا، ثم إدراج > تعليق
+shell.comments.hint-insert	يضيف إدراج > تعليق تعليقًا جديدًا
+shell.comments.no-selection	لم يتم تحديد شيء. حدّد كلمة أو جملة أولًا، ثم أضف التعليق.
+shell.comments.title	تعليق
+shell.comments.placeholder	أدخل تعليقًا
+shell.comments.save-hint-mac	+Enter للحفظ
+shell.comments.save-hint-other	Ctrl+Enter للحفظ
+shell.menu-search.history	السجل
+shell.menu-search.commands	الأوامر
+file.modify-locked-no-overwrite	يحتاج هذا الملف إلى كلمة المرور للتعديل، لذلك لا يمكن الكتابة فوقه. استخدم حفظ باسم
+start.update	تحديث ibisOffice
+start.version	الإصدار {version}
+shell.open-failed.title	تعذّر فتح الملف
+shell.file-name-menu.tooltip	قائمة اسم الملف
+shell.file-name-menu.copy-name	نسخ اسم الملف
+shell.file-name-menu.copy-path	نسخ مسار الملف
+shell.file-name-menu.rename	إعادة تسمية الملف…
+shell.file-name-menu.name-copied	تم نسخ اسم الملف
+shell.file-name-menu.path-copied	تم نسخ مسار الملف
+shell.file-name-menu.path-copy-failed	تعذّر النسخ (لا توجد صلاحية للحافظة)
+shell.file-name-menu.renamed	تمت إعادة تسمية الملف
+shell.rename-file.title	إعادة تسمية الملف
+shell.rename-file.name	اسم الملف
+shell.rename-file.extension-note	لا يمكن تغيير الامتداد "{extension}"
+shell.rename-file.apply	إعادة تسمية
+shell.rename-file.error-title	تعذّرت إعادة تسمية الملف
+shell.rename-file.error-empty	أدخل اسم ملف
+shell.rename-file.error-char	لا يمكن أن يحتوي اسم الملف على هذا الحرف: {char}
+shell.rename-file.error-end	لا يمكن أن ينتهي اسم الملف بنقطة أو مسافة
+shell.rename-file.error-reserved	"{name}" اسم يحجزه النظام
+shell.rename-file.error-long	اسم الملف طويل جدًا (255 بايتًا كحد أقصى، مع الامتداد)
+shell.rename-file.error-missing	لم يُعثر على الملف. ربما نُقل أو حُذف: {path}
+shell.rename-file.error-exists	يوجد ملف بالاسم نفسه بالفعل (لم يُستبدل): {name}
+shell.rename-file.error-permission	ليست لديك صلاحية لإعادة تسمية هذا الملف: {path}
+shell.rename-file.error-readonly	الملف في موقع للقراءة فقط ولا يمكن إعادة تسميته: {path}
+shell.rename-file.error-in-use	يستخدم تطبيق آخر الملف، لذلك لا يمكن إعادة تسميته: {path}
+shell.rename-file.error-other	تعذّرت إعادة تسمية الملف: {error}
+menu.design	التصميم
+menu.layout	التخطيط
+menu.references	المراجع
+menu.mailings	المراسلات
+menu.review	المراجعة
+menu.page-layout	تخطيط الصفحة
+menu.formulas	الصيغ
+menu.transitions	الانتقالات
+menu.animations	الحركات
+menu.slide-show	عرض الشرائح
+menu.window.sidebar	الشريط الجانبي
+menu.group.add-text	إضافة نص
+menu.group.advanced-filter	التصفية المتقدمة
+menu.group.arrange-windows	ترتيب النوافذ
+menu.group.autosum	المجموع التلقائي
+menu.group.breaks	الفواصل
+menu.group.changes	التغييرات
+menu.group.compare	المقارنة
+menu.group.content-controls	عناصر التحكم بالمحتوى
+menu.group.control-actions	إجراءات التحكم
+menu.group.controls	عناصر التحكم
+menu.group.asian-layout	التخطيط الآسيوي
+menu.group.copy	نسخ
+menu.group.delete-cells	حذف الخلايا
+menu.group.display-for-review	عرض للمراجعة
+menu.group.document-options	خيارات المستند
+menu.group.finish-merge	إنهاء ودمج
+menu.group.function-library	مكتبة الدوال
+menu.group.gridlines	خطوط الشبكة
+menu.group.headings	العناوين
+menu.group.insert-cells	إدراج خلايا
+menu.group.insert-citation	إدراج استشهاد
+menu.group.legacy-forms	النماذج القديمة
+menu.group.margins	الهوامش
+menu.group.text-direction	اتجاه النص
+menu.group.master-views	عروض القوالب الرئيسية
+menu.group.media	الوسائط
+menu.group.orientation	الاتجاه
+menu.group.page-breaks	الفواصل
+menu.group.pages	الصفحات
+menu.group.paste-special	لصق خاص
+menu.group.presentation-options	خيارات العرض التقديمي
+menu.group.protect	الحماية
+menu.group.protect-document	حماية المستند
+menu.group.protect-presentation	حماية العرض التقديمي
+menu.group.rows-columns	الصفوف والأعمدة
+menu.group.select	تحديد
+menu.group.sheets	الأوراق
+menu.group.outline-settings	إعدادات المخطط
+menu.group.show-detail	إظهار/إخفاء التفاصيل
+menu.group.size	الحجم
+menu.group.slides	الشرائح
+menu.group.smartart	SmartArt
+menu.group.snap	المحاذاة
+menu.group.table-of-authorities	جدول المراجع
+menu.group.what-if	تحليل ماذا-لو
+menu.group.workbook-options	خيارات المصنف
+menu.group.add-chart-element	إضافة عنصر مخطط
+menu.group.adjust	ضبط
+menu.group.align	محاذاة
+menu.group.axes	المحاور
+menu.group.borders	الحدود
+menu.group.calculations	الحسابات
+menu.group.change-shape	تغيير الشكل
+menu.group.chart-elements	عناصر المخطط
+menu.group.convert	تحويل
+menu.group.crop	قص
+menu.group.edit-data	تحرير البيانات
+menu.group.export	تصدير
+menu.group.group	تجميع
+menu.group.position	الموضع
+menu.group.refresh	تحديث
+menu.group.rotate	تدوير
+menu.group.same-size	جعل الحجم متساويًا
+menu.group.show	إظهار
+menu.group.symbols	الرموز
+menu.group.wordart-styles	أنماط WordArt
+menu.context.table-design	تصميم الجدول
+menu.context.table-layout	تخطيط الجدول
+menu.context.shape-format	تنسيق الشكل
+menu.context.picture-format	تنسيق الصورة
+menu.context.chart-design	تصميم المخطط
+menu.context.chart-format	تنسيق المخطط
+menu.context.equation	معادلة
+menu.context.header-footer	الترويسة والتذييل
+menu.context.outline	المخطط
+menu.context.pivot-analyze	تحليل الجدول المحوري
+menu.context.pivot-design	تصميم الجدول المحوري
+menu.context.sparkline	خط مصغّر
+menu.context.slicer	أداة تقسيم
+menu.context.smartart-design	تصميم SmartArt
+menu.context.smartart-format	تنسيق SmartArt
+menu.context.video-format	تنسيق الفيديو
+menu.context.video-playback	تشغيل الفيديو
+menu.context.slide-master	قالب الشريحة الرئيسي
+menu.context.empty	لا توجد عناصر لهذه القائمة بعد
+menu.context.gone	أُغلقت القائمة لأن هدفها لم يعد موجودًا
+menu.overflow	قوائم أخرى
+window.list	قائمة النوافذ…
+window.next	النافذة التالية
+window.previous	النافذة السابقة
+window.current	النافذة الحالية
+window.more	نوافذ أخرى ({n})…
+sidebar.navigation	جزء التنقل
+sidebar.thumbnails	الصور المصغرة للشرائح والمخطط
+sidebar.notes	جزء الملاحظات
+sidebar.format	التنسيق
+sidebar.cell-format	تنسيق الخلايا
+sidebar.picture	إعدادات الصورة
+sidebar.text-box	إعدادات مربع النص
+sidebar.chart	تنسيق المخطط
+sidebar.frame	تنسيق الشكل
+sidebar.table-design	تصميم الجدول
+sidebar.pivot-fields	حقول الجدول المحوري
+sidebar.tabs	الجدولات والخطوط الرابطة
+sidebar.3d-model	إعدادات النموذج ثلاثي الأبعاد
+sidebar.smartart-text	جزء نص SmartArt
+sidebar.master	قالب الشريحة الرئيسي
+sidebar.notes-format	تنسيق الملاحظات
+sidebar.master-doc	المستند الرئيسي
+sidebar.header-footer	الترويسة والتذييل
+sidebar.comments	التعليقات
+sidebar.form-fill	إدخال النموذج
+sidebar.find	بحث واستبدال
+sidebar.selection	جزء التحديد
+sidebar.reading-order	جزء ترتيب القراءة
+sidebar.animation	جزء الحركات
+sidebar.quick-parts	الأجزاء السريعة
+sidebar.merge	دمج المراسلات
+sidebar.names	مدير الأسماء
+sidebar.watch	نافذة المراقبة
+sidebar.xml-source	مصدر XML
+sidebar.record-preview	معاينة التسجيل
+sidebar.spelling	التدقيق الإملائي والنحوي
+sidebar.thesaurus	المرادفات
+sidebar.word-count	عدد الكلمات
+sidebar.accessibility	أداة فحص إمكانية الوصول
+sidebar.machine-readability	الوكالة الرقمية: فحص قابلية القراءة الآلية
+sidebar.filter	تصفية
+sidebar.screen-reader	التنقل في قارئ الشاشة
+sidebar.read-aloud	القراءة بصوت عالٍ
+sidebar.ink	الحبر
+sidebar.sort	فرز
+sidebar.edit-basics	أساسيات التحرير
+sidebar.heading.left	الجزء الأيسر
+sidebar.heading.bottom	الجزء السفلي
+sidebar.heading.right	الجزء الأيمن
+sidebar.reason.picture	حدّد صورة لاستخدامها
+sidebar.reason.shape	حدّد مربع نص أو شكلًا لاستخدامه
+sidebar.reason.frame	حدّد شكلًا أو صورة لاستخدامها
+sidebar.reason.chart	حدّد مخططًا لاستخدامه
+sidebar.reason.sheet-table	حدّد خلية في جدول لاستخدامها
+sidebar.reason.pivot	حدّد خلية في جدول محوري لاستخدامها
+sidebar.reason.outline	متاح في عرض المخطط
+sidebar.reason.smartart	حدّد رسم SmartArt لاستخدامه
+sidebar.reason.master	متاح في عرض القالب الرئيسي
+sidebar.reason.automatic	يُفتح تلقائيًا عند التحديد
+sidebar.reason.unavailable	غير متاح الآن
+menu.search.where-toolbar	الرئيسية ▸ شريط الأدوات
+menu.search.where-other	البحث عن الأوامر
+menu.group.text	النص
+menu.draw	رسم
+draw.select	تحديد
+draw.lasso	تحديد حر
+draw.pen	الأقلام
+draw.pen.black	قلم (أسود، 0.5 مم)
+draw.pen.pencil	قلم رصاص
+draw.pen.highlighter	قلم تمييز
+draw.pen.add	إضافة قلم…
+draw.eraser	ممحاة
+draw.ruler	مسطرة
+draw.to-shape	تحويل الحبر إلى شكل
+draw.to-math	تحويل الحبر إلى معادلة
+draw.canvas	لوحة الرسم
+draw.replay	إعادة تشغيل الحبر
+draw.hide-ink	إخفاء الحبر
+draw.ink-panel	فتح لوحة الحبر…
+draw.reason.not-yet	غير متاح بعد
+draw.reason.ink	حدّد حبرًا لاستخدامه
+draw.reason.document-only	متاح في شاشة المستند فقط
+window.tile-side-by-side	ترتيب متجاور أفقيًا
+window.tile-stacked	ترتيب من الأعلى إلى الأسفل
+window.bring-all-front	إحضار الكل إلى الأمام
+window.close-all	إغلاق كل المستندات
+shell.infobar.cmyk.title	CMYK
+shell.infobar.cmyk.hint.message	لعرض الألوان قريبة من الطباعة، اختر ملف تعريف (ICC). يُستخدم حاليًا تحويل مبسّط.
+shell.infobar.cmyk.missing.message	يستخدم هذا الملف {name}. لم يُعثر عليه.
+shell.infobar.cmyk.choose	اختيار ملف التعريف
+shell.infobar.cmyk.choose-short	اختيار
+shell.infobar.cmyk.source	فتح صفحة التنزيل
+shell.infobar.cmyk.later	لاحقًا
+shell.infobar.cmyk.simple	المتابعة بالتحويل المبسّط
+shell.cmyk.profile.title	ملف تعريف CMYK
+shell.cmyk.profile.simple	تحويل مبسّط (بدون ملف تعريف)
+shell.cmyk.profile.choose-file	اختيار ملف…
+shell.cmyk.profile.not-cmyk	الملف الذي اخترته ليس ملف تعريف ICC من نوع CMYK.
+shell.cmyk.profile.in-use	قيد الاستخدام: {name}
+shell.cmyk.profile.steps	نزّل ملف تعريف (ملف ICC) من صفحة التنزيل، ثم اختر هذا الملف باستخدام "اختيار ملف…". تظهر ملفات التعريف الموجودة مسبقًا على هذا الحاسوب في القائمة أدناه.
+shell.cmyk.profile.reset	استعادة الافتراضي
+shell.cmyk.profile.found	تم العثور على {count} ملف تعريف CMYK على هذا الحاسوب (جرى البحث في: {places}).
+shell.cmyk.profile.none-found	لم يُعثر على ملف تعريف CMYK على هذا الحاسوب (جرى البحث في: {places}). اختر ملفًا بدلًا من ذلك.
+shell.cmyk.profile.web-note	لا يستطيع المتصفح البحث عن ملفات التعريف على هذا الحاسوب. يُحفظ الملف الذي تختاره في هذا المتصفح.
+shell.action.cancel	إلغاء
+shell.ibis-ext.title	ميزة في ibisOffice
+shell.ibis-ext.message	هذه الميزة غير موجودة في Microsoft Office. هل تريد تشغيلها؟
+view.print-colors	إظهار بألوان الطباعة
+shell.print.cmyk-heading	اللون (CMYK)
+shell.print.cmyk-mode	وضع CMYK (نطاق الطباعة)
+shell.print.cmyk-note	تعرض الشاشة الألوان كما تبدو عند طباعتها. يتولى برنامج تشغيل الطابعة التحويل إلى CMYK.
+shell.print.save-settings	حفظ الإعدادات
+shell.find.previous-tip	السابق
+shell.find.next-tip	التالي
+shell.find.all-tip	بحث عن الكل
+shell.find.with-key	{name} ({key})
+settings.spreadsheet	جدول البيانات
+settings.spreadsheet.formula-bar-font	خط شريط الصيغ للأحرف والأرقام
+settings.spreadsheet.formula-bar-font-note	الخط الذي يُعرض به الحروف والأرقام في شريط الصيغ، مثلًا خط يفرّق بين النقطة والفاصلة. الأحرف التي لا يحتوي عليها الخط المختار، مثل الأحرف اليابانية، تُعرض بالخط المعتاد.
+settings.spreadsheet.formula-bar-font-default	الافتراضي (خط التطبيق)
+settings.spreadsheet.csv	عند فتح ملفات CSV وTSV والنص
+settings.spreadsheet.csv-font	خط العرض
+settings.spreadsheet.csv-font-default	الافتراضي (Yu Gothic)
+settings.spreadsheet.csv-font-size	حجم الخط
+settings.spreadsheet.csv-font-size-unit	نقطة
+settings.spreadsheet.csv-note	الخط والحجم اللذان تُعرض بهما الخلايا عند فتح ملف CSV (csv، tsv، txt). الملفات المفتوحة بالفعل لا تتغير.
+settings.spreadsheet.csv-excel-compat	تحويل القيم كما يفعل Excel (التواريخ والأرقام والصيغ)
+settings.spreadsheet.csv-excel-compat-note	إيقاف (الافتراضي): يبقى كل حقل كما هو في الملف تمامًا، فيمكن تحرير الملف كملف CSV عادي. تشغيل: يتحول `12/31` إلى تاريخ و`=A1+B1` إلى صيغة و`007` إلى الرقم 7 كما في Excel. ينطبق على ملفات CSV وTSV والملفات النصية التي تُفتح من الآن؛ ولا تتغير الملفات المفتوحة بالفعل.
+shell.font-setup.title	الإعداد
+shell.font-setup.heading	تنزيل الخطوط
+shell.font-setup.col.name	اسم الخط
+shell.font-setup.col.size	الحجم
+shell.font-setup.col.license	الترخيص
+shell.font-setup.license-file	ملف الترخيص
+shell.font-setup.select-all	تحديد الكل
+shell.font-setup.install	تثبيت
+shell.font-setup.skip	عدم التثبيت
+shell.font-setup.cancel	إلغاء
+shell.font-setup.loading	جارٍ تحميل قائمة الخطوط.
+shell.font-setup.empty	لا توجد خطوط للتنزيل (جميعها مثبتة).
+shell.font-setup.list-failed	تعذّر تحميل قائمة الخطوط. تحقّق من اتصالك بالشبكة. ({error})
+shell.font-setup.progress	جارٍ تنزيل {name} ({index}/{count}، {received} / {total})
+shell.font-setup.failed	تعذّر تثبيت {name} ({count} فشلت). {error}
+shell.font-setup.cancelled	أُلغي.
+shell.font-setup.done	تم التثبيت. الخطوط موجودة الآن في قوائم الخطوط.
+shell.panel-message.title	رسالة
+shell.host.saving	جارٍ الحفظ…
+shell.host.text-save-values-only	تم الحفظ. يحتوي ملف CSV أو TSV على قيم الورقة المعروضة فقط (لا تُحفظ الأوراق الأخرى ولا التنسيق).
+shell.host.exported	تم التصدير
+shell.host.error-title	تعذّر الحفظ
+shell.host.error-save-as	تعذّر الحفظ. يرجى استخدام حفظ باسم.
+shell.host.error-network	تعذّر الاتصال بالخادم. حاول الحفظ مرة أخرى عند عودة الاتصال.
+shell.host.error-network-status	تعذّر الاتصال بالخادم. حاول الحفظ مرة أخرى عند عودة الاتصال.
+shell.host.error-unauthorized	انتهت صلاحية تسجيل الدخول. يرجى تسجيل الدخول مرة أخرى ثم الحفظ.
+shell.host.error-exists	يوجد ملف بالاسم نفسه. يرجى تغيير الاسم.
+shell.host.error-too-large	الملف كبير جدًا للحفظ.
+shell.host.error-other	تعذّر الحفظ.
+shell.host-file.title-open	فتح
+shell.host-file.title-save-as	حفظ باسم
+shell.host-file.title-copy	حفظ نسخة
+shell.host-file.title-export	تصدير
+shell.host-file.more	إظهار المزيد…
+shell.host-file.deferred	إظهار الباقي
+shell.host-file.deferred-loading	جارٍ الجلب...
+shell.host-file.deferred-empty	لا توجد مجلدات مرتبطة أخرى.
+shell.host-file.loading	جارٍ التحميل…
+shell.host-file.empty	لا توجد ملفات
+shell.host-file.col.folders	المجلدات
+shell.host-file.col.name	الاسم
+shell.host-file.col.updated	تاريخ التعديل
+shell.host-file.col.size	الحجم
+shell.host-file.file-name	اسم الملف
+shell.host-file.file-type	نوع الملف
+shell.host-file.type-docx	مستند Word (*.docx)
+shell.host-file.type-xlsx	مصنف Excel (*.xlsx)
+shell.host-file.type-pptx	عرض تقديمي PowerPoint (*.pptx)
+shell.host-file.open	فتح
+shell.host-file.opening	جارٍ الفتح…
+shell.host-file.save	حفظ
+shell.host-file.export	تصدير
+shell.host-file.open-local	فتح من التخزين المحلي
+shell.host-file.save-local	الحفظ على الجهاز (تنزيل)
+shell.host-file.error-empty	أدخل اسم ملف
+shell.host-file.error-char	يحتوي اسم الملف على حرف لا يمكن استخدامه: {char}
+shell.host-file.error-end	لا يمكن أن يبدأ اسم الملف بمسافة أو ينتهي بنقطة
+shell.host-file.error-long	اسم الملف طويل جدًا
+shell.host-file.error-list	تعذّر الحصول على القائمة
+shell.host-file.error-open-title	تعذّر الفتح
+shell.host-file.error-open	تعذّر فتح الملف.
+shell.host-file.error-no-permission	لا يمكن الحفظ في هذا المجلد (لا توجد صلاحية كتابة)
+shell.host-file.overwrite-title	تأكيد الاستبدال
+shell.host-file.overwrite	{name} موجود بالفعل. هل تريد استبداله؟
+shell.file-name-menu.get-path	الحصول على المسار
+shell.host-file.error-rename	تعذّرت إعادة تسمية الملف.
+shell.host-file.error-path-title	تعذّر الحصول على المسار
+shell.host-file.error-path	تعذّر الحصول على المسار.
+shell.infobar.host.readonly.title	للقراءة فقط
+shell.infobar.host.readonly.message	هذا المستند للقراءة فقط.
+shell.infobar.host.save-as	حفظ باسم
+shell.infobar.host.notice.title	تنبيه
+shell.infobar.host.notice.message	تنبيه من المضيف.
+shell.infobar.host.notice.error	خطأ
+shell.infobar.host.notice.warn	تحذير
+shell.infobar.host.notice.info	تنبيه
+shell.web-pdf.making	جارٍ إنشاء ملف PDF…
+shell.web-pdf.exported	تم التصدير إلى PDF
+shell.web-pdf.print-opened	تم فتح ملف PDF في علامة تبويب جديدة. اطبعه من المتصفح
+shell.web-pdf.pictures-skipped	في نسخة المتصفح لا تنطبق إعدادات الطباعة الخاصة باللون والإطار والمطبوعات والملاحظات والمخطط على ملف PDF. أُنشئت الصفحات كما هي
+shell.web-pdf.missing-glyphs	تعذّر الحصول على بيانات الخط، لذلك فُقدت {count} أحرف من ملف PDF
+shell.host.export-not-allowed	التصدير بهذا التنسيق موقوف.
+shell.host.local-save-refused	لم يتم حفظ الملف على هذا الكمبيوتر.
+shell.infobar.signature.title	التوقيع الرقمي
+shell.infobar.signature.message	يحتوي هذا المستند على توقيعات رقمية. تحريره وحفظه سيزيلانها.
+shell.infobar.signature.inspect	فحص التوقيعات…
+shell.signature.confirm.title	التوقيع الرقمي
+shell.signature.confirm.save	يحتوي هذا المستند على توقيعات رقمية. الحفظ سيزيل التوقيعات الرقمية. هل تريد المتابعة؟
+shell.signature.confirm.export	يحتوي هذا المستند على توقيعات رقمية. الملف الذي تصدّره أو تحفظه بتنسيق آخر لن يحتفظ بها. هل تريد المتابعة؟
+shell.signature.report.title	فحص التوقيعات الرقمية
+shell.signature.report.none	هذا الملف لا يحتوي على توقيعات رقمية.
+shell.signature.report.broken	التوقيعات الرقمية مخزّنة بشكل غير صحيح ({reason}).
+shell.signature.report.head	التوقيع {n} ({part}): {result}
+shell.signature.report.signer	  الموقّع (الاسم المكتوب في الشهادة): {name}
+shell.signature.report.value	  قيمة التوقيع: {state}
+shell.signature.report.trust	  الشهادة: {state}
+shell.signature.trust.checking	جارٍ الفحص...
+shell.signature.trust.trusted	موثوقة (تم فحصها بمخزن الثقة في نظام التشغيل؛ لا توجد مشكلة في السلسلة أو الإلغاء أو فترة الصلاحية)
+shell.signature.trust.revocation-unknown	السلسلة موثوقة، لكن تعذّر فحص الإلغاء
+shell.signature.trust.expired	خارج فترة صلاحيتها (منتهية أو لم تبدأ بعد)
+shell.signature.trust.partial-chain	لا يمكن الوصول إلى الجهة المصدِرة (شهادة وسيطة مفقودة)
+shell.signature.trust.untrusted-root	غير موثوقة (الجهة المصدِرة ليست جذرًا يثق به نظام التشغيل)
+shell.signature.trust.revoked	ملغاة
+shell.signature.trust.not-checked	لا يمكن فحص الثقة في هذه البيئة
+shell.signature.trust.failed	فشل الفحص
+shell.signature.report.digests	  ملخصات الأجزاء الموقّعة: {matched} من {total} متطابقة
+shell.signature.report.detail	  - {what}: {state}
+shell.signature.report.more	  - و{count} آخرون
+shell.signature.report.uncovered	  أجزاء لا يذكرها التوقيع: {count} (ما زال Microsoft Office يعدّ مثل هذا الملف صالحًا)
+shell.signature.report.uncovered-item	  - {what}
+shell.signature.report.content-type-changed	  أجزاء لا يطابق نوع محتواها نوع المحتوى الموقّع: {count}
+shell.signature.report.unlisted-relationships	  علاقات أُضيفت بعد التوقيع: {count} (يعدّ Microsoft Office مثل هذا الملف غير صالح)
+shell.signature.report.duplicate-names	  للملف جزءان تختلف أسماؤهما بحالة الأحرف فقط (غير صالح في الحزمة): لم يُفحص أيهما موقّع
+shell.signature.report.uncovered-by-all	أجزاء لا يذكرها أي توقيع في الملف: {count}
+shell.signature.report.notice	ما الذي تم فحصه: قيمة التوقيع، وملخصات الأجزاء التي يغطيها التوقيع، وثقة شهادة الموقّع (السلسلة والإلغاء وفترة الصلاحية، وفق مخزن الثقة في نظام التشغيل). لم تُفحص الأختام الزمنية ولا ما إذا كان التوقيع يغطي المستند كله، لذلك ليس هذا حكمًا بأن التوقيع صالح. لفحص المستند بعد تحريره، احفظه وافتح الملف المحفوظ من جديد.
+shell.signature.result.consistent	قيمة التوقيع والملخصات متطابقة
+shell.signature.result.mismatch	هناك ما لا يتطابق (ربما عُدّل الملف بعد توقيعه)
+shell.signature.result.unsupported	خوارزمية أو تحويل غير مدعوم، لذلك تعذّر فحص بعض الأجزاء
+shell.signature.result.uninspectable	تعذّر فحص بعض الأجزاء
+shell.signature.result.malformed	التوقيع تالف ({reason})
+shell.signature.check.match	متطابق
+shell.signature.check.mismatch	غير متطابق
+shell.signature.check.part-missing	الجزء مفقود
+shell.signature.check.unsupported	غير مدعوم ({what})
+shell.signature.check.uninspectable	لا يمكن فحصه ({reason})
+shell.signature.reason.external	يشير إلى خارج الملف؛ لم يُجلب
+shell.signature.reason.no-key	ليس للتوقيع شهادة أو مفتاح
+shell.signature.reason.bad-key	تعذّرت قراءة الشهادة
+shell.signature.reason.target-missing	الهدف غير موجود
+shell.signature.reason.not-xml	ليس بصيغة XML
+shell.signature.malformed.relationships	تعذّرت قراءة جزء العلاقات
+shell.signature.malformed.origin-missing	توجد أجزاء توقيع، لكن لا توجد علاقة بأصل التوقيع
+shell.signature.malformed.origin-part-missing	جزء أصل التوقيع مفقود
+shell.signature.malformed.signature-part-missing	جزء توقيع مفقود
+shell.signature.malformed.unreadable	تعذّرت قراءة جزء التوقيع
+shell.signature.malformed.xml	التوقيع ليس XML سليمًا
+shell.signature.malformed.not-signature	العنصر الجذر ليس عنصر Signature
+shell.signature.malformed.no-signed-info	عنصر SignedInfo مفقود
+shell.signature.malformed.no-signature-value	عنصر SignatureValue مفقود
+shell.signature.malformed.no-reference	لا يوجد عنصر Reference
+shell.signature.malformed.bad-reference	عنصر Reference لا يحتوي على DigestMethod أو DigestValue
+shell.signature.malformed.bad-base64	قيمة التوقيع أو أحد الملخصات ليس بترميز base64
+shell.infobar.signature.message-viewer	يحتوي هذا الملف على توقيعات رقمية. يُعرض كما هو ولا يتغيّر هنا.
+shell.signature.report.pdf-signer	  الموقّع (الاسم في حقل التوقيع): {name}
+shell.signature.report.pdf-reason	  السبب: {reason}
+shell.signature.report.pdf-format	  تنسيق التوقيع: {name}
+shell.signature.report.pdf-notice	جرت مقارنة البنية فقط: هل يتطابق نطاق البايتات الذي يغطيه التوقيع مع الملف، وهل أُضيف إلى الملف شيء بعد توقيعه. لم تُفحص قيمة التوقيع (توقيع الشهادة)، ولا ثقة الشهادة وإلغاؤها، ولا الأختام الزمنية، لذلك ليس هذا حكمًا بأن التوقيع صالح.
+shell.signature.report.xps-count	يحتوي هذا الملف على {count} توقيعات رقمية. لم تُقارَن قيمها وملخصاتها.
+shell.signature.result.pdf-whole	نطاق التوقيع يغطي الملف كله
+shell.signature.result.pdf-later	أُضيف إلى الملف شيء بعد توقيعه (المراجعة {revision}، تغيّر {count} كائنات)
+shell.signature.result.pdf-invalid	نطاق التوقيع تالف أو لا يتطابق مع الملف
+shell.signature.report.ofd-algorithms	  الخوارزميات: التوقيع {sig}، الملخص {check}
+toolbar.scene.doc.none	بدون
+toolbar.scene.doc.table	جدول
+toolbar.scene.doc.image	صورة
+toolbar.scene.sheet.cell	خلايا
+toolbar.scene.slide.none	بدون
+toolbar.scene.slide.shape	شكل
+toolbar.scene.slide.image	صورة
+toolbar.scene.slide.video	فيديو
+toolbar.scene.slide.line	خط
+toolbar.scene.slide.table	جدول
+settings.document	المستند
+settings.presentation	العرض التقديمي
+settings.toolbar	شريط الأدوات
+settings.toolbar.note	اختر أزرار شريط الأدوات لهذا النوع من الملفات وأعد ترتيبها، لكل سياق.
+settings.toolbar.customize	تخصيص شريط الأدوات
+settings.toolbar.default	الافتراضي
+settings.toolbar.customized	مخصص
+toolbar.customize.context	السياق
+toolbar.customize.font-size	حجم الخط
+toolbar.customize.commands	الأوامر
+toolbar.customize.search	البحث عن الأوامر
+toolbar.customize.count	تم العثور على {n}
+toolbar.customize.order	ترتيب شريط الأدوات
+toolbar.customize.add-separator	إضافة فاصل
+toolbar.customize.separator	فاصل
+toolbar.customize.reset	إعادة تعيين
+toolbar.customize.reset-scene	إعادة تعيين هذا السياق
+toolbar.customize.reset-all	إعادة تعيين كل السياقات
+toolbar.customize.undo	تراجع
+toolbar.customize.redo	إعادة
+toolbar.customize.add	إضافة
+toolbar.customize.remove	إزالة
+toolbar.customize.added	تمت الإضافة
+toolbar.customize.hide-added	إخفاء الأوامر المضافة
+toolbar.customize.preview	معاينة
+toolbar.customize.changed	تم التعديل
+toolbar.customize.empty	أضف أوامر من القائمة على اليسار.
+toolbar.customize.no-hit	لا يوجد أمر يطابق "{q}".
+toolbar.customize.menu-button	يوضع كزر قائمة (▼) يفتح القائمة الفرعية
+toolbar.customize.toolbar-buttons	أزرار شريط الأدوات
+toolbar.customize.unknown-default	يُعرف الترتيب الافتراضي لهذا السياق بعد فتح مستند في تلك الحالة.
+toolbar.customize.popular	الأوامر الشائعة
+toolbar.customize.set.align-h	المحاذاة الأفقية (يسار، وسط، يمين و▼)
+toolbar.customize.set.align-v	المحاذاة العمودية (أعلى، وسط، أسفل و▼)
+toolbar.customize.all-scenes	إضافة إلى كل السياقات
+settings.qat.customize	تخصيص الأدوات
+review.accessibility-check	فحص إمكانية الوصول…
+review.compatibility-check	فحص التوافق…
+review.pii-check	فحص المعلومات الشخصية المتبقية…
+pii.clean	لم يُعثر على معلومات شخصية متبقية (شرائح أو أوراق مخفية، أو ملاحظات، أو تعليقات، أو أرقام تشبه الرقم الشخصي أو معرّف المريض).
+pii.found	{count} مواضع تحتاج إلى مراجعة.
+pii.more	و{count} أخرى
+insert.medical-image	صورة طبية (DICOM)…
+dicom.insert.title	إخفاء الهوية وإدراج صورة طبية (DICOM)
+dicom.insert.not-dicom	الملف المختار ليس ملف DICOM.
+dicom.insert.no-image	تعذّر استخراج صورة من ملف DICOM هذا.\n{reason}
+dicom.insert.read-failed	تعذّرت قراءة الملف: {error}
+dicom.insert.burned-in	الصورة موسومة (BurnedInAnnotation) بأن اسم المريض أو معرّفه أو تواريخه مطبوعة في بكسلاتها. اسحب فوق هذه الأجزاء من الصورة على اليسار لطمسها قبل الإدراج.
+dicom.insert.hint	اسحب فوق الصورة لإضافة منطقة للطمس. اسحب منطقة لنقلها.
+dicom.insert.ranges	المناطق المراد طمسها
+dicom.insert.none	لا توجد مناطق بعد.
+dicom.insert.range-label	المنطقة {no}   يسار {x}   أعلى {y}   {width} × {height}
+dicom.rect.delete	حذف
+dicom.insert.strip-dates	إزالة التواريخ (تاريخ الدراسة والسلسلة والالتقاط والمحتوى)
+dicom.insert.extra-tags	وسوم إضافية للإزالة
+dicom.tags.open	اختيار الوسوم...
+dicom.tags.chosen	الوسوم المختارة: {count} (اسم المريض ومعرّفه وتاريخ ميلاده والمؤسسة وما شابه تُزال دائمًا)
+dicom.tags.title	وسوم إضافية للإزالة
+dicom.tags.hint	تُزال الوسوم المحددة. الصفوف الرمادية المحددة تُزال دائمًا. العلامة (*) تشير إلى وسم قد يُعرّف شخصًا.
+dicom.tags.search	بحث (الوسم، الاسم، VR، القيمة، النوع)
+dicom.tags.all	تحديد الكل / مسح الكل
+dicom.tags.col.tag	الوسم
+dicom.tags.col.name	الاسم
+dicom.tags.col.vr	VR
+dicom.tags.col.value	القيمة
+dicom.tags.col.kind	النوع
+dicom.tags.category.patient	المريض
+dicom.tags.category.institution	المؤسسة
+dicom.tags.category.date	التاريخ
+dicom.tags.category.device	الجهاز
+dicom.tags.category.other	أخرى
+dicom.insert.size	حجم الصورة: {width} × {height} بكسل
+dicom.insert.note	للمحاضرات في المؤتمرات وتقارير الحالات والمواد البحثية. ليست للتشخيص. المناطق المطموسة أُزيلت من البكسلات؛ ولا تُحفظ البكسلات الأصلية في المستند.
+dicom.insert.apply	إدراج
+dicom.insert.inserted	تم إدراج الصورة الطبية مجهولة الهوية ({count} منطقة مطموسة).
+edit.go-to	انتقال إلى…
+page.paper-a3	A3 (297 × 420 مم)
+page.paper-a4	A4 (210 × 297 مم)
+page.paper-b5	B5 (182 × 257 مم)
+arrange.send-to-back	إرسال إلى الخلف
+arrange.send-backward	تأخير للخلف
+arrange.bring-forward	تقديم للأمام
+arrange.bring-to-front	إحضار إلى الأمام
+insert.signature-line	خط توقيع…
+table.banded-columns	أعمدة متناوبة
+table.first-column	العمود الأول
+table.header-row	صف الترويسة
+table.last-column	العمود الأخير
+table.total-row	صف الإجمالي
+table.banded-rows	صفوف متناوبة
+view.side-by-side	عرض جنبًا إلى جنب
+arrange.align-bottom	محاذاة للأسفل
+arrange.align-center	توسيط
+arrange.align-left	محاذاة لليسار
+arrange.align-middle	محاذاة للوسط
+arrange.align-right	محاذاة لليمين
+arrange.align-top	محاذاة للأعلى
+shell.pdf.signatures	التوقيعات: {count}
+shell.pdf.signatures-mismatch	التوقيعات: {count} (مُعدّلة أو غير متطابقة)
+shell.pdf.signatures-verified	التوقيعات: {count} (تم التحقق منها بـ SM3 وSM2)
+shell.pdf.signatures-digests	التوقيعات: {count} (ملخصات SM3 متطابقة)
+window.open-pdf-in-preview	فتح في Preview
+window.open-pdf-in-edge	فتح في Microsoft Edge
+shell.pdf.page-number	رقم الصفحة
+shell.pdf.page-of	/ {total}
+shell.pdf.go	انتقال
+file.new-document	مستند جديد
+file.new-workbook	جدول بيانات جديد
+file.new-presentation	عرض تقديمي جديد
+file.new-drawing	رسم جديد
+file.close-window	إغلاق النافذة
+window.minimize	تصغير
+app.services	الخدمات
+app.hide	إخفاء ibisOffice
+file.copy-download	حفظ نسخة (تنزيل)
+shell.action.close	إغلاق
+pii.remove	إزالة…
+pii.remove.what	للإزالة: {slides} شرائح مخفية، و{sheets} أوراق مخفية، و{notes} ملاحظات، و{comments} تعليقات.
+pii.remove.confirm	ستُزال من المستند. يمكنك التراجع عن ذلك. هل تريد المتابعة؟
+vsdx.read-only	رسومات Visio للقراءة فقط.
+vsdx.preview	معاينة Visio · للقراءة فقط
+vsdx.page-error	تعذّر عرض صفحة Visio هذه.
+vsdx.draft-unsupported	يدعم تصدير Visio صفحة واحدة تحتوي على مستطيلات ومستطيلات بزوايا مستديرة وبيضاويات ومعيّنات ومتوازيات أضلاع ووصلات مستقيمة متصلة بطرفيها.
+vsdx.export-extension	استخدم امتداد الملف .vsdx.
+edit.set-shape-label	تحرير تسميات المخطط التخطيطي…
+vsdx.no-editable-labels	لا تحتوي هذه الصفحة على تسميات نص عادي قابلة للتحرير.
+vsdx.edit-formatted-run	التحرير ضمن مقطع تنسيق واحد
+vsdx.label-number	الصفحة {page} · التسمية {n} / {total}
+vsdx.save-label-copy	حفظ نسخة VSDX
+vsdx.keep-original	اختر مسارًا مختلفًا للحفاظ على المخطط الأصلي.
+vsdx.label-copy-saved	تم حفظ نسخة VSDX المحدّثة.
+arrange.move-diagram-shapes	نقل الأشكال أو إعادة وصلها…
+vsdx.geometry-command-help	الصفحة {page} · استخدم معرّفات الأشكال (إحداثيات الأصل، بالبوصات، والموجب للأعلى)
+vsdx.geometry-command-error	أدخل move SHAPE DX DY أو connect CONNECTOR begin/end TARGET.
+vsdx.close-geometry-first	أغلق محرر الهندسة قبل تحرير التسميات.
+vsdx.close-label-first	أغلق محرر التسميات قبل تحرير الهندسة.
+vsdx.geometry-mode	وضع تحرير الرسم
+vsdx.geometry-apply	تطبيق
+vsdx.geometry-applied	تم تحديث المعاينة. احفظ نسخة للاحتفاظ بالتغييرات.
+vsdx.geometry-discard	تجاهل التغييرات
+vsdx.geometry-drop-target	اسحب نقطة النهاية فوق شكل الهدف.
+vsdx.geometry-drag-help	اسحب شكلًا أو نقطة نهاية زرقاء
+vsdx.hover-move	اسحب لنقل هذا الشكل
+vsdx.hover-endpoint	اسحب لإعادة وصل نقطة النهاية هذه
+vsdx.hover-formula	تحدد صيغة موضع هذا الشكل
+vsdx.hover-connections	نقل هذا الشكل سيكسر وصلة غير مدعومة
+vsdx.hover-unsupported	لا يمكن سحب هذا الشكل
+vsdx.stencil.title	قوالب الأشكال
+vsdx.stencil.subtitle	انقر للوضع والوصل
+vsdx.stencil.section.shapes	مخطط تدفق أساسي
+vsdx.stencil.section.connectors	الموصلات والتحديد
+vsdx.stencil.section.colors	التعبئة السريعة
+vsdx.stencil.section.templates	قوالب البداية
+vsdx.stencil.section.page	حجم الصفحة
+vsdx.page.paper.a3	A3
+vsdx.page.paper.a4	A4
+vsdx.page.paper.a5	A5
+vsdx.page.paper.b4	B4
+vsdx.page.paper.b5	B5
+vsdx.page.paper.letter	Letter
+vsdx.page.paper.legal	Legal
+vsdx.page.landscape	أفقي
+vsdx.page.portrait	عمودي
+vsdx.page.paper.custom	مخصص
+vsdx.page-setup.title	إعداد الصفحة
+vsdx.page-setup.paper	الورق
+vsdx.page-setup.orientation	الاتجاه
+vsdx.page-setup.width	العرض
+vsdx.page-setup.height	الارتفاع
+vsdx.page-setup.unit	مم
+vsdx.page-setup.open	إعداد الصفحة…
+vsdx.stencil.process	عملية
+vsdx.stencil.decision	قرار
+vsdx.stencil.terminator	بداية / نهاية
+vsdx.stencil.rounded	عملية بزوايا مستديرة
+vsdx.stencil.data	بيانات / إدخال-إخراج
+vsdx.stencil.box	صندوق
+vsdx.stencil.default.process	عملية
+vsdx.stencil.default.decision	قرار
+vsdx.stencil.default.start	بداية
+vsdx.stencil.default.end	نهاية
+vsdx.stencil.default.rounded	عملية فرعية
+vsdx.stencil.default.data	بيانات
+vsdx.stencil.default.box	عنصر
+vsdx.stencil.auto-connect	الوصل التلقائي
+vsdx.stencil.tool.select	أداة التحديد
+vsdx.stencil.tool.arrow	موصل بسهم
+vsdx.stencil.tool.double-arrow	موصل بسهمين
+vsdx.stencil.tool.line	موصل بخط
+vsdx.template.basic-flow	تدفق أساسي (4 خطوات)
+vsdx.template.decision-flow	تدفق بقرار
+vsdx.template.step1	الخطوة 1
+vsdx.template.step2	الخطوة 2
+vsdx.template.approve	موافقة
+vsdx.template.revise	مراجعة
+vsdx.guide.title	إنشاء رسم
+vsdx.guide.step1	انقر على قالب من اليسار لوضع شكل
+vsdx.guide.step2	انقر نقرًا مزدوجًا على أي شكل لتحرير تسميته
+vsdx.guide.step3	صِل الأشكال بالموصلات واحفظ بصيغة .vsdx
+vsdx.drawing-1	الرسم 1
+_shell.drawing-1-vsdx	الرسم1.vsdx
+vsdx.page	الصفحة
+file.save-format.vsdx	رسم (.vsdx)
+xdw.read-only	مستندات DocuWorks للقراءة فقط.
+xdw.preview	معاينة DocuWorks · للقراءة فقط
+xdw.page-error	تعذّر عرض صفحة DocuWorks هذه.
+xdw.error.invalid	لا يمكن قراءة هذا الملف كمستند DocuWorks.
+xdw.error.protected	مستند DocuWorks هذا محمي ولا يمكن فتحه.
+xdw.error.binder	ملف الربط (.xbd) الخاص بـ DocuWorks لا يحتوي على صفحة للعرض.
+xdw.error.unsupported-drawing	تحتوي الصفحة على رسم غير مدعوم.
+xdw.error.limit	يتجاوز مستند DocuWorks هذا حدود القراءة.
+settings.document.marks	علامات التنسيق
+settings.document.marks-note	اختر علامات التنسيق التي تظهر دائمًا في نافذة المستند. يعرض الزر ¶ جميعها، بما فيها التي لم تُختر هنا.
+settings.spreadsheet.sheet-list	قائمة الأوراق
+settings.spreadsheet.sheet-list-search-min	إظهار مربع البحث من هذا العدد من الأوراق
+settings.spreadsheet.sheet-list-search-min-unit	أوراق
+settings.spreadsheet.sheet-list-note	عندما تحتوي قائمة الأوراق على مربع بحث: عند هذا العدد من الأوراق فأكثر (القيمة 1 تُظهره دائمًا). لا يميّز البحث بين الأحرف والأرقام عريضة العرض وعادية العرض، ولا بين الأحرف الكبيرة والصغيرة.
+settings.spreadsheet.grid	الشبكة
+settings.spreadsheet.limited-grid	شبكة محدودة
+settings.shapes.snap-to-grid	محاذاة الأشكال إلى الشبكة (تنقل مفاتيح الأسهم الشكل المحدد إلى خط الشبكة التالي)
+settings.spreadsheet.limited-grid-note	تعرض شبكة بحجم خاص بها (5 أعمدة و10 صفوف لورقة جديدة) بدلًا من الورقة كلها. الإشارة + بعد العمود الأخير وتحت الصف الأخير تكبّرها؛ ولصق بيانات أكبر منها يكبّرها أيضًا. يُحفظ الحجم في الملف. الإيقاف يعرض الشبكة كاملة كما كان.
+settings.spreadsheet.grid-default-columns	أعمدة الورقة الجديدة
+settings.spreadsheet.grid-default-columns-unit	أعمدة
+settings.spreadsheet.grid-default-rows	صفوف الورقة الجديدة
+settings.spreadsheet.grid-default-rows-unit	صفوف
+shell.back-to-start.label	العودة إلى البداية
+shell.keyboard-toolbar.hide	إخفاء لوحة المفاتيح
+shell.keyboard-toolbar.undo	تراجع
+shell.keyboard-toolbar.caret-left	نقل المؤشر لليسار
+shell.keyboard-toolbar.caret-right	نقل المؤشر لليمين
+shell.keyboard-toolbar.bold	غامق
+shell.keyboard-toolbar.bullets	التعداد النقطي
+shell.keyboard-toolbar.previous-cell	الخلية السابقة
+shell.keyboard-toolbar.next-cell	الخلية التالية
+shell.keyboard-toolbar.lower-level	تخفيض المستوى
+shell.keyboard-toolbar.raise-level	رفع المستوى
+shell.keyboard-toolbar.commit-down	إدخال والانتقال للأسفل
+shell.keyboard-toolbar.commit-right	إدخال والانتقال لليمين
+shell.keyboard-toolbar.open-paren	قوس فتح
+shell.keyboard-toolbar.close-paren	قوس إغلاق
+shell.keyboard-toolbar.range-colon	نقطتان للنطاق
+shell.keyboard-toolbar.insert-function	إدراج دالة
+shell.keyboard-toolbar.toggle-reference	تبديل المرجع المطلق والنسبي
+shell.keyboard-toolbar.previous-field	الحقل السابق
+shell.keyboard-toolbar.next-field	الحقل التالي
+shell.keyboard-toolbar.find-previous	بحث عن السابق
+shell.keyboard-toolbar.find-next	بحث عن التالي
+view.jtd-read-only-notice	Ichitaro: معاينة للقراءة فقط مع نص عمودي وتعليقات نطق وجداول محدودة. حدود الجداول تقريبية؛ ويُحذف التنسيق والصور.
+view.jtd-gallery-heading	بعض الصور المضمّنة غير الموضوعة (لا تُعاد الصفحات الأصلية والموضع والحجم والترتيب؛ والعرض تقريبي).
+view.jtd-gallery-item	عنصر مضمّن {index}
+view.jtd-gallery-count	عرض {displayed} من أصل {candidates} مرشحًا للصور تم فحصها. قد لا يُدرج محتوى مضمّن آخر.
+view.jtd-gallery-notice	تُعرض بعض الصور المضمّنة كقائمة غير موضوعة، وليست كالمستند الأصلي.
+view.jtd-gallery-unavailable	لم يُعثر على نص أساسي أو صور مضمّنة يمكن عرضها.
+file.jtd-gallery-export-disabled	عرض المرجع هذا ليس المستند الأصلي ولا يمكن تحويله إلى مستند (DOCX).
+view.show-jtd-thumbnail	عرض الصورة المصغّرة المحفوظة في Ichitaro
+view.hide-jtd-thumbnail	العودة إلى المعاينة السابقة
+view.jtd-thumbnail-loading	جارٍ تحميل الصورة المصغّرة المحفوظة…
+view.jtd-thumbnail-unavailable	لم يُعثر على صورة مصغّرة محفوظة يمكن عرضها. لم يتغير العرض الحالي.
+view.jtd-thumbnail-heading	الصورة المصغّرة المحفوظة (قد تكون قديمة، وليست إعادة بناء للمستند الحالي).
+view.jtd-thumbnail-notice	قد تكون هذه الصورة المصغّرة المحفوظة قديمة، أو تُظهر جزءًا فقط من المستند.
+view.show-jtd-images	عرض الصور المضمّنة في Ichitaro
+view.show-jtd-body	العودة إلى معاينة نص Ichitaro
+view.jtd-gallery-loading	جارٍ تحميل الصور المضمّنة…
+view.jtd-no-embedded-images	لم يُعثر على صور مضمّنة يمكن عرضها. لم تتغير معاينة النص الأساسي.
+view.jtd-omitted-sheets	 لا يُعرض أو يُحوَّل {count} من الأوراق الإضافية.
+view.jtd-omitted-objects	 لا يُعرض أو يُحوَّل {count} من مساحات تخزين الكائنات المضمّنة.
+view.jtd-omitted-frames	 لم تُستعد مواضع {count} من الإطارات (يتبع نصها النص الأساسي).
+file.jtd-read-only	مستندات Ichitaro للقراءة فقط
+file.edit-as-docx	التحويل إلى مستند (DOCX) والتحرير
+file.edit-as-docx-done	تم التحويل إلى مستند (DOCX). يُحذف التنسيق غير المدعوم والصور وبعض أسطر الجداول. احفظ بشكل منفصل عن ملف Ichitaro الأصلي.
+file.jtd-source-protected	الحفظ كملف Ichitaro غير مدعوم. احفظ بشكل منفصل عن الملف الأصلي.
+file.export.docx	مستند (DOCX) (معاينة؛ تُحذف بعض الأسطر)
+file.docx-done	تم التحويل إلى مستند (DOCX). تُحذف بعض أسطر الجداول والتنسيق غير المدعوم والصور.
+file.export.html	HTML (معاينة؛ تُحذف بعض الأسطر)
+file.html-done	تم التحويل إلى HTML. تُحذف بعض أسطر الجداول والتنسيق غير المدعوم والصور.
+settings.ai	الذكاء الاصطناعي
+settings.associations	ارتباطات الملفات
+settings.assoc.note	تُدرج الملفات ذات الامتدادات المحددة تحت "فتح باستخدام ibisOffice"، ويعرض مستكشف الملفات لها الصور المصغّرة (الأيقونات الكبيرة) والمعاينات التي يرسمها ibisOffice. إلغاء تحديد أحدها يزيل ذلك كله ويعيد ما كان لبرنامج آخر (Office).
+settings.assoc.default-apps	تعيين التطبيقات الافتراضية...
+settings.assoc.default-apps-note	البرنامج الذي يُفتح به الملف افتراضيًا يُختار في إعدادات Windows (لا يستطيع ibisOffice تغييره بنفسه).
+settings.assoc.explorer	مستكشف الملفات
+settings.assoc.thumbnail	إظهار الصور المصغّرة
+settings.assoc.preview	إظهار في لوحة المعاينة
+settings.assoc.formats	صيغ الملفات والامتدادات
+settings.assoc.other	لدى برنامج آخر هذا الارتباط
+settings.assoc.windows-only	هذه الصفحة خاصة بنظام Windows.
+settings.assoc.docx	مستند (صيغة Word)
+settings.assoc.odt	مستند (OpenDocument)
+settings.assoc.rtf	نص منسّق
+settings.assoc.markdown	Markdown
+settings.assoc.text	نص
+settings.assoc.xlsx	جدول بيانات (صيغة Excel)
+settings.assoc.ods	جدول بيانات (OpenDocument)
+settings.assoc.csv	CSV وTSV
+settings.assoc.pptx	عرض تقديمي (صيغة PowerPoint)
+settings.assoc.odp	عرض تقديمي (OpenDocument)
+settings.assoc.pdf	PDF
+settings.assoc.xps	XPS
+settings.assoc.ofd	OFD
+settings.assoc.xdw	DocuWorks
+settings.assoc.table-note	لكل صيغة، اختر ما إذا كان ibisOffice سيُدرج تحت "فتح باستخدام" في مستكشف الملفات، وما إذا كانت الصور المصغّرة ولوحة المعاينة ستعرضان ما يرسمه ibisOffice. يسري التغيير فورًا. يُختار التطبيق الذي يفتح الملف بالنقر المزدوج (التطبيق الافتراضي) من إعدادات Windows.
+settings.assoc.col-format	الصيغة
+settings.assoc.col-open	فتح باستخدام
+settings.assoc.col-thumbnail	الصورة المصغّرة
+settings.assoc.col-preview	المعاينة
+settings.assoc.all	الكل
+settings.assoc.footnote	* الصور المصغّرة والمعاينات لبرنامج آخر (مثل Microsoft Office) مسجّلة، لذلك هي موقوفة افتراضيًا. تفعيلها يستبدلها بصور ibisOffice؛ وإيقافها يعيد صور البرنامج الآخر.
+settings.assoc.aria-open	إدراج ibisOffice تحت "فتح باستخدام" لصيغة {format}
+settings.assoc.aria-thumbnail	الصورة المصغّرة لصيغة {format}
+settings.assoc.aria-preview	معاينة صيغة {format}
+settings.assoc.aria-all-open	إدراج ibisOffice تحت "فتح باستخدام" لكل الصيغ
+settings.assoc.aria-all-thumbnail	الصور المصغّرة لكل الصيغ
+settings.assoc.aria-all-preview	معاينات كل الصيغ
+settings.assoc.mac-note	يمكنك جعل ibisOffice التطبيق الافتراضي لفتح الصيغ المدرجة هنا في Finder. يطلب macOS التأكيد. لإعادة الوضع السابق، اختر ملفًا في Finder، واختر الحصول على المعلومات، ثم اختر التطبيق مرة أخرى ضمن "فتح باستخدام".
+settings.assoc.mac-old-os	على هذا الحاسوب Mac (macOS 11) لا يستطيع التطبيق تغيير التطبيق الافتراضي. غيّره من Finder: الحصول على المعلومات، ثم "فتح باستخدام".
+settings.assoc.mac-current	الافتراضي:
+settings.assoc.mac-none	الافتراضي: لا شيء
+settings.assoc.mac-set-default	اجعل ibisOffice الافتراضي
+settings.assoc.mac-restore	استعادة
+settings.assoc.android-note	على Android يقرر النظام أي تطبيق يفتح كل صيغة. تُلغى هنا الصيغ التي أصبح ibisOffice افتراضيًا لها ("فتح افتراضيًا").
+settings.assoc.android-open	فتح إعدادات "فتح افتراضيًا"
+shell.ai.settings.connections	اتصالات الذكاء الاصطناعي
+shell.ai.settings.add	إضافة
+shell.ai.settings.empty	لا توجد اتصالات بالذكاء الاصطناعي. أضف اتصالًا لاستخدام مساعد الذكاء الاصطناعي.
+shell.ai.table.name	الاسم
+shell.ai.table.service	الخدمة
+shell.ai.table.status	الحالة
+shell.ai.table.delete	حذف
+shell.ai.status.connected	متصل
+shell.ai.status.untested	لم يُختبر
+shell.ai.status.failed	خطأ في الاتصال
+shell.ai.status.no-variable	لا يوجد متغير
+shell.ai.service.openai	OpenAI
+shell.ai.service.claude	Claude
+shell.ai.service.gemini	Gemini
+shell.ai.service.compat	متوافق مع OpenAI
+shell.ai.service.env	القراءة من متغير بيئة
+shell.ai.apply.heading	عندما يغيّر الذكاء الاصطناعي النص
+shell.ai.send.heading	إرسال
+shell.ai.apply.ask	اعرض التغييرات واضغط تطبيق
+shell.ai.apply.auto	التطبيق دون سؤال
+shell.ai.log.heading	سجل الإرسال
+shell.ai.log.record	تسجيل سجل الإرسال
+shell.ai.log.open	فتح السجل
+shell.ai.log.folder-mac	إظهار في Finder
+shell.ai.log.folder-windows	إظهار في مستكشف الملفات
+shell.ai.log.folder-other	فتح المجلد
+shell.ai.log.delete	حذف السجل
+shell.ai.log.note	يُحفظ فقط متى أُرسل النص، وإلى أين، وعدد الأحرف، وأي نطاق. محتوى المستند والمفتاح لا يُحفظان.
+shell.ai.log.delete.title	حذف سجل الإرسال
+shell.ai.log.delete.question	هل تريد حذف سجل الإرسال؟
+shell.ai.log.delete.files	ملفات السجل: {count}، {size}
+shell.ai.log.delete.warning	لا يمكن التراجع عن هذا.
+shell.ai.delete.title	حذف اتصال الذكاء الاصطناعي
+shell.ai.delete.message	هل تريد حذف "{name}"؟ سيُحذف المفتاح المحفوظ له أيضًا.
+shell.ai.dialog.title	تحرير اتصال الذكاء الاصطناعي
+shell.ai.dialog.service	الخدمة
+shell.ai.dialog.env	المتغير
+shell.ai.dialog.name	الاسم
+shell.ai.dialog.url	عنوان URL
+shell.ai.dialog.key	مفتاح API
+shell.ai.dialog.model	النموذج
+shell.ai.dialog.model-candidates	خيارات النموذج
+shell.ai.dialog.model-choose	اختر من القائمة
+shell.ai.dialog.test	اختبار الاتصال
+shell.ai.dialog.save	حفظ
+shell.ai.dialog.key-session	تعذّر حفظ المفتاح على هذا الكمبيوتر، لذا يُحفظ في الذاكرة حتى إغلاق التطبيق فقط.
+shell.ai.dialog.key-lost	لا يمكن فتح المفتاح المحفوظ (ملف الختم مفقود أو تم تغييره). أدخل المفتاح مرة أخرى.
+shell.ai.dialog.key-unset	المفتاح غير مضبوط. أدخل المفتاح.
+shell.ai.dialog.key-optional	يجوز أن يكون المفتاح فارغًا.
+shell.ai.dialog.key-env-set	{name} مُعيَّن (لا تُعرض قيمته)
+shell.ai.dialog.key-env-unset	{name} غير مُعيَّن
+shell.ai.url-note	على هذا الحاسوب لا يمكن استخدام إلا https:// أو http://localhost.
+shell.ai.url-note.private	هذا عنوان على شبكة خاصة. تحقّق من الجهة التي يُرسَل إليها.
+shell.ai.url-error.empty	أدخل عنوان URL.
+shell.ai.url-error.scheme	يجب أن يبدأ عنوان URL بـ https://.
+shell.ai.url-error.no-host	ليس لعنوان URL وجهة.
+shell.ai.url-error.credentials	لا يمكن استخدام عنوان URL يحتوي على اسم مستخدم أو كلمة مرور.
+shell.ai.url-error.plain-http	لا يمكن استخدام http:// إلا لوجهة على هذا الحاسوب (localhost).
+shell.ai.url-error.malformed	عنوان URL غير صالح التكوين.
+shell.ai.test.title	اختبار الاتصال
+shell.ai.test.running	جارٍ فحص الاتصال...
+shell.ai.test.ok	متصل ({model}، {millis} مللي ثانية)
+shell.ai.test.ok-no-model	متصل ({millis} مللي ثانية)
+shell.ai.test.ok-models	تم الاتصال ({count} نموذجًا، {millis} مللي ثانية)
+shell.ai.test.ok-unlisted	تم الاتصال ({model}، {millis} مللي ثانية). النموذج غير موجود في قائمة الخدمة.
+shell.ai.save.question	يوجد خطأ في الاتصال. هل تريد الحفظ على أي حال؟
+shell.ai.error.detail	التفاصيل: {detail}
+shell.ai.error.key	تعذّر الاتصال. يبدو أن مفتاح API غير صحيح.
+shell.ai.error.key-lost	لا يمكن فتح المفتاح المحفوظ. أدخل المفتاح مرة أخرى في إعدادات الاتصال.
+shell.ai.error.key-unset	المفتاح غير مضبوط. أدخل المفتاح في إعدادات الاتصال.
+shell.ai.error.unreachable	تعذّر الاتصال. لا يمكن الوصول إلى الوجهة.
+shell.ai.error.timeout	تعذّر الاتصال. لم تأتِ أي استجابة.
+shell.ai.error.tls	تعذّر الاتصال. لا يمكن إنشاء اتصال آمن.
+shell.ai.error.network	تعذّر الاتصال.
+shell.ai.error.not-found	تعذّر الاتصال. لم يُعثر على الوجهة أو اسم النموذج.
+shell.ai.error.model-not-found	تعذّر الاتصال. لم يُعثر على النموذج. اختر نموذجًا من قائمة نماذج الخدمة.
+shell.ai.error.model-not-found-detail	{model}: لدى الخدمة {models}
+shell.ai.error.model-unusable	لا يمكن استخدام هذا النموذج. اختر نموذجًا آخر.
+shell.ai.error.rate-limit	تعذّر الاتصال. الطلبات كثيرة جدًا. حاول مرة أخرى لاحقًا.
+shell.ai.error.busy	تعذّر الاتصال. الخدمة مشغولة. انتظر قليلًا أو اختر نموذجًا آخر.
+shell.ai.error.server	تعذّر الاتصال. تواجه الخدمة خطأً.
+shell.ai.error.redirect	تعذّر الاتصال. التحويل إلى مكان آخر غير مقبول.
+shell.ai.error.other	تعذّر الاتصال.
+shell.ai.error.address	تعذّر الاتصال. لا يمكن استخدام العنوان.
+shell.ai.error.no-variable	تعذّر الاتصال. متغير البيئة غير مُعيَّن.
+shell.ai.error.code	 ({code})
+xlsx.refresh-sbom-review	تحديث مراجعة الثغرات…
+xlsx.refresh-sbom-review-failed	تعذّر تحديث مراجعة الثغرات: {error}
+xlsx.show-sbom-actions	عرض النتائج التي تتطلب إجراءً…
+xlsx.show-sbom-actions-failed	تعذّر فتح قائمة إجراءات الثغرات: {error}
+sidebar.ai-assistant	مساعد الذكاء الاصطناعي
+shell.ai.title-button	مساعد الذكاء الاصطناعي
+shell.ai.panel.empty-title	لاستخدام مساعد الذكاء الاصطناعي
+shell.ai.panel.empty-note	أضف اتصالًا بالذكاء الاصطناعي.
+shell.ai.panel.connect	إعدادات الاتصال
+shell.ai.panel.connection-settings	إعدادات الاتصال
+shell.ai.panel.empty-chat	اكتب رسالة.
+shell.ai.panel.placeholder	اكتب ما تريد أن يفعله الذكاء الاصطناعي
+shell.ai.panel.send-key	{keys} للإرسال
+shell.ai.panel.newline-key	{keys} لسطر جديد
+shell.ai.panel.model-loading	جارٍ قراءة النماذج…
+shell.ai.panel.model-other	اكتب اسم نموذج آخر…
+shell.ai.panel.model-placeholder	اسم النموذج ثم Enter
+shell.ai.panel.model-list-failed	تعذّرت قراءة قائمة نماذج الخدمة: هذه النماذج المعتادة، أو اكتب اسمًا آخر.
+shell.ai.panel.send	إرسال
+shell.ai.dialog.key-show	إظهار المفتاح
+shell.ai.dialog.key-hide	إخفاء المفتاح
+shell.ai.panel.waiting	...
+shell.ai.panel.retry	حاول مرة أخرى
+shell.ai.panel.stop	إيقاف
+shell.ai.error.too-long	تعذّر الإرسال. المحتوى المرسل كبير جدًا. قلّص النطاق.
+shell.ai.error.too-long-detail	{characters} حرفًا (الحد الأقصى {limit})
+shell.ai.error.service	أعادت خدمة الذكاء الاصطناعي خطأ.
+shell.ai.note.applied	تم التطبيق: {tool}
+shell.ai.note.read	تمت القراءة: {what}
+shell.ai.note.working	جارٍ قراءة المستند...
+shell.ai.proposal.title	التغييرات المقترحة ({count})
+shell.ai.proposal.apply	تطبيق
+shell.ai.proposal.reject	تجاهل
+shell.ai.proposal.undo-note	بعد التطبيق، يمكن التراجع عنها بأمر تراجع.
+shell.ai.error.tool-limit	توقف: وصل الذكاء الاصطناعي إلى حد جولات الأدوات.
+shell.ai.error.tool-limit-detail	حتى {rounds} جولات
+shell.ai.proposal.now	الآن: {value}
+shell.ai.web-unavailable	مساعد الذكاء الاصطناعي غير متاح في نسخة المتصفح.
+shell.ai.service.bedrock	Amazon Bedrock
+shell.ai.dialog.region	المنطقة
+shell.ai.dialog.aws-note	تُقرأ بيانات اعتماد AWS عند استخدام الاتصال، من البيئة (AWS_ACCESS_KEY_ID وما شابه)، أو من الملف الشخصي (AWS_PROFILE)، أو من تسجيل الدخول aws sso login. ولا تُحفظ.
+shell.ai.error.aws-credentials	تعذّر الاتصال. لم يُعثر على بيانات اعتماد AWS.
+shell.ai.error.aws-sso-login	تعذّر الاتصال. سجّل الدخول إلى AWS (aws sso login).
+shell.ai.error.no-model	تعذّر الاتصال. أدخل نموذجًا.
+settings.xml-views	تعريفات عرض XML
+settings.xml-views.note	أضف ملفات .view.json إلى هذا المجلد، ثم أعد فتح ملف XML لتطبيق التعريف المطابق.
+settings.xml-views.open	فتح مجلد تعريفات العرض
+settings.xml-views.unavailable	مجلد بيانات التطبيق غير متاح.
+settings.xml-views.failure	تعذّر فتح مجلد تعريفات العرض ({error})
+xml-preview.definition-conflict	تتعارض تعريفات عرض XML المشتركة ({files}). أزل التعريفات الزائدة من المجلد المشترك، ثم أعد فتح ملف XML.
+xml-preview.title	معاينة XML
+xml-preview.read-only	معاينة للقراءة فقط
+xml-preview.close	إغلاق
+shell.ai.panel.no-variable	{label} (لا يوجد متغير)
+shell.ai.dialog.format	صيغة API
+shell.ai.dialog.effort	جهد الاستدلال
+shell.ai.format.auto	تلقائي
+shell.ai.format.chat	Chat Completions
+shell.ai.format.responses	Responses
+shell.ai.effort.none	غير محدد
+settings.assoc.linux-note	يجعل الملفات من الصيغ المحددة تُفتح بـ ibisOffice. يكتب ملف ibisoffice.desktop في ~/.local/share/applications وارتباطات ~/.config/mimeapps.list المضافة (لا يغيّر التطبيق الافتراضي؛ إلغاء التحديد يُخرج ibisOffice من هذا النوع؛ ولا تُمس إعدادات البرامج الأخرى).
+settings.assoc.file-manager	مدير الملفات
+settings.assoc.thumbnail-linux	إظهار الصور المصغّرة لـ ibisOffice في مدير الملفات
+settings.assoc.thumbnail-linux-note	يكتب ملف ibisoffice.thumbnailer في ~/.local/share/thumbnailers (يقرؤه Files وNautilus وNemo وThunar وغيرها). الصورة المصغّرة هي صورة للصفحة الأولى.
+settings.assoc.linux-failure	تعذّرت كتابة الارتباطات ({error})
+settings.assoc.footnote-linux	* مولّد الصور المصغّرة لبرنامج آخر (مثل LibreOffice) يرسم هذه الصيغة بالفعل، لذلك صورته المصغّرة موقوفة افتراضيًا. تفعيله يضع مولّد ibisOffice في ~/.local/share/thumbnailers، وهو الذي يُقرأ أولًا؛ وإيقافه يعيد مولّد البرنامج الآخر.
+settings.region	الإعدادات الإقليمية (قراءة الأرقام والتواريخ)
+settings.region.system	استخدام إعداد النظام
+settings.region.note	فاصل الكسور وفاصل الآلاف وترتيب التاريخ، للنص الذي يُقرأ كرقم أو تاريخ (النص المكتوب، وCSV، وVALUE، وDATEVALUE وما شابه). كما يفعل Excel، يتبع الإعدادات الإقليمية للحاسوب افتراضيًا.
+settings.touch-mode	التشغيل باللمس
+settings.touch-mode.auto	تلقائي (الآن: {now})
+settings.touch-mode.touch	لمس
+settings.touch-mode.mouse	فأرة
+settings.touch-mode.now-touch	لمس
+settings.touch-mode.now-mouse	فأرة
+settings.touch-mode.note	هل تُصمَّم الأزرار والأشرطة للأصابع أم للفأرة. التلقائي يتبع الجهاز (هاتف أو لوحي، والمؤشر الرئيسي للمتصفح، ووضع اللوحي في Windows) وما استُخدم آخرًا: الإصبع يحوّله إلى اللمس بعد رفعه، والفأرة تعيده. اللمس أو الفأرة يثبّتانه.
+shell.ai.error.host-disabled	تعذّر الاتصال. لم يسمح المسؤول باستخدام الذكاء الاصطناعي.
+shell.ai.error.host-unauthorized	تعذّر الاتصال. لا يُسمح لك باستخدام الذكاء الاصطناعي.
+shell.ai.host-managed	يحدد المسؤول ما إذا كان يمكن استخدام مساعد الذكاء الاصطناعي.
+shell.ai.panel.host-label	الذكاء الاصطناعي
+jtd.error.no-body	لم يُعثر على نص أساسي في ملف Ichitaro (ربما يحتوي المستند على صور فقط، أو يكون بشكل غير مدعوم).
+jtd.error.not-container	هذا ليس ملف Ichitaro.
+pdf.page-error	تعذّر عرض هذه الصفحة.
+pdf.error.page-panic	حدثت مشكلة غير متوقعة أثناء قراءة الصفحة.
+image.out-of-memory	نفد الذاكرة
+file.save-extension-not-written	الحفظ بتنسيق .{ext} غير مدعوم. احفظ بتنسيق آخر (مثل .docx).
+shell.save-loss.title	تأكيد الحفظ
+shell.save-loss.message	لا يحتفظ ملف .{ext} بما يلي: {list}. هل تريد الحفظ بتنسيق .{ext} على أي حال؟
+shell.save-loss.continue	متابعة
+pdf.copy-not-allowed	لا يسمح ملف PDF هذا بالنسخ (افتحه بكلمة مرور المالك للنسخ).
+pdf.print-not-allowed	لا يسمح ملف PDF هذا بالطباعة (افتحه بكلمة مرور المالك للطباعة).
+_shell.odf-protected-unsupported	ملفات OpenDocument المحمية بكلمة مرور غير مدعومة.
+_shell.hwp-protected-unsupported	ملفات HWP 5.0 المشفرة أو الخاصة بالتوزيع أو المحمية بـ DRM غير مدعومة.
+_shell.ppt-protected	هذا العرض التقديمي بتنسيق PowerPoint 97-2003 (‎.ppt) محمي بكلمة مرور.
+_shell.xls-protected	هذا المصنف بتنسيق Excel 97-2003 (‎.xls) محمي بكلمة مرور.
+_shell.encryption-unsupported	تشفير هذا الملف ({what}) غير مدعوم.
+_shell.encryption-damaged	تعذرت قراءة الملف المشفر ({what}).
+settings.momentum	Coasting and bounce (for tuning)
+settings.momentum.note	The numbers of the movement after a flick and of the bounce at an end (a temporary setting for tuning; it is removed when the tuning is done). They take effect at once.
+settings.momentum.rubber-band	Rubber band coefficient (pull past an end)
+settings.momentum.deceleration	Deceleration (left per millisecond; smaller stops sooner)
+settings.momentum.fling-speed	Fastest fling (px/s)
+settings.momentum.cap-time	Time to slow to the fastest (s)
+settings.momentum.boost-ratio	Share of the fastest that arms the boost
+settings.momentum.boost-factor	Factor of the fastest for a boosted fling
+settings.momentum.spring-period	Period of the spring back (s)
+settings.momentum.reset	Reset to the defaults
+settings.momentum.release-limit	Limit of the speed at release (times the fastest)
+_shell.left-to-right-text-direction	اتجاه النص من اليسار إلى اليمين
+_shell.right-to-left-text-direction	اتجاه النص من اليمين إلى اليسار
+toolbar.customize.set.reading-order	اتجاه القراءة (من اليسار إلى اليمين، من اليمين إلى اليسار)
+shell.ai.verb.set	تم التغيير: {object}
+shell.ai.verb.insert	تم الإدراج: {object}
+shell.ai.verb.delete	تم الحذف: {object}
+shell.ai.verb.add	تمت الإضافة: {object}
+shell.ai.verb.copy	تم النسخ: {object}
+shell.ai.verb.move	تم النقل: {object}
+shell.ai.verb.replace	تم الاستبدال: {object}
+shell.ai.verb.show	تم الإظهار: {object}
+shell.ai.verb.hide	تم الإخفاء: {object}
+shell.ai.verb.merge	تم الدمج: {object}
+shell.ai.verb.apply	تم التطبيق: {object}
+shell.ai.object.sheet	ورقة
+shell.ai.object.cells	خلايا
+shell.ai.object.text	نص
+shell.ai.object.comment	تعليق
+shell.ai.object.chart	مخطط
+shell.ai.object.table	جدول
+shell.ai.object.slide	شريحة
+shell.ai.object.shape	شكل
+shell.ai.object.rows	صفوف
+shell.ai.object.columns	أعمدة
+shell.ai.object.table_cell	خلية جدول
+shell.ai.object.document_properties	خصائص المستند
+shell.ai.object.picture	صورة
+shell.ai.object.format	تنسيق
+shell.ai.object.page_setup	إعداد الصفحة
+shell.ai.object.name	اسم
+shell.ai.object.hyperlink	ارتباط تشعبي
+shell.ai.object.conditional_format	تنسيق شرطي
+shell.ai.object.animation	حركة
+shell.ai.object.header_footer	رأس أو تذييل
+shell.ai.object.text_box	مربع نص
+shell.ai.object.watermark	علامة مائية
+shell.ai.object.validation	التحقق من صحة البيانات
+shell.ai.object.transition	انتقال
+shell.ai.object.notes	ملاحظات
+shell.ai.object.line	خط
+shell.ai.object.fill	تعبئة
+shell.ai.object.sql_query	استعلام SQL
+shell.ai.did.other	تم تغيير المستند
+shell.ai.panel.to-bottom	الانتقال إلى أحدث رسالة
+shell.ai.doing.set	جارٍ التغيير: {object}
+shell.ai.doing.insert	جارٍ الإدراج: {object}
+shell.ai.doing.delete	جارٍ الحذف: {object}
+shell.ai.doing.add	جارٍ الإضافة: {object}
+shell.ai.doing.copy	جارٍ النسخ: {object}
+shell.ai.doing.move	جارٍ النقل: {object}
+shell.ai.doing.replace	جارٍ الاستبدال: {object}
+shell.ai.doing.show	جارٍ الإظهار: {object}
+shell.ai.doing.hide	جارٍ الإخفاء: {object}
+shell.ai.doing.merge	جارٍ الدمج: {object}
+shell.ai.doing.apply	جارٍ التطبيق: {object}
+shell.ai.doing.read	جارٍ القراءة: {object}
+shell.ai.doing.other	جارٍ معالجة المستند
+shell.ai.progress.n	جارٍ المعالجة {n}…

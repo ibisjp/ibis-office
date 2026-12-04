@@ -39,6 +39,7 @@ fn parse(text: &str) -> Name<'_> {
     }
 }
 
+// limit-ok: the inner `compare` is the closure that compares two spellings, not this function
 pub(super) fn compare(left: &Value, right: &Value, wildcard: impl Fn(char) -> bool, cluster: impl Fn(char) -> Option<u32>) -> Option<u8> {
     let (Value::Text(left), Value::Text(right)) = (left, right) else {
         return None;

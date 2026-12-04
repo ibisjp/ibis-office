@@ -17,7 +17,7 @@ use ibis_doc_model::{
 };
 
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 /// The height of the workbook's grid in the pane.
@@ -36,18 +36,18 @@ pub struct ChartPanel {
     error: Option<SharedString>,
     subscriptions:Vec<Subscription>,
     /// The workbook's grid (the spreadsheet screen's editor, grid only) shown in the panel: the chart's data is edited there alone.
-    pub grid: Option<Entity<SlideEditor>>,
+    pub grid: Option<Entity<BaseEditor>>,
 }
 
-fn chart_field_subscription(input:&Entity<InputState>,w:&mut Window,cx:&mut Context<SlideEditor>)->Subscription{
+fn chart_field_subscription(input:&Entity<InputState>,w:&mut Window,cx:&mut Context<BaseEditor>)->Subscription{
  cx.subscribe_in(input,w,|e,_,ev:&InputEvent,w,cx|if matches!(ev,InputEvent::Change|InputEvent::PressEnter{..}){e.apply_embedded_chart_data(w,cx);})
 }
-impl SlideEditor {
+impl BaseEditor {
  fn apply_embedded_chart_data(&mut self,w:&mut Window,cx:&mut Context<Self>){with_format!(self, chart_panel_apply(self, w, cx));}
 }
 impl ChartPanel {
     /// The fields for `chart` (`target`: where it is, for the editor that holds the panel).
-    pub fn new(chart: &Chart, target: (SlideId, ShapeId), window: &mut Window, cx: &mut Context<SlideEditor>) -> Self {
+    pub fn new(chart: &Chart, target: (SlideId, ShapeId), window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
         let mut field = |text: String| cx.new(|cx| InputState::new(window, cx).default_value(text));
         let title = chart.title.as_ref().map(|t| field(t.text.clone()));
         let val_axis = chart.axes.iter().find(|a| a.kind == AxisKind::Value);
@@ -126,7 +126,7 @@ pub enum ChartLabelFlag {
     Percent,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The selected chart, and where it is.
     pub fn selected_chart(&self) -> Option<(SlideId, ShapeId, Chart)> {
         let shape = self.selected_shapes().into_iter().next()?;
@@ -221,7 +221,7 @@ impl SlideEditor {
         };
         let current = self.presentation().slide(slide).and_then(|s| s.shape(shape)).map(|s| s.kind.clone());
         if current != Some(ShapeKind::Chart(Box::new(chart.clone()))) {
-            self.run(vec![Command::SetShapeKind { slide, shape, kind: Box::new(ShapeKind::Chart(Box::new(chart))) }], cx);
+            crate::document_values::SHAPE_KIND.set(self, &(slide, shape), Some(ShapeKind::Chart(Box::new(chart))), cx);
         }
         cx.notify();
     }
@@ -350,7 +350,7 @@ impl SlideEditor {
             None => kind,
         };
         if self.presentation().slide(slide).and_then(|s| s.shape(shape)).is_some_and(|s| s.kind != kind) {
-            self.run(vec![Command::SetShapeKind { slide, shape, kind: Box::new(kind) }], cx);
+            crate::document_values::SHAPE_KIND.set(self, &(slide, shape), Some(kind), cx);
         }
     }
 
@@ -465,9 +465,9 @@ impl SlideEditor {
 /// What the panel's buttons do (the editor holds the panel: a slide's, a document's).
 #[derive(Clone, Copy)]
 pub struct ChartPanelActions {
-    pub reversed: fn(&mut SlideEditor, &mut Context<SlideEditor>),
-    pub log: fn(&mut SlideEditor, &mut Context<SlideEditor>),
-    pub apply: fn(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>),
+    pub reversed: fn(&mut BaseEditor, &mut Context<BaseEditor>),
+    pub log: fn(&mut BaseEditor, &mut Context<BaseEditor>),
+    pub apply: fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>),
 }
 
 impl ChartPanel {
@@ -485,7 +485,7 @@ impl ChartPanel {
 }
 
 /// データの編集's panel: the grid of the chart's data, its title and value axis.
-pub fn chart_panel_sidebar(p: &ChartPanel, actions: ChartPanelActions, cx: &mut Context<SlideEditor>) -> SidebarPanel {
+pub fn chart_panel_sidebar(p: &ChartPanel, actions: ChartPanelActions, cx: &mut Context<BaseEditor>) -> SidebarPanel {
     {
         let cell = |e: &Entity<InputState>| div().w(px(84.)).flex_none().child(crate::chrome::text_field(e).full_width());
         let label = |t: &str| div().w(px(84.)).flex_none().text_sm().text_color(rgb(0x5f6368)).child(crate::i18n::text(t));
@@ -517,7 +517,7 @@ pub fn chart_panel_sidebar(p: &ChartPanel, actions: ChartPanelActions, cx: &mut 
 
             let rev_btn = crate::chrome::checkbox_button("pptx-chart-val-reversed", crate::i18n::text("pptx.chart.axis.reversed"), p.val_reversed, false, cx.listener(move |this, _, w, cx| {(actions.reversed)(this,cx);(actions.apply)(this,w,cx);}));
             let log_btn = crate::chrome::checkbox_button("pptx-chart-val-log", crate::i18n::text("pptx.chart.axis.log-scale"), p.val_log_scale, false, cx.listener(move |this, _, w, cx| {(actions.log)(this,cx);(actions.apply)(this,w,cx);}));
-            body = body.child(h_flex().gap_2().child(rev_btn).child(log_btn));
+            body = body.child(crate::chrome::checkbox_row("", [rev_btn, log_btn]));
         }
         if let Some(error) = &p.error {
             body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error.clone()));
@@ -527,7 +527,7 @@ pub fn chart_panel_sidebar(p: &ChartPanel, actions: ChartPanelActions, cx: &mut 
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn toggle_chart_panel_val_reversed(&mut self, cx: &mut Context<Self>) {
         if let Some(p) = self.shape_edit.chart_panel.as_mut() {
             p.toggle_reversed();
@@ -973,7 +973,7 @@ pub fn chart_with_preset(mut chart: Chart, preset: ChartPreset) -> Result<Chart,
 }
 
 /// グラフの種類 for `chart`: the presets of its family, its own checked; one calls `set`.
-pub fn chart_type_items_for(chart: Option<&ibis_doc_model::Chart>, set: fn(&mut SlideEditor, ChartPreset, &mut Context<SlideEditor>)) -> Vec<MenuEntry> {
+pub fn chart_type_items_for(chart: Option<&ibis_doc_model::Chart>, set: fn(&mut BaseEditor, ChartPreset, &mut Context<BaseEditor>)) -> Vec<MenuEntry> {
     use ChartPreset;
     let kind = chart.and_then(|c| c.groups.first().map(|g| g.kind));
     let is_pie = kind.is_some_and(|k| matches!(k, ChartType::Pie { .. } | ChartType::Doughnut { .. }));

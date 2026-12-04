@@ -13,7 +13,7 @@ use crate::chrome::{
     radio_button_shown, slider,
 };
 use crate::dialog::DialogMode;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::slider::SliderState;
 use gpui_kit::component::{h_flex, v_flex};
@@ -68,13 +68,13 @@ fn radios(shown: &Shown<usize>, disabled: bool, id: &'static str) -> impl IntoEl
     }))
 }
 
-fn panel(_: &mut SlideEditor, _: &mut Window, cx: &mut Context<SlideEditor>) -> Option<SidebarPanel> {
+fn panel(_: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
     let inputs = INPUTS.with(|slot| slot.borrow().clone().unwrap());
     let r = &inputs.records;
     let weak = cx.weak_entity();
     let (one, mixed) = (Shown::One(1usize), Shown::<usize>::Mixed);
     let spin = |input: &Entity<InputState>, id: &'static str, disabled: bool| {
-        chrome::transient_text_field(input).no_clear().spinner(id, SpinnerSpec::new(1.0), cx, |_, _, _, _| {}).disabled(disabled)
+        chrome::transient_text_field(input).no_clear().spinner(id, SpinnerSpec::new(1.0, 6), cx, |_, _, _, _| {}).disabled(disabled)
     };
     let dd = |id: &'static str, shown: &Shown<usize>| {
         Dropdown::new(id, shown.label(|i| ["Left", "Center", "Right"][*i].into()), items(*shown.one().unwrap_or(&usize::MAX)), &weak).shown(shown)
@@ -138,10 +138,10 @@ fn run() {
     s.size(1000., 1500.);
     s.update(|_, w, cx| {
         let sample = ShownText::new(Shown::One("Sample text".to_string()));
-        let sp = |v: Shown<i64>| ShownNumber::new(v, 1., SpinnerSpec::new(1.0));
+        let sp = |v: Shown<i64>| ShownNumber::new(v, 1., SpinnerSpec::new(1.0, 6));
         let (text, text_mixed, text_disabled) = (sample.input(w, cx), ShownText::new(Shown::Mixed).input(w, cx), sample.input(w, cx));
         let (spin, spin_mixed, spin_disabled) = (sp(Shown::One(12)).input(w, cx), sp(Shown::Mixed).input(w, cx), sp(Shown::One(12)).input(w, cx));
-        let make = |cx: &mut Context<SlideEditor>, v: f32| cx.new(|_| SliderState::new().min(0.).max(100.).step(1.).default_value(v));
+        let make = |cx: &mut Context<BaseEditor>, v: f32| cx.new(|_| SliderState::new().min(0.).max(100.).step(1.).default_value(v));
         let inputs = Inputs {
             records: records.clone(), text, text_mixed, text_disabled, spin, spin_mixed, spin_disabled,
             slider: make(cx, 40.), slider_mixed: make(cx, 0.), slider_disabled: make(cx, 40.),

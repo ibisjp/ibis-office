@@ -50,8 +50,28 @@ impl<'a> Package<'a> {
         Ok(Self { archive })
     }
 
+    /// A package over an archive that is read by position from a file (`zip::Archive::from_ooxml`).
+    #[cfg_attr(target_family = "wasm", allow(dead_code))] // Only the desktop build uses it.
+    pub(crate) fn from_archive(archive: Archive<'a>) -> Result<Self, Error> {
+        if !archive.contains("[Content_Types].xml") {
+            return Err(Error::new("Office のファイルではありません（[Content_Types].xml がありません）"));
+        }
+        Ok(Self { archive })
+    }
+
+    /// The size of the file the package is in, in bytes.
+    pub(crate) fn file_len(&self) -> usize {
+        self.archive.file_len()
+    }
+
     pub(crate) fn read(&self, part: &str) -> Result<Vec<u8>, Error> {
-        self.archive.read(part)?.ok_or_else(|| Error::new(format!("{part} がありません")))
+        let bytes = self.archive.read(part)?.ok_or_else(|| Error::new(format!("{part} がありません")))?;
+        // Every XML part comes through here: one that nests without end overflows the stack of the readers (GitHub issue #351), so it is refused past `MAX_ELEMENT_NESTING`.
+        let lower = part.to_ascii_lowercase();
+        if (lower.ends_with(".xml") || lower.ends_with(".rels") || lower.ends_with(".vml")) && ibis_ooxml::nesting::element_nesting_exceeds(&bytes, ibis_ooxml::nesting::MAX_ELEMENT_NESTING) {
+            return Err(Error::new(format!("{part} の要素の入れ子が深すぎます（{} 重まで）", ibis_ooxml::nesting::MAX_ELEMENT_NESTING)));
+        }
+        Ok(bytes)
     }
 
     pub(crate) fn read_xml(&self, part: &str) -> Result<String, Error> {
@@ -66,6 +86,10 @@ impl<'a> Package<'a> {
         let (dir, file) = split_part(part);
         let rels_part = if dir.is_empty() { format!("_rels/{file}.rels") } else { format!("{dir}/_rels/{file}.rels") };
         let Some(bytes) = self.archive.read(&rels_part)? else { return Ok(HashMap::new()) };
+        // The relationships are an XML part like the others: refused past `MAX_ELEMENT_NESTING` (GitHub issues #350, #351).
+        if ibis_ooxml::nesting::element_nesting_exceeds(&bytes, ibis_ooxml::nesting::MAX_ELEMENT_NESTING) {
+            return Err(Error::new(format!("{rels_part} の要素の入れ子が深すぎます（{} 重まで）", ibis_ooxml::nesting::MAX_ELEMENT_NESTING)));
+        }
         let xml = String::from_utf8_lossy(&bytes).into_owned();
         let doc = roxmltree::Document::parse(&xml).map_err(|e| Error::xml(&rels_part, e))?;
         let mut rels = HashMap::new();

@@ -13,6 +13,8 @@ unsafe extern "C" {
     fn ibis_ios_wake_main();
     fn ibis_ios_show_keyboard();
     fn ibis_ios_hide_keyboard();
+    fn ibis_ios_set_keyboard_type(kind: i32);
+    fn ibis_ios_set_edge_colors(top: u32, bottom: u32);
     fn ibis_ios_open_url(url: *const c_char);
     fn ibis_ios_get_clipboard_text() -> *mut c_char;
     fn ibis_ios_free_c_string(ptr: *mut c_char);
@@ -102,6 +104,24 @@ pub fn wake_main() {
 
 pub fn show_keyboard() {
     unsafe { ibis_ios_show_keyboard() };
+}
+
+/// The colours (0xRRGGBB) of the bands of the screen above and below the safe area: the same as the last time is not sent again.
+pub fn set_edge_colors(top: u32, bottom: u32) {
+    static LAST: std::sync::Mutex<Option<(u32, u32)>> = std::sync::Mutex::new(None);
+    let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    if *last != Some((top, bottom)) {
+        *last = Some((top, bottom));
+        unsafe { ibis_ios_set_edge_colors(top, bottom) };
+    }
+}
+
+/// The `UIKeyboardType` the keyboard of the text view is to be (K0148 item 16): the same as the last time is not sent again.
+pub fn set_keyboard_type(kind: i32) {
+    static LAST: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(-1);
+    if LAST.swap(kind, std::sync::atomic::Ordering::Relaxed) != kind {
+        unsafe { ibis_ios_set_keyboard_type(kind) };
+    }
 }
 
 pub fn hide_keyboard() {

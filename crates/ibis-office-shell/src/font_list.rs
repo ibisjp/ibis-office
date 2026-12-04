@@ -19,7 +19,7 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use crate::chrome::{MenuEntry, MenuItem};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use gpui_kit::{Context, Window};
 
 /// A font choice offered in the font dropdown.
@@ -90,7 +90,7 @@ pub fn build_font_menu_entries(
     item_id: &'static str,
     leading_items: Vec<MenuEntry>,
     current_font: Option<&str>,
-    on_select: impl Fn(&str, &mut SlideEditor, &mut Window, &mut Context<SlideEditor>) + Clone + 'static,
+    on_select: impl Fn(&str, &mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + Clone + 'static,
 ) -> Vec<MenuEntry> {
     let mut menu: Vec<MenuEntry> = Vec::new();
     push_font_menu_entries(&mut menu, item_id, leading_items, current_font, on_select);
@@ -106,7 +106,7 @@ pub fn build_grouped_font_menu_entries(
     used: &[String],
     include_all: bool,
     current_font: Option<&str>,
-    on_select: impl Fn(&str, &mut SlideEditor, &mut Window, &mut Context<SlideEditor>) + Clone + 'static,
+    on_select: impl Fn(&str, &mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + Clone + 'static,
 ) -> Vec<MenuEntry> {
     let mut menu: Vec<MenuEntry> = Vec::new();
     if !used.is_empty() {
@@ -149,7 +149,7 @@ fn push_font_menu_entries(
     item_id: &'static str,
     leading_items: Vec<MenuEntry>,
     current_font: Option<&str>,
-    on_select: impl Fn(&str, &mut SlideEditor, &mut Window, &mut Context<SlideEditor>) + Clone + 'static,
+    on_select: impl Fn(&str, &mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + Clone + 'static,
 ) {
 
     // 1. Leading items (if any, followed by a separator)

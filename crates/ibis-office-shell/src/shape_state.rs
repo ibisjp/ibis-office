@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! The state of editing shapes and their text, which every format has the window keep (`SlideEditor::shape_edit`): the selection,
+//! The state of editing shapes and their text, which every format has the window keep (`BaseEditor::shape_edit`): the selection,
 //! the tool and the drag in progress, the shape clipboard, the guides and the text being edited. A presentation's editor reads
 //! and writes it as the other formats' do when they put shapes on their pages. It was in `pptx::State`.
 
 use gpui_kit::*;
-use ibis_doc_model::{EmuRect, ResizeHandle, ShapeId};
+use ibis_doc_model::ShapeId;
 
 use crate::chrome::MenuEntry;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::shape_items::{ArrowKind, LineKind};
 use crate::text_edit::TextEditing;
 
@@ -48,9 +48,8 @@ impl Tool {
 /// edit when it ends.
 #[derive(Clone, Debug)]
 pub enum Drag {
-    Move { start: Point<Pixels>, current: Point<Pixels>, origins: Vec<(ShapeId, EmuRect)> },
-    Resize { shape: ShapeId, handle: ResizeHandle, start: Point<Pixels>, current: Point<Pixels>, origin: EmuRect, rotation: i32, keep_aspect_on_corners: bool },
-    Rotate { shape: ShapeId, start: Point<Pixels>, current: Point<Pixels>, origin: i32, center: Point<Pixels> },
+    /// Shapes moved, one resized or one turned (`shape_gesture`: the same on every screen).
+    Shape(crate::shape_gesture::ShapeDrag),
     Band { start: Point<Pixels>, current: Point<Pixels>, before: Vec<ShapeId> },
     Place { tool: Tool, start: Point<Pixels>, current: Point<Pixels>, points: Vec<Point<Pixels>> },
     /// Selecting the edited text.
@@ -67,13 +66,13 @@ pub enum Drag {
 impl Drag {
     pub fn current_mut(&mut self) -> &mut Point<Pixels> {
         match self {
-            Drag::Move { current, .. } | Drag::Resize { current, .. } | Drag::Rotate { current, .. } | Drag::Band { current, .. } | Drag::Place { current, .. } | Drag::Text { current, .. } | Drag::TableBorder { current, .. } | Drag::Vertex { current, .. } | Drag::Guide { current, .. } => current,
+            Drag::Shape(crate::shape_gesture::ShapeDrag { current, .. }) | Drag::Band { current, .. } | Drag::Place { current, .. } | Drag::Text { current, .. } | Drag::TableBorder { current, .. } | Drag::Vertex { current, .. } | Drag::Guide { current, .. } => current,
         }
     }
 
     pub fn start_current(&self) -> (Point<Pixels>, Point<Pixels>) {
         match self {
-            Drag::Move { start, current, .. } | Drag::Resize { start, current, .. } | Drag::Rotate { start, current, .. } | Drag::Band { start, current, .. } | Drag::Place { start, current, .. } | Drag::Text { start, current } | Drag::TableBorder { start, current, .. } | Drag::Vertex { start, current, .. } | Drag::Guide { start, current, .. } => (*start, *current),
+            Drag::Shape(crate::shape_gesture::ShapeDrag { start, current, .. }) | Drag::Band { start, current, .. } | Drag::Place { start, current, .. } | Drag::Text { start, current } | Drag::TableBorder { start, current, .. } | Drag::Vertex { start, current, .. } | Drag::Guide { start, current, .. } => (*start, *current),
         }
     }
 }
@@ -110,7 +109,6 @@ pub struct ContextPopup {
 #[derive(Default)]
 pub struct ShapeEditState {
     pub selection: Vec<ShapeId>,
-    pub tool: Tool,
     pub drag: Option<Drag>,
     /// Shift is held (during a drag).
     pub shift: bool,
@@ -138,16 +136,18 @@ pub struct ShapeEditState {
     pub autocorrect: Option<crate::autocorrect::AutoCorrectPanel>,
     pub symbols: Option<usize>,
     pub character_format_copy: Option<ibis_doc_model::CharacterFormat>,
+    /// The look of a shape copied by 書式のコピー with a shape (not its text) selected: fill, outline and effects (PowerPoint's Format Painter).
+    pub shape_format_copy: Option<ibis_doc_model::AutoShape>,
     pub paragraph_format_copy: Option<ibis_doc_model::Paragraph>,
     pub(crate) clipboard_stamp: Option<u64>,
     pub read_only_dismissed: bool,
     pub defaults: ibis_doc_model::ObjectDefaults,
     pub link_mode: Option<ibis_doc_model::ShapeId>,
     pub(crate) pending_chain_copies: Vec<ibis_doc_model::TextChain>,
-    /// The text being composed in a chain laid out (`SlideEditor::chain_display`), for the editing state it was made for.
+    /// The text being composed in a chain laid out (`BaseEditor::chain_display`), for the editing state it was made for.
     pub(crate) chain_display_cache: std::cell::RefCell<Option<((crate::text_edit::TextEditing, usize, ibis_doc_model::SlideId, bool), Option<std::rc::Rc<crate::text_chains::ChainDisplay>>)>>,
     /// Select All took the text of the whole chain, not only of the box being edited: the box and the selection it had then, which the
-    /// selection must still be for it to count (`SlideEditor::chain_select_all_active`).
+    /// selection must still be for it to count (`BaseEditor::chain_select_all_active`).
     pub(crate) chain_select_all: Option<(ibis_doc_model::ShapeId, std::ops::Range<usize>)>,
     pub pastes: u32,
     pub clipboard_slide: Option<ibis_doc_model::SlideId>,
@@ -169,7 +169,7 @@ pub struct ShapeEditState {
     pub popup: Option<ContextPopup>,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// A menu of `entries` open at `position` (the window's), as the slide's context menu is.
     pub fn open_popup_entries(&mut self, entries: Vec<MenuEntry>, position: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
         let entries = std::rc::Rc::new(entries);

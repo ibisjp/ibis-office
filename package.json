@@ -8,6 +8,7 @@
     "build:ts": "tsc -p www"
   },
   "devDependencies": {
+    "playwright-core": "1.65.1",
     "typescript": "7.0.2"
   }
 }

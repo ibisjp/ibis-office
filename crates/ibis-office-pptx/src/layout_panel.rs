@@ -9,7 +9,7 @@ use gpui_kit::*;
 use crate::shell::palette::rgb;
 use ibis_doc_model::{Command, Layout, LayoutId, Master, MasterId};
 
-use crate::shell::{chrome::SidebarPanel, editor::SlideEditor};
+use crate::shell::{chrome::SidebarPanel, editor::BaseEditor};
 use crate::ext::*;
 
 #[derive(Clone, Copy)]
@@ -26,7 +26,7 @@ pub(crate) struct LayoutNamePanel {
 }
 
 #[ibis_office_macros::editor_ext(LayoutPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// The layout of the current slide.
     fn current_layout(&self) -> Option<&Layout> {
         let id = self.slide().layout?;

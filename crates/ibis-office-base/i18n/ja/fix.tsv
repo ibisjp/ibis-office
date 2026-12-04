@@ -38,6 +38,7 @@ app.settings	設定…
 app.file.print	印刷…
 about.version	バージョン {version}
 about.license	AGPL-3.0-only または商用ライセンスで提供しています。
+about.hwp-spec-credit	HWP の取り込みは、Hancom の公開仕様に基づいています。
 about.update-available	新しいバージョンがあります。
 xlsx.print-options	印刷オプション
 xlsx.print.gridlines	枠線
@@ -593,7 +594,15 @@ docx.form-fill.write-needs-csv	先に CSV を読み込んでください。1 行
 docx.form-fill.write-definition	フォームの定義（JSON または YAML）を選ぶ
 docx.form-fill.write-done	{count} 件の文書（record-1.docx …）をフォルダーに書き出しました。
 docx.form-fill.load-definition	フォームの定義を読み込み
+docx.form-fill.make-definition	フォームの定義を作る（各欄を文字として書き出し）
 docx.form-fill.definition-loaded	{count} 件の項目の定義（type・maxChars・format）を読み込みました。
 docx.form-fill.too-long	{chars} 文字です。上限は {max} 文字です。
 docx.form-fill.not-number	数を入力してください（数字と小数点だけ。桁区切りや単位は不可）。
 docx.form-fill.export-refused	書き出しませんでした。先にこの項目を直してください：{fields}
+fix.update.log-none	更新のログはまだありません。
+fix.update.log-unreadable	更新のログを読めません：{reason}
+fix.update.log-title	{name}（読み取り専用）
+shape.fill-transparency	塗りつぶしの透明度
+shape.line-transparency	線の透明度
+shape.picture-transparency	画像の透明度
+xlsx.chart.select-data	データの選択…

@@ -1,0 +1,132 @@
+medical.dicom.tag.modality	ชนิดการถ่ายภาพ
+medical.dicom.tag.study-description	คำอธิบายการศึกษา
+medical.dicom.tag.series-description	คำอธิบายชุดภาพ
+medical.dicom.tag.slice-thickness	ความหนาของสไลซ์
+medical.dicom.tag.kvp	แรงดันหลอดเอกซเรย์ (KVP)
+medical.dicom.tag.photometric	การตีความโฟโตเมตริก
+medical.dicom.tag.rows	จำนวนแถว
+medical.dicom.tag.columns	จำนวนคอลัมน์
+medical.dicom.tag.bits-allocated	บิตที่จัดสรร
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES: ข้อมูลผู้ป่วยอาจปรากฏถาวรในพิกเซลของภาพ ระบุบริเวณที่จะทำให้ดำด้วย roi_masks
+medical.dicom.title	ไฟล์ DICOM ที่ไม่ใช่สำหรับการวินิจฉัย เพื่อการวิจัยและการนำเสนอ
+medical.dicom.heading	ไฟล์ DICOM ที่ไม่ใช่สำหรับการวินิจฉัย (ปกปิดข้อมูลระบุตัวตนแล้ว)
+medical.dicom.notice	**ไม่ใช่ SaMD ห้ามใช้เพื่อการวินิจฉัย**: มุมมองนี้ช่วยเตรียมการนำเสนอในการประชุม รายงานกรณีศึกษา และเอกสารการวิจัยทางคลินิกเท่านั้น ห้ามใช้เพื่อการอ่านผลหลัก การวินิจฉัย หรือการรักษา
+medical.dicom.stripped-tags	ลบแท็กที่ระบุตัวตนออกจากหน่วยความจำแล้ว ({count} รายการ): `{tags}`
+medical.dicom.no-stripped-tags	แท็กที่ระบุตัวตน: ไม่พบ
+medical.dicom.note	หมายเหตุ: {text}
+medical.dicom.preview-heading	ภาพตัวอย่างที่ปกปิดข้อมูลระบุตัวตนแล้ว
+medical.dicom.params-heading	พารามิเตอร์การถ่ายภาพและรูปภาพ (ไม่ใช่ข้อมูลส่วนบุคคล)
+medical.dicom.params-head	| รายการ | ค่า |
+medical.dicom.warning.compressed	Transfer syntax `{ts_uid}` เป็นแบบบีบอัด จึงไม่ได้ถอดรหัสภาพในโหมด Wasm หรือโหมดเบา ดึงมาเฉพาะข้อมูลเมตาเท่านั้น (ใช้ภาพที่ไม่บีบอัด หรือแปลงในเวอร์ชันเดสก์ท็อป)
+medical.dicom.warning.size	ขนาดภาพอยู่นอกช่วงที่รองรับ จึงข้ามการแสดงตัวอย่าง
+medical.dicom.warning.pixel-format	รูปแบบพิกเซล (samples={samples}, bits={bits}) ไม่รองรับ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
+medical.dicom.warning.j2k-unreadable	อ่านข้อมูลพิกเซลของ JPEG 2000 ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
+medical.dicom.warning.jls-unreadable	อ่านข้อมูลพิกเซลของ JPEG-LS ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
+medical.dicom.warning.jxl-unreadable	อ่านข้อมูลพิกเซลของ JPEG-XL ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
+medical.dicom.warning.j2k-decode	ถอดรหัส JPEG 2000 ไม่สำเร็จ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น: {error}
+medical.dicom.warning.jls-decode	ถอดรหัส JPEG-LS ไม่สำเร็จ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น: {error}
+medical.dicom.warning.jxl-header	อ่านส่วนหัวของ JPEG-XL ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น: {error}
+medical.dicom.warning.jxl-frame	แสดงเฟรม JPEG-XL ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น: {error}
+medical.dicom.warning.j2k-channels	ภาพ JPEG 2000 ที่มี {count} ช่องสัญญาณ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
+medical.dicom.warning.jls-channels	ภาพ JPEG-LS ที่มี {count} ส่วนประกอบ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
+medical.dicom.warning.jxl-channels	ภาพ JPEG-XL ที่มี {count} ช่องสัญญาณ แปลงเป็น PNG ไม่ได้ จึงดึงมาเฉพาะข้อมูลเมตาเท่านั้น
+medical.fhir.default-title	เอกสาร HL7 FHIR
+medical.fhir.default-title-xml	เอกสาร HL7 FHIR XML
+medical.cda.default-title	เอกสารตรวจสุขภาพเฉพาะ (HL7 CDA)
+medical.fhir.default-title-docx	จดหมายส่งตัว
+medical.fhir.notice	มุมมองนี้เป็นการถ่ายทอดข้อมูล HL7 FHIR ในรูปแบบโครงสร้างอย่างตรงไปตรงมา ไม่ใช่เครื่องมือสนับสนุนการตัดสินใจด้านการวินิจฉัยหรือการรักษา
+medical.fhir.authenticity	**ความถูกต้องแท้จริง (Provenance/ลายเซ็น)**: Provenance {provenance} รายการ, องค์ประกอบลายเซ็น {signatures} รายการ (ลงนามโดย: {signers})
+medical.fhir.patient-heading	ข้อมูลผู้ป่วย
+medical.fhir.patient-head	| รายการ | เนื้อหา |
+medical.fhir.patient-id	รหัสผู้ป่วย
+medical.fhir.patient-name	ชื่อ
+medical.fhir.patient-gender	เพศ
+medical.fhir.patient-birth	วันเกิด
+medical.fhir.issuer-heading	ผู้ออกเอกสารและผู้ประกอบวิชาชีพ
+medical.fhir.issuer-head	| ประเภท | ชื่อ |
+medical.fhir.condition-heading	การวินิจฉัยโรค (Condition)
+medical.fhir.condition-head	| การวินิจฉัย | รหัส | สถานะทางคลินิก | เริ่มเป็น/บันทึกเมื่อ |
+medical.fhir.allergy-heading	ภูมิแพ้และข้อห้ามการใช้ยา (AllergyIntolerance)
+medical.fhir.allergy-head	| สาร | ประเภท | ระดับความรุนแรง | สถานะทางคลินิก |
+medical.fhir.observation-heading	ผลตรวจและข้อค้นพบ (Observation)
+medical.fhir.observation-head	| รายการ | รหัส | ค่า | วันที่และเวลา |
+medical.fhir.medication-heading	ใบสั่งยาและยา (Medication)
+medical.fhir.medication-head	| ยา | รหัส | ขนาดยา | สถานะ |
+medical.cda.time	สร้าง/ดำเนินการเมื่อ: `{time}`
+medical.cda.observation-heading	รายการตรวจและการสังเกต (Observation)
+medical.cda.observation-head	| รายการ | รหัส | ค่า | หน่วย |
+medical.fhir-xml.resources-heading	ทรัพยากรในเอกสาร
+medical.fhir-xml.resources-head	| # | ประเภททรัพยากร | ID |
+medical.hl7v2.title	ตัวตรวจสอบข้อความ HL7 v2
+medical.hl7v2.heading	ข้อความ HL7 v2 ({type})
+medical.hl7v2.control-id	รหัสควบคุมข้อความ: `{id}`
+medical.hl7v2.segment-count	จำนวนเซกเมนต์: {count}
+medical.hl7v2.segments-heading	เซกเมนต์
+medical.hl7v2.segments-head	| # | เซกเมนต์ | ฟิลด์หลัก |
+medical.uke.record.information	สถานพยาบาล
+medical.uke.record.common-dental	ข้อมูลทั่วไปของใบเสร็จ (ทันตกรรม/การจ่ายยา)
+medical.uke.record.common	ข้อมูลทั่วไปของใบเสร็จ
+medical.uke.record.insurer	ผู้ประกันตน
+medical.uke.record.public	ค่าใช้จ่ายจากรัฐ
+medical.uke.record.public-extra	ค่าใช้จ่ายจากรัฐ (ส่วนเพิ่มเติม)
+medical.uke.record.eligibility	การตรวจสอบสิทธิ
+medical.uke.record.visit-date	วันที่เข้ารับบริการ
+medical.uke.record.copay	ค่าร่วมจ่าย
+medical.uke.record.diagnosis	การวินิจฉัยโรค
+medical.uke.record.procedure	หัตถการ
+medical.uke.record.medicine	ยา
+medical.uke.record.material	วัสดุเฉพาะ
+medical.uke.record.comment	หมายเหตุ
+medical.uke.record.symptoms	รายละเอียดอาการ
+medical.uke.record.inpatient	ค่าบริการพื้นฐานผู้ป่วยใน
+medical.uke.record.elderly	การดูแลผู้สูงอายุ
+medical.uke.record.dispensing	การจ่ายยา
+medical.uke.record.claim-total	ยอดเรียกเก็บรวม
+medical.uke.record.reception	ข้อมูลการรับบริการ
+medical.uke.record.other	ข้อมูลอื่น
+medical.uke.sheet-detail	รายละเอียดใบเสร็จ
+medical.uke.sheet-summary	สรุปใบเสร็จ
+medical.uke.detail.line	บรรทัด
+medical.uke.detail.kind	ประเภท
+medical.uke.detail.record	ข้อมูล
+medical.uke.detail.receipt-no	เลขที่ใบเสร็จ
+medical.uke.detail.main-code	รหัสหลัก
+medical.uke.detail.master-name	ชื่อจากมาสเตอร์
+medical.uke.detail.points	คะแนน
+medical.uke.detail.count	จำนวน
+medical.uke.detail.raw	ฟิลด์ต้นฉบับ...
+medical.uke.summary.facility-code	รหัสสถานพยาบาล
+medical.uke.summary.facility-name	ชื่อสถานพยาบาล
+medical.uke.summary.billing-month	เดือนที่รับบริการ
+medical.uke.summary.receipt-no	เลขที่ใบเสร็จ
+medical.uke.summary.patient	ชื่อผู้ป่วย
+medical.uke.summary.sex	เพศ
+medical.uke.summary.birth	วันเกิด
+medical.uke.summary.insurer-no	เลขที่ผู้ประกันตน
+medical.uke.summary.claimed	คะแนนที่เรียกเก็บ (HO)
+medical.uke.summary.computed	คะแนนรวมที่คำนวณ (SI/IY/TO)
+medical.uke.summary.difference	ผลต่าง
+medical.uke.summary.diseases	การวินิจฉัยโรค
+medical.uke.summary.items	บรรทัดรายละเอียด
+medical.uke.summary.total	รวม
+medical.uke.summary.go-total	คะแนนรวมของข้อมูล GO
+medical.dpc.sheet-detail	รายละเอียด DPC
+medical.dpc.sheet-summary	สรุป DPC
+medical.dpc.summary.patient-id	รหัสข้อมูล
+medical.dpc.summary.facility-code	รหัสสถานพยาบาล
+medical.dpc.summary.item-count	บรรทัดรายละเอียด
+medical.dpc.summary.points	คะแนนรวม (คะแนน x จำนวน)
+medical.pii.location.slide	สไลด์ {no}
+medical.pii.location.notes	บันทึกย่อของสไลด์ {no}
+medical.pii.location.comments	ความคิดเห็นของสไลด์ {no}
+medical.pii.location.sheet-cell	แผ่นงาน {no} (R{row}C{column})
+medical.pii.location.text	ข้อความของสไลด์ {no}
+medical.pii.location.hidden-sheet	แผ่นงาน `{name}`
+medical.pii.location.document	เอกสาร
+medical.pii.location.paragraph	ย่อหน้า {no}
+medical.pii.detail.hidden-slide	มีสไลด์ที่ซ่อนอยู่
+medical.pii.detail.notes	บันทึกย่อของผู้บรรยายมีข้อความ
+medical.pii.detail.comments	มีความคิดเห็น {count} รายการ
+medical.pii.detail.hidden-sheet	มีแผ่นงานที่ซ่อนอยู่
+medical.pii.detail.personal-number	พบสตริง 12 หลักในรูปแบบหมายเลขประจำตัวประชาชน (My Number)
+medical.pii.detail.patient-id	พบข้อความที่มีรหัสผู้ป่วยหรือหมายเลขผู้เอาประกันตน

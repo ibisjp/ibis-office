@@ -11,7 +11,7 @@
 //! The fingers are raw `TouchEvent`s with the mock clock moving between them, as K0065's and K0073's scenarios do. The platforms' own touch paths
 //! (iOS, Android) are not exercised here but on the simulators (the design's section 5): no scenario here is proof of them.
 //! The numbers are K0065's: rubber band `x * d * 0.55 / (d + 0.55 x)`, return by a critically damped spring (0.524 s scale; under 1 px in 0.7 s),
-//! a fling of v px/ms coasts `v * 0.998 / (1 - 0.998)` = 499 v px, 90.6 px in the first 100 ms for 1 px/ms.
+//! a fling of v px/ms coasts 624.5 v px (K0133 item 19: the rate is 0.9984 per ms, the old 0.998's 499 v px was short of the screen a short flick should go), 92.4 px in the first 100 ms for 1 px/ms.
 use crate::shell::chrome::MenuId;
 use crate::shell::scenario::{Scenario, button_probe as buttons};
 use gpui_kit::*;
@@ -63,7 +63,7 @@ fn open(width: f32, height: f32, touch_on: bool) -> (Scenario, Point<Pixels>) {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
     s.size(width, height);
     s.update(move |e, _, cx| {
-        e.touch_seen = touch_on;
+        e.set_touch_seen(touch_on);
         cx.notify();
     });
     s.settle();
@@ -156,7 +156,7 @@ fn ms1_drag() {
     assert!(state(&mut s).0.abs() < 1.5, "and back: {}", state(&mut s).0);
 }
 
-/// MS2: a flick (0.2 px/ms: 60 px in 300 ms) lifts; the menu goes on by 0.998^t per ms: 18 px in the first 100 ms and 99.8 px in all (within 25 %),
+/// MS2: a flick (0.2 px/ms: 60 px in 300 ms) lifts; the menu goes on by 0.9984^t per ms (K0133 item 19; it was 0.998): 18.5 px in the first 100 ms and 124.9 px in all (within 25 %),
 /// and then it stops and stays.
 fn ms2_flick() {
     let _probe = buttons::Probe::new();
@@ -166,10 +166,10 @@ fn ms2_flick() {
     let at_lift = scrolled(&mut s);
     run(&mut s, 100);
     let first = scrolled(&mut s) - at_lift;
-    assert!((first - 18.1).abs() < 4.5, "in the first 100 ms it coasts about 18 px ({first})");
+    assert!((first - 18.5).abs() < 4.6, "in the first 100 ms it coasts about 18 px ({first})");
     run(&mut s, 5000);
     let total = scrolled(&mut s) - at_lift;
-    assert!((total - 99.8).abs() < 25.0, "in all it coasts about 100 px ({total})");
+    assert!((total - 124.9).abs() < 31.2, "in all it coasts about 125 px ({total})");
     run(&mut s, 2000);
     assert!((scrolled(&mut s) - at_lift - total).abs() < 1.0, "and it has stopped");
 }
@@ -229,11 +229,14 @@ fn ms5_return() {
 /// MS6: a fast fling down into the bottom: it goes past the end a little (more than 3 px, never past the band), returns once and rests on the end.
 fn ms6_fling_into_the_bottom() {
     let _probe = buttons::Probe::new();
+    // K0133 (item 3: a line of a menu is 26 with a mouse, 40 with fingers): the menu is opened by the mouse's hover and the finger turns the window to a finger's as it lifts, which would change
+    // the lines' heights (and the menu's length) in the middle of the test: the window is a finger's from the start.
+    let _touch = ibis_office_base::touch_mode::ForcedTouch::new();
     let (mut s, at) = open(1200., 340., true);
     let max = state(&mut s).2;
     one_finger(&mut s, at, -(max + 300.0), 150, true); // 10 px/ms
     let (mut deepest, mut crossings, mut was_past) = (0.0f32, 0, false);
-    for _ in 0..200 {
+    for _step in 0..200 {
         run(&mut s, STEP_MS);
         let past = -state(&mut s).1;
         deepest = deepest.max(past);
@@ -401,7 +404,7 @@ fn d2_not_cut() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
     s.size(1200., 1400.);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();
@@ -430,7 +433,7 @@ fn open_list(width: f32, height: f32, touch_on: bool) -> (Scenario, ScrollHandle
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
     s.size(width, height);
     s.update(move |e, _, cx| {
-        e.touch_seen = touch_on;
+        e.set_touch_seen(touch_on);
         cx.notify();
     });
     s.settle();
@@ -471,10 +474,10 @@ fn ls2_flick() {
     let at_lift = list_state(&handle).0;
     run(&mut s, 100);
     let first = list_state(&handle).0 - at_lift;
-    assert!((first - 18.1).abs() < 4.5, "in the first 100 ms it coasts about 18 px ({first})");
+    assert!((first - 18.5).abs() < 4.6, "in the first 100 ms it coasts about 18 px ({first})");
     run(&mut s, 5000);
     let total = list_state(&handle).0 - at_lift;
-    assert!((total - 99.8).abs() < 25.0, "in all it coasts about 100 px ({total})");
+    assert!((total - 124.9).abs() < 31.2, "in all it coasts about 125 px ({total})");
     run(&mut s, 2000);
     assert!((list_state(&handle).0 - at_lift - total).abs() < 1.0, "and has stopped");
 }
@@ -553,7 +556,7 @@ fn st1_sheet_tabs() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
     s.size(1200., 700.);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();
@@ -593,7 +596,7 @@ fn st1_sheet_tabs() {
     run(&mut s, 5000);
     let coasted = x_of(&handle) - at_lift;
     assert!(at_lift - before > 50.0, "setup: the flick moved the tabs ({})", at_lift - before);
-    assert!((coasted - 99.8).abs() < 25.0, "after the lift they coast about 100 px ({coasted})");
+    assert!((coasted - 124.9).abs() < 31.2, "after the lift they coast about 125 px ({coasted})");
     // Pull right of the first tab (back to the start first by the wheel): they stretch, and return within 0.7 s.
     s.wheel((600.0, 676.0), 100_000.0);
     run(&mut s, 400);

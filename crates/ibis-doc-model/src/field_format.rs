@@ -676,6 +676,7 @@ fn product_with_resolver(t: &[char], at: &mut usize, res: Option<&dyn TableCellR
 }
 
 fn power_with_resolver(t: &[char], at: &mut usize, res: Option<&dyn TableCellResolver>) -> Option<f64> {
+    let _depth = crate::depth::Depth::enter()?;
     let base = unary_with_resolver(t, at, res)?;
     if t.get(*at) == Some(&'^') {
         *at += 1;
@@ -685,6 +686,7 @@ fn power_with_resolver(t: &[char], at: &mut usize, res: Option<&dyn TableCellRes
 }
 
 fn unary_with_resolver(t: &[char], at: &mut usize, res: Option<&dyn TableCellResolver>) -> Option<f64> {
+    let _depth = crate::depth::Depth::enter()?;
     let c = *t.get(*at)?;
     match c {
         '-' => {

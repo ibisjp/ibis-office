@@ -94,11 +94,26 @@ struct StyleDef {
     tabs_cleared: bool,
     list_style: Option<String>,
     master_page: Option<String>,
+    /// The style that Enter starts after this one, whether the style updates itself, and where it comes in the gallery (`ibis:ui-priority`, `ibis:quick`).
+    next: Option<String>,
+    /// The name the style had in the document it was written from (`ibis:model-name`): the reader's ` (N)` is not added to it again, so that what is read from what was written has the names it had.
+    model_name: Option<String>,
+    auto_update: bool,
+    ui_priority: Option<String>,
+    quick: bool,
     /// `style:section-properties` of a section style, and its `style:columns` as `w:cols`.
     section: Props,
     section_cols: Option<String>,
     /// An automatic style (`office:automatic-styles`): Word reads it as direct formatting of the paragraph, not as a style.
     automatic: bool,
+}
+
+/// The name of a style without the ` (N)` that the reader adds to it (so that a file written from what was read does not add a second one, and a third on the next round).
+fn strip_index(name: &str) -> &str {
+    match name.rsplit_once(" (") {
+        Some((base, rest)) if rest.strip_suffix(')').is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit())) => base,
+        _ => name,
+    }
 }
 
 fn read_tabs(style: Node) -> Vec<Tab> {
@@ -139,6 +154,11 @@ fn read_style(n: Node) -> Option<StyleDef> {
         tabs_cleared: n.descendants().any(|c| is(c, "tab-stops") && !c.children().any(|t| is(t, "tab-stop"))),
         list_style: attr(n, "list-style-name").map(str::to_string),
         master_page: attr(n, "master-page-name").map(str::to_string),
+        next: attr(n, "next-style-name").map(str::to_string),
+        model_name: attr(n, "model-name").map(str::to_string),
+        auto_update: attr(n, "auto-update") == Some("true"),
+        ui_priority: attr(n, "ui-priority").map(str::to_string),
+        quick: attr(n, "quick") == Some("true"),
         section: props_of(n, "section-properties"),
         section_cols: n.children().find(|c| is(*c, "section-properties")).and_then(|sp| sp.children().find(|c| is(*c, "columns"))).and_then(|c| {
             let count = attr(c, "column-count").and_then(|v| v.parse::<usize>().ok()).unwrap_or(1);
@@ -410,8 +430,17 @@ fn rpr(text: &Props, styles: &Styles) -> String {
     let ascii = font("font-name").or_else(|| text.get("font-family").map(|s| unquote(s)));
     let east = font("font-name-asian").or_else(|| text.get("font-family-asian").map(|s| unquote(s)));
     let cs = font("font-name-complex").or_else(|| text.get("font-family-complex").map(|s| unquote(s)));
-    if ascii.is_some() || east.is_some() || cs.is_some() {
+    let hint = text.get("east-asia-hint").is_some_and(|v| v == "true");
+    let themes: String = [("font-theme", "asciiTheme"), ("east-asian-font-theme", "eastAsiaTheme"), ("h-ansi-font-theme", "hAnsiTheme"), ("cs-font-theme", "cstheme")]
+        .iter()
+        .filter_map(|(k, a)| text.get(*k).map(|v| format!(r#" w:{a}="{}""#, esc(v))))
+        .collect();
+    if ascii.is_some() || east.is_some() || cs.is_some() || hint || !themes.is_empty() {
         let mut f = String::from("<w:rFonts");
+        f.push_str(&themes);
+        if hint {
+            f.push_str(r#" w:hint="eastAsia""#);
+        }
         if let Some(a) = &ascii {
             f.push_str(&format!(r#" w:ascii="{0}" w:hAnsi="{0}""#, esc(a)));
         }
@@ -450,7 +479,15 @@ fn rpr(text: &Props, styles: &Styles) -> String {
         out.push_str("<w:vanish/>");
     }
     match text.get("color").map(String::as_str) {
-        Some(c) if c.starts_with('#') && c.len() == 7 => out.push_str(&format!(r#"<w:color w:val="{}"/>"#, c[1..].to_uppercase())),
+        Some(c) if c.starts_with('#') && c.len() == 7 => {
+            // A colour the theme gave (`ibis:theme-color` "name|tint|shade"): the theme's name goes with it.
+            let theme = text.get("theme-color").map(|t| {
+                let mut it = t.split('|');
+                let (name, tint, shade) = (it.next().unwrap_or(""), it.next().unwrap_or(""), it.next().unwrap_or(""));
+                format!(r#" w:themeColor="{}"{}{}"#, esc(name), if tint.is_empty() { String::new() } else { format!(r#" w:themeTint="{}""#, esc(tint)) }, if shade.is_empty() { String::new() } else { format!(r#" w:themeShade="{}""#, esc(shade)) })
+            });
+            out.push_str(&format!(r#"<w:color w:val="{}"{}/>"#, c[1..].to_uppercase(), theme.unwrap_or_default()))
+        }
         _ => {}
     }
     // `fo:letter-spacing="normal"` is `w:spacing w:val="0"`: Word writes it on the runs (and paragraph marks) that say it, over a style that spaces.
@@ -463,7 +500,11 @@ fn rpr(text: &Props, styles: &Styles) -> String {
     // `style:letter-kerning` is `w:kern`: Word writes 3 for true and 0 for false (measured with todocx on the default style set to true,
     // to false and without the attribute: true and absent both give `w:kern 3` in the docDefaults, false gives none; a run or a style that says
     // false under a default of true gets `w:kern 0`).
-    match text.get("letter-kerning").map(String::as_str) {
+    let kern_n = text.get("kern").and_then(|k| k.parse::<u32>().ok());
+    if let Some(k) = kern_n {
+        out.push_str(&format!(r#"<w:kern w:val="{k}"/>"#));
+    }
+    match text.get("letter-kerning").map(String::as_str).filter(|_| kern_n.is_none()) {
         Some("true") => out.push_str(r#"<w:kern w:val="3"/>"#),
         Some("false") => out.push_str(r#"<w:kern w:val="0"/>"#),
         _ => {}
@@ -540,6 +581,19 @@ fn ppr(para: &Props, tabs: &[Tab], lists: bool, tab_origin: i64) -> String {
     if para.get("break-before").map(String::as_str) == Some("page") {
         out.push_str("<w:pageBreakBefore/>");
     }
+    // The frame or drop cap of the paragraph (`ibis:frame-pr`, the attributes of `w:framePr`).
+    if let Some(fp) = para.get("frame-pr") {
+        let mut e = String::from("<w:framePr");
+        for kv in fp.split_whitespace() {
+            if let Some((k, v)) = kv.split_once('=') {
+                if k != "w:framed" {
+                    e.push_str(&format!(r#" {k}="{}""#, esc(v)));
+                }
+            }
+        }
+        e.push_str("/>");
+        out.push_str(&e);
+    }
     if let Some(w) = para.get("widows").and_then(|s| s.parse::<i64>().ok()) {
         out.push_str(if w > 0 { "<w:widowControl/>" } else { r#"<w:widowControl w:val="0"/>"# });
     }
@@ -580,6 +634,21 @@ fn ppr(para: &Props, tabs: &[Tab], lists: bool, tab_origin: i64) -> String {
     if let Some(v) = para.get("text-autospace") {
         out.push_str(&format!(r#"<w:autoSpaceDE{}/><w:autoSpaceDN w:val="0"/>"#, flag(v == "ideograph-alpha")));
     }
+    let toggle = |v: &str| if v == "true" { "" } else { r#" w:val="0""# };
+    if let Some(v) = para.get("kinsoku") {
+        out.push_str(&format!("<w:kinsoku{}/>", toggle(v)));
+    }
+    if let Some(v) = para.get("collapsed") {
+        out.push_str(&format!("<w:collapsed{}/>", toggle(v)));
+    }
+    if let Some(v) = para.get("text-alignment") {
+        out.push_str(&format!(r#"<w:textAlignment w:val="{}"/>"#, esc(v)));
+    }
+    if let Some(v) = para.get("auto-space-dn") {
+        // The reader of ODF takes `w:autoSpaceDN` as off whatever the file says; this one the file says.
+        out = out.replace(r#"<w:autoSpaceDN w:val="0"/>"#, "");
+        out.push_str(&format!("<w:autoSpaceDN{}/>", toggle(v)));
+    }
     match para.get("snap-to-layout-grid").map(String::as_str) {
         Some("false") => out.push_str(r#"<w:snapToGrid w:val="0"/>"#),
         // Word writes an explicit `true` as `w:snapToGrid` too (todocx of 034: a paragraph of the Header style, whose style has it off,
@@ -605,6 +674,16 @@ fn ppr(para: &Props, tabs: &[Tab], lists: bool, tab_origin: i64) -> String {
     } else if let Some(t) = para.get("line-height-at-least").and_then(|s| twips(s)) {
         sp.push_str(&format!(r#" w:line="{t}" w:lineRule="atLeast""#));
     }
+    for (key, attr_name) in [("lines-before", "beforeLines"), ("lines-after", "afterLines")] {
+        if let Some(v) = para.get(key).and_then(|v| v.parse::<i32>().ok()) {
+            sp.push_str(&format!(r#" w:{attr_name}="{v}""#));
+        }
+    }
+    for (key, attr_name) in [("auto-before", "beforeAutospacing"), ("auto-after", "afterAutospacing")] {
+        if para.get(key).is_some_and(|v| v == "true") {
+            sp.push_str(&format!(r#" w:{attr_name}="1""#));
+        }
+    }
     if !sp.is_empty() {
         out.push_str(&format!("<w:spacing{sp}/>"));
     }
@@ -626,6 +705,16 @@ fn ppr(para: &Props, tabs: &[Tab], lists: bool, tab_origin: i64) -> String {
                 ind.push_str(&format!(r#" w:firstLine="{v}""#));
             } else {
                 ind.push_str(&format!(r#" w:hanging="{}""#, -v));
+            }
+        }
+        for (key, attr_name) in [("chars-left", "leftChars"), ("chars-right", "rightChars"), ("chars-first", "firstLineChars")] {
+            if let Some(v) = para.get(key).and_then(|v| v.parse::<i32>().ok()) {
+                // A hanging count is negative: Word's `hangingChars`.
+                if key == "chars-first" && v < 0 {
+                    ind.push_str(&format!(r#" w:hangingChars="{}""#, -v));
+                } else {
+                    ind.push_str(&format!(r#" w:{attr_name}="{v}""#));
+                }
             }
         }
         if !ind.is_empty() {
@@ -787,8 +876,18 @@ struct Ctx<'a> {
     last_num: HashMap<String, usize>,
     links: Vec<(String, String)>,
     images: Vec<Image>,
+    /// The charts read from chart objects (`draw:object`), as `c:chartSpace` parts (`word/charts/chartN.xml`).
+    charts: Vec<String>,
     drawing_id: u32,
+    /// The graphic style and the anchor type of the group being read: its shapes are placed as the group is (Word reads the position of a
+    /// shape of a group, which has no frame of its own, from the group's style: a group related to the page puts its shapes by the page).
+    group: Option<(Props, Option<String>)>,
     bookmark_id: u32,
+    /// The shapes of the group being read (`draw:g`): place and size, and the shape's own element (`wps:wsp`, `pic:pic`), made into one `wpg:wgp` when the group ends.
+    group_collect: Option<Vec<(i64, i64, i64, i64, String)>>,
+    /// The tracked changes (`text:changed-region`): the id, and the kind (insertion or deletion), the author, the date and the deleted text of each.
+    changes: HashMap<String, (u8, String, String, String)>,
+    change_id: u32,
     /// The bodies of the footnotes (`w:footnote` paragraphs), in the order their references appear (id = index + 1).
     footnotes: Vec<String>,
     /// The same for the endnotes (`w:endnote` paragraphs; Word saves an endnote of an .odt like a footnote: a `w:endnoteRef` first run and a final empty paragraph, measured with todocx).
@@ -857,6 +956,8 @@ struct RunBuilder {
     base_rpr: String,
     /// Name of the paragraph style (family `paragraph`), for the sizes and the language a ruby takes from it.
     para_style: Option<String>,
+    /// The tracked insertions open here (`text:change-start`): the change and where in `xml` it begins.
+    open_changes: Vec<(String, usize)>,
 }
 
 /// The text property `key` of the style `name` of `family`, or of the nearest parent that has it; else of the default paragraph style.
@@ -938,6 +1039,79 @@ fn inline_content<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder
         match child.tag_name().name() {
             "span" => {
                 let sid = attr(child, "style-name").and_then(|n| ctx.styles.id("text", n));
+                // A field (`ibis:field`, decision D1): the result is the content of the span, the instruction its attribute.
+                let field = child.attributes().find(|a| a.name() == "field" && a.namespace() == Some("urn:ibis:office")).map(|a| a.value().to_string());
+                if let Some(instr) = &field {
+                    rb.xml.push_str(&format!(r#"<w:fldSimple w:instr="{}">"#, esc(instr)));
+                }
+                // A content control (`ibis:sdt`): a check box or a drop-down list or combo box, as `w:sdt` (decision D1).
+                let ibis_attr = |name: &str| child.attributes().find(|a| a.name() == name && a.namespace() == Some("urn:ibis:office")).map(|a| a.value().to_string());
+                let sdt = ibis_attr("sdt");
+                if let Some(kind) = &sdt {
+                    if kind == "form" {
+                        // A legacy form field: the field characters and the data of the field (`w:ffData`), the result what the span holds.
+                        let enabled = ibis_attr("form-enabled").as_deref() != Some("false");
+                        let calc = ibis_attr("form-calc").as_deref() == Some("true");
+                        let on = |n: &str| ibis_attr(n).as_deref() == Some("true");
+                        let (code, data) = match ibis_attr("form-kind").as_deref() {
+                            Some("check") => ("FORMCHECKBOX", format!(r#"<w:checkBox><w:default w:val="{}"/><w:checked w:val="{}"/>{}</w:checkBox>"#, on("form-default") as u8, on("checked") as u8, if on("form-size-auto") { "<w:sizeAuto/>" } else { "" })),
+                            Some("drop") => (
+                                "FORMDROPDOWN",
+                                format!(
+                                    r#"<w:ddList><w:default w:val="{}"/><w:result w:val="{}"/>{}</w:ddList>"#,
+                                    esc(&ibis_attr("form-default").unwrap_or_default()),
+                                    esc(&ibis_attr("selected").unwrap_or_default()),
+                                    ibis_attr("items").unwrap_or_default().split('\u{E000}').filter(|i| !i.is_empty()).map(|i| format!(r#"<w:listEntry w:val="{}"/>"#, esc(i))).collect::<String>()
+                                ),
+                            ),
+                            _ => ("FORMTEXT", format!(r#"<w:textInput><w:default w:val="{}"/><w:maxLength w:val="{}"/></w:textInput>"#, esc(&ibis_attr("form-default").unwrap_or_default()), esc(&ibis_attr("form-max").unwrap_or_default()))),
+                        };
+                        rb.xml.push_str(&format!(
+                            r#"<w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:name w:val="{}"/><w:enabled w:val="{}"/><w:calcOnExit w:val="{}"/>{data}</w:ffData></w:fldChar></w:r><w:r><w:instrText xml:space="preserve"> {code} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>"#,
+                            esc(&ibis_attr("form-name").unwrap_or_default()),
+                            enabled as u8,
+                            calc as u8
+                        ));
+                    } else if kind == "repeating" {
+                        let items: String = ibis_attr("items")
+                            .unwrap_or_default()
+                            .split('\u{E000}')
+                            .map(|i| format!(r#"<w:sdt><w:sdtPr><w15:repeatingSectionItem/></w:sdtPr><w:sdtContent><w:r><w:t xml:space="preserve">{}</w:t></w:r></w:sdtContent></w:sdt>"#, esc(i)))
+                            .collect();
+                        rb.xml.push_str(&format!(
+                            r#"<w:sdt xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml"><w:sdtPr><w15:repeatingSection><w15:sectionTitle w15:val="{}"/>{}</w15:repeatingSection></w:sdtPr><w:sdtContent>{items}</w:sdtContent></w:sdt>"#,
+                            esc(&ibis_attr("title").unwrap_or_default()),
+                            if ibis_attr("no-insert").as_deref() == Some("true") { "<w15:doNotAllowInsertDelete/>" } else { "" }
+                        ));
+                    } else if kind == "picture" {
+                        rb.xml.push_str(&format!(r#"<w:sdt><w:sdtPr>{}<w:picture/></w:sdtPr><w:sdtContent>"#, if ibis_attr("placeholder").as_deref() == Some("true") { "<w:showingPlcHdr/>" } else { "" }));
+                    }
+                    let pr = match kind.as_str() {
+                        "form" | "repeating" | "picture" => String::new(),
+                        "checkbox" => format!(
+                            r#"<w14:checkbox><w14:checked w14:val="{}"/><w14:checkedState w14:val="{}"/><w14:uncheckedState w14:val="{}"/></w14:checkbox>"#,
+                            if ibis_attr("checked").as_deref() == Some("true") { "1" } else { "0" },
+                            esc(&ibis_attr("checked-char").unwrap_or_default()),
+                            esc(&ibis_attr("unchecked-char").unwrap_or_default())
+                        ),
+                        k => {
+                            let items: String = ibis_attr("items")
+                                .unwrap_or_default()
+                                .split('\u{E000}')
+                                .filter(|i| !i.is_empty())
+                                .map(|i| {
+                                    let (d, v) = i.split_once('\u{E001}').unwrap_or((i, i));
+                                    format!(r#"<w:listItem w:displayText="{}" w:value="{}"/>"#, esc(d), esc(v))
+                                })
+                                .collect();
+                            let tag = if k == "combo" { "comboBox" } else { "dropDownList" };
+                            format!("<w:{tag}>{items}</w:{tag}>")
+                        }
+                    };
+                    if !matches!(kind.as_str(), "form" | "repeating" | "picture") {
+                        rb.xml.push_str(&format!(r#"<w:sdt xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"><w:sdtPr>{pr}</w:sdtPr><w:sdtContent>"#));
+                    }
+                }
                 let combine = attr(child, "style-name").and_then(|n| ctx.styles.get("text", n)).map(|s| combine_xml(&s.text)).unwrap_or_default();
                 let keep = rb.base_rpr.len();
                 rb.base_rpr.push_str(&combine);
@@ -956,8 +1130,20 @@ fn inline_content<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder
                         }
                     }
                 }
-                inline_content(child, ctx, rb, sid.as_deref().or(style_id));
+                if sdt.as_deref() != Some("repeating") {
+                    inline_content(child, ctx, rb, sid.as_deref().or(style_id));
+                }
                 rb.base_rpr.truncate(keep);
+                if field.is_some() {
+                    rb.xml.push_str("</w:fldSimple>");
+                }
+                match sdt.as_deref() {
+                    Some("form") => rb.xml.push_str(r#"<w:r><w:fldChar w:fldCharType="end"/></w:r>"#),
+                    // The items of a repeating section were written; what the span held is not again.
+                    Some("repeating") => {}
+                    Some(_) => rb.xml.push_str("</w:sdtContent></w:sdt>"),
+                    None => {}
+                }
             }
             "s" => {
                 let c = attr(child, "c").and_then(|v| v.parse().ok()).unwrap_or(1);
@@ -1025,7 +1211,51 @@ fn inline_content<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder
                     rb.xml.push_str(&format!(r#"<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:{tag} w:id="{id}"/></w:r>"#));
                 }
             }
-            "soft-page-break" | "annotation" | "annotation-end" | "tracked-changes" | "change-start" | "change-end" | "change" => {}
+            "math" if child.tag_name().namespace() == Some("urn:ibis:office") => {
+                // A formula (`ibis:math`): the markup of Word's, put back as it is.
+                if let Some(m) = child.children().find(|c| c.is_element()) {
+                    rb.xml.push_str(&m.document().input_text()[m.range()]);
+                }
+            }
+            "change-start" => {
+                if let Some(id) = attr(child, "change-id").filter(|id| ctx.changes.get(*id).is_some_and(|c| c.0 != 1)) {
+                    rb.open_changes.push((id.to_string(), rb.xml.len()));
+                    // A change of formatting: the runs in it say what their formatting was (`w:rPrChange`).
+                    if let Some((2, author, date, before)) = ctx.changes.get(id).cloned() {
+                        ctx.change_id += 1;
+                        rb.base_rpr.push_str(&format!(r#"<w:rPrChange w:id="{}" w:author="{}" w:date="{}"><w:rPr>{before}</w:rPr></w:rPrChange>"#, ctx.change_id, esc(&author), esc(&date)));
+                    }
+                }
+            }
+            "change-end" => {
+                if let Some(id) = attr(child, "change-id")
+                    && let Some(at) = rb.open_changes.iter().rposition(|(c, _)| c == id)
+                {
+                    let (_, start) = rb.open_changes.remove(at);
+                    let (kind, author, date, _) = ctx.changes.get(id).cloned().unwrap_or_default();
+                    if kind == 2 {
+                        // The `w:rPrChange` the runs carried goes with the end of the change.
+                        if let Some(at) = rb.base_rpr.rfind("<w:rPrChange ") {
+                            rb.base_rpr.truncate(at);
+                        }
+                    } else {
+                        ctx.change_id += 1;
+                        let inner = rb.xml.split_off(start);
+                        rb.xml.push_str(&format!(r#"<w:ins w:id="{}" w:author="{}" w:date="{}">{inner}</w:ins>"#, ctx.change_id, esc(&author), esc(&date)));
+                    }
+                }
+            }
+            "change" => {
+                // A deletion: the text that was deleted is in the changed region, where the change was.
+                if let Some(id) = attr(child, "change-id")
+                    && let Some((1, author, date, text)) = ctx.changes.get(id).cloned()
+                {
+                    ctx.change_id += 1;
+                    let rpr = if rb.base_rpr.is_empty() { String::new() } else { format!("<w:rPr>{}</w:rPr>", rb.base_rpr) };
+                    rb.xml.push_str(&format!(r#"<w:del w:id="{}" w:author="{}" w:date="{}"><w:r>{rpr}<w:delText xml:space="preserve">{}</w:delText></w:r></w:del>"#, ctx.change_id, esc(&author), esc(&date), esc(&text)));
+                }
+            }
+            "soft-page-break" | "annotation" | "annotation-end" | "tracked-changes" => {}
             "page-number" => field(rb, style_id, "PAGE", child),
             "page-count" => field(rb, style_id, "NUMPAGES", child),
             "frame" | "connector" | "line" | "custom-shape" | "g" | "rect" | "ellipse" => drawing(child, ctx, rb),
@@ -1040,11 +1270,11 @@ fn inline_content<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder
                     "distribute-space" => "distributeSpace",
                     _ => "center",
                 });
-                let mut base = RunBuilder { xml: String::new(), at_space: rb.at_space, base_rpr: rb.base_rpr.clone(), para_style: rb.para_style.clone() };
+                let mut base = RunBuilder { xml: String::new(), at_space: rb.at_space, base_rpr: rb.base_rpr.clone(), para_style: rb.para_style.clone(), open_changes: Vec::new() };
                 for part in child.children().filter(|c| is(*c, "ruby-base")) {
                     inline_content(part, ctx, &mut base, style_id);
                 }
-                let mut text = RunBuilder { xml: String::new(), at_space: true, base_rpr: rb.base_rpr.clone(), para_style: rb.para_style.clone() };
+                let mut text = RunBuilder { xml: String::new(), at_space: true, base_rpr: rb.base_rpr.clone(), para_style: rb.para_style.clone(), open_changes: Vec::new() };
                 let mut rt_style: Option<&str> = None;
                 for part in child.children().filter(|c| is(*c, "ruby-text")) {
                     let sid = attr(part, "style-name").and_then(|n| ctx.styles.id("text", n));
@@ -1166,10 +1396,21 @@ fn line_xml(g: &Props) -> String {
 /// `wp:anchor` (or `wp:inline`) holding `graphic`, placed as the graphic style `g` and the anchor type say.
 #[allow(clippy::too_many_arguments)]
 fn anchored(ctx: &mut Ctx, node: Node, g: &Props, x: i64, y: i64, cx: i64, cy: i64, graphic: &str, name: &str) -> String {
+    // A shape of a group is not anchored by itself: the group is.
+    if let Some(collect) = ctx.group_collect.as_mut() {
+        for (open, close) in [("<wps:wsp>", "</wps:wsp>"), ("<pic:pic>", "</pic:pic>")] {
+            if let (Some(a), Some(b)) = (graphic.find(open), graphic.rfind(close)) {
+                let inner = graphic[a..b + close.len()].replacen(r#"<a:off x="0" y="0"/>"#, &format!(r#"<a:off x="{x}" y="{y}"/>"#), 1);
+                collect.push((x, y, cx, cy, inner));
+                break;
+            }
+        }
+        return String::new();
+    }
     ctx.drawing_id += 1;
     let id = ctx.drawing_id;
     let name = esc(name);
-    let anchor_type = attr(node, "anchor-type").unwrap_or("paragraph");
+    let anchor_type = attr(node, "anchor-type").or_else(|| ctx.group.as_ref().and_then(|(_, a)| a.as_deref())).unwrap_or("paragraph");
     if anchor_type == "as-char" {
         return format!(r#"<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{cx}" cy="{cy}"/><wp:docPr id="{id}" name="{name}"/><wp:cNvGraphicFramePr/>{graphic}</wp:inline></w:drawing>"#);
     }
@@ -1267,8 +1508,18 @@ fn body_pr_direction(ctx: &Ctx, node: Node, g: &Props) -> (String, &'static str,
     (vert.to_string(), anchor, if centred { r#" anchorCtr="1""# } else { "" }, autofit)
 }
 
+// limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
 fn drawing<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder) {
-    let g = attr(node, "style-name").map(|n| ctx.styles.graphic(n)).unwrap_or_default();
+    let mut g = attr(node, "style-name").map(|n| ctx.styles.graphic(n)).unwrap_or_default();
+    if let Some((group, _)) = &ctx.group {
+        for k in ["horizontal-rel", "vertical-rel", "horizontal-pos", "vertical-pos", "wrap", "run-through"] {
+            if !g.contains_key(k) {
+                if let Some(v) = group.get(k) {
+                    g.insert(k.to_string(), v.clone());
+                }
+            }
+        }
+    }
     let name = attr(node, "name").unwrap_or("Shape").to_string();
     let xml = match node.tag_name().name() {
         "frame" => {
@@ -1308,6 +1559,27 @@ fn drawing<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder) {
                     esc(&name)
                 );
                 anchored(ctx, node, &g, x, y, cx, cy, &graphic.replacen("<pic:spPr><a:xfrm>", &format!("<pic:spPr><a:xfrm{rot}>"), 1), &name)
+            } else if let Some(obj) = node.children().find(|c| is(*c, "object")) {
+                // A chart object (`Object N/content.xml`): the same reader and `c:chartSpace` writer as the charts of a presentation.
+                let Some(href) = attr(obj, "href") else { return };
+                let dir = href.trim_start_matches("./").trim_end_matches('/');
+                let Ok(Some(bytes)) = ctx.archive.read(&format!("{dir}/content.xml")) else { return };
+                let Some(content) = String::from_utf8(bytes).ok() else { return };
+                // The chart as the document had it (`ibis-chart.xml`, decision D1), where the file has it; else what ODF's chart says.
+                let exact = ctx.archive.read(&format!("{dir}/ibis-chart.xml")).ok().flatten().and_then(|b| String::from_utf8(b).ok());
+                let xml = match exact {
+                    Some(x) => x,
+                    None => {
+                        let Some(chart) = crate::ods::chart::read_chart(&content, &[]) else { return };
+                        ibis_formats::xls_chart::chart_xml(&chart, &crate::ods::chart::OdsCells { tables: Vec::new(), formats: Default::default() }, &|n| format!("Series{n}"))
+                    }
+                };
+                ctx.charts.push(xml);
+                let rid = format!("rIdC{}", ctx.charts.len());
+                let id = ctx.drawing_id + 1;
+                let name = attr(node, "name").map(str::to_string).unwrap_or_else(|| format!("Chart {id}"));
+                let graphic = format!(r#"<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="{rid}"/></a:graphicData></a:graphic>"#);
+                anchored(ctx, node, &g, x, y, cx, cy, &graphic, &name)
             } else if let Some(tb) = node.children().find(|c| is(*c, "text-box")) {
                 let mut body = String::new();
                 blocks(tb, ctx, None, &mut body);
@@ -1343,6 +1615,12 @@ fn drawing<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder) {
             let y = attr(node, "y").and_then(emu).unwrap_or(0);
             let (x, y, rot) = transformed(node, x, y, cx, cy);
             let eg = node.children().find(|c| is(*c, "enhanced-geometry"));
+            // The shape mirrored (`draw:mirror-horizontal`, `-vertical` of its geometry) is flipped.
+            let mirror = format!(
+                "{}{}",
+                if eg.and_then(|e| attr(e, "mirror-horizontal")) == Some("true") { r#" flipH="1""# } else { "" },
+                if eg.and_then(|e| attr(e, "mirror-vertical")) == Some("true") { r#" flipV="1""# } else { "" }
+            );
             // The geometry as the equations and the path of the file give it for the shape's size (in 1/100 mm).
             let geometry = eg.and_then(|eg| crate::enhanced_geometry::evaluate_in(eg, (cx as f64 / 360.0, cy as f64 / 360.0), true));
             let (geom_xml, text_rect) = match &geometry {
@@ -1375,7 +1653,7 @@ fn drawing<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder) {
                 pad("right"),
                 pad("bottom")
             );
-            anchored(ctx, node, &g, x, y, cx, cy, &graphic.replacen("<wps:spPr><a:xfrm>", &format!("<wps:spPr><a:xfrm{rot}>"), 1), &name)
+            anchored(ctx, node, &g, x, y, cx, cy, &graphic.replacen("<wps:spPr><a:xfrm>", &format!("<wps:spPr><a:xfrm{rot}{mirror}>"), 1), &name)
         }
         "connector" | "line" => {
             let get = |k: &str| attr(node, k).and_then(emu);
@@ -1390,8 +1668,33 @@ fn drawing<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder) {
             anchored(ctx, node, &g, x, y, cx, cy, &graphic, &name)
         }
         "g" => {
+            let outer = ctx.group.take();
+            let anchor = attr(node, "anchor-type").map(str::to_string).or_else(|| outer.as_ref().and_then(|(_, a)| a.clone()));
+            ctx.group = Some((g.clone(), anchor));
+            // A group inside a group is part of the group; the outermost makes the `wpg:wgp`.
+            let outermost = ctx.group_collect.is_none();
+            if outermost {
+                ctx.group_collect = Some(Vec::new());
+            }
             for child in node.children().filter(|c| c.is_element()) {
                 drawing(child, ctx, rb);
+            }
+            let collected = if outermost { ctx.group_collect.take() } else { None };
+            let own_group = ctx.group.take();
+            ctx.group = outer;
+            if let Some(members) = collected.filter(|m| !m.is_empty()) {
+                let (x0, y0) = (members.iter().map(|m| m.0).min().unwrap_or(0), members.iter().map(|m| m.1).min().unwrap_or(0));
+                let (x1, y1) = (members.iter().map(|m| m.0 + m.2).max().unwrap_or(0), members.iter().map(|m| m.1 + m.3).max().unwrap_or(0));
+                let (w, h) = ((x1 - x0).max(1), (y1 - y0).max(1));
+                let inner: String = members.into_iter().map(|m| m.4).collect();
+                let graphic = format!(
+                    r#"<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"><wpg:wgp xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"><wpg:cNvGrpSpPr/><wpg:grpSpPr><a:xfrm><a:off x="{x0}" y="{y0}"/><a:ext cx="{w}" cy="{h}"/><a:chOff x="{x0}" y="{y0}"/><a:chExt cx="{w}" cy="{h}"/></a:xfrm></wpg:grpSpPr>{inner}</wpg:wgp></a:graphicData></a:graphic>"#
+                );
+                let name = attr(node, "name").unwrap_or("Group").to_string();
+                let gprops = own_group.map(|(p, _)| p).unwrap_or_default();
+                let xml = anchored(ctx, node, &gprops, x0, y0, w, h, &graphic, &name);
+                run(rb, None, &xml);
+                rb.at_space = false;
             }
             return;
         }
@@ -1401,6 +1704,7 @@ fn drawing<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder) {
     rb.at_space = false;
 }
 
+// limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
 fn paragraph<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usize, usize)>, out: &mut String) {
     let style = attr(node, "style-name").and_then(|n| ctx.styles.get("paragraph", n));
     let heading = node.tag_name().name() == "h";
@@ -1531,7 +1835,7 @@ fn paragraph<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usize, usi
     // The paragraph mark has the text properties too (an empty paragraph is as high as its mark's font).
     let mark = if base_rpr.is_empty() { String::new() } else { format!("<w:rPr>{base_rpr}</w:rPr>") };
     let ppr_all = format!("{head}{direct}{mark}");
-    let mut rb = RunBuilder { xml: String::new(), at_space: true, base_rpr, para_style: style.map(|s| s.name.clone()) };
+    let mut rb = RunBuilder { xml: String::new(), at_space: true, base_rpr, para_style: style.map(|s| s.name.clone()), open_changes: Vec::new() };
     // `fo:break-before="column"` is a column break as the first run of the paragraph (measured with todocx on 083: `<w:br w:type="column"/>`;
     // the section has one column, so Word breaks the page there). Table cells are left as they were (not measured).
     // A paragraph that names a master page starts a section and has none (025: Word's docx has no column break there).
@@ -1552,6 +1856,12 @@ fn blocks<'a>(parent: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usize, usiz
         match child.tag_name().name() {
             "p" | "h" => paragraph(child, ctx, list, out),
             "list" => list_block(child, ctx, list, out),
+            // Past `MAX_TABLE_NESTING` (one limit for every format, GitHub issue #351): the table's paragraphs, in order, not the nest.
+            "table" if child.ancestors().skip(1).filter(|n| n.is_element() && n.tag_name().name() == "table").count() >= ibis_doc_model::MAX_TABLE_NESTING => {
+                for p in child.descendants().filter(|n| n.is_element() && odf_element(*n) && matches!(n.tag_name().name(), "p" | "h")) {
+                    paragraph(p, ctx, list, out);
+                }
+            }
             "table" => table(child, ctx, out),
             "section" if !is_shown(child) => {}
             "numbered-paragraph" | "section" | "index-body" | "table-of-content" | "alphabetical-index" | "illustration-index" | "table-index" | "user-index" | "bibliography" | "index-title" => blocks(child, ctx, list, out),
@@ -1588,6 +1898,7 @@ const TABLE_TOO_LARGE: &str = "ODT の表を展開すると大きすぎます"; 
 
 fn table<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, out: &mut String) {
     // A table whose every row is hidden is not in the document.
+    // limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
     fn has_shown_row(n: Node) -> bool {
         n.children().filter(|c| c.is_element() && odf_element(*c)).any(|c| match c.tag_name().name() {
             "table-header-rows" | "table-rows" | "table-row-group" => is_shown(c) && has_shown_row(c),
@@ -1606,6 +1917,7 @@ fn table<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, out: &mut String) {
     let mut cols: Vec<i64> = Vec::new();
     // Whether each column has `style:use-optimal-column-width` (its own style, else the default style of the family, else false).
     let mut optimal: Vec<bool> = Vec::new();
+    // limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
     fn collect_cols<'a>(n: Node<'a, 'a>, ctx: &Ctx<'a>, cols: &mut Vec<i64>, optimal: &mut Vec<bool>) {
         for c in n.children().filter(|c| c.is_element()) {
             match c.tag_name().name() {
@@ -1653,6 +1965,22 @@ fn table<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, out: &mut String) {
     }
     let total: i64 = cols.iter().sum();
     out.push_str("<w:tbl><w:tblPr>");
+    // A floating table (`ibis:float` of the table: its anchors, place and distance from the text; ODF has no floating table).
+    if let Some(f) = attr(node, "float") {
+        let t: Vec<&str> = f.split_whitespace().collect();
+        if let [ha, va, x, xs, y, ys, l, r, tp, bt] = t[..] {
+            let spec = |axis: &str, v: &str| match (axis, v) {
+                (_, "-") => String::new(),
+                ("x", "start") => r#" w:tblpXSpec="left""#.to_string(),
+                ("x", "end") => r#" w:tblpXSpec="right""#.to_string(),
+                ("y", "start") => r#" w:tblpYSpec="top""#.to_string(),
+                ("y", "end") => r#" w:tblpYSpec="bottom""#.to_string(),
+                ("x", v) => format!(r#" w:tblpXSpec="{v}""#),
+                (_, v) => format!(r#" w:tblpYSpec="{v}""#),
+            };
+            out.push_str(&format!(r#"<w:tblpPr w:leftFromText="{l}" w:rightFromText="{r}" w:topFromText="{tp}" w:bottomFromText="{bt}" w:vertAnchor="{va}" w:horzAnchor="{ha}"{} w:tblpX="{x}"{} w:tblpY="{y}"/>"#, spec("x", xs), spec("y", ys)));
+        }
+    }
     let width = tstyle.and_then(|t| t.table.get("width")).and_then(|w| twips(w)).unwrap_or(total);
     out.push_str(&format!(r#"<w:tblW w:w="{width}" w:type="dxa"/>"#));
     let ind = tstyle.and_then(|t| t.table.get("margin-left")).and_then(|w| twips(w)).unwrap_or(0);
@@ -1851,13 +2179,24 @@ struct Page {
     num_fmt: Option<&'static str>,
     /// `w:cols` of the page's columns (`style:columns`, ODF 1.3 20.xxx): the number of columns, the gap, and the separator line.
     cols: Option<String>,
+    /// `style:writing-mode="tb-rl"` of the page layout: the text runs top to bottom (`w:textDirection w:val="tbRl"`).
+    vertical: bool,
+    /// `w:lnNumType` of the line numbering (`text:linenumbering-configuration` of the styles).
+    lines: Option<String>,
 }
 
 /// The page of a master page (the first one when `master_name` is none or unknown), and the master page's header and footer.
 fn read_page<'a>(styles_doc: Option<&'a Document<'a>>, master_name: Option<&str>) -> (Page, Option<Node<'a, 'a>>, Option<Node<'a, 'a>>) {
-    let mut page = Page { width: 11906, height: 16838, landscape: false, top: 1440, bottom: 1440, left: 1440, right: 1440, header_distance: 720, footer_distance: 720, grid: None, num_fmt: None, cols: None };
+    let mut page = Page { width: 11906, height: 16838, landscape: false, top: 1440, bottom: 1440, left: 1440, right: 1440, header_distance: 720, footer_distance: 720, grid: None, num_fmt: None, cols: None, vertical: false, lines: None };
     let (mut header_node, mut footer_node): (Option<Node>, Option<Node>) = (None, None);
     if let Some(sd) = styles_doc {
+        if let Some(n) = sd.descendants().find(|n| is(*n, "linenumbering-configuration")).filter(|n| attr(*n, "number-lines") != Some("false")) {
+            let count_by = attr(n, "increment").and_then(|v| v.parse::<u32>().ok()).unwrap_or(1).max(1);
+            let start = attr(n, "start").and_then(|v| v.parse::<u32>().ok()).unwrap_or(1);
+            let distance = attr(n, "offset").and_then(twips).unwrap_or(0);
+            let restart = if attr(n, "restart-on-page") == Some("true") { "newPage" } else { "continuous" };
+            page.lines = Some(format!(r#"<w:lnNumType w:countBy="{count_by}" w:start="{}" w:distance="{distance}" w:restart="{restart}"/>"#, start.saturating_sub(1)));
+        }
         let master = sd
             .descendants()
             .filter(|n| is(*n, "master-page"))
@@ -1873,6 +2212,7 @@ fn read_page<'a>(styles_doc: Option<&'a Document<'a>>, master_name: Option<&str>
                 page.width = tw("page-width").unwrap_or(page.width);
                 page.height = tw("page-height").unwrap_or(page.height);
                 page.landscape = p.get("print-orientation").map(String::as_str) == Some("landscape");
+                page.vertical = p.get("writing-mode").map(String::as_str) == Some("tb-rl");
                 // A negative `fo:margin-top` / `fo:margin-bottom` (Word writes a docx's negative, "exact" margin so) is not a valid
                 // length for a margin: Word reads it as its default margin, 3.5 cm (1985 twips) at the top and 3.0 cm (1701) at the
                 // bottom, and the header and the footer at 720 (measured: margin-top -1.5, -0.709, -0.4, -0.2 and -0.05 in all give
@@ -1973,6 +2313,20 @@ fn read_page<'a>(styles_doc: Option<&'a Document<'a>>, master_name: Option<&str>
                         page.grid = Some((kind, height / lines, char_space));
                     }
                 }
+                // The grid exactly as the document had it (`ibis:doc-grid` "type pitch charSpace", the numbers of `w:docGrid`): ODF's lines per page cannot say the pitch to the twip.
+                if let Some(g) = p.get("doc-grid") {
+                    let t: Vec<&str> = g.split_whitespace().collect();
+                    if let [kind, pitch, cs] = t[..] {
+                        let kind = match kind {
+                            "lines" => "lines",
+                            "linesAndChars" => "linesAndChars",
+                            _ => "snapToChars",
+                        };
+                        if let (Ok(pitch), Ok(cs)) = (pitch.parse::<i64>(), cs.parse::<i64>()) {
+                            page.grid = Some((kind, pitch, cs));
+                        }
+                    }
+                }
             }
         }
     }
@@ -2051,6 +2405,7 @@ struct SecProps {
     continuous: bool,
 }
 
+// limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
 fn body_blocks<'a>(parent: Node<'a, 'a>, ctx: &mut Ctx<'a>, out: &mut String, st: &mut Sections) {
     for child in parent.children().filter(|c| c.is_element() && odf_element(*c)) {
         let name = child.tag_name().name();
@@ -2139,7 +2494,11 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         }
     };
     let content_text = read("content.xml")?.ok_or_else(|| Error::new("ODT に content.xml がありません"))?; // i18n-ok
+    crate::check_nesting("content.xml", &content_text)?;
     let styles_text = read("styles.xml")?;
+    if let Some(t) = &styles_text {
+        crate::check_nesting("styles.xml", t)?;
+    }
     let meta_text = read("meta.xml")?;
     let content = Document::parse(&content_text).map_err(|e| Error::new(format!("ODT content.xml 解析エラー: {e}")))?; // i18n-ok
     let styles_doc = match &styles_text {
@@ -2163,7 +2522,12 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         last_num: HashMap::new(),
         links: Vec::new(),
         images: Vec::new(),
+        charts: Vec::new(),
+        group_collect: None,
+        changes: HashMap::new(),
+        change_id: 0,
         drawing_id: 0,
+        group: None,
         bookmark_id: 0,
         footnotes: Vec::new(),
         endnotes: Vec::new(),
@@ -2177,6 +2541,30 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
                 ctx.list_nodes.insert(name.to_string(), n);
             }
         }
+    }
+
+    // The tracked changes: an insertion has its place in the text (`text:change-start` .. `text:change-end`), a deletion its text in the region.
+    for region in content.descendants().filter(|n| is(*n, "changed-region")) {
+        let Some(id) = attr(region, "id") else { continue };
+        let Some(kind) = region.children().find(|c| is(*c, "insertion") || is(*c, "deletion") || is(*c, "format-change")) else { continue };
+        let info = kind.children().find(|c| is(*c, "change-info"));
+        let field = |name: &str| info.and_then(|i| i.children().find(|c| is(*c, name))).map(|c| c.text().unwrap_or("").to_string()).unwrap_or_default();
+        let text: Vec<String> = kind.children().filter(|c| is(*c, "p")).map(|p| p.descendants().filter(|t| t.is_text()).map(|t| t.text().unwrap_or("")).collect::<String>()).collect();
+        // A change of formatting keeps the formatting the text had before (`ibis:before`, its text properties).
+        let (code, text) = if is(kind, "format-change") {
+            let before: Props = kind
+                .children()
+                .find(|c| is(*c, "before"))
+                .and_then(|b| b.children().find(|c| is(*c, "text-properties")))
+                .map(|tp| tp.attributes().map(|a| (a.name().to_string(), a.value().to_string())).collect())
+                .unwrap_or_default();
+            (2u8, rpr(&before, &styles))
+        } else if is(kind, "insertion") {
+            (0u8, text.join("\n"))
+        } else {
+            (1u8, text.join("\n"))
+        };
+        ctx.changes.insert(id.to_string(), (code, field("creator"), field("date"), text));
     }
 
     // The sections and their pages: one page layout, header and footer per master page in use.
@@ -2197,7 +2585,9 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         body_xml.push_str("<w:p/>");
     }
     struct PageInfo {
-        master: Option<String>,
+        /// The master page that the name resolved to (an unknown name is the first master page, as `read_page` reads it): the key the
+        /// pages are shared by, so that names that do not exist do not each expand the header and footer again (#342).
+        master: Option<roxmltree::NodeId>,
         page: Page,
         header: Option<String>,
         footer: Option<String>,
@@ -2211,7 +2601,9 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
     let mut infos: Vec<PageInfo> = Vec::new();
     let mut info_of: Vec<usize> = Vec::new();
     for (m, _, _, _) in &sections.list {
-        let idx = match infos.iter().position(|i| i.master == *m) {
+        let master = styles_doc.as_ref().and_then(|sd| sd.descendants().find(|n| is(*n, "master-page") && m.as_deref().is_none_or(|m| attr(*n, "name") == Some(m))).or_else(|| sd.descendants().find(|n| is(*n, "master-page"))));
+        let resolved = master.map(|n| n.id());
+        let idx = match infos.iter().position(|i| i.master == resolved) {
             Some(i) => i,
             None => {
                 let (page, hn, fnode) = read_page(styles_doc.as_ref(), m.as_deref());
@@ -2236,7 +2628,6 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
                 // ODF 1.3 `style:header-first`/`style:footer-first`: Word's .docx of such a master page has the section's
                 // `w:titlePg` and `w:headerReference w:type="first"` (measured with -SaveAs todocx: 3 master pages with a
                 // `style:header` and a `style:header-first` each give 3 sections with titlePg and 2 header references).
-                let master = styles_doc.as_ref().and_then(|sd| sd.descendants().find(|n| is(*n, "master-page") && m.as_deref().is_none_or(|m| attr(*n, "name") == Some(m))).or_else(|| sd.descendants().find(|n| is(*n, "master-page"))));
                 let mut first = |tag: &str| {
                     let node = master?.children().find(|c| is(*c, tag))?;
                     let mut x = String::new();
@@ -2252,12 +2643,48 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
                 // number 30 is on page 1; the settings get `w:evenAndOddHeaders`).
                 let header_left = first("header-left");
                 let footer_left = first("footer-left");
-                infos.push(PageInfo { master: m.clone(), page, header, footer, header_first, footer_first, header_left, footer_left });
+                infos.push(PageInfo { master: resolved, page, header, footer, header_first, footer_first, header_left, footer_left });
                 infos.len() - 1
             }
         };
         info_of.push(idx);
     }
+    // The numbering and place of the notes (`text:notes-configuration` of styles.xml) as `w:footnotePr` and `w:endnotePr`.
+    let notes_xml: String = styles_doc
+        .as_ref()
+        .map(|sd| {
+            let mut out = String::new();
+            for class in ["footnote", "endnote"] {
+                let Some(n) = sd.descendants().find(|n| is(*n, "notes-configuration") && attr(*n, "note-class") == Some(class)) else { continue };
+                let ibis_fmt = n.attributes().find(|a| a.name() == "num-format" && a.namespace() == Some("urn:ibis:office")).map(|a| a.value().to_string());
+                let fmt = ibis_fmt.unwrap_or_else(|| {
+                    match n.attributes().find(|a| a.name() == "num-format" && a.namespace() != Some("urn:ibis:office")).map(|a| a.value()) {
+                        Some("I") => "upperRoman",
+                        Some("i") => "lowerRoman",
+                        Some("A") => "upperLetter",
+                        Some("a") => "lowerLetter",
+                        _ => "decimal",
+                    }
+                    .to_string()
+                });
+                let pos = if class == "footnote" { attr(n, "footnotes-position") } else { attr(n, "endnotes-position") };
+                let pos = match pos {
+                    Some("text") => "beneathText",
+                    Some("section") => "sectEnd",
+                    Some("document") => "docEnd",
+                    _ => "pageBottom",
+                };
+                let restart = match attr(n, "start-numbering-at") {
+                    Some("chapter") => "eachSect",
+                    Some("page") => "eachPage",
+                    _ => "continuous",
+                };
+                let start = attr(n, "start-value").and_then(|v| v.parse::<u32>().ok()).unwrap_or(0) + 1;
+                out.push_str(&format!(r#"<w:{class}Pr><w:pos w:val="{pos}"/><w:numFmt w:val="{fmt}"/><w:numStart w:val="{start}"/><w:numRestart w:val="{restart}"/></w:{class}Pr>"#));
+            }
+            out
+        })
+        .unwrap_or_default();
     let sect_of = |k: usize| -> String {
         let info = &infos[info_of[k]];
         let page = &info.page;
@@ -2281,11 +2708,12 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         if info.footer_left.is_some() {
             sect.push_str(&format!(r#"<w:footerReference w:type="even" r:id="rIdFtrL{}"/>"#, info_of[k] + 1));
         }
+        sect.push_str(&notes_xml);
         if extra.continuous {
             sect.push_str(r#"<w:type w:val="continuous"/>"#);
         }
         sect.push_str(&format!(
-            r#"<w:pgSz w:w="{}" w:h="{}"{}/><w:pgMar w:top="{}" w:right="{}" w:bottom="{}" w:left="{}" w:header="{}" w:footer="{}" w:gutter="0"/>{}{}{}{}</w:sectPr>"#,
+            r#"<w:pgSz w:w="{}" w:h="{}"{}/><w:pgMar w:top="{}" w:right="{}" w:bottom="{}" w:left="{}" w:header="{}" w:footer="{}" w:gutter="0"/>{}{}{}{}{}</w:sectPr>"#,
             page.width,
             page.height,
             if page.landscape { r#" w:orient="landscape""# } else { "" },
@@ -2296,12 +2724,14 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
             page.header_distance,
             page.footer_distance,
             {
+                let lines = page.lines.clone().unwrap_or_default();
                 let fmt = page.num_fmt.map(|f| format!(r#" w:fmt="{f}""#)).unwrap_or_default();
                 let start = sections.starts.get(&sections.list[k].1).map(|n| format!(r#" w:start="{n}""#)).unwrap_or_default();
-                if fmt.is_empty() && start.is_empty() { String::new() } else { format!("<w:pgNumType{fmt}{start}/>") }
+                if fmt.is_empty() && start.is_empty() { lines } else { format!("{lines}<w:pgNumType{fmt}{start}/>") }
             },
             extra.cols.clone().or_else(|| page.cols.clone()).unwrap_or_default(),
             if info.header_first.is_some() || info.footer_first.is_some() { "<w:titlePg/>" } else { "" },
+            if page.vertical { r#"<w:textDirection w:val="tbRl"/>"# } else { "" },
             page.grid
                 .map(|(kind, pitch, cs)| {
                     let cs = if cs != 0 { format!(r#" w:charSpace="{cs}""#) } else { String::new() };
@@ -2362,11 +2792,23 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
             _ => continue,
         };
         let parent = s.parent.as_deref().and_then(|p| styles.id(&s.family, p));
-        styles_xml.push_str(&format!(r#"<w:style w:type="{kind}" w:styleId="{}"><w:name w:val="{}"/>"#, styles.style_id(i), esc(&format!("{} ({})", s.display, i))));
+        styles_xml.push_str(&format!(r#"<w:style w:type="{kind}" w:styleId="{}"><w:name w:val="{}"/>"#, styles.style_id(i), esc(&s.model_name.clone().unwrap_or_else(|| format!("{} ({})", strip_index(&s.display), i)))));
         match parent {
             Some(p) => styles_xml.push_str(&format!(r#"<w:basedOn w:val="{p}"/>"#)),
             None if based && kind == "paragraph" => styles_xml.push_str(r#"<w:basedOn w:val="Normal"/>"#),
             None => {}
+        }
+        if let Some(next) = s.next.as_deref().and_then(|n| styles.id(&s.family, n)) {
+            styles_xml.push_str(&format!(r#"<w:next w:val="{next}"/>"#));
+        }
+        if s.auto_update {
+            styles_xml.push_str("<w:autoRedefine/>");
+        }
+        if let Some(u) = &s.ui_priority {
+            styles_xml.push_str(&format!(r#"<w:uiPriority w:val="{}"/>"#, esc(u)));
+        }
+        if s.quick {
+            styles_xml.push_str("<w:qFormat/>");
         }
         if kind == "paragraph" {
             let mut p = if s.tabs.is_empty() && s.tabs_cleared {
@@ -2409,6 +2851,86 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
 
     let part = |tag: &str, inner: &str| format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:{tag} {ns}>{inner}</w:{tag}>"#);
 
+    // What the file keeps in the set `ibisOffice` of settings.xml (decision D1): the flags and numbers of the document's settings.
+    let mut ibis_settings = String::new();
+    let mut compat_mode = String::from("15");
+    let mut font_table = String::new();
+    let mut theme_fonts: HashMap<String, String> = HashMap::new();
+    let mut theme_lang = String::new();
+    if let Some(text) = read("settings.xml")?
+        && let Some(sd) = crate::parse_lenient(&text, false)
+    {
+        for item in sd.descendants().filter(|n| is(*n, "config-item")) {
+            let (Some(name), value) = (attr(item, "name"), item.text().unwrap_or("").trim()) else { continue };
+            let on = value == "true";
+            if let Some(font) = name.strip_prefix("FontTable.") {
+                let f: Vec<&str> = value.splitn(6, '|').collect();
+                if let [charset, family, pitch, panose, csb0, alt] = f[..] {
+                    font_table.push_str(&format!(r#"<w:font w:name="{}">"#, esc(font)));
+                    if !alt.is_empty() {
+                        font_table.push_str(&format!(r#"<w:altName w:val="{}"/>"#, esc(alt)));
+                    }
+                    if !panose.is_empty() {
+                        font_table.push_str(&format!(r#"<w:panose1 w:val="{}"/>"#, esc(panose)));
+                    }
+                    if !charset.is_empty() {
+                        font_table.push_str(&format!(r#"<w:charset w:val="{charset}"/>"#));
+                    }
+                    if !family.is_empty() {
+                        font_table.push_str(&format!(r#"<w:family w:val="{}"/>"#, esc(family)));
+                    }
+                    if !pitch.is_empty() {
+                        font_table.push_str(&format!(r#"<w:pitch w:val="{}"/>"#, esc(pitch)));
+                    }
+                    if !csb0.is_empty() {
+                        font_table.push_str(&format!(r#"<w:sig w:usb0="00000000" w:usb1="00000000" w:usb2="00000000" w:usb3="00000000" w:csb0="{csb0}" w:csb1="00000000"/>"#));
+                    }
+                    font_table.push_str("</w:font>");
+                }
+            } else if let Some(k) = name.strip_prefix("ThemeFont.") {
+                theme_fonts.insert(k.to_string(), value.to_string());
+            } else if let Some(k) = name.strip_prefix("ThemeFontLang.") {
+                theme_lang.push_str(&format!(r#" w:{k}="{}""#, esc(value)));
+            } else if name == "TrackChanges" {
+                if on {
+                    ibis_settings.push_str("<w:trackRevisions/>");
+                }
+            } else if let Some((_, tag)) = [
+                ("DrawingGridHorizontalSpacing", "drawingGridHorizontalSpacing"),
+                ("DrawingGridVerticalSpacing", "drawingGridVerticalSpacing"),
+                ("DrawingGridHorizontalOrigin", "drawingGridHorizontalOrigin"),
+                ("DrawingGridVerticalOrigin", "drawingGridVerticalOrigin"),
+                ("DrawingGridHorizontalEvery", "displayHorizontalDrawingGridEvery"),
+                ("DrawingGridVerticalEvery", "displayVerticalDrawingGridEvery"),
+            ]
+            .iter()
+            .find(|(n, _)| *n == name)
+            {
+                ibis_settings.push_str(&format!(r#"<w:{tag} w:val="{}"/>"#, esc(value)));
+            } else if name == "DrawingGridOriginFromMargins" {
+                if !on {
+                    ibis_settings.push_str("<w:doNotUseMarginsForDrawingGridOrigin/>");
+                }
+            } else if name == "CompatibilityMode" {
+                compat_mode = value.to_string();
+            } else if name == "DefaultImageDpi" {
+                ibis_settings.push_str(&format!(r#"<w14:defaultImageDpi w14:val="{}"/>"#, esc(value)));
+            } else if name == "SaveFrequency" {
+                ibis_settings.push_str(&format!(r#"<w:saveFrequency w:val="{}"/>"#, esc(value)));
+            } else if on && let Some((_, _, tag)) = crate::odt_write::IBIS_FLAGS.iter().find(|(n, ..)| *n == name) {
+                match tag.strip_prefix("characterSpacingControl:") {
+                    Some(v) => ibis_settings.push_str(&format!(r#"<w:characterSpacingControl w:val="{v}"/>"#)),
+                    None => ibis_settings.push_str(&format!("<{tag}/>")),
+                }
+            }
+        }
+    }
+    if !theme_lang.is_empty() {
+        ibis_settings.push_str(&format!("<w:themeFontLang{theme_lang}/>"));
+    }
+    if let Some(tab) = styles.default_para.as_ref().and_then(|d| d.para.get("tab-stop-distance")).and_then(|v| twips(v)) {
+        ibis_settings.push_str(&format!(r#"<w:defaultTabStop w:val="{tab}"/>"#));
+    }
     let mut ct = String::from(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="gif" ContentType="image/gif"/><Default Extension="bmp" ContentType="image/bmp"/><Default Extension="emf" ContentType="image/x-emf"/><Default Extension="wmf" ContentType="image/x-wmf"/><Default Extension="svg" ContentType="image/svg+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>"#,
     );
@@ -2438,8 +2960,18 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
             ct.push_str(&format!(r#"<Override PartName="/word/footerL{0}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>"#, i + 1));
         }
     }
+    for i in 0..ctx.charts.len() {
+        ct.push_str(&format!(r#"<Override PartName="/word/charts/chart{}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>"#, i + 1));
+    }
+    if !font_table.is_empty() {
+        ct.push_str(r#"<Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/>"#);
+    }
+    if !theme_fonts.is_empty() {
+        ct.push_str(r#"<Override PartName="/word/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>"#);
+    }
+    ct.push_str(r#"<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>"#);
     ct.push_str("</Types>");
-    let pkg_rels = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>"#;
+    let pkg_rels = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>"#;
     let mut doc_rels = String::from(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdNum" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/><Relationship Id="rIdSet" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>"#,
     );
@@ -2475,16 +3007,61 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
     for (i, img) in ctx.images.iter().enumerate() {
         doc_rels.push_str(&format!(r#"<Relationship Id="rIdI{}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/{}"/>"#, i + 1, img.name));
     }
+    for i in 0..ctx.charts.len() {
+        doc_rels.push_str(&format!(r#"<Relationship Id="rIdC{0}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="charts/chart{0}.xml"/>"#, i + 1));
+    }
+    if !font_table.is_empty() {
+        doc_rels.push_str(r#"<Relationship Id="rIdFonts" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/>"#);
+    }
+    if !theme_fonts.is_empty() {
+        doc_rels.push_str(r#"<Relationship Id="rIdTheme" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>"#);
+    }
     doc_rels.push_str("</Relationships>");
 
     let title = meta_text
         .as_deref()
-        .and_then(|t| Document::parse(t).ok().and_then(|d| d.descendants().find(|n| is(*n, "title")).and_then(|n| n.text().map(str::to_string))))
+        .and_then(|t| crate::parse_lenient(t, false).and_then(|d| d.descendants().find(|n| is(*n, "title")).and_then(|n| n.text().map(str::to_string))))
         .unwrap_or_default();
-    let core_xml = format!(
-        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>{}</dc:title></cp:coreProperties>"#,
-        esc(&title)
-    );
+    // The document's properties: ODF's meta.xml as the core and the extended properties.
+    let (core_xml, app_xml) = {
+        let meta_doc = meta_text.as_deref().and_then(|t| crate::parse_lenient(t, false));
+        let field = |name: &str| meta_doc.as_ref().and_then(|d| d.descendants().find(|n| is(*n, name))).and_then(|n| n.text()).map(str::trim).filter(|t| !t.is_empty()).map(str::to_string);
+        let user = |name: &str| {
+            meta_doc.as_ref().and_then(|d| d.descendants().find(|n| is(*n, "user-defined") && attr(*n, "name") == Some(name))).and_then(|n| n.text()).map(str::trim).filter(|t| !t.is_empty()).map(str::to_string)
+        };
+        let mut core = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">"#);
+        let mut put = |tag: &str, v: Option<String>, date: bool| {
+            if let Some(v) = v {
+                if date {
+                    core.push_str(&format!(r#"<{tag} xsi:type="dcterms:W3CDTF">{}</{tag}>"#, esc(&v)));
+                } else {
+                    core.push_str(&format!("<{tag}>{}</{tag}>", esc(&v)));
+                }
+            }
+        };
+        put("dc:title", Some(title.clone()).filter(|t| !t.is_empty()), false);
+        put("dc:subject", field("subject"), false);
+        put("dc:creator", field("initial-creator"), false);
+        put("cp:keywords", field("keyword"), false);
+        put("dc:description", field("description"), false);
+        // The writer puts the last modifier in `dc:creator` and the date in `dc:date` of meta.xml (ODF's names); the reader finds them among the fields of the meta element.
+        put("cp:lastModifiedBy", meta_doc.as_ref().and_then(|d| d.descendants().find(|n| is(*n, "creator") && n.parent().is_some_and(|p| is(p, "meta")))).and_then(|n| n.text()).map(str::to_string), false);
+        put("cp:revision", field("editing-cycles"), false);
+        put("cp:category", user("Category"), false);
+        put("dcterms:created", field("creation-date"), true);
+        put("dcterms:modified", meta_doc.as_ref().and_then(|d| d.descendants().find(|n| is(*n, "date") && n.parent().is_some_and(|p| is(p, "meta")))).and_then(|n| n.text()).map(str::to_string), true);
+        put("cp:lastPrinted", field("print-date"), false);
+        core.push_str("</cp:coreProperties>");
+        let mut app = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">"#);
+        if let Some(c) = user("Company") {
+            app.push_str(&format!("<Company>{}</Company>", esc(&c)));
+        }
+        if let Some(m) = user("Manager") {
+            app.push_str(&format!("<Manager>{}</Manager>", esc(&m)));
+        }
+        app.push_str("</Properties>");
+        (core, app)
+    };
 
     let mut w = Writer::new();
     let mut add = |name: &str, bytes: &[u8]| w.add(name, EntryMeta::new(), bytes).map_err(|e| Error::new(e.to_string()));
@@ -2496,7 +3073,7 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
     add("word/numbering.xml", numbering_xml.as_bytes())?;
     // Word 2013 and later (compatibility mode 15): a table's indent is its edge, as Word reads the file.
     let even_odd = if infos.iter().any(|i| i.header_left.is_some() || i.footer_left.is_some()) { "<w:evenAndOddHeaders/>" } else { "" };
-    let settings_xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="{W_NS}">{even_odd}<w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>"#);
+    let settings_xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="{W_NS}" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml">{even_odd}{ibis_settings}<w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="{compat_mode}"/></w:compat></w:settings>"#);
     add("word/settings.xml", settings_xml.as_bytes())?;
     let part_rels = {
         let mut r = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">"#);
@@ -2554,7 +3131,27 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
     for img in &ctx.images {
         add(&format!("word/media/{}", img.name), &img.bytes)?;
     }
+    for (i, c) in ctx.charts.iter().enumerate() {
+        add(&format!("word/charts/chart{}.xml", i + 1), c.as_bytes())?;
+    }
     add("docProps/core.xml", core_xml.as_bytes())?;
+    add("docProps/app.xml", app_xml.as_bytes())?;
+    if !font_table.is_empty() {
+        let xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:fonts xmlns:w="{W_NS}">{font_table}</w:fonts>"#);
+        add("word/fontTable.xml", xml.as_bytes())?;
+    }
+    if !theme_fonts.is_empty() {
+        let set = |name: &str| {
+            let f = |script: &str| theme_fonts.get(&format!("{name}.{script}")).map(|v| esc(v)).unwrap_or_default();
+            format!(r#"<a:{name}Font><a:latin typeface="{}"/><a:ea typeface="{}"/><a:cs typeface="{}"/></a:{name}Font>"#, f("latin"), f("ea"), f("cs"))
+        };
+        let xml = format!(
+            r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office Theme"><a:themeElements><a:fontScheme name="Office">{}{}</a:fontScheme></a:themeElements></a:theme>"#,
+            set("major"),
+            set("minor")
+        );
+        add("word/theme/theme1.xml", xml.as_bytes())?;
+    }
     w.finish().map_err(|e| Error::new(e.to_string()))
 }
 

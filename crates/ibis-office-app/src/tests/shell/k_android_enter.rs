@@ -4,7 +4,7 @@
 //! K-android (design: `tasks/doc/test-design/K-android-safe-area-kbd-enter.md`; the numbers AE... and AK... are that document's): what an Android soft keyboard's Enter does
 //! in a cell being typed into, and where the keyboard's toolbar sits above the keyboard. `crates/gpui-android` is empty on a desktop, so the scenarios drive the same
 //! input hooks the Android platform calls (`gpui-android` `handle_ime_events`: `replace_text_in_range` for `commitText`, `replace_and_mark_text_in_range` for
-//! `setComposingText`, a `KeyDown` of "enter" for a key event) and read the keyboard through `SlideEditor::soft_keyboard` (what `os_keyboard` reads from
+//! `setComposingText`, a `KeyDown` of "enter" for a key event) and read the keyboard through `BaseEditor::soft_keyboard` (what `os_keyboard` reads from
 //! `gpui_android::keyboard()`). The emulator (the design's section 5) is the proof of the activity's own part (Java): no scenario here is.
 use crate::shell::keyboard_toolbar::{KeyboardKind, SoftKeyboard};
 use crate::shell::scenario::{Scenario, button_probe as buttons};
@@ -26,6 +26,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::kand_sa2_the_keyboards_height_is_what_covers_the_view_below_its_margin", sa2_keyboard),
         ("shell::kand_sa3_the_chrome_stays_inside_the_safe_area", sa3_layout),
         ("shell::kand_sa4_the_keyboards_toolbar_sits_above_the_keyboard_inside_the_safe_area", sa4_keyboard_layout),
+        ("shell::kand_sa5_the_menu_bar_is_above_android_11s_three_button_bar", sa5_three_button_navigation),
     ]
 }
 
@@ -80,7 +81,7 @@ fn phone() -> Scenario {
     let mut s = Scenario::new_document(ibis_formats::Kind::Workbook);
     s.size(390., 844.);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();
@@ -90,6 +91,11 @@ fn phone() -> Scenario {
 /// Select A1 and begin typing "12" in it: the cell is being typed into (not entered).
 fn typing_in_a1(s: &mut Scenario, text: &str) {
     s.click_cell("A1");
+    // (the scenario's click is a mouse's: the finger's use is put back, K0113)
+    s.update(|e, _, cx| {
+        e.set_touch_seen(true);
+        cx.notify();
+    });
     s.type_text(text);
 }
 
@@ -143,7 +149,7 @@ fn ae5_document_newline() {
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.size(390., 844.);
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();
@@ -229,4 +235,26 @@ fn sa4_keyboard_layout() {
     let (toolbar_bottom, _) = toolbar_and_window(&mut s, kb);
     // The keyboard covers the window's bottom 324 (the spacer under the toolbar is its 300 plus the 24 of margin the root keeps): the toolbar ends 324 above the window's bottom.
     assert!((toolbar_bottom - (844.0 - 324.0)).abs() < 1.5, "the toolbar's bottom is the keyboard's top: {toolbar_bottom}");
+}
+
+/// SA5 (K0109: an Android 11 phone with the three button navigation: 3 x 48 dp = 132 px of navigation bar at the bottom at a density of 2.75, nothing at the sides, the window placed
+/// below the status bar by the system so none at the top): the insets the activity hands over (system bars 132 at the bottom, no gesture grip, the keyboard none) are the
+/// margin the window keeps (`safe_area::compute`), and with it the bottom bar of a narrow touch window (the menu bar) ends above the navigation bar.
+fn sa5_three_button_navigation() {
+    use crate::shell::safe_area::{compute, ForcedSafeArea};
+    // bars (l t r b), cutout, gestures, ime
+    let raw = [0, 0, 0, 132, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    let area = compute(&raw, 2.75);
+    assert_eq!(area[..4], [0.0, 0.0, 0.0, 132.0], "the margin is the navigation bar's 132 px at the bottom");
+    let _area = ForcedSafeArea::new([area[0], area[1], area[2], area[3]]);
+    let _probe = buttons::Probe::new();
+    let limit = 844.0 - 132.0 + 0.5;
+    {
+        let mut s = phone();
+        s.update(|_, _, cx| cx.notify());
+        s.settle();
+        let menu = buttons::bounds("menu-button-menu.file").expect("the narrow touch window's menu bar is at the bottom");
+        assert!(f32::from(menu.bottom()) <= limit, "the document's menu bar is above the navigation bar: {:?}", menu);
+    }
+    // (The start window has the same root, `editor.rs`'s margins, as a document: the one place that keeps the content off the bars; its menu buttons carry no probe to measure.)
 }

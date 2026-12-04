@@ -11,7 +11,7 @@ use crate::shell::palette::rgb;
 use ibis_doc_model::{Command, ShapeId, ShapeKind};
 
 use crate::shell::chrome::{ShownNumber, SidebarPanel, SpinnerSpec, Typed};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The least a row or column is (as dragging a border leaves it), and the most.
@@ -31,7 +31,7 @@ pub(crate) struct CellSizePanel {
 }
 
 /// The digits a length (cm) is shown with.
-fn cm_spec() -> SpinnerSpec { SpinnerSpec::new(0.1).decimals(2) }
+fn cm_spec() -> SpinnerSpec { SpinnerSpec::new(0.1, 6).decimals(2) }
 
 /// What the field means in EMU, from 0.25 cm to 1584 cm (the size the table has is kept as it is, even outside that).
 fn length(number: &ShownNumber, value: &str) -> Option<i64> {
@@ -42,7 +42,7 @@ fn length(number: &ShownNumber, value: &str) -> Option<i64> {
 }
 
 #[ibis_office_macros::editor_ext(CellSizePanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// The rows and columns of the table cells selected (the edited cell to the one Shift+clicked).
     fn selected_cell_span(&self) -> Option<(ShapeId, (usize, usize), (usize, usize))> {
         let e = self.text_editing()?;
@@ -131,8 +131,8 @@ impl SlideEditor {
         let (height, width, error) = (p.height.clone(), p.width.clone(), p.error.clone());
         let t = crate::shell::i18n::text;
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0();
-        body = body.child(crate::shell::chrome::text_field_row(t("pptx.cell-size-panel.row-height-cm"), crate::shell::chrome::text_field(&height).unit("cm", px(24.)).spinner("pptx-cell-size-height", crate::shell::chrome::SpinnerSpec::new(0.1).min(0.25), cx, |_, _, _, _| {})));
-        body = body.child(crate::shell::chrome::text_field_row(t("pptx.cell-size-panel.column-width-cm"), crate::shell::chrome::text_field(&width).unit("cm", px(24.)).spinner("pptx-cell-size-width", crate::shell::chrome::SpinnerSpec::new(0.1).min(0.25), cx, |_, _, _, _| {})));
+        body = body.child(crate::shell::chrome::text_field_row(t("pptx.cell-size-panel.row-height-cm"), crate::shell::chrome::text_field(&height).unit("cm", px(24.)).spinner("pptx-cell-size-height", crate::shell::chrome::SpinnerSpec::new(0.1, 6).min(0.25), cx, |_, _, _, _| {})));
+        body = body.child(crate::shell::chrome::text_field_row(t("pptx.cell-size-panel.column-width-cm"), crate::shell::chrome::text_field(&width).unit("cm", px(24.)).spinner("pptx-cell-size-width", crate::shell::chrome::SpinnerSpec::new(0.1, 6).min(0.25), cx, |_, _, _, _| {})));
         if let Some(error) = error {
             body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error));
         }

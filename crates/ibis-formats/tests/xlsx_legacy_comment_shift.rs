@@ -36,6 +36,7 @@ fn text(bytes: &[u8], part: &str) -> String {
 
 #[test]
 fn a_note_follows_its_cell_when_a_row_is_inserted_or_deleted() {
+    if !fixtures_present() { return; }
     let data = with_note();
     let opened = ibis_formats::open(data.clone()).unwrap();
     let slide = opened.presentation.slides.iter().find(|s| s.name.as_deref() == Some("月次売上")).unwrap().id;
@@ -60,4 +61,9 @@ fn a_note_follows_its_cell_when_a_row_is_inserted_or_deleted() {
     let saved3 = opened.source.save(d3.presentation(), SaveOptions::default()).unwrap();
     assert!(!text(&saved3, "xl/comments1.xml").contains("<comment "));
     assert!(!text(&saved3, "xl/drawings/vmlDrawing1.vml").contains("ClientData"));
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

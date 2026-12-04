@@ -8,7 +8,7 @@ use gpui_kit::*;
 use crate::palette::rgb;
 use ibis_doc_model::{Color, Command, Rgb, Shape, ShapeKind, SlideId};
 use crate::chrome::{Shown, ShownNumber, ShownText, SidebarPanel, Typed};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 pub struct GlowPanel {
@@ -26,7 +26,7 @@ pub struct GlowPanel {
 }
 
 /// The radius, the distance and the like (pt) are shown with one digit after the decimal point.
-pub(super) fn pt_spec(max:f32)->crate::chrome::SpinnerSpec {crate::chrome::SpinnerSpec::new(1.0).range(0.0,max).decimals(1)}
+pub(super) fn pt_spec(max:f32)->crate::chrome::SpinnerSpec {crate::chrome::SpinnerSpec::new(1.0, 5).range(0.0,max).decimals(1)}
 
 /// The glow of a shape without one (what the panel starts from).
 const DEFAULT_GLOW:(Color,i64)=(Color::BLACK,63_500);
@@ -73,14 +73,14 @@ impl GlowEdit {
 
 /// A field of the effect panels (glow, shadow, gradient, pattern): `None` is a colour code (RRGGBB, no ✕, 2026-10-23
 /// ユーザー); a number has ▲▼ by `spec`. These panels apply with 適用, so ▲▼ only change the field.
-pub(super) fn effect_field(input:&Entity<InputState>,id:String,spec:Option<crate::chrome::SpinnerSpec>,unit:Option<&'static str>,cx:&Context<SlideEditor>)->crate::chrome::TextField {
+pub(super) fn effect_field(input:&Entity<InputState>,id:String,spec:Option<crate::chrome::SpinnerSpec>,unit:Option<&'static str>,cx:&Context<BaseEditor>)->crate::chrome::TextField {
     let field=crate::chrome::text_field(input).full_width();
     let field=match unit {Some(u)=>field.unit(u,px(20.)),None=>field};
     match spec {Some(spec)=>field.spinner(id,spec,cx,|_,_,_,_|{}),None=>field.no_clear()}
 }
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_glow_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.commit_marked(cx);
+        self.end_composing(cx);
         let targets: Vec<_> = self.selected_shapes().into_iter().map(|s| (self.current_slide, s.clone())).collect();
         if targets.is_empty() || targets.iter().any(|(_,s)| !matches!(s.kind, ShapeKind::Auto(_))) { return; }
         let glows:Vec<(Color,i64)>=targets.iter().filter_map(|(_,s)|match &s.kind {ShapeKind::Auto(auto)=>Some(auto.glow.unwrap_or(DEFAULT_GLOW)),_=>None}).collect();

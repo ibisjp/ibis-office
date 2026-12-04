@@ -92,7 +92,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::corpus_report_docx_t2_nowrap_fixed_cell_wraps_in_cell", t2_nowrap_fixed_cell_wraps_in_cell),
         ("docx::corpus_report_docx_h4_ptab_right_aligns_header", h4_ptab_right_aligns_header),
         ("docx::corpus_report_docx_i1_leftchars_zero_keeps_numbering_indent", i1_leftchars_zero_keeps_numbering_indent),
-        ("docx::corpus_report_docx_m1_downscaled_picture_is_averaged", m1_downscaled_picture_is_averaged),
+        ("docx::corpus_report_docx_m1_picture_is_decoded_at_the_size_shown", m1_picture_is_decoded_at_the_size_shown),
         ("docx::corpus_report_docx_s8_dash_dot_stroked_border_band", s8_dash_dot_stroked_border_band),
         ("docx::corpus_report_docx_c006_b2_ms_gothic_drawn_heavier_than_default", c006_b2_ms_gothic_drawn_heavier_than_default),
         ("docx::corpus_report_docx_c017_b1_dashed_border_has_word_pattern", c017_b1_dashed_border_has_word_pattern),
@@ -911,51 +911,73 @@ fn l6_grid_auto_multiple() {
     assert!(near(gap, 27.0, 0.5), "1.5-line paragraphs {gap:.2}pt apart; Word: 27pt");
 }
 
-/// M1「解像度の高い画像を小さく貼ると、元の解像度のまま間引いて描くため、
-/// ガビガビになる」: 1600px 四方の画像（上部は 1px の縦線）を 1 インチで貼る。
-/// 正しく縮小（面積平均）すれば縦線の帯は一様な灰色になり、列ごとの平均の
-/// 明るさのばらつきは小さい。ウィンドウを描いた画素で、その帯の列ごとの平均の
-/// 標準偏差が、元の画像を面積平均で縮小した場合の値を 8（256 階調）より大きく
-/// 超えないこと。
-fn m1_downscaled_picture_is_averaged() {
+/// M1（要件の変更が二度：GitHub #323）。2026-11-29（D05）：「大きさ・ズームごとに絵を作り直す」仕組み（`Resources::picture_at_size` の downscaled：描く大きさへ面積平均で縮めた絵）はやめた。
+/// **2026-12-01（#323 (a)・T60、ユーザー決定）：最初のデコードは「描く大きさ × 窓の倍率」で行う**（`preload::shown_hints`：文書の中の同じ画像の一番大きい置き場所の、100% の大きさをデバイス
+/// ピクセルにしたもの。1 つの関数で全形式）。12 メガピクセルの画像を隅に小さく貼っても、最初から元の大きさでは作らない（グラフィックスメモリを使い切らない）。描く大きさが保持より大きくなったとき
+/// （ズーム）は、その大きさで作り直す（`note_shown`：元の大きさを超えては伸ばさない）。つまり D05 の「画像そのものの大きさのテクスチャが 1 つ」は、(a) で**今の要件ではなくなった**。
+/// 1600px 四方の画像（`image-downscale.docx`：1・1.5・2.5 インチの 3 か所に貼る）で、今の仕組みを確かめる：
+/// （1）最初のテクスチャは、一番大きい置き場所（2.5 インチ ＝ 180pt ＝ 240px、倍率 2 で 480px）を覆い、元の大きさ（1600）より小さい。（2）それより小さく描く問い合わせは、同じテクスチャ（作り直さない）。
+/// （3）もっと大きく描く問い合わせ（300pt → 600px）は、その大きさ（600）で作り直す。（4）元の大きさを超える問い合わせ（4000px）は、元の大きさ（1600）まで（伸ばさない）。（5）それからは、小さい問い合わせも
+/// その同じテクスチャ。作り直しは別のスレッドなので、待つ（最大 20 秒）。
+fn m1_picture_is_decoded_at_the_size_shown() {
     let mut s = open("image-downscale.docx");
     let pages = pages_of(&mut s);
-    let (media, x, y, w, h) = pages.pages[0].items.iter().find_map(|i| if let Item::Picture { media, x, y, w, h } = i { Some((*media, *x, *y, *w, *h)) } else { None }).expect("the 1-inch picture");
-    let (origin, k) = s.with(|e, _| e.page_origin(0)).expect("page 1 shown");
-    let data = s.with(|e, _| e.presentation().media(media).map(|m| m.data.clone())).expect("the picture's data");
-    let source = image::load_from_memory(&data).expect("a PNG").to_luma8();
-    let (width, pixels) = s.picture();
-    let scale = width as f32 / 1200.0;
-    let height = pixels.len() as u32 / 4 / width;
-    let luma = |px: u32, py: u32| -> f32 {
-        let i = ((py * width + px) * 4) as usize;
-        pixels[i] as f32 * 0.299 + pixels[i + 1] as f32 * 0.587 + pixels[i + 2] as f32 * 0.114
+    let media = pages.pages[0].items.iter().find_map(|i| if let Item::Picture { media, .. } = i { Some(*media) } else { None }).expect("the 1-inch picture");
+    let largest_pt = pages.pages[0].items.iter().filter_map(|i| if let Item::Picture { w, h, .. } = i { Some(w.max(*h)) } else { None }).fold(0.0f32, f32::max);
+    let scale = ibis_office_base::picture_cache::display_scale();
+    // The largest place at 100 %: points to 96-dpi pixels, by the window's scale.
+    let covers = (largest_pt * 96.0 / 72.0 * scale).ceil() as u32;
+    let picture_at = |s: &mut Scenario, w: f32, h: f32| -> Option<std::sync::Arc<gpui_kit::RenderImage>> {
+        match s.with(|e, _| e.resources.picture_at_size(media, w, h)) {
+            Some(gpui_kit::ImageSource::Render(image)) => Some(image),
+            _ => None,
+        }
     };
-    let (left, top) = (((f32::from(origin.x) + x * k) * scale) as u32, ((f32::from(origin.y) + y * k) * scale) as u32);
-    let (cols, rows) = ((w * k * scale) as u32, (h * k * scale) as u32);
-    assert!(left + cols < width && top + rows < height, "the picture ({left}, {top}) {cols}×{rows} is in the window ({width}×{height})");
-    let band = (rows / 10).max(4);
-    let shown: Vec<f32> = (2..cols - 2).map(|cx| (2..band).map(|cy| luma(left + cx, top + cy)).sum::<f32>() / (band - 2) as f32).collect();
-    let (sw, sh) = source.dimensions();
-    let averaged: Vec<f32> = (2..cols - 2)
-        .map(|cx| {
-            let (x0, x1) = (cx * sw / cols, (cx + 1) * sw / cols);
-            let (y0, y1) = (2 * sh / rows, band * sh / rows);
-            let mut sum = 0.0;
-            for sy in y0..y1 {
-                for sx in x0..x1 {
-                    sum += source.get_pixel(sx, sy).0[0] as f32;
-                }
+    let side = |image: &std::sync::Arc<gpui_kit::RenderImage>| {
+        let size = image.size(0);
+        assert_eq!(size.width.0, size.height.0, "the picture keeps its own shape (square)");
+        size.width.0 as u32
+    };
+    // The texture is made on a thread of its own: asked again until it is the size wanted.
+    let wait_for = |s: &mut Scenario, w: f32, h: f32, wanted: u32| -> std::sync::Arc<gpui_kit::RenderImage> {
+        for _ in 0..400 {
+            if let Some(image) = picture_at(s, w, h)
+                && side(&image) == wanted
+            {
+                return image;
             }
-            sum / ((x1 - x0) * (y1 - y0)).max(1) as f32
-        })
-        .collect();
-    let spread = |v: &[f32]| {
-        let mean = v.iter().sum::<f32>() / v.len() as f32;
-        (v.iter().map(|a| (a - mean) * (a - mean)).sum::<f32>() / v.len() as f32).sqrt()
+            s.settle();
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        panic!("the texture did not come to {wanted} px for a draw of {w} x {h}");
     };
-    let (drawn, reference) = (spread(&shown), spread(&averaged));
-    assert!(drawn <= reference + 8.0, "the band of 1px lines drawn {cols}×{rows}px: column brightness spread {drawn:.1}; averaged down: {reference:.1}");
+    // (1) The first decode is at the size shown, not the image's own.
+    let first = loop {
+        if let Some(image) = picture_at(&mut s, 96.0, 96.0) {
+            break image;
+        }
+        s.settle();
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    };
+    let held = side(&first);
+    assert!(held >= covers && held < 1600, "the first texture covers the largest place ({covers} px) and is smaller than the image's own 1600 ({held} px)");
+    // (2) A smaller draw is served by the same texture.
+    for (w, h) in [(30.0, 10.0), (96.0, 96.0)] {
+        let other = picture_at(&mut s, w, h).expect("the picture");
+        assert!(std::sync::Arc::ptr_eq(&first, &other), "the same texture at {w} x {h}");
+    }
+    // (3) A draw of 300 pt (600 px at the scale 2) makes it again at 600 px.
+    let wanted = (300.0 * scale).ceil() as u32;
+    assert!(wanted > held && wanted < 1600, "setup: 300 pt is bigger than what is held and smaller than the image ({wanted} px)");
+    let bigger = wait_for(&mut s, 300.0, 300.0, wanted);
+    // (4) A draw beyond the image's own size gives its own size, not more.
+    let own = wait_for(&mut s, 2000.0, 2000.0, 1600);
+    // (5) After that every smaller draw is the same texture.
+    for (w, h) in [(96.0, 96.0), (300.0, 300.0), (30.0, 10.0)] {
+        let other = picture_at(&mut s, w, h).expect("the picture");
+        assert!(std::sync::Arc::ptr_eq(&own, &other), "the same texture at {w} x {h} once it is the image's own size");
+    }
+    let _ = bigger;
 }
 
 /// P1「ページ末尾の「改ページだけの行」「節区切りだけの空段落」が次のページに

@@ -20,12 +20,12 @@ mod shell {
         }
     }
 
-    pub struct SlideEditor {
+    pub struct BaseEditor {
         pub words: Vec<String>,
         pub count: u32,
     }
 
-    impl SlideEditor {
+    impl BaseEditor {
         pub fn new() -> Self {
             Self { words: vec!["one".into(), "two".into(), "three".into()], count: 0 }
         }
@@ -49,20 +49,20 @@ mod docx {
 
     pub mod keys {
         use crate::docx::ext::*;
-        use crate::shell::{Context, SlideEditor};
+        use crate::shell::{Context, BaseEditor};
 
         /// What the format gives the shell: plain function pointers to its methods.
         pub struct Hooks {
-            pub key_down: fn(&mut SlideEditor, &str, &mut Context<SlideEditor>) -> bool,
-            pub word_count: fn(&SlideEditor) -> usize,
+            pub key_down: fn(&mut BaseEditor, &str, &mut Context<BaseEditor>) -> bool,
+            pub word_count: fn(&BaseEditor) -> usize,
         }
 
         pub fn hooks() -> Hooks {
-            Hooks { key_down: SlideEditor::key_down, word_count: SlideEditor::word_count }
+            Hooks { key_down: BaseEditor::key_down, word_count: BaseEditor::word_count }
         }
 
         #[ibis_office_macros::editor_ext(Keys)]
-        impl SlideEditor {
+        impl BaseEditor {
             /// A key: the letter is counted, the panel of another file is opened, the shell is told.
             pub(crate) fn key_down(&mut self, key: &str, cx: &mut Context<Self>) -> bool {
                 if !Self::is_letter(key) {
@@ -146,9 +146,9 @@ mod docx {
             fn the_child_module_calls_private_and_imported_methods() {
                 let mut notified = 0;
                 let mut cx = Context { notified: &mut notified, entity: std::marker::PhantomData };
-                let mut editor = SlideEditor::new();
+                let mut editor = BaseEditor::new();
                 assert!(editor.remember("x".into()));
-                assert!(SlideEditor::is_letter("x"));
+                assert!(BaseEditor::is_letter("x"));
                 editor.open_panel(&mut cx);
                 assert_eq!(editor.words.len(), 5);
             }
@@ -156,10 +156,10 @@ mod docx {
     }
 
     pub mod panel {
-        use crate::shell::{Context, SlideEditor};
+        use crate::shell::{Context, BaseEditor};
 
         #[ibis_office_macros::editor_ext(Panel)]
-        impl SlideEditor {
+        impl BaseEditor {
             pub(crate) fn open_panel(&mut self, cx: &mut Context<Self>) {
                 self.words.push(self.panel_title().to_string());
                 cx.notify();
@@ -173,7 +173,7 @@ mod docx {
         /// A second block of the file, under a `cfg` of its own.
         #[cfg(not(any()))]
         #[ibis_office_macros::editor_ext(Panel2)]
-        impl SlideEditor {
+        impl BaseEditor {
             pub(crate) fn close_panel(&mut self) -> bool {
                 self.words.pop().is_some()
             }
@@ -182,7 +182,7 @@ mod docx {
         /// A block the `cfg` takes away leaves nothing behind (no trait to import).
         #[cfg(any())]
         #[ibis_office_macros::editor_ext(Panel3)]
-        impl SlideEditor {
+        impl BaseEditor {
             pub(crate) fn never_built(&mut self) {}
         }
     }
@@ -190,9 +190,9 @@ mod docx {
     /// Another file of the format reaches `pub(super)` methods through the list.
     pub mod title {
         use crate::docx::ext::*;
-        use crate::shell::SlideEditor;
+        use crate::shell::BaseEditor;
 
-        pub fn title(editor: &SlideEditor) -> &'static str {
+        pub fn title(editor: &BaseEditor) -> &'static str {
             editor.panel_title()
         }
     }
@@ -204,11 +204,11 @@ mod xlsx {
     }
 
     pub mod cells {
-        use crate::shell::{Context, SlideEditor};
+        use crate::shell::{Context, BaseEditor};
 
         // The same names as the document's: each format has its own traits, and a file sees the ones it imports.
         #[ibis_office_macros::editor_ext(Cells)]
-        impl SlideEditor {
+        impl BaseEditor {
             pub(crate) fn key_down(&mut self, key: &str, cx: &mut Context<Self>) -> bool {
                 self.touch(cx);
                 key == "Enter"
@@ -217,7 +217,7 @@ mod xlsx {
     }
 }
 
-fn context(notified: &mut u32) -> shell::Context<'_, shell::SlideEditor> {
+fn context(notified: &mut u32) -> shell::Context<'_, shell::BaseEditor> {
     shell::Context { notified, entity: std::marker::PhantomData }
 }
 
@@ -226,7 +226,7 @@ fn the_methods_of_a_format_are_called_as_before() {
     use docx::ext::*;
     let mut notified = 0;
     let mut cx = context(&mut notified);
-    let mut editor = shell::SlideEditor::new();
+    let mut editor = shell::BaseEditor::new();
     assert!(editor.key_down("a", &mut cx));
     assert!(!editor.key_down("ab", &mut cx));
     assert_eq!(editor.words, ["one", "two", "three", "panel", "A"]);
@@ -251,7 +251,7 @@ fn the_hooks_of_a_format_are_pointers_to_its_methods() {
     let hooks = docx::keys::hooks();
     let mut notified = 0;
     let mut cx = context(&mut notified);
-    let mut editor = shell::SlideEditor::new();
+    let mut editor = shell::BaseEditor::new();
     assert!((hooks.key_down)(&mut editor, "b", &mut cx));
     assert_eq!((hooks.word_count)(&editor), 5);
 }
@@ -261,7 +261,7 @@ fn each_format_has_its_own_method_of_a_name() {
     use xlsx::ext::*;
     let mut notified = 0;
     let mut cx = context(&mut notified);
-    let mut editor = shell::SlideEditor::new();
+    let mut editor = shell::BaseEditor::new();
     // The workbook's `key_down`: the document's is not imported here.
     assert!(editor.key_down("Enter", &mut cx));
     assert!(!editor.key_down("a", &mut cx));
@@ -272,34 +272,34 @@ fn each_format_has_its_own_method_of_a_name() {
 /// of the name in the attribute). Without the warning, `expect` is not fulfilled and this file does not compile.
 #[deny(unfulfilled_lint_expectations)]
 mod unused {
-    use crate::shell::SlideEditor;
+    use crate::shell::BaseEditor;
 
     #[expect(dead_code)]
     mod for_the_crate {
-        use super::SlideEditor;
+        use super::BaseEditor;
 
         #[ibis_office_macros::editor_ext(Unused)]
-        impl SlideEditor {
+        impl BaseEditor {
             pub(crate) fn nobody_calls_this(&self) {}
         }
     }
 
     #[expect(dead_code)]
     mod for_the_file {
-        use super::SlideEditor;
+        use super::BaseEditor;
 
         #[ibis_office_macros::editor_ext(Unused)]
-        impl SlideEditor {
+        impl BaseEditor {
             fn nobody_calls_this_either(&self) {}
         }
     }
 
     /// A warning in the body of a method is given too.
     mod in_a_body {
-        use super::SlideEditor;
+        use super::BaseEditor;
 
         #[ibis_office_macros::editor_ext(Body)]
-        impl SlideEditor {
+        impl BaseEditor {
             pub(crate) fn has_a_variable_nobody_reads(&self) -> usize {
                 #[expect(unused_variables)]
                 let unread = 1;
@@ -309,7 +309,7 @@ mod unused {
 
         #[test]
         fn the_method_is_called() {
-            assert_eq!(SlideEditor::new().has_a_variable_nobody_reads(), 3);
+            assert_eq!(BaseEditor::new().has_a_variable_nobody_reads(), 3);
         }
     }
 }

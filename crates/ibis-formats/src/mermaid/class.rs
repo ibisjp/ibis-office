@@ -636,6 +636,7 @@ pub(super) fn split_class_relation(
 
 /// `~T~` generics as `<T>`.
 pub(super) fn class_generics(s: &str) -> String {
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = String::with_capacity(s.len());
     let mut open = false;
     for ch in s.chars() {

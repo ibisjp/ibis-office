@@ -7,10 +7,10 @@
 //! data validation), within the selected range or, when one cell is
 //! selected, the sheet's used range. Excel selects them as several ranges:
 //! the first is the selection, the others are kept with it
-//! (`SlideEditor::selected_ranges`) until the selection changes, and
+//! (`BaseEditor::selected_ranges`) until the selection changes, and
 //! formatting, Delete and ⌃Enter take them all.
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
 use ibis_doc_model::{CellRange, CellValue, Sheet, SlideId};
@@ -488,7 +488,7 @@ pub(crate) fn used_range(sheet: &Sheet) -> CellRange {
 }
 
 #[ibis_office_macros::editor_ext(GotoSpecial)]
-impl SlideEditor {
+impl BaseEditor {
     /// The selected ranges: the selection, and those selected with it by
     /// 条件を選択してジャンプ while it is the same.
     pub fn selected_ranges(&self) -> Vec<CellRange> {
@@ -796,7 +796,7 @@ impl SlideEditor {
                 })
         };
         let mut body = v_flex().gap_1().px(px(18.)).py(px(8.)).p_0().child(crate::shell::i18n::text("fix.goto-special.select"));
-        let mut options = crate::shell::chrome::radio_group();
+        let mut options: Vec<AnyElement> = Vec::new();
         let kinds = [
             (Special::Comments, "comments", "docx.find.scope.comments"),
             (Special::Constants, "constants", "fix.goto-special.constants"),
@@ -815,7 +815,7 @@ impl SlideEditor {
         ];
         for (kind, id, label) in kinds {
             let on = p.kind == kind;
-            options = options.child(mark(
+            options.push((mark(
                 id,
                 crate::shell::chrome::radio_button(
                     id,
@@ -830,7 +830,7 @@ impl SlideEditor {
                     }),
                 )
                 .into_any_element(),
-            ));
+            )).into_any_element());
             // The types under 定数 and 数式, as in Excel's dialog.
             if on && (kind == Special::Formulas || kind == Special::Constants) {
                 let types = p.types;
@@ -852,25 +852,23 @@ impl SlideEditor {
                         .into_any_element(),
                     )
                 };
-                options = options.child(
+                options.push((
                     v_flex()
                         .pl_4()
                         .gap_0p5()
                         .child(toggle("numbers", types.numbers, "_xlsx.numbers", |t| t.numbers = !t.numbers))
                         .child(toggle("text", types.text, "fix.goto-special.text", |t| t.text = !t.text))
                         .child(toggle("logicals", types.logicals, "fix.goto-special.logicals", |t| t.logicals = !t.logicals))
-                        .child(toggle("errors", types.errors, "fix.goto-special.errors", |t| t.errors = !t.errors)),
-                );
+                        .child(toggle("errors", types.errors, "fix.goto-special.errors", |t| t.errors = !t.errors))).into_any_element());
             }
             // Scope radio options for Conditional formats and Data validation
             if on && (kind == Special::Conditional || kind == Special::Validation) {
                 let scope = p.scope;
                 let same_label = if kind == Special::Conditional { "_xlsx.same-conditional-format" } else { "_xlsx.same-data-validation" };
-                options = options.child(
+                options.push((
                     v_flex()
                         .pl_4()
-                        .gap_0p5()
-                        .child(mark(
+                        .child(crate::shell::chrome::radio_group_row("", [mark(
                             "scope-all",
                             crate::shell::chrome::radio_button(
                                 "scope-all",
@@ -885,8 +883,8 @@ impl SlideEditor {
                                 }),
                             )
                             .into_any_element(),
-                        ))
-                        .child(mark(
+                        ),
+                        mark(
                             "scope-same",
                             crate::shell::chrome::radio_button(
                                 "scope-same",
@@ -901,17 +899,15 @@ impl SlideEditor {
                                 }),
                             )
                             .into_any_element(),
-                        )),
-                );
+                        )]))).into_any_element());
             }
             // Trace level radio options for Precedents and Dependents
             if on && (kind == Special::Precedents || kind == Special::Dependents) {
                 let trace_level = p.trace_level;
-                options = options.child(
+                options.push((
                     v_flex()
                         .pl_4()
-                        .gap_0p5()
-                        .child(mark(
+                        .child(crate::shell::chrome::radio_group_row("", [mark(
                             "trace-direct",
                             crate::shell::chrome::radio_button(
                                 "trace-direct",
@@ -926,8 +922,8 @@ impl SlideEditor {
                                 }),
                             )
                             .into_any_element(),
-                        ))
-                        .child(mark(
+                        ),
+                        mark(
                             "trace-all",
                             crate::shell::chrome::radio_button(
                                 "trace-all",
@@ -942,11 +938,10 @@ impl SlideEditor {
                                 }),
                             )
                             .into_any_element(),
-                        )),
-                );
+                        )]))).into_any_element());
             }
         }
-        body = body.child(options);
+        body = body.child(crate::shell::chrome::radio_group_row("", options));
         if !p.message.is_empty() {
             body = body.children(crate::shell::chrome::panel_message(&p.message));
         }
@@ -954,6 +949,8 @@ impl SlideEditor {
                 .label(crate::shell::i18n::text("fix.goto-special.select"))
                 .on_click(cx.listener(|this, _, window, cx| {
                     if this.apply_goto_special(cx) {
+                        // The cells are chosen: Go To, which this was opened from, goes with it.
+                        this.wb_mut().jump.goto_open = false;
                         this.close_dialog(window, cx);
                     }
                 })));

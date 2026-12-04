@@ -172,7 +172,6 @@ fn e5_the_named_cases() {
 // ---- E6...: Excel's measurement of 2026-11-25 (`tasks/doc/requests/2026-11-25-294-excel-date-text-result.md`, Windows, ja-JP) ----
 
 struct Measured {
-    id: String,
     input: String,
     value: String,
     kind: String,
@@ -184,7 +183,7 @@ fn measured(prefix: &str) -> Vec<Measured> {
         .skip(1)
         .map(|l| l.split('\t').collect::<Vec<_>>())
         .filter(|f| f[0] == prefix)
-        .map(|f| Measured { id: f[0].to_string(), input: f[1].to_string(), value: f[2].to_string(), kind: f[3].to_string() })
+        .map(|f| Measured { input: f[1].to_string(), value: f[2].to_string(), kind: f[3].to_string() })
         .collect()
 }
 

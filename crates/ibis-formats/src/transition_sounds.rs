@@ -88,6 +88,7 @@ pub fn decode_ogg(bytes: &[u8]) -> Option<(Vec<i16>, u32)> {
 /// A WAV file (RIFF PCM, 16-bit, mono) of `samples` at `rate`.
 pub fn wav_bytes(samples: &[i16], rate: u32) -> Vec<u8> {
     let data = samples.len() * 2;
+    // limit-ok: the encoding of an image or a sound that is in memory
     let mut w = Vec::with_capacity(44 + data);
     w.extend_from_slice(b"RIFF");
     w.extend_from_slice(&((36 + data) as u32).to_le_bytes());

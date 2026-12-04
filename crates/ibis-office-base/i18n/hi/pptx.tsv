@@ -1,0 +1,2716 @@
+# ibisOffice UI text (Hindi): pptx. key<TAB>text (shell/i18n.rs).
+pptx.text.wrap	आकार में टेक्स्ट लपेटें
+pptx.text.autofit-none	स्वतः फ़िट न करें
+pptx.text.autofit-shrink	अधिक होने पर टेक्स्ट छोटा करें
+pptx.text.autofit-resize-shape	टेक्स्ट के अनुसार आकार बदलें
+pptx.text.columns	कॉलम
+pptx.text.columns.1	1 कॉलम
+pptx.text.columns.2	2 कॉलम
+pptx.text.columns.3	3 कॉलम
+pptx.text.columns.4	4 कॉलम
+pptx.text.columns.spacing	अंतराल
+pptx.text.columns.spacing.0	0 cm
+pptx.text.columns.spacing.0-5cm	0.5 cm
+pptx.text.columns.spacing.1cm	1 cm
+pptx.text.columns.spacing.2cm	2 cm
+pptx.text.indent	इंडेंट
+pptx.text.indent.first-line	पहली पंक्ति का इंडेंट
+pptx.text.indent.hanging	लटकता इंडेंट
+pptx.text.indent.none	कोई इंडेंट नहीं
+pptx.text.tabs	टैब स्टॉप
+pptx.text.tabs.default	डिफ़ॉल्ट टैब (2cm)
+pptx.text.tabs.clear	सभी टैब साफ़ करें
+pptx.text.insets-none	आंतरिक हाशिए नहीं
+pptx.text.insets-default	डिफ़ॉल्ट आंतरिक हाशिए
+pptx.text.insets-custom	आंतरिक हाशिए और टेक्स्ट स्केल…
+pptx.paragraph-copy	अनुच्छेद फ़ॉर्मैट कॉपी करें
+pptx.paragraph-paste	अनुच्छेद फ़ॉर्मैट पेस्ट करें
+pptx.format-copy	टेक्स्ट फ़ॉर्मैट कॉपी करें
+pptx.format-paste	टेक्स्ट फ़ॉर्मैट पेस्ट करें
+pptx.crop.custom	क्रॉप सेटिंग…
+image.file	कंप्यूटर से अपलोड करें
+pptx.line	रेखा
+pptx.arrow	तीर
+pptx.double-arrow	दोहरा तीर
+pptx.connector.bent	एल्बो कनेक्टर
+pptx.connector.bent-arrow	एल्बो तीर कनेक्टर
+pptx.connector.bent-double-arrow	एल्बो दोहरा तीर कनेक्टर
+pptx.connector.curved	घुमावदार कनेक्टर
+pptx.connector.curved-arrow	घुमावदार तीर कनेक्टर
+pptx.connector.curved-double-arrow	घुमावदार दोहरा तीर कनेक्टर
+pptx.line.freehand	फ़्रीहैंड: स्क्रिबल
+pptx.lines-and-connectors	रेखाएँ और कनेक्टर
+pptx.section.apply	लागू करें
+pptx.section.cancel	रद्द करें
+pptx.slide-size.apply	लागू करें
+pptx.slide-size.cancel	रद्द करें
+pptx.insets.apply	लागू करें
+pptx.insets.cancel	रद्द करें
+pptx.frame.apply	लागू करें
+pptx.frame.cancel	रद्द करें
+pptx.crop.apply	लागू करें
+pptx.crop.cancel	रद्द करें
+pptx.gradient.apply	लागू करें
+pptx.gradient.cancel	रद्द करें
+pptx.gradient.add	स्टॉप जोड़ें
+pptx.gradient.remove-first	पहला स्टॉप हटाएँ
+pptx.gradient.remove-last	अंतिम स्टॉप हटाएँ
+pptx.glow.apply	लागू करें
+pptx.glow.cancel	रद्द करें
+pptx.shadow.apply	लागू करें
+pptx.shadow.cancel	रद्द करें
+pptx.timing.auto	स्वचालित रूप से
+pptx.timing.click	क्लिक पर
+pptx.timing.apply	लागू करें
+pptx.timing.cancel	रद्द करें
+pptx.text-outline.none	कोई रूपरेखा नहीं
+pptx.text-outline.black	काला
+pptx.text-outline.white	सफ़ेद
+pptx.text-outline.red	लाल
+pptx.text-outline.blue	नीला
+pptx.text-outline.yellow	पीला
+pptx.text-outline.green	हरा
+pptx.text-outline.weight	मोटाई
+pptx.text-outline.0-5pt	0.5 pt
+pptx.text-outline.1pt	1 pt
+pptx.text-outline.1-5pt	1.5 pt
+pptx.text-outline.2-25pt	2.25 pt
+pptx.text-outline.3pt	3 pt
+pptx.text-outline.4-5pt	4.5 pt
+pptx.text-outline.6pt	6 pt
+pptx.frame.settings	आकार और स्थिति…
+pptx.paragraph.settings	पंक्ति और अनुच्छेद अंतराल विकल्प…
+pptx.paragraph.default	डिफ़ॉल्ट
+pptx.paragraph.multiple	एकाधिक
+pptx.paragraph.points	ठीक-ठीक
+pptx.paragraph.apply	लागू करें
+pptx.paragraph.cancel	रद्द करें
+pptx.find-case	केस मिलाएँ
+pptx.find-word	केवल पूरे शब्द खोजें
+pptx.find-next	अगला खोजें
+pptx.find-previous	पिछला खोजें
+pptx.replace-one	बदलें
+pptx.replace-all	सभी बदलें
+pptx.center.h	केंद्र में संरेखित करें
+pptx.center.v	मध्य में संरेखित करें
+pptx.distribute.h	क्षैतिज वितरित करें
+pptx.distribute.v	लंबवत वितरित करें
+text.superscript	सुपरस्क्रिप्ट
+text.subscript	सबस्क्रिप्ट
+text.spacing-very-tight	वर्ण अंतराल: बहुत कम
+text.spacing-tight	वर्ण अंतराल: कम
+text.spacing-normal	वर्ण अंतराल: सामान्य
+text.spacing-loose	वर्ण अंतराल: अधिक
+text.spacing-very-loose	वर्ण अंतराल: बहुत अधिक
+pptx.text.character-spacing	वर्ण अंतराल
+pptx.spacing.very-tight	बहुत कम (-3pt)
+pptx.spacing.tight	कम (-1.5pt)
+pptx.spacing.normal	सामान्य (0pt)
+pptx.spacing.loose	अधिक (+3pt)
+pptx.spacing.very-loose	बहुत अधिक (+6pt)
+text.caps	सभी बड़े अक्षर
+text.small-caps	स्मॉल कैप्स
+pptx.text.case	केस बदलें
+pptx.case.sentence	वाक्य केस
+pptx.case.lower	छोटे अक्षर
+pptx.case.upper	बड़े अक्षर
+pptx.case.title	हर शब्द का पहला अक्षर बड़ा करें
+pptx.case.toggle	केस उलटें
+pptx.fill.custom	रैखिक ग्रेडिएंट विकल्प…
+pptx.background.custom	पृष्ठभूमि रैखिक ग्रेडिएंट विकल्प…
+pptx.fill.custom-path	पाथ ग्रेडिएंट विकल्प…
+pptx.background.custom-path	पृष्ठभूमि पाथ ग्रेडिएंट विकल्प…
+pptx.fill.custom-pattern	पैटर्न विकल्प…
+pptx.background.custom-pattern	पृष्ठभूमि पैटर्न विकल्प…
+pptx.fill.picture	चित्र…
+pptx.background.picture	पृष्ठभूमि चित्र…
+pptx.glow.custom	चमक विकल्प…
+pptx.shadow.custom	छाया विकल्प…
+pptx.picture.convert-to-shape	आकार में बदलें
+pptx.picture.color	चित्र रंग
+pptx.picture.color.none	कोई रंग प्रभाव नहीं
+pptx.picture.color.grayscale	ग्रेस्केल
+pptx.picture.color.sepia	सेपिया
+pptx.picture.color.blue	नीला (एकवर्णी)
+pptx.picture.color.green	हरा (एकवर्णी)
+pptx.picture.color.red	लाल (एकवर्णी)
+pptx.picture.color.transparent-white	पारदर्शी रंग सेट करें (सफ़ेद)
+pptx.picture.color.transparent-black	पारदर्शी रंग सेट करें (काला)
+pptx.picture.color.transparent-clear	पारदर्शी रंग रीसेट करें
+pptx.picture.remove-background	पृष्ठभूमि हटाएँ (पारदर्शी रंग)
+pptx.picture.reset-colors	चित्र रंग प्रभाव रीसेट करें
+pptx.picture.correction	चित्र सुधार (चमक & कंट्रास्ट)
+pptx.picture.lum.normal	सामान्य (चमक 0%, कंट्रास्ट 0%)
+pptx.picture.lum.bright-p40	चमक: +40%
+pptx.picture.lum.bright-p20	चमक: +20%
+pptx.picture.lum.bright-m20	चमक: -20%
+pptx.picture.lum.bright-m40	चमक: -40%
+pptx.picture.lum.contrast-p40	कंट्रास्ट: +40%
+pptx.picture.lum.contrast-p20	कंट्रास्ट: +20%
+pptx.picture.lum.contrast-m20	कंट्रास्ट: -20%
+pptx.picture.lum.contrast-m40	कंट्रास्ट: -40%
+pptx.picture.lum.bright-contrast-high	चमक: +20%, कंट्रास्ट: +20%
+pptx.picture.lum.bright-contrast-low	चमक: -20%, कंट्रास्ट: -20%
+pptx.picture.artistic-effect	कलात्मक प्रभाव
+pptx.picture.artistic.none	कोई नहीं
+pptx.picture.artistic.marker	मार्कर
+pptx.picture.artistic.chalk-sketch	चॉक स्केच
+pptx.picture.artistic.crisscross-etching	क्रिसक्रॉस एचिंग
+pptx.picture.artistic.pencil-grayscale	पेंसिल ग्रेस्केल
+pptx.picture.artistic.pencil-sketch	पेंसिल स्केच
+pptx.picture.artistic.line-drawing	लाइन ड्रॉइंग
+pptx.picture.artistic.watercolor-sponge	वॉटरकलर स्पंज
+pptx.picture.artistic.paint-brush	पेंट ब्रश
+pptx.picture.artistic.paint-strokes	पेंट स्ट्रोक
+pptx.picture.artistic.blur	धुंधलापन
+pptx.picture.artistic.glow-diffused	फैली हुई चमक
+pptx.picture.artistic.glow-edges	चमकते किनारे
+pptx.picture.artistic.glass	काँच
+pptx.picture.artistic.pastels-smooth	पेस्टल स्मूद
+pptx.picture.artistic.plastic-wrap	प्लास्टिक रैप
+pptx.picture.artistic.mosaic-bubbles	मोज़ेक बबल्स
+pptx.picture.artistic.texturizer	टेक्सचराइज़र
+pptx.picture.artistic.film-grain	फ़िल्म ग्रेन
+pptx.picture.artistic.cutout	कटआउट
+pptx.picture.artistic.photocopy	फ़ोटोकॉपी
+pptx.picture.artistic.cement	सीमेंट
+pptx.picture.artistic.light-screen	लाइट स्क्रीन
+pptx.reset-slide	स्लाइड रीसेट करें
+pptx.reset-placement	प्लेसहोल्डर की स्थिति रीसेट करें
+pptx.section.add	अनुभाग जोड़ें…
+pptx.section.rename	नाम बदलें…
+pptx.section.fold	संक्षिप्त/विस्तृत करें
+pptx.section.move-up	अनुभाग ऊपर ले जाएँ
+pptx.section.move-down	अनुभाग नीचे ले जाएँ
+pptx.section.remove	अनुभाग हटाएँ
+pptx.slide-size.standard	मानक (4:3)
+pptx.slide-size.wide	वाइडस्क्रीन (16:9)
+pptx.slide-size.custom	कस्टम स्लाइड आकार…
+background.reset	थीम पर रीसेट करें
+table.merge	सेल मर्ज करें (Shift+क्लिक से चुने सेल)
+table.split	सेल विभाजित करें
+transition.none	कोई नहीं
+transition.on-click	माउस क्लिक पर
+transition.timing	समय विकल्प…
+transition.all	सभी स्लाइड पर लागू करें
+pptx.section-actions	अनुभाग इनपुट
+pptx.slide-size-actions	स्लाइड आकार इनपुट
+pptx.insets-actions	आंतरिक हाशिए इनपुट
+pptx.frame-actions	आकार और स्थिति इनपुट
+pptx.crop-actions	क्रॉप इनपुट
+pptx.glow-actions	चमक इनपुट
+pptx.shadow-actions	छाया इनपुट
+pptx.timing-actions	समय इनपुट
+pptx.text-outline	टेक्स्ट रूपरेखा
+pptx.paragraph-actions	अनुच्छेद अंतराल इनपुट
+pptx.paragraph.font-align	फ़ॉन्ट आकार संरेखण
+pptx.find-menu	खोजें और बदलें क्रियाएँ
+pptx.format-copy-menu	फ़ॉर्मैटिंग कॉपी/पेस्ट करें
+pptx.text-body	टेक्स्ट बॉक्स
+pptx.text.shadow	टेक्स्ट छाया
+pptx.shadow	बाहरी छाया
+pptx.glow	चमक
+pptx.reflection	परावर्तन
+pptx.soft-edge	नरम किनारे
+pptx.bevel	बेवल
+pptx.3d-rotation	3-D घुमाव
+pptx.3d-depth	3-D गहराई
+pptx.sections	अनुभाग
+pptx.slide-size	स्लाइड आकार (आकार का आकार बनाए रखें)
+pptx.new-slide-layout	लेआउट के साथ नई स्लाइड
+pptx.fill-gradients	ग्रेडिएंट
+pptx.fill-patterns	पैटर्न
+pptx.stroke-caps	कैप प्रकार
+pptx.stroke-compound	कंपाउंड प्रकार
+pptx.new-slide.blank	नई स्लाइड
+pptx.motion	गति
+pptx.normal-view	सामान्य दृश्य
+pptx.grid-view	ग्रिड दृश्य
+pptx.reading-view	पठन दृश्य
+pptx.reading.slide-count	स्लाइड {current} / {total}
+pptx.notes	स्पीकर नोट्स दिखाएँ
+pptx.new-slide	नई स्लाइड
+pptx.duplicate-slide	स्लाइड की प्रतिलिपि बनाएँ
+pptx.delete-slide	स्लाइड हटाएँ
+pptx.skip-slide	स्लाइड छिपाएँ
+pptx.transition	संक्रमण बदलें
+pptx.background	पृष्ठभूमि बदलें
+pptx.theme	थीम बदलें
+pptx.edit-theme	थीम संपादित करें
+pptx.rotate.right	दाईं ओर 90° घुमाएँ
+pptx.rotate.left	बाईं ओर 90° घुमाएँ
+pptx.rotate.flip-h	क्षैतिज पलटें
+pptx.rotate.flip-v	लंबवत पलटें
+pptx.group	समूह
+pptx.ungroup	समूह हटाएँ
+pptx.layout	लेआउट लागू करें
+pptx.order	क्रम
+pptx.align	संरेखित करें
+pptx.distribute	वितरित करें
+pptx.center	पृष्ठ पर केंद्रित करें
+pptx.rotate	घुमाएँ
+pptx.chrome.no-name	(कोई नाम नहीं)
+pptx.common.circle	वृत्त
+pptx.chrome.square	वर्ग
+pptx.chrome.pattern-fill	पैटर्न भरण
+pptx.chrome.gradient-fill	ग्रेडिएंट भरण
+pptx.chrome.baseline	बेसलाइन
+pptx.chrome.black-white-25-percent	काला और सफ़ेद · 25%
+pptx.chrome.black-white-50-percent	काला और सफ़ेद · 50%
+pptx.chrome.black-white-75-percent	काला और सफ़ेद · 75%
+pptx.chrome.black-white-horizontal-lines	काला और सफ़ेद · क्षैतिज रेखाएँ
+pptx.chrome.black-white-vertical-lines	काला और सफ़ेद · लंबवत रेखाएँ
+pptx.chrome.black-white-diagonal-grid	काला और सफ़ेद · विकर्ण ग्रिड
+pptx.chrome.rows-columns	पंक्तियाँ और कॉलम
+pptx.chrome.none-timing-only	कोई नहीं (केवल समय)
+pptx.chrome.line-weight	रेखा मोटाई
+pptx.chrome.border-weight	बॉर्डर मोटाई
+pptx.chrome.border-style	बॉर्डर शैली
+pptx.chrome.solid	ठोस
+pptx.chrome.dotted-round	बिंदुदार (गोल)
+pptx.chrome.long-dash	लंबा डैश
+pptx.chrome.long-dash-dot	लंबा डैश-डॉट
+pptx.chrome.dashed-fine	डैश (महीन)
+pptx.chrome.dotted-square	बिंदुदार (वर्गाकार)
+pptx.chrome.dash-dot-fine	डैश-डॉट (महीन)
+pptx.chrome.dash-dot-dot-fine	डैश-डॉट-डॉट (महीन)
+pptx.chrome.no-border	कोई बॉर्डर नहीं
+pptx.chrome.theme-fonts	थीम फ़ॉन्ट
+pptx.chrome.highlight-color	हाइलाइट रंग
+pptx.common.fill	भरण
+pptx.chrome.format-options-sidebar	फ़ॉर्मैट विकल्प (साइडबार)
+pptx.chrome.animations	एनिमेशन
+pptx.chrome.animations-motion	एनिमेशन (गति)
+pptx.chrome.crop-picture	चित्र क्रॉप करें
+pptx.chrome.reset-crop	क्रॉप रीसेट करें
+pptx.chrome.replace-picture	चित्र बदलें
+pptx.chrome.begin-arrow	शुरुआती तीर
+pptx.chrome.end-arrow	अंतिम तीर
+pptx.chrome.dashed	· डैश
+pptx.chrome.fill-line	भरण और रेखा
+pptx.chrome.slide-size	स्लाइड आकार
+pptx.crop-panel.enter-finite-numbers-left-right	सीमित संख्याएँ लिखें; बाएँ और दाएँ का योग, तथा ऊपर और नीचे का योग, प्रत्येक 100% से कम होना चाहिए।
+pptx.crop-panel.keeps-picture-frame-negative	चित्र का फ़्रेम बना रहता है। ऋणात्मक मान हाशिए जोड़ते हैं।
+pptx.crop-panel.left-percent	बाएँ
+pptx.crop-panel.top-percent	ऊपर
+pptx.crop-panel.right-percent	दाएँ
+pptx.crop-panel.bottom-percent	नीचे
+pptx.crop-panel.crop-picture	चित्र क्रॉप करें
+pptx.crop-panel.unit	इकाई
+pptx.crop-panel.size	आकार: {width} x {height}
+pptx.editing.click-drag-place-text-box	टेक्स्ट बॉक्स रखने के लिए क्लिक करें या खींचें (रद्द करने के लिए Esc)
+pptx.editing.drag-place-shape-shift-square	आकार रखने के लिए खींचें (वर्ग/वृत्त के लिए Shift, रद्द करने के लिए Esc)
+pptx.misc.drag-draw-line-shift-45	रेखा खींचने के लिए खींचें (45° के चरणों के लिए Shift, रद्द करने के लिए Esc)
+pptx.editing.group	समूह
+pptx.find.match-case	✓ केस मिलाएँ
+pptx.find.whole-words	✓ पूरे शब्द
+pptx.frame-panel.height-width-must-0-1584	ऊँचाई और चौड़ाई 0-1584 cm, स्थिति -1584 से 1584 cm, और घुमाव डिग्री में कोण होना चाहिए।
+pptx.frame-panel.height-cm	ऊँचाई
+pptx.frame-panel.width-cm	चौड़ाई
+pptx.frame-panel.scale-height-percent	ऊँचाई का स्केल
+pptx.frame-panel.scale-width-percent	चौड़ाई का स्केल
+pptx.frame-panel.rotation-degrees	घुमाव
+pptx.frame-panel.horizontal-position-cm-top-left	क्षैतिज स्थिति
+pptx.frame-panel.vertical-position-cm-top-left	लंबवत स्थिति
+pptx.frame-panel.size-position	आकार और स्थिति
+pptx.glow-panel.target-shape-has-changed-reopen	लक्ष्य आकार बदल गया है। सेटिंग फिर से खोलें।
+pptx.glow-panel.enter-radius-0-169093-20055118	0-169093.20055118 pt की त्रिज्या, 6 अंकों का RGB रंग, और 0-100% की तीव्रता लिखें।
+pptx.glow-panel.glow-cannot-saved-selected-shape	यह चमक चुने गए आकार के लिए सहेजी नहीं जा सकती।
+pptx.glow-panel.radius-pt	त्रिज्या
+pptx.gradient-panel.color-rgb-rrggbb	रंग
+pptx.gradient-panel.intensity-percent	अपारदर्शिता
+pptx.gradient-panel.horizontal-lines	क्षैतिज रेखाएँ
+pptx.gradient-panel.vertical-lines	लंबवत रेखाएँ
+pptx.gradient-panel.light-horizontal-lines	हल्की क्षैतिज रेखाएँ
+pptx.gradient-panel.light-vertical-lines	हल्की लंबवत रेखाएँ
+pptx.gradient-panel.dark-horizontal-lines	गहरी क्षैतिज रेखाएँ
+pptx.gradient-panel.dark-vertical-lines	गहरी लंबवत रेखाएँ
+pptx.gradient-panel.narrow-horizontal-lines	संकरी क्षैतिज रेखाएँ
+pptx.gradient-panel.narrow-vertical-lines	संकरी लंबवत रेखाएँ
+pptx.gradient-panel.dashed-horizontal-lines	डैश वाली क्षैतिज रेखाएँ
+pptx.gradient-panel.dashed-vertical-lines	डैश वाली लंबवत रेखाएँ
+pptx.gradient-panel.cross	क्रॉस
+pptx.gradient-panel.large-grid	बड़ा ग्रिड
+pptx.gradient-panel.small-grid	छोटा ग्रिड
+pptx.gradient-panel.dotted-grid	बिंदुदार ग्रिड
+pptx.gradient-panel.downward-diagonal	नीचे की ओर विकर्ण
+pptx.gradient-panel.upward-diagonal	ऊपर की ओर विकर्ण
+pptx.gradient-panel.light-downward-diagonal	हल्का नीचे की ओर विकर्ण
+pptx.gradient-panel.light-upward-diagonal	हल्का ऊपर की ओर विकर्ण
+pptx.gradient-panel.dark-downward-diagonal	गहरा नीचे की ओर विकर्ण
+pptx.gradient-panel.dark-upward-diagonal	गहरा ऊपर की ओर विकर्ण
+pptx.gradient-panel.wide-downward-diagonal	चौड़ा नीचे की ओर विकर्ण
+pptx.gradient-panel.wide-upward-diagonal	चौड़ा ऊपर की ओर विकर्ण
+pptx.gradient-panel.dashed-downward-diagonal	डैश वाला नीचे की ओर विकर्ण
+pptx.gradient-panel.dashed-upward-diagonal	डैश वाला ऊपर की ओर विकर्ण
+pptx.gradient-panel.diagonal-cross	विकर्ण क्रॉस
+pptx.gradient-panel.small-checker-board	छोटा चेकर बोर्ड
+pptx.gradient-panel.large-checker-board	बड़ा चेकर बोर्ड
+pptx.gradient-panel.small-confetti	छोटा कॉन्फ़ेटी
+pptx.gradient-panel.large-confetti	बड़ा कॉन्फ़ेटी
+pptx.gradient-panel.horizontal-brick	क्षैतिज ईंट
+pptx.gradient-panel.diagonal-brick	विकर्ण ईंट
+pptx.gradient-panel.solid-diamond	ठोस हीरा
+pptx.gradient-panel.outlined-diamond	रूपरेखा वाला हीरा
+pptx.gradient-panel.dotted-diamond	बिंदुदार हीरा
+pptx.gradient-panel.plaid	प्लेड
+pptx.gradient-panel.sphere	गोला
+pptx.gradient-panel.weave	बुनाई
+pptx.gradient-panel.divot	गड्ढा
+pptx.gradient-panel.shingle	शिंगल
+pptx.gradient-panel.trellis	जाफ़री
+pptx.gradient-panel.zig-zag	ज़िगज़ैग
+pptx.gradient-panel.target-has-changed-reopen-settings	लक्ष्य बदल गया है। सेटिंग फिर से खोलें।
+pptx.gradient-panel.enter-6-digit-rgb-color	6 अंकों का RGB रंग और 0-100% की अपारदर्शिता लिखें।
+pptx.gradient-panel.enter-position-intensity-0-100	0-100% की स्थिति और तीव्रता, 6 अंकों का RGB रंग, और -2147483.648 से 2147483.647% तक का फ़ोकस लिखें।
+pptx.gradient-panel.enter-angle-0-more-less	0 या उससे अधिक और 360 डिग्री से कम का कोण, 0-100% की स्थिति और अपारदर्शिता, और 6 अंकों का RGB रंग लिखें।
+pptx.gradient-panel.fill-cannot-saved-selected-target	यह भरण चुने गए लक्ष्य के लिए सहेजा नहीं जा सकता।
+pptx.gradient-panel.path-gradient	पाथ ग्रेडिएंट
+pptx.gradient-panel.linear-gradient	रैखिक ग्रेडिएंट
+pptx.gradient-panel.not-supported	समर्थित नहीं
+pptx.gradient-panel.focus-left-percent	फ़ोकस बाएँ
+pptx.gradient-panel.focus-top-percent	फ़ोकस ऊपर
+pptx.gradient-panel.focus-right-percent	फ़ोकस दाएँ
+pptx.gradient-panel.focus-bottom-percent	फ़ोकस नीचे
+pptx.gradient-panel.angle-degrees	कोण
+pptx.gradient-panel.foreground	अग्रभूमि
+pptx.gradient-panel.position-percent	स्थिति
+pptx.gradient-panel.select-type	प्रकार
+pptx.insets-panel.enter-finite-number-0-more	हाशिए के लिए 0 या उससे अधिक की सीमित संख्या लिखें।
+pptx.paragraph-panel.target-text-has-changed-confirm	लक्ष्य टेक्स्ट बदल गया है। अपना इनपुट पुष्टि करें और पैनल फिर से खोलें।
+pptx.insets-panel.enter-text-scale-1-100	1-100% का टेक्स्ट स्केल लिखें, या वर्तमान मान रखने के लिए खाली छोड़ें।
+pptx.insets-panel.text-scale-cannot-changed-target	इस लक्ष्य के लिए टेक्स्ट स्केल नहीं बदला जा सकता। सेटिंग लागू नहीं की गईं।
+pptx.insets-panel.left-cm	बाएँ
+pptx.insets-panel.top-cm	ऊपर
+pptx.insets-panel.right-cm	दाएँ
+pptx.insets-panel.bottom-cm	नीचे
+pptx.insets-panel.text-zoom-percent-blank-keep	टेक्स्ट स्केल
+pptx.insets-panel.internal-margins-text-zoom	आंतरिक हाशिए और टेक्स्ट ज़ूम
+pptx.insets-panel.columns	कॉलम
+pptx.insets-panel.column-spacing-cm	कॉलम अंतराल
+pptx.insets-panel.enter-columns-1-16	कॉलम की संख्या के लिए 1 से 16 और अंतराल के लिए 0 या उससे अधिक लिखें।
+pptx.mod.fit-slide-window	स्लाइड को विंडो में फ़िट करें
+pptx.notes.click-add-notes	नोट्स जोड़ने के लिए क्लिक करें
+pptx.misc.enter-line-spacing-multiple	0 से बड़ा (10 तक) पंक्ति अंतराल गुणक या pt में मान, और 0-4000 pt का पहले/बाद का अंतराल लिखें।
+pptx.paragraph-panel.default-line-spacing	डिफ़ॉल्ट पंक्ति अंतराल
+pptx.paragraph-panel.exactly-pt	ठीक-ठीक
+pptx.paragraph-panel.alignment-mixed-font-sizes-keep	मिश्रित फ़ॉन्ट संरेखण
+pptx.paragraph-panel.line-spacing-value	पंक्ति अंतराल मान
+pptx.paragraph-panel.before-pt	पहले
+pptx.paragraph-panel.after-pt	बाद में
+pptx.paragraph-panel.start-at	इस संख्या से शुरू करें
+pptx.paragraph-panel.invalid-start-at	शुरुआती संख्या 1 से 32767 के बीच पूर्ण संख्या होनी चाहिए
+pptx.misc.line-paragraph-spacing	पंक्ति और अनुच्छेद अंतराल
+pptx.section-panel.new-section	नया अनुभाग
+pptx.section-panel.slide-structure-has-changed	स्लाइड की संरचना बदल गई है। अपना इनपुट पुष्टि करें और पैनल फिर से खोलें।
+pptx.section-panel.enter-name	नाम लिखें
+pptx.section-panel.default-section	डिफ़ॉल्ट अनुभाग
+pptx.section-panel.cannot-apply-because-original	लागू नहीं किया जा सकता, क्योंकि सहेजते समय मूल को सुरक्षित नहीं रखा जा सकता
+pptx.shadow-panel.enter-blur-distance-0-169093	0-169093.20055118 pt का धुंधलापन और दूरी, 0 या उससे अधिक और 360 डिग्री से कम का कोण, 6 अंकों का RGB रंग, और 0-100% की तीव्रता लिखें।
+pptx.shadow-panel.outer-shadow-cannot-saved-selected	यह बाहरी छाया चुने गए आकार के लिए सहेजी नहीं जा सकती।
+pptx.shadow-panel.blur-pt	धुंधलापन
+pptx.shadow-panel.distance-pt	दूरी
+pptx.size-panel.width-cm	चौड़ाई cm
+pptx.size-panel.height-cm	ऊँचाई cm
+pptx.size-panel.enter-width-height-between-2	2.54 से 142.24 cm के बीच चौड़ाई और ऊँचाई लिखें।
+pptx.size-panel.keeps-position-size-shapes	आकारों की स्थिति और आकार बनाए रखता है
+pptx.size-panel.custom-slide-size	कस्टम स्लाइड आकार
+pptx.slideshow.end-slide-show-click-exit	स्लाइड शो समाप्त। बाहर निकलने के लिए क्लिक करें।
+pptx.links.next-slide	अगली स्लाइड
+pptx.slideshow.last-slide	(अंतिम स्लाइड)
+pptx.slideshow.no-notes	(कोई नोट्स नहीं)
+pptx.timing-panel.enter-finite-numbers-duration-0	सीमित संख्याएँ लिखें: अवधि 0-4294967.295 s, स्वचालित आगे 0-2147483.647 s।
+pptx.timing-panel.target-slide-transition-settings	लक्ष्य स्लाइड या संक्रमण सेटिंग बदल गई हैं। पैनल फिर से खोलें।
+pptx.timing-panel.timing-deleted-slide	हटाई गई स्लाइड का समय
+pptx.timing-panel.transition-duration-s	संक्रमण अवधि
+pptx.timing-panel.mouse-click	✓ माउस क्लिक पर
+pptx.timing-panel.mouse-click-2	माउस क्लिक पर
+pptx.timing-panel.after	✓ बाद में
+pptx.timing-panel.after-2	बाद में
+pptx.timing-panel.advance-after-s	इसके बाद आगे बढ़ें
+pptx.chrome.strikethrough	स्ट्राइकथ्रू
+pptx.goto.section	अनुभाग
+pptx.chrome.add-stop	स्टॉप जोड़ें
+pptx.chrome.find-whole-words-only	केवल पूरे शब्द खोजें
+pptx.chrome.standard-4-3	मानक (4:3)
+pptx.chrome.widescreen-16-9	वाइडस्क्रीन (16:9)
+pptx.chrome.gradient	ग्रेडिएंट
+pptx.chrome.pattern	पैटर्न
+pptx.chrome.picture	चित्र
+pptx.chrome.order	क्रम
+pptx.chrome.no-color	कोई रंग नहीं
+pptx.chrome.border-style-2	बॉर्डर शैली
+pptx.chrome.border-color	बॉर्डर रंग
+pptx.chart-actions	चार्ट डेटा इनपुट
+pptx.chart.apply	लागू करें
+pptx.chart.cancel	रद्द करें
+pptx.chart.data	डेटा संपादित करें…
+pptx.chart.data-quick	डेटा संपादित करें (त्वरित)…
+pptx.insert-chart.column	समूहित कॉलम
+pptx.insert-chart.stacked-column	स्टैक्ड कॉलम
+pptx.insert-chart.percent-stacked-column	100% स्टैक्ड कॉलम
+pptx.insert-chart.3d-clustered-column	3-D समूहित कॉलम
+pptx.insert-chart.3d-stacked-column	3-D स्टैक्ड कॉलम
+pptx.insert-chart.3d-percent-stacked-column	100% 3-D स्टैक्ड कॉलम
+pptx.insert-chart.3d-column	3-D कॉलम
+pptx.insert-chart.bar	समूहित बार
+pptx.insert-chart.stacked-bar	स्टैक्ड बार
+pptx.insert-chart.percent-stacked-bar	100% स्टैक्ड बार
+pptx.insert-chart.3d-clustered-bar	3-D समूहित बार
+pptx.insert-chart.3d-stacked-bar	3-D स्टैक्ड बार
+pptx.insert-chart.3d-percent-stacked-bar	100% 3-D स्टैक्ड बार
+pptx.insert-chart.line	रेखा
+pptx.insert-chart.stacked-line	स्टैक्ड रेखा
+pptx.insert-chart.percent-stacked-line	100% स्टैक्ड रेखा
+pptx.insert-chart.3d-line	3-D रेखा
+pptx.insert-chart.area	क्षेत्र
+pptx.insert-chart.stacked-area	स्टैक्ड क्षेत्र
+pptx.insert-chart.percent-stacked-area	100% स्टैक्ड क्षेत्र
+pptx.insert-chart.3d-area	3-D क्षेत्र
+pptx.insert-chart.3d-stacked-area	3-D स्टैक्ड क्षेत्र
+pptx.insert-chart.3d-percent-stacked-area	100% 3-D स्टैक्ड क्षेत्र
+pptx.insert-chart.pie	पाई
+pptx.insert-chart.3d-pie	3-D पाई
+pptx.insert-chart.doughnut	डोनट
+pptx.insert-chart.scatter	स्कैटर
+pptx.insert-chart.scatter-smooth	चिकनी रेखाओं वाला स्कैटर
+pptx.insert-chart.scatter-lines	सीधी रेखाओं वाला स्कैटर
+pptx.insert-chart.bubble	बबल
+pptx.insert-chart.combo-column-line	समूहित कॉलम - रेखा
+pptx.insert-chart.combo-column-line-secondary	समूहित कॉलम - द्वितीयक अक्ष पर रेखा
+pptx.insert-chart.combo-area-column	स्टैक्ड क्षेत्र - समूहित कॉलम
+chart.labels.value	मान दिखाएँ
+chart.labels.none	कोई नहीं
+chart.labels.center	केंद्र
+chart.labels.inside-end	अंदर अंत में
+chart.labels.inside-base	अंदर आधार पर
+chart.labels.outside-end	बाहर अंत में
+chart.labels.above	ऊपर
+chart.labels.below	नीचे
+chart.labels.left	बाएँ
+chart.labels.right	दाएँ
+chart.labels.best-fit	सर्वोत्तम फ़िट
+chart.labels.content-menu	लेबल विकल्प
+chart.labels.show-value	मान
+chart.labels.show-category	श्रेणी नाम
+chart.labels.show-series-name	श्रृंखला नाम
+chart.labels.show-percent	प्रतिशत
+chart.title.none	कोई नहीं
+chart.title.above	चार्ट के ऊपर
+chart.legend.none	कोई नहीं
+chart.legend.right	दाएँ
+chart.legend.top	ऊपर
+chart.legend.left	बाएँ
+chart.legend.bottom	नीचे
+pptx.chart.title-menu	चार्ट शीर्षक
+pptx.chart.legend-menu	लेजेंड
+pptx.chart.labels-menu	डेटा लेबल
+pptx.chart.axis-settings	अक्ष सेटिंग
+pptx.chart.axis-menu	अक्ष
+pptx.chart.val-axis	लंबवत (मान) अक्ष
+pptx.chart.cat-axis	क्षैतिज (श्रेणी) अक्ष
+pptx.chart.axis.min	न्यूनतम
+pptx.chart.axis.min-auto	स्वचालित
+pptx.chart.axis.min-0	0 पर स्थिर
+pptx.chart.axis.max	अधिकतम
+pptx.chart.axis.max-auto	स्वचालित
+pptx.chart.axis.max-100	100
+pptx.chart.axis.max-1000	1,000
+pptx.chart.axis.major	मुख्य इकाई
+pptx.chart.axis.major-auto	स्वचालित
+pptx.chart.axis.major-10	10
+pptx.chart.axis.major-20	20
+pptx.chart.axis.major-50	50
+pptx.chart.axis.major-100	100
+pptx.chart.axis.display-units	प्रदर्शन इकाइयाँ
+pptx.chart.axis.disp-none	कोई नहीं
+pptx.chart.axis.disp-hundreds	सौ
+pptx.chart.axis.disp-thousands	हज़ार
+pptx.chart.axis.disp-millions	मिलियन
+pptx.chart.axis.disp-billions	बिलियन
+pptx.chart.axis.log-scale	लघुगणकीय पैमाना
+pptx.chart.axis.reversed	मान उल्टे क्रम में
+pptx.chart.trendline-menu	ट्रेंडलाइन
+pptx.chart.trendline.none	कोई नहीं
+pptx.chart.trendline.linear	रैखिक
+pptx.chart.trendline.exp	घातांकी
+pptx.chart.trendline.log	लघुगणकीय
+pptx.chart.trendline.poly	बहुपद
+pptx.chart.trendline.power	घात
+pptx.chart.trendline.moving-avg	चलायमान औसत
+pptx.chart.trendline.disp-eq	चार्ट पर समीकरण दिखाएँ
+pptx.chart.trendline.disp-rsqr	चार्ट पर R-वर्ग मान दिखाएँ
+pptx.chart.error-bars-menu	त्रुटि बार
+pptx.chart.error-bars.none	कोई नहीं
+pptx.chart.error-bars.std-err	मानक त्रुटि
+pptx.chart.error-bars.fixed	निश्चित मान
+pptx.chart.error-bars.percent	प्रतिशत
+pptx.chart.error-bars.std-dev	मानक विचलन
+pptx.chart.error-bars.both	दोनों
+pptx.chart.error-bars.plus	धन
+pptx.chart.error-bars.minus	ऋण
+pptx.chart.error-bars.end-cap	अंतिम सिरा दिखाएँ
+pptx.chart.series-format-menu	श्रृंखला फ़ॉर्मैट
+pptx.chart.plot-area-menu	प्लॉट क्षेत्र फ़ॉर्मैट
+pptx.chart.series.fill	श्रृंखला भरण
+pptx.chart.series.outline	श्रृंखला रूपरेखा
+pptx.chart.series.marker	मार्कर
+pptx.chart.marker.none	कोई नहीं
+pptx.chart.marker.circle	वृत्त
+pptx.chart.marker.square	वर्ग
+pptx.chart.marker.diamond	हीरा
+pptx.chart.marker.triangle	त्रिभुज
+pptx.chart.stroke.0-75	0.75 pt
+pptx.chart.stroke.1-5	1.5 pt
+pptx.chart.stroke.2-25	2.25 pt
+pptx.chart.stroke.3-0	3 pt
+pptx.chart.stroke.4-5	4.5 pt
+pptx.chart.stroke.6-0	6 pt
+pptx.chart.plot-area.fill	प्लॉट क्षेत्र भरण
+pptx.chart.no-series	कोई श्रृंखला नहीं
+pptx.chart.style-menu	चार्ट शैलियाँ
+pptx.chart.style.none	कोई शैली नहीं
+pptx.chart.style.1	शैली 1
+pptx.chart.style.2	शैली 2
+pptx.chart.style.3	शैली 3
+pptx.chart.style.4	शैली 4
+pptx.chart.style.5	शैली 5
+pptx.chart.style.6	शैली 6
+pptx.chart.style.7	शैली 7
+pptx.chart.style.8	शैली 8
+pptx.chart.palette-menu	चार्ट रंग
+pptx.chart.palette.1	रंगीन 1
+pptx.chart.palette.2	रंगीन 2
+pptx.chart.palette.3	रंगीन 3
+pptx.chart.palette.4	रंगीन 4
+pptx.chart.palette.5	एकवर्णी 1
+pptx.chart.palette.6	एकवर्णी 2
+pptx.chart.palette.7	एकवर्णी 3
+pptx.chart.palette.8	एकवर्णी 4
+pptx.chart.palette.9	एकवर्णी 5
+pptx.chart.palette.10	एकवर्णी 6
+pptx.chart.first-angle-menu	पहले टुकड़े का कोण
+pptx.chart.first-angle.0	0°
+pptx.chart.first-angle.45	45°
+pptx.chart.first-angle.90	90°
+pptx.chart.first-angle.180	180°
+pptx.chart.first-angle.270	270°
+pptx.chart.hole-size-menu	डोनट छेद का आकार
+pptx.chart.hole-size.25	25%
+pptx.chart.hole-size.50	50%
+pptx.chart.hole-size.75	75%
+pptx.chart.bubble-scale-menu	बबल आकार
+pptx.chart.bubble-scale.50	50%
+pptx.chart.bubble-scale.100	100%
+pptx.chart.bubble-scale.150	150%
+pptx.chart.bubble-scale.200	200%
+pptx.chart.bubble-scale.250	250%
+pptx.chart.scatter-smooth-menu	चिकनी रेखाएँ
+pptx.chart.scatter-smooth.straight	सीधी रेखाएँ
+pptx.chart.scatter-smooth.smooth	चिकनी रेखाएँ
+pptx.chrome.change-colors	रंग बदलें
+pptx.chrome.change-chart-colors	चार्ट रंग बदलें
+pptx.chrome.series-format	श्रृंखला फ़ॉर्मैट
+pptx.chrome.format-data-series	डेटा श्रृंखला फ़ॉर्मैट करें
+pptx.chrome.plot-area	प्लॉट क्षेत्र
+pptx.chrome.format-plot-area	प्लॉट क्षेत्र फ़ॉर्मैट करें
+pptx.chrome.all-series	सभी श्रृंखलाएँ
+pptx.chrome.trendline	ट्रेंडलाइन
+pptx.chrome.error-bars	त्रुटि बार
+pptx.chrome.axis	अक्ष
+pptx.chrome.format-axis	अक्ष फ़ॉर्मैट करें
+pptx.chart-panel.values-must-numeric-blank-auto	मान संख्या होने चाहिए (स्वचालित के लिए खाली)
+pptx.misc.enter-number-value-leave-blank	मान के लिए संख्या लिखें (मान न हो तो खाली छोड़ें)
+pptx.pivot.category	श्रेणी
+pptx.chart-panel.series-names-categories-values	श्रृंखला नाम, श्रेणियाँ और मान (मान न हो तो खाली छोड़ें)
+pptx.chart-data.chart-data	चार्ट डेटा
+pptx.chrome.edit-data	डेटा संपादित करें
+pptx.chrome.edit-chart-data	चार्ट डेटा संपादित करें
+pptx.chrome.data-labels	डेटा लेबल
+pptx.misc.click-add-title	शीर्षक जोड़ने के लिए क्लिक करें
+pptx.misc.click-add-subtitle	उपशीर्षक जोड़ने के लिए क्लिक करें
+pptx.misc.click-add-text	टेक्स्ट जोड़ने के लिए क्लिक करें
+shape.rect	आयत
+shape.roundRect	गोल कोनों वाला आयत
+shape.ellipse	अंडाकार
+shape.triangle	समद्विबाहु त्रिभुज
+shape.rtTriangle	समकोण त्रिभुज
+shape.diamond	हीरा
+shape.pentagon	पंचभुज
+shape.hexagon	षट्भुज
+shape.rightArrow	तीर: दाएँ
+shape.leftArrow	तीर: बाएँ
+shape.upArrow	तीर: ऊपर
+shape.downArrow	तीर: नीचे
+shape.star5	तारा: 5 कोने
+shape.wedgeRectCallout	संवाद बुलबुला: आयत
+shape.cloud	बादल
+shape.heart	हृदय
+color.black	काला
+color.dark-gray	गहरा ग्रे
+color.gray	ग्रे
+color.light-gray	हल्का ग्रे
+color.white	सफ़ेद
+color.dark-red	गहरा लाल
+color.red	लाल
+color.orange	नारंगी
+color.yellow	पीला
+color.light-green	हल्का हरा
+color.green	हरा
+color.light-blue	हल्का नीला
+color.blue	नीला
+color.dark-blue	गहरा नीला
+color.purple	बैंगनी
+color.accent1	एक्सेंट 1 (नीला)
+pptx.text.top	ऊपर
+pptx.text.middle	मध्य
+pptx.text.bottom	नीचे
+pptx.text.horizontal	क्षैतिज
+pptx.text.vertical	लंबवत
+pptx.text.clockwise	सभी टेक्स्ट 90° घुमाएँ
+pptx.text.counterclockwise	सभी टेक्स्ट 270° घुमाएँ
+pptx.text.scale100	टेक्स्ट स्केल 100%
+pptx.text.scale80	टेक्स्ट स्केल 80%
+pptx.text.scale50	टेक्स्ट स्केल 50%
+pptx.crop.left	बाएँ से 10% क्रॉप करें
+pptx.crop.right	दाएँ से 10% क्रॉप करें
+pptx.crop.top	ऊपर से 10% क्रॉप करें
+pptx.crop.bottom	नीचे से 10% क्रॉप करें
+pptx.crop.center	सभी ओर से 10% क्रॉप करें
+pptx.crop.aspect	पहलू अनुपात
+pptx.crop.aspect.1-1	1:1 (वर्ग)
+pptx.crop.aspect.portrait	पोर्ट्रेट
+pptx.crop.aspect.2-3	2:3
+pptx.crop.aspect.3-4	3:4
+pptx.crop.aspect.3-5	3:5
+pptx.crop.aspect.4-5	4:5
+pptx.crop.aspect.9-16	9:16
+pptx.crop.aspect.landscape	लैंडस्केप
+pptx.crop.aspect.3-2	3:2
+pptx.crop.aspect.4-3	4:3
+pptx.crop.aspect.5-3	5:3
+pptx.crop.aspect.5-4	5:4
+pptx.crop.aspect.16-9	16:9
+pptx.crop.aspect.16-10	16:10
+pptx.crop.shape	आकार में क्रॉप करें
+pptx.crop.shape.rect	आयत (चौकोर कोने)
+pptx.crop.shape.round-small	गोल कोनों वाला आयत (छोटा: 10%)
+pptx.crop.shape.round-medium	गोल कोनों वाला आयत (मध्यम: 20%)
+pptx.crop.shape.round-large	गोल कोनों वाला आयत (बड़ा: 33%)
+pptx.crop.shape.round-full	गोल कोनों वाला आयत (पूरा: 50%)
+pptx.gradient.circle	वृत्त
+pptx.gradient.rect	आयत
+pptx.gradient.shape	आकार
+pptx.paragraph.font-auto	स्वचालित
+pptx.paragraph.font-top	ऊपर
+pptx.paragraph.font-center	केंद्रित
+pptx.paragraph.font-baseline	बेसलाइन
+pptx.paragraph.font-bottom	नीचे
+pptx.shadow.none	कोई छाया नहीं
+pptx.shadow.right	दाएँ, 4 pt
+pptx.shadow.diagonal	नीचे दाएँ, 4 pt
+pptx.shadow.soft	नीचे दाएँ, धुंधलापन 4 pt
+pptx.text.shadow.none	कोई छाया नहीं
+pptx.text.shadow.offset-diagonal-bottom-right	ऑफ़सेट: नीचे दाएँ
+pptx.text.shadow.offset-bottom	ऑफ़सेट: नीचे
+pptx.text.shadow.offset-right	ऑफ़सेट: दाएँ
+pptx.text.shadow.offset-diagonal-bottom-left	ऑफ़सेट: नीचे बाएँ
+pptx.glow.none	कोई चमक नहीं
+pptx.glow.blue5	नीला, 5 pt
+pptx.glow.blue10	नीला, 10 pt
+pptx.glow.yellow10	पीला, 10 pt
+pptx.reflection.none	कोई परावर्तन नहीं
+pptx.reflection.tight	कसा हुआ परावर्तन
+pptx.reflection.half	आधा परावर्तन
+pptx.reflection.full	पूरा परावर्तन
+pptx.soft-edge.none	कोई नरम किनारे नहीं
+pptx.soft-edge.1pt	1 pt
+pptx.soft-edge.2-5pt	2.5 pt
+pptx.soft-edge.5pt	5 pt
+pptx.soft-edge.10pt	10 pt
+pptx.soft-edge.25pt	25 pt
+pptx.soft-edge.50pt	50 pt
+pptx.bevel.none	कोई बेवल नहीं
+pptx.bevel.circle	वृत्त
+pptx.bevel.relaxed-inset	आरामदेह इनसेट
+pptx.bevel.slope	ढलान
+pptx.bevel.cross	क्रॉस
+pptx.bevel.angle	कोण
+pptx.bevel.soft-round	नरम गोल
+pptx.bevel.convex	उत्तल
+pptx.bevel.cool-slant	ठंडी ढलान
+pptx.bevel.hard-edge	कठोर किनारा
+pptx.bevel.art-deco	आर्ट डेको
+pptx.3d-rotation.none	कोई घुमाव नहीं
+pptx.3d-rotation.isometric-right-up	आइसोमेट्रिक: दाएँ ऊपर
+pptx.3d-rotation.isometric-left-up	आइसोमेट्रिक: बाएँ ऊपर
+pptx.3d-rotation.isometric-top-up	आइसोमेट्रिक: ऊपर की ओर
+pptx.3d-rotation.off-axis-1-top	ऑफ़ एक्सिस 1: ऊपर
+pptx.3d-rotation.off-axis-1-left	ऑफ़ एक्सिस 1: बाएँ
+pptx.3d-rotation.off-axis-1-right	ऑफ़ एक्सिस 1: दाएँ
+pptx.3d-rotation.perspective-front	परिप्रेक्ष्य: सामने
+pptx.3d-rotation.perspective-above	परिप्रेक्ष्य: ऊपर से
+pptx.3d-rotation.perspective-below	परिप्रेक्ष्य: नीचे से
+pptx.3d-rotation.perspective-left	परिप्रेक्ष्य: बाएँ
+pptx.3d-rotation.perspective-right	परिप्रेक्ष्य: दाएँ
+pptx.3d-rotation.oblique-top-left	तिरछा: ऊपर बाएँ
+pptx.3d-rotation.oblique-top-right	तिरछा: ऊपर दाएँ
+pptx.3d-depth.none	कोई गहराई नहीं
+pptx.3d-depth.10pt	10 pt
+pptx.3d-depth.20pt	20 pt
+pptx.3d-depth.36pt	36 pt
+pptx.3d-depth.72pt	72 pt
+table.new.2x2	2 पंक्तियाँ × 2 कॉलम
+table.new.3x3	3 पंक्तियाँ × 3 कॉलम
+table.new.3x4	3 पंक्तियाँ × 4 कॉलम
+table.new.4x4	4 पंक्तियाँ × 4 कॉलम
+table.new.5x5	5 पंक्तियाँ × 5 कॉलम
+table.new.6x4	6 पंक्तियाँ × 4 कॉलम
+table.insert-above	ऊपर पंक्ति सम्मिलित करें
+table.insert-below	नीचे पंक्ति सम्मिलित करें
+table.insert-left	बाईं ओर कॉलम सम्मिलित करें
+table.insert-right	दाईं ओर कॉलम सम्मिलित करें
+table.remove-row	पंक्ति हटाएँ
+table.remove-column	कॉलम हटाएँ
+table.borders	बॉर्डर
+table.borders.all	सभी बॉर्डर
+table.borders.none	कोई बॉर्डर नहीं
+table.borders.outside	बाहरी बॉर्डर
+table.borders.inside	भीतरी बॉर्डर
+table.borders.top	ऊपरी बॉर्डर
+table.borders.bottom	निचला बॉर्डर
+table.borders.left	बायाँ बॉर्डर
+table.borders.right	दायाँ बॉर्डर
+table.borders.diagonal-down	नीचे की ओर विकर्ण बॉर्डर
+table.borders.diagonal-up	ऊपर की ओर विकर्ण बॉर्डर
+table.borders.weight	मोटाई
+table.borders.0-5pt	0.5 pt
+table.borders.1pt	1 pt
+table.borders.1-5pt	1.5 pt
+table.borders.2-25pt	2.25 pt
+table.borders.3pt	3 pt
+table.borders.4-5pt	4.5 pt
+table.borders.6pt	6 pt
+table.borders.color	रंग
+table.borders.black	काला
+table.borders.white	सफ़ेद
+table.borders.red	लाल
+table.borders.blue	नीला
+table.borders.yellow	पीला
+table.borders.green	हरा
+transition.cut	कट
+transition.fade	फ़ेड
+transition.push	पुश
+transition.wipe	वाइप
+transition.split	विभाजित
+transition.cover	ढकें
+transition.pull	खोलें
+transition.randomBar	यादृच्छिक बार
+transition.circle	आकार
+transition.dissolve	घुलाएँ
+transition.zoom	ज़ूम
+transition.vortex	भँवर
+transition.ripple	लहर
+transition.glitter	चमक
+transition.wheel	पहिया
+transition.duration.500	अवधि: 0.5 s
+transition.duration.1000	अवधि: 1 s
+transition.duration.2000	अवधि: 2 s
+transition.after.none	स्वचालित रूप से आगे न बढ़ें
+transition.after.0	0 s बाद आगे बढ़ें
+transition.after.1000	1 s बाद आगे बढ़ें
+transition.after.5000	5 s बाद आगे बढ़ें
+transition.after.10000	10 s बाद आगे बढ़ें
+cap.flat	फ़्लैट
+cap.round	गोल
+cap.square	वर्ग
+compound.single	एकल
+compound.double	दोहरा
+compound.thick-thin	मोटी-पतली
+compound.thin-thick	पतली-मोटी
+compound.triple	त्रिगुण
+end.none	कोई नहीं
+end.triangle	त्रिभुज तीर
+end.arrow	खुला तीर
+end.stealth	स्टेल्थ तीर
+end.diamond	हीरा तीर
+end.oval	अंडाकार तीर
+end.width	चौड़ाई
+end.length	लंबाई
+end.width.small	छोटा
+end.width.medium	मध्यम
+end.width.large	बड़ा
+end.length.small	छोटा
+end.length.medium	मध्यम
+end.length.large	बड़ा
+order.front	सबसे आगे लाएँ
+order.forward	आगे लाएँ
+order.backward	पीछे भेजें
+order.back	सबसे पीछे भेजें
+arrange.left	बाएँ संरेखित करें
+arrange.center	केंद्र में संरेखित करें
+arrange.right	दाएँ संरेखित करें
+arrange.top	ऊपर संरेखित करें
+arrange.middle	मध्य में संरेखित करें
+arrange.bottom	नीचे संरेखित करें
+fill.gradient.0	नीले से सफ़ेद, 0°
+fill.gradient.90	नीले से सफ़ेद, 90°
+fill.gradient.180	नीले से सफ़ेद, 180°
+fill.gradient.270	नीले से सफ़ेद, 270°
+fill.path.circle	केंद्र में नीले से सफ़ेद, वृत्त
+fill.path.rect	केंद्र में नीले से सफ़ेद, आयत
+fill.path.shape	केंद्र में नीले से सफ़ेद, आकार
+pptx.chrome.clear-all-formatting	सारा फ़ॉर्मैटिंग साफ़ करें (⌘\)
+pptx.chrome.name-sec-s	{name} · {sec} सेकंड
+pptx.chrome.count-shapes-selected	{count} आकार चुने गए
+pptx.chrome.pattern-preset	पैटर्न ({preset})
+pptx.chrome.slide-index	स्लाइड {index}
+pptx.grid-view.slide-n	स्लाइड {n}
+pptx.timing-panel.transition-timing-slide-index	स्लाइड {index} का संक्रमण समय
+pptx.copy-slide	स्लाइड कॉपी करें
+pptx.cut-slide	स्लाइड काटें
+pptx.paste-slide	स्लाइड पेस्ट करें
+xlsx.new-note	नया नोट
+xlsx.note-edit	नोट संपादित करें
+xlsx.note-delete	नोट हटाएँ
+xlsx.clear-comments	टिप्पणियाँ और नोट्स साफ़ करें
+pptx.animation.preview	पूर्वावलोकन
+pptx.animation.play-all	सभी चलाएँ
+pptx.animation.entrance	प्रवेश
+pptx.animation.emphasis	ज़ोर
+pptx.animation.exit	निकास
+pptx.animation.in.appear	प्रकट होना
+pptx.animation.in.fade	फ़ेड
+pptx.animation.in.fly-bottom	उड़ान में आएँ (नीचे से)
+pptx.animation.in.fly-left	उड़ान में आएँ (बाएँ से)
+pptx.animation.in.fly-right	उड़ान में आएँ (दाएँ से)
+pptx.animation.in.fly-top	उड़ान में आएँ (ऊपर से)
+pptx.animation.in.float	तैरते हुए आएँ
+pptx.animation.in.float-down	तैरते हुए आएँ (नीचे)
+pptx.animation.in.wipe	वाइप
+pptx.animation.in.wipe-bottom	वाइप (नीचे से)
+pptx.animation.in.wipe-left	वाइप (बाएँ से)
+pptx.animation.in.wipe-right	वाइप (दाएँ से)
+pptx.animation.in.wipe-top	वाइप (ऊपर से)
+pptx.animation.in.zoom	ज़ूम
+pptx.animation.in.replay	दोबारा चलाएँ
+pptx.animation.em.spin	घुमाएँ
+pptx.animation.em.grow	बड़ा/छोटा करें
+pptx.animation.out.disappear	गायब होना
+pptx.animation.out.fade	फ़ेड
+pptx.animation.out.fly-bottom	उड़ान में जाएँ (नीचे की ओर)
+pptx.animation.out.fly-left	उड़ान में जाएँ (बाएँ की ओर)
+pptx.animation.out.fly-right	उड़ान में जाएँ (दाएँ की ओर)
+pptx.animation.out.fly-top	उड़ान में जाएँ (ऊपर की ओर)
+pptx.animation.out.float	तैरते हुए जाएँ
+pptx.animation.out.float-up	तैरते हुए जाएँ (ऊपर)
+pptx.animation.out.wipe	वाइप
+pptx.animation.out.wipe-bottom	वाइप (नीचे की ओर)
+pptx.animation.out.wipe-left	वाइप (बाएँ की ओर)
+pptx.animation.out.wipe-right	वाइप (दाएँ की ओर)
+pptx.animation.out.wipe-top	वाइप (ऊपर की ओर)
+pptx.animation.out.zoom	ज़ूम
+pptx.animation.out.rewind	वापस लौटें
+pptx.animation.start	शुरू
+pptx.animation.start.click	क्लिक पर
+pptx.animation.start.with	पिछले के साथ
+pptx.animation.start.after	पिछले के बाद
+pptx.animation.duration	अवधि
+pptx.animation.duration.500	0.5 सेकंड
+pptx.animation.duration.1000	1 सेकंड
+pptx.animation.duration.2000	2 सेकंड
+pptx.animation.delay	विलंब
+pptx.animation.delay.0	कोई नहीं
+pptx.animation.delay.500	0.5 सेकंड
+pptx.animation.delay.1000	1 सेकंड
+pptx.animation.delay.2000	2 सेकंड
+pptx.animation.repeat	दोहराएँ
+pptx.animation.repeat.none	कोई नहीं
+pptx.animation.repeat.2	2
+pptx.animation.repeat.3	3
+pptx.animation.repeat.4	4
+pptx.animation.repeat.5	5
+pptx.animation.repeat.10	10
+pptx.animation.repeat.until-click	अगले क्लिक तक
+pptx.animation.repeat.until-end	स्लाइड के अंत तक
+pptx.animation.autoreverse	स्वतः उल्टा चलाएँ
+pptx.animation.rewind	चलना पूरा होने पर वापस लौटें
+pptx.animation.smooth	सहज
+pptx.animation.smooth.none	कोई नहीं (रैखिक)
+pptx.animation.smooth.start	सहज आरंभ (50%)
+pptx.animation.smooth.end	सहज अंत (50%)
+pptx.animation.smooth.both	दोनों (आरंभ और अंत)
+pptx.animation.smooth-start	सहज आरंभ
+pptx.animation.smooth-end	सहज अंत
+pptx.animation.after	एनिमेशन के बाद
+pptx.animation.after.hold	दिखता रहे
+pptx.animation.after.hide	एनिमेशन के बाद छिपाएँ
+pptx.animation.after.dim	रंग से धुंधला करें
+pptx.animation.after.hide-next	अगले क्लिक पर छिपाएँ
+pptx.animation.remove	एनिमेशन हटाएँ
+pptx.animation.order.earlier	पहले ले जाएँ
+pptx.animation.order.later	बाद में ले जाएँ
+pptx.animation.trigger	ट्रिगर
+pptx.animation.trigger.click	इस पर क्लिक करने पर
+pptx.animation.trigger.bookmark	बुकमार्क पर
+pptx.animation.trigger.none	कोई नहीं
+pptx.chrome.change-shape	आकार बदलें
+pptx.paste-slide-keep	स्लाइड पेस्ट करें (स्रोत फ़ॉर्मैटिंग रखें)
+table.distribute-rows	पंक्तियाँ वितरित करें
+table.distribute-columns	कॉलम वितरित करें
+background.apply-all	सभी पर लागू करें
+pptx.header-footer	हेडर & फ़ुटर…
+pptx.header-footer.slide-number	स्लाइड संख्या
+pptx.header-footer.don-t-show-title-slide	शीर्षक स्लाइड पर न दिखाएँ
+pptx.notes-marks-panel.apply-all	सभी पर लागू करें
+pptx.animation.add	एनिमेशन जोड़ें
+pptx.animation.pane	एनिमेशन फलक
+pptx.animation.path	गति पथ
+pptx.animation.path.down	रेखा (नीचे)
+pptx.animation.path.left	रेखा (बाएँ)
+pptx.animation.path.right	रेखा (दाएँ)
+pptx.animation.path.up	रेखा (ऊपर)
+pptx.animation.other	अन्य प्रभाव
+pptx.animation.options-dialog	प्रभाव विकल्प…
+pptx.animation.panel.effect	प्रभाव
+pptx.animation.panel.timing	समय
+pptx.menu.animation	एनिमेशन
+pptx.animation-ui.there-no-animations-slide	इस स्लाइड पर कोई एनिमेशन नहीं है।
+pptx.selection-pane.shape-n	आकार {n}
+pptx.animation-ui.animation-pane	एनिमेशन फलक
+pptx.chart-data.cannot-open-chart-data	चार्ट डेटा नहीं खोला जा सकता
+pptx.chart-data.cannot-apply-chart-data	चार्ट डेटा लागू नहीं किया जा सकता
+pptx.selection-pane	चयन फलक
+pptx.selection-pane.hide	छिपाएँ
+pptx.selection-pane.rename	नाम बदलें
+pptx.selection-pane.show-all	सभी दिखाएँ
+pptx.selection-pane.hide-all	सभी छिपाएँ
+pptx.selection-pane.selection-pane	चयन फलक
+pptx.selection-pane.no-shapes-slide	इस स्लाइड पर कोई आकार नहीं
+align.distributed	वितरित
+background.hide-graphics	पृष्ठभूमि ग्राफ़िक छिपाएँ
+pptx.notes-marks-panel.update-automatically	स्वचालित रूप से अद्यतन करें
+pptx.link	लिंक…
+pptx.links.links-text-table-cells-not	तालिका सेल के टेक्स्ट पर लिंक अभी समर्थित नहीं हैं
+pptx.links.web-page-file	वेब पेज या फ़ाइल
+pptx.links.place-document	इस दस्तावेज़ में रखें
+pptx.links.address	पता
+pptx.links.first-slide	पहली स्लाइड
+pptx.links.last-slide	अंतिम स्लाइड
+pptx.links.previous-slide	पिछली स्लाइड
+pptx.links.last-slide-viewed	देखी गई अंतिम स्लाइड
+pptx.links.end-show	शो समाप्त करें
+pptx.links.remove-link	लिंक हटाएँ
+pptx.links.hyperlink	हाइपरलिंक
+pptx.slide-size.landscape	स्लाइड अभिविन्यास: लैंडस्केप
+pptx.slide-size.portrait	स्लाइड अभिविन्यास: पोर्ट्रेट
+pptx.size-panel.keep	रखें
+pptx.size-panel.maximize	अधिकतम करें
+pptx.size-panel.ensure-fit	फ़िट सुनिश्चित करें
+pptx.size-panel.shapes-scaled-fill-new-size	नए आकार को भरने के लिए आकार स्केल किए जाते हैं
+pptx.size-panel.shapes-scaled-fit-new-size	नए आकार में फ़िट करने के लिए आकार स्केल किए जाते हैं
+pptx.theme-colors	थीम रंग और फ़ॉन्ट…
+pptx.theme.palette	थीम रंग पैलेट
+pptx.theme.palette-selected	चयनित स्लाइड पर थीम रंग लागू करें
+pptx.theme.palette.office	Office (मानक)
+pptx.theme.palette.office_2013_2022	Office 2013 - 2022
+pptx.theme.palette.aspect	एस्पेक्ट
+pptx.theme.palette.apex	एपेक्स
+pptx.theme.palette.slate	स्लेट
+pptx.theme.palette.median	मीडियन
+pptx.theme.palette.orient	ओरिएंट
+pptx.theme.palette.blue	नीला II
+pptx.theme.save-theme	वर्तमान थीम सहेजें...
+pptx.theme.effects	थीम प्रभाव
+pptx.theme.effects.office	Office (मानक)
+pptx.theme.effects.office-2007-2010	Office 2007 - 2010
+pptx.theme.effects.metro	मेट्रो
+pptx.theme.effects.aspect	एस्पेक्ट
+pptx.theme.effects.apex	एपेक्स
+pptx.theme.effects.slate	स्लेट
+pptx.theme.effects.median	मीडियन
+pptx.theme.effects.glossy	ग्लॉसी
+pptx.theme.effects.bubbles	बबल्स
+pptx.theme.effects.shadow	छाया
+pptx.theme-panel.file-has-no-theme-colors	इस फ़ाइल में थीम रंग नहीं हैं
+pptx.theme-panel.enter-colors-rrggbb	रंग #RRGGBB के रूप में लिखें
+pptx.theme-panel.text-background-dark-1	टेक्स्ट/पृष्ठभूमि - गहरा 1
+pptx.theme-panel.text-background-light-1	टेक्स्ट/पृष्ठभूमि - हल्का 1
+pptx.theme-panel.text-background-dark-2	टेक्स्ट/पृष्ठभूमि - गहरा 2
+pptx.theme-panel.text-background-light-2	टेक्स्ट/पृष्ठभूमि - हल्का 2
+pptx.theme-panel.followed-hyperlink	देखा गया हाइपरलिंक
+pptx.theme-panel.heading-font-latin	शीर्षक फ़ॉन्ट (लैटिन)
+pptx.theme-panel.heading-font-east-asian	शीर्षक फ़ॉन्ट (पूर्वी एशियाई)
+pptx.theme-panel.body-font-latin	मुख्य फ़ॉन्ट (लैटिन)
+pptx.theme-panel.body-font-east-asian	मुख्य फ़ॉन्ट (पूर्वी एशियाई)
+pptx.theme-panel.theme-colors-fonts	थीम रंग और फ़ॉन्ट
+chart.type.column	समूहित कॉलम
+chart.type.column-stacked	स्टैक्ड कॉलम
+chart.type.column-percent	100% स्टैक्ड कॉलम
+chart.type.bar	समूहित बार
+chart.type.bar-stacked	स्टैक्ड बार
+chart.type.bar-percent	100% स्टैक्ड बार
+chart.type.line	रेखा
+chart.type.area	क्षेत्र
+chart.type.area-stacked	स्टैक्ड क्षेत्र
+chart.type.pie	पाई
+chart.type.doughnut	डोनट
+chart.type.scatter	स्कैटर
+chart.type.scatter-smooth	चिकनी रेखाओं वाला स्कैटर
+chart.type.bubble	बबल
+pptx.chrome.chart-type	चार्ट प्रकार
+pptx.chrome.change-chart-type	चार्ट प्रकार बदलें
+pptx.chart-panel.type-combo-chart-cannot-changed	कॉम्बो चार्ट का प्रकार नहीं बदला जा सकता
+pptx.chart-panel.chart-type-cannot-changed	यह चार्ट प्रकार नहीं बदला जा सकता
+pptx.misc.cannot-convert-between-axis-charts	अक्ष वाले चार्ट और पाई चार्ट के बीच रूपांतरण नहीं हो सकता
+pptx.chart-panel.cannot-convert-between-charts	अलग-अलग प्रकार के चार्ट के बीच रूपांतरण नहीं हो सकता
+pptx.chrome.slice-angle	टुकड़े का कोण
+pptx.chrome.angle-first-slice	पहले टुकड़े का कोण
+pptx.chrome.hole-size	छेद का आकार
+pptx.chrome.doughnut-hole-size	डोनट छेद का आकार
+pptx.chrome.bubble-size	बबल आकार
+pptx.chrome.bubble-size-scale	बबल आकार (स्केल)
+pptx.chrome.smooth-lines	चिकनी रेखाएँ
+pptx.clips.cannot-played-here	यहाँ नहीं चलाया जा सकता
+pptx.clips.file-cannot-inserted	यह फ़ाइल सम्मिलित नहीं की जा सकती
+pptx.clips.web-format-unsupported	यह फ़ाइल प्रारूप समर्थित नहीं है। कृपया ibisOffice का डेस्कटॉप संस्करण उपयोग करें।
+pptx.clips.web-playback-failed	ब्राउज़र इसे नहीं चला सका ({reason})
+pptx.misc.play	चलाएँ
+pptx.slideshow.swap-displays	डिस्प्ले बदलें
+bullet.type.disc	डिस्क
+bullet.type.circle	वृत्त
+bullet.type.square	वर्ग
+bullet.type.box	बॉक्स
+bullet.type.diamond	हीरा
+bullet.type.arrow	तीर
+bullet.type.dash	डैश
+bullet.type.star	तारा
+bullet.type.starOutline	तारा (रूपरेखा)
+bullet.type.checkHeavy	गाढ़ा चेक मार्क
+bullet.type.fourDiamonds	चार हीरे
+bullet.type.sparkle	चमक
+bullet.type.arrowRight	दायाँ तीर
+bullet.type.diamondOutline	हीरा (रूपरेखा)
+bullet.type.check	चेक मार्क
+number.type.arabicPeriod	1. 2. 3.
+number.type.arabicParenR	1) 2) 3)
+number.type.alphaLcPeriod	a. b. c.
+number.type.alphaUcPeriod	A. B. C.
+number.type.alphaLcParenR	a) b) c)
+number.type.romanLcPeriod	i. ii. iii.
+number.type.romanUcPeriod	I. II. III.
+pptx.numbering.start-at	इससे शुरू करें
+pptx.numbering.start-at-1	इससे शुरू करें: 1
+pptx.numbering.start-at-2	इससे शुरू करें: 2
+pptx.numbering.start-at-3	इससे शुरू करें: 3
+pptx.numbering.start-at-4	इससे शुरू करें: 4
+pptx.numbering.start-at-5	इससे शुरू करें: 5
+pptx.numbering.start-at-10	इससे शुरू करें: 10
+pptx.numbering.options	बुलेट और क्रमांकन विकल्प...
+pptx.index-fields.bullets	बुलेट
+pptx.chrome.bullet-symbol	बुलेट प्रतीक
+pptx.chrome.numbering	क्रमांकन
+pptx.chrome.numbering-style	क्रमांकन शैली
+pptx.size-panel.first-slide-number	पहली स्लाइड संख्या
+pptx.size-panel.enter-whole-number-0-9999	पहली स्लाइड संख्या के लिए 0 से 9999 के बीच पूर्ण संख्या लिखें
+pptx.action-buttons	एक्शन बटन
+pptx.action.previous	वापस या पिछला
+pptx.action.next	आगे या अगला
+pptx.action.first	आरंभ
+pptx.action.last	अंत
+pptx.action.home	होम
+pptx.action.return	लौटें
+pptx.action.help	सहायता
+pptx.action.information	सूचना
+pptx.action.document	दस्तावेज़
+pptx.action.sound	ध्वनि
+pptx.action.movie	मूवी
+pptx.action.blank	कस्टम
+pptx.frame-panel.lock-aspect-ratio	अनुपात लॉक करें
+pptx.default-shape	डिफ़ॉल्ट आकार के रूप में सेट करें (रेखा)
+pptx.editing.set-default-shape-line	डिफ़ॉल्ट आकार (रेखा) के रूप में सेट करें
+pptx.export-slide-png	वर्तमान स्लाइड को छवि के रूप में निर्यात करें…
+pptx.export-all-slides-png	सभी स्लाइड छवि के रूप में निर्यात करें…
+pptx.export-gif	एनिमेटेड GIF के रूप में निर्यात करें…
+pptx.export-ppsx	PowerPoint स्लाइड शो (.ppsx)
+pptx.export-potx	PowerPoint टेम्पलेट (.potx)
+pptx.export-thmx	Office थीम (.thmx)
+pptx.new-from-template	टेम्पलेट से नया...
+pptx.outline-view	रूपरेखा दृश्य
+pptx.notes-page-view	नोट्स पेज
+pptx.thumbnails-view	थंबनेल
+pptx.outline.untitled	(शीर्षकहीन स्लाइड)
+pptx.replace-fonts	फ़ॉन्ट बदलें…
+pptx.replace-fonts.with	के साथ
+pptx.replace-fonts.replace	इससे बदलें
+pptx.replace-fonts.fonts-used-presentation	प्रस्तुति में उपयोग किए गए फ़ॉन्ट
+pptx.replace-fonts.replaced-fonts-n-location-s	{n} स्थानों पर फ़ॉन्ट बदले गए
+pptx.replace-fonts.font-replace-was-not-found	बदलने वाला फ़ॉन्ट नहीं मिला
+pptx.table-style-options	तालिका शैली विकल्प
+pptx.table-style	तालिका शैली
+pptx.table-style.none	कोई शैली नहीं
+pptx.table-style.grid	तालिका ग्रिड
+pptx.table-style.medium2-accent1	मध्यम शैली 2 - एक्सेंट 1
+pptx.table-style.medium1	मध्यम शैली 1
+pptx.table-style.medium1-accent1	मध्यम शैली 1 - एक्सेंट 1
+pptx.table-style.light1	हल्की शैली 1
+pptx.table-style.light1-accent1	हल्की शैली 1 - एक्सेंट 1
+pptx.table-style.dark1	गहरी शैली 1
+pptx.table-style.dark1-accent1	गहरी शैली 1 - एक्सेंट 1
+transition.effect-options	प्रभाव विकल्प
+transition.dir.down	नीचे से
+transition.dir.left	बाएँ से
+transition.dir.right	दाएँ से
+transition.dir.up	ऊपर से
+transition.dir.split-in	लंबवत अंदर
+transition.dir.split-out	लंबवत बाहर
+transition.dir.horz-in	क्षैतिज अंदर
+transition.dir.horz-out	क्षैतिज बाहर
+transition.dir.horz	क्षैतिज
+transition.dir.vert	लंबवत
+transition.dir.in	अंदर
+transition.dir.out	बाहर
+transition.dir.spokes-1	1 स्पोक
+transition.dir.spokes-2	2 स्पोक
+transition.dir.spokes-3	3 स्पोक
+transition.dir.spokes-4	4 स्पोक
+transition.dir.spokes-8	8 स्पोक
+pptx.show-settings-actions	स्लाइड शो सेटिंग इनपुट
+pptx.show-settings.apply	लागू करें
+pptx.show-settings.cancel	रद्द करें
+pptx.show-panel.set-up-slide-show	स्लाइड शो सेट करें
+pptx.show.type	शो प्रकार
+pptx.show-panel.presented-speaker-full-screen	● वक्ता द्वारा प्रस्तुत (पूर्ण स्क्रीन)
+pptx.show-panel.presented-speaker-full-screen-2	वक्ता द्वारा प्रस्तुत (पूर्ण स्क्रीन)
+pptx.show-panel.browsed-individual-window	● व्यक्ति द्वारा देखा गया (विंडो)
+pptx.show-panel.browsed-individual-window-2	व्यक्ति द्वारा देखा गया (विंडो)
+pptx.show-panel.browsed-kiosk-full-screen	● किओस्क पर देखा गया (पूर्ण स्क्रीन)
+pptx.show-panel.browsed-kiosk-full-screen-2	किओस्क पर देखा गया (पूर्ण स्क्रीन)
+pptx.show-panel.show-slides	स्लाइड दिखाएँ
+pptx.show-panel.all	● सभी
+pptx.show-panel.all-2	सभी
+pptx.show-panel.from	● से
+pptx.show-panel.from-2	से
+pptx.animation-ui.from	से
+pptx.show-panel.to	तक
+pptx.show-panel.show-options	शो विकल्प
+pptx.show-panel.loop-continuously-until-esc	☑ 'Esc' तक लगातार दोहराएँ
+pptx.show-panel.loop-continuously-until-esc-2	'Esc' तक लगातार दोहराएँ
+pptx.show-panel.show-without-animation	☑ एनिमेशन के बिना दिखाएँ
+pptx.show-panel.show-without-animation-2	एनिमेशन के बिना दिखाएँ
+pptx.show-panel.show-without-narration	☑ वर्णन के बिना दिखाएँ
+pptx.show-panel.show-without-narration-2	वर्णन के बिना दिखाएँ
+pptx.show-panel.use-timings	☑ समय का उपयोग करें
+pptx.show-panel.use-timings-2	समय का उपयोग करें
+pptx.show-panel.please-enter-valid-slide-number	कृपया मान्य स्लाइड संख्या लिखें (1 या उससे अधिक)
+pptx.misc.pause	रोकें
+pptx.slideshow.reset	रीसेट करें
+pptx.animation.options	प्रभाव विकल्प
+pptx.animation.options.tooltip	प्रभाव विकल्प
+pptx.animation.painter	एनिमेशन पेंटर
+pptx.animation.painter.tooltip	एनिमेशन पेंटर (एनिमेशन कॉपी और पेस्ट करें)
+pptx.animation.opt.fly-bottom	नीचे से
+pptx.animation.opt.fly-left	बाएँ से
+pptx.animation.opt.fly-right	दाएँ से
+pptx.animation.opt.fly-top	ऊपर से
+pptx.animation.opt.float-up	ऊपर तैरें
+pptx.animation.opt.float-down	नीचे तैरें
+pptx.animation.opt.wipe-bottom	नीचे से
+pptx.animation.opt.wipe-left	बाएँ से
+pptx.animation.opt.wipe-right	दाएँ से
+pptx.animation.opt.wipe-top	ऊपर से
+pptx.animation.opt.spin-360-cw	360° घड़ी की दिशा में
+pptx.animation.opt.spin-360-ccw	360° घड़ी की उल्टी दिशा में
+pptx.animation.opt.spin-180	आधा घुमाव (180°)
+pptx.animation.opt.spin-720	दो घुमाव (720°)
+pptx.animation.opt.scale-150	बड़ा (150%)
+pptx.animation.opt.scale-200	2x (200%)
+pptx.animation.opt.scale-50	छोटा (50%)
+pptx.animation.opt.scale-25	बहुत छोटा (25%)
+pptx.animation.opt.path-down	नीचे
+pptx.animation.opt.path-left	बाएँ
+pptx.animation.opt.path-right	दाएँ
+pptx.animation.opt.path-up	ऊपर
+pptx.alt-text	वैकल्पिक टेक्स्ट…
+pptx.alt-text.title	शीर्षक
+pptx.alt-text.description	विवरण
+pptx.alt-text.hint	स्क्रीन रीडर द्वारा पढ़े जाने वाले चित्र या आकार का विवरण लिखें।
+pptx.alt-text.decorative	सजावटी के रूप में चिह्नित करें
+pptx.alt-text.decorative.hint	सजावटी ऑब्जेक्ट को विवरण की ज़रूरत नहीं होती और स्क्रीन रीडर इन्हें अनदेखा करते हैं।
+pptx.alt-text.apply	लागू करें
+pptx.misc.laser-pointer	लेज़र पॉइंटर
+pptx.misc.pen	पेन
+pptx.misc.highlighter	हाइलाइटर
+pptx.misc.eraser	इरेज़र
+pptx.misc.clear-all-ink-slide	स्लाइड की सारी इंक साफ़ करें
+pptx.slideshow.see-all-slides	सभी स्लाइड देखें
+pptx.misc.see-all-slides	सभी स्लाइड देखें
+pptx.grid-view.slide-sorter	स्लाइड सॉर्टर
+pptx.grid-view.n-slides	{n} स्लाइड
+pptx.gridlines	ग्रिडलाइन
+pptx.guides	गाइड
+pptx.snap-to-grid	ग्रिड पर स्नैप करें
+pptx.snap-to-shape	आकार पर स्नैप करें
+pptx.animation.copy	एनिमेशन पेंटर (कॉपी)
+pptx.animation.paste	एनिमेशन पेंटर (पेस्ट)
+pptx.animation.copied	एनिमेशन पेंटर कॉपी किया गया
+pptx.animation.pasted	एनिमेशन पेंटर पेस्ट किया गया
+pptx.mark-as-final	अंतिम के रूप में चिह्नित करें
+pptx.read-only-recommended	केवल-पठन की सिफ़ारिश
+pptx.infobar.final.title	अंतिम के रूप में चिह्नित
+pptx.infobar.final.message	एक लेखक ने संपादन से बचने के लिए इस प्रस्तुति को अंतिम के रूप में चिह्नित किया है।
+pptx.infobar.final.edit-anyway	फिर भी संपादित करें
+pptx.infobar.legacy.title	[संगतता मोड] (PowerPoint 97-2003)
+pptx.infobar.legacy.message	यह प्रस्तुति पुराने प्रारूप (संगतता मोड) में खोली गई थी। सभी नई सुविधाएँ उपयोग करने के लिए वर्तमान प्रारूप में बदलें।
+pptx.infobar.legacy.convert	नवीनतम प्रारूप में बदलें
+pptx.infobar.readonly.title	केवल-पठन की सिफ़ारिश
+pptx.infobar.readonly.message	लेखक चाहते हैं कि आप बदलाव करने की ज़रूरत न हो तो इस प्रस्तुति को केवल-पठन में खोलें।
+pptx.infobar.readonly.enable-editing	संपादन सक्षम करें
+pptx.properties-panel.presentation-properties	प्रस्तुति गुण
+pptx.properties-panel.slides	स्लाइड
+pptx.properties-panel.shapes	आकार
+pptx.properties-panel.notes	नोट्स
+pptx.properties-panel.sections	अनुभाग
+pptx.properties-panel.custom-properties	कस्टम गुण
+pptx.properties-panel.created	बनाया गया
+pptx.properties-panel.modified	संशोधित
+pptx.properties-panel.author	लेखक
+pptx.properties-panel.subject	विषय
+pptx.properties-panel.fonts-section	फ़ॉन्ट
+pptx.properties-panel.embed-fonts	फ़ाइल में फ़ॉन्ट एम्बेड करें
+pptx.inspect-document	प्रस्तुति जाँचें…
+pptx.inspect-panel.inspect-presentation	प्रस्तुति जाँचें
+pptx.inspect-panel.inspect-presentation-personal	व्यक्तिगत जानकारी और छिपी सामग्री के लिए प्रस्तुति जाँचें और उसे हटाएँ।
+pptx.inspect-panel.document-properties-personal	दस्तावेज़ गुण और व्यक्तिगत जानकारी
+pptx.inspect-panel.removed-document-properties	दस्तावेज़ गुण और व्यक्तिगत जानकारी हटाई गई।
+pptx.inspect-panel.no-document-properties-personal	कोई दस्तावेज़ गुण या व्यक्तिगत जानकारी नहीं मिली।
+pptx.inspect-panel.removed-all-comments	सभी टिप्पणियाँ हटाई गईं।
+pptx.inspect-panel.no-comments-were-found	कोई टिप्पणी नहीं मिली।
+pptx.inspect-panel.presentation-notes	प्रस्तुति नोट्स
+pptx.inspect-panel.removed-all-presentation-notes	सभी प्रस्तुति नोट्स हटाए गए।
+pptx.inspect-panel.no-presentation-notes-were-found	कोई प्रस्तुति नोट्स नहीं मिले।
+pptx.inspect-panel.hidden-slides	छिपी स्लाइड
+pptx.inspect-panel.removed-hidden-slides	छिपी स्लाइड हटाई गईं।
+pptx.inspect-panel.no-hidden-slides-were-found	कोई छिपी स्लाइड नहीं मिली।
+pptx.inspect-panel.off-slide-content	स्लाइड से बाहर की सामग्री
+pptx.inspect-panel.removed-off-slide-content	स्लाइड से बाहर की सामग्री हटाई गई।
+pptx.inspect-panel.no-off-slide-objects-were	स्लाइड से बाहर कोई ऑब्जेक्ट नहीं मिला।
+pptx.inspect.remove-all	सभी हटाएँ
+pptx.inspect-panel.reinspect	फिर से जाँचें
+pptx.inspect-panel.reinspection-complete	फिर से जाँच पूरी हुई।
+pptx.accessibility-panel.accessibility	सुलभता
+pptx.accessibility-panel.check-presentation-accessibility	सभी के लिए पढ़ने में आसान रखने हेतु प्रस्तुति में सुलभता समस्याएँ जाँचें।
+pptx.accessibility-panel.no-accessibility-issues-found	कोई सुलभता समस्या नहीं मिली।
+pptx.accessibility-panel.all-images-have-alternative-text	सभी चित्रों में वैकल्पिक टेक्स्ट है, तालिकाओं में हेडर पंक्तियाँ हैं, और स्लाइड में शीर्षक हैं।
+pptx.slide.add-hidden-title	छिपा स्लाइड शीर्षक जोड़ें
+pptx.accessibility-panel.add-hidden-title	छिपा शीर्षक जोड़ें
+pptx.links.screentip	स्क्रीनटिप
+pptx.links.screentip-text	स्क्रीनटिप टेक्स्ट
+pptx.reading-order	पढ़ने का क्रम
+pptx.reading-order-pane.reading-order	पढ़ने का क्रम
+pptx.reading-order-pane.order-which-objects-will-read	स्क्रीन रीडर ऊपर से नीचे ऑब्जेक्ट जिस क्रम में पढ़ेंगे।
+pptx.reading-order-pane.decorative-skipped	सजावटी (छोड़ा गया)
+pptx.reading-order-pane.move-up-read-earlier	ऊपर ले जाएँ (पहले पढ़ें)
+pptx.reading-order-pane.move-down-read-later	नीचे ले जाएँ (बाद में पढ़ें)
+pptx.reading-order-pane.auto-order-top-bottom	स्वतः क्रम (ऊपर से नीचे)
+pptx.reading-order-pane.automatically-orders-reading-order	शीर्षक पहले, फिर स्लाइड पर स्थान के अनुसार पढ़ने का क्रम स्वचालित रूप से तय करता है।
+pptx.reading-order-pane.selection-pane	चयन फलक…
+pptx.reading-order-pane.open-selection-pane-manage-z	z-क्रम और दृश्यता प्रबंधित करने के लिए चयन फलक खोलें।
+pptx.accessibility-panel.check-reading-order	पढ़ने का क्रम जाँचें
+pptx.accessibility-panel.check-reading-order-pane-ensure	स्क्रीन रीडर के लिए ऑब्जेक्ट तार्किक क्रम में प्रस्तुत हों, यह सुनिश्चित करने के लिए पढ़ने के क्रम का फलक जाँचें।
+pptx.proofing-language	प्रूफ़िंग भाषा
+pptx.proofing-lang.ja-JP	जापानी
+pptx.proofing-lang.en-US	अंग्रेज़ी (US)
+pptx.proofing-lang.en-GB	अंग्रेज़ी (UK)
+pptx.proofing-lang.zh-CN	चीनी (सरलीकृत)
+pptx.proofing-lang.zh-TW	चीनी (पारंपरिक)
+pptx.proofing-lang.fr-FR	फ़्रेंच
+pptx.proofing-lang.de-DE	जर्मन
+pptx.proofing-lang.es-ES	स्पेनिश
+pptx.proofing-lang.ko-KR	कोरियाई
+pptx.proofing-lang.it-IT	इतालवी
+pptx.proofing-lang.none	भाषा न जाँचें
+transition.sound	ध्वनि
+transition.sound.none	[कोई ध्वनि नहीं]
+transition.sound.applause	तालियाँ
+transition.sound.arrow	तीर
+transition.sound.bomb	बम
+transition.sound.breeze	हवा
+transition.sound.camera	कैमरा
+transition.sound.cash-register	कैश रजिस्टर
+transition.sound.chime	घंटी
+transition.sound.click	क्लिक
+transition.sound.coin	सिक्का
+transition.sound.drum-roll	ड्रम रोल
+transition.sound.explosion	विस्फोट
+transition.sound.hammer	हथौड़ा
+transition.sound.laser	लेज़र
+transition.sound.push	पुश
+transition.sound.suction	चूषण
+transition.sound.typewriter	टाइपराइटर
+transition.sound.voltage	वोल्टेज
+transition.sound.wind	हवा
+transition.sound.stop	[पिछली ध्वनि रोकें]
+transition.sound.loop	अगली ध्वनि तक दोहराएँ
+pptx.chrome.transition-effect-options	संक्रमण प्रभाव विकल्प
+pptx.chrome.effect-options	प्रभाव विकल्प
+pptx.chrome.transition-sound	संक्रमण ध्वनि
+pptx.editing.sound	ध्वनि
+pptx.chrome.picture-color	चित्र रंग
+pptx.chrome.brightness-contrast	चमक और कंट्रास्ट
+pptx.chrome.artistic-effects	कलात्मक प्रभाव
+pptx.custom-format.borders	बॉर्डर
+pptx.chrome.table-styles	तालिका शैलियाँ
+pptx.chrome.table-style-options	तालिका शैली विकल्प
+pptx.clip.playback	प्लेबैक
+pptx.clip.play	चलाएँ/रोकें
+pptx.clip.bar.play	चलाएँ
+pptx.clip.bar.pause	रोकें
+pptx.clip.bar.seek	खोजें
+pptx.clip.bar.back	शुरू पर वापस
+pptx.clip.bar.mute	म्यूट
+pptx.clip.bar.unmute	अनम्यूट
+pptx.clip.bar.volume	वॉल्यूम
+pptx.clip.bar.time	{current} / {total}
+pptx.clip.start	शुरू
+pptx.clip.start.on-click	क्लिक पर
+pptx.clip.start.auto	स्वचालित रूप से
+pptx.clip.volume	वॉल्यूम
+pptx.clip.volume.high	ऊँचा
+pptx.clip.volume.medium	मध्यम
+pptx.clip.volume.low	कम
+pptx.clip.volume.mute	म्यूट
+pptx.clip.loop	रुकने तक दोहराएँ
+pptx.clip.rewind	चलने के बाद वापस लौटें
+pptx.clip.fullscreen	पूर्ण स्क्रीन पर चलाएँ
+pptx.clip.hide-stopped	न चलने पर छिपाएँ
+pptx.clip.hide-show	शो के दौरान छिपाएँ
+pptx.clip.play-across	स्लाइड के पार चलाएँ
+pptx.clip.background	पृष्ठभूमि में चलाएँ
+pptx.clip.poster	पोस्टर फ़्रेम
+pptx.clip.poster.from-file	फ़ाइल से चित्र...
+pptx.clip.poster.reset	रीसेट करें
+pptx.clip.trim	ट्रिम
+pptx.clip.trim.none	कोई ट्रिम नहीं
+pptx.clip.trim.start-1s	पहला 1s काटें
+pptx.clip.trim.start-2s	पहला 2s काटें
+pptx.clip.trim.start-5s	पहला 5s काटें
+pptx.clip.trim.first-5s	केवल पहले 5s
+pptx.clip.trim.first-10s	केवल पहले 10s
+pptx.clip.fade	फ़ेड
+pptx.clip.fade-in	फ़ेड इन
+pptx.clip.fade-out	फ़ेड आउट
+pptx.clip.fade.none	कोई नहीं
+pptx.clip.fade.05s	0.5 सेकंड
+pptx.clip.fade.1s	1.0 सेकंड
+pptx.clip.fade.2s	2.0 सेकंड
+pptx.clip.bookmarks	बुकमार्क
+pptx.clip.bookmark.add	बुकमार्क जोड़ें
+pptx.clip.bookmark.clear	सभी बुकमार्क साफ़ करें
+pptx.video.styles	वीडियो शैलियाँ
+pptx.video.shape	वीडियो आकार
+pptx.video.effects	वीडियो प्रभाव
+pptx.video.style.none	कोई शैली नहीं
+pptx.video.style.simple-white	सरल फ़्रेम, सफ़ेद
+pptx.video.style.simple-black	सरल फ़्रेम, काला
+pptx.video.style.rounded	गोल कोनों वाला आयत
+pptx.video.style.rounded-frame	गोल फ़्रेम
+pptx.video.style.shadow	ड्रॉप शैडो
+pptx.video.style.reflection	परावर्तन
+pptx.video.style.rounded-reflection	गोल, परावर्तन सहित
+pptx.video.style.rounded-shadow	गोल, छाया सहित
+pptx.video.style.soft-edge	नरम किनारा
+pptx.video.reset-effects	वीडियो रीसेट करें
+pptx.insert.wordart	WordArt
+pptx.insert.wordart-styles	WordArt शैलियाँ
+pptx.text.warp	रूपांतरण
+pptx.text.wordart-styles	WordArt शैलियाँ
+pptx.wordart.style1	भरण: काला, टेक्स्ट 1
+pptx.wordart.style2	भरण: नीला, एक्सेंट 1, छाया
+pptx.wordart.style3	भरण: नारंगी, एक्सेंट 2, रूपरेखा
+pptx.wordart.style4	भरण: सफ़ेद, रूपरेखा: काला
+pptx.wordart.style5	भरण: सुनहरा, छाया
+pptx.wordart.style6	भरण: नीला, रूपरेखा: सफ़ेद, छाया
+pptx.text.warp.none	कोई रूपांतरण नहीं
+pptx.text.warp.plain	सादा
+pptx.text.warp.arch-up	ऊपर मेहराब
+pptx.text.warp.arch-down	नीचे मेहराब
+pptx.text.warp.circle	वृत्त
+pptx.text.warp.button	बटन
+pptx.text.warp.curve-up	ऊपर वक्र
+pptx.text.warp.curve-down	नीचे वक्र
+pptx.text.warp.wave1	लहर 1
+pptx.text.warp.wave2	लहर 2
+pptx.text.warp.double-wave1	डबल लहर 1
+pptx.text.warp.inflate	फुलाएँ
+pptx.text.warp.deflate	सिकोड़ें
+pptx.text.warp.stop	रोकें
+pptx.text.warp.triangle	त्रिभुज
+pptx.text.warp.triangle-inverted	उल्टा त्रिभुज
+pptx.text.warp.chevron	शेवरॉन
+pptx.text.warp.chevron-inverted	उल्टा शेवरॉन
+pptx.text.warp.fade-right	दाएँ फ़ेड
+pptx.text.warp.fade-left	बाएँ फ़ेड
+pptx.text.warp.fade-up	ऊपर फ़ेड
+pptx.text.warp.fade-down	नीचे फ़ेड
+pptx.insert.screenshot	स्क्रीनशॉट
+pptx.insert.screenshot.available-windows	उपलब्ध विंडो
+pptx.insert.screenshot.clipping	स्क्रीन क्लिपिंग…
+pptx.insert.screenshot.clipboard	क्लिपबोर्ड से स्क्रीनशॉट
+pptx.insert.icon	आइकन…
+pptx.icon-category.arrows	तीर और नेविगेशन
+pptx.icon-category.business	व्यापार और कार्यालय
+pptx.icon-category.media	मीडिया और संचार
+pptx.icon-category.symbols	प्रतीक और स्थिति
+pptx.icon.arrow-right	दायाँ तीर
+pptx.icon.arrow-left	बायाँ तीर
+pptx.icon.arrow-up	ऊपर तीर
+pptx.icon.arrow-down	नीचे तीर
+pptx.icon.arrow-right-alt	दायाँ तीर (पतला)
+pptx.icon.turn-right	दाएँ मुड़ें
+pptx.icon.swap-horiz	क्षैतिज अदला-बदली
+pptx.icon.document	दस्तावेज़
+pptx.icon.folder	फ़ोल्डर
+pptx.icon.chart	चार्ट
+pptx.icon.table	तालिका
+pptx.icon.bar-chart	बार चार्ट
+pptx.icon.schedule	शेड्यूल
+pptx.icon.edit	संपादित करें
+pptx.icon.save	सहेजें
+pptx.icon.print	छापें
+pptx.icon.search	खोजें
+pptx.icon.image	चित्र
+pptx.icon.movie	मूवी
+pptx.icon.music	संगीत
+pptx.icon.camera	कैमरा
+pptx.icon.play	चलाएँ
+pptx.icon.link	लिंक
+pptx.icon.globe	ग्लोब
+pptx.icon.chat	चैट बबल
+pptx.icon.presentation	प्रस्तुति
+pptx.icon.check	जाँच
+pptx.icon.close	बंद करें
+pptx.icon.add	जोड़ें
+pptx.icon.info	जानकारी
+pptx.icon.help	सहायता
+pptx.icon.settings	सेटिंग
+pptx.icon.palette	पैलेट
+pptx.icon.lock	लॉक
+pptx.icon.sparkle	चमक
+pptx.icon.badge	बैज
+slideshow.ink.title	इंक एनोटेशन
+slideshow.ink.prompt	क्या आप अपने इंक एनोटेशन रखना चाहते हैं?
+slideshow.ink.keep	रखें
+slideshow.ink.discard	त्यागें
+pptx.insert.zoom	ज़ूम
+pptx.insert.slide-zoom	स्लाइड ज़ूम…
+pptx.insert.section-zoom	अनुभाग ज़ूम…
+pptx.zoom.dialog.title	स्लाइड ज़ूम सम्मिलित करें
+pptx.zoom.dialog.prompt	वर्तमान स्लाइड पर जिस स्लाइड पर ज़ूम करना है उसे चुनें
+pptx.zoom.section.dialog.title	अनुभाग ज़ूम सम्मिलित करें
+pptx.zoom.section.dialog.prompt	वर्तमान स्लाइड पर जिस अनुभाग पर ज़ूम करना है उसे चुनें
+pptx.zoom.summary.dialog.title	सारांश ज़ूम सम्मिलित करें
+pptx.zoom.summary.dialog.prompt	सारांश ज़ूम में शामिल करने वाली स्लाइड चुनें
+pptx.insert.summary-zoom	सारांश ज़ूम...
+pptx.zoom.insert	सम्मिलित करें
+pptx.zoom.cancel	रद्द करें
+pptx.zoom.return-to-zoom	ज़ूम पर लौटें
+pptx.zoom.change-image	ज़ूम चित्र बदलें...
+pptx.zoom.reset-image	ज़ूम चित्र रीसेट करें
+pptx.zoom.background	ज़ूम पृष्ठभूमि
+pptx.zoom.duration	अवधि
+pptx.zoom.duration-500	0.50 सेकंड
+pptx.zoom.duration-1000	1.00 सेकंड
+pptx.zoom.duration-1500	1.50 सेकंड
+pptx.zoom.duration-2000	2.00 सेकंड
+pptx.zoom.duration-2500	2.50 सेकंड
+pptx.chrome.radar	रडार
+pptx.chrome.filled-radar	भरा हुआ रडार
+pptx.compat.recheck	फिर से जाँचें
+pptx.compat.summary-hint	PowerPoint के पुराने संस्करणों में समर्थित न होने वाली सुविधाएँ जाँचता है।
+pptx.compat.no-issues	कोई संगतता समस्या नहीं मिली।
+pptx.compat.clean-desc	यह प्रस्तुति PowerPoint के पुराने संस्करणों के साथ पूरी तरह संगत है।
+pptx.compat.significant-loss	कार्यक्षमता की बड़ी हानि
+pptx.compat.minor-loss	सटीकता में मामूली हानि
+pptx.compat.media-title	लिंक किया मीडिया (वीडियो/ऑडियो)
+pptx.compat.media-desc	लिंक की गई फ़ाइल न होने वाले कंप्यूटर पर मीडिया नहीं चलेगा। प्रस्तुति के साथ ले जाने के लिए इसे एम्बेड करें।
+pptx.compat.svg-title	SVG ग्राफ़िक
+pptx.compat.svg-desc	SVG चित्र PowerPoint 2016 और उससे पहले समर्थित नहीं हैं; इन्हें रेस्टर चित्रों में बदला जाएगा या ये खो जाएँगे।
+pptx.compat.advanced-chart-title	आधुनिक चार्ट प्रकार
+pptx.compat.advanced-chart-desc	ये चार्ट PowerPoint के पुराने संस्करणों में संपादित नहीं किए जा सकते और स्थिर चित्र के रूप में दिखेंगे।
+pptx.compat.text-warp-title	WordArt टेक्स्ट रूपांतरण
+pptx.compat.text-warp-desc	टेक्स्ट रूपांतरण पुराने संस्करणों में सामान्य टेक्स्ट प्रभावों में बदल दिए जाएँगे।
+pptx.compat.cust-geom-title	कस्टम ज्यामिति
+pptx.compat.cust-geom-desc	पुराने संस्करणों में कस्टम आकार के पथ अनुमानित हो सकते हैं या संपादित नहीं हो सकते।
+pptx.compat.effects-title	उन्नत दृश्य प्रभाव (परावर्तन/नरम किनारा/बेवल)
+pptx.compat.effects-desc	ये दृश्य प्रभाव पुराने संस्करणों में सरल या हटा दिए जाएँगे।
+pptx.clip.captions	कैप्शन
+pptx.clip.caption.add	कैप्शन सम्मिलित करें…
+pptx.clip.caption.clear	सभी कैप्शन हटाएँ
+pptx.autorecover-settings	स्वतः पुनर्प्राप्ति सेटिंग…
+pptx.recover-unsaved	बिना सहेजी प्रस्तुतियाँ पुनर्प्राप्त करें…
+pptx.autorecover.settings-title	स्वतः पुनर्प्राप्ति सेटिंग
+pptx.autorecover.section-general	सामान्य सेटिंग
+pptx.autorecover.enable-label	स्वतः पुनर्प्राप्ति जानकारी इतने अंतराल पर सहेजें
+pptx.autorecover.minutes-label	मिनट (1-120)
+pptx.autorecover.keep-unsaved-label	बिना सहेजे बंद करने पर अंतिम स्वतः पुनर्प्राप्त संस्करण रखें
+pptx.autorecover.location-label	स्वतः पुनर्प्राप्ति फ़ाइल स्थान
+pptx.autorecover.reset-location-btn	डिफ़ॉल्ट पर रीसेट करें
+pptx.autorecover.section-presentation	प्रस्तुति अपवाद
+pptx.autorecover.disable-presentation-label	केवल इस प्रस्तुति के लिए स्वतः पुनर्प्राप्ति बंद करें
+pptx.autorecover.save-now-btn	अभी स्वतः पुनर्प्राप्ति स्नैपशॉट सहेजें
+pptx.autorecover.cancel	रद्द करें
+pptx.autorecover.save-btn	सेटिंग सहेजें
+pptx.autorecover.saved-msg	स्वतः पुनर्प्राप्ति सेटिंग सहेजी गईं
+pptx.autorecover.now-done	स्वतः पुनर्प्राप्ति स्नैपशॉट सहेजा गया
+pptx.autorecover.now-failed	स्वतः पुनर्प्राप्ति स्नैपशॉट सहेजने में विफल
+pptx.autorecover.error-interval	अंतराल 1 से 120 मिनट के बीच होना चाहिए
+pptx.autorecover.error-path	निर्दिष्ट फ़ोल्डर बनाने में विफल
+pptx.autorecover.banner-title	पुनर्प्राप्त प्रस्तुति
+pptx.autorecover.banner-desc	यह बिना सहेजा स्वतः पुनर्प्राप्त संस्करण है। बदलाव रखने के लिए इसे नई फ़ाइल के रूप में सहेजें।
+pptx.autorecover.save-as	इस नाम से सहेजें…
+pptx.autorecover.discard	बंद करें
+pptx.recover.panel-title	बिना सहेजी प्रस्तुतियाँ पुनर्प्राप्त करें
+pptx.recover.empty	कोई स्वतः पुनर्प्राप्त प्रस्तुति नहीं मिली
+pptx.recover.refresh-btn	ताज़ा करें
+pptx.recover.open-btn	खोलें
+pptx.recover.delete-btn	हटाएँ
+pptx.recover.opened-status	पुनर्प्राप्त प्रस्तुति खोली गई
+pptx.recover.open-failed	फ़ाइल खोलने में विफल
+pptx.recover.delete-done	पुनर्प्राप्ति फ़ाइल हटाई गई
+pptx.recover.delete-failed	पुनर्प्राप्ति फ़ाइल हटाने में विफल
+
+pptx.layout.rename	लेआउट का नाम बदलें…
+pptx.layout.duplicate	लेआउट की प्रतिलिपि बनाएँ
+pptx.layout-panel.layout-not-found	लेआउट नहीं मिला
+pptx.misc.layout-name	लेआउट नाम
+pptx.layout-panel.copy-name	{name} की प्रतिलिपि
+pptx.layout.masters	स्लाइड मास्टर प्रबंधित करें
+pptx.layout.master.rename	मास्टर का नाम बदलें…
+pptx.layout.master.duplicate	मास्टर की प्रतिलिपि बनाएँ
+pptx.layout.master.remove	मास्टर हटाएँ
+pptx.print-panel.slides-print	छापी जाने वाली स्लाइड
+pptx.print-panel.current-slide	वर्तमान स्लाइड
+pptx.print-panel.custom-range	कस्टम सीमा
+pptx.print-panel.slides-placeholder	जैसे 1,3,5-8
+pptx.print-panel.full-page-slides	पूरे पृष्ठ पर स्लाइड
+pptx.print-panel.handouts-n-slides-per-page	हैंडआउट (प्रति पृष्ठ {n} स्लाइड)
+pptx.print-panel.color	रंग
+pptx.print-panel.grayscale	ग्रेस्केल
+pptx.print-panel.pure-black-white	शुद्ध काला और सफ़ेद
+pptx.print-panel.frame-slides	स्लाइड का फ़्रेम
+pptx.print-panel.print	छापें
+pptx.print-panel.enter-slides-like-1-3	1 से {n} तक, 1,3,5-8 जैसी स्लाइड लिखें
+pptx.merge	आकार मर्ज करें
+pptx.merge.union	संयोजन
+pptx.merge.combine	मिलाएँ
+pptx.merge.fragment	टुकड़े
+pptx.merge.intersect	प्रतिच्छेद
+pptx.merge.subtract	घटाएँ
+pptx.notes-header-footer	नोट्स हेडर और फ़ुटर…
+pptx.notes-marks-panel.notes-header-footer	नोट्स हेडर और फ़ुटर
+pptx.edit-points	बिंदु संपादित करें
+pptx.picture.compress	चित्र संपीड़ित करें…
+pptx.compress.compression-options	संपीड़न विकल्प
+pptx.compress.delete-cropped-areas-pictures	चित्रों के क्रॉप किए गए भाग हटाएँ
+pptx.compress.apply-only-selected-pictures	केवल चयनित चित्रों पर लागू करें
+pptx.compress.resolution	रिज़ॉल्यूशन
+pptx.compress.print-220-ppi	प्रिंट (220 ppi)
+pptx.compress.web-150-ppi	वेब (150 ppi)
+pptx.compress.e-mail-96-ppi	ई-मेल (96 ppi)
+pptx.compress.compress-pictures	चित्र संपीड़ित करें
+pptx.compress.no-pictures-can-made-smaller	कोई चित्र छोटा नहीं किया जा सकता
+pptx.compress.compressed-n-picture-s-before	{n} चित्र संपीड़ित किए गए ({before} KB से {after} KB)
+transition.morph	मॉर्फ़
+transition.dir.by-object	ऑब्जेक्ट
+transition.dir.by-word	शब्द
+transition.dir.by-char	वर्ण
+pptx.video-link	वीडियो (फ़ाइल से लिंक)…
+pptx.audio-link	ऑडियो (फ़ाइल से लिंक)…
+pptx.clips.linked-file-was-not-found	लिंक की गई फ़ाइल नहीं मिली: {path}
+pptx.clips.linking-file-not-available-here	यहाँ फ़ाइल से लिंक करना उपलब्ध नहीं है
+pptx.spelling.check	वर्तनी…
+pptx.autocorrect-options	स्वतः सुधार विकल्प…
+pptx.math.title	समीकरण
+pptx.math.hint	समीकरण रैखिक रूप (UnicodeMath) या LaTeX में लिखें (जैसे a/b, \frac{a}{b}, x^2, \sqrt{x+1}, \sum_{i=1}^n x)
+pptx.math.insert	सम्मिलित करें
+pptx.ink.pen	पेन
+pptx.ink.pencil	पेंसिल
+pptx.ink.highlighter	हाइलाइटर
+pptx.ink.eraser	इरेज़र
+pptx.ink.ruler	रूलर
+pptx.ink.ruler-angle	कोण
+pptx.ink.ruler-length	लंबाई
+pptx.ink.ruler-level	स्तर
+pptx.ink.replay	दोबारा चलाएँ
+pptx.ink.replayed	इंक दोबारा चलाने का एनिमेशन सेट किया गया
+pptx.ink.to-shape	इंक को आकार में
+pptx.ink.to-text	इंक को टेक्स्ट में
+pptx.ink.to-math	इंक को गणित में
+pptx.ink.message.converted-text	इंक को टेक्स्ट में बदला गया
+pptx.ink.message.converted-math	इंक को गणित में बदला गया
+pptx.spelling-panel.spelling	वर्तनी
+pptx.spelling-panel.suggestions	सुझाव
+pptx.spelling-panel.no-suggestions	कोई सुझाव नहीं
+pptx.spelling-panel.change-all	सभी बदलें
+pptx.spelling-panel.ignore	अनदेखा करें
+pptx.spelling-panel.ignore-all	सभी अनदेखा करें
+pptx.spelling-panel.add-dictionary	शब्दकोश में जोड़ें
+pptx.spelling-panel.spell-checking-not-available	इस वातावरण में वर्तनी जाँच उपलब्ध नहीं है
+pptx.spelling-panel.no-spelling-errors-found	कोई वर्तनी त्रुटि नहीं मिली
+pptx.print-panel.landscape-handouts	लैंडस्केप हैंडआउट
+pptx.print-panel.vertical-order-handouts	लंबवत क्रम में हैंडआउट
+pptx.master-view	स्लाइड मास्टर
+pptx.master-view.slide-master	स्लाइड मास्टर
+pptx.master-view.master-document-cannot-edited-yet	इस दस्तावेज़ का मास्टर अभी संपादित नहीं किया जा सकता
+pptx.master-view.there-no-slide-master	कोई स्लाइड मास्टर नहीं है
+pptx.master-view.slide-master-view-undo-history	स्लाइड मास्टर दृश्य: बंद करने पर पूर्ववत इतिहास साफ़ हो जाता है
+pptx.master-view.slide-master-name	स्लाइड मास्टर: {name}
+pptx.master-view.close-master-view	मास्टर दृश्य बंद करें
+pptx.master-view.master-could-not-saved-error	मास्टर सहेजा नहीं जा सका: {error}
+pptx.master-view.slide-master-view-closed-undo	स्लाइड मास्टर दृश्य बंद हुआ (पूर्ववत इतिहास साफ़ हुआ)
+pptx.misc.close-slide-master-view-before	सहेजने से पहले स्लाइड मास्टर दृश्य बंद करें
+pptx.master-view.size-pt	आकार
+pptx.master-view.color-rrggbb	रंग (RRGGBB)
+pptx.master-view.text-styles	टेक्स्ट शैलियाँ
+pptx.master-view.body	मुख्य भाग
+pptx.master-view.level	स्तर
+pptx.master-view.apply-style	यह शैली लागू करें
+pptx.notes-format	नोट्स टेक्स्ट फ़ॉर्मैटिंग
+pptx.notes-format.notes-document-cannot-formatted	इस दस्तावेज़ के नोट्स अभी फ़ॉर्मैट नहीं किए जा सकते
+pptx.notes-format.notes-formatting-undo-history	नोट्स फ़ॉर्मैटिंग: बंद करने पर पूर्ववत इतिहास साफ़ हो जाता है
+pptx.notes-format.notes-could-not-saved-error	नोट्स सहेजे नहीं जा सके: {error}
+pptx.notes-format.notes-formatting-closed-undo	नोट्स फ़ॉर्मैटिंग बंद हुई (पूर्ववत इतिहास साफ़ हुआ)
+pptx.notes-format.select-notes-text-set-bold	नोट्स का टेक्स्ट चुनें और स्लाइड टेक्स्ट की तरह बोल्ड, रंग, आकार, बुलेट आदि सेट करें।
+pptx.notes-format.notes-formatting	नोट्स फ़ॉर्मैटिंग
+pptx.notes-format.close-notes-formatting	फ़ॉर्मैटिंग मोड से बाहर निकलें
+pptx.notes.edit-notes-formatting	नोट्स फ़ॉर्मैटिंग संपादित करें
+pptx.animation.path.custom	कस्टम पथ
+pptx.path-draw.custom-path-click-slide-place	कस्टम पथ: बिंदु रखने के लिए स्लाइड पर क्लिक करें; समाप्त करने के लिए डबल-क्लिक करें या Enter दबाएँ (Esc रद्द करता है)
+pptx.smartart-to-shapes	SmartArt को आकारों में बदलें
+pptx.smartart.smartart-has-parts-cannot	इस SmartArt के कुछ हिस्से आकारों में नहीं बदले जा सकते
+pptx.animation.build	टेक्स्ट एनिमेशन
+pptx.animation.build.whole	एक ऑब्जेक्ट के रूप में
+pptx.animation.build.paragraph	अनुच्छेद के अनुसार
+pptx.handout-master	हैंडआउट मास्टर
+pptx.notes-format.handout-master-undo-history	हैंडआउट मास्टर: बंद करने पर पूर्ववत इतिहास साफ़ हो जाता है
+pptx.notes-format.handout-master-closed-undo-history	हैंडआउट मास्टर बंद हुआ (पूर्ववत इतिहास साफ़ हुआ)
+pptx.notes-format.move-resize-boxes-set-size	बॉक्स को हिलाएँ और आकार बदलें, और उनके टेक्स्ट का आकार, रंग और संरेखण सेट करें (हेडर ऊपर बाएँ, दिनांक ऊपर दाएँ, फ़ुटर नीचे बाएँ, पृष्ठ संख्या नीचे दाएँ)। छपे हैंडआउट इन्हीं का उपयोग करते हैं।
+pptx.notes-format.close-handout-master	फ़ॉर्मैटिंग मोड से बाहर निकलें
+pptx.notes-format.handout-master	हैंडआउट मास्टर
+pptx.print-panel.notes-pages-1-slide-its	नोट्स पेज (हर पृष्ठ पर 1 स्लाइड उसके नोट्स के साथ)
+pptx.modify-password	संशोधन के लिए पासवर्ड…
+pptx.infobar.modify.title	संशोधन के लिए पासवर्ड
+pptx.infobar.modify.message	यह फ़ाइल संशोधन पासवर्ड से सुरक्षित है। इसे संपादित करने के लिए पासवर्ड लिखें।
+pptx.infobar.modify.unlock	संपादन के लिए पासवर्ड लिखें…
+pptx.modify-password.password-modify-uses-method-not	इस संशोधन पासवर्ड में प्रयुक्त विधि समर्थित नहीं है
+pptx.modify-password.password-information-file-damaged	फ़ाइल में पासवर्ड जानकारी खराब है
+pptx.modify-password.password-was-accepted-you-can	पासवर्ड स्वीकार हुआ। अब आप संपादित कर सकते हैं।
+pptx.modify-password.password-modify-set-goes-into	संशोधन पासवर्ड सेट किया गया (सहेजने पर फ़ाइल में जाएगा)
+pptx.modify-password.password-modify-removed	संशोधन पासवर्ड हटाया गया
+pptx.password-window.enter-password-modify	संशोधन के लिए पासवर्ड लिखें
+pptx.password-window.set-password-modify	संशोधन के लिए पासवर्ड सेट करें
+pptx.password-window.password-needed-edit-file	फ़ाइल संपादित करने के लिए आवश्यक पासवर्ड
+pptx.password-window.password-needed-edit-file-2	इस फ़ाइल को संपादित करने के लिए पासवर्ड चाहिए
+pptx.password-window.open-read-only	केवल-पठन में खोलें (&R)
+pptx.password-window.remove-password-modify	संशोधन पासवर्ड हटाएँ (&R)
+pptx.insert-chart.waterfall	वॉटरफ़ॉल
+pptx.insert-chart.histogram	हिस्टोग्राम
+pptx.insert-chart.pareto	पेरेटो
+pptx.insert-chart.funnel	फ़नल
+table.cell-size	सेल आकार…
+pptx.cell-size-panel.row-height-cm	पंक्ति की ऊँचाई
+pptx.cell-size-panel.column-width-cm	कॉलम की चौड़ाई
+pptx.cell-size-panel.cell-size	सेल आकार
+pptx.cell-size-panel.height-width-must-numbers-0	ऊँचाई और चौड़ाई 0.25 से 1584 cm के बीच की संख्याएँ होनी चाहिए
+pptx.align.to-slide	स्लाइड के अनुसार संरेखित करें
+pptx.autorecover.wasm-save-unsupported	वेब संस्करण में स्वतः पुनर्प्राप्ति सहेजना उपलब्ध नहीं है।
+color.palette.theme	थीम रंग
+color.palette.standard	मानक रंग
+color.palette.recent	हाल के रंग
+color.theme.bg1	पृष्ठभूमि 1
+color.theme.text1	टेक्स्ट 1
+color.theme.bg2	पृष्ठभूमि 2
+color.theme.text2	टेक्स्ट 2
+color.theme.accent1	एक्सेंट 1
+color.theme.accent2	एक्सेंट 2
+color.theme.accent3	एक्सेंट 3
+color.theme.accent4	एक्सेंट 4
+color.theme.accent5	एक्सेंट 5
+color.theme.accent6	एक्सेंट 6
+color.theme.lighter	{name}, {n}% हल्का
+color.theme.darker	{name}, {n}% गहरा
+_pptx.title-value	शीर्षक: {value}
+_pptx.author-value	लेखक: {value}
+_pptx.subject-value	विषय: {value}
+_pptx.keywords-value	कीवर्ड: {value}
+_pptx.comments-value	टिप्पणियाँ: {value}
+_pptx.category-value	श्रेणी: {value}
+_pptx.manager-value	प्रबंधक: {value}
+_pptx.company-value	कंपनी: {value}
+_pptx.last-modified-by-value	अंतिम बार संशोधित करने वाला: {value}
+_pptx.custom-properties-count	कस्टम गुण ({count})
+_pptx.found-details	मिला: {details}
+_pptx.count-comments-found	{count} टिप्पणियाँ मिलीं
+_pptx.speaker-notes-found-on-count-slides	{count} स्लाइड पर स्पीकर नोट्स मिले
+_pptx.count-hidden-slides-found	{count} छिपी स्लाइड मिलीं
+_pptx.count-off-slide-objects-found	{count} स्लाइड से बाहर के ऑब्जेक्ट मिले
+_pptx.series-number	श्रृंखला {number}
+_pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
+_pptx.count-slides	({count} स्लाइड)
+_pptx.shape-n	आकार {n}
+_pptx.n-times	🔁{n} बार
+_pptx.start-s-end-s	{start}s–{end}s
+_pptx.value-s	{value}s
+_pptx.on-click-name	⚡️ क्लिक पर: {name}
+_pptx.on-bookmark-bookmark	🔖 बुकमार्क पर: {bookmark}
+_pptx.recovered-file-name	[पुनर्प्राप्त] {file_name}
+_pptx.slide-slide-num-missing-slide-title	स्लाइड {slide_num}: स्लाइड शीर्षक गायब है
+_pptx.slide-slide-num-missing-alternative-text-shape-n	स्लाइड {slide_num}: वैकल्पिक टेक्स्ट गायब है ({shape_name})
+_pptx.slide-slide-num-media-is-missing-captions-shape	स्लाइड {slide_num}: मीडिया में कैप्शन नहीं हैं ({shape_name})
+_pptx.slide-slide-num-table-header-row-is-not-set	स्लाइड {slide_num}: तालिका हेडर पंक्ति सेट नहीं है
+_pptx.slide-slide-num-use-descriptive-link-text-displa	स्लाइड {slide_num}: वर्णनात्मक लिंक टेक्स्ट उपयोग करें ({display_label})
+_pptx.slide-slide-num-text-contrast-is-insufficient-sh	स्लाइड {slide_num}: टेक्स्ट कंट्रास्ट अपर्याप्त है ({shape_name})
+_pptx.the-contrast-between-the-text-color-text-and-the	टेक्स्ट रंग (#{text}) और पृष्ठभूमि रंग (#{background}) के बीच कंट्रास्ट कम है ({ratio}:1; अनुशंसित {recommended}:1 या अधिक), इसलिए टेक्स्ट पढ़ने में कठिन हो सकता है। टेक्स्ट या पृष्ठभूमि रंग समायोजित करें।
+_pptx.slide-slide-num-check-the-reading-order	स्लाइड {slide_num}: पढ़ने का क्रम जाँचें
+_pptx.slide-slide-num-duplicate-slide-title-title	स्लाइड {slide_num}: दोहराया गया स्लाइड शीर्षक ({title})
+_pptx.checked-again-count-issues	फिर से जाँचा: {count} समस्याएँ
+_pptx.slide-slide-num-shape-name	स्लाइड {slide_num} - {shape_name}
+_pptx.group-n	समूह {n}
+_pptx.name-text	{name}: {text}
+_pptx.caption-track-language	अंग्रेज़ी
+_pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[कैप्शन]
+_pptx.stop	रोकें
+_pptx.timeline	टाइमलाइन
+_pptx.with-previous	पिछले के साथ
+_pptx.after-previous	पिछले के बाद
+_pptx.entrance	प्रवेश
+_pptx.emphasis	ज़ोर
+_pptx.exit	निकास
+_pptx.motion-path	गति पथ
+_pptx.once	एक बार
+_pptx.until-next-click	🔁 अगले क्लिक तक
+_pptx.until-end-of-slide	🔁 स्लाइड के अंत तक
+_pptx.reverse	↩️ उल्टा
+_pptx.none	↩️ कोई नहीं
+_pptx.rewind	⏪ वापस लौटें
+_pptx.none-2	⏪ कोई नहीं
+_pptx.both	🌊 दोनों
+_pptx.start	🌊 आरंभ
+_pptx.end	🌊 अंत
+_pptx.constant	🌊 स्थिर
+_pptx.hold	⏹️ रोके रखें
+_pptx.hide	👻 छिपाएँ
+_pptx.dim	🔅 धुंधला करें
+_pptx.hide-on-next-click	⏭️ अगले क्लिक पर छिपाएँ
+_pptx.time	समय
+_pptx.delay	विलंब
+_pptx.direction	दिशा
+_pptx.smooth-start	✓ सहज आरंभ
+_pptx.smooth-end	✓ सहज अंत
+_pptx.auto-reverse	✓ स्वतः उल्टा
+_pptx.auto-reverse-2	स्वतः उल्टा
+_pptx.don-t-hide	दिखता रहे
+_pptx.dim-2	धुंधला करें
+_pptx.after-animation	एनिमेशन के बाद
+_pptx.dim-color	धुंधला रंग
+_pptx.with-previous-2	पिछले के साथ
+_pptx.after-previous-2	पिछले के बाद
+_pptx.duration	अवधि
+_pptx.2-times	2 बार
+_pptx.3-times	3 बार
+_pptx.5-times	5 बार
+_pptx.10-times	10 बार
+_pptx.multiple-times	कई बार
+_pptx.repeat	दोहराएँ
+_pptx.rewind-when-done-playing	✓ चलना पूरा होने पर वापस लौटें
+_pptx.rewind-when-done-playing-2	चलना पूरा होने पर वापस लौटें
+_pptx.normal-click-or-auto	सामान्य (क्लिक या स्वचालित)
+_pptx.trigger-2	ट्रिगर
+_pptx.clear	साफ़ करें
+_pptx.give-each-slide-a-title-so-screen-reader-users-c	हर स्लाइड को शीर्षक दें, ताकि स्क्रीन रीडर उपयोगकर्ता स्लाइडों के बीच आ-जा सकें।
+_pptx.add-alternative-text-so-people-with-low-vision-c	कम दृष्टि वाले लोग चित्र और चार्ट समझ सकें, इसके लिए वैकल्पिक टेक्स्ट जोड़ें, या उन्हें सजावटी के रूप में चिह्नित करें।
+_pptx.add-closed-captions-webvtt-so-people-who-are-dea	क्लोज़्ड कैप्शन (WebVTT) जोड़ें, ताकि बधिर या कम सुनने वाले, या जो ध्वनि नहीं चला सकते, सामग्री समझ सकें।
+_pptx.add-alternative-text-to-the-shape-or-mark-it-as	आकार में वैकल्पिक टेक्स्ट जोड़ें, या उसे सजावटी के रूप में चिह्नित करें।
+_pptx.turn-on-the-header-row-option-so-screen-readers	हेडर पंक्ति विकल्प चालू करें, ताकि स्क्रीन रीडर तालिका के कॉलम की सामग्री पहचान सकें।
+_pptx.instead-of-showing-a-url-or-using-general-phrase	URL दिखाने या “यहाँ क्लिक करें” जैसे सामान्य वाक्यांश लिखने के बजाय ऐसा टेक्स्ट लिखें जो लिंक की सामग्री या उद्देश्य बताए।
+_pptx.give-each-slide-a-unique-title-such-as-a-number	हर स्लाइड को अलग शीर्षक दें (जैसे संख्या या उपशीर्षक), ताकि स्क्रीन रीडर उपयोगकर्ता स्लाइडों में फ़र्क कर सकें।
+_pptx.insert-table	तालिका सम्मिलित करें
+_pptx.insert-chart	चार्ट सम्मिलित करें
+_pptx.insert-picture	चित्र सम्मिलित करें
+_pptx.insert-video	वीडियो सम्मिलित करें
+_pptx.drag-to-draw-a-line-shift-for-45-steps-esc-to-ca	रेखा खींचने के लिए खींचें (45° चरणों के लिए Shift, रद्द करने के लिए Esc)
+_pptx.drag-to-draw-an-elbow-connector-esc-to-cancel	एल्बो कनेक्टर खींचने के लिए खींचें (रद्द करने के लिए Esc)
+_pptx.drag-to-draw-a-curved-connector-esc-to-cancel	घुमावदार कनेक्टर खींचने के लिए खींचें (रद्द करने के लिए Esc)
+_pptx.drag-to-draw-freehand-esc-to-cancel	फ़्रीहैंड खींचने के लिए खींचें (रद्द करने के लिए Esc)
+_pptx.wordart-default-text	यहाँ अपना टेक्स्ट लिखें
+_pptx.slide-n	स्लाइड {n}
+_pptx.poster-image	पोस्टर चित्र
+_pptx.kind-background	{kind} पृष्ठभूमि
+_pptx.slide-n-of-total	स्लाइड {n} / {total}
+_pptx.left-indent-pt	बायाँ इंडेंट
+_pptx.outer-shadow-count-shapes	बाहरी छाया ({count} आकार)
+_pptx.100	100%
+_pptx.items	आइटम
+_pptx.kind-count-shapes	{kind} ({count} आकार)
+_pptx.return-to-normal-view	सामान्य दृश्य पर लौटें
+_pptx.first-line-indent-pt	पहली पंक्ति का इंडेंट
+_pptx.custom-show	कस्टम शो
+_pptx.add-captions	कैप्शन जोड़ें
+_pptx.n-of-total	{total} में से {n}
+_pptx.speaker-notes	स्पीकर नोट्स
+_pptx.paragraph-line-spacing-spacing-indentation	अनुच्छेद (पंक्ति अंतराल, अंतराल, इंडेंट)
+_pptx.this-file-is-not-a-picture	यह फ़ाइल चित्र नहीं है।
+_pptx.glow-count-shapes	चमक ({count} आकार)
+_pptx.can-t-save	सहेजा नहीं जा सका।
+_pptx.enter-valid-values-in-points-for-line-spacing-pa	पंक्ति अंतराल, अनुच्छेद अंतराल या इंडेंट के लिए pt में मान्य मान लिखें।
+_pptx.replace-fonts	फ़ॉन्ट बदलें
+_pptx.no-custom-shows-have-been-defined	(कोई कस्टम शो परिभाषित नहीं है।)
+pptx.master-view.placeholder.insert	प्लेसहोल्डर सम्मिलित करें
+pptx.master-view.placeholder.title	शीर्षक
+pptx.master-view.placeholder.text	टेक्स्ट
+pptx.master-view.placeholder.content	सामग्री
+pptx.master-view.placeholder.picture	चित्र
+pptx.master-view.placeholder.chart	चार्ट
+pptx.master-view.placeholder.table	तालिका
+pptx.master-view.placeholder.media	मीडिया
+pptx.notes-master	नोट्स मास्टर
+pptx.notes-format.notes-master-undo-history	नोट्स मास्टर: बंद करने पर पूर्ववत इतिहास साफ़ हो जाता है
+pptx.notes-format.notes-master-closed-undo-history	नोट्स मास्टर बंद हुआ (पूर्ववत इतिहास साफ़ हुआ)
+pptx.notes-format.notes-master-help	स्लाइड चित्र, नोट्स, हेडर, दिनांक, फ़ुटर और पृष्ठ संख्या के बॉक्स को हिलाएँ और आकार बदलें, और उनका टेक्स्ट फ़ॉर्मैट बदलें। स्तर के अनुसार नोट्स की टेक्स्ट शैलियाँ नहीं बदली जातीं
+pptx.notes-format.close-notes-master	फ़ॉर्मैटिंग मोड से बाहर निकलें
+pptx.notes-format.notes-master	नोट्स मास्टर
+pptx.slideshow.notes-smaller	छोटा टेक्स्ट
+pptx.slideshow.notes-larger	बड़ा टेक्स्ट
+pptx.slideshow.teleprompter	टेलीप्रॉम्प्टर
+pptx.slideshow.teleprompter-speed	{n} pt/सेकंड
+pptx.edit-points.smooth	सहज बिंदु
+pptx.edit-points.straight	सीधा बिंदु
+pptx.edit-points.corner	कोने का बिंदु
+pptx.insert-chart.box-whisker	बॉक्स और व्हिस्कर
+pptx.insert-chart.treemap	ट्रीमैप
+pptx.insert-chart.sunburst	सनबर्स्ट
+pptx.print-panel.outline	रूपरेखा (स्लाइड के शीर्षक और टेक्स्ट)
+pptx.animation.build.word	शब्द के अनुसार
+pptx.animation.build.letter	अक्षर के अनुसार
+pptx.chart.ex.own-color	चार्ट का अपना रंग
+pptx.chart.ex.increase	वृद्धि
+pptx.chart.ex.decrease	कमी
+pptx.chart.ex.total	कुल
+pptx.math.insert-inline	इनलाइन सम्मिलित करें (चयनित आकार के टेक्स्ट के अंत में)
+pptx.math.format-unicodemath	UnicodeMath
+pptx.math.format-latex	LaTeX
+pptx.math.copy-latex	LaTeX कॉपी करें
+pptx.math.copy-selection-latex	समीकरण को LaTeX के रूप में कॉपी करें
+pptx.math.latex-copied	LaTeX क्लिपबोर्ड पर कॉपी किया गया
+pptx.color-mode	रंग/ग्रेस्केल
+pptx.view.color	रंग
+pptx.view.grayscale	ग्रेस्केल
+pptx.view.high-contrast	काला और सफ़ेद
+pptx.accessibility-panel.high-contrast	उच्च कंट्रास्ट दृश्य
+pptx.accessibility-panel.color-view	रंग दृश्य
+pptx.ink.effects	प्रभाव
+pptx.ink.custom-color	कस्टम रंग
+pptx.ink.effect.rainbow	इंद्रधनुष
+pptx.ink.effect.galaxy	गैलेक्सी
+pptx.ink.effect.lava	लावा
+pptx.ink.effect.ocean	महासागर
+pptx.ink.effect.rose-gold	रोज़ गोल्ड
+pptx.ink.effect.gold	सुनहरा
+pptx.ink.effect.silver	चाँदी
+pptx.ink.effect.bronze	कांस्य
+pptx.replace-fonts.substitute	विकल्प के रूप में सेट करें
+pptx.replace-fonts.substitute-success	"{target}" के लिए विकल्प फ़ॉन्ट "{substitute}" सेट किया गया
+pptx.replace-fonts.substitute-removed	"{target}" का विकल्प फ़ॉन्ट हटाया गया
+pptx.replace-fonts.substitutions-title	सक्रिय फ़ॉन्ट विकल्प
+pptx.replace-fonts.missing-fonts-title	गायब फ़ॉन्ट (विकल्प या एम्बेडिंग की सिफ़ारिश)
+pptx.replace-fonts.embedded-fonts-title	फ़ाइल में एम्बेड किए फ़ॉन्ट
+pptx.replace-fonts.embed-button	फ़ॉन्ट एम्बेड करें
+pptx.replace-fonts.embed-success	फ़ॉन्ट "{name}" प्रस्तुति में एम्बेड किया गया
+pptx.replace-fonts.remove-embed	एम्बेडिंग हटाएँ
+pptx.replace-fonts.remove-embed-success	एम्बेड किया फ़ॉन्ट "{name}" हटाया गया
+pptx.photo-album	फ़ोटो एल्बम...
+pptx.photo-album.title	फ़ोटो एल्बम
+pptx.photo-album.pictures-in-album	एल्बम में चित्र
+pptx.photo-album.move-up	ऊपर ले जाएँ
+pptx.photo-album.move-down	नीचे ले जाएँ
+pptx.photo-album.remove	हटाएँ
+pptx.photo-album.picture-options	चित्र विकल्प
+pptx.photo-album.bw-on	☑ सभी चित्र काले और सफ़ेद
+pptx.photo-album.bw-off	सभी चित्र काले और सफ़ेद
+pptx.photo-album.captions-on	☑ सभी चित्रों के नीचे कैप्शन
+pptx.photo-album.captions-off	सभी चित्रों के नीचे कैप्शन
+pptx.photo-album.album-layout	एल्बम लेआउट
+pptx.photo-album.layout.fit-to-slide	स्लाइड में फ़िट करें
+pptx.photo-album.layout.1pic	1 चित्र
+pptx.photo-album.layout.2pic	2 चित्र
+pptx.photo-album.layout.4pic	4 चित्र
+pptx.photo-album.layout.1pic-title	शीर्षक सहित 1 चित्र
+pptx.photo-album.layout.2pic-title	शीर्षक सहित 2 चित्र
+pptx.photo-album.layout.4pic-title	शीर्षक सहित 4 चित्र
+pptx.photo-album.frame-shape	फ़्रेम आकार
+pptx.photo-album.frame.rect	आयत
+pptx.photo-album.frame.round-rect	गोल कोनों वाला आयत
+pptx.photo-album.frame.simple-white	सरल फ़्रेम, सफ़ेद
+pptx.photo-album.frame.simple-black	सरल फ़्रेम, काला
+pptx.photo-album.frame.compound-black	यौगिक फ़्रेम, काला
+pptx.photo-album.frame.center-shadow	केंद्र छाया
+pptx.photo-album.frame.soft-edge	नरम किनारा
+pptx.photo-album.create	बनाएँ
+pptx.photo-album.create-success	फ़ोटो एल्बम सफलतापूर्वक बनाया गया
+pptx.photo-album.no-pictures	पहले एल्बम में चित्र जोड़ें।
+pptx.animation.chart-build	चार्ट एनिमेशन
+pptx.animation.chart.whole	एक ऑब्जेक्ट के रूप में
+pptx.animation.chart.series	श्रृंखला के अनुसार
+pptx.animation.chart.category	श्रेणी के अनुसार
+pptx.animation.chart.series-el	श्रृंखला के तत्व के अनुसार
+pptx.animation.chart.category-el	श्रेणी के तत्व के अनुसार
+pptx.animation.chart.anim-bg	चार्ट पृष्ठभूमि बनाकर शुरू करें
+pptx.animation.dgm-build	SmartArt एनिमेशन
+pptx.animation.dgm.whole	एक ऑब्जेक्ट के रूप में
+pptx.animation.dgm.all	एक साथ सभी
+pptx.animation.dgm.one-by-one	एक-एक करके
+pptx.animation.dgm.level-at-once	स्तर एक साथ
+pptx.animation.dgm.level-one-by-one	स्तर एक-एक करके
+pptx.insert.smartart.list	बुनियादी ब्लॉक सूची
+pptx.insert.smartart.vlist	लंबवत बुलेट सूची
+pptx.insert.smartart.process	बुनियादी प्रक्रिया
+pptx.insert.smartart.chevron	निरंतर शेवरॉन तीर
+pptx.insert.smartart.cycle	बुनियादी चक्र
+pptx.insert.smartart.hierarchy	संगठन चार्ट
+pptx.insert.smartart.relationship	बुनियादी संबंध
+pptx.insert.smartart.matrix	बुनियादी मैट्रिक्स
+pptx.insert.smartart.pyramid	बुनियादी पिरामिड
+pptx.insert.smartart.picture	चित्र एक्सेंट सूची
+pptx.smartart.convert-text	SmartArt में बदलें
+pptx.smartart.add-shape	SmartArt में आइटम जोड़ें
+pptx.smartart.remove-shape	SmartArt से आइटम हटाएँ
+pptx.smartart.add-assistant	सहायक जोड़ें
+pptx.smartart.move-up	ऊपर ले जाएँ
+pptx.smartart.move-down	नीचे ले जाएँ
+pptx.smartart.promote	स्तर बढ़ाएँ
+pptx.smartart.demote	स्तर घटाएँ
+pptx.smartart.text-pane	टेक्स्ट फलक
+pptx.smartart.change-layout	लेआउट बदलें
+pptx.smartart.layout.list	बुनियादी ब्लॉक सूची
+pptx.smartart.layout.vlist	लंबवत बुलेट सूची
+pptx.smartart.layout.process	बुनियादी प्रक्रिया
+pptx.smartart.layout.chevron	निरंतर शेवरॉन तीर
+pptx.smartart.layout.cycle	बुनियादी चक्र
+pptx.smartart.layout.hierarchy	संगठन चार्ट
+pptx.smartart.layout.relationship	बुनियादी संबंध
+pptx.smartart.layout.matrix	बुनियादी मैट्रिक्स
+pptx.smartart.layout.pyramid	बुनियादी पिरामिड
+pptx.smartart.layout.picture	चित्र एक्सेंट सूची
+pptx.smartart.color	रंग बदलें
+pptx.smartart.color.colorful	रंगीन
+pptx.smartart.color.accent1	एक्सेंट 1 (नीला)
+pptx.smartart.color.accent2	एक्सेंट 2 (नारंगी)
+pptx.smartart.color.accent3	एक्सेंट 3 (हरा)
+pptx.smartart.color.outline	रूपरेखा
+pptx.review.compare	प्रस्तुतियों की तुलना करें…
+pptx.review.accept	परिवर्तन स्वीकार करें
+pptx.review.accept-all	सभी परिवर्तन स्वीकार करें
+pptx.review.reject	परिवर्तन अस्वीकार करें
+pptx.review.reject-all	सभी परिवर्तन अस्वीकार करें
+pptx.review.end-review	समीक्षा समाप्त करें
+pptx.compare.title	प्रस्तुतियों की तुलना करें
+pptx.compare.no-changes	कोई अंतर नहीं मिला। प्रस्तुतियाँ एक जैसी हैं।
+pptx.compare.accept	स्वीकार करें
+pptx.compare.reject	अस्वीकार करें
+pptx.compare.cannot-read	तुलना वाली प्रस्तुति फ़ाइल नहीं पढ़ी जा सकी।
+pptx.thesaurus	समानार्थी शब्दकोश
+pptx.thesaurus.select-word	ऐसा आकार या टेक्स्ट चुनें जिसमें शब्द हो
+pptx.thesaurus.lookup	"{word}" के समानार्थी शब्द खोजे जा रहे हैं
+pptx.audio.record	रिकॉर्ड
+pptx.audio.stop	रोकें
+pptx.audio.record-title	ऑडियो रिकॉर्ड करें
+pptx.audio.recorded-sound-default	रिकॉर्ड की गई ध्वनि
+pptx.audio.sound-name	नाम
+pptx.audio.total-sound-length	कुल ध्वनि अवधि
+pptx.audio.status-ready	तैयार
+pptx.audio.status-recording	रिकॉर्ड हो रहा है...
+pptx.audio.status-recorded	रिकॉर्ड किया गया
+pptx.audio.insert-to-slide	स्लाइड में सम्मिलित करें
+pptx.audio.recorded-inserted	ऑडियो "{name}" सम्मिलित किया गया
+pptx.audio-record	ऑडियो रिकॉर्ड करें…
+pptx.media.section-title	मीडिया संपीड़न & संगतता
+pptx.media.media-count	{count} मीडिया फ़ाइलें
+pptx.media.compress	मीडिया संपीड़ित करें
+pptx.media.compress-1080p	Full HD (1080p)
+pptx.media.compress-720p	HD (720p)
+pptx.media.compress-480p	मानक (480p)
+pptx.media.optimize-compatibility	संगतता अनुकूलित करें
+pptx.media.no-media-found	इस प्रस्तुति में कोई मीडिया नहीं मिला
+pptx.media.already-compressed	मीडिया पहले से संपीड़ित है
+pptx.media.compressed-report	मीडिया संपीड़ित: {saved} KB बचाए गए
+pptx.media.optimized-compatible	सभी मीडिया संगतता के लिए अनुकूलित
+pptx.3d-model	3D मॉडल…
+pptx.3d-model.not-available-here	इस वातावरण में 3D मॉडल सम्मिलित करना उपलब्ध नहीं है।
+pptx.insert-object	ऑब्जेक्ट सम्मिलित करें…
+pptx.insert-object.not-available-here	इस वातावरण में ऑब्जेक्ट सम्मिलित करना उपलब्ध नहीं है।
+pptx.table.distribute	वितरित करें
+table.remove-table	तालिका हटाएँ
+pptx.text.edit	टेक्स्ट संपादित करें
+pptx.grid-and-guides	ग्रिड और गाइड
+pptx.format-shape	आकार फ़ॉर्मैट करें…
+pptx.format-picture	चित्र फ़ॉर्मैट करें…
+pptx.text-direction	टेक्स्ट दिशा
+pptx.text.autofit	टेक्स्ट स्वतः फ़िट करें
+pptx.3d-model.panel	3D मॉडल सेटिंग…
+pptx.3d-model.title	3D मॉडल सेटिंग
+pptx.3d-model.views	पूर्वनिर्धारित मॉडल दृश्य
+pptx.3d-model.view.default	डिफ़ॉल्ट (सामने)
+pptx.3d-model.view.above	ऊपर से
+pptx.3d-model.view.below	नीचे से
+pptx.3d-model.view.left	बाएँ
+pptx.3d-model.view.right	दाएँ
+pptx.3d-model.view.iso-top-left	आइसोमेट्रिक (ऊपर बाएँ)
+pptx.3d-model.view.iso-top-right	आइसोमेट्रिक (ऊपर दाएँ)
+pptx.3d-model.view.iso-bottom-left	आइसोमेट्रिक (नीचे बाएँ)
+pptx.3d-model.view.iso-bottom-right	आइसोमेट्रिक (नीचे दाएँ)
+pptx.3d-model.view.front-ortho	ऑर्थोग्राफ़िक (सामने)
+pptx.3d-model.rotation	3-अक्ष घुमाव (X / Y / Z)
+pptx.3d-model.rot-x	X घुमाव
+pptx.3d-model.rot-y	Y घुमाव
+pptx.3d-model.rot-z	Z घुमाव
+pptx.3d-model.pan-zoom	पैन & ज़ूम
+pptx.3d-model.pan-left	← बाएँ पैन करें
+pptx.3d-model.pan-right	दाएँ पैन करें →
+pptx.3d-model.pan-up	↑ ऊपर पैन करें
+pptx.3d-model.pan-down	↓ नीचे पैन करें
+pptx.3d-model.zoom-in	ज़ूम इन (+25%)
+pptx.3d-model.zoom-out	ज़ूम आउट (-25%)
+pptx.3d-model.pos-size	मॉडल स्थिति और आकार
+pptx.3d-model.width-plus	चौड़ाई +10%
+pptx.3d-model.width-minus	चौड़ाई -10%
+pptx.3d-model.height-plus	ऊँचाई +10%
+pptx.3d-model.height-minus	ऊँचाई -10%
+pptx.3d-model.reset	3D मॉडल रीसेट करें
+pptx.3d-model.reset-size	मॉडल और आकार रीसेट करें
+pptx.3d-model.scenes	दृश्य चयन और प्लेबैक
+pptx.3d-model.scene.1	दृश्य 1 (डिफ़ॉल्ट)
+pptx.3d-model.scene.2	दृश्य 2 (विस्फोट)
+pptx.3d-model.scene.3	दृश्य 3 (घुमाव)
+pptx.3d-model.scene.4	दृश्य 4 (स्पंदन)
+pptx.3d-model.play	चलाएँ
+pptx.3d-model.pause	रोकें
+pptx.3d-model.animations	3D एनिमेशन प्रभाव
+pptx.3d-model.anim.arrive	आगमन
+pptx.3d-model.anim.turntable	टर्नटेबल
+pptx.3d-model.anim.swing	झूला
+pptx.3d-model.anim.jump-turn	कूदें & मुड़ें
+pptx.3d-model.anim.leave	प्रस्थान
+pptx.record-preview	रिकॉर्डिंग पूर्वावलोकन…
+pptx.record-preview.title	रिकॉर्डिंग पूर्वावलोकन
+pptx.record-preview.play	चलाएँ
+pptx.record-preview.pause	रोकें
+pptx.record-preview.prev-slide	पिछला
+pptx.record-preview.next-slide	अगला
+pptx.record-preview.seconds	स्लाइड समय
+pptx.record-preview.on-click	क्लिक पर
+pptx.record-preview.automatic	स्वचालित
+pptx.record-preview.start-show	वर्तमान स्लाइड से शो शुरू करें
+pptx.screen-reader	स्क्रीन रीडर नेविगेशन…
+pptx.screen-reader.title	स्क्रीन रीडर नेविगेशन
+pptx.screen-reader.current	वर्तमान घोषणा
+pptx.screen-reader.prev	पिछला
+pptx.screen-reader.next	अगला
+pptx.screen-reader.read-aloud	वर्तमान आइटम ज़ोर से पढ़ें
+pptx.screen-reader.stop-aloud	पढ़ना रोकें
+pptx.screen-reader.filter.all	सभी
+pptx.screen-reader.filter.title	शीर्षक
+pptx.screen-reader.filter.text	मुख्य भाग और टेक्स्ट
+pptx.screen-reader.filter.table	तालिकाएँ
+pptx.screen-reader.filter.chart	चार्ट
+pptx.screen-reader.filter.media	चित्र और मीडिया
+pptx.screen-reader.filter.notes	नोट्स और टिप्पणियाँ
+pptx.trust-center	ट्रस्ट सेंटर…
+pptx.trust-center.title	ट्रस्ट सेंटर और सुरक्षा सेटिंग
+pptx.trust-center.links-warning	बाहरी लिंक वाली प्रस्तुति खोलते समय चेतावनी दिखाएँ
+pptx.trust-center.media-warning	बाहरी मीडिया या लिंक किए क्लिप चलाने से पहले पुष्टि करें
+pptx.trust-center.protected-view	अविश्वसनीय स्थानों की फ़ाइलें सुरक्षित दृश्य (केवल-पठन) में खोलें
+pptx.trust-center.macro-note	मैक्रो-सक्षम फ़ाइलें (.pptm / .ppsm / .potm) VBA कोड चलाए बिना सुरक्षित रूप से संरक्षित रहती हैं।
+pptx.common.close	बंद करें
+pptx.compare.kind.text-box	टेक्स्ट बॉक्स
+pptx.compare.kind.picture	चित्र
+pptx.compare.kind.chart	चार्ट
+pptx.compare.kind.line	रेखा
+pptx.compare.kind.shape	आकार
+pptx.compare.kind.table	तालिका
+pptx.compare.kind.object	ऑब्जेक्ट
+pptx.compare.title-count	{title} ({n} परिवर्तन)
+pptx.compare.slide-added	➕ [स्लाइड जोड़ी गई] स्लाइड {n}: {title}
+pptx.compare.slide-deleted	➖ [स्लाइड हटाई गई] स्लाइड {n}: {title}
+pptx.compare.slide-modified	📝 स्लाइड {n}: {title}
+pptx.compare.shape-added	  - आकार जोड़ा गया: {kind}
+pptx.compare.shape-deleted	  - आकार हटाया गया: {name}
+pptx.compare.text-changed	  - टेक्स्ट बदला गया ({name}): "{old}" → "{new}"
+pptx.compare.frame-changed	  - स्थिति और आकार बदला गया: {name}
+pptx.compare.notes-changed	  - नोट्स बदले गए: "{old}" → "{new}"
+pptx.smartart.item.item-n	आइटम {n}
+pptx.smartart.item.step-n	चरण {n}
+pptx.smartart.item.plan	योजना
+pptx.smartart.item.do	करें
+pptx.smartart.item.evaluate	मूल्यांकन
+pptx.smartart.item.improve	सुधारें
+pptx.smartart.item.leader	लीडर
+pptx.smartart.item.member-a	सदस्य A
+pptx.smartart.item.member-b	सदस्य B
+pptx.smartart.item.element-a	तत्व A
+pptx.smartart.item.element-b	तत्व B
+pptx.smartart.item.quadrant-n	चतुर्थांश {n}
+pptx.smartart.item.quadrant	चतुर्थांश
+pptx.smartart.item.top	ऊपर
+pptx.smartart.item.middle	मध्य
+pptx.smartart.item.base	आधार
+pptx.smartart.item.item-a	आइटम A
+pptx.smartart.item.assistant	सहायक
+pptx.smartart.color.blue-short	नीला
+pptx.smartart.color.orange-short	नारंगी
+pptx.smartart.color.green-short	हरा
+pptx.smartart.color.outline-short	रूपरेखा
+pptx.smartart.select-prompt	SmartArt ग्राफ़िक चुनें।
+pptx.smartart.item.item-b	आइटम B
+pptx.find.clear	साफ़ करें
+pptx.inspect.remove-properties	गुण और व्यक्तिगत जानकारी हटाएँ
+pptx.chart.legend.trendline.linear	रैखिक ({series})
+pptx.chart.legend.trendline.exp	घातांकी ({series})
+pptx.chart.legend.trendline.log	लॉग. ({series})
+pptx.chart.legend.trendline.poly	बहु. ({series})
+pptx.chart.legend.trendline.power	घात ({series})
+pptx.chart.legend.trendline.moving-avg	{period} अवधि चलायमान औसत ({series})
+pptx.tools.word-count	स्लाइड: {slides}, शब्द: {words}, वर्ण (बिना स्पेस): {chars}
+
+pptx.common.automatic	स्वचालित
+pptx.common.seconds-unit	सेकंड
+pptx.paragraph-panel.keep-existing	वर्तमान रखें
+pptx.smartart.add-item-short	जोड़ें
+pptx.3d-model.zoom	ज़ूम
+pptx.guides.add-vertical	लंबवत गाइड जोड़ें
+pptx.guides.add-horizontal	क्षैतिज गाइड जोड़ें
+pptx.guides.remove-all	सभी गाइड हटाएँ
+pptx.master-view.rename	नाम बदलें
+pptx.master-view.duplicate-layout	लेआउट की प्रतिलिपि बनाएँ
+pptx.master-view.delete-layout	लेआउट हटाएँ
+pptx.master-view.apply-to-slide	स्लाइड पर लागू करें और बंद करें
+pptx.master-view.layout-in-use	स्लाइड द्वारा उपयोग किया जा रहा लेआउट हटाया नहीं जा सकता।
+pptx.animation.preset.blinds	ब्लाइंड्स
+pptx.animation.preset.blinds.horizontal	क्षैतिज
+pptx.animation.preset.blinds.vertical	लंबवत
+pptx.animation.preset.box	बॉक्स
+pptx.animation.preset.box.in	अंदर
+pptx.animation.preset.box.out	बाहर
+pptx.animation.preset.checkerboard	चेकरबोर्ड
+pptx.animation.preset.checkerboard.across	आर-पार
+pptx.animation.preset.checkerboard.down	नीचे
+pptx.animation.preset.circle	वृत्त
+pptx.animation.preset.circle.in	अंदर
+pptx.animation.preset.circle.out	बाहर
+pptx.animation.preset.diamond	हीरा
+pptx.animation.preset.diamond.in	अंदर
+pptx.animation.preset.diamond.out	बाहर
+pptx.animation.preset.peek	झाँकना
+pptx.animation.preset.peek.bottom	नीचे से
+pptx.animation.preset.peek.left	बाएँ से
+pptx.animation.preset.peek.right	दाएँ से
+pptx.animation.preset.peek.top	ऊपर से
+pptx.animation.preset.plus	प्लस
+pptx.animation.preset.plus.in	अंदर
+pptx.animation.preset.plus.out	बाहर
+pptx.animation.preset.randombar	यादृच्छिक बार
+pptx.animation.preset.randombar.horizontal	क्षैतिज
+pptx.animation.preset.randombar.vertical	लंबवत
+pptx.animation.preset.split	विभाजित
+pptx.animation.preset.split.out-vertical	लंबवत बाहर
+pptx.animation.preset.split.in-vertical	लंबवत अंदर
+pptx.animation.preset.split.out-horizontal	क्षैतिज बाहर
+pptx.animation.preset.split.in-horizontal	क्षैतिज अंदर
+pptx.animation.preset.strips	पट्टियाँ
+pptx.animation.preset.strips.down-left	नीचे बाएँ
+pptx.animation.preset.strips.up-left	ऊपर बाएँ
+pptx.animation.preset.strips.down-right	नीचे दाएँ
+pptx.animation.preset.strips.up-right	ऊपर दाएँ
+pptx.animation.preset.other	अन्य प्रभाव
+transition.checker	चेकरबोर्ड
+transition.blinds	ब्लाइंड्स
+transition.comb	कंघी
+transition.strips	पट्टियाँ
+transition.wedge	वेज
+transition.diamond	हीरा
+transition.plus	प्लस
+transition.random	यादृच्छिक
+transition.newsflash	न्यूज़फ़्लैश
+transition.switch	स्विच
+transition.flip	फ़्लिप
+transition.honeycomb	मधुमक्खी का छत्ता
+transition.cube	घन
+transition.box	बॉक्स
+transition.rotate	घुमाएँ
+transition.orbit	कक्षा
+transition.doors	दरवाज़े
+transition.window	विंडो
+transition.ferris	फ़ेरिस व्हील
+transition.gallery	गैलरी
+transition.conveyor	कन्वेयर
+transition.pan	पैन
+transition.warp	वार्प
+transition.flythrough	उड़ते हुए पार
+transition.flash	फ़्लैश
+transition.shred	कतरना
+transition.reveal	प्रकट
+transition.wheelReverse	घड़ी
+transition.curtains	पर्दे
+transition.wind	हवा
+transition.prestige	प्रतिष्ठा
+transition.fracture	दरार
+transition.crush	कुचलना
+transition.peelOff	छीलना
+transition.pageCurlDouble	पन्ना मोड़ (दोहरा)
+transition.pageCurlSingle	पन्ना मोड़ (एकल)
+transition.airplane	विमान
+transition.origami	ओरिगामी
+transition.fallOver	गिरना
+transition.drape	ओढ़ना
+transition.dir.left-down	नीचे बाएँ से
+transition.dir.left-up	ऊपर बाएँ से
+transition.dir.right-down	नीचे दाएँ से
+transition.dir.right-up	ऊपर दाएँ से
+transition.dir.center	केंद्र से
+transition.dir.smoothly	सहज रूप से
+transition.dir.through-black	काले के माध्यम से
+transition.dir.strips-in	पट्टियाँ अंदर
+transition.dir.strips-out	पट्टियाँ बाहर
+transition.dir.rects-in	आयत अंदर
+transition.dir.rects-out	आयत बाहर
+pptx.animation.trigger.shape-click	आकार पर क्लिक करने पर
+pptx.animation.trigger.target	आकार
+pptx.animation.unit.seconds	सेकंड
+pptx.gradient-panel.path-shape	आकार
+pptx.gradient-panel.stop-n	स्टॉप {n}
+pptx.animation.pane.col.order	क्रम
+pptx.animation.pane.col.effect	आकार और प्रभाव
+pptx.animation.pane.total	कुल {s} s
+pptx.zoom.summary-section	सारांश अनुभाग
+pptx.zoom.summary-needs-sections	सारांश ज़ूम के लिए अनुभाग चाहिए। पहले अनुभाग जोड़ें।
+pptx.notes-format.close-format-editing	फ़ॉर्मैट संपादन बंद करें
+pptx.animation.media.play	चलाएँ
+pptx.animation.media.pause	रोकें
+pptx.animation.media.stop	रोकें
+pptx.animation.media.class	मीडिया
+pptx.animation.panel.effect-change	प्रभाव बदलें
+transition.dir.smoothly-left	बाएँ से सहज रूप से
+transition.dir.smoothly-right	दाएँ से सहज रूप से
+transition.dir.through-black-left	बाएँ से काले के माध्यम से
+transition.dir.through-black-right	दाएँ से काले के माध्यम से
+transition.dir.diamonds-right	दाएँ से हीरे
+transition.dir.diamonds-down	नीचे से हीरे
+transition.dir.diamonds-left	बाएँ से हीरे
+transition.dir.diamonds-up	ऊपर से हीरे
+transition.dir.hexagons-right	दाएँ से षट्भुज
+transition.dir.hexagons-down	नीचे से षट्भुज
+transition.dir.hexagons-left	बाएँ से षट्भुज
+transition.dir.hexagons-up	ऊपर से षट्भुज
+transition.dir.in-bounce	उछाल के साथ अंदर
+transition.dir.out-bounce	उछाल के साथ बाहर
+# Names of PowerPoint's animation effects (made by scripts/gen-animation-presets.py)
+pptx.animation.cat.entr.1	प्रकट होना
+pptx.animation.cat.entr.2	उड़ते हुए आएँ
+pptx.animation.cat.entr.2.1	ऊपर
+pptx.animation.cat.entr.2.2	दाएँ
+pptx.animation.cat.entr.2.4	नीचे
+pptx.animation.cat.entr.2.8	बाएँ
+pptx.animation.cat.entr.2.9	ऊपर बाएँ
+pptx.animation.cat.entr.2.3	ऊपर दाएँ
+pptx.animation.cat.entr.2.6	नीचे दाएँ
+pptx.animation.cat.entr.2.12	नीचे बाएँ
+pptx.animation.cat.entr.3	ब्लाइंड्स
+pptx.animation.cat.entr.3.10	क्षैतिज
+pptx.animation.cat.entr.3.5	लंबवत
+pptx.animation.cat.entr.4	बॉक्स
+pptx.animation.cat.entr.4.16	अंदर
+pptx.animation.cat.entr.4.32	बाहर
+pptx.animation.cat.entr.5	चेकरबोर्ड
+pptx.animation.cat.entr.5.10	क्षैतिज
+pptx.animation.cat.entr.5.5	लंबवत
+pptx.animation.cat.entr.6	वृत्त
+pptx.animation.cat.entr.6.16	अंदर
+pptx.animation.cat.entr.6.32	बाहर
+pptx.animation.cat.entr.7	रेंगते हुए आएँ
+pptx.animation.cat.entr.7.1	ऊपर
+pptx.animation.cat.entr.7.2	दाएँ
+pptx.animation.cat.entr.7.4	नीचे
+pptx.animation.cat.entr.7.8	बाएँ
+pptx.animation.cat.entr.8	हीरा
+pptx.animation.cat.entr.8.16	अंदर
+pptx.animation.cat.entr.8.32	बाहर
+pptx.animation.cat.entr.9	घुलते हुए आएँ
+pptx.animation.cat.entr.10	फ़ेड
+pptx.animation.cat.entr.11	एक बार फ़्लैश
+pptx.animation.cat.entr.12	झाँककर आएँ
+pptx.animation.cat.entr.12.1	ऊपर
+pptx.animation.cat.entr.12.2	दाएँ
+pptx.animation.cat.entr.12.4	नीचे
+pptx.animation.cat.entr.12.8	बाएँ
+pptx.animation.cat.entr.13	प्लस
+pptx.animation.cat.entr.13.16	अंदर
+pptx.animation.cat.entr.13.32	बाहर
+pptx.animation.cat.entr.14	यादृच्छिक बार
+pptx.animation.cat.entr.14.10	क्षैतिज
+pptx.animation.cat.entr.14.5	लंबवत
+pptx.animation.cat.entr.15	सर्पिल अंदर
+pptx.animation.cat.entr.16	विभाजित
+pptx.animation.cat.entr.16.26	क्षैतिज अंदर
+pptx.animation.cat.entr.16.42	क्षैतिज बाहर
+pptx.animation.cat.entr.16.21	लंबवत अंदर
+pptx.animation.cat.entr.16.37	लंबवत बाहर
+pptx.animation.cat.entr.17	खिंचाव
+pptx.animation.cat.entr.17.1	ऊपर
+pptx.animation.cat.entr.17.2	दाएँ
+pptx.animation.cat.entr.17.4	नीचे
+pptx.animation.cat.entr.17.8	बाएँ
+pptx.animation.cat.entr.17.10	क्षैतिज
+pptx.animation.cat.entr.18	पट्टियाँ
+pptx.animation.cat.entr.18.9	ऊपर बाएँ
+pptx.animation.cat.entr.18.3	ऊपर दाएँ
+pptx.animation.cat.entr.18.6	नीचे दाएँ
+pptx.animation.cat.entr.18.12	नीचे बाएँ
+pptx.animation.cat.entr.19	घूमना
+pptx.animation.cat.entr.19.10	क्षैतिज
+pptx.animation.cat.entr.19.5	लंबवत
+pptx.animation.cat.entr.20	वेज
+pptx.animation.cat.entr.21	पहिया
+pptx.animation.cat.entr.21.1	1 स्पोक
+pptx.animation.cat.entr.21.2	2 स्पोक
+pptx.animation.cat.entr.21.3	3 स्पोक
+pptx.animation.cat.entr.21.4	4 स्पोक
+pptx.animation.cat.entr.21.8	8 स्पोक
+pptx.animation.cat.entr.22	वाइप
+pptx.animation.cat.entr.22.1	ऊपर
+pptx.animation.cat.entr.22.2	दाएँ
+pptx.animation.cat.entr.22.4	नीचे
+pptx.animation.cat.entr.22.8	बाएँ
+pptx.animation.cat.entr.23	बुनियादी ज़ूम
+pptx.animation.cat.entr.23.16	अंदर
+pptx.animation.cat.entr.23.32	बाहर
+pptx.animation.cat.entr.23.272	थोड़ा अंदर
+pptx.animation.cat.entr.23.528	केंद्र में अंदर
+pptx.animation.cat.entr.23.288	थोड़ा बाहर
+pptx.animation.cat.entr.23.36	नीचे की ओर बाहर
+pptx.animation.cat.entr.24	यादृच्छिक प्रभाव
+pptx.animation.cat.entr.25	बूमरैंग
+pptx.animation.cat.entr.26	उछाल
+pptx.animation.cat.entr.27	रंग प्रकट
+pptx.animation.cat.entr.28	क्रेडिट
+pptx.animation.cat.entr.29	धीरे अंदर
+pptx.animation.cat.entr.30	तैरना
+pptx.animation.cat.entr.31	बढ़ें और घूमें
+pptx.animation.cat.entr.34	प्रकाश गति
+pptx.animation.cat.entr.35	पिनव्हील
+pptx.animation.cat.entr.37	ऊपर उठें
+pptx.animation.cat.entr.38	स्विश
+pptx.animation.cat.entr.39	पतली रेखा
+pptx.animation.cat.entr.40	खुलना
+pptx.animation.cat.entr.41	कोड़ा
+pptx.animation.cat.entr.42	ऊपर तैरें (आरोहण)
+pptx.animation.cat.entr.43	केंद्र परिक्रमा
+pptx.animation.cat.entr.45	धुंधला घुमाव
+pptx.animation.cat.entr.47	नीचे तैरें (अवरोहण)
+pptx.animation.cat.entr.48	गुलेल
+pptx.animation.cat.entr.49	स्पिनर
+pptx.animation.cat.entr.50	खिंचाव
+pptx.animation.cat.entr.51	ज़िप
+pptx.animation.cat.entr.52	ऊपर चाप
+pptx.animation.cat.entr.53	ज़ूम (धुंधला ज़ूम)
+pptx.animation.cat.entr.53.16	अंदर
+pptx.animation.cat.entr.53.528	केंद्र में अंदर
+pptx.animation.cat.entr.54	सरकना
+pptx.animation.cat.entr.55	विस्तार
+pptx.animation.cat.entr.56	फ़्लिप
+pptx.animation.cat.entr.58	मोड़ना
+pptx.animation.cat.exit.1	गायब होना
+pptx.animation.cat.exit.2	उड़ते हुए जाएँ
+pptx.animation.cat.exit.2.1	ऊपर
+pptx.animation.cat.exit.2.2	दाएँ
+pptx.animation.cat.exit.2.4	नीचे
+pptx.animation.cat.exit.2.8	बाएँ
+pptx.animation.cat.exit.2.9	ऊपर बाएँ
+pptx.animation.cat.exit.2.3	ऊपर दाएँ
+pptx.animation.cat.exit.2.6	नीचे दाएँ
+pptx.animation.cat.exit.2.12	नीचे बाएँ
+pptx.animation.cat.exit.3	ब्लाइंड्स
+pptx.animation.cat.exit.3.10	क्षैतिज
+pptx.animation.cat.exit.3.5	लंबवत
+pptx.animation.cat.exit.4	बॉक्स
+pptx.animation.cat.exit.4.16	अंदर
+pptx.animation.cat.exit.4.32	बाहर
+pptx.animation.cat.exit.5	चेकरबोर्ड
+pptx.animation.cat.exit.5.10	क्षैतिज
+pptx.animation.cat.exit.5.5	लंबवत
+pptx.animation.cat.exit.6	वृत्त
+pptx.animation.cat.exit.6.16	अंदर
+pptx.animation.cat.exit.6.32	बाहर
+pptx.animation.cat.exit.7	रेंगते हुए जाएँ
+pptx.animation.cat.exit.7.1	ऊपर
+pptx.animation.cat.exit.7.2	दाएँ
+pptx.animation.cat.exit.7.4	नीचे
+pptx.animation.cat.exit.7.8	बाएँ
+pptx.animation.cat.exit.8	हीरा
+pptx.animation.cat.exit.8.16	अंदर
+pptx.animation.cat.exit.8.32	बाहर
+pptx.animation.cat.exit.9	घुलते हुए जाएँ
+pptx.animation.cat.exit.10	फ़ेड
+pptx.animation.cat.exit.11	एक बार फ़्लैश
+pptx.animation.cat.exit.12	झाँककर जाएँ
+pptx.animation.cat.exit.12.1	ऊपर
+pptx.animation.cat.exit.12.2	दाएँ
+pptx.animation.cat.exit.12.4	नीचे
+pptx.animation.cat.exit.12.8	बाएँ
+pptx.animation.cat.exit.13	प्लस
+pptx.animation.cat.exit.13.16	अंदर
+pptx.animation.cat.exit.13.32	बाहर
+pptx.animation.cat.exit.14	यादृच्छिक बार
+pptx.animation.cat.exit.14.10	क्षैतिज
+pptx.animation.cat.exit.14.5	लंबवत
+pptx.animation.cat.exit.15	सर्पिल बाहर
+pptx.animation.cat.exit.16	विभाजित
+pptx.animation.cat.exit.16.26	क्षैतिज अंदर
+pptx.animation.cat.exit.16.42	क्षैतिज बाहर
+pptx.animation.cat.exit.16.21	लंबवत अंदर
+pptx.animation.cat.exit.16.37	लंबवत बाहर
+pptx.animation.cat.exit.17	खिंचाव
+pptx.animation.cat.exit.17.1	ऊपर
+pptx.animation.cat.exit.17.2	दाएँ
+pptx.animation.cat.exit.17.4	नीचे
+pptx.animation.cat.exit.17.8	बाएँ
+pptx.animation.cat.exit.17.10	क्षैतिज
+pptx.animation.cat.exit.18	पट्टियाँ
+pptx.animation.cat.exit.18.9	ऊपर बाएँ
+pptx.animation.cat.exit.18.3	ऊपर दाएँ
+pptx.animation.cat.exit.18.6	नीचे दाएँ
+pptx.animation.cat.exit.18.12	नीचे बाएँ
+pptx.animation.cat.exit.19	घूमना
+pptx.animation.cat.exit.19.10	क्षैतिज
+pptx.animation.cat.exit.19.5	लंबवत
+pptx.animation.cat.exit.20	वेज
+pptx.animation.cat.exit.21	पहिया
+pptx.animation.cat.exit.21.1	1 स्पोक
+pptx.animation.cat.exit.21.2	2 स्पोक
+pptx.animation.cat.exit.21.3	3 स्पोक
+pptx.animation.cat.exit.21.4	4 स्पोक
+pptx.animation.cat.exit.21.8	8 स्पोक
+pptx.animation.cat.exit.22	वाइप
+pptx.animation.cat.exit.22.1	ऊपर
+pptx.animation.cat.exit.22.2	दाएँ
+pptx.animation.cat.exit.22.4	नीचे
+pptx.animation.cat.exit.22.8	बाएँ
+pptx.animation.cat.exit.23	बुनियादी ज़ूम
+pptx.animation.cat.exit.23.16	अंदर
+pptx.animation.cat.exit.23.32	नीचे की ओर बाहर
+pptx.animation.cat.exit.23.272	थोड़ा अंदर
+pptx.animation.cat.exit.23.288	थोड़ा बाहर
+pptx.animation.cat.exit.24	यादृच्छिक प्रभाव
+pptx.animation.cat.exit.25	बूमरैंग
+pptx.animation.cat.exit.26	उछाल
+pptx.animation.cat.exit.27	रंग प्रकट
+pptx.animation.cat.exit.28	वापस लौटें
+pptx.animation.cat.exit.29	धीरे अंदर
+pptx.animation.cat.exit.30	तैरना
+pptx.animation.cat.exit.31	बढ़ें और घूमें
+pptx.animation.cat.exit.34	प्रकाश गति
+pptx.animation.cat.exit.35	पिनव्हील
+pptx.animation.cat.exit.37	ऊपर उठें
+pptx.animation.cat.exit.38	स्विश
+pptx.animation.cat.exit.39	पतली रेखा
+pptx.animation.cat.exit.40	खुलना
+pptx.animation.cat.exit.41	कोड़ा
+pptx.animation.cat.exit.42	तैरते हुए बाहर
+pptx.animation.cat.exit.43	केंद्र परिक्रमा
+pptx.animation.cat.exit.45	धुंधला घुमाव
+pptx.animation.cat.exit.47	नीचे तैरते हुए बाहर
+pptx.animation.cat.exit.48	गुलेल
+pptx.animation.cat.exit.49	स्पिनर
+pptx.animation.cat.exit.50	खिंचाव
+pptx.animation.cat.exit.51	ज़िप
+pptx.animation.cat.exit.52	ऊपर चाप
+pptx.animation.cat.exit.53	ज़ूम (धुंधला ज़ूम)
+pptx.animation.cat.exit.53.32	केंद्र में अंदर
+pptx.animation.cat.exit.54	सरकना
+pptx.animation.cat.exit.55	विस्तार
+pptx.animation.cat.exit.56	फ़्लिप
+pptx.animation.cat.exit.58	मोड़ना
+pptx.animation.cat.emph.36	झिलमिलाहट
+pptx.animation.cat.emph.1	भरण रंग बदलें
+pptx.animation.cat.emph.2	फ़ॉन्ट बदलें
+pptx.animation.cat.emph.3	फ़ॉन्ट रंग बदलें
+pptx.animation.cat.emph.4	फ़ॉन्ट आकार बदलें
+pptx.animation.cat.emph.5	फ़ॉन्ट शैली बदलें
+pptx.animation.cat.emph.6	बड़ा/छोटा करें
+pptx.animation.cat.emph.7	रेखा रंग बदलें
+pptx.animation.cat.emph.8	घुमाएँ
+pptx.animation.cat.emph.9	पारदर्शिता
+pptx.animation.cat.emph.10	बोल्ड फ़्लैश
+pptx.animation.cat.emph.14	विस्फोट
+pptx.animation.cat.emph.15	बोल्ड प्रकट
+pptx.animation.cat.emph.16	ब्रश से रंग
+pptx.animation.cat.emph.18	ब्रश से रेखांकन
+pptx.animation.cat.emph.19	रंग मिश्रण
+pptx.animation.cat.emph.20	रंग लहर
+pptx.animation.cat.emph.21	पूरक रंग
+pptx.animation.cat.emph.22	पूरक रंग 2
+pptx.animation.cat.emph.23	विपरीत रंग
+pptx.animation.cat.emph.24	गहरा करें
+pptx.animation.cat.emph.25	संतृप्ति घटाएँ
+pptx.animation.cat.emph.26	फ़्लैश बल्ब
+pptx.animation.cat.emph.27	टिमटिमाना
+pptx.animation.cat.emph.28	रंग के साथ बढ़ें
+pptx.animation.cat.emph.30	हल्का करें
+pptx.animation.cat.emph.31	शैली ज़ोर
+pptx.animation.cat.emph.32	डगमगाना
+pptx.animation.cat.emph.33	लंबवत बढ़ें
+pptx.animation.cat.emph.34	लहर
+pptx.animation.cat.path.1	वृत्त
+pptx.animation.cat.path.2	समकोण त्रिभुज
+pptx.animation.cat.path.3	हीरा
+pptx.animation.cat.path.4	षट्भुज
+pptx.animation.cat.path.5	5 कोने वाला तारा
+pptx.animation.cat.path.6	अर्धचंद्र
+pptx.animation.cat.path.7	वर्ग
+pptx.animation.cat.path.8	समलंब
+pptx.animation.cat.path.9	हृदय
+pptx.animation.cat.path.10	अष्टभुज
+pptx.animation.cat.path.11	6 कोने वाला तारा
+pptx.animation.cat.path.12	फ़ुटबॉल
+pptx.animation.cat.path.13	समबाहु त्रिभुज
+pptx.animation.cat.path.14	समांतर चतुर्भुज
+pptx.animation.cat.path.15	पंचभुज
+pptx.animation.cat.path.16	4 कोने वाला तारा
+pptx.animation.cat.path.17	8 कोने वाला तारा
+pptx.animation.cat.path.18	आँसू की बूँद
+pptx.animation.cat.path.19	नुकीला तारा
+pptx.animation.cat.path.20	घुमावदार वर्ग
+pptx.animation.cat.path.21	घुमावदार X
+pptx.animation.cat.path.22	लंबवत आकृति 8
+pptx.animation.cat.path.23	घुमावदार तारा
+pptx.animation.cat.path.24	लूप डे लूप
+pptx.animation.cat.path.25	आरी
+pptx.animation.cat.path.26	क्षैतिज आकृति 8
+pptx.animation.cat.path.27	मूँगफली
+pptx.animation.cat.path.28	आकृति 8 चार
+pptx.animation.cat.path.29	न्यूट्रॉन
+pptx.animation.cat.path.30	स्वूश
+pptx.animation.cat.path.31	सेम
+pptx.animation.cat.path.32	प्लस
+pptx.animation.cat.path.33	उल्टा त्रिभुज
+pptx.animation.cat.path.34	उल्टा वर्ग
+pptx.animation.cat.path.35	बाएँ
+pptx.animation.cat.path.36	दाएँ मुड़ें
+pptx.animation.cat.path.37	नीचे चाप
+pptx.animation.cat.path.38	ज़िगज़ैग
+pptx.animation.cat.path.39	S वक्र 2
+pptx.animation.cat.path.40	साइन लहर
+pptx.animation.cat.path.41	बाएँ उछाल
+pptx.animation.cat.path.42	नीचे
+pptx.animation.cat.path.43	ऊपर मुड़ें
+pptx.animation.cat.path.44	ऊपर चाप
+pptx.animation.cat.path.45	धड़कन
+pptx.animation.cat.path.46	दाएँ सर्पिल
+pptx.animation.cat.path.47	लहर
+pptx.animation.cat.path.48	बाएँ घुमावदार
+pptx.animation.cat.path.49	तिरछा नीचे दाएँ
+pptx.animation.cat.path.50	नीचे मुड़ें
+pptx.animation.cat.path.51	बाएँ चाप
+pptx.animation.cat.path.52	फ़नल
+pptx.animation.cat.path.53	स्प्रिंग
+pptx.animation.cat.path.54	दाएँ उछाल
+pptx.animation.cat.path.55	बाएँ सर्पिल
+pptx.animation.cat.path.56	तिरछा ऊपर दाएँ
+pptx.animation.cat.path.57	ऊपर दाएँ मुड़ें
+pptx.animation.cat.path.58	दाएँ चाप
+pptx.animation.cat.path.59	S वक्र 1
+pptx.animation.cat.path.60	क्षीण लहर
+pptx.animation.cat.path.61	दाएँ घुमावदार
+pptx.animation.cat.path.62	नीचे सीढ़ियाँ
+pptx.animation.cat.path.64	ऊपर
+pptx.animation.cat.path.63	दाएँ
+pptx.animation.more-effects	अधिक प्रभाव
+transition.dir.from-top	ऊपर से
+transition.dir.from-right	दाएँ से
+transition.dir.from-left	बाएँ से
+transition.dir.from-bottom	नीचे से
+transition.dir.from-right-up	ऊपर दाएँ से
+transition.dir.from-right-down	नीचे दाएँ से
+transition.dir.from-left-up	ऊपर बाएँ से
+transition.dir.from-left-down	नीचे बाएँ से
+transition.dir.toward-left-down	बाएँ नीचे
+transition.dir.toward-left-up	बाएँ ऊपर
+transition.dir.toward-right-down	दाएँ नीचे
+transition.dir.toward-right-up	दाएँ ऊपर
+pptx.wrap.menu	टेक्स्ट लपेटना
+pptx.wrap.none	कोई नहीं
+pptx.wrap.square	वर्ग
+pptx.wrap.top-bottom	ऊपर और नीचे
+pptx.wrap.margin-0	दूरी 0 mm
+pptx.wrap.margin-2	दूरी 2 mm
+pptx.wrap.margin-5	दूरी 5 mm
+pptx.wrap.margin-10	दूरी 10 mm
+pptx.wrap.ignore	टेक्स्ट लपेटना अनदेखा करें
+pptx.chain.menu	टेक्स्ट बॉक्स लिंक करें
+pptx.chain.link	लिंक बनाएँ
+pptx.chain.unlink	लिंक तोड़ें
+pptx.chain.next	अगले बॉक्स पर जाएँ
+pptx.chain.previous	पिछले बॉक्स पर जाएँ
+pptx.frame-panel.wrap-section	टेक्स्ट लपेटना
+pptx.frame-panel.wrap-left-mm	बाईं ओर लपेटने की दूरी (mm)
+pptx.frame-panel.wrap-top-mm	ऊपर की ओर लपेटने की दूरी (mm)
+pptx.frame-panel.wrap-right-mm	दाईं ओर लपेटने की दूरी (mm)
+pptx.frame-panel.wrap-bottom-mm	नीचे की ओर लपेटने की दूरी (mm)
+pptx.frame-panel.wrap-distance-range	0 से 50 mm तक लपेटने की दूरी लिखें।
+slideshow.narration	वर्णन चलाएँ
+slideshow.use-timings	समय का उपयोग करें
+slideshow.media-controls	मीडिया नियंत्रण दिखाएँ
+slideshow.captions-always	हमेशा उपशीर्षक उपयोग करें
+slideshow.captions-settings	उपशीर्षक सेटिंग
+slideshow.monitor	मॉनिटर
+slideshow.presenter-tools	प्रस्तोता दृश्य उपयोग करें
+transition.duration	अवधि
+transition.after	स्लाइड आगे बढ़ाएँ
+shape.effects.title-text-outline	टेक्स्ट रूपरेखा
+shape.effects.title-text-shadow	टेक्स्ट छाया
+shape.effects.title-text-glow	टेक्स्ट चमक
+shape.effects.enable-5	टेक्स्ट रूपरेखा चालू करें
+shape.effects.enable-6	टेक्स्ट छाया चालू करें
+shape.effects.enable-7	टेक्स्ट चमक चालू करें
+shape.effects.text-outline-color	रंग
+shape.effects.text-outline-width	चौड़ाई
+shape.effects.text-shadow-color	रंग
+shape.effects.text-shadow-transparency	पारदर्शिता
+shape.effects.text-shadow-size	आकार
+shape.effects.text-shadow-blur	धुंधलापन
+shape.effects.text-shadow-angle	कोण
+shape.effects.text-shadow-distance	दूरी
+shape.effects.text-glow-color	रंग
+shape.effects.text-glow-transparency	पारदर्शिता
+shape.effects.text-glow-size	आकार
+pptx.sidebar.text-fill	टेक्स्ट भरण
+shape.effects.panel-title	आकार फ़ॉर्मैट करें
+shape.effects.text	टेक्स्ट
+pptx.export-html	वेब पेज (.html)
+pptx.html-label-chart	चार्ट
+pptx.html-label-diagram	SmartArt
+pptx.html-label-picture	चित्र
+pptx.html-label-object	ऑब्जेक्ट
+pptx.html-label-slide	स्लाइड {n}
+pptx.html-no-slides	निर्यात करने के लिए कोई स्लाइड नहीं है (सभी छिपी हैं)
+pptx.html-too-large	चित्र वेब पेज के रूप में निर्यात करने के लिए बहुत बड़े हैं
+pptx.html-exported	{path} पर निर्यात किया गया
+pptx.html-export-failed	निर्यात नहीं हो सका: {error}
+pptx.grid-guides.settings	ग्रिड और गाइड सेटिंग...
+pptx.grid-guides-panel.snap-to-grid	ऑब्जेक्ट को ग्रिड पर स्नैप करें
+pptx.grid-guides-panel.snap-to-objects	ऑब्जेक्ट को अन्य ऑब्जेक्ट पर स्नैप करें
+pptx.grid-guides-panel.spacing-cm	ग्रिड अंतराल
+pptx.grid-guides-panel.show-grid	स्क्रीन पर ग्रिड दिखाएँ
+pptx.grid-guides-panel.show-guides	स्क्रीन पर ड्रॉइंग गाइड दिखाएँ
+pptx.grid-guides-panel.smart-guides	आकार संरेखित होने पर स्मार्ट गाइड दिखाएँ
+pptx.grid-guides-panel.spacing-error	ग्रिड अंतराल 0.03 cm से 14.2 cm के बीच संख्या में लिखें
+pptx.links.enter-address	लिंक का पता लिखें, या इस दस्तावेज़ में कोई स्थान चुनें।

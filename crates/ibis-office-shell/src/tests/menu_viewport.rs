@@ -4,7 +4,7 @@
 //! Real nested popup placement, including the relative offsets of the component's submenu wrapper.
 use crate::{
     chrome::{self, FORCED_SIDEBAR, SidebarPanel},
-    editor::SlideEditor,
+    editor::BaseEditor,
     scenario::Scenario,
 };
 use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
@@ -20,9 +20,9 @@ struct State {
 }
 thread_local! {static STATE:RefCell<Option<State>>=const{RefCell::new(None)};}
 fn panel(
-    _: &mut SlideEditor,
+    _: &mut BaseEditor,
     window: &mut Window,
-    cx: &mut Context<SlideEditor>,
+    cx: &mut Context<BaseEditor>,
 ) -> Option<SidebarPanel> {
     let owner = cx.weak_entity();
     let viewport = window.viewport_size();

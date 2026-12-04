@@ -4,10 +4,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 use super::{Scenario,button_probe as buttons};
-use crate::shell::{chrome,editor::SlideEditor};
+use crate::shell::{chrome,editor::BaseEditor};
 use gpui_kit::*;
 thread_local!{static CHECKS:std::cell::Cell<bool>=const{std::cell::Cell::new(true)};static VALUE:std::cell::Cell<usize>=const{std::cell::Cell::new(1)};}
-fn panel(_: &mut SlideEditor,_:&mut Window,cx:&mut Context<SlideEditor>)->Option<chrome::SidebarPanel>{
+fn panel(_: &mut BaseEditor,_:&mut Window,cx:&mut Context<BaseEditor>)->Option<chrome::SidebarPanel>{
     let selected=VALUE.with(|s|s.get());
     let items=["Alpha","Beta","Gamma - a longer item that determines the content width"].into_iter().enumerate().map(|(i,label)| {
         let mut item=chrome::DropdownItem::new(label).checked(i==selected).on_select(std::rc::Rc::new(move|_,_,cx|{VALUE.with(|v|v.set(i));cx.notify();}));

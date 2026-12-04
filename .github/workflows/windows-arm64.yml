@@ -1,0 +1,104 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) ibis inc.
+# Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+name: Windows ARM64 (build and startup test)
+
+# By hand only (GitHub issue #282):
+#   gh workflow run windows-arm64.yml --ref main -f release_tag=v0.8.10
+# It builds ibisOffice for Windows on ARM on GitHub's ARM64 Windows runner, with the script the release uses
+# (scripts/bundle-windows.ps1 -Arch arm64), and starts what it built. The zip it keeps is not signed: the file of a release is built and
+# signed on ibis inc.'s own PC (the EV certificate is on a hardware token). Nothing is attached to a release.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional release tag whose version the build uses (e.g. v0.8.10); empty builds the checked-out tree as it is'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  windows-arm64:
+    name: Windows ARM64
+    runs-on: windows-11-arm
+    steps:
+      - name: Checkout repository and submodules
+        timeout-minutes: 10
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # Only GitHub's own actions are allowed in this repository: Rust comes from the official rustup installer (the ARM64 one).
+      - name: Install Rust toolchain
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://win.rustup.rs/aarch64 -OutFile "$env:RUNNER_TEMP\rustup-init.exe"
+          & "$env:RUNNER_TEMP\rustup-init.exe" -y --profile minimal --default-toolchain stable --default-host aarch64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw 'rustup failed' }
+          "$env:USERPROFILE\.cargo\bin" | Out-File -Append -Encoding ascii $env:GITHUB_PATH
+
+      - name: Use the release tag's version
+        if: inputs.release_tag != ''
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          $v = $env:TAG.TrimStart('v')
+          "Windows`t$v`nmacOS`t$v`nwasm`t$v`nLinux`t$v`n" | Set-Content -NoNewline -Encoding ascii crates/build-version.txt
+          Get-Content crates/build-version.txt
+
+      - name: Build the ARM64 zip
+        timeout-minutes: 120
+        shell: pwsh
+        run: |
+          rustup target add aarch64-pc-windows-msvc
+          powershell -ExecutionPolicy Bypass -File scripts\bundle-windows.ps1 -Arch arm64
+          if ($LASTEXITCODE -ne 0) { throw 'bundle-windows.ps1 failed' }
+          Get-ChildItem target\release\ibisOffice-*-Windows-arm64.zip*
+
+      - name: Keep the zip
+        timeout-minutes: 10
+        uses: actions/upload-artifact@v4
+        with:
+          name: ibisOffice-Windows-arm64
+          path: |
+            target/release/ibisOffice-*-Windows-arm64.zip
+            target/release/ibisOffice-*-Windows-arm64.zip.sha256
+
+      # The program starts: the file is an ARM64 one, the MCP server answers and a document becomes Markdown.
+      - name: Start the built ibisOffice
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $zip = (Get-ChildItem target\release\ibisOffice-*-Windows-arm64.zip).FullName
+          Expand-Archive $zip -DestinationPath "$env:RUNNER_TEMP\arm64" -Force
+          $app = "$env:RUNNER_TEMP\arm64\ibisOffice"
+          # The PE header's machine field: 0xAA64 is ARM64.
+          $bytes = [System.IO.File]::ReadAllBytes("$app\ibisOffice.exe")
+          $pe = [BitConverter]::ToInt32($bytes, 0x3C)
+          $machine = [BitConverter]::ToUInt16($bytes, $pe + 4)
+          '{0:X4}' -f $machine
+          if ($machine -ne 0xAA64) { throw 'ibisOffice.exe is not an ARM64 file' }
+          $request = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}'
+          $answer = $request | & "$app\ibisOffice-mcp.exe"
+          $answer
+          if (-not ($answer -match '"result"')) { throw 'the MCP server did not answer' }
+          $env:IBIS_NO_SINGLE_INSTANCE = '1'
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\out" | Out-Null
+          & "$app\ibisOffice.exe" --export md --out-dir "$env:RUNNER_TEMP\out" test\benchmark\securities-registration-statement.docx
+          if ($LASTEXITCODE -ne 0) { throw 'the export failed' }
+          Get-ChildItem "$env:RUNNER_TEMP\out"
+
+      # The window needs a display adapter; the runner has none but Microsoft's software one, so this step may fail without meaning the build is bad.
+      - name: Open a window (software rendering)
+        continue-on-error: true
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $env:IBIS_NO_SINGLE_INSTANCE = '1'
+          $p = Start-Process "$env:RUNNER_TEMP\arm64\ibisOffice\ibisOffice.exe" -ArgumentList '--quit-after-first-frame', 'test\benchmark\securities-registration-statement.docx' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'the window did not finish its first frame' }
+          if ($p.ExitCode -ne 0) { throw "exit code $($p.ExitCode)" }

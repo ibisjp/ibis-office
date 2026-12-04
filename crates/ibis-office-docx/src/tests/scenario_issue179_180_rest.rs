@@ -29,7 +29,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 const MINCHO: &str = "\u{ff2d}\u{ff33} \u{660e}\u{671d}";
 
 /// A document of `body` (the XML of its blocks): docDefaults of `fonts` (the attributes of `w:rFonts`) and `d_half` half points, `grid` in `w:sectPr`.
-fn make(name: &str, fonts: &str, d_half: u32, grid: &str, body: &str) -> String {
+pub(super) fn make(name: &str, fonts: &str, d_half: u32, grid: &str, body: &str) -> String {
     use ibis_formats::ibis_ooxml::zip::{EntryMeta, Writer};
     let ct = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>"#;
@@ -56,16 +56,16 @@ fn make(name: &str, fonts: &str, d_half: u32, grid: &str, body: &str) -> String 
     format!("target/scenario-input/issue179-rest-{name}.docx")
 }
 
-fn mincho() -> String {
+pub(super) fn mincho() -> String {
     format!(r#"w:ascii="{MINCHO}" w:hAnsi="{MINCHO}" w:eastAsia="{MINCHO}" w:cs="{MINCHO}""#)
 }
 
-fn pages_of(file: &str) -> std::sync::Arc<Pagination> {
+pub(super) fn pages_of(file: &str) -> std::sync::Arc<Pagination> {
     let mut s = Scenario::open(file);
     s.with(|e, _| super::flow_layout::pages(e.flow().expect("a document"), &e.resources))
 }
 
-fn near(a: f32, b: f32, tol: f32, what: &str) {
+pub(super) fn near(a: f32, b: f32, tol: f32, what: &str) {
     if std::env::var_os("IBIS_SOFT").is_some() {
         if (a - b).abs() > tol {
             eprintln!("MISMATCH {what}: {a} against {b}");

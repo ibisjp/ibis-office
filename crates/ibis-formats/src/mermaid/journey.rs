@@ -90,6 +90,7 @@ pub(super) fn render_journey_svg(source: &str) -> Option<(Vec<u8>, u32, u32)> {
     }
 
     // Polyline connecting scores
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut pts: Vec<(f32, f32)> = Vec::with_capacity(steps.len());
     for (i, st) in steps.iter().enumerate() {
         let cx = pad_l + (i as f32 + 0.5) * col_w;

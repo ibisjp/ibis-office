@@ -36,6 +36,7 @@ fn types(data: &[u8]) -> String {
 
 #[test]
 fn an_edited_xlsm_keeps_its_macros() {
+    if !fixtures_present() { return; }
     let data = xlsm();
     let opened = ibis_formats::open(data.clone()).unwrap();
     let saved = opened.source.save(&edited(&opened), SaveOptions::default()).unwrap();
@@ -49,6 +50,7 @@ fn an_edited_xlsm_keeps_its_macros() {
 
 #[test]
 fn an_xlsm_saved_as_a_template_is_the_macro_enabled_template() {
+    if !fixtures_present() { return; }
     let opened = ibis_formats::open(xlsm()).unwrap();
     let saved = opened.source.save_template(&edited(&opened), SaveOptions::default()).unwrap();
     let after = ibis_ooxml::Package::open(saved).unwrap();
@@ -58,6 +60,7 @@ fn an_xlsm_saved_as_a_template_is_the_macro_enabled_template() {
 
 #[test]
 fn an_xlsm_saved_without_macros_loses_them_and_nothing_else() {
+    if !fixtures_present() { return; }
     let opened = ibis_formats::open(xlsm()).unwrap();
     let saved = opened.source.save_without_macros(&edited(&opened), SaveOptions::default()).unwrap();
     let after = ibis_ooxml::Package::open(saved.clone()).unwrap();
@@ -73,4 +76,9 @@ fn an_xlsm_saved_without_macros_loses_them_and_nothing_else() {
     let plain = std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/xlsx-sales.xlsx")).unwrap();
     let opened = ibis_formats::open(plain.clone()).unwrap();
     assert_eq!(opened.source.save_without_macros(&opened.presentation, SaveOptions::default()).unwrap(), plain);
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

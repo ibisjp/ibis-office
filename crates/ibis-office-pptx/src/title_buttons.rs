@@ -20,23 +20,23 @@ use gpui_kit::component::{ActiveTheme as _, Disableable as _, Icon, Selectable a
 use crate::shell::chrome::*;
 use crate::shell::chrome::{MenuEntry, MenuItem};
 use crate::shell::icons::Material;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::palette::rgb;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(TitleButtons)]
-impl SlideEditor {
+impl BaseEditor {
     /// スライドショー, with ▼ for how to start; `icon_only` leaves out its
     /// label (in the toolbar's title row).
     /// The title row's button of the presentation screen: the one that closes the mode being in (slide master, notes
     /// master, handout master, notes formatting), else the slide show's.
-    pub(crate) fn render_slideshow_or_close_button(&self, editor: &WeakEntity<SlideEditor>, icon_only: bool) -> AnyElement {
+    pub(crate) fn render_slideshow_or_close_button(&self, editor: &WeakEntity<BaseEditor>, icon_only: bool) -> AnyElement {
         let close_mode: Option<(&'static str, Handler)> = if self.is_master_view() {
-            Some(("pptx.master-view.close-master-view", Rc::new(|this: &mut SlideEditor, window, cx| this.close_master_view(window, cx))))
+            Some(("pptx.master-view.close-master-view", Rc::new(|this: &mut BaseEditor, window, cx| this.close_master_view(window, cx))))
         } else if self.is_page_view() {
             // The notes master closes as the slide master does; the notes page and the handout master are "format editing".
             let label = if self.is_notes_master() { "pptx.master-view.close-master-view" } else { "pptx.notes-format.close-format-editing" };
-            Some((label, Rc::new(|this: &mut SlideEditor, window, cx| this.close_notes_format(window, cx))))
+            Some((label, Rc::new(|this: &mut BaseEditor, window, cx| this.close_notes_format(window, cx))))
         } else {
             None
         };
@@ -47,14 +47,14 @@ impl SlideEditor {
     }
 
     /// 「マスター表示を閉じる」「書式編集を閉じる」: the shell's pill of the title row that closes the mode (`close_mode_button`).
-    pub(crate) fn render_close_mode_button(&self, editor: &WeakEntity<SlideEditor>, label: &'static str, close: Handler) -> AnyElement {
+    pub(crate) fn render_close_mode_button(&self, editor: &WeakEntity<BaseEditor>, label: &'static str, close: Handler) -> AnyElement {
         crate::shell::chrome::close_mode_button("pptx-master-title-close", label, editor, &close)
     }
 
-    pub(crate) fn render_slideshow_button(&self, editor: &WeakEntity<SlideEditor>, icon_only: bool) -> AnyElement {
+    pub(crate) fn render_slideshow_button(&self, editor: &WeakEntity<BaseEditor>, icon_only: bool) -> AnyElement {
         let disabled = self.loading;
-        let start: Handler = Rc::new(|this: &mut SlideEditor, window, cx| this.start_slideshow(window, cx));
-        let from_start: Handler = Rc::new(|this: &mut SlideEditor, window, cx| {
+        let start: Handler = Rc::new(|this: &mut BaseEditor, window, cx| this.start_slideshow(window, cx));
+        let from_start: Handler = Rc::new(|this: &mut BaseEditor, window, cx| {
             this.select_first_show_slide(window, cx);
             this.start_slideshow(window, cx);
         });
@@ -83,7 +83,7 @@ impl SlideEditor {
         let caret_editor = editor.clone();
         if icon_only {
             // The round button (K0082): the play icon alone, no ▾; it starts the show as the pill's left half does.
-            let side = crate::shell::narrow_layout::SLIDESHOW_ROUND_WIDTH;
+            let side = crate::shell::narrow_layout::slideshow_round_width();
             return div()
                 .id("slideshow")
                 .flex_none()

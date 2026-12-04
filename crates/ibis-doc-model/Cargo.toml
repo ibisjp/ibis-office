@@ -21,6 +21,21 @@ parquet = { version = "60.1", default-features = false, features = ["snap", "fla
 # Select the Rust backend for the zstd dependency used by Parquet and Arrow IPC.
 zstd = { version = "0.14", default-features = false, features = ["rust-backend"] }
 turso_core = { version = "0.8.3", default-features = false, features = ["fs", "json", "uuid", "pure-rust-crypto"] }
+turso_parser = "0.8"
+# Microsoft Access (.mdb, .accdb) files, read only (GitHub issue #320; desktop only, not in the browser build). MIT OR Apache-2.0.
+jetdb = "0.4"
+tempfile = "3"
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+# The SQL query of the browser version: a database in memory (GitHub issue #263).
+turso_core = { version = "0.8.3", default-features = false, features = ["fs", "json", "uuid", "pure-rust-crypto"] }
+turso_parser = "0.8"
+
+[target.'cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))'.dependencies]
+# The variant-cluster dictionary (`variant_clusters.rs`) is stored compressed (zstd): the browser, iOS and Android read it with this pure-Rust
+# decoder (MIT; the `zstd` crate's backend does not build for wasm, it needs libc's C types, and it is a dependency only on the desktop) (#257).
+ruzstd = "0.9"
 
 [target.'cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))'.dev-dependencies]
-tempfile = "3"
+# The test of the cap runs the decoder the other platforms use on the desktop too.
+ruzstd = "0.9"

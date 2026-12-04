@@ -30,9 +30,9 @@ pub enum DecryptError {
 impl std::fmt::Display for DecryptError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            DecryptError::WrongPassword => f.write_str("パスワードが違います"),
-            DecryptError::Unsupported(what) => write!(f, "このファイルの暗号化の方式（{what}）には対応していません"),
-            DecryptError::Damaged(what) => write!(f, "暗号化されたファイルを読めません（{what}）"),
+            DecryptError::WrongPassword => f.write_str("the password is wrong"),
+            DecryptError::Unsupported(what) => write!(f, "this file's encryption ({what}) is not supported"),
+            DecryptError::Damaged(what) => write!(f, "the encrypted file cannot be read ({what})"),
         }
     }
 }
@@ -114,18 +114,18 @@ struct Params {
 fn params(xml: &str, tag: &str) -> Result<Params, DecryptError> {
     let get = |name: &str| attribute(xml, tag, name).ok_or_else(|| DecryptError::Damaged(format!("{tag}/{name}")));
     if get("cipherAlgorithm")? != "AES" {
-        return Err(DecryptError::Unsupported(format!("暗号 {}", get("cipherAlgorithm")?)));
+        return Err(DecryptError::Unsupported(format!("cipher {}", get("cipherAlgorithm")?)));
     }
     if get("cipherChaining")? != "ChainingModeCBC" {
-        return Err(DecryptError::Unsupported(format!("連鎖 {}", get("cipherChaining")?)));
+        return Err(DecryptError::Unsupported(format!("chaining {}", get("cipherChaining")?)));
     }
     let hash_name = get("hashAlgorithm")?;
-    let hash = Hash::named(&hash_name).ok_or_else(|| DecryptError::Unsupported(format!("ハッシュ {hash_name}")))?;
+    let hash = Hash::named(&hash_name).ok_or_else(|| DecryptError::Unsupported(format!("hash {hash_name}")))?;
     let salt = crate::base64::decode(&get("saltValue")?).ok_or_else(|| DecryptError::Damaged("saltValue".into()))?;
     let block_size: usize = get("blockSize")?.parse().map_err(|_| DecryptError::Damaged("blockSize".into()))?;
     let key_bits: usize = get("keyBits")?.parse().map_err(|_| DecryptError::Damaged("keyBits".into()))?;
     if block_size != 16 || !matches!(key_bits, 128 | 192 | 256) {
-        return Err(DecryptError::Unsupported(format!("鍵 {key_bits} ビット")));
+        return Err(DecryptError::Unsupported(format!("{key_bits}-bit key")));
     }
     Ok(Params { salt, block_size, key_bits, hash })
 }
@@ -217,6 +217,7 @@ pub fn decrypt(data: &[u8], password: &str) -> Result<Vec<u8>, DecryptError> {
         return Err(DecryptError::Damaged("EncryptedPackage".into()));
     }
     let size = u64::from_le_bytes(package[..8].try_into().expect("8 bytes")) as usize;
+    // limit-ok: the package given (in memory)
     let mut out = Vec::with_capacity(package.len());
     for (i, segment) in package[8..].chunks(SEGMENT).enumerate() {
         let iv = fitted(key_data.hash.digest(&[&key_data.salt, &(i as u32).to_le_bytes()]), key_data.block_size);
@@ -237,7 +238,7 @@ pub fn decrypt(data: &[u8], password: &str) -> Result<Vec<u8>, DecryptError> {
         decrypt_cbc(&key, &iv_for(&BLOCK_HMAC_VALUE), &mut hmac_value)?;
         let mac = hmac_of(key_data.hash, &hmac_key[..key_data.hash.digest(&[]).len().min(hmac_key.len())], &package);
         if hmac_value.len() < mac.len() || hmac_value[..mac.len()] != mac[..] {
-            return Err(DecryptError::Damaged("改ざんか破損".into()));
+            return Err(DecryptError::Damaged("tampered with or damaged".into()));
         }
     }
     Ok(out)
@@ -325,10 +326,10 @@ mod standard {
     pub(super) fn decrypt(info: &[u8], package: &[u8], password: &str) -> Result<Vec<u8>, DecryptError> {
         let info_flags = u32_at(info, 4).ok_or_else(|| damaged("EncryptionInfo"))?;
         if info_flags & F_EXTERNAL != 0 {
-            return Err(DecryptError::Unsupported("外部の暗号化".into()));
+            return Err(DecryptError::Unsupported("external encryption".into()));
         }
         if info_flags & F_CRYPTOAPI == 0 {
-            return Err(DecryptError::Unsupported("標準暗号化（CryptoAPI なし）".into()));
+            return Err(DecryptError::Unsupported("standard encryption without CryptoAPI".into()));
         }
         let header_size = u32_at(info, 8).ok_or_else(|| damaged("EncryptionHeader"))? as usize;
         let header = info.get(12..12usize.saturating_add(header_size)).ok_or_else(|| damaged("EncryptionHeader"))?;
@@ -337,10 +338,10 @@ mod standard {
         let hash_id = u32_at(header, 12).ok_or_else(|| damaged("algIDHash"))?;
         let key_bits = u32_at(header, 16).ok_or_else(|| damaged("keySize"))?;
         if (info_flags | header_flags) & F_AES == 0 || !matches!(alg_id, ALG_AES128 | ALG_AES192 | ALG_AES256) {
-            return Err(DecryptError::Unsupported(format!("標準暗号化の暗号 0x{alg_id:04x}")));
+            return Err(DecryptError::Unsupported(format!("standard encryption cipher 0x{alg_id:04x}")));
         }
         if hash_id != HASH_SHA1 && hash_id != 0 {
-            return Err(DecryptError::Unsupported(format!("ハッシュ 0x{hash_id:04x}")));
+            return Err(DecryptError::Unsupported(format!("hash 0x{hash_id:04x}")));
         }
         let expected_bits = match alg_id {
             ALG_AES128 => 128,
@@ -410,6 +411,7 @@ fn hmac_of(hash: Hash, key: &[u8], data: &[u8]) -> Vec<u8> {
 pub fn encrypt(package: &[u8], password: &str, random: &mut dyn FnMut(&mut [u8])) -> Vec<u8> {
     let hash = Hash::Sha512;
     let mut bytes = |n: usize| {
+        // limit-ok: `n` is a constant of the format (16 or 32 bytes ...) given by the callers here
         let mut v = vec![0u8; n];
         random(&mut v);
         v

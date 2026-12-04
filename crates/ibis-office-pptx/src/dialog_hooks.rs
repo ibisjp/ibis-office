@@ -5,12 +5,12 @@
 //! These were in `shell/dialog.rs`; `FormatEditor`'s dialog hooks call them.
 
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The dialogs' parts that are the presentation's (`FormatEditor`'s dialog hooks; the code came from `shell/dialog.rs`).
 #[ibis_office_macros::editor_ext(DialogHooks)]
-impl SlideEditor {
+impl BaseEditor {
     /// The panel state of the dialog `key` is thrown away: `FormatEditor::discard_dialog`.
     pub(crate) fn discard_pptx_dialog(&mut self, key: &'static str) {
         let Some(state) = self.pptx_mut() else { return; };

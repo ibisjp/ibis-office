@@ -91,6 +91,9 @@ pub enum DisplayCmd {
         italic: bool,
         angle: f32,
         horizontal_scale: f32,
+        anchor: TextAnchor,
+        /// This line continues the same source text after a visual wrap.
+        continues_text: bool,
         max_width: Option<f32>,
         rgba: [u8; 4],
     },
@@ -100,6 +103,14 @@ pub enum DisplayCmd {
         height: u32,
         rgba: Vec<u8>,
     },
+}
+
+/// Horizontal position of a styled glyph run relative to its origin.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TextAnchor {
+    Start,
+    Center,
+    End,
 }
 
 /// Character bounding box for text selection, search, and highlight annotation creation.
@@ -192,6 +203,16 @@ impl PageTextIndex {
 
     /// Where `query` stands in the text: character ranges `[start, end)`, not across a line, not overlapping.
     pub fn find(&self, query: &str, match_case: bool) -> Vec<(usize, usize)> {
+        self.find_with_continuation(query, match_case, |i| self.same_line(i - 1, i))
+    }
+
+    /// Search with a caller-supplied boundary between each pair of characters.
+    pub fn find_with_continuation(
+        &self,
+        query: &str,
+        match_case: bool,
+        continues: impl Fn(usize) -> bool,
+    ) -> Vec<(usize, usize)> {
         let needle: Vec<char> = query.chars().collect();
         let n = self.chars.len();
         let mut out = Vec::new();
@@ -202,7 +223,7 @@ impl PageTextIndex {
         let mut at = 0;
         while at + needle.len() <= n {
             let end = at + needle.len();
-            let ok = (0..needle.len()).all(|k| same(self.chars[at + k].ch, needle[k])) && (at + 1..end).all(|i| self.same_line(i - 1, i));
+            let ok = (0..needle.len()).all(|k| same(self.chars[at + k].ch, needle[k])) && (at + 1..end).all(&continues);
             if ok {
                 out.push((at, end));
                 at = end;
@@ -290,7 +311,7 @@ pub fn collect_pages(container: &mut PdfContainer) -> Result<Vec<PageInfo>> {
         .get_ref(b"Pages")
         .ok_or_else(|| Error::new("catalog missing /Pages root"))?;
     let mut out = Vec::new();
-    collect_page_node(container, pages_id, None, None, 0, &mut out)?;
+    collect_page_node(container, pages_id, None, None, 0, &mut out, 0)?;
     Ok(out)
 }
 
@@ -301,7 +322,12 @@ fn collect_page_node(
     inherited_crop: Option<PdfRect>,
     inherited_rotate: u16,
     out: &mut Vec<PageInfo>,
+    depth: usize,
 ) -> Result<()> {
+    // A page tree whose nodes name the next without end, or name themselves (`/Kids` pointing back), is not followed past `MAX_OBJECT_DEPTH` levels (GitHub issues #350, #351).
+    if depth > crate::cos::MAX_OBJECT_DEPTH {
+        return Ok(());
+    }
     let node = container.resolve(node_id)?;
     let Some(dict) = node.as_dict().cloned() else {
         return Ok(());
@@ -319,7 +345,7 @@ fn collect_page_node(
             if let Some(kids) = dict.get_array(b"Kids").map(|k| k.to_vec()) {
                 for kid in kids {
                     if let Some(kid_id) = kid.as_ref() {
-                        collect_page_node(container, kid_id, media, crop, rotate, out)?;
+                        collect_page_node(container, kid_id, media, crop, rotate, out, depth + 1)?;
                     }
                 }
             }

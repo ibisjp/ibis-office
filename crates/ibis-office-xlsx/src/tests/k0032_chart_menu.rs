@@ -22,8 +22,8 @@ fn the_sheet_menu_has_the_kinds_of_the_other_screens() {
     let sheet = super::super::chart_insert::chart_items();
     let sheet_ids = ids(&sheet);
     // The presentation's and the document's menus are these same lists (`shell::chart_insert`); the sheet's has 「おすすめグラフ」 before them.
-    let nop_insert: fn(&mut crate::shell::editor::SlideEditor, NewChartKind, &mut gpui_kit::Window, &mut gpui_kit::Context<crate::shell::editor::SlideEditor>) = |_, _, _, _| {};
-    let nop_thumb: fn(&crate::shell::editor::SlideEditor, NewChartKind, f32) -> gpui_kit::AnyElement = |_, _, _| gpui_kit::IntoElement::into_any_element(gpui_kit::div());
+    let nop_insert: fn(&mut crate::shell::editor::BaseEditor, NewChartKind, &mut gpui_kit::Window, &mut gpui_kit::Context<crate::shell::editor::BaseEditor>) = |_, _, _, _| {};
+    let nop_thumb: fn(&crate::shell::editor::BaseEditor, NewChartKind, f32) -> gpui_kit::AnyElement = |_, _, _| gpui_kit::IntoElement::into_any_element(gpui_kit::div());
     let base = chart_items_with_thumbs(nop_insert, Some(nop_thumb));
     let ex = chart_ex_items_with_thumbs(nop_insert, nop_thumb);
     let mut expected = vec!["xlsx.recommended-charts"];

@@ -52,7 +52,9 @@ fn row_pixels(res: &Resources, name: &str, size: u32) -> Option<f64> {
     if !cfg!(windows) && (name.starts_with("游") || name.starts_with("Yu ")) { // i18n-ok（書体の名前）
         return None;
     }
-    pixels_from_metrics(&*res.win_row_metrics(name)?, size)
+    // A typeface this PC does not have (Aptos, a cloud font) has the Windows values of the table of the typefaces Office ships (GitHub issue #364).
+    let metrics = res.win_row_metrics(name).or_else(|| crate::render::font_metrics::office_font_face(name, false, false).map(std::rc::Rc::new))?;
+    pixels_from_metrics(&metrics, size)
 }
 
 /// The formula in the module's comment, from the font file's values.
@@ -174,12 +176,21 @@ pub(crate) fn fitted_height_pt(sheet: &ibis_doc_model::Sheet, res: &Resources, n
         None if has_data => data_floor_pt?,
         None => default_pt,
     };
+    // The tallest line of the row's own fonts and cells, without the floor of the sheet's rows: a row that takes a line for furigana is that
+    // line and the furigana's, not the floor and the furigana's (Microsoft Excel 365, 游ゴシック 6 pt furigana, text in a 11 pt font: ＭＳ Ｐゴシック
+    // 13.5 + 9 = 22.5 pt, Arial 14.25 + 9, Calibri 15 + 9, Meiryo UI 15.75 + 9, 游ゴシック 18.75 + 9, 游ゴシック 14: 24 + 9; where the floor of 18.75 would have
+    // made the first three 27.75, #307).
+    let mut own = match sheet.row_fonts.get(&row) {
+        Some((font, size)) => line(font.as_deref(), *size)?,
+        None => 0.0,
+    };
     for (font, size) in sheet.written_fonts.get(&row).into_iter().flatten() {
-        height = height.max(line(font.as_deref(), *size)?);
+        let one = line(font.as_deref(), *size)?;
+        height = height.max(one);
+        own = own.max(one);
     }
-    if thick_bottom(sheet, row) {
-        height += THICK_BOTTOM_PT;
-    }
+    let thick = if thick_bottom(sheet, row) { THICK_BOTTOM_PT } else { 0.0 };
+    height += thick;
     // A row that takes a line for furigana (a cell shows it, or the row has `row/@ph`) is that much taller: the text's line plus P, which
     // depends on the furigana's font and size alone (Microsoft Excel 365: 游ゴシック 6, 9, 12, 14, 18 pt: 12, 19, 24, 29, 36 px whatever
     // the text, `tasks/doc/m121-xlsx-phonetic.md`). The formula for P is not known; the row of that font stands for it (it is 1 px over at 6,
@@ -189,6 +200,7 @@ pub(crate) fn fitted_height_pt(sheet: &ibis_doc_model::Sheet, res: &Resources, n
     if !text {
         return Some(height + ruby);
     }
+    let mut cells_have_lines = false;
     // The cells are in row-major order: the row's are found by search.
     let start = sheet.cells.partition_point(|c| c.row < row);
     for cell in sheet.cells[start..].iter().take_while(|c| c.row == row) {
@@ -197,15 +209,37 @@ pub(crate) fn fitted_height_pt(sheet: &ibis_doc_model::Sheet, res: &Resources, n
         if merged {
             continue;
         }
+        // An empty cell of rotated or stacked text takes no line (Microsoft Excel 365 COM: Meiryo UI 11 pt empty, 15.75 pt horizontal,
+        // 12 pt at 90, 45 and stacked: K0145, the user's organisation chart's rows of 11 pt stacked cells are 12 pt).
+        if cell.text.is_empty() && style.rotation != 0 {
+            continue;
+        }
         // A part of the text in a larger size sets the line.
         let size = cell.runs.iter().flat_map(|r| r.iter()).filter_map(|r| r.size).max().map_or(style.font_size, |s| s.max(style.font_size));
         let one = line(style.font.as_deref(), size)?;
-        height = height.max(one);
+        height = height.max(one + thick);
+        own = own.max(one);
         if cell.text.is_empty() {
             continue;
         }
+        cells_have_lines = true;
+        // A stacked text (rotation 255, not wrapped) is one line of the font's row for each character, a line break among them (a character
+        // for Excel's count), and 2 px (1.5 pt) over: Microsoft Excel 365 COM, AutoFit of Meiryo UI, Calibri, Arial and Yu Gothic at 9, 11, 14 and
+        // 20 pt, 1 to 12 characters (Latin, kana, mixed, with a break): `n x row + 2 px` in every one (Calibri 11, 6 characters: 91.5 pt = 6 x 15 + 1.5;
+        // `scripts/corpus/excel_vrow_win.ps1`, K0145 and #364 T13). Wrapped, it is the lines the drawing breaks into as for any text.
+        if style.rotation == 255 && !style.wrap {
+            let stacked = one * cell.text.chars().count() as f32 + STACKED_PAD_PT;
+            height = height.max(stacked + thick);
+            own = own.max(stacked);
+            continue;
+        }
         let lines = if style.wrap { drawn.get(&(cell.row, cell.column)).copied().unwrap_or(1) } else { cell.text.split('\n').count() };
-        height = height.max(one * lines.max(1) as f32);
+        height = height.max(one * lines.max(1) as f32 + thick);
+        own = own.max(one * lines.max(1) as f32);
+    }
+    // With a line for furigana, a row of text is the text's line and the furigana's (not under the floor).
+    if ruby > 0.0 && cells_have_lines && own > 0.0 {
+        return Some(own + thick + ruby);
     }
     Some(height + ruby)
 }
@@ -216,6 +250,9 @@ pub(crate) fn fitted_height_pt(sheet: &ibis_doc_model::Sheet, res: &Resources, n
 /// `tasks/doc/m72-xlsx-sales-row-heights.md`). #M73 (Calibri 11, 游ゴシック 11/14, ＭＳ Ｐゴシック 11; under A1, over A2, under A1:B1): hair and thin
 /// lines (dashed and dotted ones too) add nothing, medium (its dashed forms too), thick and double add one pixel, in every font.
 const THICK_BOTTOM_PT: f32 = 0.75;
+
+/// The 2 pixels a stacked text's row has over its characters' lines (see `fitted_height_pt`).
+const STACKED_PAD_PT: f32 = 1.5;
 
 /// The lines that make a row's bottom edge add a pixel: medium and its dashed forms, thick, double (#M73). `SlantDashDot` is a medium line
 /// in Excel's table of styles (its weight is medium); hair, thin, dotted, dashed, dash-dot and dash-dot-dot are thin.
@@ -330,10 +367,15 @@ pub fn fit_measured_rows(presentation: &mut Presentation, res: &Resources) {
             if before != after {
                 // The sheet's shape is its grid's size (as `fit_frame` keeps it after every command).
                 shape.frame.height = sheet.rows.iter().sum();
-                moved = Some((before, after));
+                moved = Some((before.to_vec(), after.to_vec()));
             }
         }
         if let Some((before, after)) = moved {
+            // The slide of a sheet is as high as its rows: the rows that grew (游ゴシック 11 pt fits 18.75 pt where a file written by openpyxl declares 15) take the slide's end with them, else
+            // the printed pages end where the stored rows did and the last rows of the sheet are not printed (GitHub issue #364: 120 of 150 rows).
+            if let (Some(size), Some(&end_before), Some(&end_after)) = (slide.size.as_mut(), before.last(), after.last()) {
+                size.height = (size.height + end_after - end_before).max(0);
+            }
             follow_rows(slide, &before, &after);
         }
     }
@@ -347,6 +389,12 @@ pub fn fit_measured_rows(presentation: &mut Presentation, res: &Resources) {
 fn follow_rows(slide: &mut ibis_doc_model::Slide, before: &[i64], after: &[i64]) {
     use ibis_doc_model::ObjectPlacement;
     let remap = |y: i64| -> i64 {
+        // Below the last stored row (the default rows go on there) the object moves as far as the end of the stored rows did.
+        if let (Some(&end_before), Some(&end_after)) = (before.last(), after.last())
+            && y >= end_before
+        {
+            return y + (end_after - end_before);
+        }
         let i = before.partition_point(|&o| o <= y).saturating_sub(1).min(before.len().saturating_sub(2));
         match (before.get(i), after.get(i)) {
             (Some(&b), Some(&a)) => a + (y - b),

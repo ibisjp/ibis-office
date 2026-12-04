@@ -14,7 +14,7 @@ use ibis_doc_model::{ShapeKind, SlideId};
 use super::machine_readability::{Finding, cell_ref, check_sheet};
 use crate::ext::*;
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 
 /// シートごと・項目ごとの 1 つの問題。
@@ -156,7 +156,7 @@ fn description_of(issue: &MachineIssue) -> String {
 }
 
 #[ibis_office_macros::editor_ext(MachineReadabilityPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// ツール > 機械可読性チェック… を開く。
     pub fn open_machine_readability_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let issues = check_workbook(self.presentation());
@@ -253,7 +253,7 @@ impl SlideEditor {
         let realtime = panel.realtime;
 
         let header = div().text_sm().text_color(cx.theme().muted_foreground).child(description_text()).child(
-            div().pt_2().child(crate::shell::chrome::checkbox_button("machine-realtime", text("xlsx.machine.realtime"), realtime, false, cx.listener(move |this, _, _, cx| this.set_machine_readability_realtime(!realtime, cx)))),
+            div().pt_2().child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("machine-realtime", text("xlsx.machine.realtime"), realtime, false, cx.listener(move |this, _, _, cx| this.set_machine_readability_realtime(!realtime, cx)))])),
         );
         let clean_box = issues.is_empty().then(|| {
             v_flex()

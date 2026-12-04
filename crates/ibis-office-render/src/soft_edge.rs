@@ -24,12 +24,12 @@ pub(crate) const SHIFT: f64 = 0.87;
 pub(crate) const SIGMA: f64 = 1.0 / 3.0;
 
 use std::cell::RefCell;
-use std::collections::HashMap;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use gpui_kit::{Bounds, Corners, RenderImage, Window, point, px, size};
+use ibis_office_base::body_picture;
 
 use crate::blur_shadow::Polygons;
 
@@ -280,7 +280,7 @@ impl ImageSample {
                 (((x - ax) / width) * w as f32 - 0.5, ((y - ay) / height) * h as f32 - 0.5, Some((flip_x, flip_y)))
             }
         };
-        let bytes = self.image.as_bytes(0)?;
+        let bytes = self.image.pixels(0)?;
         if w == 0 || h == 0 || bytes.len() < w * h * 4 {
             return None;
         }
@@ -335,7 +335,13 @@ pub(crate) struct Pattern {
 }
 
 thread_local! {
-    static PICTURES: RefCell<HashMap<u64, Arc<RenderImage>>> = RefCell::new(HashMap::new());
+    /// The pictures of soft edges, in the shared picture cache (one total and one limit for all the pictures: #323).
+    static PICTURES: RefCell<crate::picture_cache::PictureCache<u64, Arc<RenderImage>>> = RefCell::new(Default::default());
+}
+
+/// Forgets the pictures made (a test's end: what one scenario drew is not the next one's start).
+pub fn forget_all() {
+    PICTURES.with(|p| p.borrow_mut().clear());
 }
 
 /// The opacity (0 to 1) a soft edge of radius `rad` cells leaves on a shape whose coverage is `coverage` (`cols` x `rows` cells): the cells at
@@ -355,6 +361,7 @@ const SMALL_DEVIATION: f32 = 6.0;
 
 /// How far each cell's centre is from the nearest cell that is outside the shape (coverage under a half), in cells: the exact Euclidean
 /// distance (Felzenszwalb and Huttenlocher's transform of the squared distance, one axis then the other). A cell outside is 0.
+// limit-ok: the grids of this effect are capped by MAX_CELLS in this file (1500 cells a side for the shadow, 2048 for the soft edge), so cols * rows is at most a few million
 fn inside_distance(coverage: &[f32], cols: usize, rows: usize) -> Vec<f32> {
     const FAR: f32 = 1e9;
     let mut d: Vec<f32> = coverage.iter().map(|c| if *c >= 0.5 { FAR } else { 0.0 }).collect();
@@ -413,6 +420,7 @@ fn inside_distance(coverage: &[f32], cols: usize, rows: usize) -> Vec<f32> {
 /// `mask` blurred by a Gaussian of `deviation` cells, as a convolution with the kernel itself (to three deviations) along the rows and then the
 /// columns: exact to the cell, where `gaussian`'s boxes are of whole odd widths (their deviation is off by up to 4 % at a few cells). Used on the
 /// coarse grid, which has few cells; the edges repeat the border cell.
+// limit-ok: the grids of this effect are capped by MAX_CELLS in this file (1500 cells a side for the shadow, 2048 for the soft edge), so cols * rows is at most a few million
 fn gaussian_exact(mask: &mut [f32], cols: usize, rows: usize, deviation: f32) {
     if deviation < 0.3 {
         return;
@@ -444,6 +452,7 @@ fn gaussian_exact(mask: &mut [f32], cols: usize, rows: usize, deviation: f32) {
     }
 }
 
+// limit-ok: the grids of this effect are capped by MAX_CELLS in this file (1500 cells a side for the shadow, 2048 for the soft edge), so cols * rows is at most a few million
 fn gaussian(mask: &mut [f32], cols: usize, rows: usize, deviation: f32) {
     if deviation < 0.3 {
         return;
@@ -607,19 +616,17 @@ pub(crate) fn paint_shape(window: &mut Window, layers: &[Layer], rad: f32, scale
     (rad.to_bits(), pitch.to_bits(), cols, rows).hash(&mut hasher);
     let key = hasher.finish();
     let picture = PICTURES.with(|cache| cache.borrow().get(&key).cloned()).or_else(|| {
-        let picture = Arc::new(RenderImage::new([image::Frame::new(shape_image(layers, left, top, pitch, cols, rows, rad / pitch)?)]));
+        // picture-source-ok: the picture is kept in the shared picture cache (PICTURES) or is drawn once.
+        // decode-ok: a generated mask, not a picture of the file
+        let picture = Arc::new(RenderImage::new([image::Frame::new(shape_image(layers, left, top, pitch, cols, rows, rad / pitch)?)])); // picture-source-ok: kept in PICTURES just after.
         PICTURES.with(|cache| {
-            let mut cache = cache.borrow_mut();
-            if cache.len() >= 64 {
-                cache.clear();
-            }
-            cache.insert(key, picture.clone());
+            cache.borrow_mut().insert(key, picture.clone());
         });
         Some(picture)
     });
     if let Some(picture) = picture {
         let area = Bounds::new(point(px(left), px(top)), size(px(cols as f32 * pitch), px(rows as f32 * pitch)));
-        let _ = window.paint_image(area, area, Corners::default(), picture, 0, false);
+        let _ = body_picture::paint(window, area, area, Corners::default(), picture, 0, false);
     }
 }
 
@@ -645,6 +652,7 @@ fn paint_shadow(window: &mut Window, layers: &[Layer], rad: f32, scale_factor: f
 }
 
 /// The union of the layers' coverage on the cells (each cell 0 to 1).
+// limit-ok: the grids of this effect are capped by MAX_CELLS in this file (1500 cells a side for the shadow, 2048 for the soft edge), so cols * rows is at most a few million
 fn union_coverage(layers: &[Layer], left: f32, top: f32, pitch: f32, cols: usize, rows: usize) -> Vec<f32> {
     let mut union = vec![0f32; cols * rows];
     for layer in layers {
@@ -660,6 +668,7 @@ fn union_coverage(layers: &[Layer], left: f32, top: f32, pitch: f32, cols: usize
 /// Each layer is rasterized inside its own box of cells (a gradient has up to 256 bands, the whole picture each would be too much) and laid over
 /// the ones before; the union of the layers is the shape whose outline is shrunk (`shape_mask`).
 fn shape_image(layers: &[Layer], left: f32, top: f32, pitch: f32, cols: usize, rows: usize, rad: f32) -> Option<image::RgbaImage> {
+    // limit-ok: `cols` and `rows` are at most `MAX_CELLS` (2048) each: the caller's `pitch` is at least the shape's width and height over `MAX_CELLS` (`shape_mask`'s and `soft_edge_picture`'s pitch).
     // The union of the layers' coverage: the shape whose outline is shrunk.
     let mut union = vec![0f32; cols * rows];
     // Premultiplied colour and alpha, laid over one layer after the other.

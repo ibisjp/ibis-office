@@ -12,7 +12,7 @@ use ibis_doc_model::{Command, EmuRect, ShapeId};
 use crate::shell::chrome::{ShownNumber, SidebarPanel, SpinnerSpec, Typed};
 use crate::shell::effect_editor::{self, EffectEditor, EffectHooks, EffectModel, SECTIONS};
 use crate::shell::shape_format_pane::{self as pane, DashUi};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The fields, in the panel's order: height, width (cm), rotation (°),
@@ -102,15 +102,18 @@ fn shape_attrs(shape: &ibis_doc_model::Shape) -> (Vec<String>, bool, bool) {
         let first = b.paragraphs.iter().flat_map(|p| &p.runs).find(|r| !r.text.is_empty());
         format!("{:06X}", first.and_then(|r| r.style.color).unwrap_or(b.style.color).0 & 0xffffff)
     });
-    (vec![fill, line, width, size, color], has_fill, shape.text_body().is_some())
+    // The transparency (percent) of the fill, the outline and the picture, empty where the shape has none (GitHub issue #365; `ibis_doc_model::transparency`).
+    let transparent = |target| ibis_doc_model::transparency::shape_percent(&shape.kind, target).map(|p| p.to_string()).unwrap_or_default();
+    use ibis_doc_model::transparency::Target;
+    (vec![fill, line, width, size, color, transparent(Target::Fill), transparent(Target::Line), transparent(Target::Picture)], has_fill, shape.text_body().is_some())
 }
 
 /// The largest size and place Excel takes, in EMU.
 const LIMIT: f64 = 570_240_000.;
 
 /// The digits a length (cm) and an angle (degrees) are shown with.
-fn cm_spec() -> SpinnerSpec { SpinnerSpec::new(0.1).decimals(2) }
-fn degrees_spec() -> SpinnerSpec { SpinnerSpec::new(1.0).decimals(1) }
+fn cm_spec() -> SpinnerSpec { SpinnerSpec::new(0.1, 6).decimals(2) }
+fn degrees_spec() -> SpinnerSpec { SpinnerSpec::new(1.0, 5).decimals(1) }
 
 /// The fields of the panel as the shape has them now: height, width, rotation, horizontal and vertical place.
 fn frame_numbers(shape: &ibis_doc_model::Shape) -> [ShownNumber; 5] {
@@ -138,7 +141,7 @@ fn angle(number: &ShownNumber, value: &str) -> Option<i32> {
 }
 
 #[ibis_office_macros::editor_ext(FramePanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// 選択中の図形のサイズと位置パネルを開く.
     pub fn open_sheet_frame_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(shape_id) = self.editing.as_ref().map(|e| e.shape).or_else(|| self.selected_sheet_shape()) else { return };
@@ -343,18 +346,25 @@ impl SlideEditor {
         {
             return;
         }
-        let colour = |t: &str| (t.len() == 6).then(|| u32::from_str_radix(t, 16).ok()).flatten().map(|v| ibis_doc_model::Color::opaque(ibis_doc_model::Rgb(v)));
+        // The colour is chosen, the transparency the shape has is not: it is kept (GitHub issue #365).
+        use ibis_doc_model::transparency::{self, Target};
+        let (fill_alpha, line_alpha) = self.selected_shapes().first().map_or((255, 255), |shape| match &shape.kind {
+            ibis_doc_model::ShapeKind::Auto(a) => (match &a.fill { ibis_doc_model::Fill::Solid(c) => c.alpha, _ => 255 }, a.stroke.as_ref().map_or(255, |s| s.color.alpha)),
+            ibis_doc_model::ShapeKind::Line(s) => (255, s.color.alpha),
+            _ => (255, 255),
+        });
+        let colour_with = |t: &str, alpha: u8| (t.len() == 6).then(|| u32::from_str_radix(t, 16).ok()).flatten().map(|v| ibis_doc_model::Color::opaque(ibis_doc_model::Rgb(v)).with_alpha(alpha));
         if values[0] != before[0] {
             if values[0].is_empty() {
                 self.fill_sheet_shape(ibis_doc_model::Fill::None, cx);
-            } else if let Some(c) = colour(&values[0]) {
+            } else if let Some(c) = colour_with(&values[0], fill_alpha) {
                 self.fill_sheet_shape(ibis_doc_model::Fill::Solid(c), cx);
             }
         }
         if values[1] != before[1] {
             if values[1].is_empty() {
                 self.stroke_sheet_shape_color(None, cx);
-            } else if let Some(c) = colour(&values[1]) {
+            } else if let Some(c) = colour_with(&values[1], line_alpha) {
                 self.stroke_sheet_shape_color(Some(c), cx);
             }
         }
@@ -377,6 +387,18 @@ impl SlideEditor {
             && let Ok(v) = u32::from_str_radix(&values[4], 16)
         {
             self.format_sheet_shape_text(&ibis_doc_model::StyleChange::Color(ibis_doc_model::Rgb(v)), cx);
+        }
+        // The transparency of the fill, the outline, the picture: the shared commands (`shape_editing::transparency_commands`).
+        for (i, target) in [Target::Fill, Target::Line, Target::Picture].into_iter().enumerate() {
+            if let (Some(now), Some(was)) = (values.get(5 + i), before.get(5 + i))
+                && now != was
+                && let Some(percent) = transparency::percent_of_text(now)
+            {
+                let commands = self.selected_transparency_commands(target, percent);
+                if !commands.is_empty() {
+                    self.run_sheet(commands, cx);
+                }
+            }
         }
     }
 
@@ -410,7 +432,7 @@ impl SlideEditor {
     pub(crate) fn apply_sheet_effects(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(panel) = self.wb().panels.frame.as_ref() else { return };
         let Some(st) = panel.effects.as_ref() else { return };
-        let Some(model) = effect_editor::model(&st.editor, &st.initial, &st.enabled, false, "", cx) else { return };
+        let Some(model) = effect_editor::model(&st.editor, &st.initial, &st.enabled, matches!(st.initial.fill, ibis_doc_model::Fill::Linear { .. }), "", cx) else { return };
         let initial = st.initial.clone();
         if model == initial {
             return;
@@ -450,25 +472,27 @@ impl SlideEditor {
         let panel = self.sheet_state()?.panels.frame.as_ref()?;
         let (fields, error, locked, placement, print) = (panel.fields.clone(), panel.error.clone(), panel.locked, panel.placement, panel.print);
         let (attrs, has_fill, has_text, tab, dash) = (panel.attrs.clone(), panel.has_fill, panel.has_text, panel.tab, panel.dash);
+        let attrs_initial = panel.attrs_initial.clone();
 
         let mut tail: Vec<AnyElement> = Vec::new();
         tail.push(
-            crate::shell::chrome::checkbox_button("xlsx-frame-lock", crate::shell::i18n::text("pptx.frame-panel.lock-aspect-ratio"), locked, false, cx.listener(|this, _, window, cx| {
+            crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("xlsx-frame-lock", crate::shell::i18n::text("pptx.frame-panel.lock-aspect-ratio"), locked, false, cx.listener(|this, _, window, cx| {
                     if let Some(p) = this.wb_mut().panels.frame.as_mut() {
                         p.locked = !p.locked;
                     }
                     this.apply_sheet_frame_panel(window, cx);
-                })).into_any_element(),
+                }))]).into_any_element(),
         );
         tail.push(div().pt(px(8.)).text_sm().font_weight(gpui::FontWeight::SEMIBOLD).child(crate::shell::i18n::text("_xlsx.properties")).into_any_element());
         tail.push(div().text_sm().text_color(rgb(0x666666)).child(crate::shell::i18n::text("_xlsx.object-positioning")).into_any_element());
+        let mut placements = Vec::new();
         for (p, label, btn_id) in [
             (ibis_doc_model::ObjectPlacement::MoveAndSize, "xlsx.placement.move-and-size", "xlsx-placement-move-and-size"),
             (ibis_doc_model::ObjectPlacement::MoveOnly, "xlsx.placement.move-only", "xlsx-placement-move-only"),
             (ibis_doc_model::ObjectPlacement::Free, "xlsx.placement.free", "xlsx-placement-free"),
         ] {
             let is_selected = placement == p;
-            tail.push(
+            placements.push(
                 crate::shell::chrome::radio_button(btn_id, is_selected, false, crate::shell::i18n::text(label), cx.listener(move |this, _, window, cx| {
                         if let Some(panel) = this.wb_mut().panels.frame.as_mut() {
                             panel.placement = p;
@@ -477,13 +501,14 @@ impl SlideEditor {
                     })).into_any_element(),
             );
         }
+        tail.push(crate::shell::chrome::radio_group_row("", placements).into_any_element());
         tail.push(
-            crate::shell::chrome::checkbox_button("xlsx-frame-print", crate::shell::i18n::text("_xlsx.print-object"), print, false, cx.listener(|this, _, window, cx| {
+            crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("xlsx-frame-print", crate::shell::i18n::text("_xlsx.print-object"), print, false, cx.listener(|this, _, window, cx| {
                     if let Some(panel) = this.wb_mut().panels.frame.as_mut() {
                         panel.print = !panel.print;
                     }
                     this.apply_sheet_frame_panel(window, cx);
-                })).into_any_element(),
+                }))]).into_any_element(),
         );
         if let Some(error) = error {
             tail.push(div().text_sm().text_color(rgb(0xb3261e)).child(error).into_any_element());
@@ -501,6 +526,9 @@ impl SlideEditor {
             line_width: (attrs.len() > 4).then(|| attrs[2].clone()),
             font_size: (has_text && attrs.len() > 4).then(|| attrs[3].clone()),
             text_color: (has_text && attrs.len() > 4).then(|| attrs[4].clone()),
+            fill_transparency: attrs_initial.get(5).is_some_and(|t| !t.is_empty()).then(|| attrs[5].clone()),
+            line_transparency: attrs_initial.get(6).is_some_and(|t| !t.is_empty()).then(|| attrs[6].clone()),
+            picture_transparency: attrs_initial.get(7).is_some_and(|t| !t.is_empty()).then(|| attrs[7].clone()),
         };
         let hooks = pane::ShapeFormatHooks {
             set_tab: |e, index| {

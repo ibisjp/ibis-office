@@ -58,6 +58,7 @@ fn pack(runtime: &Path, appdir: &Path, output: &Path) -> Result<(), String> {
 }
 
 /// Add what is in `dir` (at `rel` in the image), in name order, owned by root.
+// limit-ok: a build tool that walks a directory of ours
 fn add_dir(fs: &mut FilesystemWriter, dir: &Path, rel: &Path) -> Result<(), String> {
     let err = |path: &Path, e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
     let mut entries: Vec<_> = std::fs::read_dir(dir).map_err(|e| err(dir, &e))?.collect::<Result<_, _>>().map_err(|e| err(dir, &e))?;

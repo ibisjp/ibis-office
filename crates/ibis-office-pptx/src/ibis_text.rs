@@ -5,19 +5,19 @@
 //! videos (GitHub issue #132) and linked text boxes (#131).
 //!
 //! A file uses them only once the user said yes to the question "この機能は Microsoft Office にない機能です。有効にしますか？"
-//! (`SlideEditor::require_ibis_extensions`); the answer is kept in the file.
+//! (`BaseEditor::require_ibis_extensions`); the answer is kept in the file.
 
 use ibis_doc_model::{Command, Emu, ObjectWrap, ObjectWrapKind, ShapeId, ShapeKind};
 
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// Space kept round an object, millimetres (the choices of 余白).
 const MARGINS_MM: [(&str, Emu); 4] = [("pptx.wrap.margin-0", 0), ("pptx.wrap.margin-2", 2 * 36_000), ("pptx.wrap.margin-5", 5 * 36_000), ("pptx.wrap.margin-10", 10 * 36_000)];
 
 #[ibis_office_macros::editor_ext(IbisText)]
-impl SlideEditor {
+impl BaseEditor {
     /// The pictures and videos selected.
     fn wrap_targets(&self) -> Vec<ShapeId> {
         self.selected_shapes().iter().filter(|s| matches!(s.kind, ShapeKind::Picture(_))).map(|s| s.id).collect()
@@ -85,7 +85,7 @@ impl SlideEditor {
 
 /// テキストの回り込み ▾ (なし／四角形／上下, 余白) of the figure format menu and the right-click menu; disabled with no picture
 /// or video selected.
-pub(crate) fn wrap_menu(editor: &SlideEditor, enabled: bool) -> MenuEntry {
+pub(crate) fn wrap_menu(editor: &BaseEditor, enabled: bool) -> MenuEntry {
     let now = editor.selected_wrap();
     let mut items: Vec<MenuEntry> = [("pptx.wrap.none", ObjectWrapKind::None), ("pptx.wrap.square", ObjectWrapKind::Square), ("pptx.wrap.top-bottom", ObjectWrapKind::TopBottom)]
         .into_iter()
@@ -99,14 +99,14 @@ pub(crate) fn wrap_menu(editor: &SlideEditor, enabled: bool) -> MenuEntry {
 }
 
 /// 回り込みを無視する: the text box's own switch, checked when its text goes under the pictures.
-pub(crate) fn wrap_ignore_item(editor: &SlideEditor) -> MenuEntry {
+pub(crate) fn wrap_ignore_item(editor: &BaseEditor) -> MenuEntry {
     MenuItem::tr("pptx.wrap.ignore").disabled(editor.text_box_targets().is_empty()).checked(editor.selected_ignore_wrap()).on(|e, _, cx| e.toggle_selected_ignore_wrap(cx)).into()
 }
 
 // ----- Linked text boxes (#131) -------------------------------------------------------------------------------------
 
 #[ibis_office_macros::editor_ext(IbisText2)]
-impl SlideEditor {
+impl BaseEditor {
     /// 連結を作成: the text of `from` (and its chain) goes on in `to` (a text box not in a chain; what it holds is added at the end
     /// of the text). Asks first in a file that has not turned the features on.
     pub(crate) fn link_text_boxes(&mut self, from: ShapeId, to: ShapeId, cx: &mut gpui_kit::Context<Self>) {
@@ -304,7 +304,7 @@ pub(crate) fn paint_dashed_line(window: &mut gpui_kit::Window, origin: gpui_kit:
 }
 
 #[ibis_office_macros::editor_ext(ChainFrames)]
-impl SlideEditor {
+impl BaseEditor {
     /// The frames of a chain while the caret is in one of its boxes: each box of the chain with whether its frame is solid (the box
     /// holding the caret) or dashed (the others), blue both. Empty when no box of a chain is being edited.
     pub(crate) fn chain_frame_styles(&self) -> Vec<(ShapeId, bool)> {
@@ -315,7 +315,7 @@ impl SlideEditor {
 }
 
 /// 連結 submenu of the format and right-click menus: 連結を作成 / 連結を解除 / 次のボックスへ / 前のボックスへ.
-pub(crate) fn chain_menu(editor: &SlideEditor) -> MenuEntry {
+pub(crate) fn chain_menu(editor: &BaseEditor) -> MenuEntry {
     let one = match editor.selected_shapes().as_slice() {
         [s] if s.text_body().is_some() => Some(s.id),
         _ => None,

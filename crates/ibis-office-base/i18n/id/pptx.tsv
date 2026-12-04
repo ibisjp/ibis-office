@@ -1,0 +1,2716 @@
+# ibisOffice UI text (Indonesian): pptx. Kunci	teks (shell/i18n.rs).
+pptx.text.wrap	Bungkus Teks dalam Bentuk
+pptx.text.autofit-none	Jangan Sesuaikan Otomatis
+pptx.text.autofit-shrink	Perkecil Teks Saat Meluap
+pptx.text.autofit-resize-shape	Ubah Ukuran Bentuk agar Sesuai Teks
+pptx.text.columns	Kolom
+pptx.text.columns.1	1 Kolom
+pptx.text.columns.2	2 Kolom
+pptx.text.columns.3	3 Kolom
+pptx.text.columns.4	4 Kolom
+pptx.text.columns.spacing	Spasi
+pptx.text.columns.spacing.0	0 cm
+pptx.text.columns.spacing.0-5cm	0,5 cm
+pptx.text.columns.spacing.1cm	1 cm
+pptx.text.columns.spacing.2cm	2 cm
+pptx.text.indent	Indentasi
+pptx.text.indent.first-line	Indentasi Baris Pertama
+pptx.text.indent.hanging	Indentasi Gantung
+pptx.text.indent.none	Tanpa Indentasi
+pptx.text.tabs	Tab Stop
+pptx.text.tabs.default	Tab Default (2cm)
+pptx.text.tabs.clear	Hapus Semua Tab
+pptx.text.insets-none	Tanpa Margin Internal
+pptx.text.insets-default	Margin Internal Default
+pptx.text.insets-custom	Margin Internal dan Skala Teks…
+pptx.paragraph-copy	Salin Format Paragraf
+pptx.paragraph-paste	Tempel Format Paragraf
+pptx.format-copy	Salin Format Teks
+pptx.format-paste	Tempel Format Teks
+pptx.crop.custom	Pengaturan Pangkas…
+image.file	Unggah dari Komputer
+pptx.line	Garis
+pptx.arrow	Panah
+pptx.double-arrow	Panah Ganda
+pptx.connector.bent	Konektor Siku
+pptx.connector.bent-arrow	Konektor Panah Siku
+pptx.connector.bent-double-arrow	Konektor Panah Ganda Siku
+pptx.connector.curved	Konektor Melengkung
+pptx.connector.curved-arrow	Konektor Panah Melengkung
+pptx.connector.curved-double-arrow	Konektor Panah Ganda Melengkung
+pptx.line.freehand	Bebas: Coretan
+pptx.lines-and-connectors	Garis dan Konektor
+pptx.section.apply	Terapkan
+pptx.section.cancel	Batal
+pptx.slide-size.apply	Terapkan
+pptx.slide-size.cancel	Batal
+pptx.insets.apply	Terapkan
+pptx.insets.cancel	Batal
+pptx.frame.apply	Terapkan
+pptx.frame.cancel	Batal
+pptx.crop.apply	Terapkan
+pptx.crop.cancel	Batal
+pptx.gradient.apply	Terapkan
+pptx.gradient.cancel	Batal
+pptx.gradient.add	Tambah Titik Henti
+pptx.gradient.remove-first	Hapus Titik Henti Pertama
+pptx.gradient.remove-last	Hapus Titik Henti Terakhir
+pptx.glow.apply	Terapkan
+pptx.glow.cancel	Batal
+pptx.shadow.apply	Terapkan
+pptx.shadow.cancel	Batal
+pptx.timing.auto	Otomatis
+pptx.timing.click	Saat Diklik
+pptx.timing.apply	Terapkan
+pptx.timing.cancel	Batal
+pptx.text-outline.none	Tanpa Garis Tepi
+pptx.text-outline.black	Hitam
+pptx.text-outline.white	Putih
+pptx.text-outline.red	Merah
+pptx.text-outline.blue	Biru
+pptx.text-outline.yellow	Kuning
+pptx.text-outline.green	Hijau
+pptx.text-outline.weight	Ketebalan
+pptx.text-outline.0-5pt	0,5 pt
+pptx.text-outline.1pt	1 pt
+pptx.text-outline.1-5pt	1,5 pt
+pptx.text-outline.2-25pt	2,25 pt
+pptx.text-outline.3pt	3 pt
+pptx.text-outline.4-5pt	4,5 pt
+pptx.text-outline.6pt	6 pt
+pptx.frame.settings	Ukuran & Posisi…
+pptx.paragraph.settings	Opsi Spasi Baris dan Paragraf…
+pptx.paragraph.default	Default
+pptx.paragraph.multiple	Berganda
+pptx.paragraph.points	Tepat
+pptx.paragraph.apply	Terapkan
+pptx.paragraph.cancel	Batal
+pptx.find-case	Cocokkan Huruf Besar/Kecil
+pptx.find-word	Temukan Seluruh Kata Saja
+pptx.find-next	Temukan Berikutnya
+pptx.find-previous	Temukan Sebelumnya
+pptx.replace-one	Ganti
+pptx.replace-all	Ganti Semua
+pptx.center.h	Rata Tengah
+pptx.center.v	Rata Tengah Vertikal
+pptx.distribute.h	Distribusikan Secara Horizontal
+pptx.distribute.v	Distribusikan Secara Vertikal
+text.superscript	Superskrip
+text.subscript	Subskrip
+text.spacing-very-tight	Jarak Karakter: Sangat Rapat
+text.spacing-tight	Jarak Karakter: Rapat
+text.spacing-normal	Jarak Karakter: Normal
+text.spacing-loose	Jarak Karakter: Renggang
+text.spacing-very-loose	Jarak Karakter: Sangat Renggang
+pptx.text.character-spacing	Jarak Karakter
+pptx.spacing.very-tight	Sangat Rapat (-3pt)
+pptx.spacing.tight	Rapat (-1,5pt)
+pptx.spacing.normal	Normal (0pt)
+pptx.spacing.loose	Renggang (+3pt)
+pptx.spacing.very-loose	Sangat Renggang (+6pt)
+text.caps	Semua Huruf Kapital
+text.small-caps	Huruf Kapital Kecil
+pptx.text.case	Ubah Huruf Besar/Kecil
+pptx.case.sentence	Huruf kapital di awal kalimat
+pptx.case.lower	huruf kecil
+pptx.case.upper	HURUF KAPITAL
+pptx.case.title	Huruf Awal Kapital Tiap Kata
+pptx.case.toggle	bALIK hURUF
+pptx.fill.custom	Opsi Gradien Linear…
+pptx.background.custom	Opsi Gradien Linear Latar Belakang…
+pptx.fill.custom-path	Opsi Gradien Jalur…
+pptx.background.custom-path	Opsi Gradien Jalur Latar Belakang…
+pptx.fill.custom-pattern	Opsi Pola…
+pptx.background.custom-pattern	Opsi Pola Latar Belakang…
+pptx.fill.picture	Gambar…
+pptx.background.picture	Gambar Latar Belakang…
+pptx.glow.custom	Opsi Pendar…
+pptx.shadow.custom	Opsi Bayangan…
+pptx.picture.convert-to-shape	Ubah menjadi Bentuk
+pptx.picture.color	Warna Gambar
+pptx.picture.color.none	Tanpa Efek Warna
+pptx.picture.color.grayscale	Skala Abu-abu
+pptx.picture.color.sepia	Sepia
+pptx.picture.color.blue	Biru (Monoton)
+pptx.picture.color.green	Hijau (Monoton)
+pptx.picture.color.red	Merah (Monoton)
+pptx.picture.color.transparent-white	Atur Warna Transparan (Putih)
+pptx.picture.color.transparent-black	Atur Warna Transparan (Hitam)
+pptx.picture.color.transparent-clear	Setel Ulang Warna Transparan
+pptx.picture.remove-background	Hapus Latar Belakang (Warna Transparan)
+pptx.picture.reset-colors	Setel Ulang Efek Warna Gambar
+pptx.picture.correction	Koreksi Gambar (Kecerahan & Kontras)
+pptx.picture.lum.normal	Normal (Kecerahan 0%, Kontras 0%)
+pptx.picture.lum.bright-p40	Kecerahan: +40%
+pptx.picture.lum.bright-p20	Kecerahan: +20%
+pptx.picture.lum.bright-m20	Kecerahan: -20%
+pptx.picture.lum.bright-m40	Kecerahan: -40%
+pptx.picture.lum.contrast-p40	Kontras: +40%
+pptx.picture.lum.contrast-p20	Kontras: +20%
+pptx.picture.lum.contrast-m20	Kontras: -20%
+pptx.picture.lum.contrast-m40	Kontras: -40%
+pptx.picture.lum.bright-contrast-high	Kecerahan: +20%, Kontras: +20%
+pptx.picture.lum.bright-contrast-low	Kecerahan: -20%, Kontras: -20%
+pptx.picture.artistic-effect	Efek Artistik
+pptx.picture.artistic.none	Tidak Ada
+pptx.picture.artistic.marker	Penanda
+pptx.picture.artistic.chalk-sketch	Sketsa Kapur
+pptx.picture.artistic.crisscross-etching	Ukiran Silang
+pptx.picture.artistic.pencil-grayscale	Pensil Skala Abu-abu
+pptx.picture.artistic.pencil-sketch	Sketsa Pensil
+pptx.picture.artistic.line-drawing	Gambar Garis
+pptx.picture.artistic.watercolor-sponge	Cat Air Spons
+pptx.picture.artistic.paint-brush	Kuas Cat
+pptx.picture.artistic.paint-strokes	Goresan Cat
+pptx.picture.artistic.blur	Kabur
+pptx.picture.artistic.glow-diffused	Pendar Menyebar
+pptx.picture.artistic.glow-edges	Pendar Tepi
+pptx.picture.artistic.glass	Kaca
+pptx.picture.artistic.pastels-smooth	Pastel Halus
+pptx.picture.artistic.plastic-wrap	Bungkus Plastik
+pptx.picture.artistic.mosaic-bubbles	Mozaik Gelembung
+pptx.picture.artistic.texturizer	Tekstur
+pptx.picture.artistic.film-grain	Butir Film
+pptx.picture.artistic.cutout	Gunting
+pptx.picture.artistic.photocopy	Fotokopi
+pptx.picture.artistic.cement	Semen
+pptx.picture.artistic.light-screen	Layar Cahaya
+pptx.reset-slide	Setel Ulang Slide
+pptx.reset-placement	Setel Ulang Posisi Placeholder
+pptx.section.add	Tambah Bagian…
+pptx.section.rename	Ganti Nama…
+pptx.section.fold	Ciutkan/Perluas
+pptx.section.move-up	Pindahkan Bagian ke Atas
+pptx.section.move-down	Pindahkan Bagian ke Bawah
+pptx.section.remove	Hapus Bagian
+pptx.slide-size.standard	Standar (4:3)
+pptx.slide-size.wide	Layar Lebar (16:9)
+pptx.slide-size.custom	Ukuran Slide Kustom…
+background.reset	Setel Ulang ke Tema
+table.merge	Gabungkan Sel (Sel Dipilih dengan Shift+Klik)
+table.split	Pisahkan Sel
+transition.none	Tidak Ada
+transition.on-click	Saat Klik Mouse
+transition.timing	Opsi Waktu…
+transition.all	Terapkan ke Semua Slide
+pptx.section-actions	Input Bagian
+pptx.slide-size-actions	Input Ukuran Slide
+pptx.insets-actions	Input Margin Internal
+pptx.frame-actions	Input Ukuran & Posisi
+pptx.crop-actions	Input Pangkas
+pptx.glow-actions	Input Pendar
+pptx.shadow-actions	Input Bayangan
+pptx.timing-actions	Input Waktu
+pptx.text-outline	Garis Tepi Teks
+pptx.paragraph-actions	Input Spasi Paragraf
+pptx.paragraph.font-align	Perataan Ukuran Font
+pptx.find-menu	Tindakan Temukan dan Ganti
+pptx.format-copy-menu	Salin/Tempel Format
+pptx.text-body	Kotak Teks
+pptx.text.shadow	Bayangan Teks
+pptx.shadow	Bayangan Luar
+pptx.glow	Pendar
+pptx.reflection	Pantulan
+pptx.soft-edge	Tepi Lembut
+pptx.bevel	Bevel
+pptx.3d-rotation	Rotasi 3-D
+pptx.3d-depth	Kedalaman 3-D
+pptx.sections	Bagian
+pptx.slide-size	Ukuran Slide (Pertahankan Ukuran Bentuk)
+pptx.new-slide-layout	Slide Baru dengan Tata Letak
+pptx.fill-gradients	Gradien
+pptx.fill-patterns	Pola
+pptx.stroke-caps	Jenis Ujung
+pptx.stroke-compound	Jenis Majemuk
+pptx.new-slide.blank	Slide Baru
+pptx.motion	Gerakan
+pptx.normal-view	Tampilan Normal
+pptx.grid-view	Tampilan Kisi
+pptx.reading-view	Tampilan Baca
+pptx.reading.slide-count	Slide {current} dari {total}
+pptx.notes	Tampilkan Catatan Pembicara
+pptx.new-slide	Slide Baru
+pptx.duplicate-slide	Duplikat Slide
+pptx.delete-slide	Hapus Slide
+pptx.skip-slide	Sembunyikan Slide
+pptx.transition	Ubah Transisi
+pptx.background	Ubah Latar Belakang
+pptx.theme	Ubah Tema
+pptx.edit-theme	Edit Tema
+pptx.rotate.right	Putar ke Kanan 90°
+pptx.rotate.left	Putar ke Kiri 90°
+pptx.rotate.flip-h	Balik Horizontal
+pptx.rotate.flip-v	Balik Vertikal
+pptx.group	Kelompokkan
+pptx.ungroup	Batalkan Pengelompokan
+pptx.layout	Terapkan Tata Letak
+pptx.order	Urutan
+pptx.align	Rata
+pptx.distribute	Distribusikan
+pptx.center	Pusatkan di Halaman
+pptx.rotate	Putar
+pptx.chrome.no-name	(Tanpa nama)
+pptx.common.circle	Lingkaran
+pptx.chrome.square	Persegi
+pptx.chrome.pattern-fill	Isian Pola
+pptx.chrome.gradient-fill	Isian Gradien
+pptx.chrome.baseline	Garis Dasar
+pptx.chrome.black-white-25-percent	Hitam Putih · 25%
+pptx.chrome.black-white-50-percent	Hitam Putih · 50%
+pptx.chrome.black-white-75-percent	Hitam Putih · 75%
+pptx.chrome.black-white-horizontal-lines	Hitam Putih · Garis Horizontal
+pptx.chrome.black-white-vertical-lines	Hitam Putih · Garis Vertikal
+pptx.chrome.black-white-diagonal-grid	Hitam Putih · Kisi Diagonal
+pptx.chrome.rows-columns	Baris dan Kolom
+pptx.chrome.none-timing-only	Tidak Ada (hanya waktu)
+pptx.chrome.line-weight	Ketebalan Garis
+pptx.chrome.border-weight	Ketebalan Garis Tepi
+pptx.chrome.border-style	Gaya Garis Tepi
+pptx.chrome.solid	Padat
+pptx.chrome.dotted-round	Titik-titik (Bulat)
+pptx.chrome.long-dash	Strip Panjang
+pptx.chrome.long-dash-dot	Strip Panjang-Titik
+pptx.chrome.dashed-fine	Putus-putus (Halus)
+pptx.chrome.dotted-square	Titik-titik (Persegi)
+pptx.chrome.dash-dot-fine	Strip-Titik (Halus)
+pptx.chrome.dash-dot-dot-fine	Strip-Titik-Titik (Halus)
+pptx.chrome.no-border	Tanpa Garis Tepi
+pptx.chrome.theme-fonts	Font Tema
+pptx.chrome.highlight-color	Warna Sorot
+pptx.common.fill	Isian
+pptx.chrome.format-options-sidebar	Opsi Format (Bilah Samping)
+pptx.chrome.animations	Animasi
+pptx.chrome.animations-motion	Animasi (Gerakan)
+pptx.chrome.crop-picture	Pangkas Gambar
+pptx.chrome.reset-crop	Setel Ulang Pangkas
+pptx.chrome.replace-picture	Ganti Gambar
+pptx.chrome.begin-arrow	Panah Awal
+pptx.chrome.end-arrow	Panah Akhir
+pptx.chrome.dashed	· Putus-putus
+pptx.chrome.fill-line	Isian & Garis
+pptx.chrome.slide-size	Ukuran Slide
+pptx.crop-panel.enter-finite-numbers-left-right	Masukkan angka yang valid; total kiri dan kanan, serta total atas dan bawah, masing-masing harus di bawah 100%.
+pptx.crop-panel.keeps-picture-frame-negative	Mempertahankan bingkai gambar. Nilai negatif menambah margin.
+pptx.crop-panel.left-percent	Kiri
+pptx.crop-panel.top-percent	Atas
+pptx.crop-panel.right-percent	Kanan
+pptx.crop-panel.bottom-percent	Bawah
+pptx.crop-panel.crop-picture	Pangkas Gambar
+pptx.crop-panel.unit	Satuan
+pptx.crop-panel.size	Ukuran: {width} x {height}
+pptx.editing.click-drag-place-text-box	Klik atau seret untuk menempatkan kotak teks (Esc untuk membatalkan)
+pptx.editing.drag-place-shape-shift-square	Seret untuk menempatkan bentuk (Shift untuk persegi/lingkaran, Esc untuk membatalkan)
+pptx.misc.drag-draw-line-shift-45	Seret untuk menggambar garis (Shift untuk kelipatan 45°, Esc untuk membatalkan)
+pptx.editing.group	Kelompok
+pptx.find.match-case	✓ Cocokkan huruf besar/kecil
+pptx.find.whole-words	✓ Kata utuh
+pptx.frame-panel.height-width-must-0-1584	Tinggi dan lebar harus 0-1584 cm, posisi -1584 sampai 1584 cm, dan rotasi berupa sudut dalam derajat.
+pptx.frame-panel.height-cm	Tinggi
+pptx.frame-panel.width-cm	Lebar
+pptx.frame-panel.scale-height-percent	Skala tinggi
+pptx.frame-panel.scale-width-percent	Skala lebar
+pptx.frame-panel.rotation-degrees	Rotasi
+pptx.frame-panel.horizontal-position-cm-top-left	Posisi horizontal
+pptx.frame-panel.vertical-position-cm-top-left	Posisi vertikal
+pptx.frame-panel.size-position	Ukuran & Posisi
+pptx.glow-panel.target-shape-has-changed-reopen	Bentuk sasaran telah berubah. Buka kembali pengaturan.
+pptx.glow-panel.enter-radius-0-169093-20055118	Masukkan radius 0-169093,20055118 pt, warna RGB 6 digit, dan intensitas 0-100%.
+pptx.glow-panel.glow-cannot-saved-selected-shape	Pendar ini tidak dapat disimpan untuk bentuk yang dipilih.
+pptx.glow-panel.radius-pt	Radius
+pptx.gradient-panel.color-rgb-rrggbb	Warna
+pptx.gradient-panel.intensity-percent	Opasitas
+pptx.gradient-panel.horizontal-lines	Garis Horizontal
+pptx.gradient-panel.vertical-lines	Garis Vertikal
+pptx.gradient-panel.light-horizontal-lines	Garis Horizontal Tipis
+pptx.gradient-panel.light-vertical-lines	Garis Vertikal Tipis
+pptx.gradient-panel.dark-horizontal-lines	Garis Horizontal Tebal
+pptx.gradient-panel.dark-vertical-lines	Garis Vertikal Tebal
+pptx.gradient-panel.narrow-horizontal-lines	Garis Horizontal Rapat
+pptx.gradient-panel.narrow-vertical-lines	Garis Vertikal Rapat
+pptx.gradient-panel.dashed-horizontal-lines	Garis Horizontal Putus-putus
+pptx.gradient-panel.dashed-vertical-lines	Garis Vertikal Putus-putus
+pptx.gradient-panel.cross	Silang
+pptx.gradient-panel.large-grid	Kisi Besar
+pptx.gradient-panel.small-grid	Kisi Kecil
+pptx.gradient-panel.dotted-grid	Kisi Titik-titik
+pptx.gradient-panel.downward-diagonal	Diagonal Turun
+pptx.gradient-panel.upward-diagonal	Diagonal Naik
+pptx.gradient-panel.light-downward-diagonal	Diagonal Turun Tipis
+pptx.gradient-panel.light-upward-diagonal	Diagonal Naik Tipis
+pptx.gradient-panel.dark-downward-diagonal	Diagonal Turun Tebal
+pptx.gradient-panel.dark-upward-diagonal	Diagonal Naik Tebal
+pptx.gradient-panel.wide-downward-diagonal	Diagonal Turun Lebar
+pptx.gradient-panel.wide-upward-diagonal	Diagonal Naik Lebar
+pptx.gradient-panel.dashed-downward-diagonal	Diagonal Turun Putus-putus
+pptx.gradient-panel.dashed-upward-diagonal	Diagonal Naik Putus-putus
+pptx.gradient-panel.diagonal-cross	Silang Diagonal
+pptx.gradient-panel.small-checker-board	Papan Catur Kecil
+pptx.gradient-panel.large-checker-board	Papan Catur Besar
+pptx.gradient-panel.small-confetti	Konfeti Kecil
+pptx.gradient-panel.large-confetti	Konfeti Besar
+pptx.gradient-panel.horizontal-brick	Bata Horizontal
+pptx.gradient-panel.diagonal-brick	Bata Diagonal
+pptx.gradient-panel.solid-diamond	Berlian Solid
+pptx.gradient-panel.outlined-diamond	Berlian Berbingkai
+pptx.gradient-panel.dotted-diamond	Berlian Titik-titik
+pptx.gradient-panel.plaid	Kotak-kotak
+pptx.gradient-panel.sphere	Bola
+pptx.gradient-panel.weave	Anyaman
+pptx.gradient-panel.divot	Lekukan
+pptx.gradient-panel.shingle	Sirap
+pptx.gradient-panel.trellis	Kisi-kisi
+pptx.gradient-panel.zig-zag	Zig-zag
+pptx.gradient-panel.target-has-changed-reopen-settings	Sasaran telah berubah. Buka kembali pengaturan.
+pptx.gradient-panel.enter-6-digit-rgb-color	Masukkan warna RGB 6 digit dan opasitas 0-100%.
+pptx.gradient-panel.enter-position-intensity-0-100	Masukkan posisi dan intensitas 0-100%, warna RGB 6 digit, dan fokus -2147483.648 sampai 2147483.647%.
+pptx.gradient-panel.enter-angle-0-more-less	Masukkan sudut 0 atau lebih dan kurang dari 360 derajat, posisi dan opasitas 0-100%, serta warna RGB 6 digit.
+pptx.gradient-panel.fill-cannot-saved-selected-target	Isian ini tidak dapat disimpan untuk sasaran yang dipilih.
+pptx.gradient-panel.path-gradient	Gradien Jalur
+pptx.gradient-panel.linear-gradient	Gradien Linear
+pptx.gradient-panel.not-supported	Tidak didukung
+pptx.gradient-panel.focus-left-percent	Fokus Kiri
+pptx.gradient-panel.focus-top-percent	Fokus Atas
+pptx.gradient-panel.focus-right-percent	Fokus Kanan
+pptx.gradient-panel.focus-bottom-percent	Fokus Bawah
+pptx.gradient-panel.angle-degrees	Sudut
+pptx.gradient-panel.foreground	Latar Depan
+pptx.gradient-panel.position-percent	Posisi
+pptx.gradient-panel.select-type	Jenis
+pptx.insets-panel.enter-finite-number-0-more	Masukkan angka yang valid, 0 atau lebih, untuk margin.
+pptx.paragraph-panel.target-text-has-changed-confirm	Teks sasaran telah berubah. Konfirmasi masukan Anda dan buka kembali panel.
+pptx.insets-panel.enter-text-scale-1-100	Masukkan skala teks 1-100%, atau biarkan kosong untuk mempertahankan nilai saat ini.
+pptx.insets-panel.text-scale-cannot-changed-target	Skala teks tidak dapat diubah untuk sasaran ini. Pengaturan tidak diterapkan.
+pptx.insets-panel.left-cm	Kiri
+pptx.insets-panel.top-cm	Atas
+pptx.insets-panel.right-cm	Kanan
+pptx.insets-panel.bottom-cm	Bawah
+pptx.insets-panel.text-zoom-percent-blank-keep	Skala teks
+pptx.insets-panel.internal-margins-text-zoom	Margin Internal dan Perbesaran Teks
+pptx.insets-panel.columns	Kolom
+pptx.insets-panel.column-spacing-cm	Spasi kolom
+pptx.insets-panel.enter-columns-1-16	Masukkan 1 sampai 16 untuk jumlah kolom dan 0 atau lebih untuk spasi.
+pptx.mod.fit-slide-window	Sesuaikan Slide dengan Jendela
+pptx.notes.click-add-notes	Klik untuk menambahkan catatan
+pptx.misc.enter-line-spacing-multiple	Masukkan kelipatan spasi baris lebih dari 0 (hingga 10) atau dalam pt, dan spasi sebelum/sesudah 0-4000 pt.
+pptx.paragraph-panel.default-line-spacing	Spasi Baris Default
+pptx.paragraph-panel.exactly-pt	Tepat
+pptx.paragraph-panel.alignment-mixed-font-sizes-keep	Perataan font campuran
+pptx.paragraph-panel.line-spacing-value	Nilai Spasi Baris
+pptx.paragraph-panel.before-pt	Sebelum
+pptx.paragraph-panel.after-pt	Sesudah
+pptx.paragraph-panel.start-at	Mulai dari Angka
+pptx.paragraph-panel.invalid-start-at	Mulai dari angka harus berupa bilangan bulat antara 1 dan 32767
+pptx.misc.line-paragraph-spacing	Spasi Baris dan Paragraf
+pptx.section-panel.new-section	Bagian Baru
+pptx.section-panel.slide-structure-has-changed	Struktur slide telah berubah. Konfirmasi masukan Anda dan buka kembali panel.
+pptx.section-panel.enter-name	Masukkan nama
+pptx.section-panel.default-section	Bagian Default
+pptx.section-panel.cannot-apply-because-original	Tidak dapat diterapkan karena versi asli tidak dapat dipertahankan saat disimpan
+pptx.shadow-panel.enter-blur-distance-0-169093	Masukkan kabur dan jarak 0-169093,20055118 pt, sudut 0 atau lebih dan kurang dari 360 derajat, warna RGB 6 digit, dan intensitas 0-100%.
+pptx.shadow-panel.outer-shadow-cannot-saved-selected	Bayangan luar ini tidak dapat disimpan untuk bentuk yang dipilih.
+pptx.shadow-panel.blur-pt	Kabur
+pptx.shadow-panel.distance-pt	Jarak
+pptx.size-panel.width-cm	Lebar cm
+pptx.size-panel.height-cm	Tinggi cm
+pptx.size-panel.enter-width-height-between-2	Masukkan lebar dan tinggi antara 2,54 dan 142,24 cm.
+pptx.size-panel.keeps-position-size-shapes	Mempertahankan posisi dan ukuran bentuk
+pptx.size-panel.custom-slide-size	Ukuran Slide Kustom
+pptx.slideshow.end-slide-show-click-exit	Akhir presentasi. Klik untuk keluar.
+pptx.links.next-slide	Slide Berikutnya
+pptx.slideshow.last-slide	(Slide terakhir)
+pptx.slideshow.no-notes	(Tanpa catatan)
+pptx.timing-panel.enter-finite-numbers-duration-0	Masukkan angka yang valid: durasi 0-4294967,295 detik, pindah otomatis 0-2147483,647 detik.
+pptx.timing-panel.target-slide-transition-settings	Slide atau pengaturan transisi sasaran telah berubah. Buka kembali panel.
+pptx.timing-panel.timing-deleted-slide	Waktu dari Slide yang Dihapus
+pptx.timing-panel.transition-duration-s	Durasi transisi
+pptx.timing-panel.mouse-click	✓ Saat Klik Mouse
+pptx.timing-panel.mouse-click-2	Saat Klik Mouse
+pptx.timing-panel.after	✓ Setelah
+pptx.timing-panel.after-2	Setelah
+pptx.timing-panel.advance-after-s	Pindah setelah
+pptx.chrome.strikethrough	Coret
+pptx.goto.section	Bagian
+pptx.chrome.add-stop	Tambah Titik Henti
+pptx.chrome.find-whole-words-only	Temukan Seluruh Kata Saja
+pptx.chrome.standard-4-3	Standar (4:3)
+pptx.chrome.widescreen-16-9	Layar Lebar (16:9)
+pptx.chrome.gradient	Gradien
+pptx.chrome.pattern	Pola
+pptx.chrome.picture	Gambar
+pptx.chrome.order	Urutan
+pptx.chrome.no-color	Tanpa Warna
+pptx.chrome.border-style-2	Gaya Garis Tepi
+pptx.chrome.border-color	Warna Garis Tepi
+pptx.chart-actions	Input Data Bagan
+pptx.chart.apply	Terapkan
+pptx.chart.cancel	Batal
+pptx.chart.data	Edit Data…
+pptx.chart.data-quick	Edit Data (Cepat)…
+pptx.insert-chart.column	Kolom Berkelompok
+pptx.insert-chart.stacked-column	Kolom Bertumpuk
+pptx.insert-chart.percent-stacked-column	Kolom Bertumpuk 100%
+pptx.insert-chart.3d-clustered-column	Kolom Berkelompok 3-D
+pptx.insert-chart.3d-stacked-column	Kolom Bertumpuk 3-D
+pptx.insert-chart.3d-percent-stacked-column	Kolom Bertumpuk 100% 3-D
+pptx.insert-chart.3d-column	Kolom 3-D
+pptx.insert-chart.bar	Batang Berkelompok
+pptx.insert-chart.stacked-bar	Batang Bertumpuk
+pptx.insert-chart.percent-stacked-bar	Batang Bertumpuk 100%
+pptx.insert-chart.3d-clustered-bar	Batang Berkelompok 3-D
+pptx.insert-chart.3d-stacked-bar	Batang Bertumpuk 3-D
+pptx.insert-chart.3d-percent-stacked-bar	Batang Bertumpuk 100% 3-D
+pptx.insert-chart.line	Garis
+pptx.insert-chart.stacked-line	Garis Bertumpuk
+pptx.insert-chart.percent-stacked-line	Garis Bertumpuk 100%
+pptx.insert-chart.3d-line	Garis 3-D
+pptx.insert-chart.area	Area
+pptx.insert-chart.stacked-area	Area Bertumpuk
+pptx.insert-chart.percent-stacked-area	Area Bertumpuk 100%
+pptx.insert-chart.3d-area	Area 3-D
+pptx.insert-chart.3d-stacked-area	Area Bertumpuk 3-D
+pptx.insert-chart.3d-percent-stacked-area	Area Bertumpuk 100% 3-D
+pptx.insert-chart.pie	Lingkaran
+pptx.insert-chart.3d-pie	Lingkaran 3-D
+pptx.insert-chart.doughnut	Donat
+pptx.insert-chart.scatter	Sebar
+pptx.insert-chart.scatter-smooth	Sebar dengan Garis Halus
+pptx.insert-chart.scatter-lines	Sebar dengan Garis Lurus
+pptx.insert-chart.bubble	Gelembung
+pptx.insert-chart.combo-column-line	Kolom Berkelompok - Garis
+pptx.insert-chart.combo-column-line-secondary	Kolom Berkelompok - Garis pada Sumbu Sekunder
+pptx.insert-chart.combo-area-column	Area Bertumpuk - Kolom Berkelompok
+chart.labels.value	Tampilkan Nilai
+chart.labels.none	Tidak Ada
+chart.labels.center	Tengah
+chart.labels.inside-end	Dalam Ujung
+chart.labels.inside-base	Dalam Pangkal
+chart.labels.outside-end	Luar Ujung
+chart.labels.above	Di Atas
+chart.labels.below	Di Bawah
+chart.labels.left	Kiri
+chart.labels.right	Kanan
+chart.labels.best-fit	Paling Sesuai
+chart.labels.content-menu	Opsi Label
+chart.labels.show-value	Nilai
+chart.labels.show-category	Nama Kategori
+chart.labels.show-series-name	Nama Seri
+chart.labels.show-percent	Persentase
+chart.title.none	Tidak Ada
+chart.title.above	Di Atas Bagan
+chart.legend.none	Tidak Ada
+chart.legend.right	Kanan
+chart.legend.top	Atas
+chart.legend.left	Kiri
+chart.legend.bottom	Bawah
+pptx.chart.title-menu	Judul Bagan
+pptx.chart.legend-menu	Legenda
+pptx.chart.labels-menu	Label Data
+pptx.chart.axis-settings	Pengaturan Sumbu
+pptx.chart.axis-menu	Sumbu
+pptx.chart.val-axis	Sumbu Vertikal (Nilai)
+pptx.chart.cat-axis	Sumbu Horizontal (Kategori)
+pptx.chart.axis.min	Minimum
+pptx.chart.axis.min-auto	Otomatis
+pptx.chart.axis.min-0	Tetap di 0
+pptx.chart.axis.max	Maksimum
+pptx.chart.axis.max-auto	Otomatis
+pptx.chart.axis.max-100	100
+pptx.chart.axis.max-1000	1.000
+pptx.chart.axis.major	Satuan Utama
+pptx.chart.axis.major-auto	Otomatis
+pptx.chart.axis.major-10	10
+pptx.chart.axis.major-20	20
+pptx.chart.axis.major-50	50
+pptx.chart.axis.major-100	100
+pptx.chart.axis.display-units	Satuan Tampilan
+pptx.chart.axis.disp-none	Tidak Ada
+pptx.chart.axis.disp-hundreds	Ratusan
+pptx.chart.axis.disp-thousands	Ribuan
+pptx.chart.axis.disp-millions	Jutaan
+pptx.chart.axis.disp-billions	Miliaran
+pptx.chart.axis.log-scale	Skala Logaritmik
+pptx.chart.axis.reversed	Nilai dalam Urutan Terbalik
+pptx.chart.trendline-menu	Garis Tren
+pptx.chart.trendline.none	Tidak Ada
+pptx.chart.trendline.linear	Linear
+pptx.chart.trendline.exp	Eksponensial
+pptx.chart.trendline.log	Logaritmik
+pptx.chart.trendline.poly	Polinomial
+pptx.chart.trendline.power	Pangkat
+pptx.chart.trendline.moving-avg	Rata-rata Bergerak
+pptx.chart.trendline.disp-eq	Tampilkan persamaan di bagan
+pptx.chart.trendline.disp-rsqr	Tampilkan nilai R-kuadrat di bagan
+pptx.chart.error-bars-menu	Bilah Galat
+pptx.chart.error-bars.none	Tidak Ada
+pptx.chart.error-bars.std-err	Galat Baku
+pptx.chart.error-bars.fixed	Nilai Tetap
+pptx.chart.error-bars.percent	Persentase
+pptx.chart.error-bars.std-dev	Simpangan Baku
+pptx.chart.error-bars.both	Keduanya
+pptx.chart.error-bars.plus	Plus
+pptx.chart.error-bars.minus	Minus
+pptx.chart.error-bars.end-cap	Tampilkan Ujung Garis
+pptx.chart.series-format-menu	Format Seri
+pptx.chart.plot-area-menu	Format Area Plot
+pptx.chart.series.fill	Isian Seri
+pptx.chart.series.outline	Garis Tepi Seri
+pptx.chart.series.marker	Penanda
+pptx.chart.marker.none	Tidak Ada
+pptx.chart.marker.circle	Lingkaran
+pptx.chart.marker.square	Persegi
+pptx.chart.marker.diamond	Belah Ketupat
+pptx.chart.marker.triangle	Segitiga
+pptx.chart.stroke.0-75	0,75 pt
+pptx.chart.stroke.1-5	1,5 pt
+pptx.chart.stroke.2-25	2,25 pt
+pptx.chart.stroke.3-0	3 pt
+pptx.chart.stroke.4-5	4,5 pt
+pptx.chart.stroke.6-0	6 pt
+pptx.chart.plot-area.fill	Isian Area Plot
+pptx.chart.no-series	Tanpa Seri
+pptx.chart.style-menu	Gaya Bagan
+pptx.chart.style.none	Tanpa Gaya
+pptx.chart.style.1	Gaya 1
+pptx.chart.style.2	Gaya 2
+pptx.chart.style.3	Gaya 3
+pptx.chart.style.4	Gaya 4
+pptx.chart.style.5	Gaya 5
+pptx.chart.style.6	Gaya 6
+pptx.chart.style.7	Gaya 7
+pptx.chart.style.8	Gaya 8
+pptx.chart.palette-menu	Warna Bagan
+pptx.chart.palette.1	Berwarna-warni 1
+pptx.chart.palette.2	Berwarna-warni 2
+pptx.chart.palette.3	Berwarna-warni 3
+pptx.chart.palette.4	Berwarna-warni 4
+pptx.chart.palette.5	Monokromatik 1
+pptx.chart.palette.6	Monokromatik 2
+pptx.chart.palette.7	Monokromatik 3
+pptx.chart.palette.8	Monokromatik 4
+pptx.chart.palette.9	Monokromatik 5
+pptx.chart.palette.10	Monokromatik 6
+pptx.chart.first-angle-menu	Sudut Irisan Pertama
+pptx.chart.first-angle.0	0°
+pptx.chart.first-angle.45	45°
+pptx.chart.first-angle.90	90°
+pptx.chart.first-angle.180	180°
+pptx.chart.first-angle.270	270°
+pptx.chart.hole-size-menu	Ukuran Lubang Donat
+pptx.chart.hole-size.25	25%
+pptx.chart.hole-size.50	50%
+pptx.chart.hole-size.75	75%
+pptx.chart.bubble-scale-menu	Ukuran Gelembung
+pptx.chart.bubble-scale.50	50%
+pptx.chart.bubble-scale.100	100%
+pptx.chart.bubble-scale.150	150%
+pptx.chart.bubble-scale.200	200%
+pptx.chart.bubble-scale.250	250%
+pptx.chart.scatter-smooth-menu	Garis Halus
+pptx.chart.scatter-smooth.straight	Garis Lurus
+pptx.chart.scatter-smooth.smooth	Garis Halus
+pptx.chrome.change-colors	Ubah Warna
+pptx.chrome.change-chart-colors	Ubah Warna Bagan
+pptx.chrome.series-format	Format Seri
+pptx.chrome.format-data-series	Format Seri Data
+pptx.chrome.plot-area	Area Plot
+pptx.chrome.format-plot-area	Format Area Plot
+pptx.chrome.all-series	Semua Seri
+pptx.chrome.trendline	Garis Tren
+pptx.chrome.error-bars	Bilah Galat
+pptx.chrome.axis	Sumbu
+pptx.chrome.format-axis	Format Sumbu
+pptx.chart-panel.values-must-numeric-blank-auto	Nilai harus berupa angka (kosongkan untuk otomatis)
+pptx.misc.enter-number-value-leave-blank	Masukkan angka untuk nilai (kosongkan jika tanpa nilai)
+pptx.pivot.category	Kategori
+pptx.chart-panel.series-names-categories-values	Nama seri, kategori, dan nilai (kosongkan jika tanpa nilai)
+pptx.chart-data.chart-data	Data Bagan
+pptx.chrome.edit-data	Edit Data
+pptx.chrome.edit-chart-data	Edit Data Bagan
+pptx.chrome.data-labels	Label Data
+pptx.misc.click-add-title	Klik untuk menambahkan judul
+pptx.misc.click-add-subtitle	Klik untuk menambahkan subjudul
+pptx.misc.click-add-text	Klik untuk menambahkan teks
+shape.rect	Persegi Panjang
+shape.roundRect	Persegi Panjang Sudut Bulat
+shape.ellipse	Oval
+shape.triangle	Segitiga Sama Kaki
+shape.rtTriangle	Segitiga Siku-siku
+shape.diamond	Belah Ketupat
+shape.pentagon	Segi Lima
+shape.hexagon	Segi Enam
+shape.rightArrow	Panah: Kanan
+shape.leftArrow	Panah: Kiri
+shape.upArrow	Panah: Atas
+shape.downArrow	Panah: Bawah
+shape.star5	Bintang: 5 Sudut
+shape.wedgeRectCallout	Balon Ucapan: Persegi Panjang
+shape.cloud	Awan
+shape.heart	Hati
+color.black	Hitam
+color.dark-gray	Abu-abu Tua
+color.gray	Abu-abu
+color.light-gray	Abu-abu Muda
+color.white	Putih
+color.dark-red	Merah Tua
+color.red	Merah
+color.orange	Oranye
+color.yellow	Kuning
+color.light-green	Hijau Muda
+color.green	Hijau
+color.light-blue	Biru Muda
+color.blue	Biru
+color.dark-blue	Biru Tua
+color.purple	Ungu
+color.accent1	Aksen 1 (Biru)
+pptx.text.top	Atas
+pptx.text.middle	Tengah
+pptx.text.bottom	Bawah
+pptx.text.horizontal	Horizontal
+pptx.text.vertical	Vertikal
+pptx.text.clockwise	Putar Semua Teks 90°
+pptx.text.counterclockwise	Putar Semua Teks 270°
+pptx.text.scale100	Skala Teks 100%
+pptx.text.scale80	Skala Teks 80%
+pptx.text.scale50	Skala Teks 50%
+pptx.crop.left	Pangkas 10% dari Kiri
+pptx.crop.right	Pangkas 10% dari Kanan
+pptx.crop.top	Pangkas 10% dari Atas
+pptx.crop.bottom	Pangkas 10% dari Bawah
+pptx.crop.center	Pangkas 10% dari Semua Sisi
+pptx.crop.aspect	Rasio Aspek
+pptx.crop.aspect.1-1	1:1 (Persegi)
+pptx.crop.aspect.portrait	Potret
+pptx.crop.aspect.2-3	2:3
+pptx.crop.aspect.3-4	3:4
+pptx.crop.aspect.3-5	3:5
+pptx.crop.aspect.4-5	4:5
+pptx.crop.aspect.9-16	9:16
+pptx.crop.aspect.landscape	Lanskap
+pptx.crop.aspect.3-2	3:2
+pptx.crop.aspect.4-3	4:3
+pptx.crop.aspect.5-3	5:3
+pptx.crop.aspect.5-4	5:4
+pptx.crop.aspect.16-9	16:9
+pptx.crop.aspect.16-10	16:10
+pptx.crop.shape	Pangkas ke Bentuk
+pptx.crop.shape.rect	Persegi Panjang (Sudut Siku)
+pptx.crop.shape.round-small	Persegi Panjang Sudut Bulat (Kecil: 10%)
+pptx.crop.shape.round-medium	Persegi Panjang Sudut Bulat (Sedang: 20%)
+pptx.crop.shape.round-large	Persegi Panjang Sudut Bulat (Besar: 33%)
+pptx.crop.shape.round-full	Persegi Panjang Sudut Bulat (Penuh: 50%)
+pptx.gradient.circle	Lingkaran
+pptx.gradient.rect	Persegi Panjang
+pptx.gradient.shape	Bentuk
+pptx.paragraph.font-auto	Otomatis
+pptx.paragraph.font-top	Atas
+pptx.paragraph.font-center	Tengah
+pptx.paragraph.font-baseline	Garis Dasar
+pptx.paragraph.font-bottom	Bawah
+pptx.shadow.none	Tanpa Bayangan
+pptx.shadow.right	Kanan, 4 pt
+pptx.shadow.diagonal	Kanan Bawah, 4 pt
+pptx.shadow.soft	Kanan Bawah, Kabur 4 pt
+pptx.text.shadow.none	Tanpa Bayangan
+pptx.text.shadow.offset-diagonal-bottom-right	Geser: Kanan Bawah
+pptx.text.shadow.offset-bottom	Geser: Bawah
+pptx.text.shadow.offset-right	Geser: Kanan
+pptx.text.shadow.offset-diagonal-bottom-left	Geser: Kiri Bawah
+pptx.glow.none	Tanpa Pendar
+pptx.glow.blue5	Biru, 5 pt
+pptx.glow.blue10	Biru, 10 pt
+pptx.glow.yellow10	Kuning, 10 pt
+pptx.reflection.none	Tanpa Pantulan
+pptx.reflection.tight	Pantulan Rapat
+pptx.reflection.half	Pantulan Setengah
+pptx.reflection.full	Pantulan Penuh
+pptx.soft-edge.none	Tanpa Tepi Lembut
+pptx.soft-edge.1pt	1 pt
+pptx.soft-edge.2-5pt	2,5 pt
+pptx.soft-edge.5pt	5 pt
+pptx.soft-edge.10pt	10 pt
+pptx.soft-edge.25pt	25 pt
+pptx.soft-edge.50pt	50 pt
+pptx.bevel.none	Tanpa Bevel
+pptx.bevel.circle	Lingkaran
+pptx.bevel.relaxed-inset	Sisipan Santai
+pptx.bevel.slope	Miring
+pptx.bevel.cross	Silang
+pptx.bevel.angle	Sudut
+pptx.bevel.soft-round	Bulat Lembut
+pptx.bevel.convex	Cembung
+pptx.bevel.cool-slant	Miring Sejuk
+pptx.bevel.hard-edge	Tepi Tajam
+pptx.bevel.art-deco	Art Deco
+pptx.3d-rotation.none	Tanpa Rotasi
+pptx.3d-rotation.isometric-right-up	Isometrik: Kanan Atas
+pptx.3d-rotation.isometric-left-up	Isometrik: Kiri Atas
+pptx.3d-rotation.isometric-top-up	Isometrik: Atas Atas
+pptx.3d-rotation.off-axis-1-top	Sumbu Miring 1: Atas
+pptx.3d-rotation.off-axis-1-left	Sumbu Miring 1: Kiri
+pptx.3d-rotation.off-axis-1-right	Sumbu Miring 1: Kanan
+pptx.3d-rotation.perspective-front	Perspektif: Depan
+pptx.3d-rotation.perspective-above	Perspektif: Atas
+pptx.3d-rotation.perspective-below	Perspektif: Bawah
+pptx.3d-rotation.perspective-left	Perspektif: Kiri
+pptx.3d-rotation.perspective-right	Perspektif: Kanan
+pptx.3d-rotation.oblique-top-left	Miring: Kiri Atas
+pptx.3d-rotation.oblique-top-right	Miring: Kanan Atas
+pptx.3d-depth.none	Tanpa Kedalaman
+pptx.3d-depth.10pt	10 pt
+pptx.3d-depth.20pt	20 pt
+pptx.3d-depth.36pt	36 pt
+pptx.3d-depth.72pt	72 pt
+table.new.2x2	2 Baris × 2 Kolom
+table.new.3x3	3 Baris × 3 Kolom
+table.new.3x4	3 Baris × 4 Kolom
+table.new.4x4	4 Baris × 4 Kolom
+table.new.5x5	5 Baris × 5 Kolom
+table.new.6x4	6 Baris × 4 Kolom
+table.insert-above	Sisipkan Baris di Atas
+table.insert-below	Sisipkan Baris di Bawah
+table.insert-left	Sisipkan Kolom di Kiri
+table.insert-right	Sisipkan Kolom di Kanan
+table.remove-row	Hapus Baris
+table.remove-column	Hapus Kolom
+table.borders	Garis Tepi
+table.borders.all	Semua Garis Tepi
+table.borders.none	Tanpa Garis Tepi
+table.borders.outside	Garis Tepi Luar
+table.borders.inside	Garis Tepi Dalam
+table.borders.top	Garis Tepi Atas
+table.borders.bottom	Garis Tepi Bawah
+table.borders.left	Garis Tepi Kiri
+table.borders.right	Garis Tepi Kanan
+table.borders.diagonal-down	Garis Tepi Diagonal Turun
+table.borders.diagonal-up	Garis Tepi Diagonal Naik
+table.borders.weight	Ketebalan
+table.borders.0-5pt	0,5 pt
+table.borders.1pt	1 pt
+table.borders.1-5pt	1,5 pt
+table.borders.2-25pt	2,25 pt
+table.borders.3pt	3 pt
+table.borders.4-5pt	4,5 pt
+table.borders.6pt	6 pt
+table.borders.color	Warna
+table.borders.black	Hitam
+table.borders.white	Putih
+table.borders.red	Merah
+table.borders.blue	Biru
+table.borders.yellow	Kuning
+table.borders.green	Hijau
+transition.cut	Potong
+transition.fade	Pudar
+transition.push	Dorong
+transition.wipe	Sapu
+transition.split	Pisah
+transition.cover	Tutup
+transition.pull	Buka
+transition.randomBar	Batang Acak
+transition.circle	Bentuk
+transition.dissolve	Larut
+transition.zoom	Zum
+transition.vortex	Pusaran
+transition.ripple	Riak
+transition.glitter	Kilau
+transition.wheel	Roda
+transition.duration.500	Durasi: 0,5 detik
+transition.duration.1000	Durasi: 1 detik
+transition.duration.2000	Durasi: 2 detik
+transition.after.none	Jangan Pindah Otomatis
+transition.after.0	Pindah Setelah 0 detik
+transition.after.1000	Pindah Setelah 1 detik
+transition.after.5000	Pindah Setelah 5 detik
+transition.after.10000	Pindah Setelah 10 detik
+cap.flat	Datar
+cap.round	Bulat
+cap.square	Persegi
+compound.single	Tunggal
+compound.double	Ganda
+compound.thick-thin	Tebal Tipis
+compound.thin-thick	Tipis Tebal
+compound.triple	Tiga
+end.none	Tidak Ada
+end.triangle	Panah Segitiga
+end.arrow	Panah Terbuka
+end.stealth	Panah Stealth
+end.diamond	Panah Belah Ketupat
+end.oval	Panah Oval
+end.width	Lebar
+end.length	Panjang
+end.width.small	Kecil
+end.width.medium	Sedang
+end.width.large	Besar
+end.length.small	Kecil
+end.length.medium	Sedang
+end.length.large	Besar
+order.front	Bawa ke Depan
+order.forward	Maju Satu Tingkat
+order.backward	Mundur Satu Tingkat
+order.back	Kirim ke Belakang
+arrange.left	Rata Kiri
+arrange.center	Rata Tengah
+arrange.right	Rata Kanan
+arrange.top	Rata Atas
+arrange.middle	Rata Tengah Vertikal
+arrange.bottom	Rata Bawah
+fill.gradient.0	Biru ke Putih, 0°
+fill.gradient.90	Biru ke Putih, 90°
+fill.gradient.180	Biru ke Putih, 180°
+fill.gradient.270	Biru ke Putih, 270°
+fill.path.circle	Biru ke Putih dari Tengah, Lingkaran
+fill.path.rect	Biru ke Putih dari Tengah, Persegi Panjang
+fill.path.shape	Biru ke Putih dari Tengah, Bentuk
+pptx.chrome.clear-all-formatting	Hapus Semua Format (⌘\)
+pptx.chrome.name-sec-s	{name} · {sec} d
+pptx.chrome.count-shapes-selected	{count} bentuk dipilih
+pptx.chrome.pattern-preset	Pola ({preset})
+pptx.chrome.slide-index	Slide {index}
+pptx.grid-view.slide-n	Slide {n}
+pptx.timing-panel.transition-timing-slide-index	Waktu Transisi Slide {index}
+pptx.copy-slide	Salin Slide
+pptx.cut-slide	Potong Slide
+pptx.paste-slide	Tempel Slide
+xlsx.new-note	Catatan Baru
+xlsx.note-edit	Edit Catatan
+xlsx.note-delete	Hapus Catatan
+xlsx.clear-comments	Hapus Komentar dan Catatan
+pptx.animation.preview	Pratinjau
+pptx.animation.play-all	Putar Semua
+pptx.animation.entrance	Masuk
+pptx.animation.emphasis	Penekanan
+pptx.animation.exit	Keluar
+pptx.animation.in.appear	Muncul
+pptx.animation.in.fade	Pudar
+pptx.animation.in.fly-bottom	Terbang Masuk (dari Bawah)
+pptx.animation.in.fly-left	Terbang Masuk (dari Kiri)
+pptx.animation.in.fly-right	Terbang Masuk (dari Kanan)
+pptx.animation.in.fly-top	Terbang Masuk (dari Atas)
+pptx.animation.in.float	Melayang Masuk
+pptx.animation.in.float-down	Melayang Masuk (ke Bawah)
+pptx.animation.in.wipe	Sapu
+pptx.animation.in.wipe-bottom	Sapu (dari Bawah)
+pptx.animation.in.wipe-left	Sapu (dari Kiri)
+pptx.animation.in.wipe-right	Sapu (dari Kanan)
+pptx.animation.in.wipe-top	Sapu (dari Atas)
+pptx.animation.in.zoom	Zum
+pptx.animation.in.replay	Putar Ulang
+pptx.animation.em.spin	Putar
+pptx.animation.em.grow	Membesar/Mengecil
+pptx.animation.out.disappear	Hilang
+pptx.animation.out.fade	Pudar
+pptx.animation.out.fly-bottom	Terbang Keluar (ke Bawah)
+pptx.animation.out.fly-left	Terbang Keluar (ke Kiri)
+pptx.animation.out.fly-right	Terbang Keluar (ke Kanan)
+pptx.animation.out.fly-top	Terbang Keluar (ke Atas)
+pptx.animation.out.float	Melayang Keluar
+pptx.animation.out.float-up	Melayang Keluar (ke Atas)
+pptx.animation.out.wipe	Sapu
+pptx.animation.out.wipe-bottom	Sapu (ke Bawah)
+pptx.animation.out.wipe-left	Sapu (ke Kiri)
+pptx.animation.out.wipe-right	Sapu (ke Kanan)
+pptx.animation.out.wipe-top	Sapu (ke Atas)
+pptx.animation.out.zoom	Zum
+pptx.animation.out.rewind	Mundur
+pptx.animation.start	Mulai
+pptx.animation.start.click	Saat Diklik
+pptx.animation.start.with	Bersama Sebelumnya
+pptx.animation.start.after	Setelah Sebelumnya
+pptx.animation.duration	Durasi
+pptx.animation.duration.500	0,5 Detik
+pptx.animation.duration.1000	1 Detik
+pptx.animation.duration.2000	2 Detik
+pptx.animation.delay	Penundaan
+pptx.animation.delay.0	Tidak Ada
+pptx.animation.delay.500	0,5 Detik
+pptx.animation.delay.1000	1 Detik
+pptx.animation.delay.2000	2 Detik
+pptx.animation.repeat	Ulangi
+pptx.animation.repeat.none	Tidak Ada
+pptx.animation.repeat.2	2
+pptx.animation.repeat.3	3
+pptx.animation.repeat.4	4
+pptx.animation.repeat.5	5
+pptx.animation.repeat.10	10
+pptx.animation.repeat.until-click	Sampai Klik Berikutnya
+pptx.animation.repeat.until-end	Sampai Akhir Slide
+pptx.animation.autoreverse	Putar Balik Otomatis
+pptx.animation.rewind	Mundur saat selesai diputar
+pptx.animation.smooth	Halus
+pptx.animation.smooth.none	Tidak Ada (Linear)
+pptx.animation.smooth.start	Mulai Halus (50%)
+pptx.animation.smooth.end	Akhir Halus (50%)
+pptx.animation.smooth.both	Keduanya (Awal & Akhir)
+pptx.animation.smooth-start	Mulai Halus
+pptx.animation.smooth-end	Akhir Halus
+pptx.animation.after	Setelah animasi
+pptx.animation.after.hold	Tetap Tampilkan
+pptx.animation.after.hide	Sembunyikan Setelah Animasi
+pptx.animation.after.dim	Redupkan dengan Warna
+pptx.animation.after.hide-next	Sembunyikan saat Klik Berikutnya
+pptx.animation.remove	Hapus Animasi
+pptx.animation.order.earlier	Pindahkan ke Sebelumnya
+pptx.animation.order.later	Pindahkan ke Berikutnya
+pptx.animation.trigger	Pemicu
+pptx.animation.trigger.click	Saat Diklik pada
+pptx.animation.trigger.bookmark	Pada Bookmark
+pptx.animation.trigger.none	Tidak Ada
+pptx.chrome.change-shape	Ubah Bentuk
+pptx.paste-slide-keep	Tempel Slide (Pertahankan Format Sumber)
+table.distribute-rows	Distribusikan Baris
+table.distribute-columns	Distribusikan Kolom
+background.apply-all	Terapkan ke Semua
+pptx.header-footer	Header dan Footer…
+pptx.header-footer.slide-number	Nomor slide
+pptx.header-footer.don-t-show-title-slide	Jangan tampilkan di slide judul
+pptx.notes-marks-panel.apply-all	Terapkan ke Semua
+pptx.animation.add	Tambah Animasi
+pptx.animation.pane	Panel Animasi
+pptx.animation.path	Jalur Gerak
+pptx.animation.path.down	Garis (ke Bawah)
+pptx.animation.path.left	Garis (ke Kiri)
+pptx.animation.path.right	Garis (ke Kanan)
+pptx.animation.path.up	Garis (ke Atas)
+pptx.animation.other	Efek Lainnya
+pptx.animation.options-dialog	Opsi Efek…
+pptx.animation.panel.effect	Efek
+pptx.animation.panel.timing	Waktu
+pptx.menu.animation	Animasi
+pptx.animation-ui.there-no-animations-slide	Tidak ada animasi di slide ini.
+pptx.selection-pane.shape-n	Bentuk {n}
+pptx.animation-ui.animation-pane	Panel Animasi
+pptx.chart-data.cannot-open-chart-data	Tidak dapat membuka data bagan
+pptx.chart-data.cannot-apply-chart-data	Tidak dapat menerapkan data bagan
+pptx.selection-pane	Panel Pilihan
+pptx.selection-pane.hide	Sembunyikan
+pptx.selection-pane.rename	Ganti Nama
+pptx.selection-pane.show-all	Tampilkan Semua
+pptx.selection-pane.hide-all	Sembunyikan Semua
+pptx.selection-pane.selection-pane	Panel Pilihan
+pptx.selection-pane.no-shapes-slide	Tidak ada bentuk di slide ini
+align.distributed	Terdistribusi
+background.hide-graphics	Sembunyikan Grafik Latar Belakang
+pptx.notes-marks-panel.update-automatically	Perbarui Otomatis
+pptx.link	Tautan…
+pptx.links.links-text-table-cells-not	Tautan pada teks di sel tabel belum didukung
+pptx.links.web-page-file	Halaman Web atau Berkas
+pptx.links.place-document	Tempatkan di Dokumen Ini
+pptx.links.address	Alamat
+pptx.links.first-slide	Slide Pertama
+pptx.links.last-slide	Slide Terakhir
+pptx.links.previous-slide	Slide Sebelumnya
+pptx.links.last-slide-viewed	Slide Terakhir Dilihat
+pptx.links.end-show	Akhiri Presentasi
+pptx.links.remove-link	Hapus Tautan
+pptx.links.hyperlink	Hiperlink
+pptx.slide-size.landscape	Orientasi Slide: Lanskap
+pptx.slide-size.portrait	Orientasi Slide: Potret
+pptx.size-panel.keep	Pertahankan
+pptx.size-panel.maximize	Maksimalkan
+pptx.size-panel.ensure-fit	Pastikan Muat
+pptx.size-panel.shapes-scaled-fill-new-size	Bentuk diskalakan untuk mengisi ukuran baru
+pptx.size-panel.shapes-scaled-fit-new-size	Bentuk diskalakan agar sesuai dengan ukuran baru
+pptx.theme-colors	Warna dan Font Tema…
+pptx.theme.palette	Palet Warna Tema
+pptx.theme.palette-selected	Terapkan Warna Tema ke Slide yang Dipilih
+pptx.theme.palette.office	Office (Standar)
+pptx.theme.palette.office_2013_2022	Office 2013 - 2022
+pptx.theme.palette.aspect	Aspect
+pptx.theme.palette.apex	Apex
+pptx.theme.palette.slate	Slate
+pptx.theme.palette.median	Median
+pptx.theme.palette.orient	Orient
+pptx.theme.palette.blue	Blue II
+pptx.theme.save-theme	Simpan Tema Saat Ini...
+pptx.theme.effects	Efek Tema
+pptx.theme.effects.office	Office (Standar)
+pptx.theme.effects.office-2007-2010	Office 2007 - 2010
+pptx.theme.effects.metro	Metro
+pptx.theme.effects.aspect	Aspect
+pptx.theme.effects.apex	Apex
+pptx.theme.effects.slate	Slate
+pptx.theme.effects.median	Median
+pptx.theme.effects.glossy	Mengilap
+pptx.theme.effects.bubbles	Gelembung
+pptx.theme.effects.shadow	Bayangan
+pptx.theme-panel.file-has-no-theme-colors	Berkas ini tidak memiliki warna tema
+pptx.theme-panel.enter-colors-rrggbb	Masukkan warna sebagai #RRGGBB
+pptx.theme-panel.text-background-dark-1	Teks/Latar Belakang - Gelap 1
+pptx.theme-panel.text-background-light-1	Teks/Latar Belakang - Terang 1
+pptx.theme-panel.text-background-dark-2	Teks/Latar Belakang - Gelap 2
+pptx.theme-panel.text-background-light-2	Teks/Latar Belakang - Terang 2
+pptx.theme-panel.followed-hyperlink	Hiperlink yang Telah Dikunjungi
+pptx.theme-panel.heading-font-latin	Font Judul (Latin)
+pptx.theme-panel.heading-font-east-asian	Font Judul (Asia Timur)
+pptx.theme-panel.body-font-latin	Font Isi (Latin)
+pptx.theme-panel.body-font-east-asian	Font Isi (Asia Timur)
+pptx.theme-panel.theme-colors-fonts	Warna dan Font Tema
+chart.type.column	Kolom Berkelompok
+chart.type.column-stacked	Kolom Bertumpuk
+chart.type.column-percent	Kolom Bertumpuk 100%
+chart.type.bar	Batang Berkelompok
+chart.type.bar-stacked	Batang Bertumpuk
+chart.type.bar-percent	Batang Bertumpuk 100%
+chart.type.line	Garis
+chart.type.area	Area
+chart.type.area-stacked	Area Bertumpuk
+chart.type.pie	Lingkaran
+chart.type.doughnut	Donat
+chart.type.scatter	Sebar
+chart.type.scatter-smooth	Sebar dengan Garis Halus
+chart.type.bubble	Gelembung
+pptx.chrome.chart-type	Jenis Bagan
+pptx.chrome.change-chart-type	Ubah Jenis Bagan
+pptx.chart-panel.type-combo-chart-cannot-changed	Jenis bagan kombinasi tidak dapat diubah
+pptx.chart-panel.chart-type-cannot-changed	Jenis bagan ini tidak dapat diubah
+pptx.misc.cannot-convert-between-axis-charts	Tidak dapat mengonversi antara bagan sumbu dan bagan lingkaran
+pptx.chart-panel.cannot-convert-between-charts	Tidak dapat mengonversi antara bagan berjenis berbeda
+pptx.chrome.slice-angle	Sudut Irisan
+pptx.chrome.angle-first-slice	Sudut Irisan Pertama
+pptx.chrome.hole-size	Ukuran Lubang
+pptx.chrome.doughnut-hole-size	Ukuran Lubang Donat
+pptx.chrome.bubble-size	Ukuran Gelembung
+pptx.chrome.bubble-size-scale	Ukuran Gelembung (Skala)
+pptx.chrome.smooth-lines	Garis Halus
+pptx.clips.cannot-played-here	Ini tidak dapat diputar di sini
+pptx.clips.file-cannot-inserted	Berkas ini tidak dapat disisipkan
+pptx.clips.web-format-unsupported	Format berkas ini tidak didukung. Gunakan versi desktop ibisOffice.
+pptx.clips.web-playback-failed	Peramban tidak dapat memutarnya ({reason})
+pptx.misc.play	Putar
+pptx.slideshow.swap-displays	Tukar Layar
+bullet.type.disc	Lingkaran Penuh
+bullet.type.circle	Lingkaran
+bullet.type.square	Persegi
+bullet.type.box	Kotak
+bullet.type.diamond	Belah Ketupat
+bullet.type.arrow	Panah
+bullet.type.dash	Strip
+bullet.type.star	Bintang
+bullet.type.starOutline	Garis Bintang
+bullet.type.checkHeavy	Tanda centang tebal
+bullet.type.fourDiamonds	Empat belah ketupat
+bullet.type.sparkle	Kilau
+bullet.type.arrowRight	Panah kanan
+bullet.type.diamondOutline	Belah ketupat berbingkai
+bullet.type.check	Tanda centang
+number.type.arabicPeriod	1. 2. 3.
+number.type.arabicParenR	1) 2) 3)
+number.type.alphaLcPeriod	a. b. c.
+number.type.alphaUcPeriod	A. B. C.
+number.type.alphaLcParenR	a) b) c)
+number.type.romanLcPeriod	i. ii. iii.
+number.type.romanUcPeriod	I. II. III.
+pptx.numbering.start-at	Mulai dari
+pptx.numbering.start-at-1	Mulai dari 1
+pptx.numbering.start-at-2	Mulai dari 2
+pptx.numbering.start-at-3	Mulai dari 3
+pptx.numbering.start-at-4	Mulai dari 4
+pptx.numbering.start-at-5	Mulai dari 5
+pptx.numbering.start-at-10	Mulai dari 10
+pptx.numbering.options	Opsi Poin dan Penomoran...
+pptx.index-fields.bullets	Poin
+pptx.chrome.bullet-symbol	Simbol Poin
+pptx.chrome.numbering	Penomoran
+pptx.chrome.numbering-style	Gaya Penomoran
+pptx.size-panel.first-slide-number	Nomor Slide Pertama
+pptx.size-panel.enter-whole-number-0-9999	Masukkan bilangan bulat 0 sampai 9999 untuk nomor slide pertama
+pptx.action-buttons	Tombol Aksi
+pptx.action.previous	Kembali atau Sebelumnya
+pptx.action.next	Maju atau Berikutnya
+pptx.action.first	Awal
+pptx.action.last	Akhir
+pptx.action.home	Beranda
+pptx.action.return	Kembali
+pptx.action.help	Bantuan
+pptx.action.information	Informasi
+pptx.action.document	Dokumen
+pptx.action.sound	Suara
+pptx.action.movie	Film
+pptx.action.blank	Kustom
+pptx.frame-panel.lock-aspect-ratio	Kunci Rasio Aspek
+pptx.default-shape	Atur sebagai Bentuk Default (Garis)
+pptx.editing.set-default-shape-line	Atur sebagai bentuk default (garis)
+pptx.export-slide-png	Ekspor Slide Saat Ini sebagai Gambar…
+pptx.export-all-slides-png	Ekspor Semua Slide sebagai Gambar…
+pptx.export-gif	Ekspor sebagai GIF Animasi…
+pptx.export-ppsx	PowerPoint Slide Show (.ppsx)
+pptx.export-potx	Templat PowerPoint (.potx)
+pptx.export-thmx	Tema Office (.thmx)
+pptx.new-from-template	Baru dari Templat...
+pptx.outline-view	Tampilan Garis Besar
+pptx.notes-page-view	Halaman Catatan
+pptx.thumbnails-view	Miniatur
+pptx.outline.untitled	(Slide Tanpa Judul)
+pptx.replace-fonts	Ganti Font…
+pptx.replace-fonts.with	Dengan
+pptx.replace-fonts.replace	Ganti dengan
+pptx.replace-fonts.fonts-used-presentation	Font yang digunakan dalam presentasi
+pptx.replace-fonts.replaced-fonts-n-location-s	Font diganti di {n} lokasi
+pptx.replace-fonts.font-replace-was-not-found	Font yang akan diganti tidak ditemukan
+pptx.table-style-options	Opsi Gaya Tabel
+pptx.table-style	Gaya Tabel
+pptx.table-style.none	Tanpa Gaya
+pptx.table-style.grid	Kisi Tabel
+pptx.table-style.medium2-accent1	Gaya Sedang 2 - Aksen 1
+pptx.table-style.medium1	Gaya Sedang 1
+pptx.table-style.medium1-accent1	Gaya Sedang 1 - Aksen 1
+pptx.table-style.light1	Gaya Terang 1
+pptx.table-style.light1-accent1	Gaya Terang 1 - Aksen 1
+pptx.table-style.dark1	Gaya Gelap 1
+pptx.table-style.dark1-accent1	Gaya Gelap 1 - Aksen 1
+transition.effect-options	Opsi Efek
+transition.dir.down	Dari Bawah
+transition.dir.left	Dari Kiri
+transition.dir.right	Dari Kanan
+transition.dir.up	Dari Atas
+transition.dir.split-in	Vertikal Masuk
+transition.dir.split-out	Vertikal Keluar
+transition.dir.horz-in	Horizontal Masuk
+transition.dir.horz-out	Horizontal Keluar
+transition.dir.horz	Horizontal
+transition.dir.vert	Vertikal
+transition.dir.in	Masuk
+transition.dir.out	Keluar
+transition.dir.spokes-1	1 Jari-jari
+transition.dir.spokes-2	2 Jari-jari
+transition.dir.spokes-3	3 Jari-jari
+transition.dir.spokes-4	4 Jari-jari
+transition.dir.spokes-8	8 Jari-jari
+pptx.show-settings-actions	Input Pengaturan Presentasi
+pptx.show-settings.apply	Terapkan
+pptx.show-settings.cancel	Batal
+pptx.show-panel.set-up-slide-show	Atur Presentasi
+pptx.show.type	Jenis presentasi
+pptx.show-panel.presented-speaker-full-screen	● Dipresentasikan oleh pembicara (layar penuh)
+pptx.show-panel.presented-speaker-full-screen-2	Dipresentasikan oleh pembicara (layar penuh)
+pptx.show-panel.browsed-individual-window	● Dijelajahi oleh individu (jendela)
+pptx.show-panel.browsed-individual-window-2	Dijelajahi oleh individu (jendela)
+pptx.show-panel.browsed-kiosk-full-screen	● Dijelajahi di kiosk (layar penuh)
+pptx.show-panel.browsed-kiosk-full-screen-2	Dijelajahi di kiosk (layar penuh)
+pptx.show-panel.show-slides	Tampilkan slide
+pptx.show-panel.all	● Semua
+pptx.show-panel.all-2	Semua
+pptx.show-panel.from	● Dari
+pptx.show-panel.from-2	Dari
+pptx.animation-ui.from	Dari
+pptx.show-panel.to	Ke
+pptx.show-panel.show-options	Opsi tampilan
+pptx.show-panel.loop-continuously-until-esc	☑ Ulangi terus sampai 'Esc'
+pptx.show-panel.loop-continuously-until-esc-2	Ulangi terus sampai 'Esc'
+pptx.show-panel.show-without-animation	☑ Tampilkan tanpa animasi
+pptx.show-panel.show-without-animation-2	Tampilkan tanpa animasi
+pptx.show-panel.show-without-narration	☑ Tampilkan tanpa narasi
+pptx.show-panel.show-without-narration-2	Tampilkan tanpa narasi
+pptx.show-panel.use-timings	☑ Gunakan pengaturan waktu
+pptx.show-panel.use-timings-2	Gunakan pengaturan waktu
+pptx.show-panel.please-enter-valid-slide-number	Masukkan nomor slide yang valid (1 atau lebih)
+pptx.misc.pause	Jeda
+pptx.slideshow.reset	Atur Ulang
+pptx.animation.options	Opsi Efek
+pptx.animation.options.tooltip	Opsi Efek
+pptx.animation.painter	Kuas Animasi
+pptx.animation.painter.tooltip	Kuas Animasi (Salin dan tempel animasi)
+pptx.animation.opt.fly-bottom	Dari Bawah
+pptx.animation.opt.fly-left	Dari Kiri
+pptx.animation.opt.fly-right	Dari Kanan
+pptx.animation.opt.fly-top	Dari Atas
+pptx.animation.opt.float-up	Melayang ke Atas
+pptx.animation.opt.float-down	Melayang ke Bawah
+pptx.animation.opt.wipe-bottom	Dari Bawah
+pptx.animation.opt.wipe-left	Dari Kiri
+pptx.animation.opt.wipe-right	Dari Kanan
+pptx.animation.opt.wipe-top	Dari Atas
+pptx.animation.opt.spin-360-cw	360° Searah Jarum Jam
+pptx.animation.opt.spin-360-ccw	360° Berlawanan Jarum Jam
+pptx.animation.opt.spin-180	Putar Setengah (180°)
+pptx.animation.opt.spin-720	Dua Putaran (720°)
+pptx.animation.opt.scale-150	Lebih Besar (150%)
+pptx.animation.opt.scale-200	2x (200%)
+pptx.animation.opt.scale-50	Lebih Kecil (50%)
+pptx.animation.opt.scale-25	Sangat Kecil (25%)
+pptx.animation.opt.path-down	Ke Bawah
+pptx.animation.opt.path-left	Ke Kiri
+pptx.animation.opt.path-right	Ke Kanan
+pptx.animation.opt.path-up	Ke Atas
+pptx.alt-text	Teks Alternatif…
+pptx.alt-text.title	Judul
+pptx.alt-text.description	Deskripsi
+pptx.alt-text.hint	Masukkan deskripsi gambar atau bentuk yang akan dibacakan oleh pembaca layar.
+pptx.alt-text.decorative	Tandai sebagai dekoratif
+pptx.alt-text.decorative.hint	Objek dekoratif tidak memerlukan deskripsi dan diabaikan oleh pembaca layar.
+pptx.alt-text.apply	Terapkan
+pptx.misc.laser-pointer	Penunjuk Laser
+pptx.misc.pen	Pena
+pptx.misc.highlighter	Penyorot
+pptx.misc.eraser	Penghapus
+pptx.misc.clear-all-ink-slide	Hapus Semua Coretan di Slide
+pptx.slideshow.see-all-slides	Lihat Semua Slide
+pptx.misc.see-all-slides	Lihat Semua Slide
+pptx.grid-view.slide-sorter	Pengurut Slide
+pptx.grid-view.n-slides	{n} Slide
+pptx.gridlines	Garis Kisi
+pptx.guides	Panduan
+pptx.snap-to-grid	Tangkap ke Kisi
+pptx.snap-to-shape	Tangkap ke Bentuk
+pptx.animation.copy	Kuas Animasi (Salin)
+pptx.animation.paste	Kuas Animasi (Tempel)
+pptx.animation.copied	Kuas animasi disalin
+pptx.animation.pasted	Kuas animasi ditempel
+pptx.mark-as-final	Tandai sebagai Final
+pptx.read-only-recommended	Disarankan Hanya Baca
+pptx.infobar.final.title	Ditandai sebagai Final
+pptx.infobar.final.message	Penulis telah menandai presentasi ini sebagai final untuk mencegah pengeditan.
+pptx.infobar.final.edit-anyway	Tetap Edit
+pptx.infobar.legacy.title	[Mode Kompatibilitas] (PowerPoint 97-2003)
+pptx.infobar.legacy.message	Presentasi ini dibuka dalam format lama (Mode Kompatibilitas). Konversi ke format saat ini untuk menggunakan semua fitur baru.
+pptx.infobar.legacy.convert	Konversi ke Format Terbaru
+pptx.infobar.readonly.title	Disarankan Hanya Baca
+pptx.infobar.readonly.message	Penulis meminta Anda membuka presentasi ini sebagai hanya baca kecuali Anda perlu membuat perubahan.
+pptx.infobar.readonly.enable-editing	Aktifkan Pengeditan
+pptx.properties-panel.presentation-properties	Properti Presentasi
+pptx.properties-panel.slides	Slide
+pptx.properties-panel.shapes	Bentuk
+pptx.properties-panel.notes	Catatan
+pptx.properties-panel.sections	Bagian
+pptx.properties-panel.custom-properties	Properti Kustom
+pptx.properties-panel.created	Dibuat
+pptx.properties-panel.modified	Diubah
+pptx.properties-panel.author	Penulis
+pptx.properties-panel.subject	Subjek
+pptx.properties-panel.fonts-section	Font
+pptx.properties-panel.embed-fonts	Sematkan font dalam berkas
+pptx.inspect-document	Periksa Presentasi…
+pptx.inspect-panel.inspect-presentation	Periksa Presentasi
+pptx.inspect-panel.inspect-presentation-personal	Periksa presentasi untuk informasi pribadi dan konten tersembunyi, lalu hapus.
+pptx.inspect-panel.document-properties-personal	Properti Dokumen dan Informasi Pribadi
+pptx.inspect-panel.removed-document-properties	Properti dokumen dan informasi pribadi telah dihapus.
+pptx.inspect-panel.no-document-properties-personal	Tidak ditemukan properti dokumen atau informasi pribadi.
+pptx.inspect-panel.removed-all-comments	Semua komentar telah dihapus.
+pptx.inspect-panel.no-comments-were-found	Tidak ada komentar yang ditemukan.
+pptx.inspect-panel.presentation-notes	Catatan Presentasi
+pptx.inspect-panel.removed-all-presentation-notes	Semua catatan presentasi telah dihapus.
+pptx.inspect-panel.no-presentation-notes-were-found	Tidak ada catatan presentasi yang ditemukan.
+pptx.inspect-panel.hidden-slides	Slide Tersembunyi
+pptx.inspect-panel.removed-hidden-slides	Slide tersembunyi telah dihapus.
+pptx.inspect-panel.no-hidden-slides-were-found	Tidak ada slide tersembunyi yang ditemukan.
+pptx.inspect-panel.off-slide-content	Konten di Luar Slide
+pptx.inspect-panel.removed-off-slide-content	Konten di luar slide telah dihapus.
+pptx.inspect-panel.no-off-slide-objects-were	Tidak ada objek di luar slide yang ditemukan.
+pptx.inspect.remove-all	Hapus Semua
+pptx.inspect-panel.reinspect	Periksa Ulang
+pptx.inspect-panel.reinspection-complete	Pemeriksaan ulang selesai.
+pptx.accessibility-panel.accessibility	Aksesibilitas
+pptx.accessibility-panel.check-presentation-accessibility	Periksa presentasi untuk masalah aksesibilitas agar mudah dibaca semua orang.
+pptx.accessibility-panel.no-accessibility-issues-found	Tidak ditemukan masalah aksesibilitas.
+pptx.accessibility-panel.all-images-have-alternative-text	Semua gambar memiliki teks alternatif, tabel memiliki baris judul, dan slide memiliki judul.
+pptx.slide.add-hidden-title	Tambah Judul Slide Tersembunyi
+pptx.accessibility-panel.add-hidden-title	Tambah Judul Tersembunyi
+pptx.links.screentip	Tip Layar
+pptx.links.screentip-text	Teks tip layar
+pptx.reading-order	Urutan Pembacaan
+pptx.reading-order-pane.reading-order	Urutan Pembacaan
+pptx.reading-order-pane.order-which-objects-will-read	Urutan objek yang akan dibacakan oleh pembaca layar, dari atas ke bawah.
+pptx.reading-order-pane.decorative-skipped	Dekoratif (Dilewati)
+pptx.reading-order-pane.move-up-read-earlier	Naikkan (Dibaca lebih awal)
+pptx.reading-order-pane.move-down-read-later	Turunkan (Dibaca lebih akhir)
+pptx.reading-order-pane.auto-order-top-bottom	Urutan Otomatis (Atas ke Bawah)
+pptx.reading-order-pane.automatically-orders-reading-order	Mengurutkan pembacaan secara otomatis dengan judul lebih dulu, lalu berdasarkan posisi di slide.
+pptx.reading-order-pane.selection-pane	Panel Pilihan…
+pptx.reading-order-pane.open-selection-pane-manage-z	Buka Panel Pilihan untuk mengatur urutan tumpukan dan visibilitas.
+pptx.accessibility-panel.check-reading-order	Periksa Urutan Pembacaan
+pptx.accessibility-panel.check-reading-order-pane-ensure	Periksa panel urutan pembacaan untuk memastikan objek disajikan dalam urutan logis bagi pembaca layar.
+pptx.proofing-language	Bahasa Pemeriksaan Ejaan
+pptx.proofing-lang.ja-JP	Jepang
+pptx.proofing-lang.en-US	Inggris (AS)
+pptx.proofing-lang.en-GB	Inggris (Inggris Raya)
+pptx.proofing-lang.zh-CN	Mandarin (Sederhana)
+pptx.proofing-lang.zh-TW	Mandarin (Tradisional)
+pptx.proofing-lang.fr-FR	Prancis
+pptx.proofing-lang.de-DE	Jerman
+pptx.proofing-lang.es-ES	Spanyol
+pptx.proofing-lang.ko-KR	Korea
+pptx.proofing-lang.it-IT	Italia
+pptx.proofing-lang.none	Jangan Periksa Bahasa
+transition.sound	Suara
+transition.sound.none	[Tanpa Suara]
+transition.sound.applause	Tepuk Tangan
+transition.sound.arrow	Panah
+transition.sound.bomb	Bom
+transition.sound.breeze	Angin Sepoi
+transition.sound.camera	Kamera
+transition.sound.cash-register	Mesin Kasir
+transition.sound.chime	Lonceng
+transition.sound.click	Klik
+transition.sound.coin	Koin
+transition.sound.drum-roll	Roll Drum
+transition.sound.explosion	Ledakan
+transition.sound.hammer	Palu
+transition.sound.laser	Laser
+transition.sound.push	Dorong
+transition.sound.suction	Hisapan
+transition.sound.typewriter	Mesin Tik
+transition.sound.voltage	Tegangan
+transition.sound.wind	Angin
+transition.sound.stop	[Hentikan Suara Sebelumnya]
+transition.sound.loop	Ulangi sampai suara berikutnya
+pptx.chrome.transition-effect-options	Opsi Efek Transisi
+pptx.chrome.effect-options	Opsi Efek
+pptx.chrome.transition-sound	Suara Transisi
+pptx.editing.sound	Suara
+pptx.chrome.picture-color	Warna Gambar
+pptx.chrome.brightness-contrast	Kecerahan dan Kontras
+pptx.chrome.artistic-effects	Efek Artistik
+pptx.custom-format.borders	Garis Tepi
+pptx.chrome.table-styles	Gaya Tabel
+pptx.chrome.table-style-options	Opsi Gaya Tabel
+pptx.clip.playback	Pemutaran
+pptx.clip.play	Putar/Jeda
+pptx.clip.bar.play	Putar
+pptx.clip.bar.pause	Jeda
+pptx.clip.bar.seek	Cari
+pptx.clip.bar.back	Kembali ke Awal
+pptx.clip.bar.mute	Bisukan
+pptx.clip.bar.unmute	Aktifkan Suara
+pptx.clip.bar.volume	Volume
+pptx.clip.bar.time	{current} / {total}
+pptx.clip.start	Mulai
+pptx.clip.start.on-click	Saat Diklik
+pptx.clip.start.auto	Otomatis
+pptx.clip.volume	Volume
+pptx.clip.volume.high	Tinggi
+pptx.clip.volume.medium	Sedang
+pptx.clip.volume.low	Rendah
+pptx.clip.volume.mute	Bisukan
+pptx.clip.loop	Ulangi sampai Berhenti
+pptx.clip.rewind	Mundur setelah Diputar
+pptx.clip.fullscreen	Putar Layar Penuh
+pptx.clip.hide-stopped	Sembunyikan saat Tidak Diputar
+pptx.clip.hide-show	Sembunyikan Selama Presentasi
+pptx.clip.play-across	Putar Lintas Slide
+pptx.clip.background	Putar di Latar Belakang
+pptx.clip.poster	Bingkai Poster
+pptx.clip.poster.from-file	Gambar dari Berkas...
+pptx.clip.poster.reset	Setel Ulang
+pptx.clip.trim	Pangkas
+pptx.clip.trim.none	Tanpa Pangkas
+pptx.clip.trim.start-1s	Potong 1 detik Pertama
+pptx.clip.trim.start-2s	Potong 2 detik Pertama
+pptx.clip.trim.start-5s	Potong 5 detik Pertama
+pptx.clip.trim.first-5s	Hanya 5 detik Pertama
+pptx.clip.trim.first-10s	Hanya 10 detik Pertama
+pptx.clip.fade	Pudar
+pptx.clip.fade-in	Pudar Masuk
+pptx.clip.fade-out	Pudar Keluar
+pptx.clip.fade.none	Tidak Ada
+pptx.clip.fade.05s	0,5 detik
+pptx.clip.fade.1s	1,0 detik
+pptx.clip.fade.2s	2,0 detik
+pptx.clip.bookmarks	Penanda
+pptx.clip.bookmark.add	Tambah Penanda
+pptx.clip.bookmark.clear	Hapus Semua Penanda
+pptx.video.styles	Gaya Video
+pptx.video.shape	Bentuk Video
+pptx.video.effects	Efek Video
+pptx.video.style.none	Tanpa Gaya
+pptx.video.style.simple-white	Bingkai Sederhana, Putih
+pptx.video.style.simple-black	Bingkai Sederhana, Hitam
+pptx.video.style.rounded	Persegi Panjang Sudut Bulat
+pptx.video.style.rounded-frame	Bingkai Sudut Bulat
+pptx.video.style.shadow	Bayangan Jatuh
+pptx.video.style.reflection	Pantulan
+pptx.video.style.rounded-reflection	Sudut Bulat dengan Pantulan
+pptx.video.style.rounded-shadow	Sudut Bulat dengan Bayangan
+pptx.video.style.soft-edge	Tepi Lembut
+pptx.video.reset-effects	Setel Ulang Video
+pptx.insert.wordart	WordArt
+pptx.insert.wordart-styles	Gaya WordArt
+pptx.text.warp	Transformasi
+pptx.text.wordart-styles	Gaya WordArt
+pptx.wordart.style1	Isi: Hitam, Teks 1
+pptx.wordart.style2	Isi: Biru, Aksen 1, Bayangan
+pptx.wordart.style3	Isi: Oranye, Aksen 2, Garis Tepi
+pptx.wordart.style4	Isi: Putih, Garis Tepi: Hitam
+pptx.wordart.style5	Isi: Emas, Bayangan
+pptx.wordart.style6	Isi: Biru, Garis Tepi: Putih, Bayangan
+pptx.text.warp.none	Tanpa Transformasi
+pptx.text.warp.plain	Polos
+pptx.text.warp.arch-up	Lengkung ke Atas
+pptx.text.warp.arch-down	Lengkung ke Bawah
+pptx.text.warp.circle	Lingkaran
+pptx.text.warp.button	Tombol
+pptx.text.warp.curve-up	Kurva ke Atas
+pptx.text.warp.curve-down	Kurva ke Bawah
+pptx.text.warp.wave1	Gelombang 1
+pptx.text.warp.wave2	Gelombang 2
+pptx.text.warp.double-wave1	Gelombang Ganda 1
+pptx.text.warp.inflate	Menggembung
+pptx.text.warp.deflate	Mengempis
+pptx.text.warp.stop	Berhenti
+pptx.text.warp.triangle	Segitiga
+pptx.text.warp.triangle-inverted	Segitiga Terbalik
+pptx.text.warp.chevron	Chevron
+pptx.text.warp.chevron-inverted	Chevron Terbalik
+pptx.text.warp.fade-right	Pudar ke Kanan
+pptx.text.warp.fade-left	Pudar ke Kiri
+pptx.text.warp.fade-up	Pudar ke Atas
+pptx.text.warp.fade-down	Pudar ke Bawah
+pptx.insert.screenshot	Tangkapan Layar
+pptx.insert.screenshot.available-windows	Jendela yang Tersedia
+pptx.insert.screenshot.clipping	Cuplikan Layar…
+pptx.insert.screenshot.clipboard	Tangkapan Layar dari Papan Klip
+pptx.insert.icon	Ikon…
+pptx.icon-category.arrows	Panah & Navigasi
+pptx.icon-category.business	Bisnis & Kantor
+pptx.icon-category.media	Media & Komunikasi
+pptx.icon-category.symbols	Simbol & Status
+pptx.icon.arrow-right	Panah Kanan
+pptx.icon.arrow-left	Panah Kiri
+pptx.icon.arrow-up	Panah Atas
+pptx.icon.arrow-down	Panah Bawah
+pptx.icon.arrow-right-alt	Panah Kanan (Tipis)
+pptx.icon.turn-right	Belok Kanan
+pptx.icon.swap-horiz	Tukar Horizontal
+pptx.icon.document	Dokumen
+pptx.icon.folder	Map
+pptx.icon.chart	Bagan
+pptx.icon.table	Tabel
+pptx.icon.bar-chart	Bagan Batang
+pptx.icon.schedule	Jadwal
+pptx.icon.edit	Edit
+pptx.icon.save	Simpan
+pptx.icon.print	Cetak
+pptx.icon.search	Cari
+pptx.icon.image	Gambar
+pptx.icon.movie	Film
+pptx.icon.music	Musik
+pptx.icon.camera	Kamera
+pptx.icon.play	Putar
+pptx.icon.link	Tautan
+pptx.icon.globe	Bola dunia
+pptx.icon.chat	Balon Obrolan
+pptx.icon.presentation	Presentasi
+pptx.icon.check	Centang
+pptx.icon.close	Tutup
+pptx.icon.add	Tambah
+pptx.icon.info	Info
+pptx.icon.help	Bantuan
+pptx.icon.settings	Pengaturan
+pptx.icon.palette	Palet
+pptx.icon.lock	Kunci
+pptx.icon.sparkle	Kilau
+pptx.icon.badge	Lencana
+slideshow.ink.title	Anotasi Tinta
+slideshow.ink.prompt	Apakah Anda ingin menyimpan anotasi tinta?
+slideshow.ink.keep	Simpan
+slideshow.ink.discard	Buang
+pptx.insert.zoom	Zoom
+pptx.insert.slide-zoom	Zoom Slide…
+pptx.insert.section-zoom	Zoom Bagian…
+pptx.zoom.dialog.title	Sisipkan Zoom Slide
+pptx.zoom.dialog.prompt	Pilih slide yang akan di-zoom pada slide saat ini
+pptx.zoom.section.dialog.title	Sisipkan Zoom Bagian
+pptx.zoom.section.dialog.prompt	Pilih bagian yang akan di-zoom pada slide saat ini
+pptx.zoom.summary.dialog.title	Sisipkan Zoom Ringkasan
+pptx.zoom.summary.dialog.prompt	Pilih slide yang akan disertakan dalam Zoom Ringkasan
+pptx.insert.summary-zoom	Zoom Ringkasan...
+pptx.zoom.insert	Sisipkan
+pptx.zoom.cancel	Batal
+pptx.zoom.return-to-zoom	Kembali ke Zoom
+pptx.zoom.change-image	Ubah Gambar Zoom...
+pptx.zoom.reset-image	Setel Ulang Gambar Zoom
+pptx.zoom.background	Latar Belakang Zoom
+pptx.zoom.duration	Durasi
+pptx.zoom.duration-500	0,50 Detik
+pptx.zoom.duration-1000	1,00 Detik
+pptx.zoom.duration-1500	1,50 Detik
+pptx.zoom.duration-2000	2,00 Detik
+pptx.zoom.duration-2500	2,50 Detik
+pptx.chrome.radar	Radar
+pptx.chrome.filled-radar	Radar Terisi
+pptx.compat.recheck	Periksa Ulang
+pptx.compat.summary-hint	Memeriksa fitur yang tidak didukung oleh versi PowerPoint sebelumnya.
+pptx.compat.no-issues	Tidak ditemukan masalah kompatibilitas.
+pptx.compat.clean-desc	Presentasi ini sepenuhnya kompatibel dengan versi PowerPoint sebelumnya.
+pptx.compat.significant-loss	Kehilangan fungsi yang signifikan
+pptx.compat.minor-loss	Kehilangan fidelitas kecil
+pptx.compat.media-title	Media Tertaut (Video/Audio)
+pptx.compat.media-desc	Media tidak akan diputar di komputer yang tidak memiliki berkas tertaut. Sematkan agar ikut dibawa bersama presentasi.
+pptx.compat.svg-title	Grafik SVG
+pptx.compat.svg-desc	Gambar SVG tidak didukung di PowerPoint 2016 dan sebelumnya, dan akan diubah menjadi gambar raster atau hilang.
+pptx.compat.advanced-chart-title	Jenis Bagan Modern
+pptx.compat.advanced-chart-desc	Bagan ini tidak dapat diedit di versi PowerPoint sebelumnya dan akan ditampilkan sebagai gambar statis.
+pptx.compat.text-warp-title	Transformasi Teks WordArt
+pptx.compat.text-warp-desc	Transformasi teks akan diubah menjadi efek teks standar di versi sebelumnya.
+pptx.compat.cust-geom-title	Geometri Kustom
+pptx.compat.cust-geom-desc	Jalur bentuk kustom mungkin didekati atau tidak dapat diedit di versi sebelumnya.
+pptx.compat.effects-title	Efek Visual Lanjutan (Pantulan/Tepi Lembut/Bevel)
+pptx.compat.effects-desc	Efek visual ini akan disederhanakan atau dihapus di versi sebelumnya.
+pptx.clip.captions	Keterangan
+pptx.clip.caption.add	Sisipkan Keterangan…
+pptx.clip.caption.clear	Hapus Semua Keterangan
+pptx.autorecover-settings	Pengaturan Pemulihan Otomatis…
+pptx.recover-unsaved	Pulihkan Presentasi yang Belum Disimpan…
+pptx.autorecover.settings-title	Pengaturan Pemulihan Otomatis
+pptx.autorecover.section-general	Pengaturan Umum
+pptx.autorecover.enable-label	Simpan informasi Pemulihan Otomatis setiap
+pptx.autorecover.minutes-label	menit (1-120)
+pptx.autorecover.keep-unsaved-label	Simpan versi Pemulihan Otomatis terakhir jika saya menutup tanpa menyimpan
+pptx.autorecover.location-label	Lokasi berkas Pemulihan Otomatis
+pptx.autorecover.reset-location-btn	Setel Ulang ke Default
+pptx.autorecover.section-presentation	Pengecualian Presentasi
+pptx.autorecover.disable-presentation-label	Nonaktifkan Pemulihan Otomatis hanya untuk presentasi ini
+pptx.autorecover.save-now-btn	Simpan Cuplikan Pemulihan Otomatis Sekarang
+pptx.autorecover.cancel	Batal
+pptx.autorecover.save-btn	Simpan Pengaturan
+pptx.autorecover.saved-msg	Pengaturan Pemulihan Otomatis disimpan
+pptx.autorecover.now-done	Cuplikan Pemulihan Otomatis disimpan
+pptx.autorecover.now-failed	Gagal menyimpan cuplikan Pemulihan Otomatis
+pptx.autorecover.error-interval	Interval harus antara 1 dan 120 menit
+pptx.autorecover.error-path	Gagal membuat folder yang ditentukan
+pptx.autorecover.banner-title	PRESENTASI YANG DIPULIHKAN
+pptx.autorecover.banner-desc	Ini adalah versi Pemulihan Otomatis yang belum disimpan. Simpan sebagai berkas baru agar perubahan Anda tetap ada.
+pptx.autorecover.save-as	Simpan Sebagai…
+pptx.autorecover.discard	Tutup
+pptx.recover.panel-title	Pulihkan Presentasi yang Belum Disimpan
+pptx.recover.empty	Tidak ditemukan presentasi Pemulihan Otomatis
+pptx.recover.refresh-btn	Muat Ulang
+pptx.recover.open-btn	Buka
+pptx.recover.delete-btn	Hapus
+pptx.recover.opened-status	Presentasi yang dipulihkan telah dibuka
+pptx.recover.open-failed	Gagal membuka berkas
+pptx.recover.delete-done	Berkas pemulihan telah dihapus
+pptx.recover.delete-failed	Gagal menghapus berkas pemulihan
+
+pptx.layout.rename	Ganti Nama Tata Letak…
+pptx.layout.duplicate	Duplikat Tata Letak
+pptx.layout-panel.layout-not-found	Tata letak tidak ditemukan
+pptx.misc.layout-name	Nama Tata Letak
+pptx.layout-panel.copy-name	Salinan dari {name}
+pptx.layout.masters	Kelola Master Slide
+pptx.layout.master.rename	Ganti Nama Master…
+pptx.layout.master.duplicate	Duplikat Master
+pptx.layout.master.remove	Hapus Master
+pptx.print-panel.slides-print	Slide yang Dicetak
+pptx.print-panel.current-slide	Slide Saat Ini
+pptx.print-panel.custom-range	Rentang Kustom
+pptx.print-panel.slides-placeholder	misalnya 1,3,5-8
+pptx.print-panel.full-page-slides	Slide Satu Halaman Penuh
+pptx.print-panel.handouts-n-slides-per-page	Selebaran ({n} Slide Per Halaman)
+pptx.print-panel.color	Warna
+pptx.print-panel.grayscale	Skala Abu-abu
+pptx.print-panel.pure-black-white	Hitam Putih Murni
+pptx.print-panel.frame-slides	Bingkai Slide
+pptx.print-panel.print	Cetak
+pptx.print-panel.enter-slides-like-1-3	Masukkan slide seperti 1,3,5-8, dari 1 sampai {n}
+pptx.merge	Gabungkan Bentuk
+pptx.merge.union	Gabungan
+pptx.merge.combine	Kombinasi
+pptx.merge.fragment	Fragmen
+pptx.merge.intersect	Irisan
+pptx.merge.subtract	Kurangi
+pptx.notes-header-footer	Header dan Footer Catatan…
+pptx.notes-marks-panel.notes-header-footer	Header dan Footer Catatan
+pptx.edit-points	Edit Titik
+pptx.picture.compress	Kompres Gambar…
+pptx.compress.compression-options	Opsi Kompresi
+pptx.compress.delete-cropped-areas-pictures	Hapus area pangkas pada gambar
+pptx.compress.apply-only-selected-pictures	Terapkan hanya ke gambar yang dipilih
+pptx.compress.resolution	Resolusi
+pptx.compress.print-220-ppi	Cetak (220 ppi)
+pptx.compress.web-150-ppi	Web (150 ppi)
+pptx.compress.e-mail-96-ppi	Email (96 ppi)
+pptx.compress.compress-pictures	Kompres Gambar
+pptx.compress.no-pictures-can-made-smaller	Tidak ada gambar yang dapat dikecilkan
+pptx.compress.compressed-n-picture-s-before	Mengompres {n} gambar ({before} KB menjadi {after} KB)
+transition.morph	Morph
+transition.dir.by-object	Objek
+transition.dir.by-word	Kata
+transition.dir.by-char	Karakter
+pptx.video-link	Video (Tautan ke Berkas)…
+pptx.audio-link	Audio (Tautan ke Berkas)…
+pptx.clips.linked-file-was-not-found	Berkas tertaut tidak ditemukan: {path}
+pptx.clips.linking-file-not-available-here	Menautkan ke berkas tidak tersedia di sini
+pptx.spelling.check	Ejaan…
+pptx.autocorrect-options	Opsi Koreksi Otomatis…
+pptx.math.title	Persamaan
+pptx.math.hint	Ketik persamaan dalam bentuk linear (UnicodeMath) atau LaTeX (misalnya a/b, \frac{a}{b}, x^2, \sqrt{x+1}, \sum_{i=1}^n x)
+pptx.math.insert	Sisipkan
+pptx.ink.pen	Pena
+pptx.ink.pencil	Pensil
+pptx.ink.highlighter	Penyorot
+pptx.ink.eraser	Penghapus
+pptx.ink.ruler	Penggaris
+pptx.ink.ruler-angle	Sudut
+pptx.ink.ruler-length	Panjang
+pptx.ink.ruler-level	Tingkat
+pptx.ink.replay	Putar Ulang
+pptx.ink.replayed	Animasi putar ulang tinta disiapkan
+pptx.ink.to-shape	Tinta ke Bentuk
+pptx.ink.to-text	Tinta ke Teks
+pptx.ink.to-math	Tinta ke Persamaan
+pptx.ink.message.converted-text	Tinta telah diubah menjadi teks
+pptx.ink.message.converted-math	Tinta telah diubah menjadi persamaan
+pptx.spelling-panel.spelling	Ejaan
+pptx.spelling-panel.suggestions	Saran
+pptx.spelling-panel.no-suggestions	Tidak ada saran
+pptx.spelling-panel.change-all	Ubah Semua
+pptx.spelling-panel.ignore	Abaikan
+pptx.spelling-panel.ignore-all	Abaikan Semua
+pptx.spelling-panel.add-dictionary	Tambahkan ke Kamus
+pptx.spelling-panel.spell-checking-not-available	Pemeriksaan ejaan tidak tersedia di lingkungan ini
+pptx.spelling-panel.no-spelling-errors-found	Tidak ditemukan kesalahan ejaan
+pptx.print-panel.landscape-handouts	Selebaran lanskap
+pptx.print-panel.vertical-order-handouts	Selebaran dalam urutan vertikal
+pptx.master-view	Master Slide
+pptx.master-view.slide-master	Master Slide
+pptx.master-view.master-document-cannot-edited-yet	Master dokumen ini belum dapat diedit
+pptx.master-view.there-no-slide-master	Tidak ada master slide
+pptx.master-view.slide-master-view-undo-history	Tampilan Master Slide: riwayat batal akan dihapus saat Anda menutupnya
+pptx.master-view.slide-master-name	Master Slide: {name}
+pptx.master-view.close-master-view	Tutup Tampilan Master
+pptx.master-view.master-could-not-saved-error	Master tidak dapat disimpan: {error}
+pptx.master-view.slide-master-view-closed-undo	Tampilan Master Slide ditutup (riwayat batal telah dihapus)
+pptx.misc.close-slide-master-view-before	Tutup Tampilan Master Slide sebelum menyimpan
+pptx.master-view.size-pt	Ukuran
+pptx.master-view.color-rrggbb	Warna (RRGGBB)
+pptx.master-view.text-styles	Gaya Teks
+pptx.master-view.body	Isi
+pptx.master-view.level	Tingkat
+pptx.master-view.apply-style	Terapkan Gaya Ini
+pptx.notes-format	Pemformatan Teks Catatan
+pptx.notes-format.notes-document-cannot-formatted	Catatan dokumen ini belum dapat diformat
+pptx.notes-format.notes-formatting-undo-history	Pemformatan catatan: riwayat batal akan dihapus saat Anda menutupnya
+pptx.notes-format.notes-could-not-saved-error	Catatan tidak dapat disimpan: {error}
+pptx.notes-format.notes-formatting-closed-undo	Pemformatan catatan ditutup (riwayat batal telah dihapus)
+pptx.notes-format.select-notes-text-set-bold	Pilih teks catatan dan atur tebal, warna, ukuran, poin, dan lainnya seperti pada teks slide.
+pptx.notes-format.notes-formatting	Pemformatan Catatan
+pptx.notes-format.close-notes-formatting	Keluar dari mode pemformatan
+pptx.notes.edit-notes-formatting	Edit Pemformatan Catatan
+pptx.animation.path.custom	Jalur Kustom
+pptx.path-draw.custom-path-click-slide-place	Jalur kustom: klik slide untuk menempatkan titik; klik dua kali atau tekan Enter untuk selesai (Esc untuk membatalkan)
+pptx.smartart-to-shapes	Ubah SmartArt menjadi Bentuk
+pptx.smartart.smartart-has-parts-cannot	SmartArt ini memiliki bagian yang tidak dapat diubah menjadi bentuk
+pptx.animation.build	Animasi Teks
+pptx.animation.build.whole	Sebagai Satu Objek
+pptx.animation.build.paragraph	Per Paragraf
+pptx.handout-master	Master Selebaran
+pptx.notes-format.handout-master-undo-history	Master selebaran: riwayat batal akan dihapus saat Anda menutupnya
+pptx.notes-format.handout-master-closed-undo-history	Master selebaran ditutup (riwayat batal telah dihapus)
+pptx.notes-format.move-resize-boxes-set-size	Pindahkan dan ubah ukuran kotak, serta atur ukuran, warna, dan perataan teksnya (header kiri atas, tanggal kanan atas, footer kiri bawah, nomor halaman kanan bawah). Selebaran cetak menggunakannya.
+pptx.notes-format.close-handout-master	Keluar dari mode pemformatan
+pptx.notes-format.handout-master	Master Selebaran
+pptx.print-panel.notes-pages-1-slide-its	Halaman Catatan (1 slide beserta catatannya per halaman)
+pptx.modify-password	Kata Sandi untuk Mengubah…
+pptx.infobar.modify.title	Kata Sandi untuk Mengubah
+pptx.infobar.modify.message	Berkas ini dilindungi kata sandi untuk mengubah. Masukkan kata sandi untuk mengeditnya.
+pptx.infobar.modify.unlock	Masukkan Kata Sandi untuk Mengedit…
+pptx.modify-password.password-modify-uses-method-not	Kata sandi untuk mengubah ini menggunakan metode yang tidak didukung
+pptx.modify-password.password-information-file-damaged	Informasi kata sandi dalam berkas rusak
+pptx.modify-password.password-was-accepted-you-can	Kata sandi diterima. Anda sekarang dapat mengedit
+pptx.modify-password.password-modify-set-goes-into	Kata sandi untuk mengubah telah diatur (akan disimpan ke berkas saat Anda menyimpan)
+pptx.modify-password.password-modify-removed	Kata sandi untuk mengubah telah dihapus
+pptx.password-window.enter-password-modify	Masukkan Kata Sandi untuk Mengubah
+pptx.password-window.set-password-modify	Atur Kata Sandi untuk Mengubah
+pptx.password-window.password-needed-edit-file	Kata sandi yang diperlukan untuk mengedit berkas
+pptx.password-window.password-needed-edit-file-2	Kata sandi diperlukan untuk mengedit berkas ini
+pptx.password-window.open-read-only	Buka &Hanya Baca
+pptx.password-window.remove-password-modify	&Hapus Kata Sandi untuk Mengubah
+pptx.insert-chart.waterfall	Air Terjun
+pptx.insert-chart.histogram	Histogram
+pptx.insert-chart.pareto	Pareto
+pptx.insert-chart.funnel	Corong
+table.cell-size	Ukuran Sel…
+pptx.cell-size-panel.row-height-cm	Tinggi baris
+pptx.cell-size-panel.column-width-cm	Lebar kolom
+pptx.cell-size-panel.cell-size	Ukuran Sel
+pptx.cell-size-panel.height-width-must-numbers-0	Tinggi dan lebar harus berupa angka dari 0,25 sampai 1584 cm
+pptx.align.to-slide	Rata ke Slide
+pptx.autorecover.wasm-save-unsupported	Penyimpanan Pemulihan Otomatis tidak tersedia di versi web.
+color.palette.theme	Warna Tema
+color.palette.standard	Warna Standar
+color.palette.recent	Warna Terbaru
+color.theme.bg1	Latar Belakang 1
+color.theme.text1	Teks 1
+color.theme.bg2	Latar Belakang 2
+color.theme.text2	Teks 2
+color.theme.accent1	Aksen 1
+color.theme.accent2	Aksen 2
+color.theme.accent3	Aksen 3
+color.theme.accent4	Aksen 4
+color.theme.accent5	Aksen 5
+color.theme.accent6	Aksen 6
+color.theme.lighter	{name}, Lebih Terang {n}%
+color.theme.darker	{name}, Lebih Gelap {n}%
+_pptx.title-value	Judul: {value}
+_pptx.author-value	Penulis: {value}
+_pptx.subject-value	Subjek: {value}
+_pptx.keywords-value	Kata kunci: {value}
+_pptx.comments-value	Komentar: {value}
+_pptx.category-value	Kategori: {value}
+_pptx.manager-value	Manajer: {value}
+_pptx.company-value	Perusahaan: {value}
+_pptx.last-modified-by-value	Terakhir Diubah oleh: {value}
+_pptx.custom-properties-count	Properti Kustom ({count})
+_pptx.found-details	Ditemukan: {details}
+_pptx.count-comments-found	{count} komentar ditemukan
+_pptx.speaker-notes-found-on-count-slides	Catatan pembicara ditemukan di {count} slide
+_pptx.count-hidden-slides-found	{count} slide tersembunyi ditemukan
+_pptx.count-off-slide-objects-found	{count} objek di luar slide ditemukan
+_pptx.series-number	Seri {number}
+_pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
+_pptx.count-slides	({count} slide)
+_pptx.shape-n	Bentuk {n}
+_pptx.n-times	🔁{n} Kali
+_pptx.start-s-end-s	{start}s–{end}s
+_pptx.value-s	{value} detik
+_pptx.on-click-name	⚡️ Saat Diklik: {name}
+_pptx.on-bookmark-bookmark	🔖 Pada Bookmark: {bookmark}
+_pptx.recovered-file-name	[Dipulihkan] {file_name}
+_pptx.slide-slide-num-missing-slide-title	Slide {slide_num}: Judul slide hilang
+_pptx.slide-slide-num-missing-alternative-text-shape-n	Slide {slide_num}: Teks alternatif hilang ({shape_name})
+_pptx.slide-slide-num-media-is-missing-captions-shape	Slide {slide_num}: Media tidak memiliki keterangan ({shape_name})
+_pptx.slide-slide-num-table-header-row-is-not-set	Slide {slide_num}: Baris header tabel belum diatur
+_pptx.slide-slide-num-use-descriptive-link-text-displa	Slide {slide_num}: Gunakan teks tautan yang deskriptif ({display_label})
+_pptx.slide-slide-num-text-contrast-is-insufficient-sh	Slide {slide_num}: Kontras teks tidak memadai ({shape_name})
+_pptx.the-contrast-between-the-text-color-text-and-the	Kontras antara warna teks (#{text}) dan warna latar belakang (#{background}) rendah ({ratio}:1; disarankan {recommended}:1 atau lebih), sehingga teks mungkin sulit dibaca. Ubah warna teks atau latar belakang.
+_pptx.slide-slide-num-check-the-reading-order	Slide {slide_num}: Periksa urutan pembacaan
+_pptx.slide-slide-num-duplicate-slide-title-title	Slide {slide_num}: Judul slide duplikat ({title})
+_pptx.checked-again-count-issues	Diperiksa ulang: {count} masalah
+_pptx.slide-slide-num-shape-name	Slide {slide_num} - {shape_name}
+_pptx.group-n	Grup {n}
+_pptx.name-text	{name}: {text}
+_pptx.caption-track-language	Indonesia
+_pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[Keterangan]
+_pptx.stop	Berhenti
+_pptx.timeline	Lini Masa
+_pptx.with-previous	Bersama Sebelumnya
+_pptx.after-previous	Setelah Sebelumnya
+_pptx.entrance	Masuk
+_pptx.emphasis	Penekanan
+_pptx.exit	Keluar
+_pptx.motion-path	Jalur Gerak
+_pptx.once	Sekali
+_pptx.until-next-click	🔁 Sampai Klik Berikutnya
+_pptx.until-end-of-slide	🔁 Sampai Akhir Slide
+_pptx.reverse	↩️ Balik
+_pptx.none	↩️ Tidak Ada
+_pptx.rewind	⏪ Mundur
+_pptx.none-2	⏪ Tidak Ada
+_pptx.both	🌊 Keduanya
+_pptx.start	🌊 Mulai
+_pptx.end	🌊 Akhir
+_pptx.constant	🌊 Konstan
+_pptx.hold	⏹️ Tahan
+_pptx.hide	👻 Sembunyikan
+_pptx.dim	🔅 Redupkan
+_pptx.hide-on-next-click	⏭️ Sembunyikan saat Klik Berikutnya
+_pptx.time	Waktu
+_pptx.delay	Penundaan
+_pptx.direction	Arah
+_pptx.smooth-start	✓ Mulai Halus
+_pptx.smooth-end	✓ Akhir Halus
+_pptx.auto-reverse	✓ Putar Balik Otomatis
+_pptx.auto-reverse-2	Putar Balik Otomatis
+_pptx.don-t-hide	Tetap Tampilkan
+_pptx.dim-2	Redupkan
+_pptx.after-animation	Setelah Animasi
+_pptx.dim-color	Warna Redup
+_pptx.with-previous-2	Bersama Sebelumnya
+_pptx.after-previous-2	Setelah Sebelumnya
+_pptx.duration	Durasi
+_pptx.2-times	2 Kali
+_pptx.3-times	3 Kali
+_pptx.5-times	5 Kali
+_pptx.10-times	10 Kali
+_pptx.multiple-times	Beberapa Kali
+_pptx.repeat	Ulangi
+_pptx.rewind-when-done-playing	✓ Mundur Saat Selesai Diputar
+_pptx.rewind-when-done-playing-2	Mundur Saat Selesai Diputar
+_pptx.normal-click-or-auto	Normal (Klik atau Otomatis)
+_pptx.trigger-2	Pemicu
+_pptx.clear	Hapus
+_pptx.give-each-slide-a-title-so-screen-reader-users-c	Beri setiap slide judul agar pengguna pembaca layar dapat berpindah antar-slide.
+_pptx.add-alternative-text-so-people-with-low-vision-c	Tambahkan teks alternatif agar orang dengan penglihatan terbatas dapat memahami gambar dan bagan, atau tandai sebagai dekoratif.
+_pptx.add-closed-captions-webvtt-so-people-who-are-dea	Tambahkan keterangan tertutup (WebVTT) agar orang tuli, kurang pendengaran, atau yang tidak dapat memutar suara tetap dapat mengikuti kontennya.
+_pptx.add-alternative-text-to-the-shape-or-mark-it-as	Tambahkan teks alternatif ke bentuk, atau tandai sebagai dekoratif.
+_pptx.turn-on-the-header-row-option-so-screen-readers	Aktifkan opsi Baris Header agar pembaca layar dapat mengenali isi kolom tabel.
+_pptx.instead-of-showing-a-url-or-using-general-phrase	Alih-alih menampilkan URL atau menggunakan frasa umum seperti “klik di sini”, tulis teks yang menjelaskan konten atau tujuan tautan.
+_pptx.give-each-slide-a-unique-title-such-as-a-number	Beri setiap slide judul unik, seperti nomor atau subjudul, agar pengguna pembaca layar dapat membedakan slide.
+_pptx.insert-table	Sisipkan Tabel
+_pptx.insert-chart	Sisipkan Bagan
+_pptx.insert-picture	Sisipkan Gambar
+_pptx.insert-video	Sisipkan Video
+_pptx.drag-to-draw-a-line-shift-for-45-steps-esc-to-ca	Seret untuk menggambar garis (Shift untuk kelipatan 45°, Esc untuk membatalkan)
+_pptx.drag-to-draw-an-elbow-connector-esc-to-cancel	Seret untuk menggambar konektor siku (Esc untuk membatalkan)
+_pptx.drag-to-draw-a-curved-connector-esc-to-cancel	Seret untuk menggambar konektor melengkung (Esc untuk membatalkan)
+_pptx.drag-to-draw-freehand-esc-to-cancel	Seret untuk menggambar bebas (Esc untuk membatalkan)
+_pptx.wordart-default-text	Teks Anda di Sini
+_pptx.slide-n	Slide {n}
+_pptx.poster-image	Gambar Poster
+_pptx.kind-background	Latar Belakang {kind}
+_pptx.slide-n-of-total	Slide {n} dari {total}
+_pptx.left-indent-pt	Indentasi kiri
+_pptx.outer-shadow-count-shapes	Bayangan Luar ({count} bentuk)
+_pptx.100	100%
+_pptx.items	item
+_pptx.kind-count-shapes	{kind} ({count} bentuk)
+_pptx.return-to-normal-view	Kembali ke Tampilan Normal
+_pptx.first-line-indent-pt	Indentasi baris pertama
+_pptx.custom-show	Presentasi Kustom
+_pptx.add-captions	Tambahkan Keterangan
+_pptx.n-of-total	{n} dari {total}
+_pptx.speaker-notes	Catatan Pembicara
+_pptx.paragraph-line-spacing-spacing-indentation	Paragraf (Spasi Baris, Spasi, Indentasi)
+_pptx.this-file-is-not-a-picture	Berkas ini bukan gambar.
+_pptx.glow-count-shapes	Pendar ({count} bentuk)
+_pptx.can-t-save	Tidak dapat menyimpan.
+_pptx.enter-valid-values-in-points-for-line-spacing-pa	Masukkan nilai yang valid dalam pt untuk spasi baris, spasi paragraf, atau indentasi.
+_pptx.replace-fonts	Ganti Font
+_pptx.no-custom-shows-have-been-defined	(Belum ada presentasi kustom yang ditentukan.)
+pptx.master-view.placeholder.insert	Sisipkan Placeholder
+pptx.master-view.placeholder.title	Judul
+pptx.master-view.placeholder.text	Teks
+pptx.master-view.placeholder.content	Konten
+pptx.master-view.placeholder.picture	Gambar
+pptx.master-view.placeholder.chart	Bagan
+pptx.master-view.placeholder.table	Tabel
+pptx.master-view.placeholder.media	Media
+pptx.notes-master	Master Catatan
+pptx.notes-format.notes-master-undo-history	Master Catatan: riwayat batal akan dihapus saat Anda menutupnya
+pptx.notes-format.notes-master-closed-undo-history	Master Catatan ditutup (riwayat batal telah dihapus)
+pptx.notes-format.notes-master-help	Pindahkan dan ubah ukuran gambar slide, catatan, header, tanggal, footer, dan kotak nomor halaman, lalu ubah format teksnya. Gaya teks catatan menurut tingkat tidak berubah
+pptx.notes-format.close-notes-master	Keluar dari mode pemformatan
+pptx.notes-format.notes-master	Master Catatan
+pptx.slideshow.notes-smaller	Teks Lebih Kecil
+pptx.slideshow.notes-larger	Teks Lebih Besar
+pptx.slideshow.teleprompter	Teleprompter
+pptx.slideshow.teleprompter-speed	{n} pt/d
+pptx.edit-points.smooth	Titik Halus
+pptx.edit-points.straight	Titik Lurus
+pptx.edit-points.corner	Titik Sudut
+pptx.insert-chart.box-whisker	Kotak dan Kumis
+pptx.insert-chart.treemap	Treemap
+pptx.insert-chart.sunburst	Sunburst
+pptx.print-panel.outline	Garis Besar (judul dan teks slide)
+pptx.animation.build.word	Per Kata
+pptx.animation.build.letter	Per Huruf
+pptx.chart.ex.own-color	Warna Bagan Sendiri
+pptx.chart.ex.increase	Naik
+pptx.chart.ex.decrease	Turun
+pptx.chart.ex.total	Total
+pptx.math.insert-inline	Sisipkan Sebaris (di akhir teks bentuk yang dipilih)
+pptx.math.format-unicodemath	UnicodeMath
+pptx.math.format-latex	LaTeX
+pptx.math.copy-latex	Salin LaTeX
+pptx.math.copy-selection-latex	Salin Persamaan sebagai LaTeX
+pptx.math.latex-copied	LaTeX telah disalin ke papan klip
+pptx.color-mode	Warna/Skala Abu-abu
+pptx.view.color	Warna
+pptx.view.grayscale	Skala Abu-abu
+pptx.view.high-contrast	Hitam dan Putih
+pptx.accessibility-panel.high-contrast	Tampilan Kontras Tinggi
+pptx.accessibility-panel.color-view	Tampilan Warna
+pptx.ink.effects	Efek
+pptx.ink.custom-color	Warna Kustom
+pptx.ink.effect.rainbow	Pelangi
+pptx.ink.effect.galaxy	Galaksi
+pptx.ink.effect.lava	Lava
+pptx.ink.effect.ocean	Samudra
+pptx.ink.effect.rose-gold	Rose Gold
+pptx.ink.effect.gold	Emas
+pptx.ink.effect.silver	Perak
+pptx.ink.effect.bronze	Perunggu
+pptx.replace-fonts.substitute	Atur sebagai Pengganti
+pptx.replace-fonts.substitute-success	Atur font pengganti untuk "{target}" menjadi "{substitute}"
+pptx.replace-fonts.substitute-removed	Font pengganti untuk "{target}" telah dihapus
+pptx.replace-fonts.substitutions-title	Penggantian Font Aktif
+pptx.replace-fonts.missing-fonts-title	Font yang Hilang (Disarankan Penggantian atau Penyematan)
+pptx.replace-fonts.embedded-fonts-title	Font yang Disematkan dalam Berkas
+pptx.replace-fonts.embed-button	Sematkan Font
+pptx.replace-fonts.embed-success	Font "{name}" telah disematkan ke presentasi
+pptx.replace-fonts.remove-embed	Hapus Penyematan
+pptx.replace-fonts.remove-embed-success	Font tersemat "{name}" telah dihapus
+pptx.photo-album	Album Foto...
+pptx.photo-album.title	Album Foto
+pptx.photo-album.pictures-in-album	Gambar dalam album
+pptx.photo-album.move-up	Naikkan
+pptx.photo-album.move-down	Turunkan
+pptx.photo-album.remove	Hapus
+pptx.photo-album.picture-options	Opsi gambar
+pptx.photo-album.bw-on	☑ Semua gambar hitam putih
+pptx.photo-album.bw-off	Semua gambar hitam putih
+pptx.photo-album.captions-on	☑ Keterangan di bawah semua gambar
+pptx.photo-album.captions-off	Keterangan di bawah semua gambar
+pptx.photo-album.album-layout	Tata letak album
+pptx.photo-album.layout.fit-to-slide	Sesuaikan dengan slide
+pptx.photo-album.layout.1pic	1 gambar
+pptx.photo-album.layout.2pic	2 gambar
+pptx.photo-album.layout.4pic	4 gambar
+pptx.photo-album.layout.1pic-title	1 gambar dengan judul
+pptx.photo-album.layout.2pic-title	2 gambar dengan judul
+pptx.photo-album.layout.4pic-title	4 gambar dengan judul
+pptx.photo-album.frame-shape	Bentuk bingkai
+pptx.photo-album.frame.rect	Persegi Panjang
+pptx.photo-album.frame.round-rect	Persegi Panjang Sudut Bulat
+pptx.photo-album.frame.simple-white	Bingkai Sederhana, Putih
+pptx.photo-album.frame.simple-black	Bingkai Sederhana, Hitam
+pptx.photo-album.frame.compound-black	Bingkai Majemuk, Hitam
+pptx.photo-album.frame.center-shadow	Bayangan Tengah
+pptx.photo-album.frame.soft-edge	Tepi Lembut
+pptx.photo-album.create	Buat
+pptx.photo-album.create-success	Album foto berhasil dibuat
+pptx.photo-album.no-pictures	Tambahkan gambar ke album terlebih dahulu.
+pptx.animation.chart-build	Animasi Bagan
+pptx.animation.chart.whole	Sebagai Satu Objek
+pptx.animation.chart.series	Per Seri
+pptx.animation.chart.category	Per Kategori
+pptx.animation.chart.series-el	Per Elemen dalam Seri
+pptx.animation.chart.category-el	Per Elemen dalam Kategori
+pptx.animation.chart.anim-bg	Mulai dengan Menggambar Latar Belakang Bagan
+pptx.animation.dgm-build	Animasi SmartArt
+pptx.animation.dgm.whole	Sebagai Satu Objek
+pptx.animation.dgm.all	Sekaligus
+pptx.animation.dgm.one-by-one	Satu per Satu
+pptx.animation.dgm.level-at-once	Per Level Sekaligus
+pptx.animation.dgm.level-one-by-one	Per Level Satu per Satu
+pptx.insert.smartart.list	Daftar Blok Dasar
+pptx.insert.smartart.vlist	Daftar Poin Vertikal
+pptx.insert.smartart.process	Proses Dasar
+pptx.insert.smartart.chevron	Panah Chevron Berkelanjutan
+pptx.insert.smartart.cycle	Siklus Dasar
+pptx.insert.smartart.hierarchy	Bagan Organisasi
+pptx.insert.smartart.relationship	Hubungan Dasar
+pptx.insert.smartart.matrix	Matriks Dasar
+pptx.insert.smartart.pyramid	Piramida Dasar
+pptx.insert.smartart.picture	Daftar Aksen Gambar
+pptx.smartart.convert-text	Ubah menjadi SmartArt
+pptx.smartart.add-shape	Tambahkan Item ke SmartArt
+pptx.smartart.remove-shape	Hapus Item dari SmartArt
+pptx.smartart.add-assistant	Tambahkan Asisten
+pptx.smartart.move-up	Naikkan
+pptx.smartart.move-down	Turunkan
+pptx.smartart.promote	Naikkan Tingkat
+pptx.smartart.demote	Turunkan Tingkat
+pptx.smartart.text-pane	Panel Teks
+pptx.smartart.change-layout	Ubah Tata Letak
+pptx.smartart.layout.list	Daftar Blok Dasar
+pptx.smartart.layout.vlist	Daftar Poin Vertikal
+pptx.smartart.layout.process	Proses Dasar
+pptx.smartart.layout.chevron	Panah Chevron Berkelanjutan
+pptx.smartart.layout.cycle	Siklus Dasar
+pptx.smartart.layout.hierarchy	Bagan Organisasi
+pptx.smartart.layout.relationship	Hubungan Dasar
+pptx.smartart.layout.matrix	Matriks Dasar
+pptx.smartart.layout.pyramid	Piramida Dasar
+pptx.smartart.layout.picture	Daftar Aksen Gambar
+pptx.smartart.color	Ubah Warna
+pptx.smartart.color.colorful	Berwarna-warni
+pptx.smartart.color.accent1	Aksen 1 (Biru)
+pptx.smartart.color.accent2	Aksen 2 (Oranye)
+pptx.smartart.color.accent3	Aksen 3 (Hijau)
+pptx.smartart.color.outline	Garis Tepi
+pptx.review.compare	Bandingkan Presentasi…
+pptx.review.accept	Terima Perubahan
+pptx.review.accept-all	Terima Semua Perubahan
+pptx.review.reject	Tolak Perubahan
+pptx.review.reject-all	Tolak Semua Perubahan
+pptx.review.end-review	Akhiri Tinjauan
+pptx.compare.title	Bandingkan Presentasi
+pptx.compare.no-changes	Tidak ditemukan perbedaan. Presentasi identik.
+pptx.compare.accept	Terima
+pptx.compare.reject	Tolak
+pptx.compare.cannot-read	Tidak dapat membaca berkas presentasi pembanding.
+pptx.thesaurus	Kamus Sinonim
+pptx.thesaurus.select-word	Pilih bentuk atau teks yang berisi kata
+pptx.thesaurus.lookup	Mencari sinonim untuk "{word}"
+pptx.audio.record	Rekam
+pptx.audio.stop	Berhenti
+pptx.audio.record-title	Rekam Audio
+pptx.audio.recorded-sound-default	Suara Rekaman
+pptx.audio.sound-name	Nama
+pptx.audio.total-sound-length	Total panjang suara
+pptx.audio.status-ready	Siap
+pptx.audio.status-recording	Merekam...
+pptx.audio.status-recorded	Direkam
+pptx.audio.insert-to-slide	Sisipkan ke Slide
+pptx.audio.recorded-inserted	Audio "{name}" telah disisipkan
+pptx.audio-record	Rekam Audio…
+pptx.media.section-title	Kompres Media & Kompatibilitas
+pptx.media.media-count	{count} berkas media
+pptx.media.compress	Kompres Media
+pptx.media.compress-1080p	HD Penuh (1080p)
+pptx.media.compress-720p	HD (720p)
+pptx.media.compress-480p	Standar (480p)
+pptx.media.optimize-compatibility	Optimalkan Kompatibilitas
+pptx.media.no-media-found	Tidak ada media ditemukan dalam presentasi ini
+pptx.media.already-compressed	Media sudah dikompres
+pptx.media.compressed-report	Media yang dikompres: menghemat {saved} KB
+pptx.media.optimized-compatible	Semua media telah dioptimalkan untuk kompatibilitas
+pptx.3d-model	Model 3D…
+pptx.3d-model.not-available-here	Penyisipan model 3D tidak tersedia di lingkungan ini.
+pptx.insert-object	Sisipkan Objek…
+pptx.insert-object.not-available-here	Penyisipan objek tidak tersedia di lingkungan ini.
+pptx.table.distribute	Distribusikan
+table.remove-table	Hapus Tabel
+pptx.text.edit	Edit Teks
+pptx.grid-and-guides	Kisi dan Panduan
+pptx.format-shape	Format Bentuk…
+pptx.format-picture	Format Gambar…
+pptx.text-direction	Arah Teks
+pptx.text.autofit	Sesuaikan Teks Otomatis
+pptx.3d-model.panel	Pengaturan Model 3D…
+pptx.3d-model.title	Pengaturan Model 3D
+pptx.3d-model.views	Tampilan Model Bawaan
+pptx.3d-model.view.default	Default (Depan)
+pptx.3d-model.view.above	Atas
+pptx.3d-model.view.below	Bawah
+pptx.3d-model.view.left	Kiri
+pptx.3d-model.view.right	Kanan
+pptx.3d-model.view.iso-top-left	Isometrik (Kiri Atas)
+pptx.3d-model.view.iso-top-right	Isometrik (Kanan Atas)
+pptx.3d-model.view.iso-bottom-left	Isometrik (Kiri Bawah)
+pptx.3d-model.view.iso-bottom-right	Isometrik (Kanan Bawah)
+pptx.3d-model.view.front-ortho	Ortografis (Depan)
+pptx.3d-model.rotation	Rotasi 3 Sumbu (X / Y / Z)
+pptx.3d-model.rot-x	Rotasi X
+pptx.3d-model.rot-y	Rotasi Y
+pptx.3d-model.rot-z	Rotasi Z
+pptx.3d-model.pan-zoom	Geser & Perbesar
+pptx.3d-model.pan-left	← Geser Kiri
+pptx.3d-model.pan-right	Geser Kanan →
+pptx.3d-model.pan-up	↑ Geser Atas
+pptx.3d-model.pan-down	↓ Geser Bawah
+pptx.3d-model.zoom-in	Perbesar (+25%)
+pptx.3d-model.zoom-out	Perkecil (-25%)
+pptx.3d-model.pos-size	Posisi & Ukuran Model
+pptx.3d-model.width-plus	Lebar +10%
+pptx.3d-model.width-minus	Lebar -10%
+pptx.3d-model.height-plus	Tinggi +10%
+pptx.3d-model.height-minus	Tinggi -10%
+pptx.3d-model.reset	Setel Ulang Model 3D
+pptx.3d-model.reset-size	Setel Ulang Model & Ukuran
+pptx.3d-model.scenes	Pilihan & Pemutaran Adegan
+pptx.3d-model.scene.1	Adegan 1 (Default)
+pptx.3d-model.scene.2	Adegan 2 (Meledak)
+pptx.3d-model.scene.3	Adegan 3 (Berputar)
+pptx.3d-model.scene.4	Adegan 4 (Berdenyut)
+pptx.3d-model.play	Putar
+pptx.3d-model.pause	Jeda
+pptx.3d-model.animations	Efek Animasi 3D
+pptx.3d-model.anim.arrive	Datang
+pptx.3d-model.anim.turntable	Meja Putar
+pptx.3d-model.anim.swing	Ayun
+pptx.3d-model.anim.jump-turn	Lompat & Putar
+pptx.3d-model.anim.leave	Pergi
+pptx.record-preview	Pratinjau Rekaman…
+pptx.record-preview.title	Pratinjau Rekaman
+pptx.record-preview.play	Putar
+pptx.record-preview.pause	Jeda
+pptx.record-preview.prev-slide	Sebelumnya
+pptx.record-preview.next-slide	Berikutnya
+pptx.record-preview.seconds	Waktu slide
+pptx.record-preview.on-click	Saat diklik
+pptx.record-preview.automatic	Otomatis
+pptx.record-preview.start-show	Mulai Presentasi dari Slide Saat Ini
+pptx.screen-reader	Navigasi Pembaca Layar…
+pptx.screen-reader.title	Navigasi Pembaca Layar
+pptx.screen-reader.current	Pengumuman Saat Ini
+pptx.screen-reader.prev	Sebelumnya
+pptx.screen-reader.next	Berikutnya
+pptx.screen-reader.read-aloud	Bacakan Item Saat Ini
+pptx.screen-reader.stop-aloud	Hentikan Pembacaan
+pptx.screen-reader.filter.all	Semua
+pptx.screen-reader.filter.title	Judul
+pptx.screen-reader.filter.text	Isi & Teks
+pptx.screen-reader.filter.table	Tabel
+pptx.screen-reader.filter.chart	Bagan
+pptx.screen-reader.filter.media	Gambar & Media
+pptx.screen-reader.filter.notes	Catatan & Komentar
+pptx.trust-center	Pusat Kepercayaan…
+pptx.trust-center.title	Pusat Kepercayaan & Pengaturan Keamanan
+pptx.trust-center.links-warning	Tampilkan peringatan saat membuka presentasi dengan tautan eksternal
+pptx.trust-center.media-warning	Konfirmasi sebelum memutar media eksternal atau klip tertaut
+pptx.trust-center.protected-view	Buka berkas dari lokasi tidak tepercaya di Tampilan Terproteksi (hanya baca)
+pptx.trust-center.macro-note	Berkas dengan makro (.pptm / .ppsm / .potm) dipertahankan dengan aman saat disimpan ulang tanpa menjalankan kode VBA.
+pptx.common.close	Tutup
+pptx.compare.kind.text-box	Kotak Teks
+pptx.compare.kind.picture	Gambar
+pptx.compare.kind.chart	Bagan
+pptx.compare.kind.line	Garis
+pptx.compare.kind.shape	Bentuk
+pptx.compare.kind.table	Tabel
+pptx.compare.kind.object	Objek
+pptx.compare.title-count	{title} ({n} perubahan)
+pptx.compare.slide-added	➕ [Slide ditambahkan] Slide {n}: {title}
+pptx.compare.slide-deleted	➖ [Slide dihapus] Slide {n}: {title}
+pptx.compare.slide-modified	📝 Slide {n}: {title}
+pptx.compare.shape-added	  - Bentuk ditambahkan: {kind}
+pptx.compare.shape-deleted	  - Bentuk dihapus: {name}
+pptx.compare.text-changed	  - Teks diubah ({name}): "{old}" → "{new}"
+pptx.compare.frame-changed	  - Posisi dan ukuran diubah: {name}
+pptx.compare.notes-changed	  - Catatan diubah: "{old}" → "{new}"
+pptx.smartart.item.item-n	Item {n}
+pptx.smartart.item.step-n	Langkah {n}
+pptx.smartart.item.plan	Rencana
+pptx.smartart.item.do	Lakukan
+pptx.smartart.item.evaluate	Evaluasi
+pptx.smartart.item.improve	Perbaiki
+pptx.smartart.item.leader	Pemimpin
+pptx.smartart.item.member-a	Anggota A
+pptx.smartart.item.member-b	Anggota B
+pptx.smartart.item.element-a	Elemen A
+pptx.smartart.item.element-b	Elemen B
+pptx.smartart.item.quadrant-n	Kuadran {n}
+pptx.smartart.item.quadrant	Kuadran
+pptx.smartart.item.top	Atas
+pptx.smartart.item.middle	Tengah
+pptx.smartart.item.base	Dasar
+pptx.smartart.item.item-a	Item A
+pptx.smartart.item.assistant	Asisten
+pptx.smartart.color.blue-short	Biru
+pptx.smartart.color.orange-short	Oranye
+pptx.smartart.color.green-short	Hijau
+pptx.smartart.color.outline-short	Garis Tepi
+pptx.smartart.select-prompt	Pilih grafik SmartArt.
+pptx.smartart.item.item-b	Item B
+pptx.find.clear	Hapus
+pptx.inspect.remove-properties	Hapus Properti dan Informasi Pribadi
+pptx.chart.legend.trendline.linear	Linear ({series})
+pptx.chart.legend.trendline.exp	Eksp. ({series})
+pptx.chart.legend.trendline.log	Logaritmik ({series})
+pptx.chart.legend.trendline.poly	Polin. ({series})
+pptx.chart.legend.trendline.power	Pangkat ({series})
+pptx.chart.legend.trendline.moving-avg	{period} per. Rata-rata Bergerak ({series})
+pptx.tools.word-count	Slide: {slides}, Kata: {words}, Karakter (tanpa spasi): {chars}
+
+pptx.common.automatic	Otomatis
+pptx.common.seconds-unit	d
+pptx.paragraph-panel.keep-existing	Pertahankan saat ini
+pptx.smartart.add-item-short	Tambah
+pptx.3d-model.zoom	Perbesar
+pptx.guides.add-vertical	Tambah Panduan Vertikal
+pptx.guides.add-horizontal	Tambah Panduan Horizontal
+pptx.guides.remove-all	Hapus Semua Panduan
+pptx.master-view.rename	Ganti Nama
+pptx.master-view.duplicate-layout	Duplikat Tata Letak
+pptx.master-view.delete-layout	Hapus Tata Letak
+pptx.master-view.apply-to-slide	Terapkan ke Slide dan Tutup
+pptx.master-view.layout-in-use	Tata letak yang digunakan slide tidak dapat dihapus.
+pptx.animation.preset.blinds	Jalusi
+pptx.animation.preset.blinds.horizontal	Horizontal
+pptx.animation.preset.blinds.vertical	Vertikal
+pptx.animation.preset.box	Kotak
+pptx.animation.preset.box.in	Masuk
+pptx.animation.preset.box.out	Keluar
+pptx.animation.preset.checkerboard	Papan Catur
+pptx.animation.preset.checkerboard.across	Melintang
+pptx.animation.preset.checkerboard.down	Ke Bawah
+pptx.animation.preset.circle	Lingkaran
+pptx.animation.preset.circle.in	Masuk
+pptx.animation.preset.circle.out	Keluar
+pptx.animation.preset.diamond	Berlian
+pptx.animation.preset.diamond.in	Masuk
+pptx.animation.preset.diamond.out	Keluar
+pptx.animation.preset.peek	Mengintip
+pptx.animation.preset.peek.bottom	Dari Bawah
+pptx.animation.preset.peek.left	Dari Kiri
+pptx.animation.preset.peek.right	Dari Kanan
+pptx.animation.preset.peek.top	Dari Atas
+pptx.animation.preset.plus	Plus
+pptx.animation.preset.plus.in	Masuk
+pptx.animation.preset.plus.out	Keluar
+pptx.animation.preset.randombar	Batang Acak
+pptx.animation.preset.randombar.horizontal	Horizontal
+pptx.animation.preset.randombar.vertical	Vertikal
+pptx.animation.preset.split	Pisah
+pptx.animation.preset.split.out-vertical	Vertikal Keluar
+pptx.animation.preset.split.in-vertical	Vertikal Masuk
+pptx.animation.preset.split.out-horizontal	Horizontal Keluar
+pptx.animation.preset.split.in-horizontal	Horizontal Masuk
+pptx.animation.preset.strips	Garis Diagonal
+pptx.animation.preset.strips.down-left	Kiri Bawah
+pptx.animation.preset.strips.up-left	Kiri Atas
+pptx.animation.preset.strips.down-right	Kanan Bawah
+pptx.animation.preset.strips.up-right	Kanan Atas
+pptx.animation.preset.other	Efek Lainnya
+transition.checker	Papan Catur
+transition.blinds	Jalusi
+transition.comb	Sisir
+transition.strips	Garis Diagonal
+transition.wedge	Baji
+transition.diamond	Berlian
+transition.plus	Plus
+transition.random	Acak
+transition.newsflash	Kilat Berita
+transition.switch	Sakelar
+transition.flip	Balik
+transition.honeycomb	Sarang Lebah
+transition.cube	Kubus
+transition.box	Kotak
+transition.rotate	Putar
+transition.orbit	Orbit
+transition.doors	Pintu
+transition.window	Jendela
+transition.ferris	Bianglala
+transition.gallery	Galeri
+transition.conveyor	Ban Berjalan
+transition.pan	Geser
+transition.warp	Lengkung
+transition.flythrough	Terbang Melewati
+transition.flash	Kilatan
+transition.shred	Cincang
+transition.reveal	Ungkap
+transition.wheelReverse	Jam
+transition.curtains	Tirai
+transition.wind	Angin
+transition.prestige	Prestise
+transition.fracture	Retak
+transition.crush	Hancur
+transition.peelOff	Kupas
+transition.pageCurlDouble	Lipatan Halaman Ganda
+transition.pageCurlSingle	Lipatan Halaman Tunggal
+transition.airplane	Pesawat
+transition.origami	Origami
+transition.fallOver	Roboh
+transition.drape	Tirai Jatuh
+transition.dir.left-down	Dari Kiri Bawah
+transition.dir.left-up	Dari Kiri Atas
+transition.dir.right-down	Dari Kanan Bawah
+transition.dir.right-up	Dari Kanan Atas
+transition.dir.center	Dari Tengah
+transition.dir.smoothly	Halus
+transition.dir.through-black	Melalui Hitam
+transition.dir.strips-in	Garis Masuk
+transition.dir.strips-out	Garis Keluar
+transition.dir.rects-in	Persegi Panjang Masuk
+transition.dir.rects-out	Persegi Panjang Keluar
+pptx.animation.trigger.shape-click	Saat Diklik pada Bentuk
+pptx.animation.trigger.target	Bentuk
+pptx.animation.unit.seconds	d
+pptx.gradient-panel.path-shape	Bentuk
+pptx.gradient-panel.stop-n	Titik Henti {n}
+pptx.animation.pane.col.order	Urutan
+pptx.animation.pane.col.effect	Bentuk dan efek
+pptx.animation.pane.total	Total {s} d
+pptx.zoom.summary-section	Bagian Ringkasan
+pptx.zoom.summary-needs-sections	Zoom ringkasan memerlukan bagian. Tambahkan bagian terlebih dahulu.
+pptx.notes-format.close-format-editing	Tutup Pengeditan Format
+pptx.animation.media.play	Putar
+pptx.animation.media.pause	Jeda
+pptx.animation.media.stop	Berhenti
+pptx.animation.media.class	Media
+pptx.animation.panel.effect-change	Ubah efek
+transition.dir.smoothly-left	Halus dari Kiri
+transition.dir.smoothly-right	Halus dari Kanan
+transition.dir.through-black-left	Melalui Hitam dari Kiri
+transition.dir.through-black-right	Melalui Hitam dari Kanan
+transition.dir.diamonds-right	Berlian dari Kanan
+transition.dir.diamonds-down	Berlian dari Bawah
+transition.dir.diamonds-left	Berlian dari Kiri
+transition.dir.diamonds-up	Berlian dari Atas
+transition.dir.hexagons-right	Segi Enam dari Kanan
+transition.dir.hexagons-down	Segi Enam dari Bawah
+transition.dir.hexagons-left	Segi Enam dari Kiri
+transition.dir.hexagons-up	Segi Enam dari Atas
+transition.dir.in-bounce	Masuk dengan Memantul
+transition.dir.out-bounce	Keluar dengan Memantul
+# Nama efek animasi PowerPoint (dibuat oleh scripts/gen-animation-presets.py)
+pptx.animation.cat.entr.1	Muncul
+pptx.animation.cat.entr.2	Terbang Masuk
+pptx.animation.cat.entr.2.1	Atas
+pptx.animation.cat.entr.2.2	Kanan
+pptx.animation.cat.entr.2.4	Bawah
+pptx.animation.cat.entr.2.8	Kiri
+pptx.animation.cat.entr.2.9	Kiri Atas
+pptx.animation.cat.entr.2.3	Kanan Atas
+pptx.animation.cat.entr.2.6	Kanan Bawah
+pptx.animation.cat.entr.2.12	Kiri Bawah
+pptx.animation.cat.entr.3	Jalusi
+pptx.animation.cat.entr.3.10	Horizontal
+pptx.animation.cat.entr.3.5	Vertikal
+pptx.animation.cat.entr.4	Kotak
+pptx.animation.cat.entr.4.16	Masuk
+pptx.animation.cat.entr.4.32	Keluar
+pptx.animation.cat.entr.5	Papan Catur
+pptx.animation.cat.entr.5.10	Horizontal
+pptx.animation.cat.entr.5.5	Vertikal
+pptx.animation.cat.entr.6	Lingkaran
+pptx.animation.cat.entr.6.16	Masuk
+pptx.animation.cat.entr.6.32	Keluar
+pptx.animation.cat.entr.7	Merayap Masuk
+pptx.animation.cat.entr.7.1	Atas
+pptx.animation.cat.entr.7.2	Kanan
+pptx.animation.cat.entr.7.4	Bawah
+pptx.animation.cat.entr.7.8	Kiri
+pptx.animation.cat.entr.8	Berlian
+pptx.animation.cat.entr.8.16	Masuk
+pptx.animation.cat.entr.8.32	Keluar
+pptx.animation.cat.entr.9	Larut Masuk
+pptx.animation.cat.entr.10	Pudar
+pptx.animation.cat.entr.11	Kilat Sekali
+pptx.animation.cat.entr.12	Mengintip Masuk
+pptx.animation.cat.entr.12.1	Atas
+pptx.animation.cat.entr.12.2	Kanan
+pptx.animation.cat.entr.12.4	Bawah
+pptx.animation.cat.entr.12.8	Kiri
+pptx.animation.cat.entr.13	Plus
+pptx.animation.cat.entr.13.16	Masuk
+pptx.animation.cat.entr.13.32	Keluar
+pptx.animation.cat.entr.14	Batang Acak
+pptx.animation.cat.entr.14.10	Horizontal
+pptx.animation.cat.entr.14.5	Vertikal
+pptx.animation.cat.entr.15	Spiral Masuk
+pptx.animation.cat.entr.16	Pisah
+pptx.animation.cat.entr.16.26	Horizontal Masuk
+pptx.animation.cat.entr.16.42	Horizontal Keluar
+pptx.animation.cat.entr.16.21	Vertikal Masuk
+pptx.animation.cat.entr.16.37	Vertikal Keluar
+pptx.animation.cat.entr.17	Regang
+pptx.animation.cat.entr.17.1	Atas
+pptx.animation.cat.entr.17.2	Kanan
+pptx.animation.cat.entr.17.4	Bawah
+pptx.animation.cat.entr.17.8	Kiri
+pptx.animation.cat.entr.17.10	Horizontal
+pptx.animation.cat.entr.18	Garis Diagonal
+pptx.animation.cat.entr.18.9	Kiri Atas
+pptx.animation.cat.entr.18.3	Kanan Atas
+pptx.animation.cat.entr.18.6	Kanan Bawah
+pptx.animation.cat.entr.18.12	Kiri Bawah
+pptx.animation.cat.entr.19	Putar Balik
+pptx.animation.cat.entr.19.10	Horizontal
+pptx.animation.cat.entr.19.5	Vertikal
+pptx.animation.cat.entr.20	Baji
+pptx.animation.cat.entr.21	Roda
+pptx.animation.cat.entr.21.1	1 jari-jari
+pptx.animation.cat.entr.21.2	2 jari-jari
+pptx.animation.cat.entr.21.3	3 jari-jari
+pptx.animation.cat.entr.21.4	4 jari-jari
+pptx.animation.cat.entr.21.8	8 jari-jari
+pptx.animation.cat.entr.22	Sapu
+pptx.animation.cat.entr.22.1	Atas
+pptx.animation.cat.entr.22.2	Kanan
+pptx.animation.cat.entr.22.4	Bawah
+pptx.animation.cat.entr.22.8	Kiri
+pptx.animation.cat.entr.23	Zoom Dasar
+pptx.animation.cat.entr.23.16	Masuk
+pptx.animation.cat.entr.23.32	Keluar
+pptx.animation.cat.entr.23.272	Masuk Sedikit
+pptx.animation.cat.entr.23.528	Masuk Tengah
+pptx.animation.cat.entr.23.288	Keluar Sedikit
+pptx.animation.cat.entr.23.36	Keluar Bawah
+pptx.animation.cat.entr.24	Efek Acak
+pptx.animation.cat.entr.25	Bumerang
+pptx.animation.cat.entr.26	Memantul
+pptx.animation.cat.entr.27	Ungkap Warna
+pptx.animation.cat.entr.28	Kredit
+pptx.animation.cat.entr.29	Lambat Masuk
+pptx.animation.cat.entr.30	Melayang
+pptx.animation.cat.entr.31	Membesar & Berputar
+pptx.animation.cat.entr.34	Kecepatan Cahaya
+pptx.animation.cat.entr.35	Kincir
+pptx.animation.cat.entr.37	Naik ke Atas
+pptx.animation.cat.entr.38	Desir
+pptx.animation.cat.entr.39	Garis Tipis
+pptx.animation.cat.entr.40	Membuka
+pptx.animation.cat.entr.41	Cambuk
+pptx.animation.cat.entr.42	Melayang ke Atas (Naik)
+pptx.animation.cat.entr.43	Berputar di Tengah
+pptx.animation.cat.entr.45	Putar Pudar
+pptx.animation.cat.entr.47	Melayang ke Bawah (Turun)
+pptx.animation.cat.entr.48	Lemparan
+pptx.animation.cat.entr.49	Pemutar
+pptx.animation.cat.entr.50	Melar
+pptx.animation.cat.entr.51	Zip
+pptx.animation.cat.entr.52	Busur ke Atas
+pptx.animation.cat.entr.53	Zoom (Zoom Pudar)
+pptx.animation.cat.entr.53.16	Masuk
+pptx.animation.cat.entr.53.528	Masuk Tengah
+pptx.animation.cat.entr.54	Meluncur
+pptx.animation.cat.entr.55	Memekar
+pptx.animation.cat.entr.56	Balik
+pptx.animation.cat.entr.58	Lipat
+pptx.animation.cat.exit.1	Hilang
+pptx.animation.cat.exit.2	Terbang Keluar
+pptx.animation.cat.exit.2.1	Atas
+pptx.animation.cat.exit.2.2	Kanan
+pptx.animation.cat.exit.2.4	Bawah
+pptx.animation.cat.exit.2.8	Kiri
+pptx.animation.cat.exit.2.9	Kiri Atas
+pptx.animation.cat.exit.2.3	Kanan Atas
+pptx.animation.cat.exit.2.6	Kanan Bawah
+pptx.animation.cat.exit.2.12	Kiri Bawah
+pptx.animation.cat.exit.3	Jalusi
+pptx.animation.cat.exit.3.10	Horizontal
+pptx.animation.cat.exit.3.5	Vertikal
+pptx.animation.cat.exit.4	Kotak
+pptx.animation.cat.exit.4.16	Masuk
+pptx.animation.cat.exit.4.32	Keluar
+pptx.animation.cat.exit.5	Papan Catur
+pptx.animation.cat.exit.5.10	Horizontal
+pptx.animation.cat.exit.5.5	Vertikal
+pptx.animation.cat.exit.6	Lingkaran
+pptx.animation.cat.exit.6.16	Masuk
+pptx.animation.cat.exit.6.32	Keluar
+pptx.animation.cat.exit.7	Merayap Keluar
+pptx.animation.cat.exit.7.1	Atas
+pptx.animation.cat.exit.7.2	Kanan
+pptx.animation.cat.exit.7.4	Bawah
+pptx.animation.cat.exit.7.8	Kiri
+pptx.animation.cat.exit.8	Berlian
+pptx.animation.cat.exit.8.16	Masuk
+pptx.animation.cat.exit.8.32	Keluar
+pptx.animation.cat.exit.9	Larut Keluar
+pptx.animation.cat.exit.10	Pudar
+pptx.animation.cat.exit.11	Kilat Sekali
+pptx.animation.cat.exit.12	Mengintip Keluar
+pptx.animation.cat.exit.12.1	Atas
+pptx.animation.cat.exit.12.2	Kanan
+pptx.animation.cat.exit.12.4	Bawah
+pptx.animation.cat.exit.12.8	Kiri
+pptx.animation.cat.exit.13	Plus
+pptx.animation.cat.exit.13.16	Masuk
+pptx.animation.cat.exit.13.32	Keluar
+pptx.animation.cat.exit.14	Batang Acak
+pptx.animation.cat.exit.14.10	Horizontal
+pptx.animation.cat.exit.14.5	Vertikal
+pptx.animation.cat.exit.15	Spiral Keluar
+pptx.animation.cat.exit.16	Pisah
+pptx.animation.cat.exit.16.26	Horizontal Masuk
+pptx.animation.cat.exit.16.42	Horizontal Keluar
+pptx.animation.cat.exit.16.21	Vertikal Masuk
+pptx.animation.cat.exit.16.37	Vertikal Keluar
+pptx.animation.cat.exit.17	Regang
+pptx.animation.cat.exit.17.1	Atas
+pptx.animation.cat.exit.17.2	Kanan
+pptx.animation.cat.exit.17.4	Bawah
+pptx.animation.cat.exit.17.8	Kiri
+pptx.animation.cat.exit.17.10	Horizontal
+pptx.animation.cat.exit.18	Garis Diagonal
+pptx.animation.cat.exit.18.9	Kiri Atas
+pptx.animation.cat.exit.18.3	Kanan Atas
+pptx.animation.cat.exit.18.6	Kanan Bawah
+pptx.animation.cat.exit.18.12	Kiri Bawah
+pptx.animation.cat.exit.19	Putar Balik
+pptx.animation.cat.exit.19.10	Horizontal
+pptx.animation.cat.exit.19.5	Vertikal
+pptx.animation.cat.exit.20	Baji
+pptx.animation.cat.exit.21	Roda
+pptx.animation.cat.exit.21.1	1 jari-jari
+pptx.animation.cat.exit.21.2	2 jari-jari
+pptx.animation.cat.exit.21.3	3 jari-jari
+pptx.animation.cat.exit.21.4	4 jari-jari
+pptx.animation.cat.exit.21.8	8 jari-jari
+pptx.animation.cat.exit.22	Sapu
+pptx.animation.cat.exit.22.1	Atas
+pptx.animation.cat.exit.22.2	Kanan
+pptx.animation.cat.exit.22.4	Bawah
+pptx.animation.cat.exit.22.8	Kiri
+pptx.animation.cat.exit.23	Zoom Dasar
+pptx.animation.cat.exit.23.16	Masuk
+pptx.animation.cat.exit.23.32	Keluar Bawah
+pptx.animation.cat.exit.23.272	Masuk Sedikit
+pptx.animation.cat.exit.23.288	Keluar Sedikit
+pptx.animation.cat.exit.24	Efek Acak
+pptx.animation.cat.exit.25	Bumerang
+pptx.animation.cat.exit.26	Memantul
+pptx.animation.cat.exit.27	Ungkap Warna
+pptx.animation.cat.exit.28	Putar Balik
+pptx.animation.cat.exit.29	Lambat Masuk
+pptx.animation.cat.exit.30	Melayang
+pptx.animation.cat.exit.31	Membesar & Berputar
+pptx.animation.cat.exit.34	Kecepatan Cahaya
+pptx.animation.cat.exit.35	Kincir
+pptx.animation.cat.exit.37	Naik ke Atas
+pptx.animation.cat.exit.38	Desir
+pptx.animation.cat.exit.39	Garis Tipis
+pptx.animation.cat.exit.40	Membuka
+pptx.animation.cat.exit.41	Cambuk
+pptx.animation.cat.exit.42	Melayang Keluar
+pptx.animation.cat.exit.43	Berputar di Tengah
+pptx.animation.cat.exit.45	Putar Pudar
+pptx.animation.cat.exit.47	Melayang Keluar ke Bawah
+pptx.animation.cat.exit.48	Lemparan
+pptx.animation.cat.exit.49	Pemutar
+pptx.animation.cat.exit.50	Melar
+pptx.animation.cat.exit.51	Zip
+pptx.animation.cat.exit.52	Busur ke Atas
+pptx.animation.cat.exit.53	Zoom (Zoom Pudar)
+pptx.animation.cat.exit.53.32	Masuk Tengah
+pptx.animation.cat.exit.54	Meluncur
+pptx.animation.cat.exit.55	Memekar
+pptx.animation.cat.exit.56	Balik
+pptx.animation.cat.exit.58	Lipat
+pptx.animation.cat.emph.36	Kilau
+pptx.animation.cat.emph.1	Ubah Warna Isian
+pptx.animation.cat.emph.2	Ubah Font
+pptx.animation.cat.emph.3	Ubah Warna Font
+pptx.animation.cat.emph.4	Ubah Ukuran Font
+pptx.animation.cat.emph.5	Ubah Gaya Font
+pptx.animation.cat.emph.6	Membesar/Mengecil
+pptx.animation.cat.emph.7	Ubah Warna Garis
+pptx.animation.cat.emph.8	Putar
+pptx.animation.cat.emph.9	Transparansi
+pptx.animation.cat.emph.10	Kilat Tebal
+pptx.animation.cat.emph.14	Ledakan
+pptx.animation.cat.emph.15	Ungkap Tebal
+pptx.animation.cat.emph.16	Kuas Warna
+pptx.animation.cat.emph.18	Kuas Garis Bawah
+pptx.animation.cat.emph.19	Campuran Warna
+pptx.animation.cat.emph.20	Gelombang Warna
+pptx.animation.cat.emph.21	Warna Komplementer
+pptx.animation.cat.emph.22	Warna Komplementer 2
+pptx.animation.cat.emph.23	Warna Kontras
+pptx.animation.cat.emph.24	Gelapkan
+pptx.animation.cat.emph.25	Desaturasi
+pptx.animation.cat.emph.26	Lampu Kilat
+pptx.animation.cat.emph.27	Berkedip
+pptx.animation.cat.emph.28	Membesar dengan Warna
+pptx.animation.cat.emph.30	Cerahkan
+pptx.animation.cat.emph.31	Penekanan Gaya
+pptx.animation.cat.emph.32	Goyang
+pptx.animation.cat.emph.33	Membesar Vertikal
+pptx.animation.cat.emph.34	Gelombang
+pptx.animation.cat.path.1	Lingkaran
+pptx.animation.cat.path.2	Segitiga Siku-siku
+pptx.animation.cat.path.3	Belah Ketupat
+pptx.animation.cat.path.4	Segi Enam
+pptx.animation.cat.path.5	Bintang 5 Sudut
+pptx.animation.cat.path.6	Bulan Sabit
+pptx.animation.cat.path.7	Persegi
+pptx.animation.cat.path.8	Trapesium
+pptx.animation.cat.path.9	Hati
+pptx.animation.cat.path.10	Segi Delapan
+pptx.animation.cat.path.11	Bintang 6 Sudut
+pptx.animation.cat.path.12	Bola Amerika
+pptx.animation.cat.path.13	Segitiga Sama Sisi
+pptx.animation.cat.path.14	Jajar Genjang
+pptx.animation.cat.path.15	Segi Lima
+pptx.animation.cat.path.16	Bintang 4 Sudut
+pptx.animation.cat.path.17	Bintang 8 Sudut
+pptx.animation.cat.path.18	Tetesan Air
+pptx.animation.cat.path.19	Bintang Runcing
+pptx.animation.cat.path.20	Persegi Melengkung
+pptx.animation.cat.path.21	X Melengkung
+pptx.animation.cat.path.22	Angka 8 Vertikal
+pptx.animation.cat.path.23	Bintang Melengkung
+pptx.animation.cat.path.24	Putaran Lingkar
+pptx.animation.cat.path.25	Gergaji
+pptx.animation.cat.path.26	Angka 8 Horizontal
+pptx.animation.cat.path.27	Kacang
+pptx.animation.cat.path.28	Angka 8 Empat
+pptx.animation.cat.path.29	Neutron
+pptx.animation.cat.path.30	Desir
+pptx.animation.cat.path.31	Kacang Polong
+pptx.animation.cat.path.32	Plus
+pptx.animation.cat.path.33	Segitiga Terbalik
+pptx.animation.cat.path.34	Persegi Terbalik
+pptx.animation.cat.path.35	Kiri
+pptx.animation.cat.path.36	Belok Kanan
+pptx.animation.cat.path.37	Busur ke Bawah
+pptx.animation.cat.path.38	Zig-zag
+pptx.animation.cat.path.39	Kurva S 2
+pptx.animation.cat.path.40	Gelombang Sinus
+pptx.animation.cat.path.41	Memantul ke Kiri
+pptx.animation.cat.path.42	Bawah
+pptx.animation.cat.path.43	Belok Atas
+pptx.animation.cat.path.44	Busur ke Atas
+pptx.animation.cat.path.45	Detak Jantung
+pptx.animation.cat.path.46	Spiral Kanan
+pptx.animation.cat.path.47	Gelombang
+pptx.animation.cat.path.48	Melengkung Kiri
+pptx.animation.cat.path.49	Diagonal Kanan Bawah
+pptx.animation.cat.path.50	Belok Bawah
+pptx.animation.cat.path.51	Busur ke Kiri
+pptx.animation.cat.path.52	Corong
+pptx.animation.cat.path.53	Pegas
+pptx.animation.cat.path.54	Memantul ke Kanan
+pptx.animation.cat.path.55	Spiral Kiri
+pptx.animation.cat.path.56	Diagonal Kanan Atas
+pptx.animation.cat.path.57	Belok Atas Kanan
+pptx.animation.cat.path.58	Busur ke Kanan
+pptx.animation.cat.path.59	Kurva S 1
+pptx.animation.cat.path.60	Gelombang Meluruh
+pptx.animation.cat.path.61	Melengkung Kanan
+pptx.animation.cat.path.62	Tangga ke Bawah
+pptx.animation.cat.path.64	Atas
+pptx.animation.cat.path.63	Kanan
+pptx.animation.more-effects	Efek Lainnya
+transition.dir.from-top	Dari Atas
+transition.dir.from-right	Dari Kanan
+transition.dir.from-left	Dari Kiri
+transition.dir.from-bottom	Dari Bawah
+transition.dir.from-right-up	Dari Kanan Atas
+transition.dir.from-right-down	Dari Kanan Bawah
+transition.dir.from-left-up	Dari Kiri Atas
+transition.dir.from-left-down	Dari Kiri Bawah
+transition.dir.toward-left-down	Kiri Bawah
+transition.dir.toward-left-up	Kiri Atas
+transition.dir.toward-right-down	Kanan Bawah
+transition.dir.toward-right-up	Kanan Atas
+pptx.wrap.menu	Bungkus Teks
+pptx.wrap.none	Tidak Ada
+pptx.wrap.square	Persegi
+pptx.wrap.top-bottom	Atas dan Bawah
+pptx.wrap.margin-0	Jarak 0 mm
+pptx.wrap.margin-2	Jarak 2 mm
+pptx.wrap.margin-5	Jarak 5 mm
+pptx.wrap.margin-10	Jarak 10 mm
+pptx.wrap.ignore	Abaikan Bungkus Teks
+pptx.chain.menu	Tautkan Kotak Teks
+pptx.chain.link	Buat Tautan
+pptx.chain.unlink	Putuskan Tautan
+pptx.chain.next	Ke Kotak Berikutnya
+pptx.chain.previous	Ke Kotak Sebelumnya
+pptx.frame-panel.wrap-section	Bungkus Teks
+pptx.frame-panel.wrap-left-mm	Jarak bungkus kiri (mm)
+pptx.frame-panel.wrap-top-mm	Jarak bungkus atas (mm)
+pptx.frame-panel.wrap-right-mm	Jarak bungkus kanan (mm)
+pptx.frame-panel.wrap-bottom-mm	Jarak bungkus bawah (mm)
+pptx.frame-panel.wrap-distance-range	Masukkan jarak bungkus dari 0 sampai 50 mm.
+slideshow.narration	Putar Narasi
+slideshow.use-timings	Gunakan Pengaturan Waktu
+slideshow.media-controls	Tampilkan Kontrol Media
+slideshow.captions-always	Selalu Gunakan Teks Tersembunyi
+slideshow.captions-settings	Pengaturan Teks Tersembunyi
+slideshow.monitor	Monitor
+slideshow.presenter-tools	Gunakan Tampilan Presenter
+transition.duration	Durasi
+transition.after	Pindah Slide
+shape.effects.title-text-outline	Garis tepi teks
+shape.effects.title-text-shadow	Bayangan teks
+shape.effects.title-text-glow	Pendar teks
+shape.effects.enable-5	Aktifkan garis tepi teks
+shape.effects.enable-6	Aktifkan bayangan teks
+shape.effects.enable-7	Aktifkan pendar teks
+shape.effects.text-outline-color	Warna
+shape.effects.text-outline-width	Ketebalan
+shape.effects.text-shadow-color	Warna
+shape.effects.text-shadow-transparency	Transparansi
+shape.effects.text-shadow-size	Ukuran
+shape.effects.text-shadow-blur	Kabur
+shape.effects.text-shadow-angle	Sudut
+shape.effects.text-shadow-distance	Jarak
+shape.effects.text-glow-color	Warna
+shape.effects.text-glow-transparency	Transparansi
+shape.effects.text-glow-size	Ukuran
+pptx.sidebar.text-fill	Isian teks
+shape.effects.panel-title	Format bentuk
+shape.effects.text	Teks
+pptx.export-html	Halaman Web (.html)
+pptx.html-label-chart	Bagan
+pptx.html-label-diagram	SmartArt
+pptx.html-label-picture	Gambar
+pptx.html-label-object	Objek
+pptx.html-label-slide	Slide {n}
+pptx.html-no-slides	Tidak ada slide untuk diekspor (semua tersembunyi)
+pptx.html-too-large	Gambar terlalu besar untuk diekspor sebagai halaman Web
+pptx.html-exported	Telah diekspor ke {path}
+pptx.html-export-failed	Tidak dapat mengekspor: {error}
+pptx.grid-guides.settings	Pengaturan Kisi dan Panduan...
+pptx.grid-guides-panel.snap-to-grid	Tangkap objek ke kisi
+pptx.grid-guides-panel.snap-to-objects	Tangkap objek ke objek lain
+pptx.grid-guides-panel.spacing-cm	Jarak kisi
+pptx.grid-guides-panel.show-grid	Tampilkan kisi di layar
+pptx.grid-guides-panel.show-guides	Tampilkan panduan gambar di layar
+pptx.grid-guides-panel.smart-guides	Tampilkan panduan cerdas saat bentuk sejajar
+pptx.grid-guides-panel.spacing-error	Masukkan jarak kisi sebagai angka dari 0,03 cm sampai 14,2 cm
+pptx.links.enter-address	Masukkan alamat tautan, atau pilih tempat dalam dokumen ini.

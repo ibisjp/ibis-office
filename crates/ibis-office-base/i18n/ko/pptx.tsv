@@ -1,0 +1,2716 @@
+# ibisOffice UI text (Korean): pptx 담당. 키<TAB>문자(shell/i18n.rs).
+pptx.text.wrap	도형에서 텍스트 줄 바꿈
+pptx.text.autofit-none	자동 맞춤 안 함
+pptx.text.autofit-shrink	넘칠 때 텍스트 축소
+pptx.text.autofit-resize-shape	텍스트에 맞게 도형 크기 조정
+pptx.text.columns	열
+pptx.text.columns.1	1열
+pptx.text.columns.2	2열
+pptx.text.columns.3	3열
+pptx.text.columns.4	4열
+pptx.text.columns.spacing	간격
+pptx.text.columns.spacing.0	0cm
+pptx.text.columns.spacing.0-5cm	0.5cm
+pptx.text.columns.spacing.1cm	1cm
+pptx.text.columns.spacing.2cm	2cm
+pptx.text.indent	들여쓰기
+pptx.text.indent.first-line	첫 줄 들여쓰기
+pptx.text.indent.hanging	내어쓰기
+pptx.text.indent.none	들여쓰기 없음
+pptx.text.tabs	탭 위치
+pptx.text.tabs.default	기본 탭(2cm)
+pptx.text.tabs.clear	모든 탭 지우기
+pptx.text.insets-none	내부 여백 없음
+pptx.text.insets-default	기본 내부 여백
+pptx.text.insets-custom	내부 여백 및 텍스트 배율…
+pptx.paragraph-copy	단락 서식 복사
+pptx.paragraph-paste	단락 서식 붙여넣기
+pptx.format-copy	텍스트 서식 복사
+pptx.format-paste	텍스트 서식 붙여넣기
+pptx.crop.custom	자르기 설정…
+image.file	컴퓨터에서 업로드
+pptx.line	선
+pptx.arrow	화살표
+pptx.double-arrow	양쪽 화살표
+pptx.connector.bent	꺾인 연결선
+pptx.connector.bent-arrow	꺾인 화살표 연결선
+pptx.connector.bent-double-arrow	꺾인 양쪽 화살표 연결선
+pptx.connector.curved	곡선 연결선
+pptx.connector.curved-arrow	곡선 화살표 연결선
+pptx.connector.curved-double-arrow	곡선 양쪽 화살표 연결선
+pptx.line.freehand	자유형: 낙서
+pptx.lines-and-connectors	선 및 연결선
+pptx.section.apply	적용
+pptx.section.cancel	취소
+pptx.slide-size.apply	적용
+pptx.slide-size.cancel	취소
+pptx.insets.apply	적용
+pptx.insets.cancel	취소
+pptx.frame.apply	적용
+pptx.frame.cancel	취소
+pptx.crop.apply	적용
+pptx.crop.cancel	취소
+pptx.gradient.apply	적용
+pptx.gradient.cancel	취소
+pptx.gradient.add	중지점 추가
+pptx.gradient.remove-first	첫 번째 중지점 삭제
+pptx.gradient.remove-last	마지막 중지점 삭제
+pptx.glow.apply	적용
+pptx.glow.cancel	취소
+pptx.shadow.apply	적용
+pptx.shadow.cancel	취소
+pptx.timing.auto	자동
+pptx.timing.click	클릭할 때
+pptx.timing.apply	적용
+pptx.timing.cancel	취소
+pptx.text-outline.none	윤곽선 없음
+pptx.text-outline.black	검정
+pptx.text-outline.white	흰색
+pptx.text-outline.red	빨강
+pptx.text-outline.blue	파랑
+pptx.text-outline.yellow	노랑
+pptx.text-outline.green	녹색
+pptx.text-outline.weight	두께
+pptx.text-outline.0-5pt	0.5pt
+pptx.text-outline.1pt	1pt
+pptx.text-outline.1-5pt	1.5pt
+pptx.text-outline.2-25pt	2.25pt
+pptx.text-outline.3pt	3pt
+pptx.text-outline.4-5pt	4.5pt
+pptx.text-outline.6pt	6pt
+pptx.frame.settings	크기 및 위치…
+pptx.paragraph.settings	줄 및 단락 간격 옵션…
+pptx.paragraph.default	기본
+pptx.paragraph.multiple	배수
+pptx.paragraph.points	정확히
+pptx.paragraph.apply	적용
+pptx.paragraph.cancel	취소
+pptx.find-case	대/소문자 구분
+pptx.find-word	온전한 단어만 찾기
+pptx.find-next	다음 찾기
+pptx.find-previous	이전 찾기
+pptx.replace-one	바꾸기
+pptx.replace-all	모두 바꾸기
+pptx.center.h	가운데 맞춤
+pptx.center.v	가운데 맞춤(세로)
+pptx.distribute.h	가로 간격 같게
+pptx.distribute.v	세로 간격 같게
+text.superscript	위 첨자
+text.subscript	아래 첨자
+text.spacing-very-tight	글자 간격: 매우 좁게
+text.spacing-tight	글자 간격: 좁게
+text.spacing-normal	글자 간격: 보통
+text.spacing-loose	글자 간격: 넓게
+text.spacing-very-loose	글자 간격: 매우 넓게
+pptx.text.character-spacing	글자 간격
+pptx.spacing.very-tight	매우 좁게(-3pt)
+pptx.spacing.tight	좁게(-1.5pt)
+pptx.spacing.normal	보통(0pt)
+pptx.spacing.loose	넓게(+3pt)
+pptx.spacing.very-loose	매우 넓게(+6pt)
+text.caps	모두 대문자
+text.small-caps	작은 대문자
+pptx.text.case	대/소문자 바꾸기
+pptx.case.sentence	문장의 첫 글자만 대문자
+pptx.case.lower	소문자
+pptx.case.upper	대문자
+pptx.case.title	각 단어의 첫 글자를 대문자로
+pptx.case.toggle	대/소문자 전환
+pptx.fill.custom	선형 그라데이션 옵션…
+pptx.background.custom	배경 선형 그라데이션 옵션…
+pptx.fill.custom-path	경로 그라데이션 옵션…
+pptx.background.custom-path	배경 경로 그라데이션 옵션…
+pptx.fill.custom-pattern	무늬 옵션…
+pptx.background.custom-pattern	배경 무늬 옵션…
+pptx.fill.picture	그림…
+pptx.background.picture	배경 그림…
+pptx.glow.custom	네온 옵션…
+pptx.shadow.custom	그림자 옵션…
+pptx.picture.convert-to-shape	도형으로 변환
+pptx.picture.color	그림 색
+pptx.picture.color.none	색 효과 없음
+pptx.picture.color.grayscale	회색조
+pptx.picture.color.sepia	세피아
+pptx.picture.color.blue	파랑(단색)
+pptx.picture.color.green	녹색(단색)
+pptx.picture.color.red	빨강(단색)
+pptx.picture.color.transparent-white	투명한 색 설정(흰색)
+pptx.picture.color.transparent-black	투명한 색 설정(검정)
+pptx.picture.color.transparent-clear	투명한 색 다시 설정
+pptx.picture.remove-background	배경 제거(투명한 색)
+pptx.picture.reset-colors	그림 색 효과 다시 설정
+pptx.picture.correction	그림 보정(밝기 및 대비)
+pptx.picture.lum.normal	보통(밝기 0%, 대비 0%)
+pptx.picture.lum.bright-p40	밝기: +40%
+pptx.picture.lum.bright-p20	밝기: +20%
+pptx.picture.lum.bright-m20	밝기: -20%
+pptx.picture.lum.bright-m40	밝기: -40%
+pptx.picture.lum.contrast-p40	대비: +40%
+pptx.picture.lum.contrast-p20	대비: +20%
+pptx.picture.lum.contrast-m20	대비: -20%
+pptx.picture.lum.contrast-m40	대비: -40%
+pptx.picture.lum.bright-contrast-high	밝기: +20%, 대비: +20%
+pptx.picture.lum.bright-contrast-low	밝기: -20%, 대비: -20%
+pptx.picture.artistic-effect	예술 효과
+pptx.picture.artistic.none	없음
+pptx.picture.artistic.marker	마커
+pptx.picture.artistic.chalk-sketch	분필 스케치
+pptx.picture.artistic.crisscross-etching	교차 선 새기기
+pptx.picture.artistic.pencil-grayscale	연필 회색조
+pptx.picture.artistic.pencil-sketch	연필 스케치
+pptx.picture.artistic.line-drawing	선 그림
+pptx.picture.artistic.watercolor-sponge	수채화 스펀지
+pptx.picture.artistic.paint-brush	페인트 브러시
+pptx.picture.artistic.paint-strokes	페인트 선
+pptx.picture.artistic.blur	흐리게
+pptx.picture.artistic.glow-diffused	흐릿한 네온
+pptx.picture.artistic.glow-edges	가장자리 빛
+pptx.picture.artistic.glass	유리
+pptx.picture.artistic.pastels-smooth	부드러운 파스텔
+pptx.picture.artistic.plastic-wrap	랩
+pptx.picture.artistic.mosaic-bubbles	모자이크 거품
+pptx.picture.artistic.texturizer	텍스처라이저
+pptx.picture.artistic.film-grain	필름 그레인
+pptx.picture.artistic.cutout	오려 내기
+pptx.picture.artistic.photocopy	복사
+pptx.picture.artistic.cement	시멘트
+pptx.picture.artistic.light-screen	빛 스크린
+pptx.reset-slide	슬라이드 다시 설정
+pptx.reset-placement	자리 표시자 위치 다시 설정
+pptx.section.add	구역 추가…
+pptx.section.rename	이름 바꾸기…
+pptx.section.fold	접기/펼치기
+pptx.section.move-up	구역을 위로 이동
+pptx.section.move-down	구역을 아래로 이동
+pptx.section.remove	구역 제거
+pptx.slide-size.standard	표준(4:3)
+pptx.slide-size.wide	와이드스크린(16:9)
+pptx.slide-size.custom	사용자 지정 슬라이드 크기…
+background.reset	테마로 다시 설정
+table.merge	셀 병합(Shift+클릭으로 선택한 셀)
+table.split	셀 나누기
+transition.none	없음
+transition.on-click	마우스 클릭할 때
+transition.timing	타이밍 옵션…
+transition.all	모든 슬라이드에 적용
+pptx.section-actions	구역 입력
+pptx.slide-size-actions	슬라이드 크기 입력
+pptx.insets-actions	내부 여백 입력
+pptx.frame-actions	크기 및 위치 입력
+pptx.crop-actions	자르기 입력
+pptx.glow-actions	네온 입력
+pptx.shadow-actions	그림자 입력
+pptx.timing-actions	타이밍 입력
+pptx.text-outline	텍스트 윤곽선
+pptx.paragraph-actions	단락 간격 입력
+pptx.paragraph.font-align	글꼴 크기 맞춤
+pptx.find-menu	찾기 및 바꾸기 작업
+pptx.format-copy-menu	서식 복사/붙여넣기
+pptx.text-body	텍스트 상자
+pptx.text.shadow	텍스트 그림자
+pptx.shadow	바깥쪽 그림자
+pptx.glow	네온
+pptx.reflection	반사
+pptx.soft-edge	부드러운 가장자리
+pptx.bevel	베벨
+pptx.3d-rotation	3차원 회전
+pptx.3d-depth	3차원 깊이
+pptx.sections	구역
+pptx.slide-size	슬라이드 크기(도형 크기 유지)
+pptx.new-slide-layout	레이아웃으로 새 슬라이드
+pptx.fill-gradients	그라데이션
+pptx.fill-patterns	무늬
+pptx.stroke-caps	끝 모양
+pptx.stroke-compound	겹선 종류
+pptx.new-slide.blank	새 슬라이드
+pptx.motion	모션
+pptx.normal-view	기본 보기
+pptx.grid-view	슬라이드 정렬기
+pptx.reading-view	읽기 보기
+pptx.reading.slide-count	슬라이드 {current}/{total}
+pptx.notes	발표자 노트 표시
+pptx.new-slide	새 슬라이드
+pptx.duplicate-slide	슬라이드 복제
+pptx.delete-slide	슬라이드 삭제
+pptx.skip-slide	슬라이드 숨기기
+pptx.transition	전환 변경
+pptx.background	배경 변경
+pptx.theme	테마 변경
+pptx.edit-theme	테마 편집
+pptx.rotate.right	오른쪽으로 90° 회전
+pptx.rotate.left	왼쪽으로 90° 회전
+pptx.rotate.flip-h	좌우 대칭
+pptx.rotate.flip-v	상하 대칭
+pptx.group	그룹
+pptx.ungroup	그룹 해제
+pptx.layout	레이아웃 적용
+pptx.order	순서
+pptx.align	맞춤
+pptx.distribute	배분
+pptx.center	페이지 가운데 맞춤
+pptx.rotate	회전
+pptx.chrome.no-name	(이름 없음)
+pptx.common.circle	원
+pptx.chrome.square	사각형
+pptx.chrome.pattern-fill	무늬 채우기
+pptx.chrome.gradient-fill	그라데이션 채우기
+pptx.chrome.baseline	기준선
+pptx.chrome.black-white-25-percent	흑백 · 25%
+pptx.chrome.black-white-50-percent	흑백 · 50%
+pptx.chrome.black-white-75-percent	흑백 · 75%
+pptx.chrome.black-white-horizontal-lines	흑백 · 가로 줄
+pptx.chrome.black-white-vertical-lines	흑백 · 세로 줄
+pptx.chrome.black-white-diagonal-grid	흑백 · 대각선 격자
+pptx.chrome.rows-columns	행 및 열
+pptx.chrome.none-timing-only	없음(타이밍만)
+pptx.chrome.line-weight	선 두께
+pptx.chrome.border-weight	테두리 두께
+pptx.chrome.border-style	테두리 스타일
+pptx.chrome.solid	실선
+pptx.chrome.dotted-round	둥근 점선
+pptx.chrome.long-dash	긴 파선
+pptx.chrome.long-dash-dot	긴 일점쇄선
+pptx.chrome.dashed-fine	가는 파선
+pptx.chrome.dotted-square	사각 점선
+pptx.chrome.dash-dot-fine	가는 일점쇄선
+pptx.chrome.dash-dot-dot-fine	가는 이점쇄선
+pptx.chrome.no-border	테두리 없음
+pptx.chrome.theme-fonts	테마 글꼴
+pptx.chrome.highlight-color	형광펜 색
+pptx.common.fill	채우기
+pptx.chrome.format-options-sidebar	서식 옵션(사이드바)
+pptx.chrome.animations	애니메이션
+pptx.chrome.animations-motion	애니메이션(모션)
+pptx.chrome.crop-picture	그림 자르기
+pptx.chrome.reset-crop	자르기 다시 설정
+pptx.chrome.replace-picture	그림 바꾸기
+pptx.chrome.begin-arrow	시작 화살표
+pptx.chrome.end-arrow	끝 화살표
+pptx.chrome.dashed	· 파선
+pptx.chrome.fill-line	채우기 및 선
+pptx.chrome.slide-size	슬라이드 크기
+pptx.crop-panel.enter-finite-numbers-left-right	유한한 수를 입력하십시오. 왼쪽과 오른쪽의 합, 위쪽과 아래쪽의 합은 각각 100% 미만이어야 합니다.
+pptx.crop-panel.keeps-picture-frame-negative	그림 틀을 유지합니다. 음수 값은 여백을 추가합니다.
+pptx.crop-panel.left-percent	왼쪽
+pptx.crop-panel.top-percent	위쪽
+pptx.crop-panel.right-percent	오른쪽
+pptx.crop-panel.bottom-percent	아래쪽
+pptx.crop-panel.crop-picture	그림 자르기
+pptx.crop-panel.unit	단위
+pptx.crop-panel.size	크기: {width} x {height}
+pptx.editing.click-drag-place-text-box	클릭하거나 끌어서 텍스트 상자를 배치하십시오(취소: Esc)
+pptx.editing.drag-place-shape-shift-square	끌어서 도형을 배치하십시오(정사각형/원: Shift, 취소: Esc)
+pptx.misc.drag-draw-line-shift-45	끌어서 선을 그리십시오(45° 단위: Shift, 취소: Esc)
+pptx.editing.group	그룹
+pptx.find.match-case	✓ 대/소문자 구분
+pptx.find.whole-words	✓ 온전한 단어
+pptx.frame-panel.height-width-must-0-1584	높이와 너비는 0~1584cm, 위치는 -1584~1584cm이어야 하며, 회전은 각도(도)여야 합니다.
+pptx.frame-panel.height-cm	높이
+pptx.frame-panel.width-cm	너비
+pptx.frame-panel.scale-height-percent	높이 비율
+pptx.frame-panel.scale-width-percent	너비 비율
+pptx.frame-panel.rotation-degrees	회전
+pptx.frame-panel.horizontal-position-cm-top-left	가로 위치
+pptx.frame-panel.vertical-position-cm-top-left	세로 위치
+pptx.frame-panel.size-position	크기 및 위치
+pptx.glow-panel.target-shape-has-changed-reopen	대상 도형이 바뀌었습니다. 설정을 다시 여십시오.
+pptx.glow-panel.enter-radius-0-169093-20055118	반지름은 0~169093.20055118pt, 6자리 RGB 색, 강도는 0~100%로 입력하십시오.
+pptx.glow-panel.glow-cannot-saved-selected-shape	선택한 도형에는 이 네온을 저장할 수 없습니다.
+pptx.glow-panel.radius-pt	반지름
+pptx.gradient-panel.color-rgb-rrggbb	색
+pptx.gradient-panel.intensity-percent	불투명도
+pptx.gradient-panel.horizontal-lines	가로 줄
+pptx.gradient-panel.vertical-lines	세로 줄
+pptx.gradient-panel.light-horizontal-lines	밝은 가로 줄
+pptx.gradient-panel.light-vertical-lines	밝은 세로 줄
+pptx.gradient-panel.dark-horizontal-lines	어두운 가로 줄
+pptx.gradient-panel.dark-vertical-lines	어두운 세로 줄
+pptx.gradient-panel.narrow-horizontal-lines	좁은 가로 줄
+pptx.gradient-panel.narrow-vertical-lines	좁은 세로 줄
+pptx.gradient-panel.dashed-horizontal-lines	파선 가로 줄
+pptx.gradient-panel.dashed-vertical-lines	파선 세로 줄
+pptx.gradient-panel.cross	십자
+pptx.gradient-panel.large-grid	큰 격자
+pptx.gradient-panel.small-grid	작은 격자
+pptx.gradient-panel.dotted-grid	점선 격자
+pptx.gradient-panel.downward-diagonal	아래 대각선
+pptx.gradient-panel.upward-diagonal	위 대각선
+pptx.gradient-panel.light-downward-diagonal	밝은 아래 대각선
+pptx.gradient-panel.light-upward-diagonal	밝은 위 대각선
+pptx.gradient-panel.dark-downward-diagonal	어두운 아래 대각선
+pptx.gradient-panel.dark-upward-diagonal	어두운 위 대각선
+pptx.gradient-panel.wide-downward-diagonal	넓은 아래 대각선
+pptx.gradient-panel.wide-upward-diagonal	넓은 위 대각선
+pptx.gradient-panel.dashed-downward-diagonal	파선 아래 대각선
+pptx.gradient-panel.dashed-upward-diagonal	파선 위 대각선
+pptx.gradient-panel.diagonal-cross	대각선 십자
+pptx.gradient-panel.small-checker-board	작은 바둑판
+pptx.gradient-panel.large-checker-board	큰 바둑판
+pptx.gradient-panel.small-confetti	작은 색종이
+pptx.gradient-panel.large-confetti	큰 색종이
+pptx.gradient-panel.horizontal-brick	가로 벽돌
+pptx.gradient-panel.diagonal-brick	대각선 벽돌
+pptx.gradient-panel.solid-diamond	채운 마름모
+pptx.gradient-panel.outlined-diamond	윤곽선 마름모
+pptx.gradient-panel.dotted-diamond	점선 마름모
+pptx.gradient-panel.plaid	격자무늬
+pptx.gradient-panel.sphere	구
+pptx.gradient-panel.weave	엮기
+pptx.gradient-panel.divot	파임
+pptx.gradient-panel.shingle	지붕널
+pptx.gradient-panel.trellis	격자 울타리
+pptx.gradient-panel.zig-zag	지그재그
+pptx.gradient-panel.target-has-changed-reopen-settings	대상이 바뀌었습니다. 설정을 다시 여십시오.
+pptx.gradient-panel.enter-6-digit-rgb-color	6자리 RGB 색과 0~100% 불투명도를 입력하십시오.
+pptx.gradient-panel.enter-position-intensity-0-100	위치와 강도는 0~100%, 6자리 RGB 색, 초점은 -2147483.648~2147483.647%로 입력하십시오.
+pptx.gradient-panel.enter-angle-0-more-less	각도는 0 이상 360도 미만, 위치와 불투명도는 0~100%, 6자리 RGB 색으로 입력하십시오.
+pptx.gradient-panel.fill-cannot-saved-selected-target	선택한 대상에는 이 채우기를 저장할 수 없습니다.
+pptx.gradient-panel.path-gradient	경로 그라데이션
+pptx.gradient-panel.linear-gradient	선형 그라데이션
+pptx.gradient-panel.not-supported	지원되지 않음
+pptx.gradient-panel.focus-left-percent	초점 왼쪽
+pptx.gradient-panel.focus-top-percent	초점 위쪽
+pptx.gradient-panel.focus-right-percent	초점 오른쪽
+pptx.gradient-panel.focus-bottom-percent	초점 아래쪽
+pptx.gradient-panel.angle-degrees	각도
+pptx.gradient-panel.foreground	전경
+pptx.gradient-panel.position-percent	위치
+pptx.gradient-panel.select-type	종류
+pptx.insets-panel.enter-finite-number-0-more	여백은 0 이상의 유한한 수를 입력하십시오.
+pptx.paragraph-panel.target-text-has-changed-confirm	대상 텍스트가 바뀌었습니다. 입력을 확인하고 패널을 다시 여십시오.
+pptx.insets-panel.enter-text-scale-1-100	텍스트 배율은 1~100%로 입력하거나, 현재 값을 유지하려면 비워 두십시오.
+pptx.insets-panel.text-scale-cannot-changed-target	이 대상의 텍스트 배율은 바꿀 수 없습니다. 설정을 적용하지 않았습니다.
+pptx.insets-panel.left-cm	왼쪽
+pptx.insets-panel.top-cm	위쪽
+pptx.insets-panel.right-cm	오른쪽
+pptx.insets-panel.bottom-cm	아래쪽
+pptx.insets-panel.text-zoom-percent-blank-keep	텍스트 배율
+pptx.insets-panel.internal-margins-text-zoom	내부 여백 및 텍스트 확대/축소
+pptx.insets-panel.columns	열
+pptx.insets-panel.column-spacing-cm	열 간격
+pptx.insets-panel.enter-columns-1-16	열 수는 1~16, 간격은 0 이상으로 입력하십시오.
+pptx.mod.fit-slide-window	슬라이드를 창에 맞춤
+pptx.notes.click-add-notes	클릭하여 노트 추가
+pptx.misc.enter-line-spacing-multiple	줄 간격 배수는 0보다 크고 10 이하, 또는 pt로 입력하고, 앞/뒤 간격은 0~4000pt로 입력하십시오.
+pptx.paragraph-panel.default-line-spacing	기본 줄 간격
+pptx.paragraph-panel.exactly-pt	정확히
+pptx.paragraph-panel.alignment-mixed-font-sizes-keep	글꼴 혼합 맞춤
+pptx.paragraph-panel.line-spacing-value	줄 간격 값
+pptx.paragraph-panel.before-pt	앞
+pptx.paragraph-panel.after-pt	뒤
+pptx.paragraph-panel.start-at	시작 번호
+pptx.paragraph-panel.invalid-start-at	시작 번호는 1~32767 사이의 정수여야 합니다
+pptx.misc.line-paragraph-spacing	줄 및 단락 간격
+pptx.section-panel.new-section	새 구역
+pptx.section-panel.slide-structure-has-changed	슬라이드 구조가 바뀌었습니다. 입력을 확인하고 패널을 다시 여십시오.
+pptx.section-panel.enter-name	이름을 입력하십시오
+pptx.section-panel.default-section	기본 구역
+pptx.section-panel.cannot-apply-because-original	저장할 때 원본을 보존할 수 없어 적용할 수 없습니다
+pptx.shadow-panel.enter-blur-distance-0-169093	흐림과 거리는 0~169093.20055118pt, 각도는 0 이상 360도 미만, 6자리 RGB 색, 강도는 0~100%로 입력하십시오.
+pptx.shadow-panel.outer-shadow-cannot-saved-selected	선택한 도형에는 이 바깥쪽 그림자를 저장할 수 없습니다.
+pptx.shadow-panel.blur-pt	흐리게
+pptx.shadow-panel.distance-pt	거리
+pptx.size-panel.width-cm	너비(cm)
+pptx.size-panel.height-cm	높이(cm)
+pptx.size-panel.enter-width-height-between-2	너비와 높이는 2.54~142.24cm 사이로 입력하십시오.
+pptx.size-panel.keeps-position-size-shapes	도형의 위치와 크기를 유지합니다
+pptx.size-panel.custom-slide-size	사용자 지정 슬라이드 크기
+pptx.slideshow.end-slide-show-click-exit	슬라이드 쇼가 끝났습니다. 클릭하여 나가십시오.
+pptx.links.next-slide	다음 슬라이드
+pptx.slideshow.last-slide	(마지막 슬라이드)
+pptx.slideshow.no-notes	(노트 없음)
+pptx.timing-panel.enter-finite-numbers-duration-0	유한한 수를 입력하십시오: 기간 0~4294967.295초, 자동 넘김 0~2147483.647초.
+pptx.timing-panel.target-slide-transition-settings	대상 슬라이드 또는 전환 설정이 바뀌었습니다. 패널을 다시 여십시오.
+pptx.timing-panel.timing-deleted-slide	삭제된 슬라이드의 타이밍
+pptx.timing-panel.transition-duration-s	전환 기간
+pptx.timing-panel.mouse-click	✓ 마우스 클릭할 때
+pptx.timing-panel.mouse-click-2	마우스 클릭할 때
+pptx.timing-panel.after	✓ 다음 시간 후
+pptx.timing-panel.after-2	다음 시간 후
+pptx.timing-panel.advance-after-s	다음 시간 후 넘기기
+pptx.chrome.strikethrough	취소선
+pptx.goto.section	구역
+pptx.chrome.add-stop	중지점 추가
+pptx.chrome.find-whole-words-only	온전한 단어만 찾기
+pptx.chrome.standard-4-3	표준(4:3)
+pptx.chrome.widescreen-16-9	와이드스크린(16:9)
+pptx.chrome.gradient	그라데이션
+pptx.chrome.pattern	무늬
+pptx.chrome.picture	그림
+pptx.chrome.order	순서
+pptx.chrome.no-color	색 없음
+pptx.chrome.border-style-2	테두리 스타일
+pptx.chrome.border-color	테두리 색
+pptx.chart-actions	차트 데이터 입력
+pptx.chart.apply	적용
+pptx.chart.cancel	취소
+pptx.chart.data	데이터 편집…
+pptx.chart.data-quick	데이터 편집(빠르게)…
+pptx.insert-chart.column	묶은 세로 막대형
+pptx.insert-chart.stacked-column	누적 세로 막대형
+pptx.insert-chart.percent-stacked-column	100% 누적 세로 막대형
+pptx.insert-chart.3d-clustered-column	3차원 묶은 세로 막대형
+pptx.insert-chart.3d-stacked-column	3차원 누적 세로 막대형
+pptx.insert-chart.3d-percent-stacked-column	100% 3차원 누적 세로 막대형
+pptx.insert-chart.3d-column	3차원 세로 막대형
+pptx.insert-chart.bar	묶은 가로 막대형
+pptx.insert-chart.stacked-bar	누적 가로 막대형
+pptx.insert-chart.percent-stacked-bar	100% 누적 가로 막대형
+pptx.insert-chart.3d-clustered-bar	3차원 묶은 가로 막대형
+pptx.insert-chart.3d-stacked-bar	3차원 누적 가로 막대형
+pptx.insert-chart.3d-percent-stacked-bar	100% 3차원 누적 가로 막대형
+pptx.insert-chart.line	꺾은선형
+pptx.insert-chart.stacked-line	누적 꺾은선형
+pptx.insert-chart.percent-stacked-line	100% 누적 꺾은선형
+pptx.insert-chart.3d-line	3차원 꺾은선형
+pptx.insert-chart.area	영역형
+pptx.insert-chart.stacked-area	누적 영역형
+pptx.insert-chart.percent-stacked-area	100% 누적 영역형
+pptx.insert-chart.3d-area	3차원 영역형
+pptx.insert-chart.3d-stacked-area	3차원 누적 영역형
+pptx.insert-chart.3d-percent-stacked-area	100% 3차원 누적 영역형
+pptx.insert-chart.pie	원형
+pptx.insert-chart.3d-pie	3차원 원형
+pptx.insert-chart.doughnut	도넛형
+pptx.insert-chart.scatter	분산형
+pptx.insert-chart.scatter-smooth	곡선 및 표식이 있는 분산형
+pptx.insert-chart.scatter-lines	직선 및 표식이 있는 분산형
+pptx.insert-chart.bubble	거품형
+pptx.insert-chart.combo-column-line	묶은 세로 막대형 - 꺾은선형
+pptx.insert-chart.combo-column-line-secondary	보조 축의 묶은 세로 막대형 - 꺾은선형
+pptx.insert-chart.combo-area-column	누적 영역형 - 묶은 세로 막대형
+chart.labels.value	값 표시
+chart.labels.none	없음
+chart.labels.center	가운데
+chart.labels.inside-end	끝 안쪽
+chart.labels.inside-base	기준선 안쪽
+chart.labels.outside-end	끝 바깥쪽
+chart.labels.above	위
+chart.labels.below	아래
+chart.labels.left	왼쪽
+chart.labels.right	오른쪽
+chart.labels.best-fit	최적 맞춤
+chart.labels.content-menu	레이블 옵션
+chart.labels.show-value	값
+chart.labels.show-category	항목 이름
+chart.labels.show-series-name	계열 이름
+chart.labels.show-percent	백분율
+chart.title.none	없음
+chart.title.above	차트 위
+chart.legend.none	없음
+chart.legend.right	오른쪽
+chart.legend.top	위쪽
+chart.legend.left	왼쪽
+chart.legend.bottom	아래쪽
+pptx.chart.title-menu	차트 제목
+pptx.chart.legend-menu	범례
+pptx.chart.labels-menu	데이터 레이블
+pptx.chart.axis-settings	축 설정
+pptx.chart.axis-menu	축
+pptx.chart.val-axis	세로(값) 축
+pptx.chart.cat-axis	가로(항목) 축
+pptx.chart.axis.min	최소값
+pptx.chart.axis.min-auto	자동
+pptx.chart.axis.min-0	0으로 고정
+pptx.chart.axis.max	최대값
+pptx.chart.axis.max-auto	자동
+pptx.chart.axis.max-100	100
+pptx.chart.axis.max-1000	1,000
+pptx.chart.axis.major	주 단위
+pptx.chart.axis.major-auto	자동
+pptx.chart.axis.major-10	10
+pptx.chart.axis.major-20	20
+pptx.chart.axis.major-50	50
+pptx.chart.axis.major-100	100
+pptx.chart.axis.display-units	표시 단위
+pptx.chart.axis.disp-none	없음
+pptx.chart.axis.disp-hundreds	백
+pptx.chart.axis.disp-thousands	천
+pptx.chart.axis.disp-millions	백만
+pptx.chart.axis.disp-billions	십억
+pptx.chart.axis.log-scale	로그 눈금 표시
+pptx.chart.axis.reversed	값을 거꾸로
+pptx.chart.trendline-menu	추세선
+pptx.chart.trendline.none	없음
+pptx.chart.trendline.linear	선형
+pptx.chart.trendline.exp	지수
+pptx.chart.trendline.log	로그
+pptx.chart.trendline.poly	다항식
+pptx.chart.trendline.power	거듭제곱
+pptx.chart.trendline.moving-avg	이동 평균
+pptx.chart.trendline.disp-eq	차트에 수식 표시
+pptx.chart.trendline.disp-rsqr	차트에 R² 값 표시
+pptx.chart.error-bars-menu	오차 막대
+pptx.chart.error-bars.none	없음
+pptx.chart.error-bars.std-err	표준 오차
+pptx.chart.error-bars.fixed	고정 값
+pptx.chart.error-bars.percent	백분율
+pptx.chart.error-bars.std-dev	표준 편차
+pptx.chart.error-bars.both	양쪽
+pptx.chart.error-bars.plus	플러스
+pptx.chart.error-bars.minus	마이너스
+pptx.chart.error-bars.end-cap	끝 선 표시
+pptx.chart.series-format-menu	계열 서식
+pptx.chart.plot-area-menu	그림 영역 서식
+pptx.chart.series.fill	계열 채우기
+pptx.chart.series.outline	계열 윤곽선
+pptx.chart.series.marker	표식
+pptx.chart.marker.none	없음
+pptx.chart.marker.circle	원
+pptx.chart.marker.square	사각형
+pptx.chart.marker.diamond	마름모
+pptx.chart.marker.triangle	삼각형
+pptx.chart.stroke.0-75	0.75pt
+pptx.chart.stroke.1-5	1.5pt
+pptx.chart.stroke.2-25	2.25pt
+pptx.chart.stroke.3-0	3pt
+pptx.chart.stroke.4-5	4.5pt
+pptx.chart.stroke.6-0	6pt
+pptx.chart.plot-area.fill	그림 영역 채우기
+pptx.chart.no-series	계열 없음
+pptx.chart.style-menu	차트 스타일
+pptx.chart.style.none	스타일 없음
+pptx.chart.style.1	스타일 1
+pptx.chart.style.2	스타일 2
+pptx.chart.style.3	스타일 3
+pptx.chart.style.4	스타일 4
+pptx.chart.style.5	스타일 5
+pptx.chart.style.6	스타일 6
+pptx.chart.style.7	스타일 7
+pptx.chart.style.8	스타일 8
+pptx.chart.palette-menu	차트 색
+pptx.chart.palette.1	다채로운 색 1
+pptx.chart.palette.2	다채로운 색 2
+pptx.chart.palette.3	다채로운 색 3
+pptx.chart.palette.4	다채로운 색 4
+pptx.chart.palette.5	단색 1
+pptx.chart.palette.6	단색 2
+pptx.chart.palette.7	단색 3
+pptx.chart.palette.8	단색 4
+pptx.chart.palette.9	단색 5
+pptx.chart.palette.10	단색 6
+pptx.chart.first-angle-menu	첫째 조각 각도
+pptx.chart.first-angle.0	0°
+pptx.chart.first-angle.45	45°
+pptx.chart.first-angle.90	90°
+pptx.chart.first-angle.180	180°
+pptx.chart.first-angle.270	270°
+pptx.chart.hole-size-menu	도넛 구멍 크기
+pptx.chart.hole-size.25	25%
+pptx.chart.hole-size.50	50%
+pptx.chart.hole-size.75	75%
+pptx.chart.bubble-scale-menu	거품 크기
+pptx.chart.bubble-scale.50	50%
+pptx.chart.bubble-scale.100	100%
+pptx.chart.bubble-scale.150	150%
+pptx.chart.bubble-scale.200	200%
+pptx.chart.bubble-scale.250	250%
+pptx.chart.scatter-smooth-menu	곡선
+pptx.chart.scatter-smooth.straight	직선
+pptx.chart.scatter-smooth.smooth	곡선
+pptx.chrome.change-colors	색 바꾸기
+pptx.chrome.change-chart-colors	차트 색 바꾸기
+pptx.chrome.series-format	계열 서식
+pptx.chrome.format-data-series	데이터 계열 서식
+pptx.chrome.plot-area	그림 영역
+pptx.chrome.format-plot-area	그림 영역 서식
+pptx.chrome.all-series	모든 계열
+pptx.chrome.trendline	추세선
+pptx.chrome.error-bars	오차 막대
+pptx.chrome.axis	축
+pptx.chrome.format-axis	축 서식
+pptx.chart-panel.values-must-numeric-blank-auto	값은 숫자여야 합니다(자동은 비워 두기)
+pptx.misc.enter-number-value-leave-blank	값에 숫자를 입력하십시오(값이 없으면 비워 두기)
+pptx.pivot.category	항목
+pptx.chart-panel.series-names-categories-values	계열 이름, 항목 및 값(값이 없으면 비워 두기)
+pptx.chart-data.chart-data	차트 데이터
+pptx.chrome.edit-data	데이터 편집
+pptx.chrome.edit-chart-data	차트 데이터 편집
+pptx.chrome.data-labels	데이터 레이블
+pptx.misc.click-add-title	클릭하여 제목 추가
+pptx.misc.click-add-subtitle	클릭하여 부제목 추가
+pptx.misc.click-add-text	클릭하여 텍스트 추가
+shape.rect	직사각형
+shape.roundRect	둥근 모서리 직사각형
+shape.ellipse	타원
+shape.triangle	이등변 삼각형
+shape.rtTriangle	직각 삼각형
+shape.diamond	마름모
+shape.pentagon	오각형
+shape.hexagon	육각형
+shape.rightArrow	화살표: 오른쪽
+shape.leftArrow	화살표: 왼쪽
+shape.upArrow	화살표: 위
+shape.downArrow	화살표: 아래
+shape.star5	별: 꼭짓점 5개
+shape.wedgeRectCallout	말풍선: 사각형
+shape.cloud	구름
+shape.heart	하트
+color.black	검정
+color.dark-gray	진한 회색
+color.gray	회색
+color.light-gray	밝은 회색
+color.white	흰색
+color.dark-red	진한 빨강
+color.red	빨강
+color.orange	주황
+color.yellow	노랑
+color.light-green	밝은 녹색
+color.green	녹색
+color.light-blue	밝은 파랑
+color.blue	파랑
+color.dark-blue	진한 파랑
+color.purple	보라
+color.accent1	강조 1(파랑)
+pptx.text.top	위쪽
+pptx.text.middle	가운데
+pptx.text.bottom	아래쪽
+pptx.text.horizontal	가로
+pptx.text.vertical	세로
+pptx.text.clockwise	모든 텍스트 90° 회전
+pptx.text.counterclockwise	모든 텍스트 270° 회전
+pptx.text.scale100	텍스트 배율 100%
+pptx.text.scale80	텍스트 배율 80%
+pptx.text.scale50	텍스트 배율 50%
+pptx.crop.left	왼쪽에서 10% 자르기
+pptx.crop.right	오른쪽에서 10% 자르기
+pptx.crop.top	위쪽에서 10% 자르기
+pptx.crop.bottom	아래쪽에서 10% 자르기
+pptx.crop.center	사방에서 10% 자르기
+pptx.crop.aspect	가로 세로 비율
+pptx.crop.aspect.1-1	1:1(정사각형)
+pptx.crop.aspect.portrait	세로
+pptx.crop.aspect.2-3	2:3
+pptx.crop.aspect.3-4	3:4
+pptx.crop.aspect.3-5	3:5
+pptx.crop.aspect.4-5	4:5
+pptx.crop.aspect.9-16	9:16
+pptx.crop.aspect.landscape	가로
+pptx.crop.aspect.3-2	3:2
+pptx.crop.aspect.4-3	4:3
+pptx.crop.aspect.5-3	5:3
+pptx.crop.aspect.5-4	5:4
+pptx.crop.aspect.16-9	16:9
+pptx.crop.aspect.16-10	16:10
+pptx.crop.shape	도형에 맞게 자르기
+pptx.crop.shape.rect	직사각형(직각 모서리)
+pptx.crop.shape.round-small	둥근 모서리 직사각형(작게: 10%)
+pptx.crop.shape.round-medium	둥근 모서리 직사각형(보통: 20%)
+pptx.crop.shape.round-large	둥근 모서리 직사각형(크게: 33%)
+pptx.crop.shape.round-full	둥근 모서리 직사각형(최대: 50%)
+pptx.gradient.circle	원형
+pptx.gradient.rect	사각형
+pptx.gradient.shape	도형
+pptx.paragraph.font-auto	자동
+pptx.paragraph.font-top	위쪽
+pptx.paragraph.font-center	가운데
+pptx.paragraph.font-baseline	기준선
+pptx.paragraph.font-bottom	아래쪽
+pptx.shadow.none	그림자 없음
+pptx.shadow.right	오른쪽, 4pt
+pptx.shadow.diagonal	오른쪽 아래, 4pt
+pptx.shadow.soft	오른쪽 아래, 흐림 4pt
+pptx.text.shadow.none	그림자 없음
+pptx.text.shadow.offset-diagonal-bottom-right	간격: 오른쪽 아래
+pptx.text.shadow.offset-bottom	간격: 아래
+pptx.text.shadow.offset-right	간격: 오른쪽
+pptx.text.shadow.offset-diagonal-bottom-left	간격: 왼쪽 아래
+pptx.glow.none	네온 없음
+pptx.glow.blue5	파랑, 5pt
+pptx.glow.blue10	파랑, 10pt
+pptx.glow.yellow10	노랑, 10pt
+pptx.reflection.none	반사 없음
+pptx.reflection.tight	밀착 반사
+pptx.reflection.half	절반 반사
+pptx.reflection.full	전체 반사
+pptx.soft-edge.none	부드러운 가장자리 없음
+pptx.soft-edge.1pt	1pt
+pptx.soft-edge.2-5pt	2.5pt
+pptx.soft-edge.5pt	5pt
+pptx.soft-edge.10pt	10pt
+pptx.soft-edge.25pt	25pt
+pptx.soft-edge.50pt	50pt
+pptx.bevel.none	베벨 없음
+pptx.bevel.circle	원
+pptx.bevel.relaxed-inset	느슨한 안쪽
+pptx.bevel.slope	경사
+pptx.bevel.cross	십자
+pptx.bevel.angle	각도
+pptx.bevel.soft-round	부드러운 둥근
+pptx.bevel.convex	볼록
+pptx.bevel.cool-slant	시원한 경사
+pptx.bevel.hard-edge	날카로운 모서리
+pptx.bevel.art-deco	아르데코
+pptx.3d-rotation.none	회전 없음
+pptx.3d-rotation.isometric-right-up	등각: 오른쪽 위
+pptx.3d-rotation.isometric-left-up	등각: 왼쪽 위
+pptx.3d-rotation.isometric-top-up	등각: 위쪽 위
+pptx.3d-rotation.off-axis-1-top	축에서 벗어남 1: 위쪽
+pptx.3d-rotation.off-axis-1-left	축에서 벗어남 1: 왼쪽
+pptx.3d-rotation.off-axis-1-right	축에서 벗어남 1: 오른쪽
+pptx.3d-rotation.perspective-front	원근: 정면
+pptx.3d-rotation.perspective-above	원근: 위
+pptx.3d-rotation.perspective-below	원근: 아래
+pptx.3d-rotation.perspective-left	원근: 왼쪽
+pptx.3d-rotation.perspective-right	원근: 오른쪽
+pptx.3d-rotation.oblique-top-left	사선: 왼쪽 위
+pptx.3d-rotation.oblique-top-right	사선: 오른쪽 위
+pptx.3d-depth.none	깊이 없음
+pptx.3d-depth.10pt	10pt
+pptx.3d-depth.20pt	20pt
+pptx.3d-depth.36pt	36pt
+pptx.3d-depth.72pt	72pt
+table.new.2x2	2행 × 2열
+table.new.3x3	3행 × 3열
+table.new.3x4	3행 × 4열
+table.new.4x4	4행 × 4열
+table.new.5x5	5행 × 5열
+table.new.6x4	6행 × 4열
+table.insert-above	위에 행 삽입
+table.insert-below	아래에 행 삽입
+table.insert-left	왼쪽에 열 삽입
+table.insert-right	오른쪽에 열 삽입
+table.remove-row	행 삭제
+table.remove-column	열 삭제
+table.borders	테두리
+table.borders.all	모든 테두리
+table.borders.none	테두리 없음
+table.borders.outside	바깥쪽 테두리
+table.borders.inside	안쪽 테두리
+table.borders.top	위쪽 테두리
+table.borders.bottom	아래쪽 테두리
+table.borders.left	왼쪽 테두리
+table.borders.right	오른쪽 테두리
+table.borders.diagonal-down	아래 대각선 테두리
+table.borders.diagonal-up	위 대각선 테두리
+table.borders.weight	두께
+table.borders.0-5pt	0.5pt
+table.borders.1pt	1pt
+table.borders.1-5pt	1.5pt
+table.borders.2-25pt	2.25pt
+table.borders.3pt	3pt
+table.borders.4-5pt	4.5pt
+table.borders.6pt	6pt
+table.borders.color	색
+table.borders.black	검정
+table.borders.white	흰색
+table.borders.red	빨강
+table.borders.blue	파랑
+table.borders.yellow	노랑
+table.borders.green	녹색
+transition.cut	자르기
+transition.fade	페이드
+transition.push	밀어내기
+transition.wipe	닦아내기
+transition.split	분할
+transition.cover	덮기
+transition.pull	덮개 제거
+transition.randomBar	임의 막대형
+transition.circle	도형
+transition.dissolve	디졸브
+transition.zoom	확대
+transition.vortex	소용돌이
+transition.ripple	물결
+transition.glitter	반짝이
+transition.wheel	휠
+transition.duration.500	기간: 0.5초
+transition.duration.1000	기간: 1초
+transition.duration.2000	기간: 2초
+transition.after.none	자동으로 넘기지 않음
+transition.after.0	0초 후 넘기기
+transition.after.1000	1초 후 넘기기
+transition.after.5000	5초 후 넘기기
+transition.after.10000	10초 후 넘기기
+cap.flat	평면
+cap.round	둥근
+cap.square	사각
+compound.single	단일
+compound.double	이중
+compound.thick-thin	굵은-가는
+compound.thin-thick	가는-굵은
+compound.triple	삼중
+end.none	없음
+end.triangle	삼각형 화살표
+end.arrow	열린 화살표
+end.stealth	스텔스 화살표
+end.diamond	마름모 화살표
+end.oval	타원 화살표
+end.width	너비
+end.length	길이
+end.width.small	작게
+end.width.medium	보통
+end.width.large	크게
+end.length.small	작게
+end.length.medium	보통
+end.length.large	크게
+order.front	맨 앞으로 가져오기
+order.forward	앞으로 가져오기
+order.backward	뒤로 보내기
+order.back	맨 뒤로 보내기
+arrange.left	왼쪽 맞춤
+arrange.center	가운데 맞춤
+arrange.right	오른쪽 맞춤
+arrange.top	위쪽 맞춤
+arrange.middle	가운데 맞춤
+arrange.bottom	아래쪽 맞춤
+fill.gradient.0	파랑에서 흰색, 0°
+fill.gradient.90	파랑에서 흰색, 90°
+fill.gradient.180	파랑에서 흰색, 180°
+fill.gradient.270	파랑에서 흰색, 270°
+fill.path.circle	가운데 파랑에서 흰색, 원형
+fill.path.rect	가운데 파랑에서 흰색, 사각형
+fill.path.shape	가운데 파랑에서 흰색, 도형
+pptx.chrome.clear-all-formatting	모든 서식 지우기(⌘\)
+pptx.chrome.name-sec-s	{name} · {sec}초
+pptx.chrome.count-shapes-selected	도형 {count}개 선택됨
+pptx.chrome.pattern-preset	무늬({preset})
+pptx.chrome.slide-index	슬라이드 {index}
+pptx.grid-view.slide-n	슬라이드 {n}
+pptx.timing-panel.transition-timing-slide-index	슬라이드 {index}의 전환 타이밍
+pptx.copy-slide	슬라이드 복사
+pptx.cut-slide	슬라이드 잘라내기
+pptx.paste-slide	슬라이드 붙여넣기
+xlsx.new-note	새 메모
+xlsx.note-edit	메모 편집
+xlsx.note-delete	메모 삭제
+xlsx.clear-comments	메모 및 노트 지우기
+pptx.animation.preview	미리 보기
+pptx.animation.play-all	모두 재생
+pptx.animation.entrance	나타내기
+pptx.animation.emphasis	강조하기
+pptx.animation.exit	끝내기
+pptx.animation.in.appear	나타내기
+pptx.animation.in.fade	페이드
+pptx.animation.in.fly-bottom	날아서 나타내기(아래에서)
+pptx.animation.in.fly-left	날아서 나타내기(왼쪽에서)
+pptx.animation.in.fly-right	날아서 나타내기(오른쪽에서)
+pptx.animation.in.fly-top	날아서 나타내기(위에서)
+pptx.animation.in.float	떠오르며 나타내기
+pptx.animation.in.float-down	떠오르며 나타내기(아래로)
+pptx.animation.in.wipe	닦아내기
+pptx.animation.in.wipe-bottom	닦아내기(아래에서)
+pptx.animation.in.wipe-left	닦아내기(왼쪽에서)
+pptx.animation.in.wipe-right	닦아내기(오른쪽에서)
+pptx.animation.in.wipe-top	닦아내기(위에서)
+pptx.animation.in.zoom	확대
+pptx.animation.in.replay	다시 재생
+pptx.animation.em.spin	회전
+pptx.animation.em.grow	키우기/줄이기
+pptx.animation.out.disappear	사라지기
+pptx.animation.out.fade	페이드
+pptx.animation.out.fly-bottom	날아서 사라지기(아래로)
+pptx.animation.out.fly-left	날아서 사라지기(왼쪽으로)
+pptx.animation.out.fly-right	날아서 사라지기(오른쪽으로)
+pptx.animation.out.fly-top	날아서 사라지기(위로)
+pptx.animation.out.float	떠올라 사라지기
+pptx.animation.out.float-up	떠올라 사라지기(위로)
+pptx.animation.out.wipe	닦아내며 사라지기
+pptx.animation.out.wipe-bottom	닦아내며 사라지기(아래로)
+pptx.animation.out.wipe-left	닦아내며 사라지기(왼쪽으로)
+pptx.animation.out.wipe-right	닦아내며 사라지기(오른쪽으로)
+pptx.animation.out.wipe-top	닦아내며 사라지기(위로)
+pptx.animation.out.zoom	축소
+pptx.animation.out.rewind	되감기
+pptx.animation.start	시작
+pptx.animation.start.click	클릭할 때
+pptx.animation.start.with	이전 효과와 함께
+pptx.animation.start.after	이전 효과 다음에
+pptx.animation.duration	기간
+pptx.animation.duration.500	0.5초
+pptx.animation.duration.1000	1초
+pptx.animation.duration.2000	2초
+pptx.animation.delay	지연
+pptx.animation.delay.0	없음
+pptx.animation.delay.500	0.5초
+pptx.animation.delay.1000	1초
+pptx.animation.delay.2000	2초
+pptx.animation.repeat	반복
+pptx.animation.repeat.none	없음
+pptx.animation.repeat.2	2
+pptx.animation.repeat.3	3
+pptx.animation.repeat.4	4
+pptx.animation.repeat.5	5
+pptx.animation.repeat.10	10
+pptx.animation.repeat.until-click	다음 클릭까지
+pptx.animation.repeat.until-end	슬라이드 끝까지
+pptx.animation.autoreverse	자동 역방향 재생
+pptx.animation.rewind	재생이 끝나면 되감기
+pptx.animation.smooth	부드럽게
+pptx.animation.smooth.none	없음(선형)
+pptx.animation.smooth.start	부드럽게 시작(50%)
+pptx.animation.smooth.end	부드럽게 끝(50%)
+pptx.animation.smooth.both	양쪽(시작과 끝)
+pptx.animation.smooth-start	부드럽게 시작
+pptx.animation.smooth-end	부드럽게 끝
+pptx.animation.after	애니메이션 후
+pptx.animation.after.hold	계속 표시
+pptx.animation.after.hide	애니메이션 후 숨기기
+pptx.animation.after.dim	색으로 흐리게
+pptx.animation.after.hide-next	다음 클릭 시 숨기기
+pptx.animation.remove	애니메이션 제거
+pptx.animation.order.earlier	앞으로 이동
+pptx.animation.order.later	뒤로 이동
+pptx.animation.trigger	트리거
+pptx.animation.trigger.click	다음 개체를 클릭할 때
+pptx.animation.trigger.bookmark	책갈피에서
+pptx.animation.trigger.none	없음
+pptx.chrome.change-shape	도형 변경
+pptx.paste-slide-keep	슬라이드 붙여넣기(원본 서식 유지)
+table.distribute-rows	행 높이 같게
+table.distribute-columns	열 너비 같게
+background.apply-all	모두에 적용
+pptx.header-footer	머리글 및 바닥글…
+pptx.header-footer.slide-number	슬라이드 번호
+pptx.header-footer.don-t-show-title-slide	제목 슬라이드에는 표시 안 함
+pptx.notes-marks-panel.apply-all	모두에 적용
+pptx.animation.add	애니메이션 추가
+pptx.animation.pane	애니메이션 창
+pptx.animation.path	모션 경로
+pptx.animation.path.down	선(아래)
+pptx.animation.path.left	선(왼쪽)
+pptx.animation.path.right	선(오른쪽)
+pptx.animation.path.up	선(위)
+pptx.animation.other	기타 효과
+pptx.animation.options-dialog	효과 옵션…
+pptx.animation.panel.effect	효과
+pptx.animation.panel.timing	타이밍
+pptx.menu.animation	애니메이션
+pptx.animation-ui.there-no-animations-slide	이 슬라이드에는 애니메이션이 없습니다.
+pptx.selection-pane.shape-n	도형 {n}
+pptx.animation-ui.animation-pane	애니메이션 창
+pptx.chart-data.cannot-open-chart-data	차트 데이터를 열 수 없습니다
+pptx.chart-data.cannot-apply-chart-data	차트 데이터를 적용할 수 없습니다
+pptx.selection-pane	선택 창
+pptx.selection-pane.hide	숨기기
+pptx.selection-pane.rename	이름 바꾸기
+pptx.selection-pane.show-all	모두 표시
+pptx.selection-pane.hide-all	모두 숨기기
+pptx.selection-pane.selection-pane	선택 창
+pptx.selection-pane.no-shapes-slide	이 슬라이드에 도형이 없습니다
+align.distributed	배분
+background.hide-graphics	배경 그래픽 숨기기
+pptx.notes-marks-panel.update-automatically	자동으로 업데이트
+pptx.link	하이퍼링크…
+pptx.links.links-text-table-cells-not	표 셀의 텍스트에 있는 하이퍼링크는 아직 지원되지 않습니다
+pptx.links.web-page-file	웹 페이지 또는 파일
+pptx.links.place-document	이 문서의 위치
+pptx.links.address	주소
+pptx.links.first-slide	첫 슬라이드
+pptx.links.last-slide	마지막 슬라이드
+pptx.links.previous-slide	이전 슬라이드
+pptx.links.last-slide-viewed	마지막으로 본 슬라이드
+pptx.links.end-show	슬라이드 쇼 끝내기
+pptx.links.remove-link	링크 제거
+pptx.links.hyperlink	하이퍼링크
+pptx.slide-size.landscape	슬라이드 방향: 가로
+pptx.slide-size.portrait	슬라이드 방향: 세로
+pptx.size-panel.keep	유지
+pptx.size-panel.maximize	최대화
+pptx.size-panel.ensure-fit	맞춤 보장
+pptx.size-panel.shapes-scaled-fill-new-size	도형을 새 크기를 채우도록 배율 조정합니다
+pptx.size-panel.shapes-scaled-fit-new-size	도형을 새 크기에 맞도록 배율 조정합니다
+pptx.theme-colors	테마 색 및 글꼴…
+pptx.theme.palette	테마 색 팔레트
+pptx.theme.palette-selected	선택한 슬라이드에 테마 색 적용
+pptx.theme.palette.office	Office(표준)
+pptx.theme.palette.office_2013_2022	Office 2013 - 2022
+pptx.theme.palette.aspect	측면
+pptx.theme.palette.apex	정점
+pptx.theme.palette.slate	슬레이트
+pptx.theme.palette.median	중앙값
+pptx.theme.palette.orient	오리엔트
+pptx.theme.palette.blue	파랑 II
+pptx.theme.save-theme	현재 테마 저장...
+pptx.theme.effects	테마 효과
+pptx.theme.effects.office	Office(표준)
+pptx.theme.effects.office-2007-2010	Office 2007 - 2010
+pptx.theme.effects.metro	메트로
+pptx.theme.effects.aspect	측면
+pptx.theme.effects.apex	정점
+pptx.theme.effects.slate	슬레이트
+pptx.theme.effects.median	중앙값
+pptx.theme.effects.glossy	광택
+pptx.theme.effects.bubbles	거품
+pptx.theme.effects.shadow	그림자
+pptx.theme-panel.file-has-no-theme-colors	이 파일에는 테마 색이 없습니다
+pptx.theme-panel.enter-colors-rrggbb	색을 #RRGGBB 형식으로 입력하십시오
+pptx.theme-panel.text-background-dark-1	텍스트/배경 - 어두운 1
+pptx.theme-panel.text-background-light-1	텍스트/배경 - 밝은 1
+pptx.theme-panel.text-background-dark-2	텍스트/배경 - 어두운 2
+pptx.theme-panel.text-background-light-2	텍스트/배경 - 밝은 2
+pptx.theme-panel.followed-hyperlink	방문한 하이퍼링크
+pptx.theme-panel.heading-font-latin	제목 글꼴(영어)
+pptx.theme-panel.heading-font-east-asian	제목 글꼴(동아시아)
+pptx.theme-panel.body-font-latin	본문 글꼴(영어)
+pptx.theme-panel.body-font-east-asian	본문 글꼴(동아시아)
+pptx.theme-panel.theme-colors-fonts	테마 색 및 글꼴
+chart.type.column	묶은 세로 막대형
+chart.type.column-stacked	누적 세로 막대형
+chart.type.column-percent	100% 누적 세로 막대형
+chart.type.bar	묶은 가로 막대형
+chart.type.bar-stacked	누적 가로 막대형
+chart.type.bar-percent	100% 누적 가로 막대형
+chart.type.line	꺾은선형
+chart.type.area	영역형
+chart.type.area-stacked	누적 영역형
+chart.type.pie	원형
+chart.type.doughnut	도넛형
+chart.type.scatter	분산형
+chart.type.scatter-smooth	곡선 및 표식이 있는 분산형
+chart.type.bubble	거품형
+pptx.chrome.chart-type	차트 종류
+pptx.chrome.change-chart-type	차트 종류 변경
+pptx.chart-panel.type-combo-chart-cannot-changed	혼합 차트의 종류는 바꿀 수 없습니다
+pptx.chart-panel.chart-type-cannot-changed	이 차트 종류는 바꿀 수 없습니다
+pptx.misc.cannot-convert-between-axis-charts	축이 있는 차트와 원형 차트는 서로 변환할 수 없습니다
+pptx.chart-panel.cannot-convert-between-charts	종류가 다른 차트 사이에서는 변환할 수 없습니다
+pptx.chrome.slice-angle	조각 각도
+pptx.chrome.angle-first-slice	첫째 조각 각도
+pptx.chrome.hole-size	구멍 크기
+pptx.chrome.doughnut-hole-size	도넛 구멍 크기
+pptx.chrome.bubble-size	거품 크기
+pptx.chrome.bubble-size-scale	거품 크기(배율)
+pptx.chrome.smooth-lines	곡선
+pptx.clips.cannot-played-here	여기서는 재생할 수 없습니다
+pptx.clips.file-cannot-inserted	이 파일은 삽입할 수 없습니다
+pptx.clips.web-format-unsupported	이 파일 형식은 지원되지 않습니다. ibisOffice 데스크톱 버전을 사용하십시오.
+pptx.clips.web-playback-failed	브라우저에서 재생할 수 없습니다({reason})
+pptx.misc.play	재생
+pptx.slideshow.swap-displays	디스플레이 전환
+bullet.type.disc	검은 원
+bullet.type.circle	빈 원
+bullet.type.square	검은 사각형
+bullet.type.box	상자
+bullet.type.diamond	검은 마름모
+bullet.type.arrow	화살표
+bullet.type.dash	대시
+bullet.type.star	별
+bullet.type.starOutline	빈 별
+bullet.type.checkHeavy	굵은 체크 표시
+bullet.type.fourDiamonds	마름모 4개
+bullet.type.sparkle	반짝임
+bullet.type.arrowRight	오른쪽 화살표
+bullet.type.diamondOutline	빈 마름모
+bullet.type.check	체크 표시
+number.type.arabicPeriod	1. 2. 3.
+number.type.arabicParenR	1) 2) 3)
+number.type.alphaLcPeriod	a. b. c.
+number.type.alphaUcPeriod	A. B. C.
+number.type.alphaLcParenR	a) b) c)
+number.type.romanLcPeriod	i. ii. iii.
+number.type.romanUcPeriod	I. II. III.
+pptx.numbering.start-at	시작 번호
+pptx.numbering.start-at-1	1부터 시작
+pptx.numbering.start-at-2	2부터 시작
+pptx.numbering.start-at-3	3부터 시작
+pptx.numbering.start-at-4	4부터 시작
+pptx.numbering.start-at-5	5부터 시작
+pptx.numbering.start-at-10	10부터 시작
+pptx.numbering.options	글머리 기호 및 번호 매기기 옵션...
+pptx.index-fields.bullets	글머리 기호
+pptx.chrome.bullet-symbol	글머리 기호 기호
+pptx.chrome.numbering	번호 매기기
+pptx.chrome.numbering-style	번호 매기기 스타일
+pptx.size-panel.first-slide-number	첫 슬라이드 번호
+pptx.size-panel.enter-whole-number-0-9999	첫 슬라이드 번호는 0~9999 사이의 정수를 입력하십시오
+pptx.action-buttons	실행 단추
+pptx.action.previous	이전 또는 뒤로
+pptx.action.next	다음 또는 앞으로
+pptx.action.first	처음
+pptx.action.last	끝
+pptx.action.home	홈
+pptx.action.return	돌아가기
+pptx.action.help	도움말
+pptx.action.information	정보
+pptx.action.document	문서
+pptx.action.sound	사운드
+pptx.action.movie	동영상
+pptx.action.blank	사용자 지정
+pptx.frame-panel.lock-aspect-ratio	가로 세로 비율 잠금
+pptx.default-shape	기본 도형으로 설정(선)
+pptx.editing.set-default-shape-line	기본 도형으로 설정(선)
+pptx.export-slide-png	현재 슬라이드를 그림으로 내보내기…
+pptx.export-all-slides-png	모든 슬라이드를 그림으로 내보내기…
+pptx.export-gif	애니메이션 GIF로 내보내기…
+pptx.export-ppsx	PowerPoint 슬라이드 쇼(.ppsx)
+pptx.export-potx	PowerPoint 서식 파일(.potx)
+pptx.export-thmx	Office 테마(.thmx)
+pptx.new-from-template	서식 파일에서 새로 만들기...
+pptx.outline-view	개요 보기
+pptx.notes-page-view	노트 페이지
+pptx.thumbnails-view	미리 보기
+pptx.outline.untitled	(제목 없는 슬라이드)
+pptx.replace-fonts	글꼴 바꾸기…
+pptx.replace-fonts.with	바꿀 글꼴
+pptx.replace-fonts.replace	다음으로 바꾸기
+pptx.replace-fonts.fonts-used-presentation	프레젠테이션에서 사용된 글꼴
+pptx.replace-fonts.replaced-fonts-n-location-s	{n}곳의 글꼴을 바꾸었습니다
+pptx.replace-fonts.font-replace-was-not-found	바꿀 글꼴을 찾을 수 없습니다
+pptx.table-style-options	표 스타일 옵션
+pptx.table-style	표 스타일
+pptx.table-style.none	스타일 없음
+pptx.table-style.grid	표 격자
+pptx.table-style.medium2-accent1	중간 스타일 2 - 강조 1
+pptx.table-style.medium1	중간 스타일 1
+pptx.table-style.medium1-accent1	중간 스타일 1 - 강조 1
+pptx.table-style.light1	밝은 스타일 1
+pptx.table-style.light1-accent1	밝은 스타일 1 - 강조 1
+pptx.table-style.dark1	어두운 스타일 1
+pptx.table-style.dark1-accent1	어두운 스타일 1 - 강조 1
+transition.effect-options	효과 옵션
+transition.dir.down	아래에서
+transition.dir.left	왼쪽에서
+transition.dir.right	오른쪽에서
+transition.dir.up	위에서
+transition.dir.split-in	세로 안으로
+transition.dir.split-out	세로 밖으로
+transition.dir.horz-in	가로 안으로
+transition.dir.horz-out	가로 밖으로
+transition.dir.horz	가로
+transition.dir.vert	세로
+transition.dir.in	안으로
+transition.dir.out	밖으로
+transition.dir.spokes-1	살 1개
+transition.dir.spokes-2	살 2개
+transition.dir.spokes-3	살 3개
+transition.dir.spokes-4	살 4개
+transition.dir.spokes-8	살 8개
+pptx.show-settings-actions	슬라이드 쇼 설정 입력
+pptx.show-settings.apply	적용
+pptx.show-settings.cancel	취소
+pptx.show-panel.set-up-slide-show	슬라이드 쇼 설정
+pptx.show.type	쇼 종류
+pptx.show-panel.presented-speaker-full-screen	● 발표자가 진행(전체 화면)
+pptx.show-panel.presented-speaker-full-screen-2	발표자가 진행(전체 화면)
+pptx.show-panel.browsed-individual-window	● 개인이 보기(창)
+pptx.show-panel.browsed-individual-window-2	개인이 보기(창)
+pptx.show-panel.browsed-kiosk-full-screen	● 키오스크에서 보기(전체 화면)
+pptx.show-panel.browsed-kiosk-full-screen-2	키오스크에서 보기(전체 화면)
+pptx.show-panel.show-slides	표시할 슬라이드
+pptx.show-panel.all	● 모두
+pptx.show-panel.all-2	모두
+pptx.show-panel.from	● 시작
+pptx.show-panel.from-2	시작
+pptx.animation-ui.from	시작
+pptx.show-panel.to	끝
+pptx.show-panel.show-options	쇼 옵션
+pptx.show-panel.loop-continuously-until-esc	☑ 'Esc'를 누를 때까지 반복
+pptx.show-panel.loop-continuously-until-esc-2	'Esc'를 누를 때까지 반복
+pptx.show-panel.show-without-animation	☑ 애니메이션 없이 표시
+pptx.show-panel.show-without-animation-2	애니메이션 없이 표시
+pptx.show-panel.show-without-narration	☑ 내레이션 없이 표시
+pptx.show-panel.show-without-narration-2	내레이션 없이 표시
+pptx.show-panel.use-timings	☑ 타이밍 사용
+pptx.show-panel.use-timings-2	타이밍 사용
+pptx.show-panel.please-enter-valid-slide-number	1 이상의 올바른 슬라이드 번호를 입력하십시오
+pptx.misc.pause	일시 중지
+pptx.slideshow.reset	다시 설정
+pptx.animation.options	효과 옵션
+pptx.animation.options.tooltip	효과 옵션
+pptx.animation.painter	애니메이션 복사
+pptx.animation.painter.tooltip	애니메이션 복사(애니메이션 복사 및 붙여넣기)
+pptx.animation.opt.fly-bottom	아래에서
+pptx.animation.opt.fly-left	왼쪽에서
+pptx.animation.opt.fly-right	오른쪽에서
+pptx.animation.opt.fly-top	위에서
+pptx.animation.opt.float-up	위로 떠오르기
+pptx.animation.opt.float-down	아래로 떠오르기
+pptx.animation.opt.wipe-bottom	아래에서
+pptx.animation.opt.wipe-left	왼쪽에서
+pptx.animation.opt.wipe-right	오른쪽에서
+pptx.animation.opt.wipe-top	위에서
+pptx.animation.opt.spin-360-cw	시계 방향 360°
+pptx.animation.opt.spin-360-ccw	반시계 방향 360°
+pptx.animation.opt.spin-180	반 회전(180°)
+pptx.animation.opt.spin-720	두 바퀴 회전(720°)
+pptx.animation.opt.scale-150	크게(150%)
+pptx.animation.opt.scale-200	2배(200%)
+pptx.animation.opt.scale-50	작게(50%)
+pptx.animation.opt.scale-25	아주 작게(25%)
+pptx.animation.opt.path-down	아래쪽
+pptx.animation.opt.path-left	왼쪽
+pptx.animation.opt.path-right	오른쪽
+pptx.animation.opt.path-up	위쪽
+pptx.alt-text	대체 텍스트…
+pptx.alt-text.title	제목
+pptx.alt-text.description	설명
+pptx.alt-text.hint	화면 낭독기가 읽을 그림이나 도형의 설명을 입력하십시오.
+pptx.alt-text.decorative	장식용으로 표시
+pptx.alt-text.decorative.hint	장식용 개체에는 설명이 필요 없으며 화면 낭독기가 무시합니다.
+pptx.alt-text.apply	적용
+pptx.misc.laser-pointer	레이저 포인터
+pptx.misc.pen	펜
+pptx.misc.highlighter	형광펜
+pptx.misc.eraser	지우개
+pptx.misc.clear-all-ink-slide	슬라이드의 모든 잉크 지우기
+pptx.slideshow.see-all-slides	모든 슬라이드 보기
+pptx.misc.see-all-slides	모든 슬라이드 보기
+pptx.grid-view.slide-sorter	슬라이드 정렬기
+pptx.grid-view.n-slides	슬라이드 {n}개
+pptx.gridlines	눈금선
+pptx.guides	안내선
+pptx.snap-to-grid	눈금에 맞추기
+pptx.snap-to-shape	도형에 맞추기
+pptx.animation.copy	애니메이션 복사(복사)
+pptx.animation.paste	애니메이션 복사(붙여넣기)
+pptx.animation.copied	애니메이션 복사를 했습니다
+pptx.animation.pasted	애니메이션 붙여넣기를 했습니다
+pptx.mark-as-final	최종본으로 표시
+pptx.read-only-recommended	읽기 전용 권장
+pptx.infobar.final.title	최종본으로 표시됨
+pptx.infobar.final.message	작성자가 편집을 자제하도록 이 프레젠테이션을 최종본으로 표시했습니다.
+pptx.infobar.final.edit-anyway	그래도 편집
+pptx.infobar.legacy.title	[호환 모드](PowerPoint 97-2003)
+pptx.infobar.legacy.message	이 프레젠테이션은 이전 형식(호환 모드)으로 열렸습니다. 모든 새 기능을 사용하려면 최신 형식으로 변환하십시오.
+pptx.infobar.legacy.convert	최신 형식으로 변환
+pptx.infobar.readonly.title	읽기 전용 권장
+pptx.infobar.readonly.message	변경할 내용이 없으면 읽기 전용으로 여는 것을 작성자가 권장합니다.
+pptx.infobar.readonly.enable-editing	편집 사용
+pptx.properties-panel.presentation-properties	프레젠테이션 속성
+pptx.properties-panel.slides	슬라이드
+pptx.properties-panel.shapes	도형
+pptx.properties-panel.notes	노트
+pptx.properties-panel.sections	구역
+pptx.properties-panel.custom-properties	사용자 지정 속성
+pptx.properties-panel.created	만든 날짜
+pptx.properties-panel.modified	수정한 날짜
+pptx.properties-panel.author	작성자
+pptx.properties-panel.subject	주제
+pptx.properties-panel.fonts-section	글꼴
+pptx.properties-panel.embed-fonts	파일에 글꼴 포함
+pptx.inspect-document	프레젠테이션 검사…
+pptx.inspect-panel.inspect-presentation	프레젠테이션 검사
+pptx.inspect-panel.inspect-presentation-personal	프레젠테이션에서 개인 정보와 숨겨진 내용을 검사하고 삭제합니다.
+pptx.inspect-panel.document-properties-personal	문서 속성 및 개인 정보
+pptx.inspect-panel.removed-document-properties	문서 속성과 개인 정보를 삭제했습니다.
+pptx.inspect-panel.no-document-properties-personal	문서 속성이나 개인 정보를 찾을 수 없습니다.
+pptx.inspect-panel.removed-all-comments	모든 메모를 삭제했습니다.
+pptx.inspect-panel.no-comments-were-found	메모를 찾을 수 없습니다.
+pptx.inspect-panel.presentation-notes	프레젠테이션 노트
+pptx.inspect-panel.removed-all-presentation-notes	모든 프레젠테이션 노트를 삭제했습니다.
+pptx.inspect-panel.no-presentation-notes-were-found	프레젠테이션 노트를 찾을 수 없습니다.
+pptx.inspect-panel.hidden-slides	숨겨진 슬라이드
+pptx.inspect-panel.removed-hidden-slides	숨겨진 슬라이드를 삭제했습니다.
+pptx.inspect-panel.no-hidden-slides-were-found	숨겨진 슬라이드를 찾을 수 없습니다.
+pptx.inspect-panel.off-slide-content	슬라이드 밖 내용
+pptx.inspect-panel.removed-off-slide-content	슬라이드 밖 내용을 삭제했습니다.
+pptx.inspect-panel.no-off-slide-objects-were	슬라이드 밖 개체를 찾을 수 없습니다.
+pptx.inspect.remove-all	모두 삭제
+pptx.inspect-panel.reinspect	다시 검사
+pptx.inspect-panel.reinspection-complete	다시 검사를 마쳤습니다.
+pptx.accessibility-panel.accessibility	접근성
+pptx.accessibility-panel.check-presentation-accessibility	모든 사람이 쉽게 읽을 수 있도록 프레젠테이션의 접근성 문제를 검사합니다.
+pptx.accessibility-panel.no-accessibility-issues-found	접근성 문제가 없습니다.
+pptx.accessibility-panel.all-images-have-alternative-text	모든 그림에 대체 텍스트가 있고, 표에 머리글 행이 있으며, 슬라이드에 제목이 있습니다.
+pptx.slide.add-hidden-title	숨겨진 슬라이드 제목 추가
+pptx.accessibility-panel.add-hidden-title	숨겨진 제목 추가
+pptx.links.screentip	화면 설명
+pptx.links.screentip-text	화면 설명 텍스트
+pptx.reading-order	읽기 순서
+pptx.reading-order-pane.reading-order	읽기 순서
+pptx.reading-order-pane.order-which-objects-will-read	화면 낭독기가 위에서 아래로 개체를 읽는 순서입니다.
+pptx.reading-order-pane.decorative-skipped	장식용(건너뜀)
+pptx.reading-order-pane.move-up-read-earlier	위로 이동(먼저 읽기)
+pptx.reading-order-pane.move-down-read-later	아래로 이동(나중에 읽기)
+pptx.reading-order-pane.auto-order-top-bottom	자동 순서(위에서 아래로)
+pptx.reading-order-pane.automatically-orders-reading-order	제목을 먼저 두고 슬라이드 배치 순서대로 읽는 순서를 자동으로 정합니다.
+pptx.reading-order-pane.selection-pane	선택 창…
+pptx.reading-order-pane.open-selection-pane-manage-z	겹침 순서와 표시 여부를 관리하려면 선택 창을 여십시오.
+pptx.accessibility-panel.check-reading-order	읽기 순서 검사
+pptx.accessibility-panel.check-reading-order-pane-ensure	화면 낭독기에 개체가 논리적인 순서로 전달되도록 읽기 순서 창을 확인하십시오.
+pptx.proofing-language	교정 언어
+pptx.proofing-lang.ja-JP	일본어
+pptx.proofing-lang.en-US	영어(미국)
+pptx.proofing-lang.en-GB	영어(영국)
+pptx.proofing-lang.zh-CN	중국어(간체)
+pptx.proofing-lang.zh-TW	중국어(번체)
+pptx.proofing-lang.fr-FR	프랑스어
+pptx.proofing-lang.de-DE	독일어
+pptx.proofing-lang.es-ES	스페인어
+pptx.proofing-lang.ko-KR	한국어
+pptx.proofing-lang.it-IT	이탈리아어
+pptx.proofing-lang.none	언어 검사 안 함
+transition.sound	소리
+transition.sound.none	[소리 없음]
+transition.sound.applause	박수
+transition.sound.arrow	화살
+transition.sound.bomb	폭탄
+transition.sound.breeze	산들바람
+transition.sound.camera	카메라
+transition.sound.cash-register	금전 등록기
+transition.sound.chime	차임
+transition.sound.click	클릭
+transition.sound.coin	동전
+transition.sound.drum-roll	드럼 롤
+transition.sound.explosion	폭발
+transition.sound.hammer	망치
+transition.sound.laser	레이저
+transition.sound.push	밀기
+transition.sound.suction	흡입
+transition.sound.typewriter	타자기
+transition.sound.voltage	전압
+transition.sound.wind	바람
+transition.sound.stop	[이전 소리 멈추기]
+transition.sound.loop	다음 소리까지 반복
+pptx.chrome.transition-effect-options	전환 효과 옵션
+pptx.chrome.effect-options	효과 옵션
+pptx.chrome.transition-sound	전환 소리
+pptx.editing.sound	소리
+pptx.chrome.picture-color	그림 색
+pptx.chrome.brightness-contrast	밝기 및 대비
+pptx.chrome.artistic-effects	예술 효과
+pptx.custom-format.borders	테두리
+pptx.chrome.table-styles	표 스타일
+pptx.chrome.table-style-options	표 스타일 옵션
+pptx.clip.playback	재생
+pptx.clip.play	재생/일시 중지
+pptx.clip.bar.play	재생
+pptx.clip.bar.pause	일시 중지
+pptx.clip.bar.seek	탐색
+pptx.clip.bar.back	처음으로
+pptx.clip.bar.mute	음소거
+pptx.clip.bar.unmute	음소거 해제
+pptx.clip.bar.volume	볼륨
+pptx.clip.bar.time	{current} / {total}
+pptx.clip.start	시작
+pptx.clip.start.on-click	클릭할 때
+pptx.clip.start.auto	자동으로
+pptx.clip.volume	볼륨
+pptx.clip.volume.high	높게
+pptx.clip.volume.medium	보통
+pptx.clip.volume.low	낮게
+pptx.clip.volume.mute	음소거
+pptx.clip.loop	멈출 때까지 반복
+pptx.clip.rewind	재생 후 되감기
+pptx.clip.fullscreen	전체 화면으로 재생
+pptx.clip.hide-stopped	재생하지 않을 때 숨기기
+pptx.clip.hide-show	쇼 중 숨기기
+pptx.clip.play-across	슬라이드 넘어서 재생
+pptx.clip.background	배경에서 재생
+pptx.clip.poster	포스터 프레임
+pptx.clip.poster.from-file	파일에서 그림...
+pptx.clip.poster.reset	다시 설정
+pptx.clip.trim	자르기
+pptx.clip.trim.none	자르지 않음
+pptx.clip.trim.start-1s	처음 1초 자르기
+pptx.clip.trim.start-2s	처음 2초 자르기
+pptx.clip.trim.start-5s	처음 5초 자르기
+pptx.clip.trim.first-5s	처음 5초만
+pptx.clip.trim.first-10s	처음 10초만
+pptx.clip.fade	페이드
+pptx.clip.fade-in	페이드 인
+pptx.clip.fade-out	페이드 아웃
+pptx.clip.fade.none	없음
+pptx.clip.fade.05s	0.5초
+pptx.clip.fade.1s	1.0초
+pptx.clip.fade.2s	2.0초
+pptx.clip.bookmarks	책갈피
+pptx.clip.bookmark.add	책갈피 추가
+pptx.clip.bookmark.clear	모든 책갈피 지우기
+pptx.video.styles	비디오 스타일
+pptx.video.shape	비디오 도형
+pptx.video.effects	비디오 효과
+pptx.video.style.none	스타일 없음
+pptx.video.style.simple-white	단순 프레임, 흰색
+pptx.video.style.simple-black	단순 프레임, 검정
+pptx.video.style.rounded	둥근 모서리 직사각형
+pptx.video.style.rounded-frame	둥근 프레임
+pptx.video.style.shadow	그림자
+pptx.video.style.reflection	반사
+pptx.video.style.rounded-reflection	둥근 모서리, 반사
+pptx.video.style.rounded-shadow	둥근 모서리, 그림자
+pptx.video.style.soft-edge	부드러운 가장자리
+pptx.video.reset-effects	비디오 다시 설정
+pptx.insert.wordart	WordArt
+pptx.insert.wordart-styles	WordArt 스타일
+pptx.text.warp	변형
+pptx.text.wordart-styles	WordArt 스타일
+pptx.wordart.style1	채우기: 검정, 텍스트 1
+pptx.wordart.style2	채우기: 파랑, 강조 1, 그림자
+pptx.wordart.style3	채우기: 주황, 강조 2, 윤곽선
+pptx.wordart.style4	채우기: 흰색, 윤곽선: 검정
+pptx.wordart.style5	채우기: 금색, 그림자
+pptx.wordart.style6	채우기: 파랑, 윤곽선: 흰색, 그림자
+pptx.text.warp.none	변형 없음
+pptx.text.warp.plain	일반
+pptx.text.warp.arch-up	위로 아치형
+pptx.text.warp.arch-down	아래로 아치형
+pptx.text.warp.circle	원
+pptx.text.warp.button	단추
+pptx.text.warp.curve-up	위로 곡선
+pptx.text.warp.curve-down	아래로 곡선
+pptx.text.warp.wave1	물결 1
+pptx.text.warp.wave2	물결 2
+pptx.text.warp.double-wave1	이중 물결 1
+pptx.text.warp.inflate	부풀리기
+pptx.text.warp.deflate	줄이기
+pptx.text.warp.stop	정지
+pptx.text.warp.triangle	삼각형
+pptx.text.warp.triangle-inverted	역삼각형
+pptx.text.warp.chevron	셰브론
+pptx.text.warp.chevron-inverted	역셰브론
+pptx.text.warp.fade-right	오른쪽 페이드
+pptx.text.warp.fade-left	왼쪽 페이드
+pptx.text.warp.fade-up	위쪽 페이드
+pptx.text.warp.fade-down	아래쪽 페이드
+pptx.insert.screenshot	화면 캡처
+pptx.insert.screenshot.available-windows	사용 가능한 창
+pptx.insert.screenshot.clipping	화면 캡처 영역…
+pptx.insert.screenshot.clipboard	클립보드의 화면 캡처
+pptx.insert.icon	아이콘…
+pptx.icon-category.arrows	화살표 및 탐색
+pptx.icon-category.business	비즈니스 및 사무
+pptx.icon-category.media	미디어 및 통신
+pptx.icon-category.symbols	기호 및 상태
+pptx.icon.arrow-right	오른쪽 화살표
+pptx.icon.arrow-left	왼쪽 화살표
+pptx.icon.arrow-up	위쪽 화살표
+pptx.icon.arrow-down	아래쪽 화살표
+pptx.icon.arrow-right-alt	오른쪽 화살표(가는)
+pptx.icon.turn-right	오른쪽으로 돌기
+pptx.icon.swap-horiz	가로로 바꾸기
+pptx.icon.document	문서
+pptx.icon.folder	폴더
+pptx.icon.chart	차트
+pptx.icon.table	표
+pptx.icon.bar-chart	막대 차트
+pptx.icon.schedule	일정
+pptx.icon.edit	편집
+pptx.icon.save	저장
+pptx.icon.print	인쇄
+pptx.icon.search	검색
+pptx.icon.image	이미지
+pptx.icon.movie	동영상
+pptx.icon.music	음악
+pptx.icon.camera	카메라
+pptx.icon.play	재생
+pptx.icon.link	링크
+pptx.icon.globe	지구본
+pptx.icon.chat	대화 말풍선
+pptx.icon.presentation	프레젠테이션
+pptx.icon.check	확인 표시
+pptx.icon.close	닫기
+pptx.icon.add	추가
+pptx.icon.info	정보
+pptx.icon.help	도움말
+pptx.icon.settings	설정
+pptx.icon.palette	팔레트
+pptx.icon.lock	잠금
+pptx.icon.sparkle	반짝임
+pptx.icon.badge	배지
+slideshow.ink.title	잉크 주석
+slideshow.ink.prompt	잉크 주석을 유지하시겠습니까?
+slideshow.ink.keep	유지
+slideshow.ink.discard	버리기
+pptx.insert.zoom	확대/축소
+pptx.insert.slide-zoom	슬라이드 확대/축소…
+pptx.insert.section-zoom	구역 확대/축소…
+pptx.zoom.dialog.title	슬라이드 확대/축소 삽입
+pptx.zoom.dialog.prompt	현재 슬라이드에서 확대할 슬라이드를 선택하십시오
+pptx.zoom.section.dialog.title	구역 확대/축소 삽입
+pptx.zoom.section.dialog.prompt	현재 슬라이드에서 확대할 구역을 선택하십시오
+pptx.zoom.summary.dialog.title	요약 확대/축소 삽입
+pptx.zoom.summary.dialog.prompt	요약 확대/축소에 포함할 슬라이드를 선택하십시오
+pptx.insert.summary-zoom	요약 확대/축소...
+pptx.zoom.insert	삽입
+pptx.zoom.cancel	취소
+pptx.zoom.return-to-zoom	확대/축소로 돌아가기
+pptx.zoom.change-image	확대/축소 그림 변경...
+pptx.zoom.reset-image	확대/축소 그림 다시 설정
+pptx.zoom.background	확대/축소 배경
+pptx.zoom.duration	기간
+pptx.zoom.duration-500	0.50초
+pptx.zoom.duration-1000	1.00초
+pptx.zoom.duration-1500	1.50초
+pptx.zoom.duration-2000	2.00초
+pptx.zoom.duration-2500	2.50초
+pptx.chrome.radar	레이더
+pptx.chrome.filled-radar	채워진 레이더
+pptx.compat.recheck	다시 검사
+pptx.compat.summary-hint	이전 버전의 PowerPoint에서 지원되지 않는 기능을 검사합니다.
+pptx.compat.no-issues	호환성 문제가 없습니다.
+pptx.compat.clean-desc	이 프레젠테이션은 이전 버전의 PowerPoint와 완전히 호환됩니다.
+pptx.compat.significant-loss	기능이 크게 손실됨
+pptx.compat.minor-loss	충실도가 약간 손실됨
+pptx.compat.media-title	연결된 미디어(비디오/오디오)
+pptx.compat.media-desc	연결된 파일이 없는 컴퓨터에서는 미디어가 재생되지 않습니다. 프레젠테이션과 함께 가져가려면 파일을 포함하십시오.
+pptx.compat.svg-title	SVG 그래픽
+pptx.compat.svg-desc	SVG 그림은 PowerPoint 2016 이전 버전에서 지원되지 않으며 래스터 그림으로 변환되거나 손실됩니다.
+pptx.compat.advanced-chart-title	최신 차트 종류
+pptx.compat.advanced-chart-desc	이 차트는 이전 버전의 PowerPoint에서 편집할 수 없으며 정적 그림으로 표시됩니다.
+pptx.compat.text-warp-title	WordArt 텍스트 변형
+pptx.compat.text-warp-desc	텍스트 변형은 이전 버전에서 일반 텍스트 효과로 변환됩니다.
+pptx.compat.cust-geom-title	사용자 지정 도형
+pptx.compat.cust-geom-desc	사용자 지정 도형의 경로는 이전 버전에서 근사치로 표시되거나 편집할 수 없을 수 있습니다.
+pptx.compat.effects-title	고급 시각 효과(반사/부드러운 가장자리/베벨)
+pptx.compat.effects-desc	이 시각 효과는 이전 버전에서 단순화되거나 제거됩니다.
+pptx.clip.captions	자막
+pptx.clip.caption.add	자막 삽입…
+pptx.clip.caption.clear	모든 자막 제거
+pptx.autorecover-settings	자동 복구 설정…
+pptx.recover-unsaved	저장되지 않은 프레젠테이션 복구…
+pptx.autorecover.settings-title	자동 복구 설정
+pptx.autorecover.section-general	일반 설정
+pptx.autorecover.enable-label	자동 복구 정보 저장 간격
+pptx.autorecover.minutes-label	분(1~120)
+pptx.autorecover.keep-unsaved-label	저장하지 않고 닫을 때 마지막 자동 복구 버전 유지
+pptx.autorecover.location-label	자동 복구 파일 위치
+pptx.autorecover.reset-location-btn	기본값으로 다시 설정
+pptx.autorecover.section-presentation	프레젠테이션 예외
+pptx.autorecover.disable-presentation-label	이 프레젠테이션만 자동 복구 사용 안 함
+pptx.autorecover.save-now-btn	지금 자동 복구 스냅숏 저장
+pptx.autorecover.cancel	취소
+pptx.autorecover.save-btn	설정 저장
+pptx.autorecover.saved-msg	자동 복구 설정을 저장했습니다
+pptx.autorecover.now-done	자동 복구 스냅숏을 저장했습니다
+pptx.autorecover.now-failed	자동 복구 스냅숏을 저장하지 못했습니다
+pptx.autorecover.error-interval	간격은 1~120분이어야 합니다
+pptx.autorecover.error-path	지정한 폴더를 만들지 못했습니다
+pptx.autorecover.banner-title	복구된 프레젠테이션
+pptx.autorecover.banner-desc	저장되지 않은 자동 복구 버전입니다. 변경 내용을 유지하려면 새 파일로 저장하십시오.
+pptx.autorecover.save-as	다른 이름으로 저장…
+pptx.autorecover.discard	닫기
+pptx.recover.panel-title	저장되지 않은 프레젠테이션 복구
+pptx.recover.empty	자동 복구된 프레젠테이션을 찾을 수 없습니다
+pptx.recover.refresh-btn	새로 고침
+pptx.recover.open-btn	열기
+pptx.recover.delete-btn	삭제
+pptx.recover.opened-status	복구한 프레젠테이션을 열었습니다
+pptx.recover.open-failed	파일을 열지 못했습니다
+pptx.recover.delete-done	복구 파일을 삭제했습니다
+pptx.recover.delete-failed	복구 파일을 삭제하지 못했습니다
+
+pptx.layout.rename	레이아웃 이름 바꾸기…
+pptx.layout.duplicate	레이아웃 복제
+pptx.layout-panel.layout-not-found	레이아웃을 찾을 수 없습니다
+pptx.misc.layout-name	레이아웃 이름
+pptx.layout-panel.copy-name	{name} 사본
+pptx.layout.masters	슬라이드 마스터 관리
+pptx.layout.master.rename	마스터 이름 바꾸기…
+pptx.layout.master.duplicate	마스터 복제
+pptx.layout.master.remove	마스터 삭제
+pptx.print-panel.slides-print	인쇄할 슬라이드
+pptx.print-panel.current-slide	현재 슬라이드
+pptx.print-panel.custom-range	사용자 지정 범위
+pptx.print-panel.slides-placeholder	예: 1,3,5-8
+pptx.print-panel.full-page-slides	전체 페이지 슬라이드
+pptx.print-panel.handouts-n-slides-per-page	유인물(페이지당 슬라이드 {n}개)
+pptx.print-panel.color	색
+pptx.print-panel.grayscale	회색 음영
+pptx.print-panel.pure-black-white	순수 흑백
+pptx.print-panel.frame-slides	슬라이드 테두리
+pptx.print-panel.print	인쇄
+pptx.print-panel.enter-slides-like-1-3	1,3,5-8과 같이 1~{n} 사이의 슬라이드를 입력하십시오
+pptx.merge	도형 병합
+pptx.merge.union	통합
+pptx.merge.combine	결합
+pptx.merge.fragment	조각
+pptx.merge.intersect	교차
+pptx.merge.subtract	빼기
+pptx.notes-header-footer	노트 머리글 및 바닥글…
+pptx.notes-marks-panel.notes-header-footer	노트 머리글 및 바닥글
+pptx.edit-points	꼭짓점 편집
+pptx.picture.compress	그림 압축…
+pptx.compress.compression-options	압축 옵션
+pptx.compress.delete-cropped-areas-pictures	그림의 자른 영역 삭제
+pptx.compress.apply-only-selected-pictures	선택한 그림에만 적용
+pptx.compress.resolution	해상도
+pptx.compress.print-220-ppi	인쇄(220ppi)
+pptx.compress.web-150-ppi	웹(150ppi)
+pptx.compress.e-mail-96-ppi	이메일(96ppi)
+pptx.compress.compress-pictures	그림 압축
+pptx.compress.no-pictures-can-made-smaller	더 작게 만들 수 있는 그림이 없습니다
+pptx.compress.compressed-n-picture-s-before	그림 {n}개를 압축했습니다({before}KB → {after}KB)
+transition.morph	모프
+transition.dir.by-object	개체
+transition.dir.by-word	단어
+transition.dir.by-char	문자
+pptx.video-link	비디오(파일에 연결)…
+pptx.audio-link	오디오(파일에 연결)…
+pptx.clips.linked-file-was-not-found	연결된 파일을 찾을 수 없습니다: {path}
+pptx.clips.linking-file-not-available-here	여기서는 파일에 연결할 수 없습니다
+pptx.spelling.check	맞춤법…
+pptx.autocorrect-options	자동 고침 옵션…
+pptx.math.title	수식
+pptx.math.hint	수식을 선형 형식(UnicodeMath) 또는 LaTeX로 입력하십시오(예: a/b, \frac{a}{b}, x^2, \sqrt{x+1}, \sum_{i=1}^n x)
+pptx.math.insert	삽입
+pptx.ink.pen	펜
+pptx.ink.pencil	연필
+pptx.ink.highlighter	형광펜
+pptx.ink.eraser	지우개
+pptx.ink.ruler	눈금자
+pptx.ink.ruler-angle	각도
+pptx.ink.ruler-length	길이
+pptx.ink.ruler-level	수준
+pptx.ink.replay	재생
+pptx.ink.replayed	잉크 재생 애니메이션을 설정했습니다
+pptx.ink.to-shape	잉크를 도형으로
+pptx.ink.to-text	잉크를 텍스트로
+pptx.ink.to-math	잉크를 수식으로
+pptx.ink.message.converted-text	잉크를 텍스트로 변환했습니다
+pptx.ink.message.converted-math	잉크를 수식으로 변환했습니다
+pptx.spelling-panel.spelling	맞춤법
+pptx.spelling-panel.suggestions	제안
+pptx.spelling-panel.no-suggestions	제안 없음
+pptx.spelling-panel.change-all	모두 바꾸기
+pptx.spelling-panel.ignore	무시
+pptx.spelling-panel.ignore-all	모두 무시
+pptx.spelling-panel.add-dictionary	사전에 추가
+pptx.spelling-panel.spell-checking-not-available	이 환경에서는 맞춤법 검사를 사용할 수 없습니다
+pptx.spelling-panel.no-spelling-errors-found	맞춤법 오류가 없습니다
+pptx.print-panel.landscape-handouts	가로 유인물
+pptx.print-panel.vertical-order-handouts	세로 순서의 유인물
+pptx.master-view	슬라이드 마스터
+pptx.master-view.slide-master	슬라이드 마스터
+pptx.master-view.master-document-cannot-edited-yet	이 문서의 마스터는 아직 편집할 수 없습니다
+pptx.master-view.there-no-slide-master	슬라이드 마스터가 없습니다
+pptx.master-view.slide-master-view-undo-history	슬라이드 마스터 보기: 닫으면 실행 취소 기록이 지워집니다
+pptx.master-view.slide-master-name	슬라이드 마스터: {name}
+pptx.master-view.close-master-view	마스터 보기 닫기
+pptx.master-view.master-could-not-saved-error	마스터를 저장할 수 없습니다: {error}
+pptx.master-view.slide-master-view-closed-undo	슬라이드 마스터 보기를 닫았습니다(실행 취소 기록을 지웠습니다)
+pptx.misc.close-slide-master-view-before	저장하기 전에 슬라이드 마스터 보기를 닫으십시오
+pptx.master-view.size-pt	크기
+pptx.master-view.color-rrggbb	색(RRGGBB)
+pptx.master-view.text-styles	텍스트 스타일
+pptx.master-view.body	본문
+pptx.master-view.level	수준
+pptx.master-view.apply-style	이 스타일 적용
+pptx.notes-format	노트 텍스트 서식
+pptx.notes-format.notes-document-cannot-formatted	이 문서의 노트는 아직 서식을 지정할 수 없습니다
+pptx.notes-format.notes-formatting-undo-history	노트 서식: 닫으면 실행 취소 기록이 지워집니다
+pptx.notes-format.notes-could-not-saved-error	노트를 저장할 수 없습니다: {error}
+pptx.notes-format.notes-formatting-closed-undo	노트 서식을 닫았습니다(실행 취소 기록을 지웠습니다)
+pptx.notes-format.select-notes-text-set-bold	노트 텍스트를 선택하고 슬라이드 텍스트와 같이 굵게, 색, 크기, 글머리 기호 등을 설정하십시오.
+pptx.notes-format.notes-formatting	노트 서식
+pptx.notes-format.close-notes-formatting	서식 모드 끝내기
+pptx.notes.edit-notes-formatting	노트 서식 편집
+pptx.animation.path.custom	사용자 지정 경로
+pptx.path-draw.custom-path-click-slide-place	사용자 지정 경로: 슬라이드를 클릭하여 점을 배치하고, 더블클릭하거나 Enter를 누르면 끝납니다(취소: Esc)
+pptx.smartart-to-shapes	SmartArt를 도형으로 변환
+pptx.smartart.smartart-has-parts-cannot	이 SmartArt에는 도형으로 변환할 수 없는 부분이 있습니다
+pptx.animation.build	텍스트 애니메이션
+pptx.animation.build.whole	한 개체로
+pptx.animation.build.paragraph	단락별로
+pptx.handout-master	유인물 마스터
+pptx.notes-format.handout-master-undo-history	유인물 마스터: 닫으면 실행 취소 기록이 지워집니다
+pptx.notes-format.handout-master-closed-undo-history	유인물 마스터를 닫았습니다(실행 취소 기록을 지웠습니다)
+pptx.notes-format.move-resize-boxes-set-size	상자를 옮기고 크기를 조정하며, 텍스트의 크기, 색, 맞춤을 설정하십시오(머리글 왼쪽 위, 날짜 오른쪽 위, 바닥글 왼쪽 아래, 페이지 번호 오른쪽 아래). 인쇄한 유인물에 이 설정이 사용됩니다.
+pptx.notes-format.close-handout-master	서식 모드 끝내기
+pptx.notes-format.handout-master	유인물 마스터
+pptx.print-panel.notes-pages-1-slide-its	노트 페이지(페이지마다 슬라이드 1개와 노트)
+pptx.modify-password	수정 암호…
+pptx.infobar.modify.title	수정 암호
+pptx.infobar.modify.message	이 파일은 수정 암호로 보호되어 있습니다. 편집하려면 암호를 입력하십시오.
+pptx.infobar.modify.unlock	편집하려면 암호 입력…
+pptx.modify-password.password-modify-uses-method-not	이 수정 암호는 지원되지 않는 방식을 사용합니다
+pptx.modify-password.password-information-file-damaged	파일의 암호 정보가 손상되었습니다
+pptx.modify-password.password-was-accepted-you-can	암호가 확인되었습니다. 이제 편집할 수 있습니다
+pptx.modify-password.password-modify-set-goes-into	수정 암호를 설정했습니다(저장할 때 파일에 기록됩니다)
+pptx.modify-password.password-modify-removed	수정 암호를 제거했습니다
+pptx.password-window.enter-password-modify	수정 암호 입력
+pptx.password-window.set-password-modify	수정 암호 설정
+pptx.password-window.password-needed-edit-file	파일을 편집하는 데 필요한 암호
+pptx.password-window.password-needed-edit-file-2	이 파일을 편집하려면 암호가 필요합니다
+pptx.password-window.open-read-only	읽기 전용으로 열기(&R)
+pptx.password-window.remove-password-modify	수정 암호 제거(&R)
+pptx.insert-chart.waterfall	폭포
+pptx.insert-chart.histogram	히스토그램
+pptx.insert-chart.pareto	파레토
+pptx.insert-chart.funnel	깔때기
+table.cell-size	셀 크기…
+pptx.cell-size-panel.row-height-cm	행 높이
+pptx.cell-size-panel.column-width-cm	열 너비
+pptx.cell-size-panel.cell-size	셀 크기
+pptx.cell-size-panel.height-width-must-numbers-0	높이와 너비는 0.25~1584cm 사이의 숫자여야 합니다
+pptx.align.to-slide	슬라이드에 맞춤
+pptx.autorecover.wasm-save-unsupported	웹 버전에서는 자동 복구 저장을 사용할 수 없습니다.
+color.palette.theme	테마 색
+color.palette.standard	표준 색
+color.palette.recent	최근에 사용한 색
+color.theme.bg1	배경 1
+color.theme.text1	텍스트 1
+color.theme.bg2	배경 2
+color.theme.text2	텍스트 2
+color.theme.accent1	강조 1
+color.theme.accent2	강조 2
+color.theme.accent3	강조 3
+color.theme.accent4	강조 4
+color.theme.accent5	강조 5
+color.theme.accent6	강조 6
+color.theme.lighter	{name}, {n}% 더 밝게
+color.theme.darker	{name}, {n}% 더 어둡게
+_pptx.title-value	제목: {value}
+_pptx.author-value	작성자: {value}
+_pptx.subject-value	주제: {value}
+_pptx.keywords-value	키워드: {value}
+_pptx.comments-value	설명: {value}
+_pptx.category-value	범주: {value}
+_pptx.manager-value	관리자: {value}
+_pptx.company-value	회사: {value}
+_pptx.last-modified-by-value	마지막으로 수정한 사람: {value}
+_pptx.custom-properties-count	사용자 지정 속성({count})
+_pptx.found-details	발견: {details}
+_pptx.count-comments-found	메모 {count}개를 찾았습니다
+_pptx.speaker-notes-found-on-count-slides	슬라이드 {count}개에서 발표자 노트를 찾았습니다
+_pptx.count-hidden-slides-found	숨겨진 슬라이드 {count}개를 찾았습니다
+_pptx.count-off-slide-objects-found	슬라이드 밖 개체 {count}개를 찾았습니다
+_pptx.series-number	계열 {number}
+_pptx.hex-width-pt-dash	#{hex}, {width}pt{dash}
+_pptx.count-slides	(슬라이드 {count}개)
+_pptx.shape-n	도형 {n}
+_pptx.n-times	🔁{n}회
+_pptx.start-s-end-s	{start}초–{end}초
+_pptx.value-s	{value}초
+_pptx.on-click-name	⚡️ 클릭할 때: {name}
+_pptx.on-bookmark-bookmark	🔖 책갈피에서: {bookmark}
+_pptx.recovered-file-name	[복구됨] {file_name}
+_pptx.slide-slide-num-missing-slide-title	슬라이드 {slide_num}: 슬라이드 제목 없음
+_pptx.slide-slide-num-missing-alternative-text-shape-n	슬라이드 {slide_num}: 대체 텍스트 없음({shape_name})
+_pptx.slide-slide-num-media-is-missing-captions-shape	슬라이드 {slide_num}: 미디어에 자막이 없음({shape_name})
+_pptx.slide-slide-num-table-header-row-is-not-set	슬라이드 {slide_num}: 표 머리글 행이 설정되지 않음
+_pptx.slide-slide-num-use-descriptive-link-text-displa	슬라이드 {slide_num}: 설명이 있는 링크 텍스트를 사용하십시오({display_label})
+_pptx.slide-slide-num-text-contrast-is-insufficient-sh	슬라이드 {slide_num}: 텍스트 대비가 부족함({shape_name})
+_pptx.the-contrast-between-the-text-color-text-and-the	텍스트 색(#{text})과 배경색(#{background})의 대비가 낮습니다({ratio}:1, 권장 {recommended}:1 이상)이므로 텍스트를 읽기 어려울 수 있습니다. 텍스트 색이나 배경색을 조정하십시오.
+_pptx.slide-slide-num-check-the-reading-order	슬라이드 {slide_num}: 읽기 순서를 확인하십시오
+_pptx.slide-slide-num-duplicate-slide-title-title	슬라이드 {slide_num}: 슬라이드 제목이 중복됨({title})
+_pptx.checked-again-count-issues	다시 검사함: 문제 {count}개
+_pptx.slide-slide-num-shape-name	슬라이드 {slide_num} - {shape_name}
+_pptx.group-n	그룹 {n}
+_pptx.name-text	{name}: {text}
+_pptx.caption-track-language	한국어
+_pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[자막]
+_pptx.stop	중지
+_pptx.timeline	타임라인
+_pptx.with-previous	이전 효과와 함께
+_pptx.after-previous	이전 효과 다음에
+_pptx.entrance	나타내기
+_pptx.emphasis	강조하기
+_pptx.exit	끝내기
+_pptx.motion-path	모션 경로
+_pptx.once	한 번
+_pptx.until-next-click	🔁 다음 클릭까지
+_pptx.until-end-of-slide	🔁 슬라이드 끝까지
+_pptx.reverse	↩️ 역방향
+_pptx.none	↩️ 없음
+_pptx.rewind	⏪ 되감기
+_pptx.none-2	⏪ 없음
+_pptx.both	🌊 양쪽
+_pptx.start	🌊 시작
+_pptx.end	🌊 끝
+_pptx.constant	🌊 일정
+_pptx.hold	⏹️ 유지
+_pptx.hide	👻 숨기기
+_pptx.dim	🔅 흐리게
+_pptx.hide-on-next-click	⏭️ 다음 클릭 시 숨기기
+_pptx.time	시간
+_pptx.delay	지연
+_pptx.direction	방향
+_pptx.smooth-start	✓ 부드럽게 시작
+_pptx.smooth-end	✓ 부드럽게 끝
+_pptx.auto-reverse	✓ 자동 역방향
+_pptx.auto-reverse-2	자동 역방향
+_pptx.don-t-hide	계속 표시
+_pptx.dim-2	흐리게
+_pptx.after-animation	애니메이션 후
+_pptx.dim-color	색으로 흐리게
+_pptx.with-previous-2	이전 효과와 함께
+_pptx.after-previous-2	이전 효과 다음에
+_pptx.duration	기간
+_pptx.2-times	2회
+_pptx.3-times	3회
+_pptx.5-times	5회
+_pptx.10-times	10회
+_pptx.multiple-times	여러 번
+_pptx.repeat	반복
+_pptx.rewind-when-done-playing	✓ 재생 후 되감기
+_pptx.rewind-when-done-playing-2	재생 후 되감기
+_pptx.normal-click-or-auto	보통(클릭 또는 자동)
+_pptx.trigger-2	트리거
+_pptx.clear	지우기
+_pptx.give-each-slide-a-title-so-screen-reader-users-c	화면 낭독기 사용자가 슬라이드 사이를 이동할 수 있도록 각 슬라이드에 제목을 붙이십시오.
+_pptx.add-alternative-text-so-people-with-low-vision-c	시력이 약한 사람이 그림과 차트를 이해할 수 있도록 대체 텍스트를 추가하거나 장식용으로 표시하십시오.
+_pptx.add-closed-captions-webvtt-so-people-who-are-dea	청각 장애가 있거나 소리를 재생할 수 없는 사람도 내용을 따라갈 수 있도록 자막(WebVTT)을 추가하십시오.
+_pptx.add-alternative-text-to-the-shape-or-mark-it-as	도형에 대체 텍스트를 추가하거나 장식용으로 표시하십시오.
+_pptx.turn-on-the-header-row-option-so-screen-readers	화면 낭독기가 표의 열 내용을 알 수 있도록 머리글 행 옵션을 켜십시오.
+_pptx.instead-of-showing-a-url-or-using-general-phrase	URL을 그대로 보이거나 “여기를 클릭”과 같은 일반적인 표현을 쓰는 대신, 연결된 내용이나 목적을 설명하는 텍스트를 쓰십시오.
+_pptx.give-each-slide-a-unique-title-such-as-a-number	화면 낭독기 사용자가 슬라이드를 구별할 수 있도록 번호나 부제목처럼 각 슬라이드에 고유한 제목을 붙이십시오.
+_pptx.insert-table	표 삽입
+_pptx.insert-chart	차트 삽입
+_pptx.insert-picture	그림 삽입
+_pptx.insert-video	비디오 삽입
+_pptx.drag-to-draw-a-line-shift-for-45-steps-esc-to-ca	끌어서 선을 그리십시오(45° 단위: Shift, 취소: Esc)
+_pptx.drag-to-draw-an-elbow-connector-esc-to-cancel	끌어서 꺾인 연결선을 그리십시오(취소: Esc)
+_pptx.drag-to-draw-a-curved-connector-esc-to-cancel	끌어서 곡선 연결선을 그리십시오(취소: Esc)
+_pptx.drag-to-draw-freehand-esc-to-cancel	끌어서 자유형으로 그리십시오(취소: Esc)
+_pptx.wordart-default-text	여기에 텍스트 입력
+_pptx.slide-n	슬라이드 {n}
+_pptx.poster-image	포스터 그림
+_pptx.kind-background	{kind} 배경
+_pptx.slide-n-of-total	슬라이드 {n}/{total}
+_pptx.left-indent-pt	왼쪽 들여쓰기
+_pptx.outer-shadow-count-shapes	바깥쪽 그림자(도형 {count}개)
+_pptx.100	100%
+_pptx.items	항목
+_pptx.kind-count-shapes	{kind}(도형 {count}개)
+_pptx.return-to-normal-view	기본 보기로 돌아가기
+_pptx.first-line-indent-pt	첫 줄 들여쓰기
+_pptx.custom-show	사용자 지정 쇼
+_pptx.add-captions	자막 추가
+_pptx.n-of-total	{n}/{total}
+_pptx.speaker-notes	발표자 노트
+_pptx.paragraph-line-spacing-spacing-indentation	단락(줄 간격, 간격, 들여쓰기)
+_pptx.this-file-is-not-a-picture	이 파일은 그림이 아닙니다.
+_pptx.glow-count-shapes	네온(도형 {count}개)
+_pptx.can-t-save	저장할 수 없습니다.
+_pptx.enter-valid-values-in-points-for-line-spacing-pa	줄 간격, 단락 간격 또는 들여쓰기에 올바른 값을 pt 단위로 입력하십시오.
+_pptx.replace-fonts	글꼴 바꾸기
+_pptx.no-custom-shows-have-been-defined	(사용자 지정 쇼가 정의되지 않았습니다.)
+pptx.master-view.placeholder.insert	자리 표시자 삽입
+pptx.master-view.placeholder.title	제목
+pptx.master-view.placeholder.text	텍스트
+pptx.master-view.placeholder.content	콘텐츠
+pptx.master-view.placeholder.picture	그림
+pptx.master-view.placeholder.chart	차트
+pptx.master-view.placeholder.table	표
+pptx.master-view.placeholder.media	미디어
+pptx.notes-master	노트 마스터
+pptx.notes-format.notes-master-undo-history	노트 마스터: 닫으면 실행 취소 기록이 지워집니다
+pptx.notes-format.notes-master-closed-undo-history	노트 마스터를 닫았습니다(실행 취소 기록을 지웠습니다)
+pptx.notes-format.notes-master-help	슬라이드 그림, 노트, 머리글, 날짜, 바닥글 및 페이지 번호 상자를 옮기고 크기를 조정하며, 텍스트 서식을 바꿀 수 있습니다. 수준별 노트 텍스트 스타일은 바뀌지 않습니다
+pptx.notes-format.close-notes-master	서식 모드 끝내기
+pptx.notes-format.notes-master	노트 마스터
+pptx.slideshow.notes-smaller	텍스트 작게
+pptx.slideshow.notes-larger	텍스트 크게
+pptx.slideshow.teleprompter	텔레프롬프터
+pptx.slideshow.teleprompter-speed	{n} pt/초
+pptx.edit-points.smooth	부드러운 점
+pptx.edit-points.straight	직선 점
+pptx.edit-points.corner	모서리 점
+pptx.insert-chart.box-whisker	상자 수염
+pptx.insert-chart.treemap	트리맵
+pptx.insert-chart.sunburst	선버스트
+pptx.print-panel.outline	개요(슬라이드의 제목과 텍스트)
+pptx.animation.build.word	단어별로
+pptx.animation.build.letter	글자별로
+pptx.chart.ex.own-color	차트 고유 색
+pptx.chart.ex.increase	증가
+pptx.chart.ex.decrease	감소
+pptx.chart.ex.total	합계
+pptx.math.insert-inline	인라인 삽입(선택한 도형 텍스트의 끝에)
+pptx.math.format-unicodemath	UnicodeMath
+pptx.math.format-latex	LaTeX
+pptx.math.copy-latex	LaTeX 복사
+pptx.math.copy-selection-latex	수식을 LaTeX로 복사
+pptx.math.latex-copied	LaTeX를 클립보드에 복사했습니다
+pptx.color-mode	색/회색 음영
+pptx.view.color	색
+pptx.view.grayscale	회색 음영
+pptx.view.high-contrast	흑백
+pptx.accessibility-panel.high-contrast	고대비 보기
+pptx.accessibility-panel.color-view	색 보기
+pptx.ink.effects	효과
+pptx.ink.custom-color	사용자 지정 색
+pptx.ink.effect.rainbow	무지개
+pptx.ink.effect.galaxy	은하
+pptx.ink.effect.lava	용암
+pptx.ink.effect.ocean	바다
+pptx.ink.effect.rose-gold	로즈 골드
+pptx.ink.effect.gold	금
+pptx.ink.effect.silver	은
+pptx.ink.effect.bronze	청동
+pptx.replace-fonts.substitute	대체 글꼴로 설정
+pptx.replace-fonts.substitute-success	"{target}"의 대체 글꼴을 "{substitute}"(으)로 설정했습니다
+pptx.replace-fonts.substitute-removed	"{target}"의 대체 글꼴을 제거했습니다
+pptx.replace-fonts.substitutions-title	사용 중인 글꼴 대체
+pptx.replace-fonts.missing-fonts-title	없는 글꼴(대체 또는 포함 권장)
+pptx.replace-fonts.embedded-fonts-title	파일에 포함된 글꼴
+pptx.replace-fonts.embed-button	글꼴 포함
+pptx.replace-fonts.embed-success	글꼴 "{name}"을(를) 프레젠테이션에 포함했습니다
+pptx.replace-fonts.remove-embed	포함 제거
+pptx.replace-fonts.remove-embed-success	포함된 글꼴 "{name}"을(를) 제거했습니다
+pptx.photo-album	사진 앨범...
+pptx.photo-album.title	사진 앨범
+pptx.photo-album.pictures-in-album	앨범의 그림
+pptx.photo-album.move-up	위로 이동
+pptx.photo-album.move-down	아래로 이동
+pptx.photo-album.remove	제거
+pptx.photo-album.picture-options	그림 옵션
+pptx.photo-album.bw-on	☑ 모든 그림을 흑백으로
+pptx.photo-album.bw-off	모든 그림을 흑백으로
+pptx.photo-album.captions-on	☑ 모든 그림 아래에 캡션
+pptx.photo-album.captions-off	모든 그림 아래에 캡션
+pptx.photo-album.album-layout	앨범 레이아웃
+pptx.photo-album.layout.fit-to-slide	슬라이드에 맞춤
+pptx.photo-album.layout.1pic	그림 1개
+pptx.photo-album.layout.2pic	그림 2개
+pptx.photo-album.layout.4pic	그림 4개
+pptx.photo-album.layout.1pic-title	제목이 있는 그림 1개
+pptx.photo-album.layout.2pic-title	제목이 있는 그림 2개
+pptx.photo-album.layout.4pic-title	제목이 있는 그림 4개
+pptx.photo-album.frame-shape	프레임 모양
+pptx.photo-album.frame.rect	직사각형
+pptx.photo-album.frame.round-rect	둥근 모서리 직사각형
+pptx.photo-album.frame.simple-white	단순 프레임, 흰색
+pptx.photo-album.frame.simple-black	단순 프레임, 검정
+pptx.photo-album.frame.compound-black	복합 프레임, 검정
+pptx.photo-album.frame.center-shadow	가운데 그림자
+pptx.photo-album.frame.soft-edge	부드러운 가장자리
+pptx.photo-album.create	만들기
+pptx.photo-album.create-success	사진 앨범을 만들었습니다
+pptx.photo-album.no-pictures	먼저 앨범에 그림을 추가하십시오.
+pptx.animation.chart-build	차트 애니메이션
+pptx.animation.chart.whole	한 개체로
+pptx.animation.chart.series	계열별로
+pptx.animation.chart.category	범주별로
+pptx.animation.chart.series-el	계열의 요소별로
+pptx.animation.chart.category-el	범주의 요소별로
+pptx.animation.chart.anim-bg	차트 배경을 그리면서 시작
+pptx.animation.dgm-build	SmartArt 애니메이션
+pptx.animation.dgm.whole	한 개체로
+pptx.animation.dgm.all	한꺼번에
+pptx.animation.dgm.one-by-one	하나씩
+pptx.animation.dgm.level-at-once	수준별로 한꺼번에
+pptx.animation.dgm.level-one-by-one	수준별로 하나씩
+pptx.insert.smartart.list	기본 블록 목록
+pptx.insert.smartart.vlist	세로 글머리 기호 목록
+pptx.insert.smartart.process	기본 프로세스
+pptx.insert.smartart.chevron	연속 셰브론 화살표
+pptx.insert.smartart.cycle	기본 주기
+pptx.insert.smartart.hierarchy	조직도
+pptx.insert.smartart.relationship	기본 관계
+pptx.insert.smartart.matrix	기본 매트릭스
+pptx.insert.smartart.pyramid	기본 피라미드
+pptx.insert.smartart.picture	그림 강조 목록
+pptx.smartart.convert-text	SmartArt로 변환
+pptx.smartart.add-shape	SmartArt에 항목 추가
+pptx.smartart.remove-shape	SmartArt에서 항목 제거
+pptx.smartart.add-assistant	보조 추가
+pptx.smartart.move-up	위로 이동
+pptx.smartart.move-down	아래로 이동
+pptx.smartart.promote	수준 올리기
+pptx.smartart.demote	수준 내리기
+pptx.smartart.text-pane	텍스트 창
+pptx.smartart.change-layout	레이아웃 변경
+pptx.smartart.layout.list	기본 블록 목록
+pptx.smartart.layout.vlist	세로 글머리 기호 목록
+pptx.smartart.layout.process	기본 프로세스
+pptx.smartart.layout.chevron	연속 셰브론 화살표
+pptx.smartart.layout.cycle	기본 주기
+pptx.smartart.layout.hierarchy	조직도
+pptx.smartart.layout.relationship	기본 관계
+pptx.smartart.layout.matrix	기본 매트릭스
+pptx.smartart.layout.pyramid	기본 피라미드
+pptx.smartart.layout.picture	그림 강조 목록
+pptx.smartart.color	색 변경
+pptx.smartart.color.colorful	다채로운 색
+pptx.smartart.color.accent1	강조 1(파랑)
+pptx.smartart.color.accent2	강조 2(주황)
+pptx.smartart.color.accent3	강조 3(녹색)
+pptx.smartart.color.outline	윤곽선
+pptx.review.compare	프레젠테이션 비교…
+pptx.review.accept	변경 내용 수락
+pptx.review.accept-all	모든 변경 내용 수락
+pptx.review.reject	변경 내용 거부
+pptx.review.reject-all	모든 변경 내용 거부
+pptx.review.end-review	검토 끝내기
+pptx.compare.title	프레젠테이션 비교
+pptx.compare.no-changes	차이가 없습니다. 프레젠테이션이 같습니다.
+pptx.compare.accept	수락
+pptx.compare.reject	거부
+pptx.compare.cannot-read	비교할 프레젠테이션 파일을 읽을 수 없습니다.
+pptx.thesaurus	유의어 사전
+pptx.thesaurus.select-word	단어가 있는 도형이나 텍스트를 선택하십시오
+pptx.thesaurus.lookup	"{word}"의 유의어를 검색하는 중
+pptx.audio.record	녹음
+pptx.audio.stop	중지
+pptx.audio.record-title	오디오 녹음
+pptx.audio.recorded-sound-default	녹음된 소리
+pptx.audio.sound-name	이름
+pptx.audio.total-sound-length	소리 전체 길이
+pptx.audio.status-ready	준비
+pptx.audio.status-recording	녹음 중...
+pptx.audio.status-recorded	녹음됨
+pptx.audio.insert-to-slide	슬라이드에 삽입
+pptx.audio.recorded-inserted	오디오 "{name}"을(를) 삽입했습니다
+pptx.audio-record	오디오 녹음…
+pptx.media.section-title	미디어 압축 및 호환성
+pptx.media.media-count	미디어 파일 {count}개
+pptx.media.compress	미디어 압축
+pptx.media.compress-1080p	풀 HD(1080p)
+pptx.media.compress-720p	HD(720p)
+pptx.media.compress-480p	표준(480p)
+pptx.media.optimize-compatibility	호환성 최적화
+pptx.media.no-media-found	이 프레젠테이션에서 미디어를 찾을 수 없습니다
+pptx.media.already-compressed	미디어가 이미 압축되어 있습니다
+pptx.media.compressed-report	미디어를 압축했습니다: {saved}KB 절약
+pptx.media.optimized-compatible	모든 미디어를 호환성에 맞게 최적화했습니다
+pptx.3d-model	3D 모델…
+pptx.3d-model.not-available-here	이 환경에서는 3D 모델을 삽입할 수 없습니다.
+pptx.insert-object	개체 삽입…
+pptx.insert-object.not-available-here	이 환경에서는 개체를 삽입할 수 없습니다.
+pptx.table.distribute	배분
+table.remove-table	표 삭제
+pptx.text.edit	텍스트 편집
+pptx.grid-and-guides	눈금 및 안내선
+pptx.format-shape	도형 서식…
+pptx.format-picture	그림 서식…
+pptx.text-direction	텍스트 방향
+pptx.text.autofit	텍스트 자동 맞춤
+pptx.3d-model.panel	3D 모델 설정…
+pptx.3d-model.title	3D 모델 설정
+pptx.3d-model.views	미리 정의된 모델 보기
+pptx.3d-model.view.default	기본(정면)
+pptx.3d-model.view.above	위
+pptx.3d-model.view.below	아래
+pptx.3d-model.view.left	왼쪽
+pptx.3d-model.view.right	오른쪽
+pptx.3d-model.view.iso-top-left	등각(왼쪽 위)
+pptx.3d-model.view.iso-top-right	등각(오른쪽 위)
+pptx.3d-model.view.iso-bottom-left	등각(왼쪽 아래)
+pptx.3d-model.view.iso-bottom-right	등각(오른쪽 아래)
+pptx.3d-model.view.front-ortho	정투상(정면)
+pptx.3d-model.rotation	3축 회전(X / Y / Z)
+pptx.3d-model.rot-x	X 회전
+pptx.3d-model.rot-y	Y 회전
+pptx.3d-model.rot-z	Z 회전
+pptx.3d-model.pan-zoom	이동 및 확대/축소
+pptx.3d-model.pan-left	← 왼쪽으로 이동
+pptx.3d-model.pan-right	오른쪽으로 이동 →
+pptx.3d-model.pan-up	↑ 위로 이동
+pptx.3d-model.pan-down	↓ 아래로 이동
+pptx.3d-model.zoom-in	확대(+25%)
+pptx.3d-model.zoom-out	축소(-25%)
+pptx.3d-model.pos-size	모델 위치 및 크기
+pptx.3d-model.width-plus	너비 +10%
+pptx.3d-model.width-minus	너비 -10%
+pptx.3d-model.height-plus	높이 +10%
+pptx.3d-model.height-minus	높이 -10%
+pptx.3d-model.reset	3D 모델 다시 설정
+pptx.3d-model.reset-size	모델 및 크기 다시 설정
+pptx.3d-model.scenes	장면 선택 및 재생
+pptx.3d-model.scene.1	장면 1(기본)
+pptx.3d-model.scene.2	장면 2(분해)
+pptx.3d-model.scene.3	장면 3(회전)
+pptx.3d-model.scene.4	장면 4(맥동)
+pptx.3d-model.play	재생
+pptx.3d-model.pause	일시 중지
+pptx.3d-model.animations	3D 애니메이션 효과
+pptx.3d-model.anim.arrive	도착
+pptx.3d-model.anim.turntable	턴테이블
+pptx.3d-model.anim.swing	흔들기
+pptx.3d-model.anim.jump-turn	뛰어서 회전
+pptx.3d-model.anim.leave	떠나기
+pptx.record-preview	녹화 미리 보기…
+pptx.record-preview.title	녹화 미리 보기
+pptx.record-preview.play	재생
+pptx.record-preview.pause	일시 중지
+pptx.record-preview.prev-slide	이전
+pptx.record-preview.next-slide	다음
+pptx.record-preview.seconds	슬라이드 시간
+pptx.record-preview.on-click	클릭할 때
+pptx.record-preview.automatic	자동
+pptx.record-preview.start-show	현재 슬라이드부터 쇼 시작
+pptx.screen-reader	화면 낭독기 탐색…
+pptx.screen-reader.title	화면 낭독기 탐색
+pptx.screen-reader.current	현재 안내
+pptx.screen-reader.prev	이전
+pptx.screen-reader.next	다음
+pptx.screen-reader.read-aloud	현재 항목 소리 내어 읽기
+pptx.screen-reader.stop-aloud	읽기 중지
+pptx.screen-reader.filter.all	모두
+pptx.screen-reader.filter.title	제목
+pptx.screen-reader.filter.text	본문 및 텍스트
+pptx.screen-reader.filter.table	표
+pptx.screen-reader.filter.chart	차트
+pptx.screen-reader.filter.media	그림 및 미디어
+pptx.screen-reader.filter.notes	노트 및 메모
+pptx.trust-center	신뢰 센터…
+pptx.trust-center.title	신뢰 센터 및 보안 설정
+pptx.trust-center.links-warning	외부 링크가 있는 프레젠테이션을 열 때 경고 표시
+pptx.trust-center.media-warning	외부 미디어나 연결된 클립을 재생하기 전에 확인
+pptx.trust-center.protected-view	신뢰할 수 없는 위치의 파일은 보호된 보기(읽기 전용)로 열기
+pptx.trust-center.macro-note	매크로 사용 파일(.pptm/.ppsm/.potm)은 VBA 코드를 실행하지 않고 안전하게 보존됩니다.
+pptx.common.close	닫기
+pptx.compare.kind.text-box	텍스트 상자
+pptx.compare.kind.picture	그림
+pptx.compare.kind.chart	차트
+pptx.compare.kind.line	선
+pptx.compare.kind.shape	도형
+pptx.compare.kind.table	표
+pptx.compare.kind.object	개체
+pptx.compare.title-count	{title}(변경 {n}건)
+pptx.compare.slide-added	➕ [슬라이드 추가됨] 슬라이드 {n}: {title}
+pptx.compare.slide-deleted	➖ [슬라이드 삭제됨] 슬라이드 {n}: {title}
+pptx.compare.slide-modified	📝 슬라이드 {n}: {title}
+pptx.compare.shape-added	  - 도형 추가: {kind}
+pptx.compare.shape-deleted	  - 도형 삭제: {name}
+pptx.compare.text-changed	  - 텍스트 변경({name}): "{old}" → "{new}"
+pptx.compare.frame-changed	  - 위치 및 크기 변경: {name}
+pptx.compare.notes-changed	  - 노트 변경: "{old}" → "{new}"
+pptx.smartart.item.item-n	항목 {n}
+pptx.smartart.item.step-n	단계 {n}
+pptx.smartart.item.plan	계획
+pptx.smartart.item.do	실행
+pptx.smartart.item.evaluate	평가
+pptx.smartart.item.improve	개선
+pptx.smartart.item.leader	리더
+pptx.smartart.item.member-a	구성원 A
+pptx.smartart.item.member-b	구성원 B
+pptx.smartart.item.element-a	요소 A
+pptx.smartart.item.element-b	요소 B
+pptx.smartart.item.quadrant-n	사분면 {n}
+pptx.smartart.item.quadrant	사분면
+pptx.smartart.item.top	위
+pptx.smartart.item.middle	가운데
+pptx.smartart.item.base	아래
+pptx.smartart.item.item-a	항목 A
+pptx.smartart.item.assistant	보조
+pptx.smartart.color.blue-short	파랑
+pptx.smartart.color.orange-short	주황
+pptx.smartart.color.green-short	녹색
+pptx.smartart.color.outline-short	윤곽선
+pptx.smartart.select-prompt	SmartArt 그래픽을 선택하십시오.
+pptx.smartart.item.item-b	항목 B
+pptx.find.clear	지우기
+pptx.inspect.remove-properties	속성 및 개인 정보 제거
+pptx.chart.legend.trendline.linear	선형({series})
+pptx.chart.legend.trendline.exp	지수({series})
+pptx.chart.legend.trendline.log	로그({series})
+pptx.chart.legend.trendline.poly	다항식({series})
+pptx.chart.legend.trendline.power	거듭제곱({series})
+pptx.chart.legend.trendline.moving-avg	{period}기간 이동 평균({series})
+pptx.tools.word-count	슬라이드: {slides}, 단어: {words}, 글자(공백 제외): {chars}
+
+pptx.common.automatic	자동
+pptx.common.seconds-unit	초
+pptx.paragraph-panel.keep-existing	현재 값 유지
+pptx.smartart.add-item-short	추가
+pptx.3d-model.zoom	확대/축소
+pptx.guides.add-vertical	세로 안내선 추가
+pptx.guides.add-horizontal	가로 안내선 추가
+pptx.guides.remove-all	모든 안내선 삭제
+pptx.master-view.rename	이름 바꾸기
+pptx.master-view.duplicate-layout	레이아웃 복제
+pptx.master-view.delete-layout	레이아웃 삭제
+pptx.master-view.apply-to-slide	슬라이드에 적용하고 닫기
+pptx.master-view.layout-in-use	슬라이드에서 사용 중인 레이아웃은 삭제할 수 없습니다.
+pptx.animation.preset.blinds	블라인드
+pptx.animation.preset.blinds.horizontal	가로
+pptx.animation.preset.blinds.vertical	세로
+pptx.animation.preset.box	상자
+pptx.animation.preset.box.in	안으로
+pptx.animation.preset.box.out	밖으로
+pptx.animation.preset.checkerboard	체크무늬
+pptx.animation.preset.checkerboard.across	가로로
+pptx.animation.preset.checkerboard.down	아래로
+pptx.animation.preset.circle	원
+pptx.animation.preset.circle.in	안으로
+pptx.animation.preset.circle.out	밖으로
+pptx.animation.preset.diamond	마름모
+pptx.animation.preset.diamond.in	안으로
+pptx.animation.preset.diamond.out	밖으로
+pptx.animation.preset.peek	살짝 보기
+pptx.animation.preset.peek.bottom	아래에서
+pptx.animation.preset.peek.left	왼쪽에서
+pptx.animation.preset.peek.right	오른쪽에서
+pptx.animation.preset.peek.top	위에서
+pptx.animation.preset.plus	플러스
+pptx.animation.preset.plus.in	안으로
+pptx.animation.preset.plus.out	밖으로
+pptx.animation.preset.randombar	임의 막대형
+pptx.animation.preset.randombar.horizontal	가로
+pptx.animation.preset.randombar.vertical	세로
+pptx.animation.preset.split	분할
+pptx.animation.preset.split.out-vertical	세로 밖으로
+pptx.animation.preset.split.in-vertical	세로 안으로
+pptx.animation.preset.split.out-horizontal	가로 밖으로
+pptx.animation.preset.split.in-horizontal	가로 안으로
+pptx.animation.preset.strips	줄무늬
+pptx.animation.preset.strips.down-left	아래 왼쪽
+pptx.animation.preset.strips.up-left	위 왼쪽
+pptx.animation.preset.strips.down-right	아래 오른쪽
+pptx.animation.preset.strips.up-right	위 오른쪽
+pptx.animation.preset.other	기타 효과
+transition.checker	체크무늬
+transition.blinds	블라인드
+transition.comb	빗
+transition.strips	줄무늬
+transition.wedge	쐐기
+transition.diamond	마름모
+transition.plus	플러스
+transition.random	임의
+transition.newsflash	뉴스 플래시
+transition.switch	전환
+transition.flip	뒤집기
+transition.honeycomb	벌집
+transition.cube	큐브
+transition.box	상자
+transition.rotate	회전
+transition.orbit	궤도
+transition.doors	문
+transition.window	창
+transition.ferris	관람차
+transition.gallery	갤러리
+transition.conveyor	컨베이어
+transition.pan	팬
+transition.warp	워프
+transition.flythrough	날아서 통과
+transition.flash	플래시
+transition.shred	조각내기
+transition.reveal	드러내기
+transition.wheelReverse	시계
+transition.curtains	커튼
+transition.wind	바람
+transition.prestige	프레스티지
+transition.fracture	깨뜨리기
+transition.crush	으깨기
+transition.peelOff	벗기기
+transition.pageCurlDouble	페이지 넘김(양면)
+transition.pageCurlSingle	페이지 넘김(단면)
+transition.airplane	비행기
+transition.origami	종이접기
+transition.fallOver	쓰러뜨리기
+transition.drape	드레이프
+transition.dir.left-down	아래 왼쪽에서
+transition.dir.left-up	위 왼쪽에서
+transition.dir.right-down	아래 오른쪽에서
+transition.dir.right-up	위 오른쪽에서
+transition.dir.center	가운데에서
+transition.dir.smoothly	부드럽게
+transition.dir.through-black	검정을 통해
+transition.dir.strips-in	줄무늬 안으로
+transition.dir.strips-out	줄무늬 밖으로
+transition.dir.rects-in	직사각형 안으로
+transition.dir.rects-out	직사각형 밖으로
+pptx.animation.trigger.shape-click	도형을 클릭할 때
+pptx.animation.trigger.target	도형
+pptx.animation.unit.seconds	초
+pptx.gradient-panel.path-shape	도형
+pptx.gradient-panel.stop-n	중지점 {n}
+pptx.animation.pane.col.order	순서
+pptx.animation.pane.col.effect	도형 및 효과
+pptx.animation.pane.total	전체 {s}초
+pptx.zoom.summary-section	요약 구역
+pptx.zoom.summary-needs-sections	요약 확대/축소에는 구역이 필요합니다. 먼저 구역을 추가하십시오.
+pptx.notes-format.close-format-editing	서식 편집 닫기
+pptx.animation.media.play	재생
+pptx.animation.media.pause	일시 중지
+pptx.animation.media.stop	중지
+pptx.animation.media.class	미디어
+pptx.animation.panel.effect-change	효과 변경
+transition.dir.smoothly-left	왼쪽에서 부드럽게
+transition.dir.smoothly-right	오른쪽에서 부드럽게
+transition.dir.through-black-left	왼쪽에서 검정을 통해
+transition.dir.through-black-right	오른쪽에서 검정을 통해
+transition.dir.diamonds-right	오른쪽에서 마름모
+transition.dir.diamonds-down	아래에서 마름모
+transition.dir.diamonds-left	왼쪽에서 마름모
+transition.dir.diamonds-up	위에서 마름모
+transition.dir.hexagons-right	오른쪽에서 육각형
+transition.dir.hexagons-down	아래에서 육각형
+transition.dir.hexagons-left	왼쪽에서 육각형
+transition.dir.hexagons-up	위에서 육각형
+transition.dir.in-bounce	튕기며 안으로
+transition.dir.out-bounce	튕기며 밖으로
+# PowerPoint 애니메이션 효과의 이름입니다(scripts/gen-animation-presets.py로 생성).
+pptx.animation.cat.entr.1	나타내기
+pptx.animation.cat.entr.2	날아오기
+pptx.animation.cat.entr.2.1	위쪽
+pptx.animation.cat.entr.2.2	오른쪽
+pptx.animation.cat.entr.2.4	아래쪽
+pptx.animation.cat.entr.2.8	왼쪽
+pptx.animation.cat.entr.2.9	왼쪽 위
+pptx.animation.cat.entr.2.3	오른쪽 위
+pptx.animation.cat.entr.2.6	오른쪽 아래
+pptx.animation.cat.entr.2.12	왼쪽 아래
+pptx.animation.cat.entr.3	블라인드
+pptx.animation.cat.entr.3.10	가로
+pptx.animation.cat.entr.3.5	세로
+pptx.animation.cat.entr.4	상자
+pptx.animation.cat.entr.4.16	안으로
+pptx.animation.cat.entr.4.32	밖으로
+pptx.animation.cat.entr.5	체크무늬
+pptx.animation.cat.entr.5.10	가로
+pptx.animation.cat.entr.5.5	세로
+pptx.animation.cat.entr.6	원
+pptx.animation.cat.entr.6.16	안으로
+pptx.animation.cat.entr.6.32	밖으로
+pptx.animation.cat.entr.7	기어오기
+pptx.animation.cat.entr.7.1	위쪽
+pptx.animation.cat.entr.7.2	오른쪽
+pptx.animation.cat.entr.7.4	아래쪽
+pptx.animation.cat.entr.7.8	왼쪽
+pptx.animation.cat.entr.8	마름모
+pptx.animation.cat.entr.8.16	안으로
+pptx.animation.cat.entr.8.32	밖으로
+pptx.animation.cat.entr.9	디졸브 안으로
+pptx.animation.cat.entr.10	페이드
+pptx.animation.cat.entr.11	한 번 깜박이기
+pptx.animation.cat.entr.12	살짝 보기
+pptx.animation.cat.entr.12.1	위쪽
+pptx.animation.cat.entr.12.2	오른쪽
+pptx.animation.cat.entr.12.4	아래쪽
+pptx.animation.cat.entr.12.8	왼쪽
+pptx.animation.cat.entr.13	플러스
+pptx.animation.cat.entr.13.16	안으로
+pptx.animation.cat.entr.13.32	밖으로
+pptx.animation.cat.entr.14	임의 막대형
+pptx.animation.cat.entr.14.10	가로
+pptx.animation.cat.entr.14.5	세로
+pptx.animation.cat.entr.15	나선형 안으로
+pptx.animation.cat.entr.16	분할
+pptx.animation.cat.entr.16.26	가로 안으로
+pptx.animation.cat.entr.16.42	가로 밖으로
+pptx.animation.cat.entr.16.21	세로 안으로
+pptx.animation.cat.entr.16.37	세로 밖으로
+pptx.animation.cat.entr.17	늘이기
+pptx.animation.cat.entr.17.1	위쪽
+pptx.animation.cat.entr.17.2	오른쪽
+pptx.animation.cat.entr.17.4	아래쪽
+pptx.animation.cat.entr.17.8	왼쪽
+pptx.animation.cat.entr.17.10	가로
+pptx.animation.cat.entr.18	줄무늬
+pptx.animation.cat.entr.18.9	왼쪽 위
+pptx.animation.cat.entr.18.3	오른쪽 위
+pptx.animation.cat.entr.18.6	오른쪽 아래
+pptx.animation.cat.entr.18.12	왼쪽 아래
+pptx.animation.cat.entr.19	스위블
+pptx.animation.cat.entr.19.10	가로
+pptx.animation.cat.entr.19.5	세로
+pptx.animation.cat.entr.20	쐐기
+pptx.animation.cat.entr.21	바퀴
+pptx.animation.cat.entr.21.1	살 1개
+pptx.animation.cat.entr.21.2	살 2개
+pptx.animation.cat.entr.21.3	살 3개
+pptx.animation.cat.entr.21.4	살 4개
+pptx.animation.cat.entr.21.8	살 8개
+pptx.animation.cat.entr.22	닦아내기
+pptx.animation.cat.entr.22.1	위쪽
+pptx.animation.cat.entr.22.2	오른쪽
+pptx.animation.cat.entr.22.4	아래쪽
+pptx.animation.cat.entr.22.8	왼쪽
+pptx.animation.cat.entr.23	기본 확대/축소
+pptx.animation.cat.entr.23.16	안으로
+pptx.animation.cat.entr.23.32	밖으로
+pptx.animation.cat.entr.23.272	약간 안으로
+pptx.animation.cat.entr.23.528	가운데 안으로
+pptx.animation.cat.entr.23.288	약간 밖으로
+pptx.animation.cat.entr.23.36	아래로 밖으로
+pptx.animation.cat.entr.24	임의 효과
+pptx.animation.cat.entr.25	부메랑
+pptx.animation.cat.entr.26	튕기기
+pptx.animation.cat.entr.27	색 드러내기
+pptx.animation.cat.entr.28	크레딧
+pptx.animation.cat.entr.29	서서히 나타나기
+pptx.animation.cat.entr.30	떠오르기
+pptx.animation.cat.entr.31	커지며 회전
+pptx.animation.cat.entr.34	광속
+pptx.animation.cat.entr.35	풍차
+pptx.animation.cat.entr.37	위로 올라오기
+pptx.animation.cat.entr.38	휙 지나가기
+pptx.animation.cat.entr.39	가는 선
+pptx.animation.cat.entr.40	펼치기
+pptx.animation.cat.entr.41	채찍
+pptx.animation.cat.entr.42	떠오르기(위로)
+pptx.animation.cat.entr.43	가운데 회전
+pptx.animation.cat.entr.45	흐려지며 회전
+pptx.animation.cat.entr.47	떠오르기(아래로)
+pptx.animation.cat.entr.48	새총
+pptx.animation.cat.entr.49	회전자
+pptx.animation.cat.entr.50	늘어나기
+pptx.animation.cat.entr.51	지퍼
+pptx.animation.cat.entr.52	호 위로
+pptx.animation.cat.entr.53	확대/축소(흐리게 확대)
+pptx.animation.cat.entr.53.16	안으로
+pptx.animation.cat.entr.53.528	가운데 안으로
+pptx.animation.cat.entr.54	미끄러지기
+pptx.animation.cat.entr.55	확장
+pptx.animation.cat.entr.56	뒤집기
+pptx.animation.cat.entr.58	접기
+pptx.animation.cat.exit.1	사라지기
+pptx.animation.cat.exit.2	날아가기
+pptx.animation.cat.exit.2.1	위쪽
+pptx.animation.cat.exit.2.2	오른쪽
+pptx.animation.cat.exit.2.4	아래쪽
+pptx.animation.cat.exit.2.8	왼쪽
+pptx.animation.cat.exit.2.9	왼쪽 위
+pptx.animation.cat.exit.2.3	오른쪽 위
+pptx.animation.cat.exit.2.6	오른쪽 아래
+pptx.animation.cat.exit.2.12	왼쪽 아래
+pptx.animation.cat.exit.3	블라인드
+pptx.animation.cat.exit.3.10	가로
+pptx.animation.cat.exit.3.5	세로
+pptx.animation.cat.exit.4	상자
+pptx.animation.cat.exit.4.16	안으로
+pptx.animation.cat.exit.4.32	밖으로
+pptx.animation.cat.exit.5	체크무늬
+pptx.animation.cat.exit.5.10	가로
+pptx.animation.cat.exit.5.5	세로
+pptx.animation.cat.exit.6	원
+pptx.animation.cat.exit.6.16	안으로
+pptx.animation.cat.exit.6.32	밖으로
+pptx.animation.cat.exit.7	기어 나가기
+pptx.animation.cat.exit.7.1	위쪽
+pptx.animation.cat.exit.7.2	오른쪽
+pptx.animation.cat.exit.7.4	아래쪽
+pptx.animation.cat.exit.7.8	왼쪽
+pptx.animation.cat.exit.8	마름모
+pptx.animation.cat.exit.8.16	안으로
+pptx.animation.cat.exit.8.32	밖으로
+pptx.animation.cat.exit.9	디졸브 사라지기
+pptx.animation.cat.exit.10	페이드
+pptx.animation.cat.exit.11	한 번 깜박이기
+pptx.animation.cat.exit.12	살짝 나가기
+pptx.animation.cat.exit.12.1	위쪽
+pptx.animation.cat.exit.12.2	오른쪽
+pptx.animation.cat.exit.12.4	아래쪽
+pptx.animation.cat.exit.12.8	왼쪽
+pptx.animation.cat.exit.13	플러스
+pptx.animation.cat.exit.13.16	안으로
+pptx.animation.cat.exit.13.32	밖으로
+pptx.animation.cat.exit.14	임의 막대형
+pptx.animation.cat.exit.14.10	가로
+pptx.animation.cat.exit.14.5	세로
+pptx.animation.cat.exit.15	나선형 밖으로
+pptx.animation.cat.exit.16	분할
+pptx.animation.cat.exit.16.26	가로 안으로
+pptx.animation.cat.exit.16.42	가로 밖으로
+pptx.animation.cat.exit.16.21	세로 안으로
+pptx.animation.cat.exit.16.37	세로 밖으로
+pptx.animation.cat.exit.17	늘이기
+pptx.animation.cat.exit.17.1	위쪽
+pptx.animation.cat.exit.17.2	오른쪽
+pptx.animation.cat.exit.17.4	아래쪽
+pptx.animation.cat.exit.17.8	왼쪽
+pptx.animation.cat.exit.17.10	가로
+pptx.animation.cat.exit.18	줄무늬
+pptx.animation.cat.exit.18.9	왼쪽 위
+pptx.animation.cat.exit.18.3	오른쪽 위
+pptx.animation.cat.exit.18.6	오른쪽 아래
+pptx.animation.cat.exit.18.12	왼쪽 아래
+pptx.animation.cat.exit.19	스위블
+pptx.animation.cat.exit.19.10	가로
+pptx.animation.cat.exit.19.5	세로
+pptx.animation.cat.exit.20	쐐기
+pptx.animation.cat.exit.21	바퀴
+pptx.animation.cat.exit.21.1	살 1개
+pptx.animation.cat.exit.21.2	살 2개
+pptx.animation.cat.exit.21.3	살 3개
+pptx.animation.cat.exit.21.4	살 4개
+pptx.animation.cat.exit.21.8	살 8개
+pptx.animation.cat.exit.22	닦아내기
+pptx.animation.cat.exit.22.1	위쪽
+pptx.animation.cat.exit.22.2	오른쪽
+pptx.animation.cat.exit.22.4	아래쪽
+pptx.animation.cat.exit.22.8	왼쪽
+pptx.animation.cat.exit.23	기본 확대/축소
+pptx.animation.cat.exit.23.16	안으로
+pptx.animation.cat.exit.23.32	아래로 밖으로
+pptx.animation.cat.exit.23.272	약간 안으로
+pptx.animation.cat.exit.23.288	약간 밖으로
+pptx.animation.cat.exit.24	임의 효과
+pptx.animation.cat.exit.25	부메랑
+pptx.animation.cat.exit.26	튕기기
+pptx.animation.cat.exit.27	색 드러내기
+pptx.animation.cat.exit.28	되감기
+pptx.animation.cat.exit.29	서서히 사라지기
+pptx.animation.cat.exit.30	떠오르기
+pptx.animation.cat.exit.31	커지며 회전
+pptx.animation.cat.exit.34	광속
+pptx.animation.cat.exit.35	풍차
+pptx.animation.cat.exit.37	위로 올라가기
+pptx.animation.cat.exit.38	휙 지나가기
+pptx.animation.cat.exit.39	가는 선
+pptx.animation.cat.exit.40	펼치기
+pptx.animation.cat.exit.41	채찍
+pptx.animation.cat.exit.42	떠오르며 나가기
+pptx.animation.cat.exit.43	가운데 회전
+pptx.animation.cat.exit.45	흐려지며 회전
+pptx.animation.cat.exit.47	떠내려가기(아래로)
+pptx.animation.cat.exit.48	새총
+pptx.animation.cat.exit.49	회전자
+pptx.animation.cat.exit.50	늘어나기
+pptx.animation.cat.exit.51	지퍼
+pptx.animation.cat.exit.52	호 위로
+pptx.animation.cat.exit.53	확대/축소(흐리게 확대)
+pptx.animation.cat.exit.53.32	가운데 안으로
+pptx.animation.cat.exit.54	미끄러지기
+pptx.animation.cat.exit.55	확장
+pptx.animation.cat.exit.56	뒤집기
+pptx.animation.cat.exit.58	접기
+pptx.animation.cat.emph.36	반짝임
+pptx.animation.cat.emph.1	채우기 색 변경
+pptx.animation.cat.emph.2	글꼴 변경
+pptx.animation.cat.emph.3	글꼴 색 변경
+pptx.animation.cat.emph.4	글꼴 크기 변경
+pptx.animation.cat.emph.5	글꼴 스타일 변경
+pptx.animation.cat.emph.6	키우기/줄이기
+pptx.animation.cat.emph.7	선 색 변경
+pptx.animation.cat.emph.8	회전
+pptx.animation.cat.emph.9	투명도
+pptx.animation.cat.emph.10	굵게 깜박이기
+pptx.animation.cat.emph.14	폭발
+pptx.animation.cat.emph.15	굵게 드러내기
+pptx.animation.cat.emph.16	브러시 색
+pptx.animation.cat.emph.18	브러시 밑줄
+pptx.animation.cat.emph.19	색 혼합
+pptx.animation.cat.emph.20	색 물결
+pptx.animation.cat.emph.21	보색
+pptx.animation.cat.emph.22	보색 2
+pptx.animation.cat.emph.23	대비색
+pptx.animation.cat.emph.24	어둡게
+pptx.animation.cat.emph.25	채도 낮추기
+pptx.animation.cat.emph.26	플래시 전구
+pptx.animation.cat.emph.27	깜박임
+pptx.animation.cat.emph.28	색과 함께 커지기
+pptx.animation.cat.emph.30	밝게
+pptx.animation.cat.emph.31	스타일 강조
+pptx.animation.cat.emph.32	흔들기
+pptx.animation.cat.emph.33	세로로 커지기
+pptx.animation.cat.emph.34	물결
+pptx.animation.cat.path.1	원
+pptx.animation.cat.path.2	직각 삼각형
+pptx.animation.cat.path.3	마름모
+pptx.animation.cat.path.4	육각형
+pptx.animation.cat.path.5	별: 꼭짓점 5개
+pptx.animation.cat.path.6	초승달
+pptx.animation.cat.path.7	사각형
+pptx.animation.cat.path.8	사다리꼴
+pptx.animation.cat.path.9	하트
+pptx.animation.cat.path.10	팔각형
+pptx.animation.cat.path.11	별: 꼭짓점 6개
+pptx.animation.cat.path.12	럭비공
+pptx.animation.cat.path.13	정삼각형
+pptx.animation.cat.path.14	평행 사변형
+pptx.animation.cat.path.15	오각형
+pptx.animation.cat.path.16	별: 꼭짓점 4개
+pptx.animation.cat.path.17	별: 꼭짓점 8개
+pptx.animation.cat.path.18	물방울
+pptx.animation.cat.path.19	뾰족한 별
+pptx.animation.cat.path.20	곡선 사각형
+pptx.animation.cat.path.21	곡선 X
+pptx.animation.cat.path.22	세로 8자
+pptx.animation.cat.path.23	곡선 별
+pptx.animation.cat.path.24	루프
+pptx.animation.cat.path.25	톱니
+pptx.animation.cat.path.26	가로 8자
+pptx.animation.cat.path.27	땅콩
+pptx.animation.cat.path.28	8자 4개
+pptx.animation.cat.path.29	중성자
+pptx.animation.cat.path.30	휙
+pptx.animation.cat.path.31	콩
+pptx.animation.cat.path.32	플러스
+pptx.animation.cat.path.33	역삼각형
+pptx.animation.cat.path.34	역사각형
+pptx.animation.cat.path.35	왼쪽
+pptx.animation.cat.path.36	오른쪽으로 돌기
+pptx.animation.cat.path.37	호 아래로
+pptx.animation.cat.path.38	지그재그
+pptx.animation.cat.path.39	S 곡선 2
+pptx.animation.cat.path.40	사인파
+pptx.animation.cat.path.41	왼쪽으로 튕기기
+pptx.animation.cat.path.42	아래쪽
+pptx.animation.cat.path.43	위로 돌기
+pptx.animation.cat.path.44	호 위로
+pptx.animation.cat.path.45	심장박동
+pptx.animation.cat.path.46	오른쪽 나선
+pptx.animation.cat.path.47	물결
+pptx.animation.cat.path.48	왼쪽 곡선
+pptx.animation.cat.path.49	오른쪽 아래 대각선
+pptx.animation.cat.path.50	아래로 돌기
+pptx.animation.cat.path.51	왼쪽 호
+pptx.animation.cat.path.52	깔때기
+pptx.animation.cat.path.53	스프링
+pptx.animation.cat.path.54	오른쪽으로 튕기기
+pptx.animation.cat.path.55	왼쪽 나선
+pptx.animation.cat.path.56	오른쪽 위 대각선
+pptx.animation.cat.path.57	오른쪽 위로 돌기
+pptx.animation.cat.path.58	오른쪽 호
+pptx.animation.cat.path.59	S 곡선 1
+pptx.animation.cat.path.60	감쇠 물결
+pptx.animation.cat.path.61	오른쪽 곡선
+pptx.animation.cat.path.62	아래 계단
+pptx.animation.cat.path.64	위쪽
+pptx.animation.cat.path.63	오른쪽
+pptx.animation.more-effects	기타 효과
+transition.dir.from-top	위에서
+transition.dir.from-right	오른쪽에서
+transition.dir.from-left	왼쪽에서
+transition.dir.from-bottom	아래에서
+transition.dir.from-right-up	오른쪽 위에서
+transition.dir.from-right-down	오른쪽 아래에서
+transition.dir.from-left-up	왼쪽 위에서
+transition.dir.from-left-down	왼쪽 아래에서
+transition.dir.toward-left-down	왼쪽 아래로
+transition.dir.toward-left-up	왼쪽 위로
+transition.dir.toward-right-down	오른쪽 아래로
+transition.dir.toward-right-up	오른쪽 위로
+pptx.wrap.menu	텍스트 줄 바꿈
+pptx.wrap.none	없음
+pptx.wrap.square	사각형
+pptx.wrap.top-bottom	위와 아래
+pptx.wrap.margin-0	거리 0mm
+pptx.wrap.margin-2	거리 2mm
+pptx.wrap.margin-5	거리 5mm
+pptx.wrap.margin-10	거리 10mm
+pptx.wrap.ignore	텍스트 줄 바꿈 무시
+pptx.chain.menu	텍스트 상자 연결
+pptx.chain.link	연결 만들기
+pptx.chain.unlink	연결 끊기
+pptx.chain.next	다음 상자로 이동
+pptx.chain.previous	이전 상자로 이동
+pptx.frame-panel.wrap-section	텍스트 줄 바꿈
+pptx.frame-panel.wrap-left-mm	왼쪽 줄 바꿈 거리(mm)
+pptx.frame-panel.wrap-top-mm	위쪽 줄 바꿈 거리(mm)
+pptx.frame-panel.wrap-right-mm	오른쪽 줄 바꿈 거리(mm)
+pptx.frame-panel.wrap-bottom-mm	아래쪽 줄 바꿈 거리(mm)
+pptx.frame-panel.wrap-distance-range	줄 바꿈 거리는 0~50mm로 입력하십시오.
+slideshow.narration	내레이션 재생
+slideshow.use-timings	타이밍 사용
+slideshow.media-controls	미디어 컨트롤 표시
+slideshow.captions-always	항상 자막 사용
+slideshow.captions-settings	자막 설정
+slideshow.monitor	모니터
+slideshow.presenter-tools	발표자 보기 사용
+transition.duration	기간
+transition.after	슬라이드 넘기기
+shape.effects.title-text-outline	텍스트 윤곽선
+shape.effects.title-text-shadow	텍스트 그림자
+shape.effects.title-text-glow	텍스트 네온
+shape.effects.enable-5	텍스트 윤곽선 사용
+shape.effects.enable-6	텍스트 그림자 사용
+shape.effects.enable-7	텍스트 네온 사용
+shape.effects.text-outline-color	색
+shape.effects.text-outline-width	너비
+shape.effects.text-shadow-color	색
+shape.effects.text-shadow-transparency	투명도
+shape.effects.text-shadow-size	크기
+shape.effects.text-shadow-blur	흐리게
+shape.effects.text-shadow-angle	각도
+shape.effects.text-shadow-distance	거리
+shape.effects.text-glow-color	색
+shape.effects.text-glow-transparency	투명도
+shape.effects.text-glow-size	크기
+pptx.sidebar.text-fill	텍스트 채우기
+shape.effects.panel-title	도형 서식
+shape.effects.text	텍스트
+pptx.export-html	웹 페이지(.html)
+pptx.html-label-chart	차트
+pptx.html-label-diagram	SmartArt
+pptx.html-label-picture	그림
+pptx.html-label-object	개체
+pptx.html-label-slide	슬라이드 {n}
+pptx.html-no-slides	내보낼 슬라이드가 없습니다(모두 숨겨져 있음)
+pptx.html-too-large	그림이 너무 커서 웹 페이지로 내보낼 수 없습니다
+pptx.html-exported	{path}에 내보냈습니다
+pptx.html-export-failed	내보낼 수 없습니다: {error}
+pptx.grid-guides.settings	눈금 및 안내선 설정...
+pptx.grid-guides-panel.snap-to-grid	개체를 눈금에 맞추기
+pptx.grid-guides-panel.snap-to-objects	개체를 다른 개체에 맞추기
+pptx.grid-guides-panel.spacing-cm	눈금 간격
+pptx.grid-guides-panel.show-grid	화면에 눈금 표시
+pptx.grid-guides-panel.show-guides	화면에 그리기 안내선 표시
+pptx.grid-guides-panel.smart-guides	도형을 맞출 때 스마트 안내선 표시
+pptx.grid-guides-panel.spacing-error	눈금 간격은 0.03~14.2cm 사이의 숫자로 입력하십시오
+pptx.links.enter-address	링크 주소를 입력하거나 이 문서의 위치를 선택하십시오.

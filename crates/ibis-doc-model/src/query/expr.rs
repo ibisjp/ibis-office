@@ -218,6 +218,7 @@ impl Parser {
     }
 
     fn not(&mut self) -> Result<Expr, String> {
+    let Some(_depth) = crate::depth::Depth::enter() else { return Err("式の入れ子が深すぎます".into()) }; // i18n-ok
         if self.word("not") {
             self.at += 1;
             return Ok(Expr::Not(Box::new(self.not()?)));
@@ -280,6 +281,7 @@ impl Parser {
     }
 
     fn unary(&mut self) -> Result<Expr, String> {
+    let Some(_depth) = crate::depth::Depth::enter() else { return Err("式の入れ子が深すぎます".into()) }; // i18n-ok
         if self.sym("-") {
             self.at += 1;
             return Ok(Expr::Neg(Box::new(self.unary()?)));

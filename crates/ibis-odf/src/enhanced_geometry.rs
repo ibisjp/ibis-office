@@ -17,7 +17,9 @@ fn attr<'a>(n: Node<'a, '_>, name: &str) -> Option<&'a str> {
 
 /// The evaluated geometry: the path space, the paths and the text area.
 pub struct Geometry {
+    #[allow(dead_code)] // The path space is read by the tests (the shape's aspect); the writers use `paths`.
     pub path_w: i64,
+    #[allow(dead_code)] // As `path_w`.
     pub path_h: i64,
     /// `<a:path>` elements.
     pub paths: String,
@@ -80,6 +82,8 @@ fn tokenize(s: &str) -> Vec<Tok> {
 struct Parser<'e, 'a> {
     toks: Vec<Tok>,
     pos: usize,
+    /// How many `factor`s are open (a formula of `((((...` or `----...` without end: refused past `MAX_ELEMENT_NESTING`, GitHub issues #350, #351).
+    depth: usize,
     env: &'e mut Env<'a>,
 }
 
@@ -119,6 +123,18 @@ impl Parser<'_, '_> {
         v
     }
     fn factor(&mut self) -> f64 {
+        if self.depth > ibis_ooxml::nesting::MAX_ELEMENT_NESTING {
+            // Too deep: the rest of the formula is not read (its value is 0).
+            self.pos = self.toks.len();
+            return 0.0;
+        }
+        self.depth += 1;
+        let value = self.factor_inside();
+        self.depth -= 1;
+        value
+    }
+
+    fn factor_inside(&mut self) -> f64 {
         match self.peek().cloned() {
             Some(Tok::Op('-')) => {
                 self.pos += 1;
@@ -223,10 +239,14 @@ impl<'a> Env<'a> {
         if self.busy.iter().any(|b| b == name) {
             return 0.0;
         }
+        // A chain of equations that name the next one without end (a damaged file): not followed past `MAX_ELEMENT_NESTING` (GitHub issues #350, #351).
+        if self.busy.len() > ibis_ooxml::nesting::MAX_ELEMENT_NESTING {
+            return 0.0;
+        }
         let Some(&formula) = self.formulas.get(name) else { return 0.0 };
         self.busy.push(name.to_string());
         let toks = tokenize(formula);
-        let mut p = Parser { toks, pos: 0, env: self };
+        let mut p = Parser { toks, pos: 0, depth: 0, env: self };
         let v = p.expr();
         self.busy.pop();
         let v = if v.is_finite() { v } else { 0.0 };
@@ -237,7 +257,7 @@ impl<'a> Env<'a> {
     /// A value written in a path or a list: a number, `?fN`, `$N` or an identifier, or a whole formula.
     fn eval(&mut self, text: &str) -> f64 {
         let toks = tokenize(text);
-        let mut p = Parser { toks, pos: 0, env: self };
+        let mut p = Parser { toks, pos: 0, depth: 0, env: self };
         let v = p.expr();
         if v.is_finite() {
             v
@@ -507,6 +527,32 @@ pub fn evaluate_in(eg: Node, size: (f64, f64), excel: bool) -> Option<Geometry> 
 
 #[cfg(test)]
 mod tests {
+
+    /// #350, #351: a formula of 100,000 open brackets, one of 100,000 minus signs and a chain of 100,000 equations (each names the next) are worked out on a thread of 2 MiB without overflowing its stack.
+    #[test]
+    fn formulas_nested_without_end_do_not_overflow_the_stack() {
+        std::thread::Builder::new()
+            .stack_size(2 * 1024 * 1024)
+            .spawn(|| {
+                const DEEP: usize = 100_000;
+                let brackets = format!("{}1{}", "(".repeat(DEEP), ")".repeat(DEEP));
+                let minuses = format!("{}1", "-".repeat(DEEP));
+                let chain: Vec<String> = (0..DEEP).map(|i| format!("?f{}+1", i + 1)).collect();
+                let mut formulas: HashMap<String, &str> = HashMap::new();
+                formulas.insert("brackets".into(), &brackets);
+                formulas.insert("minuses".into(), &minuses);
+                for (i, f) in chain.iter().enumerate() {
+                    formulas.insert(format!("f{i}"), f);
+                }
+                let mut env = Env { formulas, modifiers: Vec::new(), cache: HashMap::new(), busy: Vec::new(), view: (0.0, 0.0, 1.0, 1.0), size: (1.0, 1.0), stretch: (1.0, 1.0) };
+                for name in ["brackets", "minuses", "f0"] {
+                    assert!(env.equation(name).is_finite(), "{name}");
+                }
+            })
+            .unwrap()
+            .join()
+            .expect("the formulas did not overflow the stack");
+    }
     use super::*;
 
     #[test]

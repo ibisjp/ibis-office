@@ -879,6 +879,34 @@ pub(crate) fn write_show_ruler(doc: &mut XmlDocument, shown: bool) -> Result<(),
     Ok(())
 }
 
+/// `sheetView/@rightToLeft` (absent: left to right).
+pub(crate) fn write_right_to_left(doc: &mut XmlDocument, right_to_left: bool) -> Result<(), Error> {
+    let root = doc.root_element().ok_or_else(|| Error::new("シートの XML が空です"))?;
+    let prefix = prefix_of(doc, root);
+    let views = match doc.child(root, "sheetViews") {
+        Some(v) => v,
+        None => {
+            let v = detached(doc, &format!("{prefix}sheetViews"));
+            place(doc, root, v, &["sheetFormatPr", "cols", "sheetData"]);
+            v
+        }
+    };
+    let view = match doc.child(views, "sheetView") {
+        Some(v) => v,
+        None => {
+            let v = doc.insert_element(views, 0, &format!("{prefix}sheetView"));
+            doc.set_attr(v, "workbookViewId", "0");
+            v
+        }
+    };
+    if right_to_left {
+        doc.set_attr(view, "rightToLeft", "1");
+    } else {
+        doc.remove_attr(view, "rightToLeft");
+    }
+    Ok(())
+}
+
 /// `sheetView/@showFormulas` (absent: false).
 pub(crate) fn write_show_formulas(doc: &mut XmlDocument, shown: bool) -> Result<(), Error> {
     let root = doc.root_element().ok_or_else(|| Error::new("シートの XML が空です"))?;
@@ -1264,6 +1292,7 @@ pub(crate) fn conditional_matches(old: &[ibis_doc_model::ConditionalFormat], new
     if old.len() == new.len() && old.iter().zip(new).all(|(a, b)| same_source(a,b) && conditional_content_eq(a, b)) {
         return (0..new.len()).map(Some).collect();
     }
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut used = vec![false; old.len()];
     new.iter().map(|f| {
         let index = old.iter().enumerate().position(|(i, a)| !used[i] && same_source(a,f) && a == f)

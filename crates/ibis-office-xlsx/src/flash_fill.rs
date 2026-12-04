@@ -414,7 +414,7 @@ mod tests {
     fn long_texts_give_no_suggestion_quickly() {
         let long: String = "長い日本語の文章です。".repeat(40);
         let examples = [(row(&[&long, &long]), long.clone())];
-        let started = std::time::Instant::now();
+        let started = ibis_office_base::clock::Instant::now();
         assert!(flash_fill(&examples, &[row(&[&long, &long])]).is_none());
         assert!(started.elapsed().as_millis() < 50);
     }
@@ -506,7 +506,7 @@ thread_local! {
 }
 
 #[ibis_office_macros::editor_ext(FlashFill)]
-impl crate::shell::editor::SlideEditor {
+impl crate::shell::editor::BaseEditor {
     /// Compute inline Flash Fill ghost predictions `(row, predicted_text)` for `column` starting at `row`
     /// while the user is typing `typed` into an empty cell `(row, column)`.
     pub(crate) fn compute_flash_fill_preview(sheet: &ibis_doc_model::Sheet, column: u32, row: u32, typed: &str) -> Vec<(u32, String)> {
@@ -700,7 +700,7 @@ impl crate::shell::editor::SlideEditor {
 
 #[cfg(test)]
 mod preview_time_tests {
-    use super::FlashFillCrate as _;
+    use crate::ext::*;
     use ibis_doc_model::{CellKind, CellValue, Sheet, SheetCell};
 
     /// A table like an issue list: long Japanese sentences in many rows; typing
@@ -722,8 +722,8 @@ mod preview_time_tests {
                 sheet.put_cell(r, cols, Some(SheetCell { runs: None, phonetic: None, row: r, column: cols, value: CellValue::Text(text.clone()), text, kind: CellKind::Text, formula: None, style: 0 }));
             }
         }
-        let started = std::time::Instant::now();
-        let preview = crate::shell::editor::SlideEditor::compute_flash_fill_preview(&sheet, cols, 3, "3");
+        let started = ibis_office_base::clock::Instant::now();
+        let preview = crate::shell::editor::BaseEditor::compute_flash_fill_preview(&sheet, cols, 3, "3");
         assert!(preview.is_empty());
         assert!(started.elapsed().as_millis() < 50, "{:?}", started.elapsed());
     }

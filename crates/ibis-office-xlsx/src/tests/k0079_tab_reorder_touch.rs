@@ -7,7 +7,6 @@
 //! K0073's rule (the right click's menu at 500 ms within 8 px). The mouse is as it was: a right click opens the menu, a drag reorders.
 //! The fingers are raw `TouchEvent`s with the mock clock moving between them (as K0065's and K0073's scenarios do); the platforms' own touch
 //! paths are for the simulators (the design's section 5).
-use super::SheetSteps;
 use crate::ext::*;
 use crate::shell::scenario::Scenario;
 use gpui_kit::{MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, PlatformInput, TouchEvent, TouchId, TouchPhase, point, px};
@@ -55,7 +54,7 @@ fn book(width: f32) -> (Scenario, Vec<SlideId>) {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
     s.size(width, 720.);
     s.update(|e, w, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         while e.presentation().slides.len() < 7 {
             e.insert_sheet(w, cx);
         }

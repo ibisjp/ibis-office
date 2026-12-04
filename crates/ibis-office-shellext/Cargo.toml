@@ -1,0 +1,20 @@
+[package]
+name = "ibis-office-shellext"
+description = "The Windows Explorer thumbnail and preview of ibisOffice's files (K0106): a small DLL of COM objects that asks ibisOffice.exe for the first page, and the registration of it."
+license = "AGPL-3.0-only"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "ibis_office_shellext"
+crate-type = ["cdylib", "rlib"]
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61.3", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_Com", "Win32_System_LibraryLoader", "Win32_System_Ole", "Win32_Security", "Win32_System_Registry", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Shell_PropertiesSystem", "Win32_UI_WindowsAndMessaging"] }
+# `#[implement]` expands to paths in this crate (the same 0.61 as `windows`).
+windows-core = "0.61"
+# The PNG ibisOffice.exe draws the first page into (MIT OR Apache-2.0, already in the tree through ibis-office-app).
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+# The picture an Office file carries of its first page (docProps/thumbnail.jpeg: the package and its relationships; no drawing needed when it is big enough).
+ibis-ooxml = { path = "../ibis-ooxml" }

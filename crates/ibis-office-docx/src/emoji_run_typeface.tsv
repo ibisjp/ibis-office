@@ -1,0 +1,157 @@
+# Which emoji of the BMP Word 16.0.20625 draws in the run's own typeface (no typeface named in the run) instead of Segoe UI Emoji: made by scripts/corpus/gen_emoji_run_typeface.py (Word's PDFs).
+# Columns: typeface, kind (alone: the character; vs16: the character and U+FE0F), first, last (hex).
+游明朝	alone	26BD	26BE
+游明朝	vs16	0023	0023
+游明朝	vs16	002A	002A
+游明朝	vs16	0030	0039
+游明朝	vs16	00A9	00A9
+游明朝	vs16	00AE	00AE
+游明朝	vs16	203C	203C
+游明朝	vs16	2049	2049
+游明朝	vs16	2122	2122
+游明朝	vs16	2194	2194
+游明朝	vs16	2196	2199
+游明朝	vs16	24C2	24C2
+游明朝	vs16	25AA	25AB
+游明朝	vs16	25B6	25B6
+游明朝	vs16	25C0	25C0
+游明朝	vs16	2702	2702
+游明朝	vs16	27A1	27A1
+游明朝	vs16	2934	2935
+游明朝	vs16	2B05	2B07
+游明朝	vs16	3030	3030
+游明朝	vs16	303D	303D
+游明朝	vs16	3297	3297
+游明朝	vs16	3299	3299
+游ゴシック	alone	26AA	26AB
+游ゴシック	alone	26BD	26BE
+游ゴシック	vs16	0023	0023
+游ゴシック	vs16	002A	002A
+游ゴシック	vs16	0030	0039
+游ゴシック	vs16	00A9	00A9
+游ゴシック	vs16	00AE	00AE
+游ゴシック	vs16	203C	203C
+游ゴシック	vs16	2049	2049
+游ゴシック	vs16	2122	2122
+游ゴシック	vs16	2194	2194
+游ゴシック	vs16	2196	2199
+游ゴシック	vs16	24C2	24C2
+游ゴシック	vs16	25AA	25AB
+游ゴシック	vs16	25B6	25B6
+游ゴシック	vs16	25C0	25C0
+游ゴシック	vs16	25FB	25FC
+游ゴシック	vs16	26AA	26AB
+游ゴシック	vs16	2702	2702
+游ゴシック	vs16	27A1	27A1
+游ゴシック	vs16	2934	2935
+游ゴシック	vs16	2B05	2B07
+游ゴシック	vs16	3030	3030
+游ゴシック	vs16	303D	303D
+游ゴシック	vs16	3297	3297
+游ゴシック	vs16	3299	3299
+ＭＳ 明朝	alone	2648	2653
+ＭＳ 明朝	vs16	0023	0023
+ＭＳ 明朝	vs16	002A	002A
+ＭＳ 明朝	vs16	0030	0039
+ＭＳ 明朝	vs16	00A9	00A9
+ＭＳ 明朝	vs16	00AE	00AE
+ＭＳ 明朝	vs16	203C	203C
+ＭＳ 明朝	vs16	2049	2049
+ＭＳ 明朝	vs16	2122	2122
+ＭＳ 明朝	vs16	2194	2199
+ＭＳ 明朝	vs16	21A9	21AA
+ＭＳ 明朝	vs16	24C2	24C2
+ＭＳ 明朝	vs16	25AA	25AB
+ＭＳ 明朝	vs16	25B6	25B6
+ＭＳ 明朝	vs16	25C0	25C0
+ＭＳ 明朝	vs16	2611	2611
+ＭＳ 明朝	vs16	265F	265F
+ＭＳ 明朝	vs16	2702	2702
+ＭＳ 明朝	vs16	2709	2709
+ＭＳ 明朝	vs16	270F	270F
+ＭＳ 明朝	vs16	2712	2712
+ＭＳ 明朝	vs16	2714	2714
+ＭＳ 明朝	vs16	2716	2716
+ＭＳ 明朝	vs16	271D	271D
+ＭＳ 明朝	vs16	2721	2721
+ＭＳ 明朝	vs16	2733	2734
+ＭＳ 明朝	vs16	2744	2744
+ＭＳ 明朝	vs16	2747	2747
+ＭＳ 明朝	vs16	2763	2763
+ＭＳ 明朝	vs16	27A1	27A1
+ＭＳ 明朝	vs16	2934	2935
+ＭＳ 明朝	vs16	2B05	2B07
+ＭＳ 明朝	vs16	3030	3030
+ＭＳ 明朝	vs16	303D	303D
+ＭＳ 明朝	vs16	3297	3297
+ＭＳ 明朝	vs16	3299	3299
+ＭＳ ゴシック	alone	2648	2653
+ＭＳ ゴシック	vs16	0023	0023
+ＭＳ ゴシック	vs16	002A	002A
+ＭＳ ゴシック	vs16	0030	0039
+ＭＳ ゴシック	vs16	00A9	00A9
+ＭＳ ゴシック	vs16	00AE	00AE
+ＭＳ ゴシック	vs16	203C	203C
+ＭＳ ゴシック	vs16	2049	2049
+ＭＳ ゴシック	vs16	2122	2122
+ＭＳ ゴシック	vs16	2194	2199
+ＭＳ ゴシック	vs16	21A9	21AA
+ＭＳ ゴシック	vs16	24C2	24C2
+ＭＳ ゴシック	vs16	25AA	25AB
+ＭＳ ゴシック	vs16	25B6	25B6
+ＭＳ ゴシック	vs16	25C0	25C0
+ＭＳ ゴシック	vs16	2611	2611
+ＭＳ ゴシック	vs16	265F	265F
+ＭＳ ゴシック	vs16	2702	2702
+ＭＳ ゴシック	vs16	2709	2709
+ＭＳ ゴシック	vs16	270F	270F
+ＭＳ ゴシック	vs16	2712	2712
+ＭＳ ゴシック	vs16	2714	2714
+ＭＳ ゴシック	vs16	2716	2716
+ＭＳ ゴシック	vs16	271D	271D
+ＭＳ ゴシック	vs16	2721	2721
+ＭＳ ゴシック	vs16	2733	2734
+ＭＳ ゴシック	vs16	2744	2744
+ＭＳ ゴシック	vs16	2747	2747
+ＭＳ ゴシック	vs16	2763	2763
+ＭＳ ゴシック	vs16	27A1	27A1
+ＭＳ ゴシック	vs16	2934	2935
+ＭＳ ゴシック	vs16	3030	3030
+ＭＳ ゴシック	vs16	303D	303D
+ＭＳ ゴシック	vs16	3297	3297
+ＭＳ ゴシック	vs16	3299	3299
+Calibri	vs16	0023	0023
+Calibri	vs16	002A	002A
+Calibri	vs16	0030	0039
+Calibri	vs16	00A9	00A9
+Calibri	vs16	00AE	00AE
+Calibri	vs16	203C	203C
+Calibri	vs16	2122	2122
+Calibri	vs16	2194	2199
+Calibri	vs16	25AA	25AB
+Calibri	vs16	3030	3030
+Calibri	vs16	303D	303D
+Calibri	vs16	3297	3297
+Calibri	vs16	3299	3299
+Aptos	vs16	0023	0023
+Aptos	vs16	002A	002A
+Aptos	vs16	0030	0039
+Aptos	vs16	00A9	00A9
+Aptos	vs16	00AE	00AE
+Aptos	vs16	3030	3030
+Aptos	vs16	303D	303D
+Aptos	vs16	3297	3297
+Aptos	vs16	3299	3299
+Century	vs16	0023	0023
+Century	vs16	002A	002A
+Century	vs16	0030	0039
+Century	vs16	00A9	00A9
+Century	vs16	00AE	00AE
+Century	vs16	203C	203C
+Century	vs16	2122	2122
+Century	vs16	2194	2195
+Century	vs16	25AA	25AB
+Century	vs16	3030	3030
+Century	vs16	303D	303D
+Century	vs16	3297	3297
+Century	vs16	3299	3299

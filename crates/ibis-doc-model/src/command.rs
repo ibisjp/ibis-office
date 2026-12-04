@@ -21,6 +21,8 @@ use crate::text::{TextBody, TextStyle};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Command {
+    /// The diagram of a drawing replaced (the whole of it: a diagram is small, and the inverse is the diagram before; #292). `None`: no diagram.
+    SetDiagram { diagram: crate::diagram::DiagramSnapshot },
     InsertSlide { index: usize, slide: Slide },
     DeleteSlide { slide: SlideId },
     /// Insert shapes at indices, in ascending order (each index is where the shape is once the ones before it are in). Exactly: nothing else
@@ -211,6 +213,42 @@ pub enum Command {
     Flow(crate::flow_command::FlowCommand),
 }
 
+impl Command {
+    /// How the command counts when it only changes how the document is shown, per format (#331, measured on Word 365, Excel 365 and PowerPoint 365 by
+    /// `scripts/corpus/k0331_office_view_recommend_win.ps1` and `k0331_excel_view2_win.ps1`, results in `tasks/scratch/k0331-view/view2.tsv`, each step from a saved file):
+    /// - document: the view mode and reading/viewing never make the file unsaved (Word `Saved` stays True); slides: nothing of the view is a command.
+    /// - sheet: zoom, page layout and page break preview leave Saved True; the grid lines, headings, ruler, formulas, zeros (and the freeze, the scroll bars and tabs, which have own
+    ///   commands or none) make Excel say Saved=False. Neither is an undo step in Excel's list, so here neither is one either.
+    /// A selection of cells is not a command and stays out of both (Excel: Saved stays True).
+    /// This one table is the rule of the three screens (`Document::execute` and the read-only gates use it).
+    pub fn view_change(&self) -> ViewChange {
+        use crate::sheet_command::SheetCommand as S;
+        match self {
+            Command::Flow(crate::flow_command::FlowCommand::SetViewMode(_)) => ViewChange::Silent,
+            Command::Flow(crate::flow_command::FlowCommand::SetInteractionMode(crate::flow::DocumentInteractionMode::Viewing)) => ViewChange::Silent,
+            Command::Sheet(S::SetZoom { .. } | S::SetPageBreakPreview { .. } | S::SetPageLayout { .. }) => ViewChange::Silent,
+            Command::Sheet(S::SetGridLines { .. } | S::SetHeadings { .. } | S::SetShowRuler { .. } | S::SetShowFormulas { .. } | S::SetShowZeros { .. }) => ViewChange::Unsaved,
+            _ => ViewChange::Edit,
+        }
+    }
+
+    /// Whether the command changes only how the document is shown (not the document): applied without an undo step (`Document::execute`).
+    pub fn is_view_only(&self) -> bool {
+        self.view_change() != ViewChange::Edit
+    }
+}
+
+/// What a command that may only change the view does to the file (`Command::view_change`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ViewChange {
+    /// An edit of the document: an undo step, the file is unsaved.
+    Edit,
+    /// A view setting the file does not count as changed (no undo step).
+    Silent,
+    /// A view setting the file stores and the application counts as a change (Excel: Saved=False), without an undo step.
+    Unsaved,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum EditError {
     NoSuchSlide(SlideId),
@@ -242,6 +280,8 @@ pub enum EditError {
     ReadOnly,
     /// A slide uses the layout.
     LayoutInUse,
+    /// The change would nest tables deeper than `MAX_TABLE_NESTING` (the depth every reader of a file keeps to, so that what is saved is read again).
+    TooDeep,
 }
 
 impl std::fmt::Display for EditError {
@@ -252,6 +292,7 @@ impl std::fmt::Display for EditError {
             Self::DuplicateId => write!(f, "id is already in use"),
             Self::IndexOutOfRange => write!(f, "index is out of range"),
             Self::LayoutInUse => write!(f, "a slide uses the layout"),
+            Self::TooDeep => write!(f, "tables cannot be nested deeper than {}", crate::MAX_TABLE_NESTING),
             Self::InvalidShapeGroups => write!(f,"shape group IDs or membership are invalid"),
             Self::InvalidSections => write!(f, "section IDs and ordered slide membership are invalid"),
             Self::InvalidSlideSize => write!(f, "slide dimensions must be between 1 and 56 inches"),
@@ -276,6 +317,7 @@ impl Presentation {
     /// Apply `command` and return the command that undoes it.
     ///
     /// On error the presentation is unchanged.
+    // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
     pub fn apply(&mut self, command: Command) -> Result<Command, EditError> {
         // A placeholder moved, resized or turned has its own place from then on.
         let moved: Vec<(SlideId, ShapeId)> = match &command {
@@ -319,6 +361,7 @@ impl Presentation {
         self.apply_primitive(command)
     }
 
+    // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
     fn apply_primitive(&mut self, command: Command) -> Result<Command, EditError> {
         match command {
             Command::ShapeStructure {slide,command,groups} => {
@@ -659,8 +702,13 @@ impl Presentation {
                 Ok(Command::SetLayouts { layouts, scale })
             }
             Command::SetTheme { colors, fonts } => {
-                let old_colors = std::mem::replace(&mut self.theme_colors, colors.clone());
-                let old_fonts = std::mem::replace(&mut self.theme_fonts, fonts.clone());
+                let (old_presentation_colors, old_presentation_fonts) = (std::mem::replace(&mut self.theme_colors, colors.clone()), std::mem::replace(&mut self.theme_fonts, fonts.clone()));
+                // A workbook keeps its own theme (`workbook.theme_colors`; the presentation's is empty): what the undo puts back is that one, else a new workbook, whose theme the
+                // list and the colour tables show, would come back with none (GitHub issue #290: the 2013 colours after undoing a change of scheme).
+                let (old_colors, old_fonts) = match self.workbook.as_ref().filter(|w| !w.theme_colors.is_empty()) {
+                    Some(w) => (w.theme_colors.clone(), w.theme_fonts.clone()),
+                    None => (old_presentation_colors, old_presentation_fonts),
+                };
                 if colors != old_colors {
                     self.resolve_theme_colors();
                 }
@@ -1022,6 +1070,10 @@ impl Presentation {
                 let old = std::mem::replace(&mut s.comments, comments);
                 Ok(Command::SetComments { slide, comments: old })
             }
+            Command::SetDiagram { diagram } => {
+                let old = std::mem::replace(&mut self.diagram, diagram.0);
+                Ok(Command::SetDiagram { diagram: crate::diagram::DiagramSnapshot(old) })
+            }
             Command::Sheet(command) => crate::sheet_command::apply(self, command),
             Command::Flow(command) => crate::flow_command::apply(self, command),
             Command::SetTextBody { slide, shape, body } => {
@@ -1099,12 +1151,17 @@ pub struct Document {
     /// The `undo.len()` at which the document was opened or last saved (`None` if that state is no
     /// longer reachable on the undo/redo stack, or if mutated outside undo history).
     clean_undo_len: Option<usize>,
+    /// A view setting that makes the file unsaved without an undo step was changed since the last save (`ViewChange::Unsaved`).
+    view_unsaved: bool,
     /// The file this document is saved as (its whole path), for what the calculation says of it
     /// (`CELL("filename")`).
     file: Option<String>,
     /// A touch gesture that can still be taken back (`begin_gesture`).
     gesture: Option<GestureState>,
     gesture_serial: u64,
+    /// Counts every change of the document (a command applied, a mutable borrow of the presentation): a program that keeps a note of the document tells by it whether it is still
+    /// what it was (the MCP link to the windows, #159).
+    serial: u64,
 }
 
 /// What `Document` keeps while a gesture is open, to put the history back at `rollback_gesture`.
@@ -1138,7 +1195,12 @@ impl Default for Document {
 
 impl Document {
     pub fn new(presentation: Presentation) -> Self {
-        Self { presentation, read_only: false, undo: Vec::new(), redo: Vec::new(), repeat_sheet:Vec::new(), repeat_sheet_group:false, clean_undo_len: Some(0), file: None, gesture: None, gesture_serial: 0 }
+        Self { presentation, read_only: false, undo: Vec::new(), redo: Vec::new(), repeat_sheet:Vec::new(), repeat_sheet_group:false, clean_undo_len: Some(0), view_unsaved: false, file: None, gesture: None, gesture_serial: 0, serial: 0 }
+    }
+
+    /// A number that changes whenever the document does (not when it is only read).
+    pub fn change_serial(&self) -> u64 {
+        self.serial
     }
 
     /// Prevent document-changing commands for read-only import previews.
@@ -1147,6 +1209,7 @@ impl Document {
     /// Mark the current state of the document as saved (clean).
     pub fn mark_clean(&mut self) {
         self.clean_undo_len = Some(self.undo.len());
+        self.view_unsaved = false;
     }
 
     /// Clear all undo/redo history and mark the document as clean.
@@ -1157,6 +1220,7 @@ impl Document {
         self.repeat_sheet.clear();
         self.repeat_sheet_group = false;
         self.clean_undo_len = Some(0);
+        self.view_unsaved = false;
         self.gesture = None;
     }
 
@@ -1167,7 +1231,7 @@ impl Document {
 
     /// Whether the document has unsaved changes since it was opened or last saved.
     pub fn is_dirty(&self) -> bool {
-        self.clean_undo_len != Some(self.undo.len())
+        self.clean_undo_len != Some(self.undo.len()) || self.view_unsaved
     }
 
     /// Tell the document which file it is (`None`: not saved yet).
@@ -1180,11 +1244,13 @@ impl Document {
     }
 
     pub fn presentation_mut(&mut self) -> &mut Presentation {
+        self.serial = self.serial.wrapping_add(1);
         &mut self.presentation
     }
 
     /// For id allocation only; edits must go through [`Document::execute`].
     pub fn ids(&mut self) -> &mut Presentation {
+        self.serial = self.serial.wrapping_add(1);
         &mut self.presentation
     }
 
@@ -1201,10 +1267,25 @@ impl Document {
         !self.redo.is_empty()
     }
 
+    /// Whether `command` only takes a document out of 閲覧 (viewing) mode with nothing else changing: no tracked changes are on (editing turns them off), so from viewing (or editing already) it changes nothing saved.
+    fn leaves_viewing_mode(&self, command: &Command) -> bool {
+        matches!(command, Command::Flow(crate::flow_command::FlowCommand::SetInteractionMode(crate::flow::DocumentInteractionMode::Editing)))
+            && self.presentation.flow.as_ref().is_some_and(|f| !f.track_changes)
+    }
+
     /// Apply `commands` as one undo step. If any command fails, the ones
     /// before it are rolled back and the document is unchanged.
     pub fn execute(&mut self, commands: Vec<Command>) -> Result<(), EditError> {
-        if self.read_only && commands.iter().any(|command| !matches!(command, Command::Flow(crate::flow_command::FlowCommand::SetViewMode(_)))) {
+        // A change of the VIEW only (the view mode, a sheet's zoom, grid lines ...) is not an edit of the document (#331: Word, Excel and PowerPoint do not count it as a change, measured by
+        // `scripts/corpus/k0331_office_view_recommend_win.ps1`): it is applied and is not an undo step, so the file is not unsaved because of it and the redo list stays. One rule for the three
+        // screens: `Command::is_view_only`.
+        if !commands.is_empty() && commands.iter().all(|c| c.is_view_only() || self.leaves_viewing_mode(c)) {
+            let unsaved = commands.iter().any(|c| c.view_change() == ViewChange::Unsaved);
+            self.apply_all(commands)?;
+            self.view_unsaved |= unsaved;
+            return Ok(());
+        }
+        if self.read_only && commands.iter().any(|command| !command.is_view_only() && !self.leaves_viewing_mode(command)) {
             return Err(EditError::ReadOnly);
         }
         let repeat:Vec<_> = commands.iter().filter_map(|command|match command {
@@ -1253,6 +1334,24 @@ impl Document {
         }
         self.drop_redo();
         Ok(())
+    }
+
+    /// Make the undo steps from the `from`-th on (a mark taken with [`undo_len`](Self::undo_len)) one step, so that one Undo takes back what several edits
+    /// did (the changes an AI answer made, #229). The later steps are put back first, as the separate Undos would have.
+    pub fn merge_undo_since(&mut self, from: usize) {
+        if self.undo.len() <= from + 1 {
+            return;
+        }
+        let steps = self.undo.split_off(from);
+        let mut merged = Vec::new();
+        for step in steps.into_iter().rev() {
+            merged.extend(step);
+        }
+        self.undo.push(merged);
+        if self.clean_undo_len.is_some_and(|clean| clean > self.undo.len()) {
+            self.clean_undo_len = None;
+        }
+        self.serial = self.serial.wrapping_add(1);
     }
 
     /// Undo the most recent step without making it redoable, for an edit the
@@ -1392,8 +1491,10 @@ impl Document {
 
     /// Apply in order; return inverses in the order that undoes them.
     fn apply_all(&mut self, commands: Vec<Command>) -> Result<Vec<Command>, EditError> {
+        self.serial = self.serial.wrapping_add(1);
         // (Calculated for this document: its file's name, not another open one's.)
         ibis_calc::eval::convert::set_workbook_file(self.file.clone());
+        // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         let mut inverses = Vec::with_capacity(commands.len());
         for command in commands {
             match self.presentation.apply(command) {

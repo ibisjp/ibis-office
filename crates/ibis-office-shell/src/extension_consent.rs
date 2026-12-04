@@ -2,20 +2,20 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! CMYK as a feature PowerPoint does not have. The question before the first use ("この機能は Microsoft Office にない機能です。
-//! 有効にしますか？", OK / キャンセル) is the one every ibisOffice feature of that kind shares: `SlideEditor::require_ibis_extensions`
-//! (its answer is the file's one flag `Presentation::ibis_extensions`, in the message box of `SlideEditor::ask`). This file adds
+//! 有効にしますか？", OK / キャンセル) is the one every ibisOffice feature of that kind shares: `BaseEditor::require_ibis_extensions`
+//! (its answer is the file's one flag `Presentation::ibis_extensions`, in the message box of `BaseEditor::ask`). This file adds
 //! what CMYK needs on top: its own mode flag (`CmykMode::enabled`, in the file), turned on with the consent.
 
 use std::rc::Rc;
 
 use gpui_kit::*;
 
-use super::editor::SlideEditor;
+use super::editor::BaseEditor;
 
 /// What to do once CMYK is on (at once when it already is).
-pub(crate) type AfterConsent = Rc<dyn Fn(&mut SlideEditor, &mut Context<SlideEditor>)>;
+pub(crate) type AfterConsent = Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>;
 
-impl SlideEditor {
+impl BaseEditor {
     /// Runs `then` for a use of CMYK: at once when the file has the CMYK mode on, else after the shared question (OK turns the
     /// file's ibisOffice features and its CMYK mode on first; キャンセル does nothing).
     pub fn require_cmyk(&mut self, then: AfterConsent, cx: &mut Context<Self>) {

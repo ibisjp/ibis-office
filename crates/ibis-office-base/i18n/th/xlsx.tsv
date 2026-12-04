@@ -1,0 +1,3129 @@
+# ibisOffice UI text (Thai): xlsx worker. key<TAB>text (shell/i18n.rs).
+xlsx.sort	เรียงลำดับช่วง
+xlsx.delete-row	ลบแถว
+xlsx.delete-column	ลบคอลัมน์
+xlsx.delete-cells	ลบเซลล์…
+xlsx.rename-sheet	เปลี่ยนชื่อแผ่นงาน…
+xlsx.duplicate-sheet	ทำสำเนาแผ่นงาน
+xlsx.hide-sheet	ซ่อนแผ่นงาน
+xlsx.delete-sheet	ลบแผ่นงาน
+xlsx.freeze	ตรึง
+xlsx.freeze-panes	ตรึงบานหน้าต่าง
+xlsx.unfreeze-panes	ยกเลิกการตรึงบานหน้าต่าง
+xlsx.freeze-at-selection	ตรึงบานหน้าต่างที่ตำแหน่งที่เลือก
+xlsx.freeze-top-row	ตรึงแถวบนสุด
+xlsx.freeze-first-column	ตรึงคอลัมน์แรก
+xlsx.print-area-menu	พื้นที่พิมพ์
+xlsx.set-print-area	ตั้งพื้นที่พิมพ์
+xlsx.print-area-add	เพิ่มในพื้นที่พิมพ์
+xlsx.clear-print-area	ล้างพื้นที่พิมพ์
+xlsx.cell-link-open	เปิดไฮเพอร์ลิงก์
+xlsx.cell-link-edit	แก้ไขไฮเพอร์ลิงก์…
+xlsx.cell-link-remove	ลบไฮเพอร์ลิงก์
+xlsx.ruler	ไม้บรรทัด
+xlsx.ruler-unit	หน่วยไม้บรรทัด
+xlsx.ruler-unit.cm	เซนติเมตร (ซม.)
+xlsx.ruler-unit.mm	มิลลิเมตร (มม.)
+xlsx.ruler-unit.inch	นิ้ว (in)
+xlsx.ruler-unit.point	พอยต์ (pt)
+xlsx.ruler-unit.pica	ไพกา (pica)
+xlsx.gridlines	แสดงเส้นตาราง
+xlsx.headings	แสดงหัวแถวและหัวคอลัมน์
+xlsx.formula-bar	แสดงแถบสูตร
+xlsx.show-formulas	แสดงสูตร
+xlsx.show-zeros	แสดงค่าศูนย์
+xlsx.hide-ink	ซ่อนหมึก
+xlsx.normal-view	ปกติ
+xlsx.page-break-preview	ดูตัวแบ่งหน้า
+xlsx.page-layout	เค้าโครงหน้า
+xlsx.clear-filter	ล้างตัวกรอง
+xlsx.name-manager	ตัวจัดการชื่อ
+xlsx.define-name	กำหนดชื่อ…
+xlsx.page-setup	การตั้งค่าหน้ากระดาษ…
+xlsx.margins	ระยะขอบ
+xlsx.header-footer	ส่วนหัวและส่วนท้าย…
+xlsx.spelling.check	การสะกดคำ…
+xlsx.spelling	การสะกดคำ…
+xlsx.insert-link	แทรกลิงก์…
+xlsx.insert-symbol	สัญลักษณ์…
+xlsx.logical-functions	ฟังก์ชันตรรกะ
+xlsx.datetime-functions	ฟังก์ชันวันที่และเวลา
+xlsx.fn.ifs	IFS
+xlsx.fn.iferror	IFERROR
+xlsx.fn.and	AND
+xlsx.fn.or	OR
+xlsx.fn.not	NOT
+xlsx.underline-menu	ขีดเส้นใต้
+xlsx.underline-single	ขีดเส้นใต้เดี่ยว
+xlsx.underline-double	ขีดเส้นใต้คู่
+xlsx.screenshot	ภาพหน้าจอ
+xlsx.screenshot.available-windows	หน้าต่างที่ใช้ได้
+xlsx.screenshot.clipping	การตัดภาพหน้าจอ…
+xlsx.screenshot.clipboard	ภาพหน้าจอจากคลิปบอร์ด
+xlsx.insert.screenshot	ภาพหน้าจอ
+xlsx.insert.screenshot.available-windows	หน้าต่างที่ใช้ได้
+xlsx.insert.screenshot.clipping	การตัดภาพหน้าจอ…
+xlsx.insert.screenshot.clipboard	ภาพหน้าจอจากคลิปบอร์ด
+xlsx.zoom-selection	ซูมไปยังที่เลือก
+xlsx.custom-views	มุมมองกำหนดเอง…
+xlsx.hide-window	ซ่อนหน้าต่าง
+xlsx.unhide-window	แสดงหน้าต่าง…
+xlsx.insert-row-above	แทรกแถวเหนือ
+xlsx.insert-row-below	แทรกแถวใต้
+xlsx.insert-column-left	แทรกคอลัมน์ทางซ้าย
+xlsx.insert-column-right	แทรกคอลัมน์ทางขวา
+xlsx.insert-cells	แทรกเซลล์…
+xlsx.insert-sheet	แผ่นงานใหม่
+xlsx.insert-table	ตาราง…
+xlsx.chart-format	รูปแบบแผนภูมิ…
+xlsx.filter	สร้างตัวกรอง
+xlsx.protect	ป้องกันแผ่นงานและช่วง
+xlsx.named-ranges	ช่วงที่มีชื่อ
+xlsx.validation	การตรวจสอบความถูกต้องของข้อมูล
+xlsx.validation.circle-invalid	วงกลมข้อมูลที่ไม่ถูกต้อง
+xlsx.validation.clear-circles	ล้างวงกลมการตรวจสอบความถูกต้อง
+xlsx.split-text	แยกข้อความเป็นคอลัมน์
+xlsx.cell-styles	สไตล์เซลล์
+xlsx.new-cell-style	สไตล์เซลล์ใหม่…
+xlsx.new-cell-style-title	สไตล์เซลล์ใหม่
+conditional.expression	สูตรเป็นจริง
+xlsx.header-clear	ล้างเนื้อหา
+xlsx.header-clear-formats	ล้างรูปแบบ
+xlsx.fill-none	ไม่มีการเติม
+xlsx.number-format-custom	กำหนดเอง…
+xlsx.merge-center	รวมและจัดกึ่งกลาง
+xlsx.merge-across	รวมข้ามคอลัมน์
+xlsx.merge	รวมเซลล์
+xlsx.unmerge	ยกเลิกการรวมเซลล์
+xlsx.shrink	ย่อให้พอดี
+xlsx.unhide-sheet	แสดงแผ่นงาน
+xlsx.tab-color-none	ไม่มีสี
+xlsx.move-sheet-left	ย้ายแผ่นงานไปทางซ้าย
+xlsx.move-sheet-right	ย้ายแผ่นงานไปทางขวา
+xlsx.split	แยก
+xlsx.sort-manage	ตัวเลือกการเรียงลำดับ…
+xlsx.remove-duplicates	ลบรายการซ้ำ…
+xlsx.goto-destination	ไปที่
+xlsx.goto-no-destinations	(ไม่มีชื่อที่กำหนดหรือประวัติ)
+xlsx.goto-type-name	ชื่อ
+xlsx.goto-type-history	ประวัติ
+xlsx.goto-special-button	แบบพิเศษ…
+xlsx.goto-special	ไปที่แบบพิเศษ…
+xlsx.text-to-columns	ข้อความเป็นคอลัมน์…
+xlsx.sort-descending	เรียงลำดับช่วง (จากมากไปน้อย)
+xlsx.export-csv	CSV UTF-8 (.csv, แผ่นงานปัจจุบัน)
+xlsx.export-csv-sjis	CSV Shift_JIS (.csv, แผ่นงานปัจจุบัน)
+xlsx.export-tsv	ข้อความ TSV (.tsv, แผ่นงานปัจจุบัน)
+xlsx.export-ods	สเปรดชีต OpenDocument (.ods, สมุดงานทั้งหมด)
+xlsx.export-html	หน้าเว็บ (.html, แผ่นงานปัจจุบัน)
+xlsx.insert-cells-right	แทรกเซลล์ (เลื่อนเซลล์ไปทางขวา)
+xlsx.delete-cells-left	ลบเซลล์ (เลื่อนเซลล์มาทางซ้าย)
+xlsx.group	จัดกลุ่ม
+xlsx.ungroup	ยกเลิกการจัดกลุ่ม
+xlsx.collapse	ซ่อนรายละเอียด
+xlsx.expand	แสดงรายละเอียด
+xlsx.outline-summary-below	แถวสรุปอยู่ด้านล่างรายละเอียด
+xlsx.outline-summary-right	คอลัมน์สรุปอยู่ด้านขวาของรายละเอียด
+xlsx.conditional	การจัดรูปแบบตามเงื่อนไข
+xlsx.paste-skip-blanks	ข้ามช่องว่าง
+xlsx.clear-all	ล้างทั้งหมด
+xlsx.border-styles	รูปแบบเส้นขอบ
+xlsx.border-colors	สีเส้นขอบ
+xlsx.unhide-sheets	แสดงแผ่นงาน
+xlsx.tab-colors	สีแท็บ
+xlsx.compatibility-version	เวอร์ชันความเข้ากันได้ของการคำนวณ
+xlsx.paste-special	วางแบบพิเศษ
+xlsx.paste-special-dots	วางแบบพิเศษ...
+xlsx.paste-comments	ความคิดเห็นและบันทึก
+xlsx.paste-all-except-borders	ทั้งหมดยกเว้นเส้นขอบ
+xlsx.paste-column-widths	ความกว้างคอลัมน์
+xlsx.paste-formulas-and-number-formats	สูตรและรูปแบบตัวเลข
+xlsx.paste-values-and-number-formats	ค่าและรูปแบบตัวเลข
+xlsx.paste-operation	การดำเนินการ
+xlsx.paste-none	ไม่มี
+xlsx.paste-options	ตัวเลือก
+_xlsx.light-gray	เทาอ่อน
+_xlsx.sum	ผลรวม
+_xlsx.average	ค่าเฉลี่ย
+_xlsx.count-numbers	นับตัวเลข
+_xlsx.max	ค่าสูงสุด
+_xlsx.cannot-paste-here	วางที่นี่ไม่ได้
+_xlsx.copy-cells-first-to-use-paste-special	คัดลอกเซลล์ก่อนเพื่อใช้วางแบบพิเศษ
+_xlsx.resolved	แก้ไขแล้ว
+_xlsx.less-than	น้อยกว่า
+_xlsx.less-than-or-equal-to	น้อยกว่าหรือเท่ากับ
+_xlsx.equal-to	เท่ากับ
+_xlsx.not-equal-to	ไม่เท่ากับ
+_xlsx.greater-than-or-equal-to	มากกว่าหรือเท่ากับ
+_xlsx.greater-than	มากกว่า
+_xlsx.between	ระหว่าง
+_xlsx.not-between	ไม่อยู่ระหว่าง
+_xlsx.comparison-value-or-formula-e-g-10-a1-0	ค่าเปรียบเทียบหรือสูตร (เช่น 10, A1>0)
+_xlsx.second-comparison-value-or-formula	ค่าเปรียบเทียบหรือสูตรที่สอง
+_xlsx.the-sheet-or-rule-has-changed-reopen-it	แผ่นงานหรือกฎเปลี่ยนแปลงแล้ว เปิดใหม่
+_xlsx.enter-a-valid-range-or-formula-and-a-6-digit-fil	ป้อนช่วงหรือสูตรที่ถูกต้อง และสีเติมแบบ 6 หลัก
+_xlsx.update-rule	อัปเดตกฎ
+_xlsx.add-rule	เพิ่มกฎ
+_xlsx.add-as-copy	เพิ่มเป็นสำเนา
+_xlsx.delete-rules-in-selection	ลบกฎในที่เลือก
+_xlsx.stop-on	หยุด: เปิด
+_xlsx.stop-off	หยุด: ปิด
+_xlsx.number-format-custom	รูปแบบตัวเลข (กำหนดเอง)
+_xlsx.the-sheet-has-changed-reopen-it	แผ่นงานเปลี่ยนแปลงแล้ว เปิดใหม่
+_xlsx.enter-a-valid-cell-range	ป้อนช่วงเซลล์ที่ถูกต้อง
+_xlsx.select-at-least-one-column	เลือกคอลัมน์อย่างน้อยหนึ่งคอลัมน์
+_xlsx.check-the-range-and-headers	ตรวจสอบช่วงและหัวตาราง
+_xlsx.no-duplicate-values-were-found	ไม่พบค่าซ้ำ
+_xlsx.copy-cells	คัดลอกเซลล์
+_xlsx.fill-series	เติมชุดข้อมูล
+_xlsx.fill-formatting-only	เติมเฉพาะการจัดรูปแบบ
+_xlsx.fill-without-formatting	เติมโดยไม่มีการจัดรูปแบบ
+_xlsx.fill-days	เติมวัน
+_xlsx.fill-weekdays	เติมวันทำการ
+_xlsx.fill-months	เติมเดือน
+_xlsx.fill-years	เติมปี
+_xlsx.cannot-fill-here	เติมที่นี่ไม่ได้
+_xlsx.equals	เท่ากับ
+_xlsx.does-not-equal	ไม่เท่ากับ
+_xlsx.greater-than-2	มากกว่า
+_xlsx.greater-than-or-equal-to-2	มากกว่าหรือเท่ากับ
+_xlsx.less-than-2	น้อยกว่า
+_xlsx.less-than-or-equal-to-2	น้อยกว่าหรือเท่ากับ
+_xlsx.begins-with	ขึ้นต้นด้วย
+_xlsx.does-not-begin-with	ไม่ขึ้นต้นด้วย
+_xlsx.ends-with	ลงท้ายด้วย
+_xlsx.does-not-end-with	ไม่ลงท้ายด้วย
+_xlsx.contains	มี
+_xlsx.does-not-contain	ไม่มี
+_xlsx.after	หลัง
+_xlsx.on-or-after	ในหรือหลัง
+_xlsx.before	ก่อน
+_xlsx.on-or-before	ในหรือก่อน
+_xlsx.tomorrow	พรุ่งนี้
+_xlsx.today	วันนี้
+_xlsx.yesterday	เมื่อวาน
+_xlsx.next-week	สัปดาห์หน้า
+_xlsx.this-week	สัปดาห์นี้
+_xlsx.last-week	สัปดาห์ที่แล้ว
+_xlsx.next-month	เดือนหน้า
+_xlsx.this-month	เดือนนี้
+_xlsx.last-month	เดือนที่แล้ว
+_xlsx.next-quarter	ไตรมาสหน้า
+_xlsx.this-quarter	ไตรมาสนี้
+_xlsx.last-quarter	ไตรมาสที่แล้ว
+_xlsx.next-year	ปีหน้า
+_xlsx.this-year	ปีนี้
+_xlsx.last-year	ปีที่แล้ว
+_xlsx.year-to-date	ตั้งแต่ต้นปีถึงปัจจุบัน
+_xlsx.blanks	(ช่องว่าง)
+_xlsx.search	ค้นหา
+_xlsx.enter-a-date-such-as-10-7-2026	ป้อนวันที่ เช่น 10/7/2026
+_xlsx.enter-a-value	ป้อนค่า
+_xlsx.enter-a-number-from-1-to-100	ป้อนตัวเลขตั้งแต่ 1 ถึง 100
+_xlsx.enter-a-number-from-1-to-500	ป้อนตัวเลขตั้งแต่ 1 ถึง 500
+_xlsx.sort-ascending	เรียงจากน้อยไปมาก
+_xlsx.sort-descending	เรียงจากมากไปน้อย
+_xlsx.text-filters	ตัวกรองข้อความ
+_xlsx.sort-smallest-to-largest	เรียงจากน้อยไปมาก
+_xlsx.sort-largest-to-smallest	เรียงจากมากไปน้อย
+_xlsx.number-filters	ตัวกรองตัวเลข
+_xlsx.sort-oldest-to-newest	เรียงจากเก่าไปใหม่
+_xlsx.sort-newest-to-oldest	เรียงจากใหม่ไปเก่า
+_xlsx.date-filters	ตัวกรองวันที่
+_xlsx.select-all-search-results	(เลือกผลการค้นหาทั้งหมด)
+_xlsx.select-all	(เลือกทั้งหมด)
+_xlsx.sort-by-cell-color	เรียงตามสีเซลล์
+_xlsx.filter-by-cell-color	กรองตามสีเซลล์
+_xlsx.sort-by-font-color	เรียงตามสีแบบอักษร
+_xlsx.filter-by-font-color	กรองตามสีแบบอักษร
+_xlsx.equals-2	เท่ากับ…
+_xlsx.does-not-equal-2	ไม่เท่ากับ…
+_xlsx.begins-with-2	ขึ้นต้นด้วย…
+_xlsx.ends-with-2	ลงท้ายด้วย…
+_xlsx.contains-2	มี…
+_xlsx.does-not-contain-2	ไม่มี…
+_xlsx.greater-than-3	มากกว่า…
+_xlsx.greater-than-or-equal-to-3	มากกว่าหรือเท่ากับ…
+_xlsx.less-than-3	น้อยกว่า…
+_xlsx.less-than-or-equal-to-3	น้อยกว่าหรือเท่ากับ…
+_xlsx.before-2	ก่อน…
+_xlsx.after-2	หลัง…
+_xlsx.between-2	ระหว่าง…
+_xlsx.top-10	10 อันดับแรก…
+_xlsx.above-average	สูงกว่าค่าเฉลี่ย
+_xlsx.below-average	ต่ำกว่าค่าเฉลี่ย
+_xlsx.all-dates-in-the-period	วันที่ทั้งหมดในช่วง ▾
+_xlsx.all-dates-in-the-period-2	วันที่ทั้งหมดในช่วง ▸
+_xlsx.custom-filter	ตัวกรองกำหนดเอง…
+_xlsx.autofilter-options	ตัวเลือก AutoFilter
+_xlsx.none	(ไม่มี)
+_xlsx.use-to-represent-any-single-character-use-to-rep	ใช้ ? แทนอักขระหนึ่งตัว ใช้ * แทนชุดอักขระใดก็ได้
+_xlsx.top-10-autofilter	AutoFilter 10 อันดับแรก
+_xlsx.top	บน ▾
+_xlsx.bottom	ล่าง ▾
+_xlsx.percent	เปอร์เซ็นต์ ▾
+_xlsx.items	รายการ ▾
+_xlsx.find-what	ค้นหา
+_xlsx.replace-with	แทนที่ด้วย
+_xlsx.include-formulas	รวมสูตร
+_xlsx.no-matching-cells-were-found	ไม่พบเซลล์ที่ตรงกัน
+_xlsx.numbers	ตัวเลข
+_xlsx.column	คอลัมน์
+_xlsx.row	แถว
+_xlsx.autofit-column-width	ปรับความกว้างคอลัมน์อัตโนมัติ
+_xlsx.autofit-row-height	ปรับความสูงแถวอัตโนมัติ
+_xlsx.https-or-sheet1-a1	https://… หรือ #Sheet1!A1
+_xlsx.no-link	(ไม่มีลิงก์)
+_xlsx.sheet	แผ่นงาน
+_xlsx.fit-sheet-to-window	พอดีแผ่นงานกับหน้าต่าง
+_xlsx.new-name	ชื่อใหม่
+_xlsx.use-selection	ใช้ที่เลือก
+_xlsx.name-selection	ตั้งชื่อที่เลือก
+_xlsx.name-manager	ตัวจัดการชื่อ
+_xlsx.add-name	เพิ่มชื่อ
+_xlsx.update-name	อัปเดตชื่อ
+_xlsx.refers-to-or-formula	อ้างถึงหรือสูตร
+_xlsx.refers-to-or-formula-e-g-sum-a1-a5-or-0-1	อ้างถึงหรือสูตร (เช่น =SUM(A1:A5) หรือ 0.1)
+_xlsx.normal	ปกติ
+_xlsx.narrow	แคบ
+_xlsx.wide	กว้าง
+_xlsx.orientation	การวางแนว
+_xlsx.scale	ปรับขนาด
+_xlsx.fit-to-1-page	พอดีหนึ่งหน้า
+_xlsx.print-area	พื้นที่พิมพ์
+_xlsx.clear	ล้าง
+_xlsx.print-area-none-used-range	พื้นที่พิมพ์: ไม่มี (ช่วงที่ใช้)
+_xlsx.insert-delete-above-selected-row	แทรก/ลบเหนือแถวที่เลือก
+_xlsx.the-reference-is-not-valid	การอ้างอิงไม่ถูกต้อง
+_xlsx.go-to	ไปที่
+_xlsx.reference	การอ้างอิง
+_xlsx.column-a-b	คอลัมน์ (A, B…)
+_xlsx.specify-column-names-within-the-range-each-colum	ระบุชื่อคอลัมน์ภายในช่วง แต่ละคอลัมน์และคีย์ระบุได้เพียงครั้งเดียว
+_xlsx.range-to-sort	ช่วงที่จะเรียงลำดับ
+_xlsx.select-column	เลือกคอลัมน์
+_xlsx.cell-values	ค่าของเซลล์
+_xlsx.ascending	น้อยไปมาก
+_xlsx.descending	มากไปน้อย
+_xlsx.add-column	เพิ่มคอลัมน์
+_xlsx.sort	เรียงลำดับ
+_xlsx.sort-2	เรียงลำดับ
+_xlsx.no-fill	(ไม่มีการเติม)
+_xlsx.automatic	(อัตโนมัติ)
+_xlsx.tables-cannot-overlap	ตารางซ้อนทับกันไม่ได้
+_xlsx.there-is-no-sheet	ไม่มีแผ่นงาน
+_xlsx.a-range-containing-merged-cells-cannot-be-made-i	ช่วงที่มีเซลล์ที่รวมไว้ไม่สามารถทำเป็นตารางได้
+_xlsx.the-cell-just-below-the-range-is-not-empty-so-a	เซลล์ใต้ช่วงไม่ว่าง จึงเพิ่มแถวหัวตารางไม่ได้
+_xlsx.create-table	สร้างตาราง
+_xlsx.specify-the-data-range-to-convert-to-a-table	ระบุช่วงข้อมูลที่จะแปลงเป็นตาราง
+_xlsx.specify-the-new-data-range-for-your-table	ระบุช่วงข้อมูลใหม่สำหรับตารางของคุณ
+_xlsx.my-table-has-headers	ตารางของฉันมีหัวตาราง
+_xlsx.text	ข้อความ
+_xlsx.light-orange	ส้มอ่อน
+_xlsx.number-2-decimal-places	ตัวเลข (ทศนิยม 2 ตำแหน่ง)
+_xlsx.currency	สกุลเงิน
+_xlsx.accounting	บัญชี
+_xlsx.short-date	วันที่แบบสั้น
+_xlsx.long-date	วันที่แบบยาว
+_xlsx.time	เวลา
+_xlsx.percentage	เปอร์เซ็นต์
+_xlsx.fraction	เศษส่วน
+_xlsx.scientific	วิทยาศาสตร์
+_xlsx.cannot-move-part-of-a-merged-cell	ย้ายส่วนหนึ่งของเซลล์ที่รวมไม่ได้
+_xlsx.this-name-cannot-be-used-as-a-sheet-name	ชื่อนี้ใช้เป็นชื่อแผ่นงานไม่ได้
+_xlsx.thin	บาง
+_xlsx.hairline	เส้นบางมาก
+_xlsx.medium	กลาง
+_xlsx.medium-dashed	เส้นประกลาง
+_xlsx.medium-dash-dot	เส้นประ-จุดกลาง
+_xlsx.medium-dash-dot-dot	เส้นประ-จุด-จุดกลาง
+_xlsx.slant-dash-dot	เส้นประ-จุดเอียง
+_xlsx.no-underline	ไม่ขีดเส้นใต้
+_xlsx.single-underline	ขีดเส้นใต้เดี่ยว
+_xlsx.double-underline	ขีดเส้นใต้คู่
+_xlsx.single-accounting-underline	ขีดเส้นใต้บัญชีเดี่ยว
+_xlsx.double-accounting-underline	ขีดเส้นใต้บัญชีคู่
+_xlsx.all-borders	เส้นขอบทั้งหมด
+_xlsx.outside-borders	เส้นขอบด้านนอก
+_xlsx.bottom-border	เส้นขอบด้านล่าง
+_xlsx.top-border	เส้นขอบด้านบน
+_xlsx.left-border	เส้นขอบด้านซ้าย
+_xlsx.right-border	เส้นขอบด้านขวา
+_xlsx.diagonal-up-border	เส้นขอบทแยงขึ้น
+_xlsx.diagonal-down-border	เส้นขอบทแยงลง
+_xlsx.thick-bottom-border	เส้นขอบล่างหนา
+_xlsx.double-bottom-border	เส้นขอบล่างคู่
+_xlsx.no-border	ไม่มีเส้นขอบ
+_xlsx.center-across-selection	จัดกึ่งกลางในช่วงที่เลือก
+_xlsx.fill	เติม
+_xlsx.decrease-indent	ลดการเยื้อง
+_xlsx.increase-indent	เพิ่มการเยื้อง
+_xlsx.version-1	เวอร์ชัน 1
+_xlsx.version-2	เวอร์ชัน 2
+_xlsx.all	ทั้งหมด
+_xlsx.values	ค่า
+_xlsx.formats	รูปแบบ
+_xlsx.transpose	สลับแถวและคอลัมน์
+_xlsx.paste-link	วางลิงก์
+_xlsx.add	บวก
+_xlsx.subtract	ลบ
+_xlsx.multiply	คูณ
+_xlsx.divide	หาร
+_xlsx.edit	แก้ไข
+_xlsx.portrait	แนวตั้ง
+_xlsx.landscape	แนวนอน
+A4	A4
+B5	B5
+A3	A3
+_xlsx.letter	Letter
+_xlsx.underline-style	รูปแบบเส้นขีดใต้
+_xlsx.find-next	ค้นหาถัดไป
+100%	100%
+_xlsx.cut	ตัด
+_xlsx.paste	วาง
+_xlsx.page-break	แทรกตัวแบ่งหน้า
+_xlsx.page-number	หมายเลขหน้า
+_xlsx.equation	สมการ
+_xlsx.formula-is-true	สูตรเป็นจริง
+_xlsx.conditional-formatting	การจัดรูปแบบตามเงื่อนไข
+xlsx.flash-fill	Flash Fill
+_xlsx.clear-filter-from-name	ล้างตัวกรองจาก "{name}"
+_xlsx.page-1-of	หน้า 1 จาก ?
+_xlsx.month-m	เดือน {m}
+_xlsx.exported-to-path	ส่งออกไปยัง {path} แล้ว
+_xlsx.this-operation-can-t-be-done-err	ดำเนินการนี้ไม่ได้ ({err})
+_xlsx.chart-title	ชื่อแผนภูมิ
+_xlsx.format-chart	จัดรูปแบบแผนภูมิ
+_xlsx.select-a-chart	เลือกแผนภูมิ
+_xlsx.sheet-name	ชื่อแผ่นงาน
+_xlsx.cell-color-color	สีเซลล์ {color}
+_xlsx.rows-to-repeat-at-top	แถวที่ทำซ้ำด้านบน
+_xlsx.rows-to-repeat-at-top-rows-printed-on-every-page	แถวที่ทำซ้ำด้านบน: {rows} (พิมพ์ทุกหน้า)
+_xlsx.rows-to-repeat-at-top-none	แถวที่ทำซ้ำด้านบน: ไม่มี
+_xlsx.table-n	ตาราง{n}
+_xlsx.count-count	จำนวน: {count}
+_xlsx.file-name	ชื่อไฟล์
+_xlsx.font-color-color	สีแบบอักษร {color}
+_xlsx.level-n	ระดับ {n}
+_xlsx.column-name	คอลัมน์ {name}
+_xlsx.column-n	คอลัมน์{n}
+_xlsx.a-different-chart-is-selected-open-format-chart	เลือกแผนภูมิอื่นอยู่ เปิดการจัดรูปแบบแผนภูมิอีกครั้ง
+_xlsx.print-area-range	พื้นที่พิมพ์: {range}
+_xlsx.average-average-count-count-sum-sum	ค่าเฉลี่ย: {average}   จำนวน: {count}   ผลรวม: {sum}
+_xlsx.show-rows-where-name	แสดงแถวที่: {name}
+_xlsx.couldn-t-export-error	ส่งออกไม่สำเร็จ: {error}
+_xlsx.html-export-too-large	แผ่นงานใหญ่เกินไปที่จะส่งออกเป็นหน้าเว็บ
+_xlsx.the-minimum-must-be-less-than-the-maximum	ค่าต่ำสุดต้องน้อยกว่าค่าสูงสุด
+_xlsx.enter-numbers-for-the-minimum-maximum-and-major	ป้อนตัวเลขสำหรับค่าต่ำสุด ค่าสูงสุด และหน่วยหลัก (เว้นว่างเพื่ออัตโนมัติ)
+_xlsx.gridlines	เส้นตาราง
+_xlsx.major-unit	หน่วยหลัก
+_xlsx.the-major-unit-must-be-greater-than-0	หน่วยหลักต้องมากกว่า 0
+_xlsx.quarter-q	ไตรมาส {q}
+_xlsx.vertical-value-axis	แกนแนวตั้ง (ค่า)
+_xlsx.sort-by-color	เรียงตามสี
+_xlsx.filter-by-color	กรองตามสี
+_xlsx.show	แสดง
+_xlsx.use-selected-rows	ใช้แถวที่เลือก
+_xlsx.select-a-cell-in-a-table	เลือกเซลล์ในตาราง
+xlsx.chart-axis-min	ค่าต่ำสุด
+xlsx.chart-axis-max	ค่าสูงสุด
+xlsx.text-direction	การวางแนว
+xlsx.font-effects	ตัวยกและตัวห้อย
+xlsx.fill-pattern	การเติมลวดลาย
+xlsx.pattern-color	สีลวดลาย
+xlsx.fill-gradient	การเติมการไล่สี
+_xlsx.angle-counterclockwise	มุมทวนเข็มนาฬิกา
+_xlsx.angle-clockwise	มุมตามเข็มนาฬิกา
+_xlsx.rotate-text-up	หมุนข้อความขึ้น
+_xlsx.rotate-text-down	หมุนข้อความลง
+_xlsx.no-rotation	ไม่หมุน
+_xlsx.normal-no-superscript-or-subscript	ปกติ (ไม่มีตัวยกหรือตัวห้อย)
+_xlsx.75-gray	เทา 75%
+_xlsx.50-gray	เทา 50%
+_xlsx.25-gray	เทา 25%
+_xlsx.12-5-gray	เทา 12.5%
+_xlsx.6-25-gray	เทา 6.25%
+_xlsx.horizontal-stripe	ลายแนวนอน
+_xlsx.vertical-stripe	ลายแนวตั้ง
+_xlsx.reverse-diagonal-stripe	ลายทแยงย้อนกลับ
+_xlsx.diagonal-stripe	ลายทแยง
+_xlsx.diagonal-crosshatch	ตารางทแยง
+_xlsx.thick-diagonal-crosshatch	ตารางทแยงหนา
+_xlsx.thin-horizontal-stripe	ลายแนวนอนบาง
+_xlsx.thin-vertical-stripe	ลายแนวตั้งบาง
+_xlsx.thin-reverse-diagonal-stripe	ลายทแยงย้อนกลับบาง
+_xlsx.thin-diagonal-stripe	ลายทแยงบาง
+_xlsx.thin-horizontal-crosshatch	ตารางแนวนอนบาง
+_xlsx.thin-diagonal-crosshatch	ตารางทแยงบาง
+xlsx.pivot-refresh	รีเฟรช PivotTable
+xlsx.pivot-refresh-all	รีเฟรชทั้งหมด
+_xlsx.select-a-cell-in-a-pivottable	เลือกเซลล์ใน PivotTable
+xlsx.pivot-insert	PivotTable…
+xlsx.pivot-fields	ฟิลด์ PivotTable
+xlsx.pivot-value-settings	การตั้งค่าฟิลด์ค่า…
+xlsx.pivot-options	ตัวเลือก PivotTable…
+xlsx.pivot-show-details	แสดงรายละเอียด
+xlsx.pivot-calculated-field	ฟิลด์ที่คำนวณ…
+xlsx.pivot-calculated-item	รายการที่คำนวณ…
+_xlsx.insert-calculated-field	แทรกฟิลด์ที่คำนวณ
+_xlsx.insert-field	แทรกฟิลด์
+_xlsx.calculated-field-added	เพิ่มฟิลด์ที่คำนวณแล้ว
+_xlsx.calculated-field-deleted	ลบฟิลด์ที่คำนวณแล้ว
+_xlsx.name	ชื่อ
+_xlsx.formula	สูตร
+_xlsx.fields	ฟิลด์
+_xlsx.please-enter-a-field-name	โปรดป้อนชื่อฟิลด์
+_xlsx.please-enter-a-formula	โปรดป้อนสูตร
+_xlsx.insert-calculated-item	แทรกรายการที่คำนวณ
+_xlsx.insert-item	แทรกรายการ
+_xlsx.calculated-item-added	เพิ่มรายการที่คำนวณแล้ว
+_xlsx.calculated-item-deleted	ลบรายการที่คำนวณแล้ว
+_xlsx.please-enter-an-item-name	โปรดป้อนชื่อรายการ
+_xlsx.please-enter-a-formula-2	โปรดป้อนสูตร
+_xlsx.items-2	รายการ
+_xlsx.no-fields-available	ไม่มีฟิลด์ที่ใช้ได้
+xlsx.pivot-group	จัดกลุ่ม…
+xlsx.pivot-ungroup	ยกเลิกการจัดกลุ่ม PivotTable
+_xlsx.table-or-range	ตารางหรือช่วง
+_xlsx.where-to-place-the-pivottable	วาง PivotTable ที่ไหน
+_xlsx.new-worksheet	แผ่นงานใหม่
+_xlsx.existing-worksheet	แผ่นงานที่มีอยู่
+_xlsx.create	สร้าง
+_xlsx.choose-fields-to-add-to-the-report	เลือกฟิลด์ที่จะเพิ่มในรายงาน
+_xlsx.filters	ตัวกรอง
+_xlsx.summarize	สรุป
+_xlsx.values-2	Σ ค่า
+_xlsx.pivottable	PivotTable
+_xlsx.the-data-range-is-not-valid	ช่วงข้อมูลไม่ถูกต้อง
+_xlsx.select-a-range-of-two-or-more-rows-with-a-headin	เลือกช่วงอย่างน้อยสองแถวที่มีหัวเรื่องในแต่ละคอลัมน์
+_xlsx.the-location-is-not-valid	ตำแหน่งไม่ถูกต้อง
+_xlsx.count	นับ
+_xlsx.max-2	ค่าสูงสุด
+_xlsx.min	ต่ำสุด
+_xlsx.product	ผลคูณ
+_xlsx.stddev	ส่วนเบี่ยงเบนมาตรฐาน
+_xlsx.stddevp	ส่วนเบี่ยงเบนมาตรฐานของประชากร
+_xlsx.var	ความแปรปรวน
+_xlsx.varp	ความแปรปรวนของประชากร
+_xlsx.create-pivottable	สร้าง PivotTable
+_xlsx.pivottable-fields	ฟิลด์ PivotTable
+_xlsx.the-pivottable-would-overlap-other-cells-or-anot	PivotTable จะซ้อนทับเซลล์อื่นหรือ PivotTable อื่น จึงเปลี่ยนแปลงไม่ได้
+_xlsx.select-field	เลือกฟิลด์
+_xlsx.all-2	(ทั้งหมด)
+_xlsx.blank	(ว่าง)
+_xlsx.table-name	ชื่อตาราง
+_xlsx.change	เปลี่ยน
+_xlsx.table-style-options	ตัวเลือกรูปแบบตาราง
+_xlsx.banded-rows	แถวสลับสี
+_xlsx.banded-columns	คอลัมน์สลับสี
+_xlsx.filter-button	ปุ่มตัวกรอง
+_xlsx.total-row-functions	ฟังก์ชันแถวผลรวม
+_xlsx.table-styles	รูปแบบตาราง
+_xlsx.light	อ่อน
+_xlsx.medium-2	ปานกลาง
+_xlsx.dark	เข้ม
+_xlsx.table-design	การออกแบบตาราง
+_xlsx.this-table-name-is-not-valid	ชื่อตารางนี้ไม่ถูกต้อง
+_xlsx.this-name-is-already-in-use	ชื่อนี้ถูกใช้แล้ว
+_xlsx.the-cells-just-below-the-table-are-not-empty-so	เซลล์ใต้ตารางไม่ว่าง จึงเพิ่มแถวผลรวมไม่ได้
+_xlsx.the-table-has-only-its-header-row	ตารางมีเพียงแถวหัวตาราง
+_xlsx.the-cells-just-above-the-table-are-not-empty-so	เซลล์เหนือตารางไม่ว่าง จึงเพิ่มแถวหัวตารางไม่ได้
+xlsx.table-design	การออกแบบตาราง…
+xlsx.theme-lighter	{name} อ่อนลง {n}%
+xlsx.theme-darker	{name} เข้มขึ้น {n}%
+xlsx.theme-palette	ชุดสีของธีม
+xlsx.theme-colors	สีและแบบอักษรของธีม…
+_xlsx.background-1	พื้นหลัง 1
+_xlsx.text-1	ข้อความ 1
+_xlsx.background-2	พื้นหลัง 2
+_xlsx.text-2	ข้อความ 2
+_xlsx.accent-1	เน้น 1
+_xlsx.accent-2	เน้น 2
+_xlsx.accent-3	เน้น 3
+_xlsx.accent-4	เน้น 4
+_xlsx.accent-5	เน้น 5
+_xlsx.accent-6	เน้น 6
+_xlsx.data-range	ช่วงข้อมูล
+_xlsx.apply-range	ใช้ช่วง
+_xlsx.switch-row-column	สลับแถว/คอลัมน์
+_xlsx.the-data-range-of-this-chart-cannot-be-changed	ไม่สามารถเปลี่ยนช่วงข้อมูลของแผนภูมินี้ได้
+_xlsx.cannot-read-the-data-range-example-sheet1-a-3-d	อ่านช่วงข้อมูลไม่ได้ (ตัวอย่าง: Sheet1!$A$3:$D$8)
+_xlsx.use-a-range-of-at-least-2-rows-and-2-columns-who	ใช้ช่วงอย่างน้อย 2 แถวและ 2 คอลัมน์ โดยแถวแรกและคอลัมน์แรกเป็นหัวเรื่อง (ข้อความ)
+_xlsx.show-in-compact-form	แสดงแบบกะทัดรัด
+_xlsx.show-in-outline-form	แสดงแบบโครงร่าง
+_xlsx.show-in-tabular-form	แสดงแบบตาราง
+_xlsx.do-not-show-subtotals	ไม่แสดงผลรวมย่อย
+_xlsx.show-all-subtotals-at-bottom-of-group	แสดงผลรวมย่อยทั้งหมดไว้ท้ายกลุ่ม
+_xlsx.show-all-subtotals-at-top-of-group	แสดงผลรวมย่อยทั้งหมดไว้หัวกลุ่ม
+_xlsx.show-grand-total-row	แสดงแถวผลรวมทั้งหมด
+_xlsx.show-grand-total-column	แสดงคอลัมน์ผลรวมทั้งหมด
+_xlsx.repeat-all-item-labels	ทำซ้ำป้ายชื่อรายการทั้งหมด
+_xlsx.for-empty-cells-show	สำหรับเซลล์ว่างให้แสดง
+_xlsx.for-error-values-show	สำหรับค่าความผิดพลาดให้แสดง
+_xlsx.apply-captions	ใช้คำบรรยาย
+xlsx.goal-seek	การหาค่าเป้าหมาย…
+goalseek.found	พบคำตอบที่ทำให้เซลล์ {formula} {target}: {cell} = {value}
+_xlsx.goal-seek	การหาค่าเป้าหมาย
+_xlsx.set-cell	ตั้งค่าเซลล์
+_xlsx.to-value	เป็นค่า
+_xlsx.by-changing-cell	โดยเปลี่ยนเซลล์
+_xlsx.run	เรียกใช้
+_xlsx.set-cell-must-be-a-single-cell-on-this-sheet	ตั้งค่าเซลล์ต้องเป็นเซลล์เดียวในแผ่นงานนี้
+_xlsx.by-changing-cell-must-be-a-single-cell-on-this-s	โดยเปลี่ยนเซลล์ต้องเป็นเซลล์เดียวในแผ่นงานนี้
+_xlsx.enter-a-number-for-to-value	ป้อนตัวเลขสำหรับ "เป็นค่า"
+_xlsx.by-changing-cell-must-be-a-number-cell-without-a	โดยเปลี่ยนเซลล์ต้องเป็นเซลล์ตัวเลขที่ไม่มีสูตร
+_xlsx.set-cell-must-be-a-cell-with-a-formula-that-retu	ตั้งค่าเซลล์ต้องเป็นเซลล์ที่มีสูตรซึ่งคืนค่าตัวเลข
+_xlsx.no-solution-was-found	ไม่พบคำตอบ
+xlsx.data-table	ตารางข้อมูล…
+_xlsx.data-table	ตารางข้อมูล
+_xlsx.row-input-cell	เซลล์อินพุตแถว
+_xlsx.column-input-cell	เซลล์อินพุตคอลัมน์
+_xlsx.select-the-cells-of-the-data-table-including-the	เลือกเซลล์ของตารางข้อมูล (รวมค่าที่อยู่ด้านบนและด้านซ้าย)
+_xlsx.an-input-cell-must-be-a-single-cell-on-this-shee	เซลล์อินพุตต้องเป็นเซลล์เดียวในแผ่นงานนี้
+_xlsx.specify-a-row-input-cell-a-column-input-cell-or	ระบุเซลล์อินพุตแถว เซลล์อินพุตคอลัมน์ หรือทั้งสองอย่าง
+xlsx.advanced-filter	ตัวกรองขั้นสูง…
+xlsx.consolidate	รวมข้อมูล…
+xlsx.subtotal	ผลรวมย่อย…
+xlsx.cf-date-occurring	วันที่เกิดขึ้น…
+xlsx.cf-date.yesterday	เมื่อวาน
+xlsx.cf-date.today	วันนี้
+xlsx.cf-date.tomorrow	พรุ่งนี้
+xlsx.cf-date.last7days	ใน 7 วันที่ผ่านมา
+xlsx.cf-date.last-week	สัปดาห์ที่แล้ว
+xlsx.cf-date.this-week	สัปดาห์นี้
+xlsx.cf-date.next-week	สัปดาห์หน้า
+xlsx.cf-date.last-month	เดือนที่แล้ว
+xlsx.cf-date.this-month	เดือนนี้
+xlsx.cf-date.next-month	เดือนหน้า
+_xlsx.list-order	ลำดับรายการ
+_xlsx.reverse-list-order	กลับลำดับรายการ
+_xlsx.list-configured	รายการที่ตั้งค่าไว้ ▾
+_xlsx.list	รายการ…
+_xlsx.custom-list-comma-separated	รายการกำหนดเอง (คั่นด้วยจุลภาค)
+_xlsx.clear-list-normal-order	ล้างรายการ (ลำดับปกติ)
+_xlsx.sun-sat	อา–ส
+_xlsx.sunday-saturday	อาทิตย์–เสาร์
+_xlsx.jan-dec	ม.ค.–ธ.ค.
+_xlsx.q1-q4	ไตรมาส 1–4
+_xlsx.sun-sat-2	อา–ส
+_xlsx.sunday-saturday-2	อาทิตย์–เสาร์
+_xlsx.jan-dec-2	ม.ค.–ธ.ค.
+_xlsx.e-g-sun-mon-tue-wed-thu-fri-sat	เช่น อา, จ, อ, พ, พฤ, ศ, ส
+xlsx.calculate-options	ตัวเลือกการคำนวณ
+xlsx.calculate-auto	อัตโนมัติ
+xlsx.calculate-auto-no-table	อัตโนมัติ ยกเว้นตารางข้อมูล
+xlsx.calculate-manual	ด้วยตนเอง
+xlsx.calculate-now	คำนวณตอนนี้
+xlsx.calculate-sheet	คำนวณแผ่นงาน
+xlsx.scenario-manager	ตัวจัดการสถานการณ์…
+xlsx.sparklines	สปาร์กไลน์
+xlsx.sparkline-line	เส้น…
+xlsx.sparkline-column	คอลัมน์…
+xlsx.sparkline-winloss	ชนะ/แพ้…
+xlsx.clear-sparklines	ล้างสปาร์กไลน์
+xlsx.sparkline-clear-selected	ล้างสปาร์กไลน์ที่เลือก
+xlsx.sparkline-clear-group	ล้างกลุ่มสปาร์กไลน์ที่เลือก
+xlsx.sparkline-styles	รูปแบบสปาร์กไลน์
+xlsx.sparkline-style-1	รูปแบบ 1
+xlsx.sparkline-style-2	รูปแบบ 2
+xlsx.sparkline-style-3	รูปแบบ 3
+xlsx.sparkline-style-4	รูปแบบ 4
+xlsx.sparkline-style-5	รูปแบบ 5
+xlsx.sparkline-style-6	รูปแบบ 6
+xlsx.sparkline-colors	สีเส้นสปาร์กไลน์
+xlsx.sparkline-color-blue	น้ำเงิน
+xlsx.sparkline-color-red	แดง
+xlsx.sparkline-color-green	เขียว
+xlsx.sparkline-color-purple	ม่วง
+xlsx.sparkline-color-cyan	ฟ้าเขียว
+xlsx.sparkline-color-orange	ส้ม
+xlsx.sparkline-color-gray	เทา
+xlsx.sparkline-color-black	ดำ
+xlsx.sparkline-display-hidden	แสดงข้อมูลในแถวและคอลัมน์ที่ซ่อน
+xlsx.sparkline-display-hidden-on	แสดงข้อมูลในแถวและคอลัมน์ที่ซ่อน
+xlsx.sparkline-display-hidden-off	ซ่อนข้อมูลในแถวและคอลัมน์ที่ซ่อน
+xlsx.sparkline-date-axis-menu	แกนวันที่
+xlsx.sparkline-date-axis-on	ใช้แกนวันที่
+xlsx.sparkline-date-axis-off	แกนทั่วไป (ระยะห่างเท่ากัน)
+xlsx.protect-workbook	ป้องกันสมุดงาน…
+xlsx.unprotect-workbook	ยกเลิกการป้องกันสมุดงาน…
+_xlsx.protect-structure-and-windows	ป้องกันโครงสร้างและหน้าต่าง
+_xlsx.protect	ป้องกัน
+_xlsx.structure	โครงสร้าง
+_xlsx.windows	หน้าต่าง
+_xlsx.protect-workbook	ป้องกันสมุดงาน
+_xlsx.unprotect-workbook	ยกเลิกการป้องกันสมุดงาน
+_xlsx.protect-workbook-2	ป้องกันสมุดงาน
+_xlsx.select-at-least-one-element-to-protect	เลือกองค์ประกอบที่จะป้องกันอย่างน้อยหนึ่งรายการ
+_xlsx.workbook-is-protected-and-cannot-be-changed	สมุดงานถูกป้องกันและเปลี่ยนแปลงไม่ได้
+xlsx.paste-validation	การตรวจสอบข้อมูล
+xlsx.allow-edit-ranges	อนุญาตให้ผู้ใช้แก้ไขช่วง…
+_xlsx.allow-users-to-edit-ranges	อนุญาตให้ผู้ใช้แก้ไขช่วง
+_xlsx.ranges-unlocked-when-sheet-is-protected	ปลดล็อกช่วงเมื่อแผ่นงานถูกป้องกัน
+_xlsx.no-ranges-registered	ไม่มีช่วงที่ลงทะเบียนไว้
+_xlsx.refers-to-cells	อ้างถึงเซลล์
+_xlsx.range-password-optional	รหัสผ่านของช่วง (ไม่บังคับ)
+_xlsx.add-apply	เพิ่ม / ใช้
+_xlsx.password-protected	ป้องกันด้วยรหัสผ่าน
+_xlsx.no-password	ไม่มีรหัสผ่าน
+xlsx.precision-as-displayed	ความแม่นยำตามที่แสดง
+xlsx.iterative-calculation	เปิดใช้การคำนวณซ้ำ
+xlsx.trace-precedents	ตรวจสอบค่าที่ต้นทาง
+xlsx.trace-dependents	ตรวจสอบค่าที่ขึ้นต่อกัน
+xlsx.remove-arrows	ลบลูกศร
+xlsx.remove-all-arrows	ลบลูกศรทั้งหมด
+xlsx.remove-precedent-arrows	ลบลูกศรค่าที่ต้นทาง
+xlsx.remove-dependent-arrows	ลบลูกศรค่าที่ขึ้นต่อกัน
+xlsx.evaluate-formula	ประเมินสูตร...
+xlsx.watch-window	หน้าต่างดูค่า...
+_xlsx.evaluate-formula	ประเมินสูตร
+_xlsx.watch-window	หน้าต่างดูค่า
+_xlsx.evaluation-cell	เซลล์ที่ประเมิน
+_xlsx.formula-and-step-evaluation	การประเมินสูตรและขั้นตอน
+_xlsx.step-in-available	เข้าไปดูขั้นตอนได้
+_xlsx.evaluate	ประเมิน
+_xlsx.step-in	เข้าไป
+_xlsx.step-out	ออกมา
+xlsx.eval.restart	เริ่มใหม่
+_xlsx.the-cell-currently-being-evaluated-does-not-cont	เซลล์ที่กำลังประเมินไม่มีสูตร
+_xlsx.add-watch	เพิ่มการดูค่า
+_xlsx.delete-all	ลบทั้งหมด
+_xlsx.no-watch-cells-yet-click-add-watch-to-add	ยังไม่มีเซลล์ที่ดูค่า คลิก "เพิ่มการดูค่า" เพื่อเพิ่ม
+_xlsx.sort-by-value	เรียงตามค่า
+xlsx.alt-text	ข้อความแทน…
+xlsx.alt-text.title	ชื่อ
+xlsx.alt-text.description	คำอธิบาย
+xlsx.alt-text.hint	ป้อนคำอธิบายของรูปภาพหรือรูปร่างที่โปรแกรมอ่านหน้าจอจะอ่าน
+xlsx.alt-text.apply	ใช้
+xlsx.delete-comment	ลบความเห็น
+xlsx.export-xltx	เทมเพลต Excel (.xltx)
+xlsx.new-from-template	ใหม่จากเทมเพลต…
+xlsx.accessibility.title	การเข้าถึง
+xlsx.accessibility.desc	ตรวจสอบสมุดงานเพื่อหาปัญหาด้านการเข้าถึง
+xlsx.accessibility.passed	ไม่พบปัญหาด้านการเข้าถึง
+xlsx.accessibility.passed-sub	รูปภาพทั้งหมดมีข้อความแทน และตั้งค่าหัวตารางกับชื่อแผ่นงานถูกต้องแล้ว
+xlsx.accessibility.recheck	ตรวจสอบอีกครั้ง
+xlsx.accessibility.recheck-done	ตรวจสอบอีกครั้งเสร็จสมบูรณ์
+xlsx.print-what	พิมพ์อะไร
+xlsx.print-what.active-sheet	แผ่นงานที่ใช้งาน
+xlsx.print-what.entire-workbook	สมุดงานทั้งหมด
+xlsx.print-what.selection	ที่เลือก
+xlsx.header.custom	หัวกระดาษกำหนดเอง…
+xlsx.footer.custom	ท้ายกระดาษกำหนดเอง…
+xlsx.header-edit.title	แก้ไขหัวกระดาษ
+xlsx.footer-edit.title	แก้ไขท้ายกระดาษ
+xlsx.hf.odd-page	มาตรฐาน / หน้าคี่
+xlsx.hf.even-page	หน้าคู่
+xlsx.hf.first-page	หน้าแรก
+xlsx.hf.left-section	ส่วนซ้าย
+xlsx.hf.center-section	ส่วนกลาง
+xlsx.hf.right-section	ส่วนขวา
+xlsx.hf.insert-page	หน้า(&P)
+xlsx.hf.insert-pages	จำนวนหน้า(&N)
+xlsx.hf.insert-date	วันที่(&D)
+xlsx.hf.insert-time	เวลา(&T)
+xlsx.hf.insert-file	ไฟล์(&F)
+xlsx.hf.insert-sheet	แผ่นงาน(&A)
+xlsx.hf.code-preview	โค้ด
+xlsx.hf.diff-first	หน้าแรกต่างกัน
+xlsx.hf.diff-odd-even	หน้าคี่และหน้าคู่ต่างกัน
+xlsx.hf.scale-with-doc	ปรับขนาดตามเอกสาร
+xlsx.hf.align-margins	จัดให้ตรงกับระยะขอบหน้า
+xlsx.insert-textbox	กล่องข้อความ
+xlsx.insert-shape	รูปร่าง
+xlsx.shape.rect	สี่เหลี่ยมผืนผ้า
+xlsx.shape.round-rect	สี่เหลี่ยมมุมมน
+xlsx.shape.ellipse	วงรี
+xlsx.shape.triangle	สามเหลี่ยม
+xlsx.shape.right-arrow	ลูกศรขวา
+xlsx.shape.star5	ดาว 5 แฉก
+xlsx.shape.callout	คำอธิบายภาพ
+xlsx.shape.heart	หัวใจ
+xlsx.shape.line	เส้น
+xlsx.shape.line-arrow	เส้นลูกศร
+xlsx.insert-picture	รูปภาพ
+xlsx.insert-picture-menu	รูปภาพ
+xlsx.insert-picture-in-cell	วางในเซลล์
+xlsx.insert-picture-over-cells	วางทับเซลล์
+xlsx.place-in-cell	วางในเซลล์
+xlsx.place-over-cells	วางทับเซลล์
+_xlsx.place-in-cell	วางในเซลล์
+_xlsx.place-over-cells	วางทับเซลล์
+xlsx.image-file	รูปภาพจากไฟล์
+xlsx.order	จัดลำดับ
+xlsx.align	จัดแนว
+xlsx.distribute.horizontal	กระจายในแนวนอน
+xlsx.distribute.vertical	กระจายในแนวตั้ง
+xlsx.frame-settings	ขนาดและคุณสมบัติ...
+xlsx.selection-pane	บานหน้าต่างการเลือก...
+xlsx.shape-fill	การเติมรูปร่าง
+xlsx.shape-fill.none	ไม่เติม
+xlsx.shape-fill.black	ดำ
+xlsx.shape-fill.white	ขาว
+xlsx.shape-fill.blue	น้ำเงิน
+xlsx.shape-fill.cyan	ฟ้าเขียว
+xlsx.shape-fill.green	เขียว
+xlsx.shape-fill.yellow	เหลือง
+xlsx.shape-fill.orange	ส้ม
+xlsx.shape-fill.red	แดง
+xlsx.shape-fill.purple	ม่วง
+xlsx.shape-fill.gray	เทา
+xlsx.shape-stroke	เส้นขอบรูปร่าง
+xlsx.shape-stroke.none	ไม่มีเส้นขอบ
+xlsx.shape-stroke.black	ดำ
+xlsx.shape-stroke.white	ขาว
+xlsx.shape-stroke.blue	น้ำเงิน
+xlsx.shape-stroke.cyan	ฟ้าเขียว
+xlsx.shape-stroke.green	เขียว
+xlsx.shape-stroke.yellow	เหลือง
+xlsx.shape-stroke.orange	ส้ม
+xlsx.shape-stroke.red	แดง
+xlsx.shape-stroke.purple	ม่วง
+xlsx.shape-stroke.gray	เทา
+xlsx.shape-stroke.width	ความหนา
+xlsx.shape-stroke.width-0-5	0.5 pt
+xlsx.shape-stroke.width-0-75	0.75 pt
+xlsx.shape-stroke.width-1-5	1.5 pt
+xlsx.shape-stroke.width-2-25	2.25 pt
+xlsx.shape-stroke.width-3	3 pt
+xlsx.shape-stroke.width-4-5	4.5 pt
+xlsx.shape-stroke.width-6	6 pt
+xlsx.shape-stroke.dash	เส้นประ
+xlsx.shape-stroke.dash-solid	เส้นทึบ
+xlsx.shape-stroke.dash-dash	เส้นประ
+xlsx.shape-stroke.dash-dot	จุด
+xlsx.shape-stroke.dash-dash-dot	เส้นประ-จุด
+xlsx.shape-effect	เอฟเฟกต์รูปร่าง
+xlsx.shape-effect.shadow-none	ไม่มีเงา
+xlsx.shape-effect.shadow-bottom-right	เยื้องไปทางขวาล่าง
+xlsx.shape-effect.shadow-right	เยื้องไปทางขวา
+xlsx.shape-effect.shadow-soft	เยื้องแบบนุ่ม
+xlsx.chart-data-table	ตารางข้อมูล
+xlsx.group-shapes	จัดกลุ่ม
+xlsx.group-shapes.group	จัดกลุ่ม
+xlsx.group-shapes.ungroup	ยกเลิกการจัดกลุ่ม
+xlsx.crop	ครอบภาพ
+xlsx.crop.left	ครอบด้านซ้าย 10%
+xlsx.crop.right	ครอบด้านขวา 10%
+xlsx.crop.top	ครอบด้านบน 10%
+xlsx.crop.bottom	ครอบด้านล่าง 10%
+xlsx.crop.center	ครอบทุกด้าน 10%
+xlsx.crop.reset	รีเซ็ตการครอบภาพ
+xlsx.chart-trendline	เส้นแนวโน้ม
+xlsx.picture.color	สีของรูปภาพ
+xlsx.picture.color.none	ไม่มีเอฟเฟกต์สี
+xlsx.picture.color.grayscale	ระดับสีเทา
+xlsx.picture.color.sepia	ซีเปีย
+xlsx.picture.color.blue	น้ำเงิน (โทนเดียว)
+xlsx.picture.color.green	เขียว (โทนเดียว)
+xlsx.picture.color.red	แดง (โทนเดียว)
+xlsx.picture.color.orange	ส้ม (โทนเดียว)
+xlsx.picture.color.purple	ม่วง (โทนเดียว)
+xlsx.picture.remove-background	ลบพื้นหลัง (สีโปร่งใส)
+xlsx.picture.color.transparent-white	กำหนดสีโปร่งใส (ขาว)
+xlsx.picture.color.transparent-black	กำหนดสีโปร่งใส (ดำ)
+xlsx.picture.color.transparent-clear	รีเซ็ตสีโปร่งใส
+xlsx.picture.correction	การแก้ไขรูปภาพ (ความสว่างและความคมชัด)
+xlsx.picture.lum.normal	ปกติ (ความสว่าง 0%, ความคมชัด 0%)
+xlsx.picture.lum.bright-p40	ความสว่าง: +40%
+xlsx.picture.lum.bright-p20	ความสว่าง: +20%
+xlsx.picture.lum.bright-m20	ความสว่าง: -20%
+xlsx.picture.lum.bright-m40	ความสว่าง: -40%
+xlsx.picture.lum.contrast-p40	ความคมชัด: +40%
+xlsx.picture.lum.contrast-p20	ความคมชัด: +20%
+xlsx.picture.lum.contrast-m20	ความคมชัด: -20%
+xlsx.picture.lum.contrast-m40	ความคมชัด: -40%
+xlsx.picture.lum.bright-contrast-high	ความสว่าง: +20%, ความคมชัด: +20%
+xlsx.picture.lum.bright-contrast-low	ความสว่าง: -20%, ความคมชัด: -20%
+xlsx.picture.corner	มุมโค้ง
+xlsx.picture.corner.none	สี่เหลี่ยม (ไม่มีมุมโค้ง)
+xlsx.picture.corner.small	เล็ก (5%)
+xlsx.picture.corner.medium	ปานกลาง (10%)
+xlsx.picture.corner.large	ใหญ่ (20%)
+xlsx.picture.corner.round	กลม (50%)
+xlsx.picture.reset	รีเซ็ตเอฟเฟกต์รูปภาพ
+xlsx.chart-error-bars	แถบค่าความคลาดเคลื่อน
+xlsx.chart-styles	รูปแบบแผนภูมิ
+xlsx.chart-style-none	ไม่มีรูปแบบ
+xlsx.chart-style-1	รูปแบบ 1
+xlsx.chart-style-2	รูปแบบ 2
+xlsx.chart-style-3	รูปแบบ 3
+xlsx.chart-style-4	รูปแบบ 4
+xlsx.chart-style-5	รูปแบบ 5
+xlsx.chart-style-6	รูปแบบ 6
+xlsx.chart-style-7	รูปแบบ 7
+xlsx.chart-style-8	รูปแบบ 8
+xlsx.chart-palettes	สีของแผนภูมิ
+xlsx.chart-palette-1	หลากสี 1
+xlsx.chart-palette-2	หลากสี 2
+xlsx.chart-palette-3	หลากสี 3
+xlsx.chart-palette-4	หลากสี 4
+xlsx.chart-palette-5	โทนเดียว 1
+xlsx.chart-palette-6	โทนเดียว 2
+xlsx.chart-palette-7	โทนเดียว 3
+xlsx.chart-palette-8	โทนเดียว 4
+xlsx.chart-palette-9	โทนเดียว 5
+xlsx.chart-palette-10	โทนเดียว 6
+_xlsx.chart-colors	สีของแผนภูมิ
+_xlsx.no-style	ไม่มีรูปแบบ
+_xlsx.style-1	รูปแบบ 1
+_xlsx.style-2	รูปแบบ 2
+_xlsx.style-3	รูปแบบ 3
+_xlsx.style-4	รูปแบบ 4
+_xlsx.style-5	รูปแบบ 5
+_xlsx.style-6	รูปแบบ 6
+_xlsx.style-7	รูปแบบ 7
+_xlsx.style-8	รูปแบบ 8
+_xlsx.colorful-1	หลากสี 1
+_xlsx.colorful-2	หลากสี 2
+_xlsx.colorful-3	หลากสี 3
+_xlsx.colorful-4	หลากสี 4
+_xlsx.monochromatic-1	โทนเดียว 1
+_xlsx.monochromatic-2	โทนเดียว 2
+_xlsx.monochromatic-3	โทนเดียว 3
+_xlsx.monochromatic-4	โทนเดียว 4
+_xlsx.monochromatic-5	โทนเดียว 5
+_xlsx.monochromatic-6	โทนเดียว 6
+xlsx.text-format	รูปแบบข้อความ
+xlsx.text.bold	ตัวหนา
+xlsx.text.italic	ตัวเอียง
+xlsx.text.underline	ขีดเส้นใต้
+xlsx.text.strikethrough	ขีดฆ่า
+xlsx.text.color	สีแบบอักษร
+xlsx.text.color-black	ดำ
+xlsx.text.color-white	ขาว
+xlsx.text.color-blue	น้ำเงิน
+xlsx.text.color-cyan	ฟ้าเขียว
+xlsx.text.color-green	เขียว
+xlsx.text.color-yellow	เหลือง
+xlsx.text.color-orange	ส้ม
+xlsx.text.color-red	แดง
+xlsx.text.color-purple	ม่วง
+xlsx.text.color-gray	เทา
+xlsx.text.size	ขนาดแบบอักษร
+xlsx.text-align	การจัดแนวข้อความ
+xlsx.text-box	การตั้งค่ากล่องข้อความ
+xlsx.text-vertical	การจัดแนวตั้ง
+xlsx.text-vertical.top	บน
+xlsx.text-vertical.middle	กลาง
+xlsx.text-vertical.bottom	ล่าง
+xlsx.text-direction.horizontal	แนวนอน
+xlsx.text-direction.vertical	แนวตั้ง
+xlsx.text-direction.rotate-90	หมุน 90° ตามเข็มนาฬิกา
+xlsx.text-direction.rotate-270	หมุน 90° ทวนเข็มนาฬิกา
+xlsx.text-insets	ระยะขอบภายใน
+xlsx.text-insets.none	ไม่มีระยะขอบ
+xlsx.text-insets.normal	ระยะขอบปกติ
+xlsx.text-insets.wide	ระยะขอบกว้าง
+xlsx.text.wrap	ตัดข้อความในรูปร่าง
+xlsx.object-properties	คุณสมบัติของออบเจ็กต์
+xlsx.placement.move-and-size	ย้ายและปรับขนาดตามเซลล์
+xlsx.placement.move-only	ย้ายแต่ไม่ปรับขนาดตามเซลล์
+xlsx.placement.free	ไม่ย้ายหรือปรับขนาดตามเซลล์
+xlsx.placement.print	พิมพ์ออบเจ็กต์
+xlsx.change-shape	เปลี่ยนรูปร่าง
+xlsx.change-shape.rect	สี่เหลี่ยมผืนผ้า
+xlsx.change-shape.round-rect	สี่เหลี่ยมมุมมน
+xlsx.change-shape.ellipse	วงรี
+xlsx.change-shape.triangle	สามเหลี่ยมหน้าจั่ว
+xlsx.change-shape.rt-triangle	สามเหลี่ยมมุมฉาก
+xlsx.change-shape.diamond	ข้าวหลามตัด
+xlsx.change-shape.pentagon	ห้าเหลี่ยมปกติ
+xlsx.change-shape.hexagon	หกเหลี่ยม
+xlsx.change-shape.right-arrow	ลูกศรขวา
+xlsx.change-shape.left-arrow	ลูกศรซ้าย
+xlsx.change-shape.up-arrow	ลูกศรขึ้น
+xlsx.change-shape.down-arrow	ลูกศรลง
+xlsx.change-shape.star5	ดาว 5 แฉก
+xlsx.change-shape.callout	คำอธิบายภาพสี่เหลี่ยม
+xlsx.change-shape.cloud	ก้อนเมฆ
+xlsx.change-shape.heart	หัวใจ
+xlsx.shape-textlink	เชื่อมโยงกับเซลล์
+xlsx.shape-textlink.current-cell	เชื่อมโยงกับเซลล์ที่เลือก
+xlsx.shape-textlink.clear	ลบการเชื่อมโยงกับเซลล์
+xlsx.copy-as-picture	คัดลอกเป็นรูปภาพ
+_xlsx.properties	คุณสมบัติ
+_xlsx.object-positioning	การวางตำแหน่งออบเจ็กต์
+_xlsx.move-and-size-with-cells	ย้ายและปรับขนาดตามเซลล์
+_xlsx.move-but-don-t-size-with-cells	ย้ายแต่ไม่ปรับขนาดตามเซลล์
+_xlsx.don-t-move-or-size-with-cells	ไม่ย้ายหรือปรับขนาดตามเซลล์
+_xlsx.print-object	พิมพ์ออบเจ็กต์
+_xlsx.objects	ออบเจ็กต์
+_xlsx.row-differences	ความแตกต่างของแถว
+_xlsx.column-differences	ความแตกต่างของคอลัมน์
+_xlsx.precedents	ค่าที่ต้นทาง
+_xlsx.dependents	ค่าที่ขึ้นต่อกัน
+_xlsx.same-condition	เงื่อนไขเดียวกัน
+_xlsx.same-validation	การตรวจสอบเดียวกัน
+_xlsx.direct-only	เฉพาะที่เชื่อมโดยตรง
+_xlsx.all-levels	ทุกระดับ
+_xlsx.no-matching-objects-found	ไม่พบออบเจ็กต์ที่ตรงกัน
+xlsx.move-chart	ย้ายแผนภูมิ…
+_xlsx.move-chart	ย้ายแผนภูมิ
+_xlsx.choose-where-you-want-the-chart-to-be-placed	เลือกตำแหน่งที่ต้องการวางแผนภูมิ
+_xlsx.new-sheet	แผ่นงานใหม่
+_xlsx.object-in	ออบเจ็กต์ใน
+_xlsx.cannot-create-a-new-sheet-because-the-workbook-s	ไม่สามารถสร้างแผ่นงานใหม่ได้ เพราะโครงสร้างสมุดงานถูกป้องกัน
+_xlsx.invalid-sheet-name	ชื่อแผ่นงานไม่ถูกต้อง
+_xlsx.a-sheet-with-this-name-already-exists	มีแผ่นงานที่ชื่อนี้อยู่แล้ว
+_xlsx.please-select-a-destination-sheet	โปรดเลือกแผ่นงานปลายทาง
+xlsx.chart-radar-style	รูปแบบเรดาร์
+xlsx.chart-3d-rotation	การหมุน 3 มิติ
+xlsx.chart-3d-x-rotation	การหมุนแกน X
+xlsx.chart-3d-y-rotation	การหมุนแกน Y
+xlsx.chart-3d-right-angle-axes	แกนมุมฉาก
+xlsx.chart-3d-depth	ความลึก
+xlsx.chart-3d-reset-defaults	รีเซ็ตเป็นค่าเริ่มต้น
+_xlsx.radar-style	รูปแบบเรดาร์
+xlsx.import-text	จากข้อความ/CSV…
+import-text.done	นำเข้า {rows} แถวแล้ว
+import-text.file	ไฟล์: {file}
+import-text.encoding	ต้นทางไฟล์: {encoding}
+import-text.delimiter	ตัวคั่น: {delimiter}
+import-text.column	คอลัมน์ {n}: {format}
+_xlsx.load	โหลด
+_xlsx.no-file-chosen	(ยังไม่ได้เลือกไฟล์)
+_xlsx.choose-file	เลือกไฟล์…
+_xlsx.start-at-row	เริ่มที่แถว
+_xlsx.column-data-format-click-to-change	รูปแบบข้อมูลคอลัมน์ (คลิกเพื่อเปลี่ยน)
+_xlsx.make-all-columns-text	ตั้งทุกคอลัมน์เป็นข้อความ
+_xlsx.choose-a-file-to-load	เลือกไฟล์ที่จะโหลด
+_xlsx.there-is-no-data-to-load	ไม่มีข้อมูลที่จะโหลด
+_xlsx.there-is-already-data-here-press-load-again-to-r	มีข้อมูลอยู่แล้ว กดโหลดอีกครั้งเพื่อแทนที่
+_xlsx.do-not-import	ไม่นำเข้า
+_xlsx.date-ymd	วันที่: YMD
+_xlsx.date-mdy	วันที่: MDY
+_xlsx.date-dmy	วันที่: DMY
+_xlsx.date-dym	วันที่: DYM
+_xlsx.date-myd	วันที่: MYD
+_xlsx.date-ydm	วันที่: YDM
+_xlsx.from-text-csv	จากข้อความ/CSV
+xlsx.external-links	ลิงก์ของสมุดงาน…
+external-links.updated	อัปเดตค่าจาก {name} แล้ว
+external-links.not-found	ไม่พบไฟล์: {path}
+external-links.broken	ยกเลิกการเชื่อมโยงกับ {name} แล้ว
+external-links.sheets	แผ่นงาน: {sheets}
+_xlsx.this-workbook-has-no-links	สมุดงานนี้ไม่มีลิงก์
+_xlsx.update-values	อัปเดตค่า
+_xlsx.update-from-file	อัปเดตจากไฟล์…
+_xlsx.break-link	ยกเลิกการเชื่อมโยง
+_xlsx.update	อัปเดต
+_xlsx.workbook-links	ลิงก์ของสมุดงาน
+_xlsx.insert-row	แทรกแถว
+_xlsx.insert-column	แทรกคอลัมน์
+_xlsx.clear-contents	ล้างเนื้อหา
+_xlsx.create-or-remove-filter	สร้างหรือลบตัวกรอง
+_xlsx.filter-by-selected-cell-s-value	กรองตามค่าของเซลล์ที่เลือก
+_xlsx.format-cells	จัดรูปแบบเซลล์…
+_xlsx.hyperlink	ไฮเปอร์ลิงก์…
+_xlsx.open-hyperlink	เปิดไฮเปอร์ลิงก์
+_xlsx.edit-hyperlink	แก้ไขไฮเปอร์ลิงก์…
+_xlsx.remove-hyperlink	ลบไฮเปอร์ลิงก์
+_xlsx.define-name	กำหนดชื่อ…
+_xlsx.protect-sheet	ป้องกันแผ่นงาน…
+_xlsx.group-select-all	เลือกแผ่นงานทั้งหมด
+_xlsx.group-ungroup	ยกเลิกการจัดกลุ่มแผ่นงาน
+_xlsx.group-title	- กลุ่ม
+_xlsx.group-blocked	ไม่สามารถใช้คำสั่งนี้กับแผ่นงานที่เลือกหลายแผ่นได้ เลือกแผ่นงานเดียวแล้วลองใช้คำสั่งอีกครั้ง
+_xlsx.the-number-in-this-cell-is-formatted-as-text	ตัวเลขในเซลล์นี้ถูกจัดรูปแบบเป็นข้อความ
+_xlsx.the-formula-in-this-cell-results-in-an-error	สูตรในเซลล์นี้ให้ผลเป็นข้อผิดพลาด
+_xlsx.this-formula-differs-from-the-formulas-around-it	สูตรนี้ต่างจากสูตรรอบข้าง
+_xlsx.convert-to-number	แปลงเป็นตัวเลข
+_xlsx.ignore-error	ละเว้นข้อผิดพลาด
+_xlsx.edit-in-formula-bar	แก้ไขในแถบสูตร
+_xlsx.pick-from-drop-down-list	เลือกจากรายการแบบเลื่อนลง…
+_xlsx.filter-by-selected-cell-s-color	กรองตามสีของเซลล์ที่เลือก
+_xlsx.filter-by-selected-cell-s-font-color	กรองตามสีแบบอักษรของเซลล์ที่เลือก
+xlsx.chart.no-data	ไม่มีข้อมูลสำหรับแผนภูมิ เลือกเซลล์ที่มีแถวและคอลัมน์หัวเรื่อง
+xlsx.fill-down	เติมลง
+xlsx.fill-right	เติมขวา
+_xlsx.indent	การเยื้อง
+_xlsx.set-size	ตั้งขนาด
+_xlsx.sample	ตัวอย่าง: 
+_xlsx.font-name	แบบอักษร
+_xlsx.locked	ล็อก
+_xlsx.locked-and-hidden-take-effect-when-the-sheet-is	ล็อกและซ่อนจะมีผลเมื่อแผ่นงานถูกป้องกัน
+_xlsx.top-2	บน
+_xlsx.underline	ขีดเส้นใต้
+_xlsx.bottom-2	ล่าง
+_xlsx.protection	การป้องกัน
+_xlsx.right	ขวา
+_xlsx.left	ซ้าย
+_xlsx.wrap-text	ตัดข้อความให้พอดี
+_xlsx.text-direction	ทิศทางข้อความ
+_xlsx.diagonal-up	ทแยงขึ้น
+_xlsx.diagonal-down	ทแยงลง
+_xlsx.horizontal	แนวนอน
+_xlsx.line-style	รูปแบบเส้น
+_xlsx.vertical	แนวตั้ง
+_xlsx.shrink-to-fit	ย่อให้พอดี
+_xlsx.borders	เส้นขอบ
+_xlsx.background-color	สีพื้นหลัง
+_xlsx.hidden-hide-the-formula	ซ่อน (ซ่อนสูตร)
+xlsx.cf-icons-reverse-menu	ชุดไอคอนแบบกลับลำดับ
+_xlsx.unnamed	(ไม่มีชื่อ)
+_xlsx.name-seconds-s	{name}, {seconds} วินาที
+_xlsx.count-shapes-selected	เลือกรูปร่าง {count} รูป
+_xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
+_xlsx.dashed	, เส้นประ
+_xlsx.general	ทั่วไป
+_xlsx.f-label	{f} ({label})
+_xlsx.error-error	ข้อผิดพลาด: {error}
+_xlsx.mark-filter-in-place	{mark} กรองในตำแหน่งเดิม
+_xlsx.mark-copy-to-another-location	{mark} คัดลอกไปยังตำแหน่งอื่น
+_xlsx.mark-unique-records-only	{mark} เฉพาะระเบียนที่ไม่ซ้ำ
+_xlsx.tag-summary-advice	[{tag}] {summary} {advice}
+_xlsx.title-message	{title}: {message}
+_xlsx.opening-url	กำลังเปิด {url}
+_xlsx.invalid-reference-place	การอ้างอิงไม่ถูกต้อง: {place}
+_xlsx.created-group	สร้าง {group} แล้ว
+_xlsx.sheet-current	{sheet} (ปัจจุบัน)
+_xlsx.this-action-is-unavailable-err	ไม่สามารถดำเนินการนี้ได้ ({err})
+_xlsx.style-num	รูปแบบ {num}
+_xlsx.number-format-num-desc	รูปแบบตัวเลข ({num_desc})
+_xlsx.alignment-align-desc	การจัดแนว ({align_desc})
+_xlsx.font-font-desc	แบบอักษร ({font_desc})
+_xlsx.border-border-desc	เส้นขอบ ({border_desc})
+_xlsx.fill-fill-desc	การเติม ({fill_desc})
+_xlsx.protection-protect-desc	การป้องกัน ({protect_desc})
+_xlsx.name-custom	{name} (กำหนดเอง)
+_xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: ช่วงเซลล์เกินขีดจำกัดของเวอร์ชันเก่า (65,536 แถว / 256 คอลัมน์) ({count})
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	แผ่นงานนี้มีเซลล์ {count} เซลล์เกินขนาดสูงสุดของ Excel 97-2003 (65,536 แถว, 256 คอลัมน์) เมื่อเปิดในเวอร์ชันเก่า ข้อมูลนอกช่วงจะหายไป (เซลล์แรก: {cell_ref})
+_xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: มีฟังก์ชัน “{func}” ที่ไม่รองรับ
+_xlsx.function-func-is-not-supported-in-excel-97-2003-	ฟังก์ชัน “{func}” ไม่รองรับใน Excel 97-2003 และจะทำให้เกิดข้อผิดพลาด #NAME? เมื่อเปิดในเวอร์ชันเก่า
+_xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: ตั้งกฎการจัดรูปแบบตามเงื่อนไขไว้สี่กฎขึ้นไป
+_xlsx.sheet-name-cell-info-data-bar-conditional-format	{sheet_name}{cell_info}: ตั้งการจัดรูปแบบตามเงื่อนไขเป็นแถบข้อมูลไว้
+_xlsx.sheet-name-cell-info-color-scale-conditional-for	{sheet_name}{cell_info}: ตั้งการจัดรูปแบบตามเงื่อนไขเป็นสเกลสีไว้
+_xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: ตั้งการจัดรูปแบบตามเงื่อนไขเป็นชุดไอคอนไว้
+_xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: ตาราง “{tbl_name}” จะถูกแปลงเป็นช่วงปกติ
+_xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: สปาร์กไลน์จะไม่แสดงในเวอร์ชันเก่า ({total_sparklines})
+_xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: การเติมแบบไล่สีจะถูกแปลงเป็นสีทึบ ({count})
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	แผ่นงานนี้มีเซลล์ {count} เซลล์ที่เติมแบบไล่สี Excel 97-2003 จะแทนที่ด้วยสีทึบโดยประมาณ (เซลล์แรก: {cell_ref})
+_xlsx.name-name-contains-unsupported-function-func	ชื่อ “{name}”: มีฟังก์ชัน “{func}” ที่ไม่รองรับ
+_xlsx.the-function-func-in-this-defined-name-s-formula	ฟังก์ชัน “{func}” ในสูตรของชื่อที่กำหนดนี้ไม่รองรับใน Excel 97-2003
+_xlsx.formula-n	สูตร{n}
+_xlsx.there-are-no-rules-to-delete-err	ไม่มีกฎให้ลบ ({err})
+_xlsx.cell-value-label	ค่าของเซลล์ {label}
+_xlsx.applies-to-range	ใช้กับ: {range}
+_xlsx.priority-priority-rule-group-number	ลำดับความสำคัญ {priority}: กฎ {group}-{number}
+_xlsx.field-number	ฟิลด์{number}
+_xlsx.insert-row-above-2	แทรกแถวด้านบน
+_xlsx.insert-column-left-2	แทรกคอลัมน์ด้านซ้าย
+_xlsx.filter	ตัวกรอง
+_xlsx.toggle-filter	เปิด/ปิดตัวกรอง
+_xlsx.sort-smallest-to-largest-2	เรียงจากน้อยไปมาก
+_xlsx.sort-largest-to-smallest-2	เรียงจากมากไปน้อย
+_xlsx.pick-from-drop-down-list-2	เลือกจากรายการแบบเลื่อนลง…
+_xlsx.sheet-name-default-sheet-name	{sheet_name}: ชื่อแผ่นงานเริ่มต้น
+_xlsx.consider-renaming-the-sheet-to-a-specific-name-t	ควรเปลี่ยนชื่อแผ่นงานเป็นชื่อที่ระบุเนื้อหา
+_xlsx.object	ออบเจ็กต์
+_xlsx.sheet-name-missing-alternative-text-shape-name	{sheet_name}: ไม่มีข้อความแทน ({shape_name})
+_xlsx.add-alternative-text-so-screen-reader-users-can	เพิ่มข้อความแทน เพื่อให้ผู้ใช้โปรแกรมอ่านหน้าจอเข้าใจรูปภาพและแผนภูมิ
+_xlsx.add-alternative-text-to-the-shape-or-mark-it-as	เพิ่มข้อความแทนให้รูปร่าง หรือทำเครื่องหมายว่าเป็นองค์ประกอบตกแต่ง
+_xlsx.add-alternative-text-to-the-text-box-or-mark-it	เพิ่มข้อความแทนให้กล่องข้อความ หรือทำเครื่องหมายว่าเป็นองค์ประกอบตกแต่ง
+_xlsx.table	ตาราง
+_xlsx.sheet-name-table-tbl-name-has-no-header-row	{sheet_name}: ตาราง "{tbl_name}" ไม่มีแถวหัวตาราง
+_xlsx.set-a-header-row-so-screen-readers-can-correctly	ตั้งแถวหัวตาราง เพื่อให้โปรแกรมอ่านหน้าจอรู้จักโครงสร้างคอลัมน์ของตารางได้ถูกต้อง
+_xlsx.sheet-name-cell-ref-unclear-hyperlink-text	{sheet_name}!{cell_ref}: ข้อความไฮเปอร์ลิงก์ไม่ชัดเจน
+_xlsx.use-descriptive-text-that-explains-what-the-link	ใช้ข้อความที่อธิบายว่าลิงก์นำไปยังที่ใด
+_xlsx.workbook-protection	การป้องกันสมุดงาน
+_xlsx.range-n	ช่วง {n}
+_xlsx.recovered-file-name	[กู้คืนแล้ว] {file_name}
+_xlsx.copied-kind-name-as-a-picture	คัดลอก {kind_name} เป็นรูปภาพแล้ว
+_xlsx.invalid-reference-text	การอ้างอิงไม่ถูกต้อง: {text}
+_xlsx.backup-of-stem-ext	สำเนาสำรองของ {stem}.{ext}
+_xlsx.could-not-create-the-backup-e	สร้างสำเนาสำรองไม่ได้: {e}
+_xlsx.delete-unit	ลบ{unit}
+_xlsx.hide-unit	ซ่อน{unit}
+_xlsx.unhide-unit	แสดง{unit}
+_xlsx.name-count-here	{name}(  {count}  ·  {here}
+_xlsx.df-name-ascending	{df_name} (จากน้อยไปมาก)
+_xlsx.df-name-descending	{df_name} (จากมากไปน้อย)
+_xlsx.name-solid	{name} (ทึบ)
+_xlsx.name-reverse	{name} (กลับด้าน)
+_xlsx.could-not-create-the-folder-e	สร้างโฟลเดอร์ไม่ได้: {e}
+_xlsx.could-not-save-the-template-e	บันทึกเทมเพลตไม่ได้: {e}
+_xlsx.template-name-was-saved	บันทึกเทมเพลต “{name}” แล้ว
+_xlsx.could-not-load-the-template-e	โหลดเทมเพลตไม่ได้: {e}
+_xlsx.applied-template-name	ใช้เทมเพลต “{name}” แล้ว
+_xlsx.deleted-template-name	ลบเทมเพลต “{name}” แล้ว
+_xlsx.error-e	ข้อผิดพลาด: {e}
+_xlsx.mark-top-row	{mark} แถวบน
+_xlsx.mark-left-column	{mark} คอลัมน์ซ้าย
+_xlsx.mark-create-links-to-source-data	{mark} สร้างลิงก์ไปยังข้อมูลต้นทาง
+_xlsx.this-name-cannot-be-used-name	ไม่สามารถใช้ชื่อนี้ได้: {name}
+_xlsx.cannot-find-query	ไม่พบ "{query}"
+_xlsx.replaced-n-occurrence-s	แทนที่แล้ว {n} รายการ
+_xlsx.rotate-90-clockwise	หมุน 90° ตามเข็มนาฬิกา
+_xlsx.rotate-90-counterclockwise	หมุน 90° ทวนเข็มนาฬิกา
+_xlsx.2-2-table	ตาราง 2 × 2
+_xlsx.3-3-table	ตาราง 3 × 3
+_xlsx.3-4-table	ตาราง 3 × 4
+_xlsx.4-4-table	ตาราง 4 × 4
+_xlsx.5-5-table	ตาราง 5 × 5
+_xlsx.6-4-table	ตาราง 6 × 4
+_xlsx.dash-dot-dot	เส้นประ-จุด-จุด
+_xlsx.number	ตัวเลข
+_xlsx.number-2-decimal-places-2	ตัวเลข (ทศนิยม 2 ตำแหน่ง)
+_xlsx.date-year-month-day	วันที่ (ปี เดือน วัน)
+_xlsx.hair	เส้นบางมาก
+_xlsx.medium-dash-dot-2	เส้นประ-จุดกลาง
+_xlsx.medium-dash-dot-dot-2	เส้นประ-จุด-จุดกลาง
+_xlsx.slant-dash-dot-2	เส้นประ-จุดเอียง
+_xlsx.single-accounting	บัญชีเดี่ยว
+_xlsx.double-accounting	บัญชีคู่
+_xlsx.formulas	สูตร
+_xlsx.pasted-the-image	วางรูปภาพแล้ว
+_xlsx.can-t-paste-here	ไม่สามารถวางที่นี่ได้
+_xlsx.to-use-paste-special-copy-cells-first	ในการใช้วางแบบพิเศษ ให้คัดลอกเซลล์ก่อน
+_xlsx.count-numbers-2	นับตัวเลข
+_xlsx.stddevp-2	ส่วนเบี่ยงเบนมาตรฐานของประชากร
+_xlsx.var-2	ความแปรปรวน
+_xlsx.varp-2	ความแปรปรวนของประชากร
+_xlsx.formula-2	สูตร
+_xlsx.top-2-2	, บน
+_xlsx.middle-2	, กลาง
+_xlsx.bottom-2-2	, ล่าง
+_xlsx.wrap-text-2	, ตัดข้อความ
+_xlsx.default-font	แบบอักษรเริ่มต้น
+_xlsx.bold	, ตัวหนา
+_xlsx.italic	, ตัวเอียง
+_xlsx.with-borders	มีเส้นขอบ
+_xlsx.unlocked	ปลดล็อก
+_xlsx.in-excel-97-2003-only-the-first-three-rules-are-	ใน Excel 97-2003 จะประเมินเพียงสามกฎแรกสำหรับช่วงเซลล์เดียวกัน กฎหลังจากนั้นจะถูกละเว้น
+_xlsx.data-bars-are-not-supported-in-excel-97-2003-and	แถบข้อมูลไม่รองรับใน Excel 97-2003 และจะไม่แสดง
+_xlsx.color-scales-are-not-supported-in-excel-97-2003-	สเกลสีไม่รองรับใน Excel 97-2003 และจะไม่แสดง
+_xlsx.icon-sets-are-not-supported-in-excel-97-2003-and	ชุดไอคอนไม่รองรับใน Excel 97-2003 และจะไม่แสดง
+_xlsx.in-excel-97-2003-tables-are-converted-to-normal-	ใน Excel 97-2003 ตารางจะถูกแปลงเป็นช่วงข้อมูลปกติ และการอ้างอิงแบบมีโครงสร้างกับการจัดรูปแบบตารางจะถูกลบ
+_xlsx.sparklines-were-introduced-in-excel-2010-so-they	สปาร์กไลน์เพิ่มใน Excel 2010 จึงจะไม่แสดงใน Excel 97-2003
+_xlsx.conditional-formats	การจัดรูปแบบตามเงื่อนไข
+_xlsx.same-conditional-format	การจัดรูปแบบตามเงื่อนไขเดียวกัน
+_xlsx.same-data-validation	การตรวจสอบข้อมูลเดียวกัน
+_xlsx.rows	แถว
+_xlsx.columns	คอลัมน์
+_xlsx.trend	แนวโน้ม
+_xlsx.count-2	จำนวน
+_xlsx.min-2	ต่ำสุด
+_xlsx.please-enter-a-date-such-as-2026-10-7	โปรดป้อนวันที่ เช่น 2026/10/7
+_xlsx.please-enter-a-value	โปรดป้อนค่า
+_xlsx.please-enter-a-number-from-1-to-100	โปรดป้อนตัวเลขตั้งแต่ 1 ถึง 100
+_xlsx.please-enter-a-number-from-1-to-500	โปรดป้อนตัวเลขตั้งแต่ 1 ถึง 500
+_xlsx.sort-a-to-z	เรียงจาก A ถึง Z
+_xlsx.sort-z-to-a	เรียงจาก Z ถึง A
+_xlsx.sort-by-conditional-formatting-icon	เรียงตามไอคอนการจัดรูปแบบตามเงื่อนไข
+_xlsx.filter-by-conditional-formatting-icon	กรองตามไอคอนการจัดรูปแบบตามเงื่อนไข
+_xlsx.enter-a-valid-range-or-formula-and-a-six-digit-f	ป้อนช่วงหรือสูตรที่ถูกต้อง และสีเติมแบบเลขฐานสิบหกหกหลัก
+_xlsx.formula-is-true-2	สูตรเป็นจริง
+_xlsx.inside-base	ภายในฐาน
+_xlsx.inside-end	ภายในปลาย
+_xlsx.outside-end	ภายนอกปลาย
+_xlsx.ten-thousands	หนึ่งหมื่น
+_xlsx.plus	บวก
+_xlsx.minus	ลบ
+_xlsx.gaps	ช่องว่าง
+_xlsx.zero	ศูนย์
+_xlsx.connect-data-points-with-line	เชื่อมจุดข้อมูลด้วยเส้น
+_xlsx.radar	เรดาร์
+_xlsx.radar-with-markers	เรดาร์พร้อมเครื่องหมาย
+_xlsx.thin-2	บาง
+_xlsx.standard	มาตรฐาน
+_xlsx.thick-2	หนา
+_xlsx.text-axis	แกนข้อความ
+_xlsx.monochrome-1	โทนเดียว 1
+_xlsx.monochrome-2	โทนเดียว 2
+_xlsx.monochrome-3	โทนเดียว 3
+_xlsx.monochrome-4	โทนเดียว 4
+_xlsx.monochrome-5	โทนเดียว 5
+_xlsx.monochrome-6	โทนเดียว 6
+_xlsx.header-page-of	&Cหน้า &P จาก &N
+_xlsx.header-options	ตัวเลือกหัวกระดาษ
+_xlsx.you-can-t-fill-here	ไม่สามารถเติมที่นี่ได้
+_xlsx.copied-the-selection-as-a-picture	คัดลอกที่เลือกเป็นรูปภาพแล้ว
+_xlsx.select-a-cell-or-an-object-to-copy	เลือกเซลล์หรือออบเจ็กต์ที่จะคัดลอก
+_xlsx.invalid-reference	การอ้างอิงไม่ถูกต้อง
+_xlsx.wordart-default-text	ข้อความของคุณที่นี่
+_xlsx.sheet-count	จำนวนแผ่นงาน
+_xlsx.data-cell-count	จำนวนเซลล์ข้อมูล
+_xlsx.defined-names-count	จำนวนชื่อที่กำหนด
+_xlsx.chart-format	จัดรูปแบบแผนภูมิ
+_xlsx.apply-to-pages	ใช้กับหน้า
+_xlsx.options	ตัวเลือก
+_xlsx.insert-field-into-section	แทรกฟิลด์ (ที่ตำแหน่งเคอร์เซอร์ของส่วนที่เลือกล่าสุด)
+_xlsx.number-2-decimals	ตัวเลข (ทศนิยม 2 ตำแหน่ง)
+_xlsx.percentage-2-decimals	เปอร์เซ็นต์ (ทศนิยม 2 ตำแหน่ง)
+_xlsx.no-calculation	ไม่มีการคำนวณ
+_xlsx.of-grand-total	% ของผลรวมทั้งหมด
+_xlsx.of-column-total	% ของผลรวมคอลัมน์
+_xlsx.of-row-total	% ของผลรวมแถว
+_xlsx.compact-form	แบบกะทัดรัด
+_xlsx.outline-form	แบบโครงร่าง
+_xlsx.tabular-form	แบบตาราง
+_xlsx.equal-to-2	เท่ากับ…
+_xlsx.not-equal-to-2	ไม่เท่ากับ…
+_xlsx.does-not-begin-with-2	ไม่ขึ้นต้นด้วย…
+_xlsx.does-not-end-with-2	ไม่ลงท้ายด้วย…
+_xlsx.not-between-2	ไม่อยู่ระหว่าง…
+_xlsx.blank-2	(ว่าง)
+_xlsx.enter-a-number	ป้อนตัวเลข
+_xlsx.label-filters	ตัวกรองป้ายชื่อ
+_xlsx.value-filters	ตัวกรองค่า
+_xlsx.percent-2	เปอร์เซ็นต์
+_xlsx.number-2	ตัวเลข
+_xlsx.alignment	การจัดแนว
+_xlsx.left-indent	ซ้าย (เยื้อง)
+_xlsx.right-indent	ขวา (เยื้อง)
+_xlsx.distributed-indent	กระจาย (เยื้อง)
+_xlsx.vertical-text	ข้อความแนวตั้ง
+_xlsx.top-border-2	เส้นขอบด้านบน
+_xlsx.bottom-border-2	เส้นขอบด้านล่าง
+_xlsx.left-border-2	เส้นขอบด้านซ้าย
+_xlsx.right-border-2	เส้นขอบด้านขวา
+_xlsx.diagonal-up-border-2	เส้นขอบทแยงขึ้น
+_xlsx.diagonal-down-border-2	เส้นขอบทแยงลง
+_xlsx.3-arrows-gray	ลูกศร 3 ดวง (เทา)
+_xlsx.4-arrows-gray	ลูกศร 4 ดวง (เทา)
+_xlsx.5-arrows-gray	ลูกศร 5 ดวง (เทา)
+_xlsx.3-traffic-lights-rimmed	ไฟจราจร 3 ดวง (มีขอบ)
+_xlsx.3-signs	เครื่องหมาย 3 ชนิด
+_xlsx.4-traffic-lights	ไฟจราจร 4 ดวง
+_xlsx.4-red-to-black	แดงถึงดำ 4 ระดับ
+_xlsx.3-symbols-uncircled	สัญลักษณ์ 3 ชนิด (ไม่มีวงกลม)
+_xlsx.4-ratings	การให้คะแนน 4 ระดับ
+_xlsx.5-quartiles	ควอร์ไทล์ 5 ระดับ
+_xlsx.5-boxes	กล่อง 5 ระดับ
+_xlsx.no-chart-is-selected	ไม่ได้เลือกแผนภูมิ
+_xlsx.downward-diagonal-stripe	ลายทแยงลง
+_xlsx.upward-diagonal-stripe	ลายทแยงขึ้น
+_xlsx.light-horizontal-stripe	ลายแนวนอนอ่อน
+_xlsx.light-vertical-stripe	ลายแนวตั้งอ่อน
+_xlsx.light-downward-diagonal-stripe	ลายทแยงลงอ่อน
+_xlsx.light-upward-diagonal-stripe	ลายทแยงขึ้นอ่อน
+_xlsx.small-grid	ตารางเล็ก
+_xlsx.narrow-diagonal-crosshatch	ตารางทแยงแคบ
+_xlsx.automatic-black	อัตโนมัติ / ดำ
+_xlsx.no-gradient	ไม่มีการไล่สี
+_xlsx.horizontal-left-to-right	แนวนอน (ซ้ายไปขวา)
+_xlsx.vertical-top-to-bottom	แนวตั้ง (บนลงล่าง)
+_xlsx.diagonal-top-left-to-bottom-right	ทแยง (บนซ้ายไปล่างขวา)
+_xlsx.diagonal-top-right-to-bottom-left	ทแยง (บนขวาไปล่างซ้าย)
+_xlsx.from-center	จากตรงกลาง
+_xlsx.aqua	ฟ้าอมเขียว
+_xlsx.zeros	ศูนย์
+_xlsx.column-2	คอลัมน์
+_xlsx.win-loss	ชนะ/แพ้
+_xlsx.do-not-import-column-skip	ไม่นำเข้าคอลัมน์ (ข้าม)
+_xlsx.import	นำเข้า
+_xlsx.enter-a-reference-range-or-formula	ป้อนช่วงอ้างอิงหรือสูตร
+_xlsx.light-yellow	เหลืองอ่อน
+_xlsx.black	ดำ
+_xlsx.the-filter-has-been-applied	ใช้ตัวกรองแล้ว
+_xlsx.copy-to	คัดลอกไปยัง
+_xlsx.min-or-more-arguments	อาร์กิวเมนต์ {min} ตัวขึ้นไป
+_xlsx.select-at-least-one-format	เลือกรูปแบบอย่างน้อยหนึ่งรูปแบบ
+_xlsx.axis-title	ชื่อแกน
+_xlsx.save-as-template	บันทึกเป็นเทมเพลต…
+_xlsx.horizontal-category-axis	แกนแนวนอน (หมวดหมู่)
+_xlsx.display-units	หน่วยที่แสดง
+_xlsx.series-axis	แกนชุดข้อมูล
+_xlsx.show-data-table	แสดงตารางข้อมูล
+_xlsx.display-equation-on-chart	แสดงสมการบนแผนภูมิ
+_xlsx.error-amount	ค่าความคลาดเคลื่อน
+_xlsx.show-data-in-hidden-rows-and-columns	แสดงข้อมูลในแถวและคอลัมน์ที่ซ่อน
+_xlsx.references	การอ้างอิง
+_xlsx.consolidate	รวมข้อมูล
+_xlsx.views	มุมมอง
+_xlsx.hidden-rows-and-columns-and-filter-settings	แถวและคอลัมน์ที่ซ่อน และการตั้งค่าตัวกรอง
+_xlsx.enter-a-positive-number-for-the-height	ป้อนตัวเลขบวกสำหรับความสูง
+_xlsx.enter-a-number-for-the-vertical-position	ป้อนตัวเลขสำหรับตำแหน่งแนวตั้ง
+_xlsx.name-custom-name	ชื่อ (ชื่อกำหนดเอง)
+_xlsx.subtotals	ผลรวมย่อย
+_xlsx.enter-a-number-greater-than-0	ป้อนตัวเลขที่มากกว่า 0
+_xlsx.and	และ
+_xlsx.quarters	ไตรมาส
+_xlsx.grand-total	ผลรวมทั้งหมด
+_xlsx.layout-format	การจัดวางและรูปแบบ
+_xlsx.allow-multiple-filters-per-field	อนุญาตตัวกรองหลายตัวต่อฟิลด์
+_xlsx.row-label-display-name	ชื่อที่แสดงของป้ายชื่อแถว
+_xlsx.refresh-data-when-opening-the-file	รีเฟรชข้อมูลเมื่อเปิดไฟล์
+_xlsx.footer-code	ท้ายกระดาษ: {code}
+_xlsx.the-reference-cell-range-is-not-valid	ช่วงเซลล์อ้างอิงไม่ถูกต้อง
+_xlsx.line-n	เส้น {n}
+_xlsx.enter-a-data-range-and-a-location-range	ป้อนช่วงข้อมูลและช่วงตำแหน่ง
+_xlsx.edit-sparkline	แก้ไขสปาร์กไลน์
+_xlsx.location-range	ช่วงตำแหน่ง
+_xlsx.last-point	จุดสุดท้าย
+_xlsx.show-empty-cells-as	แสดงเซลล์ว่างเป็น
+_xlsx.select-at-least-one-column-to-subtotal	เลือกคอลัมน์อย่างน้อยหนึ่งคอลัมน์เพื่อคำนวณผลรวมย่อย
+_xlsx.add-subtotal-to	เพิ่มผลรวมย่อยให้
+_xlsx.subtotal	ผลรวมย่อย
+_xlsx.unhide-workbook	แสดงสมุดงาน
+_xlsx.to-show-the-workbook-again-choose-unhide-window	หากต้องการแสดงสมุดงานอีกครั้ง ให้เลือกแสดงหน้าต่าง
+_xlsx.enter-the-list-range-correctly-for-example-a1-c1	ป้อนช่วงรายการให้ถูกต้อง (เช่น A1:C10)
+_xlsx.advanced	ขั้นสูง
+_xlsx.min-to-max-arguments	อาร์กิวเมนต์ {min} ถึง {max} ตัว
+_xlsx.style-name	ชื่อรูปแบบ
+_xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	ป้อนจำนวนเต็มตั้งแต่ 0 ถึง 500 สำหรับระยะห่างขององค์ประกอบ
+_xlsx.apply-template	ใช้เทมเพลต…
+_xlsx.show-axis-title	แสดงชื่อแกน
+_xlsx.minor-gridlines	เส้นตารางรอง
+_xlsx.series-options	ตัวเลือกชุดข้อมูล
+_xlsx.show-legend-keys	แสดงคีย์ของคำอธิบายแผนภูมิ
+_xlsx.display-r-squared-value-on-chart	แสดงค่า R-Squared บนแผนภูมิ
+_xlsx.end-cap	หัวท้ายเส้น
+_xlsx.please-add-a-source-range	โปรดเพิ่มช่วงต้นทาง
+_xlsx.all-references	การอ้างอิงทั้งหมด
+_xlsx.custom-views-can-t-be-used-because-the-workbook	ใช้มุมมองกำหนดเองไม่ได้ เพราะสมุดงานมีตาราง
+_xlsx.no-views-have-been-added	(ยังไม่ได้เพิ่มมุมมอง)
+_xlsx.add-view	เพิ่มมุมมอง
+_xlsx.custom-views	มุมมองกำหนดเอง
+_xlsx.enter-a-positive-number-for-the-width	ป้อนตัวเลขบวกสำหรับความกว้าง
+_xlsx.expanded-the-detail-data	ขยายข้อมูลรายละเอียดแล้ว
+_xlsx.summarize-values-by	สรุปค่าตาม
+_xlsx.show-subtotals	แสดงผลรวมย่อย
+_xlsx.units	หน่วย
+_xlsx.row-labels	ป้ายชื่อแถว
+_xlsx.merge-and-center-cells	รวมและจัดกึ่งกลางเซลล์
+_xlsx.show-row-grand-totals	แสดงผลรวมทั้งหมดของแถว
+_xlsx.column-labels-caption	คำบรรยายป้ายชื่อคอลัมน์
+_xlsx.pivottable-options	ตัวเลือก PivotTable
+_xlsx.text-box-n	กล่องข้อความ {n}
+_xlsx.object-n	ออบเจ็กต์ {n}
+_xlsx.enter-a-valid-data-range	ป้อนช่วงข้อมูลที่ถูกต้อง
+_xlsx.create-sparklines	สร้างสปาร์กไลน์
+_xlsx.high-point	จุดสูงสุด
+_xlsx.show-axis	แสดงแกน
+_xlsx.clear-selected-sparklines	ล้างสปาร์กไลน์ที่เลือก
+_xlsx.range	ช่วง
+_xlsx.replace-current-subtotals	แทนที่ผลรวมย่อยปัจจุบัน
+_xlsx.circle-invalid-data	วงกลมข้อมูลที่ไม่ถูกต้อง
+_xlsx.no-hidden-workbooks	(ไม่มีสมุดงานที่ซ่อนอยู่)
+_xlsx.unhide	แสดง…
+_xlsx.enter-a-valid-criteria-range-for-example-e1-f2	ป้อนช่วงเกณฑ์ที่ถูกต้อง (เช่น E1:F2)
+_xlsx.list-range	ช่วงรายการ
+_xlsx.select-a-shape-or-chart	เลือกรูปร่างหรือแผนภูมิ
+_xlsx.argument-n	อาร์กิวเมนต์ {n}
+_xlsx.style-includes	รูปแบบประกอบด้วย
+_xlsx.enter-an-integer-from-100-to-100-for-series-over	ป้อนจำนวนเต็มตั้งแต่ -100 ถึง 100 สำหรับการซ้อนทับของชุดข้อมูล
+_xlsx.data-labels	ป้ายกำกับข้อมูล
+_xlsx.axis-type	ประเภทแกน
+_xlsx.logarithmic-scale	สเกลลอการิทึม
+_xlsx.gap-width	ความกว้างช่องว่าง
+_xlsx.horizontal-border	เส้นขอบแนวนอน
+_xlsx.show-error-bars	แสดงแถบค่าความคลาดเคลื่อน
+_xlsx.hidden-and-empty-cells	เซลล์ที่ซ่อนและเซลล์ว่าง
+_xlsx.consolidation-complete	รวมข้อมูลเสร็จสมบูรณ์
+_xlsx.no-ranges-have-been-added	(ยังไม่ได้เพิ่มช่วง)
+_xlsx.enter-a-name-for-the-view	ป้อนชื่อของมุมมอง
+_xlsx.include-print-settings	• รวมการตั้งค่าการพิมพ์
+_xlsx.settings-to-include-in-view	การตั้งค่าที่จะรวมในมุมมอง
+_xlsx.failed-to-parse-the-formula	วิเคราะห์สูตรไม่สำเร็จ
+_xlsx.enter-the-rotation-as-a-number	ป้อนการหมุนเป็นตัวเลข
+_xlsx.select-a-data-cell-in-the-pivottable	เลือกเซลล์ข้อมูลใน PivotTable
+_xlsx.show-values-as	แสดงค่าเป็น
+_xlsx.show-subtotals-at-top-of-group	แสดงผลรวมย่อยไว้หัวกลุ่ม
+_xlsx.starting-at	เริ่มที่
+_xlsx.column-labels	ป้ายชื่อคอลัมน์
+_xlsx.autofit-column-widths-on-update	ปรับความกว้างคอลัมน์อัตโนมัติเมื่ออัปเดต
+_xlsx.show-grand-totals-for-columns	แสดงผลรวมทั้งหมดของคอลัมน์
+_xlsx.header-code	หัวกระดาษ: {code}
+_xlsx.document-properties	คุณสมบัติเอกสาร
+_xlsx.picture-n	รูปภาพ {n}
+_xlsx.there-are-no-shapes-or-pictures	ไม่มีรูปร่างหรือรูปภาพ
+_xlsx.enter-a-valid-location-range	ป้อนช่วงตำแหน่งที่ถูกต้อง
+_xlsx.line-color	สีเส้น
+_xlsx.negative-points	จุดค่าลบ
+_xlsx.date-axis	แกนวันที่
+_xlsx.clear-group	ล้างกลุ่ม
+_xlsx.at-each-change-in	ทุกครั้งที่มีการเปลี่ยนแปลงใน
+_xlsx.page-break-between-groups	ตัวแบ่งหน้าระหว่างกลุ่ม
+_xlsx.clear-validation-circles	ล้างวงกลมการตรวจสอบข้อมูล
+_xlsx.unhide-window	แสดงหน้าต่าง
+_xlsx.enter-a-valid-extract-range-for-example-h1	ป้อนช่วงแยกที่ถูกต้อง (เช่น H1)
+_xlsx.criteria-range	ช่วงเกณฑ์
+_xlsx.n-arguments	อาร์กิวเมนต์ {n} ตัว
+_xlsx.enter-a-style-name	ป้อนชื่อรูปแบบ
+_xlsx.new-cell-style	รูปแบบเซลล์ใหม่
+_xlsx.marker	เครื่องหมาย
+_xlsx.categories-in-reverse-order	หมวดหมู่เรียงลำดับย้อนกลับ
+_xlsx.secondary-value-axis	แกนค่ารอง
+_xlsx.series-overlap	การซ้อนทับของชุดข้อมูล
+_xlsx.vertical-border	เส้นขอบแนวตั้ง
+_xlsx.function	ฟังก์ชัน
+_xlsx.use-labels-in	ใช้ป้ายชื่อใน
+_xlsx.a-view-with-this-name-already-exists	มีมุมมองที่ชื่อนี้อยู่แล้ว
+_xlsx.include-hidden-rows-columns-and-filter-settings	• รวมแถว คอลัมน์ที่ซ่อน และการตั้งค่าตัวกรอง
+_xlsx.print-settings	การตั้งค่าการพิมพ์
+_xlsx.enter-a-number-for-the-horizontal-position	ป้อนตัวเลขสำหรับตำแหน่งแนวนอน
+_xlsx.there-are-no-value-fields	ไม่มีฟิลด์ค่า
+_xlsx.calculation-type-show-values-as	ประเภทการคำนวณ (แสดงค่าเป็น)
+_xlsx.layout	การจัดวาง
+_xlsx.field	ฟิลด์
+_xlsx.ending-at	สิ้นสุดที่
+_xlsx.pivottable-name	ชื่อ PivotTable
+_xlsx.preserve-cell-formatting-on-update	คงการจัดรูปแบบเซลล์เมื่ออัปเดต
+_xlsx.grand-total-caption	คำบรรยายผลรวมทั้งหมด
+_xlsx.enter-a-title	ป้อนชื่อเรื่อง
+_xlsx.chart-n	แผนภูมิ {n}
+_xlsx.enter-a-number-in-the-first-cell	ป้อนตัวเลขในเซลล์แรก
+_xlsx.the-data-range-and-the-destination-range-don-t-h	ช่วงข้อมูลและช่วงปลายทางมีรูปร่างไม่เหมือนกัน
+_xlsx.first-point	จุดแรก
+_xlsx.date-range	ช่วงวันที่
+_xlsx.sparklines	สปาร์กไลน์
+_xlsx.use-function	ใช้ฟังก์ชัน
+_xlsx.summary-below-data	สรุปอยู่ใต้ข้อมูล
+_xlsx.this-can-t-be-done-because-the-workbook-window-i	ทำไม่ได้ เพราะหน้าต่างสมุดงานถูกป้องกัน
+_xlsx.the-workbook-is-hidden	สมุดงานถูกซ่อนอยู่
+_xlsx.flash-fill-could-not-determine-values	Flash Fill ไม่สามารถระบุค่าได้ ป้อนตัวอย่างในคอลัมน์แล้วลองอีกครั้ง
+_xlsx.enter-a-scenario-name	ป้อนชื่อสถานการณ์
+_xlsx.specify-the-changing-cells	ระบุเซลล์ที่เปลี่ยนแปลง
+_xlsx.specify-the-result-cells	ระบุเซลล์ผลลัพธ์
+_xlsx.scenarios-colon	สถานการณ์
+_xlsx.no-scenarios-defined	(ยังไม่ได้กำหนดสถานการณ์)
+_xlsx.changing-cells-colon	เซลล์ที่เปลี่ยนแปลง
+_xlsx.comment-colon	ความเห็น
+_xlsx.edit-ellipsis	แก้ไข…
+_xlsx.merge-ellipsis	รวม…
+_xlsx.summary-ellipsis	สรุป…
+_xlsx.scenario-name-colon	ชื่อสถานการณ์
+_xlsx.load-values	โหลดค่า
+_xlsx.values-for-each-changing-cell-colon	ค่าของเซลล์ที่เปลี่ยนแปลงแต่ละเซลล์
+_xlsx.scenario-summary-report	สรุปสถานการณ์
+_xlsx.result-cells-colon	เซลล์ผลลัพธ์ (คั่นด้วยจุลภาคหรือเป็นช่วง)
+_xlsx.merge-scenarios	รวมสถานการณ์
+_xlsx.select-the-sheet-to-copy-scenarios-from	เลือกแผ่นงานที่จะคัดลอกสถานการณ์มา
+_xlsx.no-other-sheets	(ไม่มีแผ่นงานอื่น)
+_xlsx.scenario-manager	ตัวจัดการสถานการณ์
+xlsx.format-pane.custom	กำหนดเอง
+xlsx.format-pane.border-inside	ภายใน
+xlsx.format-pane.border-hint	คลิกเส้นในตัวอย่างเพื่อเพิ่มหรือลบ เลือกรูปแบบเส้นและสีด้านบน
+xlsx.toolbar.function-item	{name} ({label})
+xlsx.currency.jpy	¥ ญี่ปุ่น
+xlsx.currency.usd	$ อังกฤษ (สหรัฐอเมริกา)
+xlsx.currency.gbp	£ อังกฤษ (สหราชอาณาจักร)
+xlsx.currency.eur	€ ยูโร (€ 123)
+xlsx.currency.cny	¥ จีน (สาธารณรัฐประชาชนจีน)
+xlsx.currency.chf	CHF ฟรังก์สวิส
+xlsx.currency.more	รูปแบบการบัญชีเพิ่มเติม…
+xlsx.analysis.out.column	คอลัมน์
+xlsx.analysis.out.row	แถว
+xlsx.analysis.out.x-variable	ตัวแปร X
+xlsx.analysis.out.mean	ค่าเฉลี่ย
+xlsx.analysis.out.standard-error	ค่าความคลาดเคลื่อนมาตรฐาน
+xlsx.analysis.out.median	มัธยฐาน
+xlsx.analysis.out.mode	ฐานนิยม
+xlsx.analysis.out.standard-deviation	ส่วนเบี่ยงเบนมาตรฐาน
+xlsx.analysis.out.sample-variance	ความแปรปรวนของตัวอย่าง
+xlsx.analysis.out.kurtosis	ความโด่ง
+xlsx.analysis.out.skewness	ความเบ้
+xlsx.analysis.out.range	พิสัย
+xlsx.analysis.out.minimum	ค่าต่ำสุด
+xlsx.analysis.out.maximum	ค่าสูงสุด
+xlsx.analysis.out.sum	ผลรวม
+xlsx.analysis.out.count	จำนวน
+xlsx.analysis.out.largest	ค่ามากที่สุด
+xlsx.analysis.out.smallest	ค่าน้อยที่สุด
+xlsx.analysis.out.confidence-level	ระดับความเชื่อมั่น
+xlsx.analysis.out.point	จุด
+xlsx.analysis.out.rank	อันดับ
+xlsx.analysis.out.percent	เปอร์เซ็นต์
+xlsx.analysis.out.bin	ช่วงแบ่ง
+xlsx.analysis.out.frequency	ความถี่
+xlsx.analysis.out.more	มากกว่า
+xlsx.analysis.out.cumulative	ร้อยละสะสม
+xlsx.analysis.out.summary-output	ผลการสรุป
+xlsx.analysis.out.regression-statistics	สถิติการถดถอย
+xlsx.analysis.out.multiple-r	R พหุคูณ
+xlsx.analysis.out.r-square	R กำลังสอง
+xlsx.analysis.out.adjusted-r-square	R กำลังสองที่ปรับแล้ว
+xlsx.analysis.out.observations	จำนวนการสังเกต
+xlsx.analysis.out.anova	ANOVA
+xlsx.analysis.out.df	df
+xlsx.analysis.out.ss	ผลรวมกำลังสอง
+xlsx.analysis.out.ms	ค่าเฉลี่ยกำลังสอง
+xlsx.analysis.out.f	F
+xlsx.analysis.out.significance-f	ค่านัยสำคัญของ F
+xlsx.analysis.out.regression	การถดถอย
+xlsx.analysis.out.residual	ส่วนที่เหลือ
+xlsx.analysis.out.total	รวม
+xlsx.analysis.out.coefficients	สัมประสิทธิ์
+xlsx.analysis.out.t-stat	ค่า t
+xlsx.analysis.out.p-value	ค่า P
+xlsx.analysis.out.lower	ต่ำสุด (ช่วงความเชื่อมั่น)
+xlsx.analysis.out.upper	สูงสุด (ช่วงความเชื่อมั่น)
+xlsx.analysis.out.intercept	จุดตัดแกน
+xlsx.analysis.out.residual-output	ผลส่วนที่เหลือ
+xlsx.analysis.out.observation	การสังเกต
+xlsx.analysis.out.predicted-y	ค่า Y ที่ทำนาย
+xlsx.analysis.out.residuals	ส่วนที่เหลือ
+xlsx.analysis.out.standard-residuals	ส่วนที่เหลือมาตรฐาน
+xlsx.analysis.out.t-paired	การทดสอบ t: ตัวอย่างคู่สองกลุ่มสำหรับค่าเฉลี่ย
+xlsx.analysis.out.t-equal	การทดสอบ t: ตัวอย่างสองกลุ่มที่สมมติความแปรปรวนเท่ากัน
+xlsx.analysis.out.t-unequal	การทดสอบ t: ตัวอย่างสองกลุ่มที่สมมติความแปรปรวนไม่เท่ากัน
+xlsx.analysis.out.z-test	การทดสอบ z: ตัวอย่างสองกลุ่มสำหรับค่าเฉลี่ย
+xlsx.analysis.out.f-test	การทดสอบ F: ตัวอย่างสองกลุ่มสำหรับความแปรปรวน
+xlsx.analysis.out.variable-1	ตัวแปร 1
+xlsx.analysis.out.variable-2	ตัวแปร 2
+xlsx.analysis.out.variance	ความแปรปรวน
+xlsx.analysis.out.pearson	สหสัมพันธ์เพียร์สัน
+xlsx.analysis.out.pooled-variance	ความแปรปรวนรวม
+xlsx.analysis.out.hypothesized-diff	ผลต่างของค่าเฉลี่ยที่ตั้งสมมติฐาน
+xlsx.analysis.out.p-t-one	P(T<=t) หางเดียว
+xlsx.analysis.out.t-crit-one	ค่าวิกฤต t หางเดียว
+xlsx.analysis.out.p-t-two	P(T<=t) สองหาง
+xlsx.analysis.out.t-crit-two	ค่าวิกฤต t สองหาง
+xlsx.analysis.out.known-variance	ความแปรปรวนที่ทราบค่า
+xlsx.analysis.out.z	z
+xlsx.analysis.out.p-z-one	P(Z<=z) หางเดียว
+xlsx.analysis.out.z-crit-one	ค่าวิกฤต z หางเดียว
+xlsx.analysis.out.p-z-two	P(Z<=z) สองหาง
+xlsx.analysis.out.z-crit-two	ค่าวิกฤต z สองหาง
+xlsx.analysis.out.p-f-one	P(F<=f) หางเดียว
+xlsx.analysis.out.f-crit-one	ค่าวิกฤต F หางเดียว
+xlsx.analysis.out.anova-single	Anova: ปัจจัยเดียว
+xlsx.analysis.out.anova-two-without	Anova: สองปัจจัยโดยไม่ทำซ้ำ
+xlsx.analysis.out.anova-two-with	Anova: สองปัจจัยโดยทำซ้ำ
+xlsx.analysis.out.summary	สรุป
+xlsx.analysis.out.groups	กลุ่ม
+xlsx.analysis.out.sample-count	จำนวน
+xlsx.analysis.out.average	ค่าเฉลี่ย
+xlsx.analysis.out.source	แหล่งของความแปรผัน
+xlsx.analysis.out.between	ระหว่างกลุ่ม
+xlsx.analysis.out.within	ภายในกลุ่ม
+xlsx.analysis.out.f-crit	ค่าวิกฤต F
+xlsx.analysis.out.rows	แถว
+xlsx.analysis.out.columns	คอลัมน์
+xlsx.analysis.out.error	ความคลาดเคลื่อน
+xlsx.analysis.out.sample	ตัวอย่าง
+xlsx.analysis.out.interaction	ปฏิสัมพันธ์
+xlsx.analysis.out.within-error	ภายใน
+xlsx.data-analysis	การวิเคราะห์ข้อมูล…
+xlsx.analysis.title	การวิเคราะห์ข้อมูล
+xlsx.analysis.tool.anova-single	Anova: ปัจจัยเดียว
+xlsx.analysis.tool.anova-two-with	Anova: สองปัจจัยโดยทำซ้ำ
+xlsx.analysis.tool.anova-two-without	Anova: สองปัจจัยโดยไม่ทำซ้ำ
+xlsx.analysis.tool.correlation	สหสัมพันธ์
+xlsx.analysis.tool.covariance	ความแปรปรวนร่วม
+xlsx.analysis.tool.descriptive	สถิติเชิงพรรณนา
+xlsx.analysis.tool.exponential-smoothing	การปรับเรียบเอกซ์โพเนนเชียล
+xlsx.analysis.tool.f-test	การทดสอบ F: ตัวอย่างสองกลุ่มสำหรับความแปรปรวน
+xlsx.analysis.tool.fourier	การวิเคราะห์ฟูริเยร์
+xlsx.analysis.tool.histogram	ฮิสโทแกรม
+xlsx.analysis.tool.moving-average	ค่าเฉลี่ยเคลื่อนที่
+xlsx.analysis.tool.random	การสร้างตัวเลขสุ่ม
+xlsx.analysis.tool.rank	อันดับและเปอร์เซ็นไทล์
+xlsx.analysis.tool.regression	การถดถอย
+xlsx.analysis.tool.sampling	การสุ่มตัวอย่าง
+xlsx.analysis.tool.t-paired	การทดสอบ t: ตัวอย่างคู่สองกลุ่มสำหรับค่าเฉลี่ย
+xlsx.analysis.tool.t-equal	การทดสอบ t: ตัวอย่างสองกลุ่มที่สมมติความแปรปรวนเท่ากัน
+xlsx.analysis.tool.t-unequal	การทดสอบ t: ตัวอย่างสองกลุ่มที่สมมติความแปรปรวนไม่เท่ากัน
+xlsx.analysis.tool.z-test	การทดสอบ z: ตัวอย่างสองกลุ่มสำหรับค่าเฉลี่ย
+xlsx.analysis.dist.uniform	สม่ำเสมอ
+xlsx.analysis.dist.normal	ปกติ
+xlsx.analysis.dist.bernoulli	เบอร์นูลลี
+xlsx.analysis.dist.binomial	ทวินาม
+xlsx.analysis.dist.poisson	ปัวซอง
+xlsx.analysis.dist.patterned	ตามรูปแบบ
+xlsx.analysis.dist.discrete	ไม่ต่อเนื่อง
+xlsx.analysis.field.tool	เครื่องมือวิเคราะห์
+xlsx.analysis.field.input	ช่วงข้อมูลนำเข้า
+xlsx.analysis.field.input-y	ช่วงข้อมูลนำเข้า Y
+xlsx.analysis.field.input-x	ช่วงข้อมูลนำเข้า X
+xlsx.analysis.field.variable-1	ช่วงตัวแปร 1
+xlsx.analysis.field.variable-2	ช่วงตัวแปร 2
+xlsx.analysis.field.bins	ช่วงแบ่ง (ไม่บังคับ)
+xlsx.analysis.field.discrete-range	ช่วงค่าและความน่าจะเป็น
+xlsx.analysis.field.grouped-by	จัดกลุ่มตาม
+xlsx.analysis.field.labels	มีป้ายชื่อในแถวแรก (และคอลัมน์แรก)
+xlsx.analysis.field.alpha	แอลฟา
+xlsx.analysis.field.rows-per-sample	จำนวนแถวต่อตัวอย่าง
+xlsx.analysis.field.confidence-level	ระดับความเชื่อมั่น
+xlsx.analysis.field.kth-largest	ค่ามากที่ k (ว่าง: ไม่มี)
+xlsx.analysis.field.kth-smallest	ค่าน้อยที่ k (ว่าง: ไม่มี)
+xlsx.analysis.field.hypothesized-diff	ผลต่างของค่าเฉลี่ยที่ตั้งสมมติฐาน
+xlsx.analysis.field.variance-1	ความแปรปรวนของตัวแปร 1 (ทราบค่า)
+xlsx.analysis.field.variance-2	ความแปรปรวนของตัวแปร 2 (ทราบค่า)
+xlsx.analysis.field.interval	ช่วงเวลา
+xlsx.analysis.field.damping	ค่าการลดทอน
+xlsx.analysis.field.period	คาบ (ว่าง: สุ่ม)
+xlsx.analysis.field.random-count	จำนวนตัวอย่างสุ่ม
+xlsx.analysis.field.variables	จำนวนตัวแปร
+xlsx.analysis.field.count	จำนวนตัวเลขสุ่ม
+xlsx.analysis.field.seed	ค่าเริ่มต้นของการสุ่ม (ว่าง: อะไรก็ได้)
+xlsx.analysis.field.distribution	การแจกแจง
+xlsx.analysis.field.between	ระหว่าง
+xlsx.analysis.field.and	และ
+xlsx.analysis.field.mean	ค่าเฉลี่ย
+xlsx.analysis.field.standard-deviation	ส่วนเบี่ยงเบนมาตรฐาน
+xlsx.analysis.field.p-value	ค่า p
+xlsx.analysis.field.trials	จำนวนการทดลอง
+xlsx.analysis.field.lambda	แลมบ์ดา
+xlsx.analysis.field.from	จาก
+xlsx.analysis.field.to	ถึง
+xlsx.analysis.field.step	ขั้น
+xlsx.analysis.field.repeat-each	ทำซ้ำแต่ละตัวเลข
+xlsx.analysis.field.repeat-sequence	ทำซ้ำลำดับ
+xlsx.analysis.field.output	ช่วงผลลัพธ์ (เซลล์มุมบนซ้าย)
+xlsx.analysis.flag.pareto	พาเรโต (ฮิสโทแกรมเรียงลำดับ)
+xlsx.analysis.flag.cumulative	ร้อยละสะสม
+xlsx.analysis.flag.constant-zero	ค่าคงที่เป็นศูนย์
+xlsx.analysis.flag.residuals	ส่วนที่เหลือ
+xlsx.analysis.flag.standard-residuals	ส่วนที่เหลือมาตรฐาน
+xlsx.analysis.flag.standard-errors	ค่าความคลาดเคลื่อนมาตรฐาน
+xlsx.analysis.flag.inverse	การแปลงผกผัน
+xlsx.analysis.flag.chart-output	ผลลัพธ์เป็นแผนภูมิ
+xlsx.analysis.message.bad-range	ป้อนช่วงเซลล์ เช่น A1:C10 (ไม่ใช่ “{text}”)
+xlsx.analysis.message.no-sheet	ไม่มีแผ่นงานชื่อ “{name}”
+xlsx.analysis.message.no-data	ไม่มีข้อมูลที่จะวิเคราะห์
+xlsx.analysis.message.bad-number	ป้อนตัวเลขสำหรับ “{name}”
+xlsx.analysis.message.regression	คำนวณการถดถอยไม่ได้ (แถวน้อยเกินไป หรือตัวแปร X ขึ้นต่อกัน)
+xlsx.analysis.message.paired-size	การทดสอบแบบคู่ต้องใช้ช่วงทั้งสองที่มีจำนวนค่าเท่ากัน
+xlsx.analysis.message.anova-blank	ช่วงข้อมูลนำเข้ามีเซลล์ว่างหรือเซลล์ที่ไม่ใช่ตัวเลข
+xlsx.analysis.message.anova-size	ช่วงข้อมูลนำเข้าต้องมีข้อมูลอย่างน้อยสองแถวและสองคอลัมน์
+xlsx.analysis.message.rows-per-sample	จำนวนแถวต่อตัวอย่างต้องหารจำนวนแถวข้อมูลลงตัว
+xlsx.analysis.message.interval	ป้อนจำนวนเต็มตั้งแต่ 1 ขึ้นไปสำหรับช่วงเวลา
+xlsx.analysis.message.damping	ค่าการลดทอนต้องอยู่ระหว่าง 0 ถึง 1
+xlsx.analysis.message.sampling	ป้อนคาบหรือจำนวนตัวอย่างสุ่มอย่างใดอย่างหนึ่ง ไม่ใช่ทั้งสองอย่าง
+xlsx.analysis.message.random-size	ป้อนตัวแปร 1 ถึง 256 ตัว และตัวเลข 1 ถึง 100,000 ตัว
+xlsx.analysis.message.random-parameters	พารามิเตอร์ของการแจกแจงไม่ถูกต้อง
+xlsx.analysis.message.discrete	การแจกแจงแบบไม่ต่อเนื่องต้องมีค่าในคอลัมน์แรกและความน่าจะเป็นในคอลัมน์ที่สอง
+xlsx.analysis.message.fourier-blank	ข้อมูลนำเข้าของฟูริเยร์ต้องเป็นตัวเลขเท่านั้น
+xlsx.analysis.message.fourier-size	จำนวนค่าต้องเป็นเลขยกกำลังของ 2 ไม่เกิน 4096
+xlsx.analysis.message.done	เขียนผลการวิเคราะห์ไปยัง {range} แล้ว
+xlsx.autocorrect	ตัวเลือกการแก้ไขอัตโนมัติ…
+xlsx.autocorrect.title	แก้ไขอัตโนมัติ
+xlsx.autocorrect.two-initials	แก้อักษรตัวพิมพ์ใหญ่ 2 ตัวแรกที่ผิด
+xlsx.autocorrect.sentences	ตัวพิมพ์ใหญ่ที่ตัวอักษรแรกของประโยค
+xlsx.autocorrect.days	ตัวพิมพ์ใหญ่ที่ชื่อวัน
+xlsx.autocorrect.caps-lock	แก้การใช้ปุ่ม Caps Lock โดยไม่ตั้งใจ
+xlsx.autocorrect.replace	แทนที่ข้อความขณะพิมพ์
+xlsx.autocorrect.as-you-type	ใช้การแก้ไขอัตโนมัติขณะพิมพ์
+xlsx.autocorrect.spell-as-you-type	ทำเครื่องหมายคำที่สะกดผิดขณะพิมพ์
+xlsx.autocorrect.replace-box	แทนที่
+xlsx.autocorrect.with-box	ด้วย
+xlsx.solver	Solver…
+xlsx.solver.title	พารามิเตอร์ของ Solver
+xlsx.solver.objective	ตั้งเป้าหมาย
+xlsx.solver.goal-max	สูงสุด
+xlsx.solver.goal-min	ต่ำสุด
+xlsx.solver.goal-value	ค่าเท่ากับ
+xlsx.solver.variables	โดยเปลี่ยนเซลล์ตัวแปร
+xlsx.solver.constraints	ภายใต้เงื่อนไข
+xlsx.solver.cell-reference	การอ้างอิงเซลล์
+xlsx.solver.constraint-value	เงื่อนไข (ตัวเลขหรือเซลล์)
+xlsx.solver.add	เพิ่ม
+xlsx.solver.change	เปลี่ยน
+xlsx.solver.delete	ลบ
+xlsx.solver.non-negative	ทำให้ตัวแปรที่ไม่มีเงื่อนไขไม่เป็นลบ
+xlsx.solver.method	เลือกวิธีการแก้สมการ
+xlsx.solver.precision	ความแม่นยำของเงื่อนไข
+xlsx.solver.convergence	การลู่เข้า
+xlsx.solver.integer-tolerance	ความเหมาะสมที่สุดของจำนวนเต็ม
+xlsx.solver.max-iterations	จำนวนรอบการทำซ้ำสูงสุด (ว่าง: ไม่มี)
+xlsx.solver.max-time	เวลาสูงสุด (ว่าง: ไม่มี)
+xlsx.solver.max-time-unit	วินาที
+xlsx.solver.solve	แก้สมการ
+xlsx.solver.keep	เก็บคำตอบของ Solver
+xlsx.solver.restore	คืนค่าเดิม
+xlsx.solver.answer-report	รายงานคำตอบ
+xlsx.solver.sensitivity-report	รายงานความไว
+xlsx.solver.limits-report	รายงานขอบเขต
+xlsx.solver.bad-objective	ตั้งเป้าหมายต้องเป็นเซลล์เดียว
+xlsx.solver.bad-variables	ป้อนเซลล์ตัวแปร เช่น $B$1:$B$3
+xlsx.solver.bad-constraint	เงื่อนไขต้องมีการอ้างอิงเซลล์ และสำหรับ <=, = และ >= ต้องมีตัวเลขหรือเซลล์
+xlsx.solver.bad-number	ป้อนตัวเลขในตัวเลือก
+xlsx.solver.rel.le	<=
+xlsx.solver.rel.eq	=
+xlsx.solver.rel.ge	>=
+xlsx.solver.rel.int	int
+xlsx.solver.rel.bin	bin
+xlsx.solver.rel.dif	dif
+xlsx.solver.method.grg	GRG ไม่เชิงเส้น
+xlsx.solver.method.simplex	Simplex LP
+xlsx.solver.method.evolutionary	วิวัฒนาการ
+xlsx.solver.status.optimal	Solver พบคำตอบแล้ว เงื่อนไขทั้งหมดและเงื่อนไขความเหมาะสมที่สุดเป็นจริง
+xlsx.solver.status.converged	Solver ลู่เข้าสู่คำตอบปัจจุบันแล้ว เงื่อนไขทั้งหมดเป็นจริง
+xlsx.solver.status.infeasible	Solver หาคำตอบที่เป็นไปได้ไม่พบ
+xlsx.solver.status.unbounded	ค่าของเซลล์เป้าหมายไม่ลู่เข้า
+xlsx.solver.status.iteration-limit	ถึงจำนวนรอบการทำซ้ำสูงสุดแล้ว เงื่อนไขทั้งหมดเป็นจริง แต่คำตอบอาจไม่ใช่ค่าที่เหมาะสมที่สุด
+xlsx.solver.status.stopped	Solver หยุดที่เวลาจำกัด เงื่อนไขทั้งหมดเป็นจริง
+xlsx.solver.status.not-linear	ไม่เป็นไปตามเงื่อนไขความเป็นเชิงเส้นที่ตัวแก้ LP นี้ต้องการ
+xlsx.solver.status.missing-bounds	วิธีวิวัฒนาการต้องมีขอบเขตบนและล่างของเซลล์ตัวแปรทั้งหมด
+xlsx.solver.status.bad-model	คำนวณแบบจำลองไม่ได้ เซลล์ที่ใช้อยู่ไม่ใช่ตัวเลข
+xlsx.solver.report.title	รายงานคำตอบ
+xlsx.solver.report.worksheet	แผ่นงาน: {sheet}
+xlsx.solver.report.goal-value	ค่าเท่ากับ {value}
+xlsx.solver.report.objective-cell	เซลล์เป้าหมาย ({goal})
+xlsx.solver.report.variable-cells	เซลล์ตัวแปร
+xlsx.solver.report.constraints	เงื่อนไข
+xlsx.solver.report.cell	เซลล์
+xlsx.solver.report.name	ชื่อ
+xlsx.solver.report.original	ค่าเดิม
+xlsx.solver.report.final	ค่าสุดท้าย
+xlsx.solver.report.integer	จำนวนเต็ม
+xlsx.solver.report.cell-value	ค่าของเซลล์
+xlsx.solver.report.formula	สูตร
+xlsx.solver.report.status	สถานะ
+xlsx.solver.report.slack	ค่าคลาดเคลื่อน
+xlsx.solver.report.binding	เป็นเงื่อนไขผูกมัด
+xlsx.solver.report.not-binding	ไม่เป็นเงื่อนไขผูกมัด
+xlsx.solver.report.continuous	ต่อเนื่อง
+xlsx.solver.report.reduced-cost	ค่าใช้จ่ายที่ลดลง
+xlsx.solver.report.objective-coefficient	สัมประสิทธิ์ของเป้าหมาย
+xlsx.solver.report.allowable-increase	ค่าที่เพิ่มได้
+xlsx.solver.report.allowable-decrease	ค่าที่ลดได้
+xlsx.solver.report.shadow-price	ราคาเงา
+xlsx.solver.report.constraint-rhs	ด้านขวาของเงื่อนไข
+xlsx.solver.report.value	ค่า
+xlsx.solver.report.lower-limit	ขีดจำกัดล่าง
+xlsx.solver.report.upper-limit	ขีดจำกัดบน
+xlsx.solver.report.objective-result	ผลลัพธ์ของเป้าหมาย
+xlsx.forecast-sheet	แผ่นงานพยากรณ์…
+xlsx.forecast.title	แผ่นงานพยากรณ์
+xlsx.forecast.field.timeline	ช่วงเวลา
+xlsx.forecast.field.values	ช่วงค่า
+xlsx.forecast.field.end	สิ้นสุดการพยากรณ์
+xlsx.forecast.field.confidence	ช่วงความเชื่อมั่น
+xlsx.forecast.field.chart	ประเภทแผนภูมิ
+xlsx.forecast.chart-line	เส้น
+xlsx.forecast.chart-column	คอลัมน์
+xlsx.forecast.field.statistics	รวมสถิติการพยากรณ์
+xlsx.forecast.create	สร้าง
+xlsx.forecast.sheet-name	การพยากรณ์
+xlsx.forecast.timeline	ช่วงเวลา
+xlsx.forecast.values	ค่า
+xlsx.forecast.forecast	การพยากรณ์
+xlsx.forecast.lower	ขอบเขตความเชื่อมั่นล่าง
+xlsx.forecast.upper	ขอบเขตความเชื่อมั่นบน
+xlsx.forecast.statistics	สถิติการพยากรณ์
+xlsx.forecast.slope	ความชัน
+xlsx.forecast.intercept	จุดตัดแกน
+xlsx.forecast.r-squared	R กำลังสอง
+xlsx.forecast.standard-error	ค่าความคลาดเคลื่อนมาตรฐาน
+xlsx.forecast.confidence-level	ระดับความเชื่อมั่น
+xlsx.forecast.message.sizes	ช่วงเวลาและค่ามีจำนวนเซลล์ไม่เท่ากัน
+xlsx.forecast.message.not-numbers	ช่วงเวลาและค่าต้องเป็นตัวเลข (วันที่) และห้ามมีเซลล์ว่างหรือข้อความ
+xlsx.forecast.message.end	ป้อนวันที่หรือตัวเลขสำหรับ สิ้นสุดการพยากรณ์
+xlsx.forecast.message.done	สร้างแผ่นงาน "{name}" แล้ว
+xlsx.forecast.error.too-few	ต้องมีจุดข้อมูลอย่างน้อย 3 จุด
+xlsx.forecast.error.not-ascending	ช่วงเวลาต้องเรียงจากน้อยไปมาก
+xlsx.forecast.error.irregular	ระยะของช่วงเวลาไม่คงที่ (ต้องเป็นตัวเลขที่ระยะเท่ากัน หรือวันที่ในวันเดียวกันของทุกเดือนหรือทุกปี)
+xlsx.forecast.error.end-too-early	สิ้นสุดการพยากรณ์ต้องอยู่หลังจุดข้อมูลสุดท้าย
+xlsx.forecast.error.confidence	ช่วงความเชื่อมั่นต้องมากกว่า 0 และน้อยกว่า 100
+xlsx.forecast.error.too-long	การพยากรณ์ยาวเกินไป (สูงสุด 5000 จุด)
+xlsx.forecast.field.start	เริ่มการพยากรณ์
+xlsx.forecast.field.seasonality	ฤดูกาล
+xlsx.forecast.seasonality-auto	ตรวจหาโดยอัตโนมัติ
+xlsx.forecast.seasonality-manual	ตั้งค่าเอง
+xlsx.forecast.field.data-completion	เติมจุดที่หายไปโดยใช้
+xlsx.forecast.completion-interpolate	การประมาณค่าระหว่างจุด
+xlsx.forecast.completion-zero	ศูนย์
+xlsx.forecast.field.aggregation	รวมค่าที่ซ้ำโดยใช้
+xlsx.forecast.agg-average	ค่าเฉลี่ย
+xlsx.forecast.agg-count	จำนวน
+xlsx.forecast.agg-counta	CountA
+xlsx.forecast.agg-max	ค่าสูงสุด
+xlsx.forecast.agg-median	มัธยฐาน
+xlsx.forecast.agg-min	ค่าต่ำสุด
+xlsx.forecast.agg-sum	ผลรวม
+xlsx.forecast.message.start	ป้อนวันที่หรือตัวเลขสำหรับ เริ่มการพยากรณ์
+xlsx.forecast.error.seasonality	ป้อนจำนวนเต็มที่มากกว่าหรือเท่ากับ 0 สำหรับฤดูกาล
+xlsx.forecast.error.start-after-end	เริ่มการพยากรณ์ต้องอยู่ก่อนสิ้นสุดการพยากรณ์
+xlsx.forecast.error.start-too-late	เริ่มการพยากรณ์ต้องอยู่ที่หรือก่อนจุดข้อมูลสุดท้าย
+xlsx.forecast.error.start-too-early	เริ่มการพยากรณ์ต้องอยู่ที่หรือหลังจุดข้อมูลแรก
+xlsx.error-options	ตัวเลือกการตรวจสอบข้อผิดพลาด…
+xlsx.error-options.title	การตรวจสอบข้อผิดพลาด
+xlsx.error-options.background	เปิดใช้การตรวจสอบข้อผิดพลาดเบื้องหลัง
+xlsx.error-options.number-as-text	ตัวเลขที่จัดรูปแบบเป็นข้อความหรือมีเครื่องหมายอัญประกาศนำหน้า
+xlsx.error-options.eval-error	เซลล์ที่มีสูตรซึ่งให้ผลเป็นข้อผิดพลาด
+xlsx.error-options.inconsistent-formula	สูตรที่ไม่สอดคล้องกับสูตรอื่นในช่วง
+xlsx.error-options.two-digit-year	เซลล์ที่มีปีแบบ 2 หลัก
+xlsx.error-options.unlocked-formula	เซลล์ที่ไม่ได้ล็อกและมีสูตร
+xlsx.error-options.empty-cell-reference	สูตรที่อ้างอิงเซลล์ว่าง
+xlsx.error-options.formula-range	สูตรที่ไม่รวมเซลล์ในช่วง
+xlsx.error-options.calculated-column	สูตรคอลัมน์คำนวณในตารางที่ไม่สอดคล้องกัน
+xlsx.error-options.list-data-validation	เซลล์ที่มีข้อมูลไม่ถูกต้องในตารางหรือรายการ
+xlsx.error-options.reset-ignored	รีเซ็ตข้อผิดพลาดที่ละเว้น
+xlsx.error.number-as-text	ตัวเลขในเซลล์นี้ถูกจัดรูปแบบเป็นข้อความหรือมีเครื่องหมายอัญประกาศนำหน้า
+xlsx.error.eval-error	สูตรในเซลล์นี้ให้ผลเป็นข้อผิดพลาด
+xlsx.error.inconsistent-formula	สูตรนี้ไม่สอดคล้องกับสูตรรอบข้าง
+xlsx.error.two-digit-year	เซลล์นี้มีปีแบบ 2 หลัก
+xlsx.error.unlocked-formula	เซลล์นี้มีสูตรและไม่ได้ล็อก
+xlsx.error.empty-cell-reference	สูตรนี้อ้างอิงเซลล์ว่าง
+xlsx.error.formula-range	สูตรนี้ไม่รวมเซลล์ที่อยู่ติดกัน
+xlsx.error.calculated-column	สูตรนี้ไม่สอดคล้องกับสูตรอื่นในคอลัมน์นี้
+xlsx.error.list-data-validation	ค่าในเซลล์นี้ไม่ตรงกับข้อจำกัดการตรวจสอบข้อมูล
+xlsx.error-restore-column	คืนค่าเป็นสูตรคอลัมน์คำนวณ
+xlsx.external.file-not-found	ไม่พบสมุดงาน "{name}" ที่อยู่ข้างสมุดงานนี้
+xlsx.export-without-macros	ส่งออกโดยไม่มีมาโคร…
+xlsx.ink	วาด…
+xlsx.ink.title	วาด
+xlsx.ink.pen	ปากกา
+xlsx.ink.pencil	ดินสอ
+xlsx.ink.highlighter	ปากกาไฮไลต์
+xlsx.ink.eraser	ยางลบ
+xlsx.ink.lasso	เลือกแบบบ่วง
+xlsx.ink.select	เลือก
+xlsx.ink.off	ปิด
+xlsx.ink.color	สี
+xlsx.ink.effects	เอฟเฟกต์
+xlsx.ink.effect.rainbow	รุ้ง
+xlsx.ink.effect.galaxy	กาแล็กซี
+xlsx.ink.effect.lava	ลาวา
+xlsx.ink.effect.ocean	มหาสมุทร
+xlsx.ink.effect.rose-gold	โรสโกลด์
+xlsx.ink.effect.gold	ทองคำ
+xlsx.ink.effect.silver	เงิน
+xlsx.ink.effect.bronze	ทองสัมฤทธิ์
+xlsx.ink.width	ความหนา
+xlsx.ink.width-pt	{pt} pt
+xlsx.ink.mouse	วาดด้วยเมาส์ (ปิด: ใช้ปากกาหรือการสัมผัสเท่านั้น)
+xlsx.ink.to-shape	แปลงหมึกเป็นรูปร่าง
+xlsx.ink.name	หมึก {n}
+xlsx.ink.message.no-ink	เลือกเส้นหมึกก่อน
+xlsx.ink.message.not-recognized	เส้นนี้ไม่เหมือนเส้นตรง สี่เหลี่ยม วงรี หรือสามเหลี่ยม
+xlsx.ink.message.converted	เปลี่ยนหมึกเป็นรูปร่างแล้ว
+xlsx.insert-slicer	ตัวแบ่งส่วนข้อมูล…
+xlsx.slicer-insert.title	แทรกตัวแบ่งส่วนข้อมูล
+xlsx.slicer-insert.select-table	เลือกเซลล์ในตารางหรือ PivotTable ก่อน
+xlsx.slicer-insert.choose	เลือกฟิลด์อย่างน้อยหนึ่งฟิลด์
+xlsx.slicer-insert.choose-fields	ฟิลด์ที่จะสร้างตัวแบ่งส่วนข้อมูล
+xlsx.slicer-insert.cache-prefix	ตัวแบ่งข้อมูล_
+xlsx.slicer-settings	การตั้งค่าตัวแบ่งส่วนข้อมูล…
+xlsx.slicer-settings.title	การตั้งค่าตัวแบ่งส่วนข้อมูล
+xlsx.slicer-settings.select	เลือกตัวแบ่งส่วนข้อมูลก่อน
+xlsx.slicer-settings.caption	คำบรรยายหัวข้อ
+xlsx.slicer-settings.show-caption	แสดงหัวข้อ
+xlsx.slicer-settings.columns	จำนวนคอลัมน์
+xlsx.slicer-settings.height	ความสูงของปุ่ม
+xlsx.slicer-settings.connections	การเชื่อมต่อรายงาน: PivotTable ที่ตัวแบ่งส่วนข้อมูลกรองอยู่
+xlsx.slicer-settings.bad-number	คอลัมน์: จำนวนเต็มตั้งแต่ 1 ถึง 20; ความสูง: 5 ถึง 200 pt
+xlsx.slicer-settings.connect-one	เชื่อมต่อ PivotTable อย่างน้อยหนึ่งรายการ
+xlsx.links-banner.text	คำเตือนด้านความปลอดภัย: สมุดงานนี้เชื่อมโยงกับสมุดงานอื่น {count} สมุดงาน ค่าที่แสดงคือค่าที่บันทึกครั้งล่าสุด
+xlsx.links-banner.update	อัปเดตค่า
+xlsx.links-banner.edit	แก้ไขลิงก์...
+xlsx.links-banner.close	ปิด
+xlsx.links-banner.updated	อัปเดตค่าของลิงก์ {count} รายการแล้ว
+xlsx.links-banner.partly	อัปเดตลิงก์ {count} รายการแล้ว ไม่พบไฟล์: {missing}
+xlsx.query-from-table	จากตาราง/ช่วง…
+xlsx.query-from-sqlite	จากไฟล์ SQLite
+query.sqlite-tables	เลือกตาราง SQLite
+query.sqlite-no-tables	ไฟล์ SQLite ไม่มีตารางให้นำเข้า
+xlsx.query-from-avro	จากไฟล์ Avro
+xlsx.query-from-arrow-ipc	จากไฟล์ Arrow IPC
+xlsx.query-from-json-lines	จากไฟล์ JSON Lines
+xlsx.query-from-parquet	จากไฟล์ Parquet
+xlsx.query-blank	คิวรีว่าง…
+xlsx.queries	คิวรีและการเชื่อมต่อ
+query.no-data	เลือกเซลล์ที่มีข้อมูล
+query.default-name	คิวรี
+query.step-failed	ข้อผิดพลาดในขั้นตอน {step}: {error}
+query.fill-in	กรอก "{field}"
+query.loaded	โหลดผลลัพธ์ของคิวรีแล้ว
+query.none	สมุดงานนี้ไม่มีคิวรี
+query.summary	แหล่งที่มา: {source}   ขั้นตอน: {steps}
+query.edit	แก้ไข
+query.refresh	รีเฟรช
+query.delete	ลบ
+query.deleted	ลบคิวรี {name} แล้ว แผ่นงานที่โหลดไว้ยังอยู่
+query.refresh-failed	รีเฟรช {name} ไม่ได้: {error}
+query.refreshed	รีเฟรช {name} แล้ว ({rows} แถว)
+query.queries-title	คิวรีและการเชื่อมต่อ
+query.editor-title	ตัวแก้ไขคิวรี
+query.close-and-load	ปิดและโหลด
+query.cancel	ยกเลิก
+query.advanced-editor	ตัวแก้ไขขั้นสูง
+query.manage-parameters	จัดการพารามิเตอร์
+query.parameters-note	เขียนชื่อพารามิเตอร์ในวงเล็บปีกกาในข้อความของตัวกรองหรือการแทนที่ เพื่อใช้ค่าของพารามิเตอร์นั้น
+query.code-apply	ใช้
+query.code-note	แก้ไขโค้ดแล้วกดใช้ เพื่อเปลี่ยนขั้นตอน ฟังก์ชันคือฟังก์ชันที่หน้าจอขั้นตอนเขียนไว้
+query.code-error.syntax	อ่านโค้ดไม่ได้: {detail}
+query.code-error.source	อ่านแหล่งข้อมูลไม่ได้: {detail}
+query.code-error.function	ใช้ฟังก์ชันนี้ไม่ได้: {detail}
+query.code-error.arguments	อ่านอาร์กิวเมนต์ของ {detail} ไม่ได้ (ตัวแรกต้องเป็นชื่อของขั้นตอนก่อนหน้า)
+query.code-error.result	เขียนชื่อของขั้นตอนสุดท้ายหลัง "in": {detail}
+query.code-error.merge	การรวมเขียนเป็นสองขั้นตอน คือ Table.NestedJoin แล้วตามด้วย Table.ExpandTableColumn ของคอลัมน์ที่ซ้อนอยู่ (ตั้งชื่อตามคิวรีที่รวม พร้อมชื่อใหม่ Query.Column): {detail}
+query.code-error.at-line	บรรทัด {line}: {message}
+query.code-applied	ใช้โค้ดกับขั้นตอนแล้ว
+query.code-source-failed	โหลดข้อมูลต้นทางไม่ได้: {error}
+query.set-parameter	ตั้งค่า
+query.applied-steps	ขั้นตอนที่ใช้แล้ว
+query.source	แหล่งที่มา
+query.source-blank	คิวรีว่าง
+query.ok	ตกลง
+query.hint	เลือกการดำเนินการด้านบน เลือกคอลัมน์ตามหัวเรื่องก่อนเพื่อใช้งาน
+query.status	{columns} คอลัมน์, {rows} แถว
+query.tab.home	หน้าแรก
+query.tab.transform	แปลง
+query.tab.add	เพิ่มคอลัมน์
+query.tab.combine	รวม
+query.op.promote	ใช้แถวแรกเป็นหัวเรื่อง
+query.op.demote	ใช้หัวเรื่องเป็นแถวแรก
+query.op.change-type	เปลี่ยนประเภท
+query.op.change-type-locale	เปลี่ยนประเภทโดยใช้ภาษา
+query.op.select-columns	เลือกคอลัมน์
+query.op.remove-columns	ลบคอลัมน์
+query.op.rename	เปลี่ยนชื่อคอลัมน์
+query.op.reorder	เรียงคอลัมน์ใหม่
+query.op.filter	กรองแถว
+query.op.keep-top	เก็บแถวบนสุด
+query.op.keep-bottom	เก็บแถวล่างสุด
+query.op.remove-top	ลบแถวบนสุด
+query.op.remove-bottom	ลบแถวล่างสุด
+query.op.remove-duplicates	ลบรายการซ้ำ
+query.op.remove-blank-rows	ลบแถวว่าง
+query.op.remove-errors	ลบข้อผิดพลาด
+query.op.replace-errors	แทนที่ข้อผิดพลาด
+query.op.sort	เรียงลำดับ
+query.op.split	แยกคอลัมน์
+query.op.merge-columns	รวมคอลัมน์
+query.op.replace	แทนที่ค่า
+query.op.replace-null	แทนที่ค่า Null
+query.op.fill-down	เติมลง
+query.op.fill-up	เติมขึ้น
+query.op.transpose	สลับแถวและคอลัมน์
+query.op.reverse	กลับลำดับแถว
+query.op.trim	ตัดช่องว่าง
+query.op.upper	ตัวพิมพ์ใหญ่ทั้งหมด
+query.op.lower	ตัวพิมพ์เล็กทั้งหมด
+query.op.pivot	หมุนคอลัมน์
+query.op.unpivot	ยกเลิกการหมุนคอลัมน์
+query.op.unpivot-other	ยกเลิกการหมุนคอลัมน์อื่น
+query.op.group-by	จัดกลุ่มตาม
+query.op.merge	รวมคิวรี
+query.op.append	ต่อคิวรี
+query.op.add-column	คอลัมน์กำหนดเอง
+query.op.add-conditional	คอลัมน์แบบมีเงื่อนไข
+query.op.add-index	คอลัมน์ดัชนี
+query.op.filter-date	ตัวกรองวันที่
+query.op.transform	แปลง
+query.op.alternate-rows	ลบแถวสลับ
+query.op.keep-range	เก็บช่วงของแถว
+query.op.duplicate-column	คัดลอกคอลัมน์
+query.op.filter-code	กรองแถว (ในโค้ด)
+query.op.split-code	แยกคอลัมน์ (ในโค้ด)
+query.op.missing-field	ขั้นตอนที่จัดการคอลัมน์ที่หายไป
+query.op.group-local	จัดกลุ่มตาม (แถวที่อยู่ติดกัน)
+query.field.column	คอลัมน์
+query.field.columns	คอลัมน์ (คั่นด้วยจุลภาค)
+query.field.type	ประเภท
+query.field.culture	ภาษา
+query.field.from	ชื่อเดิม (คั่นด้วยจุลภาค)
+query.field.to	ชื่อใหม่ (คั่นด้วยจุลภาค เรียงตามลำดับเดิม)
+query.field.comparison	เงื่อนไข
+query.field.value	ค่า
+query.field.count	จำนวนแถว
+query.field.with	แทนที่ด้วย
+query.field.order	ลำดับ
+query.field.column2	คอลัมน์ที่สอง
+query.field.order2	ลำดับที่สอง
+query.field.by	แยกโดย
+query.field.separator	ตัวคั่น
+query.field.new-name	ชื่อคอลัมน์ใหม่
+query.field.find	ค่าที่จะค้นหา
+query.field.whole	ตรงกับเนื้อหาทั้งเซลล์
+query.field.attribute	คอลัมน์ของชื่อคอลัมน์ใหม่
+query.field.values	คอลัมน์ค่า
+query.field.aggregate	การรวม
+query.field.attribute-name	ชื่อคอลัมน์แอตทริบิวต์
+query.field.value-name	ชื่อคอลัมน์ค่า
+query.field.name1	ชื่อการรวม 1
+query.field.aggregate1	การรวม 1
+query.field.column1	คอลัมน์ของการรวม 1
+query.field.name2	ชื่อการรวม 2 (ไม่บังคับ)
+query.field.aggregate2	การรวม 2
+query.field.right	คิวรีหรือตารางที่จะรวม
+query.field.left-keys	คอลัมน์คีย์ของตารางนี้
+query.field.right-keys	คอลัมน์คีย์ของอีกตาราง
+query.field.join	ชนิดการเชื่อม
+query.field.expand	คอลัมน์ที่จะขยาย
+query.field.other	คิวรีหรือตารางที่จะต่อท้าย
+query.field.formula	สูตร (เช่น [Qty] * [Price])
+query.field.output	ผลลัพธ์เมื่อเป็นจริง
+query.field.comparison2	เงื่อนไขที่สอง
+query.field.value2	ค่าที่สอง
+query.field.output2	ผลลัพธ์เมื่อเงื่อนไขที่สองเป็นจริง
+query.field.otherwise	มิฉะนั้น
+query.field.start	เริ่มต้น
+query.field.step	ขั้น
+query.field.logic	เงื่อนไขทั้งสองเชื่อมกันอย่างไร
+query.field.when	ช่วงเวลา
+query.field.unit	หน่วย
+query.field.function	ฟังก์ชัน
+query.field.offset	จำนวนแถวที่เก็บไว้ตอนต้น
+query.field.skip	จำนวนแถวที่ลบ (ทำซ้ำ)
+query.field.take	จำนวนแถวที่เก็บ (ทำซ้ำ)
+query.field.first-row	แถวแรก (1 คือแถวบนสุด)
+query.field.parameter-name	ชื่อพารามิเตอร์
+query.field.parameter-value	ค่าปัจจุบัน
+query.parquet-pick-files	เลือกไฟล์ Parquet ทั้งหมดสำหรับคิวรีนี้
+query.parquet-file-count	เลือกไฟล์ Parquet {count} ไฟล์แล้ว
+query.parquet-columns	เลือกคอลัมน์ Parquet
+query.parquet-unsupported	ไม่รองรับ
+query.parquet-select-column	เลือกคอลัมน์ที่รองรับอย่างน้อยหนึ่งคอลัมน์
+query.type.any	ใดก็ได้
+query.type.text	ข้อความ
+query.type.whole	จำนวนเต็ม
+query.type.decimal	ตัวเลขทศนิยม
+query.type.date	วันที่
+query.type.datetime	วันที่/เวลา
+query.type.time	เวลา
+query.type.logical	จริง/เท็จ
+query.type.currency	ตัวเลขทศนิยมคงที่ (สกุลเงิน)
+query.type.percentage	เปอร์เซ็นต์
+query.type.int32	จำนวนเต็ม (32 บิต)
+query.type.datetimezone	วันที่/เวลา/เขตเวลา
+query.type.duration	ระยะเวลา
+query.culture.invariant	ค่าเริ่มต้น
+query.culture.en-us	อังกฤษ (สหรัฐอเมริกา)
+query.culture.ja-jp	ญี่ปุ่น (ญี่ปุ่น)
+query.culture.de-de	เยอรมัน (เยอรมนี)
+query.culture.fr-fr	ฝรั่งเศส (ฝรั่งเศส)
+query.cmp.equals	เท่ากับ
+query.cmp.not-equals	ไม่เท่ากับ
+query.cmp.greater	มากกว่า
+query.cmp.greater-or-equal	มากกว่าหรือเท่ากับ
+query.cmp.less	น้อยกว่า
+query.cmp.less-or-equal	น้อยกว่าหรือเท่ากับ
+query.cmp.contains	มี
+query.cmp.does-not-contain	ไม่มี
+query.cmp.begins-with	ขึ้นต้นด้วย
+query.cmp.ends-with	ลงท้ายด้วย
+query.cmp.is-null	เป็นค่าว่าง (null)
+query.cmp.is-not-null	ไม่เป็นค่าว่าง (null)
+query.cmp.does-not-begin-with	ไม่ขึ้นต้นด้วย
+query.cmp.does-not-end-with	ไม่ลงท้ายด้วย
+query.logic.and	และ
+query.logic.or	หรือ
+query.when.previous	ก่อนหน้า
+query.when.current	ปัจจุบัน (นี้)
+query.when.next	ถัดไป
+query.when.year-to-date	ตั้งแต่ต้นปีถึงปัจจุบัน
+query.unit.day	วัน
+query.unit.week	สัปดาห์
+query.unit.month	เดือน
+query.unit.quarter	ไตรมาส
+query.unit.year	ปี
+query.split.positions	ตำแหน่ง (เริ่มที่ 0 คั่นด้วยจุลภาค)
+query.fn.trim	ตัดช่องว่าง
+query.fn.upper	ตัวพิมพ์ใหญ่
+query.fn.lower	ตัวพิมพ์เล็ก
+query.fn.proper	ขึ้นต้นคำด้วยตัวพิมพ์ใหญ่
+query.fn.clean	ลบอักขระควบคุม
+query.fn.length	ความยาว
+query.fn.round	ปัดเศษ (ค่า: ทศนิยม)
+query.fn.round-up	ปัดขึ้น
+query.fn.round-down	ปัดลง
+query.fn.abs	ค่าสัมบูรณ์
+query.fn.sqrt	รากที่สอง
+query.fn.year	ปี
+query.fn.month	เดือน
+query.fn.day	วัน
+query.fn.prefix	เพิ่มคำนำหน้า (ค่า: ข้อความ)
+query.fn.suffix	เพิ่มคำต่อท้าย (ค่า: ข้อความ)
+query.agg.sum	ผลรวม
+query.agg.average	ค่าเฉลี่ย
+query.agg.min	ค่าต่ำสุด
+query.agg.max	ค่าสูงสุด
+query.agg.count	นับแถว
+query.agg.distinct	นับค่าที่ไม่ซ้ำ
+query.agg.median	มัธยฐาน
+query.agg.first	ไม่รวม (ค่าแรก)
+query.join.left	ซ้ายนอก
+query.join.right	ขวานอก
+query.join.full	เต็มนอก
+query.join.inner	ใน (เฉพาะแถวที่ตรงกัน)
+query.join.left-anti	ซ้ายแอนติ (เฉพาะแถวในตารางแรก)
+query.join.right-anti	ขวาแอนติ (เฉพาะแถวในตารางที่สอง)
+query.order.ascending	จากน้อยไปมาก
+query.order.descending	จากมากไปน้อย
+query.split.delimiter	ตัวคั่น
+query.split.length	จำนวนอักขระ
+cells.insert-title	แทรก
+cells.delete-title	ลบ
+cells.insert-menu	แทรก…
+cells.delete-menu	ลบ…
+xlsx.forecast.alpha	α (ระดับ)
+xlsx.forecast.beta	β (แนวโน้ม)
+xlsx.forecast.gamma	γ (ฤดูกาล)
+xlsx.forecast.mase	MASE
+xlsx.forecast.smape	SMAPE
+xlsx.forecast.mae	MAE
+xlsx.forecast.rmse	RMSE
+import-text.fixed-on	ความกว้างคงที่: เปิด
+import-text.fixed-off	ความกว้างคงที่: ปิด
+import-text.breaks	ตำแหน่งตัดบรรทัด (จำนวนอักขระจากจุดเริ่ม คั่นด้วยจุลภาค ว่างไว้เพื่อใช้อัตโนมัติ)
+import-text.to-this-sheet	โหลดไปที่: แผ่นงานนี้
+import-text.to-new-sheet	โหลดไปที่: แผ่นงานใหม่
+xlsx.export-xls	สมุดงาน Excel 97-2003 (.xls ทั้งสมุดงาน)
+xls.left-out	บันทึกแล้ว แต่รูปแบบเก่า (.xls) เก็บสิ่งเหล่านี้ไม่ได้ จึงไม่ได้บันทึก: {items}
+xls.item.drawings	รูปภาพ รูปแผนภูมิ หรือรูปร่าง {n} รายการ
+xls.item.other	หมายเหตุ การจัดรูปแบบตามเงื่อนไข การตรวจสอบข้อมูล หรือตาราง {n} รายการ
+xls.item.formulas	สูตร {n} รายการที่บันทึกเป็นค่า
+xls.item.cells	เซลล์ {n} เซลล์ที่เกินขีดจำกัดของแถวและคอลัมน์
+xls.separator	; 
+xlsx.timeline.all-periods	ทุกช่วงเวลา
+xlsx.timeline.level.years	ปี
+xlsx.timeline.level.quarters	ไตรมาส
+xlsx.timeline.level.months	เดือน
+xlsx.timeline.level.days	วัน
+xlsx.timeline.year	{y}
+xlsx.timeline.quarter	ไตรมาส {n}
+xlsx.timeline.month	{n}
+xlsx.timeline.year-quarter	{y} ไตรมาส {n}
+xlsx.timeline.year-month	{y}/{n}
+xlsx.timeline.date	{y}/{m}/{d}
+xlsx.timeline.range	{a} - {b}
+xlsx.insert-timeline	ไทม์ไลน์…
+xlsx.timeline-insert.title	แทรกไทม์ไลน์
+xlsx.timeline-insert.select-pivot	เลือกเซลล์ในตารางหรือ PivotTable ก่อน
+xlsx.timeline-insert.choose	เลือกฟิลด์อย่างน้อยหนึ่งฟิลด์
+xlsx.timeline-insert.choose-fields	ฟิลด์ที่จะสร้างไทม์ไลน์
+xlsx.timeline-insert.cache-prefix	ไทม์ไลน์_
+xlsx.pivot-insert-timeline	แทรกไทม์ไลน์…
+xlsx.get-data	รับข้อมูล
+xlsx.insert-cell-checkbox	กล่องกาเครื่องหมาย
+xlsx.insert-control	แทรกตัวควบคุมแบบฟอร์ม
+xlsx.insert-control.button	ปุ่ม
+xlsx.insert-control.checkbox	ตัวควบคุมกล่องกาเครื่องหมาย
+xlsx.insert-control.radio	ปุ่มตัวเลือก
+xlsx.insert-control.dropdown	กล่องคอมโบ
+xlsx.insert-control.list	กล่องรายการ
+xlsx.insert-control.spin	ปุ่มหมุน
+xlsx.insert-control.scroll	แถบเลื่อน
+xlsx.insert-control.groupbox	กรอบกลุ่ม
+xlsx.insert-control.label	ป้ายชื่อ
+xlsx.control-properties	จัดรูปแบบตัวควบคุม…
+xlsx.control-properties.title	จัดรูปแบบตัวควบคุม
+xlsx.control-properties.select	เลือกตัวควบคุมแบบฟอร์มก่อน
+xlsx.control-properties.text	ข้อความคำบรรยาย
+xlsx.control-properties.link	ลิงก์เซลล์
+xlsx.control-properties.range	ช่วงข้อมูลนำเข้า
+xlsx.control-properties.min	ค่าต่ำสุด
+xlsx.control-properties.max	ค่าสูงสุด
+xlsx.control-properties.step	การเปลี่ยนแปลงทีละขั้น
+xlsx.control-properties.page	การเปลี่ยนแปลงทีละหน้า
+xlsx.control-properties.three-d	เงา 3 มิติ
+xlsx.control-properties.font	ตระกูลแบบอักษร
+xlsx.control-properties.font-size	ขนาดแบบอักษร
+xlsx.control-properties.text-color	สีข้อความ
+xlsx.design-mode	โหมดออกแบบ
+xlsx.design-mode.enabled	โหมดออกแบบ: เปิด
+xlsx.design-mode.disabled	โหมดออกแบบ: ปิด
+xlsx.view-code	ดูโค้ด
+xlsx.view-code.no-code	ไม่มีโค้ดมาโคร VBA ที่เชื่อมกับแผ่นงานนี้
+xlsx.view-code.control-info	ตัวควบคุม: {name} ({kind})
+xlsx.new-table-style	รูปแบบตารางใหม่…
+xlsx.new-table-style.title	รูปแบบตารางใหม่
+xlsx.new-table-style.select-table	เลือกเซลล์ในตารางก่อน
+xlsx.new-table-style.name	ชื่อรูปแบบตาราง
+xlsx.xml-source	แหล่ง XML…
+xlsx.xml-source.title	แหล่ง XML
+xlsx.xml-source.maps-in-workbook	แผนที่ XML ในสมุดงานนี้
+xlsx.xml-source.no-maps	ไม่มีแผนที่ XML ในสมุดงานนี้
+xlsx.xml-map-properties	คุณสมบัติแผนที่ XML…
+xlsx.xml-map-properties.title	คุณสมบัติแผนที่ XML
+xlsx.xml-map-properties.name	ชื่อ
+xlsx.xml-map-properties.name-required	โปรดป้อนชื่อ
+xlsx.xml-map-properties.root-element	องค์ประกอบราก
+xlsx.xml-map-properties.schema	สคีมา
+xlsx.xml-map-properties.validate	ตรวจสอบข้อมูลกับสคีมาก่อนส่งออก
+xlsx.xml-map-properties.overwrite	เขียนทับข้อมูลเดิมด้วยข้อมูลใหม่
+xlsx.3d-model	โมเดล 3 มิติ…
+xlsx.chart-ex.totals	ตั้งเป็นผลรวม (น้ำตก)
+xlsx.chart-ex.bins	ช่วงแบ่ง (ฮิสโทแกรม)
+xlsx.chart-ex.bin-width	ความกว้างของช่วง
+xlsx.chart-ex.bin-count	จำนวนช่วง
+xlsx.chart-ex.underflow	ช่วงต่ำกว่า (ค่าที่น้อยกว่าหรือเท่ากับ)
+xlsx.chart-ex.overflow	ช่วงสูงกว่า (ค่าที่มากกว่า)
+xlsx.chart-ex.closed-right	รวมปลายขวาของแต่ละช่วง
+xlsx.chart-ex.apply	ใช้ช่วงแบ่ง
+xlsx.chart-ex.bins-hint	เว้นความกว้างและจำนวนว่างไว้เพื่อให้ช่วงแบ่งเป็นอัตโนมัติ
+xlsx.chart-ex.box-whisker	การตั้งค่ากล่องและเส้นหนวด
+xlsx.chart-ex.box-mean-marker	แสดงเครื่องหมายค่าเฉลี่ย
+xlsx.chart-ex.box-mean-line	แสดงเส้นค่าเฉลี่ย
+xlsx.chart-ex.box-outliers	แสดงจุดค่าผิดปกติ
+xlsx.chart-ex.box-inclusive	รวมมัธยฐานในควอร์ไทล์
+xlsx.chart-ex.treemap	การตั้งค่าแผนผังต้นไม้
+xlsx.chart-ex.treemap-overlapping	ป้ายกำกับแม่ซ้อนทับ
+xlsx.chart-ex.funnel	การตั้งค่าแผนภูมิกรวย
+xlsx.chart-ex.pareto	การตั้งค่าพาเรโต
+xlsx.chart-ex.gap-width	ความกว้างช่องว่าง
+xlsx.chart-ex.apply-gap	ใช้ความกว้างช่องว่าง
+xlsx.image.curl-missing	ไม่พบ curl
+xlsx.paste-picture	รูปภาพ
+xlsx.paste-linked-picture	รูปภาพที่เชื่อมโยง
+xlsx.camera-tool	กล้อง
+xlsx.pasted-linked-picture	วางรูปภาพที่เชื่อมโยงแล้ว
+xlsx.pasted-picture	วางรูปภาพแล้ว
+xlsx.external.change-source	เปลี่ยนแหล่งที่มา…
+xlsx.external.source-changed	เปลี่ยนแหล่งที่มาของลิงก์เป็น "{name}" แล้ว
+xlsx.external.add-link	เพิ่มลิงก์ไปยังสมุดงานภายนอก…
+xlsx.external.link-added	เพิ่มลิงก์ไปยัง "{name}" แล้ว
+xlsx.fill-menu	เติม
+xlsx.fill-up	เติมขึ้น
+xlsx.fill-left	เติมซ้าย
+xlsx.clear-menu	ล้าง
+xlsx.clear-formats	ล้างรูปแบบ
+xlsx.clear-contents	ล้างเนื้อหา
+xlsx.clear-hyperlinks	ล้างไฮเพอร์ลิงก์
+xlsx.comma-style	รูปแบบจุลภาค
+xlsx.reapply-filter	ใช้ซ้ำ
+xlsx.sparkline-points	แสดงจุด
+xlsx.sparkline-high-point	จุดสูงสุด
+xlsx.sparkline-low-point	จุดต่ำสุด
+xlsx.sparkline-negative-points	จุดติดลบ
+xlsx.sparkline-first-point	จุดแรก
+xlsx.sparkline-last-point	จุดสุดท้าย
+xlsx.sparkline-markers	จุดข้อมูล
+xlsx.previous-comment	ความคิดเห็น/บันทึกก่อนหน้า
+xlsx.next-comment	ความคิดเห็น/บันทึกถัดไป
+xlsx.show-all-notes	แสดงบันทึกทั้งหมด
+xlsx.page-orientation	การวางแนว
+xlsx.orientation-portrait	แนวตั้ง
+xlsx.orientation-landscape	แนวนอน
+xlsx.paper-size	ขนาดกระดาษ
+page.paper-letter	Letter (8.5 x 11 นิ้ว)
+xlsx.print-titles	หัวข้อการพิมพ์…
+xlsx.print-titles-dialog	การตั้งค่าหน้ากระดาษ (หัวข้อการพิมพ์)…
+xlsx.print-titles-set-rows	ตั้งแถวที่เลือกเป็นแถวหัวข้อ
+xlsx.print-titles-clear	ล้างหัวข้อการพิมพ์
+xlsx.insert-function	แทรกฟังก์ชัน
+xlsx.recent-functions	ใช้ล่าสุด
+xlsx.financial-functions	การเงิน
+xlsx.text-functions	ข้อความ
+xlsx.lookup-functions	การค้นหาและอ้างอิง
+xlsx.math-functions	คณิตศาสตร์และตรีโกณมิติ
+xlsx.other-functions	ฟังก์ชันเพิ่มเติม
+xlsx.use-in-formula	ใช้ในสูตร
+xlsx.use-in-formula-paste	วางชื่อ…
+xlsx.create-from-selection	สร้างจากที่เลือก…
+xlsx.create-names-top-row	แถวบนสุด
+xlsx.create-names-left-col	คอลัมน์ซ้ายสุด
+xlsx.create-names-both	แถวบนสุดและคอลัมน์ซ้ายสุด
+xlsx.fn.sum	SUM (ผลรวม)
+xlsx.fn.average	AVERAGE (ค่าเฉลี่ย)
+xlsx.fn.if	IF (เงื่อนไข)
+xlsx.fn.count	COUNT (นับตัวเลข)
+xlsx.fn.max	MAX (ค่าสูงสุด)
+xlsx.fn.min	MIN (ค่าต่ำสุด)
+xlsx.fn.vlookup	VLOOKUP (ค้นหาแนวตั้ง)
+xlsx.fn.xlookup	XLOOKUP (ค้นหาอาร์เรย์)
+xlsx.fn.pmt	PMT (การชำระเงิน)
+xlsx.fn.fv	FV (มูลค่าในอนาคต)
+xlsx.fn.pv	PV (มูลค่าปัจจุบัน)
+xlsx.fn.npv	NPV (มูลค่าปัจจุบันสุทธิ)
+xlsx.fn.irr	IRR (อัตราผลตอบแทนภายใน)
+xlsx.fn.rate	RATE (อัตราดอกเบี้ย)
+xlsx.fn.nper	NPER (จำนวนงวด)
+xlsx.fn.concat	CONCAT (รวมข้อความ)
+xlsx.fn.text	TEXT (จัดรูปแบบข้อความ)
+xlsx.fn.left	LEFT (อักขระซ้าย)
+xlsx.fn.right	RIGHT (อักขระขวา)
+xlsx.fn.mid	MID (อักขระตรงกลาง)
+xlsx.fn.len	LEN (จำนวนอักขระ)
+xlsx.fn.trim	TRIM (ตัดช่องว่าง)
+xlsx.fn.substitute	SUBSTITUTE (แทนที่ข้อความ)
+xlsx.fn.hlookup	HLOOKUP (ค้นหาแนวนอน)
+xlsx.fn.index	INDEX (ค่าดัชนี)
+xlsx.fn.match	MATCH (ตำแหน่งที่ตรงกัน)
+xlsx.fn.xmatch	XMATCH (จับคู่อาร์เรย์)
+xlsx.fn.filter	FILTER (กรองอาร์เรย์)
+xlsx.fn.unique	UNIQUE (ค่าที่ไม่ซ้ำ)
+xlsx.fn.sort	SORT (เรียงอาร์เรย์)
+xlsx.fn.sumif	SUMIF (ผลรวมตามเงื่อนไข)
+xlsx.fn.sumifs	SUMIFS (ผลรวมหลายเงื่อนไข)
+xlsx.fn.round	ROUND (ปัดเศษ)
+xlsx.fn.roundup	ROUNDUP (ปัดขึ้น)
+xlsx.fn.rounddown	ROUNDDOWN (ปัดลง)
+xlsx.fn.abs	ABS (ค่าสัมบูรณ์)
+xlsx.fn.product	PRODUCT (ผลคูณ)
+xlsx.fn.mod	MOD (เศษจากการหาร)
+xlsx.fn.today	TODAY (วันที่ปัจจุบัน)
+xlsx.fn.now	NOW (วันที่และเวลาปัจจุบัน)
+xlsx.fn.date	DATE (วันที่)
+xlsx.fn.year	YEAR (ปี)
+xlsx.fn.month	MONTH (เดือน)
+xlsx.fn.day	DAY (วัน)
+xlsx.fn.weekday	WEEKDAY (วันในสัปดาห์)
+xlsx.fn.edate	EDATE (ผ่านไปกี่เดือน)
+xlsx.fn.eomonth	EOMONTH (สิ้นเดือน)
+xlsx.fn.networkdays	NETWORKDAYS (วันทำการ)
+xlsx.fn.datedif	DATEDIF (ช่วงห่าง)
+xlsx.fn.countif	COUNTIF (นับตามเงื่อนไข)
+xlsx.fn.countifs	COUNTIFS (นับหลายเงื่อนไข)
+xlsx.fn.averageif	AVERAGEIF (ค่าเฉลี่ยตามเงื่อนไข)
+xlsx.fn.median	MEDIAN (มัธยฐาน)
+xlsx.fn.stdev-s	STDEV.S (ส่วนเบี่ยงเบนมาตรฐานของตัวอย่าง)
+xlsx.fn.isblank	ISBLANK (เป็นค่าว่าง)
+xlsx.fn.iserror	ISERROR (เป็นข้อผิดพลาด)
+xlsx.theme-fonts	แบบอักษรของธีม
+xlsx.theme-fonts.customize	ปรับแต่งแบบอักษร…
+xlsx.theme-font.office	Office (Calibri / Yu Gothic)
+xlsx.theme-font.aptos	Aptos (Aptos / BIZ UDPGothic)
+xlsx.theme-font.arial	Arial
+xlsx.theme-font.century-gothic	Century Gothic
+xlsx.theme-font.meiryo	Meiryo
+xlsx.theme-font.yu-gothic	Yu Gothic
+xlsx.theme-fonts-applied	อัปเดตแบบอักษรของธีมแล้ว
+xlsx.theme-effects	เอฟเฟกต์ธีม
+xlsx.theme-effects.office	Office
+xlsx.theme-effects.subtle	ละเอียด
+xlsx.theme-effects.moderate	ปานกลาง
+xlsx.theme-effects.intense	เข้มข้น
+xlsx.theme-effect.office	Office
+xlsx.theme-effect.subtle	ละเอียด
+xlsx.theme-effect.moderate	ปานกลาง
+xlsx.theme-effect.intense	เข้มข้น
+xlsx.theme-effect-applied	เปลี่ยนเอฟเฟกต์ธีมเป็น {name} แล้ว
+xlsx.pivot-change-data-source	เปลี่ยนแหล่งข้อมูล…
+xlsx.pivot-source-range	ตาราง/ช่วง
+xlsx.pivot-source-changed	เปลี่ยนแหล่งข้อมูล PivotTable แล้ว
+xlsx.pivot-drill-buttons	ปุ่ม +/-
+xlsx.pivot-drill-buttons-shown	แสดงปุ่ม +/- ของ PivotTable แล้ว
+xlsx.pivot-drill-buttons-hidden	ซ่อนปุ่ม +/- ของ PivotTable แล้ว
+xlsx.recommended-charts	แผนภูมิที่แนะนำ
+xlsx.recommended-chart-inserted	แทรกแผนภูมิที่แนะนำแล้ว
+xlsx.thesaurus	พจนานุกรมคำพ้อง
+xlsx.thesaurus.select-word	เลือกเซลล์ที่มีคำ
+xlsx.thesaurus.lookup	กำลังค้นหาคำพ้องของ "{word}"
+xlsx.chart-quick-layout	เค้าโครงด่วน
+xlsx.chart-quick-layout-1	เค้าโครง 1
+xlsx.chart-quick-layout-2	เค้าโครง 2
+xlsx.chart-quick-layout-3	เค้าโครง 3
+xlsx.chart-quick-layout-4	เค้าโครง 4
+xlsx.chart-quick-layout-5	เค้าโครง 5
+xlsx.chart-quick-layout-6	เค้าโครง 6
+xlsx.chart-quick-layout-7	เค้าโครง 7
+xlsx.chart-quick-layout-8	เค้าโครง 8
+xlsx.chart-quick-layout-9	เค้าโครง 9
+xlsx.chart-quick-layout-10	เค้าโครง 10
+xlsx.picture.compress	บีบอัดรูปภาพ
+xlsx.picture.compress.print	การพิมพ์ (220 ppi)
+xlsx.picture.compress.web	เว็บ (150 ppi)
+xlsx.picture.compress.email	อีเมล (96 ppi)
+xlsx.picture.compress.delete-crop	ลบบริเวณที่ครอบตัดและบีบอัด
+_xlsx.row-height	ความสูงแถว…
+_xlsx.row-height-pt	ความสูงแถว
+_xlsx.column-width	ความกว้างคอลัมน์…
+_xlsx.column-width-chars	ความกว้างคอลัมน์ (อักขระ)
+_xlsx.presets	ค่าที่กำหนดไว้ล่วงหน้า
+_xlsx.apply	ใช้
+_xlsx.applied	ใช้แล้ว
+_xlsx.enter-a-valid-number	โปรดป้อนตัวเลขที่ถูกต้อง
+_xlsx.banded-rows-enabled	เปิดแถวสลับสีแล้ว
+_xlsx.banded-rows-disabled	ปิดแถวสลับสีแล้ว
+_xlsx.banded-columns-enabled	เปิดคอลัมน์สลับสีแล้ว
+_xlsx.banded-columns-disabled	ปิดคอลัมน์สลับสีแล้ว
+_xlsx.pivot-layout-updated	อัปเดตเค้าโครงรายงานแล้ว
+_xlsx.pivot-compact-layout	แสดงแบบกะทัดรัด
+_xlsx.pivot-outline-layout	แสดงแบบโครงร่าง
+_xlsx.pivot-tabular-layout	แสดงแบบตาราง
+_xlsx.table-resize	ปรับขนาดตาราง…
+_xlsx.table-resized	ปรับขนาดตารางแล้ว
+xlsx.pivot-clear	ล้าง
+xlsx.pivot-clear-all	ล้างทั้งหมด
+xlsx.pivot-clear-filters	ล้างตัวกรอง
+xlsx.pivot-select	เลือก
+xlsx.pivot-select-entire-table	ทั้ง PivotTable
+xlsx.pivot-select-values	ค่า
+xlsx.pivot-select-labels	ป้ายกำกับ
+xlsx.pivot-blank-rows	แถวว่าง
+xlsx.pivot-insert-blank-line	แทรกบรรทัดว่างหลังแต่ละรายการ
+xlsx.pivot-remove-blank-line	ลบบรรทัดว่างหลังแต่ละรายการ
+xlsx.pivot-move	ย้าย PivotTable…
+xlsx.pivot-cleared	ล้าง PivotTable แล้ว
+xlsx.pivot-filters-cleared	ล้างตัวกรอง PivotTable แล้ว
+xlsx.recommended-pivots	PivotTable ที่แนะนำ
+xlsx.recommended-pivot-inserted	แทรก PivotTable ที่แนะนำแล้ว
+xlsx.pivot-styles	สไตล์ PivotTable
+xlsx.pivot-style-applied	ใช้สไตล์ PivotTable แล้ว
+xlsx.pivot-style.none	(ไม่มี)
+xlsx.recommended-pivot-tables	PivotTable ที่แนะนำ
+xlsx.pivot-row-headers	หัวแถว
+xlsx.pivot-col-headers	หัวคอลัมน์
+_xlsx.pivot-fields-cleared	ล้างฟิลด์ PivotTable แล้ว
+_xlsx.pivot-table-selected	เลือก PivotTable แล้ว
+_xlsx.pivot-table-moved	ย้าย PivotTable แล้ว
+_xlsx.blank-rows-inserted	แทรกบรรทัดว่างหลังแต่ละรายการแล้ว
+_xlsx.blank-rows-removed	ลบบรรทัดว่างหลังแต่ละรายการแล้ว
+_xlsx.row-headers-enabled	เปิดหัวแถวแล้ว
+_xlsx.row-headers-disabled	ปิดหัวแถวแล้ว
+_xlsx.col-headers-enabled	เปิดหัวคอลัมน์แล้ว
+_xlsx.col-headers-disabled	ปิดหัวคอลัมน์แล้ว
+_xlsx.pivot-style-applied	ใช้สไตล์ PivotTable "{style}" แล้ว
+_xlsx.cannot-use-on-multiple-selections	ใช้คำสั่งนี้กับการเลือกหลายรายการไม่ได้
+xlsx.match-entire-cell	จับคู่เนื้อหาทั้งเซลล์
+xlsx.find-all	ค้นหาทั้งหมด
+_xlsx.find-matches-count	พบ {n} เซลล์
+xlsx.find-results	ผลการค้นหา
+xlsx.comment-new	ความคิดเห็นใหม่
+xlsx.comment-reply	ตอบกลับความคิดเห็น…
+xlsx.table-insert-row-above	แทรกแถวตารางเหนือ
+xlsx.table-insert-row-below	แทรกแถวตารางใต้
+xlsx.table-insert-col-left	แทรกคอลัมน์ตารางทางซ้าย
+xlsx.table-insert-col-right	แทรกคอลัมน์ตารางทางขวา
+xlsx.table-delete-row	ลบแถวตาราง
+xlsx.table-delete-col	ลบคอลัมน์ตาราง
+_xlsx.cf-top	บน
+_xlsx.cf-bottom	ล่าง
+_xlsx.cf-items	รายการ
+_xlsx.cf-percent	% ของช่วงที่เลือก
+_xlsx.repeat-item-labels	ทำซ้ำป้ายกำกับรายการ
+xlsx.slicer-settings.name	ชื่อ
+xlsx.slicer-settings.name-in-use	ชื่อนี้ถูกใช้แล้ว
+xlsx.slicer-settings.style	สไตล์
+_xlsx.auto-fill	เติมอัตโนมัติ
+xlsx.sparkline-show-axis	แสดงแกน
+xlsx.sparkline-right-to-left	พล็อตข้อมูลจากขวาไปซ้าย
+xlsx.sparkline-min-individual	ค่าต่ำสุด: อัตโนมัติสำหรับแต่ละสปาร์คไลน์
+xlsx.sparkline-min-group	ค่าต่ำสุด: เท่ากันสำหรับสปาร์คไลน์ทั้งหมด
+xlsx.sparkline-min-custom	ค่าต่ำสุด: ค่ากำหนดเอง…
+xlsx.sparkline-max-individual	ค่าสูงสุด: อัตโนมัติสำหรับแต่ละสปาร์คไลน์
+xlsx.sparkline-max-group	ค่าสูงสุด: เท่ากันสำหรับสปาร์คไลน์ทั้งหมด
+xlsx.sparkline-max-custom	ค่าสูงสุด: ค่ากำหนดเอง…
+_xlsx.vertical-axis-min	ค่าต่ำสุดของแกนแนวตั้ง
+_xlsx.vertical-axis-max	ค่าสูงสุดของแกนแนวตั้ง
+_xlsx.automatic-for-each	อัตโนมัติ
+_xlsx.same-for-all	เท่ากันทั้งหมด
+_xlsx.custom-value	กำหนดเอง
+xlsx.sparkline-marker-colors	สีจุดข้อมูล
+xlsx.sparkline-weight	ความหนา
+xlsx.sparkline-empty-cells	เซลล์ว่าง
+xlsx.find-and-select	ค้นหาและเลือก
+xlsx.select-formulas	สูตร
+xlsx.select-notes	บันทึก
+xlsx.select-conditional-formats	การจัดรูปแบบตามเงื่อนไข
+xlsx.select-constants	ค่าคงที่
+xlsx.select-data-validation	การตรวจสอบความถูกต้องของข้อมูล
+xlsx.select-objects	เลือกออบเจ็กต์
+xlsx.format-as-table	จัดรูปแบบเป็นตาราง
+xlsx.format-as-table.light-1	อ่อน 1
+xlsx.format-as-table.light-9	อ่อน 9
+xlsx.format-as-table.medium-2	ปานกลาง 2
+xlsx.format-as-table.medium-4	ปานกลาง 4
+xlsx.format-as-table.medium-9	ปานกลาง 9
+xlsx.format-as-table.dark-1	เข้ม 1
+xlsx.format-as-table.dark-2	เข้ม 2
+xlsx.scale-to-fit	ปรับขนาดให้พอดี
+xlsx.scale-width-auto	ความกว้าง: อัตโนมัติ
+xlsx.scale-width-1	ความกว้าง: 1 หน้า
+xlsx.scale-width-2	ความกว้าง: 2 หน้า
+xlsx.scale-height-auto	ความสูง: อัตโนมัติ
+xlsx.scale-height-1	ความสูง: 1 หน้า
+xlsx.scale-height-2	ความสูง: 2 หน้า
+xlsx.print-scale-100	ขนาด: 100%
+xlsx.print-scale-80	ขนาด: 80%
+xlsx.scale-50	ขนาด: 50%
+xlsx.timeline.show-header	หัวเรื่อง
+xlsx.timeline.show-selection-label	ป้ายชื่อที่เลือก
+xlsx.timeline.show-time-level	ระดับเวลา
+xlsx.timeline.show-scroll-bar	แถบเลื่อน
+xlsx.table-select	เลือก
+xlsx.table-select-all	ทั้งตาราง
+xlsx.table-select-data	ข้อมูลตาราง
+xlsx.table-select-col	คอลัมน์ตาราง
+xlsx.table-select-col-data	ข้อมูลคอลัมน์ตาราง
+xlsx.table-select-row	แถวตาราง
+_xlsx.table-selected	เลือกตารางแล้ว
+xlsx.report-connections	การเชื่อมต่อรายงาน
+xlsx.names.scope	ขอบเขต
+xlsx.names.scope.workbook	สมุดงาน
+xlsx.names.scope.sheet	แผ่นงานปัจจุบัน
+xlsx.move-sheet-first	ย้ายไปไว้ต้น
+xlsx.move-sheet-last	ย้ายไปไว้ท้าย
+xlsx.move-copy-sheet	ย้ายหรือคัดลอก
+xlsx.sheet-transfer.title	ย้ายหรือคัดลอกแผ่นงาน
+xlsx.sheet-transfer.book	ไปยังสมุดงาน
+xlsx.sheet-transfer.before	ก่อนแผ่นงาน
+xlsx.sheet-transfer.to-end	(ย้ายไปไว้ท้าย)
+xlsx.sheet-transfer.copy	สร้างสำเนา
+xlsx.sheet-transfer.this-book	{name} (สมุดงานนี้)
+xlsx.sheet-transfer.closed	สมุดงานปลายทางถูกปิดแล้ว
+xlsx.sheet-transfer.last-sheet	สมุดงานต้องมีแผ่นงานอย่างน้อยหนึ่งแผ่น แผ่นงานนี้จึงย้ายไปสมุดงานอื่นไม่ได้ ให้สร้างสำเนา หรือเพิ่มแผ่นงานก่อน
+xlsx.sheet-transfer.failed	ย้ายหรือคัดลอกแผ่นงานไม่สำเร็จ
+xlsx.unhide-all-sheets	แสดงแผ่นงานทั้งหมด
+xlsx.status-bar-summary	สรุปบนแถบสถานะ
+xlsx.status-summary-average	ค่าเฉลี่ย
+xlsx.status-summary-count	จำนวน
+xlsx.status-summary-num-count	จำนวนตัวเลข
+xlsx.status-summary-min	ค่าต่ำสุด
+xlsx.status-summary-max	ค่าสูงสุด
+xlsx.status-summary-sum	ผลรวม
+xlsx.cf.preset-red	เติมสีแดงอ่อนพร้อมข้อความสีแดงเข้ม
+xlsx.cf.preset-yellow	เติมสีเหลืองพร้อมข้อความสีเหลืองเข้ม
+xlsx.cf.preset-green	เติมสีเขียวพร้อมข้อความสีเขียวเข้ม
+xlsx.cf.preset-red-text	ข้อความสีแดง
+xlsx.cf.filter-sheet	แผ่นงานนี้
+xlsx.cf.filter-selection	ที่เลือกอยู่
+xlsx.validation.apply-same	ใช้การเปลี่ยนแปลงนี้กับเซลล์อื่นทั้งหมดที่มีการตั้งค่าเหมือนกัน
+xlsx.validation.select-same	เลือกเซลล์ที่มีการตรวจสอบข้อมูลเหมือนกัน
+xlsx.validation.select-all	เลือกเซลล์ที่มีการตรวจสอบข้อมูลทั้งหมด
+xlsx.validation.next-invalid	ข้อมูลที่ไม่ถูกต้องถัดไป
+xlsx.formula-auditing	การตรวจสอบสูตร
+xlsx.filter-by-selected-icon	กรองตามไอคอนของเซลล์ที่เลือก
+xlsx.sort-by-selected-color	นำสีของเซลล์ที่เลือกขึ้นไว้ด้านบน
+xlsx.sort-by-selected-font-color	นำสีแบบอักษรของเซลล์ที่เลือกขึ้นไว้ด้านบน
+xlsx.sort-by-selected-icon	นำไอคอนของเซลล์ที่เลือกขึ้นไว้ด้านบน
+xlsx.sort-copy-level	คัดลอกระดับ
+xlsx.sort-icon-key	ไอคอนการจัดรูปแบบตามเงื่อนไข: {set} ({id})
+xlsx.find-prev	ค้นหาย้อนกลับ
+xlsx.find-within-workbook	ค้นหาในสมุดงาน
+xlsx.find-by-columns	ค้นหาตามคอลัมน์
+xlsx.find-include-comments	รวมหมายเหตุและความเห็น
+xlsx.link-display-text	ข้อความที่แสดง
+xlsx.link-tooltip	คำแนะนำหน้าจอ
+xlsx.link-places-in-workbook	ตำแหน่งในเอกสารนี้
+xlsx.select-blanks	ช่องว่าง
+xlsx.select-visible-cells	เซลล์ที่มองเห็น
+xlsx.select-current-region	ช่วงปัจจุบัน
+xlsx.cell-select-special	ไปที่แบบพิเศษ
+xlsx.use-selected-cell	ใช้เซลล์ที่เลือก
+xlsx.subtotal-select-all	เลือกทั้งหมด
+xlsx.subtotal-unselect-all	ล้างทั้งหมด
+xlsx.subtotal-use-selection	ใช้ที่เลือก
+xlsx.data-tools	เครื่องมือข้อมูล
+xlsx.what-if-analysis	การวิเคราะห์สมมติฐาน
+xlsx.consolidate-add-selection	เพิ่มที่เลือก
+xlsx.consolidate-clear-all	ล้างทั้งหมด
+xlsx.scenario-duplicate	ทำซ้ำ
+xlsx.solver.reset-all	รีเซ็ตทั้งหมด
+xlsx.pivot.sum-of	ผลรวมของ {name}
+xlsx.pivot.count-of	จำนวนของ {name}
+xlsx.size.preset-default-row	18.75 pt (ค่าเริ่มต้น)
+xlsx.size.preset-chars	{n} อักขระ
+xlsx.size.preset-default-column	8.43 อักขระ (ค่าเริ่มต้น)
+_xlsx.data-validation	การตรวจสอบข้อมูล
+_xlsx.clear-all	ล้างทั้งหมด
+_xlsx.remove-duplicates	ลบรายการซ้ำ
+xlsx.shape-panel.fill-color	สีการเติม
+xlsx.shape-panel.outline-color	สีเส้นขอบ
+xlsx.shape-panel.outline-width	ความหนาเส้นขอบ
+xlsx.shape-panel.text-size	ขนาดข้อความ
+xlsx.shape-panel.title	จัดรูปแบบรูปร่าง
+xlsx.paste-options-button	ตัวเลือกการวาง
+xlsx.qa.button	การวิเคราะห์ด่วน
+xlsx.qa.formatting	การจัดรูปแบบ
+xlsx.qa.charts	แผนภูมิ
+xlsx.qa.totals	ผลรวม
+xlsx.qa.tables	ตาราง
+xlsx.qa.sparklines	สปาร์กไลน์
+xlsx.fndesc.sum	บวกตัวเลขเข้าด้วยกัน
+xlsx.fndesc.average	หาค่าเฉลี่ยของตัวเลข
+xlsx.fndesc.count	นับเซลล์ที่มีตัวเลข
+xlsx.fndesc.counta	นับเซลล์ที่ไม่ว่าง
+xlsx.fndesc.max	หาตัวเลขที่มากที่สุด
+xlsx.fndesc.min	หาตัวเลขที่น้อยที่สุด
+xlsx.fndesc.ibis.fieldmatch	เปรียบเทียบค่าสองค่าเป็นวันที่ ที่อยู่ เพศ ชื่อ การอ่านคานะ ชื่อพร้อมการอ่าน โทรศัพท์ รหัสไปรษณีย์ (postal) อีเมล หมายเลขนิติบุคคลของญี่ปุ่น (corporate-number) หมายเลขประจำตัวบุคคลของญี่ปุ่น (mynumber) หมายเลขใบขับขี่ของญี่ปุ่น (drivers-license) หรือหมายเลขหนังสือเดินทางของญี่ปุ่นหรือ MRZ สองบรรทัด (passport-jp) คืนค่า 2 เมื่อตรงกันหลังปรับรูปแบบ 1 เมื่ออาจตรงกัน 0 เมื่อไม่ตรงกัน หรือ #N/A เมื่อเปรียบเทียบไม่ได้ สำหรับที่อยู่และชื่อ อาร์กิวเมนต์ที่สี่ระบุอักขระตัวแทนเพิ่มเติมได้
+xlsx.fndesc.ibis.recordmatch	รวมระดับการจับคู่ของแต่ละฟิลด์ ช่วงเดียวคืนผลลัพธ์หนึ่งรายการต่อแถว คืน 0 ถ้ามีฟิลด์ใดไม่ตรงกัน คืน 2 ถ้าทุกฟิลด์ตรงกัน คืน 1 ถ้าต้องตรวจทาน หรือ #N/A ถ้าไม่มีฟิลด์ใดเปรียบเทียบได้
+xlsx.fndesc.if	ให้ค่าหนึ่งหรืออีกค่า ขึ้นอยู่กับว่าเงื่อนไขเป็นจริงหรือไม่
+xlsx.fndesc.iferror	ให้ค่าอื่นก็ต่อเมื่อสูตรให้ผลเป็นข้อผิดพลาด
+xlsx.fndesc.ifs	ตรวจสอบหลายเงื่อนไขตามลำดับ และให้ค่าของเงื่อนไขแรกที่เป็นจริง
+xlsx.fndesc.and	ตรวจว่าเงื่อนไขทั้งหมดเป็นจริง
+xlsx.fndesc.or	ตรวจว่ามีเงื่อนไขอย่างน้อยหนึ่งข้อเป็นจริง
+xlsx.fndesc.not	เปลี่ยนจริงเป็นเท็จ และเท็จเป็นจริง
+xlsx.fndesc.vlookup	ค้นค่าในคอลัมน์ซ้ายสุดของตาราง และให้ค่าจากอีกคอลัมน์ของแถวนั้น
+xlsx.fndesc.xlookup	ค้นค่าในช่วงหนึ่ง และให้ค่าที่ตรงกันจากอีกช่วงหนึ่ง
+xlsx.fndesc.hlookup	ค้นค่าในแถวบนสุดของตาราง และให้ค่าจากอีกแถวของคอลัมน์นั้น
+xlsx.fndesc.index	ให้ค่าที่แถวและคอลัมน์ที่กำหนดของช่วง
+xlsx.fndesc.match	ให้ตำแหน่งของค่าในช่วง
+xlsx.fndesc.countif	นับเซลล์ที่ตรงกับเงื่อนไข
+xlsx.fndesc.sumif	บวกเฉพาะเซลล์ที่ตรงกับเงื่อนไข
+xlsx.fndesc.averageif	หาค่าเฉลี่ยเฉพาะเซลล์ที่ตรงกับเงื่อนไข
+xlsx.fndesc.countifs	นับเซลล์ที่ตรงกับเงื่อนไขทั้งหมดหลายข้อ
+xlsx.fndesc.sumifs	บวกเฉพาะเซลล์ที่ตรงกับเงื่อนไขทั้งหมดหลายข้อ
+xlsx.fndesc.round	ปัดตัวเลขให้เหลือจำนวนหลักที่กำหนด
+xlsx.fndesc.roundup	ปัดตัวเลขขึ้นให้เหลือจำนวนหลักที่กำหนด
+xlsx.fndesc.rounddown	ปัดตัวเลขลงให้เหลือจำนวนหลักที่กำหนด
+xlsx.fndesc.int	ตัดทศนิยมทิ้ง เหลือเป็นจำนวนเต็ม
+xlsx.fndesc.abs	ให้ขนาดของตัวเลขโดยไม่คิดเครื่องหมาย
+xlsx.fndesc.mod	ให้เศษที่เหลือจากการหาร
+xlsx.fndesc.power	ยกตัวเลขเป็นกำลัง
+xlsx.fndesc.sqrt	ให้รากที่สองของตัวเลข
+xlsx.fndesc.concat	รวมข้อความของหลายสตริงหรือช่วง
+xlsx.fndesc.textjoin	รวมข้อความหลายชิ้นโดยมีตัวคั่นอยู่ระหว่างกัน
+xlsx.fndesc.left	ดึงจำนวนอักขระจากต้นของข้อความ
+xlsx.fndesc.right	ดึงจำนวนอักขระจากท้ายของข้อความ
+xlsx.fndesc.mid	ดึงจำนวนอักขระจากกลางของข้อความ
+xlsx.fndesc.len	ให้ความยาวของข้อความ
+xlsx.fndesc.trim	ลบช่องว่างที่เกินออกจากข้อความ
+xlsx.fndesc.upper	เปลี่ยนตัวอักษรเป็นตัวพิมพ์ใหญ่
+xlsx.fndesc.lower	เปลี่ยนตัวอักษรเป็นตัวพิมพ์เล็ก
+xlsx.fndesc.text	เปลี่ยนตัวเลขเป็นข้อความตามรูปแบบตัวเลขที่กำหนด
+xlsx.fndesc.value	เปลี่ยนข้อความที่ดูเหมือนตัวเลขเป็นตัวเลข
+xlsx.fndesc.today	ให้วันที่วันนี้
+xlsx.fndesc.now	ให้วันที่และเวลาปัจจุบัน
+xlsx.fndesc.date	สร้างวันที่จากปี เดือน และวัน
+xlsx.fndesc.year	ดึงปีออกจากวันที่
+xlsx.fndesc.month	ดึงเดือนออกจากวันที่
+xlsx.fndesc.day	ดึงวันออกจากวันที่
+xlsx.fndesc.filter	ดึงเฉพาะแถวที่ตรงกับเงื่อนไข
+xlsx.fndesc.sort	ให้ช่วงที่เรียงลำดับแล้ว
+xlsx.fndesc.unique	ให้รายการค่าที่ตัดค่าซ้ำออกแล้ว
+xlsx.function.title	แทรกฟังก์ชัน
+xlsx.function.search	ค้นหาด้วยชื่อหรือด้วยสิ่งที่ต้องการทำ
+xlsx.function.pick	เลือกฟังก์ชัน
+xlsx.function.argument	อาร์กิวเมนต์ {n}
+xlsx.function.optional	 (ไม่บังคับ)
+xlsx.function.add-argument	เพิ่มอาร์กิวเมนต์
+xlsx.function.result	ผลลัพธ์: {value}
+xlsx.function.ok	ตกลง
+xlsx.word-count.selection	ที่เลือก
+xlsx.word-count.sheet	ทั้งแผ่นงาน
+xlsx.word-count.cells	เซลล์ที่มีข้อมูล
+xlsx.page-break-preview-page	หน้า {page}
+_xlsx.headings	แสดงหัวเรื่อง
+xlsx.delete-menu	ลบแถว คอลัมน์ เซลล์
+xlsx.sheet-menu	แผ่นงาน
+xlsx.view-mode	โหมดมุมมอง
+xlsx.insert-cells-menu	แทรกเซลล์
+xlsx.notes-comments-menu	หมายเหตุ/ความเห็น
+xlsx.recommended-charts.empty	ไม่มีข้อมูลตัวเลขในที่เลือก จะแทรกแผนภูมิที่มีข้อมูลตัวอย่าง
+
+xlsx.range-field.pick	เลือกช่วงในแผ่นงาน
+chart.ui.add	เพิ่ม
+chart.ui.axes-legend	แกนและคำอธิบายแผนภูมิ
+chart.ui.overall	โดยรวม
+chart.ui.horizontal-axis	แนวนอน
+chart.ui.left-axis	แกนซ้าย
+chart.ui.right-axis	แกนขวา
+chart.ui.edit-axis	แก้ไขแกน
+chart.ui.data	ข้อมูล
+chart.ui.display	การแสดงผล
+chart.ui.analysis	การวิเคราะห์
+chart.ui.name	ชื่อชุดข้อมูล
+chart.ui.categories	ช่วงหมวดหมู่
+chart.ui.values	ช่วงค่า
+chart.ui.use-axis	แกน
+chart.ui.marker-size	ขนาดเครื่องหมาย
+chart.ui.order	ลำดับ
+chart.ui.period	ช่วงเวลา
+chart.ui.error-value	ค่า
+chart.ui.edit-series	แก้ไขชุดข้อมูล
+chart.ui.invalid-series	ป้อนช่วงของแผ่นงาน ความหนาเส้น และขนาดเครื่องหมายที่ถูกต้อง
+chart.ui.edit	แก้ไข
+chart.ui.ok	ตกลง
+chart.ui.type	ประเภทแผนภูมิ
+chart.ui.smooth	เส้นเรียบ
+chart.ui.kind-settings	การตั้งค่าเฉพาะของแผนภูมิ
+chart.ui.visible-data	ข้อมูลที่แสดง
+chart.ui.template-placement	เทมเพลตและตำแหน่ง
+chart.ui.horizontal-categories	หมวดหมู่แนวนอน
+chart.ui.combination	แผนภูมิผสม
+chart.ui.left-short	ซ้าย
+chart.ui.right-short	ขวา
+chart.ui.type-unsupported	ไม่รองรับการแปลงเป็นรายชุด
+chart.ui.type-family	คนละตระกูลแผนภูมิ
+chart.ui.type-three-d	เปลี่ยนประเภท 3 มิติทั้งแผนภูมิ
+chart.ui.type-round-mixed	ไม่สามารถรวมแผนภูมิวงกลมกับวงแหวนได้
+chart.ui.type-orientation	ทิศทางแกนต่างกัน
+chart.ui.analysis-unsupported	เส้นแนวโน้มและแถบค่าความคลาดเคลื่อนใช้กับแผนภูมิประเภทนี้ไม่ได้
+chart.ui.error-direction	ทิศทางความคลาดเคลื่อน
+chart.ui.left-value-axis	แกนค่าแนวตั้งซ้าย
+chart.ui.right-value-axis	แกนค่าแนวตั้งขวา
+chart.ui.bottom-value-axis	แกนค่าแนวนอนล่าง
+chart.ui.top-value-axis	แกนค่าแนวนอนบน
+chart.ui.vertical-categories	แกนหมวดหมู่แนวตั้ง
+chart.ui.vertical-categories-label	หมวดหมู่แนวตั้ง
+chart.ui.horizontal-values	ค่าแนวนอน
+chart.ui.horizontal-value-axis	แกนค่าแนวนอน
+chart.ui.bottom-short	ล่าง
+chart.ui.top-short	บน
+
+chart.ui.axes	แกน
+chart.ui.show-title	แสดงชื่อแผนภูมิ
+chart.ui.style-standard	มาตรฐาน
+chart.ui.style-simple	เรียบง่าย
+chart.ui.style-framed	มีกรอบ
+chart.ui.style-dark	เข้ม
+chart.ui.style-custom	กำหนดเอง
+
+xlsx.function.not-found	ไม่พบฟังก์ชัน
+
+xlsx.validation.tools	ตรวจสอบข้อมูลที่มีอยู่
+
+xlsx.cf.rule	กฎ
+xlsx.cf.other-rule	กฎอื่น
+xlsx.cf.manage-title	กฎการจัดรูปแบบตามเงื่อนไข
+xlsx.cf.edit-title	แก้ไขกฎการจัดรูปแบบตามเงื่อนไข
+
+
+xlsx.sort-level.edit	แก้ไขเงื่อนไขการเรียงลำดับ
+
+xlsx.sort.has-header	ใช้แถวแรกเป็นหัวเรื่อง
+
+xlsx.sort-realtime	อัปเดตแบบเรียลไทม์
+
+text-columns.quote-label	ตัวกำกับข้อความ
+text-columns.column-label	คอลัมน์ {n}
+
+xlsx.sort.key.cell-color	สีเซลล์
+xlsx.sort.key.font-color	สีแบบอักษร
+xlsx.sort.key.icon	ไอคอน
+
+xlsx.sparkline.low-point	จุดต่ำสุด
+xlsx.watch.invalid-cell	ป้อนการอ้างอิงเซลล์ที่ถูกต้อง
+xlsx.shape-panel.height	ความสูง
+xlsx.shape-panel.width	ความกว้าง
+xlsx.shape-panel.rotation	การหมุน
+xlsx.shape-panel.horizontal	ตำแหน่งแนวนอน
+xlsx.shape-panel.vertical	ตำแหน่งแนวตั้ง
+chart.ui.first-cell-name	ใช้เซลล์แรกเป็นชื่อชุดข้อมูล
+xlsx.infobar.final.title	ทำเครื่องหมายเป็นฉบับสุดท้ายแล้ว
+xlsx.infobar.final.message	ผู้เขียนทำเครื่องหมายสมุดงานนี้เป็นฉบับสุดท้ายเพื่อไม่ให้แก้ไข
+xlsx.infobar.final.edit-anyway	แก้ไขต่อไป
+xlsx.infobar.legacy.title	[โหมดความเข้ากันได้] (Excel 97-2003)
+xlsx.infobar.legacy.message	สมุดงานนี้เปิดในรูปแบบเก่า (โหมดความเข้ากันได้) แปลงเป็นรูปแบบปัจจุบันเพื่อใช้ฟีเจอร์ใหม่ทั้งหมด
+xlsx.infobar.legacy.convert	แปลงเป็นรูปแบบล่าสุด
+xlsx.print-panel.title	พิมพ์
+xlsx.print-panel.note	ในสภาพแวดล้อมนี้ การพิมพ์จะสร้างไฟล์ PDF และเปิดด้วยแอปเริ่มต้น พิมพ์จากแอปนั้น
+xlsx.paste-names.title	ชื่อขัดแย้งกัน
+xlsx.paste-names.title-duplicate	ชื่อซ้ำ
+xlsx.paste-names.exists	มีชื่อ '{name}' อยู่แล้ว หากต้องการใช้ชื่อนั้น คลิกใช่ หากต้องการเปลี่ยนชื่อ '{name}' สำหรับการวางนี้ คลิกไม่ใช่แล้วป้อนชื่อใหม่
+xlsx.paste-names.duplicate	มีชื่อเดียวกันอยู่แล้วในแผ่นงานปลายทาง
+xlsx.paste-names.new-name	ชื่อใหม่
+xlsx.paste-names.invalid	ไม่สามารถใช้ชื่อนี้ได้ ป้อนชื่อที่ยังไม่มีใครใช้
+xlsx.paste-names.yes-to-all	ใช่ทั้งหมด
+xlsx.print-panel.scale-100	100%
+xlsx.status.mode-enter	ป้อน
+xlsx.status.mode-edit	แก้ไข
+xlsx.names.title	ตัวจัดการชื่อ
+xlsx.names.search.placeholder	ค้นหาชื่อและการอ้างอิง
+xlsx.names.filter.button	ตัวกรอง
+xlsx.names.filter.scope-all	ขอบเขต: ทั้งหมด
+xlsx.names.filter.scope-book	ขอบเขต: สมุดงาน
+xlsx.names.filter.scope-sheet	ขอบเขต: แผ่นงาน {sheet}
+xlsx.names.filter.kind-range	ประเภท: ช่วง
+xlsx.names.filter.kind-constant	ประเภท: ค่าคงที่
+xlsx.names.filter.kind-formula	ประเภท: สูตร
+xlsx.names.filter.kind-lambda	ประเภท: LAMBDA
+xlsx.names.filter.errors-only	เฉพาะชื่อที่มีข้อผิดพลาด
+xlsx.names.filter.hide-helpers	ซ่อนชื่อตัวช่วย (ขึ้นต้นด้วย _ หรือ ¥)
+xlsx.names.filter.clear	ล้างตัวกรอง
+xlsx.names.count	ชื่อ {total} รายการ
+xlsx.names.count-filtered	แสดง {shown} จาก {total}
+xlsx.names.col.name	ชื่อ
+xlsx.names.col.value	ค่า
+xlsx.names.col.ref	อ้างถึง
+xlsx.names.col.scope	ขอบเขต
+xlsx.names.col.kind	ประเภท
+xlsx.names.kind.error	ข้อผิดพลาด: การอ้างอิงไม่ถูกต้อง
+xlsx.names.value.function	(ฟังก์ชัน)
+xlsx.names.empty.none	ยังไม่มีชื่อ
+xlsx.names.empty.nomatch	ไม่มีชื่อที่ตรงกัน
+xlsx.names.scope.book	สมุดงาน
+xlsx.names.dialog.title-new	ชื่อใหม่
+xlsx.names.dialog.title-edit	แก้ไขชื่อ
+xlsx.names.dialog.name	ชื่อ
+xlsx.names.dialog.scope	ขอบเขต
+xlsx.names.dialog.ref	อ้างถึง
+xlsx.names.dialog.current-value	ค่าปัจจุบัน
+xlsx.names.dialog.lambda-args	พารามิเตอร์
+xlsx.names.dialog.arg-required	ต้องระบุ
+xlsx.names.dialog.arg-optional	ไม่บังคับ
+xlsx.names.dialog.length	{n} อักขระ
+xlsx.names.dialog.error-ref	แผ่นงานหรือเซลล์ที่อ้างถึงถูกลบไปแล้ว เลือกการอ้างอิงใหม่
+xlsx.names.action.add	เพิ่ม
+xlsx.names.action.update	อัปเดต
+xlsx.names.action.cancel	ยกเลิก
+xlsx.names.action.edit-row	แก้ไข: {name}
+xlsx.names.action.delete-row	ลบ: {name}
+xlsx.names.action.more	การดำเนินการเพิ่มเติม
+xlsx.names.menu.paste	วางรายการลงในแผ่นงาน (ชื่อที่แสดง {n} รายการที่ {cell})
+xlsx.names.menu.copy	คัดลอกชื่อที่แสดงเป็น TSV
+xlsx.names.menu.create-from-selection	สร้างจากที่เลือก (แถวบนสุด)
+xlsx.names.menu.create-left	สร้างจากที่เลือก (คอลัมน์ซ้ายสุด)
+xlsx.names.menu.create-both	สร้างจากที่เลือก (แถวบนสุดและคอลัมน์ซ้ายสุด)
+xlsx.names.menu.delete-errors	ลบชื่อที่มีข้อผิดพลาดทั้งหมด ({n})
+xlsx.names.err.empty	ป้อนชื่อ
+xlsx.names.err.cell-ref	ชื่อห้ามมีรูปแบบเหมือนการอ้างอิงเซลล์
+xlsx.names.err.first-char	อักขระตัวแรกต้องเป็นตัวอักษร _ หรือ ¥
+xlsx.names.err.chars	ไม่อนุญาตให้มีการเว้นวรรคและสัญลักษณ์อื่นนอกจาก . และ _
+xlsx.names.err.dupe-book	มีชื่อนี้อยู่ในสมุดงานแล้ว
+xlsx.names.err.dupe-sheet	มีชื่อนี้อยู่ในแผ่นงาน "{sheet}" แล้ว
+xlsx.names.err.ref-empty	ป้อนการอ้างอิงหรือสูตร
+xlsx.names.status.invalid-name	"{name}" ใช้เป็นชื่อไม่ได้
+xlsx.names.toast.added	เพิ่มชื่อ "{name}" แล้ว
+xlsx.names.toast.updated	อัปเดตชื่อ "{name}" แล้ว
+xlsx.names.toast.deleted	ลบชื่อ "{name}" แล้ว (เลิกทำเพื่อกู้คืน)
+xlsx.names.toast.pasted	วางชื่อ {n} รายการที่ {cell} แล้ว (เลิกทำเพื่อกู้คืน)
+xlsx.names.toast.deleted-errors	ลบชื่อที่มีข้อผิดพลาด {n} รายการแล้ว (เลิกทำเพื่อกู้คืน)
+xlsx.names.toast.copied	คัดลอกชื่อ {n} รายการแล้ว
+xlsx.cf.fill-color	สีการเติม
+xlsx.cf.text-color	สีข้อความ
+xlsx.cf.stop-if-true	หยุดถ้าเป็นจริง
+xlsx.cf.no-rules	ไม่มีกฎ
+xlsx.format-pane.tab-format	รูปแบบ
+xlsx.format-pane.tab-border	เส้นขอบ
+xlsx.format-pane.tab-protection	การป้องกัน
+xlsx.table-design.tab-design	ออกแบบ
+xlsx.table-design.tab-commands	คำสั่ง
+xlsx.pivot-fields.search-placeholder	ค้นหาฟิลด์
+xlsx.pivot-fields.count-all	{n} ฟิลด์
+xlsx.pivot-fields.count-found	{n} จาก {total} ฟิลด์
+xlsx.pivot-fields.hint	ลากฟิลด์ หรือทำเครื่องหมายเพื่อวางฟิลด์
+xlsx.pivot-fields.column-field	ฟิลด์
+xlsx.pivot-fields.column-area	วางใน
+xlsx.pivot-fields.no-match	ไม่มีฟิลด์ที่ตรงกัน
+xlsx.pivot-fields.layout-title	การจัดวาง
+xlsx.pivot-fields.layout-note	สรุปตามลำดับนี้
+xlsx.pivot-fields.drop-here	ลากฟิลด์มาวางที่นี่
+xlsx.pivot-fields.action.value-settings	การตั้งค่าฟิลด์ค่า
+xlsx.pivot-fields.action.field-settings	การตั้งค่าฟิลด์
+xlsx.pivot-fields.action.remove	นำ {name} ออกจากการจัดวาง
+xlsx.pivot-field.title	การตั้งค่าฟิลด์
+xlsx.pivot-value.title	การตั้งค่าฟิลด์ค่า
+xlsx.pivot-value.tab-summarize	สรุปค่าตาม
+xlsx.pivot-value.tab-show-as	แสดงค่าเป็น
+xlsx.pivot-value.source-name	ชื่อต้นทาง
+xlsx.pivot-value.custom-name	ชื่อกำหนดเอง
+xlsx.pivot-value.summarize-by	สรุปฟิลด์ค่าตาม
+xlsx.pivot-value.summarize-help	เลือกประเภทการคำนวณที่ต้องการใช้สรุปข้อมูลจากฟิลด์ที่เลือก
+xlsx.pivot-value.number-format	รูปแบบตัวเลข
+xlsx.pivot-value.sample	ตัวอย่าง: {sample}
+xlsx.pivot-value.show-as	แสดงค่าเป็น
+xlsx.pivot-value.base-field	ฟิลด์ฐาน
+xlsx.pivot-value.base-item	รายการฐาน
+xlsx.pivot-value.not-needed	(ไม่จำเป็น)
+xlsx.pivot-value.fn.sum	ผลรวม
+xlsx.pivot-value.fn.count	จำนวน
+xlsx.pivot-value.fn.average	ค่าเฉลี่ย
+xlsx.pivot-value.fn.max	ค่าสูงสุด
+xlsx.pivot-value.fn.min	ค่าต่ำสุด
+xlsx.pivot-value.fn.product	ผลคูณ
+xlsx.pivot-value.fn.count-numbers	นับตัวเลข
+xlsx.pivot-value.fn.stddev	ส่วนเบี่ยงเบนมาตรฐาน
+xlsx.pivot-value.fn.stddevp	ส่วนเบี่ยงเบนมาตรฐานของประชากร
+xlsx.pivot-value.fn.var	ความแปรปรวน
+xlsx.pivot-value.fn.varp	ความแปรปรวนของประชากร
+xlsx.format-pane.category	รูปแบบตัวเลข
+xlsx.format-pane.angle	องศา
+xlsx.format-pane.size	ขนาด
+xlsx.format-pane.style	รูปแบบ
+xlsx.recommended-charts.menu	แผนภูมิที่แนะนำ...
+xlsx.pivot-expand-collapse	ขยาย/ยุบ
+xlsx.pivot-expand	ขยาย
+xlsx.pivot-collapse	ยุบ
+xlsx.pivot-expand-field	ขยายฟิลด์
+xlsx.pivot-collapse-field	ยุบฟิลด์
+xlsx.pivot-select-an-item	เลือกเซลล์ของรายการด้วยปุ่ม +/-
+xlsx.pivot.cannot-change-part	ไม่สามารถเปลี่ยนส่วนนี้ของรายงาน PivotTable ได้
+xlsx.pivot.affects-pivot	ไม่สามารถเปลี่ยนเซลล์ที่เลือกได้ เพราะจะกระทบ PivotTable ใช้รายการฟิลด์เพื่อเปลี่ยนรายงาน หากต้องการแทรกหรือลบเซลล์ ให้ย้าย PivotTable แล้วลองอีกครั้ง
+xlsx.pivot.name-exists	มีชื่อฟิลด์ PivotTable นี้อยู่แล้ว
+xlsx.pivot.name-null	ไม่สามารถป้อนค่าว่าง (null) เป็นชื่อรายการหรือชื่อฟิลด์ในรายงาน PivotTable ได้
+xlsx.pivot.name-formula	ไม่สามารถป้อนสูตรเป็นชื่อรายการหรือชื่อฟิลด์ในรายงาน PivotTable ได้
+xlsx.pivot.not-an-item	'{item}' ไม่ใช่รายการในฟิลด์นี้
+xlsx.format-pane.live-update	อัปเดตสด
+xlsx.format-pane.rotation-numeric	ตัวเลข
+xlsx.format-pane.underline	ขีดเส้นใต้
+xlsx.format-pane.stop-color	สีจุดหยุด
+xlsx.format-pane.stop-position	ตำแหน่งจุดหยุด
+xlsx.format-pane.remove-stop	ลบจุดหยุด
+xlsx.margins-normal	ปกติ
+xlsx.margins-wide	กว้าง
+xlsx.margins-narrow	แคบ
+xlsx.margins-custom	ระยะขอบกำหนดเอง…
+xlsx.hf.back-to-page-setup	กลับไปที่การตั้งค่าหน้า
+xlsx.validation.list-needs-extension	การตั้งค่านี้ไม่มีใน Excel (การตรวจสอบข้อมูลจะไม่ทำงานใน Excel) ต้องการใช้หรือไม่
+xlsx.design-mode.close	ปิดโหมดออกแบบ
+xlsx.sheet.delete-ask	ต้องการลบแผ่นงานหรือไม่
+xlsx.grid.menu-insert-columns	แทรกคอลัมน์…
+xlsx.grid.menu-insert-rows	แทรกแถว…
+xlsx.grid.menu-shrink-columns	ย่อให้ถึงคอลัมน์สุดท้ายที่มีข้อมูล
+xlsx.grid.menu-shrink-rows	ย่อให้ถึงแถวสุดท้ายที่มีข้อมูล
+xlsx.grid.insert-above-n	แทรกแถวเหนือ…
+xlsx.grid.insert-below-n	แทรกแถวใต้…
+xlsx.grid.insert-left-n	แทรกคอลัมน์ด้านซ้าย…
+xlsx.grid.insert-right-n	แทรกคอลัมน์ด้านขวา…
+xlsx.grid.add-columns-title	แทรกคอลัมน์
+xlsx.grid.add-columns-message	จำนวนคอลัมน์ที่จะเพิ่ม (1 ถึง {max}):
+xlsx.grid.add-rows-title	แทรกแถว
+xlsx.grid.add-rows-message	จำนวนแถวที่จะเพิ่ม (1 ถึง {max}):
+xlsx.grid.plus-column	เพิ่มคอลัมน์ (คลิกขวา: หลายคอลัมน์)
+xlsx.grid.plus-row	เพิ่มแถว (คลิกขวา: หลายแถว)
+xlsx.grid.at-limit-columns	ตารางนี้มีจำนวนคอลัมน์มากที่สุดที่ทำได้แล้ว
+xlsx.grid.at-limit-rows	ตารางนี้มีจำนวนแถวมากที่สุดที่ทำได้แล้ว
+xlsx.grid.paste-trimmed	ข้อมูลที่วางมีขนาดใหญ่กว่าตารางที่ใหญ่ที่สุด ({columns} คอลัมน์ x {rows} แถว) ส่วนที่อยู่นอกตารางถูกละไว้
+xlsx.machine-readability-check	หน่วยงานดิจิทัล: ตรวจสอบความสามารถในการอ่านด้วยเครื่อง…
+xlsx.machine.title	ความสามารถในการอ่านด้วยเครื่อง
+xlsx.machine.desc	ตรวจสอบความสอดคล้องกับ "{rule}" ของหน่วยงานดิจิทัล เทียบเท่ากับ {tool} ver.{version}
+xlsx.machine.rule-link	กฎเกณฑ์เรื่องความสามารถในการอ่านด้วยเครื่องของข้อมูลการบริหาร
+xlsx.machine.tool-link	Harunobu
+xlsx.machine.realtime	ตรวจสอบแบบเรียลไทม์
+xlsx.machine.passed	ไม่พบปัญหาเรื่องความสามารถในการอ่านด้วยเครื่อง
+xlsx.machine.passed-sub	ไม่พบเซลล์ที่รวมกัน แถวหรือคอลัมน์ที่ซ่อน สูตร หรือออบเจ็กต์
+xlsx.machine.scope-note	ตรวจเฉพาะรายการที่ตัดสินได้จากเนื้อหาของแผ่นงาน ไม่รวมตารางรหัส รหัสพื้นที่ หน่วย และรายการทำนองนี้
+xlsx.machine.recheck	ตรวจสอบอีกครั้ง
+xlsx.machine.recheck-done	ตรวจสอบอีกครั้งเสร็จสมบูรณ์
+xlsx.machine.issue-title	[{id}] {sheet}: {title} ({count})
+xlsx.machine.examples	ตัวอย่าง: {cells}
+xlsx.machine.multiple-tables.title	แผ่นงานมีตารางมากกว่าหนึ่งตาราง
+xlsx.machine.multiple-tables.desc	ให้มีหนึ่งตารางต่อหนึ่งแผ่นงาน ย้ายตารางอื่นไปไว้ในแผ่นงานของตนเอง
+xlsx.machine.split-data.title	ข้อมูลถูกแบ่งด้วยแถวหรือคอลัมน์ว่าง
+xlsx.machine.split-data.desc	ลบแถวและคอลัมน์ว่างที่ใช้จัดหน้า เพื่อให้ตารางเป็นชิ้นเดียวกัน
+xlsx.machine.stray-info.title	มีข้อมูลที่ไม่เกี่ยวข้องอยู่นอกตาราง
+xlsx.machine.stray-info.desc	ลบหมายเหตุและบันทึกช่วยจำ หรือย้ายไปแผ่นงานอื่น
+xlsx.machine.missing-header.title	มีคอลัมน์ที่ไม่มีหัวเรื่อง
+xlsx.machine.missing-header.desc	ใส่หัวเรื่องให้ทุกคอลัมน์ที่บอกว่าคอลัมน์นั้นเก็บอะไร
+xlsx.machine.padded-text.title	ใช้การเว้นวรรคหรือการขึ้นบรรทัดใหม่เพื่อจัดหน้า
+xlsx.machine.padded-text.desc	ลบการเว้นวรรคและการขึ้นบรรทัดใหม่ที่เพิ่มขึ้นเพื่อความสวยงาม
+xlsx.machine.objects.title	แผ่นงานมีออบเจ็กต์ เช่น รูปร่าง รูปภาพ หรือแผนภูมิ
+xlsx.machine.objects.desc	เครื่องอ่านเนื้อหาในออบเจ็กต์ไม่ได้ ให้ป้อนข้อมูลลงในเซลล์
+xlsx.machine.merged-cells.title	มีเซลล์ที่รวมกัน
+xlsx.machine.merged-cells.desc	ยกเลิกการรวมเซลล์ และป้อนเนื้อหาเดียวกันในแต่ละเซลล์
+xlsx.machine.hidden-lines.title	มีแถวหรือคอลัมน์ที่ซ่อนอยู่
+xlsx.machine.hidden-lines.desc	ลบแถวและคอลัมน์ที่ไม่ต้องการ แทนการซ่อน
+xlsx.machine.number-as-text.title	ตัวเลขถูกเก็บเป็นข้อความ
+xlsx.machine.number-as-text.desc	ลบหน่วย เครื่องหมายจุลภาค และเครื่องหมายเชิงอรรถ เพื่อให้เป็นตัวเลข เก็บหน่วยและหมายเหตุไว้ในคอลัมน์อื่น
+xlsx.machine.duplicate-header.title	มีสองคอลัมน์ที่มีหัวเรื่องเหมือนกัน
+xlsx.machine.duplicate-header.desc	ทำให้หัวเรื่องของแต่ละคอลัมน์ต่างกัน
+xlsx.machine.formula.title	มีเซลล์ที่เป็นสูตร
+xlsx.machine.formula.desc	แปลงสูตรเป็นค่าด้วยการวางเป็นค่า
+xlsx.machine.title-row.title	มีแถวชื่อเรื่องอยู่ก่อนแถวหัวเรื่อง
+xlsx.machine.title-row.desc	เริ่มแผ่นงานด้วยแถวหัวเรื่อง และป้อนข้อมูลตั้งแต่แถวที่สอง
+query.step-name.source	แหล่งที่มา
+query.step-name.promoted-headers	ใช้แถวแรกเป็นหัวเรื่อง
+query.step-name.demoted-headers	ใช้หัวเรื่องเป็นแถวแรก
+query.step-name.changed-type	เปลี่ยนประเภทแล้ว
+query.step-name.changed-type-locale	เปลี่ยนประเภทโดยใช้ภาษาแล้ว
+query.step-name.removed-other-columns	ลบคอลัมน์อื่นแล้ว
+query.step-name.removed-columns	ลบคอลัมน์แล้ว
+query.step-name.renamed-columns	เปลี่ยนชื่อคอลัมน์แล้ว
+query.step-name.reordered-columns	เรียงคอลัมน์ใหม่แล้ว
+query.step-name.filtered-rows	กรองแถวแล้ว
+query.step-name.sorted-rows	เรียงลำดับแถวแล้ว
+query.step-name.grouped-rows	จัดกลุ่มแถวแล้ว
+query.step-name.split-delimiter	แยกคอลัมน์ตามตัวคั่นแล้ว
+query.step-name.split-positions	แยกคอลัมน์ตามตำแหน่งแล้ว
+query.step-name.split-lengths	แยกคอลัมน์ตามตำแหน่งแล้ว
+query.step-name.split-transition	แยกคอลัมน์ตามการเปลี่ยนของอักขระแล้ว
+query.step-name.lowercased-text	ข้อความตัวพิมพ์เล็กแล้ว
+query.step-name.uppercased-text	ข้อความตัวพิมพ์ใหญ่แล้ว
+query.step-name.capitalized-each-word	ขึ้นต้นทุกคำด้วยตัวพิมพ์ใหญ่แล้ว
+query.step-name.trimmed-text	ตัดช่องว่างข้อความแล้ว
+query.step-name.cleaned-text	ทำความสะอาดข้อความแล้ว
+query.step-name.added-prefix	เพิ่มคำนำหน้าแล้ว
+query.step-name.added-suffix	เพิ่มคำต่อท้ายแล้ว
+query.step-name.text-length	คำนวณความยาวข้อความแล้ว
+query.step-name.reversed-rows	กลับลำดับแถวแล้ว
+query.step-name.rounded-off	ปัดเศษแล้ว
+query.step-name.rounded-up	ปัดขึ้นแล้ว
+query.step-name.rounded-down	ปัดลงแล้ว
+query.step-name.absolute-value	คำนวณค่าสัมบูรณ์แล้ว
+query.step-name.square-root	คำนวณรากที่สองแล้ว
+query.step-name.extracted-year	ดึงปีแล้ว
+query.step-name.extracted-month	ดึงเดือนแล้ว
+query.step-name.extracted-day	ดึงวันแล้ว
+query.step-name.inserted-year	แทรกปีแล้ว
+query.step-name.inserted-month	แทรกเดือนแล้ว
+query.step-name.inserted-day	แทรกวันแล้ว
+query.step-name.duplicated-column	คัดลอกคอลัมน์แล้ว
+query.step-name.removed-alternate-rows	ลบแถวสลับแล้ว
+query.step-name.kept-range	เก็บช่วงของแถวแล้ว
+query.step-name.kept-first-rows	เก็บแถวแรกแล้ว
+query.step-name.kept-last-rows	เก็บแถวสุดท้ายแล้ว
+query.step-name.removed-top-rows	ลบแถวบนแล้ว
+query.step-name.removed-bottom-rows	ลบแถวล่างแล้ว
+query.step-name.removed-duplicates	ลบรายการซ้ำแล้ว
+query.step-name.removed-blank-rows	ลบแถวว่างแล้ว
+query.step-name.removed-errors	ลบข้อผิดพลาดแล้ว
+query.step-name.replaced-errors	แทนที่ข้อผิดพลาดแล้ว
+query.step-name.merged-columns	รวมคอลัมน์แล้ว
+query.step-name.replaced-value	แทนที่ค่าแล้ว
+query.step-name.filled-down	เติมลงแล้ว
+query.step-name.filled-up	เติมขึ้นแล้ว
+query.step-name.transposed-table	สลับแถวและคอลัมน์ของตารางแล้ว
+query.step-name.pivoted-column	หมุนคอลัมน์แล้ว
+query.step-name.unpivoted-columns	ยกเลิกการหมุนคอลัมน์แล้ว
+query.step-name.unpivoted-other-columns	ยกเลิกการหมุนคอลัมน์อื่นแล้ว
+query.step-name.merged-queries	รวมคิวรีแล้ว
+query.step-name.appended-query	ต่อคิวรีแล้ว
+query.step-name.added-custom	เพิ่มคอลัมน์กำหนดเองแล้ว
+query.step-name.added-conditional-column	เพิ่มคอลัมน์แบบมีเงื่อนไขแล้ว
+query.step-name.added-index	เพิ่มคอลัมน์ดัชนีแล้ว
+query.culture.zh-cn	จีนตัวย่อ (จีน)
+query.culture.en-gb	อังกฤษ (สหราชอาณาจักร)
+query.culture.th-th	ไทย (ไทย)
+query.step-name.inserted-text-length	แทรกความยาวข้อความแล้ว
+query.step-name.inserted-absolute-value	แทรกค่าสัมบูรณ์แล้ว
+query.step-name.inserted-square-root	แทรกรากที่สองแล้ว
+query.op.m-code	ขั้นตอน M (โค้ด)
+query.m-error.unsupported	บรรทัด {line}: {name} ยังไม่รองรับ
+query.m-error.syntax	บรรทัด {line}: อ่านโค้ดไม่ได้: {message}
+query.m-error.raised	{reason}: {message}
+query.m-error.limit	โค้ดใช้เวลานานเกินไปหรือซ้อนลึกเกินไป: {message}
+query.m-error.not-table	ผลลัพธ์ไม่ใช่ตาราง (เป็น {type})
+xlsx.query-from-json-array	จากไฟล์ JSON
+query.json-arrays	เลือกอาร์เรย์ JSON
+query.json-no-arrays	ไม่มีอาร์เรย์ JSON ให้นำเข้า
+xlsx.query-from-delimited	จาก CSV หรือ TSV (คิวรี)
+query.delimited-headers	ใช้แถวแรกเป็นหัวเรื่องคอลัมน์
+xlsx.query-from-parquet-folder	จากโฟลเดอร์ Parquet
+xlsx.query-from-sql	รวมไฟล์ด้วย SQL…
+query.sql-inputs	ไฟล์นำเข้า
+query.sql-no-inputs	เพิ่มไฟล์อย่างน้อยหนึ่งไฟล์
+query.sql-add-file	เพิ่มไฟล์…
+query.sql-sql	SQL (SELECT หนึ่งคำสั่ง ชื่อไฟล์นำเข้าคือชื่อตาราง)
+query.sql-check	ตรวจสอบ (ไม่บังคับ)
+query.sql-check-note	SELECT ที่คืนตัวเลขหนึ่งตัว หากเกินขีดจำกัด ผลลัพธ์จะไม่ถูกโหลด (เช่น จำนวนแถวที่ไม่ได้เชื่อมกัน)
+query.sql-check-max	ขีดจำกัด
+query.sql-run	เรียกใช้
+query.sql-bad-alias	"{alias}" ใช้เป็นชื่อตารางไม่ได้ (ใช้ได้เฉพาะตัวอักษร ตัวเลข และ _ ห้ามขึ้นต้นด้วยตัวเลข)
+query.sql-alias-twice	ชื่อไฟล์นำเข้า "{alias}" ถูกใช้ซ้ำ
+query.sql-bad-max	ป้อนขีดจำกัดเป็นจำนวนเต็ม
+query.sql-unknown-file	"{name}" ไม่ใช่ชนิดไฟล์ที่อ่านได้
+query.sql-web-csv-only	เวอร์ชันบราวเซอร์อ่านไฟล์ CSV และ TSV สำหรับ SQL ได้ (ไฟล์ชนิดอื่นต้องใช้เวอร์ชันเดสก์ท็อป)
+query.sql-too-many	นำเข้าได้ไม่เกิน {max} ไฟล์
+query.sql-file-missing	ไม่ได้เลือกไฟล์ "{name}" สำหรับ "{alias}"
+query.sql-check-over	การตรวจสอบ "{name}" เกินขีดจำกัด: {value} (ขีดจำกัด {max}) จึงไม่โหลดข้อมูลใดเลย
+query.refreshed-change	รีเฟรช {name} แล้ว ({before} แถว -> {rows} แถว)
+xlsx.refresh-sql-queries	รีเฟรชคิวรี SQL ทั้งหมด…
+query.sql-none	สมุดงานนี้ไม่มีคิวรี SQL
+query.sql-refreshed-all	รีเฟรชคิวรี SQL แล้ว: สำเร็จ {done} รายการ ไม่สำเร็จ {failed} รายการ
+xlsx.cell-style.normal	ปกติ
+xlsx.cell-style.bad	แย่
+xlsx.cell-style.good	ดี
+xlsx.cell-style.neutral	ปานกลาง
+xlsx.cell-style.calculation	การคำนวณ
+xlsx.cell-style.checkCell	เซลล์ตรวจสอบ
+xlsx.cell-style.explanatoryText	ข้อความอธิบาย
+xlsx.cell-style.input	อินพุต
+xlsx.cell-style.linkedCell	เซลล์ที่เชื่อมโยง
+xlsx.cell-style.note	หมายเหตุ
+xlsx.cell-style.output	เอาต์พุต
+xlsx.cell-style.warningText	ข้อความเตือน
+xlsx.cell-style.title	ชื่อเรื่อง
+xlsx.cell-style.heading1	หัวเรื่อง 1
+xlsx.cell-style.heading2	หัวเรื่อง 2
+xlsx.cell-style.heading3	หัวเรื่อง 3
+xlsx.cell-style.heading4	หัวเรื่อง 4
+xlsx.cell-style.total	ผลรวม
+xlsx.cell-style.accent1pct20	20% - การเน้น1
+xlsx.cell-style.accent2pct20	20% - การเน้น2
+xlsx.cell-style.accent3pct20	20% - การเน้น3
+xlsx.cell-style.accent4pct20	20% - การเน้น4
+xlsx.cell-style.accent5pct20	20% - การเน้น5
+xlsx.cell-style.accent6pct20	20% - การเน้น6
+xlsx.cell-style.accent1pct40	40% - การเน้น1
+xlsx.cell-style.accent2pct40	40% - การเน้น2
+xlsx.cell-style.accent3pct40	40% - การเน้น3
+xlsx.cell-style.accent4pct40	40% - การเน้น4
+xlsx.cell-style.accent5pct40	40% - การเน้น5
+xlsx.cell-style.accent6pct40	40% - การเน้น6
+xlsx.cell-style.accent1pct60	60% - การเน้น1
+xlsx.cell-style.accent2pct60	60% - การเน้น2
+xlsx.cell-style.accent3pct60	60% - การเน้น3
+xlsx.cell-style.accent4pct60	60% - การเน้น4
+xlsx.cell-style.accent5pct60	60% - การเน้น5
+xlsx.cell-style.accent6pct60	60% - การเน้น6
+xlsx.cell-style.accent1	การเน้น1
+xlsx.cell-style.accent2	การเน้น2
+xlsx.cell-style.accent3	การเน้น3
+xlsx.cell-style.accent4	การเน้น4
+xlsx.cell-style.accent5	การเน้น5
+xlsx.cell-style.accent6	การเน้น6
+xlsx.cell-style.comma	จุลภาค
+xlsx.cell-style.comma0	จุลภาค [0]
+xlsx.cell-style.currency	สกุลเงิน
+xlsx.cell-style.currency0	สกุลเงิน [0]
+xlsx.cell-style.percent	เปอร์เซ็นต์
+docname.sheet	Sheet{n}
+docname.series	Series{n}

@@ -31,12 +31,15 @@ pub mod web_pdf;
 #[cfg(target_family = "wasm")]
 pub mod html_raster;
 pub mod app;
+pub mod find_fields;
+pub mod window_cascade;
 pub mod fixed_layout;
 #[cfg(not(target_family = "wasm"))]
 pub mod read_file;
 pub mod jtd_preview;
 #[cfg(not(target_family = "wasm"))]
 pub mod timing;
+pub mod frame_bench;
 pub mod linux_desktop;
 pub mod dib_picture;
 pub mod native_shape_clipboard;
@@ -54,18 +57,22 @@ pub mod document_memory;
 #[cfg(not(target_family = "wasm"))]
 mod document_compare;
 pub mod selection_handles;
+pub mod border_drag;
 pub mod autocorrect;
 pub mod autorecover;
 pub mod editor;
 pub mod embed;
 pub mod host;
+pub mod momentum_settings;
 pub mod host_editor;
 pub mod host_file_dialog;
+pub mod local_save;
 pub mod file_actions;
 pub mod file_watch;
 pub(crate) mod view_state;
 pub(crate) mod message_box;
 pub(crate) mod extension_consent;
+pub mod ai;
 pub mod cmyk;
 pub mod cmyk_profile;
 pub mod print_common;
@@ -75,6 +82,9 @@ pub mod comments;
 pub mod open_guard;
 pub mod chrome;
 pub mod links;
+pub mod markdown_view;
+pub mod busy_mark;
+pub mod scroll_glide;
 pub mod dialog;
 pub mod color_palette;
 pub mod color_editor;
@@ -88,6 +98,7 @@ pub mod chart_data;
 pub mod compress;
 pub mod theme_panel;
 pub mod shape_editing;
+pub mod shape_nudge;
 pub mod shape_items;
 pub mod text_edit;
 pub mod text_keys;
@@ -95,6 +106,7 @@ pub mod shape_state;
 pub mod insert_band;
 pub mod smartart;
 pub mod interaction;
+pub mod shape_gesture;
 pub mod text_chains;
 pub(crate) mod crop_panel;
 pub(crate) mod frame_panel;
@@ -115,11 +127,13 @@ pub mod paste_placement;
 pub(crate) mod shape_clipboard;
 pub(crate) mod alt_text_panel;
 pub mod pointer_mode;
+pub mod back_button;
 pub mod backup_save;
 pub mod backup_copy;
 pub mod xls_note;
 pub mod legacy_password;
 pub mod sheet_metrics;
+pub mod cell_area_clip;
 pub mod edit_mode;
 pub mod arrange_kind;
 pub(crate) mod arrange_windows;
@@ -142,8 +156,14 @@ pub mod crop_mode;
 pub(crate) mod font_preview;
 pub use ibis_office_base::i18n;
 pub mod settings;
+pub mod assoc_model;
+pub mod settings_associations;
+pub mod region_setting;
+#[cfg(not(target_family = "wasm"))]
+pub mod linux_associations;
 pub mod settings_dialog;
 pub mod qat;
+pub mod qat_icons;
 pub mod toolbar_layout;
 pub mod menu_id_migration;
 pub mod toolbar_defaults;
@@ -159,8 +179,14 @@ pub mod icons;
 pub mod palette;
 pub mod menu_bar;
 pub mod menu_context;
-#[cfg(not(target_family = "wasm"))]
+// The table of the open windows' documents: the desktop's Window menu reads it; the AIアシスタント's tools reach a window's document through it (the browser's too, K0110).
 pub mod open_documents;
+pub mod live_access;
+pub mod assistant_access;
+#[cfg(not(target_family = "wasm"))]
+pub mod xml_preview;
+#[cfg(not(target_family = "wasm"))]
+pub mod folder_access;
 #[cfg(not(target_family = "wasm"))]
 pub(crate) mod window_switcher;
 pub mod commands;
@@ -173,10 +199,19 @@ pub mod keyboard_toolbar;
 pub mod keyboard_scroll;
 pub mod mobile_os;
 pub mod safe_area;
+pub mod text_field_registry;
+pub mod keyboard_kind;
+pub mod default_app;
+pub mod document_release;
+pub mod document_values;
 pub mod narrow_layout;
 pub mod touch_scroll;
+mod touch_text_handles;
+pub mod touch_handle_art;
 pub(crate) mod input;
 pub use ibis_office_base::plain_path;
+/// The touch size of a control (`touch_mode::control_size`), for the formats that draw their own handles (the vsdx crate may name the shell only: tasks/doc/crate-split-plan.md, 5.1).
+pub use ibis_office_base::touch_mode;
 pub mod recent_files;
 pub(crate) mod status_bar;
 pub mod spell_panel;
@@ -190,12 +225,24 @@ pub mod dicom_dialog;
 pub mod save_location;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 pub mod scenario;
+/// The browser test build has the probe's calls only (`scenario::button_probe`'s path, for the chrome's call sites).
+#[cfg(all(target_family = "wasm", feature = "web-test"))]
+pub mod scenario {
+    pub use crate::web_probe as button_probe;
+}
+#[cfg(all(target_family = "wasm", feature = "web-test"))]
+pub mod web_probe;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+pub(crate) mod scenario_paths;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_examples.rs"]
 pub mod scenario_examples;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_menus.rs"]
 pub mod scenario_menus;
+#[cfg(test)]
+#[path = "tests/k0111_default_app.rs"]
+mod k0111_default_app_tests;
 pub mod sidebars;
 pub mod draw_menu;
 pub(crate) mod bar_keys;

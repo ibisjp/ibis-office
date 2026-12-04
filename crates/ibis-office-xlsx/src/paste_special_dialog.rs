@@ -17,9 +17,9 @@ use crate::shell::palette::rgb;
 
 use super::clipboard::{PasteOp, PasteSpecialOptions, PasteType};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::toggle::toggle_row;
-use crate::shell::chrome::{radio_button, radio_group};
+use crate::shell::chrome::{radio_button};
 use crate::ext::*;
 
 pub struct PasteSpecialDialog {
@@ -54,7 +54,7 @@ const PASTE_OP_OPTIONS: &[(PasteOp, &str)] = &[
 ];
 
 #[ibis_office_macros::editor_ext(PasteSpecialDialogExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// Open the 形式を選択して貼り付け… dialog panel (keyboard shortcut ⌘⌥V).
     pub(crate) fn open_paste_special_dialog(&mut self, cx: &mut Context<Self>) {
         let dest = self.selected_ranges().first().copied().unwrap_or(ibis_doc_model::CellRange { first_row: 0, last_row: 0, first_column: 0, last_column: 0 });
@@ -125,7 +125,7 @@ impl SlideEditor {
         let mut body = v_flex().gap_2().px(px(14.)).py(px(8.)).p_0();
 
         // Group 1: 貼り付け (Paste Type)
-        let mut pt_group = radio_group();
+        let mut pt_group: Vec<AnyElement> = Vec::new();
         for (i, &(pt, key, _)) in PASTE_TYPE_OPTIONS.iter().enumerate() {
             // Only use bundled symbols whose meaning matches the paste mode. Values have no
             // suitable existing symbol; reserve the same slot instead of implying plain text.
@@ -142,7 +142,7 @@ impl SlideEditor {
             let icon_slot = div().w(px(16.)).h(px(16.)).flex_none()
                 .children(icon_name.map(|name| crate::shell::chrome::icon(name, 16., rgb(0x5f6368).into())));
             let label = crate::shell::i18n::text(key);
-            pt_group = pt_group.child(mark(
+            pt_group.push((mark(
                 format!("paste-type-{i}"),
                 radio_button(
                     SharedString::from(format!("pt-row-{i}")),
@@ -162,14 +162,14 @@ impl SlideEditor {
                 .child(icon_slot)
                 .child(div().pl(px(8.)).text_sm().child(label))
                 .into_any_element(),
-            ));
+            )).into_any_element());
         }
 
 
         // Group 2: 演算 (Operation)
-        let mut op_group = radio_group();
+        let mut op_group: Vec<AnyElement> = Vec::new();
         for (i, &(op, key)) in PASTE_OP_OPTIONS.iter().enumerate() {
-            op_group = op_group.child(mark(
+            op_group.push((mark(
                 format!("paste-op-{i}"),
                 radio_button(
                     SharedString::from(format!("op-row-{i}")),
@@ -184,11 +184,11 @@ impl SlideEditor {
                     }),
                 )
                 .into_any_element(),
-            ));
+            )).into_any_element());
         }
         body=body.child(h_flex().w_full().gap_3().items_start()
-            .child(v_flex().flex_1().min_w_0().gap_2().child(crate::shell::i18n::text("_xlsx.paste")).child(pt_group))
-            .child(v_flex().flex_1().min_w_0().gap_2().child(crate::shell::i18n::text("xlsx.paste-operation")).child(op_group)));
+            .child(v_flex().flex_1().min_w_0().gap_2().child(crate::shell::i18n::text("_xlsx.paste")).child(crate::shell::chrome::radio_group_row("", pt_group)))
+            .child(v_flex().flex_1().min_w_0().gap_2().child(crate::shell::i18n::text("xlsx.paste-operation")).child(crate::shell::chrome::radio_group_row("", op_group))));
 
         // Group 3: オプション (Options)
         body = body.child(

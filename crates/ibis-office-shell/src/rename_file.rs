@@ -23,7 +23,7 @@ use gpui_kit::component::{Disableable as _, Icon, Sizable as _};
 use gpui_kit::*;
 
 use crate::chrome::{ActionButtonKind, ActionDefinition, MenuEntry, MenuItem, SidebarPanel};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::palette::rgb;
 use crate::i18n::{format, text};
 use crate::icons::Material;
@@ -178,14 +178,14 @@ fn host_menu() -> bool {
     crate::host::is_connected() && (caps.rename_file || caps.get_file_location)
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The ▾ right of the file name in the title row, with its menu; `None` for a document that has no file yet (nothing to copy or
     /// rename). With a host the same menu works through the host's functions: an item the host cannot do (it gave no function, or the
     /// document is not its own) is there, disabled, as the menus' rule is. `disabled` while a modal dialog is open.
     ///
     /// `as_name`: on a mobile OS (K0088) there is no ▾; the file name itself is the button (`title-file-name`) that opens the same menu. It is given the
     /// name to show.
-    pub(crate) fn file_name_menu_button(&self, editor: &WeakEntity<SlideEditor>, as_name: Option<SharedString>) -> Option<AnyElement> {
+    pub(crate) fn file_name_menu_button(&self, editor: &WeakEntity<BaseEditor>, as_name: Option<SharedString>, name_room: Option<f32>) -> Option<AnyElement> {
         let on_host = host_menu();
         #[cfg(not(target_family = "wasm"))]
         let has_path = self.path.is_some();
@@ -222,9 +222,17 @@ impl SlideEditor {
             items
         };
         let editor = editor.clone();
+        #[cfg_attr(not(feature = "scenarios"), allow(unused_variables))] // `id` names the button for the scenarios' probe only.
         let (id, button) = match as_name {
             // The name is the button: its words, 28 points high, as wide as its words (the row truncates it).
-            Some(name) => ("title-file-name", Button::new("title-file-name").ghost().h(px(28.)).px(px(6.)).rounded(px(4.)).text_size(px(15.)).label(name).disabled(self.dialog_is_modal())),
+            Some(name) => {
+                let button = Button::new("title-file-name").ghost().h(px(28.)).px(px(6.)).rounded(px(4.)).text_size(px(15.)).min_w_0().overflow_hidden();
+                let button = match name_room {
+                    Some(room) => button.max_w(px(room)),
+                    None => button,
+                };
+                ("title-file-name", button.label(name).disabled(self.dialog_is_modal()))
+            }
             None => ("title-file-menu", Button::new("title-file-menu")
                 .ghost()
                 .xsmall()
@@ -235,7 +243,7 @@ impl SlideEditor {
                 .tooltip(text("shell.file-name-menu.tooltip"))
                 .disabled(self.dialog_is_modal())),
         };
-        #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
         let button = crate::scenario::button_probe::observe(button, id.into());
         Some(
             button
@@ -407,7 +415,7 @@ impl SlideEditor {
         // Updates the document's file, the stamp the watching compares with (a rename keeps the file's time and size) and the folder watched.
         self.set_file_path(Some(new.to_path_buf()));
         self.watch.asked = None;
-        window.set_window_title(&format!("{} - ibisOffice", self.display_title_formatted()));
+        self.refresh_window_title(window);
         cx.notify();
     }
 

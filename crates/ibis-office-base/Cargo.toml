@@ -11,6 +11,11 @@ ibis-doc-model.workspace = true
 ibis-formats.workspace = true
 gpui-kit.workspace = true
 log = "0.4"
+# The size of a picture GPUI is left to decode (body_picture counts it against the limit): the header only.
+image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg", "tiff"] }
+
+[dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # The system's locale (clock/local_date.rs); the version the app uses (MIT).

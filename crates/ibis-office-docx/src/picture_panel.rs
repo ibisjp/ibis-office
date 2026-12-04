@@ -9,7 +9,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use crate::shell::palette::rgb;
 use ibis_doc_model::{FlowPos,FlowRunKind,FlowCommand,EmuSize,MediaId,PictureLook,Crop,Stroke,Color,Rgb,LineDash};
 use crate::shell::crop_units::{CropUnit,cropped_size};
-use crate::shell::{chrome::SidebarPanel,editor::SlideEditor,icons::Material};
+use crate::shell::{chrome::SidebarPanel,editor::BaseEditor,icons::Material};
 use crate::ext::*;
 
 pub(crate) const PICTURE_BORDER_WIDTHS: [(&str, i64); 7] = [
@@ -87,6 +87,8 @@ pub(crate) struct FloatingPictureInfo {
 }
 
 pub(crate) struct PictureEditState {
+    /// The picture's transparency in percent (the shared row of `shape_format_pane`; GitHub issue #365).
+    pub(crate) transparency: Entity<InputState>,
     pub(crate) name_field: Entity<InputState>,
     pub(crate) initial_name: String,
     pub(crate) fields:[Entity<InputState>;2],
@@ -109,7 +111,7 @@ pub(crate) struct PictureEditState {
     _subscriptions:Vec<Subscription>,
 }
 #[ibis_office_macros::editor_ext(PicturePanel)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn picture_at_caret(&self)->Option<(FlowPos,MediaId,EmuSize)> {
         let (start,_) = self.ordered_selection()?;
         let p=self.paragraph_of(start.para)?;
@@ -162,6 +164,10 @@ impl SlideEditor {
         subscriptions.push(cx.subscribe_in(&name_field, window, |this, _, event: &InputEvent, _window, cx| {
             if matches!(event,InputEvent::Change|InputEvent::PressEnter{..}) { this.apply_picture_name(cx); }
         }));
+        let transparency = crate::shell::chrome::ShownText::name_input(ibis_doc_model::transparency::percent_of_opacity(look_now.effects.opacity).to_string(), window, cx);
+        subscriptions.push(cx.subscribe_in(&transparency, window, |this, _, event: &InputEvent, _window, cx| {
+            if matches!(event,InputEvent::Change|InputEvent::PressEnter{..}) { this.apply_picture_transparency(cx); }
+        }));
         let crop_unit=CropUnit::default();
         let crop_source=self.picture_source_pixels(target.1,target.2);
         let crop_texts=Self::crop_field_texts(crop_unit,crop_source,crop_now);
@@ -186,7 +192,7 @@ impl SlideEditor {
             if matches!(event,InputEvent::Change|InputEvent::PressEnter{..}) { this.apply_picture_alt_text(cx); }
         }));
         if let Some(state)=self.doc_state_mut() {
-            state.picture_edit=Some(PictureEditState {name_field,initial_name,fields,crop,crop_unit,crop_source,keep_ratio:true,alt_title,alt_desc,initial_alt,decorative,initial_decorative:decorative,target,ratio_size:target.2,initial,error:None,_subscriptions:subscriptions});
+            state.picture_edit=Some(PictureEditState {transparency,name_field,initial_name,fields,crop,crop_unit,crop_source,keep_ratio:true,alt_title,alt_desc,initial_alt,decorative,initial_decorative:decorative,target,ratio_size:target.2,initial,error:None,_subscriptions:subscriptions});
             state.table_size=None;state.font_edit=None; state.color_edit=None; state.paragraph_edit=None;state.style_edit=None;state.link=None;state.find=None;state.comments=None;
         }
         self.sidebar_open=true;cx.notify();
@@ -278,19 +284,19 @@ impl SlideEditor {
 
     /// Set the text wrapping style of the picture at the caret.
     pub(crate) fn set_picture_wrap(&mut self, wrap: ibis_doc_model::PictureWrapType, cx: &mut Context<Self>) {
-        let Some((at, ..)) = self.picture_at_caret() else { return };
-        self.run_flow(vec![FlowCommand::SetPictureWrap { at, wrap }], cx);
+        if self.picture_at_caret().is_none() { return; }
+        crate::document_values::PICTURE_WRAP.set(self, wrap, cx);
     }
 
     /// Set the floating distance from text of the picture at the caret.
     pub(crate) fn set_picture_floating_distance(&mut self, distance: [ibis_doc_model::Emu; 4], cx: &mut Context<Self>) {
-        let Some((at, ..)) = self.picture_at_caret() else { return };
+        if self.picture_at_caret().is_none() { return; }
         let mut anchor = self.picture_floating_at_caret().unwrap_or_default();
         anchor.dist_l = distance[0];
         anchor.dist_r = distance[1];
         anchor.dist_t = distance[2];
         anchor.dist_b = distance[3];
-        self.run_flow(vec![FlowCommand::SetPictureFloating { at, anchor: Some(anchor) }], cx);
+        crate::document_values::PICTURE_FLOATING.set(self, Some(anchor), cx);
     }
 
     /// 折返し点の編集モードかどうか (DOCX-FLOAT-006).
@@ -304,15 +310,15 @@ impl SlideEditor {
         if let Some(state) = self.doc_state_mut() {
             state.editing_wrap_points = now;
         }
-        if now && let Some((at, ..)) = self.picture_at_caret() {
+        if now && self.picture_at_caret().is_some() {
             let wrap = self.picture_wrap_at_caret().unwrap_or(ibis_doc_model::PictureWrapType::Inline);
             if !matches!(wrap, ibis_doc_model::PictureWrapType::Tight | ibis_doc_model::PictureWrapType::Through) {
-                self.run_flow(vec![FlowCommand::SetPictureWrap { at, wrap: ibis_doc_model::PictureWrapType::Tight }], cx);
+                crate::document_values::PICTURE_WRAP.set(self, ibis_doc_model::PictureWrapType::Tight, cx);
             } else if let Some(mut anchor) = self.picture_floating_at_caret()
                 && anchor.wrap_polygon.is_none()
             {
                 anchor.wrap_polygon = Some(ibis_doc_model::WrapPolygon::default_rect_21600());
-                self.run_flow(vec![FlowCommand::SetPictureFloating { at, anchor: Some(anchor) }], cx);
+                crate::document_values::PICTURE_FLOATING.set(self, Some(anchor), cx);
             }
         }
         cx.notify();
@@ -340,7 +346,7 @@ impl SlideEditor {
         }
         anchor.wrap_polygon = polygon;
         cmds.push(FlowCommand::SetPictureFloating { at, anchor: Some(anchor) });
-        let ok = self.run_flow(cmds, cx);
+        let ok = crate::document_values::SET_WRAP_POLYGON.run(self, cmds, cx);
         cx.notify();
         ok
     }
@@ -427,6 +433,7 @@ impl SlideEditor {
     }
 
     /// ページ上の折返し点オーバーレイ（赤い破線枠と黒い頂点ハンドル）を描画 (DOCX-FLOAT-006).
+    // limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
     pub(crate) fn wrap_points_overlay(&self, page_index: usize, k: f32) -> Vec<AnyElement> {
         let mut out = Vec::new();
         if !self.is_editing_wrap_points() {
@@ -507,42 +514,42 @@ impl SlideEditor {
 
     /// Set the horizontal alignment of the floating picture at the caret.
     pub(crate) fn set_picture_floating_align_h(&mut self, align: Option<&str>, cx: &mut Context<Self>) {
-        let Some((at, ..)) = self.picture_at_caret() else { return };
+        if self.picture_at_caret().is_none() { return; }
         let mut anchor = self.picture_floating_at_caret().unwrap_or_default();
         anchor.align_h = align.map(str::to_string);
-        self.run_flow(vec![FlowCommand::SetPictureFloating { at, anchor: Some(anchor) }], cx);
+        crate::document_values::PICTURE_FLOATING.set(self, Some(anchor), cx);
     }
 
     /// Set the vertical alignment of the floating picture at the caret.
     pub(crate) fn set_picture_floating_align_v(&mut self, align: Option<&str>, cx: &mut Context<Self>) {
-        let Some((at, ..)) = self.picture_at_caret() else { return };
+        if self.picture_at_caret().is_none() { return; }
         let mut anchor = self.picture_floating_at_caret().unwrap_or_default();
         anchor.align_v = align.map(str::to_string);
-        self.run_flow(vec![FlowCommand::SetPictureFloating { at, anchor: Some(anchor) }], cx);
+        crate::document_values::PICTURE_FLOATING.set(self, Some(anchor), cx);
     }
 
     /// Toggle allow overlap for the floating picture at the caret.
     pub(crate) fn toggle_picture_allow_overlap(&mut self, cx: &mut Context<Self>) {
-        let Some((at, ..)) = self.picture_at_caret() else { return };
+        if self.picture_at_caret().is_none() { return; }
         let mut anchor = self.picture_floating_at_caret().unwrap_or_default();
         anchor.allow_overlap = !anchor.allow_overlap;
-        self.run_flow(vec![FlowCommand::SetPictureFloating { at, anchor: Some(anchor) }], cx);
+        crate::document_values::PICTURE_FLOATING.set(self, Some(anchor), cx);
     }
 
     /// Toggle locked anchor for the floating picture at the caret.
     pub(crate) fn toggle_picture_locked(&mut self, cx: &mut Context<Self>) {
-        let Some((at, ..)) = self.picture_at_caret() else { return };
+        if self.picture_at_caret().is_none() { return; }
         let mut anchor = self.picture_floating_at_caret().unwrap_or_default();
         anchor.locked = !anchor.locked;
-        self.run_flow(vec![FlowCommand::SetPictureFloating { at, anchor: Some(anchor) }], cx);
+        crate::document_values::PICTURE_FLOATING.set(self, Some(anchor), cx);
     }
 
     /// Toggle layout in cell for the floating picture at the caret.
     pub(crate) fn toggle_picture_layout_in_cell(&mut self, cx: &mut Context<Self>) {
-        let Some((at, ..)) = self.picture_at_caret() else { return };
+        if self.picture_at_caret().is_none() { return; }
         let mut anchor = self.picture_floating_at_caret().unwrap_or_default();
         anchor.layout_in_cell = !anchor.layout_in_cell;
-        self.run_flow(vec![FlowCommand::SetPictureFloating { at, anchor: Some(anchor) }], cx);
+        crate::document_values::PICTURE_FLOATING.set(self, Some(anchor), cx);
     }
     /// Set whether the floating picture moves with text (relativeFrom="paragraph") or has a fixed position on page (relativeFrom="page").
     pub(crate) fn set_picture_move_with_text(&mut self, move_with_text: bool, cx: &mut Context<Self>) {
@@ -552,10 +559,10 @@ impl SlideEditor {
 
     /// Set vertical positioning reference for the floating picture at the caret.
     pub(crate) fn set_picture_floating_relative_v(&mut self, relative_v: &str, cx: &mut Context<Self>) {
-        let Some((at, ..)) = self.picture_at_caret() else { return };
+        if self.picture_at_caret().is_none() { return; }
         let mut anchor = self.picture_floating_at_caret().unwrap_or_default();
         anchor.relative_v = relative_v.to_string();
-        self.run_flow(vec![FlowCommand::SetPictureFloating { at, anchor: Some(anchor) }], cx);
+        crate::document_values::PICTURE_FLOATING.set(self, Some(anchor), cx);
     }
 
     /// Collect all relative_height values of floating shapes in the document.
@@ -615,7 +622,7 @@ impl SlideEditor {
             }
         };
         anchor.relative_height = new_height;
-        self.run_flow(vec![FlowCommand::SetPictureFloating { at, anchor: Some(anchor) }], cx);
+        crate::document_values::FLOAT_PICTURES.run(self, vec![FlowCommand::SetPictureFloating { at, anchor: Some(anchor) }], cx);
     }
 
     /// Collect all floating pictures in the document with their position, size and anchor.
@@ -668,7 +675,7 @@ impl SlideEditor {
         if pics.len() == 1 {
             let mut anchor = pics[0].anchor.clone();
             anchor.align_h = Some("center".to_string());
-            self.run_flow(vec![FlowCommand::SetPictureFloating { at: pics[0].at, anchor: Some(anchor) }], cx);
+            crate::document_values::FLOAT_PICTURES.run(self, vec![FlowCommand::SetPictureFloating { at: pics[0].at, anchor: Some(anchor) }], cx);
             return;
         }
         pics.sort_by_key(|p| p.anchor.offset_x);
@@ -696,7 +703,7 @@ impl SlideEditor {
                 commands.push(FlowCommand::SetPictureFloating { at: p.at, anchor: Some(p.anchor.clone()) });
             }
         }
-        self.run_flow(commands, cx);
+        crate::document_values::FLOAT_PICTURES.run(self, commands, cx);
     }
 
     /// Distribute floating pictures vertically.
@@ -708,7 +715,7 @@ impl SlideEditor {
         if pics.len() == 1 {
             let mut anchor = pics[0].anchor.clone();
             anchor.align_v = Some("center".to_string());
-            self.run_flow(vec![FlowCommand::SetPictureFloating { at: pics[0].at, anchor: Some(anchor) }], cx);
+            crate::document_values::FLOAT_PICTURES.run(self, vec![FlowCommand::SetPictureFloating { at: pics[0].at, anchor: Some(anchor) }], cx);
             return;
         }
         pics.sort_by_key(|p| p.anchor.offset_y);
@@ -736,23 +743,23 @@ impl SlideEditor {
                 commands.push(FlowCommand::SetPictureFloating { at: p.at, anchor: Some(p.anchor.clone()) });
             }
         }
-        self.run_flow(commands, cx);
+        crate::document_values::FLOAT_PICTURES.run(self, commands, cx);
     }
 
     /// Set alignment reference ("margin" or "page") for floating picture at caret.
     pub(crate) fn set_picture_align_relative(&mut self, relative: &str, cx: &mut Context<Self>) {
-        let Some((at, ..)) = self.picture_at_caret() else { return };
+        if self.picture_at_caret().is_none() { return; }
         let mut anchor = self.picture_floating_at_caret().unwrap_or_default();
         anchor.relative_h = relative.to_string();
         anchor.relative_v = relative.to_string();
-        self.run_flow(vec![FlowCommand::SetPictureFloating { at, anchor: Some(anchor) }], cx);
+        crate::document_values::PICTURE_FLOATING.set(self, Some(anchor), cx);
     }
 
     /// Change the look of the picture at the caret by `f` (one step to undo).
     pub fn change_picture_look(&mut self,f:impl FnOnce(&mut PictureLook),cx:&mut Context<Self>) {
-        let (Some((at,..)),Some(mut look))=(self.picture_at_caret(),self.picture_look_at_caret()) else{return};
+        let Some(mut look)=self.picture_look_at_caret() else{return};
         f(&mut look);
-        self.run_flow(vec![FlowCommand::SetPictureLook {at,look}],cx);
+        crate::document_values::PICTURE_LOOK.set(self,Some(look),cx);
         cx.notify();
     }
     /// Outline geometry of the picture at caret, if any preset was applied.
@@ -875,13 +882,36 @@ impl SlideEditor {
         }, cx);
     }
     /// 透明度: the picture's opacity (0 to 100 000, 100 000 = 100% opaque, None = opaque).
+    /// The transparency typed in the shared row (percent): the picture's opacity from `ibis_doc_model::transparency`, the same arithmetic as the other two screens' and the presets' below.
+    pub(crate) fn apply_picture_transparency(&mut self, cx: &mut Context<Self>) {
+        let Some(text) = self.doc_state().and_then(|s| s.picture_edit.as_ref()).map(|e| e.transparency.read(cx).value().to_string()) else { return };
+        let Some(opacity) = ibis_doc_model::transparency::percent_of_text(&text).and_then(ibis_doc_model::transparency::opacity_of_percent) else { return };
+        self.set_picture_opacity(opacity, cx);
+    }
+    /// `set_picture_opacity` from a preset (the Format menu's 6 steps): the picture panel's transparency field shows the new value (the panel is not left with the old one).
+    pub fn set_picture_opacity_shown(&mut self, opacity: Option<i32>, window: &mut Window, cx: &mut Context<Self>) {
+        self.set_picture_opacity(opacity, cx);
+        self.show_picture_transparency(window, cx);
+    }
+    /// The picture panel's transparency input (for the scenarios).
+    pub fn picture_transparency_input(&self) -> Option<Entity<InputState>> {
+        self.doc_state().and_then(|s| s.picture_edit.as_ref()).map(|e| e.transparency.clone())
+    }
+    /// The picture panel's transparency field as the picture at the caret has it now.
+    pub(crate) fn show_picture_transparency(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(input) = self.doc_state().and_then(|s| s.picture_edit.as_ref()).map(|e| e.transparency.clone()) else { return };
+        let shown = ibis_doc_model::transparency::percent_of_opacity(self.picture_opacity_at_caret()).to_string();
+        if input.read(cx).value().as_str() != shown {
+            input.update(cx, |i, cx| i.set_value(shown, window, cx));
+        }
+    }
     pub(crate) fn set_picture_opacity(&mut self, opacity: Option<i32>, cx: &mut Context<Self>) {
         self.change_picture_look(|l| {
             l.effects.opacity = opacity.filter(|&a| a < 100_000);
         }, cx);
     }
     /// 透明度 of the picture at caret.
-    pub(crate) fn picture_opacity_at_caret(&self) -> Option<i32> {
+    pub fn picture_opacity_at_caret(&self) -> Option<i32> {
         self.picture_look_at_caret().and_then(|l| l.effects.opacity)
     }
     /// 色の彩度: the picture's saturation (0 to 400 000, 100 000 = 100% normal, None = normal).
@@ -1040,7 +1070,7 @@ impl SlideEditor {
             self.focus_handle.focus(window,cx);
             return;
         }
-        if self.run_flow(vec![FlowCommand::SetPictureSize {at:target.0,size}],cx) {
+        if crate::document_values::RESIZE_PICTURE.run(self, vec![FlowCommand::SetPictureSize {at:target.0,size}],cx) {
             let values=[format!("{:.2}",size.width as f64/12700.),format!("{:.2}",size.height as f64/12700.)];
             if let Some(edit)=self.doc_state_mut().and_then(|s|s.picture_edit.as_mut()) {
                 edit.target=(target.0,target.1,size);edit.initial=values.clone();edit.error=None;
@@ -1144,13 +1174,13 @@ impl SlideEditor {
         let error = edit.error.clone();
         let geom_preset = self.picture_geometry_preset_at_caret();
         let field_cx = &*cx;
-        type Step = fn(&mut SlideEditor, f32, &mut Window, &mut Context<SlideEditor>);
+        type Step = fn(&mut BaseEditor, f32, &mut Window, &mut Context<BaseEditor>);
         let spin_row = |label: &'static str, field: &Entity<InputState>, id: &'static str, spec: crate::shell::chrome::SpinnerSpec, on_step: Step| h_flex().gap_2()
             .child(div().w(px(80.)).text_sm().child(crate::shell::i18n::text(label)))
             .child(crate::shell::chrome::text_field(field).full_width().unit(if id.starts_with("picture-crop"){crop_unit.abbreviation()}else{"pt"},px(if id.starts_with("picture-crop"){32.}else{22.})).spinner(id, spec, field_cx, on_step));
         // Size (pt): Enter applies it, so does ▲▼. Crop (%): applied by its button only, ▲▼ only change the number.
-        let size_spec = crate::shell::chrome::SpinnerSpec::new(1.0).range(1.0, 1584.0);
-        let crop_spec = crate::shell::chrome::SpinnerSpec::new(crop_unit.step() as f32).min(0.0);
+        let size_spec = crate::shell::chrome::SpinnerSpec::new(1.0, 6).range(1.0, 1584.0);
+        let crop_spec = crate::shell::chrome::SpinnerSpec::new(crop_unit.step() as f32, 6).min(0.0);
         let crop_spec = if crop_unit == CropUnit::Percent { crop_spec.max(99.0) } else { crop_spec };
         // The size left after the crop follows what is typed, in the unit.
         let amounts: Vec<f64> = crop.iter().map(|f| f.read(field_cx).value().trim().parse::<f64>().unwrap_or(0.)).collect();
@@ -1163,7 +1193,7 @@ impl SlideEditor {
             body.child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("docx.picture.name"),crate::shell::chrome::text_field(&name_field).full_width()).stacked())
                 .child(spin_row("docx.picture-panel.width-pt", &fields[0], "picture-width", size_spec, apply_size))
                 .child(spin_row("docx.picture-panel.height-pt", &fields[1], "picture-height", size_spec, apply_size))
-                .child(crate::shell::chrome::checkbox_button("picture-ratio",crate::shell::i18n::text("docx.picture-panel.lock-aspect-ratio"),ratio,false,cx.listener(|this,_,_,cx|this.toggle_picture_ratio(cx))))
+                .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("picture-ratio",crate::shell::i18n::text("docx.picture-panel.lock-aspect-ratio"),ratio,false,cx.listener(|this,_,_,cx|this.toggle_picture_ratio(cx)))]))
                 .children(error.map(|e| div().text_sm().child(e)))
                 .child(h_flex().gap_2()
 
@@ -1188,15 +1218,7 @@ impl SlideEditor {
                 .child(spin_row("_shell.right", &crop[3], "picture-crop-right", crop_spec, no_apply))
                 .child(div().id("picture-crop-size").text_sm().child(crop_size_text))
                 .child(div().pt_2().text_sm().child(crate::shell::i18n::text("docx.picture.crop-to-shape.label")))
-                .child(crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                    .child(crate::shell::chrome::radio_button("pic-crop-rect",geom_preset.is_none(),false,crate::shell::i18n::text("docx.picture.crop-to-shape.rect"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(None, cx))))
-                    .child(crate::shell::chrome::radio_button("pic-crop-round-rect",geom_preset == Some("roundRect"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.round-rect"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("roundRect"), cx))))
-                    .child(crate::shell::chrome::radio_button("pic-crop-ellipse",geom_preset == Some("ellipse"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.ellipse"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("ellipse"), cx))))
-                    .child(crate::shell::chrome::radio_button("pic-crop-triangle",geom_preset == Some("triangle"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.triangle"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("triangle"), cx))))
-                    .child(crate::shell::chrome::radio_button("pic-crop-diamond",geom_preset == Some("diamond"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.diamond"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("diamond"), cx))))
-                    .child(crate::shell::chrome::radio_button("pic-crop-heart",geom_preset == Some("heart"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.heart"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("heart"), cx))))
-                    .child(crate::shell::chrome::radio_button("pic-crop-star5",geom_preset == Some("star5"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.star5"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("star5"), cx))))
-                    .child(crate::shell::chrome::radio_button("pic-crop-cloud",geom_preset == Some("cloud"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.cloud"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("cloud"), cx))))),
+                .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("pic-crop-rect",geom_preset.is_none(),false,crate::shell::i18n::text("docx.picture.crop-to-shape.rect"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(None, cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-crop-round-rect",geom_preset == Some("roundRect"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.round-rect"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("roundRect"), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-crop-ellipse",geom_preset == Some("ellipse"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.ellipse"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("ellipse"), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-crop-triangle",geom_preset == Some("triangle"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.triangle"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("triangle"), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-crop-diamond",geom_preset == Some("diamond"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.diamond"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("diamond"), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-crop-heart",geom_preset == Some("heart"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.heart"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("heart"), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-crop-star5",geom_preset == Some("star5"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.star5"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("star5"), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-crop-cloud",geom_preset == Some("cloud"),false,crate::shell::i18n::text("docx.picture.crop-to-shape.cloud"),cx.listener(|this, _, _, cx| this.crop_picture_to_shape(Some("cloud"), cx)))).into_any_element()])),
         )
     }
 
@@ -1213,17 +1235,7 @@ impl SlideEditor {
                 .child(crate::shell::chrome::action_button("pic-contrast-down").small().label(crate::shell::i18n::text("docx.picture-panel.contrast-10-percent")).on_click(cx.listener(|this, _, _, cx| this.adjust_picture_luminance(false, -10, cx))))
                 .child(crate::shell::chrome::action_button("pic-contrast-up").small().label(crate::shell::i18n::text("docx.picture-panel.contrast-plus-10-percent")).on_click(cx.listener(|this, _, _, cx| this.adjust_picture_luminance(false, 10, cx)))))
             .child(div().pt_2().text_sm().child(crate::shell::i18n::text("docx.picture-panel.color-recolor")))
-            .child(crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                .child(crate::shell::chrome::radio_button("pic-recolor-none",duotone_now.is_none() && bilevel_now.is_none() && lum_now != Some((70_000, -70_000)),false,crate::shell::i18n::text("docx.picture-panel.no-recolor"),cx.listener(|this, _, _, cx| this.recolor_picture(None, cx))))
-                .child(crate::shell::chrome::radio_button("pic-recolor-gray",duotone_now == Some((Rgb(0x000000), Rgb(0xFFFFFF))),false,crate::shell::i18n::text("pptx.print-panel.grayscale"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Grayscale), cx))))
-                .child(crate::shell::chrome::radio_button("pic-recolor-sepia",duotone_now == Some((Rgb(0x3F2300), Rgb(0xFFF3D6))),false,crate::shell::i18n::text("docx.picture-panel.sepia"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Sepia), cx))))
-                .child(crate::shell::chrome::radio_button("pic-recolor-washout",lum_now == Some((70_000, -70_000)),false,crate::shell::i18n::text("docx.picture-panel.washout"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Washout), cx))))
-                .child(crate::shell::chrome::radio_button("pic-recolor-bw50",bilevel_now == Some(50_000),false,crate::shell::i18n::text("docx.picture-panel.black-and-white"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::BlackAndWhite50), cx))))
-                .child(crate::shell::chrome::radio_button("pic-recolor-blue",duotone_now == Some((Rgb(0x002060), Rgb(0xD9E1F2))),false,crate::shell::i18n::text("_docx.blue"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Blue), cx))))
-                .child(crate::shell::chrome::radio_button("pic-recolor-green",duotone_now == Some((Rgb(0x004010), Rgb(0xE2EFDA))),false,crate::shell::i18n::text("_docx.green"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Green), cx))))
-                .child(crate::shell::chrome::radio_button("pic-recolor-red",duotone_now == Some((Rgb(0x600000), Rgb(0xFCE4D6))),false,crate::shell::i18n::text("_docx.red"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Red), cx))))
-                .child(crate::shell::chrome::radio_button("pic-recolor-orange",duotone_now == Some((Rgb(0x803000), Rgb(0xFFE6CC))),false,crate::shell::i18n::text("_docx.orange"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Orange), cx))))
-                .child(crate::shell::chrome::radio_button("pic-recolor-purple",duotone_now == Some((Rgb(0x400060), Rgb(0xF2E6FF))),false,crate::shell::i18n::text("docx.picture-panel.purple"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Purple), cx)))))
+            .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("pic-recolor-none",duotone_now.is_none() && bilevel_now.is_none() && lum_now != Some((70_000, -70_000)),false,crate::shell::i18n::text("docx.picture-panel.no-recolor"),cx.listener(|this, _, _, cx| this.recolor_picture(None, cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-gray",duotone_now == Some((Rgb(0x000000), Rgb(0xFFFFFF))),false,crate::shell::i18n::text("pptx.print-panel.grayscale"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Grayscale), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-sepia",duotone_now == Some((Rgb(0x3F2300), Rgb(0xFFF3D6))),false,crate::shell::i18n::text("docx.picture-panel.sepia"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Sepia), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-washout",lum_now == Some((70_000, -70_000)),false,crate::shell::i18n::text("docx.picture-panel.washout"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Washout), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-bw50",bilevel_now == Some(50_000),false,crate::shell::i18n::text("docx.picture-panel.black-and-white"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::BlackAndWhite50), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-blue",duotone_now == Some((Rgb(0x002060), Rgb(0xD9E1F2))),false,crate::shell::i18n::text("_docx.blue"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Blue), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-green",duotone_now == Some((Rgb(0x004010), Rgb(0xE2EFDA))),false,crate::shell::i18n::text("_docx.green"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Green), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-red",duotone_now == Some((Rgb(0x600000), Rgb(0xFCE4D6))),false,crate::shell::i18n::text("_docx.red"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Red), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-orange",duotone_now == Some((Rgb(0x803000), Rgb(0xFFE6CC))),false,crate::shell::i18n::text("_docx.orange"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Orange), cx)))).into_any_element(), (crate::shell::chrome::radio_button("pic-recolor-purple",duotone_now == Some((Rgb(0x400060), Rgb(0xF2E6FF))),false,crate::shell::i18n::text("docx.picture-panel.purple"),cx.listener(|this, _, _, cx| this.recolor_picture(Some(PictureRecolor::Purple), cx)))).into_any_element()]))
             .child(div().pt_2().text_sm().child(crate::shell::i18n::text("docx.picture-panel.saturation")))
             .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic)
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-sat-0","0%",saturation_now == Some(0)).on_click(cx.listener(|this, _, _, cx| this.set_picture_saturation(Some(0), cx))))
@@ -1239,19 +1251,12 @@ impl SlideEditor {
         let alt_title = edit.alt_title.clone();
         let alt_desc = edit.alt_desc.clone();
         let decorative = edit.decorative;
+        let transparency_input = edit.transparency.clone();
         let stroke_now = self.picture_stroke_at_caret();
-        let opacity_now = self.picture_opacity_at_caret();
         let soft_edge_now = self.picture_soft_edge_at_caret();
         let row = |label: &'static str, field: &Entity<InputState>| h_flex().gap_2().child(div().w(px(80.)).text_sm().child(crate::shell::i18n::text(label))).child(crate::shell::chrome::text_field(field).full_width());
         let mut body = body
-            .child(div().pt_2().text_sm().child(crate::shell::i18n::text("docx.picture-panel.transparency")))
-            .child(crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                .child(crate::shell::chrome::radio_button("pic-trans-0",opacity_now.is_none(),false,"0%",cx.listener(|this, _, _, cx| this.set_picture_opacity(None, cx))))
-                .child(crate::shell::chrome::radio_button("pic-trans-15",opacity_now == Some(85_000),false,"15%",cx.listener(|this, _, _, cx| this.set_picture_opacity(Some(85_000), cx))))
-                .child(crate::shell::chrome::radio_button("pic-trans-30",opacity_now == Some(70_000),false,"30%",cx.listener(|this, _, _, cx| this.set_picture_opacity(Some(70_000), cx))))
-                .child(crate::shell::chrome::radio_button("pic-trans-50",opacity_now == Some(50_000),false,"50%",cx.listener(|this, _, _, cx| this.set_picture_opacity(Some(50_000), cx))))
-                .child(crate::shell::chrome::radio_button("pic-trans-65",opacity_now == Some(35_000),false,"65%",cx.listener(|this, _, _, cx| this.set_picture_opacity(Some(35_000), cx))))
-                .child(crate::shell::chrome::radio_button("pic-trans-80",opacity_now == Some(20_000),false,"80%",cx.listener(|this, _, _, cx| this.set_picture_opacity(Some(20_000), cx)))))
+            .child(crate::shell::shape_format_pane::transparency_row("shape.picture-transparency", &transparency_input, "docx-picture-transparency".into(), |e, _, cx| e.apply_picture_transparency(cx), cx))
             .child(div().pt_2().text_sm().child(crate::shell::i18n::text("docx.picture-panel.soft-edge")))
             .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic)
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-soft-0",crate::shell::i18n::text("pptx.chrome.no-border"),soft_edge_now.is_none()).on_click(cx.listener(|this, _, _, cx| this.set_picture_soft_edge(None, cx))))
@@ -1267,7 +1272,7 @@ impl SlideEditor {
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w3","3 pt",stroke_now.as_ref().is_some_and(|s| s.width == 38_100)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(38_100, cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w6","6 pt",stroke_now.as_ref().is_some_and(|s| s.width == 76_200)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(76_200, cx)))))
             .child(div().pt_2().text_sm().child(crate::shell::i18n::text("docx.picture.alt-text")))
-            .child(crate::shell::chrome::checkbox_button("picture-decorative",crate::shell::i18n::text("docx.picture.decorative"),decorative,false,cx.listener(|this, _, _, cx| this.toggle_picture_decorative(cx))));
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("picture-decorative",crate::shell::i18n::text("docx.picture.decorative"),decorative,false,cx.listener(|this, _, _, cx| this.toggle_picture_decorative(cx)))]));
         if decorative {
             body = body.child(div().text_xs().text_color(rgb(0x5f6368)).child(crate::shell::i18n::text("docx.picture.decorative.hint")));
         } else {
@@ -1282,7 +1287,7 @@ impl SlideEditor {
         body = body
             .child(div().pt_2().text_sm().child(crate::shell::i18n::text("docx.picture.edit-wrap-points")))
             .child(h_flex().gap_1().flex_wrap()
-                .child(crate::shell::chrome::checkbox_button("pic-wrap-points-toggle",crate::shell::i18n::text("docx.picture.edit-wrap-points"),editing_wp,false,cx.listener(|this, _, _, cx| this.toggle_edit_wrap_points(cx))))
+                .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pic-wrap-points-toggle",crate::shell::i18n::text("docx.picture.edit-wrap-points"),editing_wp,false,cx.listener(|this, _, _, cx| this.toggle_edit_wrap_points(cx)))]))
                 .child(crate::shell::chrome::action_button("pic-wrap-points-rect").small().label(crate::shell::i18n::text("docx.picture.wrap-points.rect")).on_click(cx.listener(|this, _, _, cx| { this.apply_picture_wrap_polygon_preset("rect", cx); })))
                 .child(crate::shell::chrome::action_button("pic-wrap-points-diamond").small().label(crate::shell::i18n::text("docx.picture.wrap-points.diamond")).on_click(cx.listener(|this, _, _, cx| { this.apply_picture_wrap_polygon_preset("diamond", cx); })))
                 .child(crate::shell::chrome::action_button("pic-wrap-points-octagon").small().label(crate::shell::i18n::text("docx.picture.wrap-points.octagon")).on_click(cx.listener(|this, _, _, cx| { this.apply_picture_wrap_polygon_preset("octagon", cx); })))
@@ -1393,6 +1398,7 @@ impl SlideEditor {
 
     /// All selectable drawing objects, including shapes/text boxes and inline pictures.
     pub(crate) fn document_selection_objects(&self) -> Vec<SelectionObjectInfo> {
+        // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
         fn collect(blocks: &[ibis_doc_model::Block], objects: &mut Vec<SelectionObjectInfo>) {
             for block in blocks {
                 match block {
@@ -1453,7 +1459,7 @@ impl SlideEditor {
             anchor.relative_height = rank;
             Some(FlowCommand::SetPictureFloating { at: object.at, anchor: Some(anchor) })
         }).collect::<Vec<_>>();
-        self.run_flow(commands, cx);
+        crate::document_values::FLOAT_PICTURES.run(self, commands, cx);
     }
 
     /// Selection uses the app-wide table and its animated, Escape-cancellable drag behavior.
@@ -1480,7 +1486,7 @@ impl SlideEditor {
                     .when(draggable, |d| d.child(Icon::new(Material("menu")).size(px(18.))))
                     .on_click(cx.listener(move |e, _, _, cx| {
                         e.select_picture_at(at, cx);
-                        if let Some(s) = e.doc_state_mut() { s.shape_selected = draggable; s.selected_shapes.clear(); }
+                        e.clear_shape_selection(); if draggable { e.select_shape_at_caret(); }
                     }));
                 (index, item.into_any_element(), selected)
             };
@@ -1497,7 +1503,7 @@ impl SlideEditor {
                             let cell = h_flex().w_full().min_w_0().items_center().gap_2().child(Icon::new(Material(icon)).size(px(16.))).child(div().flex_1().min_w_0().overflow_hidden().text_sm().child(SharedString::from(name.clone()))).into_any_element();
                             TableRow::new(vec![cell])
                                 .selected(current_at == Some(at))
-                                .on_click(move |_, _, cx| { let _ = select.update(cx, |e, cx| { e.select_picture_at(at, cx); if let Some(s) = e.doc_state_mut() { s.shape_selected = true; s.selected_shapes.clear(); } }); })
+                                .on_click(move |_, _, cx| { let _ = select.update(cx, |e, cx| { e.select_picture_at(at, cx); e.clear_shape_selection(); e.select_shape_at_caret(); }); })
                                 .draggable(i as u64, SharedString::from(name))
                                 .drop_between(i as u64)
                         }).collect()

@@ -46,6 +46,11 @@ mod store {
         Some(base?.join("ibisOffice").join("settings.txt"))
     }
 
+    /// The folder of the settings file (the other files that are the app's own, such as the seal of the AI keys, are put beside it).
+    pub(super) fn directory() -> Option<PathBuf> {
+        path()?.parent().map(Path::to_path_buf)
+    }
+
     fn read_disk(path: &Path) -> Vec<(String, String)> {
         std::fs::read_to_string(path)
             .unwrap_or_default()
@@ -71,17 +76,6 @@ mod store {
         f(entries)
     }
 
-    /// After this process wrote the file: its new stamp is the one the cache matches (so its own write is not read back).
-    fn refresh_stamp(path: &Path) {
-        let mut guard = CACHE.lock().unwrap_or_else(|e| e.into_inner());
-        if let Some((cached_path, seen, checked, _)) = guard.as_mut()
-            && cached_path == path
-        {
-            *seen = stamp(path);
-            *checked = crate::clock::Instant::now();
-        }
-    }
-
     pub(super) fn get(key: &str) -> Option<String> {
         let path = path()?;
         with_entries(&path, false, |entries| {
@@ -89,39 +83,98 @@ mod store {
         })
     }
 
-    pub(super) fn set(key: &str, value: &str) {
-        let Some(path) = path() else { return };
-        let text: String = with_entries(&path, true, |all| {
-            all.retain(|(k, _)| k != key);
-            all.push((key.to_string(), value.to_string()));
-            all.iter().map(|(k, v)| format!("{k}={v}\n")).collect()
-        });
-        let result = match path.parent() {
-            Some(dir) => std::fs::create_dir_all(dir).and_then(|()| std::fs::write(&path, text)),
-            None => std::fs::write(&path, text),
-        };
-        if let Err(err) = result {
+    /// Held while the file is changed: other processes (and this one's other threads, through the cache's lock) wait, so that two writers' changes both stay. An exclusive lock on a file next to the settings file
+    /// (`settings.lock`); where the lock cannot be had (a folder that cannot be written, a file system without locks) the change goes on without it, as before.
+    struct FileLock(Option<std::fs::File>);
+
+    impl FileLock {
+        fn take(path: &Path) -> Self {
+            if let Some(dir) = path.parent() {
+                let _ = std::fs::create_dir_all(dir);
+            }
+            let file = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(path.with_extension("lock")).ok();
+            if let Some(file) = &file {
+                let _ = file.lock();
+            }
+            Self(file)
+        }
+    }
+
+    impl Drop for FileLock {
+        fn drop(&mut self) {
+            if let Some(file) = &self.0 {
+                let _ = file.unlock();
+            }
+        }
+    }
+
+    /// The file written whole and put in its place by a rename (a reader sees the old file or the new one, never half of one); written in place when the rename cannot be done.
+    fn write_file(path: &Path, text: &str) -> std::io::Result<()> {
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
+        if std::fs::write(&temporary, text).is_ok() && std::fs::rename(&temporary, path).is_ok() {
+            return Ok(());
+        }
+        let _ = std::fs::remove_file(&temporary);
+        std::fs::write(path, text)
+    }
+
+    /// Change the entries and write the file: under the file's lock (another process) and the cache's lock (another thread), the entries read from the file again just before (what another writer left is in them), and the
+    /// file written before either lock is let go. Two writers that each read, change and write whole used to lose one of the changes when the second one wrote before the first (the cache's lock was let go
+    /// before the writing). `f` returns the text to write, or `None` when nothing is to be written.
+    fn change(path: &Path, f: impl FnOnce(&mut Vec<(String, String)>) -> Option<String>) {
+        let _file_lock = FileLock::take(path);
+        let mut guard = CACHE.lock().unwrap_or_else(|e| e.into_inner());
+        let now = stamp(path);
+        *guard = Some((path.to_path_buf(), now, crate::clock::Instant::now(), read_disk(path)));
+        let (_, seen, checked, entries) = guard.as_mut().expect("settings cache initialized");
+        let Some(text) = f(entries) else { return };
+        if let Err(err) = write_file(path, &text) {
             log::warn!("{}: {err}", path.display());
         }
-        refresh_stamp(&path);
+        *seen = stamp(path);
+        *checked = crate::clock::Instant::now();
+    }
+
+    pub(super) fn set(key: &str, value: &str) {
+        let Some(path) = path() else { return };
+        change(&path, |all| {
+            all.retain(|(k, _)| k != key);
+            all.push((key.to_string(), value.to_string()));
+            Some(all.iter().map(|(k, v)| format!("{k}={v}
+")).collect())
+        });
+    }
+
+    /// The value of `key` changed by `f` (from what the file has just now to the new value, `None`: taken away), as one change under the locks: a list that two writers each add to keeps both.
+    pub(super) fn update(key: &str, f: impl FnOnce(Option<String>) -> Option<String>) {
+        let Some(path) = path() else { return };
+        change(&path, |all| {
+            let old = all.iter().find(|(k, _)| k == key).map(|(_, v)| v.clone());
+            let new = f(old.clone());
+            if new == old {
+                return None;
+            }
+            all.retain(|(k, _)| k != key);
+            if let Some(value) = new {
+                all.push((key.to_string(), value));
+            }
+            Some(all.iter().map(|(k, v)| format!("{k}={v}
+")).collect())
+        });
     }
 
     /// The line of `key` taken out of the file (nothing is written when it is not there).
     pub(super) fn remove(key: &str) {
         let Some(path) = path() else { return };
-        let text: Option<String> = with_entries(&path, true, |all| {
+        change(&path, |all| {
             let before = all.len();
             all.retain(|(k, _)| k != key);
-            if all.len() == before {
-                return None;
-            }
-            Some(all.iter().map(|(k, v)| format!("{k}={v}\n")).collect())
+            (all.len() != before).then(|| all.iter().map(|(k, v)| format!("{k}={v}
+")).collect())
         });
-        let Some(text) = text else { return };
-        if let Err(err) = std::fs::write(&path, text) {
-            log::warn!("{}: {err}", path.display());
-        }
-        refresh_stamp(&path);
     }
 }
 
@@ -173,6 +226,23 @@ mod store {
             c.borrow_mut().insert(key.to_string(), None);
         });
     }
+
+    /// One thread in the browser: the read, `f` and the write cannot interleave with another writer here.
+    pub(super) fn update(key: &str, f: impl FnOnce(Option<String>) -> Option<String>) {
+        match f(get(key)) {
+            Some(value) => set(key, &value),
+            None => remove(key),
+        }
+    }
+}
+
+/// The folder of the settings file (not in the browser, and `None` while the settings are kept in memory only).
+#[cfg(not(target_family = "wasm"))]
+pub fn directory() -> Option<std::path::PathBuf> {
+    if MEMORY_ONLY.load(std::sync::atomic::Ordering::Relaxed) {
+        return None;
+    }
+    store::directory()
 }
 
 /// The settings are kept in memory only (nothing is read from or written to the browser's `localStorage` or the settings file). The
@@ -254,8 +324,17 @@ pub fn get(key: &str) -> Option<String> {
     Some(value)
 }
 
+/// Counts the changes this process makes to the settings (`set`, `remove`): what is worked out from a setting and kept for a frame (`touch_mode::now`) is worked out again when it moves.
+static CHANGES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// How many changes this process has made to the settings.
+pub fn changes() -> u64 {
+    CHANGES.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// Set `key` to `value` (kept).
 pub fn set(key: &str, value: &str) {
+    CHANGES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     if let Some(mut memory) = memory() {
         memory.retain(|(k, _)| k != key);
         memory.push((key.to_string(), value.to_string()));
@@ -270,8 +349,25 @@ pub fn set(key: &str, value: &str) {
     store::set(key, value)
 }
 
+/// Change the setting `key` from what it is now: `f` gets the value (`None` when it is not set) and gives the new one (`None`: taken away). One change that two writers cannot interleave: a list that each of two
+/// threads or processes adds an item to keeps both items (`get` then `set` would lose one of them).
+pub fn update(key: &str, f: impl FnOnce(Option<String>) -> Option<String>) {
+    CHANGES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    if let Some(mut memory) = memory() {
+        let old = memory.iter().find(|(k, _)| k == key).map(|(_, v)| v.clone());
+        let new = f(old);
+        memory.retain(|(k, _)| k != key);
+        if let Some(value) = new {
+            memory.push((key.to_string(), value));
+        }
+        return;
+    }
+    store::update(key, f)
+}
+
 /// Take the setting `key` away (it is as if it had never been set; modified by ibis inc.: added for the formula bar font's default).
 pub fn remove(key: &str) {
+    CHANGES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     if let Some(mut memory) = memory() {
         memory.retain(|(k, _)| k != key);
         return;
@@ -280,6 +376,13 @@ pub fn remove(key: &str) {
         store::remove(old);
     }
     store::remove(key)
+}
+
+/// The tests that point `IBIS_SETTINGS_DIR` somewhere take this, one at a time.
+#[cfg(all(test, not(target_family = "wasm")))]
+fn tests_env_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 #[cfg(test)]
@@ -300,9 +403,81 @@ mod legacy_key_tests {
         assert_eq!(legacy_name("docx.unknown"), None);
     }
 
+    /// K0138 (Linux, 2026-12-01): two writers that change the settings at the same time keep both changes: separate keys (each a read, a change and a whole write) and one list that both add to (`update`).
+    #[cfg(not(target_family = "wasm"))]
+    #[test]
+    fn two_writers_at_once_keep_both_changes() {
+        let _env = super::tests_env_lock();
+        let dir = std::env::temp_dir().join(format!("ibis-settings-race-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        unsafe { std::env::set_var("IBIS_SETTINGS_DIR", &dir) };
+        let threads: Vec<_> = (0..2)
+            .map(|n| {
+                std::thread::spawn(move || {
+                    for i in 0..30 {
+                        super::set(&format!("test.race.k{n}-{i}"), "v");
+                        super::update("test.race.list", |old| Some(match old { Some(l) => format!("{l},{n}-{i}"), None => format!("{n}-{i}") }));
+                    }
+                })
+            })
+            .collect();
+        for t in threads {
+            t.join().unwrap();
+        }
+        let kept = (0..2).flat_map(|n| (0..30).map(move |i| (n, i))).filter(|(n, i)| super::get(&format!("test.race.k{n}-{i}")).is_some()).count();
+        assert_eq!(kept, 60, "every key of both writers is kept");
+        assert_eq!(super::get("test.race.list").unwrap().split(',').count(), 60, "both writers' items are in the list");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// K0138 T09 (another process writing at the same time): two processes (this test's binary run twice as a writer) each set 30 keys and add 30 items to one list in the same settings folder; every key and every item is
+    /// there afterwards, and the file is whole (the lock file and the rename).
+    #[cfg(not(target_family = "wasm"))]
+    #[test]
+    fn two_processes_at_once_keep_both_changes() {
+        if let Ok(role) = std::env::var("IBIS_SETTINGS_RACE_ROLE") {
+            // The child: write, then end.
+            for i in 0..30 {
+                super::set(&format!("test.proc.k{role}-{i}"), "v");
+                super::update("test.proc.list", |old| Some(match old { Some(l) => format!("{l},{role}-{i}"), None => format!("{role}-{i}") }));
+            }
+            return;
+        }
+        let _env = super::tests_env_lock();
+        let dir = std::env::temp_dir().join(format!("ibis-settings-proc-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        unsafe { std::env::set_var("IBIS_SETTINGS_DIR", &dir) };
+        let exe = std::env::current_exe().unwrap();
+        let children: Vec<_> = ["a", "b"]
+            .into_iter()
+            .map(|role| {
+                std::process::Command::new(&exe)
+                    .args(["--exact", "settings::legacy_key_tests::two_processes_at_once_keep_both_changes", "--test-threads=1"])
+                    .env("IBIS_SETTINGS_DIR", &dir)
+                    .env("IBIS_SETTINGS_RACE_ROLE", role)
+                    .stdout(std::process::Stdio::null())
+                    .stderr(std::process::Stdio::null())
+                    .spawn()
+                    .unwrap()
+            })
+            .collect();
+        for mut child in children {
+            assert!(child.wait().unwrap().success(), "a writer process ended well");
+        }
+        let text = std::fs::read_to_string(dir.join("settings.txt")).unwrap();
+        let keys = text.lines().filter(|l| l.starts_with("test.proc.k")).count();
+        assert_eq!(keys, 60, "every key of both processes is in the file");
+        let list = text.lines().find_map(|l| l.strip_prefix("test.proc.list=")).unwrap();
+        assert_eq!(list.split(',').count(), 60, "both processes' items are in the list: {list}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[cfg(not(target_family = "wasm"))]
     #[test]
     fn settings_cache_tracks_set_remove_and_dir_switch() {
+        let _env = super::tests_env_lock();
         let base = std::env::temp_dir().join(format!("ibis-settings-cache-test-{}", std::process::id()));
         let dir_a = base.join("a");
         let dir_b = base.join("b");

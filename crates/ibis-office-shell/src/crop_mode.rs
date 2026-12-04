@@ -20,7 +20,7 @@ use gpui_kit::*;
 use crate::palette::rgb;
 use ibis_doc_model::{Command, Crop, EmuRect, ResizeHandle, Shape, ShapeId, ShapeKind, SlideId};
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::format::with_format;
 
 /// `Crop` is in 100 000ths of the picture's side.
@@ -139,7 +139,7 @@ pub(crate) fn dragged(full: EmuRect, from: Crop, handle: Option<ResizeHandle>, d
     }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// Whether the selection is one picture that crop mode can work on (not turned, not flipped).
     pub fn can_crop_mode(&self) -> bool {
         with_format!(self, crop_target(self)).is_some()
@@ -321,7 +321,7 @@ impl SlideEditor {
 /// The whole picture dimmed (`image` draws it at its place), the kept part over it in colour, the frame and its black
 /// handles. `scale` is pixels to the EMU; the places are in EMU of the container the overlay fills. Presses on the
 /// handles and on the picture go to `crop_down`.
-fn crop_overlay(full: EmuRect, crop: Crop, scale: f32, image: &dyn Fn() -> AnyElement, cx: &mut Context<SlideEditor>) -> Div {
+fn crop_overlay(full: EmuRect, crop: Crop, scale: f32, image: &dyn Fn() -> AnyElement, cx: &mut Context<BaseEditor>) -> Div {
     let at = |emu: i64| px(emu as f32 * scale);
     let kept = kept_part(full, crop);
     // The whole picture on white, dimmed; the kept part over it in full colour.

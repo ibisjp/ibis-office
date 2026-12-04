@@ -8,16 +8,33 @@
 //! acts on the selection). The pop-up is the header menu's (`MenuItem`,
 //! `fill_menu`).
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::*;
 use ibis_doc_model::ColumnFilter;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(XlsxContextMenu)]
-impl SlideEditor {
+impl BaseEditor {
     /// The right button on the sheet.
     pub(crate) fn on_sheet_right_down(&mut self, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         cx.stop_propagation();
+        // K0116: a long press on a touch screen on the text of the cell being edited keeps the edit: with no range it selects the word under the finger (the handles come with it); inside a range it
+        // keeps it; outside a range the caret goes to the finger (as a right click does, K0073 R8). The menu opens as it does.
+        if self.is_touch_device() && self.cell_edit().is_some_and(|e| e.rect.get().is_some_and(|r| r.contains(&event.position))) {
+            let selection = self.cell_edit().and_then(|e| e.selection());
+            match (selection, self.cell_text_index_at(event.position, cx)) {
+                (None, _) => {
+                    self.press_in_cell_text(event.position, 2, false, cx);
+                }
+                (Some(range), Some((index, _))) if !range.contains(&index) && index != range.end => {
+                    self.press_in_cell_text(event.position, 1, false, cx);
+                }
+                _ => {}
+            }
+            let entries = self.cell_menu();
+            self.open_popup_menu(entries, event.position, window, cx);
+            return;
+        }
         self.commit_edit(window, cx);
         self.focus_handle.focus(window, cx);
         self.selection = None;
@@ -1708,6 +1725,7 @@ impl SlideEditor {
     }
 
     /// The menu of a shape over the sheet.
+    // limit-ok: sized by the text, list or cells already held, not by a number read from a file
     pub fn shape_menu(&self) -> Vec<MenuEntry> {
         let menus = self.menus();
         let mut out: Vec<MenuEntry> = Vec::new();
@@ -1765,6 +1783,7 @@ impl SlideEditor {
                     out.push(MenuEntry::Separator);
                 } else if matches!(shape.kind, ibis_doc_model::ShapeKind::Chart(_)) {
                     for id in [
+                        "xlsx.chart.select-data",
                         "xlsx.chart-format",
                         "xlsx.chart-type",
                         "xlsx.chart-switch-row-column",

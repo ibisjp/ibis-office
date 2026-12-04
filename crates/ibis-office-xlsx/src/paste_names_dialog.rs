@@ -9,7 +9,7 @@
 use super::clipboard::{Clip, PasteSpecialOptions};
 use super::paste_names::{Answer, Brought};
 use crate::shell::chrome::{ActionButtonKind, ActionDefinition, SidebarPanel};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::v_flex;
@@ -57,7 +57,7 @@ impl PasteNamesPanel {
 }
 
 #[ibis_office_macros::editor_ext(PasteNamesDialog)]
-impl SlideEditor {
+impl BaseEditor {
     /// Type `name` in the field for another name (tests).
     #[cfg(any(test, feature = "scenarios"))]
     pub(crate) fn paste_names_set_new_name(&mut self, name: &str, window: &mut Window, cx: &mut Context<Self>) {

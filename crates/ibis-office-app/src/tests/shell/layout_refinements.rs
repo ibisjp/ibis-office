@@ -50,7 +50,7 @@ thread_local! {
     static DROPDOWN_INPUT:std::cell::RefCell<Option<Entity<gpui_kit::component::input::InputState>>>=const{std::cell::RefCell::new(None)};
     static CHOICES:std::cell::Cell<usize>=const{std::cell::Cell::new(20)};
 }
-fn dropdown_panel(_: &mut crate::shell::editor::SlideEditor,_:&mut Window,cx:&mut Context<crate::shell::editor::SlideEditor>)->Option<crate::shell::chrome::SidebarPanel>{
+fn dropdown_panel(_: &mut crate::shell::editor::BaseEditor,_:&mut Window,cx:&mut Context<crate::shell::editor::BaseEditor>)->Option<crate::shell::chrome::SidebarPanel>{
     let field=DROPDOWN_INPUT.with(|f|f.borrow().as_ref().unwrap().clone());
     let choices=(0..CHOICES.with(|n|n.get())).map(|i|format!("Choice {i:02}")).collect();
     Some(crate::shell::chrome::SidebarPanel{title:"Dropdown fixture".into(),body:crate::shell::chrome::input_dropdown("threshold-dropdown",&field,choices,cx)})

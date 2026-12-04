@@ -9,7 +9,7 @@ use gpui_kit::component::input::InputState;
 use gpui_kit::*;
 
 use crate::chrome::{ActionButtonKind, ActionDefinition, SidebarPanel};
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::i18n;
 use crate::palette::rgb;
 
@@ -24,7 +24,7 @@ pub enum Mode {
     SetModify { had: bool },
 }
 
-/// The dialog's state (`SlideEditor::password_dialog`).
+/// The dialog's state (`BaseEditor::password_dialog`).
 pub struct PasswordState {
     mode: Mode,
     first: Entity<InputState>,
@@ -37,7 +37,7 @@ impl PasswordState {
     pub fn has_error(&self) -> bool { self.error.is_some() }
 }
 
-impl SlideEditor {
+impl BaseEditor {
     fn open_password_dialog(&mut self, mode: Mode, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
         if self.dialog.active {
@@ -76,6 +76,20 @@ impl SlideEditor {
     /// ファイル > 書き込みパスワード…: the password to modify the open presentation.
     pub fn ask_password_to_set_modify(&mut self, had: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.open_password_dialog(Mode::SetModify { had }, window, cx);
+    }
+
+    /// Type `password` into the password window and press its OK (tests).
+    pub fn give_password(&mut self, password: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(state) = self.password_dialog.as_ref() else { return };
+        let first = state.first.clone();
+        let password = password.to_string();
+        first.update(cx, |input, cx| input.set_value(password, window, cx));
+        self.accept_password_dialog(window, cx);
+    }
+
+    /// Whether the password window shows an error line (tests).
+    pub fn password_dialog_has_error(&self) -> bool {
+        self.password_dialog.as_ref().is_some_and(|state| state.error.is_some())
     }
 
     /// Whether the password dialog is open (tests).

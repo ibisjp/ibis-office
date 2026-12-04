@@ -31,6 +31,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0070_t11_recent_files_are_numbered_for_the_keyboard", t11_recent_files_numbered),
         ("shell::k0070_t12_an_app_shortcut_with_alt_then_alt_released_does_not_enter_bar_mode", t12_shortcut_then_alt_release),
         ("shell::k0070_t13_esc_in_a_submenu_closes_one_level", t13_esc_closes_one_level),
+        ("shell::k0070_t14_esc_on_a_menu_opened_from_bar_mode_goes_back_to_the_bar", t14_esc_back_to_the_bar),
     ]
 }
 
@@ -304,4 +305,24 @@ fn t13_esc_closes_one_level() {
     assert_eq!(open_index(&mut s), Some(file_ix), "Esc in the submenu closes the submenu only: File is still open");
     s.key("escape");
     assert!(open_index(&mut s).is_none(), "the next Esc closes the menu");
+}
+
+/// T14 (the Windows check's note after F3; Notepad's and Word's menus): Alt alone puts the focus on the bar, ↓ opens the File menu, and Esc closes that menu with the bar still
+/// having the focus (File grey); the next Esc leaves the bar mode. (A menu opened by Alt+F is closed by one Esc: T6.)
+fn t14_esc_back_to_the_bar() {
+    let _on = access_key::override_supported(true);
+    let mut s = Scenario::open(FILES[0].1);
+    s.size(1600., 900.);
+    let file_ix = file_index(&mut s);
+    s.modifiers_changed(alt());
+    alt_release(&mut s);
+    assert_eq!(s.with(|e, _| e.bar_keys.focus), Some(file_ix), "Alt alone: the bar has the focus, on File");
+    s.key("down");
+    assert_eq!(open_index(&mut s), Some(file_ix), "↓ opens File");
+    s.key("escape");
+    assert!(open_index(&mut s).is_none(), "Esc closes the menu");
+    assert_eq!(s.with(|e, _| e.bar_keys.focus), Some(file_ix), "and the bar still has the focus, on File");
+    s.key("escape");
+    assert!(s.with(|e, _| e.bar_keys.focus.is_none()), "the next Esc leaves the bar mode");
+    assert!(open_index(&mut s).is_none());
 }

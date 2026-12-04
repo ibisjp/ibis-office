@@ -104,7 +104,7 @@ fn guides_snap() {
     let drag = |s: &mut Scenario| {
         s.update(|e, _, _| {
             let current = gpui_kit::point(gpui_kit::px(100.0 + dx as f32 * layout.scale), gpui_kit::px(100.0));
-            e.set_drag(Some(crate::slide_view::Drag::Move { start, current, origins: vec![(id, EmuRect::new(1_000_000, 1_000_000, 1_000_000, 1_000_000))] }));
+            e.set_drag(Some(crate::slide_view::Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Move { origins: vec![(id, EmuRect::new(1_000_000, 1_000_000, 1_000_000, 1_000_000))] }, start, current })));
         });
         s.with(|e, _| e.preview(e.slide().shape(id).unwrap()).0)
     };
@@ -203,7 +203,7 @@ fn deck_with_master_guides() -> (String, Vec<SlideGuide>, Vec<SlideGuide>) {
     use ibis_doc_model::{Command, Document};
     use ibis_formats::{master_page, SaveOptions};
     let root = crate::shell::scenario::repo_root();
-    let mut data = std::fs::read(root.join("test/editing/pptx-plan.pptx")).expect("the plan deck");
+    let mut data = std::fs::read(crate::shell::scenario::fixture("test/editing/pptx-plan.pptx")).expect("the plan deck");
     let master_guides = vec![
         SlideGuide { id: 1, horizontal: false, pos: SlideGuide::pos_from_emu(3_000_000), color: None, user_drawn: true },
         SlideGuide { id: 2, horizontal: true, pos: SlideGuide::pos_from_emu(2_000_000), color: None, user_drawn: true },
@@ -254,7 +254,7 @@ fn guides_inherited() {
     let dx = (target - 2_000_000) - (1.0 / layout.scale as f64) as i64;
     s.update(|e, _, _| {
         let current = gpui_kit::point(gpui_kit::px(100.0 + dx as f32 * layout.scale), gpui_kit::px(100.0));
-        e.set_drag(Some(crate::slide_view::Drag::Move { start, current, origins: vec![(id, EmuRect::new(1_000_000, 1_000_000, 1_000_000, 1_000_000))] }));
+        e.set_drag(Some(crate::slide_view::Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Move { origins: vec![(id, EmuRect::new(1_000_000, 1_000_000, 1_000_000, 1_000_000))] }, start, current })));
     });
     let moved = s.with(|e, _| e.preview(e.slide().shape(id).unwrap()).0);
     assert_eq!(moved.right(), target, "the edge snaps to the master's guide: {moved:?}");
@@ -266,7 +266,7 @@ fn guides_inherited() {
     s.update(|e, _, _| {
         let origin = EmuRect::new(1_000_000, 1_000_000, 1_000_000, 1_000_000);
         let current = gpui_kit::point(gpui_kit::px(100.0 + (target - 2_000_000 - (1.0 / layout.scale as f64) as i64) as f32 * layout.scale), gpui_kit::px(100.0));
-        e.set_drag(Some(crate::slide_view::Drag::Resize { shape: id, handle: ibis_doc_model::ResizeHandle::Right, start, current, origin, rotation: 0, keep_aspect_on_corners: false }));
+        e.set_drag(Some(crate::slide_view::Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Resize { shape: id, handle: ibis_doc_model::ResizeHandle::Right, origin, rotation: 0, keep_aspect_on_corners: false }, start, current })));
     });
     let resized = s.with(|e, _| e.preview(e.slide().shape(id).unwrap()).0);
     assert_eq!(resized.right(), target, "the edge being resized snaps to the guide: {resized:?}");

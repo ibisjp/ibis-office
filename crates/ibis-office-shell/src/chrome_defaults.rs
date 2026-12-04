@@ -22,7 +22,7 @@
 //! `xlsx/menu_items.rs`, `pptx/menu_items.rs`). This file names no format.
 
 use crate::chrome::{MenuEntry, MenuId, MenuItem, MenuPart, Menus, Submenu, ToolButton, ToolItem};
-use crate::editor::{SlideEditor, Tool};
+use crate::editor::{BaseEditor, Tool};
 use crate::format::with_format;
 
 /// A menu item with its icon, labelled in the UI's language by its id
@@ -47,7 +47,7 @@ pub const SEP: MenuEntry = MenuEntry::Separator;
 const OTHER_FILE_ICON: &str = "description";
 
 /// The menus for the open document.
-pub(crate) fn menus(editor: &SlideEditor) -> Menus {
+pub(crate) fn menus(editor: &BaseEditor) -> Menus {
     let order: &[MenuId] = editor.format_info().command_menus;
     let mut menus = Menus::default();
     for &id in order {
@@ -107,10 +107,10 @@ pub(crate) fn menus(editor: &SlideEditor) -> Menus {
 }
 
 /// The lines of ファイル > 最近使ったファイル: the recent files (the same as the start view's list), or the line that says there are none.
-pub(crate) fn recent_entries(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn recent_entries(editor: &BaseEditor) -> Vec<MenuEntry> {
     #[cfg(not(target_family = "wasm"))]
     let recent: Vec<MenuEntry> = if editor.recent_files.is_empty() {
-        vec![MenuItem::tr("file.recent.none").into()]
+        vec![MenuItem::tr("file.recent.none").disabled(true).into()]
     } else {
         editor
             .recent_files
@@ -146,7 +146,7 @@ pub(crate) fn recent_entries(editor: &SlideEditor) -> Vec<MenuEntry> {
 fn host_recent_entries() -> Vec<MenuEntry> {
     let files = crate::host::recent_files();
     if !crate::host::is_connected() || files.is_empty() {
-        return vec![MenuItem::tr("file.recent.none").into()];
+        return vec![MenuItem::tr("file.recent.none").disabled(true).into()];
     }
     let can_open = crate::host::capabilities().open_url;
     files
@@ -164,7 +164,7 @@ fn host_recent_entries() -> Vec<MenuEntry> {
         .collect()
 }
 
-fn file_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn file_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     let recent = recent_entries(editor);
     let kind = editor.kind();
     // 新規作成: a line for each format, in the formats' order; ⌘N is the open screen's.
@@ -200,9 +200,9 @@ fn file_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
         sub("file.export", "ios_share", {
             let mut entries = vec![
                 item("file.export.pdf", "picture_as_pdf").disabled(!crate::host::export_allowed("pdf")).on(|this, window, cx| this.export_pdf(window, cx)).into(),
-                item("file.export.png", "image").disabled(!crate::host::export_allowed("png")).on(|this, window, cx| this.export_png(window, cx)).into(),
-                item("file.export.gif", "animation").disabled(!crate::host::export_allowed("gif")).on(|this, window, cx| this.export_gif(window, cx)).into(),
-                item("file.export.svg", "draw").disabled(!crate::host::export_allowed("svg")).into(),
+                item("file.export.png", "image").disabled(!crate::host::export_allowed("png") || crate::chrome::not_in_the_browser("file.export.png")).on(|this, window, cx| this.export_png(window, cx)).into(),
+                item("file.export.gif", "animation").disabled(!crate::host::export_allowed("gif") || crate::chrome::not_in_the_browser("file.export.gif")).on(|this, window, cx| this.export_gif(window, cx)).into(),
+                item("file.export.svg", "draw").disabled(!crate::host::export_allowed("svg") || crate::chrome::not_in_the_browser("file.export.svg")).into(),
             ];
             if editor.is_jtd_read_only() && !editor.jtd_gallery {
                 entries.push(item("file.export.docx", "description").on(|this, window, cx| this.export_jtd_docx(window, cx)).into());
@@ -244,7 +244,7 @@ fn file_close_item() -> MenuEntry {
     }
 }
 
-fn edit_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn edit_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     let can_undo = editor.document.can_undo();
     let can_redo = editor.document.can_redo();
     let mut entries = vec![
@@ -269,7 +269,7 @@ fn edit_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
     entries
 }
 
-pub fn view_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub fn view_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     // The screen's own lines come first: its views and what it shows.
     let mut entries = with_format!(editor, menu_items(editor, MenuPart::ViewStart));
     if editor.is_jtd_read_only() {
@@ -333,7 +333,7 @@ pub fn view_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
     entries
 }
 
-fn window_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn window_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     let mut entries: Vec<MenuEntry> = Vec::new();
     // The windows' list and the next and previous window (menu bar redesign, stage 4). The keys are Ctrl+Tab, and Ctrl+F6 and
     // Ctrl+Shift+F6 (on a Mac, ⌃Tab and the system's ⌘` and ⌘⇧`). Not in the browser: one document per tab.
@@ -350,7 +350,7 @@ fn window_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
         let label_key = editor.format_info().office.open_key;
         let can_open_in_office = editor.has_file_on_disk();
         entries.push(
-            MenuItem::new("window.open-in-office", label_key)
+            MenuItem::new("window.open-in-office", crate::i18n::text(label_key))
                 .disabled(!can_open_in_office)
                 .on(|this, window, cx| this.open_in_office_action(window, cx))
                 .into(),
@@ -362,16 +362,16 @@ fn window_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
         // A workbook's `menus()` (`xlsx/toolbar.rs`) connects these two lines to its own: the panel of arranging the windows, and
         // the split of the sheet (with its check mark). A document's `menus()` (`docx/toolbar.rs`) takes them out for its own
         // lines below. In a presentation the split line does nothing (as it always did there).
-        item("window.arrange-all", "grid_view").on(|_, window, cx| SlideEditor::arrange_all_windows(Some(window), cx)).into(),
+        item("window.arrange-all", "grid_view").on(|_, window, cx| BaseEditor::arrange_all_windows(Some(window), cx)).into(),
         item("window.split", "splitscreen").shortcut("⌥⌘S").on(|_, _, _| {}).into(),
-        item("window.cascade", "filter_none").on(|_, window, cx| SlideEditor::cascade_windows(Some(window), cx)).into(),
+        item("window.cascade", "filter_none").on(|_, window, cx| BaseEditor::cascade_windows(Some(window), cx)).into(),
     ]);
     // Arranging the windows side by side or one over the other, bringing them all forward and closing them all (not in the browser: one
     // document per tab).
     #[cfg(not(target_family = "wasm"))]
     entries.extend([
-        item("window.tile-side-by-side", "vertical_split").on(|_, window, cx| SlideEditor::arrange_windows_of(crate::arrange_kind::ArrangeKind::Vertical, window, cx)).into(),
-        item("window.tile-stacked", "horizontal_split").on(|_, window, cx| SlideEditor::arrange_windows_of(crate::arrange_kind::ArrangeKind::Horizontal, window, cx)).into(),
+        item("window.tile-side-by-side", "vertical_split").on(|_, window, cx| BaseEditor::arrange_windows_of(crate::arrange_kind::ArrangeKind::Vertical, window, cx)).into(),
+        item("window.tile-stacked", "horizontal_split").on(|_, window, cx| BaseEditor::arrange_windows_of(crate::arrange_kind::ArrangeKind::Horizontal, window, cx)).into(),
         item("window.bring-all-front", "flip_to_front").disabled(editor.open_documents.len() < 2).on(|this, window, cx| this.bring_all_windows_front(window, cx)).into(),
         item("window.close-all", "close").shortcut("⌥⌘W").on(|this, window, cx| this.close_all_documents(window, cx)).into(),
     ]);
@@ -385,7 +385,7 @@ fn window_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
     entries
 }
 
-fn insert_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn insert_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     let text_box = item("insert.text-box", "text_fields");
     let text_box = if editor.allows_shapes() { text_box.on(|this, window, cx| this.set_tool(Tool::TextBox, window, cx)) } else { text_box };
     let mut entries = with_format!(editor, menu_items(editor, MenuPart::InsertStart));
@@ -408,7 +408,7 @@ fn insert_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
     entries
 }
 
-fn format_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn format_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     let mut entries = vec![
         sub("format.text", "format_bold", vec![]),
         sub("format.align", "format_align_left", vec![]),
@@ -427,7 +427,8 @@ fn format_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
 
 /// The toolbar's left part: メニューを検索, the screen's own buttons (`FormatEditor::toolbar_left`: 新しいスライド, スペル チェック)
 /// and the format painter.
-pub(crate) fn toolbar_left(editor: &SlideEditor) -> Vec<ToolItem> {
+// limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
+pub(crate) fn toolbar_left(editor: &BaseEditor) -> Vec<ToolItem> {
     let mut items: Vec<ToolItem> = vec![ToolButton::new("menu-search", "search", crate::i18n::text("_shell.search-menus")).searchable().into()];
     items.extend(crate::format::with_format!(editor, toolbar_left(editor)));
     // The format connects it (`FormatEditor::format_paint`).

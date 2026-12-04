@@ -9,9 +9,9 @@
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
 
-use super::{chrome, editor::SlideEditor, i18n::text};
+use super::{chrome, editor::BaseEditor, i18n::text};
 
-impl SlideEditor {
+impl BaseEditor {
     /// The CMYK setting of the file in a print panel: the check box for the mode (turning it on asks first) and the button
     /// for the ICC profile, with a line that says what the mode does. `prefix` makes the element ids (`pptx-print`, ...).
     pub fn print_cmyk_section(&mut self, prefix: &'static str, cx: &mut Context<Self>) -> AnyElement {
@@ -23,13 +23,13 @@ impl SlideEditor {
         v_flex()
             .gap_1()
             .w_full()
-            .child(chrome::checkbox_button(
+            .child(chrome::checkbox_row("", [chrome::checkbox_button(
                 SharedString::from(format!("{prefix}-cmyk-mode")),
                 text("shell.print.cmyk-mode"),
                 on,
                 false,
                 cx.listener(|e, _, _, cx| e.toggle_cmyk_mode(cx)),
-            ))
+            )]))
             .child(div().pl(px(22.)).child(
                 chrome::button_group([chrome::ButtonGroupItem::new(SharedString::from(format!("{prefix}-cmyk-profile")), text("shell.cmyk.profile.title"))
                     .disabled(!on)

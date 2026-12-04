@@ -41,8 +41,9 @@ pub fn interpret_page_scene(
         .cloned()
         .ok_or_else(|| Error::new(format!("page index {page_index} out of range")))?;
 
+    let scan = crate::cjk_font::FontScan::of(container);
     let pdf = parse_for_interpretation(container)?;
-    interpret_scene(&pdf, &InterpreterCache::new(), info, Purpose::View)
+    interpret_scene(&pdf, &InterpreterCache::new(), info, Purpose::View, &scan)
 }
 
 /// Visit each page for export, keeping glyph outlines only when Unicode is unavailable.
@@ -51,10 +52,11 @@ pub fn visit_export_scenes(
     mut visit: impl FnMut(PageScene) -> Result<()>,
 ) -> Result<()> {
     let pages = collect_pages(container)?;
+    let scan = crate::cjk_font::FontScan::of(container);
     let pdf = parse_for_interpretation(container)?;
     let cache = InterpreterCache::new();
     for info in pages {
-        visit(interpret_scene(&pdf, &cache, info, Purpose::Export)?)?;
+        visit(interpret_scene(&pdf, &cache, info, Purpose::Export, &scan)?)?;
     }
     Ok(())
 }
@@ -66,10 +68,11 @@ pub fn visit_text_scenes(
     mut visit: impl FnMut(PageScene) -> Result<()>,
 ) -> Result<()> {
     let pages = collect_pages(container)?;
+    let scan = crate::cjk_font::FontScan::of(container);
     let pdf = parse_for_interpretation(container)?;
     let cache = InterpreterCache::new();
     for info in pages {
-        visit(interpret_scene(&pdf, &cache, info, Purpose::Text)?)?;
+        visit(interpret_scene(&pdf, &cache, info, Purpose::Text, &scan)?)?;
     }
     Ok(())
 }
@@ -95,6 +98,7 @@ fn interpret_scene<'a>(
     cache: &'a InterpreterCache<'a>,
     info: PageInfo,
     purpose: Purpose,
+    scan: &Arc<crate::cjk_font::FontScan>,
 ) -> Result<PageScene> {
     let page_index = info.index;
     let page = pdf
@@ -102,7 +106,7 @@ fn interpret_scene<'a>(
         .get(page_index)
         .ok_or_else(|| Error::new(format!("page {page_index} missing in hayro-syntax")))?;
 
-    let settings = InterpreterSettings::default();
+    let settings = settings_with_cjk_fallback(scan);
     let initial_transform = Affine::new(page.initial_transform(true).as_coeffs());
     let (pw, ph) = page.render_dimensions();
     let bbox = Rect::new(0.0, 0.0, pw as f64, ph as f64);
@@ -112,6 +116,36 @@ fn interpret_scene<'a>(
     device.page = bbox;
     interpret_page(page, &mut ctx, &mut device);
     Ok(device.finish())
+}
+
+/// The default settings, with the stand-in for a CJK CID font the PDF does not embed (#362) taken from `cjk_font::set_cjk_font_provider`.
+/// The default one would draw it with Helvetica or Times, which have no Japanese: the characters would be empty.
+fn settings_with_cjk_fallback(scan: &Arc<crate::cjk_font::FontScan>) -> InterpreterSettings {
+    let mut settings = InterpreterSettings::default();
+    // UniJIS2004-UTF16-H/V (Adobe's 2004 table, ISO 32000-2 9.7.5.2) is not among the CMaps hayro carries; it differs from UniJIS-UTF16 in the
+    // CIDs of ten characters, and the characters (Unicode) are what the stand-in font is chosen by: the UniJIS-UTF16 one stands for it.
+    let default_cmaps = settings.cmap_resolver.clone();
+    settings.cmap_resolver = Arc::new(move |name| {
+        use hayro_interpret::hayro_cmap::CMapName;
+        match name {
+            CMapName::Custom(b"UniJIS2004-UTF16-H") => default_cmaps(CMapName::UniJisUtf16H),
+            CMapName::Custom(b"UniJIS2004-UTF16-V") => default_cmaps(CMapName::UniJisUtf16V),
+            other => default_cmaps(other),
+        }
+    });
+    let default = settings.font_resolver.clone();
+    let scan = scan.clone();
+    settings.font_resolver = Arc::new(move |query| {
+        if let hayro_interpret::font::FontQuery::Fallback(fallback) = query
+            && let Some(cjk) = crate::cjk_font::classify(fallback).map(|q| scan.complete(q))
+            && let Some(provider) = crate::cjk_font::provider()
+            && let Some(found) = provider(&cjk)
+        {
+            return Some(found);
+        }
+        default(query)
+    });
+    settings
 }
 
 struct SceneDevice {
@@ -237,7 +271,10 @@ impl SceneDevice {
                 None,
                 0.0,
             ),
-            PathDrawMode::Stroke(props) => (FillRule::NonZero, None, Some(rgba), props.line_width),
+            // The line width is in user space, as the matrix is when the path is stroked (a `w` before a `cm` that scales is by the `cm` at the stroke: macOS's Quartz writes
+            // `19050 w` and then `0.0000787 0 0 -0.0000787 1 177 cm` for a 1.5 point line, which was a line of 19050 points over the whole page), so it goes through the
+            // matrix with the path: by the scale of the matrix (the square root of the area it gives to a unit square).
+            PathDrawMode::Stroke(props) => (FillRule::NonZero, None, Some(rgba), props.line_width * transform_scale(transform)),
         };
         self.display_list.push(DisplayCmd::DrawPath {
             bounds,
@@ -248,6 +285,13 @@ impl SceneDevice {
             stroke_width,
         });
     }
+}
+
+/// How much `transform` makes a length longer, on average: the square root of the area it gives a unit square (1 for a turn, a flip or a shift).
+fn transform_scale(transform: Affine) -> f32 {
+    let [a, b, c, d, _, _] = transform.as_coeffs();
+    let area = (a * d - b * c).abs();
+    if area.is_finite() && area > 0.0 { area.sqrt() as f32 } else { 1.0 }
 }
 
 fn rect_to_pdf_rect(r: Rect) -> PdfRect {
@@ -519,6 +563,7 @@ fn image_to_rgba(img: ImageData, alpha: Option<LumaData>) -> (u32, u32, Vec<u8>)
     match img {
         ImageData::Rgb(rgb) => {
             let count = (rgb.width as usize) * (rgb.height as usize);
+            // limit-ok: the image is already decoded: its data holds the bytes of each of these pixels
             let mut rgba = Vec::with_capacity(count * 4);
             for i in 0..count {
                 let base = i * 3;
@@ -537,6 +582,7 @@ fn image_to_rgba(img: ImageData, alpha: Option<LumaData>) -> (u32, u32, Vec<u8>)
         }
         ImageData::Luma(luma) => {
             let count = (luma.width as usize) * (luma.height as usize);
+            // limit-ok: the image is already decoded: its data holds the bytes of each of these pixels
             let mut rgba = Vec::with_capacity(count * 4);
             for i in 0..count {
                 let v = luma.data[i];

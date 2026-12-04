@@ -74,11 +74,12 @@ fn check_retention(xlsx: bool) {
 
 
 #[test]
-fn pptx_crossing_source_survives_save_unrelated_edit_undo_redo() {check_retention(false);}
+fn pptx_crossing_source_survives_save_unrelated_edit_undo_redo() { if !fixtures_present() { return; }check_retention(false);}
 #[test]
-fn xlsx_crossing_source_survives_save_unrelated_edit_undo_redo() {check_retention(true);}
+fn xlsx_crossing_source_survives_save_unrelated_edit_undo_redo() { if !fixtures_present() { return; }check_retention(true);}
 #[test]
 fn changed_crossing_is_saved_or_rejected_never_dropped() {
+    if !fixtures_present() { return; }
  for xlsx in [false,true] {
   let (data,_) = fixture(xlsx, &chart_xml("")); let opened=ibis_formats::open(data).unwrap();
   for field in 0..3 {
@@ -98,6 +99,7 @@ fn changed_crossing_is_saved_or_rejected_never_dropped() {
 }
 #[test]
 fn invalid_and_foreign_links_do_not_become_zero_or_typed_links() {
+    if !fixtures_present() { return; }
  for xlsx in [false,true] {
   for value in ["-1","4294967296","bad",""] {
    let xml=chart_xml("").replace("<c:axId val=\"111\"/>",&format!("<c:axId val=\"{value}\"/>" )).replace("<c:crossAx val=\"222\"/>",&format!("<c:crossAx val=\"{value}\"/>"));
@@ -111,6 +113,7 @@ fn invalid_and_foreign_links_do_not_become_zero_or_typed_links() {
 #[test]
 #[ignore = "Requires existing native corpus; set IBIS_CHART_CORPUS"]
 fn original_corpus_axis_kinds_crossings_and_links_are_retained() {
+    if !fixtures_present() { return; }
  let root=std::path::PathBuf::from(std::env::var("IBIS_CHART_CORPUS").unwrap());
  for (file,prefix) in [("pptx-PCHT.pptx","ppt/slides/charts"),("xlsx-XCHT.xlsx","xl/drawings/charts")] {
   let data=std::fs::read(root.join(file)).unwrap(); let package=Package::open(data.clone()).unwrap();
@@ -162,6 +165,7 @@ fn assert_foreign_source_survives(xlsx: bool, xml: &str, baseline: &Chart) {
 
 #[test]
 fn foreign_axis_nodes_and_ids_cannot_change_supported_cache_or_links() {
+    if !fixtures_present() { return; }
  for xlsx in [false,true] {
   let xml=chart_xml("").replace("<c:val><c:numLit>","<c:cat><c:strLit><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>A</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit>");
   let base=ibis_formats::read(&fixture(xlsx,&xml).0).unwrap();
@@ -178,6 +182,7 @@ fn foreign_axis_nodes_and_ids_cannot_change_supported_cache_or_links() {
 
 #[test]
 fn foreign_val_attributes_do_not_supply_crossings_axis_ids_or_group_ids() {
+    if !fixtures_present() { return; }
  for xlsx in [false,true] {
   let xml=chart_xml(r#"<c:crosses xmlns:f="urn:foreign" f:val="max"/><c:crossesAt xmlns:f="urn:foreign" f:val="7"/>"#)
    .replace("<c:crossAx val=\"222\"/>",r#"<c:crossAx xmlns:f="urn:foreign" f:val="222"/>"#)
@@ -187,4 +192,9 @@ fn foreign_val_attributes_do_not_supply_crossings_axis_ids_or_group_ids() {
   assert_eq!(opened.source.save(&opened.presentation,SaveOptions::default()).unwrap(),data);
   let regenerated=opened.source.save(&opened.presentation,SaveOptions{regenerate_xml:true}).unwrap();assert!(ibis_ooxml::canon::diff_packages(&data,&regenerated,&[]).unwrap().is_same());assert_eq!(chart(&ibis_formats::read(&regenerated).unwrap()),c);assert_eq!(Package::open(regenerated).unwrap().read(part).unwrap(),Package::open(data).unwrap().read(part).unwrap());
  }
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

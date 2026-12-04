@@ -11,15 +11,9 @@
 use gpui_kit::*;
 use ibis_doc_model::{Color, Command, EmuRect, Rgb, Shape, ShapeId, ShapeKind, SlideId, TextBody, TextStyle};
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::interaction;
 use crate::shape_items::*;
-
-/// How far an arrow key moves the selection, in EMU (0.2 cm, PowerPoint's
-/// grid in Japanese); with ⌥, a point.
-const NUDGE: i64 = 72_000;
-
-const FINE_NUDGE: i64 = 12_700;
 
 /// The commands that crop a picture to `crop`: the crop, and the frame cut by what is cropped (the part that stays is not
 /// moved or stretched; see `crop_mode::recropped_frame`).
@@ -34,7 +28,29 @@ pub fn crop_commands(slide: SlideId, shape: &ibis_doc_model::Shape, picture: &ib
     commands
 }
 
-impl SlideEditor {
+/// The commands that put the transparency `percent` in `target` of each of `shapes` (a shape that has nothing there, or already has it, makes none): GitHub issue #365. The one place the presentation's
+/// and the worksheet's panes and the MCP tools get them from; the arithmetic is `ibis_doc_model::transparency`.
+pub fn transparency_commands(slide: SlideId, shapes: &[&Shape], target: ibis_doc_model::transparency::Target, percent: f64) -> Vec<Command> {
+    shapes
+        .iter()
+        .filter_map(|shape| Some(Command::SetShapeKind { slide, shape: shape.id, kind: Box::new(ibis_doc_model::transparency::shape_with_percent(&shape.kind, target, percent)?) }))
+        .collect()
+}
+
+impl BaseEditor {
+    /// The commands that put the transparency `percent` in `target` of the selected shapes (`transparency_commands`).
+    pub fn selected_transparency_commands(&self, target: ibis_doc_model::transparency::Target, percent: f64) -> Vec<Command> {
+        transparency_commands(self.current_slide, &self.selected_shapes(), target, percent)
+    }
+
+    /// What the transparency field of `target` shows for the selection: the first selected shape's, in percent; `None` when it has nothing there (the pane leaves the row out).
+    pub fn selected_transparency_text(&self, target: ibis_doc_model::transparency::Target) -> Option<String> {
+        let shapes = self.selected_shapes();
+        shapes.first().and_then(|shape| ibis_doc_model::transparency::shape_percent(&shape.kind, target)).map(|p| p.to_string())
+    }
+}
+
+impl BaseEditor {
     /// The selected shapes of the current slide, back to front: those of `shape_edit.selection`; in a screen that keeps its own
     /// editing state (a workbook, a document) with none there, the one shape the shell's selection names (not a sheet's own shape).
     pub fn selected_ids(&self) -> Vec<ShapeId> {
@@ -45,6 +61,17 @@ impl SlideEditor {
         } else {
             Vec::new()
         }
+    }
+
+    /// The insert mode that is on (a shape, a line, a text box armed from 挿入), the same question on the three screens (K0142; the slide keeps it in its own shape state).
+    pub fn insert_mode_armed(&self) -> bool {
+        crate::format::with_format!(self, insert_mode_on(self))
+    }
+
+    /// Whether a shape is selected on this screen, whichever of the three keeps it: a shape of the slide or the sheet, or one of the document's (named by where it is anchored, in the same
+    /// `shape_edit.selection`). K0141: the one question about the selection that is the same everywhere.
+    pub fn any_shape_selected(&self) -> bool {
+        !self.shape_edit.selection.is_empty() || !self.selected_ids().is_empty()
     }
 
     pub fn selected_shapes(&self) -> Vec<&Shape> {
@@ -143,18 +170,29 @@ impl SlideEditor {
         self.run(commands, cx);
     }
 
-    pub fn nudge_selected(&mut self, dx: i64, dy: i64, fine: bool, cx: &mut Context<Self>) {
-        let step = if fine { FINE_NUDGE } else { NUDGE };
+    /// An arrow key with shapes selected: the shapes move by `shape_nudge::step_emu` (`dx`, `dy` the direction), or with Shift change their size about the centre (`shape_nudge::shift_frame`), and Alt
+    /// does nothing. On a sheet and a slide presses a moment apart are one step of undo (`shape_nudge::GROUP_MS`).
+    pub fn nudge_selected(&mut self, screen: crate::shape_nudge::Screen, dx: i64, dy: i64, keys: crate::shape_nudge::ArrowKeys, grid: Option<(crate::shape_nudge::GridLines, crate::shape_nudge::GridLines)>, cx: &mut Context<Self>) {
+        use crate::shape_nudge as nudge;
+        if keys.alt {
+            return;
+        }
+        let step = if keys.shift { 0 } else { match nudge::step_emu(screen, keys, false, self.current_zoom(), self.px_per_inch_at_100()) { Some(s) => s, None => return } };
         let slide = self.current_slide;
         let selected = self.selected_shapes();
-        let mut commands: Vec<Command> = selected
-            .iter()
-            .map(|s| Command::SetFrame { slide, frames: vec![(s.id, s.frame.translated(dx * step, dy * step))], with_attached: true })
-            .collect();
+        // "Snap to grid" on (a setting of the three screens): the edge the arrow goes towards of the box round the selected shapes goes to the next grid line, and all of them move as much.
+        let snapped = (!keys.shift && !keys.ctrl).then_some(()).and(grid.as_ref()).filter(|_| crate::settings_dialog::snap_to_grid()).and_then(|(xs, ys)| {
+            let frames: Vec<EmuRect> = selected.iter().map(|s| s.frame).collect();
+            nudge::bounding_box(&frames).map(|b| nudge::snap_delta(b, dx, dy, xs, ys))
+        });
+        let moved = |f: EmuRect| -> EmuRect {
+            nudge::keep_on_the_sheet(screen, if keys.shift { nudge::shift_frame(f, dx, dy) } else if let Some((mx, my)) = snapped { f.translated(mx, my) } else { f.translated(dx * step, dy * step) })
+        };
+        let mut commands: Vec<Command> = selected.iter().map(|s| Command::SetFrame { slide, frames: vec![(s.id, moved(s.frame))], with_attached: true }).collect();
         let current_slide = self.slide();
         let updated_shapes: Vec<Shape> = current_slide.shapes.iter().map(|s| {
             if selected.iter().any(|sel| sel.id == s.id) {
-                Shape { frame: s.frame.translated(dx * step, dy * step), ..s.clone() }
+                Shape { frame: moved(s.frame), ..s.clone() }
             } else {
                 s.clone()
             }
@@ -163,7 +201,15 @@ impl SlideEditor {
         for (cid, frame, flip_h, flip_v) in rerouted {
             commands.push(Command::SetConnectorFrame { slide, shape: cid, frame, flip_h, flip_v });
         }
+        let joined = nudge::presses_are_joined(screen)
+            && self.arrow_group.is_some_and(|(at, undo_len)| undo_len == self.document.undo_len() && at.elapsed().as_millis() <= nudge::GROUP_MS);
+        let before = self.document.undo_len();
         self.run(commands, cx);
+        if joined && self.document.undo_len() >= 2 && self.document.undo_len() > before {
+            let n = self.document.undo_len();
+            self.document.merge_undo_since(n - 2);
+        }
+        self.arrow_group = Some((crate::clock::Instant::now(), self.document.undo_len()));
     }
 
     /// 挿入対象のコンテンツ種類（specific_kind: "tbl", "chart", "pic", "media"）に対して、
@@ -836,6 +882,18 @@ impl SlideEditor {
             let ShapeKind::Picture(picture) = &shape.kind else { return None };
             Some(crop_commands(self.current_slide, &shape, picture, crop))
         }).flatten().collect();
+        self.run(commands, cx);
+    }
+
+    /// Crop selected pictures to a shape (an ellipse, a polygon...; `None` for the frame).
+    pub fn crop_selected_pictures_to_geometry(&mut self, geometry: Option<ibis_doc_model::Geometry>, cx: &mut Context<Self>) {
+        let commands = self.selected_shapes().into_iter().filter_map(|shape| {
+            let ShapeKind::Picture(picture) = &shape.kind else { return None };
+            if picture.geometry == geometry { return None; }
+            let mut picture = picture.clone();
+            picture.geometry = geometry.clone();
+            Some(Command::SetShapeKind { slide: self.current_slide, shape: shape.id, kind: Box::new(ShapeKind::Picture(picture)) })
+        }).collect();
         self.run(commands, cx);
     }
 

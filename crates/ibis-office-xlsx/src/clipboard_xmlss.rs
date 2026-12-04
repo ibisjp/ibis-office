@@ -12,6 +12,7 @@ use ibis_doc_model::{Border, BorderLine, CellAlign, CellRange, CellStyle, CellUn
 
 use super::clipboard::Clip;
 
+// limit-ok: sized by the text, list or cells already held, not by a number read from a file
 fn esc(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {

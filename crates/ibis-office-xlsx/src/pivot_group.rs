@@ -11,7 +11,7 @@ use gpui_kit::*;
 use ibis_doc_model::{DateGroupBy, PivotFieldGrouping, SlideId};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -43,7 +43,7 @@ fn serial_to_date_string(serial: f64) -> String {
 }
 
 #[ibis_office_macros::editor_ext(PivotGroup)]
-impl SlideEditor {
+impl BaseEditor {
     /// データ > グループ化…: open the pivot field grouping panel.
     pub fn open_pivot_group(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
@@ -329,60 +329,54 @@ impl SlideEditor {
                     .child(div().text_sm().font_weight(FontWeight::BOLD).child(format!("{}: {}", text("_xlsx.field"), p.field_name)))
             )
             .child(
-                crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                    .child(
+                crate::shell::chrome::radio_group_row("", vec![(
                         crate::shell::chrome::radio_button("pivot-group-type-number", !is_date, false, text("_xlsx.numbers"), cx.listener(|this, _, _, cx| {
                                 if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
                                     p.is_date = false;
                                 }
                                 cx.notify();
                             }))
-                    )
-                    .child(
+                    ).into_any_element(), (
                         crate::shell::chrome::radio_button("pivot-group-type-date", is_date, false, text("_xlsx.short-date"), cx.listener(|this, _, _, cx| {
                                 if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
                                     p.is_date = true;
                                 }
                                 cx.notify();
                             }))
-                    )
+                    ).into_any_element()])
             );
 
         if is_date {
             let by = p.date_by;
-            let date_by_buttons = crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                .child(
+            let date_by_buttons = crate::shell::chrome::radio_group_row("", vec![(
                     crate::shell::chrome::radio_button("pivot-group-by-years", by == DateGroupBy::Years, false, text("fix.series.year"), cx.listener(|this, _, _, cx| {
                             if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
                                 p.date_by = DateGroupBy::Years;
                             }
                             cx.notify();
                         }))
-                )
-                .child(
+                ).into_any_element(), (
                     crate::shell::chrome::radio_button("pivot-group-by-quarters", by == DateGroupBy::Quarters, false, text("_xlsx.quarters"), cx.listener(|this, _, _, cx| {
                             if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
                                 p.date_by = DateGroupBy::Quarters;
                             }
                             cx.notify();
                         }))
-                )
-                .child(
+                ).into_any_element(), (
                     crate::shell::chrome::radio_button("pivot-group-by-months", by == DateGroupBy::Months, false, text("fix.series.month"), cx.listener(|this, _, _, cx| {
                             if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
                                 p.date_by = DateGroupBy::Months;
                             }
                             cx.notify();
                         }))
-                )
-                .child(
+                ).into_any_element(), (
                     crate::shell::chrome::radio_button("pivot-group-by-days", by == DateGroupBy::Days, false, text("fix.series.day"), cx.listener(|this, _, _, cx| {
                             if let Some(p) = this.wb_mut().panels.pivot_group.as_mut() {
                                 p.date_by = DateGroupBy::Days;
                             }
                             cx.notify();
                         }))
-                );
+                ).into_any_element()]);
 
             body = body
                 .child(div().text_sm().child(text("_xlsx.units")))
@@ -393,8 +387,7 @@ impl SlideEditor {
                         .gap_2()
                         .items_center()
                         .child(crate::shell::chrome::text_field(&p.date_start).full_width())
-                        .child(
-                            Checkbox::new("pivot-group-date-auto-start")
+                        .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("pivot-group-date-auto-start")
                                 .label(text("_shell.auto"))
                                 .checked(p.date_auto_start)
                                 .on_click(cx.listener(|this, on: &bool, _, cx| {
@@ -402,8 +395,7 @@ impl SlideEditor {
                                         p.date_auto_start = *on;
                                     }
                                     cx.notify();
-                                }))
-                        )
+                                }))]))
                 )
                 .child(div().text_sm().child(text("_xlsx.ending-at")))
                 .child(
@@ -411,8 +403,7 @@ impl SlideEditor {
                         .gap_2()
                         .items_center()
                         .child(crate::shell::chrome::text_field(&p.date_end).full_width())
-                        .child(
-                            Checkbox::new("pivot-group-date-auto-end")
+                        .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("pivot-group-date-auto-end")
                                 .label(text("_shell.auto"))
                                 .checked(p.date_auto_end)
                                 .on_click(cx.listener(|this, on: &bool, _, cx| {
@@ -420,8 +411,7 @@ impl SlideEditor {
                                         p.date_auto_end = *on;
                                     }
                                     cx.notify();
-                                }))
-                        )
+                                }))]))
                 );
         } else {
             body = body
@@ -431,8 +421,7 @@ impl SlideEditor {
                         .gap_2()
                         .items_center()
                         .child(crate::shell::chrome::text_field(&p.num_start).full_width())
-                        .child(
-                            Checkbox::new("pivot-group-num-auto-start")
+                        .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("pivot-group-num-auto-start")
                                 .label(text("_shell.auto"))
                                 .checked(p.num_auto_start)
                                 .on_click(cx.listener(|this, on: &bool, _, cx| {
@@ -440,8 +429,7 @@ impl SlideEditor {
                                         p.num_auto_start = *on;
                                     }
                                     cx.notify();
-                                }))
-                        )
+                                }))]))
                 )
                 .child(div().text_sm().child(text("_xlsx.ending-at")))
                 .child(
@@ -449,8 +437,7 @@ impl SlideEditor {
                         .gap_2()
                         .items_center()
                         .child(crate::shell::chrome::text_field(&p.num_end).full_width())
-                        .child(
-                            Checkbox::new("pivot-group-num-auto-end")
+                        .child(crate::shell::chrome::checkbox_row("", [Checkbox::new("pivot-group-num-auto-end")
                                 .label(text("_shell.auto"))
                                 .checked(p.num_auto_end)
                                 .on_click(cx.listener(|this, on: &bool, _, cx| {
@@ -458,11 +445,10 @@ impl SlideEditor {
                                         p.num_auto_end = *on;
                                     }
                                     cx.notify();
-                                }))
-                        )
+                                }))]))
                 )
                 .child(div().text_sm().child(text("_xlsx.units")))
-                .child(crate::shell::chrome::text_field(&p.num_interval).full_width().spinner("pivot-group-num-interval", crate::shell::chrome::SpinnerSpec::new(1.0).min(1.0), cx, |_, _, _, _| {}));
+                .child(crate::shell::chrome::text_field(&p.num_interval).full_width().spinner("pivot-group-num-interval", crate::shell::chrome::SpinnerSpec::new(1.0, 6).min(1.0), cx, |_, _, _, _| {}));
         }
 
         let panel_actions = crate::shell::chrome::action_bar()

@@ -18,10 +18,138 @@ use std::sync::atomic::{AtomicU8, Ordering};
 
 use gpui_kit::SharedString;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The 19 languages of the UI, in the order of `i18n/languages.tsv` (the README's language line). K0129.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Language {
-    Japanese,
     English,
+    Japanese,
+    Indonesian,
+    German,
+    Spanish,
+    French,
+    Italian,
+    Dutch,
+    Portuguese,
+    Russian,
+    Vietnamese,
+    Turkish,
+    Hebrew,
+    Arabic,
+    Hindi,
+    Thai,
+    SimplifiedChinese,
+    TraditionalChinese,
+    Korean,
+}
+
+impl Language {
+    /// Every language, in the order of `languages.tsv`.
+    pub const ALL: [Language; 19] = [
+        Language::English,
+        Language::Japanese,
+        Language::Indonesian,
+        Language::German,
+        Language::Spanish,
+        Language::French,
+        Language::Italian,
+        Language::Dutch,
+        Language::Portuguese,
+        Language::Russian,
+        Language::Vietnamese,
+        Language::Turkish,
+        Language::Hebrew,
+        Language::Arabic,
+        Language::Hindi,
+        Language::Thai,
+        Language::SimplifiedChinese,
+        Language::TraditionalChinese,
+        Language::Korean,
+    ];
+
+    /// The code of the language: the folder of its tables and the value of the setting (`languages.tsv`).
+    pub fn code(self) -> &'static str {
+        match self {
+            Language::English => "en",
+            Language::Japanese => "ja",
+            Language::Indonesian => "id",
+            Language::German => "de",
+            Language::Spanish => "es",
+            Language::French => "fr",
+            Language::Italian => "it",
+            Language::Dutch => "nl",
+            Language::Portuguese => "pt",
+            Language::Russian => "ru",
+            Language::Vietnamese => "vi",
+            Language::Turkish => "tr",
+            Language::Hebrew => "he",
+            Language::Arabic => "ar",
+            Language::Hindi => "hi",
+            Language::Thai => "th",
+            Language::SimplifiedChinese => "zh-Hans",
+            Language::TraditionalChinese => "zh-Hant",
+            Language::Korean => "ko",
+        }
+    }
+
+    /// The language of a code of `languages.tsv` (exactly as written there).
+    pub fn from_code(code: &str) -> Option<Language> {
+        Language::ALL.into_iter().find(|l| l.code() == code)
+    }
+
+    /// The language a BCP 47 tag (or a POSIX locale such as `pt_BR.UTF-8@euro`) of the system's preferences names: the language subtag, and for Chinese the script (Hant, or a
+    /// traditional region: TW, HK, MO). `None` for a language ibisOffice has no tables for.
+    pub fn from_tag(tag: &str) -> Option<Language> {
+        let tag = tag.trim();
+        let tag = tag.split(['.', '@']).next().unwrap_or(tag);
+        let mut parts = tag.split(['-', '_']);
+        let language = parts.next()?.to_ascii_lowercase();
+        let rest: Vec<String> = parts.map(|p| p.to_ascii_lowercase()).collect();
+        Some(match language.as_str() {
+            "ja" => Language::Japanese,
+            "en" => Language::English,
+            "id" | "in" => Language::Indonesian,
+            "de" => Language::German,
+            "es" => Language::Spanish,
+            "fr" => Language::French,
+            "it" => Language::Italian,
+            "nl" => Language::Dutch,
+            "pt" => Language::Portuguese,
+            "ru" => Language::Russian,
+            "vi" => Language::Vietnamese,
+            "tr" => Language::Turkish,
+            "he" | "iw" => Language::Hebrew,
+            "ar" => Language::Arabic,
+            "hi" => Language::Hindi,
+            "th" => Language::Thai,
+            "ko" => Language::Korean,
+            "zh" => {
+                let traditional = rest.iter().any(|p| matches!(p.as_str(), "hant" | "tw" | "hk" | "mo"));
+                if traditional { Language::TraditionalChinese } else { Language::SimplifiedChinese }
+            }
+            _ => return None,
+        })
+    }
+
+    /// Whether the language is written from right to left (Hebrew, Arabic).
+    pub fn is_rtl(self) -> bool {
+        matches!(self, Language::Hebrew | Language::Arabic)
+    }
+}
+
+/// The language's own name, as `languages.tsv` has it (the same in every UI language).
+pub fn own_name(language: Language) -> &'static str {
+    static NAMES: OnceLock<Vec<(&'static str, &'static str)>> = OnceLock::new();
+    let names = NAMES.get_or_init(|| include_str!("../i18n/languages.tsv").lines().filter(|l| !l.starts_with('#') && !l.is_empty()).filter_map(|l| l.split_once('\t')).collect());
+    names.iter().find(|(code, _)| *code == language.code()).map_or("", |(_, name)| name)
+}
+
+/// The language a host page of the web version asks for (`IbisOfficeOptions.locale`): a code of the 19, or `auto` (the browser's languages); `None` for any other value (the setting is
+/// left as it is).
+pub fn host_locale(value: &str) -> Option<LanguageSetting> {
+    match value.trim() {
+        "auto" => Some(LanguageSetting::System),
+        code => Language::from_code(code).map(LanguageSetting::Fixed),
+    }
 }
 
 /// What the user chose.
@@ -33,21 +161,17 @@ pub enum LanguageSetting {
 }
 
 impl LanguageSetting {
-    /// As saved in the settings.
+    /// As saved in the settings: `system` or the code of the language.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::System => "system",
-            Self::Fixed(Language::Japanese) => "ja",
-            Self::Fixed(Language::English) => "en",
+            Self::Fixed(language) => language.code(),
         }
     }
 
+    /// A saved value read back: a code of `languages.tsv`, else `system` (a value that is none of them, `xx`, `zh`, an empty one, is the system's).
     pub fn parse(text: &str) -> Self {
-        match text.trim() {
-            "ja" => Self::Fixed(Language::Japanese),
-            "en" => Self::Fixed(Language::English),
-            _ => Self::System,
-        }
+        Language::from_code(text.trim()).map_or(Self::System, Self::Fixed)
     }
 }
 
@@ -57,24 +181,62 @@ impl LanguageSetting {
 /// (a test checks it), and a key is in one file only (checked too).
 #[cfg(test)]
 const FILES: [&str; 7] = ["shell", "docx", "xlsx", "pptx", "fix", "menu_planned", "medical"];
-const JA: [&str; 7] = [
-    include_str!("../i18n/ja/shell.tsv"),
-    include_str!("../i18n/ja/docx.tsv"),
-    include_str!("../i18n/ja/xlsx.tsv"),
-    include_str!("../i18n/ja/pptx.tsv"),
-    include_str!("../i18n/ja/fix.tsv"),
-    include_str!("../i18n/ja/menu_planned.tsv"),
-    include_str!("../i18n/ja/medical.tsv"),
-];
-const EN: [&str; 7] = [
-    include_str!("../i18n/en/shell.tsv"),
-    include_str!("../i18n/en/docx.tsv"),
-    include_str!("../i18n/en/xlsx.tsv"),
-    include_str!("../i18n/en/pptx.tsv"),
-    include_str!("../i18n/en/fix.tsv"),
-    include_str!("../i18n/en/menu_planned.tsv"),
-    include_str!("../i18n/en/medical.tsv"),
-];
+macro_rules! language_files {
+    ($code:literal) => {
+        [
+            include_str!(concat!("../i18n/", $code, "/shell.tsv")),
+            include_str!(concat!("../i18n/", $code, "/docx.tsv")),
+            include_str!(concat!("../i18n/", $code, "/xlsx.tsv")),
+            include_str!(concat!("../i18n/", $code, "/pptx.tsv")),
+            include_str!(concat!("../i18n/", $code, "/fix.tsv")),
+            include_str!(concat!("../i18n/", $code, "/menu_planned.tsv")),
+            include_str!(concat!("../i18n/", $code, "/medical.tsv")),
+        ]
+    };
+}
+
+// The browser's program holds the tables of English and Japanese only; the others are fetched when the language is chosen (www/i18n/<code>.tsv, `provide_table`).
+#[cfg(not(target_family = "wasm"))]
+macro_rules! other_files {
+    ($code:literal) => {
+        language_files!($code)
+    };
+}
+
+#[cfg(target_family = "wasm")]
+macro_rules! other_files {
+    ($code:literal) => {
+        [""; 7]
+    };
+}
+
+const JA: [&str; 7] = language_files!("ja");
+const EN: [&str; 7] = language_files!("en");
+
+/// The files of the tables of `language`.
+fn files_of(language: Language) -> [&'static str; 7] {
+    match language {
+        Language::English => EN,
+        Language::Japanese => JA,
+        Language::Indonesian => other_files!("id"),
+        Language::German => other_files!("de"),
+        Language::Spanish => other_files!("es"),
+        Language::French => other_files!("fr"),
+        Language::Italian => other_files!("it"),
+        Language::Dutch => other_files!("nl"),
+        Language::Portuguese => other_files!("pt"),
+        Language::Russian => other_files!("ru"),
+        Language::Vietnamese => other_files!("vi"),
+        Language::Turkish => other_files!("tr"),
+        Language::Hebrew => other_files!("he"),
+        Language::Arabic => other_files!("ar"),
+        Language::Hindi => other_files!("hi"),
+        Language::Thai => other_files!("th"),
+        Language::SimplifiedChinese => other_files!("zh-Hans"),
+        Language::TraditionalChinese => other_files!("zh-Hant"),
+        Language::Korean => other_files!("ko"),
+    }
+}
 
 fn rows(text: &'static str) -> impl Iterator<Item = (&'static str, &'static str)> {
     text.lines().filter(|line| !line.is_empty() && !line.starts_with('#')).filter_map(|line| line.split_once('\t'))
@@ -84,31 +246,106 @@ fn table(files: &[&'static str]) -> HashMap<&'static str, &'static str> {
     files.iter().flat_map(|text| rows(text)).collect()
 }
 
-fn tables() -> &'static (HashMap<&'static str, &'static str>, HashMap<&'static str, &'static str>) {
-    static TABLES: OnceLock<(HashMap<&'static str, &'static str>, HashMap<&'static str, &'static str>)> = OnceLock::new();
-    TABLES.get_or_init(|| (table(&JA), table(&EN)))
+type Table = HashMap<&'static str, &'static str>;
+
+/// Whether the program holds the tables of `language` (the browser's holds English's and Japanese's only; the others come by `provide_table`).
+fn embedded(language: Language) -> bool {
+    #[cfg(test)]
+    if LAZY_FOR_TEST.load(Ordering::Relaxed) {
+        return matches!(language, Language::English | Language::Japanese);
+    }
+    !cfg!(target_family = "wasm") || matches!(language, Language::English | Language::Japanese)
 }
 
-/// 0: not set yet (the setting is read at the first use), 1 Japanese, 2 English.
+/// A test makes the languages besides English and Japanese come by `provide_table`, as in the browser.
+#[cfg(test)]
+static LAZY_FOR_TEST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The table of `language`, read the first time it is asked for (the files are in the program; only the languages used are parsed). A language the program does not hold is an
+/// empty table until `provide_table` gives it (what it lacks is English's).
+fn table_of(language: Language) -> &'static Table {
+    static EMPTY: OnceLock<Table> = OnceLock::new();
+    let index = Language::ALL.iter().position(|l| *l == language).unwrap_or(0);
+    if embedded(language) {
+        TABLES[index].get_or_init(|| table(&files_of(language)))
+    } else {
+        PROVIDED[index].get().unwrap_or_else(|| EMPTY.get_or_init(Table::new))
+    }
+}
+
+static TABLES: [OnceLock<Table>; 19] = [const { OnceLock::new() }; 19];
+static PROVIDED: [OnceLock<Table>; 19] = [const { OnceLock::new() }; 19];
+
+fn provided_slot(language: Language) -> &'static OnceLock<Table> {
+    &PROVIDED[Language::ALL.iter().position(|l| *l == language).unwrap_or(0)]
+}
+
+/// Gives the program the table of `language` (the text of its files, one after the other: `key<TAB>text` per line), when the program does not hold it (the browser's): the text stays
+/// for good. `false` when the language is one the program holds, or already has its table.
+pub fn provide_table(language: Language, text: String) -> bool {
+    if embedded(language) {
+        return false;
+    }
+    let text: &'static str = Box::leak(text.into_boxed_str());
+    provided_slot(language).set(rows(text).collect()).is_ok()
+}
+
+/// The page's way to fetch a language's table in the browser (`loader(code)` fetches `i18n/<code>.tsv` and gives it by `provide_table`).
+#[cfg(target_family = "wasm")]
+pub fn set_table_loader(loader: js_sys::Function) {
+    web::set_table_loader(loader);
+}
+
+/// Whether the tables of `language` are there (held by the program or given).
+pub fn table_is_there(language: Language) -> bool {
+    embedded(language) || provided_slot(language).get().is_some()
+}
+
+fn ja_table() -> &'static Table {
+    table_of(Language::Japanese)
+}
+
+fn en_table() -> &'static Table {
+    table_of(Language::English)
+}
+
+/// The words of `key` in `language`: its own table, else English (never Japanese: a language whose table lacks a key shows English, K0129).
+pub fn lookup_in(language: Language, key: &str) -> Option<&'static str> {
+    table_of(language).get(key).or_else(|| if language == Language::English { None } else { en_table().get(key) }).copied()
+}
+
+/// 0: not set yet (the setting is read at the first use), else 1 + the place of the language in `Language::ALL`.
 static CURRENT: AtomicU8 = AtomicU8::new(0);
 
 /// The language shown.
 pub fn language() -> Language {
     match CURRENT.load(Ordering::Relaxed) {
-        1 => Language::Japanese,
-        2 => Language::English,
-        _ => {
+        0 => {
             let language = resolve(crate::settings::get("app.language").map_or(LanguageSetting::System, |s| LanguageSetting::parse(&s)));
             set_language(language);
             language
         }
+        n => Language::ALL.get(n as usize - 1).copied().unwrap_or(Language::English),
     }
 }
 
+/// The names of what is made in a document (a picture, a chart, a chart's series, a sheet) in `language`: its own table's patterns, else English's (K0129 Q1).
+pub fn doc_names_of(language: Language) -> ibis_formats::DocNames {
+    let pattern = |key: &str| lookup_in(language, key).unwrap_or_default().to_string();
+    ibis_formats::DocNames { picture: pattern("_docx.picture-n"), chart: pattern("_xlsx.chart-n"), series: pattern("docname.series"), sheet: pattern("docname.sheet") }
+}
+
 fn set_language(language: Language) {
-    CURRENT.store(if language == Language::Japanese { 1 } else { 2 }, Ordering::Relaxed);
-    // The names saved in documents follow the UI too (ibis-formats has no tables).
-    ibis_formats::set_english_names(language == Language::English);
+    CURRENT.store(Language::ALL.iter().position(|l| *l == language).map_or(1, |i| i as u8 + 1), Ordering::Relaxed);
+    // The browser's program does not hold every language's table: the page is asked for the one now shown (it gives it by `provide_table` when it has it; until then English's words show).
+    #[cfg(target_family = "wasm")]
+    if !table_is_there(language) {
+        web::request_table(language.code());
+    }
+    // The names saved in documents follow the UI too (ibis-formats has no tables): English ones for every language but Japanese.
+    ibis_formats::set_english_names(language != Language::Japanese);
+    // ... and are named as the language names them (Excel's `Tabelle1`, `Diagramm 1`): English's and the other tables' patterns, else those of English.
+    ibis_formats::set_doc_names(Some(doc_names_of(language)));
 }
 
 /// The language a setting shows.
@@ -145,13 +382,9 @@ pub fn show(language: Language) {
 
 /// The text of `key` in the language shown.
 pub fn text(key: &str) -> SharedString {
-    let (ja, en) = tables();
-    let found = match language() {
-        Language::English => en.get(key).or_else(|| ja.get(key)),
-        Language::Japanese => ja.get(key),
-    };
+    let found = lookup_in(language(), key);
     #[cfg(feature = "scenarios")]
-    log::record(language() == Language::English, key, found.copied());
+    log::record(language() != Language::Japanese, key, found);
     match found {
         Some(text) => match localize_keys(text, cfg!(target_os = "macos")) {
             std::borrow::Cow::Borrowed(_) => SharedString::new_static(text),
@@ -164,17 +397,13 @@ pub fn text(key: &str) -> SharedString {
 /// The words of `key` if the tables have them (nothing otherwise: no record of a miss, no key given back as the words). For a
 /// screen that tries more than one key for a command's name.
 pub fn lookup_words(key: &str) -> Option<SharedString> {
-    let (ja, en) = tables();
-    let found = match language() {
-        Language::English => en.get(key).or_else(|| ja.get(key)),
-        Language::Japanese => ja.get(key),
-    }?;
+    let found = lookup_in(language(), key)?;
     Some(SharedString::from(localize_keys(found, cfg!(target_os = "macos")).into_owned()))
 }
 
 /// The id whose Japanese words are `words` exactly (the first by id), for a table that must keep ids and not words (`toolbar_defaults.rs`).
 pub fn key_of_japanese(words: &str) -> Option<String> {
-    let (ja, _) = tables();
+    let ja = ja_table();
     let mut found: Vec<&str> = ja.iter().filter(|(_, v)| **v == words || localize_keys(v, false) == words).map(|(k, _)| *k).collect();
     found.sort();
     found.first().map(|k| k.to_string())
@@ -186,6 +415,7 @@ const MODIFIER_KEYS: [char; 4] = ['\u{2318}', '\u{2303}', '\u{2325}', '\u{21e7}'
 /// control, option and shift marks, then the key), and every text of the tables goes through here: on a Mac they stay; elsewhere a run
 /// of marks and the key after it become `Ctrl+Alt+Shift+Key` (the command and control keys are both Ctrl, option is Alt), so
 /// 太字（⌘B）is 太字（Ctrl+B）, ⇧⌘J is Ctrl+Shift+J and ⌘↩ is Ctrl+Enter. Text with no marks is returned as it is.
+// limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
 pub fn localize_keys(text: &str, mac: bool) -> std::borrow::Cow<'_, str> {
     if mac || !text.contains(MODIFIER_KEYS) {
         return std::borrow::Cow::Borrowed(text);
@@ -313,7 +543,7 @@ pub fn font_label(name: &str) -> SharedString {
         Some((_, id)) => text(id),
         // A font of the system's list under a name in the system's language (macOS): its English name in the English UI.
         None => match english_font_name(name) {
-            Some(english) if language() == Language::English => SharedString::from(english.to_string()),
+            Some(english) if language() != Language::Japanese => SharedString::from(english.to_string()),
             _ => SharedString::from(name.to_string()),
         },
     }
@@ -339,7 +569,7 @@ pub fn format(key: &str, args: &[(&str, &dyn std::fmt::Display)]) -> String {
 /// language has), not a text.
 #[allow(dead_code)]
 pub fn is_known_id(text: &str) -> bool {
-    let (ja, en) = tables();
+    let (ja, en) = (ja_table(), en_table());
     let bare = text.strip_prefix('_').unwrap_or(text);
     bare.contains('.') && bare.starts_with(|c: char| c.is_ascii_lowercase()) && !text.contains(char::is_whitespace) && (ja.contains_key(text) || en.contains_key(text))
 }
@@ -347,31 +577,38 @@ pub fn is_known_id(text: &str) -> bool {
 /// The text of `key` in the language shown, if the tables have it (nothing is logged for a miss: the access letters are looked up for
 /// every menu line, most of which have none).
 pub fn lookup(key: &str) -> Option<&'static str> {
-    let (ja, en) = tables();
-    match language() {
-        Language::English => en.get(key).or_else(|| ja.get(key)),
-        Language::Japanese => ja.get(key),
-    }
-    .copied()
+    lookup_in(language(), key)
 }
 
 /// Whether the tables have `key` (the code's own labels are used for
 /// those they have not).
 #[allow(dead_code)]
 pub fn has(key: &str) -> bool {
-    tables().0.contains_key(key)
+    ja_table().contains_key(key)
 }
 
-/// The system's language: Japanese if the user's first preferred language
-/// is, else English.
+/// The system's language: the first of the user's preferred languages that is one of the 19, else English.
 pub fn system_language() -> Language {
-    match preferred_languages().first() {
-        Some(tag) if tag.to_ascii_lowercase().starts_with("ja") => Language::Japanese,
-        _ => Language::English,
-    }
+    language_of_preferences(&preferred_languages())
+}
+
+/// The first of `tags` (BCP 47 tags or POSIX locales, most preferred first) that names one of the 19 languages; English if none does.
+pub fn language_of_preferences<S: AsRef<str>>(tags: &[S]) -> Language {
+    tags.iter().find_map(|tag| Language::from_tag(tag.as_ref())).unwrap_or(Language::English)
+}
+
+/// The preferred languages of a POSIX system from its environment (`get` reads a variable): `LANGUAGE` (a colon separated list of the user's preferences) first, then the first of
+/// `LC_ALL`, `LC_MESSAGES` and `LANG` that is set. `C`, `POSIX` and `C.UTF-8` name no language.
+pub fn posix_preferred_languages(get: impl Fn(&str) -> Option<String>) -> Vec<String> {
+    let set = |name: &str| get(name).filter(|v| !v.is_empty());
+    let mut out: Vec<String> = set("LANGUAGE").map(|v| v.split(':').filter(|p| !p.is_empty()).map(str::to_string).collect()).unwrap_or_default();
+    out.extend(["LC_ALL", "LC_MESSAGES", "LANG"].iter().find_map(|name| set(name)));
+    out.retain(|tag| !matches!(tag.split('.').next(), Some("C" | "POSIX")));
+    out
 }
 
 /// The user's preferred languages, most preferred first (BCP 47 tags).
+// limit-ok: the size is what the system call itself asked for
 fn preferred_languages() -> Vec<String> {
     #[cfg(target_os = "macos")]
     {
@@ -387,7 +624,7 @@ fn preferred_languages() -> Vec<String> {
     }
     #[cfg(not(any(target_os = "macos", target_os = "windows", target_family = "wasm")))]
     {
-        ["LC_ALL", "LC_MESSAGES", "LANG"].iter().filter_map(|v| std::env::var(v).ok()).filter(|v| !v.is_empty()).take(1).collect()
+        posix_preferred_languages(|name| std::env::var(name).ok())
     }
 }
 
@@ -407,6 +644,7 @@ mod macos {
     }
     const UTF8: u32 = 0x0800_0100;
 
+    // limit-ok: the size is what the system call itself asked for
     pub(super) fn preferred_languages() -> Vec<String> {
         let mut out = Vec::new();
         // SAFETY: the array is a CFArray of CFStrings, owned here (released
@@ -438,6 +676,7 @@ mod windows {
         fn GetUserPreferredUILanguages(flags: u32, count: *mut u32, buffer: *mut u16, size: *mut u32) -> i32;
     }
 
+    // limit-ok: the size is what the system call itself asked for
     pub(super) fn preferred_languages() -> Vec<String> {
         let (mut count, mut size) = (0u32, 0u32);
         // SAFETY: the first call asks for the size; the second fills a
@@ -460,6 +699,25 @@ mod windows {
 mod web {
     use wasm_bindgen::JsValue;
 
+    thread_local! {
+        /// The page's way to fetch the table of a language (`set_table_loader`): called with the code; the page gives the table back by `provide_table`.
+        static LOADER: std::cell::RefCell<Option<js_sys::Function>> = const { std::cell::RefCell::new(None) };
+    }
+
+    pub(super) fn set_table_loader(loader: js_sys::Function) {
+        LOADER.with(|l| *l.borrow_mut() = Some(loader));
+    }
+
+    /// Asks the page for the table of the language with `code` (nothing if it gave no way: the words are English's).
+    pub(super) fn request_table(code: &str) {
+        LOADER.with(|l| {
+            if let Some(loader) = l.borrow().as_ref() {
+                let _ = loader.call1(&JsValue::NULL, &JsValue::from_str(code));
+            }
+        });
+    }
+
+    // limit-ok: the size is what the system call itself asked for
     pub(super) fn preferred_languages() -> Vec<String> {
         let navigator = js_sys::Reflect::get(&js_sys::global(), &JsValue::from_str("navigator")).ok();
         let Some(languages) = navigator.and_then(|n| js_sys::Reflect::get(&n, &JsValue::from_str("languages")).ok()) else { return Vec::new() };
@@ -469,7 +727,7 @@ mod web {
 
 #[cfg(test)]
 mod tests {
-    use super::{EN, FILES, JA, localize_keys, rows};
+    use super::{EN, FILES, JA, Language, LanguageSetting, files_of, language_of_preferences, localize_keys, lookup_in, posix_preferred_languages, rows};
 
     /// GitHub issue #150: the Mac's marks become Ctrl, Alt and Shift off the Mac, in a shortcut alone and in a sentence.
     #[test]
@@ -537,7 +795,9 @@ mod tests {
     /// Each folder holds the files listed, and no key is in two of them.
     #[test]
     fn tables_are_split_by_owner_without_repeats() {
-        for (language, files) in [("ja", &JA), ("en", &EN)] {
+        for language in Language::ALL {
+            let files = files_of(language);
+            let language = language.code();
             let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("i18n").join(language);
             let mut found: Vec<String> = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()?.file_name().to_str()?.strip_suffix(".tsv").map(str::to_string)).collect();
             found.sort();
@@ -552,6 +812,189 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    /// K0129 T1: the setting is the code of `languages.tsv` or `system`: every code is written and read back as it was, the old `ja` and `en` are read, and a value that is none of
+    /// them (`xx`, an empty one, `JA `, `zh`) is the system's.
+    #[test]
+    fn language_setting_round_trips_every_code_of_languages_tsv() {
+        let list = include_str!("../i18n/languages.tsv");
+        let codes: Vec<&str> = list.lines().filter(|l| !l.starts_with('#') && !l.is_empty()).filter_map(|l| l.split('\t').next()).collect();
+        assert_eq!(codes.len(), 19);
+        assert_eq!(Language::ALL.map(|l| l.code()).to_vec(), codes, "the languages and languages.tsv are the same list in the same order");
+        for code in codes {
+            let language = Language::from_code(code).unwrap_or_else(|| panic!("{code} is a language"));
+            assert_eq!(LanguageSetting::parse(code), LanguageSetting::Fixed(language));
+            assert_eq!(LanguageSetting::Fixed(language).as_str(), code);
+        }
+        assert_eq!(LanguageSetting::parse("system"), LanguageSetting::System);
+        assert_eq!(LanguageSetting::System.as_str(), "system");
+        for odd in ["xx", "", "JA ", "zh", "english", "ja-JP"] {
+            assert_eq!(LanguageSetting::parse(odd), LanguageSetting::System, "{odd:?}");
+        }
+        // (A value with spaces round it is read as the code it holds: the file is edited by hand.)
+        assert_eq!(LanguageSetting::parse(" de "), LanguageSetting::Fixed(Language::German));
+    }
+
+    /// K0129 T2 (table 4-1 of the test design): the first of the preferred languages that is one of the 19, else English.
+    #[test]
+    fn system_language_from_the_preferred_list() {
+        let of = |tags: &[&str]| language_of_preferences(tags);
+        for (tag, want) in [
+            ("ja-JP", Language::Japanese), ("JA", Language::Japanese), ("en-US", Language::English), ("en-GB", Language::English),
+            ("de-DE", Language::German), ("de-AT", Language::German), ("de-CH", Language::German),
+            ("es-ES", Language::Spanish), ("es-MX", Language::Spanish), ("es-419", Language::Spanish),
+            ("fr-FR", Language::French), ("fr-CA", Language::French), ("pt-BR", Language::Portuguese), ("pt-PT", Language::Portuguese),
+            ("it-IT", Language::Italian), ("nl-NL", Language::Dutch), ("nl-BE", Language::Dutch), ("ru-RU", Language::Russian), ("tr-TR", Language::Turkish),
+            ("vi-VN", Language::Vietnamese), ("ko-KR", Language::Korean), ("th-TH", Language::Thai), ("hi-IN", Language::Hindi), ("ar-SA", Language::Arabic), ("ar-EG", Language::Arabic),
+            ("id-ID", Language::Indonesian), ("in", Language::Indonesian), ("he-IL", Language::Hebrew), ("iw", Language::Hebrew),
+            ("zh-CN", Language::SimplifiedChinese), ("zh-SG", Language::SimplifiedChinese), ("zh-Hans", Language::SimplifiedChinese), ("zh-Hans-CN", Language::SimplifiedChinese),
+            ("zh-Hans-JP", Language::SimplifiedChinese), ("zh", Language::SimplifiedChinese),
+            ("zh-TW", Language::TraditionalChinese), ("zh-HK", Language::TraditionalChinese), ("zh-MO", Language::TraditionalChinese), ("zh-Hant", Language::TraditionalChinese),
+            ("zh-Hant-TW", Language::TraditionalChinese),
+        ] {
+            assert_eq!(of(&[tag]), want, "{tag}");
+        }
+        assert_eq!(of(&["sv-SE", "de-DE"]), Language::German, "the first of the list that is one of the 19");
+        assert_eq!(of(&["sv-SE"]), Language::English);
+        assert_eq!(of(&["nb-NO"]), Language::English);
+        assert_eq!(of(&[] as &[&str]), Language::English);
+        assert_eq!(of(&["", "xx"]), Language::English);
+    }
+
+    /// K0129 T3: a POSIX system's preferences: `LANGUAGE`, then `LC_ALL`, `LC_MESSAGES`, `LANG`; `C`, `POSIX` and `C.UTF-8` name nothing.
+    #[test]
+    fn linux_locale_variables() {
+        let from = |vars: &[(&str, &str)]| {
+            let vars: Vec<(String, String)> = vars.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+            language_of_preferences(&posix_preferred_languages(|name| vars.iter().find(|(k, _)| k == name).map(|(_, v)| v.clone())))
+        };
+        assert_eq!(from(&[("LANG", "de_DE.UTF-8")]), Language::German);
+        assert_eq!(from(&[("LANG", "zh_TW.UTF-8")]), Language::TraditionalChinese);
+        assert_eq!(from(&[("LANG", "pt_BR.UTF-8@euro")]), Language::Portuguese);
+        assert_eq!(from(&[("LANG", "zh_CN.UTF-8")]), Language::SimplifiedChinese);
+        // The order: LANGUAGE, LC_ALL, LC_MESSAGES, LANG.
+        assert_eq!(from(&[("LANGUAGE", "fr:de"), ("LC_ALL", "ja_JP.UTF-8"), ("LANG", "ko_KR.UTF-8")]), Language::French);
+        assert_eq!(from(&[("LANGUAGE", "sv:nl:de"), ("LANG", "ko_KR.UTF-8")]), Language::Dutch);
+        assert_eq!(from(&[("LC_ALL", "ja_JP.UTF-8"), ("LC_MESSAGES", "it_IT.UTF-8"), ("LANG", "ko_KR.UTF-8")]), Language::Japanese);
+        assert_eq!(from(&[("LC_MESSAGES", "it_IT.UTF-8"), ("LANG", "ko_KR.UTF-8")]), Language::Italian);
+        for plain in ["C", "POSIX", "C.UTF-8", ""] {
+            assert_eq!(from(&[("LANG", plain)]), Language::English, "{plain:?}");
+        }
+        // (C in LC_ALL names no language, and the next variable is not read: the first that is set is the one.)
+        assert_eq!(from(&[("LC_ALL", "C"), ("LANG", "de_DE.UTF-8")]), Language::English);
+        assert_eq!(from(&[]), Language::English);
+    }
+
+    /// K0129 T7: a key a language's table lacks is shown in English, never in Japanese; the Japanese table's lacks are English too. Every language has the keys of English.
+    #[test]
+    fn a_missing_key_falls_back_to_english() {
+        // `OK` is in English and not in Japanese's table.
+        assert_eq!(lookup_in(Language::Japanese, "OK"), lookup_in(Language::English, "OK"));
+        assert!(lookup_in(Language::Japanese, "OK").is_some());
+        assert_eq!(lookup_in(Language::German, "a.key.that.is.nowhere"), None);
+        let en: std::collections::HashSet<&str> = EN.iter().flat_map(|t| rows(t)).map(|(k, _)| k).collect();
+        for language in Language::ALL {
+            let keys: std::collections::HashSet<&str> = files_of(language).iter().flat_map(|t| rows(t)).map(|(k, _)| k).collect();
+            let lacking: Vec<&&str> = en.iter().filter(|k| !keys.contains(**k)).take(5).collect();
+            assert!(lacking.is_empty() || language == Language::Japanese, "{}: lacks keys of English, such as {lacking:?}", language.code());
+        }
+    }
+
+    /// K0129 T11: the host's `locale` is a code of the 19 or `auto`; another value changes nothing. The names of the languages are the ones of `languages.tsv`.
+    #[test]
+    fn host_locale_takes_the_19_codes_and_auto() {
+        use super::{host_locale, own_name};
+        for language in Language::ALL {
+            assert_eq!(host_locale(language.code()), Some(LanguageSetting::Fixed(language)));
+            assert!(!own_name(language).is_empty(), "{}", language.code());
+        }
+        assert_eq!(host_locale("auto"), Some(LanguageSetting::System));
+        for odd in ["xx", "", "JA", "zh"] {
+            assert_eq!(host_locale(odd), None, "{odd:?}");
+        }
+        assert_eq!(own_name(Language::German), "Deutsch");
+        assert_eq!(own_name(Language::Hebrew), "עברית");
+    }
+
+    /// K0129 (the browser): a language whose table the program does not hold shows English's words until the page gives the table, then its own, and what its table lacks stays English's.
+    /// Where the page cannot give it (a fetch that failed), the words are English's for good.
+    #[test]
+    fn a_language_the_program_lacks_is_english_until_its_table_comes() {
+        use super::{LAZY_FOR_TEST, provide_table, table_is_there};
+        use std::sync::atomic::Ordering;
+        static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+        LAZY_FOR_TEST.store(true, Ordering::Relaxed);
+        let key = "settings.language.system";
+        let english = lookup_in(Language::English, key);
+        assert!(english.is_some());
+        assert!(!table_is_there(Language::Italian));
+        assert_eq!(lookup_in(Language::Italian, key), english, "no table yet: English's words");
+        // The page gives the table (the files one after the other) with one key changed; the rest of English's keys it lacks stay English's.
+        let given = format!("{key}\tdi sistema\n");
+        assert!(provide_table(Language::Italian, given));
+        assert!(table_is_there(Language::Italian));
+        assert_eq!(lookup_in(Language::Italian, key), Some("di sistema"));
+        let other = EN.iter().flat_map(|t| rows(t)).map(|(k, _)| k).find(|k| *k != key).expect("another key");
+        assert_eq!(lookup_in(Language::Italian, other), lookup_in(Language::English, other), "a key its table lacks is English's");
+        assert!(!provide_table(Language::Italian, "x.y\tz\n".into()), "a table is given once");
+        assert!(!provide_table(Language::English, "x.y\tz\n".into()), "English's is in the program");
+        LAZY_FOR_TEST.store(false, Ordering::Relaxed);
+    }
+
+    /// K0129 (the browser): the page's decision of the language (`www/language.ts`) and the program's are the same for the tags of www/test/language-tags.tsv (the same file is read by
+    /// the page's test): each line is the browser's preferred languages, comma separated, and the code of the language it shows.
+    #[test]
+    fn the_languages_of_tags_are_those_of_the_pages_table() {
+        let table = include_str!("../../../www/test/language-tags.tsv");
+        let mut checked = 0;
+        for line in table.lines().filter(|l| !l.starts_with('#') && !l.trim().is_empty()) {
+            let (tags, code) = line.split_once('\t').expect("a tab");
+            let tags: Vec<&str> = tags.split(',').map(str::trim).filter(|t| !t.is_empty()).collect();
+            assert_eq!(language_of_preferences(&tags).code(), code.trim(), "{tags:?}");
+            checked += 1;
+        }
+        assert!(checked >= 60, "the table covers the 19 languages with several tags each ({checked})");
+        for language in Language::ALL {
+            assert!(table.lines().any(|l| l.ends_with(&format!("\t{}", language.code()))), "{} has a line", language.code());
+        }
+    }
+
+    /// K0129 Q1: what is made in a document is named in the UI's language, as Excel names it (a sheet `Tabelle2` in German, `Feuil2` in French, a chart `Diagramm 1`, a series
+    /// `Reihe1`; Japanese and English as before). The names Excel gives in the other languages are in the tables (to be confirmed in each language's Excel: `docname.*` in xlsx.tsv).
+    #[test]
+    fn what_is_made_in_a_document_is_named_in_the_ui_language() {
+        for (language, picture, chart, series, sheet) in [
+            (Language::English, "Picture 3", "Chart 3", "Series3", "Sheet3"),
+            (Language::Japanese, "図 3", "グラフ 3", "系列3", "Sheet3"),
+            (Language::German, "Grafik 3", "Diagramm 3", "Reihe3", "Tabelle3"),
+            (Language::French, "Image 3", "Graphique 3", "Série3", "Feuil3"),
+            (Language::Spanish, "Imagen 3", "Gráfico 3", "Serie3", "Hoja3"),
+            (Language::Russian, "Рисунок 3", "Диаграмма 3", "Ряд3", "Лист3"),
+        ] {
+            let names = super::doc_names_of(language);
+            let made = |pattern: &str| pattern.replace("{n}", "3");
+            let got = (made(&names.picture), made(&names.chart), made(&names.series), made(&names.sheet));
+            assert_eq!(got, (picture.to_string(), chart.to_string(), series.to_string(), sheet.to_string()), "{}", language.code());
+        }
+        for language in Language::ALL {
+            let names = super::doc_names_of(language);
+            assert!([&names.picture, &names.chart, &names.series, &names.sheet].iter().all(|p| p.contains("{n}")), "{} has a number in each", language.code());
+        }
+        ibis_formats::set_doc_names(Some(super::doc_names_of(Language::German)));
+        assert_eq!(ibis_formats::sheet_name(2), "Tabelle2");
+        assert_eq!(ibis_formats::series_name(1), "Reihe1");
+        ibis_formats::set_doc_names(None);
+        assert_eq!(ibis_formats::sheet_name(2), "Sheet2");
+    }
+
+    /// K0129 T15 (the part of the language): Hebrew and Arabic are right to left, the others left to right.
+    #[test]
+    fn direction_of_each_language() {
+        for language in Language::ALL {
+            assert_eq!(language.is_rtl(), matches!(language, Language::Hebrew | Language::Arabic), "{}", language.code());
         }
     }
 }

@@ -1,0 +1,3129 @@
+# ibisOffice UI text (Dutch): xlsx. key<TAB>text (shell/i18n.rs).
+xlsx.sort	Bereik sorteren
+xlsx.delete-row	Rij verwijderen
+xlsx.delete-column	Kolom verwijderen
+xlsx.delete-cells	Cellen verwijderen…
+xlsx.rename-sheet	Blad hernoemen…
+xlsx.duplicate-sheet	Blad dupliceren
+xlsx.hide-sheet	Blad verbergen
+xlsx.delete-sheet	Blad verwijderen
+xlsx.freeze	Vastzetten
+xlsx.freeze-panes	Vensterdelen vastzetten
+xlsx.unfreeze-panes	Vensterdelen losmaken
+xlsx.freeze-at-selection	Vensterdelen vastzetten bij selectie
+xlsx.freeze-top-row	Bovenste rij vastzetten
+xlsx.freeze-first-column	Eerste kolom vastzetten
+xlsx.print-area-menu	Afdrukgebied
+xlsx.set-print-area	Afdrukgebied instellen
+xlsx.print-area-add	Toevoegen aan afdrukgebied
+xlsx.clear-print-area	Afdrukgebied wissen
+xlsx.cell-link-open	Hyperlink openen
+xlsx.cell-link-edit	Hyperlink bewerken…
+xlsx.cell-link-remove	Hyperlink verwijderen
+xlsx.ruler	Liniaal
+xlsx.ruler-unit	Liniaaleenheden
+xlsx.ruler-unit.cm	Centimeters (cm)
+xlsx.ruler-unit.mm	Millimeters (mm)
+xlsx.ruler-unit.inch	Inches (in)
+xlsx.ruler-unit.point	Punten (pt)
+xlsx.ruler-unit.pica	Pica's (pica)
+xlsx.gridlines	Rasterlijnen tonen
+xlsx.headings	Kopjes tonen
+xlsx.formula-bar	Formulebalk tonen
+xlsx.show-formulas	Formules tonen
+xlsx.show-zeros	Nullen tonen
+xlsx.hide-ink	Inkt verbergen
+xlsx.normal-view	Normaal
+xlsx.page-break-preview	Pagina-einde-voorbeeld
+xlsx.page-layout	Paginalay-out
+xlsx.clear-filter	Filter wissen
+xlsx.name-manager	Namenbeheer
+xlsx.define-name	Naam definiëren…
+xlsx.page-setup	Pagina-instelling…
+xlsx.margins	Marges
+xlsx.header-footer	Koptekst en voettekst…
+xlsx.spelling.check	Spelling…
+xlsx.spelling	Spelling…
+xlsx.insert-link	Koppeling invoegen…
+xlsx.insert-symbol	Symbool…
+xlsx.logical-functions	Logische functies
+xlsx.datetime-functions	Datum- en tijdfuncties
+xlsx.fn.ifs	IFS
+xlsx.fn.iferror	IFERROR
+xlsx.fn.and	AND
+xlsx.fn.or	OR
+xlsx.fn.not	NOT
+xlsx.underline-menu	Onderstrepen
+xlsx.underline-single	Enkel onderstrepen
+xlsx.underline-double	Dubbel onderstrepen
+xlsx.screenshot	Schermafbeelding
+xlsx.screenshot.available-windows	Beschikbare vensters
+xlsx.screenshot.clipping	Schermknipsel…
+xlsx.screenshot.clipboard	Schermafbeelding van klembord
+xlsx.insert.screenshot	Schermafbeelding
+xlsx.insert.screenshot.available-windows	Beschikbare vensters
+xlsx.insert.screenshot.clipping	Schermknipsel…
+xlsx.insert.screenshot.clipboard	Schermafbeelding van klembord
+xlsx.zoom-selection	Zoomen naar selectie
+xlsx.custom-views	Aangepaste weergaven…
+xlsx.hide-window	Venster verbergen
+xlsx.unhide-window	Venster weergeven…
+xlsx.insert-row-above	Rij boven invoegen
+xlsx.insert-row-below	Rij onder invoegen
+xlsx.insert-column-left	Kolom links invoegen
+xlsx.insert-column-right	Kolom rechts invoegen
+xlsx.insert-cells	Cellen invoegen…
+xlsx.insert-sheet	Nieuw blad
+xlsx.insert-table	Tabel…
+xlsx.chart-format	Grafiekopmaak…
+xlsx.filter	Filter maken
+xlsx.protect	Blad en bereiken beveiligen
+xlsx.named-ranges	Benoemde bereiken
+xlsx.validation	Gegevensvalidatie
+xlsx.validation.circle-invalid	Ongeldige gegevens omcirkelen
+xlsx.validation.clear-circles	Validatiecirkels wissen
+xlsx.split-text	Tekst naar kolommen
+xlsx.cell-styles	Celstijlen
+xlsx.new-cell-style	Nieuwe celstijl…
+xlsx.new-cell-style-title	Nieuwe celstijl
+conditional.expression	Formule is waar
+xlsx.header-clear	Inhoud wissen
+xlsx.header-clear-formats	Opmaak wissen
+xlsx.fill-none	Geen vulling
+xlsx.number-format-custom	Aangepast…
+xlsx.merge-center	Samenvoegen en centreren
+xlsx.merge-across	Over kolommen samenvoegen
+xlsx.merge	Cellen samenvoegen
+xlsx.unmerge	Samenvoegen opheffen
+xlsx.shrink	Krimpen om te passen
+xlsx.unhide-sheet	Blad weergeven
+xlsx.tab-color-none	Geen kleur
+xlsx.move-sheet-left	Blad naar links verplaatsen
+xlsx.move-sheet-right	Blad naar rechts verplaatsen
+xlsx.split	Splitsen
+xlsx.sort-manage	Sorteeropties…
+xlsx.remove-duplicates	Duplicaten verwijderen…
+xlsx.goto-destination	Naar
+xlsx.goto-no-destinations	(Geen gedefinieerde namen of geschiedenis)
+xlsx.goto-type-name	Naam
+xlsx.goto-type-history	Geschiedenis
+xlsx.goto-special-button	Speciaal…
+xlsx.goto-special	Naar speciaal…
+xlsx.text-to-columns	Tekst naar kolommen…
+xlsx.sort-descending	Bereik aflopend sorteren
+xlsx.export-csv	CSV UTF-8 (.csv, huidig blad)
+xlsx.export-csv-sjis	CSV Shift_JIS (.csv, huidig blad)
+xlsx.export-tsv	Tekst TSV (.tsv, huidig blad)
+xlsx.export-ods	OpenDocument-spreadsheet (.ods, hele werkmap)
+xlsx.export-html	Webpagina (.html, huidig blad)
+xlsx.insert-cells-right	Cellen invoegen (cellen naar rechts verschuiven)
+xlsx.delete-cells-left	Cellen verwijderen (cellen naar links verschuiven)
+xlsx.group	Groeperen
+xlsx.ungroup	Groepering opheffen
+xlsx.collapse	Details verbergen
+xlsx.expand	Details weergeven
+xlsx.outline-summary-below	Samenvattingsrijen onder details
+xlsx.outline-summary-right	Samenvattingskolommen rechts van details
+xlsx.conditional	Voorwaardelijke opmaak
+xlsx.paste-skip-blanks	Lege cellen overslaan
+xlsx.clear-all	Alles wissen
+xlsx.border-styles	Randstijl
+xlsx.border-colors	Randkleur
+xlsx.unhide-sheets	Bladen weergeven
+xlsx.tab-colors	Tabbladkleur
+xlsx.compatibility-version	Compatibiliteitsversie berekening
+xlsx.paste-special	Plakken speciaal
+xlsx.paste-special-dots	Plakken speciaal...
+xlsx.paste-comments	Opmerkingen en notities
+xlsx.paste-all-except-borders	Alles behalve randen
+xlsx.paste-column-widths	Kolombreedten
+xlsx.paste-formulas-and-number-formats	Formules en getalnotaties
+xlsx.paste-values-and-number-formats	Waarden en getalnotaties
+xlsx.paste-operation	Bewerking
+xlsx.paste-none	Geen
+xlsx.paste-options	Opties
+_xlsx.light-gray	Lichtgrijs
+_xlsx.sum	Som
+_xlsx.average	Gemiddelde
+_xlsx.count-numbers	Aantal getallen
+_xlsx.max	Max
+_xlsx.cannot-paste-here	Hier kan niet worden geplakt
+_xlsx.copy-cells-first-to-use-paste-special	Kopieer eerst cellen om Plakken speciaal te gebruiken
+_xlsx.resolved	Opgelost
+_xlsx.less-than	Kleiner dan
+_xlsx.less-than-or-equal-to	Kleiner dan of gelijk aan
+_xlsx.equal-to	Gelijk aan
+_xlsx.not-equal-to	Niet gelijk aan
+_xlsx.greater-than-or-equal-to	Groter dan of gelijk aan
+_xlsx.greater-than	Groter dan
+_xlsx.between	Tussen
+_xlsx.not-between	Niet tussen
+_xlsx.comparison-value-or-formula-e-g-10-a1-0	Vergelijkingswaarde of formule (bijv. 10, A1>0)
+_xlsx.second-comparison-value-or-formula	Tweede vergelijkingswaarde of formule
+_xlsx.the-sheet-or-rule-has-changed-reopen-it	Het blad of de regel is gewijzigd. Open het opnieuw.
+_xlsx.enter-a-valid-range-or-formula-and-a-6-digit-fil	Voer een geldig bereik of een formule en een kleur van 6 cijfers in.
+_xlsx.update-rule	Regel bijwerken
+_xlsx.add-rule	Regel toevoegen
+_xlsx.add-as-copy	Als kopie toevoegen
+_xlsx.delete-rules-in-selection	Regels in selectie verwijderen
+_xlsx.stop-on	Stop: aan
+_xlsx.stop-off	Stop: uit
+_xlsx.number-format-custom	Getalnotatie (aangepast)
+_xlsx.the-sheet-has-changed-reopen-it	Het blad is gewijzigd. Open het opnieuw.
+_xlsx.enter-a-valid-cell-range	Voer een geldig celbereik in.
+_xlsx.select-at-least-one-column	Selecteer minstens één kolom.
+_xlsx.check-the-range-and-headers	Controleer het bereik en de kopregels.
+_xlsx.no-duplicate-values-were-found	Er zijn geen dubbele waarden gevonden.
+_xlsx.copy-cells	Cellen kopiëren
+_xlsx.fill-series	Reeks doorvullen
+_xlsx.fill-formatting-only	Alleen opmaak doorvullen
+_xlsx.fill-without-formatting	Doorvullen zonder opmaak
+_xlsx.fill-days	Dagen doorvullen
+_xlsx.fill-weekdays	Weekdagen doorvullen
+_xlsx.fill-months	Maanden doorvullen
+_xlsx.fill-years	Jaren doorvullen
+_xlsx.cannot-fill-here	Hier kan niet worden doorgevuld
+_xlsx.equals	Is gelijk aan
+_xlsx.does-not-equal	Is niet gelijk aan
+_xlsx.greater-than-2	Groter dan
+_xlsx.greater-than-or-equal-to-2	Groter dan of gelijk aan
+_xlsx.less-than-2	Kleiner dan
+_xlsx.less-than-or-equal-to-2	Kleiner dan of gelijk aan
+_xlsx.begins-with	Begint met
+_xlsx.does-not-begin-with	Begint niet met
+_xlsx.ends-with	Eindigt op
+_xlsx.does-not-end-with	Eindigt niet op
+_xlsx.contains	Bevat
+_xlsx.does-not-contain	Bevat niet
+_xlsx.after	Na
+_xlsx.on-or-after	Op of na
+_xlsx.before	Voor
+_xlsx.on-or-before	Op of voor
+_xlsx.tomorrow	Morgen
+_xlsx.today	Vandaag
+_xlsx.yesterday	Gisteren
+_xlsx.next-week	Volgende week
+_xlsx.this-week	Deze week
+_xlsx.last-week	Vorige week
+_xlsx.next-month	Volgende maand
+_xlsx.this-month	Deze maand
+_xlsx.last-month	Vorige maand
+_xlsx.next-quarter	Volgend kwartaal
+_xlsx.this-quarter	Dit kwartaal
+_xlsx.last-quarter	Vorig kwartaal
+_xlsx.next-year	Volgend jaar
+_xlsx.this-year	Dit jaar
+_xlsx.last-year	Vorig jaar
+_xlsx.year-to-date	Jaar tot nu toe
+_xlsx.blanks	(Lege cellen)
+_xlsx.search	Zoeken
+_xlsx.enter-a-date-such-as-10-7-2026	Voer een datum in, zoals 7-10-2026.
+_xlsx.enter-a-value	Voer een waarde in.
+_xlsx.enter-a-number-from-1-to-100	Voer een getal in van 1 tot 100.
+_xlsx.enter-a-number-from-1-to-500	Voer een getal in van 1 tot 500.
+_xlsx.sort-ascending	Oplopend sorteren
+_xlsx.sort-descending	Aflopend sorteren
+_xlsx.text-filters	Tekstfilters
+_xlsx.sort-smallest-to-largest	Van klein naar groot sorteren
+_xlsx.sort-largest-to-smallest	Van groot naar klein sorteren
+_xlsx.number-filters	Getalfilters
+_xlsx.sort-oldest-to-newest	Van oud naar nieuw sorteren
+_xlsx.sort-newest-to-oldest	Van nieuw naar oud sorteren
+_xlsx.date-filters	Datumfilters
+_xlsx.select-all-search-results	(Alle zoekresultaten selecteren)
+_xlsx.select-all	(Alles selecteren)
+_xlsx.sort-by-cell-color	Sorteren op celkleur
+_xlsx.filter-by-cell-color	Filteren op celkleur
+_xlsx.sort-by-font-color	Sorteren op lettertypekleur
+_xlsx.filter-by-font-color	Filteren op lettertypekleur
+_xlsx.equals-2	Is gelijk aan…
+_xlsx.does-not-equal-2	Is niet gelijk aan…
+_xlsx.begins-with-2	Begint met…
+_xlsx.ends-with-2	Eindigt op…
+_xlsx.contains-2	Bevat…
+_xlsx.does-not-contain-2	Bevat niet…
+_xlsx.greater-than-3	Groter dan…
+_xlsx.greater-than-or-equal-to-3	Groter dan of gelijk aan…
+_xlsx.less-than-3	Kleiner dan…
+_xlsx.less-than-or-equal-to-3	Kleiner dan of gelijk aan…
+_xlsx.before-2	Voor…
+_xlsx.after-2	Na…
+_xlsx.between-2	Tussen…
+_xlsx.top-10	Top 10…
+_xlsx.above-average	Boven gemiddelde
+_xlsx.below-average	Onder gemiddelde
+_xlsx.all-dates-in-the-period	Alle datums in de periode ▾
+_xlsx.all-dates-in-the-period-2	Alle datums in de periode ▸
+_xlsx.custom-filter	Aangepast filter…
+_xlsx.autofilter-options	AutoFilteropties
+_xlsx.none	(Geen)
+_xlsx.use-to-represent-any-single-character-use-to-rep	Gebruik ? voor één willekeurig teken. Gebruik * voor een willekeurige reeks tekens.
+_xlsx.top-10-autofilter	Top 10-AutoFilter
+_xlsx.top	Boven ▾
+_xlsx.bottom	Onder ▾
+_xlsx.percent	Procent ▾
+_xlsx.items	Items ▾
+_xlsx.find-what	Zoeken naar
+_xlsx.replace-with	Vervangen door
+_xlsx.include-formulas	Formules opnemen
+_xlsx.no-matching-cells-were-found	Er zijn geen overeenkomende cellen gevonden.
+_xlsx.numbers	Getallen
+_xlsx.column	Kolom
+_xlsx.row	Rij
+_xlsx.autofit-column-width	Kolombreedte automatisch aanpassen
+_xlsx.autofit-row-height	Rijhoogte automatisch aanpassen
+_xlsx.https-or-sheet1-a1	https://… of #Blad1!A1
+_xlsx.no-link	(Geen koppeling)
+_xlsx.sheet	Blad
+_xlsx.fit-sheet-to-window	Blad aan venster aanpassen
+_xlsx.new-name	Nieuwe naam
+_xlsx.use-selection	Selectie gebruiken
+_xlsx.name-selection	Selectie benoemen
+_xlsx.name-manager	Namenbeheer
+_xlsx.add-name	Naam toevoegen
+_xlsx.update-name	Naam bijwerken
+_xlsx.refers-to-or-formula	Verwijst naar of formule
+_xlsx.refers-to-or-formula-e-g-sum-a1-a5-or-0-1	Verwijst naar of formule (bijv. =SOM(A1:A5) of 0,1)
+_xlsx.normal	Normaal
+_xlsx.narrow	Smal
+_xlsx.wide	Breed
+_xlsx.orientation	Afdrukstand
+_xlsx.scale	Schaal
+_xlsx.fit-to-1-page	Aanpassen aan 1 pagina
+_xlsx.print-area	Afdrukgebied
+_xlsx.clear	Wissen
+_xlsx.print-area-none-used-range	Afdrukgebied: geen (gebruikt bereik)
+_xlsx.insert-delete-above-selected-row	Invoegen/verwijderen boven geselecteerde rij
+_xlsx.the-reference-is-not-valid	De verwijzing is niet geldig.
+_xlsx.go-to	Naar
+_xlsx.reference	Verwijzing
+_xlsx.column-a-b	Kolom (A, B…)
+_xlsx.specify-column-names-within-the-range-each-colum	Geef kolomnamen op binnen het bereik. Elke kolom en sleutel kan maar één keer worden opgegeven.
+_xlsx.range-to-sort	Te sorteren bereik
+_xlsx.select-column	Kolom selecteren
+_xlsx.cell-values	Celwaarden
+_xlsx.ascending	Oplopend
+_xlsx.descending	Aflopend
+_xlsx.add-column	Kolom toevoegen
+_xlsx.sort	Sorteren
+_xlsx.sort-2	Sorteren
+_xlsx.no-fill	(Geen vulling)
+_xlsx.automatic	(Automatisch)
+_xlsx.tables-cannot-overlap	Tabellen mogen elkaar niet overlappen.
+_xlsx.there-is-no-sheet	Er is geen blad.
+_xlsx.a-range-containing-merged-cells-cannot-be-made-i	Een bereik met samengevoegde cellen kan niet in een tabel worden omgezet.
+_xlsx.the-cell-just-below-the-range-is-not-empty-so-a	De cel direct onder het bereik is niet leeg, dus er kan geen kopregel worden toegevoegd.
+_xlsx.create-table	Tabel maken
+_xlsx.specify-the-data-range-to-convert-to-a-table	Geef het gegevensbereik op dat in een tabel moet worden omgezet
+_xlsx.specify-the-new-data-range-for-your-table	Geef het nieuwe gegevensbereik voor uw tabel op
+_xlsx.my-table-has-headers	Mijn tabel heeft kopregels
+_xlsx.text	Tekst
+_xlsx.light-orange	Lichtoranje
+_xlsx.number-2-decimal-places	Getal (2 decimalen)
+_xlsx.currency	Valuta
+_xlsx.accounting	Boekhouding
+_xlsx.short-date	Korte datum
+_xlsx.long-date	Lange datum
+_xlsx.time	Tijd
+_xlsx.percentage	Percentage
+_xlsx.fraction	Breuk
+_xlsx.scientific	Wetenschappelijk
+_xlsx.cannot-move-part-of-a-merged-cell	Een deel van een samengevoegde cel kan niet worden verplaatst
+_xlsx.this-name-cannot-be-used-as-a-sheet-name	Deze naam kan niet als bladnaam worden gebruikt
+_xlsx.thin	Dun
+_xlsx.hairline	Haarlijn
+_xlsx.medium	Middel
+_xlsx.medium-dashed	Middel gestreept
+_xlsx.medium-dash-dot	Middel streep-punt
+_xlsx.medium-dash-dot-dot	Middel streep-punt-punt
+_xlsx.slant-dash-dot	Schuin streep-punt
+_xlsx.no-underline	Geen onderstreping
+_xlsx.single-underline	Enkel onderstrepen
+_xlsx.double-underline	Dubbel onderstrepen
+_xlsx.single-accounting-underline	Enkele boekhoudkundige onderstreping
+_xlsx.double-accounting-underline	Dubbele boekhoudkundige onderstreping
+_xlsx.all-borders	Alle randen
+_xlsx.outside-borders	Buitenranden
+_xlsx.bottom-border	Onderrand
+_xlsx.top-border	Bovenrand
+_xlsx.left-border	Linkerrand
+_xlsx.right-border	Rechterrand
+_xlsx.diagonal-up-border	Diagonale rand omhoog
+_xlsx.diagonal-down-border	Diagonale rand omlaag
+_xlsx.thick-bottom-border	Dikke onderrand
+_xlsx.double-bottom-border	Dubbele onderrand
+_xlsx.no-border	Geen rand
+_xlsx.center-across-selection	Centreren over selectie
+_xlsx.fill	Vullen
+_xlsx.decrease-indent	Inspringing verkleinen
+_xlsx.increase-indent	Inspringing vergroten
+_xlsx.version-1	Versie 1
+_xlsx.version-2	Versie 2
+_xlsx.all	Alles
+_xlsx.values	Waarden
+_xlsx.formats	Opmaak
+_xlsx.transpose	Transponeren
+_xlsx.paste-link	Koppeling plakken
+_xlsx.add	Optellen
+_xlsx.subtract	Aftrekken
+_xlsx.multiply	Vermenigvuldigen
+_xlsx.divide	Delen
+_xlsx.edit	Bewerken
+_xlsx.portrait	Staand
+_xlsx.landscape	Liggend
+A4	A4
+B5	B5
+A3	A3
+_xlsx.letter	Letter
+_xlsx.underline-style	Onderstrepingsstijl
+_xlsx.find-next	Volgende zoeken
+100%	100%
+_xlsx.cut	Knippen
+_xlsx.paste	Plakken
+_xlsx.page-break	Pagina-einde invoegen
+_xlsx.page-number	Paginanummer
+_xlsx.equation	Vergelijking
+_xlsx.formula-is-true	Formule is waar
+_xlsx.conditional-formatting	Voorwaardelijke opmaak
+xlsx.flash-fill	Snel invullen
+_xlsx.clear-filter-from-name	Filter wissen uit "{name}"
+_xlsx.page-1-of	Pagina 1 van ?
+_xlsx.month-m	Maand {m}
+_xlsx.exported-to-path	Geëxporteerd naar {path}
+_xlsx.this-operation-can-t-be-done-err	Deze bewerking kan niet worden uitgevoerd ({err})
+_xlsx.chart-title	Grafiektitel
+_xlsx.format-chart	Grafiek opmaken
+_xlsx.select-a-chart	Selecteer een grafiek.
+_xlsx.sheet-name	Bladnaam
+_xlsx.cell-color-color	Celkleur {color}
+_xlsx.rows-to-repeat-at-top	Boven te herhalen rijen
+_xlsx.rows-to-repeat-at-top-rows-printed-on-every-page	Te herhalen rijen boven: {rows} (op elke pagina afgedrukt)
+_xlsx.rows-to-repeat-at-top-none	Te herhalen rijen boven: geen
+_xlsx.table-n	Tabel{n}
+_xlsx.count-count	Aantal: {count}
+_xlsx.file-name	Bestandsnaam
+_xlsx.font-color-color	Lettertypekleur {color}
+_xlsx.level-n	Niveau {n}
+_xlsx.column-name	Kolom {name}
+_xlsx.column-n	Kolom{n}
+_xlsx.a-different-chart-is-selected-open-format-chart	Er is een andere grafiek geselecteerd. Open Grafiek opmaken opnieuw.
+_xlsx.print-area-range	Afdrukgebied: {range}
+_xlsx.average-average-count-count-sum-sum	Gemiddelde: {average}   Aantal: {count}   Som: {sum}
+_xlsx.show-rows-where-name	Rijen tonen waar: {name}
+_xlsx.couldn-t-export-error	Exporteren mislukt: {error}
+_xlsx.html-export-too-large	Het blad is te groot om als webpagina te exporteren
+_xlsx.the-minimum-must-be-less-than-the-maximum	Het minimum moet kleiner zijn dan het maximum.
+_xlsx.enter-numbers-for-the-minimum-maximum-and-major	Voer getallen in voor minimum, maximum en hoofdinterval (leeg voor automatisch).
+_xlsx.gridlines	Rasterlijnen
+_xlsx.major-unit	Hoofdinterval
+_xlsx.the-major-unit-must-be-greater-than-0	Het hoofdinterval moet groter zijn dan 0.
+_xlsx.quarter-q	Kwartaal {q}
+_xlsx.vertical-value-axis	Verticale (waarde)as
+_xlsx.sort-by-color	Sorteren op kleur
+_xlsx.filter-by-color	Filteren op kleur
+_xlsx.show	Tonen
+_xlsx.use-selected-rows	Geselecteerde rijen gebruiken
+_xlsx.select-a-cell-in-a-table	Selecteer een cel in een tabel.
+xlsx.chart-axis-min	Minimum
+xlsx.chart-axis-max	Maximum
+xlsx.text-direction	Oriëntatie
+xlsx.font-effects	Superscript en subscript
+xlsx.fill-pattern	Patroonvulling
+xlsx.pattern-color	Patroonkleur
+xlsx.fill-gradient	Verloopvulling
+_xlsx.angle-counterclockwise	Hoek tegen de klok in
+_xlsx.angle-clockwise	Hoek met de klok mee
+_xlsx.rotate-text-up	Tekst omhoog draaien
+_xlsx.rotate-text-down	Tekst omlaag draaien
+_xlsx.no-rotation	Geen rotatie
+_xlsx.normal-no-superscript-or-subscript	Normaal (geen superscript of subscript)
+_xlsx.75-gray	75% grijs
+_xlsx.50-gray	50% grijs
+_xlsx.25-gray	25% grijs
+_xlsx.12-5-gray	12,5% grijs
+_xlsx.6-25-gray	6,25% grijs
+_xlsx.horizontal-stripe	Horizontale streep
+_xlsx.vertical-stripe	Verticale streep
+_xlsx.reverse-diagonal-stripe	Omgekeerde diagonale streep
+_xlsx.diagonal-stripe	Diagonale streep
+_xlsx.diagonal-crosshatch	Diagonaal kruisarcering
+_xlsx.thick-diagonal-crosshatch	Dikke diagonale kruisarcering
+_xlsx.thin-horizontal-stripe	Dunne horizontale streep
+_xlsx.thin-vertical-stripe	Dunne verticale streep
+_xlsx.thin-reverse-diagonal-stripe	Dunne omgekeerde diagonale streep
+_xlsx.thin-diagonal-stripe	Dunne diagonale streep
+_xlsx.thin-horizontal-crosshatch	Dunne horizontale kruisarcering
+_xlsx.thin-diagonal-crosshatch	Dunne diagonale kruisarcering
+xlsx.pivot-refresh	Draaitabel vernieuwen
+xlsx.pivot-refresh-all	Alles vernieuwen
+_xlsx.select-a-cell-in-a-pivottable	Selecteer een cel in een draaitabel.
+xlsx.pivot-insert	Draaitabel…
+xlsx.pivot-fields	Draaitabelvelden
+xlsx.pivot-value-settings	Instellingen waardeveld…
+xlsx.pivot-options	Draaitabelopties…
+xlsx.pivot-show-details	Details tonen
+xlsx.pivot-calculated-field	Berekend veld…
+xlsx.pivot-calculated-item	Berekend item…
+_xlsx.insert-calculated-field	Berekend veld invoegen
+_xlsx.insert-field	Veld invoegen
+_xlsx.calculated-field-added	Berekend veld toegevoegd
+_xlsx.calculated-field-deleted	Berekend veld verwijderd
+_xlsx.name	Naam
+_xlsx.formula	Formule
+_xlsx.fields	Velden
+_xlsx.please-enter-a-field-name	Voer een veldnaam in
+_xlsx.please-enter-a-formula	Voer een formule in
+_xlsx.insert-calculated-item	Berekend item invoegen
+_xlsx.insert-item	Item invoegen
+_xlsx.calculated-item-added	Berekend item toegevoegd
+_xlsx.calculated-item-deleted	Berekend item verwijderd
+_xlsx.please-enter-an-item-name	Voer een itemnaam in
+_xlsx.please-enter-a-formula-2	Voer een formule in
+_xlsx.items-2	Items
+_xlsx.no-fields-available	Geen velden beschikbaar
+xlsx.pivot-group	Groeperen…
+xlsx.pivot-ungroup	Groepering van draaitabel opheffen
+_xlsx.table-or-range	Tabel of bereik
+_xlsx.where-to-place-the-pivottable	Waar de draaitabel moet worden geplaatst
+_xlsx.new-worksheet	Nieuw werkblad
+_xlsx.existing-worksheet	Bestaand werkblad
+_xlsx.create	Maken
+_xlsx.choose-fields-to-add-to-the-report	Kies de velden die aan het rapport moeten worden toegevoegd
+_xlsx.filters	Filters
+_xlsx.summarize	Samenvatten
+_xlsx.values-2	Σ Waarden
+_xlsx.pivottable	Draaitabel
+_xlsx.the-data-range-is-not-valid	Het gegevensbereik is niet geldig.
+_xlsx.select-a-range-of-two-or-more-rows-with-a-headin	Selecteer een bereik van minstens twee rijen met een kop in elke kolom.
+_xlsx.the-location-is-not-valid	De locatie is niet geldig.
+_xlsx.count	Aantal
+_xlsx.max-2	Max
+_xlsx.min	Min
+_xlsx.product	Product
+_xlsx.stddev	Stdev
+_xlsx.stddevp	Stdevp
+_xlsx.var	Var
+_xlsx.varp	Varp
+_xlsx.create-pivottable	Draaitabel maken
+_xlsx.pivottable-fields	Draaitabelvelden
+_xlsx.the-pivottable-would-overlap-other-cells-or-anot	De draaitabel zou andere cellen of een andere draaitabel overlappen, dus deze kan niet worden gewijzigd.
+_xlsx.select-field	Veld selecteren
+_xlsx.all-2	(Alles)
+_xlsx.blank	(leeg)
+_xlsx.table-name	Tabelnaam
+_xlsx.change	Wijzigen
+_xlsx.table-style-options	Opties voor tabelstijl
+_xlsx.banded-rows	Gebande rijen
+_xlsx.banded-columns	Gebande kolommen
+_xlsx.filter-button	Filterknop
+_xlsx.total-row-functions	Totaalrijfuncties
+_xlsx.table-styles	Tabelstijlen
+_xlsx.light	Licht
+_xlsx.medium-2	Gemiddeld
+_xlsx.dark	Donker
+_xlsx.table-design	Tabelontwerp
+_xlsx.this-table-name-is-not-valid	Deze tabelnaam is niet geldig.
+_xlsx.this-name-is-already-in-use	Deze naam is al in gebruik.
+_xlsx.the-cells-just-below-the-table-are-not-empty-so	De cellen direct onder de tabel zijn niet leeg, dus de totaalrij kan niet worden toegevoegd.
+_xlsx.the-table-has-only-its-header-row	De tabel heeft alleen zijn kopregel.
+_xlsx.the-cells-just-above-the-table-are-not-empty-so	De cellen direct boven de tabel zijn niet leeg, dus de kopregel kan niet worden toegevoegd.
+xlsx.table-design	Tabelontwerp…
+xlsx.theme-lighter	{name}, lichter {n}%
+xlsx.theme-darker	{name}, donkerder {n}%
+xlsx.theme-palette	Themakleurenpalet
+xlsx.theme-colors	Themakleuren en -lettertypen…
+_xlsx.background-1	Achtergrond 1
+_xlsx.text-1	Tekst 1
+_xlsx.background-2	Achtergrond 2
+_xlsx.text-2	Tekst 2
+_xlsx.accent-1	Accent1
+_xlsx.accent-2	Accent2
+_xlsx.accent-3	Accent3
+_xlsx.accent-4	Accent4
+_xlsx.accent-5	Accent5
+_xlsx.accent-6	Accent6
+_xlsx.data-range	Gegevensbereik
+_xlsx.apply-range	Bereik toepassen
+_xlsx.switch-row-column	Rij/kolom wisselen
+_xlsx.the-data-range-of-this-chart-cannot-be-changed	Het gegevensbereik van deze grafiek kan niet worden gewijzigd.
+_xlsx.cannot-read-the-data-range-example-sheet1-a-3-d	Het gegevensbereik kan niet worden gelezen (voorbeeld: Blad1!$A$3:$D$8).
+_xlsx.use-a-range-of-at-least-2-rows-and-2-columns-who	Gebruik een bereik van minstens 2 rijen en 2 kolommen waarvan de eerste rij en eerste kolom koppen (tekst) zijn.
+_xlsx.show-in-compact-form	In compacte vorm tonen
+_xlsx.show-in-outline-form	In overzichtsvorm tonen
+_xlsx.show-in-tabular-form	In tabelvorm tonen
+_xlsx.do-not-show-subtotals	Subtotalen niet tonen
+_xlsx.show-all-subtotals-at-bottom-of-group	Alle subtotalen onderaan de groep tonen
+_xlsx.show-all-subtotals-at-top-of-group	Alle subtotalen bovenaan de groep tonen
+_xlsx.show-grand-total-row	Totaalrij tonen
+_xlsx.show-grand-total-column	Totaalkolom tonen
+_xlsx.repeat-all-item-labels	Alle itemlabels herhalen
+_xlsx.for-empty-cells-show	Voor lege cellen tonen
+_xlsx.for-error-values-show	Voor foutwaarden tonen
+_xlsx.apply-captions	Onderschriften toepassen
+xlsx.goal-seek	Doelzoeken…
+goalseek.found	Er is een oplossing gevonden waarbij cel {formula} {target}: {cell} = {value} is
+_xlsx.goal-seek	Doelzoeken
+_xlsx.set-cell	Cel instellen
+_xlsx.to-value	Op waarde
+_xlsx.by-changing-cell	Door cel te wijzigen
+_xlsx.run	Uitvoeren
+_xlsx.set-cell-must-be-a-single-cell-on-this-sheet	Cel instellen moet één cel op dit blad zijn.
+_xlsx.by-changing-cell-must-be-a-single-cell-on-this-s	Door cel te wijzigen moet één cel op dit blad zijn.
+_xlsx.enter-a-number-for-to-value	Voer een getal in voor Op waarde.
+_xlsx.by-changing-cell-must-be-a-number-cell-without-a	Door cel te wijzigen moet een getalcel zonder formule zijn.
+_xlsx.set-cell-must-be-a-cell-with-a-formula-that-retu	Cel instellen moet een cel met een formule zijn die een getal teruggeeft.
+_xlsx.no-solution-was-found	Er is geen oplossing gevonden.
+xlsx.data-table	Gegevenstabel…
+_xlsx.data-table	Gegevenstabel
+_xlsx.row-input-cell	Invoercel voor rij
+_xlsx.column-input-cell	Invoercel voor kolom
+_xlsx.select-the-cells-of-the-data-table-including-the	Selecteer de cellen van de gegevenstabel (inclusief de waarden bovenaan en links).
+_xlsx.an-input-cell-must-be-a-single-cell-on-this-shee	Een invoercel moet één cel op dit blad zijn.
+_xlsx.specify-a-row-input-cell-a-column-input-cell-or	Geef een invoercel voor rij, een invoercel voor kolom of beide op.
+xlsx.advanced-filter	Geavanceerd filter…
+xlsx.consolidate	Consolideren…
+xlsx.subtotal	Subtotaal…
+xlsx.cf-date-occurring	Een datum die voorkomt…
+xlsx.cf-date.yesterday	Gisteren
+xlsx.cf-date.today	Vandaag
+xlsx.cf-date.tomorrow	Morgen
+xlsx.cf-date.last7days	In de laatste 7 dagen
+xlsx.cf-date.last-week	Vorige week
+xlsx.cf-date.this-week	Deze week
+xlsx.cf-date.next-week	Volgende week
+xlsx.cf-date.last-month	Vorige maand
+xlsx.cf-date.this-month	Deze maand
+xlsx.cf-date.next-month	Volgende maand
+_xlsx.list-order	Lijstvolgorde
+_xlsx.reverse-list-order	Lijstvolgorde omkeren
+_xlsx.list-configured	Lijst geconfigureerd ▾
+_xlsx.list	Lijst…
+_xlsx.custom-list-comma-separated	Aangepaste lijst (door komma's gescheiden)
+_xlsx.clear-list-normal-order	Lijst wissen (normale volgorde)
+_xlsx.sun-sat	Zo–Za
+_xlsx.sunday-saturday	Zondag–Zaterdag
+_xlsx.jan-dec	Jan–Dec
+_xlsx.q1-q4	K1–K4
+_xlsx.sun-sat-2	Zo–Za
+_xlsx.sunday-saturday-2	Zondag–Zaterdag
+_xlsx.jan-dec-2	Jan–Dec
+_xlsx.e-g-sun-mon-tue-wed-thu-fri-sat	bijv. zo, ma, di, wo, do, vr, za
+xlsx.calculate-options	Berekeningsopties
+xlsx.calculate-auto	Automatisch
+xlsx.calculate-auto-no-table	Automatisch behalve gegevenstabellen
+xlsx.calculate-manual	Handmatig
+xlsx.calculate-now	Nu berekenen
+xlsx.calculate-sheet	Blad berekenen
+xlsx.scenario-manager	Scenariobeheer…
+xlsx.sparklines	Sparklines
+xlsx.sparkline-line	Lijn…
+xlsx.sparkline-column	Kolom…
+xlsx.sparkline-winloss	Winst/verlies…
+xlsx.clear-sparklines	Sparklines wissen
+xlsx.sparkline-clear-selected	Geselecteerde sparklines wissen
+xlsx.sparkline-clear-group	Geselecteerde sparklinegroepen wissen
+xlsx.sparkline-styles	Sparklinestijlen
+xlsx.sparkline-style-1	Stijl 1
+xlsx.sparkline-style-2	Stijl 2
+xlsx.sparkline-style-3	Stijl 3
+xlsx.sparkline-style-4	Stijl 4
+xlsx.sparkline-style-5	Stijl 5
+xlsx.sparkline-style-6	Stijl 6
+xlsx.sparkline-colors	Sparkline-lijnkleur
+xlsx.sparkline-color-blue	Blauw
+xlsx.sparkline-color-red	Rood
+xlsx.sparkline-color-green	Groen
+xlsx.sparkline-color-purple	Paars
+xlsx.sparkline-color-cyan	Cyaan
+xlsx.sparkline-color-orange	Oranje
+xlsx.sparkline-color-gray	Grijs
+xlsx.sparkline-color-black	Zwart
+xlsx.sparkline-display-hidden	Gegevens in verborgen rijen en kolommen tonen
+xlsx.sparkline-display-hidden-on	Gegevens in verborgen rijen en kolommen tonen
+xlsx.sparkline-display-hidden-off	Gegevens in verborgen rijen en kolommen verbergen
+xlsx.sparkline-date-axis-menu	Datumas
+xlsx.sparkline-date-axis-on	Datumas gebruiken
+xlsx.sparkline-date-axis-off	Algemene as (gelijkmatig verdeeld)
+xlsx.protect-workbook	Werkmap beveiligen…
+xlsx.unprotect-workbook	Werkmapbeveiliging opheffen…
+_xlsx.protect-structure-and-windows	Structuur en vensters beveiligen
+_xlsx.protect	Beveiligen
+_xlsx.structure	Structuur
+_xlsx.windows	Vensters
+_xlsx.protect-workbook	Werkmap beveiligen
+_xlsx.unprotect-workbook	Werkmapbeveiliging opheffen
+_xlsx.protect-workbook-2	Werkmap beveiligen
+_xlsx.select-at-least-one-element-to-protect	Selecteer minstens één element om te beveiligen.
+_xlsx.workbook-is-protected-and-cannot-be-changed	De werkmap is beveiligd en kan niet worden gewijzigd.
+xlsx.paste-validation	Validatie
+xlsx.allow-edit-ranges	Gebruikers toestaan bereiken te bewerken…
+_xlsx.allow-users-to-edit-ranges	Gebruikers toestaan bereiken te bewerken
+_xlsx.ranges-unlocked-when-sheet-is-protected	Bereiken zijn ontgrendeld wanneer het blad is beveiligd
+_xlsx.no-ranges-registered	Er zijn geen bereiken geregistreerd
+_xlsx.refers-to-cells	Verwijst naar cellen
+_xlsx.range-password-optional	Wachtwoord voor bereik (optioneel)
+_xlsx.add-apply	Toevoegen / toepassen
+_xlsx.password-protected	Met wachtwoord beveiligd
+_xlsx.no-password	Geen wachtwoord
+xlsx.precision-as-displayed	Nauwkeurigheid zoals weergegeven
+xlsx.iterative-calculation	Iteratieve berekening inschakelen
+xlsx.trace-precedents	Precedenten traceren
+xlsx.trace-dependents	Afhankelijken traceren
+xlsx.remove-arrows	Pijlen verwijderen
+xlsx.remove-all-arrows	Alle pijlen verwijderen
+xlsx.remove-precedent-arrows	Pijlen naar precedenten verwijderen
+xlsx.remove-dependent-arrows	Pijlen naar afhankelijken verwijderen
+xlsx.evaluate-formula	Formule evalueren...
+xlsx.watch-window	Controlevenster...
+_xlsx.evaluate-formula	Formule evalueren
+_xlsx.watch-window	Controlevenster
+_xlsx.evaluation-cell	Evaluatiecel
+_xlsx.formula-and-step-evaluation	Formule- en stapsgewijze evaluatie
+_xlsx.step-in-available	Stap in beschikbaar
+_xlsx.evaluate	Evalueren
+_xlsx.step-in	Stap in
+_xlsx.step-out	Stap uit
+xlsx.eval.restart	Opnieuw starten
+_xlsx.the-cell-currently-being-evaluated-does-not-cont	De cel die nu wordt geëvalueerd, bevat geen formule.
+_xlsx.add-watch	Controle toevoegen
+_xlsx.delete-all	Alles verwijderen
+_xlsx.no-watch-cells-yet-click-add-watch-to-add	Nog geen controlecellen. Klik op "Controle toevoegen" om er een toe te voegen.
+_xlsx.sort-by-value	Sorteren op waarde
+xlsx.alt-text	Alt-tekst…
+xlsx.alt-text.title	Titel
+xlsx.alt-text.description	Beschrijving
+xlsx.alt-text.hint	Voer een beschrijving van de afbeelding of vorm in die door schermlezers wordt voorgelezen.
+xlsx.alt-text.apply	Toepassen
+xlsx.delete-comment	Opmerking verwijderen
+xlsx.export-xltx	Excel-sjabloon (.xltx)
+xlsx.new-from-template	Nieuw uit sjabloon…
+xlsx.accessibility.title	Toegankelijkheid
+xlsx.accessibility.desc	Controleert de werkmap op toegankelijkheidsproblemen.
+xlsx.accessibility.passed	Geen toegankelijkheidsproblemen gevonden.
+xlsx.accessibility.passed-sub	Alle afbeeldingen hebben alt-tekst, tabelkopregels en bladnamen zijn goed ingesteld.
+xlsx.accessibility.recheck	Opnieuw controleren
+xlsx.accessibility.recheck-done	Opnieuw controleren voltooid
+xlsx.print-what	Wat afdrukken
+xlsx.print-what.active-sheet	Actief blad
+xlsx.print-what.entire-workbook	Hele werkmap
+xlsx.print-what.selection	Selectie
+xlsx.header.custom	Aangepaste koptekst…
+xlsx.footer.custom	Aangepaste voettekst…
+xlsx.header-edit.title	Koptekst bewerken
+xlsx.footer-edit.title	Voettekst bewerken
+xlsx.hf.odd-page	Standaard / oneven pagina's
+xlsx.hf.even-page	Even pagina's
+xlsx.hf.first-page	Eerste pagina
+xlsx.hf.left-section	Linker gedeelte
+xlsx.hf.center-section	Middelste gedeelte
+xlsx.hf.right-section	Rechter gedeelte
+xlsx.hf.insert-page	Pagina (&P)
+xlsx.hf.insert-pages	Pagina's (&N)
+xlsx.hf.insert-date	Datum (&D)
+xlsx.hf.insert-time	Tijd (&T)
+xlsx.hf.insert-file	Bestand (&F)
+xlsx.hf.insert-sheet	Blad (&A)
+xlsx.hf.code-preview	Code
+xlsx.hf.diff-first	Andere eerste pagina
+xlsx.hf.diff-odd-even	Verschillende oneven en even pagina's
+xlsx.hf.scale-with-doc	Schalen met document
+xlsx.hf.align-margins	Uitlijnen op paginamarges
+xlsx.insert-textbox	Tekstvak
+xlsx.insert-shape	Vormen
+xlsx.shape.rect	Rechthoek
+xlsx.shape.round-rect	Afgeronde rechthoek
+xlsx.shape.ellipse	Ellips
+xlsx.shape.triangle	Driehoek
+xlsx.shape.right-arrow	Pijl naar rechts
+xlsx.shape.star5	Vijfpuntige ster
+xlsx.shape.callout	Tekstballon
+xlsx.shape.heart	Hart
+xlsx.shape.line	Lijn
+xlsx.shape.line-arrow	Pijllijn
+xlsx.insert-picture	Afbeelding
+xlsx.insert-picture-menu	Afbeeldingen
+xlsx.insert-picture-in-cell	In cel plaatsen
+xlsx.insert-picture-over-cells	Over cellen plaatsen
+xlsx.place-in-cell	In cel plaatsen
+xlsx.place-over-cells	Over cellen plaatsen
+_xlsx.place-in-cell	In cel plaatsen
+_xlsx.place-over-cells	Over cellen plaatsen
+xlsx.image-file	Afbeelding uit bestand
+xlsx.order	Volgorde
+xlsx.align	Uitlijnen
+xlsx.distribute.horizontal	Horizontaal verdelen
+xlsx.distribute.vertical	Verticaal verdelen
+xlsx.frame-settings	Grootte en eigenschappen...
+xlsx.selection-pane	Selectiedeelvenster...
+xlsx.shape-fill	Vormvulling
+xlsx.shape-fill.none	Geen vulling
+xlsx.shape-fill.black	Zwart
+xlsx.shape-fill.white	Wit
+xlsx.shape-fill.blue	Blauw
+xlsx.shape-fill.cyan	Cyaan
+xlsx.shape-fill.green	Groen
+xlsx.shape-fill.yellow	Geel
+xlsx.shape-fill.orange	Oranje
+xlsx.shape-fill.red	Rood
+xlsx.shape-fill.purple	Paars
+xlsx.shape-fill.gray	Grijs
+xlsx.shape-stroke	Vormomtrek
+xlsx.shape-stroke.none	Geen omtrek
+xlsx.shape-stroke.black	Zwart
+xlsx.shape-stroke.white	Wit
+xlsx.shape-stroke.blue	Blauw
+xlsx.shape-stroke.cyan	Cyaan
+xlsx.shape-stroke.green	Groen
+xlsx.shape-stroke.yellow	Geel
+xlsx.shape-stroke.orange	Oranje
+xlsx.shape-stroke.red	Rood
+xlsx.shape-stroke.purple	Paars
+xlsx.shape-stroke.gray	Grijs
+xlsx.shape-stroke.width	Dikte
+xlsx.shape-stroke.width-0-5	0,5 pt
+xlsx.shape-stroke.width-0-75	0,75 pt
+xlsx.shape-stroke.width-1-5	1,5 pt
+xlsx.shape-stroke.width-2-25	2,25 pt
+xlsx.shape-stroke.width-3	3 pt
+xlsx.shape-stroke.width-4-5	4,5 pt
+xlsx.shape-stroke.width-6	6 pt
+xlsx.shape-stroke.dash	Streepjes
+xlsx.shape-stroke.dash-solid	Doorgetrokken
+xlsx.shape-stroke.dash-dash	Gestreept
+xlsx.shape-stroke.dash-dot	Gestippeld
+xlsx.shape-stroke.dash-dash-dot	Streep-punt
+xlsx.shape-effect	Vormeffecten
+xlsx.shape-effect.shadow-none	Geen schaduw
+xlsx.shape-effect.shadow-bottom-right	Verschuiving: rechtsonder
+xlsx.shape-effect.shadow-right	Verschuiving: rechts
+xlsx.shape-effect.shadow-soft	Verschuiving: zacht
+xlsx.chart-data-table	Gegevenstabel
+xlsx.group-shapes	Groeperen
+xlsx.group-shapes.group	Groeperen
+xlsx.group-shapes.ungroup	Groepering opheffen
+xlsx.crop	Bijsnijden
+xlsx.crop.left	10% van links bijsnijden
+xlsx.crop.right	10% van rechts bijsnijden
+xlsx.crop.top	10% van boven bijsnijden
+xlsx.crop.bottom	10% van onder bijsnijden
+xlsx.crop.center	10% van alle kanten bijsnijden
+xlsx.crop.reset	Bijsnijden herstellen
+xlsx.chart-trendline	Trendlijn
+xlsx.picture.color	Afbeeldingskleur
+xlsx.picture.color.none	Geen kleureffect
+xlsx.picture.color.grayscale	Grijstinten
+xlsx.picture.color.sepia	Sepia
+xlsx.picture.color.blue	Blauw (eentonig)
+xlsx.picture.color.green	Groen (eentonig)
+xlsx.picture.color.red	Rood (eentonig)
+xlsx.picture.color.orange	Oranje (eentonig)
+xlsx.picture.color.purple	Paars (eentonig)
+xlsx.picture.remove-background	Achtergrond verwijderen (transparante kleur)
+xlsx.picture.color.transparent-white	Transparante kleur instellen (wit)
+xlsx.picture.color.transparent-black	Transparante kleur instellen (zwart)
+xlsx.picture.color.transparent-clear	Transparante kleur herstellen
+xlsx.picture.correction	Afbeeldingscorrecties (helderheid en contrast)
+xlsx.picture.lum.normal	Normaal (helderheid 0%, contrast 0%)
+xlsx.picture.lum.bright-p40	Helderheid: +40%
+xlsx.picture.lum.bright-p20	Helderheid: +20%
+xlsx.picture.lum.bright-m20	Helderheid: -20%
+xlsx.picture.lum.bright-m40	Helderheid: -40%
+xlsx.picture.lum.contrast-p40	Contrast: +40%
+xlsx.picture.lum.contrast-p20	Contrast: +20%
+xlsx.picture.lum.contrast-m20	Contrast: -20%
+xlsx.picture.lum.contrast-m40	Contrast: -40%
+xlsx.picture.lum.bright-contrast-high	Helderheid: +20%, contrast: +20%
+xlsx.picture.lum.bright-contrast-low	Helderheid: -20%, contrast: -20%
+xlsx.picture.corner	Afgeronde hoeken
+xlsx.picture.corner.none	Vierkant (geen hoek)
+xlsx.picture.corner.small	Klein (5%)
+xlsx.picture.corner.medium	Middel (10%)
+xlsx.picture.corner.large	Groot (20%)
+xlsx.picture.corner.round	Rond (50%)
+xlsx.picture.reset	Afbeeldingseffecten herstellen
+xlsx.chart-error-bars	Foutindicatoren
+xlsx.chart-styles	Grafiekstijlen
+xlsx.chart-style-none	Geen stijl
+xlsx.chart-style-1	Stijl 1
+xlsx.chart-style-2	Stijl 2
+xlsx.chart-style-3	Stijl 3
+xlsx.chart-style-4	Stijl 4
+xlsx.chart-style-5	Stijl 5
+xlsx.chart-style-6	Stijl 6
+xlsx.chart-style-7	Stijl 7
+xlsx.chart-style-8	Stijl 8
+xlsx.chart-palettes	Grafiekkleuren
+xlsx.chart-palette-1	Kleurrijk 1
+xlsx.chart-palette-2	Kleurrijk 2
+xlsx.chart-palette-3	Kleurrijk 3
+xlsx.chart-palette-4	Kleurrijk 4
+xlsx.chart-palette-5	Monochroom 1
+xlsx.chart-palette-6	Monochroom 2
+xlsx.chart-palette-7	Monochroom 3
+xlsx.chart-palette-8	Monochroom 4
+xlsx.chart-palette-9	Monochroom 5
+xlsx.chart-palette-10	Monochroom 6
+_xlsx.chart-colors	Grafiekkleuren
+_xlsx.no-style	Geen stijl
+_xlsx.style-1	Stijl 1
+_xlsx.style-2	Stijl 2
+_xlsx.style-3	Stijl 3
+_xlsx.style-4	Stijl 4
+_xlsx.style-5	Stijl 5
+_xlsx.style-6	Stijl 6
+_xlsx.style-7	Stijl 7
+_xlsx.style-8	Stijl 8
+_xlsx.colorful-1	Kleurrijk 1
+_xlsx.colorful-2	Kleurrijk 2
+_xlsx.colorful-3	Kleurrijk 3
+_xlsx.colorful-4	Kleurrijk 4
+_xlsx.monochromatic-1	Monochroom 1
+_xlsx.monochromatic-2	Monochroom 2
+_xlsx.monochromatic-3	Monochroom 3
+_xlsx.monochromatic-4	Monochroom 4
+_xlsx.monochromatic-5	Monochroom 5
+_xlsx.monochromatic-6	Monochroom 6
+xlsx.text-format	Tekstopmaak
+xlsx.text.bold	Vet
+xlsx.text.italic	Cursief
+xlsx.text.underline	Onderstreept
+xlsx.text.strikethrough	Doorgehaald
+xlsx.text.color	Lettertypekleur
+xlsx.text.color-black	Zwart
+xlsx.text.color-white	Wit
+xlsx.text.color-blue	Blauw
+xlsx.text.color-cyan	Cyaan
+xlsx.text.color-green	Groen
+xlsx.text.color-yellow	Geel
+xlsx.text.color-orange	Oranje
+xlsx.text.color-red	Rood
+xlsx.text.color-purple	Paars
+xlsx.text.color-gray	Grijs
+xlsx.text.size	Lettergrootte
+xlsx.text-align	Tekstuitlijning
+xlsx.text-box	Tekstvakinstellingen
+xlsx.text-vertical	Verticale uitlijning
+xlsx.text-vertical.top	Boven
+xlsx.text-vertical.middle	Midden
+xlsx.text-vertical.bottom	Onder
+xlsx.text-direction.horizontal	Horizontaal
+xlsx.text-direction.vertical	Verticaal
+xlsx.text-direction.rotate-90	90° rechtsom draaien
+xlsx.text-direction.rotate-270	90° linksom draaien
+xlsx.text-insets	Interne marges
+xlsx.text-insets.none	Geen marges
+xlsx.text-insets.normal	Normale marges
+xlsx.text-insets.wide	Brede marges
+xlsx.text.wrap	Tekst laten afbreken in vorm
+xlsx.object-properties	Objecteigenschappen
+xlsx.placement.move-and-size	Verplaatsen en formaat wijzigen met cellen
+xlsx.placement.move-only	Verplaatsen maar formaat niet wijzigen met cellen
+xlsx.placement.free	Niet verplaatsen of formaat wijzigen met cellen
+xlsx.placement.print	Object afdrukken
+xlsx.change-shape	Vorm wijzigen
+xlsx.change-shape.rect	Rechthoek
+xlsx.change-shape.round-rect	Afgeronde rechthoek
+xlsx.change-shape.ellipse	Ovaal
+xlsx.change-shape.triangle	Gelijkbenige driehoek
+xlsx.change-shape.rt-triangle	Rechthoekige driehoek
+xlsx.change-shape.diamond	Ruit
+xlsx.change-shape.pentagon	Regelmatige vijfhoek
+xlsx.change-shape.hexagon	Zeshoek
+xlsx.change-shape.right-arrow	Pijl naar rechts
+xlsx.change-shape.left-arrow	Pijl naar links
+xlsx.change-shape.up-arrow	Pijl omhoog
+xlsx.change-shape.down-arrow	Pijl omlaag
+xlsx.change-shape.star5	Vijfpuntige ster
+xlsx.change-shape.callout	Rechthoekige toelichting
+xlsx.change-shape.cloud	Wolk
+xlsx.change-shape.heart	Hart
+xlsx.shape-textlink	Koppelen aan cel
+xlsx.shape-textlink.current-cell	Koppelen aan geselecteerde cel
+xlsx.shape-textlink.clear	Koppeling met cel verwijderen
+xlsx.copy-as-picture	Kopiëren als afbeelding
+_xlsx.properties	Eigenschappen
+_xlsx.object-positioning	Objectpositionering
+_xlsx.move-and-size-with-cells	Verplaatsen en formaat wijzigen met cellen
+_xlsx.move-but-don-t-size-with-cells	Verplaatsen maar formaat niet wijzigen met cellen
+_xlsx.don-t-move-or-size-with-cells	Niet verplaatsen of formaat wijzigen met cellen
+_xlsx.print-object	Object afdrukken
+_xlsx.objects	Objecten
+_xlsx.row-differences	Rijverschillen
+_xlsx.column-differences	Kolomverschillen
+_xlsx.precedents	Precedenten
+_xlsx.dependents	Afhankelijken
+_xlsx.same-condition	Dezelfde voorwaarde
+_xlsx.same-validation	Dezelfde validatie
+_xlsx.direct-only	Alleen direct
+_xlsx.all-levels	Alle niveaus
+_xlsx.no-matching-objects-found	Geen overeenkomende objecten gevonden.
+xlsx.move-chart	Grafiek verplaatsen…
+_xlsx.move-chart	Grafiek verplaatsen
+_xlsx.choose-where-you-want-the-chart-to-be-placed	Kies waar de grafiek moet worden geplaatst
+_xlsx.new-sheet	Nieuw blad
+_xlsx.object-in	Object in
+_xlsx.cannot-create-a-new-sheet-because-the-workbook-s	Er kan geen nieuw blad worden gemaakt omdat de structuur van de werkmap is beveiligd.
+_xlsx.invalid-sheet-name	Ongeldige bladnaam.
+_xlsx.a-sheet-with-this-name-already-exists	Er bestaat al een blad met deze naam.
+_xlsx.please-select-a-destination-sheet	Selecteer een doelblad.
+xlsx.chart-radar-style	Radarstijl
+xlsx.chart-3d-rotation	3D-rotatie
+xlsx.chart-3d-x-rotation	X-rotatie
+xlsx.chart-3d-y-rotation	Y-rotatie
+xlsx.chart-3d-right-angle-axes	Rechte hoeken-assen
+xlsx.chart-3d-depth	Diepte
+xlsx.chart-3d-reset-defaults	Herstellen naar standaardwaarden
+_xlsx.radar-style	Radarstijl
+xlsx.import-text	Van tekst/CSV…
+import-text.done	{rows} rijen geïmporteerd.
+import-text.file	Bestand: {file}
+import-text.encoding	Bestandsbron: {encoding}
+import-text.delimiter	Scheidingsteken: {delimiter}
+import-text.column	Kolom {n}: {format}
+_xlsx.load	Laden
+_xlsx.no-file-chosen	(geen bestand gekozen)
+_xlsx.choose-file	Bestand kiezen…
+_xlsx.start-at-row	Beginnen bij rij
+_xlsx.column-data-format-click-to-change	Gegevensindeling van kolom (klik om te wijzigen)
+_xlsx.make-all-columns-text	Alle kolommen als tekst opmaken
+_xlsx.choose-a-file-to-load	Kies een bestand om te laden.
+_xlsx.there-is-no-data-to-load	Er zijn geen gegevens om te laden.
+_xlsx.there-is-already-data-here-press-load-again-to-r	Er staan al gegevens. Klik nogmaals op Laden om ze te vervangen.
+_xlsx.do-not-import	Niet importeren
+_xlsx.date-ymd	Datum: JMD
+_xlsx.date-mdy	Datum: MDJ
+_xlsx.date-dmy	Datum: DMJ
+_xlsx.date-dym	Datum: DJM
+_xlsx.date-myd	Datum: MJD
+_xlsx.date-ydm	Datum: JDM
+_xlsx.from-text-csv	Van tekst/CSV
+xlsx.external-links	Werkmapkoppelingen…
+external-links.updated	De waarden uit {name} zijn bijgewerkt.
+external-links.not-found	Bestand niet gevonden: {path}
+external-links.broken	De koppeling naar {name} is verbroken.
+external-links.sheets	Bladen: {sheets}
+_xlsx.this-workbook-has-no-links	Deze werkmap heeft geen koppelingen.
+_xlsx.update-values	Waarden bijwerken
+_xlsx.update-from-file	Bijwerken uit bestand…
+_xlsx.break-link	Koppeling verbreken
+_xlsx.update	Bijwerken
+_xlsx.workbook-links	Werkmapkoppelingen
+_xlsx.insert-row	Rij invoegen
+_xlsx.insert-column	Kolom invoegen
+_xlsx.clear-contents	Inhoud wissen
+_xlsx.create-or-remove-filter	Filter maken of verwijderen
+_xlsx.filter-by-selected-cell-s-value	Filteren op waarde van geselecteerde cel
+_xlsx.format-cells	Cellen opmaken…
+_xlsx.hyperlink	Hyperlink…
+_xlsx.open-hyperlink	Hyperlink openen
+_xlsx.edit-hyperlink	Hyperlink bewerken…
+_xlsx.remove-hyperlink	Hyperlink verwijderen
+_xlsx.define-name	Naam definiëren…
+_xlsx.protect-sheet	Blad beveiligen…
+_xlsx.group-select-all	Alle bladen selecteren
+_xlsx.group-ungroup	Bladen groepering opheffen
+_xlsx.group-title	- Groep
+_xlsx.group-blocked	Deze opdracht kan niet worden gebruikt bij meerdere geselecteerde bladen. Selecteer één blad en probeer de opdracht opnieuw.
+_xlsx.the-number-in-this-cell-is-formatted-as-text	Het getal in deze cel is als tekst opgemaakt
+_xlsx.the-formula-in-this-cell-results-in-an-error	De formule in deze cel geeft een fout
+_xlsx.this-formula-differs-from-the-formulas-around-it	Deze formule wijkt af van de formules eromheen
+_xlsx.convert-to-number	Omzetten naar getal
+_xlsx.ignore-error	Fout negeren
+_xlsx.edit-in-formula-bar	Bewerken in formulebalk
+_xlsx.pick-from-drop-down-list	Kiezen uit vervolgkeuzelijst…
+_xlsx.filter-by-selected-cell-s-color	Filteren op kleur van geselecteerde cel
+_xlsx.filter-by-selected-cell-s-font-color	Filteren op lettertypekleur van geselecteerde cel
+xlsx.chart.no-data	Er zijn geen gegevens om in een grafiek te zetten. Selecteer cellen met een kopregel en kolom.
+xlsx.fill-down	Omlaag doorvullen
+xlsx.fill-right	Rechts doorvullen
+_xlsx.indent	Inspringing
+_xlsx.set-size	Grootte instellen
+_xlsx.sample	Voorbeeld:
+_xlsx.font-name	Lettertype
+_xlsx.locked	Vergrendeld
+_xlsx.locked-and-hidden-take-effect-when-the-sheet-is	Vergrendeld en Verborgen werken pas wanneer het blad is beveiligd.
+_xlsx.top-2	Boven
+_xlsx.underline	Onderstreping
+_xlsx.bottom-2	Onder
+_xlsx.protection	Beveiliging
+_xlsx.right	Rechts
+_xlsx.left	Links
+_xlsx.wrap-text	Tekst laten afbreken
+_xlsx.text-direction	Tekstrichting
+_xlsx.diagonal-up	Diagonaal omhoog
+_xlsx.diagonal-down	Diagonaal omlaag
+_xlsx.horizontal	Horizontaal
+_xlsx.line-style	Lijnstijl
+_xlsx.vertical	Verticaal
+_xlsx.shrink-to-fit	Krimpen om te passen
+_xlsx.borders	Randen
+_xlsx.background-color	Achtergrondkleur
+_xlsx.hidden-hide-the-formula	Verborgen (formule verbergen)
+xlsx.cf-icons-reverse-menu	Omgekeerde pictogramsets
+_xlsx.unnamed	(Naamloos)
+_xlsx.name-seconds-s	{name}, {seconds} s
+_xlsx.count-shapes-selected	{count} vormen geselecteerd
+_xlsx.hex-width-pt-dashed	#{hex}, {width} pt{dashed}
+_xlsx.dashed	, gestreept
+_xlsx.general	Standaard
+_xlsx.f-label	{f} ({label})
+_xlsx.error-error	Fout: {error}
+_xlsx.mark-filter-in-place	{mark} Filter op plaats
+_xlsx.mark-copy-to-another-location	{mark} Kopiëren naar andere locatie
+_xlsx.mark-unique-records-only	{mark} Alleen unieke records
+_xlsx.tag-summary-advice	[{tag}] {summary} {advice}
+_xlsx.title-message	{title}: {message}
+_xlsx.opening-url	{url} wordt geopend
+_xlsx.invalid-reference-place	Ongeldige verwijzing: {place}
+_xlsx.created-group	{group} gemaakt
+_xlsx.sheet-current	{sheet} (huidig)
+_xlsx.this-action-is-unavailable-err	Deze actie is niet beschikbaar ({err})
+_xlsx.style-num	Stijl {num}
+_xlsx.number-format-num-desc	Getalnotatie ({num_desc})
+_xlsx.alignment-align-desc	Uitlijning ({align_desc})
+_xlsx.font-font-desc	Lettertype ({font_desc})
+_xlsx.border-border-desc	Rand ({border_desc})
+_xlsx.fill-fill-desc	Vulling ({fill_desc})
+_xlsx.protection-protect-desc	Beveiliging ({protect_desc})
+_xlsx.name-custom	{name} (aangepast)
+_xlsx.sheet-name-cell-range-exceeds-the-older-version-	{sheet_name}: celbereik overschrijdt de limiet van de oudere versie (65.536 rijen / 256 kolommen) ({count})
+_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2	Dit blad heeft {count} cellen buiten de maximale grootte van Excel 97-2003 (65.536 rijen, 256 kolommen). Bij openen in een oudere versie gaan gegevens buiten het bereik verloren (eerste cel: {cell_ref}).
+_xlsx.sheet-name-cell-ref-contains-unsupported-functio	{sheet_name}!{cell_ref}: bevat niet-ondersteunde functie "{func}"
+_xlsx.function-func-is-not-supported-in-excel-97-2003-	De functie "{func}" wordt niet ondersteund in Excel 97-2003 en geeft bij openen in een oudere versie een #NAAM?-fout.
+_xlsx.sheet-name-cell-info-four-or-more-conditional-fo	{sheet_name}{cell_info}: vier of meer regels voorwaardelijke opmaak zijn ingesteld
+_xlsx.sheet-name-cell-info-data-bar-conditional-format	{sheet_name}{cell_info}: gegevensbalk-voorwaardelijke opmaak is ingesteld
+_xlsx.sheet-name-cell-info-color-scale-conditional-for	{sheet_name}{cell_info}: kleurschaal-voorwaardelijke opmaak is ingesteld
+_xlsx.sheet-name-cell-info-icon-set-conditional-format	{sheet_name}{cell_info}: pictogramset-voorwaardelijke opmaak is ingesteld
+_xlsx.sheet-name-table-tbl-name-will-be-converted-to-a	{sheet_name}: tabel "{tbl_name}" wordt omgezet naar een normaal bereik
+_xlsx.sheet-name-cell-info-sparklines-are-not-displaye	{sheet_name}{cell_info}: sparklines worden in oudere versies niet getoond ({total_sparklines})
+_xlsx.sheet-name-gradient-fills-will-be-converted-to-s	{sheet_name}: verloopvullingen worden omgezet naar volle kleuren ({count})
+_xlsx.this-sheet-has-count-cells-with-gradient-fills-e	Dit blad heeft {count} cellen met verloopvullingen. Excel 97-2003 vervangt ze door een benaderde volle kleur (eerste cel: {cell_ref}).
+_xlsx.name-name-contains-unsupported-function-func	Naam "{name}": bevat niet-ondersteunde functie "{func}"
+_xlsx.the-function-func-in-this-defined-name-s-formula	De functie "{func}" in de formule van deze gedefinieerde naam wordt niet ondersteund in Excel 97-2003.
+_xlsx.formula-n	Formule{n}
+_xlsx.there-are-no-rules-to-delete-err	Er zijn geen regels om te verwijderen ({err})
+_xlsx.cell-value-label	Celwaarde {label}
+_xlsx.applies-to-range	Van toepassing op: {range}
+_xlsx.priority-priority-rule-group-number	Prioriteit {priority}: regel {group}-{number}
+_xlsx.field-number	Veld{number}
+_xlsx.insert-row-above-2	Rij boven invoegen
+_xlsx.insert-column-left-2	Kolom links invoegen
+_xlsx.filter	Filter
+_xlsx.toggle-filter	Filter in- of uitschakelen
+_xlsx.sort-smallest-to-largest-2	Van klein naar groot sorteren
+_xlsx.sort-largest-to-smallest-2	Van groot naar klein sorteren
+_xlsx.pick-from-drop-down-list-2	Kiezen uit vervolgkeuzelijst…
+_xlsx.sheet-name-default-sheet-name	{sheet_name}: standaard bladnaam
+_xlsx.consider-renaming-the-sheet-to-a-specific-name-t	Overweeg het blad een specifieke naam te geven die de inhoud beschrijft.
+_xlsx.object	Object
+_xlsx.sheet-name-missing-alternative-text-shape-name	{sheet_name}: alt-tekst ontbreekt ({shape_name})
+_xlsx.add-alternative-text-so-screen-reader-users-can	Voeg alt-tekst toe zodat gebruikers van schermlezers afbeeldingen en grafieken kunnen begrijpen.
+_xlsx.add-alternative-text-to-the-shape-or-mark-it-as	Voeg alt-tekst toe aan de vorm of markeer deze als decoratief.
+_xlsx.add-alternative-text-to-the-text-box-or-mark-it	Voeg alt-tekst toe aan het tekstvak of markeer het als decoratief.
+_xlsx.table	Tabel
+_xlsx.sheet-name-table-tbl-name-has-no-header-row	{sheet_name}: tabel "{tbl_name}" heeft geen kopregel
+_xlsx.set-a-header-row-so-screen-readers-can-correctly	Stel een kopregel in zodat schermlezers de kolomstructuur van de tabel correct herkennen.
+_xlsx.sheet-name-cell-ref-unclear-hyperlink-text	{sheet_name}!{cell_ref}: onduidelijke hyperlinktekst
+_xlsx.use-descriptive-text-that-explains-what-the-link	Gebruik beschrijvende tekst die uitlegt waar de koppeling naartoe leidt.
+_xlsx.workbook-protection	Werkmapbeveiliging
+_xlsx.range-n	Bereik {n}
+_xlsx.recovered-file-name	[Hersteld] {file_name}
+_xlsx.copied-kind-name-as-a-picture	{kind_name} als afbeelding gekopieerd
+_xlsx.invalid-reference-text	Ongeldige verwijzing: {text}
+_xlsx.backup-of-stem-ext	Back-up van {stem}.{ext}
+_xlsx.could-not-create-the-backup-e	De back-up kon niet worden gemaakt: {e}
+_xlsx.delete-unit	{unit} verwijderen
+_xlsx.hide-unit	{unit} verbergen
+_xlsx.unhide-unit	{unit} weergeven
+_xlsx.name-count-here	{name}(  {count}  ·  {here}
+_xlsx.df-name-ascending	{df_name} (oplopend)
+_xlsx.df-name-descending	{df_name} (aflopend)
+_xlsx.name-solid	{name} (vol)
+_xlsx.name-reverse	{name} (omgekeerd)
+_xlsx.could-not-create-the-folder-e	De map kon niet worden gemaakt: {e}
+_xlsx.could-not-save-the-template-e	De sjabloon kon niet worden opgeslagen: {e}
+_xlsx.template-name-was-saved	Sjabloon "{name}" is opgeslagen.
+_xlsx.could-not-load-the-template-e	De sjabloon kon niet worden geladen: {e}
+_xlsx.applied-template-name	Sjabloon "{name}" toegepast.
+_xlsx.deleted-template-name	Sjabloon "{name}" verwijderd.
+_xlsx.error-e	Fout: {e}
+_xlsx.mark-top-row	{mark} Bovenste rij
+_xlsx.mark-left-column	{mark} Linker kolom
+_xlsx.mark-create-links-to-source-data	{mark} Koppelingen naar brongegevens maken
+_xlsx.this-name-cannot-be-used-name	Deze naam kan niet worden gebruikt: {name}
+_xlsx.cannot-find-query	"{query}" niet gevonden
+_xlsx.replaced-n-occurrence-s	{n} voorkomen(s) vervangen
+_xlsx.rotate-90-clockwise	90° rechtsom draaien
+_xlsx.rotate-90-counterclockwise	90° linksom draaien
+_xlsx.2-2-table	Tabel 2 × 2
+_xlsx.3-3-table	Tabel 3 × 3
+_xlsx.3-4-table	Tabel 3 × 4
+_xlsx.4-4-table	Tabel 4 × 4
+_xlsx.5-5-table	Tabel 5 × 5
+_xlsx.6-4-table	Tabel 6 × 4
+_xlsx.dash-dot-dot	Streep-punt-punt
+_xlsx.number	Getal
+_xlsx.number-2-decimal-places-2	Getal (2 decimalen)
+_xlsx.date-year-month-day	Datum (jaar maand dag)
+_xlsx.hair	Haarlijn
+_xlsx.medium-dash-dot-2	Middel streep-punt
+_xlsx.medium-dash-dot-dot-2	Middel streep-punt-punt
+_xlsx.slant-dash-dot-2	Schuin streep-punt
+_xlsx.single-accounting	Enkele boekhouding
+_xlsx.double-accounting	Dubbele boekhouding
+_xlsx.formulas	Formules
+_xlsx.pasted-the-image	De afbeelding is geplakt
+_xlsx.can-t-paste-here	Kan hier niet plakken
+_xlsx.to-use-paste-special-copy-cells-first	Kopieer eerst cellen om Plakken speciaal te gebruiken
+_xlsx.count-numbers-2	Aantal getallen
+_xlsx.stddevp-2	StDev.P
+_xlsx.var-2	Var
+_xlsx.varp-2	Var.P
+_xlsx.formula-2	Formule
+_xlsx.top-2-2	, Boven
+_xlsx.middle-2	, Midden
+_xlsx.bottom-2-2	, Onder
+_xlsx.wrap-text-2	, Tekst laten afbreken
+_xlsx.default-font	Standaardlettertype
+_xlsx.bold	, Vet
+_xlsx.italic	, Cursief
+_xlsx.with-borders	Met randen
+_xlsx.unlocked	Ontgrendeld
+_xlsx.in-excel-97-2003-only-the-first-three-rules-are-	In Excel 97-2003 worden voor hetzelfde celbereik alleen de eerste drie regels geëvalueerd; latere regels worden genegeerd.
+_xlsx.data-bars-are-not-supported-in-excel-97-2003-and	Gegevensbalken worden in Excel 97-2003 niet ondersteund en worden niet getoond.
+_xlsx.color-scales-are-not-supported-in-excel-97-2003-	Kleurschalen worden in Excel 97-2003 niet ondersteund en worden niet getoond.
+_xlsx.icon-sets-are-not-supported-in-excel-97-2003-and	Pictogramsets worden in Excel 97-2003 niet ondersteund en worden niet getoond.
+_xlsx.in-excel-97-2003-tables-are-converted-to-normal-	In Excel 97-2003 worden tabellen omgezet naar normale gegevensbereiken; gestructureerde verwijzingen en tabelopmaak worden verwijderd.
+_xlsx.sparklines-were-introduced-in-excel-2010-so-they	Sparklines zijn in Excel 2010 geïntroduceerd en worden daarom niet getoond in Excel 97-2003.
+_xlsx.conditional-formats	Voorwaardelijke opmaak
+_xlsx.same-conditional-format	Dezelfde voorwaardelijke opmaak
+_xlsx.same-data-validation	Dezelfde gegevensvalidatie
+_xlsx.rows	Rijen
+_xlsx.columns	Kolommen
+_xlsx.trend	Trend
+_xlsx.count-2	Aantal
+_xlsx.min-2	Min
+_xlsx.please-enter-a-date-such-as-2026-10-7	Voer een datum in zoals 2026/10/7.
+_xlsx.please-enter-a-value	Voer een waarde in.
+_xlsx.please-enter-a-number-from-1-to-100	Voer een getal in van 1 tot 100.
+_xlsx.please-enter-a-number-from-1-to-500	Voer een getal in van 1 tot 500.
+_xlsx.sort-a-to-z	Van A naar Z sorteren
+_xlsx.sort-z-to-a	Van Z naar A sorteren
+_xlsx.sort-by-conditional-formatting-icon	Sorteren op pictogram van voorwaardelijke opmaak
+_xlsx.filter-by-conditional-formatting-icon	Filteren op pictogram van voorwaardelijke opmaak
+_xlsx.enter-a-valid-range-or-formula-and-a-six-digit-f	Voer een geldig bereik of een formule en een kleur van 6 cijfers in.
+_xlsx.formula-is-true-2	Formule is waar
+_xlsx.inside-base	Binnen basis
+_xlsx.inside-end	Binnen einde
+_xlsx.outside-end	Buiten einde
+_xlsx.ten-thousands	Tienduizendtallen
+_xlsx.plus	Plus
+_xlsx.minus	Min
+_xlsx.gaps	Hiaten
+_xlsx.zero	Nul
+_xlsx.connect-data-points-with-line	Gegevenspunten verbinden met lijn
+_xlsx.radar	Radar
+_xlsx.radar-with-markers	Radar met markeringen
+_xlsx.thin-2	Dun
+_xlsx.standard	Standaard
+_xlsx.thick-2	Dik
+_xlsx.text-axis	Tekstas
+_xlsx.monochrome-1	Monochroom 1
+_xlsx.monochrome-2	Monochroom 2
+_xlsx.monochrome-3	Monochroom 3
+_xlsx.monochrome-4	Monochroom 4
+_xlsx.monochrome-5	Monochroom 5
+_xlsx.monochrome-6	Monochroom 6
+_xlsx.header-page-of	&CPagina &P van &N
+_xlsx.header-options	Kopteksopties
+_xlsx.you-can-t-fill-here	Hier kan niet worden ingevuld.
+_xlsx.copied-the-selection-as-a-picture	De selectie is als afbeelding gekopieerd
+_xlsx.select-a-cell-or-an-object-to-copy	Selecteer een cel of een object om te kopiëren.
+_xlsx.invalid-reference	Ongeldige verwijzing.
+_xlsx.wordart-default-text	Uw tekst hier
+_xlsx.sheet-count	Aantal bladen
+_xlsx.data-cell-count	Aantal gegevenscellen
+_xlsx.defined-names-count	Aantal gedefinieerde namen
+_xlsx.chart-format	Grafiekopmaak
+_xlsx.apply-to-pages	Toepassen op pagina's
+_xlsx.options	Opties
+_xlsx.insert-field-into-section	Veld invoegen (op het invoegpunt van de laatst geselecteerde sectie)
+_xlsx.number-2-decimals	Getal (2 decimalen)
+_xlsx.percentage-2-decimals	Percentage (2 decimalen)
+_xlsx.no-calculation	Geen berekening
+_xlsx.of-grand-total	% van totaal
+_xlsx.of-column-total	% van kolomtotaal
+_xlsx.of-row-total	% van rijtotaal
+_xlsx.compact-form	Compacte vorm
+_xlsx.outline-form	Overzichtsvorm
+_xlsx.tabular-form	Tabelvorm
+_xlsx.equal-to-2	Is gelijk aan…
+_xlsx.not-equal-to-2	Is niet gelijk aan…
+_xlsx.does-not-begin-with-2	Begint niet met…
+_xlsx.does-not-end-with-2	Eindigt niet op…
+_xlsx.not-between-2	Niet tussen…
+_xlsx.blank-2	(Leeg)
+_xlsx.enter-a-number	Voer een getal in.
+_xlsx.label-filters	Labelfilters
+_xlsx.value-filters	Waardefilters
+_xlsx.percent-2	Percentage
+_xlsx.number-2	Getal
+_xlsx.alignment	Uitlijning
+_xlsx.left-indent	Links (inspringing)
+_xlsx.right-indent	Rechts (inspringing)
+_xlsx.distributed-indent	Verdeeld (inspringing)
+_xlsx.vertical-text	Verticale tekst
+_xlsx.top-border-2	Bovenrand
+_xlsx.bottom-border-2	Onderrand
+_xlsx.left-border-2	Linkerrand
+_xlsx.right-border-2	Rechterrand
+_xlsx.diagonal-up-border-2	Diagonale rand omhoog
+_xlsx.diagonal-down-border-2	Diagonale rand omlaag
+_xlsx.3-arrows-gray	3 pijlen (grijs)
+_xlsx.4-arrows-gray	4 pijlen (grijs)
+_xlsx.5-arrows-gray	5 pijlen (grijs)
+_xlsx.3-traffic-lights-rimmed	3 verkeerslichten (met rand)
+_xlsx.3-signs	3 tekens
+_xlsx.4-traffic-lights	4 verkeerslichten
+_xlsx.4-red-to-black	4 rood tot zwart
+_xlsx.3-symbols-uncircled	3 symbolen (zonder cirkel)
+_xlsx.4-ratings	4 beoordelingen
+_xlsx.5-quartiles	5 kwartielen
+_xlsx.5-boxes	5 vakjes
+_xlsx.no-chart-is-selected	Er is geen grafiek geselecteerd.
+_xlsx.downward-diagonal-stripe	Neerwaartse diagonale streep
+_xlsx.upward-diagonal-stripe	Opwaartse diagonale streep
+_xlsx.light-horizontal-stripe	Lichte horizontale streep
+_xlsx.light-vertical-stripe	Lichte verticale streep
+_xlsx.light-downward-diagonal-stripe	Lichte neerwaartse diagonale streep
+_xlsx.light-upward-diagonal-stripe	Lichte opwaartse diagonale streep
+_xlsx.small-grid	Klein raster
+_xlsx.narrow-diagonal-crosshatch	Smalle diagonale kruisarcering
+_xlsx.automatic-black	Automatisch / zwart
+_xlsx.no-gradient	Geen verloop
+_xlsx.horizontal-left-to-right	Horizontaal (van links naar rechts)
+_xlsx.vertical-top-to-bottom	Verticaal (van boven naar onder)
+_xlsx.diagonal-top-left-to-bottom-right	Diagonaal (van linksboven naar rechtsonder)
+_xlsx.diagonal-top-right-to-bottom-left	Diagonaal (van rechtsboven naar linksonder)
+_xlsx.from-center	Vanuit het midden
+_xlsx.aqua	Aqua
+_xlsx.zeros	Nullen
+_xlsx.column-2	Kolom
+_xlsx.win-loss	Winst/verlies
+_xlsx.do-not-import-column-skip	Kolom niet importeren (overslaan)
+_xlsx.import	Importeren
+_xlsx.enter-a-reference-range-or-formula	Voer een verwijzingsbereik of formule in
+_xlsx.light-yellow	Lichtgeel
+_xlsx.black	Zwart
+_xlsx.the-filter-has-been-applied	Het filter is toegepast.
+_xlsx.copy-to	Kopiëren naar
+_xlsx.min-or-more-arguments	{min} of meer argumenten
+_xlsx.select-at-least-one-format	Selecteer minstens één indeling.
+_xlsx.axis-title	Astitel
+_xlsx.save-as-template	Opslaan als sjabloon…
+_xlsx.horizontal-category-axis	Horizontale (categorie)as
+_xlsx.display-units	Weergave-eenheden
+_xlsx.series-axis	Reeksas
+_xlsx.show-data-table	Gegevenstabel tonen
+_xlsx.display-equation-on-chart	Vergelijking in grafiek tonen
+_xlsx.error-amount	Foutbedrag
+_xlsx.show-data-in-hidden-rows-and-columns	Gegevens in verborgen rijen en kolommen tonen
+_xlsx.references	Verwijzingen
+_xlsx.consolidate	Consolideren
+_xlsx.views	Weergaven
+_xlsx.hidden-rows-and-columns-and-filter-settings	Verborgen rijen en kolommen en filterinstellingen
+_xlsx.enter-a-positive-number-for-the-height	Voer een positief getal in voor de hoogte.
+_xlsx.enter-a-number-for-the-vertical-position	Voer een getal in voor de verticale positie.
+_xlsx.name-custom-name	Naam (aangepaste naam)
+_xlsx.subtotals	Subtotalen
+_xlsx.enter-a-number-greater-than-0	Voer een getal in groter dan 0 in.
+_xlsx.and	en
+_xlsx.quarters	Kwartalen
+_xlsx.grand-total	Totaal
+_xlsx.layout-format	Indeling en opmaak
+_xlsx.allow-multiple-filters-per-field	Meerdere filters per veld toestaan
+_xlsx.row-label-display-name	Weergavenaam van rijlabel
+_xlsx.refresh-data-when-opening-the-file	Gegevens verversen bij openen van het bestand
+_xlsx.footer-code	Voettekst: {code}
+_xlsx.the-reference-cell-range-is-not-valid	Het celbereik van de verwijzing is niet geldig.
+_xlsx.line-n	Regel {n}
+_xlsx.enter-a-data-range-and-a-location-range	Voer een gegevensbereik en een locatiebereik in.
+_xlsx.edit-sparkline	Sparkline bewerken
+_xlsx.location-range	Locatiebereik
+_xlsx.last-point	Laatste punt
+_xlsx.show-empty-cells-as	Lege cellen tonen als
+_xlsx.select-at-least-one-column-to-subtotal	Selecteer minstens één kolom om een subtotaal voor te maken.
+_xlsx.add-subtotal-to	Subtotaal toevoegen aan
+_xlsx.subtotal	Subtotaal
+_xlsx.unhide-workbook	Werkmap weergeven
+_xlsx.to-show-the-workbook-again-choose-unhide-window	Om de werkmap weer te geven, kiest u Venster weergeven.
+_xlsx.enter-the-list-range-correctly-for-example-a1-c1	Voer het lijstbereik correct in (bijvoorbeeld A1:C10).
+_xlsx.advanced	Geavanceerd
+_xlsx.min-to-max-arguments	{min} tot {max} argumenten
+_xlsx.style-name	Stijlnaam
+_xlsx.enter-a-whole-number-from-0-to-500-for-the-eleme	Voer een geheel getal van 0 tot 500 in voor de afstand tussen de elementen.
+_xlsx.apply-template	Sjabloon toepassen…
+_xlsx.show-axis-title	Astitel tonen
+_xlsx.minor-gridlines	Kleine rasterlijnen
+_xlsx.series-options	Reeksopties
+_xlsx.show-legend-keys	Legendesleutels tonen
+_xlsx.display-r-squared-value-on-chart	R-kwadraatwaarde in grafiek tonen
+_xlsx.end-cap	Eindstreepje
+_xlsx.please-add-a-source-range	Voeg een brongebied toe.
+_xlsx.all-references	Alle verwijzingen
+_xlsx.custom-views-can-t-be-used-because-the-workbook	Aangepaste weergaven kunnen niet worden gebruikt omdat de werkmap tabellen bevat.
+_xlsx.no-views-have-been-added	(Er zijn nog geen weergaven toegevoegd)
+_xlsx.add-view	Weergave toevoegen
+_xlsx.custom-views	Aangepaste weergaven
+_xlsx.enter-a-positive-number-for-the-width	Voer een positief getal in voor de breedte.
+_xlsx.expanded-the-detail-data	De detailgegevens zijn uitgevouwen.
+_xlsx.summarize-values-by	Waarden samenvatten op
+_xlsx.show-subtotals	Subtotalen tonen
+_xlsx.units	Eenheden
+_xlsx.row-labels	Rijlabels
+_xlsx.merge-and-center-cells	Cellen samenvoegen en centreren
+_xlsx.show-row-grand-totals	Totaalkolommen tonen
+_xlsx.column-labels-caption	Kopje van kolomlabels
+_xlsx.pivottable-options	Draaitabelopties
+_xlsx.text-box-n	Tekstvak {n}
+_xlsx.object-n	Object {n}
+_xlsx.enter-a-valid-data-range	Voer een geldig gegevensbereik in.
+_xlsx.create-sparklines	Sparklines maken
+_xlsx.high-point	Hoogste punt
+_xlsx.show-axis	As tonen
+_xlsx.clear-selected-sparklines	Geselecteerde sparklines wissen
+_xlsx.range	Bereik
+_xlsx.replace-current-subtotals	Huidige subtotalen vervangen
+_xlsx.circle-invalid-data	Ongeldige gegevens omcirkelen
+_xlsx.no-hidden-workbooks	(Geen verborgen werkmappen)
+_xlsx.unhide	Weergeven…
+_xlsx.enter-a-valid-criteria-range-for-example-e1-f2	Voer een geldig criteriumbereik in (bijvoorbeeld E1:F2).
+_xlsx.list-range	Lijstbereik
+_xlsx.select-a-shape-or-chart	Selecteer een vorm of grafiek.
+_xlsx.argument-n	Argument {n}
+_xlsx.style-includes	Stijl bevat
+_xlsx.enter-an-integer-from-100-to-100-for-series-over	Voer een geheel getal van -100 tot 100 in voor reeksoverlapping.
+_xlsx.data-labels	Gegevenslabels
+_xlsx.axis-type	Astype
+_xlsx.logarithmic-scale	Logaritmische schaal
+_xlsx.gap-width	Brede tussenruimte
+_xlsx.horizontal-border	Horizontale rand
+_xlsx.show-error-bars	Foutindicatoren tonen
+_xlsx.hidden-and-empty-cells	Verborgen en lege cellen
+_xlsx.consolidation-complete	Consolidatie voltooid.
+_xlsx.no-ranges-have-been-added	(Er zijn nog geen bereiken toegevoegd)
+_xlsx.enter-a-name-for-the-view	Voer een naam in voor de weergave.
+_xlsx.include-print-settings	• Afdrukinstellingen opnemen
+_xlsx.settings-to-include-in-view	Instellingen die in de weergave worden opgenomen
+_xlsx.failed-to-parse-the-formula	De formule kon niet worden ontleed.
+_xlsx.enter-the-rotation-as-a-number	Voer de rotatie in als getal.
+_xlsx.select-a-data-cell-in-the-pivottable	Selecteer een gegevenscel in de draaitabel.
+_xlsx.show-values-as	Waarden tonen als
+_xlsx.show-subtotals-at-top-of-group	Subtotalen bovenaan de groep tonen
+_xlsx.starting-at	Beginnen bij
+_xlsx.column-labels	Kolomlabels
+_xlsx.autofit-column-widths-on-update	Kolombreedten automatisch aanpassen bij bijwerken
+_xlsx.show-grand-totals-for-columns	Totalen voor kolommen tonen
+_xlsx.header-code	Koptekst: {code}
+_xlsx.document-properties	Documenteigenschappen
+_xlsx.picture-n	Afbeelding {n}
+_xlsx.there-are-no-shapes-or-pictures	Er zijn geen vormen of afbeeldingen.
+_xlsx.enter-a-valid-location-range	Voer een geldig doelbereik in.
+_xlsx.line-color	Lijnkleur
+_xlsx.negative-points	Negatieve punten
+_xlsx.date-axis	Datumas
+_xlsx.clear-group	Groep wissen
+_xlsx.at-each-change-in	Bij elke wijziging in
+_xlsx.page-break-between-groups	Paginaeinde tussen groepen
+_xlsx.clear-validation-circles	Validatiecirkels wissen
+_xlsx.unhide-window	Venster weergeven
+_xlsx.enter-a-valid-extract-range-for-example-h1	Voer een geldig extractiebereik in (bijvoorbeeld H1).
+_xlsx.criteria-range	Criteriumbereik
+_xlsx.n-arguments	{n} argumenten
+_xlsx.enter-a-style-name	Voer een stijlnaam in.
+_xlsx.new-cell-style	Nieuwe celstijl
+_xlsx.marker	Markering
+_xlsx.categories-in-reverse-order	Categorieën in omgekeerde volgorde
+_xlsx.secondary-value-axis	Secundaire waardeas
+_xlsx.series-overlap	Reeksoverlapping
+_xlsx.vertical-border	Verticale rand
+_xlsx.function	Functie
+_xlsx.use-labels-in	Labels gebruiken in
+_xlsx.a-view-with-this-name-already-exists	Er bestaat al een weergave met deze naam.
+_xlsx.include-hidden-rows-columns-and-filter-settings	• Verborgen rijen, kolommen en filterinstellingen opnemen
+_xlsx.print-settings	Afdrukinstellingen
+_xlsx.enter-a-number-for-the-horizontal-position	Voer een getal in voor de horizontale positie.
+_xlsx.there-are-no-value-fields	Er zijn geen waardevelden.
+_xlsx.calculation-type-show-values-as	Berekeningstype (waarden tonen als)
+_xlsx.layout	Indeling
+_xlsx.field	Veld
+_xlsx.ending-at	Eindigend bij
+_xlsx.pivottable-name	Naam van draaitabel
+_xlsx.preserve-cell-formatting-on-update	Celopmaak behouden bij bijwerken
+_xlsx.grand-total-caption	Onderschrift voor totaal
+_xlsx.enter-a-title	Voer een titel in.
+_xlsx.chart-n	Grafiek {n}
+_xlsx.enter-a-number-in-the-first-cell	Voer een getal in de eerste cel in.
+_xlsx.the-data-range-and-the-destination-range-don-t-h	Het gegevensbereik en het doelbereik hebben niet dezelfde vorm.
+_xlsx.first-point	Eerste punt
+_xlsx.date-range	Datumbereik
+_xlsx.sparklines	Sparklines
+_xlsx.use-function	Functie gebruiken
+_xlsx.summary-below-data	Samenvatting onder de gegevens
+_xlsx.this-can-t-be-done-because-the-workbook-window-i	Dit kan niet worden uitgevoerd omdat het werkmapvenster is beveiligd.
+_xlsx.the-workbook-is-hidden	De werkmap is verborgen.
+_xlsx.flash-fill-could-not-determine-values	Snel invullen kon de waarden niet bepalen. Voer voorbeelden in de kolom in en probeer het opnieuw.
+_xlsx.enter-a-scenario-name	Voer een scenarionaam in.
+_xlsx.specify-the-changing-cells	Geef de te wijzigen cellen op.
+_xlsx.specify-the-result-cells	Geef de resultaatcellen op.
+_xlsx.scenarios-colon	Scenario's:
+_xlsx.no-scenarios-defined	(Geen scenario's gedefinieerd)
+_xlsx.changing-cells-colon	Te wijzigen cellen:
+_xlsx.comment-colon	Opmerking:
+_xlsx.edit-ellipsis	Bewerken…
+_xlsx.merge-ellipsis	Samenvoegen…
+_xlsx.summary-ellipsis	Overzicht…
+_xlsx.scenario-name-colon	Scenarionaam:
+_xlsx.load-values	Waarden laden
+_xlsx.values-for-each-changing-cell-colon	Waarden voor elke te wijzigen cel:
+_xlsx.scenario-summary-report	Scenariooverzicht
+_xlsx.result-cells-colon	Resultaatcellen (door komma's gescheiden of een bereik):
+_xlsx.merge-scenarios	Scenario's samenvoegen
+_xlsx.select-the-sheet-to-copy-scenarios-from	Selecteer het blad waaruit scenario's moeten worden gekopieerd
+_xlsx.no-other-sheets	(Geen andere bladen)
+_xlsx.scenario-manager	Scenariobeheer
+xlsx.format-pane.custom	Aangepast
+xlsx.format-pane.border-inside	Binnen
+xlsx.format-pane.border-hint	Klik op een lijn in het voorbeeld om die toe te voegen of te verwijderen. Kies hierboven de lijnstijl en kleur.
+xlsx.toolbar.function-item	{name} ({label})
+xlsx.currency.jpy	¥ Japans
+xlsx.currency.usd	$ Engels (VS)
+xlsx.currency.gbp	£ Engels (Verenigd Koninkrijk)
+xlsx.currency.eur	€ Euro (€ 123)
+xlsx.currency.cny	¥ Chinees (VRC)
+xlsx.currency.chf	CHF Zwitserse frank
+xlsx.currency.more	Meer boekhoudnotaties…
+xlsx.analysis.out.column	Kolom
+xlsx.analysis.out.row	Rij
+xlsx.analysis.out.x-variable	X-variabele
+xlsx.analysis.out.mean	Gemiddelde
+xlsx.analysis.out.standard-error	Standaardfout
+xlsx.analysis.out.median	Mediaan
+xlsx.analysis.out.mode	Modus
+xlsx.analysis.out.standard-deviation	Standaarddeviatie
+xlsx.analysis.out.sample-variance	Steekproefvariantie
+xlsx.analysis.out.kurtosis	Kurtosis
+xlsx.analysis.out.skewness	Scheefheid
+xlsx.analysis.out.range	Bereik
+xlsx.analysis.out.minimum	Minimum
+xlsx.analysis.out.maximum	Maximum
+xlsx.analysis.out.sum	Som
+xlsx.analysis.out.count	Aantal
+xlsx.analysis.out.largest	Grootste
+xlsx.analysis.out.smallest	Kleinste
+xlsx.analysis.out.confidence-level	Betrouwbaarheidsniveau
+xlsx.analysis.out.point	Punt
+xlsx.analysis.out.rank	Rang
+xlsx.analysis.out.percent	Procent
+xlsx.analysis.out.bin	Klasse
+xlsx.analysis.out.frequency	Frequentie
+xlsx.analysis.out.more	Meer
+xlsx.analysis.out.cumulative	Cumulatief %
+xlsx.analysis.out.summary-output	OVERZICHT UITVOER
+xlsx.analysis.out.regression-statistics	Regressiestatistieken
+xlsx.analysis.out.multiple-r	Meervoudige R
+xlsx.analysis.out.r-square	R-kwadraat
+xlsx.analysis.out.adjusted-r-square	Aangepaste R-kwadraat
+xlsx.analysis.out.observations	Waarnemingen
+xlsx.analysis.out.anova	ANOVA
+xlsx.analysis.out.df	df
+xlsx.analysis.out.ss	SS
+xlsx.analysis.out.ms	MS
+xlsx.analysis.out.f	F
+xlsx.analysis.out.significance-f	Significantie F
+xlsx.analysis.out.regression	Regressie
+xlsx.analysis.out.residual	Residu
+xlsx.analysis.out.total	Totaal
+xlsx.analysis.out.coefficients	Coëfficiënten
+xlsx.analysis.out.t-stat	t-statistiek
+xlsx.analysis.out.p-value	P-waarde
+xlsx.analysis.out.lower	Ondergrens
+xlsx.analysis.out.upper	Bovengrens
+xlsx.analysis.out.intercept	Snijpunt
+xlsx.analysis.out.residual-output	RESIDUUITVOER
+xlsx.analysis.out.observation	Waarneming
+xlsx.analysis.out.predicted-y	Voorspelde Y
+xlsx.analysis.out.residuals	Residuen
+xlsx.analysis.out.standard-residuals	Gestandaardiseerde residuen
+xlsx.analysis.out.t-paired	t-toets: gepaarde tweesteekproeven voor gemiddelden
+xlsx.analysis.out.t-equal	t-toets: tweesteekproeven, gelijke varianties
+xlsx.analysis.out.t-unequal	t-toets: tweesteekproeven, ongelijke varianties
+xlsx.analysis.out.z-test	z-toets: tweesteekproeven voor gemiddelden
+xlsx.analysis.out.f-test	F-toets tweesteekproeven voor varianties
+xlsx.analysis.out.variable-1	Variabele 1
+xlsx.analysis.out.variable-2	Variabele 2
+xlsx.analysis.out.variance	Variantie
+xlsx.analysis.out.pearson	Pearson-correlatie
+xlsx.analysis.out.pooled-variance	Gepoolde variantie
+xlsx.analysis.out.hypothesized-diff	Verondersteld gemiddeld verschil
+xlsx.analysis.out.p-t-one	P(T<=t) eenzijdig
+xlsx.analysis.out.t-crit-one	t kritiek eenzijdig
+xlsx.analysis.out.p-t-two	P(T<=t) tweezijdig
+xlsx.analysis.out.t-crit-two	t kritiek tweezijdig
+xlsx.analysis.out.known-variance	Bekende variantie
+xlsx.analysis.out.z	z
+xlsx.analysis.out.p-z-one	P(Z<=z) eenzijdig
+xlsx.analysis.out.z-crit-one	z kritiek eenzijdig
+xlsx.analysis.out.p-z-two	P(Z<=z) tweezijdig
+xlsx.analysis.out.z-crit-two	z kritiek tweezijdig
+xlsx.analysis.out.p-f-one	P(F<=f) eenzijdig
+xlsx.analysis.out.f-crit-one	F kritiek eenzijdig
+xlsx.analysis.out.anova-single	Anova: enkelvoudige factor
+xlsx.analysis.out.anova-two-without	Anova: tweevoudige factor zonder herhaling
+xlsx.analysis.out.anova-two-with	Anova: tweevoudige factor met herhaling
+xlsx.analysis.out.summary	OVERZICHT
+xlsx.analysis.out.groups	Groepen
+xlsx.analysis.out.sample-count	Aantal
+xlsx.analysis.out.average	Gemiddelde
+xlsx.analysis.out.source	Bron van variatie
+xlsx.analysis.out.between	Tussen groepen
+xlsx.analysis.out.within	Binnen groepen
+xlsx.analysis.out.f-crit	F kritiek
+xlsx.analysis.out.rows	Rijen
+xlsx.analysis.out.columns	Kolommen
+xlsx.analysis.out.error	Fout
+xlsx.analysis.out.sample	Steekproef
+xlsx.analysis.out.interaction	Interactie
+xlsx.analysis.out.within-error	Binnen
+xlsx.data-analysis	Gegevensanalyse…
+xlsx.analysis.title	Gegevensanalyse
+xlsx.analysis.tool.anova-single	Anova: enkelvoudige factor
+xlsx.analysis.tool.anova-two-with	Anova: tweevoudige factor met herhaling
+xlsx.analysis.tool.anova-two-without	Anova: tweevoudige factor zonder herhaling
+xlsx.analysis.tool.correlation	Correlatie
+xlsx.analysis.tool.covariance	Covariantie
+xlsx.analysis.tool.descriptive	Beschrijvende statistiek
+xlsx.analysis.tool.exponential-smoothing	Exponentiële afvlakking
+xlsx.analysis.tool.f-test	F-toets tweesteekproeven voor varianties
+xlsx.analysis.tool.fourier	Fourieranalyse
+xlsx.analysis.tool.histogram	Histogram
+xlsx.analysis.tool.moving-average	Voortschrijdend gemiddelde
+xlsx.analysis.tool.random	Generatie van willekeurige getallen
+xlsx.analysis.tool.rank	Rang en percentiel
+xlsx.analysis.tool.regression	Regressie
+xlsx.analysis.tool.sampling	Steekproef
+xlsx.analysis.tool.t-paired	t-toets: gepaarde tweesteekproeven voor gemiddelden
+xlsx.analysis.tool.t-equal	t-toets: tweesteekproeven, gelijke varianties
+xlsx.analysis.tool.t-unequal	t-toets: tweesteekproeven, ongelijke varianties
+xlsx.analysis.tool.z-test	z-toets: tweesteekproeven voor gemiddelden
+xlsx.analysis.dist.uniform	Uniform
+xlsx.analysis.dist.normal	Normaal
+xlsx.analysis.dist.bernoulli	Bernoulli
+xlsx.analysis.dist.binomial	Binomiaal
+xlsx.analysis.dist.poisson	Poisson
+xlsx.analysis.dist.patterned	Patroon
+xlsx.analysis.dist.discrete	Discreet
+xlsx.analysis.field.tool	Analysehulpmiddel
+xlsx.analysis.field.input	Invoerbereik
+xlsx.analysis.field.input-y	Invoerbereik Y
+xlsx.analysis.field.input-x	Invoerbereik X
+xlsx.analysis.field.variable-1	Bereik variabele 1
+xlsx.analysis.field.variable-2	Bereik variabele 2
+xlsx.analysis.field.bins	Klassenbereik (optioneel)
+xlsx.analysis.field.discrete-range	Bereik van waarden en kansen
+xlsx.analysis.field.grouped-by	Gegroepeerd op
+xlsx.analysis.field.labels	Labels in eerste rij (en kolom)
+xlsx.analysis.field.alpha	Alfa
+xlsx.analysis.field.rows-per-sample	Rijen per steekproef
+xlsx.analysis.field.confidence-level	Betrouwbaarheidsniveau
+xlsx.analysis.field.kth-largest	K-grootste (leeg: geen)
+xlsx.analysis.field.kth-smallest	K-kleinste (leeg: geen)
+xlsx.analysis.field.hypothesized-diff	Verondersteld gemiddeld verschil
+xlsx.analysis.field.variance-1	Variantie variabele 1 (bekend)
+xlsx.analysis.field.variance-2	Variantie variabele 2 (bekend)
+xlsx.analysis.field.interval	Interval
+xlsx.analysis.field.damping	Dempingsfactor
+xlsx.analysis.field.period	Periode (leeg: willekeurig)
+xlsx.analysis.field.random-count	Aantal willekeurige steekproeven
+xlsx.analysis.field.variables	Aantal variabelen
+xlsx.analysis.field.count	Aantal willekeurige getallen
+xlsx.analysis.field.seed	Startwaarde willekeurig getal (leeg: willekeurig)
+xlsx.analysis.field.distribution	Verdeling
+xlsx.analysis.field.between	Tussen
+xlsx.analysis.field.and	en
+xlsx.analysis.field.mean	Gemiddelde
+xlsx.analysis.field.standard-deviation	Standaarddeviatie
+xlsx.analysis.field.p-value	p-waarde
+xlsx.analysis.field.trials	Aantal pogingen
+xlsx.analysis.field.lambda	Lambda
+xlsx.analysis.field.from	Van
+xlsx.analysis.field.to	Tot
+xlsx.analysis.field.step	Stap
+xlsx.analysis.field.repeat-each	Elk getal herhalen
+xlsx.analysis.field.repeat-sequence	Reeks herhalen
+xlsx.analysis.field.output	Uitvoerbereik (linkerbovencel)
+xlsx.analysis.flag.pareto	Pareto (gesorteerd histogram)
+xlsx.analysis.flag.cumulative	Cumulatief percentage
+xlsx.analysis.flag.constant-zero	Constante is nul
+xlsx.analysis.flag.residuals	Residuen
+xlsx.analysis.flag.standard-residuals	Gestandaardiseerde residuen
+xlsx.analysis.flag.standard-errors	Standaardfouten
+xlsx.analysis.flag.inverse	Inverse transformatie
+xlsx.analysis.flag.chart-output	Grafiekuitvoer
+xlsx.analysis.message.bad-range	Voer een celbereik in zoals A1:C10 (niet „{text}“).
+xlsx.analysis.message.no-sheet	Er is geen blad met de naam „{name}“.
+xlsx.analysis.message.no-data	Er zijn geen gegevens om te analyseren.
+xlsx.analysis.message.bad-number	Voer een getal in voor „{name}“.
+xlsx.analysis.message.regression	De regressie kan niet worden berekend (te weinig rijen, of de X-variabelen zijn van elkaar afhankelijk).
+xlsx.analysis.message.paired-size	De twee bereiken van een gepaarde toets moeten evenveel waarden hebben.
+xlsx.analysis.message.anova-blank	Het invoerbereik bevat een lege of niet-numerieke cel.
+xlsx.analysis.message.anova-size	Het invoerbereik heeft minstens twee rijen en twee kolommen met gegevens nodig.
+xlsx.analysis.message.rows-per-sample	Het aantal rijen per steekproef moet de gegevensrijen precies delen.
+xlsx.analysis.message.interval	Voer voor het interval een geheel getal van 1 of hoger in.
+xlsx.analysis.message.damping	De dempingsfactor moet tussen 0 en 1 liggen.
+xlsx.analysis.message.sampling	Voer een periode of een aantal willekeurige steekproeven in, niet beide.
+xlsx.analysis.message.random-size	Voer 1 tot 256 variabelen en 1 tot 100.000 getallen in.
+xlsx.analysis.message.random-parameters	De parameters van de verdeling zijn niet geldig.
+xlsx.analysis.message.discrete	Een discrete verdeling heeft waarden in de eerste kolom en kansen in de tweede nodig.
+xlsx.analysis.message.fourier-blank	De invoer voor de Fourieranalyse mag alleen getallen bevatten.
+xlsx.analysis.message.fourier-size	Het aantal waarden moet een macht van 2 zijn, tot 4096.
+xlsx.analysis.message.done	Analyse geschreven naar {range}.
+xlsx.autocorrect	AutoCorrectie-opties…
+xlsx.autocorrect.title	AutoCorrectie
+xlsx.autocorrect.two-initials	TWee BEginhoofdletters corrigeren
+xlsx.autocorrect.sentences	Eerste letter van zinnen met hoofdletter
+xlsx.autocorrect.days	Namen van dagen met hoofdletter
+xlsx.autocorrect.caps-lock	Per ongeluk gebruik van de Caps Lock-toets corrigeren
+xlsx.autocorrect.replace	Tekst vervangen tijdens het typen
+xlsx.autocorrect.as-you-type	AutoCorrectie gebruiken tijdens het typen
+xlsx.autocorrect.spell-as-you-type	Verkeerd gespelde woorden markeren tijdens het typen
+xlsx.autocorrect.replace-box	Vervangen
+xlsx.autocorrect.with-box	Door
+xlsx.solver	Oplosser…
+xlsx.solver.title	Oplosserparameters
+xlsx.solver.objective	Doelcel instellen
+xlsx.solver.goal-max	Max
+xlsx.solver.goal-min	Min
+xlsx.solver.goal-value	Gelijk aan
+xlsx.solver.variables	Door variabele cellen te wijzigen
+xlsx.solver.constraints	Onder voorwaarde van de beperkingen
+xlsx.solver.cell-reference	Celverwijzing
+xlsx.solver.constraint-value	Beperking (getal of cel)
+xlsx.solver.add	Toevoegen
+xlsx.solver.change	Wijzigen
+xlsx.solver.delete	Verwijderen
+xlsx.solver.non-negative	Niet-beperkte variabelen niet-negatief maken
+xlsx.solver.method	Kies een oplosmethode
+xlsx.solver.precision	Nauwkeurigheid beperking
+xlsx.solver.convergence	Convergentie
+xlsx.solver.integer-tolerance	Gehele optimaliteit
+xlsx.solver.max-iterations	Max. iteraties (leeg: geen)
+xlsx.solver.max-time	Max. tijd (leeg: geen)
+xlsx.solver.max-time-unit	s
+xlsx.solver.solve	Oplossen
+xlsx.solver.keep	Oplosseroplossing behouden
+xlsx.solver.restore	Oorspronkelijke waarden herstellen
+xlsx.solver.answer-report	Antwoordrapport
+xlsx.solver.sensitivity-report	Gevoeligheidsrapport
+xlsx.solver.limits-report	Grenzenrapport
+xlsx.solver.bad-objective	Doelcel instellen moet één cel zijn.
+xlsx.solver.bad-variables	Voer de variabele cellen in, zoals $B$1:$B$3.
+xlsx.solver.bad-constraint	Een beperking heeft een celverwijzing nodig en voor <=, = en >= een getal of een cel.
+xlsx.solver.bad-number	Voer een getal in bij de opties.
+xlsx.solver.rel.le	<=
+xlsx.solver.rel.eq	=
+xlsx.solver.rel.ge	>=
+xlsx.solver.rel.int	geheel
+xlsx.solver.rel.bin	bin
+xlsx.solver.rel.dif	dif
+xlsx.solver.method.grg	GRG niet-lineair
+xlsx.solver.method.simplex	Simplex LP
+xlsx.solver.method.evolutionary	Evolutionair
+xlsx.solver.status.optimal	De oplosser heeft een oplossing gevonden. Alle beperkingen en optimaliteitsvoorwaarden zijn voldaan.
+xlsx.solver.status.converged	De oplosser is geconvergeerd naar de huidige oplossing. Alle beperkingen zijn voldaan.
+xlsx.solver.status.infeasible	De oplosser kon geen toelaatbare oplossing vinden.
+xlsx.solver.status.unbounded	De waarden van de doelcel convergeren niet.
+xlsx.solver.status.iteration-limit	Het maximale aantal iteraties is bereikt. Alle beperkingen zijn voldaan, maar de oplossing is mogelijk niet optimaal.
+xlsx.solver.status.stopped	De oplosser is gestopt bij de tijdslimiet. Alle beperkingen zijn voldaan.
+xlsx.solver.status.not-linear	De lineariteitsvoorwaarden van deze LP-oplosser zijn niet voldaan.
+xlsx.solver.status.missing-bounds	De evolutionaire methode vereist boven- en ondergrenzen voor alle variabele cellen.
+xlsx.solver.status.bad-model	Het model kon niet worden berekend: een cel die het gebruikt is geen getal.
+xlsx.solver.report.title	Antwoordrapport
+xlsx.solver.report.worksheet	Werkblad: {sheet}
+xlsx.solver.report.goal-value	Waarde van {value}
+xlsx.solver.report.objective-cell	Doelcel ({goal})
+xlsx.solver.report.variable-cells	Variabele cellen
+xlsx.solver.report.constraints	Beperkingen
+xlsx.solver.report.cell	Cel
+xlsx.solver.report.name	Naam
+xlsx.solver.report.original	Oorspronkelijke waarde
+xlsx.solver.report.final	Eindwaarde
+xlsx.solver.report.integer	Geheel getal
+xlsx.solver.report.cell-value	Celwaarde
+xlsx.solver.report.formula	Formule
+xlsx.solver.report.status	Status
+xlsx.solver.report.slack	Marge
+xlsx.solver.report.binding	Bindend
+xlsx.solver.report.not-binding	Niet bindend
+xlsx.solver.report.continuous	Continu
+xlsx.solver.report.reduced-cost	Gereduceerde kosten
+xlsx.solver.report.objective-coefficient	Coëfficiënt doelfunctie
+xlsx.solver.report.allowable-increase	Toegestane toename
+xlsx.solver.report.allowable-decrease	Toegestane afname
+xlsx.solver.report.shadow-price	Schaduwprijs
+xlsx.solver.report.constraint-rhs	Rechterlid van beperking
+xlsx.solver.report.value	Waarde
+xlsx.solver.report.lower-limit	Ondergrens
+xlsx.solver.report.upper-limit	Bovengrens
+xlsx.solver.report.objective-result	Doelresultaat
+xlsx.forecast-sheet	Prognoseblad…
+xlsx.forecast.title	Prognoseblad
+xlsx.forecast.field.timeline	Tijdlijnbereik
+xlsx.forecast.field.values	Waardenbereik
+xlsx.forecast.field.end	Einde prognose
+xlsx.forecast.field.confidence	Betrouwbaarheidsinterval
+xlsx.forecast.field.chart	Grafiektype
+xlsx.forecast.chart-line	Lijn
+xlsx.forecast.chart-column	Kolom
+xlsx.forecast.field.statistics	Prognosestatistieken opnemen
+xlsx.forecast.create	Maken
+xlsx.forecast.sheet-name	Prognose
+xlsx.forecast.timeline	Tijdlijn
+xlsx.forecast.values	Waarden
+xlsx.forecast.forecast	Prognose
+xlsx.forecast.lower	Ondergrens betrouwbaarheid
+xlsx.forecast.upper	Bovengrens betrouwbaarheid
+xlsx.forecast.statistics	Prognosestatistieken
+xlsx.forecast.slope	Helling
+xlsx.forecast.intercept	Snijpunt
+xlsx.forecast.r-squared	R-kwadraat
+xlsx.forecast.standard-error	Standaardfout
+xlsx.forecast.confidence-level	Betrouwbaarheidsniveau
+xlsx.forecast.message.sizes	De tijdlijn en de waarden hebben een verschillend aantal cellen.
+xlsx.forecast.message.not-numbers	De tijdlijn en de waarden moeten getallen (datums) zijn zonder lege cellen of tekst.
+xlsx.forecast.message.end	Voer voor Einde prognose een datum of een getal in.
+xlsx.forecast.message.done	Blad "{name}" gemaakt.
+xlsx.forecast.error.too-few	Er zijn minimaal 3 gegevenspunten nodig.
+xlsx.forecast.error.not-ascending	De tijdlijn moet oplopend gesorteerd zijn.
+xlsx.forecast.error.irregular	De stappen van de tijdlijn zijn niet constant (er zijn getallen met gelijke stappen nodig, of datums op dezelfde dag van elke maand of jaar).
+xlsx.forecast.error.end-too-early	Einde prognose moet na het laatste gegevenspunt liggen.
+xlsx.forecast.error.confidence	Het betrouwbaarheidsinterval moet groter dan 0 en kleiner dan 100 zijn.
+xlsx.forecast.error.too-long	De prognose is te lang (maximaal 5000 punten).
+xlsx.forecast.field.start	Begin prognose
+xlsx.forecast.field.seasonality	Seizoenspatroon
+xlsx.forecast.seasonality-auto	Automatisch detecteren
+xlsx.forecast.seasonality-manual	Handmatig instellen
+xlsx.forecast.field.data-completion	Ontbrekende punten invullen met
+xlsx.forecast.completion-interpolate	Interpolatie
+xlsx.forecast.completion-zero	Nullen
+xlsx.forecast.field.aggregation	Dubbele waarden samenvoegen met
+xlsx.forecast.agg-average	Gemiddelde
+xlsx.forecast.agg-count	Aantal
+xlsx.forecast.agg-counta	AantalA
+xlsx.forecast.agg-max	Max
+xlsx.forecast.agg-median	Mediaan
+xlsx.forecast.agg-min	Min
+xlsx.forecast.agg-sum	Som
+xlsx.forecast.message.start	Voer voor Begin prognose een datum of een getal in.
+xlsx.forecast.error.seasonality	Voer voor het seizoenspatroon een geheel getal van 0 of hoger in.
+xlsx.forecast.error.start-after-end	Begin prognose moet vóór Einde prognose liggen.
+xlsx.forecast.error.start-too-late	Begin prognose moet op of vóór het laatste gegevenspunt liggen.
+xlsx.forecast.error.start-too-early	Begin prognose moet op of na het eerste gegevenspunt liggen.
+xlsx.error-options	Opties voor foutcontrole…
+xlsx.error-options.title	Foutcontrole
+xlsx.error-options.background	Achtergrondfoutcontrole inschakelen
+xlsx.error-options.number-as-text	Getallen die als tekst zijn opgemaakt of voorafgegaan door een apostrof
+xlsx.error-options.eval-error	Cellen met formules die een fout geven
+xlsx.error-options.inconsistent-formula	Formules die niet overeenkomen met andere formules in het gebied
+xlsx.error-options.two-digit-year	Cellen met jaartallen in 2 cijfers
+xlsx.error-options.unlocked-formula	Ontgrendelde cellen met formules
+xlsx.error-options.empty-cell-reference	Formules die verwijzen naar lege cellen
+xlsx.error-options.formula-range	Formules die cellen in een gebied overslaan
+xlsx.error-options.calculated-column	Inconsistente formule in berekende kolom van tabellen
+xlsx.error-options.list-data-validation	Cellen met ongeldige gegevens in tabellen of lijsten
+xlsx.error-options.reset-ignored	Genegeerde fouten opnieuw instellen
+xlsx.error.number-as-text	Het getal in deze cel is als tekst opgemaakt of voorafgegaan door een apostrof.
+xlsx.error.eval-error	De formule in deze cel geeft een fout.
+xlsx.error.inconsistent-formula	Deze formule komt niet overeen met de formules eromheen.
+xlsx.error.two-digit-year	Deze cel bevat een jaartal in 2 cijfers.
+xlsx.error.unlocked-formula	Deze cel bevat een formule en is ontgrendeld.
+xlsx.error.empty-cell-reference	Deze formule verwijst naar een lege cel.
+xlsx.error.formula-range	Deze formule slaat aangrenzende cellen over.
+xlsx.error.calculated-column	Deze formule komt niet overeen met de andere formules in deze kolom.
+xlsx.error.list-data-validation	De waarde in deze cel voldoet niet aan de beperkingen van de gegevensvalidatie.
+xlsx.error-restore-column	Herstellen naar formule van berekende kolom
+xlsx.external.file-not-found	De werkmap "{name}" is niet gevonden naast deze werkmap.
+xlsx.export-without-macros	Exporteren zonder macro's…
+xlsx.ink	Tekenen…
+xlsx.ink.title	Tekenen
+xlsx.ink.pen	Pen
+xlsx.ink.pencil	Potlood
+xlsx.ink.highlighter	Markeerstift
+xlsx.ink.eraser	Gum
+xlsx.ink.lasso	Lasso-selectie
+xlsx.ink.select	Selecteren
+xlsx.ink.off	Uit
+xlsx.ink.color	Kleur
+xlsx.ink.effects	Effecten
+xlsx.ink.effect.rainbow	Regenboog
+xlsx.ink.effect.galaxy	Melkweg
+xlsx.ink.effect.lava	Lava
+xlsx.ink.effect.ocean	Oceaan
+xlsx.ink.effect.rose-gold	Rosé goud
+xlsx.ink.effect.gold	Goud
+xlsx.ink.effect.silver	Zilver
+xlsx.ink.effect.bronze	Brons
+xlsx.ink.width	Dikte
+xlsx.ink.width-pt	{pt} pt
+xlsx.ink.mouse	Tekenen met muis (uit: alleen pen of aanraking)
+xlsx.ink.to-shape	Inkt omzetten in vorm
+xlsx.ink.name	Inkt {n}
+xlsx.ink.message.no-ink	Selecteer eerst een inktstreek.
+xlsx.ink.message.not-recognized	De streek lijkt niet op een lijn, rechthoek, ellips of driehoek.
+xlsx.ink.message.converted	De inkt is omgezet in een vorm.
+xlsx.insert-slicer	Segmentering…
+xlsx.slicer-insert.title	Segmenteringen invoegen
+xlsx.slicer-insert.select-table	Selecteer eerst een cel in een tabel of draaitabel.
+xlsx.slicer-insert.choose	Vink ten minste één veld aan.
+xlsx.slicer-insert.choose-fields	Velden voor segmenteringen
+xlsx.slicer-insert.cache-prefix	Segmentering_
+xlsx.slicer-settings	Segmenteringsinstellingen…
+xlsx.slicer-settings.title	Segmenteringsinstellingen
+xlsx.slicer-settings.select	Selecteer eerst een segmentering.
+xlsx.slicer-settings.caption	Koptekst van segmentering
+xlsx.slicer-settings.show-caption	Koptekst weergeven
+xlsx.slicer-settings.columns	Aantal kolommen
+xlsx.slicer-settings.height	Knophoogte
+xlsx.slicer-settings.connections	Rapportverbindingen: draaitabellen die de segmentering filtert
+xlsx.slicer-settings.bad-number	Kolommen: een geheel getal van 1 tot 20; hoogte: 5 tot 200 pt.
+xlsx.slicer-settings.connect-one	Verbind minstens één draaitabel.
+xlsx.links-banner.text	Beveiligingswaarschuwing: deze werkmap is gekoppeld aan {count} andere werkmap(pen). De waarden zijn de laatst opgeslagen waarden.
+xlsx.links-banner.update	Waarden bijwerken
+xlsx.links-banner.edit	Koppelingen bewerken...
+xlsx.links-banner.close	Sluiten
+xlsx.links-banner.updated	De waarden van {count} koppeling(en) zijn bijgewerkt.
+xlsx.links-banner.partly	{count} koppeling(en) bijgewerkt. Bestanden niet gevonden: {missing}
+xlsx.query-from-table	Uit tabel/bereik…
+xlsx.query-from-sqlite	Uit SQLite-bestand
+query.sqlite-tables	Selecteer een SQLite-tabel
+query.sqlite-no-tables	Het SQLite-bestand bevat geen tabellen om te importeren
+xlsx.query-from-avro	Uit Avro-bestand
+xlsx.query-from-arrow-ipc	Uit Arrow IPC-bestand
+xlsx.query-from-json-lines	Uit JSON Lines-bestand
+xlsx.query-from-parquet	Uit Parquet-bestand
+xlsx.query-blank	Lege query…
+xlsx.queries	Query's en verbindingen
+query.no-data	Selecteer een cel met gegevens.
+query.default-name	Query
+query.step-failed	Fout in stap {step}: {error}
+query.fill-in	Vul "{field}" in.
+query.loaded	Het resultaat van de query is geladen.
+query.none	Deze werkmap heeft geen query's.
+query.summary	Bron: {source}   Stappen: {steps}
+query.edit	Bewerken
+query.refresh	Vernieuwen
+query.delete	Verwijderen
+query.deleted	De query {name} is verwijderd. Het blad waarin hij werd geladen, blijft staan.
+query.refresh-failed	{name} kan niet worden vernieuwd: {error}
+query.refreshed	{name} vernieuwd ({rows} rijen).
+query.queries-title	Query's en verbindingen
+query.editor-title	Query-editor
+query.close-and-load	Sluiten en laden
+query.cancel	Annuleren
+query.advanced-editor	Geavanceerde editor
+query.manage-parameters	Parameters beheren
+query.parameters-note	Schrijf de naam van een parameter tussen accolades in de tekst van een filter of vervanging om de waarde ervan te gebruiken.
+query.code-apply	Toepassen
+query.code-note	Bewerk de code en druk op Toepassen om de stappen te wijzigen. De functies zijn dezelfde als die de stapschermen schrijven.
+query.code-error.syntax	De code kan niet worden gelezen: {detail}
+query.code-error.source	De bron kan niet worden gelezen: {detail}
+query.code-error.function	Deze functie kan niet worden gebruikt: {detail}
+query.code-error.arguments	De argumenten van {detail} kunnen niet worden gelezen (het eerste moet de naam van de vorige stap zijn).
+query.code-error.result	Schrijf de naam van de laatste stap na "in": {detail}
+query.code-error.merge	Een samenvoeging wordt geschreven als twee stappen, Table.NestedJoin en daarna Table.ExpandTableColumn van de geneste kolom (genoemd naar de samengevoegde query, met de nieuwe namen Query.Column): {detail}
+query.code-error.at-line	Regel {line}: {message}
+query.code-applied	De code is toegepast op de stappen.
+query.code-source-failed	De brongegevens kunnen niet worden geladen: {error}
+query.set-parameter	Instellen
+query.applied-steps	Toegepaste stappen
+query.source	Bron
+query.source-blank	Lege query
+query.ok	OK
+query.hint	Kies hierboven een bewerking. Selecteer eerst kolommen op hun kop om ze te gebruiken.
+query.status	{columns} kolommen, {rows} rijen
+query.tab.home	Start
+query.tab.transform	Transformeren
+query.tab.add	Kolom toevoegen
+query.tab.combine	Combineren
+query.op.promote	Eerste rij als kopteksten gebruiken
+query.op.demote	Kopteksten als eerste rij gebruiken
+query.op.change-type	Type wijzigen
+query.op.change-type-locale	Type wijzigen met landinstelling
+query.op.select-columns	Kolommen kiezen
+query.op.remove-columns	Kolommen verwijderen
+query.op.rename	Kolom hernoemen
+query.op.reorder	Kolommen herordenen
+query.op.filter	Rijen filteren
+query.op.keep-top	Bovenste rijen behouden
+query.op.keep-bottom	Onderste rijen behouden
+query.op.remove-top	Bovenste rijen verwijderen
+query.op.remove-bottom	Onderste rijen verwijderen
+query.op.remove-duplicates	Duplicaten verwijderen
+query.op.remove-blank-rows	Lege rijen verwijderen
+query.op.remove-errors	Fouten verwijderen
+query.op.replace-errors	Fouten vervangen
+query.op.sort	Sorteren
+query.op.split	Kolom splitsen
+query.op.merge-columns	Kolommen samenvoegen
+query.op.replace	Waarden vervangen
+query.op.replace-null	Lege waarden vervangen
+query.op.fill-down	Omlaag opvullen
+query.op.fill-up	Omhoog opvullen
+query.op.transpose	Transponeren
+query.op.reverse	Rijen omkeren
+query.op.trim	Spaties verwijderen
+query.op.upper	HOOFDLETTERS
+query.op.lower	kleine letters
+query.op.pivot	Kolom draaien
+query.op.unpivot	Kolommen ontdraaien
+query.op.unpivot-other	Overige kolommen ontdraaien
+query.op.group-by	Groeperen op
+query.op.merge	Query's samenvoegen
+query.op.append	Query's toevoegen
+query.op.add-column	Aangepaste kolom
+query.op.add-conditional	Voorwaardelijke kolom
+query.op.add-index	Indexkolom
+query.op.filter-date	Datumfilter
+query.op.transform	Transformeren
+query.op.alternate-rows	Om de andere rij verwijderen
+query.op.keep-range	Bereik van rijen behouden
+query.op.duplicate-column	Kolom dupliceren
+query.op.filter-code	Rijen filteren (in code)
+query.op.split-code	Kolom splitsen (in code)
+query.op.missing-field	Stap voor ontbrekende kolommen
+query.op.group-local	Groeperen op (aangrenzende rijen)
+query.field.column	Kolom
+query.field.columns	Kolommen (door komma's gescheiden)
+query.field.type	Type
+query.field.culture	Landinstelling
+query.field.from	Oude namen (door komma's gescheiden)
+query.field.to	Nieuwe namen (door komma's gescheiden, in dezelfde volgorde)
+query.field.comparison	Voorwaarde
+query.field.value	Waarde
+query.field.count	Aantal rijen
+query.field.with	Vervangen door
+query.field.order	Volgorde
+query.field.column2	Tweede kolom
+query.field.order2	Tweede volgorde
+query.field.by	Splitsen op
+query.field.separator	Scheidingsteken
+query.field.new-name	Nieuwe kolomnaam
+query.field.find	Te zoeken waarde
+query.field.whole	Volledige celinhoud vergelijken
+query.field.attribute	Kolom met nieuwe kolomnamen
+query.field.values	Waardenkolom
+query.field.aggregate	Aggregaat
+query.field.attribute-name	Naam van attribuutkolom
+query.field.value-name	Naam van waardenkolom
+query.field.name1	Naam van aggregatie 1
+query.field.aggregate1	Aggregatie 1
+query.field.column1	Kolom van aggregatie 1
+query.field.name2	Naam van aggregatie 2 (optioneel)
+query.field.aggregate2	Aggregatie 2
+query.field.right	Query of tabel om samen te voegen
+query.field.left-keys	Sleutelkolommen van deze tabel
+query.field.right-keys	Sleutelkolommen van de andere
+query.field.join	Soort verbinding
+query.field.expand	Uit te vouwen kolommen
+query.field.other	Query of tabel om toe te voegen
+query.field.formula	Formule (bijv. [Aantal] * [Prijs])
+query.field.output	Dan
+query.field.comparison2	Tweede voorwaarde
+query.field.value2	Tweede waarde
+query.field.output2	Tweede dan
+query.field.otherwise	Anders
+query.field.start	Start
+query.field.step	Stap
+query.field.logic	Hoe de twee voorwaarden worden verbonden
+query.field.when	Periode
+query.field.unit	Eenheid
+query.field.function	Functie
+query.field.offset	Eerst te behouden rijen
+query.field.skip	Te verwijderen rijen (herhaald)
+query.field.take	Te behouden rijen (herhaald)
+query.field.first-row	Eerste rij (1 is de bovenste)
+query.field.parameter-name	Parameternaam
+query.field.parameter-value	Huidige waarde
+query.parquet-pick-files	Alle Parquet-bestanden voor deze query selecteren
+query.parquet-file-count	{count} Parquet-bestanden geselecteerd
+query.parquet-columns	Parquet-kolommen selecteren
+query.parquet-unsupported	Niet ondersteund
+query.parquet-select-column	Selecteer minstens één ondersteunde kolom.
+query.type.any	Willekeurig
+query.type.text	Tekst
+query.type.whole	Geheel getal
+query.type.decimal	Decimaal getal
+query.type.date	Datum
+query.type.datetime	Datum/tijd
+query.type.time	Tijd
+query.type.logical	Waar/onwaar
+query.type.currency	Vast decimaal getal (valuta)
+query.type.percentage	Percentage
+query.type.int32	Geheel getal (32-bit)
+query.type.datetimezone	Datum/tijd/tijdzone
+query.type.duration	Duur
+query.culture.invariant	Standaard
+query.culture.en-us	Engels (Verenigde Staten)
+query.culture.ja-jp	Japans (Japan)
+query.culture.de-de	Duits (Duitsland)
+query.culture.fr-fr	Frans (Frankrijk)
+query.cmp.equals	is gelijk aan
+query.cmp.not-equals	is niet gelijk aan
+query.cmp.greater	is groter dan
+query.cmp.greater-or-equal	is groter dan of gelijk aan
+query.cmp.less	is kleiner dan
+query.cmp.less-or-equal	is kleiner dan of gelijk aan
+query.cmp.contains	bevat
+query.cmp.does-not-contain	bevat niet
+query.cmp.begins-with	begint met
+query.cmp.ends-with	eindigt op
+query.cmp.is-null	is leeg
+query.cmp.is-not-null	is niet leeg
+query.cmp.does-not-begin-with	begint niet met
+query.cmp.does-not-end-with	eindigt niet op
+query.logic.and	en
+query.logic.or	of
+query.when.previous	vorige
+query.when.current	huidige (deze)
+query.when.next	volgende
+query.when.year-to-date	jaar tot nu toe
+query.unit.day	dag(en)
+query.unit.week	week/weken
+query.unit.month	maand(en)
+query.unit.quarter	kwartaal/kwartalen
+query.unit.year	jaar/jaren
+query.split.positions	Posities (vanaf 0, gescheiden door komma's)
+query.fn.trim	Spaties verwijderen
+query.fn.upper	Hoofdletters
+query.fn.lower	Kleine letters
+query.fn.proper	Elk woord met hoofdletter
+query.fn.clean	Besturingstekens verwijderen
+query.fn.length	Lengte
+query.fn.round	Afronden (waarde: decimalen)
+query.fn.round-up	Omhoog afronden
+query.fn.round-down	Omlaag afronden
+query.fn.abs	Absolute waarde
+query.fn.sqrt	Vierkantswortel
+query.fn.year	Jaar
+query.fn.month	Maand
+query.fn.day	Dag
+query.fn.prefix	Voorvoegsel toevoegen (waarde: tekst)
+query.fn.suffix	Achtervoegsel toevoegen (waarde: tekst)
+query.agg.sum	Som
+query.agg.average	Gemiddelde
+query.agg.min	Minimum
+query.agg.max	Maximum
+query.agg.count	Rijen tellen
+query.agg.distinct	Verschillende tellen
+query.agg.median	Mediaan
+query.agg.first	Niet samenvoegen (eerste waarde)
+query.join.left	Links buitenste
+query.join.right	Rechts buitenste
+query.join.full	Volledig buitenste
+query.join.inner	Binnenste (alleen overeenkomende rijen)
+query.join.left-anti	Links anti (alleen rijen in de eerste)
+query.join.right-anti	Rechts anti (alleen rijen in de tweede)
+query.order.ascending	Oplopend
+query.order.descending	Aflopend
+query.split.delimiter	Scheidingsteken
+query.split.length	Aantal tekens
+cells.insert-title	Invoegen
+cells.delete-title	Verwijderen
+cells.insert-menu	Invoegen…
+cells.delete-menu	Verwijderen…
+xlsx.forecast.alpha	Alfa
+xlsx.forecast.beta	Bèta
+xlsx.forecast.gamma	Gamma
+xlsx.forecast.mase	MASE
+xlsx.forecast.smape	SMAPE
+xlsx.forecast.mae	MAE
+xlsx.forecast.rmse	RMSE
+import-text.fixed-on	Vaste breedte: aan
+import-text.fixed-off	Vaste breedte: uit
+import-text.breaks	Scheidingspunten (tekens vanaf het begin, door komma's gescheiden; leeg voor automatisch)
+import-text.to-this-sheet	Laden naar: dit blad
+import-text.to-new-sheet	Laden naar: nieuw blad
+xlsx.export-xls	Excel 97-2003-werkmap (.xls, hele werkmap)
+xls.left-out	Opgeslagen. Het oude formaat (.xls) kan deze niet bevatten, daarom zijn ze weggelaten: {items}
+xls.item.drawings	{n} afbeeldingen, grafieken of vormen
+xls.item.other	{n} notities, voorwaardelijke opmaken, validaties of tabellen
+xls.item.formulas	{n} formules als waarden opgeslagen
+xls.item.cells	{n} cellen buiten de rij- en kolomgrenzen
+xls.separator	;
+xlsx.timeline.all-periods	Alle periodes
+xlsx.timeline.level.years	Jaren
+xlsx.timeline.level.quarters	Kwartalen
+xlsx.timeline.level.months	Maanden
+xlsx.timeline.level.days	Dagen
+xlsx.timeline.year	{y}
+xlsx.timeline.quarter	K{n}
+xlsx.timeline.month	{n}
+xlsx.timeline.year-quarter	{y} K{n}
+xlsx.timeline.year-month	{y}/{n}
+xlsx.timeline.date	{y}/{m}/{d}
+xlsx.timeline.range	{a} - {b}
+xlsx.insert-timeline	Tijdlijn…
+xlsx.timeline-insert.title	Tijdlijnen invoegen
+xlsx.timeline-insert.select-pivot	Selecteer eerst een cel in een draaitabel of tabel.
+xlsx.timeline-insert.choose	Vink ten minste één veld aan.
+xlsx.timeline-insert.choose-fields	Velden voor tijdlijnen
+xlsx.timeline-insert.cache-prefix	Tijdlijn_
+xlsx.pivot-insert-timeline	Tijdlijn invoegen…
+xlsx.get-data	Gegevens ophalen
+xlsx.insert-cell-checkbox	Selectievakje
+xlsx.insert-control	Formulierbesturingselement invoegen
+xlsx.insert-control.button	Knop
+xlsx.insert-control.checkbox	Selectievakje
+xlsx.insert-control.radio	Keuzerondje
+xlsx.insert-control.dropdown	Keuzelijst
+xlsx.insert-control.list	Lijstvak
+xlsx.insert-control.spin	Draaiknop
+xlsx.insert-control.scroll	Schuifbalk
+xlsx.insert-control.groupbox	Groepsvak
+xlsx.insert-control.label	Label
+xlsx.control-properties	Besturingselement opmaken…
+xlsx.control-properties.title	Besturingselement opmaken
+xlsx.control-properties.select	Selecteer eerst een formulierbesturingselement.
+xlsx.control-properties.text	Tekst van het label
+xlsx.control-properties.link	Celkoppeling
+xlsx.control-properties.range	Invoerbereik
+xlsx.control-properties.min	Minimumwaarde
+xlsx.control-properties.max	Maximumwaarde
+xlsx.control-properties.step	Stapgrootte
+xlsx.control-properties.page	Paginawijziging
+xlsx.control-properties.three-d	3D-schaduw
+xlsx.control-properties.font	Lettertype
+xlsx.control-properties.font-size	Lettergrootte
+xlsx.control-properties.text-color	Tekstkleur
+xlsx.design-mode	Ontwerpmodus
+xlsx.design-mode.enabled	Ontwerpmodus: ingeschakeld
+xlsx.design-mode.disabled	Ontwerpmodus: uitgeschakeld
+xlsx.view-code	Code bekijken
+xlsx.view-code.no-code	Er is geen VBA-macrocode aan dit blad gekoppeld.
+xlsx.view-code.control-info	Besturingselement: {name} ({kind})
+xlsx.new-table-style	Nieuwe tabelstijl…
+xlsx.new-table-style.title	Nieuwe tabelstijl
+xlsx.new-table-style.select-table	Selecteer eerst een cel in een tabel.
+xlsx.new-table-style.name	Naam van tabelstijl
+xlsx.xml-source	XML-bron…
+xlsx.xml-source.title	XML-bron
+xlsx.xml-source.maps-in-workbook	XML-toewijzingen in deze werkmap
+xlsx.xml-source.no-maps	Er zijn geen XML-toewijzingen in deze werkmap.
+xlsx.xml-map-properties	Eigenschappen van XML-toewijzing…
+xlsx.xml-map-properties.title	Eigenschappen van XML-toewijzing
+xlsx.xml-map-properties.name	Naam
+xlsx.xml-map-properties.name-required	Voer een naam in.
+xlsx.xml-map-properties.root-element	Hoofdelement
+xlsx.xml-map-properties.schema	Schema
+xlsx.xml-map-properties.validate	Gegevens bij export valideren aan de hand van schema
+xlsx.xml-map-properties.overwrite	Bestaande gegevens overschrijven met nieuwe gegevens
+xlsx.3d-model	3D-model…
+xlsx.chart-ex.totals	Instellen als totaal (waterval)
+xlsx.chart-ex.bins	Klassen (histogram)
+xlsx.chart-ex.bin-width	Klassenbreedte
+xlsx.chart-ex.bin-count	Aantal klassen
+xlsx.chart-ex.underflow	Ondergrensklasse (waarden kleiner dan of gelijk aan)
+xlsx.chart-ex.overflow	Bovengrensklasse (waarden groter dan)
+xlsx.chart-ex.closed-right	Rechtergrens van elk interval meenemen
+xlsx.chart-ex.apply	Klassen toepassen
+xlsx.chart-ex.bins-hint	Laat breedte en aantal leeg voor automatische klassen.
+xlsx.chart-ex.box-whisker	Instellingen box-and-whisker
+xlsx.chart-ex.box-mean-marker	Gemiddelde-markeringen tonen
+xlsx.chart-ex.box-mean-line	Gemiddelde-lijnen tonen
+xlsx.chart-ex.box-outliers	Uitschieterpunten tonen
+xlsx.chart-ex.box-inclusive	Mediaan meenemen in kwartielen
+xlsx.chart-ex.treemap	Instellingen boomkaart
+xlsx.chart-ex.treemap-overlapping	Overlappende labels van bovenliggende items
+xlsx.chart-ex.funnel	Instellingen trechter
+xlsx.chart-ex.pareto	Instellingen pareto
+xlsx.chart-ex.gap-width	Tussenruimte
+xlsx.chart-ex.apply-gap	Tussenruimte toepassen
+xlsx.image.curl-missing	curl is niet gevonden.
+xlsx.paste-picture	Afbeelding
+xlsx.paste-linked-picture	Gekoppelde afbeelding
+xlsx.camera-tool	Camera
+xlsx.pasted-linked-picture	Geplakte gekoppelde afbeelding
+xlsx.pasted-picture	Geplakte afbeelding
+xlsx.external.change-source	Bron wijzigen…
+xlsx.external.source-changed	Koppelingsbron gewijzigd naar "{name}".
+xlsx.external.add-link	Koppeling naar externe werkmap toevoegen…
+xlsx.external.link-added	Koppeling naar "{name}" toegevoegd.
+xlsx.fill-menu	Opvullen
+xlsx.fill-up	Omhoog opvullen
+xlsx.fill-left	Links opvullen
+xlsx.clear-menu	Wissen
+xlsx.clear-formats	Opmaak wissen
+xlsx.clear-contents	Inhoud wissen
+xlsx.clear-hyperlinks	Hyperlinks wissen
+xlsx.comma-style	Duizendtalscheidingsteken
+xlsx.reapply-filter	Opnieuw toepassen
+xlsx.sparkline-points	Punten tonen
+xlsx.sparkline-high-point	Hoogste punt
+xlsx.sparkline-low-point	Laagste punt
+xlsx.sparkline-negative-points	Negatieve punten
+xlsx.sparkline-first-point	Eerste punt
+xlsx.sparkline-last-point	Laatste punt
+xlsx.sparkline-markers	Markeringen
+xlsx.previous-comment	Vorige opmerking/notitie
+xlsx.next-comment	Volgende opmerking/notitie
+xlsx.show-all-notes	Alle notities tonen
+xlsx.page-orientation	Afdrukstand
+xlsx.orientation-portrait	Staand
+xlsx.orientation-landscape	Liggend
+xlsx.paper-size	Papierformaat
+page.paper-letter	Letter (8,5 x 11 inch)
+xlsx.print-titles	Titels afdrukken…
+xlsx.print-titles-dialog	Pagina-instelling (titels afdrukken)…
+xlsx.print-titles-set-rows	Geselecteerde rijen instellen als titelrijen
+xlsx.print-titles-clear	Titels afdrukken wissen
+xlsx.insert-function	Functie invoegen
+xlsx.recent-functions	Recent gebruikt
+xlsx.financial-functions	Financieel
+xlsx.text-functions	Tekst
+xlsx.lookup-functions	Zoeken en verwijzen
+xlsx.math-functions	Wiskunde en trigonometrie
+xlsx.other-functions	Meer functies
+xlsx.use-in-formula	Gebruiken in formule
+xlsx.use-in-formula-paste	Namen plakken…
+xlsx.create-from-selection	Maken op basis van selectie…
+xlsx.create-names-top-row	Bovenste rij
+xlsx.create-names-left-col	Linkerkolom
+xlsx.create-names-both	Bovenste rij en linkerkolom
+xlsx.fn.sum	SUM (Som)
+xlsx.fn.average	AVERAGE (Gemiddelde)
+xlsx.fn.if	IF (Voorwaarde)
+xlsx.fn.count	COUNT (Getallen tellen)
+xlsx.fn.max	MAX (Maximum)
+xlsx.fn.min	MIN (Minimum)
+xlsx.fn.vlookup	VLOOKUP (verticaal zoeken)
+xlsx.fn.xlookup	XLOOKUP (matrixzoeken)
+xlsx.fn.pmt	PMT (Betaling)
+xlsx.fn.fv	FV (Toekomstige waarde)
+xlsx.fn.pv	PV (Huidige waarde)
+xlsx.fn.npv	NPV (Netto-heden-waarde)
+xlsx.fn.irr	IRR (Interne rentabiliteit)
+xlsx.fn.rate	RATE (Rentevoet)
+xlsx.fn.nper	NPER (Aantal perioden)
+xlsx.fn.concat	CONCAT (Samenvoegen)
+xlsx.fn.text	TEXT (Tekst opmaken)
+xlsx.fn.left	LEFT (Linkse tekens)
+xlsx.fn.right	RIGHT (Rechtse tekens)
+xlsx.fn.mid	MID (Middelste tekens)
+xlsx.fn.len	LENGTE (Aantal tekens)
+xlsx.fn.trim	TRIM (Spaties wissen)
+xlsx.fn.substitute	SUBSTITUTE (Tekst vervangen)
+xlsx.fn.hlookup	HLOOKUP (horizontaal zoeken)
+xlsx.fn.index	INDEX (Indexwaarde)
+xlsx.fn.match	MATCH (Positie zoeken)
+xlsx.fn.xmatch	XMATCH (matrixvergelijking)
+xlsx.fn.filter	FILTER (Matrix filteren)
+xlsx.fn.unique	UNIQUE (Unieke waarden)
+xlsx.fn.sort	SORTEREN (Matrix sorteren)
+xlsx.fn.sumif	SUMIF (voorwaardelijke som)
+xlsx.fn.sumifs	SUMIFS (som met meerdere voorwaarden)
+xlsx.fn.round	ROUND (Afronden)
+xlsx.fn.roundup	ROUNDUP (Omhoog afronden)
+xlsx.fn.rounddown	ROUNDDOWN (Omlaag afronden)
+xlsx.fn.abs	ABS (Absolute waarde)
+xlsx.fn.product	PRODUCT (Product)
+xlsx.fn.mod	MOD (Modulo)
+xlsx.fn.today	TODAY (Huidige datum)
+xlsx.fn.now	NOW (Huidige datum en tijd)
+xlsx.fn.date	DATE (Datum)
+xlsx.fn.year	YEAR (Jaar)
+xlsx.fn.month	MONTH (Maand)
+xlsx.fn.day	DAY (Dag)
+xlsx.fn.weekday	WEEKDAY (Dag van de week)
+xlsx.fn.edate	EDATE (Maanden later)
+xlsx.fn.eomonth	EOMONTH (Einde van de maand)
+xlsx.fn.networkdays	NETWORKDAYS (Werkdagen)
+xlsx.fn.datedif	DATEDIF (Interval)
+xlsx.fn.countif	COUNTIF (voorwaardelijk aantal)
+xlsx.fn.countifs	COUNTIFS (aantal met meerdere voorwaarden)
+xlsx.fn.averageif	AVERAGEIF (voorwaardelijk gemiddelde)
+xlsx.fn.median	MEDIAN (Mediaan)
+xlsx.fn.stdev-s	STDEV.S (Steekproef-standaarddeviatie)
+xlsx.fn.isblank	ISBLANK (Is leeg)
+xlsx.fn.iserror	ISERROR (Is fout)
+xlsx.theme-fonts	Themalettertypen
+xlsx.theme-fonts.customize	Lettertypen aanpassen…
+xlsx.theme-font.office	Office (Calibri / Yu Gothic)
+xlsx.theme-font.aptos	Aptos (Aptos / BIZ UDPGothic)
+xlsx.theme-font.arial	Arial
+xlsx.theme-font.century-gothic	Century Gothic
+xlsx.theme-font.meiryo	Meiryo
+xlsx.theme-font.yu-gothic	Yu Gothic
+xlsx.theme-fonts-applied	Themalettertypen bijgewerkt
+xlsx.theme-effects	Thema-effecten
+xlsx.theme-effects.office	Office
+xlsx.theme-effects.subtle	Subtiel
+xlsx.theme-effects.moderate	Gematigd
+xlsx.theme-effects.intense	Intens
+xlsx.theme-effect.office	Office
+xlsx.theme-effect.subtle	Subtiel
+xlsx.theme-effect.moderate	Gematigd
+xlsx.theme-effect.intense	Intens
+xlsx.theme-effect-applied	Thema-effect gewijzigd in {name}
+xlsx.pivot-change-data-source	Gegevensbron wijzigen…
+xlsx.pivot-source-range	Tabel/bereik
+xlsx.pivot-source-changed	Gegevensbron van de draaitabel gewijzigd
+xlsx.pivot-drill-buttons	+/--knoppen
+xlsx.pivot-drill-buttons-shown	+/--knoppen van de draaitabel getoond
+xlsx.pivot-drill-buttons-hidden	+/--knoppen van de draaitabel verborgen
+xlsx.recommended-charts	Aanbevolen grafieken
+xlsx.recommended-chart-inserted	Aanbevolen grafiek ingevoegd
+xlsx.thesaurus	Synoniemen
+xlsx.thesaurus.select-word	Selecteer een cel met een woord
+xlsx.thesaurus.lookup	Zoeken naar synoniemen voor "{word}"
+xlsx.chart-quick-layout	Snelle lay-out
+xlsx.chart-quick-layout-1	Lay-out 1
+xlsx.chart-quick-layout-2	Lay-out 2
+xlsx.chart-quick-layout-3	Lay-out 3
+xlsx.chart-quick-layout-4	Lay-out 4
+xlsx.chart-quick-layout-5	Lay-out 5
+xlsx.chart-quick-layout-6	Lay-out 6
+xlsx.chart-quick-layout-7	Lay-out 7
+xlsx.chart-quick-layout-8	Lay-out 8
+xlsx.chart-quick-layout-9	Lay-out 9
+xlsx.chart-quick-layout-10	Lay-out 10
+xlsx.picture.compress	Afbeeldingen comprimeren
+xlsx.picture.compress.print	Afdrukken (220 ppi)
+xlsx.picture.compress.web	Web (150 ppi)
+xlsx.picture.compress.email	E-mail (96 ppi)
+xlsx.picture.compress.delete-crop	Uitgesneden gebieden verwijderen en comprimeren
+_xlsx.row-height	Rijhoogte…
+_xlsx.row-height-pt	Rijhoogte
+_xlsx.column-width	Kolombreedte…
+_xlsx.column-width-chars	Kolombreedte (tekens)
+_xlsx.presets	Voorinstellingen
+_xlsx.apply	Toepassen
+_xlsx.applied	Toegepast
+_xlsx.enter-a-valid-number	Voer een geldig getal in
+_xlsx.banded-rows-enabled	Gebande rijen ingeschakeld
+_xlsx.banded-rows-disabled	Gebande rijen uitgeschakeld
+_xlsx.banded-columns-enabled	Gebande kolommen ingeschakeld
+_xlsx.banded-columns-disabled	Gebande kolommen uitgeschakeld
+_xlsx.pivot-layout-updated	Rapportindeling bijgewerkt
+_xlsx.pivot-compact-layout	In compacte vorm tonen
+_xlsx.pivot-outline-layout	In overzichtsvorm tonen
+_xlsx.pivot-tabular-layout	In tabelvorm tonen
+_xlsx.table-resize	Tabelgrootte wijzigen…
+_xlsx.table-resized	Tabelgrootte gewijzigd
+xlsx.pivot-clear	Wissen
+xlsx.pivot-clear-all	Alles wissen
+xlsx.pivot-clear-filters	Filters wissen
+xlsx.pivot-select	Selecteren
+xlsx.pivot-select-entire-table	Hele draaitabel
+xlsx.pivot-select-values	Waarden
+xlsx.pivot-select-labels	Labels
+xlsx.pivot-blank-rows	Lege rijen
+xlsx.pivot-insert-blank-line	Lege regel invoegen na elk item
+xlsx.pivot-remove-blank-line	Lege regel na elk item verwijderen
+xlsx.pivot-move	Draaitabel verplaatsen…
+xlsx.pivot-cleared	Draaitabel gewist
+xlsx.pivot-filters-cleared	Draaitabelfilters gewist
+xlsx.recommended-pivots	Aanbevolen draaitabellen
+xlsx.recommended-pivot-inserted	Aanbevolen draaitabel ingevoegd
+xlsx.pivot-styles	Draaitabelstijlen
+xlsx.pivot-style-applied	Draaitabelstijl toegepast
+xlsx.pivot-style.none	(Geen)
+xlsx.recommended-pivot-tables	Aanbevolen draaitabellen
+xlsx.pivot-row-headers	Rijkoppen
+xlsx.pivot-col-headers	Kolomkoppen
+_xlsx.pivot-fields-cleared	Velden van de draaitabel gewist
+_xlsx.pivot-table-selected	Draaitabel geselecteerd
+_xlsx.pivot-table-moved	Draaitabel verplaatst
+_xlsx.blank-rows-inserted	Lege regel na elk item ingevoegd
+_xlsx.blank-rows-removed	Lege regel na elk item verwijderd
+_xlsx.row-headers-enabled	Rijkoppen ingeschakeld
+_xlsx.row-headers-disabled	Rijkoppen uitgeschakeld
+_xlsx.col-headers-enabled	Kolomkoppen ingeschakeld
+_xlsx.col-headers-disabled	Kolomkoppen uitgeschakeld
+_xlsx.pivot-style-applied	Draaitabelstijl "{style}" toegepast
+_xlsx.cannot-use-on-multiple-selections	Deze opdracht kan niet bij meerdere selecties worden gebruikt
+xlsx.match-entire-cell	Volledige celinhoud vergelijken
+xlsx.find-all	Alles zoeken
+_xlsx.find-matches-count	{n} cel(len) gevonden
+xlsx.find-results	Zoekresultaten
+xlsx.comment-new	Nieuwe opmerking
+xlsx.comment-reply	Antwoord op opmerking…
+xlsx.table-insert-row-above	Tabelrijen boven invoegen
+xlsx.table-insert-row-below	Tabelrijen onder invoegen
+xlsx.table-insert-col-left	Tabelkolommen links invoegen
+xlsx.table-insert-col-right	Tabelkolommen rechts invoegen
+xlsx.table-delete-row	Tabelrijen verwijderen
+xlsx.table-delete-col	Tabelkolommen verwijderen
+_xlsx.cf-top	Boven
+_xlsx.cf-bottom	Onder
+_xlsx.cf-items	Items
+_xlsx.cf-percent	% van geselecteerd bereik
+_xlsx.repeat-item-labels	Itemlabels herhalen
+xlsx.slicer-settings.name	Naam
+xlsx.slicer-settings.name-in-use	Deze naam is al in gebruik.
+xlsx.slicer-settings.style	Stijl
+_xlsx.auto-fill	Automatisch invullen
+xlsx.sparkline-show-axis	As tonen
+xlsx.sparkline-right-to-left	Gegevens van rechts naar links plotten
+xlsx.sparkline-min-individual	Minimumwaarde: automatisch voor elke sparkline
+xlsx.sparkline-min-group	Minimumwaarde: gelijk voor alle sparklines
+xlsx.sparkline-min-custom	Minimumwaarde: aangepaste waarde…
+xlsx.sparkline-max-individual	Maximumwaarde: automatisch voor elke sparkline
+xlsx.sparkline-max-group	Maximumwaarde: gelijk voor alle sparklines
+xlsx.sparkline-max-custom	Maximumwaarde: aangepaste waarde…
+_xlsx.vertical-axis-min	Minimum van verticale as
+_xlsx.vertical-axis-max	Maximum van verticale as
+_xlsx.automatic-for-each	Automatisch
+_xlsx.same-for-all	Gelijk voor alle
+_xlsx.custom-value	Aangepast
+xlsx.sparkline-marker-colors	Markeringskleur
+xlsx.sparkline-weight	Gewicht
+xlsx.sparkline-empty-cells	Lege cellen
+xlsx.find-and-select	Zoeken en selecteren
+xlsx.select-formulas	Formules
+xlsx.select-notes	Notities
+xlsx.select-conditional-formats	Voorwaardelijke opmaak
+xlsx.select-constants	Constanten
+xlsx.select-data-validation	Gegevensvalidatie
+xlsx.select-objects	Objecten selecteren
+xlsx.format-as-table	Opmaken als tabel
+xlsx.format-as-table.light-1	Licht 1
+xlsx.format-as-table.light-9	Licht 9
+xlsx.format-as-table.medium-2	Gemiddeld 2
+xlsx.format-as-table.medium-4	Gemiddeld 4
+xlsx.format-as-table.medium-9	Gemiddeld 9
+xlsx.format-as-table.dark-1	Donker 1
+xlsx.format-as-table.dark-2	Donker 2
+xlsx.scale-to-fit	Aanpassen aan pagina
+xlsx.scale-width-auto	Breedte: automatisch
+xlsx.scale-width-1	Breedte: 1 pagina
+xlsx.scale-width-2	Breedte: 2 pagina's
+xlsx.scale-height-auto	Hoogte: automatisch
+xlsx.scale-height-1	Hoogte: 1 pagina
+xlsx.scale-height-2	Hoogte: 2 pagina's
+xlsx.print-scale-100	Schaal: 100%
+xlsx.print-scale-80	Schaal: 80%
+xlsx.scale-50	Schaal: 50%
+xlsx.timeline.show-header	Koptekst
+xlsx.timeline.show-selection-label	Selectielabel
+xlsx.timeline.show-time-level	Tijdniveau
+xlsx.timeline.show-scroll-bar	Schuifbalk
+xlsx.table-select	Selecteren
+xlsx.table-select-all	Hele tabel
+xlsx.table-select-data	Tabelgegevens
+xlsx.table-select-col	Tabelkolom
+xlsx.table-select-col-data	Gegevens van tabelkolom
+xlsx.table-select-row	Tabelrij
+_xlsx.table-selected	Tabel geselecteerd
+xlsx.report-connections	Rapportverbindingen
+xlsx.names.scope	Bereik
+xlsx.names.scope.workbook	Werkmap
+xlsx.names.scope.sheet	Huidig blad
+xlsx.move-sheet-first	Naar begin verplaatsen
+xlsx.move-sheet-last	Naar einde verplaatsen
+xlsx.move-copy-sheet	Verplaatsen of kopiëren
+xlsx.sheet-transfer.title	Blad verplaatsen of kopiëren
+xlsx.sheet-transfer.book	Naar werkmap
+xlsx.sheet-transfer.before	Vóór blad
+xlsx.sheet-transfer.to-end	(naar einde verplaatsen)
+xlsx.sheet-transfer.copy	Kopie maken
+xlsx.sheet-transfer.this-book	{name} (deze werkmap)
+xlsx.sheet-transfer.closed	De doelwerkmap is gesloten.
+xlsx.sheet-transfer.last-sheet	Een werkmap moet minstens één blad houden, dus dit blad kan niet naar een andere werkmap. Maak een kopie of voeg eerst een blad toe.
+xlsx.sheet-transfer.failed	Het blad kon niet worden verplaatst of gekopieerd.
+xlsx.unhide-all-sheets	Alle verborgen bladen tonen
+xlsx.status-bar-summary	Samenvatting in statusbalk
+xlsx.status-summary-average	Gemiddelde
+xlsx.status-summary-count	Aantal
+xlsx.status-summary-num-count	Aantal getallen
+xlsx.status-summary-min	Minimum
+xlsx.status-summary-max	Maximum
+xlsx.status-summary-sum	Som
+xlsx.cf.preset-red	Lichtrode opvulling met donkerrode tekst
+xlsx.cf.preset-yellow	Gele opvulling met donkergele tekst
+xlsx.cf.preset-green	Groene opvulling met donkergroene tekst
+xlsx.cf.preset-red-text	Rode tekst
+xlsx.cf.filter-sheet	Dit werkblad
+xlsx.cf.filter-selection	Huidige selectie
+xlsx.validation.apply-same	Deze wijzigingen toepassen op alle andere cellen met dezelfde instellingen
+xlsx.validation.select-same	Cellen met dezelfde validatie selecteren
+xlsx.validation.select-all	Alle cellen met validatie selecteren
+xlsx.validation.next-invalid	Volgende ongeldige gegevens
+xlsx.formula-auditing	Formulecontrole
+xlsx.filter-by-selected-icon	Filteren op pictogram van de geselecteerde cel
+xlsx.sort-by-selected-color	Kleur van de geselecteerde cel bovenaan zetten
+xlsx.sort-by-selected-font-color	Lettertypekleur van de geselecteerde cel bovenaan zetten
+xlsx.sort-by-selected-icon	Pictogram van de geselecteerde cel bovenaan zetten
+xlsx.sort-copy-level	Niveau kopiëren
+xlsx.sort-icon-key	Pictogram voorwaardelijke opmaak: {set} ({id})
+xlsx.find-prev	Vorige zoeken
+xlsx.find-within-workbook	Binnen werkmap zoeken
+xlsx.find-by-columns	Op kolommen zoeken
+xlsx.find-include-comments	Notities en opmerkingen meenemen
+xlsx.link-display-text	Weer te geven tekst
+xlsx.link-tooltip	Infotekst
+xlsx.link-places-in-workbook	Plaats in dit document
+xlsx.select-blanks	Lege cellen
+xlsx.select-visible-cells	Zichtbare cellen
+xlsx.select-current-region	Huidig gebied
+xlsx.cell-select-special	Speciaal selecteren
+xlsx.use-selected-cell	Geselecteerde cel gebruiken
+xlsx.subtotal-select-all	Alles selecteren
+xlsx.subtotal-unselect-all	Alles wissen
+xlsx.subtotal-use-selection	Selectie gebruiken
+xlsx.data-tools	Gegevenshulpmiddelen
+xlsx.what-if-analysis	Wat-als-analyse
+xlsx.consolidate-add-selection	Selectie toevoegen
+xlsx.consolidate-clear-all	Alles wissen
+xlsx.scenario-duplicate	Dupliceren
+xlsx.solver.reset-all	Alles resetten
+xlsx.pivot.sum-of	Som van {name}
+xlsx.pivot.count-of	Aantal van {name}
+xlsx.size.preset-default-row	18,75 pt (standaard)
+xlsx.size.preset-chars	{n} tekens
+xlsx.size.preset-default-column	8,43 tekens (standaard)
+_xlsx.data-validation	Gegevensvalidatie
+_xlsx.clear-all	Alles wissen
+_xlsx.remove-duplicates	Duplicaten verwijderen
+xlsx.shape-panel.fill-color	Vulkleur
+xlsx.shape-panel.outline-color	Omtrekkleur
+xlsx.shape-panel.outline-width	Omtrekbreedte
+xlsx.shape-panel.text-size	Tekstgrootte
+xlsx.shape-panel.title	Vorm opmaken
+xlsx.paste-options-button	Plakopties
+xlsx.qa.button	Snelle analyse
+xlsx.qa.formatting	Opmaak
+xlsx.qa.charts	Grafieken
+xlsx.qa.totals	Totalen
+xlsx.qa.tables	Tabellen
+xlsx.qa.sparklines	Sparklines
+xlsx.fndesc.sum	Telt getallen op
+xlsx.fndesc.average	Berekent het gemiddelde van getallen
+xlsx.fndesc.count	Telt de cellen met getallen
+xlsx.fndesc.counta	Telt de cellen die niet leeg zijn
+xlsx.fndesc.max	Zoekt het grootste getal
+xlsx.fndesc.min	Zoekt het kleinste getal
+xlsx.fndesc.ibis.fieldmatch	Vergelijkt twee waarden als datum, adres, geslacht, naam, kana, naam met kana, telefoon, postcode, e-mail, bedrijfsnummer, persoonsnummer, rijbewijsnummer of paspoortnummer of twee regels MRZ. Geeft 2 bij een genormaliseerde overeenkomst, 1 bij een mogelijke overeenkomst, 0 bij geen overeenkomst, of #N/B als vergelijken niet mogelijk is. Voor adressen en namen kan het vierde argument extra jokertekens opgeven.
+xlsx.fndesc.ibis.recordmatch	Combineert de resultaten van veldvergelijkingen. Een enkel bereik geeft één resultaat per rij. Geeft 0 als een veld niet overeenkomt, 2 als alle velden overeenkomen, 1 als controle nodig is, of #N/B als geen enkel veld kon worden vergeleken.
+xlsx.fndesc.if	Geeft de ene of de andere waarde, afhankelijk van of een voorwaarde waar is
+xlsx.fndesc.iferror	Geeft een andere waarde alleen als een formule een fout geeft
+xlsx.fndesc.ifs	Probeert achtereenvolgens meerdere voorwaarden en geeft de waarde van de eerste die waar is
+xlsx.fndesc.and	Controleert of alle voorwaarden waar zijn
+xlsx.fndesc.or	Controleert of ten minste één voorwaarde waar is
+xlsx.fndesc.not	Maakt waar onwaar en onwaar waar
+xlsx.fndesc.vlookup	Zoekt een waarde in de linkerkolom van een tabel en geeft de waarde uit een andere kolom van die rij
+xlsx.fndesc.xlookup	Zoekt een waarde in een bereik en geeft de bijbehorende waarde uit een ander bereik
+xlsx.fndesc.hlookup	Zoekt een waarde in de bovenste rij van een tabel en geeft de waarde uit een andere rij van die kolom
+xlsx.fndesc.index	Geeft de waarde op een bepaalde rij en kolom van een bereik
+xlsx.fndesc.match	Geeft de positie van een waarde binnen een bereik
+xlsx.fndesc.countif	Telt de cellen die aan een voorwaarde voldoen
+xlsx.fndesc.sumif	Telt alleen de cellen die aan een voorwaarde voldoen op
+xlsx.fndesc.averageif	Berekent het gemiddelde van alleen de cellen die aan een voorwaarde voldoen
+xlsx.fndesc.countifs	Telt de cellen die aan alle voorwaarden voldoen
+xlsx.fndesc.sumifs	Telt alleen de cellen die aan alle voorwaarden voldoen op
+xlsx.fndesc.round	Rondt een getal af op een opgegeven aantal decimalen
+xlsx.fndesc.roundup	Rondt een getal omhoog af op een opgegeven aantal decimalen
+xlsx.fndesc.rounddown	Rondt een getal omlaag af op een opgegeven aantal decimalen
+xlsx.fndesc.int	Laat de decimalen weg, zodat een geheel getal overblijft
+xlsx.fndesc.abs	Geeft de grootte van een getal zonder teken
+xlsx.fndesc.mod	Geeft de rest van een deling
+xlsx.fndesc.power	Verheft een getal tot een macht
+xlsx.fndesc.sqrt	Geeft de vierkantswortel van een getal
+xlsx.fndesc.concat	Voegt de tekst van meerdere tekenreeksen of bereiken samen
+xlsx.fndesc.textjoin	Voegt meerdere stukken tekst samen met een scheidingsteken ertussen
+xlsx.fndesc.left	Neemt een aantal tekens van het begin van een tekst
+xlsx.fndesc.right	Neemt een aantal tekens van het einde van een tekst
+xlsx.fndesc.mid	Neemt een aantal tekens uit het midden van een tekst
+xlsx.fndesc.len	Geeft hoe lang een tekst is
+xlsx.fndesc.trim	Verwijdert de extra spaties uit een tekst
+xlsx.fndesc.upper	Zet letters om in hoofdletters
+xlsx.fndesc.lower	Zet letters om in kleine letters
+xlsx.fndesc.text	Zet een getal om in tekst met een opgegeven getalnotatie
+xlsx.fndesc.value	Zet tekst die op een getal lijkt om in een getal
+xlsx.fndesc.today	Geeft de datum van vandaag
+xlsx.fndesc.now	Geeft de datum en tijd van nu
+xlsx.fndesc.date	Maakt een datum van een jaar, een maand en een dag
+xlsx.fndesc.year	Haalt het jaar uit een datum
+xlsx.fndesc.month	Haalt de maand uit een datum
+xlsx.fndesc.day	Haalt de dag uit een datum
+xlsx.fndesc.filter	Neemt alleen de rijen die aan een voorwaarde voldoen eruit
+xlsx.fndesc.sort	Geeft een bereik gesorteerd
+xlsx.fndesc.unique	Geeft de lijst met waarden zonder herhalingen
+xlsx.function.title	Functie invoegen
+xlsx.function.search	Zoeken op naam of op wat u wilt doen
+xlsx.function.pick	Kies een functie
+xlsx.function.argument	Argument {n}
+xlsx.function.optional	 (optioneel)
+xlsx.function.add-argument	Argument toevoegen
+xlsx.function.result	Resultaat: {value}
+xlsx.function.ok	OK
+xlsx.word-count.selection	Selectie
+xlsx.word-count.sheet	Hele blad
+xlsx.word-count.cells	Cellen met gegevens
+xlsx.page-break-preview-page	Pagina {page}
+_xlsx.headings	Koppen tonen
+xlsx.delete-menu	Rijen, kolommen, cellen verwijderen
+xlsx.sheet-menu	Blad
+xlsx.view-mode	Weergavemodus
+xlsx.insert-cells-menu	Cellen invoegen
+xlsx.notes-comments-menu	Notities/opmerkingen
+xlsx.recommended-charts.empty	Geen numerieke gegevens in de selectie; voegt een grafiek met voorbeeldgegevens in.
+
+xlsx.range-field.pick	Selecteer een bereik op het blad
+chart.ui.add	Toevoegen
+chart.ui.axes-legend	Assen en legenda
+chart.ui.overall	Totaal
+chart.ui.horizontal-axis	Horizontaal
+chart.ui.left-axis	Linkeras
+chart.ui.right-axis	Rechteras
+chart.ui.edit-axis	As bewerken
+chart.ui.data	Gegevens
+chart.ui.display	Weergeven
+chart.ui.analysis	Analyse
+chart.ui.name	Reeksnaam
+chart.ui.categories	Categoriebereik
+chart.ui.values	Waardenbereik
+chart.ui.use-axis	As
+chart.ui.marker-size	Markergrootte
+chart.ui.order	Volgorde
+chart.ui.period	Periode
+chart.ui.error-value	Waarde
+chart.ui.edit-series	Reeks bewerken
+chart.ui.invalid-series	Voer geldige bladbereiken, lijndikte en markergrootte in.
+chart.ui.edit	Bewerken
+chart.ui.ok	OK
+chart.ui.type	Grafiektype
+chart.ui.smooth	Lijn afvlakken
+chart.ui.kind-settings	Grafiekspecifieke instellingen
+chart.ui.visible-data	Weergegeven gegevens
+chart.ui.template-placement	Sjablonen en plaatsing
+chart.ui.horizontal-categories	Horizontale categorieën
+chart.ui.combination	Combinatie
+chart.ui.left-short	L
+chart.ui.right-short	R
+chart.ui.type-unsupported	Individuele conversie wordt niet ondersteund
+chart.ui.type-family	Andere grafiekfamilie
+chart.ui.type-three-d	3D-typen voor de hele grafiek wijzigen
+chart.ui.type-round-mixed	Cirkel- en ringdiagrammen kunnen niet worden gecombineerd
+chart.ui.type-orientation	Andere asrichting
+chart.ui.analysis-unsupported	Trendlijnen en foutindicatoren zijn niet beschikbaar voor dit grafiektype.
+chart.ui.error-direction	Foutrichting
+chart.ui.left-value-axis	Linker verticale as
+chart.ui.right-value-axis	Rechter verticale as
+chart.ui.bottom-value-axis	Onderste horizontale as
+chart.ui.top-value-axis	Bovenste horizontale as
+chart.ui.vertical-categories	Verticale categorieas
+chart.ui.vertical-categories-label	Verticale categorieën
+chart.ui.horizontal-values	Horizontale waarden
+chart.ui.horizontal-value-axis	Horizontale waardeas
+chart.ui.bottom-short	O
+chart.ui.top-short	B
+
+chart.ui.axes	Assen
+chart.ui.show-title	Grafiektitel tonen
+chart.ui.style-standard	Standaard
+chart.ui.style-simple	Eenvoudig
+chart.ui.style-framed	Met kader
+chart.ui.style-dark	Donker
+chart.ui.style-custom	Aangepast
+
+xlsx.function.not-found	Geen functies gevonden
+
+xlsx.validation.tools	Bestaande gegevens controleren
+
+xlsx.cf.rule	Regel
+xlsx.cf.other-rule	Andere regel
+xlsx.cf.manage-title	Regels voor voorwaardelijke opmaak
+xlsx.cf.edit-title	Regel voor voorwaardelijke opmaak bewerken
+
+
+xlsx.sort-level.edit	Sorteervoorwaarde bewerken
+
+xlsx.sort.has-header	Eerste rij als kopteksten gebruiken
+
+xlsx.sort-realtime	Realtime bijwerken
+
+text-columns.quote-label	Tekstkwalificatie
+text-columns.column-label	Kolom {n}
+
+xlsx.sort.key.cell-color	Celkleur
+xlsx.sort.key.font-color	Lettertypekleur
+xlsx.sort.key.icon	Pictogram
+
+xlsx.sparkline.low-point	Laagste punt
+xlsx.watch.invalid-cell	Voer een geldige celverwijzing in.
+xlsx.shape-panel.height	Hoogte
+xlsx.shape-panel.width	Breedte
+xlsx.shape-panel.rotation	Draaiing
+xlsx.shape-panel.horizontal	Horizontale positie
+xlsx.shape-panel.vertical	Verticale positie
+chart.ui.first-cell-name	Eerste cel als reeksnaam gebruiken
+xlsx.infobar.final.title	Als definitief gemarkeerd
+xlsx.infobar.final.message	Een auteur heeft deze werkmap als definitief gemarkeerd om bewerking te ontmoedigen.
+xlsx.infobar.final.edit-anyway	Toch bewerken
+xlsx.infobar.legacy.title	[Compatibiliteitsmodus] (Excel 97-2003)
+xlsx.infobar.legacy.message	Deze werkmap is in het oude formaat geopend (compatibiliteitsmodus). Converteer naar de huidige indeling om alle nieuwe functies te gebruiken.
+xlsx.infobar.legacy.convert	Converteren naar nieuwste indeling
+xlsx.print-panel.title	Afdrukken
+xlsx.print-panel.note	In deze omgeving maakt Afdrukken een PDF en opent die in de standaard-app. Druk hem vanuit die app af.
+xlsx.paste-names.title	Naamconflict
+xlsx.paste-names.title-duplicate	Dubbele naam
+xlsx.paste-names.exists	De naam "{name}" bestaat al. Klik op Ja om die naam te gebruiken. Klik op Nee om "{name}" voor dit plakken te hernoemen en voer een nieuwe naam in.
+xlsx.paste-names.duplicate	Dezelfde naam bestaat al in het doelblad.
+xlsx.paste-names.new-name	Nieuwe naam
+xlsx.paste-names.invalid	Deze naam kan niet worden gebruikt. Voer een naam in die nog niet in gebruik is.
+xlsx.paste-names.yes-to-all	Ja voor alles
+xlsx.print-panel.scale-100	100%
+xlsx.status.mode-enter	Invoer
+xlsx.status.mode-edit	Bewerken
+xlsx.names.title	Naambeheer
+xlsx.names.search.placeholder	Namen en verwijzingen zoeken
+xlsx.names.filter.button	Filter
+xlsx.names.filter.scope-all	Bereik: alle
+xlsx.names.filter.scope-book	Bereik: werkmap
+xlsx.names.filter.scope-sheet	Bereik: blad {sheet}
+xlsx.names.filter.kind-range	Type: bereik
+xlsx.names.filter.kind-constant	Type: constante
+xlsx.names.filter.kind-formula	Type: formule
+xlsx.names.filter.kind-lambda	Type: LAMBDA
+xlsx.names.filter.errors-only	Alleen namen met fouten
+xlsx.names.filter.hide-helpers	Hulpnamen verbergen (beginnend met _ of ¥)
+xlsx.names.filter.clear	Filters wissen
+xlsx.names.count	{total} namen
+xlsx.names.count-filtered	{shown} van {total} getoond
+xlsx.names.col.name	Naam
+xlsx.names.col.value	Waarde
+xlsx.names.col.ref	Verwijst naar
+xlsx.names.col.scope	Bereik
+xlsx.names.col.kind	Type
+xlsx.names.kind.error	Fout: ongeldige verwijzing
+xlsx.names.value.function	(functie)
+xlsx.names.empty.none	Nog geen namen
+xlsx.names.empty.nomatch	Geen namen gevonden
+xlsx.names.scope.book	Werkmap
+xlsx.names.dialog.title-new	Nieuwe naam
+xlsx.names.dialog.title-edit	Naam bewerken
+xlsx.names.dialog.name	Naam
+xlsx.names.dialog.scope	Bereik
+xlsx.names.dialog.ref	Verwijst naar
+xlsx.names.dialog.current-value	Huidige waarde
+xlsx.names.dialog.lambda-args	Parameters
+xlsx.names.dialog.arg-required	Vereist
+xlsx.names.dialog.arg-optional	Optioneel
+xlsx.names.dialog.length	{n} tekens
+xlsx.names.dialog.error-ref	Het bladnaar of de cel waarnaar verwezen wordt, is verwijderd. Kies een nieuwe verwijzing.
+xlsx.names.action.add	Toevoegen
+xlsx.names.action.update	Bijwerken
+xlsx.names.action.cancel	Annuleren
+xlsx.names.action.edit-row	Bewerken: {name}
+xlsx.names.action.delete-row	Verwijderen: {name}
+xlsx.names.action.more	Meer acties
+xlsx.names.menu.paste	Lijst in blad plakken ({n} getoonde namen vanaf {cell})
+xlsx.names.menu.copy	Getoonde namen kopiëren als TSV
+xlsx.names.menu.create-from-selection	Maken op basis van selectie (bovenste rij)
+xlsx.names.menu.create-left	Maken op basis van selectie (linkerkolom)
+xlsx.names.menu.create-both	Maken op basis van selectie (bovenste rij en linkerkolom)
+xlsx.names.menu.delete-errors	Alle namen met fouten verwijderen ({n})
+xlsx.names.err.empty	Voer een naam in
+xlsx.names.err.cell-ref	Een naam mag niet op een celverwijzing lijken
+xlsx.names.err.first-char	Het eerste teken moet een letter, _ of ¥ zijn
+xlsx.names.err.chars	Spaties en symbolen behalve . en _ zijn niet toegestaan
+xlsx.names.err.dupe-book	Er bestaat al een naam met deze naam in de werkmap
+xlsx.names.err.dupe-sheet	Er bestaat al een naam in blad "{sheet}"
+xlsx.names.err.ref-empty	Voer een verwijzing of formule in
+xlsx.names.status.invalid-name	"{name}" kan niet als naam worden gebruikt
+xlsx.names.toast.added	Naam "{name}" toegevoegd
+xlsx.names.toast.updated	Naam "{name}" bijgewerkt
+xlsx.names.toast.deleted	Naam "{name}" verwijderd (Ongedaan maken herstelt hem)
+xlsx.names.toast.pasted	{n} namen geplakt op {cell} (Ongedaan maken herstelt ze)
+xlsx.names.toast.deleted-errors	{n} namen met fouten verwijderd (Ongedaan maken herstelt ze)
+xlsx.names.toast.copied	{n} namen gekopieerd
+xlsx.cf.fill-color	Vulkleur
+xlsx.cf.text-color	Tekstkleur
+xlsx.cf.stop-if-true	Stoppen als waar
+xlsx.cf.no-rules	Er zijn geen regels
+xlsx.format-pane.tab-format	Opmaak
+xlsx.format-pane.tab-border	Randen
+xlsx.format-pane.tab-protection	Beveiliging
+xlsx.table-design.tab-design	Ontwerp
+xlsx.table-design.tab-commands	Opdrachten
+xlsx.pivot-fields.search-placeholder	Velden zoeken
+xlsx.pivot-fields.count-all	{n} velden
+xlsx.pivot-fields.count-found	{n} van {total} velden
+xlsx.pivot-fields.hint	Sleep een veld of vink het aan om het te plaatsen
+xlsx.pivot-fields.column-field	Veld
+xlsx.pivot-fields.column-area	Geplaatst in
+xlsx.pivot-fields.no-match	Geen overeenkomende velden
+xlsx.pivot-fields.layout-title	Indeling
+xlsx.pivot-fields.layout-note	Wordt in deze volgorde samengevat
+xlsx.pivot-fields.drop-here	Sleep hier een veld naartoe
+xlsx.pivot-fields.action.value-settings	Instellingen waardeveld
+xlsx.pivot-fields.action.field-settings	Veldinstellingen
+xlsx.pivot-fields.action.remove	{name} uit de indeling verwijderen
+xlsx.pivot-field.title	Veldinstellingen
+xlsx.pivot-value.title	Instellingen waardeveld
+xlsx.pivot-value.tab-summarize	Waarden samenvatten op
+xlsx.pivot-value.tab-show-as	Waarden weergeven als
+xlsx.pivot-value.source-name	Brongegevens naam
+xlsx.pivot-value.custom-name	Aangepaste naam
+xlsx.pivot-value.summarize-by	Waardeveld samenvatten op
+xlsx.pivot-value.summarize-help	Kies het type berekening waarmee de gegevens van het geselecteerde veld worden samengevat
+xlsx.pivot-value.number-format	Getalnotatie
+xlsx.pivot-value.sample	Voorbeeld: {sample}
+xlsx.pivot-value.show-as	Waarden weergeven als
+xlsx.pivot-value.base-field	Basisveld
+xlsx.pivot-value.base-item	Basisitem
+xlsx.pivot-value.not-needed	(niet nodig)
+xlsx.pivot-value.fn.sum	Som
+xlsx.pivot-value.fn.count	Aantal
+xlsx.pivot-value.fn.average	Gemiddelde
+xlsx.pivot-value.fn.max	Max
+xlsx.pivot-value.fn.min	Min
+xlsx.pivot-value.fn.product	Product
+xlsx.pivot-value.fn.count-numbers	Getallen tellen
+xlsx.pivot-value.fn.stddev	StDev
+xlsx.pivot-value.fn.stddevp	StDevp
+xlsx.pivot-value.fn.var	Var
+xlsx.pivot-value.fn.varp	Varp
+xlsx.format-pane.category	Getalnotatie
+xlsx.format-pane.angle	Graden
+xlsx.format-pane.size	Grootte
+xlsx.format-pane.style	Stijl
+xlsx.recommended-charts.menu	Aanbevolen grafieken...
+xlsx.pivot-expand-collapse	Uitvouwen/samenvouwen
+xlsx.pivot-expand	Uitvouwen
+xlsx.pivot-collapse	Samenvouwen
+xlsx.pivot-expand-field	Veld uitvouwen
+xlsx.pivot-collapse-field	Veld samenvouwen
+xlsx.pivot-select-an-item	Selecteer de cel van een item met een +/--knop
+xlsx.pivot.cannot-change-part	U kunt dit deel van het draaitabelrapport niet wijzigen.
+xlsx.pivot.affects-pivot	We kunnen deze wijziging niet doorvoeren voor de geselecteerde cellen omdat dit een draaitabel beïnvloedt. Gebruik de veldenlijst om het rapport te wijzigen. Als u cellen wilt invoegen of verwijderen, verplaats dan de draaitabel en probeer het opnieuw.
+xlsx.pivot.name-exists	De veldnaam van de draaitabel bestaat al.
+xlsx.pivot.name-null	In een draaitabelrapport kan geen lege waarde als item- of veldnaam worden ingevoerd.
+xlsx.pivot.name-formula	In een draaitabelrapport kan geen formule als item- of veldnaam worden ingevoerd.
+xlsx.pivot.not-an-item	"{item}" is geen item in dit veld.
+xlsx.format-pane.live-update	Live bijwerken
+xlsx.format-pane.rotation-numeric	Numeriek
+xlsx.format-pane.underline	Onderstrepen
+xlsx.format-pane.stop-color	Stopkleur
+xlsx.format-pane.stop-position	Stoppositie
+xlsx.format-pane.remove-stop	Stop verwijderen
+xlsx.margins-normal	Normaal
+xlsx.margins-wide	Breed
+xlsx.margins-narrow	Smal
+xlsx.margins-custom	Aangepaste marges…
+xlsx.hf.back-to-page-setup	Terug naar pagina-instelling
+xlsx.validation.list-needs-extension	Deze instelling bestaat niet in Excel (de gegevensvalidatie werkt niet in Excel). Wilt u deze toch gebruiken?
+xlsx.design-mode.close	Ontwerpmodus sluiten
+xlsx.sheet.delete-ask	Wilt u het blad verwijderen?
+xlsx.grid.menu-insert-columns	Kolommen invoegen…
+xlsx.grid.menu-insert-rows	Rijen invoegen…
+xlsx.grid.menu-shrink-columns	Verkleinen tot de laatste kolom met gegevens
+xlsx.grid.menu-shrink-rows	Verkleinen tot de laatste rij met gegevens
+xlsx.grid.insert-above-n	Rijen boven invoegen…
+xlsx.grid.insert-below-n	Rijen onder invoegen…
+xlsx.grid.insert-left-n	Kolommen links invoegen…
+xlsx.grid.insert-right-n	Kolommen rechts invoegen…
+xlsx.grid.add-columns-title	Kolommen invoegen
+xlsx.grid.add-columns-message	Aantal toe te voegen kolommen (1 tot {max}):
+xlsx.grid.add-rows-title	Rijen invoegen
+xlsx.grid.add-rows-message	Aantal toe te voegen rijen (1 tot {max}):
+xlsx.grid.plus-column	Een kolom toevoegen (rechtermuisknop: meerdere)
+xlsx.grid.plus-row	Een rij toevoegen (rechtermuisknop: meerdere)
+xlsx.grid.at-limit-columns	Het raster heeft al het grootste aantal kolommen dat mogelijk is.
+xlsx.grid.at-limit-rows	Het raster heeft al het grootste aantal rijen dat mogelijk is.
+xlsx.grid.paste-trimmed	Het geplakte gebied is groter dan het grootste raster ({columns} kolommen bij {rows} rijen): wat erbuiten valt, is weggelaten.
+xlsx.machine-readability-check	Digitaal Bureau: machineleesbaarheid controleren…
+xlsx.machine.title	Machineleesbaarheid
+xlsx.machine.desc	Controleert de overeenstemming met de "{rule}" van het Digitaal Bureau. Gelijk aan {tool} versie {version}.
+xlsx.machine.rule-link	Regels voor machineleesbaarheid in administratieve gegevens
+xlsx.machine.tool-link	Harunobu
+xlsx.machine.realtime	Controle in real time
+xlsx.machine.passed	Geen problemen met machineleesbaarheid gevonden.
+xlsx.machine.passed-sub	Er zijn geen samengevoegde cellen, verborgen rijen of kolommen, formules of objecten gevonden.
+xlsx.machine.scope-note	Alleen onderdelen die aan de inhoud van het blad kunnen worden beoordeeld, worden gecontroleerd. Codelijsten, regiocodes, eenheden en dergelijke niet.
+xlsx.machine.recheck	Opnieuw controleren
+xlsx.machine.recheck-done	Opnieuw controleren voltooid
+xlsx.machine.issue-title	[{id}] {sheet}: {title} ({count})
+xlsx.machine.examples	Bijvoorbeeld: {cells}
+xlsx.machine.multiple-tables.title	Het blad heeft meer dan één tabel
+xlsx.machine.multiple-tables.desc	Zet op elk blad één tabel. Verplaats de andere tabellen naar eigen bladen.
+xlsx.machine.split-data.title	De gegevens worden onderbroken door lege rijen of kolommen
+xlsx.machine.split-data.desc	Verwijder lege rijen en kolommen die voor de lay-out zijn gebruikt, zodat de tabel één geheel vormt.
+xlsx.machine.stray-info.title	Er staat losse informatie buiten de tabel
+xlsx.machine.stray-info.desc	Verwijder notities en memo's of verplaats ze naar een ander blad.
+xlsx.machine.missing-header.title	Een kolom heeft geen kop
+xlsx.machine.missing-header.desc	Geef elke kolom een kop die aangeeft wat er in staat.
+xlsx.machine.padded-text.title	Spaties of regeleindes worden voor de lay-out gebruikt
+xlsx.machine.padded-text.desc	Verwijder spaties en regeleindes die alleen voor het uiterlijk zijn toegevoegd.
+xlsx.machine.objects.title	Het blad heeft objecten zoals vormen, afbeeldingen of grafieken
+xlsx.machine.objects.desc	Machines kunnen niet lezen wat in een object staat. Voer de informatie in cellen in.
+xlsx.machine.merged-cells.title	Er zijn samengevoegde cellen
+xlsx.machine.merged-cells.desc	Hef de samenvoeging op en voer in elke cel dezelfde inhoud in.
+xlsx.machine.hidden-lines.title	Er zijn verborgen rijen of kolommen
+xlsx.machine.hidden-lines.desc	Verwijder rijen en kolommen die u niet nodig hebt, in plaats van ze te verbergen.
+xlsx.machine.number-as-text.title	Een getal is als tekst opgeslagen
+xlsx.machine.number-as-text.desc	Verwijder eenheden, komma's en voetnoottekens zodat het een getal wordt; zet eenheden en opmerkingen in een andere kolom.
+xlsx.machine.duplicate-header.title	Twee kolommen hebben dezelfde kop
+xlsx.machine.duplicate-header.desc	Geef elke kolom een andere kop.
+xlsx.machine.formula.title	Er zijn cellen met formules
+xlsx.machine.formula.desc	Zet formules om in waarden met Plakken als waarden.
+xlsx.machine.title-row.title	Er staat een titelrij vóór de kopregel
+xlsx.machine.title-row.desc	Begin het blad met de kopregel en voer de gegevens vanaf de tweede rij in.
+query.step-name.source	Bron
+query.step-name.promoted-headers	Verhoogde kopteksten
+query.step-name.demoted-headers	Verlaagde kopteksten
+query.step-name.changed-type	Type gewijzigd
+query.step-name.changed-type-locale	Type gewijzigd met landinstelling
+query.step-name.removed-other-columns	Andere kolommen verwijderd
+query.step-name.removed-columns	Kolommen verwijderd
+query.step-name.renamed-columns	Kolommen hernoemd
+query.step-name.reordered-columns	Kolommen herordend
+query.step-name.filtered-rows	Rijen gefilterd
+query.step-name.sorted-rows	Rijen gesorteerd
+query.step-name.grouped-rows	Rijen gegroepeerd
+query.step-name.split-delimiter	Kolom gesplitst op scheidingsteken
+query.step-name.split-positions	Kolom gesplitst op positie
+query.step-name.split-lengths	Kolom gesplitst op positie
+query.step-name.split-transition	Kolom gesplitst op tekenovergang
+query.step-name.lowercased-text	Tekst in kleine letters
+query.step-name.uppercased-text	Tekst in hoofdletters
+query.step-name.capitalized-each-word	Elk woord met hoofdletter
+query.step-name.trimmed-text	Tekst gekapt
+query.step-name.cleaned-text	Tekst opgeschoond
+query.step-name.added-prefix	Voorvoegsel toegevoegd
+query.step-name.added-suffix	Achtervoegsel toegevoegd
+query.step-name.text-length	Berekende tekstlengte
+query.step-name.reversed-rows	Rijen omgekeerd
+query.step-name.rounded-off	Afgerond
+query.step-name.rounded-up	Omhoog afgerond
+query.step-name.rounded-down	Omlaag afgerond
+query.step-name.absolute-value	Berekende absolute waarde
+query.step-name.square-root	Berekende vierkantswortel
+query.step-name.extracted-year	Jaar geëxtraheerd
+query.step-name.extracted-month	Maand geëxtraheerd
+query.step-name.extracted-day	Dag geëxtraheerd
+query.step-name.inserted-year	Jaar ingevoegd
+query.step-name.inserted-month	Maand ingevoegd
+query.step-name.inserted-day	Dag ingevoegd
+query.step-name.duplicated-column	Kolom gedupliceerd
+query.step-name.removed-alternate-rows	Om de andere rij verwijderd
+query.step-name.kept-range	Rijbereik behouden
+query.step-name.kept-first-rows	Eerste rijen behouden
+query.step-name.kept-last-rows	Laatste rijen behouden
+query.step-name.removed-top-rows	Bovenste rijen verwijderd
+query.step-name.removed-bottom-rows	Onderste rijen verwijderd
+query.step-name.removed-duplicates	Duplicaten verwijderd
+query.step-name.removed-blank-rows	Lege rijen verwijderd
+query.step-name.removed-errors	Fouten verwijderd
+query.step-name.replaced-errors	Fouten vervangen
+query.step-name.merged-columns	Kolommen samengevoegd
+query.step-name.replaced-value	Waarde vervangen
+query.step-name.filled-down	Omlaag opgevuld
+query.step-name.filled-up	Omhoog opgevuld
+query.step-name.transposed-table	Tabel getransponeerd
+query.step-name.pivoted-column	Kolom gedraaid
+query.step-name.unpivoted-columns	Kolommen ontdraaid
+query.step-name.unpivoted-other-columns	Overige kolommen ontdraaid
+query.step-name.merged-queries	Query's samengevoegd
+query.step-name.appended-query	Query toegevoegd
+query.step-name.added-custom	Aangepaste kolom toegevoegd
+query.step-name.added-conditional-column	Voorwaardelijke kolom toegevoegd
+query.step-name.added-index	Indexkolom toegevoegd
+query.culture.zh-cn	Chinees (vereenvoudigd, China)
+query.culture.en-gb	Engels (Verenigd Koninkrijk)
+query.culture.th-th	Thais (Thailand)
+query.step-name.inserted-text-length	Ingevoegde tekstlengte
+query.step-name.inserted-absolute-value	Ingevoegde absolute waarde
+query.step-name.inserted-square-root	Ingevoegde vierkantswortel
+query.op.m-code	M-stap (code)
+query.m-error.unsupported	Regel {line}: {name} wordt nog niet ondersteund.
+query.m-error.syntax	Regel {line}: de code kan niet worden gelezen: {message}
+query.m-error.raised	{reason}: {message}
+query.m-error.limit	De code duurde te lang of ging te diep: {message}
+query.m-error.not-table	Het resultaat is geen tabel (het is een {type}).
+xlsx.query-from-json-array	Uit JSON-bestand
+query.json-arrays	Selecteer een JSON-array
+query.json-no-arrays	Geen JSON-arrays om te importeren
+xlsx.query-from-delimited	Uit CSV of TSV (query)
+query.delimited-headers	Eerste rij als kolomkoppen gebruiken
+xlsx.query-from-parquet-folder	Uit Parquet-map
+xlsx.query-from-sql	Bestanden samenvoegen met SQL…
+query.sql-inputs	Invoerbestanden
+query.sql-no-inputs	Voeg minstens één bestand toe
+query.sql-add-file	Bestanden toevoegen…
+query.sql-sql	SQL (één SELECT; de invoernamen zijn de tabelnamen)
+query.sql-check	Controle (optioneel)
+query.sql-check-note	Een SELECT die één getal oplevert. Als het boven de limiet ligt, wordt het resultaat niet geladen (bijvoorbeeld het aantal rijen dat niet is gekoppeld).
+query.sql-check-max	Limiet
+query.sql-run	Uitvoeren
+query.sql-bad-alias	"{alias}" kan geen tabelnaam zijn (alleen letters, cijfers en _, niet beginnend met een cijfer)
+query.sql-alias-twice	De invoernaam "{alias}" wordt twee keer gebruikt
+query.sql-bad-max	Voer de limiet in als geheel getal
+query.sql-unknown-file	"{name}" is geen bestandstype dat gelezen kan worden
+query.sql-web-csv-only	De browserversie kan voor SQL alleen CSV- en TSV-bestanden lezen (de andere soorten vereisen de desktopversie)
+query.sql-too-many	Maximaal {max} invoeren
+query.sql-file-missing	Het bestand "{name}" voor "{alias}" is niet geselecteerd
+query.sql-check-over	De controle "{name}" is boven de limiet: {value} (limiet {max}). Er wordt niets geladen.
+query.refreshed-change	{name} vernieuwd ({before} rijen -> {rows} rijen).
+xlsx.refresh-sql-queries	Alle SQL-query's vernieuwen…
+query.sql-none	Deze werkmap heeft geen SQL-query's
+query.sql-refreshed-all	SQL-query's vernieuwd: {done}; niet vernieuwd: {failed}.
+xlsx.cell-style.normal	Standaard
+xlsx.cell-style.bad	Slecht
+xlsx.cell-style.good	Goed
+xlsx.cell-style.neutral	Neutraal
+xlsx.cell-style.calculation	Berekening
+xlsx.cell-style.checkCell	Controlecel
+xlsx.cell-style.explanatoryText	Verklarende tekst
+xlsx.cell-style.input	Invoer
+xlsx.cell-style.linkedCell	Gekoppelde cel
+xlsx.cell-style.note	Notitie
+xlsx.cell-style.output	Uitvoer
+xlsx.cell-style.warningText	Waarschuwingstekst
+xlsx.cell-style.title	Titel
+xlsx.cell-style.heading1	Kop 1
+xlsx.cell-style.heading2	Kop 2
+xlsx.cell-style.heading3	Kop 3
+xlsx.cell-style.heading4	Kop 4
+xlsx.cell-style.total	Totaal
+xlsx.cell-style.accent1pct20	20% - Accent1
+xlsx.cell-style.accent2pct20	20% - Accent2
+xlsx.cell-style.accent3pct20	20% - Accent3
+xlsx.cell-style.accent4pct20	20% - Accent4
+xlsx.cell-style.accent5pct20	20% - Accent5
+xlsx.cell-style.accent6pct20	20% - Accent6
+xlsx.cell-style.accent1pct40	40% - Accent1
+xlsx.cell-style.accent2pct40	40% - Accent2
+xlsx.cell-style.accent3pct40	40% - Accent3
+xlsx.cell-style.accent4pct40	40% - Accent4
+xlsx.cell-style.accent5pct40	40% - Accent5
+xlsx.cell-style.accent6pct40	40% - Accent6
+xlsx.cell-style.accent1pct60	60% - Accent1
+xlsx.cell-style.accent2pct60	60% - Accent2
+xlsx.cell-style.accent3pct60	60% - Accent3
+xlsx.cell-style.accent4pct60	60% - Accent4
+xlsx.cell-style.accent5pct60	60% - Accent5
+xlsx.cell-style.accent6pct60	60% - Accent6
+xlsx.cell-style.accent1	Accent1
+xlsx.cell-style.accent2	Accent2
+xlsx.cell-style.accent3	Accent3
+xlsx.cell-style.accent4	Accent4
+xlsx.cell-style.accent5	Accent5
+xlsx.cell-style.accent6	Accent6
+xlsx.cell-style.comma	Komma
+xlsx.cell-style.comma0	Komma [0]
+xlsx.cell-style.currency	Valuta
+xlsx.cell-style.currency0	Valuta [0]
+xlsx.cell-style.percent	Procent
+docname.sheet	Blad{n}
+docname.series	Reeks{n}

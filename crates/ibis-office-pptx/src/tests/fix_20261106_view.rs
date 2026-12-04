@@ -26,7 +26,7 @@ fn mode_close_buttons() {
     s.screenshot("close-slide-master");
     s.update(|e, w, cx| e.close_master_view(w, cx));
     for (id, check, shot) in [
-        ("pptx.notes-format", (|e: &crate::shell::editor::SlideEditor| e.is_notes_format()) as fn(&_) -> bool, "close-notes-format"),
+        ("pptx.notes-format", (|e: &crate::shell::editor::BaseEditor| e.is_notes_format()) as fn(&_) -> bool, "close-notes-format"),
         ("pptx.notes-master", |e| e.is_notes_master(), "close-notes-master"),
         ("pptx.handout-master", |e| e.is_handout_master(), "close-handout-master"),
     ] {

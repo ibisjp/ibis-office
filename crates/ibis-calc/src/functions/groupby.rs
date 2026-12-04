@@ -90,6 +90,7 @@ fn sort_option(c: &mut Ctx, a: &[Expr], i: usize, columns: usize) -> Res<Option<
 
 /// The rows to take: logical values or numbers (not 0), one for each, or one for all.
 fn filter_option(c: &mut Ctx, a: &[Expr], i: usize, rows: usize) -> Res<Vec<bool>> {
+    // limit-ok: `rows` is the row count of the array the caller already holds (the data being grouped), so these `rows` flags are as many as its rows.
     let Some(e) = given(a, i) else { return Ok(vec![true; rows]) };
     let arr = arg_array(c, e)?;
     let one = |v: &Value| -> Res<bool> {

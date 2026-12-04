@@ -7,12 +7,9 @@
 
 use ibis_doc_model::{Presentation, ShapeKind};
 
-fn path(name: &str) -> std::path::PathBuf {
-    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing").join(name)
-}
-
-fn read(name: &str) -> Presentation {
-    ibis_odf::read(&std::fs::read(path(name)).unwrap()).unwrap()
+/// The presentation of `test/editing/<name>`; `None` (the test is skipped) when the tree does not have it.
+fn read(name: &str) -> Option<Presentation> {
+    ibis_doc_model::test_fixture::bytes(&format!("editing/{name}")).map(|data| ibis_odf::read(&data).unwrap())
 }
 
 fn texts(p: &Presentation) -> Vec<Vec<String>> {
@@ -28,8 +25,8 @@ fn texts(p: &Presentation) -> Vec<Vec<String>> {
 
 #[test]
 fn an_odp_has_the_slides_texts_notes_and_pictures_of_its_pptx() {
-    let odp = read("pptx-plan.odp");
-    let original = read("pptx-plan.pptx");
+    let Some(odp) = read("pptx-plan.odp") else { return };
+    let Some(original) = read("pptx-plan.pptx") else { return };
     assert_eq!(odp.slides.len(), original.slides.len());
     // (The size is the same to the hundredth of a millimetre.)
     assert!((odp.slide_size.width - original.slide_size.width).abs() < 400 && (odp.slide_size.height - original.slide_size.height).abs() < 400, "{:?} / {:?}", odp.slide_size, original.slide_size);
@@ -48,8 +45,8 @@ fn an_odp_has_the_slides_texts_notes_and_pictures_of_its_pptx() {
 #[test]
 fn an_odp_keeps_the_shapes_where_they_were_and_the_links() {
     use ibis_doc_model::SlideLink;
-    let odp = read("pptx-legacy-rich.odp");
-    let original = read("pptx-legacy-rich.pptx");
+    let Some(odp) = read("pptx-legacy-rich.odp") else { return };
+    let Some(original) = read("pptx-legacy-rich.pptx") else { return };
     let frames = |p: &Presentation| {
         let mut v: Vec<(i64, i64, i64, i64)> = p.slides[2].shapes.iter().map(|s| (s.frame.x, s.frame.y, s.frame.width, s.frame.height)).collect();
         v.sort();
@@ -82,8 +79,8 @@ fn an_odp_keeps_the_shapes_where_they_were_and_the_links() {
 
 #[test]
 fn the_text_formatting_of_an_odp_is_kept() {
-    let odp = read("pptx-legacy-rich.odp");
-    let original = read("pptx-legacy-rich.pptx");
+    let Some(odp) = read("pptx-legacy-rich.odp") else { return };
+    let Some(original) = read("pptx-legacy-rich.pptx") else { return };
     // The runs of slide 2's outline: bold, colour and size agree.
     let runs = |p: &Presentation| {
         p.slides[1]
@@ -107,8 +104,8 @@ fn the_text_formatting_of_an_odp_is_kept() {
 /// The animations of the .pptx come through the .odp: the same effects, classes and starts, shape by shape.
 #[test]
 fn the_animations_of_an_odp_are_those_of_its_pptx() {
-    let odp = read("slideshow-check.odp");
-    let original = read("slideshow-check.pptx");
+    let Some(odp) = read("slideshow-check.odp") else { return };
+    let Some(original) = read("slideshow-check.pptx") else { return };
     assert_eq!(odp.slides.len(), original.slides.len());
     let list = |p: &Presentation| {
         p.slides

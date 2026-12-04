@@ -276,6 +276,7 @@ fn copy_cells(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     let normal = crate::tools_xlsx::normal_style(open);
     let target_name = args.opt_str("to_sheet")?.unwrap_or(&source_name).to_string();
     let target_sheet = sheet_data(open, &target_name)?;
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut cells = Vec::with_capacity((rows * columns) as usize);
     let (drow, dcol) = (i64::from(to_row) - i64::from(range.first_row), i64::from(to_column) - i64::from(range.first_column));
     for r in 0..rows {

@@ -31,6 +31,13 @@ mod text;
 pub use text::to_half_width;
 pub(crate) mod xml;
 
+/// The most cells an array a function makes may have (SEQUENCE, MAKEARRAY, EXPAND, RANDARRAY, the broadcast of a column against a row, MAP, TAKE, STACK): a size
+/// asked for by an argument or by the shapes of two ranges must not reach the allocator (1,048,576 x 16,384 cells are 550 GB). Measured with Excel 16.0
+/// (build 20527, Microsoft 365) by `Application.Evaluate("ROWS(SEQUENCE(r,c))")`: 1048576x51 (53,477,376 cells) and 7300x7300 (53,290,000) are made;
+/// 1048576x52 (54,525,952), 7400x7400 and 8000x8000 are #VALUE!. The edge lies between 53.5 and 54.5 million cells and is the same for any shape,
+/// so the largest size measured to work is the limit.
+pub(crate) const MAX_ARRAY_CELLS: usize = 1_048_576 * 51;
+
 use std::rc::Rc;
 
 use crate::eval::{Array, Ctx, Res, Value, num, to_bool, to_number, to_text};
@@ -109,6 +116,7 @@ pub(crate) fn arg_text(ctx: &mut Ctx, args: &[Expr], i: usize) -> Res<String> {
 
 /// A function of numbers, element by element over arrays: each argument
 /// taken as a number (`#VALUE!` for text that is not one).
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub(crate) fn numeric(ctx: &mut Ctx, args: &[Expr], f: impl Fn(&[f64]) -> Value) -> Value {
     let date1904 = ctx.date1904();
     ctx.map_args(args, |_, vals| {
@@ -136,6 +144,7 @@ pub(crate) fn numeric_defaults(ctx: &mut Ctx, args: &[Expr], defaults: &[f64], f
     })
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub(crate) fn numeric_with_bool(ctx: &mut Ctx, args: &[Expr], bool_arg_idx: usize, f: impl Fn(&[f64]) -> Value) -> Value {
     let date1904 = ctx.date1904();
     ctx.map_args(args, |_, vals| {
@@ -318,6 +327,7 @@ fn pattern(p: &str) -> Vec<Pat<u16>> {
     pattern_units(&fold_units(p), b'~' as u16, b'?' as u16, b'*' as u16)
 }
 
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 fn pattern_units<U: Copy + PartialEq>(units: &[U], escape: U, one: U, any: U) -> Vec<Pat<U>> {
     let mut out = Vec::with_capacity(units.len());
     let mut i = 0;

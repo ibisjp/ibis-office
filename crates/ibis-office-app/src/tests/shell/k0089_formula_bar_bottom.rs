@@ -31,7 +31,7 @@ fn book(width: f32, height: f32, touch: bool) -> Scenario {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
     s.size(width, height);
     s.update(move |e, _, cx| {
-        e.touch_seen = touch;
+        e.set_touch_seen(touch);
         cx.notify();
     });
     s.settle();
@@ -98,7 +98,8 @@ fn fb2_edits() {
 /// FB3 (unchanged; passes now): at 720 and wider with a finger, and under 720 with a mouse only (K0077), the formula bar is under the toolbar and above
 /// the grid, as it was.
 fn fb3_unchanged() {
-    for (width, touch) in [(720.0, true), (1200.0, true), (719.0, false), (400.0, false)] {
+    // K0131: a narrow window has its bars (the formula bar too) at the bottom with a mouse as well: only the wide windows are as they were.
+    for (width, touch) in [(720.0, true), (1200.0, true), (720.0, false), (1200.0, false)] {
         let mut s = book(width, 874.0, touch);
         let r = rows(&mut s);
         assert!(r.menu_top <= r.toolbar.0 + 1.0, "{width} touch {touch}: the menu bar then the toolbar ({r:?})");
@@ -159,12 +160,12 @@ fn fb6_follows() {
     }
     let mut s = book(719.0, 874.0, false);
     let r = rows(&mut s);
-    assert!(r.formula.1 <= r.first_cell_y, "719 with a mouse: above the grid ({r:?})");
+    assert!(r.formula.0 > r.toolbar.0, "719 with a mouse (K0131): below the toolbar too ({r:?})");
     s.update(|e, _, cx| {
-        e.touch_seen = true;
+        e.set_touch_seen(true);
         cx.notify();
     });
     s.settle();
     let r = rows(&mut s);
-    assert!(r.formula.0 > r.toolbar.0, "the first touch: below the toolbar ({r:?})");
+    assert!(r.formula.0 > r.toolbar.0, "the first touch: still below the toolbar ({r:?})");
 }

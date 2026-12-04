@@ -11,14 +11,23 @@
 use gpui_kit::*;
 use crate::format::with_format;
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 
-impl SlideEditor {
+/// The new, empty file of `kind`. A drawing's model is its own blank (the page); its source is the blank package that stands behind every file the shell writes itself.
+fn new_opened(kind: ibis_formats::Kind) -> Result<ibis_formats::Opened, String> {
+    if kind == ibis_formats::Kind::Diagram {
+        let source = ibis_formats::blank_file(kind).and_then(ibis_formats::open).map_err(|e| e.to_string())?.source;
+        return Ok(ibis_formats::Opened { presentation: ibis_formats::blank(kind), source });
+    }
+    ibis_formats::blank_file_for(kind, crate::i18n::language().is_rtl()).and_then(ibis_formats::open).map_err(|e| e.to_string())
+}
+
+impl BaseEditor {
     /// A new, empty file of `kind`: in this window when it shows no
     /// document, else in a new window.
     pub fn new_file(&mut self, kind: ibis_formats::Kind, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_edit(window, cx);
-        let opened = match ibis_formats::blank_file(kind).and_then(ibis_formats::open) {
+        let opened = match new_opened(kind) {
             Ok(opened) => opened,
             Err(err) => {
                 self.status = Some(crate::i18n::format("file.new-failed", &[("error", &err)]).into());
@@ -48,7 +57,7 @@ impl SlideEditor {
     /// A new, empty file of `kind` in this window, in place of the document (with a host; the unsaved changes were asked about). The
     /// document is not the host's: the host is told.
     pub(crate) fn new_file_in_window(&mut self, kind: ibis_formats::Kind, window: &mut Window, cx: &mut Context<Self>) {
-        match ibis_formats::blank_file(kind).and_then(ibis_formats::open) {
+        match new_opened(kind) {
             Ok(opened) => {
                 self.show_new(opened, next_new_file_name(kind), window, cx);
                 self.host_document_changed(crate::host::DocumentSource::New);
@@ -64,6 +73,64 @@ impl SlideEditor {
         // (A document gets its default design; a new presentation opens without the speaker notes.)
         with_format!(self, new_file_shown(self, cx));
         self.document.reset_history();
+    }
+
+    /// Show today's findings that require attention without editing the source.
+    #[cfg(not(target_family = "wasm"))]
+    pub fn open_sbom_action_queue(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.commit_edit(window, cx);
+        let review = self.presentation().clone();
+        cx.spawn_in(window, async move |this, cx| {
+            let result = cx.background_executor().spawn(async move {
+                ibis_formats::sbom_review::open_action_queue(&review)
+            }).await;
+            this.update_in(cx, |this, _, cx| match result {
+                Ok(opened) => crate::app::open_window_with(cx, move |editor, window, cx| {
+                    editor.show_new(opened, next_new_file_name(ibis_formats::Kind::Workbook), window, cx)
+                }),
+                Err(error) => this.set_status(crate::i18n::format("xlsx.show-sbom-actions-failed", &[("error", &error)]), cx),
+            }).ok();
+        }).detach();
+    }
+
+    /// Open a refreshed review as a new workbook, keeping the source and its edits open.
+    #[cfg(not(target_family = "wasm"))]
+    pub fn refresh_sbom_review(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.commit_edit(window, cx);
+        if !ibis_formats::sbom_review::can_refresh(self.presentation()) {
+            return;
+        }
+        let previous = self.presentation().clone();
+        let picked = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            extensions: vec!["json".into()],
+            multiple: false,
+            prompt: Some(crate::i18n::text("xlsx.refresh-sbom-review").into()),
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(Ok(Some(paths))) = picked.await else { return };
+            let Some(path) = paths.into_iter().next() else { return };
+            let result = cx.background_executor().spawn(async move {
+                use std::io::Read;
+                const LIMIT: u64 = 32 * 1024 * 1024;
+                let mut data = Vec::new();
+                std::fs::File::open(&path).and_then(|file| file.take(LIMIT + 1).read_to_end(&mut data))
+                    .map_err(|err| err.to_string())?;
+                if data.len() as u64 > LIMIT {
+                    return Err("Scan exceeds the 32 MiB input limit".into());
+                }
+                let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+                let bytes = ibis_formats::sbom_review::refresh_xlsx(&previous, (&name, &data))?;
+                ibis_formats::open(bytes).map_err(|err| err.to_string())
+            }).await;
+            this.update_in(cx, |this, _, cx| match result {
+                Ok(opened) => crate::app::open_window_with(cx, move |editor, window, cx| {
+                    editor.show_new(opened, next_new_file_name(ibis_formats::Kind::Workbook), window, cx)
+                }),
+                Err(error) => this.set_status(crate::i18n::format("xlsx.refresh-sbom-review-failed", &[("error", &error)]), cx),
+            }).ok();
+        }).detach();
     }
 
     /// ファイル > 新規 > テンプレートから新規作成… (New from Template...)
@@ -132,7 +199,7 @@ impl SlideEditor {
                     crate::timing::document_loaded(window);
                 }
                 Err(err) => {
-                    this.fail_loading(crate::i18n::format("file.open-failed", &[("name", &tmpl_name), ("error", &err)]), cx);
+                    this.fail_loading(crate::i18n::format("file.open-failed", &[("name", &tmpl_name), ("error", &crate::read_file::readable(&err))]), cx);
                 }
             })
             .ok();
@@ -148,7 +215,7 @@ pub fn new_file_name(kind: ibis_formats::Kind) -> SharedString {
 
 thread_local! {
     /// How many new files of each kind (document, workbook, presentation) this session has made. Closing one does not give its number back (as in Office).
-    static NEW_FILES: std::cell::Cell<[u32; 4]> = const { std::cell::Cell::new([0; 4]) };
+    static NEW_FILES: std::cell::Cell<[u32; 5]> = const { std::cell::Cell::new([0; 5]) };
 }
 
 fn kind_slot(kind: ibis_formats::Kind) -> usize {
@@ -157,6 +224,7 @@ fn kind_slot(kind: ibis_formats::Kind) -> usize {
         ibis_formats::Kind::Workbook => 1,
         ibis_formats::Kind::Presentation => 2,
         ibis_formats::Kind::Pdf => 3,
+        ibis_formats::Kind::Diagram => 4,
     }
 }
 
@@ -183,10 +251,10 @@ pub fn next_new_file_name(kind: ibis_formats::Kind) -> SharedString {
 
 /// Start counting from 1 again (the scenarios).
 pub fn reset_new_file_numbers() {
-    NEW_FILES.with(|c| c.set([0; 4]));
+    NEW_FILES.with(|c| c.set([0; 5]));
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// The open file as it would be saved now.
     pub fn current_bytes(&self) -> Result<Vec<u8>, String> {
         if self.is_jtd_read_only() {
@@ -239,8 +307,8 @@ impl SlideEditor {
         self.ask_path(format!("{stem}.docx"), window, cx, |this, path, _, cx| {
             let result = this.export_jtd_docx_to(&path)
                 .map(|()| crate::i18n::text("file.docx-done").to_string())
-                .map_err(|error| crate::i18n::format("file.save-failed", &[("error", &error)]));
-            this.report(result, cx);
+                .map_err(|error| error.to_string());
+            this.report_written(result, cx);
         });
     }
 
@@ -262,8 +330,8 @@ impl SlideEditor {
         self.ask_path(format!("{stem}.html"), window, cx, |this, path, _, cx| {
             let result = this.export_jtd_html_to(&path)
                 .map(|()| crate::i18n::text("file.html-done").to_string())
-                .map_err(|error| crate::i18n::format("file.save-failed", &[("error", &error)]));
-            this.report(result, cx);
+                .map_err(|error| error.to_string());
+            this.report_written(result, cx);
         });
     }
 
@@ -296,14 +364,15 @@ impl SlideEditor {
     pub fn set_protection(&mut self, password: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
         let on = password.is_some();
         self.protection_password = password;
-        match self.path.clone() {
+        // A file that is not written over (the read-only attribute, a password to modify not given) keeps the password for the save under another name (`can_overwrite_own_file`).
+        match self.path.clone().filter(|_| self.can_overwrite_own_file()) {
             Some(path) => {
+                // save-entry-ok: the file is written again under its own name, with the password set or taken off
                 let result = self.save_to(path, window);
-                let message = match result {
-                    Ok(()) => i18n_status(on),
-                    Err(err) => crate::i18n::format("file.save-failed", &[("error", &err)]),
-                };
-                self.set_status(message, cx);
+                match result {
+                    Ok(()) => self.set_status(i18n_status(on), cx),
+                    Err(err) => self.tell_save_failure(&err, cx),
+                }
             }
             None => self.set_status(crate::i18n::text("_shell.the-password-is-applied-when-you-save-the-file").to_string(), cx),
         }
@@ -355,7 +424,7 @@ impl SlideEditor {
             .and_then(|p| p.parent())
             .map(std::path::Path::to_path_buf)
             .unwrap_or_else(|| self.new_file_save_folder());
-        let picked = cx.prompt_for_new_path(&directory, Some(&name));
+        let picked = crate::save::prompt_new_path(cx, &directory, Some(&name), &[]);
         cx.spawn_in(window, async move |this, cx| {
             let Ok(Ok(Some(path))) = picked.await else { return };
             this.update_in(cx, |this, window, cx| {
@@ -368,6 +437,14 @@ impl SlideEditor {
             .ok();
         })
         .detach();
+    }
+
+    /// `report` for what writes a file (a save, a copy, an export): a failure is told in the message box of every save (`tell_save_failure`), with its reason.
+    pub fn report_written(&mut self, result: Result<String, String>, cx: &mut Context<Self>) {
+        match result {
+            Ok(done) => self.report(Ok(done), cx),
+            Err(detail) => self.tell_save_failure(&detail, cx),
+        }
     }
 
     pub fn report(&mut self, result: Result<String, String>, cx: &mut Context<Self>) {
@@ -395,15 +472,19 @@ impl SlideEditor {
                 let name = crate::i18n::format("file.copy-name", &[("name", &stem), ("ext", &ext)]);
                 match self.host_bytes(window, cx) {
                     Ok(bytes) => {
-                        crate::web::download_bytes(&name, "application/octet-stream", &bytes);
-                        self.set_status(crate::i18n::text("_shell.copy-saved").to_string(), cx);
+                        // After the host's `beforeLocalSave` where it has one (K0130; the copy is `save`: the document itself).
+                        let after: crate::local_save::AfterLocalSave = Box::new(|this, _, cx| this.set_status(crate::i18n::text("_shell.copy-saved").to_string(), cx));
+                        if !self.download_gated(name, "application/octet-stream".into(), bytes, crate::host::LocalSaveKind::Save, Some(after), window, cx) {
+                            self.set_status(crate::i18n::text("_shell.copy-saved").to_string(), cx);
+                        }
                     }
-                    Err(error) => self.set_status(crate::i18n::format("file.copy-failed", &[("error", &error)]), cx),
+                    Err(error) => self.tell_save_failure(&error, cx),
                 }
             }
             return;
         }
         // A host that keeps the files: its file window, and the copy goes to `saveFileAs` (the document stays the host's own file).
+        #[cfg(not(target_family = "wasm"))] // The browser build has returned above.
         if crate::host::capabilities().list_folder && crate::host::capabilities().save_file_as {
             if !self.refuse_as(crate::save::RefusedWay::Copy, cx) {
                 // A signed file that was edited: asked first.
@@ -417,13 +498,14 @@ impl SlideEditor {
         #[cfg(not(target_family = "wasm"))]
         {
             let (stem, ext) = self.name_parts();
-            self.ask_path_as(crate::save::RefusedWay::Copy, crate::i18n::format("file.copy-name", &[("name", &stem), ("ext", &ext)]), window, cx, |this, path, _, cx| {
-                let result = this.copy_to(&path).map(|()| crate::i18n::text("_shell.copy-saved").to_string()).map_err(|e| crate::i18n::format("file.copy-failed", &[("error", &e)]));
-                this.report(result, cx);
+            self.ask_path_as(crate::save::RefusedWay::Copy, crate::i18n::format("file.copy-name", &[("name", &stem), ("ext", &ext)]), window, cx, |this, path, window, cx| {
+                // (A copy as .odt loses what a save as .odt does: the same question.)
+                this.after_save_loss_confirmed(path.clone(), window, cx, Box::new(move |this, _, cx| {
+                    let result = this.copy_to(&path).map(|()| crate::i18n::text("_shell.copy-saved").to_string()).map_err(|e| e.to_string());
+                    this.report_written(result, cx);
+                }));
             });
         }
-        #[cfg(target_family = "wasm")]
-        self.report(Err(crate::i18n::text("_shell.saving-is-not-yet-available-in-the-browser-versi").into()), cx);
     }
 
     /// The file as it is now, as a PDF at `pdf`: saved to a temporary file
@@ -439,7 +521,7 @@ impl SlideEditor {
     pub fn write_pdf_with(&self, pdf: std::path::PathBuf, printing: bool) -> Result<Box<dyn FnOnce() -> Result<std::path::PathBuf, String> + Send + 'static>, String> {
         // A PDF (or an XPS or OFD file) that is looked at is the PDF to write: its file as it is (made again through the export it would have no pages).
         if self.kind() == ibis_formats::Kind::Pdf
-            && let Some(original) = self.presentation().pdf_bytes.clone()
+            && let Some(original) = self.presentation().pdf_protection.as_ref().map(|p| p.original.clone()).or_else(|| self.presentation().pdf_bytes.clone())
         {
             return Ok(Box::new(move || {
                 crate::save::write_replacing(&pdf, &original).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &pdf.display()), ("error", &e)]))?;
@@ -460,7 +542,7 @@ impl SlideEditor {
         if self.is_jtd_read_only() { ext = "docx".into(); }
         let own_args = with_format!(self, export_args(self));
         Ok(Box::new(move || {
-            let dir = std::env::temp_dir().join(format!("ibisoffice-export-{}", std::process::id()));
+            let dir = ibis_doc_model::app_temp::app_temp_dir().join(format!("ibisoffice-export-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             let out = dir.join("out");
             std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
@@ -523,7 +605,7 @@ impl SlideEditor {
         let (stem, ext) = self.name_parts();
         let own_args = with_format!(self, export_args(self));
         Ok(Box::new(move || {
-            let dir = std::env::temp_dir().join(format!("ibisoffice-html-job-{}", std::process::id()));
+            let dir = ibis_doc_model::app_temp::app_temp_dir().join(format!("ibisoffice-html-job-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             let out = dir.join("out");
             std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
@@ -565,7 +647,7 @@ impl SlideEditor {
         if self.is_jtd_read_only() { ext = "docx".into(); }
         let own_args = with_format!(self, export_args(self));
         Ok(Box::new(move || {
-            let dir = std::env::temp_dir().join(format!("ibisoffice-export-png-{}", std::process::id()));
+            let dir = ibis_doc_model::app_temp::app_temp_dir().join(format!("ibisoffice-export-png-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             let out = dir.join("out");
             std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
@@ -625,7 +707,7 @@ impl SlideEditor {
         let own_args = with_format!(self, export_args(self));
         let delay_ms = ((seconds_per_slide.unwrap_or(2.0).max(0.1)) * 1000.0) as u64;
         Ok(Box::new(move || {
-            let dir = std::env::temp_dir().join(format!("ibisoffice-export-gif-{}", std::process::id()));
+            let dir = ibis_doc_model::app_temp::app_temp_dir().join(format!("ibisoffice-export-gif-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             let out = dir.join("out");
             std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
@@ -680,13 +762,13 @@ impl SlideEditor {
             self.ask_path(format!("{stem}.pdf"), window, cx, |this, path, window, cx| {
                 let job = match this.write_pdf(path) {
                     Ok(job) => job,
-                    Err(err) => return this.report(Err(crate::i18n::format("file.pdf-failed", &[("error", &err)])), cx),
+                    Err(err) => return this.report_written(Err(err.to_string()), cx),
                 };
                 this.report(Ok(crate::i18n::text("_shell.exporting-to-pdf").into()), cx);
                 let task = cx.background_executor().spawn(async move { job() });
                 cx.spawn_in(window, async move |this, cx| {
                     let result = task.await;
-                    this.update(cx, |this, cx| this.report(result.map(|p| crate::i18n::format("file.pdf-done", &[("path", &p.display())])).map_err(|e| crate::i18n::format("file.pdf-failed", &[("error", &e)])), cx)).ok();
+                    this.update(cx, |this, cx| this.report_written(result.map(|p| crate::i18n::format("file.pdf-done", &[("path", &p.display())])).map_err(|e| e.to_string()), cx)).ok();
                 })
                 .detach();
             });
@@ -711,13 +793,13 @@ impl SlideEditor {
             self.ask_path(format!("{stem}.png"), window, cx, |this, path, window, cx| {
                 let job = match this.write_png(path, None) {
                     Ok(job) => job,
-                    Err(err) => return this.report(Err(crate::i18n::format("file.png-failed", &[("error", &err)])), cx),
+                    Err(err) => return this.report_written(Err(err.to_string()), cx),
                 };
                 this.report(Ok(crate::i18n::text("_shell.exporting-png").into()), cx);
                 let task = cx.background_executor().spawn(async move { job() });
                 cx.spawn_in(window, async move |this, cx| {
                     let result = task.await;
-                    this.update(cx, |this, cx| this.report(result.map(|p| crate::i18n::format("file.png-done", &[("path", &p.display())])).map_err(|e| crate::i18n::format("file.png-failed", &[("error", &e)])), cx)).ok();
+                    this.update(cx, |this, cx| this.report_written(result.map(|p| crate::i18n::format("file.png-done", &[("path", &p.display())])).map_err(|e| e.to_string()), cx)).ok();
                 })
                 .detach();
             });
@@ -742,7 +824,7 @@ impl SlideEditor {
                 if result.is_ok() {
                     gpui_ios::sync_saved_file(&path);
                 }
-                this.report(result.map(|()| crate::i18n::format("file.odp-done", &[("path", &path.display())])).map_err(|e| crate::i18n::format("file.odp-failed", &[("error", &e)])), cx);
+                this.report_written(result.map(|()| crate::i18n::format("file.odp-done", &[("path", &path.display())])).map_err(|e| e.to_string()), cx);
             });
         }
         #[cfg(target_family = "wasm")]
@@ -761,13 +843,13 @@ impl SlideEditor {
             self.ask_path(crate::i18n::format("_shell.stem-slide-slide-index-png", &[("stem", &stem), ("slide_index", &slide_index)]), window, cx, move |this, path, window, cx| {
                 let job = match this.write_png(path, Some(slide_index)) {
                     Ok(job) => job,
-                    Err(err) => return this.report(Err(crate::i18n::format("file.png-failed", &[("error", &err)])), cx),
+                    Err(err) => return this.report_written(Err(err.to_string()), cx),
                 };
                 this.report(Ok(crate::i18n::text("_shell.exporting-png").into()), cx);
                 let task = cx.background_executor().spawn(async move { job() });
                 cx.spawn_in(window, async move |this, cx| {
                     let result = task.await;
-                    this.update(cx, |this, cx| this.report(result.map(|p| crate::i18n::format("file.png-done", &[("path", &p.display())])).map_err(|e| crate::i18n::format("file.png-failed", &[("error", &e)])), cx)).ok();
+                    this.update(cx, |this, cx| this.report_written(result.map(|p| crate::i18n::format("file.png-done", &[("path", &p.display())])).map_err(|e| e.to_string()), cx)).ok();
                 })
                 .detach();
             });
@@ -790,13 +872,13 @@ impl SlideEditor {
             self.ask_path(format!("{stem}.gif"), window, cx, |this, path, window, cx| {
                 let job = match this.write_gif(path, None) {
                     Ok(job) => job,
-                    Err(err) => return this.report(Err(crate::i18n::format("file.gif-failed", &[("error", &err)])), cx),
+                    Err(err) => return this.report_written(Err(err.to_string()), cx),
                 };
                 this.report(Ok(crate::i18n::text("_shell.exporting-gif").into()), cx);
                 let task = cx.background_executor().spawn(async move { job() });
                 cx.spawn_in(window, async move |this, cx| {
                     let result = task.await;
-                    this.update(cx, |this, cx| this.report(result.map(|p| crate::i18n::format("file.gif-done", &[("path", &p.display())])).map_err(|e| crate::i18n::format("file.gif-failed", &[("error", &e)])), cx)).ok();
+                    this.update(cx, |this, cx| this.report_written(result.map(|p| crate::i18n::format("file.gif-done", &[("path", &p.display())])).map_err(|e| e.to_string()), cx)).ok();
                 })
                 .detach();
             });
@@ -814,15 +896,15 @@ impl SlideEditor {
             self.ask_path(format!("{stem}.ppsx"), window, cx, |this, path, _, cx| {
                 let source = match this.source.clone() {
                     Some(s) => s,
-                    None => return this.report(Err(crate::i18n::text("_shell.saving-new-documents-is-not-yet-supported").to_string()), cx),
+                    None => return this.report_written(Err(crate::i18n::text("_shell.saving-new-documents-is-not-yet-supported").to_string()), cx),
                 };
                 let result = source.save_slideshow(this.presentation(), ibis_formats::SaveOptions::default())
                     .map(|bytes| this.without_signatures(bytes, true).0)
                     .map_err(|e| e.to_string())
                     .and_then(|bytes| crate::save::write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)])))
                     .map(|()| crate::i18n::format("file.ppsx-done", &[("path", &path.display())]))
-                    .map_err(|e| crate::i18n::format("file.save-failed", &[("error", &e)]));
-                this.report(result, cx);
+                    .map_err(|e| e.to_string());
+                this.report_written(result, cx);
             });
         }
         #[cfg(target_family = "wasm")]
@@ -838,15 +920,15 @@ impl SlideEditor {
             self.ask_path(format!("{stem}.potx"), window, cx, |this, path, _, cx| {
                 let source = match this.source.clone() {
                     Some(s) => s,
-                    None => return this.report(Err(crate::i18n::text("_shell.saving-new-documents-is-not-yet-supported").to_string()), cx),
+                    None => return this.report_written(Err(crate::i18n::text("_shell.saving-new-documents-is-not-yet-supported").to_string()), cx),
                 };
                 let result = source.save_template(this.presentation(), ibis_formats::SaveOptions::default())
                     .map(|bytes| this.without_signatures(bytes, true).0)
                     .map_err(|e| e.to_string())
                     .and_then(|bytes| crate::save::write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)])))
                     .map(|()| crate::i18n::format("file.potx-done", &[("path", &path.display())]))
-                    .map_err(|e| crate::i18n::format("file.save-failed", &[("error", &e)]));
-                this.report(result, cx);
+                    .map_err(|e| e.to_string());
+                this.report_written(result, cx);
             });
         }
         #[cfg(target_family = "wasm")]
@@ -862,8 +944,8 @@ impl SlideEditor {
             self.ask_path(format!("{stem}.thmx"), window, cx, |this, path, _, cx| {
                 let result = this.export_theme_to(path.clone())
                     .map(|()| crate::i18n::format("file.thmx-done", &[("path", &path.display())]))
-                    .map_err(|e| crate::i18n::format("file.save-failed", &[("error", &e)]));
-                this.report(result, cx);
+                    .map_err(|e| e.to_string());
+                this.report_written(result, cx);
             });
         }
         #[cfg(target_family = "wasm")]
@@ -889,15 +971,15 @@ impl SlideEditor {
             self.ask_path(format!("{stem}.xltx"), window, cx, |this, path, _, cx| {
                 let source = match this.source.clone() {
                     Some(s) => s,
-                    None => return this.report(Err(crate::i18n::text("_shell.saving-new-documents-is-not-yet-supported").to_string()), cx),
+                    None => return this.report_written(Err(crate::i18n::text("_shell.saving-new-documents-is-not-yet-supported").to_string()), cx),
                 };
                 let result = source.save_template(this.presentation(), ibis_formats::SaveOptions::default())
                     .map(|bytes| this.without_signatures(bytes, true).0)
                     .map_err(|e| e.to_string())
                     .and_then(|bytes| crate::save::write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)])))
                     .map(|()| crate::i18n::format("file.xltx-done", &[("path", &path.display())]))
-                    .map_err(|e| crate::i18n::format("file.save-failed", &[("error", &e)]));
-                this.report(result, cx);
+                    .map_err(|e| e.to_string());
+                this.report_written(result, cx);
             });
         }
         #[cfg(target_family = "wasm")]
@@ -925,15 +1007,15 @@ impl SlideEditor {
             self.ask_path(format!("{stem}.{plain}"), window, cx, |this, path, _, cx| {
                 let source = match this.source.clone() {
                     Some(s) => s,
-                    None => return this.report(Err(crate::i18n::text("_shell.saving-new-documents-is-not-yet-supported").to_string()), cx),
+                    None => return this.report_written(Err(crate::i18n::text("_shell.saving-new-documents-is-not-yet-supported").to_string()), cx),
                 };
                 let result = source.save_without_macros(this.presentation(), ibis_formats::SaveOptions::default())
                     .map(|bytes| this.without_signatures(bytes, true).0)
                     .map_err(|e| e.to_string())
                     .and_then(|bytes| crate::save::write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)])))
                     .map(|()| crate::i18n::format("file.without-macros-done", &[("path", &path.display())]))
-                    .map_err(|e| crate::i18n::format("file.save-failed", &[("error", &e)]));
-                this.report(result, cx);
+                    .map_err(|e| e.to_string());
+                this.report_written(result, cx);
             });
         }
         #[cfg(target_family = "wasm")]
@@ -946,6 +1028,10 @@ impl SlideEditor {
         // A host that gave no printPdf (or switched `features.print` off) has no printing (the menu item is disabled too).
         if !crate::host::print_allowed() {
             return;
+        }
+        // A PDF whose password does not allow printing (GitHub issue #352).
+        if self.presentation().pdf_protection.as_ref().is_some_and(|p| !p.print) {
+            return self.report(Err(crate::i18n::text("pdf.print-not-allowed").to_string()), cx);
         }
         // Each format asks what to print in its own way (a presentation: 印刷の設定; a document and a workbook: their print panels).
         if with_format!(self, open_print_panel(self, window, cx)) {
@@ -961,7 +1047,7 @@ impl SlideEditor {
         #[cfg(target_os = "macos")]
         {
             let (stem, _) = self.name_parts();
-            let pdf = std::env::temp_dir().join(format!("{stem}.pdf"));
+            let pdf = ibis_doc_model::app_temp::app_temp_dir().join(format!("{stem}.pdf"));
             let job = match self.write_pdf_with(pdf, true) {
                 Ok(job) => job,
                 Err(err) => return self.report(Err(crate::i18n::format("file.print-failed", &[("error", &err)])), cx),
@@ -995,7 +1081,8 @@ impl SlideEditor {
         #[cfg(all(not(target_os = "macos"), not(target_family = "wasm")))]
         {
             let (stem, _) = self.name_parts();
-            let pdf = std::env::temp_dir().join(format!("{stem}.pdf"));
+            // A work folder of its own in the app's temporary folder (K0126 T1, T5): two documents of one name printed together do not write one file, and the cleaning of that folder takes the PDF away later.
+            let pdf = ibis_doc_model::app_temp::new_work_dir("print").unwrap_or_else(|_| ibis_doc_model::app_temp::app_temp_dir()).join(format!("{stem}.pdf"));
             let job = match self.write_pdf_with(pdf, true) {
                 Ok(job) => job,
                 Err(err) => return self.report(Err(crate::i18n::format("file.print-failed", &[("error", &err)])), cx),

@@ -18,7 +18,7 @@ use crate::shell::palette::rgb;
 use ibis_doc_model::{Command, ControlKind, EmuRect, FormControl, Shape, ShapeId, ShapeKind, SheetCommand};
 
 use crate::shell::chrome::{MenuEntry, MenuItem, SidebarPanel};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::ext::*;
 
@@ -62,7 +62,7 @@ pub(crate) struct ControlPropertiesPanel {
 }
 
 #[ibis_office_macros::editor_ext(ControlInsert)]
-impl SlideEditor {
+impl BaseEditor {
     /// The currently selected control, or the first control on the sheet.
     pub(crate) fn selected_control(&self) -> Option<(ShapeId, FormControl)> {
         if let Some(id) = self.selection {
@@ -290,7 +290,7 @@ impl SlideEditor {
                 .child(div().text_sm().child(text("xlsx.control-properties.font")))
                 .child(mark("font", crate::shell::chrome::panel_font_dropdown("panel-font-xlsx-control-insert-1",&p.font,cx).into_any_element()))
                 .child(mark("font_size", crate::shell::chrome::text_field_row(text("xlsx.control-properties.font-size"),
-                    crate::shell::chrome::text_field(&p.font_size).unit("pt", px(20.)).spinner("control-prop-font-size", crate::shell::chrome::SpinnerSpec::new(1.0).range(1.0, 409.0), cx, |_, _, _, _| {})).into_any_element()))
+                    crate::shell::chrome::text_field(&p.font_size).unit("pt", px(20.)).spinner("control-prop-font-size", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(1.0, 409.0), cx, |_, _, _, _| {})).into_any_element()))
                 .child(crate::shell::chrome::color_row(text("xlsx.control-properties.text-color"),
                     mark("text_color", crate::shell::chrome::panel_color_field("panel-color-xlsx-control-insert-2",&p.text_color,cx))))
                 .child(mark("style", crate::shell::chrome::toolbar_row(text("_shell.style"), [
@@ -333,15 +333,15 @@ impl SlideEditor {
         if matches!(kind, ControlKind::Scroll | ControlKind::Spin) {
             body = body
                 .child(div().text_sm().child(text("xlsx.control-properties.min")))
-                .child(mark("min", control_spin(&p.min, "control-prop-min", crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0, 30000.0).integer_only(), cx).into_any_element()))
+                .child(mark("min", control_spin(&p.min, "control-prop-min", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(0.0, 30000.0).integer_only(), cx).into_any_element()))
                 .child(div().text_sm().child(text("xlsx.control-properties.max")))
-                .child(mark("max", control_spin(&p.max, "control-prop-max", crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0, 30000.0).integer_only(), cx).into_any_element()))
+                .child(mark("max", control_spin(&p.max, "control-prop-max", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(0.0, 30000.0).integer_only(), cx).into_any_element()))
                 .child(div().text_sm().child(text("xlsx.control-properties.step")))
-                .child(mark("step", control_spin(&p.step, "control-prop-step", crate::shell::chrome::SpinnerSpec::new(1.0).range(1.0, 30000.0).integer_only(), cx).into_any_element()));
+                .child(mark("step", control_spin(&p.step, "control-prop-step", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(1.0, 30000.0).integer_only(), cx).into_any_element()));
             if kind == ControlKind::Scroll {
                 body = body
                     .child(div().text_sm().child(text("xlsx.control-properties.page")))
-                    .child(mark("page", control_spin(&p.page, "control-prop-page", crate::shell::chrome::SpinnerSpec::new(1.0).range(1.0, 30000.0).integer_only(), cx).into_any_element()));
+                    .child(mark("page", control_spin(&p.page, "control-prop-page", crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(1.0, 30000.0).integer_only(), cx).into_any_element()));
             }
         }
 
@@ -489,6 +489,6 @@ mod tests {
 
 /// A number box of the control's properties with ▲▼ (Excel's limits: 0–30000 for the values, 1–30000 for the steps).
 /// The panel applies from its OK button, not on Enter, so a step only changes the box.
-fn control_spin(input: &Entity<InputState>, id: &'static str, spec: crate::shell::chrome::SpinnerSpec, cx: &Context<SlideEditor>) -> crate::shell::chrome::TextField {
+fn control_spin(input: &Entity<InputState>, id: &'static str, spec: crate::shell::chrome::SpinnerSpec, cx: &Context<BaseEditor>) -> crate::shell::chrome::TextField {
     crate::shell::chrome::text_field(input).full_width().spinner(id, spec, cx, |_, _, _, _| {})
 }

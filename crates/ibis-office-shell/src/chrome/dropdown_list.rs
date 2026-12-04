@@ -17,6 +17,10 @@ pub(crate) fn label_width(window:&Window,label:&str,size:f32)->f32 {
 }
 
 pub(crate) const ROW_HEIGHT: f32 = 28.;
+/// The height of a row now: 28 with a mouse, `TOUCH_CONTROL_HEIGHT` with fingers (K0148 item 1).
+pub(crate) fn row_height() -> f32 {
+    ibis_office_base::touch_mode::control_height(ROW_HEIGHT)
+}
 const PADDING: f32 = 6.;
 
 pub(crate) fn surface() -> Div {
@@ -28,7 +32,7 @@ pub(crate) fn list(id: impl Into<ElementId>, scroll: &ScrollHandle) -> Stateful<
 }
 
 pub fn option(id: impl Into<ElementId>, selected: bool, highlighted: bool, enabled: bool) -> Stateful<Div> {
-    div().id(id).w_full().min_w_0().h(px(ROW_HEIGHT)).px(px(6.)).rounded(px(4.))
+    div().id(id).w_full().min_w_0().h(px(row_height())).px(px(6.)).rounded(px(4.))
         .flex().flex_none().items_center().gap(px(6.))
         .when(selected, |d| d.bg(rgb(SELECTED_ROW_BG)))
         .when(enabled, |d| d.cursor_pointer().hover(|s| s.bg(if selected { Hsla::from(rgb(SELECTED_ROW_BG)) } else { crate::palette::shade(0.,0.08) })))
@@ -64,7 +68,7 @@ pub struct AnchoredDropdown {
 impl RenderOnce for AnchoredDropdown {
     fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
         let viewport = window.viewport_size();
-        let desired_height = px(self.rows.len() as f32 * ROW_HEIGHT + PADDING * 2. + 2.);
+        let desired_height = px(self.rows.len() as f32 * row_height() + PADDING * 2. + 2.);
         let below = (viewport.height-self.trigger.bottom()).max(px(0.));
         let above = self.trigger.top().max(px(0.));
         let upward = desired_height.min(px(320.)) > below;

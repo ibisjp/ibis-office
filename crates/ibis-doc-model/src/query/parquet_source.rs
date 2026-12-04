@@ -196,6 +196,7 @@ pub fn parquet_folder_files(root: &Path) -> Result<Vec<PathBuf>, String> {
 
 fn hive_partition(value: &str) -> Result<String, String> {
     let mut chars = value.bytes();
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut result = Vec::with_capacity(value.len());
     while let Some(ch) = chars.next() {
         if ch == b'%' {
@@ -366,6 +367,42 @@ fn read_columns(
         table.rows.push(values);
     }
     Ok(table)
+}
+
+/// What `stream_parquet` gives its caller: the columns once, then the rows one by one.
+pub(super) enum RowEvent<'a> {
+    Columns(&'a [QColumn]),
+    Row(Vec<CellValue>),
+}
+
+/// Reads a whole Parquet file row by row without holding the table (the SQL query's large inputs, GitHub issue #263): the columns first, then each
+/// row to `on_event`. There is no limit on the number of rows here (the caller decides what it keeps).
+pub(super) fn stream_parquet(path: &Path, on_event: &mut dyn FnMut(RowEvent) -> Result<(), String>) -> Result<(), String> {
+    let reader = open(path)?;
+    let schema = reader.metadata().file_metadata().schema();
+    let fields = schema.get_fields().to_vec();
+    let columns = fields
+        .iter()
+        .map(|field| {
+            let name = field.name().to_string();
+            let ty = column_type(field).ok_or_else(|| format!("Unsupported Parquet column: {name}"))?;
+            Ok(QColumn { name, ty })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    if columns.is_empty() || columns.len() > 16_384 {
+        return Err("The Parquet file has no columns or too many".into());
+    }
+    on_event(RowEvent::Columns(&columns))?;
+    let projection = Type::group_type_builder(schema.name()).with_fields(fields).build().map_err(|e| e.to_string())?;
+    for row in reader.get_row_iter(Some(projection)).map_err(|e| e.to_string())? {
+        let mut values = Vec::with_capacity(columns.len());
+        for (name, field) in row.map_err(|e| e.to_string())?.into_columns() {
+            let (value, _) = cell(field).map_err(|e| format!("{name}: {e}"))?;
+            values.push(value);
+        }
+        on_event(RowEvent::Row(values))?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]

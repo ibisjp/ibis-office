@@ -45,7 +45,7 @@ pub struct RowDropEvent {
     pub place: DropPlace,
 }
 
-pub(crate) type DropHandler = Rc<dyn Fn(&mut SlideEditor, RowDropEvent, &mut Window, &mut Context<SlideEditor>)>;
+pub(crate) type DropHandler = Rc<dyn Fn(&mut BaseEditor, RowDropEvent, &mut Window, &mut Context<BaseEditor>)>;
 
 #[derive(Clone)]
 struct Dragged {

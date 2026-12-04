@@ -5,7 +5,7 @@
 //!
 //! One mechanism, behind `ActionBar` (shell/chrome/action_bar.rs). A screen adds an
 //! `ActionDefinition` and nothing else: the key is assigned here, the letter is underlined by the
-//! button, the key press is handled in `SlideEditor::dialog_key`, and the whole thing is off where
+//! button, the key press is handled in `BaseEditor::dialog_key`, and the whole thing is off where
 //! the OS has no such convention. Design: tasks/doc/design/alt-access-keys.md.
 //!
 //! * Label markup (the Windows way): `&Save` underlines S; `保存(&S)` shows `保存(S)` with S
@@ -58,6 +58,12 @@ pub(crate) fn supported() -> bool {
 pub struct OsOverride(Option<bool>);
 pub fn override_supported(value: bool) -> OsOverride { OsOverride(OVERRIDE.with(|o| o.replace(Some(value)))) }
 impl Drop for OsOverride { fn drop(&mut self) { OVERRIDE.with(|o| o.set(self.0)); } }
+
+/// A scenario starts with none counted and the frame's entries forgotten (what an earlier scenario drew is not its start).
+pub fn reset_for_test() {
+    DUPLICATES.with(|d| d.set(0));
+    FRAME.with(|f| f.borrow_mut().clear());
+}
 
 /// How many bars so far marked one letter twice (a bug in a label; scenarios assert it stays 0).
 pub fn duplicate_marks() -> usize { DUPLICATES.with(|d| d.get()) }
@@ -118,6 +124,7 @@ const JA_KEYS: &[(&str, char)] = &[
 /// Split `&X` markup. Returns the plain text and the marked letter's byte position in it.
 /// `&&` is a literal `&`. A `&` is a mark only before a letter or digit and not right after one
 /// (`R&D`, `Q&A` and `A & B` stay as they are).
+// limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
 fn parse(label: &str) -> (String, Option<(usize, char)>) {
     let mut out = String::with_capacity(label.len());
     let mut mark = None;
@@ -163,7 +170,11 @@ pub fn resolve(labels: &[&str], on: bool) -> Vec<Resolved> {
         if let Some((pos, ch)) = mark {
             let key = ch.to_ascii_lowercase();
             let duplicate = used.contains(&key);
-            if duplicate { DUPLICATES.with(|d| d.set(d.get() + 1)); }
+            if duplicate {
+                DUPLICATES.with(|d| d.set(d.get() + 1));
+                #[cfg(feature = "scenarios")]
+                eprintln!("access key: the letter {key:?} is marked twice in the bar {labels:?}");
+            }
             debug_assert!(!duplicate, "duplicate access key {ch:?} in the action bar {labels:?}");
             if !duplicate {
                 used.push(key);
@@ -302,6 +313,7 @@ pub(crate) struct Line<'a> {
 /// The access keys of the lines of one menu level (a menu or a submenu): the letters the tables name first (a repeat is a bug in the
 /// tables: the later line gets none and it is counted), the numbers of the numbered lines, then automatic letters for the rest.
 /// `None` for a line that has no key (its text is the label as it is); nothing at all when `on` is false.
+// limit-ok: sized by data already in memory (the input's own length), not by a number read from a file
 pub(crate) fn resolve_level(lines: &[Line], on: bool) -> Vec<Option<Resolved>> {
     let mut out: Vec<Option<Resolved>> = vec![None; lines.len()];
     if !on { return out; }

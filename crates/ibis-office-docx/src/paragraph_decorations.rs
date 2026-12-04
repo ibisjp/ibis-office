@@ -5,7 +5,7 @@
 use gpui_kit::*;
 use ibis_doc_model::{FlowCommand, ParaFormat, FlowBorder, BorderStyle, Rgb};
 use ibis_doc_model::flow_command;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
 
 pub(super) const BORDERS: &[(&str, BorderStyle)] = &[
@@ -54,7 +54,7 @@ use super::block_tree::{each_paragraph,paragraphs};
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(ParagraphDecorations)]
-impl SlideEditor {
+impl BaseEditor {
     fn apply_paragraph_decoration(&mut self, update: impl Fn(&mut ParaFormat, &ibis_doc_model::FlowParagraph), cx: &mut Context<Self>) {
         let Some((a,b)) = self.selected_paragraphs() else { return };
         let Some(doc) = self.flow() else { return };
@@ -119,7 +119,7 @@ pub(super) fn border_label(style:BorderStyle)->&'static str {
     }
 }
 
-pub(super) fn menu(editor:&SlideEditor)->Vec<MenuEntry> {
+pub(super) fn menu(editor:&BaseEditor)->Vec<MenuEntry> {
     let paragraphs=editor.selected_paragraphs().and_then(|(a,b)| {
         let doc=editor.flow()?;let (container,first)=flow_command::locate(doc,a)?;let (other,last)=flow_command::locate(doc,b)?;
         if container!=other || first>last {return None;}
@@ -138,7 +138,7 @@ pub(super) fn menu(editor:&SlideEditor)->Vec<MenuEntry> {
             let first = paragraphs[0].shading?;
             paragraphs.iter().all(|p| p.shading == Some(first)).then_some(first)
         }).flatten();
-        let mut theme = theme_rows(&super::toolbar::THEME_10, &pick, cur);
+        let mut theme = theme_rows(&super::toolbar::theme_ten(editor), &pick, cur);
         if !enabled {
             for s in theme.iter_mut().flatten() {
                 s.item = s.item.clone().disabled(true);
@@ -190,7 +190,7 @@ pub(super) fn menu(editor:&SlideEditor)->Vec<MenuEntry> {
             let first = borders[0]?.color;
             borders.iter().all(|b| b.is_some_and(|b| b.color == first)).then_some(first)
         }).flatten();
-        let mut theme = theme_rows(&super::toolbar::THEME_10, &pick, cur);
+        let mut theme = theme_rows(&super::toolbar::theme_ten(editor), &pick, cur);
         if !enabled {
             for s in theme.iter_mut().flatten() {
                 s.item = s.item.clone().disabled(true);

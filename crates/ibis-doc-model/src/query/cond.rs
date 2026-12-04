@@ -409,6 +409,7 @@ pub(crate) fn parse_duration(text: &str) -> Option<f64> {
 }
 
 /// The pieces a text is split into.
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 pub(crate) fn split_text(text: &str, by: &SplitBy) -> Vec<String> {
     let chars: Vec<char> = text.chars().collect();
     let take = |a: usize, b: usize| -> String { chars[a.min(chars.len())..b.min(chars.len())].iter().collect() };

@@ -68,3 +68,54 @@ fn the_font_descriptor_follows_hhea_and_typo_of_the_bundled_font() {
     let want = (per_1000(f32::from(hhea.ascender().to_i16())), per_1000(f32::from(os2.s_typo_descender())), per_1000(f32::from(os2.s_typo_ascender())));
     near(descriptor(&data, 0), want);
 }
+
+/// A font's table directory of the tables the Hangul patch reads: `head` (unitsPerEm at 18), `hhea` (numberOfHMetrics at 34) and `hmtx`, and `fvar` when `variable`.
+fn font_with_metrics(em: u16, advances: &[u16], variable: bool) -> (Vec<u8>, usize) {
+    let mut tables: Vec<(&[u8; 4], Vec<u8>)> = Vec::new();
+    let mut head = vec![0u8; 54];
+    head[18..20].copy_from_slice(&em.to_be_bytes());
+    let mut hhea = vec![0u8; 36];
+    hhea[34..36].copy_from_slice(&(advances.len() as u16).to_be_bytes());
+    let hmtx: Vec<u8> = advances.iter().flat_map(|a| a.to_be_bytes().into_iter().chain([0, 0])).collect();
+    tables.push((b"head", head));
+    tables.push((b"hhea", hhea));
+    tables.push((b"hmtx", hmtx));
+    if variable {
+        tables.push((b"fvar", vec![0u8; 16]));
+    }
+    let directory = 12 + 16 * tables.len();
+    let mut out = vec![0u8, 1, 0, 0];
+    out.extend((tables.len() as u16).to_be_bytes());
+    out.extend([0u8; 6]);
+    let mut offset = directory;
+    let mut hmtx_at = 0;
+    for (tag, body) in &tables {
+        if *tag == b"hmtx" {
+            hmtx_at = offset;
+        }
+        out.extend(tag.iter());
+        out.extend([0u8; 4]);
+        out.extend((offset as u32).to_be_bytes());
+        out.extend((body.len() as u32).to_be_bytes());
+        offset += body.len();
+    }
+    for (_, body) in &tables {
+        out.extend(body);
+    }
+    (out, hmtx_at)
+}
+
+/// #297: the PDF's width of a Hangul syllable that the font draws narrower than the em is made the em (so that the gap the layout leaves between the syllables is part of the glyph, and a
+/// program that extracts the text finds the word, not `종 이 상 자`); the other glyphs, a syllable that is already an em wide, and a variable font's are left.
+#[test]
+fn a_hangul_syllable_narrower_than_the_em_is_made_the_em_wide_in_the_pdf() {
+    let (data, hmtx) = font_with_metrics(1000, &[500, 865, 1000, 800], false);
+    let characters: std::collections::HashMap<u32, String> = [(0, "a"), (1, "종"), (2, "가"), (3, "이")].into_iter().map(|(g, c)| (g, c.to_string())).collect();
+    let patches = crate::pdf_vector::hangul_advance_patches(&data, 0, &characters);
+    // Glyph 1 (865) and glyph 3 (800) are patched; glyph 2 is an em already; glyph 0 is Latin.
+    let mut got = patches.clone();
+    got.sort();
+    assert_eq!(got, vec![(hmtx + 4, 1000u16.to_be_bytes()), (hmtx + 12, 1000u16.to_be_bytes())], "{patches:?}");
+    let (variable, _) = font_with_metrics(1000, &[500, 865], true);
+    assert!(crate::pdf_vector::hangul_advance_patches(&variable, 0, &characters).is_empty(), "a variable font is left");
+}

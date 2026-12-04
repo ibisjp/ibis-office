@@ -239,6 +239,8 @@ pub(crate) fn chain_tests() -> Vec<(&'static str, fn())> {
         ("pptx::ibis_features_wrap_works_with_a_middle_anchor_and_a_turned_text_box", wrap_anchor_and_turned),
         ("pptx::ibis_features_the_panel_sets_the_wrap_and_its_four_distances", panel_distances),
         ("pptx::ibis_features_text_in_columns_wraps_round_a_picture_horizontal_and_vertical", columns_wrap),
+        ("pptx::issue132_a_picture_in_the_rear_column_keeps_the_columns", rear_column_wrap),
+        ("pptx::issue132_a_picture_over_the_lower_rear_column_and_out_of_the_box_keeps_the_columns", rear_column_out_of_the_box),
         ("pptx::ibis_features_a_chain_sends_on_what_the_wrap_leaves_no_room_for", chain_wrap),
         ("pptx::ibis_features_columns_in_a_chain_wrap_round_a_picture_and_send_text_on", chain_columns_wrap),
     ]
@@ -494,6 +496,112 @@ fn columns_wrap() {
         // The picture crosses both columns: the characters keep off it in each of them, and both have some.
         let (left, right) = (wrapped.iter().filter(|c| c[0] < rect[0] + (rect[2] - rect[0]) / 2.0).count(), wrapped.iter().filter(|c| c[0] >= rect[0] + (rect[2] - rect[0]) / 2.0).count());
         assert!(left > 0 && right > 0, "text on both sides of the picture's middle: {left} {right}");
+    }
+}
+
+/// #132 (reopened): the picture lies over the **rear** column only (the right one in horizontal text, the lower in vertical): the wrap must keep the columns (both have text, in their own halves).
+fn rear_column_wrap() {
+    for vertical in [false, true] {
+        let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+        let (picture, text) = columns_box(&mut s, vertical, 2);
+        // The picture goes over the rear column's middle.
+        s.update(|e, _, cx| {
+            let slide = e.slide().id;
+            let area = e.slide().shape(text).unwrap().frame;
+            let f = e.slide().shape(picture).unwrap().frame;
+            let frame = if vertical {
+                EmuRect::new(area.x + area.width / 2 - f.width / 2, area.y + area.height * 3 / 4 - f.height / 2, f.width, f.height)
+            } else {
+                EmuRect::new(area.x + area.width * 3 / 4 - f.width / 2, area.y + area.height / 2 - f.height / 2, f.width, f.height)
+            };
+            e.run(vec![ibis_doc_model::Command::SetFrame { slide, frames: vec![(picture, frame)], with_attached: false }], cx);
+            e.set_selection(vec![picture]);
+        });
+        s.update(|e, _, _| e.set_selection(Vec::new()));
+        let free = painted(&mut s, text);
+        s.update(|e, _, _| e.set_selection(vec![picture]));
+        wrap_with(&mut s, ObjectWrapKind::Square);
+        let rect = picture_rect(&mut s, picture);
+        s.update(|e, _, _| e.set_selection(Vec::new()));
+        let wrapped = painted(&mut s, text);
+        s.screenshot(if vertical { "rear-column-vertical" } else { "rear-column" });
+        assert_eq!(wrapped.len(), free.len(), "all the text is still there (vertical {vertical})");
+        let inside: Vec<_> = wrapped.iter().filter(|c| overlaps_by(**c, rect, 2.0)).take(3).collect();
+        assert!(inside.is_empty(), "no character is in the picture's rectangle (vertical {vertical}): {rect:?} {inside:?}");
+        // The columns stay: the characters of the first column are in the first half of the box, those of the rear column in the second half (in each half there is text).
+        let frame = s.with(|e, _| {
+            let layout = e.slide_layout().unwrap();
+            let f = e.slide().shape(text).unwrap().frame;
+            [f32::from(layout.origin.x + layout.to_px(f.x)), f32::from(layout.origin.y + layout.to_px(f.y)), f32::from(layout.origin.x + layout.to_px(f.x + f.width)), f32::from(layout.origin.y + layout.to_px(f.y + f.height))]
+        });
+        let (mid_x, mid_y) = ((frame[0] + frame[2]) / 2.0, (frame[1] + frame[3]) / 2.0);
+        let (first, rear) = if vertical {
+            (wrapped.iter().filter(|c| c[3] <= mid_y + 1.0).count(), wrapped.iter().filter(|c| c[1] >= mid_y - 1.0).count())
+        } else {
+            (wrapped.iter().filter(|c| c[2] <= mid_x + 1.0).count(), wrapped.iter().filter(|c| c[0] >= mid_x - 1.0).count())
+        };
+        let ys = (wrapped.iter().map(|c| c[1]).fold(f32::MAX, f32::min), wrapped.iter().map(|c| c[3]).fold(f32::MIN, f32::max));
+        let xs = (wrapped.iter().map(|c| c[0]).fold(f32::MAX, f32::min), wrapped.iter().map(|c| c[2]).fold(f32::MIN, f32::max));
+        assert!(first > 0 && rear > 0, "text in the first and in the rear column (vertical {vertical}): {first} and {rear}; frame {frame:?} chars x {xs:?} y {ys:?} picture {rect:?}");
+        // A character does not stand across the box's middle (a text that lost its columns runs across it).
+        let across = wrapped.iter().filter(|c| if vertical { c[1] < mid_y - 2.0 && c[3] > mid_y + 2.0 } else { c[0] < mid_x - 2.0 && c[2] > mid_x + 2.0 }).count();
+        assert!(across == 0, "no character across the columns' middle (vertical {vertical}): {across}");
+    }
+}
+
+/// #132 (reopened a second time, the user's picture of 2026-11-28): the picture lies over the lower part of the rear column and goes out of the box (past its right and lower edges in
+/// horizontal text; past its left edge and lower one in vertical): the lines of the first column below the picture's top stay in the first column, not run across the box.
+fn rear_column_out_of_the_box() {
+    for vertical in [false, true] {
+        let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+        let (picture, text) = columns_box(&mut s, vertical, 2);
+        // The user's text is Japanese (a character can end a line anywhere: a Latin word wider than the room a narrow lane leaves would stand over the picture's edge, which is a text that
+        // cannot be broken, not what the report is about).
+        s.update(|e, _, cx| {
+            let slide = e.slide().id;
+            let area = e.slide().shape(text).unwrap().frame;
+            let japanese = Shape::text_box(ShapeId(0), area, "明治以降における日本の洋式公園の普及は、欧米の近代都市計画の導入と、国民の保健衛生・憩いの場の確保という明確な近代化の目的を持って進められました。".repeat(8));
+            let mut body = e.slide().shape(text).unwrap().text_body().unwrap().clone();
+            body.paragraphs = japanese.text_body().unwrap().paragraphs.clone();
+            e.run(vec![ibis_doc_model::Command::SetTextBody { slide, shape: text, body }], cx);
+        });
+        s.update(|e, _, cx| {
+            let slide = e.slide().id;
+            let a = e.slide().shape(text).unwrap().frame;
+            // (As in the picture: horizontal, from 64 % of the box's width and 58 % of its height to beyond its right and lower edges; vertical, from beyond its left edge to 31 % of the
+            // width, from 73 % of the height to beyond the lower edge.)
+            let frame = if vertical {
+                EmuRect::new(a.x - a.width * 62 / 100, a.y + a.height * 73 / 100, a.width * 93 / 100, a.height / 2)
+            } else {
+                EmuRect::new(a.x + a.width * 64 / 100, a.y + a.height * 58 / 100, a.width * 3 / 4, a.height * 6 / 10)
+            };
+            e.run(vec![ibis_doc_model::Command::SetFrame { slide, frames: vec![(picture, frame)], with_attached: false }], cx);
+            e.set_selection(vec![picture]);
+        });
+        s.update(|e, _, _| e.set_selection(Vec::new()));
+        let free = painted(&mut s, text);
+        s.update(|e, _, _| e.set_selection(vec![picture]));
+        wrap_with(&mut s, ObjectWrapKind::Square);
+        let rect = picture_rect(&mut s, picture);
+        s.update(|e, _, _| e.set_selection(Vec::new()));
+        let wrapped = painted(&mut s, text);
+        s.screenshot(if vertical { "rear-column-out-vertical" } else { "rear-column-out" });
+        assert_eq!(wrapped.len(), free.len(), "all the text is still there (vertical {vertical})");
+        let inside: Vec<_> = wrapped.iter().filter(|c| overlaps_by(**c, rect, 2.0)).take(3).collect();
+        let frame = s.with(|e, _| {
+            let layout = e.slide_layout().unwrap();
+            let f = e.slide().shape(text).unwrap().frame;
+            [f32::from(layout.origin.x + layout.to_px(f.x)), f32::from(layout.origin.y + layout.to_px(f.y)), f32::from(layout.origin.x + layout.to_px(f.x + f.width)), f32::from(layout.origin.y + layout.to_px(f.y + f.height))]
+        });
+        let mut line_xs: Vec<[f32; 4]> = wrapped.iter().filter(|c| c[0] > rect[2] - 40.0 && c[0] < rect[2] + 8.0 && c[1] < rect[3] + 20.0 && c[3] > frame[1] + 60.0).copied().collect();
+        line_xs.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
+        assert!(inside.is_empty(), "no character is in the picture's rectangle (vertical {vertical}): picture {rect:?} box {frame:?} {inside:?} line x {line_xs:?}");
+        let (mid_x, mid_y) = ((frame[0] + frame[2]) / 2.0, (frame[1] + frame[3]) / 2.0);
+        let across = wrapped.iter().filter(|c| if vertical { c[1] < mid_y - 2.0 && c[3] > mid_y + 2.0 } else { c[0] < mid_x - 2.0 && c[2] > mid_x + 2.0 }).count();
+        assert!(across == 0, "no character across the columns' middle (vertical {vertical}): {across}; frame {frame:?} picture {rect:?}");
+        // The first column keeps its width in the lines below the picture's top too: no character of it is beyond the box's middle.
+        let beyond = wrapped.iter().filter(|c| if vertical { c[3] > mid_y + 2.0 && c[1] < mid_y } else { c[2] > mid_x + 2.0 && c[0] < mid_x }).count();
+        assert!(beyond == 0, "(vertical {vertical}): {beyond} characters of the first column are past the middle");
     }
 }
 

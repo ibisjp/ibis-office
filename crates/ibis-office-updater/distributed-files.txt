@@ -14,3 +14,6 @@ Resources/Licenses/license.md
 
 # 0.8.7: the MCP server (GitHub issue #159), next to ibisOffice.exe
 ibisOffice-mcp.exe
+
+# 0.8.11: the Explorer thumbnail and preview handlers (K0106), in bin/ (K0112; never shipped beside ibisOffice.exe)
+bin/ibis_office_shellext.dll

@@ -16,7 +16,7 @@ use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -45,7 +45,7 @@ pub struct DocPropertiesPanel {
 }
 
 #[ibis_office_macros::editor_ext(PropertiesPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// Open the Document Properties sidebar panel for the workbook.
     pub fn open_sheet_doc_properties_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let (props, sheet_count, cell_count, defined_names_count) = {
@@ -186,8 +186,7 @@ impl SlideEditor {
         new_props.company = opt(company);
         new_props.custom = custom;
 
-        let command = ibis_doc_model::Command::Sheet(ibis_doc_model::SheetCommand::SetDocumentProperties(new_props));
-        self.execute(vec![command], cx);
+        crate::document_values::WORKBOOK_PROPERTIES.set(self, new_props, cx);
         if let Some(p) = self.sheet_state_mut().and_then(|s| s.panels.properties.as_mut()) {
             p.message = text("docx.properties-panel.document-properties-updated").to_string();
         }

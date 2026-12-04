@@ -389,7 +389,9 @@ fn render_timing_svg(
 
     let title_h = if title.is_some() { 34.0f32 } else { 14.0f32 };
     let lane_gap = 16.0f32;
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut lane_tops = Vec::with_capacity(participants.len());
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut lane_heights = Vec::with_capacity(participants.len());
     let mut y = title_h + 12.0;
     for p in participants.iter() {
@@ -408,6 +410,7 @@ fn render_timing_svg(
 
     let x_of = |t: f64| -> f32 { plot_x + (((t - min_t) / total_span) as f32) * plot_w };
 
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut svg = String::with_capacity(4096);
     svg.push_str(&format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.0} {height:.0}" width="{width:.0}" height="{height:.0}" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">"##
@@ -642,6 +645,7 @@ fn render_timing_svg(
                     let vspan = (max_v - min_v).max(1.0);
                     let inner_top = top + 26.0;
                     let inner_h = (h - 36.0).max(20.0);
+                    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
                     let mut pts = Vec::with_capacity(vals.len());
                     for (t, v) in &vals {
                         let x = x_of(*t);

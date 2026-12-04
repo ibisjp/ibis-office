@@ -9,7 +9,7 @@ use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::*;
 use ibis_doc_model::{Block, FlowCommand, FlowDocument, FlowPos, ParaChange, flow_command};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The heading level of body block `index`.
@@ -40,6 +40,7 @@ fn has_section(block: &Block) -> bool {
 
 /// The document as shown with the headings `collapsed` closed: without the blocks under
 /// them. `None` when none of them is a heading with something under it.
+// limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
 pub(crate) fn collapsed_view(doc: &FlowDocument, collapsed: &std::collections::BTreeSet<u32>) -> Option<FlowDocument> {
     let mut hidden = vec![false; doc.body.len()];
     let mut any = false;
@@ -60,7 +61,7 @@ pub(crate) fn collapsed_view(doc: &FlowDocument, collapsed: &std::collections::B
 }
 
 #[ibis_office_macros::editor_ext(OutlineOps)]
-impl SlideEditor {
+impl BaseEditor {
     /// The body index of the heading the caret is under.
     fn heading_index_at_caret(&self) -> Option<usize> {
         let (start, _) = self.ordered_selection()?;
@@ -75,16 +76,24 @@ impl SlideEditor {
         let Some(index) = self.heading_index_at_caret() else { return false };
         let Some(doc) = self.flow() else { return false };
         let mut commands = Vec::new();
+        let mut defined: Vec<String> = Vec::new();
         for i in range_of(doc, index) {
             let (Some(level), Block::Paragraph(p)) = (level_at(doc, i), &doc.body[i]) else { continue };
             let target = level as i32 + delta;
-            let id = (1..=9).contains(&target).then(|| doc.styles.paragraph_style_named(&format!("heading {target}"))).flatten();
-            let Some(id) = id else {
+            // The heading the document has, or Word's definition of it (K0144: written into the document in the same edit).
+            let found = (1..=9).contains(&target).then(|| ibis_formats::builtin_styles::ensure(&doc.styles, &format!("heading {target}"))).flatten();
+            let Some((added, id)) = found else {
                 self.status = Some(crate::shell::i18n::text("docx.outline-ops.heading-level-cannot-changed-any"));
                 cx.notify();
                 return false;
             };
-            commands.push(FlowCommand::SetParagraphFormat { first: p.id, last: p.id, change: ParaChange::Style(Some(id.to_string())) });
+            for (style_id, style) in added {
+                if !defined.contains(&style_id) {
+                    defined.push(style_id.clone());
+                    commands.push(FlowCommand::SetStyle { id: style_id, style: Some(style) });
+                }
+            }
+            commands.push(FlowCommand::SetParagraphFormat { first: p.id, last: p.id, change: ParaChange::Style(Some(id)) });
         }
         let keep = self.text_selection();
         let done = !commands.is_empty() && self.run_flow(commands, cx);
@@ -164,7 +173,7 @@ impl Render for DraggedHeadingView {
 }
 
 #[ibis_office_macros::editor_ext(OutlineOps2)]
-impl SlideEditor {
+impl BaseEditor {
     /// ナビゲーション ペインでの章移動 (the drag): heading `id` with what is under it goes before the heading `before`. Whether it was done.
     pub(crate) fn move_heading_to(&mut self, id: u32, before: u32, cx: &mut Context<Self>) -> bool {
         let Some(doc) = self.flow() else { return false };
@@ -208,13 +217,15 @@ impl SlideEditor {
         }
         let above = (0..index).rev().find_map(|i| level_at(doc, i));
         let level = above.map_or(1, |l| (l + 1).min(9));
-        let Some(style) = doc.styles.paragraph_style_named(&format!("heading {level}")).map(str::to_string) else {
+        let Some((added, style)) = ibis_formats::builtin_styles::ensure(&doc.styles, &format!("heading {level}")) else {
             self.status = Some(crate::shell::i18n::text("docx.outline-ops.heading-level-cannot-changed-any"));
             cx.notify();
             return false;
         };
         let keep = self.text_selection();
-        let done = self.run_flow(vec![FlowCommand::SetParagraphFormat { first: start.para, last: start.para, change: ParaChange::Style(Some(style)) }], cx);
+        let mut commands: Vec<FlowCommand> = added.into_iter().map(|(id, style)| FlowCommand::SetStyle { id, style: Some(style) }).collect();
+        commands.push(FlowCommand::SetParagraphFormat { first: start.para, last: start.para, change: ParaChange::Style(Some(style)) });
+        let done = self.run_flow(commands, cx);
         if let (Some((a, c)), Some(state)) = (keep, self.doc_state_mut()) {
             state.anchor = (a != c).then_some(a);
             state.caret = Some(c);

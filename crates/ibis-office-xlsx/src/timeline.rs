@@ -10,7 +10,7 @@ use ibis_doc_model::slicer::locate_pivot;
 use ibis_doc_model::timeline::{Timeline, TimelineHit, first_shown, period_at_x, scroll_at_thumb_x};
 use ibis_doc_model::{CellValue, Command, EmuRect, ShapeId, ShapeKind, SheetCommand, SlideId};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -30,7 +30,7 @@ pub(crate) struct TimelineDrag {
 }
 
 #[ibis_office_macros::editor_ext(TimelineExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// A press on a timeline shape (`false`: not on any part of it, the press is for the shape).
     pub(crate) fn timeline_press(&mut self, shape: ShapeId, event: &MouseDownEvent, cx: &mut Context<Self>) -> bool {
         let Some(layout) = self.slide_layout() else { return false };

@@ -233,6 +233,7 @@ impl Parser {
     }
 
     /// `name(args…)` of the function form, or a bare string.
+    // limit-ok: the rule of a text in memory (tests/limits_nesting.rs draws 20,000 levels of brackets)
     fn call(&mut self) -> Option<Rr> {
         match self.peek()?.clone() {
             Tok::Str(s) => {
@@ -325,6 +326,7 @@ const GAP: f32 = 10.0;
 const ARC: f32 = 10.0;
 
 /// (width, height above the line, height below).
+// limit-ok: the rule of a text in memory (tests/limits_nesting.rs draws 20,000 levels of brackets)
 fn measure(e: &Rr) -> (f32, f32, f32) {
     match e {
         Rr::Term(s) | Rr::NonTerm(s) | Rr::Special(s) => (estimate_text_width(s, FONT).max(8.0) + 24.0, 12.0, 12.0),
@@ -358,6 +360,7 @@ fn measure(e: &Rr) -> (f32, f32, f32) {
     }
 }
 
+// limit-ok: the rule of a text in memory (tests/limits_nesting.rs draws 20,000 levels of brackets)
 fn draw(e: &Rr, x: f32, y: f32, svg: &mut String) {
     let line = |svg: &mut String, x1: f32, x2: f32, y: f32| {
         if x2 > x1 + 0.05 {

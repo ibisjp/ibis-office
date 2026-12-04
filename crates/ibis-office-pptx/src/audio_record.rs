@@ -10,11 +10,12 @@ use gpui_kit::*;
 use ibis_doc_model::{Clip, Command, EmuRect, MediaFormat, Picture, Shape, ShapeId, ShapeKind};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::ext::*;
 
 /// Generates a valid RIFF PCM 16-bit 8000Hz mono WAV audio byte sequence.
+// limit-ok: the length is that of the recording the user makes now (it is held in memory as it is made), not a number read from a file
 pub(crate) fn generate_recorded_wav(duration_secs: f32) -> Vec<u8> {
     let sample_rate = 8000u32;
     let num_samples = (sample_rate as f32 * duration_secs.max(0.1)) as usize;
@@ -62,7 +63,7 @@ pub(crate) struct AudioRecordPanel {
 }
 
 #[ibis_office_macros::editor_ext(AudioRecord)]
-impl SlideEditor {
+impl BaseEditor {
     /// 挿入 > オーディオ > オーディオの録音…: opens the audio record sidebar panel.
     pub fn open_audio_record_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);

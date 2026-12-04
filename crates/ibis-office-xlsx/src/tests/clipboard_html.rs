@@ -8,7 +8,7 @@
 //! 1,000 and 2,000 with a fill and borders). Excel itself was not asked to paste anything here (not tried).
 
 use super::SheetSteps;
-use crate::shell::scenario::{Scenario, repo_root};
+use crate::shell::scenario::{fixture, Scenario};
 use crate::native_shape_clipboard::html_of_bytes;
 use crate::clipboard_html::read;
 use ibis_doc_model::sheet_command::StyleChange;
@@ -26,7 +26,7 @@ fn number(cell: &crate::clipboard_html::HtmlCell) -> Option<f64> {
 
 /// The table Excel for Mac copied: a fill, borders, a number format, `align`, a text cell and numbers typed as text of the display.
 pub(super) fn excel_mac_table() {
-    let path = repo_root().join("test/github-issue/83/0-public.html.bin");
+    let path = fixture("test/github-issue/83/0-public.html.bin");
     let Ok(bytes) = std::fs::read(&path) else {
         eprintln!("no {}: skipped", path.display());
         return;

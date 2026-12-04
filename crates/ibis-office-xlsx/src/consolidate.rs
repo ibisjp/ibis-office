@@ -16,7 +16,7 @@ use ibis_doc_model::{Command, ConsolidateFunction, DataConsolidate, SheetCommand
 
 use super::dedupe_edit::column_name;
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -34,7 +34,7 @@ pub struct ConsolidatePanel {
 }
 
 #[ibis_office_macros::editor_ext(ConsolidateExt)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn current_sheet_qualified_range_string(&self) -> Option<String> {
         let r = self.selected_range()?;
         let sname = self
@@ -211,14 +211,13 @@ impl SlideEditor {
         let mut body = v_flex().gap_2().px(px(16.)).py(px(8.)).p_0();
 
         // 1. 集計方法 (Function)
-        body = body.child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.function")));
         let choices = ConsolidateFunction::ALL.iter().map(|&f| {
             crate::shell::chrome::MenuItem::new("consolidate-function",text(f.label())).checked(p.function==f).on(move|this,_,cx|{
                 if let Some(p)=this.wb_mut().panels.consolidate.as_mut(){p.function=f;}
                 cx.notify();
             }).into()
         }).collect();
-        body=body.child(mark("function",div().w(crate::shell::chrome::FIELD_WIDTH).child(crate::shell::chrome::Dropdown::from_entries("consolidate-fn",text(p.function.label()),choices,true,0,&cx.weak_entity()).into_any_element()).into_any_element()));
+        body=body.child(crate::shell::chrome::dropdown_row(text("_xlsx.function"), mark("function",crate::shell::chrome::Dropdown::from_entries("consolidate-fn",text(p.function.label()),choices,true,0,&cx.weak_entity()).into_any_element())));
 
         // 2. 参照範囲 (Reference input)
         body = body.child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.references")));
@@ -310,7 +309,7 @@ impl SlideEditor {
         // 4. 統合の基準 (Use labels in)
         body = body.child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.use-labels-in")));
         let top_labels = p.top_labels;
-        body = body.child(mark(
+        body = body.child(crate::shell::chrome::checkbox_row("", [mark(
             "top-labels",
             crate::shell::chrome::checkbox_button("consolidate-top", crate::shell::i18n::format("_xlsx.mark-top-row", &[("mark", &"")]).trim().to_string(), top_labels, false, cx.listener(|this, _, _, cx| {
                     if let Some(p) = this.wb_mut().panels.consolidate.as_mut() {
@@ -319,9 +318,9 @@ impl SlideEditor {
                     cx.notify();
                 }))
                 .into_any_element(),
-        ));
+        )]));
         let left_labels = p.left_labels;
-        body = body.child(mark(
+        body = body.child(crate::shell::chrome::checkbox_row("", [mark(
             "left-labels",
             crate::shell::chrome::checkbox_button("consolidate-left", crate::shell::i18n::format("_xlsx.mark-left-column", &[("mark", &"")]).trim().to_string(), left_labels, false, cx.listener(|this, _, _, cx| {
                     if let Some(p) = this.wb_mut().panels.consolidate.as_mut() {
@@ -330,11 +329,11 @@ impl SlideEditor {
                     cx.notify();
                 }))
                 .into_any_element(),
-        ));
+        )]));
 
         // 5. 連動 (Link)
         let link = p.link;
-        body = body.child(mark(
+        body = body.child(crate::shell::chrome::checkbox_row("", [mark(
             "link",
             crate::shell::chrome::checkbox_button("consolidate-link", crate::shell::i18n::format("_xlsx.mark-create-links-to-source-data", &[("mark", &"")]).trim().to_string(), link, false, cx.listener(|this, _, _, cx| {
                     if let Some(p) = this.wb_mut().panels.consolidate.as_mut() {
@@ -343,7 +342,7 @@ impl SlideEditor {
                     cx.notify();
                 }))
                 .into_any_element(),
-        ));
+        )]));
 
         if !p.message.is_empty() {
             body = body.children(crate::shell::chrome::panel_message(&p.message));

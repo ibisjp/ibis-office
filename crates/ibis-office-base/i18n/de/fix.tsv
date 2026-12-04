@@ -1,0 +1,600 @@
+# ibisOffice UI text (German): fix. key<TAB>text (shell/i18n.rs).
+fix.dedupe-edit.my-data-has-headers	Meine Daten haben Überschriften: Ja
+fix.dedupe-edit.my-data-has-headers-off	Meine Daten haben Überschriften: Nein
+fix.dedupe-edit.columns-compare	Zu vergleichende Spalten
+fix.dedupe-edit.unselect-all	Alle abwählen
+fix.dedupe-edit.remove-duplicates	Duplikate entfernen
+fix.goto-special.select	Auswählen
+fix.goto-special.constants	Konstanten
+fix.goto-special.blanks	Leerzellen
+fix.goto-special.current-region	Aktueller Bereich
+fix.goto-special.last-cell	Letzte Zelle
+fix.goto-special.visible-cells-only	Nur sichtbare Zellen
+fix.goto-special.text	Text
+fix.goto-special.logicals	Wahrheitswerte
+fix.goto-special.errors	Fehler
+fix.goto-special.go-special	Gehe zu Spezial
+fix.text-columns.enter-break-positions-character	Geben Sie die Trennpositionen als Zeichenanzahl von 1 oder mehr an, durch Kommas getrennt (z. B. 3, 8).
+fix.text-columns.enter-break-positions-e-g	Geben Sie die Trennpositionen ein (z. B. 3, 8).
+fix.text-columns.select-least-one-delimiter	Wählen Sie mindestens ein Trennzeichen aus.
+fix.text-columns.other-1-character	Andere (1 Zeichen)
+fix.text-columns.only-one-column-can-converted	Es kann jeweils nur eine Spalte umgewandelt werden.
+fix.text-columns.enter-destination-cell-e-g	Geben Sie die Zielzelle ein (z. B. B1).
+fix.text-columns.there-no-data-split	Es sind keine Daten zum Teilen vorhanden.
+fix.text-columns.there-already-data-here-replace	Hier sind bereits Daten vorhanden. Um sie zu ersetzen, klicken Sie erneut auf Teilen.
+fix.text-columns.delimiters	Trennzeichen
+fix.text-columns.fixed-width	Feste Breite
+fix.text-columns.break-positions-characters-start	Trennpositionen (Zeichen ab Anfang)
+fix.text-columns.tab	Tabulator
+fix.text-columns.semicolon	Semikolon
+fix.text-columns.comma	Komma
+fix.text-columns.space	Leerzeichen
+fix.text-columns.treat-consecutive-delimiters-one	Aufeinanderfolgende Trennzeichen als eines behandeln
+fix.text-columns.destination	Ziel
+fix.text-columns.preview	Vorschau
+fix.text-columns.replace	Ersetzen
+fix.text-columns.split	Teilen
+fix.text-columns.text-columns	Text in Spalten
+fix.validation.value-does-not-match-data	Dieser Wert entspricht nicht den Datenüberprüfungsregeln für diese Zelle.
+fix.validation.input-message-optional	Eingabemeldung (optional)
+fix.pivot-options.data	Daten
+fix.goto.footnote	Fußnote
+fix.goto.endnote	Endnote
+fix.help-panels.start	Beginnen bei
+fix.dedupe-edit.select-all	Alle auswählen
+fix.validation.clear-all	Alle löschen
+fix.pivot.settings	Einstellungen
+dedupe.done	{gone} doppelte Werte gefunden und entfernt; {left} eindeutige Werte verbleiben.
+dedupe.column-heading	Spalte {column} ({heading})
+dedupe.column	Spalte {column}
+text-columns.done	{rows} Zeilen geteilt.
+text-columns.source	Zu teilende Zellen: {cells}
+text-columns.quote	Textqualifizierer: {quote}
+text-columns.format	Datenformat der Spalte: {format}
+goto-special.done	{count} Zellen ausgewählt.
+edit.refused	Das ist nicht möglich ({error}).
+flash-fill.done	Auto-Ausfüllen: {count} Zellen ausgefüllt.
+fix.misc.flash-fill-couldn-t-recognize	Das Auto-Ausfüllen konnte kein Muster erkennen. Geben Sie in der Spalte ein Beispiel ein und versuchen Sie es erneut.
+fix.validation.any-value	Beliebiger Wert
+fix.validation.whole-number	Ganze Zahl
+fix.validation.decimal	Dezimalzahl
+fix.validation.list	Liste
+fix.validation.text-length	Textlänge
+fix.validation.between	zwischen
+fix.validation.not-between	nicht zwischen
+fix.validation.equal	gleich
+fix.validation.not-equal	ungleich
+fix.validation.greater-than	größer als
+fix.validation.less-than	kleiner als
+fix.validation.greater-than-equal	größer oder gleich
+fix.validation.less-than-equal	kleiner oder gleich
+fix.validation.stop	Stopp
+fix.validation.warning	Warnung
+fix.validation.information	Informationen
+fix.validation.allow	Zulassen
+fix.validation.source	Quelle
+fix.validation.ignore-blank	Leerzellen ignorieren
+fix.validation.cell-dropdown	Dropdown-Liste in der Zelle
+fix.validation.input-message	Eingabemeldung
+fix.validation.error-alert	Fehlermeldung
+fix.validation.show-input-message-when-cell	Eingabemeldung anzeigen, wenn die Zelle ausgewählt ist
+fix.validation.show-error-alert-after-invalid	Fehlermeldung nach ungültiger Eingabe anzeigen
+fix.validation.value-range-formula-list-comma	Wert, Bereich oder Formel (eine Liste: durch Kommas getrennt)
+fix.validation.second-value-between	Zweiter Wert (für „zwischen“)
+fix.validation.enter-source	Geben Sie die Quelle ein.
+fix.validation.enter-formula	Geben Sie eine Formel ein.
+fix.validation.validation-rule-set	Die Gültigkeitsregel ist festgelegt.
+fix.validation.validation-rules-cleared	Die Gültigkeitsregeln wurden gelöscht.
+xlsx.protect-sheet	Blatt schützen…
+xlsx.unprotect-sheet	Blattschutz aufheben…
+xlsx.lock-cells	Zelle sperren
+xlsx.hide-formulas	Formeln ausblenden
+fix.protection.cell-chart-you-re-trying	Die Zelle oder das Diagramm, das Sie ändern möchten, befindet sich auf einem geschützten Blatt. Um eine Änderung vorzunehmen, heben Sie den Blattschutz auf. Möglicherweise werden Sie aufgefordert, ein Kennwort einzugeben.
+fix.protection.select-locked-cells	Gesperrte Zellen auswählen
+fix.protection.select-unlocked-cells	Entsperrte Zellen auswählen
+fix.protection.format-cells	Zellen formatieren
+fix.protection.format-columns	Spalten formatieren
+fix.protection.format-rows	Zeilen formatieren
+fix.protection.insert-columns	Spalten einfügen
+fix.protection.insert-rows	Zeilen einfügen
+fix.protection.insert-hyperlinks	Hyperlinks einfügen
+fix.protection.delete-columns	Spalten löschen
+fix.protection.delete-rows	Zeilen löschen
+fix.protection.use-autofilter	AutoFilter verwenden
+fix.protection.use-pivottable-pivotchart	PivotTable und PivotChart verwenden
+fix.protection.edit-objects	Objekte bearbeiten
+fix.protection.edit-scenarios	Szenarien bearbeiten
+fix.protection.password-optional	Kennwort (optional)
+fix.protection.reenter-password	Kennwort erneut eingeben
+fix.protection.protect-worksheet-contents-locked	Arbeitsblatt und Inhalt gesperrter Zellen schützen
+fix.protection.allow-all-users-worksheet	Allen Benutzern dieses Arbeitsblatts erlauben,
+fix.protection.unprotect-sheet	Blattschutz aufheben
+fix.protection.protect-sheet	Blatt schützen
+fix.protection.unprotect	Schutz aufheben
+fix.protection.protect-sheet-2	Blatt schützen
+fix.protection.confirmation-password-not	Das Bestätigungskennwort ist nicht identisch.
+fix.protection.password-you-supplied-not-correct	Das eingegebene Kennwort ist nicht korrekt.
+xlsx.series	Reihe…
+fix.series.series	Reihe
+fix.series.type	Typ
+fix.series.date-unit	Datumseinheit
+fix.series.day	Tag
+fix.series.weekday	Wochentag
+fix.series.month	Monat
+fix.series.year	Jahr
+fix.series.step-value	Schrittwert
+fix.series.stop-value	Endwert
+fix.series.enter-step-value	Geben Sie einen Schrittwert ein.
+fix.series.enter-number-date-stop-value	Geben Sie eine Zahl oder ein Datum als Endwert ein.
+fix.series.enter-stop-value-fill-one	Geben Sie einen Endwert ein, um ab einer Zelle auszufüllen.
+fix.series.enter-number-date-first-cell	Geben Sie in der ersten Zelle eine Zahl oder ein Datum ein.
+page-setup.bad	Geben Sie eine Zahl von 0 oder mehr (mm) für {field} ein.
+fix.help-panels.left-inside	Links (innen)
+fix.help-panels.right-outside	Rechts (außen)
+fix.help-panels.gutter	Bundsteg
+fix.help-panels.gutter-position	Position des Bundstegs
+fix.help-panels.mirror-margins	Seitenränder spiegeln
+fix.help-panels.header-footer-edge	Kopf- und Fußzeile (vom Rand)
+fix.help-panels.top	Oben
+fix.help-panels.center	Mitte
+fix.help-panels.bottom	Unten
+fix.help-panels.margins-too-large-paper	Die Seitenränder sind zu groß für das Papier.
+fix.help-panels.page-setup-changed	Die Seiteneinrichtung wurde geändert.
+fix.help-panels.footnote-endnote	Fußnote und Endnote
+fix.help-panels.location	Position
+fix.help-panels.bottom-page	Unten auf der Seite
+fix.help-panels.below-text	Unter dem Text
+fix.help-panels.end-section	Ende des Abschnitts
+fix.help-panels.end-document	Ende des Dokuments
+fix.help-panels.number-format	Zahlenformat
+fix.help-panels.numbering	Nummerierung
+fix.help-panels.continuous	Fortlaufend
+fix.help-panels.restart-each-section	In jedem Abschnitt neu beginnen
+fix.help-panels.restart-each-page	Auf jeder Seite neu beginnen
+fix.help-panels.enter-whole-number-1-more	Geben Sie eine ganze Zahl von 1 oder mehr für „Beginnen bei“ ein.
+fix.help-panels.footnote-endnote-settings-changed	Die Einstellungen für Fußnoten und Endnoten wurden geändert.
+docx.list.format	Zahlenformat
+docx.list.suffix	Nummer folgen mit
+docx.list.suffix-tab	Tabstopp
+docx.list.suffix-space	Leerzeichen
+docx.list.suffix-none	Nichts
+docx.bookmark	Textmarke…
+fix.help-panels.bookmark	Textmarke
+fix.help-panels.bookmark-name	Name der Textmarke
+fix.common.add	Hinzufügen
+fix.help-panels.hidden-bookmarks	Ausgeblendete Textmarken
+fix.help-panels.bookmark-name-must-begin-letter	Ein Textmarkenname muss mit einem Buchstaben beginnen und darf nur Buchstaben, Zahlen und _ enthalten (bis zu 40 Zeichen).
+fix.help-panels.bookmark-added	Die Textmarke wurde hinzugefügt.
+fix.help-panels.bookmark-deleted	Die Textmarke wurde gelöscht.
+fix.list-formats.japanese-counting	Japanische Zählweise
+fix.list-formats.iroha	Iroha
+docx.watermark	Wasserzeichen…
+fix.help-panels.watermark	Wasserzeichen
+fix.help-panels.remove-watermark	Wasserzeichen entfernen
+fix.help-panels.semitransparent	Halbtransparent
+fix.help-panels.diagonal	Diagonal
+fix.print.horizontal	Horizontal
+fix.help-panels.confidential	VERTRAULICH
+fix.help-panels.do-not-copy	NICHT KOPIEREN
+fix.help-panels.asap	SOFORT
+fix.help-panels.draft	ENTWURF
+fix.help-panels.sample	MUSTER
+fix.help-panels.urgent	DRINGEND
+fix.help-panels.silver	Silber
+docx.style.new	Neue Formatvorlage…
+fix.style-new.new-style	Neue Formatvorlage
+fix.style-new.paragraph	Absatz
+fix.style-new.style-based	Basiert auf
+fix.style-new.style-following-paragraph	Formatvorlage für den folgenden Absatz
+fix.style-new.change-base	Basis ändern
+fix.style-new.style-name-based	Formatvorlage „{name}“ basiert auf
+fix.style-new.enter-name-style	Geben Sie einen Namen für die Formatvorlage ein.
+fix.style-new.style-name-already-exists	Eine Formatvorlage mit diesem Namen ist bereits vorhanden.
+fix.style-new.there-no-style-named-name	Es gibt keine Formatvorlage mit dem Namen „{name}“.
+fix.misc.style-name-created	Die Formatvorlage „{name}“ wurde erstellt.
+fix.style-new.style-can-t-base-based	Diese Formatvorlage kann nicht als Basis dienen (sie basiert auf dieser).
+fix.style-new.base-style-changed	Die Basisformatvorlage wurde geändert.
+docx.cstyle	Zeichenformatvorlagen
+docx.cstyle.clear	Zeichenformatvorlage löschen
+app.settings	Einstellungen…
+fix.right-tabs.chart-editor	Diagramm-Editor
+fix.right-tabs.format	Format
+fix.file-actions.opened-preview-press-p-print	In Vorschau geöffnet. Drücken Sie ⌘P zum Drucken.
+app.file.print	Drucken…
+fix.symbols.punctuation-symbols	Satzzeichen und Symbole
+fix.symbols.mathematical-operators	Mathematische Operatoren
+fix.symbols.greek	Griechisch
+fix.symbols.box-drawing-shapes	Rahmenzeichnung und Formen
+fix.symbols.circled-numbers-units	Umkreiste Zahlen und Einheiten
+fix.symbols.symbols-special-characters	Symbole und Sonderzeichen
+about.version	Version {version}
+about.license	Bereitgestellt unter AGPL-3.0-only oder einer kommerziellen Lizenz.
+about.hwp-spec-credit	Der HWP-Import beruht auf der veröffentlichten Spezifikation von Hancom.
+about.update-available	Eine neue Version ist verfügbar.
+fix.picture-panel.rotate-flip	Drehen und Spiegeln
+fix.picture-panel.rotate-left-90	Um 90° nach links drehen
+fix.picture-panel.rotate-right-90	Um 90° nach rechts drehen
+fix.picture-panel.flip-horizontal	Horizontal spiegeln
+fix.picture-panel.flip-vertical	Vertikal spiegeln
+fix.picture-panel.crop	Zuschneiden
+fix.picture-panel.apply-crop	Zuschnitt anwenden
+fix.picture-panel.enter-crop-number-0-up	Geben Sie den Zuschnitt als Zahl von 0 bis unter 100 (%) ein.
+fix.picture-panel.top-plus-bottom-left-plus	Oben plus unten sowie links plus rechts müssen jeweils unter 100 % liegen.
+fix.toolbar.don-t-add-space-between	Zwischen Absätzen mit gleicher Formatvorlage keinen Abstand einfügen
+fix.toolbar.none-0-pt	Keine (0 pt)
+fix.toolbar.1-pt-above	1 pt und mehr
+fix.toolbar.10-pt-above	10 pt und mehr
+fix.toolbar.12-pt-above-default	12 pt und mehr (Standard)
+fix.toolbar.14-pt-above	14 pt und mehr
+fix.toolbar.16-pt-above	16 pt und mehr
+fix.toolbar.18-pt-above	18 pt und mehr
+fix.toolbar.clear-setting	Einstellung löschen
+xlsx.print-options	Druckoptionen
+xlsx.print.gridlines	Gitternetzlinien
+xlsx.print.headings	Überschriften
+xlsx.print.black-white	Schwarzweiß
+xlsx.print.draft	Entwurf
+fix.print.columns-repeat-left	Links zu wiederholende Spalten
+fix.print.use-selected-columns	Ausgewählte Spalten verwenden
+fix.print.columns-repeat-left-cols-printed	Links zu wiederholende Spalten: {cols} (links auf jeder Seite gedruckt)
+fix.print.columns-repeat-left-none	Links zu wiederholende Spalten: keine
+fix.print.postcard	Postkarte
+fix.print.center-page	Auf Seite zentrieren
+fix.print.vertical	Vertikal
+pptx.insert-chart.pie-of-pie	Kreis aus Kreis
+pptx.insert-chart.bar-of-pie	Balken aus Kreis
+fix.chart-edit.pie-chart-type	Typ des Kreis-aus-Kreis-Diagramms
+fix.chart-edit.pie-pie	Kreis aus Kreis
+fix.chart-edit.bar-pie	Balken aus Kreis
+fix.chart-edit.split-series	Reihen aufteilen nach
+fix.chart-edit.percent	%
+fix.chart-edit.split-position-value	Aufteilungsposition / Wert
+fix.chart-edit.second-plot-size	Größe des zweiten Diagrammbereichs
+fix.chart-edit.enter-number-split-position-value	Geben Sie eine Zahl für die Aufteilungsposition / den Wert ein.
+fix.chart-edit.enter-integer-between-5-200	Geben Sie für die Größe des zweiten Diagrammbereichs eine ganze Zahl zwischen 5 und 200 ein.
+pptx.insert-chart.stock-hlc	Kurs (Hoch-Tief-Schluss)
+pptx.insert-chart.stock-ohlc	Kurs (Eröffnung-Hoch-Tief-Schluss)
+pptx.insert-chart.stock-vhlc	Kurs (Volumen-Hoch-Tief-Schluss)
+pptx.insert-chart.stock-vohlc	Kurs (Volumen-Eröffnung-Hoch-Tief-Schluss)
+fix.chart-edit.stock-chart-options	Optionen für Kursdiagramm
+fix.chart-edit.high-low-lines	Hoch-Tief-Linien
+fix.chart-edit.up-down-bars	Auf-/Ab-Balken
+fix.chart-edit.drop-lines	Abfalllinien
+xlsx.chart-series	Reihe
+xlsx.chart-series-add	+ Reihe hinzufügen
+xlsx.chart-series-last-error	Die letzte Reihe kann nicht gelöscht werden.
+xlsx.chart-series-reorder-error	Die Reihen dieses Diagramms können nicht neu angeordnet werden.
+xlsx.chart-series-add-error	Diesem Diagramm kann keine Reihe hinzugefügt werden.
+xlsx.chart-series-delete-error	Die Reihen dieses Diagramms können nicht gelöscht werden.
+xlsx.arrange-all	Alle anordnen...
+xlsx.arrange-windows	Fenster anordnen
+xlsx.arrange-tiled	Nebeneinander
+xlsx.arrange-horizontal	Horizontal
+xlsx.arrange-vertical	Vertikal
+xlsx.arrange-cascade	Überlappend
+xlsx.arrange-active-only	Fenster der aktiven Arbeitsmappe
+fix.arrange-windows.arrange-windows	Fenster anordnen
+fix.arrange-windows.arrange	Anordnen
+fix.arrange-windows.tiled	Nebeneinander
+fix.arrange-windows.horizontal	Horizontal
+fix.arrange-windows.vertical	Vertikal
+fix.arrange-windows.cascade	Überlappend
+fix.arrange-windows.windows-active-workbook	Fenster der aktiven Arbeitsmappe
+xlsx.new-window	Neues Fenster
+fix.misc.new-window	Neues Fenster
+fix.editor.do-you-want-save-changes	Möchten Sie die Änderungen speichern?
+fix.editor.don-t-save	Nicht speichern
+xlsx.sync-scrolling	Synchrones Scrollen
+xlsx.reset-window-position	Fensterposition zurücksetzen
+fix.misc.view-side-side	Nebeneinander anzeigen
+fix.misc.synchronous-scrolling	Synchrones Scrollen
+fix.misc.reset-window-position	Fensterposition zurücksetzen
+xlsx.compatibility.title	Kompatibilitätsprüfung
+xlsx.compatibility.desc	Prüft die Arbeitsmappe auf Funktionen, die von früheren Excel-Versionen (97–2003) nicht unterstützt werden, und fasst die Probleme zusammen.
+xlsx.compatibility.passed	Keine Kompatibilitätsprobleme gefunden
+xlsx.compatibility.passed-sub	Diese Arbeitsmappe enthält keine Funktionen, die in Excel 97–2003 zu einem erheblichen Funktionsverlust führen.
+xlsx.compatibility.significant	Erheblicher Funktionsverlust
+xlsx.compatibility.minor	Geringfügiger Qualitätsverlust
+xlsx.compatibility.recheck	Erneut prüfen
+xlsx.compatibility.recheck-done	Kompatibilitätsprüfung erneut ausgewertet.
+fix.misc.check-compatibility	Kompatibilitätsprüfung…
+fix.misc.compatibility-checker	Kompatibilitätsprüfung
+fix.misc.significant-loss-functionality	Erheblicher Funktionsverlust
+fix.misc.minor-loss-fidelity	Geringfügiger Qualitätsverlust
+fix.misc.recheck	Erneut prüfen
+xlsx.autorecover-settings	AutoWiederherstellen-Einstellungen…
+xlsx.autorecover.settings-title	AutoWiederherstellen-Einstellungen
+xlsx.autorecover.section-general	Allgemeine Einstellungen
+xlsx.autorecover.enabled-label	AutoWiederherstellen-Informationen speichern alle
+xlsx.autorecover.interval-label	Intervall
+xlsx.autorecover.interval-minutes-unit	Minuten
+xlsx.autorecover.keep-unsaved-label	Die zuletzt automatisch wiederhergestellte Version behalten, wenn ich ohne Speichern schließe
+xlsx.autorecover.section-location	Dateispeicherort
+xlsx.autorecover.location-label	Speicherort für AutoWiederherstellen-Dateien
+xlsx.autorecover.reset-location	Auf Standard zurücksetzen
+xlsx.autorecover.section-workbook	Aktuelle Arbeitsmappe
+xlsx.autorecover.disable-workbook-label	AutoWiederherstellen nur für diese Arbeitsmappe deaktivieren
+xlsx.autorecover.save-now-btn	AutoWiederherstellen-Daten jetzt speichern
+xlsx.autorecover.save-btn	Einstellungen speichern
+xlsx.autorecover.saved-msg	Einstellungen gespeichert.
+xlsx.autorecover.error-interval	Bitte geben Sie ein Intervall zwischen 1 und 120 Minuten an.
+xlsx.autorecover.error-path	Der Zielordner konnte nicht erstellt werden
+xlsx.autorecover.now-done	AutoWiederherstellen-Momentaufnahme gespeichert
+xlsx.autorecover.now-failed	Die AutoWiederherstellen-Momentaufnahme konnte nicht gespeichert werden
+xlsx.autorecover.banner-text	[AutoWiederherstellen] Diese Arbeitsmappe wurde nach einem unerwarteten Schließen wiederhergestellt. Speichern Sie sie, um Ihre Änderungen zu behalten.
+xlsx.autorecover.save-as	Speichern unter
+xlsx.autorecover.discard	Verwerfen
+xlsx.autorecover.wasm-save-unsupported	AutoWiederherstellen-Momentaufnahmen werden in der Browserversion nicht unterstützt
+xlsx.recover-unsaved	Nicht gespeicherte Arbeitsmappen wiederherstellen…
+xlsx.recover.title	Nicht gespeicherte Arbeitsmappen wiederherstellen
+xlsx.recover.panel-desc	Liste der automatischen Sicherungen von Arbeitsmappen, die ohne Speichern geschlossen wurden.
+xlsx.recover.empty-title	Keine nicht gespeicherten Arbeitsmappen zum Wiederherstellen
+xlsx.recover.empty-desc	Dateien, die ohne Speichern oder nach einem unerwarteten Beenden geschlossen wurden, erscheinen hier.
+xlsx.recover.date-label	Datum
+xlsx.recover.size-label	Größe
+xlsx.recover.opened-status	Wiederhergestellte Arbeitsmappe geöffnet
+xlsx.recover.open-failed	Datei konnte nicht geöffnet werden
+xlsx.recover.deleted-msg	Wiederhergestellte Datei gelöscht.
+xlsx.recover.all-deleted-msg	Alle wiederhergestellten Dateien gelöscht.
+xlsx.recover.clear-all	Alle löschen
+xlsx.recover.rescan	Neu durchsuchen
+xlsx.recover.wasm-unsupported	Das Wiederherstellen nicht gespeicherter Arbeitsmappen wird in der Browserversion nicht unterstützt
+xlsx.backup-save-settings	Sicherung und Speichereinstellungen…
+xlsx.backupsave.panel-title	Sicherung und Speichern – Einstellungen
+xlsx.backupsave.section-default-loc	Standardspeicherort
+xlsx.backupsave.default-loc-desc	Legen Sie den Standardordner fest, der beim Speichern neuer Arbeitsmappen verwendet wird.
+xlsx.backupsave.reset-default-loc	Auf Standard zurücksetzen
+xlsx.backupsave.section-backup	Sicherungskopie erstellen
+xlsx.backupsave.always-backup-label	Beim Speichern immer eine Sicherungskopie erstellen
+xlsx.backupsave.backup-format-label	Sicherungsformat
+xlsx.backupsave.format-xlk	Excel-kompatibel (.xlk)
+xlsx.backupsave.format-xlsx	Excel-Arbeitsmappe (.xlsx)
+xlsx.backupsave.backup-location-label	Speicherort
+xlsx.backupsave.loc-same-folder	Gleicher Ordner wie die Originaldatei
+xlsx.backupsave.loc-custom-folder	Eigener Ordner
+xlsx.backupsave.custom-folder-label	Zielordner für die Sicherung
+xlsx.backupsave.section-workbook	Einstellungen der aktuellen Arbeitsmappe
+xlsx.backupsave.wb-backup-label	Für diese Arbeitsmappe immer eine Sicherung erstellen
+xlsx.backupsave.backup-now-btn	Jetzt Sicherung erstellen
+xlsx.backupsave.error-default-path	Der Standardordner zum Speichern konnte nicht erstellt werden
+xlsx.backupsave.error-backup-path	Der Zielordner für die Sicherung konnte nicht erstellt werden
+xlsx.backupsave.save-failed	Einstellungen konnten nicht gespeichert werden
+xlsx.backupsave.saved-msg	Einstellungen gespeichert.
+xlsx.backupsave.wasm-unsupported	Sicherungseinstellungen werden in der Browserversion nicht unterstützt
+xlsx.backupsave.backup-now-done	Sicherung erstellt
+xlsx.backupsave.backup-now-failed	Die Sicherung konnte nicht erstellt werden
+xlsx.backupsave.need-save-first	Die Arbeitsmappe ist noch nicht gespeichert. Speichern Sie sie bitte zuerst.
+xlsx.backupsave.save-settings-btn	Einstellungen speichern
+xlsx.open-and-repair	Beschädigte Arbeitsmappe reparieren…
+xlsx.repair.title	Beschädigte Arbeitsmappe reparieren
+xlsx.repair.desc	Beschädigte Excel-Arbeitsmappen reparieren oder Formeln und Werte extrahieren.
+xlsx.repair.file-label	Zu reparierende Arbeitsmappe
+xlsx.repair.browse-btn	Durchsuchen…
+xlsx.repair.prompt-file	Zu reparierende Arbeitsmappe auswählen
+xlsx.repair.mode-label	Reparaturoptionen
+xlsx.repair.mode-repair	Reparieren (empfohlen)
+xlsx.repair.mode-repair-desc	So viele Daten, Formatierungen und Formeln wie möglich wiederherstellen.
+xlsx.repair.mode-formulas	Daten extrahieren: Formeln wiederherstellen
+xlsx.repair.mode-formulas-desc	Formeln und Werte extrahieren, Formatvorlagen und Objekte entfernen.
+xlsx.repair.mode-values	Daten extrahieren: in Werte umwandeln
+xlsx.repair.mode-values-desc	Formeln in statische berechnete Werte umwandeln und sicher extrahieren.
+xlsx.repair.execute-btn	Reparieren und öffnen
+xlsx.repair.close-btn	Schließen
+xlsx.repair.error-no-file	Keine Datei angegeben.
+xlsx.repair.error-not-found	Die angegebene Datei wurde nicht gefunden.
+xlsx.repair.error-read	Datei konnte nicht gelesen werden
+xlsx.repair.error-failed	Die Arbeitsmappe konnte nicht repariert werden
+xlsx.repair.success-msg	Arbeitsmappe erfolgreich repariert.
+xlsx.repair.banner-default	[Repariert] Diese Arbeitsmappe wurde von einer Beschädigung repariert. Prüfen Sie das Ergebnis und speichern Sie es als neue Datei.
+xlsx.repair.banner-tag	Repariert
+xlsx.repair.banner-advice	Prüfen Sie das Ergebnis und speichern Sie es als neue Datei.
+xlsx.repair.show-report-btn	Bericht anzeigen
+xlsx.repair.banner-close	Ausblenden
+xlsx.insert.wordart	WordArt
+xlsx.insert.wordart-styles	WordArt-Formatvorlagen
+xlsx.text.warp	Transformieren
+xlsx.text.wordart-styles	WordArt-Formatvorlagen
+xlsx.wordart.style1	Füllung: Schwarz, Text 1
+xlsx.wordart.style2	Füllung: Blau, Akzent 1, Schatten
+xlsx.wordart.style3	Füllung: Orange, Akzent 2, Kontur
+xlsx.wordart.style4	Füllung: Weiß, Kontur: Schwarz
+xlsx.wordart.style5	Füllung: Gold, Schatten
+xlsx.wordart.style6	Füllung: Blau, Kontur: Weiß, Schatten
+xlsx.text.warp.none	Keine Transformation
+xlsx.text.warp.arch-up	Bogen nach oben
+xlsx.text.warp.arch-down	Bogen nach unten
+xlsx.text.warp.circle	Kreis
+xlsx.text.warp.button	Schaltfläche
+xlsx.text.warp.curve-up	Kurve nach oben
+xlsx.text.warp.curve-down	Kurve nach unten
+xlsx.text.warp.wave1	Welle 1
+xlsx.text.warp.wave2	Welle 2
+xlsx.text.warp.double-wave1	Doppelwelle 1
+xlsx.text.warp.inflate	Aufblasen
+xlsx.text.warp.deflate	Abflachen
+xlsx.text.warp.stop	Stopp
+xlsx.text.warp.triangle	Dreieck
+xlsx.text.warp.triangle-inverted	Umgekehrtes Dreieck
+xlsx.text.warp.chevron	Chevron
+xlsx.text.warp.chevron-inverted	Umgekehrter Chevron
+xlsx.text.warp.fade-right	Nach rechts ausblenden
+xlsx.text.warp.fade-left	Nach links ausblenden
+xlsx.text.warp.fade-up	Nach oben ausblenden
+xlsx.text.warp.fade-down	Nach unten ausblenden
+xlsx.chart.save-template	Als Vorlage speichern…
+xlsx.chart-save-template	Als Vorlage speichern…
+xlsx.chart.apply-template	Vorlage anwenden…
+xlsx.chart-apply-template	Vorlage anwenden…
+fix.chart-template.chart-template	Diagrammvorlage
+fix.chart-template.apply-template	Vorlage anwenden
+fix.chart-template.save-template	Als Vorlage speichern
+fix.chart-template.template-name	Vorlagenname
+fix.chart-template.saved-templates	Gespeicherte Vorlagen
+fix.chart-template.no-saved-templates-found	Keine gespeicherten Vorlagen gefunden.
+fix.chart-template.apply-file	Aus Datei anwenden…
+fix.chart-template.select-chart-template	Diagrammvorlage auswählen
+fix.chart-template.invalid-template-name	Ungültiger Vorlagenname.
+fix.chart-template.please-select-template-apply	Bitte wählen Sie eine Vorlage zum Anwenden aus.
+fix.chart-edit.surface-type	Oberflächentyp
+fix.chart-edit.3-d-surface	3D-Oberfläche
+fix.chart-edit.3-d-wireframe	3D-Drahtgitteroberfläche
+fix.chart-edit.contour	Konturen
+fix.chart-edit.wireframe-contour	Drahtgitter-Konturen
+pptx.insert-chart.surface-3d	3D-Oberfläche
+pptx.insert-chart.surface-3d-wireframe	3D-Drahtgitteroberfläche
+pptx.insert-chart.contour	Konturen
+pptx.insert-chart.contour-wireframe	Drahtgitter-Konturen
+xlsx.insert-pivot-chart	PivotChart…
+xlsx.pivot-chart	PivotChart
+xlsx.pivot-chart-source	Verbundene PivotTable
+xlsx.pivot-chart-open-fields	PivotTable-Felder…
+xlsx.pivot-chart-inserted	PivotChart eingefügt
+xlsx.toggle-phonetic	Furigana ein-/ausblenden
+xlsx.phonetic-edit	Furigana bearbeiten…
+fix.phonetic.edit-furigana	Furigana bearbeiten
+fix.phonetic.furigana	Furigana
+fix.phonetic.cell	Zelle
+
+
+fix.font-name.yu-mincho	Yu Mincho
+fix.font-name.yu-gothic	Yu Gothic
+fix.font-name.ms-mincho	MS Mincho
+fix.font-name.ms-gothic	MS Gothic
+fix.font-name.biz-udp-mincho	BIZ UDPMincho
+fix.font-name.biz-udp-gothic	BIZ UDPGothic
+help.update-log	Update-Protokoll anzeigen
+fix.update.found	Eine neue Version von ibisOffice ist verfügbar. Möchten Sie aktualisieren?
+fix.update.found.detail	Version {version} (Sie haben {current}). ibisOffice wird beendet und zum Aktualisieren neu gestartet.
+fix.update.yes	Ja
+fix.update.open-site	Downloadseite öffnen
+fix.update.no	Nein
+fix.update.failed	ibisOffice konnte nicht aktualisiert werden.
+fix.update.failed.detail	Laden Sie es von der Downloadseite erneut herunter und installieren Sie es: {url}
+fix.update.translocated.detail	Verschieben Sie ibisOffice.app in den Ordner „Programme“ und öffnen Sie es erneut; dann kann es sich selbst automatisch aktualisieren.
+fix.update.setting	Beim Start nach Updates suchen
+fix.update.setting.note	Wenn eine neuere Version vorhanden ist, lädt ibisOffice sie herunter und fragt, ob aktualisiert werden soll.
+fix.update.log-path	Update-Protokoll: {log}
+fix.formula-bar.expand	Bearbeitungsleiste erweitern
+fix.formula-bar.collapse	Bearbeitungsleiste reduzieren
+xlsx.chart-type	Diagrammtyp
+fix.validation.continue	Fortfahren?
+fix.validation.cancel	Abbrechen
+fix.move.overwrite	Sollen die Inhalte der Zielzellen ersetzt werden?
+fix.move.ok	OK
+fix.menu.search-placeholder	Suchen
+fix.menu.not-found	Nicht gefunden
+help.check-update	Nach Updates suchen
+fix.update.latest	ibisOffice ist auf dem neuesten Stand.
+fix.update.latest.detail	Sie haben Version {current}.
+fix.update.check-failed	Nach Updates konnte nicht gesucht werden.
+fix.update.check-failed.detail	Prüfen Sie, ob Sie mit dem Internet verbunden sind, und versuchen Sie es erneut.
+
+# Zugriffstasten der Menüzeilen (Windows und Linux): ein einzelner ASCII-Buchstabe oder eine Ziffer; ohne Angabe vergibt die Anwendung automatisch einen Buchstaben (shell/access_key.rs).
+access.file.new	n
+access.file.open	o
+access.file.recent	r
+access.file.save	s
+access.file.save-as	a
+access.file.copy	y
+access.file.export	e
+access.file.print	p
+access.file.info	i
+access.tools.settings	t
+access.file.close	c
+access.file.page-setup	u
+access.edit.undo	u
+access.edit.redo	r
+access.edit.cut	t
+access.edit.copy	c
+access.edit.paste	p
+access.docx.paste-special	s
+access.edit.copy-format	o
+access.edit.paste-format	m
+access.edit.select-all	a
+access.edit.delete	d
+access.edit.duplicate	i
+access.edit.find-replace	f
+access.docx.find.next	n
+access.docx.find.previous	v
+access.docx.go-to	g
+access.insert.table	t
+access.insert.image	p
+access.insert.shape	s
+access.insert.chart	c
+access.insert.link	l
+access.insert.comment	m
+access.review.comments	c
+access.insert.text-box	x
+access.insert.equation	q
+access.insert.symbol	y
+access.docx.bookmark	k
+access.docx.xref	r
+access.docx.header-footer	h
+access.docx.page-break	b
+access.pptx.insert.wordart	w
+access.view.zoom	z
+access.view.fullscreen	f
+access.window.new-window	n
+access.window.arrange-all	a
+access.window.cascade	c
+access.window.tile-side-by-side	s
+access.window.tile-stacked	t
+access.help.help	h
+access.help.search	s
+access.help.shortcuts	k
+access.help.check-update	u
+access.help.about	a
+access.tools.spelling	s
+access.tools.word-count	w
+access.tools.dictionary	d
+access.tools.accessibility	a
+fix.update.user-files	Dieser Ordner enthält {count} Datei(en), die nicht zu ibisOffice gehören. Das Update löscht sie nicht. Zur Sicherheit empfehlen wir, sie in einen anderen Ordner zu verschieben.
+fix.update.manual	Eine neue Version {version} ist verfügbar.
+fix.update.flatpak.detail	Holen Sie sich auf der Downloadseite die .flatpak-Datei für Ihr System (x86_64 oder aarch64) und installieren Sie sie mit diesem Befehl erneut: {command}
+fix.update.source.detail	Aktualisieren Sie den Quellcode und erstellen Sie ihn erneut. Downloadseite: {url}
+fix.update.copy-command	Befehl kopieren
+menu.group.wrap-text	Textumbruch
+help.register-desktop	Zur Liste der Apps hinzufügen
+help.setup	Einrichtung
+pptx.print-panel.paper	Papier
+pptx.print-panel.paper-own	Eigene Größe der Folien
+pptx.print-panel.fit-paper	Seiten an das Papier anpassen
+docx.show-form-fill	Formulareingabe…
+docx.form-fill.title	Formulareingabe
+docx.form-fill.empty	Dieses Dokument hat keine Eingabefelder. Setzen Sie die Einfügemarke in ein Inhaltssteuerelement für Nur-Text und geben Sie unten eine Feld-ID an; das Feld erscheint dann hier.
+docx.form-fill.count	Eingabefelder: {count}
+docx.form-fill.define	Feldeinrichtung
+docx.form-fill.define-hint	Gibt dem Nur-Text-Steuerelement an der Einfügemarke eine Feld-ID (Buchstaben, Ziffern, . _ -). Steuerelemente mit derselben ID werden gemeinsam ausgefüllt.
+docx.form-fill.tag	Das Steuerelement an der Einfügemarke zu einem Feld machen
+docx.form-fill.tagged	Das Steuerelement ist jetzt ein Eingabefeld.
+docx.form-fill.bad-id	Verwenden Sie in einer Feld-ID nur Buchstaben, Ziffern, . _ -.
+docx.form-fill.not-in-control	Die Einfügemarke befindet sich nicht in einem Nur-Text-Steuerelement.
+docx.form-fill.form-id	Formular-ID des zu schreibenden Datensatzes
+docx.form-fill.bad-form-id	Verwenden Sie in der Formular-ID nur Buchstaben, Ziffern, . _ -.
+docx.form-fill.export-csv	Als CSV schreiben
+docx.form-fill.export-json	Als JSON schreiben
+docx.form-fill.exported	Geschrieben
+docx.form-fill.load-csv	CSV lesen
+docx.form-fill.csv-loaded	{count} Zeilen der CSV gelesen; die erste füllt das Formular aus.
+docx.form-fill.csv-empty	Die CSV enthält keine Zeilen.
+docx.form-fill.csv-native-only	Das Lesen einer CSV ist in der Browserversion noch nicht verfügbar.
+docx.form-fill.prev	Vorige Zeile
+docx.form-fill.next	Nächste Zeile
+docx.form-fill.write-documents	Ausgefüllte Dokumente schreiben
+docx.form-fill.write-needs-file	Speichern Sie das Formular zuerst; seine Datei ist die Vorlage der Dokumente.
+docx.form-fill.write-needs-csv	Lesen Sie zuerst eine CSV; jede Zeile ergibt ein Dokument.
+docx.form-fill.write-definition	Wählen Sie die Formulardefinition (JSON oder YAML)
+docx.form-fill.write-done	{count} Dokumente (record-1.docx ...) in den Ordner geschrieben.
+docx.form-fill.load-definition	Eine Formulardefinition lesen
+docx.form-fill.make-definition	Formulardefinition erstellen (jedes Feld als Text)
+docx.form-fill.definition-loaded	Die Definition von {count} Feldern gelesen (Typ, maxChars, Format).
+docx.form-fill.too-long	{chars} Zeichen; die Grenze ist {max}.
+docx.form-fill.not-number	Geben Sie eine Zahl ein (Ziffern und ein Dezimalpunkt, keine Kommas oder Einheiten).
+docx.form-fill.export-refused	Nicht geschrieben: Korrigieren Sie zuerst diese Felder: {fields}
+fix.update.log-none	Es gibt noch kein Update-Protokoll.
+fix.update.log-unreadable	Das Update-Protokoll konnte nicht gelesen werden: {reason}
+fix.update.log-title	{name} (schreibgeschützt)
+shape.fill-transparency	Transparenz der Füllung
+shape.line-transparency	Transparenz der Linie
+shape.picture-transparency	Transparenz des Bildes
+xlsx.chart.select-data	Daten auswählen…

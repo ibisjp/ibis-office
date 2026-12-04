@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! GitHub issue #262: the formatting marks of a document window. They are shown from the start (as the settings' defaults say), each
+//! GitHub issue #262: the formatting marks of a document window. Their defaults are Word's (タブ・スペース・隠し文字・任意指定のハイフン off: the reopen of the issue), each
 //! of Word's items (タブ・スペース・段落記号・改行・隠し文字・任意指定のハイフン・アンカー) is chosen in ツール > 設定… > ドキュメント, a change reaches the
 //! windows already open, and the marks are a bright light blue, not grey.
 use crate::shell::scenario::Scenario;
 use crate::ext::*;
 use crate::shell::settings_dialog::DOCX_MARKS;
 
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/fixtures/issue262/expected_default_marks.rs"));
+
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
-        ("docx::issue262_the_marks_are_shown_from_the_start_each_item_by_its_setting", defaults_and_items),
+        ("docx::issue262_the_marks_follow_words_defaults_each_item_by_its_setting", defaults_and_items),
         ("docx::issue262_a_change_of_the_settings_reaches_the_open_window", change_reaches_open_window),
         ("docx::issue262_the_marks_are_painted_in_light_blue_and_only_the_chosen_ones", painted),
     ]
@@ -38,40 +40,61 @@ fn options(s: &mut Scenario) -> crate::prefs::FormattingMarksOptions {
     s.with(|e, _| e.doc_prefs().formatting_marks_options)
 }
 
+fn flags_of(o: &crate::prefs::FormattingMarksOptions) -> [bool; 7] {
+    [o.show_tabs, o.show_spaces, o.show_paragraph_marks, o.show_line_breaks, o.show_hidden_text, o.show_optional_hyphens, o.show_object_anchors]
+}
+
 fn defaults_and_items() {
     let _restore = Restore;
     set_all(None);
+    // T25, T30: a new window with no setting has Word's defaults, from the table apart from `DOCX_MARKS`, and the button is off.
     let o = {
         let mut s = Scenario::open("test/editing/docx-report.docx");
         let o = options(&mut s);
         assert!(!s.with(|e, _| e.doc_prefs().formatting_marks_open), "the ¶ button is off: the items alone show the marks");
         o
     };
-    // Shown from the start: all but 隠し文字 (it changes what the page shows, as in Word).
-    assert!(o.show_tabs && o.show_spaces && o.show_paragraph_marks && o.show_line_breaks && o.show_optional_hyphens && o.show_object_anchors, "{o:?}");
-    assert!(!o.show_hidden_text, "hidden text is not shown by default");
-    // Each item by its own setting: a window opened after a setting is 0 does not show that mark, and the others stay.
-    for (i, (key, _, default)) in DOCX_MARKS.iter().enumerate() {
+    for (j, (key, default)) in EXPECTED_DEFAULT.iter().enumerate() {
+        assert_eq!(flags_of(&o)[j], *default, "{key} by default: {o:?}");
+    }
+    assert_eq!(crate::prefs::FormattingMarksOptions::default(), o, "the type's own default is the windows'");
+    // T23: each item by its own setting: a window opened after one item is set the other way round shows that item the other way, and the other six stay.
+    for (i, (key, default)) in EXPECTED_DEFAULT.iter().enumerate() {
         set_all(None);
         crate::shell::settings::set(key, if *default { "0" } else { "1" });
         let mut s = Scenario::open("test/editing/docx-report.docx");
-        let o = options(&mut s);
-        let flags = [o.show_tabs, o.show_spaces, o.show_paragraph_marks, o.show_line_breaks, o.show_hidden_text, o.show_optional_hyphens, o.show_object_anchors];
-        for (j, (_, _, d)) in DOCX_MARKS.iter().enumerate() {
+        let flags = flags_of(&options(&mut s));
+        for (j, (_, d)) in EXPECTED_DEFAULT.iter().enumerate() {
             assert_eq!(flags[j], if i == j { !*d } else { *d }, "setting {key}: item {j} of {flags:?}");
         }
     }
+    // T26: every item 0, every item 1.
+    set_all(Some("0"));
+    assert_eq!(flags_of(&options(&mut Scenario::open("test/editing/docx-report.docx"))), [false; 7]);
+    set_all(Some("1"));
+    assert_eq!(flags_of(&options(&mut Scenario::open("test/editing/docx-report.docx"))), [true; 7]);
 }
 
 fn change_reaches_open_window() {
     let _restore = Restore;
     set_all(None);
+    crate::shell::settings::set("docx.marks.paragraph", "1");
     let mut s = Scenario::open("test/editing/docx-report.docx");
     assert!(options(&mut s).show_paragraph_marks);
     crate::shell::settings::set("docx.marks.paragraph", "0");
     crate::shell::settings_dialog::note_docx_marks_changed();
     s.settle();
     assert!(!options(&mut s).show_paragraph_marks, "the window read the new setting");
+    // T34: an item that is off by default (the tabs) shows as soon as the setting says 1, and goes with 0.
+    assert!(!options(&mut s).show_tabs);
+    crate::shell::settings::set("docx.marks.tabs", "1");
+    crate::shell::settings_dialog::note_docx_marks_changed();
+    s.settle();
+    assert!(options(&mut s).show_tabs, "the tabs are shown");
+    crate::shell::settings::set("docx.marks.tabs", "0");
+    crate::shell::settings_dialog::note_docx_marks_changed();
+    s.settle();
+    assert!(!options(&mut s).show_tabs, "and gone");
     // Hidden text changes the layout: the window shows it as soon as the setting says so.
     assert!(!s.with(|e, _| e.showing_hidden_text()));
     crate::shell::settings::set("docx.marks.hidden-text", "1");
@@ -99,22 +122,34 @@ fn painted() {
     // The colour itself: a bright light blue (blue full, green high, red low).
     let c = crate::prefs::MARK_COLOR;
     assert!((c & 0xff) >= 0xe0 && ((c >> 8) & 0xff) >= 0xa0 && ((c >> 16) & 0xff) <= 0x80, "{c:06x} is a bright light blue");
-    set_all(None);
+    // Every item on: the marks are painted, in light blue.
+    set_all(Some("1"));
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.size(1200., 800.);
     s.settle();
-    let shown = mark_pixels(&s.screenshot("marks-default"));
-    assert!(shown >= 20, "the marks are painted from the start, in light blue ({shown} pixels)");
+    let shown = mark_pixels(&s.screenshot("marks-all"));
+    assert!(shown >= 20, "the marks are painted in light blue ({shown} pixels)");
+    // T33: no setting (Word's defaults: the spaces and tabs are off): fewer marks than with every item on.
+    set_all(None);
+    crate::shell::settings_dialog::note_docx_marks_changed();
+    s.settle();
+    let default = mark_pixels(&s.screenshot("marks-default"));
+    assert!(default < shown, "the spaces are not marked from the start ({default} against {shown})");
     // Every item off: no mark colour in the page.
     set_all(Some("0"));
     crate::shell::settings_dialog::note_docx_marks_changed();
     s.settle();
     let none = mark_pixels(&s.screenshot("marks-none"));
     assert!(none < shown / 10, "no marks with every item off ({none} against {shown})");
-    // The paragraph mark alone.
+    // The paragraph mark alone, then with the spaces: each one more.
     crate::shell::settings::set("docx.marks.paragraph", "1");
     crate::shell::settings_dialog::note_docx_marks_changed();
     s.settle();
     let paragraph_only = mark_pixels(&s.screenshot("marks-paragraph"));
     assert!(paragraph_only > none && paragraph_only < shown, "the paragraph marks alone ({none} < {paragraph_only} < {shown})");
+    crate::shell::settings::set("docx.marks.spaces", "1");
+    crate::shell::settings_dialog::note_docx_marks_changed();
+    s.settle();
+    let with_spaces = mark_pixels(&s.screenshot("marks-paragraph-spaces"));
+    assert!(with_spaces > paragraph_only, "the spaces add marks ({paragraph_only} < {with_spaces})");
 }

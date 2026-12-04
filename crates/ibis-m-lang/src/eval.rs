@@ -367,6 +367,7 @@ impl Interp {
                 if args.len() < *min || args.len() > *max {
                     return Err(MError::expr(format!("{name}: {} arguments were passed to a function which expects {}.", args.len(), if min == max { min.to_string() } else { format!("{min} to {max}") })));
                 }
+                // limit-ok: one for each column or row of a table that is in memory
                 let mut vs = Vec::with_capacity(args.len());
                 for a in &args {
                     vs.push(a.force(self)?);
@@ -388,6 +389,7 @@ impl Interp {
                 if args.len() < *min || args.len() > *max {
                     return Err(MError::expr(format!("{name}: {} arguments were passed to a function which expects {min} to {max}.", args.len())));
                 }
+                // limit-ok: one for each column or row of a table that is in memory
                 let mut vs = Vec::with_capacity(args.len());
                 for a in &args {
                     vs.push(a.force(self)?);
@@ -543,6 +545,7 @@ impl Interp {
     }
 
     /// M equality (`=`): same type and equal; lists and records element by element (a record ignores the field order).
+    // limit-ok: a value built by the evaluator, which stops at `MAX_DEPTH` (160)
     pub fn equals(&self, a: &Value, b: &Value) -> Result<bool, MError> {
         use Value::*;
         Ok(match (a, b) {

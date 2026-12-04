@@ -6,11 +6,11 @@
 use gpui_kit::*;
 use ibis_doc_model::Command;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(EventHooks)]
-impl SlideEditor {
+impl BaseEditor {
 
     /// The font size (points) chosen in the toolbar, for the text selected.
     pub(crate) fn docx_set_font_size(&mut self, pt: f32, cx: &mut Context<Self>) {

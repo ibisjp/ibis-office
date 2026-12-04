@@ -1262,6 +1262,8 @@ pub(crate) struct SharedExtras {
     pub(crate) phonetics: Vec<Option<std::sync::Arc<str>>>,
     pub(crate) phonetic_parts: Vec<Option<RawPhonetic>>,
     pub(crate) runs: Vec<Option<std::sync::Arc<Vec<ibis_doc_model::CellRun>>>>,
+    /// The defined names (lower case) that stand for more than one cell, for where a plain formula shows `@` before a name (GitHub issue #345).
+    pub(crate) multi_names: HashSet<String>,
 }
 
 pub(crate) fn read_shared_extras(root: Option<Node>, colors: &SheetColors) -> SharedExtras {
@@ -1269,6 +1271,7 @@ pub(crate) fn read_shared_extras(root: Option<Node>, colors: &SheetColors) -> Sh
         phonetics: read_shared_phonetics(root),
         phonetic_parts: read_shared_phonetic_parts(root),
         runs: root.into_iter().flat_map(|r| children(r, "si")).map(|si| read_runs(si, colors)).collect(),
+        multi_names: HashSet::new(),
     }
 }
 
@@ -1320,6 +1323,7 @@ pub(crate) fn decode_xstring(s: &str) -> String {
         return s.to_string();
     }
     let b = s.as_bytes();
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = String::with_capacity(s.len());
     let mut i = 0;
     while i < s.len() {
@@ -1340,6 +1344,7 @@ pub(crate) fn decode_xstring(s: &str) -> String {
 /// Text encoded as SpreadsheetML escapes it (`ST_Xstring`):
 /// control characters invalid in XML 1.0 are encoded as `_xHHHH_`.
 pub(crate) fn encode_xstring(s: &str) -> String {
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = String::with_capacity(s.len());
     let chars: Vec<char> = s.chars().collect();
     let mut i = 0;
@@ -1385,6 +1390,7 @@ fn expand_fill(base: String, offset: usize, fill_char: char, col_width: f64) -> 
     if count == 0 {
         return base;
     }
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = String::with_capacity(base.len() + count * fill_char.len_utf8());
     let offset = offset.min(base.len());
     out.push_str(&base[..offset]);
@@ -1464,10 +1470,36 @@ pub(crate) fn cell_ref(reference: &str) -> Option<(u32, u32)> {
         if !c.is_ascii_uppercase() {
             return None;
         }
-        column = column * 26 + (c as u32 - 'A' as u32 + 1);
+        // Checked, and no further than the last column: a longer name is no cell (a hostile file's `ZZZZZZZZZZ5` overflowed).
+        column = column.checked_mul(26)?.checked_add(c as u32 - 'A' as u32 + 1)?;
+        if i64::from(column) > MAX_COLUMNS {
+            return None;
+        }
     }
     let row: u32 = digits.parse().ok()?;
+    if i64::from(row) > MAX_ROWS {
+        return None;
+    }
     Some((column.checked_sub(1)?, row.checked_sub(1)?))
+}
+
+/// The limits of a worksheet (GitHub issue #339: a hostile file's row 400,000,000 made a vector of that many rows, and sizes of 1e300 overflowed the sums): the rows and columns
+/// of Excel (Microsoft's "Excel specifications and limits": 1,048,576 rows by 16,384 columns, XFD), a row's height at most 409.5 pt, a column's width at most 255 characters
+/// (the same page), and a margin of at most 49 inches (the paper's largest side).
+/// (The values are `ibis_doc_model::sheet_limits`: the screen's limits are the same ones.)
+pub(crate) const MAX_ROWS: i64 = ibis_doc_model::sheet_limits::MAX_ROWS as i64;
+pub(crate) const MAX_COLUMNS: i64 = ibis_doc_model::sheet_limits::MAX_COLUMNS as i64;
+const MAX_COLUMN_CHARS: f64 = ibis_doc_model::sheet_limits::MAX_COLUMN_WIDTH_CHARS;
+const MAX_MARGIN_INCHES: f64 = ibis_doc_model::sheet_limits::MAX_MARGIN_INCHES;
+
+/// `value` between 0 and `max`; a value that is not a finite number is none (the caller's default stands).
+fn limited(value: f64, max: f64) -> Option<f64> {
+    value.is_finite().then(|| value.clamp(0.0, max))
+}
+
+/// A column width attribute (characters), as a finite number of at most 255.
+fn column_chars_attr(node: Node, name: &str) -> Option<f64> {
+    attr(node, name).and_then(|v| v.trim().parse::<f64>().ok()).and_then(|v| limited(v, MAX_COLUMN_CHARS))
 }
 
 /// The width of a column `chars` characters wide (the stored width, which
@@ -1495,11 +1527,10 @@ pub(crate) fn column_pixels_in(metrics: ExcelMetrics, chars: f64, digit: f64) ->
 /// padding.
 pub(crate) fn default_column_width(format: Option<Node>, digit: f64) -> f64 {
     format
-        .and_then(|f| attr(f, "defaultColWidth"))
-        .and_then(|v| v.parse::<f64>().ok())
+        .and_then(|f| column_chars_attr(f, "defaultColWidth"))
         .map(|w| column_pixels(w, digit))
         .unwrap_or_else(|| {
-            let base = format.and_then(|f| attr(f, "baseColWidth")).and_then(|v| v.parse::<f64>().ok()).unwrap_or(8.0);
+            let base = format.and_then(|f| column_chars_attr(f, "baseColWidth")).unwrap_or(8.0);
             let pixel = EXCEL_METRICS.pixel_pt();
             // The width of a column without `defaultColWidth` is the base width's pixels and 5 more for the cell's padding and
             // grid line, rounded up to a multiple of 8 pixels (ECMA-376 18.3.1.81 on `baseColWidth`): 8 digits of 8 px and 5 make
@@ -1779,7 +1810,7 @@ pub(crate) fn default_row_height_stored_in(metrics: ExcelMetrics, format: Option
     // without a height out by; Excel for Mac keeps it only for the MS fonts and
     // works the height out from the font otherwise.
     let ms_font = font_name.as_deref().is_some_and(|n| n.starts_with("ＭＳ") || n.starts_with("MS "));
-    let declared = format.and_then(|f| attr(f, "defaultRowHeight")).and_then(|v| v.parse::<f64>().ok());
+    let declared = format.and_then(|f| attr(f, "defaultRowHeight")).and_then(|v| v.parse::<f64>().ok()).and_then(|v| limited(v, MAX_ROW_HEIGHT_PT));
     let keeps_declared = metrics == ExcelMetrics::Windows || ms_font;
     let custom_height = format.and_then(|f| attr_bool(f, "customHeight")).unwrap_or(false) || (keeps_declared && declared.is_some());
     if custom_height {
@@ -1830,7 +1861,7 @@ fn line_height(font: Option<&str>, font_pt: f64) -> f64 {
 }
 
 /// Excel's most a row can be high (409.5 pt): a cell of many lines stops there, as Excel's automatic height does.
-pub(crate) const MAX_ROW_HEIGHT_PT: f64 = 409.5;
+pub(crate) const MAX_ROW_HEIGHT_PT: f64 = ibis_doc_model::sheet_limits::MAX_ROW_HEIGHT_PT;
 
 /// Calculate the needed row height in points for a cell with text, column width, font size and wrap setting.
 pub(crate) fn cell_needed_height(text: &str, col_chars: f64, font: Option<&str>, font_pt: f64, wrap: bool, bold: bool) -> f64 {
@@ -2003,7 +2034,7 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
     let px = |v: f64| (v * EMU_PER_POINT as f64).round() as Emu;
     let pt = |v: f64| (v * EMU_PER_POINT as f64).round() as Emu;
 
-    let default_col_chars = format.and_then(|f| attr(f, "defaultColWidth")).and_then(|v| v.parse::<f64>().ok()).unwrap_or(8.43);
+    let default_col_chars = format.and_then(|f| column_chars_attr(f, "defaultColWidth")).unwrap_or(8.43);
     // Column widths as given, by index.
     let mut widths: HashMap<u32, Emu> = HashMap::new();
     let mut col_chars: HashMap<u32, f64> = HashMap::new();
@@ -2019,6 +2050,8 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
     let mut custom_columns = std::collections::BTreeSet::new();
     let mut max_column = 0u32;
     let mut column_fonts: Vec<(u32, u32, Option<String>, u32)> = Vec::new();
+    // The `<col style>`s (first column, last column, xf) that show a border, a fill or a pattern of their own.
+    let mut column_xfs: Vec<(u32, u32, usize)> = Vec::new();
     let mut row_fonts: std::collections::BTreeMap<u32, (Option<String>, u32)> = std::collections::BTreeMap::new();
     // The styles (xf) of the cells written in each row, each once (see `Sheet::written_fonts`).
     let mut written_xfs: std::collections::BTreeMap<u32, Vec<usize>> = std::collections::BTreeMap::new();
@@ -2030,13 +2063,21 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
     let mut phonetic_details: HashMap<usize, std::sync::Arc<ibis_doc_model::PhoneticDetail>> = HashMap::new();
     for col in child(root, "cols").into_iter().flat_map(|c| children(c, "col")) {
         let (Some(min), Some(max)) = (attr_i64(col, "min"), attr_i64(col, "max")) else { continue };
+        // Inside the sheet's columns: a number past a u32 would wrap in the casts below.
+        let (min, max) = (min.clamp(1, MAX_COLUMNS), max.clamp(1, MAX_COLUMNS));
         let hidden = attr_bool(col, "hidden").unwrap_or(false);
-        let char_w = attr(col, "width").and_then(|v| v.parse::<f64>().ok()).unwrap_or(default_col_chars);
+        let char_w = column_chars_attr(col, "width").unwrap_or(default_col_chars);
         let width = column_pixels(char_w, digit);
         let level = attr_i64(col, "outlineLevel").unwrap_or(0).clamp(0, 7) as u8;
         let col_format = attr_i64(col, "style").filter(|&s| s > 0).and_then(|s| styles.formats.get(s as usize));
         column_fonts.push((min.max(1) as u32 - 1, max.clamp(1, 16_384) as u32 - 1, col_format.and_then(|f| f.style.font.clone()), col_format.map_or(0, |f| f.style.font_size)));
-        for c in (min.max(1) as u32 - 1)..(max.clamp(1, 16_384) as u32) {
+        if let Some(xf) = attr_i64(col, "style").filter(|&s| s > 0).map(|s| s as usize)
+            && let Some(format) = styles.formats.get(xf)
+            && shows_something(&format.style)
+        {
+            column_xfs.push((min.max(1) as u32 - 1, max.clamp(1, 16_384) as u32 - 1, xf));
+        }
+        for c in (min as u32 - 1)..(max.clamp(1, 16_384) as u32) {
             if level > 0 {
                 outline_columns.insert(c, level);
             }
@@ -2059,6 +2100,8 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
     let mut phonetic_shown: std::collections::HashSet<(u32, u32)> = std::collections::HashSet::new();
     let mut cell_images: Vec<ibis_doc_model::CellImage> = Vec::new();
     let mut heights: HashMap<u32, Emu> = HashMap::new();
+    // The heights custom rows declare, before they are cut to whole screen pixels (`Sheet::declared_rows`).
+    let mut declared_heights: HashMap<u32, Emu> = HashMap::new();
     // Rows Excel measures by their fonts (no `customHeight`, no wrapping text): see `Sheet::measured_rows`.
     let mut measured: std::collections::BTreeSet<u32> = std::collections::BTreeSet::new();
     let mut max_row = 0u32;
@@ -2067,6 +2110,17 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
     let mut style_index: HashMap<usize, u32> = HashMap::new();
     let mut sheet_styles: Vec<CellStyle> = Vec::new();
     let mut row_styles: Vec<(u32, u32)> = Vec::new();
+    let column_styles: Vec<(u32, u32, u32)> = column_xfs
+        .iter()
+        .filter_map(|&(first, last, xf)| {
+            let style = &styles.formats.get(xf)?.style;
+            let index = *style_index.entry(xf).or_insert_with(|| {
+                sheet_styles.push(style.clone());
+                (sheet_styles.len() - 1) as u32
+            });
+            Some((first, last, index))
+        })
+        .collect();
     // Shared formulas by index: the formula and the cell it is written for.
     let mut shared: HashMap<String, (String, u32, u32)> = HashMap::new();
     let (mut rows_seen, mut rows_reported) = (0u32, 0usize);
@@ -2094,7 +2148,7 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
             crate::progress::rows_done((end - rows_reported) as u64);
             rows_reported = end;
         }
-        let Some(r) = number.or_else(|| attr_i64(row, "r")).map(|v| (v.max(1) - 1) as u32) else { continue };
+        let Some(r) = number.or_else(|| attr_i64(row, "r")).filter(|v| (1..=MAX_ROWS).contains(v)).map(|v| (v - 1) as u32) else { continue };
         if let Some(level) = attr_i64(row, "outlineLevel").filter(|&l| l > 0) {
             outline_rows.insert(r, level.min(7) as u8);
         }
@@ -2107,7 +2161,7 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
         let mut row_ruby: Option<(Option<String>, u32, f64)> = None;
         let hidden = attr_bool(row, "hidden").unwrap_or(false);
         let custom_height = attr_bool(row, "customHeight").unwrap_or(false);
-        let declared_ht = attr(row, "ht").and_then(|v| v.parse::<f64>().ok());
+        let declared_ht = attr(row, "ht").and_then(|v| v.parse::<f64>().ok()).and_then(|v| limited(v, MAX_ROW_HEIGHT_PT));
         // Excel for Windows fits a row that has no height to what is in it (the
         // default height only for a row with nothing in it).
         let fits_content = EXCEL_METRICS == ExcelMetrics::Windows && declared_default;
@@ -2124,15 +2178,7 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
             && let Some(format) = styles.formats.get(xf)
         {
             let style = &format.style;
-            let visible = style.fill.is_some()
-                || style.gradient.is_some()
-                || style.pattern.is_some()
-                || style.left.is_some()
-                || style.right.is_some()
-                || style.top.is_some()
-                || style.bottom.is_some()
-                || style.diagonal_up.is_some()
-                || style.diagonal_down.is_some();
+            let visible = shows_something(style);
             if visible {
                 let index = *style_index.entry(xf).or_insert_with(|| {
                     sheet_styles.push(style.clone());
@@ -2184,7 +2230,11 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
             // A cell of a merged range of one row counts by its font like any other (Microsoft Excel 365 COM, tasks/doc/m72-xlsx-sales-row-heights.md:
             // A1:E1 merged, 14 pt: row 1 is 24 pt merged and unmerged, AutoFit or not); the ranges over several rows were not measured and stay out.
             let in_tall_merge = merged_cells.iter().any(|m| m.first_row != m.last_row && m.first_row <= row_index && row_index <= m.last_row && m.first_column <= column && column <= m.last_column);
-            if !in_tall_merge {
+            // An empty cell of rotated or stacked text does not make its row as tall as its font (Microsoft Excel 365 COM, Meiryo UI 11 pt
+            // in a Normal of 8 pt: an empty cell is 15.75 pt horizontal, 12 pt at 90, 45 and stacked (255); the user's organisation chart,
+            // K0145: rows of such cells are 12 pt in the PDF, 15.75 pt where we fitted them to the font). With text it sets the row by its text.
+            let empty_turned = text.is_empty() && format.is_some_and(|f| f.style.rotation != 0);
+            if !in_tall_merge && !empty_turned {
                 let list = written_xfs.entry(row_index).or_default();
                 if !list.contains(&xf) {
                     list.push(xf);
@@ -2258,6 +2308,9 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
                 let (row_input, column_input) = if flag("dt2D") { (input("r1"), input("r2")) } else if flag("dtr") { (input("r1"), None) } else { (None, input("r1")) };
                 data_tables.push(ibis_doc_model::DataTable { range, row_input, column_input });
             }
+            // A formula the file keeps as a plain one (no `cm` of dynamic arrays, not an array formula): Excel 365 shows it with the `@` where a range is wanted as one value (GitHub issue #345).
+            let plain_formula = !unqualified_attr(c, "cm").and_then(metadata_index).is_some_and(|index| dynamic_metadata.contains(&index))
+                && !elements(c).any(|n| n.has_tag_name(("http://schemas.openxmlformats.org/spreadsheetml/2006/main", "f")) && matches!(unqualified_attr(n, "t"), Some("array" | "dataTable")));
             let formula = elements(c).find(|n| n.has_tag_name(("http://schemas.openxmlformats.org/spreadsheetml/2006/main", "f"))).and_then(|f| {
                 let own = f.text().map(ibis_calc::formula::from_file).filter(|t| !t.is_empty());
                 if unqualified_attr(f, "t") != Some("shared") {
@@ -2274,7 +2327,8 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
                         Some(shift_references(text, row_index as i64 - *r0 as i64, column as i64 - *c0 as i64))
                     }
                 }
-            });
+            })
+            .map(|text| if plain_formula { ibis_calc::formula::legacy_display(&text, &|n| extras.multi_names.contains(&n.to_lowercase())) } else { text });
             let style = format.map(|f| f.style.clone()).unwrap_or_default();
             let visible = formula.is_some()
                 // Typed empty text and values hidden by number formats still
@@ -2355,6 +2409,9 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
             // Saving writes only the rows the person changed, as they set them (40 pt is written 40 pt; read again it is 39.75 pt).
             let ht = declared_ht.filter(|h| h.is_finite() && *h >= 0.0).map(|h| if EXCEL_METRICS == ExcelMetrics::Windows { (h / 0.75 + 0.01).floor() * 0.75 } else { h }).unwrap_or(stored_row_pt);
             heights.insert(r, pt(ht));
+            if EXCEL_METRICS == ExcelMetrics::Windows && let Some(h) = declared_ht.filter(|h| h.is_finite() && *h > 0.0) {
+                declared_heights.insert(r, pt(h));
+            }
             custom_rows.insert(r);
         } else if rows_as_saved && declared_ht.is_some_and(|h| h.is_finite() && h > 0.0) {
             // An .xls row without fUnsynced: Excel for Windows lays it out at its ROW height, in whole device pixels like any row
@@ -2424,6 +2481,7 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
     let view = child(root, "sheetViews").and_then(|v| child(v, "sheetView"));
     let grid_lines = view.and_then(|v| attr_bool(v, "showGridLines")).unwrap_or(true);
     let headings = view.and_then(|v| attr_bool(v, "showRowColHeaders")).unwrap_or(true);
+    let right_to_left = view.and_then(|v| attr_bool(v, "rightToLeft")).unwrap_or(false);
     let show_ruler = view.and_then(|v| attr_bool(v, "showRuler")).unwrap_or(true);
     let page_break_preview = view.and_then(|v| attr(v, "view")) == Some("pageBreakPreview");
     let page_layout = view.and_then(|v| attr(v, "view")) == Some("pageLayout");
@@ -2473,7 +2531,7 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
         let (paper_w, _) = print.page_size();
         let [left, right, _, _] = print.margins;
         let page_room_emu = ((paper_w - left - right).max(EMU_PER_INCH / 2) as f64 / (print.scale.max(10) as f64 / 100.0)).floor() as i64;
-        let used_emu: i64 = (0..max_column).map(&col_emu).sum();
+        let used_emu: i64 = (0..max_column).map(&col_emu).fold(0i64, i64::saturating_add);
         let page_limit_emu = ((used_emu.max(1) + page_room_emu - 1) / page_room_emu) * page_room_emu;
         for cell in cells.iter().filter(|c| c.kind == CellKind::Text && !c.text.is_empty()) {
             let Some(style) = sheet_styles.get(cell.style as usize) else { continue };
@@ -2492,7 +2550,7 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
             let need = text_width + 2.0 * CELL_TEXT_PADDING_PT;
             let mut reach = cell.column;
             let mut room = width_of(cell.column);
-            let mut end_emu: i64 = (0..=cell.column).map(&col_emu).sum();
+            let mut end_emu: i64 = (0..=cell.column).map(&col_emu).fold(0i64, i64::saturating_add);
             while room < need && reach < 16_383 && !occupied.contains(&(cell.row, reach + 1)) && end_emu + col_emu(reach + 1) <= page_limit_emu {
                 reach += 1;
                 room += width_of(reach);
@@ -2539,6 +2597,7 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
         merges,
         grid_lines,
         headings,
+        right_to_left,
         print_area: None,
         tab_color: None,
         outline_summary_above: false,
@@ -2556,6 +2615,7 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
         default_column: px(default_width),
         measured_rows: ibis_doc_model::Unsaved(measured_rows),
         column_fonts: ibis_doc_model::Unsaved(column_fonts),
+        column_styles: ibis_doc_model::Unsaved(column_styles),
         row_fonts: ibis_doc_model::Unsaved(row_fonts),
         written_fonts: ibis_doc_model::Unsaved(
             written_xfs
@@ -2576,9 +2636,12 @@ pub(crate) fn read_sheet(root: Node, styles: &Styles, strings: &[String], extras
         default_row_rule: ibis_doc_model::Unsaved(default_row_rule(format)),
         rows_as_saved: ibis_doc_model::Unsaved(rows_as_saved),
         printed_rows: ibis_doc_model::Unsaved(printed_rows),
+        declared_rows: ibis_doc_model::Unsaved(if declared_heights.is_empty() { Vec::new() } else { (0..max_row).map(|r| declared_heights.get(&r).copied().unwrap_or(0)).collect() }),
         printed: Default::default(),
         column_chars: ibis_doc_model::Unsaved(col_chars.iter().filter(|(_, w)| **w > 0.0).map(|(c, w)| (*c, *w)).collect()),
         printed_text_extra: Default::default(),
+        printed_kerned: Default::default(),
+        printed_font_sizes: Default::default(),
         row_ids: Default::default(),
         column_ids: Default::default(),
         hidden_rows,
@@ -3046,11 +3109,11 @@ pub(crate) fn extend_sheet(sheet: &mut Sheet, root: Node, columns: u32, rows: u3
         .into_iter()
         .flat_map(|c| children(c, "col"))
         .filter_map(|col| {
-            let (min, max) = (attr_i64(col, "min")?, attr_i64(col, "max")?);
+            let (min, max) = (attr_i64(col, "min")?.clamp(1, MAX_COLUMNS), attr_i64(col, "max")?.clamp(1, MAX_COLUMNS));
             let hidden = attr_bool(col, "hidden").unwrap_or(false);
-            let width = attr(col, "width").and_then(|v| v.parse::<f64>().ok()).map(|w| column_pixels(w, digit)).unwrap_or(default_width);
+            let width = column_chars_attr(col, "width").map(|w| column_pixels(w, digit)).unwrap_or(default_width);
             let w = if hidden { 0 } else { (width * EMU_PER_POINT as f64).round() as Emu };
-            Some(((min.max(1) as u32 - 1)..(max.clamp(1, 16_384) as u32)).map(move |c| (c, w)))
+            Some(((min as u32 - 1)..(max.clamp(1, 16_384) as u32)).map(move |c| (c, w)))
         })
         .flatten()
         .collect();
@@ -3068,6 +3131,7 @@ pub(crate) fn extend_sheet(sheet: &mut Sheet, root: Node, columns: u32, rows: u3
 /// quotes is left alone.
 pub(crate) fn shift_references(formula: &str, rows: i64, columns: i64) -> String {
     let chars: Vec<char> = formula.chars().collect();
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = String::with_capacity(formula.len());
     let mut i = 0;
     while i < chars.len() {
@@ -3209,15 +3273,15 @@ fn read_print(root: Node, show_grid_lines: bool) -> SheetPrint {
     }
     if let Some(m) = child(root, "pageMargins") {
         for (i, name) in ["left", "right", "top", "bottom"].into_iter().enumerate() {
-            if let Some(v) = number(m, name) {
-                print.margins[i] = inches(v.max(0.0));
+            if let Some(v) = number(m, name).and_then(|v| limited(v, MAX_MARGIN_INCHES)) {
+                print.margins[i] = inches(v);
             }
         }
-        if let Some(v) = number(m, "header") {
-            print.header_margin = inches(v.max(0.0));
+        if let Some(v) = number(m, "header").and_then(|v| limited(v, MAX_MARGIN_INCHES)) {
+            print.header_margin = inches(v);
         }
-        if let Some(v) = number(m, "footer") {
-            print.footer_margin = inches(v.max(0.0));
+        if let Some(v) = number(m, "footer").and_then(|v| limited(v, MAX_MARGIN_INCHES)) {
+            print.footer_margin = inches(v);
         }
     }
     if let Some(o) = child(root, "printOptions") {
@@ -3277,8 +3341,9 @@ fn general_number_text(n: f64) -> Option<String> {
 }
 
 /// The cells of a text file's `records` (the first row at `first_row`), made as `read_sheet` makes them from the workbook `csv::workbook_from` writes: the values typed in as Excel reads them, the number format they give, rows as high as their text needs.
-fn csv_chunk(first_row: usize, records: &[Vec<String>], base: &CellStyle, default_font: &Option<String>, default_row_pt: f64, col_chars: f64) -> CsvChunk {
+fn csv_chunk(first_row: usize, records: &[Vec<String>], base: &CellStyle, default_font: &Option<String>, default_row_pt: f64, col_chars: f64, typing: ibis_calc::input::CsvTyping) -> CsvChunk {
     let pt = |v: f64| (v * EMU_PER_POINT as f64).round() as Emu;
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut chunk = CsvChunk { cells: Vec::new(), codes: Vec::new(), heights: Vec::with_capacity(records.len()), max_row: 0, max_column: 0 };
     let font_pt = (base.font_size as f64 / 100.0).max(1.0);
     let font = base.font.as_deref().or(default_font.as_deref());
@@ -3294,7 +3359,7 @@ fn csv_chunk(first_row: usize, records: &[Vec<String>], base: &CellStyle, defaul
                 continue;
             }
             let column = column as u32;
-            let (value, formula, code) = match ibis_calc::input::parse_imported(field, false) {
+            let (value, formula, code) = match typing.parse(field, false) {
                 ibis_calc::input::Typed::Formula(f) => (CellValue::Empty, Some(ibis_calc::formula::from_file(&ibis_calc::formula::to_file(&f))).filter(|t| !t.is_empty()), None),
                 ibis_calc::input::Typed::Value(v, code) => {
                     // As the workbook file holds it, and as reading that gives it back.
@@ -3348,18 +3413,20 @@ pub(crate) fn fill_csv_sheet(sheet: &mut Sheet, root: Node, styles: &Styles, dig
     let format = child(root, "sheetFormatPr");
     let default_row_pt = default_row_height_stored(format, (&styles.default_font.0, styles.default_font.1));
     let default_width = default_column_width(format, digit);
-    let col_chars = format.and_then(|f| attr(f, "defaultColWidth")).and_then(|v| v.parse::<f64>().ok()).unwrap_or(8.43);
+    let col_chars = format.and_then(|f| column_chars_attr(f, "defaultColWidth")).unwrap_or(8.43);
     let pt = |v: f64| (v * EMU_PER_POINT as f64).round() as Emu;
     let mut base = styles.formats.first().map(|f| f.style.clone()).unwrap_or_default();
     // A text file's cells sit at the top of their rows (issue #17).
     base.vertical = ibis_doc_model::CellVerticalAlign::Top;
     base.vertical_set = true;
     let default_font = styles.default_font.0.clone();
+    // How the fields are typed (K0149: the setting, read here on the opening thread).
+    let typing = ibis_calc::input::CsvTyping::current();
 
     let items: Vec<(usize, &[Vec<String>])> = records.chunks(CHUNK_ROWS).enumerate().map(|(i, c)| (i * CHUNK_ROWS, c)).collect();
     let done = std::sync::atomic::AtomicUsize::new(0);
     let chunks = crate::reader::par_map(&items, |(first, chunk)| {
-        let made = csv_chunk(*first, chunk, &base, &default_font, default_row_pt, col_chars);
+        let made = csv_chunk(*first, chunk, &base, &default_font, default_row_pt, col_chars, typing);
         // The progress bar: most of the time of a large file is here.
         let n = done.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
         crate::progress::fraction(0.15 + 0.8 * n as f64 / items.len() as f64);
@@ -3369,7 +3436,9 @@ pub(crate) fn fill_csv_sheet(sheet: &mut Sheet, root: Node, styles: &Styles, dig
     // Put together: styles by first use (as `read_sheet` makes them), rows, columns.
     let mut sheet_styles: Vec<CellStyle> = Vec::new();
     let mut style_of: Vec<(Option<&'static str>, u32)> = Vec::new();
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut cells: Vec<SheetCell> = Vec::with_capacity(chunks.iter().map(|c| c.cells.len()).sum());
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut heights: Vec<Emu> = Vec::with_capacity(records.len());
     let (mut max_row, mut max_column) = (0u32, 0u32);
     for chunk in chunks {
@@ -3413,6 +3482,7 @@ pub fn process_csv_chunk(
     records: &[Vec<String>],
     base_style: &CellStyle,
     sheet_styles: &mut Vec<CellStyle>,
+    typing: ibis_calc::input::CsvTyping,
 ) -> (Vec<SheetCell>, Vec<Emu>) {
     const CHUNK_ROWS: usize = 10_000;
     let default_row_pt = 13.5;
@@ -3428,10 +3498,12 @@ pub fn process_csv_chunk(
 
     let items: Vec<(usize, &[Vec<String>])> = records.chunks(CHUNK_ROWS).enumerate().map(|(i, c)| (first_row + i * CHUNK_ROWS, c)).collect();
     let chunks = crate::reader::par_map(&items, |(first, chunk)| {
-        csv_chunk(*first, chunk, base_style, &default_font, default_row_pt, col_chars)
+        csv_chunk(*first, chunk, base_style, &default_font, default_row_pt, col_chars, typing)
     });
 
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut cells = Vec::with_capacity(chunks.iter().map(|c| c.cells.len()).sum());
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut heights = Vec::with_capacity(records.len());
     for chunk in chunks {
         let map: Vec<u32> = chunk
@@ -4067,4 +4139,17 @@ pub(crate) fn read_note_rects(vml: Node, xs: &[i64], ys: &[i64], default_column:
         out.push(((column as u32, row as u32), ibis_doc_model::NoteRect { dx: l.round() as i64 - cell_right, dy: t.round() as i64 - cell_top, width: w.round() as i64, height: h.round() as i64 }));
     }
     out
+}
+
+/// Whether a cell with this style shows something of its own, with no value in it: a fill, a pattern, a gradient or a border.
+fn shows_something(style: &CellStyle) -> bool {
+    style.fill.is_some()
+        || style.gradient.is_some()
+        || style.pattern.is_some()
+        || style.left.is_some()
+        || style.right.is_some()
+        || style.top.is_some()
+        || style.bottom.is_some()
+        || style.diagonal_up.is_some()
+        || style.diagonal_down.is_some()
 }

@@ -21,11 +21,17 @@ pub(super) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::issue303_t8_the_handle_dragged_up_shrinks_and_not_past_the_heading", t8_drag_up),
         ("xlsx::issue303_t9_cells_pasted_under_the_table_take_it_in", t9_paste),
         ("xlsx::issue303_t10_the_grown_table_is_saved", t10_saved),
+        ("xlsx::issue303_t11_text_from_another_app_pasted_under_the_table_takes_it_in", t11_external_text),
+        ("xlsx::issue303_t12_cells_cut_and_pasted_under_the_table_take_it_in", t12_cut),
+        ("xlsx::issue303_t13_values_pasted_under_the_table_take_it_in", t13_values),
+        ("xlsx::issue303_t14_columns_pasted_right_of_the_table_take_it_in", t14_right),
+        ("xlsx::issue303_t15_a_gap_or_the_diagonal_or_formats_alone_take_nothing", t15_no_growth),
+        ("xlsx::issue303_t16_special_paste_of_values_takes_it_in", t16_special),
+        ("xlsx::issue303_t17_undo_takes_the_growth_first_then_the_paste", t17_undo),
+        ("xlsx::issue303_t18_columns_pasted_right_are_one_undo_step", t18_right_undo),
+        ("xlsx::issue303_t19_the_saved_table_has_both_refs", t19_refs),
+        ("xlsx::issue303_t20_the_paste_options_keep_the_growth", t20_options),
     ]
-}
-
-pub(super) fn ignored() -> Vec<(&'static str, fn())> {
-    vec![]
 }
 
 /// A new sheet with the table A1:C4 (headings 名・数・倍; 倍 a calculated column `=B2*2`); the numbers in B have the format `0.00`.
@@ -209,4 +215,141 @@ fn t10_saved() {
     let t = &ibis_doc_model::sheet_calc::sheet_of_slide(back.slides.iter().find(|x| ibis_doc_model::sheet_calc::sheet_of_slide(x).is_some_and(|sh| !sh.tables.is_empty())).unwrap()).unwrap().tables[0];
     assert_eq!(t.range, CellRange { first_row: 0, last_row: 4, first_column: 0, last_column: 2 });
     assert_eq!(t.columns.len(), 3);
+}
+
+/// #303 reopened: a paste that is not a plain copy (text from another app, a cut, 値の貼り付け) under the table takes it in as the typed cell and the copied cells do.
+fn t11_external_text() {
+    let mut s = plain();
+    s.update(|_, _, cx| cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string("x	5
+y	6
+".to_string())));
+    s.click_cell("A5");
+    s.key("cmd-v");
+    assert_eq!(range(&mut s).last_row, 5, "two rows of text pasted under the table");
+    assert_eq!(s.value("A6"), CellValue::Text("y".into()));
+}
+
+fn t12_cut() {
+    let mut s = plain();
+    s.click_cell("E2");
+    s.enter("z", "enter");
+    s.click_cell("E2");
+    s.key("cmd-x");
+    s.click_cell("A5");
+    s.key("cmd-v");
+    assert_eq!(range(&mut s).last_row, 4, "the cut cell under the table takes a row");
+    assert_eq!(s.value("A5"), CellValue::Text("z".into()));
+}
+
+fn t13_values() {
+    let mut s = plain();
+    s.click_cell("A2");
+    s.key("shift-down");
+    s.key("cmd-c");
+    s.click_cell("A5");
+    s.key("cmd-shift-v");
+    assert_eq!(range(&mut s).last_row, 5, "plain paste of two rows");
+    s.key("cmd-z");
+    assert_eq!(range(&mut s).last_row, 3, "one undo takes the paste and the rows back");
+}
+
+/// Excel 365 (Range.PasteSpecial, measured 2026-11-30): two columns of values pasted at D2 make the table A1:E4; the heading of a new column is its name.
+fn t14_right() {
+    let mut s = plain();
+    s.update(|_, _, cx| cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string("p	q
+r	s
+".to_string())));
+    s.click_cell("D2");
+    s.key("cmd-v");
+    let r = range(&mut s);
+    assert_eq!((r.last_column, r.last_row), (4, 3), "two columns pasted at D2");
+    assert_eq!(s.value("D2"), CellValue::Text("p".into()));
+}
+
+/// Excel: a paste with a gap (A6), on the diagonal (D5) or of formats alone (A5) does not change the table.
+fn t15_no_growth() {
+    let mut s = plain();
+    s.update(|_, _, cx| cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string("p	q
+".to_string())));
+    for cell in ["A6", "D5"] {
+        s.click_cell(cell);
+        s.key("cmd-v");
+        assert_eq!((range(&mut s).last_row, range(&mut s).last_column), (3, 2), "pasted at {cell}");
+    }
+    s.click_cell("A2");
+    s.key("cmd-c");
+    s.click_cell("A5");
+    s.update(|e, _, cx| e.paste_special(crate::clipboard::PasteSpecial::Formats, cx));
+    assert_eq!(range(&mut s).last_row, 3, "formats alone");
+}
+
+fn t16_special() {
+    let mut s = plain();
+    s.click_cell("A2");
+    s.key("shift-down");
+    s.key("cmd-c");
+    s.click_cell("A5");
+    s.update(|e, _, cx| e.paste_special(crate::clipboard::PasteSpecial::Values, cx));
+    assert_eq!(range(&mut s).last_row, 5, "values pasted by 形式を選択して貼り付け");
+}
+
+/// Excel (Microsoft's 「テーブルの自動拡張を元に戻す」): after a paste that grew the table, the first Undo takes the growth back (the pasted values stay), the second the paste.
+fn t17_undo() {
+    let mut s = plain();
+    s.update(|_, _, cx| cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string("x	5
+y	6
+".to_string())));
+    s.click_cell("A5");
+    s.key("cmd-v");
+    assert_eq!(range(&mut s).last_row, 5);
+    s.key("cmd-z");
+    assert_eq!(range(&mut s).last_row, 3, "the first Undo: the table is as it was");
+    assert_eq!(s.value("A5"), CellValue::Text("x".into()), "the pasted cells stay");
+    s.key("cmd-z");
+    assert!(matches!(s.value("A5"), CellValue::Empty), "the second Undo: the paste");
+    s.key("cmd-shift-z");
+    s.key("cmd-shift-z");
+    assert_eq!(range(&mut s).last_row, 5, "Redo twice: pasted and grown");
+}
+
+/// Two columns pasted right of the table: one Undo step takes both columns back.
+fn t18_right_undo() {
+    let mut s = plain();
+    s.update(|_, _, cx| cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string("p	q
+r	s
+".to_string())));
+    s.click_cell("D2");
+    s.key("cmd-v");
+    assert_eq!(range(&mut s).last_column, 4);
+    s.key("cmd-z");
+    assert_eq!(range(&mut s).last_column, 2, "one Undo: both columns");
+    assert_eq!(s.value("D2"), CellValue::Text("p".into()));
+}
+
+/// The table saved after a growth by paste: `ref` and the filter's `ref` both name the grown range.
+fn t19_refs() {
+    let mut s = plain();
+    s.update(|_, _, cx| cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string("x	5
+y	6
+".to_string())));
+    s.click_cell("A5");
+    s.key("cmd-v");
+    let path = s.save_as("issue303-paste.xlsx");
+    let zip = std::fs::read(&path).unwrap();
+    let xml = ["xl/tables/table1.xml", "xl/tables/table2.xml"].iter().find_map(|name| ibis_formats::test_files::part_text(&zip, name)).expect("a table part");
+    assert!(xml.contains("ref=\"A1:C6\""), "the table's ref and the filter's: {xml}");
+    assert_eq!(xml.matches("ref=\"A1:C6\"").count(), 2, "ref of the table and of the autoFilter: {xml}");
+}
+
+/// 貼り付けのオプション: ⌘V grew the table; changing the paste to 値 keeps it grown.
+fn t20_options() {
+    let mut s = plain();
+    s.click_cell("A2");
+    s.key("shift-down");
+    s.key("cmd-c");
+    s.click_cell("A5");
+    s.key("cmd-v");
+    assert_eq!(range(&mut s).last_row, 5);
+    s.update(|e, _, cx| e.repaste_as(crate::clipboard::PasteSpecial::Values, cx));
+    assert_eq!(range(&mut s).last_row, 5, "still grown after the paste is changed to values");
 }

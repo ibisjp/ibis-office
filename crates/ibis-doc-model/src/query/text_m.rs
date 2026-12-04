@@ -93,6 +93,7 @@ fn date_filter_m(column: &str, f: &DateFilter) -> String {
 
 /// A condition as M. Brackets are put as M needs them (an `or` in an `and`, the same word in itself) and where the condition says
 /// (`Cond::Group`): `and` binds before `or`, so `a and b or c` is written without any, as Excel writes the 詳細設定 of a filter.
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 pub(super) fn cond_text(cond: &Cond) -> String {
     let nested = |c: &Cond| format!("({})", cond_text(c));
     match cond {
@@ -230,6 +231,7 @@ pub fn english_step_name(id: &str) -> &'static str {
 }
 
 /// The id of the name a step is given (the language's name of it).
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 fn step_id(step: &Step) -> &'static str {
     match step {
         Step::Code { .. } => "m-code",
@@ -369,6 +371,7 @@ fn text_function(p: &str, columns: &[String], function: &str) -> String {
 
 /// The M that makes a step from `prev`; `types` are the types the columns have been given (the type a function leaves a column in
 /// follows from them).
+// limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
 fn step_body(step: &Step, prev: &str, types: &HashMap<String, &'static str>) -> String {
     let p = id(prev);
     match step {
@@ -503,6 +506,7 @@ fn source_lines(source: &Source, first: &str) -> (Vec<String>, String) {
         Source::Avro { .. } => (vec![line(first, "Ibis.AvroSource()".to_string())], first.to_string()),
         Source::Sqlite { .. } => (vec![line(first, "Ibis.SqliteSource()".to_string())], first.to_string()),
         Source::JsonLines { .. } => (vec![line(first, "Ibis.JsonLinesSource()".to_string())], first.to_string()),
+        Source::Sql { .. } => (vec![line(first, "Ibis.SqlSource()".to_string())], first.to_string()),
         Source::Parquet { .. } => (vec![line(first, "Ibis.ParquetSource()".to_string())], first.to_string()),
         Source::Blank => (vec![line(first, "#table({}, {})".to_string())], first.to_string()),
         Source::Table(name) => (vec![line(first, format!("Excel.CurrentWorkbook(){{[Name={}]}}[Content]", q(name)))], first.to_string()),

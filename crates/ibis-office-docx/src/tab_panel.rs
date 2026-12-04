@@ -13,11 +13,13 @@ use gpui_kit::*;
 use crate::shell::palette::rgb;
 use ibis_doc_model::{Emu, FlowDocument, ParaChange, TabAlign, TabChange, TabLeader, TabStop};
 
-use crate::shell::{chrome::SidebarPanel, editor::SlideEditor};
+use crate::shell::{chrome::SidebarPanel, editor::BaseEditor};
 use crate::ext::*;
 
 pub struct TabEditState {
     pub(crate) editor: Option<Option<usize>>,
+    /// The editor was opened from a tabs dialog (a dialog that is open): it is a child dialog through the shared mechanism (`open_child_dialog`), not one of the format's extra dialogs.
+    pub(crate) editor_is_child: bool,
     pub pos_field: Entity<InputState>,
     pub(crate) align: TabAlign,
     pub(crate) leader: TabLeader,
@@ -65,7 +67,28 @@ fn align_name(align: TabAlign) -> gpui::SharedString {
 }
 
 #[ibis_office_macros::editor_ext(TabPanel)]
-impl SlideEditor {
+impl BaseEditor {
+    /// The tabs dialog is a child of the paragraph dialog it was opened from (K0134 P-11): the paragraph dialog stays behind it and is the open dialog again when the tabs are done.
+    pub fn open_tab_edit_from_paragraph(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let paragraph = self.doc_state_mut().and_then(|s| s.paragraph_edit.take());
+        let had = paragraph.is_some();
+        if had {
+            self.open_child_dialog(|_| {});
+        }
+        self.open_tab_edit(window, cx);
+        if let Some(state) = self.doc_state_mut() {
+            state.paragraph_edit = paragraph;
+        }
+    }
+
+    /// The tabs as a dialog, over the paragraph dialog it was opened from.
+    pub(crate) fn tab_child_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
+        if !self.doc_state().is_some_and(|s| s.paragraph_edit.is_some() && s.tab_edit.is_some()) {
+            return None;
+        }
+        self.tab_panel(cx).map(|panel| panel.modal_named("tab_panel"))
+    }
+
     pub fn open_tab_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(target) = self.selected_paragraphs() else { return };
         let Some(document) = self.flow().cloned() else { return };
@@ -92,6 +115,7 @@ impl SlideEditor {
         if let Some(state) = self.doc_state_mut() {
             state.tab_edit = Some(TabEditState {
                 editor: None,
+                editor_is_child: false,
                 pos_field,
                 align: initial_align,
                 leader: initial_leader,
@@ -219,7 +243,7 @@ impl SlideEditor {
         }
 
         let commands = self.paragraph_format_commands(first, last, ParaChange::Tabs(changes));
-        if commands.is_empty() || self.run_flow(commands, cx) {
+        if commands.is_empty() || crate::document_values::APPLY_TAB_STOPS.run(self, commands, cx) {
             let document = self.flow().unwrap().clone();
             if let Some(edit) = self.doc_state_mut().and_then(|s| s.tab_edit.as_mut()) {
                 edit.original_stops = new_stops;
@@ -233,7 +257,11 @@ impl SlideEditor {
 
     pub fn open_tab_row_editor(&mut self, index:Option<usize>, w:&mut Window,cx:&mut Context<Self>) {
         if let Some(i)=index {self.select_tab_stop(i,w,cx);}
+        // Opened from the tabs dialog, the editor is its child (K0134 P-10): the tabs stay behind it, drawn from their own state.
+        let as_child=self.dialog.active&&self.doc_state().is_some_and(|s|s.tab_edit.is_some());
+        if as_child {self.open_child_dialog(|_|{});}
         if let Some(p)=self.doc_state_mut().and_then(|s|s.tab_edit.as_mut()) {
+            p.editor_is_child=as_child;
             p.editor=Some(index);p.error=None;
             p.pos_field.update(cx,|i,cx|i.focus(w,cx));
             if index.is_none() {p.align=TabAlign::Left;p.leader=TabLeader::None;let next=p.stops.last().map_or(72.,|s|emu_to_pt(s.position)+72.);let value=if next<=1584. {format_pt(next)}else{String::new()};p.pos_field.update(cx,|i,cx|i.set_value(value,w,cx));}
@@ -281,10 +309,10 @@ impl SlideEditor {
                 .child(div().w(px(70.)).flex_none().text_sm().child(align_name(stop.align)))
                 .child(div().flex_1().min_w_0().overflow_hidden().text_sm().child(leader_name(stop.leader)))
                 .when(on, |d| d
-                    .child(crate::shell::chrome::action_button(("tab-edit", i)).small().w(px(crate::shell::chrome::BUTTON_HEIGHT)).px_0()
+                    .child(crate::shell::chrome::action_button(("tab-edit", i)).small().w(px(crate::shell::chrome::button_height())).px_0()
                         .icon(crate::shell::icons::Material("edit"))
                         .on_click(cx.listener(move |e, _, w, cx| { cx.stop_propagation(); e.open_tab_row_editor(Some(i), w, cx); })))
-                    .child(crate::shell::chrome::action_button(("tab-delete", i)).ghost().small().w(px(crate::shell::chrome::BUTTON_HEIGHT)).px_0()
+                    .child(crate::shell::chrome::action_button(("tab-delete", i)).ghost().small().w(px(crate::shell::chrome::button_height())).px_0()
                         .icon(crate::shell::icons::Material("delete"))
                         .on_click(cx.listener(move |e, _, w, cx| { cx.stop_propagation(); e.delete_live_tab(i, w, cx); }))))
                 .on_click(cx.listener(move |e, event: &ClickEvent, w, cx| {
@@ -299,6 +327,18 @@ impl SlideEditor {
             .child(table);
         Some(SidebarPanel{title:crate::shell::i18n::text("_docx.tabs-and-leaders"),body:body.into_any_element()})
     }
+    /// The editor of a tab stop as one of the format's extra dialogs (over the tabs pane); when it is a child dialog of the tabs dialog the chain gives it (`tab_row_child_panel`).
+    pub(crate) fn tab_row_extra_dialog(&mut self,cx:&mut Context<Self>)->Option<SidebarPanel> {
+        if self.doc_state()?.tab_edit.as_ref()?.editor_is_child {return None;}
+        self.tab_row_dialog(cx)
+    }
+
+    /// The editor of a tab stop as the child dialog of the tabs dialog.
+    pub(crate) fn tab_row_child_panel(&mut self,cx:&mut Context<Self>)->Option<SidebarPanel> {
+        if !self.doc_state()?.tab_edit.as_ref()?.editor_is_child {return None;}
+        self.tab_row_dialog(cx).map(|panel|panel.modal_named("tab_stop_editor"))
+    }
+
     pub(crate) fn tab_row_dialog(&mut self,cx:&mut Context<Self>)->Option<SidebarPanel> {
         let p=self.doc_state()?.tab_edit.as_ref()?;let mode=p.editor?;let align=p.align;let leader=p.leader;let input=p.pos_field.clone();
         let mut group=crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic);
@@ -308,7 +348,7 @@ impl SlideEditor {
         }
         let body=v_flex().gap_2().p_3()
             .p_0().child(div().text_sm().child(crate::shell::i18n::text("_docx.tab-stop-position-pt")))
-            .child(crate::shell::chrome::text_field(&input).spinner("tab-position",crate::shell::chrome::SpinnerSpec::new(6.).range(0.05,1584.),cx,|_,_,_,_|{}).unit("pt",px(24.)))
+            .child(crate::shell::chrome::text_field(&input).spinner("tab-position",crate::shell::chrome::SpinnerSpec::new(6., 6).range(0.05,1584.),cx,|_,_,_,_|{}).unit("pt",px(24.)))
             .child(div().text_sm().child(crate::shell::i18n::text("_shell.arrange"))).child(group)
             .child(div().text_sm().child(crate::shell::i18n::text("_docx.leader")))
             .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).child(crate::shell::chrome::segment_control::SegmentItem::label("tab-none",crate::shell::i18n::text("_shell.none"),leader==TabLeader::None).on_click(cx.listener(|e,_,_,cx|e.choose_tab_leader(TabLeader::None,cx))))

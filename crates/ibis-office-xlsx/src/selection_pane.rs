@@ -13,7 +13,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use ibis_doc_model::{Command, Shape, ShapeId, ShapeKind};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::icons::Material;
 use crate::ext::*;
 
@@ -26,7 +26,7 @@ pub struct SelectionPanePanel {
 }
 
 #[ibis_office_macros::editor_ext(SelectionPane)]
-impl SlideEditor {
+impl BaseEditor {
     /// 選択ウィンドウの表示 / 非表示トグル.
     pub(crate) fn toggle_xlsx_selection_pane(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let is_open = self.wb().panels.selection_pane.is_some();

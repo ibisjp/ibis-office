@@ -5,7 +5,7 @@
 //! 文書内の CITATION フィールド（引用文献）を収集し、文献目録（BIBLIOGRAPHY フィールド）の段落一覧を
 //! 生成・更新する（タグ順ソート、見出し、ぶら下げインデント）。
 
-use ibis_doc_model::{Block, FlowCommand, FlowDocument, FlowParagraph, FlowRun, FlowRunKind, FlowRunStyle, RunFormat};
+use ibis_doc_model::{Block, FlowCommand, FlowDocument, FlowParagraph, FlowRun, FlowRunKind, FlowRunStyle};
 
 /// What a CITATION field says: `CITATION Tag \l 1041`
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -35,6 +35,7 @@ pub(crate) fn parse_citation(instruction: &str) -> Option<CitationSpec> {
 /// Collect all CITATION fields from the document.
 pub(crate) fn collect_citations(doc: &FlowDocument) -> Vec<CitationSpec> {
     let mut citations = Vec::new();
+    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
     fn walk_blocks(blocks: &[Block], citations: &mut Vec<CitationSpec>) {
         for b in blocks {
             match b {
@@ -151,27 +152,9 @@ pub(crate) fn bibliography_paragraphs(
     paragraphs
 }
 
-/// Missing bibliography styles (`bibliography`, `bibliography heading`) defined as Word defaults.
+/// The styles a bibliography needs that the document lacks: Word's `bibliography` (the entries) and `heading 1` (the heading: Word's bibliography gallery puts its heading in Heading 1), as Word defines them (the data, K0144).
 pub(crate) fn missing_bibliography_styles(styles: &ibis_doc_model::FlowStyles) -> Vec<(String, ibis_doc_model::FlowStyle)> {
-    use ibis_doc_model::{FlowStyle, ParaFormat, StyleKind};
-    let normal = styles.default_paragraph.clone();
-    let mut out = Vec::new();
-    let mut taken: std::collections::HashSet<String> = styles.styles.keys().cloned().collect();
-    let mut define = |name: &str, id: &str, para: ParaFormat, run: RunFormat, next: Option<String>| {
-        if styles.paragraph_style_named(name).is_some() {
-            return;
-        }
-        let mut id = id.to_string();
-        while taken.contains(&id) {
-            id.push('_');
-        }
-        taken.insert(id.clone());
-        out.push((id, FlowStyle { kind: StyleKind::Paragraph, name: name.to_string(), based_on: normal.clone(), next: next.or_else(|| normal.clone()), para, run, ..FlowStyle::default() }));
-    };
-    let step = 420 * 635; // 0.74cm / 420 twips hanging indent
-    define("bibliography", "Bibliography", ParaFormat { left: Some(step), first_line: Some(-step), ..ParaFormat::default() }, RunFormat::default(), None);
-    define("bibliography heading", "BibliographyHeading", ParaFormat { before: Some(180 * 635), after: Some(60 * 635), ..ParaFormat::default() }, RunFormat { bold: Some(true), ..RunFormat::default() }, styles.paragraph_style_named("bibliography").map(str::to_string));
-    out
+    ibis_formats::builtin_styles::missing_bibliography_styles(styles)
 }
 
 /// The commands that make the bibliography field (or put a new one before paragraph `before`).

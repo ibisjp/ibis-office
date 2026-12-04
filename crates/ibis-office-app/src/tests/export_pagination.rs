@@ -143,3 +143,15 @@ fn a_page_holds_the_columns_and_7_pixels_in_the_paper_less_the_rounded_margins()
     assert_eq!(fits_on(inch * 17 / 2, 0, inch * 7 / 10, 4665), 1);
     assert_eq!(fits_on(inch * 17 / 2, 0, inch * 7 / 10, 4666), 2);
 }
+
+/// A text that spills over the used range (a stacked text's columns beyond its narrow cell) is on a page with the column it reaches into, not cut at the used range's edge
+/// (Excel for Windows prints all 7 columns of the stacked text in a width 5 cell; the right one was missing from our PDF).
+#[test]
+fn a_printed_text_beyond_the_used_range_is_on_a_page_of_the_column_it_reaches_into() {
+    let slide = probe(None, CellStyle::default());
+    let area = rect(0, 0, 60, 60);
+    let none = super::sheet_pages_with_text(&slide, area, (None, None), (0.0, 0.0), &[]).unwrap().2;
+    assert!(none.iter().all(|p| p.right() <= 60 * U), "without the text the page ends at the used range: {none:?}");
+    let reached = super::sheet_pages_with_text(&slide, area, (None, None), (0.0, 0.0), &[rect(40, 0, 80, 60)]).unwrap().2;
+    assert!(reached.iter().map(EmuRect::right).max().unwrap() >= 120 * U, "the pages take in the column the text reaches into: {reached:?}");
+}

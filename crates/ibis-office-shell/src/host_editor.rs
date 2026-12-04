@@ -15,7 +15,7 @@
 use gpui_kit::component::Root;
 use gpui_kit::*;
 
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::host::{self, DocumentSource, HostEvent, HostFailure, HostReason, SaveAsRequest, SaveKind, SaveTrigger, SavedAs};
 use crate::i18n::{format, text};
 
@@ -56,16 +56,18 @@ pub enum HostNoticeLevel {
     Error,
 }
 
-/// The editor's state about the host (one field of `SlideEditor`).
+/// The editor's state about the host (one field of `BaseEditor`).
 #[derive(Default)]
 pub struct EditorHost {
     /// The host's file the document is tied to; `None` for a document opened from local storage or a new one.
     pub binding: Option<HostBinding>,
     /// Read-only because the host said so (`readOnly`, `setReadOnly`), with the words for the information bar (`None`: the editor's own).
-    /// The editor's own view mode (`?view=1`) is `SlideEditor::read_only`; this one still lets 名前を付けて保存 and 書き出し through.
+    /// The editor's own view mode (`?view=1`) is `BaseEditor::read_only`; this one still lets 名前を付けて保存 and 書き出し through.
     pub read_only: Option<Option<String>>,
     /// A save is going on (a second one waits for it: the host is asked one at a time).
     pub saving: bool,
+    /// K0130: the host is being asked `beforeLocalSave` (a second save or export is not started meanwhile: `local_save::download_gated`).
+    pub local_save_asking: bool,
     /// What the host was last told about unsaved changes.
     pub last_dirty: bool,
     pub after_confirm: Option<HostAfter>,
@@ -76,10 +78,10 @@ pub struct EditorHost {
 }
 
 /// The editor of the (one) window, if there is one: what the browser's exports act on.
-pub fn with_editor<R>(cx: &mut App, f: impl FnOnce(&mut SlideEditor, &mut Window, &mut Context<SlideEditor>) -> R) -> Option<R> {
+pub fn with_editor<R>(cx: &mut App, f: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) -> R) -> Option<R> {
     for window in cx.windows() {
         let Some(root) = window.downcast::<Root>() else { continue };
-        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<SlideEditor>().ok()).ok().flatten();
+        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<BaseEditor>().ok()).ok().flatten();
         if let Some(editor) = editor {
             return window.update(cx, |_, window, cx| editor.update(cx, |e, cx| f(e, window, cx))).ok();
         }
@@ -87,7 +89,7 @@ pub fn with_editor<R>(cx: &mut App, f: impl FnOnce(&mut SlideEditor, &mut Window
     None
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// Whether the host keeps this document (it gave it, and the host is still there).
     pub fn is_host_bound(&self) -> bool {
         self.host.binding.is_some() && host::is_connected()
@@ -100,7 +102,7 @@ impl SlideEditor {
         self.commit_edit(window, cx);
         // An old binary file (.xls, .doc, .ppt) is read by its content, as the desktop's opening does: saving it goes by 名前を付けて保存 (a current format).
         let is_legacy_binary = ibis_formats::is_legacy_binary(&bytes);
-        let mut opened = crate::fixed_layout::open_any(&name, bytes).map_err(|e| format("file.open-failed", &[("name", &name), ("error", &e)]))?;
+        let mut opened = crate::fixed_layout::open_any(&name, bytes).map_err(|e| format("file.open-failed", &[("name", &name), ("error", &crate::fixed_layout::readable(&e))]))?;
         opened.presentation.opened_from_legacy = is_legacy_binary;
         self.apply_opened(name.clone().into(), opened, window, cx);
         self.host.binding = bound.then_some(HostBinding { folder_id, version });
@@ -113,9 +115,11 @@ impl SlideEditor {
             ibis_formats::Kind::Workbook => "xlsx",
             ibis_formats::Kind::Presentation => "pptx",
             ibis_formats::Kind::Pdf => "pdf",
+            ibis_formats::Kind::Diagram => "vsdx",
         };
         host::emit(HostEvent::Loaded { name, kind });
         self.host_remember_recent(cx);
+        self.host_refresh_ai(cx);
         cx.notify();
         Ok(())
     }
@@ -143,6 +147,20 @@ impl SlideEditor {
             this.update(cx, |_, cx| cx.notify()).ok();
         })
         .detach();
+    }
+
+    /// Whether the window shows what it cannot edit: **the one answer** the editing marks (¶ and the others), the ¶ button and the menu go by (GitHub issue #331; the user decided on 2026-12-01
+    /// that every state that cannot be edited shows no marks, the desktop too). It is every reason the window is read-only (`is_read_only`: `--read-only`, the browser's `?view=1`, the host's
+    /// `readOnly`, a viewer's document, a final workbook, ...), and what a format adds (`edit_blocked_by_file`: a document marked as final, recommended
+    /// read-only before 編集を有効にする, 閲覧モード, a read-only protection). A document that only takes comments or forms can be edited, so it is not here.
+    pub fn is_view_only_window(&self) -> bool {
+        self.is_uneditable()
+    }
+
+    /// What refuses edits: every reason the window is read-only and what the format's file says (a document marked as final, ...). A file with the read-only attribute is not here: Word, Excel and PowerPoint all open it editable (the
+    /// title says 読み取り専用, Save asks for another name: `can_overwrite_own_file`), so it shows what an editable window shows (#331, measured by `scripts/corpus/k0331_office_readonly_attr_win.ps1`).
+    pub fn is_uneditable(&self) -> bool {
+        crate::embed::is_view_only() || self.is_read_only() || crate::format::with_format!(self, edit_blocked_by_file(self))
     }
 
     /// The host switches read-only on or off (the lock was lost or got back). The words are for the information bar.
@@ -177,6 +195,12 @@ impl SlideEditor {
     /// `browser_export` with a `note` about what the export lacks (characters left out of a PDF): when the host's file window writes it,
     /// the note, not 書き出しました alone, is what the status bar says at the end (B-7).
     pub fn browser_export_noted(&mut self, name: String, mime: &str, bytes: Vec<u8>, note: Option<String>, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        self.browser_export_kind(name, mime, bytes, note, crate::host::LocalSaveKind::Export, window, cx)
+    }
+
+    /// `browser_export_noted` with the kind the host's `beforeLocalSave` is told when the file is downloaded: `Export` for another format of the document, `Save` for the document itself
+    /// as a copy (the vsdx copy with its labels mended, K0130 T-17). The file window and `features.exportDestination` are the same for both.
+    pub fn browser_export_kind(&mut self, name: String, mime: &str, bytes: Vec<u8>, note: Option<String>, kind: crate::host::LocalSaveKind, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let caps = host::capabilities();
         let extension = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
         // `features.export` does not allow it: neither the host's storage nor a download (the file does not leave).
@@ -184,15 +208,15 @@ impl SlideEditor {
             self.set_status(text("shell.host.export-not-allowed").to_string(), cx);
             return true;
         }
-        if host::is_connected() && caps.list_folder && caps.save_file_as {
+        // `features.exportDestination`: `local` goes to the user's computer with no file window, whatever the host can store (the default is the file window as before).
+        if host::is_connected() && host::export_destination() != host::ExportDestination::Local && caps.list_folder && caps.save_file_as {
             self.open_host_export_dialog(crate::host_file_dialog::ExportJob { name, extension, bytes, note }, window, cx);
             return true;
         }
-        #[cfg(target_family = "wasm")]
-        crate::web::download_bytes(&name, mime, &bytes);
-        #[cfg(not(target_family = "wasm"))]
-        let _ = (name, mime, bytes);
-        false
+        // The download, after the host's `beforeLocalSave` where it has one (K0130): then the caller does not say it was exported (it is not yet), the status says it when the file is written.
+        let done = format!("{}: {name}", text("shell.host.exported"));
+        let after: crate::local_save::AfterLocalSave = Box::new(move |this, _, cx| this.set_status(note.unwrap_or(done), cx));
+        self.download_gated(name, mime.to_string(), bytes, kind, Some(after), window, cx)
     }
 
     /// The notice the bar shows: the one of the highest level (error, then warn, then info).
@@ -232,6 +256,10 @@ impl SlideEditor {
         self.commit_pending_edit(window, cx);
         if let Some(why) = crate::format::with_format!(self, save_refused(self)) {
             return Err(why);
+        }
+        // A name that says a format this does not write (the file's own package is what is stored whatever the name says): refused, not stored under a name that says another format.
+        if let Some(ext) = name.and_then(|n| std::path::Path::new(n).extension()).and_then(|e| e.to_str()).and_then(|e| BaseEditor::unwritten_extension(e, true)) {
+            return Err(crate::i18n::format("file.save-extension-not-written", &[("ext", &ext)]));
         }
         if let Some(format) = self.host_text_format(name) {
             let index = self.presentation().slide_index(self.current_slide).unwrap_or(0);
@@ -303,7 +331,7 @@ impl SlideEditor {
         let bytes = match self.host_bytes(window, cx) {
             Ok(bytes) => bytes,
             Err(error) => {
-                self.set_status(format("file.save-failed", &[("error", &error)]), cx);
+                self.tell_save_failure(&error, cx);
                 return;
             }
         };

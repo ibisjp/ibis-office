@@ -543,6 +543,7 @@ fn timing_xml(p: &str, animations: &[Animation], spid: &dyn Fn(ShapeId) -> Optio
 /// groups of the other effects come before it in the model's order.
 fn media_slots(animations: &[Animation], pieces: &[(String, bool)], native: &HashMap<ShapeId, String>) -> Vec<usize> {
     let main: Vec<&Animation> = animations.iter().filter(|a| a.trigger.is_none()).collect();
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut used = vec![false; main.len()];
     let mut out = Vec::new();
     for (spid, _) in pieces {

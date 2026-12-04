@@ -69,7 +69,7 @@ fn new_save_recent() {
 }
 fn phonetic_reopen() {
     // Keep the independently runnable regression when the private fixture is absent.
-    let fixture = crate::shell::scenario::repo_root().join("test/github-issue/40/ふりがな1.xlsx"); // i18n-ok: User-provided fixture path; preserve its original Unicode filename.
+    let fixture = crate::shell::scenario::fixture("test/github-issue/40/ふりがな1.xlsx"); // i18n-ok: User-provided fixture path; preserve its original Unicode filename.
     let mut s = if fixture.exists() {
         Scenario::open(&fixture.to_string_lossy())
     } else {
@@ -202,7 +202,7 @@ fn trace_sheet_owner() {
 }
 fn chart_settings_switch() {
     let _probe = crate::shell::scenario::button_probe::Probe::new();
-    let fixture=crate::shell::scenario::repo_root().join("test/private/グラフ確認.xlsx"); // i18n-ok: Private user fixture path, preserving the original Unicode filename.
+    let fixture=crate::shell::scenario::fixture("test/private/グラフ確認.xlsx"); // i18n-ok: Private user fixture path, preserving the original Unicode filename.
     let mut s=if fixture.exists(){Scenario::open(&fixture.to_string_lossy())}else{
         let mut s=Scenario::start_view();
         s.update(|e,w,cx|e.new_file(ibis_formats::Kind::Workbook,w,cx));

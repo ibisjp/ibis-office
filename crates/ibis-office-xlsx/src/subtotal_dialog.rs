@@ -16,7 +16,7 @@ use ibis_doc_model::{CellRange, Command, SheetCommand, SlideId, SubtotalParams};
 
 use super::dedupe_edit::{column_name, parse_range};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -52,7 +52,7 @@ pub struct SubtotalPanel {
 }
 
 #[ibis_office_macros::editor_ext(SubtotalDialog)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn open_subtotal_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
 
@@ -346,10 +346,7 @@ impl SlideEditor {
 
         // 1. グループの基準 (Group by column)
         body = body.child(
-            v_flex()
-                .gap_1()
-                .child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.at-each-change-in")))
-                .child(mark(
+            crate::shell::chrome::dropdown_row(text("_xlsx.at-each-change-in"), mark(
                     "xlsx.subtotal.group-by",
                     crate::shell::chrome::Dropdown::new("subtotal-group-by",text(current_group_label),
                         p.columns.iter().map(|(column,label)|{let column=*column;
@@ -362,10 +359,7 @@ impl SlideEditor {
 
         // 2. 使用する関数 (Subtotal function)
         body = body.child(
-            v_flex()
-                .gap_1()
-                .child(div().text_sm().font_weight(FontWeight::BOLD).child(text("_xlsx.use-function")))
-                .child(mark(
+            crate::shell::chrome::dropdown_row(text("_xlsx.use-function"), mark(
                     "xlsx.subtotal.function",
                     crate::shell::chrome::Dropdown::new("subtotal-function",text(current_func_label),
                         SUBTOTAL_FUNCTIONS.iter().map(|&(code,label,_)|crate::shell::chrome::DropdownItem::new(text(label))
@@ -376,8 +370,8 @@ impl SlideEditor {
 
         // The header checkbox applies to all target columns; only data rows scroll.
         let all_checked=!p.columns.is_empty()&&p.columns.iter().all(|(col,_)|p.subtotal_columns.contains(col));
-        let header=vec![mark("xlsx.subtotal.select-all",crate::shell::chrome::checkbox_button("subtotal-select-all",text("_xlsx.add-subtotal-to"),all_checked,false,
-            cx.listener(move|this,_,_,cx|this.select_all_subtotal_columns(!all_checked,cx))).into_any_element())];
+        let header=vec![crate::shell::chrome::cell_checkbox_row(mark("xlsx.subtotal.select-all",crate::shell::chrome::checkbox_button("subtotal-select-all",text("_xlsx.add-subtotal-to"),all_checked,false,
+            cx.listener(move|this,_,_,cx|this.select_all_subtotal_columns(!all_checked,cx))).into_any_element())).into_any_element()];
         let target_rows:Vec<(u32,String,bool)>=p.columns.iter().map(|(col,label)|(*col,label.clone(),p.subtotal_columns.contains(col))).collect();
         let row_count=target_rows.len();
         let editor_weak=cx.entity().downgrade();
@@ -392,7 +386,7 @@ impl SlideEditor {
                         cx.notify();
                     });
                 });
-                crate::shell::chrome::virtual_table::TableRow::new(vec![check.into_any_element()])
+                crate::shell::chrome::virtual_table::TableRow::new(vec![crate::shell::chrome::cell_checkbox_row(check).into_any_element()])
             }).collect()
         };
         let table=crate::shell::chrome::data_table::DataTable::virtualized("subtotal-columns-table",vec![crate::shell::chrome::virtual_table::TableColumn::flex("column")],header,p.column_table.clone(),row_count,build,cx);
@@ -402,7 +396,7 @@ impl SlideEditor {
         body = body.child(
             v_flex()
                 .gap_1()
-                .child(mark(
+                .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.subtotal.replace",
                     Checkbox::new("subtotal-replace")
                         .label(text("_xlsx.replace-current-subtotals"))
@@ -414,8 +408,8 @@ impl SlideEditor {
                             cx.notify();
                         }))
                         .into_any_element(),
-                ))
-                .child(mark(
+                )]))
+                .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.subtotal.page-breaks",
                     Checkbox::new("subtotal-page-breaks")
                         .label(text("_xlsx.page-break-between-groups"))
@@ -427,8 +421,8 @@ impl SlideEditor {
                             cx.notify();
                         }))
                         .into_any_element(),
-                ))
-                .child(mark(
+                )]))
+                .child(crate::shell::chrome::checkbox_row("", [mark(
                     "xlsx.subtotal.summary-below",
                     Checkbox::new("subtotal-summary-below")
                         .label(text("_xlsx.summary-below-data"))
@@ -440,7 +434,7 @@ impl SlideEditor {
                             cx.notify();
                         }))
                         .into_any_element(),
-                )),
+                )])),
         );
 
         // Message if any

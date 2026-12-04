@@ -12,7 +12,7 @@ use ibis_doc_model::shape_merge::{move_handle, move_node, node_kind, nodes_polyl
 use ibis_doc_model::{Command, ShapeId};
 
 use crate::interaction::HANDLE_HIT_PX;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The shape whose vertices are edited, and the vertex last pressed.
@@ -36,7 +36,7 @@ fn nodes_of(shape: &ibis_doc_model::Shape) -> Option<Nodes> {
 }
 
 #[ibis_office_macros::editor_ext(EditPointsExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// The shape whose vertices are edited, if any.
     fn edit_points_shape(&self) -> Option<&ibis_doc_model::Shape> {
         let id = self.pptx()?.edit_points.as_ref()?.shape;

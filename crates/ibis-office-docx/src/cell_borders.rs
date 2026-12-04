@@ -5,7 +5,7 @@
 use gpui_kit::*;
 use ibis_doc_model::{Block,FlowCell,FlowBorder,BorderStyle,FlowCommand,Rgb};
 use ibis_doc_model::flow_command;
-use crate::shell::{chrome::{MenuEntry,MenuItem,Submenu},editor::SlideEditor};
+use crate::shell::{chrome::{MenuEntry,MenuItem,Submenu},editor::BaseEditor};
 use crate::ext::*;
 const STYLE_IDS:&[&str]=&[
     "docx.cell.border.single",
@@ -35,19 +35,22 @@ const STYLE_IDS:&[&str]=&[
     "docx.cell.border.inset",
 ];
 #[ibis_office_macros::editor_ext(CellBorders)]
-impl SlideEditor {
+impl BaseEditor {
     fn border_cell(&self)->Option<&FlowCell> {
         let (table,row,cell)=self.table_at_caret()?;
         let d=self.flow()?;let (container,index)=flow_command::locate(d,table)?;
         let Block::Table(t)=flow_command::blocks(d,container)?.get(index)? else{return None};
         t.rows.get(row)?.cells.get(cell)
     }
-    fn change_cell_border(&mut self,change:impl FnOnce(&mut FlowCell),cx:&mut Context<Self>) {
+    fn change_cell_border(&mut self,mut change:impl FnMut(&mut FlowCell),cx:&mut Context<Self>) {
         let Some((id,row,cell))=self.table_at_caret() else{return};
+        // #355: every cell the selection covers (`selected_table_cells`), the caret's alone when it is within one.
+        let cells=self.selected_table_cells().filter(|(t,_)|*t==id).map(|(_,c)|c).filter(|c|!c.is_empty()).unwrap_or_else(||vec![(row,cell)]);
         let Some(d)=self.flow() else{return};let Some((container,index))=flow_command::locate(d,id) else{return};
         let Some(Block::Table(t))=flow_command::blocks(d,container).and_then(|b|b.get(index)) else{return};
-        let mut table=t.clone();let Some(c)=table.rows.get_mut(row).and_then(|r|r.cells.get_mut(cell)) else{return};
-        change(c);table.resolve_borders();
+        let mut table=t.clone();
+        for (r,c) in cells {let Some(c)=table.rows.get_mut(r).and_then(|r|r.cells.get_mut(c)) else{continue};change(c);}
+        table.resolve_borders();
         if &table==t {return;}
         self.run_flow(vec![FlowCommand::ReplaceBlockRange {container,index,remove:1,blocks:vec![Block::Table(table)]}],cx);
     }
@@ -86,7 +89,7 @@ impl SlideEditor {
     }
 }
 fn default_border()->FlowBorder {FlowBorder {width:9525,color:Rgb(0),style:BorderStyle::Single,space:0,art:None}}
-pub(super) fn menu(editor:&SlideEditor)->Vec<MenuEntry> {
+pub(super) fn menu(editor:&BaseEditor)->Vec<MenuEntry> {
     let cell=editor.border_cell();let enabled=cell.is_some();let scope=editor.doc_state().and_then(|s|s.cell_border_edge);let edges:Vec<_>=cell.map(|c|match scope {Some(i)=>vec![c.borders[i]],None=>c.borders.to_vec()}).unwrap_or_default();
     let scopes:Vec<MenuEntry>=[("docx.cell.border-edge.all","docx.cell-borders.all-borders",None),("docx.cell.border-edge.top","_shell.top",Some(0)),("docx.cell.border-edge.right","_shell.right",Some(1)),("docx.cell.border-edge.bottom","_shell.bottom",Some(2)),("docx.cell.border-edge.left","_shell.left",Some(3))].into_iter()
         .map(|(id,label,value)|MenuItem::new(id,crate::shell::i18n::text(label)).disabled(!enabled).checked(scope==value).on(move|this,_,cx|this.choose_cell_border_edge(value,cx)).into()).collect();
@@ -107,7 +110,7 @@ pub(super) fn menu(editor:&SlideEditor)->Vec<MenuEntry> {
             let first = edges[0]?.color;
             edges.iter().all(|b| b.is_some_and(|b| b.color == first)).then_some(first)
         }).flatten();
-        let mut theme = theme_rows(&super::toolbar::THEME_10, &pick, cur);
+        let mut theme = theme_rows(&super::toolbar::theme_ten(editor), &pick, cur);
         if !enabled {
             for s in theme.iter_mut().flatten() {
                 s.item = s.item.clone().disabled(true);

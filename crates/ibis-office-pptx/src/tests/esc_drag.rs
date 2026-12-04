@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! Esc that reaches the window's own handler (`SlideEditor::cancel_tool`: the focus is not in the slide's workspace, e.g.
+//! Esc that reaches the window's own handler (`BaseEditor::cancel_tool`: the focus is not in the slide's workspace, e.g.
 //! in the slide list) drops the drag in progress: the divider's drag gives the slide list its width back, a shape stays
 //! where it was, and the rubber band leaves the selection as it was before. (The crate split's stage 2.5-C2 once took
 //! this away from the presentation screen: the call was moved to a hook that only the sheet screen ran.)
@@ -119,7 +119,7 @@ fn esc_at_the_window_drops_the_move_of_a_shape() {
         PlatformInput::MouseMove(MouseMoveEvent { position: to, pressed_button: Some(MouseButton::Left), ..Default::default() }),
     ]);
     focus_the_slide_list(&mut s);
-    assert!(s.with(|e, _| matches!(e.shape_edit.drag, Some(Drag::Move { .. }))), "the shape is being moved");
+    assert!(s.with(|e, _| matches!(e.shape_edit.drag, Some(Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Move { .. }, .. })))), "the shape is being moved");
     s.key("escape");
     assert!(s.with(|e, _| e.shape_edit.drag.is_none()), "Esc drops the drag");
     s.dispatch(vec![PlatformInput::MouseUp(MouseUpEvent { button: MouseButton::Left, position: to, click_count: 1, ..Default::default() })]);

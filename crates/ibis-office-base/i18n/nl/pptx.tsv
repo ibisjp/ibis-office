@@ -1,0 +1,2716 @@
+# ibisOffice UI text (Dutch): pptx. key<TAB>text (shell/i18n.rs).
+pptx.text.wrap	Tekst laten afbreken in vorm
+pptx.text.autofit-none	Geen automatische aanpassing
+pptx.text.autofit-shrink	Tekst verkleinen bij overloop
+pptx.text.autofit-resize-shape	Vorm aanpassen aan tekst
+pptx.text.columns	Kolommen
+pptx.text.columns.1	1 kolom
+pptx.text.columns.2	2 kolommen
+pptx.text.columns.3	3 kolommen
+pptx.text.columns.4	4 kolommen
+pptx.text.columns.spacing	Afstand
+pptx.text.columns.spacing.0	0 cm
+pptx.text.columns.spacing.0-5cm	0,5 cm
+pptx.text.columns.spacing.1cm	1 cm
+pptx.text.columns.spacing.2cm	2 cm
+pptx.text.indent	Inspringing
+pptx.text.indent.first-line	Inspringing eerste regel
+pptx.text.indent.hanging	Hangende inspringing
+pptx.text.indent.none	Geen inspringing
+pptx.text.tabs	Tabs
+pptx.text.tabs.default	Standaardtabs (2 cm)
+pptx.text.tabs.clear	Alle tabs wissen
+pptx.text.insets-none	Geen interne marges
+pptx.text.insets-default	Standaard interne marges
+pptx.text.insets-custom	Interne marges en tekstschaal…
+pptx.paragraph-copy	Alineaopmaak kopiëren
+pptx.paragraph-paste	Alineaopmaak plakken
+pptx.format-copy	Tekstopmaak kopiëren
+pptx.format-paste	Tekstopmaak plakken
+pptx.crop.custom	Bijsnijdinstellingen…
+image.file	Uploaden van computer
+pptx.line	Lijn
+pptx.arrow	Pijl
+pptx.double-arrow	Dubbele pijl
+pptx.connector.bent	Haakse verbindingslijn
+pptx.connector.bent-arrow	Haakse pijlverbinder
+pptx.connector.bent-double-arrow	Haakse dubbele pijlverbinder
+pptx.connector.curved	Gebogen verbindingslijn
+pptx.connector.curved-arrow	Gebogen pijlverbinder
+pptx.connector.curved-double-arrow	Gebogen dubbele pijlverbinder
+pptx.line.freehand	Vrije vorm: krabbel
+pptx.lines-and-connectors	Lijnen en verbindingslijnen
+pptx.section.apply	Toepassen
+pptx.section.cancel	Annuleren
+pptx.slide-size.apply	Toepassen
+pptx.slide-size.cancel	Annuleren
+pptx.insets.apply	Toepassen
+pptx.insets.cancel	Annuleren
+pptx.frame.apply	Toepassen
+pptx.frame.cancel	Annuleren
+pptx.crop.apply	Toepassen
+pptx.crop.cancel	Annuleren
+pptx.gradient.apply	Toepassen
+pptx.gradient.cancel	Annuleren
+pptx.gradient.add	Stop toevoegen
+pptx.gradient.remove-first	Eerste stop verwijderen
+pptx.gradient.remove-last	Laatste stop verwijderen
+pptx.glow.apply	Toepassen
+pptx.glow.cancel	Annuleren
+pptx.shadow.apply	Toepassen
+pptx.shadow.cancel	Annuleren
+pptx.timing.auto	Automatisch
+pptx.timing.click	Bij klikken
+pptx.timing.apply	Toepassen
+pptx.timing.cancel	Annuleren
+pptx.text-outline.none	Geen omtrek
+pptx.text-outline.black	Zwart
+pptx.text-outline.white	Wit
+pptx.text-outline.red	Rood
+pptx.text-outline.blue	Blauw
+pptx.text-outline.yellow	Geel
+pptx.text-outline.green	Groen
+pptx.text-outline.weight	Dikte
+pptx.text-outline.0-5pt	0,5 pt
+pptx.text-outline.1pt	1 pt
+pptx.text-outline.1-5pt	1,5 pt
+pptx.text-outline.2-25pt	2,25 pt
+pptx.text-outline.3pt	3 pt
+pptx.text-outline.4-5pt	4,5 pt
+pptx.text-outline.6pt	6 pt
+pptx.frame.settings	Grootte en positie…
+pptx.paragraph.settings	Opties voor regel- en alinea-afstand…
+pptx.paragraph.default	Standaard
+pptx.paragraph.multiple	Meervoudig
+pptx.paragraph.points	Exact
+pptx.paragraph.apply	Toepassen
+pptx.paragraph.cancel	Annuleren
+pptx.find-case	Hoofdlettergevoelig
+pptx.find-word	Alleen hele woorden zoeken
+pptx.find-next	Volgende zoeken
+pptx.find-previous	Vorige zoeken
+pptx.replace-one	Vervangen
+pptx.replace-all	Alles vervangen
+pptx.center.h	Gecentreerd
+pptx.center.v	Verticaal centreren
+pptx.distribute.h	Horizontaal verdelen
+pptx.distribute.v	Verticaal verdelen
+text.superscript	Superscript
+text.subscript	Subscript
+text.spacing-very-tight	Tekenafstand: zeer smal
+text.spacing-tight	Tekenafstand: smal
+text.spacing-normal	Tekenafstand: normaal
+text.spacing-loose	Tekenafstand: ruim
+text.spacing-very-loose	Tekenafstand: zeer ruim
+pptx.text.character-spacing	Tekenafstand
+pptx.spacing.very-tight	Zeer smal (-3 pt)
+pptx.spacing.tight	Smal (-1,5 pt)
+pptx.spacing.normal	Normaal (0 pt)
+pptx.spacing.loose	Ruim (+3 pt)
+pptx.spacing.very-loose	Zeer ruim (+6 pt)
+text.caps	Alle hoofdletters
+text.small-caps	Kleine hoofdletters
+pptx.text.case	Hoofdletters wijzigen
+pptx.case.sentence	Zinsconstructie
+pptx.case.lower	kleine letters
+pptx.case.upper	HOOFDLETTERS
+pptx.case.title	Elk woord met hoofdletter
+pptx.case.toggle	Hoofdletters omwisselen
+pptx.fill.custom	Opties voor lineair verloop…
+pptx.background.custom	Opties voor lineair achtergrondverloop…
+pptx.fill.custom-path	Opties voor padverloop…
+pptx.background.custom-path	Opties voor achtergrond-padverloop…
+pptx.fill.custom-pattern	Patroonopties…
+pptx.background.custom-pattern	Opties voor achtergrondpatroon…
+pptx.fill.picture	Afbeelding…
+pptx.background.picture	Achtergrondafbeelding…
+pptx.glow.custom	Gloedopties…
+pptx.shadow.custom	Schaduwopties…
+pptx.picture.convert-to-shape	Omzetten naar vorm
+pptx.picture.color	Afbeeldingskleur
+pptx.picture.color.none	Geen kleureffect
+pptx.picture.color.grayscale	Grijstinten
+pptx.picture.color.sepia	Sepia
+pptx.picture.color.blue	Blauw (eentonig)
+pptx.picture.color.green	Groen (eentonig)
+pptx.picture.color.red	Rood (eentonig)
+pptx.picture.color.transparent-white	Transparante kleur instellen (wit)
+pptx.picture.color.transparent-black	Transparante kleur instellen (zwart)
+pptx.picture.color.transparent-clear	Transparante kleur herstellen
+pptx.picture.remove-background	Achtergrond verwijderen (transparante kleur)
+pptx.picture.reset-colors	Afbeeldingskleureffecten herstellen
+pptx.picture.correction	Afbeeldingscorrecties (helderheid en contrast)
+pptx.picture.lum.normal	Normaal (helderheid 0%, contrast 0%)
+pptx.picture.lum.bright-p40	Helderheid: +40%
+pptx.picture.lum.bright-p20	Helderheid: +20%
+pptx.picture.lum.bright-m20	Helderheid: -20%
+pptx.picture.lum.bright-m40	Helderheid: -40%
+pptx.picture.lum.contrast-p40	Contrast: +40%
+pptx.picture.lum.contrast-p20	Contrast: +20%
+pptx.picture.lum.contrast-m20	Contrast: -20%
+pptx.picture.lum.contrast-m40	Contrast: -40%
+pptx.picture.lum.bright-contrast-high	Helderheid: +20%, contrast: +20%
+pptx.picture.lum.bright-contrast-low	Helderheid: -20%, contrast: -20%
+pptx.picture.artistic-effect	Artistieke effecten
+pptx.picture.artistic.none	Geen
+pptx.picture.artistic.marker	Markeerstift
+pptx.picture.artistic.chalk-sketch	Krijttekening
+pptx.picture.artistic.crisscross-etching	Kruisarcering
+pptx.picture.artistic.pencil-grayscale	Potlood in grijstinten
+pptx.picture.artistic.pencil-sketch	Potloodschets
+pptx.picture.artistic.line-drawing	Lijntekening
+pptx.picture.artistic.watercolor-sponge	Waterverf (spons)
+pptx.picture.artistic.paint-brush	Penseel
+pptx.picture.artistic.paint-strokes	Penseelstreken
+pptx.picture.artistic.blur	Vervagen
+pptx.picture.artistic.glow-diffused	Verspreide gloed
+pptx.picture.artistic.glow-edges	Gloeiende randen
+pptx.picture.artistic.glass	Glas
+pptx.picture.artistic.pastels-smooth	Pastel glad
+pptx.picture.artistic.plastic-wrap	Plasticfolie
+pptx.picture.artistic.mosaic-bubbles	Mozaïek-bellen
+pptx.picture.artistic.texturizer	Structuur
+pptx.picture.artistic.film-grain	Filmkorrel
+pptx.picture.artistic.cutout	Uitsnijden
+pptx.picture.artistic.photocopy	Fotokopie
+pptx.picture.artistic.cement	Cement
+pptx.picture.artistic.light-screen	Lichtscherm
+pptx.reset-slide	Dia opnieuw instellen
+pptx.reset-placement	Positie van tijdelijke aanduiding herstellen
+pptx.section.add	Sectie toevoegen…
+pptx.section.rename	Hernoemen…
+pptx.section.fold	Samenvouwen/uitvouwen
+pptx.section.move-up	Sectie omhoog verplaatsen
+pptx.section.move-down	Sectie omlaag verplaatsen
+pptx.section.remove	Sectie verwijderen
+pptx.slide-size.standard	Standaard (4:3)
+pptx.slide-size.wide	Breedbeeld (16:9)
+pptx.slide-size.custom	Aangepast diaformaat…
+background.reset	Herstellen naar thema
+table.merge	Cellen samenvoegen (cellen geselecteerd met Shift+klik)
+table.split	Cellen splitsen
+transition.none	Geen
+transition.on-click	Bij muisklik
+transition.timing	Timingopties…
+transition.all	Op alle dia's toepassen
+pptx.section-actions	Sectie-invoer
+pptx.slide-size-actions	Invoer diaformaat
+pptx.insets-actions	Invoer interne marges
+pptx.frame-actions	Invoer grootte en positie
+pptx.crop-actions	Invoer bijsnijden
+pptx.glow-actions	Invoer gloed
+pptx.shadow-actions	Invoer schaduw
+pptx.timing-actions	Invoer timing
+pptx.text-outline	Tekstomtrek
+pptx.paragraph-actions	Invoer alinea-afstand
+pptx.paragraph.font-align	Uitlijning lettergrootte
+pptx.find-menu	Acties zoeken en vervangen
+pptx.format-copy-menu	Opmaak kopiëren/plakken
+pptx.text-body	Tekstvak
+pptx.text.shadow	Tekstschaduw
+pptx.shadow	Buitenschaduw
+pptx.glow	Gloed
+pptx.reflection	Weerspiegeling
+pptx.soft-edge	Zachte randen
+pptx.bevel	Schuine rand
+pptx.3d-rotation	3D-rotatie
+pptx.3d-depth	3D-diepte
+pptx.sections	Secties
+pptx.slide-size	Diaformaat (vormgrootte behouden)
+pptx.new-slide-layout	Nieuwe dia met indeling
+pptx.fill-gradients	Verloop
+pptx.fill-patterns	Patroon
+pptx.stroke-caps	Lijneindtype
+pptx.stroke-compound	Samengestelde lijnsoort
+pptx.new-slide.blank	Nieuwe dia
+pptx.motion	Animatie
+pptx.normal-view	Normale weergave
+pptx.grid-view	Diasorteerweergave
+pptx.reading-view	Leesweergave
+pptx.reading.slide-count	Dia {current} van {total}
+pptx.notes	Sprekersnotities weergeven
+pptx.new-slide	Nieuwe dia
+pptx.duplicate-slide	Dia dupliceren
+pptx.delete-slide	Dia verwijderen
+pptx.skip-slide	Dia verbergen
+pptx.transition	Overgang wijzigen
+pptx.background	Achtergrond wijzigen
+pptx.theme	Thema wijzigen
+pptx.edit-theme	Thema bewerken
+pptx.rotate.right	90° rechtsom draaien
+pptx.rotate.left	90° linksom draaien
+pptx.rotate.flip-h	Horizontaal spiegelen
+pptx.rotate.flip-v	Verticaal spiegelen
+pptx.group	Groeperen
+pptx.ungroup	Groepering opheffen
+pptx.layout	Indeling toepassen
+pptx.order	Volgorde
+pptx.align	Uitlijnen
+pptx.distribute	Verdelen
+pptx.center	Centreren op pagina
+pptx.rotate	Draaien
+pptx.chrome.no-name	(Geen naam)
+pptx.common.circle	Cirkel
+pptx.chrome.square	Vierkant
+pptx.chrome.pattern-fill	Patroonvulling
+pptx.chrome.gradient-fill	Verloopvulling
+pptx.chrome.baseline	Grondlijn
+pptx.chrome.black-white-25-percent	Zwart-wit · 25%
+pptx.chrome.black-white-50-percent	Zwart-wit · 50%
+pptx.chrome.black-white-75-percent	Zwart-wit · 75%
+pptx.chrome.black-white-horizontal-lines	Zwart-wit · horizontale lijnen
+pptx.chrome.black-white-vertical-lines	Zwart-wit · verticale lijnen
+pptx.chrome.black-white-diagonal-grid	Zwart-wit · diagonaal raster
+pptx.chrome.rows-columns	Rijen en kolommen
+pptx.chrome.none-timing-only	Geen (alleen timing)
+pptx.chrome.line-weight	Lijndikte
+pptx.chrome.border-weight	Randdikte
+pptx.chrome.border-style	Randstijl
+pptx.chrome.solid	Doorgetrokken
+pptx.chrome.dotted-round	Gestippeld (rond)
+pptx.chrome.long-dash	Lange streep
+pptx.chrome.long-dash-dot	Lange streep-punt
+pptx.chrome.dashed-fine	Gestreept (fijn)
+pptx.chrome.dotted-square	Gestippeld (vierkant)
+pptx.chrome.dash-dot-fine	Streep-punt (fijn)
+pptx.chrome.dash-dot-dot-fine	Streep-punt-punt (fijn)
+pptx.chrome.no-border	Geen rand
+pptx.chrome.theme-fonts	Lettertypen van thema
+pptx.chrome.highlight-color	Markeringskleur
+pptx.common.fill	Vulling
+pptx.chrome.format-options-sidebar	Opmaakopties (zijbalk)
+pptx.chrome.animations	Animaties
+pptx.chrome.animations-motion	Animaties (beweging)
+pptx.chrome.crop-picture	Afbeelding bijsnijden
+pptx.chrome.reset-crop	Bijsnijden herstellen
+pptx.chrome.replace-picture	Afbeelding vervangen
+pptx.chrome.begin-arrow	Pijl aan het begin
+pptx.chrome.end-arrow	Pijl aan het einde
+pptx.chrome.dashed	· Gestreept
+pptx.chrome.fill-line	Vulling en lijn
+pptx.chrome.slide-size	Diaformaat
+pptx.crop-panel.enter-finite-numbers-left-right	Voer eindige getallen in; de totalen links en rechts en de totalen boven en onder moeten elk minder dan 100% zijn.
+pptx.crop-panel.keeps-picture-frame-negative	Het afbeeldingskader blijft behouden. Negatieve waarden voegen marges toe.
+pptx.crop-panel.left-percent	Links
+pptx.crop-panel.top-percent	Boven
+pptx.crop-panel.right-percent	Rechts
+pptx.crop-panel.bottom-percent	Onder
+pptx.crop-panel.crop-picture	Afbeelding bijsnijden
+pptx.crop-panel.unit	Eenheid
+pptx.crop-panel.size	Grootte: {width} x {height}
+pptx.editing.click-drag-place-text-box	Klik of sleep om een tekstvak te plaatsen (Esc om te annuleren)
+pptx.editing.drag-place-shape-shift-square	Sleep om een vorm te plaatsen (Shift voor vierkant/cirkel, Esc om te annuleren)
+pptx.misc.drag-draw-line-shift-45	Sleep om een lijn te tekenen (Shift voor stappen van 45°, Esc om te annuleren)
+pptx.editing.group	Groep
+pptx.find.match-case	✓ Hoofdlettergevoelig
+pptx.find.whole-words	✓ Hele woorden
+pptx.frame-panel.height-width-must-0-1584	Hoogte en breedte moeten 0-1584 cm zijn, de positie -1584 tot 1584 cm, en de draaiing een hoek in graden.
+pptx.frame-panel.height-cm	Hoogte
+pptx.frame-panel.width-cm	Breedte
+pptx.frame-panel.scale-height-percent	Hoogteschaal
+pptx.frame-panel.scale-width-percent	Breedteschaal
+pptx.frame-panel.rotation-degrees	Draaiing
+pptx.frame-panel.horizontal-position-cm-top-left	Horizontale positie
+pptx.frame-panel.vertical-position-cm-top-left	Verticale positie
+pptx.frame-panel.size-position	Grootte en positie
+pptx.glow-panel.target-shape-has-changed-reopen	Het doelobject is gewijzigd. Open de instellingen opnieuw.
+pptx.glow-panel.enter-radius-0-169093-20055118	Voer een straal van 0-169093,20055118 pt, een RGB-kleur van 6 cijfers en een intensiteit van 0-100% in.
+pptx.glow-panel.glow-cannot-saved-selected-shape	Deze gloed kan niet worden opgeslagen voor de geselecteerde vorm.
+pptx.glow-panel.radius-pt	Straal
+pptx.gradient-panel.color-rgb-rrggbb	Kleur
+pptx.gradient-panel.intensity-percent	Dekking
+pptx.gradient-panel.horizontal-lines	Horizontale lijnen
+pptx.gradient-panel.vertical-lines	Verticale lijnen
+pptx.gradient-panel.light-horizontal-lines	Lichte horizontale lijnen
+pptx.gradient-panel.light-vertical-lines	Lichte verticale lijnen
+pptx.gradient-panel.dark-horizontal-lines	Donkere horizontale lijnen
+pptx.gradient-panel.dark-vertical-lines	Donkere verticale lijnen
+pptx.gradient-panel.narrow-horizontal-lines	Smalle horizontale lijnen
+pptx.gradient-panel.narrow-vertical-lines	Smalle verticale lijnen
+pptx.gradient-panel.dashed-horizontal-lines	Gestreepte horizontale lijnen
+pptx.gradient-panel.dashed-vertical-lines	Gestreepte verticale lijnen
+pptx.gradient-panel.cross	Kruis
+pptx.gradient-panel.large-grid	Groot raster
+pptx.gradient-panel.small-grid	Klein raster
+pptx.gradient-panel.dotted-grid	Gestippeld raster
+pptx.gradient-panel.downward-diagonal	Diagonaal omlaag
+pptx.gradient-panel.upward-diagonal	Diagonaal omhoog
+pptx.gradient-panel.light-downward-diagonal	Lichte diagonaal omlaag
+pptx.gradient-panel.light-upward-diagonal	Lichte diagonaal omhoog
+pptx.gradient-panel.dark-downward-diagonal	Donkere diagonaal omlaag
+pptx.gradient-panel.dark-upward-diagonal	Donkere diagonaal omhoog
+pptx.gradient-panel.wide-downward-diagonal	Brede diagonaal omlaag
+pptx.gradient-panel.wide-upward-diagonal	Brede diagonaal omhoog
+pptx.gradient-panel.dashed-downward-diagonal	Gestreepte diagonaal omlaag
+pptx.gradient-panel.dashed-upward-diagonal	Gestreepte diagonaal omhoog
+pptx.gradient-panel.diagonal-cross	Diagonaal kruis
+pptx.gradient-panel.small-checker-board	Klein dambord
+pptx.gradient-panel.large-checker-board	Groot dambord
+pptx.gradient-panel.small-confetti	Klein confetti
+pptx.gradient-panel.large-confetti	Groot confetti
+pptx.gradient-panel.horizontal-brick	Horizontale baksteen
+pptx.gradient-panel.diagonal-brick	Diagonale baksteen
+pptx.gradient-panel.solid-diamond	Volle ruit
+pptx.gradient-panel.outlined-diamond	Omlijnde ruit
+pptx.gradient-panel.dotted-diamond	Gestippelde ruit
+pptx.gradient-panel.plaid	Geruit
+pptx.gradient-panel.sphere	Bol
+pptx.gradient-panel.weave	Geweven
+pptx.gradient-panel.divot	Kuil
+pptx.gradient-panel.shingle	Dakpannen
+pptx.gradient-panel.trellis	Traliewerk
+pptx.gradient-panel.zig-zag	Zigzag
+pptx.gradient-panel.target-has-changed-reopen-settings	Het doel is gewijzigd. Open de instellingen opnieuw.
+pptx.gradient-panel.enter-6-digit-rgb-color	Voer een RGB-kleur van 6 cijfers en een dekking van 0-100% in.
+pptx.gradient-panel.enter-position-intensity-0-100	Voer positie en intensiteit van 0-100%, een RGB-kleur van 6 cijfers en focus van -2147483,648 tot 2147483,647% in.
+pptx.gradient-panel.enter-angle-0-more-less	Voer een hoek van 0 of meer en minder dan 360 graden, positie en dekking van 0-100% en een RGB-kleur van 6 cijfers in.
+pptx.gradient-panel.fill-cannot-saved-selected-target	Deze opvulling kan niet worden opgeslagen voor het geselecteerde doel.
+pptx.gradient-panel.path-gradient	Padverloop
+pptx.gradient-panel.linear-gradient	Lineair verloop
+pptx.gradient-panel.not-supported	Niet ondersteund
+pptx.gradient-panel.focus-left-percent	Focus links
+pptx.gradient-panel.focus-top-percent	Focus boven
+pptx.gradient-panel.focus-right-percent	Focus rechts
+pptx.gradient-panel.focus-bottom-percent	Focus onder
+pptx.gradient-panel.angle-degrees	Hoek
+pptx.gradient-panel.foreground	Voorgrond
+pptx.gradient-panel.position-percent	Positie
+pptx.gradient-panel.select-type	Type
+pptx.insets-panel.enter-finite-number-0-more	Voer een eindig getal van 0 of meer voor de marges in.
+pptx.paragraph-panel.target-text-has-changed-confirm	De doeltekst is gewijzigd. Bevestig uw invoer en open het paneel opnieuw.
+pptx.insets-panel.enter-text-scale-1-100	Voer een tekstschaal van 1-100% in, of laat leeg om de huidige waarde te behouden.
+pptx.insets-panel.text-scale-cannot-changed-target	De tekstschaal kan voor dit doel niet worden gewijzigd. De instellingen zijn niet toegepast.
+pptx.insets-panel.left-cm	Links
+pptx.insets-panel.top-cm	Boven
+pptx.insets-panel.right-cm	Rechts
+pptx.insets-panel.bottom-cm	Onder
+pptx.insets-panel.text-zoom-percent-blank-keep	Tekstschaal
+pptx.insets-panel.internal-margins-text-zoom	Interne marges en tekstzoom
+pptx.insets-panel.columns	Kolommen
+pptx.insets-panel.column-spacing-cm	Kolomafstand
+pptx.insets-panel.enter-columns-1-16	Voer 1 tot 16 in voor het aantal kolommen en 0 of meer voor de afstand.
+pptx.mod.fit-slide-window	Dia aan venster aanpassen
+pptx.notes.click-add-notes	Klik om notities toe te voegen
+pptx.misc.enter-line-spacing-multiple	Voer een regelafstand-veelvoud groter dan 0 (tot 10) of in pt in, en een afstand voor/na van 0-4000 pt.
+pptx.paragraph-panel.default-line-spacing	Standaard regelafstand
+pptx.paragraph-panel.exactly-pt	Exact
+pptx.paragraph-panel.alignment-mixed-font-sizes-keep	Gemengde uitlijning lettergrootte
+pptx.paragraph-panel.line-spacing-value	Waarde regelafstand
+pptx.paragraph-panel.before-pt	Voor
+pptx.paragraph-panel.after-pt	Na
+pptx.paragraph-panel.start-at	Beginnen bij nummer
+pptx.paragraph-panel.invalid-start-at	Het startnummer moet een geheel getal tussen 1 en 32767 zijn
+pptx.misc.line-paragraph-spacing	Regel- en alinea-afstand
+pptx.section-panel.new-section	Nieuwe sectie
+pptx.section-panel.slide-structure-has-changed	De diastructuur is gewijzigd. Bevestig uw invoer en open het paneel opnieuw.
+pptx.section-panel.enter-name	Voer een naam in
+pptx.section-panel.default-section	Standaardsectie
+pptx.section-panel.cannot-apply-because-original	Kan niet worden toegepast omdat het origineel niet kan worden bewaard bij het opslaan
+pptx.shadow-panel.enter-blur-distance-0-169093	Voer vervaging en afstand van 0-169093,20055118 pt, een hoek van 0 of meer en minder dan 360 graden, een RGB-kleur van 6 cijfers en een intensiteit van 0-100% in.
+pptx.shadow-panel.outer-shadow-cannot-saved-selected	Deze buitenschaduw kan niet worden opgeslagen voor de geselecteerde vorm.
+pptx.shadow-panel.blur-pt	Vervaging
+pptx.shadow-panel.distance-pt	Afstand
+pptx.size-panel.width-cm	Breedte cm
+pptx.size-panel.height-cm	Hoogte cm
+pptx.size-panel.enter-width-height-between-2	Voer een breedte en hoogte tussen 2,54 en 142,24 cm in.
+pptx.size-panel.keeps-position-size-shapes	Positie en grootte van vormen blijven behouden
+pptx.size-panel.custom-slide-size	Aangepast diaformaat
+pptx.slideshow.end-slide-show-click-exit	Einde van de diavoorstelling. Klik om af te sluiten.
+pptx.links.next-slide	Volgende dia
+pptx.slideshow.last-slide	(Laatste dia)
+pptx.slideshow.no-notes	(Geen notities)
+pptx.timing-panel.enter-finite-numbers-duration-0	Voer eindige getallen in: duur 0-4294967,295 s, automatisch doorgaan 0-2147483,647 s.
+pptx.timing-panel.target-slide-transition-settings	De doeldia of overgangsinstellingen zijn gewijzigd. Open het paneel opnieuw.
+pptx.timing-panel.timing-deleted-slide	Timing van verwijderde dia
+pptx.timing-panel.transition-duration-s	Overgangsduur
+pptx.timing-panel.mouse-click	✓ Bij muisklik
+pptx.timing-panel.mouse-click-2	Bij muisklik
+pptx.timing-panel.after	✓ Na
+pptx.timing-panel.after-2	Na
+pptx.timing-panel.advance-after-s	Doorgaan na
+pptx.chrome.strikethrough	Doorhalen
+pptx.goto.section	Sectie
+pptx.chrome.add-stop	Stop toevoegen
+pptx.chrome.find-whole-words-only	Alleen hele woorden zoeken
+pptx.chrome.standard-4-3	Standaard (4:3)
+pptx.chrome.widescreen-16-9	Breedbeeld (16:9)
+pptx.chrome.gradient	Verloop
+pptx.chrome.pattern	Patroon
+pptx.chrome.picture	Afbeelding
+pptx.chrome.order	Volgorde
+pptx.chrome.no-color	Geen kleur
+pptx.chrome.border-style-2	Randstijl
+pptx.chrome.border-color	Randkleur
+pptx.chart-actions	Grafiekgegevensinvoer
+pptx.chart.apply	Toepassen
+pptx.chart.cancel	Annuleren
+pptx.chart.data	Gegevens bewerken…
+pptx.chart.data-quick	Gegevens bewerken (snel)…
+pptx.insert-chart.column	Gegroepeerde kolom
+pptx.insert-chart.stacked-column	Gestapelde kolom
+pptx.insert-chart.percent-stacked-column	100% gestapelde kolom
+pptx.insert-chart.3d-clustered-column	3D-gegroepeerde kolom
+pptx.insert-chart.3d-stacked-column	3D-gestapelde kolom
+pptx.insert-chart.3d-percent-stacked-column	100% 3D-gestapelde kolom
+pptx.insert-chart.3d-column	3D-kolom
+pptx.insert-chart.bar	Gegroepeerde balk
+pptx.insert-chart.stacked-bar	Gestapelde balk
+pptx.insert-chart.percent-stacked-bar	100% gestapelde balk
+pptx.insert-chart.3d-clustered-bar	3D-gegroepeerde balk
+pptx.insert-chart.3d-stacked-bar	3D-gestapelde balk
+pptx.insert-chart.3d-percent-stacked-bar	100% 3D-gestapelde balk
+pptx.insert-chart.line	Lijn
+pptx.insert-chart.stacked-line	Gestapelde lijn
+pptx.insert-chart.percent-stacked-line	100% gestapelde lijn
+pptx.insert-chart.3d-line	3D-lijn
+pptx.insert-chart.area	Vlak
+pptx.insert-chart.stacked-area	Gestapeld vlak
+pptx.insert-chart.percent-stacked-area	100% gestapeld vlak
+pptx.insert-chart.3d-area	3D-vlak
+pptx.insert-chart.3d-stacked-area	3D-gestapeld vlak
+pptx.insert-chart.3d-percent-stacked-area	100% 3D-gestapeld vlak
+pptx.insert-chart.pie	Cirkel
+pptx.insert-chart.3d-pie	3D-cirkel
+pptx.insert-chart.doughnut	Donut
+pptx.insert-chart.scatter	Spreiding
+pptx.insert-chart.scatter-smooth	Spreiding met vloeiende lijnen
+pptx.insert-chart.scatter-lines	Spreiding met rechte lijnen
+pptx.insert-chart.bubble	Bel
+pptx.insert-chart.combo-column-line	Gegroepeerde kolom – lijn
+pptx.insert-chart.combo-column-line-secondary	Gegroepeerde kolom – lijn op secundaire as
+pptx.insert-chart.combo-area-column	Gestapeld vlak – gegroepeerde kolom
+chart.labels.value	Waarden tonen
+chart.labels.none	Geen
+chart.labels.center	Centreren
+chart.labels.inside-end	Binnen einde
+chart.labels.inside-base	Binnen basis
+chart.labels.outside-end	Buiten einde
+chart.labels.above	Boven
+chart.labels.below	Onder
+chart.labels.left	Links
+chart.labels.right	Rechts
+chart.labels.best-fit	Best passend
+chart.labels.content-menu	Labelopties
+chart.labels.show-value	Waarde
+chart.labels.show-category	Categorienaam
+chart.labels.show-series-name	Reeksnaam
+chart.labels.show-percent	Percentage
+chart.title.none	Geen
+chart.title.above	Boven de grafiek
+chart.legend.none	Geen
+chart.legend.right	Rechts
+chart.legend.top	Boven
+chart.legend.left	Links
+chart.legend.bottom	Onder
+pptx.chart.title-menu	Grafiektitel
+pptx.chart.legend-menu	Legenda
+pptx.chart.labels-menu	Gegevenslabels
+pptx.chart.axis-settings	Asinstellingen
+pptx.chart.axis-menu	As
+pptx.chart.val-axis	Verticale (waarde)as
+pptx.chart.cat-axis	Horizontale (categorie)as
+pptx.chart.axis.min	Minimum
+pptx.chart.axis.min-auto	Automatisch
+pptx.chart.axis.min-0	Vast op 0
+pptx.chart.axis.max	Maximum
+pptx.chart.axis.max-auto	Automatisch
+pptx.chart.axis.max-100	100
+pptx.chart.axis.max-1000	1.000
+pptx.chart.axis.major	Hoofdinterval
+pptx.chart.axis.major-auto	Automatisch
+pptx.chart.axis.major-10	10
+pptx.chart.axis.major-20	20
+pptx.chart.axis.major-50	50
+pptx.chart.axis.major-100	100
+pptx.chart.axis.display-units	Weergave-eenheden
+pptx.chart.axis.disp-none	Geen
+pptx.chart.axis.disp-hundreds	Honderden
+pptx.chart.axis.disp-thousands	Duizenden
+pptx.chart.axis.disp-millions	Miljoenen
+pptx.chart.axis.disp-billions	Miljarden
+pptx.chart.axis.log-scale	Logaritmische schaal
+pptx.chart.axis.reversed	Waarden in omgekeerde volgorde
+pptx.chart.trendline-menu	Trendlijn
+pptx.chart.trendline.none	Geen
+pptx.chart.trendline.linear	Lineair
+pptx.chart.trendline.exp	Exponentieel
+pptx.chart.trendline.log	Logaritmisch
+pptx.chart.trendline.poly	Polynomiaal
+pptx.chart.trendline.power	Macht
+pptx.chart.trendline.moving-avg	Voortschrijdend gemiddelde
+pptx.chart.trendline.disp-eq	Vergelijking in grafiek tonen
+pptx.chart.trendline.disp-rsqr	R-kwadraatwaarde in grafiek tonen
+pptx.chart.error-bars-menu	Foutindicatoren
+pptx.chart.error-bars.none	Geen
+pptx.chart.error-bars.std-err	Standaardfout
+pptx.chart.error-bars.fixed	Vaste waarde
+pptx.chart.error-bars.percent	Percentage
+pptx.chart.error-bars.std-dev	Standaarddeviatie
+pptx.chart.error-bars.both	Beide
+pptx.chart.error-bars.plus	Plus
+pptx.chart.error-bars.minus	Min
+pptx.chart.error-bars.end-cap	Eindstreepje tonen
+pptx.chart.series-format-menu	Reeksopmaak
+pptx.chart.plot-area-menu	Opmaak van tekengebied
+pptx.chart.series.fill	Reeksvulling
+pptx.chart.series.outline	Reeksomtrek
+pptx.chart.series.marker	Markeringen
+pptx.chart.marker.none	Geen
+pptx.chart.marker.circle	Cirkel
+pptx.chart.marker.square	Vierkant
+pptx.chart.marker.diamond	Ruit
+pptx.chart.marker.triangle	Driehoek
+pptx.chart.stroke.0-75	0,75 pt
+pptx.chart.stroke.1-5	1,5 pt
+pptx.chart.stroke.2-25	2,25 pt
+pptx.chart.stroke.3-0	3 pt
+pptx.chart.stroke.4-5	4,5 pt
+pptx.chart.stroke.6-0	6 pt
+pptx.chart.plot-area.fill	Vulling tekengebied
+pptx.chart.no-series	Geen reeksen
+pptx.chart.style-menu	Grafiekstijlen
+pptx.chart.style.none	Geen stijl
+pptx.chart.style.1	Stijl 1
+pptx.chart.style.2	Stijl 2
+pptx.chart.style.3	Stijl 3
+pptx.chart.style.4	Stijl 4
+pptx.chart.style.5	Stijl 5
+pptx.chart.style.6	Stijl 6
+pptx.chart.style.7	Stijl 7
+pptx.chart.style.8	Stijl 8
+pptx.chart.palette-menu	Grafiekkleuren
+pptx.chart.palette.1	Kleurrijk 1
+pptx.chart.palette.2	Kleurrijk 2
+pptx.chart.palette.3	Kleurrijk 3
+pptx.chart.palette.4	Kleurrijk 4
+pptx.chart.palette.5	Monochroom 1
+pptx.chart.palette.6	Monochroom 2
+pptx.chart.palette.7	Monochroom 3
+pptx.chart.palette.8	Monochroom 4
+pptx.chart.palette.9	Monochroom 5
+pptx.chart.palette.10	Monochroom 6
+pptx.chart.first-angle-menu	Hoek van eerste plak
+pptx.chart.first-angle.0	0°
+pptx.chart.first-angle.45	45°
+pptx.chart.first-angle.90	90°
+pptx.chart.first-angle.180	180°
+pptx.chart.first-angle.270	270°
+pptx.chart.hole-size-menu	Gatgrootte donut
+pptx.chart.hole-size.25	25%
+pptx.chart.hole-size.50	50%
+pptx.chart.hole-size.75	75%
+pptx.chart.bubble-scale-menu	Bellengrootte
+pptx.chart.bubble-scale.50	50%
+pptx.chart.bubble-scale.100	100%
+pptx.chart.bubble-scale.150	150%
+pptx.chart.bubble-scale.200	200%
+pptx.chart.bubble-scale.250	250%
+pptx.chart.scatter-smooth-menu	Vloeiende lijnen
+pptx.chart.scatter-smooth.straight	Rechte lijnen
+pptx.chart.scatter-smooth.smooth	Vloeiende lijnen
+pptx.chrome.change-colors	Kleuren wijzigen
+pptx.chrome.change-chart-colors	Grafiekkleuren wijzigen
+pptx.chrome.series-format	Reeksopmaak
+pptx.chrome.format-data-series	Gegevensreeksen opmaken
+pptx.chrome.plot-area	Tekengebied
+pptx.chrome.format-plot-area	Tekengebied opmaken
+pptx.chrome.all-series	Alle reeksen
+pptx.chrome.trendline	Trendlijn
+pptx.chrome.error-bars	Foutindicatoren
+pptx.chrome.axis	As
+pptx.chrome.format-axis	As opmaken
+pptx.chart-panel.values-must-numeric-blank-auto	Waarden moeten getallen zijn (leeg voor automatisch)
+pptx.misc.enter-number-value-leave-blank	Voer een getal in voor de waarde (leeg laten voor geen waarde)
+pptx.pivot.category	Categorie
+pptx.chart-panel.series-names-categories-values	Reeksnamen, categorieën en waarden (leeg laten voor geen waarde)
+pptx.chart-data.chart-data	Grafiekgegevens
+pptx.chrome.edit-data	Gegevens bewerken
+pptx.chrome.edit-chart-data	Grafiekgegevens bewerken
+pptx.chrome.data-labels	Gegevenslabels
+pptx.misc.click-add-title	Klik om titel toe te voegen
+pptx.misc.click-add-subtitle	Klik om ondertitel toe te voegen
+pptx.misc.click-add-text	Klik om tekst toe te voegen
+shape.rect	Rechthoek
+shape.roundRect	Afgeronde rechthoek
+shape.ellipse	Ovaal
+shape.triangle	Gelijkbenige driehoek
+shape.rtTriangle	Rechthoekige driehoek
+shape.diamond	Ruit
+shape.pentagon	Vijfhoek
+shape.hexagon	Zeshoek
+shape.rightArrow	Pijl: rechts
+shape.leftArrow	Pijl: links
+shape.upArrow	Pijl: omhoog
+shape.downArrow	Pijl: omlaag
+shape.star5	Ster: 5 punten
+shape.wedgeRectCallout	Tekstballon: rechthoek
+shape.cloud	Wolk
+shape.heart	Hart
+color.black	Zwart
+color.dark-gray	Donkergrijs
+color.gray	Grijs
+color.light-gray	Lichtgrijs
+color.white	Wit
+color.dark-red	Donkerrood
+color.red	Rood
+color.orange	Oranje
+color.yellow	Geel
+color.light-green	Lichtgroen
+color.green	Groen
+color.light-blue	Lichtblauw
+color.blue	Blauw
+color.dark-blue	Donkerblauw
+color.purple	Paars
+color.accent1	Accent 1 (blauw)
+pptx.text.top	Boven
+pptx.text.middle	Midden
+pptx.text.bottom	Onder
+pptx.text.horizontal	Horizontaal
+pptx.text.vertical	Verticaal
+pptx.text.clockwise	Alle tekst 90° draaien
+pptx.text.counterclockwise	Alle tekst 270° draaien
+pptx.text.scale100	Tekstschaal 100%
+pptx.text.scale80	Tekstschaal 80%
+pptx.text.scale50	Tekstschaal 50%
+pptx.crop.left	10% van links bijsnijden
+pptx.crop.right	10% van rechts bijsnijden
+pptx.crop.top	10% van boven bijsnijden
+pptx.crop.bottom	10% van onder bijsnijden
+pptx.crop.center	10% van alle kanten bijsnijden
+pptx.crop.aspect	Beeldverhouding
+pptx.crop.aspect.1-1	1:1 (vierkant)
+pptx.crop.aspect.portrait	Staand
+pptx.crop.aspect.2-3	2:3
+pptx.crop.aspect.3-4	3:4
+pptx.crop.aspect.3-5	3:5
+pptx.crop.aspect.4-5	4:5
+pptx.crop.aspect.9-16	9:16
+pptx.crop.aspect.landscape	Liggend
+pptx.crop.aspect.3-2	3:2
+pptx.crop.aspect.4-3	4:3
+pptx.crop.aspect.5-3	5:3
+pptx.crop.aspect.5-4	5:4
+pptx.crop.aspect.16-9	16:9
+pptx.crop.aspect.16-10	16:10
+pptx.crop.shape	Bijsnijden tot vorm
+pptx.crop.shape.rect	Rechthoek (hoeken recht)
+pptx.crop.shape.round-small	Afgeronde rechthoek (klein: 10%)
+pptx.crop.shape.round-medium	Afgeronde rechthoek (middel: 20%)
+pptx.crop.shape.round-large	Afgeronde rechthoek (groot: 33%)
+pptx.crop.shape.round-full	Afgeronde rechthoek (vol: 50%)
+pptx.gradient.circle	Cirkel
+pptx.gradient.rect	Rechthoek
+pptx.gradient.shape	Vorm
+pptx.paragraph.font-auto	Automatisch
+pptx.paragraph.font-top	Boven
+pptx.paragraph.font-center	Gecentreerd
+pptx.paragraph.font-baseline	Grondlijn
+pptx.paragraph.font-bottom	Onder
+pptx.shadow.none	Geen schaduw
+pptx.shadow.right	Rechts, 4 pt
+pptx.shadow.diagonal	Rechtsonder, 4 pt
+pptx.shadow.soft	Rechtsonder, vervaging 4 pt
+pptx.text.shadow.none	Geen schaduw
+pptx.text.shadow.offset-diagonal-bottom-right	Verschuiving: rechtsonder
+pptx.text.shadow.offset-bottom	Verschuiving: onder
+pptx.text.shadow.offset-right	Verschuiving: rechts
+pptx.text.shadow.offset-diagonal-bottom-left	Verschuiving: linksonder
+pptx.glow.none	Geen gloed
+pptx.glow.blue5	Blauw, 5 pt
+pptx.glow.blue10	Blauw, 10 pt
+pptx.glow.yellow10	Geel, 10 pt
+pptx.reflection.none	Geen weerspiegeling
+pptx.reflection.tight	Strakke weerspiegeling
+pptx.reflection.half	Halve weerspiegeling
+pptx.reflection.full	Volledige weerspiegeling
+pptx.soft-edge.none	Geen zachte randen
+pptx.soft-edge.1pt	1 pt
+pptx.soft-edge.2-5pt	2,5 pt
+pptx.soft-edge.5pt	5 pt
+pptx.soft-edge.10pt	10 pt
+pptx.soft-edge.25pt	25 pt
+pptx.soft-edge.50pt	50 pt
+pptx.bevel.none	Geen afschuining
+pptx.bevel.circle	Cirkel
+pptx.bevel.relaxed-inset	Ontspannen inspringing
+pptx.bevel.slope	Helling
+pptx.bevel.cross	Kruis
+pptx.bevel.angle	Hoek
+pptx.bevel.soft-round	Zachte ronding
+pptx.bevel.convex	Convex
+pptx.bevel.cool-slant	Coole schuine rand
+pptx.bevel.hard-edge	Harde rand
+pptx.bevel.art-deco	Art deco
+pptx.3d-rotation.none	Geen rotatie
+pptx.3d-rotation.isometric-right-up	Isometrisch: rechts omhoog
+pptx.3d-rotation.isometric-left-up	Isometrisch: links omhoog
+pptx.3d-rotation.isometric-top-up	Isometrisch: boven omhoog
+pptx.3d-rotation.off-axis-1-top	Off-axis 1: boven
+pptx.3d-rotation.off-axis-1-left	Off-axis 1: links
+pptx.3d-rotation.off-axis-1-right	Off-axis 1: rechts
+pptx.3d-rotation.perspective-front	Perspectief: voor
+pptx.3d-rotation.perspective-above	Perspectief: boven
+pptx.3d-rotation.perspective-below	Perspectief: onder
+pptx.3d-rotation.perspective-left	Perspectief: links
+pptx.3d-rotation.perspective-right	Perspectief: rechts
+pptx.3d-rotation.oblique-top-left	Schuin: linksboven
+pptx.3d-rotation.oblique-top-right	Schuin: rechtsboven
+pptx.3d-depth.none	Geen diepte
+pptx.3d-depth.10pt	10 pt
+pptx.3d-depth.20pt	20 pt
+pptx.3d-depth.36pt	36 pt
+pptx.3d-depth.72pt	72 pt
+table.new.2x2	2 rijen × 2 kolommen
+table.new.3x3	3 rijen × 3 kolommen
+table.new.3x4	3 rijen × 4 kolommen
+table.new.4x4	4 rijen × 4 kolommen
+table.new.5x5	5 rijen × 5 kolommen
+table.new.6x4	6 rijen × 4 kolommen
+table.insert-above	Rij boven invoegen
+table.insert-below	Rij onder invoegen
+table.insert-left	Kolom links invoegen
+table.insert-right	Kolom rechts invoegen
+table.remove-row	Rij verwijderen
+table.remove-column	Kolom verwijderen
+table.borders	Randen
+table.borders.all	Alle randen
+table.borders.none	Geen rand
+table.borders.outside	Buitenranden
+table.borders.inside	Binnenranden
+table.borders.top	Bovenrand
+table.borders.bottom	Onderrand
+table.borders.left	Linkerrand
+table.borders.right	Rechterrand
+table.borders.diagonal-down	Diagonale rand omlaag
+table.borders.diagonal-up	Diagonale rand omhoog
+table.borders.weight	Dikte
+table.borders.0-5pt	0,5 pt
+table.borders.1pt	1 pt
+table.borders.1-5pt	1,5 pt
+table.borders.2-25pt	2,25 pt
+table.borders.3pt	3 pt
+table.borders.4-5pt	4,5 pt
+table.borders.6pt	6 pt
+table.borders.color	Kleur
+table.borders.black	Zwart
+table.borders.white	Wit
+table.borders.red	Rood
+table.borders.blue	Blauw
+table.borders.yellow	Geel
+table.borders.green	Groen
+transition.cut	Snede
+transition.fade	Vervagen
+transition.push	Duwen
+transition.wipe	Vegen
+transition.split	Splitsen
+transition.cover	Bedekken
+transition.pull	Onthullen
+transition.randomBar	Willekeurige balken
+transition.circle	Vorm
+transition.dissolve	Oplossen
+transition.zoom	Zoomen
+transition.vortex	Draaikolk
+transition.ripple	Golf
+transition.glitter	Glitteren
+transition.wheel	Wiel
+transition.duration.500	Duur: 0,5 s
+transition.duration.1000	Duur: 1 s
+transition.duration.2000	Duur: 2 s
+transition.after.none	Niet automatisch doorgaan
+transition.after.0	Na 0 s doorgaan
+transition.after.1000	Na 1 s doorgaan
+transition.after.5000	Na 5 s doorgaan
+transition.after.10000	Na 10 s doorgaan
+cap.flat	Plat
+cap.round	Rond
+cap.square	Vierkant
+compound.single	Enkel
+compound.double	Dubbel
+compound.thick-thin	Dik-dun
+compound.thin-thick	Dun-dik
+compound.triple	Drievoudig
+end.none	Geen
+end.triangle	Driehoekpijl
+end.arrow	Open pijl
+end.stealth	Stealthpijl
+end.diamond	Ruitpijl
+end.oval	Ovaalpijl
+end.width	Breedte
+end.length	Lengte
+end.width.small	Klein
+end.width.medium	Middel
+end.width.large	Groot
+end.length.small	Klein
+end.length.medium	Middel
+end.length.large	Groot
+order.front	Naar voren brengen
+order.forward	Vooruit verplaatsen
+order.backward	Achteruit verplaatsen
+order.back	Naar achteren brengen
+arrange.left	Links uitlijnen
+arrange.center	Gecentreerd
+arrange.right	Rechts uitlijnen
+arrange.top	Bovenaan uitlijnen
+arrange.middle	Verticaal centreren
+arrange.bottom	Onderaan uitlijnen
+fill.gradient.0	Blauw naar wit, 0°
+fill.gradient.90	Blauw naar wit, 90°
+fill.gradient.180	Blauw naar wit, 180°
+fill.gradient.270	Blauw naar wit, 270°
+fill.path.circle	Midden blauw naar wit, cirkel
+fill.path.rect	Midden blauw naar wit, rechthoek
+fill.path.shape	Midden blauw naar wit, vorm
+pptx.chrome.clear-all-formatting	Alle opmaak wissen (⌘\)
+pptx.chrome.name-sec-s	{name} · {sec} s
+pptx.chrome.count-shapes-selected	{count} vormen geselecteerd
+pptx.chrome.pattern-preset	Patroon ({preset})
+pptx.chrome.slide-index	Dia {index}
+pptx.grid-view.slide-n	Dia {n}
+pptx.timing-panel.transition-timing-slide-index	Overgangstiming van dia {index}
+pptx.copy-slide	Dia kopiëren
+pptx.cut-slide	Dia knippen
+pptx.paste-slide	Dia plakken
+xlsx.new-note	Nieuwe notitie
+xlsx.note-edit	Notitie bewerken
+xlsx.note-delete	Notitie verwijderen
+xlsx.clear-comments	Opmerkingen en notities wissen
+pptx.animation.preview	Voorbeeld
+pptx.animation.play-all	Alles afspelen
+pptx.animation.entrance	Ingang
+pptx.animation.emphasis	Nadruk
+pptx.animation.exit	Uitgang
+pptx.animation.in.appear	Verschijnen
+pptx.animation.in.fade	Vervagen
+pptx.animation.in.fly-bottom	Invliegen (van onder)
+pptx.animation.in.fly-left	Invliegen (van links)
+pptx.animation.in.fly-right	Invliegen (van rechts)
+pptx.animation.in.fly-top	Invliegen (van boven)
+pptx.animation.in.float	Zwevend invoegen
+pptx.animation.in.float-down	Zwevend invoegen (omlaag)
+pptx.animation.in.wipe	Vegen
+pptx.animation.in.wipe-bottom	Vegen (van onder)
+pptx.animation.in.wipe-left	Vegen (van links)
+pptx.animation.in.wipe-right	Vegen (van rechts)
+pptx.animation.in.wipe-top	Vegen (van boven)
+pptx.animation.in.zoom	Zoomen
+pptx.animation.in.replay	Opnieuw afspelen
+pptx.animation.em.spin	Draaien
+pptx.animation.em.grow	Vergroten/verkleinen
+pptx.animation.out.disappear	Verdwijnen
+pptx.animation.out.fade	Vervagen
+pptx.animation.out.fly-bottom	Uitvliegen (naar onder)
+pptx.animation.out.fly-left	Uitvliegen (naar links)
+pptx.animation.out.fly-right	Uitvliegen (naar rechts)
+pptx.animation.out.fly-top	Uitvliegen (naar boven)
+pptx.animation.out.float	Zwevend uit
+pptx.animation.out.float-up	Zwevend uit (omhoog)
+pptx.animation.out.wipe	Vegen
+pptx.animation.out.wipe-bottom	Vegen (naar onder)
+pptx.animation.out.wipe-left	Vegen (naar links)
+pptx.animation.out.wipe-right	Vegen (naar rechts)
+pptx.animation.out.wipe-top	Vegen (naar boven)
+pptx.animation.out.zoom	Zoomen
+pptx.animation.out.rewind	Terugspoelen
+pptx.animation.start	Start
+pptx.animation.start.click	Bij muisklik
+pptx.animation.start.with	Met vorige
+pptx.animation.start.after	Na vorige
+pptx.animation.duration	Duur
+pptx.animation.duration.500	0,5 seconden
+pptx.animation.duration.1000	1 seconde
+pptx.animation.duration.2000	2 seconden
+pptx.animation.delay	Vertraging
+pptx.animation.delay.0	Geen
+pptx.animation.delay.500	0,5 seconden
+pptx.animation.delay.1000	1 seconde
+pptx.animation.delay.2000	2 seconden
+pptx.animation.repeat	Herhalen
+pptx.animation.repeat.none	Geen
+pptx.animation.repeat.2	2
+pptx.animation.repeat.3	3
+pptx.animation.repeat.4	4
+pptx.animation.repeat.5	5
+pptx.animation.repeat.10	10
+pptx.animation.repeat.until-click	Tot volgende klik
+pptx.animation.repeat.until-end	Tot het einde van de dia
+pptx.animation.autoreverse	Automatisch omkeren
+pptx.animation.rewind	Terugspoelen na afspelen
+pptx.animation.smooth	Vloeiend
+pptx.animation.smooth.none	Geen (lineair)
+pptx.animation.smooth.start	Vloeiend begin (50%)
+pptx.animation.smooth.end	Vloeiend einde (50%)
+pptx.animation.smooth.both	Beide (begin en einde)
+pptx.animation.smooth-start	Vloeiend begin
+pptx.animation.smooth-end	Vloeiend einde
+pptx.animation.after	Na animatie
+pptx.animation.after.hold	Blijven tonen
+pptx.animation.after.hide	Verbergen na animatie
+pptx.animation.after.dim	Verdonkeren met kleur
+pptx.animation.after.hide-next	Verbergen bij volgende klik
+pptx.animation.remove	Animatie verwijderen
+pptx.animation.order.earlier	Eerder verplaatsen
+pptx.animation.order.later	Later verplaatsen
+pptx.animation.trigger	Activering
+pptx.animation.trigger.click	Bij klik op
+pptx.animation.trigger.bookmark	Bij bladwijzer
+pptx.animation.trigger.none	Geen
+pptx.chrome.change-shape	Vorm wijzigen
+pptx.paste-slide-keep	Dia plakken (bronopmaak behouden)
+table.distribute-rows	Rijen gelijkmatig verdelen
+table.distribute-columns	Kolommen gelijkmatig verdelen
+background.apply-all	Op alle toepassen
+pptx.header-footer	Koptekst en voettekst…
+pptx.header-footer.slide-number	Dianummer
+pptx.header-footer.don-t-show-title-slide	Niet tonen op titeldia
+pptx.notes-marks-panel.apply-all	Op alle toepassen
+pptx.animation.add	Animatie toevoegen
+pptx.animation.pane	Animatiedeelvenster
+pptx.animation.path	Bewegingspad
+pptx.animation.path.down	Lijn (naar onder)
+pptx.animation.path.left	Lijn (naar links)
+pptx.animation.path.right	Lijn (naar rechts)
+pptx.animation.path.up	Lijn (naar boven)
+pptx.animation.other	Ander effect
+pptx.animation.options-dialog	Effectopties…
+pptx.animation.panel.effect	Effect
+pptx.animation.panel.timing	Timing
+pptx.menu.animation	Animatie
+pptx.animation-ui.there-no-animations-slide	Er zijn geen animaties op deze dia.
+pptx.selection-pane.shape-n	Vorm {n}
+pptx.animation-ui.animation-pane	Animatiedeelvenster
+pptx.chart-data.cannot-open-chart-data	De grafiekgegevens kunnen niet worden geopend
+pptx.chart-data.cannot-apply-chart-data	De grafiekgegevens kunnen niet worden toegepast
+pptx.selection-pane	Selectiedeelvenster
+pptx.selection-pane.hide	Verbergen
+pptx.selection-pane.rename	Hernoemen
+pptx.selection-pane.show-all	Alles tonen
+pptx.selection-pane.hide-all	Alles verbergen
+pptx.selection-pane.selection-pane	Selectiedeelvenster
+pptx.selection-pane.no-shapes-slide	Er zijn geen vormen op deze dia
+align.distributed	Gelijkmatig verdeeld
+background.hide-graphics	Achtergrondafbeeldingen verbergen
+pptx.notes-marks-panel.update-automatically	Automatisch bijwerken
+pptx.link	Koppeling…
+pptx.links.links-text-table-cells-not	Koppelingen op tekst in tabelcellen worden nog niet ondersteund
+pptx.links.web-page-file	Webpagina of bestand
+pptx.links.place-document	In dit document plaatsen
+pptx.links.address	Adres
+pptx.links.first-slide	Eerste dia
+pptx.links.last-slide	Laatste dia
+pptx.links.previous-slide	Vorige dia
+pptx.links.last-slide-viewed	Laatst bekeken dia
+pptx.links.end-show	Diavoorstelling beëindigen
+pptx.links.remove-link	Koppeling verwijderen
+pptx.links.hyperlink	Hyperlink
+pptx.slide-size.landscape	Diaoriëntatie: liggend
+pptx.slide-size.portrait	Diaoriëntatie: staand
+pptx.size-panel.keep	Behouden
+pptx.size-panel.maximize	Maximaliseren
+pptx.size-panel.ensure-fit	Passend maken
+pptx.size-panel.shapes-scaled-fill-new-size	Vormen worden geschaald om het nieuwe formaat te vullen
+pptx.size-panel.shapes-scaled-fit-new-size	Vormen worden geschaald om in het nieuwe formaat te passen
+pptx.theme-colors	Themakleuren en -lettertypen…
+pptx.theme.palette	Themakleurenpalet
+pptx.theme.palette-selected	Themakleuren toepassen op geselecteerde dia's
+pptx.theme.palette.office	Office (standaard)
+pptx.theme.palette.office_2013_2022	Office 2013-2022
+pptx.theme.palette.aspect	Aspect
+pptx.theme.palette.apex	Apex
+pptx.theme.palette.slate	Leisteen
+pptx.theme.palette.median	Mediaan
+pptx.theme.palette.orient	Oriëntatie
+pptx.theme.palette.blue	Blauw II
+pptx.theme.save-theme	Huidig thema opslaan...
+pptx.theme.effects	Themaeffecten
+pptx.theme.effects.office	Office (standaard)
+pptx.theme.effects.office-2007-2010	Office 2007-2010
+pptx.theme.effects.metro	Metro
+pptx.theme.effects.aspect	Aspect
+pptx.theme.effects.apex	Apex
+pptx.theme.effects.slate	Leisteen
+pptx.theme.effects.median	Mediaan
+pptx.theme.effects.glossy	Glanzend
+pptx.theme.effects.bubbles	Bellen
+pptx.theme.effects.shadow	Schaduw
+pptx.theme-panel.file-has-no-theme-colors	Dit bestand heeft geen themakleuren
+pptx.theme-panel.enter-colors-rrggbb	Voer kleuren in als #RRGGBB
+pptx.theme-panel.text-background-dark-1	Tekst/achtergrond - donker 1
+pptx.theme-panel.text-background-light-1	Tekst/achtergrond - licht 1
+pptx.theme-panel.text-background-dark-2	Tekst/achtergrond - donker 2
+pptx.theme-panel.text-background-light-2	Tekst/achtergrond - licht 2
+pptx.theme-panel.followed-hyperlink	Gevolgde hyperlink
+pptx.theme-panel.heading-font-latin	Koplettertype (Latijns)
+pptx.theme-panel.heading-font-east-asian	Koplettertype (Aziatisch)
+pptx.theme-panel.body-font-latin	Hoofdtekst-lettertype (Latijns)
+pptx.theme-panel.body-font-east-asian	Hoofdtekst-lettertype (Aziatisch)
+pptx.theme-panel.theme-colors-fonts	Themakleuren en -lettertypen
+chart.type.column	Gegroepeerde kolom
+chart.type.column-stacked	Gestapelde kolom
+chart.type.column-percent	100% gestapelde kolom
+chart.type.bar	Gegroepeerde balk
+chart.type.bar-stacked	Gestapelde balk
+chart.type.bar-percent	100% gestapelde balk
+chart.type.line	Lijn
+chart.type.area	Vlak
+chart.type.area-stacked	Gestapeld vlak
+chart.type.pie	Cirkel
+chart.type.doughnut	Donut
+chart.type.scatter	Spreiding (XY)
+chart.type.scatter-smooth	Spreiding met vloeiende lijnen
+chart.type.bubble	Bel
+pptx.chrome.chart-type	Grafiektype
+pptx.chrome.change-chart-type	Grafiektype wijzigen
+pptx.chart-panel.type-combo-chart-cannot-changed	Het type van een gecombineerde grafiek kan niet worden gewijzigd
+pptx.chart-panel.chart-type-cannot-changed	Dit grafiektype kan niet worden gewijzigd
+pptx.misc.cannot-convert-between-axis-charts	Tussen assengrafieken en cirkeldiagrammen kan niet worden geconverteerd
+pptx.chart-panel.cannot-convert-between-charts	Tussen grafieken van verschillende typen kan niet worden geconverteerd
+pptx.chrome.slice-angle	Taartpuntshoek
+pptx.chrome.angle-first-slice	Hoek van eerste plak
+pptx.chrome.hole-size	Gatgrootte
+pptx.chrome.doughnut-hole-size	Gatgrootte donut
+pptx.chrome.bubble-size	Bellengrootte
+pptx.chrome.bubble-size-scale	Bellengrootte (schaal)
+pptx.chrome.smooth-lines	Vloeiende lijnen
+pptx.clips.cannot-played-here	Dit kan hier niet worden afgespeeld
+pptx.clips.file-cannot-inserted	Dit bestand kan niet worden ingevoegd
+pptx.clips.web-format-unsupported	Dit bestandsformaat wordt niet ondersteund. Gebruik de desktopversie van ibisOffice.
+pptx.clips.web-playback-failed	De browser kon het niet afspelen ({reason})
+pptx.misc.play	Afspelen
+pptx.slideshow.swap-displays	Schermen wisselen
+bullet.type.disc	Schijf
+bullet.type.circle	Cirkel
+bullet.type.square	Vierkant
+bullet.type.box	Doosje
+bullet.type.diamond	Ruit
+bullet.type.arrow	Pijl
+bullet.type.dash	Streepje
+bullet.type.star	Ster
+bullet.type.starOutline	Ster (omtrek)
+bullet.type.checkHeavy	Dikke vinkje
+bullet.type.fourDiamonds	Vier ruiten
+bullet.type.sparkle	Sterretje
+bullet.type.arrowRight	Pijl naar rechts
+bullet.type.diamondOutline	Ruit (omtrek)
+bullet.type.check	Vinkje
+number.type.arabicPeriod	1. 2. 3.
+number.type.arabicParenR	1) 2) 3)
+number.type.alphaLcPeriod	a. b. c.
+number.type.alphaUcPeriod	A. B. C.
+number.type.alphaLcParenR	a) b) c)
+number.type.romanLcPeriod	i. ii. iii.
+number.type.romanUcPeriod	I. II. III.
+pptx.numbering.start-at	Beginnen bij
+pptx.numbering.start-at-1	Beginnen bij 1
+pptx.numbering.start-at-2	Beginnen bij 2
+pptx.numbering.start-at-3	Beginnen bij 3
+pptx.numbering.start-at-4	Beginnen bij 4
+pptx.numbering.start-at-5	Beginnen bij 5
+pptx.numbering.start-at-10	Beginnen bij 10
+pptx.numbering.options	Opties voor opsommingstekens en nummering...
+pptx.index-fields.bullets	Opsommingstekens
+pptx.chrome.bullet-symbol	Opsommingsteken (symbool)
+pptx.chrome.numbering	Nummering
+pptx.chrome.numbering-style	Nummeringsstijl
+pptx.size-panel.first-slide-number	Eerste dianummer
+pptx.size-panel.enter-whole-number-0-9999	Voer een geheel getal van 0 tot 9999 in voor het eerste dianummer
+pptx.action-buttons	Actieknoppen
+pptx.action.previous	Terug of vorige
+pptx.action.next	Vooruit of volgende
+pptx.action.first	Begin
+pptx.action.last	Einde
+pptx.action.home	Start
+pptx.action.return	Terug
+pptx.action.help	Help
+pptx.action.information	Informatie
+pptx.action.document	Document
+pptx.action.sound	Geluid
+pptx.action.movie	Film
+pptx.action.blank	Aangepast
+pptx.frame-panel.lock-aspect-ratio	Beeldverhouding vergrendelen
+pptx.default-shape	Instellen als standaardvorm (lijn)
+pptx.editing.set-default-shape-line	Instellen als standaardvorm (lijn)
+pptx.export-slide-png	Huidige dia exporteren als afbeelding…
+pptx.export-all-slides-png	Alle dia's exporteren als afbeeldingen…
+pptx.export-gif	Exporteren als geanimeerde GIF…
+pptx.export-ppsx	PowerPoint-diavoorstelling (.ppsx)
+pptx.export-potx	PowerPoint-sjabloon (.potx)
+pptx.export-thmx	Office-thema (.thmx)
+pptx.new-from-template	Nieuw uit sjabloon...
+pptx.outline-view	Overzichtsweergave
+pptx.notes-page-view	Notitiepagina
+pptx.thumbnails-view	Miniaturen
+pptx.outline.untitled	(Naamloze dia)
+pptx.replace-fonts	Lettertypen vervangen…
+pptx.replace-fonts.with	Met
+pptx.replace-fonts.replace	Vervangen door
+pptx.replace-fonts.fonts-used-presentation	Lettertypen in de presentatie
+pptx.replace-fonts.replaced-fonts-n-location-s	Lettertypen vervangen op {n} plek(ken)
+pptx.replace-fonts.font-replace-was-not-found	Het te vervangen lettertype is niet gevonden
+pptx.table-style-options	Opties voor tabelstijl
+pptx.table-style	Tabelstijl
+pptx.table-style.none	Geen stijl
+pptx.table-style.grid	Tabelraster
+pptx.table-style.medium2-accent1	Gemiddelde stijl 2 - accent 1
+pptx.table-style.medium1	Gemiddelde stijl 1
+pptx.table-style.medium1-accent1	Gemiddelde stijl 1 - accent 1
+pptx.table-style.light1	Lichte stijl 1
+pptx.table-style.light1-accent1	Lichte stijl 1 - accent 1
+pptx.table-style.dark1	Donkere stijl 1
+pptx.table-style.dark1-accent1	Donkere stijl 1 - accent 1
+transition.effect-options	Effectopties
+transition.dir.down	Van onder
+transition.dir.left	Van links
+transition.dir.right	Van rechts
+transition.dir.up	Van boven
+transition.dir.split-in	Verticaal in
+transition.dir.split-out	Verticaal uit
+transition.dir.horz-in	Horizontaal in
+transition.dir.horz-out	Horizontaal uit
+transition.dir.horz	Horizontaal
+transition.dir.vert	Verticaal
+transition.dir.in	In
+transition.dir.out	Uit
+transition.dir.spokes-1	1 spaak
+transition.dir.spokes-2	2 spaken
+transition.dir.spokes-3	3 spaken
+transition.dir.spokes-4	4 spaken
+transition.dir.spokes-8	8 spaken
+pptx.show-settings-actions	Invoer van diavoorstellingsinstellingen
+pptx.show-settings.apply	Toepassen
+pptx.show-settings.cancel	Annuleren
+pptx.show-panel.set-up-slide-show	Diavoorstelling instellen
+pptx.show.type	Type presentatie
+pptx.show-panel.presented-speaker-full-screen	● Door een spreker gepresenteerd (volledig scherm)
+pptx.show-panel.presented-speaker-full-screen-2	Door een spreker gepresenteerd (volledig scherm)
+pptx.show-panel.browsed-individual-window	● Door een persoon bekeken (venster)
+pptx.show-panel.browsed-individual-window-2	Door een persoon bekeken (venster)
+pptx.show-panel.browsed-kiosk-full-screen	● Bij een kiosk bekeken (volledig scherm)
+pptx.show-panel.browsed-kiosk-full-screen-2	Bij een kiosk bekeken (volledig scherm)
+pptx.show-panel.show-slides	Dia's tonen
+pptx.show-panel.all	● Alle
+pptx.show-panel.all-2	Alle
+pptx.show-panel.from	● Van
+pptx.show-panel.from-2	Van
+pptx.animation-ui.from	Van
+pptx.show-panel.to	Tot
+pptx.show-panel.show-options	Weergaveopties
+pptx.show-panel.loop-continuously-until-esc	☑ Doorlopend herhalen tot 'Esc'
+pptx.show-panel.loop-continuously-until-esc-2	Doorlopend herhalen tot 'Esc'
+pptx.show-panel.show-without-animation	☑ Zonder animatie tonen
+pptx.show-panel.show-without-animation-2	Zonder animatie tonen
+pptx.show-panel.show-without-narration	☑ Zonder verteltekst tonen
+pptx.show-panel.show-without-narration-2	Zonder verteltekst tonen
+pptx.show-panel.use-timings	☑ Timings gebruiken
+pptx.show-panel.use-timings-2	Timings gebruiken
+pptx.show-panel.please-enter-valid-slide-number	Voer een geldig dianummer in (1 of hoger)
+pptx.misc.pause	Pauzeren
+pptx.slideshow.reset	Opnieuw instellen
+pptx.animation.options	Effectopties
+pptx.animation.options.tooltip	Effectopties
+pptx.animation.painter	Animatiekwast
+pptx.animation.painter.tooltip	Animatiekwast (animaties kopiëren en plakken)
+pptx.animation.opt.fly-bottom	Van onder
+pptx.animation.opt.fly-left	Van links
+pptx.animation.opt.fly-right	Van rechts
+pptx.animation.opt.fly-top	Van boven
+pptx.animation.opt.float-up	Zwevend omhoog
+pptx.animation.opt.float-down	Zwevend omlaag
+pptx.animation.opt.wipe-bottom	Van onder
+pptx.animation.opt.wipe-left	Van links
+pptx.animation.opt.wipe-right	Van rechts
+pptx.animation.opt.wipe-top	Van boven
+pptx.animation.opt.spin-360-cw	360° met de klok mee
+pptx.animation.opt.spin-360-ccw	360° tegen de klok in
+pptx.animation.opt.spin-180	Halve draai (180°)
+pptx.animation.opt.spin-720	Twee draaiingen (720°)
+pptx.animation.opt.scale-150	Groter (150%)
+pptx.animation.opt.scale-200	2x (200%)
+pptx.animation.opt.scale-50	Kleiner (50%)
+pptx.animation.opt.scale-25	Heel klein (25%)
+pptx.animation.opt.path-down	Naar onder
+pptx.animation.opt.path-left	Naar links
+pptx.animation.opt.path-right	Naar rechts
+pptx.animation.opt.path-up	Naar boven
+pptx.alt-text	Alt-tekst…
+pptx.alt-text.title	Titel
+pptx.alt-text.description	Beschrijving
+pptx.alt-text.hint	Voer een beschrijving van de afbeelding of vorm in die door schermlezers wordt voorgelezen.
+pptx.alt-text.decorative	Markeren als decoratief
+pptx.alt-text.decorative.hint	Decoratieve objecten hebben geen beschrijving nodig en worden door schermlezers overgeslagen.
+pptx.alt-text.apply	Toepassen
+pptx.misc.laser-pointer	Laserpointer
+pptx.misc.pen	Pen
+pptx.misc.highlighter	Markeerstift
+pptx.misc.eraser	Gum
+pptx.misc.clear-all-ink-slide	Alle inkt op de dia wissen
+pptx.slideshow.see-all-slides	Alle dia's bekijken
+pptx.misc.see-all-slides	Alle dia's bekijken
+pptx.grid-view.slide-sorter	Diasorteerder
+pptx.grid-view.n-slides	{n} dia's
+pptx.gridlines	Rasterlijnen
+pptx.guides	Hulplijnen
+pptx.snap-to-grid	Uitlijnen op raster
+pptx.snap-to-shape	Uitlijnen op vorm
+pptx.animation.copy	Animatiekwast (kopiëren)
+pptx.animation.paste	Animatiekwast (plakken)
+pptx.animation.copied	Animatiekwast gekopieerd
+pptx.animation.pasted	Animatiekwast geplakt
+pptx.mark-as-final	Markeren als definitief
+pptx.read-only-recommended	Alleen-lezen aanbevolen
+pptx.infobar.final.title	Gemarkeerd als definitief
+pptx.infobar.final.message	Een auteur heeft deze presentatie als definitief gemarkeerd om bewerken te ontmoedigen.
+pptx.infobar.final.edit-anyway	Toch bewerken
+pptx.infobar.legacy.title	[Compatibiliteitsmodus] (PowerPoint 97-2003)
+pptx.infobar.legacy.message	Deze presentatie is geopend in het oude formaat (compatibiliteitsmodus). Converteer naar de huidige indeling om alle nieuwe functies te gebruiken.
+pptx.infobar.legacy.convert	Converteren naar nieuwste indeling
+pptx.infobar.readonly.title	Alleen-lezen aanbevolen
+pptx.infobar.readonly.message	De auteur raadt aan deze presentatie alleen-lezen te openen, tenzij u wijzigingen moet aanbrengen.
+pptx.infobar.readonly.enable-editing	Bewerken inschakelen
+pptx.properties-panel.presentation-properties	Presentatie-eigenschappen
+pptx.properties-panel.slides	Dia's
+pptx.properties-panel.shapes	Vormen
+pptx.properties-panel.notes	Notities
+pptx.properties-panel.sections	Secties
+pptx.properties-panel.custom-properties	Aangepaste eigenschappen
+pptx.properties-panel.created	Gemaakt
+pptx.properties-panel.modified	Gewijzigd
+pptx.properties-panel.author	Auteur
+pptx.properties-panel.subject	Onderwerp
+pptx.properties-panel.fonts-section	Lettertypen
+pptx.properties-panel.embed-fonts	Lettertypen in het bestand insluiten
+pptx.inspect-document	Presentatie inspecteren…
+pptx.inspect-panel.inspect-presentation	Presentatie inspecteren
+pptx.inspect-panel.inspect-presentation-personal	Inspecteer de presentatie op persoonlijke gegevens en verborgen inhoud, en verwijder deze.
+pptx.inspect-panel.document-properties-personal	Documenteigenschappen en persoonlijke gegevens
+pptx.inspect-panel.removed-document-properties	Documenteigenschappen en persoonlijke gegevens zijn verwijderd.
+pptx.inspect-panel.no-document-properties-personal	Er zijn geen documenteigenschappen of persoonlijke gegevens gevonden.
+pptx.inspect-panel.removed-all-comments	Alle opmerkingen zijn verwijderd.
+pptx.inspect-panel.no-comments-were-found	Er zijn geen opmerkingen gevonden.
+pptx.inspect-panel.presentation-notes	Presentatienotities
+pptx.inspect-panel.removed-all-presentation-notes	Alle presentatienotities zijn verwijderd.
+pptx.inspect-panel.no-presentation-notes-were-found	Er zijn geen presentatienotities gevonden.
+pptx.inspect-panel.hidden-slides	Verborgen dia's
+pptx.inspect-panel.removed-hidden-slides	Verborgen dia's zijn verwijderd.
+pptx.inspect-panel.no-hidden-slides-were-found	Er zijn geen verborgen dia's gevonden.
+pptx.inspect-panel.off-slide-content	Inhoud buiten de dia
+pptx.inspect-panel.removed-off-slide-content	Inhoud buiten de dia is verwijderd.
+pptx.inspect-panel.no-off-slide-objects-were	Er zijn geen objecten buiten de dia gevonden.
+pptx.inspect.remove-all	Alles verwijderen
+pptx.inspect-panel.reinspect	Opnieuw inspecteren
+pptx.inspect-panel.reinspection-complete	Opnieuw inspecteren voltooid.
+pptx.accessibility-panel.accessibility	Toegankelijkheid
+pptx.accessibility-panel.check-presentation-accessibility	Controleer de presentatie op toegankelijkheidsproblemen, zodat iedereen de inhoud makkelijk kan lezen.
+pptx.accessibility-panel.no-accessibility-issues-found	Geen toegankelijkheidsproblemen gevonden.
+pptx.accessibility-panel.all-images-have-alternative-text	Alle afbeeldingen hebben alt-tekst, tabellen hebben kopregels en dia's hebben titels.
+pptx.slide.add-hidden-title	Verborgen diatitel toevoegen
+pptx.accessibility-panel.add-hidden-title	Verborgen titel toevoegen
+pptx.links.screentip	Infotip
+pptx.links.screentip-text	Tekst van infotip
+pptx.reading-order	Leesvolgorde
+pptx.reading-order-pane.reading-order	Leesvolgorde
+pptx.reading-order-pane.order-which-objects-will-read	Volgorde waarin objecten van boven naar beneden door schermlezers worden voorgelezen.
+pptx.reading-order-pane.decorative-skipped	Decoratief (overgeslagen)
+pptx.reading-order-pane.move-up-read-earlier	Omhoog (eerder lezen)
+pptx.reading-order-pane.move-down-read-later	Omlaag (later lezen)
+pptx.reading-order-pane.auto-order-top-bottom	Automatische volgorde (boven naar onder)
+pptx.reading-order-pane.automatically-orders-reading-order	Ordent de leesvolgorde automatisch, met de titel eerst en daarna op plaatsing op de dia.
+pptx.reading-order-pane.selection-pane	Selectiedeelvenster…
+pptx.reading-order-pane.open-selection-pane-manage-z	Open het selectiedeelvenster om de stapelvolgorde en zichtbaarheid te beheren.
+pptx.accessibility-panel.check-reading-order	Leesvolgorde controleren
+pptx.accessibility-panel.check-reading-order-pane-ensure	Controleer het deelvenster Leesvolgorde zodat objecten voor schermlezers in een logische volgorde worden aangeboden.
+pptx.proofing-language	Taal voor spellingcontrole
+pptx.proofing-lang.ja-JP	Japans
+pptx.proofing-lang.en-US	Engels (VS)
+pptx.proofing-lang.en-GB	Engels (Verenigd Koninkrijk)
+pptx.proofing-lang.zh-CN	Chinees (vereenvoudigd)
+pptx.proofing-lang.zh-TW	Chinees (traditioneel)
+pptx.proofing-lang.fr-FR	Frans
+pptx.proofing-lang.de-DE	Duits
+pptx.proofing-lang.es-ES	Spaans
+pptx.proofing-lang.ko-KR	Koreaans
+pptx.proofing-lang.it-IT	Italiaans
+pptx.proofing-lang.none	Taal niet controleren
+transition.sound	Geluid
+transition.sound.none	[Geen geluid]
+transition.sound.applause	Applaus
+transition.sound.arrow	Pijl
+transition.sound.bomb	Bom
+transition.sound.breeze	Bries
+transition.sound.camera	Camera
+transition.sound.cash-register	Kassa
+transition.sound.chime	Belletje
+transition.sound.click	Klik
+transition.sound.coin	Munt
+transition.sound.drum-roll	Trommelroffel
+transition.sound.explosion	Explosie
+transition.sound.hammer	Hamer
+transition.sound.laser	Laser
+transition.sound.push	Duw
+transition.sound.suction	Zuigen
+transition.sound.typewriter	Schrijfmachine
+transition.sound.voltage	Spanning
+transition.sound.wind	Wind
+transition.sound.stop	[Vorig geluid stoppen]
+transition.sound.loop	Herhalen tot het volgende geluid
+pptx.chrome.transition-effect-options	Opties voor overgangseffect
+pptx.chrome.effect-options	Effectopties
+pptx.chrome.transition-sound	Overgangsgeluid
+pptx.editing.sound	Geluid
+pptx.chrome.picture-color	Kleur van afbeelding
+pptx.chrome.brightness-contrast	Helderheid en contrast
+pptx.chrome.artistic-effects	Artistieke effecten
+pptx.custom-format.borders	Randen
+pptx.chrome.table-styles	Tabelstijlen
+pptx.chrome.table-style-options	Tabelstijlopties
+pptx.clip.playback	Afspelen
+pptx.clip.play	Afspelen/pauzeren
+pptx.clip.bar.play	Afspelen
+pptx.clip.bar.pause	Pauzeren
+pptx.clip.bar.seek	Zoeken
+pptx.clip.bar.back	Terug naar begin
+pptx.clip.bar.mute	Dempen
+pptx.clip.bar.unmute	Dempen opheffen
+pptx.clip.bar.volume	Volume
+pptx.clip.bar.time	{current} / {total}
+pptx.clip.start	Start
+pptx.clip.start.on-click	Bij klikken
+pptx.clip.start.auto	Automatisch
+pptx.clip.volume	Volume
+pptx.clip.volume.high	Hard
+pptx.clip.volume.medium	Gemiddeld
+pptx.clip.volume.low	Zacht
+pptx.clip.volume.mute	Geen geluid
+pptx.clip.loop	Herhalen tot gestopt
+pptx.clip.rewind	Terugspoelen na afspelen
+pptx.clip.fullscreen	Schermvullend afspelen
+pptx.clip.hide-stopped	Verbergen als niet wordt afgespeeld
+pptx.clip.hide-show	Verbergen tijdens diavoorstelling
+pptx.clip.play-across	Afspelen over dia's heen
+pptx.clip.background	Op de achtergrond afspelen
+pptx.clip.poster	Voorbeeldafbeelding
+pptx.clip.poster.from-file	Afbeelding uit bestand...
+pptx.clip.poster.reset	Opnieuw instellen
+pptx.clip.trim	Bijsnijden
+pptx.clip.trim.none	Geen bijsnijden
+pptx.clip.trim.start-1s	Eerste 1 s afsnijden
+pptx.clip.trim.start-2s	Eerste 2 s afsnijden
+pptx.clip.trim.start-5s	Eerste 5 s afsnijden
+pptx.clip.trim.first-5s	Alleen eerste 5 s
+pptx.clip.trim.first-10s	Alleen eerste 10 s
+pptx.clip.fade	Vervagen
+pptx.clip.fade-in	Invagen
+pptx.clip.fade-out	Uitvagen
+pptx.clip.fade.none	Geen
+pptx.clip.fade.05s	0,5 s
+pptx.clip.fade.1s	1,0 s
+pptx.clip.fade.2s	2,0 s
+pptx.clip.bookmarks	Bladwijzers
+pptx.clip.bookmark.add	Bladwijzer toevoegen
+pptx.clip.bookmark.clear	Alle bladwijzers wissen
+pptx.video.styles	Videostijlen
+pptx.video.shape	Videovorm
+pptx.video.effects	Videoeffecten
+pptx.video.style.none	Geen stijl
+pptx.video.style.simple-white	Eenvoudige lijst, wit
+pptx.video.style.simple-black	Eenvoudige lijst, zwart
+pptx.video.style.rounded	Afgeronde rechthoek
+pptx.video.style.rounded-frame	Afgeronde lijst
+pptx.video.style.shadow	Schaduw
+pptx.video.style.reflection	Weerspiegeling
+pptx.video.style.rounded-reflection	Afgerond met weerspiegeling
+pptx.video.style.rounded-shadow	Afgerond met schaduw
+pptx.video.style.soft-edge	Zachte randen
+pptx.video.reset-effects	Video opnieuw instellen
+pptx.insert.wordart	WordArt
+pptx.insert.wordart-styles	WordArt-stijlen
+pptx.text.warp	Transformeren
+pptx.text.wordart-styles	WordArt-stijlen
+pptx.wordart.style1	Opvulling: zwart, tekst 1
+pptx.wordart.style2	Opvulling: blauw, accent 1, schaduw
+pptx.wordart.style3	Opvulling: oranje, accent 2, omtrek
+pptx.wordart.style4	Opvulling: wit, omtrek: zwart
+pptx.wordart.style5	Opvulling: goud, schaduw
+pptx.wordart.style6	Opvulling: blauw, omtrek: wit, schaduw
+pptx.text.warp.none	Geen transformatie
+pptx.text.warp.plain	Gewoon
+pptx.text.warp.arch-up	Boog omhoog
+pptx.text.warp.arch-down	Boog omlaag
+pptx.text.warp.circle	Cirkel
+pptx.text.warp.button	Knop
+pptx.text.warp.curve-up	Curve omhoog
+pptx.text.warp.curve-down	Curve omlaag
+pptx.text.warp.wave1	Golf 1
+pptx.text.warp.wave2	Golf 2
+pptx.text.warp.double-wave1	Dubbele golf 1
+pptx.text.warp.inflate	Opblazen
+pptx.text.warp.deflate	Afvlakken
+pptx.text.warp.stop	Stop
+pptx.text.warp.triangle	Driehoek
+pptx.text.warp.triangle-inverted	Omgekeerde driehoek
+pptx.text.warp.chevron	Chevron
+pptx.text.warp.chevron-inverted	Omgekeerde chevron
+pptx.text.warp.fade-right	Naar rechts vervagen
+pptx.text.warp.fade-left	Naar links vervagen
+pptx.text.warp.fade-up	Naar boven vervagen
+pptx.text.warp.fade-down	Naar beneden vervagen
+pptx.insert.screenshot	Schermafbeelding
+pptx.insert.screenshot.available-windows	Beschikbare vensters
+pptx.insert.screenshot.clipping	Schermknipsel…
+pptx.insert.screenshot.clipboard	Schermafbeelding van klembord
+pptx.insert.icon	Pictogrammen…
+pptx.icon-category.arrows	Pijlen en navigatie
+pptx.icon-category.business	Zakelijk en kantoor
+pptx.icon-category.media	Media en communicatie
+pptx.icon-category.symbols	Symbolen en status
+pptx.icon.arrow-right	Pijl naar rechts
+pptx.icon.arrow-left	Pijl naar links
+pptx.icon.arrow-up	Pijl omhoog
+pptx.icon.arrow-down	Pijl omlaag
+pptx.icon.arrow-right-alt	Pijl naar rechts (dun)
+pptx.icon.turn-right	Rechtsaf
+pptx.icon.swap-horiz	Horizontaal wisselen
+pptx.icon.document	Document
+pptx.icon.folder	Map
+pptx.icon.chart	Grafiek
+pptx.icon.table	Tabel
+pptx.icon.bar-chart	Staafdiagram
+pptx.icon.schedule	Planning
+pptx.icon.edit	Bewerken
+pptx.icon.save	Opslaan
+pptx.icon.print	Afdrukken
+pptx.icon.search	Zoeken
+pptx.icon.image	Afbeelding
+pptx.icon.movie	Film
+pptx.icon.music	Muziek
+pptx.icon.camera	Camera
+pptx.icon.play	Afspelen
+pptx.icon.link	Koppeling
+pptx.icon.globe	Wereldbol
+pptx.icon.chat	Tekstballon
+pptx.icon.presentation	Presentatie
+pptx.icon.check	Vinkje
+pptx.icon.close	Sluiten
+pptx.icon.add	Toevoegen
+pptx.icon.info	Info
+pptx.icon.help	Help
+pptx.icon.settings	Instellingen
+pptx.icon.palette	Palet
+pptx.icon.lock	Slot
+pptx.icon.sparkle	Sterretje
+pptx.icon.badge	Badge
+slideshow.ink.title	Inktaantekeningen
+slideshow.ink.prompt	Wilt u uw inktaantekeningen bewaren?
+slideshow.ink.keep	Bewaren
+slideshow.ink.discard	Weggooien
+pptx.insert.zoom	Zoom
+pptx.insert.slide-zoom	Diazoom…
+pptx.insert.section-zoom	Sectiezoom…
+pptx.zoom.dialog.title	Diazoom invoegen
+pptx.zoom.dialog.prompt	Selecteer de dia waarnaar op de huidige dia moet worden gezoomd
+pptx.zoom.section.dialog.title	Sectiezoom invoegen
+pptx.zoom.section.dialog.prompt	Selecteer de sectie waarnaar op de huidige dia moet worden gezoomd
+pptx.zoom.summary.dialog.title	Overzichtszoom invoegen
+pptx.zoom.summary.dialog.prompt	Selecteer de dia's die in de overzichtszoom moeten worden opgenomen
+pptx.insert.summary-zoom	Overzichtszoom...
+pptx.zoom.insert	Invoegen
+pptx.zoom.cancel	Annuleren
+pptx.zoom.return-to-zoom	Terug naar zoom
+pptx.zoom.change-image	Zoomafbeelding wijzigen...
+pptx.zoom.reset-image	Zoomafbeelding herstellen
+pptx.zoom.background	Zoomachtergrond
+pptx.zoom.duration	Duur
+pptx.zoom.duration-500	0,50 seconden
+pptx.zoom.duration-1000	1,00 seconde
+pptx.zoom.duration-1500	1,50 seconden
+pptx.zoom.duration-2000	2,00 seconden
+pptx.zoom.duration-2500	2,50 seconden
+pptx.chrome.radar	Radar
+pptx.chrome.filled-radar	Gevulde radar
+pptx.compat.recheck	Opnieuw controleren
+pptx.compat.summary-hint	Controleert op functies die door eerdere versies van PowerPoint niet worden ondersteund.
+pptx.compat.no-issues	Geen compatibiliteitsproblemen gevonden.
+pptx.compat.clean-desc	Deze presentatie is volledig compatibel met eerdere versies van PowerPoint.
+pptx.compat.significant-loss	Aanzienlijk verlies van functionaliteit
+pptx.compat.minor-loss	Kleine afname van getrouwheid
+pptx.compat.media-title	Gekoppelde media (video/audio)
+pptx.compat.media-desc	Media wordt niet afgespeeld op een computer die het gekoppelde bestand niet heeft. Insluiten om het bij de presentatie te bewaren.
+pptx.compat.svg-title	SVG-graphic
+pptx.compat.svg-desc	SVG-afbeeldingen worden in PowerPoint 2016 en eerder niet ondersteund en worden omgezet naar rasterafbeeldingen of gaan verloren.
+pptx.compat.advanced-chart-title	Moderne grafiekstijl
+pptx.compat.advanced-chart-desc	Deze grafieken kunnen in eerdere versies van PowerPoint niet worden bewerkt en worden als statische afbeeldingen getoond.
+pptx.compat.text-warp-title	WordArt-tekstvervorming
+pptx.compat.text-warp-desc	Tekstvervormingen worden in eerdere versies omgezet naar standaard teksteffecten.
+pptx.compat.cust-geom-title	Aangepaste geometrie
+pptx.compat.cust-geom-desc	Aangepaste vormpaden kunnen in eerdere versies benaderd of niet bewerkbaar zijn.
+pptx.compat.effects-title	Geavanceerde visuele effecten (weerspiegeling/zachte randen/afschuining)
+pptx.compat.effects-desc	Deze visuele effecten worden in eerdere versies vereenvoudigd of verwijderd.
+pptx.clip.captions	Ondertiteling
+pptx.clip.caption.add	Ondertiteling invoegen…
+pptx.clip.caption.clear	Alle ondertiteling verwijderen
+pptx.autorecover-settings	Instellingen voor automatisch herstellen…
+pptx.recover-unsaved	Niet-opgeslagen presentaties herstellen…
+pptx.autorecover.settings-title	Instellingen voor automatisch herstellen
+pptx.autorecover.section-general	Algemene instellingen
+pptx.autorecover.enable-label	Informatie voor automatisch herstellen opslaan elke
+pptx.autorecover.minutes-label	minuten (1-120)
+pptx.autorecover.keep-unsaved-label	De laatst automatisch hersteld versie bewaren als ik sluit zonder op te slaan
+pptx.autorecover.location-label	Bestandslocatie voor automatisch herstellen
+pptx.autorecover.reset-location-btn	Standaard herstellen
+pptx.autorecover.section-presentation	Uitzonderingen voor presentaties
+pptx.autorecover.disable-presentation-label	Automatisch herstellen alleen voor deze presentatie uitschakelen
+pptx.autorecover.save-now-btn	Momentopname voor automatisch herstellen nu opslaan
+pptx.autorecover.cancel	Annuleren
+pptx.autorecover.save-btn	Instellingen opslaan
+pptx.autorecover.saved-msg	Instellingen voor automatisch herstellen opgeslagen
+pptx.autorecover.now-done	Momentopname voor automatisch herstellen opgeslagen
+pptx.autorecover.now-failed	De momentopname voor automatisch herstellen kon niet worden opgeslagen
+pptx.autorecover.error-interval	Het interval moet tussen 1 en 120 minuten liggen
+pptx.autorecover.error-path	De opgegeven map kon niet worden gemaakt
+pptx.autorecover.banner-title	HERSTELDE PRESENTATIE
+pptx.autorecover.banner-desc	Dit is een niet-opgeslagen, automatisch herstelde versie. Sla hem op als nieuw bestand om uw wijzigingen te bewaren.
+pptx.autorecover.save-as	Opslaan als…
+pptx.autorecover.discard	Sluiten
+pptx.recover.panel-title	Niet-opgeslagen presentaties herstellen
+pptx.recover.empty	Geen presentaties gevonden voor automatisch herstellen
+pptx.recover.refresh-btn	Vernieuwen
+pptx.recover.open-btn	Openen
+pptx.recover.delete-btn	Verwijderen
+pptx.recover.opened-status	Hersteld presentatie geopend
+pptx.recover.open-failed	Bestand kon niet worden geopend
+pptx.recover.delete-done	Herstelbestand verwijderd
+pptx.recover.delete-failed	Herstelbestand kon niet worden verwijderd
+
+pptx.layout.rename	Lay-out hernoemen…
+pptx.layout.duplicate	Lay-out dupliceren
+pptx.layout-panel.layout-not-found	Lay-out niet gevonden
+pptx.misc.layout-name	Naam van lay-out
+pptx.layout-panel.copy-name	Kopie van {name}
+pptx.layout.masters	Diamasters beheren
+pptx.layout.master.rename	Master hernoemen…
+pptx.layout.master.duplicate	Master dupliceren
+pptx.layout.master.remove	Master verwijderen
+pptx.print-panel.slides-print	Te printen dia's
+pptx.print-panel.current-slide	Huidige dia
+pptx.print-panel.custom-range	Aangepast bereik
+pptx.print-panel.slides-placeholder	bijv. 1,3,5-8
+pptx.print-panel.full-page-slides	Dia's op volledige pagina
+pptx.print-panel.handouts-n-slides-per-page	Handouts ({n} dia's per pagina)
+pptx.print-panel.color	Kleur
+pptx.print-panel.grayscale	Grijstinten
+pptx.print-panel.pure-black-white	Puur zwart-wit
+pptx.print-panel.frame-slides	Dia's omlijnen
+pptx.print-panel.print	Afdrukken
+pptx.print-panel.enter-slides-like-1-3	Voer dia's in zoals 1,3,5-8, van 1 tot {n}
+pptx.merge	Vormen samenvoegen
+pptx.merge.union	Vereniging
+pptx.merge.combine	Combineren
+pptx.merge.fragment	Fragment
+pptx.merge.intersect	Doorsnede
+pptx.merge.subtract	Aftrekken
+pptx.notes-header-footer	Koptekst en voettekst van notities…
+pptx.notes-marks-panel.notes-header-footer	Koptekst en voettekst van notities
+pptx.edit-points	Punten bewerken
+pptx.picture.compress	Afbeeldingen comprimeren…
+pptx.compress.compression-options	Compressieopties
+pptx.compress.delete-cropped-areas-pictures	Bijgesneden gebieden van afbeeldingen verwijderen
+pptx.compress.apply-only-selected-pictures	Alleen op geselecteerde afbeeldingen toepassen
+pptx.compress.resolution	Resolutie
+pptx.compress.print-220-ppi	Afdrukken (220 ppi)
+pptx.compress.web-150-ppi	Web (150 ppi)
+pptx.compress.e-mail-96-ppi	E-mail (96 ppi)
+pptx.compress.compress-pictures	Afbeeldingen comprimeren
+pptx.compress.no-pictures-can-made-smaller	Geen afbeeldingen kunnen kleiner worden gemaakt
+pptx.compress.compressed-n-picture-s-before	{n} afbeelding(en) gecomprimeerd ({before} KB naar {after} KB)
+transition.morph	Morph
+transition.dir.by-object	Objecten
+transition.dir.by-word	Woorden
+transition.dir.by-char	Tekens
+pptx.video-link	Video (koppeling naar bestand)…
+pptx.audio-link	Audio (koppeling naar bestand)…
+pptx.clips.linked-file-was-not-found	Het gekoppelde bestand is niet gevonden: {path}
+pptx.clips.linking-file-not-available-here	Koppelen aan een bestand is hier niet beschikbaar
+pptx.spelling.check	Spelling…
+pptx.autocorrect-options	Opties voor automatisch corrigeren…
+pptx.math.title	Vergelijking
+pptx.math.hint	Typ de vergelijking in lineaire vorm (UnicodeMath) of LaTeX (bijv. a/b, \frac{a}{b}, x^2, \sqrt{x+1}, \sum_{i=1}^n x)
+pptx.math.insert	Invoegen
+pptx.ink.pen	Pen
+pptx.ink.pencil	Potlood
+pptx.ink.highlighter	Markeerstift
+pptx.ink.eraser	Gum
+pptx.ink.ruler	Liniaal
+pptx.ink.ruler-angle	Hoek
+pptx.ink.ruler-length	Lengte
+pptx.ink.ruler-level	Niveau
+pptx.ink.replay	Afspelen
+pptx.ink.replayed	Inktweergave-animatie ingesteld
+pptx.ink.to-shape	Inkt omzetten naar vorm
+pptx.ink.to-text	Inkt omzetten naar tekst
+pptx.ink.to-math	Inkt omzetten naar vergelijking
+pptx.ink.message.converted-text	Inkt omgezet naar tekst
+pptx.ink.message.converted-math	Inkt omgezet naar vergelijking
+pptx.spelling-panel.spelling	Spelling
+pptx.spelling-panel.suggestions	Suggesties
+pptx.spelling-panel.no-suggestions	Geen suggesties
+pptx.spelling-panel.change-all	Alles wijzigen
+pptx.spelling-panel.ignore	Negeren
+pptx.spelling-panel.ignore-all	Alles negeren
+pptx.spelling-panel.add-dictionary	Aan woordenboek toevoegen
+pptx.spelling-panel.spell-checking-not-available	Spellingcontrole is in deze omgeving niet beschikbaar
+pptx.spelling-panel.no-spelling-errors-found	Geen spellingfouten gevonden
+pptx.print-panel.landscape-handouts	Handouts liggend
+pptx.print-panel.vertical-order-handouts	Handouts in verticale volgorde
+pptx.master-view	Diamaster
+pptx.master-view.slide-master	Diamaster
+pptx.master-view.master-document-cannot-edited-yet	De master van dit document kan nog niet worden bewerkt
+pptx.master-view.there-no-slide-master	Er is geen diamaster
+pptx.master-view.slide-master-view-undo-history	Diamasterweergave: de ongedaan-maken-geschiedenis wordt gewist bij sluiten
+pptx.master-view.slide-master-name	Diamaster: {name}
+pptx.master-view.close-master-view	Mastereweergave sluiten
+pptx.master-view.master-could-not-saved-error	De master kon niet worden opgeslagen: {error}
+pptx.master-view.slide-master-view-closed-undo	Diamasterweergave gesloten (de ongedaan-maken-geschiedenis is gewist)
+pptx.misc.close-slide-master-view-before	Sluit de diamasterweergave voordat u opslaat
+pptx.master-view.size-pt	Grootte
+pptx.master-view.color-rrggbb	Kleur (RRGGBB)
+pptx.master-view.text-styles	Tekstopmaakprofielen
+pptx.master-view.body	Tekst
+pptx.master-view.level	Niveau
+pptx.master-view.apply-style	Deze stijl toepassen
+pptx.notes-format	Opmaak van notities
+pptx.notes-format.notes-document-cannot-formatted	De notities van dit document kunnen nog niet worden opgemaakt
+pptx.notes-format.notes-formatting-undo-history	Opmaak van notities: de ongedaan-maken-geschiedenis wordt gewist bij sluiten
+pptx.notes-format.notes-could-not-saved-error	De notities konden niet worden opgeslagen: {error}
+pptx.notes-format.notes-formatting-closed-undo	Opmaak van notities gesloten (de ongedaan-maken-geschiedenis is gewist)
+pptx.notes-format.select-notes-text-set-bold	Selecteer de notitietekst en stel vet, kleur, grootte, opsommingstekens en meer in zoals bij diatekst.
+pptx.notes-format.notes-formatting	Opmaak van notities
+pptx.notes-format.close-notes-formatting	Opmaakmodus afsluiten
+pptx.notes.edit-notes-formatting	Opmaak van notities bewerken
+pptx.animation.path.custom	Aangepast pad
+pptx.path-draw.custom-path-click-slide-place	Aangepast pad: klik op de dia om punten te plaatsen; dubbelklik of druk op Enter om af te ronden (Esc om te annuleren)
+pptx.smartart-to-shapes	SmartArt omzetten naar vormen
+pptx.smartart.smartart-has-parts-cannot	Deze SmartArt heeft onderdelen die niet naar vormen kunnen worden omgezet
+pptx.animation.build	Tekstanimatie
+pptx.animation.build.whole	Als één object
+pptx.animation.build.paragraph	Per alinea
+pptx.handout-master	Handoutmaster
+pptx.notes-format.handout-master-undo-history	Handoutmaster: de ongedaan-maken-geschiedenis wordt gewist bij sluiten
+pptx.notes-format.handout-master-closed-undo-history	Handoutmaster gesloten (de ongedaan-maken-geschiedenis is gewist)
+pptx.notes-format.move-resize-boxes-set-size	Verplaats en wijzig het formaat van de vakken, en stel het formaat, de kleur en de uitlijning van hun tekst in (koptekst linksboven, datum rechtsboven, voettekst linksonder, paginanummer rechtsonder). Afgedrukte handouts gebruiken ze.
+pptx.notes-format.close-handout-master	Opmaakmodus afsluiten
+pptx.notes-format.handout-master	Handoutmaster
+pptx.print-panel.notes-pages-1-slide-its	Notitiepagina's (1 dia met zijn notities per pagina)
+pptx.modify-password	Wachtwoord voor wijzigen…
+pptx.infobar.modify.title	Wachtwoord voor wijzigen
+pptx.infobar.modify.message	Dit bestand is beveiligd met een wachtwoord om te wijzigen. Voer het wachtwoord in om het te bewerken.
+pptx.infobar.modify.unlock	Wachtwoord voor bewerken invoeren…
+pptx.modify-password.password-modify-uses-method-not	Dit wachtwoord voor wijzigen gebruikt een methode die niet wordt ondersteund
+pptx.modify-password.password-information-file-damaged	De wachtwoordgegevens in het bestand zijn beschadigd
+pptx.modify-password.password-was-accepted-you-can	Het wachtwoord is geaccepteerd. U kunt nu bewerken
+pptx.modify-password.password-modify-set-goes-into	Wachtwoord voor wijzigen ingesteld (het wordt bij opslaan in het bestand opgeslagen)
+pptx.modify-password.password-modify-removed	Wachtwoord voor wijzigen verwijderd
+pptx.password-window.enter-password-modify	Wachtwoord voor wijzigen invoeren
+pptx.password-window.set-password-modify	Wachtwoord voor wijzigen instellen
+pptx.password-window.password-needed-edit-file	Het wachtwoord is nodig om het bestand te bewerken
+pptx.password-window.password-needed-edit-file-2	Er is een wachtwoord nodig om dit bestand te bewerken
+pptx.password-window.open-read-only	&Alleen-lezen openen
+pptx.password-window.remove-password-modify	&Wachtwoord voor wijzigen verwijderen
+pptx.insert-chart.waterfall	Waterval
+pptx.insert-chart.histogram	Histogram
+pptx.insert-chart.pareto	Pareto
+pptx.insert-chart.funnel	Trechter
+table.cell-size	Celgrootte…
+pptx.cell-size-panel.row-height-cm	Rijhoogte
+pptx.cell-size-panel.column-width-cm	Kolombreedte
+pptx.cell-size-panel.cell-size	Celgrootte
+pptx.cell-size-panel.height-width-must-numbers-0	Hoogte en breedte moeten getallen zijn van 0,25 tot 1584 cm
+pptx.align.to-slide	Uitlijnen op dia
+pptx.autorecover.wasm-save-unsupported	Opslaan van automatisch herstellen is in de webversie niet beschikbaar.
+color.palette.theme	Themakleuren
+color.palette.standard	Standaardkleuren
+color.palette.recent	Recent gebruikte kleuren
+color.theme.bg1	Achtergrond 1
+color.theme.text1	Tekst 1
+color.theme.bg2	Achtergrond 2
+color.theme.text2	Tekst 2
+color.theme.accent1	Accent1
+color.theme.accent2	Accent2
+color.theme.accent3	Accent3
+color.theme.accent4	Accent4
+color.theme.accent5	Accent5
+color.theme.accent6	Accent6
+color.theme.lighter	{name}, lichter {n}%
+color.theme.darker	{name}, donkerder {n}%
+_pptx.title-value	Titel: {value}
+_pptx.author-value	Auteur: {value}
+_pptx.subject-value	Onderwerp: {value}
+_pptx.keywords-value	Trefwoorden: {value}
+_pptx.comments-value	Opmerkingen: {value}
+_pptx.category-value	Categorie: {value}
+_pptx.manager-value	Beheerder: {value}
+_pptx.company-value	Bedrijf: {value}
+_pptx.last-modified-by-value	Laatst gewijzigd door: {value}
+_pptx.custom-properties-count	Aangepaste eigenschappen ({count})
+_pptx.found-details	Gevonden: {details}
+_pptx.count-comments-found	{count} opmerkingen gevonden
+_pptx.speaker-notes-found-on-count-slides	Sprekersnotities gevonden op {count} dia's
+_pptx.count-hidden-slides-found	{count} verborgen dia's gevonden
+_pptx.count-off-slide-objects-found	{count} objecten buiten de dia gevonden
+_pptx.series-number	Reeks {number}
+_pptx.hex-width-pt-dash	#{hex}, {width} pt{dash}
+_pptx.count-slides	({count} dia's)
+_pptx.shape-n	Vorm {n}
+_pptx.n-times	🔁{n} keer
+_pptx.start-s-end-s	{start}s–{end}s
+_pptx.value-s	{value}s
+_pptx.on-click-name	⚡️ Bij klik: {name}
+_pptx.on-bookmark-bookmark	🔖 Bij bladwijzer: {bookmark}
+_pptx.recovered-file-name	[Hersteld] {file_name}
+_pptx.slide-slide-num-missing-slide-title	Dia {slide_num}: diatitel ontbreekt
+_pptx.slide-slide-num-missing-alternative-text-shape-n	Dia {slide_num}: alt-tekst ontbreekt ({shape_name})
+_pptx.slide-slide-num-media-is-missing-captions-shape	Dia {slide_num}: media heeft geen ondertitels ({shape_name})
+_pptx.slide-slide-num-table-header-row-is-not-set	Dia {slide_num}: de kopregel van de tabel is niet ingesteld
+_pptx.slide-slide-num-use-descriptive-link-text-displa	Dia {slide_num}: gebruik beschrijvende linktekst ({display_label})
+_pptx.slide-slide-num-text-contrast-is-insufficient-sh	Dia {slide_num}: tekstcontrast is onvoldoende ({shape_name})
+_pptx.the-contrast-between-the-text-color-text-and-the	Het contrast tussen de tekstkleur (#{text}) en de achtergrondkleur (#{background}) is laag ({ratio}:1; aanbevolen {recommended}:1 of hoger), dus de tekst is mogelijk moeilijk leesbaar. Pas de tekst- of achtergrondkleur aan.
+_pptx.slide-slide-num-check-the-reading-order	Dia {slide_num}: controleer de leesvolgorde
+_pptx.slide-slide-num-duplicate-slide-title-title	Dia {slide_num}: dubbele diatitel ({title})
+_pptx.checked-again-count-issues	Opnieuw gecontroleerd: {count} problemen
+_pptx.slide-slide-num-shape-name	Dia {slide_num} - {shape_name}
+_pptx.group-n	Groep {n}
+_pptx.name-text	{name}: {text}
+_pptx.caption-track-language	Nederlands
+_pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[Ondertitel]
+_pptx.stop	Stoppen
+_pptx.timeline	Tijdlijn
+_pptx.with-previous	Met vorige
+_pptx.after-previous	Na vorige
+_pptx.entrance	Ingang
+_pptx.emphasis	Nadruk
+_pptx.exit	Uitgang
+_pptx.motion-path	Bewegingspad
+_pptx.once	Eén keer
+_pptx.until-next-click	🔁 Tot volgende klik
+_pptx.until-end-of-slide	🔁 Tot het einde van de dia
+_pptx.reverse	↩️ Omkeren
+_pptx.none	↩️ Geen
+_pptx.rewind	⏪ Terugspoelen
+_pptx.none-2	⏪ Geen
+_pptx.both	🌊 Beide
+_pptx.start	🌊 Begin
+_pptx.end	🌊 Einde
+_pptx.constant	🌊 Constante snelheid
+_pptx.hold	⏹️ Vasthouden
+_pptx.hide	👻 Verbergen
+_pptx.dim	🔅 Verduisteren
+_pptx.hide-on-next-click	⏭️ Verbergen bij volgende klik
+_pptx.time	Tijd
+_pptx.delay	Vertraging
+_pptx.direction	Richting
+_pptx.smooth-start	✓ Vloeiende start
+_pptx.smooth-end	✓ Vloeiend einde
+_pptx.auto-reverse	✓ Automatisch omkeren
+_pptx.auto-reverse-2	Automatisch omkeren
+_pptx.don-t-hide	Blijven tonen
+_pptx.dim-2	Verduisteren
+_pptx.after-animation	Na animatie
+_pptx.dim-color	Verduisterkleur
+_pptx.with-previous-2	Met vorige
+_pptx.after-previous-2	Na vorige
+_pptx.duration	Duur
+_pptx.2-times	2 keer
+_pptx.3-times	3 keer
+_pptx.5-times	5 keer
+_pptx.10-times	10 keer
+_pptx.multiple-times	Meerdere keren
+_pptx.repeat	Herhalen
+_pptx.rewind-when-done-playing	✓ Terugspoelen na afspelen
+_pptx.rewind-when-done-playing-2	Terugspoelen na afspelen
+_pptx.normal-click-or-auto	Normaal (klik of automatisch)
+_pptx.trigger-2	Activering
+_pptx.clear	Wissen
+_pptx.give-each-slide-a-title-so-screen-reader-users-c	Geef elke dia een titel, zodat gebruikers van schermlezers tussen de dia's kunnen navigeren.
+_pptx.add-alternative-text-so-people-with-low-vision-c	Voeg alt-tekst toe, zodat mensen met een visuele beperking afbeeldingen en grafieken kunnen begrijpen, of markeer ze als decoratief.
+_pptx.add-closed-captions-webvtt-so-people-who-are-dea	Voeg gesloten ondertiteling (WebVTT) toe, zodat mensen die doof of slechthorend zijn of geen geluid kunnen afspelen de inhoud kunnen volgen.
+_pptx.add-alternative-text-to-the-shape-or-mark-it-as	Voeg alt-tekst toe aan de vorm of markeer deze als decoratief.
+_pptx.turn-on-the-header-row-option-so-screen-readers	Zet de optie Kopregel aan, zodat schermlezers de kolominhoud van de tabel kunnen herkennen.
+_pptx.instead-of-showing-a-url-or-using-general-phrase	Schrijf in plaats van een URL te tonen of algemene zinnen als "klik hier" een tekst die de gekoppelde inhoud of het doel beschrijft.
+_pptx.give-each-slide-a-unique-title-such-as-a-number	Geef elke dia een unieke titel, zoals een nummer of ondertitel, zodat gebruikers van schermlezers de dia's kunnen onderscheiden.
+_pptx.insert-table	Tabel invoegen
+_pptx.insert-chart	Grafiek invoegen
+_pptx.insert-picture	Afbeelding invoegen
+_pptx.insert-video	Video invoegen
+_pptx.drag-to-draw-a-line-shift-for-45-steps-esc-to-ca	Sleep om een lijn te tekenen (Shift voor stappen van 45°, Esc om te annuleren)
+_pptx.drag-to-draw-an-elbow-connector-esc-to-cancel	Sleep om een haakse verbindingslijn te tekenen (Esc om te annuleren)
+_pptx.drag-to-draw-a-curved-connector-esc-to-cancel	Sleep om een gebogen verbindingslijn te tekenen (Esc om te annuleren)
+_pptx.drag-to-draw-freehand-esc-to-cancel	Sleep om vrij te tekenen (Esc om te annuleren)
+_pptx.wordart-default-text	Uw tekst hier
+_pptx.slide-n	Dia {n}
+_pptx.poster-image	Voorbeeldafbeelding
+_pptx.kind-background	{kind}-achtergrond
+_pptx.slide-n-of-total	Dia {n} van {total}
+_pptx.left-indent-pt	Linker inspringing
+_pptx.outer-shadow-count-shapes	Buitenschaduw ({count} vormen)
+_pptx.100	100%
+_pptx.items	items
+_pptx.kind-count-shapes	{kind} ({count} vormen)
+_pptx.return-to-normal-view	Terug naar normale weergave
+_pptx.first-line-indent-pt	Inspringing eerste regel
+_pptx.custom-show	Aangepaste diavoorstelling
+_pptx.add-captions	Ondertitels toevoegen
+_pptx.n-of-total	{n} van {total}
+_pptx.speaker-notes	Sprekersnotities
+_pptx.paragraph-line-spacing-spacing-indentation	Alinea (regelafstand, afstand, inspringing)
+_pptx.this-file-is-not-a-picture	Dit bestand is geen afbeelding.
+_pptx.glow-count-shapes	Gloed ({count} vormen)
+_pptx.can-t-save	Kan niet opslaan.
+_pptx.enter-valid-values-in-points-for-line-spacing-pa	Voer geldige waarden in punten in voor regelafstand, alinea-afstand of inspringing.
+_pptx.replace-fonts	Lettertypen vervangen
+_pptx.no-custom-shows-have-been-defined	(Er zijn geen aangepaste diavoorstellingen gedefinieerd.)
+pptx.master-view.placeholder.insert	Tijdelijke aanduiding invoegen
+pptx.master-view.placeholder.title	Titel
+pptx.master-view.placeholder.text	Tekst
+pptx.master-view.placeholder.content	Inhoud
+pptx.master-view.placeholder.picture	Afbeelding
+pptx.master-view.placeholder.chart	Grafiek
+pptx.master-view.placeholder.table	Tabel
+pptx.master-view.placeholder.media	Media
+pptx.notes-master	Notitiemaster
+pptx.notes-format.notes-master-undo-history	Notitiemaster: de ongedaan-maken-geschiedenis wordt gewist bij sluiten
+pptx.notes-format.notes-master-closed-undo-history	Notitiemaster gesloten (de ongedaan-maken-geschiedenis is gewist)
+pptx.notes-format.notes-master-help	Verplaats en wijzig het formaat van de diabeeld-, notitie-, koptekst-, datum-, voettekst- en paginanummervakken en wijzig hun tekstopmaak. De tekststijlen van de notities per niveau worden niet gewijzigd
+pptx.notes-format.close-notes-master	Opmaakmodus afsluiten
+pptx.notes-format.notes-master	Notitiemaster
+pptx.slideshow.notes-smaller	Kleinere tekst
+pptx.slideshow.notes-larger	Grotere tekst
+pptx.slideshow.teleprompter	Autocue
+pptx.slideshow.teleprompter-speed	{n} pt/s
+pptx.edit-points.smooth	Vloeiend punt
+pptx.edit-points.straight	Recht punt
+pptx.edit-points.corner	Hoekpunt
+pptx.insert-chart.box-whisker	Box-and-whiskerdiagram
+pptx.insert-chart.treemap	Treemap
+pptx.insert-chart.sunburst	Zonnediagram
+pptx.print-panel.outline	Overzicht (titels en tekst van de dia's)
+pptx.animation.build.word	Per woord
+pptx.animation.build.letter	Per letter
+pptx.chart.ex.own-color	Eigen kleur van de grafiek
+pptx.chart.ex.increase	Stijging
+pptx.chart.ex.decrease	Daling
+pptx.chart.ex.total	Totaal
+pptx.math.insert-inline	Inline invoegen (aan het einde van de tekst van de geselecteerde vorm)
+pptx.math.format-unicodemath	UnicodeMath
+pptx.math.format-latex	LaTeX
+pptx.math.copy-latex	LaTeX kopiëren
+pptx.math.copy-selection-latex	Vergelijking kopiëren als LaTeX
+pptx.math.latex-copied	LaTeX gekopieerd naar het klembord
+pptx.color-mode	Kleur/grijstinten
+pptx.view.color	Kleur
+pptx.view.grayscale	Grijstinten
+pptx.view.high-contrast	Zwart-wit
+pptx.accessibility-panel.high-contrast	Hoog contrast
+pptx.accessibility-panel.color-view	Kleurenweergave
+pptx.ink.effects	Effecten
+pptx.ink.custom-color	Aangepaste kleur
+pptx.ink.effect.rainbow	Regenboog
+pptx.ink.effect.galaxy	Galaxy
+pptx.ink.effect.lava	Lava
+pptx.ink.effect.ocean	Oceaan
+pptx.ink.effect.rose-gold	Rosé goud
+pptx.ink.effect.gold	Goud
+pptx.ink.effect.silver	Zilver
+pptx.ink.effect.bronze	Brons
+pptx.replace-fonts.substitute	Instellen als vervanging
+pptx.replace-fonts.substitute-success	Vervangend lettertype voor "{target}" ingesteld op "{substitute}"
+pptx.replace-fonts.substitute-removed	Vervangend lettertype voor "{target}" verwijderd
+pptx.replace-fonts.substitutions-title	Actieve lettertypevervangingen
+pptx.replace-fonts.missing-fonts-title	Ontbrekende lettertypen (vervanging of insluiten aanbevolen)
+pptx.replace-fonts.embedded-fonts-title	In het bestand ingesloten lettertypen
+pptx.replace-fonts.embed-button	Lettertype insluiten
+pptx.replace-fonts.embed-success	Lettertype "{name}" ingesloten in de presentatie
+pptx.replace-fonts.remove-embed	Insluiten verwijderen
+pptx.replace-fonts.remove-embed-success	Ingesloten lettertype "{name}" verwijderd
+pptx.photo-album	Fotoalbum...
+pptx.photo-album.title	Fotoalbum
+pptx.photo-album.pictures-in-album	Afbeeldingen in het album
+pptx.photo-album.move-up	Omhoog
+pptx.photo-album.move-down	Omlaag
+pptx.photo-album.remove	Verwijderen
+pptx.photo-album.picture-options	Afbeeldingsopties
+pptx.photo-album.bw-on	☑ Alle afbeeldingen zwart-wit
+pptx.photo-album.bw-off	Alle afbeeldingen zwart-wit
+pptx.photo-album.captions-on	☑ Bijschriften onder alle afbeeldingen
+pptx.photo-album.captions-off	Bijschriften onder alle afbeeldingen
+pptx.photo-album.album-layout	Albumindeling
+pptx.photo-album.layout.fit-to-slide	Aan dia aanpassen
+pptx.photo-album.layout.1pic	1 afbeelding
+pptx.photo-album.layout.2pic	2 afbeeldingen
+pptx.photo-album.layout.4pic	4 afbeeldingen
+pptx.photo-album.layout.1pic-title	1 afbeelding met titel
+pptx.photo-album.layout.2pic-title	2 afbeeldingen met titel
+pptx.photo-album.layout.4pic-title	4 afbeeldingen met titel
+pptx.photo-album.frame-shape	Kadervorm
+pptx.photo-album.frame.rect	Rechthoek
+pptx.photo-album.frame.round-rect	Afgeronde rechthoek
+pptx.photo-album.frame.simple-white	Eenvoudige lijst, wit
+pptx.photo-album.frame.simple-black	Eenvoudige lijst, zwart
+pptx.photo-album.frame.compound-black	Samengestelde lijst, zwart
+pptx.photo-album.frame.center-shadow	Midden schaduw
+pptx.photo-album.frame.soft-edge	Zachte randen
+pptx.photo-album.create	Maken
+pptx.photo-album.create-success	Fotoalbum succesvol gemaakt
+pptx.photo-album.no-pictures	Voeg eerst afbeeldingen aan het album toe.
+pptx.animation.chart-build	Grafiekanimatie
+pptx.animation.chart.whole	Als één object
+pptx.animation.chart.series	Per reeks
+pptx.animation.chart.category	Per categorie
+pptx.animation.chart.series-el	Per element in reeks
+pptx.animation.chart.category-el	Per element in categorie
+pptx.animation.chart.anim-bg	Beginnen met tekenen van de grafiekachtergrond
+pptx.animation.dgm-build	SmartArt-animatie
+pptx.animation.dgm.whole	Als één object
+pptx.animation.dgm.all	Allemaal tegelijk
+pptx.animation.dgm.one-by-one	Een voor een
+pptx.animation.dgm.level-at-once	Niveau tegelijk
+pptx.animation.dgm.level-one-by-one	Niveau een voor een
+pptx.insert.smartart.list	Eenvoudige blokkenlijst
+pptx.insert.smartart.vlist	Verticale opsommingslijst
+pptx.insert.smartart.process	Eenvoudig proces
+pptx.insert.smartart.chevron	Doorlopende pijlen
+pptx.insert.smartart.cycle	Eenvoudige cyclus
+pptx.insert.smartart.hierarchy	Organigram
+pptx.insert.smartart.relationship	Eenvoudige relatie
+pptx.insert.smartart.matrix	Eenvoudige matrix
+pptx.insert.smartart.pyramid	Eenvoudige piramide
+pptx.insert.smartart.picture	Afbeeldingsaccentlijst
+pptx.smartart.convert-text	Omzetten naar SmartArt
+pptx.smartart.add-shape	Item toevoegen aan SmartArt
+pptx.smartart.remove-shape	Item verwijderen uit SmartArt
+pptx.smartart.add-assistant	Assistent toevoegen
+pptx.smartart.move-up	Omhoog
+pptx.smartart.move-down	Omlaag
+pptx.smartart.promote	Een niveau hoger
+pptx.smartart.demote	Een niveau lager
+pptx.smartart.text-pane	Tekstdeelvenster
+pptx.smartart.change-layout	Indeling wijzigen
+pptx.smartart.layout.list	Eenvoudige blokkenlijst
+pptx.smartart.layout.vlist	Verticale opsommingslijst
+pptx.smartart.layout.process	Eenvoudig proces
+pptx.smartart.layout.chevron	Doorlopende pijlen
+pptx.smartart.layout.cycle	Eenvoudige cyclus
+pptx.smartart.layout.hierarchy	Organigram
+pptx.smartart.layout.relationship	Eenvoudige relatie
+pptx.smartart.layout.matrix	Eenvoudige matrix
+pptx.smartart.layout.pyramid	Eenvoudige piramide
+pptx.smartart.layout.picture	Afbeeldingsaccentlijst
+pptx.smartart.color	Kleuren wijzigen
+pptx.smartart.color.colorful	Kleurrijk
+pptx.smartart.color.accent1	Accent 1 (blauw)
+pptx.smartart.color.accent2	Accent 2 (oranje)
+pptx.smartart.color.accent3	Accent 3 (groen)
+pptx.smartart.color.outline	Omtrek
+pptx.review.compare	Presentaties vergelijken…
+pptx.review.accept	Wijziging accepteren
+pptx.review.accept-all	Alle wijzigingen accepteren
+pptx.review.reject	Wijziging weigeren
+pptx.review.reject-all	Alle wijzigingen weigeren
+pptx.review.end-review	Beoordeling beëindigen
+pptx.compare.title	Presentaties vergelijken
+pptx.compare.no-changes	Geen verschillen gevonden. De presentaties zijn identiek.
+pptx.compare.accept	Accepteren
+pptx.compare.reject	Weigeren
+pptx.compare.cannot-read	Het vergelijkingsbestand kon niet worden gelezen.
+pptx.thesaurus	Synoniemenlijst
+pptx.thesaurus.select-word	Selecteer een vorm of tekst met een woord
+pptx.thesaurus.lookup	Synoniemen zoeken voor "{word}"
+pptx.audio.record	Opnemen
+pptx.audio.stop	Stoppen
+pptx.audio.record-title	Audio opnemen
+pptx.audio.recorded-sound-default	Opgenomen geluid
+pptx.audio.sound-name	Naam
+pptx.audio.total-sound-length	Totale geluidslengte
+pptx.audio.status-ready	Gereed
+pptx.audio.status-recording	Opnemen...
+pptx.audio.status-recorded	Opgenomen
+pptx.audio.insert-to-slide	Invoegen in dia
+pptx.audio.recorded-inserted	Audio "{name}" ingevoegd
+pptx.audio-record	Audio opnemen…
+pptx.media.section-title	Media comprimeren en compatibiliteit
+pptx.media.media-count	{count} mediabestanden
+pptx.media.compress	Media comprimeren
+pptx.media.compress-1080p	Full HD (1080p)
+pptx.media.compress-720p	HD (720p)
+pptx.media.compress-480p	Standaard (480p)
+pptx.media.optimize-compatibility	Compatibiliteit optimaliseren
+pptx.media.no-media-found	Er zijn geen media in deze presentatie gevonden
+pptx.media.already-compressed	De media is al gecomprimeerd
+pptx.media.compressed-report	Gecomprimeerde media: {saved} KB bespaard
+pptx.media.optimized-compatible	Alle media geoptimaliseerd voor compatibiliteit
+pptx.3d-model	3D-model…
+pptx.3d-model.not-available-here	Het invoegen van 3D-modellen is in deze omgeving niet beschikbaar.
+pptx.insert-object	Object invoegen…
+pptx.insert-object.not-available-here	Het invoegen van objecten is in deze omgeving niet beschikbaar.
+pptx.table.distribute	Verdelen
+table.remove-table	Tabel verwijderen
+pptx.text.edit	Tekst bewerken
+pptx.grid-and-guides	Raster en hulplijnen
+pptx.format-shape	Vorm opmaken…
+pptx.format-picture	Afbeelding opmaken…
+pptx.text-direction	Tekstrichting
+pptx.text.autofit	Tekst automatisch aanpassen
+pptx.3d-model.panel	3D-modelinstellingen…
+pptx.3d-model.title	3D-modelinstellingen
+pptx.3d-model.views	Vooraf ingestelde modelweergaven
+pptx.3d-model.view.default	Standaard (voor)
+pptx.3d-model.view.above	Boven
+pptx.3d-model.view.below	Onder
+pptx.3d-model.view.left	Links
+pptx.3d-model.view.right	Rechts
+pptx.3d-model.view.iso-top-left	Isometrisch (linksboven)
+pptx.3d-model.view.iso-top-right	Isometrisch (rechtsboven)
+pptx.3d-model.view.iso-bottom-left	Isometrisch (linksonder)
+pptx.3d-model.view.iso-bottom-right	Isometrisch (rechtsonder)
+pptx.3d-model.view.front-ortho	Orthografisch (voor)
+pptx.3d-model.rotation	Rotatie om 3 assen (X / Y / Z)
+pptx.3d-model.rot-x	X-rotatie
+pptx.3d-model.rot-y	Y-rotatie
+pptx.3d-model.rot-z	Z-rotatie
+pptx.3d-model.pan-zoom	Verschuiven en zoomen
+pptx.3d-model.pan-left	← Naar links verschuiven
+pptx.3d-model.pan-right	Naar rechts verschuiven →
+pptx.3d-model.pan-up	↑ Omhoog verschuiven
+pptx.3d-model.pan-down	↓ Omlaag verschuiven
+pptx.3d-model.zoom-in	Inzoomen (+25%)
+pptx.3d-model.zoom-out	Uitzoomen (-25%)
+pptx.3d-model.pos-size	Positie en grootte van model
+pptx.3d-model.width-plus	Breedte +10%
+pptx.3d-model.width-minus	Breedte -10%
+pptx.3d-model.height-plus	Hoogte +10%
+pptx.3d-model.height-minus	Hoogte -10%
+pptx.3d-model.reset	3D-model herstellen
+pptx.3d-model.reset-size	Model en grootte herstellen
+pptx.3d-model.scenes	Scèneselectie en afspelen
+pptx.3d-model.scene.1	Scène 1 (standaard)
+pptx.3d-model.scene.2	Scène 2 (uiteenvallen)
+pptx.3d-model.scene.3	Scène 3 (draaien)
+pptx.3d-model.scene.4	Scène 4 (pulseren)
+pptx.3d-model.play	Afspelen
+pptx.3d-model.pause	Pauzeren
+pptx.3d-model.animations	3D-animatie-effecten
+pptx.3d-model.anim.arrive	Verschijnen
+pptx.3d-model.anim.turntable	Draaischijf
+pptx.3d-model.anim.swing	Zwaaien
+pptx.3d-model.anim.jump-turn	Springen en draaien
+pptx.3d-model.anim.leave	Verlaten
+pptx.record-preview	Opnamevoorbeeld…
+pptx.record-preview.title	Opnamevoorbeeld
+pptx.record-preview.play	Afspelen
+pptx.record-preview.pause	Pauzeren
+pptx.record-preview.prev-slide	Vorige
+pptx.record-preview.next-slide	Volgende
+pptx.record-preview.seconds	Diatijd
+pptx.record-preview.on-click	Bij klik
+pptx.record-preview.automatic	Automatisch
+pptx.record-preview.start-show	Diavoorstelling vanaf huidige dia starten
+pptx.screen-reader	Navigatie voor schermlezer…
+pptx.screen-reader.title	Navigatie voor schermlezer
+pptx.screen-reader.current	Huidige aankondiging
+pptx.screen-reader.prev	Vorige
+pptx.screen-reader.next	Volgende
+pptx.screen-reader.read-aloud	Huidig item voorlezen
+pptx.screen-reader.stop-aloud	Voorlezen stoppen
+pptx.screen-reader.filter.all	Alle
+pptx.screen-reader.filter.title	Titels
+pptx.screen-reader.filter.text	Hoofdtekst en tekst
+pptx.screen-reader.filter.table	Tabellen
+pptx.screen-reader.filter.chart	Grafieken
+pptx.screen-reader.filter.media	Afbeeldingen en media
+pptx.screen-reader.filter.notes	Notities en opmerkingen
+pptx.trust-center	Vertrouwenscentrum…
+pptx.trust-center.title	Vertrouwenscentrum en beveiligingsinstellingen
+pptx.trust-center.links-warning	Waarschuwing tonen bij het openen van presentaties met externe koppelingen
+pptx.trust-center.media-warning	Bevestigen voordat externe media of gekoppelde clips worden afgespeeld
+pptx.trust-center.protected-view	Bestanden van niet-vertrouwde locaties openen in Beveiligde weergave (alleen-lezen)
+pptx.trust-center.macro-note	Bestanden met macro's (.pptm / .ppsm / .potm) worden bij opslaan veilig behouden zonder VBA-code uit te voeren.
+pptx.common.close	Sluiten
+pptx.compare.kind.text-box	Tekstvak
+pptx.compare.kind.picture	Afbeelding
+pptx.compare.kind.chart	Grafiek
+pptx.compare.kind.line	Lijn
+pptx.compare.kind.shape	Vorm
+pptx.compare.kind.table	Tabel
+pptx.compare.kind.object	Object
+pptx.compare.title-count	{title} ({n} wijzigingen)
+pptx.compare.slide-added	➕ [Dia toegevoegd] Dia {n}: {title}
+pptx.compare.slide-deleted	➖ [Dia verwijderd] Dia {n}: {title}
+pptx.compare.slide-modified	📝 Dia {n}: {title}
+pptx.compare.shape-added	  - Vorm toegevoegd: {kind}
+pptx.compare.shape-deleted	  - Vorm verwijderd: {name}
+pptx.compare.text-changed	  - Tekst gewijzigd ({name}): "{old}" → "{new}"
+pptx.compare.frame-changed	  - Positie en grootte gewijzigd: {name}
+pptx.compare.notes-changed	  - Notities gewijzigd: "{old}" → "{new}"
+pptx.smartart.item.item-n	Item {n}
+pptx.smartart.item.step-n	Stap {n}
+pptx.smartart.item.plan	Plannen
+pptx.smartart.item.do	Doen
+pptx.smartart.item.evaluate	Evalueren
+pptx.smartart.item.improve	Verbeteren
+pptx.smartart.item.leader	Leidinggevende
+pptx.smartart.item.member-a	Lid A
+pptx.smartart.item.member-b	Lid B
+pptx.smartart.item.element-a	Element A
+pptx.smartart.item.element-b	Element B
+pptx.smartart.item.quadrant-n	Kwadrant {n}
+pptx.smartart.item.quadrant	Kwadrant
+pptx.smartart.item.top	Boven
+pptx.smartart.item.middle	Midden
+pptx.smartart.item.base	Basis
+pptx.smartart.item.item-a	Item A
+pptx.smartart.item.assistant	Assistent
+pptx.smartart.color.blue-short	Blauw
+pptx.smartart.color.orange-short	Oranje
+pptx.smartart.color.green-short	Groen
+pptx.smartart.color.outline-short	Omtrek
+pptx.smartart.select-prompt	Selecteer een SmartArt-graphic.
+pptx.smartart.item.item-b	Item B
+pptx.find.clear	Wissen
+pptx.inspect.remove-properties	Eigenschappen en persoonlijke gegevens verwijderen
+pptx.chart.legend.trendline.linear	Lineair ({series})
+pptx.chart.legend.trendline.exp	Exp. ({series})
+pptx.chart.legend.trendline.log	Log. ({series})
+pptx.chart.legend.trendline.poly	Polyn. ({series})
+pptx.chart.legend.trendline.power	Macht ({series})
+pptx.chart.legend.trendline.moving-avg	{period} per. voortschr. gem. ({series})
+pptx.tools.word-count	Dia's: {slides}, woorden: {words}, tekens (zonder spaties): {chars}
+
+pptx.common.automatic	Automatisch
+pptx.common.seconds-unit	s
+pptx.paragraph-panel.keep-existing	Huidige behouden
+pptx.smartart.add-item-short	Toevoegen
+pptx.3d-model.zoom	Zoom
+pptx.guides.add-vertical	Verticale hulplijn toevoegen
+pptx.guides.add-horizontal	Horizontale hulplijn toevoegen
+pptx.guides.remove-all	Alle hulplijnen verwijderen
+pptx.master-view.rename	Hernoemen
+pptx.master-view.duplicate-layout	Lay-out dupliceren
+pptx.master-view.delete-layout	Lay-out verwijderen
+pptx.master-view.apply-to-slide	Toepassen op dia en sluiten
+pptx.master-view.layout-in-use	Een lay-out die door een dia wordt gebruikt, kan niet worden verwijderd.
+pptx.animation.preset.blinds	Jaloezie
+pptx.animation.preset.blinds.horizontal	Horizontaal
+pptx.animation.preset.blinds.vertical	Verticaal
+pptx.animation.preset.box	Vak
+pptx.animation.preset.box.in	In
+pptx.animation.preset.box.out	Uit
+pptx.animation.preset.checkerboard	Dambord
+pptx.animation.preset.checkerboard.across	Dwars
+pptx.animation.preset.checkerboard.down	Omlaag
+pptx.animation.preset.circle	Cirkel
+pptx.animation.preset.circle.in	In
+pptx.animation.preset.circle.out	Uit
+pptx.animation.preset.diamond	Ruit
+pptx.animation.preset.diamond.in	In
+pptx.animation.preset.diamond.out	Uit
+pptx.animation.preset.peek	Gluren
+pptx.animation.preset.peek.bottom	Van onder
+pptx.animation.preset.peek.left	Van links
+pptx.animation.preset.peek.right	Van rechts
+pptx.animation.preset.peek.top	Van boven
+pptx.animation.preset.plus	Plus
+pptx.animation.preset.plus.in	In
+pptx.animation.preset.plus.out	Uit
+pptx.animation.preset.randombar	Willekeurige balken
+pptx.animation.preset.randombar.horizontal	Horizontaal
+pptx.animation.preset.randombar.vertical	Verticaal
+pptx.animation.preset.split	Splitsen
+pptx.animation.preset.split.out-vertical	Verticaal uit
+pptx.animation.preset.split.in-vertical	Verticaal in
+pptx.animation.preset.split.out-horizontal	Horizontaal uit
+pptx.animation.preset.split.in-horizontal	Horizontaal in
+pptx.animation.preset.strips	Stroken
+pptx.animation.preset.strips.down-left	Omlaag links
+pptx.animation.preset.strips.up-left	Omhoog links
+pptx.animation.preset.strips.down-right	Omlaag rechts
+pptx.animation.preset.strips.up-right	Omhoog rechts
+pptx.animation.preset.other	Ander effect
+transition.checker	Dambord
+transition.blinds	Jaloezie
+transition.comb	Kam
+transition.strips	Stroken
+transition.wedge	Wig
+transition.diamond	Ruit
+transition.plus	Plus
+transition.random	Willekeurig
+transition.newsflash	Nieuwsflits
+transition.switch	Wisselen
+transition.flip	Omdraaien
+transition.honeycomb	Honingraat
+transition.cube	Kubus
+transition.box	Vak
+transition.rotate	Draaien
+transition.orbit	Baan
+transition.doors	Deuren
+transition.window	Venster
+transition.ferris	Reuzenrad
+transition.gallery	Galerij
+transition.conveyor	Lopende band
+transition.pan	Schuiven
+transition.warp	Vervormen
+transition.flythrough	Doorvliegen
+transition.flash	Flits
+transition.shred	Versnipperen
+transition.reveal	Onthullen
+transition.wheelReverse	Klok
+transition.curtains	Gordijnen
+transition.wind	Wind
+transition.prestige	Prestige
+transition.fracture	Breuk
+transition.crush	Verpletteren
+transition.peelOff	Afpellen
+transition.pageCurlDouble	Pagina omslaan (dubbel)
+transition.pageCurlSingle	Pagina omslaan (enkel)
+transition.airplane	Vliegtuig
+transition.origami	Origami
+transition.fallOver	Omvallen
+transition.drape	Drapering
+transition.dir.left-down	Van linksonder
+transition.dir.left-up	Van linksboven
+transition.dir.right-down	Van rechtsonder
+transition.dir.right-up	Van rechtsboven
+transition.dir.center	Vanuit het midden
+transition.dir.smoothly	Vloeiend
+transition.dir.through-black	Door zwart
+transition.dir.strips-in	Stroken in
+transition.dir.strips-out	Stroken uit
+transition.dir.rects-in	Rechthoeken in
+transition.dir.rects-out	Rechthoeken uit
+pptx.animation.trigger.shape-click	Bij klik op vorm
+pptx.animation.trigger.target	Vorm
+pptx.animation.unit.seconds	s
+pptx.gradient-panel.path-shape	Vorm
+pptx.gradient-panel.stop-n	Stop {n}
+pptx.animation.pane.col.order	Volgorde
+pptx.animation.pane.col.effect	Vorm en effect
+pptx.animation.pane.total	Totaal {s} s
+pptx.zoom.summary-section	Overzichtssectie
+pptx.zoom.summary-needs-sections	Een overzichtszoom heeft secties nodig. Voeg eerst secties toe.
+pptx.notes-format.close-format-editing	Opmaakbewerking sluiten
+pptx.animation.media.play	Afspelen
+pptx.animation.media.pause	Pauzeren
+pptx.animation.media.stop	Stoppen
+pptx.animation.media.class	Media
+pptx.animation.panel.effect-change	Effect wijzigen
+transition.dir.smoothly-left	Vloeiend van links
+transition.dir.smoothly-right	Vloeiend van rechts
+transition.dir.through-black-left	Door zwart van links
+transition.dir.through-black-right	Door zwart van rechts
+transition.dir.diamonds-right	Ruiten van rechts
+transition.dir.diamonds-down	Ruiten van onder
+transition.dir.diamonds-left	Ruiten van links
+transition.dir.diamonds-up	Ruiten van boven
+transition.dir.hexagons-right	Zeshoeken van rechts
+transition.dir.hexagons-down	Zeshoeken van onder
+transition.dir.hexagons-left	Zeshoeken van links
+transition.dir.hexagons-up	Zeshoeken van boven
+transition.dir.in-bounce	Inspringen met stuiter
+transition.dir.out-bounce	Uitspringen met stuiter
+# Namen van de animatie-effecten van PowerPoint (gemaakt door scripts/gen-animation-presets.py)
+pptx.animation.cat.entr.1	Verschijnen
+pptx.animation.cat.entr.2	Invliegen
+pptx.animation.cat.entr.2.1	Omhoog
+pptx.animation.cat.entr.2.2	Rechts
+pptx.animation.cat.entr.2.4	Omlaag
+pptx.animation.cat.entr.2.8	Links
+pptx.animation.cat.entr.2.9	Linksboven
+pptx.animation.cat.entr.2.3	Rechtsboven
+pptx.animation.cat.entr.2.6	Rechtsonder
+pptx.animation.cat.entr.2.12	Linksonder
+pptx.animation.cat.entr.3	Jaloezie
+pptx.animation.cat.entr.3.10	Horizontaal
+pptx.animation.cat.entr.3.5	Verticaal
+pptx.animation.cat.entr.4	Vak
+pptx.animation.cat.entr.4.16	In
+pptx.animation.cat.entr.4.32	Uit
+pptx.animation.cat.entr.5	Dambord
+pptx.animation.cat.entr.5.10	Horizontaal
+pptx.animation.cat.entr.5.5	Verticaal
+pptx.animation.cat.entr.6	Cirkel
+pptx.animation.cat.entr.6.16	In
+pptx.animation.cat.entr.6.32	Uit
+pptx.animation.cat.entr.7	Kruipend in
+pptx.animation.cat.entr.7.1	Omhoog
+pptx.animation.cat.entr.7.2	Rechts
+pptx.animation.cat.entr.7.4	Omlaag
+pptx.animation.cat.entr.7.8	Links
+pptx.animation.cat.entr.8	Ruit
+pptx.animation.cat.entr.8.16	In
+pptx.animation.cat.entr.8.32	Uit
+pptx.animation.cat.entr.9	Oplossen in
+pptx.animation.cat.entr.10	Vervagen
+pptx.animation.cat.entr.11	Eenmaal flitsen
+pptx.animation.cat.entr.12	Gluren in
+pptx.animation.cat.entr.12.1	Omhoog
+pptx.animation.cat.entr.12.2	Rechts
+pptx.animation.cat.entr.12.4	Omlaag
+pptx.animation.cat.entr.12.8	Links
+pptx.animation.cat.entr.13	Plus
+pptx.animation.cat.entr.13.16	In
+pptx.animation.cat.entr.13.32	Uit
+pptx.animation.cat.entr.14	Willekeurige balken
+pptx.animation.cat.entr.14.10	Horizontaal
+pptx.animation.cat.entr.14.5	Verticaal
+pptx.animation.cat.entr.15	Spiraal in
+pptx.animation.cat.entr.16	Splitsen
+pptx.animation.cat.entr.16.26	Horizontaal in
+pptx.animation.cat.entr.16.42	Horizontaal uit
+pptx.animation.cat.entr.16.21	Verticaal in
+pptx.animation.cat.entr.16.37	Verticaal uit
+pptx.animation.cat.entr.17	Uitrekken
+pptx.animation.cat.entr.17.1	Omhoog
+pptx.animation.cat.entr.17.2	Rechts
+pptx.animation.cat.entr.17.4	Omlaag
+pptx.animation.cat.entr.17.8	Links
+pptx.animation.cat.entr.17.10	Horizontaal
+pptx.animation.cat.entr.18	Stroken
+pptx.animation.cat.entr.18.9	Linksboven
+pptx.animation.cat.entr.18.3	Rechtsboven
+pptx.animation.cat.entr.18.6	Rechtsonder
+pptx.animation.cat.entr.18.12	Linksonder
+pptx.animation.cat.entr.19	Zwenken
+pptx.animation.cat.entr.19.10	Horizontaal
+pptx.animation.cat.entr.19.5	Verticaal
+pptx.animation.cat.entr.20	Wig
+pptx.animation.cat.entr.21	Wiel
+pptx.animation.cat.entr.21.1	1 spaak
+pptx.animation.cat.entr.21.2	2 spaken
+pptx.animation.cat.entr.21.3	3 spaken
+pptx.animation.cat.entr.21.4	4 spaken
+pptx.animation.cat.entr.21.8	8 spaken
+pptx.animation.cat.entr.22	Vegen
+pptx.animation.cat.entr.22.1	Omhoog
+pptx.animation.cat.entr.22.2	Rechts
+pptx.animation.cat.entr.22.4	Omlaag
+pptx.animation.cat.entr.22.8	Links
+pptx.animation.cat.entr.23	Eenvoudig zoomen
+pptx.animation.cat.entr.23.16	In
+pptx.animation.cat.entr.23.32	Uit
+pptx.animation.cat.entr.23.272	In licht
+pptx.animation.cat.entr.23.528	In midden
+pptx.animation.cat.entr.23.288	Uit licht
+pptx.animation.cat.entr.23.36	Uit onder
+pptx.animation.cat.entr.24	Willekeurige effecten
+pptx.animation.cat.entr.25	Boemerang
+pptx.animation.cat.entr.26	Stuiteren
+pptx.animation.cat.entr.27	Kleurontthulling
+pptx.animation.cat.entr.28	Aftiteling
+pptx.animation.cat.entr.29	Zacht in
+pptx.animation.cat.entr.30	Zweven
+pptx.animation.cat.entr.31	Groeien en draaien
+pptx.animation.cat.entr.34	Lichtsnelheid
+pptx.animation.cat.entr.35	Windmolen
+pptx.animation.cat.entr.37	Omhoog stijgen
+pptx.animation.cat.entr.38	Zwiepen
+pptx.animation.cat.entr.39	Dunne lijn
+pptx.animation.cat.entr.40	Ontvouwen
+pptx.animation.cat.entr.41	Zweepslag
+pptx.animation.cat.entr.42	Omhoog zweven (opstijgen)
+pptx.animation.cat.entr.43	Midden draaien
+pptx.animation.cat.entr.45	Vervagende draai
+pptx.animation.cat.entr.47	Omlaag zweven (afdalen)
+pptx.animation.cat.entr.48	Slingeren
+pptx.animation.cat.entr.49	Tol
+pptx.animation.cat.entr.50	Uitgerekt
+pptx.animation.cat.entr.51	Ritssluiting
+pptx.animation.cat.entr.52	Boog omhoog
+pptx.animation.cat.entr.53	Zoom (vervagende zoom)
+pptx.animation.cat.entr.53.16	In
+pptx.animation.cat.entr.53.528	Midden in
+pptx.animation.cat.entr.54	Glijden
+pptx.animation.cat.entr.55	Uitbreiden
+pptx.animation.cat.entr.56	Draaien
+pptx.animation.cat.entr.58	Vouwen
+pptx.animation.cat.exit.1	Verdwijnen
+pptx.animation.cat.exit.2	Uitvliegen
+pptx.animation.cat.exit.2.1	Omhoog
+pptx.animation.cat.exit.2.2	Rechts
+pptx.animation.cat.exit.2.4	Omlaag
+pptx.animation.cat.exit.2.8	Links
+pptx.animation.cat.exit.2.9	Linksboven
+pptx.animation.cat.exit.2.3	Rechtsboven
+pptx.animation.cat.exit.2.6	Rechtsonder
+pptx.animation.cat.exit.2.12	Linksonder
+pptx.animation.cat.exit.3	Jaloezie
+pptx.animation.cat.exit.3.10	Horizontaal
+pptx.animation.cat.exit.3.5	Verticaal
+pptx.animation.cat.exit.4	Vak
+pptx.animation.cat.exit.4.16	In
+pptx.animation.cat.exit.4.32	Uit
+pptx.animation.cat.exit.5	Dambord
+pptx.animation.cat.exit.5.10	Horizontaal
+pptx.animation.cat.exit.5.5	Verticaal
+pptx.animation.cat.exit.6	Cirkel
+pptx.animation.cat.exit.6.16	In
+pptx.animation.cat.exit.6.32	Uit
+pptx.animation.cat.exit.7	Kruipend uit
+pptx.animation.cat.exit.7.1	Omhoog
+pptx.animation.cat.exit.7.2	Rechts
+pptx.animation.cat.exit.7.4	Omlaag
+pptx.animation.cat.exit.7.8	Links
+pptx.animation.cat.exit.8	Ruit
+pptx.animation.cat.exit.8.16	In
+pptx.animation.cat.exit.8.32	Uit
+pptx.animation.cat.exit.9	Oplossen uit
+pptx.animation.cat.exit.10	Vervagen
+pptx.animation.cat.exit.11	Eenmaal flitsen
+pptx.animation.cat.exit.12	Uitgluren
+pptx.animation.cat.exit.12.1	Omhoog
+pptx.animation.cat.exit.12.2	Rechts
+pptx.animation.cat.exit.12.4	Omlaag
+pptx.animation.cat.exit.12.8	Links
+pptx.animation.cat.exit.13	Plus
+pptx.animation.cat.exit.13.16	In
+pptx.animation.cat.exit.13.32	Uit
+pptx.animation.cat.exit.14	Willekeurige balken
+pptx.animation.cat.exit.14.10	Horizontaal
+pptx.animation.cat.exit.14.5	Verticaal
+pptx.animation.cat.exit.15	Spiraal uit
+pptx.animation.cat.exit.16	Splitsen
+pptx.animation.cat.exit.16.26	Horizontaal in
+pptx.animation.cat.exit.16.42	Horizontaal uit
+pptx.animation.cat.exit.16.21	Verticaal in
+pptx.animation.cat.exit.16.37	Verticaal uit
+pptx.animation.cat.exit.17	Uitrekken
+pptx.animation.cat.exit.17.1	Omhoog
+pptx.animation.cat.exit.17.2	Rechts
+pptx.animation.cat.exit.17.4	Omlaag
+pptx.animation.cat.exit.17.8	Links
+pptx.animation.cat.exit.17.10	Horizontaal
+pptx.animation.cat.exit.18	Stroken
+pptx.animation.cat.exit.18.9	Linksboven
+pptx.animation.cat.exit.18.3	Rechtsboven
+pptx.animation.cat.exit.18.6	Rechtsonder
+pptx.animation.cat.exit.18.12	Linksonder
+pptx.animation.cat.exit.19	Zwenken
+pptx.animation.cat.exit.19.10	Horizontaal
+pptx.animation.cat.exit.19.5	Verticaal
+pptx.animation.cat.exit.20	Wig
+pptx.animation.cat.exit.21	Wiel
+pptx.animation.cat.exit.21.1	1 spaak
+pptx.animation.cat.exit.21.2	2 spaken
+pptx.animation.cat.exit.21.3	3 spaken
+pptx.animation.cat.exit.21.4	4 spaken
+pptx.animation.cat.exit.21.8	8 spaken
+pptx.animation.cat.exit.22	Vegen
+pptx.animation.cat.exit.22.1	Omhoog
+pptx.animation.cat.exit.22.2	Rechts
+pptx.animation.cat.exit.22.4	Omlaag
+pptx.animation.cat.exit.22.8	Links
+pptx.animation.cat.exit.23	Eenvoudig zoomen
+pptx.animation.cat.exit.23.16	In
+pptx.animation.cat.exit.23.32	Omlaag uit
+pptx.animation.cat.exit.23.272	In licht
+pptx.animation.cat.exit.23.288	Uit licht
+pptx.animation.cat.exit.24	Willekeurige effecten
+pptx.animation.cat.exit.25	Boemerang
+pptx.animation.cat.exit.26	Stuiteren
+pptx.animation.cat.exit.27	Kleur onthullen
+pptx.animation.cat.exit.28	Terugspoelen
+pptx.animation.cat.exit.29	Zacht uit
+pptx.animation.cat.exit.30	Zweven
+pptx.animation.cat.exit.31	Groeien en draaien
+pptx.animation.cat.exit.34	Lichtsnelheid
+pptx.animation.cat.exit.35	Windmolen
+pptx.animation.cat.exit.37	Omhoog stijgen
+pptx.animation.cat.exit.38	Vegen
+pptx.animation.cat.exit.39	Dunne lijn
+pptx.animation.cat.exit.40	Ontvouwen
+pptx.animation.cat.exit.41	Zweepslag
+pptx.animation.cat.exit.42	Omhoog zweven
+pptx.animation.cat.exit.43	Midden draaien
+pptx.animation.cat.exit.45	Vervagende draai
+pptx.animation.cat.exit.47	Omlaag zweven
+pptx.animation.cat.exit.48	Slingeren
+pptx.animation.cat.exit.49	Tol
+pptx.animation.cat.exit.50	Uitgerekt
+pptx.animation.cat.exit.51	Ritssluiting
+pptx.animation.cat.exit.52	Boog omhoog
+pptx.animation.cat.exit.53	Zoom (vervagende zoom)
+pptx.animation.cat.exit.53.32	Uit
+pptx.animation.cat.exit.54	Glijden
+pptx.animation.cat.exit.55	Uitbreiden
+pptx.animation.cat.exit.56	Draaien
+pptx.animation.cat.exit.58	Vouwen
+pptx.animation.cat.emph.36	Schitteren
+pptx.animation.cat.emph.1	Vulkleur wijzigen
+pptx.animation.cat.emph.2	Lettertype wijzigen
+pptx.animation.cat.emph.3	Lettertypekleur wijzigen
+pptx.animation.cat.emph.4	Lettergrootte wijzigen
+pptx.animation.cat.emph.5	Lettertypestijl wijzigen
+pptx.animation.cat.emph.6	Vergroten/verkleinen
+pptx.animation.cat.emph.7	Lijnkleur wijzigen
+pptx.animation.cat.emph.8	Draaien
+pptx.animation.cat.emph.9	Transparantie
+pptx.animation.cat.emph.10	Vetflits
+pptx.animation.cat.emph.14	Explosie
+pptx.animation.cat.emph.15	Vette onthulling
+pptx.animation.cat.emph.16	Penseel op kleur
+pptx.animation.cat.emph.18	Penseel op onderstreping
+pptx.animation.cat.emph.19	Kleurmenging
+pptx.animation.cat.emph.20	Kleurgolf
+pptx.animation.cat.emph.21	Complementaire kleur
+pptx.animation.cat.emph.22	Complementaire kleur 2
+pptx.animation.cat.emph.23	Contrasterende kleur
+pptx.animation.cat.emph.24	Verduisteren
+pptx.animation.cat.emph.25	Ontkleuren
+pptx.animation.cat.emph.26	Flitslicht
+pptx.animation.cat.emph.27	Flikkeren
+pptx.animation.cat.emph.28	Groeien met kleur
+pptx.animation.cat.emph.30	Verhelderen
+pptx.animation.cat.emph.31	Stijlbeklemtoning
+pptx.animation.cat.emph.32	Wiebelen
+pptx.animation.cat.emph.33	Verticaal groeien
+pptx.animation.cat.emph.34	Golf
+pptx.animation.cat.path.1	Cirkel
+pptx.animation.cat.path.2	Rechthoekige driehoek
+pptx.animation.cat.path.3	Ruit
+pptx.animation.cat.path.4	Zeshoek
+pptx.animation.cat.path.5	Vijfpuntige ster
+pptx.animation.cat.path.6	Halvemaan
+pptx.animation.cat.path.7	Vierkant
+pptx.animation.cat.path.8	Trapezium
+pptx.animation.cat.path.9	Hart
+pptx.animation.cat.path.10	Achthoek
+pptx.animation.cat.path.11	Zespuntige ster
+pptx.animation.cat.path.12	Amerikaans voetbal
+pptx.animation.cat.path.13	Gelijkzijdige driehoek
+pptx.animation.cat.path.14	Parallellogram
+pptx.animation.cat.path.15	Vijfhoek
+pptx.animation.cat.path.16	Vierpuntige ster
+pptx.animation.cat.path.17	Achtpuntige ster
+pptx.animation.cat.path.18	Druppel
+pptx.animation.cat.path.19	Scherpe ster
+pptx.animation.cat.path.20	Gebogen vierkant
+pptx.animation.cat.path.21	Gebogen X
+pptx.animation.cat.path.22	Verticaal figuur acht
+pptx.animation.cat.path.23	Gebogen ster
+pptx.animation.cat.path.24	Lus
+pptx.animation.cat.path.25	Zaagblad
+pptx.animation.cat.path.26	Horizontaal figuur acht
+pptx.animation.cat.path.27	Pinda
+pptx.animation.cat.path.28	Figuur acht vier
+pptx.animation.cat.path.29	Neutron
+pptx.animation.cat.path.30	Zwaai
+pptx.animation.cat.path.31	Boon
+pptx.animation.cat.path.32	Plus
+pptx.animation.cat.path.33	Omgekeerde driehoek
+pptx.animation.cat.path.34	Omgekeerd vierkant
+pptx.animation.cat.path.35	Links
+pptx.animation.cat.path.36	Rechts draaien
+pptx.animation.cat.path.37	Boog omlaag
+pptx.animation.cat.path.38	Zigzag
+pptx.animation.cat.path.39	S-curve 2
+pptx.animation.cat.path.40	Sinusgolf
+pptx.animation.cat.path.41	Stuiteren naar links
+pptx.animation.cat.path.42	Omlaag
+pptx.animation.cat.path.43	Omhoog draaien
+pptx.animation.cat.path.44	Boog omhoog
+pptx.animation.cat.path.45	Hartslag
+pptx.animation.cat.path.46	Spiraal rechts
+pptx.animation.cat.path.47	Golf
+pptx.animation.cat.path.48	Gebogen links
+pptx.animation.cat.path.49	Diagonaal rechtsonder
+pptx.animation.cat.path.50	Omlaag draaien
+pptx.animation.cat.path.51	Boog links
+pptx.animation.cat.path.52	Trechter
+pptx.animation.cat.path.53	Veer
+pptx.animation.cat.path.54	Stuiteren naar rechts
+pptx.animation.cat.path.55	Spiraal links
+pptx.animation.cat.path.56	Diagonaal rechtsboven
+pptx.animation.cat.path.57	Rechtsboven draaien
+pptx.animation.cat.path.58	Boog rechts
+pptx.animation.cat.path.59	S-curve 1
+pptx.animation.cat.path.60	Afnemende golf
+pptx.animation.cat.path.61	Gebogen rechts
+pptx.animation.cat.path.62	Trap omlaag
+pptx.animation.cat.path.64	Omhoog
+pptx.animation.cat.path.63	Rechts
+pptx.animation.more-effects	Meer effecten
+transition.dir.from-top	Van boven
+transition.dir.from-right	Van rechts
+transition.dir.from-left	Van links
+transition.dir.from-bottom	Van onder
+transition.dir.from-right-up	Van rechtsboven
+transition.dir.from-right-down	Van rechtsonder
+transition.dir.from-left-up	Van linksboven
+transition.dir.from-left-down	Van linksonder
+transition.dir.toward-left-down	Links omlaag
+transition.dir.toward-left-up	Links omhoog
+transition.dir.toward-right-down	Rechts omlaag
+transition.dir.toward-right-up	Rechts omhoog
+pptx.wrap.menu	Tekstterugloop
+pptx.wrap.none	Geen
+pptx.wrap.square	Vierkant
+pptx.wrap.top-bottom	Boven en onder
+pptx.wrap.margin-0	Afstand 0 mm
+pptx.wrap.margin-2	Afstand 2 mm
+pptx.wrap.margin-5	Afstand 5 mm
+pptx.wrap.margin-10	Afstand 10 mm
+pptx.wrap.ignore	Tekstterugloop negeren
+pptx.chain.menu	Tekstvakken koppelen
+pptx.chain.link	Koppeling maken
+pptx.chain.unlink	Koppeling verbreken
+pptx.chain.next	Naar volgend vak gaan
+pptx.chain.previous	Naar vorig vak gaan
+pptx.frame-panel.wrap-section	Tekstterugloop
+pptx.frame-panel.wrap-left-mm	Terugloopafstand links (mm)
+pptx.frame-panel.wrap-top-mm	Terugloopafstand boven (mm)
+pptx.frame-panel.wrap-right-mm	Terugloopafstand rechts (mm)
+pptx.frame-panel.wrap-bottom-mm	Terugloopafstand onder (mm)
+pptx.frame-panel.wrap-distance-range	Voer een terugloopafstand van 0 tot 50 mm in.
+slideshow.narration	Verhalen afspelen
+slideshow.use-timings	Timings gebruiken
+slideshow.media-controls	Mediabediening tonen
+slideshow.captions-always	Ondertitels altijd gebruiken
+slideshow.captions-settings	Ondertitelinstellingen
+slideshow.monitor	Monitor
+slideshow.presenter-tools	Presentatorweergave gebruiken
+transition.duration	Duur
+transition.after	Dia doorschakelen
+shape.effects.title-text-outline	Tekstcontour
+shape.effects.title-text-shadow	Tekstschaduw
+shape.effects.title-text-glow	Tekstgloed
+shape.effects.enable-5	Tekstcontour inschakelen
+shape.effects.enable-6	Tekstschaduw inschakelen
+shape.effects.enable-7	Tekstgloed inschakelen
+shape.effects.text-outline-color	Kleur
+shape.effects.text-outline-width	Breedte
+shape.effects.text-shadow-color	Kleur
+shape.effects.text-shadow-transparency	Transparantie
+shape.effects.text-shadow-size	Grootte
+shape.effects.text-shadow-blur	Vervaging
+shape.effects.text-shadow-angle	Hoek
+shape.effects.text-shadow-distance	Afstand
+shape.effects.text-glow-color	Kleur
+shape.effects.text-glow-transparency	Transparantie
+shape.effects.text-glow-size	Grootte
+pptx.sidebar.text-fill	Tekstvulling
+shape.effects.panel-title	Vorm opmaken
+shape.effects.text	Tekst
+pptx.export-html	Webpagina (.html)
+pptx.html-label-chart	Grafiek
+pptx.html-label-diagram	SmartArt
+pptx.html-label-picture	Afbeelding
+pptx.html-label-object	Object
+pptx.html-label-slide	Dia {n}
+pptx.html-no-slides	Er zijn geen dia's om te exporteren (alle zijn verborgen)
+pptx.html-too-large	De afbeeldingen zijn te groot om als webpagina te exporteren
+pptx.html-exported	Geëxporteerd naar {path}
+pptx.html-export-failed	Exporteren mislukt: {error}
+pptx.grid-guides.settings	Raster en hulplijnen-instellingen...
+pptx.grid-guides-panel.snap-to-grid	Objecten uitlijnen op raster
+pptx.grid-guides-panel.snap-to-objects	Objecten uitlijnen op andere objecten
+pptx.grid-guides-panel.spacing-cm	Rasterafstand
+pptx.grid-guides-panel.show-grid	Raster op scherm weergeven
+pptx.grid-guides-panel.show-guides	Tekenhulplijnen op scherm weergeven
+pptx.grid-guides-panel.smart-guides	Slimme hulplijnen tonen wanneer vormen zijn uitgelijnd
+pptx.grid-guides-panel.spacing-error	Voer de rasterafstand in als getal van 0,03 cm tot 14,2 cm
+pptx.links.enter-address	Voer het adres van de koppeling in, of kies een plek in dit document.

@@ -15,7 +15,7 @@ use ibis_doc_model::sheet_command::Axis;
 use ibis_doc_model::{CellRange, Command, ProtectedRange, ProtectionAllowed, SheetCommand, SheetProtection, WorkbookProtection};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -84,7 +84,7 @@ const FLAGS: [Flag; 15] = [
 ];
 
 #[ibis_office_macros::editor_ext(Protection)]
-impl SlideEditor {
+impl BaseEditor {
     /// The current sheet's protection, if it is protected.
     pub(crate) fn sheet_protection(&self) -> Option<&SheetProtection> {
         self.current_sheet()?.1.protection.as_ref()
@@ -179,6 +179,8 @@ impl SlideEditor {
     }
 
     pub fn open_protect_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // Opened from the allowed ranges' dialog, that dialog stays behind it (K0134 P-04).
+        self.open_child_dialog(|_| {});
         self.commit_cell_edit(cx);
         let protect = self.sheet_protection().is_none();
         let input = |placeholder: &str, window: &mut Window, cx: &mut Context<Self>| cx.new(|cx| InputState::new(window, cx).masked(true).placeholder(text(placeholder)));
@@ -199,7 +201,7 @@ impl SlideEditor {
         s.link = None;
         s.conditional_edit = None;
         s.sort_edit = None;
-        s.close_settings();
+        s.close_settings_keeping(crate::right_pane::ParentKept::AllowedRanges);
         s.panels.protect = Some(panel);
         self.sidebar_open = true;
         cx.notify();
@@ -279,7 +281,7 @@ impl SlideEditor {
                 let mut a = p.allowed;
                 let on = *field(&mut a);
                 let field = *field;
-                body = body.child(mark(
+                body = body.child(crate::shell::chrome::checkbox_row("", [mark(
                     &format!("allow-{i}"),
                     crate::shell::chrome::checkbox_button(("protect-allow", i), text(label), on, false, cx.listener(move |this, _, _, cx| {
                             if let Some(p) = this.wb_mut().panels.protect.as_mut() {
@@ -289,7 +291,7 @@ impl SlideEditor {
                             cx.notify();
                         }))
                         .into_any_element(),
-                ));
+                )]));
             }
         } else {
             body = body.child(div().text_sm().child(text("fix.protection.unprotect-sheet"))).child(mark("password", crate::shell::chrome::text_field(&p.password).full_width().into_any_element()));
@@ -421,7 +423,7 @@ impl SlideEditor {
             body = body.child(div().text_sm().child(text("_xlsx.protect")));
             let lock_structure = p.lock_structure;
             let lock_windows = p.lock_windows;
-            body = body.child(mark(
+            body = body.child(crate::shell::chrome::checkbox_row("", [mark(
                 "lock-structure",
                 crate::shell::chrome::checkbox_button("protect-wb-structure", text("_xlsx.structure"), lock_structure, false, cx.listener(move |this, _, _, cx| {
                         if let Some(p) = this.wb_mut().panels.protect_workbook.as_mut() {
@@ -430,8 +432,8 @@ impl SlideEditor {
                         cx.notify();
                     }))
                     .into_any_element(),
-            ));
-            body = body.child(mark(
+            )]));
+            body = body.child(crate::shell::chrome::checkbox_row("", [mark(
                 "lock-windows",
                 crate::shell::chrome::checkbox_button("protect-wb-windows", text("_xlsx.windows"), lock_windows, false, cx.listener(move |this, _, _, cx| {
                         if let Some(p) = this.wb_mut().panels.protect_workbook.as_mut() {
@@ -440,7 +442,7 @@ impl SlideEditor {
                         cx.notify();
                     }))
                     .into_any_element(),
-            ));
+            )]));
         } else {
             body = body
                 .child(div().text_sm().child(text("_xlsx.unprotect-workbook")))

@@ -1,0 +1,132 @@
+medical.dicom.tag.modality	检查类型
+medical.dicom.tag.study-description	检查描述
+medical.dicom.tag.series-description	序列描述
+medical.dicom.tag.slice-thickness	层厚
+medical.dicom.tag.kvp	管电压 (KVP)
+medical.dicom.tag.photometric	光度解释
+medical.dicom.tag.rows	行数
+medical.dicom.tag.columns	列数
+medical.dicom.tag.bits-allocated	分配位数
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES：患者信息可能已烧录到图像像素中。请用 roi_masks 指定要涂黑的区域。
+medical.dicom.title	用于研究和演示的 DICOM 非诊断资源
+medical.dicom.heading	DICOM 非诊断资源（已匿名化）
+medical.dicom.notice	**非 SaMD，不用于诊断**：此视图旨在帮助准备学术会议报告、病例报告和临床研究资料；不能用于初次阅片、诊断或治疗。
+medical.dicom.stripped-tags	已在内存中移除的识别标签（{count}）：`{tags}`
+medical.dicom.no-stripped-tags	识别标签：未发现
+medical.dicom.note	备注：{text}
+medical.dicom.preview-heading	匿名化预览图像
+medical.dicom.params-heading	成像和图像参数（非个人信息）
+medical.dicom.params-head	| 项目 | 值 |
+medical.dicom.warning.compressed	传输语法 `{ts_uid}` 为压缩格式，因此在 Wasm 或轻量模式下未解码图像，仅提取了元数据（请使用未压缩的图像，或在桌面版中转换）。
+medical.dicom.warning.size	图像大小超出支持范围，因此已跳过预览。
+medical.dicom.warning.pixel-format	不支持该像素格式（samples={samples}，bits={bits}），因此仅提取了元数据。
+medical.dicom.warning.j2k-unreadable	无法读取 JPEG 2000 像素数据，因此仅提取了元数据。
+medical.dicom.warning.jls-unreadable	无法读取 JPEG-LS 像素数据，因此仅提取了元数据。
+medical.dicom.warning.jxl-unreadable	无法读取 JPEG-XL 像素数据，因此仅提取了元数据。
+medical.dicom.warning.j2k-decode	JPEG 2000 解码失败，因此仅提取了元数据：{error}
+medical.dicom.warning.jls-decode	JPEG-LS 解码失败，因此仅提取了元数据：{error}
+medical.dicom.warning.jxl-header	无法读取 JPEG-XL 头信息，因此仅提取了元数据：{error}
+medical.dicom.warning.jxl-frame	无法渲染 JPEG-XL 帧，因此仅提取了元数据：{error}
+medical.dicom.warning.j2k-channels	含 {count} 个通道的 JPEG 2000 图像无法转换为 PNG，因此仅提取了元数据。
+medical.dicom.warning.jls-channels	含 {count} 个分量的 JPEG-LS 图像无法转换为 PNG，因此仅提取了元数据。
+medical.dicom.warning.jxl-channels	含 {count} 个通道的 JPEG-XL 图像无法转换为 PNG，因此仅提取了元数据。
+medical.fhir.default-title	HL7 FHIR 文档
+medical.fhir.default-title-xml	HL7 FHIR XML 文档
+medical.cda.default-title	特定健康检查（HL7 CDA）文档
+medical.fhir.default-title-docx	转诊信
+medical.fhir.notice	此视图是对 HL7 FHIR 数据的忠实结构化转录，不支持诊断或治疗决策。
+medical.fhir.authenticity	**真实性（Provenance/Signature）**：{provenance} 个 Provenance，{signatures} 个签名元素（签名者：{signers}）
+medical.fhir.patient-heading	患者信息
+medical.fhir.patient-head	| 项目 | 内容 |
+medical.fhir.patient-id	患者 ID
+medical.fhir.patient-name	姓名
+medical.fhir.patient-gender	性别
+medical.fhir.patient-birth	出生日期
+medical.fhir.issuer-heading	出具者和医务人员
+medical.fhir.issuer-head	| 类型 | 名称 |
+medical.fhir.condition-heading	诊断（Condition）
+medical.fhir.condition-head	| 诊断 | 编码 | 临床状态 | 发病/记录时间 |
+medical.fhir.allergy-heading	过敏和药物禁忌（AllergyIntolerance）
+medical.fhir.allergy-head	| 物质 | 类型 | 危急程度 | 临床状态 |
+medical.fhir.observation-heading	检验结果和检查所见（Observation）
+medical.fhir.observation-head	| 项目 | 编码 | 值 | 日期和时间 |
+medical.fhir.medication-heading	处方和用药（Medication）
+medical.fhir.medication-head	| 药品 | 编码 | 用法用量 | 状态 |
+medical.cda.time	创建/执行时间：`{time}`
+medical.cda.observation-heading	检验和观察项目（Observation）
+medical.cda.observation-head	| 项目 | 编码 | 值 | 单位 |
+medical.fhir-xml.resources-heading	文档中的资源
+medical.fhir-xml.resources-head	| # | 资源类型 | ID |
+medical.hl7v2.title	HL7 v2 消息检查器
+medical.hl7v2.heading	HL7 v2 消息（{type}）
+medical.hl7v2.control-id	消息控制 ID：`{id}`
+medical.hl7v2.segment-count	段数：{count}
+medical.hl7v2.segments-heading	段
+medical.hl7v2.segments-head	| # | 段 | 主要字段 |
+medical.uke.record.information	医疗机构
+medical.uke.record.common-dental	诊疗费明细通用（牙科/配药）
+medical.uke.record.common	诊疗费明细通用
+medical.uke.record.insurer	保险人
+medical.uke.record.public	公费负担
+medical.uke.record.public-extra	公费负担（补充）
+medical.uke.record.eligibility	资格确认
+medical.uke.record.visit-date	就诊日期
+medical.uke.record.copay	自付费用
+medical.uke.record.diagnosis	诊断
+medical.uke.record.procedure	诊疗操作
+medical.uke.record.medicine	药品
+medical.uke.record.material	特定器材
+medical.uke.record.comment	批注
+medical.uke.record.symptoms	症状详情
+medical.uke.record.inpatient	住院基本费用
+medical.uke.record.elderly	老年护理
+medical.uke.record.dispensing	配药
+medical.uke.record.claim-total	申报合计
+medical.uke.record.reception	受理信息
+medical.uke.record.other	其他记录
+medical.uke.sheet-detail	诊疗费明细
+medical.uke.sheet-summary	诊疗费明细汇总
+medical.uke.detail.line	行
+medical.uke.detail.kind	类型
+medical.uke.detail.record	记录
+medical.uke.detail.receipt-no	明细编号
+medical.uke.detail.main-code	主要编码
+medical.uke.detail.master-name	主文件中的名称
+medical.uke.detail.points	点数
+medical.uke.detail.count	次数
+medical.uke.detail.raw	原始字段...
+medical.uke.summary.facility-code	机构编码
+medical.uke.summary.facility-name	机构名称
+medical.uke.summary.billing-month	诊疗月份
+medical.uke.summary.receipt-no	明细编号
+medical.uke.summary.patient	患者姓名
+medical.uke.summary.sex	性别
+medical.uke.summary.birth	出生日期
+medical.uke.summary.insurer-no	保险人编号
+medical.uke.summary.claimed	申报点数 (HO)
+medical.uke.summary.computed	累计点数 (SI/IY/TO)
+medical.uke.summary.difference	差值
+medical.uke.summary.diseases	诊断
+medical.uke.summary.items	明细行
+medical.uke.summary.total	合计
+medical.uke.summary.go-total	GO 记录的合计点数
+medical.dpc.sheet-detail	DPC 明细
+medical.dpc.sheet-summary	DPC 汇总
+medical.dpc.summary.patient-id	数据 ID
+medical.dpc.summary.facility-code	机构编码
+medical.dpc.summary.item-count	明细行
+medical.dpc.summary.points	合计点数（点数 x 次数）
+medical.pii.location.slide	幻灯片 {no}
+medical.pii.location.notes	幻灯片 {no} 备注
+medical.pii.location.comments	幻灯片 {no} 批注
+medical.pii.location.sheet-cell	工作表 {no}（R{row}C{column}）
+medical.pii.location.text	幻灯片 {no} 文本
+medical.pii.location.hidden-sheet	工作表 `{name}`
+medical.pii.location.document	文档
+medical.pii.location.paragraph	段落 {no}
+medical.pii.detail.hidden-slide	包含隐藏的幻灯片
+medical.pii.detail.notes	演讲者备注中含有文本
+medical.pii.detail.comments	包含 {count} 条批注
+medical.pii.detail.hidden-sheet	包含隐藏的工作表
+medical.pii.detail.personal-number	发现了形如个人编号（My Number）的 12 位数字串
+medical.pii.detail.patient-id	发现了含患者 ID 或被保险人编号的文本

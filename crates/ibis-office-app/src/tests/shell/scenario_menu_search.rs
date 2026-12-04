@@ -333,7 +333,8 @@ fn issue203_chart_submenu_with_a_million_rows() {
     s.size(1200., 900.);
     s.update(|e, _, cx| {
         let slide = e.current_slide;
-        let edits = (0..(1u32 << 20)).map(|row| CellEdit { row, column: 0, input: CellInput::Value(CellValue::Number(f64::from(row + 1))) }).collect();
+        let rows: u32 = std::env::var("IBIS_203_ROWS").ok().and_then(|v| v.parse().ok()).unwrap_or(1u32 << 20);
+        let edits = (0..rows).map(|row| CellEdit { row, column: 0, input: CellInput::Value(CellValue::Number(f64::from(row + 1))) }).collect();
         e.document.execute(vec![Command::Sheet(SheetCommand::SetCells { sheet: slide, edits })]).unwrap();
         cx.notify();
     });
@@ -341,12 +342,16 @@ fn issue203_chart_submenu_with_a_million_rows() {
     s.settle();
     let start = crate::clock::Instant::now();
     open_insert_menu(&mut s);
+    let t_menu = start.elapsed().as_secs_f64();
     open_submenu(&mut s, "insert.chart");
+    let t_submenu = start.elapsed().as_secs_f64();
     s.settle();
+    let t_settle = start.elapsed().as_secs_f64();
     for _ in 0..3 {
         s.key("down");
     }
     let elapsed = start.elapsed().as_secs_f64();
+    eprintln!("issue203 stages: insert menu {t_menu:.3} s, chart submenu {:.3} s, settle {:.3} s, 3 keys {:.3} s", t_submenu - t_menu, t_settle - t_submenu, elapsed - t_settle);
     let b = |id: &str| buttons::bounds(&format!("menu-item-{id}")).unwrap_or_else(|| panic!("{id} not drawn"));
     assert!(b("pptx.insert-chart.column").size.width > px(10.), "the pictures are drawn");
     eprintln!("issue203: open the chart submenu and move down 3 times: {elapsed:.3} s");

@@ -54,7 +54,7 @@ fn tip(id: &'static str) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static 
 }
 
 #[ibis_office_macros::editor_ext(Manager)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn open_conditional_manager(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         self.wb_mut().conditional_edit = None;
         self.open_conditional(None, w, cx);
@@ -169,20 +169,18 @@ impl SlideEditor {
             .empty(empty)
             .row_dnd(p.manager_table.dnd.clone(), |e, ev, w, cx| e.conditional_rule_dropped(ev, w, cx));
 
-        let radios = h_flex()
-            .gap_2()
-            .child(mark("filter-sheet", chrome::radio_button("conditional-filter-sheet", !p.filter_selection_only, false, text("xlsx.cf.filter-sheet"), cx.listener(|e, _, _, cx| {
+        let radios = chrome::inline_row("", [mark("filter-sheet", chrome::radio_button("conditional-filter-sheet", !p.filter_selection_only, false, text("xlsx.cf.filter-sheet"), cx.listener(|e, _, _, cx| {
                 if let Some(p) = e.wb_mut().conditional_edit.as_mut() {
                     p.filter_selection_only = false;
                 }
                 cx.notify();
-            })).into_any_element()))
-            .child(mark("filter-selection", chrome::radio_button("conditional-filter-selection", p.filter_selection_only, false, text("xlsx.cf.filter-selection"), cx.listener(|e, _, _, cx| {
+            })).into_any_element()),
+            mark("filter-selection", chrome::radio_button("conditional-filter-selection", p.filter_selection_only, false, text("xlsx.cf.filter-selection"), cx.listener(|e, _, _, cx| {
                 if let Some(p) = e.wb_mut().conditional_edit.as_mut() {
                     p.filter_selection_only = true;
                 }
                 cx.notify();
-            })).into_any_element()));
+            })).into_any_element())]);
         let add = chrome::action_button("conditional-add").label(text("_xlsx.add-rule")).on_click(cx.listener(|e, _, w, cx| e.open_conditional(None, w, cx)));
         let body = chrome::panel_form()
             .p_0()

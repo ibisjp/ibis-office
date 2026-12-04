@@ -51,6 +51,11 @@ pub fn shade(light: f32, alpha: f32) -> Hsla {
     hsla(0.0, 0.0, if is_dark() { 1.0 } else { light }, alpha)
 }
 
+/// The colour of a button or a line that a finger is down on (K0153 item 3), over the surface: the content's colour at 12 % (Material 3's pressed state layer), as the theme's `button_active`.
+pub fn pressed() -> Hsla {
+    hsla(0.0, 0.0, if is_dark() { 1.0 } else { 0.0 }, 0.12)
+}
+
 /// `top` (with its alpha) laid over the opaque `base`: the colour that shows, as the alpha compositing of a translucent cover.
 pub(crate) fn over(base: Hsla, top: Hsla) -> Hsla {
     let (b, t) = (Rgba::from(base), Rgba::from(top));
@@ -121,6 +126,8 @@ pub fn keep_appearance<T>(f: impl FnOnce() -> T) -> T {
 pub fn apply_theme(window: Option<&mut Window>, cx: &mut App) {
     Theme::change(if is_dark() { ThemeMode::Dark } else { ThemeMode::Light }, window, cx);
     crate::settings_dialog::apply_scrollbar_mode_only(cx);
+    // (Temporary, batch 2 item 3: the scroll feel the user has tuned, put in at the start and whenever the theme is applied.)
+    crate::momentum_settings::apply();
     let theme = Theme::global_mut(cx);
     theme.muted = rgb(crate::chrome::APP_BG).into();
     theme.sidebar = rgb(crate::chrome::APP_BG).into();

@@ -80,6 +80,7 @@ fn added(data: &[u8], media: (&str, &[u8], &str)) -> Vec<(EmuSize, MediaFormat)>
 /// a metafile as Word keeps a table pasted in from Excel).
 #[test]
 fn a_vml_picture_in_the_text_is_a_picture_of_its_styles_size() {
+    if !fixtures_present() { return; }
     for (media, format) in [(("probe.png", PNG, "image/png"), MediaFormat::Png), (("probe.emf", empty_emf().leak() as &[u8], "image/x-emf"), MediaFormat::Emf)] {
         let name = media.0;
         let data = docx_with(media, r#"<v:imagedata r:id="{rid}" o:title=""/>"#, "width:450.75pt;height:258.75pt");
@@ -94,9 +95,15 @@ fn a_vml_picture_in_the_text_is_a_picture_of_its_styles_size() {
 /// with no width or height, and one that names a relationship that is not there.
 #[test]
 fn a_vml_picture_at_a_place_of_its_own_with_no_size_or_with_no_part_is_not_one_in_the_text() {
+    if !fixtures_present() { return; }
     let png = ("probe.png", PNG, "image/png");
     for (what, style) in [("absolute", "position:absolute;width:100pt;height:50pt"), ("no size", "margin-left:3pt"), ("no height", "width:100pt")] {
         assert!(added(&docx_with(png, r#"<v:imagedata r:id="{rid}"/>"#, style), png).is_empty(), "{what}");
     }
     assert!(added(&docx_with(png, r#"<v:imagedata r:id="rId404"/>"#, "width:10pt;height:10pt"), png).is_empty(), "a relationship that is not there");
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

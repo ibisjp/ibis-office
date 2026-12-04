@@ -10,7 +10,7 @@
 
 use ibis_doc_model::{CellRange, CellValue, PivotTable, SlideId};
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 
 use gpui_kit::Context;
@@ -99,7 +99,7 @@ fn display_of_item(p: &PivotTable, f: usize, v: &CellValue) -> String {
 }
 
 #[ibis_office_macros::editor_ext(PivotProtect)]
-impl SlideEditor {
+impl BaseEditor {
     fn pivots_of(&self, slide: SlideId) -> Vec<PivotTable> {
         self.presentation().slide(slide).and_then(ibis_doc_model::sheet_calc::sheet_of_slide).map(|s| s.pivots.clone()).unwrap_or_default()
     }

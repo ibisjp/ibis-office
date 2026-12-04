@@ -24,6 +24,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::issue188_tbrl_cell_turns_japanese_and_tbrlv_keeps_it_upright", tbrl_cell_turns_all_tbrlv_keeps_japanese_upright),
         ("docx::issue188_quotes_in_a_proportional_face_go_by_its_width", quotes_in_ms_p_mincho),
         ("docx::issue188_quotes_in_a_vertical_section_before_an_across_one_go_by_the_faces_width", quotes_in_a_vertical_section_before_an_across_one),
+        ("docx::issue188_upright_characters_of_the_proportional_ms_faces_go_by_their_vertical_advance", upright_characters_go_by_the_vertical_advance),
         ("docx::issue188_word_orientation_of_5_typefaces", word_orientation_of_5_typefaces),
         ("docx::issue188_letters_of_the_letterlike_block_are_spaced_from_japanese_as_word", letterlike_letters_are_spaced),
         ("docx::issue188_a_script_run_takes_the_room_of_its_full_size_in_the_line", script_runs_take_their_full_size),
@@ -127,16 +128,6 @@ pub(super) fn texts(p: &Pagination) -> Vec<(f32, f32, String, Vec<f32>)> {
         Item::Text { x, y, text, offsets, size, .. } => Some((*y, *size, text.to_string(), offsets.iter().map(|o| x + o).collect())),
         _ => None,
     }).collect()
-}
-
-/// The items whose text is exactly `text`.
-pub(super) fn of<'a>(t: &'a [(f32, f32, String, Vec<f32>)], text: &str) -> Vec<&'a (f32, f32, String, Vec<f32>)> {
-    t.iter().filter(|i| i.2 == text).collect()
-}
-
-/// The x of the first character of the item that starts with `text`.
-pub(super) fn start_x(t: &[(f32, f32, String, Vec<f32>)], text: &str) -> f32 {
-    t.iter().find(|i| i.2.starts_with(text)).unwrap_or_else(|| panic!("no item {text}: {t:?}")).3[0]
 }
 
 pub(super) fn near(a: f32, b: f32, tol: f32, what: &str) {
@@ -401,6 +392,44 @@ fn quotes_in_a_vertical_section_before_an_across_one() {
     let y = |ch: &str| d.iter().find(|i| i.2 == ch).unwrap_or_else(|| panic!("{ch}: {d:?}")).1;
     near(y("’") - y("‘"), 5.25, 0.3, "‘ to ’ in a vertical section before an across one");
     near(y("い") - y("あ"), 31.2, 0.6, "あ to い");
+}
+
+/// Word 365 (Windows, `test/editing/ms-p-vertical-advance.docx`: `あ‘’“”い` in a column of ＭＳ Ｐ明朝 and of ＭＳ Ｐゴシック at 10.5, 12, 14, 20 and 24 pt): an upright character
+/// goes by the `vmtx` advance of its glyph, not an em: あ 248/256 and い 191/256 in ＭＳ Ｐ明朝 (an em in ＭＳ Ｐゴシック), the quotes 128/256. The distances (pt) from each
+/// character to the next, in Word's PDF (its sizes are rounded to 10.56, 12, 14.04, 20.04, 24: the tolerance is 0.4 pt).
+fn upright_characters_go_by_the_vertical_advance() {
+    let word: [[f32; 5]; 10] = [
+        [10.2, 5.28, 5.28, 5.28, 5.16],
+        [11.64, 6.0, 6.0, 6.0, 6.0],
+        [13.56, 7.08, 6.96, 6.96, 7.08],
+        [19.44, 9.96, 9.96, 10.08, 9.96],
+        [23.28, 12.0, 12.0, 12.0, 12.0],
+        [10.56, 5.28, 5.28, 5.28, 5.16],
+        [12.0, 6.0, 6.0, 6.0, 6.0],
+        [14.04, 6.96, 7.08, 6.96, 7.08],
+        [20.04, 9.96, 10.08, 9.96, 10.08],
+        [24.0, 12.0, 12.0, 12.0, 12.0],
+    ];
+    let d = drawn(&pages_of("test/editing/ms-p-vertical-advance.docx"));
+    // The columns, right to left: the paragraphs in order, by the x of each あ; a character belongs to the column whose あ is nearest across.
+    let mut xs: Vec<f32> = d.iter().filter(|i| i.2 == "あ").map(|i| i.0).collect();
+    xs.sort_by(|a, b| b.total_cmp(a));
+    assert_eq!(xs.len(), 10, "{xs:?}");
+    let nearest = |x: f32| (0..10).min_by(|a, b| (xs[*a] - x).abs().total_cmp(&(xs[*b] - x).abs())).expect("columns");
+    let mut bad = Vec::new();
+    for (n, want) in word.iter().enumerate() {
+        let mut col: Vec<f32> = d.iter().filter(|i| nearest(i.0) == n && i.2 != " ").map(|i| i.1).collect();
+        col.sort_by(f32::total_cmp);
+        assert_eq!(col.len(), 6, "column {n}: {col:?}");
+        let got: Vec<f32> = col.windows(2).map(|w| w[1] - w[0]).collect();
+        for (g, w) in got.iter().zip(want) {
+            if (g - w).abs() > 0.4 {
+                bad.push(format!("column {n}: {got:?} against Word {want:?}"));
+                break;
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
 }
 
 fn dump() {

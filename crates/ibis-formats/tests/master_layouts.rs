@@ -11,6 +11,7 @@ fn file(name: &str) -> Vec<u8> {
 
 #[test]
 fn a_layout_and_a_master_are_renamed() {
+    if !fixtures_present() { return; }
     let data = file("editing/pptx-plan.pptx");
     let pages = master_page::pages(&data).unwrap();
     let renamed = master_page::rename_page(&data, &pages[2].part, "名前を変えた").unwrap();
@@ -23,6 +24,7 @@ fn a_layout_and_a_master_are_renamed() {
 
 #[test]
 fn a_layout_is_copied_after_itself_and_deleted_again() {
+    if !fixtures_present() { return; }
     let data = file("editing/pptx-plan.pptx");
     let before = master_page::pages(&data).unwrap();
     let layouts = ibis_formats::open(data.clone()).unwrap().presentation.layouts.len();
@@ -47,6 +49,7 @@ fn a_layout_is_copied_after_itself_and_deleted_again() {
 
 #[test]
 fn a_layout_a_slide_follows_is_not_deleted() {
+    if !fixtures_present() { return; }
     let data = file("editing/pptx-plan.pptx");
     let pages = master_page::pages(&data).unwrap();
     let used: Vec<_> = pages.iter().filter(|p| !p.master).filter(|p| master_page::layout_in_use(&data, &p.part).unwrap()).collect();
@@ -55,4 +58,9 @@ fn a_layout_a_slide_follows_is_not_deleted() {
     let unused: Vec<_> = pages.iter().filter(|p| !p.master).filter(|p| !master_page::layout_in_use(&data, &p.part).unwrap()).collect();
     assert!(!unused.is_empty());
     assert!(master_page::delete_layout(&data, &unused[0].part).is_ok());
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

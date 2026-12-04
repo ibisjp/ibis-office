@@ -289,6 +289,10 @@ pub fn export_presentation_to_lawtext(p: &crate::Presentation) -> Result<String,
 
 /// Parse an e-Gov 法令標準XML string into a [`LawDoc`].
 pub fn parse_law_xml(xml: &str) -> Result<LawDoc, Error> {
+    // Nested without end the file overflows the stack (GitHub issue #351): refused past `MAX_ELEMENT_NESTING`.
+    if ibis_ooxml::nesting::element_nesting_exceeds(xml.as_bytes(), ibis_ooxml::nesting::MAX_ELEMENT_NESTING) {
+        return Err(Error::new("法令XMLの要素の入れ子が深すぎます"));
+    }
     let doc = roxmltree::Document::parse(xml)
         .map_err(|e| Error::new(format!("法令XMLの解析に失敗しました: {e}")))?;
     let root = doc.root_element();
@@ -388,6 +392,7 @@ fn collect_text(node: roxmltree::Node<'_, '_>) -> String {
     out.trim().to_string()
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn collect_text_into(node: roxmltree::Node<'_, '_>, out: &mut String) {
     if node.is_text() {
         if let Some(t) = node.text().filter(|t| !(t.contains('\n') && t.trim().is_empty())) {
@@ -428,6 +433,7 @@ fn collect_sentences(container: roxmltree::Node<'_, '_>) -> String {
     }
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn parse_xml_nodes(parent: roxmltree::Node<'_, '_>) -> Vec<LawNode> {
     let mut nodes = Vec::new();
     for child in parent.children().filter(|n| n.is_element()) {
@@ -812,6 +818,7 @@ pub fn to_lawtext(doc: &LawDoc) -> String {
     out.trim_end().to_string() + "\n"
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn write_lawtext_node(out: &mut String, node: &LawNode) {
     match node {
         LawNode::Division { title, children, .. } => {
@@ -1191,6 +1198,7 @@ pub fn to_markdown(doc: &LawDoc) -> String {
     out.trim_end().to_string() + "\n"
 }
 
+// limit-ok: the tree is a law document: from XML (an element nesting past MAX_ELEMENT_NESTING is refused at the start of the reading, lawtext/mod.rs) or from text (divisions by rank, at most 5 levels; a sub-item one level; XML sub-items stop at Subitem10)
 fn write_markdown_node(out: &mut String, node: &LawNode, heading_level: usize) {
     match node {
         LawNode::Division {

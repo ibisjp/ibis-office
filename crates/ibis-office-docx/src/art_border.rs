@@ -187,7 +187,9 @@ pub(crate) fn tint(art: ArtBorder, color: Rgb) -> Option<Rgb> {
 /// A picture to draw, and the device pixels its shorter side is drawn at.
 type Key = (ArtBorder, ArtPart, Option<Rgb>, u32);
 
+// image-cache-ok: the pictures of the page borders of Word art, a few for a document, made from the border's kind and size; not a picture of a document's page (fixed layout): to be folded into the shared cache.
 fn images() -> &'static Mutex<HashMap<Key, Arc<Image>>> {
+    // image-cache-ok: the pictures of the page borders of Word art, a few for a document, made from the border's kind and size; not a picture of a document's page (fixed layout): to be folded into the shared cache.
     static IMAGES: OnceLock<Mutex<HashMap<Key, Arc<Image>>>> = OnceLock::new();
     IMAGES.get_or_init(Default::default)
 }

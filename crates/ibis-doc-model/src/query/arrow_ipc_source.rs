@@ -40,6 +40,86 @@ pub fn read_arrow_ipc(path: &Path) -> Result<QTable, String> {
     })
 }
 
+/// Reads an Arrow IPC file (not the stream format) batch by batch without holding the table (GitHub issue #263), keeping the checks `read_arrow_ipc`
+/// makes: the footer, the blocks and the buffer ranges of every batch are checked (one block in memory at a time) before the decoder reads any of them.
+pub(super) fn stream_arrow_ipc(path: &Path, on_event: &mut dyn FnMut(super::RowEvent) -> Result<(), String>) -> Result<(), String> {
+    use std::io::{BufReader, Seek, SeekFrom};
+    if !path.is_file() {
+        return Err("Select a local Arrow IPC file".into());
+    }
+    let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let mut run = || -> Result<(), String> {
+        let mut file = File::open(path).map_err(|error| error.to_string())?;
+        let length = file.metadata().map_err(|error| error.to_string())?.len();
+        let mut magic = [0u8; 6];
+        file.read_exact(&mut magic).map_err(|_| "Expected an Arrow IPC file".to_string())?;
+        if &magic != b"ARROW1" {
+            return Err("An Arrow IPC file over 64 MiB must be the file format, not the stream format".into());
+        }
+        if length < 16 {
+            return Err("Missing Arrow IPC footer".into());
+        }
+        let mut trailer = [0u8; 10];
+        file.seek(SeekFrom::Start(length - 10)).and_then(|_| file.read_exact(&mut trailer)).map_err(|error| error.to_string())?;
+        let footer_len = read_footer_length(trailer).map_err(|error| error.to_string())?;
+        if footer_len == 0 || footer_len > MAX_BYTES || footer_len as u64 + 10 + 8 > length {
+            return Err("Invalid Arrow IPC footer length".into());
+        }
+        let footer_start = length - 10 - footer_len as u64;
+        let mut footer_bytes = vec![0u8; footer_len];
+        file.seek(SeekFrom::Start(footer_start)).and_then(|_| file.read_exact(&mut footer_bytes)).map_err(|error| error.to_string())?;
+        let footer = arrow_ipc::root_as_footer(&footer_bytes).map_err(|error| error.to_string())?;
+        if footer.dictionaries().is_some_and(|blocks| !blocks.is_empty()) {
+            return Err("Arrow IPC dictionary encoding is unsupported".into());
+        }
+        let blocks = footer.recordBatches().ok_or("Missing Arrow IPC record batches")?;
+        let mut previous_end = 8u64;
+        let mut buffer = Vec::new();
+        for block in blocks {
+            let offset = u64::try_from(block.offset()).map_err(|_| "Invalid Arrow IPC block offset")?;
+            let metadata = u64::try_from(block.metaDataLength()).map_err(|_| "Invalid Arrow IPC metadata length")?;
+            let body = u64::try_from(block.bodyLength()).map_err(|_| "Invalid Arrow IPC body length")?;
+            let end = offset.checked_add(metadata).and_then(|end| end.checked_add(body)).filter(|end| *end <= footer_start).ok_or("Arrow IPC block exceeds the file bounds")?;
+            if offset < previous_end {
+                return Err("Overlapping or unordered Arrow IPC file blocks".into());
+            }
+            previous_end = end;
+            if end - offset > MAX_BYTES as u64 {
+                return Err("An Arrow IPC record batch is over 64 MiB".into());
+            }
+            buffer.resize((end - offset) as usize, 0);
+            file.seek(SeekFrom::Start(offset)).and_then(|_| file.read_exact(&mut buffer)).map_err(|error| error.to_string())?;
+            let mut budget = MAX_DECODED_BYTES;
+            let (message, remaining) = inspect_message(&buffer, &mut budget)?;
+            if message.header_as_record_batch().is_none() || !remaining.is_empty() {
+                return Err("Invalid Arrow IPC file block".into());
+            }
+            if usize::try_from(message.bodyLength()).ok().map(|n| n as u64) != Some(body) {
+                return Err("Arrow IPC file block lengths do not match its message".into());
+            }
+        }
+        // Every block is checked: the decoder reads them one at a time.
+        let reader = FileReader::try_new(BufReader::new(File::open(path).map_err(|error| error.to_string())?), None).map_err(|error| error.to_string())?;
+        let columns = columns_of(&reader.schema())?;
+        on_event(super::RowEvent::Columns(&columns))?;
+        for batch in reader {
+            let batch = batch.map_err(|error| error.to_string())?;
+            let mut text_budget = MAX_DECODED_BYTES;
+            for row in 0..batch.num_rows() {
+                let values = batch
+                    .columns()
+                    .iter()
+                    .zip(&columns)
+                    .map(|(array, column)| cell(array.as_ref(), row, column.ty, &mut text_budget).map_err(|error| format!("{}: {error}", column.name)))
+                    .collect::<Result<Vec<_>, _>>()?;
+                on_event(super::RowEvent::Row(values))?;
+            }
+        }
+        Ok(())
+    };
+    run().map_err(|error| format!("{name}: {error}"))
+}
+
 fn read_bytes(bytes: &[u8]) -> Result<QTable, String> {
     let mut budget = MAX_DECODED_BYTES;
     if bytes.starts_with(b"ARROW1") {
@@ -167,10 +247,7 @@ fn inspect_message<'a>(
     Ok((message, rest))
 }
 
-fn collect_batches(
-    schema: &Schema,
-    batches: impl Iterator<Item = Result<RecordBatch, arrow_schema::ArrowError>>,
-) -> Result<QTable, String> {
+fn columns_of(schema: &Schema) -> Result<Vec<QColumn>, String> {
     if schema.fields().is_empty() || schema.fields().len() > MAX_COLUMNS {
         return Err("Arrow IPC source has an unsupported number of columns".into());
     }
@@ -208,6 +285,14 @@ fn collect_batches(
             ty,
         });
     }
+    Ok(columns)
+}
+
+fn collect_batches(
+    schema: &Schema,
+    batches: impl Iterator<Item = Result<RecordBatch, arrow_schema::ArrowError>>,
+) -> Result<QTable, String> {
+    let columns = columns_of(schema)?;
     let mut table = QTable {
         columns,
         rows: Vec::new(),
@@ -369,6 +454,26 @@ mod tests {
             assert_eq!(table.rows[3][0], CellValue::Empty);
             assert!(read_bytes(&file[..file.len() - 1]).is_err());
             assert!(read_bytes(&stream[..stream.len() - 1]).is_err());
+            // The streamed read of the file gives the same rows, and refuses what the whole read refuses.
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("a.arrow");
+            std::fs::write(&path, &file).unwrap();
+            let mut streamed = Vec::new();
+            let mut names = Vec::new();
+            stream_arrow_ipc(&path, &mut |event| {
+                match event {
+                    super::super::RowEvent::Columns(c) => names = c.iter().map(|c| c.name.clone()).collect(),
+                    super::super::RowEvent::Row(r) => streamed.push(r),
+                }
+                Ok(())
+            })
+            .unwrap();
+            assert_eq!(names, table.names());
+            assert_eq!(streamed, table.rows);
+            std::fs::write(&path, &file[..file.len() - 1]).unwrap();
+            assert!(stream_arrow_ipc(&path, &mut |_| Ok(())).is_err());
+            std::fs::write(&path, &stream).unwrap();
+            assert!(stream_arrow_ipc(&path, &mut |_| Ok(())).unwrap_err().contains("file format"));
         }
     }
 

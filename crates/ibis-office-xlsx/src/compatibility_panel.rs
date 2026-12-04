@@ -14,7 +14,7 @@ use ibis_doc_model::sheet_calc::sheet_of_slide;
 use ibis_doc_model::{CfKind, SlideId};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -361,7 +361,7 @@ pub(crate) struct CompatibilityPanel {
 }
 
 #[ibis_office_macros::editor_ext(CompatibilityPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// 互換性チェック パネルを開く
     pub fn open_xlsx_compatibility_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         let report = check_compatibility(self.presentation());

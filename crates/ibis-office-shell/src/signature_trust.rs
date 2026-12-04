@@ -72,14 +72,36 @@ mod platform {
     use super::{Trust, classify};
     use windows::Win32::Security::Cryptography::*;
 
-    /// Upper bound for the system's fetch of a revocation list or an issuer certificate, in milliseconds.
-    const URL_RETRIEVAL_TIMEOUT_MS: u32 = 5000;
+    /// Upper bound for the system's fetching of revocation lists and issuer certificates for the whole chain, in milliseconds (`CERT_CHAIN_REVOCATION_ACCUMULATIVE_TIMEOUT`:
+    /// without it each distribution point of each certificate may take this long). Past it the revocation is "unknown", not an error.
+    pub const URL_RETRIEVAL_TIMEOUT_MS: u32 = 5000;
 
     pub fn evaluate(certificates: &[Vec<u8>]) -> Trust {
+        evaluate_in(certificates, None)
+    }
+
+    /// `evaluate` where only the certificates `roots` are the trusted roots (a chain engine of its own with an exclusive root store: the tests' CA is trusted without
+    /// touching the user's store). `None`: the system's own (the default engine of the current user).
+    pub fn evaluate_in(certificates: &[Vec<u8>], roots: Option<&[Vec<u8>]>) -> Trust {
+        match status_in(certificates, roots) {
+            Status::Bits(bits) => classify(bits),
+            Status::NotChecked => Trust::NotChecked,
+            Status::Failed => Trust::Failed,
+        }
+    }
+
+    /// What the system said (`TrustStatus.dwErrorStatus`), before it is mapped to a [`Trust`].
+    pub enum Status {
+        Bits(u32),
+        NotChecked,
+        Failed,
+    }
+
+    pub fn status_in(certificates: &[Vec<u8>], roots: Option<&[Vec<u8>]>) -> Status {
         unsafe {
             let leaf = CertCreateCertificateContext(X509_ASN_ENCODING, &certificates[0]);
             if leaf.is_null() {
-                return Trust::NotChecked; // not a certificate
+                return Status::NotChecked; // not a certificate
             }
             let store = CertOpenStore(CERT_STORE_PROV_MEMORY, CERT_QUERY_ENCODING_TYPE(0), None, CERT_OPEN_STORE_FLAGS(0), None);
             let result = match &store {
@@ -88,9 +110,12 @@ mod platform {
                         // An intermediate that cannot be read is skipped: the chain is judged without it.
                         let _ = CertAddEncodedCertificateToStore(Some(*store), X509_ASN_ENCODING, der, CERT_STORE_ADD_USE_EXISTING, None);
                     }
-                    chain_status(leaf, Some(*store))
+                    match roots {
+                        None => chain_status(None, leaf, Some(*store)),
+                        Some(roots) => with_exclusive_roots(roots, |engine| chain_status(Some(engine), leaf, Some(*store))),
+                    }
                 }
-                Err(_) => Trust::Failed,
+                Err(_) => Status::Failed,
             };
             if let Ok(store) = store {
                 let _ = CertCloseStore(Some(store), 0);
@@ -100,27 +125,201 @@ mod platform {
         }
     }
 
-    unsafe fn chain_status(leaf: *const CERT_CONTEXT, extra: Option<HCERTSTORE>) -> Trust {
+    unsafe fn with_exclusive_roots(roots: &[Vec<u8>], judge: impl FnOnce(HCERTCHAINENGINE) -> Status) -> Status {
+        unsafe {
+            let Ok(store) = CertOpenStore(CERT_STORE_PROV_MEMORY, CERT_QUERY_ENCODING_TYPE(0), None, CERT_OPEN_STORE_FLAGS(0), None) else { return Status::Failed };
+            for der in roots {
+                let _ = CertAddEncodedCertificateToStore(Some(store), X509_ASN_ENCODING, der, CERT_STORE_ADD_USE_EXISTING, None);
+            }
+            let config = CERT_CHAIN_ENGINE_CONFIG { cbSize: std::mem::size_of::<CERT_CHAIN_ENGINE_CONFIG>() as u32, hExclusiveRoot: store, dwUrlRetrievalTimeout: URL_RETRIEVAL_TIMEOUT_MS, ..Default::default() };
+            let mut engine = HCERTCHAINENGINE::default();
+            let result = if CertCreateCertificateChainEngine(&config, &mut engine).is_ok() {
+                let r = judge(engine);
+                CertFreeCertificateChainEngine(Some(engine));
+                r
+            } else {
+                Status::Failed
+            };
+            let _ = CertCloseStore(Some(store), 0);
+            result
+        }
+    }
+
+    unsafe fn chain_status(engine: Option<HCERTCHAINENGINE>, leaf: *const CERT_CONTEXT, extra: Option<HCERTSTORE>) -> Status {
         let para = CERT_CHAIN_PARA { cbSize: std::mem::size_of::<CERT_CHAIN_PARA>() as u32, dwUrlRetrievalTimeout: URL_RETRIEVAL_TIMEOUT_MS, ..Default::default() };
         let mut chain: *mut CERT_CHAIN_CONTEXT = std::ptr::null_mut();
-        // Time: now (none). The default engine of the current user, so the user's and the machine's trust stores and policies apply.
-        let ok = unsafe { CertGetCertificateChain(None, leaf, None, extra, &para, CERT_CHAIN_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT, None, &mut chain) };
+        // Time: now (none). The default engine of the current user unless one is given, so the user's and the machine's trust stores and policies apply.
+        let flags = CERT_CHAIN_REVOCATION_CHECK_CHAIN_EXCLUDE_ROOT | CERT_CHAIN_REVOCATION_ACCUMULATIVE_TIMEOUT;
+        let ok = unsafe { CertGetCertificateChain(engine, leaf, None, extra, &para, flags, None, &mut chain) };
         if ok.is_err() || chain.is_null() {
-            return Trust::Failed;
+            return Status::Failed;
         }
         let status = unsafe { (*chain).TrustStatus.dwErrorStatus };
         unsafe { CertFreeCertificateChain(chain) };
-        classify(status)
+        Status::Bits(status)
     }
 }
 
-#[cfg(not(windows))]
+/// `OSStatus` codes `SecTrustEvaluateWithError` reports (SecBase.h), as a [`Trust`]. `NotTrusted` alone does not say whether the chain ended
+/// at an untrusted root or stopped short, so `ends_at_self_signed` (the last certificate the system built is its own issuer) decides.
+pub fn classify_sec_error(code: i64, ends_at_self_signed: bool) -> Trust {
+    const ERR_CERTIFICATE_EXPIRED: i64 = -67818;
+    const ERR_CERTIFICATE_NOT_VALID_YET: i64 = -67819;
+    const ERR_CERTIFICATE_REVOKED: i64 = -67820;
+    const ERR_INCOMPLETE_REVOCATION_CHECK: i64 = -67635;
+    const ERR_NOT_TRUSTED: i64 = -67843;
+    // Seen on macOS 26 when no issuer of the certificate can be found (neither given nor in the store): a chain that stops short.
+    const ERR_ISSUER_NOT_FOUND: i64 = -25318;
+    match code {
+        ERR_CERTIFICATE_EXPIRED | ERR_CERTIFICATE_NOT_VALID_YET => Trust::Expired,
+        ERR_CERTIFICATE_REVOKED => Trust::Revoked,
+        ERR_INCOMPLETE_REVOCATION_CHECK => Trust::RevocationUnknown,
+        ERR_NOT_TRUSTED if ends_at_self_signed => Trust::UntrustedRoot,
+        ERR_NOT_TRUSTED | ERR_ISSUER_NOT_FOUND => Trust::PartialChain,
+        _ => Trust::Failed,
+    }
+}
+
+#[cfg(target_os = "macos")]
+mod platform {
+    use super::{Trust, classify_sec_error};
+    use core_foundation::array::{CFArray, CFArrayRef};
+    use core_foundation::base::{CFIndex, CFRelease, CFType, CFTypeRef, TCFType};
+    use core_foundation::data::{CFData, CFDataRef};
+    use core_foundation::error::{CFError, CFErrorRef};
+    use std::ffi::c_void;
+
+    type SecCertificateRef = *const c_void;
+    type SecPolicyRef = *const c_void;
+    type SecTrustRef = *const c_void;
+
+    /// `kSecRevocationUseAnyAvailableMethod` (SecPolicy.h): OCSP, then CRL. A lookup that cannot be answered is not an error by itself.
+    const REVOCATION_USE_ANY_AVAILABLE_METHOD: u64 = 3;
+
+    #[link(name = "Security", kind = "framework")]
+    unsafe extern "C" {
+        fn SecCertificateCreateWithData(allocator: *const c_void, data: CFDataRef) -> SecCertificateRef;
+        fn SecCertificateCopyNormalizedIssuerSequence(certificate: SecCertificateRef) -> CFDataRef;
+        fn SecCertificateCopyNormalizedSubjectSequence(certificate: SecCertificateRef) -> CFDataRef;
+        fn SecPolicyCreateBasicX509() -> SecPolicyRef;
+        fn SecPolicyCreateRevocation(flags: u64) -> SecPolicyRef;
+        fn SecTrustCreateWithCertificates(certificates: CFTypeRef, policies: CFTypeRef, trust: *mut SecTrustRef) -> i32;
+        fn SecTrustSetAnchorCertificates(trust: SecTrustRef, anchors: CFArrayRef) -> i32;
+        fn SecTrustSetAnchorCertificatesOnly(trust: SecTrustRef, only: u8) -> i32;
+        fn SecTrustEvaluateWithError(trust: SecTrustRef, error: *mut CFErrorRef) -> bool;
+        fn SecTrustGetCertificateCount(trust: SecTrustRef) -> CFIndex;
+        fn SecTrustGetCertificateAtIndex(trust: SecTrustRef, index: CFIndex) -> SecCertificateRef;
+    }
+
+    /// An owned Core Foundation object that is released on drop (a certificate, a policy or a trust).
+    struct Owned(CFTypeRef);
+    impl Drop for Owned {
+        fn drop(&mut self) {
+            unsafe { CFRelease(self.0) }
+        }
+    }
+
+    fn certificate(der: &[u8]) -> Option<Owned> {
+        let data = CFData::from_buffer(der);
+        let cert = unsafe { SecCertificateCreateWithData(std::ptr::null(), data.as_concrete_TypeRef()) };
+        (!cert.is_null()).then(|| Owned(cert))
+    }
+
+    fn array_of(items: &[Owned]) -> CFArray<CFType> {
+        let items: Vec<CFType> = items.iter().map(|o| unsafe { CFType::wrap_under_get_rule(o.0) }).collect();
+        CFArray::from_CFTypes(&items)
+    }
+
+    pub fn evaluate(certificates: &[Vec<u8>]) -> Trust {
+        evaluate_in(certificates, None)
+    }
+
+    /// `anchors`: `None` is the system's trust store (and revocation is looked up); `Some` is those certificates only, no lookups.
+    pub fn evaluate_in(certificates: &[Vec<u8>], anchors: Option<&[Vec<u8>]>) -> Trust {
+        // The signer's certificate must be one; an intermediate that cannot be read is skipped.
+        let Some(leaf) = certificate(&certificates[0]) else { return Trust::NotChecked };
+        let mut chain = vec![leaf];
+        chain.extend(certificates[1..].iter().filter_map(|der| certificate(der)));
+
+        let mut policies = vec![Owned(unsafe { SecPolicyCreateBasicX509() })];
+        if anchors.is_none() {
+            policies.push(Owned(unsafe { SecPolicyCreateRevocation(REVOCATION_USE_ANY_AVAILABLE_METHOD) }));
+        }
+        let (chain_array, policy_array) = (array_of(&chain), array_of(&policies));
+        let mut trust: SecTrustRef = std::ptr::null();
+        let status = unsafe { SecTrustCreateWithCertificates(chain_array.as_CFTypeRef(), policy_array.as_CFTypeRef(), &mut trust) };
+        if status != 0 || trust.is_null() {
+            return Trust::Failed;
+        }
+        let trust = Owned(trust);
+        if let Some(anchors) = anchors {
+            let anchors: Vec<Owned> = anchors.iter().filter_map(|der| certificate(der)).collect();
+            let anchor_array = array_of(&anchors);
+            unsafe {
+                SecTrustSetAnchorCertificates(trust.0, anchor_array.as_concrete_TypeRef());
+                SecTrustSetAnchorCertificatesOnly(trust.0, 1);
+            }
+        }
+        let mut error: CFErrorRef = std::ptr::null_mut();
+        if unsafe { SecTrustEvaluateWithError(trust.0, &mut error) } {
+            return Trust::Trusted;
+        }
+        if error.is_null() {
+            return Trust::Failed;
+        }
+        let code = unsafe { CFError::wrap_under_create_rule(error) }.code() as i64;
+        classify_sec_error(code, ends_at_self_signed(trust.0))
+    }
+
+    /// Whether the chain the system built stops at a certificate that is its own issuer.
+    fn ends_at_self_signed(trust: SecTrustRef) -> bool {
+        unsafe {
+            let count = SecTrustGetCertificateCount(trust);
+            if count <= 0 {
+                return false;
+            }
+            let last = SecTrustGetCertificateAtIndex(trust, count - 1); // not owned
+            let (issuer, subject) = (SecCertificateCopyNormalizedIssuerSequence(last), SecCertificateCopyNormalizedSubjectSequence(last));
+            let same = !issuer.is_null() && !subject.is_null() && CFData::wrap_under_get_rule(issuer).bytes() == CFData::wrap_under_get_rule(subject).bytes();
+            for data in [issuer, subject] {
+                if !data.is_null() {
+                    CFRelease(data as CFTypeRef);
+                }
+            }
+            same
+        }
+    }
+}
+
+/// The raw `TrustStatus.dwErrorStatus` of the same call, for the tests (`None` where there is none).
+#[cfg(windows)]
+pub fn status_with_roots(certificates: &[Vec<u8>], roots: &[Vec<u8>]) -> Option<u32> {
+    match platform::status_in(certificates, Some(roots)) {
+        platform::Status::Bits(b) => Some(b),
+        _ => None,
+    }
+}
+
+/// `evaluate` with `roots` (DER) as the only trusted roots, for the tests (Windows and macOS; elsewhere [`Trust::NotChecked`]).
+pub fn evaluate_with_roots(certificates: &[Vec<u8>], roots: &[Vec<u8>]) -> Trust {
+    if certificates.is_empty() {
+        return Trust::NotChecked;
+    }
+    platform::evaluate_in(certificates, Some(roots))
+}
+
+
+#[cfg(not(any(windows, target_os = "macos")))]
 mod platform {
     use super::Trust;
 
     // macOS: SecTrust (`SecTrustCreateWithCertificates` + `SecTrustEvaluateWithError`), to be written on a Mac (design, section 3).
     // Linux and the web version: no system verification is used (design, section 3).
     pub fn evaluate(_certificates: &[Vec<u8>]) -> Trust {
+        Trust::NotChecked
+    }
+
+    pub fn evaluate_in(_certificates: &[Vec<u8>], _roots: Option<&[Vec<u8>]>) -> Trust {
         Trust::NotChecked
     }
 }
@@ -165,5 +364,138 @@ mod tests {
             let trust = evaluate(&reports[0].certificates);
             assert!(matches!(trust, Trust::UntrustedRoot | Trust::Expired), "{name}: {trust:?}");
         }
+    }
+
+    #[test]
+    fn sec_error_codes_map_to_states() {
+        assert_eq!(classify_sec_error(-67818, false), Trust::Expired, "errSecCertificateExpired");
+        assert_eq!(classify_sec_error(-67819, false), Trust::Expired, "errSecCertificateNotValidYet");
+        assert_eq!(classify_sec_error(-67820, false), Trust::Revoked, "errSecCertificateRevoked");
+        assert_eq!(classify_sec_error(-67635, false), Trust::RevocationUnknown, "errSecIncompleteCertRevocationCheck");
+        assert_eq!(classify_sec_error(-67843, true), Trust::UntrustedRoot, "errSecNotTrusted, self-signed end");
+        assert_eq!(classify_sec_error(-67843, false), Trust::PartialChain, "errSecNotTrusted, chain stops short");
+        assert_eq!(classify_sec_error(-25318, false), Trust::PartialChain, "the issuer cannot be found");
+        assert_eq!(classify_sec_error(-1, true), Trust::Failed, "anything else");
+    }
+
+    fn trust_fixture(name: &str) -> Vec<u8> {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        std::fs::read(root.join("test/signature/trust").join(name)).unwrap()
+    }
+
+    // Procedure for the keychain version of these (the real system store): `tasks/doc/design/232-mac-keychain-test.md`.
+    #[cfg(target_os = "macos")]
+    mod mac {
+        use super::*;
+        #[test]
+        fn the_leaf_of_a_given_root_is_trusted() {
+            let (leaf, root) = (trust_fixture("valid.der"), trust_fixture("root.der"));
+            assert_eq!(evaluate_with_roots(&[leaf, root.clone()], &[root]), Trust::Trusted);
+        }
+        #[test]
+        fn the_intermediate_certificates_are_not_needed_when_the_anchor_is_given() {
+            let (leaf, root) = (trust_fixture("valid.der"), trust_fixture("root.der"));
+            assert_eq!(evaluate_with_roots(&[leaf], &[root]), Trust::Trusted);
+        }
+        #[test]
+        fn a_self_signed_certificate_not_in_the_anchors_is_not_trusted() {
+            let (own, root) = (trust_fixture("self-signed.der"), trust_fixture("root.der"));
+            assert_eq!(evaluate_with_roots(&[own], &[root]), Trust::UntrustedRoot);
+        }
+        #[test]
+        fn a_self_signed_certificate_given_as_the_anchor_is_trusted() {
+            let own = trust_fixture("self-signed.der");
+            assert_eq!(evaluate_with_roots(&[own.clone()], &[own]), Trust::Trusted);
+        }
+        #[test]
+        fn an_expired_leaf_is_expired() {
+            let (leaf, root) = (trust_fixture("expired.der"), trust_fixture("root.der"));
+            assert_eq!(evaluate_with_roots(&[leaf], &[root]), Trust::Expired);
+        }
+        #[test]
+        fn a_leaf_whose_issuer_is_not_anchored_is_not_trusted() {
+            let leaf = trust_fixture("valid.der");
+            let other = trust_fixture("self-signed.der");
+            assert_eq!(evaluate_with_roots(&[leaf], &[other]), Trust::PartialChain);
+        }
+        #[test]
+        fn the_system_store_does_not_trust_the_test_root() {
+            let (leaf, root) = (trust_fixture("valid.der"), trust_fixture("root.der"));
+            assert_eq!(evaluate(&[leaf, root]), Trust::UntrustedRoot);
+        }
+    }
+
+    #[cfg(windows)]
+    fn fixture(name: &str) -> Vec<u8> {
+        std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/fixtures/signature-trust").join(name)).unwrap()
+    }
+
+    /// Serves the fixtures' CRLs on 127.0.0.1:18232 until dropped (the CRL distribution point of the served and revoked leaves).
+    #[cfg(windows)]
+    struct CrlServer(std::sync::Arc<std::sync::atomic::AtomicBool>, std::net::SocketAddr);
+    #[cfg(windows)]
+    impl CrlServer {
+        fn start() -> Self {
+            use std::io::{Read, Write};
+            let listener = std::net::TcpListener::bind("127.0.0.1:18232").expect("port 18232 is free");
+            let addr = listener.local_addr().unwrap();
+            let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let flag = stop.clone();
+            let (plain, revoked) = (fixture("ca.crl"), fixture("ca-revoked.crl"));
+            std::thread::spawn(move || {
+                for conn in listener.incoming() {
+                    if flag.load(std::sync::atomic::Ordering::SeqCst) {
+                        break;
+                    }
+                    let Ok(mut conn) = conn else { continue };
+                    let mut request = [0u8; 2048];
+                    let n = conn.read(&mut request).unwrap_or(0);
+                    let wanted = String::from_utf8_lossy(&request[..n]);
+                    let body = if wanted.contains("ca-revoked.crl") { &revoked } else { &plain };
+                    let _ = conn.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: application/pkix-crl\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).as_bytes());
+                    let _ = conn.write_all(body);
+                }
+            });
+            Self(stop, addr)
+        }
+    }
+    #[cfg(windows)]
+    impl Drop for CrlServer {
+        fn drop(&mut self) {
+            self.0.store(true, std::sync::atomic::Ordering::SeqCst);
+            let _ = std::net::TcpStream::connect(self.1);
+        }
+    }
+
+    /// Offline revocation (#232 stage 2): a chain that ends at a trusted root and whose CRL cannot be had is "revocation unknown", not trusted and not an error: the
+    /// distribution point refuses the connection (at once) or does not answer at all (a timeout, bounded as a whole by `URL_RETRIEVAL_TIMEOUT_MS`); the leaf that names
+    /// no distribution point is just as unknown; a CRL that is served says trusted, or revoked when it lists the leaf. Windows only (the system's `CertGetCertificateChain`; the
+    /// tests' CA is the only trusted root of a chain engine of its own).
+    #[cfg(windows)]
+    #[test]
+    fn revocation_that_cannot_be_checked_is_unknown_and_bounded_in_time() {
+        let (ca, roots) = (fixture("ca.der"), [fixture("ca.der")]);
+        let judge = |leaf: &str| {
+            let started = crate::clock::Instant::now();
+            let trust = evaluate_with_roots(&[fixture(leaf), ca.clone()], &roots);
+            (trust, started.elapsed())
+        };
+        // A certificate that names no distribution point has nothing to look up: the system's status is "revocation unknown" without the offline bit; one whose
+        // distribution point cannot be reached has the offline bit too. Both are [`Trust::RevocationUnknown`] (the chain is otherwise trusted).
+        let bits = |leaf: &str| status_with_roots(&[fixture(leaf), ca.clone()], &roots).unwrap();
+        assert_eq!(bits("leaf-nocrl.der"), REVOCATION_STATUS_UNKNOWN, "no distribution point");
+        assert_eq!(bits("leaf-refused.der"), REVOCATION_STATUS_UNKNOWN | IS_OFFLINE_REVOCATION, "a refused connection");
+        assert_eq!(judge("leaf-nocrl.der").0, Trust::RevocationUnknown);
+        let (trust, took) = judge("leaf-refused.der");
+        assert_eq!(trust, Trust::RevocationUnknown, "a refused connection");
+        assert!(took < std::time::Duration::from_secs(3), "refused at once: {took:?}");
+        let (trust, took) = judge("leaf-blackhole.der");
+        eprintln!("blackhole took {took:?}");
+        assert_eq!(trust, Trust::RevocationUnknown, "no answer (took {took:?})");
+        // The retrieval timeout bounds the whole chain's lookups, with room for the system's own steps.
+        assert!(took < std::time::Duration::from_secs(u64::from(platform::URL_RETRIEVAL_TIMEOUT_MS / 1000) + 3), "a timeout is bounded: {took:?}");
+        let _server = CrlServer::start();
+        assert_eq!(judge("leaf-revoked.der").0, Trust::Revoked, "the CRL lists the leaf");
+        assert_eq!(judge("leaf-served.der").0, Trust::Trusted, "the CRL is served and does not list the leaf");
     }
 }

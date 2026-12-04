@@ -14,7 +14,7 @@ use ibis_formats::form_template::{FieldSpec, Violation};
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// What the pane keeps: the boxes (one for each field ID, in the order of the document) and the two names it takes.
@@ -97,7 +97,7 @@ pub(crate) fn write_documents(template: &std::path::Path, definition: &std::path
 }
 
 #[ibis_office_macros::editor_ext(FormFillPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// 表示 > 入力フォーム: open the pane.
     pub fn open_form_fill(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.doc_state().is_none_or(|s| s.form_fill.is_some()) {
@@ -216,7 +216,7 @@ impl SlideEditor {
             return;
         }
         let commands = form_fill::set_commands(doc, id, &value);
-        self.run_flow(commands, cx);
+        crate::document_values::SET_FORM_FILL_VALUE.run(self, commands, cx);
     }
 
     /// What is typed in the box of a `number` field: the document gets the text the format makes of the number (every place of the ID, one
@@ -293,7 +293,7 @@ impl SlideEditor {
         let command = self.flow().map(|doc| form_fill::tag_command(doc, start, &id));
         match command {
             Some(Ok(command)) => {
-                self.run_flow(vec![command], cx);
+                crate::document_values::TAG_FORM_FILL_FIELD.run(self, vec![command], cx);
                 self.set_status(text("docx.form-fill.tagged").to_string(), cx);
             }
             Some(Err(_)) if !form_fill::valid_id(&id) => self.set_status(text("docx.form-fill.bad-id").to_string(), cx),
@@ -401,9 +401,54 @@ impl SlideEditor {
             .collect();
         let commands = form_fill::set_many_commands(doc, &changed);
         if !commands.is_empty() {
-            self.run_flow(commands, cx);
+            crate::document_values::SET_FORM_FILL_VALUES.run(self, commands, cx);
         }
         cx.notify();
+    }
+
+    /// 定義を作る: a form definition for the fields of the saved form file (every field `text`, the template's digest), written to a file the person names.
+    pub(crate) fn form_fill_make_definition(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let text = crate::shell::i18n::text;
+        let Some(template) = self.file_path() else {
+            self.set_status(text("docx.form-fill.write-needs-file").to_string(), cx);
+            return;
+        };
+        let form_id = self.doc_state().and_then(|s| s.form_fill.as_ref()).map(|f| f.form_id.read(cx).value().trim().to_string()).unwrap_or_default();
+        if !form_fill::valid_id(&form_id) {
+            self.set_status(text("docx.form-fill.bad-form-id").to_string(), cx);
+            return;
+        }
+        #[cfg(not(target_family = "wasm"))]
+        {
+            let made = std::fs::read(&template).map_err(|e| format!("{}: {e}", template.display())).and_then(|bytes| ibis_formats::form_template::make_definition_json(&bytes, &form_id).map_err(|e| e.to_string()));
+            let bytes = match made {
+                Ok(bytes) => bytes,
+                Err(error) => {
+                    self.set_status(error, cx);
+                    return;
+                }
+            };
+            let (stem, _) = self.name_parts();
+            let name = format!("{stem}-form.json");
+            let directory = template.parent().map(std::path::Path::to_path_buf).unwrap_or_else(|| ".".into());
+            let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
+            cx.spawn_in(window, async move |editor, cx| {
+                let Ok(Ok(Some(path))) = picked.await else { return };
+                let result = std::fs::write(&path, &bytes).map_err(|e| format!("{}: {e}", path.display()));
+                let _ = editor.update(cx, |editor, cx| {
+                    match result {
+                        Ok(()) => editor.set_status(format!("{}: {}", text("docx.form-fill.exported"), path.display()), cx),
+                        Err(error) => editor.tell_save_failure(&error, cx),
+                    }
+                });
+            })
+            .detach();
+        }
+        #[cfg(target_family = "wasm")]
+        {
+            let _ = (window, template);
+            self.set_status(text("docx.form-fill.csv-native-only").to_string(), cx);
+        }
     }
 
     /// 書き出し: the record of the input as CSV (`csv`) or JSON, to a file the person names.
@@ -448,16 +493,15 @@ impl SlideEditor {
         #[cfg(not(target_family = "wasm"))]
         {
             let directory = self.file_path().and_then(|p| p.parent().map(std::path::Path::to_path_buf)).unwrap_or_else(|| ".".into());
-            let picked = cx.prompt_for_new_path(&directory, Some(&name));
+            let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |editor, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
                 let result = std::fs::write(&path, &bytes).map_err(|e| format!("{}: {e}", path.display()));
                 let _ = editor.update(cx, |editor, cx| {
-                    let status = match result {
-                        Ok(()) => format!("{}: {}", crate::shell::i18n::text("docx.form-fill.exported"), path.display()),
-                        Err(error) => error,
-                    };
-                    editor.set_status(status, cx);
+                    match result {
+                        Ok(()) => editor.set_status(format!("{}: {}", crate::shell::i18n::text("docx.form-fill.exported"), path.display()), cx),
+                        Err(error) => editor.tell_save_failure(&error, cx),
+                    }
                 });
             }).detach();
         }
@@ -507,6 +551,12 @@ impl SlideEditor {
                     .label(text("docx.form-fill.tag"))
                     .small()
                     .on_click(cx.listener(|this, _, _, cx| this.form_fill_tag(cx))),
+            )
+            .child(
+                crate::shell::chrome::action_button("form-fill-make-definition")
+                    .label(text("docx.form-fill.make-definition"))
+                    .small()
+                    .on_click(cx.listener(|this, _, window, cx| this.form_fill_make_definition(window, cx))),
             )
             .child(
                 crate::shell::chrome::action_button("form-fill-load-definition")

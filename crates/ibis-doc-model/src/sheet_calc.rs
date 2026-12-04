@@ -379,6 +379,11 @@ impl Book for BookView<'_> {
         self.compatibility_version
     }
 
+    /// The cluster of the bundled variant dictionary (GJS, basic edition) a character of a name is in: `IBIS.FIELDMATCH` takes 髙 and 高 for candidates of one another.
+    fn name_variant_cluster(&self, character: char) -> Option<u32> {
+        crate::variant_clusters::basic_cluster_of(character)
+    }
+
     fn row_hidden(&self, sheet: usize, row: u32) -> bool {
         self.sheets.get(sheet).and_then(|s| s.sheet).is_some_and(|s| s.rows.get(row as usize) == Some(&0))
     }

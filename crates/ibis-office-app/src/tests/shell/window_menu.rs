@@ -235,7 +235,7 @@ fn bottom_list() {
     s.screenshot("window-menu-six");
 }
 
-fn window_index(e: &crate::shell::editor::SlideEditor) -> usize {
+fn window_index(e: &crate::shell::editor::BaseEditor) -> usize {
     e.bar_items().iter().position(|(m, _)| m.key() == MenuId::Window.key()).expect("a Window menu")
 }
 

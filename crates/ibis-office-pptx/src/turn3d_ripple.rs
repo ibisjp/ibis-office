@@ -129,6 +129,7 @@ fn quantize(v: f32, step: f32) -> i32 {
 
 /// The cards of さざなみ at `q` (0 to 1 of the transition) on a slide of `w` x `h` logical pixels: the old slide's displaced mesh in its shade
 /// bands, and the new slide's over it at the share's opacity. `origin` is (-1 to 1, -1 to 1): the middle (0, 0) or a corner.
+// limit-ok: the vertex counts are constants of the transition (and the rows follow the slide's shape, held to 1/56 .. 56 by `slide_aspect`)
 pub(crate) fn ripple(origin: (f64, f64), q: f32, w: f32, h: f32) -> Vec<Card> {
     let rest = |face| pose_card(face, [0.0; 6], 1.0, w, h);
     if q >= 1.0 {
@@ -144,7 +145,7 @@ pub(crate) fn ripple(origin: (f64, f64), q: f32, w: f32, h: f32) -> Vec<Card> {
     let (ox, oy) = ((origin.0 as f32 + 1.0) / 2.0 * width, (origin.1 as f32 + 1.0) / 2.0 * 720.0);
     let steep = (RING_SLOPE_0 * (RING_SLOPE_END - q)).max(0.0);
     let cols = CELLS_ACROSS;
-    let rows = ((cols as f32 * h / w).round() as usize).max(2);
+    let rows = ((cols as f32 * crate::turn3d::slide_aspect(w, h)).round() as usize).max(2);
     let mut vertices = Vec::with_capacity((cols + 1) * (rows + 1));
     let mut share = Vec::with_capacity(vertices.capacity());
     let mut light = Vec::with_capacity(vertices.capacity());
@@ -187,7 +188,7 @@ pub(crate) fn ripple(origin: (f64, f64), q: f32, w: f32, h: f32) -> Vec<Card> {
                 transform,
                 cull_back: false,
                 shade: (l as f32 * SHADE_STEP).min(1.0),
-                mesh: Some(Mesh { vertices: vertices.clone(), indices }),
+                mesh: Some(Mesh { vertices: vertices.clone().into(), indices: indices.into() }),
                 white: 0.0,
                 opacity: if face == Face::Old { 1.0 } else { (s as f32 * SHARE_STEP).min(1.0) },
             });
@@ -200,6 +201,7 @@ pub(crate) fn ripple(origin: (f64, f64), q: f32, w: f32, h: f32) -> Vec<Card> {
 mod tests {
     use super::*;
 
+    #[allow(dead_code)]
     fn z_of(cards: &[Card]) -> Vec<f32> {
         cards.iter().filter_map(|c| c.mesh.as_ref()).flat_map(|m| m.vertices.iter().map(|v| v.position[2])).collect()
     }

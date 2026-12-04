@@ -36,7 +36,7 @@ pub fn export_with(bytes: &[u8], options: ExportOptions) -> Result<Option<String
     let mut markdown = String::new();
     if bytes.starts_with(b"%PDF-") {
         let mut container = ibis_pdf::PdfContainer::from_bytes(bytes.to_vec())?;
-        ibis_pdf::interpret::visit_export_scenes(&mut container, |scene| {
+        crate::entry::visit_export_scenes(&mut container, |scene| {
             write_page(&scene, scene.info.index + 1, options, &mut markdown)
         })?;
         return Ok(Some(markdown));
@@ -51,7 +51,7 @@ pub fn export_with(bytes: &[u8], options: ExportOptions) -> Result<Option<String
             .map_err(|error| Error::new(format!("Page {}: {error}", index + 1)))?;
         write_page(&scene, index + 1, options, &mut markdown)?;
         // The exporter consumes each page once.
-        viewer.scene_cache.remove(&index);
+        viewer.cache.remove_scene(index);
     }
     Ok(Some(markdown))
 }

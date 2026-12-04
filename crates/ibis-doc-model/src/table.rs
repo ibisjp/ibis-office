@@ -78,6 +78,9 @@ pub struct Table {
     pub style_options: TableStyleOptions,
     /// Style ID (`a:tableStyleId`), if specified.
     pub style_id: Option<String>,
+    /// The columns run from the right (`a:tblPr/@rtl`): the first column is at the right end and a cell's `left` border is on the side its text starts (K0129 T70). The columns and the
+    /// cells stay in the order of the file; only what is shown is turned over.
+    pub right_to_left: bool,
 }
 
 impl Table {
@@ -198,11 +201,13 @@ impl Table {
         let column_width = width / columns as Emu;
         let row_height = height / rows as Emu;
         Table {
+            // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
             columns: vec![column_width; columns],
             rows: (0..rows).map(|r| TableRow { height: row_height, cells: (0..columns).map(|_| cell(r)).collect(), source: None }).collect(),
             column_sources: Vec::new(),
             style_options: TableStyleOptions::default(),
             style_id: None,
+            right_to_left: false,
         }
     }
 
@@ -375,6 +380,7 @@ mod tests {
             column_sources: Vec::new(),
             style_options: TableStyleOptions::default(),
             style_id: None,
+            right_to_left: false,
         }
     }
 

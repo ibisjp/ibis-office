@@ -21,7 +21,7 @@ use ibis_doc_model::{Container, FlowCommand, FlowPos, FlowRunKind};
 use crate::shell::chrome::SidebarPanel;
 pub(crate) mod workflow;
 pub use workflow::{MergeDialog, MergeStep, MergeOutput};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// 差し込み印刷のエラーチェック結果.
@@ -136,7 +136,7 @@ impl MergeState {
 }
 
 #[ibis_office_macros::editor_ext(MergePanel)]
-impl SlideEditor {
+impl BaseEditor {
     fn merge_state(&self) -> Option<&MergeState> {
         self.doc_state()?.merge.as_ref()
     }
@@ -259,6 +259,7 @@ impl SlideEditor {
     }
 
     /// The 宛先一覧: `fields` and the `records` (rows of values).
+    // limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
     pub fn set_merge_data(&mut self, fields: Vec<String>, records: Vec<Vec<String>>, cx: &mut Context<Self>) {
         let preview = self.merge_state().is_some_and(|m| m.preview);
         if let Some(m) = self.doc_state_mut().and_then(|s| s.merge.as_mut()) {
@@ -315,7 +316,7 @@ impl SlideEditor {
         if self.flow().is_some_and(|d| d.mail_merge_type.as_deref() == kind) {
             return;
         }
-        self.run_flow(vec![FlowCommand::SetMailMergeType(kind.map(str::to_string))], cx);
+        crate::document_values::MAIL_MERGE_TYPE.set(self, kind.map(str::to_string), cx);
     }
 
     /// 封筒の設定 (DOCX-MERGE-016): 封筒サイズと宛名配置を設定する
@@ -341,7 +342,7 @@ impl SlideEditor {
             FlowCommand::SetPage { page: preset.page_setup() },
             FlowCommand::ReplaceBlockRange { container: Container::Body, index: 0, remove: body_len, blocks },
         ];
-        self.run_flow(commands, cx);
+        crate::document_values::SET_ENVELOPE_LAYOUT.run(self, commands, cx);
     }
 
     /// ラベル規格と差込ラベル (DOCX-MERGE-017): ラベル規格に応じた表グリッドと NEXT/ADDRESSBLOCK フィールドを生成する
@@ -376,14 +377,14 @@ impl SlideEditor {
             FlowCommand::SetPage { page: preset.page_setup() },
             FlowCommand::ReplaceBlockRange { container: Container::Body, index: 0, remove: body_len, blocks },
         ];
-        self.run_flow(commands, cx);
+        crate::document_values::SET_LABEL_LAYOUT.run(self, commands, cx);
     }
 
     /// 差し込みフィールドの挿入: the field `name` at the caret.
     pub fn insert_merge_field(&mut self, name: &str, cx: &mut Context<Self>) {
         let Some((_, caret)) = self.text_selection() else { return };
         let kind = FlowRunKind::Field { instruction: merge_field_instruction(name), shown: merge_field_placeholder(name) };
-        if self.run_flow(vec![FlowCommand::InsertField { at: caret, kind }], cx) {
+        if crate::document_values::INSERT_MERGE_FIELD.run(self, vec![FlowCommand::InsertField { at: caret, kind }], cx) {
             self.set_caret(FlowPos::new(caret.para, caret.offset + 1), false, cx);
         }
     }
@@ -400,7 +401,7 @@ impl SlideEditor {
             (ibis_doc_model::merge::greeting_line_instruction(&ibis_doc_model::merge::default_greeting_format_with_mapping(&fields, mapping)), crate::shell::i18n::text("docx.merge-panel.greeting-line-shown"))
         };
         let kind = FlowRunKind::Field { instruction, shown: shown.to_string() };
-        if self.run_flow(vec![FlowCommand::InsertField { at: caret, kind }], cx) {
+        if crate::document_values::INSERT_MERGE_FIELD.run(self, vec![FlowCommand::InsertField { at: caret, kind }], cx) {
             self.set_caret(FlowPos::new(caret.para, caret.offset + 1), false, cx);
         }
     }
@@ -482,6 +483,7 @@ impl SlideEditor {
     }
 
     /// 宛先の追加: an empty record at the end of the list.
+    // limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
     pub(crate) fn add_merge_record(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(m) = self.doc_state_mut().and_then(|s| s.merge.as_mut()) else { return };
         if m.fields.is_empty() {
@@ -548,6 +550,7 @@ impl SlideEditor {
     }
 
     /// 宛先の選択: every record in (`on`) or out.
+    // limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
     pub(crate) fn set_all_merge_records(&mut self, on: bool, cx: &mut Context<Self>) {
         if let Some(m) = self.doc_state_mut().and_then(|s| s.merge.as_mut()) {
             m.included = vec![on; m.records.len()];
@@ -610,16 +613,14 @@ impl SlideEditor {
     pub(crate) fn auto_match_merge_fields(&mut self, cx: &mut Context<Self>) {
         let fields = self.merge_state().map(|m| m.fields.clone()).unwrap_or_default();
         let map = ibis_doc_model::merge::auto_match_fields(&fields);
-        if self.run_flow(vec![FlowCommand::SetMailMergeFieldMap(map)], cx) {
-            self.sync_merge_preview(cx);
-        }
+        crate::document_values::MAIL_MERGE_FIELD_MAP.set(self, map, cx);
+        self.sync_merge_preview(cx);
     }
 
     /// フィールドと列の対応 (DOCX-MERGE-009): フィールドと列の対応をクリアする
     pub(crate) fn clear_merge_field_map(&mut self, cx: &mut Context<Self>) {
-        if self.run_flow(vec![FlowCommand::SetMailMergeFieldMap(Vec::new())], cx) {
-            self.sync_merge_preview(cx);
-        }
+        crate::document_values::MAIL_MERGE_FIELD_MAP.set(self, Vec::new(), cx);
+        self.sync_merge_preview(cx);
     }
 
     /// フィールドと列の対応 (DOCX-MERGE-009): 指定の標準フィールドに対応する列を明示設定する
@@ -637,9 +638,8 @@ impl SlideEditor {
             });
         }
         new_map.sort_by(|a, b| a.mapped_name.cmp(&b.mapped_name));
-        if self.run_flow(vec![FlowCommand::SetMailMergeFieldMap(new_map)], cx) {
-            self.sync_merge_preview(cx);
-        }
+        crate::document_values::MAIL_MERGE_FIELD_MAP.set(self, new_map, cx);
+        self.sync_merge_preview(cx);
     }
 
     /// 個々のドキュメントの編集: the file `path` with a copy of the main document for each record (what the fields
@@ -668,7 +668,7 @@ impl SlideEditor {
         }
         let word = instruction.split_whitespace().next().unwrap_or("").to_ascii_uppercase();
         let kind = FlowRunKind::Field { instruction: format!("{instruction} "), shown: format!("«{word}»") };
-        if self.run_flow(vec![FlowCommand::InsertField { at: caret, kind }], cx) {
+        if crate::document_values::INSERT_MERGE_FIELD.run(self, vec![FlowCommand::InsertField { at: caret, kind }], cx) {
             self.set_caret(FlowPos::new(caret.para, caret.offset + 1), false, cx);
         }
     }
@@ -830,15 +830,17 @@ impl SlideEditor {
         {
             let directory = self.path.as_deref().and_then(|p| p.parent()).map(std::path::Path::to_path_buf).unwrap_or_else(|| std::env::var_os("HOME").map(Into::into).unwrap_or_else(|| ".".into()));
             let name = self.file_name.as_ref().map(|n| crate::shell::i18n::format("_docx.merged-result-n", &[("n", &n)])).unwrap_or_else(|| crate::shell::i18n::text("_docx.merged-result-docx").to_string());
-            let picked = cx.prompt_for_new_path(&directory, Some(&name));
+            let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
                 this.update(cx, |this, cx| {
-                    this.status = Some(match this.write_merged_documents_range(&path,this.current_merge_print_range(cx)) {
-                        Ok(n) => crate::shell::i18n::format("merge.done", &[("n", &n)]).into(),
-                        Err(e) => crate::shell::i18n::format("file.save-failed", &[("error", &e)]).into(),
-                    });
-                    cx.notify();
+                    match this.write_merged_documents_range(&path,this.current_merge_print_range(cx)) {
+                        Ok(n) => {
+                            this.status = Some(crate::shell::i18n::format("merge.done", &[("n", &n)]).into());
+                            cx.notify();
+                        }
+                        Err(e) => this.tell_save_failure(&e, cx),
+                    }
                 })
                 .ok();
             })
@@ -905,7 +907,7 @@ impl SlideEditor {
         presentation.flow = Some(Arc::new(merged));
         let docx_bytes = source.save(&presentation, ibis_formats::SaveOptions::default()).map_err(|e| e.to_string())?;
 
-        let dir = std::env::temp_dir().join(format!("ibisoffice-merge-pdf-{}", std::process::id()));
+        let dir = ibis_doc_model::app_temp::app_temp_dir().join(format!("ibisoffice-merge-pdf-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let out = dir.join("out");
         std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
@@ -937,7 +939,7 @@ impl SlideEditor {
         #[cfg(not(target_family = "wasm"))]
         {
             let range = self.current_merge_print_range(cx);
-            let temp_pdf = std::env::temp_dir().join(format!("ibisoffice-print-merge-{}.pdf", std::process::id()));
+            let temp_pdf = ibis_doc_model::app_temp::app_temp_dir().join(format!("ibisoffice-print-merge-{}.pdf", std::process::id()));
             match self.write_merged_pdf(&temp_pdf, range) {
                 Ok(count) => {
                     #[cfg(target_os = "macos")]
@@ -970,18 +972,20 @@ impl SlideEditor {
             let range = self.current_merge_print_range(cx);
             let directory = self.path.as_deref().and_then(|p| p.parent()).map(std::path::Path::to_path_buf).unwrap_or_else(|| std::env::var_os("HOME").map(Into::into).unwrap_or_else(|| ".".into()));
             let name = self.file_name.as_ref().map(|n| format!("{}-merged.pdf", n.trim_end_matches(".docx"))).unwrap_or_else(|| "merged.pdf".to_string());
-            let picked = cx.prompt_for_new_path(&directory, Some(&name));
+            let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
                 this.update(cx, |this, cx| {
                     this.status = Some(crate::shell::i18n::text("docx.merge.printing").into());
                     cx.notify();
                     let result = this.write_merged_pdf(&path, range);
-                    this.status = Some(match result {
-                        Ok(n) => crate::shell::i18n::format("docx.merge.exported-pdf-count", &[("n", &n.to_string())]).into(),
-                        Err(e) => crate::shell::i18n::format("docx.merge.pdf-failed", &[("error", &e)]).into(),
-                    });
-                    cx.notify();
+                    match result {
+                        Ok(n) => {
+                            this.status = Some(crate::shell::i18n::format("docx.merge.exported-pdf-count", &[("n", &n.to_string())]).into());
+                            cx.notify();
+                        }
+                        Err(e) => this.tell_save_failure(&e, cx),
+                    }
                 })
                 .ok();
             })
@@ -1012,6 +1016,7 @@ impl SlideEditor {
     }
 
     #[inline(never)]
+    // limit-ok: sized by data already in memory (the document's own lengths), not by a number read from a file
     pub fn open_merge_row(&mut self,index:Option<usize>,w:&mut Window,cx:&mut Context<Self>) {
         let Some(m)=self.merge_state() else{return};let values=index.and_then(|i|m.records.get(i).cloned()).unwrap_or_else(||vec![String::new();m.fields.len()]);
         let inputs=values.into_iter().map(|v|cx.new(|cx|{let mut i=InputState::new(w,cx);i.set_value(v,w,cx);i})).collect();

@@ -17,7 +17,7 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use gpui_kit::{Image, ImageFormat, RenderImage};
+use gpui_kit::{ImageFormat, RenderImage};
 
 /// The biggest picture taken (Excel's own limit is not published).
 const MAX_BYTES: usize = 20 * 1024 * 1024;
@@ -150,7 +150,7 @@ pub fn set_fetcher(f: Option<Fetcher>) {
 }
 
 /// Forget every picture (fetched again when drawn).
-pub(crate) fn forget_all() {
+pub fn forget_all() {
     let mut s = state();
     let s = &mut *s;
     s.entries.retain(|_, e| matches!(e, Entry::Pending));
@@ -162,7 +162,13 @@ pub(crate) fn forget_all() {
 
 thread_local! {
     /// Pictures decoded on the drawing thread, by address (`None`: not a picture).
-    static DECODED: std::cell::RefCell<HashMap<String, Option<Arc<RenderImage>>>> = std::cell::RefCell::new(HashMap::new());
+    // (In the shared picture cache: one total and one limit for all the pictures, #323.)
+    static DECODED: std::cell::RefCell<crate::picture_cache::PictureCache<String, Option<Arc<RenderImage>>>> = std::cell::RefCell::new(Default::default());
+    /// The addresses the browser is making smaller now, and the ones it could not (decoded here, as before).
+    #[cfg(target_family = "wasm")]
+    static SHRINKING: std::cell::RefCell<std::collections::HashSet<String>> = std::cell::RefCell::new(Default::default());
+    #[cfg(target_family = "wasm")]
+    static BROWSER_FAILED: std::cell::RefCell<std::collections::HashSet<String>> = std::cell::RefCell::new(Default::default());
 }
 
 /// How many addresses are being fetched or waiting to be.
@@ -171,8 +177,23 @@ pub fn pending() -> usize {
     state().entries.values().filter(|e| matches!(e, Entry::Pending)).count()
 }
 
+/// The size the picture at `url` is stored at (its header: JPEG, PNG, GIF), what a cell lays it out by whatever size it was decoded at; `None` while it is not fetched or for the others.
+pub fn stored_size(url: &str) -> Option<(u32, u32)> {
+    let s = state();
+    match s.entries.get(url) {
+        Some(Entry::Bytes(bytes)) => crate::preload::stored_size(sniff(bytes)?, bytes),
+        _ => None,
+    }
+}
+
 /// The picture at `url`: starts fetching it the first time it is asked for.
 pub fn poll(url: &str, cx: &gpui_kit::App) -> Poll {
+    poll_at(url, None, cx)
+}
+
+/// `poll`, for a cell that shows the picture at `shown` (device pixels): it is decoded at the size that covers that when it is stored bigger, and decoded again when it is shown bigger than
+/// it was decoded (a zoom).
+pub fn poll_at(url: &str, shown: Option<(u32, u32)>, cx: &gpui_kit::App) -> Poll {
     let now = ibis_office_base::clock::unix_millis();
     let mut s = state();
     match s.entries.get(url) {
@@ -183,13 +204,56 @@ pub fn poll(url: &str, cx: &gpui_kit::App) -> Poll {
             drop(s);
             return DECODED.with(|d| {
                 let mut d = d.borrow_mut();
-                if let Some(done) = d.get(url) {
-                    return done.clone().map_or(Poll::Failed, Poll::Ready);
+                if let Some(done) = d.get(&url.to_string()) {
+                    // Held smaller than the cell now shows it, and smaller than it is stored: made again at the size that covers it.
+                    let short = match (done, shown, sniff(&bytes).and_then(|f| crate::preload::stored_size(f, &bytes))) {
+                        (Some(held), Some(shown), Some(stored)) => {
+                            let held = held.size(0);
+                            (held.width.0 as u32) < shown.0.min(stored.0) && (held.height.0 as u32) < shown.1.min(stored.1)
+                        }
+                        _ => false,
+                    };
+                    if !short {
+                        return done.clone().map_or(Poll::Failed, Poll::Ready);
+                    }
                 }
-                if d.len() >= 64 {
-                    d.clear();
+                // In the browser the browser makes it smaller (`browser_shrink`, as for the document's pictures): what is held is shown meanwhile, else the cell waits.
+                #[cfg(target_family = "wasm")]
+                if let Some(format) = sniff(&bytes)
+                    && let Some(target) = crate::preload::shown_target(format, &bytes, shown)
+                    && !BROWSER_FAILED.with(|f| f.borrow().contains(url))
+                {
+                    let mime = match format {
+                        ImageFormat::Jpeg => Some("image/jpeg"),
+                        ImageFormat::Png => Some("image/png"),
+                        ImageFormat::Gif if crate::preload::gif_frame_count(&bytes) == 1 => Some("image/gif"),
+                        _ => None,
+                    };
+                    if let Some(mime) = mime {
+                        if SHRINKING.with(|r| r.borrow_mut().insert(url.to_string())) {
+                            let key = url.to_string();
+                            crate::browser_shrink::start(&bytes, mime, target, move |made| {
+                                SHRINKING.with(|r| r.borrow_mut().remove(&key));
+                                match made.and_then(|m| image::RgbaImage::from_raw(m.width, m.height, m.bgra)) {
+                                    Some(buffer) => {
+                                        // decode-ok: the browser's own resizing gives the pixels; this makes the picture of them.
+                                        let picture = Arc::new(RenderImage::new([image::Frame::new(buffer)])); // picture-source-ok: kept in DECODED (the shared picture cache of this module).
+                                        DECODED.with(|d| d.borrow_mut().insert(key, Some(picture)));
+                                    }
+                                    None => BROWSER_FAILED.with(|f| {
+                                        f.borrow_mut().insert(key);
+                                    }),
+                                }
+                                GENERATION.fetch_add(1, Ordering::AcqRel);
+                            });
+                        }
+                        return match d.get(&url.to_string()) {
+                            Some(Some(held)) => Poll::Ready(held.clone()),
+                            _ => Poll::Pending,
+                        };
+                    }
                 }
-                let image = decode(&bytes, cx);
+                let image = decode(&bytes, shown, cx);
                 d.insert(url.to_string(), image.clone());
                 if image.is_none() {
                     // A broken picture: the cell shows the error (laid out again).
@@ -209,9 +273,9 @@ pub fn poll(url: &str, cx: &gpui_kit::App) -> Poll {
     Poll::Pending
 }
 
-fn decode(bytes: &[u8], cx: &gpui_kit::App) -> Option<Arc<RenderImage>> {
+fn decode(bytes: &[u8], shown: Option<(u32, u32)>, cx: &gpui_kit::App) -> Option<Arc<RenderImage>> {
     let format = sniff(bytes)?;
-    Image::from_bytes(format, bytes.to_vec()).to_image_data(cx.svg_renderer()).ok()
+    crate::preload::decode_shown(format, bytes, shown, cx.svg_renderer())
 }
 
 /// The format of a picture by its first bytes (Excel takes BMP, JPEG, GIF, TIFF, PNG, ICO and WEBP).

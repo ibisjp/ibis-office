@@ -11,7 +11,7 @@ use crate::shell::palette::rgb;
 use ibis_doc_model::{EmuSize, ViewGrid};
 
 use crate::shell::chrome::{ShownNumber, SidebarPanel, SpinnerSpec, Typed};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::shape_editing::GridAndGuides;
 use crate::ext::*;
 
@@ -27,7 +27,7 @@ pub(crate) struct GridGuidesPanel {
     error: Option<SharedString>,
 }
 
-fn cm_spec() -> SpinnerSpec { SpinnerSpec::new(0.1).decimals(2) }
+fn cm_spec() -> SpinnerSpec { SpinnerSpec::new(0.1, 6).decimals(2) }
 
 /// What the field means in EMU, between the least and the most (the spacing the file has is kept as it is, even outside them).
 fn spacing_of(number: &ShownNumber, value: &str) -> Option<i64> {
@@ -38,7 +38,7 @@ fn spacing_of(number: &ShownNumber, value: &str) -> Option<i64> {
 }
 
 #[ibis_office_macros::editor_ext(GridGuidesPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// 表示 > グリッドとガイド…
     pub fn open_grid_guides_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.is_presentation() { return; }
@@ -116,12 +116,12 @@ impl SlideEditor {
             crate::shell::chrome::checkbox_button(id, t(label), on, false, cx.listener(move |e, _, _, cx| e.toggle_grid_guides_option(which, cx)))
         };
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0();
-        body = body.child(check("pptx-grid-snap-grid", "pptx.grid-guides-panel.snap-to-grid", flags[0], "snap-grid", cx));
-        body = body.child(check("pptx-grid-snap-objects", "pptx.grid-guides-panel.snap-to-objects", flags[1], "snap-objects", cx));
+        body = body.child(crate::shell::chrome::checkbox_row("", [check("pptx-grid-snap-grid", "pptx.grid-guides-panel.snap-to-grid", flags[0], "snap-grid", cx)]));
+        body = body.child(crate::shell::chrome::checkbox_row("", [check("pptx-grid-snap-objects", "pptx.grid-guides-panel.snap-to-objects", flags[1], "snap-objects", cx)]));
         body = body.child(crate::shell::chrome::text_field_row(t("pptx.grid-guides-panel.spacing-cm"), crate::shell::chrome::text_field(&spacing).unit("cm", px(24.)).spinner("pptx-grid-spacing", cm_spec(), cx, |_, _, _, _| {})));
-        body = body.child(check("pptx-grid-show-grid", "pptx.grid-guides-panel.show-grid", flags[2], "show-grid", cx));
-        body = body.child(check("pptx-grid-show-guides", "pptx.grid-guides-panel.show-guides", flags[3], "show-guides", cx));
-        body = body.child(check("pptx-grid-smart", "pptx.grid-guides-panel.smart-guides", flags[4], "smart", cx));
+        body = body.child(crate::shell::chrome::checkbox_row("", [check("pptx-grid-show-grid", "pptx.grid-guides-panel.show-grid", flags[2], "show-grid", cx)]));
+        body = body.child(crate::shell::chrome::checkbox_row("", [check("pptx-grid-show-guides", "pptx.grid-guides-panel.show-guides", flags[3], "show-guides", cx)]));
+        body = body.child(crate::shell::chrome::checkbox_row("", [check("pptx-grid-smart", "pptx.grid-guides-panel.smart-guides", flags[4], "smart", cx)]));
         if let Some(error) = error {
             body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error));
         }

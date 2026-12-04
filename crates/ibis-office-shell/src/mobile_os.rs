@@ -4,7 +4,7 @@
 //! Whether this app runs on a phone or tablet OS (iOS, Android): a build decision (`cfg`), which a scenario on a Mac or a PC cannot take.
 //! The scenarios of K0076 (`tasks/doc/test-design/K0076.md`) ask for the mobile menus with `force`, as `start_menu::force_bar` does for
 //! the start window's bar. Nothing reads `is_mobile_os` yet: the fix of K0076 does (the menu's lines and the shortcuts shown).
-//! Not the same as `SlideEditor::is_touch_device` (a finger on a computer's window also counts there): a computer with a touch screen
+//! Not the same as `BaseEditor::is_touch_device` (a finger on a computer's window also counts there): a computer with a touch screen
 //! keeps its menus.
 
 thread_local! {

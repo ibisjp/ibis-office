@@ -6,8 +6,16 @@
 //! This crate has no UI or platform dependencies so it can be shared by the
 //! browser client (wasm), the server and native builds, and published as OSS.
 
+pub mod test_fixture;
+mod depth;
+pub use depth::MAX_PARSE_DEPTH;
 pub mod analysis;
+pub mod diagram;
+pub mod grid_size;
+pub mod sheet_limits;
+pub mod app_temp;
 pub mod cmyk;
+pub mod variant_clusters;
 pub mod ibis_text;
 pub mod animation;
 pub mod animation_color;
@@ -52,6 +60,7 @@ pub mod slicer;
 pub mod solver;
 pub mod table;
 pub mod theme_color;
+pub mod transparency;
 pub mod text;
 pub mod typeset;
 
@@ -63,8 +72,8 @@ pub use chart::{ExFormat, ExLabels, View3D,
     format_number,
 };
 pub use field_format::{AdvanceFieldInfo, HyperlinkFieldInfo, apply_instruction_text_switches, apply_text_switches, compare_field_text, default_listnum_format, evaluate_with_resolver, expand_nested_fields, format_ask, format_autonum, format_autotext, format_autotextlist, format_bibliography, format_citation, format_doc_variable, format_filesize, format_fillin, format_hyperlink_field, format_listnum, format_quote, format_symbol, format_template_field, format_user_address, format_user_initials, format_user_name, formula_text_with_resolver, if_field_text, initials_from_name, parse_advance_field, parse_ask_field, parse_hyperlink_field, parse_info_field, parse_set_field, TableCellResolver};
-pub use command::{Command, Document, EditError, GestureMark};
-pub use flow_command::{CaptionNumberFormat, CaseConversion, Container, CrossReferenceKind, CrossReferenceTarget, CrossReferenceType, FlowCommand, FlowPos, FlowTableCellResolver, missing_header_footer_style, InsertFormat, ParaChange, RunChange, RunReset, TableEdit, TocInstruction, all_paragraphs, caption_description_text, caption_labels, comment_at_pos, comment_marks, comment_range, cross_reference_targets, edit_field_at, entire_caption_text, find_table_cell_for_paragraph, flow_cell_text, get_field_at, get_table_cell_at, insert_caption_detailed, insert_cross_reference_target, insert_field_at_range, missing_table_of_figures_style, missing_toc_styles_for_levels, parse_cell_number, parse_listnum, parse_toc_instruction, relative_paragraph_position, table_of_figures_entries, toc_caption_label, toc_entries_with_instruction, updated_fields_in_range};
+pub use command::{Command, Document, EditError, GestureMark, ViewChange};
+pub use flow_command::{CaptionNumberFormat, CaseConversion, Container, CrossReferenceKind, CrossReferenceTarget, CrossReferenceType, FlowCommand, FlowPos, FlowTableCellResolver, InsertFormat, ParaChange, RunChange, RunReset, TableEdit, TocInstruction, all_paragraphs, caption_description_text, caption_labels, comment_at_pos, comment_marks, comment_range, cross_reference_targets, edit_field_at, entire_caption_text, find_table_cell_for_paragraph, flow_cell_text, get_field_at, get_table_cell_at, insert_caption_detailed, insert_cross_reference_target, insert_field_at_range, parse_cell_number, parse_listnum, parse_toc_instruction, relative_paragraph_position, table_of_figures_entries, toc_caption_label, toc_entries_with_instruction, updated_fields_in_range};
 pub use sheet_command::{calculate_missing_values, calculate_volatile_on_open, ReportCell, CellEdit, CellInput, CellSlot, ChartMoveTarget, Edge, PutCell, SheetCommand, SheetPatch, SortBy, StyleChange};
 pub use theme_color::{ThemeRef, ThemeMod, ThemeSlot, apply_color_modifiers};
 pub use drawing::{
@@ -75,7 +84,7 @@ pub use flow::{
     SubdocumentInfo,
     ControlInfo, FontTableEntry, ControlLock, TextEffects, TextShadow, ArtBorder, Block, BorderStyle, CellAnchor, CellDirection, Combine, CustomProperty, CustomPropertyValue, DocProperties, DocumentInteractionMode, DocumentProtection, DocumentViewMode, DropCap, DropCapLocation, EmphasisMark, RubyAlign, TableAlign, TableAnchor, TableCondition, TableFloat, TableLook, TextFrame, FrameWrap, FrameHeightRule, TableRegion, TableStyleRef, FlowAlign, FlowBorder, FlowCell, FlowDocument, FlowParagraph, FlowRow, FlowRowLine, FlowRun, FlowRunKind, FlowRunStyle, PictureLook,
     FormFieldData, FormFieldKind,
-    AbstractList, AutoFit, DocGridType, FlowStyle, FlowStyles, FlowTable, Link, PreferredWidth, LineHeight, ListInstance, ListLevel, ListRef, ListSuffix, LineNumbers, LineNumberRestart, MultiplePages, Numbering, PageColumns, PageSetup, PageVAlign, NoteSettings, NoteFormat, NoteRestart, NotePosition, ParaFormat, ParagraphSpacingPreset, StyleSetPreset, Watermark, GenkoPaper, GenkoPart, GenkoStyle,
+    AbstractList, AutoFit, DocGridType, DrawingGrid, FlowStyle, FlowStyles, FlowTable, Link, PreferredWidth, LineHeight, ListInstance, ListLevel, ListRef, ListSuffix, LineNumbers, LineNumberRestart, MultiplePages, Numbering, PageColumns, PageSetup, PageVAlign, NoteSettings, NoteFormat, NoteRestart, NotePosition, ParaFormat, ParagraphSpacingPreset, StyleSetPreset, Watermark, GenkoPaper, GenkoPart, GenkoStyle,
     Comment, Note, PartKind, Revision, RevisionKind, RowHeight, RunFormat, SectionBreak, SectionSetup, ShadingPattern, StyleKind, TabAlign, TabChange, TabLeader, TabStop, UnderlineStyle, VerticalMerge, VerticalPosition, FlowThemeColor, NoteSeparator, format_list_number, format_page_number, list_labels, chapter_numbers,
     Ligatures, NumberForm, NumberSpacing,
     ThemeFontLang,
@@ -94,7 +103,7 @@ pub use cmyk::{Cmyk, CmykConverter, CmykMode, OpenCmykConverter};
 pub use animation_preset::{AnimBehavior, BehaviorKind};
 pub use animation::{Animation, AnimationAfterEffect, AnimationClass, AnimationLook, AnimationRepeat, AnimationSide, AnimationStart, AnimationTrigger, ChartAnimationElement, ChartBuildStep, DiagramAnimationElement, DiagramBuildStep, MediaCommand, TextUnit, UnitGap};
 pub use ibis_text::{IbisShapeExt, ObjectWrap, ObjectWrapKind, TextChain};
-pub use model::{ZoomObject, ZoomTarget, 
+pub use model::{PdfProtection, ZoomObject, ZoomTarget, 
     Glue, SlideGuide,
     AltText, ArtisticEffect, AutoShape, BlipEffects, Clip, PictureTile, ClipOptions, Crop, CustomShow, EmbeddedFont, FloatingAnchor, Layout, LayoutId, LayoutPlaceholder, LayoutScale, Master, MasterId, NotesDate, NotesMarks, NotesPaneOpening, NotesPaneSave, MediaBookmark, MediaCaptionTrack, MediaStart, MediaVolume, PlaceholderRef, SlidePlaceholder, Media, MediaFormat, MediaId, Picture, PictureWrapType, Placeholder, Presentation, Shape, TypefaceTraits,
     WrapPoint, WrapPolygon,
@@ -118,3 +127,15 @@ pub use text::{east_asian_language, EastAsianLang, tate_chu_yoko_fit_scale, Kern
     SlideLink, TextField, TextStyle, VerticalAnchor, step_font_size, autofit_font_size_pt, Strike, Caps, Underline, VerticalKind,
     TextTabAlign, TextTabStop,
 };
+
+/// The deepest table in a table that is read as a table, one limit for every format that reads tables (docx, doc, hwp, hwpx and the others; GitHub issue #351). A table deeper than this has its text,
+/// in order, in the cell of the one at the limit (hwp and hwpx refuse the file).
+/// The value comes from measuring the whole way a document goes (`shell::limits_nested_tables_measure`, a docx of tables nested to a depth, with the limit lifted, 2026-12-01, Windows release build):
+/// opening it in a window 0.14 s at 200 deep, 0.42 s at 500; drawing it 0.07 s at both; writing its PDF 0.24 s at 200, 0.56 s at 500 (the time is nearly flat, then grows with the depth); at 1000
+/// deep the program overflowed its stack in the layout or the drawing, after the reader. So up to 500 everything ends in under a second, and the limit is placed well inside that: 64 is 8 times
+/// less than the deepest depth measured to finish, and more than any document is made with (Word 365 opens 10 deep at once and takes minutes for 63 deep, through COM).
+pub const MAX_TABLE_NESTING: usize = 64;
+
+/// The deepest nest of wrappers inside a paragraph (tracked changes, smart tags, links, content controls ...) whose contents are read (GitHub issue #351). The reader of a paragraph calls itself for
+/// each level with a frame of about 8 KiB (measured: 244 levels overflowed a 2 MiB stack); 32 levels take 256 KiB, and Word's own documents nest 4 at most (a change in a link in a smart tag).
+pub const MAX_INLINE_NESTING: usize = 32;

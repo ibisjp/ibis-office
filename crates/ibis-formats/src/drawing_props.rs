@@ -367,6 +367,10 @@ pub(crate) fn shape_effects<'d, 'i>(colors: &Colors, theme: Option<Node<'d, 'i>>
         .find_map(|p| drawing_child(*p, "effectLst"))
         .or_else(|| (!has_effect_dag).then(|| themed_effect_style.and_then(|s| drawing_child(s, "effectLst"))).flatten());
     let sp3d_node = sp_prs.iter().find_map(|p| drawing_child(*p, "sp3d")).or_else(|| themed_effect_style.and_then(|s| drawing_child(s, "sp3d")));
+    // A bevel is drawn only in a 3-D scene (an `a:scene3d` with a camera, even the front one `orthographicFront` that PowerPoint writes with every bevel it makes): the PDFs of Windows
+    // PowerPoint and of Windows Word of a shape with `a:sp3d/a:bevelT` and no `a:scene3d` are the flat shape (GitHub issue #309, `tasks/doc/reports/2026-11-28-309-wordart.md`).
+    let scene_node = sp_prs.iter().find_map(|p| drawing_child(*p, "scene3d")).or_else(|| themed_effect_style.and_then(|s| drawing_child(s, "scene3d")));
+    let sp3d_node = sp3d_node.filter(|_| scene_node.is_some());
     let bevel = sp3d_node.and_then(|s| drawing_child(s, "bevelT")).map(|b| {
         let preset = attr(b, "prst").and_then(ibis_doc_model::BevelPreset::parse).unwrap_or_default();
         let width = attr_i64(b, "w").unwrap_or(ibis_doc_model::Bevel::DEFAULT_SIZE);

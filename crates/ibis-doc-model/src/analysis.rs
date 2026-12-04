@@ -500,6 +500,7 @@ pub fn regression(y: &[Option<f64>], xs: &Block, o: &Regression, l: Labels, ev: 
     let k = xs.cols.len();
     let rows: Vec<(f64, Vec<f64>)> = (0..y.len())
         .filter_map(|i| {
+            // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
             let mut x = Vec::with_capacity(k);
             for col in &xs.cols {
                 x.push((*col.get(i)?)?);
@@ -513,7 +514,9 @@ pub fn regression(y: &[Option<f64>], xs: &Block, o: &Regression, l: Labels, ev: 
         return Err(CellError::Num);
     }
     let design = |x: &Vec<f64>| -> Vec<f64> { if o.constant { std::iter::once(1.0).chain(x.iter().copied()).collect() } else { x.clone() } };
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut xtx = vec![vec![0.0; p]; p];
+    // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut xty = vec![0.0; p];
     for (yv, x) in &rows {
         let d = design(x);

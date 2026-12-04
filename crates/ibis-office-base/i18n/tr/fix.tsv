@@ -1,0 +1,600 @@
+# ibisOffice UI text (Turkish): fix. Key<TAB>text (shell/i18n.rs).
+fix.dedupe-edit.my-data-has-headers	Verilerimin üstbilgisi var: Açık
+fix.dedupe-edit.my-data-has-headers-off	Verilerimin üstbilgisi var: Kapalı
+fix.dedupe-edit.columns-compare	Karşılaştırılacak Sütunlar
+fix.dedupe-edit.unselect-all	Tümünün Seçimini Kaldır
+fix.dedupe-edit.remove-duplicates	Yinelenenleri Kaldır
+fix.goto-special.select	Seç
+fix.goto-special.constants	Sabitler
+fix.goto-special.blanks	Boşluklar
+fix.goto-special.current-region	Geçerli Bölge
+fix.goto-special.last-cell	Son Hücre
+fix.goto-special.visible-cells-only	Yalnızca Görünür Hücreler
+fix.goto-special.text	Metin
+fix.goto-special.logicals	Mantıksal Değerler
+fix.goto-special.errors	Hatalar
+fix.goto-special.go-special	Özel Git
+fix.text-columns.enter-break-positions-character	Ayırma konumlarını, virgülle ayrılmış 1 veya daha büyük karakter sayıları olarak girin (ör. 3, 8).
+fix.text-columns.enter-break-positions-e-g	Ayırma konumlarını girin (ör. 3, 8).
+fix.text-columns.select-least-one-delimiter	En az bir ayırıcı seçin.
+fix.text-columns.other-1-character	Diğer (1 karakter)
+fix.text-columns.only-one-column-can-converted	Aynı anda yalnızca bir sütun dönüştürülebilir.
+fix.text-columns.enter-destination-cell-e-g	Hedef hücreyi girin (ör. B1).
+fix.text-columns.there-no-data-split	Bölünecek veri yok.
+fix.text-columns.there-already-data-here-replace	Burada zaten veri var. Üzerine yazmak için Böl'e yeniden tıklayın.
+fix.text-columns.delimiters	Ayırıcılar
+fix.text-columns.fixed-width	Sabit Genişlik
+fix.text-columns.break-positions-characters-start	Ayırma Konumları (baştan karakter)
+fix.text-columns.tab	Sekme
+fix.text-columns.semicolon	Noktalı virgül
+fix.text-columns.comma	Virgül
+fix.text-columns.space	Boşluk
+fix.text-columns.treat-consecutive-delimiters-one	Ardışık ayırıcıları bir olarak değerlendir
+fix.text-columns.destination	Hedef
+fix.text-columns.preview	Önizleme
+fix.text-columns.replace	Değiştir
+fix.text-columns.split	Böl
+fix.text-columns.text-columns	Metni Sütunlara Dönüştür
+fix.validation.value-does-not-match-data	Bu değer, bu hücre için tanımlanan veri doğrulama kısıtlamalarıyla eşleşmiyor.
+fix.validation.input-message-optional	Giriş iletisi (isteğe bağlı)
+fix.pivot-options.data	Veri
+fix.goto.footnote	Dipnot
+fix.goto.endnote	Son Not
+fix.help-panels.start	Başlangıç
+fix.dedupe-edit.select-all	Tümünü Seç
+fix.validation.clear-all	Tümünü Temizle
+fix.pivot.settings	Ayarlar
+dedupe.done	{gone} yinelenen değer bulundu ve kaldırıldı; {left} benzersiz değer kaldı.
+dedupe.column-heading	Sütun {column} ({heading})
+dedupe.column	Sütun {column}
+text-columns.done	{rows} satır bölündü.
+text-columns.source	Bölünecek hücreler: {cells}
+text-columns.quote	Metin niteleyici: {quote}
+text-columns.format	Sütun veri biçimi: {format}
+goto-special.done	{count} hücre seçildi.
+edit.refused	Bu işlem yapılamıyor ({error}).
+flash-fill.done	Akıllı Doldurma: {count} hücre dolduruldu.
+fix.misc.flash-fill-couldn-t-recognize	Akıllı Doldurma bir desen tanıyamadı. Sütuna bir örnek yazıp yeniden deneyin.
+fix.validation.any-value	Herhangi bir değer
+fix.validation.whole-number	Tam sayı
+fix.validation.decimal	Ondalık
+fix.validation.list	Liste
+fix.validation.text-length	Metin uzunluğu
+fix.validation.between	arasında
+fix.validation.not-between	arasında değil
+fix.validation.equal	eşit
+fix.validation.not-equal	eşit değil
+fix.validation.greater-than	büyük
+fix.validation.less-than	küçük
+fix.validation.greater-than-equal	büyük veya eşit
+fix.validation.less-than-equal	küçük veya eşit
+fix.validation.stop	Durdur
+fix.validation.warning	Uyarı
+fix.validation.information	Bilgi
+fix.validation.allow	İzin Ver
+fix.validation.source	Kaynak
+fix.validation.ignore-blank	Boşları yoksay
+fix.validation.cell-dropdown	Hücre içi açılır liste
+fix.validation.input-message	Giriş İletisi
+fix.validation.error-alert	Hata Uyarısı
+fix.validation.show-input-message-when-cell	Hücre seçildiğinde giriş iletisini göster
+fix.validation.show-error-alert-after-invalid	Geçersiz veri girildikten sonra hata uyarısını göster
+fix.validation.value-range-formula-list-comma	Değer, aralık veya formül (liste: virgülle ayrılmış)
+fix.validation.second-value-between	İkinci değer (arasında için)
+fix.validation.enter-source	Kaynağı girin.
+fix.validation.enter-formula	Bir formül girin.
+fix.validation.validation-rule-set	Doğrulama kuralı ayarlandı.
+fix.validation.validation-rules-cleared	Doğrulama kuralları temizlendi.
+xlsx.protect-sheet	Sayfayı Koru…
+xlsx.unprotect-sheet	Sayfa Korumasını Kaldır…
+xlsx.lock-cells	Hücreyi Kilitle
+xlsx.hide-formulas	Formülleri Gizle
+fix.protection.cell-chart-you-re-trying	Değiştirmeye çalıştığınız hücre veya grafik korumalı bir sayfada. Değişiklik yapmak için sayfanın korumasını kaldırın. Parola istenebilir.
+fix.protection.select-locked-cells	Kilitli hücreleri seç
+fix.protection.select-unlocked-cells	Kilidi açık hücreleri seç
+fix.protection.format-cells	Hücreleri biçimlendir
+fix.protection.format-columns	Sütunları biçimlendir
+fix.protection.format-rows	Satırları biçimlendir
+fix.protection.insert-columns	Sütun ekle
+fix.protection.insert-rows	Satır ekle
+fix.protection.insert-hyperlinks	Köprü ekle
+fix.protection.delete-columns	Sütunları sil
+fix.protection.delete-rows	Satırları sil
+fix.protection.use-autofilter	Otomatik Filtre kullan
+fix.protection.use-pivottable-pivotchart	PivotTable ve PivotChart kullan
+fix.protection.edit-objects	Nesneleri düzenle
+fix.protection.edit-scenarios	Senaryoları düzenle
+fix.protection.password-optional	Parola (isteğe bağlı)
+fix.protection.reenter-password	Parolayı yeniden girin
+fix.protection.protect-worksheet-contents-locked	Çalışma sayfasını ve kilitli hücrelerin içeriğini koru
+fix.protection.allow-all-users-worksheet	Bu çalışma sayfasının tüm kullanıcılarına izin ver
+fix.protection.unprotect-sheet	Sayfa Korumasını Kaldır
+fix.protection.protect-sheet	Sayfayı Koru
+fix.protection.unprotect	Korumayı Kaldır
+fix.protection.protect-sheet-2	Sayfayı Koru
+fix.protection.confirmation-password-not	Onay parolası aynı değil.
+fix.protection.password-you-supplied-not-correct	Girdiğiniz parola doğru değil.
+xlsx.series	Seriler…
+fix.series.series	Seri
+fix.series.type	Tür
+fix.series.date-unit	Tarih birimi
+fix.series.day	Gün
+fix.series.weekday	Hafta günü
+fix.series.month	Ay
+fix.series.year	Yıl
+fix.series.step-value	Adım değeri
+fix.series.stop-value	Durdurma değeri
+fix.series.enter-step-value	Adım değeri girin.
+fix.series.enter-number-date-stop-value	Durdurma değeri olarak bir sayı veya tarih girin.
+fix.series.enter-stop-value-fill-one	Tek hücreden doldurmak için bir durdurma değeri girin.
+fix.series.enter-number-date-first-cell	İlk hücreye bir sayı veya tarih girin.
+page-setup.bad	{field} için 0 veya daha büyük bir sayı (mm) girin.
+fix.help-panels.left-inside	Sol (İç)
+fix.help-panels.right-outside	Sağ (Dış)
+fix.help-panels.gutter	Cilt payı
+fix.help-panels.gutter-position	Cilt payı konumu
+fix.help-panels.mirror-margins	Aynalı kenar boşlukları
+fix.help-panels.header-footer-edge	Üst ve alt bilgi (kenardan)
+fix.help-panels.top	Üst
+fix.help-panels.center	Orta
+fix.help-panels.bottom	Alt
+fix.help-panels.margins-too-large-paper	Kenar boşlukları kağıt için çok büyük.
+fix.help-panels.page-setup-changed	Sayfa yapısı değiştirildi.
+fix.help-panels.footnote-endnote	Dipnot ve Son Not
+fix.help-panels.location	Konum
+fix.help-panels.bottom-page	Sayfanın altı
+fix.help-panels.below-text	Metnin altı
+fix.help-panels.end-section	Bölüm sonu
+fix.help-panels.end-document	Belge sonu
+fix.help-panels.number-format	Sayı biçimi
+fix.help-panels.numbering	Numaralandırma
+fix.help-panels.continuous	Sürekli
+fix.help-panels.restart-each-section	Her bölümde yeniden başlat
+fix.help-panels.restart-each-page	Her sayfada yeniden başlat
+fix.help-panels.enter-whole-number-1-more	Başlangıç için 1 veya daha büyük bir tam sayı girin.
+fix.help-panels.footnote-endnote-settings-changed	Dipnot ve son not ayarları değiştirildi.
+docx.list.format	Sayı Biçimi
+docx.list.suffix	Numaradan Sonra
+docx.list.suffix-tab	Sekme Karakteri
+docx.list.suffix-space	Boşluk
+docx.list.suffix-none	Hiçbiri
+docx.bookmark	Yer İmi…
+fix.help-panels.bookmark	Yer İmi
+fix.help-panels.bookmark-name	Yer imi adı
+fix.common.add	Ekle
+fix.help-panels.hidden-bookmarks	Gizli yer imleri
+fix.help-panels.bookmark-name-must-begin-letter	Yer imi adı bir harfle başlamalı ve yalnızca harf, rakam ve _ içermelidir (en fazla 40 karakter).
+fix.help-panels.bookmark-added	Yer imi eklendi.
+fix.help-panels.bookmark-deleted	Yer imi silindi.
+fix.list-formats.japanese-counting	Japon Sayma
+fix.list-formats.iroha	Iroha
+docx.watermark	Filigran…
+fix.help-panels.watermark	Filigran
+fix.help-panels.remove-watermark	Filigranı Kaldır
+fix.help-panels.semitransparent	Yarı saydam
+fix.help-panels.diagonal	Çapraz
+fix.print.horizontal	Yatay
+fix.help-panels.confidential	GİZLİ
+fix.help-panels.do-not-copy	KOPYALAMAYIN
+fix.help-panels.asap	ACİL
+fix.help-panels.draft	TASLAK
+fix.help-panels.sample	ÖRNEK
+fix.help-panels.urgent	ACİL
+fix.help-panels.silver	Gümüş
+docx.style.new	Yeni Stil…
+fix.style-new.new-style	Yeni Stil
+fix.style-new.paragraph	Paragraf
+fix.style-new.style-based	Şu stile dayalı
+fix.style-new.style-following-paragraph	Sonraki paragrafın stili
+fix.style-new.change-base	Temel Stili Değiştir
+fix.style-new.style-name-based	"{name}" stili şuna dayalı:
+fix.style-new.enter-name-style	Stil için bir ad girin.
+fix.style-new.style-name-already-exists	Bu adla bir stil zaten var.
+fix.style-new.there-no-style-named-name	"{name}" adlı bir stil yok.
+fix.misc.style-name-created	"{name}" stili oluşturuldu.
+fix.style-new.style-can-t-base-based	Bu stil temel olamaz (bu stile dayalı).
+fix.style-new.base-style-changed	Temel stil değiştirildi.
+docx.cstyle	Karakter Stilleri
+docx.cstyle.clear	Karakter Stilini Temizle
+app.settings	Ayarlar…
+fix.right-tabs.chart-editor	Grafik Düzenleyici
+fix.right-tabs.format	Biçim
+fix.file-actions.opened-preview-press-p-print	Önizlemede açıldı. Yazdırmak için ⌘P tuşuna basın.
+app.file.print	Yazdır…
+fix.symbols.punctuation-symbols	Noktalama ve Simgeler
+fix.symbols.mathematical-operators	Matematiksel İşleçler
+fix.symbols.greek	Yunanca
+fix.symbols.box-drawing-shapes	Kutu Çizimi ve Şekiller
+fix.symbols.circled-numbers-units	Daireli Sayılar ve Birimler
+fix.symbols.symbols-special-characters	Simgeler ve Özel Karakterler
+about.version	Sürüm {version}
+about.license	AGPL-3.0-only veya ticari lisans altında sağlanır.
+about.hwp-spec-credit	HWP içe aktarımı Hancom'un yayımladığı belirtimlere dayanır.
+about.update-available	Yeni bir sürüm mevcut.
+fix.picture-panel.rotate-flip	Döndür ve Çevir
+fix.picture-panel.rotate-left-90	Sola 90° döndür
+fix.picture-panel.rotate-right-90	Sağa 90° döndür
+fix.picture-panel.flip-horizontal	Yatay çevir
+fix.picture-panel.flip-vertical	Dikey çevir
+fix.picture-panel.crop	Kırp
+fix.picture-panel.apply-crop	Kırpmayı Uygula
+fix.picture-panel.enter-crop-number-0-up	Kırpmayı 0 ile 100 (%) arasında bir sayı olarak girin (100 dahil değil).
+fix.picture-panel.top-plus-bottom-left-plus	Üst ve alt toplamı ile sol ve sağ toplamı her biri %100'ün altında olmalıdır.
+fix.toolbar.don-t-add-space-between	Aynı stildeki paragraflar arasına boşluk ekleme
+fix.toolbar.none-0-pt	Yok (0 nk)
+fix.toolbar.1-pt-above	1 nk ve üzeri
+fix.toolbar.10-pt-above	10 nk ve üzeri
+fix.toolbar.12-pt-above-default	12 nk ve üzeri (varsayılan)
+fix.toolbar.14-pt-above	14 nk ve üzeri
+fix.toolbar.16-pt-above	16 nk ve üzeri
+fix.toolbar.18-pt-above	18 nk ve üzeri
+fix.toolbar.clear-setting	Ayarı Temizle
+xlsx.print-options	Yazdırma Seçenekleri
+xlsx.print.gridlines	Kılavuz Çizgiler
+xlsx.print.headings	Başlıklar
+xlsx.print.black-white	Siyah ve Beyaz
+xlsx.print.draft	Taslak
+fix.print.columns-repeat-left	Soldan Yinelenecek Sütunlar
+fix.print.use-selected-columns	Seçili Sütunları Kullan
+fix.print.columns-repeat-left-cols-printed	Soldan yinelenecek sütunlar: {cols} (her sayfanın solunda yazdırılır)
+fix.print.columns-repeat-left-none	Soldan yinelenecek sütunlar: yok
+fix.print.postcard	Kartpostal
+fix.print.center-page	Sayfada Ortala
+fix.print.vertical	Dikey
+pptx.insert-chart.pie-of-pie	Pastanın Pastası
+pptx.insert-chart.bar-of-pie	Pastanın Çubuğu
+fix.chart-edit.pie-chart-type	Pasta Grafik Türü (Pastanın)
+fix.chart-edit.pie-pie	Pastanın Pastası
+fix.chart-edit.bar-pie	Pastanın Çubuğu
+fix.chart-edit.split-series	Seriyi Bölme Ölçütü
+fix.chart-edit.percent	%
+fix.chart-edit.split-position-value	Bölme Konumu / Değeri
+fix.chart-edit.second-plot-size	İkinci Grafik Alanı Boyutu
+fix.chart-edit.enter-number-split-position-value	Bölme konumu / değeri için bir sayı girin.
+fix.chart-edit.enter-integer-between-5-200	İkinci grafik alanı boyutu için 5 ile 200 arasında bir tam sayı girin.
+pptx.insert-chart.stock-hlc	Hisse Senedi (Yüksek-Düşük-Kapanış)
+pptx.insert-chart.stock-ohlc	Hisse Senedi (Açılış-Yüksek-Düşük-Kapanış)
+pptx.insert-chart.stock-vhlc	Hisse Senedi (Hacim-Yüksek-Düşük-Kapanış)
+pptx.insert-chart.stock-vohlc	Hisse Senedi (Hacim-Açılış-Yüksek-Düşük-Kapanış)
+fix.chart-edit.stock-chart-options	Hisse Senedi Grafiği Seçenekleri
+fix.chart-edit.high-low-lines	Yüksek-Düşük Çizgileri
+fix.chart-edit.up-down-bars	Artış/Azalış Çubukları
+fix.chart-edit.drop-lines	Düşüm Çizgileri
+xlsx.chart-series	Seriler
+xlsx.chart-series-add	+ Seri Ekle
+xlsx.chart-series-last-error	Son seri silinemez.
+xlsx.chart-series-reorder-error	Bu grafik için seriler yeniden sıralanamaz.
+xlsx.chart-series-add-error	Bu grafiğe seri eklenemez.
+xlsx.chart-series-delete-error	Bu grafiğin serileri silinemez.
+xlsx.arrange-all	Tümünü Düzenle...
+xlsx.arrange-windows	Pencereleri Düzenle
+xlsx.arrange-tiled	Yan Yana Döşe
+xlsx.arrange-horizontal	Yatay
+xlsx.arrange-vertical	Dikey
+xlsx.arrange-cascade	Basamaklı
+xlsx.arrange-active-only	Etkin çalışma kitabının pencereleri
+fix.arrange-windows.arrange-windows	Pencereleri Düzenle
+fix.arrange-windows.arrange	Düzenle
+fix.arrange-windows.tiled	Yan Yana Döşe
+fix.arrange-windows.horizontal	Yatay
+fix.arrange-windows.vertical	Dikey
+fix.arrange-windows.cascade	Basamaklı
+fix.arrange-windows.windows-active-workbook	Etkin çalışma kitabının pencereleri
+xlsx.new-window	Yeni Pencere
+fix.misc.new-window	Yeni Pencere
+fix.editor.do-you-want-save-changes	Değişiklikleri kaydetmek istiyor musunuz?
+fix.editor.don-t-save	Kaydetme
+xlsx.sync-scrolling	Eş Zamanlı Kaydırma
+xlsx.reset-window-position	Pencere Konumunu Sıfırla
+fix.misc.view-side-side	Yan Yana Görüntüle
+fix.misc.synchronous-scrolling	Eş Zamanlı Kaydırma
+fix.misc.reset-window-position	Pencere Konumunu Sıfırla
+xlsx.compatibility.title	Uyumluluk Denetleyicisi
+xlsx.compatibility.desc	Çalışma kitabını Excel'in önceki sürümlerinde (97-2003) desteklenmeyen özellikler için tarar ve sorunları özetler.
+xlsx.compatibility.passed	Uyumluluk sorunu bulunamadı
+xlsx.compatibility.passed-sub	Bu çalışma kitabı Excel 97-2003'te önemli işlev kaybına neden olan özellikler içermiyor.
+xlsx.compatibility.significant	Önemli işlev kaybı
+xlsx.compatibility.minor	Küçük sadakat kaybı
+xlsx.compatibility.recheck	Yeniden Denetle
+xlsx.compatibility.recheck-done	Uyumluluk denetimi yeniden değerlendirildi.
+fix.misc.check-compatibility	Uyumluluğu Denetle…
+fix.misc.compatibility-checker	Uyumluluk Denetleyicisi
+fix.misc.significant-loss-functionality	Önemli işlev kaybı
+fix.misc.minor-loss-fidelity	Küçük sadakat kaybı
+fix.misc.recheck	Yeniden Denetle
+xlsx.autorecover-settings	Otomatik Kurtarma Ayarları…
+xlsx.autorecover.settings-title	Otomatik Kurtarma Ayarları
+xlsx.autorecover.section-general	Genel Ayarlar
+xlsx.autorecover.enabled-label	Otomatik Kurtarma bilgilerini şu sıklıkta kaydet
+xlsx.autorecover.interval-label	Aralık
+xlsx.autorecover.interval-minutes-unit	dakika
+xlsx.autorecover.keep-unsaved-label	Kaydetmeden kapatırsam son Otomatik Kurtarma sürümünü sakla
+xlsx.autorecover.section-location	Dosya Konumu
+xlsx.autorecover.location-label	Otomatik Kurtarma dosya konumu
+xlsx.autorecover.reset-location	Varsayılana Sıfırla
+xlsx.autorecover.section-workbook	Geçerli Çalışma Kitabı
+xlsx.autorecover.disable-workbook-label	Yalnızca bu çalışma kitabı için Otomatik Kurtarmayı devre dışı bırak
+xlsx.autorecover.save-now-btn	Otomatik Kurtarma Verilerini Şimdi Kaydet
+xlsx.autorecover.save-btn	Ayarları Kaydet
+xlsx.autorecover.saved-msg	Ayarlar kaydedildi.
+xlsx.autorecover.error-interval	Lütfen 1 ile 120 dakika arasında bir aralık belirtin.
+xlsx.autorecover.error-path	Hedef klasör oluşturulamadı
+xlsx.autorecover.now-done	Otomatik Kurtarma anlık görüntüsü kaydedildi
+xlsx.autorecover.now-failed	Otomatik Kurtarma anlık görüntüsü kaydedilemedi
+xlsx.autorecover.banner-text	[Otomatik Kurtarma] Bu çalışma kitabı beklenmedik bir kapanmanın ardından kurtarıldı. Değişikliklerinizi korumak için kaydedin.
+xlsx.autorecover.save-as	Farklı Kaydet
+xlsx.autorecover.discard	At
+xlsx.autorecover.wasm-save-unsupported	Otomatik Kurtarma anlık görüntüleri tarayıcı sürümünde desteklenmiyor
+xlsx.recover-unsaved	Kaydedilmemiş Çalışma Kitaplarını Kurtar…
+xlsx.recover.title	Kaydedilmemiş Çalışma Kitaplarını Kurtar
+xlsx.recover.panel-desc	Kaydetmeden kapatılan çalışma kitaplarının otomatik yedeklerinin listesi.
+xlsx.recover.empty-title	Kurtarılacak kaydedilmemiş çalışma kitabı yok
+xlsx.recover.empty-desc	Kaydetmeden veya beklenmedik bir sonlandırmadan sonra kapatılan dosyalar burada görünür.
+xlsx.recover.date-label	Tarih
+xlsx.recover.size-label	Boyut
+xlsx.recover.opened-status	Kurtarılan çalışma kitabı açıldı
+xlsx.recover.open-failed	Dosya açılamadı
+xlsx.recover.deleted-msg	Kurtarılan dosya silindi.
+xlsx.recover.all-deleted-msg	Kurtarılan tüm dosyalar silindi.
+xlsx.recover.clear-all	Tümünü Temizle
+xlsx.recover.rescan	Yeniden Tara
+xlsx.recover.wasm-unsupported	Kaydedilmemiş çalışma kitaplarını kurtarma tarayıcı sürümünde desteklenmiyor
+xlsx.backup-save-settings	Yedekleme ve Kaydetme Ayarları…
+xlsx.backupsave.panel-title	Yedekleme ve Kaydetme Ayarları
+xlsx.backupsave.section-default-loc	Varsayılan Kaydetme Konumu
+xlsx.backupsave.default-loc-desc	Yeni çalışma kitapları kaydedilirken varsayılan klasörü belirtin.
+xlsx.backupsave.reset-default-loc	Varsayılana Sıfırla
+xlsx.backupsave.section-backup	Yedek Kopya Oluştur
+xlsx.backupsave.always-backup-label	Kaydederken her zaman yedek kopya oluştur
+xlsx.backupsave.backup-format-label	Yedek biçimi
+xlsx.backupsave.format-xlk	Excel Uyumlu (.xlk)
+xlsx.backupsave.format-xlsx	Excel Çalışma Kitabı (.xlsx)
+xlsx.backupsave.backup-location-label	Konum
+xlsx.backupsave.loc-same-folder	Özgün dosyayla aynı
+xlsx.backupsave.loc-custom-folder	Ayrılmış klasör
+xlsx.backupsave.custom-folder-label	Yedek hedef klasörü
+xlsx.backupsave.section-workbook	Geçerli Çalışma Kitabı Ayarları
+xlsx.backupsave.wb-backup-label	Bu çalışma kitabı için her zaman yedek oluştur
+xlsx.backupsave.backup-now-btn	Şimdi Yedek Oluştur
+xlsx.backupsave.error-default-path	Varsayılan kaydetme klasörü oluşturulamadı
+xlsx.backupsave.error-backup-path	Yedek hedef klasörü oluşturulamadı
+xlsx.backupsave.save-failed	Ayarlar kaydedilemedi
+xlsx.backupsave.saved-msg	Ayarlar kaydedildi.
+xlsx.backupsave.wasm-unsupported	Yedekleme ayarları tarayıcı sürümünde desteklenmiyor
+xlsx.backupsave.backup-now-done	Yedek oluşturuldu
+xlsx.backupsave.backup-now-failed	Yedek oluşturulamadı
+xlsx.backupsave.need-save-first	Çalışma kitabı henüz kaydedilmedi. Lütfen önce çalışma kitabını kaydedin.
+xlsx.backupsave.save-settings-btn	Ayarları Kaydet
+xlsx.open-and-repair	Bozuk Çalışma Kitabını Onar…
+xlsx.repair.title	Bozuk Çalışma Kitabını Onar
+xlsx.repair.desc	Bozuk Excel çalışma kitaplarını onarın ya da formülleri ve değerleri ayıklayın.
+xlsx.repair.file-label	Onarılacak çalışma kitabı
+xlsx.repair.browse-btn	Gözat…
+xlsx.repair.prompt-file	Onarılacak çalışma kitabını seçin
+xlsx.repair.mode-label	Onarım seçenekleri
+xlsx.repair.mode-repair	Onar (Önerilen)
+xlsx.repair.mode-repair-desc	Olabildiğince fazla veri, biçim ve formül kurtarın.
+xlsx.repair.mode-formulas	Veriyi Ayıkla: Formülleri Kurtar
+xlsx.repair.mode-formulas-desc	Formülleri ve değerleri ayıklayın; stilleri ve nesneleri kaldırın.
+xlsx.repair.mode-values	Veriyi Ayıkla: Değerlere Dönüştür
+xlsx.repair.mode-values-desc	Formülleri sabit hesaplanmış değerlere dönüştürüp güvenli biçimde ayıklayın.
+xlsx.repair.execute-btn	Onar ve Aç
+xlsx.repair.close-btn	Kapat
+xlsx.repair.error-no-file	Hiçbir dosya belirtilmedi.
+xlsx.repair.error-not-found	Belirtilen dosya bulunamadı.
+xlsx.repair.error-read	Dosya okunamadı
+xlsx.repair.error-failed	Çalışma kitabı onarılamadı
+xlsx.repair.success-msg	Çalışma kitabı başarıyla onarıldı.
+xlsx.repair.banner-default	[Onarıldı] Bu çalışma kitabı bozulmadan onarıldı. Sonucu gözden geçirip yeni bir dosya olarak kaydedin.
+xlsx.repair.banner-tag	Onarıldı
+xlsx.repair.banner-advice	Sonucu gözden geçirip yeni bir dosya olarak kaydedin.
+xlsx.repair.show-report-btn	Raporu Göster
+xlsx.repair.banner-close	Kapat
+xlsx.insert.wordart	WordArt
+xlsx.insert.wordart-styles	WordArt Stilleri
+xlsx.text.warp	Dönüştür
+xlsx.text.wordart-styles	WordArt Stilleri
+xlsx.wordart.style1	Dolgu: Siyah, Metin 1
+xlsx.wordart.style2	Dolgu: Mavi, Vurgu 1, Gölge
+xlsx.wordart.style3	Dolgu: Turuncu, Vurgu 2, Anahat
+xlsx.wordart.style4	Dolgu: Beyaz, Anahat: Siyah
+xlsx.wordart.style5	Dolgu: Altın, Gölge
+xlsx.wordart.style6	Dolgu: Mavi, Anahat: Beyaz, Gölge
+xlsx.text.warp.none	Dönüştürme Yok
+xlsx.text.warp.arch-up	Yukarı Kavis
+xlsx.text.warp.arch-down	Aşağı Kavis
+xlsx.text.warp.circle	Daire
+xlsx.text.warp.button	Düğme
+xlsx.text.warp.curve-up	Yukarı Eğri
+xlsx.text.warp.curve-down	Aşağı Eğri
+xlsx.text.warp.wave1	Dalga 1
+xlsx.text.warp.wave2	Dalga 2
+xlsx.text.warp.double-wave1	Çift Dalga 1
+xlsx.text.warp.inflate	Şişir
+xlsx.text.warp.deflate	Küçült
+xlsx.text.warp.stop	Dur
+xlsx.text.warp.triangle	Üçgen
+xlsx.text.warp.triangle-inverted	Ters Üçgen
+xlsx.text.warp.chevron	Şevron
+xlsx.text.warp.chevron-inverted	Ters Şevron
+xlsx.text.warp.fade-right	Sağa Doğru Soluklaş
+xlsx.text.warp.fade-left	Sola Doğru Soluklaş
+xlsx.text.warp.fade-up	Yukarı Doğru Soluklaş
+xlsx.text.warp.fade-down	Aşağı Doğru Soluklaş
+xlsx.chart.save-template	Şablon Olarak Kaydet…
+xlsx.chart-save-template	Şablon Olarak Kaydet…
+xlsx.chart.apply-template	Şablonu Uygula…
+xlsx.chart-apply-template	Şablonu Uygula…
+fix.chart-template.chart-template	Grafik Şablonu
+fix.chart-template.apply-template	Şablonu Uygula
+fix.chart-template.save-template	Şablon Olarak Kaydet
+fix.chart-template.template-name	Şablon Adı
+fix.chart-template.saved-templates	Kayıtlı Şablonlar
+fix.chart-template.no-saved-templates-found	Kayıtlı şablon bulunamadı.
+fix.chart-template.apply-file	Dosyadan Uygula…
+fix.chart-template.select-chart-template	Grafik şablonu seçin
+fix.chart-template.invalid-template-name	Geçersiz şablon adı.
+fix.chart-template.please-select-template-apply	Lütfen uygulanacak bir şablon seçin.
+fix.chart-edit.surface-type	Yüzey Türü
+fix.chart-edit.3-d-surface	3B Yüzey
+fix.chart-edit.3-d-wireframe	3B Tel Kafes
+fix.chart-edit.contour	Kontur
+fix.chart-edit.wireframe-contour	Tel Kafes Kontur
+pptx.insert-chart.surface-3d	3B Yüzey
+pptx.insert-chart.surface-3d-wireframe	3B Tel Kafes Yüzey
+pptx.insert-chart.contour	Kontur
+pptx.insert-chart.contour-wireframe	Tel Kafes Kontur
+xlsx.insert-pivot-chart	Özet Grafik…
+xlsx.pivot-chart	Özet Grafik
+xlsx.pivot-chart-source	Bağlı PivotTable
+xlsx.pivot-chart-open-fields	PivotTable Alanları…
+xlsx.pivot-chart-inserted	PivotChart eklendi
+xlsx.toggle-phonetic	Furiganayı Göster/Gizle
+xlsx.phonetic-edit	Furiganayı Düzenle…
+fix.phonetic.edit-furigana	Furiganayı Düzenle
+fix.phonetic.furigana	Furigana
+fix.phonetic.cell	Hücre
+
+
+fix.font-name.yu-mincho	Yu Mincho
+fix.font-name.yu-gothic	Yu Gothic
+fix.font-name.ms-mincho	MS Mincho
+fix.font-name.ms-gothic	MS Gothic
+fix.font-name.biz-udp-mincho	BIZ UDPMincho
+fix.font-name.biz-udp-gothic	BIZ UDPGothic
+help.update-log	Güncelleme Günlüğünü Göster
+fix.update.found	ibisOffice'in yeni bir sürümü var. Güncellemek ister misiniz?
+fix.update.found.detail	Sürüm {version} (sizdeki sürüm {current}). Güncelleme için ibisOffice kapanıp yeniden açılacak.
+fix.update.yes	Evet
+fix.update.open-site	İndirme sayfasını aç
+fix.update.no	Hayır
+fix.update.failed	ibisOffice güncellenemedi.
+fix.update.failed.detail	Lütfen indirme sayfasından yeniden indirip kurun: {url}
+fix.update.translocated.detail	ibisOffice.app'i Uygulamalar klasörüne taşıyıp yeniden açın; bundan sonra kendini otomatik güncelleyebilir.
+fix.update.setting	Başlangıçta güncellemeleri denetle
+fix.update.setting.note	Daha yeni bir sürüm varsa ibisOffice indirir ve güncellemek isteyip istemediğinizi sorar.
+fix.update.log-path	Güncelleme günlüğü: {log}
+fix.formula-bar.expand	Formül Çubuğunu Genişlet
+fix.formula-bar.collapse	Formül Çubuğunu Daralt
+xlsx.chart-type	Grafik Türü
+fix.validation.continue	Devam edilsin mi?
+fix.validation.cancel	İptal
+fix.move.overwrite	Hedef hücrelerin içeriği değiştirilsin mi?
+fix.move.ok	Tamam
+fix.menu.search-placeholder	Ara
+fix.menu.not-found	Bulunamadı
+help.check-update	Güncellemeleri Denetle
+fix.update.latest	ibisOffice güncel.
+fix.update.latest.detail	Sürümünüz: {current}.
+fix.update.check-failed	Güncellemeler denetlenemedi.
+fix.update.check-failed.detail	İnternet bağlantınızı denetleyip yeniden deneyin.
+
+# Menü satırlarının erişim tuşları (Windows ve Linux): Alt'sız menü tuşlarının kullandığı harf; kimliği tuşun sonuna eşit olan satır için. Tek bir ASCII harfi veya rakam; İngilizcede etiketin bir harfidir. Harfi olmayan satırlar otomatik bir harf alır (shell/access_key.rs).
+access.file.new	n
+access.file.open	o
+access.file.recent	r
+access.file.save	s
+access.file.save-as	a
+access.file.copy	y
+access.file.export	e
+access.file.print	p
+access.file.info	i
+access.tools.settings	t
+access.file.close	c
+access.file.page-setup	u
+access.edit.undo	u
+access.edit.redo	r
+access.edit.cut	t
+access.edit.copy	c
+access.edit.paste	p
+access.docx.paste-special	s
+access.edit.copy-format	o
+access.edit.paste-format	m
+access.edit.select-all	a
+access.edit.delete	d
+access.edit.duplicate	i
+access.edit.find-replace	f
+access.docx.find.next	n
+access.docx.find.previous	v
+access.docx.go-to	g
+access.insert.table	t
+access.insert.image	p
+access.insert.shape	s
+access.insert.chart	c
+access.insert.link	l
+access.insert.comment	m
+access.review.comments	c
+access.insert.text-box	x
+access.insert.equation	q
+access.insert.symbol	y
+access.docx.bookmark	k
+access.docx.xref	r
+access.docx.header-footer	h
+access.docx.page-break	b
+access.pptx.insert.wordart	w
+access.view.zoom	z
+access.view.fullscreen	f
+access.window.new-window	n
+access.window.arrange-all	a
+access.window.cascade	c
+access.window.tile-side-by-side	s
+access.window.tile-stacked	t
+access.help.help	h
+access.help.search	s
+access.help.shortcuts	k
+access.help.check-update	u
+access.help.about	a
+access.tools.spelling	s
+access.tools.word-count	w
+access.tools.dictionary	d
+access.tools.accessibility	a
+fix.update.user-files	Bu klasörde ibisOffice'in parçası olmayan {count} dosya var. Güncelleme bunları silmez. Güvenli olması için başka bir klasöre taşımanızı öneririz.
+fix.update.manual	Yeni bir sürüm {version} mevcut.
+fix.update.flatpak.detail	İndirme sayfasından sisteminiz için (x86_64 veya aarch64) .flatpak dosyasını alın ve bu komutla yeniden kurun: {command}
+fix.update.source.detail	Kaynağı güncelleyip yeniden derleyin. İndirme sayfası: {url}
+fix.update.copy-command	Komutu kopyala
+menu.group.wrap-text	Metin Kaydırma
+help.register-desktop	Uygulama Listesine Ekle
+help.setup	Kurulum
+pptx.print-panel.paper	Kağıt
+pptx.print-panel.paper-own	Slaytların kendi boyutu
+pptx.print-panel.fit-paper	Sayfaları kağıda sığacak şekilde ölçekle
+docx.show-form-fill	Form Girişi…
+docx.form-fill.title	Form Girişi
+docx.form-fill.empty	Bu belgede giriş alanı yok. İmleci düz metin içerik denetimine yerleştirin ve aşağıda bir alan kimliği verin; kutusu burada görünür.
+docx.form-fill.count	Giriş alanları: {count}
+docx.form-fill.define	Alan ayarı
+docx.form-fill.define-hint	İmlecin olduğu düz metin denetimine bir alan kimliği (harf, rakam, . _ -) verir. Aynı kimlikli denetimler birlikte doldurulur.
+docx.form-fill.tag	İmlecin olduğu denetimi alan yap
+docx.form-fill.tagged	Denetim artık bir giriş alanı.
+docx.form-fill.bad-id	Alan kimliğinde yalnızca harf, rakam, . _ - kullanın.
+docx.form-fill.not-in-control	İmleç bir düz metin içerik denetiminde değil.
+docx.form-fill.form-id	Yazılacak kaydın form kimliği
+docx.form-fill.bad-form-id	Form kimliğinde yalnızca harf, rakam, . _ - kullanın.
+docx.form-fill.export-csv	CSV olarak yaz
+docx.form-fill.export-json	JSON olarak yaz
+docx.form-fill.exported	Yazıldı
+docx.form-fill.load-csv	CSV oku
+docx.form-fill.csv-loaded	CSV'den {count} satır okundu; ilk satır formu doldurur.
+docx.form-fill.csv-empty	CSV'de satır yok.
+docx.form-fill.csv-native-only	CSV okuma henüz tarayıcıda kullanılamıyor.
+docx.form-fill.prev	Önceki satır
+docx.form-fill.next	Sonraki satır
+docx.form-fill.write-documents	Doldurulmuş belgeleri yaz
+docx.form-fill.write-needs-file	Önce formu kaydedin; dosyası belgelerin şablonudur.
+docx.form-fill.write-needs-csv	Önce bir CSV okuyun; her satır bir belge oluşturur.
+docx.form-fill.write-definition	Form tanımını seçin (JSON veya YAML)
+docx.form-fill.write-done	Klasöre {count} belge yazıldı (record-1.docx ...).
+docx.form-fill.load-definition	Form tanımı oku
+docx.form-fill.make-definition	Form tanımı oluştur (her alan metin olarak)
+docx.form-fill.definition-loaded	{count} alanın tanımı okundu (tür, maxChars, format).
+docx.form-fill.too-long	{chars} karakter; sınır {max}.
+docx.form-fill.not-number	Bir sayı girin (rakamlar ve ondalık nokta; virgül veya birim yok).
+docx.form-fill.export-refused	Yazılmadı: önce şu alanları düzeltin: {fields}
+fix.update.log-none	Henüz güncelleme günlüğü yok.
+fix.update.log-unreadable	Güncelleme günlüğü okunamadı: {reason}
+fix.update.log-title	{name} (salt okunur)
+shape.fill-transparency	Dolgu Saydamlığı
+shape.line-transparency	Çizgi Saydamlığı
+shape.picture-transparency	Resim Saydamlığı
+xlsx.chart.select-data	Veri Seç…

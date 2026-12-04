@@ -1,0 +1,11 @@
+formula	expected
+MAP({1;2},{10,20},LAMBDA(first,second,first+second))	11,#N/A;#N/A,#N/A
+MAP({10,20},{1;2},LAMBDA(first,second,first+second))	11,#N/A;#N/A,#N/A
+MAP(5,{1;2},LAMBDA(first,second,first+second))	6;#N/A
+MAP({1;2},{10},LAMBDA(first,second,first+second))	11;#N/A
+MAP({1;2},{10;20},LAMBDA(first,second,first+second))	11;22
+MAP({1;2},5,{3;4},LAMBDA(first,second,third,first+second+third))	#VALUE!
+MAP({1;2},"abc",{3;4},LAMBDA(first,second,third,first+second+third))	#VALUE!
+MAP({1;2},{3;4},5,LAMBDA(first,second,third,first+second+third))	#VALUE!
+MAP({1;2},{3;4},"abc",LAMBDA(first,second,third,first+second+third))	#VALUE!
+MAP({1;2},J10,LAMBDA(first,second,first+second))	6;#N/A

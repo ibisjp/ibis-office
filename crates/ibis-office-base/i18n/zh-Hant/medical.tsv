@@ -1,0 +1,132 @@
+medical.dicom.tag.modality	檢查設備類型 (Modality)
+medical.dicom.tag.study-description	檢查描述
+medical.dicom.tag.series-description	序列描述
+medical.dicom.tag.slice-thickness	切片厚度
+medical.dicom.tag.kvp	管電壓 (KVP)
+medical.dicom.tag.photometric	光度解釋
+medical.dicom.tag.rows	列數
+medical.dicom.tag.columns	欄數
+medical.dicom.tag.bits-allocated	配置位元數
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES：病患資訊可能已燒錄在影像像素中。請以 roi_masks 指定要塗黑的區域。
+medical.dicom.title	供研究與簡報使用的 DICOM 非診斷用資產
+medical.dicom.heading	DICOM 非診斷用資產（已匿名化）
+medical.dicom.notice	**非 SaMD，不可用於診斷**：此檢視用於協助準備學會簡報、病例報告及臨床研究資料，不可用於主要判讀、診斷或治療。
+medical.dicom.stripped-tags	已在記憶體中移除的識別標籤 ({count})：`{tags}`
+medical.dicom.no-stripped-tags	識別標籤：未發現
+medical.dicom.note	附註：{text}
+medical.dicom.preview-heading	匿名化預覽影像
+medical.dicom.params-heading	攝影與影像參數（非個人資訊）
+medical.dicom.params-head	| 項目 | 值 |
+medical.dicom.warning.compressed	傳輸語法 `{ts_uid}` 為壓縮格式，因此在 Wasm 或輕量模式下未解碼影像，僅擷取了中繼資料（請使用未壓縮的影像，或在桌面版轉換）。
+medical.dicom.warning.size	影像大小超出支援範圍，因此略過預覽。
+medical.dicom.warning.pixel-format	不支援此像素格式（samples={samples}，bits={bits}），因此僅擷取了中繼資料。
+medical.dicom.warning.j2k-unreadable	無法讀取 JPEG 2000 像素資料，因此僅擷取了中繼資料。
+medical.dicom.warning.jls-unreadable	無法讀取 JPEG-LS 像素資料，因此僅擷取了中繼資料。
+medical.dicom.warning.jxl-unreadable	無法讀取 JPEG-XL 像素資料，因此僅擷取了中繼資料。
+medical.dicom.warning.j2k-decode	JPEG 2000 解碼失敗，因此僅擷取了中繼資料：{error}
+medical.dicom.warning.jls-decode	JPEG-LS 解碼失敗，因此僅擷取了中繼資料：{error}
+medical.dicom.warning.jxl-header	無法讀取 JPEG-XL 標頭，因此僅擷取了中繼資料：{error}
+medical.dicom.warning.jxl-frame	無法算繪 JPEG-XL 畫格，因此僅擷取了中繼資料：{error}
+medical.dicom.warning.j2k-channels	具有 {count} 個色版的 JPEG 2000 影像無法轉換為 PNG，因此僅擷取了中繼資料。
+medical.dicom.warning.jls-channels	具有 {count} 個分量的 JPEG-LS 影像無法轉換為 PNG，因此僅擷取了中繼資料。
+medical.dicom.warning.jxl-channels	具有 {count} 個色版的 JPEG-XL 影像無法轉換為 PNG，因此僅擷取了中繼資料。
+medical.fhir.default-title	HL7 FHIR 文件
+medical.fhir.default-title-xml	HL7 FHIR XML 文件
+medical.cda.default-title	特定健康檢查 (HL7 CDA) 文件
+medical.fhir.default-title-docx	轉診信
+medical.fhir.notice	此檢視忠實地以結構化方式呈現 HL7 FHIR 資料，不可作為診斷或治療判斷的依據。
+medical.fhir.authenticity	**真實性 (Provenance/Signature)**：{provenance} 個 Provenance，{signatures} 個簽章元素（簽署者：{signers}）
+medical.fhir.patient-heading	病患資訊
+medical.fhir.patient-head	| 項目 | 內容 |
+medical.fhir.patient-id	病患 ID
+medical.fhir.patient-name	姓名
+medical.fhir.patient-gender	性別
+medical.fhir.patient-birth	出生日期
+medical.fhir.issuer-heading	開立者與醫療人員
+medical.fhir.issuer-head	| 類型 | 名稱 |
+medical.fhir.condition-heading	診斷 (Condition)
+medical.fhir.condition-head	| 診斷 | 代碼 | 臨床狀態 | 發病/記錄 |
+medical.fhir.allergy-heading	過敏與藥物禁忌 (AllergyIntolerance)
+medical.fhir.allergy-head	| 物質 | 類型 | 嚴重度 | 臨床狀態 |
+medical.fhir.observation-heading	檢驗結果與發現 (Observation)
+medical.fhir.observation-head	| 項目 | 代碼 | 值 | 日期時間 |
+medical.fhir.medication-heading	處方與用藥 (Medication)
+medical.fhir.medication-head	| 藥品 | 代碼 | 劑量 | 狀態 |
+medical.cda.time	建立/執行：`{time}`
+medical.cda.observation-heading	檢驗與觀察項目 (Observation)
+medical.cda.observation-head	| 項目 | 代碼 | 值 | 單位 |
+medical.fhir-xml.resources-heading	文件中的資源
+medical.fhir-xml.resources-head	| # | 資源類型 | ID |
+medical.hl7v2.title	HL7 v2 訊息檢查器
+medical.hl7v2.heading	HL7 v2 訊息 ({type})
+medical.hl7v2.control-id	訊息控制 ID：`{id}`
+medical.hl7v2.segment-count	區段數：{count}
+medical.hl7v2.segments-heading	區段
+medical.hl7v2.segments-head	| # | 區段 | 主要欄位 |
+medical.uke.record.information	醫療機構
+medical.uke.record.common-dental	診療報酬明細書共通（牙科/調劑）
+medical.uke.record.common	診療報酬明細書共通
+medical.uke.record.insurer	保險人
+medical.uke.record.public	公費負擔
+medical.uke.record.public-extra	公費負擔（補充）
+medical.uke.record.eligibility	資格確認
+medical.uke.record.visit-date	就診日
+medical.uke.record.copay	部分負擔
+medical.uke.record.diagnosis	診斷
+medical.uke.record.procedure	處置
+medical.uke.record.medicine	藥品
+medical.uke.record.material	特定材料
+medical.uke.record.comment	註解
+medical.uke.record.symptoms	症狀詳述
+medical.uke.record.inpatient	住院基本費用
+medical.uke.record.elderly	老人照護
+medical.uke.record.dispensing	調劑
+medical.uke.record.claim-total	申報合計
+medical.uke.record.reception	受理資訊
+medical.uke.record.other	其他記錄
+medical.uke.sheet-detail	明細書詳細資料
+medical.uke.sheet-summary	明細書摘要
+medical.uke.detail.line	行
+medical.uke.detail.kind	類型
+medical.uke.detail.record	記錄
+medical.uke.detail.receipt-no	明細書編號
+medical.uke.detail.main-code	主要代碼
+medical.uke.detail.master-name	主檔名稱
+medical.uke.detail.points	點數
+medical.uke.detail.count	次數
+medical.uke.detail.raw	原始欄位...
+medical.uke.summary.facility-code	機構代碼
+medical.uke.summary.facility-name	機構名稱
+medical.uke.summary.billing-month	診療年月
+medical.uke.summary.receipt-no	明細書編號
+medical.uke.summary.patient	病患姓名
+medical.uke.summary.sex	性別
+medical.uke.summary.birth	出生日期
+medical.uke.summary.insurer-no	保險人編號
+medical.uke.summary.claimed	申報點數 (HO)
+medical.uke.summary.computed	加總點數 (SI/IY/TO)
+medical.uke.summary.difference	差異
+medical.uke.summary.diseases	診斷
+medical.uke.summary.items	明細行
+medical.uke.summary.total	合計
+medical.uke.summary.go-total	GO 記錄的合計點數
+medical.dpc.sheet-detail	DPC 詳細資料
+medical.dpc.sheet-summary	DPC 摘要
+medical.dpc.summary.patient-id	資料 ID
+medical.dpc.summary.facility-code	機構代碼
+medical.dpc.summary.item-count	明細行
+medical.dpc.summary.points	合計點數（點數 x 次數）
+medical.pii.location.slide	投影片 {no}
+medical.pii.location.notes	投影片 {no} 的備忘稿
+medical.pii.location.comments	投影片 {no} 的註解
+medical.pii.location.sheet-cell	工作表 {no} (R{row}C{column})
+medical.pii.location.text	投影片 {no} 的文字
+medical.pii.location.hidden-sheet	工作表 `{name}`
+medical.pii.location.document	文件
+medical.pii.location.paragraph	段落 {no}
+medical.pii.detail.hidden-slide	包含隱藏的投影片
+medical.pii.detail.notes	講者備忘稿含有文字
+medical.pii.detail.comments	包含 {count} 則註解
+medical.pii.detail.hidden-sheet	包含隱藏的工作表
+medical.pii.detail.personal-number	發現符合個人編號 (My Number) 格式的 12 位數字串
+medical.pii.detail.patient-id	發現含有病患 ID 或被保險人編號的文字

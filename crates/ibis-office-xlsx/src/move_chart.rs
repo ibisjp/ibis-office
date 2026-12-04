@@ -16,7 +16,7 @@ use gpui_kit::*;
 use ibis_doc_model::{ChartMoveTarget, Command, ShapeId, ShapeKind, SheetCommand, SlideId};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -36,7 +36,7 @@ pub(crate) struct MoveChartPanel {
 }
 
 #[ibis_office_macros::editor_ext(MoveChartExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// Opens the "Move Chart" (グラフの移動) sidebar panel for the selected chart.
     pub fn open_move_chart_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let chart_shape = if let Some((id, _)) = self.sheet_chart() {
@@ -54,7 +54,7 @@ impl SlideEditor {
         };
 
         self.commit_cell_edit(cx);
-        self.wb_mut().close_settings();
+        self.wb_mut().close_settings_keeping(crate::right_pane::ParentKept::ChartPane);
 
         // Default new sheet name (e.g. "Chart1", "Chart2", ...)
         let mut n = 1;
@@ -274,7 +274,7 @@ impl SlideEditor {
             let current=choices.iter().find(|(id,_)|Some(*id)==target_slide).map(|(_,name)|name.clone()).unwrap_or_default();
             let entries=choices.into_iter().map(|(id,name)|crate::shell::chrome::MenuItem::new("move-chart-sheet",name).checked(Some(id)==target_slide).on(move|e,_,cx|e.set_move_chart_target_slide(id,cx)).into()).collect();
             let sheets_list=crate::shell::chrome::Dropdown::with_button("move-chart-sheets",crate::shell::chrome::dropdown_button("move-chart-sheets-button",current).disabled(is_locked),entries,true,0,&cx.weak_entity());
-            body = body.child(sheets_list);
+            body = body.child(crate::shell::chrome::dropdown_row("", sheets_list));
         }
 
         // Section 3: Action Buttons

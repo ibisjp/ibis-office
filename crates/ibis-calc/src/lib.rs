@@ -20,6 +20,7 @@ pub mod japanese_date;
 pub mod numfmt;
 pub mod random;
 pub mod recalc;
+pub mod region;
 pub mod special;
 pub mod text_order;
 pub mod value;

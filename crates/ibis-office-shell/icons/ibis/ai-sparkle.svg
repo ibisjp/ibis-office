@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="AIアシスタント">
+  <!-- ibisOffice 自作。大小 2 つの 4 点の星を、紫系のグラデーションで塗る。ライト・ダークのどちらの背景でも見える中間の明るさ。 -->
+  <defs>
+    <linearGradient id="ai-sparkle-g" x1="3" y1="23" x2="22" y2="2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7c4dff"/>
+      <stop offset="0.55" stop-color="#a64df0"/>
+      <stop offset="1" stop-color="#d36bf2"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#ai-sparkle-g)" d="M10 6 Q11 13 18 14 Q11 15 10 22 Q9 15 2 14 Q9 13 10 6Z"/>
+  <path fill="url(#ai-sparkle-g)" d="M19 1 Q19.5 4.5 23 5 Q19.5 5.5 19 9 Q18.5 5.5 15 5 Q18.5 4.5 19 1Z"/>
+</svg>

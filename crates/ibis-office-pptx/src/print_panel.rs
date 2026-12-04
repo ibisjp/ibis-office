@@ -10,7 +10,7 @@ use gpui_kit::*;
 use crate::shell::palette::rgb;
 
 use crate::shell::chrome::{MenuEntry, MenuItem, SidebarPanel};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// Which slides are printed.
@@ -219,15 +219,15 @@ impl PrintLayout {
 }
 
 /// The print layout (slides, notes, outline, handouts of 1 to 9 slides): a dropdown whose button and items show a 4:3 picture of the page and its name.
-fn layout_dropdown(settings: &PrintSettings, cx: &mut Context<SlideEditor>) -> impl IntoElement {
+fn layout_dropdown(settings: &PrintSettings, cx: &mut Context<BaseEditor>) -> impl IntoElement {
     let current = PrintLayout::of(settings);
     let choices = PRINT_LAYOUTS.into_iter().map(|layout| crate::shell::chrome::preview_dropdown::PreviewChoice {
         label: layout.label(),
         content: std::rc::Rc::new(move || h_flex().w_full().items_center().gap(px(10.)).child(layout.thumbnail()).child(div().flex_1().min_w_0().truncate().text_size(px(13.)).child(layout.label())).into_any_element()),
-        choose: std::rc::Rc::new(move |e: &mut SlideEditor, _, cx| e.edit_print_panel(|s| layout.apply(s), cx)),
+        choose: std::rc::Rc::new(move |e: &mut BaseEditor, _, cx| e.edit_print_panel(|s| layout.apply(s), cx)),
     }).collect();
     let selected = PRINT_LAYOUTS.iter().position(|l| *l == current).unwrap_or(0);
-    let height = crate::shell::chrome::BUTTON_HEIGHT * LAYOUT_ROW_SCALE;
+    let height = crate::shell::chrome::button_height() * LAYOUT_ROW_SCALE;
     let size = crate::shell::chrome::preview_dropdown::PreviewSize { width: crate::shell::chrome::FIELD_WIDTH * LAYOUT_WIDTH_SCALE, height, row_height: height };
     crate::shell::chrome::preview_dropdown::preview_dropdown_sized("pptx-print-layout", choices, selected, size, cx)
 }
@@ -239,7 +239,7 @@ pub struct PrintPanel {
 }
 
 #[ibis_office_macros::editor_ext(PrintPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// The print settings now.
     pub(crate) fn print_settings(&self) -> PrintSettings {
         self.pptx().map(|s| s.print_settings.clone()).unwrap_or_default()
@@ -259,6 +259,11 @@ impl SlideEditor {
         self.sidebar_open = true;
         focus.update(cx, |f, cx| f.focus(window, cx));
         cx.notify();
+    }
+
+    /// Chooses the paper (`a4`...), as the paper dropdown does; `None`: the pages' own size.
+    pub fn set_print_paper(&mut self, paper: Option<&'static str>, cx: &mut Context<Self>) {
+        self.edit_print_panel(|s| s.paper = paper, cx);
     }
 
     pub(crate) fn edit_print_panel(&mut self, change: impl FnOnce(&mut PrintSettings), cx: &mut Context<Self>) {
@@ -322,14 +327,12 @@ impl SlideEditor {
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0();
         body = body
             .child(heading("pptx.print-panel.slides-print"))
-            .child(crate::shell::chrome::radio_button("pptx-print-all", settings.range == PrintRange::All, false, crate::shell::i18n::text("pptx.slideshow.see-all-slides"), cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.range = PrintRange::All, cx))))
-            .child(crate::shell::chrome::radio_button("pptx-print-current", settings.range == PrintRange::Current, false, crate::shell::i18n::text("pptx.print-panel.current-slide"), cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.range = PrintRange::Current, cx))))
-            .child(crate::shell::chrome::radio_button("pptx-print-custom", settings.range == PrintRange::Custom, false, crate::shell::i18n::text("pptx.print-panel.custom-range"), cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.range = PrintRange::Custom, cx))))
+            .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("pptx-print-all", settings.range == PrintRange::All, false, crate::shell::i18n::text("pptx.slideshow.see-all-slides"), cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.range = PrintRange::All, cx)))).into_any_element(), (crate::shell::chrome::radio_button("pptx-print-current", settings.range == PrintRange::Current, false, crate::shell::i18n::text("pptx.print-panel.current-slide"), cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.range = PrintRange::Current, cx)))).into_any_element(), (crate::shell::chrome::radio_button("pptx-print-custom", settings.range == PrintRange::Custom, false, crate::shell::i18n::text("pptx.print-panel.custom-range"), cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.range = PrintRange::Custom, cx)))).into_any_element()]))
             // The list of slides is indented by one full-width character (the label of the radio above it) and is as wide as the dialog.
             .child(div().w_full().pl(px(CUSTOM_INDENT)).child(crate::shell::chrome::text_field(&custom).full_width()))
             .child(heading("_shell.print-layout"))
-            .child(crate::shell::chrome::checkbox_button("pptx-print-vertical-order", crate::shell::i18n::text("pptx.print-panel.vertical-order-handouts"), settings.vertical_order, false, cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.vertical_order = !s.vertical_order, cx))))
-            .child(crate::shell::chrome::checkbox_button("pptx-print-landscape", crate::shell::i18n::text("pptx.print-panel.landscape-handouts"), settings.landscape, false, cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.landscape = !s.landscape, cx))))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-print-vertical-order", crate::shell::i18n::text("pptx.print-panel.vertical-order-handouts"), settings.vertical_order, false, cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.vertical_order = !s.vertical_order, cx)))]))
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-print-landscape", crate::shell::i18n::text("pptx.print-panel.landscape-handouts"), settings.landscape, false, cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.landscape = !s.landscape, cx)))]))
             .child(layout_dropdown(&settings, cx));
         // 色: the label and the three choices on one line when they fit the pane (two lines when they do not).
         let colors = crate::shell::chrome::segment_control_row(crate::shell::i18n::text("docx.common.color"), [(PrintColorKind::Color, "pptx.print-panel.color", "pptx-print-color"), (PrintColorKind::Gray, "pptx.print-panel.grayscale", "pptx-print-gray"), (PrintColorKind::BlackWhite, "pptx.print-panel.pure-black-white", "pptx-print-bw")].into_iter().map(|(value, label, id)| {
@@ -337,7 +340,7 @@ impl SlideEditor {
         }));
         body = body
             .child(colors)
-            .child(crate::shell::chrome::checkbox_button("pptx-print-frame", crate::shell::i18n::text("pptx.print-panel.frame-slides"), settings.frame, false, cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.frame = !s.frame, cx))));
+            .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-print-frame", crate::shell::i18n::text("pptx.print-panel.frame-slides"), settings.frame, false, cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.frame = !s.frame, cx)))]));
         // 用紙: the pages' own size or one of the papers, and whether the pages are scaled to fit it.
         let paper_entries: Vec<MenuEntry> = std::iter::once(MenuItem::tr("pptx.print-panel.paper-own").checked(settings.paper.is_none()).on(|e, _, cx| e.edit_print_panel(|s| s.paper = None, cx)).into())
             .chain(PRINT_PAPERS.into_iter().map(|name| MenuItem::new("dropdown.item", name.to_uppercase()).checked(settings.paper == Some(name)).on(move |e, _, cx| e.edit_print_panel(|s| s.paper = Some(name), cx)).into())) // i18n-ok（用紙の名前）
@@ -346,7 +349,7 @@ impl SlideEditor {
         body = body
             .child(crate::shell::chrome::dropdown_row(crate::shell::i18n::text("pptx.print-panel.paper"), crate::shell::chrome::Dropdown::from_entries("pptx-print-paper", paper_label, paper_entries, true, 0, &cx.weak_entity()).fill_width()));
         if settings.paper.is_some() {
-            body = body.child(crate::shell::chrome::checkbox_button("pptx-print-fit-paper", crate::shell::i18n::text("pptx.print-panel.fit-paper"), !settings.no_fit_paper, false, cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.no_fit_paper = !s.no_fit_paper, cx))));
+            body = body.child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-print-fit-paper", crate::shell::i18n::text("pptx.print-panel.fit-paper"), !settings.no_fit_paper, false, cx.listener(|e, _, _, cx| e.edit_print_panel(|s| s.no_fit_paper = !s.no_fit_paper, cx)))]));
         }
         body = body.child(heading("shell.print.cmyk-heading")).child(self.print_cmyk_section("pptx-print", cx));
         if let Some(error) = error {

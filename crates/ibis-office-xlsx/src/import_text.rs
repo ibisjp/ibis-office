@@ -9,7 +9,7 @@
 //! before it replaces what is there. (Not a query: the cells do not
 //! refresh from the file.)
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::component::input::{InputState,InputEvent};
 use gpui_kit::component::{Sizable as _, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -163,7 +163,7 @@ pub(crate) fn cells_of(rows: &[Vec<String>], columns: &[ColumnType], origin: (u3
 }
 
 #[ibis_office_macros::editor_ext(ImportText)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn open_import_text_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.show_import_text_panel(window, cx);
         self.pick_import_text_file(window, cx);
@@ -434,22 +434,22 @@ impl SlideEditor {
         let encoding_choices=ENCODINGS.into_iter().map(|(encoding,label)|crate::shell::chrome::MenuItem::new("import-encoding-choice",crate::shell::i18n::text(label)).checked(p.encoding==encoding).on(move|e,_,cx|{if let Some(p)=e.wb_mut().panels.import_text.as_mut(){p.encoding=encoding;p.confirm=false;}cx.notify();}).into()).collect();
         let delimiter_choices=DELIMITERS.into_iter().map(|(delimiter,label)|crate::shell::chrome::MenuItem::new("import-delimiter-choice",crate::shell::i18n::text(label)).checked(p.delimiter==delimiter).on(move|e,_,cx|{if let Some(p)=e.wb_mut().panels.import_text.as_mut(){p.delimiter=delimiter;p.confirm=false;}cx.notify();}).into()).collect();
         let mode_choices=[(false,"fix.text-columns.delimiters"),(true,"fix.text-columns.fixed-width")].into_iter().map(|(fixed,label)|crate::shell::chrome::MenuItem::new("import-mode-choice",crate::shell::i18n::text(label)).checked(p.fixed==fixed).on(move|e,_,cx|{if let Some(p)=e.wb_mut().panels.import_text.as_mut(){p.fixed=fixed;p.confirm=false;}cx.notify();}).into()).collect();
-        let dropdown=|id:&'static str,label:SharedString,entries|div().w(px(224.)).child(crate::shell::chrome::Dropdown::from_entries(id,label,entries,true,0,&cx.weak_entity()).into_any_element());
+        let dropdown=|id:&'static str,label:SharedString,entries|crate::shell::chrome::Dropdown::from_entries(id,label,entries,true,0,&cx.weak_entity()).wide();
         let encoding_label=crate::shell::i18n::format("import-text.encoding", &[("encoding", &"")]).trim_end_matches(['：',':',' ']).to_string();
         let mut body=crate::shell::chrome::panel_form().p_0()
             .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("_shell.file"),crate::shell::chrome::text_field(&p.file_path).full_width().path_picker("import-text-pick",crate::shell::chrome::PathMode::File,&["csv","tsv","txt"],cx,|e,path,w,cx|e.load_import_text_path(path,w,cx))))
             .child(crate::shell::chrome::dropdown_row(encoding_label,mark("import-text-encoding",dropdown("import-text-encoding",crate::shell::i18n::text(encoding),encoding_choices).into_any_element())))
             .child(crate::shell::chrome::dropdown_row(crate::shell::i18n::text("query.field.separator"),mark("import-text-delimiter",dropdown("import-text-delimiter",crate::shell::i18n::text(delimiter),delimiter_choices).into_any_element())))
             .when(!p.query, |body| body.child(crate::shell::chrome::dropdown_row(crate::shell::i18n::text("fix.series.type"),mark("import-text-fixed",dropdown("import-text-fixed",crate::shell::i18n::text(if p.fixed{"fix.text-columns.fixed-width"}else{"fix.text-columns.delimiters"}),mode_choices).into_any_element()))))
-            .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("_xlsx.start-at-row"),crate::shell::chrome::text_field(&p.start_row).spinner("import-text-start-row",crate::shell::chrome::SpinnerSpec::new(1.).range(1.,1_048_576.).integer_only(),cx,|_,_,_,cx|cx.notify())))
+            .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("_xlsx.start-at-row"),crate::shell::chrome::text_field(&p.start_row).spinner("import-text-start-row",crate::shell::chrome::SpinnerSpec::new(1., 3).range(1.,1_048_576.).integer_only(),cx,|_,_,_,cx|cx.notify())))
             ;
         if p.query {
-            body = body.child(gpui_kit::component::checkbox::Checkbox::new("query-delimited-headers")
+            body = body.child(crate::shell::chrome::checkbox_row("", [gpui_kit::component::checkbox::Checkbox::new("query-delimited-headers")
                 .label(crate::shell::i18n::text("query.delimited-headers")).checked(p.headers)
                 .on_change(cx.listener(|this, checked, _, cx| {
                     if let Some(panel) = this.wb_mut().panels.import_text.as_mut() { panel.headers = *checked; }
                     cx.notify();
-                })));
+                }))]));
         } else {
         body = body.child(crate::shell::i18n::text("_xlsx.column-data-format-click-to-change"));
         let shown = preview.iter().map(Vec::len).max().unwrap_or(0).min(8);

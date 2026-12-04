@@ -416,6 +416,7 @@ fn measure_boundary(d: &C4Diagram, b: usize, sizes: &[(f32, f32)], memo: &mut [O
 }
 
 #[allow(clippy::too_many_arguments)]
+// limit-ok: the boundaries nest (checked by `MAX_GROUP_NESTING` of the layout, tests/limits_nesting.rs)
 fn place_items(d: &C4Diagram, list: usize, x: f32, y: f32, sizes: &[(f32, f32)], memo: &mut [Option<(f32, f32)>], out: &mut C4Layout) {
     let shapes: Vec<usize> = d.children[list].iter().filter_map(|i| if let C4Item::Element(e) = i { Some(*e) } else { None }).collect();
     let bounds: Vec<usize> = d.children[list].iter().filter_map(|i| if let C4Item::Boundary(b) = i { Some(*b) } else { None }).collect();
@@ -445,10 +446,12 @@ fn place_items(d: &C4Diagram, list: usize, x: f32, y: f32, sizes: &[(f32, f32)],
 
 pub(super) fn layout_c4(d: &C4Diagram, top: f32) -> C4Layout {
     let sizes: Vec<(f32, f32)> = d.elements.iter().map(element_size).collect();
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut memo = vec![None; d.boundaries.len()];
     let root = d.children.len() - 1;
     let (w, h) = measure_items(d, root, &sizes, &mut memo);
     let zero = RectF { x: 0.0, y: 0.0, w: 0.0, h: 0.0 };
+    // limit-ok: one for each node, edge or rank of the diagram, which the text in memory made
     let mut out = C4Layout { elements: vec![zero; d.elements.len()], boundaries: vec![zero; d.boundaries.len()], width: w + MARGIN * 2.0, height: h + MARGIN * 2.0 + top };
     place_items(d, root, MARGIN, MARGIN + top, &sizes, &mut memo, &mut out);
     out

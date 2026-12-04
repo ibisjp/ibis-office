@@ -6,8 +6,11 @@
 /// Forward Reversible Color Transform (RCT): RGB -> (Y, Cb, Cr) (ISO 15444-1 G.2).
 pub fn forward_rct(r: &[u8], g: &[u8], b: &[u8]) -> (Vec<i32>, Vec<i32>, Vec<i32>) {
     let n = r.len();
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut y = Vec::with_capacity(n);
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut cb = Vec::with_capacity(n);
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut cr = Vec::with_capacity(n);
     for i in 0..n {
         let ri = r[i] as i32 - 128;
@@ -36,6 +39,7 @@ pub fn forward_53_1d(src: &[i32]) -> (Vec<i32>, Vec<i32>) {
     let nl = n.div_ceil(2);
     let nh = n / 2;
 
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut h = vec![0i32; nh];
     for k in 0..nh {
         let left = src[2 * k];
@@ -47,6 +51,7 @@ pub fn forward_53_1d(src: &[i32]) -> (Vec<i32>, Vec<i32>) {
         h[k] = src[2 * k + 1] - ((left + right) >> 1);
     }
 
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut l = vec![0i32; nl];
     for k in 0..nl {
         let h_left = if k == 0 { h[0] } else { h[k - 1] };
@@ -110,6 +115,7 @@ pub fn forward_53_2d(
     let mut ll = input.to_vec();
     let mut w = width;
     let mut h = height;
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut detail_levels: Vec<(Subband, Subband, Subband)> = Vec::with_capacity(levels as usize);
 
     for lvl in 0..levels {
@@ -119,7 +125,9 @@ pub fn forward_53_2d(
         let nh_y = h / 2;
 
         // Horizontal pass: split each row into L_x (nl_x) and H_x (nh_x).
+        // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
         let mut lx = vec![0i32; nl_x * h];
+        // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
         let mut hx = vec![0i32; nh_x * h];
         for y in 0..h {
             let row = &ll[y * w..(y + 1) * w];
@@ -131,8 +139,11 @@ pub fn forward_53_2d(
         }
 
         // Vertical pass on L_x -> LL (nl_x x nl_y) and LH (nl_x x nh_y).
+        // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
         let mut next_ll = vec![0i32; nl_x * nl_y];
+        // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
         let mut lh = vec![0i32; nl_x * nh_y];
+        // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
         let mut col = vec![0i32; h];
         for x in 0..nl_x {
             for y in 0..h {
@@ -148,7 +159,9 @@ pub fn forward_53_2d(
         }
 
         // Vertical pass on H_x -> HL (nh_x x nl_y) and HH (nh_x x nh_y).
+        // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
         let mut hl = vec![0i32; nh_x * nl_y];
+        // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
         let mut hh = vec![0i32; nh_x * nh_y];
         for x in 0..nh_x {
             for y in 0..h {
@@ -193,6 +206,7 @@ pub fn forward_53_2d(
         h = nl_y;
     }
 
+    // limit-ok: the encoder is given the image in memory: the sizes follow its width, height and number of channels
     let mut out = Vec::with_capacity(1 + detail_levels.len() * 3);
     out.push(Subband {
         width: w,

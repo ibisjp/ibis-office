@@ -72,7 +72,7 @@ fn grid_follows() {
     assert!(removed.iter().all(|&i| i < 60), "no card past the end: {removed:?}");
     assert!(removed.contains(&59), "the last card is still drawn after the delete: {removed:?}");
     // Moving the current slide to the end: it is drawn (current), and the others in view stay.
-    s.update(|e, window, cx| e.move_current_slide(1000, cx));
+    s.update(|e, _window, cx| e.move_current_slide(1000, cx));
     let moved = drawn(&mut s);
     let index = s.with(|e, _| e.presentation().slide_index(e.current_slide).unwrap());
     assert_eq!(index, 59);

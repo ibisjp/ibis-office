@@ -211,14 +211,20 @@ pub(crate) enum Token {
 }
 
 /// Byte-slice PDF lexer.
+/// How deep arrays and dictionaries of one object may nest (a PDF of ISO 32000 has a few levels; Acrobat refuses more than 32): a deeper one is refused, so that `[[[[...` without end cannot overflow
+/// the stack of the reader or of what walks the object (GitHub issues #350, #351).
+pub(crate) const MAX_OBJECT_DEPTH: usize = 64;
+
 pub(crate) struct Lexer<'a> {
     pub data: &'a [u8],
     pub pos: usize,
+    /// How many arrays and dictionaries `next_token` is inside.
+    depth: usize,
 }
 
 impl<'a> Lexer<'a> {
     pub fn new(data: &'a [u8], pos: usize) -> Self {
-        Self { data, pos }
+        Self { data, pos, depth: 0 }
     }
 
     pub fn skip_ws(&mut self) {
@@ -254,6 +260,7 @@ impl<'a> Lexer<'a> {
     fn read_name(&mut self) -> Vec<u8> {
         self.pos += 1; // skip '/'
         let raw = self.read_word();
+        // limit-ok: the name read, a slice of the file in memory
         let mut out = Vec::with_capacity(raw.len());
         let mut i = 0;
         while i < raw.len() {
@@ -365,6 +372,10 @@ impl<'a> Lexer<'a> {
                 self.read_literal_string(),
             )))),
             b'<' if self.data.get(self.pos + 1) == Some(&b'<') => {
+                if self.depth >= MAX_OBJECT_DEPTH {
+                    return Err(Error::new("PDF objects are nested too deeply"));
+                }
+                self.depth += 1;
                 self.pos += 2;
                 let mut dict = CosDict::new();
                 loop {
@@ -384,6 +395,7 @@ impl<'a> Lexer<'a> {
                         _ => {}
                     }
                 }
+                self.depth -= 1;
                 Ok(Token::Obj(CosObj::Dict(dict)))
             }
             b'<' => Ok(Token::Obj(CosObj::Str(CosString::Hex(
@@ -394,6 +406,10 @@ impl<'a> Lexer<'a> {
                 Ok(Token::Keyword(b">>".to_vec()))
             }
             b'[' => {
+                if self.depth >= MAX_OBJECT_DEPTH {
+                    return Err(Error::new("PDF objects are nested too deeply"));
+                }
+                self.depth += 1;
                 self.pos += 1;
                 let mut items = Vec::new();
                 loop {
@@ -404,6 +420,7 @@ impl<'a> Lexer<'a> {
                         _ => {}
                     }
                 }
+                self.depth -= 1;
                 Ok(Token::Obj(CosObj::Array(items)))
             }
             b']' => {
@@ -411,7 +428,13 @@ impl<'a> Lexer<'a> {
                 Ok(Token::Keyword(b"]".to_vec()))
             }
             _ => {
-                let word = self.read_word();
+                let mut word = self.read_word();
+                // A delimiter that no branch above takes (`>`, `)`, `{`, `}` alone) stops the word before it begins: the word is empty and the position did not move, so a dictionary or an
+                // array that skips a keyword it does not know would read the same place for ever (GitHub issue #337). The byte is taken as a keyword of its own.
+                if word.is_empty() {
+                    word = &self.data[self.pos..self.pos + 1];
+                    self.pos += 1;
+                }
                 match word {
                     b"true" => Ok(Token::Obj(CosObj::Bool(true))),
                     b"false" => Ok(Token::Obj(CosObj::Bool(false))),
@@ -529,6 +552,7 @@ pub(crate) fn find_bytes(haystack: &[u8], needle: &[u8], from: usize) -> Option<
 }
 
 /// Serialize a `CosObj` to PDF syntax (using `raw` when writing `StreamData::RawSlice`).
+// limit-ok: the object is one the lexer made, nested at most `MAX_OBJECT_DEPTH` deep (`Lexer::next_token`)
 pub fn write_cos(obj: &CosObj, raw: &[u8], out: &mut Vec<u8>) {
     use std::io::Write as _;
     match obj {
@@ -616,4 +640,45 @@ fn write_dict(dict: &CosDict, raw: &[u8], out: &mut Vec<u8>) {
         write_cos(v, raw, out);
     }
     out.extend_from_slice(b" >>");
+}
+
+#[cfg(test)]
+mod lone_delimiter_tests {
+    use super::{Lexer, Token};
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    /// GitHub issue #337: a lone delimiter (`>`, `)`, `{`, `}`) inside a dictionary or an array made the lexer read the same place for ever. Each case is read on a thread of
+    /// its own and must be done in a few seconds.
+    fn lexed(data: Vec<u8>) -> Result<usize, String> {
+        let (tx, rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let mut lexer = Lexer::new(&data, 0);
+            let mut tokens = 0;
+            loop {
+                match lexer.next_token() {
+                    Ok(Token::End) | Err(_) => break,
+                    Ok(_) => tokens += 1,
+                }
+                if tokens > 100_000 {
+                    break;
+                }
+            }
+            let _ = tx.send(tokens);
+        });
+        rx.recv_timeout(Duration::from_secs(5)).map_err(|_| "the lexer did not come back in 5 seconds".to_string())
+    }
+
+    #[test]
+    fn a_lone_delimiter_in_a_dictionary_or_an_array_does_not_loop() {
+        for data in [&b"<< /A 1 > /B 2 >> "[..], b"<< /A 1 ) /B 2 >> ", b"[ 1 { 2 } 3 ] ", b"<< /Kids [ 1 0 R > ] >> "] {
+            let done = lexed(data.to_vec());
+            assert!(done.is_ok(), "{:?}: {done:?}", String::from_utf8_lossy(data));
+        }
+        // The second byte of the dictionary's closing `>>` is another byte (the issue's file).
+        let mut broken = b"<< /A 1 >".to_vec();
+        broken.push(0xff);
+        let done = lexed(broken);
+        assert!(done.is_ok(), "{done:?}");
+    }
 }

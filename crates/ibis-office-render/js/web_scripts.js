@@ -109,3 +109,18 @@ export const verticalFn = async (font, ch, size, color, sideways, scale) => {
   return { data, px, asc: asc > 0 ? asc : 0.88 * size };
 };
 
+
+// A picture made smaller by the browser (#323 T70): `createImageBitmap` decodes and resizes off the page's thread (the browser decodes a JPEG to the size asked for, where it can), and the pixels are read
+// back as the canvas gives them (straight RGBA). A promise of `{ width, height, data }`; it rejects where the browser cannot (the page then decodes as it did).
+export const shrinkFn = async (bytes, mime, width, height) => {
+  const blob = new Blob([bytes], { type: mime });
+  const bitmap = await createImageBitmap(blob, { resizeWidth: width, resizeHeight: height, resizeQuality: 'high', imageOrientation: 'none' });
+  const w = bitmap.width;
+  const h = bitmap.height;
+  const canvas = new OffscreenCanvas(w, h);
+  const context = canvas.getContext('2d');
+  context.drawImage(bitmap, 0, 0);
+  const data = context.getImageData(0, 0, w, h).data;
+  bitmap.close();
+  return { width: w, height: h, data };
+};

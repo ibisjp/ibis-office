@@ -15,7 +15,7 @@ use ibis_doc_model::{FlowDocument, FlowPos};
 
 use super::find::{SearchScope, paragraphs};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 pub(crate) struct SpellPanel {
@@ -127,7 +127,7 @@ fn suggestions_for(view: &crate::flow_layout::MarkupView, doc: &FlowDocument, is
 }
 
 #[ibis_office_macros::editor_ext(SpellingPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// ツール > スペル > スペルチェック…: the panel, at the first word.
     pub fn open_doc_spelling(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
@@ -221,7 +221,7 @@ impl SlideEditor {
             let (a, b) = (FlowPos::new(hit.para, hit.start), FlowPos::new(hit.para, hit.end));
             commands.extend(Self::replacement_commands(&self.resources.markup_view, &doc, a, b, text, None).0);
         }
-        self.run_flow(commands, cx);
+        crate::document_values::APPLY_SPELLING_REPLACEMENT.run(self, commands, cx);
         self.doc_spelling_rescan(at, cx);
     }
 

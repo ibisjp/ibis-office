@@ -4,7 +4,7 @@
 //! Pasting as Excel does where the destination is not one plain cell: an ordinary paste (Ctrl+V) of copied merges, comments and
 //! validation, a destination with merged ranges (dissolved, kept or refused), a destination bigger than the copy (tiled when it is
 //! a whole number of copies, else one copy), and a destination of several areas. Against Excel's own results
-//! (`test/editing/xlsx-paste-scenarios-excel.tsv`: Excel 365 for Windows through COM, `scripts/corpus/paste_scenarios_truth_win.ps1`),
+//! (`test/fixtures/xlsx-truth/xlsx-paste-scenarios-excel.tsv`: Excel 365 for Windows through COM, `scripts/corpus/paste_scenarios_truth_win.ps1`),
 //! for cells copied here and for cells that only the clipboard holds. `IBIS_PASTE_SCENARIOS_OUT=<file>` writes the table (Markdown).
 
 use super::SheetSteps;
@@ -45,7 +45,7 @@ const KNOWN: &[(&str, &str)] = &[];
 const METHODS: &[(&str, &str)] = &[("paste", "貼り付け（Ctrl+V）"), ("special", "形式を選択して貼り付け: すべて"), ("values", "形式を選択して貼り付け: 値"), ("formats", "形式を選択して貼り付け: 書式"), ("formulas", "形式を選択して貼り付け: 数式")];
 
 pub(super) fn scenarios() {
-    let (expected, _, refused) = truth_of("test/editing/xlsx-paste-scenarios-excel.tsv");
+    let (expected, _, refused) = truth_of("test/fixtures/xlsx-truth/xlsx-paste-scenarios-excel.tsv");
     let mut s = super::new_sheet();
     crate::native_shape_clipboard::simulate_html(None);
     crate::native_shape_clipboard::simulate_embed_source(None);

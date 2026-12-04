@@ -18,7 +18,7 @@ use ibis_doc_model::solver::{self, Description, Goal, Method, Rel, Solution, Sta
 use ibis_doc_model::{CellEdit, CellInput, CellValue, Command, ReportCell, SheetCommand, SlideId};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::ext::*;
 
@@ -181,7 +181,7 @@ fn number_text(v: f64) -> String {
 }
 
 #[ibis_office_macros::editor_ext(SolverPanelExt)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn normalize_solver_ref(&self, raw: &str) -> String {
         let trimmed = raw.trim();
         if trimmed.is_empty() || trimmed.parse::<f64>().is_ok() {
@@ -425,7 +425,7 @@ impl SlideEditor {
                 commands.push(self.solver_limits_report_command(&sheet_name, model, solution));
             }
         }
-        if let Err(err) = self.document.execute(commands) {
+        if let Err(err) = crate::document_values::WRITE_SOLVER_RESULT.run(self, commands, cx) {
             return self.solver_message(format("edit.refused", &[("error", &err)]), cx);
         }
         self.wb_mut().panels.solver = None;
@@ -658,6 +658,8 @@ impl SlideEditor {
     }
 
     pub fn open_solver_constraint(&mut self,index:Option<usize>,w:&mut Window,cx:&mut Context<Self>){
+        // The solver's dialog stays behind the constraint's editor (K0134 P-05).
+        self.open_child_dialog(|_|{});
         if let Some(p)=self.wb_mut().panels.solver.as_mut(){
             p.selected=index;
             let(lhs,rel,rhs)=index.and_then(|i|p.constraints.get(i).cloned()).unwrap_or((String::new(),Rel::Le,String::new()));
@@ -681,6 +683,16 @@ impl SlideEditor {
             })))
             .action(crate::shell::chrome::ActionDefinition::new("solver-constraint-cancel",text("_shell.cancel"),crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e,_,_,cx|{if let Some(p)=e.wb_mut().panels.solver.as_mut(){p.editor=None;p.message.clear();}e.dialog.bounds=None;cx.notify();})));
         Some(SidebarPanel::with_footer(text("xlsx.solver.constraints"),body.into_any_element(),footer).modal_named("solver_constraint_editor"))
+    }
+
+    /// The solver's dialog as it is behind the constraint's editor.
+    pub(crate) fn solver_parent_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
+        let editing = self.wb_mut().panels.solver.as_mut()?.editor.take();
+        let panel = self.solver_panel(cx);
+        if let Some(p) = self.wb_mut().panels.solver.as_mut() {
+            p.editor = editing;
+        }
+        panel
     }
 
     pub fn solver_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -728,10 +740,7 @@ impl SlideEditor {
             )
         };
         body = body.child(
-            crate::shell::chrome::radio_group().layout(crate::shell::chrome::RadioGroupLayout::Flow)
-                .child(radio("goal-max", p.goal == GoalKind::Max, "xlsx.solver.goal-max", GoalKind::Max))
-                .child(radio("goal-min", p.goal == GoalKind::Min, "xlsx.solver.goal-min", GoalKind::Min))
-                .child(radio("goal-value", p.goal == GoalKind::Value, "xlsx.solver.goal-value", GoalKind::Value)),
+            crate::shell::chrome::radio_group_row("", vec![(radio("goal-max", p.goal == GoalKind::Max, "xlsx.solver.goal-max", GoalKind::Max)).into_any_element(), (radio("goal-min", p.goal == GoalKind::Min, "xlsx.solver.goal-min", GoalKind::Min)).into_any_element(), (radio("goal-value", p.goal == GoalKind::Value, "xlsx.solver.goal-value", GoalKind::Value)).into_any_element()]),
         );
         if p.goal == GoalKind::Value {
             body = body.child(mark("goal-number", crate::shell::chrome::text_field(&p.goal_value).full_width().into_any_element()));
@@ -781,7 +790,7 @@ impl SlideEditor {
             )
             .into_any_element(),
         ));
-        body = body.child(caption("xlsx.solver.method")).child(mark(
+        body = body.child(crate::shell::chrome::dropdown_row(text("xlsx.solver.method"), mark(
             "method",
             crate::shell::chrome::Dropdown::new("solver-method",text(method_id(p.method)),
                 [Method::Grg,Method::Simplex,Method::Evolutionary].into_iter().map(|method| {
@@ -789,7 +798,7 @@ impl SlideEditor {
                         .on_select(std::rc::Rc::new(move|e,_,cx|{if let Some(p)=e.wb_mut().panels.solver.as_mut(){p.method=method;}cx.notify();}))
                 }).collect(),&cx.weak_entity())
                 .into_any_element(),
-        ));
+        )));
         for (id, caption_id, entity) in [
             ("precision", "xlsx.solver.precision", &p.precision),
             ("convergence", "xlsx.solver.convergence", &p.convergence),
@@ -800,8 +809,8 @@ impl SlideEditor {
             // Integer tolerance (%), iterations and seconds step by 1; precision and convergence are small decimals (1e-6…) the
             // spinner's rounding to 0.01 would lose, so they have no ▲▼. The options are read when solving.
             let spec = match id {
-                "integer-tolerance" => Some(crate::shell::chrome::SpinnerSpec::new(1.0).range(0.0, 100.0)),
-                "max-iterations" | "max-time" => Some(crate::shell::chrome::SpinnerSpec::new(1.0).min(0.0).integer_only()),
+                "integer-tolerance" => Some(crate::shell::chrome::SpinnerSpec::new(1.0, 5).range(0.0, 100.0)),
+                "max-iterations" | "max-time" => Some(crate::shell::chrome::SpinnerSpec::new(1.0, 4).min(0.0).integer_only()),
                 _ => None,
             };
             let field = crate::shell::chrome::text_field(entity).full_width();

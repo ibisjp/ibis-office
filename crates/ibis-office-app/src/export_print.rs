@@ -889,6 +889,55 @@ mod tests {
         }
     }
 
+    /// #225: 1 and 2 slides to a handout page on A5, B5, A3, Letter and A4 (Microsoft 365's PDFs, `tasks/doc/requests/2026-11-27-225-non-a4-result.md` 4 節): the frame's width over
+    /// the slide's is the paper's (the box's width over the slide's) except near half or the whole: 0.4794, 0.5331, 0.5481 give 0.5 and 1.0059 to 1.0666 give 1 (the window of
+    /// `snap_scale`, 0.94 T to 1.20 T, T = 50 or 100); 0.4621, 0.6162, 0.6526, 0.7094 and 0.3757 are not near and stay.
+    #[test]
+    fn one_and_two_to_a_page_on_other_papers_snap_with_the_same_window() {
+        // (paper, handout page landscape, slide size in pt, slides to a page, ratio of the frame's width to the slide's)
+        let cases = [
+            ("a5", true, (960.0, 540.0), 1u8, 0.5),
+            ("b5", true, (960.0, 540.0), 1, 0.6526),
+            ("a3", true, (960.0, 540.0), 1, 1.0),
+            ("letter", true, (960.0, 540.0), 1, 0.7094),
+            ("a4", false, (960.0, 540.0), 1, 0.5),
+            ("letter", false, (960.0, 540.0), 1, 0.5),
+            ("b5", false, (960.0, 540.0), 1, 0.4621),
+            ("a5", false, (960.0, 540.0), 1, 0.3757),
+            ("a3", false, (960.0, 540.0), 1, 0.7543),
+            ("a5", false, (720.0, 540.0), 1, 0.5),
+            ("a3", false, (720.0, 540.0), 1, 1.0),
+            ("b5", false, (720.0, 540.0), 1, 0.6162),
+            ("a4", true, (960.0, 540.0), 2, 0.3596),
+            ("a3", true, (960.0, 540.0), 2, 0.5),
+            ("a4", true, (720.0, 540.0), 2, 0.5),
+            ("a5", true, (720.0, 540.0), 2, 0.3390),
+            ("b5", false, (720.0, 540.0), 2, 0.5),
+            ("a5", false, (720.0, 540.0), 2, 0.4023),
+        ];
+        for (name, landscape, (sw, sh), n, ratio) in cases {
+            let paper = Paper::parse(name).unwrap();
+            let slides: Vec<RgbaImage> = (0..2).map(|_| solid((sw / 4.0) as u32, (sh / 4.0) as u32, [200, 0, 0])).collect();
+            let marks = HandoutMarks { slide_size_pt: Some((sw, sh)), on_paper: Some(paper), ..Default::default() };
+            let page = &handouts(&slides, n, false, landscape, &marks, &mut NoText)[0].0;
+            // The first slide's red: the longest unbroken run of red on a row (the slides of a row are apart).
+            let widest = (0..page.height())
+                .map(|y| {
+                    let (mut best, mut run) = (0, 0);
+                    for x in 0..page.width() {
+                        let p = page.get_pixel(x, y);
+                        run = if p[0] == 200 && p[1] == 0 { run + 1 } else { 0 };
+                        best = best.max(run);
+                    }
+                    best
+                })
+                .max()
+                .unwrap_or(0);
+            let got = widest as f32 / PX_PER_PT;
+            assert!((got - sw * ratio).abs() <= 0.6 + sw * 0.0006, "{name} landscape {landscape} {sw}x{sh} {n} to a page: {got} pt, expected {} pt", sw * ratio);
+        }
+    }
+
     /// #225: a handout on A4 (Microsoft 365's PDFs, `2026-11-23-225-paper-sizes-result.md`; the numbers are its units, 0.75 pt, times 0.75): the frames are put by the places'
     /// fractions of the paper, in landscape too (2 across, 3 across, 6 as 3 by 2, 1 in the middle), and a 4:3 slide that is near half its size snaps to half (6 to a page on A3).
     #[test]

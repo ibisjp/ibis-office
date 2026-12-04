@@ -16,7 +16,7 @@ use super::parser::{Expr, parse};
 const ARRAY_FUNCTIONS: &[&str] = &[
     "SEQUENCE", "FILTER", "SORT", "SORTBY", "UNIQUE", "RANDARRAY", "TRANSPOSE", "MMULT", "MINVERSE", "MUNIT", "FREQUENCY", "LINEST", "LOGEST", "TREND", "GROWTH", "TEXTSPLIT", "VSTACK", "HSTACK", "TOCOL",
     "TOROW", "WRAPROWS", "WRAPCOLS", "TAKE", "DROP", "CHOOSECOLS", "CHOOSEROWS", "EXPAND", "MAKEARRAY", "MAP", "SCAN", "BYROW", "BYCOL", "OFFSET", "INDIRECT", "XLOOKUP", "GROUPBY", "PIVOTBY", "ANCHORARRAY",
-    "LET", "LAMBDA", "REGEXEXTRACT", "TRIMRANGE", "IMAGE", "STOCKHISTORY", "FIELDVALUE",
+    "LET", "LAMBDA", "REGEXEXTRACT", "TRIMRANGE", "STOCKHISTORY", "FIELDVALUE",
 ];
 
 /// Functions that take ranges or arrays as they are, at these argument
@@ -36,6 +36,77 @@ fn range_args(name: &str) -> Option<Option<&'static [usize]>> {
     })
 }
 
+/// Functions that calculate their arguments as arrays even in a plain formula (SUMPRODUCT, the matrix functions, LOOKUP): what is in them stays an array.
+pub(super) fn array_evaluated(name: &str) -> bool {
+    matches!(name, "SUMPRODUCT" | "MMULT" | "MINVERSE" | "MDETERM" | "LINEST" | "LOGEST" | "TREND" | "GROWTH" | "FREQUENCY" | "LOOKUP" | "SUMXMY2" | "SUMX2MY2" | "SUMX2PY2")
+        || (name != "TRANSPOSE" && ARRAY_FUNCTIONS.contains(&name))
+}
+
+/// Whether argument `i` of `name` is taken as a range (or array) as it is, where a plain formula would have a range there intersected with the cell: the arguments of the functions
+/// above that "take ranges as they are", of the functions that give arrays (but TRANSPOSE: Excel intersects what it is given in a plain cell), the branches of IF and CHOOSE,
+/// and the references ROW, COLUMN, T, N, ISREF take.
+pub(super) fn takes_range_at(name: &str, i: usize) -> bool {
+    if matches!(name, "IF") {
+        return i > 0;
+    }
+    if name == "INDEX" {
+        return i == 0;
+    }
+    if matches!(name, "CHOOSE" | "IFS" | "SWITCH" | "ROW" | "COLUMN" | "T" | "N" | "ISREF" | "ISFORMULA" | "FORMULATEXT" | "CELL" | "SHEET" | "SHEETS") {
+        return true;
+    }
+    if name != "TRANSPOSE" && ARRAY_FUNCTIONS.contains(&name) {
+        return true;
+    }
+    match range_args(name) {
+        Some(None) => true,
+        Some(Some(places)) => places.contains(&i),
+        None => false,
+    }
+}
+
+/// Whether an operand is more than one cell (a range, an array, a spill, a column of a table).
+fn many_cells(e: &Expr, multi_name: &dyn Fn(&str) -> bool) -> bool {
+    match e {
+        Expr::Ref(r) => !r.is_cell() || r.sheet.as_ref().is_some_and(|s| s.last.is_some()),
+        Expr::Spill(_) | Expr::Range(..) => true,
+        Expr::Array(rows) => rows.len() > 1 || rows.first().is_some_and(|r| r.len() > 1),
+        Expr::Structured { spec, .. } => !spec.contains('@') && !spec.to_lowercase().contains("#this row"),
+        Expr::Name { name, .. } => multi_name(name),
+        _ => false,
+    }
+}
+
+/// Whether what the expression gives can be more than one value in a plain formula, where a range in a place that wants one value is already intersected (`@`): a function that gives an array,
+/// an intersection of ranges, the branches of IF and CHOOSE. (An operator's operands are values; a bare range is marked itself.)
+// limit-ok: the tree is the parser's: at most MAX_FORMULA_NESTING deep, and a chain of binary operators is walked as a list (Expr::binary_operands)
+pub(super) fn gives_array_when_plain(e: &Expr, multi_name: &dyn Fn(&str) -> bool) -> bool {
+    let multi = |e: &Expr| many_cells(e, multi_name) || gives_array_when_plain(e, multi_name);
+    match e {
+        Expr::Intersect(a, b) => many_cells(a, multi_name) && many_cells(b, multi_name),
+        Expr::Call { name, args } => {
+            let name = name.trim_start_matches("_XLFN.").trim_start_matches("_XLWS.");
+            match name {
+                // Excel 365 measured: `=XLOOKUP(20,A1:A3,A1:A3)` gives one value.
+                "XLOOKUP" => args.first().is_some_and(&multi),
+                "INDEX" => {
+                    let given = |i: usize| match args.get(i) {
+                        Some(Expr::Number(n)) => *n != 0.0,
+                        None | Some(Expr::Missing) => false,
+                        Some(a) => !multi(a),
+                    };
+                    args.first().is_some_and(&multi) && !(given(1) && (args.len() == 2 || given(2)))
+                }
+                "IF" => args.iter().skip(1).any(&multi),
+                "CHOOSE" | "IFS" | "SWITCH" => args.iter().any(&multi),
+                "ROW" | "COLUMN" => args.first().is_some_and(&multi),
+                _ => ARRAY_FUNCTIONS.contains(&name),
+            }
+        }
+        _ => false,
+    }
+}
+
 /// Whether `formula` (without `=`) can give an array; `multi_name` says
 /// whether a defined name stands for more than one cell.
 pub fn can_return_array(formula: &str, multi_name: &dyn Fn(&str) -> bool) -> bool {
@@ -48,6 +119,7 @@ pub fn can_return_array(formula: &str, multi_name: &dyn Fn(&str) -> bool) -> boo
 /// A spill reference (`A1#`), an explicit `@` or a function of dynamic
 /// arrays anywhere in it: kept a dynamic array formula, as the file wrote
 /// it, whatever it gives.
+// limit-ok: the tree is the parser's: at most MAX_FORMULA_NESTING deep, and a chain of binary operators is walked as a list (Expr::binary_operands)
 fn newer(e: &Expr) -> bool {
     match e {
         Expr::Spill(_) | Expr::Implicit(_) | Expr::Invoke { .. } => true,
@@ -57,12 +129,14 @@ fn newer(e: &Expr) -> bool {
         }
         Expr::Array(rows) => rows.iter().flatten().any(newer),
         Expr::Neg(a) | Expr::Plus(a) | Expr::Percent(a) => newer(a),
-        Expr::Binary(_, a, b) | Expr::Range(a, b) | Expr::Intersect(a, b) => newer(a) || newer(b),
+        Expr::Binary(..) => e.binary_operands().is_some_and(|all| all.into_iter().any(newer)),
+        Expr::Range(a, b) | Expr::Intersect(a, b) => newer(a) || newer(b),
         Expr::Union(list) => list.iter().any(newer),
         _ => false,
     }
 }
 
+// limit-ok: the tree is the parser's: at most MAX_FORMULA_NESTING deep, and a chain of binary operators is walked as a list (Expr::binary_operands)
 fn array(e: &Expr, multi_name: &dyn Fn(&str) -> bool) -> bool {
     match e {
         Expr::Number(_) | Expr::Text(_) | Expr::Bool(_) | Expr::Error(_) | Expr::Missing | Expr::Implicit(_) => false,
@@ -74,7 +148,7 @@ fn array(e: &Expr, multi_name: &dyn Fn(&str) -> bool) -> bool {
         Expr::Spill(_) | Expr::Range(..) | Expr::Union(_) | Expr::Invoke { .. } => true,
         Expr::Intersect(a, b) => array(a, multi_name) && array(b, multi_name),
         Expr::Neg(a) | Expr::Plus(a) | Expr::Percent(a) => array(a, multi_name),
-        Expr::Binary(_, a, b) => array(a, multi_name) || array(b, multi_name),
+        Expr::Binary(..) => e.binary_operands().is_some_and(|all| all.into_iter().any(|x| array(x, multi_name))),
         Expr::Call { name, args } => {
             let name = name.trim_start_matches("_XLFN.").trim_start_matches("_XLWS.");
             if ARRAY_FUNCTIONS.contains(&name) {

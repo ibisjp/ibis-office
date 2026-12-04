@@ -50,7 +50,7 @@ impl MergeState {
     }
 }
 #[ibis_office_macros::editor_ext(Review)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn watch_merge_inputs(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         let Some(m) = self.merge_state() else { return };
         if !m.subscriptions.is_empty() {
@@ -317,18 +317,19 @@ impl SlideEditor {
                 d.child(note("merge.review.more-issues"))
             })
             .when(!issues.is_empty() && !missing, |d| {
-                d.child(chrome::checkbox_button(
+                d.child(chrome::checkbox_row("", [chrome::checkbox_button(
                     "merge-warnings-ack",
                     tr("merge.review.continue-empty"),
                     self.review_can_output(),
                     false,
                     cx.listener(|e, _, _, cx| e.acknowledge_merge_warnings(cx)),
-                ))
+                )]))
             })
             .when(missing, |d| d.child(note("merge.review.fix-missing")))
             .into_any_element()
     }
     fn jump_merge_missing_field(&mut self, field: &str, cx: &mut Context<Self>) {
+        // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
         fn find(blocks: &[ibis_doc_model::Block], name: &str) -> Option<FlowPos> {
             for b in blocks {
                 match b {
@@ -484,7 +485,7 @@ impl SlideEditor {
                 range.filter_map(|n| page.get(n)).map(|r| {
                     let i = r.i;
                     let toggle = editor.clone();
-                    let checkbox = chrome::data_table::no_drag(div().w(px(24.)).flex_none().child(chrome::checkbox_button(("merge-record",i),"",r.targeted,!r.eligible,move|_,_,cx|{let _=toggle.update(cx,|e,cx|e.toggle_merge_record(i,cx));}).aria_label(r.name.clone()))).into_any_element();
+                    let checkbox = chrome::data_table::no_drag(div().w(px(24.)).flex_none().child(chrome::cell_checkbox_row(chrome::checkbox_button(("merge-record",i),"",r.targeted,!r.eligible,move|_,_,cx|{let _=toggle.update(cx,|e,cx|e.toggle_merge_record(i,cx));}).aria_label(r.name.clone())))).into_any_element();
                     let (edit, delete, open) = (editor.clone(), editor.clone(), editor.clone());
                     let edit_label = format!("{} {}", r.name, tr("merge.review.edit-row"));
                     let delete_label = format!("{} {}", r.name, tr("merge.review.delete-row"));
@@ -542,7 +543,7 @@ impl SlideEditor {
                 )
         };
         let header_cells=(!compact).then(||vec![
-            div().w(px(24.)).flex_none().child(header_checkbox()).into_any_element(),
+            div().w(px(24.)).flex_none().child(chrome::cell_checkbox_row(header_checkbox())).into_any_element(),
             h_flex().w_full().gap_2().children(m.fields.iter().enumerate().map(|(i, f)| {
                 action_button(("merge-sort-column", i))
                     .flex_1()
@@ -553,7 +554,7 @@ impl SlideEditor {
             })).into_any_element(),
             div().w_full().text_sm().child(tr("merge.review.target")).into_any_element(),
         ]);
-        let row_height=if compact{112.}else{chrome::data_table::TABLE_ROW_HEIGHT};
+        let row_height=if compact{112.}else{chrome::data_table::table_row_height()};
         let columns=if compact{vec![chrome::virtual_table::TableColumn::flex("row")]}else{vec![chrome::virtual_table::TableColumn::fixed("check",32.),chrome::virtual_table::TableColumn::flex("fields"),chrome::virtual_table::TableColumn::fixed("status",60.)]};
         let table=chrome::data_table::DataTable::reorder_list("merge-recipient-table",columns,header_cells.unwrap_or_else(|| vec![div().into_any_element()]),&reorder,page.len(),build,|e,from,to,w,cx|e.move_merge_recipient(from,to,w,cx),cx)
             .row_height(row_height).row_actions(if compact{0}else{2}).fit_rows(RECORDS_PER_PAGE);
@@ -595,7 +596,7 @@ impl SlideEditor {
                 .p_3()
                 .gap_3()
                 .p_0().child(note("merge.review.recipient-help"))
-                .child(text_field(&m.find_field).full_width())
+                .child(chrome::text_field_row("", text_field(&m.find_field).full_width()))
                 .child(
                     chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic)
                         .child(
@@ -677,7 +678,7 @@ impl SlideEditor {
                         h_flex()
                             .gap_2()
                             .items_center()
-                            .child(header_checkbox())
+                            .child(chrome::cell_checkbox_row(header_checkbox()))
                             .child(tr("merge.review.select-all-header")),
                     )
                 })
@@ -872,12 +873,11 @@ impl SlideEditor {
             .gap_3()
             .p_0().child(import.name.clone())
             .child(note("merge.flow.import-help"))
-            .child(note("merge.flow.sheet"))
             .child({
                 let entries=import.sheets.iter().enumerate().map(|(i,(name,_))|chrome::MenuItem::new("merge.import.sheet",name.clone()).on(move|e,w,cx|e.set_merge_import_sheet(i,w,cx)).into()).collect();
-                chrome::Dropdown::from_entries("merge-import-sheet",import.sheets.get(import.sheet).map(|s|s.0.clone()).unwrap_or_default(),entries,true,0,&cx.weak_entity()).into_any_element()
+                chrome::dropdown_row(tr("merge.flow.sheet"), chrome::Dropdown::from_entries("merge-import-sheet",import.sheets.get(import.sheet).map(|s|s.0.clone()).unwrap_or_default(),entries,true,0,&cx.weak_entity()))
             })
-            .child(chrome::checkbox_button(
+            .child(chrome::checkbox_row("", [chrome::checkbox_button(
                 "merge-header",
                 tr("merge.review.header-row"),
                 import.header,
@@ -893,7 +893,7 @@ impl SlideEditor {
                     }
                     e.reset_merge_import_headers(w, cx);
                 }),
-            ))
+            )]))
             .child(
                 action_button("merge-import-advanced").w_full()
                     .child(h_flex().w_full().items_center().gap_1()
@@ -916,7 +916,7 @@ impl SlideEditor {
             .when(import.advanced, |d| {
                 d.child(note("merge.review.import-range-help"))
                     .child(
-                        h_flex().gap_2().flex_wrap().children(
+                        v_flex().gap_1().children(
                             [
                                 "merge.review.start-row",
                                 "merge.review.end-row",
@@ -926,10 +926,10 @@ impl SlideEditor {
                             .into_iter()
                             .enumerate()
                             .map(|(j, key)| {
-                                v_flex().gap_1().child(note(key)).child(
+                                chrome::text_field_row(tr(key),
                                     text_field(&m.import_range[j]).spinner(
                                         SharedString::from(format!("merge-import-range-{j}")),
-                                        chrome::SpinnerSpec::new(1.)
+                                        chrome::SpinnerSpec::new(1., 6)
                                             .range(1., 999999.)
                                             .integer_only(),
                                         cx,
@@ -948,11 +948,7 @@ impl SlideEditor {
             .when(import.advanced || invalid, |d| {
                 d.child(note("merge.review.rename-headers")).children(
                     m.import_names.iter().enumerate().map(|(i, input)| {
-                        h_flex()
-                            .gap_2()
-                            .items_center()
-                            .child(div().w(px(32.)).flex_none().child((i + 1).to_string()))
-                            .child(text_field(input).full_width())
+                        chrome::text_field_row((i + 1).to_string(), text_field(input).full_width())
                     }),
                 )
             })
@@ -1000,7 +996,7 @@ impl SlideEditor {
             .collect::<Vec<Vec<String>>>();
         let text = ibis_doc_model::merge::serialize_table(&fields, &records);
         let bytes =
-            ibis_formats::csv::workbook_from_with_delimiter(&text, &tr("merge.flow.recipients"), '\t')
+            ibis_formats::csv::workbook_from_file(&text, &tr("merge.flow.recipients"), '\t')
                 .map_err(|e| e.to_string())?;
         crate::shell::save::write_replacing(path, &bytes).map_err(|e| e.to_string())
     }
@@ -1013,17 +1009,19 @@ impl SlideEditor {
                 .as_deref()
                 .and_then(|p| p.parent())
                 .unwrap_or_else(|| std::path::Path::new("."));
-            let picked = cx.prompt_for_new_path(directory, Some("recipients.xlsx"));
+            let picked = crate::shell::save::prompt_new_path(cx, directory, Some("recipients.xlsx"), &[]);
             cx.spawn_in(w, async move |this, cx| {
                 let Ok(Ok(Some(path))) = picked.await else {
                     return;
                 };
                 this.update(cx, |e, cx| {
-                    e.status = Some(match e.write_merge_recipient_list(&path) {
-                        Ok(()) => tr("merge.review.list-saved").into(),
-                        Err(err) => err.into(),
-                    });
-                    cx.notify();
+                    match e.write_merge_recipient_list(&path) {
+                        Ok(()) => {
+                            e.status = Some(tr("merge.review.list-saved").into());
+                            cx.notify();
+                        }
+                        Err(err) => e.tell_save_failure(&err, cx),
+                    }
                 })
                 .ok();
             })

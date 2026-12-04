@@ -47,7 +47,7 @@ impl Json {
 
 /// Parse a JSON text.
 pub fn parse(text: &str) -> Result<Json, String> {
-    let mut p = Parser { s: text.as_bytes(), i: 0 };
+    let mut p = Parser { s: text.as_bytes(), i: 0, depth: 0 };
     let value = p.value()?;
     p.ws();
     if p.i != p.s.len() {
@@ -56,9 +56,13 @@ pub fn parse(text: &str) -> Result<Json, String> {
     Ok(value)
 }
 
+/// The deepest nest of arrays and objects that is read (GitHub issues #350, #351).
+const MAX_DEPTH: usize = 256;
+
 struct Parser<'a> {
     s: &'a [u8],
     i: usize,
+    depth: usize,
 }
 
 impl Parser<'_> {
@@ -82,6 +86,16 @@ impl Parser<'_> {
     }
 
     fn value(&mut self) -> Result<Json, String> {
+        if self.depth >= MAX_DEPTH {
+            return Err(self.err("nested too deeply"));
+        }
+        self.depth += 1;
+        let result = self.value_inner();
+        self.depth -= 1;
+        result
+    }
+
+    fn value_inner(&mut self) -> Result<Json, String> {
         self.ws();
         match self.s.get(self.i) {
             None => Err(self.err("a value is missing")),

@@ -137,9 +137,9 @@ fn reorder() {
 fn pane_actions() {
     use crate::shell::chrome::{self, FORCED_SIDEBAR, SidebarPanel};
     fn panel(
-        e: &mut crate::shell::editor::SlideEditor,
+        e: &mut crate::shell::editor::BaseEditor,
         _: &mut Window,
-        _: &mut Context<crate::shell::editor::SlideEditor>,
+        _: &mut Context<crate::shell::editor::BaseEditor>,
     ) -> Option<SidebarPanel> {
         let count = if e.status.is_some() { 80 } else { 1 };
         let body = gpui_kit::component::v_flex()

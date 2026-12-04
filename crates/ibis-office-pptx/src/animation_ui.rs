@@ -10,7 +10,7 @@
 use ibis_doc_model::{Animation, AnimationAfterEffect, AnimationClass as C, AnimationLook as L, AnimationRepeat, AnimationSide, AnimationStart, AnimationTrigger, Command, ShapeId};
 
 use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use gpui_kit::Context;
 use crate::ext::*;
 
@@ -91,10 +91,6 @@ pub fn effect(shape: ShapeId, class: C, look: L) -> Animation {
     Animation::effect(shape, class, look)
 }
 
-/// 継続時間の候補（秒）。PowerPoint の「継続時間」の候補と同じ区切り。
-const DURATION_CANDIDATES: &[f32] = &[0.25, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0, 20.0];
-/// 遅延の候補（秒）。
-const DELAY_CANDIDATES: &[f32] = &[0.0, 0.25, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0];
 
 /// アニメーション効果のオプション詳細設定パネル (Effect Options Panel / Dialog)
 #[derive(Clone, Debug, PartialEq)]
@@ -130,6 +126,7 @@ pub(crate) struct TimelineItem {
 
 /// Compute the visual start and end times (in milliseconds) and click step groups
 /// for all animations on the slide, in accordance with PowerPoint's timeline sequence.
+// limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
 pub(crate) fn compute_timeline(animations: &[Animation]) -> (Vec<TimelineItem>, u32) {
     let mut items = Vec::with_capacity(animations.len());
     let mut current_click_start = 0u32;
@@ -188,7 +185,7 @@ pub(crate) enum TextBuild {
 }
 
 #[ibis_office_macros::editor_ext(AnimationUi)]
-impl SlideEditor {
+impl BaseEditor {
     /// The selected shapes' effects changed by `change` (all of the
     /// slide's effects, and the selected shapes), as one step to undo.
     fn change_animations(&mut self, cx: &mut Context<Self>, change: impl FnOnce(&mut Vec<Animation>, &[ShapeId])) {
@@ -1310,10 +1307,11 @@ impl SlideEditor {
         if !direction_items.is_empty() {
             body = body.child(crate::shell::chrome::segment_control_row(t("_pptx.direction"), direction_items));
         }
-        body = body
-            .child(crate::shell::chrome::checkbox_button("anim-opt-smooth-start", t("pptx.animation.smooth-start"), p.accel > 0, false, cx.listener(|e, _, _, cx| e.toggle_panel_smooth_start(cx))))
-            .child(crate::shell::chrome::checkbox_button("anim-opt-smooth-end", t("pptx.animation.smooth-end"), p.decel > 0, false, cx.listener(|e, _, _, cx| e.toggle_panel_smooth_end(cx))))
-            .child(crate::shell::chrome::checkbox_button("anim-opt-autorev", t("pptx.animation.autoreverse"), p.auto_reverse, false, cx.listener(|e, _, _, cx| e.toggle_panel_auto_reverse(cx))));
+        body = body.child(crate::shell::chrome::checkbox_row("", [
+            crate::shell::chrome::checkbox_button("anim-opt-smooth-start", t("pptx.animation.smooth-start"), p.accel > 0, false, cx.listener(|e, _, _, cx| e.toggle_panel_smooth_start(cx))),
+            crate::shell::chrome::checkbox_button("anim-opt-smooth-end", t("pptx.animation.smooth-end"), p.decel > 0, false, cx.listener(|e, _, _, cx| e.toggle_panel_smooth_end(cx))),
+            crate::shell::chrome::checkbox_button("anim-opt-autorev", t("pptx.animation.autoreverse"), p.auto_reverse, false, cx.listener(|e, _, _, cx| e.toggle_panel_auto_reverse(cx))),
+        ]));
 
         // 再生後の動作（排他の 4 択）
         let after_key = |a: AnimationAfterEffect| match a {
@@ -1355,13 +1353,11 @@ impl SlideEditor {
         let unit = t("pptx.animation.unit.seconds");
         body = body.child(crate::shell::chrome::control_row(
             t("_pptx.duration"),
-            crate::shell::chrome::number_stepper("anim-opt-duration", p.duration_ms as f32 / 1000.0, cx, |e, v, _, cx| e.set_panel_duration_ms((v * 1000.0).round() as u32, cx))
-                .range(0.1, 60.0).step(0.5).unit(unit.clone()).candidates(DURATION_CANDIDATES).plain(),
+            crate::shell::chrome::number_field("anim-opt-duration", p.duration_ms as f32 / 1000.0, crate::shell::chrome::SpinnerSpec::new(0.5, 2).range(0.1, 60.0), cx, |e, v, _, cx| e.set_panel_duration_ms((v * 1000.0).round() as u32, cx)).unit(unit.clone()),
         ));
         body = body.child(crate::shell::chrome::control_row(
             t("_pptx.delay"),
-            crate::shell::chrome::number_stepper("anim-opt-delay", p.delay_ms as f32 / 1000.0, cx, |e, v, _, cx| e.set_panel_delay_ms((v * 1000.0).round() as u32, cx))
-                .range(0.0, 60.0).step(0.5).unit(unit).candidates(DELAY_CANDIDATES).plain(),
+            crate::shell::chrome::number_field("anim-opt-delay", p.delay_ms as f32 / 1000.0, crate::shell::chrome::SpinnerSpec::new(0.5, 2).range(0.0, 60.0), cx, |e, v, _, cx| e.set_panel_delay_ms((v * 1000.0).round() as u32, cx)).unit(unit),
         ));
 
         // 繰り返し（排他の選択肢）
@@ -1381,7 +1377,7 @@ impl SlideEditor {
             AnimationRepeat::Count(10), AnimationRepeat::UntilNextClick, AnimationRepeat::UntilEndOfSlide,
         ].into_iter().map(|r| MenuItem::tr(repeat_key(r)).checked(p.repeat_count == r).on(move |e, _, cx| e.set_panel_repeat(r, cx)).into()).collect();
         body = body.child(crate::shell::chrome::dropdown_row(t("_pptx.repeat"), crate::shell::chrome::Dropdown::from_entries("anim-opt-repeat", t(repeat_key(p.repeat_count)), repeat_entries, true, 0, &cx.weak_entity()).fill_width()));
-        body = body.child(crate::shell::chrome::checkbox_button("anim-opt-rewind", t("pptx.animation.rewind"), p.rewind, false, cx.listener(|e, _, _, cx| e.toggle_panel_rewind(cx))));
+        body = body.child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("anim-opt-rewind", t("pptx.animation.rewind"), p.rewind, false, cx.listener(|e, _, _, cx| e.toggle_panel_rewind(cx)))]));
 
         // トリガー: 通常進行（クリック・自動）か図形のクリック時。同じ画面の中で選ぶ（図形のクリック時のときだけ対象の図形が出る）。
         let slide_shapes: Vec<(ShapeId, String)> = {
@@ -1624,6 +1620,7 @@ impl SlideEditor {
     /// テキストの動き: the selected shapes' effects on the shape as a whole (`Whole`), one for each paragraph of its text (each
     /// started by a click, the first as the effect was), or on the text a word or a letter at a time (`Word`, `Letter`: one effect,
     /// each next word or letter begins a tenth of the effect's time after the one before).
+    // limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
     pub(crate) fn set_effect_text_build(&mut self, build: TextBuild, cx: &mut Context<Self>) {
         let counts: std::collections::HashMap<ShapeId, usize> = self.selected_shapes().into_iter().filter_map(|s| Some((s.id, s.text_body()?.paragraphs.len()))).collect();
         self.change_animations(cx, |all, selected| {
@@ -1677,6 +1674,7 @@ impl SlideEditor {
     }
 
     /// グラフの系列・カテゴリ別アニメーション: build the selected chart shapes' effects by series, category, or element.
+    // limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
     pub(crate) fn set_effect_chart_build(&mut self, build: ibis_doc_model::ChartBuildStep, anim_bg: bool, cx: &mut Context<Self>) {
         let chart_info: std::collections::HashMap<ShapeId, (usize, usize)> = self.selected_shapes().into_iter().filter_map(|s| {
             if let ibis_doc_model::ShapeKind::Chart(c) = &s.kind {
@@ -1818,6 +1816,7 @@ impl SlideEditor {
     }
 
     /// スマートアートの要素別アニメーション: build the selected SmartArt diagram shapes' effects by element.
+    // limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
     pub(crate) fn set_effect_diagram_build(&mut self, build: ibis_doc_model::DiagramBuildStep, cx: &mut Context<Self>) {
         let slide = self.slide();
         let dgm_info: std::collections::HashMap<ShapeId, Vec<ShapeId>> = self.selected_shapes().into_iter().filter_map(|s| {
@@ -2090,13 +2089,13 @@ fn look_id(class: C, look: L) -> &'static str {
 }
 
 /// Whether the selected shapes have an animation supporting effect options (direction, rotation, scale, or details panel).
-pub(crate) fn has_animation_options(editor: &SlideEditor) -> bool {
+pub(crate) fn has_animation_options(editor: &BaseEditor) -> bool {
     let selected = editor.selected_ids();
     editor.slide().animations.iter().any(|a| !a.is_media() && selected.contains(&a.shape))
 }
 
 /// The options menu for the currently selected shape's animation (direction, rotation, scale, or details panel).
-pub(crate) fn animation_option_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn animation_option_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let selected = editor.selected_ids();
     let mine: Vec<&Animation> = editor.slide().animations.iter().filter(|a| !a.is_media() && selected.contains(&a.shape)).collect();
     let first = mine.first();
@@ -2218,7 +2217,7 @@ pub(crate) fn animation_option_items(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// The toolbar's アニメーション menu, for the selection.
-pub(crate) fn animation_items(editor: &SlideEditor) -> Vec<MenuEntry> {
+pub(crate) fn animation_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let selected = editor.selected_ids();
     let mine: Vec<&Animation> = editor.slide().animations.iter().filter(|a| !a.is_media() && selected.contains(&a.shape)).collect();
     let has = !mine.is_empty();
@@ -2454,7 +2453,7 @@ pub(crate) fn animation_items(editor: &SlideEditor) -> Vec<MenuEntry> {
         }
         add.extend(group);
     }
-    let media_menu: Option<MenuEntry> = (!selected.is_empty() && editor.selected_shapes().iter().all(|s| SlideEditor::clip_of(s).is_some())).then(|| {
+    let media_menu: Option<MenuEntry> = (!selected.is_empty() && editor.selected_shapes().iter().all(|s| BaseEditor::clip_of(s).is_some())).then(|| {
         let items = [("pptx.animation.media.play", ibis_doc_model::MediaCommand::Play), ("pptx.animation.media.pause", ibis_doc_model::MediaCommand::Pause), ("pptx.animation.media.stop", ibis_doc_model::MediaCommand::Stop)]
             .into_iter()
             .map(|(id, c)| MenuItem::tr(id).on(move |e, _, cx| e.add_media_effect(c, cx)).into())
@@ -2503,7 +2502,7 @@ pub(crate) fn animation_items(editor: &SlideEditor) -> Vec<MenuEntry> {
             let mut bookmark_items = Vec::new();
             for sh in &slide.shapes {
                 let sh_id = sh.id;
-                if let Some(clip) = SlideEditor::clip_of(sh) {
+                if let Some(clip) = BaseEditor::clip_of(sh) {
                     for bmk in &clip.options.bookmarks {
                         let bmk_name = bmk.name.clone();
                         let label = format!("{}: {:.1}s", bmk_name, bmk.time_ms as f32 / 1000.0);
@@ -2612,6 +2611,7 @@ pub(crate) fn paragraph_run(animations: &[ibis_doc_model::Animation], at: usize)
 
 /// The key of the text box's row each effect is in (the same for the effects of one row; for the effects of no row, a key nothing
 /// opens).
+// limit-ok: sized by data already in memory (the presentation's own lengths), not by a number read from a file
 pub(crate) fn box_keys(animations: &[Animation]) -> Vec<BoxKey> {
     let mut keys = Vec::with_capacity(animations.len());
     let mut seen: Vec<(ShapeId, u32)> = Vec::new();

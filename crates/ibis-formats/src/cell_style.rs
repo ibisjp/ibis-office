@@ -91,7 +91,7 @@ const NAMES: &[(&str, &str, &str)] = &[
 /// the colours and fonts of the theme `theme_xml` (a theme part's XML; the
 /// Office theme when there is none).
 pub fn preset_cell_styles(theme_xml: Option<&str>) -> Vec<PresetCellStyle> {
-    let default_theme = crate::new_file::theme();
+    let default_theme = crate::new_file::theme_365();
     let theme_doc = theme_xml.and_then(|t| roxmltree::Document::parse(t).ok()).or_else(|| roxmltree::Document::parse(&default_theme).ok());
     let theme = theme_doc.as_ref().map(|d| Theme::read(d.root_element())).unwrap_or_default();
     let colors = SheetColors::new(&theme, None);
@@ -143,23 +143,29 @@ pub fn preset_cell_styles_of(source: Option<&crate::Source>) -> Vec<PresetCellSt
 
 /// The colours of the theme in SpreadsheetML's order (lt1, dk1, lt2, dk2, accent1–6).
 pub fn workbook_theme_colors_from_slice(colors: &[(String, ibis_doc_model::Rgb)]) -> [ibis_doc_model::Rgb; 10] {
-    use ibis_doc_model::Rgb;
-    let office = [0xFFFFFF, 0x000000, 0xE7E6E6, 0x44546A, 0x4472C4, 0xED7D31, 0xA5A5A5, 0xFFC000, 0x5B9BD5, 0x70AD47];
+    let office = crate::new_file::theme_365_ten();
     let names = ["lt1", "dk1", "lt2", "dk2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6"];
-    std::array::from_fn(|i| colors.iter().find(|(n, _)| n == names[i]).map(|(_, c)| *c).unwrap_or(Rgb(office[i])))
+    std::array::from_fn(|i| colors.iter().find(|(n, _)| n == names[i]).map(|(_, c)| *c).unwrap_or(office[i]))
+}
+
+/// The colours of a document's (or presentation's) theme in the colour pickers' order (lt1, dk1, lt2, dk2, accent1–6): the theme's own, Microsoft 365's "Office" for a colour it
+/// lacks (a new file's theme; GitHub issue #290: the pickers show the document's theme, not the 2013 colours).
+pub fn document_theme_colors(colors: &[(String, ibis_doc_model::Rgb)]) -> [ibis_doc_model::Rgb; 10] {
+    let office = crate::new_file::theme_365_ten();
+    let names = ["lt1", "dk1", "lt2", "dk2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6"];
+    std::array::from_fn(|i| colors.iter().find(|(n, _)| n.eq_ignore_ascii_case(names[i])).map(|(_, c)| *c).unwrap_or(office[i]))
 }
 
 /// The colours of the workbook's theme in SpreadsheetML's order (lt1, dk1,
 /// lt2, dk2, accent1–6): the colour palette's ten columns. Office's own
 /// where the workbook has no theme.
 pub fn workbook_theme_colors(source: Option<&crate::Source>) -> [ibis_doc_model::Rgb; 10] {
-    use ibis_doc_model::Rgb;
     let text = source.and_then(|s| s.package().read("xl/theme/theme1.xml").ok()).and_then(|b| String::from_utf8(b).ok());
     let doc = text.as_ref().and_then(|t| roxmltree::Document::parse(t).ok());
     let theme = doc.as_ref().map(|d| Theme::read(d.root_element())).unwrap_or_default();
-    let office = [0xFFFFFF, 0x000000, 0xE7E6E6, 0x44546A, 0x4472C4, 0xED7D31, 0xA5A5A5, 0xFFC000, 0x5B9BD5, 0x70AD47];
+    let office = crate::new_file::theme_365_ten();
     let names = ["lt1", "dk1", "lt2", "dk2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6"];
-    std::array::from_fn(|i| theme.color(names[i]).unwrap_or(Rgb(office[i])))
+    std::array::from_fn(|i| theme.color(names[i]).unwrap_or(office[i]))
 }
 
 /// A colour lighter (tint > 0) or darker (< 0), as Excel's tint does; the
@@ -260,5 +266,18 @@ mod tests {
         assert!(get("accent1pct20").iter().any(|c| matches!(c, StyleChange::Fill(Some(_)))));
         // 桁区切り: a number format only.
         assert_eq!(get("comma").len(), 1, "{:?}", get("comma"));
+    }
+
+    /// GitHub issue #290 reopen T19: the gallery's アクセント 1 is filled with the theme's accent 1, and with no theme part it is Microsoft 365's (Excel 365:
+    /// `Styles("アクセント 1").Interior.Color` of a new workbook and of one with no theme part is 156082), not 2013's 4472C4.
+    #[test]
+    fn issue290r_t19_cell_style_gallery_follows_the_theme() {
+        let accent1 = |theme: Option<&str>| {
+            let styles = preset_cell_styles(theme);
+            styles.iter().find(|s| s.key == "accent1").expect("accent1").changes.iter().find_map(|c| if let StyleChange::Fill(Some(rgb)) = c { Some(*rgb) } else { None })
+        };
+        assert_eq!(accent1(None), Some(Rgb(0x156082)));
+        let t2013 = crate::new_file::theme();
+        assert_eq!(accent1(Some(&t2013)), Some(Rgb(0x4472C4)), "a workbook of 2013's colours is filled with them");
     }
 }

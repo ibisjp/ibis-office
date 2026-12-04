@@ -1,0 +1,2417 @@
+# ibisOffice UI text (Turkish): docx. Key<TAB>text (shell/i18n.rs).
+docx.cell.border.none	Kenarlık Yok
+docx.cell.diagonal.down	Seçili Hücreler için Çapraz Kenarlık ↘
+docx.cell.diagonal.up	Seçili Hücreler için Çapraz Kenarlık ↗
+docx.cell.border-edge	Seçili Hücrelerin Kenarına Kenarlık Uygula
+docx.cell.border.types	Seçili Hücreler için Kenarlıklar
+docx.cell.border.width	Seçili Hücreler için Çizgi Kalınlığı
+docx.cell.border.color	Seçili Hücreler için Çizgi Rengi
+docx.paragraph.fill.none	Yok
+docx.paragraph.border.none	Yok
+docx.paragraph.border-edge	Kenara Kenarlık Uygula
+docx.paragraph.fill	Paragraf Gölgelendirmesi
+docx.paragraph.border	Kenarlık Stili
+docx.paragraph.border-width	Kenarlık Kalınlığı
+docx.paragraph.border-color	Kenarlık Rengi
+docx.style.modify	Stili Değiştir…
+docx.font.custom	Latin, Asya ve Karmaşık Yazı Karakter Tipleri…
+docx.font.cs	Karmaşık Yazı Karakter Tipi
+docx.color.custom	Diğer Renkler…
+docx.highlight-none	Yok
+docx.paragraph.details	Paragraf Ayrıntıları…
+docx.spacing.before-add	Paragraftan Önce Boşluk Ekle (12 nk)
+docx.spacing.after-remove	Paragraftan Sonra Boşluğu Kaldır
+docx.spacing.contextual	Aynı stildeki paragraflar arasına boşluk ekleme
+docx.fill.none	Yok
+docx.cell.valign-top	Üstten Hizala
+docx.cell.valign-center	Dikey Ortala
+docx.cell.valign-bottom	Alttan Hizala
+docx.format-brush.apply	Kopyalanan Biçimi Uygula
+docx.format-brush.lock	Biçim Boyacısını Yinele
+docx.format-brush.cancel	Biçim Boyacısını İptal Et
+docx.picture.size	Resim Boyutu…
+docx.picture.alt-text	Alternatif Metin…
+docx.picture.alt-text.heading	Alternatif Metin
+docx.picture.alt-text.hint	Bu görüntüyü açıklayan alternatif metni girin.
+docx.picture.alt-text.title	Başlık
+docx.picture.alt-text.desc	Açıklama
+docx.picture.alt-text.apply	Alternatif Metni Uygula
+docx.picture.decorative	Süs olarak işaretle
+docx.picture.decorative.hint	Süs görüntüleri yalnızca görsel amaçlıdır ve ekran okuyucular tarafından yoksayılır.
+docx.picture.replace	Resmi Değiştir…
+docx.picture.ratio	En Boy Oranını Kilitle
+docx.underline.none	Yok
+docx.underline.auto	Otomatik
+docx.underline.custom	Diğer Renkler…
+docx.text.strike	Üstü Çizili
+docx.text.double-strike	Çift Üstü Çizili
+docx.text.caps	Tümü Büyük Harf
+docx.text.small-caps	Küçük Büyük Harf
+docx.text.hidden	Gizli
+docx.format.hidden	Gizli
+docx.text.outline	Anahat
+docx.text.shadow	Gölge
+docx.text.emboss	Kabartma
+docx.text.imprint	Oyma
+docx.text.baseline	Taban Hizası
+docx.text.border	Karakter Kenarlığı
+docx.text.shading	Karakter Gölgelendirmesi
+docx.text.case	Büyük/Küçük Harf Değiştir
+docx.text.case.sentence	Cümle düzeni
+docx.text.case.lower	küçük harf
+docx.text.case.upper	BÜYÜK HARF
+docx.text.case.title	Her Sözcüğün İlk Harfi Büyük
+docx.text.case.toggle	bÜYÜK/küçÜK hARF
+docx.text.case.half-width	Yarım Genişlik
+docx.text.case.full-width	Tam Genişlik
+docx.text.case.katakana	Katakana
+docx.text.case.hiragana	Hiragana
+docx.text.enclose.none	(Yok)
+docx.paragraph.details#2	Ayrıntılar…
+docx.table-of-contents.update-menu	İçindekiler Tablosunu Güncelle
+docx.table-of-contents.update-dialog	İçindekiler Tablosunu Güncelle…
+docx.table-of-contents.update-dialog.title	İçindekiler Tablosunu Güncelle
+docx.table-of-contents.update-dialog.prompt	Word, içindekiler tablosunu güncelliyor. Aşağıdaki seçeneklerden birini belirleyin
+docx.table-of-contents.update-page-numbers-only	Yalnızca sayfa numaralarını güncelle
+docx.table-of-contents.update-entire-table	Tüm tabloyu güncelle
+docx.table-of-contents.update-ok	Tamam
+docx.table-of-contents.update-cancel	İptal
+docx.table-of-figures	Şekil Tablosu
+docx.table-of-figures.figure	Şekil Tablosu (Şekiller)
+docx.table-of-figures.table	Şekil Tablosu (Tablolar)
+docx.table-of-figures.equation	Şekil Tablosu (Denklemler)
+docx.cross-reference.none	Başlık bulunamadı
+docx.caption.figure	Başlık (Şekil)
+docx.caption.table	Başlık (Tablo)
+docx.caption.equation	Başlık (Denklem)
+docx.caption.insert	Başlık Ekle…
+docx.fields.insert	Alan…
+docx.fields.edit	Alanı Düzenle…
+docx.fields.update	Alanları Güncelle
+docx.fields.unlink	Alan Bağlantısını Kaldır
+docx.fields.toggle	Alan Kodlarını Aç/Kapat
+docx.fields.toggle-all	Tüm Alan Kodlarını Aç/Kapat
+docx.fields.lock	Alanı Kilitle
+docx.fields.unlock	Alanın Kilidini Aç
+docx.footnote	Dipnot Ekle
+docx.endnote	Son Not
+docx.notes.to-endnotes	Dipnotları Son Notlara Dönüştür
+docx.notes.to-footnotes	Son Notları Dipnotlara Dönüştür
+docx.date.update	Otomatik Güncelle
+docx.track.record	Değişiklikleri İzle
+docx.compare	Belgeleri Karşılaştır…
+docx.compare.new-doc	Yeni Belgede Karşılaştır…
+docx.compare.result-title	Karşılaştırma Sonucu
+docx.combine	Belgeleri Birleştir…
+docx.compare.format	Karşılaştır: Biçim Değişikliklerini Denetle
+docx.compare.case	Karşılaştır: Büyük/Küçük Harf Değişikliklerini Denetle
+docx.compare.white-space	Karşılaştır: Boşluk Değişikliklerini Denetle
+docx.compare.tables	Karşılaştır: Tabloları Denetle
+docx.compare.headers	Karşılaştır: Üst ve Alt Bilgileri Denetle
+docx.compare.footnotes	Karşılaştır: Dipnot ve Son Notları Denetle
+docx.compare.comments	Karşılaştır: Açıklamaları Denetle
+docx.compare.fields	Karşılaştır: Alanları Denetle
+docx.track.lock	İzlemeyi Kilitle
+docx.track.display	İnceleme için Görüntüle
+docx.track.display.simple	Basit İşaretleme
+docx.track.display.all	Tüm İşaretleme
+docx.track.display.none	İşaretleme Yok
+docx.track.display.original	Özgün
+docx.track.show	Değişiklik İşaretlerini Göster (Kapalıyken son belge gösterilir)
+docx.track.accept	Seçili Değişikliği Kabul Et
+docx.track.reject	Seçili Değişikliği Reddet
+docx.track.accept-shown	Gösterilen Tüm Değişiklikleri Kabul Et
+docx.track.reject-shown	Gösterilen Tüm Değişiklikleri Reddet
+docx.track.accept-all	Tüm Değişiklikleri Kabul Et
+docx.track.reject-all	Tüm Değişiklikleri Reddet
+docx.track.accept-all-stop	Tüm Değişiklikleri Kabul Et ve İzlemeyi Durdur
+docx.track.reject-all-stop	Tüm Değişiklikleri Reddet ve İzlemeyi Durdur
+docx.track.reviewers	Belirli Kişiler
+docx.track.reviewers.all	Tüm İnceleyenler
+docx.comments.show	Açıklamaları Göster
+docx.section-next	Bölüm Sonu (Sonraki Sayfa)
+docx.section-continuous	Bölüm Sonu (Sürekli)
+docx.section-odd	Bölüm Sonu (Tek Sayfa)
+docx.section-even	Bölüm Sonu (Çift Sayfa)
+docx.picture.file	Dosyadan…
+docx.cell.merge-right	Sağdaki Hücre ile Birleştir
+docx.cell.split-grid	Hücreleri Izgara Sütununa Göre Böl
+docx.table.repeat-header	Üst Bilgi Satırlarını Yinele
+docx.table.cant-split	Satırın Sayfalara Bölünmesine İzin Verme
+docx.table.size	Sütun Genişliği ve Satır Yüksekliği…
+docx.table.gridlines	Tablo Kılavuz Çizgilerini Göster
+docx.heading-numbers	Başlıkları Numarala (1 / 1.1 / 1.1.1)
+docx.page.direction.horizontal	Yatay
+docx.page.direction.vertical	Dikey
+docx.page.portrait	Dikey
+docx.page.landscape	Yatay
+docx.page.letter	Letter
+docx.page.margins-normal	Kenar Boşlukları: Normal
+docx.page.margins-narrow	Kenar Boşlukları: Dar
+docx.page.margins-wide	Kenar Boşlukları: Geniş
+docx.page.color	Sayfa Rengi
+docx.page.color.none	Renk Yok
+docx.page.multiple-pages	Birden Çok Sayfa
+docx.page.multiple-pages.normal	Normal
+docx.page.multiple-pages.mirror-margins	Aynalı Kenar Boşlukları
+docx.page.multiple-pages.book-fold	Kitap Katlama
+docx.page.multiple-pages.reverse-book-fold	Ters Kitap Katlama
+docx.page.multiple-pages.two-on-one	Sayfa Başına 2 Sayfa
+docx.page.book-fold-sheets	Kitapçık Başına Sayfa
+docx.page.book-fold-sheets.all	Tümü
+docx.help-panels.book-fold-sheets-hint	(Tümü için 0 veya boş)
+docx.columns	Sütunlar
+docx.columns.1	Bir
+docx.columns.2	İki
+docx.columns.3	Üç
+docx.columns.separator	Aralarında Çizgi
+docx.section.title-page	İlk Sayfa Farklı
+docx.section.even-odd	Çift ve Tek Sayfalar Farklı
+docx.section.show-document-text	Belge Metnini Göster
+docx.section.restart	Sayfa Numaralandırmasını 1'den Yeniden Başlat
+docx.section.start-page	Sayfa Numarası Başlangıcı
+docx.section.page-start-continue	Önceki Bölümden Devam Et
+docx.section.page-start-1	Başlangıç: 1
+docx.section.page-start-2	Başlangıç: 2
+docx.section.page-start-3	Başlangıç: 3
+docx.section.page-start-5	Başlangıç: 5
+docx.section.page-start-10	Başlangıç: 10
+docx.section.page-start-custom	Sayfa Yapısı'nda Belirt…
+docx.underline.types	Altçizgi Stili
+docx.underline.colors	Altçizgi Rengi
+docx.text.scale_menu	Karakter Ölçeklendirme
+docx.text.spacing_menu	Karakter Aralığı
+docx.text.kern_menu	Harf Aralığı Ayarı (Kerning)
+docx.text.opentype	OpenType Özellikleri
+docx.text.opentype.ligatures	Ligatürler
+docx.text.opentype.ligatures.none	Yok
+docx.text.opentype.ligatures.standard	Yalnızca Standart
+docx.text.opentype.ligatures.standard-contextual	Standart ve Bağlamsal
+docx.text.opentype.ligatures.historical-discretional	Tarihsel ve İsteğe Bağlı
+docx.text.opentype.ligatures.all	Tümü
+docx.text.opentype.num-spacing	Sayı Aralığı
+docx.text.opentype.num-spacing.default	Varsayılan
+docx.text.opentype.num-spacing.proportional	Orantılı
+docx.text.opentype.num-spacing.tabular	Tablo Biçimli
+docx.text.opentype.num-form	Sayı Biçimleri
+docx.text.opentype.num-form.default	Varsayılan
+docx.text.opentype.num-form.lining	Satır Hizalı
+docx.text.opentype.num-form.old-style	Eski Stil
+docx.text.opentype.cntxt-alts	Bağlamsal Alternatifleri Kullan
+docx.table-of-contents.levels	İçindekiler Tablosunda Gösterilen Düzeyler
+docx.cross-reference	Çapraz Başvuru
+docx.cross-reference.dialog	Çapraz Başvuru…
+docx.cross-reference.title	Çapraz Başvuru
+docx.cross-reference.type	Başvuru türü
+docx.cross-reference.type.heading	Başlık
+docx.cross-reference.type.bookmark	Yer İmi
+docx.cross-reference.type.footnote	Dipnot
+docx.cross-reference.type.endnote	Son Not
+docx.cross-reference.type.caption	Şekil/Tablo
+docx.cross-reference.kind	Şuna başvuru ekle
+docx.cross-reference.kind.text	Metin
+docx.cross-reference.kind.page	Sayfa numarası
+docx.cross-reference.kind.paragraph	Paragraf numarası
+docx.cross-reference.kind.note	Not numarası
+docx.cross-reference.kind.label_number	Yalnızca etiket ve numara
+docx.cross-reference.kind.entire_caption	Tüm başlık
+docx.cross-reference.kind.caption_text	Yalnızca başlık metni
+docx.cross-reference.kind.relative	Göreli konum
+docx.cross-reference.hyperlink	Köprü olarak ekle
+docx.cross-reference.insert	Ekle
+docx.cross-reference.close	Kapat
+docx.cross-reference.empty	(Başvurulabilir öğe bulunamadı)
+docx.cross-reference.inserted	Çapraz başvuru eklendi.
+docx.date	Tarih ve Saat
+docx.track	Değişiklikleri İzle
+docx.table	Tablo
+docx.list.start	Başlangıç
+docx.list	Numaralandırmayı Yeniden Başlat
+docx.paragraph.pagination	Satır ve Sayfa Sonları
+docx.paragraph.suppress-auto-hyphens	Otomatik Kelime Bölme Yapma
+docx.paragraph.overflow-punct	Asılı Noktalama
+docx.paragraph.auto-space-de	Asya ve Latin metinleri arasındaki boşluğu otomatik ayarla
+docx.paragraph.auto-space-dn	Asya metni ve sayılar arasındaki boşluğu otomatik ayarla
+docx.paragraph.kinsoku	Satır başı ve sonu için Asya kurallarını kullan
+docx.paragraph.word-wrap	Latin metnin sözcük ortasında satır sonuna geçmesine izin ver
+docx.paragraph.bidi	Sağdan sola metin yönü
+docx.paragraph.snap-to-grid	Izgaraya Yasla
+docx.page	Sayfa Yapısı
+docx.line-numbers	Satır Numaraları
+docx.line-numbers.none	Yok
+docx.line-numbers.continuous	Sürekli
+docx.line-numbers.restart-page	Her Sayfada Yeniden Başlat
+docx.line-numbers.restart-section	Her Bölümde Yeniden Başlat
+docx.context.font	Yazı Tipi…
+docx.context.paragraph	Paragraf…
+docx.line-numbers.count-by	Sayma Aralığı
+docx.line-numbers.every-1	Her Satır
+docx.line-numbers.every-5	Her 5 Satırda
+docx.line-numbers.every-10	Her 10 Satırda
+docx.line-numbers.distance	Metinden Uzaklık
+docx.line-numbers.distance-auto	Otomatik
+docx.line-numbers.distance-5	5 mm
+docx.line-numbers.distance-10	10 mm
+docx.section	Bölüm
+docx.print-layout	Yazdırma Düzeni
+docx.view.read-mode	Okuma Modu
+docx.view.web-layout	Web Düzeni
+docx.view.outline	Anahat
+docx.view.draft	Taslak
+docx.view.focus	Odak
+docx.ruler	Cetvel
+docx.vertical-ruler	Dikey Cetvel
+docx.ruler-unit	Cetvel Birimleri
+docx.ruler-unit.cm	Santimetre (cm)
+docx.ruler-unit.mm	Milimetre (mm)
+docx.ruler-unit.inch	İnç (in)
+docx.ruler-unit.point	Nokta (pt)
+docx.ruler-unit.pica	Pica (pica)
+docx.gridlines	Kılavuz Çizgiler
+docx.formatting-marks	Biçimlendirme İşaretlerini Göster
+docx.white-space	Sayfalar Arasındaki Boşluk
+docx.page-movement	Sayfa Hareketi
+docx.page-movement.vertical	Dikey
+docx.page-movement.side-to-side	Yan Yana
+docx.view.marks-options	Biçimlendirme İşaretleri Seçenekleri
+docx.view.marks.spaces	Boşluklar
+docx.view.marks.tabs	Sekme Karakterleri
+docx.view.marks.paragraph	Paragraf İşaretleri
+docx.view.marks.line-breaks	Satır Sonları
+docx.view.marks.hidden	Gizli Metin
+docx.page-break	Sayfa Sonu
+docx.column-break	Sütun Sonu
+docx.header-footer	Üst Bilgi ve Alt Bilgi
+docx.page-number	Sayfa Numarası
+docx.page-number.position	Sayfa Numarası Konumu
+docx.page-number.bottom	Sayfanın Altı (Alt Bilgi)
+docx.page-number.bottom-left	Sol
+docx.page-number.bottom-center	Ortala
+docx.page-number.bottom-right	Sağ
+docx.page-number.top	Sayfanın Üstü (Üst Bilgi)
+docx.page-number.top-left	Sol
+docx.page-number.top-center	Ortala
+docx.page-number.top-right	Sağ
+docx.page-number.current	Geçerli Konum
+docx.table-of-contents	İçindekiler Tablosu
+docx.cell-borders.all-borders	Tüm Kenarlıklar
+docx.color-panel.check-6-digit-rgb-value	6 basamaklı RGB değerini (ör. 2A7FC1) ve metin seçimini denetleyin.
+docx.color-panel.rgb-6-digit-hex	RGB (6 basamaklı onaltılık)
+docx.editing.replacing-deleting-across-multiple	İzlenen değişikliklerle birden çok paragrafta değiştirme veya silme desteklenmiyor. Her seferinde bir paragrafı düzenleyin.
+docx.editing.select-changes-accept-reject	Aynı gövde, üst bilgi veya dipnot içinde kabul edilecek veya reddedilecek değişiklikleri seçin.
+docx.find.replacing-across-multiple	Değişiklikleri izlerken birden çok paragrafta değiştirme desteklenmiyor.
+docx.find.search-results-have-changed-check	Arama sonuçları değişti. Değiştirilecek öğeleri denetleyin.
+docx.find.not-found	Bulunamadı
+docx.find.find-whole-words-only	Yalnızca tam sözcükleri bul
+docx.find.use-wildcards	Joker karakterleri kullan
+docx.font-panel.check-font-name-selection-if	Yazı tipi adını ve seçimi denetleyin. Belge değiştiyse ayarları yeniden açın.
+docx.font-panel.blank-means-not-specified-mixed	Boş, belirtilmemiş veya karışık anlamına gelir. Yalnızca değiştirilen yazı tipi adları uygulanır.
+docx.font-panel.latin-font	Latin Yazı Tipi
+docx.font-panel.east-asian-font	Doğu Asya Yazı Tipi
+docx.font-panel.complex-script-font	Karmaşık Yazı Karakter Tipi
+docx.link-panel.https-start-bookmark	https://… (yer imi için # ile başlayın)
+docx.mod.page	Sayfa
+docx.mod.zoom-page-width	Sayfa Genişliğine Yakınlaştır
+docx.misc.outline	Anahat
+docx.paragraph-decorations.single	Tek
+docx.chrome.triple	Üçlü
+docx.paragraph-decorations.fine-dashed	İnce Kesikli
+docx.paragraph-decorations.dash-dot-stroked	Kesik-Nokta Çizgili
+docx.paragraph-decorations.thin-thick-narrow-gap	İnce-Kalın (Dar Aralık)
+docx.paragraph-decorations.thick-thin-narrow-gap	Kalın-İnce (Dar Aralık)
+docx.paragraph-decorations.thin-thick-thin-narrow-gap	İnce-Kalın-İnce (Dar Aralık)
+docx.paragraph-decorations.thin-thick-medium-gap	İnce-Kalın (Orta Aralık)
+docx.paragraph-decorations.thick-thin-medium-gap	Kalın-İnce (Orta Aralık)
+docx.paragraph-decorations.thin-thick-thin-medium-gap	İnce-Kalın-İnce (Orta Aralık)
+docx.paragraph-decorations.thin-thick-wide-gap	İnce-Kalın (Geniş Aralık)
+docx.paragraph-decorations.thick-thin-wide-gap	Kalın-İnce (Geniş Aralık)
+docx.paragraph-decorations.thin-thick-thin-wide-gap	İnce-Kalın-İnce (Geniş Aralık)
+docx.paragraph-decorations.double-wave	Çift Dalga
+docx.paragraph-decorations.emboss	Kabartma
+docx.paragraph-decorations.engrave	Oyma
+docx.paragraph-decorations.outset	Dışa Çıkık
+docx.paragraph-decorations.inset	İçe Girik
+docx.paragraph-decorations.light-red	Açık Kırmızı
+docx.paragraph-panel.document-has-changed-reopen	Belge değişti. Paragraf ayarlarını yeniden açın.
+docx.paragraph-panel.check-numbers-paragraph-selection	Sayıları, paragraf seçimini ve satır aralığı türünü denetleyin.
+docx.paragraph-panel.spacing-indent-unit-pt-use	Boşluk ve girinti birimi: nk. Asılı ilk satır için negatif bir değer kullanın.
+docx.paragraph-panel.before	Önce
+docx.paragraph-panel.after	Sonra
+docx.paragraph-panel.left-indent	Sol Girinti
+docx.paragraph-panel.right-indent	Sağ Girinti
+docx.paragraph-panel.first-line	İlk Satır
+docx.paragraph-panel.line-spacing-mixed	Satır Aralığı (Karışık)
+docx.paragraph-panel.line-spacing-multiple	Satır Aralığı
+docx.paragraph-panel.line-spacing-pt	Satır Aralığı
+docx.paragraph-panel.line-spacing-multiple-unit	×
+docx.paragraph-panel.blank-means-mixed-only-changed	Boş, karışık anlamına gelir. Yalnızca değiştirilen öğeler uygulanır.
+docx.picture-panel.check-picture-selection-value	Resim seçimini ve 0,01 ile 1584 nk arasındaki bir değeri denetleyin. En boy oranı kilitliyken genişliği veya yüksekliği değiştirin.
+docx.picture-panel.width-pt	Genişlik
+docx.picture-panel.height-pt	Yükseklik
+docx.picture-panel.lock-aspect-ratio	En Boy Oranını Kilitle
+docx.picture-panel.picture-size	Resim Boyutu
+docx.common.color	Renk
+docx.common.italic	İtalik
+docx.style-panel.justify	İki Yana Yasla
+docx.style-panel.update-match-selection	Seçime Göre Güncelle
+docx.table-size-panel.check-table-selection-values-width	Tablo seçimini ve değerleri denetleyin (genişlik/yükseklik 0,05-1584 nk; otomatik yükseklik için 0).
+docx.table-size-panel.changes-width-column-where	Seçili hücrenin başladığı sütunun genişliğini ve satırının yüksekliğini değiştirir.
+docx.table-size-panel.column-width-pt	Sütun Genişliği
+docx.table-size-panel.row-height-pt	Satır Yüksekliği
+docx.table-size-panel.table-column-width-row-height	Tablo Sütun Genişliği ve Satır Yüksekliği
+docx.toolbar.subtitle	Alt Başlık
+docx.toolbar.heading-1	Başlık 1
+docx.toolbar.heading-2	Başlık 2
+docx.toolbar.heading-3	Başlık 3
+docx.toolbar.automatic-black	Otomatik (Siyah)
+docx.toolbar.bright-green	Parlak Yeşil
+docx.toolbar.pink	Pembe
+docx.toolbar.gray-25-percent	Gri %25
+docx.toolbar.dark-teal	Koyu Turkuaz
+docx.toolbar.dark-green	Koyu Yeşil
+docx.toolbar.dark-pink	Koyu Pembe
+docx.toolbar.dark-yellow	Koyu Sarı
+docx.toolbar.gray-50-percent	Gri %50
+docx.toolbar.quote	Alıntı
+docx.toolbar.intense-quote	Yoğun Alıntı
+docx.toolbar.list-paragraph	Liste Paragrafı
+docx.help-panels.caption	Resim Yazısı
+docx.toolbar.no-spacing	Aralıksız
+docx.toolbar.toc-heading	İçindekiler Başlığı
+docx.toolbar.update-style-match-selection	Stili Seçime Göre Güncelle
+docx.toolbar.highlight-color	Vurgu Rengi
+docx.toolbar.insert-link-k	Köprü Ekle (⌘K)
+docx.toolbar.align-left-l	Sola Hizala (⌘L)
+docx.toolbar.center-e	Ortala (⌘E)
+docx.toolbar.align-right-r	Sağa Hizala (⌘R)
+docx.toolbar.justify-j	İki Yana Yasla (⌘J)
+docx.toolbar.checklist	Denetim Listesi
+docx.toolbar.shading-cell	Gölgelendirme (Hücre)
+docx.toolbar.words-only	Yalnızca sözcükler
+docx.toolbar.thick-dotted	Kalın Noktalı
+docx.toolbar.thick-dashed	Kalın Kesikli
+docx.toolbar.long-dashed	Uzun Kesikli
+docx.toolbar.thick-long-dashed	Kalın Uzun Kesikli
+docx.toolbar.thick-dash-dot	Kalın Kesik-Nokta
+docx.toolbar.thick-dash-dot-dot	Kalın Kesik-Nokta-Nokta
+docx.toolbar.thick-wave	Kalın Dalga
+docx.toolbar.100-percent-normal	%100 (Normal)
+docx.toolbar.normal-0-pt	Normal (0 nk)
+docx.toolbar.expanded-plus-0-5-pt	Genişletilmiş (+0,5 nk)
+docx.toolbar.expanded-plus-1-pt	Genişletilmiş (+1 nk)
+docx.toolbar.expanded-plus-1-5-pt	Genişletilmiş (+1,5 nk)
+docx.toolbar.expanded-plus-2-pt	Genişletilmiş (+2 nk)
+docx.toolbar.expanded-plus-3-pt	Genişletilmiş (+3 nk)
+docx.toolbar.expanded-plus-4-pt	Genişletilmiş (+4 nk)
+docx.toolbar.condensed-0-5-pt	Sıkıştırılmış (-0,5 nk)
+docx.toolbar.condensed-1-pt	Sıkıştırılmış (-1 nk)
+docx.toolbar.condensed-1-5-pt	Sıkıştırılmış (-1,5 nk)
+docx.toolbar.condensed-2-pt	Sıkıştırılmış (-2 nk)
+docx.toolbar.multiple	Çoklu…
+docx.toolbar.least	En Az…
+docx.toolbar.exactly	Tam…
+docx.toolbar.up-heading-1	Başlık 1'e Kadar
+docx.toolbar.up-heading-2	Başlık 2'ye Kadar
+docx.toolbar.up-heading-3	Başlık 3'e Kadar
+docx.toolbar.up-heading-4	Başlık 4'e Kadar
+docx.common.figure	Şekil
+docx.toolbar.5-rows-times-3-columns	5 satır × 3 sütun
+docx.toolbar.delete-table	Tabloyu Sil
+docx.toolbar.row-height-auto	Satır Yüksekliği: Otomatik
+docx.toolbar.row-height-least	Satır Yüksekliği: En Az
+docx.toolbar.row-height-exactly	Satır Yüksekliği: Tam
+docx.toolbar.cell-vertical-alignment-top	Hücre Dikey Hizalama: Üst
+docx.toolbar.cell-vertical-alignment-center	Hücre Dikey Hizalama: Orta
+docx.toolbar.cell-vertical-alignment-bottom	Hücre Dikey Hizalama: Alt
+docx.toolbar.restart-1	1'den Yeniden Başlat
+docx.toolbar.continue-previous-list	Önceki Listeye Devam Et
+docx.toolbar.keep-next	Sonrakiyle Birlikte Tut
+docx.toolbar.keep-lines-together	Satırları Birlikte Tut
+docx.toolbar.page-break-before	Önce Sayfa Sonu
+docx.toolbar.hanging-punctuation	Asılı Noktalama
+docx.toolbar.automatically-adjust-space-between	Asya ve Latin metinleri arasındaki boşluğu otomatik ayarla
+docx.toolbar.automatically-adjust-space-between-2	Asya metni ve sayılar arasındaki boşluğu otomatik ayarla
+docx.toolbar.use-asian-rules-controlling-first	İlk ve son karakterleri denetlemek için Asya kurallarını kullan
+docx.toolbar.allow-latin-text-wrap-middle	Latin metnin sözcük ortasında satır sonuna geçmesine izin ver
+docx.toolbar.edit-header-section	Bu Bölüm İçin Üst Bilgiyi Düzenle
+docx.toolbar.edit-footer-section	Bu Bölüm İçin Alt Bilgiyi Düzenle
+docx.toolbar.edit-first-page-header	İlk Sayfa Üst Bilgisini Düzenle
+docx.toolbar.edit-first-page-footer	İlk Sayfa Alt Bilgisini Düzenle
+docx.toolbar.edit-even-page-header	Çift Sayfa Üst Bilgisini Düzenle
+docx.toolbar.edit-even-page-footer	Çift Sayfa Alt Bilgisini Düzenle
+docx.toolbar.link-header-previous	Üst Bilgiyi Öncekine Bağla
+docx.toolbar.link-footer-previous	Alt Bilgiyi Öncekine Bağla
+docx.toolbar.page-number-1-2-3	Sayfa Numarası: 1, 2, 3
+docx.toolbar.page-number-i-ii-iii	Sayfa Numarası: i, ii, iii
+docx.toolbar.page-number-i-ii-iii-2	Sayfa Numarası: I, II, III
+docx.toolbar.page-number-b-c	Sayfa Numarası: a, b, c
+docx.toolbar.page-number-b-c-2	Sayfa Numarası: A, B, C
+docx.toolbar.automatic	Otomatik
+docx.color-panel.underline-color	Altçizgi Rengi
+docx.misc.track-changes	Değişiklikleri İzle
+docx.common.table	Tablo
+docx.common.exactly	Tam
+docx.chrome.superscript	Üst Simge
+docx.chrome.subscript	Alt Simge
+docx.context-menu.delete-row	Satırı Sil
+docx.context-menu.delete-column	Sütunu Sil
+docx.paragraph-panel.align-indent	Hizalama ve Girinti
+docx.cell-structure.merging-splitting-cells-can-t	Hücreleri birleştirme veya bölme bu belgede kaydedilemiyor: {error}
+docx.find.i-n	{i} / {n}
+docx.find.n-results	{n} sonuç
+docx.mod.n-characters	{n} karakter
+docx.style-panel.modify-style-name	Stili Değiştir: {name}
+docx.help-panels.heading-n	Başlık {n}
+docx.toolbar.toc-n	İçindekiler {n}
+docx.toolbar.update-name-match-selection	{name} Seçime Göre Güncelle
+docx.toolbar.emphasis-mark	Vurgu İşareti
+docx.toolbar.none	(yok)
+docx.toolbar.dot	Nokta
+docx.toolbar.comma	Virgül
+docx.toolbar.circle	Daire
+docx.toolbar.under-dot	Altta Nokta
+docx.toolbar.phonetic-guide	Okunuş Kılavuzu…
+docx.ruby-panel.phonetic-guide	Okunuş Kılavuzu
+docx.ruby-panel.ruby-text	Ruby metni
+docx.ruby-panel.remove-ruby	Ruby'yi sil
+docx.ruby-panel.select-text-add-phonetic-guide	Okunuş kılavuzu eklenecek metni seçin
+xlsx.table-to-range	Aralığa Dönüştür
+xlsx.conditional-menu	Koşullu Biçimlendirme
+xlsx.cf-highlight	Hücre Vurgulama Kuralları
+xlsx.cf-top-bottom	Üst/Alt Kuralları
+xlsx.cf-bars	Veri Çubukları
+xlsx.cf-scales	Renk Ölçekleri
+xlsx.cf-icon-sets	Simge Kümeleri
+docx.conditional-quick.text-contains	İçeren Metin…
+docx.conditional-quick.duplicate-values	Yinelenen Değerler
+docx.conditional-quick.unique-values	Benzersiz Değerler
+docx.conditional-quick.top-10-items	İlk 10 Öğe
+docx.conditional-quick.top-10-percent	İlk %10
+docx.conditional-quick.bottom-10-items	Son 10 Öğe
+docx.conditional-quick.bottom-10-percent	Son %10
+docx.conditional-quick.green-yellow-red	Yeşil - Sarı - Kırmızı
+docx.conditional-quick.red-yellow-green	Kırmızı - Sarı - Yeşil
+docx.conditional-quick.green-white-red	Yeşil - Beyaz - Kırmızı
+docx.conditional-quick.red-white-green	Kırmızı - Beyaz - Yeşil
+docx.conditional-quick.blue-white-red	Mavi - Beyaz - Kırmızı
+docx.conditional-quick.red-white-blue	Kırmızı - Beyaz - Mavi
+docx.conditional-quick.white-green	Beyaz - Yeşil
+docx.conditional-quick.green-yellow	Yeşil - Sarı
+docx.conditional-quick.3-arrows-colored	3 Ok (Renkli)
+docx.conditional-quick.3-traffic-lights-unrimmed	3 Trafik Işığı (Çerçevesiz)
+docx.conditional-quick.3-symbols-circled	3 Sembol (Daireli)
+docx.conditional-quick.3-flags	3 Bayrak
+docx.conditional-quick.4-arrows-colored	4 Ok (Renkli)
+docx.conditional-quick.5-arrows-colored	5 Ok (Renkli)
+docx.conditional-quick.5-ratings	5 Derecelendirme
+docx.conditional-quick.clear-rules-selected-cells	Seçili Hücrelerden Kuralları Temizle
+docx.conditional-quick.clear-rules-entire-sheet	Tüm Sayfadan Kuralları Temizle
+docx.page.setup	Sayfa Yapısı…
+docx.notes.settings	Dipnot ve Son Not Ayarları…
+docx.toolbar.table-style-options	Tablo Stili Seçenekleri
+docx.table-design.header-row	Üst Bilgi Satırı
+docx.table-design.total-row	Toplam Satırı
+docx.table-design.first-column	İlk Sütun
+docx.table-design.last-column	Son Sütun
+docx.toolbar.banded-rows	Bantlı Satırlar
+docx.toolbar.banded-columns	Bantlı Sütunlar
+docx.toolbar.combine-characters	Karakterleri Birleştir
+docx.toolbar.none-2	(yok)
+docx.toolbar.no-brackets	Parantez Yok
+docx.toolbar.enclose-characters	Karakterleri Çevrele
+docx.ruby-panel.select-1-2-characters-enclose	Çevrelenecek 1 veya 2 karakter seçin
+docx.cell.merge-below	Alttaki Hücre ile Birleştir
+docx.cell.unmerge-below	Dikey Birleştirmeyi Kaldır
+docx.toolbar.distribute-columns-evenly	Sütunları Eşit Dağıt
+docx.help-panels.enter-whole-number-1-more	Başlangıç sayfa numarası için 1 veya daha büyük bir tam sayı girin.
+docx.chrome.text-direction	Metin Yönü
+docx.help-panels.blank-continue	boş = devam et
+docx.table.select-cell	Hücreyi Seç
+docx.table.select-row	Satırı Seç
+docx.table.select-table	Tabloyu Seç
+docx.table.to-text	Tabloyu Metne Dönüştür (Sekmeler)
+docx.table.from-text	Metni Tabloya Dönüştür (Sekmeler)
+docx.table-convert.document-cannot-save-table-text	Bu belge tablo ve metin dönüştürmesini kaydedemiyor: {error}
+docx.paragraph-panel.widow-orphan-control	Yetim ve dul satır denetimi
+docx.paragraph-panel.suppress-line-numbers	Satır numaralarını gizle
+docx.paragraph-panel.don-t-hyphenate	Otomatik kelime bölme yapma
+docx.toolbar.distribute-rows-evenly	Satırları Eşit Dağıt
+docx.table.equal-columns	Sütunları Eşit Dağıt
+docx.table.equal-rows	Satırları Eşit Dağıt
+docx.table.autofit	Otomatik Sığdır
+docx.table.autofit-contents	İçeriğe Göre Otomatik Sığdır
+docx.table.autofit-window	Pencereye Göre Otomatik Sığdır
+docx.table.autofit-fixed	Sabit Sütun Genişliği
+docx.toolbar.autofit-contents	İçeriğe Göre Otomatik Sığdır
+docx.toolbar.autofit-window	Pencereye Göre Otomatik Sığdır
+docx.toolbar.fixed-column-width	Sabit Sütun Genişliği
+docx.bullet	Madde İşaretleri
+docx.bullet.toggle	Madde İşaretleri
+docx.list.toggle	Numaralandırma
+docx.bullet.format	Madde İşareti Biçimi
+docx.bullet.suffix	Madde İşaretinden Sonra
+docx.bullet.disc	Disk
+docx.bullet.circle	Daire
+docx.bullet.square	Kare
+docx.bullet.diamond	Elmas
+docx.bullet.arrow	Ok
+docx.bullet.check	Onay İşareti
+docx.bullet.dash	Çizgi
+docx.bullet.box	Kutu
+docx.bullet.diamond-outline	Elmas (Çerçeveli)
+docx.bullet.star	Yıldız
+docx.bullet.star-outline	Yıldız (Çerçeveli)
+docx.bullet.check-heavy	Kalın Onay İşareti
+docx.bullet.four-diamonds	Dört Elmas
+docx.bullet.sparkle	Parıltı
+docx.bullet.arrow-right	Sağ Ok
+docx.bullet.suffix-tab	Sekme Karakteri
+docx.bullet.suffix-space	Boşluk
+docx.bullet.suffix-none	Hiçbiri
+docx.cell.direction	Metin Yönü
+docx.cell.direction.lrtb	Yatay
+docx.cell.direction.tbrl	Dikey (Sağdan Sola)
+docx.cell.direction.tblrv	Dikey (Soldan Sağa)
+docx.cell.direction.btlr	270° Döndür (Alttan Üste)
+docx.cell.margins	Hücre Kenar Boşlukları
+docx.cell.margins.normal	Normal (Sol/Sağ 5,4 nk)
+docx.cell.margins.none	Yok (0 nk)
+docx.cell.margins.narrow	Dar (Üst/Alt 2 nk, Sol/Sağ 3 nk)
+docx.cell.margins.wide	Geniş (Üst/Alt 4 nk, Sol/Sağ 8 nk)
+docx.cell.wrap-text	Hücrede Metni Kaydır
+docx.toolbar.cell-margins	Hücre Kenar Boşlukları
+docx.toolbar.wrap-text-cell	Hücrede Metni Kaydır
+docx.table.align	Tablo Hizalaması
+docx.table.align.left	Sola Hizala
+docx.table.align.center	Ortala
+docx.table.align.right	Sağa Hizala
+docx.table.indent	Tablo Soldan Girinti
+docx.table.indent.0	Yok (0 nk)
+docx.table.indent.1	1 Karakter (10,5 nk)
+docx.table.indent.2	2 Karakter (21 nk)
+docx.table.indent.3	3 Karakter (31,5 nk)
+docx.table.indent.4	4 Karakter (42 nk)
+docx.table.indent.none	Yok (0 mm)
+docx.table.indent.5mm	5 mm
+docx.table.indent.10mm	10 mm
+docx.table.indent.15mm	15 mm
+docx.table.indent.20mm	20 mm
+docx.toolbar.table-alignment	Tablo Hizalaması
+docx.toolbar.table-indent	Tablo Girintisi
+docx.table.split	Tabloyu Böl
+docx.table.select	Seç
+docx.table.select.cell	Hücreyi Seç
+docx.table.select.column	Sütunu Seç
+docx.table.select.row	Satırı Seç
+docx.table.select.table	Tabloyu Seç
+docx.table.cell-insert	Hücre Ekle
+docx.table.cell-insert.shift-right	Hücre Ekle (Sağa Kaydır)
+docx.table.cell-insert.shift-down	Hücre Ekle (Aşağı Kaydır)
+docx.table.delete-cell	Hücreleri Sil
+docx.table.cell-delete.shift-left	Hücreleri Sil (Sola Kaydır)
+docx.table.cell-delete.shift-up	Hücreleri Sil (Yukarı Kaydır)
+docx.toolbar.select-cell	Hücreyi Seç
+docx.toolbar.select-column	Sütunu Seç
+docx.toolbar.select-row	Satırı Seç
+docx.misc.insert-cells	Hücre Ekle
+docx.context-menu.insert-cells-shift-down	Hücre Ekle (Aşağı Kaydır)
+docx.misc.delete-cells	Hücreleri Sil
+docx.context-menu.delete-cells-shift-up	Hücreleri Sil (Yukarı Kaydır)
+docx.toolbar.select-table	Tabloyu Seç
+docx.picture.border	Resim Kenarlığı
+docx.picture.border.none	Kenarlık Yok
+docx.picture.border.width	Kalınlık
+docx.picture.border.w050	0,5 nk
+docx.picture.border.w100	1 nk
+docx.picture.border.w150	1,5 nk
+docx.picture.border.w225	2,25 nk
+docx.picture.border.w300	3 nk
+docx.picture.border.w450	4,5 nk
+docx.picture.border.w600	6 nk
+docx.picture.border.color	Renk
+docx.picture.border.color.black	Siyah
+docx.picture.border.color.gray	Gri
+docx.picture.border.color.red	Kırmızı
+docx.picture.border.color.blue	Mavi
+docx.picture.border.color.green	Yeşil
+docx.picture.border.color.orange	Turuncu
+docx.picture.border.dash	Çizgiler
+docx.picture.border.dash.solid	Düz
+docx.picture.border.dash.dot	Yuvarlak Nokta
+docx.picture.border.dash.dash	Çizgi
+docx.picture.border.dash.lgdash	Uzun Çizgi
+docx.picture.border.dash.dashdot	Çizgi Nokta
+docx.picture.border.label	Kenarlık
+docx.picture.crop-to-shape	Şekle Kırp
+docx.picture.crop-to-shape.label	Şekle Kırp
+docx.picture.crop-to-shape.rect	Dikdörtgen
+docx.picture.crop-to-shape.round-rect	Yuvarlatılmış Dikdörtgen
+docx.picture.crop-to-shape.ellipse	Oval
+docx.picture.crop-to-shape.triangle	İkizkenar Üçgen
+docx.picture.crop-to-shape.diamond	Elmas
+docx.picture.crop-to-shape.parallelogram	Paralelkenar
+docx.picture.crop-to-shape.trapezoid	Yamuk
+docx.picture.crop-to-shape.hexagon	Altıgen
+docx.picture.crop-to-shape.octagon	Sekizgen
+docx.picture.crop-to-shape.heart	Kalp
+docx.picture.crop-to-shape.star5	Yıldız: 5 Köşe
+docx.picture.crop-to-shape.cloud	Bulut
+docx.picture.crop-to-shape.arrow	Sağ Ok
+docx.picture.crop-to-shape.teardrop	Damla
+docx.picture.crop-to-shape.callout	Yuvarlatılmış Dikdörtgen Açıklama
+docx.picture.recolor	Yeniden Renklendir
+docx.picture.recolor.none	Yeniden Renklendirme Yok
+docx.picture.recolor.grayscale	Gri Tonlama
+docx.picture.recolor.sepia	Sepya
+docx.picture.recolor.washout	Soluk
+docx.picture.recolor.bw50	Siyah Beyaz %50
+docx.picture.recolor.blue	Mavi
+docx.picture.recolor.green	Yeşil
+docx.picture.recolor.red	Kırmızı
+docx.picture.recolor.orange	Turuncu
+docx.picture.recolor.purple	Mor
+docx.picture.saturation	Renk Doygunluğu
+docx.picture.saturation.0	Doygunluk %0
+docx.picture.saturation.50	Doygunluk %50
+docx.picture.saturation.100	Doygunluk %100 (Normal)
+docx.picture.saturation.200	Doygunluk %200
+docx.picture.saturation.300	Doygunluk %300
+docx.picture.transparency	Resim Saydamlığı
+docx.picture.transparency.0	Saydamlık %0 (Opak)
+docx.picture.transparency.15	Saydamlık %15
+docx.picture.transparency.30	Saydamlık %30
+docx.picture.transparency.50	Saydamlık %50
+docx.picture.transparency.65	Saydamlık %65
+docx.picture.transparency.80	Saydamlık %80
+docx.picture.soft-edge	Yumuşak Kenarlar
+docx.picture.soft-edge.none	Yok
+docx.picture.soft-edge.1pt	1 nk
+docx.picture.soft-edge.2pt5	2,5 nk
+docx.picture.soft-edge.5pt	5 nk
+docx.picture.soft-edge.10pt	10 nk
+docx.table.cell-spacing	Hücre Aralığı
+docx.table.cell-spacing.none	Yok (0 nk)
+docx.table.cell-spacing.1pt	1 nk
+docx.table.cell-spacing.2pt	2 nk
+docx.table.cell-spacing.3pt	3 nk
+docx.table.cell-spacing.4pt	4 nk
+docx.table.cell-spacing.6pt	6 nk
+docx.toolbar.cell-spacing	Hücre Aralığı
+docx.help-panels.word-count	Sözcük Sayısı
+docx.help-panels.selected-text	Seçili Metin
+docx.help-panels.entire-document	Tüm Belge
+docx.help-panels.pages	Sayfalar
+docx.help-panels.words	Sözcükler
+docx.help-panels.characters-no-spaces	Karakterler (boşluksuz)
+docx.help-panels.characters-spaces	Karakterler (boşluklu)
+docx.help-panels.paragraphs	Paragraflar
+docx.help-panels.lines	Satırlar
+docx.help-panels.half-width-words	Yarım genişlikli alfanümerik sözcükler
+docx.help-panels.full-width-chars	Tam genişlikli karakterler + yarım genişlikli katakana
+docx.help-panels.include-notes	Metin kutularını, dipnotları ve son notları dahil et
+docx.paste-special	Özel Yapıştır
+docx.paste-special.keep-source	Kaynak Biçimlendirmesini Koru
+docx.paste-special.match-format	Hedef Biçimlendirmeye Uydur
+docx.paste-special.text-only	Yalnızca Metni Koru
+docx.paste-special.format-only	Yalnızca Biçimlendirmeyi Yapıştır
+docx.paste-special.markdown	Markdown Olarak Yapıştır
+docx.edit.copy-markdown	Markdown Olarak Kopyala
+docx.options.paste-default	Varsayılan Yapıştırma Davranışı
+docx.options.paste-default.keep-source	Kaynak Biçimlendirmesini Koru (Varsayılan)
+docx.options.paste-default.merge-format	Biçimlendirmeyi Birleştir
+docx.options.paste-default.text-only	Yalnızca Metni Koru
+docx.edit.overtype	Üzerine Yaz
+docx.status.insert	Ekle
+docx.status.overtype	Üzerine Yaz
+docx.status.read-mode	Okuma Modu
+docx.status.web-layout	Web Düzeni
+docx.status.outline	Anahat
+docx.status.draft	Taslak
+docx.table.sort	Sırala
+docx.table.sort.asc	Artan Sırala (Üst bilgi hariç)
+docx.table.sort.desc	Azalan Sırala (Üst bilgi hariç)
+docx.table.sort.asc-all	Artan Sırala (Üst bilgi dahil)
+docx.table.sort.desc-all	Azalan Sırala (Üst bilgi dahil)
+align.distribute	Dağıtılmış
+docx.table.wrap	Metin Kaydırma
+docx.table.wrap.none	Yok (Satır İçi)
+docx.table.wrap.around-left	Çevrele (Sol)
+docx.table.wrap.around-center	Çevrele (Ortala)
+docx.table.wrap.around-right	Çevrele (Sağ)
+docx.table.float-distance	Çevredeki Metinden Uzaklık
+docx.table.float-distance.none	Yok (0 nk)
+docx.table.float-distance.standard	Standart (Sol/Sağ 9 nk, Üst/Alt 0 nk)
+docx.table.float-distance.medium	Orta (Sol/Sağ 9 nk, Üst/Alt 6 nk)
+docx.table.float-distance.large	Büyük (Sol/Sağ 18 nk, Üst/Alt 12 nk)
+docx.toolbar.text-wrapping-table	Metin Kaydırma (Tablo)
+docx.table.style	Tablo Stili
+docx.table.style.none	Normal Tablo (Yok)
+docx.table.style.table-grid	Tablo Kılavuzu
+docx.toolbar.table-style	Tablo Stili
+docx.picture.wrap	Metin Kaydırma (Resim)
+docx.picture.wrap.inline	Metinle Satır İçi
+docx.picture.wrap.square	Kare
+docx.picture.wrap.tight	Sıkı
+docx.picture.wrap.through	Geçişli
+docx.picture.wrap.top-and-bottom	Üst ve Alt
+docx.picture.wrap.behind-text	Metnin Arkasında
+docx.picture.wrap.in-front-of-text	Metnin Önünde
+docx.picture.distance	Çevredeki Metinden Uzaklık (Resim)
+docx.picture.distance.none	Yok (0 nk)
+docx.picture.distance.standard	Standart (Sol/Sağ 9 nk, Üst/Alt 0 nk)
+docx.picture.distance.medium	Orta (Sol/Sağ 9 nk, Üst/Alt 6 nk)
+docx.picture.distance.large	Büyük (Sol/Sağ 18 nk, Üst/Alt 12 nk)
+docx.picture.align-h	Yatay Hizalama (Resim)
+docx.picture.align-h.left	Sol
+docx.picture.align-h.center	Ortala
+docx.picture.align-h.right	Sağ
+docx.toolbar.text-wrapping-picture	Metin Kaydırma (Resim)
+docx.misc.distance-surrounding-text-picture	Çevredeki Metinden Uzaklık (Resim)
+docx.toolbar.horizontal-alignment-picture	Yatay Hizalama (Resim)
+docx.toolbar.distance-text-picture	Metinden Uzaklık (Resim)
+docx.picture.align-v	Dikey Hizalama (Resim)
+docx.picture.align-v.top	Üst
+docx.picture.align-v.center	Ortala
+docx.picture.align-v.bottom	Alt
+docx.toolbar.vertical-alignment-picture	Dikey Hizalama (Resim)
+docx.picture.allow-overlap	Çakışmaya İzin Ver
+docx.picture.lock-anchor	Çapayı Kilitle
+docx.picture.layout-in-cell	Tablo Hücresindeki Yerleşim
+docx.picture.move-with-text	Metinle Birlikte Taşı
+docx.picture.fix-position-on-page	Sayfadaki Konumu Sabitle
+docx.picture.zorder	Sıra (Resim)
+docx.toolbar.order-picture	Sıra (Resim)
+docx.picture.align-distribute	Hizala ve Dağıt (Resim)
+docx.picture.align.left	Sola Hizala
+docx.picture.align.center	Ortala
+docx.picture.align.right	Sağa Hizala
+docx.picture.align.top	Üstten Hizala
+docx.picture.align.middle	Ortadan Hizala
+docx.picture.align.bottom	Alttan Hizala
+docx.picture.distribute.horizontally	Yatay Dağıt
+docx.picture.distribute.vertically	Dikey Dağıt
+docx.picture.align-to.margin	Kenar Boşluğuna Hizala
+docx.picture.align-to.page	Sayfaya Hizala
+docx.toolbar.align-distribute-picture	Hizala ve Dağıt (Resim)
+docx.page.borders	Sayfa Kenarlıkları
+docx.page.borders.none	Yok
+docx.page.borders.box-thin	Kutu (0,5 nk)
+docx.page.borders.box-medium	Kutu (1 nk)
+docx.page.borders.box-thick	Kutu (2 nk)
+docx.page.borders.box-double	Kutu (Çift)
+docx.page.borders.top-bottom	Üst ve Alt
+docx.page.borders.from-page	Sayfa Kenarından
+docx.page.borders.from-text	Metinden
+docx.design.style-set	Stil Kümesi
+docx.design.style-set.default	Varsayılan
+docx.design.style-set.casual	Rahat
+docx.design.style-set.centered	Ortalı
+docx.design.style-set.formal	Resmi
+docx.design.style-set.elegant	Zarif
+docx.design.style-set.modern	Modern
+docx.design.style-set.simple	Basit
+docx.design.style-set.minimalist	Minimalist
+docx.design.paragraph-spacing	Paragraf Aralığı
+docx.design.paragraph-spacing.default	Varsayılan
+docx.design.paragraph-spacing.none	Paragraf Aralığı Yok
+docx.design.paragraph-spacing.compact	Kompakt
+docx.design.paragraph-spacing.tight	Sıkı
+docx.design.paragraph-spacing.open	Açık
+docx.design.paragraph-spacing.relaxed	Gevşek
+docx.design.paragraph-spacing.double	İki Kat
+docx.design.theme-fonts	Yazı Tipleri
+docx.design.theme-fonts.office	Office (Aptos)
+docx.design.theme-fonts.calibri	Office 2007-2022 (Calibri)
+docx.design.theme-fonts.arial	Arial
+docx.design.theme-fonts.times	Times New Roman
+docx.design.theme-fonts.century-gothic	Century Gothic
+docx.design.theme-fonts.meiryo	Meiryo
+docx.design.set-as-default	Varsayılan Olarak Ayarla
+docx.design.set-as-default.done	Geçerli stiller ve tema, yeni belgeler için varsayılan olarak ayarlandı.
+docx.toolbar.right-left-text-direction	Sağdan sola metin yönü
+docx.toolbar.snap-grid	Izgaraya Yasla
+docx.field.page	Sayfa Numarası
+docx.field.numpages	Toplam Sayfa
+docx.field.date	Tarih
+docx.field.time	Saat
+docx.field.createdate	Oluşturma Tarihi
+docx.field.savedate	Kaydetme Tarihi
+docx.field.filename	Dosya Adı
+docx.field.filesize	Dosya Boyutu
+docx.field.docvariable	Belge Değişkeni (DOCVARIABLE)
+docx.field.username	Kullanıcı Adı (USERNAME)
+docx.field.userinitials	Kullanıcı Baş Harfleri (USERINITIALS)
+docx.field.quote	Değişmez Metin (QUOTE)
+docx.field.symbol	Simge / Karakter (SYMBOL)
+docx.field.set	Yer İmi Ayarla (SET)
+docx.field.ask	İstem Değişkeni (ASK)
+docx.field.fillin	Doldurulacak Metin (FILLIN)
+docx.field.hyperlink	Köprü (HYPERLINK)
+docx.field.template	Şablon (TEMPLATE)
+docx.field.advance	Metin Kaydırma (ADVANCE)
+docx.field.info	Belge Bilgisi (INFO)
+docx.field.nested-page-calc	İç İçe Formül (= { PAGE } + 1)
+docx.field.author	Yazar
+docx.field.title	Başlık
+docx.field.subject	Konu
+docx.field.docprop-author	Yazar (Özellik)
+docx.field.docprop-title	Başlık (Özellik)
+docx.field.seq-figure	Sıra Numarası
+docx.field.listnum	Satır İçi Liste Numarası (LISTNUM)
+docx.field.autonum	Paragraf Numarası (AUTONUM)
+docx.field.autonumout	Anahat Numarası (AUTONUMOUT)
+docx.field.pageref	Sayfa Başvurusu
+docx.field.noteref	Dipnot/Son Not Başvurusu
+docx.field.if	Koşullu Dal (IF)
+docx.field.compare	Koşullu Karşılaştırma (COMPARE)
+docx.field.toc	İçindekiler Tablosu (TOC)
+docx.field.toc-custom	Özel Stillerle İçindekiler Tablosu (TOC \t)
+docx.help-panels.document-properties	Belge Özellikleri
+docx.properties	Belge Özellikleri
+docx.properties.apply	Uygula
+docx.properties.reset	Sıfırla
+docx.properties-panel.keywords	Anahtar Sözcükler
+docx.properties-panel.manager	Yönetici
+docx.properties-panel.company	Şirket
+docx.properties-panel.category	Kategori
+docx.properties-panel.last-printed	Son Yazdırma
+docx.properties-panel.revision	Düzeltme
+docx.properties-panel.document-properties-updated	Belge özellikleri güncellendi.
+docx.properties-panel.fonts-section	Yazı Tipleri
+docx.selection-pane	Seçim Bölmesi…
+docx.selection-pane.title	Seçim
+docx.selection-pane.empty	Bu belgede şekil veya resim yok.
+docx.picture.name	Nesne Adı
+docx.accessibility.title	Erişilebilirlik
+docx.accessibility.passed	Erişilebilirlik sorunu bulunamadı.
+docx.accessibility.missing-alt	Alternatif metin eksik
+docx.accessibility.missing-alt.desc	Görüntü için bir açıklama ekleyin veya süs olarak işaretleyin.
+docx.accessibility.table-header	Tablo üstbilgi satırı belirtilmemiş
+docx.accessibility.table-header.desc	İlk satırı üstbilgi satırı olarak belirtin.
+docx.accessibility.heading-skip	Atlanmış başlık düzeyi
+docx.accessibility.ambiguous-link	Belirsiz köprü metni
+docx.navigation-pane	Gezinti Bölmesi
+docx.navigation.title	Gezinti
+docx.navigation.headings	Başlıklar
+docx.navigation.pages	Sayfalar
+docx.navigation.results	Sonuçlar
+docx.navigation.no-headings	Bu belgede başlık bulunamadı.
+docx.navigation.search-prompt	Aramak için metin yazın.
+docx.mark-as-final	Son Olarak İşaretle
+docx.read-only-recommended	Salt Okunur Önerilir
+docx.infobar.final.title	Son Olarak İşaretlendi
+docx.infobar.final.message	Bir yazar, düzenlemeyi önlemek için bu belgeyi son olarak işaretledi.
+docx.infobar.final.edit-anyway	Yine de Düzenle
+docx.infobar.readonly.title	Salt Okunur Önerilir
+docx.infobar.readonly.message	Değişiklik yapmanız gerekmiyorsa yazar bu belgeyi salt okunur olarak açmanızı öneriyor.
+docx.infobar.readonly.enable-editing	Düzenlemeyi Etkinleştir
+docx.infobar.readmode.title	Okuma Modu
+docx.infobar.readmode.message	Belge salt okunur modda görüntüleniyor.
+docx.infobar.readmode.exit	Yazdırma Düzenine Dön
+docx.focus.exit	Odağı Kapat (Esc)
+docx.protect	Düzenlemeyi Kısıtla
+docx.protect.formatting	Biçimlendirmeyi Kısıtla
+docx.protect.read-only	Salt okunur (Değişiklik yok)
+docx.protect.comments	Yalnızca açıklamalar
+docx.protect.forms	Yalnızca form doldurma
+docx.protect.stop	Korumayı Durdur
+docx.infobar.protect.readonly.title	Düzenleme Kısıtlaması
+docx.infobar.protect.readonly.message	Bu belge salt okunur olarak korunuyor.
+docx.infobar.protect.comments.title	Açıklama Koruması
+docx.infobar.protect.comments.message	Bu belgede yalnızca açıklama ekleme ve düzenleme izinlidir.
+docx.infobar.protect.forms.title	Form Koruması
+docx.infobar.protect.forms.message	Bu belgede yalnızca form alanlarını doldurmaya izin verilir.
+docx.infobar.protect.formatting.title	Biçimlendirme Kısıtlamaları
+docx.infobar.protect.formatting.message	Bu belgede biçimlendirme kısıtlanmıştır.
+docx.infobar.protect.stop	Korumayı Durdur
+docx.page.doc-grid	Belge Izgarası…
+docx.help-panels.document-grid	Belge Izgarası
+docx.help-panels.no-grid	Izgara Yok
+docx.help-panels.lines-only	Yalnızca Satırlar
+docx.help-panels.line-pitch	Satır Aralığı
+docx.help-panels.characters	Karakterler
+docx.help-panels.character-pitch	Karakter Aralığı
+docx.help-panels.please-enter-positive-number-line	Satır aralığı veya satır sayısı için pozitif bir sayı girin.
+docx.paragraph-panel.indent-units	Girinti Birimleri
+docx.paragraph-panel.characters	Karakterler
+docx.misc.spacing-pt-indents-ch-pt	Aralık: nk. Girintiler: kar / nk. Asılı için negatif.
+docx.table.formula	Formül…
+docx.table-formula-panel.formula	Formül
+docx.table-formula-panel.formula-2	Formül
+docx.table-formula-panel.insert-formula-into-table-cell	Tablo hücresine bir formül ekleyin.
+docx.table-formula-panel.please-enter-formula	Lütfen bir formül girin.
+docx.table-formula-panel.paste-function	İşlev Yapıştır
+docx.table-formula-panel.direction-keywords	Yön Anahtar Sözcükleri
+docx.toolbar.sort-ascending-header-row	Artan Sırala (Başlık Satırı)
+docx.toolbar.sort-descending-header-row	Azalan Sırala (Başlık Satırı)
+docx.toolbar.sort-ascending-no-header-row	Artan Sırala (Başlık Satırı Yok)
+docx.toolbar.sort-descending-no-header-row	Azalan Sırala (Başlık Satırı Yok)
+docx.toolbar.none-0-pt	Yok (0 nk)
+docx.toolbar.1-character-10-5-pt	1 Karakter (10,5 nk)
+docx.toolbar.2-characters-21-pt	2 Karakter (21 nk)
+docx.toolbar.3-characters-31-5-pt	3 Karakter (31,5 nk)
+docx.toolbar.4-characters-42-pt	4 Karakter (42 nk)
+docx.toolbar.standard-left-right-9-pt	Standart (Sol/Sağ 9 nk, Üst/Alt 0 nk)
+docx.toolbar.medium-left-right-9-pt	Orta (Sol/Sağ 9 nk, Üst/Alt 6 nk)
+docx.toolbar.large-left-right-18-pt	Büyük (Sol/Sağ 18 nk, Üst/Alt 12 nk)
+docx.editing.table-grid	Tablo Kılavuzu
+docx.toolbar.continue-previous-section	Önceki Bölümden Devam Et
+docx.toolbar.start-1	Başlangıç: 1
+docx.toolbar.start-2	Başlangıç: 2
+docx.toolbar.start-3	Başlangıç: 3
+docx.toolbar.start-5	Başlangıç: 5
+docx.toolbar.start-10	Başlangıç: 10
+docx.toolbar.page-setup	Sayfa Yapısı…
+docx.toolbar.theme-colors	Tema Renkleri
+docx.toolbar.text-1-black	Metin 1 (Siyah)
+docx.toolbar.background-1-white	Arka Plan 1 (Beyaz)
+docx.toolbar.text-2-dark-blue-gray	Metin 2 (Koyu Mavi-Gri)
+docx.toolbar.background-2-light-gray	Arka Plan 2 (Açık Gri)
+docx.toolbar.accent-2-orange	Vurgu 2 (Turuncu)
+docx.toolbar.accent-3-gray	Vurgu 3 (Gri)
+docx.toolbar.accent-4-yellow	Vurgu 4 (Sarı)
+docx.toolbar.accent-5-light-blue	Vurgu 5 (Açık Mavi)
+docx.toolbar.accent-6-green	Vurgu 6 (Yeşil)
+docx.toolbar.accent-1-lighter-80-percent	Vurgu 1 (%80 Daha Açık)
+docx.toolbar.accent-1-darker-25-percent	Vurgu 1 (%25 Daha Koyu)
+docx.toolbar.accent-2-lighter-80-percent	Vurgu 2 (%80 Daha Açık)
+docx.toolbar.accent-2-darker-25-percent	Vurgu 2 (%25 Daha Koyu)
+docx.toolbar.accent-5-lighter-80-percent	Vurgu 5 (%80 Daha Açık)
+docx.toolbar.accent-6-lighter-80-percent	Vurgu 6 (%80 Daha Açık)
+docx.toolbar.horizontal-vertical	Dikey içinde Yatay
+docx.paragraph-panel.tabs	Sekmeler…
+docx.toolbar.light-gray	Açık Gri
+docx.toolbar.show-formatting-marks-8	Biçimlendirme İşaretlerini Göster (⌘8)
+docx.track.change-user-name	Kullanıcı Adını Değiştir...
+docx.options.user-info	Kullanıcı Bilgileri...
+docx.user-info.title	Kullanıcı Bilgileri
+docx.user-info.description	Belgelere kaydedilen kullanıcı bilgileri (ad ve baş harfler)
+docx.user-info.name	Kullanıcı adı
+docx.user-info.initials	Baş harfler
+docx.user-info.name-placeholder	Kullanıcı adını girin
+docx.user-info.initials-placeholder	Baş harfleri girin
+docx.user-info.apply	Uygula
+docx.user-info.cancel	İptal
+docx.user-info.reset-default	Varsayılanları sıfırla
+docx.print-options	Yazdırma Seçenekleri
+docx.options.print.update-fields	Yazdırmadan önce alanları güncelle
+docx.options.print.update-links	Yazdırmadan önce bağlantılı verileri güncelle
+docx.options.print.backgrounds	Arka plan renklerini ve resimlerini yazdır
+docx.options.print.hidden-text	Gizli metni yazdır
+docx.options.print.markup	İşaretlemeyi yazdır
+docx.goto.title	Git
+docx.goto.what	Neye git
+docx.goto.page	Sayfa
+docx.goto.section	Bölüm
+docx.goto.line	Satır
+docx.goto.bookmark	Yer İmi
+docx.goto.comment	Açıklama
+docx.goto.footnote	Dipnot
+docx.goto.endnote	Son Not
+docx.goto.heading	Başlık
+docx.goto.table	Tablo
+docx.goto.graphic	Grafik
+docx.goto.btn-jump	Git
+docx.goto.btn-prev	Önceki
+docx.goto.btn-next	Sonraki
+docx.goto.btn-close	Kapat
+docx.goto.enter-page	Sayfa numarasını girin
+docx.goto.enter-section	Bölüm numarasını girin
+docx.goto.enter-line	Satır numarasını girin
+docx.goto.enter-bookmark	Yer imi adını girin veya seçin
+docx.goto.enter-comment	Açıklama numarasını girin
+docx.goto.enter-footnote	Dipnot numarasını girin
+docx.goto.enter-endnote	Son not numarasını girin
+docx.goto.enter-heading	Başlık numarasını girin veya seçin
+docx.goto.enter-table	Tablo numarasını girin
+docx.goto.enter-graphic	Grafik numarasını girin
+docx.goto.placeholder	Numara veya ad girin (ör. 2, +1, -1)
+docx.goto.not-found	Belirtilen hedef bulunamadı.
+docx.find.next	Sonrakini Bul
+docx.find.previous	Öncekini Bul
+docx.find.direction	Arama Yönü
+docx.find.dir.all	Tümü
+docx.find.dir.down	Aşağı
+docx.find.dir.up	Yukarı
+docx.find.scope	Arama Kapsamı
+docx.find.scope.all	Tüm Belge
+docx.find.scope.main	Ana Belge
+docx.find.scope.headers-footers	Üst ve Alt Bilgiler
+docx.find.scope.notes	Dipnotlar ve Son Notlar
+docx.find.scope.comments	Açıklamalar
+docx.find.scope.selection	Seçim
+docx.find.no-selection	Seçim yok
+docx.view.one-page	Tek Sayfa
+docx.view.multiple-pages	Birden Çok Sayfa
+docx.view.page-width	Sayfa Genişliği
+insert.rich-text	Zengin Metin
+insert.plain-text	Düz Metin
+insert.picture-control	Resim İçerik Denetimi
+insert.building-block-gallery	Yapı Taşı Galerisi
+insert.repeating-section	Yinelenen Bölüm
+insert.group	Grup
+insert.checkbox	Onay Kutusu
+docx.form.checkbox.toggle	Onay Kutusunu Değiştir
+checklist	Denetim Listesi
+insert.dropdown-list	Açılan Liste
+docx.form.dropdown.cycle	Sonraki Öğeyi Seç
+insert.combo-box	Birleşik Kutu
+insert.date-picker	Tarih Seçici
+docx.form.date.step	Tarihi Yarına Ayarla
+insert.form-text	Metin Form Alanı
+insert.form-checkbox	Onay Kutusu Form Alanı
+insert.form-dropdown	Açılan Liste Form Alanı
+docx.form.legacy-dropdown.cycle	Sonraki Açılan Liste Öğesini Seç
+docx.form.picture.replace	Resmi Değiştir…
+docx.form.picture.reset	Resim denetimini yer tutucuya sıfırla
+docx.form.picture.replaced	Resim değiştirildi
+docx.form.picture.reset-done	Yer tutucuya sıfırlandı
+docx.form.gallery.cycle	Sonraki yapı taşını seç
+docx.form.gallery.reset	Yapı taşı galerisini yer tutucuya sıfırla
+docx.form.gallery.cycled	"{part}" yapı taşı seçildi
+docx.form.gallery.reset-done	Yer tutucuya sıfırlandı
+docx.form.repeating.add	Bölüm Ekle
+docx.form.repeating.delete	Bölümü Sil
+docx.form.repeating.cycle	Sonraki Bölümü Seç
+docx.form.repeating.added	"{section}" bölümü eklendi
+docx.form.repeating.deleted	"{section}" bölümü silindi
+docx.form.repeating.cycled	"{section}" bölümü seçildi
+docx.form.group	Denetimleri Grupla
+docx.form.ungroup	Denetimlerin Grubunu Kaldır
+docx.form.grouped	Denetimler gruplandı
+docx.form.ungrouped	Denetimlerin grubu kaldırıldı
+docx.form.design-mode	Tasarım Modu
+docx.form.design-mode.enabled	Tasarım modu etkin
+docx.form.design-mode.disabled	Tasarım modu devre dışı
+docx.new-window	Yeni Pencere
+docx.arrange-all	Tümünü Düzenle
+docx.split	Böl
+docx.remove-split	Bölmeyi Kaldır
+docx.sync-scrolling	Eş Zamanlı Kaydırma
+docx.reset-window-position	Pencere Konumunu Sıfırla
+docx.interaction	Mod
+docx.interaction.editing	Düzenleme
+docx.interaction.reviewing	İnceleme
+docx.interaction.viewing	Görüntüleme
+docx.status.interaction-editing	Düzenleme
+docx.status.interaction-reviewing	İnceleme
+docx.status.interaction-viewing	Görüntüleme
+docx.infobar.viewing.title	Görüntüleme
+docx.infobar.viewing.message	Bu belge görüntüleme modunda. Değişiklik yapmak için düzenleme moduna geçin.
+docx.infobar.viewing.edit	Düzenlemeye Geç
+docx.interaction.locked-warning	Değişiklikleri izleme kilitli. Düzenleme moduna geçilemiyor.
+docx.find.format.toggle	Biçim
+docx.find.format.find-label	Biçimi Bul
+docx.find.format.replace-label	Biçimi Değiştir
+docx.find.format.bold	Kalın
+docx.find.format.italic	İtalik
+docx.find.format.underline	Altı Çizili
+docx.find.format.strike	Üstü Çizili
+docx.find.format.clear	Biçimlendirme Yok
+docx.find.format.find-active	Biçimi Bul
+docx.find.format.replace-active	Biçimi Değiştir
+docx.toolbar.shape-text-box-format	Şekil ve Metin Kutusu Biçimi…
+docx.text-box-panel.place-cursor-before-after-text	İmleci metin kutusunun önüne veya arkasına yerleştirin
+docx.table-of-contents.manual	El ile İçindekiler Tablosu
+docx.language	Dil
+docx.language.ja	Japonca
+docx.language.en-US	İngilizce (Amerika Birleşik Devletleri)
+docx.language.en-GB	İngilizce (Birleşik Krallık)
+docx.language.fr	Fransızca
+docx.language.de	Almanca
+docx.language.zh	Çince (Basitleştirilmiş)
+docx.language.ko	Korece
+docx.language.ar	Arapça
+docx.language.he	İbranice
+docx.language.set-default	Varsayılan Dil Olarak Ayarla…
+docx.language.default-set	Varsayılan dil ayarlandı
+docx.text-box-panel.left-pt	Sol
+docx.text-box-panel.top-pt	Üst
+docx.text-box-panel.font-size	Yazı tipi boyutu
+docx.text-box-panel.text-color	Metin rengi
+docx.outline.promote	Başlığı Yükselt
+docx.outline.demote	Başlığı Alçalt
+docx.outline.move-up	Başlığı Yukarı Taşı
+docx.outline.move-down	Başlığı Aşağı Taşı
+docx.outline-ops.cannot-move-any-further	Daha fazla taşınamaz
+docx.outline-ops.cannot-move-across-section-break	Bölüm sonunun ötesine taşınamaz
+docx.outline-ops.heading-level-cannot-changed-any	Başlık düzeyi daha fazla değiştirilemez
+docx.outline.collapse	Başlığı Daralt veya Genişlet
+docx.outline.collapse-all	Tüm Başlıkları Daralt
+docx.outline.expand-all	Tüm Başlıkları Genişlet
+docx.style-panel.automatically-update-style	Stili otomatik olarak güncelle
+docx.text-box-panel.fill-color	Dolgu rengi
+docx.text-box-panel.outline-color	Anahat rengi
+docx.text-box-panel.line-width-pt	Çizgi kalınlığı
+docx.shape.line	Çizgi
+docx.shape.arrow	Ok
+docx.shape.elbow	Dirsekli Bağlayıcı
+docx.shape.elbow-arrow	Dirsekli Ok Bağlayıcı
+docx.shape.curved	Eğri Bağlayıcı
+docx.shape.curved-arrow	Eğri Ok Bağlayıcı
+docx.text-box-panel.arrow-start	Başta ok
+docx.text-box-panel.arrow-end	Sonda ok
+docx.text-box-panel.apply-selection	Seçili Metne Uygula
+docx.merge-panel.recipient-list-first-line-field	Alıcı listesi (ilk satır alan adları; virgül veya sekmeyle ayrılmış)
+docx.merge-panel.insert-merge-field	Birleştirme Alanı Ekle
+docx.merge-panel.preview-results	Sonuçları Önizle
+docx.merge-panel.create-individual-documents	Ayrı Belgeler Oluştur…
+docx.merge-panel.no-recipients	Alıcı yok
+docx.merge-panel.cannot-read-file	Dosya okunamadı
+docx.merge-panel.there-no-recipient-list	Alıcı listesi yok
+docx.merge-panel.there-no-document	Belge yok
+docx.merge-panel.mail-merge	Yazışma Birleştirme
+docx.mail-merge	Yazışma Birleştirme…
+merge.done	{n} alıcı için sonuçlar kaydedildi
+docx.picture-panel.picture-corrections	Resim Düzeltmeleri
+docx.picture-panel.brightness-10-percent	Parlaklık −%10
+docx.picture-panel.brightness-plus-10-percent	Parlaklık +%10
+docx.picture-panel.contrast-10-percent	Kontrast −%10
+docx.picture-panel.contrast-plus-10-percent	Kontrast +%10
+docx.picture-panel.no-recolor	Yeniden Renklendirme Yok
+docx.picture-panel.sepia	Sepya
+docx.picture-panel.color-recolor	Yeniden Renklendir
+docx.picture-panel.washout	Soluk
+docx.picture-panel.black-and-white	Siyah Beyaz %50
+docx.picture-panel.purple	Mor
+docx.picture-panel.saturation	Renk Doygunluğu
+docx.picture-panel.transparency	Saydamlık
+docx.picture-panel.soft-edge	Yumuşak Kenarlar
+docx.merge-panel.field-sort	Sıralanacak alan
+docx.merge-panel.field-value-contains-field-value	alan=değer (içerir: alan~değer)
+docx.merge-panel.filter	Filtre
+docx.merge-panel.recipients-click-leave-out-add	Alıcılar (dışarıda bırakmak veya eklemek için tıklayın)
+docx.index	Dizin
+docx.index.mark	Dizin Girdisi İşaretle
+docx.editing.select-text-mark-index-entry	Dizin girdisi olarak işaretlenecek metni bir paragraf içinde seçin
+docx.editing.changes-were-marked-tracked	Değişiklikler izlenen değişiklik olarak işaretlendi
+docx.editing.documents-combined	Belgeler birleştirildi
+docx.kinsoku.menu	Satır Sonu Karakterleri…
+docx.kinsoku.mode	Kinsoku Kuralı Modu
+docx.kinsoku.mode.normal	Normal
+docx.kinsoku.mode.strict	Sıkı
+docx.kinsoku.rule_label	Kinsoku Ön Ayarları
+docx.kinsoku.rule_normal	Normal (Küçük Kana'ya İzin Ver)
+docx.kinsoku.rule_strict	Sıkı (Standart JIS)
+docx.kinsoku.rule_custom	(Özel Tanımlı)
+docx.kinsoku.title	Satır Sonu Karakterleri
+docx.kinsoku.description	Bir satırın başlayamayacağı veya bitemeyeceği karakterler (tüm belge için). Boş bırakılırsa standart karakterler geri yüklenir
+docx.kinsoku.start	Satır başında olmasın
+docx.kinsoku.end	Satır sonunda olmasın
+docx.kinsoku.apply	Uygula
+docx.kinsoku.cancel	Kapat
+docx.kinsoku.reset	Standartı Geri Yükle
+docx.format.text.color.custom	Diğer Renkler…
+_docx.start-number-first-page	Başlangıç Numarası: {first_page}
+_docx.moved-to-page-page	Sayfa {page} konumuna taşındı
+_docx.moved-to-section-section	{section} bölümüne taşındı
+_docx.moved-to-line-line	{line} satırına taşındı
+_docx.moved-to-bookmark-bm-name	"{bm_name}" yer imine taşındı
+_docx.moved-to-heading-title	"{title}" başlığına taşındı
+_docx.item-name-was-not-found	{item_name} bulunamadı.
+_docx.moved-to-item-name-n	{item_name} {n} konumuna taşındı
+_docx.moved-to-item-name-idx	{item_name} {idx} konumuna taşındı
+_docx.moved-to-bookmark-name	"{name}" yer imine taşındı
+_docx.picture-n	Resim {n}
+_docx.heading-level	Başlık {level}
+_docx.table-rows-rows-columns-columns	Tablo ({rows} satır × {columns} sütun)
+_docx.author-text	{author}: {text}
+_docx.merged-result-n	Birleştirilmiş Sonuç {n}
+_docx.style-st	Stil: {st}
+_docx.label-clear	{label} (Temizle)
+_docx.page-page	Sayfa {page}
+_docx.blue-accent-1	Mavi, Vurgu 1
+_docx.distribute-j	Dağıt (⇧⌘J)
+_docx.double-underline	Çift Altı Çizili
+_docx.thick-underline	Kalın Altı Çizili
+_docx.dash-dot-dot	Kesik-Nokta-Nokta
+_docx.form-choice-1	Seçenek 1
+_docx.form-choice-2	Seçenek 2
+_docx.form-choice-3	Seçenek 3
+_docx.form-item-1	Öğe 1
+_docx.form-item-2	Öğe 2
+_docx.form-item-3	Öğe 3
+_docx.heading-level-skipped-from-prev-to-curr-title	{prev} düzeyinden {curr} düzeyine geçilirken başlık düzeyi atlandı ({title})
+_docx.unclear-link-text-text-use-descriptive-text-that	Belirsiz bağlantı metni ("{text}"). Bağlantının nereye gittiğini belirten bir metin kullanın.
+_docx.check-results-errors-errors-warnings-warnings-no	Denetim sonuçları: {errors} hata, {warnings} uyarı, {notices} ipucu
+_docx.index-heading-symbols	Simgeler
+_docx.no-index-entries-found	Dizin girdisi bulunamadı.
+_docx.hyphen	Kısa Çizgi
+_docx.period	Nokta
+_docx.colon	İki Nokta
+_docx.em-dash	Uzun Çizgi (Em)
+_docx.en-dash	Orta Çizgi (En)
+_docx.caption-seq-figure	SEQ Şekil
+_docx.heading-reference-heading-1	Başlık Başvurusu (Başlık 1)
+_docx.edit-field	Alanı Düzenle
+_docx.decimal	Ondalık
+_docx.dotted-2	Noktalı (…)
+_docx.thick-line	Kalın Çizgi
+_docx.double-line	Çift Çizgi
+_docx.dotted-line	Noktalı Çizgi
+_docx.dashed-line	Kesikli Çizgi
+_docx.dash-dot-line	Kesik-Nokta Çizgi
+_docx.dash-dot-dot-line	Kesik-Nokta-Nokta Çizgi
+_docx.wavy-line	Dalgalı Çizgi
+_docx.merged-result-docx	Birleştirilmiş Sonuç.docx
+_docx.none-2	Yok
+_docx.not-bold	Kalın Değil
+_docx.not-italic	İtalik Değil
+_docx.not-underline	Altı Çizili Değil
+_docx.not-strikethrough	Üstü Çizili Değil
+_docx.remove-bold	Kalını Kaldır
+_docx.remove-italic	İtaliği Kaldır
+_docx.remove-underline	Altı Çizgiyi Kaldır
+_docx.remove-strikethrough	Üstü Çizgiyi Kaldır
+_docx.content-control-placeholder	Metin girmek için buraya tıklayın veya dokunun.
+_docx.building-block-gallery-placeholder	Yapı taşı galerisi öğesi eklemek için buraya tıklayın veya dokunun.
+_docx.repeating-section-placeholder	Bölüm içeriği girmek için buraya tıklayın veya dokunun.
+_docx.group-placeholder	Gruplanmış metin girmek için buraya tıklayın veya dokunun.
+_docx.black	Siyah
+_docx.gray-2	Gri
+_docx.red	Kırmızı
+_docx.blue	Mavi
+_docx.green	Yeşil
+_docx.orange	Turuncu
+_docx.round-dot	Yuvarlak Nokta
+_docx.dash	Çizgi
+_docx.dash-dot	Çizgi Nokta
+_docx.dotted	Noktalı
+_docx.cannot-accept-or-reject-changes-because-track-ch	Değişiklikleri izleme kilitli olduğu için değişiklikler kabul edilemez veya reddedilemez.
+_docx.enter-a-field-code	Bir alan kodu girin.
+_docx.caption-text	Başlık metni
+_docx.caption-text-2	Başlık metni
+_docx.count-results	{count} sonuç
+_docx.in-line-with-text	Metinle Satır İçi
+_docx.tab-stop-position-pt	Sekme Durağı Konumu
+_docx.distribute-horizontally	Yatay Dağıt
+_docx.no-accessibility-issues-were-found-in-the-docume	Belgede erişilebilirlik sorunu bulunamadı.
+_docx.existing-bookmarks	Mevcut Yer İmleri
+_docx.enter-a-label	Bir etiket girin.
+_docx.number-format	Sayı Biçimi
+_docx.change-picture	Resmi Değiştir…
+_docx.enter-a-number-for-the-tab-position	Sekme konumu için bir sayı girin.
+_docx.leader	Dolgu Karakteri
+_docx.distribute-vertically	Dikey Dağıt
+_docx.headings-in-document	Belgedeki Başlıklar
+_docx.field-codes	Alan kodları
+_docx.insert-caption	Başlık Ekle
+_docx.exclude-label-from-caption	Başlıktan etiketi çıkar
+_docx.shapes-and-pictures-n	Şekiller ve Resimler ({n})
+_docx.enter-a-value-greater-than-0-and-up-to-1584	0'dan büyük ve en fazla 1584 olan bir değer girin.
+_docx.tabs-and-leaders	Sekmeler ve Dolgu Karakterleri
+_docx.align-to-margin	Kenar Boşluğuna Hizala
+_docx.track-changes-is-locked-so-it-can-t-be-turned-of	Değişiklikleri İzle kilitli olduğu için kapatılamaz.
+_docx.field-code	Alan Kodu
+_docx.label	Etiket
+_docx.label-2	Etiket
+_docx.include-chapter-number	Bölüm numarasını dahil et
+_docx.floating	Serbest
+_docx.the-document-has-changed-reopen-the-tabs-setting	Belge değişti. Sekmeler ayarlarını yeniden açın.
+_docx.select-the-target-cell-in-the-table	Tablodaki hedef hücreyi seçin.
+_docx.align-to-page	Sayfaya Hizala
+docx.form.properties	İçerik Denetimi Özellikleri…
+docx.control-panel.panel-title	İçerik Denetimi Özellikleri
+docx.control-panel.title	Başlık
+docx.control-panel.tag	Etiket
+docx.control-panel.gallery	Galeri
+docx.control-panel.category	Kategori
+docx.control-panel.section-title	Bölüm Başlığı
+docx.control-panel.no-insert-delete	Bölüm eklemeye veya silmeye izin verme
+docx.control-panel.lock	Kilitleme
+docx.control-panel.lock-none	Kilitli değil
+docx.control-panel.lock-control	İçerik denetimi silinemez
+docx.control-panel.lock-content	İçerik düzenlenemez
+docx.control-panel.lock-both	Silinemez veya düzenlenemez
+docx.control-panel.select-control	İmleci bir içerik denetimine yerleştirin
+docx.new-from-template	Şablondan Yeni…
+docx.merge-panel.address-block	Adres Bloğu
+docx.merge-panel.greeting-line	Selamlama Satırı
+docx.merge-panel.address-block-shown	«Adres Bloğu»
+docx.merge-panel.greeting-line-shown	«Selamlama Satırı»
+docx.merge-panel.rule-placeholder	Kural (ör. IF { MERGEFIELD Age } >= 20 "Yetişkin" "Reşit değil")
+docx.merge-panel.insert-rule	Kural Ekle
+docx.merge-panel.create-separate-documents	Alıcı başına ayrı dosya oluştur…
+_docx.merged-result-stem	Birleştirilmiş Sonuç
+docx.edit.autocorrect	Yazarken Otomatik Düzeltme
+docx.autocorrect-options	Otomatik Düzeltme Seçenekleri…
+docx.autorecover-settings	Otomatik Kurtarma Ayarları…
+docx.recover-unsaved	Kaydedilmemiş Dosyaları Kurtar…
+docx.insert.draw-table	Tablo Çiz
+docx.backup-always	Her Zaman Yedek Kopya Oluştur
+_docx.backup-of-stem	{stem}.wbk yedeği
+docx.table-of-contents.mark-entry	İçindekiler Tablosu Girdisini İşaretle
+docx.table-of-contents.mark-level-1	Düzey 1
+docx.table-of-contents.mark-level-2	Düzey 2
+docx.table-of-contents.mark-level-3	Düzey 3
+docx.table-of-contents.from-entries	Girdilerden İçindekiler Tablosu
+docx.editing.select-text-mark-toc-entry	Bir paragraf içinde, içindekiler tablosu girdisi olarak işaretlenecek metni seçin
+docx.table-of-authorities.mark	Alıntıyı İşaretle
+docx.table-of-authorities.mark-category-1	Davalar
+docx.table-of-authorities.mark-category-2	Kanunlar
+docx.table-of-authorities.mark-category-3	Diğer Kaynaklar
+docx.table-of-authorities.mark-category-4	Kurallar
+docx.table-of-authorities.mark-category-5	İncelemeler
+docx.table-of-authorities.mark-category-6	Yönetmelikler
+docx.table-of-authorities	Kaynak Tablosu
+docx.table-of-authorities.update	Kaynak Tablosunu Güncelle
+docx.editing.select-text-mark-citation	Bir paragraf içinde alıntı olarak işaretlenecek metni seçin
+_docx.toa-category-1	Davalar
+_docx.toa-category-2	Kanunlar
+_docx.toa-category-3	Diğer Kaynaklar
+_docx.toa-category-4	Kurallar
+_docx.toa-category-5	İncelemeler
+_docx.toa-category-6	Yönetmelikler
+_docx.toa-category-custom	Kategori
+_docx.toa-passim	passim
+_docx.no-toa-entries-found	Kaynak tablosu girdisi bulunamadı.
+docx.outline.to-heading	Gövde Metnini Başlık Yap
+docx.outline.to-body	Başlığı Gövde Metni Yap
+docx.merge-panel.new-field-name	Sütun adı
+docx.merge-panel.go-to-number	Numara
+docx.merge-panel.find-recipient-placeholder	Alıcıyı bulmak için metin
+docx.merge-panel.recipient-not-found	Bu metne sahip alıcı yok
+docx.merge-panel.add-recipient	Alıcı Ekle
+docx.merge-panel.select-all	Tümünü Seç
+docx.merge-panel.select-none	Tümünü Temizle
+docx.merge-panel.add-field	Sütun ekle
+docx.merge-panel.go-to	Git
+docx.merge-panel.find-recipient	Bul
+docx.merge-panel.document-type	Belge türü
+docx.merge-panel.type-letters	Mektuplar
+docx.merge-panel.type-email	E-posta İletileri
+docx.merge-panel.type-envelopes	Zarflar
+docx.merge-panel.type-labels	Etiketler
+docx.merge-panel.type-directory	Dizin
+docx.merge-panel.type-normal	Normal Word Belgesi
+docx.merge-panel.envelope-setup	Zarf Ayarları
+docx.merge-panel.apply-envelope	Zarfı Uygula
+docx.merge-panel.sender-address	Gönderen Adresi (İsteğe Bağlı)
+docx.merge-panel.label-setup	Etiket Standartları Ayarları
+docx.merge-panel.create-labels	Etiket Sayfası Oluştur
+docx.merge.match-fields	Alanları Eşleştir…
+docx.merge.auto-match-fields	Alanları Otomatik Eşleştir
+docx.merge.clear-match-fields	Eşleştirmeyi Temizle
+docx.merge-panel.match-fields	Alanları Eşleştir…
+docx.merge-panel.auto-match	Otomatik Eşleştir
+docx.merge-panel.clear-match	Temizle
+docx.merge-panel.match-fields-guide	Alıcı sütunu eşlemesini değiştirmek için standart bir alana tıklayın
+docx.merge-panel.unmatched	(eşleştirilmedi)
+docx.merge.print	Birleştirilmiş Belgeleri Yazdır…
+docx.merge.envelopes	Zarflar…
+docx.merge.labels	Etiketler…
+docx.merge.select-recipients	Alıcıları Seç…
+docx.merge.insert-field	Birleştirme Alanı Ekle
+docx.merge.preview	Sonuçları Önizle
+docx.merge.export-pdf	Birleştirilmiş PDF'yi Dışa Aktar…
+docx.merge-panel.print-range	Yazdırma Aralığı
+docx.merge-panel.print-documents	Belgeleri Yazdır…
+docx.merge-panel.export-pdf	Birleştirilmiş PDF'yi Dışa Aktar…
+docx.merge-panel.range-all	Tümü
+docx.merge-panel.range-current	Geçerli Alıcı
+docx.merge-panel.range-from-to	Başlangıç - Bitiş
+docx.merge-panel.print-from	Başlangıç
+docx.merge-panel.print-to	Bitiş
+docx.merge.printed-count	{n} birleştirilmiş belge yazdırıldı
+docx.merge.exported-pdf-count	{n} birleştirilmiş belge PDF olarak dışa aktarıldı
+docx.merge.print-failed	Birleştirilmiş belgeler yazdırılamadı: {error}
+docx.merge.pdf-failed	Birleştirilmiş PDF dışa aktarılamadı: {error}
+docx.merge.printing	Birleştirilmiş belgeler işleniyor…
+docx.section.chapter	Sayfa Numaralarına Bölüm Numarasını Dahil Et
+docx.section.chapter-none	Dahil etme
+docx.section.chapter-level-1	Başlık 1 sayısı
+docx.section.chapter-level-2	Başlık 2 sayısı
+docx.section.chapter-level-3	Başlık 3 sayısı
+docx.section.chapter-sep-hyphen	Ayırıcı: kısa çizgi (-)
+docx.section.chapter-sep-period	Ayırıcı: nokta (.)
+docx.section.chapter-sep-colon	Ayırıcı: iki nokta (:)
+docx.section.chapter-sep-emdash	Ayırıcı: uzun çizgi
+docx.section.chapter-sep-endash	Ayırıcı: orta çizgi
+docx.view.dark-page	Koyu Mod (Sayfa)
+docx.notes.separator-footnote	Dipnot Ayırıcı
+docx.notes.separator-endnote	Son Not Ayırıcı
+docx.notes.separator-standard	Kısa çizgi
+docx.notes.separator-full	Metin boyunca çizgi
+docx.notes.separator-none	Yok
+docx.language.no-proof	Yazım Denetimi Yapma
+docx.bullet.picture	Resimli Madde İşaretleri…
+docx.text-box-panel.line-style	Çizgi stili
+docx.text-box-panel.line-solid	Düz
+docx.text-box-panel.line-dash	Kesikli
+docx.text-box-panel.line-dot	Noktalı
+docx.text-box-panel.line-dash-dot	Kesik-nokta
+docx.text-box-panel.gradient	Degrade
+docx.text-box-panel.shadow	Gölge
+docx.text-box-panel.glow	Parıltı
+docx.text-box-panel.soft-edge	Yumuşak Kenarlar
+docx.text-box-panel.reflection	Yansıma
+docx.footnote.next	Sonraki Dipnot
+docx.footnote.previous	Önceki Dipnot
+docx.notes.show	Notları Göster
+docx.comments.next	Sonraki Açıklama
+docx.comments.previous	Önceki Açıklama
+docx.blank-page	Boş Sayfa
+docx.picture.reset	Resmi Sıfırla
+docx.text-box-panel.shape-styles	Şekil Stilleri
+docx.cover	Kapak Sayfası
+docx.cover.1	Basit
+docx.cover.2	Bant
+docx.cover.3	Modern
+docx.cover.title-placeholder	Belge Başlığı
+docx.cover.inserted	Kapak sayfası eklendi.
+docx.picture.compress	Resimleri Sıkıştır…
+docx.compress.title	Resimleri Sıkıştır
+docx.compress.options	Sıkıştırma Seçenekleri
+docx.compress.apply-only-selected	Yalnızca bu resme uygula
+docx.compress.delete-cropped	Resimlerin kırpılmış alanlarını sil
+docx.compress.resolution	Çözünürlük
+docx.compress.hd-330-ppi	HD (330 ppi)
+docx.compress.print-220-ppi	Yazdırma (220 ppi)
+docx.compress.web-150-ppi	Web (150 ppi)
+docx.compress.email-96-ppi	E-posta (96 ppi)
+docx.compress.no-smaller	Hiçbir resim daha küçük yapılamaz
+docx.compress.compressed-n	{n} resim sıkıştırıldı ({before} KB → {after} KB)
+docx.options.image-quality	Resim Boyutu ve Kalitesi…
+docx.options.image-quality.heading	Resim Boyutu ve Kalitesi
+docx.options.image.do-not-compress	Dosyadaki resimleri sıkıştırma
+docx.options.image.discard-cropped	Düzenleme verilerini sil
+docx.options.image.default-resolution	Varsayılan Çözünürlük
+docx.options.image.res-high-fidelity	Yüksek doğruluk
+docx.options.image.res-hd	HD (330 ppi)
+docx.options.image.res-print	Yazdırma (220 ppi)
+docx.options.image.res-web	Web (150 ppi)
+docx.options.image.res-email	E-posta (96 ppi)
+docx.options.autorecover	Otomatik Kurtarma ve Kaydetme Seçenekleri…
+docx.options.autorecover.interval	Otomatik Kurtarma bilgilerini şu sıklıkta kaydet
+docx.options.save-frequency.default	Varsayılan aralık (uygulama ayarlarını kullan)
+docx.options.save-frequency.5min	Her 5 dakikada bir
+docx.options.save-frequency.10min	Her 10 dakikada bir
+docx.options.save-frequency.15min	Her 15 dakikada bir
+docx.options.save-frequency.20min	Her 20 dakikada bir
+docx.options.save-frequency.30min	Her 30 dakikada bir
+docx.options.save-frequency.off	Bu belge için Otomatik Kurtarmayı devre dışı bırak
+docx.options.autorecover.disable-doc	Yalnızca bu belge için Otomatik Kurtarmayı devre dışı bırak
+docx.options.font-embedding	Yazı Tiplerini Dosyaya Göm…
+docx.options.font.embed	Yazı tiplerini dosyaya göm
+docx.options.font.save-subset	Yalnızca belgede kullanılan karakterleri göm (dosya boyutunu küçültmek için en iyisi)
+docx.options.font.embed-system	Yaygın sistem yazı tiplerini gömme
+docx.options.compatibility	Uyumluluk Seçenekleri…
+docx.options.compat.mode	Bu belgeyi şu sürümde oluşturulmuş gibi düzenle
+docx.options.compat.mode-word2013	Microsoft Word 2013-2021 / 365 (Mod 15)
+docx.options.compat.mode-word2010	Microsoft Word 2010 (Mod 14)
+docx.options.compat.mode-word2007	Microsoft Word 2007 (Mod 12)
+docx.options.compat.mode-word2003	Microsoft Word 2003 (Mod 11)
+docx.options.compat.use-fe-layout	Doğu Asya satır sonu kurallarını kullan
+docx.options.compat.shift-return	SHIFT-RETURN ile biten satırda karakter aralıklarını genişletme
+docx.drop-cap	Büyük Harf (Drop Cap)
+docx.drop-cap.none	Yok
+docx.drop-cap.drop	Metne Gömülü
+docx.drop-cap.margin	Kenarda
+docx.drop-cap.lines	Yükseklik (satır)
+docx.drop-cap.lines.2	2 satır
+docx.drop-cap.lines.3	3 satır
+docx.drop-cap.lines.4	4 satır
+docx.drop-cap.lines.5	5 satır
+docx.drop-cap.distance	Metinden uzaklık
+docx.drop-cap.distance.0	0 nk
+docx.drop-cap.distance.3	3 nk
+docx.drop-cap.distance.6	6 nk
+docx.drop-cap.distance.12	12 nk
+docx.shape.align-text	Metin Hizalama
+docx.shape.align-text.top	Üst
+docx.shape.align-text.middle	Orta
+docx.shape.align-text.bottom	Alt
+docx.design.effects	Efektler
+docx.design.effects.applied	Tema efektleri "{name}" olarak değiştirildi
+docx.design.effects.office	Office (Standart)
+docx.design.effects.office_2007_2010	Office 2007 - 2010
+docx.design.effects.metro	Metro
+docx.design.effects.aspect	Aspect
+docx.design.effects.apex	Apex
+docx.design.effects.slate	Slate
+docx.design.effects.median	Median
+docx.design.effects.glossy	Glossy
+docx.design.effects.bubbles	Bubbles
+docx.design.effects.shadow	Gölge
+docx.merge.check-errors	Hataları Denetle
+docx.merge-panel.check-errors	Hataları Denetle
+docx.merge-panel.error-check.no-recipients	Alıcı listesi yüklenmedi.
+docx.merge-panel.error-check.no-fields	Belgede birleştirme alanı bulunamadı.
+docx.merge-panel.error-check.missing-fields	Alıcı listesinde bulunamayan alanlar: {fields}
+docx.merge-panel.error-check.empty-records	{count} boş kayıt bulundu.
+docx.merge-panel.error-check.passed	Yazışma birleştirme hatası bulunamadı ({count} kayıt, {field_count} alan).
+docx.picture.artistic-effects	Sanatsal Efektler
+docx.picture.artistic-effects.applied	Sanatsal efekt uygulandı.
+docx.picture.artistic-effects.none	Yok
+docx.picture.artistic-effects.marker	İşaretleyici
+docx.picture.artistic-effects.pencil-grayscale	Kurşun Kalem Gri Tonlama
+docx.picture.artistic-effects.chalk-sketch	Tebeşir Eskizi
+docx.picture.artistic-effects.blur	Bulanıklaştır
+docx.picture.artistic-effects.glass	Cam
+docx.picture.artistic-effects.paint-strokes	Fırça Darbeleri
+docx.picture.artistic-effects.cutout	Kesme
+docx.picture.artistic-effects.mosaic-bubbles	Mozaik Balonları
+docx.picture.artistic-effects.glow-edges	Kenarları Parlat
+docx.picture.styles	Resim Stilleri
+docx.picture.styles.applied	Resim stili uygulandı.
+docx.picture.styles.simple-white	Basit Çerçeve, Beyaz
+docx.picture.styles.simple-black	Basit Çerçeve, Siyah
+docx.picture.styles.thick-black	Kalın Çerçeve, Siyah
+docx.picture.styles.round-rect	Yuvarlatılmış Dikdörtgen
+docx.picture.styles.ellipse	Oval / Elips
+docx.picture.styles.soft-edge	Yumuşak Kenarlı Çerçeve
+docx.picture.styles.drop-shadow	Gölgeli Çerçeve
+docx.picture.styles.reflection	Yansımalı Çerçeve
+docx.picture.effects	Resim Efektleri
+docx.picture.effects.applied	Resim efekti uygulandı.
+docx.picture.effects.shadow	Gölge
+docx.picture.effects.shadow.none	Yok
+docx.picture.effects.shadow.outer	Dış
+docx.picture.effects.shadow.inner	İç
+docx.picture.effects.reflection	Yansıma
+docx.picture.effects.reflection.none	Yok
+docx.picture.effects.reflection.tight	Sıkı Yansıma
+docx.picture.effects.reflection.half	Yarım Yansıma
+docx.picture.effects.glow	Parıltı
+docx.picture.effects.glow.none	Yok
+docx.picture.effects.glow.blue	Mavi
+docx.picture.effects.glow.orange	Turuncu
+docx.picture.effects.glow.yellow	Sarı
+docx.picture.effects.soft-edge	Yumuşak Kenarlar
+docx.picture.effects.soft-edge.none	Yok
+docx.picture.effects.soft-edge.1pt	1 nk
+docx.picture.effects.soft-edge.2_5pt	2,5 nk
+docx.picture.effects.soft-edge.5pt	5 nk
+docx.picture.effects.soft-edge.10pt	10 nk
+docx.picture.effects.soft-edge.25pt	25 nk
+docx.picture.effects.soft-edge.50pt	50 nk
+docx.picture.remove-background	Arka Planı Kaldır (Saydam Renk)
+docx.picture.remove-background.applied	Resim için saydam arka plan rengi ayarlandı.
+docx.picture.remove-background.reset	Resim için saydam arka plan rengi sıfırlandı.
+docx.shape.edit-shape	Şekli Düzenle
+docx.shape.edit-shape.applied	Şekil geometrisi değiştirildi.
+docx.shape.edit-shape.change-shape	Şekli Değiştir
+docx.shape.edit-shape.rect	Dikdörtgen
+docx.shape.edit-shape.round-rect	Yuvarlatılmış Dikdörtgen
+docx.shape.edit-shape.ellipse	Oval
+docx.shape.edit-shape.triangle	İkizkenar Üçgen
+docx.shape.edit-shape.diamond	Elmas
+docx.shape.edit-shape.right-arrow	Sağ Ok
+docx.shape.edit-shape.heart	Kalp
+docx.shape.edit-shape.star5	5 Köşeli Yıldız
+docx.shape.edit-shape.callout	Yuvarlatılmış Dikdörtgen Açıklama
+docx.shape.edit-shape.edit-points	Noktaları Düzenle
+docx.shape.edit-shape.points-on	Şekil noktalarını düzenlemeye başlandı.
+docx.shape.edit-shape.points-off	Şekil noktalarını düzenleme bitti.
+docx.shape.wordart-styles	WordArt Stilleri
+docx.shape.wordart-styles.applied	WordArt stili uygulandı.
+docx.shape.wordart-styles.style1	Dolgu: Siyah, Metin 1
+docx.shape.wordart-styles.style2	Dolgu: Mavi, Vurgu 1, Gölge
+docx.shape.wordart-styles.style3	Dolgu: Turuncu, Vurgu 2, Anahat
+docx.shape.wordart-styles.style4	Dolgu: Mor, Yansıma
+docx.shape.wordart-styles.style5	Dolgu: Altın, Vurgu 4, Kalın
+docx.shape.text-effects	Metin Efektleri
+docx.shape.text-effects.applied	Metin efekti uygulandı.
+docx.shape.text-effects.fill	Metin Dolgusu
+docx.shape.text-effects.fill.black	Siyah
+docx.shape.text-effects.fill.blue	Mavi
+docx.shape.text-effects.fill.orange	Turuncu
+docx.shape.text-effects.fill.red	Kırmızı
+docx.shape.text-effects.fill.green	Yeşil
+docx.shape.text-effects.fill.white	Beyaz
+docx.shape.text-effects.outline	Metin Anahattı
+docx.shape.text-effects.outline.none	Anahat Yok
+docx.shape.text-effects.outline.black	Siyah
+docx.shape.text-effects.outline.blue	Mavi
+docx.shape.text-effects.outline.orange	Turuncu
+docx.shape.text-effects.shadow	Gölge
+docx.shape.text-effects.shadow.none	Yok
+docx.shape.text-effects.shadow.outer	Dış
+docx.shape.text-effects.shadow.inner	İç
+docx.shape.text-effects.reflection	Yansıma
+docx.shape.text-effects.glow	Parıltı
+docx.reference.insert-citation	Alıntı Ekle
+docx.reference.bibliography	Kaynakça
+docx.reference.bibliography.update	Kaynakçayı Güncelle
+docx.reference.citation.inserted	"{tag}" alıntısı eklendi.
+docx.reference.bibliography.inserted	Kaynakça eklendi ({count} girdi).
+docx.reference.bibliography.updated	Kaynakça güncellendi ({count} girdi).
+docx.reference.bibliography.heading	Kaynakça
+docx.reference.bibliography.no-citations	Geçerli belgede kaynak yok.
+docx.reference.citation.default-tag	Kaynak
+docx.quick-parts	Hızlı Bölümler
+docx.quick-parts.panel	Hızlı Bölümler Paneli...
+docx.quick-parts.autotext	Otomatik Metin
+docx.quick-parts.prop	Belge Özelliği
+docx.quick-parts.prop.title	Başlık
+docx.quick-parts.prop.author	Yazar
+docx.quick-parts.prop.subject	Konu
+docx.quick-parts.prop.company	Şirket
+docx.quick-parts.prop.comments	Açıklamalar
+docx.quick-parts.prop.createdate	Oluşturma Tarihi
+docx.quick-parts.prop.savedate	Kaydetme Tarihi
+docx.quick-parts.prop.page	Sayfa Numarası
+docx.quick-parts.prop.numpages	Toplam Sayfa
+docx.quick-parts.prop.filename	Dosya Adı
+docx.quick-parts.field	Alan...
+docx.quick-parts.organizer	Yapı Taşları Düzenleyicisi...
+docx.quick-parts.author	Yazar
+docx.quick-parts.title	Başlık
+docx.quick-parts.subject	Konu
+docx.quick-parts.createdate	Oluşturma Tarihi
+docx.quick-parts.filename	Dosya Adı
+docx.quick-parts.numpages	Sayfa Sayısı
+docx.quick-parts.save-selection	Seçimi Hızlı Bölümler Galerisine Kaydet...
+docx.quick-parts.building-blocks	Yapı Taşları ve Otomatik Metin
+docx.quick-parts.name	Ad
+docx.quick-parts.gallery	Galeri
+docx.quick-parts.category	Kategori
+docx.quick-parts.description	Açıklama
+docx.quick-parts.content	İçerik
+docx.quick-parts.scope	Kaydetme Yeri
+docx.quick-parts.options	Seçenekler
+docx.quick-parts.save	Kaydet
+docx.quick-parts.cancel	İptal
+docx.quick-parts.insert	Ekle
+docx.quick-parts.delete	Sil
+docx.quick-parts.filter-placeholder	Yapı taşlarında ara...
+docx.quick-parts.no-blocks	Kayıtlı yapı taşı yok
+docx.math.panel	Denklem Paneli...
+docx.math.builtin	Yerleşik Denklemler
+docx.math.builtin.quadratic	İkinci Dereceden Denklem Formülü
+docx.math.builtin.binomial	Binom Teoremi
+docx.math.builtin.circle-area	Dairenin Alanı
+docx.math.builtin.pythagorean	Pisagor Teoremi
+docx.math.builtin.fourier	Fourier Serisi
+docx.math.builtin.taylor	Taylor Açılımı
+docx.math.structures	Yapılar
+docx.math.convert	Dönüşümler
+docx.math.struct.fraction	Kesir
+docx.math.struct.script	Üst/Alt Simge
+docx.math.struct.radical	Kök
+docx.math.struct.integral	İntegral
+docx.math.struct.large-op	Büyük Operatör
+docx.math.struct.brackets	Parantez
+docx.math.struct.function	İşlev
+docx.math.struct.accent	Aksan
+docx.math.struct.limit	Limit
+docx.math.struct.matrix	Matris
+docx.math.convert.professional	Profesyonel (2B)
+docx.math.convert.linear	Doğrusal (1B)
+docx.math.convert.display	Görüntüleme
+docx.math.convert.inline	Satır İçi
+docx.math.mode.unicodemath	UnicodeMath
+docx.math.mode.latex	LaTeX
+docx.math.mode.display	Görüntüleme
+docx.math.insert	Denklem Ekle
+docx.math.error.empty	Lütfen bir matematiksel ifade girin.
+docx.math.error.invalid	Geçersiz matematiksel ifade.
+docx.math.title	Denklem
+docx.math.hint	Denklemi girin (UnicodeMath veya LaTeX)
+docx.math.format-label	Giriş Biçimi
+docx.math.layout-label	Yerleşim
+docx.quick-parts.doc-property	Belge Özellikleri
+docx.quick-parts.custom-field	Özel Alan Kodu
+docx.math.inline	Satır İçi
+docx.math.display	Görüntüleme
+docx.insert.icon	Simgeler…
+docx.insert.smartart	SmartArt
+docx.insert.wordart	WordArt
+docx.insert.wordart-styles	WordArt Stilleri
+docx.wordart.style1	Stil 1
+docx.wordart.style2	Stil 2
+docx.wordart.style3	Stil 3
+docx.wordart.style4	Stil 4
+docx.wordart.style5	Stil 5
+docx.wordart.style6	Stil 6
+_docx.smartart-step-1	Adım 1
+_docx.smartart-step-2	Adım 2
+_docx.smartart-step-3	Adım 3
+_docx.smartart-item-1	Öğe 1
+_docx.smartart-item-2	Öğe 2
+_docx.smartart-item-3	Öğe 3
+_docx.smartart-phase-1	Aşama 1
+_docx.smartart-phase-2	Aşama 2
+_docx.smartart-phase-3	Aşama 3
+_docx.smartart-leader	Lider
+_docx.smartart-manager	Yönetici
+_docx.smartart-member	Üye
+_docx.smartart-elem-a	Öğe A
+_docx.smartart-elem-b	Öğe B
+_docx.smartart-quad-1	Çeyrek 1
+_docx.smartart-quad-2	Çeyrek 2
+_docx.smartart-quad-3	Çeyrek 3
+_docx.smartart-quad-4	Çeyrek 4
+_docx.smartart-top	Üst
+_docx.smartart-middle	Orta
+_docx.smartart-base	Taban
+docx.insert.icon-categories	Kategoriye Göre Simgeler…
+docx.inspect-document	Belgeyi Denetle…
+docx.inspect-panel.title	Belge Denetleyicisi
+docx.inspect-panel.inspect-hint	Belgede kişisel bilgi ve gizli içeriği denetleyin ve kaldırın.
+docx.inspect-panel.document-properties	Belge Özellikleri ve Kişisel Bilgiler
+docx.inspect-panel.removed-properties	Belge özellikleri ve kişisel bilgiler kaldırıldı
+docx.inspect-panel.no-properties	Belge özellikleri veya kişisel bilgi bulunamadı
+docx.inspect-panel.comments	Açıklamalar
+docx.inspect-panel.removed-comments	Tüm açıklamalar kaldırıldı
+docx.inspect-panel.no-comments	Açıklama bulunamadı
+docx.inspect-panel.revisions	Gözden Geçirme ve İzlenen Değişiklikler
+docx.inspect-panel.removed-revisions	Tüm gözden geçirmeler kabul edildi
+docx.inspect-panel.no-revisions	Gözden geçirme bulunamadı
+docx.inspect-panel.headers-footers	Üst ve Alt Bilgiler
+docx.inspect-panel.removed-headers-footers	Tüm üst ve alt bilgiler kaldırıldı
+docx.inspect-panel.no-headers-footers	Üst veya alt bilgi bulunamadı
+docx.inspect-panel.hidden-text	Gizli Metin
+docx.inspect-panel.removed-hidden-text	Tüm gizli metinler kaldırıldı
+docx.inspect-panel.no-hidden-text	Gizli metin bulunamadı
+docx.inspect.remove-all	Tümünü Kaldır
+docx.inspect-panel.reinspect	Yeniden Denetle
+docx.inspect-panel.reinspection-complete	Yeniden denetleme tamamlandı
+docx.compat.title	Uyumluluk Denetleyicisi
+docx.compat.summary-hint	Word'ün önceki sürümlerinde kaybolabilecek veya bozulabilecek özellikleri denetleyin
+docx.compat.recheck	Yeniden Denetle
+docx.compat.no-issues	Uyumluluk sorunu bulunamadı
+docx.compat.clean-desc	Bu belge Word'ün önceki sürümleriyle tam uyumludur.
+docx.compat.significant-loss	Önemli işlev kaybı
+docx.compat.minor-loss	Küçük sadakat kaybı
+docx.compat.jump	Git
+docx.compat.math-title	Denklemler (OMML)
+docx.compat.math-desc	Denklemler resimlere dönüştürülür ve Office 2007'den önceki Word sürümlerinde düzenlenemez.
+docx.compat.smartart-title	SmartArt Grafikleri
+docx.compat.smartart-desc	SmartArt grafikleri tek bir çizim nesnesine dönüştürülür ve artık düzenlenemez.
+docx.compat.content-control-title	İçerik Denetimleri
+docx.compat.content-control-desc	İçerik denetimleri standart metne dönüştürülür; özellikleri ve koruması kaybolur.
+docx.compat.text-effects-title	Gelişmiş Yazı Tipi Efektleri ve OpenType Özellikleri
+docx.compat.text-effects-desc	OpenType özellikleri ve yazı tipi efektleri önceki sürümlerde desteklenmez, standart metin olarak görüntülenir.
+docx.compat.shape-effects-title	Gelişmiş Şekil Efektleri
+docx.compat.shape-effects-desc	Şekil yansımaları, yumuşak kenarlar ve 3B efektler önceki sürümlerde sadeleştirilir veya kaldırılır.
+_docx.title-value	Başlık: {value}
+_docx.author-value	Yazar: {value}
+_docx.subject-value	Konu: {value}
+_docx.keywords-value	Anahtar Sözcükler: {value}
+_docx.comments-value	Açıklamalar: {value}
+_docx.category-value	Kategori: {value}
+_docx.manager-value	Yönetici: {value}
+_docx.company-value	Şirket: {value}
+_docx.last-modified-by-value	Son Değiştiren: {value}
+_docx.custom-properties-count	Özel Özellikler ({count})
+_docx.found-details	Bulunan: {details}
+_docx.count-comments-found	{count} açıklama bulundu
+_docx.count-revisions-found	{count} izlenen değişiklik bulundu
+_docx.count-headers-footers-found	{count} üst ve alt bilgi bulundu
+_docx.count-hidden-text-found	{count} gizli metin parçası bulundu
+_docx.items	öğe
+_docx.para-item	Paragraf {para}
+docx.print-settings	Yazdırma Ayarları…
+docx.print-panel.title	Yazdırma Ayarları
+docx.print-panel.section.range	Yazdırma Aralığı
+docx.print-panel.range.all	Tüm Sayfaları Yazdır
+docx.print-panel.range.current	Geçerli Sayfayı Yazdır
+docx.print-panel.range.selection	Seçimi Yazdır
+docx.print-panel.range.custom	Özel Aralık
+docx.print-panel.custom-placeholder	ör. 1-3, 5, s2, p1s2-p3s2
+docx.print-panel.custom-hint	Sayfa ve/veya bölüm numaralarını girin (ör. 1-3, 5, s2, p1s2-p3s2)
+docx.print-panel.section.subset	Sayfa Seçimi
+docx.print-panel.subset.all	Aralıktaki tüm sayfalar
+docx.print-panel.subset.odd	Yalnızca tek sayfaları yazdır
+docx.print-panel.subset.even	Yalnızca çift sayfaları yazdır
+docx.print-panel.section.copies-duplex	Kopyalar ve Çift Taraflı
+docx.print-panel.copies	Kopya
+docx.print-panel.collate	Harmanla (1,2,3  1,2,3)
+docx.print-panel.duplex.one-sided	Tek Yüze Yazdır
+docx.print-panel.duplex.both-long	İki Yüze Yazdır (Uzun kenar)
+docx.print-panel.duplex.both-short	İki Yüze Yazdır (Kısa kenar)
+docx.print-panel.duplex.manual	İki Yüzü Elle Yazdır
+docx.print-panel.section.nup	Sayfa Sayısı (Sayfa Başına)
+docx.print-panel.nup.1	Sayfa başına 1 sayfa
+docx.print-panel.nup.2	Sayfa başına 2 sayfa
+docx.print-panel.nup.4	Sayfa başına 4 sayfa
+docx.print-panel.nup.6	Sayfa başına 6 sayfa
+docx.print-panel.nup.8	Sayfa başına 8 sayfa
+docx.print-panel.nup.16	Sayfa başına 16 sayfa
+docx.print-panel.page-border	Sayfa kenarlıklarını çiz
+docx.print-panel.section.options	Yazdırma Seçenekleri
+docx.print-panel.summary	{pages} / {total} sayfa ({copies} kopya)
+docx.print-panel.print	Yazdır
+docx.print-panel.no-pages-selected	Yazdırılacak sayfa seçilmedi.
+docx.print-panel.invalid-range-token	Geçersiz sayfa belirtimi: '{token}'
+docx.print-panel.section-not-found	Belirtilen bölüm bulunamadı: '{section}'
+docx.print-panel.page-in-section-not-found	{section} bölümünde {page} numaralı sayfa bulunamadı
+docx.print-panel.page-out-of-range	Belirtilen {page} numaralı sayfa aralık dışında (toplam {total} sayfa)
+docx.reference.source-manager	Kaynak Yöneticisi…
+docx.source-manager.title	Kaynak Yöneticisi
+docx.source-manager.master-list	Ana Liste
+docx.source-manager.current-list	Geçerli Liste
+docx.source-manager.copy-to-current	Belgeye Kopyala
+docx.source-manager.copy-to-master	Ana Listeye Kopyala
+docx.source-manager.new	Yeni…
+docx.source-manager.edit	Düzenle…
+docx.source-manager.delete	Sil
+docx.source-manager.insert-citation	Alıntı Ekle
+docx.source-manager.preview-title	Önizleme
+docx.source-manager.citation-preview	Alıntı
+docx.source-manager.bib-preview	Kaynakça
+docx.source-manager.form.new-title	Kaynak Oluştur
+docx.source-manager.form.edit-title	Kaynağı Düzenle
+docx.source-manager.form.tag	Etiket Adı
+docx.source-manager.form.type	Kaynak Türü
+docx.source-manager.form.author	Yazar
+docx.source-manager.form.title	Başlık
+docx.source-manager.form.year	Yıl
+docx.source-manager.form.publisher	Yayıncı
+docx.source-manager.form.city	Şehir
+docx.source-manager.form.url	URL
+docx.source-manager.form.save	Kaydet
+docx.source-manager.filter-placeholder	Ara (etiket, yazar, başlık)…
+docx.reference.source.type.book	Kitap
+docx.reference.source.type.book-section	Kitap Bölümü
+docx.reference.source.type.journal-article	Dergi Makalesi
+docx.reference.source.type.report	Rapor
+docx.reference.source.type.website	Web Sitesi
+docx.reference.source.type.proceedings	Konferans Bildirileri
+docx.reference.source.type.misc	Çeşitli
+docx.review.spelling-grammar	Yazım ve Dilbilgisi…
+docx.review.thesaurus	Eş Anlamlılar Sözlüğü…
+docx.thesaurus.title	Eş Anlamlılar Sözlüğü
+docx.thesaurus.search-placeholder	Aramak için bir sözcük girin…
+docx.thesaurus.search-btn	Ara
+docx.thesaurus.insert	Ekle
+docx.thesaurus.insert-tooltip	Seçili metni bu eş anlamlı sözcükle değiştir
+docx.thesaurus.copy-tooltip	Panoya kopyala
+docx.thesaurus.lookup-tooltip	Bu sözcüğün eş anlamlılarını bul
+docx.thesaurus.no-results	"{word}" için eş anlamlı bulunamadı.
+docx.thesaurus.hint	Başka bir sözcükle veya temel biçimiyle arayın.
+docx.thesaurus.empty-prompt	Belgede bir sözcük seçin veya yukarıya bir sözcük yazarak arayın.
+docx.thesaurus.no-selection-error	Değiştirilecek metin veya sözcük seçili değil.
+docx.thesaurus.replaced-msg	"{word}" ile değiştirildi.
+docx.thesaurus.copied-msg	"{word}" panoya kopyalandı.
+docx.view.immersive-reader	Sürükleyici Okuyucu
+docx.immersive.title	Sürükleyici Okuyucu
+docx.immersive.close	✕ Sürükleyici Okuyucu'yu Kapat
+docx.immersive.column-width	Sütun Genişliği
+docx.immersive.width.very-narrow	Çok Dar
+docx.immersive.width.narrow	Dar
+docx.immersive.width.moderate	Orta
+docx.immersive.width.wide	Geniş
+docx.immersive.page-color	Sayfa Rengi
+docx.immersive.color.none	Yok
+docx.immersive.color.sepia	Sepya
+docx.immersive.color.inverse	Ters
+docx.immersive.color.soft-yellow	Yumuşak Sarı
+docx.immersive.color.soft-blue	Yumuşak Mavi
+docx.immersive.text-spacing	Metin Aralığı
+docx.immersive.syllables	Heceler
+docx.immersive.syllables-active	Heceler Etkin
+docx.immersive.line-focus	Satır Odağı
+docx.immersive.focus.off	Yok
+docx.immersive.focus.one-line	1 Satır
+docx.immersive.focus.three-lines	3 Satır
+docx.immersive.focus.five-lines	5 Satır
+docx.immersive.focus.up	Önceki Satır
+docx.immersive.focus.down	Sonraki Satır
+docx.view.mini-toolbar	Mini Araç Çubuğu
+docx.mini.grow-font	Yazı Tipi Boyutunu Artır
+docx.mini.shrink-font	Yazı Tipi Boyutunu Azalt
+docx.mini.bold	Kalın
+docx.mini.italic	İtalik
+docx.mini.underline	Altı Çizili
+docx.mini.strikethrough	Üstü Çizili
+docx.mini.highlight	Metin Vurgu Rengi
+docx.mini.font-color	Yazı Tipi Rengi
+docx.mini.bullet	Madde İşaretleri
+docx.mini.numbered	Numaralandırma
+docx.mini.format-painter	Biçim Boyacısı
+docx.view.screentips	Ekran İpuçları
+docx.view.screentips.show-descriptions	Ekran ipuçlarında özellik açıklamalarını göster
+docx.view.screentips.dont-show-descriptions	Ekran ipuçlarında özellik açıklamalarını gösterme
+docx.view.screentips.dont-show	Ekran ipuçlarını gösterme
+docx.tip.desc.bold	Metninizi kalın yapın.
+docx.tip.desc.italic	Metninizi italik yapın.
+docx.tip.desc.underline	Metninizin altını çizin.
+docx.tip.desc.strikethrough	Bir şeyin üzerine çizgi çekerek üstünü çizin.
+docx.tip.desc.highlight	Metninizi parlak bir renkle vurgulayarak öne çıkarın.
+docx.tip.desc.font-color	Metninizin rengini değiştirin.
+docx.edit.drag-select	Sürükle ve Seçim Seçenekleri
+docx.edit.drag-drop	Sürükle-bırak ile metin düzenlemeye izin ver
+docx.edit.select-word	Seçerken sözcüğün tamamını otomatik seç
+docx.file.repair	Belgeyi Aç ve Onar…
+docx.repair.title	Belgeyi Onar
+docx.repair.desc	Bozuk Word belgelerinin (.docx) XML söz dizimini, eksik bölümlerini ve belge yapılarını otomatik olarak onarır.
+docx.repair.file-label	Onarılacak belge
+docx.repair.browse-btn	Gözat…
+docx.repair.prompt-file	Bozuk Word belgesini seçin
+docx.repair.mode-label	Onarım Modu
+docx.repair.mode-repair	Aç ve Onar (Standart)
+docx.repair.mode-repair-desc	XML etiket dengesini düzeltir ve eksik bölümleri biçimlendirmeyi koruyarak yeniden oluşturur.
+docx.repair.mode-recover-text	Herhangi Bir Dosyadan Metni Kurtar
+docx.repair.mode-recover-text-desc	Bozuk herhangi bir dosyadan kullanılabilir tüm metin parçalarını ve paragrafları ayıklayıp kurtarır.
+docx.repair.execute-btn	Onar ve Aç
+docx.repair.success-msg	Belge başarıyla onarıldı ve açıldı.
+docx.repair.error-no-file	Lütfen onarılacak bir dosya belirtin.
+docx.repair.error-not-found	Belirtilen dosya bulunamadı.
+docx.repair.error-read	Dosya okunamadı
+docx.repair.error-failed	Onarım başarısız oldu
+docx.repair.close-btn	Kapat
+docx.repair.show-report-btn	Onarım Raporunu Göster
+docx.repair.banner-default	Bozuk belge onarıldı ve açıldı.
+docx.repair.banner-tag	Onarıldı
+docx.repair.banner-advice	İçeriği denetleyin ve yeni bir dosya adıyla kaydedin.
+docx.repair.banner-close	Kapat
+docx.template.attach	Şablonlar ve Eklentiler…
+docx.template.title	Şablonlar ve Eklentiler
+docx.template.desc	Stilleri otomatik olarak güncellemek için bir belge şablonu ekleyin.
+docx.template.current_status	Geçerli Şablon
+docx.template.attached_file	Eklendi
+docx.template.normal_template	Normal şablon (varsayılan)
+docx.template.path_label	Şablon Yolu (.dotx, .dotm, .docx)
+docx.template.path_placeholder	Dosya yolunu girin
+docx.template.apply	Ekle
+docx.template.detach	Ekleme Kaldır
+docx.template.link_styles	Belge stillerini otomatik güncelle
+docx.template.link_styles_desc	Açılışta belge stillerini şablondan güncelle (w:linkStyles)
+docx.template.update_now	Stilleri Şimdi Güncelle
+docx.template.update_now_desc	Belirtilen şablon dosyasındaki en son stilleri hemen al
+docx.template.attached	Şablon başarıyla eklendi
+docx.template.detached	Şablon başarıyla kaldırıldı
+docx.template.updated	Stiller başarıyla güncellendi
+docx.template.no_path	Lütfen bir şablon dosyası yolu belirtin
+docx.template.close	Kapat
+docx.list.define-style	Yeni Liste Stili Tanımla…
+docx.list.define-style.title	Yeni Liste Stili Tanımla
+docx.list.define-style.name	Ad
+docx.list.define-style.name-placeholder	Liste stili adı
+docx.list.define-style.level	Değiştirilecek düzey
+docx.list.define-style.format	Bu düzey için numara biçimi
+docx.list.define-style.prefix	Önek
+docx.list.define-style.suffix-text	Sonek
+docx.list.define-style.start-at	Başlangıç
+docx.list.define-style.align	Hizalama
+docx.list.define-style.follow-number	Numaradan sonra
+docx.list.define-style.indent-left	Sol girinti
+docx.list.define-style.indent-hanging	Asılı girinti
+docx.list.define-style.add	Ekle
+docx.list.define-style.cancel	İptal
+docx.list.styles	Liste Stilleri
+docx.list.styles.empty	(Liste stili yok)
+docx.align.left	Sola
+docx.align.center	Ortala
+docx.align.right	Sağa
+docx.file.convert	Uyumluluk Modunu Dönüştür
+docx.file.convert.done	Belge en son biçime dönüştürüldü (Word 2013-2024)
+docx.infobar.compat.title	[Uyumluluk Modu]
+docx.infobar.compat.message	Bu belge Uyumluluk Modunda. Tüm yeni özellikleri kullanmak için geçerli biçime dönüştürün.
+docx.infobar.compat.convert	En Son Biçime Dönüştür
+docx.compat.current-mode	Geçerli Belge Biçimi
+docx.design.themes	Temalar
+docx.design.themes.office	Office
+docx.design.themes.office_2013_2022	Office 2013 - 2022
+docx.design.themes.office_2007_2010	Office 2007 - 2010
+docx.design.themes.facet	Facet
+docx.design.themes.gallery	Gallery
+docx.design.themes.integral	Integral
+docx.design.themes.ion	Ion
+docx.design.themes.organic	Organic
+docx.design.themes.retrospect	Retrospect
+docx.design.themes.slice	Slice
+docx.design.themes.customize	Tema Renklerini ve Yazı Tiplerini Düzenle…
+docx.design.themes.applied	"{name}" teması uygulandı
+docx.design.theme-colors	Renkler
+docx.design.theme-colors.office	Office
+docx.design.theme-colors.office_2013_2022	Office 2013 - 2022
+docx.design.theme-colors.office_2007_2010	Office 2007 - 2010
+docx.design.theme-colors.grayscale	Gri Tonlama
+docx.design.theme-colors.blue_warm	Mavi Sıcak
+docx.design.theme-colors.blue	Mavi
+docx.design.theme-colors.blue_green	Mavi Yeşil
+docx.design.theme-colors.green	Yeşil
+docx.design.theme-colors.orange	Turuncu
+docx.design.theme-colors.red_orange	Kırmızı Turuncu
+docx.design.theme-colors.violet	Mor
+docx.design.theme-colors.aspect	Aspect
+docx.design.theme-colors.median	Median
+docx.design.theme-colors.customize	Renkleri Özelleştir…
+docx.design.theme-colors.applied	"{name}" teması renkleri uygulandı
+docx.design.theme-colors.custom-applied	Özel tema renkleri ve yazı tipleri uygulandı
+docx.picture.edit-wrap-points	Kaydırma Noktalarını Düzenle
+docx.picture.wrap-points.rect	Dikdörtgen
+docx.picture.wrap-points.diamond	Elmas
+docx.picture.wrap-points.octagon	Sekizgen
+docx.picture.wrap-points.inset	İçe Girik
+docx.picture.wrap-points.reset	Kaydırma Noktalarını Sıfırla
+docx.picture.wrap-points.add-vertex	Köşe Ekle
+docx.master-doc	Ana Belge
+docx.master-doc.panel	Ana Belge ve Alt Belgeler…
+docx.master-doc.title	Ana Belge ve Alt Belgeler
+docx.master-doc.target-label	Alt Belge Dosya Yolu (.docx)
+docx.master-doc.insert	Alt Belge Ekle
+docx.master-doc.create-from-heading	Başlıktan Alt Belge Oluştur
+docx.master-doc.toggle-expand	Alt Belgeleri Genişlet / Daralt
+docx.master-doc.lock	Alt Belgeyi Kilitle
+docx.master-doc.unlink	Alt Belgenin Bağlantısını Kaldır (Ana Belgeye Birleştir)
+docx.master-doc.merge	Bitişik Alt Belgeleri Birleştir
+docx.master-doc.split	Alt Belgeyi Böl
+docx.master-doc.empty	(Alt belge yok)
+docx.master-doc.collapsed-tag	[Daraltıldı]
+docx.ink	Çiz (Mürekkep)
+docx.ink.panel	Mürekkep Açıklaması ve Çizim Araçları…
+docx.ink.title	Çiz (Mürekkep)
+docx.ink.tools	Çizim Araçları
+docx.ink.pen	Kalem
+docx.ink.pencil	Kurşun Kalem
+docx.ink.highlighter	Fosforlu Kalem
+docx.ink.eraser	Silgi
+docx.ink.lasso	Kement Seçimi
+docx.ink.draw-with-mouse	Dokunmatik / Fare ile Çiz
+docx.ink.ink-to-shape	Mürekkebi Şekle Dönüştür (Otomatik)
+docx.ink.convert-now	Seçili Mürekkebi Şekle Dönüştür
+docx.ink.ink-editor	Mürekkep Düzenleyici (Jestler)
+docx.ink.thickness	Kalınlık
+docx.ink.color	Kalem Rengi
+docx.ink.effects	Mürekkep Efektleri
+docx.ink.effect.none	Düz
+docx.ink.effect.rainbow	Gökkuşağı
+docx.ink.effect.galaxy	Galaksi
+docx.ink.effect.lava	Lav
+docx.ink.effect.ocean	Okyanus
+docx.ink.effect.rosegold	Gül Altını
+docx.ink.effect.gold	Altın
+docx.ink.effect.silver	Gümüş
+docx.ink.effect.bronze	Bronz
+docx.ink.actions	Seçili Mürekkep İşlemleri
+docx.ink.select-all	Tüm Mürekkebi Seç
+docx.ink.erase-selected	Seçili Mürekkebi Sil
+docx.ink.erase-all	Tüm Mürekkebi Sil
+docx.ink.status.drawn	Mürekkep çizgisi eklendi
+docx.ink.status.converted-shape	Mürekkep şekle dönüştürüldü
+docx.ink.status.erased	Mürekkep silindi
+docx.ink.status.selected-count	{count} mürekkep çizgisi seçildi
+docx.ink.status.gesture-delete	Jest: Üstü çizilerek metin silindi
+docx.ink.status.gesture-select	Jest: Daire çizilerek metin seçildi
+docx.ink.status.gesture-highlight	Jest: Metin vurgulandı
+docx.ink.status.gesture-space	Jest: Boşluk eklendi
+docx.file.convert-format	Belge Biçimini Dönüştür ve Dışa Aktar…
+docx.convert.title	Belge Biçimini Dönüştür
+docx.convert.desc	Word 97-2003 (.doc), RTF, Düz Metin, HTML veya OpenDocument (.odt) biçimine dışa aktarın ya da bu biçimlerden ve PDF'den içe aktarın.
+docx.convert.format.doc	Word 97-2003 Belgesi (.doc)
+docx.convert.format.rtf	Zengin Metin Biçimi (.rtf)
+docx.convert.format.txt	Düz Metin (.txt)
+docx.convert.format.html	Web Sayfası (.html)
+docx.convert.format.odt	OpenDocument Metni (.odt)
+docx.convert.format.md	Markdown Belgesi (.md)
+docx.convert.export-title	Başka Bir Biçime Dışa Aktar
+docx.convert.export-path	Çıktı dosyası yolu
+docx.convert.export-btn	Dışa Aktar
+docx.convert.import-title	Dış Biçimden veya PDF'den İçe Aktar ve Dönüştür
+docx.convert.import-desc	Kaynak dosya yolu (.doc / .rtf / .txt / .html / .odt / .pdf)
+docx.convert.import-btn	Dönüştür ve Aç
+docx.convert.exported	Belge dışa aktarıldı
+docx.convert.imported	Belge içe aktarıldı ve dönüştürüldü
+docx.convert.error-no-path	Lütfen bir dosya yolu girin
+docx.convert.close	Kapat
+docx.screen-reader	Ekran Okuyucu Gezintisi…
+docx.screen-reader.title	Ekran Okuyucu Gezintisi
+docx.screen-reader.current	Geçerli İmleç Duyurusu
+docx.screen-reader.prev	Önceki Yer İşareti
+docx.screen-reader.next	Sonraki Yer İşareti
+docx.screen-reader.filter.all	Tümü
+docx.screen-reader.filter.headings	Başlıklar
+docx.screen-reader.filter.tables	Tablolar
+docx.screen-reader.filter.graphics	Grafikler
+docx.screen-reader.filter.links	Bağlantılar
+docx.screen-reader.filter.lists	Listeler
+docx.screen-reader.filter.comments	Açıklamalar
+docx.screen-reader.filter.footnotes	Dipnotlar
+docx.screen-reader.filter.fields	Alanlar
+docx.read-aloud	Sesli Oku…
+docx.read-aloud.title	Sesli Okuma
+docx.read-aloud.speaking	Şu anda okunan paragraf
+docx.read-aloud.prev	Önceki
+docx.read-aloud.next	Sonraki
+docx.read-aloud.play	Oynat
+docx.read-aloud.pause	Duraklat
+docx.read-aloud.speed	Okuma Hızı
+docx.read-aloud.voice	Ses Seçimi
+docx.read-aloud.voice.default	Sistem Varsayılan Sesi
+docx.read-aloud.voice.kyoko	Kyoko (Japonca, Kadın)
+docx.read-aloud.voice.otoya	Otoya (Japonca, Erkek)
+docx.read-aloud.voice.samantha	Samantha (İngilizce, Kadın)
+docx.read-aloud.voice.alex	Alex (İngilizce, Erkek)
+docx.quick-parts.gallery.quick-parts	Hızlı Bölümler
+docx.quick-parts.gallery.auto-text	Otomatik Metin
+docx.quick-parts.gallery.custom	Özel
+docx.quick-parts.option.content-only	Yalnızca içeriği ekle
+docx.quick-parts.option.paragraph	İçeriği kendi paragrafında ekle
+docx.quick-parts.option.page	İçeriği kendi sayfasında ekle
+docx.quick-parts.scope.global	Tüm belgeler
+docx.quick-parts.scope.document	Bu belge
+docx.quick-parts.default-category	Genel
+docx.quick-parts.default-name	Yeni Yapı Taşı
+docx.quick-parts.name-required	Lütfen bir ad girin.
+docx.quick-parts.registered	"{name}" yapı taşı kaydedildi.
+docx.quick-parts.inserted	"{name}" yapı taşı eklendi.
+docx.quick-parts.deleted	"{name}" yapı taşı silindi.
+docx.quick-parts.save-title	Yeni Yapı Taşı Oluştur
+docx.quick-parts.field.page	PAGE (sayfa numarası)
+docx.quick-parts.field.numpages	NUMPAGES (toplam sayfa)
+docx.quick-parts.field.filename	FILENAME (dosya adı)
+docx.quick-parts.field.autotext	AUTOTEXT (otomatik metin)
+docx.quick-parts.field.date	DATE (bugünün tarihi)
+docx.quick-parts.field.time	TIME (geçerli saat)
+docx.source-manager.added-current	"{tag}" geçerli belgeye eklendi.
+docx.source-manager.saved-master	"{tag}" ana listeye kaydedildi.
+docx.source-manager.deleted-master	"{tag}" ana listeden silindi.
+docx.source-manager.deleted-current	"{tag}" geçerli belgeden silindi.
+docx.source-manager.tag-placeholder	Etiket (ör. Smith2024)
+docx.source-manager.author-placeholder	Yazar (ör. Ahmet Yılmaz)
+docx.source-manager.title-placeholder	Başlık
+docx.source-manager.year-placeholder	Yıl (ör. 2024)
+docx.source-manager.publisher-placeholder	Yayıncı
+docx.source-manager.city-placeholder	Şehir (ör. İstanbul)
+docx.source-manager.tag-required	Lütfen bir etiket adı girin.
+docx.source-manager.saved-master2	"{tag}" ana listeye kaydedildi.
+docx.source-manager.saved-current	"{tag}" geçerli belgeye kaydedildi.
+docx.source-manager.citation-inserted	"{tag}" alıntısı eklendi.
+docx.list-style.default-name	Özel Liste
+docx.print-panel.range.no-selection	seçim yok
+docx.print-panel.pages-of-total	/ {total} sayfa
+docx.template.parse-error	Ayrıştırma hatası: {error}
+docx.template.no-word-data	Şablonda Word belge verisi yok.
+docx.template.no-document	Açık belge yok.
+docx.template.updated-count	{title} ({n})
+docx.view.view-mode	Görüntüleme Modu
+docx.color-panel.text-color	Yazı Tipi Rengi
+
+docx.ruler.horizontal	Yatay cetvel
+docx.compress.target	Hedef
+docx.compress.entire-file	Tüm dosya
+docx.compress.selected-picture	Seçili resim
+docx.paragraph-panel.line-type	Satır aralığı türü
+docx.tab-panel.registered-stops	Kayıtlı sekme durakları
+docx.tab-panel.no-stops	Bir konum girin ve sekme durağı eklemek için Ayarla'yı seçin
+color.editor.palette	Palet
+color.editor.current	Geçerli renk
+color.editor.previous	Önceki renk
+color.editor.hue	Ton
+color.editor.saturation	Doygunluk
+color.editor.brightness	Parlaklık
+color.editor.red	Kırmızı
+color.editor.green	Yeşil
+color.editor.blue	Mavi
+
+docx.tab-panel.operation-help	Ayarla, konum, hizalama ve dolgu karakterini birlikte kaydeder; aynı konumdaki durağın yerine geçer. Silmek için bir satır seçip Temizle'yi kullanın. Uygula listeyi belgeye kaydeder.
+merge.flow.title	Birleştirilmiş belgeler oluştur
+merge.flow.recipients	Alıcılar
+merge.flow.compose	Oluştur
+merge.flow.preview	Önizleme
+merge.flow.output	Çıktı
+merge.flow.start-title	Alıcıları hazırlayın
+merge.flow.start-help	Listedeki her alıcı için kişiselleştirilmiş bir belge oluşturun.
+merge.flow.load	Alıcı dosyasını yükle…
+merge.flow.formats	Biçimler: XLSX, CSV, TSV, XLS, XLSM
+merge.flow.equation	Alıcı listesi + bu belge → kişiselleştirilmiş mektuplar
+merge.flow.edit-recipients	Alıcıları düzenle…
+merge.flow.count	{n} seçili / {total} toplam
+merge.flow.target-count	{n} alıcı seçili
+merge.flow.new-list	Alıcı listesi oluştur…
+merge.flow.name	Ad
+merge.flow.company	Şirket
+merge.flow.address	Adres
+merge.flow.compose-title	Belgeye alan ekleme
+merge.flow.compose-help	Belgede bir ekleme noktasına tıklayın, ardından aşağıdan bir alan seçin.
+merge.flow.advanced	Adres, selamlama ve koşullar
+merge.flow.condition	Koşullu metin ekle…
+merge.flow.preview-title	Sonuçları gözden geçirin
+merge.flow.preview-help	Kişiselleştirilmiş belgeyi görmek için alıcıları değiştirin.
+merge.flow.fields	Alanlar
+merge.flow.result	Sonuçlar
+merge.flow.output-title	Oluştur veya yazdır
+merge.flow.output-help	Bir çıktı yöntemi seçin, ardından dahil edilecek alıcıları belirleyin.
+merge.flow.document	Belge oluştur
+merge.flow.pdf	PDF olarak kaydet
+merge.flow.print	Yazdır
+merge.flow.back	Geri
+merge.flow.next-compose	Oluştur
+merge.flow.next-preview	Gözden Geçir
+merge.flow.next-output	Çıktı
+merge.flow.settings	Çıktı ayarları
+merge.flow.recipient-help	İşaretli alıcılar dahil edilir. Sırasını değiştirmek için üç çizgili tutamacı sürükleyin.
+merge.flow.filter	Alıcıları filtrele…
+merge.flow.columns	Sütunları düzenle…
+merge.flow.confirm-recipients	Tamam
+merge.flow.import-title	Alıcı dosyasını gözden geçir
+merge.flow.import-help	Sayfayı ve başlık satırını denetleyin. Önizleme ilk beş kaydı gösterir.
+merge.flow.sheet	İçe aktarılacak sayfa
+merge.flow.header	İlk satırı sütun adları olarak kullan
+merge.flow.import-confirm	İçe Aktar
+merge.flow.columns-help	Sütun ekleyin veya kaldırın. Belgeye eklenmiş alanlar değişmez.
+merge.flow.recipient-draft	Değişiklikler alıcı listesini onayladığınızda kaydedilir.
+merge.flow.filter-help	Tam eşleşme için Sütun=Değer, kısmi eşleşme için Sütun~Değer kullanın. Temizlemek için boş bırakın.
+merge.flow.condition-help	Bir alan değerine göre farklı metin ekleyin.
+merge.flow.condition-field	Sınanacak alan
+merge.flow.equals	Değer şuna eşit olduğunda
+merge.flow.yes	Eşleştiğinde metin
+merge.flow.no	Aksi halde metin
+merge.flow.kind-help	Bir belge türü seçin. Zarflar ve etiketler belge düzenini de değiştirir.
+merge.flow.combine	Belge gruplama
+merge.flow.one-file	Tek dosyada birleştir
+merge.flow.separate-file	Alıcı başına bir dosya oluştur
+merge.flow.output-location	Kaydetme konumunu veya yazıcıyı sonraki pencerede seçin.
+merge.flow.column-number	Sütun {n}
+merge.flow.data	Veri
+merge.flow.unsupported	Lütfen XLSX, CSV, TSV, XLS veya XLSM alıcı dosyası seçin.
+merge.flow.invalid-data	Sütun adları benzersiz ve boş olmayan olmalı ve en az bir alıcı bulunmalıdır.
+merge.flow.filter-simple-help	Bir alan ve karşılaştırma seçin, ardından bir değer girin. Temizlemek için boş bırakın.
+merge.flow.contains	İçerir
+merge.flow.exact	Eşittir
+merge.flow.filter-value	Eşleşecek değer
+merge.review.fields-list	Eklenecek birleştirme alanları
+merge.review.row-number	Alıcı {n}
+merge.review.no-issues	Birleştirme alanı sorunu bulunamadı.
+merge.review.issue-count	{n} öğe gözden geçirilmeli
+merge.review.empty-field	{name}: {field} boş
+merge.review.missing-field	"{field}" alanı alıcı listesinde yok
+merge.review.more-issues	Hâlâ boş alanlar var. Alıcı listesini gözden geçirin.
+merge.review.continue-empty	Boş alanlarla çıktı al
+merge.review.fix-missing	Belgeyi incelemek ve alanı veya alıcı listesini düzeltmek için bir öğe seçin.
+merge.review.actual-output	Bu çıktı: {n} alıcı
+merge.review.more-recipients	ve {n} tane daha
+merge.review.invalid-range	Seçili alıcı listesi içinde geçerli bir başlangıç ve bitiş konumu girin.
+merge.review.output-range	Çıktı alınacak alıcılar (hedef listedeki konumlar)
+merge.review.current-recipient	Geçerli alıcı: {name}
+merge.review.all-view	Tümünü göster
+merge.review.targets-view	Yalnızca hedefler
+merge.review.filtered-out	Filtrelendi
+merge.review.included	Dahil
+merge.review.excluded	Hariç
+merge.review.target	Hedef
+merge.review.edit-row	Bu alıcıyı düzenle
+merge.review.delete-row	Bu alıcıyı sil
+merge.review.move-up	Alıcıyı yukarı taşı
+merge.review.move-down	Alıcıyı aşağı taşı
+merge.review.drag-row	Alıcıların sırasını değiştirmek için sürükleyin
+merge.review.recipient-help	İşaretli alıcılar çıktıya alınır. Koşullarıyla hariç tutulan alıcıları geri getirmek için filtreyi temizleyin.
+merge.review.recipients-title	Alıcı listesini düzenle
+merge.review.clear-filter	Filtreyi temizle
+merge.review.list-counts	Gösterilen {shown} · Hedef {target} · Toplam {total}
+merge.review.select-visible	Gösterilen alıcıları dahil et
+merge.review.clear-visible	Gösterilen hedefleri hariç tut
+merge.review.header-row	İçe aktarma aralığının ilk satırını başlık olarak kullan
+merge.review.import-advanced	Aralığı ve başlıkları değiştir…
+merge.review.import-range-help	Satır ve sütunlar kaynaktaki 1 tabanlı konumları kullanır. Önizlemeyi güncellemek için aralığı uygulayın.
+merge.review.start-row	İlk satır
+merge.review.end-row	Son satır
+merge.review.start-column	İlk sütun
+merge.review.end-column	Son sütun
+merge.review.apply-range	Aralığı uygula
+merge.review.rename-headers	Başlık adlarını düzenle
+merge.review.invalid-headers	Boş veya yinelenen başlık adlarını düzeltin.
+merge.review.invalid-import-range	Dosya içinde geçerli bir satır ve sütun aralığı girin.
+merge.review.save-list	Alıcı listesini XLSX olarak kaydet…
+merge.review.copy-help	İçe aktarılmış bir kopyayı düzenliyorsunuz. Kaynak dosya değişmedi.
+merge.review.resume-help	Düzenlenmiş alıcıları XLSX olarak kaydedin ve bir dahaki sefere yükleyin. Tüm satır değerleri kaydedilir; filtreler ve dahil etme seçimleri kaydedilmez.
+merge.review.list-saved	Alıcı listesi XLSX olarak kaydedildi.
+merge.review.kind-help	Bir belge türü seçin. Zarflar ve etiketler geçerli belgenin gövdesini değiştirir.
+merge.review.replace-warning	Bu işlem geçerli belgenin tüm gövdesini kaldırıp zarf veya etiket düzeniyle değiştirir. Yalnızca kağıt boyutunu değiştirmez. Uyguladıktan sonra geri alabilirsiniz.
+merge.review.replace-ack	Geçerli belge gövdesini değiştir
+merge.review.replace-action	Gövdeyi değiştir ve uygula
+merge.review.resume-short	Alıcılar belgede saklanmaz. Daha sonra devam etmek için XLSX olarak kaydedin ve yükleyin.
+merge.review.select-all-header	Gösterilen tüm alıcıları seç
+
+docx.list.define-style.text-example	Örneğin ön ek Bölüm ve sonek : verildiğinde Bölüm 1:, Bölüm 2: vb. oluşur.
+
+shape.effects.basic	Temel
+shape.effects.decoration	Süsleme
+shape.effects.gradient-angle	Açı
+shape.effects.stop-position	Durak konumu
+shape.effects.stop-color	Durak rengi
+shape.effects.shadow-color	Renk
+shape.effects.shadow-transparency	Saydamlık
+shape.effects.shadow-size	Boyut
+shape.effects.shadow-blur	Bulanıklık
+shape.effects.shadow-angle	Açı
+shape.effects.shadow-distance	Uzaklık
+shape.effects.glow-color	Renk
+shape.effects.glow-transparency	Saydamlık
+shape.effects.glow-size	Boyut
+shape.effects.soft-size	Genişlik
+shape.effects.reflection-transparency	Saydamlık
+shape.effects.reflection-size	Boyut
+shape.effects.reflection-blur	Bulanıklık
+shape.effects.reflection-distance	Uzaklık
+shape.effects.remove-stop	Durağı kaldır
+shape.effects.enable-0	Degradeyi etkinleştir
+shape.effects.enable-1	Gölgeyi etkinleştir
+shape.effects.enable-2	Parıltıyı etkinleştir
+shape.effects.enable-3	Yumuşak kenarları etkinleştir
+shape.effects.enable-4	Yansımayı etkinleştir
+
+docx.find.replace-next	Geçerli eşleşmeyi değiştir ve sonrakini bul
+docx.quick-parts.tab.parts	Parçalar
+docx.quick-parts.tab.properties	Özellikler
+docx.quick-parts.tab.fields	Alanlar
+docx.selection-pane.object-number	Nesne {number}
+docx.selection-pane.object-name	Nesne
+
+docx.fit-text.title	Metni Sığdır
+docx.fit-text.width	Genişlik
+docx.fit-text.characters	kar
+docx.fit-text.no-selection	Seçim yok. Biraz metin seçip yeniden deneyin.
+docx.align.distribute-line	Dağıtılmış (Satır)
+docx.tate-chu-yoko.fit-line	Satıra sığdır
+_docx.tab-leader-hyphen	Kısa çizgiler
+_docx.tab-leader-underscore	Alt çizgiler
+_docx.tab-leader-heavy	Kalın çizgi
+_docx.tab-leader-middle-dot	Orta noktalar
+_docx.tab-bar	Dikey çubuk
+_docx.tab-num	Liste
+docx.marks.page-break	Sayfa Sonu
+docx.marks.column-break	Sütun Sonu
+docx.header-footer.close	Üst ve Alt Bilgiyi Kapat
+docx.view.marks.optional-hyphens	İsteğe bağlı kısa çizgiler
+docx.view.marks.anchors	Nesne çapaları
+docx.page-setup.tab-other	Düzen
+docx.page-setup.columns	Sütunlar
+docx.page-setup.columns-unit	sütun
+docx.page-setup.grid-spec	Izgara
+docx.page-setup.grid-default	Izgara yok
+docx.page-setup.grid-lines	Yalnızca satır ızgarası belirtin
+docx.page-setup.grid-lines-chars	Satır ve karakter ızgarası belirtin
+docx.page-setup.grid-snap	El yazısı kağıdı (karakterlere yasla)
+docx.page-setup.orientation	Yön
+docx.page-setup.paper-kind	Kağıt boyutu
+docx.page-setup.paper-a5	A5 (148 x 210 mm)
+docx.page-setup.paper-b4	B4 (257 x 364 mm)
+docx.page-setup.paper-legal	Legal (8,5 x 14 in)
+docx.page-setup.paper-custom	Özel
+docx.page-setup.apply-to	Uygulanacak yer
+docx.page-setup.apply-all	Tüm belge
+docx.page-setup.apply-section	Bu bölüm
+docx.page-setup.bad-columns	1 ile 12 arasında tam sayı sütun sayısı girin.
+docx.page-setup.bad-char-pitch	0'dan büyük bir karakter aralığı girin.
+docx.page-setup.genko-style	El yazısı kağıdı stili
+docx.page-setup.genko-none	El yazısı kağıdı yok
+docx.page-setup.genko-grid	Kareli el yazısı kağıdı
+docx.page-setup.genko-underline	Çizgili el yazısı kağıdı
+docx.page-setup.genko-frame	Dış çerçeveli el yazısı kağıdı
+docx.page-setup.genko-color	Çizgi rengi
+docx.page-setup.genko-color-green	Yeşil
+docx.page-setup.genko-color-black	Siyah
+docx.page-setup.genko-color-red	Kırmızı
+docx.page-setup.genko-color-blue	Mavi
+docx.page-setup.genko-color-gray	Gri
+docx.font-panel.nothing-changed	Uygulanacak değişiklik yok.
+docx.paragraph-panel.nothing-changed	Uygulanacak değişiklik yok.
+docx.edit-blocked.protected	Belge korunuyor (veya son olarak işaretli, salt okunur); bu değişiklik yapılamaz.
+docx.style-panel.east-asian-font	Doğu Asya
+docx.style-panel.latin-font	Latince
+docx.style-panel.theme-body-latin	+Gövde
+docx.style-panel.theme-heading-latin	+Başlıklar
+docx.style-panel.theme-body-east-asian	+Gövde Asya
+docx.style-panel.theme-heading-east-asian	+Başlıklar Asya
+docx.odt-unkept.headers	üst bilgi ve alt bilgiler
+docx.odt-unkept.notes	dipnotlar ve son notlar
+docx.odt-unkept.comments	açıklamalar
+docx.odt-unkept.shapes	şekiller ve metin kutuları
+docx.odt-unkept.layout	sayfa yapısı, paragraf girintileri ve aralıkları, numaralandırma, tablo kenarlıkları ve genişlikleri
+docx.odt-unkept.controls	form ve içerik denetimleri (onay kutuları, açılır listeler vb.; gösterdikleri metin olarak kalır)
+docx.odt-unkept.table-styles	tablo stilleri (başlık satırlarının ve bantların biçimi; tablolar görünümünü korur)

@@ -10,7 +10,7 @@ use ibis_doc_model::{
     CellAlign, CellRange, CellValue, Command, EmuRect, Fill, Geometry, Shape, ShapeId, ShapeKind, SlideId, TextBody,
 };
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// In-memory RGBA pixel buffer for rasterizing sheet elements to PNG.
@@ -22,6 +22,7 @@ pub(crate) struct ImageBuffer {
 }
 
 impl ImageBuffer {
+    // limit-ok: sized by the text, list or cells already held, not by a number read from a file
     pub(crate) fn new(width: u32, height: u32, bg: [u8; 4]) -> Self {
         let size = (width * height * 4) as usize;
         let mut pixels = Vec::with_capacity(size);
@@ -382,6 +383,7 @@ fn range_edges(sheet: &ibis_doc_model::Sheet, range: CellRange) -> (Vec<f64>, Ve
     (xs, ys)
 }
 
+// limit-ok: sized by the text, list or cells already held, not by a number read from a file
 fn xml_escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
@@ -421,6 +423,9 @@ fn border_stroke(line: ibis_doc_model::BorderLine) -> (f64, &'static str) {
     }
 }
 
+/// The most cells a range may have to be copied as an SVG picture (one sheet's rows: a limit of ibisOffice, not measured with Excel).
+const MAX_PICTURE_CELLS: usize = 1_048_576;
+
 /// A cell range as vector graphics (an SVG): fills, grid lines, borders and text (as text, in the cell's font, so it
 /// stays sharp at any size and a receiver that reads SVG gets the text). The columns and rows are the widths and heights
 /// the sheet has. The text is placed by the cell's alignment and the font's ascent and descent; a cell's text is clipped to
@@ -437,6 +442,10 @@ pub fn sheet_range_svg(sheet: &ibis_doc_model::Sheet, range: CellRange) -> Optio
     }
     let columns = (range.last_column - range.first_column + 1) as usize;
     let rows = (range.last_row - range.first_row + 1) as usize;
+    // A selection of whole columns is a million rows by columns of cells: as many cells as that are not drawn as one picture (the bitmap path below is clamped to a screen).
+    if rows.saturating_mul(columns) > MAX_PICTURE_CELLS {
+        return None;
+    }
     // Merged cells: the top-left cell covers the whole merge (cut at the range), the others are covered.
     let mut covered = std::collections::HashSet::new();
     let mut spans = std::collections::HashMap::new();
@@ -594,7 +603,7 @@ fn last_column_of(spans: &std::collections::HashMap<(u32, u32), (u32, u32)>, row
 }
 
 #[ibis_office_macros::editor_ext(CopyPicture)]
-impl SlideEditor {
+impl BaseEditor {
     /// Render selected cell range as a PNG image.
     pub(crate) fn render_range_as_picture(&self, range: CellRange) -> Option<Vec<u8>> {
         let (_, sheet) = self.current_sheet()?;
@@ -747,7 +756,7 @@ impl SlideEditor {
             if let Some(png) = self.render_shape_as_picture(shape_id) {
                 let image = gpui_kit::Image {
                     format: gpui_kit::ImageFormat::Png,
-                    bytes: png,
+                    bytes: png.into(),
                     id: 0,
                 };
                 cx.write_to_clipboard(gpui_kit::ClipboardItem::new_image(&image));
@@ -781,7 +790,7 @@ impl SlideEditor {
             if let Some(png) = self.render_range_as_picture(range) {
                 let image = gpui_kit::Image {
                     format: gpui_kit::ImageFormat::Png,
-                    bytes: png,
+                    bytes: png.into(),
                     id: 0,
                 };
                 cx.write_to_clipboard(gpui_kit::ClipboardItem::new_image(&image));

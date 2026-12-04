@@ -17,7 +17,7 @@ use gpui_kit::*;
 use ibis_doc_model::{Command, SheetCommand};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -27,7 +27,7 @@ pub(crate) struct UnhideWindowPanel {
 }
 
 #[ibis_office_macros::editor_ext(WindowHide)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn is_workbook_window_hidden(&self) -> bool {
         self.document.presentation().is_workbook_window_hidden()
     }
@@ -186,7 +186,7 @@ impl SlideEditor {
     }
 
     /// When workbook window is hidden, render an empty workspace placeholder.
-    pub(crate) fn render_hidden_workbook_view(&mut self, _window: &mut Window, cx: &mut Context<SlideEditor>) -> AnyElement {
+    pub(crate) fn render_hidden_workbook_view(&mut self, _window: &mut Window, cx: &mut Context<BaseEditor>) -> AnyElement {
         let is_locked = self.is_workbook_windows_locked();
         let placeholder = v_flex()
             .id("hidden-workspace")

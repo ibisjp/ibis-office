@@ -11,6 +11,7 @@ use std::f32::consts::PI;
 use std::sync::Arc;
 
 use gpui_kit::prelude::FluentBuilder as _;
+use ibis_office_base::body_picture;
 use gpui_kit::*;
 use ibis_doc_model::{
     AutoShape, Color as DocColor, EMU_PER_POINT, EmuRect, Fill, Geometry, LineCap, LineEnd,
@@ -97,10 +98,12 @@ pub mod format_hooks {
     }
 
     pub fn sheet_element(sheet: &Arc<Sheet>, frame: EmuRect, scale: f32, res: &Resources) -> Div {
-        (hooks().sheet_element)(sheet, frame, scale, res)
+        crate::picture_cache::begin_frame_for_element();
+        gpui_kit::ParentElement::child((hooks().sheet_element)(sheet, frame, scale, res), super::release_dropped_on_paint())
     }
     pub fn page_element(document: &Arc<FlowDocument>, index: usize, frame: EmuRect, scale: f32, res: &Resources) -> Div {
-        (hooks().page_element)(document, index, frame, scale, res)
+        crate::picture_cache::begin_frame_for_element();
+        gpui_kit::ParentElement::child((hooks().page_element)(document, index, frame, scale, res), super::release_dropped_on_paint())
     }
     pub fn slicer_element(slicer: &Slicer, frame: EmuRect, scale: f32) -> Div {
         (hooks().slicer_element)(slicer, frame, scale)
@@ -174,6 +177,7 @@ impl SoftGroup {
 impl SoftGroups {
     /// The groups of `slide` that have a soft edge, and the leaf shapes of each (the innermost group with a soft edge owns a shape).
     fn of_slide(slide: &Slide) -> Self {
+        // limit-ok: groups nest as the reader allows: the XML of a part is read to at most ibis_ooxml::MAX_ELEMENT_NESTING (256) levels
         fn walk(group: &ibis_doc_model::ShapeGroup, out: &mut SoftGroups) {
             let mut index = None;
             if let Some(rad) = group.soft_edge.filter(|r| *r > 0) {
@@ -202,25 +206,26 @@ impl SoftGroups {
 pub struct Resources {
     /// Color and contrast rendering mode (Color, Grayscale, HighContrast).
     pub color_mode: ColorMode,
+    // image-cache-ok: the pictures of an Office document (pptx, docx, xlsx) kept in the document's own `Resources` for as long as the document is open, not the pages of a fixed layout file: to be folded into the shared cache (#323, a follow-up).
     pub images: HashMap<MediaId, Arc<Image>>,
     /// Encoded data of pictures that can be wrapped in SVG to rotate them.
     sources: std::cell::RefCell<HashMap<MediaId, (crate::picture_svg::Encoding, Arc<[u8]>)>>,
     /// Rotated pictures made so far, with their bounds relative to the frame.
-    rotated: std::cell::RefCell<HashMap<RotatedKey, (Arc<Image>, EmuRect)>>,
+    rotated: std::cell::RefCell<crate::picture_cache::PictureCache<RotatedKey, (Arc<Image>, EmuRect)>>,
     /// Pictures cut to the outlines of shapes they fill, by picture and a
     /// hash of the outline.
-    clipped: std::cell::RefCell<HashMap<(MediaId, u64), Arc<Image>>>,
+    clipped: std::cell::RefCell<crate::picture_cache::PictureCache<(MediaId, u64), Arc<Image>>>,
     /// Pictures recoloured as duotones, by picture and colours (and with a
     /// colour made clear, by picture and that colour twice).
-    duotones: std::cell::RefCell<HashMap<(MediaId, ibis_doc_model::Rgb, ibis_doc_model::Rgb), Arc<Image>>>,
+    duotones: std::cell::RefCell<crate::picture_cache::PictureCache<(MediaId, ibis_doc_model::Rgb, ibis_doc_model::Rgb), Arc<Image>>>,
     /// Those SVG pictures (rotated, cut and recoloured) rasterized ahead,
     /// by the image's id: see `rasterize_svg_pictures`.
-    rasters: std::cell::RefCell<HashMap<u64, Arc<RenderImage>>>,
-    /// Pictures scaled down to their drawn pixel size so GPUI's bilinear
-    /// sampler does not alias fine lines (`m1_downscaled_picture_is_averaged`).
-    downscaled: std::cell::RefCell<HashMap<(MediaId, u32, u32), Arc<RenderImage>>>,
+    rasters: std::cell::RefCell<crate::picture_cache::PictureCache<u64, Arc<RenderImage>>>,
     /// The average colour of pictures, by picture (`mean_color`).
     mean_colors: std::cell::RefCell<HashMap<MediaId, ibis_doc_model::Rgb>>,
+    /// The pictures (by the id of their bytes) that could not be decoded, so that they are not tried again at each frame (`svg_picture`).
+    #[cfg_attr(target_family = "wasm", allow(dead_code))]
+    broken_pictures: std::cell::RefCell<std::collections::HashSet<u64>>,
     /// Decoding the pictures and fonts, on other threads.
     pub preload: crate::preload::Preload,
     /// Formats of all media, for labelling pictures that cannot be drawn.
@@ -246,7 +251,7 @@ pub struct Resources {
     pub animate_pictures: std::cell::Cell<bool>,
     /// The GIFs put in after the file was opened (not decoded ahead), decoded with all their frames when the slide
     /// show first draws them.
-    live_gifs: std::cell::RefCell<HashMap<MediaId, Arc<RenderImage>>>,
+    live_gifs: std::cell::RefCell<crate::picture_cache::PictureCache<MediaId, Arc<RenderImage>>>,
     /// What the text of the slide being drawn wraps round (`Resources::set_wrap`).
     slide_wrap: std::cell::RefCell<std::rc::Rc<SlideWrap>>,
     /// The soft-edged groups of the slide being drawn (`Resources::set_wrap`).
@@ -261,6 +266,8 @@ pub struct Resources {
     pub hide_document_text: bool,
     /// Word documents: the body is drawn faint while the header or footer is edited (the text is shown: `hide_document_text` off).
     pub dim_document_text: bool,
+    /// A table's cells with no border drawn with a dashed grid line on the screen (Word's View Gridlines; never in print, PDF or an image; #355 R13).
+    pub table_gridlines: bool,
     /// Word documents: the page is shown dark (表示 > ダークモード: a dark paper, the black of text and lines light), on the screen only.
     pub dark_page: bool,
     /// Word documents: the headings (paragraph ids) shown collapsed; what is under them is
@@ -279,6 +286,14 @@ pub struct Resources {
     pub print_scale: std::cell::Cell<f64>,
     /// Worksheets: the columns and rows of the limited grid this window shows (限られたグリッド表示, #273), set when the workspace is laid out; `None`: the whole grid.
     pub grid_limit: std::cell::Cell<Option<(u32, u32)>>,
+    /// Worksheets that run right to left: the width of the page the workspace scrolls (EMU), the width the columns are turned over in (`sheet_view::canvas_size`); set when the workspace is laid out (0: not known).
+    pub sheet_page_width: std::cell::Cell<i64>,
+    /// The zoom (pixels per EMU) and the distance of the window from the right end (column A) in EMU of a sheet that runs right to left, as of the last frame: a zoom keeps the distance, not the pixels.
+    pub sheet_from_right: std::cell::Cell<(f32, f32)>,
+    /// The width the row headers (at the right of a sheet that runs right to left) took in pixels when the page was last worked out: a change of it (the outline's strip comes or goes) moves the cells, not the distance of the window from the right end.
+    pub sheet_margin: std::cell::Cell<f32>,
+    /// The width (px) of the first pane's columns of a split sheet that runs right to left, as room at the page's right end: the pane at the left can be scrolled back to them (K0129 T58).
+    pub sheet_split_room: std::cell::Cell<f32>,
     /// Where each printed page of the sheet starts (row tops and column lefts in EMU of the sheet),
     /// set by the export with the scale: a fill does not reach back over the page's edge.
     pub print_breaks: std::cell::RefCell<Arc<(Vec<i64>, Vec<i64>)>>,
@@ -423,6 +438,7 @@ impl Resources {
                     advance_table: None,
                     proportional_alnum: false,
                     east_asian_lang: ibis_doc_model::east_asian_language(r.style.lang.as_deref(), r.style.alt_lang.as_deref()),
+                    sheet_line_em: None,
                 }
             })
             .collect();
@@ -449,7 +465,8 @@ impl Resources {
             (paragraph.space_before + 50) / 100 * 100
         };
         let after = if last && !body.space_first_last { 0 } else { paragraph.space_after };
-        let room = (width as f32 - paragraph.margin_left as f32).max(0.0) * scale;
+        let (margin_left, margin_right) = paragraph.page_margins();
+        let room = (width as f32 - (margin_left + margin_right) as f32).max(0.0) * scale;
         let rich = crate::rich_text::RichParagraph {
             obstacles: among.map(|(o, _)| o.clone()),
             measure_flow: None,
@@ -461,11 +478,12 @@ impl Resources {
             wrap: body.wrap,
             count_end_spaces: !body.wrap && self.fonts.kind() == DocKind::Presentation,
             first_line: first_line as f32 * scale,
-            margin_left: paragraph.margin_left as f32 * scale,
+            margin_left: margin_left as f32 * scale,
             tabs: paragraph.tabs.iter().map(|t| t.position as f32 * scale).collect(),
             default_tab: paragraph.default_tab.unwrap_or(914_400).max(1) as f32 * scale,
             hanging_punct: !paragraph.no_hanging_punct,
             latin_line_break: paragraph.latin_line_break,
+            keep_hangul_words: paragraph.word_wrap == Some(true),
             room: Some(room),
             px_per_point,
             text_top: None,
@@ -475,7 +493,9 @@ impl Resources {
             word_lines: body.word_lines,
             font_lines: body.font_lines,
             upright: body.vertical,
+            stand_ccw: body.stand_ccw,
             mirror: false,
+            rtl: paragraph.right_to_left,
             at_x: None,
             mark: None,
         };
@@ -580,6 +600,7 @@ impl Resources {
         let layout_generation = NEXT_LAYOUT_GENERATION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         // (The text of metafile pictures is put by the metrics of the fonts: before the pictures are made.)
         crate::metafile_fonts::install(cx);
+        crate::font_metrics::install_missing_face_metrics();
         let t = ibis_office_base::clock::debug_timing::start();
         let preload = crate::preload::Preload::for_presentation(presentation);
         ibis_office_base::clock::debug_timing::report("resources: preload", t);
@@ -644,8 +665,8 @@ impl Resources {
             clipped: Default::default(),
             duotones: Default::default(),
             rasters: Default::default(),
-            downscaled: Default::default(),
             mean_colors: Default::default(),
+            broken_pictures: Default::default(),
             formats,
             sizes,
             fonts,
@@ -667,6 +688,7 @@ impl Resources {
             print_markup: true,
             hide_document_text: false,
             dim_document_text: false,
+            table_gridlines: true,
             dark_page: false,
             collapsed_headings: Default::default(),
             merge_values: None,
@@ -674,6 +696,10 @@ impl Resources {
             ime_marked: None,
             print_scale: std::cell::Cell::new(1.0),
             grid_limit: std::cell::Cell::new(None),
+            sheet_page_width: std::cell::Cell::new(0),
+            sheet_from_right: std::cell::Cell::new((0.0, 0.0)),
+            sheet_margin: std::cell::Cell::new(0.0),
+            sheet_split_room: std::cell::Cell::new(0.0),
             print_breaks: Default::default(),
             exact: false,
             theme_fonts: presentation.theme_fonts.as_ref().map(|t| t.minor.clone()),
@@ -686,7 +712,9 @@ impl Resources {
     /// The frame of the video of clip `media` to draw now (`None`: its poster).
     pub fn set_live_frame(&self, media: MediaId, frame: Option<crate::media_player::Frame>) {
         #[cfg(all(windows,feature="export"))]
-        let frame=frame.and_then(|f|image::RgbaImage::from_raw(f.width,f.height,(*f.bgra).clone()).map(|bgra|Arc::new(RenderImage::new([image::Frame::new(bgra)]))));
+        // picture-source-ok: the document's own picture of an image, with the compressed bytes shared with the model, or a derived one kept in a picture cache of `Resources`.
+        // decode-ok: a video's live frame (BGRA from the player), not a picture of the file
+        let frame=frame.and_then(|f|image::RgbaImage::from_raw(f.width,f.height,(*f.bgra).clone()).map(|bgra|Arc::new(RenderImage::new([image::Frame::new(bgra)])))); // picture-source-ok: a video's live frame, drawn once and not kept.
         match frame {
             Some(frame) => self.live.borrow_mut().insert(media, frame),
             None => self.live.borrow_mut().remove(&media),
@@ -705,7 +733,7 @@ impl Resources {
 
     /// The encoded data of a picture put in after the file was opened, as `source` gives it for the pictures of the file: what
     /// wraps the picture in SVG to turn, cut or recolour it (without it a turned picture is drawn upright).
-    fn add_source(&self, media: MediaId, format: ImageFormat, data: &[u8]) {
+    fn add_source(&self, media: MediaId, format: ImageFormat, data: &Arc<[u8]>) {
         use crate::picture_svg::Encoding;
         let encoding = match format {
             ImageFormat::Png => Encoding::Png,
@@ -715,12 +743,18 @@ impl Resources {
             ImageFormat::Svg => Encoding::Svg,
             _ => return,
         };
-        self.sources.borrow_mut().insert(media, (encoding, Arc::from(data)));
+        self.sources.borrow_mut().insert(media, (encoding, data.clone()));
     }
 
     /// A picture put in the document after it was opened (inserted), for
     /// GPUI to decode.
     pub fn add_picture(&mut self, media: MediaId, format: MediaFormat, data: &[u8]) {
+        self.add_shared_picture(media, format, &Arc::from(data));
+    }
+
+    /// `add_picture` for bytes the document model already holds (`Media::data`): the one compressed copy is shared by the source of the vector picture and by
+    /// GPUI's image, not copied (#323).
+    pub fn add_shared_picture(&mut self, media: MediaId, format: MediaFormat, data: &Arc<[u8]>) {
         // A metafile is drawn as the SVG it makes (or the bitmap it holds), as one read from a file is.
         if matches!(format, MediaFormat::Emf | MediaFormat::Wmf) {
             let Some((image_format, bytes)) = crate::preload::metafile_picture(format, data) else { return };
@@ -728,7 +762,8 @@ impl Resources {
                 self.sizes.insert(media, s);
             }
             self.add_source(media, image_format, &bytes);
-            self.images.insert(media, Arc::new(Image::from_bytes(image_format, bytes)));
+            // picture-source-ok: the document's own picture of an image, with the compressed bytes shared with the model, or a derived one kept in a picture cache of `Resources`.
+            self.images.insert(media, Arc::new(Image::from_shared(image_format, bytes)));
             self.formats.insert(media, format);
             return;
         }
@@ -743,7 +778,8 @@ impl Resources {
             _ => return,
         };
         self.add_source(media, image_format, data);
-        self.images.insert(media, Arc::new(Image::from_bytes(image_format, data.to_vec())));
+        // picture-source-ok: the document's own picture of an image, with the compressed bytes shared with the model, or a derived one kept in a picture cache of `Resources`.
+        self.images.insert(media, Arc::new(Image::from_shared(image_format, data.clone())));
         self.formats.insert(media, format);
         if let Some(s) = format_hooks::picture_size(data) {
             self.sizes.insert(media, s);
@@ -751,6 +787,22 @@ impl Resources {
     }
 
     /// The original pixel dimensions of `media`.
+    /// How many recoloured pictures (SVG, made for colors) are held: none for a duotone alone, which the GPU does (K0119).
+    pub fn recoloured_count(&self) -> usize {
+        self.duotones.borrow().len() + self.clipped.borrow().len()
+    }
+
+    /// How many turned pictures (SVG, made for an angle) are held: none for a plain picture, which the GPU turns from its own texture (K0119).
+    pub fn rotated_count(&self) -> usize {
+        self.rotated.borrow().len()
+    }
+
+    /// How many pictures are held that were made of another picture for an angle, a cut or colors (K0119: the numbers `rotated_count` and `recoloured_count` give, together).
+    /// The pictures the GPU draws from the picture's own texture make none.
+    pub fn derived_count(&self) -> usize {
+        self.rotated_count() + self.recoloured_count()
+    }
+
     pub fn image_size(&self, media: MediaId) -> Option<(u32, u32)> {
         self.sizes.get(&media).copied()
     }
@@ -780,7 +832,7 @@ impl Resources {
         }
         let Ok(Some(image)) = self.preload.decoded(media) else { return None };
         let (w, h) = (image.size(0).width.0.max(1) as usize, image.size(0).height.0.max(1) as usize);
-        let bytes = image.as_bytes(0)?;
+        let bytes = image.pixels(0)?;
         let (step_x, step_y) = ((w / 32).max(1), (h / 32).max(1));
         let (mut sum, mut n) = ([0u64; 3], 0u64);
         for y in (0..h).step_by(step_y) {
@@ -811,21 +863,30 @@ impl Resources {
     /// when it cannot be drawn.
     pub fn picture(&self, media: MediaId) -> Option<ImageSource> {
         match self.preload.decoded(media) {
-            Ok(Some(image)) => Some(ImageSource::Render(image)),
+            Ok(Some(image)) => Some(body_picture::render(image)),
+            // Dropped to make room and decoded again: a grey box where it is, for the little while, not a hole that blinks (a first load shows nothing, as before).
+            Ok(None) if self.preload.is_reloading(media) => Some(body_picture::render(body_picture::reading())),
             Ok(None) => None,
             Err(()) => {
                 let image = self.images.get(&media).cloned().or_else(|| self.preload.prepared_one(media).map(|(img, _)| img))?;
                 // A GIF put in after the file was opened plays in the slide show as one read from the file does.
                 if self.animate_pictures.get() && self.formats.get(&media) == Some(&MediaFormat::Gif) {
                     if let Some(frames) = self.live_gifs.borrow().get(&media) {
-                        return Some(ImageSource::Render(frames.clone()));
+                        return Some(body_picture::render(frames.clone()));
                     }
+                    // decode-ok: TODO (#323 T64): the frames of a GIF that plays are decoded at their own size
                     if let Ok(frames) = image.to_image_data(SvgRenderer::new(Arc::new(()))) {
                         self.live_gifs.borrow_mut().insert(media, frames.clone());
-                        return Some(ImageSource::Render(frames));
+                        return Some(body_picture::render(frames));
                     }
                 }
-                Some(ImageSource::Image(image))
+                // A GIF that is not playing shows its first frame, which GPUI's own loading gives (one of several frames made here would show them all in the editor).
+                if self.formats.get(&media) == Some(&MediaFormat::Gif) {
+                    return Some(body_picture::file(image));
+                }
+                // An SVG picture of the document's own: made at the size it is shown at.
+                let shown = (self.formats.get(&media) == Some(&MediaFormat::Svg)).then(|| self.preload.shown_of(media)).flatten();
+                Some(self.svg_picture_shown(image, shown))
             }
         }
     }
@@ -838,54 +899,56 @@ impl Resources {
         self.picture_at_size(media, w / visible_w, h / visible_h)
     }
 
-    /// `picture(media)`, averaged down to the drawn size `(w, h)` (logical pixels) when the image is more than twice as
-    /// large, so GPUI's 2×2 bilinear sampler does not drop thin lines between samples.
+    /// `picture(media)` for the size `(w, h)` it is drawn at (logical pixels). The picture is the image's own size, **never made for the size it is drawn at**: one
+    /// texture serves every size and every zoom (#323: a picture made for each size was made again at each zoom, for much complexity and a worse picture). `w` and `h`
+    /// are only kept for the callers that ask by size.
     pub fn picture_at_size(&self, media: MediaId, w: f32, h: f32) -> Option<ImageSource> {
-        let base = self.picture(media)?;
-        let ImageSource::Render(render) = &base else { return Some(base) };
-        if render.frame_count() != 1 {
-            return Some(base);
-        }
-        let size = render.size(0);
-        let (sw, sh) = (u32::from(size.width.0.max(0) as u32), u32::from(size.height.0.max(0) as u32));
-        // Account for up to 2× Retina scale factor so the texture fed to the 2×2 bilinear sampler is at most ~2× the device pixel size.
-        let tw = (w * 2.0).round().max(1.0) as u32;
-        let th = (h * 2.0).round().max(1.0) as u32;
-        if sw <= tw * 2 && sh <= th * 2 {
-            return Some(base);
-        }
-        let key = (media, tw, th);
-        if let Some(found) = self.downscaled.borrow().get(&key) {
-            return Some(ImageSource::Render(found.clone()));
-        }
-        // The browser version has no `image` crate (not a dependency for wasm): drawn as it is there.
-        #[cfg(target_family = "wasm")]
-        return Some(base);
-        #[cfg(not(target_family = "wasm"))]
-        {
-            let bytes = render.as_bytes(0)?;
-            let buf = image::RgbaImage::from_raw(sw, sh, bytes.to_vec())?;
-            let resized = image::imageops::resize(&buf, tw, th, image::imageops::FilterType::Triangle);
-            let out = Arc::new(RenderImage::new([image::Frame::new(resized)]));
-            self.downscaled.borrow_mut().insert(key, out.clone());
-            Some(ImageSource::Render(out))
-        }
+        // What the draw asks for, in device pixels by the window's scale: kept for the pictures that are held smaller than they are when the memory is short (#323 (a)).
+        let scale = ibis_office_base::picture_cache::display_scale();
+        self.preload.note_shown(media, w * scale, h * scale);
+        self.picture(media)
     }
 
     /// An SVG picture (rotated, cut or recoloured) to draw: rasterized
     /// ahead, or left to GPUI to rasterize.
+    ///
+    /// A picture GPUI would load itself (its asset cache keeps the decoded pixels for ever and the atlas keeps the texture: neither counted nor let go) is made
+    /// here instead, as a picture that lets its pixels go, kept in the shared picture cache (`rasters`): counted, dropped for room, taken out of the atlas, made
+    /// again when asked for (#323). (Not in the browser, which has no threads here and leaves it to GPUI; a picture that cannot be made is left to GPUI too.)
     pub fn svg_picture(&self, image: Arc<Image>) -> ImageSource {
-        match self.rasters.borrow().get(&image.id()) {
-            Some(raster) => ImageSource::Render(raster.clone()),
-            None => ImageSource::Image(image),
+        self.svg_picture_shown(image, None)
+    }
+
+    /// `svg_picture` for an SVG picture that is the document's own, shown at `shown` (device pixels): made at that size (`Preload::svg_raster`), not at its own size twice.
+    pub fn svg_picture_shown(&self, image: Arc<Image>, shown: Option<(u32, u32)>) -> ImageSource {
+        let key = crate::preload::svg_key(image.id(), shown);
+        if let Some(raster) = self.rasters.borrow().get(&key) {
+            return body_picture::render(raster.clone());
         }
+        #[cfg(not(target_family = "wasm"))]
+        if !self.broken_pictures.borrow().contains(&image.id()) {
+            match self.preload.svg_raster(&image, shown) {
+                crate::preload::SvgRaster::Ready(raster) => {
+                    self.rasters.borrow_mut().insert(key, raster.clone());
+                    return body_picture::render(raster);
+                }
+                // Made on a thread of its own (the first draw of a big one is most of a second): a grey box where it is until the editor draws again.
+                crate::preload::SvgRaster::Pending => return body_picture::render(body_picture::reading()),
+                // A picture that cannot be decoded is not tried again at each frame (G03): GPUI is left with it, as before, and shows its own failure.
+                crate::preload::SvgRaster::Failed => {
+                    self.broken_pictures.borrow_mut().insert(image.id());
+                }
+                crate::preload::SvgRaster::Unavailable => {}
+            }
+        }
+        body_picture::file(image)
     }
 
     /// Rasterize the SVG pictures made so far, on several threads. An
     /// export does so before drawing: GPUI would rasterize them one after
     /// another (its headless executor runs on one thread), at the size of
     /// the picture itself.
-    #[cfg(any(headless_export, target_family = "wasm"))]
+    #[cfg(any(headless_export, target_family = "wasm", target_os = "ios"))]
     pub fn rasterize_svg_pictures(&self, renderer: &SvgRenderer) {
         let mut images: Vec<Arc<Image>> = self.rotated.borrow().values().map(|(image, _)| image.clone()).collect();
         images.extend(self.clipped.borrow().values().cloned());
@@ -906,6 +969,7 @@ impl Resources {
         if threads <= 1 {
             let rasters: Vec<(u64, Arc<RenderImage>)> = images
                 .iter()
+                // decode-ok: TODO (#323 T64): the SVG pictures rasterized before an export (made for a cut, an angle or colours: K0119)
                 .filter_map(|image| image.to_image_data(renderer.clone()).ok().map(|raster| (image.id(), raster)))
                 .collect();
             self.rasters.borrow_mut().extend(rasters);
@@ -918,6 +982,7 @@ impl Resources {
                     scope.spawn(|| {
                         let mut done = Vec::new();
                         while let Some(image) = images.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                            // decode-ok: TODO (#323 T64): the same, on threads
                             if let Ok(raster) = image.to_image_data(renderer.clone()) {
                                 done.push((image.id(), raster));
                             }
@@ -985,6 +1050,30 @@ impl Resources {
 
     /// Whether the font of typeface `name` says it supports the Japanese code page (see `font_metrics::font_file_has_japanese`); `None` when
     /// the typeface is not installed (another font would stand in for it, and its file says nothing about the typeface).
+    /// A line of the typeface `name` of a worksheet's shape (Excel for Windows), in ems, and whether it is cut to whole pixels of the printer: for an East Asian typeface `(S + 2 round(0.15 S)) /
+    /// unitsPerEm` (`font_metrics::cjk_extra_units`), `S` the Windows ascent plus descent in font units, whole pixels; for another one its `hhea` total, not cut; `None` where its file is not here. The ＭＳ typefaces are 332/256 whether or not they are installed; the others
+    /// are read from the file or, where it is not here, from the table of the typefaces Office ships (2048 units).
+    pub fn sheet_line_em(&self, name: &str) -> Option<(f32, bool)> {
+        let n = name.trim();
+        if ["ＭＳ 明朝", "ＭＳ ゴシック", "ＭＳ Ｐ明朝", "ＭＳ Ｐゴシック", "ＭＳ明朝", "ＭＳゴシック", "ＭＳＰ明朝", "ＭＳＰゴシック", "MS Mincho", "MS Gothic", "MS PMincho", "MS PGothic"].contains(&n) { // i18n-ok（フォント名の判定。訳さない）
+            return Some(((256.0 + crate::font_metrics::cjk_extra_units(256.0)) / 256.0, true));
+        }
+        let japanese = self.is_japanese_typeface(n).unwrap_or_else(|| ["游ゴシック", "Yu Gothic", "YuGothic", "游明朝", "Yu Mincho", "YuMincho", "メイリオ", "Meiryo", "BIZ UD"].iter().any(|p| n.starts_with(p))); // i18n-ok（フォント名の判定。訳さない）
+        if !japanese {
+            // Another typeface: the line is the sum of the font's `hhea` ascender, descender and lineGap, in ems of the size, not cut to whole pixels (Excel 365's PDFs, 10 Latin typefaces at
+            // 8 to 11 pt, the lines' mean pitch within 0.35 pixel of 600 dpi of it; only the baselines are put on whole pixels).
+            return self.win_row_metrics(n).map(|m| ((m.hhea_ascent - m.hhea_descent + m.hhea_line_gap) as f32 / m.units_per_em as f32, false));
+        }
+        let (a, d) = crate::font_metrics::office_metrics(n).unwrap_or_else(|| {
+            let font = self.font(&TextStyle { font: Some(n.into()), ..TextStyle::default() });
+            let (a, d, _) = self.line_metrics(&font);
+            (a, d)
+        });
+        let upem = self.win_row_metrics(n).map_or(2048.0, |m| m.units_per_em as f32);
+        let s = ((a + d) * upem).round();
+        (s > 0.0).then(|| ((s + crate::font_metrics::cjk_extra_units(s)) / upem, true))
+    }
+
     pub fn is_japanese_typeface(&self, name: &str) -> Option<bool> {
         if let Some(&v) = self.japanese.borrow().get(name) {
             return v;
@@ -992,7 +1081,7 @@ impl Resources {
         let v = self.fonts.available(name).map(|_| {
             let font = self.font(&TextStyle { font: Some(name.to_string()), ..TextStyle::default() });
             let id = self.text_system.resolve_font(&font);
-            self.text_system.font_data(id).is_some_and(|(data, index)| crate::font_metrics::font_file_has_japanese(&data, index))
+            self.text_system.font_tables(id, &METRIC_TABLES).is_some_and(|(data, index)| crate::font_metrics::font_file_has_japanese(&data, index))
         });
         self.japanese.borrow_mut().insert(name.to_string(), v);
         v
@@ -1008,7 +1097,7 @@ impl Resources {
         let v = if self.fonts.available(name).is_some() {
             let font = self.font(&TextStyle { font: Some(name.to_string()), bold, ..TextStyle::default() });
             let id = self.text_system.resolve_font(&font);
-            self.text_system.font_data(id).and_then(|(data, index)| crate::font_metrics::font_file_decoration_metrics(&data, index))
+            self.text_system.font_tables(id, &METRIC_TABLES).and_then(|(data, index)| crate::font_metrics::font_file_decoration_metrics(&data, index))
         } else {
             None
         }
@@ -1030,7 +1119,7 @@ impl Resources {
             }
             let font = self.font(&TextStyle { font: Some(name.into()), ..TextStyle::default() });
             let id = self.text_system.resolve_font(&font);
-            let (data, index) = self.text_system.font_data(id)?;
+            let (data, index) = self.text_system.font_tables(id, &METRIC_TABLES)?;
             crate::font_metrics::font_file_win_row_metrics(&data, index).map(std::rc::Rc::new)
         })();
         self.row_metrics.borrow_mut().insert(name.to_string(), m.clone());
@@ -1049,6 +1138,20 @@ impl Resources {
         Some((f32::from(r.y_min) / upem, f32::from(r.y_max) / upem))
     }
 
+    /// The outline of the glyph `font` has for `c`, in ems from the glyph's origin on the baseline (y up): the commands of its contours, its advance, and whether the typeface's file is an italic one. `None` when the typeface's
+    /// file cannot be read, or has no glyph (or an outline) for `c`. The shapes of Word's text effects (a gradient fill, an outline, a reflection) are drawn from it.
+    pub fn glyph_outline(&self, font: &Font, c: char) -> Option<(Vec<GlyphCommand>, f32, bool)> {
+        let id = self.text_system.resolve_font(font);
+        let (data, index) = self.text_system.font_data(id)?;
+        let face = ttf_parser::Face::parse(&data, index).ok()?;
+        let upem = f32::from(face.units_per_em());
+        let glyph = face.glyph_index(c)?;
+        let mut builder = GlyphPath { upem, commands: Vec::new() };
+        face.outline_glyph(glyph, &mut builder)?;
+        let advance = face.glyph_hor_advance(glyph).map_or(1.0, |a| f32::from(a) / upem);
+        Some((builder.commands, advance, face.is_italic()))
+    }
+
     /// The ascent, descent and line gap of `font`, in ems.
     pub fn line_metrics(&self, font: &Font) -> (f32, f32, f32) {
         if let Some(&m) = self.metrics.borrow().get(font) {
@@ -1062,7 +1165,7 @@ impl Resources {
         // YuGothic stands for 游ゴシック), else the text system's.
         let (ascent, descent) = self
             .text_system
-            .font_data(id)
+            .font_tables(id, &METRIC_TABLES)
             .and_then(|(data, index)| crate::font_metrics::font_file_metrics(&data, index))
             .filter(|_| !STAND_INS.contains(&font.family.as_ref()))
             .or_else(|| crate::font_metrics::office_metrics(&font.family))
@@ -1177,19 +1280,25 @@ impl Resources {
     /// `ea` font), when it is installed; `None` otherwise (the system's
     /// font draws them, as before).
     pub(crate) fn default_east_asian_font(&self, style: &TextStyle) -> Option<Font> {
+        self.default_east_asian_style(style).map(|s| self.fonts.font(&s))
+    }
+
+    /// `default_east_asian_font`'s style: `style` with the typeface its East Asian characters are drawn in (its `font`), which a caller needs for the
+    /// typeface's name (the metrics of the cell of a vertical WordArt character, `vertical_text_element`).
+    pub(crate) fn default_east_asian_style(&self, style: &TextStyle) -> Option<TextStyle> {
         if style.font.is_none() || style.font.as_deref().is_some_and(is_east_asian_typeface) {
             return None;
         }
         if let Some(ea) = style.fallback_font.as_deref().filter(|f| is_east_asian_typeface(f)) {
-            return Some(self.fonts.font(&TextStyle { font: Some(ea.into()), fallback_font: style.font.clone(), ..style.clone() }));
+            return Some(TextStyle { font: Some(ea.into()), fallback_font: style.font.clone(), ..style.clone() });
         }
         if style.bold
             && let Some(ea) = self.fonts.east_asian_fallback.as_deref()
         {
-            return Some(self.fonts.font(&TextStyle { font: Some(ea.into()), fallback_font: None, ..style.clone() }));
+            return Some(TextStyle { font: Some(ea.into()), fallback_font: None, ..style.clone() });
         }
         self.fonts.available("MS Gothic")?;
-        Some(self.fonts.font(&TextStyle { font: Some("MS Gothic".into()), fallback_font: None, ..style.clone() }))
+        Some(TextStyle { font: Some("MS Gothic".into()), fallback_font: None, ..style.clone() })
     }
 }
 
@@ -1465,6 +1574,16 @@ pub fn is_east_asian_typeface(name: &str) -> bool {
     name.chars().any(|c| c as u32 >= 0x2e80) || HINTS.iter().any(|h| name.contains(h))
 }
 
+/// The tables the metrics of a font are read from (`font_metrics::font_file_*`: the units per em, the ascent and descent, the Windows rows, the underline, the code pages):
+/// the text system gives a font file reduced to these (`TextSystem::font_tables`) instead of the whole file, which is 25 MB for a Japanese typeface (K0068).
+const METRIC_TABLES: [[u8; 4]; 5] = [*b"head", *b"hhea", *b"OS/2", *b"post", *b"VDMX"];
+
+/// The tables the shaping of a pair of characters is made from (`Resources::pair_kerning`, through harfrust: the glyphs and their advances, the layout tables of OpenType and the
+/// Apple ones, and the variation tables), not the outlines: a Japanese typeface's file is 25 MB and the outlines are most of it.
+pub const SHAPING_TABLES: [[u8; 4]; 19] = [
+    *b"head", *b"hhea", *b"maxp", *b"OS/2", *b"cmap", *b"hmtx", *b"GDEF", *b"GSUB", *b"GPOS", *b"kern", *b"fvar", *b"avar", *b"HVAR", *b"MVAR", *b"morx", *b"kerx", *b"ankr", *b"feat", *b"trak",
+];
+
 /// Fonts bundled with the desktop app (`fonts/carlito/`, OFL-1.1): Carlito,
 /// with Calibri's widths, stands in for it. Not in the web build, whose
 /// download it would add 2.7 MB to.
@@ -1484,17 +1603,80 @@ const BUNDLED_FAMILY: &str = "Carlito";
 /// In the browser they are read behind the first drawing (`add_fonts_now`).
 #[cfg(not(target_family = "wasm"))]
 fn downloaded_fonts() -> Vec<std::borrow::Cow<'static, [u8]>> {
-    let mut fonts = Vec::new();
-    for path in ibis_office_base::app_data::downloaded_font_files() {
-        let Ok(data) = std::fs::read(&path) else { continue };
-        if path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("ttc")) {
-            fonts.extend(split_collection(&data).into_iter().map(std::borrow::Cow::Owned));
-        } else {
-            fonts.push(std::borrow::Cow::Owned(data));
-        }
-    }
-    fonts
+    ibis_office_base::app_data::downloaded_font_files().iter().flat_map(|path| fonts_of_file(path)).collect()
 }
+
+/// The fonts of one font file, as the text system takes them (a collection is split into one font file each).
+///
+/// A single font (`.ttf`, `.otf`) is **mapped**, not read: the text system gets the mapping as a `&'static [u8]` (`Cow::Borrowed`), so the file is in memory only as far as the
+/// system reads it (a downloaded font is 26 MB; reading it into the heap, and the text system's own copy of it, were 165 MB of the app's resident memory, K0068). The mapping is
+/// **never unmapped** (the fonts live as long as the app does; it is kept once for each file, so a second text system gets the same one). A file that is changed in place while
+/// it is mapped would fault the reader (SIGBUS): セットアップ writes `<name>.part` and renames it over the font, which leaves the mapped (old) file as it was; nothing else
+/// writes into a font file. A collection is copied into one font file each (the text system reads the first font of a collection only), and its mapping is dropped at once (the copies are what stay).
+#[cfg(not(target_family = "wasm"))]
+pub fn fonts_of_file(path: &std::path::Path) -> Vec<std::borrow::Cow<'static, [u8]>> {
+    if path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("ttc")) {
+        let Ok(file) = std::fs::File::open(path) else { return Vec::new() };
+        // SAFETY: as in `mapped_font_file`.
+        let Ok(map) = (unsafe { memmap2::Mmap::map(&file) }) else { return Vec::new() };
+        return split_collection(&map).into_iter().map(std::borrow::Cow::Owned).collect();
+    }
+    match mapped_font_file(path) {
+        Some(mapped) => vec![std::borrow::Cow::Borrowed(mapped)],
+        None => Vec::new(),
+    }
+}
+
+/// The browser has no font files to map: nothing (the PDF writer takes the text system's copy, `font_data`).
+#[cfg(target_family = "wasm")]
+pub fn mapped_font_file(_path: &std::path::Path) -> Option<&'static [u8]> {
+    None
+}
+
+/// The browser has no font files to map: nothing.
+#[cfg(target_family = "wasm")]
+pub fn private_patched_font(_path: &std::path::Path, _patches: &[(usize, [u8; 2])]) -> Option<Arc<dyn AsRef<[u8]> + Send + Sync>> {
+    None
+}
+
+/// A font file mapped for the caller alone, with the bytes of `patches` (a position and two bytes each) changed: a private (copy on write) mapping, so only the pages the patches
+/// touch are copies in memory (4 KB each), not the whole file. The mapping is released when the last holder of the returned data is dropped (the PDF writer's document, when
+/// the PDF is finished). `None` when the file cannot be mapped or a patch is outside it.
+#[cfg(not(target_family = "wasm"))]
+pub fn private_patched_font(path: &std::path::Path, patches: &[(usize, [u8; 2])]) -> Option<Arc<dyn AsRef<[u8]> + Send + Sync>> {
+    let file = std::fs::File::open(path).ok()?;
+    // SAFETY: as in `mapped_font_file`; the mapping is private, so what is written here is nobody else's.
+    let mut map = unsafe { memmap2::MmapOptions::new().map_copy(&file) }.ok()?;
+    for (at, bytes) in patches {
+        map.get_mut(*at..*at + 2)?.copy_from_slice(bytes);
+    }
+    Some(Arc::new(map))
+}
+
+/// The file mapped for good (once for each file as it is: the same path, size and modification time give the same mapping). The mapping is never unmapped (the app's
+/// lifetime), as `fonts_of_file`'s.
+#[cfg(not(target_family = "wasm"))]
+pub fn mapped_font_file(path: &std::path::Path) -> Option<&'static [u8]> {
+    use std::collections::HashMap;
+    use std::sync::Mutex;
+    type Key = (std::path::PathBuf, u64, Option<std::time::SystemTime>);
+    static MAPPED: Mutex<Option<HashMap<Key, &'static [u8]>>> = Mutex::new(None);
+    let file = std::fs::File::open(path).ok()?;
+    let meta = file.metadata().ok()?;
+    let key = (path.to_path_buf(), meta.len(), meta.modified().ok());
+    let mut table = MAPPED.lock().unwrap_or_else(|e| e.into_inner());
+    let table = table.get_or_insert_with(HashMap::new);
+    if let Some(found) = table.get(&key) {
+        return Some(found);
+    }
+    // SAFETY: the file is read-only here and is only ever replaced by a rename (see above), never written in place.
+    let map = unsafe { memmap2::Mmap::map(&file) }.ok()?;
+    let leaked: &'static memmap2::Mmap = Box::leak(Box::new(map));
+    let bytes: &'static [u8] = leaked;
+    table.insert(key, bytes);
+    Some(bytes)
+}
+
 #[cfg(target_family = "wasm")]
 fn downloaded_fonts() -> Vec<std::borrow::Cow<'static, [u8]>> {
     // The browser version has none at the first drawing: it reads them from IndexedDB behind it and gives each one as it comes (`add_fonts_now`, #157).
@@ -1647,6 +1829,7 @@ pub(crate) struct OpenTypeIndex {
 }
 
 impl OpenTypeIndex {
+    // limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
     pub(crate) fn insert_face(&mut self, face: &OpenTypeFaceInfo) {
         let mut all_families: Vec<String> = Vec::with_capacity(face.id16_names.len() + face.id1_names.len());
         for n in face.id16_names.iter().chain(face.id1_names.iter()) {
@@ -1825,6 +2008,7 @@ fn variable_family_weight(fvar: &[u8]) -> Option<u16> {
     None
 }
 
+// limit-ok: every size read from the font file is capped here: the faces of a collection 256, the tables 128, the name table 256 KiB, OS/2 64 bytes, fvar 16 KiB
 fn parse_opentype_faces<R: std::io::Read + std::io::Seek>(reader: &mut R) -> Vec<OpenTypeFaceInfo> {
     use std::io::SeekFrom;
     let mut hdr = [0u8; 12];
@@ -1913,25 +2097,178 @@ pub(crate) fn parse_opentype_faces_from_slice(data: &[u8]) -> Vec<OpenTypeFaceIn
 }
 
 #[cfg(not(target_family = "wasm"))]
-fn scan_font_dir_into(dir: &std::path::Path, depth: usize, index: &mut OpenTypeIndex) {
+/// A font file and what says it has not changed: its size and the time it was changed (seconds).
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct FontFile {
+    path: std::path::PathBuf,
+    size: u64,
+    changed: u64,
+}
+
+#[cfg(not(target_family = "wasm"))]
+/// The font files (`ttf`, `otf`, `ttc`) under `dir`, in the order the folders list them.
+fn font_files_in(dir: &std::path::Path, depth: usize, out: &mut Vec<FontFile>) {
     if depth > 4 {
         return;
     }
     let Ok(entries) = std::fs::read_dir(dir) else { return };
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.is_dir() {
-            scan_font_dir_into(&path, depth + 1, index);
+        let Ok(meta) = entry.metadata() else { continue };
+        if meta.is_dir() {
+            font_files_in(&path, depth + 1, out);
             continue;
         }
         let ext = path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
-        if matches!(ext.as_deref(), Some("ttf" | "otf" | "ttc"))
-            && let Ok(mut file) = std::fs::File::open(&path)
-        {
-            for face in parse_opentype_faces(&mut file) {
-                index.insert_face(&face);
-            }
+        if matches!(ext.as_deref(), Some("ttf" | "otf" | "ttc")) {
+            let changed = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs());
+            out.push(FontFile { path, size: meta.len(), changed });
         }
+    }
+}
+
+/// Where the index of the system's fonts is kept between runs (K0114: reading the hundreds of font files of a machine took 60 to 80 ms in the first document of every run, which a
+/// thumbnail, one process each, paid every time): `ibisOffice/font-index-1.tsv` in the user's cache folder.
+#[cfg_attr(target_family = "wasm", allow(dead_code))] // Only the desktop build uses it.
+fn font_index_cache_path() -> Option<std::path::PathBuf> {
+    #[cfg(windows)]
+    let base = std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from)?;
+    #[cfg(target_os = "macos")]
+    let base = std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join("Library").join("Caches"))?;
+    #[cfg(all(not(windows), not(target_os = "macos")))]
+    let base = std::env::var_os("XDG_CACHE_HOME").map(std::path::PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".cache")))?;
+    Some(base.join("ibisOffice").join("font-index-1.tsv"))
+}
+
+/// The cache's lines: `F <size> <changed> <faces> <path>`, then a line for each face: the names of Name ID 16, 1 and 4 (each kind joined by \x1f), the weight, italic, the
+/// family weight and the width class, tab separated.
+#[cfg_attr(target_family = "wasm", allow(dead_code))] // Only the desktop build uses it.
+const CACHE_HEADER: &str = "ibis-font-index 1";
+
+#[cfg_attr(target_family = "wasm", allow(dead_code))] // Only the desktop build uses it.
+type CachedFiles = HashMap<std::path::PathBuf, (u64, u64, Vec<OpenTypeFaceInfo>)>;
+
+#[cfg_attr(target_family = "wasm", allow(dead_code))] // Only the desktop build uses it.
+// limit-ok: `count` is capped to 256 faces (the same cap as a font collection) below
+fn read_font_index_cache(path: &std::path::Path) -> CachedFiles {
+    let mut out = HashMap::new();
+    let Ok(text) = std::fs::read_to_string(path) else { return out };
+    let mut lines = text.lines();
+    if lines.next() != Some(CACHE_HEADER) {
+        return out;
+    }
+    while let Some(head) = lines.next() {
+        let mut f = head.splitn(5, '\t');
+        let (Some("F"), Some(size), Some(changed), Some(count), Some(file)) = (f.next(), f.next(), f.next(), f.next(), f.next()) else { return HashMap::new() };
+        let (Ok(size), Ok(changed), Ok(count)) = (size.parse::<u64>(), changed.parse::<u64>(), count.parse::<usize>()) else { return HashMap::new() };
+        if count > 256 {
+            // A collection holds at most 256 faces (see `parse_opentype_faces`): a larger count is a damaged cache.
+            return HashMap::new();
+        }
+        let mut faces = Vec::with_capacity(count);
+        for _ in 0..count {
+            let Some(line) = lines.next() else { return HashMap::new() };
+            let mut g = line.split('\t');
+            let names = |v: Option<&str>| v.map(|v| v.split('\x1f').filter(|n| !n.is_empty()).map(str::to_string).collect::<Vec<_>>());
+            let (Some(id16_names), Some(id1_names), Some(id4_names)) = (names(g.next()), names(g.next()), names(g.next())) else { return HashMap::new() };
+            let (Some(weight), Some(italic), Some(family_weight), Some(width_class)) = (g.next(), g.next(), g.next(), g.next()) else { return HashMap::new() };
+            let (Ok(weight), Ok(width_class)) = (weight.parse::<u16>(), width_class.parse::<u16>()) else { return HashMap::new() };
+            let family_weight = if family_weight.is_empty() { None } else { family_weight.parse::<u16>().ok() };
+            faces.push(OpenTypeFaceInfo { id16_names, id1_names, id4_names, weight, italic: italic == "1", family_weight, width_class });
+        }
+        out.insert(std::path::PathBuf::from(file), (size, changed, faces));
+    }
+    out
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn write_font_index_cache(path: &std::path::Path, files: &[(FontFile, Vec<OpenTypeFaceInfo>)]) {
+    let clean = |n: &String| !n.contains(['\t', '\n', '\r', '\x1f']);
+    let mut text = String::from(CACHE_HEADER);
+    text.push('\n');
+    for (file, faces) in files {
+        let Some(name) = file.path.to_str().filter(|n| !n.contains(['\n', '\r'])) else { continue };
+        if faces.iter().any(|f| !f.id16_names.iter().chain(&f.id1_names).chain(&f.id4_names).all(clean)) {
+            continue;
+        }
+        text.push_str(&format!("F\t{}\t{}\t{}\t{}\n", file.size, file.changed, faces.len(), name));
+        for f in faces {
+            text.push_str(&format!(
+                "{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+                f.id16_names.join("\x1f"),
+                f.id1_names.join("\x1f"),
+                f.id4_names.join("\x1f"),
+                f.weight,
+                f.italic as u8,
+                f.family_weight.map_or(String::new(), |w| w.to_string()),
+                f.width_class
+            ));
+        }
+    }
+    let Some(dir) = path.parent() else { return };
+    if std::fs::create_dir_all(dir).is_err() {
+        return;
+    }
+    // Written beside and renamed over, so that a run reading it meanwhile never sees half of it.
+    let temp = path.with_extension(format!("tmp{}", std::process::id()));
+    if std::fs::write(&temp, text).is_ok() && std::fs::rename(&temp, path).is_err() {
+        let _ = std::fs::remove_file(&temp);
+    }
+}
+
+/// The faces of the font files under `dirs` into `index`, in the order of the files. The faces of a file that has not changed (the same path, size and time) are the cache's; the
+/// others are read, on several threads (a machine has hundreds of files), and the cache is written again when anything differs.
+#[cfg(not(target_family = "wasm"))]
+fn scan_font_dirs_into(dirs: &[std::path::PathBuf], index: &mut OpenTypeIndex) {
+    let mut files = Vec::new();
+    for dir in dirs {
+        font_files_in(dir, 0, &mut files);
+    }
+    let cache_path = font_index_cache_path();
+    let mut cached = cache_path.as_deref().map(read_font_index_cache).unwrap_or_default();
+    let mut faces_of: Vec<Option<Vec<OpenTypeFaceInfo>>> = files
+        .iter()
+        .map(|f| match cached.remove(&f.path) {
+            Some((size, changed, faces)) if size == f.size && changed == f.changed => Some(faces),
+            _ => None,
+        })
+        .collect();
+    // What the cache had of files that are gone or changed makes it stale: it is written again.
+    let stale = !cached.is_empty() || faces_of.iter().any(Option::is_none);
+    let misses: Vec<usize> = (0..files.len()).filter(|&i| faces_of[i].is_none()).collect();
+    if !misses.is_empty() {
+        let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).clamp(1, 8);
+        let per_thread = misses.len().div_ceil(threads).max(1);
+        let parsed: Vec<Vec<Vec<OpenTypeFaceInfo>>> = std::thread::scope(|scope| {
+            let workers: Vec<_> = misses
+                .chunks(per_thread)
+                .map(|chunk| {
+                    let files = &files;
+                    scope.spawn(move || {
+                        chunk
+                            .iter()
+                            .map(|&i| match std::fs::File::open(&files[i].path) {
+                                Ok(mut file) => parse_opentype_faces(&mut file),
+                                Err(_) => Vec::new(),
+                            })
+                            .collect::<Vec<_>>()
+                    })
+                })
+                .collect();
+            workers.into_iter().map(|w| w.join().unwrap_or_default()).collect()
+        });
+        for (i, faces) in misses.iter().zip(parsed.into_iter().flatten()) {
+            faces_of[*i] = Some(faces);
+        }
+    }
+    let all: Vec<(FontFile, Vec<OpenTypeFaceInfo>)> = files.into_iter().zip(faces_of).map(|(f, faces)| (f, faces.unwrap_or_default())).collect();
+    for (_, faces) in &all {
+        for face in faces {
+            index.insert_face(face);
+        }
+    }
+    if stale && let Some(path) = cache_path {
+        write_font_index_cache(&path, &all);
     }
 }
 
@@ -1985,9 +2322,7 @@ pub(crate) fn system_opentype_index() -> &'static OpenTypeIndex {
             }
         }
         #[cfg(not(target_family = "wasm"))]
-        for dir in system_font_directories() {
-            scan_font_dir_into(&dir, 0, &mut index);
-        }
+        scan_font_dirs_into(&system_font_directories(), &mut index);
         index
     })
 }
@@ -2190,6 +2525,23 @@ pub(crate) fn workbook_latin_stand_in(family: Option<u8>) -> &'static [&'static 
 
 /// The Japanese stand-ins in the order they are tried: the Windows typeface PowerPoint, Word and Excel draw, then what the other systems have.
 const MS_GOTHIC_STAND_INS: [&str; 6] = ["MS Gothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans CJK JP", "IPAexGothic"];
+/// The stand-ins for the Korean typefaces of Office (#297), in the order they are tried: a sans-serif (Malgun Gothic and the Gothic ones: its own and the system's Korean ones), a serif (Batang and
+/// the Myeongjo ones). The names of the typefaces are what the files ask for (English and Korean names), the stand-ins what Windows, macOS and Linux have for Hangul.
+const KOREAN_SANS_STAND_INS: &[&str] = &["Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", "NanumGothic"];
+const KOREAN_SERIF_STAND_INS: &[&str] = &["Batang", "AppleMyungjo", "Noto Serif CJK KR", "Noto Serif KR", "NanumMyeongjo"];
+
+/// The stand-in typefaces for a Korean typeface of Office that the PC does not have (the typeface's name, in English or Korean, without a weight word): the lists to try in order, none for
+/// any other name. Chosen before the generic stand-in, whatever the font table's `w:charset` says (a file that names the typeface and has no font table, or no charset for it, drew Hangul
+/// with a stand-in that had none and left the layout's em for each syllable between glyphs that are narrower).
+fn korean_stand_ins(name: &str) -> &'static [&'static [&'static str]] {
+    match name.trim().to_lowercase().as_str() {
+        "malgun gothic" | "맑은 고딕" | "맑은고딕" | "gulim" | "굴림" | "dotum" | "돋움" | "hcr dotum" | "함초롬돋움" => &[KOREAN_SANS_STAND_INS],
+        "batang" | "바탕" | "hcr batang" | "함초롬바탕" => &[KOREAN_SERIF_STAND_INS, KOREAN_SANS_STAND_INS],
+        "gungsuh" | "궁서" => &[KOREAN_SERIF_STAND_INS, KOREAN_SANS_STAND_INS],
+        _ => &[],
+    }
+}
+
 const MS_MINCHO_STAND_INS: [&str; 7] = ["MS Mincho", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "BIZ UDMincho", "Noto Serif CJK JP", "IPAexMincho"];
 
 /// The first of `names` that is installed, in their order: each by the name the text system lists it under, or else by any name in the
@@ -2411,7 +2763,10 @@ impl Fonts {
         let first = SYSTEM_FONTS.get().is_none();
         let installed = SYSTEM_FONTS
             .get_or_init(|| {
+                let t = ibis_office_base::clock::debug_timing::start();
                 let mut names: HashSet<String> = cx.text_system().all_font_names().into_iter().collect();
+                ibis_office_base::clock::debug_timing::report("fonts: all_font_names", t);
+                let t = ibis_office_base::clock::debug_timing::start();
                 if !BUNDLED_FONTS.is_empty() && !names.contains(BUNDLED_FAMILY) {
                     let fonts = BUNDLED_FONTS.iter().map(|data| std::borrow::Cow::Borrowed(*data)).collect();
                     match cx.text_system().add_fonts(fonts) {
@@ -2421,8 +2776,13 @@ impl Fonts {
                         Err(err) => log::warn!("bundled fonts could not be loaded: {err}"),
                     }
                 }
+                ibis_office_base::clock::debug_timing::report("fonts: bundled add_fonts", t);
+                let t = ibis_office_base::clock::debug_timing::start();
                 add_extra_font_dirs(cx, &mut names);
+                ibis_office_base::clock::debug_timing::report("fonts: extra dirs", t);
+                let t = ibis_office_base::clock::debug_timing::start();
                 let downloaded = downloaded_fonts();
+                ibis_office_base::clock::debug_timing::report("fonts: downloaded", t);
                 if !downloaded.is_empty() {
                     match cx.text_system().add_fonts(downloaded) {
                         Ok(()) => names.extend(cx.text_system().all_font_names()),
@@ -2655,7 +3015,12 @@ impl Fonts {
         {
             return found;
         }
-        let weight = strip_weight_suffix(name).map_or(FontWeight::NORMAL, |(_, w)| w);
+        let (base, weight) = strip_weight_suffix(name).unwrap_or((name, FontWeight::NORMAL));
+        // A Korean typeface of Office that the PC lacks (Malgun Gothic, Gulim, Dotum, Batang, Gungsuh, HCR Dotum and HCR Batang, by their English and Korean names) is drawn with the system's
+        // Korean one for all its text (Hangul, digits and Latin letters), before the generic stand-in (#297). Installed and embedded faces and the file's own alternate names came first.
+        if let Some(found) = korean_stand_ins(base).iter().find_map(|names| first_installed_family(names, &self.installed, Some(&self.embedded_index), true)) {
+            return (found, weight);
+        }
         // A typeface the PC lacks that is East Asian gives way to the stand-in Word, Excel or PowerPoint draws for it, by what the file says about
         // the typeface, not by its name (`missing_japanese_stand_in`). Found by any of its names: a Japanese PC lists MS Mincho and Yu Gothic by
         // their Japanese names (PowerPoint's PDF of 082.ppt has YuGothic-Regular, not the UI face whose kana are narrower).
@@ -2891,21 +3256,20 @@ fn soft_image_fill(fill: &Fill, shape: &Shape, frame: EmuRect, rotated: bool, re
         // Not decoded by the preloader (a window with none, a picture put in just now): decoded here, once for each picture.
         ImageSource::Image(picture) if !matches!(picture.format, ImageFormat::Svg) => {
             thread_local! {
-                static DECODED: std::cell::RefCell<HashMap<u64, Option<Arc<RenderImage>>>> = std::cell::RefCell::new(HashMap::new());
+                static DECODED: std::cell::RefCell<crate::picture_cache::PictureCache<u64, Option<Arc<RenderImage>>>> = std::cell::RefCell::new(Default::default());
             }
             let decoded = DECODED.with(|cache| {
-                cache
-                    .borrow_mut()
-                    .entry(picture.id)
-                    .or_insert_with(|| {
-                        let mut rgba = image::load_from_memory(&picture.bytes).ok()?.to_rgba8();
-                        // The painter's order: blue, green, red, alpha.
-                        for pixel in rgba.chunks_exact_mut(4) {
-                            pixel.swap(0, 2);
-                        }
-                        Some(Arc::new(RenderImage::new([image::Frame::new(rgba)])))
-                    })
-                    .clone()
+                cache.borrow_mut().get_or_insert_with(picture.id, || {
+                    // decode-ok: TODO (#323 T74): a picture put in a tile fill that the preloader has not decoded (export); decoded at its own size
+                    let mut rgba = image::load_from_memory(&picture.bytes).ok()?.to_rgba8();
+                    // The painter's order: blue, green, red, alpha.
+                    for pixel in rgba.chunks_exact_mut(4) {
+                        pixel.swap(0, 2);
+                    }
+                    // picture-source-ok: the document's own picture of an image, with the compressed bytes shared with the model, or a derived one kept in a picture cache of `Resources`.
+                    // decode-ok: TODO (#323 T74): the same decode, kept
+                    Some(Arc::new(RenderImage::new([image::Frame::new(rgba)]))) // picture-source-ok: the decoded picture is kept in the `Resources` picture cache just after.
+                })
             });
             decoded.map(|image| (image, kind))
         }
@@ -3091,7 +3455,7 @@ pub(crate) fn paint_compound_round_caps(
                         )
                     })
                     .collect();
-                if let Some(p) = polygon(&pts, Some(px(stroke_w.max(0.5))), false) {
+                for p in polygon_all(&pts, Some(px(stroke_w.max(0.5))), false) {
                     window.paint_path(p, color);
                 }
             };
@@ -3311,6 +3675,7 @@ const PATTERN_CELL_POINTS: f32 = 72.0 / 96.0;
 /// `/Matrix [0.375 0 0 0.375 0 540]` with a 16-unit tile, in every PDF of the coverage corpus with a pattern fill) anchored at `origin` (the slide's corner, as PowerPoint anchors it),
 /// `scale` pixels per EMU. Each row of cells is cut to where the row's
 /// middle line crosses the polygons.
+// limit-ok: w * h is at most 16,000,000 cells by the test above
 pub(crate) fn paint_pattern(window: &mut Window, fill: &Fill, subpaths: &[Vec<Point<Pixels>>], origin: Point<Pixels>, scale: f32) {
     let Fill::Pattern { preset, foreground, .. } = fill else { return };
     let Some(tile) = ibis_doc_model::pattern_tile(preset) else { return };
@@ -3347,10 +3712,12 @@ pub(crate) fn paint_pattern(window: &mut Window, fill: &Fill, subpaths: &[Vec<Po
                 }
             }
             if let Some(buffer) = image::RgbaImage::from_raw(w, h, bytes) {
-                let picture = Arc::new(RenderImage::new([image::Frame::new(buffer)]));
+                // picture-source-ok: the document's own picture of an image, with the compressed bytes shared with the model, or a derived one kept in a picture cache of `Resources`.
+                // decode-ok: a pattern fill's bitmap made from its 8 x 8 bits, not a picture of the file
+                let picture = Arc::new(RenderImage::new([image::Frame::new(buffer)])); // picture-source-ok: a pattern fill's bitmap, drawn once and not kept.
                 let area = Bounds::new(point(px(left), px(top)), size(px(right - left), px(bottom - top)));
                 let whole = Bounds::new(point(px(ox + c0 as f32 * cell), px(oy + r0 as f32 * cell)), size(px(w as f32 * cell), px(h as f32 * cell)));
-                let _ = window.paint_image(area, whole, Corners::default(), picture, 0, false);
+                let _ = body_picture::paint(window, area, whole, Corners::default(), picture, 0, false);
                 return;
             }
         }
@@ -3486,9 +3853,33 @@ fn clipped_fill(media: MediaId, shape: &Shape, outlines: &[ibis_doc_model::Outli
     }
     let (encoding, data) = res.source(media)?;
     let svg = crate::picture_svg::clipped_picture(&data, encoding, frame.width, frame.height, &subpaths, shape.flip_h, shape.flip_v, device_px_per_emu(res));
+    // picture-source-ok: the document's own picture of an image, with the compressed bytes shared with the model, or a derived one kept in a picture cache of `Resources`.
     let image = Arc::new(Image::from_bytes(ImageFormat::Svg, svg));
     res.clipped.borrow_mut().insert(key, image.clone());
     Some(image)
+}
+
+/// A stretched picture fill (`Fill::Image`) cut to the shape's outline and mirrored and turned with it, drawn by the GPU from the picture's own texture (K0119): one element, no picture
+/// made of the picture for the outline. `None` where it cannot be (the picture is not decoded to a texture yet, or the outline has too many points): the SVG's then.
+fn image_fill_sprite(media: MediaId, shape: &Shape, outlines: &[ibis_doc_model::Outline], frame: EmuRect, res: &Resources) -> Option<AnyElement> {
+    let ImageSource::Render(raster) = res.picture(media)? else { return None };
+    if res.formats.get(&media) == Some(&MediaFormat::Gif) {
+        return None;
+    }
+    let outline = Arc::new(contours_of(outlines, frame, (shape.flip_h, shape.flip_v))?);
+    let rotation = shape.rotation.rem_euclid(21_600_000) as f32 / 60_000.0 * std::f32::consts::PI / 180.0;
+    let (flip_h, flip_v) = (shape.flip_h, shape.flip_v);
+    Some(
+        canvas(
+            |_, _, _| {},
+            move |b, _, window, _| {
+                let _ = body_picture::paint_soft(window, b, b, gpui_kit::Corners::default(), false, Some(&outline), None, raster.clone(), 0, false, rotation, flip_h, flip_v, gpui_kit::ColorTransform::default());
+            },
+        )
+        .absolute()
+        .size_full()
+        .into_any_element(),
+    )
 }
 
 /// `fill` turned with its shape: a gradient's direction follows the shape's
@@ -3681,12 +4072,12 @@ pub fn with_fill(element: Div, fill: &Fill, res: &Resources) -> Div {
         // The background colour (`slide_backdrop` paints the cells).
         Fill::Pattern { background: bg, .. } => element.bg(hsla_mode(*bg, res.color_mode)),
         Fill::Image(media) | Fill::TileImage { media, .. } => match res.picture(*media) {
-            Some(image) => element.child(img(image).absolute().size_full().object_fit(ObjectFit::Fill)),
+            Some(image) => element.child(body_picture::img(image).absolute().size_full().object_fit(ObjectFit::Fill)),
             None => element,
         },
         // Where the frame is not known (a table cell): the picture as is, with its opacity.
         Fill::Blip(blip) => match res.picture(blip.media) {
-            Some(image) => element.child(img(image).absolute().size_full().object_fit(ObjectFit::Fill).opacity(blip.effects.opacity.map_or(1.0, |o| o as f32 / 100_000.0))),
+            Some(image) => element.child(body_picture::img(image).absolute().size_full().object_fit(ObjectFit::Fill).opacity(blip.effects.opacity.map_or(1.0, |o| o as f32 / 100_000.0))),
             None => element,
         },
         other => match background_with_mode(other, res.color_mode) {
@@ -3755,11 +4146,12 @@ pub(crate) fn tile_fill_element(
         let image = found.unwrap_or_else(|| {
             let layout = crate::picture_svg::TileLayout { width: tile_w_emu as f64, height: tile_h_emu as f64, x: anchor_x_emu as f64, y: anchor_y_emu as f64, flip_x: matches!(flip, ibis_doc_model::TileFlip::X | ibis_doc_model::TileFlip::Xy), flip_y: matches!(flip, ibis_doc_model::TileFlip::Y | ibis_doc_model::TileFlip::Xy) };
             let svg = crate::picture_svg::styled_picture(&data, encoding, dest_w_emu, dest_h_emu, None, ibis_doc_model::Crop::default(), None, Some(layout), &Default::default());
+            // picture-source-ok: the document's own picture of an image, with the compressed bytes shared with the model, or a derived one kept in a picture cache of `Resources`.
             let image = Arc::new(Image::from_bytes(ImageFormat::Svg, svg));
             res.clipped.borrow_mut().insert(key, image.clone());
             image
         });
-        return container.child(img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill));
+        return container.child(body_picture::img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill));
     }
     let tile_w_px = tile_w_emu as f32 * scale;
     let tile_h_px = tile_h_emu as f32 * scale;
@@ -3785,7 +4177,7 @@ pub(crate) fn tile_fill_element(
             let x = anchor_x_px + col as f32 * tile_w_px;
             let y = anchor_y_px + row as f32 * tile_h_px;
             grid = grid.child(
-                img(image.clone())
+                body_picture::img(image.clone())
                     .absolute()
                     .left(px(x))
                     .top(px(y))
@@ -3800,8 +4192,32 @@ pub(crate) fn tile_fill_element(
 
 /// The slide background and the layout's and master's shapes.
 pub fn slide_backdrop(slide: &Slide, scale: f32, res: &Resources) -> Div {
+    crate::picture_cache::begin_frame_for_element();
+    slide_backdrop_content(slide, scale, res).child(release_dropped_on_paint())
+}
+
+/// Takes the pictures the caches dropped (a document closed, a picture made room for another) out of the window's sprite atlas. The shell's root view calls it
+/// every frame, so what a closed document held leaves the graphics card at the next frame (#323 B08).
+pub fn release_dropped_pictures(window: &mut Window) {
+    for image in crate::picture_cache::take_dropped() {
+        let _ = window.drop_image(image);
+    }
+}
+
+/// A box with nothing to draw that, when painted, takes the pictures the caches dropped out of the window's sprite atlas (`Window::drop_image`), so a texture
+/// dropped from a cache does not stay on the graphics card (#323).
+pub fn release_dropped_on_paint() -> impl IntoElement {
+    canvas(|_, _, _| {}, |_, _, window, _| release_dropped_pictures(window))
+    .absolute()
+    .size_0()
+}
+
+fn slide_backdrop_content(slide: &Slide, scale: f32, res: &Resources) -> Div {
     // (The shapes of the slide are drawn after its backdrop: their text wraps round what this slide says.)
     res.set_wrap(slide);
+    if res.print && matches!(&slide.background, Fill::Solid(c) if c.alpha == 255 && c.rgb == ibis_doc_model::Rgb(0xFFFFFF)) && slide.shapes.iter().any(|s| matches!(s.kind, ShapeKind::Sheet(_))) {
+        return div().absolute().size_full().top_0().left_0();
+    }
     let base = match &slide.background {
         Fill::TileImage { media, tx, ty, sx, sy, flip, align } => {
             let size = slide.size.unwrap_or(ibis_doc_model::EmuSize {
@@ -3826,7 +4242,7 @@ pub fn slide_backdrop(slide: &Slide, scale: f32, res: &Resources) -> Div {
             let frame = EmuRect { x: 0, y: 0, width: size.width, height: size.height };
             let base = div().absolute().size_full().top_0().left_0().overflow_hidden();
             match blip_fill_image(blip, None, (false, false), frame, res) {
-                Some(image) => base.child(img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill)),
+                Some(image) => base.child(body_picture::img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill)),
                 None => with_fill(base, &slide.background, res),
             }
         }
@@ -3898,13 +4314,35 @@ thread_local! {
 /// Device pixels an EMU is for a picture drawn now: the shape's `scale` times two (the retina factor `picture_at_size` counts on; a PNG's width, a window's zoom). 0 when
 /// the page is drawn for a PDF (`res.exact`): its pictures are as large as PowerPoint's PDF has them, 100 pixels an inch for a picture of unknown size.
 fn device_px_per_emu(res: &Resources) -> f64 {
-    if res.exact { 0.0 } else { f64::from(OUTPUT_PX_PER_EMU.with(std::cell::Cell::get)) * 2.0 }
+    if res.exact { 0.0 } else { f64::from(OUTPUT_PX_PER_EMU.with(std::cell::Cell::get)) * f64::from(ibis_office_base::picture_cache::display_scale()) }
 }
 
 /// The share of `device_px_per_emu` that matters to a picture of this frame width, in steps of 64 pixels up to the 2048 it is made at most: the cache keys of the pictures
 /// made for it carry it, so a picture made for a small zoom is not taken for a large one.
 fn device_bucket(frame_width: i64, res: &Resources) -> u32 {
     ((frame_width as f64 * device_px_per_emu(res)).min(2048.0) / 64.0).ceil() as u32
+}
+
+thread_local! {
+    /// The lines of the shapes painted from now on keep their widths (see [`exact_lines`]).
+    static EXACT_LINES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether the lines painted from now on keep the width they have, as a PDF printed on a paper takes them (`--print-paper`: the printer draws a line in whole pixels of its
+/// own, from the width in points; `pdf_vector::printed_line_width`). Off by default: on the screen a line is at least one device pixel wide, and its width is a whole number of them.
+pub fn exact_lines(on: bool) {
+    EXACT_LINES.with(|r| r.set(on));
+}
+
+/// The width of a line in EMU: the Office thinnest (`Stroke::drawn_width`) when it is thinner on the screen; as the file has it when the lines are exact (a printer draws the width
+/// the file states: a 0.1 pt line is a thin line there, not 0.14 pt), except `w="0"`, which is the thinnest.
+fn line_emu(stroke: &Stroke) -> f32 {
+    if EXACT_LINES.with(|r| r.get()) && stroke.width > 0 { stroke.width as f32 } else { stroke.drawn_width() as f32 }
+}
+
+/// The least width of a line in pixels of the window when the device has `sf` pixels to one of them: one device pixel, or none when the lines are exact.
+fn line_floor(sf: f32) -> f32 {
+    if EXACT_LINES.with(|r| r.get()) { 0.0 } else { 1.0 / sf }
 }
 
 /// Whether the tables painted from now on record where the text of their cells with a link is (for the links of a PDF); off by default.
@@ -3971,6 +4409,26 @@ pub fn shape_element_with_positions(
         Some(b) if eavert_set_as_vert(shape, b) => {
             set_as_vert = TextBody { vertical: false, vertical_kind: Default::default(), sideways: 5_400_000, ..b.clone() };
             Some(&set_as_vert)
+        }
+        other => other,
+    };
+    // East Asian vertical writing bent to 四角: PowerPoint's PDF (a probe of `eaVert` with 四角, 40 pt) has the text level, left to right, its East Asian characters turned a quarter turn
+    // counter-clockwise and the others upright, stretched over the frame: the writing's quarter turn is taken off and its characters stand up the other way (#325).
+    let eavert_plain;
+    let body = match body {
+        Some(b) if b.vertical && b.vertical_kind == ibis_doc_model::VerticalKind::EastAsian && b.warp.as_deref() == Some("textPlain") && b.sideways == 0 => {
+            eavert_plain = TextBody { vertical: false, stand_ccw: true, ..b.clone() };
+            Some(&eavert_plain)
+        }
+        other => other,
+    };
+    // A text bent to 四角 does not keep the quarter turn of `vert` and `vert270`: PowerPoint's PDFs put `vert` as level text stretched over the frame, and `vert270` as
+    // that text turned half a turn (the writing's quarter turn is taken off, as its glyphs are stood up).
+    let plain_unturned;
+    let body = match body {
+        Some(b) if !b.vertical && b.sideways != 0 && b.warp.as_deref() == Some("textPlain") => {
+            plain_unturned = TextBody { sideways: (b.sideways - 5_400_000).rem_euclid(21_600_000), ..b.clone() };
+            Some(&plain_unturned)
         }
         other => other,
     };
@@ -4061,7 +4519,7 @@ pub fn shape_element_with_positions(
         Some(text_body_element(body, max_w, Some(h), scale, res, positions, text_turn, origin_x, obstacles).into_any_element())
     });
     // The text goes in the text rectangle.
-    let clip_text = body.is_some_and(|b| b.clip);
+    let clip_text = body.is_some_and(|b| b.clip && b.warp.is_none());
     let text = text.map(|text| {
         let cell = div()
             .absolute()
@@ -4318,7 +4776,7 @@ fn outline_element(stroke: &Stroke, w: f32, h: f32, radius: Pixels, scale: f32, 
                 } else {
                     (dev(oy - half), dev(oy + h + half))
                 };
-                let th = dev(width).max(1.0 / sf).min((r - l) / 2.0).min((b - t) / 2.0);
+                let th = (if EXACT_LINES.with(|r| r.get()) { width } else { dev(width) }).max(line_floor(sf)).min((r - l) / 2.0).min((b - t) / 2.0);
                 let quad = |x: f32, y: f32, qw: f32, qh: f32| fill(Bounds::new(point(px(x), px(y)), size(px(qw), px(qh))), color);
                 window.paint_quad(quad(l, t, r - l, th));
                 window.paint_quad(quad(l, b - th, r - l, th));
@@ -4353,7 +4811,7 @@ fn outline_element(stroke: &Stroke, w: f32, h: f32, radius: Pixels, scale: f32, 
                     (dev(oy - half), dev(oy + h + half))
                 };
                 let quad_bounds = Bounds::new(point(px(l), px(t)), size(px(r - l), px(b - t)));
-                let border_widths = Edges::all(px(dev(width).max(1.0 / sf)));
+                let border_widths = Edges::all(px((if EXACT_LINES.with(|r| r.get()) { width } else { dev(width) }).max(line_floor(sf))));
                 window.paint_quad(quad(quad_bounds, radius + stroke_half, transparent_black(), border_widths, color, BorderStyle::default()));
             },
         )
@@ -4380,13 +4838,13 @@ fn outline_element(stroke: &Stroke, w: f32, h: f32, radius: Pixels, scale: f32, 
 /// Stroke width on screen. GPUI's path rasterizer drops paths thinner than a
 /// pixel, so thin lines are drawn one pixel wide (as PowerPoint does too).
 fn stroke_px(stroke: &Stroke, scale: f32) -> Pixels {
-    px((stroke.drawn_width() as f32 * scale).max(1.0))
+    px((line_emu(stroke) * scale).max(if EXACT_LINES.with(|r| r.get()) { 0.0 } else { 1.0 }))
 }
 
 /// Stroke width for painting: at least a pixel of the screen, so a thin line
 /// on a high-density screen is one device pixel wide, as PowerPoint draws it.
 fn painted_stroke_px(stroke: &Stroke, scale: f32, window: &Window) -> Pixels {
-    px((stroke.drawn_width() as f32 * scale).max(1.0 / window.scale_factor()))
+    px((line_emu(stroke) * scale).max(line_floor(window.scale_factor())))
 }
 
 /// The colour of a face a bevel is shaded from: a solid fill's, or a gradient's first stop.
@@ -4708,14 +5166,18 @@ fn auto_shape(container: Div, shape: &Shape, auto: &AutoShape, frame: EmuRect, s
                     res,
                 )),
                 Fill::Blip(blip) => match blip_fill_image(blip, Some(&auto.geometry), (shape.flip_h, shape.flip_v), frame, res) {
-                    Some(image) => body.child(img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill)),
+                    Some(image) => body.child(body_picture::img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill)),
                     None => with_fill(body, &auto.fill, res),
                 },
                 // A stretched picture is mirrored with its shape (PowerPoint, #M104).
-                Fill::Image(media) if shape.flip_h || shape.flip_v => match clipped_fill(*media, shape, &geometry_outlines(&auto.geometry, frame), frame, res) {
-                    Some(image) => body.child(img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill)),
-                    None => with_fill(body, &auto.fill, res),
-                },
+                Fill::Image(media) if shape.flip_h || shape.flip_v => {
+                    let outlines = geometry_outlines(&auto.geometry, frame);
+                    match image_fill_sprite(*media, shape, &outlines, frame, res).map(Ok).or_else(|| clipped_fill(*media, shape, &outlines, frame, res).map(Err)) {
+                        Some(Ok(sprite)) => body.child(sprite),
+                        Some(Err(image)) => body.child(body_picture::img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill)),
+                        None => with_fill(body, &auto.fill, res),
+                    }
+                }
                 _ => with_fill(body, &auto.fill, res),
             };
             if matches!(auto.fill, Fill::Image(_) | Fill::TileImage { .. } | Fill::Blip(_)) {
@@ -4873,8 +5335,9 @@ fn auto_shape(container: Div, shape: &Shape, auto: &AutoShape, frame: EmuRect, s
     };
     let container = match &auto.fill {
         // (A picture fill with a soft edge is a layer of the faded picture below: not an element of its own.)
-        Fill::Image(media) if soft_image.is_none() => match (!rotated).then(|| clipped_fill(*media, shape, &outlines, frame, res)).flatten() {
-            Some(image) => container.child(img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill)),
+        Fill::Image(media) if soft_image.is_none() => match image_fill_sprite(*media, shape, &outlines, frame, res).map(Ok).or_else(|| (!rotated).then(|| clipped_fill(*media, shape, &outlines, frame, res)).flatten().map(Err)) {
+            Some(Ok(sprite)) => container.child(sprite),
+            Some(Err(image)) => container.child(body_picture::img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill)),
             None => match rotated
                 .then(|| {
                     let mut pic = Picture::new(*media);
@@ -4883,7 +5346,7 @@ fn auto_shape(container: Div, shape: &Shape, auto: &AutoShape, frame: EmuRect, s
                 })
                 .flatten()
             {
-                Some((image, bounds)) => container.child(place(img(res.svg_picture(image)), bounds, scale).object_fit(ObjectFit::Fill)),
+                Some((image, bounds)) => container.child(place(body_picture::img(res.svg_picture(image)), bounds, scale).object_fit(ObjectFit::Fill)),
                 None => with_fill(container.overflow_hidden(), &auto.fill, res),
             },
         },
@@ -4900,7 +5363,7 @@ fn auto_shape(container: Div, shape: &Shape, auto: &AutoShape, frame: EmuRect, s
             res,
         )),
         Fill::Blip(blip) if soft_image.is_none() => match (!rotated).then(|| blip_fill_image(blip, Some(&auto.geometry), (shape.flip_h, shape.flip_v), frame, res)).flatten() {
-            Some(image) => container.child(img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill)),
+            Some(image) => container.child(body_picture::img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill)),
             None => match rotated
                 .then(|| {
                     let mut pic = Picture::new(blip.media);
@@ -4915,7 +5378,7 @@ fn auto_shape(container: Div, shape: &Shape, auto: &AutoShape, frame: EmuRect, s
                 })
                 .flatten()
             {
-                Some((image, bounds)) => container.child(place(img(res.svg_picture(image)), bounds, scale).object_fit(ObjectFit::Fill)),
+                Some((image, bounds)) => container.child(place(body_picture::img(res.svg_picture(image)), bounds, scale).object_fit(ObjectFit::Fill)),
                 None => with_fill(container.overflow_hidden(), &auto.fill, res),
             },
         },
@@ -5045,7 +5508,7 @@ fn auto_shape(container: Div, shape: &Shape, auto: &AutoShape, frame: EmuRect, s
                     if !layers.is_empty()
                         && let Some(stroke) = &stroke_for_soft
                     {
-                        let width = f32::from(px((stroke.drawn_width() as f32 * scale).max(1.0 / sf)));
+                        let width = f32::from(px((line_emu(stroke) * scale).max(line_floor(sf))));
                         let mut quads: Vec<Vec<Vec<(f32, f32)>>> = Vec::new();
                         for o in outlines.iter().filter(|o| o.stroke) {
                             for sub in &o.subpaths {
@@ -5123,6 +5586,22 @@ fn auto_shape(container: Div, shape: &Shape, auto: &AutoShape, frame: EmuRect, s
                         (f32::from(q[0].x), f32::from(q[0].y))
                     };
                     paint_stroke_shadow(window, &outlines, width, &map, s.blur as f32 * scale, hsla_mode(s.color, color_mode));
+                }
+                // The glow of a shape that is not a box (a text effect's glyphs, a freeform): its filled outlines grown by the glow's spread and blurred, under the shape
+                // (as for a soft-edged one, below).
+                if let Some((color, radius)) = glow_spec.filter(|_| own_fill != Fill::None || stroke.is_some()) {
+                    let (spread, blur) = glow_spread_blur(radius as f32 * scale);
+                    let areas: Vec<Vec<(f32, f32)>> = outlines
+                        .iter()
+                        .filter(|o| o.fill == ibis_doc_model::PathFill::Normal)
+                        .flat_map(|o| o.subpaths.iter().filter(|sp| sp.closed))
+                        .map(|sp| {
+                            let points: Vec<(f32, f32)> = sp.points.iter().map(|&(x, y)| (x as f32, y as f32)).collect();
+                            place.map(&points, exact, scale).iter().map(|q| (f32::from(q.x), f32::from(q.y))).collect()
+                        })
+                        .collect();
+                    let grown: Vec<Vec<Vec<(f32, f32)>>> = areas.iter().flat_map(|sub| crate::blur_shadow::round_grow(sub, spread)).collect();
+                    crate::blur_shadow::paint(window, &grown, blur, hsla_mode(color, color_mode));
                 }
                 if !shadow_below_fill && let Some(s) = shadow_spec {
                     paint_outline_shape_shadow(window, s, frame, stroke_half_emu, &shadow_outlines, &outlines, place, exact, scale, color_mode);
@@ -5209,7 +5688,7 @@ fn auto_shape(container: Div, shape: &Shape, auto: &AutoShape, frame: EmuRect, s
                         if stroke.compound != ibis_doc_model::LineCompound::Single && !stroke.dashed {
                             for (points, closed) in &subpaths {
                                 for (line, w) in compound_lines(points, *closed, f32::from(width), stroke.compound) {
-                                    if let Some(p) = polygon_styled(&line, Some(px(w)), *closed, stroke.cap, stroke.join) {
+                                    for p in polygon_pieces(&line, Some(px(w)), *closed, stroke.cap, stroke.join) {
                                         window.paint_path(p, hsla(stroke.color));
                                     }
                                 }
@@ -5228,7 +5707,7 @@ fn auto_shape(container: Div, shape: &Shape, auto: &AutoShape, frame: EmuRect, s
                                         } else {
                                             line
                                         };
-                                        if let Some(p) = polygon_styled(&line, Some(px(w)), false, ibis_doc_model::LineCap::Flat, stroke.join) {
+                                        for p in polygon_pieces(&line, Some(px(w)), false, ibis_doc_model::LineCap::Flat, stroke.join) {
                                             window.paint_path(p, hsla(stroke.color));
                                         }
                                     }
@@ -5552,7 +6031,7 @@ fn sheared_shape(shape: &Shape, auto: &ibis_doc_model::AutoShape, frame: EmuRect
                 }
                 if let Some((width, color)) = stroke {
                     for (points, closed) in &subs {
-                        if let Some(path) = polygon(points, Some(px(width)), *closed) {
+                        for path in polygon_all(points, Some(px(width)), *closed) {
                             window.paint_path(path, color);
                         }
                     }
@@ -5718,6 +6197,67 @@ pub fn dashed_line_path(points: &[Point<Pixels>], width: Pixels, pattern: &[f32]
         builder.line_to(*p);
     }
     builder.build().ok()
+}
+
+/// The most points of a line stroked as one path. GPUI's tessellator numbers a path's vertices with 16 bits, so a path
+/// of more than 65 535 vertices fails to build and the line was not drawn at all: a series of 15 000 to 30 000 noisy
+/// points (GitHub issue #367) has a few vertices a point.
+pub const MAX_STROKE_POINTS: usize = 8_000;
+
+/// `points` stroked by `build` as one path, or, when that is more than the tessellator numbers (or fails), as the pieces
+/// of at most `MAX_STROKE_POINTS` points that share their end points, halving a piece that still fails; a piece of two
+/// points that fails is left out.
+pub fn stroke_pieces(points: &[Point<Pixels>], build: &dyn Fn(&[Point<Pixels>]) -> Option<Path<Pixels>>) -> Vec<Path<Pixels>> {
+    if points.len() <= MAX_STROKE_POINTS {
+        if let Some(path) = build(points) {
+            return vec![path];
+        }
+        if points.len() <= 2 {
+            return Vec::new();
+        }
+        let mid = points.len() / 2;
+        let mut pieces = stroke_pieces(&points[..=mid], build);
+        pieces.extend(stroke_pieces(&points[mid..], build));
+        return pieces;
+    }
+    let mut pieces = Vec::new();
+    let mut start = 0;
+    while start + 1 < points.len() {
+        let end = (start + MAX_STROKE_POINTS).min(points.len());
+        pieces.extend(stroke_pieces(&points[start..end], build));
+        start = end - 1;
+    }
+    pieces
+}
+
+/// `polygon_styled` for a line or outline of any number of points (a freeform, ink, an SVG path, a chart's series): the
+/// paths to paint, which are more than one when the line is too long for one (`stroke_pieces`), and for a fill that does
+/// not build, the polygon with every second, fourth... point left out until it does (a rough shape instead of none).
+pub fn polygon_pieces(points: &[Point<Pixels>], stroke: Option<Pixels>, closed: bool, cap: LineCap, join: LineJoin) -> Vec<Path<Pixels>> {
+    if let Some(path) = polygon_styled(points, stroke, closed, cap, join) {
+        return vec![path];
+    }
+    if stroke.is_none() {
+        let mut step = 2;
+        while points.len() / step >= 3 {
+            let thinned: Vec<Point<Pixels>> = points.iter().step_by(step).copied().collect();
+            if let Some(path) = polygon_styled(&thinned, None, closed, cap, join) {
+                return vec![path];
+            }
+            step *= 2;
+        }
+        return Vec::new();
+    }
+    let mut line = points.to_vec();
+    if closed && let Some(first) = points.first() {
+        line.push(*first);
+    }
+    stroke_pieces(&line, &|piece| polygon_styled(piece, stroke, false, cap, join))
+}
+
+/// `polygon` for any number of points (`polygon_pieces`).
+pub fn polygon_all(points: &[Point<Pixels>], stroke: Option<Pixels>, closed: bool) -> Vec<Path<Pixels>> {
+    polygon_pieces(points, stroke, closed, LineCap::Flat, LineJoin::Miter)
 }
 
 pub fn polygon(points: &[Point<Pixels>], stroke: Option<Pixels>, closed: bool) -> Option<Path<Pixels>> {
@@ -6056,7 +6596,7 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
         #[cfg(target_os="macos")]
         let live=gpui::surface(live).absolute().size_full().object_fit(ObjectFit::Fill).into_any_element();
         #[cfg(any(all(windows,feature="export"),target_family="wasm"))]
-        let live=img(ImageSource::Render(live)).absolute().size_full().object_fit(ObjectFit::Fill).into_any_element();
+        let live=body_picture::img(body_picture::render(live)).absolute().size_full().object_fit(ObjectFit::Fill).into_any_element();
         let mut el = container
             .rounded(radius)
             .overflow_hidden()
@@ -6068,8 +6608,23 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
         }
         return el;
     }
+    // A soft edge on the GPU (K0119): where the opacity is half and the spread of its rise inside the edge, in pixels, from `soft_edge.rs`'s one place for the measured numbers.
+    // (Not when exporting: the PDF has the SVG's mask.)
+    let soft_px: Option<(f32, f32)> = picture.soft_edge.filter(|r| *r > 0 && !res.exact).map(|r| {
+        let rad = r as f32 * scale;
+        (rad * crate::soft_edge::SHIFT as f32, rad * crate::soft_edge::SIGMA as f32)
+    });
     let turned = shape.rotation.rem_euclid(21_600_000) != 0 || shape.flip_h || shape.flip_v;
-    if turned && let Some((image, bounds)) = rotated_image(shape, picture, frame, false, res) {
+    // A plain picture (no shape to cut to, no effects) is turned by the GPU: the one texture of the picture, drawn turned and mirrored (K0119). Else an SVG of it, turned.
+    let turned_picture = if turned {
+        match plain_turn_source(shape, picture, frame, res) {
+            Some((raster, color, outline)) => Some(TurnedPicture::Sprite(raster, color, picture.corner, matches!(picture.geometry, Some(Geometry::Ellipse)), outline.map(Arc::new), soft_px)),
+            None => rotated_image(shape, picture, frame, false, res).map(|(image, bounds)| TurnedPicture::Svg(image, bounds)),
+        }
+    } else {
+        None
+    };
+    if let Some(turned_picture) = turned_picture {
         let geom = picture
             .geometry
             .clone()
@@ -6149,9 +6704,32 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
             );
         }
         // The rotated picture covers its bounding box, around the frame.
-        cont = cont.child(
-            place(img(res.svg_picture(image)), bounds, scale).object_fit(ObjectFit::Fill),
-        );
+        cont = match turned_picture {
+            TurnedPicture::Svg(image, bounds) => cont.child(place(body_picture::img(res.svg_picture(image)), bounds, scale).object_fit(ObjectFit::Fill)),
+            TurnedPicture::Sprite(raster, color, corner, elliptical, outline, soft) => {
+                let (rotation, flip_h, flip_v) = (shape.rotation.rem_euclid(21_600_000) as f32 / 60_000.0 * std::f32::consts::PI / 180.0, shape.flip_h, shape.flip_v);
+                let crop = picture.crop;
+                cont.child(
+                    canvas(
+                        |_, _, _| {},
+                        move |b, _, window, _| {
+                            let exact = exact_origin(b.origin, at_px, window.scale_factor());
+                            let frac = |v: i32| v as f32 / 100_000.0;
+                            let (visible_w, visible_h) = ((1.0 - frac(crop.left) - frac(crop.right)).max(0.01), (1.0 - frac(crop.top) - frac(crop.bottom)).max(0.01));
+                            let frame_bounds = Bounds { origin: exact, size: gpui_kit::size(px(w), px(h)) };
+                            let image_bounds = Bounds {
+                                origin: point(exact.x - px(frac(crop.left) / visible_w * w), exact.y - px(frac(crop.top) / visible_h * h)),
+                                size: gpui_kit::size(px(w / visible_w), px(h / visible_h)),
+                            };
+                            let radius = px(w.min(h) * corner as f32 / 100_000.0);
+                            let _ = body_picture::paint_soft(window, frame_bounds, image_bounds, gpui_kit::Corners::all(radius), elliptical, outline.as_deref(), soft.map(|(a, b)| (px(a), px(b))), raster.clone(), 0, false, rotation, flip_h, flip_v, color);
+                        },
+                    )
+                    .absolute()
+                    .size_full(),
+                )
+            }
+        };
         if let Some(stroke) = picture.stroke.clone() {
             cont = cont.child(
                 canvas(
@@ -6182,7 +6760,7 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
                             if stroke.compound != ibis_doc_model::LineCompound::Single && !stroke.dashed {
                                 for (points, closed) in &subpaths {
                                     for (line, w) in compound_lines(points, *closed, f32::from(width), stroke.compound) {
-                                        if let Some(p) = polygon_styled(&line, Some(px(w)), *closed, stroke.cap, stroke.join) {
+                                        for p in polygon_pieces(&line, Some(px(w)), *closed, stroke.cap, stroke.join) {
                                             window.paint_path(p, hsla_mode(stroke.color, color_mode));
                                         }
                                     }
@@ -6192,7 +6770,7 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
                                     let pieces = dash_pieces(points, *closed, &stroke, f32::from(width));
                                     for piece in &pieces {
                                         for (line, w) in compound_lines(piece, false, f32::from(width), stroke.compound) {
-                                            if let Some(p) = polygon_styled(&line, Some(px(w)), false, ibis_doc_model::LineCap::Flat, stroke.join) {
+                                            for p in polygon_pieces(&line, Some(px(w)), false, ibis_doc_model::LineCap::Flat, stroke.join) {
                                                 window.paint_path(p, hsla_mode(stroke.color, color_mode));
                                             }
                                         }
@@ -6227,36 +6805,63 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
         let draw_h = (h * 2.0).max(frame.height as f32 / 9_525.0);
         draw_w > pw as f32 * vw + 0.5 || draw_h > ph as f32 * vh + 0.5
     });
-    let styled = (!picture.effects.is_none()
-        || upscaled
-        || picture.geometry.is_some()
-        || picture.corner > 0
-        || picture.luminance.is_some()
-        || (picture.duotone.is_some() && picture.clear.is_some())
+    // (An enlarged picture is no longer an SVG for its edges' sake: the sprite samples inside its tile, K0119.)
+    let _ = upscaled;
+    // The color effect that is one matrix is the GPU's, from the picture's own texture (a duotone alone has its own step below): not an SVG.
+    // Rounded corners (a picture cut to a rounded rectangle) are the sprite's too: its corner radii.
+    let ellipse = matches!(picture.geometry, Some(Geometry::Ellipse));
+    let cut_outline = picture_outline((shape.flip_h, shape.flip_v), picture, frame).map(Arc::new);
+    let rounded_only = ellipse || cut_outline.is_some() || soft_px.is_some() || (picture.corner > 0 && picture.geometry.as_ref().is_none_or(|g| *g == Geometry::Rect));
+    let color_sprite = gpu_color_transform(picture)
+        .filter(|color| color.is_some() || rounded_only)
+        .filter(|_| picture.reflection.is_none() && picture.tile.is_none() && picture.fill_rect.is_none() && (picture.soft_edge.is_none() || soft_px.is_some()) && picture.artistic_effect.is_none() && res.formats.get(&picture.media) != Some(&MediaFormat::Gif))
+        .and_then(|color| match res.picture(picture.media)? {
+            ImageSource::Render(raster) => Some((raster, color.unwrap_or_default())),
+            _ => None,
+        });
+    let styled = (((!picture.effects.is_none() || picture.luminance.is_some()) && color_sprite.is_none())
+        || picture.geometry.as_ref().is_some_and(|g| *g != Geometry::Rect && !((*g == Geometry::Ellipse || cut_outline.is_some()) && color_sprite.is_some()))
+        || (picture.corner > 0 && color_sprite.is_none())
+        || (picture.duotone.is_some() && picture.clear.is_some() && color_sprite.is_none())
         || picture.tile.is_some()
         || picture.fill_rect.is_some()
-        || picture.soft_edge.is_some()
+        || (picture.soft_edge.is_some() && color_sprite.is_none())
         || picture.artistic_effect.is_some())
         .then(|| styled_picture_image(shape, picture, frame, res))
         .flatten();
-    let recoloured = picture.duotone.filter(|_| styled.is_none()).and_then(|(dark, light)| {
+    // A duotone alone (no cut, no other effect, no reflection) is the GPU's: the picture's own texture with a color transform, no picture made for the colors (K0119).
+    let duotone_sprite = picture
+        .duotone
+        .filter(|_| styled.is_none() && picture.clear.is_none() && picture.reflection.is_none())
+        .and_then(|(dark, light)| match res.picture(picture.media)? {
+            ImageSource::Render(raster) if res.formats.get(&picture.media) != Some(&MediaFormat::Gif) => {
+                let unit = |c: ibis_doc_model::Rgb| [c.r() as f32 / 255.0, c.g() as f32 / 255.0, c.b() as f32 / 255.0];
+                Some((raster, gpui_kit::ColorTransform::duotone(unit(dark), unit(light))))
+            }
+            _ => None,
+        });
+    let duotone_sprite = duotone_sprite.or(color_sprite);
+    let color_by_gpu = duotone_sprite.is_some();
+    let recoloured = picture.duotone.filter(|_| styled.is_none() && duotone_sprite.is_none()).and_then(|(dark, light)| {
         let key = (picture.media, dark, light);
         if let Some(found) = res.duotones.borrow().get(&key) {
             return Some(found.clone());
         }
         let (encoding, data) = res.source(picture.media)?;
         let rgb = |c: ibis_doc_model::Rgb| (c.r(), c.g(), c.b());
+        // picture-source-ok: the document's own picture of an image, with the compressed bytes shared with the model, or a derived one kept in a picture cache of `Resources`.
         let image = Arc::new(Image::from_bytes(ImageFormat::Svg, crate::picture_svg::duotone_picture(&data, encoding, rgb(dark), rgb(light))));
         res.duotones.borrow_mut().insert(key, image.clone());
         Some(image)
     });
     // A colour set transparent (not combined with a duotone).
-    let cleared = picture.clear.filter(|_| recoloured.is_none() && styled.is_none()).and_then(|clear| {
+    let cleared = picture.clear.filter(|_| recoloured.is_none() && styled.is_none() && duotone_sprite.is_none()).and_then(|clear| {
         let key = (picture.media, clear, clear);
         if let Some(found) = res.duotones.borrow().get(&key) {
             return Some(found.clone());
         }
         let (encoding, data) = res.source(picture.media)?;
+        // picture-source-ok: the document's own picture of an image, with the compressed bytes shared with the model, or a derived one kept in a picture cache of `Resources`.
         let image = Arc::new(Image::from_bytes(ImageFormat::Svg, crate::picture_svg::clear_colour_picture(&data, encoding, (clear.r(), clear.g(), clear.b()))));
         res.duotones.borrow_mut().insert(key, image.clone());
         Some(image)
@@ -6269,7 +6874,7 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
     let visible_w = (1.0 - frac(c.left) - frac(c.right)).max(0.01);
     let visible_h = (1.0 - frac(c.top) - frac(c.bottom)).max(0.01);
     // A brightness overlay reflecting luminance.
-    let lum_overlay = picture.luminance.filter(|_| styled.is_none()).and_then(|(bright, _)| {
+    let lum_overlay = picture.luminance.filter(|_| styled.is_none() && !color_by_gpu).and_then(|(bright, _)| {
         if bright > 0 {
             let alpha = ((bright as f32 / 100_000.0).clamp(0.0, 0.85) * 255.0) as u8;
             Some(div().absolute().size_full().bg(hsla(DocColor { rgb: ibis_doc_model::Rgb(0xffffff), alpha, theme: None })))
@@ -6312,7 +6917,7 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
         match silhouette {
             Some((image, spill)) => {
                 let m = spill as f32 * scale;
-                cont = cont.child(div().absolute().left(px(dx - m)).top(px(dy - m)).w(px(w + 2.0 * m)).h(px(h + 2.0 * m)).child(img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill)));
+                cont = cont.child(div().absolute().left(px(dx - m)).top(px(dy - m)).w(px(w + 2.0 * m)).h(px(h + 2.0 * m)).child(body_picture::img(res.svg_picture(image)).absolute().size_full().object_fit(ObjectFit::Fill)));
             }
             None => {
                 cont = cont.shadow(vec![BoxShadow { color, offset: point(px(dx), px(dy)), blur_radius: px(blur / 3.0), spread_radius: px(0.), inset: false }]);
@@ -6335,7 +6940,7 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
                 .overflow_hidden()
                 .opacity(0.35)
                 .child(
-                    img(image.clone())
+                    body_picture::img(image.clone())
                         .absolute()
                         .size_full()
                         .object_fit(ObjectFit::Fill),
@@ -6344,13 +6949,31 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
     }
 
     // The whole picture, sized and offset so the cropped part fills the frame.
-    let whole = img(image.clone())
+    let whole = body_picture::img(image.clone())
         .absolute()
         .left(relative(-frac(c.left) / visible_w))
         .top(relative(-frac(c.top) / visible_h))
         .w(relative(1.0 / visible_w))
         .h(relative(1.0 / visible_h))
         .object_fit(ObjectFit::Fill);
+    let whole_sprite = duotone_sprite.map(|(raster, color)| {
+        let crop = c;
+        let outline = cut_outline.clone();
+        canvas(
+            |_, _, _| {},
+            move |b, _, window, _| {
+                let frac = |v: i32| v as f32 / 100_000.0;
+                let (visible_w, visible_h) = ((1.0 - frac(crop.left) - frac(crop.right)).max(0.01), (1.0 - frac(crop.top) - frac(crop.bottom)).max(0.01));
+                let image_bounds = Bounds {
+                    origin: point(b.origin.x - b.size.width * (frac(crop.left) / visible_w), b.origin.y - b.size.height * (frac(crop.top) / visible_h)),
+                    size: gpui_kit::size(b.size.width / visible_w, b.size.height / visible_h),
+                };
+                let _ = body_picture::paint_soft(window, b, image_bounds, gpui_kit::Corners::all(radius), ellipse, outline.as_deref(), soft_px.map(|(a, b)| (px(a), px(b))), raster.clone(), 0, false, 0.0, false, false, color);
+            },
+        )
+        .absolute()
+        .size_full()
+    });
     // An animated GIF plays in the slide show: an image with an id keeps its
     // frame (GPUI advances it by the frames' delays).
     let animated = res.animate_pictures.get() && matches!(&image, ImageSource::Render(data) if data.frame_count() > 1);
@@ -6361,8 +6984,182 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
         .rounded(radius)
         .overflow_hidden()
         .when_some(picture.effects.background, |d, c| d.bg(hsla_mode(c, res.color_mode)));
-    let cut = if animated { cut.child(whole.id(ElementId::Name(format!("gif-{}", shape.id.0).into()))) } else { cut.child(whole) };
+    let cut = if let Some(sprite) = whole_sprite {
+        cut.child(sprite)
+    } else if animated {
+        cut.child(whole.id(ElementId::Name(format!("gif-{}", shape.id.0).into())))
+    } else {
+        cut.child(whole)
+    };
     cont.child(cut.children(lum_overlay)).children(outline)
+}
+
+/// The most points of an outline a picture is cut to on the GPU (every pixel of its cell looks at a few edges; the table holds 65 536 points): a shape with more is an SVG.
+const MAX_OUTLINE_POINTS: usize = 512;
+
+/// The outline of the shape a picture is cut to, as the GPU cuts it (K0119 B): the contours of its geometry (not a rectangle or an ellipse, which the sprite cuts itself) in 0..1 of
+/// the frame, mirrored as the shape is. `None` when it has no such shape or its outline is too long.
+fn picture_outline(shape_flip: (bool, bool), picture: &Picture, frame: EmuRect) -> Option<gpui_kit::ShapeOutline> {
+    let geometry = picture.geometry.as_ref()?;
+    if matches!(geometry, Geometry::Rect | Geometry::Ellipse) {
+        return None;
+    }
+    let local = EmuRect { x: 0, y: 0, ..frame };
+    contours_of(&geometry_outlines(geometry, local), frame, shape_flip)
+}
+
+/// The contours of `outlines` (frame-relative EMU) in 0..1 of the frame, mirrored as the shape is, for the GPU to cut a picture to; `None` when there are none or too many points.
+fn contours_of(outlines: &[ibis_doc_model::Outline], frame: EmuRect, shape_flip: (bool, bool)) -> Option<gpui_kit::ShapeOutline> {
+    let (w, h) = (frame.width.max(1) as f64, frame.height.max(1) as f64);
+    let mut contours: Vec<Vec<[f32; 2]>> = Vec::new();
+    let mut points = 0;
+    for outline in outlines.iter().filter(|o| o.fill != ibis_doc_model::PathFill::None) {
+        for sub in &outline.subpaths {
+            let mut contour: Vec<[f32; 2]> = sub.points.iter().map(|&(x, y)| {
+                let (x, y) = (x / w, y / h);
+                [(if shape_flip.0 { 1.0 - x } else { x }) as f32, (if shape_flip.1 { 1.0 - y } else { y }) as f32]
+            }).collect();
+            // A contour closed by repeating its first point has that point once.
+            if contour.len() > 3 && contour.first() == contour.last() {
+                contour.pop();
+            }
+            if contour.len() >= 3 {
+                points += contour.len() + 1;
+                contours.push(contour);
+            }
+        }
+    }
+    (!contours.is_empty() && points <= MAX_OUTLINE_POINTS).then_some(gpui_kit::ShapeOutline { contours })
+}
+
+/// How a turned picture is drawn: the SVG of it turned (cut or recoloured pictures), or its own texture turned by the GPU.
+enum TurnedPicture {
+    Svg(Arc<Image>, EmuRect),
+    Sprite(Arc<RenderImage>, gpui_kit::ColorTransform, u32, bool, Option<Arc<gpui_kit::ShapeOutline>>, Option<(f32, f32)>),
+}
+
+/// The color effect of `picture` as a transform the GPU puts on the picture's own texture (K0119): `Some(None)` when it has no color effect, `Some(Some(t))`
+/// when it has exactly one that a matrix tells (gray, black and white at a threshold, brightness and contrast, saturation, a duotone), `None` when it needs the
+/// SVG (several together, whose steps are each kept between 0 and 1, unless they are all matrices that compose).
+fn gpu_color_transform(picture: &Picture) -> Option<Option<gpui_kit::ColorTransform>> {
+    use gpui_kit::ColorTransform;
+    let e = &picture.effects;
+    let unit_rgb = |c: ibis_doc_model::Rgb| [c.r() as f32 / 255.0, c.g() as f32 / 255.0, c.b() as f32 / 255.0];
+    let gray = [0.2126_f32, 0.7152, 0.0722];
+    let mut found: Vec<ColorTransform> = Vec::new();
+    if e.grayscale {
+        found.push(ColorTransform::grayscale());
+    }
+    if let Some(t) = e.bilevel {
+        // Gray, then a slope of 1000 about the threshold: a step (the SVG's `linear(1000, -1000 t)`).
+        let t = t as f32 / 100_000.0;
+        found.push(ColorTransform::matrix([gray.map(|w| w * 1000.0); 3], [-1000.0 * t; 3]));
+    }
+    if let Some((bright, contrast)) = picture.luminance {
+        let (b, c) = (bright as f32 / 100_000.0, contrast as f32 / 100_000.0);
+        let k = if c >= 0.0 { 1.0 / (1.0 - c).max(0.001) } else { 1.0 + c };
+        found.push(ColorTransform::matrix([[k, 0.0, 0.0], [0.0, k, 0.0], [0.0, 0.0, k]], [0.5 - 0.5 * k + b; 3]));
+    }
+    if let Some((dark, light)) = picture.duotone {
+        found.push(ColorTransform::duotone(unit_rgb(dark), unit_rgb(light)));
+    }
+    // Every colour replaced by one, the opacity kept (`a:clrRepl`; the SVG's flood in the picture's alpha): a matrix with no colour in it and the colour as its offset.
+    if let Some(c) = e.replace {
+        found.push(ColorTransform::matrix([[0.0; 3]; 3], unit_rgb(c)));
+    }
+    if let Some(sat) = e.saturation {
+        let s = sat as f32 / 100_000.0;
+        found.push(ColorTransform::matrix(
+            [[0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s], [0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s], [0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s]],
+            [0.0; 3],
+        ));
+    }
+    // A color made transparent (the SVG's slope was 85) and an opacity: the pixel's opacity from its color (kind 2).
+    if let Some(clear) = picture.clear {
+        found.push(ColorTransform::transparent_color(unit_rgb(clear), 85.0));
+    }
+    // A colour changed into another (`a:clrChange`; the SVG's mask of four levels a channel, kind 4): alone only (it is not a matrix, and mixes with nothing).
+    if let Some((from, to)) = e.change {
+        found.push(ColorTransform::color_change(unit_rgb(from), unit_rgb(to), 255.0 / 4.0));
+    }
+    if let Some(opacity) = e.opacity {
+        found.push(ColorTransform::opacity((opacity as f32 / 100_000.0).clamp(0.0, 1.0)));
+    }
+    match found.len() {
+        0 => Some(None),
+        1 => Some(found.pop()),
+        _ => {
+            // Several effects: the matrices (gray, black and white, brightness and contrast, a duotone, a replaced colour, saturation) are one matrix when the SVG's keeping each step between
+            // 0 and 1 changes nothing (see `compose_matrices`); with them at most one opacity from the colour (a transparent colour, of the colour before the matrices, or an opacity: both
+            // are the SVG's first and last steps, and the matrix leaves the alpha alone), in one pass (kind 5). Anything else is the SVG's.
+            let (matrices, others): (Vec<_>, Vec<_>) = found.into_iter().partition(|t| t.kind == 1);
+            if others.iter().any(|t| t.kind != 2) || others.len() > 1 || matrices.is_empty() {
+                return None;
+            }
+            let matrix = matrices.into_iter().try_fold(None::<ColorTransform>, |done, next| match done {
+                None => Some(Some(next)),
+                Some(first) => compose_matrices(first, next).map(Some),
+            })??;
+            match others.first() {
+                None => Some(Some(matrix)),
+                Some(alpha) => {
+                    let (m, p) = (matrix.params, alpha.params);
+                    Some(Some(ColorTransform::matrix_with_opacity(
+                        [[m[0], m[1], m[2]], [m[3], m[4], m[5]], [m[6], m[7], m[8]]],
+                        [m[9], m[10], m[11]],
+                        [p[0], p[1], p[2]],
+                        p[3],
+                    )))
+                }
+            }
+        }
+    }
+}
+
+/// `first` and then `second`, two color matrices, as one matrix: `second(first(x))`. The SVG keeps the colors between 0 and 1 after each step and the shader only after the last; so the two are
+/// one matrix only where `first` cannot take a color out of 0..1 for any color that goes in (its rows' least and greatest values over the cube of colors are inside 0..1: a gray, a duotone,
+/// a saturation that is not above one): else `None` (the effects stay the SVG's).
+fn compose_matrices(first: gpui_kit::ColorTransform, second: gpui_kit::ColorTransform) -> Option<gpui_kit::ColorTransform> {
+    let (a, b) = (&first.params, &second.params);
+    let mut m = [[0.0_f32; 3]; 3];
+    let mut offset = [0.0_f32; 3];
+    for row in 0..3 {
+        let coefficients = [a[row * 3], a[row * 3 + 1], a[row * 3 + 2]];
+        let low: f32 = a[9 + row] + coefficients.iter().map(|c| c.min(0.0)).sum::<f32>();
+        let high: f32 = a[9 + row] + coefficients.iter().map(|c| c.max(0.0)).sum::<f32>();
+        const SLACK: f32 = 1.0 / 1024.0;
+        if low < -SLACK || high > 1.0 + SLACK {
+            return None;
+        }
+    }
+    for row in 0..3 {
+        for col in 0..3 {
+            m[row][col] = (0..3).map(|k| b[row * 3 + k] * a[k * 3 + col]).sum();
+        }
+        offset[row] = b[9 + row] + (0..3).map(|k| b[row * 3 + k] * a[9 + k]).sum::<f32>();
+    }
+    Some(gpui_kit::ColorTransform::matrix(m, offset))
+}
+
+/// The picture's own decoded image, when a plain turned picture can be drawn from it by the GPU: no shape to cut to, no rounded corners, no color or edge
+/// effect, no tiling or fill rectangle, not an animation (K0119: the turn, the mirroring, the crop and the margin of a negative crop are the sprite's, one texture
+/// serves every angle: no derived picture is made).
+fn plain_turn_source(shape: &Shape, picture: &Picture, frame: EmuRect, res: &Resources) -> Option<(Arc<RenderImage>, gpui_kit::ColorTransform, Option<gpui_kit::ShapeOutline>)> {
+    let outline = picture_outline((shape.flip_h, shape.flip_v), picture, frame);
+    let color = gpu_color_transform(picture)?;
+    let plain = (outline.is_some() || picture.geometry.as_ref().is_none_or(|g| matches!(g, Geometry::Rect | Geometry::Ellipse)))
+        && picture.tile.is_none()
+        && picture.fill_rect.is_none()
+        && (picture.soft_edge.is_none() || !res.exact)
+        && picture.artistic_effect.is_none()
+        && res.formats.get(&picture.media) != Some(&MediaFormat::Gif);
+    if !plain {
+        return None;
+    }
+    match res.picture(picture.media)? {
+        ImageSource::Render(raster) => Some((raster, color.unwrap_or_default(), outline)),
+        _ => None,
+    }
 }
 
 /// The SVG of `picture` cropped, cut to its geometry and given its colour effects, if its format can be wrapped.
@@ -6433,6 +7230,7 @@ fn styled_image_with(flip_h: bool, flip_v: bool, mirror: bool, picture: &Picture
         Some(crate::picture_svg::TileLayout { width: tw, height: th, x: bx + t.tx as f64, y: by + t.ty as f64, flip_x: matches!(flip, ibis_doc_model::TileFlip::X | ibis_doc_model::TileFlip::Xy), flip_y: matches!(flip, ibis_doc_model::TileFlip::Y | ibis_doc_model::TileFlip::Xy) })
     });
     let svg = crate::picture_svg::styled_picture(&data, encoding, frame.width, frame.height, subpaths.as_deref(), picture.crop, picture.fill_rect, tile, &look);
+    // picture-source-ok: the document's own picture of an image, with the compressed bytes shared with the model, or a derived one kept in a picture cache of `Resources`.
     let image = Arc::new(Image::from_bytes(ImageFormat::Svg, svg));
     res.clipped.borrow_mut().insert(key, image.clone());
     Some(image)
@@ -6473,6 +7271,7 @@ fn rotated_image(shape: &Shape, picture: &Picture, frame: EmuRect, upright: bool
     let rgb = |c: ibis_doc_model::Rgb| (c.r(), c.g(), c.b());
     let look = crate::picture_svg::Look { clear: picture.clear.map(rgb), luminance: picture.luminance, duotone: picture.duotone.map(|(a, b)| (rgb(a), rgb(b))), effects: picture.effects, soft_edge: picture.soft_edge, artistic_effect: picture.artistic_effect, fill_rect: picture.fill_rect, upright, mirror: (false, false), blur: None, device_px_per_emu: device_px_per_emu(res) };
     let wrapped = crate::picture_svg::rotated_picture(&data, encoding, local, shape.rotation, shape.flip_h, shape.flip_v, picture.crop, subpaths.as_deref(), &look);
+    // picture-source-ok: the document's own picture of an image, with the compressed bytes shared with the model, or a derived one kept in a picture cache of `Resources`.
     let entry = (Arc::new(Image::from_bytes(ImageFormat::Svg, wrapped.svg)), wrapped.bounds);
     res.rotated.borrow_mut().insert(key, entry.clone());
     Some(entry)
@@ -6507,6 +7306,7 @@ fn placeholder_element(container: Div, kind: &Placeholder, frame: EmuRect, scale
 /// lines break at it exactly, the same at every zoom). `positions`, when
 /// given, gets where each paragraph's characters and lines are painted
 /// (for a caret, a selection and clicks).
+// limit-ok: calls itself once: the call turns off anchor_center, which the branch it is in requires
 pub(crate) fn text_body_element(
     body: &TextBody,
     width: Option<f64>,
@@ -6521,7 +7321,7 @@ pub(crate) fn text_body_element(
     obstacles: Option<std::rc::Rc<crate::rich_text::LineObstacles>>,
 ) -> Div {
     if body.vertical && matches!(body.vertical_kind, ibis_doc_model::VerticalKind::WordArt | ibis_doc_model::VerticalKind::WordArtRtl) {
-        return vertical_text_element(body, scale, res);
+        return vertical_text_element(body, scale, res, turn, positions);
     }
     // `anchorCtr`: PowerPoint puts the block of the widest line's width in the middle between the insets, and then aligns each line
     // within it (issue #189: a left-aligned line of 180 pt in a 252 pt area starts 36 pt = (252 - 180) / 2 from the inset). The text is
@@ -6586,10 +7386,14 @@ pub(crate) fn text_body_element(
     }
     // Text bent to a warp (`a:prstTxWarp`) that has two guide curves: its glyphs are collected and painted
     // bent after the paragraphs (the other warps are not drawn yet).
-    if let Some(geometry) = body.warp.as_deref().and_then(|name| ibis_formats::text_warp_geometry(name, &body.warp_adjust))
+    // (Vertical text is laid out turned: its glyphs are not collected in the window's directions, so a warp would lay them across the box. A vertical text keeps its direction
+    // and is not bent yet: GitHub issue #325.)
+    if !body.vertical
+        && (body.sideways == 0 || body.warp.as_deref() == Some("textPlain"))
+        && let Some(geometry) = body.warp.as_deref().and_then(|name| ibis_formats::text_warp_geometry(name, &body.warp_adjust))
         && matches!(geometry.outline(100.0, 100.0).len(), 1 | 2 | 3 | 4 | 6)
     {
-        *block.warp.borrow_mut() = Some(crate::rich_text::Warp::new(geometry));
+        *block.warp.borrow_mut() = Some(crate::rich_text::Warp::new(geometry, body.clip));
     }
     let warped = block.clone();
     // (A text on one curve is a single line.)
@@ -6659,7 +7463,9 @@ pub(crate) fn text_body_element(
         // Turned text paints its (text) bullet with its lines.
         // A number or character bullet (not turned) is painted with its first line too: it is in the text's face and
         // size, so on the text's baseline, where a box of its own put it a little low.
-        let turned_bullet = Some(()).filter(|_| turn.is_some() || paragraph.bullet.as_ref().is_some_and(|b| b.auto.is_some() || b.text == "•")).and_then(|_| {
+        // A bullet of a right to left paragraph is painted with the line (it sits after the end of the first line's text: `BulletMark::rtl_hang`), whatever it is, unless it is a picture or a symbol.
+        let rtl_bullet = paragraph.right_to_left && paragraph.bullet.as_ref().is_some_and(|b| b.picture.is_none() && b.symbol.is_none());
+        let turned_bullet = Some(()).filter(|_| turn.is_some() || rtl_bullet || paragraph.bullet.as_ref().is_some_and(|b| b.auto.is_some() || b.text == "•")).and_then(|_| {
             let b = paragraph.bullet.as_ref().filter(|b| has_text && b.picture.is_none())?;
             let bullet_style = if let (Some(name), None) = (&b.font, &b.auto) {
                 TextStyle { font: Some(name.clone()), bold: false, italic: false, ..first.clone() }
@@ -6695,6 +7501,9 @@ pub(crate) fn text_body_element(
                 size,
                 color: rgb_hsla_mode(b.color.unwrap_or(first.color), res.color_mode),
                 x: paragraph.indent as f32 * scale,
+                // In a right to left paragraph the bullet is at the start side, the right: its right edge is the hang (where the text starts from the bullet's start) past the right end of the first line's text
+                // (PowerPoint 365's PDF of marL 54 pt, indent -27 pt, left aligned: "Hello" at 78.98 to 112.53, the bullet 4.91 wide at 134.69, which is 27.03 past the text's end).
+                rtl_hang: paragraph.right_to_left.then(|| (first_line - paragraph.indent) as f32 * scale),
                 drop: centred(ba, bd, size) - centred(fa, fd, first_size),
             })
         });
@@ -6865,6 +7674,7 @@ pub(crate) fn text_body_element(
                                 tate: r.style.tate_chu_yoko,
                                 tate_scale: r.style.char_scale.map_or(1.0, |s| s as f32 / 100.0),
                                 east_asian_lang: ibis_doc_model::east_asian_language(r.style.lang.as_deref(), r.style.alt_lang.as_deref()),
+                                sheet_line_em: if body.sheet_lines { res.sheet_line_em(&font.family) } else { None },
                             }
                         })
                         .collect::<Vec<_>>()
@@ -6886,11 +7696,12 @@ pub(crate) fn text_body_element(
                 wrap: body.wrap && !single_path,
                 count_end_spaces: !body.wrap && res.fonts.kind() == DocKind::Presentation,
                 first_line: first_line as f32 * scale,
-                margin_left: paragraph.margin_left as f32 * scale,
+                margin_left: paragraph.page_margins().0 as f32 * scale,
                 tabs: paragraph.tabs.iter().map(|t| t.position as f32 * scale).collect(),
                 default_tab: paragraph.default_tab.unwrap_or(914_400).max(1) as f32 * scale,
                 hanging_punct: !paragraph.no_hanging_punct,
                 latin_line_break: paragraph.latin_line_break,
+                keep_hangul_words: paragraph.word_wrap == Some(true),
                 room: width.map(|w| {
                     let total_w = (w as f32 - (body.insets.left + body.insets.right) as f32).max(0.0);
                     let col_w = if body.columns > 1 {
@@ -6900,7 +7711,7 @@ pub(crate) fn text_body_element(
                     } else {
                         total_w
                     };
-                    (col_w - paragraph.margin_left as f32).max(0.0) * scale
+                    (col_w - (paragraph.margin_left + paragraph.margin_right) as f32).max(0.0) * scale
                 }),
                 px_per_point,
                 text_top: Some(crate::rich_text::TextTop {
@@ -6916,9 +7727,11 @@ pub(crate) fn text_body_element(
                 word_lines: body.word_lines,
             font_lines: body.font_lines,
                 upright: body.vertical,
+                stand_ccw: body.stand_ccw,
                 mirror: body.vertical && body.vertical_kind == ibis_doc_model::VerticalKind::Mongolian,
+                rtl: paragraph.right_to_left,
                 at_x: origin_x.filter(|_| turn.is_none() && !body.vertical && paragraph.align.unwrap_or(body.style.align) == TextAlign::Left).map(|x0| {
-                    x0 + (body.insets.left + paragraph.margin_left) as f32 * scale + crate::rich_text::at_x_offset()
+                    x0 + (body.insets.left + paragraph.page_margins().0) as f32 * scale + crate::rich_text::at_x_offset()
                 }),
                 // The paragraph's mark (its end_style: the paragraph's endParaRPr, or the last run's formatting without one) is a Latin
                 // character: its typeface lifts the paragraph's last line (PowerPoint's PDFs of a line in Courier New (Latin) and a Japanese
@@ -6939,7 +7752,7 @@ pub(crate) fn text_body_element(
         };
 
         let above = px(space_before as f32 / 100.0 * px_per_point);
-        let bullet = paragraph.bullet.as_ref().filter(|b| has_text && (b.picture.is_some() || (turn.is_none() && b.auto.is_none() && b.text != "•"))).map(|b| {
+        let bullet = paragraph.bullet.as_ref().filter(|b| has_text && (b.picture.is_some() || (turn.is_none() && !rtl_bullet && b.auto.is_none() && b.text != "•"))).map(|b| {
             let color = b.color.unwrap_or(first.color);
             // A bullet of a symbol typeface (Wingdings) is drawn with the typeface where it is installed: its own glyph, at the
             // bullet's size (the size is scaled down for the stand-in character, whose glyph is bigger than Wingdings').
@@ -6957,7 +7770,7 @@ pub(crate) fn text_body_element(
                     .top(above + (px(line_px) - size) / 2.0)
                     .left(left)
                     .size(size)
-                    .child(img(image).size_full().object_fit(ObjectFit::Contain))
+                    .child(body_picture::img(image).size_full().object_fit(ObjectFit::Contain))
                 }
                 None => div()
                     .absolute()
@@ -7001,7 +7814,8 @@ pub(crate) fn text_body_element(
         div()
             .relative()
             .w_full()
-            .pl(px(paragraph.margin_left as f32 * scale))
+            .pl(px(paragraph.page_margins().0 as f32 * scale))
+            .pr(px(paragraph.page_margins().1 as f32 * scale))
             .pt(above)
             .pb(px(space_after as f32 / 100.0 * px_per_point))
             .line_height(line_height)
@@ -7059,11 +7873,13 @@ pub(crate) fn text_body_element(
                     // (The glyphs of a bent text are collected again as the paragraphs paint.)
                     if let Some(w) = block.warp.borrow_mut().as_mut() {
                         w.glyphs.clear();
+                        w.outlines.clear();
                         w.lines.clear();
                     }
                 },
                 move |bounds, _, window, _| {
-                    if let Some(w) = warped.warp.borrow().as_ref() {
+                    if let Some(w) = warped.warp.borrow_mut().as_mut() {
+                        w.turn = warped.turn.get();
                         crate::rich_text::paint_warp(window, w, (f32::from(bounds.origin.x), f32::from(bounds.origin.y), f32::from(bounds.size.width), f32::from(bounds.size.height)));
                     }
                 },
@@ -7079,67 +7895,63 @@ pub(crate) fn text_body_element(
 /// character upright in a cell of its own, stacked down a column, the
 /// columns from left to right (from right to left for `wordArtVertRtl`),
 /// a paragraph starting a column and a column wrapping at the frame's
-/// height. Measured in PowerPoint's PDF at 14 pt: a Latin character's cell
-/// is 1.42 em square, an East Asian one's 1.29 em wide and 1.17 em high. The
+/// height. A character's cell is square, `stacked_pitch_em` of its font on a side (PowerPoint's PDFs of 10 typefaces at 20 and 40 pt, see `wordart_vertical`). The
 /// anchor places the columns across the frame (top: where they start) and
 /// a paragraph's alignment its characters along its column.
-fn vertical_text_element(body: &TextBody, scale: f32, res: &Resources) -> Div {
+fn vertical_text_element(body: &TextBody, scale: f32, res: &Resources, turn: Option<crate::rich_text::TextTurn>, positions: Option<&crate::rich_text::TextPositions>) -> Div {
     let px_per_point = scale * EMU_PER_POINT as f32;
     let rtl = body.vertical_kind == ibis_doc_model::VerticalKind::WordArtRtl;
-    let mut cells: Vec<AnyElement> = Vec::new();
+    let mut cells: Vec<crate::wordart_vertical::Cell> = Vec::new();
     for (n, paragraph) in body.paragraphs.iter().enumerate() {
-        if n > 0 {
-            // A new paragraph starts a column.
-            cells.push(div().w(px(0.0)).h_full().into_any_element());
-        }
         for run in &paragraph.runs {
             let style = res.with_theme_font(body.style.with_run(&run.style), &run.text);
-            let font = res.font(&style);
+            let latin_font = res.font(&style);
+            // A character of a Latin-only typeface that is East Asian is drawn in the typeface PowerPoint draws it in (`default_east_asian_style`: the East Asian typeface
+            // of the theme, else ＭＳ ゴシック), as in horizontal text, not in the text system's fallback (#325).
+            let east_asian_style = res.default_east_asian_style(&style);
+            let east_asian_font = east_asian_style.as_ref().map(|s| res.font(s));
             let size = ibis_doc_model::autofit_font_size_pt(style.font_size_pt(), body.font_scale) * px_per_point;
             let color = rgb_hsla_mode(style.color, res.color_mode);
             for c in run.text.chars() {
-                let (w, h) = if crate::rich_text::is_cjk(c) { (1.2857 * size, 1.1657 * size) } else { (1.4229 * size, 1.4229 * size) };
-                cells.push(
-                    div()
-                        .flex_shrink_0()
-                        .w(px(w))
-                        .h(px(h))
-                        .flex()
-                        .justify_center()
-                        .items_center()
-                        .font_family(font.family.clone())
-                        .font_weight(font.weight)
-                        .font_features(font.features.clone())
-                        .text_size(px(size))
-                        .line_height(px(h))
-                        .text_color(color)
-                        .child(SharedString::from(c.to_string()))
-                        .into_any_element(),
-                );
+                let (drawn_style, font) = match (&east_asian_style, &east_asian_font) {
+                    (Some(s), Some(f)) if crate::rich_text::is_cjk(c) => (s, f.clone()),
+                    _ => (&style, latin_font.clone()),
+                };
+                let (pitch, ascent_em, descent_em) = crate::wordart_vertical::stacked_cell_em(drawn_style.font.as_deref(), c, || {
+                    let (a, d, _) = res.line_metrics(&font);
+                    (a, d)
+                });
+                // A column is as wide as the run's own typeface says (7/6 of its line, as for a Latin character), whatever the characters in it are drawn in: a column of kana in an Arial run is as wide
+                // as one of Arial's letters (PowerPoint's PDFs of 10 typefaces: the columns of kana only 1.302 em apart in Arial, 1.4228 in Calibri).
+                let column = crate::wordart_vertical::stacked_cell_em(style.font.as_deref(), 'A', || {
+                    let (a, d, _) = res.line_metrics(&latin_font);
+                    (a, d)
+                })
+                .0 * size;
+                // A character with a vertical form is a cell of one em (`has_vertical_form`), as high as it is wide.
+                let vertical_form = crate::wordart_vertical::has_vertical_form(&res.text_system, &font, c);
+                let sideways = !vertical_form && crate::wordart_vertical::stands_sideways(c);
+                let h = if vertical_form {
+                    size
+                } else if sideways {
+                    res.text_width(&c.to_string(), &font, size)
+                } else {
+                    pitch * size
+                };
+                cells.push(crate::wordart_vertical::Cell { c, font: font.clone(), size, color, w: column, h, vertical_form, ascent: ascent_em * size, descent: descent_em * size, paragraph: n, sideways });
             }
         }
     }
-    let align = body.paragraphs.first().and_then(|p| p.align).unwrap_or(body.style.align);
-    div()
-        .size_full()
-        .flex()
-        .flex_col()
-        .map(|d| if rtl { d.flex_wrap_reverse() } else { d.flex_wrap() })
-        .map(|d| match body.anchor {
-            VerticalAnchor::Top => d.content_start(),
-            VerticalAnchor::Middle => d.content_center(),
-            VerticalAnchor::Bottom => d.content_end(),
-        })
-        .map(|d| match align {
-            TextAlign::Left | TextAlign::Justify | TextAlign::Distributed => d.justify_start(),
-            TextAlign::Center => d.justify_center(),
-            TextAlign::Right => d.justify_end(),
-        })
-        .pl(px(body.insets.left as f32 * scale))
-        .pr(px(body.insets.right as f32 * scale))
-        .pt(px(body.insets.top as f32 * scale))
-        .pb(px(body.insets.bottom as f32 * scale))
-        .children(cells)
+    let flow = crate::wordart_vertical::Flow {
+        insets: (body.insets.left as f32 * scale, body.insets.top as f32 * scale, body.insets.right as f32 * scale, body.insets.bottom as f32 * scale),
+        wrap: body.wrap,
+        rtl,
+        anchor: body.anchor,
+        align: body.paragraphs.first().and_then(|p| p.align).unwrap_or(body.style.align),
+    };
+    // 四角 (`textPlain`) stretches the text over the frame; the other warps are not drawn on vertical writing yet.
+    let plain = body.warp.as_deref() == Some("textPlain");
+    crate::wordart_vertical::element(cells, flow, plain, turn, positions.map(|p| (p.clone(), body.paragraphs.len())))
 }
 
 pub(crate) fn align_text<E: Styled>(element: E, align: TextAlign) -> E {
@@ -7180,7 +7992,7 @@ impl Resources {
             c.borrow_mut()
                 .entry(id)
                 .or_insert_with(|| {
-                    let (data, index) = self.text_system.font_data(id)?;
+                    let (data, index) = self.text_system.font_tables(id, &SHAPING_TABLES)?;
                     let font = harfrust::FontRef::from_index(&data, index).ok()?;
                     let shaper_data = harfrust::ShaperData::new(&font);
                     Some(std::rc::Rc::new((data, index, shaper_data)))
@@ -7273,6 +8085,23 @@ mod dashed_line_tests {
 
 #[cfg(test)]
 mod font_resolution_tests {
+    #[test]
+    fn the_font_index_cache_gives_the_faces_back_as_they_were_written() {
+        let face = OpenTypeFaceInfo { id16_names: vec!["Yu Gothic".into()], id1_names: vec!["Yu Gothic UI".into(), "游ゴシック".into()], id4_names: vec![], weight: 700, italic: true, family_weight: Some(400), width_class: 5 };
+        let plain = OpenTypeFaceInfo { id16_names: vec![], id1_names: vec!["Arial".into()], id4_names: vec!["Arial Bold".into()], weight: 400, italic: false, family_weight: None, width_class: 3 };
+        let file = FontFile { path: std::env::temp_dir().join("ibis-font-index-test-fixture.ttf"), size: 123, changed: 456 };
+        let dir = std::env::temp_dir().join(format!("ibis-font-index-test-{}", std::process::id()));
+        let path = dir.join("font-index-1.tsv");
+        write_font_index_cache(&path, &[(file.clone(), vec![face.clone(), plain.clone()])]);
+        let read = read_font_index_cache(&path);
+        assert_eq!(read.get(&file.path), Some(&(123, 456, vec![face, plain])));
+        // A file that is not a cache of this version is nothing.
+        std::fs::write(&path, "something else
+").unwrap();
+        assert!(read_font_index_cache(&path).is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     use super::*;
 
     /// PowerPoint draws a typeface that is not installed with Calibri; Word and Excel do not (Cambria and Arial): only a
@@ -7489,6 +8318,40 @@ mod font_resolution_tests {
         let mut other = fvar(100.0, 100.0, 900.0);
         other[16..20].copy_from_slice(b"wdth");
         assert_eq!(variable_family_weight(&other), None);
+    }
+
+    /// K0136: the families the set-up list downloads for Korean (`publish/docs/font-list.txt`: Noto Sans CJK KR and Noto Serif CJK KR) are the names of the Korean stand-in lists, so a
+    /// document that names Malgun Gothic or Batang on a PC with none is drawn with the downloaded family (the downloaded fonts' family names are in `installed` as the system's are).
+    #[test]
+    fn the_downloadable_korean_faces_are_in_the_stand_in_lists() {
+        let list = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../publish/docs/font-list.txt")).expect("the published font list");
+        for (name, stand_ins, sample) in [("Noto Sans CJK KR", KOREAN_SANS_STAND_INS, "Malgun Gothic"), ("Noto Serif CJK KR", KOREAN_SERIF_STAND_INS, "Batang")] {
+            assert!(list.contains(&format!("\"name_en\":\"{name}\"")), "{name} is in the list");
+            assert!(stand_ins.contains(&name), "{name} is a stand-in");
+            let mut fonts = office_fonts(true, false);
+            fonts.installed.insert(name.to_string());
+            assert_eq!(fonts.family(sample).0.as_ref(), name, "{sample} on a PC with only the downloaded {name}");
+        }
+    }
+
+    /// #297: a Korean typeface of Office that the PC lacks (by its English or Korean name, with no font table and no charset to say it is Korean) is drawn with the system's Korean
+    /// typeface, sans-serif or serif by what it is, and a typeface that is installed stays what it is.
+    #[test]
+    fn korean_office_typefaces_use_the_installed_korean_stand_ins() {
+        let mut fonts = office_fonts(true, false);
+        fonts.installed.extend(["Apple SD Gothic Neo", "AppleMyungjo"].map(str::to_string));
+        for name in ["맑은 고딕", "맑은고딕", "Malgun Gothic", "MALGUN GOTHIC", "굴림", "Gulim", "돋움", "Dotum", "함초롬돋움", "HCR Dotum"] {
+            assert_eq!(fonts.family(name).0.as_ref(), "Apple SD Gothic Neo", "{name}");
+        }
+        for name in ["바탕", "Batang", "함초롬바탕", "HCR Batang", "궁서", "Gungsuh"] {
+            assert_eq!(fonts.family(name).0.as_ref(), "AppleMyungjo", "{name}");
+        }
+        // Not a Korean Office typeface: the generic stand-in, as before.
+        assert_ne!(fonts.family("Some Other Font").0.as_ref(), "Apple SD Gothic Neo");
+        // Installed: itself.
+        fonts.installed.insert("Malgun Gothic".into());
+        assert_eq!(fonts.family("Malgun Gothic").0.as_ref(), "Malgun Gothic");
+        assert_eq!(fonts.family("맑은 고딕").0.as_ref(), "Malgun Gothic", "its Korean name is the same typeface");
     }
 
     #[test]
@@ -7858,5 +8721,157 @@ mod browser_fallback_class_tests {
         let sep = names.iter().position(|n| n.is_empty()).unwrap();
         assert!(names[..sep].iter().any(|n| n == "Yu Mincho"), "the Windows name of the face is asked first: {names:?}");
         assert!(!names.iter().any(|n| n == "Hiragino Sans" || n == "Yu Gothic"), "{names:?}");
+    }
+}
+
+
+/// A command of a glyph's outline (`Resources::glyph_outline`), in ems, y up.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum GlyphCommand {
+    Move(f32, f32),
+    Line(f32, f32),
+    Quad(f32, f32, f32, f32),
+    Cubic(f32, f32, f32, f32, f32, f32),
+    Close,
+}
+
+struct GlyphPath {
+    upem: f32,
+    commands: Vec<GlyphCommand>,
+}
+
+impl ttf_parser::OutlineBuilder for GlyphPath {
+    fn move_to(&mut self, x: f32, y: f32) {
+        self.commands.push(GlyphCommand::Move(x / self.upem, y / self.upem));
+    }
+    fn line_to(&mut self, x: f32, y: f32) {
+        self.commands.push(GlyphCommand::Line(x / self.upem, y / self.upem));
+    }
+    fn quad_to(&mut self, x1: f32, y1: f32, x: f32, y: f32) {
+        let u = self.upem;
+        self.commands.push(GlyphCommand::Quad(x1 / u, y1 / u, x / u, y / u));
+    }
+    fn curve_to(&mut self, x1: f32, y1: f32, x2: f32, y2: f32, x: f32, y: f32) {
+        let u = self.upem;
+        self.commands.push(GlyphCommand::Cubic(x1 / u, y1 / u, x2 / u, y2 / u, x / u, y / u));
+    }
+    fn close(&mut self) {
+        self.commands.push(GlyphCommand::Close);
+    }
+}
+
+/// K0119: several color effects that are each a matrix are one matrix on the GPU when the SVG's keeping each step between 0 and 1 changes nothing.
+#[cfg(test)]
+mod color_chain_tests {
+    use super::{compose_matrices, gpu_color_transform};
+    use gpui_kit::ColorTransform;
+    use ibis_doc_model::{MediaId, Picture, Rgb};
+
+    /// The two steps one after the other, each kept between 0 and 1 (as the SVG does), on a grid of colors.
+    fn steps(first: &ColorTransform, second: &ColorTransform, rgb: [f32; 3]) -> [f32; 4] {
+        let once = first.apply_unit([rgb[0], rgb[1], rgb[2], 1.0]);
+        second.apply_unit(once)
+    }
+
+    #[test]
+    fn a_gray_then_a_saturation_is_one_matrix_that_gives_the_same_colors() {
+        let gray = ColorTransform::grayscale();
+        let s = 1.5_f32;
+        let saturation = ColorTransform::matrix(
+            [[0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s], [0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s], [0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s]],
+            [0.0; 3],
+        );
+        let one = compose_matrices(gray, saturation).expect("a gray stays between 0 and 1");
+        for r in 0..=4 {
+            for g in 0..=4 {
+                for b in 0..=4 {
+                    let rgb = [r as f32 / 4.0, g as f32 / 4.0, b as f32 / 4.0];
+                    let (want, got) = (steps(&gray, &saturation, rgb), one.apply_unit([rgb[0], rgb[1], rgb[2], 1.0]));
+                    for c in 0..3 {
+                        assert!((want[c] - got[c]).abs() < 1.5 / 255.0, "{rgb:?}: {want:?} against {got:?}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_first_step_that_can_leave_the_range_is_not_composed() {
+        // A black and white at a threshold (a slope of 1000) goes far outside 0..1 before it is kept in: the next step would see the kept colors.
+        let w = [0.2126_f32, 0.7152, 0.0722];
+        let bilevel = ColorTransform::matrix([w.map(|x| x * 1000.0); 3], [-500.0; 3]);
+        let gray = ColorTransform::grayscale();
+        assert!(compose_matrices(bilevel, gray).is_none());
+    }
+
+    #[test]
+    fn effects_that_are_a_matrix_each_are_one_transform_and_the_others_are_not() {
+        let mut p = Picture::new(MediaId(0));
+        p.effects.grayscale = true;
+        p.effects.saturation = Some(150_000);
+        assert!(matches!(gpu_color_transform(&p), Some(Some(_))), "a gray and a saturation");
+        let mut p = Picture::new(MediaId(0));
+        p.effects.grayscale = true;
+        p.luminance = Some((10_000, 10_000));
+        assert!(matches!(gpu_color_transform(&p), Some(Some(_))), "a gray and a luminance");
+        let mut p = Picture::new(MediaId(0));
+        p.duotone = Some((Rgb(0x0000ff), Rgb(0xffff00)));
+        p.clear = Some(Rgb(0xdc2828));
+        assert!(matches!(gpu_color_transform(&p), Some(Some(t)) if t.kind == 5), "a duotone with a transparent color is a matrix with an opacity from the color (kind 5)");
+        p.effects.opacity = Some(50_000);
+        assert!(gpu_color_transform(&p).is_none(), "a transparent color and an opacity are both opacities: the SVG's");
+        let mut p = Picture::new(MediaId(0));
+        p.effects.grayscale = true;
+        p.effects.opacity = Some(50_000);
+        assert!(matches!(gpu_color_transform(&p), Some(Some(t)) if t.kind == 5), "a gray with an opacity");
+        let mut p = Picture::new(MediaId(0));
+        p.effects.grayscale = true;
+        p.effects.change = Some((Rgb(0xff0000), Rgb(0x0000ff)));
+        assert!(gpu_color_transform(&p).is_none(), "a changed colour mixes with nothing");
+    }
+
+    /// The transparent colour first (of the colours the picture has), then the duotone (a matrix that leaves the alpha alone), one after the other as the SVG does, against the one pass
+    /// (kind 5) the GPU takes: the same colours and opacity, on a grid of colours and alphas.
+    #[test]
+    fn a_duotone_with_a_transparent_colour_is_one_pass_that_gives_the_same_pixels() {
+        let mut p = Picture::new(MediaId(0));
+        p.duotone = Some((Rgb(0x0000ff), Rgb(0xffff00)));
+        p.clear = Some(Rgb(0xdc2828));
+        let Some(Some(one)) = gpu_color_transform(&p) else { panic!("one transform") };
+        let clear = ColorTransform::transparent_color([0xdc as f32 / 255.0, 0x28 as f32 / 255.0, 0x28 as f32 / 255.0], 85.0);
+        let duo = ColorTransform::duotone([0.0, 0.0, 1.0], [1.0, 1.0, 0.0]);
+        for r in 0..=5 {
+            for g in 0..=5 {
+                for b in 0..=5 {
+                    for a in [1.0_f32, 0.5] {
+                        let rgba = [r as f32 / 5.0, g as f32 / 5.0, b as f32 / 5.0, a];
+                        let want = duo.apply_unit(clear.apply_unit(rgba));
+                        let got = one.apply_unit(rgba);
+                        for c in 0..4 {
+                            assert!((want[c] - got[c]).abs() < 1.5 / 255.0, "{rgba:?}: {want:?} against {got:?}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod limits_tests {
+    use super::*;
+
+    /// A font collection that says 4 billion faces, and a font-index cache that says so, are read as damaged without asking for the memory (GitHub issues #350, #351).
+    #[::core::prelude::v1::test]
+    fn a_font_file_or_cache_that_claims_billions_of_faces_is_refused() {
+        let mut font = b"ttcf\x00\x01\x00\x00\xff\xff\xff\xff".to_vec();
+        font.extend_from_slice(&[0; 64]);
+        assert!(parse_opentype_faces_from_slice(&font).is_empty());
+        let dir = std::env::temp_dir().join(format!("ibis-limits-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("fonts.cache");
+        std::fs::write(&path, format!("{CACHE_HEADER}\nF\t1\t1\t4000000000\tfile.ttf\n")).unwrap();
+        assert!(read_font_index_cache(&path).is_empty());
+        std::fs::remove_dir_all(&dir).ok();
     }
 }

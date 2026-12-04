@@ -1005,3 +1005,73 @@ fn mcp_pptx_copy_shape_with_groups_of_a_powerpoint_file() {
     let s3 = t.call("pptx_get_slide", json!({ "document_id": again, "slide": 1 }));
     assert_eq!(groups(&s3), 4, "the copies' groups survive saving: {s3}");
 }
+
+/// K0144 T5, T23: docx_set_paragraph_style with a built-in style the document lacks (an id, Word's name or the Japanese screen's name) writes Word's definition into the document and applies it, as one undo step;
+/// a name that is not Word's is still an error; null is the default style and writes nothing; docx_list_styles lists the built-in ones the document lacks, marked.
+#[test]
+fn k0144_mcp_set_paragraph_style_writes_a_built_in_style_the_document_lacks() {
+    for (n, name) in ["heading 7", "Heading7", "見出し 7", "HEADING-7"].into_iter().enumerate() {
+        let mut t = T::new(&format!("k0144_style_{n}"), &["docx-korean-font-batang-en.docx"]);
+        let d = t.open("docx-korean-font-batang-en.docx");
+        let listed = t.call("docx_list_styles", json!({ "document_id": d }));
+        let lacking = |v: &Value| v["styles"].as_array().unwrap().iter().any(|s| s["id"] == "Heading7" && s["in_document"] == false && s["builtin"] == true);
+        assert!(lacking(&listed), "the list has Heading 7 as a built-in the document lacks: {listed}");
+        t.call("docx_set_paragraph_style", json!({ "document_id": d, "paragraphs": [0], "style": name }));
+        assert_eq!(t.call("docx_get_paragraph", json!({ "document_id": d, "paragraph": 0 }))["style"], "Heading7", "{name}");
+        let after = t.call("docx_list_styles", json!({ "document_id": d }));
+        assert!(!lacking(&after), "now the document has it: {after}");
+        assert!(after["styles"].as_array().unwrap().iter().any(|s| s["id"] == "Heading7" && s.get("in_document").is_none()));
+        // One undo takes the definition and the application back.
+        t.call("app_undo_document", json!({ "document_id": d }));
+        assert_ne!(t.call("docx_get_paragraph", json!({ "document_id": d, "paragraph": 0 }))["style"], "Heading7");
+        assert!(lacking(&t.call("docx_list_styles", json!({ "document_id": d }))), "{name}: the definition went with it");
+    }
+    let mut t = T::new("k0144_style_other", &["docx-korean-font-batang-en.docx"]);
+    let d = t.open("docx-korean-font-batang-en.docx");
+    assert_eq!(t.err("docx_set_paragraph_style", json!({ "document_id": d, "paragraphs": [0], "style": "Foo" })), "invalid_argument");
+    let before = t.call("docx_list_styles", json!({ "document_id": d }))["styles"].as_array().unwrap().len();
+    t.call("docx_set_paragraph_style", json!({ "document_id": d, "paragraphs": [0], "style": null }));
+    assert_eq!(t.call("docx_list_styles", json!({ "document_id": d }))["styles"].as_array().unwrap().len(), before, "null writes nothing");
+    // Two paragraphs, one definition; and a paragraph inserted with a built-in style.
+    t.call("docx_set_paragraph_style", json!({ "document_id": d, "paragraphs": [0, 1], "style": "Quote" }));
+    t.call("docx_insert_paragraph", json!({ "document_id": d, "paragraph": 0, "text": "x", "style": "Heading 8" }));
+    let styles = t.call("docx_list_styles", json!({ "document_id": d }));
+    let ids: Vec<&str> = styles["styles"].as_array().unwrap().iter().filter(|s| s.get("in_document").is_none()).map(|s| s["id"].as_str().unwrap()).collect();
+    assert_eq!(ids.iter().filter(|i| **i == "Quote").count(), 1, "{ids:?}");
+    assert!(ids.contains(&"Heading8"), "{ids:?}");
+    assert_eq!(t.call("docx_get_paragraph", json!({ "document_id": d, "paragraph": 1 }))["style"], "Heading8");
+}
+
+/// K0129 T66/T79: `pptx_set_paragraph_format` sets `right_to_left` of the listed paragraphs and `pptx_get_shape_text` reads it back (one name, `right_to_left`, for the direction).
+#[test]
+fn k0129_mcp_pptx_paragraph_right_to_left() {
+    let mut t = T::new("pptx_rtl", &["pptx-plan.pptx"]);
+    let p = t.open("pptx-plan.pptx");
+    let shape = t.call("pptx_insert_shape", json!({ "document_id": p, "slide": 1, "kind": "text_box", "frame": { "x": 40, "y": 60, "width": 220, "height": 80 }, "text": "one\ntwo" }))["shape"].as_u64().unwrap();
+    t.call("pptx_set_paragraph_format", json!({ "document_id": p, "slide": 1, "shape": shape, "paragraphs": [1], "right_to_left": true }));
+    let r = t.call("pptx_get_shape_text", json!({ "document_id": p, "slide": 1, "shape": shape }));
+    assert_eq!((r["paragraphs"][0]["right_to_left"].clone(), r["paragraphs"][1]["right_to_left"].clone()), (json!(false), json!(true)), "{r}");
+    t.call("app_undo_document", json!({ "document_id": p }));
+    let r = t.call("pptx_get_shape_text", json!({ "document_id": p, "slide": 1, "shape": shape }));
+    assert_eq!(r["paragraphs"][1]["right_to_left"], json!(false), "one undo step");
+}
+
+/// K0129 T79: the direction is `right_to_left` in `xlsx_get_sheet_view`/`xlsx_set_sheet_view` and in `docx_get_paragraph`/`docx_set_paragraph_format` (as in `pptx_set_paragraph_format`), one undo step each.
+#[test]
+fn k0129_mcp_exposes_text_direction() {
+    let mut t = T::new("rtl_xlsx", &["xlsx-sales.xlsx"]);
+    let x = t.open("xlsx-sales.xlsx");
+    let sheet = t.call("xlsx_list_sheets", json!({ "document_id": x }))["sheets"][0]["name"].as_str().unwrap().to_string();
+    assert_eq!(t.call("xlsx_get_sheet_view", json!({ "document_id": x, "sheet": sheet }))["right_to_left"], json!(false));
+    t.call("xlsx_set_sheet_view", json!({ "document_id": x, "sheet": sheet, "right_to_left": true }));
+    assert_eq!(t.call("xlsx_get_sheet_view", json!({ "document_id": x, "sheet": sheet }))["right_to_left"], json!(true));
+    t.call("app_undo_document", json!({ "document_id": x }));
+    assert_eq!(t.call("xlsx_get_sheet_view", json!({ "document_id": x, "sheet": sheet }))["right_to_left"], json!(false));
+    let mut t = T::new("rtl_docx", &["autospace-letters.docx"]);
+    let d = t.open("autospace-letters.docx");
+    assert_eq!(t.call("docx_get_paragraph", json!({ "document_id": d, "paragraph": 0 }))["format"]["right_to_left"], json!(false));
+    t.call("docx_set_paragraph_format", json!({ "document_id": d, "paragraphs": [0], "right_to_left": true }));
+    assert_eq!(t.call("docx_get_paragraph", json!({ "document_id": d, "paragraph": 0 }))["format"]["right_to_left"], json!(true));
+    t.call("app_undo_document", json!({ "document_id": d }));
+    assert_eq!(t.call("docx_get_paragraph", json!({ "document_id": d, "paragraph": 0 }))["format"]["right_to_left"], json!(false));
+}

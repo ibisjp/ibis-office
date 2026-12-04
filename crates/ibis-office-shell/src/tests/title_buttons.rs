@@ -122,7 +122,14 @@ fn draw_menu_position() {
     assert_eq!(s.with(|e, _| e.open_menu.as_ref().map(|o| o.index())), Some(DRAW_IX), "the Draw menu is open");
     s.screenshot("draw-menu-open");
     let row = buttons::bounds("menu-item-draw.ink-panel").expect("a row of the menu is drawn");
-    assert!(row.right() <= button.right() + px(1.), "the menu's right edge is at the button's: {row:?} {button:?}");
+    // Where it hangs follows the rule of the drop-down buttons: from the button's left edge when the list fits to the right of it (on Windows the button is left of the three window controls: x 694 of 1000), else from the right edge
+    // (on a Mac the button is nearer the window's edge). The list's own padding puts a row a little in from the list's edge.
+    let (_, anchor) = dropdown_list::below_button(button, px(280.), viewport);
+    if anchor == Anchor::TopLeft {
+        assert!(row.left() >= button.left() - px(1.) && row.left() <= button.left() + px(40.), "the menu hangs from the button's left edge: {row:?} {button:?}");
+    } else {
+        assert!(row.right() <= button.right() + px(1.), "the menu's right edge is at the button's: {row:?} {button:?}");
+    }
     assert!(row.left() >= px(0.) && row.right() <= px(1000.), "the menu is inside the window: {row:?}");
     assert!(row.top() >= button.bottom() - px(2.), "the menu is under the button: {row:?} {button:?}");
 }

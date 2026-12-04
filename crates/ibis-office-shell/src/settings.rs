@@ -5,18 +5,24 @@
 //! application data directory; in the browser, its localStorage). What is here is the migration at startup, which needs the
 //! version of this build (`IBIS_VERSION`, set by this crate's build.rs).
 
-pub use ibis_office_base::settings::{get, remove, set};
+pub use ibis_office_base::settings::{get, remove, set, update};
 
 /// Run once at application initialization, before any settings are consumed.
 /// Keep the old version until every migration succeeds.
 pub fn migrate_on_startup() {
     ibis_office_base::settings::migrate_legacy_keys();
+    // The fork's plain-text AI key goes into the vault and out of the file (#229).
+    crate::ai::connection::migrate_legacy_key();
     let previous=get("app.last-started-version");
     let current=env!("IBIS_VERSION");
     migrate(previous.as_deref(),current);
+    // K0114: the table of 設定 > 拡張子の関連付け starts from the default (once), the hand-made offs of the old page too.
+    #[cfg(windows)]
+    crate::assoc_model::migrate(&crate::settings_associations::handler_is_ours,current);
     set("app.last-started-version",current);
 }
-fn version_parts(value:&str)->[u64;3]{let mut parts=[0;3];for (out,part) in parts.iter_mut().zip(value.trim_start_matches('v').split('.')){*out=part.split(|c:char|!c.is_ascii_digit()).next().unwrap_or("").parse().unwrap_or(0);}parts}
+// Four parts: the browser version can be `0.8.10.1` (a fix to a release); the other platforms have three.
+fn version_parts(value:&str)->[u64;4]{let mut parts=[0;4];for (out,part) in parts.iter_mut().zip(value.trim_start_matches('v').split('.')){*out=part.split(|c:char|!c.is_ascii_digit()).next().unwrap_or("").parse().unwrap_or(0);}parts}
 /// Future version migrations belong here. Compare parsed numeric components,
 /// never version strings (0.10 is newer than 0.9).
 fn migrate(previous:Option<&str>,current:&str){
@@ -67,5 +73,13 @@ mod tests {
         migrate(Some("0.9.0"), "0.10.0");
         assert_eq!(get(CHECKED_KEY), None);
         crate::settings::remove(CHECKED_KEY);
+    }
+
+    #[test]
+    fn a_fourth_part_makes_a_newer_version() {
+        assert!(super::version_parts("0.8.10.1") > super::version_parts("0.8.10"));
+        assert!(super::version_parts("0.8.10") > super::version_parts("0.8.9"));
+        assert!(super::version_parts("0.8.10.1") < super::version_parts("0.8.11"));
+        assert_eq!(super::version_parts("0.8.10"), super::version_parts("0.8.10.0"));
     }
 }

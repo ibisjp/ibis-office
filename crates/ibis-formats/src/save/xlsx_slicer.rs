@@ -99,11 +99,6 @@ pub(super) fn write_slicer_frames(package: &mut Package, sheet_part: &str, sheet
         .find(|r| r.kind.ends_with("/drawing"))
         .and_then(|r| r.target_part(sheet_part))
         .ok_or_else(|| Error::new("スライサーの描画が見つかりません"))?;
-    let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
-    let cell = |offsets: &[i64], v: i64| -> (usize, i64) {
-        let i = offsets.partition_point(|&o| o <= v).saturating_sub(1).min(offsets.len().saturating_sub(2));
-        (i, v - offsets.get(i).copied().unwrap_or(0))
-    };
     let doc = package.xml_mut(&drawing)?;
     let root = doc.root_element().ok_or_else(|| Error::new("描画の XML が空です"))?;
     for (name, frame) in moved {
@@ -131,7 +126,7 @@ pub(super) fn write_slicer_frames(package: &mut Package, sheet_part: &str, sheet
         let corners: Vec<(&str, i64, i64)> = if kind == "twoCellAnchor" { vec![("from", frame.x, frame.y), ("to", frame.x + frame.width, frame.y + frame.height)] } else { vec![("from", frame.x, frame.y)] };
         for (corner_name, x, y) in corners {
             let Some(corner) = doc.child(anchor, corner_name) else { continue };
-            let ((c, co), (r, ro)) = (cell(&xs, x), cell(&ys, y));
+            let ((c, co), (r, ro)) = sheet.locate_emu(x, y);
             for (n, v) in [("col", c as i64), ("colOff", co), ("row", r as i64), ("rowOff", ro)] {
                 if let Some(e) = doc.child(corner, n) {
                     doc.set_text(e, &v.to_string());
@@ -337,14 +332,9 @@ pub(super) fn add_slicer(package: &mut Package, map: &super::SourceMap, sheet_pa
 }
 
 fn add_slicer_anchor(package: &mut Package, drawing: &str, sheet: &ibis_doc_model::Sheet, shape: &ibis_doc_model::Shape, slicer: &Slicer, table: bool) -> Result<(), Error> {
-    let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
-    let cell = |offsets: &[i64], v: i64| -> (usize, i64) {
-        let i = offsets.partition_point(|&o| o <= v).saturating_sub(1).min(offsets.len().saturating_sub(2));
-        (i, v - offsets.get(i).copied().unwrap_or(0))
-    };
     let f = shape.frame;
-    let ((c0, co0), (r0, ro0)) = (cell(&xs, f.x), cell(&ys, f.y));
-    let ((c1, co1), (r1, ro1)) = (cell(&xs, f.x + f.width), cell(&ys, f.y + f.height));
+    let ((c0, co0), (r0, ro0)) = sheet.locate_emu(f.x, f.y);
+    let ((c1, co1), (r1, ro1)) = sheet.locate_emu(f.x + f.width, f.y + f.height);
     let doc = package.xml_mut(drawing)?;
     let root = doc.root_element().ok_or_else(|| Error::new("描画の XML が空です"))?;
     let id = doc.descendants(root).into_iter().filter(|&n| doc.local_name(n) == "cNvPr").filter_map(|n| doc.attr(n, "id")?.parse::<u32>().ok()).max().unwrap_or(1) + 1;
@@ -720,11 +710,6 @@ pub(super) fn write_timeline_frames(package: &mut Package, sheet_part: &str, she
         .find(|r| r.kind.ends_with("/drawing"))
         .and_then(|r| r.target_part(sheet_part))
         .ok_or_else(|| Error::new("タイムラインの描画が見つかりません"))?;
-    let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
-    let cell = |offsets: &[i64], v: i64| -> (usize, i64) {
-        let i = offsets.partition_point(|&o| o <= v).saturating_sub(1).min(offsets.len().saturating_sub(2));
-        (i, v - offsets.get(i).copied().unwrap_or(0))
-    };
     let doc = package.xml_mut(&drawing)?;
     let root = doc.root_element().ok_or_else(|| Error::new("描画の XML が空です"))?;
     for (name, frame) in moved {
@@ -756,7 +741,7 @@ pub(super) fn write_timeline_frames(package: &mut Package, sheet_part: &str, she
         };
         for (corner_name, x, y) in corners {
             let Some(corner) = doc.child(anchor, corner_name) else { continue };
-            let ((c, co), (r, ro)) = (cell(&xs, x), cell(&ys, y));
+            let ((c, co), (r, ro)) = sheet.locate_emu(x, y);
             for (n, v) in [("col", c as i64), ("colOff", co), ("row", r as i64), ("rowOff", ro)] {
                 if let Some(e) = doc.child(corner, n) {
                     doc.set_text(e, &v.to_string());
@@ -901,14 +886,9 @@ fn add_timeline_anchor(
     shape: &ibis_doc_model::Shape,
     timeline: &ibis_doc_model::timeline::Timeline,
 ) -> Result<(), Error> {
-    let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
-    let cell = |offsets: &[i64], v: i64| -> (usize, i64) {
-        let i = offsets.partition_point(|&o| o <= v).saturating_sub(1).min(offsets.len().saturating_sub(2));
-        (i, v - offsets.get(i).copied().unwrap_or(0))
-    };
     let f = shape.frame;
-    let ((c0, co0), (r0, ro0)) = (cell(&xs, f.x), cell(&ys, f.y));
-    let ((c1, co1), (r1, ro1)) = (cell(&xs, f.x + f.width), cell(&ys, f.y + f.height));
+    let ((c0, co0), (r0, ro0)) = sheet.locate_emu(f.x, f.y);
+    let ((c1, co1), (r1, ro1)) = sheet.locate_emu(f.x + f.width, f.y + f.height);
     let doc = package.xml_mut(drawing)?;
     let root = doc.root_element().ok_or_else(|| Error::new("描画の XML が空です"))?;
     let id = doc.descendants(root).into_iter().filter(|&n| doc.local_name(n) == "cNvPr").filter_map(|n| doc.attr(n, "id")?.parse::<u32>().ok()).max().unwrap_or(1) + 1;

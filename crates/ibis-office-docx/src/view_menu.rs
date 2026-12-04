@@ -8,7 +8,7 @@
 //! disabled is here, and what they do is connected in `toolbar.rs` (`menus()`).
 
 use crate::shell::chrome::{MenuEntry, MenuId, Menus};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// Mark the line `id` as checked or not (nothing if the menus do not have it).
@@ -20,7 +20,7 @@ fn check(menus: &mut Menus, id: &str, checked: bool) {
 
 /// Give the state of the View menu's lines of a document, and of the Window menu's split line. Called first by the
 /// document's `menus()`, while the menus hold only the shell's lines (so an id names one line).
-pub(crate) fn connect(editor: &SlideEditor, menus: &mut Menus) {
+pub(crate) fn connect(editor: &BaseEditor, menus: &mut Menus) {
     // A document has its own 100% (`docx.view.zoom-100`, among its lines of the View menu): the shared one of the zoom submenu
     // would be a second 「100%」 line. Taken out first, before anything else reads the menus.
     for (_, entries) in menus.menus.iter_mut().filter(|(id, _)| *id == MenuId::View) {
@@ -44,7 +44,7 @@ pub(crate) fn connect(editor: &SlideEditor, menus: &mut Menus) {
     check(menus, "docx.view.outline", editor.is_outline_mode());
     check(menus, "docx.view.draft", editor.is_draft_mode());
     check(menus, "docx.view.focus", editor.is_focus_mode());
-    check(menus, "docx.formatting-marks", editor.doc_prefs().formatting_marks_open);
+    check(menus, "docx.formatting-marks", editor.marks_state().0);
     check(menus, "docx.white-space", editor.doc_prefs().show_white_space);
     let side_to_side = editor.is_page_movement_side_to_side();
     check(menus, "docx.page-movement.vertical", !side_to_side);

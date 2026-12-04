@@ -5,7 +5,7 @@
 use super::chart_edit::*;
 use crate::shell::{
     chrome::{self, SidebarPanel},
-    editor::SlideEditor,
+    editor::BaseEditor,
     palette::rgb,
 };
 use chrome::segment_control::{Mode, SegmentItem};
@@ -49,7 +49,7 @@ fn row(key: &str, control: impl IntoElement) -> chrome::control_row::ControlRow 
 }
 
 #[ibis_office_macros::editor_ext(ChartSeries)]
-impl SlideEditor {
+impl BaseEditor {
     pub fn toggle_chart_series_header(&mut self,on:bool,window:&mut Window,cx:&mut Context<Self>){
         let Some(edit)=self.wb_mut().chart_edit.as_mut().and_then(|p|p.series_editor.as_mut())else{return;};
         if edit.header==on{return;}
@@ -1083,7 +1083,7 @@ impl SlideEditor {
                     })),
                 );
             body = body
-                .child(chrome::Checkbox::new("chart-series-header").label(crate::shell::i18n::text("chart.ui.first-cell-name")).checked(edit.header).on_click(cx.listener(|e,on:&bool,w,cx|e.toggle_chart_series_header(*on,w,cx))))
+                .child(crate::shell::chrome::checkbox_row("", [chrome::Checkbox::new("chart-series-header").label(crate::shell::i18n::text("chart.ui.first-cell-name")).checked(edit.header).on_click(cx.listener(|e,on:&bool,w,cx|e.toggle_chart_series_header(*on,w,cx)))]))
                 .child(chrome::text_field_row(
                     crate::shell::i18n::text("chart.ui.name"),
                     super::range_field::range_field(&edit.name, "chart-series-name", cx).full_width().disabled(edit.header),
@@ -1160,7 +1160,7 @@ impl SlideEditor {
                 .unit("pt", px(22.))
                 .spinner(
                     "chart-series-line-width",
-                    chrome::SpinnerSpec::new(0.25).range(0., 100.),
+                    chrome::SpinnerSpec::new(0.25, 5).range(0., 100.),
                     cx,
                     |e, _, _, cx| e.commit_chart_series_editor(cx),
                 );
@@ -1169,7 +1169,7 @@ impl SlideEditor {
                 .unit("pt", px(22.))
                 .spinner(
                     "chart-series-marker-size",
-                    chrome::SpinnerSpec::new(1.).range(2., 72.).integer_only(),
+                    chrome::SpinnerSpec::new(1., 2).range(2., 72.).integer_only(),
                     cx,
                     |e, _, _, cx| e.commit_chart_series_editor(cx),
                 );
@@ -1211,7 +1211,7 @@ impl SlideEditor {
                     ),
                     |b| {
                         b.child(
-                            chrome::Checkbox::new("chart-series-smooth")
+                            crate::shell::chrome::checkbox_row("", [chrome::Checkbox::new("chart-series-smooth")
                                 .label(crate::shell::i18n::text("chart.ui.smooth"))
                                 .checked(matches!(
                                     edit.chart.groups[0].kind,
@@ -1229,7 +1229,7 @@ impl SlideEditor {
                                         },
                                         cx,
                                     )
-                                })),
+                                }))]),
                         )
                     },
                 )
@@ -1255,7 +1255,7 @@ impl SlideEditor {
                         "chart.ui.order",
                         chrome::text_field(&edit.order).spinner(
                             "chart-series-order",
-                            chrome::SpinnerSpec::new(1.).range(2., 6.).integer_only(),
+                            chrome::SpinnerSpec::new(1., 1).range(2., 6.).integer_only(),
                             cx,
                             |e, _, _, cx| e.commit_chart_series_editor(cx),
                         ),
@@ -1266,7 +1266,7 @@ impl SlideEditor {
                         "chart.ui.period",
                         chrome::text_field(&edit.period).spinner(
                             "chart-series-period",
-                            chrome::SpinnerSpec::new(1.).min(2.).integer_only(),
+                            chrome::SpinnerSpec::new(1., 4).min(2.).integer_only(),
                             cx,
                             |e, _, _, cx| e.commit_chart_series_editor(cx),
                         ),
@@ -1274,31 +1274,31 @@ impl SlideEditor {
                 }
                 body = body
                     .child(
-                        chrome::Checkbox::new("chart-series-equation")
+                        crate::shell::chrome::checkbox_row("", [chrome::Checkbox::new("chart-series-equation")
                             .label(crate::shell::i18n::text("_xlsx.display-equation-on-chart"))
                             .checked(t.disp_eq)
                             .on_click(cx.listener(|e, on: &bool, _, cx| {
                                 e.set_sheet_chart_trendline_disp_eq(*on, cx)
-                            })),
+                            }))]),
                     )
                     .child(
-                        chrome::Checkbox::new("chart-series-r-squared")
+                        crate::shell::chrome::checkbox_row("", [chrome::Checkbox::new("chart-series-r-squared")
                             .label(crate::shell::i18n::text(
                                 "_xlsx.display-r-squared-value-on-chart",
                             ))
                             .checked(t.disp_r_sqr)
                             .on_click(cx.listener(|e, on: &bool, _, cx| {
                                 e.set_sheet_chart_trendline_disp_r_sqr(*on, cx)
-                            })),
+                            }))]),
                     );
             }
             body = body.child(
-                chrome::Checkbox::new("chart-series-errors")
+                crate::shell::chrome::checkbox_row("", [chrome::Checkbox::new("chart-series-errors")
                     .label(crate::shell::i18n::text("_xlsx.show-error-bars"))
                     .checked(s.error_bars.is_some())
                     .on_click(cx.listener(|e, on: &bool, _, cx| {
                         e.set_sheet_chart_error_bars_shown(*on, cx)
-                    })),
+                    }))]),
             );
             if let Some(error) = &s.error_bars {
                 let mut types = SegmentControlRow::new(Mode::Proportional {
@@ -1340,18 +1340,18 @@ impl SlideEditor {
                         "chart.ui.error-value",
                         chrome::text_field(&edit.error_value).spinner(
                             "chart-series-error-value",
-                            chrome::SpinnerSpec::new(1.).min(0.),
+                            chrome::SpinnerSpec::new(1., 6).min(0.),
                             cx,
                             |e, _, _, cx| e.commit_chart_series_editor(cx),
                         ),
                     ))
                     .child(
-                        chrome::Checkbox::new("chart-series-error-end")
+                        crate::shell::chrome::checkbox_row("", [chrome::Checkbox::new("chart-series-error-end")
                             .label(crate::shell::i18n::text("_xlsx.end-cap"))
                             .checked(!error.no_end_cap)
                             .on_click(cx.listener(|e, on: &bool, _, cx| {
                                 e.set_sheet_chart_error_bar_end_cap(*on, cx)
-                            })),
+                            }))]),
                     );
             }
         }

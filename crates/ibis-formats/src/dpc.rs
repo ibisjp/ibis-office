@@ -84,6 +84,7 @@ pub fn parse_dpc_ef(data: &[u8]) -> Result<DpcEfDocument, Error> {
     let c_cnt = idx_of("行為回数").or_else(|| idx_of("回数"));
     let c_date = idx_of("実施年月日").unwrap_or(12);
 
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut records = Vec::with_capacity(rows.len() - 1);
     for row in rows.iter().skip(1) {
         if row.iter().all(|s| s.trim().is_empty()) {

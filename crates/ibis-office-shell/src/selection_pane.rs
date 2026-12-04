@@ -15,7 +15,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use ibis_doc_model::{Command, ShapeId};
 
 use crate::chrome::SidebarPanel;
-use crate::editor::SlideEditor;
+use crate::editor::BaseEditor;
 use crate::icons::Material;
 
 /// The pane, while open: the shape being renamed and its field.
@@ -26,7 +26,7 @@ pub struct SelectionPane {
     pub reorder: crate::chrome::data_table::ListState,
 }
 
-impl SlideEditor {
+impl BaseEditor {
     /// 選択ウィンドウ: shown or put away.
     pub fn toggle_selection_pane(&mut self, cx: &mut Context<Self>) {
         if self.uses_shape_edit() {
@@ -55,7 +55,7 @@ impl SlideEditor {
             let rest: Vec<ShapeId> = self.selected_ids().into_iter().filter(|s| *s != id).collect();
             self.set_selection(rest);
         }
-        self.run(vec![Command::SetShapeHidden { slide, shape: id, hidden }], cx);
+        crate::document_values::SHAPE_HIDDEN.set(self, &(slide, id), hidden, cx);
     }
 
     /// すべて表示 / すべて非表示.
@@ -97,7 +97,7 @@ impl SlideEditor {
         let name = field.read(cx).value().trim().to_string();
         let slide = self.current_slide;
         if !name.is_empty() && self.slide().shape_names.get(&id) != Some(&name) && self.slide().shape(id).is_some() {
-            self.run(vec![Command::SetShapeName { slide, shape: id, name }], cx);
+            crate::document_values::SHAPE_NAME.set(self, &(slide, id), Some(name), cx);
         }
         self.focus_handle.focus(window, cx);
         cx.notify();
@@ -246,7 +246,7 @@ impl SlideEditor {
             if let Some(index) = e.slide().shape_index(target) {
                 let slide = e.current_slide;
                 e.set_selection(vec![shape]);
-                e.run(vec![Command::MoveShape {slide, shape, index}], cx);
+                crate::document_values::SHAPE_POSITION.set(e, &(slide, shape), Some(index), cx);
             }
         }, cx).row_actions(1);
         // The right click of a row opens its menu.

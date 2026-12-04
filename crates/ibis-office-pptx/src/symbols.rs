@@ -11,11 +11,11 @@ use std::rc::Rc;
 use gpui_kit::*;
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(Symbols)]
-impl SlideEditor {
+impl BaseEditor {
     /// 挿入 > 記号と特殊文字…: the panel.
     pub(crate) fn open_symbols_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         if self.pptx().is_some() {
@@ -66,13 +66,13 @@ impl SlideEditor {
     #[allow(dead_code)]
     pub(crate) fn symbols_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         let group = self.shape_edit.symbols?;
-        let select = Rc::new(|this: &mut SlideEditor, i: usize, cx: &mut Context<SlideEditor>| {
+        let select = Rc::new(|this: &mut BaseEditor, i: usize, cx: &mut Context<BaseEditor>| {
             if this.pptx().is_some() {
                 this.shape_edit.symbols = Some(i);
             }
             cx.notify();
         });
-        let pick = Rc::new(|this: &mut SlideEditor, c: char, window: &mut Window, cx: &mut Context<SlideEditor>| {
+        let pick = Rc::new(|this: &mut BaseEditor, c: char, window: &mut Window, cx: &mut Context<BaseEditor>| {
             this.insert_symbol_text(c, window, cx);
         });
         Some(SidebarPanel { title: crate::shell::i18n::text("fix.symbols.symbols-special-characters"), body: crate::shell::symbols::picker(group, select, pick, self.dialog.bounds.map_or(px(520.), |b| b.size.width), cx) })

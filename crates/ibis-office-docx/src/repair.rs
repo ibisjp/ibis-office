@@ -16,7 +16,7 @@ use crate::shell::palette::rgb;
 use ibis_formats::repair::{repair_document, RepairLogLevel, RepairMode, RepairReport};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::shell::icons::Material;
 use crate::ext::*;
@@ -66,7 +66,7 @@ pub(crate) struct RepairDocumentPanel {
 }
 
 impl RepairDocumentPanel {
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<SlideEditor>) -> Self {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
         let input = cx.new(|cx| InputState::new(window, cx).default_value(""));
         Self {
             file_path: None,
@@ -78,7 +78,7 @@ impl RepairDocumentPanel {
         }
     }
 
-    pub(crate) fn with_path(path: PathBuf, window: &mut Window, cx: &mut Context<SlideEditor>) -> Self {
+    pub(crate) fn with_path(path: PathBuf, window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
         let text_val = path.to_string_lossy().to_string();
         let input = cx.new(|cx| InputState::new(window, cx).default_value(text_val));
         Self {
@@ -93,7 +93,7 @@ impl RepairDocumentPanel {
 }
 
 #[ibis_office_macros::editor_ext(RepairExt)]
-impl SlideEditor {
+impl BaseEditor {
     /// ファイル/ツール > 破損文書の修復…: the panel for the document that could not be opened.
     pub(crate) fn open_docx_repair_damaged(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
@@ -398,15 +398,11 @@ impl SlideEditor {
                 v_flex()
                     .gap_2()
                     .child(div().font_weight(FontWeight::SEMIBOLD).text_sm().child(text("docx.repair.mode-label")))
-                    .child(
-                        crate::shell::chrome::radio_button("docx-repair-mode-repair", is_repair, false, text("docx.repair.mode-repair"), cx.listener(|this, _, _, cx| this.set_docx_repair_mode(RepairMode::Repair, cx))),
-                    )
+                    .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("docx-repair-mode-repair", is_repair, false, text("docx.repair.mode-repair"), cx.listener(|this, _, _, cx| this.set_docx_repair_mode(RepairMode::Repair, cx)))).into_any_element()]))
                     .child(
                         div().text_sm().text_color(theme.muted_foreground).child(text("docx.repair.mode-repair-desc")),
                     )
-                    .child(
-                        crate::shell::chrome::radio_button("docx-repair-mode-recover-text", is_recover_text, false, text("docx.repair.mode-recover-text"), cx.listener(|this, _, _, cx| this.set_docx_repair_mode(RepairMode::RecoverText, cx))),
-                    )
+                    .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("docx-repair-mode-recover-text", is_recover_text, false, text("docx.repair.mode-recover-text"), cx.listener(|this, _, _, cx| this.set_docx_repair_mode(RepairMode::RecoverText, cx)))).into_any_element()]))
                     .child(
                         div().text_sm().text_color(theme.muted_foreground).child(text("docx.repair.mode-recover-text-desc")),
                     ),

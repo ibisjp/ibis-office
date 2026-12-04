@@ -13,9 +13,14 @@ import init, {
   host_snapshot,
   host_snapshot_name,
   host_editor_ready,
+  set_language_loader,
+  language_code,
+  provide_language_table,
 } from './pkg/ibis_office_app.js';
+import * as wasmApi from './pkg/ibis_office_app.js';
 import { installHostLoader, resolveOptionUrls, waitForEditor, type HostSession } from './host-loader.js';
 import { APP_VERSION } from './build-info.js';
+import { TableLoader, languageCode } from './language.js';
 import { loadChunkedWasm, readManifest, type ChunkedEnv, type Manifest } from './chunked-fetch.js';
 import { SubsetLoader, subsetsOf, type BlockStore } from './subset-fetch.js';
 import type { IbisOfficeEvent } from './ibisoffice-host.js';
@@ -62,6 +67,8 @@ declare global {
   interface Window {
     /** Called from Rust for ファイル → 開く. */
     ibisOfficePickFile: () => Promise<PickedFile | null>;
+    /** Called from Rust for the SQL query's files (several at once; the browser asks for a user action each time). */
+    ibisOfficePickFiles: (accept: string) => Promise<PickedFile[]>;
     /** Called from Rust for the CMYK profile setting (ICC file picker, kept in IndexedDB). */
     ibisOfficePickIcc: () => Promise<PickedFile | null>;
     ibisOfficeIccSave: (name: string, bytes: Uint8Array) => void;
@@ -81,9 +88,8 @@ declare global {
     /** Called from Rust for the PDF's fallback font: the one font kept under `file` in IndexedDB, or `null`. */
     ibisOfficeFontLoadOne: (file: string) => Promise<Uint8Array | null>;
     /** Called from Rust when the close or the download button is pressed. */
-    ibisOfficeDownloadDocx: (name: string, bytes: Uint8Array) => void;
-    ibisOfficeDownloadHtml: (name: string, bytes: Uint8Array) => void;
     ibisOfficeEmbedAction: (kind: string, name: string, bytes?: Uint8Array) => void;
+    ibisOfficeOpenFailed: (name: string, error: string) => void;
     /** Called from Rust for exports (HTML and the like): the browser saves `bytes` as the file `name`. */
     ibisOfficeSaveFile: (name: string, mime: string, bytes: Uint8Array) => void;
     /** Called from Rust at a print click, before the PDF is made: a blank tab opened while the click still counts (the popup blocker lets it). `null` when the browser refused. */
@@ -100,6 +106,8 @@ declare global {
     ibisOfficeHostCall: (method: string, params: Record<string, unknown>, bytes?: Uint8Array) => Promise<unknown>;
     /** Called from Rust (host mode): a notice to the host (`bytes` for 'download'). */
     ibisOfficeHostEvent: (event: Record<string, unknown>, bytes?: Uint8Array) => void;
+    /** Called from Rust (host mode, K0110): a function of the host that answers in events (`aiStreamChat`; `params.request`). `onEvent` is given the events (a `done` or an `error` is the last). Returns what stops it. */
+    ibisOfficeHostStream: (method: string, params: Record<string, unknown>, onEvent: (event: Record<string, unknown>) => void) => () => void;
   }
 }
 
@@ -305,6 +313,22 @@ function pickFile(accept?: string): Promise<PickedFile | null> {
       file.arrayBuffer().then((buffer) => resolve({ name: file.name, bytes: new Uint8Array(buffer) }), reject);
     });
     input.addEventListener('cancel', () => resolve(null));
+    input.click();
+  });
+}
+
+/** Show the browser's file picker for several files at once. Resolves to the files chosen (none when cancelled). */
+function pickFiles(accept: string): Promise<PickedFile[]> {
+  return new Promise((resolve, reject) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.accept = accept;
+    input.addEventListener('change', () => {
+      const files = Array.from(input.files ?? []);
+      Promise.all(files.map((file) => file.arrayBuffer().then((buffer) => ({ name: file.name, bytes: new Uint8Array(buffer) })))).then(resolve, reject);
+    });
+    input.addEventListener('cancel', () => resolve([]));
     input.click();
   });
 }
@@ -706,7 +730,54 @@ function showStatus(text: string): void {
   }
 }
 
+// Only in a build made with `scripts/build-web.sh --test-hooks` (the browser tests): run a menu command by its id. A distributed build's wasm has no `test_run_command`, so this is not defined.
+const testMarksVisible = (wasmApi as unknown as { test_marks_visible?: () => boolean }).test_marks_visible;
+if (typeof testMarksVisible === 'function') {
+  (window as unknown as { ibisOfficeMarksVisible: () => boolean }).ibisOfficeMarksVisible = () => testMarksVisible();
+}
+const testControlHeights = (wasmApi as unknown as { test_control_heights?: () => string }).test_control_heights;
+if (typeof testControlHeights === 'function') {
+  // K0148 B3-01-09: the parts the window draws with their sizes, `[[id, left, top, width, height], ...]` (the first call turns the recording on).
+  (window as unknown as { ibisOfficeControlHeights: () => [string, number, number, number, number][] }).ibisOfficeControlHeights = () => JSON.parse(testControlHeights());
+}
+const testRunCommand = (wasmApi as unknown as { test_run_command?: (id: string) => boolean }).test_run_command;
+if (typeof testRunCommand === 'function') {
+  (window as unknown as { ibisOfficeRunCommand: (id: string) => boolean }).ibisOfficeRunCommand = (id) => testRunCommand(id);
+}
+
+// The same build (K0130): the text the status bar shows now.
+const testStatusText = (wasmApi as unknown as { test_status_text?: () => string }).test_status_text;
+if (typeof testStatusText === 'function') {
+  (window as unknown as { ibisOfficeStatusText: () => string }).ibisOfficeStatusText = () => testStatusText();
+}
+
+// The same build (K0149): A1 of the sheet shown (`t:` text, `n:` number), and a setting put.
+const testFirstCell = (wasmApi as unknown as { test_first_cell?: () => string }).test_first_cell;
+if (typeof testFirstCell === 'function') {
+  (window as unknown as { ibisOfficeFirstCell: () => string }).ibisOfficeFirstCell = () => testFirstCell();
+}
+const testSetSetting = (wasmApi as unknown as { test_set_setting?: (key: string, value: string) => void }).test_set_setting;
+if (typeof testSetSetting === 'function') {
+  (window as unknown as { ibisOfficeSetSetting: (key: string, value: string) => void }).ibisOfficeSetSetting = (key, value) => testSetSetting(key, value);
+}
+
+// The same build (#323 X102): the graphics memory the application holds, as an object (`atlas`, `offscreen`, `mesh`, `backBuffer`, `picture`, `total` in bytes; `maxTexture` in pixels).
+const testGpuMemory = (wasmApi as unknown as { test_gpu_memory?: () => string }).test_gpu_memory;
+if (typeof testGpuMemory === 'function') {
+  (window as unknown as { ibisOfficeGpuMemory: () => unknown }).ibisOfficeGpuMemory = () => JSON.parse(testGpuMemory());
+}
+
+// The same build: drive the AIアシスタント's panel (K0110; `op`: open, send, stop, apply, reject, state; answers the panel's state as JSON).
+const testAi = (wasmApi as unknown as { test_ai?: (op: string, arg: string) => string }).test_ai;
+if (typeof testAi === 'function') {
+  (window as unknown as { ibisOfficeTestAi: (op: string, arg?: string) => unknown }).ibisOfficeTestAi = (op, arg = '') => {
+    const text = testAi(op, arg);
+    return text ? JSON.parse(text) : null;
+  };
+}
+
 window.ibisOfficePickFile = () => pickFile();
+window.ibisOfficePickFiles = pickFiles;
 window.ibisOfficePickIcc = pickIcc;
 window.ibisOfficeIccSave = iccSave;
 window.ibisOfficeIccForget = iccForget;
@@ -729,17 +800,24 @@ window.ibisOfficeFontsInstalled = fontsInstalled;
 window.ibisOfficeFontDownload = fontDownload;
 window.ibisOfficeFontsLoad = fontsLoad;
 window.ibisOfficeFontLoadOne = fontLoadOne;
-function downloadJtdConversion(name: string, bytes: Uint8Array, type: string): void {
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-window.ibisOfficeDownloadDocx = (name, bytes) => downloadJtdConversion(name, bytes, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-window.ibisOfficeDownloadHtml = (name, bytes) => downloadJtdConversion(name, bytes, 'text/html;charset=utf-8');
 
+/** Called from Rust when a document the page was given cannot be opened (#321): `ibisoffice:open-failed` (`detail`: `name`, `error`), and the same to the parent window. */
+function openFailed(name: string, error: string): void {
+  if (hostSession) {
+    hostSession.event({ type: 'openFailed', name, error });
+    return;
+  }
+  const options = embedOptions();
+  (options.eventTarget ?? window).dispatchEvent(new CustomEvent('ibisoffice:open-failed', { detail: { name, error } }));
+  // host-lint-allow: the existing embedding protocol (web-embedding.md), sent only to the origin the page was told
+  if (window.parent !== window) {
+    const origin = parentOrigin(options.targetOrigin);
+    if (origin !== null) {
+      window.parent.postMessage({ source: 'ibisoffice', type: 'open-failed', name, error }, origin); // host-lint-allow: the existing embedding protocol, to the named origin
+    }
+  }
+}
+window.ibisOfficeOpenFailed = openFailed;
 window.ibisOfficeEmbedAction = embedAction;
 window.ibisOfficeSaveFile = saveFile;
 window.ibisOfficeBlankTab = blankTab;
@@ -755,6 +833,13 @@ window.ibisOfficeHostCall = async (method, params, bytes) => {
   // The view Rust hands over is a copy of its own already (a Vec): the host gets that buffer without another copy.
   const buffer = bytes ? (bytes.buffer as ArrayBuffer).slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) : undefined;
   return hostSession.call(method, params, buffer);
+};
+window.ibisOfficeHostStream = (method, params, onEvent) => {
+  if (!hostSession) {
+    void Promise.resolve().then(() => onEvent({ type: 'error', code: 'unavailable', message: 'no host' }));
+    return () => undefined;
+  }
+  return hostSession.stream(method, params, onEvent);
 };
 window.ibisOfficeHostEvent = (event, bytes) => {
   if (!hostSession) {
@@ -779,6 +864,13 @@ function hostEmbedOptions(session: HostSession): ReturnType<typeof embedOptions>
     fd: ui.fontSetupPrompt ?? base.fd,
   };
 }
+
+/**
+ * The tables of the languages the program does not hold (it holds English's and Japanese's): `i18n/<code>.tsv` next to this page. The one the browser's languages name is asked for
+ * at once, while the wasm downloads; where a table cannot be had the words are English's.
+ */
+const languageTables = new TableLoader({ fetch: (input, init) => fetch(input, init), warn: (message) => console.warn(message) }, new URL('./', import.meta.url));
+void languageTables.load(languageCode(navigator.languages?.length ? navigator.languages : [navigator.language]));
 
 if (!('gpu' in navigator)) {
   const message = ja
@@ -806,10 +898,22 @@ if (!('gpu' in navigator)) {
     // may live under a path, as on GitHub Pages). The base must be absolute:
     // the icon loader fetches with reqwest, which rejects relative URLs.
     const base = new URL('.', location.href).href.replace(/\/$/, '');
+    // The language the editor starts in: its table is given before the first frame (the setting is the program's to read; the browser's languages were guessed above).
+    set_language_loader((code: string) => {
+      void languageTables.load(code).then((text) => {
+        if (text) {
+          provide_language_table(code, text);
+        }
+      });
+    });
+    language_code();
+    await languageTables.settled();
     set_embed_options(embed.close, embed.download, embed.view, embed.menuBar, embed.toolBar);
     set_font_prompt(embed.fd);
     if (hostSession) {
       set_host_mode(resolveOptionUrls(hostSession.options, document.baseURI), [...hostSession.capabilities]);
+      // (The host's `locale` may name a language whose table is not here yet.)
+      await languageTables.settled();
     }
     await run(base, file?.name, file?.bytes);
     status?.remove();

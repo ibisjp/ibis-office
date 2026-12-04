@@ -11,12 +11,12 @@ use gpui_kit::*;
 
 use crate::shell::chrome::{MenuEntry, MenuId, MenuItem, MenuPart, SidebarPanel, ToolButton, ToolItem, text_secondary};
 use crate::shell::chrome_defaults::{SEP, item, sub};
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 use crate::shell::palette::rgb;
 
 /// `FormatEditor::menu_items`.
-pub(crate) fn menu_items(editor: &SlideEditor, part: MenuPart) -> Vec<MenuEntry> {
+pub(crate) fn menu_items(editor: &BaseEditor, part: MenuPart) -> Vec<MenuEntry> {
     match part {
         // A presentation can also be written as an OpenDocument presentation.
         MenuPart::FileExport => vec![item("file.export.odp", "slideshow").on(|this, window, cx| this.export_odp(window, cx)).into()],
@@ -28,7 +28,7 @@ pub(crate) fn menu_items(editor: &SlideEditor, part: MenuPart) -> Vec<MenuEntry>
 }
 
 /// 表示: the views, the slide show, the grid and the guides, the notes and the colour mode.
-fn view_start(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn view_start(editor: &BaseEditor) -> Vec<MenuEntry> {
     vec![
         // The view switches, the slide show and the guides are connected by the presentation's `menus()` (`pptx/view_menu.rs`).
         item("pptx.normal-view", "view_compact").into(),
@@ -82,7 +82,7 @@ fn view_start(editor: &SlideEditor) -> Vec<MenuEntry> {
 }
 
 /// スライド.
-fn slide_menu(editor: &SlideEditor) -> Vec<MenuEntry> {
+fn slide_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     let can_delete = editor.presentation().slides.len() > 1;
     vec![
         item("pptx.new-slide", "add").shortcut("⌘M").on(|this, window, cx| this.add_slide(window, cx)).into(),
@@ -160,7 +160,7 @@ fn arrange_menu() -> Vec<MenuEntry> {
 }
 
 /// `FormatEditor::toolbar_left`: 新しいスライド.
-pub(crate) fn toolbar_left(editor: &SlideEditor) -> Vec<ToolItem> {
+pub(crate) fn toolbar_left(editor: &BaseEditor) -> Vec<ToolItem> {
     vec![
         // A split button as PowerPoint's: the left half adds a slide in the layout of the current one, the ▼ has the
         // layouts to add one in.
@@ -202,7 +202,7 @@ fn field(label: &'static str, value: String) -> Div {
 
 /// The sidebar when no panel of the presentation's has anything to show: the selected shape's size and rotation (read from
 /// the model), or the slide's.
-pub(crate) fn size_sidebar(editor: &SlideEditor) -> Option<SidebarPanel> {
+pub(crate) fn size_sidebar(editor: &BaseEditor) -> Option<SidebarPanel> {
     let cm = |emu: i64| format!("{:.2} cm", emu as f64 / 360_000.0);
     let body = match editor.selected_shape() {
         Some(shape) => div()

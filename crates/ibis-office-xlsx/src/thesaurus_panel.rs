@@ -8,11 +8,11 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
-use ibis_doc_model::{CellEdit, CellInput, CellValue, Command, SheetCommand};
+use ibis_doc_model::{CellEdit, CellInput, CellValue};
 
 use crate::shell::thesaurus::{ThesaurusResult, lookup};
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
 use crate::ext::*;
 
@@ -25,7 +25,7 @@ pub(crate) struct SheetThesaurusPanel {
 }
 
 #[ibis_office_macros::editor_ext(ThesaurusPanel)]
-impl SlideEditor {
+impl BaseEditor {
     /// The text of the selected cell (what it shows).
     fn selected_cell_text(&self) -> String {
         let Some((column, row)) = self.current_cell() else { return String::new() };
@@ -84,7 +84,7 @@ impl SlideEditor {
         let Some((column, row)) = self.current_cell() else { return };
         let slide = self.current_slide;
         let edit = CellEdit { row, column, input: CellInput::Value(CellValue::Text(synonym.to_string())) };
-        let message = match self.document.execute(vec![Command::Sheet(SheetCommand::SetCells { sheet: slide, edits: vec![edit] })]) {
+        let message = match crate::document_values::REPLACE_CELL_TEXT.run(self, (slide, edit), cx) {
             Ok(()) => format("docx.thesaurus.replaced-msg", &[("word", &synonym)]),
             Err(err) => format("edit.refused", &[("error", &err)]),
         };

@@ -8,7 +8,7 @@ use ibis_doc_model::{
 };
 
 pub fn read(data: &[u8]) -> Result<(Presentation, bool), String> {
-    match ibis_jtd::read_preview(data).map_err(|e| e.to_string())? {
+    match ibis_jtd::read_preview(data).map_err(|e| crate::i18n::text(&e.to_string()).to_string())? {
         ibis_jtd::Preview::Document(document) => Ok((document, false)),
         ibis_jtd::Preview::UnplacedImages(images) => {
             gallery(images, "view.jtd-gallery-unavailable").map(|document| (document, true))
@@ -126,5 +126,19 @@ mod tests {
         assert_eq!(size.height, 1);
         let size = inspection_size(100, 200);
         assert_eq!(size.width * 2, size.height);
+    }
+
+    /// #80 A10: the messages of the reader that are keys are in both languages, and the shell shows the text, not the key.
+    #[test]
+    fn the_messages_of_the_reader_are_in_both_languages() {
+        for table in [include_str!("../../ibis-office-base/i18n/ja/shell.tsv"), include_str!("../../ibis-office-base/i18n/en/shell.tsv")] {
+            for key in [ibis_jtd::NO_BODY, ibis_jtd::NOT_CONTAINER] {
+                let line = table.lines().find(|l| l.split(char::from(9u8)).next() == Some(key));
+                let text = line.and_then(|l| l.split(char::from(9u8)).nth(1)).unwrap_or_else(|| panic!("{key} is missing"));
+                assert!(!text.trim().is_empty() && text != key, "{key} has no text");
+            }
+        }
+        let error = read(b"not a container").err().expect("not a container");
+        assert!(!error.starts_with("jtd.error."), "{error}");
     }
 }

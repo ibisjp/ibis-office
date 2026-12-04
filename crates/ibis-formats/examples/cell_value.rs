@@ -22,6 +22,7 @@ use ibis_doc_model::sheet_calc::BookView;
 use ibis_doc_model::{CellValue, cell_name};
 
 fn escape(s: &str) -> String {
+    // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
     let mut out = String::with_capacity(s.len());
     for ch in s.chars() {
         let code = ch as u32;

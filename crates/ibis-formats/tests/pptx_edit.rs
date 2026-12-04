@@ -355,6 +355,7 @@ fn first_shapes(p: &Presentation) -> (SlideId, Vec<Shape>) {
 
 #[test]
 fn move_resize_rotate_and_flip_shapes() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("move", file);
         let (slide, shapes) = first_shapes(s.p());
@@ -370,6 +371,7 @@ fn move_resize_rotate_and_flip_shapes() {
 
 #[test]
 fn every_slide_shape_moves() {
+    if !fixtures_present() { return; }
     // Every shape of every slide, including grouped ones, placeholders and charts.
     let mut s = Scenario::open("move-all", "benchmark/earnings-presentation.pptx");
     let targets: Vec<(SlideId, ShapeId, EmuRect)> =
@@ -386,6 +388,7 @@ fn every_slide_shape_moves() {
 
 #[test]
 fn remove_shapes_and_change_z_order() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("remove", file);
         let (slide, shapes) = first_shapes(s.p());
@@ -399,6 +402,7 @@ fn remove_shapes_and_change_z_order() {
 
 #[test]
 fn remove_every_shape_of_every_slide() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("remove-all", "benchmark/earnings-presentation.pptx");
     let mut commands = Vec::new();
     for slide in &s.p().slides {
@@ -486,6 +490,7 @@ fn new_shapes(p: &mut Presentation) -> Vec<Shape> {
 
 #[test]
 fn insert_shapes() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("insert", file);
         let slide = s.p().slides[0].id;
@@ -509,6 +514,7 @@ fn insert_shapes() {
 
 #[test]
 fn fill_and_outline() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("fill", file);
         let (slide, shape) = s
@@ -530,6 +536,7 @@ fn fill_and_outline() {
 /// the file reads back with the reference, and replacing the theme changes only the colours that hold one.
 #[test]
 fn theme_colour_references_survive_edits_and_follow_the_theme() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("theme-ref", "editing/pptx-plan.pptx");
     let (slide, shape) = s
         .p()
@@ -581,6 +588,7 @@ fn theme_colour_references_survive_edits_and_follow_the_theme() {
 
 #[test]
 fn reorder_remove_and_add_slides() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("slide-move", file);
         let ids: Vec<SlideId> = s.p().slides.iter().map(|s| s.id).collect();
@@ -610,6 +618,7 @@ fn reorder_remove_and_add_slides() {
 /// read back as they are, take typed text, and one can be deleted.
 #[test]
 fn new_slides_with_placeholders() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("slide-new-placeholders", file);
         let layout = s.p().layouts[1.min(s.p().layouts.len() - 1)].id;
@@ -636,6 +645,7 @@ fn new_slides_with_placeholders() {
 /// older comments refuses the change.
 #[test]
 fn comments_added_answered_resolved_and_removed() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Author, CommentReply, EmuPoint, SlideComment};
     let me = Author { name: "試験 太郎".into(), initials: "試".into() };
     let mut s = Scenario::open("comments", "editing/pptx-comments-modern.pptx");
@@ -670,6 +680,7 @@ fn comments_added_answered_resolved_and_removed() {
 /// back the same; a change of anything else is refused.
 #[test]
 fn chart_data_edited() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("chart-data", "benchmark/earnings-presentation.pptx");
     let (slide, shape, mut chart) = s
         .p()
@@ -707,6 +718,7 @@ fn chart_data_edited() {
 /// グラフタイトル: a chart's title hidden, and shown again, read back the same.
 #[test]
 fn chart_title_hidden_and_shown() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::ChartTitle;
     let mut s = Scenario::open("chart-title", "benchmark/earnings-presentation.pptx");
     let (slide, shape, chart) = s
@@ -762,6 +774,7 @@ fn chart_title_hidden_and_shown() {
 /// (as the file reads the new one), read back the same.
 #[test]
 fn chart_legend_moved_hidden_and_shown() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Legend, LegendPosition, Side};
     let mut s = Scenario::open("chart-legend", "benchmark/earnings-presentation.pptx");
     let (slide, shape, chart) = s
@@ -810,6 +823,7 @@ fn chart_legend_moved_hidden_and_shown() {
 /// (as the file reads the new labels), read back the same.
 #[test]
 fn chart_labels_hidden_and_shown() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("chart-labels", "benchmark/earnings-presentation.pptx");
     let (slide, shape, chart) = s
         .p()
@@ -840,6 +854,7 @@ fn chart_labels_hidden_and_shown() {
 /// 設定・変更・保存・再読込ラウンドトリップ検証。
 #[test]
 fn chart_labels_positions_and_content_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::LabelPosition;
     let mut s = Scenario::open("chart-labels-pos", "benchmark/earnings-presentation.pptx");
     let (slide, shape, chart) = s
@@ -898,6 +913,7 @@ fn chart_labels_positions_and_content_round_trip() {
 /// 設定・変更・保存・再読込ラウンドトリップ検証。
 #[test]
 fn test_chart_axis_scaling_and_units_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("chart-axis-scaling", "benchmark/earnings-presentation.pptx");
     let (slide, shape, chart) = s
         .p()
@@ -970,6 +986,7 @@ fn test_chart_axis_scaling_and_units_round_trip() {
 /// 誤差範囲（両方向・正・負、標準誤差・固定値・パーセント）の設定・変更・保存・再読込ラウンドトリップ検証。
 #[test]
 fn test_chart_trendline_and_error_bars_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{ErrorBarType, ErrorBarValueType, ErrorBars, Trendline, TrendlineType};
 
     let mut s = Scenario::open("chart-trendline-errbars", "benchmark/earnings-presentation.pptx");
@@ -1108,6 +1125,7 @@ fn test_chart_trendline_and_error_bars_round_trip() {
 /// 設定・変更・保存・再読込ラウンドトリップ検証。
 #[test]
 fn test_chart_series_and_plot_area_formatting_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::chart::{Marker, MarkerSymbol};
 
     let mut s = Scenario::open("chart-series-plot-area-fmt", "benchmark/earnings-presentation.pptx");
@@ -1215,6 +1233,7 @@ fn test_chart_series_and_plot_area_formatting_round_trip() {
 /// then a value changed in it.
 #[test]
 fn new_chart_inserted_and_edited() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("chart-new", "editing/pptx-plan.pptx");
     let slide = s.p().slides[1].id;
     let id = s.document.ids().new_shape_id();
@@ -1235,6 +1254,7 @@ fn new_chart_inserted_and_edited() {
 /// reloaded and checked for round-trip fidelity and Undo/Redo.
 #[test]
 fn new_chart_kinds_inserted_and_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_formats::NewChartKind;
     use ibis_doc_model::ChartType;
 
@@ -1341,6 +1361,7 @@ fn new_chart_kinds_inserted_and_round_trip() {
 /// then 両端揃え; read back so.
 #[test]
 fn backdrop_hidden_and_text_distributed() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("backdrop-dist", "editing/pptx-plan.pptx");
     let slide = s.p().slides[1].id;
     assert!(!s.p().slides[1].hide_backdrop);
@@ -1365,6 +1386,7 @@ fn backdrop_hidden_and_text_distributed() {
 /// the day's text, read back the same.
 #[test]
 fn date_fields_updated() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{TextField, date_field::LocalTime};
     let mut package = ibis_ooxml::Package::open(std::fs::read(test_file("editing/pptx-plan.pptx")).unwrap()).unwrap();
     let xml = String::from_utf8(package.read("ppt/slides/slide1.xml").unwrap().to_vec()).unwrap();
@@ -1409,6 +1431,7 @@ fn date_fields_updated() {
 /// at other moments) the same as ours for that day.
 #[test]
 fn date_fields_by_powerpoint() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{TextField, date_field::LocalTime};
     let p = ibis_formats::read(&std::fs::read(test_file("editing/pptx-datetime-by-powerpoint.pptx")).unwrap()).unwrap();
     let day = LocalTime { year: 2026, month: 10, day: 7, hour: 11, minute: 38, second: 0, weekday: 3 };
@@ -1455,6 +1478,7 @@ fn date_fields_by_powerpoint() {
 /// another to the next one; read back so, then taken away.
 #[test]
 fn hyperlinks_added_and_removed() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{CharacterFormat, SlideLink};
     let mut s = Scenario::open("links", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
@@ -1485,6 +1509,7 @@ fn hyperlinks_added_and_removed() {
 /// リンクのスクリーンヒント（ScreenTip / tooltip）: 図形・テキストのハイパーリンクへのヒント設定とラウンドトリップ
 #[test]
 fn link_tooltip_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::SlideLink;
     let mut s = Scenario::open("link-tooltip", "editing/pptx-plan.pptx");
     let third = s.p().slides[2].id;
@@ -1561,6 +1586,7 @@ fn link_tooltip_round_trip() {
 /// 選択ウィンドウ: a shape renamed, hidden and shown again; read back so.
 #[test]
 fn shapes_renamed_and_hidden() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("selection-pane", "editing/pptx-plan.pptx");
     let slide = s.p().slides[2].id;
     let (a, b) = (s.p().slides[2].shapes[0].id, s.p().slides[2].shapes[1].id);
@@ -1606,6 +1632,7 @@ fn workbook_with(data: &[u8], cells: &[(u32, u32, &str)]) -> Vec<u8> {
 /// its workbook (テーブル1), the chart's cache and workbook rewritten.
 #[test]
 fn chart_data_edited_in_its_workbook() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("chart-workbook", "editing/pptx-plan.pptx");
     let slide = s.p().slides[1].id;
     let id = s.document.ids().new_shape_id();
@@ -1638,6 +1665,7 @@ fn chart_data_edited_in_its_workbook() {
 /// (series and points more), the workbook put in the file.
 #[test]
 fn chart_data_grown_in_a_new_workbook() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("chart-grown", "benchmark/earnings-presentation.pptx");
     let (slide, shape, chart) = s
         .p()
@@ -1692,6 +1720,7 @@ fn chart_data_grown_in_a_new_workbook() {
 /// theme), read back the same; then the pasted copy edited.
 #[test]
 fn slides_pasted_from_another_file() {
+    if !fixtures_present() { return; }
     let other_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/benchmark/earnings-presentation.pptx");
     let other_data: std::sync::Arc<[u8]> = std::fs::read(other_path).unwrap().into();
     let other = ibis_formats::open(other_data.clone()).unwrap();
@@ -1757,6 +1786,7 @@ fn s_layout(p: &Presentation) -> ibis_doc_model::LayoutId {
 /// it), changed, and all taken away: the timing rebuilt, read back the same.
 #[test]
 fn animations_added_changed_and_removed() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Animation, AnimationClass as C, AnimationLook as L, AnimationSide, AnimationStart as S};
     let mut s = Scenario::open("animations", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].clone();
@@ -1784,6 +1814,7 @@ fn animations_added_changed_and_removed() {
 /// original), its text, fill and outline kept; read back the same.
 #[test]
 fn shape_changed_to_other_presets() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("change-shape", "editing/pptx-plan.pptx");
     let (slide, shape) = s
         .p()
@@ -1804,6 +1835,7 @@ fn shape_changed_to_other_presets() {
 /// the same; taken away again.
 #[test]
 fn footer_and_slide_number_placeholders() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Run, RunStyle, SlidePlaceholder, TextBody, TextField};
     let mut s = Scenario::open("footer", "editing/pptx-plan.pptx");
     let slide = s.p().slides[1].clone();
@@ -1850,12 +1882,14 @@ fn footer_and_slide_number_placeholders() {
 /// PowerPoint's marks (挿入 > ヘッダーとフッター, すべてに適用) are read.
 #[test]
 fn header_footer_marks_by_powerpoint() {
+    if !fixtures_present() { return; }
     let p = ibis_formats::read(&std::fs::read(test_file("editing/pptx-footer-by-powerpoint.pptx")).unwrap()).unwrap();
     assert_eq!(p.header_footer, HeaderFooterMarks { on_title_slides: false, header: false, date: false, footer: true, number: true });
 }
 
 #[test]
 fn slides_and_shapes_together() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("mixed", "benchmark/earnings-presentation.pptx");
     let ids: Vec<SlideId> = s.p().slides.iter().map(|s| s.id).collect();
     let layout = s.p().layouts[0].clone();
@@ -1903,6 +1937,7 @@ fn saves_alone(s: &Scenario, command: &Command) -> bool {
 
 #[test]
 fn paragraphs_split_and_join() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         // Enter in the middle of every text, then Backspace joining the first two paragraphs.
         let mut s = Scenario::open("enter", file);
@@ -1934,6 +1969,7 @@ fn paragraphs_split_and_join() {
 
 #[test]
 fn text_style_of_whole_shapes() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("bold", file);
         let commands: Vec<Command> = text_shapes(s.p(), 1)
@@ -1953,6 +1989,7 @@ fn text_style_of_whole_shapes() {
 /// removing and restacking it takes them along.
 #[test]
 fn charts_with_shapes_over_them() {
+    if !fixtures_present() { return; }
     let file = "benchmark/earnings-presentation.pptx";
     let find = |p: &Presentation| {
         p.slides
@@ -1987,6 +2024,7 @@ fn charts_with_shapes_over_them() {
 /// leaves the other as it is, in the model and in the saved file.
 #[test]
 fn a_duplicated_slide_edits_on_its_own() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("duplicate-edit", file);
         let original = s.p().slides.iter().find(|sl| sl.shapes.iter().any(|sh| sh.text_body().is_some_and(|b| b.text().chars().count() > 2))).unwrap().clone();
@@ -2017,6 +2055,7 @@ fn a_duplicated_slide_edits_on_its_own() {
 
 #[test]
 fn character_format_of_a_range() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("range-format", file);
         let format = ibis_doc_model::CharacterFormat { bold: Some(true), underline: Some(true), color: Some(Rgb(0xc00000)), font_size: Some(2800), ..Default::default() };
@@ -2032,6 +2071,7 @@ fn character_format_of_a_range() {
 #[test]
 #[ignore = "space_before_exact of a paragraph the edit did not touch reads back false after the save (the flag came with origin/main's reader); to fix after 0.8.5"]
 fn paragraph_format_of_a_range() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{LineSpacing, ListKind, ParagraphFormat, TextAlign};
     for (name, format) in [
         ("para-align", ParagraphFormat { align: Some(TextAlign::Center), ..Default::default() }),
@@ -2055,6 +2095,7 @@ fn paragraph_format_of_a_range() {
 
 #[test]
 fn slide_backgrounds() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("background", file);
         let ids: Vec<SlideId> = s.p().slides.iter().map(|x| x.id).collect();
@@ -2075,6 +2116,7 @@ fn slide_backgrounds() {
 
 #[test]
 fn pattern_fills() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("pattern", file);
         let (slide, shape) = s
@@ -2093,6 +2135,7 @@ fn pattern_fills() {
 /// スライドをスキップ (`p:sld/@show`), and showing it again.
 #[test]
 fn skipped_slides() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("skip", file);
         let mut slide = s.p().slides[1].clone();
@@ -2111,6 +2154,7 @@ fn skipped_slides() {
 /// スピーカー ノート: changed, added to a slide without any, cleared.
 #[test]
 fn speaker_notes() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("notes", file);
         let slides: Vec<_> = s.p().slides.iter().map(|sl| (sl.id, sl.notes.clone())).collect();
@@ -2142,14 +2186,15 @@ fn transition_namespace_case(case:&str,name:&'static str) {
     let package=ibis_ooxml::Package::open(saved).unwrap();let xml=package.xml("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();let foreign=xml.descendants(root).into_iter().find(|&n|xml.is_element(n)&&xml.attr(n,"fixture:keep")==Some("opaque")).unwrap();assert_eq!(xml.namespace(foreign),Some("urn:ibis:test:transition-namespace"));assert_eq!(xml.text(xml.child(foreign,"payload").unwrap()),"同名を保持 😀");if case=="properties" {let parent=xml.parent(foreign).unwrap();assert_eq!(xml.attr(parent,"fixture:dur"),Some("9999"));assert_eq!(xml.attr(parent,"fixture:advTm"),Some("7777"));assert_eq!(xml.attr(parent,"fixture:advClick"),Some("0"));}
 }
 #[test]
-fn transition_reader_ignores_foreign_root() {transition_namespace_case("root","transition-namespace-root");}
+fn transition_reader_ignores_foreign_root() { if !fixtures_present() { return; }transition_namespace_case("root","transition-namespace-root");}
 #[test]
-fn transition_reader_ignores_foreign_choice() {transition_namespace_case("choice","transition-namespace-choice");}
+fn transition_reader_ignores_foreign_choice() { if !fixtures_present() { return; }transition_namespace_case("choice","transition-namespace-choice");}
 #[test]
-fn transition_reader_ignores_foreign_properties() {transition_namespace_case("properties","transition-namespace-properties");}
+fn transition_reader_ignores_foreign_properties() { if !fixtures_present() { return; }transition_namespace_case("properties","transition-namespace-properties");}
 
 #[test]
 fn transition_timing_keeps_source_payload() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::Transition;
     for wrapped in [false,true] {
         let mut s=Scenario::open(if wrapped {"transition-unknown-wrapped"} else {"transition-unknown-plain"},"editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let saved=s.run(vec![Command::SetTransition {slide,transition:Some(Transition {duration:if wrapped {1200} else {500},..Transition::new("fade")})}]);
@@ -2167,6 +2212,7 @@ fn transition_timing_keeps_source_payload() {
 
 #[test]
 fn transition_timing_numeric_boundaries() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::Transition;
     let mut s=Scenario::open("transition-boundaries","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;
     for duration in [0,1,499,500,600,601,875,876,i32::MAX as u32,i32::MAX as u32+1,u32::MAX] {
@@ -2180,6 +2226,7 @@ fn transition_timing_numeric_boundaries() {
 
 #[test]
 fn transitions() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::Transition;
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("transition", file);
@@ -2195,6 +2242,7 @@ fn transitions() {
 /// セルの文字の編集: a table cell's text typed into, formatted, replaced.
 #[test]
 fn table_fill_keeps_foreign_fill_siblings() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("table-fill-namespace","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();let mut table=ibis_doc_model::Table::new_grid(2,2,3_000_000,1_500_000);table.rows[0].cells[0].fill=Fill::Solid(Color::opaque(Rgb(0x112233)));let saved=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,3_000_000,1_500_000),ShapeKind::Table(Box::new(table))))] }]);
     let mut package=ibis_ooxml::Package::open(saved).unwrap();let xml=package.xml_mut("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();xml.set_attr(root,"xmlns:fixture","urn:ibis:test:table-fill");xml.set_attr(root,"xmlns:mc","http://schemas.openxmlformats.org/markup-compatibility/2006");let ignorable=format!("{} fixture",xml.attr(root,"mc:Ignorable").unwrap_or(""));xml.set_attr(root,"mc:Ignorable",ignorable.trim());let pr=xml.descendants(root).into_iter().find(|&n|xml.is_element(n)&&xml.local_name(n)=="tcPr").unwrap();xml.set_attr(pr,"fixture:keep","cell");for name in ["solidFill","noFill","gradFill"] {let n=xml.append_element(pr,&format!("fixture:{name}"));xml.set_attr(n,"fixture:keep",name);let color=xml.append_element(n,"a:srgbClr");xml.set_attr(color,"val","ABCDEF");let payload=xml.append_element(n,"fixture:payload");xml.append_text(payload,"塗り保持 😀");}
     s.data=package.save(SaveOptions::default()).unwrap();s.opened=ibis_formats::open(s.data.clone()).unwrap();s.document=Document::new(s.opened.presentation.clone());let slide=s.p().slides[0].id;let shape=s.p().slides[0].shapes[index].id;
@@ -2205,6 +2253,7 @@ fn table_fill_keeps_foreign_fill_siblings() {
 
 #[test]
 fn table_cell_text() {
+    if !fixtures_present() { return; }
     let file = "benchmark/earnings-presentation.pptx";
     let mut s = Scenario::open("table-cell", file);
     let (slide, shape, table) = s
@@ -2244,6 +2293,7 @@ fn table_cell_text() {
 /// PPTX-OBJECT-023: 表（Table）セル内テキストへのハイパーリンク設定と保存・再読込保持
 #[test]
 fn table_cell_hyperlinks_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::SlideLink;
     let file = "benchmark/earnings-presentation.pptx";
     let mut s = Scenario::open("table-cell-link", file);
@@ -2323,6 +2373,7 @@ fn table_cell_hyperlinks_round_trip() {
 /// a column inserted; the new cells as the table's style makes them.
 #[test]
 fn table_rows_and_columns() {
+    if !fixtures_present() { return; }
     let file = "benchmark/earnings-presentation.pptx";
     let mut s = Scenario::open("table-rows", file);
     let (index, slide, shape) = s
@@ -2369,6 +2420,7 @@ fn table_rows_and_columns() {
 /// セルの結合・分割: two by two cells merged (their text joined), then split.
 #[test]
 fn merged_cells() {
+    if !fixtures_present() { return; }
     let file = "benchmark/earnings-presentation.pptx";
     let mut s = Scenario::open("table-merge", file);
     let (index, slide, shape) = s
@@ -2391,6 +2443,7 @@ fn merged_cells() {
 /// 表の挿入: a new 3 × 4 table, and text typed into a cell.
 #[test]
 fn new_tables() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("new-table", file);
         let slide = s.p().slides[0].id;
@@ -2406,6 +2459,7 @@ fn new_tables() {
 
 #[test]
 fn path_gradient_fills() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("path-gradient", file);
         let (slide, shape) = s
@@ -2429,6 +2483,7 @@ fn path_gradient_fills() {
 #[test]
 #[ignore = "space_before_exact of a paragraph the edit did not touch reads back false after the save (the flag came with origin/main's reader); to fix after 0.8.5"]
 fn copies_of_shapes() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("copies", file);
         let slide = s.p().slides.iter().find(|sl| sl.shapes.iter().any(|sh| matches!(sh.kind, ShapeKind::Auto(_)))).unwrap().clone();
@@ -2448,6 +2503,7 @@ fn copies_of_shapes() {
 /// layout moves the placeholders that take their place from it.
 #[test]
 fn apply_layouts() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let s = Scenario::open("layout-same", file);
         for slide in &s.p().slides {
@@ -2470,6 +2526,7 @@ fn apply_layouts() {
 /// Character overrides and their removal survive save/reopen and undo/redo.
 #[test]
 fn extended_character_formats_and_clear() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("extended-formats", "editing/pptx-plan.pptx");
     let (slide, shape, _) = text_shapes(s.p(), 1).into_iter().next().unwrap();
     for baseline in [30_000, -25_000] {
@@ -2493,6 +2550,7 @@ fn extended_character_formats_and_clear() {
 /// Canvas-only sizes: shapes/layouts stay intact; all undo gives the original bytes.
 #[test]
 fn slide_size_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("slide-size", "editing/pptx-plan.pptx");
     let original = s.p().clone();
     for size in [ibis_doc_model::EmuSize::new(9_144_000, 6_858_000), ibis_doc_model::EmuSize::new(8_000_000, 8_000_000), ibis_doc_model::EmuSize::WIDESCREEN] {
@@ -2512,6 +2570,7 @@ fn slide_size_round_trip() {
 
 #[test]
 fn text_font_scale_ignores_foreign_mode() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("font-scale-namespace","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();let mut body=TextBody::plain("namespace text",TextStyle::default());body.paragraphs[0].line_spacing=Some(ibis_doc_model::LineSpacing::Percent(150_000));let saved=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::TextBox(body)))] }]);
     let mut package=ibis_ooxml::Package::open(saved).unwrap();let xml=package.xml_mut("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();xml.set_attr(root,"xmlns:fixture","urn:ibis:test:foreign-fit");xml.set_attr(root,"xmlns:mc","http://schemas.openxmlformats.org/markup-compatibility/2006");let ignorable=format!("{} fixture",xml.attr(root,"mc:Ignorable").unwrap_or(""));xml.set_attr(root,"mc:Ignorable",ignorable.trim());let fit=xml.descendants(root).into_iter().filter(|&n|xml.is_element(n)&&xml.local_name(n)=="noAutofit").last().unwrap();let props=xml.parent(fit).unwrap();let foreign=xml.append_element(props,"fixture:normAutofit");xml.set_attr(foreign,"fontScale","40000");xml.set_attr(foreign,"lnSpcReduction","25000");
     s.data=package.save(SaveOptions::default()).unwrap();s.opened=ibis_formats::open(s.data.clone()).unwrap();s.document=Document::new(s.opened.presentation.clone());let slide=s.p().slides[0].id;let shape=s.p().slides[0].shapes[index].id;let mut body=s.p().slide(slide).unwrap().shape(shape).unwrap().text_body().unwrap().clone();assert_eq!(body.font_scale,100_000);assert_eq!(body.paragraphs[0].line_spacing,Some(ibis_doc_model::LineSpacing::Percent(150_000)));body.font_scale=80_000;body.autofit=ibis_doc_model::TextAutofit::Shrink;body.paragraphs[0].line_spacing=Some(ibis_doc_model::LineSpacing::Percent(120_000));body.splice(1,0,"追記");let saved=s.run(vec![Command::SetTextBody {slide,shape,body}]);
@@ -2520,6 +2579,7 @@ fn text_font_scale_ignores_foreign_mode() {
 
 #[test]
 fn text_font_scale_keeps_source_properties() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("font-scale","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();
     let body=TextBody::plain("縮小率 test\n次の行",TextStyle::default());let shape=Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::TextBox(body));let saved=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, shape)] }]);
     let mut package=ibis_ooxml::Package::open(saved).unwrap();let xml=package.xml_mut("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();xml.set_attr(root,"xmlns:fixture","urn:ibis:test:font-scale");xml.set_attr(root,"xmlns:mc","http://schemas.openxmlformats.org/markup-compatibility/2006");let ignorable=format!("{} fixture",xml.attr(root,"mc:Ignorable").unwrap_or(""));xml.set_attr(root,"mc:Ignorable",ignorable.trim());
@@ -2547,6 +2607,7 @@ fn text_font_scale_keeps_source_properties() {
 
 #[test]
 fn text_autofit_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::TextAutofit;
     let mut s = Scenario::open("text-autofit", "editing/pptx-plan.pptx");
     let (slide, shape, _) = text_shapes(s.p(), 1).into_iter().next().unwrap();
@@ -2592,6 +2653,7 @@ fn text_autofit_round_trip() {
 
 #[test]
 fn text_body_properties_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("text-body", "editing/pptx-plan.pptx");
     let (slide, shape, _) = text_shapes(s.p(), 1).into_iter().next().unwrap();
     for (anchor, vertical, sideways) in [(ibis_doc_model::VerticalAnchor::Middle, true, 0), (ibis_doc_model::VerticalAnchor::Bottom, false, 5_400_000), (ibis_doc_model::VerticalAnchor::Top, false, 16_200_000), (ibis_doc_model::VerticalAnchor::Top, false, 0)] {
@@ -2610,6 +2672,7 @@ fn text_body_properties_round_trip() {
 
 #[test]
 fn reset_placeholder_placement() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("reset-placement", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let original = s.p().reset_slide_frames(slide).unwrap();
@@ -2625,6 +2688,7 @@ fn reset_placeholder_placement() {
 
 #[test]
 fn slide_number_cached_text_updates_after_move() {
+    if !fixtures_present() { return; }
     const NS: &str = "urn:ibis:test:field-cache";
     fn check(data: &[u8], value: &str) -> String {
         let package = ibis_ooxml::Package::open(data.to_vec()).unwrap(); let xml = package.xml("ppt/slides/slide1.xml").unwrap(); let root = xml.root_element().unwrap();
@@ -2653,6 +2717,7 @@ fn slide_number_cached_text_updates_after_move() {
 
 #[test]
 fn picture_crop_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("picture-crop", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let picture = new_shapes(s.document.ids()).pop().unwrap();
@@ -2674,6 +2739,7 @@ fn picture_crop_round_trip() {
 
 #[test]
 fn shape_shadow_edit_keeps_unrelated_effects() {
+    if !fixtures_present() { return; }
     const NS:&str="urn:ibis:test:shadow-edit";
     fn check(data:&[u8],shadow:bool) {
         let package=ibis_ooxml::Package::open(data.to_vec()).unwrap();let xml=package.xml("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();let list=xml.descendants(root).into_iter().find(|&n|xml.is_element(n)&&xml.attr(n,"fixture:flag")==Some("shadow-effects")).unwrap();
@@ -2690,6 +2756,7 @@ fn shape_shadow_edit_keeps_unrelated_effects() {
 
 #[test]
 fn shadow_numeric_boundaries() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("shadow-numeric","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();let auto=AutoShape::new(Geometry::Rect,Fill::Solid(Color::BLACK),None);let saved=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)))] }]);
     s.data=saved;s.opened=ibis_formats::open(s.data.clone()).unwrap();s.document=Document::new(s.opened.presentation.clone());let slide=s.p().slides[0].id;let shape=s.p().slides[0].shapes[index].id;
     for (case,blur,distance) in [("zero",0,0),("blur32",i32::MAX as i64,0),("dist32",0,i32::MAX as i64),("both32",i32::MAX as i64,i32::MAX as i64)] {
@@ -2703,6 +2770,7 @@ fn shadow_numeric_boundaries() {
 
 #[test]
 fn glow_radius_limits_reject_invalid_saves() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("glow-radius-limits","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();let mut auto=AutoShape::new(Geometry::Rect,Fill::Solid(Color::BLACK),None);auto.glow=Some((Color::BLACK,63_500));let saved=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)))] }]);
     s.data=saved;s.opened=ibis_formats::open(s.data.clone()).unwrap();s.document=Document::new(s.opened.presentation.clone());let slide=s.p().slides[0].id;let shape=s.p().slides[0].shapes[index].clone();
     for radius in [-1,i32::MAX as i64+1] {
@@ -2713,6 +2781,7 @@ fn glow_radius_limits_reject_invalid_saves() {
 
 #[test]
 fn shape_glow_edit_keeps_unrelated_effects() {
+    if !fixtures_present() { return; }
     const NS: &str="urn:ibis:test:glow-edit";
     fn check(data:&[u8],glow:bool) {
         let package=ibis_ooxml::Package::open(data.to_vec()).unwrap();let xml=package.xml("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();
@@ -2735,6 +2804,7 @@ fn shape_glow_edit_keeps_unrelated_effects() {
 
 #[test]
 fn copy_shape_shadow_and_glow_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("copy-shape-effects", "editing/pptx-plan.pptx"); let slide = s.p().slides[0].id;
     for effects in 0..3 {
         let mut auto = AutoShape::new(Geometry::Rect,Fill::Solid(Color::opaque(Rgb(0x4472C4))),None);
@@ -2748,6 +2818,7 @@ fn copy_shape_shadow_and_glow_round_trip() {
 
 #[test]
 fn copy_shape_soft_edge_round_trip() {
+    if !fixtures_present() { return; }
     // a:softEdge on a new shape is written and read back (alone and with a glow).
     let mut s = Scenario::open("copy-shape-soft-edge", "editing/pptx-plan.pptx"); let slide = s.p().slides[0].id;
     for (soft, glow) in [(63_500, false), (12_700, true)] {
@@ -2763,6 +2834,7 @@ fn copy_shape_soft_edge_round_trip() {
 
 #[test]
 fn copy_shape_reflection_round_trip() {
+    if !fixtures_present() { return; }
     // a:reflection on a new shape is written and read back (PEFF's two kinds).
     let mut s = Scenario::open("copy-shape-reflection", "editing/pptx-plan.pptx"); let slide = s.p().slides[0].id;
     let tight = ibis_doc_model::Reflection { blur: 6_350, start_alpha: 52_000, end_alpha: 300, start_pos: 0, end_pos: 35_000, distance: 0, direction: 5_400_000, fade_direction: 5_400_000, sx: 100_000, sy: -100_000, kx: 0, ky: 0, align: ibis_doc_model::TileAlign::BottomLeft, rot_with_shape: false };
@@ -2777,6 +2849,7 @@ fn copy_shape_reflection_round_trip() {
 
 #[test]
 fn existing_shape_reflection_and_soft_edge_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("existing-shape-reflection-soft-edge", "editing/pptx-plan.pptx");
     let slide = s.p().slides[2].id;
     let shape_id = s.p().slides[2].shapes.iter().find(|sh| s.p().slides[2].shape_names.get(&sh.id).map(|s| s.as_str()) == Some("Shape_0")).unwrap().id;
@@ -2807,6 +2880,7 @@ fn existing_shape_reflection_and_soft_edge_round_trip() {
 
 #[test]
 fn existing_shape_bevel_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("existing-shape-bevel", "editing/pptx-plan.pptx");
     let slide = s.p().slides[2].id;
     let shape_id = s.p().slides[2].shapes.iter().find(|sh| s.p().slides[2].shape_names.get(&sh.id).map(|s| s.as_str()) == Some("Shape_0")).unwrap().id;
@@ -2854,6 +2928,7 @@ fn existing_shape_bevel_round_trip() {
 
 #[test]
 fn copy_picture_color_effects_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("copy-picture-colors", "editing/pptx-picture-color-effects.pptx");
     let source = s.p().slides[0].shapes.iter().find(|shape| matches!(&shape.kind,ShapeKind::Picture(p) if p.duotone.is_some() && p.clear.is_some())).unwrap().clone();
     let slide = s.p().slides[0].id;
@@ -2868,6 +2943,7 @@ fn copy_picture_color_effects_round_trip() {
 
 #[test]
 fn reset_picture_color_effects_keeps_unknown_blip_content() {
+    if !fixtures_present() { return; }
     const NS: &str = "urn:ibis:test:picture-color-reset";
     fn check(data: &[u8], effects: usize) {
         let package = ibis_ooxml::Package::open(data.to_vec()).unwrap();
@@ -2927,6 +3003,7 @@ fn reset_picture_color_effects_keeps_unknown_blip_content() {
 
 #[test]
 fn picture_luminance_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("picture-luminance", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let mut picture_shape = new_shapes(s.document.ids()).pop().unwrap();
@@ -2966,6 +3043,7 @@ fn picture_luminance_round_trip() {
 
 #[test]
 fn picture_clear_transparent_color_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("picture-clear", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let mut picture_shape = new_shapes(s.document.ids()).pop().unwrap();
@@ -3007,6 +3085,7 @@ fn picture_clear_transparent_color_round_trip() {
 
 #[test]
 fn picture_artistic_effect_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("picture-artistic", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let mut picture_shape = new_shapes(s.document.ids()).pop().unwrap();
@@ -3064,6 +3143,7 @@ fn picture_artistic_effect_round_trip() {
 
 #[test]
 fn replace_existing_picture() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("replace-picture", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let picture = new_shapes(s.document.ids()).pop().unwrap();
@@ -3084,6 +3164,7 @@ fn replace_existing_picture() {
 
 #[test]
 fn replace_match_keeps_first_run_format() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("replace-match", "editing/pptx-plan.pptx");
     let (slide, shape, _) = text_shapes(s.p(), 1).into_iter().next().unwrap();
     s.run(vec![Command::SetCharacterFormat { slide, shape, start: 1, end: 2, format: ibis_doc_model::CharacterFormat { bold: Some(true), baseline: Some(30_000), spacing: Some(300), ..Default::default() } }]);
@@ -3096,6 +3177,7 @@ fn replace_match_keeps_first_run_format() {
 
 #[test]
 fn existing_cell_frame_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("cell-frame", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let index = s.p().slides[0].shapes.len();
@@ -3117,6 +3199,7 @@ fn existing_cell_frame_round_trip() {
 
 #[test]
 fn cell_frame_keeps_injected_namespace_content() {
+    if !fixtures_present() { return; }
     const NS: &str = "urn:ibis:test:tcpr-preservation";
     fn check(data: &[u8]) {
         let package = ibis_ooxml::Package::open(data.to_vec()).unwrap();
@@ -3176,6 +3259,7 @@ fn cell_frame_keeps_injected_namespace_content() {
 
 #[test]
 fn character_outline_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("character-outline", "editing/pptx-plan.pptx");
     let (slide, shape, _) = text_shapes(s.p(), 1).into_iter().next().unwrap();
     for outline in [Some((ibis_doc_model::Color::opaque(Rgb(0x112233)), 12_700)), Some((ibis_doc_model::Color::opaque(Rgb(0x995522)), 25_400)), None] {
@@ -3188,6 +3272,7 @@ fn character_outline_round_trip() {
 
 #[test]
 fn character_shadow_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Color, Shadow, TileAlign};
     let mut s = Scenario::open("character-shadow", "editing/pptx-plan.pptx");
     let (slide, shape, _) = text_shapes(s.p(), 1).into_iter().next().unwrap();
@@ -3249,6 +3334,7 @@ fn character_shadow_round_trip() {
 
 #[test]
 fn existing_line_cap_compound_and_end_sizes() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{LineAlignment, LineCap, LineCompound};
     let mut s = Scenario::open("line-properties", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
@@ -3275,6 +3361,7 @@ fn existing_line_cap_compound_and_end_sizes() {
 
 #[test]
 fn stroke_alignment_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::LineAlignment;
     let mut s = Scenario::open("stroke-alignment", "editing/pptx-plan.pptx");
     let (slide, shape, mut stroke) = s
@@ -3309,6 +3396,7 @@ fn stroke_alignment_round_trip() {
 
 #[test]
 fn gradient_numeric_boundaries() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("gradient-numeric","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();let auto=AutoShape::new(Geometry::Rect,Fill::Solid(Color::BLACK),None);let saved=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)))] }]);s.data=saved;s.opened=ibis_formats::open(s.data.clone()).unwrap();s.document=Document::new(s.opened.presentation.clone());let slide=s.p().slides[0].id;let shape=s.p().slides[0].shapes[index].id;
     for (case,angle,positions) in [("angle-zero",0,vec![0,100_000]),("angle-max",21_599_999,vec![0,100_000]),("same-position",0,vec![50_000,50_000])] {
         let stops=positions.into_iter().enumerate().map(|(i,position)|ibis_doc_model::GradientStop {position,color:if i==0 {Color::BLACK} else {Color::WHITE}}).collect();let saved=s.run(vec![Command::SetFill {slide,shape,fill:Fill::Linear {angle,scaled:false,stops}}]);std::fs::write(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../target/pptx-edit/gradient-bound-{case}.pptx")),saved).unwrap();
@@ -3334,6 +3422,7 @@ fn gradient_numeric_boundaries() {
 
 #[test]
 fn pattern_colour_edits_keep_unknown_properties() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("pattern-colour-edit-unknown","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let auto_id=s.document.ids().new_shape_id();let table_id=s.document.ids().new_shape_id();let fill=Fill::Pattern {preset:"pct25".into(),foreground:Color {rgb:Rgb(0x112233),alpha:128, theme: None },background:Color {rgb:Rgb(0xFEDCBA),alpha:64, theme: None }};let mut table=ibis_doc_model::Table::new_grid(2,2,3_000_000,1_500_000);table.rows[0].cells[0].fill=fill.clone();let data=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(auto_id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(AutoShape::new(Geometry::Rect,fill.clone(),None))))] },Command::InsertShape { slide, shapes: vec![(index+1, Shape::new(table_id,EmuRect::new(3_500_000,500_000,3_000_000,1_500_000),ShapeKind::Table(Box::new(table))))] },Command::SetBackground {slide,fill}]);
     let mut package=ibis_ooxml::Package::open(data).unwrap();let xml=package.xml_mut("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();xml.set_attr(root,"xmlns:fixture","urn:ibis:test:pattern-colour-edit");xml.set_attr(root,"xmlns:mc","http://schemas.openxmlformats.org/markup-compatibility/2006");let ignore=format!("{} fixture",xml.attr(root,"mc:Ignorable").unwrap_or(""));xml.set_attr(root,"mc:Ignorable",ignore.trim());let patterns=xml.descendants(root).into_iter().filter(|&n|xml.is_element(n)&&xml.local_name(n)=="pattFill").collect::<Vec<_>>();assert_eq!(patterns.len(),3);
     for (i,pattern) in patterns.into_iter().enumerate() {xml.set_attr(pattern,"fixture:target",&i.to_string());let payload=xml.append_element(pattern,"fixture:payload");xml.append_text(payload,"pattern root retained");for name in ["fgClr","bgClr"] {let container=xml.child(pattern,name).unwrap();xml.set_attr(container,"fixture:keep",name);let payload=xml.append_element(container,"fixture:payload");xml.append_text(payload,"container retained");let color=xml.child(container,"srgbClr").unwrap();xml.set_attr(color,"fixture:keep","colour");let payload=xml.append_element(color,"fixture:payload");xml.append_text(payload,"colour retained");let alpha=xml.child(color,"alpha").unwrap();xml.set_attr(alpha,"fixture:keep","alpha");for (name,value) in [("alphaMod","50000"),("alphaOff","10000")] {let node=xml.append_element(color,&format!("a:{name}"));xml.set_attr(node,"val",value);xml.set_attr(node,"fixture:keep",name);}let foreign=xml.append_element(color,"fixture:alpha");xml.set_attr(foreign,"val","0");let foreign=xml.insert_element(container,0,"fixture:srgbClr");xml.set_attr(foreign,"val","000000");}}
@@ -3343,6 +3432,7 @@ fn pattern_colour_edits_keep_unknown_properties() {
 
 #[test]
 fn pattern_alpha_edit_keeps_rgb_transform_and_refuses_rgb_conversion() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("pattern-alpha-transform","editing/pptx-plan.pptx");
     let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();
     let data=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(AutoShape::new(Geometry::Rect,Fill::Pattern {preset:"pct25".into(),foreground:Color::BLACK,background:Color::WHITE},None))))] }]);
@@ -3357,6 +3447,7 @@ fn pattern_alpha_edit_keeps_rgb_transform_and_refuses_rgb_conversion() {
 
 #[test]
 fn pattern_colours_ignore_foreign_colour_nodes_attributes_and_modifiers() {
+    if !fixtures_present() { return; }
     for (kind,scenario) in [("colour","pattern-colour-namespace"),("attribute","pattern-colour-attribute"),("modifier","pattern-colour-modifier")] {
         let mut s=Scenario::open(scenario,"editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();let foreground=Color {rgb:Rgb(0x112233),alpha:128, theme: None };let background=Color {rgb:Rgb(0xFEDCBA),alpha:64, theme: None };let fill=Fill::Pattern {preset:"pct25".into(),foreground,background};let data=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(AutoShape::new(Geometry::Rect,fill.clone(),None))))] }]);
         let mut package=ibis_ooxml::Package::open(data).unwrap();let xml=package.xml_mut("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();xml.set_attr(root,"xmlns:fixture","urn:ibis:test:colour-namespace");xml.set_attr(root,"xmlns:mc","http://schemas.openxmlformats.org/markup-compatibility/2006");let ignore=format!("{} fixture",xml.attr(root,"mc:Ignorable").unwrap_or(""));xml.set_attr(root,"mc:Ignorable",ignore.trim());let pattern=xml.descendants(root).into_iter().filter(|&n|xml.is_element(n)&&xml.local_name(n)=="pattFill").last().unwrap();xml.set_attr(pattern,"fixture:kind",kind);let fg=xml.child(pattern,"fgClr").unwrap();let color=xml.child(fg,"srgbClr").unwrap();
@@ -3367,6 +3458,7 @@ fn pattern_colours_ignore_foreign_colour_nodes_attributes_and_modifiers() {
 
 #[test]
 fn pattern_unknown_presets_are_rejected_before_saving() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("pattern-invalid-preset","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();let fill=Fill::Pattern {preset:"pct25".into(),foreground:Color::BLACK,background:Color::WHITE};let mut table=ibis_doc_model::Table::new_grid(2,2,3_000_000,1_500_000);table.rows[0].cells[0].fill=fill.clone();let tid=s.document.ids().new_shape_id();let data=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(AutoShape::new(Geometry::Rect,fill.clone(),None))))] },Command::InsertShape { slide, shapes: vec![(index+1, Shape::new(tid,EmuRect::new(3_500_000,500_000,3_000_000,1_500_000),ShapeKind::Table(Box::new(table))))] },Command::SetBackground {slide,fill}]);s.opened=ibis_formats::open(data.clone()).unwrap();s.data=data;s.document=Document::new(s.opened.presentation.clone());let slide=s.p().slides[0].id;
     for i in [index,index+1] {assert!(ibis_formats::save::check_shape_insertion(&s.p().slides[0].shapes[i]).is_ok());}
     for preset in ["","futurePattern","pct25\"<&"] {
@@ -3376,6 +3468,7 @@ fn pattern_unknown_presets_are_rejected_before_saving() {
 
 #[test]
 fn pattern_preset_edits_keep_unknown_properties_and_ignore_foreign_state() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("pattern-preset-unknown","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let auto_id=s.document.ids().new_shape_id();let table_id=s.document.ids().new_shape_id();let foreground=Color {rgb:Rgb(0x12ABCD),alpha:128, theme: None };let background=Color {rgb:Rgb(0xFEDCBA),alpha:64, theme: None };let fill=Fill::Pattern {preset:"pct25".into(),foreground,background};let auto=AutoShape::new(Geometry::Rect,fill.clone(),None);let mut table=ibis_doc_model::Table::new_grid(2,2,3_000_000,1_500_000);table.rows[0].cells[0].fill=fill.clone();
     let data=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(auto_id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)))] },Command::InsertShape { slide, shapes: vec![(index+1, Shape::new(table_id,EmuRect::new(3_500_000,500_000,3_000_000,1_500_000),ShapeKind::Table(Box::new(table))))] },Command::SetBackground {slide,fill:fill.clone()}]);let mut package=ibis_ooxml::Package::open(data).unwrap();let xml=package.xml_mut("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();xml.set_attr(root,"xmlns:fixture","urn:ibis:test:pattern-preset");xml.set_attr(root,"xmlns:mc","http://schemas.openxmlformats.org/markup-compatibility/2006");let ignore=format!("{} fixture",xml.attr(root,"mc:Ignorable").unwrap_or(""));xml.set_attr(root,"mc:Ignorable",ignore.trim());let patterns=xml.descendants(root).into_iter().filter(|&n|xml.is_element(n)&&xml.local_name(n)=="pattFill").collect::<Vec<_>>();assert_eq!(patterns.len(),3);
     for (i,pattern) in patterns.into_iter().enumerate() {xml.set_attr(pattern,"fixture:target",&i.to_string());xml.remove_attr(pattern,"prst");xml.set_attr(pattern,"fixture:prst","pct90");xml.set_attr(pattern,"prst","pct25");for name in ["fgClr","bgClr"] {let known=xml.child(pattern,name).unwrap();xml.set_attr(known,"fixture:keep",name);let color=xml.child(known,"srgbClr").unwrap();xml.set_attr(color,"fixture:keep","colour");let payload=xml.append_element(color,"fixture:payload");xml.append_text(payload,"pattern colour retained");let foreign=xml.insert_element(pattern,0,&format!("fixture:{name}"));xml.set_attr(foreign,"fixture:keep","foreign");let colour=xml.append_element(foreign,"a:srgbClr");xml.set_attr(colour,"val","777777");}let payload=xml.append_element(pattern,"fixture:payload");xml.append_text(payload,"pattern retained");}
@@ -3385,6 +3478,7 @@ fn pattern_preset_edits_keep_unknown_properties_and_ignore_foreign_state() {
 
 #[test]
 fn path_gradient_adds_missing_focus_without_consuming_foreign_rect() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::GradientPath;
     let mut s=Scenario::open("gradient-path-missing-focus","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();let stops=vec![ibis_doc_model::GradientStop {position:0,color:Color::BLACK},ibis_doc_model::GradientStop {position:100_000,color:Color::WHITE}];let fill=Fill::Path {path:GradientPath::Circle,focus:[0;4],stops:stops.clone()};
     let data=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(AutoShape::new(Geometry::Rect,fill.clone(),None))))] }]);let mut package=ibis_ooxml::Package::open(data).unwrap();let xml=package.xml_mut("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();xml.set_attr(root,"xmlns:fixture","urn:ibis:test:path-missing-focus");xml.set_attr(root,"xmlns:mc","http://schemas.openxmlformats.org/markup-compatibility/2006");let ignore=format!("{} fixture",xml.attr(root,"mc:Ignorable").unwrap_or(""));xml.set_attr(root,"mc:Ignorable",ignore.trim());let path=xml.descendants(root).into_iter().filter(|&n|xml.is_element(n)&&xml.local_name(n)=="path").last().unwrap();let rect=xml.child(path,"fillToRect").unwrap();xml.detach(rect);xml.set_attr(path,"fixture:keep","missing-focus");let foreign=xml.append_element(path,"fixture:fillToRect");xml.set_attr(foreign,"l","9999");xml.append_text(foreign,"foreign focus retained");
@@ -3394,6 +3488,7 @@ fn path_gradient_adds_missing_focus_without_consuming_foreign_rect() {
 
 #[test]
 fn sections_create_rename_boundaries_and_clear_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::Section;
     const S:&str="http://schemas.microsoft.com/office/powerpoint/2010/main";
     let mut s=Scenario::open("sections-edit","editing/pptx-plan.pptx");let ids=s.p().slides.iter().map(|slide|slide.id).collect::<Vec<_>>();
@@ -3414,6 +3509,7 @@ fn sections_create_rename_boundaries_and_clear_round_trip() {
 
 #[test]
 fn slide_reorder_keeps_foreign_section_nodes_and_updates_known_members() {
+    if !fixtures_present() { return; }
     const P:&str="http://schemas.openxmlformats.org/presentationml/2006/main";
     const S:&str="http://schemas.microsoft.com/office/powerpoint/2010/main";
     const NS:&str="urn:ibis:test:sections";
@@ -3430,6 +3526,7 @@ fn slide_reorder_keeps_foreign_section_nodes_and_updates_known_members() {
 
 #[test]
 fn gradient_type_changes_keep_root_stops_and_geometry_attributes() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{GradientPath,GradientStop};
     const A:&str="http://schemas.openxmlformats.org/drawingml/2006/main";
     for (old_path,scenario) in [(false,"gradient-type-linear-to-path"),(true,"gradient-type-path-to-linear")] {
@@ -3453,6 +3550,7 @@ fn gradient_type_changes_keep_root_stops_and_geometry_attributes() {
 
 #[test]
 fn gradient_stop_count_edits_keep_survivors_and_foreign_children() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{GradientPath,GradientStop};
     const A:&str="http://schemas.openxmlformats.org/drawingml/2006/main";
     const NS:&str="urn:ibis:test:gradient-stop-count";
@@ -3483,6 +3581,7 @@ fn gradient_stop_count_edits_keep_survivors_and_foreign_children() {
 
 #[test]
 fn gradient_colour_edits_keep_original_stop_nodes() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{GradientPath,GradientStop};
     const A:&str="http://schemas.openxmlformats.org/drawingml/2006/main";
     const NS:&str="urn:ibis:test:gradient-colour-edit";
@@ -3520,6 +3619,7 @@ fn gradient_colour_edits_keep_original_stop_nodes() {
 
 #[test]
 fn path_gradient_geometry_keeps_unknown_properties() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::GradientPath;
     let mut s=Scenario::open("gradient-path-geometry","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let auto_id=s.document.ids().new_shape_id();let table_id=s.document.ids().new_shape_id();
     let stops=vec![ibis_doc_model::GradientStop {position:0,color:Color::BLACK},ibis_doc_model::GradientStop {position:100_000,color:Color::WHITE}];let fill=Fill::Path {path:GradientPath::Circle,focus:[50_000;4],stops:stops.clone()};let auto=AutoShape::new(Geometry::Rect,fill.clone(),None);let mut table=ibis_doc_model::Table::new_grid(2,2,3_000_000,1_500_000);table.rows[0].cells[0].fill=fill.clone();
@@ -3537,6 +3637,7 @@ fn path_gradient_geometry_keeps_unknown_properties() {
 
 #[test]
 fn background_and_cell_gradient_geometry_keeps_unknown_properties() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("gradient-background-cell-geometry","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();
     let stops=vec![ibis_doc_model::GradientStop {position:0,color:Color::BLACK},ibis_doc_model::GradientStop {position:100_000,color:Color::WHITE}];let fill=Fill::Linear {angle:0,scaled:false,stops:stops.clone()};let mut table=ibis_doc_model::Table::new_grid(2,2,3_000_000,1_500_000);table.rows[0].cells[0].fill=fill.clone();
     let data=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,3_000_000,1_500_000),ShapeKind::Table(Box::new(table))))] },Command::SetBackground {slide,fill}]);
@@ -3553,6 +3654,7 @@ fn background_and_cell_gradient_geometry_keeps_unknown_properties() {
 
 #[test]
 fn gradient_reader_ignores_foreign_geometry_attributes() {
+    if !fixtures_present() { return; }
     for (is_path,scenario) in [(false,"gradient-attrs-linear"),(true,"gradient-attrs-path")] {
         let mut s=Scenario::open(scenario,"editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();
         let stops=vec![ibis_doc_model::GradientStop {position:0,color:Color::BLACK},ibis_doc_model::GradientStop {position:100_000,color:Color::WHITE}];
@@ -3577,6 +3679,7 @@ fn gradient_reader_ignores_foreign_geometry_attributes() {
 
 #[test]
 fn gradient_reader_ignores_foreign_geometry_children() {
+    if !fixtures_present() { return; }
     const NS: &str = "urn:ibis:test:gradient-reader";
     for (name,scenario) in [("gsLst","gradient-reader-gsLst"),("gs","gradient-reader-gs"),("lin","gradient-reader-lin"),("path","gradient-reader-path")] {
         let mut s=Scenario::open(scenario,"editing/pptx-plan.pptx");
@@ -3603,6 +3706,7 @@ fn gradient_reader_ignores_foreign_geometry_children() {
 
 #[test]
 fn gradient_geometry_keeps_unknown_properties() {
+    if !fixtures_present() { return; }
     const NS:&str="urn:ibis:test:gradient-geometry";
     let mut s=Scenario::open("gradient-geometry-unknown","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();let stops=vec![ibis_doc_model::GradientStop {position:0,color:Color::BLACK},ibis_doc_model::GradientStop {position:100_000,color:Color::WHITE}];let auto=AutoShape::new(Geometry::Rect,Fill::Linear {angle:0,scaled:false,stops:stops.clone()},None);let saved=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)))] }]);
     let mut package=ibis_ooxml::Package::open(saved).unwrap();let xml=package.xml_mut("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();xml.set_attr(root,"xmlns:fixture",NS);xml.set_attr(root,"xmlns:mc","http://schemas.openxmlformats.org/markup-compatibility/2006");let ignore=format!("{} fixture",xml.attr(root,"mc:Ignorable").unwrap_or(""));xml.set_attr(root,"mc:Ignorable",ignore.trim());let grad=xml.descendants(root).into_iter().filter(|&n|xml.is_element(n)&&xml.local_name(n)=="gradFill").last().unwrap();xml.set_attr(grad,"fixture:keep","gradient");xml.set_attr(grad,"rotWithShape","0");let lin=xml.child(grad,"lin").unwrap();xml.set_attr(lin,"scaled","1");xml.set_attr(lin,"fixture:keep","line");let list=xml.child(grad,"gsLst").unwrap();xml.set_attr(list,"fixture:keep","list");let nodes=xml.elements(list).collect::<Vec<_>>();for (i,n) in nodes.iter().copied().enumerate() {xml.set_attr(n,"fixture:index",&i.to_string());let color=xml.child(n,"srgbClr").unwrap();xml.set_attr(color,"fixture:keep","color");let payload=xml.append_element(color,"fixture:payload");xml.append_text(payload,"色の未知内容 😀");}xml.insert(list,0,nodes[1]);let between=xml.insert_element(list,1,"fixture:between");xml.append_text(between,"between stops");let payload=xml.append_element(grad,"fixture:payload");xml.append_text(payload,"gradient retained");
@@ -3614,6 +3718,7 @@ fn gradient_geometry_keeps_unknown_properties() {
 
 #[test]
 fn shape_fill_keeps_foreign_fill_siblings() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("shape-fill-namespace","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();let auto=AutoShape::new(Geometry::Rect,Fill::Solid(Color::opaque(Rgb(0x112233))),None);let saved=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)))] }]);
     let mut package=ibis_ooxml::Package::open(saved).unwrap();let xml=package.xml_mut("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();xml.set_attr(root,"xmlns:fixture","urn:ibis:test:shape-fill");xml.set_attr(root,"xmlns:mc","http://schemas.openxmlformats.org/markup-compatibility/2006");let ignorable=format!("{} fixture",xml.attr(root,"mc:Ignorable").unwrap_or(""));xml.set_attr(root,"mc:Ignorable",ignorable.trim());let pr=xml.descendants(root).into_iter().filter(|&n|xml.is_element(n)&&xml.local_name(n)=="spPr").last().unwrap();xml.set_attr(pr,"fixture:keep","shape");for name in ["solidFill","noFill","gradFill"] {let n=xml.append_element(pr,&format!("fixture:{name}"));xml.set_attr(n,"fixture:keep",name);let color=xml.append_element(n,"a:srgbClr");xml.set_attr(color,"val","ABCDEF");let payload=xml.append_element(n,"fixture:payload");xml.append_text(payload,"図形塗り保持 😀");}
     s.data=package.save(SaveOptions::default()).unwrap();s.opened=ibis_formats::open(s.data.clone()).unwrap();s.document=Document::new(s.opened.presentation.clone());let slide=s.p().slides[0].id;let shape=s.p().slides[0].shapes[index].id;
@@ -3624,6 +3729,7 @@ fn shape_fill_keeps_foreign_fill_siblings() {
 
 #[test]
 fn stroke_fill_keeps_foreign_fill_siblings() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("stroke-fill-namespace","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();let auto=AutoShape::new(Geometry::Rect,Fill::None,Some(Stroke::solid(Color::opaque(Rgb(0x112233)),25_400)));let saved=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)))] }]);
     let mut package=ibis_ooxml::Package::open(saved).unwrap();let xml=package.xml_mut("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();xml.set_attr(root,"xmlns:fixture","urn:ibis:test:stroke-fill");xml.set_attr(root,"xmlns:mc","http://schemas.openxmlformats.org/markup-compatibility/2006");let ignorable=format!("{} fixture",xml.attr(root,"mc:Ignorable").unwrap_or(""));xml.set_attr(root,"mc:Ignorable",ignorable.trim());let pr=xml.descendants(root).into_iter().filter(|&n|xml.is_element(n)&&xml.local_name(n)=="ln").last().unwrap();xml.set_attr(pr,"fixture:keep","shape");for name in ["solidFill","noFill","gradFill"] {let n=xml.append_element(pr,&format!("fixture:{name}"));xml.set_attr(n,"fixture:keep",name);let color=xml.append_element(n,"a:srgbClr");xml.set_attr(color,"val","ABCDEF");let payload=xml.append_element(n,"fixture:payload");xml.append_text(payload,"図形塗り保持 😀");}
     s.data=package.save(SaveOptions::default()).unwrap();s.opened=ibis_formats::open(s.data.clone()).unwrap();s.document=Document::new(s.opened.presentation.clone());let slide=s.p().slides[0].id;let shape=s.p().slides[0].shapes[index].id;
@@ -3634,6 +3740,7 @@ fn stroke_fill_keeps_foreign_fill_siblings() {
 
 #[test]
 fn stroke_ignores_foreign_dash_and_ends() {
+    if !fixtures_present() { return; }
     let mut s=Scenario::open("stroke-properties-namespace","editing/pptx-plan.pptx");let slide=s.p().slides[0].id;let index=s.p().slides[0].shapes.len();let id=s.document.ids().new_shape_id();let auto=AutoShape::new(Geometry::Rect,Fill::None,Some(Stroke::solid(Color::opaque(Rgb(0x112233)),25_400)));let saved=s.run(vec![Command::InsertShape { slide, shapes: vec![(index, Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)))] }]);
     let mut package=ibis_ooxml::Package::open(saved).unwrap();let xml=package.xml_mut("ppt/slides/slide1.xml").unwrap();let root=xml.root_element().unwrap();xml.set_attr(root,"xmlns:fixture","urn:ibis:test:stroke-properties");xml.set_attr(root,"xmlns:mc","http://schemas.openxmlformats.org/markup-compatibility/2006");let ignorable=format!("{} fixture",xml.attr(root,"mc:Ignorable").unwrap_or(""));xml.set_attr(root,"mc:Ignorable",ignorable.trim());let pr=xml.descendants(root).into_iter().filter(|&n|xml.is_element(n)&&xml.local_name(n)=="ln").last().unwrap();xml.set_attr(pr,"fixture:keep","shape");for name in ["prstDash","headEnd","tailEnd"] {let n=xml.append_element(pr,&format!("fixture:{name}"));xml.set_attr(n,"fixture:keep",name);xml.set_attr(n,"val","dash");xml.set_attr(n,"type","triangle");xml.set_attr(n,"w","lg");xml.set_attr(n,"len","lg");let color=xml.append_element(n,"a:srgbClr");xml.set_attr(color,"val","ABCDEF");let payload=xml.append_element(n,"fixture:payload");xml.append_text(payload,"図形塗り保持 😀");}
     s.data=package.save(SaveOptions::default()).unwrap();s.opened=ibis_formats::open(s.data.clone()).unwrap();s.document=Document::new(s.opened.presentation.clone());let slide=s.p().slides[0].id;let shape=s.p().slides[0].shapes[index].id;
@@ -3645,6 +3752,7 @@ fn stroke_ignores_foreign_dash_and_ends() {
 
 #[test]
 fn background_fill_keeps_injected_properties() {
+    if !fixtures_present() { return; }
     fn check(data: &[u8]) {
         let package = ibis_ooxml::Package::open(data.to_vec()).unwrap();
         let xml = package.xml("ppt/slides/slide1.xml").unwrap();
@@ -3704,6 +3812,7 @@ fn background_fill_keeps_injected_properties() {
 
 #[test]
 fn script_font_split_keeps_injected_run_properties() {
+    if !fixtures_present() { return; }
     const NS: &str = "urn:ibis:test:run-font-preservation";
     fn check(data: &[u8], changed: bool) {
         let package = ibis_ooxml::Package::open(data.to_vec()).unwrap();
@@ -3784,6 +3893,7 @@ fn script_font_split_keeps_injected_run_properties() {
 
 #[test]
 fn script_font_split_preserves_each_source_run() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("script-font-source-runs", "editing/pptx-plan.pptx");
     let (slide, shape, _) = text_shapes(s.p(), 1).into_iter().next().unwrap();
     let mut body = s.p().slide(slide).unwrap().shape(shape).unwrap().text_body().unwrap().clone();
@@ -3839,6 +3949,7 @@ fn script_font_split_preserves_each_source_run() {
 
 #[test]
 fn paragraph_font_alignment_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("paragraph-font-align", "editing/pptx-plan.pptx");
     let (slide, shape, _) = text_shapes(s.p(), 1).into_iter().next().unwrap();
     for alignment in [ibis_doc_model::FontAlign::Auto, ibis_doc_model::FontAlign::Top, ibis_doc_model::FontAlign::Center, ibis_doc_model::FontAlign::Bottom, ibis_doc_model::FontAlign::Baseline] {
@@ -3862,6 +3973,7 @@ fn paragraph_font_alignment_round_trip() {
 
 #[test]
 fn table_copy_preserves_borders_and_transform() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("table-copy-properties", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id; let id = s.document.ids().new_shape_id();
     let mut table = ibis_doc_model::Table::new_grid(2, 2, 3_000_000, 1_500_000);
@@ -3885,6 +3997,7 @@ fn table_copy_preserves_borders_and_transform() {
 
 #[test]
 fn shared_font_alignment_reference_has_five_distinct_values() {
+    if !fixtures_present() { return; }
     let path = std::env::var_os("IBIS_PPTX_FONT_ALIGN_REFERENCE").map(std::path::PathBuf::from).unwrap_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../ibisOffice-Test/test/coverage/out/gen/pptx-PTXT.pptx"));
     if !path.exists() { eprintln!("shared font alignment reference unavailable: {}", path.display()); return; }
     let data = std::fs::read(&path).unwrap();
@@ -3899,6 +4012,7 @@ fn shared_font_alignment_reference_has_five_distinct_values() {
 
 #[test]
 fn auto_paragraph_copy_keeps_each_injected_ppr() {
+    if !fixtures_present() { return; }
     const NS: &str = "urn:ibis:test:auto-paragraph-preservation";
     fn check(data: Vec<u8>, copied: bool) {
         let package = ibis_ooxml::Package::open(data).unwrap(); let xml = package.xml("ppt/slides/slide1.xml").unwrap(); let root = xml.root_element().unwrap();
@@ -3941,6 +4055,7 @@ fn auto_paragraph_copy_keeps_each_injected_ppr() {
 
 #[test]
 fn original_nested_group_hierarchy_read_and_safe_edit_gate() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::GroupMember;
     const P:&str="http://schemas.openxmlformats.org/presentationml/2006/main";
     let mut s=Scenario::open("group-hierarchy-original","editing/pptx-plan.pptx");let mut package=ibis_ooxml::Package::open(s.data.clone()).unwrap();let xml=package.xml_mut("ppt/slides/slide3.xml").unwrap();let root=xml.root_element().unwrap();xml.set_attr(root,"xmlns:fixture","urn:ibis:test:group-hierarchy");xml.set_attr(root,"xmlns:mc","http://schemas.openxmlformats.org/markup-compatibility/2006");let ignore=format!("{} fixture",xml.attr(root,"mc:Ignorable").unwrap_or(""));xml.set_attr(root,"mc:Ignorable",ignore.trim());let tree=xml.descendants(root).into_iter().find(|&n|xml.is_element(n)&&xml.namespace(n)==Some(P)&&xml.local_name(n)=="spTree").unwrap();let shapes=xml.elements(tree).filter(|&n|xml.namespace(n)==Some(P)&&xml.local_name(n)=="sp").collect::<Vec<_>>();assert!(shapes.len()>=4);
@@ -3958,6 +4073,7 @@ fn original_nested_group_hierarchy_read_and_safe_edit_gate() {
 
 #[test]
 fn create_nested_groups_and_ungroup_neutral_source_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{ShapeGroup,GroupMember};
     let mut s=Scenario::open("group-create-ungroup","editing/pptx-plan.pptx");let slide=s.p().slides[2].id;let ids=s.p().slides[2].shapes.iter().map(|shape|shape.id).collect::<Vec<_>>();assert!(ids.len()>=4);
     let groups=vec![ShapeGroup {has_unmodelled_children:false,soft_edge:None,native_id:"10000".into(),name:"group & <日本語>".into(),children:vec![GroupMember::Shape(ids[1]),GroupMember::Shape(ids[2])]}];let data=s.run(vec![Command::SetShapeGroups {slide,groups:groups.clone()}]);let read=ibis_formats::read(&data).unwrap();assert_eq!(read.slides[2].groups[0].name,groups[0].name);let mut nested=vec![ShapeGroup {has_unmodelled_children:false,soft_edge:None,native_id:"10001".into(),name:"outer".into(),children:vec![GroupMember::Group(Box::new(groups[0].clone())),GroupMember::Shape(ids[3])]}];
@@ -3972,6 +4088,7 @@ fn create_nested_groups_and_ungroup_neutral_source_round_trip() {
 
 #[test]
 fn group_hidden_last_visible_leaf_keeps_original_group() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{ShapeGroup,GroupMember};let mut s=Scenario::open("group-hidden-child","editing/pptx-plan.pptx");let slide=s.p().slides[2].id;let ids=s.p().slides[2].shapes.iter().map(|s|s.id).collect::<Vec<_>>();let data=s.run(vec![Command::SetShapeGroups {slide,groups:vec![ShapeGroup {has_unmodelled_children:false,soft_edge:None,native_id:"11000".into(),name:"hidden child group".into(),children:vec![GroupMember::Shape(ids[1]),GroupMember::Shape(ids[2])]}]}]);let mut package=ibis_ooxml::Package::open(data).unwrap();let xml=package.xml_mut("ppt/slides/slide3.xml").unwrap();let root=xml.root_element().unwrap();let group=xml.descendants(root).into_iter().find(|&n|xml.is_element(n)&&xml.namespace(n)==Some("http://schemas.openxmlformats.org/presentationml/2006/main")&&xml.local_name(n)=="grpSp").unwrap();let first=xml.elements(group).find(|&n|xml.namespace(n)==Some("http://schemas.openxmlformats.org/presentationml/2006/main")&&xml.local_name(n)=="sp").unwrap();let nv=xml.child(first,"nvSpPr").unwrap();let c=xml.child(nv,"cNvPr").unwrap();xml.set_attr(c,"hidden","1");
     let data=package.save(Default::default()).unwrap();let opened=ibis_formats::open(data.clone()).unwrap();let slide=opened.presentation.slides[2].id;let GroupMember::Shape(visible)=opened.presentation.slides[2].groups[0].children[0] else {panic!("visible member")};let mut doc=Document::new(opened.presentation.clone());doc.execute(vec![Command::DeleteShape { slide, shapes: vec![visible], with_attached: true }]).unwrap();assert_eq!(doc.presentation().slides[2].groups.len(),1,"native group still owns the hidden shape");assert!(doc.presentation().slides[2].groups[0].children.is_empty());let saved=opened.source.save(doc.presentation(),Default::default()).unwrap();let reread=ibis_formats::read(&saved).unwrap();assert_eq!(reread.slides[2].groups.len(),1);assert!(reread.slides[2].groups[0].children.is_empty());assert!(doc.undo());assert_eq!(doc.presentation(),&opened.presentation);assert_eq!(opened.source.save(doc.presentation(),Default::default()).unwrap(),data);assert!(doc.redo());assert_eq!(doc.presentation().slides[2].groups.len(),1);std::fs::write(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/pptx-edit/group-hidden-visible-removed.pptx"),saved).unwrap();
     let mut preview=opened.presentation.clone();preview.apply(Command::SetShapeGroups {slide,groups:vec![]}).unwrap();assert!(opened.source.save(&preview,Default::default()).is_err(),"ungroup must not discard an unmodelled hidden child");
@@ -3979,6 +4096,7 @@ fn group_hidden_last_visible_leaf_keeps_original_group() {
 
 #[test]
 fn shape_and_background_picture_fill_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("picture-fill", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let auto_id = s.p().slides[0].shapes.iter().find(|s| matches!(s.kind, ShapeKind::Auto(_))).unwrap().id;
@@ -4026,6 +4144,7 @@ fn shape_and_background_picture_fill_round_trip() {
 
 #[test]
 fn table_style_id_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("table-style-id", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let id = s.document.ids().new_shape_id();
@@ -4091,6 +4210,7 @@ fn table_style_id_round_trip() {
 
 #[test]
 fn transition_direction_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("transition-direction", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
 
@@ -4174,6 +4294,7 @@ fn transition_direction_round_trip() {
 
 #[test]
 fn show_properties_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("show-properties", "editing/pptx-plan.pptx");
 
     // 1. 初期状態を確認
@@ -4261,6 +4382,7 @@ fn show_properties_round_trip() {
 
 #[test]
 fn animations_delay_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Animation, AnimationClass as C, AnimationLook as L, AnimationStart as S};
     let mut s = Scenario::open("animations-delay", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].clone();
@@ -4288,6 +4410,7 @@ fn animations_delay_round_trip() {
 
 #[test]
 fn animations_effect_options_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Animation, AnimationClass as C, AnimationLook as L, AnimationSide, AnimationStart as S};
     let mut s = Scenario::open("anim-options", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].clone();
@@ -4338,6 +4461,7 @@ fn animations_effect_options_round_trip() {
 
 #[test]
 fn animations_zoom_float_wipe_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Animation, AnimationClass as C, AnimationLook as L, AnimationSide, AnimationStart as S};
     let mut s = Scenario::open("anim-zoom-float-wipe", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].clone();
@@ -4396,6 +4520,7 @@ fn animations_zoom_float_wipe_round_trip() {
 
 #[test]
 fn custom_shows_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{CustomShow, ShowProperties, ShowSlideRange, ShowType};
     let mut s = Scenario::open("custom-shows", "editing/pptx-plan.pptx");
     assert!(s.p().custom_shows.is_empty());
@@ -4480,6 +4605,7 @@ fn custom_shows_round_trip() {
 /// point and read back with its points.
 #[test]
 fn animations_custom_path_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Animation, AnimationClass as C, AnimationLook as L, AnimationStart as S};
     let mut s = Scenario::open("anim-custom-path", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].clone();
@@ -4524,6 +4650,7 @@ fn animations_custom_path_round_trip() {
 /// kind it is.
 #[test]
 fn new_chart_ex_kinds_are_made_and_read_back() {
+    if !fixtures_present() { return; }
     use ibis_formats::NewChartKind;
     for (kind, layout) in [(NewChartKind::Waterfall, "waterfall"), (NewChartKind::Histogram, "clusteredColumn"), (NewChartKind::Pareto, "paretoLine"), (NewChartKind::Funnel, "funnel"), (NewChartKind::BoxWhisker, "boxWhisker"), (NewChartKind::Treemap, "treemap"), (NewChartKind::Sunburst, "sunburst")] {
         let mut s = Scenario::open("chart-ex-new", "editing/pptx-plan.pptx");
@@ -4563,6 +4690,7 @@ fn new_chart_ex_kinds_are_made_and_read_back() {
 /// A chartEx chart's data edited in its workbook: the workbook's cells go into the part's caches.
 #[test]
 fn chart_ex_data_is_edited_in_its_workbook() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{CellEdit, CellInput, CellValue, Number, SheetCommand};
     use ibis_formats::NewChartKind;
     let mut s = Scenario::open("chart-ex-data", "editing/pptx-plan.pptx");
@@ -4613,6 +4741,7 @@ fn chart_ex_data_is_edited_in_its_workbook() {
 /// read back, and taken away again.
 #[test]
 fn modify_password_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_ooxml::modify_password::{hash, Algorithm};
     let mut s = Scenario::open("modify-password", "editing/pptx-plan.pptx");
     assert!(s.p().modify_verifier.is_none());
@@ -4645,6 +4774,7 @@ fn modify_password_round_trip() {
 
 #[test]
 fn animations_motion_path_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Animation, AnimationClass as C, AnimationLook as L, AnimationStart as S};
     let mut s = Scenario::open("anim-motion-path", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].clone();
@@ -4732,6 +4862,7 @@ fn animations_motion_path_round_trip() {
 
 #[test]
 fn shape_alt_text_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::AltText;
     let mut s = Scenario::open("alt-text", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].clone();
@@ -4812,6 +4943,7 @@ fn shape_alt_text_round_trip() {
 
 #[test]
 fn text_columns_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("text-columns", "editing/pptx-plan.pptx");
     let slide_id = s.p().slides[0].id;
     let (shape_id, mut body) = s.p().slides[0]
@@ -4939,6 +5071,7 @@ fn text_columns_round_trip() {
 
 #[test]
 fn paragraph_indent_and_tabs_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("para-indent-tabs", "editing/pptx-plan.pptx");
     let slide_id = s.p().slides[0].id;
     let (shape_id, mut body) = s.p().slides[0]
@@ -5061,6 +5194,7 @@ fn paragraph_indent_and_tabs_round_trip() {
 
 #[test]
 fn save_slideshow_ppsx() {
+    if !fixtures_present() { return; }
     assert!(ibis_formats::is_slideshow("ppsx"));
     assert!(ibis_formats::is_slideshow("PPSX"));
     assert!(ibis_formats::is_slideshow("ppsm"));
@@ -5100,6 +5234,7 @@ fn save_slideshow_ppsx() {
 
 #[test]
 fn save_template_potx() {
+    if !fixtures_present() { return; }
     assert!(ibis_formats::is_template("potx"));
     assert!(ibis_formats::is_template("POTX"));
     assert!(ibis_formats::is_template("potm"));
@@ -5139,6 +5274,7 @@ fn save_template_potx() {
 
 #[test]
 fn save_theme_thmx_round_trip() {
+    if !fixtures_present() { return; }
     let data = std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/pptx-plan.pptx")).unwrap();
     let opened = ibis_formats::open(data).unwrap();
 
@@ -5171,6 +5307,7 @@ fn save_theme_thmx_round_trip() {
 /// 設定・保存・OOXML検証・再読込・解除のラウンドトリップ検証。
 #[test]
 fn test_mark_as_final_and_read_only_round_trip() {
+    if !fixtures_present() { return; }
     let bytes = std::fs::read(test_file("benchmark/earnings-presentation.pptx")).expect("read earnings-presentation.pptx");
     let opened = ibis_formats::open(bytes).expect("open earnings-presentation");
     assert!(!opened.presentation.mark_as_final);
@@ -5228,6 +5365,7 @@ fn test_mark_as_final_and_read_only_round_trip() {
 /// OOXMLパッケージ検証・再読込・更新のラウンドトリップ検証（PPTX-FILE-008, PPTX-FILE-009）。
 #[test]
 fn test_presentation_properties_and_custom_properties_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{CustomProperty, CustomPropertyValue};
 
     let bytes = std::fs::read(test_file("benchmark/earnings-presentation.pptx")).expect("read earnings-presentation.pptx");
@@ -5305,6 +5443,7 @@ fn test_presentation_properties_and_custom_properties_round_trip() {
 
 #[test]
 fn test_shape_decorative_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("shape-decorative", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let shape = s.p().slides[0].shapes[0].id;
@@ -5354,6 +5493,7 @@ fn test_shape_decorative_round_trip() {
 
 #[test]
 fn test_document_inspection_and_cleaning_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::flow::DocProperties;
     use ibis_doc_model::{CustomProperty, CustomPropertyValue};
 
@@ -5428,6 +5568,7 @@ fn test_document_inspection_and_cleaning_round_trip() {
 
 #[test]
 fn insert_and_save_svg_picture_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("svg-picture", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let svg_content = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="red"/></svg>"#;
@@ -5479,6 +5620,7 @@ fn insert_and_save_svg_picture_round_trip() {
 
 #[test]
 fn replace_existing_picture_with_svg() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("replace-picture-svg", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let picture_shape = new_shapes(s.document.ids()).pop().unwrap();
@@ -5512,6 +5654,7 @@ fn replace_existing_picture_with_svg() {
 
 #[test]
 fn hidden_slide_title_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("hidden-slide-title", "editing/pptx-plan.pptx");
     let slide_id = s.p().slides[0].id;
     let shape_len = s.p().slides[0].shapes.len();
@@ -5588,6 +5731,7 @@ fn hidden_slide_title_round_trip() {
 
 #[test]
 fn test_proofing_language_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("proofing-language-round-trip", "editing/pptx-plan.pptx");
     let (slide, shape, _) = text_shapes(s.p(), 1).into_iter().next().unwrap();
 
@@ -5661,6 +5805,7 @@ fn test_proofing_language_round_trip() {
 
 #[test]
 fn test_transition_sound_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("transition-sound-round-trip", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
 
@@ -5773,6 +5918,7 @@ fn test_transition_sound_round_trip() {
 
 #[test]
 fn test_animation_repeat_and_autoreverse_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("anim-repeat-autorev", "editing/pptx-plan.pptx");
     let slide = s.p().slides[1].id;
     let shape = s.p().slides[1].shapes[0].id;
@@ -5859,6 +6005,7 @@ fn test_animation_repeat_and_autoreverse_round_trip() {
 /// ways to repeat without end are told apart by the end condition (`onNext` for the next click, `endSync` for the end of the slide).
 #[test]
 fn test_animation_auto_reverse_duration_and_endless_repeat_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("anim-endless", "editing/pptx-plan.pptx");
     let slide = s.p().slides[1].id;
     let shape = s.p().slides[1].shapes[0].id;
@@ -5907,6 +6054,7 @@ fn test_animation_auto_reverse_duration_and_endless_repeat_round_trip() {
 
 #[test]
 fn test_animation_smooth_start_and_end_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("anim-smooth", "editing/pptx-plan.pptx");
     let slide = s.p().slides[1].id;
     let shape = s.p().slides[1].shapes[0].id;
@@ -5993,6 +6141,7 @@ fn test_animation_smooth_start_and_end_round_trip() {
 
 #[test]
 fn test_animation_after_effect_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("anim-after", "editing/pptx-plan.pptx");
     let slide = s.p().slides[1].id;
     let shape = s.p().slides[1].shapes[0].id;
@@ -6052,6 +6201,7 @@ fn test_animation_after_effect_round_trip() {
 
 #[test]
 fn test_animation_rewind_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("anim-rewind", "editing/pptx-plan.pptx");
     let slide = s.p().slides[1].id;
     let shape = s.p().slides[1].shapes[0].id;
@@ -6111,6 +6261,7 @@ fn test_animation_rewind_round_trip() {
 
 #[test]
 fn test_animation_triggers_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("anim-triggers", "editing/pptx-plan.pptx");
     let slide = s.p().slides[1].id;
     let shape_target1 = s.p().slides[1].shapes[0].id;
@@ -6234,6 +6385,7 @@ fn test_animation_triggers_round_trip() {
 
 #[test]
 fn test_chart_style_and_palette_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("chart-style-palette", "benchmark/earnings-presentation.pptx");
     let (slide, shape, chart) = s
         .p()
@@ -6355,6 +6507,7 @@ fn test_chart_style_and_palette_round_trip() {
 
 #[test]
 fn test_pie_and_doughnut_chart_type_and_settings_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("pie-and-doughnut", "benchmark/earnings-presentation.pptx");
     let (slide, shape, chart) = s
         .p()
@@ -6461,6 +6614,7 @@ fn test_pie_and_doughnut_chart_type_and_settings_round_trip() {
 
 #[test]
 fn test_scatter_and_bubble_charts_insert_save_and_convert() {
+    if !fixtures_present() { return; }
     use ibis_formats::NewChartKind;
     use ibis_doc_model::{AxisKind, ChartType, Number, ShapeKind};
 
@@ -6690,6 +6844,7 @@ fn test_scatter_and_bubble_charts_insert_save_and_convert() {
 
 #[test]
 fn test_connectors_insert_save_and_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("connectors-round-trip", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
 
@@ -6828,6 +6983,7 @@ fn test_connectors_insert_save_and_round_trip() {
 
 #[test]
 fn test_connector_glue_and_follow_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("connectors-glue-round-trip", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
 
@@ -6929,6 +7085,7 @@ fn test_connector_glue_and_follow_round_trip() {
 
 #[test]
 fn test_media_playback_options_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Clip, ClipOptions, MediaStart, MediaVolume};
 
     let mut s = Scenario::open("media-playback-options", "editing/pptx-plan.pptx");
@@ -7117,6 +7274,7 @@ fn test_media_playback_options_round_trip() {
 
 #[test]
 fn test_object_defaults_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("object-defaults", "editing/pptx-plan.pptx");
     let initial_defaults = s.p().object_defaults.clone();
 
@@ -7203,6 +7361,7 @@ fn test_object_defaults_round_trip() {
 
 #[test]
 fn test_action_buttons_and_links_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::SlideLink;
     let mut s = Scenario::open("action-links", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
@@ -7242,6 +7401,7 @@ fn test_action_buttons_and_links_round_trip() {
 /// 設定、OOXML差分保存、再オープン、OOXML要素検証、Undo/Redo、トリム/フェード解除を検証。
 #[test]
 fn test_media_trim_and_fade_options_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Clip, ClipOptions, MediaStart, MediaVolume};
 
     let mut s = Scenario::open("media-trim-fade", "editing/pptx-plan.pptx");
@@ -7442,6 +7602,7 @@ fn test_media_trim_and_fade_options_round_trip() {
 /// 追加、OOXML差分保存、再オープン、OOXML要素検証、削除、Undo/Redo、全消去を検証。
 #[test]
 fn test_media_bookmarks_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Clip, ClipOptions, MediaBookmark, MediaStart, MediaVolume};
 
     let mut s = Scenario::open("media-bookmarks", "editing/pptx-plan.pptx");
@@ -7624,6 +7785,7 @@ fn test_media_bookmarks_round_trip() {
 
 #[test]
 fn test_media_captions_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Clip, ClipOptions};
     let mut s = Scenario::open("media-captions", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
@@ -7711,6 +7873,7 @@ fn test_media_captions_round_trip() {
 
 #[test]
 fn test_video_border_shape_and_effects_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Clip, ClipOptions, Reflection, Shadow, TileAlign};
     let mut s = Scenario::open("video-border-shape-effects", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
@@ -7855,6 +8018,7 @@ fn test_video_border_shape_and_effects_round_trip() {
 /// PPTX-TEXT-002: WordArt 文字変形 (`a:prstTxWarp`) の読み書き・差分保存・新規保存・ラウンドトリップテスト。
 #[test]
 fn test_wordart_warp_and_styles_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("wordart-warp", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let shape = s.p().slides[0].shapes.iter().find(|sh| sh.text_body().is_some()).unwrap().id;
@@ -7934,6 +8098,7 @@ fn test_wordart_warp_and_styles_round_trip() {
 
 #[test]
 fn test_convert_svg_to_shape_and_cust_geom_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("svg-convert", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
 
@@ -7994,6 +8159,7 @@ fn test_convert_svg_to_shape_and_cust_geom_round_trip() {
 
 #[test]
 fn test_freehand_shape_save_and_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("freehand-shape", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let shape_id = s.document.ids().new_shape_id();
@@ -8075,6 +8241,7 @@ fn test_freehand_shape_save_and_round_trip() {
 
 #[test]
 fn test_insert_icon_save_and_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("insert-icon", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let base_index = s.p().slides[0].shapes.len();
@@ -8151,6 +8318,7 @@ fn test_insert_icon_save_and_round_trip() {
 /// DrawingML <a:custGeom> 保存、色・線幅・半透明度・座標の再読込保持、Undo/Redo を検証する。
 #[test]
 fn test_keep_slideshow_ink_shapes_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("keep-ink", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let base_count = s.p().slides[0].shapes.len();
@@ -8249,6 +8417,7 @@ fn test_keep_slideshow_ink_shapes_round_trip() {
 /// DrawingML <a:custGeom> 保存、色・線幅・半透明度・座標の再読込保持、Undo/Redo を検証する。
 #[test]
 fn test_pencil_ink_shape_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("pencil-ink", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let base_count = s.p().slides[0].shapes.len();
@@ -8332,6 +8501,7 @@ fn test_pencil_ink_shape_round_trip() {
 /// 保存・再オープンでの SlideLink::Slide 保持、および Undo/Redo を検証する。
 #[test]
 fn test_slide_zoom_shape_and_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("slide-zoom", "editing/pptx-plan.pptx");
     assert!(s.p().slides.len() >= 2, "must have at least 2 slides");
     let slide1_id = s.p().slides[0].id;
@@ -8412,6 +8582,7 @@ fn test_slide_zoom_shape_and_round_trip() {
 /// 保存・再オープンでの SlideLink::Slide 保持、および Undo/Redo を検証する。
 #[test]
 fn test_section_zoom_shape_and_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("section-zoom", "editing/pptx-plan.pptx");
     assert!(s.p().slides.len() >= 2, "must have at least 2 slides");
     let slide_ids: Vec<_> = s.p().slides.iter().map(|s| s.id).collect();
@@ -8508,6 +8679,7 @@ fn test_section_zoom_shape_and_round_trip() {
 /// 再読込ラウンドトリップ保持、Undo/Redo の検証。
 #[test]
 fn test_return_to_zoom_shape_and_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::SlideLink;
     let mut s = Scenario::open("return-to-zoom", "editing/pptx-plan.pptx");
     assert!(s.p().slides.len() >= 2, "must have at least 2 slides");
@@ -8601,6 +8773,7 @@ fn test_return_to_zoom_shape_and_round_trip() {
 /// 画像リセットによる元 AutoShape への復帰、Undo/Redo の検証。
 #[test]
 fn test_change_zoom_image_and_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{MediaFormat, Picture, SlideLink};
     let mut s = Scenario::open("change-zoom-image", "editing/pptx-plan.pptx");
     assert!(s.p().slides.len() >= 2, "must have at least 2 slides");
@@ -8717,6 +8890,7 @@ fn test_change_zoom_image_and_round_trip() {
 /// 再読込ラウンドトリップ保持、属性値変更（showBg="1", dur="2500"）、Undo/Redo の検証。
 #[test]
 fn test_zoom_background_and_duration_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::SlideLink;
     let mut s = Scenario::open("zoom-bg-duration", "editing/pptx-plan.pptx");
     assert!(s.p().slides.len() >= 2, "must have at least 2 slides");
@@ -8845,6 +9019,7 @@ fn test_zoom_background_and_duration_round_trip() {
 /// 再読込ラウンドトリップ保持、Undo/Redo の検証。
 #[test]
 fn test_summary_zoom_shapes_and_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::SlideLink;
     let mut s = Scenario::open("summary-zoom", "editing/pptx-plan.pptx");
     assert!(s.p().slides.len() >= 4, "must have at least 4 slides");
@@ -8931,6 +9106,7 @@ fn test_summary_zoom_shapes_and_round_trip() {
 /// 複数チャートグループ・第2数値軸の OOXML シリアライズ、再読込保持、Undo/Redo を検証。
 #[test]
 fn test_combo_charts_insert_save_and_reopen() {
+    if !fixtures_present() { return; }
     use ibis_formats::NewChartKind;
     use ibis_doc_model::{ChartType, Side};
 
@@ -9061,6 +9237,7 @@ fn test_combo_charts_insert_save_and_reopen() {
 /// OOXML差分保存、再読込保持、Undo/Redo を検証。
 #[test]
 fn test_stock_radar_and_surface_charts_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_formats::NewChartKind;
     use ibis_doc_model::{ChartType, RadarStyle};
 
@@ -9138,6 +9315,7 @@ fn test_stock_radar_and_surface_charts_round_trip() {
 /// PPTX-THEME-002: retheme selected slides only without altering presentation-wide theme.
 #[test]
 fn retheme_selected_slides() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("retheme-selected-slides", "editing/pptx-plan.pptx");
     let pres = s.p().clone();
     assert!(pres.slides.len() >= 2);
@@ -9201,6 +9379,7 @@ fn retheme_selected_slides() {
 /// when another line of the notes is changed or added.
 #[test]
 fn speaker_notes_keep_run_formatting() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("notes-format", "editing/pptx-plan.pptx");
     let (index, _) = s.p().slides.iter().enumerate().find(|(_, sl)| !sl.notes.is_empty()).unwrap();
     let slide = s.p().slides[index].id;
@@ -9228,6 +9407,7 @@ fn speaker_notes_keep_run_formatting() {
 /// レイアウト名の変更: written as the layout's name, undone to the original file.
 #[test]
 fn rename_layout() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("layout-rename", file);
         let layout = s.p().layouts[0].id;
@@ -9239,6 +9419,7 @@ fn rename_layout() {
 /// name given, that a slide can follow, and the original is left as it was.
 #[test]
 fn duplicate_layout() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("layout-copy", file);
         let before = s.p().layouts.clone();
@@ -9281,6 +9462,7 @@ fn copy_master_commands(p: &Presentation, source: ibis_doc_model::MasterId, name
 /// マスター名の変更: the theme's name, undone to the original file.
 #[test]
 fn rename_master() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("master-rename", file);
         assert!(!s.p().masters.is_empty());
@@ -9294,6 +9476,7 @@ fn rename_master() {
 /// can follow; removed (with its layouts), the file has the one master again.
 #[test]
 fn duplicate_and_remove_master() {
+    if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("master-copy", file);
         let (before_masters, before_layouts) = (s.p().masters.len(), s.p().layouts.len());
@@ -9338,6 +9521,7 @@ fn duplicate_and_remove_master() {
 /// read, and stays when the notes are changed.
 #[test]
 fn notes_page_shapes_are_read_and_kept() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("notes-shapes", "editing/pptx-plan.pptx");
     let (index, _) = s.p().slides.iter().enumerate().find(|(_, sl)| !sl.notes.is_empty()).unwrap();
     let mut package = ibis_ooxml::Package::open(s.data.clone()).unwrap();
@@ -9388,6 +9572,7 @@ fn notes_page_shapes_are_read_and_kept() {
 /// notes pages (made for slides without), changed, taken away.
 #[test]
 fn notes_header_and_footer() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{NotesDate, NotesMarks};
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("notes-marks", file);
@@ -9420,6 +9605,7 @@ fn notes_header_and_footer() {
 /// timing changes of it are kept.
 #[test]
 fn morph_transition_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::Transition;
     let mut s = Scenario::open("morph", "editing/pptx-plan.pptx");
     let slide = s.p().slides[1].id;
@@ -9443,6 +9629,7 @@ fn morph_transition_round_trip() {
 /// relationship), with no copy in the package, and read back as linked.
 #[test]
 fn linked_video_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::Clip;
     let mut s = Scenario::open("linked-video", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
@@ -9502,6 +9689,7 @@ fn linked_video_round_trip() {
 /// and that reading back the saved presentation preserves the picture shape and dimensions.
 #[test]
 fn test_insert_screenshot_and_save_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("screenshot", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let (png_bytes, width, height) = ibis_formats::screenshot_snapshot(640, 360);
@@ -9560,6 +9748,7 @@ fn test_insert_screenshot_and_save_round_trip() {
 
 #[test]
 fn numbered_list_start_at_round_trip() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{ListKind, ParagraphFormat};
     let mut s = Scenario::open("numbered-start-at", "editing/pptx-plan.pptx");
     let (slide, shape, text) = text_shapes(s.p(), 2).into_iter().next().unwrap();
@@ -9623,6 +9812,7 @@ fn numbered_list_start_at_round_trip() {
 
 #[test]
 fn slide_sldimg_and_hdr_placeholder_roundtrip() {
+    if !fixtures_present() { return; }
     let base = ibis_formats::blank_file(ibis_formats::Kind::Presentation).unwrap();
     let mut pkg = ibis_ooxml::Package::open(base).unwrap();
     let slide_xml = String::from_utf8(pkg.read("ppt/slides/slide1.xml").unwrap()).unwrap();
@@ -9670,6 +9860,7 @@ fn slide_sldimg_and_hdr_placeholder_roundtrip() {
 /// no shadow, where the same shape without it has the theme's (the fixture's third effect style is an outer shadow).
 #[test]
 fn an_empty_effect_list_turns_off_the_themes_shadow() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("empty-effect-list", "editing/pptx-plan.pptx");
     let slide = s.p().slides[0].id;
     let index = s.p().slides[0].shapes.len();
@@ -9710,6 +9901,7 @@ fn an_empty_effect_list_turns_off_the_themes_shadow() {
 /// back (the file is the one PowerPoint's PDF was made from).
 #[test]
 fn text_columns_of_horizontal_and_vertical_boxes_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("text-columns-vertical", "corpus-report/pptx/text-columns-vertical.pptx");
     let expected: [(&str, u32, i64, bool); 6] = [("H2", 2, 360_000, false), ("V1", 1, 0, true), ("V2", 2, 0, true), ("V3", 3, 0, true), ("V2sp", 2, 720_000, true), ("V2b", 2, 360_000, true)];
     let shapes = s.p().slides[0].shapes.clone();
@@ -9740,6 +9932,7 @@ fn text_columns_of_horizontal_and_vertical_boxes_round_trip() {
 /// removed one is changed or removed in the file.
 #[test]
 fn run_alt_lang_round_trip() {
+    if !fixtures_present() { return; }
     let mut s = Scenario::open("run-alt-lang", "editing/pptx-plan.pptx");
     let (slide, shape, _) = text_shapes(s.p(), 1).into_iter().next().unwrap();
     for alt in [None, Some("ja-JP"), Some("en-US"), Some("ko-KR"), None] {
@@ -9767,6 +9960,7 @@ fn run_alt_lang_round_trip() {
 /// group (renamed) and one that changes a shape of it (moved), and the soft edge is read into the model.
 #[test]
 fn group_effect_list_survives_a_save() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{ShapeGroup,GroupMember};
     let mut s=Scenario::open("group-effects","editing/pptx-plan.pptx");let slide=s.p().slides[2].id;let ids=s.p().slides[2].shapes.iter().map(|shape|shape.id).collect::<Vec<_>>();
     let data=s.run(vec![Command::SetShapeGroups {slide,groups:vec![ShapeGroup {has_unmodelled_children:false,native_id:"12000".into(),name:"effects".into(),soft_edge:None,children:vec![GroupMember::Shape(ids[1]),GroupMember::Shape(ids[2])]}]}]);
@@ -9801,6 +9995,7 @@ fn group_effect_list_survives_a_save() {
 /// (the relationship `p:snd/@r:embed` points at), instead of a silent stand-in.
 #[test]
 fn transition_effect_change_keeps_embedded_sound() {
+    if !fixtures_present() { return; }
     use ibis_doc_model::{Transition, TransitionSound};
     let sound = TransitionSound::Play { name: "QA tone 440 Hz".into(), loop_sound: false };
     let mut s = Scenario::open("transition-sound-embed", "editing/pptx-plan.pptx");
@@ -9846,6 +10041,7 @@ fn transition_effect_change_keeps_embedded_sound() {
 /// K0071 P9 (T12): PowerPoint writes `p14:dur` for a transition of 2 s or 3 s and leaves it out for 1 s (`spd="slow"` is 1 s); each reads back as it was.
 #[test]
 fn transition_duration_of_one_second_is_left_out_of_the_file() {
+    if !fixtures_present() { return; }
     for (duration, written) in [(1000u32, false), (2000, true), (3000, true)] {
         let mut s = Scenario::open("k0071-dur", "editing/pptx-plan.pptx");
         let slide = s.p().slides[0].id;
@@ -9862,6 +10058,7 @@ fn transition_duration_of_one_second_is_left_out_of_the_file() {
 /// presentation's object defaults follow the theme colours they name, in a file read and in a shape changed since.
 #[test]
 fn links_bullets_charts_tables_and_defaults_follow_the_theme() {
+    if !fixtures_present() { return; }
     let s = Scenario::open("theme-follow", "benchmark/earnings-presentation.pptx");
     let new_colors: Vec<(String, Rgb)> = s.p().theme_colors.iter().map(|(n, c)| (n.clone(), Rgb(c.0 ^ 0x00FF_FF00 ^ (n.len() as u32 * 0x11)))).collect();
     let mut doc = Document::new(s.p().clone());
@@ -9927,4 +10124,69 @@ fn links_bullets_charts_tables_and_defaults_follow_the_theme() {
     assert!(theme.contains(r#"<a:schemeClr val="accent5"/>"#));
     let slide_xml = String::from_utf8(package.read("ppt/slides/slide1.xml").unwrap().to_vec()).unwrap();
     assert!(slide_xml.contains(r#"<a:buClr><a:schemeClr val="accent2"/></a:buClr>"#), "{slide_xml}");
+}
+
+/// K0129 T66 (K0129-rtl-drawing.md): a paragraph's `a:pPr/@rtl` is read and written; a paragraph that states none keeps none (no `rtl="0"` is added), and one turned back writes `rtl="0"`.
+#[test]
+fn k0129_pptx_paragraph_rtl_read_write() {
+    if !fixtures_present() { return; }
+    let mut s = Scenario::open("para-rtl", "editing/pptx-plan.pptx");
+    let slide_id = s.p().slides[0].id;
+    let (shape_id, mut body) = s.p().slides[0].shapes.iter().find_map(|sh| sh.text_body().map(|b| (sh.id, b.clone()))).expect("shape with text body");
+    assert!(body.paragraphs.iter().all(|p| !p.right_to_left), "the sample has no rtl paragraph");
+    body.paragraphs[0].right_to_left = true;
+    let saved = s.run(vec![Command::SetTextBody { slide: slide_id, shape: shape_id, body: body.clone() }]);
+    let package = ibis_ooxml::Package::open(saved.clone()).unwrap();
+    let xml = package.xml("ppt/slides/slide1.xml").unwrap();
+    let root = xml.root_element().unwrap();
+    let pprs: Vec<_> = xml.descendants(root).into_iter().filter(|&n| xml.is_element(n) && xml.local_name(n) == "pPr").collect();
+    assert!(pprs.iter().any(|&n| xml.attr(n, "rtl") == Some("1")), "rtl=1 is written");
+    assert!(pprs.iter().all(|&n| xml.attr(n, "rtl") != Some("0")), "no rtl=0 is added to the others");
+    let reopened = ibis_formats::open(saved).unwrap();
+    let again = reopened.presentation.slides[0].shapes.iter().find_map(|sh| sh.text_body().map(|b| b.clone())).unwrap();
+    assert!(again.paragraphs[0].right_to_left && again.paragraphs[1..].iter().all(|p| !p.right_to_left));
+}
+
+/// K0129 T69: a paragraph's `a:pPr/@marR` is written, read again, and kept by a second save; one that has none writes none.
+#[test]
+fn k0129_pptx_paragraph_margin_right_read_write() {
+    if !fixtures_present() { return; }
+    let mut s = Scenario::open("para-marr", "editing/pptx-plan.pptx");
+    let slide_id = s.p().slides[0].id;
+    let (shape_id, mut body) = s.p().slides[0].shapes.iter().find_map(|sh| sh.text_body().map(|b| (sh.id, b.clone()))).expect("shape with text body");
+    assert!(body.paragraphs.iter().all(|p| p.margin_right == 0), "the sample has no marR");
+    body.paragraphs[0].margin_right = 914_400;
+    let saved = s.run(vec![Command::SetTextBody { slide: slide_id, shape: shape_id, body }]);
+    let package = ibis_ooxml::Package::open(saved.clone()).unwrap();
+    let xml = package.xml("ppt/slides/slide1.xml").unwrap();
+    let root = xml.root_element().unwrap();
+    let pprs: Vec<_> = xml.descendants(root).into_iter().filter(|&n| xml.is_element(n) && xml.local_name(n) == "pPr").collect();
+    assert_eq!(pprs.iter().filter(|&&n| xml.attr(n, "marR") == Some("914400")).count(), 1, "marR is written once");
+    let reopened = ibis_formats::open(saved).unwrap();
+    let again = reopened.presentation.slides[0].shapes.iter().find_map(|sh| sh.text_body().map(|b| b.clone())).unwrap();
+    assert_eq!(again.paragraphs[0].margin_right, 914_400);
+    assert!(again.paragraphs[1..].iter().all(|p| p.margin_right == 0));
+}
+
+/// K0129 T66: a paragraph that states no `rtl` takes it from the list style it inherits (the master's bodyStyle here), and one that states `rtl="0"` keeps left to right.
+#[test]
+fn k0129_pptx_paragraph_rtl_inherits_from_the_master() {
+    if !fixtures_present() { return; }
+    let bytes = std::fs::read(test_file("editing/pptx-plan.pptx")).expect("the sample");
+    let mut package = ibis_ooxml::Package::open(bytes).unwrap();
+    let master = String::from_utf8(package.read("ppt/slideMasters/slideMaster1.xml").unwrap()).unwrap();
+    let at = master.find("<p:bodyStyle>").expect("a body style");
+    let rtl = at + master[at..].find("rtl=\"0\"").expect("its first level states rtl");
+    let patched = format!("{}rtl=\"1\"{}", &master[..rtl], &master[rtl + 7..]);
+    package.set_bytes("ppt/slideMasters/slideMaster1.xml", patched.into_bytes());
+    let opened = ibis_formats::open(package.save(Default::default()).unwrap()).unwrap();
+    let subtitle = opened.presentation.slides[0].shapes.iter().filter_map(|sh| sh.text_body()).find(|b| b.paragraphs.iter().any(|p| p.runs.iter().any(|r| r.text.contains("Fictitious")))).expect("the subtitle");
+    assert!(subtitle.paragraphs[0].right_to_left, "the subtitle takes rtl from the master's body style");
+    let title = opened.presentation.slides[0].shapes.iter().filter_map(|sh| sh.text_body()).find(|b| b.paragraphs.iter().any(|p| p.runs.iter().any(|r| r.text.contains("架空")))).expect("the title");
+    assert!(!title.paragraphs[0].right_to_left, "the title style is left to right");
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing", "corpus-report", "coverage"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }

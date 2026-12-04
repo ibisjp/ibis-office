@@ -314,7 +314,7 @@ fn set_table_of_contents(service: &mut Service, args: &Value) -> Result<Value, T
     if let Some(first) = entries.first_mut() {
         first.field_dirty = true;
     }
-    let mut commands: Vec<FlowCommand> = flow_command::missing_toc_styles_for_levels(&flow.styles, instruction.all_levels()).into_iter().map(|(id, s)| FlowCommand::SetStyle { id, style: Some(s) }).collect();
+    let mut commands: Vec<FlowCommand> = ibis_formats::builtin_styles::missing_toc_styles_for_levels(&flow.styles, instruction.all_levels()).into_iter().map(|(id, s)| FlowCommand::SetStyle { id, style: Some(s) }).collect();
     commands.push(FlowCommand::SetTableOfContents { before, replace, entries, bookmarks });
     execute(open, vec![Command::Flow(FlowCommand::Many(commands))])?;
     Ok(edited(id, open, json!({}), vec![json!({ "code": "no_page_numbers", "message": "the table of contents has no page numbers yet: Word makes them when it opens the file, and the window's 目次の更新 does" })]))

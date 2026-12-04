@@ -228,6 +228,62 @@ cat > "$APP/Contents/Info.plist" <<EOF
 			</array>
 		</dict>
 	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key><string>jp.ne.ibis.ibisOffice.xps</string>
+			<key>UTTypeDescription</key><string>XPS document</string>
+			<key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key><array><string>xps</string></array>
+				<key>public.mime-type</key>
+				<array><string>application/vnd.ms-xpsdocument</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key><string>jp.ne.ibis.ibisOffice.oxps</string>
+			<key>UTTypeDescription</key><string>OpenXPS document</string>
+			<key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key><array><string>oxps</string></array>
+				<key>public.mime-type</key>
+				<array><string>application/oxps</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key><string>jp.ne.ibis.ibisOffice.xdw</string>
+			<key>UTTypeDescription</key><string>DocuWorks document</string>
+			<key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key><array><string>xdw</string></array>
+				<key>public.mime-type</key>
+				<array><string>application/vnd.fujixerox.docuworks</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key><string>jp.ne.ibis.ibisOffice.xbd</string>
+			<key>UTTypeDescription</key><string>DocuWorks binder</string>
+			<key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key><array><string>xbd</string></array>
+				<key>public.mime-type</key>
+				<array><string>application/vnd.fujixerox.docuworks.binder</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key><string>jp.ne.ibis.ibisOffice.tab</string>
+			<key>UTTypeDescription</key><string>Tab-separated text</string>
+			<key>UTTypeConformsTo</key><array><string>public.tab-separated-values-text</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key><array><string>tab</string></array>
+			</dict>
+		</dict>
+	</array>
 </dict>
 </plist>
 EOF

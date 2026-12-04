@@ -10,7 +10,7 @@ use ibis_doc_model::{AnimationClass, AnimationLook, Command, ShapeId};
 
 use crate::animation_ui::effect;
 
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
 /// The shape that will move and the points clicked, in slide EMU.
@@ -21,7 +21,7 @@ pub(crate) struct PathDraw {
 }
 
 #[ibis_office_macros::editor_ext(PathDrawExt)]
-impl SlideEditor {
+impl BaseEditor {
     pub(crate) fn is_drawing_path(&self) -> bool {
         self.pptx().is_some_and(|p| p.path_draw.is_some())
     }

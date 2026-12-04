@@ -31,7 +31,20 @@ fn reg(args: &[&str]) -> Option<String> {
 }
 
 /// Registers this executable (in the background; a failure is ignored: the entry is a convenience).
-pub fn register() {
+pub fn register(ordinary_start: bool) {
+    // Not from a development build, nor from a start that is a tool (`--timing`, `--read-only`...): it would point the user's "Open with" at that build's exe.
+    if !crate::shell::settings_associations::auto_registration_allowed(crate::shell::settings_associations::installed_build(), ordinary_start) {
+        return;
+    }
+    // 設定 > 拡張子の関連付け was used: it registers the extensions the user checked (and only those), not every kind at each start.
+    if crate::shell::settings_associations::managed() {
+        return;
+    }
+    // A check that drives the program points its registrations at a branch of the registry (`IBIS_SHELLEXT_TEST_BRANCH`): the user's own are left alone.
+    #[cfg(windows)]
+    if crate::shell::settings_associations::test_branch().is_some() {
+        return;
+    }
     let Ok(exe) = std::env::current_exe() else { return };
     let command = format!("\"{}\" \"%1\"", exe.display());
     std::thread::spawn(move || {

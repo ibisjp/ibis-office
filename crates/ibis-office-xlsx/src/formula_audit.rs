@@ -18,7 +18,7 @@ use ibis_calc::eval::step::{EvaluateSession, StepInfo};
 use ibis_doc_model::{BookView, SlideId};
 
 use crate::shell::chrome::SidebarPanel;
-use crate::shell::editor::SlideEditor;
+use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
@@ -66,7 +66,7 @@ impl Default for WatchWindowPanel {
 }
 
 #[ibis_office_macros::editor_ext(FormulaAudit)]
-impl SlideEditor {
+impl BaseEditor {
     // =========================================================================
     // 数式の検証（Evaluate Formula）
     // =========================================================================

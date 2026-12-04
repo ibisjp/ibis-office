@@ -65,9 +65,10 @@ fn check(xlsx: bool) {
         assert!(doc.undo());assert_eq!(group(doc.presentation()),&retained);assert_eq!(opened.source.save(doc.presentation(),SaveOptions::default()).unwrap(),data);assert!(doc.redo());let redone=opened.source.save(doc.presentation(),SaveOptions::default()).unwrap();assert_eq!(group(&ibis_formats::read(&redone).unwrap()),&retained);assert_eq!(Package::open(redone).unwrap().read(part).unwrap(),original);
     }
 }
-#[test] fn pptx_of_pie_all_enum_values_presence_and_opaque_source_survive_edit_undo_save() {check(false);}
-#[test] fn xlsx_of_pie_all_enum_values_presence_and_opaque_source_survive_edit_undo_save() {check(true);}
+#[test] fn pptx_of_pie_all_enum_values_presence_and_opaque_source_survive_edit_undo_save() { if !fixtures_present() { return; }check(false);}
+#[test] fn xlsx_of_pie_all_enum_values_presence_and_opaque_source_survive_edit_undo_save() { if !fixtures_present() { return; }check(true);}
 #[test] fn changed_of_pie_settings_pptx_rejected_and_xlsx_saved() {
+    if !fixtures_present() { return; }
     // 1. PPTX: ofPie edits are rejected
     let (data, _) = fixture(false, &chart_xml("<c:ofPieType val=\"pie\"/>"));
     let opened = ibis_formats::open(data.clone()).unwrap();
@@ -120,6 +121,7 @@ fn check(xlsx: bool) {
     assert!(r_xml.contains(r#"<c:splitType val="pos"/>"#));
 }
 #[test] fn retained_of_pie_does_not_advance_supported_palette_or_name() {
+    if !fixtures_present() { return; }
     let ofpie=chart_xml("<c:ofPieType val=\"pie\"/>");let source=ofpie.split("<c:plotArea>").nth(1).unwrap().split("</c:plotArea>").next().unwrap();let supported=source.replace("ofPieChart","barChart").replace("<c:ofPieType val=\"pie\"/>","<c:barDir val=\"col\"/>").replace("<c:idx val=\"0\"/>","").replace("<c:tx><c:v>S1</c:v></c:tx>","");
     for xlsx in [false,true] {
         let find=|p:Presentation|p.slides.iter().flat_map(|s|&s.shapes).find_map(|s|match &s.kind {ShapeKind::Chart(c)=>c.groups.iter().find(|g|matches!(g.kind,ChartType::Bar {..})).cloned(),_=>None}).unwrap();let pure=find(ibis_formats::read(&fixture(xlsx,&ofpie.replace(source,&supported)).0).unwrap());let mixed=find(ibis_formats::read(&fixture(xlsx,&ofpie.replace(source,&format!("{source}{supported}"))).0).unwrap());assert_eq!(pure,mixed);
@@ -128,6 +130,7 @@ fn check(xlsx: bool) {
 #[test]
 #[ignore="Requires existing native corpus; set IBIS_CHART_CORPUS and run with --include-ignored"]
 fn existing_native_of_pie_corpus_twelve_groups_hold_source_settings() {
+    if !fixtures_present() { return; }
     let root=std::path::PathBuf::from(std::env::var("IBIS_CHART_CORPUS").expect("existing corpus directory"));
     for file in ["pptx-PCHT.pptx","xlsx-XCHT.xlsx"] {
         let opened=ibis_formats::open(std::fs::read(root.join(file)).unwrap()).unwrap();let groups:Vec<_>=opened.presentation.slides.iter().flat_map(|s|&s.shapes).filter_map(|s|match &s.kind {ShapeKind::Chart(c)=>Some(c.groups.iter().filter(|g|matches!(g.kind,ChartType::OfPie {..}))),_=>None}).flatten().collect();assert_eq!(groups.len(),6);
@@ -135,4 +138,9 @@ fn existing_native_of_pie_corpus_twelve_groups_hold_source_settings() {
             assert_eq!(g.kind,ChartType::OfPie {kind:Some(kind)});assert_eq!(g.of_pie.as_ref(),Some(&OfPieSettings {split:Some(split),second_size:Some(75),gap_width:Some(100),vary_colors:Some(true),connector:Some(None),..empty()}));assert_eq!(g.series.len(),1);assert_eq!(g.series[0].values,vec![Some(Number(4.3)),Some(Number(2.5)),Some(Number(3.5)),Some(Number(4.5))]);assert_eq!(g.series[0].categories.len(),4);
         }
     }
+}
+
+/// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
+fn fixtures_present() -> bool {
+    ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }
